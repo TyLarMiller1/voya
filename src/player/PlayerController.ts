@@ -184,7 +184,6 @@ export class PlayerController implements System {
   private breathLock = 0;
   /** Game-time clock for the idle drift. */
   private driftT = 0;
-  private inputAttached = false;
 
   /**
    * Gait phase, radians: a footfall every PI (bob low point), mid-stride at
@@ -226,11 +225,6 @@ export class PlayerController implements System {
     const input = ctx.input;
     const t = this.tuning;
     const st = this.state;
-    if (!this.inputAttached) {
-      // key bindings, run mode and pad sensitivity follow the settings live from here on
-      this.inputAttached = true;
-      input.attachSettings?.(ctx.settings, ctx.events);
-    }
 
     // ----- look (raw mouse; stick curve lives in Input) -----
     const look = input.getLook(dt, ctx.settings.get('sensitivity'));
@@ -475,14 +469,14 @@ export class PlayerController implements System {
     const st = this.state;
     if (effort > 0) {
       st.stamina -= t.staminaDrain * Math.min(1.2, effort) * dt;
-      this.regenTimer = t.staminaDelay;
+      this.regenTimer = Math.max(this.regenTimer, t.staminaDelay); // never shortens the longer pause after emptying
       if (st.stamina <= 0) {
         st.stamina = 0;
         if (!st.winded) {
           st.winded = true;
           this.regenTimer = t.staminaEmptyDelay;
           ctx.input.rumble(200, 0.25, 0.1);
-          ctx.input.cancelRun?.(); // a toggled run doesn't resume by itself once she has her breath back
+          ctx.input.cancelRun(); // a toggled run doesn't resume by itself once she has her breath back
         }
       }
     } else {

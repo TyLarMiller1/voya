@@ -1,0 +1,168 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { EventBus } from '../src/core/EventBus';
+import type { GameEvents } from '../src/core/events';
+import { DEFAULT_SETTINGS, type SettingsData } from '../src/core/Settings';
+
+/**
+ * Input as pure logic: window/document are stand-ins that record listeners, so
+ * keys are "pressed" by calling the keydown/keyup listeners directly, and pads
+ * come from a stubbed navigator.getGamepads.
+ */
+type Listener = (e: unknown) => void;
+const winL = new Map<string, Listener[]>();
+const docL = new Map<string, Listener[]>();
+const on = (m: Map<string, Listener[]>) => (type: string, fn: Listener) => m.set(type, [...(m.get(type) ?? []), fn]);
+let pads: Array<{ connected: boolean; axes: number[]; buttons: { pressed: boolean }[] } | null> = [];
+
+beforeEach(() => {
+  winL.clear();
+  docL.clear();
+  pads = [];
+  vi.stubGlobal('window', { addEventListener: on(winL), removeEventListener() {} });
+  vi.stubGlobal('document', { addEventListener: on(docL), removeEventListener() {}, hidden: false, pointerLockElement: null, exitPointerLock() {} });
+  vi.stubGlobal('navigator', { getGamepads: () => pads });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const { Input, STICK } = await import('../src/core/Input');
+
+const canvas = { addEventListener() {}, requestPointerLock() {} } as unknown as HTMLCanvasElement;
+const fire = (m: Map<string, Listener[]>, type: string, e: unknown) => (m.get(type) ?? []).forEach((f) => f(e));
+const key = (type: 'keydown' | 'keyup', code: string) => fire(winL, type, { code, target: null, repeat: false, metaKey: false, preventDefault() {} });
+const down = (code: string) => key('keydown', code);
+const up = (code: string) => key('keyup', code);
+const pad = (axes: number[], pressed: number[] = []) => {
+  const buttons = Array.from({ length: 17 }, (_, i) => ({ pressed: pressed.includes(i) }));
+  pads = [{ connected: true, axes, buttons }];
+};
+/** One frame: poll, then endFrame (what Game does). Returns what fn read in between. */
+const frame = <T>(inp: InstanceType<typeof Input>, fn: () => T): T => {
+  inp.poll();
+  const r = fn();
+  inp.endFrame();
+  return r;
+};
+
+function settingsWith(over: Partial<SettingsData>) {
+  const data = { ...DEFAULT_SETTINGS, ...over } as SettingsData;
+  return { data, get: <K extends keyof SettingsData>(k: K) => data[k] };
+}
+
+describe('Input: sticks', () => {
+  it('radial deadzone: inside it nothing, just outside a small value, diagonals keep their direction', () => {
+    const inp = new Input(canvas);
+    pad([0.1, 0.1, 0, 0]); // |0.14| < 0.18
+    expect(frame(inp, () => ({ ...inp.getMove() }))).toEqual({ x: 0, y: 0 });
+    pad([0, -0.2, 0, 0]); // just past the deadzone: rescaled from 0
+    const m = frame(inp, () => ({ ...inp.getMove() }));
+    expect(m.x).toBe(0);
+    expect(m.y).toBeGreaterThan(0);
+    expect(m.y).toBeLessThan(0.05);
+    // a diagonal that each axis alone would clip stays a 45-degree diagonal
+    pad([0.5, -0.5, 0, 0]);
+    const d = frame(inp, () => ({ ...inp.getMove() }));
+    expect(d.x).toBeCloseTo(d.y, 6);
+    // full deflection past the outer deadzone is exactly 1
+    pad([0, -0.97, 0, 0]);
+    expect(frame(inp, () => inp.getMove().y)).toBeCloseTo(1, 6);
+  });
+
+  it('look stick: deadzone, then a power curve (fine near centre)', () => {
+    const inp = new Input(canvas);
+    pad([0, 0, 0.1, 0]);
+    expect(frame(inp, () => inp.getLook(1 / 60, 1).dx)).toBe(0);
+    pad([0, 0, 0.5, 0]);
+    const half = frame(inp, () => inp.getLook(1 / 60, 1).dx);
+    const s = (0.5 - STICK.lookDeadzone) / (STICK.outer - STICK.lookDeadzone);
+    expect(half).toBeCloseTo(Math.pow(s, STICK.lookCurve) * STICK.yawRate * (1 / 60), 6);
+  });
+
+  it('southpaw swaps the sticks (padLayout), buttons unchanged', () => {
+    const inp = new Input(canvas);
+    const st = settingsWith({ padLayout: 'southpaw' } as Partial<SettingsData>);
+    inp.attachSettings(st, new EventBus<GameEvents>());
+    pad([0.9, 0, 0, -0.9], [0]);
+    const r = frame(inp, () => ({ move: { ...inp.getMove() }, look: inp.getLook(1 / 60, 1).dx, interact: inp.wasPressed('interact') }));
+    expect(r.move.y).toBeGreaterThan(0.9); // right stick up = forward
+    expect(r.move.x).toBeCloseTo(0, 6);
+    expect(r.look).toBeGreaterThan(0); // left stick right = turn right
+    expect(r.interact).toBe(true);
+  });
+});
+
+describe('Input: run latch / toggle, crouch, releaseAll, key map', () => {
+  it('pad L3 latches run while the stick is pushed; it drops near centre or on crouch', () => {
+    const inp = new Input(canvas);
+    pad([0, -0.9, 0, 0], [10]);
+    expect(frame(inp, () => inp.isDown('run'))).toBe(true);
+    pad([0, -0.9, 0, 0]); // L3 released: still running
+    expect(frame(inp, () => inp.isDown('run'))).toBe(true);
+    pad([0, -0.2, 0, 0]); // stick back towards centre
+    expect(frame(inp, () => inp.isDown('run'))).toBe(false);
+    pad([0, -0.9, 0, 0], [10]);
+    frame(inp, () => 0);
+    pad([0, -0.9, 0, 0], [1]); // crouch
+    expect(frame(inp, () => inp.isDown('run'))).toBe(false);
+  });
+
+  it('runMode hold: Shift held = run; toggle: a press latches, again unlatches, crouch and idling drop it', () => {
+    const inp = new Input(canvas);
+    down('ShiftLeft');
+    expect(frame(inp, () => inp.isDown('run'))).toBe(true);
+    up('ShiftLeft');
+    expect(frame(inp, () => inp.isDown('run'))).toBe(false);
+
+    const st = settingsWith({ runMode: 'toggle' });
+    inp.attachSettings(st, new EventBus<GameEvents>());
+    down('KeyW');
+    down('ShiftLeft');
+    up('ShiftLeft');
+    expect(frame(inp, () => inp.isDown('run'))).toBe(true); // latched with Shift released
+    down('ShiftLeft');
+    up('ShiftLeft');
+    expect(frame(inp, () => inp.isDown('run'))).toBe(false); // second press unlatches
+    down('ShiftLeft');
+    up('ShiftLeft');
+    down('KeyC'); // crouching drops it
+    expect(frame(inp, () => inp.isDown('run'))).toBe(false);
+    up('KeyC');
+    inp.cancelRun();
+    expect(frame(inp, () => inp.isDown('run'))).toBe(false);
+  });
+
+  it('crouch: wasPressed for one frame only, isDown while held (hold mode reads it)', () => {
+    const inp = new Input(canvas);
+    down('KeyC');
+    expect(frame(inp, () => [inp.wasPressed('crouch'), inp.isDown('crouch')])).toEqual([true, true]);
+    expect(frame(inp, () => [inp.wasPressed('crouch'), inp.isDown('crouch')])).toEqual([false, true]);
+    up('KeyC');
+    expect(frame(inp, () => inp.isDown('crouch'))).toBe(false);
+  });
+
+  it('releaseAll (blur, hidden tab, lost pointer lock) forgets held keys and latches', () => {
+    const inp = new Input(canvas);
+    inp.attachSettings(settingsWith({ runMode: 'toggle' }), new EventBus<GameEvents>());
+    down('KeyW');
+    down('ShiftLeft');
+    expect(frame(inp, () => [inp.getMove().y, inp.isDown('run')])).toEqual([1, true]);
+    fire(winL, 'blur', {});
+    expect(frame(inp, () => [inp.getMove().y, inp.isDown('run')])).toEqual([0, false]);
+  });
+
+  it('a rebinding applies live, and a key held across the change is re-read', () => {
+    const inp = new Input(canvas);
+    const bus = new EventBus<GameEvents>();
+    const st = settingsWith({});
+    inp.attachSettings(st, bus);
+    down('KeyZ');
+    expect(frame(inp, () => inp.getMove().y)).toBe(0);
+    st.data.keyBindings = { forward: 'KeyZ' };
+    bus.emit('settings:changed', { key: 'keyBindings' } as GameEvents['settings:changed']);
+    expect(frame(inp, () => inp.getMove().y)).toBe(1); // Z still held: now forward
+    up('KeyZ');
+    down('KeyW'); // W lost forward to Z
+    expect(frame(inp, () => inp.getMove().y)).toBe(0);
+    down('ArrowUp'); // the alternate stays
+    expect(frame(inp, () => inp.getMove().y)).toBe(1);
+  });
+});

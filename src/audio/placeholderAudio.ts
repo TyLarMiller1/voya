@@ -8,7 +8,8 @@ import type { AudioPlaceholder, Surface } from '../data/schema';
  * 2. Footsteps: a small physically-flavoured synth per surface, rendered in
  *    plain JS (deterministic, synchronous, no OfflineAudioContext needed) into
  *    a bank of variants, so no two consecutive steps sound the same:
- *      concrete  heel tap + dull body thump, then a gritty toe scuff
+ *      concrete  heel clack + short heel-block knock, crushed grit, then a toe
+ *                slap and the sole dragging grit (bright, almost no low end)
  *      wood      hollow modal knock (decaying board resonances), a second
  *                board under the toe, sometimes a stick-slip creak
  *      water     slap, rising splash, displaced-water slosh, bubble droplets
@@ -267,10 +268,10 @@ const vary = (r: () => number, v: number, spread: number): number => v * (1 + (r
  * first (crest ~12 dB instead of ~18), so its lower peak carries the same energy
  * as before: walking peaks ~-16 dBFS instead of ~-10.
  */
-const SURFACE_GAIN: Record<Surface, number> = { concrete: 0.55, wood: 0.95, water: 0.72 };
+const SURFACE_GAIN: Record<Surface, number> = { concrete: 0.7, wood: 0.95, water: 0.72 };
 
 /** Drive of the soft clip on concrete steps: rounds off the first millisecond's click. */
-const CONCRETE_DRIVE = 1.5;
+const CONCRETE_DRIVE = 2.4;
 
 /**
  * One footstep on a surface, as raw samples. `seed` picks the variation
@@ -284,45 +285,61 @@ export function synthFootstep(surface: Surface, sr: number, seed: number): Float
   const roll = vary(r, 0.068, 0.4); // heel -> toe, seconds
 
   if (surface === 'concrete') {
-    // heel: a dry tap and a dull, low body thump (pitch falls as the heel settles)
-    const tap = new Biquad('bandpass', sr, vary(r, 1900, 0.15), 0.9);
-    const knock = new Biquad('lowpass', sr, vary(r, 900, 0.2), 0.8);
-    // the heel's hard rubber edge: a short bright "tack" on contact
-    const tack = new Biquad('bandpass', sr, vary(r, 3200, 0.2), 1.5);
-    const toeTap = new Biquad('bandpass', sr, vary(r, 2600, 0.15), 1.2);
-    const scuff = new Biquad('bandpass', sr, vary(r, 2700, 0.2), 0.9);
-    const gritHp = new Biquad('highpass', sr, 1800, 0.7);
-    // shoe leather and concrete swallow the top end: keep it dull
-    const dull = new Biquad('lowpass', sr, vary(r, 6500, 0.15), 0.7);
-    const dull2 = new Biquad('lowpass', sr, 7500, 0.6);
-    const f0 = vary(r, 115, 0.35);
-    const thumpAmt = vary(r, 0.25, 0.35);
-    // (tack and tap were halved/trimmed in round 3: the old step was all click, peaks 15 dB over its body)
-    const tackAmt = vary(r, 0.4, 0.3);
-    const thumpTau = vary(r, 0.026, 0.3);
-    const knockAmt = vary(r, 0.9, 0.3);
-    const tapAmt = vary(r, 1.0, 0.3);
-    const scuffAmt = vary(r, 0.35, 0.4);
+    // Round 4: a hard heel on a slab. The slab doesn't move, so there is almost
+    // no low end: what you hear is the heel's edge (a sharp, bright clack), the
+    // heel block knocking (a short "tok" around 1-2 kHz with a hint of ring),
+    // grit crushed under the heel, then the toe: a softer slap and the sole
+    // dragging grit (a sparse crackle, 1.5-5 kHz). The old step was a 115 Hz
+    // thump under a lowpass, i.e. a dull thud that the room hum swallowed.
+    const clack = new Biquad('bandpass', sr, vary(r, 2700, 0.15), 1.3);
+    const edge = new Biquad('bandpass', sr, vary(r, 3600, 0.15), 1.6);
+    const tok = new Biquad('bandpass', sr, vary(r, 1350, 0.15), 2.4);
+    const ring = new Osc(vary(r, 1900, 0.12), sr);
+    const toeTap = new Biquad('bandpass', sr, vary(r, 2300, 0.15), 1.1);
+    const slap = new Biquad('bandpass', sr, vary(r, 950, 0.2), 1.1);
+    // her weight coming down through the heel: a short low-mid knock (body, not boom)
+    const knock = new Biquad('bandpass', sr, vary(r, 620, 0.2), 1.2);
+    const knockAmt = vary(r, 1.6, 0.3);
+    const gritBp = new Biquad('bandpass', sr, vary(r, 2400, 0.2), 0.8);
+    const gritHp = new Biquad('highpass', sr, 1400, 0.7);
+    const top = new Biquad('lowpass', sr, vary(r, 5200, 0.1), 0.6);
+    const floorHp = new Biquad('highpass', sr, 160, 0.7);
+    const clackAmt = vary(r, 1.0, 0.2);
+    const tokAmt = vary(r, 1.1, 0.25);
+    const ringAmt = vary(r, 0.22, 0.4);
+    const tokTau = vary(r, 0.011, 0.25);
+    const toeAmt = vary(r, 0.35, 0.3);
+    const slapAmt = vary(r, 0.3, 0.35);
+    const gritAmt = vary(r, 0.9, 0.35);
+    // how gritty this patch of floor is: sparse grains (clean) .. dense (sandy)
+    const gritDensity = vary(r, 0.05, 0.5);
+    const dragLen = vary(r, 0.04, 0.3);
+    const heelSlide = vary(r, 0.02, 0.3);
+    const friction = vary(r, 0.45, 0.4);
+    const tuckF = vary(r, 105, 0.2);
     let ph = r() * Math.PI;
     for (let i = 0; i < len; i++) {
       const t = i / sr;
       const n = noise();
-      let s = tap.run(n) * env(t, 0.0006, 0.006) * tapAmt;
-      s += tack.run(n) * env(t, 0.0003, 0.003) * tackAmt;
-      s += knock.run(n) * env(t, 0.001, 0.03) * knockAmt;
-      const f = 70 + (f0 - 70) * Math.exp(-t / 0.02);
-      ph += (2 * Math.PI * f) / sr;
-      s += Math.sin(ph) * env(t, 0.002, thumpTau) * thumpAmt;
-      // toe: a smaller tap, then the sole drags a little grit
       const tt = t - roll;
-      s += toeTap.run(n) * env(tt, 0.0008, 0.004) * 0.6;
-      const se = tt < 0 ? 0 : tt < 0.015 ? tt / 0.015 : Math.exp(-(tt - 0.015) / 0.035);
-      s += scuff.run(n) * se * scuffAmt;
-      const grit = r() < 0.004 ? noise() * 4 : 0;
-      s += gritHp.run(grit) * se * 0.35;
-      out[i] = dull2.run(dull.run(s));
+      let s = clack.run(n) * env(t, 0.0003, 0.0045) * clackAmt;
+      s += edge.run(n) * env(t, 0.0002, 0.002) * clackAmt * 0.6;
+      s += tok.run(n) * env(t, 0.0006, tokTau) * tokAmt;
+      s += ring.next() * env(t, 0.0005, 0.006) * ringAmt;
+      s += knock.run(n) * env(t, 0.001, 0.02) * knockAmt;
+      s += toeTap.run(n) * env(tt, 0.0006, 0.004) * toeAmt;
+      s += slap.run(n) * env(tt, 0.001, 0.009) * slapAmt;
+      // grit: grains crushed as the heel bites and slides a few mm, then dragged
+      // under the toe; the sole's friction on the slab is a hiss under the grains
+      const ge = env(t, 0.001, heelSlide) + 0.45 * (tt < 0 ? 0 : tt < 0.012 ? tt / 0.012 : Math.exp(-(tt - 0.012) / dragLen));
+      const grain = (r() < gritDensity ? noise() * (0.4 + r()) : 0) + n * friction;
+      s += gritBp.run(gritHp.run(grain)) * ge * gritAmt * 2.2;
+      // the slab: barely a tuck underneath
+      ph += (2 * Math.PI * tuckF) / sr;
+      const lowTuck = Math.sin(ph) * env(t, 0.0015, 0.016) * 0.12;
+      out[i] = top.run(floorHp.run(s)) + lowTuck;
     }
-    // tame the contact click without touching the body: normalise, then a gentle tanh
+    // tame the very first sample's spike without touching the body: normalise, then a gentle tanh
     normalise(out, 1);
     const k = 1 / Math.tanh(CONCRETE_DRIVE);
     for (let i = 0; i < len; i++) out[i] = Math.tanh(out[i] * CONCRETE_DRIVE) * k;
@@ -553,6 +570,15 @@ export interface BreathOptions {
  * Schedule one breath at `when` into `dest`. `noise` is a looping white-noise
  * buffer (shared). Works in a live AudioContext or an OfflineAudioContext.
  * Returns the time the breath ends.
+ *
+ * Round 4 (the old breath read as airy noise, centroid 2.2 kHz): a human
+ * breath is mostly low. Three vocal-tract resonances shape the air, set low
+ * (exhale an open-mouthed "hahh", F1 ~520 Hz; inhale through the nose when it
+ * is light, a low nasal resonance ~280 Hz, opening to the mouth as she
+ * labours); a voiced component (a soft glottal buzz around 190 Hz, with a
+ * little waver) goes through the same resonances, faint at a jog and a
+ * clear "huh" when she is spent; and the mouth adds texture: a tiny lip or
+ * tongue click as an exhale opens, now and then.
  */
 export function scheduleBreath(ctx: BaseAudioContext, dest: AudioNode, noise: AudioBuffer, when: number, o: BreathOptions): number {
   const r = o.random ?? Math.random;
@@ -561,6 +587,7 @@ export function scheduleBreath(ctx: BaseAudioContext, dest: AudioNode, noise: Au
   const dur = Math.max(0.15, v(o.duration, 0.08));
   const inhale = o.kind === 'in';
   const end = when + dur;
+  const nodes: AudioNode[] = [];
 
   const src = ctx.createBufferSource();
   src.buffer = noise;
@@ -568,27 +595,35 @@ export function scheduleBreath(ctx: BaseAudioContext, dest: AudioNode, noise: Au
 
   const hp = ctx.createBiquadFilter();
   hp.type = 'highpass';
-  hp.frequency.value = inhale ? 520 : 260;
+  hp.frequency.value = inhale ? 300 : 130;
 
-  // Two vocal-tract formants. Inhale: narrower, higher, airy "hhff" through
-  // the teeth; exhale: open-mouthed "hahh", lower, wider, falling.
+  // vocal tract: F1/F2 (mouth) and a low nasal/chest resonance
   const f1 = ctx.createBiquadFilter();
   const f2 = ctx.createBiquadFilter();
-  f1.type = f2.type = 'bandpass';
-  const F1 = v(inhale ? 1450 : 680, 0.06) * (1 + I * 0.15);
-  const F2 = v(inhale ? 2900 : 1300, 0.06);
-  f1.Q.value = inhale ? 1.4 : 1.0;
-  f2.Q.value = inhale ? 2.2 : 1.5;
+  const fn = ctx.createBiquadFilter();
+  f1.type = f2.type = fn.type = 'bandpass';
+  const mouth = inhale ? smooth01((I - 0.25) / 0.5) : 1; // light inhales go through the nose
+  const F1 = v(inhale ? 820 : 520, 0.07) * (1 + I * 0.12);
+  const F2 = v(inhale ? 1900 : 1150, 0.07);
+  const FN = v(inhale ? 280 : 320, 0.08);
+  f1.Q.value = inhale ? 1.6 : 1.2;
+  f2.Q.value = inhale ? 2.4 : 1.8;
+  fn.Q.value = 1.8;
   f1.frequency.setValueAtTime(F1, when);
-  f1.frequency.linearRampToValueAtTime(F1 * (inhale ? 1.18 : 0.88), end);
+  f1.frequency.linearRampToValueAtTime(F1 * (inhale ? 1.12 : 0.9), end);
   f2.frequency.setValueAtTime(F2, when);
-  f2.frequency.linearRampToValueAtTime(F2 * (inhale ? 1.08 : 0.92), end);
+  f2.frequency.linearRampToValueAtTime(F2 * (inhale ? 1.06 : 0.93), end);
+  fn.frequency.value = FN;
+  const g1 = ctx.createGain();
+  g1.gain.value = inhale ? 0.35 + 0.65 * mouth : 1;
   const g2 = ctx.createGain();
-  g2.gain.value = inhale ? 0.55 : 0.4;
+  g2.gain.value = (inhale ? 0.45 : 0.4) * (inhale ? 0.4 + 0.6 * mouth : 1);
+  const gn = ctx.createGain();
+  gn.gain.value = inhale ? 1.5 * (1 - 0.6 * mouth) : 0.9;
 
   const lp = ctx.createBiquadFilter();
   lp.type = 'lowpass';
-  lp.frequency.value = 2400 + I * 3500; // calm breath is soft, gasps are bright
+  lp.frequency.value = 1700 + I * 2300; // calm breath is soft, gasps open up
 
   const amp = ctx.createGain();
   // floor lifted (0.07 -> 0.12 in round 3) so the first breaths of a run clear the running steps
@@ -601,44 +636,88 @@ export function scheduleBreath(ctx: BaseAudioContext, dest: AudioNode, noise: Au
   src.connect(hp);
   hp.connect(f1);
   hp.connect(f2);
-  f2.connect(g2);
-  f1.connect(lp);
-  g2.connect(lp);
+  hp.connect(fn);
+  f1.connect(g1).connect(lp);
+  f2.connect(g2).connect(lp);
+  fn.connect(gn).connect(lp);
   lp.connect(amp);
   amp.connect(dest);
+  nodes.push(amp);
   const offset = r() * Math.max(0, noise.duration - dur - 0.1);
   src.start(when, offset);
   src.stop(end + 0.15);
 
-  // Gasping: a faint voiced "huh" under the air (exhale), a catch on the inhale.
-  const voicedAmt = inhale ? Math.max(0, I - 0.75) * 0.25 : Math.max(0, I - 0.45) * 0.22;
+  // Voice: a soft glottal buzz through the same resonances. Exhales are voiced a
+  // little as soon as she is working ("hh-uh"), clearly when spent; inhales only
+  // catch in the throat when she is gasping.
+  const voicedAmt = inhale ? Math.max(0, I - 0.6) * 0.6 : 0.1 + 0.6 * smooth01((I - 0.15) / 0.75);
   let osc: OscillatorNode | null = null;
+  let wob: OscillatorNode | null = null;
   if (voicedAmt > 0.001) {
     osc = ctx.createOscillator();
-    osc.type = 'triangle';
-    const p = v(inhale ? 245 : 195, 0.05);
+    osc.type = 'sawtooth';
+    const p = v(inhale ? 235 : 190, 0.05);
     osc.frequency.setValueAtTime(p, when);
-    osc.frequency.exponentialRampToValueAtTime(p * (inhale ? 1.06 : 0.85), end);
-    const vlp = ctx.createBiquadFilter();
-    vlp.type = 'lowpass';
-    vlp.frequency.value = 900;
+    osc.frequency.exponentialRampToValueAtTime(p * (inhale ? 1.07 : 0.86), end);
+    // a tired voice wavers
+    wob = ctx.createOscillator();
+    wob.frequency.value = v(5.5, 0.2);
+    const wobG = ctx.createGain();
+    wobG.gain.value = p * 0.015;
+    wob.connect(wobG).connect(osc.frequency);
+    // glottal source is dark: roll off the saw's top before the tract
+    const glottis = ctx.createBiquadFilter();
+    glottis.type = 'lowpass';
+    glottis.frequency.value = 1100;
     const vg = ctx.createGain();
-    const vAttack = dur * (inhale ? 0.3 : 0.1);
+    // voicing sits inside the breath: it starts after the air and stops before it
+    const vOn = when + dur * (inhale ? 0.3 : 0.08);
+    const vOff = when + dur * (inhale ? 0.75 : 0.6);
     vg.gain.setValueAtTime(0, when);
-    vg.gain.linearRampToValueAtTime(voicedAmt * peak, when + vAttack);
-    vg.gain.setTargetAtTime(0, when + vAttack, dur * (inhale ? 0.12 : 0.2));
-    osc.connect(vlp);
-    vlp.connect(vg);
-    vg.connect(dest);
+    vg.gain.setValueAtTime(0, vOn);
+    vg.gain.linearRampToValueAtTime(voicedAmt, vOn + dur * 0.1);
+    vg.gain.linearRampToValueAtTime(0, vOff);
+    osc.connect(glottis).connect(vg);
+    vg.connect(f1);
+    vg.connect(f2);
+    vg.connect(fn);
     osc.start(when);
     osc.stop(end + 0.15);
+    wob.start(when);
+    wob.stop(end + 0.15);
+    nodes.push(vg);
   }
+
+  // Mouth texture: now and then a tiny lip/tongue click as the exhale opens.
+  if (!inhale && r() < 0.35 + 0.3 * I) {
+    const click = ctx.createBufferSource();
+    click.buffer = noise;
+    const cbp = ctx.createBiquadFilter();
+    cbp.type = 'bandpass';
+    cbp.frequency.value = v(1800, 0.25);
+    cbp.Q.value = 2;
+    const cg = ctx.createGain();
+    const t0 = when + 0.004;
+    cg.gain.setValueAtTime(0, t0);
+    cg.gain.linearRampToValueAtTime(peak * 0.9, t0 + 0.0015);
+    cg.gain.setTargetAtTime(0, t0 + 0.0015, 0.0025);
+    click.connect(cbp).connect(cg).connect(dest);
+    click.start(t0, r() * Math.max(0, noise.duration - 0.05));
+    click.stop(t0 + 0.03);
+    click.onended = () => cg.disconnect();
+  }
+
   src.onended = () => {
-    amp.disconnect();
+    for (const n of nodes) n.disconnect();
     osc?.disconnect();
   };
   return end;
 }
+
+const smooth01 = (x: number): number => {
+  const t = Math.min(1, Math.max(0, x));
+  return t * t * (3 - 2 * t);
+};
 
 // ---------------------------------------------------------------------------
 // room tone
@@ -722,15 +801,32 @@ export interface ReverbIROptions {
   rt60: number;
   /** Corner (Hz) of the high roll-off at the start of the tail; it darkens as the tail decays. Default 4000. */
   brightness?: number;
+  /**
+   * Early reflections (the first ~100 ms: they tell the ear the shape of the space).
+   *  - 'room' (default): seven scattered reflections in the first ~40 ms, a cluttered box;
+   *  - 'corridor': a flutter echo between two parallel hard walls CORRIDOR_WIDTH apart,
+   *    a reflection every width/c alternating left/right, dying over ~100 ms, with
+   *    the diffuse tail building later (a long, narrow, hard tube);
+   *  - 'none': diffuse tail only (open air, a street).
+   */
+  early?: EarlyReflections;
   seed?: number;
 }
+
+export type EarlyReflections = 'room' | 'corridor' | 'none';
+
+/** Width (m) of the corridor whose flutter the 'corridor' early reflections model. */
+export const CORRIDOR_WIDTH = 2;
+const SPEED_OF_SOUND = 343;
+/** Flutter reflections modelled (18 x 5.8 ms: ~105 ms). */
+const FLUTTER_TAPS = 18;
 
 /**
  * A synthetic room: two decorrelated channels of exponentially decaying noise
  * (-60 dB at rt60) through a 12 dB/oct low-pass that starts near `brightness`
  * and closes towards a third of it by rt60 (walls and air eat the highs
- * first), a gentle high-pass so it never booms, and a handful of discrete
- * early reflections in the first ~35 ms. The pre-delay is NOT baked in (the
+ * first), a gentle high-pass so it never booms, and discrete early
+ * reflections shaped by `early`. The pre-delay is NOT baked in (the
  * caller's DelayNode does it, so one IR serves any pre-delay).
  *
  * Each channel is scaled to unit energy, so a send of `s` gives a tail whose
@@ -745,16 +841,35 @@ export function synthReverbIR(sr: number, o: ReverbIROptions): [Float32Array<Arr
     const r = rng((o.seed ?? 0x2eb) * 31 + c * 977 + Math.round(rt60 * 1000));
     const out = chans[c];
     const decay = -6.9078 / rt60; // ln(10^-3) per second: -60 dB at rt60
-    // early reflections: 7 taps between 4 and 38 ms, falling off, random sign
-    for (let k = 0; k < 7; k++) {
-      const t = 0.004 + Math.pow(r(), 0.8) * 0.034;
-      const i = Math.floor(t * sr);
-      out[i] += (r() < 0.5 ? -1 : 1) * (0.5 + r() * 0.5) * 3 * Math.exp(decay * t * 2);
+    const early = o.early ?? 'room';
+    if (early === 'room') {
+      // early reflections: 7 taps between 4 and 38 ms, falling off, random sign
+      for (let k = 0; k < 7; k++) {
+        const t = 0.004 + Math.pow(r(), 0.8) * 0.034;
+        const i = Math.floor(t * sr);
+        out[i] += (r() < 0.5 ? -1 : 1) * (0.5 + r() * 0.5) * 3 * Math.exp(decay * t * 2);
+      }
+    } else if (early === 'corridor') {
+      // Flutter: the listener is mid-corridor, so the n-th order reflection has
+      // travelled n widths and arrives every width/c (5.8 ms for 2 m), from the
+      // left and right walls in turn; each bounce loses a little (hard plaster)
+      // and spreads. A little jitter per tap keeps it from ringing as a pure tone.
+      const T = CORRIDOR_WIDTH / SPEED_OF_SOUND;
+      for (let n = 1; n <= FLUTTER_TAPS; n++) {
+        const i = Math.floor(n * T * (1 + (r() * 2 - 1) * 0.015) * sr);
+        if (i >= len - 2) break;
+        const a = (Math.pow(0.86, n) / (1 + 0.3 * n)) * 24;
+        const side = (n + c) % 2 === 0 ? 1 : 0.35; // this channel's wall, or the far one
+        const sign = n % 2 === 0 ? 1 : -1;
+        out[i] += sign * a * side;
+        out[i + 1] += sign * a * side * 0.5;
+      }
     }
-    // diffuse tail, fading in over the first ~20 ms as the reflections thicken
+    // diffuse tail, fading in as the reflections thicken (later in a corridor: the flutter comes first)
+    const build = early === 'corridor' ? 0.045 : 0.02;
     for (let i = 0; i < len; i++) {
       const t = i / sr;
-      const onset = t < 0.02 ? t / 0.02 : 1;
+      const onset = t < build ? t / build : 1;
       out[i] += (r() * 2 - 1) * Math.exp(decay * t) * onset;
     }
     // time-varying 2-pole low-pass (two one-poles) plus a one-pole high-pass at ~110 Hz
