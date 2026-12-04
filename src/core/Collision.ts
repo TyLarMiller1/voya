@@ -19,6 +19,7 @@ const _local = new THREE.Vector3();
 const _ray = new THREE.Ray();
 const _box = new THREE.Box3();
 const _hit = new THREE.Vector3();
+const _wd = { x: 0, z: 0 };
 
 export class CollisionWorld {
   readonly boxes: BoxCollider[] = [];
@@ -32,31 +33,52 @@ export class CollisionWorld {
     this.boxes.length = 0;
   }
 
-  /** Transform a world XZ point into the box's local (unrotated) frame. */
+  /**
+   * Transform a world XZ point into the box's local (unrotated) frame.
+   * Same convention as THREE's `mesh.rotation.y` (world = Ry(rotY) * local),
+   * so a collider always matches the visible, rotated mesh.
+   */
   private toLocal(b: BoxCollider, x: number, z: number, out: THREE.Vector3): THREE.Vector3 {
     if (!b.rotY) return out.set(x, 0, z);
     const cx = (b.min.x + b.max.x) / 2;
     const cz = (b.min.z + b.max.z) / 2;
-    const s = Math.sin(-b.rotY);
-    const c = Math.cos(-b.rotY);
+    const s = Math.sin(b.rotY);
+    const c = Math.cos(b.rotY);
     const dx = x - cx;
     const dz = z - cz;
     return out.set(cx + dx * c - dz * s, 0, cz + dx * s + dz * c);
   }
 
-  private toWorldDelta(b: BoxCollider, dx: number, dz: number): [number, number] {
-    if (!b.rotY) return [dx, dz];
+  /** Rotate a local-frame XZ direction back into world space (into _wd). */
+  private toWorldDelta(b: BoxCollider, dx: number, dz: number): { x: number; z: number } {
+    if (!b.rotY) {
+      _wd.x = dx;
+      _wd.z = dz;
+      return _wd;
+    }
     const s = Math.sin(b.rotY);
     const c = Math.cos(b.rotY);
-    return [dx * c - dz * s, dx * s + dz * c];
+    _wd.x = dx * c + dz * s;
+    _wd.z = -dx * s + dz * c;
+    return _wd;
   }
 
   /**
    * Push a vertical cylinder (pos = feet) out of every box that overlaps its
    * Y span [feetY + stepHeight, headY]. Boxes below the step height are walked onto.
+   *
+   * Callers must keep each move shorter than ~radius (PlayerController
+   * sub-steps), so a thin wall can never be skipped. Several passes settle
+   * concave corners, where pushing out of one wall pushes into the other.
+   * If `normal` is given it receives the sum of push directions (unnormalised,
+   * zero when nothing was hit), used to cancel velocity into the wall so the
+   * player slides instead of grinding.
+   * Returns true when anything pushed.
    */
-  resolveCircle(pos: THREE.Vector3, radius: number, feetY: number, headY: number, stepHeight: number): void {
-    for (let iter = 0; iter < 3; iter++) {
+  resolveCircle(pos: THREE.Vector3, radius: number, feetY: number, headY: number, stepHeight: number, normal?: THREE.Vector3): boolean {
+    let any = false;
+    normal?.set(0, 0, 0);
+    for (let iter = 0; iter < 4; iter++) {
       let moved = false;
       for (const b of this.boxes) {
         if (b.max.y <= feetY + stepHeight || b.min.y >= headY) continue;
@@ -85,13 +107,19 @@ export class CollisionWorld {
           if (dx && dz) dz = 0;
           push = m + radius;
         }
-        const [wx, wz] = this.toWorldDelta(b, dx * push, dz * push);
-        pos.x += wx;
-        pos.z += wz;
+        const w = this.toWorldDelta(b, dx, dz);
+        pos.x += w.x * push;
+        pos.z += w.z * push;
+        if (normal) {
+          normal.x += w.x;
+          normal.z += w.z;
+        }
         moved = true;
+        any = true;
       }
       if (!moved) break;
     }
+    return any;
   }
 
   /** Highest walkable top under (x,z) that is at most stepHeight above feetY. */
@@ -121,15 +149,25 @@ export class CollisionWorld {
     return best;
   }
 
-  /** Ray against unrotated boxes (rotated ones use their AABB). Used for interaction and view cones. */
+  /** Ray against the boxes (rotated boxes are tested in their own frame). Used for interaction and view cones. */
   raycast(origin: THREE.Vector3, dir: THREE.Vector3, maxDist: number): { dist: number; box: BoxCollider } | null {
-    _ray.set(origin, dir);
     let best: { dist: number; box: BoxCollider } | null = null;
     for (const b of this.boxes) {
       _box.min.copy(b.min);
       _box.max.copy(b.max);
+      if (b.rotY) {
+        // move the ray (not the box) into the box's local frame
+        const cx = (b.min.x + b.max.x) / 2;
+        const cz = (b.min.z + b.max.z) / 2;
+        const s = Math.sin(b.rotY);
+        const c = Math.cos(b.rotY);
+        const ox = origin.x - cx;
+        const oz = origin.z - cz;
+        _ray.origin.set(cx + ox * c - oz * s, origin.y, cz + ox * s + oz * c);
+        _ray.direction.set(dir.x * c - dir.z * s, dir.y, dir.x * s + dir.z * c);
+      } else _ray.set(origin, dir);
       if (!_ray.intersectBox(_box, _hit)) continue;
-      const d = _hit.distanceTo(origin);
+      const d = _hit.distanceTo(_ray.origin);
       if (d <= maxDist && (!best || d < best.dist)) best = { dist: d, box: b };
     }
     return best;
