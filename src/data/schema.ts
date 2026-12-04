@@ -6,7 +6,7 @@ export type Surface = 'concrete' | 'water' | 'wood';
 export type Bus = 'music' | 'voice' | 'sfx';
 
 // ---------- assets.json ----------
-export type TexturePattern = 'noise' | 'checker' | 'bricks' | 'planks' | 'solid' | 'water';
+export type TexturePattern = 'noise' | 'checker' | 'bricks' | 'planks' | 'solid' | 'water' | 'grime' | 'tiles' | 'static' | 'rust' | 'asphalt' | 'wallpaper';
 export type ModelShape = 'box' | 'plane' | 'cylinder' | 'humanoid' | 'tv' | 'door';
 
 export interface TexturePlaceholder { pattern: TexturePattern; size?: number; colors: string[] }
