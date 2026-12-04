@@ -3,14 +3,98 @@ import type { GameContext } from '../core/Game';
 import type { CollisionWorld } from '../core/Collision';
 import type { Surface, System, Vec3Tuple } from '../core/types';
 
+/**
+ * Every number that shapes how Leah moves. Scenes may adjust it, e.g.
+ * young Leah in P.1: `Object.assign(ctx.player.tuning, { walk: 1.2, eyeStand: 1.15 })`.
+ * (Assign fields rather than replacing the object, so new fields keep defaults.)
+ */
+export const DEFAULT_TUNING = {
+  // ---- speeds, m/s. A real adult walk is ~1.4; Leah is tired and wary. ----
+  walk: 1.45,
+  /** A short, laboured run, not a sprint. */
+  run: 3.4,
+  crouch: 0.85,
+  /** Multipliers for walking backwards / sideways: bodies are built to go forward. */
+  backpedal: 0.68,
+  strafe: 0.82,
+  /** Multiplier on walk speed while winded (stamina emptied, not yet recovered). */
+  windedWalk: 0.78,
+
+  // ---- acceleration, m/s^2: linear ramps, so stops are crisp, never floaty. ----
+  /** From rest to walk in ~0.2 s. */
+  accel: 7,
+  /** Walk to run in ~0.45 s: you feel her push off. */
+  runAccel: 4.2,
+  /** Walk to stop in ~0.17 s, run to stop in ~0.4 s: momentum, not ice. */
+  decel: 8.5,
+
+  // ---- body ----
+  eyeStand: 1.6,
+  eyeCrouch: 0.95,
+  radius: 0.3,
+  stepHeight: 0.32,
+  /** Seconds to crouch / to stand back up (standing is the heavier move). */
+  crouchDownTime: 0.28,
+  standUpTime: 0.38,
+
+  // ---- gait: one footstep per stride length; bob is locked to the same phase ----
+  strideWalk: 0.72,
+  strideRun: 1.25,
+  strideCrouch: 0.5,
+  /** Vertical bob at walking speed, m (scaled up when running, down when crouched). */
+  bobAmount: 0.028,
+  /** Side-to-side weight shift, m. */
+  swayAmount: 0.016,
+  /** Head roll with each step, degrees. */
+  rollDeg: 0.35,
+  /** Master scale for all camera motion (0 = steady camera, for motion-sensitive players). */
+  bobScale: 1,
+  /** FOV widening at full run, degrees. Kept tiny: a feeling, not an effect. */
+  runFovKick: 2,
+
+  // ---- stamina (no bar: her breathing tells you) ----
+  /** Per second at full run: ~6 s from fresh to empty. */
+  staminaDrain: 0.16,
+  /** Seconds after running before recovery starts. */
+  staminaDelay: 0.8,
+  /** Extra pause when fully emptied: she has to catch her breath. */
+  staminaEmptyDelay: 1.6,
+  /** Recovery per second standing still / walking / crouched. */
+  regenIdle: 0.2,
+  regenWalk: 0.11,
+  regenCrouch: 0.24,
+  /** Once emptied, Leah can't run again until stamina is back above this. */
+  recoverAt: 0.45,
+  /** Below this, run speed tapers towards a stagger. */
+  runFadeBelow: 0.3,
+};
+export type PlayerTuning = typeof DEFAULT_TUNING;
+
 const UP = new THREE.Vector3(0, 1, 0);
 const _fwd = new THREE.Vector3();
 const _right = new THREE.Vector3();
-const _move = new THREE.Vector3();
+const _n = new THREE.Vector3();
+
+const smoothstep = (a: number, b: number, x: number): number => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+const damp = (cur: number, target: number, rate: number, dt: number): number => cur + (target - cur) * (1 - Math.exp(-rate * dt));
+
+/** Fraction of each breath cycle spent inhaling. */
+export const INHALE_FRACTION = 0.42;
 
 /**
- * First-person controller: slow, heavy walk; run; crouch (toggle); head bob;
- * footsteps by surface. Stamina/breathing arrives in Phase 2.
+ * First-person controller. Leah is heavy and human:
+ *  - linear accel/decel ramps (crisp, never floaty), slower backwards and sideways,
+ *  - a short run that drains stamina; when it empties she is winded and slows,
+ *  - head bob, sway, step roll and nod all locked to the footstep phase, so what
+ *    you see and hear land together,
+ *  - breathing drives a subtle camera rise/fall that matches the synthesised
+ *    breaths in AudioSystem (both read `breath`),
+ *  - landing dip on a spring, smoothed step-ups/downs, eased crouch,
+ *  - collision is sub-stepped (no tunnelling at any speed) and velocity is
+ *    projected along walls, so she slides instead of grinding.
  */
 export class PlayerController implements System {
   readonly camera = new THREE.PerspectiveCamera(65, 4 / 3, 0.05, 60);
@@ -19,19 +103,62 @@ export class PlayerController implements System {
   yaw = 0;
   pitch = 0;
   readonly velocity = new THREE.Vector3();
-  readonly state = { running: false, crouched: false, moving: false, grounded: true, surface: 'concrete' as Surface, stamina: 1 };
+  readonly state = {
+    running: false,
+    crouched: false,
+    moving: false,
+    grounded: true,
+    surface: 'concrete' as Surface,
+    /** 0..1. Emitted as 'player:stamina' when it changes. */
+    stamina: 1,
+    /** Emptied stamina and not yet recovered past tuning.recoverAt: no running, slower walk. */
+    winded: false,
+  };
 
-  /** Scenes may override (young Leah in P.1 is slower and shorter). */
-  tuning = { walk: 1.6, run: 3.6, crouch: 0.9, eyeStand: 1.6, eyeCrouch: 0.95, radius: 0.3, stepHeight: 0.32, accel: 9, bobAmount: 0.035 };
+  /** Breathing model, read by AudioSystem to time inhales/exhales. */
+  readonly breath = {
+    /** 0..1 through the current breath; inhale is [0, INHALE_FRACTION). */
+    phase: 0,
+    /** Breaths per second. */
+    rate: 0.23,
+    /** 0 = calm (inaudible), 1 = gasping. */
+    intensity: 0,
+  };
+
+  /** Details of the most recent footstep, read by AudioSystem when 'player:footstep' fires. */
+  readonly lastStep = {
+    /** 0..~1.6 loudness: crouch ~0.3, walk ~0.6, run ~1, landings more. */
+    intensity: 0.6,
+    /** Alternates 0/1 (left/right). */
+    foot: 0,
+    kind: 'step' as 'step' | 'land' | 'settle',
+  };
+
+  tuning: PlayerTuning = { ...DEFAULT_TUNING };
 
   /** When false the camera is driven by a cutscene. */
   controlsCamera = true;
 
   private world: CollisionWorld | null = null;
-  private eye = 1.6;
+  private eye = DEFAULT_TUNING.eyeStand;
+  /** 0 standing .. 1 crouched, eased with smoothstep. */
+  private crouchT = 0;
+  private standQueued = false;
   private bobPhase = 0;
-  private strideDist = 0;
+  private stepIndex = 0;
+  private bobAmp = 0;
+  private runBlend = 0;
+  private windedBlend = 0;
   private vy = 0;
+  private dip = 0;
+  private dipVel = 0;
+  private stepOffset = 0;
+  private regenTimer = 0;
+  private lastEmittedStamina = -1;
+  private resting = true;
+  private fovBase = 65;
+  private fov = 65;
+  private readonly before = new THREE.Vector3();
 
   setWorld(world: CollisionWorld): void {
     this.world = world;
@@ -43,88 +170,245 @@ export class PlayerController implements System {
     this.pitch = 0;
     this.velocity.set(0, 0, 0);
     this.vy = 0;
+    this.dip = this.dipVel = this.stepOffset = 0;
     this.state.crouched = false;
+    this.standQueued = false;
+    this.crouchT = 0;
     this.eye = this.tuning.eyeStand;
+    this.state.stamina = 1;
+    this.state.winded = false;
+    this.windedBlend = this.runBlend = this.bobAmp = 0;
+    this.breath.intensity = 0;
+    this.lastEmittedStamina = -1; // re-announce on the next update
+    this.resting = true;
     this.syncCamera(0);
   }
 
   update(dt: number, ctx: GameContext): void {
     const input = ctx.input;
     const t = this.tuning;
+    const st = this.state;
 
-    // ----- look -----
+    // ----- look (raw mouse; stick curve lives in Input) -----
     const look = input.getLook(dt, ctx.settings.get('sensitivity'));
     this.yaw -= look.dx;
     this.pitch -= look.dy * (ctx.settings.get('invertY') ? -1 : 1);
-    this.pitch = THREE.MathUtils.clamp(this.pitch, -1.48, 1.48);
+    this.pitch = THREE.MathUtils.clamp(this.pitch, -1.45, 1.45);
 
-    // ----- crouch toggle (can't stand up under a low ceiling) -----
+    // ----- crouch toggle; standing is refused (and queued) under a low ceiling -----
     if (input.wasPressed('crouch')) {
-      if (!this.state.crouched) this.state.crouched = true;
-      else if (this.canStand()) this.state.crouched = false;
+      if (!st.crouched) {
+        st.crouched = true;
+        this.standQueued = false;
+      } else if (this.standQueued) this.standQueued = false;
+      else if (this.canStand()) st.crouched = false;
+      else this.standQueued = true;
     }
+    // Pressing run while crouched stands her up (if there's room).
+    if (st.crouched && input.wasPressed('run') && this.canStand()) st.crouched = false;
+    if (st.crouched && this.standQueued && this.canStand()) {
+      st.crouched = false;
+      this.standQueued = false;
+    }
+    const crouchRate = st.crouched ? 1 / t.crouchDownTime : -1 / t.standUpTime;
+    this.crouchT = Math.min(1, Math.max(0, this.crouchT + crouchRate * dt));
+    this.eye = THREE.MathUtils.lerp(t.eyeStand, t.eyeCrouch, smoothstep(0, 1, this.crouchT));
 
-    // ----- move -----
+    // ----- intent -----
     const m = input.getMove();
-    this.state.moving = Math.hypot(m.x, m.y) > 0.05;
-    this.state.running = input.isDown('run') && this.state.moving && !this.state.crouched && m.y > 0.1;
-    const speed = this.state.crouched ? t.crouch : this.state.running ? t.run : t.walk;
+    const mag = Math.min(1, Math.hypot(m.x, m.y));
+    st.moving = mag > 0.05;
+    const wantsRun = input.isDown('run') && st.moving && !st.crouched && !st.winded && st.grounded && m.y > 0.3;
+    this.runBlend = damp(this.runBlend, wantsRun ? 1 : 0, wantsRun ? 5 : 3, dt);
+    this.windedBlend = damp(this.windedBlend, st.winded ? 1 : 0, st.winded ? 3 : 0.8, dt);
+
+    // Running slows into a stagger as stamina runs out.
+    const runSpeed = THREE.MathUtils.lerp(t.walk * 1.25, t.run, smoothstep(0, t.runFadeBelow, st.stamina));
+    const walkSpeed = t.walk * THREE.MathUtils.lerp(1, t.windedWalk, this.windedBlend);
+    const crouchMix = smoothstep(0, 1, this.crouchT);
+    let speed = THREE.MathUtils.lerp(walkSpeed, runSpeed, this.runBlend);
+    speed = THREE.MathUtils.lerp(speed, t.crouch, crouchMix);
 
     _fwd.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
     _right.crossVectors(_fwd, UP);
-    _move.set(0, 0, 0).addScaledVector(_fwd, m.y).addScaledVector(_right, m.x).multiplyScalar(speed);
-    // heavy: ease velocity towards the target
-    const k = 1 - Math.exp(-t.accel * dt);
-    this.velocity.x += (_move.x - this.velocity.x) * k;
-    this.velocity.z += (_move.z - this.velocity.z) * k;
+    const fwdAmt = m.y * (m.y < 0 ? t.backpedal : 1);
+    const sideAmt = m.x * t.strafe;
+    let tx = (_fwd.x * fwdAmt + _right.x * sideAmt) * speed;
+    let tz = (_fwd.z * fwdAmt + _right.z * sideAmt) * speed;
+    if (!st.grounded) {
+      // no air control
+      tx = this.velocity.x;
+      tz = this.velocity.z;
+    }
 
-    const before = this.position.clone();
-    this.position.x += this.velocity.x * dt;
-    this.position.z += this.velocity.z * dt;
+    // ----- heavy but responsive: linear ramps towards the target velocity -----
+    const vx = this.velocity.x;
+    const vz = this.velocity.z;
+    const cur = Math.hypot(vx, vz);
+    const tgt = Math.hypot(tx, tz);
+    const reversing = vx * tx + vz * tz < 0;
+    const rate = tgt > cur + 0.01 && !reversing ? (cur > walkSpeed * 1.02 ? t.runAccel : t.accel) : t.decel;
+    const dx = tx - vx;
+    const dz = tz - vz;
+    const dl = Math.hypot(dx, dz);
+    const stepV = rate * dt;
+    if (dl <= stepV) {
+      this.velocity.x = tx;
+      this.velocity.z = tz;
+    } else {
+      this.velocity.x += (dx / dl) * stepV;
+      this.velocity.z += (dz / dl) * stepV;
+    }
 
-    // ----- collision + ground -----
-    const height = this.state.crouched ? t.eyeCrouch + 0.15 : t.eyeStand + 0.15;
-    if (this.world) {
-      this.world.resolveCircle(this.position, t.radius, this.position.y, this.position.y + height, t.stepHeight);
+    // ----- move with sub-steps (each shorter than half the radius: no tunnelling) -----
+    this.before.copy(this.position);
+    const wasGrounded = st.grounded;
+    let landedSpeed = 0;
+    const travel = Math.hypot(this.velocity.x, this.velocity.z) * dt;
+    const n = Math.min(8, Math.max(1, Math.ceil(travel / (t.radius * 0.5))));
+    const h = dt / n;
+    for (let i = 0; i < n; i++) {
+      this.position.x += this.velocity.x * h;
+      this.position.z += this.velocity.z * h;
+      if (!this.world) continue;
+      const height = this.eye + 0.15;
+      if (this.world.resolveCircle(this.position, t.radius, this.position.y, this.position.y + height, t.stepHeight, _n)) {
+        // slide: remove the velocity component going into the wall
+        const nl = Math.hypot(_n.x, _n.z);
+        if (nl > 1e-6) {
+          const nx = _n.x / nl;
+          const nz = _n.z / nl;
+          const into = this.velocity.x * nx + this.velocity.z * nz;
+          if (into < 0) {
+            this.velocity.x -= nx * into;
+            this.velocity.z -= nz * into;
+          }
+        }
+      }
       const g = this.world.groundAt(this.position.x, this.position.z, this.position.y, t.stepHeight, t.radius);
-      if (g && g.y >= this.position.y - 0.05) {
-        // step up / stay on ground
-        this.position.y = g.y;
+      if (st.grounded && g && g.y >= this.position.y - t.stepHeight) {
+        // walk up / down steps; the camera eases over the difference
+        const dy = g.y - this.position.y;
+        if (dy !== 0) {
+          this.position.y = g.y;
+          this.stepOffset = THREE.MathUtils.clamp(this.stepOffset - dy, -0.4, 0.4);
+        }
         this.vy = 0;
-        this.state.grounded = true;
-        this.state.surface = g.surface;
+        st.surface = g.surface;
       } else {
-        this.vy -= 9.8 * dt;
-        this.position.y += this.vy * dt;
+        // airborne: gravity, then land
+        this.vy -= 9.8 * h;
+        this.position.y += this.vy * h;
         const floor = g ? g.y : -50;
         if (this.position.y <= floor) {
+          landedSpeed = Math.max(landedSpeed, -this.vy);
           this.position.y = floor;
           this.vy = 0;
-          this.state.grounded = true;
-          if (g) this.state.surface = g.surface;
-        } else this.state.grounded = false;
+          st.grounded = true;
+          if (g) st.surface = g.surface;
+        } else st.grounded = false;
       }
     }
+    if (!this.world) st.grounded = true;
 
-    // ----- footsteps + head bob, by distance actually travelled -----
-    const travelled = Math.hypot(this.position.x - before.x, this.position.z - before.z);
-    const stride = this.state.running ? 0.95 : this.state.crouched ? 0.55 : 0.75;
-    if (this.state.grounded && travelled > 0.0005) {
-      this.strideDist += travelled;
-      this.bobPhase += (travelled / stride) * Math.PI;
-      if (this.strideDist >= stride) {
-        this.strideDist -= stride;
-        ctx.events.emit('player:footstep', { surface: this.state.surface, running: this.state.running, crouched: this.state.crouched });
+    // ----- landing: spring dip, a double footfall, a thump on the pad -----
+    if (!wasGrounded && st.grounded && landedSpeed > 0.5) {
+      this.dipVel -= Math.min(1.6, landedSpeed * 0.35);
+      this.lastStep.kind = 'land';
+      this.lastStep.intensity = Math.min(1.6, 0.6 + landedSpeed * 0.22);
+      ctx.events.emit('player:footstep', { surface: st.surface, running: false, crouched: st.crouched });
+      if (landedSpeed > 2.5) input.rumble(120, Math.min(1, landedSpeed / 6));
+    }
+    // under-damped spring (ratio 0.8: knees absorb, one soft rebound)
+    const K = 80;
+    const C = 2 * Math.sqrt(K) * 0.8;
+    this.dipVel += (-K * this.dip - C * this.dipVel) * dt;
+    this.dip += this.dipVel * dt;
+    // ease the camera over steps: exponential, but never faster than 1 m/s
+    const eased = damp(this.stepOffset, 0, 12, dt);
+    const maxMove = 1.0 * dt;
+    this.stepOffset = this.stepOffset - THREE.MathUtils.clamp(this.stepOffset - eased, -maxMove, maxMove);
+
+    // ----- gait: footsteps + bob from distance actually travelled -----
+    const moved = Math.hypot(this.position.x - this.before.x, this.position.z - this.before.z);
+    const groundSpeed = dt > 0 ? moved / dt : 0;
+    st.running = this.runBlend > 0.5 && groundSpeed > walkSpeed * 1.1;
+    const runFrac = smoothstep(walkSpeed, t.run, groundSpeed);
+    const stride = THREE.MathUtils.lerp(THREE.MathUtils.lerp(t.strideWalk, t.strideRun, runFrac), t.strideCrouch, crouchMix);
+    if (st.grounded && groundSpeed > 0.12) {
+      if (this.resting) {
+        // first step comes after half a stride: the foot is already lifting
+        this.bobPhase = this.stepIndex * Math.PI + Math.PI * 0.5;
+        this.resting = false;
+      }
+      this.bobPhase += (moved / stride) * Math.PI;
+      const idx = Math.floor(this.bobPhase / Math.PI);
+      if (idx > this.stepIndex) {
+        this.stepIndex = idx;
+        this.lastStep.kind = 'step';
+        this.lastStep.foot = idx & 1;
+        this.lastStep.intensity = crouchMix > 0.5 ? 0.28 + 0.1 * (groundSpeed / t.crouch) : 0.45 + 0.55 * smoothstep(0, t.run, groundSpeed) + 0.05 * runFrac;
+        ctx.events.emit('player:footstep', { surface: st.surface, running: st.running, crouched: st.crouched });
+      }
+    } else if (!this.resting && st.grounded) {
+      // coming to rest: the trailing foot comes alongside with a soft scuff
+      const into = this.bobPhase / Math.PI - this.stepIndex;
+      if (into > 0.35) {
+        this.stepIndex++;
+        this.lastStep.kind = 'settle';
+        this.lastStep.foot = this.stepIndex & 1;
+        this.lastStep.intensity = 0.25;
+        ctx.events.emit('player:footstep', { surface: st.surface, running: false, crouched: st.crouched });
+      }
+      this.bobPhase = this.stepIndex * Math.PI;
+      this.resting = true;
+    }
+    const ampTarget = st.grounded ? Math.min(1, groundSpeed / t.walk) * (1 + 0.85 * runFrac) * (1 - 0.55 * crouchMix) : 0;
+    this.bobAmp = damp(this.bobAmp, ampTarget, 8, dt);
+
+    // ----- stamina -----
+    this.updateStamina(dt, ctx, st.running ? groundSpeed / t.run : 0, groundSpeed);
+
+    this.syncCamera(dt);
+  }
+
+  private updateStamina(dt: number, ctx: GameContext, effort: number, groundSpeed: number): void {
+    const t = this.tuning;
+    const st = this.state;
+    if (effort > 0) {
+      st.stamina -= t.staminaDrain * Math.min(1.2, effort) * dt;
+      this.regenTimer = t.staminaDelay;
+      if (st.stamina <= 0) {
+        st.stamina = 0;
+        if (!st.winded) {
+          st.winded = true;
+          this.regenTimer = t.staminaEmptyDelay;
+          ctx.input.rumble(200, 0.25, 0.1);
+        }
       }
     } else {
-      // settle the bob back to centre
-      this.bobPhase += (Math.round(this.bobPhase / Math.PI) * Math.PI - this.bobPhase) * Math.min(1, dt * 6);
+      this.regenTimer -= dt;
+      if (this.regenTimer <= 0) {
+        const regen = groundSpeed < 0.1 ? (st.crouched ? t.regenCrouch : t.regenIdle) : t.regenWalk;
+        st.stamina = Math.min(1, st.stamina + regen * dt);
+      }
     }
+    if (st.winded && st.stamina >= t.recoverAt) st.winded = false;
 
-    // eye height eases between stand and crouch
-    const targetEye = this.state.crouched ? t.eyeCrouch : t.eyeStand;
-    this.eye += (targetEye - this.eye) * Math.min(1, dt * 10);
-    this.syncCamera(this.state.running ? 1.6 : 1);
+    // Breathing: intensity follows how spent she is (rises fast, settles slowly),
+    // plus a floor while actually running. Calm = 0 = silent: silence is a tool.
+    const spent = Math.pow(1 - st.stamina, 1.15);
+    const target = Math.min(1, Math.max(spent, st.running ? 0.32 : 0) + (st.winded ? 0.12 : 0));
+    const b = this.breath;
+    b.intensity = damp(b.intensity, target, target > b.intensity ? 2.2 : 0.6, dt);
+    b.rate = THREE.MathUtils.lerp(0.23, 0.85, b.intensity);
+    b.phase = (b.phase + b.rate * dt) % 1;
+
+    const s = Math.round(st.stamina * 50) / 50;
+    if (s !== this.lastEmittedStamina) {
+      this.lastEmittedStamina = s;
+      ctx.events.emit('player:stamina', { value: st.stamina });
+    }
   }
 
   private canStand(): boolean {
@@ -133,12 +417,49 @@ export class PlayerController implements System {
     return ceil - this.position.y > this.tuning.eyeStand + 0.15;
   }
 
-  private syncCamera(bobScale: number): void {
+  /** Breath shape 0..1: chest rises through the inhale, falls through the exhale. */
+  private breathShape(): number {
+    const p = this.breath.phase;
+    return p < INHALE_FRACTION ? smoothstep(0, INHALE_FRACTION, p) : 1 - smoothstep(INHALE_FRACTION, 1, p);
+  }
+
+  private syncCamera(dt: number): void {
     if (!this.controlsCamera) return;
-    const bob = Math.abs(Math.sin(this.bobPhase)) * this.tuning.bobAmount * bobScale;
-    const sway = Math.sin(this.bobPhase) * this.tuning.bobAmount * 0.5 * bobScale;
-    this.camera.position.set(this.position.x, this.position.y + this.eye - bob, this.position.z);
-    this.camera.rotation.set(this.pitch, this.yaw, sway * 0.15, 'YXZ');
+    const t = this.tuning;
+    const k = t.bobScale;
+    const phi = this.bobPhase;
+    const s = Math.sin(phi);
+    const a = this.bobAmp * k;
+    // Lowest at each footfall (|sin| = 0): a slight cusp reads as weight landing.
+    const footfall = 1 - Math.abs(s);
+    const bobY = -t.bobAmount * a * footfall;
+    const sway = t.swayAmount * a * s;
+    const roll = THREE.MathUtils.degToRad(t.rollDeg) * a * s;
+    const nod = -0.006 * a * footfall;
+
+    const b = this.breath;
+    const shape = this.breathShape() - 0.5;
+    const breathY = shape * (0.003 + 0.012 * b.intensity) * k;
+    const breathPitch = shape * (0.002 + 0.01 * b.intensity) * k;
+    const droop = -0.04 * this.windedBlend * k;
+
+    // lean a touch into strafes
+    const lateral = this.velocity.x * Math.cos(this.yaw) - this.velocity.z * Math.sin(this.yaw);
+    const lean = -lateral * 0.006 * k;
+
+    const y = this.position.y + this.eye + bobY + breathY + this.dip * k + this.stepOffset;
+    const cx = Math.cos(this.yaw);
+    const sz = -Math.sin(this.yaw);
+    this.camera.position.set(this.position.x + cx * sway, y, this.position.z + sz * sway);
+    const pitch = THREE.MathUtils.clamp(this.pitch + nod + breathPitch + droop, -1.5, 1.5);
+    this.camera.rotation.set(pitch, this.yaw, roll + lean, 'YXZ');
+
+    const fovTarget = this.fovBase + t.runFovKick * this.runBlend * k;
+    this.fov = dt > 0 ? damp(this.fov, fovTarget, 4, dt) : fovTarget;
+    if (Math.abs(this.camera.fov - this.fov) > 0.01) {
+      this.camera.fov = this.fov;
+      this.camera.updateProjectionMatrix();
+    }
     this.camera.updateMatrixWorld();
   }
 }

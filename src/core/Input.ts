@@ -1,6 +1,30 @@
 /**
  * Action-based input over keyboard + mouse and a standard-mapping gamepad.
  * Gameplay code asks for actions ("run", "interact"), never for raw keys.
+ *
+ * Feel notes
+ * - Mouse look is raw (no smoothing, no acceleration): any filtering on a mouse
+ *   reads as lag. Weight comes from the body (PlayerController), not the aim.
+ * - Sticks use a RADIAL deadzone (per-axis deadzones snap diagonals to the
+ *   axes and make slow turns feel "notchy"), rescaled so output starts at 0
+ *   right at the deadzone edge, plus a small outer deadzone because worn
+ *   sticks rarely reach 1.0.
+ * - Right stick: power curve for precision near the centre, then a gentle
+ *   ramp ("turn boost") when the stick is held at the rim, so a 180 is
+ *   possible without making small adjustments twitchy.
+ * - Left stick click (Run) LATCHES on a pad: holding a stick down while
+ *   pushing it is tiring and imprecise. The latch drops when the stick
+ *   returns towards centre, when L3 is clicked again, or when crouching.
+ *
+ * Robustness
+ * - Keys/buttons are released on window blur, tab hide and pointer-lock loss,
+ *   so nothing stays "held" after alt-tab.
+ * - Tab, Space and arrow keys never reach the browser (no focus hopping, no
+ *   page scroll). Keys typed into form fields are ignored.
+ * - Huge single mousemove deltas (a known Chrome pointer-lock glitch) are dropped.
+ * - If a pointer-lock request is refused (Chrome blocks re-locking for ~1 s
+ *   after Esc), the next click on the canvas retries.
+ * - No allocations per frame: getMove/getLook return reused objects.
  */
 export type Action = 'run' | 'crouch' | 'interact' | 'phone' | 'suit' | 'pause' | 'objective';
 
@@ -15,54 +39,108 @@ const KEY_MAP: Record<string, Action> = {
   Tab: 'objective',
 };
 
+/** Keys whose browser default (focus change, scroll) must never fire in game. */
+const SWALLOW = new Set(['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+
 // Standard gamepad mapping: https://w3c.github.io/gamepad/#remapping
-const PAD_MAP: Record<number, Action> = {
-  10: 'run', // left stick click
-  1: 'crouch', // B / Circle
-  0: 'interact', // A / Cross
-  3: 'phone', // Y / Triangle
-  2: 'suit', // X / Square
-  9: 'pause', // Start
-  8: 'objective', // Select / Back
+// Matches the Controls table in CLAUDE.md.
+const PAD_BUTTONS: ReadonlyArray<readonly [number, Action]> = [
+  [10, 'run'], // left stick click
+  [1, 'crouch'], // B / Circle
+  [0, 'interact'], // A / Cross
+  [3, 'phone'], // Y / Triangle
+  [2, 'suit'], // X / Square
+  [9, 'pause'], // Start / Options
+  [8, 'objective'], // Select / Back / Share
+];
+const ACTIONS: ReadonlyArray<Action> = ['run', 'crouch', 'interact', 'phone', 'suit', 'pause', 'objective'];
+
+/** Stick tuning. Exposed so a settings screen can tweak them later. */
+export const STICK = {
+  /** Radial inner deadzone, left stick (movement). */
+  moveDeadzone: 0.18,
+  /** Radial inner deadzone, right stick (look). */
+  lookDeadzone: 0.14,
+  /** Magnitude treated as full deflection. */
+  outer: 0.95,
+  /** Look response exponent (1 = linear). 1.5 gives fine aim near centre without a dead-feeling middle. */
+  lookCurve: 1.5,
+  /** Yaw / pitch rate at full deflection, rad/s (before the sensitivity setting). */
+  yawRate: 2.4,
+  pitchRate: 1.6,
+  /** Extra yaw multiplier reached after holding the stick at the rim. */
+  boost: 1.6,
+  /** Seconds at the rim to reach full boost. */
+  boostTime: 0.45,
+  /** Stick magnitude below which the pad run latch releases. */
+  runRelease: 0.35,
 };
 
-const DEADZONE = 0.15;
-const PAD_LOOK_RATE = 2.6; // radians per second at full deflection
+/** Radians per mouse count at sensitivity 1 (~0.1 degrees). */
+const MOUSE_RAD = 0.0018;
+/** Single-event mouse deltas larger than this are glitches, not hand motion. */
+const MOUSE_SPIKE = 350;
 
-function dz(v: number): number {
-  if (Math.abs(v) < DEADZONE) return 0;
-  return Math.sign(v) * ((Math.abs(v) - DEADZONE) / (1 - DEADZONE));
+/** Radial deadzone + rescale into out[0..1]. Writes the result to v. */
+function radial(v: { x: number; y: number }, x: number, y: number, inner: number, outer: number): number {
+  const m = Math.hypot(x, y);
+  if (m <= inner) {
+    v.x = v.y = 0;
+    return 0;
+  }
+  const s = Math.min(1, (m - inner) / (outer - inner));
+  v.x = (x / m) * s;
+  v.y = (y / m) * s;
+  return s;
 }
 
 export class Input {
+  /** Scales movement (scene 1.6 slowly locks Leah's controls). */
   moveScale = 1;
+  /** Scales look (same). */
   lookScale = 1;
   lastDevice: 'kbm' | 'gamepad' = 'kbm';
 
   private keys = new Set<string>();
   private kbDown = new Set<Action>();
   private padDown = new Set<Action>();
+  private padPrev = new Set<Action>();
   private pressed = new Set<Action>();
   private rawPressed = new Set<string>();
   private mouseDX = 0;
   private mouseDY = 0;
   private padMove = { x: 0, y: 0 };
   private padLook = { x: 0, y: 0 };
+  private padMoveMag = 0;
+  private padRunLatch = false;
+  private lookBoost = 0;
   private moveEnabled = true;
   private lookEnabled = true;
   private _locked = false;
+  private wantLock = false;
+  private lastPoll = 0;
+  private readonly moveOut = { x: 0, y: 0 };
+  private readonly lookOut = { dx: 0, dy: 0 };
+  private readonly tmp = { x: 0, y: 0 };
   /** Fired when pointer lock is lost (used to pause). */
   onUnlock: (() => void) | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
-    window.addEventListener('blur', () => {
-      this.keys.clear();
-      this.kbDown.clear();
+    window.addEventListener('blur', this.releaseAll);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.releaseAll();
+    });
+    window.addEventListener('gamepaddisconnected', () => {
+      this.padDown.clear();
+      this.padPrev.clear();
+      this.padRunLatch = false;
     });
     document.addEventListener('mousemove', (e) => {
       if (!this._locked) return;
+      // Drop the occasional huge jump some browsers report on lock/unlock.
+      if (Math.abs(e.movementX) > MOUSE_SPIKE || Math.abs(e.movementY) > MOUSE_SPIKE) return;
       this.mouseDX += e.movementX;
       this.mouseDY += e.movementY;
       this.lastDevice = 'kbm';
@@ -70,7 +148,16 @@ export class Input {
     document.addEventListener('pointerlockchange', () => {
       const was = this._locked;
       this._locked = document.pointerLockElement === this.canvas;
-      if (was && !this._locked) this.onUnlock?.();
+      // Deltas queued around the transition are meaningless.
+      this.mouseDX = this.mouseDY = 0;
+      if (was && !this._locked) {
+        this.releaseAll();
+        this.onUnlock?.();
+      }
+    });
+    // A refused lock request (e.g. within ~1 s of pressing Esc) is retried on the next click.
+    canvas.addEventListener('click', () => {
+      if (this.wantLock && !this._locked) this.requestPointerLock();
     });
   }
 
@@ -78,55 +165,107 @@ export class Input {
     return this._locked;
   }
 
+  /** Magnitude of analogue movement this frame (0..1); 1 for keyboard. */
+  get moveMagnitude(): number {
+    const m = this.getMove();
+    return Math.min(1, Math.hypot(m.x, m.y));
+  }
+
   requestPointerLock(): void {
+    this.wantLock = true;
+    if (this._locked) return;
     try {
       const p = this.canvas.requestPointerLock() as unknown as Promise<void> | undefined;
-      p?.catch?.(() => {});
+      p?.catch?.(() => {
+        /* refused: the canvas click handler retries */
+      });
     } catch {
       /* headless or unsupported */
     }
   }
 
   exitPointerLock(): void {
+    this.wantLock = false;
     if (document.pointerLockElement) document.exitPointerLock();
   }
 
   setEnabled(move: boolean, look: boolean): void {
     this.moveEnabled = move;
     this.lookEnabled = look;
+    if (!move) this.padRunLatch = false;
+  }
+
+  /** Short controller rumble (no-op without a pad or support). Strengths 0..1. */
+  rumble(ms: number, strong: number, weak = strong * 0.5): void {
+    if (this.lastDevice !== 'gamepad') return;
+    const pads = navigator.getGamepads?.() ?? [];
+    for (const pad of pads) {
+      const act = (pad as (Gamepad & { vibrationActuator?: { playEffect?: (t: string, p: object) => Promise<unknown> } }) | null)?.vibrationActuator;
+      act?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak })?.catch?.(() => {});
+    }
   }
 
   /** Call once at the start of each frame. */
   poll(): void {
+    const now = performance.now();
+    const dt = this.lastPoll ? Math.min(0.1, (now - this.lastPoll) / 1000) : 0;
+    this.lastPoll = now;
+
     this.padMove.x = this.padMove.y = 0;
     this.padLook.x = this.padLook.y = 0;
-    const pads = navigator.getGamepads?.() ?? [];
-    const prev = new Set(this.padDown);
+    this.padMoveMag = 0;
+    // swap prev/current without allocating
+    const prev = this.padPrev;
+    this.padPrev = this.padDown;
+    this.padDown = prev;
     this.padDown.clear();
+
+    const pads = navigator.getGamepads?.() ?? [];
+    let lookMag = 0;
     for (const pad of pads) {
-      if (!pad || pad.mapping !== 'standard') continue;
-      const mx = dz(pad.axes[0] ?? 0);
-      const my = dz(pad.axes[1] ?? 0);
-      const lx = dz(pad.axes[2] ?? 0);
-      const ly = dz(pad.axes[3] ?? 0);
-      if (mx || my || lx || ly) this.lastDevice = 'gamepad';
-      this.padMove.x += mx;
-      this.padMove.y += -my;
-      this.padLook.x += lx;
-      this.padLook.y += ly;
-      for (const [idx, action] of Object.entries(PAD_MAP)) {
-        if (pad.buttons[+idx]?.pressed) {
-          this.padDown.add(action);
-          this.lastDevice = 'gamepad';
-        }
+      if (!pad || !pad.connected) continue;
+      // Non-standard pads: sticks on axes 0-3 and the face buttons are near-universal; use them best-effort.
+      const t = this.tmp;
+      const mm = radial(t, pad.axes[0] ?? 0, pad.axes[1] ?? 0, STICK.moveDeadzone, STICK.outer);
+      if (mm > this.padMoveMag) {
+        this.padMove.x = t.x;
+        this.padMove.y = -t.y;
+        this.padMoveMag = mm;
+      }
+      const lm = radial(t, pad.axes[2] ?? 0, pad.axes[3] ?? 0, STICK.lookDeadzone, STICK.outer);
+      if (lm > lookMag) {
+        // response curve on the magnitude keeps the direction exact
+        const curved = Math.pow(lm, STICK.lookCurve) / lm;
+        this.padLook.x = t.x * curved;
+        this.padLook.y = t.y * curved;
+        lookMag = lm;
+      }
+      for (let i = 0; i < PAD_BUTTONS.length; i++) {
+        const [idx, action] = PAD_BUTTONS[i];
+        if (pad.buttons[idx]?.pressed) this.padDown.add(action);
       }
       // D-pad doubles as movement
-      if (pad.buttons[12]?.pressed) this.padMove.y += 1;
-      if (pad.buttons[13]?.pressed) this.padMove.y -= 1;
-      if (pad.buttons[14]?.pressed) this.padMove.x -= 1;
-      if (pad.buttons[15]?.pressed) this.padMove.x += 1;
+      if (pad.buttons[12]?.pressed) this.padMove.y = 1;
+      if (pad.buttons[13]?.pressed) this.padMove.y = -1;
+      if (pad.buttons[14]?.pressed) this.padMove.x = -1;
+      if (pad.buttons[15]?.pressed) this.padMove.x = 1;
+      if (mm || lm || this.padDown.size) this.lastDevice = 'gamepad';
     }
-    for (const a of this.padDown) if (!prev.has(a)) this.pressed.add(a);
+    const padMoveLen = Math.hypot(this.padMove.x, this.padMove.y);
+    if (padMoveLen > this.padMoveMag) this.padMoveMag = Math.min(1, padMoveLen);
+
+    // turn boost: ramps up only while the right stick is pinned near the rim
+    if (lookMag > 0.92) this.lookBoost = Math.min(1, this.lookBoost + dt / STICK.boostTime);
+    else this.lookBoost = Math.max(0, this.lookBoost - dt * 6);
+
+    for (let i = 0; i < ACTIONS.length; i++) {
+      const a = ACTIONS[i];
+      if (this.padDown.has(a) && !this.padPrev.has(a)) this.pressed.add(a);
+    }
+
+    // pad run latch
+    if (this.pressed.has('run') && this.padDown.has('run')) this.padRunLatch = !this.padRunLatch;
+    if (this.padMoveMag < STICK.runRelease || this.padDown.has('crouch')) this.padRunLatch = false;
   }
 
   /** Call once at the end of each frame. */
@@ -137,9 +276,13 @@ export class Input {
     this.mouseDY = 0;
   }
 
-  /** x = strafe right, y = forward; each -1..1. */
-  getMove(): { x: number; y: number } {
-    if (!this.moveEnabled) return { x: 0, y: 0 };
+  /** x = strafe right, y = forward; each -1..1, magnitude <= 1. Reused object: read, don't keep. */
+  getMove(): { readonly x: number; readonly y: number } {
+    const out = this.moveOut;
+    if (!this.moveEnabled) {
+      out.x = out.y = 0;
+      return out;
+    }
     let x = this.padMove.x;
     let y = this.padMove.y;
     if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) x += 1;
@@ -151,21 +294,29 @@ export class Input {
       x /= len;
       y /= len;
     }
-    return { x: x * this.moveScale, y: y * this.moveScale };
+    out.x = x * this.moveScale;
+    out.y = y * this.moveScale;
+    return out;
   }
 
-  /** Look delta in radians for this frame (before invert-Y). dx = yaw right, dy = pitch down. */
-  getLook(dt: number, sensitivity: number): { dx: number; dy: number } {
-    if (!this.lookEnabled) return { dx: 0, dy: 0 };
-    const mouseRad = 0.0022 * sensitivity;
-    const padRad = PAD_LOOK_RATE * sensitivity * dt;
-    return {
-      dx: (this.mouseDX * mouseRad + this.padLook.x * padRad) * this.lookScale,
-      dy: (this.mouseDY * mouseRad + this.padLook.y * padRad) * this.lookScale,
-    };
+  /** Look delta in radians for this frame (before invert-Y). dx = yaw right, dy = pitch down. Reused object. */
+  getLook(dt: number, sensitivity: number): { readonly dx: number; readonly dy: number } {
+    const out = this.lookOut;
+    if (!this.lookEnabled) {
+      out.dx = out.dy = 0;
+      return out;
+    }
+    const mouseRad = MOUSE_RAD * sensitivity;
+    const boost = 1 + (STICK.boost - 1) * this.lookBoost * this.lookBoost;
+    const yawRad = STICK.yawRate * boost * sensitivity * dt;
+    const pitchRad = STICK.pitchRate * sensitivity * dt;
+    out.dx = (this.mouseDX * mouseRad + this.padLook.x * yawRad) * this.lookScale;
+    out.dy = (this.mouseDY * mouseRad + this.padLook.y * pitchRad) * this.lookScale;
+    return out;
   }
 
   isDown(a: Action): boolean {
+    if (a === 'run' && this.padRunLatch) return true;
     return this.kbDown.has(a) || this.padDown.has(a);
   }
 
@@ -178,10 +329,23 @@ export class Input {
     return this.rawPressed.has(code);
   }
 
+  /** Forget everything held (focus loss, tab hidden, pointer lock lost). */
+  releaseAll = (): void => {
+    this.keys.clear();
+    this.kbDown.clear();
+    this.padRunLatch = false;
+    this.mouseDX = this.mouseDY = 0;
+  };
+
   private onKeyDown = (e: KeyboardEvent): void => {
+    const target = e.target as HTMLElement | null;
+    const typing = !!target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
+    if (typing && e.code !== 'Escape') return;
+    if (SWALLOW.has(e.code)) e.preventDefault();
     this.lastDevice = 'kbm';
-    if (e.code === 'Tab') e.preventDefault();
     if (e.repeat) return;
+    // Cmd+key on macOS never delivers the keyup: don't let it stick.
+    if (e.metaKey && e.code !== 'MetaLeft' && e.code !== 'MetaRight') return;
     this.keys.add(e.code);
     this.rawPressed.add(e.code);
     const a = KEY_MAP[e.code];
@@ -193,7 +357,14 @@ export class Input {
 
   private onKeyUp = (e: KeyboardEvent): void => {
     this.keys.delete(e.code);
+    if (e.code === 'MetaLeft' || e.code === 'MetaRight') {
+      // see onKeyDown: anything pressed alongside Cmd may have lost its keyup
+      this.releaseAll();
+      return;
+    }
     const a = KEY_MAP[e.code];
-    if (a && !Object.entries(KEY_MAP).some(([k, v]) => v === a && this.keys.has(k))) this.kbDown.delete(a);
+    if (!a) return;
+    for (const k in KEY_MAP) if (KEY_MAP[k] === a && this.keys.has(k)) return;
+    this.kbDown.delete(a);
   };
 }
