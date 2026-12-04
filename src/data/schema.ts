@@ -19,6 +19,12 @@ export interface AudioPlaceholder {
   decay?: number;
   lowpass?: number;
   highpass?: number;
+  /** tone: glide target Hz (one-shot: freq->freqEnd; loop: freq->freqEnd->freq per loop) */
+  freqEnd?: number;
+  /** amplitude wobble rate, Hz (rounded to whole cycles in loops) */
+  lfoRate?: number;
+  /** wobble depth 0..1 (default 0.3) */
+  lfoDepth?: number;
 }
 export interface ImagePlaceholder { text: string }
 
