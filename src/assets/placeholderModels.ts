@@ -183,6 +183,18 @@ export function makePlaceholderModel(p: ModelPlaceholder): THREE.Object3D {
       root.add(b.build(vmat, Math.max(h, 0.3)));
       break;
     }
+    case 'crate': {
+      const [w, h, d] = p.size ?? [0.8, 0.8, 0.8];
+      buildCrate(b, w, h, d, color);
+      root.add(b.build(vmat, Math.max(h, 0.3)));
+      break;
+    }
+    case 'photo': {
+      const [w, h, d] = p.size ?? [0.2, 0.26, 0.03];
+      buildFramedPanel(b, w, h, d, color);
+      root.add(b.build(vmat, Math.max(h, 0.3)));
+      break;
+    }
     case 'plane': {
       const [w, h] = p.size ?? [1, 1, 0];
       b.add(new THREE.PlaneGeometry(w, h), color, 0, h / 2, 0);
