@@ -372,6 +372,11 @@
       "bus": "sfx",
       "src": null
     },
+    "sfx.breath.hard": {
+      "type": "audio",
+      "bus": "sfx",
+      "src": null
+    },
     "amb.roomtone": {
       "type": "audio",
       "bus": "sfx",

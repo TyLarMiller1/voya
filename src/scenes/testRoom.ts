@@ -29,7 +29,10 @@ type V3 = [number, number, number];
  * live rate change on a handle); called with optional chaining so the scene
  * runs, a little drier, on an AudioSystem without them.
  */
-type AudioExtras = GameContext['audio'] & { setReverb?: (o: { rt60: number; wet: number }) => void };
+type AudioExtras = GameContext['audio'] & {
+  setReverb?: (o: { rt60: number; wet: number }) => void;
+  setFootstepReverb?: (send: number, fadeSec?: number) => void;
+};
 interface RateHandle {
   setRate?: (rate: number, fadeSec?: number) => void;
 }
@@ -814,7 +817,7 @@ export default class TestRoom extends BaseScene {
     this.duck = 1;
     this.myStatic = 0;
     this.inCorridor = false;
-    audio.setReverb?.({ rt60: 0.9, wet: 0.16 });
+    audio.setReverb?.({ rt60: 0.9, wet: 0.85 });
   }
 
   /** How much of the room's bed is left: 1 = normal, 0 = dead air (the staged silence). */
@@ -952,7 +955,9 @@ export default class TestRoom extends BaseScene {
     const corridor = this.inCorridor ? p.z < -3.6 : p.z < -4.2;
     if (corridor !== this.inCorridor) {
       this.inCorridor = corridor;
-      ax.setReverb?.(corridor ? { rt60: 1.6, wet: 0.24 } : { rt60: 0.9, wet: 0.16 });
+      // wet is the return level (sends are already per-sound); the corridor gets a longer tail and wetter steps
+      ax.setReverb?.(corridor ? { rt60: 1.6, wet: 1 } : { rt60: 0.9, wet: 0.85 });
+      ax.setFootstepReverb?.(corridor ? 0.25 : 0.18);
     }
 
     // silence is a tool: the first time Leah reaches the boarded door, the

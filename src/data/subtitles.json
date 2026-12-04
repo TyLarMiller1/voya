@@ -44,6 +44,10 @@
     "sfx.breath.winded": {
       "text": "[Leah gasps for breath]",
       "seconds": 2.5
+    },
+    "sfx.breath.hard": {
+      "text": "[Leah breathes hard]",
+      "seconds": 2.5
     }
   }
 }
