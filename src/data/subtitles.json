@@ -21,6 +21,10 @@
       "text": "[A fluorescent tube buzzes]",
       "seconds": 3,
       "oncePerScene": true
+    },
+    "sfx.breath.winded": {
+      "text": "[Leah gasps for breath]",
+      "seconds": 2.5
     }
   }
 }
