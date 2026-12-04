@@ -76,8 +76,8 @@ export const STICK = {
   runRelease: 0.35,
 };
 
-/** Radians per mouse count at sensitivity 1 (~0.1 degrees). */
-const MOUSE_RAD = 0.0018;
+/** Radians per mouse count at sensitivity 1 (~0.075 degrees): unhurried, a slow horror look. */
+const MOUSE_RAD = 0.0013;
 /** Single-event mouse deltas larger than this are glitches, not hand motion. */
 const MOUSE_SPIKE = 350;
 

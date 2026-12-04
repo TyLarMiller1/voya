@@ -19,6 +19,9 @@ export const DEFAULT_TUNING = {
   strafe: 0.82,
   /** Multiplier on walk speed while winded (stamina emptied, not yet recovered). */
   windedWalk: 0.78,
+  /** Wading: speed multiplier on surface 'water', and extra head bob (legs lift through the water). */
+  wadeSpeed: 0.8,
+  wadeBob: 1.15,
 
   // ---- acceleration, m/s^2: linear ramps, so stops are crisp, never floaty. ----
   /** From rest to walk in ~0.2 s. */
@@ -47,8 +50,12 @@ export const DEFAULT_TUNING = {
   swayAmount: 0.016,
   /** Head roll with each step, degrees. */
   rollDeg: 0.35,
-  /** Master scale for all camera motion (0 = steady camera, for motion-sensitive players). */
+  /** Master scale for all camera motion (0 = steady camera); multiplied by the cameraMotion setting. */
   bobScale: 1,
+  /** Seconds for bob/sway/roll to glide to rest when she stops (no one-frame snap). */
+  bobSettleTime: 0.15,
+  /** A step up/down taller than this is heard (an edge 'land' footstep). */
+  edgeStepSound: 0.1,
   /** FOV widening at full run, degrees. Kept tiny: a feeling, not an effect. */
   runFovKick: 2,
 
@@ -156,6 +163,15 @@ export class PlayerController implements System {
   private regenTimer = 0;
   private lastEmittedStamina = -1;
   private resting = true;
+  /** Bob phase velocity (rad/s) on the last moving frame. */
+  private phaseRate = 0;
+  /** Stop glide: Hermite ease of bobPhase from glideFrom by glideD over bobSettleTime, starting at glideV0. */
+  private gliding = false;
+  private glideFrom = 0;
+  private glideD = 0;
+  private glideV0 = 0;
+  private glideT = 0;
+  private ctx: GameContext | null = null;
   private fovBase = 65;
   private fov = 65;
   private readonly before = new THREE.Vector3();
@@ -178,6 +194,8 @@ export class PlayerController implements System {
     this.state.stamina = 1;
     this.state.winded = false;
     this.windedBlend = this.runBlend = this.bobAmp = 0;
+    this.gliding = false;
+    this.phaseRate = 0;
     this.breath.intensity = 0;
     this.lastEmittedStamina = -1; // re-announce on the next update
     this.resting = true;
@@ -185,6 +203,7 @@ export class PlayerController implements System {
   }
 
   update(dt: number, ctx: GameContext): void {
+    this.ctx = ctx;
     const input = ctx.input;
     const t = this.tuning;
     const st = this.state;
@@ -228,6 +247,8 @@ export class PlayerController implements System {
     const crouchMix = smoothstep(0, 1, this.crouchT);
     let speed = THREE.MathUtils.lerp(walkSpeed, runSpeed, this.runBlend);
     speed = THREE.MathUtils.lerp(speed, t.crouch, crouchMix);
+    const wading = st.surface === 'water';
+    if (wading) speed *= t.wadeSpeed; // the accel ramps smooth the change
 
     _fwd.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
     _right.crossVectors(_fwd, UP);
@@ -264,6 +285,7 @@ export class PlayerController implements System {
     this.before.copy(this.position);
     const wasGrounded = st.grounded;
     let landedSpeed = 0;
+    let edgeDy = 0;
     const travel = Math.hypot(this.velocity.x, this.velocity.z) * dt;
     const n = Math.min(8, Math.max(1, Math.ceil(travel / (t.radius * 0.5))));
     const h = dt / n;
@@ -290,6 +312,7 @@ export class PlayerController implements System {
         // walk up / down steps; the camera eases over the difference
         const dy = g.y - this.position.y;
         if (dy !== 0) {
+          if (Math.abs(dy) > Math.abs(edgeDy)) edgeDy = dy;
           this.position.y = g.y;
           this.stepOffset = THREE.MathUtils.clamp(this.stepOffset - dy, -0.4, 0.4);
         }
@@ -312,7 +335,9 @@ export class PlayerController implements System {
     if (!this.world) st.grounded = true;
 
     // ----- landing: spring dip, a double footfall, a thump on the pad -----
+    let stepSounded = false;
     if (!wasGrounded && st.grounded && landedSpeed > 0.5) {
+      stepSounded = true;
       this.dipVel -= Math.min(1.6, landedSpeed * 0.35);
       this.lastStep.kind = 'land';
       this.lastStep.intensity = Math.min(1.6, 0.6 + landedSpeed * 0.22);
@@ -338,12 +363,17 @@ export class PlayerController implements System {
     if (st.grounded && groundSpeed > 0.12) {
       if (this.resting) {
         // first step comes after half a stride: the foot is already lifting
-        this.bobPhase = this.stepIndex * Math.PI + Math.PI * 0.5;
+        // (unless she sets off again mid-settle: then carry on from where the head is)
+        if (!this.gliding) this.bobPhase = this.stepIndex * Math.PI + Math.PI * 0.5;
+        this.gliding = false;
         this.resting = false;
       }
-      this.bobPhase += (moved / stride) * Math.PI;
+      const dPhase = (moved / stride) * Math.PI;
+      this.bobPhase += dPhase;
+      this.phaseRate = dt > 0 ? dPhase / dt : 0;
       const idx = Math.floor(this.bobPhase / Math.PI);
       if (idx > this.stepIndex) {
+        stepSounded = true;
         this.stepIndex = idx;
         this.lastStep.kind = 'step';
         this.lastStep.foot = idx & 1;
@@ -358,13 +388,45 @@ export class PlayerController implements System {
         this.lastStep.kind = 'settle';
         this.lastStep.foot = this.stepIndex & 1;
         this.lastStep.intensity = 0.25;
+        stepSounded = true;
         ctx.events.emit('player:footstep', { surface: st.surface, running: false, crouched: st.crouched });
       }
-      this.bobPhase = this.stepIndex * Math.PI;
+      // Glide (never snap) to the footfall pose: forward to the settle step, or
+      // back to the step just taken, eased out to zero phase velocity.
+      this.gliding = true;
+      this.glideFrom = this.bobPhase;
+      this.glideD = this.stepIndex * Math.PI - this.bobPhase;
+      this.glideV0 = this.phaseRate;
+      this.glideT = 0;
       this.resting = true;
     }
-    const ampTarget = st.grounded ? Math.min(1, groundSpeed / t.walk) * (1 + 0.85 * runFrac) * (1 - 0.55 * crouchMix) : 0;
+    if (this.gliding && this.resting) {
+      this.glideT += dt;
+      const T = Math.max(0.01, t.bobSettleTime);
+      if (this.glideT >= T) {
+        this.bobPhase = this.glideFrom + this.glideD;
+        this.gliding = false;
+      } else {
+        // cubic Hermite: p(0)=0, p'(0)=v0, p(T)=D, p'(T)=0. v0 is clamped so it never overshoots.
+        const D = this.glideD;
+        const v0 = D >= 0 ? Math.min(this.glideV0, (3 * D) / T) : 0;
+        const u = this.glideT;
+        const a2 = (3 * D) / (T * T) - (2 * v0) / T;
+        const a3 = v0 / (T * T) - (2 * D) / (T * T * T);
+        this.bobPhase = this.glideFrom + v0 * u + a2 * u * u + a3 * u * u * u;
+      }
+    }
+    // wading: amplitude measured against the slower wading walk, then lifted (knees come up through the water)
+    const bobRef = t.walk * (wading ? t.wadeSpeed : 1);
+    const ampTarget = st.grounded ? Math.min(1, groundSpeed / bobRef) * (1 + 0.85 * runFrac) * (1 - 0.55 * crouchMix) * (wading ? t.wadeBob : 1) : 0;
     this.bobAmp = damp(this.bobAmp, ampTarget, 8, dt);
+
+    // ----- edges: a step up/down you can hear (kerb, platform, basin lip) -----
+    if (!stepSounded && st.grounded && wasGrounded && Math.abs(edgeDy) > t.edgeStepSound) {
+      this.lastStep.kind = 'land';
+      this.lastStep.intensity = 0.45;
+      ctx.events.emit('player:footstep', { surface: st.surface, running: st.running, crouched: st.crouched });
+    }
 
     // ----- stamina -----
     this.updateStamina(dt, ctx, st.running ? groundSpeed / t.run : 0, groundSpeed);
@@ -398,7 +460,7 @@ export class PlayerController implements System {
     // Breathing: intensity follows how spent she is (rises fast, settles slowly),
     // plus a floor while actually running. Calm = 0 = silent: silence is a tool.
     const spent = Math.pow(1 - st.stamina, 1.15);
-    const target = Math.min(1, Math.max(spent, st.running ? 0.32 : 0) + (st.winded ? 0.12 : 0));
+    const target = Math.min(1, Math.max(spent, st.running ? 0.4 : 0) + (st.winded ? 0.12 : 0));
     const b = this.breath;
     b.intensity = damp(b.intensity, target, target > b.intensity ? 2.2 : 0.6, dt);
     b.rate = THREE.MathUtils.lerp(0.23, 0.85, b.intensity);
@@ -426,7 +488,8 @@ export class PlayerController implements System {
   private syncCamera(dt: number): void {
     if (!this.controlsCamera) return;
     const t = this.tuning;
-    const k = t.bobScale;
+    // accessibility: Settings cameraMotion (0 | 0.5 | 1) scales every camera motion below
+    const k = t.bobScale * (this.ctx ? this.ctx.settings.get('cameraMotion') : 1);
     const phi = this.bobPhase;
     const s = Math.sin(phi);
     const a = this.bobAmp * k;

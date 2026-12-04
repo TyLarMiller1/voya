@@ -4,7 +4,7 @@ import type { AudioPlaceholder, Surface } from '../data/schema';
  * Generated stand-in sounds.
  *
  * 1. makePlaceholderBuffer: the generic tone/noise placeholders described in
- *    assets.json, rendered offline once into AudioBuffers.
+ *    assets.json, rendered once in JS into AudioBuffers (loops are seamless).
  * 2. Footsteps: a small physically-flavoured synth per surface, rendered in
  *    plain JS (deterministic, synchronous, no OfflineAudioContext needed) into
  *    a bank of variants, so no two consecutive steps sound the same:
@@ -24,59 +24,126 @@ import type { AudioPlaceholder, Surface } from '../data/schema';
 // generic placeholders (from assets.json)
 // ---------------------------------------------------------------------------
 
-export async function makePlaceholderBuffer(ctx: BaseAudioContext, p: AudioPlaceholder | undefined): Promise<AudioBuffer | null> {
+/**
+ * Optional placeholder fields read here beyond schema.ts's AudioPlaceholder
+ * (read defensively, so older manifests and the current schema both work):
+ *  - freqEnd   tone only. One-shot: exponential glide freq -> freqEnd across
+ *              the duration. Loop: freq -> freqEnd -> freq once per loop on a
+ *              raised-cosine curve (a siren wail), so the loop point is seamless.
+ *  - lfoRate   amplitude wobble, Hz (loops round it to whole cycles per loop).
+ *  - lfoDepth  0..1, how deep the wobble dips (default 0.3 when lfoRate is set).
+ */
+export interface PlaceholderExtras {
+  freqEnd?: number;
+  lfoRate?: number;
+  lfoDepth?: number;
+}
+
+/** WebAudio's default lowpass/highpass Q (1 dB) as a linear Q, so levels match the old OfflineAudioContext render. */
+const WEBAUDIO_DEFAULT_Q = Math.pow(10, 1 / 20);
+
+/** PolyBLEP residual: removes most of the aliasing from a naive saw/square step. */
+function polyBlep(t: number, dt: number): number {
+  if (t < dt) {
+    t /= dt;
+    return t + t - t * t - 1;
+  }
+  if (t > 1 - dt) {
+    t = (t - 1) / dt;
+    return t * t + t + t + 1;
+  }
+  return 0;
+}
+
+/**
+ * Render a manifest placeholder (tone/noise) into an AudioBuffer, in plain JS.
+ *
+ * `loop` (the entry's loop flag) changes everything about the ends:
+ *  - one-shots get a 5 ms attack and either an exponential decay (`decay`) or
+ *    a 50 ms fade-out, as before;
+ *  - loops get NO envelope. Tones are retuned by a hair so the loop holds a
+ *    whole number of cycles (glide and LFO too), and every filter runs over
+ *    the material twice and keeps the second pass, so filter state at the end
+ *    matches the start. Noise is generated periodic for the same reason. The
+ *    result has no seam at all: a 2 s hum loops at constant level.
+ */
+export async function makePlaceholderBuffer(ctx: BaseAudioContext, p: AudioPlaceholder | undefined, loop = false): Promise<AudioBuffer | null> {
   if (!p || p.kind === 'silence') return null;
-  const rate = ctx.sampleRate;
+  const x = p as AudioPlaceholder & PlaceholderExtras;
+  const sr = ctx.sampleRate;
   const duration = Math.max(0.02, p.duration ?? 0.3);
-  const length = Math.ceil(rate * duration);
-  const off = new OfflineAudioContext(1, length, rate);
+  const N = loop ? Math.max(1, Math.round(sr * duration)) : Math.ceil(sr * duration);
+  const sig = new Float32Array(N);
+  const loopSec = N / sr;
 
-  let src: AudioScheduledSourceNode;
   if (p.kind === 'noise') {
-    const buf = off.createBuffer(1, length, rate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
-    const n = off.createBufferSource();
-    n.buffer = buf;
-    src = n;
+    for (let i = 0; i < N; i++) sig[i] = Math.random() * 2 - 1;
   } else {
-    const o = off.createOscillator();
-    o.type = p.wave ?? 'sine';
-    o.frequency.value = p.freq ?? 220;
-    src = o;
+    const f0 = Math.max(1, x.freq ?? 220);
+    const f1 = x.freqEnd !== undefined && x.freqEnd > 0 ? x.freqEnd : f0;
+    // instantaneous frequency per sample (cycles per sample)
+    const inc = new Float32Array(N);
+    let cycles = 0;
+    for (let i = 0; i < N; i++) {
+      const u = i / N;
+      const f = loop ? f0 + (f1 - f0) * 0.5 * (1 - Math.cos(2 * Math.PI * u)) : f0 * Math.pow(f1 / f0, u);
+      inc[i] = f / sr;
+      cycles += inc[i];
+    }
+    // loops: a whole number of cycles, so the waveform's end meets its start
+    const k = loop ? Math.max(1, Math.round(cycles)) / cycles : 1;
+    const wave = x.wave ?? 'sine';
+    let ph = 0;
+    for (let i = 0; i < N; i++) {
+      const dt = inc[i] * k;
+      let v: number;
+      if (wave === 'sawtooth') v = 2 * ph - 1 - polyBlep(ph, dt);
+      else if (wave === 'square') v = (ph < 0.5 ? 1 : -1) + polyBlep(ph, dt) - polyBlep((ph + 0.5) % 1, dt);
+      else if (wave === 'triangle') v = 1 - 4 * Math.abs(ph - 0.5);
+      else v = Math.sin(2 * Math.PI * ph);
+      sig[i] = v;
+      ph += dt;
+      if (ph >= 1) ph -= 1;
+    }
   }
 
-  let node: AudioNode = src;
-  if (p.lowpass) {
-    const f = off.createBiquadFilter();
-    f.type = 'lowpass';
-    f.frequency.value = p.lowpass;
-    node.connect(f);
-    node = f;
-  }
-  if (p.highpass) {
-    const f = off.createBiquadFilter();
-    f.type = 'highpass';
-    f.frequency.value = p.highpass;
-    node.connect(f);
-    node = f;
+  // filters: loops are filtered twice round and keep the second (steady-state) pass
+  const filters: Biquad[] = [];
+  if (p.lowpass) filters.push(new Biquad('lowpass', sr, p.lowpass, WEBAUDIO_DEFAULT_Q));
+  if (p.highpass) filters.push(new Biquad('highpass', sr, p.highpass, WEBAUDIO_DEFAULT_Q));
+  if (filters.length) {
+    const out = new Float32Array(N);
+    for (let pass = loop ? 2 : 1; pass > 0; pass--) {
+      for (let i = 0; i < N; i++) {
+        let v = sig[i];
+        for (const f of filters) v = f.run(v);
+        out[i] = v;
+      }
+    }
+    sig.set(out);
   }
 
-  const env = off.createGain();
+  // level, envelope, wobble
   const peak = p.kind === 'noise' ? 0.5 : 0.3;
-  env.gain.setValueAtTime(0, 0);
-  env.gain.linearRampToValueAtTime(peak, 0.005);
-  if (p.decay !== undefined) {
-    env.gain.setTargetAtTime(0, 0.005, Math.max(0.005, p.decay / 3));
-  } else {
-    env.gain.setValueAtTime(peak, Math.max(0.01, duration - 0.05));
-    env.gain.linearRampToValueAtTime(0, duration);
+  let lfoRate = x.lfoRate && x.lfoRate > 0 ? x.lfoRate : 0;
+  if (lfoRate && loop) lfoRate = Math.max(1, Math.round(lfoRate * loopSec)) / loopSec;
+  const lfoDepth = Math.min(1, Math.max(0, x.lfoDepth ?? 0.3));
+  for (let i = 0; i < N; i++) {
+    const t = i / sr;
+    let g = peak;
+    if (!loop) {
+      if (t < 0.005) g *= t / 0.005;
+      else if (p.decay !== undefined) g *= Math.exp(-(t - 0.005) / Math.max(0.005, p.decay / 3));
+      else if (t > duration - 0.05) g *= Math.max(0, (duration - t) / 0.05);
+    }
+    // wobble dips from 1 to 1 - depth; it starts at the top, so a loop starts at full level
+    if (lfoRate) g *= 1 - lfoDepth * 0.5 * (1 - Math.cos(2 * Math.PI * lfoRate * t));
+    sig[i] *= g;
   }
-  node.connect(env);
-  env.connect(off.destination);
-  src.start(0);
-  src.stop(duration);
-  return off.startRendering();
+
+  const buf = ctx.createBuffer(1, N, sr);
+  buf.copyToChannel(sig, 0);
+  return buf;
 }
 
 // ---------------------------------------------------------------------------
@@ -196,7 +263,7 @@ const vary = (r: () => number, v: number, spread: number): number => v * (1 + (r
 // ---------------------------------------------------------------------------
 
 /** Relative loudness per surface, after normalisation. */
-const SURFACE_GAIN: Record<Surface, number> = { concrete: 0.8, wood: 0.85, water: 0.72 };
+const SURFACE_GAIN: Record<Surface, number> = { concrete: 1.05, wood: 0.95, water: 0.72 };
 
 /**
  * One footstep on a surface, as raw samples. `seed` picks the variation
@@ -207,29 +274,33 @@ export function synthFootstep(surface: Surface, sr: number, seed: number): Float
   const noise = () => r() * 2 - 1;
   const len = Math.ceil(sr * (surface === 'water' ? 0.55 : surface === 'wood' ? 0.48 : 0.26));
   const out = new Float32Array(len);
-  const roll = vary(r, 0.068, 0.25); // heel -> toe, seconds
+  const roll = vary(r, 0.068, 0.4); // heel -> toe, seconds
 
   if (surface === 'concrete') {
     // heel: a dry tap and a dull, low body thump (pitch falls as the heel settles)
     const tap = new Biquad('bandpass', sr, vary(r, 1900, 0.15), 0.9);
-    const knock = new Biquad('lowpass', sr, vary(r, 480, 0.2), 0.8);
+    const knock = new Biquad('lowpass', sr, vary(r, 900, 0.2), 0.8);
+    // the heel's hard rubber edge: a short bright "tack" on contact
+    const tack = new Biquad('bandpass', sr, vary(r, 3200, 0.2), 1.5);
     const toeTap = new Biquad('bandpass', sr, vary(r, 2600, 0.15), 1.2);
     const scuff = new Biquad('bandpass', sr, vary(r, 2700, 0.2), 0.9);
     const gritHp = new Biquad('highpass', sr, 1800, 0.7);
     // shoe leather and concrete swallow the top end: keep it dull
-    const dull = new Biquad('lowpass', sr, vary(r, 4300, 0.15), 0.7);
-    const dull2 = new Biquad('lowpass', sr, 5000, 0.6);
-    const f0 = vary(r, 115, 0.2);
-    const thumpAmt = vary(r, 0.45, 0.35);
+    const dull = new Biquad('lowpass', sr, vary(r, 6500, 0.15), 0.7);
+    const dull2 = new Biquad('lowpass', sr, 7500, 0.6);
+    const f0 = vary(r, 115, 0.35);
+    const thumpAmt = vary(r, 0.25, 0.35);
+    const tackAmt = vary(r, 0.8, 0.3);
     const thumpTau = vary(r, 0.026, 0.3);
     const knockAmt = vary(r, 0.9, 0.3);
     const tapAmt = vary(r, 1.4, 0.3);
-    const scuffAmt = vary(r, 0.2, 0.4);
+    const scuffAmt = vary(r, 0.35, 0.4);
     let ph = r() * Math.PI;
     for (let i = 0; i < len; i++) {
       const t = i / sr;
       const n = noise();
       let s = tap.run(n) * env(t, 0.0006, 0.006) * tapAmt;
+      s += tack.run(n) * env(t, 0.0003, 0.003) * tackAmt;
       s += knock.run(n) * env(t, 0.001, 0.018) * knockAmt;
       const f = 70 + (f0 - 70) * Math.exp(-t / 0.02);
       ph += (2 * Math.PI * f) / sr;
@@ -246,17 +317,20 @@ export function synthFootstep(surface: Surface, sr: number, seed: number): Float
   } else if (surface === 'wood') {
     // hollow knock: a few board modes ring and die quickly
     const modes: Array<[number, number, number]> = [
-      [vary(r, 165, 0.1), 0.085, 1.0],
-      [vary(r, 395, 0.08), 0.05, 0.55],
-      [vary(r, 730, 0.08), 0.03, 0.32],
-      [vary(r, 1160, 0.08), 0.017, 0.18],
+      [vary(r, 165, 0.1), 0.085, 0.6],
+      [vary(r, 395, 0.08), 0.05, 0.75],
+      [vary(r, 730, 0.08), 0.03, 0.5],
+      [vary(r, 1160, 0.08), 0.017, 0.3],
     ];
     const toeShift = vary(r, 1.12, 0.05); // the toe lands on a neighbouring board
     const heel = modes.map(([f]) => new Osc(f, sr));
     const toe = modes.map(([f]) => new Osc(f * toeShift, sr));
     const taus = modes.map((m) => m[1]);
     const amps = modes.map((m) => m[2]);
-    const click = new Biquad('bandpass', sr, vary(r, 2300, 0.15), 1);
+    const click = new Biquad('bandpass', sr, vary(r, 3000, 0.15), 1);
+    // dry plank surface: a short bright crackle as the heel bites the grain
+    const grain = new Biquad('bandpass', sr, vary(r, 3300, 0.2), 0.8);
+    const grainAmt = vary(r, 1.8, 0.3);
     const creaking = r() < 0.45;
     const creakStart = 0.05 + r() * 0.08;
     const creakLen = 0.16 + r() * 0.16;
@@ -268,7 +342,9 @@ export function synthFootstep(surface: Surface, sr: number, seed: number): Float
     for (let i = 0; i < len; i++) {
       const t = i / sr;
       const tt = t - roll;
-      let s = click.run(noise()) * (env(t, 0.0005, 0.003) + 0.4 * env(tt, 0.0005, 0.003)) * 0.6;
+      const n = noise();
+      let s = click.run(n) * (env(t, 0.0005, 0.003) + 0.4 * env(tt, 0.0005, 0.003)) * 1.2;
+      s += grain.run(n) * (env(t, 0.0008, 0.008) + 0.5 * env(tt, 0.0008, 0.0065)) * grainAmt;
       for (let m = 0; m < modes.length; m++) {
         s += heel[m].next() * env(t, 0.001, taus[m]) * amps[m];
         if (tt >= 0) s += toe[m].next() * env(tt, 0.001, taus[m] * 0.8) * amps[m] * 0.38;
@@ -332,6 +408,32 @@ export function synthFootstep(surface: Surface, sr: number, seed: number): Float
     for (let i = 0; i < len; i++) out[i] = soften.run(out[i]);
   }
   return normalise(out, 0.9 * SURFACE_GAIN[surface]);
+}
+
+/**
+ * A small metal tick for stepping over an edge onto another surface (a kerb,
+ * a platform's steel nosing): a band-passed click around 3.5 kHz and two
+ * short, inharmonic rings.
+ */
+export function makeEdgeTick(ctx: BaseAudioContext): AudioBuffer {
+  const sr = ctx.sampleRate;
+  const len = Math.ceil(sr * 0.09);
+  const out = new Float32Array(len);
+  const r = rng(0x71c);
+  const bp = new Biquad('bandpass', sr, 3500, 2.2);
+  const ring1 = new Osc(3480, sr);
+  const ring2 = new Osc(5230, sr);
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    let s = bp.run(r() * 2 - 1) * env(t, 0.0003, 0.004) * 1.6;
+    s += ring1.next() * env(t, 0.0005, 0.018) * 0.22;
+    s += ring2.next() * env(t, 0.0005, 0.011) * 0.12;
+    out[i] = s;
+  }
+  const data = normalise(out, 0.5);
+  const buf = ctx.createBuffer(1, len, sr);
+  buf.copyToChannel(data, 0);
+  return buf;
 }
 
 export type FootstepBank = Record<Surface, AudioBuffer[]>;
@@ -461,7 +563,8 @@ export function scheduleBreath(ctx: BaseAudioContext, dest: AudioNode, noise: Au
   lp.frequency.value = 2400 + I * 3500; // calm breath is soft, gasps are bright
 
   const amp = ctx.createGain();
-  const peak = v((0.05 + 0.6 * Math.pow(I, 1.3)) * (inhale ? 0.8 : 1), 0.12);
+  // floor lifted so the first breaths of a run already sit above the ambient bed (~-36 dBFS)
+  const peak = v((0.07 + 0.58 * Math.pow(I, 1.1)) * (inhale ? 0.8 : 1), 0.12);
   const attack = dur * (inhale ? 0.5 : 0.16);
   amp.gain.setValueAtTime(0, when);
   amp.gain.linearRampToValueAtTime(peak, when + attack);
