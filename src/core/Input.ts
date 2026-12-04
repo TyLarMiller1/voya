@@ -26,85 +26,18 @@
  *   after Esc), the next click on the canvas retries.
  * - No allocations per frame: getMove/getLook return reused objects.
  *
- * Settings (applied live through attachSettings): keyBindings (rebinding, see
- * resolveKeyMap), runMode 'toggle' (a key press latches running, like L3 on a
+ * Settings (applied live through attachSettings): keyBindings (rebinding: the
+ * keyboard map comes from Settings' resolveKeyMap, which owns the default
+ * keys, alternates, fixed and reserved keys), runMode 'toggle' (a key press latches running, like L3 on a
  * pad), padSensitivity (right stick only; the mouse uses `sensitivity`).
  */
-import type { BindableAction, SettingsData } from './Settings';
+import { resolveKeyMap, type BindableAction, type SettingsData } from './Settings';
 import type { EventBus } from './EventBus';
 import type { GameEvents } from './events';
 
 export type Action = 'run' | 'crouch' | 'interact' | 'phone' | 'suit' | 'pause' | 'objective';
 /** What a keyboard key can do: an action, or one of the four movement directions. */
-export type KeyAction = Action | 'forward' | 'back' | 'left' | 'right';
-
-/**
- * Default keys per bindable action (CLAUDE.md Controls). The first is the
- * primary key, which a rebinding replaces; the rest are alternates (arrow
- * keys, right Shift) that stay unless another binding claims them.
- */
-export const DEFAULT_KEYS: Readonly<Record<BindableAction, readonly string[]>> = {
-  forward: ['KeyW', 'ArrowUp'],
-  back: ['KeyS', 'ArrowDown'],
-  left: ['KeyA', 'ArrowLeft'],
-  right: ['KeyD', 'ArrowRight'],
-  run: ['ShiftLeft', 'ShiftRight'],
-  crouch: ['KeyC'],
-  interact: ['KeyE'],
-  phone: ['KeyF'],
-  suit: ['KeyQ'],
-  objective: ['Tab'],
-};
-/** Keys that can't be rebound or taken: Esc always pauses, Tab always shows the objective. */
-export const FIXED_KEYS: Readonly<Record<string, Action>> = { Escape: 'pause', Tab: 'objective' };
-const BINDABLE: readonly BindableAction[] = ['forward', 'back', 'left', 'right', 'run', 'crouch', 'interact', 'phone', 'suit', 'objective'];
-
-/**
- * Keyboard map (KeyboardEvent.code -> action) for a set of rebinding overrides.
- * Pure, so it is unit-tested.
- *  - An override replaces the action's primary key; its alternates stay.
- *    (Tab is objective's primary and fixed: an objective override is added beside it.)
- *  - The overriding key is taken from whatever had it by default.
- *  - Escape and Tab can't be bound; empty/invalid codes are ignored.
- *  - Two overrides on one key: the first in BINDABLE order keeps it, the other
- *    falls back to its default primary (if that is still free).
- */
-export function resolveKeyMap(bindings: Partial<Record<BindableAction, string>> | null | undefined): Record<string, KeyAction> {
-  const claimed = new Map<string, BindableAction>();
-  const primary = {} as Record<BindableAction, string | null>;
-  for (const a of BINDABLE) {
-    const code = bindings?.[a];
-    const ok = typeof code === 'string' && code.length > 0 && !(code in FIXED_KEYS) && !claimed.has(code);
-    if (ok) claimed.set(code, a);
-    primary[a] = ok ? code : null;
-  }
-  const map: Record<string, KeyAction> = {};
-  const give = (code: string, a: KeyAction): void => {
-    if (code in map || code in FIXED_KEYS) return;
-    const owner = claimed.get(code);
-    if (owner !== undefined && owner !== a) return; // an override took it
-    map[code] = a;
-  };
-  for (const a of BINDABLE) if (primary[a]) give(primary[a]!, a);
-  for (const a of BINDABLE) {
-    const keys = DEFAULT_KEYS[a];
-    for (let i = 0; i < keys.length; i++) {
-      if (i === 0 && primary[a] && a !== 'objective') continue; // replaced
-      give(keys[i], a);
-    }
-  }
-  for (const code in FIXED_KEYS) map[code] = FIXED_KEYS[code];
-  return map;
-}
-
-/** The key currently doing an action's job (the override, else the default primary): for prompts and menus. */
-export function primaryKey(bindings: Partial<Record<BindableAction, string>> | null | undefined, a: BindableAction): string {
-  const map = resolveKeyMap(bindings);
-  const want = bindings?.[a];
-  if (want && map[want] === a) return want;
-  for (const k of DEFAULT_KEYS[a]) if (map[k] === a) return k;
-  return DEFAULT_KEYS[a][0];
-}
+export type KeyAction = Action | BindableAction;
 
 /** Keys whose browser default (focus change, scroll) must never fire in game. */
 const SWALLOW = new Set(['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);

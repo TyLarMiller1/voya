@@ -28,28 +28,97 @@ export interface SettingsData {
 /** Keyboard actions the player can rebind (defined with the data schema so ui.json can name them). */
 export type BindableAction = BindableActionId;
 
-/** Default keyboard bindings (KeyboardEvent.code), matching the Controls table in CLAUDE.md. */
-export const DEFAULT_KEY_BINDINGS: Readonly<Record<BindableAction, string>> = {
-  forward: 'KeyW',
-  back: 'KeyS',
-  left: 'KeyA',
-  right: 'KeyD',
-  run: 'ShiftLeft',
-  crouch: 'KeyC',
-  interact: 'KeyE',
-  phone: 'KeyF',
-  suit: 'KeyQ',
-  objective: 'Tab',
+/**
+ * Default keys per bindable action (CLAUDE.md Controls). The first is the
+ * primary key, which a rebinding replaces; the rest are alternates (arrow
+ * keys, right Shift) that stay unless another binding claims them.
+ * This module is the one source of truth for keys; Input builds its keyboard
+ * map from resolveKeyMap() below.
+ */
+export const DEFAULT_KEYS: Readonly<Record<BindableAction, readonly string[]>> = {
+  forward: ['KeyW', 'ArrowUp'],
+  back: ['KeyS', 'ArrowDown'],
+  left: ['KeyA', 'ArrowLeft'],
+  right: ['KeyD', 'ArrowRight'],
+  run: ['ShiftLeft', 'ShiftRight'],
+  crouch: ['KeyC'],
+  interact: ['KeyE'],
+  phone: ['KeyF'],
+  suit: ['KeyQ'],
+  objective: ['Tab'],
 };
 
-/** Rebindable actions in menu order. */
-export const BINDABLE_ACTIONS = Object.keys(DEFAULT_KEY_BINDINGS) as BindableAction[];
+/** Rebindable actions in menu order (and in conflict-resolution order). */
+export const BINDABLE_ACTIONS = Object.keys(DEFAULT_KEYS) as BindableAction[];
+
+/** Default primary key per action. */
+export const DEFAULT_KEY_BINDINGS: Readonly<Record<BindableAction, string>> = Object.fromEntries(
+  BINDABLE_ACTIONS.map((a) => [a, DEFAULT_KEYS[a][0]]),
+) as Record<BindableAction, string>;
+
+/** Keys that always do one thing and can't be rebound or taken: Esc pauses, Tab shows the objective. */
+export const FIXED_KEYS: Readonly<Record<string, 'pause' | 'objective'>> = { Escape: 'pause', Tab: 'objective' };
 
 /**
- * Keys that can never be bound: Escape pauses (and cancels a rebind),
- * Backquote is the debug overlay, the OS and browser own the rest.
+ * Keys that can never be bound: the fixed keys, Backquote (debug overlay),
+ * and keys the OS and browser own.
  */
-export const RESERVED_KEYS: ReadonlySet<string> = new Set(['Escape', 'Backquote', 'MetaLeft', 'MetaRight', 'OSLeft', 'OSRight', 'ContextMenu', 'F5', 'F11', 'F12']);
+export const RESERVED_KEYS: ReadonlySet<string> = new Set([...Object.keys(FIXED_KEYS), 'Backquote', 'MetaLeft', 'MetaRight', 'OSLeft', 'OSRight', 'ContextMenu', 'F5', 'F11', 'F12']);
+
+/** What a keyboard key can do (Input widens this with its other actions). */
+export type KeyMapAction = BindableAction | 'pause';
+
+type Bindings = Partial<Record<BindableAction, string>> | null | undefined;
+
+/**
+ * Keyboard map (KeyboardEvent.code -> action) for a set of rebinding overrides.
+ * Pure, so it is unit-tested.
+ *  - An override replaces the action's primary key; its alternates stay.
+ *    (Tab is objective's primary and fixed: an objective override is added beside it.)
+ *  - The overriding key is taken from whatever had it by default.
+ *  - Reserved keys (Esc, Tab, ...) can't be bound; empty/invalid codes are ignored.
+ *  - Two overrides on one key: the first in BINDABLE_ACTIONS order keeps it,
+ *    the other falls back to its default primary (if that is still free).
+ */
+export function resolveKeyMap(bindings: Bindings): Record<string, KeyMapAction> {
+  const claimed = new Map<string, BindableAction>();
+  const primary = {} as Record<BindableAction, string | null>;
+  for (const a of BINDABLE_ACTIONS) {
+    const code = bindings?.[a];
+    const ok = isBindableCode(code) && !claimed.has(code);
+    if (ok) claimed.set(code, a);
+    primary[a] = ok ? code : null;
+  }
+  const map: Record<string, KeyMapAction> = {};
+  const give = (code: string, a: KeyMapAction): void => {
+    if (code in map || code in FIXED_KEYS) return;
+    const owner = claimed.get(code);
+    if (owner !== undefined && owner !== a) return; // an override took it
+    map[code] = a;
+  };
+  for (const a of BINDABLE_ACTIONS) if (primary[a]) give(primary[a]!, a);
+  for (const a of BINDABLE_ACTIONS) {
+    const keys = DEFAULT_KEYS[a];
+    for (let i = 0; i < keys.length; i++) {
+      if (i === 0 && primary[a] && a !== 'objective') continue; // replaced
+      give(keys[i], a);
+    }
+  }
+  for (const code in FIXED_KEYS) map[code] = FIXED_KEYS[code];
+  return map;
+}
+
+/**
+ * The key currently doing an action's job (the override, else the first
+ * default key still mapped to it; the default primary if none is): for
+ * prompts and menus.
+ */
+export function primaryKey(bindings: Bindings, a: BindableAction, map: Record<string, KeyMapAction> = resolveKeyMap(bindings)): string {
+  const want = bindings?.[a];
+  if (want && map[want] === a) return want;
+  for (const k of DEFAULT_KEYS[a]) if (map[k] === a) return k;
+  return DEFAULT_KEYS[a][0];
+}
 
 export const DEFAULT_SETTINGS: SettingsData = {
   master: 0.8,
@@ -97,11 +166,6 @@ const KEY = 'distortedLight.settings.v1';
 /** A KeyboardEvent.code that may be bound: letters/digits only (e.g. "KeyW", "ShiftLeft", "Numpad8"), not reserved. */
 export function isBindableCode(code: unknown): code is string {
   return typeof code === 'string' && /^[A-Za-z0-9]{1,24}$/.test(code) && !RESERVED_KEYS.has(code);
-}
-
-/** Keyboard binding for an action: the player's choice, else the default. */
-export function keyFor(bindings: Partial<Record<BindableAction, string>>, action: BindableAction): string {
-  return bindings[action] ?? DEFAULT_KEY_BINDINGS[action];
 }
 
 /**
@@ -174,9 +238,14 @@ export class Settings {
     this.events.emit('settings:changed', { key });
   }
 
-  /** Keyboard binding for an action (its default when not rebound). */
+  /** The key doing an action's job right now (as Input maps it: see primaryKey). */
   binding(action: BindableAction): string {
-    return keyFor(this.data.keyBindings, action);
+    return primaryKey(this.data.keyBindings, action);
+  }
+
+  /** The keyboard map Input uses for the current bindings. */
+  keyMap(): Record<string, KeyMapAction> {
+    return resolveKeyMap(this.data.keyBindings);
   }
 
   /**
@@ -184,24 +253,34 @@ export class Settings {
    * "keyBindings"); null or the default code removes the override.
    */
   bind(action: BindableAction, code: string | null): void {
-    if (code !== null && !isBindableCode(code)) return;
+    if (code !== null && code !== DEFAULT_KEY_BINDINGS[action] && !isBindableCode(code)) return;
     const next = { ...this.data.keyBindings };
     if (code === null || code === DEFAULT_KEY_BINDINGS[action]) delete next[action];
     else next[action] = code;
     this.set('keyBindings', next);
   }
 
-  /** Every action bound to `code` (more than one is a conflict). */
+  /** Every action whose key (binding()) is `code`; more than one means a conflict. */
   actionsOn(code: string): BindableAction[] {
-    return BINDABLE_ACTIONS.filter((a) => this.binding(a) === code);
+    const map = this.keyMap();
+    return BINDABLE_ACTIONS.filter((a) => primaryKey(this.data.keyBindings, a, map) === code);
   }
 
-  /** Every bindable action that shares its key with another one. */
+  /**
+   * Actions left without their key because another binding took it, plus
+   * the action that took it. (An action that still has an alternate key,
+   * e.g. forward on ArrowUp after W was taken, is not in conflict.)
+   */
   conflicts(): Set<BindableAction> {
     const out = new Set<BindableAction>();
+    const map = this.keyMap();
     for (const a of BINDABLE_ACTIONS) {
-      const on = this.actionsOn(this.binding(a));
-      if (on.length > 1) on.forEach((x) => out.add(x));
+      const code = primaryKey(this.data.keyBindings, a, map);
+      const owner = map[code];
+      if (owner !== a) {
+        out.add(a);
+        if (owner && owner !== 'pause') out.add(owner);
+      }
     }
     return out;
   }

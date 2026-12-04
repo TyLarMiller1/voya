@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_KEYS, primaryKey, resolveKeyMap } from '../src/core/Input';
+import { DEFAULT_KEYS, FIXED_KEYS, RESERVED_KEYS, primaryKey, resolveKeyMap } from '../src/core/Settings';
 import { synthFootstep, synthReverbIR } from '../src/audio/placeholderAudio';
 
 describe('resolveKeyMap (key rebinding)', () => {
@@ -77,6 +77,15 @@ describe('resolveKeyMap (key rebinding)', () => {
     expect(primaryKey({ crouch: 'ControlLeft' }, 'crouch')).toBe('ControlLeft');
     expect(primaryKey({ interact: 'KeyW' }, 'forward')).toBe('ArrowUp');
     for (const a of Object.keys(DEFAULT_KEYS) as (keyof typeof DEFAULT_KEYS)[]) expect(primaryKey(null, a)).toBe(DEFAULT_KEYS[a][0]);
+  });
+
+  it('fixed keys (Esc, Tab) are reserved: never bindable, always mapped to their action', () => {
+    for (const code of Object.keys(FIXED_KEYS)) expect(RESERVED_KEYS.has(code)).toBe(true);
+    const m = resolveKeyMap({ forward: 'Backquote', back: 'Escape' });
+    expect(m.Backquote).toBeUndefined();
+    expect(m.KeyW).toBe('forward');
+    expect(m.Escape).toBe('pause');
+    expect(m.Tab).toBe('objective');
   });
 });
 

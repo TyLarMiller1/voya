@@ -80,8 +80,9 @@ src/core/                   Game (composition root, GameContext, loop order, pau
                             Input (actions over keyboard/mouse/gamepad), SceneManager (queued goTo, fallback to
                             startScene), BaseScene (greybox helpers), Triggers (box + timer triggers -> actions,
                             incl. "scare" -> scare:play; isInside/hasFired), Collision (boxes; groundAt/raycast
-                            reuse their result), Settings (sanitised on load; SETTING_RANGES/SETTING_ENUMS,
-                            key bindings: binding()/bind()/conflicts(), DEFAULT_KEY_BINDINGS), Flags, Debug
+                            reuse their result), Settings (sanitised on load; SETTING_RANGES/SETTING_ENUMS;
+                            the one source of key data: DEFAULT_KEYS, FIXED_KEYS, RESERVED_KEYS, resolveKeyMap,
+                            primaryKey, binding()/bind()/conflicts(); Input maps keys with resolveKeyMap), Flags, Debug
 src/rendering/              Renderer (320x240 target -> post pass), ps1Material (vertex snap + affine),
                             postShader (dither, 15-bit, grain, scanlines, static, fade), proceduralTextures
 src/assets/                 AssetManager (manifest + fallbacks; clones are userData.shared), placeholderModels
@@ -109,7 +110,7 @@ Engine conventions later phases build on:
 - Scene assets: declare `readonly assets = ['tex.x', 'model.y']` on a BaseScene subclass; SceneManager preloads them before `load()`. `getTexture`/`getModel` on an id with a real `src` that is not loaded yet return a placeholder for that call only (and start the load), so list everything a scene uses.
 - Asset clones share geometry with the cache (`userData.shared`): never dispose a shared mesh's geometry; `BaseScene.dispose` skips them.
 - Captions: `hud.showCaption(text, s)` is a sound-effect caption (max 2 on screen, 1 beside a line, drawn above the line); dialogue "sound" lines pass `dialogue = true`. All subtitles stay in the bottom band.
-- Settings: add a key to `SettingsData` + `DEFAULT_SETTINGS`, and its range to `SETTING_RANGES` (numbers) or `SETTING_ENUMS` (strings) so stored values are sanitised. Input reads keyboard keys via `settings.binding(action)` and listens to `settings:changed` "keyBindings".
+- Settings: add a key to `SettingsData` + `DEFAULT_SETTINGS`, and its range to `SETTING_RANGES` (numbers) or `SETTING_ENUMS` (strings) so stored values are sanitised. Keys: Settings owns the defaults, alternates and reserved keys; Input builds its map with `resolveKeyMap` (Game calls `input.attachSettings` at start, so rebinding is live from the title screen); show keys to the player with `settings.binding(action)` (= `primaryKey`).
 - Pause: Game owns pausing (menu, hidden tab, lost GL context) and `audio.pause()/resume()`; Esc/Start/B on the pause card resume.
 
 ## Commands
@@ -117,7 +118,7 @@ Engine conventions later phases build on:
 - `npm run dev`: dev server. Add `?debug=1` for the overlay (`[` `]` change PS1 strength, backtick toggles; the overlay exists only with `?debug` or in dev), `?scene=<id>` to jump to a scene (an id without a scene file falls back to `startScene` with a warning).
 - `npm run build`: typecheck, validate `src/data` (the `validate-data` plugin in `vite.config.ts` runs `checkData`; any error fails the build), production build to `dist/` (no source maps).
 - `npm test`: Vitest unit tests in `tests/` (Flags, Collision, checkData incl. ui.json, DialogueSystem timing/preemption/trigger waits, SceneManager queue/fallback, TriggerSystem, AssetManager fallbacks, BaseScene dispose, SaveSystem, Settings sanitising/bindings). Add tests there for pure logic.
-- `npm run smoke`: after a build, runs headless Chrome over the test room: errors, data, movement, crouch, walls, LOADING until the scene is up, title/pause/settings/controls cards (Esc resumes; rebinding, cancel, conflicts, the new key walks), settings persistence, subtitles, caption cap and bottom band, `?scene` fallback (no file / unknown id), dialogue preemption, debug gating, the styled no-WebGL boot message; screenshots in `test-results/`. `PORT=<n>` if 4173 is busy or another `vite preview` of the project runs (it never stops servers it did not start). `PEND` lines are checks waiting on another module (strict with `SMOKE_STRICT=1`).
+- `npm run smoke`: after a build, runs headless Chrome over the test room: errors, data, movement, crouch, walls, LOADING until the scene is up, title/pause/settings/controls cards (Esc resumes; rebinding, cancel, conflicts, the new key walks), settings persistence, subtitles, caption cap and bottom band, `?scene` fallback (no file / unknown id), dialogue preemption, debug gating, the styled no-WebGL boot message; screenshots in `test-results/`. `PORT=<n>` if 4173 is busy or another `vite preview` of the project runs (it never stops servers it did not start).
 - `npm run check`: build, test, smoke.
 
 ## Deploy

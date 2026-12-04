@@ -375,5 +375,16 @@ describe('Settings', () => {
     s.resetBindings();
     expect(s.binding('forward')).toBe('KeyW');
     expect(s.conflicts().size).toBe(0);
+    // binding() reports what Input actually does: forward keeps ArrowUp when W is taken, so no conflict
+    s.bind('interact', 'KeyW');
+    expect(s.binding('forward')).toBe('ArrowUp');
+    expect(s.keyMap().KeyW).toBe('interact');
+    expect(s.conflicts().size).toBe(0);
+    // Tab stays the objective key (fixed): a rebind adds a key beside it
+    s.bind('objective', 'KeyO');
+    expect(s.keyMap().Tab).toBe('objective');
+    expect(s.keyMap().KeyO).toBe('objective');
+    s.bind('objective', 'Tab');
+    expect(s.all().keyBindings.objective).toBeUndefined();
   });
 });

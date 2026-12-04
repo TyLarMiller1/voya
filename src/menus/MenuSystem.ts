@@ -397,7 +397,9 @@ export class MenuSystem implements System {
       const waiting = this.capture?.action === a;
       b.classList.toggle('waiting', waiting);
       b.classList.toggle('conflict', conflicts.has(a));
-      val.textContent = waiting ? 'PRESS A KEY' : keyLabel(s.binding(a));
+      const code = s.binding(a);
+      // Tab always shows the objective too (a fixed key): say so beside a rebound key
+      val.textContent = waiting ? 'PRESS A KEY' : keyLabel(code) + (a === 'objective' && code !== 'Tab' ? '+TAB' : '');
     }
     const status = this.el.querySelector('.status');
     if (!status) return;

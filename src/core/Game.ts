@@ -146,6 +146,8 @@ export class Game {
       systems: [],
     } as unknown as GameContext;
     ctx.activeCamera = ctx.player.camera;
+    // key bindings, run mode and pad sensitivity apply from the title screen on (idempotent)
+    ctx.input.attachSettings(settings, events);
     ctx.scenes = new SceneManager(ctx);
     ctx.systems = [ctx.triggers, ctx.interaction, ctx.dialogue, ctx.objectives, ctx.cutscenes, ctx.stealth, ctx.chase, ctx.menus, ctx.save];
     ctx.setState = (to) => {

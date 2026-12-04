@@ -17,8 +17,6 @@
  *      overlay stays shut without ?debug; with WebGL disabled the boot screen
  *      explains why, in the game's pixel type with grain and scanlines.
  * Prints a PASS/FAIL line per check and a summary. Exit code 1 on any FAIL.
- * PEND lines are checks whose feature lives in another module that has not
- * implemented it yet (they turn into FAIL with SMOKE_STRICT=1).
  *
  *   node scripts/smoke.cjs                 checks + screenshots
  *   SHOTS_ONLY=1 node scripts/smoke.cjs    skip movement checks
@@ -35,15 +33,6 @@ const OUT = path.join(__dirname, '..', 'test-results');
 
 const results = [];
 const warnings = [];
-const STRICT = !!process.env.SMOKE_STRICT;
-const pendingChecks = [];
-/** A check whose feature is owned by another module: PEND (not FAIL) until it lands, unless SMOKE_STRICT=1. */
-function pend(name, detail) {
-  if (STRICT) return check(name, false, detail);
-  pendingChecks.push({ name, detail });
-  console.log(`PEND  ${name}\n        ${detail}`);
-  return false;
-}
 function check(name, ok, detail = '') {
   results.push({ name, ok: !!ok, detail });
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && detail ? `\n        ${String(detail).replace(/\n/g, '\n        ')}` : ''}`);
@@ -451,13 +440,10 @@ async function controlsMenu(page) {
     return Math.hypot(b.x - a.x, b.z - a.z);
   };
   const withI = await walk('KeyI');
-  if (withI > 0.3) check('the rebound key (I) moves the player forward', true);
-  else {
-    await page.evaluate(() => window.__game.player.teleport([0, 0, 3], 0));
-    const withW = await walk('KeyW');
-    if (withW > 0.3) pend('the rebound key (I) moves the player forward', `I moved ${withI.toFixed(2)} m, W still moves ${withW.toFixed(2)} m: Input does not read settings.keyBindings yet`);
-    else check('the rebound key (I) moves the player forward', false, `I moved ${withI.toFixed(2)} m, W ${withW.toFixed(2)} m`);
-  }
+  await page.evaluate(() => window.__game.player.teleport([0, 0, 3], 0));
+  await page.waitForTimeout(200);
+  const withW = await walk('KeyW');
+  check('the rebound key (I) moves the player forward, and W no longer does', withI > 0.3 && withW < 0.05, `I moved ${withI.toFixed(2)} m, W moved ${withW.toFixed(2)} m`);
 }
 
 // ---------------------------------------------------------------- part 3
@@ -585,8 +571,7 @@ async function noWebGL() {
   const uniqueWarnings = [...new Set(warnings)];
   console.log('\n' + '-'.repeat(60));
   for (const w of uniqueWarnings) console.log(`WARN  ${w}`);
-  for (const p of pendingChecks) console.log(`PEND  ${p.name}`);
-  console.log(`${results.length - failed.length}/${results.length} checks passed${pendingChecks.length ? `, ${pendingChecks.length} pending on another module` : ''}${uniqueWarnings.length ? `, ${uniqueWarnings.length} data warning(s)` : ''}`);
+  console.log(`${results.length - failed.length}/${results.length} checks passed${uniqueWarnings.length ? `, ${uniqueWarnings.length} data warning(s)` : ''}`);
   for (const f of failed) console.log(`  FAILED: ${f.name}`);
   console.log(failed.length ? 'SMOKE FAILED' : `SMOKE PASSED — screenshots in ${OUT}`);
   process.exit(failed.length ? 1 : 0);
