@@ -1,71 +1,418 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { ModelPlaceholder } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
 
-/** Low-poly greybox stand-ins, used until real GLB files are listed in assets.json. */
+/**
+ * Low-poly stand-ins, used until real GLB files are listed in assets.json.
+ * Each model is a few merged, vertex-coloured parts (1-3 draw calls) so they
+ * read at 320x240 without textures: dark suits, dirty beige plastic, pale skin.
+ * Screens share one animated TV-static texture.
+ */
+
+// ---------------------------------------------------------------------------
+// Shared TV static: one small DataTexture, regenerated ~15 times a second by
+// whichever screen material renders first in a frame. No per-frame allocation.
+// Chest, back and TV screens read different quarters so they never match.
+// ---------------------------------------------------------------------------
+
+const STATIC_W = 64;
+const STATIC_H = 48;
+const STATIC_HZ = 15;
+let staticTex: THREE.DataTexture | null = null;
+let staticData: Uint8Array | null = null;
+let staticLast = -1;
+let staticSeed = 0x2545f491;
+let staticMats: THREE.MeshLambertMaterial[] = [];
+
+function rand8(): number {
+  staticSeed ^= staticSeed << 13;
+  staticSeed ^= staticSeed >>> 17;
+  staticSeed ^= staticSeed << 5;
+  return staticSeed & 255;
+}
+
+function fillStatic(now: number): void {
+  const d = staticData!;
+  // a soft rolling band (vertical hold) and the odd torn line
+  const band = ((now * 0.37) % 1) * STATIC_H;
+  for (let y = 0; y < STATIC_H; y++) {
+    const dy = Math.abs(y - band);
+    const bandBoost = dy < 4 ? 40 - dy * 10 : 0;
+    const rowBias = (rand8() >> 3) - 16 + bandBoost;
+    const torn = rand8() < 10;
+    for (let x = 0; x < STATIC_W; x++) {
+      let v = rand8();
+      v = (v * v) >> 8; // darker mean, bright sparks
+      v = v * 0.85 + 30 + rowBias + (torn ? 70 : 0);
+      v = v < 0 ? 0 : v > 255 ? 255 : v;
+      const i = (y * STATIC_W + x) * 4;
+      d[i] = v * 0.9;
+      d[i + 1] = v * 0.96;
+      d[i + 2] = v;
+      d[i + 3] = 255;
+    }
+  }
+}
+
+function tickStatic(): void {
+  const now = performance.now() / 1000;
+  if (now - staticLast < 1 / STATIC_HZ) return;
+  staticLast = now;
+  fillStatic(now);
+  staticTex!.needsUpdate = true;
+  // the whole screen breathes a little, like a cheap tube
+  const k = 0.82 + (rand8() / 255) * 0.25;
+  for (const m of staticMats) m.emissiveIntensity = k * (m.userData.staticGain as number);
+}
+
+function staticTexture(): THREE.DataTexture {
+  if (!staticTex) {
+    staticData = new Uint8Array(STATIC_W * STATIC_H * 4);
+    fillStatic(0);
+    staticTex = new THREE.DataTexture(staticData, STATIC_W, STATIC_H, THREE.RGBAFormat);
+    staticTex.magFilter = THREE.NearestFilter;
+    staticTex.minFilter = THREE.NearestFilter;
+    staticTex.generateMipmaps = false;
+    staticTex.colorSpace = THREE.SRGBColorSpace;
+    staticTex.needsUpdate = true;
+  }
+  return staticTex;
+}
+
+/** Emissive material showing the shared TV static. gain scales its brightness. */
+export function createStaticMaterial(tint: THREE.ColorRepresentation = '#dfe6e2', gain = 1): THREE.MeshLambertMaterial {
+  const m = createPS1Material({ color: '#000000', emissive: tint });
+  m.emissiveMap = staticTexture();
+  m.emissiveIntensity = gain;
+  m.userData.staticGain = gain;
+  m.onBeforeRender = tickStatic;
+  staticMats.push(m);
+  m.addEventListener('dispose', () => {
+    staticMats = staticMats.filter((x) => x !== m);
+  });
+  return m;
+}
+
+// ---------------------------------------------------------------------------
+// Tiny vertex-colour builder: boxes and other shapes in, one merged mesh out.
+// ---------------------------------------------------------------------------
+
+const _m = new THREE.Matrix4();
+const _q = new THREE.Quaternion();
+const _e = new THREE.Euler();
+const _c = new THREE.Color();
+
+class Builder {
+  private parts: THREE.BufferGeometry[] = [];
+
+  /** Box centred at (x, y, z), optional Euler rotation (radians). */
+  box(w: number, h: number, d: number, x: number, y: number, z: number, color: THREE.ColorRepresentation, rx = 0, ry = 0, rz = 0): this {
+    return this.add(new THREE.BoxGeometry(w, h, d), color, x, y, z, rx, ry, rz);
+  }
+
+  add(g: THREE.BufferGeometry, color: THREE.ColorRepresentation, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1): this {
+    const geo = g.index ? g.toNonIndexed() : g;
+    if (geo !== g) g.dispose();
+    _q.setFromEuler(_e.set(rx, ry, rz));
+    _m.compose(new THREE.Vector3(x, y, z), _q, new THREE.Vector3(sx, sy, sz));
+    geo.applyMatrix4(_m);
+    _c.set(color);
+    const n = geo.getAttribute('position').count;
+    const col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      col[i * 3] = _c.r;
+      col[i * 3 + 1] = _c.g;
+      col[i * 3 + 2] = _c.b;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    if (!geo.getAttribute('uv')) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+    this.parts.push(geo);
+    return this;
+  }
+
+  /**
+   * Merge into one mesh. Vertices get a baked "ambient occlusion" ramp:
+   * darker near the ground (y=0) and on downward faces, so props sit in the dirt.
+   */
+  build(material: THREE.Material, aoHeight = 1, aoMin = 0.55): THREE.Mesh {
+    const geo = mergeGeometries(this.parts, false)!;
+    for (const p of this.parts) p.dispose();
+    this.parts = [];
+    const pos = geo.getAttribute('position');
+    const nrm = geo.getAttribute('normal');
+    const col = geo.getAttribute('color');
+    for (let i = 0; i < pos.count; i++) {
+      const t = Math.min(1, Math.max(0, pos.getY(i) / aoHeight));
+      let f = aoMin + (1 - aoMin) * Math.sqrt(t);
+      if (nrm.getY(i) < -0.5) f *= 0.7;
+      col.setXYZ(i, col.getX(i) * f, col.getY(i) * f, col.getZ(i) * f);
+    }
+    return new THREE.Mesh(geo, material);
+  }
+}
+
+function shade(hex: string, f: number, warm = 0): THREE.Color {
+  const c = new THREE.Color(hex).multiplyScalar(f);
+  c.r *= 1 + warm;
+  c.b *= 1 - warm;
+  return c;
+}
+
+/** Plane facing +z whose UVs sample one sub-rectangle [u0,v0]-[u1,v1] of the static texture. */
+function screenPlane(w: number, h: number, u0: number, v0: number, u1: number, v1: number): THREE.PlaneGeometry {
+  const g = new THREE.PlaneGeometry(w, h);
+  const uv = g.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+  return g;
+}
+
+// ---------------------------------------------------------------------------
+
 export function makePlaceholderModel(p: ModelPlaceholder): THREE.Object3D {
   const color = p.color ?? '#888888';
-  const mat = createPS1Material({ color });
+  const vmat = createPS1Material({ color: '#ffffff', vertexColors: true });
   const root = new THREE.Group();
-
-  const box = (w: number, h: number, d: number, x: number, y: number, z: number, m = mat) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-    mesh.position.set(x, y, z);
-    root.add(mesh);
-    return mesh;
-  };
+  const b = new Builder();
 
   switch (p.shape) {
     case 'box': {
       const [w, h, d] = p.size ?? [0.5, 0.5, 0.5];
-      box(w, h, d, 0, h / 2, 0);
+      if (Math.min(w, h, d) <= 0.05) buildFramedPanel(b, w, h, d, color);
+      else buildCrate(b, w, h, d, color);
+      root.add(b.build(vmat, Math.max(h, 0.3)));
       break;
     }
     case 'plane': {
       const [w, h] = p.size ?? [1, 1, 0];
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-      m.position.y = h / 2;
-      root.add(m);
+      b.add(new THREE.PlaneGeometry(w, h), color, 0, h / 2, 0);
+      root.add(b.build(vmat, h, 0.8));
       break;
     }
     case 'cylinder': {
+      // drum / bin: body plus darker rolled rims
       const [w, h] = p.size ?? [0.5, 1, 0.5];
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(w / 2, w / 2, h, 8), mat);
-      m.position.y = h / 2;
-      root.add(m);
+      const r = w / 2;
+      b.add(new THREE.CylinderGeometry(r, r, h, 8), color, 0, h / 2, 0);
+      for (const y of [0.02, h * 0.33, h * 0.66, h - 0.02]) b.add(new THREE.CylinderGeometry(r + 0.015, r + 0.015, 0.035, 8, 1, true), shade(color, 0.6), 0, y, 0);
+      root.add(b.build(vmat, h));
       break;
     }
-    case 'humanoid': {
-      // Faceless, slightly too tall. Doubles as NPC, guard or scare stand-in.
-      const H = p.height ?? 1.75;
-      const s = H / 1.75;
-      box(0.14 * s, 0.82 * s, 0.16 * s, -0.1 * s, 0.41 * s, 0); // legs
-      box(0.14 * s, 0.82 * s, 0.16 * s, 0.1 * s, 0.41 * s, 0);
-      box(0.42 * s, 0.6 * s, 0.24 * s, 0, 1.12 * s, 0); // torso
-      box(0.1 * s, 0.62 * s, 0.12 * s, -0.27 * s, 1.1 * s, 0); // arms
-      box(0.1 * s, 0.62 * s, 0.12 * s, 0.27 * s, 1.1 * s, 0);
-      box(0.22 * s, 0.26 * s, 0.24 * s, 0, 1.58 * s, 0); // head
-      // distortion suit screen on the chest
-      const screen = createPS1Material({ color: '#1a1a1a', emissive: '#4a4a52' });
-      box(0.34 * s, 0.3 * s, 0.04 * s, 0, 1.16 * s, 0.14 * s, screen);
+    case 'humanoid':
+      buildSuitedFigure(b, root, vmat, p.height ?? 1.85, color);
       break;
-    }
-    case 'tv': {
-      const [w, h, d] = p.size ?? [0.4, 0.32, 0.32];
-      box(w, h, d, 0, h / 2, 0);
-      const screen = createPS1Material({ color: '#111', emissive: '#5a6a70' });
-      box(w * 0.75, h * 0.7, 0.01, 0, h / 2, d / 2 + 0.005, screen);
+    case 'tv':
+      buildTV(b, root, vmat, p.size ?? [0.4, 0.32, 0.32], color);
       break;
-    }
-    case 'door': {
-      const [w, h, d] = p.size ?? [0.9, 2.05, 0.06];
-      box(w, h, d, 0, h / 2, 0);
-      const knob = createPS1Material({ color: '#9a8a5a' });
-      box(0.06, 0.06, 0.06, w / 2 - 0.1, 1.0, d / 2 + 0.03, knob);
+    case 'door':
+      buildDoor(b, p.size ?? [0.9, 2.05, 0.06], color);
+      root.add(b.build(vmat, 2.05, 0.6));
       break;
-    }
   }
   return root;
+}
+
+/**
+ * The signature image: a faceless person with a boxy CRT rig strapped to the
+ * chest and back, both screens hissing static. Slightly wrong: too tall, too
+ * narrow in the shoulders, arms a hand too long, head cocked on a long neck.
+ * Faces +z. About 700 triangles, 3 draw calls.
+ */
+function buildSuitedFigure(b: Builder, root: THREE.Group, vmat: THREE.Material, height: number, coatHex: string): void {
+  const s = height / 1.85;
+  const coat = shade(coatHex, 1);
+  const coatDark = shade(coatHex, 0.7);
+  const trousers = shade(coatHex, 0.8, -0.05);
+  const shoe = new THREE.Color('#0e0d0d');
+  const skin = new THREE.Color('#8b8479'); // grey, bloodless
+  const plastic = new THREE.Color('#5d574b'); // nicotine-beige rig housing
+  const plasticDark = new THREE.Color('#2a2723');
+  const strap = new THREE.Color('#17140f');
+  const tape = new THREE.Color('#7c7d78');
+
+  const B = (w: number, h: number, d: number, x: number, y: number, z: number, c: THREE.ColorRepresentation, rx = 0, ry = 0, rz = 0) =>
+    b.box(w * s, h * s, d * s, x * s, y * s, z * s, c, rx, ry, rz);
+
+  // shoes and legs (knees turned in a fraction)
+  B(0.11, 0.07, 0.27, -0.09, 0.035, 0.03, shoe);
+  B(0.11, 0.07, 0.27, 0.09, 0.035, 0.03, shoe);
+  B(0.12, 0.9, 0.14, -0.085, 0.52, 0, trousers, 0, 0, -0.025);
+  B(0.12, 0.9, 0.14, 0.085, 0.52, 0, trousers, 0, 0, 0.025);
+  // long coat: chest, waist, flared skirt to the knee
+  B(0.38, 0.42, 0.23, 0, 1.28, 0, coat);
+  B(0.34, 0.26, 0.22, 0, 0.95, 0, coat);
+  B(0.37, 0.38, 0.25, 0, 0.66, -0.005, coatDark);
+  // narrow, sloping shoulders
+  B(0.15, 0.08, 0.22, -0.17, 1.47, 0, coat, 0, 0, 0.42);
+  B(0.15, 0.08, 0.22, 0.17, 1.47, 0, coat, 0, 0, -0.42);
+  // arms hang dead straight and too long (fingertips below mid-thigh)
+  for (const sx of [-1, 1]) {
+    B(0.09, 0.42, 0.11, sx * 0.235, 1.23, 0, coat, 0, 0, sx * 0.04);
+    B(0.08, 0.4, 0.1, sx * 0.245, 0.83, 0.01, coatDark);
+    B(0.07, 0.2, 0.09, sx * 0.245, 0.53, 0.015, skin); // hand
+    B(0.025, 0.09, 0.06, sx * 0.225, 0.4, 0.02, skin); // fingers past the hem
+  }
+  // long neck and shirt collar
+  B(0.075, 0.18, 0.08, 0, 1.58, 0.01, skin, 0.12);
+  B(0.15, 0.05, 0.14, 0, 1.5, 0, plasticDark);
+
+  // --- the rig: CRT box on the chest ---
+  const cz = 0.115 + 0.085;
+  B(0.42, 0.34, 0.17, 0, 1.17, cz, plastic);
+  // bezel lip
+  B(0.42, 0.04, 0.02, 0, 1.32, cz + 0.095, plasticDark);
+  B(0.42, 0.05, 0.02, 0, 1.025, cz + 0.095, plasticDark);
+  B(0.04, 0.34, 0.02, -0.19, 1.17, cz + 0.095, plasticDark);
+  B(0.04, 0.34, 0.02, 0.19, 1.17, cz + 0.095, plasticDark);
+  // knob, duct tape across a cracked corner
+  B(0.03, 0.03, 0.02, 0.15, 1.025, cz + 0.11, '#444038');
+  B(0.16, 0.035, 0.005, -0.13, 1.29, cz + 0.107, tape, 0, 0, 0.6);
+  // the back box, plainer, with a bent stub antenna
+  const bz = -0.115 - 0.065;
+  B(0.38, 0.32, 0.13, 0, 1.2, bz, plastic);
+  B(0.38, 0.04, 0.02, 0, 1.34, bz - 0.075, plasticDark);
+  B(0.38, 0.04, 0.02, 0, 1.06, bz - 0.075, plasticDark);
+  B(0.02, 0.22, 0.02, 0.13, 1.45, bz, '#2b2b2b', 0.3, 0, -0.35);
+  // straps over the shoulders and around the waist, battery on the hip
+  B(0.05, 0.025, 0.5, -0.11, 1.5, 0.005, strap, 0, 0, 0.3);
+  B(0.05, 0.025, 0.5, 0.11, 1.5, 0.005, strap, 0, 0, -0.3);
+  B(0.4, 0.045, 0.3, 0, 0.99, 0.005, strap);
+  B(0.09, 0.13, 0.06, 0.2, 0.9, 0.06, '#2d2b27');
+  B(0.012, 0.012, 0.15, 0.2, 0.99, 0.13, '#111');
+
+  const body = b.build(vmat, 1.0 * s, 0.6);
+  body.name = 'body';
+  root.add(body);
+
+  // screens (separate material: emissive static)
+  const screen = createStaticMaterial('#dfe6e2', 1.15);
+  const chest = new THREE.Mesh(screenPlane(0.34 * s, 0.25 * s, 0, 0, 0.5, 0.5), screen);
+  chest.position.set(0, 1.175 * s, (cz + 0.0855) * s);
+  const backScreen = new THREE.Mesh(screenPlane(0.3 * s, 0.22 * s, 0.5, 0.5, 1, 1), screen);
+  backScreen.position.set(0, 1.2 * s, (bz - 0.0655) * s);
+  backScreen.rotation.y = Math.PI;
+  root.add(chest, backScreen);
+
+  // faceless head on its own pivot (scenes may twitch it): an egg, no features
+  const head = new THREE.Group();
+  head.name = 'head';
+  head.position.set(0, 1.65 * s, 0.025 * s);
+  head.rotation.set(0.14, 0, 0.1); // chin down, cocked: listening
+  const hb = new Builder();
+  hb.add(new THREE.IcosahedronGeometry(1, 1), skin, 0, 0.12 * s, 0.01 * s, 0, 0, 0, 0.098 * s, 0.135 * s, 0.112 * s);
+  // the back of the skull a touch darker, a hood seam of shadow
+  hb.box(0.17 * s, 0.03 * s, 0.17 * s, 0, 0.005 * s, -0.01 * s, shade('#8b8479', 0.55));
+  const headMesh = hb.build(vmat, 0.25 * s, 0.75);
+  head.add(headMesh);
+  root.add(head);
+}
+
+/** Portable CRT: housing, tapered back, bezel, buttons, bent rabbit ears. Faces +z. */
+function buildTV(b: Builder, root: THREE.Group, vmat: THREE.Material, size: [number, number, number], hex: string): void {
+  const [w, h, d] = size;
+  const body = shade(hex, 1);
+  const dark = shade(hex, 0.55);
+  b.box(w, h, d * 0.62, 0, h / 2, d * 0.19, body);
+  b.box(w * 0.72, h * 0.74, d * 0.38, 0, h * 0.47, -d * 0.31, dark);
+  // bezel
+  const fz = d * 0.5 + 0.008;
+  b.box(w, h * 0.12, 0.016, 0, h * 0.94, fz, dark);
+  b.box(w, h * 0.2, 0.016, 0, h * 0.1, fz, dark);
+  b.box(w * 0.1, h, 0.016, -w * 0.45, h / 2, fz, dark);
+  b.box(w * 0.1, h, 0.016, w * 0.45, h / 2, fz, dark);
+  // buttons and a tuning dial
+  for (let i = 0; i < 4; i++) b.box(0.025, 0.015, 0.01, -w * 0.3 + i * 0.04, h * 0.09, fz + 0.012, '#9c968a');
+  b.box(0.04, 0.04, 0.02, w * 0.33, h * 0.1, fz + 0.015, '#151412');
+  // rabbit ears, one bent
+  b.box(0.012, 0.34, 0.012, -0.05, h + 0.15, -0.05, '#3a3a3a', 0, 0, 0.45);
+  b.box(0.012, 0.3, 0.012, 0.06, h + 0.12, -0.05, '#3a3a3a', 0.2, 0, -0.75);
+  b.box(0.09, 0.03, 0.06, 0, h + 0.015, -0.05, dark);
+  root.add(b.build(vmat, h, 0.7));
+  const scr = new THREE.Mesh(screenPlane(w * 0.8, h * 0.66, 0.5, 0, 1, 0.5), createStaticMaterial('#cfe2e8', 1.35));
+  scr.position.set(0, h * 0.53, fz - 0.004);
+  root.add(scr);
+}
+
+/** Steel-cased basement door: two panels, kick plate, wired glass, hasp and padlock. Faces +z. */
+function buildDoor(b: Builder, size: [number, number, number], hex: string): void {
+  const [w, h, d] = size;
+  const body = shade(hex, 1);
+  const panel = shade(hex, 1.18, 0.03);
+  const metal = new THREE.Color('#4a4a46');
+  const brass = new THREE.Color('#7d6a3e');
+  b.box(w, h, d, 0, h / 2, 0, body);
+  for (const sz of [1, -1]) {
+    const z = sz * (d / 2 + 0.008);
+    b.box(w * 0.7, h * 0.34, 0.016, 0, h * 0.27, z, panel);
+    b.box(w * 0.7, h * 0.17, 0.016, 0, h * 0.53, z, panel);
+    b.box(w * 0.94, 0.22, 0.012, 0, 0.12, sz * (d / 2 + 0.006), metal); // kick plate
+    // wired-glass window: black pane, wire cross
+    b.box(0.3, 0.36, 0.016, 0, h * 0.8, z, '#0b0e10');
+    b.box(0.3, 0.012, 0.02, 0, h * 0.8, z, '#5a5a52');
+    b.box(0.012, 0.36, 0.02, 0, h * 0.8, z, '#5a5a52');
+    b.box(0.34, 0.03, 0.02, 0, h * 0.8 + 0.195, z, body);
+    b.box(0.34, 0.03, 0.02, 0, h * 0.8 - 0.195, z, body);
+    // lever handle and escutcheon
+    b.box(0.05, 0.2, 0.012, w / 2 - 0.09, 1.0, sz * (d / 2 + 0.006), brass);
+    b.box(0.14, 0.025, 0.03, w / 2 - 0.13, 1.05, sz * (d / 2 + 0.025), brass);
+  }
+  // hasp across the gap and a fat padlock: this door is not opening
+  b.box(0.16, 0.05, 0.012, w / 2 + 0.03, 1.32, d / 2 + 0.012, metal);
+  b.box(0.08, 0.09, 0.04, w / 2 - 0.02, 1.24, d / 2 + 0.04, '#6b5a2c');
+  b.box(0.05, 0.05, 0.012, w / 2 - 0.02, 1.31, d / 2 + 0.04, '#8a8a82');
+}
+
+/** Slatted crate with darker edge battens and a diagonal brace on each side. */
+function buildCrate(b: Builder, w: number, h: number, d: number, hex: string): void {
+  const body = shade(hex, 1);
+  const batten = shade(hex, 0.62, 0.02);
+  const brace = shade(hex, 0.85);
+  const t = Math.min(w, h, d) * 0.08;
+  b.box(w - t, h - t, d - t, 0, h / 2, 0, body);
+  // slat gaps: thin dark grooves
+  for (let i = 1; i < 4; i++) {
+    const y = (h * i) / 4;
+    b.box(w - t * 0.5, 0.012, d - t * 0.5, 0, y, 0, shade(hex, 0.4));
+  }
+  // 12 edge battens
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1]) b.box(t, h, t, (sx * (w - t)) / 2, h / 2, (sz * (d - t)) / 2, batten);
+  for (const sy of [t / 2, h - t / 2]) {
+    for (const sz of [-1, 1]) b.box(w, t, t, 0, sy, (sz * (d - t)) / 2, batten);
+    for (const sx of [-1, 1]) b.box(t, t, d, (sx * (w - t)) / 2, sy, 0, batten);
+  }
+  // diagonal braces
+  const diagX = Math.atan2(h - 2 * t, w - 2 * t);
+  const lx = Math.hypot(w - 2 * t, h - 2 * t);
+  for (const sz of [-1, 1]) b.box(lx, t * 0.9, t * 0.6, 0, h / 2, (sz * d) / 2, brace, 0, 0, sz * diagX);
+  const diagZ = Math.atan2(h - 2 * t, d - 2 * t);
+  const lz = Math.hypot(d - 2 * t, h - 2 * t);
+  for (const sx of [-1, 1]) b.box(t * 0.6, t * 0.9, lz, (sx * w) / 2, h / 2, 0, brace, sx * diagZ);
+  // stencil block on the front: a faded shipping mark
+  b.box(w * 0.32, h * 0.12, 0.005, -w * 0.12, h * 0.62, d / 2 + t * 0.32, shade(hex, 1.35, 0.05));
+}
+
+/**
+ * Thin box: a framed photograph propped on a stand. Frame, pale mat, a faded
+ * print of two figures standing close. Faces +z.
+ */
+function buildFramedPanel(b: Builder, w: number, h: number, d: number, hex: string): void {
+  const frame = shade(hex, 0.45, 0.05);
+  const mat = new THREE.Color('#b9b09a');
+  const print = shade(hex, 0.95, 0.08);
+  const fz = d / 2;
+  b.box(w, h, d, 0, h / 2, 0, frame);
+  b.box(w * 0.8, h * 0.82, 0.004, 0, h / 2, fz + 0.002, mat);
+  b.box(w * 0.64, h * 0.56, 0.004, 0, h * 0.54, fz + 0.004, print);
+  // two figures, one taller, a shoulder touching
+  b.box(w * 0.12, h * 0.34, 0.003, -w * 0.08, h * 0.45, fz + 0.007, shade(hex, 0.4));
+  b.box(w * 0.09, h * 0.09, 0.003, -w * 0.08, h * 0.66, fz + 0.007, shade(hex, 0.4));
+  b.box(w * 0.1, h * 0.27, 0.003, w * 0.06, h * 0.42, fz + 0.007, shade(hex, 0.48));
+  b.box(w * 0.08, h * 0.08, 0.003, w * 0.06, h * 0.59, fz + 0.007, shade(hex, 0.48));
+  // a pale light leak across a corner
+  b.box(w * 0.2, h * 0.2, 0.003, w * 0.2, h * 0.7, fz + 0.006, '#c9b48a');
+  // stand
+  b.box(w * 0.25, h * 0.75, 0.01, 0, h * 0.37, -d / 2 - h * 0.12, frame, -0.35);
 }
 
 /** Bright magenta box: an asset id that is missing from assets.json. */
