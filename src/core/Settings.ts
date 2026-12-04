@@ -12,6 +12,8 @@ export interface SettingsData {
   subtitleSize: 's' | 'm' | 'l';
   ps1Strength: number;
   brightness: number;
+  /** Head bob / sway / roll scale: 0 (off), 0.5, 1. Accessibility. */
+  cameraMotion: number;
 }
 
 export const DEFAULT_SETTINGS: SettingsData = {
@@ -25,6 +27,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   subtitleSize: 'm',
   ps1Strength: 1,
   brightness: 1,
+  cameraMotion: 1,
 };
 
 const KEY = 'distortedLight.settings.v1';
