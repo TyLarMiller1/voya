@@ -10,7 +10,7 @@
       "lockInput": false,
       "lines": [
         { "id": "test_010_leah", "speaker": "leah", "text": "End of the corridor. Nothing here but *fog*." },
-        { "id": "test_020_sound", "type": "sound", "text": "[A low electrical hum]" }
+        { "id": "test_020_sound", "type": "sound", "text": "[A low electrical hum]", "delay": 2.2 }
       ]
     },
     "test_examine_photo": {

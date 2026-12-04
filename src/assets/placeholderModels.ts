@@ -12,18 +12,26 @@ import { createPS1Material } from '../rendering/ps1Material';
 
 // ---------------------------------------------------------------------------
 // Shared TV static: one small DataTexture, regenerated ~15 times a second by
-// whichever screen material renders first in a frame. No per-frame allocation.
-// Chest, back and TV screens read different quarters so they never match.
+// whichever screen material renders first in a frame. Integer arithmetic into
+// a preallocated buffer: no per-refresh garbage. Chest, back and TV screens
+// read different quarters so they never match; a quarter is 96x72 texels, so a
+// noise cell on a chest screen is about one 320x240 pixel at 2 m.
 // ---------------------------------------------------------------------------
 
-const STATIC_W = 64;
-const STATIC_H = 48;
+const STATIC_W = 192;
+const STATIC_H = 144;
 const STATIC_HZ = 15;
+/** Phosphor tint of the snow (#c8d4dc), as 0..256 multipliers. Also caps the peak at ~0.8. */
+const TINT_R = 200;
+const TINT_G = 212;
+const TINT_B = 220;
 let staticTex: THREE.DataTexture | null = null;
 let staticData: Uint8Array | null = null;
 let staticLast = -1;
 let staticSeed = 0x2545f491;
 let staticMats: THREE.MeshLambertMaterial[] = [];
+/** Reduce-flashing: the screens' brightness breathes far less. */
+let staticCalm = false;
 
 function rand8(): number {
   staticSeed ^= staticSeed << 13;
@@ -34,23 +42,37 @@ function rand8(): number {
 
 function fillStatic(now: number): void {
   const d = staticData!;
-  // a soft rolling band (vertical hold) and the odd torn line
-  const band = ((now * 0.37) % 1) * STATIC_H;
-  for (let y = 0; y < STATIC_H; y++) {
-    const dy = Math.abs(y - band);
-    const bandBoost = dy < 4 ? 40 - dy * 10 : 0;
-    const rowBias = (rand8() >> 3) - 16 + bandBoost;
-    const torn = rand8() < 10;
-    for (let x = 0; x < STATIC_W; x++) {
+  const H = STATIC_H;
+  // a dark sync bar rolls down the picture at 0.5 Hz
+  const bar = (((now * 0.5) % 1) * H) | 0;
+  let i = 0;
+  for (let y = 0; y < H; y++) {
+    let dy = y - bar;
+    if (dy < 0) dy = -dy;
+    if (dy > H >> 1) dy = H - dy;
+    // row gain in 1/256: ~45 % in the bar's core, easing out over 10 rows
+    const rowGain = dy < 10 ? 115 + dy * 14 : 256;
+    // per-line bias, and the odd torn bright line
+    const bias = (rand8() >> 3) - 12 + (rand8() < 5 ? 60 : 0);
+    let x = 0;
+    while (x < STATIC_W) {
+      // cells are streaked along the line: 2-4 texels wide, 1 tall
+      const run = 2 + (rand8() % 3);
       let v = rand8();
       v = (v * v) >> 8; // darker mean, bright sparks
-      v = v * 0.85 + 30 + rowBias + (torn ? 70 : 0);
-      v = v < 0 ? 0 : v > 255 ? 255 : v;
-      const i = (y * STATIC_W + x) * 4;
-      d[i] = v * 0.9;
-      d[i + 1] = v * 0.96;
-      d[i + 2] = v;
-      d[i + 3] = 255;
+      v = (((v * 218) >> 8) + 22 + bias) * rowGain;
+      v >>= 8;
+      if (v < 0) v = 0;
+      else if (v > 255) v = 255;
+      const r = (v * TINT_R) >> 8;
+      const g = (v * TINT_G) >> 8;
+      const b = (v * TINT_B) >> 8;
+      for (let k = 0; k < run && x < STATIC_W; k++, x++, i += 4) {
+        d[i] = r;
+        d[i + 1] = g;
+        d[i + 2] = b;
+        d[i + 3] = 255;
+      }
     }
   }
 }
@@ -62,11 +84,12 @@ function tickStatic(): void {
   fillStatic(now);
   staticTex!.needsUpdate = true;
   // the whole screen breathes a little, like a cheap tube
-  const k = 0.82 + (rand8() / 255) * 0.25;
+  const swing = staticCalm ? 0.06 : 0.25;
+  const k = 0.82 + (rand8() / 255) * swing;
   staticK = k;
   for (const m of staticMats) m.emissiveIntensity = k * (m.userData.staticGain as number);
   // glow halos swing harder than the screens, so the spill visibly crawls
-  const g = 0.45 + 2.2 * (k - 0.82);
+  const g = 0.45 + (staticCalm ? 1.2 : 2.2) * (k - 0.82);
   for (const m of glowMats) m.opacity = (m.userData.glowBase as number) * g;
 }
 
@@ -81,21 +104,33 @@ export function staticFlicker(): number {
   return staticK;
 }
 
+/** Reduce-flashing setting: the screens' brightness swing drops to a quarter. */
+export function setStaticCalm(on: boolean): void {
+  staticCalm = on;
+}
+
 let glowTex: THREE.DataTexture | null = null;
 
-/** 32x32 soft rounded-rectangle falloff, white at the centre. Nearest-filtered: banded like PS1 gouraud. */
+/**
+ * 32x32 round falloff, white at the centre, in four hard bands (100 / 62 / 34 /
+ * 14 %) whose edges wander a little, like a Gouraud pool on a coarse floor:
+ * a PS1 light pool, not an airbrush and not a rug. Nearest-filtered.
+ */
 export function glowTexture(): THREE.DataTexture {
   if (!glowTex) {
     const N = 32;
     const d = new Uint8Array(N * N * 4);
+    const bands = [255, 158, 87, 36];
     for (let y = 0; y < N; y++)
       for (let x = 0; x < N; x++) {
-        const u = Math.abs((x + 0.5) / N - 0.5) * 2;
-        const v = Math.abs((y + 0.5) / N - 0.5) * 2;
-        // superellipse distance: squarish core, round edge
-        const r = Math.pow(Math.pow(u, 3) + Math.pow(v, 3), 1 / 3);
-        const f = Math.max(0, 1 - r);
-        const val = Math.round(255 * f * f);
+        const u = ((x + 0.5) / N - 0.5) * 2;
+        const v = ((y + 0.5) / N - 0.5) * 2;
+        // round, the band edges pushed in and out by a few low-frequency lobes
+        const ang = Math.atan2(v, u);
+        const wob = 1 + 0.07 * Math.sin(ang * 3 + 0.7) + 0.05 * Math.sin(ang * 5 + 2.1);
+        const r = Math.sqrt(u * u + v * v) * wob;
+        const band = Math.floor(r * 4.6);
+        const val = r >= 1 ? 0 : (bands[band] ?? 0);
         const i = (y * N + x) * 4;
         d[i] = d[i + 1] = d[i + 2] = val;
         d[i + 3] = 255;
@@ -145,7 +180,7 @@ function staticTexture(): THREE.DataTexture {
 }
 
 /** Emissive material showing the shared TV static. gain scales its brightness. */
-export function createStaticMaterial(tint: THREE.ColorRepresentation = '#dfe6e2', gain = 1): THREE.MeshLambertMaterial {
+export function createStaticMaterial(tint: THREE.ColorRepresentation = '#ffffff', gain = 1): THREE.MeshLambertMaterial {
   const m = createPS1Material({ color: '#000000', emissive: tint });
   m.emissiveMap = staticTexture();
   m.emissiveIntensity = gain;
@@ -307,14 +342,18 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   const coatEdge = shade(coatHex, 0.55);
   const trousers = shade(coatHex, 0.9, -0.05);
   const shoe = new THREE.Color('#0b0a0a');
-  const skin = new THREE.Color('#161616'); // gloved / stockinged: no pale flesh anywhere
-  const plastic = new THREE.Color('#4c473d'); // nicotine-beige rig housing, grimed
-  const plasticDark = new THREE.Color('#221f1c');
-  const strap = new THREE.Color('#141210');
-  const tape = new THREE.Color('#6a6b66');
+  const glove = new THREE.Color('#141414'); // gloved: no pale flesh anywhere
+  const hood = new THREE.Color('#151617');
+  const plastic = new THREE.Color('#37332b'); // nicotine-beige rig housing, grimed dark: the screen is the only bright thing
+  const plasticDark = new THREE.Color('#191714');
+  const webbing = new THREE.Color('#4a4838'); // olive webbing: a shade lighter than the coat, so the straps read
+  const buckle = new THREE.Color('#57554c');
 
   const B = (w: number, h: number, d: number, x: number, y: number, z: number, c: THREE.ColorRepresentation, rx = 0, ry = 0, rz = 0) =>
     b.box(w * s, h * s, d * s, x * s, y * s, z * s, c, rx, ry, rz);
+  /** A tapered four-sided block (a hand, a finger): wider at the top. */
+  const taper = (top: number, bottom: number, h: number, depth: number, x: number, y: number, z: number, c: THREE.Color, rz = 0) =>
+    b.add(new THREE.CylinderGeometry(top * s, bottom * s, h * s, 4, 1), c, x * s, y * s, z * s, 0, Math.PI / 4, rz, 1, 1, depth);
 
   // shoes and legs (knees turned in a fraction)
   B(0.11, 0.07, 0.27, -0.09, 0.035, 0.03, shoe);
@@ -332,164 +371,140 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   // pockets
   B(0.1, 0.015, 0.01, -0.11, 0.76, 0.128, coatEdge);
   B(0.1, 0.015, 0.01, 0.11, 0.76, 0.128, coatEdge);
-  // narrow, sloping shoulders
-  B(0.15, 0.08, 0.22, -0.17, 1.47, 0, coat, 0, 0, 0.42);
-  B(0.15, 0.08, 0.22, 0.17, 1.47, 0, coat, 0, 0, -0.42);
+  // one sloped yoke for both shoulders: narrow at the neck, falling away to
+  // the arms in a single clean line (separate boxes read as a spiky fringe)
+  {
+    const yoke = new THREE.BoxGeometry(0.56 * s, 0.13 * s, 0.23 * s, 2, 1, 1);
+    const yp = yoke.getAttribute('position');
+    for (let i = 0; i < yp.count; i++) {
+      if (yp.getY(i) > 0) yp.setX(i, yp.getX(i) * 0.36);
+    }
+    yoke.computeVertexNormals();
+    b.add(yoke, coat, 0, 1.46 * s, 0);
+  }
   // arms held a hand's width off the body, dead straight and too long
   // (fingertips below mid-thigh): daylight between arm and coat in silhouette
   for (const sx of [-1, 1]) {
     B(0.09, 0.42, 0.11, sx * 0.25, 1.23, 0, coat, 0, 0, sx * 0.07);
     B(0.08, 0.4, 0.1, sx * 0.268, 0.83, 0.01, coatDark, 0, 0, sx * 0.02);
     B(0.088, 0.04, 0.108, sx * 0.272, 0.645, 0.01, coatEdge); // cuff
-    B(0.07, 0.2, 0.09, sx * 0.272, 0.53, 0.015, skin); // hand
-    B(0.025, 0.09, 0.06, sx * 0.258, 0.4, 0.02, skin); // fingers past the hem
+    // gloved hand: a tapered block, a little thinner at the knuckles, and the
+    // long fingers hanging together past the hem, tapering to a point
+    taper(0.05, 0.04, 0.16, 0.62, sx * 0.272, 0.545, 0.015, glove);
+    taper(0.034, 0.012, 0.13, 0.55, sx * 0.268, 0.4, 0.02, glove, sx * 0.04);
   }
-  // long neck, an open collar folded flat against it (no box: it read as a pedestal)
-  B(0.075, 0.16, 0.08, 0, 1.59, 0.01, skin, 0.12);
-  B(0.07, 0.1, 0.015, -0.05, 1.5, 0.11, coatEdge, 0.2, 0, -0.5);
-  B(0.07, 0.1, 0.015, 0.05, 1.5, 0.11, coatEdge, 0.2, 0, 0.5);
 
-  // --- the rig: CRT box on the chest ---
-  const cz = 0.115 + 0.085;
-  B(0.42, 0.34, 0.17, 0, 1.17, cz, plastic);
+  // --- the rig: a shallow CRT box on the chest (about 9 cm deep in profile) ---
+  const cz = 0.115 + 0.045;
+  B(0.42, 0.34, 0.09, 0, 1.17, cz, plastic);
   // bezel lip
-  B(0.42, 0.04, 0.02, 0, 1.32, cz + 0.095, plasticDark);
-  B(0.42, 0.05, 0.02, 0, 1.025, cz + 0.095, plasticDark);
-  B(0.04, 0.34, 0.02, -0.19, 1.17, cz + 0.095, plasticDark);
-  B(0.04, 0.34, 0.02, 0.19, 1.17, cz + 0.095, plasticDark);
-  // knob, duct tape across a cracked corner
-  B(0.03, 0.03, 0.02, 0.15, 1.025, cz + 0.11, '#3a3630');
-  B(0.16, 0.035, 0.005, -0.13, 1.29, cz + 0.107, tape, 0, 0, 0.6);
-  B(0.12, 0.03, 0.005, -0.15, 1.27, cz + 0.109, shade('#6a6b66', 0.8), 0, 0, -0.3);
+  B(0.42, 0.04, 0.02, 0, 1.32, cz + 0.055, plasticDark);
+  B(0.42, 0.05, 0.02, 0, 1.025, cz + 0.055, plasticDark);
+  B(0.04, 0.34, 0.02, -0.19, 1.17, cz + 0.055, plasticDark);
+  B(0.04, 0.34, 0.02, 0.19, 1.17, cz + 0.055, plasticDark);
+  // a single knob on the bottom rail
+  B(0.03, 0.03, 0.02, 0.15, 1.025, cz + 0.07, '#3a3630');
   // the back box, plainer, with a bent stub antenna
-  const bz = -0.115 - 0.065;
-  B(0.38, 0.32, 0.13, 0, 1.2, bz, plastic);
-  B(0.38, 0.04, 0.02, 0, 1.34, bz - 0.075, plasticDark);
-  B(0.38, 0.04, 0.02, 0, 1.06, bz - 0.075, plasticDark);
+  const bz = -0.115 - 0.04;
+  B(0.38, 0.32, 0.08, 0, 1.2, bz, plastic);
+  B(0.38, 0.04, 0.02, 0, 1.34, bz - 0.05, plasticDark);
+  B(0.38, 0.04, 0.02, 0, 1.06, bz - 0.05, plasticDark);
   B(0.02, 0.22, 0.02, 0.13, 1.45, bz, '#2b2b2b', 0.3, 0, -0.35);
-  // straps over the shoulders and around the waist, battery on the hip
-  B(0.05, 0.025, 0.5, -0.11, 1.5, 0.005, strap, 0, 0, 0.3);
-  B(0.05, 0.025, 0.5, 0.11, 1.5, 0.005, strap, 0, 0, -0.3);
-  B(0.4, 0.045, 0.3, 0, 0.99, 0.005, strap);
+  // two webbing straps over the shoulders: from the chest box's top corners,
+  // up over the yoke, down to the back box. A buckle on each front run.
+  for (const sx of [-1, 1]) {
+    const x = sx * 0.1;
+    B(0.045, 0.2, 0.012, x, 1.42, 0.125, webbing, -0.55);
+    B(0.05, 0.012, 0.25, x, 1.532, -0.005, webbing);
+    B(0.045, 0.2, 0.012, x, 1.42, -0.135, webbing, 0.55);
+    B(0.05, 0.035, 0.016, x, 1.37, 0.152, buckle, -0.55);
+  }
+  // waist strap and a battery pack on the hip, its lead running up to the box
+  B(0.4, 0.045, 0.3, 0, 0.99, 0.005, webbing);
   B(0.09, 0.13, 0.06, 0.2, 0.9, 0.06, '#24221f');
-  B(0.012, 0.012, 0.15, 0.2, 0.99, 0.13, '#111');
+  B(0.012, 0.012, 0.11, 0.2, 0.99, 0.11, '#111');
 
   const body = b.build(cloth, 1.0 * s, 0.55);
   body.name = 'body';
   root.add(body);
 
   // screens (separate material: emissive static). The chest is the brightest
-  // thing on the figure; a soft cold halo spills past the bezel onto the coat.
-  const screen = createStaticMaterial('#e4ecea', 1.35);
+  // thing on the figure; a faint cold halo spills past the bezel onto the coat.
+  const screen = createStaticMaterial('#ffffff', 1.0);
   const chest = new THREE.Mesh(screenPlane(0.34 * s, 0.25 * s, 0, 0, 0.5, 0.5), screen);
-  chest.position.set(0, 1.175 * s, (cz + 0.0855) * s);
-  const backScreen = new THREE.Mesh(screenPlane(0.3 * s, 0.22 * s, 0.5, 0.5, 1, 1), createStaticMaterial('#dfe6e2', 1.1));
-  backScreen.position.set(0, 1.2 * s, (bz - 0.0655) * s);
+  chest.position.set(0, 1.175 * s, (cz + 0.0455) * s);
+  const backScreen = new THREE.Mesh(screenPlane(0.3 * s, 0.22 * s, 0.5, 0.5, 1, 1), createStaticMaterial('#ffffff', 0.85));
+  backScreen.position.set(0, 1.2 * s, (bz - 0.0405) * s);
   backScreen.rotation.y = Math.PI;
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.6 * s, 0.48 * s), createGlowMaterial('#bcd0d0', 0.12));
-  halo.position.set(0, 1.17 * s, (cz + 0.108) * s);
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.56 * s, 0.44 * s), createGlowMaterial('#bcd0d0', 0.05));
+  halo.position.set(0, 1.17 * s, (cz + 0.068) * s);
   halo.renderOrder = 2;
   halo.name = 'halo';
   root.add(chest, backScreen, halo);
 
-  // faceless head on its own pivot (scenes may twitch it): a dark stocking hood
-  // pulled tight, the face a flat blank plane. No brow, no features: in profile
-  // it is just a smooth dark egg on a long neck.
+  // faceless head on its own pivot (scenes may twitch it): a stocking hood
+  // pulled over an egg, a lathe of 12 sides. The neck is the same surface, so
+  // chin and neck run together with no seam; the cloth sags at the back of the
+  // skull. Cocked and dropped a few degrees at rest: listening.
   const head = new THREE.Group();
   head.name = 'head';
-  head.position.set(0, 1.66 * s, 0.025 * s);
-  head.rotation.set(0.14, 0, 0.1); // chin down, cocked: listening
+  head.position.set(0, 1.62 * s, 0.02 * s);
+  head.rotation.set(0.12, 0, 0.15);
   const hb = new Builder();
-  const skull = new THREE.IcosahedronGeometry(1, 1);
+  // profile (radius, height) from the collar up: 1.15 : 1 egg, 0.19 m wide
+  const prof: [number, number][] = [
+    [0.05, -0.12], [0.042, -0.07], [0.045, -0.03], [0.068, 0.0], [0.088, 0.04], [0.096, 0.09],
+    [0.093, 0.135], [0.078, 0.175], [0.05, 0.205], [0.001, 0.222],
+  ];
+  const skull = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r * s, y * s)), 12);
   const sp = skull.getAttribute('position');
   for (let i = 0; i < sp.count; i++) {
-    // flatten the face: the cloth is drawn taut across it
-    const z = sp.getZ(i);
-    if (z > 0.55) sp.setZ(i, 0.55 + (z - 0.55) * 0.35);
-    // a slightly narrower jaw
+    const x = sp.getX(i);
     const y = sp.getY(i);
-    if (y < -0.3) sp.setX(i, sp.getX(i) * (1 + (y + 0.3) * 0.25));
+    let z = sp.getZ(i);
+    // a little deeper than wide, and the hood sags behind the skull
+    if (z < 0) {
+      const sag = Math.max(0, 1 - Math.abs(y - 0.05 * s) / (0.1 * s));
+      z *= 1.08 + 0.12 * sag;
+      sp.setY(i, y - 0.012 * s * sag);
+    } else if (y > 0.02 * s && y < 0.17 * s) {
+      // the face: cloth drawn taut and flat across it
+      z = Math.min(z, 0.072 * s);
+    }
+    sp.setXYZ(i, x * 0.97, sp.getY(i), z);
   }
-  skull.computeVertexNormals();
-  hb.add(skull, skin, 0, 0.12 * s, 0.0, 0, 0, 0, 0.11 * s, 0.125 * s, 0.12 * s);
-  // the hood gathered at the neck, a darker knot of cloth
-  hb.add(new THREE.CylinderGeometry(0.085 * s, 0.07 * s, 0.06 * s, 7), shade('#161616', 0.6), 0, 0.01 * s, -0.01 * s);
-  const headMesh = hb.build(cloth, 0.25 * s, 0.7);
+  const skullGeo = skull.toNonIndexed();
+  skull.dispose();
+  skullGeo.computeVertexNormals();
+  hb.add(skullGeo, hood, 0, 0, 0);
+  const headMesh = hb.build(cloth, 0.25 * s, 0.75);
   head.add(headMesh);
-  // the blank face: cloth stretched flat, a barely-there darker plane, caught
-  // only at the chin by the chest screen's cold glow (an emissive gradient that
-  // flickers with the static). Never brighter than the coat. No features.
-  const face = new THREE.Mesh(new THREE.CircleGeometry(1, 10), createUnderglowMaterial('#141a1b', '#141a1b', 0.28, coat));
-  face.scale.set(0.064 * s, 0.086 * s, 1);
-  face.position.set(0, 0.105 * s, 0.086 * s);
-  face.rotation.x = -0.12;
+  // the blank face: a flat oval of darker cloth. Unlit and darker than the
+  // hood and coat, so no light ever finds a feature on it.
+  // (pure black: the grade lifts near-blacks toward blue, so anything above zero would glow)
+  const faceMat = createPS1Material({ color: '#000000', emissive: '#000000' });
+  const face = new THREE.Mesh(new THREE.CircleGeometry(1, 10), faceMat);
+  face.scale.set(0.058 * s, 0.078 * s, 1);
+  face.position.set(0, 0.098 * s, 0.0735 * s);
   face.name = 'face';
   head.add(face);
   root.add(head);
-  // a worn sheen on the crown, shoulders and rig tops: Lambert only shows it where
-  // a light from above or behind reaches, so backlit it reads as a rim
-  rimSheen(headMesh, 2.2);
-  rimSheen(body, 1.6);
+  // a worn sheen on the crown only: the tube behind and above catches it as a
+  // one-pixel cold rim on top of the head; the body's sheen stays on the rig tops
+  rimSheen(headMesh, 2.4, true);
+  rimSheen(body, 1.5, false);
 }
-
-let underTex: THREE.DataTexture | null = null;
 
 /**
- * Lambert material with a faint emissive that is strongest at the bottom of its
- * UVs: a surface lit from below by a screen. Flickers with the shared static.
+ * Brighten vertices that face up (and, unless crownOnly, back): Lambert only
+ * shows it where a light from above or behind reaches, so backlit it reads as a rim.
  */
-function createUnderglowMaterial(
-  color: THREE.ColorRepresentation,
-  glow: THREE.ColorRepresentation,
-  gain: number,
-  ceiling?: THREE.Color,
-): THREE.MeshLambertMaterial {
-  if (!underTex) {
-    const H = 16;
-    const d = new Uint8Array(4 * H * 4);
-    for (let y = 0; y < H; y++) {
-      // only the bottom third (the chin) catches the screen; the rest is dead cloth
-      const v = Math.round(255 * Math.pow(Math.max(0, 1 - y / (H * 0.4)), 2.2));
-      for (let x = 0; x < 4; x++) {
-        const i = (y * 4 + x) * 4;
-        d[i] = d[i + 1] = d[i + 2] = v;
-        d[i + 3] = 255;
-      }
-    }
-    underTex = new THREE.DataTexture(d, 4, H, THREE.RGBAFormat);
-    underTex.magFilter = THREE.NearestFilter;
-    underTex.minFilter = THREE.NearestFilter;
-    underTex.generateMipmaps = false;
-    underTex.needsUpdate = true;
-  }
-  const base = new THREE.Color(color);
-  const em = new THREE.Color(glow);
-  if (ceiling) {
-    // clamp: the peak glow (static flicker tops out ~1.07x) and the albedo may
-    // never exceed the cloth around it, so the face can never read as a light
-    const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
-    const cap = Math.max(1e-4, lum(ceiling));
-    const glowPeak = lum(em) * gain * 1.07;
-    if (glowPeak > cap) em.multiplyScalar(cap / glowPeak);
-    if (lum(base) > cap * 1.2) base.multiplyScalar((cap * 1.2) / lum(base));
-  }
-  const m = createPS1Material({ color: base, emissive: em });
-  m.emissiveMap = underTex;
-  m.emissiveIntensity = gain;
-  m.userData.staticGain = gain;
-  m.onBeforeRender = tickStatic;
-  staticMats.push(m);
-  m.addEventListener('dispose', () => {
-    staticMats = staticMats.filter((x) => x !== m);
-  });
-  return m;
-}
-
-function rimSheen(mesh: THREE.Mesh, k: number): void {
+function rimSheen(mesh: THREE.Mesh, k: number, crownOnly: boolean): void {
   const nrm = mesh.geometry.getAttribute('normal');
   const col = mesh.geometry.getAttribute('color');
   for (let i = 0; i < nrm.count; i++) {
-    const up = Math.max(0, nrm.getY(i)) * 0.7 + Math.max(0, -nrm.getZ(i)) * 0.5;
+    const ny = Math.max(0, nrm.getY(i));
+    const up = crownOnly ? ny * ny * ny : ny * 0.7 + Math.max(0, -nrm.getZ(i)) * 0.5;
     const f = 1 + (k - 1) * Math.min(1, up);
     col.setXYZ(i, col.getX(i) * f, col.getY(i) * f, col.getZ(i) * f);
   }
@@ -552,7 +567,7 @@ function buildTV(b: Builder, root: THREE.Group, vmat: THREE.Material, size: [num
   b.box(0.012, 0.3, 0.012, 0.06, h + 0.12, -0.05, '#3a3a3a', 0.2, 0, -0.75);
   b.box(0.09, 0.03, 0.06, 0, h + 0.015, -0.05, dark);
   root.add(b.build(vmat, h, 0.7));
-  const scr = new THREE.Mesh(screenPlane(w * 0.8, h * 0.66, 0.5, 0, 1, 0.5), createStaticMaterial('#cfe2e8', 1.35));
+  const scr = new THREE.Mesh(screenPlane(w * 0.8, h * 0.66, 0.5, 0, 1, 0.5), createStaticMaterial('#f4fbff', 1.0));
   scr.position.set(0, h * 0.53, fz - 0.004);
   root.add(scr);
 }

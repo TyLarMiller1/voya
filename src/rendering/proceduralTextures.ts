@@ -15,15 +15,16 @@ import { preparePS1Texture } from './ps1Material';
  *   solid     flat a with subtle mottling, scratches and a little grime (metal, paint)
  *   water     dark still water a with sparse, irregular glints b and floating scum
  *   grime     dirty plaster a with soft warped stains b, damp streaks, mould smudges, a crack
- *   tiles     small institutional tiles a with grout b: missing tile, cracks, rust drip
+ *   tiles     off-white a and sick-green b tiles laid at random (<=1.3:1), dark grout, stains, chips
  *   static    analogue TV snow (a dark, b bright); jump texture.offset at ~24 Hz to animate
  *   rust      painted metal a corroding to rust b: blisters, pitting, drips
  *   asphalt   wet road a with aggregate, puddles that catch light b, tar-sealed cracks
  *   wallpaper faded stripes a/b, water stains, a lifting seam, mould at the skirting
+ *   notice    a pasted public notice (paper a, ink b): suited figure, STAY BRIGHT. STAY SAFE.
  */
 export const TEXTURE_PATTERNS = [
   'noise', 'checker', 'bricks', 'planks', 'solid', 'water',
-  'grime', 'tiles', 'static', 'rust', 'asphalt', 'wallpaper',
+  'grime', 'tiles', 'static', 'rust', 'asphalt', 'wallpaper', 'notice',
 ] as const;
 export type ExtendedTexturePattern = (typeof TEXTURE_PATTERNS)[number];
 
@@ -386,14 +387,20 @@ function bricks(p: Painter, a: RGB, b: RGB): void {
     // jittered joints, uneven mortar (1-2 px)
     const joints: number[] = [];
     for (let k = 0; k < perRow; k++) joints.push(Math.round(off + k * bw + (p.r() - 0.5) * 3));
+    // now and then a half-brick (a closer) breaks the bond
+    if (p.r() < 0.4) {
+      const k = Math.floor(p.r() * perRow);
+      joints.splice(k + 1, 0, Math.round(off + (k + 0.5) * bw));
+    }
+    const nb = joints.length;
     const mTop = p.r() < 0.3 ? 2 : 1;
-    for (let k = 0; k < perRow; k++) {
+    for (let k = 0; k < nb; k++) {
       const x0 = joints[k] + 1;
-      const x1 = (k + 1 < perRow ? joints[k + 1] : joints[0] + p.n) - (p.r() < 0.3 ? 1 : 0);
+      const x1 = (k + 1 < nb ? joints[k + 1] : joints[0] + p.n) - (p.r() < 0.3 ? 1 : 0);
       // brick colour: every one fired differently. A few burnt near-black, a few
       // orange, some leached pale, most dull; the hue drifts too.
       const roll = p.r();
-      let col = scale(a, 0.62 + p.r() * 0.6);
+      let col = scale(a, 0.75 + p.r() * 0.5); // value +-25 %
       if (roll < 0.16) col = scale(col, 0.5 + p.r() * 0.15);
       else if (roll > 0.86) col = [col[0] * 1.2, col[1] * 1.0, col[2] * 0.8];
       else if (roll > 0.78) col = mixc(col, [0.42, 0.38, 0.34], 0.35);
@@ -433,6 +440,17 @@ function bricks(p: Painter, a: RGB, b: RGB): void {
     // shadow cast into the mortar bed under each course
     for (let x = 0; x < p.n; x++) p.img.mul(x, row * bh + bh - 1, 0.7);
   }
+  // mortar loss: joints raked out by damp, deep and black
+  p.img.each((x, y) => {
+    const c = p.img.get(x, y);
+    const isMortar = Math.abs(c[0] - c[2]) < 0.06 && c[0] < b[0] * 1.25;
+    if (isMortar && p.fbm(x, y, 6, 2, 23) > 0.56) p.img.mul(x, y, 0.45);
+  });
+  // soot: a smoke-blackened cloud drifting across the bond
+  p.img.each((x, y) => {
+    const v = p.fbm(x, y, 2, 3, 27);
+    if (v > 0.52) p.img.mul(x, y, 1 - Math.min(0.45, (v - 0.52) * 2.2), [0.95, 0.97, 1.02]);
+  });
   // salt bloom (efflorescence) and soot
   p.img.each((x, y) => {
     const e = p.fbm(x, y, 3, 3, 21);
@@ -605,32 +623,131 @@ function grime(p: Painter, a: RGB, b: RGB): void {
   p.dirt(0.4);
 }
 
+/**
+ * Institutional wall tiles: dirty off-white (a) laid at random with a sick green (b)
+ * from a different batch, never in a checker. The two tones are pulled to within
+ * 1.3:1 of each other in luminance so the wall reads as one tired surface, not a
+ * test pattern. 1 px dark grout, ~15% of tiles yellowed or stained, 2-3 chipped or
+ * missing per repeat, glaze crazing, rust weeping down from one grout joint.
+ */
 function tiles(p: Painter, a: RGB, b: RGB): void {
   const count = p.n >= 128 ? 16 : 8;
   const s = p.n / count;
-  const missing = new Set<number>([Math.floor(p.r() * count * count)]);
+  const N = count * count;
+  const lumOf = (c: RGB) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  // tone contrast <= 1.3:1 (whichever is brighter)
+  const la = lumOf(a);
+  const lb = lumOf(b);
+  if (la > lb * 1.25) b = scale(b, (la / 1.25) / lb);
+  else if (lb > la * 1.25) a = scale(a, (lb / 1.25) / la);
+  const missing = new Set<number>();
+  const chipped = new Set<number>();
+  while (missing.size < 1 + Math.floor(p.r() * 2)) missing.add(Math.floor(p.r() * N));
+  while (chipped.size < 3) {
+    const t = Math.floor(p.r() * N);
+    if (!missing.has(t)) chipped.add(t);
+  }
   const cols: RGB[] = [];
-  for (let i = 0; i < count * count; i++) cols.push(scale(mixc(a, scale(a, 0.9), p.r()), 0.92 + p.r() * 0.14));
+  for (let i = 0; i < N; i++) {
+    // green in clumps (a repair) more than scattered: neighbours pull it in
+    const prevGreen = i > 0 && cols[i - 1] && cols[i - 1][1] > cols[i - 1][0];
+    const green = p.r() < (prevGreen ? 0.5 : 0.22);
+    let c = scale(green ? b : a, 0.9 + p.r() * 0.16);
+    const l = (c[0] + c[1] + c[2]) / 3;
+    c = mixc(c, [l, l, l], 0.15); // old glaze greys out
+    // ~15 % yellowed by smoke and seepage
+    if (p.r() < 0.15) c = [c[0] * 0.98, c[1] * 0.9, c[2] * 0.66];
+    cols.push(c);
+  }
+  const grout = scale(mixc(a, b, 0.5), 0.32);
   p.fill((x, y) => {
     const tx = Math.floor(x / s);
     const ty = Math.floor(y / s);
     const lx = x - tx * s;
     const ly = y - ty * s;
     const ti = ty * count + tx;
-    if (missing.has(ti)) return scale(b, 0.55 + p.fbm(x, y, 16, 2, 3) * 0.3); // bare adhesive bed
-    if (lx === 0 || ly === 0) return scale(b, 0.85 + p.r() * 0.3);
+    if (lx === 0 || ly === 0) return scale(grout, 0.8 + p.r() * 0.4);
+    if (missing.has(ti)) {
+      // bare bed: dark combed adhesive, a ragged lip of broken tile
+      if ((lx === 1 || ly === 1) && p.r() < 0.5) return scale(cols[ti], 0.75);
+      return scale(grout, (1.0 + p.fbm(x, y, 16, 2, 5) * 0.5) * ((x + y) % 3 === 0 ? 0.8 : 1));
+    }
     let c = cols[ti];
-    if (lx === 1 || ly === 1) c = scale(c, 1.06);
-    if (lx === s - 1 || ly === s - 1) c = scale(c, 0.88);
-    return c;
+    if (chipped.has(ti) && lx + ly <= 3) return scale(grout, 1.3); // a corner knocked off
+    // soft bevel: the glaze catches light along the top, dirt along the bottom
+    if (ly === 1) c = scale(c, 1.05);
+    if (ly === s - 1 || lx === s - 1) c = scale(c, 0.9);
+    return scale(c, 0.95 + p.fbm(x, y, 8, 2, 4) * 0.1);
   });
-  for (let i = 0; i < 2; i++) p.crack(p.r() * p.n, p.r() * p.n, Math.floor(p.n * 0.25), 0.4);
-  p.stains(0.3, 0.45, NICOTINE, 90);
-  p.streaks(2, 0.45, RUSTY);
+  // glaze crazing: fine dark lines on a few tiles
+  for (let i = 0; i < 3; i++) p.crack(p.r() * p.n, p.r() * p.n, Math.floor(s * 1.5), 0.25, false);
+  p.stains(0.35, 0.35, NICOTINE, 90);
+  p.streaks(2, 0.35, RUSTY);
+  p.spots(4, 0.3, MOULD);
   p.speckle(0.05);
-  p.dirt(0.35);
+  p.dirt(0.3);
 }
 
+/**
+ * A public notice pasted to a pillar (placeholder art): a faceless figure in a
+ * distortion suit, its chest screen a white block, over two lines of blocky
+ * print, "STAY BRIGHT." and "STAY SAFE.", on yellowed paper. Water has run down
+ * it, the print has bled, the bottom corner is torn away. a = paper, b = ink.
+ */
+const FONT3x5: Record<string, number[]> = {
+  S: [7, 4, 7, 1, 7], T: [7, 2, 2, 2, 2], A: [2, 5, 7, 5, 5], Y: [5, 5, 2, 2, 2], B: [6, 5, 6, 5, 6], R: [6, 5, 6, 5, 5],
+  I: [7, 2, 2, 2, 7], G: [7, 4, 5, 5, 7], H: [5, 5, 7, 5, 5], F: [7, 4, 6, 4, 4], E: [7, 4, 6, 4, 7], '.': [0, 0, 0, 0, 2], ' ': [0, 0, 0, 0, 0],
+};
+function notice(p: Painter, a: RGB, b: RGB): void {
+  const n = p.n;
+  p.fill((x, y) => scale(a, 0.88 + p.fbm(x, y, 8, 2) * 0.2));
+  // a heavy border rule
+  p.img.each((x, y) => {
+    if (x === 2 || x === n - 3 || y === 2 || y === n - 3) p.img.set(x, y, scale(b, 1.2));
+  });
+  // the figure: head, shoulders, coat; the chest screen left as bare paper, hatched
+  const cx = n / 2;
+  const top = Math.round(n * 0.1);
+  const u = n / 64;
+  p.img.each((x, y) => {
+    const dx = (x - cx) / u;
+    const dy = (y - top) / u;
+    const head = (dx * dx) / 16 + ((dy - 5) * (dy - 5)) / 30 < 1;
+    const neck = Math.abs(dx) < 2 && dy >= 9 && dy < 12;
+    const body = dy >= 11 && dy < 36 && Math.abs(dx) < 7 + Math.min(4, (dy - 11) * 0.8);
+    if (head || neck || body) {
+      const screen = dy >= 16 && dy < 25 && Math.abs(dx) < 6;
+      p.img.set(x, y, screen ? ((x + y) % 2 ? scale(a, 1.08) : scale(a, 0.8)) : scale(b, 0.9 + p.r() * 0.15));
+    }
+  });
+  // two lines of 3x5 block print, scaled to the texture
+  const lines = ['STAY BRIGHT.', 'STAY SAFE.'];
+  const cw = 4 * u;
+  lines.forEach((line, li) => {
+    const w = line.length * cw - u;
+    const x0 = Math.round((n - w) / 2);
+    const y0 = Math.round(n * 0.66 + li * 7 * u);
+    for (let ci = 0; ci < line.length; ci++) {
+      const rows = FONT3x5[line[ci]] ?? FONT3x5[' '];
+      for (let ry = 0; ry < 5; ry++)
+        for (let rx = 0; rx < 3; rx++) {
+          if (!((rows[ry] >> (2 - rx)) & 1)) continue;
+          for (let sy = 0; sy < u; sy++) for (let sx = 0; sx < u; sx++) p.img.set(x0 + ci * cw + rx * u + sx, y0 + ry * u + sy, scale(b, 0.85 + p.r() * 0.2));
+        }
+    }
+  });
+  // water ran down from the top: long tide-marked runs, the ink bled a little
+  p.streaks(4, 0.35, [1.0, 0.92, 0.7]);
+  p.stains(0.4, 0.45, NICOTINE, 141);
+  // the bottom-right corner torn away: what shows is the dark pillar behind
+  p.img.each((x, y) => {
+    const tear = x + y * 0.8 + (p.r() - 0.5) * 3;
+    if (tear > n * 1.62) p.img.set(x, y, [0.07, 0.07, 0.065]);
+    else if (tear > n * 1.58) p.img.mul(x, y, 1.15); // a pale torn fibre edge
+  });
+  p.speckle(0.06);
+  p.dirt(0.3);
+}
 function tvStatic(p: Painter, a: RGB, b: RGB): void {
   const n = p.n;
   const rowGain: number[] = [];
@@ -727,6 +844,7 @@ export function makePlaceholderTexture(id: string, p: TexturePlaceholder): THREE
     case 'water': water(painter, a, b); break;
     case 'grime': grime(painter, a, b); break;
     case 'tiles': tiles(painter, a, b); break;
+    case 'notice': notice(painter, a, b); break;
     case 'static': tvStatic(painter, a, b); break;
     case 'rust': rust(painter, a, b); break;
     case 'asphalt': asphalt(painter, a, b); break;

@@ -27,15 +27,15 @@
       "module": "testRoom",
       "next": null,
       "environment": {
-        "background": "#07090b",
+        "background": "#0a0f12",
         "fog": {
-          "color": "#07090b",
-          "near": 3,
-          "far": 19
+          "color": "#0a0f12",
+          "near": 2.0,
+          "far": 16.0
         },
         "ambient": {
-          "color": "#1a2a36",
-          "intensity": 0.3
+          "color": "#182a38",
+          "intensity": 0.2
         }
       },
       "suit": {
@@ -100,6 +100,72 @@
               "do": "setFlag",
               "key": "test_stepped_in_water",
               "value": true
+            }
+          ]
+        },
+        {
+          "id": "test_room_silence",
+          "shape": "box",
+          "pos": [
+            0,
+            1.3,
+            -16.3
+          ],
+          "size": [
+            2.2,
+            2.6,
+            3.4
+          ],
+          "once": true,
+          "if": null,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "test_room.silence"
+            }
+          ]
+        },
+        {
+          "id": "test_room_corridor",
+          "shape": "box",
+          "pos": [
+            0,
+            1.3,
+            -11.05
+          ],
+          "size": [
+            2.2,
+            2.6,
+            14.1
+          ],
+          "once": false,
+          "if": null,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "test_room.corridor"
+            }
+          ]
+        },
+        {
+          "id": "test_room_static_caption",
+          "shape": "box",
+          "pos": [
+            0.4,
+            1.3,
+            -7.6
+          ],
+          "size": [
+            6,
+            2.6,
+            12
+          ],
+          "once": true,
+          "if": null,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "test_room.static_caption"
             }
           ]
         }

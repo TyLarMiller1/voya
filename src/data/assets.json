@@ -42,11 +42,23 @@
       "type": "texture",
       "src": null,
       "placeholder": {
-        "pattern": "checker",
+        "pattern": "tiles",
         "size": 64,
         "colors": [
-          "#857b62",
-          "#3b463a"
+          "#a09a84",
+          "#87957a"
+        ]
+      }
+    },
+    "tex.notice": {
+      "type": "texture",
+      "src": null,
+      "placeholder": {
+        "pattern": "notice",
+        "size": 64,
+        "colors": [
+          "#b4a986",
+          "#1a1816"
         ]
       }
     },

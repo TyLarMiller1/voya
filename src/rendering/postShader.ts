@@ -40,7 +40,7 @@ export function createPostUniforms() {
     /** Horizontal chroma bleed amount, 0..1 (scaled by uStrength). */
     uChromaBleed: { value: 1 },
     /** Split-tone grade: shadows lean toward this colour (bruise blue-green). Not tied to uStrength. */
-    uShadowTint: { value: new THREE.Color(0.0, 0.012, 0.03) },
+    uShadowTint: { value: new THREE.Color(0.006, 0.028, 0.068) },
     /** 0..1 amount of the split-tone grade. */
     uGrade: { value: 1 },
   };
@@ -184,12 +184,13 @@ void main() {
   // tape chroma is weak and noisy: lower saturation, blotchy colour noise along the line
   yiq.yz *= 1.0 - 0.1 * S;
   vec2 cn = vec2(hash(vec2(floor(px.x * 0.125) + tf, row)), hash(vec2(floor(px.x * 0.125) - tf, row + 91.0))) - 0.5;
-  yiq.yz += cn * 0.016 * S * (0.3 + smoothstep(0.0, 0.3, y0.x) + band);
+  yiq.yz += cn * 0.01 * S * (0.3 + smoothstep(0.0, 0.3, y0.x) + band);
 
-  // luma grain, horizontally stretched like tape noise, crawling at 24 Hz; stronger in the band
+  // luma grain, horizontally stretched like tape noise, crawling at 24 Hz; stronger in the band.
+  // Kept under half a 5-bit step in shadows and mids, so the PS1's ordered dither
+  // still reads as a pattern in gradients instead of drowning in noise.
   float grain = hash(vec2(floor(px.x * 0.5) + tf * 7.0, row + tf * 13.0)) - 0.5;
-  // tape noise sits mostly in the mid-tones; deep shadow stays readable
-  float gAmt = 0.034 * (0.35 + 0.65 * smoothstep(0.0, 0.35, y0.x));
+  float gAmt = 0.022 * (0.3 + 0.7 * smoothstep(0.05, 0.4, y0.x));
   yiq.x += grain * (gAmt + band * 0.12 + head * 0.15) * S;
   // the band also lifts and washes the line a little
   yiq.x += band * 0.04 * (lineRnd + 0.3);
@@ -224,7 +225,7 @@ void main() {
   float f = fract(uv.y * uRes.y);
   float lum = clamp(dot(c, LUMA), 0.0, 1.0);
   float prof = smoothstep(0.35, 0.65, f) * (1.0 - smoothstep(0.92, 1.0, f));
-  float depth = 0.28 * S * uScanlines * (1.0 - 0.55 * lum);
+  float depth = 0.2 * S * uScanlines * (1.0 - 0.55 * lum);
   c *= (1.0 - depth * prof) / (1.0 - depth * 0.5);   // keep average brightness
 
   // tube edges: soft vignette, darker corners
