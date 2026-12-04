@@ -8,9 +8,9 @@
     "tex.checker": { "type": "texture", "src": null, "placeholder": { "pattern": "checker", "size": 64, "colors": ["#a39f88", "#2c3744"] } },
     "tex.water": { "type": "texture", "src": null, "placeholder": { "pattern": "water", "size": 64, "colors": ["#0f191e", "#5a7886"] } },
     "tex.metal": { "type": "texture", "src": null, "placeholder": { "pattern": "noise", "size": 32, "colors": ["#5a5e5e", "#4a4e50"] } },
-    "tex.plaster": { "type": "texture", "src": null, "placeholder": { "pattern": "noise", "size": 64, "colors": ["#8a7a52", "#9a8a60"] } },
+    "tex.plaster": { "type": "texture", "src": null, "placeholder": { "pattern": "grime", "size": 64, "colors": ["#8a7a52", "#9a8a60"] } },
     "tex.paint": { "type": "texture", "src": null, "placeholder": { "pattern": "noise", "size": 64, "colors": ["#34404a", "#2a333b"] } },
-    "tex.rust": { "type": "texture", "src": null, "placeholder": { "pattern": "noise", "size": 64, "colors": ["#6a3e24", "#8a5634"] } },
+    "tex.rust": { "type": "texture", "src": null, "placeholder": { "pattern": "rust", "size": 64, "colors": ["#5a4a3c", "#7a4628"] } },
 
     "model.photo": { "type": "model", "src": null, "placeholder": { "shape": "box", "size": [0.2, 0.26, 0.03], "color": "#9a8458" } },
     "model.crate": { "type": "model", "src": null, "placeholder": { "shape": "box", "size": [0.8, 0.8, 0.8], "color": "#6e5a3e" } },

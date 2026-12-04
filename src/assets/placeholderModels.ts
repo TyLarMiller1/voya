@@ -224,8 +224,8 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, vmat: THREE.Material, 
   const coatDark = shade(coatHex, 0.7);
   const trousers = shade(coatHex, 0.8, -0.05);
   const shoe = new THREE.Color('#0e0d0d');
-  const skin = new THREE.Color('#8b8479'); // grey, bloodless
-  const plastic = new THREE.Color('#5d574b'); // nicotine-beige rig housing
+  const skin = new THREE.Color('#5f5b55'); // grey, bloodless
+  const plastic = new THREE.Color('#8f8672'); // nicotine-beige rig housing
   const plasticDark = new THREE.Color('#2a2723');
   const strap = new THREE.Color('#17140f');
   const tape = new THREE.Color('#7c7d78');
@@ -254,7 +254,7 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, vmat: THREE.Material, 
   }
   // long neck and shirt collar
   B(0.075, 0.18, 0.08, 0, 1.58, 0.01, skin, 0.12);
-  B(0.15, 0.05, 0.14, 0, 1.5, 0, plasticDark);
+  B(0.14, 0.1, 0.13, 0, 1.53, 0, coatDark);
 
   // --- the rig: CRT box on the chest ---
   const cz = 0.115 + 0.085;
@@ -301,7 +301,7 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, vmat: THREE.Material, 
   const hb = new Builder();
   hb.add(new THREE.IcosahedronGeometry(1, 1), skin, 0, 0.12 * s, 0.01 * s, 0, 0, 0, 0.098 * s, 0.135 * s, 0.112 * s);
   // the back of the skull a touch darker, a hood seam of shadow
-  hb.box(0.17 * s, 0.03 * s, 0.17 * s, 0, 0.005 * s, -0.01 * s, shade('#8b8479', 0.55));
+  hb.box(0.17 * s, 0.03 * s, 0.17 * s, 0, 0.005 * s, -0.01 * s, shade('#5f5b55', 0.55));
   const headMesh = hb.build(vmat, 0.25 * s, 0.75);
   head.add(headMesh);
   root.add(head);

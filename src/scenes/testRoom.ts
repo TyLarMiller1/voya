@@ -75,7 +75,7 @@ export default class TestRoom extends BaseScene {
   private bulb!: THREE.PointLight;
   private bulbRig!: THREE.Group;
   private bulbMat!: THREE.MeshLambertMaterial;
-  private readonly bulbPivot = new THREE.Vector3(-0.4, 3.0, -0.6);
+  private readonly bulbPivot = new THREE.Vector3(0.3, 3.0, -0.9);
   private readonly bulbDrop = 0.55;
   private tube!: THREE.PointLight;
   private tubeMat!: THREE.MeshLambertMaterial;
@@ -129,7 +129,7 @@ export default class TestRoom extends BaseScene {
     this.piece({ size: [0.06, 0.05, 3.02], pos: [2.0, 0.16, -2.5], tex: 'tex.metal', tint: '#6d6a60', collide: false });
 
     // flooded basin, SW corner: the water surface itself (surface 'water')
-    this.ownMat(createPS1Material({ map: this.waterTex, color: '#86a6b2', transparent: true, opacity: 0.72, vertexColors: true }), 'water');
+    this.ownMat(createPS1Material({ map: this.waterTex, color: '#b4d0d8', emissive: '#0e1c22', transparent: true, opacity: 0.8, vertexColors: true }), 'water');
     this.piece({ size: [3, 0.03, 3], pos: [-3.5, 0, 2.5], tex: 'water', surface: 'water', cell: 0.5, grime: 0.3 });
     // basin kerb: low, chipped, walkable
     this.piece({ size: [3.2, 0.08, 0.12], pos: [-3.5, 0, 0.94], tex: 'tex.concrete', tint: '#8c8a82', surface: 'concrete' });
@@ -178,7 +178,7 @@ export default class TestRoom extends BaseScene {
 
     // ventilation duct along the west wall; its underside at 1.2 m blocks the
     // alcove opening (crouch to pass). Turns up into the ceiling at the south end.
-    const duct = '#9aa09c';
+    const duct = '#c4cac4';
     this.piece({ size: [0.42, 0.55, 4.6], pos: [-4.99, 1.2, -1.3], tex: 'tex.metal', tint: duct, texScale: 1 });
     this.piece({ size: [0.42, 1.25, 0.55], pos: [-4.99, 1.75, 1.275], tex: 'tex.metal', tint: duct, texScale: 1, collide: false });
     this.piece({ size: [0.42, 0.55, 0.55], pos: [-4.99, 1.2, 1.275], tex: 'tex.metal', tint: duct, texScale: 1 });
@@ -282,7 +282,7 @@ export default class TestRoom extends BaseScene {
     this.box([0.01, 0.1, 0.14], [-4.855, 1.5, 2.3], 'tex.plaster', '#c4bea6'); // warning label
     this.cylinder([-4.94, 2.33, 2.3], 0.02, 1.34, '#5a5e5c', 'tex.metal');
     this.cylinder([-4.94, 2.33, 2.5], 0.012, 1.34, '#1c1c1c', 'tex.metal');
-    this.catenary([-4.93, 2.97, 2.3], [-0.4, 2.97, -0.6], 0.18, 0.012, '#181818', 10);
+    this.catenary([-4.93, 2.97, 2.3], [0.3, 2.97, -0.9], 0.18, 0.012, '#181818', 10);
 
     // ----- around the locked door: frame, dirt ----
     this.piece({ size: [0.06, 2.16, 0.1], pos: [4.97, 0, 1.0], tex: 'tex.wood', tint: '#4a4036', collide: false });
@@ -306,8 +306,21 @@ export default class TestRoom extends BaseScene {
     this.box([0.12, 0.9, 0.004], [px - 0.18, 0.5, pz], 'tex.concrete', '#2c2a26');
 
     // ----- puddles: a wet trail toward the corridor -----
-    const puddle = (w: number, d: number, x: number, z: number, r = 0) =>
-      this.piece({ size: [w, 0.006, d], pos: [x, 0, z], tex: 'puddle', collide: false, cell: 0.5, rotY: r, grime: 0.5 });
+    let seed = 3;
+    const puddle = (w: number, d: number, x: number, z: number, r = 0) => {
+      // ragged flat polygon, lying on the floor
+      const g = new THREE.CircleGeometry(0.5, 11);
+      const p = g.getAttribute('position');
+      const uv = g.getAttribute('uv');
+      for (let i = 1; i < p.count; i++) {
+        const k = 0.65 + 0.5 * hash3(seed, i % 11, 7);
+        p.setXY(i, p.getX(i) * k * w, p.getY(i) * k * d);
+        uv.setXY(i, p.getX(i) * 0.6, p.getY(i) * 0.6);
+      }
+      uv.setXY(0, 0, 0);
+      seed++;
+      this.fold(g, [x, 0.004, z], 'puddle', '#ffffff', -Math.PI / 2, r, 0, 0.3);
+    };
     puddle(1.5, 0.9, 0.9, 1.3, 0.3);
     puddle(0.8, 0.5, -0.4, -2.6, -0.4);
     puddle(1.1, 0.6, 0.2, -7.6, 0.1);
@@ -398,7 +411,7 @@ export default class TestRoom extends BaseScene {
     bulbMesh.position.y = -this.bulbDrop;
     this.bulbRig.add(flex, shade, bulbMesh);
     this.scene.add(this.bulbRig);
-    this.bulb = this.addPointLight([this.bulbPivot.x, this.bulbPivot.y - this.bulbDrop - 0.05, this.bulbPivot.z], '#ffa752', 9, 10);
+    this.bulb = this.addPointLight([this.bulbPivot.x, this.bulbPivot.y - this.bulbDrop - 0.05, this.bulbPivot.z], '#ffa752', 15, 12);
 
     // 2. sodium-less street light through the barred window: cold blue-green
     this.windowMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#6d97a2' }));
@@ -406,7 +419,7 @@ export default class TestRoom extends BaseScene {
     pane.position.set(-3.8, 2.35, 3.995);
     pane.rotation.y = Math.PI;
     this.scene.add(pane);
-    this.windowLight = this.addPointLight([-3.8, 2.1, 3.3], '#5c93a6', 5, 7);
+    this.windowLight = this.addPointLight([-3.8, 2.1, 3.3], '#5c93a6', 14, 7.5);
 
     // 3. the dying fluorescent tube halfway down the corridor
     this.tubeMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#d8f0e4' }));
@@ -414,7 +427,7 @@ export default class TestRoom extends BaseScene {
     tube.rotation.x = Math.PI / 2;
     tube.position.set(0, 2.43, -8.6);
     this.scene.add(tube);
-    this.tube = this.addPointLight([0, 2.3, -8.7], '#bfe3d2', 6, 7.5);
+    this.tube = this.addPointLight([0, 2.3, -8.7], '#bfe3d2', 9, 8.5);
 
     // 4. red emergency lamp in a wire cage over the boarded door
     this.redMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#ff2a18' }));
@@ -423,7 +436,7 @@ export default class TestRoom extends BaseScene {
     this.scene.add(lamp);
     this.box([0.22, 0.04, 0.12], [0, 2.35, -17.94], 'tex.metal', '#2a2a2a');
     for (const dx of [-0.09, -0.03, 0.03, 0.09]) this.box([0.008, 0.13, 0.008], [dx, 2.21, -17.87], 'tex.metal', '#1a1a1a');
-    this.red = this.addPointLight([0, 2.15, -17.6], '#ff2a1a', 4, 6);
+    this.red = this.addPointLight([0, 2.15, -17.6], '#ff2a1a', 6, 6.5);
 
     // a red LED on the fuse box, blinking (emissive only)
     this.ledMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#ff3020' }));
@@ -471,13 +484,13 @@ export default class TestRoom extends BaseScene {
     );
     const dip = Math.sin(t * 37) * Math.sin(t * 13.3) > 0.94 ? 0.45 : 1;
     const brown = 0.96 + 0.04 * Math.sin(t * 6.1) * Math.sin(t * 2.3);
-    this.bulb.intensity = 9 * dip * brown;
+    this.bulb.intensity = 15 * dip * brown;
     this.bulbMat.emissiveIntensity = 0.4 + 0.6 * dip * brown;
 
     // 2. window: a slow breath, and now and then a car's headlights sweep past
     const sweep = t % 23;
     const car = sweep > 19 && sweep < 21.5 ? Math.sin(((sweep - 19) / 2.5) * Math.PI) : 0;
-    this.windowLight.intensity = 5 * (0.92 + 0.08 * Math.sin(t * 0.4)) + 7 * car * car;
+    this.windowLight.intensity = 14 * (0.92 + 0.08 * Math.sin(t * 0.4)) + 14 * car * car;
     this.windowMat.emissiveIntensity = 0.85 + 0.6 * car;
 
     // 3. tube: 100 Hz shimmer, a stutter every ~6.7 s, a rare longer brownout
@@ -486,12 +499,12 @@ export default class TestRoom extends BaseScene {
     if (cyc > 6.05) lv = ((Math.floor((cyc - 6.05) * 16) * 7) % 5) < 2 ? 0.12 : 0.85;
     const bo = t % 17.3;
     if (bo > 11 && bo < 11.35) lv = 0.22;
-    this.tube.intensity = 6 * lv;
+    this.tube.intensity = 9 * lv;
     this.tubeMat.emissiveIntensity = 0.15 + 0.85 * lv;
 
     // 4. red lamp: slow emergency pulse; fuse-box LED blinks
     const pulse = 0.72 + 0.28 * Math.sin(t * 2.4);
-    this.red.intensity = 4 * pulse;
+    this.red.intensity = 6 * pulse;
     this.redMat.emissiveIntensity = 0.6 + 0.4 * pulse;
     this.ledMat.emissiveIntensity = t % 1.6 < 0.12 ? 1.2 : 0.15;
 
@@ -548,7 +561,7 @@ export default class TestRoom extends BaseScene {
     if (!bt) {
       let mat: THREE.Material;
       if (tex === 'puddle') {
-        mat = createPS1Material({ map: this.waterTex, color: '#a8c0c8', emissive: '#0a1216', transparent: true, opacity: 0.55, vertexColors: true });
+        mat = createPS1Material({ map: this.waterTex, color: '#7f98a2', emissive: '#0a1418', transparent: true, opacity: 0.62, vertexColors: true });
       } else {
         mat = createPS1Material({ map: this.ctx.assets.getTexture(tex), vertexColors: true });
       }
