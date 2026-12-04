@@ -122,8 +122,22 @@ export class PS1Renderer {
   set strength(v: number) { this.uniforms.uStrength.value = v; }
   get brightness(): number { return this.uniforms.uBrightness.value; }
   set brightness(v: number) { this.uniforms.uBrightness.value = v; }
+  /** Total suit static on screen: the base value plus every owner's share (see setStatic). */
   get staticAmount(): number { return this.uniforms.uStatic.value; }
-  set staticAmount(v: number) { this.uniforms.uStatic.value = v; }
+  /** Sets the base share (cutscene "post" tracks use this); owner shares stay. */
+  set staticAmount(v: number) { this.setStatic('base', v); }
+  private staticShares = new Map<string, number>();
+  /**
+   * Each source of screen static (a nearby suited figure, the suit overlay,
+   * a cutscene) owns its share; the uniform is their sum, clamped to 0..1.
+   * Set 0 to release a share. Allocates only the first time an owner appears.
+   */
+  setStatic(owner: string, amount: number): void {
+    this.staticShares.set(owner, Math.max(0, amount));
+    let sum = 0;
+    for (const v of this.staticShares.values()) sum += v;
+    this.uniforms.uStatic.value = Math.min(1, sum);
+  }
   get desaturate(): number { return this.uniforms.uDesaturate.value; }
   set desaturate(v: number) { this.uniforms.uDesaturate.value = v; }
   get fade(): number { return this.uniforms.uFade.value; }

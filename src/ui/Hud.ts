@@ -201,6 +201,16 @@ export class Hud {
    * above the dialogue line; `dialogue` = true is a scripted "sound" line
    * from dialogue.json, which ranks with spoken lines.
    */
+  /**
+   * Lift the caption/subtitle stack upward by a fraction of the view height
+   * (0..0.15), e.g. so a suited figure's chest screen close to the player is
+   * never covered. Scenes set it every frame they need it; 0 restores.
+   */
+  captionLift = 0;
+  setCaptionLift(v: number): void {
+    this.captionLift = Math.min(0.15, Math.max(0, v));
+  }
+
   showCaption(text: string, seconds: number, dialogue = false): () => void {
     if (!this.settings.get('subtitles')) return () => {};
     const el = document.createElement('div');

@@ -23,6 +23,8 @@ export interface SettingsData {
   padSensitivity: number;
   /** Keyboard rebinding: action -> KeyboardEvent.code. Missing entries use DEFAULT_KEY_BINDINGS. */
   keyBindings: Partial<Record<BindableAction, string>>;
+  /** Accessibility: clamp light flicker, brownouts, sweeps and static flashes. Scenes read it. */
+  reduceFlashing: boolean;
 }
 
 /** Keyboard actions the player can rebind (defined with the data schema so ui.json can name them). */
@@ -136,6 +138,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   crouchMode: 'toggle',
   padSensitivity: 1,
   keyBindings: {},
+  reduceFlashing: false,
 };
 
 export type NumSettingKey = { [K in keyof SettingsData]: SettingsData[K] extends number ? K : never }[keyof SettingsData];
