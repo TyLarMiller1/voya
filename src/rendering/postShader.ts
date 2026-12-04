@@ -1,10 +1,20 @@
 import * as THREE from 'three';
 
 /**
- * One fullscreen pass from the 320x240 target to the canvas:
- * nearest upscale, linear->sRGB, brightness, desaturate, VHS grain, suit static,
- * ordered (Bayer 4x4) dither into 15-bit colour, scanlines, tracking band, fade.
- * uStrength (Settings > PS1 effects strength) scales grain, dither pattern and scanlines.
+ * One fullscreen pass from the 320x240 target to the canvas. It models the signal chain
+ * of a 1998 PlayStation played through a worn VHS deck on a CRT, in that order:
+ *
+ *  1. PS1 GPU   brightness, desaturate, Bayer 4x4 ordered dither into 15-bit colour
+ *               (the dither + quantise runs on every tap, so step 2 smears real 15-bit pixels)
+ *  2. VHS tape  slow tape wobble, per-line jitter, head-switching noise in the bottom rows,
+ *               a drifting tracking band with dropouts, horizontal chroma bleed (colour smears
+ *               right of edges, luma stays sharp), reduced chroma, blotchy chroma noise,
+ *               luma grain that crawls at 24 Hz
+ *  3. CRT       scanlines that bloom shut on bright rows, edge and corner darkening
+ *  then        suit static (uStatic: analogue TV snow with tearing and sync roll) and fade.
+ *
+ * Everything except brightness, desaturate, static and fade scales with uStrength:
+ * 0 = clean nearest-neighbour 320x240, 1 = full effect. Cost: 4 texture taps, a few hashes.
  */
 export function createPostUniforms() {
   return {
@@ -18,6 +28,16 @@ export function createPostUniforms() {
     uFade: { value: 0 },
     uFadeColor: { value: new THREE.Color(0, 0, 0) },
     uScanlines: { value: 1 },
+    /** Extra VHS tape damage on top of uStrength: 0 = none, 1 = a badly chewed tape. */
+    uTapeDamage: { value: 0 },
+    /** CRT edge/corner darkening, 0..1 (scaled by uStrength). */
+    uVignette: { value: 1 },
+    /** Horizontal chroma bleed amount, 0..1 (scaled by uStrength). */
+    uChromaBleed: { value: 1 },
+    /** Split-tone grade: shadows lean toward this colour (bruise blue-green). Not tied to uStrength. */
+    uShadowTint: { value: new THREE.Color(0.0, 0.012, 0.03) },
+    /** 0..1 amount of the split-tone grade. */
+    uGrade: { value: 1 },
   };
 }
 
@@ -41,52 +61,159 @@ uniform float uDesaturate;
 uniform float uFade;
 uniform vec3 uFadeColor;
 uniform float uScanlines;
+uniform float uTapeDamage;
+uniform float uVignette;
+uniform float uChromaBleed;
+uniform vec3 uShadowTint;
+uniform float uGrade;
 varying vec2 vUv;
 
+// Hoskins' hash without sine: no visible lattice on integer inputs, stable on every GPU.
+// Keep inputs small (time terms are wrapped) so precision holds after hours of play.
 float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
 }
 
 float bayer4(vec2 px) {
-  int x = int(mod(px.x, 4.0));
-  int y = int(mod(px.y, 4.0));
-  int i = x + y * 4;
-  // 4x4 Bayer matrix, row-major
-  int m[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
-  return (float(m[i]) + 0.5) / 16.0;
+  vec2 p = mod(px, 4.0);
+  // 4x4 Bayer matrix, row-major, built arithmetically (no array indexing in the hot path)
+  float a = mod(p.x, 2.0), b = mod(p.y, 2.0);
+  float c = floor(p.x * 0.5), d = floor(p.y * 0.5);
+  float m = 4.0 * (2.0 * a * (1.0 - b) + 3.0 * (1.0 - a) * b + a * b)
+          + (2.0 * c * (1.0 - d) + 3.0 * (1.0 - c) * d + c * d);
+  return (m + 0.5) / 16.0;
+}
+
+const vec3 LUMA = vec3(0.299, 0.587, 0.114);
+
+// Stage 1: what the PlayStation put in VRAM for low-res pixel px (x may be fractional:
+// the tape moves the picture horizontally in an analogue way, rows stay put).
+vec3 ps1Pixel(vec2 px) {
+  vec2 cell = floor(px);
+  vec3 c = texture2D(tScene, (cell + 0.5) / uRes).rgb;
+  c = pow(max(c, 0.0), vec3(1.0 / 2.2));          // linear -> display
+  c = pow(c, vec3(1.0 / uBrightness));
+  // grade: cold shadows under warm light, mids a little drained
+  float l = dot(c, LUMA);
+  c = mix(c, vec3(l), 0.12 * uGrade);
+  c += uShadowTint * uGrade * (1.0 - smoothstep(0.0, 0.3, l)) * smoothstep(0.0, 0.03, l);
+  c = mix(c, vec3(dot(c, LUMA)), uDesaturate);
+  // 15-bit: 5 bits per channel. The dither offset spans one 5-bit step, like the PS1 GPU.
+  float b = mix(0.5, bayer4(cell), uStrength);
+  return floor(clamp(c, 0.0, 1.0) * 31.0 + b) / 31.0;
+}
+
+vec3 rgb2yiq(vec3 c) {
+  return vec3(dot(c, LUMA), dot(c, vec3(0.596, -0.274, -0.322)), dot(c, vec3(0.211, -0.523, 0.312)));
+}
+vec3 yiq2rgb(vec3 c) {
+  return vec3(c.x + 0.956 * c.y + 0.621 * c.z, c.x - 0.272 * c.y - 0.647 * c.z, c.x - 1.106 * c.y + 1.703 * c.z);
 }
 
 void main() {
-  vec2 px = floor(vUv * uRes);
-  vec3 c = texture2D(tScene, (px + 0.5) / uRes).rgb;
+  float S = uStrength;
+  float dmg = S * (1.0 + 2.0 * uTapeDamage);
+  vec2 uv = vUv;
+  float row = floor(uv.y * uRes.y);           // low-res row 0 = bottom of the screen
+  float rowT = row / uRes.y;
+  float tf = mod(floor(uTime * 24.0), 509.0);  // tape noise steps at ~24 Hz
+  float lineRnd = hash(vec2(row, tf));
 
-  // linear -> display
-  c = pow(max(c, 0.0), vec3(1.0 / 2.2));
-  c = pow(c, vec3(1.0 / uBrightness));
-  c = mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), uDesaturate);
+  // ---------------- Stage 2: VHS tape transport ----------------
+  // slow wobble of the whole picture + a little per-line jitter, in low-res pixels
+  float shift = (sin(uTime * 1.3 + rowT * 5.0) * 0.22 + sin(uTime * 0.37 + rowT * 17.0) * 0.14) * dmg;
+  shift += (lineRnd - 0.5) * 0.12 * dmg * (1.0 + 4.0 * uTapeDamage);
 
-  // VHS grain on the low-res grid, stepped at ~24 Hz
-  float n = hash(px + floor(uTime * 24.0) * 17.0) - 0.5;
-  c += n * 0.07 * uStrength;
+  // tracking band: a soft region that drifts up the screen, tearing lines sideways
+  float bandPos = fract(uTime * 0.045 + 0.3);
+  float bd = abs(rowT - bandPos);
+  bd = min(bd, 1.0 - bd);
+  // always faintly there; every half minute or so it thickens and tears for a few seconds
+  float bandOn = clamp(0.3 + 0.7 * smoothstep(0.3, 0.8, sin(uTime * 0.21 - 1.9)) + uTapeDamage, 0.0, 1.0);
+  float band = smoothstep(0.045, 0.0, bd) * dmg * bandOn;
+  shift += band * (lineRnd - 0.3) * 3.0;
 
-  // Suit static (Phase 4 drives uStatic)
-  float st = hash(px * 1.7 + floor(uTime * 60.0) * 3.1);
-  c = mix(c, vec3(st), uStatic);
+  // head-switching noise: the bottom few rows skew right and shimmer
+  float head = smoothstep(4.0, 0.0, row) * S;
+  shift += head * (3.0 + lineRnd * 4.0);
 
-  // Ordered dither + 15-bit (5 bits per channel) quantise
-  float b = bayer4(px);
-  c = floor(clamp(c, 0.0, 1.0) * 31.0 + mix(0.5, b, uStrength)) / 31.0;
+  // rare dropout: a white streak along one line for one frame
+  float dropRow = hash(vec2(tf, 7.0));
+  float dropout = step(0.985 - 0.04 * uTapeDamage, hash(vec2(tf, 3.0))) * step(abs(rowT - dropRow), 0.5 / uRes.y);
+  float dropX = hash(vec2(tf, 11.0));
+  dropout *= step(abs(uv.x - dropX), 0.04 + 0.08 * hash(vec2(tf, 13.0))) * S;
 
-  // Scanlines at display resolution: darken the lower half of each low-res row
-  float sl = 1.0 - 0.2 * uStrength * uScanlines * step(0.5, fract(vUv.y * uRes.y));
-  c *= sl;
+  // suit static tears the picture as it rises
+  float stc = clamp(uStatic, 0.0, 1.0);
+  shift += stc * stc * (hash(vec2(floor(row * 0.25), mod(floor(uTime * 30.0), 499.0))) - 0.5) * 18.0;
 
-  // Faint rolling VHS tracking band
-  c += 0.035 * uStrength * smoothstep(0.02, 0.0, abs(fract(vUv.y - uTime * 0.07) - 0.5));
+  vec2 px = vec2(uv.x * uRes.x + shift, uv.y * uRes.y);
+
+  // luma from the pixel itself; chroma from a short trail to the left (bleeds rightwards)
+  vec3 c0 = ps1Pixel(px);
+  float bleed = uChromaBleed * S;
+  vec3 c1 = ps1Pixel(px - vec2(1.0 + bleed, 0.0));
+  vec3 c2 = ps1Pixel(px - vec2(2.0 + 2.0 * bleed, 0.0));
+  vec3 c3 = ps1Pixel(px + vec2(1.0, 0.0));
+  vec3 y0 = rgb2yiq(c0);
+  vec3 chroma = rgb2yiq(c0 * 0.3 + c1 * 0.3 + c2 * 0.25 + c3 * 0.15);
+  vec3 yiq = vec3(y0.x, mix(y0.yz, chroma.yz, bleed));
+
+  // tape chroma is weak and noisy: lower saturation, blotchy colour noise along the line
+  yiq.yz *= 1.0 - 0.1 * S;
+  vec2 cn = vec2(hash(vec2(floor(px.x * 0.125) + tf, row)), hash(vec2(floor(px.x * 0.125) - tf, row + 91.0))) - 0.5;
+  yiq.yz += cn * 0.016 * S * (0.3 + smoothstep(0.0, 0.3, y0.x) + band);
+
+  // luma grain, horizontally stretched like tape noise, crawling at 24 Hz; stronger in the band
+  float grain = hash(vec2(floor(px.x * 0.5) + tf * 7.0, row + tf * 13.0)) - 0.5;
+  // tape noise sits mostly in the mid-tones; deep shadow stays readable
+  float gAmt = 0.034 * (0.35 + 0.65 * smoothstep(0.0, 0.35, y0.x));
+  yiq.x += grain * (gAmt + band * 0.12 + head * 0.15) * S;
+  // the band also lifts and washes the line a little
+  yiq.x += band * 0.04 * (lineRnd + 0.3);
+  yiq.x += dropout * 0.6;
+
+  vec3 c = yiq2rgb(yiq);
+
+  // ---------------- suit static: analogue TV snow ----------------
+  if (stc > 0.0) {
+    // snow is finer than the game pixels horizontally, smeared along the line
+    float sx = floor(uv.x * uRes.x * 2.0);
+    float sf = mod(floor(uTime * 60.0), 997.0);
+    float s1 = hash(vec2(sx + sf * 3.0, row + sf * 7.0));
+    float s2 = hash(vec2(sx - 1.0 + sf * 3.0, row + sf * 7.0));
+    float snow = pow(mix(s1, s2, 0.45), 1.7) * 1.6;
+    // line-to-line gain, a dark sync bar rolling slowly down, faint hum bars
+    snow *= 0.7 + 0.5 * hash(vec2(row, sf + 17.0));
+    float roll = fract(rowT + uTime * 0.6);
+    snow *= 1.0 - 0.55 * smoothstep(0.08, 0.0, abs(roll - 0.5));
+    snow *= 0.9 + 0.1 * sin(rowT * 6.2832 * 2.0 + uTime * 3.0);
+    vec3 snowCol = vec3(snow) * vec3(0.96, 1.0, 1.04);
+    // low static is interference over the picture: sparkle, tearing, colour drains;
+    // high static swallows it, with the picture ghosting through until the very end
+    vec3 ghost = vec3(dot(c, LUMA)) * 0.85 + c * 0.15;
+    c = mix(c, ghost, smoothstep(0.0, 0.7, stc));
+    c += max(snow - 0.55, 0.0) * 0.9 * stc;
+    c = mix(c, snowCol, smoothstep(0.15, 1.0, stc) * 0.94);
+  }
+
+  // ---------------- Stage 3: CRT ----------------
+  // scanlines at display resolution, one per low-res row; bright rows bloom them shut
+  float f = fract(uv.y * uRes.y);
+  float lum = clamp(dot(c, LUMA), 0.0, 1.0);
+  float prof = smoothstep(0.35, 0.65, f) * (1.0 - smoothstep(0.92, 1.0, f));
+  float depth = 0.28 * S * uScanlines * (1.0 - 0.55 * lum);
+  c *= (1.0 - depth * prof) / (1.0 - depth * 0.5);   // keep average brightness
+
+  // tube edges: soft vignette, darker corners
+  vec2 q = uv * 2.0 - 1.0;
+  q.x *= 1.1;
+  float vig = 1.0 - dot(q * q, q * q) * 0.08 - dot(q, q) * 0.06;
+  c *= mix(1.0, clamp(vig, 0.0, 1.0), uVignette * S);
 
   c = mix(c, uFadeColor, uFade);
-  gl_FragColor = vec4(c, 1.0);
+  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }
 `;
