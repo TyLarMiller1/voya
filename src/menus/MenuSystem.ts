@@ -1,6 +1,8 @@
 import type { GameContext } from '../core/Game';
 import type { System } from '../core/types';
-import { BINDABLE_ACTIONS, RESERVED_KEYS, SETTING_RANGES, type BindableAction, type BoolSettingKey, type NumSettingKey, type SettingsData } from '../core/Settings';
+import { BINDABLE_ACTIONS, RESERVED_KEYS, isBindableCode, type BindableAction } from '../core/Settings';
+import type { UiText } from '../data/schema';
+import { SETTING_ROWS, type SettingRow } from './settingRows';
 
 const BOOT = performance.now();
 
@@ -12,6 +14,11 @@ function timecode(ms: number): string {
 
 function esc(s: string): string {
   return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+}
+
+/** Fill {name} placeholders in ui.json copy. */
+export function fill(template: string, vars: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
 }
 
 /** Small deterministic hash so the logo's letters always glitch the same uneven way. */
@@ -71,37 +78,20 @@ const PAD_DOWN = 13;
 const PAD_LEFT = 14;
 const PAD_RIGHT = 15;
 
-/** One row of the settings list. All values persist through Settings.set. */
-export type SettingOption =
-  | { kind: 'range'; key: NumSettingKey; label: string; min: number; max: number; step: number; fmt?: (v: number) => string }
-  | { kind: 'toggle'; key: BoolSettingKey; label: string }
-  | { kind: 'choice'; key: keyof SettingsData; label: string; values: readonly (string | number)[]; names: readonly string[] };
-
-/** A slider row; its range and step come from SETTING_RANGES (the same limits Settings clamps stored values to). */
-const range = (key: NumSettingKey, label: string, fmt?: (v: number) => string): SettingOption => ({ kind: 'range', key, label, ...SETTING_RANGES[key], fmt });
-const times = (v: number) => `x${v.toFixed(2)}`;
-
-export const SETTING_OPTIONS: readonly SettingOption[] = [
-  range('sensitivity', 'MOUSE SENSITIVITY', times),
-  range('padSensitivity', 'PAD SENSITIVITY', times),
-  { kind: 'toggle', key: 'invertY', label: 'INVERT Y' },
-  { kind: 'choice', key: 'runMode', label: 'RUN', values: ['hold', 'toggle'], names: ['HOLD', 'TOGGLE'] },
-  { kind: 'choice', key: 'crouchMode', label: 'CROUCH', values: ['toggle', 'hold'], names: ['TOGGLE', 'HOLD'] },
-  { kind: 'choice', key: 'cameraMotion', label: 'CAMERA MOTION', values: [0, 0.5, 1], names: ['OFF', 'HALF', 'FULL'] },
-  { kind: 'toggle', key: 'subtitles', label: 'SUBTITLES' },
-  { kind: 'choice', key: 'subtitleSize', label: 'SUBTITLE SIZE', values: ['s', 'm', 'l'], names: ['SMALL', 'MEDIUM', 'LARGE'] },
-  range('ps1Strength', 'PS1 EFFECT'),
-  range('brightness', 'BRIGHTNESS'),
-  range('master', 'MASTER VOLUME'),
-  range('music', 'MUSIC'),
-  range('voice', 'VOICE'),
-  range('effects', 'EFFECTS'),
-];
+export { SETTING_ROWS } from './settingRows';
 
 /** Segments in a slider bar. */
 const BAR_SEGMENTS = 10;
 
 type CardKind = 'start' | 'pause' | 'settings' | 'controls';
+
+/** Title card actions: PRESS START, or CONTINUE / NEW GAME when a save exists. */
+export interface StartOptions {
+  hasSave: boolean;
+  onStart: () => void;
+  onContinue: () => void;
+  onNewGame: () => void;
+}
 
 interface CardOptions {
   /** A click anywhere on the card picks the default action (title card). */
@@ -124,10 +114,11 @@ interface CardOptions {
  * Esc / Backspace / B: pause card -> resume; settings -> pause card;
  * controls -> settings; while waiting for a key -> cancel the rebind.
  *
- * User-facing copy (title lines, controls strip, action names) is in
- * src/data/ui.json; the controls strip shows the keys actually bound.
- *
- * PHASE 2: main menu (Continue / New Game).
+ * Every word on these cards is in src/data/ui.json (validated); the controls
+ * strip shows the keys actually bound, the CONTROLS card shows each action's
+ * key and gamepad button (for the pad layout chosen in SETTINGS).
+ * The title card offers CONTINUE / NEW GAME when a save exists.
+ * With REDUCE FLASHING on, every blink and flicker on the cards stops.
  */
 export class MenuSystem implements System {
   private ctx!: GameContext;
@@ -146,6 +137,16 @@ export class MenuSystem implements System {
     this.el = ctx.hud.layer('menu');
   }
 
+  private get ui(): UiText {
+    return this.ctx.data.ui;
+  }
+
+  /** Common OSD corners: label top-left, VCR counter top-right. */
+  private osd(left: string, live = false): string {
+    return `<div class="osd osd-tl">${left}</div>
+       <div class="osd osd-tr">SP <span${live ? ' class="tc"' : ''}>${timecode(performance.now() - BOOT)}</span></div>`;
+  }
+
   get isOpen(): boolean {
     return this.el.classList.contains('show');
   }
@@ -160,51 +161,50 @@ export class MenuSystem implements System {
     return this.capture?.action ?? null;
   }
 
-  showStart(onStart: () => void): void {
-    const ctx = this.ctx;
-    const ui = ctx.data.ui.title;
-    const startId = ctx.data.scenes.startScene;
-    const where = ctx.data.scenes.scenes[startId]?.title ?? startId;
+  showStart(opts: StartOptions): void {
+    const ui = this.ui.title;
+    const items = opts.hasSave
+      ? `<button type="button" data-action="continue" data-default>${esc(ui.continue)}</button>
+         <button type="button" data-action="new">${esc(ui.newGame)}</button>`
+      : `<button type="button" class="press" data-action="start" data-default aria-label="${esc(ui.press)}"><span class="pt">${esc(ui.press)}</span></button>`;
     this.open(
       'start',
-      `<div class="osd osd-tl">&#x25B6; PLAY</div>
-       <div class="osd osd-tr">SP <span class="tc">${timecode(performance.now() - BOOT)}</span></div>
+      `${this.osd(`&#x25B6; ${esc(ui.osd)}`, true)}
        <div class="center">
          ${this.logo()}
          <div class="slogan">${esc(ui.slogan)}</div>
-         <div class="items"><button type="button" class="press" data-action="start" data-default aria-label="Press start"><span class="pt">${esc(ui.press)}</span></button></div>
-         <div class="hint">${esc(ui.hint)}</div>
+         <div class="items${opts.hasSave ? ' menu' : ''}">${items}</div>
        </div>
-       <div class="foot">
-         <div class="build">${esc(ui.build.replace('{scene}', where.toUpperCase()))}</div>
-         <div class="note">${esc(ui.note)}</div>
-         <div class="tone">${esc(ui.tone)}</div>
-         ${this.controls()}
-       </div>`,
-      () => onStart(),
-      { clickAnywhere: true },
+       <div class="foot"><div class="tone">${esc(ui.tone)}</div></div>`,
+      (action) => {
+        if (action === 'continue') opts.onContinue();
+        else if (action === 'new') opts.onNewGame();
+        else opts.onStart();
+      },
+      // with a save, a stray click must not pick for the player
+      { clickAnywhere: !opts.hasSave },
     );
   }
 
   showPause(onResume: () => void, focus?: string): void {
     const ctx = this.ctx;
+    const ui = this.ui.pause;
     const scene = ctx.scenes.current;
     const where = scene ? (scene.def.title ?? scene.id) : '';
     const objId = ctx.objectives.current;
     const obj = objId ? ctx.data.objectives.objectives[objId]?.text : null;
     this.open(
       'pause',
-      `<div class="osd osd-tl"><span class="blink">&#x2016;</span> PAUSE</div>
-       <div class="osd osd-tr">SP <span>${timecode(performance.now() - BOOT)}</span></div>
+      `${this.osd(`<span class="blink">&#x2016;</span> ${esc(ui.osd)}`)}
        <div class="center">
-         <div class="big">PAUSED</div>
+         <div class="big">${esc(ui.title)}</div>
          <div class="where">${esc(where.toUpperCase())}</div>
-         ${obj ? `<div class="obj"><b>OBJECTIVE</b>${esc(obj)}</div>` : ''}
+         ${obj ? `<div class="obj"><b>${esc(ui.objective)}</b>${esc(obj)}</div>` : ''}
          <div class="items">
-           <button type="button" data-action="resume" data-default>RESUME</button>
-           <button type="button" data-action="settings">SETTINGS</button>
+           <button type="button" data-action="resume" data-default>${esc(ui.resume)}</button>
+           <button type="button" data-action="settings">${esc(ui.settings)}</button>
          </div>
-         <div class="hint">Enter select &middot; Esc/B resume &middot; START resume</div>
+         <div class="hint">${esc(ui.hint)}</div>
        </div>
        <div class="foot">${this.controls()}</div>`,
       (action) => {
@@ -219,29 +219,30 @@ export class MenuSystem implements System {
 
   /** Settings list. Changes apply and persist immediately; Back (Esc / B) calls onBack. */
   showSettings(onBack: () => void, focus?: string): void {
-    const rows = SETTING_OPTIONS.map(
-      (o, i) => `<button type="button" class="opt" data-i="${i}"${i === 0 ? ' data-default' : ''}><span class="ol">${o.label}</span><span class="ov">${this.valueHtml(o)}</span></button>`,
+    const ui = this.ui.settings;
+    const rows = SETTING_ROWS.map(
+      (o, i) =>
+        `<button type="button" class="opt" data-i="${i}" data-key="${o.key}"${i === 0 ? ' data-default' : ''}><span class="ol">${esc(ui.rows[o.key] ?? o.key)}</span><span class="ov">${this.valueHtml(o)}</span></button>`,
     ).join('');
     this.open(
       'settings',
-      `<div class="osd osd-tl">&#x25A0; MENU</div>
-       <div class="osd osd-tr">SP <span>${timecode(performance.now() - BOOT)}</span></div>
+      `${this.osd(`&#x25A0; ${esc(ui.osd)}`)}
        <div class="center">
-         <div class="big">SETTINGS</div>
+         <div class="big">${esc(ui.title)}</div>
          <div class="opts">
            <div class="list" tabindex="-1">
              ${rows}
-             <button type="button" class="opt link" data-action="controls"><span class="ol">CONTROLS</span><span class="ov"><span class="val">KEYS &#x25B6;</span></span></button>
+             <button type="button" class="opt link" data-action="controls"><span class="ol">${esc(ui.controls)}</span><span class="ov"><span class="val">${esc(ui.controlsValue)}</span></span></button>
            </div>
            <div class="more up" aria-hidden="true">&#x25B2;</div>
            <div class="more down" aria-hidden="true">&#x25BC;</div>
            <div class="sep"></div>
            <div class="acts">
-             <button type="button" class="back" data-action="back">BACK</button>
-             <button type="button" data-action="reset">DEFAULTS</button>
+             <button type="button" class="back" data-action="back">${esc(ui.back)}</button>
+             <button type="button" data-action="reset">${esc(ui.defaults)}</button>
            </div>
          </div>
-         <div class="hint">&#x25C0; &#x25B6; change &middot; Enter select &middot; Esc/B back</div>
+         <div class="hint">${esc(ui.hint)}</div>
        </div>`,
       (action) => {
         if (action === 'back') onBack();
@@ -261,7 +262,7 @@ export class MenuSystem implements System {
       b.addEventListener('click', (e) => {
         e.stopPropagation();
         const i = Number(b.dataset.i);
-        const o = SETTING_OPTIONS[i];
+        const o = SETTING_ROWS[i];
         const t = e.target as HTMLElement;
         const me = e as MouseEvent;
         if (t.closest('.arr')) this.adjust(i, t.closest('.arr')!.classList.contains('l') ? -1 : 1);
@@ -279,31 +280,37 @@ export class MenuSystem implements System {
   }
 
   /**
-   * CONTROLS: one row per rebindable action. Enter / click / A on a row waits
-   * for a key ("PRESS A KEY"); Esc or B cancels. Rows that share a key are
-   * marked and named in the status line. DEFAULT KEYS restores all of them.
+   * CONTROLS: one row per rebindable action, with its key and its gamepad
+   * button (for the pad layout chosen in SETTINGS). Enter / click / A on a
+   * row waits for a key ("PRESS A KEY"); Esc or B cancels. A key that another
+   * action had is swapped: that action takes the old key, and the status
+   * line says so. DEFAULT KEYS restores all of them.
    */
   showControls(onBack: () => void): void {
-    const names = this.ctx.data.ui.actions;
+    const ui = this.ui.controls;
+    const names = this.ui.actions;
+    const sticks = ui.sticks[this.ctx.settings.get('padLayout')] ?? ui.sticks.standard;
     const rows = BINDABLE_ACTIONS.map(
       (a, i) =>
-        `<button type="button" class="opt bind" data-bind="${a}"${i === 0 ? ' data-default' : ''}><span class="ol">${esc(names[a])}</span><span class="ov"><span class="val key"></span></span></button>`,
+        `<button type="button" class="opt bind" data-bind="${a}"${i === 0 ? ' data-default' : ''}><span class="ol">${esc(names[a])}</span><span class="ov"><span class="val key"></span><span class="pad">${esc(fill(ui.pad[a], sticks))}</span></span></button>`,
     ).join('');
+    const layoutName = this.ui.settings.values.padLayout?.[this.ctx.settings.get('padLayout')] ?? this.ctx.settings.get('padLayout');
     this.open(
       'controls',
-      `<div class="osd osd-tl">&#x25A0; MENU</div>
-       <div class="osd osd-tr">SP <span>${timecode(performance.now() - BOOT)}</span></div>
+      `${this.osd(`&#x25A0; ${esc(ui.osd)}`)}
        <div class="center">
-         <div class="big">CONTROLS</div>
+         <div class="big">${esc(ui.title)}</div>
          <div class="opts">
+           <div class="head" aria-hidden="true"><span class="ol"></span><span class="ov"><span class="val">${esc(ui.keyHeader)}</span><span class="pad">${esc(ui.padHeader)}</span></span></div>
            <div class="list">${rows}</div>
+           <div class="layout">${esc(fill(ui.layout, { layout: layoutName }))}</div>
            <div class="status" aria-live="polite"></div>
            <div class="acts">
-             <button type="button" class="back" data-action="back">BACK</button>
-             <button type="button" data-action="reset">DEFAULT KEYS</button>
+             <button type="button" class="back" data-action="back">${esc(ui.back)}</button>
+             <button type="button" data-action="reset">${esc(ui.defaults)}</button>
            </div>
          </div>
-         <div class="hint">Enter rebind &middot; Esc/B back</div>
+         <div class="hint">${esc(ui.hint)}</div>
        </div>`,
       (action) => {
         if (action === 'back') onBack();
@@ -344,7 +351,7 @@ export class MenuSystem implements System {
 
   /** Step a row by dir (-1 / +1). Toggles flip; choices cycle; ranges clamp. */
   adjust(i: number, dir: number): void {
-    const o = SETTING_OPTIONS[i];
+    const o = SETTING_ROWS[i];
     const s = this.ctx.settings;
     if (o.kind === 'toggle') s.set(o.key, !s.get(o.key));
     else if (o.kind === 'choice') {
@@ -356,19 +363,20 @@ export class MenuSystem implements System {
   }
 
   private setRange(i: number, v: number): void {
-    const o = SETTING_OPTIONS[i];
+    const o = SETTING_ROWS[i];
     if (o.kind !== 'range') return;
     const snapped = +Math.min(o.max, Math.max(o.min, Math.round((v - o.min) / o.step) * o.step + o.min)).toFixed(3);
     this.ctx.settings.set(o.key, snapped);
     this.refreshRow(i);
   }
 
-  private valueHtml(o: SettingOption): string {
+  private valueHtml(o: SettingRow): string {
     const s = this.ctx.settings;
+    const ui = this.ui.settings;
     let val: string;
-    if (o.kind === 'toggle') val = s.get(o.key) ? 'ON' : 'OFF';
-    else if (o.kind === 'choice') val = o.names[Math.max(0, o.values.indexOf(s.get(o.key) as never))] ?? String(s.get(o.key));
-    else if (o.fmt) val = o.fmt(s.get(o.key));
+    if (o.kind === 'toggle') val = esc(s.get(o.key) ? ui.on : ui.off);
+    else if (o.kind === 'choice') val = esc(ui.values[o.key]?.[String(s.get(o.key))] ?? String(s.get(o.key)));
+    else if (o.fmt === 'times') val = `x${s.get(o.key).toFixed(2)}`;
     else {
       const f = (s.get(o.key) - o.min) / (o.max - o.min);
       val = `<span class="bar" style="--seg:${Math.round(f * BAR_SEGMENTS)}" aria-label="${Math.round(f * 100)}%"></span>`;
@@ -378,11 +386,11 @@ export class MenuSystem implements System {
 
   private refreshRow(i: number): void {
     const ov = this.el.querySelector(`button.opt[data-i="${i}"] .ov`);
-    if (ov) ov.innerHTML = this.valueHtml(SETTING_OPTIONS[i]);
+    if (ov) ov.innerHTML = this.valueHtml(SETTING_ROWS[i]);
   }
 
   private refreshRows(): void {
-    SETTING_OPTIONS.forEach((_, i) => this.refreshRow(i));
+    SETTING_ROWS.forEach((_, i) => this.refreshRow(i));
   }
 
   // ------------------------------------------------------------ controls rows
@@ -390,6 +398,8 @@ export class MenuSystem implements System {
   /** Key names on every CONTROLS row, conflicts marked, status line updated. */
   private refreshBindings(message?: string): void {
     const s = this.ctx.settings;
+    const ui = this.ui.controls;
+    const names = this.ui.actions;
     const conflicts = s.conflicts();
     for (const b of this.el.querySelectorAll<HTMLButtonElement>('button.bind')) {
       const a = b.dataset.bind as BindableAction;
@@ -399,25 +409,28 @@ export class MenuSystem implements System {
       b.classList.toggle('conflict', conflicts.has(a));
       const code = s.binding(a);
       // Tab always shows the objective too (a fixed key): say so beside a rebound key
-      val.textContent = waiting ? 'PRESS A KEY' : keyLabel(code) + (a === 'objective' && code !== 'Tab' ? '+TAB' : '');
+      val.textContent = waiting ? ui.pressKey : keyLabel(code) + (a === 'objective' && code !== 'Tab' ? ui.tabToo : '');
     }
     const status = this.el.querySelector('.status');
     if (!status) return;
+    let bad = false;
     if (message !== undefined) status.textContent = message;
-    else if (this.capture) status.textContent = 'Press a key for ' + this.ctx.data.ui.actions[this.capture.action] + ' · Esc cancels';
+    else if (this.capture) status.textContent = fill(ui.waiting, { action: names[this.capture.action] });
     else if (conflicts.size) {
-      const names = this.ctx.data.ui.actions;
+      // only possible with keys stored before swapping existed: name it until the player fixes it
       const first = [...conflicts][0];
       const code = s.binding(first);
-      status.textContent = `! ${keyLabel(code)} is bound to ${s.actionsOn(code).map((a) => names[a]).join(' and ')}`;
+      status.textContent = fill(ui.conflict, { key: keyLabel(code), actions: s.actionsOn(code).map((a) => names[a]).join(ui.and) });
+      bad = true;
     } else status.textContent = '';
-    status.classList.toggle('bad', !!conflicts.size && !this.capture && message === undefined);
+    status.classList.toggle('bad', bad);
   }
 
-  /** Wait for the next key for `action`. Esc (or gamepad B) cancels; reserved keys are refused. */
+  /** Wait for the next key for `action`. Esc (or gamepad B) cancels; reserved keys are refused; a taken key is swapped. */
   private beginCapture(action: BindableAction, row: HTMLButtonElement): void {
     this.capture?.stop();
     const gen = this.gen;
+    const ui = this.ui.controls;
     const onKey = (e: KeyboardEvent) => {
       // Capture phase on window: the card's own keys (arrows, Esc = back) and Input never see it.
       e.preventDefault();
@@ -425,16 +438,21 @@ export class MenuSystem implements System {
       if (e.repeat) return;
       if (e.code === 'Escape') {
         stop();
-        this.refreshBindings('Cancelled');
+        this.refreshBindings(ui.cancelled);
         return;
       }
       if (RESERVED_KEYS.has(e.code) || !e.code) {
-        this.refreshBindings(`${keyLabel(e.code || e.key)} is reserved · press another key`);
+        this.refreshBindings(fill(ui.reserved, { key: keyLabel(e.code || e.key) }));
         return;
       }
       stop();
-      this.ctx.settings.bind(action, e.code);
-      this.refreshBindings();
+      const s = this.ctx.settings;
+      // swap only when the old key can go to the other action (not a fixed key such as Tab)
+      const before = s.binding(action);
+      const r = isBindableCode(before) ? s.bindSwap(action, e.code) : (s.bind(action, e.code), { swapped: null, oldKey: before });
+      this.refreshBindings(
+        r.swapped ? fill(ui.swapped, { key: keyLabel(e.code), other: this.ui.actions[r.swapped], old: keyLabel(r.oldKey) }) : undefined,
+      );
       row.focus({ preventScroll: true });
     };
     const stop = () => {
@@ -468,10 +486,10 @@ export class MenuSystem implements System {
       </h1>`;
   }
 
-  /** Controls strip from ui.json, with the keys the player has actually bound ("WASD" when all four are single letters). */
+  /** Controls strip from ui.json "strip", with the keys the player has actually bound ("WASD" when all four are single letters). */
   private controls(): string {
     const s = this.ctx.settings;
-    const items = this.ctx.data.ui.controls.map((c) => {
+    const items = this.ui.strip.map((c) => {
       let k: string;
       if (c.actions) {
         const labels = c.actions.map((a) => keyLabel(s.binding(a)));
@@ -594,13 +612,15 @@ export class MenuSystem implements System {
     const poll = () => {
       if (gen !== this.gen) return;
       const now = this.padButtons();
-      const pressed = (b: number) => now.has(b) && !this.padPrev.has(b);
+      // compare with the buttons held last poll: capture them before moving on
+      const prev = this.padPrev;
+      const pressed = (b: number) => now.has(b) && !prev.has(b);
       this.padPrev = now;
       if (this.capture) {
         // waiting for a keyboard key: B cancels, nothing else moves
         if (pressed(PAD_B)) {
           this.capture.stop();
-          this.refreshBindings('Cancelled');
+          this.refreshBindings(this.ui.controls.cancelled);
         }
       } else {
         if (pressed(PAD_DOWN)) this.moveFocus(1);

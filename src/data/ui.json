@@ -1,13 +1,99 @@
 {
   "title": {
+    "osd": "PLAY",
     "slogan": "“STAY BRIGHT. STAY SAFE.”",
     "press": "PRESS START",
-    "hint": "click · Enter · ✕/A · START",
-    "build": "DEMO DISC · PHASE 1 — {scene}",
-    "note": "Systems check only. Walk, look, crouch, listen.",
+    "continue": "CONTINUE",
+    "newGame": "NEW GAME",
     "tone": "Headphones on. Something here stands too still."
   },
-  "controls": [
+  "pause": {
+    "osd": "PAUSE",
+    "title": "PAUSED",
+    "objective": "OBJECTIVE",
+    "resume": "RESUME",
+    "settings": "SETTINGS",
+    "hint": "Enter select · Esc/B resume · START resume"
+  },
+  "settings": {
+    "osd": "MENU",
+    "title": "SETTINGS",
+    "hint": "◀ ▶ change · Enter select · Esc/B back",
+    "back": "BACK",
+    "defaults": "DEFAULTS",
+    "controls": "CONTROLS",
+    "controlsValue": "KEYS ▶",
+    "on": "ON",
+    "off": "OFF",
+    "rows": {
+      "sensitivity": "MOUSE SENSITIVITY",
+      "padSensitivity": "PAD SENSITIVITY",
+      "invertY": "INVERT Y",
+      "padLayout": "PAD LAYOUT",
+      "runMode": "RUN",
+      "crouchMode": "CROUCH",
+      "cameraMotion": "CAMERA MOTION",
+      "reduceFlashing": "REDUCE FLASHING",
+      "subtitles": "SUBTITLES",
+      "subtitleSize": "SUBTITLE SIZE",
+      "ps1Strength": "PS1 EFFECT",
+      "brightness": "BRIGHTNESS",
+      "master": "MASTER VOLUME",
+      "music": "MUSIC",
+      "voice": "VOICE",
+      "effects": "EFFECTS"
+    },
+    "values": {
+      "padLayout": { "standard": "STANDARD", "southpaw": "SOUTHPAW" },
+      "runMode": { "hold": "HOLD", "toggle": "TOGGLE" },
+      "crouchMode": { "toggle": "TOGGLE", "hold": "HOLD" },
+      "cameraMotion": { "0": "OFF", "0.5": "HALF", "1": "FULL" },
+      "subtitleSize": { "s": "SMALL", "m": "MEDIUM", "l": "LARGE" }
+    }
+  },
+  "controls": {
+    "osd": "MENU",
+    "title": "CONTROLS",
+    "hint": "Enter rebind · Esc/B back",
+    "back": "BACK",
+    "defaults": "DEFAULT KEYS",
+    "keyHeader": "KEY",
+    "padHeader": "PAD",
+    "layout": "PAD LAYOUT: {layout} · SETTINGS changes it",
+    "pressKey": "PRESS A KEY",
+    "waiting": "Press a key for {action} · Esc cancels",
+    "cancelled": "Cancelled",
+    "reserved": "{key} is reserved · press another key",
+    "swapped": "{key} WAS {other} — SWAPPED, NOW {old}",
+    "conflict": "! {key} is bound to {actions}",
+    "and": " and ",
+    "tabToo": "+TAB",
+    "sticks": {
+      "standard": { "move": "L STICK", "look": "R STICK" },
+      "southpaw": { "move": "R STICK", "look": "L STICK" }
+    },
+    "pad": {
+      "forward": "{move} ▲",
+      "back": "{move} ▼",
+      "left": "{move} ◀",
+      "right": "{move} ▶",
+      "run": "L3",
+      "crouch": "B ○",
+      "interact": "A ✕",
+      "phone": "Y △",
+      "suit": "X □",
+      "objective": "SELECT"
+    }
+  },
+  "hud": {
+    "objective": "OBJECTIVE",
+    "lockHint": "CLICK TO LOOK AROUND",
+    "noSignalOsd": "NO SIGNAL",
+    "noSignal": "NO SIGNAL",
+    "noSignalBody": "The graphics card dropped the picture. The game is paused where you left it and carries on when it comes back.",
+    "noSignalHint": "If it stays black, reload the page"
+  },
+  "strip": [
     { "actions": ["forward", "left", "back", "right"], "label": "move" },
     { "key": "MOUSE", "label": "look" },
     { "actions": ["run"], "label": "run" },

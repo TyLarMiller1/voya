@@ -6,10 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Least privilege: every job reads the repository and nothing more, unless it
+# says otherwise. Only the deploy job (main only) can write to Pages.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # main (push / manual run): one "pages" group, queued, never cancelled: killing
 # an in-flight Pages deploy can leave the site half-published.
@@ -21,9 +21,11 @@ concurrency:
 jobs:
   # Unit tests, then the build (typecheck + data validation: a broken JSON
   # edit fails here), then the headless-Chrome smoke test over the build.
-  # Nothing is published unless all of it passes.
+  # Nothing is published unless all of it passes. Pull requests run this job only.
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,19 +44,35 @@ jobs:
           name: test-results
           path: test-results/
           if-no-files-found: ignore
-      - uses: actions/configure-pages@v5
-        if: github.event_name != 'pull_request'
-      - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
+      # the tested build, handed to the deploy job (main only)
+      - name: Keep the tested build
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
         with:
-          path: dist
+          name: dist
+          path: dist/
+          retention-days: 1
+
+  # Publishes exactly the build the test job checked. Runs only for main
+  # (a push, or a manual run on main): never for pull requests or other branches.
   deploy:
     needs: test
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
