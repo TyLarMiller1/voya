@@ -2,27 +2,73 @@ import type { GameContext } from './Game';
 import type { GameScene } from './BaseScene';
 import { sceneLoader } from '../scenes';
 
+/** Seconds of the fade to black before a scene change, and of the fade in after it. */
+export const SCENE_FADE = { out: 0.6, in: 0.8 };
+
+export interface GoToOptions {
+  /** Spawn id in scenes.json (default "default"). */
+  spawn?: string;
+  /**
+   * Write the auto-save once the scene is up. Only player-started entries
+   * pass it (a trigger's "scene" action, New Game, a cutscene's scene cut):
+   * loading the page, the title backdrop, ?scene= and context restores never
+   * touch the save.
+   */
+  autosave?: boolean;
+  /** Checkpoint id being restarted from (a save's checkpoint); scenes read it from `entry`. */
+  checkpoint?: string;
+  /** Objective to restore (from a save) instead of the scene's own; null = none. */
+  objective?: string | null;
+  /** Entered from a save (Continue, restart at a checkpoint): SceneEntry.restored. */
+  restored?: boolean;
+  /** Seconds to fade out (default SCENE_FADE.out with a scene up, 0 from an empty screen); 0 = hard cut. */
+  fadeOut?: number;
+  /** Seconds to fade in once the scene is up (default SCENE_FADE.in); 0 = hard cut. */
+  fadeIn?: number;
+}
+
+/** How the current scene was entered (scenes read it in enter(), e.g. a chase restarting at a checkpoint). */
+export interface SceneEntry {
+  id: string;
+  spawn: string;
+  checkpoint: string | null;
+  /** True when entered from a save (Continue, restart at checkpoint). */
+  restored: boolean;
+}
+
 interface SceneRequest {
   id: string;
-  spawnId?: string;
+  opts: GoToOptions;
 }
 
 /**
  * Loads one scene at a time (each scene file is its own chunk), preloads the
- * scene's declared `assets`, runs enter/exit hooks on every system, and
- * auto-saves at scene start.
+ * scene's declared `assets`, runs enter/exit hooks on every system, fades
+ * out and in on game time (ctx.fade), and auto-saves player-started entries.
+ *
+ * Two ways in:
+ *  - goTo(id, opts): starts now. For code outside the frame's update phase
+ *    (boot, menus, Continue / New Game).
+ *  - request(id, opts): gameplay (trigger and cutscene "scene" actions, scene
+ *    code). Deferred to the end of the frame (Game calls flush()): the scene
+ *    is never exited in the middle of a trigger loop or a system update, and
+ *    from the moment a change is pending no further trigger of the old scene
+ *    fires and no system updates (changePending).
  *
  * - A goTo() that arrives while a scene is loading is not dropped: the latest
- *   one is kept and runs as soon as the current load finishes (a cutscene
- *   that ends on a scene change during a load still gets there).
+ *   one is kept and runs as soon as the current load finishes.
  * - A scene that is unknown, has no module yet, or fails to load never leaves
  *   a black screen: the error is logged, the fade is lifted, and the game
  *   falls back to scenes.json `startScene`.
  */
 export class SceneManager {
   current: GameScene | null = null;
+  /** How the current scene was entered. */
+  entry: SceneEntry | null = null;
   private loading = false;
   private pending: SceneRequest | null = null;
+  private requested: SceneRequest | null = null;
+  private requestWaiters: (() => void)[] = [];
   private busy: Promise<void> = Promise.resolve();
 
   constructor(private ctx: GameContext) {}
@@ -37,17 +83,45 @@ export class SceneManager {
   }
 
   /**
-   * Go to a scene. Resolves when the queue of requested scenes has settled
-   * (so `await goTo(a)` during another load waits for `a` too).
+   * True from the moment a scene change is requested until the next scene is
+   * up (fade-out and loading included): the old scene is finished, so Game
+   * stops updating it and TriggerSystem stops firing its triggers.
    */
-  goTo(id: string, spawnId?: string): Promise<void> {
+  get changePending(): boolean {
+    return this.requested !== null || this.loading;
+  }
+
+  /** Queue a scene change for the end of this frame (gameplay code). Resolves once that scene is up. */
+  request(id: string, opts: GoToOptions = {}): Promise<void> {
+    if (this.requested && this.requested.id !== id) console.warn(`[scenes] "${this.requested.id}" replaced by "${id}" in the same frame`);
+    this.requested = { id, opts };
+    return new Promise((r) => this.requestWaiters.push(r));
+  }
+
+  /** Start the requested change, if any. Game calls this once per frame, after the update phase. */
+  flush(): void {
+    const r = this.requested;
+    if (!r) return;
+    this.requested = null;
+    const waiters = this.requestWaiters;
+    this.requestWaiters = [];
+    void this.goTo(r.id, r.opts).then(() => waiters.forEach((w) => w()));
+  }
+
+  /**
+   * Go to a scene now. Resolves when the queue of requested scenes has
+   * settled (so `await goTo(a)` during another load waits for `a` too).
+   * The fade-in continues after it resolves.
+   */
+  goTo(id: string, opts: GoToOptions | string = {}): Promise<void> {
+    const o = typeof opts === 'string' ? { spawn: opts } : opts;
     if (this.loading) {
       if (this.pending) console.warn(`[scenes] "${this.pending.id}" replaced by "${id}" before it loaded`);
-      this.pending = { id, spawnId };
+      this.pending = { id, opts: o };
       return this.busy;
     }
     this.loading = true;
-    this.busy = this.drain({ id, spawnId });
+    this.busy = this.drain({ id, opts: o });
     return this.busy;
   }
 
@@ -56,7 +130,7 @@ export class SceneManager {
       let next: SceneRequest | null = first;
       while (next) {
         this.pending = null;
-        await this.load(next.id, next.spawnId, true);
+        await this.load(next.id, next.opts, true);
         next = this.pending;
       }
     } finally {
@@ -64,16 +138,16 @@ export class SceneManager {
     }
   }
 
-  private async load(id: string, spawnId: string | undefined, allowFallback: boolean): Promise<void> {
+  private async load(id: string, opts: GoToOptions, allowFallback: boolean): Promise<void> {
     const ctx = this.ctx;
     const start = ctx.data.scenes.startScene;
     const fallback = async (why: string): Promise<void> => {
       if (allowFallback && id !== start) {
         console.warn(`[scenes] ${why}; going to "${start}" instead`);
-        return this.load(start, undefined, false);
+        return this.load(start, {}, false);
       }
       console.warn(`[scenes] ${why}`);
-      ctx.hud.setFade(0);
+      ctx.fade.cut(0);
     };
 
     const loader = sceneLoader(ctx.data.scenes, id);
@@ -87,7 +161,9 @@ export class SceneManager {
       return fallback(why);
     }
 
-    ctx.hud.setFade(1);
+    const fadeOut = opts.fadeOut ?? (this.current ? SCENE_FADE.out : 0);
+    if (this.current && fadeOut > 0) await ctx.fade.to(1, fadeOut);
+    else ctx.fade.cut(1);
     this.exitCurrent();
     let scene: GameScene | null = null;
     try {
@@ -95,14 +171,17 @@ export class SceneManager {
       scene = new mod.default(ctx);
       if (scene.assets?.length) await ctx.assets.preload([...scene.assets]);
       await scene.load(ctx);
+      const spawn = opts.spawn ?? 'default';
       this.current = scene;
-      scene.enter(ctx, spawnId);
+      this.entry = { id, spawn, checkpoint: opts.checkpoint ?? null, restored: !!opts.restored };
+      scene.enter(ctx, spawn);
       for (const s of ctx.systems) s.onSceneEnter?.(scene, ctx);
+      if (opts.objective !== undefined) ctx.objectives.restore(opts.objective);
       ctx.events.emit('scene:enter', { id });
-      ctx.save.write(id);
+      if (opts.autosave) ctx.save.write({ scene: id, spawn: opts.spawn });
       // compile shaders up front to avoid a hitch on first view
       ctx.renderer.webgl.compile(scene.scene, ctx.activeCamera);
-      ctx.hud.setFade(0);
+      void ctx.fade.to(0, opts.fadeIn ?? SCENE_FADE.in);
     } catch (e) {
       console.error(`[scenes] could not load "${id}":`, e);
       if (scene) {
@@ -114,6 +193,7 @@ export class SceneManager {
         }
       }
       this.current = null;
+      this.entry = null;
       return fallback(`scene "${id}" failed to load`);
     }
   }
@@ -123,6 +203,7 @@ export class SceneManager {
     const old = this.current;
     if (!old) return;
     this.current = null;
+    this.entry = null;
     for (const s of ctx.systems) s.onSceneExit?.(old, ctx);
     old.exit(ctx);
     ctx.events.emit('scene:exit', { id: old.id });

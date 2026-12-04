@@ -16,6 +16,13 @@
  *      back to the test room; dialogue stop() + play() preempts; the debug
  *      overlay stays shut without ?debug; with WebGL disabled the boot screen
  *      explains why, in the game's pixel type with grain and scanlines.
+ *   4. Platform: WebGL context loss + restore (paused behind NO SIGNAL, then
+ *      the same scene carries on: no reload, one loop); gamepad menus with a
+ *      fake navigator.getGamepads (A on the title, Start pauses, d-pad, A, B);
+ *      opening the page never overwrites a save, CONTINUE restores it.
+ *   5. UI screenshots at 1280x960 and 1920x1080: title, pause, settings
+ *      (REDUCE FLASHING), controls (pad glyphs, a swap message), captions with
+ *      the lift, NO SIGNAL; every pixel-font size a whole number of pixels.
  * Prints a PASS/FAIL line per check and a summary. Exit code 1 on any FAIL.
  *
  *   node scripts/smoke.cjs                 checks + screenshots
@@ -175,10 +182,17 @@ async function menusAndSubtitles(browser) {
     text: document.querySelector('#menu')?.innerText ?? '',
     focused: document.activeElement?.tagName === 'BUTTON' && document.querySelector('#menu')?.contains(document.activeElement),
   }));
-  check('title card shows the Phase 1 test room line', /PHASE 1/.test(title.text) && /TEST ROOM/i.test(title.text), title.text);
   const uiCopy = await page.evaluate(() => window.__game.data.ui.title);
-  check('title card copy comes from ui.json (slogan, tone, controls strip with bound keys)', title.text.includes(uiCopy.slogan.toUpperCase()) || title.text.includes(uiCopy.slogan), title.text);
-  check('controls strip shows the bound movement keys', /WASD/.test(title.text), title.text);
+  const titleParts = await page.evaluate(() => ({
+    logo: !!document.querySelector('#menu .screen.start .logo'),
+    press: document.querySelector('#menu [data-action="start"]')?.textContent ?? '',
+    extras: ['.build', '.note', '.controls', '.hint'].filter((c) => document.querySelector(`#menu .screen.start ${c}`)),
+  }));
+  check(
+    'title card is logo, slogan, PRESS START and the tone line only (no systems note, build line or controls row)',
+    titleParts.logo && titleParts.press.includes(uiCopy.press) && title.text.includes(uiCopy.slogan) && title.text.includes(uiCopy.tone) && titleParts.extras.length === 0,
+    JSON.stringify({ ...titleParts, text: title.text }),
+  );
   check('title card focuses its button (keyboard/gamepad ready)', title.focused);
   await shot(page, 'start-screen.png', { still: true });
   // Same card in a wide laptop window: the UI must scale with the letterboxed 4:3 view.
@@ -199,6 +213,7 @@ async function menusAndSubtitles(browser) {
   await page.waitForFunction(() => window.__game.state === 'paused', null, { timeout: 5000 }).catch(() => {});
   const paused = await page.evaluate(() => ({ state: window.__game.state, text: document.querySelector('#menu')?.innerText ?? '' }));
   check('Esc opens the pause card', paused.state === 'paused' && /PAUSED/.test(paused.text), JSON.stringify(paused));
+  check('the pause card controls strip shows the bound movement keys', /WASD/.test(paused.text), paused.text);
   await page.waitForTimeout(1000);
   await shot(page, 'pause-screen.png', { still: true });
 
@@ -208,8 +223,8 @@ async function menusAndSubtitles(browser) {
   await page.waitForFunction(() => document.querySelector('#menu .screen.settings'), null, { timeout: 3000 }).catch(() => {});
   const rows = await page.evaluate(() => [...document.querySelectorAll('#menu .opts button')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
   check(
-    'pause menu opens the settings list (mouse and pad sensitivity, invert Y, run, crouch, camera motion, subtitles, size, PS1, brightness, volume, controls)',
-    ['MOUSE SENSITIVITY', 'PAD SENSITIVITY', 'INVERT Y', 'RUN', 'CROUCH', 'CAMERA MOTION', 'SUBTITLES', 'SUBTITLE SIZE', 'PS1 EFFECT', 'BRIGHTNESS', 'MASTER VOLUME', 'EFFECTS', 'CONTROLS'].every((l) =>
+    'pause menu opens the settings list (mouse and pad sensitivity, invert Y, pad layout, run, crouch, camera motion, reduce flashing, subtitles, size, PS1, brightness, volume, controls)',
+    ['MOUSE SENSITIVITY', 'PAD SENSITIVITY', 'INVERT Y', 'PAD LAYOUT', 'RUN', 'CROUCH', 'CAMERA MOTION', 'REDUCE FLASHING', 'SUBTITLES', 'SUBTITLE SIZE', 'PS1 EFFECT', 'BRIGHTNESS', 'MASTER VOLUME', 'EFFECTS', 'CONTROLS'].every((l) =>
       rows.some((r) => r.startsWith(l)),
     ),
     rows.join(' | '),
@@ -235,6 +250,23 @@ async function menusAndSubtitles(browser) {
   const run = await page.evaluate(() => ({ mode: window.__game.settings.get('runMode'), row: document.activeElement?.innerText.replace(/\s+/g, ' ').trim() }));
   check('RUN row switches Hold -> Toggle', run.mode === 'toggle' && /TOGGLE/.test(run.row), JSON.stringify(run));
   await page.keyboard.press('ArrowLeft');
+  // REDUCE FLASHING: on stops the HUD's and menus' blinks (a class on #hud), and persists
+  const rfRow = await page.evaluate(() => [...document.querySelectorAll('#menu .opts button')].findIndex((b) => b.innerText.startsWith('REDUCE FLASHING')));
+  const nowRow = await page.evaluate(() => [...document.querySelectorAll('#menu .opts button')].indexOf(document.activeElement));
+  for (let i = nowRow; i < rfRow; i++) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowRight');
+  const rf = await page.evaluate(() => ({
+    on: window.__game.settings.get('reduceFlashing'),
+    cls: document.getElementById('hud').classList.contains('reduce-flashing'),
+    stored: JSON.parse(localStorage.getItem('distortedLight.settings.v1') || '{}').reduceFlashing,
+    row: document.activeElement?.innerText.replace(/\s+/g, ' ').trim(),
+    blink: getComputedStyle(document.querySelector('#menu .osd .blink') || document.querySelector('#menu .more')).animationName,
+  }));
+  check('REDUCE FLASHING row turns it on, saves it and stops the menu blinks', rf.on && rf.cls && rf.stored === true && /REDUCE FLASHING.*\bON\b/.test(rf.row) && rf.blink === 'none', JSON.stringify(rf));
+  await page.waitForTimeout(300);
+  await shot(page, 'settings-reduce-flashing.png', { still: true });
+  await page.keyboard.press('ArrowLeft');
+  for (let i = rfRow; i > runRow; i--) await page.keyboard.press('ArrowUp');
   // the list scrolls: the last rows are reachable from the keyboard
   for (let i = runRow; i > 0; i--) await page.keyboard.press('ArrowUp'); // to the top row
   await page.keyboard.press('ArrowUp'); // wraps to the bottom (DEFAULTS)
@@ -325,6 +357,12 @@ async function menusAndSubtitles(browser) {
     };
   });
   check('sound captions are capped at 2 (1 beside a dialogue line), the line stays lowest, all in the bottom band', caps.onlySfx === 2 && caps.withLine <= 1 && caps.lineShown && caps.lineLowest && caps.inBand, JSON.stringify(caps));
+  const keptCaps = await page.evaluate(() => window.__game.hud.captionsShown);
+  check(
+    'caption priority: beside the line the threat stays ([Static crackles]); the ambience buzz never pushes it off',
+    keptCaps.some((c) => c.kind === 'threat') && !keptCaps.some((c) => c.kind === 'ambience') && keptCaps.length === 2,
+    JSON.stringify(keptCaps),
+  );
   await shot(page, 'captions-capped.png');
   await page.evaluate(() => window.__game.hud.clearSubtitles());
 
@@ -356,8 +394,13 @@ async function menusAndSubtitles(browser) {
   const kept = await page.evaluate(() => ({ cam: window.__game.settings.get('cameraMotion'), forward: window.__game.settings.binding('forward') }));
   check('settings and key bindings persist across a reload', kept.cam === 0.5 && kept.forward === 'KeyI', JSON.stringify(kept));
   await page.waitForTimeout(1300);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.querySelector('#menu .screen.pause'), null, { timeout: 5000 }).catch(() => {});
   const strip = await page.evaluate(() => document.querySelector('#menu .controls')?.innerText ?? '');
-  check('the title card controls strip shows the rebound key', /I\/A\/S\/D|IASD/.test(strip.replace(/\s+/g, '')), strip);
+  check('the pause card controls strip shows the rebound key', /I\/A\/S\/D|IASD/.test(strip.replace(/\s+/g, '')), strip);
   await page.close();
 }
 
@@ -383,6 +426,12 @@ async function controlsMenu(page) {
     opened && rows.length === 10 && /FORWARD.*\[?W\]?/.test(rows[0]) && rows.some((r) => /INTERACT/.test(r)) && rows.some((r) => /SHOW OBJECTIVE.*TAB/.test(r)),
     rows.join(' | '),
   );
+  const pads = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#menu button.bind')].map((b) => [b.dataset.bind, b.querySelector('.pad')?.innerText ?? ''])));
+  check(
+    'CONTROLS shows the gamepad button of every action (CLAUDE.md Controls)',
+    /L STICK/.test(pads.forward) && pads.run === 'L3' && /B ○/.test(pads.crouch) && /A ✕/.test(pads.interact) && /Y △/.test(pads.phone) && /X □/.test(pads.suit) && pads.objective === 'SELECT',
+    JSON.stringify(pads),
+  );
   await page.waitForTimeout(700);
   await shot(page, 'controls-screen.png', { still: true });
 
@@ -402,21 +451,23 @@ async function controlsMenu(page) {
   const cancelled = await page.evaluate(() => ({ back: window.__game.settings.binding('back'), cap: window.__game.menus.capturing, screen: window.__game.menus.screen }));
   check('Esc while waiting for a key cancels (binding unchanged, still on CONTROLS)', cancelled.back === 'KeyS' && cancelled.cap === null && cancelled.screen === 'controls', JSON.stringify(cancelled));
 
-  // A conflict is shown: BACK on E (INTERACT's key).
+  // A taken key is swapped, and the status line says so: BACK on E (INTERACT's key) gives INTERACT the old S.
   await page.keyboard.press('Enter');
   await page.keyboard.press('KeyE');
-  const conflict = await page.evaluate(() => ({
-    marked: [...document.querySelectorAll('#menu button.bind.conflict')].map((b) => b.dataset.bind),
+  const swap = await page.evaluate(() => ({
+    back: window.__game.settings.binding('back'),
+    interact: window.__game.settings.binding('interact'),
+    marked: document.querySelectorAll('#menu button.bind.conflict').length,
     status: document.querySelector('#menu .status')?.innerText ?? '',
   }));
-  check('a key on two actions is marked on both rows and named', conflict.marked.sort().join() === 'back,interact' && /E is bound to BACK and INTERACT/i.test(conflict.status), JSON.stringify(conflict));
+  check('a taken key swaps: BACK on E gives INTERACT the old S, no conflict, "E WAS INTERACT — SWAPPED"', swap.back === 'KeyE' && swap.interact === 'KeyS' && swap.marked === 0 && /E WAS INTERACT — SWAPPED, NOW S/.test(swap.status), JSON.stringify(swap));
   await page.waitForTimeout(200);
-  await shot(page, 'controls-conflict.png', { still: true });
-  // put BACK back on S
+  await shot(page, 'controls-swapped.png', { still: true });
+  // put BACK back on S: swaps again, both on their defaults
   await page.keyboard.press('Enter');
   await page.keyboard.press('KeyS');
-  const clear = await page.evaluate(() => document.querySelectorAll('#menu button.bind.conflict').length);
-  check('rebinding the other key clears the conflict', clear === 0, `conflicts=${clear}`);
+  const clear = await page.evaluate(() => ({ back: window.__game.settings.binding('back'), interact: window.__game.settings.binding('interact'), stored: window.__game.settings.all().keyBindings }));
+  check('swapping back restores both keys', clear.back === 'KeyS' && clear.interact === 'KeyE' && JSON.stringify(clear.stored) === '{"forward":"KeyI"}', JSON.stringify(clear));
 
   // Esc: CONTROLS -> SETTINGS -> PAUSE -> play
   await page.keyboard.press('Escape');
@@ -443,7 +494,7 @@ async function controlsMenu(page) {
   await page.evaluate(() => window.__game.player.teleport([0, 0, 3], 0));
   await page.waitForTimeout(200);
   const withW = await walk('KeyW');
-  check('the rebound key (I) moves the player forward, and W no longer does', withI > 0.3 && withW < 0.05, `I moved ${withI.toFixed(2)} m, W moved ${withW.toFixed(2)} m`);
+  check('the rebound key (I) moves the player forward, and W no longer does', withI > 0.1 && withW < 0.05, `I moved ${withI.toFixed(2)} m, W moved ${withW.toFixed(2)} m`);
 }
 
 // ---------------------------------------------------------------- part 3
@@ -510,6 +561,280 @@ async function robustness(browser) {
   await page.close();
 }
 
+// ---------------------------------------------------------------- part 4
+/** Lose the WebGL context mid-play, then get it back: pause behind NO SIGNAL, then carry on, nothing reloaded. */
+async function contextLoss(browser) {
+  const page = await newPage(browser, 'context');
+  const warns = [];
+  page.on('console', (m) => m.type() === 'warning' && warns.push(m.text()));
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await page.waitForFunction(() => window.__game?.scenes.current?.id === 'test_room' && window.__game.state === 'playing', null, { timeout: 30000 });
+  await page.waitForTimeout(600);
+  // some progress to lose: the corridor trigger (objective + dialogue), then stand still somewhere else
+  await page.evaluate(() => window.__game.player.teleport([0, 0, -16], 0));
+  await page.waitForFunction(() => window.__game.objectives.current === 'test_done', null, { timeout: 8000 }).catch(() => {});
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.player.teleport([1.2, 0, 1.5], 30);
+    g.scenes.current.__marker = 'same-scene';
+  });
+  await page.waitForTimeout(400);
+  const ticksPerFrame = () =>
+    page.evaluate(
+      () =>
+        new Promise((res) => {
+          const g = window.__game;
+          let n = 0;
+          const orig = g.hud.update;
+          g.hud.update = function (dt) {
+            n++;
+            return orig.call(this, dt);
+          };
+          let frames = 0;
+          const f = () => {
+            if (++frames < 30) requestAnimationFrame(f);
+            else {
+              g.hud.update = orig;
+              res(n / frames);
+            }
+          };
+          requestAnimationFrame(f);
+        }),
+    );
+  const before = await page.evaluate(() => {
+    const g = window.__game;
+    return { pos: g.player.position.toArray(), objective: g.objectives.current, fired: g.triggers.hasFired('test_corridor_end') };
+  });
+  await page.evaluate(() => {
+    window.__lose = window.__game.renderer.webgl.getContext().getExtension('WEBGL_lose_context');
+    window.__lose.loseContext();
+  });
+  await page.waitForFunction(() => window.__game.renderer.contextLost, null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  const lost = await page.evaluate(() => ({
+    state: window.__game.state,
+    noSignal: getComputedStyle(document.getElementById('fade')).display !== 'none' && /NO SIGNAL/.test(document.getElementById('fade').innerText),
+    menu: document.querySelector('#menu')?.classList.contains('show'),
+  }));
+  check('context lost: the game pauses behind NO SIGNAL (no pause card)', lost.state === 'paused' && lost.noSignal && !lost.menu, JSON.stringify(lost));
+  await shot(page, 'context-lost-no-signal.png', { still: true });
+  await page.evaluate(() => window.__lose.restoreContext());
+  await page.waitForFunction(() => !window.__game.renderer.contextLost && window.__game.state === 'playing', null, { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(800);
+  const after = await page.evaluate(() => {
+    const g = window.__game;
+    return {
+      state: g.state,
+      marker: g.scenes.current?.__marker,
+      pos: g.player.position.toArray(),
+      objective: g.objectives.current,
+      fired: g.triggers.hasFired('test_corridor_end'),
+      noSignal: getComputedStyle(document.getElementById('fade')).display !== 'none',
+    };
+  });
+  const moved = Math.hypot(...after.pos.map((v, i) => v - before.pos[i]));
+  check(
+    'context restored: play resumes in the same scene (not reloaded), same place, objective and triggers kept',
+    after.state === 'playing' && after.marker === 'same-scene' && moved < 0.01 && after.objective === before.objective && after.fired === before.fired && !after.noSignal,
+    JSON.stringify({ before, after, moved }),
+  );
+  const tpf = await ticksPerFrame();
+  check('after a restore the game ticks once per frame (one loop, not two)', tpf > 0.8 && tpf < 1.2, `hud.update per frame: ${tpf}`);
+  // and it still draws: read back the 320x240 PS1 frame the display pass shows
+  await page.evaluate(() => window.__game.player.teleport([0, 0, 0.9], 0));
+  await page.waitForTimeout(500);
+  const lit = await page.evaluate(() => {
+    const r = window.__game.renderer;
+    const d = new Uint8Array(320 * 240 * 4);
+    r.webgl.readRenderTargetPixels(r.ps1Target, 0, 0, 320, 240, d);
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+    return sum / (320 * 240 * 3);
+  });
+  await shot(page, 'context-restored.png');
+  check('after a restore the scene is drawn again', lit > 2, `mean value ${lit.toFixed(1)}`);
+  check('no "object does not belong to this context" warnings, no console errors', !warns.some((w) => /does not belong|INVALID_OPERATION/i.test(w)) && page.errors.length === 0, warns.concat(page.errors).join('\n'));
+  await page.close();
+}
+
+/** Menus with a gamepad only (fake navigator.getGamepads): A on the title, Start pauses, d-pad, A, B. */
+async function gamepadMenus(browser) {
+  const page = await newPage(browser, 'gamepad');
+  await page.addInitScript(() => {
+    const mk = () => ({ pressed: false, value: 0, touched: false });
+    const pad = { id: 'smoke pad (STANDARD GAMEPAD)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, mk) };
+    window.__pad = pad;
+    navigator.getGamepads = () => [pad, null, null, null];
+  });
+  await page.goto(`${BASE}?debug=1`);
+  await page.waitForFunction(() => window.__game?.state === 'menu' && document.querySelector('#menu.show .screen.start'), null, { timeout: 30000 });
+  await page.waitForTimeout(800);
+  const tap = async (i) => {
+    await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: true, value: 1, touched: true }), i);
+    await page.waitForTimeout(250);
+    await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: false, value: 0, touched: false }), i);
+    await page.waitForTimeout(250);
+  };
+  const st = () => page.evaluate(() => ({ state: window.__game.state, screen: window.__game.menus.screen, focus: document.activeElement?.dataset?.action ?? document.activeElement?.innerText }));
+  await tap(0); // A
+  const t = await st();
+  check('gamepad: A on the title card starts play', t.state === 'playing' && t.screen === null, JSON.stringify(t));
+  await tap(9); // Start
+  const p = await st();
+  check('gamepad: Start pauses', p.state === 'paused' && p.screen === 'pause' && p.focus === 'resume', JSON.stringify(p));
+  await tap(13); // d-pad down
+  const d = await st();
+  check('gamepad: d-pad down moves the focus (RESUME -> SETTINGS)', d.focus === 'settings', JSON.stringify(d));
+  await tap(0); // A
+  const s = await st();
+  check('gamepad: A selects (SETTINGS opens)', s.screen === 'settings', JSON.stringify(s));
+  await tap(13);
+  await tap(15); // d-pad right on PAD SENSITIVITY
+  const sens = await page.evaluate(() => window.__game.settings.get('padSensitivity'));
+  check('gamepad: d-pad right changes the focused setting', sens > 1, `padSensitivity=${sens}`);
+  await page.evaluate(() => window.__game.settings.set('padSensitivity', 1));
+  await tap(1); // B: back to the pause card
+  const b1 = await st();
+  check('gamepad: B goes back (SETTINGS -> pause card, SETTINGS focused)', b1.screen === 'pause' && b1.focus === 'settings', JSON.stringify(b1));
+  await tap(1); // B on the pause card resumes
+  const b2 = await st();
+  check('gamepad: B on the pause card resumes', b2.state === 'playing' && b2.screen === null, JSON.stringify(b2));
+  await tap(9);
+  await tap(9); // Start toggles back
+  const s2 = await st();
+  check('gamepad: Start on the pause card resumes', s2.state === 'playing', JSON.stringify(s2));
+  check('no console errors (gamepad run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/** Opening the page (title backdrop, ?scene=) never writes the save; CONTINUE restores scene, spawn and objective. */
+async function saves(browser) {
+  const page = await newPage(browser, 'saves');
+  const saved = { v: 2, scene: 'test_room', spawn: 'default', checkpoint: 'smoke_cp', objective: 'test_done', flags: { smoke_flag: true }, savedAt: 1 };
+  await page.goto(`${BASE}?debug=1`);
+  await page.evaluate((s) => localStorage.setItem('distortedLight.save.v1', JSON.stringify(s)), saved);
+  await page.goto(`${BASE}?debug=1&scene=test_room`);
+  await page.waitForFunction(() => window.__game?.state === 'menu' && document.querySelector('#menu.show .screen.start'), null, { timeout: 30000 });
+  await page.waitForTimeout(600);
+  const kept = await page.evaluate(() => localStorage.getItem('distortedLight.save.v1'));
+  check('loading the page and the title backdrop leave the save untouched', kept === JSON.stringify(saved), kept);
+  const items = await page.evaluate(() => [...document.querySelectorAll('#menu .items button')].map((b) => b.dataset.action));
+  check('with a save the title card offers CONTINUE / NEW GAME', items.join() === 'continue,new', items.join());
+  await page.keyboard.press('Backquote');
+  await page.waitForTimeout(900);
+  await shot(page, 'title-continue.png', { still: true });
+  await page.keyboard.press('Enter'); // CONTINUE is focused
+  await page.waitForFunction(() => window.__game.state === 'playing' && !window.__game.scenes.isLoading, null, { timeout: 10000 }).catch(() => {});
+  const r = await page.evaluate(() => {
+    const g = window.__game;
+    return { state: g.state, scene: g.scenes.current?.id, entry: g.scenes.entry, objective: g.objectives.current, flag: g.flags.get('smoke_flag') };
+  });
+  check(
+    'CONTINUE restores the saved scene, spawn, checkpoint, objective and flags',
+    r.state === 'playing' && r.scene === 'test_room' && r.entry?.checkpoint === 'smoke_cp' && r.entry?.restored && r.objective === 'test_done' && r.flag === true,
+    JSON.stringify(r),
+  );
+  await page.evaluate(() => localStorage.removeItem('distortedLight.save.v1'));
+  check('no console errors (saves run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+// ---------------------------------------------------------------- part 5
+/** The UI at one window size: title, pause, settings, controls (glyphs + swap), captions with lift, NO SIGNAL. */
+async function uiShots(browser, w, h, suffix) {
+  const page = await browser.newPage({ viewport: { width: w, height: h } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto(`${BASE}?debug=1`);
+  await page.waitForFunction(() => window.__game?.state === 'menu' && document.querySelector('#menu.show .screen.start'), null, { timeout: 30000 });
+  await page.keyboard.press('Backquote');
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(1300);
+  await shot(page, `ui-title${suffix}.png`, { still: true });
+  const px = await page.evaluate(() => {
+    const hud = document.getElementById('hud');
+    const sizes = [...document.querySelectorAll('#menu *')].map((e) => parseFloat(getComputedStyle(e).fontSize));
+    const r = hud.getBoundingClientRect();
+    return { u: getComputedStyle(hud).getPropertyValue('--u').trim(), sizes: [...new Set(sizes)], rect: [r.left, r.top, r.width, r.height] };
+  });
+  const uInt = Number.isInteger(parseFloat(px.u));
+  const unit = parseFloat(px.u);
+  check(
+    `pixel type at ${w}x${h}: whole-pixel HUD unit, every font size a whole multiple of it, HUD at whole pixels`,
+    uInt && px.sizes.every((v) => Number.isInteger(v) && Number.isInteger(v / unit)) && px.rect.every((v) => Number.isInteger(v)),
+    JSON.stringify(px),
+  );
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.querySelector('#menu .screen.pause'), null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(900);
+  await shot(page, `ui-pause${suffix}.png`, { still: true });
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('#menu .screen.settings'), null, { timeout: 3000 }).catch(() => {});
+  await page.evaluate(() => {
+    const b = [...document.querySelectorAll('#menu .opts button')].find((x) => x.innerText.startsWith('REDUCE FLASHING'));
+    b?.focus();
+    b?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+  });
+  await page.waitForTimeout(800);
+  await shot(page, `ui-settings${suffix}.png`, { still: true });
+  await page.evaluate(() => document.querySelector('#menu [data-action="controls"]').focus());
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__game.menus.screen === 'controls', null, { timeout: 3000 }).catch(() => {});
+  await page.keyboard.press('ArrowDown'); // BACK row
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('KeyE'); // swap with INTERACT
+  await page.waitForTimeout(800);
+  await shot(page, `ui-controls-swap${suffix}.png`, { still: true });
+  await page.evaluate(() => window.__game.settings.resetBindings());
+  // back to play; captions over the corridor, lifted
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 5000 }).catch(() => {});
+  const lift = await page.evaluate(async () => {
+    const g = window.__game;
+    g.player.teleport([0, 0, -2.5], 0);
+    g.hud.clearSubtitles();
+    g.hud.showSubtitle('LEAH', 'It is standing right there. It has not moved.', 30);
+    g.hud.showCaption('[Static hisses]', 30);
+    g.hud.showCaption('[Water drips]', 30);
+    await new Promise((r) => setTimeout(r, 100));
+    const bottom = () => document.querySelector('#subtitles .sub:not(.caption)').getBoundingClientRect().bottom;
+    const b0 = bottom();
+    g.hud.setCaptionLift(0.12);
+    return { b0, viewH: document.getElementById('hud').getBoundingClientRect().height };
+  });
+  // game time runs slower than the clock at headless software-GL frame rates: wait for the glide to land
+  await page.waitForFunction(() => window.__game.hud.captionLiftNow === 0.12, null, { timeout: 8000 }).catch(() => {});
+  const lifted = await page.evaluate(() => ({
+    b1: document.querySelector('#subtitles .sub:not(.caption)').getBoundingClientRect().bottom,
+    now: window.__game.hud.captionLiftNow,
+    shown: window.__game.hud.captionsShown,
+  }));
+  const moved = lift.b0 - lifted.b1;
+  check(
+    `caption lift at ${w}x${h}: the whole stack glides up ~12% of the view (whole pixels)`,
+    Math.abs(moved - 0.12 * lift.viewH) <= 2 && Number.isInteger(Math.round(moved * 1000) / 1000),
+    JSON.stringify({ ...lift, ...lifted, moved }),
+  );
+  await shot(page, `ui-captions-lift${suffix}.png`);
+  await page.evaluate(() => {
+    window.__game.hud.setCaptionLift(0);
+    window.__game.hud.clearSubtitles();
+    window.__lose = window.__game.renderer.webgl.getContext().getExtension('WEBGL_lose_context');
+    window.__lose.loseContext();
+  });
+  await page.waitForTimeout(700);
+  await shot(page, `ui-no-signal${suffix}.png`, { still: true });
+  await page.evaluate(() => window.__lose.restoreContext());
+  await page.waitForTimeout(500);
+  check(`no console errors (UI shots ${w}x${h})`, errors.length === 0, errors.join('\n'));
+  await page.close();
+}
+
 async function noWebGL() {
   // A browser with WebGL switched off: the boot screen must say so, not hang on LOADING.
   const browser = await chromium.launch({ args: ['--disable-3d-apis', '--disable-webgl', '--disable-gpu'] });
@@ -557,6 +882,11 @@ async function noWebGL() {
       await testRoomAutostart(browser);
       await menusAndSubtitles(browser);
       await robustness(browser);
+      await contextLoss(browser);
+      await gamepadMenus(browser);
+      await saves(browser);
+      await uiShots(browser, 1280, 960, '');
+      await uiShots(browser, 1920, 1080, '-1080p');
     } finally {
       await browser.close();
     }

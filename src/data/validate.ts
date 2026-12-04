@@ -12,6 +12,7 @@ import type {
   UiText,
   BindableActionId,
 } from './schema';
+import { SETTING_ROWS } from '../menus/settingRows.js';
 
 
 /** Every scare in the library; the Record type makes the compiler insist the list matches ScareId. */
@@ -53,6 +54,147 @@ const EXTENSIONS: Record<string, RegExp> = {
 };
 /** `<scene>_<nnn>_<speaker>`, e.g. 1_3_010_peter. */
 const LINE_ID = /^(.+)_(\d{3})_([a-z0-9]+)$/;
+const PRIORITIES = new Set(['threat', 'info', 'ambience']);
+
+/**
+ * Every key each kind of JSON object may have. A key not listed here is an
+ * error ("waitfor" for "waitFor" would otherwise be silently ignored). Adding
+ * a field to the data means adding it to schema.ts and here.
+ */
+export const KNOWN_KEYS = {
+  manifest: ['version', 'basePath', 'assets'],
+  asset: ['type', 'src', 'bus', 'loop', 'scale', 'placeholder'],
+  placeholder: {
+    texture: ['pattern', 'size', 'colors'],
+    model: ['shape', 'size', 'height', 'color'],
+    audio: ['kind', 'wave', 'freq', 'duration', 'decay', 'lowpass', 'highpass', 'freqEnd', 'lfoRate', 'lfoDepth'],
+    image: ['text'],
+  } as Record<string, string[]>,
+  dialogue: ['version', 'speakers', 'sequences'],
+  speaker: ['name'],
+  sequence: ['scene', 'phoneCall', 'lockInput', 'lines'],
+  phoneCall: ['caller', 'ring'],
+  line: ['id', 'type', 'speaker', 'text', 'direction', 'voice', 'sound', 'delivery', 'phone', 'waitFor', 'delay', 'duration', 'if', 'choices'],
+  waitFor: ['trigger', 'event', 'flag', 'timeout'],
+  choice: ['id', 'text', 'setFlags', 'goto'],
+  scenes: ['startScene', 'order', 'scenes'],
+  scene: ['title', 'module', 'next', 'environment', 'suit', 'spawns', 'objective', 'triggers', 'interactables', 'lightZones'],
+  environment: ['background', 'fog', 'ambient'],
+  fog: ['color', 'near', 'far'],
+  ambient: ['color', 'intensity'],
+  suit: ['on', 'strength'],
+  spawn: ['pos', 'yaw'],
+  lightZone: ['pos', 'radius'],
+  trigger: {
+    box: ['id', 'shape', 'once', 'if', 'actions', 'pos', 'size', 'onExit'],
+    timer: ['id', 'shape', 'once', 'if', 'actions', 'after'],
+  } as Record<string, string[]>,
+  interactable: ['id', 'pos', 'radius', 'prompt', 'examine', 'if', 'actions'],
+  action: {
+    emit: ['event', 'payload'],
+    setFlag: ['key', 'value'],
+    objective: ['id'],
+    dialogue: ['sequence'],
+    cutscene: ['id'],
+    sound: ['asset'],
+    scene: ['id', 'spawn'],
+    checkpoint: ['id', 'spawn'],
+    scare: ['id', 'payload'],
+  } as Record<string, string[]>,
+  objectives: ['displaySeconds', 'objectives'],
+  objective: ['text'],
+  cutscenes: ['cutscenes'],
+  cutscene: ['lockInput', 'skippable', 'duration', 'events'],
+  cutsceneEvent: {
+    camera: ['mode', 'from', 'to', 'duration', 'ease'],
+    line: ['id'],
+    sequence: ['id'],
+    sound: ['asset'],
+    music: ['action', 'asset', 'duration'],
+    post: ['param', 'to', 'duration'],
+    fade: ['color', 'duration', 'to'],
+    card: ['text', 'duration'],
+    actor: ['id', 'action', 'pos', 'pose'],
+    flag: ['key', 'value'],
+    emit: ['event', 'payload'],
+    scene: ['id', 'spawn'],
+  } as Record<string, string[]>,
+  cameraShot: ['pos', 'lookAt', 'fov'],
+  subtitles: ['maxCharsPerLine', 'showSpeakerNames', 'sizes', 'captions'],
+  caption: ['text', 'seconds', 'oncePerScene', 'priority'],
+  link: ['label', 'url'],
+};
+
+/**
+ * ui.json: every string of every section, with the {placeholders} each may
+ * use. settings.rows / settings.values / controls.sticks / controls.pad /
+ * strip / actions are checked on their own.
+ */
+const UI_STRINGS: Record<string, Record<string, string[]>> = {
+  title: { osd: [], slogan: [], press: [], continue: [], newGame: [], tone: [] },
+  pause: { osd: [], title: [], objective: [], resume: [], settings: [], hint: [] },
+  settings: { osd: [], title: [], hint: [], back: [], defaults: [], controls: [], controlsValue: [], on: [], off: [] },
+  controls: {
+    osd: [],
+    title: [],
+    hint: [],
+    back: [],
+    defaults: [],
+    keyHeader: [],
+    padHeader: [],
+    layout: ['layout'],
+    pressKey: [],
+    waiting: ['action'],
+    cancelled: [],
+    reserved: ['key'],
+    swapped: ['key', 'other', 'old'],
+    conflict: ['key', 'actions'],
+    and: [],
+    tabToo: [],
+  },
+  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [] },
+};
+const UI_EXTRA: Record<string, string[]> = { settings: ['rows', 'values'], controls: ['sticks', 'pad'] };
+const PAD_LAYOUTS = ['standard', 'southpaw'];
+
+/** Closest known key, for "did you mean". */
+function suggest(key: string, allowed: readonly string[]): string {
+  const lower = key.toLowerCase();
+  let best = '';
+  let bestD = 3;
+  for (const a of allowed) {
+    if (a.toLowerCase() === lower) return ` (did you mean "${a}"?)`;
+    const d = editDistance(lower, a.toLowerCase());
+    if (d < bestD) {
+      bestD = d;
+      best = a;
+    }
+  }
+  return best ? ` (did you mean "${best}"?)` : ` (known keys: ${allowed.join(', ')})`;
+}
+
+function editDistance(a: string, b: string): number {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return row[b.length];
+}
+
+/** Report keys of `obj` that are not in `allowed`. */
+function unknownKeys(obj: unknown, allowed: readonly string[] | undefined, where: string, report: (m: string) => void): void {
+  if (!allowed || !obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+  for (const k of Object.keys(obj)) if (!allowed.includes(k)) report(`${where}: unknown key "${k}"${suggest(k, allowed)}`);
+}
+
+/** {placeholders} in a string. */
+const placeholders = (s: string): string[] => (s.match(/\{[^}]*\}/g) ?? []).map((b) => b.slice(1, -1));
 
 /**
  * Cross-reference checks across the JSON files in /src/data. Catches the
@@ -83,7 +225,11 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
   const assetOfType = (id: string, type: string) => d.assets.assets[id]?.type === type;
 
   // ---------------------------------------------------------------- assets
+  unknownKeys(d.assets, KNOWN_KEYS.manifest, 'assets', err);
   for (const [id, a] of Object.entries(d.assets.assets)) {
+    unknownKeys(a, KNOWN_KEYS.asset, `assets ${id}`, err);
+    // placeholder parameters grow with the generators: a stray key is a warning, not a build failure
+    if ('placeholder' in a && a.placeholder) unknownKeys(a.placeholder, KNOWN_KEYS.placeholder[a.type], `assets ${id} placeholder`, warn);
     if (!ASSET_TYPES.has(a.type)) {
       err(`assets ${id}: unknown type "${a.type}" (use texture, model, audio or image)`);
       continue;
@@ -100,7 +246,11 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
   }
 
   // -------------------------------------------------------------- dialogue
+  unknownKeys(d.dialogue, KNOWN_KEYS.dialogue, 'dialogue', err);
+  for (const [sp, v] of Object.entries(d.dialogue.speakers)) unknownKeys(v, KNOWN_KEYS.speaker, `dialogue speaker ${sp}`, err);
   for (const [sid, seq] of Object.entries(d.dialogue.sequences)) {
+    unknownKeys(seq, KNOWN_KEYS.sequence, `dialogue ${sid}`, err);
+    unknownKeys(seq.phoneCall, KNOWN_KEYS.phoneCall, `dialogue ${sid} phoneCall`, err);
     if (!sceneIds.has(seq.scene)) err(`dialogue ${sid}: unknown scene "${seq.scene}"`);
     if (!seq.lines?.length) err(`dialogue ${sid}: has no lines`);
     if (seq.phoneCall) {
@@ -116,6 +266,9 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
         err(`dialogue ${sid}: a line has no id`);
         continue;
       }
+      unknownKeys(line, KNOWN_KEYS.line, where, err);
+      unknownKeys(line.waitFor, KNOWN_KEYS.waitFor, `${where} waitFor`, err);
+      for (const ch of line.choices ?? []) unknownKeys(ch, KNOWN_KEYS.choice, `${where} choice ${ch.id}`, err);
       if (lineIds.has(line.id)) err(`dialogue: duplicate line id "${line.id}"`);
       lineIds.add(line.id);
       const type = line.type ?? 'line';
@@ -143,12 +296,18 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
   }
 
   // ---------------------------------------------------------------- scenes
-  const checkActions = (where: string, actions: TriggerAction[] | undefined) => {
-    for (const a of actions ?? []) {
+  const checkActions = (where: string, actions: TriggerAction[] | undefined, sceneId?: string) => {
+    const list = actions ?? [];
+    list.forEach((a, i) => {
       if (!ACTIONS.has(a.do)) {
         err(`${where}: unknown action "do": "${a.do}" (use ${[...ACTIONS].join(', ')})`);
-        continue;
+        return;
       }
+      unknownKeys(a, ['do', ...KNOWN_KEYS.action[a.do]], `${where} action "${a.do}"`, err);
+      if (a.do === 'scene' && i < list.length - 1)
+        err(`${where}: actions after "scene" never run (the scene is over): put ${list.slice(i + 1).map((x) => `"${x.do}"`).join(', ')} before it`);
+      if (a.do === 'checkpoint' && a.spawn && sceneId && !d.scenes.scenes[sceneId]?.spawns?.[a.spawn]) err(`${where}: checkpoint spawn "${a.spawn}" is not a spawn of scene ${sceneId}`);
+      if (a.do === 'checkpoint' && a.id !== undefined && (typeof a.id !== 'string' || !a.id)) err(`${where}: checkpoint "id" must be a non-empty string`);
       if (a.do === 'objective' && !objIds.has(a.id)) err(`${where}: unknown objective "${a.id}"`);
       if (a.do === 'dialogue' && !seqIds.has(a.sequence)) err(`${where}: unknown dialogue sequence "${a.sequence}"`);
       if (a.do === 'cutscene' && !cutIds.has(a.id)) err(`${where}: unknown cutscene "${a.id}"`);
@@ -159,9 +318,10 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       }
       if (a.do === 'setFlag' && !a.key) err(`${where}: setFlag without a "key"`);
       if (a.do === 'scare' && !SCARES.has(a.id)) err(`${where}: unknown scare "${a.id}" (use ${SCARE_IDS.join(', ')})`);
-    }
+    });
   };
 
+  unknownKeys(d.scenes, KNOWN_KEYS.scenes, 'scenes', err);
   if (!sceneIds.has(d.scenes.startScene)) err(`scenes: startScene "${d.scenes.startScene}" unknown`);
   const seenOrder = new Set<string>();
   for (const id of d.scenes.order) {
@@ -170,6 +330,15 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     seenOrder.add(id);
   }
   for (const [id, s] of Object.entries(d.scenes.scenes)) {
+    unknownKeys(s, KNOWN_KEYS.scene, `scene ${id}`, err);
+    if (s.environment) {
+      unknownKeys(s.environment, KNOWN_KEYS.environment, `scene ${id} environment`, err);
+      unknownKeys(s.environment.fog, KNOWN_KEYS.fog, `scene ${id} environment.fog`, err);
+      unknownKeys(s.environment.ambient, KNOWN_KEYS.ambient, `scene ${id} environment.ambient`, err);
+    }
+    unknownKeys(s.suit, KNOWN_KEYS.suit, `scene ${id} suit`, err);
+    for (const [sp, v] of Object.entries(s.spawns ?? {})) unknownKeys(v, KNOWN_KEYS.spawn, `scene ${id} spawn ${sp}`, err);
+    (s.lightZones ?? []).forEach((z, i) => unknownKeys(z, KNOWN_KEYS.lightZone, `scene ${id} lightZones[${i}]`, err));
     if (s.next && !sceneIds.has(s.next)) err(`scene ${id}: next "${s.next}" unknown`);
     if (s.next && seenOrder.has(id) && seenOrder.has(s.next)) {
       const i = d.scenes.order.indexOf(id);
@@ -187,21 +356,24 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       dupe('trigger', t.id);
       const shape = (t as { shape?: string }).shape;
       if (!shape || !TRIGGER_SHAPES.has(shape)) err(`scene ${id} trigger ${t.id}: unknown shape "${shape}" (use box or timer)`);
-      else if (t.shape === 'box') {
+      else unknownKeys(t, KNOWN_KEYS.trigger[shape], `scene ${id} trigger ${t.id}`, err);
+      if (t.shape === 'box') {
         if (!Array.isArray(t.pos) || t.pos.length !== 3) err(`scene ${id} trigger ${t.id}: box needs "pos": [x, y, z]`);
         if (!Array.isArray(t.size) || t.size.length !== 3 || t.size.some((v) => !(v > 0))) err(`scene ${id} trigger ${t.id}: size must be positive on every axis`);
       } else if (t.shape === 'timer' && !(typeof t.after === 'number' && t.after >= 0)) err(`scene ${id} trigger ${t.id}: timer needs "after": seconds (0 or more)`);
       if (!t.actions?.length) warn(`scene ${id} trigger ${t.id}: has no actions`);
       checkCondition(t.if, `scene ${id} trigger ${t.id}`, err);
-      checkActions(`scene ${id} trigger ${t.id}`, t.actions);
+      checkActions(`scene ${id} trigger ${t.id}`, t.actions, id);
+      if (t.shape === 'box' && t.onExit) checkActions(`scene ${id} trigger ${t.id} onExit`, t.onExit, id);
     }
     for (const it of s.interactables ?? []) {
       dupe('interactable', it.id);
+      unknownKeys(it, KNOWN_KEYS.interactable, `scene ${id} interactable ${it.id}`, err);
       if (!(it.radius > 0)) err(`scene ${id} interactable ${it.id}: radius must be positive`);
       if (!it.prompt?.trim()) err(`scene ${id} interactable ${it.id}: empty prompt`);
       if (it.examine && !seqIds.has(it.examine)) err(`scene ${id} interactable ${it.id}: unknown examine sequence "${it.examine}"`);
       checkCondition(it.if, `scene ${id} interactable ${it.id}`, err);
-      checkActions(`scene ${id} interactable ${it.id}`, it.actions);
+      checkActions(`scene ${id} interactable ${it.id}`, it.actions, id);
     }
   }
 
@@ -209,19 +381,28 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
   for (const m of sceneModules) if (!usedModules.has(m)) warn(`scenes: src/scenes/${m}.ts is not used by any scene ("module": "${m}")`);
 
   // ------------------------------------------------------------ objectives
+  unknownKeys(d.objectives, KNOWN_KEYS.objectives, 'objectives', err);
   for (const [id, o] of Object.entries(d.objectives.objectives)) {
+    unknownKeys(o, KNOWN_KEYS.objective, `objective ${id}`, err);
     if (!o.text?.trim()) err(`objective ${id}: empty text`);
     else if (o.text.length > 48) warn(`objective ${id}: "${o.text}" is long for a one-line objective (${o.text.length} > 48 characters)`);
   }
 
   // ------------------------------------------------------------- cutscenes
+  unknownKeys(d.cutscenes, KNOWN_KEYS.cutscenes, 'cutscenes', err);
   for (const [cid, c] of Object.entries(d.cutscenes.cutscenes)) {
+    unknownKeys(c, KNOWN_KEYS.cutscene, `cutscene ${cid}`, err);
     if (!(c.duration > 0)) err(`cutscene ${cid}: duration must be positive`);
     for (const e of c.events) {
       const where = `cutscene ${cid} event at t=${e.t}`;
       if (!CUTSCENE_EVENTS.has(e.do)) {
         err(`${where}: unknown "do": "${e.do}"`);
         continue;
+      }
+      unknownKeys(e, ['t', 'do', ...KNOWN_KEYS.cutsceneEvent[e.do]], `${where} "${e.do}"`, err);
+      if (e.do === 'camera') {
+        unknownKeys(e.from, KNOWN_KEYS.cameraShot, `${where} camera.from`, err);
+        unknownKeys(e.to, KNOWN_KEYS.cameraShot, `${where} camera.to`, err);
       }
       if (!(e.t >= 0)) err(`${where}: time must be 0 or more`);
       if (e.t > c.duration) err(`cutscene ${cid}: event "${e.do}" at t=${e.t} is after the cutscene ends (duration ${c.duration})`);
@@ -236,36 +417,22 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
   }
 
   // ------------------------------------------------------------- subtitles
-  for (const id of Object.keys(d.subtitles.captions)) if (!assetIds.has(id)) err(`subtitles: caption for unknown asset "${id}"`);
+  unknownKeys(d.subtitles, KNOWN_KEYS.subtitles, 'subtitles', err);
+  for (const [id, c] of Object.entries(d.subtitles.captions)) {
+    if (!assetIds.has(id)) err(`subtitles: caption for unknown asset "${id}"`);
+    unknownKeys(c, KNOWN_KEYS.caption, `subtitles caption ${id}`, err);
+    if (!c.text?.trim()) err(`subtitles caption ${id}: empty text`);
+    if (!(c.seconds > 0)) err(`subtitles caption ${id}: "seconds" must be positive`);
+    if (c.priority !== undefined && !PRIORITIES.has(c.priority)) err(`subtitles caption ${id}: unknown priority "${c.priority}" (use threat, info or ambience)`);
+  }
   for (const k of ['s', 'm', 'l'] as const) if (!(d.subtitles.sizes?.[k] > 0)) err(`subtitles: size "${k}" missing or not positive`);
 
   // -------------------------------------------------------------------- ui
-  const ui = d.ui;
-  if (!ui?.title) err('ui: missing "title"');
-  else {
-    for (const k of ['slogan', 'press', 'hint', 'build', 'note', 'tone'] as const) {
-      if (typeof ui.title[k] !== 'string' || !ui.title[k].trim()) err(`ui title.${k}: missing or empty`);
-    }
-    for (const k of Object.keys(ui.title)) if (!['slogan', 'press', 'hint', 'build', 'note', 'tone'].includes(k)) err(`ui title.${k}: unknown key (the title card does not use it)`);
-    const braces = (ui.title.build ?? '').match(/\{[^}]*\}/g) ?? [];
-    for (const b of braces) if (b !== '{scene}') err(`ui title.build: unknown placeholder ${b} (only {scene})`);
-  }
-  const bindable = new Set<string>(BINDABLE_ACTIONS);
-  if (!Array.isArray(ui?.controls) || !ui.controls.length) err('ui: "controls" must be a non-empty list');
-  else
-    ui.controls.forEach((c, i) => {
-      const where = `ui controls[${i}]`;
-      if (!c.label?.trim()) err(`${where}: empty label`);
-      const hasKey = typeof c.key === 'string' && c.key.trim() !== '';
-      const hasActions = Array.isArray(c.actions) && c.actions.length > 0;
-      if (hasKey === hasActions) err(`${where}: give either "actions" (bindable actions) or "key" (fixed text), not both`);
-      for (const a of c.actions ?? []) if (!bindable.has(a)) err(`${where}: unknown action "${a}" (use ${BINDABLE_ACTIONS.join(', ')})`);
-    });
-  for (const a of BINDABLE_ACTIONS) if (!ui?.actions?.[a]?.trim()) err(`ui actions.${a}: missing name for the CONTROLS screen`);
-  for (const a of Object.keys(ui?.actions ?? {})) if (!bindable.has(a)) err(`ui actions.${a}: not a bindable action`);
+  checkUi(d.ui, err);
 
   // ----------------------------------------------------------------- links
   for (const [id, l] of Object.entries(d.links ?? {})) {
+    unknownKeys(l, KNOWN_KEYS.link, `links ${id}`, err);
     if (!l.label?.trim()) err(`links ${id}: empty label`);
     if (l.url && !/^(https?:\/\/|mailto:)/.test(l.url)) err(`links ${id}: url "${l.url}" should start with https:// (or be "" to hide the button)`);
   }
@@ -273,13 +440,91 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
   return { errors, warnings };
 }
 
+/** ui.json: every string present and non-empty, no unknown keys, only the {placeholders} each string may use. */
+function checkUi(ui: UiText | undefined, err: (m: string) => void): void {
+  if (!ui || typeof ui !== 'object') {
+    err('ui: missing');
+    return;
+  }
+  const str = (v: unknown, where: string, allowed: string[]) => {
+    if (typeof v !== 'string' || !v.trim()) {
+      err(`${where}: missing or empty`);
+      return;
+    }
+    for (const p of placeholders(v)) if (!allowed.includes(p)) err(`${where}: unknown placeholder {${p}}${allowed.length ? ` (use ${allowed.map((a) => `{${a}}`).join(', ')})` : ' (this text has none)'}`);
+  };
+  const root = ui as unknown as Record<string, Record<string, unknown>>;
+  unknownKeys(ui, [...Object.keys(UI_STRINGS), 'strip', 'actions'], 'ui', err);
+  for (const [section, keys] of Object.entries(UI_STRINGS)) {
+    const sec = root[section];
+    if (!sec || typeof sec !== 'object') {
+      err(`ui: missing "${section}"`);
+      continue;
+    }
+    unknownKeys(sec, [...Object.keys(keys), ...(UI_EXTRA[section] ?? [])], `ui ${section}`, err);
+    for (const [k, allowed] of Object.entries(keys)) str(sec[k], `ui ${section}.${k}`, allowed);
+  }
+
+  // settings rows and value names (the SETTINGS card shows every row of SETTING_ROWS)
+  const rows = (ui.settings?.rows ?? {}) as Record<string, string>;
+  const values = (ui.settings?.values ?? {}) as Record<string, Record<string, string>>;
+  const rowKeys = SETTING_ROWS.map((r) => r.key as string);
+  unknownKeys(rows, rowKeys, 'ui settings.rows', err);
+  const choiceRows = SETTING_ROWS.filter((r) => r.kind === 'choice');
+  unknownKeys(values, choiceRows.map((r) => r.key), 'ui settings.values', err);
+  for (const r of SETTING_ROWS) {
+    str(rows[r.key], `ui settings.rows.${r.key}`, []);
+    if (r.kind !== 'choice') continue;
+    const names = values[r.key] ?? {};
+    unknownKeys(names, r.values.map(String), `ui settings.values.${r.key}`, err);
+    for (const v of r.values) str(names[String(v)], `ui settings.values.${r.key}.${String(v)}`, []);
+  }
+
+  // pad glyphs per action and stick names per layout
+  const c = ui.controls;
+  const sticks = (c?.sticks ?? {}) as Record<string, { move?: string; look?: string }>;
+  unknownKeys(sticks, PAD_LAYOUTS, 'ui controls.sticks', err);
+  for (const l of PAD_LAYOUTS) {
+    unknownKeys(sticks[l], ['move', 'look'], `ui controls.sticks.${l}`, err);
+    str(sticks[l]?.move, `ui controls.sticks.${l}.move`, []);
+    str(sticks[l]?.look, `ui controls.sticks.${l}.look`, []);
+  }
+  const pad = (c?.pad ?? {}) as Record<string, string>;
+  unknownKeys(pad, BINDABLE_ACTIONS, 'ui controls.pad', err);
+  for (const a of BINDABLE_ACTIONS) str(pad[a], `ui controls.pad.${a}`, ['move', 'look']);
+
+  // controls strip (pause card) and action names (CONTROLS card)
+  const bindable = new Set<string>(BINDABLE_ACTIONS);
+  if (!Array.isArray(ui.strip) || !ui.strip.length) err('ui: "strip" must be a non-empty list');
+  else
+    ui.strip.forEach((c, i) => {
+      const where = `ui strip[${i}]`;
+      unknownKeys(c, ['label', 'actions', 'key'], where, err);
+      if (!c.label?.trim()) err(`${where}: empty label`);
+      const hasKey = typeof c.key === 'string' && c.key.trim() !== '';
+      const hasActions = Array.isArray(c.actions) && c.actions.length > 0;
+      if (hasKey === hasActions) err(`${where}: give either "actions" (bindable actions) or "key" (fixed text), not both`);
+      for (const a of c.actions ?? []) if (!bindable.has(a)) err(`${where}: unknown action "${a}" (use ${BINDABLE_ACTIONS.join(', ')})`);
+    });
+  for (const a of BINDABLE_ACTIONS) if (!ui.actions?.[a]?.trim()) err(`ui actions.${a}: missing name for the CONTROLS screen`);
+  for (const a of Object.keys(ui.actions ?? {})) if (!bindable.has(a)) err(`ui actions.${a}: not a bindable action`);
+}
+
 function checkCondition(c: Condition | null | undefined, where: string, err: (m: string) => void): void {
   if (!c) return;
   if ('flag' in c) {
+    unknownKeys(c, ['flag', 'equals'], `${where} condition`, err);
     if (typeof c.flag !== 'string' || !c.flag) err(`${where}: condition with an empty flag name`);
-  } else if ('not' in c) checkCondition(c.not, where, err);
-  else if ('all' in c) c.all.forEach((x) => checkCondition(x, where, err));
-  else if ('any' in c) c.any.forEach((x) => checkCondition(x, where, err));
+  } else if ('not' in c) {
+    unknownKeys(c, ['not'], `${where} condition`, err);
+    checkCondition(c.not, where, err);
+  } else if ('all' in c) {
+    unknownKeys(c, ['all'], `${where} condition`, err);
+    c.all.forEach((x) => checkCondition(x, where, err));
+  } else if ('any' in c) {
+    unknownKeys(c, ['any'], `${where} condition`, err);
+    c.any.forEach((x) => checkCondition(x, where, err));
+  }
   else err(`${where}: condition must use "flag", "not", "all" or "any"`);
 }
 

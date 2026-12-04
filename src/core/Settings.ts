@@ -23,8 +23,17 @@ export interface SettingsData {
   padSensitivity: number;
   /** Keyboard rebinding: action -> KeyboardEvent.code. Missing entries use DEFAULT_KEY_BINDINGS. */
   keyBindings: Partial<Record<BindableAction, string>>;
-  /** Accessibility: clamp light flicker, brownouts, sweeps and static flashes. Scenes read it. */
+  /** Accessibility: clamp light flicker, brownouts, sweeps and static flashes. Scenes read it; the HUD and menus stop their blinks. */
   reduceFlashing: boolean;
+  /** Gamepad preset: 'standard' (left stick moves, right stick looks) or 'southpaw' (swapped). Input reads it. */
+  padLayout: PadLayout;
+}
+
+export type PadLayout = 'standard' | 'southpaw';
+
+/** Which stick moves and which looks, per pad preset (Input applies it; the CONTROLS card shows it). */
+export function padSticks(layout: PadLayout): { move: 'left' | 'right'; look: 'left' | 'right' } {
+  return layout === 'southpaw' ? { move: 'right', look: 'left' } : { move: 'left', look: 'right' };
 }
 
 /** Keyboard actions the player can rebind (defined with the data schema so ui.json can name them). */
@@ -139,6 +148,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   padSensitivity: 1,
   keyBindings: {},
   reduceFlashing: false,
+  padLayout: 'standard',
 };
 
 export type NumSettingKey = { [K in keyof SettingsData]: SettingsData[K] extends number ? K : never }[keyof SettingsData];
@@ -158,10 +168,11 @@ export const SETTING_RANGES: Readonly<Record<NumSettingKey, { min: number; max: 
 };
 
 /** Allowed values of every string setting. */
-export const SETTING_ENUMS: { readonly [K in 'subtitleSize' | 'runMode' | 'crouchMode']: readonly SettingsData[K][] } = {
+export const SETTING_ENUMS: { readonly [K in 'subtitleSize' | 'runMode' | 'crouchMode' | 'padLayout']: readonly SettingsData[K][] } = {
   subtitleSize: ['s', 'm', 'l'],
   runMode: ['hold', 'toggle'],
   crouchMode: ['toggle', 'hold'],
+  padLayout: ['standard', 'southpaw'],
 };
 
 const KEY = 'distortedLight.settings.v1';
@@ -261,6 +272,27 @@ export class Settings {
     if (code === null || code === DEFAULT_KEY_BINDINGS[action]) delete next[action];
     else next[action] = code;
     this.set('keyBindings', next);
+  }
+
+  /**
+   * Rebind from the CONTROLS card: `action` takes `code`, and an action that
+   * had `code` as its key takes `action`'s old key, so no action is ever left
+   * without a key (two actions never share one). Returns the action that was
+   * swapped (null if the key was free) and the old key it now has.
+   */
+  bindSwap(action: BindableAction, code: string): { swapped: BindableAction | null; oldKey: string } {
+    const oldKey = this.binding(action);
+    if (code === oldKey || (code !== DEFAULT_KEY_BINDINGS[action] && !isBindableCode(code))) return { swapped: null, oldKey };
+    const owners = this.actionsOn(code).filter((a) => a !== action);
+    const next = { ...this.data.keyBindings };
+    const put = (a: BindableAction, c: string) => {
+      if (c === DEFAULT_KEY_BINDINGS[a]) delete next[a];
+      else next[a] = c;
+    };
+    put(action, code);
+    for (const b of owners) put(b, oldKey);
+    this.set('keyBindings', next);
+    return { swapped: owners[0] ?? null, oldKey };
   }
 
   /** Every action whose key (binding()) is `code`; more than one means a conflict. */
