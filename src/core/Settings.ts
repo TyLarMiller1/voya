@@ -14,7 +14,17 @@ export interface SettingsData {
   brightness: number;
   /** Head bob / sway / roll scale: 0 (off), 0.5, 1. Accessibility. */
   cameraMotion: number;
+  /** Run: hold Shift (default) or press to toggle. */
+  runMode: 'hold' | 'toggle';
+  /** Crouch: press to toggle (default) or hold. */
+  crouchMode: 'toggle' | 'hold';
+  /** Gamepad look sensitivity, separate from the mouse. */
+  padSensitivity: number;
+  /** Keyboard rebinding: action -> KeyboardEvent.code. Missing entries use the defaults. */
+  keyBindings: Partial<Record<BindableAction, string>>;
 }
+
+export type BindableAction = 'forward' | 'back' | 'left' | 'right' | 'run' | 'crouch' | 'interact' | 'phone' | 'suit' | 'objective';
 
 export const DEFAULT_SETTINGS: SettingsData = {
   master: 0.8,
@@ -28,6 +38,10 @@ export const DEFAULT_SETTINGS: SettingsData = {
   ps1Strength: 1,
   brightness: 1,
   cameraMotion: 1,
+  runMode: 'hold',
+  crouchMode: 'toggle',
+  padSensitivity: 1,
+  keyBindings: {},
 };
 
 const KEY = 'distortedLight.settings.v1';
