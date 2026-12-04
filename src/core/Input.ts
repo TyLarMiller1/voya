@@ -29,9 +29,11 @@
  * Settings (applied live through attachSettings): keyBindings (rebinding: the
  * keyboard map comes from Settings' resolveKeyMap, which owns the default
  * keys, alternates, fixed and reserved keys), runMode 'toggle' (a key press latches running, like L3 on a
- * pad), padSensitivity (right stick only; the mouse uses `sensitivity`).
+ * pad), padSensitivity (right stick only; the mouse uses `sensitivity`),
+ * padLayout ('southpaw' swaps the sticks; the run latch stays on L3, the
+ * Run button, whichever stick moves).
  */
-import { resolveKeyMap, type BindableAction, type SettingsData } from './Settings';
+import { padSticks, resolveKeyMap, type BindableAction, type PadLayout, type SettingsData } from './Settings';
 import type { EventBus } from './EventBus';
 import type { GameEvents } from './events';
 
@@ -104,6 +106,20 @@ export class Input {
   runMode: 'hold' | 'toggle' = 'hold';
   /** Right-stick look multiplier (the mouse uses the `sensitivity` passed to getLook). */
   padSensitivity = 1;
+  /** Pad preset: 'southpaw' swaps the sticks (left looks, right moves); buttons are unchanged. */
+  get padLayout(): PadLayout {
+    return this._padLayout;
+  }
+  set padLayout(l: PadLayout) {
+    this._padLayout = l === 'southpaw' ? 'southpaw' : 'standard';
+    const s = padSticks(this._padLayout);
+    this.moveAxis = s.move === 'left' ? 0 : 2;
+    this.lookAxis = s.look === 'left' ? 0 : 2;
+  }
+  private _padLayout: PadLayout = 'standard';
+  /** First axis of the moving / looking stick (from padLayout; set once, read every poll). */
+  private moveAxis = 0;
+  private lookAxis = 2;
 
   private keyMap: Record<string, KeyAction> = resolveKeyMap(null);
   private keys = new Set<string>();
@@ -187,10 +203,11 @@ export class Input {
       if (this.runMode === 'hold') this.kbRunLatch = false;
       const ps = Number(settings.get('padSensitivity'));
       this.padSensitivity = Number.isFinite(ps) && ps > 0 ? ps : 1;
+      this.padLayout = settings.get('padLayout');
     };
     apply();
     events.on('settings:changed', ({ key }) => {
-      if (key === 'keyBindings' || key === 'runMode' || key === 'padSensitivity') apply();
+      if (key === 'keyBindings' || key === 'runMode' || key === 'padSensitivity' || key === 'padLayout') apply();
     });
   }
 
@@ -267,17 +284,20 @@ export class Input {
 
     const pads = navigator.getGamepads?.() ?? [];
     let lookMag = 0;
+    // which axes move and which look (padLayout): left stick = axes 0/1, right = 2/3
+    const mv = this.moveAxis;
+    const lk = this.lookAxis;
     for (const pad of pads) {
       if (!pad || !pad.connected) continue;
       // Non-standard pads: sticks on axes 0-3 and the face buttons are near-universal; use them best-effort.
       const t = this.tmp;
-      const mm = radial(t, pad.axes[0] ?? 0, pad.axes[1] ?? 0, STICK.moveDeadzone, STICK.outer);
+      const mm = radial(t, pad.axes[mv] ?? 0, pad.axes[mv + 1] ?? 0, STICK.moveDeadzone, STICK.outer);
       if (mm > this.padMoveMag) {
         this.padMove.x = t.x;
         this.padMove.y = -t.y;
         this.padMoveMag = mm;
       }
-      const lm = radial(t, pad.axes[2] ?? 0, pad.axes[3] ?? 0, STICK.lookDeadzone, STICK.outer);
+      const lm = radial(t, pad.axes[lk] ?? 0, pad.axes[lk + 1] ?? 0, STICK.lookDeadzone, STICK.outer);
       if (lm > lookMag) {
         // response curve on the magnitude keeps the direction exact
         const curved = Math.pow(lm, STICK.lookCurve) / lm;

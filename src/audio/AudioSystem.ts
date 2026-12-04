@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Bus, Surface } from '../data/schema';
+import type { Bus, CaptionPriority, Surface } from '../data/schema';
 import type { GameContext } from '../core/Game';
 import type { System } from '../core/types';
 import { INHALE_FRACTION } from '../player/PlayerController';
@@ -64,9 +64,9 @@ export interface ReverbParams {
  */
 export const REVERB_PRESETS = {
   /** A cluttered concrete interior (the default). */
-  room: { rt60: 0.9, wet: 0.85, early: 'room', steps: 0.27 },
+  room: { rt60: 0.9, wet: 0.85, early: 'room', steps: 0.3 },
   /** A long, narrow, hard corridor (~2 m wide): flutter, longer tail, wet steps. */
-  corridor: { rt60: 1.6, wet: 1, early: 'corridor', steps: 0.48 },
+  corridor: { rt60: 1.6, wet: 1, early: 'corridor', steps: 0.5 },
   /** A small, soft space (a bedroom, a shop's back room). */
   small: { rt60: 0.6, wet: 0.7, early: 'room', steps: 0.2 },
   /** Outdoors between buildings: no early reflections, a short faint tail. */
@@ -112,8 +112,10 @@ const ROOM_TONE_GAIN = 1;
  * put, and gameplay still peaks >= 10 dB under the limiter for the scares).
  */
 const STEP_GAIN = 0.97;
-/** Breath gain at intensity 1, before the effects volume. (0.75 -> 0.95 in round 3; -> 1.55 in round 4 with the darker, voiced synth: +3.5 dB measured.) */
-const BREATH_GAIN = 1.55;
+/** Step intensity above which loudness grows at half rate (runs, landings). Walking (~0.62) is below it. */
+const STEP_KNEE = 0.75;
+/** Breath gain at intensity 1, before the effects volume. (0.75 -> 0.95 in round 3; -> 1.75 in round 4 with the darker, voiced synth: ~+3.5 dB measured.) */
+const BREATH_GAIN = 1.75;
 /**
  * Per-surface footstep low-pass (the shoe and the floor decide how bright a
  * step is): corner = base + span * intensity^pow (max 12 kHz), jittered +-15 %.
@@ -211,6 +213,10 @@ interface Voice {
  *  - wading: a looping drag bed under water steps, following speed and stride;
  *  - room tone: a barely-there bed, cut with setRoomTone(0) for real silence.
  *
+ * Spaces: setReverb('room' | 'corridor' | 'small' | 'street') or
+ * setReverb({ rt60, wet, early?, steps? }); every preset is prebuilt.
+ * Scene hygiene: loops started without `persist` fade out on scene:exit.
+ *
  * Pause is owned by Game (menu, hidden tab, lost context all go through
  * pause()/resume()); this class does not watch the tab itself.
  */
@@ -244,16 +250,13 @@ export class AudioSystem implements System {
   private positional: Voice[] = [];
   private ctx_!: GameContext;
   private captionedThisScene = new Set<string>();
-  /** Game time (s) until which each caption id is on screen (de-dup). */
-  private captionUntil = new Map<string, number>();
-  /** Game time, seconds: advances in update() except while paused, so pause never counts. */
-  private gameTime = 0;
 
   // procedural layers
   private steps: FootstepBank;
   private lastVariant: Record<Surface, number> = { concrete: -1, wood: -1, water: -1 };
   private breathNoise: AudioBuffer;
   private breathOut: GainNode;
+  private breathIn: WaveShaperNode;
   private lastBreathPhase = 0;
   private wasWinded = false;
   private hardBreathArmed = true;
@@ -325,6 +328,11 @@ export class AudioSystem implements System {
     const breathSend = mk();
     breathSend.gain.value = BREATH_SEND;
     this.breathOut.connect(breathSend).connect(this.wetFade.sfx);
+    // a gentle soft-clip ahead of the gain: a gasp's voiced peaks are rounded
+    // (they never eat the scares' headroom), ordinary breaths pass untouched
+    this.breathIn = this.ctx.createWaveShaper();
+    this.breathIn.curve = BREATH_CLIP_CURVE;
+    this.breathIn.connect(this.breathOut);
     this.edgeTick = makeEdgeTick(this.ctx);
   }
 
@@ -419,9 +427,7 @@ export class AudioSystem implements System {
     }
   }
 
-  update(dt: number, ctx: GameContext): void {
-    // game time for caption timing: frozen while paused (Game calls this every frame, paused or not)
-    if (ctx.state !== 'paused' && dt > 0) this.gameTime += dt;
+  update(_dt: number, ctx: GameContext): void {
     const l = this.ctx.listener;
     // the camera we are seeing through: a cutscene's third-person shot pans from there, not from Leah
     const cam = ctx.activeCamera ?? ctx.player.camera;
@@ -763,7 +769,9 @@ export class AudioSystem implements System {
     // left/right feet differ a hair; every step is jittered in pitch, level and brightness
     const footBias = step.foot ? 1.015 : 0.985;
     const rate = footBias * (1 + (this.rand() * 2 - 1) * 0.05) * (step.kind === 'land' ? 0.92 : 1);
-    const gain = STEP_GAIN * Math.pow(I, 1.15) * (1 + (this.rand() * 2 - 1) * 0.12);
+    // above a brisk walk, loudness grows at half rate: a run is louder, not a slam (headroom for the scares)
+    const Ic = I <= STEP_KNEE ? I : STEP_KNEE + (I - STEP_KNEE) * 0.5;
+    const gain = STEP_GAIN * Math.pow(Ic, 1.15) * (1 + (this.rand() * 2 - 1) * 0.12);
     // crouched steps are muffled (rolled heel), running steps are bright; concrete brightest
     const sb = STEP_BRIGHT[surface];
     const bright = Math.min(12000, sb.base + sb.span * Math.pow(I, sb.pow)) * (1 + (this.rand() * 2 - 1) * 0.15);
@@ -907,28 +915,27 @@ export class AudioSystem implements System {
       this.playBuffer(asset, 'sfx', false, { volume: 0.12 + 0.88 * Math.pow(intensity, 1.1), rate, noCaption: true }, this.breathOut);
       return;
     }
-    scheduleBreath(this.ctx, this.breathOut, this.breathNoise, when, { kind, duration: dur, intensity, random: this.rand });
+    scheduleBreath(this.ctx, this.breathIn, this.breathNoise, when, { kind, duration: dur, intensity, random: this.rand });
   }
 
   // ------------------------------------------------------------------ captions
 
   /**
    * Show the caption for a sound id (subtitles.json "captions"), honouring
-   * oncePerScene and never stacking the same caption. play() calls this itself
-   * unless noCaption; scenes call it directly to caption a sound on demand.
+   * oncePerScene, with its priority (subtitles.json, or `priority` to
+   * override: a scene knows when a sound is a threat). play() calls this
+   * itself unless noCaption; scenes call it directly to caption a sound on
+   * demand. The HUD never stacks the same text twice (it extends it, on game
+   * time, so a pause never uses a caption up).
    */
-  caption(id: string): void {
+  caption(id: string, priority?: CaptionPriority): void {
     const cap = this.ctx_.data.subtitles.captions[id];
     if (!cap) return;
     if (cap.oncePerScene) {
       if (this.captionedThisScene.has(id)) return;
       this.captionedThisScene.add(id);
     }
-    // the same caption is never stacked while it is still on screen (game time: a pause doesn't use it up)
-    const now = this.gameTime;
-    if ((this.captionUntil.get(id) ?? -Infinity) > now) return;
-    this.captionUntil.set(id, now + cap.seconds);
-    this.ctx_.hud.showCaption(cap.text, cap.seconds);
+    this.ctx_.hud.showCaption(cap.text, cap.seconds, { priority: priority ?? cap.priority });
   }
 }
 
@@ -942,6 +949,21 @@ function ramp(p: AudioParam, to: number, t: number, sec: number): void {
   }
   p.linearRampToValueAtTime(to, t + sec);
 }
+
+/**
+ * Breath soft clip: y = T tanh(x / T), T = 0.25 (unity below ~0.1, a ceiling
+ * of 0.25 before BREATH_GAIN: ~-8 dBFS at most however hard she gasps).
+ */
+const BREATH_CLIP_CURVE = (() => {
+  const n = 2048;
+  const T = 0.25;
+  const c = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1;
+    c[i] = T * Math.tanh(x / T);
+  }
+  return c;
+})();
 
 /** Soft clip for the phone earpiece. */
 const PHONE_CURVE = (() => {

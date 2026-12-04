@@ -650,7 +650,7 @@ export function scheduleBreath(ctx: BaseAudioContext, dest: AudioNode, noise: Au
   // Voice: a soft glottal buzz through the same resonances. Exhales are voiced a
   // little as soon as she is working ("hh-uh"), clearly when spent; inhales only
   // catch in the throat when she is gasping.
-  const voicedAmt = inhale ? Math.max(0, I - 0.6) * 0.6 : 0.1 + 0.6 * smooth01((I - 0.15) / 0.75);
+  const voicedAmt = inhale ? Math.max(0, I - 0.6) * 0.4 : 0.06 + 0.35 * smooth01((I - 0.15) / 0.75);
   let osc: OscillatorNode | null = null;
   let wob: OscillatorNode | null = null;
   if (voicedAmt > 0.001) {

@@ -1,0 +1,279 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { EventBus } from '../src/core/EventBus';
+import type { GameEvents } from '../src/core/events';
+import type { GameContext } from '../src/core/Game';
+import { synthFootstep, synthReverbIR } from '../src/audio/placeholderAudio';
+
+/**
+ * AudioSystem against a minimal fake WebAudio graph (node has no AudioContext):
+ * enough to see which sources were started/stopped and what params were set.
+ */
+class FakeParam {
+  value: number;
+  constructor(v = 0) {
+    this.value = v;
+  }
+  setValueAtTime(v: number) {
+    this.value = v;
+    return this;
+  }
+  linearRampToValueAtTime(v: number) {
+    this.value = v;
+    return this;
+  }
+  exponentialRampToValueAtTime(v: number) {
+    this.value = v;
+    return this;
+  }
+  setTargetAtTime(v: number) {
+    this.value = v;
+    return this;
+  }
+  cancelScheduledValues() {
+    return this;
+  }
+  cancelAndHoldAtTime() {
+    return this;
+  }
+}
+class FakeNode {
+  gain = new FakeParam(1);
+  frequency = new FakeParam(350);
+  Q = new FakeParam(1);
+  delayTime = new FakeParam(0);
+  pan = new FakeParam(0);
+  playbackRate = new FakeParam(1);
+  threshold = new FakeParam(0);
+  knee = new FakeParam(0);
+  ratio = new FakeParam(1);
+  attack = new FakeParam(0);
+  release = new FakeParam(0);
+  positionX = new FakeParam(0);
+  positionY = new FakeParam(0);
+  positionZ = new FakeParam(0);
+  type = '';
+  buffer: unknown = null;
+  loop = false;
+  normalize = true;
+  started = false;
+  stoppedAt: number | null = null;
+  onended: (() => void) | null = null;
+  connect<T>(n: T): T {
+    return n;
+  }
+  disconnect() {}
+  start() {
+    this.started = true;
+  }
+  stop(t = 0) {
+    this.stoppedAt = t;
+  }
+}
+const sources: FakeNode[] = [];
+class FakeAudioContext {
+  sampleRate = 8000;
+  currentTime = 0;
+  state = 'running';
+  destination = new FakeNode();
+  listener = { positionX: new FakeParam(), positionY: new FakeParam(), positionZ: new FakeParam(), forwardX: new FakeParam(), forwardY: new FakeParam(), forwardZ: new FakeParam(), upX: new FakeParam(), upY: new FakeParam(), upZ: new FakeParam() };
+  createGain = () => new FakeNode();
+  createBiquadFilter = () => new FakeNode();
+  createDelay = () => new FakeNode();
+  createConvolver = () => new FakeNode();
+  createDynamicsCompressor = () => new FakeNode();
+  createStereoPanner = () => new FakeNode();
+  createPanner = () => new FakeNode();
+  createWaveShaper = () => new FakeNode();
+  createOscillator = () => new FakeNode();
+  createBufferSource = () => {
+    const n = new FakeNode();
+    sources.push(n);
+    return n;
+  };
+  createBuffer = (ch: number, length: number, sampleRate: number) => {
+    const data = Array.from({ length: ch }, () => new Float32Array(length));
+    return { length, sampleRate, numberOfChannels: ch, duration: length / sampleRate, getChannelData: (c: number) => data[c], copyToChannel: (src: Float32Array, c: number) => data[c].set(src) };
+  };
+  resume = () => Promise.resolve();
+  suspend = () => Promise.resolve();
+}
+
+beforeEach(() => {
+  sources.length = 0;
+  vi.stubGlobal('AudioContext', FakeAudioContext);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const { AudioSystem, REVERB_PRESETS } = await import('../src/audio/AudioSystem');
+
+function rig() {
+  const events = new EventBus<GameEvents>();
+  const caps: Array<[string, unknown]> = [];
+  const buf = { duration: 2, length: 16000, sampleRate: 8000, numberOfChannels: 1, getChannelData: () => new Float32Array(16000) };
+  const ctx = {
+    events,
+    settings: { get: () => 1 },
+    assets: {
+      setAudioContext() {},
+      preload: () => Promise.resolve(),
+      has: () => false,
+      getAudio: (id: string) => (id.startsWith('missing') ? null : buf),
+      entry: (id: string) => (id === 'amb.loop' ? { type: 'audio', bus: 'sfx', loop: true } : { type: 'audio', bus: 'sfx', loop: false }),
+      isPlaceholder: () => true,
+    },
+    data: {
+      subtitles: {
+        captions: {
+          'sfx.hiss': { text: '[Static hisses]', seconds: 3, priority: 'threat' },
+          'sfx.drip': { text: '[Water drips]', seconds: 2, oncePerScene: true, priority: 'ambience' },
+        },
+      },
+    },
+    hud: { showCaption: (text: string, _s: number, o: unknown) => caps.push([text, o]) },
+  } as unknown as GameContext;
+  const a = new AudioSystem();
+  a.init(ctx);
+  return { a, events, caps, actx: a.ctx as unknown as FakeAudioContext };
+}
+
+describe('AudioSystem: scene-owned loops (ENG 6)', () => {
+  it('loops stop with a short fade on scene:exit; persist loops and one-shots carry on', () => {
+    const { a, events } = rig();
+    const n0 = sources.length;
+    a.play('amb.loop'); // a manifest loop, e.g. from a trigger's 'sound' action
+    a.play('sfx.bed', { loop: true, noCaption: true });
+    a.play('music.bridge', { loop: true, persist: true });
+    a.play('sfx.once');
+    const [manifestLoop, sceneLoop, persistent, oneShot] = sources.slice(n0);
+    expect(manifestLoop.loop && sceneLoop.loop && persistent.loop).toBe(true);
+    events.emit('scene:exit', { id: 'test_room' });
+    expect(manifestLoop.stoppedAt).not.toBeNull();
+    expect(sceneLoop.stoppedAt).not.toBeNull();
+    expect(sceneLoop.stoppedAt!).toBeGreaterThan(0.1); // faded, not cut
+    expect(sceneLoop.stoppedAt!).toBeLessThan(0.5);
+    expect(persistent.stoppedAt).toBeNull();
+    expect(oneShot.stoppedAt).toBeNull();
+  });
+
+  it('a loop the scene already stopped is left alone; stopSceneLoops can be called directly', () => {
+    const { a } = rig();
+    const n0 = sources.length;
+    const h = a.play('sfx.bed', { loop: true });
+    h.stop(2);
+    const src = sources[n0];
+    const t = src.stoppedAt;
+    a.stopSceneLoops();
+    expect(src.stoppedAt).toBe(t); // the scene's own 2 s fade wins
+  });
+});
+
+describe('AudioSystem: reverb spaces (FEEL 4)', () => {
+  it('presets set tail, return, early reflections and the footstep send; legacy {rt60, wet} still works', () => {
+    const { a } = rig();
+    expect(a.reverb).toEqual({ rt60: 0.9, wet: 1, early: 'room' });
+    a.setReverb('corridor');
+    expect(a.reverb).toEqual({ rt60: 1.6, wet: 1, early: 'corridor' });
+    const send = (a as unknown as { stepSend: FakeNode }).stepSend.gain.value;
+    expect(send).toBeCloseTo(REVERB_PRESETS.corridor.steps, 6);
+    a.setReverb({ rt60: 0.9, wet: 0.85 }); // what scenes passed before round 4
+    expect(a.reverb).toEqual({ rt60: 0.9, wet: 0.85, early: 'room' });
+    expect((a as unknown as { stepSend: FakeNode }).stepSend.gain.value).toBeCloseTo(REVERB_PRESETS.corridor.steps, 6); // unchanged
+    a.setFootstepReverb(0.4);
+    expect((a as unknown as { stepSend: FakeNode }).stepSend.gain.value).toBeCloseTo(0.4, 6);
+    a.setReverb({ rt60: 1.6, wet: 1, early: 'none', steps: 0.1 });
+    expect(a.reverb.early).toBe('none');
+    expect((a as unknown as { stepSend: FakeNode }).stepSend.gain.value).toBeCloseTo(0.1, 6);
+  });
+
+  it('every preset room is prebuilt shortly after boot (switching never builds an IR)', async () => {
+    const { a } = rig();
+    for (let i = 0; i < 100 && a.builtRooms.length < 5; i++) await new Promise((r) => setTimeout(r, 10));
+    const built = new Set(a.builtRooms);
+    for (const p of Object.values(REVERB_PRESETS)) expect(built.has(`${p.rt60}|${p.early}`)).toBe(true);
+    const before = a.builtRooms.length;
+    for (const name of Object.keys(REVERB_PRESETS) as (keyof typeof REVERB_PRESETS)[]) a.setReverb(name);
+    expect(a.builtRooms.length).toBe(before);
+  });
+
+  it('scene:exit returns to the default room and footstep send', () => {
+    const { a, events } = rig();
+    a.setReverb('corridor');
+    events.emit('scene:exit', { id: 'x' });
+    expect(a.reverb).toEqual({ rt60: 0.9, wet: 1, early: 'room' });
+    expect((a as unknown as { stepSend: FakeNode }).stepSend.gain.value).toBeCloseTo(REVERB_PRESETS.room.steps, 6);
+  });
+});
+
+describe('AudioSystem: captions', () => {
+  it('pass their priority to the HUD (threat vs ambience), oncePerScene holds until the next scene', () => {
+    const { a, events, caps } = rig();
+    a.play('sfx.hiss');
+    a.play('sfx.drip');
+    a.play('sfx.drip');
+    expect(caps).toEqual([
+      ['[Static hisses]', { priority: 'threat' }],
+      ['[Water drips]', { priority: 'ambience' }],
+    ]);
+    a.caption('sfx.drip');
+    expect(caps.length).toBe(2);
+    events.emit('scene:enter', { id: 'y' });
+    a.caption('sfx.drip', 'threat'); // a scene may promote a sound
+    expect(caps[2]).toEqual(['[Water drips]', { priority: 'threat' }]);
+    // a missing file still captions (deaf players are told) and never throws
+    expect(() => a.play('missing.sound')).not.toThrow();
+  });
+});
+
+describe('placeholder synths (round 4 targets)', () => {
+  const sr = 44100;
+  const spectrum = (x: Float32Array) => {
+    // band energy by DFT probes, 50 Hz apart up to 8 kHz
+    const out: Array<[number, number]> = [];
+    for (let f = 50; f <= 8000; f += 50) {
+      let re = 0, im = 0;
+      for (let i = 0; i < x.length; i++) {
+        re += x[i] * Math.cos((2 * Math.PI * f * i) / sr);
+        im += x[i] * Math.sin((2 * Math.PI * f * i) / sr);
+      }
+      out.push([f, re * re + im * im]);
+    }
+    return out;
+  };
+  it('concrete is a bright heel click + grit: <= 15 % of energy below 250 Hz, centroid >= 2x wood', () => {
+    let cc = 0, cw = 0, lo = 0;
+    for (const k of [1, 2, 3]) {
+      const c = spectrum(synthFootstep('concrete', sr, k));
+      const w = spectrum(synthFootstep('wood', sr, k));
+      const cen = (s: Array<[number, number]>) => s.reduce((a, [f, p]) => a + f * p, 0) / s.reduce((a, [, p]) => a + p, 0);
+      cc += cen(c) / 3;
+      cw += cen(w) / 3;
+      lo += c.filter(([f]) => f < 250).reduce((a, [, p]) => a + p, 0) / c.reduce((a, [, p]) => a + p, 0) / 3;
+    }
+    expect(lo).toBeLessThan(0.15);
+    expect(cc).toBeGreaterThan(1200);
+    expect(cc).toBeGreaterThan(2 * cw);
+  });
+
+  it('corridor IR: a flutter at the 2 m width (a reflection every ~5.8 ms, alternating sides)', () => {
+    const [l, r] = synthReverbIR(sr, { rt60: 1.6, early: 'corridor' });
+    // autocorrelation of the first 60 ms of L: a strong peak at the 2-bounce period (11.7 ms)
+    const n = Math.floor(0.06 * sr);
+    const ac = (lag: number) => {
+      let s = 0;
+      for (let i = 0; i + lag < n; i++) s += l[i] * l[i + lag];
+      return s;
+    };
+    const period = Math.round((2 / 343) * 2 * sr);
+    const peak = Math.max(ac(period - 2), ac(period - 1), ac(period), ac(period + 1), ac(period + 2));
+    const off = Math.max(ac(Math.round(period * 0.7)), ac(Math.round(period * 1.3)));
+    expect(peak).toBeGreaterThan(3 * Math.abs(off));
+    // the room IR has no such regularity, and both stay unit energy
+    let e = 0;
+    for (const v of r) e += v * v;
+    expect(e).toBeCloseTo(1, 3);
+    const [none] = synthReverbIR(sr, { rt60: 0.6, early: 'none' });
+    let early = 0;
+    for (let i = 0; i < Math.floor(0.004 * sr); i++) early += none[i] * none[i];
+    expect(early).toBeLessThan(0.01); // no discrete reflections, the tail just builds
+  });
+});
