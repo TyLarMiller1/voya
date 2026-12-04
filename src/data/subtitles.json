@@ -1,0 +1,8 @@
+{
+  "maxCharsPerLine": 42,
+  "showSpeakerNames": true,
+  "sizes": { "s": 0.8, "m": 1.0, "l": 1.3 },
+  "captions": {
+    "sfx.hum.test": { "text": "[A low electrical hum]", "seconds": 3, "oncePerScene": true }
+  }
+}

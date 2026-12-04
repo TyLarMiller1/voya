@@ -1,0 +1,5 @@
+{
+  "steam": { "label": "Wishlist on Steam", "url": "" },
+  "discord": { "label": "Join the Discord", "url": "" },
+  "updates": { "label": "Get updates", "url": "" }
+}

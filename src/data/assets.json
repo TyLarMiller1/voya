@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "basePath": "assets/",
+  "assets": {
+    "tex.concrete": { "type": "texture", "src": null, "placeholder": { "pattern": "noise", "size": 64, "colors": ["#4a4b4f", "#5e5f63"] } },
+    "tex.wood": { "type": "texture", "src": null, "placeholder": { "pattern": "planks", "size": 64, "colors": ["#5a4029", "#6e5236"] } },
+    "tex.bricks": { "type": "texture", "src": null, "placeholder": { "pattern": "bricks", "size": 64, "colors": ["#5a3a33", "#221c1b"] } },
+    "tex.checker": { "type": "texture", "src": null, "placeholder": { "pattern": "checker", "size": 64, "colors": ["#b9b2a3", "#2c2c30"] } },
+    "tex.water": { "type": "texture", "src": null, "placeholder": { "pattern": "water", "size": 64, "colors": ["#1b2a33", "#4f6a78"] } },
+    "tex.metal": { "type": "texture", "src": null, "placeholder": { "pattern": "solid", "size": 32, "colors": ["#3d4247"] } },
+
+    "model.photo": { "type": "model", "src": null, "placeholder": { "shape": "box", "size": [0.2, 0.26, 0.03], "color": "#8a7a5a" } },
+    "model.crate": { "type": "model", "src": null, "placeholder": { "shape": "box", "size": [0.8, 0.8, 0.8], "color": "#6b5a40" } },
+    "model.door": { "type": "model", "src": null, "placeholder": { "shape": "door", "size": [0.9, 2.05, 0.06], "color": "#3e3a34" } },
+    "model.figure": { "type": "model", "src": null, "scale": 1, "placeholder": { "shape": "humanoid", "height": 1.85, "color": "#2b2d33" } },
+    "model.tv": { "type": "model", "src": null, "placeholder": { "shape": "tv", "size": [0.4, 0.32, 0.32], "color": "#2a2622" } },
+
+    "sfx.footstep.concrete": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "noise", "duration": 0.09, "lowpass": 900, "decay": 0.05 } },
+    "sfx.footstep.water": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "noise", "duration": 0.2, "highpass": 1500, "decay": 0.12 } },
+    "sfx.footstep.wood": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "tone", "wave": "triangle", "freq": 110, "duration": 0.08, "decay": 0.05 } },
+    "sfx.hum.test": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "tone", "wave": "sawtooth", "freq": 60, "duration": 2, "lowpass": 300 } },
+    "music.endRock": { "type": "audio", "bus": "music", "loop": true, "src": null, "placeholder": { "kind": "tone", "wave": "sawtooth", "freq": 82.4, "duration": 4, "lowpass": 600 } },
+
+    "ui.logo": { "type": "image", "src": null, "placeholder": { "text": "DISTORTED LIGHT" } }
+  }
+}

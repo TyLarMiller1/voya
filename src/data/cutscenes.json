@@ -1,0 +1,18 @@
+{
+  "cutscenes": {
+    "test_pan": {
+      "lockInput": true,
+      "skippable": false,
+      "duration": 6,
+      "events": [
+        { "t": 0, "do": "camera", "mode": "third", "from": { "pos": [4, 2, 4], "lookAt": [0, 1, 0], "fov": 55 }, "to": { "pos": [2, 1.6, 3], "lookAt": [0, 1, 0] }, "duration": 3, "ease": "inOut" },
+        { "t": 0.5, "do": "line", "id": "test_010_leah" },
+        { "t": 2, "do": "sound", "asset": "sfx.footstep.wood" },
+        { "t": 3, "do": "camera", "mode": "first" },
+        { "t": 4, "do": "post", "param": "desaturate", "to": 1, "duration": 1.5 },
+        { "t": 5.5, "do": "fade", "color": "#000000", "duration": 0, "to": 1 },
+        { "t": 6, "do": "emit", "event": "test_pan_done" }
+      ]
+    }
+  }
+}

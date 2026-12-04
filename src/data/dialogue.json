@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "speakers": {
+    "leah": { "name": "LEAH" },
+    "peter": { "name": "PETER" }
+  },
+  "sequences": {
+    "test_hello": {
+      "scene": "test_room",
+      "lockInput": false,
+      "lines": [
+        { "id": "test_010_leah", "speaker": "leah", "text": "End of the corridor. Nothing here but *fog*." },
+        { "id": "test_020_sound", "type": "sound", "text": "[A low electrical hum]" }
+      ]
+    },
+    "test_examine_photo": {
+      "scene": "test_room",
+      "lines": [
+        { "id": "test_030_leah", "speaker": "leah", "text": "A test photo. Phase 2 makes this examinable." }
+      ]
+    }
+  }
+}

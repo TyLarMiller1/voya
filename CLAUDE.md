@@ -1,0 +1,113 @@
+# DISTORTED LIGHT — demo build brief
+
+Every Claude session working in this repository follows this file. Read it fully before changing anything.
+
+## Master prompt (from the build spec, verbatim)
+
+We're building a playable browser demo of DISTORTED LIGHT, a first-person PS1-style survival horror game. Don't build everything at once: set up the project and the core architecture described below, then wait for my phase prompts.
+
+THE GAME: Soul eaters secretly rule Earth and hunt at night. Everyone wears a "distortion suit": a boxy screen strapped to the chest and back that plays TV static, sold as protection. Leah, a grieving skeptic, loses her best friend Peter to the eaters and starts uncovering the truth. The demo covers the prologue through the moment an eater catches Leah outside her mentor Okoye's shop, then ends on a "Thanks for playing the demo" screen.
+
+SCRIPT: script.md is attached. Use scenes P.1 through 2.7 for all dialogue, word for word. Stage directions in italics describe what happens on screen.
+
+TECH:
+- Vite + TypeScript + Three.js. No game engine, no backend. Must run in desktop Chrome, Firefox and Edge.
+- Code structure: one module per system (player, rendering/PS1 effects, audio, dialogue, interaction, objectives, stealth, chase, cutscenes, menus, save) and one file per scene in /src/scenes.
+- All content (dialogue lines, subtitles, scene triggers, objective text) lives in JSON files in /src/data so I can edit it without touching code.
+- Every model, sound and music track is a placeholder at first (simple low-poly geometry, generated tones or silence) loaded through one asset manifest, /src/data/assets.json, so I can swap in real files later by changing paths only.
+
+LOOK (PS1-era horror, inspired by The Skin Stapler):
+- Render the 3D scene at a low internal resolution (320x240, scaled up with nearest-neighbor filtering, no smoothing).
+- Vertex snapping (slight polygon jitter), affine texture warping, nearest-neighbor texture filtering, 15-bit color with ordered dithering, distance fog, VHS grain and scanlines as a post effect.
+- Dark, wet, grungy city at night; flat grey tension by day.
+
+RULES:
+- First-person gameplay. Cutscenes may switch to third-person cameras.
+- The world is linear: the player walks freely, but natural-looking barriers (fences, scaffolding, rubble, barricades, locked doors) guide them. Never invisible walls.
+- Subtitles always on by default for every voice line and important sound.
+- No combat. Leah hides, runs and investigates.
+- Keep the frame rate above 60 fps on a mid-range laptop.
+
+## Look and feel: the bar every change is judged against
+
+The goal is a demo that feels like a lost 1998 PlayStation horror disc played on a CRT through a worn VHS deck: intimate, oppressive, grimy, sad. It should be unsettling before anything happens.
+
+- **Image:** chunky 320x240 pixels, visible but not noisy ordered dither in gradients, faint scanlines, grain that crawls at ~24 Hz, wobbling polygons when the camera moves, textures that swim slightly on large surfaces. Never smooth, never modern-clean, never bloom, never HD.
+- **Light:** few sources, warm sodium/tungsten against cold blue-green shadow. Pools of light separated by darkness. Fog eats distance; the far end of a corridor is a void you have to walk into. Dark but readable: the player must always be able to find the way.
+- **Palette:** desaturated, dirty. Rust, nicotine yellow, wet concrete grey, bruise blue. Bright colour is rare and therefore alarming (a TV glow, a red light).
+- **Textures:** small (64-128 px), hand-made feel, grime, stains, cracks. Repeating patterns are fine; perfect patterns are not.
+- **Suits:** a boxy screen of TV static on chest and back. Faceless figures that stand too still are the signature image.
+- **Motion and feel:** Leah is heavy and human: slow walk, short tiring run, head bob, breath. Controls are responsive but never twitchy.
+- **Sound:** silence is a tool. Hums, rain, distant sirens, footsteps that change by surface. Static rises when something is near.
+- **UI:** minimal, diegetic where possible, monospace/pixel type, subtitles legible on every background. Menus share the grain and scanlines so they feel part of the game.
+- **Horror:** dread over gore. Scares are earned by quiet; jump scares are rare (three in the demo).
+
+## Controls
+
+| Action | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Move | W A S D | Left stick |
+| Look | Mouse | Right stick |
+| Run | Shift | Left stick click |
+| Crouch / hide | C | B / Circle |
+| Interact | E | A / Cross |
+| Phone (answer, redial) | F | Y / Triangle |
+| Suit on/off (Act 2 only) | Q | X / Square |
+| Pause | Esc | Start |
+| Show objective | Tab | Select |
+
+## Scene ids (demo flow)
+
+`p1, p2, 1_1, 1_1b, 1_2, 1_3, 1_4, 1_5, 1_6, 1_7, 1_8, 2_1, 2_2, 2_3, 2_4, 2_5, 2_6, 2_7, end`, plus `test_room` for testing systems. Order and per-scene data live in `src/data/scenes.json`.
+
+## Hard rules for code
+
+- Dialogue is copied from `script.md` word for word. Never paraphrase.
+- All content in `/src/data/*.json`. Code reads it; it never hard-codes lines, objectives or trigger positions.
+- All assets go through `src/data/assets.json` with a `placeholder`. A missing file must never crash the game.
+- No invisible walls: every collider comes from a visible mesh (`BaseScene.addBox`, or a collider matching a visible model).
+- Materials only via `createPS1Material` (or `convertObjectToPS1` for loaded models). No shadow maps, at most ~4 lights per scene, no antialiasing.
+- 60 fps on a mid-range laptop: under ~150 draw calls and ~50k triangles per scene; no allocations in per-frame code.
+- `three` is pinned to an exact version: the PS1 material patch depends on its shader chunk names.
+
+## Architecture map
+
+```
+src/main.ts                 boot
+src/core/                   Game (composition root, GameContext, loop order), Loop, EventBus + events,
+                            Input (actions over keyboard/mouse/gamepad), SceneManager, BaseScene (greybox helpers),
+                            Triggers (scenes.json volumes -> actions), Collision (boxes), Settings, Flags, Debug
+src/rendering/              Renderer (320x240 target -> post pass), ps1Material (vertex snap + affine),
+                            postShader (dither, 15-bit, grain, scanlines, static, fade), proceduralTextures
+src/assets/                 AssetManager (manifest + fallbacks), placeholderModels
+src/audio/                  AudioSystem (buses, 3D, phone filter, captions), placeholderAudio
+src/player/                 PlayerController (first person)
+src/ui/                     Hud (DOM layers sized to the 4:3 view) + hud.css
+src/dialogue, interaction, objectives, cutscenes, stealth, chase, menus, save   one system each
+src/scenes/                 index.ts registry + one file per scene (testRoom.ts for now)
+src/data/                   assets, dialogue, subtitles, scenes, objectives, cutscenes, links (.json), schema.ts, validate.ts
+public/assets/              real asset files go here; reference them from assets.json by path
+```
+
+Dialogue line ids: `<scene>_<nnn>_<speaker>`, numbered in tens (`1_3_010_peter`). Voice files are named after the line id.
+
+## Commands
+
+- `npm run dev`: dev server. Add `?debug=1` for the overlay (`[` `]` change PS1 strength, backtick toggles), `?scene=<id>` to jump to a scene.
+- `npm run build`: typecheck and production build to `dist/`.
+- `npm run smoke`: after a build, runs headless Chrome over the test room, checks errors, data, movement, crouch and walls, and saves screenshots in `test-results/`.
+
+## Deploy
+
+`.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main`. Repo Settings → Pages → Source must be **GitHub Actions**.
+
+## Phase status
+
+- [x] Phase 1: project, PS1 pipeline, first-person controller, test room, asset manifest, JSON data, Pages workflow
+- [ ] Phase 2: core systems
+- [ ] Phase 3: prologue and Act 1 daytime
+- [ ] Phase 4: Act 1 nights
+- [ ] Phase 5: Act 2 investigation
+- [ ] Phase 6: Depot Nine
+- [ ] Phase 7: the chase and the ending
+- [ ] Phase 8: polish

@@ -1,0 +1,172 @@
+import * as THREE from 'three';
+import type { GameContext } from './Game';
+import { CollisionWorld } from './Collision';
+import type { Surface, Vec3Tuple } from './types';
+import type { SceneDef } from '../data/schema';
+import { createPS1Material } from '../rendering/ps1Material';
+
+export interface GameScene {
+  readonly id: string;
+  readonly scene: THREE.Scene;
+  readonly collision: CollisionWorld;
+  readonly def: SceneDef;
+  /** Build geometry and request assets. */
+  load(ctx: GameContext): Promise<void>;
+  enter(ctx: GameContext, spawnId?: string): void;
+  update(dt: number, ctx: GameContext): void;
+  exit(ctx: GameContext): void;
+  /** Free geometries, materials, textures. */
+  dispose(): void;
+}
+
+export interface AddBoxOptions {
+  size: Vec3Tuple;
+  /** Centre of the bottom face. */
+  pos: Vec3Tuple;
+  rotY?: number;
+  /** Texture asset id from assets.json. */
+  texture?: string;
+  color?: THREE.ColorRepresentation;
+  /** Metres per texture repeat. */
+  texScale?: number;
+  surface?: Surface;
+  collide?: boolean;
+  name?: string;
+  /** Subdivide so affine warping and vertex jitter stay sane (default ~1.5 m cells). */
+  cell?: number;
+  material?: THREE.Material;
+}
+
+/**
+ * Shared scene plumbing: environment from scenes.json, spawns, and greybox
+ * helpers. Every collider comes from a visible mesh: no invisible walls.
+ */
+export abstract class BaseScene implements GameScene {
+  readonly scene = new THREE.Scene();
+  readonly collision = new CollisionWorld();
+  readonly def: SceneDef;
+  protected ctx!: GameContext;
+  private materialCache = new Map<string, THREE.Material>();
+
+  constructor(
+    readonly id: string,
+    ctx: GameContext,
+  ) {
+    this.ctx = ctx;
+    const def = ctx.data.scenes.scenes[id];
+    if (!def) throw new Error(`scene "${id}" missing from scenes.json`);
+    this.def = def;
+    this.applyEnvironment();
+  }
+
+  private applyEnvironment(): void {
+    const env = this.def.environment;
+    if (!env) return;
+    const bg = new THREE.Color(env.background);
+    this.scene.background = bg;
+    this.scene.fog = new THREE.Fog(env.fog.color, env.fog.near, env.fog.far);
+    this.scene.add(new THREE.AmbientLight(env.ambient.color, env.ambient.intensity));
+  }
+
+  abstract load(ctx: GameContext): Promise<void>;
+
+  enter(ctx: GameContext, spawnId = 'default'): void {
+    const spawn = this.def.spawns?.[spawnId] ?? this.def.spawns?.default;
+    ctx.player.setWorld(this.collision);
+    if (spawn) ctx.player.teleport(spawn.pos, spawn.yaw);
+  }
+
+  update(_dt: number, _ctx: GameContext): void {}
+
+  exit(_ctx: GameContext): void {}
+
+  dispose(): void {
+    this.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) m.geometry.dispose();
+    });
+    for (const mat of this.materialCache.values()) mat.dispose();
+    this.materialCache.clear();
+  }
+
+  // ---------------- greybox helpers ----------------
+
+  protected material(texture?: string, color: THREE.ColorRepresentation = 0xffffff): THREE.Material {
+    const key = `${texture ?? ''}|${new THREE.Color(color).getHexString()}`;
+    let m = this.materialCache.get(key);
+    if (!m) {
+      m = createPS1Material({ map: texture ? this.ctx.assets.getTexture(texture) : null, color });
+      this.materialCache.set(key, m);
+    }
+    return m;
+  }
+
+  /** Tessellated box with world-scaled UVs. Adds a matching collider unless collide=false. */
+  addBox(o: AddBoxOptions): THREE.Mesh {
+    const [w, h, d] = o.size;
+    const cell = o.cell ?? 1.5;
+    const geo = new THREE.BoxGeometry(w, h, d, Math.max(1, Math.ceil(w / cell)), Math.max(1, Math.ceil(h / cell)), Math.max(1, Math.ceil(d / cell)));
+    worldScaleUVs(geo, o.texScale ?? 2);
+    const mesh = new THREE.Mesh(geo, o.material ?? this.material(o.texture, o.color));
+    mesh.position.set(o.pos[0], o.pos[1] + h / 2, o.pos[2]);
+    if (o.rotY) mesh.rotation.y = o.rotY;
+    if (o.name) mesh.name = o.name;
+    mesh.matrixAutoUpdate = false;
+    mesh.updateMatrix();
+    this.scene.add(mesh);
+    if (o.collide !== false) {
+      this.collision.addBox({
+        min: new THREE.Vector3(o.pos[0] - w / 2, o.pos[1], o.pos[2] - d / 2),
+        max: new THREE.Vector3(o.pos[0] + w / 2, o.pos[1] + h, o.pos[2] + d / 2),
+        rotY: o.rotY,
+        surface: o.surface,
+        name: o.name,
+      });
+    }
+    return mesh;
+  }
+
+  addPointLight(pos: Vec3Tuple, color: THREE.ColorRepresentation, intensity: number, distance: number): THREE.PointLight {
+    const l = new THREE.PointLight(color, intensity, distance, 1.6);
+    l.position.set(...pos);
+    this.scene.add(l);
+    return l;
+  }
+
+  addModel(assetId: string, pos: Vec3Tuple, rotYDeg = 0): THREE.Object3D {
+    const m = this.ctx.assets.getModel(assetId);
+    m.position.set(...pos);
+    m.rotation.y = THREE.MathUtils.degToRad(rotYDeg);
+    this.scene.add(m);
+    return m;
+  }
+}
+
+/** Planar UVs in metres per face, so textures tile at a constant world size. */
+function worldScaleUVs(geo: THREE.BufferGeometry, metresPerRepeat: number): void {
+  geo.computeBoundingBox();
+  const pos = geo.getAttribute('position');
+  const nrm = geo.getAttribute('normal');
+  const uv = geo.getAttribute('uv');
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const ax = Math.abs(nrm.getX(i));
+    const ay = Math.abs(nrm.getY(i));
+    let u: number;
+    let v: number;
+    if (ay > 0.5) {
+      u = x;
+      v = z;
+    } else if (ax > 0.5) {
+      u = z;
+      v = y;
+    } else {
+      u = x;
+      v = y;
+    }
+    uv.setXY(i, u / metresPerRepeat, v / metresPerRepeat);
+  }
+  uv.needsUpdate = true;
+}
