@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { AssetEntry, AssetManifest } from '../data/schema';
 import { makePlaceholderImage, makePlaceholderTexture } from '../rendering/proceduralTextures';
 import { convertObjectToPS1, preparePS1Texture } from '../rendering/ps1Material';
@@ -129,7 +130,7 @@ export class AssetManager {
     }
     this.placeholders.add(id);
     try {
-      return await makePlaceholderBuffer(ctx, e.placeholder);
+      return await makePlaceholderBuffer(ctx, e.placeholder, e.loop ?? false);
     } catch {
       return null;
     }
@@ -166,7 +167,7 @@ export class AssetManager {
       }
       this.models.set(id, m);
     }
-    return m.clone(true);
+    return cloneModel(m);
   }
 
   getTexture(id: string): THREE.Texture {
@@ -193,4 +194,28 @@ export class AssetManager {
   getImage(id: string): string {
     return this.images.get(id) ?? makePlaceholderImage(id);
   }
+}
+
+/**
+ * Clone a cached model. Skinned models go through SkeletonUtils.clone so each
+ * copy's SkinnedMeshes bind to the copy's own bones (Object3D.clone would bind
+ * them to the cached original's skeleton, and every instance would animate as one).
+ * Animation clips are shared by reference: Object3D.copy deep-copies userData via
+ * JSON, which is slow for clips and turns them into plain objects.
+ */
+function cloneModel(m: THREE.Object3D): THREE.Object3D {
+  const anims: unknown = m.userData.animations;
+  if (anims !== undefined) delete m.userData.animations;
+  let skinned = false;
+  m.traverse((o) => {
+    if ((o as THREE.SkinnedMesh).isSkinnedMesh) skinned = true;
+  });
+  let c: THREE.Object3D;
+  try {
+    c = skinned ? cloneSkinned(m) : m.clone(true);
+  } finally {
+    if (anims !== undefined) m.userData.animations = anims;
+  }
+  if (anims !== undefined) c.userData.animations = anims;
+  return c;
 }

@@ -3,7 +3,7 @@ import type { Bus, Surface } from '../data/schema';
 import type { GameContext } from '../core/Game';
 import type { System } from '../core/types';
 import { INHALE_FRACTION } from '../player/PlayerController';
-import { createRoomTone, makeFootstepBank, makeNoiseBuffer, rng, scheduleBreath, SURFACES, type FootstepBank, type RoomTone } from './placeholderAudio';
+import { createRoomTone, makeEdgeTick, makeFootstepBank, makeNoiseBuffer, rng, scheduleBreath, SURFACES, type FootstepBank, type RoomTone } from './placeholderAudio';
 
 export interface PlayOptions {
   bus?: Bus;
@@ -52,9 +52,15 @@ const MAX_STEP_VARIANTS = 8;
 /** Room tone gain at level 1 (~-46 dBFS RMS: felt more than heard). */
 const ROOM_TONE_GAIN = 1;
 /** Footstep gain at intensity 1 (a run on concrete). */
-const STEP_GAIN = 0.55;
+const STEP_GAIN = 0.65;
 /** Breath gain at intensity 1, before the effects volume. */
 const BREATH_GAIN = 0.75;
+/** Wet soles: seconds after leaving water that steps still carry a little water. */
+const WET_SOLES_SEC = 6;
+/** Level of the water layer under dry steps, relative to the step. */
+const WET_SOLES_GAIN = 0.2;
+/** The long "you can run again" exhale when Leah stops being winded. */
+const RECOVERY_BREATH = { duration: 1.3, intensity: 0.45 };
 
 interface Voice {
   bus: Bus;
@@ -88,6 +94,11 @@ interface Voice {
 export class AudioSystem implements System {
   readonly ctx: AudioContext;
   private master: GainNode;
+  /** Between master and limiter: pause() fades it out before suspending the context (click-free). */
+  private pauseGain: GainNode;
+  private pausedByGame = false;
+  private pausedByHidden = false;
+  private pauseToken = 0;
   private limiter: DynamicsCompressorNode;
   private busVol: Record<Bus, GainNode>;
   private busFade: Record<Bus, GainNode>;
@@ -104,10 +115,17 @@ export class AudioSystem implements System {
   private breathOut: GainNode;
   private lastBreathPhase = 0;
   private wasWinded = false;
+  /** No regular breaths before this audio time (the recovery exhale is playing). */
+  private breathHoldUntil = 0;
   private room: RoomTone | null = null;
   private roomAsset: AudioHandle | null = null;
   private roomLevel = 1;
   private rand = rng(0x5eed);
+  private edgeTick: AudioBuffer;
+  /** Surface of the previous footstep (for edge ticks). */
+  private prevSurface: Surface = 'concrete';
+  /** Audio-clock time of the last step in water (wet soles). */
+  private lastWaterStep = -Infinity;
 
   constructor() {
     this.ctx = new AudioContext({ latencyHint: 'interactive' });
@@ -119,8 +137,10 @@ export class AudioSystem implements System {
     this.limiter.attack.value = 0.002;
     this.limiter.release.value = 0.2;
     this.limiter.connect(this.ctx.destination);
+    this.pauseGain = this.ctx.createGain();
+    this.pauseGain.connect(this.limiter);
     this.master = this.ctx.createGain();
-    this.master.connect(this.limiter);
+    this.master.connect(this.pauseGain);
     const mk = () => this.ctx.createGain();
     this.busVol = { music: mk(), voice: mk(), sfx: mk() };
     this.busFade = { music: mk(), voice: mk(), sfx: mk() };
@@ -134,6 +154,14 @@ export class AudioSystem implements System {
     this.breathOut = this.ctx.createGain();
     this.breathOut.gain.value = BREATH_GAIN;
     this.breathOut.connect(this.busFade.sfx);
+    this.edgeTick = makeEdgeTick(this.ctx);
+    // a hidden tab never keeps playing
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        this.pausedByHidden = document.hidden;
+        this.applyPause();
+      });
+    }
   }
 
   init(ctx: GameContext): void {
@@ -169,9 +197,53 @@ export class AudioSystem implements System {
     set(this.busVol.sfx, s.get('effects'));
   }
 
-  /** Browsers only allow audio after a user gesture. */
+  /** Browsers only allow audio after a user gesture. (Never overrides pause().) */
   async unlock(): Promise<void> {
+    if (this.isPaused) return;
     if (this.ctx.state !== 'running') await this.ctx.resume().catch(() => {});
+  }
+
+  // ------------------------------------------------------------------ pause
+
+  /**
+   * Freeze all audio (pause menu): a 40 ms fade, then the AudioContext is
+   * suspended, so every sound, loop and scheduled breath stops exactly where
+   * it is and carries on from there on resume(). The same happens on its own
+   * while the tab is hidden.
+   */
+  pause(): void {
+    this.pausedByGame = true;
+    this.applyPause();
+  }
+
+  /** Undo pause(): resume the context and fade back in (stays silent while the tab is hidden). */
+  resume(): void {
+    this.pausedByGame = false;
+    this.applyPause();
+  }
+
+  get isPaused(): boolean {
+    return this.pausedByGame || this.pausedByHidden;
+  }
+
+  private applyPause(): void {
+    const c = this.ctx;
+    const g = this.pauseGain.gain;
+    const token = ++this.pauseToken;
+    if (this.isPaused) {
+      if (c.state !== 'running') return;
+      ramp(g, 0, c.currentTime, 0.04);
+      setTimeout(() => {
+        if (token === this.pauseToken) void c.suspend().catch(() => {});
+      }, 60);
+    } else {
+      void c
+        .resume()
+        .then(() => {
+          if (token === this.pauseToken) ramp(g, 1, c.currentTime, 0.08);
+        })
+        .catch(() => {});
+    }
   }
 
   update(_dt: number, ctx: GameContext): void {
@@ -384,20 +456,11 @@ export class AudioSystem implements System {
     const ctx = this.ctx_;
     const step = ctx.player.lastStep;
     const I = step.intensity;
-    // Real files win: sfx.footstep.<surface>[.2 ... .8]
-    let buf: AudioBuffer | null = null;
-    const base = AUDIO_IDS.footstep(surface);
-    if (!ctx.assets.isPlaceholder(base) && ctx.assets.getAudio(base)) {
-      let n = 1;
-      while (n < MAX_STEP_VARIANTS && ctx.assets.getAudio(`${base}.${n + 1}`)) n++;
-      const k = this.pickVariant(surface, n);
-      buf = ctx.assets.getAudio(k === 0 ? base : `${base}.${k + 1}`);
-    }
-    if (!buf) {
-      const bank = this.steps[surface];
-      // the bank fills over the first few frames; the manifest placeholder covers that gap
-      buf = bank.length ? bank[this.pickVariant(surface, bank.length)] : ctx.assets.getAudio(base);
-    }
+    const prevSurface = this.prevSurface;
+    this.prevSurface = surface;
+    const now = this.ctx.currentTime;
+    if (surface === 'water') this.lastWaterStep = now;
+    const buf = this.stepBuffer(surface);
     if (!buf) return;
     const c = this.ctx;
     const t = c.currentTime;
@@ -409,11 +472,10 @@ export class AudioSystem implements System {
     const bright = Math.min(12000, 1400 + 6500 * I * I) * (1 + (this.rand() * 2 - 1) * 0.15);
     const pan = (step.foot ? 0.07 : -0.07) * (step.kind === 'land' ? 0 : 1);
 
-    const b = buf;
-    const play = (when: number, g: number) => {
+    const play = (when: number, g: number, b: AudioBuffer = buf, r = rate) => {
       const src = c.createBufferSource();
       src.buffer = b;
-      src.playbackRate.value = rate;
+      src.playbackRate.value = r;
       const lp = c.createBiquadFilter();
       lp.type = 'lowpass';
       lp.frequency.value = bright;
@@ -428,6 +490,41 @@ export class AudioSystem implements System {
     play(t, gain);
     // landing: both feet, a beat apart
     if (step.kind === 'land') play(t + 0.045 + this.rand() * 0.02, gain * 0.7);
+    // wet soles: for a few seconds out of the water, dry steps still squelch a little
+    const sinceWater = now - this.lastWaterStep;
+    if (surface !== 'water' && sinceWater < WET_SOLES_SEC) {
+      const wet = this.stepBuffer('water');
+      // full layer for the first 4 s, then it dries off over the last 2
+      const fade = Math.min(1, (WET_SOLES_SEC - sinceWater) / 2);
+      if (wet) play(t + 0.004, gain * WET_SOLES_GAIN * fade, wet, rate * 1.08);
+    }
+    // stepping over an edge onto a different surface (kerb, platform nosing): a small metal tick
+    if (step.kind === 'land' && prevSurface !== surface && surface !== 'water') {
+      const src = c.createBufferSource();
+      src.buffer = this.edgeTick;
+      src.playbackRate.value = 1 + (this.rand() * 2 - 1) * 0.06;
+      const gn = c.createGain();
+      gn.gain.value = STEP_GAIN * 0.5 * (0.8 + this.rand() * 0.4);
+      src.connect(gn).connect(this.busFade.sfx);
+      src.onended = () => gn.disconnect();
+      src.start(t + 0.006);
+    }
+  }
+
+  /** A footstep buffer for a surface: real files win (sfx.footstep.<surface>[.2 ... .8]), else the synth bank. */
+  private stepBuffer(surface: Surface): AudioBuffer | null {
+    const assets = this.ctx_.assets;
+    const base = AUDIO_IDS.footstep(surface);
+    if (!assets.isPlaceholder(base) && assets.getAudio(base)) {
+      let n = 1;
+      while (n < MAX_STEP_VARIANTS && assets.getAudio(`${base}.${n + 1}`)) n++;
+      const k = this.pickVariant(surface, n);
+      const b = assets.getAudio(k === 0 ? base : `${base}.${k + 1}`);
+      if (b) return b;
+    }
+    const bank = this.steps[surface];
+    // the bank fills over the first few frames; the manifest placeholder covers that gap
+    return bank.length ? bank[this.pickVariant(surface, bank.length)] : assets.getAudio(base);
   }
 
   /** Random variant, never the one just played. */
@@ -450,31 +547,46 @@ export class AudioSystem implements System {
 
     const winded = ctx.player.state.winded;
     if (winded && !this.wasWinded) this.caption(AUDIO_IDS.windedCaption);
+    // she has her breath back: one long, audible recovery exhale says "you can run again"
+    // (it replaces the regular breaths it overlaps, so it never smears into a double exhale)
+    if (!winded && this.wasWinded) {
+      const t = this.ctx.currentTime + 0.02;
+      this.breathe(ctx, 'out', RECOVERY_BREATH.duration, RECOVERY_BREATH.intensity, t);
+      this.breathHoldUntil = t + RECOVERY_BREATH.duration * 0.85;
+    }
     this.wasWinded = winded;
 
     if (b.intensity < 0.05) return; // calm: no audible breath. Silence is a tool.
+    if (this.ctx.currentTime < this.breathHoldUntil) return;
     const inhaleStart = ph < prev; // wrapped
     const exhaleStart = prev < INHALE_FRACTION && ph >= INHALE_FRACTION;
     if (!inhaleStart && !exhaleStart) return;
     const period = 1 / b.rate;
     const kind = inhaleStart ? 'in' : 'out';
     const dur = inhaleStart ? INHALE_FRACTION * period * 0.95 : (1 - INHALE_FRACTION) * period * 0.8;
-    const when = this.ctx.currentTime + 0.005;
+    this.breathe(ctx, kind, dur, b.intensity, this.ctx.currentTime + 0.005);
+  }
 
-    const assetId = inhaleStart ? AUDIO_IDS.breathIn : AUDIO_IDS.breathOut;
+  /** One breath: a real recording if supplied (fitted to the length within a natural range), else the synth. */
+  private breathe(ctx: GameContext, kind: 'in' | 'out', dur: number, intensity: number, when: number): void {
+    const assetId = kind === 'in' ? AUDIO_IDS.breathIn : AUDIO_IDS.breathOut;
     const asset = ctx.assets.isPlaceholder(assetId) ? null : ctx.assets.getAudio(assetId);
     if (asset) {
-      // real recordings: fit them to the breath length within a natural range
       const rate = THREE.MathUtils.clamp(asset.duration / dur, 0.8, 1.25);
-      this.playBuffer(asset, 'sfx', false, { volume: 0.1 + 0.9 * Math.pow(b.intensity, 1.3), rate, noCaption: true }, this.breathOut);
+      this.playBuffer(asset, 'sfx', false, { volume: 0.12 + 0.88 * Math.pow(intensity, 1.1), rate, noCaption: true }, this.breathOut);
       return;
     }
-    scheduleBreath(this.ctx, this.breathOut, this.breathNoise, when, { kind, duration: dur, intensity: b.intensity, random: this.rand });
+    scheduleBreath(this.ctx, this.breathOut, this.breathNoise, when, { kind, duration: dur, intensity, random: this.rand });
   }
 
   // ------------------------------------------------------------------ captions
 
-  private caption(id: string): void {
+  /**
+   * Show the caption for a sound id (subtitles.json "captions"), honouring
+   * oncePerScene and never stacking the same caption. play() calls this itself
+   * unless noCaption; scenes call it directly to caption a sound on demand.
+   */
+  caption(id: string): void {
     const cap = this.ctx_.data.subtitles.captions[id];
     if (!cap) return;
     if (cap.oncePerScene) {
