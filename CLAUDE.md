@@ -73,10 +73,13 @@ The goal is a demo that feels like a lost 1998 PlayStation horror disc played on
 ## Architecture map
 
 ```
-src/main.ts                 boot
-src/core/                   Game (composition root, GameContext, loop order), Loop, EventBus + events,
-                            Input (actions over keyboard/mouse/gamepad), SceneManager, BaseScene (greybox helpers),
-                            Triggers (scenes.json volumes -> actions), Collision (boxes), Settings, Flags, Debug
+src/main.ts                 boot (a failed start, e.g. no WebGL, is explained on the boot screen)
+src/core/                   Game (composition root, GameContext, loop order, pause/resume, ctx.activeCamera,
+                            WebGL context loss), Loop, EventBus (allocation-free emit) + events,
+                            Input (actions over keyboard/mouse/gamepad), SceneManager (queued goTo, fallback to
+                            startScene), BaseScene (greybox helpers), Triggers (box + timer triggers -> actions,
+                            incl. "scare" -> scare:play), Collision (boxes; groundAt/raycast reuse their result),
+                            Settings, Flags, Debug
 src/rendering/              Renderer (320x240 target -> post pass), ps1Material (vertex snap + affine),
                             postShader (dither, 15-bit, grain, scanlines, static, fade), proceduralTextures
 src/assets/                 AssetManager (manifest + fallbacks), placeholderModels
@@ -84,22 +87,32 @@ src/audio/                  AudioSystem (buses, 3D, phone filter, captions), pla
 src/player/                 PlayerController (first person)
 src/ui/                     Hud (DOM layers sized to the 4:3 view) + hud.css
 src/dialogue, interaction, objectives, cutscenes, stealth, chase, menus, save   one system each
-src/scenes/                 index.ts registry + one file per scene (testRoom.ts for now)
+src/scenes/                 one file per scene (testRoom.ts for now); index.ts finds them with import.meta.glob,
+                            scenes.json "module" names the file. No registry to edit.
 src/data/                   assets, dialogue, subtitles, scenes, objectives, cutscenes, links (.json), schema.ts, validate.ts
+tests/                      Vitest unit tests (npm test)
 public/assets/              real asset files go here; reference them from assets.json by path
 ```
 
-Dialogue line ids: `<scene>_<nnn>_<speaker>`, numbered in tens (`1_3_010_peter`). Voice files are named after the line id.
+Dialogue line ids: `<scene>_<nnn>_<speaker>`, numbered in tens (`1_3_010_peter`). Voice files are named after the line id: DialogueSystem plays `line.voice ?? "voice.<line id>"`, and a file `public/assets/audio/voice/<line id>.ogg|mp3|wav|m4a` is picked up at build time without a JSON edit (vite.config.ts injects the list as `__VOICE_FILES__`).
+
+Engine conventions later phases build on:
+- Game time: systems get `update(dt)` only while playing or in a cutscene; never use `setTimeout`/`setInterval` for gameplay timing (pause and hidden tabs must freeze it). HUD timers run from `hud.update(dt)`.
+- `ctx.dialogue.play(id)` preempts whatever is playing and resolves `true` when finished, `false` when stopped/preempted (generation token); `dialogue:sequenceEnd` carries `completed`.
+- Cutscene cameras: set `ctx.activeCamera` to your camera and back to `ctx.player.camera` when done. Pause works in the `cutscene` state and returns to it.
+- Scares: trigger action `{ "do": "scare", "id": "<ScareId>" }` emits `scare:play`; timer triggers `{ "shape": "timer", "after": <s> }` fire once after that much game time in the scene.
 
 ## Commands
 
-- `npm run dev`: dev server. Add `?debug=1` for the overlay (`[` `]` change PS1 strength, backtick toggles), `?scene=<id>` to jump to a scene.
-- `npm run build`: typecheck and production build to `dist/`.
-- `npm run smoke`: after a build, runs headless Chrome over the test room, checks errors, data, movement, crouch and walls, and saves screenshots in `test-results/`.
+- `npm run dev`: dev server. Add `?debug=1` for the overlay (`[` `]` change PS1 strength, backtick toggles; the overlay exists only with `?debug` or in dev), `?scene=<id>` to jump to a scene (an id without a scene file falls back to `startScene` with a warning).
+- `npm run build`: typecheck, validate `src/data` (the `validate-data` plugin in `vite.config.ts` runs `checkData`; any error fails the build), production build to `dist/` (no source maps).
+- `npm test`: Vitest unit tests in `tests/` (Flags, Collision, checkData, DialogueSystem timing/preemption, SceneManager queue/fallback). Add tests there for pure logic.
+- `npm run smoke`: after a build, runs headless Chrome over the test room: errors, data, movement, crouch, walls, title/pause/settings cards, settings persistence, subtitles, `?scene` fallback, dialogue preemption, debug gating, the no-WebGL boot message; screenshots in `test-results/`. `PORT=<n>` if 4173 is busy.
+- `npm run check`: build, test, smoke.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main`. Repo Settings → Pages → Source must be **GitHub Actions**.
+`.github/workflows/deploy.yml`: on every push to `main` the `test` job runs `npm test`, installs Playwright's Chromium, builds (data validation gates it) and runs the smoke test (screenshots uploaded as the `test-results` artifact); `deploy` publishes to GitHub Pages only if that passes. Pull requests run the same checks without deploying. Repo Settings → Pages → Source must be **GitHub Actions**. Playwright is pinned (`1.63.0`) to match the browsers in the dev container.
 
 ## Phase status
 

@@ -1,4 +1,5 @@
 import type { GameState, Surface } from './types';
+import type { ScareId } from '../data/schema';
 import type { SettingsData } from './Settings';
 
 /** The single list of event names and payloads. */
@@ -13,7 +14,8 @@ export interface GameEvents {
   'interact:use': { id: string };
   'dialogue:line': { id: string };
   'dialogue:lineEnd': { id: string };
-  'dialogue:sequenceEnd': { id: string };
+  /** completed is false when the sequence was stopped or preempted by another play(). */
+  'dialogue:sequenceEnd': { id: string; completed: boolean };
   'dialogue:choice': { line: string; choice: string };
   'objective:set': { id: string };
   'flag:set': { key: string; value: boolean | number };
@@ -25,6 +27,10 @@ export interface GameEvents {
   'stealth:spotted': Record<string, never>;
   'chase:caught': Record<string, never>;
   'save:written': { scene: string };
+  /** A scene trigger asked for a scare from the library (Phase 4 plays it). */
+  'scare:play': { id: ScareId; payload?: unknown };
+  /** The game paused (menu up, tab hidden, GL context lost) or resumed. */
+  'game:paused': { paused: boolean; reason: 'menu' | 'hidden' | 'context' };
   /** Free-form events fired from JSON ("do": "emit"). */
   custom: { event: string; payload?: unknown };
 }

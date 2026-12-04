@@ -21,6 +21,17 @@ const _box = new THREE.Box3();
 const _hit = new THREE.Vector3();
 const _wd = { x: 0, z: 0 };
 
+/** Result of groundAt. */
+export interface GroundHit {
+  y: number;
+  surface: Surface;
+}
+/** Result of raycast. */
+export interface RayHit {
+  dist: number;
+  box: BoxCollider;
+}
+
 export class CollisionWorld {
   readonly boxes: BoxCollider[] = [];
 
@@ -122,19 +133,33 @@ export class CollisionWorld {
     return any;
   }
 
-  /** Highest walkable top under (x,z) that is at most stepHeight above feetY. */
-  groundAt(x: number, z: number, feetY: number, stepHeight: number, radius = 0): { y: number; surface: Surface } | null {
-    let best: { y: number; surface: Surface } | null = null;
+  private readonly groundOut: GroundHit = { y: 0, surface: 'concrete' };
+  private readonly rayOut: RayHit = { dist: 0, box: null as unknown as BoxCollider };
+
+  /**
+   * Highest walkable top under (x,z) that is at most stepHeight above feetY.
+   * Allocation-free: the returned object is reused by the next call, so read
+   * it (or copy it) before calling again.
+   */
+  groundAt(x: number, z: number, feetY: number, stepHeight: number, radius = 0): Readonly<GroundHit> | null {
+    let found = false;
+    let bestY = -Infinity;
+    let surface: Surface = 'concrete';
+    const r = radius * 0.5;
     for (const b of this.boxes) {
       const top = b.max.y;
       if (top > feetY + stepHeight) continue;
-      if (best && top <= best.y) continue;
+      if (found && top <= bestY) continue;
       const p = this.toLocal(b, x, z, _local);
-      const r = radius * 0.5;
       if (p.x < b.min.x - r || p.x > b.max.x + r || p.z < b.min.z - r || p.z > b.max.z + r) continue;
-      best = { y: top, surface: b.surface ?? 'concrete' };
+      found = true;
+      bestY = top;
+      surface = b.surface ?? 'concrete';
     }
-    return best;
+    if (!found) return null;
+    this.groundOut.y = bestY;
+    this.groundOut.surface = surface;
+    return this.groundOut;
   }
 
   /** Lowest ceiling above (x,z) starting at feetY (for "can I stand up?"). */
@@ -149,9 +174,13 @@ export class CollisionWorld {
     return best;
   }
 
-  /** Ray against the boxes (rotated boxes are tested in their own frame). Used for interaction and view cones. */
-  raycast(origin: THREE.Vector3, dir: THREE.Vector3, maxDist: number): { dist: number; box: BoxCollider } | null {
-    let best: { dist: number; box: BoxCollider } | null = null;
+  /**
+   * Ray against the boxes (rotated boxes are tested in their own frame). Used for
+   * interaction and view cones. Allocation-free: the returned object is reused.
+   */
+  raycast(origin: THREE.Vector3, dir: THREE.Vector3, maxDist: number): Readonly<RayHit> | null {
+    let bestDist = Infinity;
+    let bestBox: BoxCollider | null = null;
     for (const b of this.boxes) {
       _box.min.copy(b.min);
       _box.max.copy(b.max);
@@ -168,8 +197,14 @@ export class CollisionWorld {
       } else _ray.set(origin, dir);
       if (!_ray.intersectBox(_box, _hit)) continue;
       const d = _hit.distanceTo(_ray.origin);
-      if (d <= maxDist && (!best || d < best.dist)) best = { dist: d, box: b };
+      if (d <= maxDist && d < bestDist) {
+        bestDist = d;
+        bestBox = b;
+      }
     }
-    return best;
+    if (!bestBox) return null;
+    this.rayOut.dist = bestDist;
+    this.rayOut.box = bestBox;
+    return this.rayOut;
   }
 }

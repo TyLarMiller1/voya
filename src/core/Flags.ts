@@ -23,7 +23,9 @@ export class Flags {
     if ('not' in cond) return !this.test(cond.not);
     if ('all' in cond) return cond.all.every((c) => this.test(c));
     if ('any' in cond) return cond.any.some((c) => this.test(c));
-    const v = this.values.get(cond.flag);
+    // An unset flag reads as false (or 0 when compared with a number), so
+    // { flag: "x", equals: false } passes before x has ever been set.
+    const v = this.values.get(cond.flag) ?? (typeof cond.equals === 'number' ? 0 : false);
     if (cond.equals !== undefined) return v === cond.equals;
     return !!v;
   }

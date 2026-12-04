@@ -100,17 +100,47 @@ export type TriggerAction =
   | { do: 'cutscene'; id: string }
   | { do: 'sound'; asset: string }
   | { do: 'scene'; id: string; spawn?: string }
-  | { do: 'checkpoint' };
+  | { do: 'checkpoint' }
+  /**
+   * One event from the scare library (spec Phase 4: static cut-out to
+   * silence, flicker, window slam, reflection, footsteps that stop).
+   * Ids: ScareId below. Phase 4 implements them (scare:play event).
+   */
+  | { do: 'scare'; id: ScareId; payload?: unknown };
 
-export interface TriggerDef {
+/**
+ * The reusable scare library (spec, Phase 4): static cut-out to silence,
+ * screen flicker, window slam, reflection appearance, footsteps that stop
+ * when Leah stops. Adding one: extend this union and SCARE_IDS in validate.ts.
+ */
+export type ScareId = 'staticCutout' | 'flicker' | 'windowSlam' | 'reflection' | 'footstepsStop';
+
+interface TriggerBase {
   id: string;
-  shape: 'box';
-  pos: Vec3Tuple;
-  size: Vec3Tuple;
+  /** Fire at most once per scene visit (timer triggers always fire once). */
   once?: boolean;
   if?: Condition | null;
   actions: TriggerAction[];
 }
+
+/** Fires when the player's chest point enters the box. */
+export interface BoxTriggerDef extends TriggerBase {
+  shape: 'box';
+  pos: Vec3Tuple;
+  size: Vec3Tuple;
+}
+
+/**
+ * Fires once, `after` seconds of game time (pauses freeze it) since the
+ * scene started. If its condition is false at that moment it keeps waiting
+ * and fires as soon as the condition becomes true.
+ */
+export interface TimerTriggerDef extends TriggerBase {
+  shape: 'timer';
+  after: number;
+}
+
+export type TriggerDef = BoxTriggerDef | TimerTriggerDef;
 
 export interface InteractableDef {
   id: string;

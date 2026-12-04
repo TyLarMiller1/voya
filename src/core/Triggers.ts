@@ -6,7 +6,8 @@ import type { TriggerAction, TriggerDef } from '../data/schema';
 
 interface LiveTrigger {
   def: TriggerDef;
-  box: THREE.Box3;
+  /** null for timer triggers. */
+  box: THREE.Box3 | null;
   inside: boolean;
   fired: boolean;
 }
@@ -14,12 +15,18 @@ interface LiveTrigger {
 const _p = new THREE.Vector3();
 
 /**
- * Box volumes from scenes.json. Tests the player each frame, emits
- * trigger:enter / trigger:exit, and runs the declared actions.
+ * Triggers from scenes.json:
+ *  - "box": a volume tested against the player each frame; emits
+ *    trigger:enter / trigger:exit and runs its actions on enter.
+ *  - "timer": fires once, `after` seconds of game time into the scene
+ *    (paused time does not count), as soon as its condition passes.
+ * Actions run through run(), shared with interactables and cutscenes.
  */
 export class TriggerSystem implements System {
   private live: LiveTrigger[] = [];
   private sceneId = '';
+  /** Game seconds since the current scene started. */
+  private sceneTime = 0;
   private ctx!: GameContext;
 
   init(ctx: GameContext): void {
@@ -28,7 +35,9 @@ export class TriggerSystem implements System {
 
   onSceneEnter(scene: GameScene): void {
     this.sceneId = scene.id;
+    this.sceneTime = 0;
     this.live = (scene.def.triggers ?? []).map((def) => {
+      if (def.shape !== 'box') return { def, box: null, inside: false, fired: false };
       const c = new THREE.Vector3(...def.pos);
       const s = new THREE.Vector3(...def.size);
       return { def, box: new THREE.Box3().setFromCenterAndSize(c, s), inside: false, fired: false };
@@ -39,11 +48,20 @@ export class TriggerSystem implements System {
     this.live = [];
   }
 
-  update(_dt: number, ctx: GameContext): void {
+  update(dt: number, ctx: GameContext): void {
+    this.sceneTime += dt;
     // test a point at chest height so low/high volumes both work
     _p.copy(ctx.player.position);
     _p.y += 0.9;
     for (const t of this.live) {
+      if (!t.box) {
+        const def = t.def;
+        if (t.fired || def.shape !== 'timer' || this.sceneTime < def.after || !ctx.flags.test(def.if)) continue;
+        t.fired = true;
+        ctx.events.emit('trigger:enter', { id: def.id, scene: this.sceneId });
+        this.run(def.actions);
+        continue;
+      }
       const inside = t.box.containsPoint(_p);
       if (inside && !t.inside) {
         t.inside = true;
@@ -89,6 +107,13 @@ export class TriggerSystem implements System {
         case 'checkpoint':
           ctx.save.write(this.sceneId);
           break;
+        case 'scare':
+          // PHASE 4: the scare library listens to scare:play. Until then, log it.
+          if (!ctx.events.count('scare:play')) console.info(`[scare] (stub) ${a.id}`);
+          ctx.events.emit('scare:play', { id: a.id, payload: a.payload });
+          break;
+        default:
+          console.warn(`[triggers] unknown action "${(a as { do: string }).do}"`);
       }
     }
   }
