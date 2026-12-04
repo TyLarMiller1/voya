@@ -864,7 +864,7 @@ export default class TestRoom extends BaseScene {
     this.capBusyUntil = this.t;
     this.captionLift = 0;
     this.captionAmbient('sfx.hum.test');
-    audio.setReverb({ rt60: 0.9, wet: 0.85 });
+    audio.setReverb('room');
 
     // gameplay zones live in scenes.json as box triggers; the scene only listens
     this.offs.push(
@@ -889,8 +889,8 @@ export default class TestRoom extends BaseScene {
   private setCorridor(ctx: GameContext, on: boolean): void {
     if (on === this.inCorridor) return;
     this.inCorridor = on;
-    ctx.audio.setReverb(on ? { rt60: 1.6, wet: 1 } : { rt60: 0.9, wet: 0.85 });
-    ctx.audio.setFootstepReverb(on ? 0.25 : 0.18);
+    // presets carry tail length, wet level, early reflections (corridor flutter) and the footstep send
+    ctx.audio.setReverb(on ? 'corridor' : 'room');
   }
 
   /** Close enough to the figure: a swell of the same hiss carries the threat caption. */

@@ -479,13 +479,16 @@ async function controlsMenu(page) {
   const s3 = await page.evaluate(() => window.__game.state);
   check('Esc walks back CONTROLS -> SETTINGS (CONTROLS focused) -> PAUSE -> play', s1.screen === 'settings' && s1.focus === 'controls' && s2 === 'pause' && s3 === 'playing', JSON.stringify({ s1, s2, s3 }));
 
-  // The new key moves Leah (Input reads Settings.keyBindings).
+  // The new key moves Leah (Input reads Settings.keyBindings). Wait until play has really resumed
+  // (the resume swallows one frame of input), so a slow headless frame can't eat the key press.
+  await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(300);
   await page.evaluate(() => window.__game.player.teleport([0, 0, 3], 0));
   await page.waitForTimeout(200);
   const walk = async (code) => {
     const a = await page.evaluate(() => ({ x: window.__game.player.position.x, z: window.__game.player.position.z }));
     await page.keyboard.down(code);
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(1200);
     await page.keyboard.up(code);
     const b = await page.evaluate(() => ({ x: window.__game.player.position.x, z: window.__game.player.position.z }));
     return Math.hypot(b.x - a.x, b.z - a.z);
@@ -895,6 +898,24 @@ async function noWebGL() {
     check('smoke test ran to the end', false, e.stack || String(e));
   } finally {
     stopServer();
+    // wait for the server to exit so a following run doesn't find the port or the preview lock still held
+    if (server.exitCode === null && server.signalCode === null) {
+      await new Promise((res) => {
+        const t = setTimeout(() => {
+          try {
+            if (process.platform !== 'win32') process.kill(-server.pid, 'SIGKILL');
+            else server.kill('SIGKILL');
+          } catch {
+            /* already gone */
+          }
+          res();
+        }, 5000);
+        server.once('exit', () => {
+          clearTimeout(t);
+          res();
+        });
+      });
+    }
   }
 
   const failed = results.filter((r) => !r.ok);
