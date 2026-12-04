@@ -20,6 +20,7 @@ export class PS1Renderer {
   private postScene = new THREE.Scene();
   private postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private uniforms = createPostUniforms();
+  private sceneInfo = { drawCalls: 0, triangles: 0 };
 
   constructor(private canvas: HTMLCanvasElement) {
     this.webgl = new THREE.WebGLRenderer({
@@ -30,6 +31,9 @@ export class PS1Renderer {
     });
     this.webgl.setPixelRatio(1);
     this.webgl.autoClear = true;
+    // info is reset by hand once per frame and captured after the scene pass, so the
+    // debug overlay reports the scene and not the single post-pass triangle.
+    this.webgl.info.autoReset = false;
     this.webgl.shadowMap.enabled = false;
     // Scene renders in linear space into the target; the post pass encodes for display.
     this.webgl.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -82,6 +86,23 @@ export class PS1Renderer {
   get fadeColor(): THREE.Color { return this.uniforms.uFadeColor.value; }
   get scanlines(): number { return this.uniforms.uScanlines.value; }
   set scanlines(v: number) { this.uniforms.uScanlines.value = v; }
+  /** Extra VHS damage (tracking, jitter, dropouts) on top of strength: 0 none, 1 chewed tape. */
+  get tapeDamage(): number { return this.uniforms.uTapeDamage.value; }
+  set tapeDamage(v: number) { this.uniforms.uTapeDamage.value = v; }
+  /** CRT edge darkening, 0..1. */
+  get vignette(): number { return this.uniforms.uVignette.value; }
+  set vignette(v: number) { this.uniforms.uVignette.value = v; }
+  /** Horizontal VHS colour smear, 0..1. */
+  get chromaBleed(): number { return this.uniforms.uChromaBleed.value; }
+  set chromaBleed(v: number) { this.uniforms.uChromaBleed.value = v; }
+  /** Colour grade amount (cold shadows, drained mids), 0..1. Independent of strength. */
+  get grade(): number { return this.uniforms.uGrade.value; }
+  set grade(v: number) { this.uniforms.uGrade.value = v; }
+  /** Colour the shadows lean toward; mutate in place (e.g. renderer.shadowTint.set(...)). */
+  get shadowTint(): THREE.Color { return this.uniforms.uShadowTint.value; }
+  /** Texture swim at full PS1 strength: 1 = pure affine like the hardware, 0 = none. */
+  get affineAmount(): number { return ps1Uniforms.uAffineMax.value; }
+  set affineAmount(v: number) { ps1Uniforms.uAffineMax.value = v; }
 
   resize(): void {
     const ww = window.innerWidth;
@@ -102,13 +123,18 @@ export class PS1Renderer {
 
   render(scene: THREE.Scene, camera: THREE.Camera, timeSec: number): void {
     this.uniforms.uTime.value = timeSec;
+    const info = this.webgl.info;
+    info.reset();
     this.webgl.setRenderTarget(this.target);
     this.webgl.render(scene, camera);
+    this.sceneInfo.drawCalls = info.render.calls;
+    this.sceneInfo.triangles = info.render.triangles;
     this.webgl.setRenderTarget(null);
     this.webgl.render(this.postScene, this.postCamera);
   }
 
-  get info(): { drawCalls: number; triangles: number } {
-    return { drawCalls: this.webgl.info.render.calls, triangles: this.webgl.info.render.triangles };
+  /** Draw calls and triangles of the last scene pass (post pass excluded). */
+  get info(): { readonly drawCalls: number; readonly triangles: number } {
+    return this.sceneInfo;
   }
 }
