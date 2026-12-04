@@ -16,7 +16,7 @@
     "test_examine_photo": {
       "scene": "test_room",
       "lines": [
-        { "id": "test_030_leah", "speaker": "leah", "text": "A test photo. Phase 2 makes this examinable." }
+        { "id": "test_030_leah", "speaker": "leah", "text": "Two people, smiling. Somebody kept this down here. Nobody came back for it." }
       ]
     }
   }

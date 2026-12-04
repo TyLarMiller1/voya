@@ -45,8 +45,8 @@
         "pattern": "checker",
         "size": 64,
         "colors": [
-          "#a39f88",
-          "#2c3744"
+          "#857a5e",
+          "#252c33"
         ]
       }
     },
@@ -57,8 +57,8 @@
         "pattern": "water",
         "size": 64,
         "colors": [
-          "#0f191e",
-          "#5a7886"
+          "#05080a",
+          "#2f4650"
         ]
       }
     },
@@ -156,7 +156,7 @@
       "placeholder": {
         "shape": "humanoid",
         "height": 1.85,
-        "color": "#2a2c31"
+        "color": "#1d1e21"
       }
     },
     "model.tv": {
@@ -216,7 +216,56 @@
         "wave": "sawtooth",
         "freq": 60,
         "duration": 2,
-        "lowpass": 300
+        "lowpass": 1000
+      }
+    },
+    "amb.rain.distant": {
+      "type": "audio",
+      "bus": "sfx",
+      "loop": true,
+      "src": null,
+      "placeholder": {
+        "kind": "noise",
+        "duration": 8,
+        "highpass": 300,
+        "lowpass": 2500
+      }
+    },
+    "sfx.siren.distant": {
+      "type": "audio",
+      "bus": "sfx",
+      "loop": true,
+      "src": null,
+      "placeholder": {
+        "kind": "tone",
+        "wave": "triangle",
+        "freq": 660,
+        "duration": 2,
+        "lowpass": 1400
+      }
+    },
+    "sfx.drip": {
+      "type": "audio",
+      "bus": "sfx",
+      "src": null,
+      "placeholder": {
+        "kind": "tone",
+        "wave": "sine",
+        "freq": 1900,
+        "duration": 0.12,
+        "decay": 0.035
+      }
+    },
+    "sfx.static.crackle": {
+      "type": "audio",
+      "bus": "sfx",
+      "src": null,
+      "placeholder": {
+        "kind": "noise",
+        "duration": 0.45,
+        "highpass": 1800,
+        "lowpass": 6500,
+        "decay": 0.16
       }
     },
     "sfx.buzz.tube": {

@@ -37,6 +37,14 @@ export interface AddBoxOptions {
   material?: THREE.Material;
 }
 
+export interface AddModelOptions {
+  /** Add a collider fitted to the model's bounding box (rotated with it). */
+  collide?: boolean;
+  surface?: Surface;
+  /** Collider name (defaults to the asset id). */
+  name?: string;
+}
+
 /**
  * Shared scene plumbing: environment from scenes.json, spawns, and greybox
  * helpers. Every collider comes from a visible mesh: no invisible walls.
@@ -133,10 +141,43 @@ export abstract class BaseScene implements GameScene {
     return l;
   }
 
-  addModel(assetId: string, pos: Vec3Tuple, rotYDeg = 0): THREE.Object3D {
+  /**
+   * Place a model from assets.json. With `collide`, the collider is computed from
+   * the model's own bounding box (measured in its unrotated local frame, then
+   * registered with the same Y rotation), so swapping in a real GLB of a
+   * different size needs only a path change in assets.json.
+   */
+  addModel(assetId: string, pos: Vec3Tuple, rotYDeg = 0, opts: AddModelOptions = {}): THREE.Object3D {
     const m = this.ctx.assets.getModel(assetId);
+    const rotY = THREE.MathUtils.degToRad(rotYDeg);
+    if (opts.collide) {
+      // measure at the origin, unrotated (the asset's scale is kept)
+      m.position.set(0, 0, 0);
+      m.rotation.set(0, 0, 0);
+      m.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(m);
+      if (!box.isEmpty()) {
+        // Collision rotates a box about its own centre, the model rotates about
+        // its origin: move the box centre by the same rotation so they agree.
+        const cx = (box.min.x + box.max.x) / 2;
+        const cz = (box.min.z + box.max.z) / 2;
+        const hx = (box.max.x - box.min.x) / 2;
+        const hz = (box.max.z - box.min.z) / 2;
+        const c = Math.cos(rotY);
+        const s = Math.sin(rotY);
+        const wx = pos[0] + cx * c + cz * s;
+        const wz = pos[2] - cx * s + cz * c;
+        this.collision.addBox({
+          min: new THREE.Vector3(wx - hx, pos[1] + Math.max(0, box.min.y), wz - hz),
+          max: new THREE.Vector3(wx + hx, pos[1] + box.max.y, wz + hz),
+          rotY: rotY || undefined,
+          surface: opts.surface,
+          name: opts.name ?? assetId,
+        });
+      }
+    }
     m.position.set(...pos);
-    m.rotation.y = THREE.MathUtils.degToRad(rotYDeg);
+    m.rotation.set(0, rotY, 0);
     this.scene.add(m);
     return m;
   }

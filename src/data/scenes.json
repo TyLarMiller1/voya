@@ -34,8 +34,8 @@
           "far": 19
         },
         "ambient": {
-          "color": "#2a3a42",
-          "intensity": 1.3
+          "color": "#1a2a36",
+          "intensity": 0.5
         }
       },
       "suit": {

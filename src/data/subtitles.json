@@ -22,6 +22,25 @@
       "seconds": 3,
       "oncePerScene": true
     },
+    "amb.rain.distant": {
+      "text": "[Rain, somewhere overhead]",
+      "seconds": 3,
+      "oncePerScene": true
+    },
+    "sfx.siren.distant": {
+      "text": "[A siren, far off]",
+      "seconds": 3.5
+    },
+    "sfx.static.crackle": {
+      "text": "[Static crackles]",
+      "seconds": 2,
+      "oncePerScene": true
+    },
+    "sfx.drip": {
+      "text": "[Water drips]",
+      "seconds": 2,
+      "oncePerScene": true
+    },
     "sfx.breath.winded": {
       "text": "[Leah gasps for breath]",
       "seconds": 2.5
