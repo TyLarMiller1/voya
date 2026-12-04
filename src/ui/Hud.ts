@@ -71,9 +71,16 @@ export class Hud {
   private promptText: HTMLElement;
   private objEl: HTMLElement;
   private objText: HTMLElement;
-  private objTimer = 0;
+  /** Seconds left for the objective line (game time; < 0 = not showing). */
+  private objLeft = -1;
   private phoneEl: HTMLElement;
-  private phoneTimer = 0;
+  private phoneTime!: HTMLElement;
+  private phoneStatus!: HTMLElement;
+  /** Seconds into the call (game time), or -1 with no call. */
+  private phoneSecs = -1;
+  private phoneShown = -1;
+  /** Subtitles and captions on screen with their remaining game seconds. */
+  private subs: { el: HTMLElement; left: number }[] = [];
   /** Resolves once the pixel font is registered (false = fallback font). */
   readonly fontReady: Promise<boolean>;
 
@@ -112,12 +119,15 @@ export class Hud {
     this.objEl.appendChild(this.objText);
     this.layers.objective.appendChild(this.objEl);
 
-    // Phone (Phase 2 drives it): caller name + call timer, bottom-right
+    // Phone (dialogue phoneCall sequences drive it): caller name + call timer, bottom-right.
+    // The status ("INCOMING") blinks in the timer row; once connected the row is "● 01:23".
     this.phoneEl = document.createElement('div');
     this.phoneEl.className = 'ph';
     this.phoneEl.innerHTML =
       '<div class="ph-top"><span class="ph-sig"><i></i><i></i><i></i><i></i></span><span class="ph-bat"></span></div>' +
-      '<div class="ph-name"></div><div class="ph-status"></div><div class="ph-time">00:00</div>';
+      '<div class="ph-name"></div><div class="ph-time"><span class="ph-status"></span><span class="ph-clock">00:00</span></div>';
+    this.phoneStatus = this.phoneEl.querySelector('.ph-status') as HTMLElement;
+    this.phoneTime = this.phoneEl.querySelector('.ph-clock') as HTMLElement;
     this.layers.phone.appendChild(this.phoneEl);
 
     this.applySubtitleSize();
@@ -158,16 +168,47 @@ export class Hud {
   private pushSub(el: HTMLElement, seconds: number): () => void {
     const layer = this.layers.subtitles;
     layer.appendChild(el);
-    while (layer.children.length > 3) layer.firstElementChild!.remove();
-    const id = window.setTimeout(() => el.remove(), seconds * 1000);
+    const entry = { el, left: seconds };
+    this.subs.push(entry);
+    while (this.subs.length > 3) this.subs.shift()!.el.remove();
     return () => {
-      clearTimeout(id);
+      const i = this.subs.indexOf(entry);
+      if (i >= 0) this.subs.splice(i, 1);
       el.remove();
     };
   }
 
   clearSubtitles(): void {
+    this.subs.length = 0;
     this.layers.subtitles.replaceChildren();
+  }
+
+  /**
+   * Advance HUD timers by game time. Game calls this every frame except while
+   * paused (menu up, tab hidden), so subtitles, the objective line and the
+   * call timer freeze with the game instead of running out behind the menu.
+   */
+  update(dt: number): void {
+    for (let i = this.subs.length - 1; i >= 0; i--) {
+      const s = this.subs[i];
+      s.left -= dt;
+      if (s.left <= 0) {
+        s.el.remove();
+        this.subs.splice(i, 1);
+      }
+    }
+    if (this.objLeft >= 0) {
+      this.objLeft -= dt;
+      if (this.objLeft < 0) this.objEl.classList.remove('show');
+    }
+    if (this.phoneSecs >= 0) {
+      this.phoneSecs += dt;
+      const whole = Math.floor(this.phoneSecs);
+      if (whole !== this.phoneShown) {
+        this.phoneShown = whole;
+        this.phoneTime.textContent = formatClock(whole);
+      }
+    }
   }
 
   /** Interaction prompt under the crosshair area: "[E] Examine". */
@@ -187,31 +228,31 @@ export class Hud {
     this.objEl.classList.remove('show');
     void this.objEl.offsetWidth;
     this.objEl.classList.add('show');
-    clearTimeout(this.objTimer);
-    this.objTimer = window.setTimeout(() => this.objEl.classList.remove('show'), seconds * 1000);
+    this.objLeft = seconds;
   }
 
   /**
-   * Phone call panel (Phase 2 dialogue drives it). `status` e.g. "INCOMING",
-   * "CONNECTED". The timer counts up from `startedAt` (performance.now ms).
+   * Phone call panel. `status` e.g. "INCOMING", "CONNECTED". While connected
+   * the call timer counts up in game time from `startedAt` (performance.now
+   * ms, default now); any other status blinks in its place.
    */
   showPhone(caller: string, status = 'CONNECTED', startedAt = performance.now()): void {
-    const q = (c: string) => this.phoneEl.querySelector(c) as HTMLElement;
-    q('.ph-name').textContent = caller;
-    q('.ph-status').textContent = status;
-    const time = q('.ph-time');
-    const tick = () => (time.textContent = formatClock((performance.now() - startedAt) / 1000));
-    tick();
-    clearInterval(this.phoneTimer);
-    this.phoneTimer = window.setInterval(tick, 250);
+    (this.phoneEl.querySelector('.ph-name') as HTMLElement).textContent = caller;
+    const connected = status === 'CONNECTED';
+    this.phoneStatus.textContent = connected ? '\u25CF' : status;
+    this.phoneEl.setAttribute('aria-label', `${caller}, ${status.toLowerCase()}`);
+    this.phoneEl.classList.toggle('connected', connected);
     this.phoneEl.classList.toggle('ringing', status === 'INCOMING');
+    this.phoneSecs = Math.max(0, (performance.now() - startedAt) / 1000);
+    this.phoneShown = -1;
+    this.update(0);
     this.phoneEl.classList.add('show');
     this.root.classList.add('phone-on');
   }
 
   hidePhone(): void {
-    clearInterval(this.phoneTimer);
-    this.phoneEl.classList.remove('show', 'ringing');
+    this.phoneSecs = -1;
+    this.phoneEl.classList.remove('show', 'ringing', 'connected');
     this.root.classList.remove('phone-on');
   }
 

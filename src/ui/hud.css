@@ -76,7 +76,7 @@ html:not(.pixel-font) #hud {
   transition: padding-right 0s;
 }
 #hud.phone-on #subtitles {
-  padding-right: calc(var(--u) * 84); /* keep clear of the phone panel */
+  padding-right: calc(var(--u) * 72); /* keep clear of the phone panel */
 }
 #subtitles .sub {
   box-sizing: border-box;
@@ -96,12 +96,11 @@ html:not(.pixel-font) #hud {
 #subtitles .speaker::after {
   content: ':';
 }
+/* script emphasis: brighter, warmer type only (an underline reads as a web link) */
 #subtitles em {
   font-style: normal;
-  color: #fff6dc;
-  text-decoration: underline;
-  text-decoration-thickness: calc(var(--u) * 1);
-  text-underline-offset: calc(var(--u) * 2);
+  text-decoration: none;
+  color: #fff2c4;
 }
 /* non-voice sounds: cooler, bracketed by the data, no speaker */
 #subtitles .caption {
@@ -168,8 +167,8 @@ html:not(.pixel-font) #hud {
   position: absolute;
   right: calc(var(--u) * 10);
   bottom: calc(var(--u) * 14);
-  width: calc(var(--u) * 70);
-  padding: calc(var(--u) * 3);
+  width: calc(var(--u) * 58);
+  padding: calc(var(--u) * 2);
   background: #15171a;
   box-shadow: 0 0 0 calc(var(--u) * 1) #000, inset 0 0 0 calc(var(--u) * 1) #3b3f45, inset 0 calc(var(--u) * 2) 0 0 #2a2e33;
   display: none;
@@ -178,20 +177,31 @@ html:not(.pixel-font) #hud {
   display: block;
   animation: hud-flicker-in 0.4s steps(1) both;
 }
+/* the same crawling grain as the menus, faint, over the handset and its LCD */
+#phone .ph::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: calc(var(--u) * 96) calc(var(--u) * 96);
+  image-rendering: pixelated;
+  opacity: 0.8;
+  animation: grain-crawl 0.333s steps(8) infinite; /* 24 Hz */
+}
 /* the LCD: dim backlit green, the only colour in the corner */
-#phone .ph > div:not(.ph-top),
-#phone .ph-top {
+#phone .ph > div {
   background: #1d2a1d;
   color: #a9cf8a;
   text-shadow: none;
-  padding: 0 calc(var(--u) * 3);
+  padding: 0 calc(var(--u) * 2);
 }
 #phone .ph-top {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  height: calc(var(--u) * 7);
-  padding-top: calc(var(--u) * 2);
+  height: calc(var(--u) * 6);
+  padding-top: calc(var(--u) * 2) !important;
 }
 #phone .ph-sig {
   display: flex;
@@ -208,7 +218,7 @@ html:not(.pixel-font) #hud {
 #phone .ph-sig i:nth-child(3) { height: calc(var(--u) * 4); }
 #phone .ph-sig i:nth-child(4) { height: calc(var(--u) * 5); opacity: 0.25; }
 #phone .ph-bat {
-  width: calc(var(--u) * 9);
+  width: calc(var(--u) * 8);
   height: calc(var(--u) * 4);
   box-shadow: inset 0 0 0 calc(var(--u) * 1) #a9cf8a;
   position: relative;
@@ -221,18 +231,24 @@ html:not(.pixel-font) #hud {
   background: #a9cf8a;
 }
 #phone .ph-name {
-  padding-top: calc(var(--u) * 3) !important;
+  padding-top: calc(var(--u) * 2) !important;
   color: #d6f2b8 !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: clip;
 }
-#phone .ph-status {
-  color: #6f8f5b !important;
-}
 #phone .ph-time {
-  padding-bottom: calc(var(--u) * 2) !important;
-  text-align: right;
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: calc(var(--u) * 1) !important;
+  white-space: nowrap;
+}
+#phone .ph-status {
+  color: #6f8f5b;
+}
+/* while ringing (or any status but connected) the status replaces the clock */
+#phone .ph:not(.connected) .ph-clock {
+  display: none;
 }
 #phone .ph.ringing .ph-status {
   animation: hud-blink 0.5s steps(1) infinite;
@@ -436,8 +452,32 @@ html:not(.pixel-font) #hud {
   visibility: visible;
   animation: hud-blink 0.8s steps(1) infinite;
 }
-#menu .start button:focus {
-  animation: press-start 1.6s steps(1) infinite;
+/* title: "PRESS START" is text with a blinking cursor, like a VCR / PS1 boot,
+   never a filled web button */
+#menu .start .items {
+  margin-top: calc(var(--u) * 16);
+}
+#menu .start button.press,
+#menu .start button.press:hover,
+#menu .start button.press:focus {
+  color: var(--bone);
+  background: transparent;
+  box-shadow: none;
+  text-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 #000, var(--outline);
+  letter-spacing: calc(var(--u) * 2);
+  padding: calc(var(--u) * 2) calc(var(--u) * 14) calc(var(--u) * 1) calc(var(--u) * 16);
+}
+#menu .start button.press .pt {
+  display: inline-block;
+  animation: press-start 1.1s steps(1) infinite;
+}
+#menu .start button.press::after {
+  content: none;
+}
+#menu .start button.press::before {
+  visibility: visible;
+  color: var(--amber);
+  animation: cursor-blink 0.55s steps(1) infinite;
 }
 
 #menu .hint {
@@ -465,6 +505,115 @@ html:not(.pixel-font) #hud {
   padding-left: calc(var(--u) * 4);
   text-shadow: calc(var(--u) * 2) calc(var(--u) * 2) 0 #000, calc(var(--u) * -1) 0 0 #000;
   animation: letter-jitter 5.3s steps(1) infinite;
+}
+
+/* ---- pause actions: compact list ---- */
+#menu .pause .items {
+  margin-top: calc(var(--u) * 10);
+  gap: calc(var(--u) * 1);
+}
+
+/* ---- settings: PS1 options list ---- */
+#menu .screen.settings {
+  background: rgba(2, 3, 5, 0.82);
+  cursor: default;
+}
+#menu .settings .center {
+  top: calc(var(--u) * 24);
+}
+#menu .settings .big {
+  font-size: calc(var(--u) * 10);
+  line-height: calc(var(--u) * 11);
+  letter-spacing: calc(var(--u) * 3);
+  color: var(--amber);
+}
+#menu .opts {
+  margin-top: calc(var(--u) * 7);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1);
+  width: calc(var(--u) * 224);
+}
+#menu .opts .acts {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--u) * 8);
+}
+#menu .opts .acts button {
+  width: auto;
+  min-width: calc(var(--u) * 80);
+  justify-content: center;
+}
+#menu .opts button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  padding: calc(var(--u) * 1) calc(var(--u) * 12) 0 calc(var(--u) * 14);
+  text-align: left;
+}
+#menu .opts button::before {
+  top: calc(var(--u) * 1);
+  left: calc(var(--u) * 4);
+}
+#menu .opts .ov {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  color: var(--amber);
+}
+#menu .opts button:focus .ov,
+#menu .opts button:hover .ov {
+  color: #3a2208;
+}
+/* left/right arrows only on the focused row: "◀ HALF ▶" */
+#menu .opts .arr {
+  visibility: hidden;
+}
+#menu .opts button:focus .arr {
+  visibility: visible;
+}
+#menu .opts .val {
+  min-width: calc(var(--u) * 42);
+  text-align: center;
+}
+/* slider: chunky segment bar on the 1-pixel grid */
+#menu .opts .bar {
+  display: inline-block;
+  vertical-align: middle;
+  position: relative;
+  width: calc(var(--u) * 42);
+  height: calc(var(--u) * 5);
+  margin-bottom: calc(var(--u) * 1);
+  background: repeating-linear-gradient(90deg, rgba(228, 220, 203, 0.22) 0 calc(var(--u) * 3), transparent calc(var(--u) * 3) calc(var(--u) * 4));
+  box-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 #000;
+}
+#menu .opts .bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--u) * 4 * var(--seg, 0));
+  background: repeating-linear-gradient(90deg, var(--amber) 0 calc(var(--u) * 3), transparent calc(var(--u) * 3) calc(var(--u) * 4));
+}
+#menu .opts button:focus .bar,
+#menu .opts button:hover .bar {
+  background: repeating-linear-gradient(90deg, rgba(20, 14, 6, 0.25) 0 calc(var(--u) * 3), transparent calc(var(--u) * 3) calc(var(--u) * 4));
+  box-shadow: none;
+}
+#menu .opts button:focus .bar::before,
+#menu .opts button:hover .bar::before {
+  background: repeating-linear-gradient(90deg, #3a2208 0 calc(var(--u) * 3), transparent calc(var(--u) * 3) calc(var(--u) * 4));
+}
+#menu .opts .sep {
+  height: calc(var(--u) * 4);
+}
+#menu .settings .hint {
+  margin-top: calc(var(--u) * 8);
+}
+/* adjustable rows carry their own "◀ value ▶"; only the ▶ cursor marks the row */
+#menu .opts button.opt::after {
+  content: none;
 }
 
 /* ---- footer: build line, tone, controls ---- */
@@ -643,9 +792,14 @@ html:not(.pixel-font) #hud {
   82% { opacity: 0; }
   83% { opacity: 1; }
 }
+/* discrete (visibility) blinks: a hard on/off like a character generator */
 @keyframes press-start {
-  0% { opacity: 1; }
-  75% { opacity: 0.55; }
+  0% { visibility: visible; }
+  70% { visibility: hidden; }
+}
+@keyframes cursor-blink {
+  0% { visibility: visible; }
+  50% { visibility: hidden; }
 }
 @keyframes band-roll {
   from { transform: translateY(0); }

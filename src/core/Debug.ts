@@ -6,17 +6,21 @@ const BUDGET_TRIS = 50_000;
 
 /**
  * Developer overlay, on with `?debug=1` (also exposes `window.__game`).
+ * Only available with `?debug` or in the dev server: in a normal build the
+ * keys below do nothing, so a player can never open it by accident.
  *
- * Keys (work while playing, overlay on):
+ * Keys:
  *   `  (backquote)  show / hide the overlay
  *   [  ]           PS1 effects strength down / up (0 .. 1 in steps of 0.25)
  *
- * Shows fps and worst frame time, draw calls and triangles for the 3D scene
+ * Shows fps and worst real frame time (unclamped, from Loop.rawDt), draw calls and triangles for the 3D scene
  * (the post pass is subtracted), scene and game state, position and heading,
- * floor surface and movement state, PS1 strength.
+ * floor surface, movement state and stamina, PS1 strength.
  */
 export class Debug {
   enabled: boolean;
+  /** ?debug or the dev server: the overlay and its keys exist at all. */
+  readonly allowed: boolean;
   private el: HTMLElement;
   private t = 0;
   private worstDt = 0;
@@ -25,10 +29,14 @@ export class Debug {
 
   constructor(private ctx: GameContext) {
     this.enabled = new URLSearchParams(location.search).has('debug');
+    this.allowed = this.enabled || import.meta.env.DEV;
     this.el = ctx.hud.layer('debug');
+    this.el.style.display = 'none';
   }
 
-  update(dt: number, fps: number): void {
+  /** dt: the clamped game step; rawDt: the real time since the last frame. */
+  update(dt: number, fps: number, rawDt = dt): void {
+    if (!this.allowed) return;
     const ctx = this.ctx;
     const inp = ctx.input;
     // PS1Renderer captures the scene pass alone (it resets the counters each frame).
@@ -42,7 +50,7 @@ export class Debug {
 
     this.el.style.display = this.enabled ? '' : 'none';
     if (!this.enabled) return;
-    this.worstDt = Math.max(this.worstDt, dt);
+    this.worstDt = Math.max(this.worstDt, rawDt);
     this.t += dt;
     if (this.t < 0.25) return;
     this.t = 0;
@@ -61,6 +69,7 @@ export class Debug {
       `${k('scene')} ${ctx.scenes.current?.id ?? '-'}  ${k('state')} ${ctx.state}\n` +
       `${k('pos')}   ${p.x.toFixed(1)} ${p.y.toFixed(2)} ${p.z.toFixed(1)}  ${k('hdg')} ${yaw.toFixed(0)}°\n` +
       `${k('floor')} ${st.surface}${moves ? '  ' + moves : ''}\n` +
+      `${k('stam')}  ${flag(st.winded ? 1 : 0, 1, 2, `${Math.round(st.stamina * 100)}%${st.winded ? ' winded' : ''}`)}\n` +
       `${k('ps1')}   ${ctx.settings.get('ps1Strength').toFixed(2)}\n` +
       k('` hide  [ ] ps1 strength');
     this.worstDt = 0;

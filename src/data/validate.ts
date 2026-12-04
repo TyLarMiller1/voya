@@ -7,8 +7,13 @@ import type {
   ObjectivesData,
   ScenesData,
   SubtitleConfig,
+  ScareId,
   TriggerAction,
 } from './schema';
+
+/** Every scare in the library; the Record type makes the compiler insist the list matches ScareId. */
+const SCARE_LIST: Record<ScareId, true> = { staticCutout: true, flicker: true, windowSlam: true, reflection: true, footstepsStop: true };
+export const SCARE_IDS = Object.keys(SCARE_LIST) as ScareId[];
 
 export interface GameData {
   assets: AssetManifest;
@@ -27,7 +32,9 @@ export interface ValidationReport {
   warnings: string[];
 }
 
-const ACTIONS = new Set(['emit', 'setFlag', 'objective', 'dialogue', 'cutscene', 'sound', 'scene', 'checkpoint']);
+const ACTIONS = new Set(['emit', 'setFlag', 'objective', 'dialogue', 'cutscene', 'sound', 'scene', 'checkpoint', 'scare']);
+const SCARES = new Set<string>(SCARE_IDS);
+const TRIGGER_SHAPES = new Set(['box', 'timer']);
 const CUTSCENE_EVENTS = new Set(['camera', 'line', 'sequence', 'sound', 'music', 'post', 'fade', 'card', 'actor', 'flag', 'emit', 'scene']);
 const LINE_TYPES = new Set(['line', 'sound', 'text', 'card']);
 const ASSET_TYPES = new Set(['texture', 'model', 'audio', 'image']);
@@ -45,8 +52,15 @@ const LINE_ID = /^(.+)_(\d{3})_([a-z0-9]+)$/;
  * authoring mistakes that otherwise fail quietly at runtime: duplicate ids,
  * references to things that do not exist, typos in "do" actions, cutscene
  * events after the cutscene ends, asset paths written the wrong way.
+ *
+ * `sceneModules` are the scene file names that exist in src/scenes (without
+ * ".ts"; see sceneModuleNames() in src/scenes/index.ts). A scene whose
+ * "module" is not one of them is an error.
+ *
+ * Runs in the game (dev, ?debug), in `npm test`, and at build time (the
+ * validate-data plugin in vite.config.ts), so a broken edit fails the build.
  */
-export function checkData(d: GameData, sceneFiles: string[]): ValidationReport {
+export function checkData(d: GameData, sceneModules: string[]): ValidationReport {
   const errors: string[] = [];
   const warnings: string[] = [];
   const err = (m: string) => errors.push(m);
@@ -137,6 +151,7 @@ export function checkData(d: GameData, sceneFiles: string[]): ValidationReport {
         else if (a.spawn && !d.scenes.scenes[a.id].spawns?.[a.spawn]) err(`${where}: scene "${a.id}" has no spawn "${a.spawn}"`);
       }
       if (a.do === 'setFlag' && !a.key) err(`${where}: setFlag without a "key"`);
+      if (a.do === 'scare' && !SCARES.has(a.id)) err(`${where}: unknown scare "${a.id}" (use ${SCARE_IDS.join(', ')})`);
     }
   };
 
@@ -153,7 +168,7 @@ export function checkData(d: GameData, sceneFiles: string[]): ValidationReport {
       const i = d.scenes.order.indexOf(id);
       if (d.scenes.order[i + 1] !== s.next) warn(`scene ${id}: next is "${s.next}" but scenes.order says "${d.scenes.order[i + 1] ?? '(end)'}"`);
     }
-    if (s.module && !sceneFiles.includes(id)) err(`scene ${id}: has module "${s.module}" but no entry in scenes/index.ts`);
+    if (s.module && !sceneModules.includes(s.module)) err(`scene ${id}: uses "module": "${s.module}" but there is no file src/scenes/${s.module}.ts`);
     if (s.module && !s.spawns?.default) warn(`scene ${id}: has no "default" spawn`);
     if (s.objective && !objIds.has(s.objective)) err(`scene ${id}: unknown objective "${s.objective}"`);
     const ids = new Set<string>();
@@ -163,7 +178,12 @@ export function checkData(d: GameData, sceneFiles: string[]): ValidationReport {
     };
     for (const t of s.triggers ?? []) {
       dupe('trigger', t.id);
-      if (t.size?.some((v) => !(v > 0))) err(`scene ${id} trigger ${t.id}: size must be positive on every axis`);
+      const shape = (t as { shape?: string }).shape;
+      if (!shape || !TRIGGER_SHAPES.has(shape)) err(`scene ${id} trigger ${t.id}: unknown shape "${shape}" (use box or timer)`);
+      else if (t.shape === 'box') {
+        if (!Array.isArray(t.pos) || t.pos.length !== 3) err(`scene ${id} trigger ${t.id}: box needs "pos": [x, y, z]`);
+        if (!Array.isArray(t.size) || t.size.length !== 3 || t.size.some((v) => !(v > 0))) err(`scene ${id} trigger ${t.id}: size must be positive on every axis`);
+      } else if (t.shape === 'timer' && !(typeof t.after === 'number' && t.after >= 0)) err(`scene ${id} trigger ${t.id}: timer needs "after": seconds (0 or more)`);
       if (!t.actions?.length) warn(`scene ${id} trigger ${t.id}: has no actions`);
       checkCondition(t.if, `scene ${id} trigger ${t.id}`, err);
       checkActions(`scene ${id} trigger ${t.id}`, t.actions);
@@ -177,6 +197,9 @@ export function checkData(d: GameData, sceneFiles: string[]): ValidationReport {
       checkActions(`scene ${id} interactable ${it.id}`, it.actions);
     }
   }
+
+  const usedModules = new Set(Object.values(d.scenes.scenes).map((s) => s.module));
+  for (const m of sceneModules) if (!usedModules.has(m)) warn(`scenes: src/scenes/${m}.ts is not used by any scene ("module": "${m}")`);
 
   // ------------------------------------------------------------ objectives
   for (const [id, o] of Object.entries(d.objectives.objectives)) {
@@ -232,8 +255,8 @@ function checkCondition(c: Condition | null | undefined, where: string, err: (m:
  * Errors only (empty = all good), as the game and the smoke test expect.
  * Warnings are printed to the console as "[data] warning: ...".
  */
-export function validateData(d: GameData, sceneFiles: string[]): string[] {
-  const { errors, warnings } = checkData(d, sceneFiles);
+export function validateData(d: GameData, sceneModules: string[]): string[] {
+  const { errors, warnings } = checkData(d, sceneModules);
   for (const w of warnings) console.warn(`[data] warning: ${w}`);
   return errors;
 }

@@ -58,7 +58,10 @@ Useful address endings (add them after the `/`):
 | Pause | Esc | Start |
 | Show objective | Tab | Select |
 
-Menus work with the mouse, the keyboard (arrow keys, Enter) and a gamepad (d-pad, A/Cross, Start).
+Menus work with the mouse, the keyboard (arrow keys, Enter, Esc) and a gamepad (d-pad, A/Cross,
+B/Circle, Start). **Pause → Settings** has mouse sensitivity, invert Y, camera motion (Off / Half /
+Full, for players who get motion sick), subtitles on/off and size, PS1 effect strength, brightness
+and the volumes; Left/Right changes a value and every change is saved in the browser.
 
 ### What to try in the test room
 
@@ -74,9 +77,13 @@ Menus work with the mouse, the keyboard (arrow keys, Enter) and a gamepad (d-pad
 
 1. On GitHub, open the repository and go to **Settings → Pages**.
 2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
-3. That's it. The next push or merge to `main` runs the workflow in `.github/workflows/deploy.yml`,
-   which builds the game and publishes it. Watch it under the **Actions** tab (a green tick means
-   it is live; it takes about a minute). The address is shown on the Settings → Pages screen.
+3. That's it. The next push or merge to `main` runs the workflow in `.github/workflows/deploy.yml`.
+   It runs the unit tests, builds the game (the build checks every data file and **stops if a JSON
+   edit broke something**, so a mistake never goes live), plays the test room in headless Chrome
+   (the smoke test), and only then publishes. Watch it under the **Actions** tab (a green tick
+   means it is live; it takes a few minutes). If it fails, open the red run: the error says which
+   file and what is wrong, and the smoke-test screenshots are attached as `test-results`. The
+   address is shown on the Settings → Pages screen.
 
 To republish without changing anything: **Actions → Deploy to GitHub Pages → Run workflow**.
 
@@ -99,7 +106,7 @@ To use a real file:
    | --- | --- | --- |
    | 3D models | `public/assets/models/` | `.glb` (under 3,000 triangles for characters) |
    | Textures | `public/assets/textures/` | `.png` (64 to 256 px, small is the look) |
-   | Voice lines | `public/assets/audio/voice/` | `.ogg` or `.mp3`, named after the line id, e.g. `1_3_010_peter.ogg` |
+   | Voice lines | `public/assets/audio/voice/` | `.ogg` or `.mp3`, named after the line id, e.g. `1_3_010_peter.ogg`. No JSON edit needed (see below) |
    | Music | `public/assets/audio/music/` | `.ogg` or `.mp3` |
    | Sound effects | `public/assets/audio/sfx/` | `.ogg`, `.mp3` or `.wav` |
    | Logo and UI images | `public/assets/ui/` | `.png` |
@@ -118,6 +125,13 @@ To use a real file:
 
 3. Commit. The title screen, for example, shows your `ui/logo.png` instead of the typed-out
    placeholder logo as soon as `ui.logo` has a `src`.
+
+**Voice lines are the exception: just upload them.** A file in `public/assets/audio/voice/` named
+after a line id (`1_3_010_peter.ogg`) is found when the game is built and plays with that line,
+on the voice volume, through the phone filter if the line is a phone call. The subtitle stays up
+for as long as the recording. To use a different file for a line, give the line `"voice":
+"<asset id>"` and add that asset to `assets.json`. (While `npm run dev` is running, restart it
+after adding voice files.)
 
 ---
 
@@ -178,8 +192,10 @@ The game checks all the data files against each other: unknown speakers, missing
 duplicate ids, a trigger that names a dialogue that doesn't exist, a cutscene event after the
 cutscene ends, asset paths written the wrong way, and so on. Problems are listed:
 
-- in the browser console when you run `npm run dev` (lines starting with `[data]`);
-- by the smoke test (below), which fails if there is an error.
+- when the game is **built** (`npm run build`, and on GitHub before publishing): any error stops the
+  build with a list of what to fix, so a broken edit never reaches the public page;
+- in the terminal and the browser console when you run `npm run dev` (lines starting with `[data]`);
+- by `npm test` and the smoke test (below).
 
 **Errors** will break or silently skip content and must be fixed. **Warnings** (for example a
 line id that doesn't follow the naming pattern) are worth fixing but the game still runs.
@@ -190,12 +206,13 @@ line id that doesn't follow the naming pattern) are worth fixing but the game st
 
 Open the game with `?debug=1` at the end of the address. The overlay (top-right) shows:
 
-- **fps** and the **worst** frame time in the last quarter second (target: 60 fps)
+- **fps** and the **worst** real frame time in the last quarter second (target: 60 fps)
 - **calls** and **tris**: draw calls and triangles in the 3D scene; amber means over the budget
   (150 calls, 50,000 triangles per scene)
 - **scene** and game **state** (menu, playing, paused, cutscene)
 - **pos** (x, height, z in metres) and **hdg** (heading in degrees)
 - **floor** surface under Leah (concrete, wood, water) and whether she is crouching or running
+- **stam**: Leah's stamina (there is no bar in the game: her breathing tells you), and `winded`
 - **ps1**: strength of the PS1 effects (grain, dither, scanlines)
 
 | Key | Does |
@@ -204,7 +221,9 @@ Open the game with `?debug=1` at the end of the address. The overlay (top-right)
 | `[` | PS1 effects weaker |
 | `]` | PS1 effects stronger |
 
-With `?debug=1` the browser console also has `__game`, the whole game, for poking at things.
+The overlay and its keys only exist with `?debug=1` (or under `npm run dev`); players of the
+published game can't open it by accident. With `?debug=1` the browser console also has `__game`,
+the whole game, for poking at things.
 
 ---
 
@@ -215,26 +234,28 @@ With `?debug=1` the browser console also has `__game`, the whole game, for pokin
 | `npm run dev` | Development server with live reload |
 | `npm run build` | Type-checks and builds the game into `dist/` |
 | `npm run preview` | Serves the `dist/` build at http://localhost:4173/ |
+| `npm test` | Unit tests (Vitest): flags, collision, data validation, dialogue timing and preemption, scene loading |
 | `npm run smoke` | After a build: headless Chrome plays the test room and checks it (below) |
-| `npm run check` | `build` then `smoke` |
+| `npm run check` | `build`, `test`, then `smoke` (what GitHub runs before publishing) |
 
 ### Smoke test
 
 `npm run smoke` starts the built game in headless Chrome and checks: no errors in the console, the
 data validates, the 320x240 render size, movement, crouch, walls, the title card (Enter starts),
-the pause card (Esc pauses, Resume resumes), that walking into the corridor trigger shows Leah's
-subtitle and the sound caption, and that the objective updates. It prints `PASS`/`FAIL` per check
-and a summary, and saves screenshots to `test-results/` (title screen, pause screen, subtitles
-over the bright bulb and the dark corridor, room views).
+the pause card (Esc pauses, Resume resumes), the settings list (the keyboard changes a setting and
+it is still set after a reload), that walking into the corridor trigger shows Leah's subtitle and
+the sound caption, that the objective updates, that `?scene=p1` (no scene file yet) falls back to
+the test room, that a new dialogue cuts off the one playing, that the debug overlay stays shut
+without `?debug`, and that a browser without WebGL gets a clear message instead of LOADING forever.
+It prints `PASS`/`FAIL` per check and a summary, and saves screenshots to `test-results/` (title,
+pause and settings screens, subtitles over the bright bulb and the dark corridor, room views, the
+no-WebGL message).
 
-It needs Playwright with Chromium. If `npm run smoke` says it cannot find `playwright`:
+Playwright is a dev dependency (`npm ci` installs it). The first time on a new computer, also
+download its Chromium once: `npx playwright install chromium`.
 
-```bash
-npm install --no-save playwright
-npx playwright install chromium
-```
-
-Use another port with `PORT=4184 npm run smoke` if 4173 is busy.
+Use another port with `PORT=4184 npm run smoke` if 4173 is busy (the test stops with a clear
+message rather than testing whatever else is on the port).
 
 ---
 
@@ -249,12 +270,13 @@ src/assets/              loads everything in assets.json, with placeholders
 src/audio/               sound buses, 3D sound, captions
 src/player/              first-person controller
 src/ui/                  HUD (subtitles, objective, prompt, phone) and the built-in pixel font
-src/menus/               title and pause cards
+src/menus/               title, pause and settings cards
 src/dialogue, interaction, objectives, cutscenes, stealth, chase, save   one system each
-src/scenes/              one file per scene (testRoom.ts for now)
+src/scenes/              one file per scene (testRoom.ts for now), found automatically
 src/data/                all the content, as JSON (see above)
 public/assets/           real asset files go here
 scripts/smoke.cjs        the smoke test
+tests/                   unit tests (npm test)
 ```
 
 The HUD font is drawn pixel by pixel in `src/ui/pixelFont.ts` and built when the game starts, so

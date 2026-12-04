@@ -9,14 +9,18 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "smoke": "node scripts/smoke.cjs",
-    "check": "npm run build && npm run smoke"
+    "check": "npm run build && npm test && npm run smoke",
+    "test": "vitest run"
   },
   "dependencies": {
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@types/node": "22.20.7",
     "@types/three": "0.187.0",
+    "playwright": "1.63.0",
     "typescript": "5.9.3",
-    "vite": "8.4.1"
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
   }
 }

@@ -5,9 +5,13 @@
  *   1. Test room with ?debug=1&autostart=1: console errors, data problems,
  *      320x240 internal size, movement, crouch, walls; scenery screenshots.
  *   2. Test room WITHOUT autostart: the title card, Enter to play, Esc to
- *      pause, Resume; walking into the corridor-end trigger plays dialogue and
- *      the subtitles must appear; HUD screenshots over the bright bulb and
- *      the black corridor.
+ *      pause, the settings list (keyboard changes a setting, it persists
+ *      across a reload), Resume; walking into the corridor-end trigger plays
+ *      dialogue and the subtitles must appear; HUD screenshots over the
+ *      bright bulb and the black corridor.
+ *   3. Robustness: ?scene=p1 (no scene file yet) falls back to the test
+ *      room; dialogue stop() + play() preempts; the debug overlay stays shut
+ *      without ?debug; with WebGL disabled the boot screen explains why.
  * Prints a PASS/FAIL line per check and a summary. Exit code 1 on any FAIL.
  *
  *   node scripts/smoke.cjs                 checks + screenshots
@@ -35,7 +39,12 @@ function waitForServer(proc) {
   return new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new Error('preview server did not start')), 20000);
     const onData = (d) => {
-      if (String(d).includes(String(PORT))) {
+      const text = String(d);
+      // Another server already on the port would otherwise be tested by mistake.
+      if (/already in use/i.test(text)) {
+        clearTimeout(t);
+        reject(new Error(`port ${PORT} is busy (another preview server?): use PORT=<free port> npm run smoke`));
+      } else if (text.includes(`localhost:${PORT}`)) {
         clearTimeout(t);
         resolve();
       }
@@ -58,7 +67,12 @@ async function newPage(browser, label) {
   return page;
 }
 
-const shot = (page, name) => page.screenshot({ path: path.join(OUT, name) });
+/**
+ * Screenshot. Card shots pass { still: true }: CSS animations are stopped at
+ * their start (visible) frame, because headless software rendering does not
+ * reliably repaint blinking elements (PRESS START, the pause glyph) between frames.
+ */
+const shot = (page, name, opts = {}) => page.screenshot({ path: path.join(OUT, name), animations: opts.still ? 'disabled' : 'allow' });
 
 /** Teleport and look; pitch in degrees, positive looks up. */
 async function look(page, x, y, z, yawDeg, pitchDeg) {
@@ -146,11 +160,11 @@ async function menusAndSubtitles(browser) {
   }));
   check('title card shows the Phase 1 test room line', /PHASE 1/.test(title.text) && /TEST ROOM/i.test(title.text), title.text);
   check('title card focuses its button (keyboard/gamepad ready)', title.focused);
-  await shot(page, 'start-screen.png');
+  await shot(page, 'start-screen.png', { still: true });
   // Same card in a wide laptop window: the UI must scale with the letterboxed 4:3 view.
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.waitForTimeout(400);
-  await shot(page, 'start-screen-1366x768.png');
+  await shot(page, 'start-screen-1366x768.png', { still: true });
   await page.setViewportSize({ width: 1280, height: 960 });
   await page.waitForTimeout(200);
 
@@ -166,7 +180,36 @@ async function menusAndSubtitles(browser) {
   const paused = await page.evaluate(() => ({ state: window.__game.state, text: document.querySelector('#menu')?.innerText ?? '' }));
   check('Esc opens the pause card', paused.state === 'paused' && /PAUSED/.test(paused.text), JSON.stringify(paused));
   await page.waitForTimeout(1000);
-  await shot(page, 'pause-screen.png');
+  await shot(page, 'pause-screen.png', { still: true });
+
+  // Settings: down to SETTINGS, Enter; then keyboard down to CAMERA MOTION and left = FULL -> HALF.
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('#menu .screen.settings'), null, { timeout: 3000 }).catch(() => {});
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#menu .opts button')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
+  check(
+    'pause menu opens the settings list (sensitivity, invert Y, camera motion, subtitles, size, PS1, brightness, volume)',
+    ['MOUSE SENSITIVITY', 'INVERT Y', 'CAMERA MOTION', 'SUBTITLES', 'SUBTITLE SIZE', 'PS1 EFFECT', 'BRIGHTNESS', 'MASTER VOLUME'].every((l) => rows.some((r) => r.startsWith(l))),
+    rows.join(' | '),
+  );
+  const before = await page.evaluate(() => window.__game.settings.get('cameraMotion'));
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(700); // let the card's VHS lock-on settle for the screenshot
+  await shot(page, 'settings-screen.png', { still: true });
+  await page.keyboard.press('ArrowLeft');
+  const after = await page.evaluate(() => ({
+    value: window.__game.settings.get('cameraMotion'),
+    stored: JSON.parse(localStorage.getItem('distortedLight.settings.v1') || '{}').cameraMotion,
+    row: document.activeElement?.innerText.replace(/\s+/g, ' ').trim(),
+  }));
+  check('keyboard Left on CAMERA MOTION changes it and saves it', before === 1 && after.value === 0.5 && after.stored === 0.5 && /HALF/.test(after.row), JSON.stringify({ before, ...after }));
+  await shot(page, 'settings-changed.png', { still: true });
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.querySelector('#menu .screen.pause'), null, { timeout: 3000 }).catch(() => {});
+  const back = await page.evaluate(() => ({ pause: !!document.querySelector('#menu .screen.pause'), focus: document.activeElement?.dataset?.action, state: window.__game.state }));
+  check('Esc in settings returns to the pause card (SETTINGS focused, still paused)', back.pause && back.focus === 'settings' && back.state === 'paused', JSON.stringify(back));
+
   await page.click('#menu button');
   await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 5000 }).catch(() => {});
   check('Resume returns to play', (await page.evaluate(() => window.__game.state)) === 'playing');
@@ -182,7 +225,7 @@ async function menusAndSubtitles(browser) {
   await page.waitForTimeout(150);
   await page.evaluate(() => window.__game.player.teleport([0, 0, -16], 0));
   const sub = await page
-    .waitForFunction(() => document.querySelector('#subtitles .sub')?.innerText, null, { timeout: 4000 })
+    .waitForFunction(() => document.querySelector('#subtitles .sub:not(.caption)')?.innerText, null, { timeout: 4000 })
     .then((h) => h.jsonValue())
     .catch(() => '');
   check('subtitles appear when the corridor trigger plays dialogue', sub.includes(expected.text) && sub.includes(expected.speaker), `got "${sub}", want "${expected.speaker}: ${expected.text}"`);
@@ -191,9 +234,10 @@ async function menusAndSubtitles(browser) {
   await page.waitForTimeout(500);
   await shot(page, 'subtitles-dark-corridor.png');
 
-  // Captions follow the voice line.
+  // Captions follow the voice line. Dialogue runs on game time, and headless
+  // software GL runs well under 20 fps (where the clamped step slows game time), so allow longer.
   const cap = await page
-    .waitForFunction(() => document.querySelector('#subtitles .caption')?.innerText, null, { timeout: 8000 })
+    .waitForFunction(() => [...document.querySelectorAll('#subtitles .caption')].map((e) => e.innerText).join(' '), null, { timeout: 15000 })
     .then((h) => h.jsonValue())
     .catch(() => '');
   check('sound captions appear ([A low electrical hum])', /\[.+\]/.test(cap), cap);
@@ -219,7 +263,82 @@ async function menusAndSubtitles(browser) {
   });
 
   check('no console errors (menus run)', page.errors.length === 0, page.errors.join('\n'));
+
+  // The changed setting survives a reload.
+  await page.reload();
+  await page.waitForFunction(() => window.__game?.state === 'menu', null, { timeout: 30000 });
+  const kept = await page.evaluate(() => window.__game.settings.get('cameraMotion'));
+  check('settings persist across a reload', kept === 0.5, `cameraMotion=${kept}`);
   await page.close();
+}
+
+// ---------------------------------------------------------------- part 3
+async function robustness(browser) {
+  // ?scene=p1 exists in scenes.json but has no scene file yet: fall back, never a black screen.
+  let page = await newPage(browser, 'fallback');
+  const warns = [];
+  page.on('console', (m) => m.type() === 'warning' && warns.push(m.text()));
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  const fellBack = await page
+    .waitForFunction(() => window.__game?.scenes.current?.id === 'test_room' && window.__game.state === 'playing', null, { timeout: 30000 })
+    .then(() => true)
+    .catch(() => false);
+  check('?scene=p1 (no scene file yet) falls back to the test room', fellBack && warns.some((w) => /scene=p1/.test(w)), warns.join('\n'));
+
+  // Dialogue: stop(); play(b) must never let A continue.
+  const pre = await page.evaluate(async () => {
+    const g = window.__game;
+    const lines = [];
+    const off = g.events.on('dialogue:line', ({ id }) => lines.push(id));
+    const a = g.dialogue.play('test_hello');
+    g.dialogue.stop();
+    const b = g.dialogue.play('test_examine_photo');
+    const aResult = await a;
+    const c = g.dialogue.play('test_hello'); // and play() alone preempts too
+    await new Promise((r) => setTimeout(r, 300));
+    const d = g.dialogue.play('test_examine_photo');
+    const [bResult, cResult] = await Promise.all([b, c]);
+    const dResult = await d;
+    off();
+    return { lines, aResult, bResult, cResult, dResult, subs: document.querySelector('#subtitles')?.innerText ?? '' };
+  });
+  check(
+    'dialogue stop()+play() and play() preempt the running sequence',
+    pre.aResult === false && pre.bResult === false && pre.cResult === false && pre.dResult === true &&
+      JSON.stringify(pre.lines) === JSON.stringify(['test_010_leah', 'test_030_leah']),
+    JSON.stringify(pre),
+  );
+  check('no console errors (fallback run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // Without ?debug the overlay never opens, even with the backtick key.
+  page = await newPage(browser, 'nodebug');
+  await page.goto(`${BASE}?autostart=1`);
+  await page.waitForFunction(() => document.querySelector('#hud #subtitles'), null, { timeout: 30000 });
+  await page.waitForTimeout(1500);
+  await page.keyboard.press('Backquote');
+  await page.waitForTimeout(300);
+  const dbg = await page.evaluate(() => ({ shown: getComputedStyle(document.getElementById('debug')).display !== 'none', text: document.getElementById('debug').innerText, game: !!window.__game }));
+  check('backtick does nothing without ?debug (and no window.__game)', !dbg.shown && !dbg.text && !dbg.game, JSON.stringify(dbg));
+  check('no console errors (no-debug run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+async function noWebGL() {
+  // A browser with WebGL switched off: the boot screen must say so, not hang on LOADING.
+  const browser = await chromium.launch({ args: ['--disable-3d-apis', '--disable-webgl', '--disable-gpu'] });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 960 } });
+    await page.goto(BASE);
+    const msg = await page
+      .waitForFunction(() => document.getElementById('boot')?.dataset.error && document.getElementById('boot').innerText, null, { timeout: 15000 })
+      .then((h) => h.jsonValue())
+      .catch(() => page.evaluate(() => document.getElementById('boot')?.innerText ?? ''));
+    check('without WebGL the boot screen explains it (no endless LOADING)', /WEBGL IS UNAVAILABLE/i.test(msg) && /hardware acceleration/i.test(msg), msg);
+    await shot(page, 'boot-no-webgl.png');
+  } finally {
+    await browser.close();
+  }
 }
 
 (async () => {
@@ -244,9 +363,11 @@ async function menusAndSubtitles(browser) {
     try {
       await testRoomAutostart(browser);
       await menusAndSubtitles(browser);
+      await robustness(browser);
     } finally {
       await browser.close();
     }
+    await noWebGL();
   } catch (e) {
     check('smoke test ran to the end', false, e.stack || String(e));
   } finally {
