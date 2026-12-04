@@ -3,13 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="DISTORTED LIGHT: a first-person PS1-style survival horror demo that runs in the browser." />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <!-- inline icon: no extra request, no 404 -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23000'/%3E%3Crect x='1' y='1' width='6' height='5' fill='%23777'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23ddd'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23ddd'/%3E%3Crect x='3' y='4' width='2' height='1' fill='%23444'/%3E%3Crect x='3' y='6' width='2' height='1' fill='%23e3a54e'/%3E%3C/svg%3E" />
     <title>Distorted Light — Demo</title>
+    <style>
+      /* before the game's CSS loads: black, never a white flash */
+      html, body { margin: 0; height: 100%; background: #000; color: #8f8778; }
+      #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+        font: 14px 'Lucida Console', 'Courier New', monospace; letter-spacing: 2px; }
+      #hud:not(:empty) ~ #boot { display: none; }
+    </style>
   </head>
   <body>
     <div id="app">
       <canvas id="game"></canvas>
       <div id="hud"></div>
+      <div id="boot">LOADING&hellip;</div>
     </div>
+    <noscript><p style="color:#ccc;font-family:monospace;padding:2em">DISTORTED LIGHT needs JavaScript and WebGL (desktop Chrome, Firefox or Edge).</p></noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

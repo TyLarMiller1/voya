@@ -1,11 +1,30 @@
+/*
+ * DISTORTED LIGHT — HUD and menus.
+ * --u is one 320x240 game pixel in CSS pixels (set by Hud.fit). Every size is
+ * a multiple of it, so the UI scales with the 4:3 view and stays on the same
+ * pixel grid as the 3D image. Text uses "DL Pixel" (src/ui/pixelFont.ts) at
+ * font-size 10u = one font pixel per game pixel.
+ */
+
+:root {
+  --bone: #e4dccb;
+  --dim: #8f8778;
+  --faint: #6f685c;
+  --amber: #e3a54e; /* sodium */
+  --rust: #b25a3a;
+  --bruise: #8aa0b2;
+  --ink: #000;
+  --pixel-font: 'DL Pixel', 'Lucida Console', 'Courier New', monospace;
+}
+
 html,
 body {
   margin: 0;
   height: 100%;
   background: #000;
   overflow: hidden;
-  color: #d8d2c4;
-  font-family: 'Courier New', 'Lucida Console', monospace;
+  color: var(--bone);
+  font-family: var(--pixel-font);
 }
 
 #app {
@@ -20,12 +39,25 @@ body {
 }
 
 #hud {
+  --u: 1px; /* set from JS */
+  /* hard 1-game-pixel outline: legible over the bulb and over black */
+  --outline: calc(var(--u) * 1) 0 0 var(--ink), calc(var(--u) * -1) 0 0 var(--ink), 0 calc(var(--u) * 1) 0 var(--ink),
+    0 calc(var(--u) * -1) 0 var(--ink), calc(var(--u) * 1) calc(var(--u) * 1) 0 var(--ink);
   position: absolute;
   pointer-events: none;
   overflow: hidden;
-  --u: 1px; /* set from JS: one low-res pixel in CSS px */
-  font-size: calc(var(--u) * 9);
-  text-shadow: 0 0 2px #000, 1px 1px 0 #000;
+  font-family: var(--pixel-font);
+  font-size: calc(var(--u) * 10);
+  line-height: calc(var(--u) * 11);
+  font-synthesis: none;
+  -webkit-font-smoothing: none;
+  text-rendering: optimizeSpeed;
+  user-select: none;
+  text-shadow: var(--outline);
+}
+/* fallback fonts are wider than the 6-unit pixel advance: shrink a little until DL Pixel loads */
+html:not(.pixel-font) #hud {
+  font-size: calc(var(--u) * 8);
 }
 
 #hud .layer {
@@ -33,143 +65,604 @@ body {
   inset: 0;
 }
 
-/* Subtitles: bottom centre, always readable */
+/* ---------------------------------------------------------------- subtitles */
 #subtitles {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding-bottom: 7%;
-  gap: 0.35em;
+  padding-bottom: calc(var(--u) * 16);
+  gap: calc(var(--u) * 2);
+  transition: padding-right 0s;
+}
+#hud.phone-on #subtitles {
+  padding-right: calc(var(--u) * 84); /* keep clear of the phone panel */
 }
 #subtitles .sub {
-  max-width: 82%;
+  box-sizing: border-box;
+  max-width: calc(var(--u) * 262); /* ~42 characters (subtitles.json maxCharsPerLine) */
   text-align: center;
-  background: rgba(0, 0, 0, 0.55);
-  padding: 0.15em 0.6em;
-  line-height: 1.3;
-  font-size: calc(1em * var(--subscale, 1));
+  background: rgba(4, 4, 6, 0.72);
+  padding: calc(var(--u) * 2) calc(var(--u) * 5) calc(var(--u) * 1);
+  font-size: calc(var(--u) * 10 * var(--subscale, 1));
+  line-height: calc(var(--u) * 11 * var(--subscale, 1));
+  color: var(--bone);
+  box-shadow: 0 0 0 calc(var(--u) * 1) rgba(0, 0, 0, 0.5);
 }
 #subtitles .speaker {
-  color: #e8c770;
-  margin-right: 0.4em;
+  color: var(--amber);
+  margin-right: 0.6em;
 }
+#subtitles .speaker::after {
+  content: ':';
+}
+#subtitles em {
+  font-style: normal;
+  color: #fff6dc;
+  text-decoration: underline;
+  text-decoration-thickness: calc(var(--u) * 1);
+  text-underline-offset: calc(var(--u) * 2);
+}
+/* non-voice sounds: cooler, bracketed by the data, no speaker */
 #subtitles .caption {
-  color: #a9b6bf;
-  font-style: italic;
+  color: var(--bruise);
+  background: rgba(3, 6, 10, 0.62);
 }
 
-/* Interaction prompt: just under centre */
+/* ------------------------------------------------------- interaction prompt */
 #prompt {
   display: flex;
   justify-content: center;
   align-items: center;
 }
 #prompt .p {
-  margin-top: 18%;
-  background: rgba(0, 0, 0, 0.5);
-  padding: 0.1em 0.5em;
-  font-size: 0.9em;
+  margin-top: calc(var(--u) * 64);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  color: var(--bone);
+}
+#prompt .p[hidden] {
+  display: none;
+}
+#prompt .key {
+  min-width: calc(var(--u) * 7);
+  text-align: center;
+  padding: calc(var(--u) * 1) calc(var(--u) * 2) 0;
+  color: #111;
+  background: var(--bone);
+  text-shadow: none;
+  box-shadow: 0 calc(var(--u) * 1) 0 0 var(--dim), 0 0 0 calc(var(--u) * 1) #000;
 }
 
-/* Objective: top-left */
+/* ---------------------------------------------------------------- objective */
 #objective .o {
   position: absolute;
-  left: 4%;
-  top: 4%;
-  font-size: 0.9em;
+  left: calc(var(--u) * 10);
+  top: calc(var(--u) * 10);
+  max-width: calc(var(--u) * 180);
   opacity: 0;
-  transition: opacity 0.6s;
-  color: #cfc8b8;
+  /* stepped fade: low frame rate, not smooth */
+  transition: opacity 1.2s steps(6);
+}
+#objective .o .ol {
+  color: var(--rust);
+  letter-spacing: calc(var(--u) * 1);
+}
+#objective .o .ol::before {
+  content: '\25B8';
+  margin-right: calc(var(--u) * 2);
+}
+#objective .o .ot {
+  color: var(--bone);
+  padding-left: calc(var(--u) * 8);
 }
 #objective .o.show {
   opacity: 1;
+  transition: none;
+  animation: hud-flicker-in 0.5s steps(1) both;
 }
 
-/* Phone: bottom-right corner */
+/* -------------------------------------------------------------------- phone */
 #phone .ph {
   position: absolute;
-  right: 4%;
-  bottom: 22%;
-  width: 26%;
-  background: #0e1114;
-  border: calc(var(--u) * 1) solid #3a434b;
-  padding: 0.4em 0.6em;
-  font-size: 0.85em;
+  right: calc(var(--u) * 10);
+  bottom: calc(var(--u) * 14);
+  width: calc(var(--u) * 70);
+  padding: calc(var(--u) * 3);
+  background: #15171a;
+  box-shadow: 0 0 0 calc(var(--u) * 1) #000, inset 0 0 0 calc(var(--u) * 1) #3b3f45, inset 0 calc(var(--u) * 2) 0 0 #2a2e33;
   display: none;
 }
 #phone .ph.show {
   display: block;
+  animation: hud-flicker-in 0.4s steps(1) both;
+}
+/* the LCD: dim backlit green, the only colour in the corner */
+#phone .ph > div:not(.ph-top),
+#phone .ph-top {
+  background: #1d2a1d;
+  color: #a9cf8a;
+  text-shadow: none;
+  padding: 0 calc(var(--u) * 3);
+}
+#phone .ph-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: calc(var(--u) * 7);
+  padding-top: calc(var(--u) * 2);
+}
+#phone .ph-sig {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--u) * 1);
+}
+#phone .ph-sig i {
+  display: block;
+  width: calc(var(--u) * 1);
+  background: #a9cf8a;
+}
+#phone .ph-sig i:nth-child(1) { height: calc(var(--u) * 2); }
+#phone .ph-sig i:nth-child(2) { height: calc(var(--u) * 3); }
+#phone .ph-sig i:nth-child(3) { height: calc(var(--u) * 4); }
+#phone .ph-sig i:nth-child(4) { height: calc(var(--u) * 5); opacity: 0.25; }
+#phone .ph-bat {
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 4);
+  box-shadow: inset 0 0 0 calc(var(--u) * 1) #a9cf8a;
+  position: relative;
+}
+#phone .ph-bat::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--u) * 1) auto calc(var(--u) * 1) calc(var(--u) * 1);
+  width: calc(var(--u) * 3);
+  background: #a9cf8a;
+}
+#phone .ph-name {
+  padding-top: calc(var(--u) * 3) !important;
+  color: #d6f2b8 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+#phone .ph-status {
+  color: #6f8f5b !important;
+}
+#phone .ph-time {
+  padding-bottom: calc(var(--u) * 2) !important;
+  text-align: right;
+}
+#phone .ph.ringing .ph-status {
+  animation: hud-blink 0.5s steps(1) infinite;
 }
 
-/* Fade: full-view colour over everything but menus */
+/* --------------------------------------------------------------------- fade */
 #fade {
   background: #000;
   opacity: 0;
 }
 
-/* Menus */
+/* ===================================================================== MENUS */
 #menu {
   pointer-events: auto;
   display: none;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.6);
+  text-shadow: var(--outline);
 }
 #menu.show {
+  display: block;
+}
+#menu .screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: pointer;
+  /* darken the live 3D view behind the card */
+  background:
+    radial-gradient(ellipse 70% 62% at 50% 46%, rgba(6, 7, 10, 0.5) 0%, rgba(3, 3, 5, 0.86) 70%, rgba(0, 0, 0, 0.97) 100%);
+  animation: menu-hold 0.45s steps(1) both;
+}
+#menu .screen.pause {
+  background: rgba(2, 3, 5, 0.7);
+  cursor: default;
+}
+
+/* VCR on-screen display */
+#menu .osd {
+  position: absolute;
+  top: calc(var(--u) * 10);
+  color: #eef0f2;
+  letter-spacing: calc(var(--u) * 1);
+}
+#menu .osd-tl {
+  left: calc(var(--u) * 12);
+}
+#menu .osd-tr {
+  right: calc(var(--u) * 12);
+}
+#menu .osd .blink {
+  display: inline-block;
+  animation: hud-blink 1.2s steps(1) infinite;
+}
+
+#menu .center {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 30);
   display: flex;
-}
-#menu .card {
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  max-width: 80%;
 }
-#menu h1 {
-  font-size: 2.2em;
-  letter-spacing: 0.12em;
-  margin: 0 0 0.3em;
-  font-weight: bold;
+#menu .pause .center {
+  top: calc(var(--u) * 50);
 }
-#menu p {
-  margin: 0.3em 0;
+/* the card owns the screen: in-game HUD lines must not bleed through */
+#hud:has(#menu.show) :is(#subtitles, #prompt, #objective, #phone) {
+  visibility: hidden;
+}
+
+/* ---- title logo (typographic placeholder for ui.logo) ---- */
+#menu .logo {
+  margin: 0;
+  font-weight: normal;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+#menu .logo .l1 {
+  position: relative;
+  display: block;
+  font-size: calc(var(--u) * 40); /* 4 game pixels per font pixel */
+  line-height: calc(var(--u) * 32);
+  height: calc(var(--u) * 28);
+  overflow: visible;
+  text-shadow: none;
+  filter: drop-shadow(calc(var(--u) * 1) 0 0 rgba(215, 40, 30, 0.55)) drop-shadow(calc(var(--u) * -1) 0 0 rgba(40, 170, 210, 0.35))
+    drop-shadow(calc(var(--u) * 2) calc(var(--u) * 2) 0 #000);
+}
+/* letters are filled with crawling TV static, like the suits */
+#menu .logo .l1 span,
+#menu .logo .l1::after {
+  color: transparent;
+  background-image: linear-gradient(180deg, #fff3da 0%, #d9cfbb 55%, #8d8270 100%), var(--static);
+  background-blend-mode: multiply;
+  background-size: 100% 100%, calc(var(--u) * 64) calc(var(--u) * 64);
+  image-rendering: pixelated;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: static-crawl 0.333s steps(8) infinite;
+}
+#menu .logo .l1 span {
+  display: inline-block;
+  animation:
+    static-crawl 0.333s steps(8) infinite,
+    letter-jitter var(--dur, 5s) steps(1) var(--delay, 0s) infinite;
+}
+/* a torn slice of the word, jumping sideways now and then */
+#menu .logo .l1::after {
+  content: attr(data-text);
+  position: absolute;
+  left: 0;
+  top: 0;
+  clip-path: inset(40% 0 38% 0);
+  transform: translateX(calc(var(--u) * 5));
+  opacity: 0;
+  animation:
+    static-crawl 0.333s steps(8) infinite,
+    tear 4.3s steps(1) 1.1s infinite;
+}
+#menu .logo .l2 {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 6);
+  margin-top: calc(var(--u) * 6);
+  font-size: calc(var(--u) * 20);
+  line-height: calc(var(--u) * 18);
+  letter-spacing: calc(var(--u) * 6);
+  padding-left: calc(var(--u) * 6); /* balance trailing letter-spacing */
+  color: var(--amber);
+  text-shadow: calc(var(--u) * 2) calc(var(--u) * 2) 0 #000, calc(var(--u) * -1) 0 0 #000, 0 calc(var(--u) * -1) 0 #000;
+  animation: sodium 7s steps(1) infinite;
+}
+#menu .logo .l2 i {
+  display: block;
+  width: calc(var(--u) * 28);
+  height: calc(var(--u) * 2);
+  background: #7a5226;
+  box-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 #000;
+}
+#menu .logo img {
+  width: calc(var(--u) * 240);
+  image-rendering: pixelated;
+  filter: drop-shadow(calc(var(--u) * 1) 0 0 rgba(215, 40, 30, 0.5)) drop-shadow(calc(var(--u) * -1) 0 0 rgba(40, 170, 210, 0.35));
+  animation: letter-jitter 6s steps(1) infinite;
+}
+
+#menu .slogan {
+  margin-top: calc(var(--u) * 10);
+  color: var(--dim);
+  letter-spacing: calc(var(--u) * 2);
+  animation: broadcast 9s steps(1) 2s infinite;
+}
+
+/* ---- buttons: PS1 menu highlight bar ---- */
+#menu .items {
+  margin-top: calc(var(--u) * 13);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 3);
 }
 #menu button {
   font: inherit;
-  font-size: 1.1em;
-  color: #d8d2c4;
+  letter-spacing: calc(var(--u) * 1);
+  color: var(--bone);
   background: transparent;
-  border: none;
-  padding: 0.2em 0.8em;
+  border: 0;
+  border-radius: 0;
+  padding: calc(var(--u) * 2) calc(var(--u) * 14) calc(var(--u) * 1);
+  min-width: calc(var(--u) * 110);
   cursor: pointer;
-  display: block;
-  margin: 0.2em auto;
-}
-#menu button:hover,
-#menu button:focus-visible {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  position: relative;
+  text-shadow: var(--outline);
   outline: none;
 }
-.dim {
-  opacity: 0.6;
-  font-size: 0.8em;
+#menu button::before,
+#menu button::after {
+  position: absolute;
+  top: calc(var(--u) * 2);
+  visibility: hidden;
+}
+#menu button::before {
+  content: '\25B6';
+  left: calc(var(--u) * 4);
+}
+#menu button::after {
+  content: '\25C0';
+  right: calc(var(--u) * 4);
+}
+#menu button:hover,
+#menu button:focus {
+  color: #0b0b0c;
+  background: var(--bone);
+  text-shadow: none;
+  box-shadow: 0 0 0 calc(var(--u) * 1) #000, calc(var(--u) * 2) calc(var(--u) * 2) 0 #000;
+}
+#menu button:focus::before,
+#menu button:focus::after {
+  visibility: visible;
+  animation: hud-blink 0.8s steps(1) infinite;
+}
+#menu .start button:focus {
+  animation: press-start 1.6s steps(1) infinite;
 }
 
-/* Keeps PS1 grain and scanlines over DOM screens (menus, end screen). */
-#menu::after {
-  content: '';
+#menu .hint {
+  margin-top: calc(var(--u) * 5);
+  color: var(--faint);
+}
+#menu .where {
+  margin-top: calc(var(--u) * 6);
+  color: var(--dim);
+  letter-spacing: calc(var(--u) * 2);
+}
+#menu .obj {
+  margin-top: calc(var(--u) * 8);
+  color: var(--bone);
+}
+#menu .obj b {
+  font-weight: normal;
+  color: var(--rust);
+  margin-right: calc(var(--u) * 4);
+}
+#menu .big {
+  font-size: calc(var(--u) * 20);
+  line-height: calc(var(--u) * 20);
+  letter-spacing: calc(var(--u) * 4);
+  padding-left: calc(var(--u) * 4);
+  text-shadow: calc(var(--u) * 2) calc(var(--u) * 2) 0 #000, calc(var(--u) * -1) 0 0 #000;
+  animation: letter-jitter 5.3s steps(1) infinite;
+}
+
+/* ---- footer: build line, tone, controls ---- */
+#menu .foot {
+  position: absolute;
+  left: calc(var(--u) * 12);
+  right: calc(var(--u) * 12);
+  bottom: calc(var(--u) * 8);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1);
+}
+#menu .foot .build {
+  color: var(--amber);
+  letter-spacing: calc(var(--u) * 1);
+}
+#menu .foot .note {
+  color: var(--dim);
+}
+#menu .foot .tone {
+  color: #a7a092;
+  margin: calc(var(--u) * 3) 0;
+}
+#menu .foot .tone::before {
+  content: '\25CF';
+  color: #c8322a; /* the one red thing on the screen */
+  margin-right: calc(var(--u) * 4);
+  animation: hud-blink 1s steps(1) infinite;
+  display: inline-block;
+}
+#menu .controls {
+  color: var(--faint);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: calc(var(--u) * 8);
+}
+#menu .controls b {
+  font-weight: normal;
+  color: var(--dim);
+  margin-right: calc(var(--u) * 3);
+}
+
+/* ---- screen effects over the DOM: grain, scanlines, tracking band, vignette ---- */
+#menu .fx {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--u) * 0.5), rgba(0, 0, 0, 0.22) calc(var(--u) * 0.5), rgba(0, 0, 0, 0.22) var(--u));
+}
+#menu .fx.grain {
+  background-image: var(--grain);
+  background-size: calc(var(--u) * 96) calc(var(--u) * 96);
+  image-rendering: pixelated;
+  animation: grain-crawl 0.333s steps(8) infinite; /* 24 Hz */
+}
+#menu .fx.scan {
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--u) * 0.5),
+    rgba(0, 0, 0, 0.24) calc(var(--u) * 0.5),
+    rgba(0, 0, 0, 0.24) var(--u)
+  );
+}
+#menu .fx.band {
+  top: -20%;
+  bottom: auto;
+  height: calc(var(--u) * 14);
+  background: linear-gradient(180deg, transparent, rgba(220, 220, 230, 0.06) 40%, rgba(220, 220, 230, 0.1) 55%, transparent);
+  animation: band-roll 7.5s linear infinite;
+}
+#menu .fx.vignette {
+  background: radial-gradient(ellipse 85% 80% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.55) 100%);
+}
+/* VHS pause: a jittering bar of noise near the bottom of the frame */
+#menu .fx.pausebar {
+  top: auto;
+  bottom: calc(var(--u) * 46);
+  height: calc(var(--u) * 5);
+  background-image: var(--static);
+  background-size: calc(var(--u) * 64) calc(var(--u) * 64);
+  image-rendering: pixelated;
+  opacity: 0.16;
+  mix-blend-mode: screen;
+  animation:
+    static-crawl 0.25s steps(6) infinite,
+    pausebar 0.9s steps(1) infinite;
 }
 
-/* Debug overlay */
-#debug {
-  position: absolute;
-  right: 1%;
-  top: 1%;
-  font-size: 0.7em;
-  color: #7f7;
-  text-align: right;
+/* -------------------------------------------------------------- debug overlay */
+#hud #debug {
+  inset: calc(var(--u) * 4) calc(var(--u) * 4) auto auto;
+  padding: calc(var(--u) * 2) calc(var(--u) * 3);
+  background: rgba(0, 10, 4, 0.72);
+  box-shadow: 0 0 0 calc(var(--u) * 1) rgba(110, 255, 140, 0.25);
+  font-family: 'Lucida Console', 'Consolas', 'Courier New', monospace;
+  font-size: calc(var(--u) * 5.5);
+  line-height: 1.25;
+  color: #8dff9b;
+  text-shadow: none;
   white-space: pre;
+  text-align: left;
+}
+#debug .k {
+  color: #4d9a58;
+}
+#debug .warn {
+  color: #ffcf5a;
+}
+#debug .bad {
+  color: #ff6b5a;
+}
+
+/* ---------------------------------------------------------------- keyframes */
+@keyframes hud-blink {
+  0% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes hud-flicker-in {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  20% { opacity: 0.2; }
+  30% { opacity: 1; }
+  45% { opacity: 0.5; }
+  55% { opacity: 1; }
+}
+@keyframes menu-hold {
+  /* vertical hold catching as the tape locks on */
+  0% { transform: translateY(calc(var(--u) * -18)); filter: brightness(1.8); }
+  15% { transform: translateY(calc(var(--u) * 7)); filter: brightness(1.3); }
+  30% { transform: translateY(calc(var(--u) * -3)); filter: none; }
+  45% { transform: translateY(calc(var(--u) * 1)); }
+  60% { transform: none; }
+}
+@keyframes grain-crawl {
+  from { background-position: 0 0; }
+  to { background-position: calc(var(--u) * 61) calc(var(--u) * 37); }
+}
+@keyframes static-crawl {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 0, calc(var(--u) * 37) calc(var(--u) * 53); }
+}
+@keyframes letter-jitter {
+  0% { transform: none; opacity: 1; }
+  91% { transform: translate(calc(var(--u) * 2), 0); opacity: 0.85; }
+  92% { transform: translate(calc(var(--u) * -1), calc(var(--u) * 1)); opacity: 1; }
+  93% { transform: none; opacity: 0.35; }
+  94% { transform: none; opacity: 1; }
+  97% { transform: translate(calc(var(--u) * -2), 0); }
+  98% { transform: none; }
+}
+@keyframes tear {
+  0% { opacity: 0; }
+  60% { opacity: 1; transform: translateX(calc(var(--u) * 6)); clip-path: inset(38% 0 40% 0); }
+  62% { opacity: 1; transform: translateX(calc(var(--u) * -4)); clip-path: inset(62% 0 18% 0); }
+  64% { opacity: 0; }
+  88% { opacity: 1; transform: translateX(calc(var(--u) * 3)); clip-path: inset(10% 0 74% 0); }
+  89% { opacity: 0; }
+}
+@keyframes sodium {
+  /* a failing sodium lamp: steady, then a stutter */
+  0% { opacity: 1; }
+  70% { opacity: 0.25; }
+  71% { opacity: 1; }
+  72.5% { opacity: 0.15; }
+  74% { opacity: 0.8; }
+  75% { opacity: 1; }
+  90% { opacity: 0.55; }
+  90.6% { opacity: 1; }
+}
+@keyframes broadcast {
+  0% { opacity: 1; }
+  80% { opacity: 0.3; }
+  81% { opacity: 1; }
+  82% { opacity: 0; }
+  83% { opacity: 1; }
+}
+@keyframes press-start {
+  0% { opacity: 1; }
+  75% { opacity: 0.55; }
+}
+@keyframes band-roll {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(var(--u) * 300)); }
+}
+@keyframes pausebar {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(calc(var(--u) * -2)); }
+  55% { transform: translateY(calc(var(--u) * 1)); }
+  80% { transform: translateY(calc(var(--u) * -1)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #menu *,
+  #menu .fx,
+  #objective .o,
+  #phone .ph {
+    animation: none !important;
+  }
 }
