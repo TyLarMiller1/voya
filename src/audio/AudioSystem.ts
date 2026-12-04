@@ -1,9 +1,11 @@
 import * as THREE from 'three';
-import type { Bus, Surface } from '../data/schema';
+import type { Bus, CaptionPriority, Surface } from '../data/schema';
 import type { GameContext } from '../core/Game';
 import type { System } from '../core/types';
 import { INHALE_FRACTION } from '../player/PlayerController';
-import { createRoomTone, createWadeDrag, makeEdgeTick, makeFootstepBank, makeNoiseBuffer, makeReverbIR, rng, scheduleBreath, SURFACES, type FootstepBank, type RoomTone, type WadeDrag } from './placeholderAudio';
+import { createRoomTone, createWadeDrag, makeEdgeTick, makeFootstepBank, makeNoiseBuffer, makeReverbIR, rng, scheduleBreath, SURFACES, type EarlyReflections, type FootstepBank, type RoomTone, type WadeDrag } from './placeholderAudio';
+
+export type { EarlyReflections } from './placeholderAudio';
 
 export interface PlayOptions {
   bus?: Bus;
@@ -29,15 +31,48 @@ export interface PlayOptions {
   reverb?: number;
   /** Start this many seconds into the buffer (wrapped for loops): random start points keep loops from phasing. */
   offset?: number;
+  /**
+   * Loops only: keep playing across scene changes (music that bridges two
+   * scenes, a bed the next scene takes over). Without it every loop started
+   * while a scene is current is faded out (SCENE_LOOP_FADE) when that scene
+   * exits, so a trigger's 'sound' action or a scene that forgets to clean up
+   * can never leak a loop into the next scene. One-shots always finish.
+   */
+  persist?: boolean;
 }
 
-/** Room reverb: tail length and return level. */
+/** Room reverb: tail length, return level, and the shape of the space. */
 export interface ReverbParams {
   /** Seconds for the tail to fall 60 dB. */
   rt60: number;
   /** Return level (1 = sends as calibrated; 0 = dry). */
   wet: number;
+  /**
+   * Early reflections: 'room' (default: scattered reflections, a cluttered box),
+   * 'corridor' (a flutter echo between walls 2 m apart: a long hard tube),
+   * 'none' (diffuse tail only: outdoors).
+   */
+  early?: EarlyReflections;
+  /** Footsteps' reverb send in this space (as setFootstepReverb); omitted = unchanged. */
+  steps?: number;
 }
+
+/**
+ * Named spaces for setReverb('<name>'). Calibrated on the test room (round 4):
+ * footstep wet/dry energy ~-7 dB in 'room', ~-1.5 dB in 'corridor'.
+ * Every combination here is built at boot, so switching between them never stalls.
+ */
+export const REVERB_PRESETS = {
+  /** A cluttered concrete interior (the default). */
+  room: { rt60: 0.9, wet: 0.85, early: 'room', steps: 0.3 },
+  /** A long, narrow, hard corridor (~2 m wide): flutter, longer tail, wet steps. */
+  corridor: { rt60: 1.6, wet: 1, early: 'corridor', steps: 0.5 },
+  /** A small, soft space (a bedroom, a shop's back room). */
+  small: { rt60: 0.6, wet: 0.7, early: 'room', steps: 0.2 },
+  /** Outdoors between buildings: no early reflections, a short faint tail. */
+  street: { rt60: 0.6, wet: 0.45, early: 'none', steps: 0.12 },
+} as const satisfies Record<string, Required<ReverbParams>>;
+export type ReverbPreset = keyof typeof REVERB_PRESETS;
 
 export interface AudioHandle {
   stop(fadeSec?: number): void;
@@ -71,23 +106,53 @@ const MAX_STEP_VARIANTS = 8;
 
 /** Room tone gain at level 1 (~-46 dBFS RMS: felt more than heard). */
 const ROOM_TONE_GAIN = 1;
-/** Footstep gain at intensity 1 (a run on concrete). */
-const STEP_GAIN = 0.65;
-/** Breath gain at intensity 1, before the effects volume. (0.75 -> 0.95 in round 3: early run breaths were masked.) */
-const BREATH_GAIN = 0.95;
+/**
+ * Footstep gain at intensity 1 (a run on concrete). 0.65 -> 0.97 in round 4
+ * (+3.5 dB: her own body is the loudest thing in a quiet room; the beds stay
+ * put, and gameplay still peaks >= 10 dB under the limiter for the scares).
+ */
+const STEP_GAIN = 0.97;
+/** Step intensity above which loudness grows at half rate (runs, landings). Walking (~0.62) is below it. */
+const STEP_KNEE = 0.75;
+/** Breath gain at intensity 1, before the effects volume. (0.75 -> 0.95 in round 3; -> 1.75 in round 4 with the darker, voiced synth: ~+3.5 dB measured.) */
+const BREATH_GAIN = 1.75;
+/**
+ * Per-surface footstep low-pass (the shoe and the floor decide how bright a
+ * step is): corner = base + span * intensity^pow (max 12 kHz), jittered +-15 %.
+ * Concrete is the bright, hard one: walking (intensity ~0.6) opens to ~7 kHz,
+ * a crouched roll ~4 kHz, a run fully open; wood and water keep the round-3 curve.
+ */
+const STEP_BRIGHT: Record<Surface, { base: number; span: number; pow: number }> = {
+  concrete: { base: 1800, span: 12000, pow: 1.5 },
+  wood: { base: 1400, span: 6500, pow: 2 },
+  water: { base: 1400, span: 6500, pow: 2 },
+};
+/** Seconds over which a scene's loops fade when it exits (unless played with `persist`). */
+const SCENE_LOOP_FADE = 0.25;
 /** Breath intensity at which "[Leah breathes hard]" is captioned (re-armed below BREATH_HARD_REARM). */
 const BREATH_HARD_AT = 0.65;
 const BREATH_HARD_REARM = 0.45;
 /** Default room: a mid-sized concrete interior. */
-export const DEFAULT_REVERB: Readonly<ReverbParams> = { rt60: 0.9, wet: 1 };
-/** Tails generated up front, so setReverb() to any of these never stalls a frame. */
-const PREBUILT_RT60 = [0.6, 0.9, 1.6];
+export const DEFAULT_REVERB: Readonly<ReverbParams> = { rt60: 0.9, wet: 1, early: 'room' };
+/**
+ * Rooms generated up front (the default at once, the rest one per macrotask
+ * after boot), so setReverb() to any of these, or to any preset, never stalls a frame.
+ */
+const PREBUILT_ROOMS: ReadonlyArray<readonly [number, EarlyReflections]> = [
+  [0.6, 'room'],
+  [1.6, 'room'],
+  ...Object.values(REVERB_PRESETS).map((p) => [p.rt60, p.early] as const),
+];
 /** Reverb pre-delay, seconds (the gap before the first reflection). */
 const REVERB_PREDELAY = 0.012;
 /** Default reverb sends per bus (play() option `reverb` overrides). */
 const BUS_SEND: Record<Bus, number> = { sfx: 0.3, voice: 0.1, music: 0 };
-/** Footsteps' reverb send by default; scenes raise it in big hard rooms (setFootstepReverb). */
-const STEP_SEND = 0.18;
+/**
+ * Footsteps' reverb send by default; scenes raise it in big hard rooms
+ * (setFootstepReverb, or a preset's `steps`). 0.18 -> 0.3 in round 4: the
+ * room's answer to a step was 11 dB down, felt by nobody.
+ */
+const STEP_SEND = REVERB_PRESETS.room.steps;
 /** Breath is "inside the head": only a whisper of the room. */
 const BREATH_SEND = 0.05;
 /** Wading drag: speed through water (m/s) at which the drag is at full level (a wading walk is ~1 m/s). */
@@ -108,7 +173,10 @@ interface ReverbRoom {
   idleAt: number;
 }
 
-const roomKey = (rt60: number): number => Math.round(Math.min(4, Math.max(0.1, rt60)) * 20) / 20;
+/** Tail length rounded to 50 ms (rooms are built per rounded length and early-reflection shape). */
+const roundRt60 = (rt60: number): number => Math.round(Math.min(4, Math.max(0.1, rt60)) * 20) / 20;
+const roomKey = (rt60: number, early: EarlyReflections): string => `${roundRt60(rt60)}|${early}`;
+const EARLY_KINDS: ReadonlySet<string> = new Set<EarlyReflections>(['room', 'corridor', 'none']);
 
 interface Voice {
   bus: Bus;
@@ -118,6 +186,8 @@ interface Voice {
   panner: PannerNode | null;
   air: BiquadFilterNode | null;
   stopped: boolean;
+  /** A loop started without `persist`: faded out when the scene exits. */
+  sceneLoop: boolean;
 }
 
 /**
@@ -143,6 +213,10 @@ interface Voice {
  *  - wading: a looping drag bed under water steps, following speed and stride;
  *  - room tone: a barely-there bed, cut with setRoomTone(0) for real silence.
  *
+ * Spaces: setReverb('room' | 'corridor' | 'small' | 'street') or
+ * setReverb({ rt60, wet, early?, steps? }); every preset is prebuilt.
+ * Scene hygiene: loops started without `persist` fade out on scene:exit.
+ *
  * Pause is owned by Game (menu, hidden tab, lost context all go through
  * pause()/resume()); this class does not watch the tab itself.
  */
@@ -165,7 +239,7 @@ export class AudioSystem implements System {
    * once (setting a ConvolverNode's buffer costs ~15 ms of main thread, so a
    * room change never does it: it crossfades between ready rooms).
    */
-  private rooms = new Map<number, ReverbRoom>();
+  private rooms = new Map<string, ReverbRoom>();
   private activeRoom: ReverbRoom;
   private reverbReturn: GainNode;
   private reverbNow: ReverbParams = { ...DEFAULT_REVERB };
@@ -176,13 +250,13 @@ export class AudioSystem implements System {
   private positional: Voice[] = [];
   private ctx_!: GameContext;
   private captionedThisScene = new Set<string>();
-  private captionUntil = new Map<string, number>();
 
   // procedural layers
   private steps: FootstepBank;
   private lastVariant: Record<Surface, number> = { concrete: -1, wood: -1, water: -1 };
   private breathNoise: AudioBuffer;
   private breathOut: GainNode;
+  private breathIn: WaveShaperNode;
   private lastBreathPhase = 0;
   private wasWinded = false;
   private hardBreathArmed = true;
@@ -223,16 +297,16 @@ export class AudioSystem implements System {
     this.reverbReturn = mk();
     this.reverbReturn.gain.value = DEFAULT_REVERB.wet;
     this.reverbReturn.connect(this.master);
-    this.activeRoom = this.roomFor(DEFAULT_REVERB.rt60);
+    this.activeRoom = this.roomFor(DEFAULT_REVERB.rt60, 'room');
     this.activeRoom.gain.gain.value = 1;
     this.reverbIn.connect(this.activeRoom.conv);
     this.activeRoom.connected = true;
     // the other prebuilt rooms, one per macrotask after boot (no long task)
-    const later = PREBUILT_RT60.filter((r) => !this.rooms.has(roomKey(r)));
+    const later = PREBUILT_ROOMS.filter(([r, e]) => !this.rooms.has(roomKey(r, e)));
     const next = (): void => {
       const r = later.shift();
       if (r === undefined) return;
-      this.roomFor(r);
+      this.roomFor(r[0], r[1]);
       setTimeout(next, 0);
     };
     setTimeout(next, 0);
@@ -254,6 +328,11 @@ export class AudioSystem implements System {
     const breathSend = mk();
     breathSend.gain.value = BREATH_SEND;
     this.breathOut.connect(breathSend).connect(this.wetFade.sfx);
+    // a gentle soft-clip ahead of the gain: a gasp's voiced peaks are rounded
+    // (they never eat the scares' headroom), ordinary breaths pass untouched
+    this.breathIn = this.ctx.createWaveShaper();
+    this.breathIn.curve = BREATH_CLIP_CURVE;
+    this.breathIn.connect(this.breathOut);
     this.edgeTick = makeEdgeTick(this.ctx);
   }
 
@@ -269,8 +348,10 @@ export class AudioSystem implements System {
       this.captionedThisScene.clear();
       this.setRoomTone(1, 2.5);
     });
-    // a new scene starts in the default room (scenes set theirs in enter(), which comes after this)
+    // A scene's loops leave with it (after its own exit(), so its own fades win), and
+    // the next scene starts in the default room (scenes set theirs in enter()).
     ctx.events.on('scene:exit', () => {
+      this.stopSceneLoops();
       this.setReverb(DEFAULT_REVERB, 0.3);
       this.setFootstepReverb(STEP_SEND, 0.3);
     });
@@ -459,7 +540,7 @@ export class AudioSystem implements System {
       gain.connect(send).connect(this.wetFade[bus]);
     }
 
-    const voice: Voice = { bus, src, send, gain, panner, air, stopped: false };
+    const voice: Voice = { bus, src, send, gain, panner, air, stopped: false, sceneLoop: loop && !o.persist };
     this.voices.add(voice);
     if (panner) this.positional.push(voice);
 
@@ -546,6 +627,15 @@ export class AudioSystem implements System {
 
   // ------------------------------------------------------------------ buses
 
+  /**
+   * Fade out every loop started without `persist` (scene:exit calls this).
+   * One-shots ring out; persistent loops and the engine's own beds (room tone,
+   * wading, breath) are untouched.
+   */
+  stopSceneLoops(fadeSec = SCENE_LOOP_FADE): void {
+    for (const v of this.voices) if (v.sceneLoop) this.stopVoice(v, fadeSec);
+  }
+
   /** Fade out and stop every sound on a bus. New sounds on the bus play normally. */
   stopBus(bus: Bus, fadeSec = 0.5): void {
     for (const v of this.voices) if (v.bus === bus) this.stopVoice(v, fadeSec);
@@ -566,22 +656,34 @@ export class AudioSystem implements System {
   // ------------------------------------------------------------------ reverb
 
   /**
-   * Change the room: crossfade to a tail of `rt60` seconds and set the return
-   * level `wet` (0 dry .. 1 as calibrated; >1 for a washy space). 0.6, 0.9 and
-   * 1.6 s are prebuilt (free to switch); any other length (rounded to 50 ms) is
-   * built on first use, a one-off ~20-40 ms stall, and kept: call it once while
-   * the scene loads (e.g. in enter()) rather than mid-action.
-   * Every scene starts in DEFAULT_REVERB (0.9 s, wet 1).
+   * Change the space: crossfade to a tail of `rt60` seconds with `early`
+   * reflections ('room' by default), set the return level `wet` (0 dry .. 1
+   * as calibrated; >1 for a washy space) and, if given, the footsteps' send
+   * `steps`. Or name a preset: setReverb('corridor') (REVERB_PRESETS).
+   *
+   * Every preset's room, plus 0.6 and 1.6 s 'room', is prebuilt (free to
+   * switch); any other combination (length rounded to 50 ms) is built on first
+   * use, a one-off ~20-40 ms stall, and kept: call it once while the scene
+   * loads (e.g. in enter()) rather than mid-action.
+   * Every scene starts in DEFAULT_REVERB (0.9 s 'room', wet 1, footstep send 0.3).
    */
-  setReverb(p: { rt60: number; wet: number }, fadeSec = 1): void {
+  setReverb(p: ReverbParams | ReverbPreset, fadeSec = 1): void {
+    const q: ReverbParams | undefined = typeof p === 'string' ? REVERB_PRESETS[p] : p;
+    if (!q) {
+      console.warn(`[audio] unknown reverb preset "${String(p)}"`);
+      return;
+    }
     const c = this.ctx;
     const t = c.currentTime;
     const f = Math.max(0.02, fadeSec);
-    const rt60 = Math.min(4, Math.max(0.1, p.rt60));
-    if (Number.isFinite(p.wet)) ramp(this.reverbReturn.gain, Math.max(0, p.wet), t, f);
+    if (q.steps !== undefined && Number.isFinite(q.steps)) this.setFootstepReverb(q.steps, f);
+    const rt60 = Math.min(4, Math.max(0.1, q.rt60));
+    const early: EarlyReflections = q.early && EARLY_KINDS.has(q.early) ? q.early : 'room';
+    const wet = Number.isFinite(q.wet) ? Math.max(0, q.wet) : this.reverbNow.wet;
+    ramp(this.reverbReturn.gain, wet, t, f);
     if (!Number.isFinite(rt60)) return;
-    this.reverbNow = { rt60, wet: Math.max(0, p.wet) };
-    const room = this.roomFor(rt60);
+    this.reverbNow = { rt60, wet, early };
+    const room = this.roomFor(rt60, early);
     if (room === this.activeRoom) return;
     if (!room.connected) {
       this.reverbIn.connect(room.conv);
@@ -595,24 +697,24 @@ export class AudioSystem implements System {
     this.activeRoom = room;
   }
 
-  /** The room set by setReverb (copy). */
+  /** The space set by setReverb (copy; `steps` is not part of it). */
   get reverb(): ReverbParams {
     return { ...this.reverbNow };
   }
 
-  /** Footsteps' reverb send (default 0.18): raise it in a big hard space (a stairwell, a depot). */
+  /** Footsteps' reverb send (default 0.3): raise it in a big hard space (a stairwell, a depot). */
   setFootstepReverb(send: number, fadeSec = 0.5): void {
     ramp(this.stepSend.gain, Math.max(0, send), this.ctx.currentTime, Math.max(0.01, fadeSec));
   }
 
-  /** The room (convolver + fade gain) for a tail length, built once with a unit-energy IR. */
-  private roomFor(rt60: number): ReverbRoom {
-    const key = roomKey(rt60);
+  /** The room (convolver + fade gain) for a tail length and early-reflection shape, built once with a unit-energy IR. */
+  private roomFor(rt60: number, early: EarlyReflections): ReverbRoom {
+    const key = roomKey(rt60, early);
     let room = this.rooms.get(key);
     if (!room) {
       const conv = this.ctx.createConvolver();
       conv.normalize = false; // the IRs are unit-energy already: sends are calibrated
-      conv.buffer = makeReverbIR(this.ctx, { rt60: key });
+      conv.buffer = makeReverbIR(this.ctx, { rt60: roundRt60(rt60), early });
       const gain = this.ctx.createGain();
       gain.gain.value = 0;
       conv.connect(gain).connect(this.reverbReturn);
@@ -622,6 +724,11 @@ export class AudioSystem implements System {
     return room;
   }
 
+  /** Rooms built so far (prebuilt and on demand), as "rt60|early" keys. For tests and the debug overlay. */
+  get builtRooms(): string[] {
+    return [...this.rooms.keys()];
+  }
+
   // ------------------------------------------------------------------ room tone
 
   /** Room tone level 0..1 (default 1 on every scene enter). 0 = truly dead air. */
@@ -629,7 +736,7 @@ export class AudioSystem implements System {
     this.roomLevel = level;
     const assetBuf = this.ctx_?.assets.isPlaceholder(AUDIO_IDS.roomTone) ? null : this.ctx_?.assets.getAudio(AUDIO_IDS.roomTone);
     if (assetBuf) {
-      if (!this.roomAsset && level > 0) this.roomAsset = this.playBuffer(assetBuf, 'sfx', true, { volume: 0, noCaption: true });
+      if (!this.roomAsset && level > 0) this.roomAsset = this.playBuffer(assetBuf, 'sfx', true, { volume: 0, noCaption: true, persist: true });
       this.roomAsset?.setVolume(level * 0.5, fadeSec);
       return;
     }
@@ -662,9 +769,12 @@ export class AudioSystem implements System {
     // left/right feet differ a hair; every step is jittered in pitch, level and brightness
     const footBias = step.foot ? 1.015 : 0.985;
     const rate = footBias * (1 + (this.rand() * 2 - 1) * 0.05) * (step.kind === 'land' ? 0.92 : 1);
-    const gain = STEP_GAIN * Math.pow(I, 1.15) * (1 + (this.rand() * 2 - 1) * 0.12);
-    // crouched steps are muffled (rolled heel), running steps are bright
-    const bright = Math.min(12000, 1400 + 6500 * I * I) * (1 + (this.rand() * 2 - 1) * 0.15);
+    // above a brisk walk, loudness grows at half rate: a run is louder, not a slam (headroom for the scares)
+    const Ic = I <= STEP_KNEE ? I : STEP_KNEE + (I - STEP_KNEE) * 0.5;
+    const gain = STEP_GAIN * Math.pow(Ic, 1.15) * (1 + (this.rand() * 2 - 1) * 0.12);
+    // crouched steps are muffled (rolled heel), running steps are bright; concrete brightest
+    const sb = STEP_BRIGHT[surface];
+    const bright = Math.min(12000, sb.base + sb.span * Math.pow(I, sb.pow)) * (1 + (this.rand() * 2 - 1) * 0.15);
     const pan = (step.foot ? 0.07 : -0.07) * (step.kind === 'land' ? 0 : 1);
 
     const play = (when: number, g: number, b: AudioBuffer = buf, r = rate) => {
@@ -805,28 +915,27 @@ export class AudioSystem implements System {
       this.playBuffer(asset, 'sfx', false, { volume: 0.12 + 0.88 * Math.pow(intensity, 1.1), rate, noCaption: true }, this.breathOut);
       return;
     }
-    scheduleBreath(this.ctx, this.breathOut, this.breathNoise, when, { kind, duration: dur, intensity, random: this.rand });
+    scheduleBreath(this.ctx, this.breathIn, this.breathNoise, when, { kind, duration: dur, intensity, random: this.rand });
   }
 
   // ------------------------------------------------------------------ captions
 
   /**
    * Show the caption for a sound id (subtitles.json "captions"), honouring
-   * oncePerScene and never stacking the same caption. play() calls this itself
-   * unless noCaption; scenes call it directly to caption a sound on demand.
+   * oncePerScene, with its priority (subtitles.json, or `priority` to
+   * override: a scene knows when a sound is a threat). play() calls this
+   * itself unless noCaption; scenes call it directly to caption a sound on
+   * demand. The HUD never stacks the same text twice (it extends it, on game
+   * time, so a pause never uses a caption up).
    */
-  caption(id: string): void {
+  caption(id: string, priority?: CaptionPriority): void {
     const cap = this.ctx_.data.subtitles.captions[id];
     if (!cap) return;
     if (cap.oncePerScene) {
       if (this.captionedThisScene.has(id)) return;
       this.captionedThisScene.add(id);
     }
-    // the same caption is never stacked while it is still on screen
-    const now = performance.now();
-    if ((this.captionUntil.get(id) ?? 0) > now) return;
-    this.captionUntil.set(id, now + cap.seconds * 1000);
-    this.ctx_.hud.showCaption(cap.text, cap.seconds);
+    this.ctx_.hud.showCaption(cap.text, cap.seconds, { priority: priority ?? cap.priority });
   }
 }
 
@@ -840,6 +949,21 @@ function ramp(p: AudioParam, to: number, t: number, sec: number): void {
   }
   p.linearRampToValueAtTime(to, t + sec);
 }
+
+/**
+ * Breath soft clip: y = T tanh(x / T), T = 0.25 (unity below ~0.1, a ceiling
+ * of 0.25 before BREATH_GAIN: ~-8 dBFS at most however hard she gasps).
+ */
+const BREATH_CLIP_CURVE = (() => {
+  const n = 2048;
+  const T = 0.25;
+  const c = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1;
+    c[i] = T * Math.tanh(x / T);
+  }
+  return c;
+})();
 
 /** Soft clip for the phone earpiece. */
 const PHONE_CURVE = (() => {
