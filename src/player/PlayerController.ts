@@ -10,7 +10,7 @@ import type { Surface, System, Vec3Tuple } from '../core/types';
  */
 export const DEFAULT_TUNING = {
   // ---- speeds, m/s. A real adult walk is ~1.4; Leah is tired and wary. ----
-  walk: 1.45,
+  walk: 1.25,
   /** A short, laboured run, not a sprint. */
   run: 3.4,
   crouch: 0.85,
@@ -41,17 +41,22 @@ export const DEFAULT_TUNING = {
   standUpTime: 0.38,
 
   // ---- gait: one footstep per stride length; bob is locked to the same phase ----
-  strideWalk: 0.72,
+  strideWalk: 0.66,
   strideRun: 1.25,
   strideCrouch: 0.5,
   /** Vertical bob at walking speed, m (scaled up when running, down when crouched). */
-  bobAmount: 0.028,
+  bobAmount: 0.034,
   /** Side-to-side weight shift, m. */
   swayAmount: 0.016,
   /** Head roll with each step, degrees. */
-  rollDeg: 0.35,
+  rollDeg: 0.5,
   /** Master scale for all camera motion (0 = steady camera); multiplied by the cameraMotion setting. */
   bobScale: 1,
+  /** Idle drift: the head is never dead still. Degrees (peak) and Hz; scaled by camera motion. */
+  driftDeg: 0.15,
+  driftHz: 0.2,
+  /** Screen darkening at full breath intensity (0..1): the stamina cue that needs neither sound nor camera motion. */
+  exertionDarken: 0.15,
   /** Seconds for bob/sway/roll to glide to rest when she stops (no one-frame snap). */
   bobSettleTime: 0.15,
   /** A step up/down taller than this is heard (an edge 'land' footstep). */
@@ -60,8 +65,8 @@ export const DEFAULT_TUNING = {
   runFovKick: 2,
 
   // ---- stamina (no bar: her breathing tells you) ----
-  /** Per second at full run: ~6 s from fresh to empty. */
-  staminaDrain: 0.16,
+  /** Per second at full run: ~6 s from fresh to empty (the stagger taper stretches 1/drain a little). */
+  staminaDrain: 0.19,
   /** Seconds after running before recovery starts. */
   staminaDelay: 0.8,
   /** Extra pause when fully emptied: she has to catch her breath. */
@@ -175,6 +180,19 @@ export class PlayerController implements System {
   private fovBase = 65;
   private fov = 65;
   private readonly before = new THREE.Vector3();
+  /** 0..1: how much the breath is locked to the running stride. */
+  private breathLock = 0;
+  /** Game-time clock for the idle drift. */
+  private driftT = 0;
+  private inputAttached = false;
+
+  /**
+   * Gait phase, radians: a footfall every PI (bob low point), mid-stride at
+   * PI/2 + k*PI. AudioSystem reads it to swell the wading drag between steps.
+   */
+  get gaitPhase(): number {
+    return this.bobPhase;
+  }
 
   setWorld(world: CollisionWorld): void {
     this.world = world;
@@ -197,6 +215,7 @@ export class PlayerController implements System {
     this.gliding = false;
     this.phaseRate = 0;
     this.breath.intensity = 0;
+    this.breathLock = 0;
     this.lastEmittedStamina = -1; // re-announce on the next update
     this.resting = true;
     this.syncCamera(0);
@@ -207,6 +226,11 @@ export class PlayerController implements System {
     const input = ctx.input;
     const t = this.tuning;
     const st = this.state;
+    if (!this.inputAttached) {
+      // key bindings, run mode and pad sensitivity follow the settings live from here on
+      this.inputAttached = true;
+      input.attachSettings?.(ctx.settings, ctx.events);
+    }
 
     // ----- look (raw mouse; stick curve lives in Input) -----
     const look = input.getLook(dt, ctx.settings.get('sensitivity'));
@@ -214,17 +238,29 @@ export class PlayerController implements System {
     this.pitch -= look.dy * (ctx.settings.get('invertY') ? -1 : 1);
     this.pitch = THREE.MathUtils.clamp(this.pitch, -1.45, 1.45);
 
-    // ----- crouch toggle; standing is refused (and queued) under a low ceiling -----
-    if (input.wasPressed('crouch')) {
-      if (!st.crouched) {
+    // ----- crouch (toggle or hold, per settings); standing is refused (and queued) under a low ceiling -----
+    if (ctx.settings.get('crouchMode') === 'hold') {
+      const held = input.isDown('crouch');
+      if (held && !st.crouched) {
         st.crouched = true;
         this.standQueued = false;
-      } else if (this.standQueued) this.standQueued = false;
-      else if (this.canStand()) st.crouched = false;
-      else this.standQueued = true;
+      } else if (held) this.standQueued = false;
+      else if (st.crouched && !this.standQueued) {
+        if (this.canStand()) st.crouched = false;
+        else this.standQueued = true;
+      }
+    } else {
+      if (input.wasPressed('crouch')) {
+        if (!st.crouched) {
+          st.crouched = true;
+          this.standQueued = false;
+        } else if (this.standQueued) this.standQueued = false;
+        else if (this.canStand()) st.crouched = false;
+        else this.standQueued = true;
+      }
+      // Pressing run while crouched stands her up (if there's room).
+      if (st.crouched && input.wasPressed('run') && this.canStand()) st.crouched = false;
     }
-    // Pressing run while crouched stands her up (if there's room).
-    if (st.crouched && input.wasPressed('run') && this.canStand()) st.crouched = false;
     if (st.crouched && this.standQueued && this.canStand()) {
       st.crouched = false;
       this.standQueued = false;
@@ -446,6 +482,7 @@ export class PlayerController implements System {
           st.winded = true;
           this.regenTimer = t.staminaEmptyDelay;
           ctx.input.rumble(200, 0.25, 0.1);
+          ctx.input.cancelRun?.(); // a toggled run doesn't resume by itself once she has her breath back
         }
       }
     } else {
@@ -463,8 +500,31 @@ export class PlayerController implements System {
     const target = Math.min(1, Math.max(spent, st.running ? 0.4 : 0) + (st.winded ? 0.12 : 0));
     const b = this.breath;
     b.intensity = damp(b.intensity, target, target > b.intensity ? 2.2 : 0.6, dt);
-    b.rate = THREE.MathUtils.lerp(0.23, 0.85, b.intensity);
-    b.phase = (b.phase + b.rate * dt) % 1;
+    const freeRate = THREE.MathUtils.lerp(0.23, 0.85, b.intensity);
+    // Running: breath locks to the stride, one cycle per two steps, the exhale
+    // landing on a footfall (a phase-locked loop: matches the gait's rate and
+    // pulls the phase in over ~0.3 s, so it never jumps). Free-running otherwise.
+    const gaitRate = this.phaseRate / (2 * Math.PI); // stride cycles (two steps) per second
+    const locking = st.running && gaitRate > 0.3;
+    this.breathLock = damp(this.breathLock, locking ? 1 : 0, locking ? 4 : 2, dt);
+    let rate = freeRate;
+    let pull = 0;
+    if (this.breathLock > 0.001 && gaitRate > 0.3) {
+      rate = THREE.MathUtils.lerp(freeRate, gaitRate, this.breathLock);
+      // exhale starts (phase INHALE_FRACTION) at the footfall at bobPhase = PI (mod 2 PI)
+      const phaseTarget = (((this.bobPhase / (2 * Math.PI) - 0.5 + INHALE_FRACTION) % 1) + 1) % 1;
+      let err = phaseTarget - b.phase;
+      err -= Math.round(err);
+      pull = 3 * this.breathLock * err;
+    }
+    b.rate = rate;
+    // never run the phase backwards: a breath can be stretched, not undone
+    b.phase = (b.phase + Math.max(0.1 * rate, rate + pull) * dt) % 1;
+
+    // Exertion darkens the picture a little (0..15 %), pulsing with the breath:
+    // a stamina cue for players with sound and camera motion off.
+    const ex = Math.pow(Math.min(1, Math.max(0, (b.intensity - 0.1) / 0.9)), 1.2);
+    if (ctx.renderer) ctx.renderer.exertion = t.exertionDarken * ex * (0.88 + 0.12 * this.breathShape());
 
     const s = Math.round(st.stamina * 50) / 50;
     if (s !== this.lastEmittedStamina) {
@@ -505,6 +565,12 @@ export class PlayerController implements System {
     const breathY = shape * (0.003 + 0.012 * b.intensity) * k;
     const breathPitch = shape * (0.002 + 0.01 * b.intensity) * k;
     const droop = -0.04 * this.windedBlend * k;
+    // idle drift: two slow, unrelated sways, so the view is never a still photograph
+    this.driftT += dt;
+    const dr = THREE.MathUtils.degToRad(t.driftDeg) * k;
+    const w = 2 * Math.PI * t.driftHz;
+    const driftPitch = dr * Math.sin(w * this.driftT);
+    const driftYaw = dr * 0.7 * Math.sin(w * 0.63 * this.driftT + 1.1);
 
     // lean a touch into strafes
     const lateral = this.velocity.x * Math.cos(this.yaw) - this.velocity.z * Math.sin(this.yaw);
@@ -514,8 +580,8 @@ export class PlayerController implements System {
     const cx = Math.cos(this.yaw);
     const sz = -Math.sin(this.yaw);
     this.camera.position.set(this.position.x + cx * sway, y, this.position.z + sz * sway);
-    const pitch = THREE.MathUtils.clamp(this.pitch + nod + breathPitch + droop, -1.5, 1.5);
-    this.camera.rotation.set(pitch, this.yaw, roll + lean, 'YXZ');
+    const pitch = THREE.MathUtils.clamp(this.pitch + nod + breathPitch + droop + driftPitch, -1.5, 1.5);
+    this.camera.rotation.set(pitch, this.yaw + driftYaw, roll + lean, 'YXZ');
 
     const fovTarget = this.fovBase + t.runFovKick * this.runBlend * k;
     this.fov = dt > 0 ? damp(this.fov, fovTarget, 4, dt) : fovTarget;

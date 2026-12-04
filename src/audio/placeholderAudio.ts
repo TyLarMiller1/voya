@@ -262,8 +262,15 @@ const vary = (r: () => number, v: number, spread: number): number => v * (1 + (r
 // footsteps
 // ---------------------------------------------------------------------------
 
-/** Relative loudness per surface, after normalisation. */
-const SURFACE_GAIN: Record<Surface, number> = { concrete: 1.05, wood: 0.95, water: 0.72 };
+/**
+ * Relative peak level per surface, after normalisation. Concrete is soft-clipped
+ * first (crest ~12 dB instead of ~18), so its lower peak carries the same energy
+ * as before: walking peaks ~-16 dBFS instead of ~-10.
+ */
+const SURFACE_GAIN: Record<Surface, number> = { concrete: 0.55, wood: 0.95, water: 0.72 };
+
+/** Drive of the soft clip on concrete steps: rounds off the first millisecond's click. */
+const CONCRETE_DRIVE = 1.5;
 
 /**
  * One footstep on a surface, as raw samples. `seed` picks the variation
@@ -290,10 +297,11 @@ export function synthFootstep(surface: Surface, sr: number, seed: number): Float
     const dull2 = new Biquad('lowpass', sr, 7500, 0.6);
     const f0 = vary(r, 115, 0.35);
     const thumpAmt = vary(r, 0.25, 0.35);
-    const tackAmt = vary(r, 0.8, 0.3);
+    // (tack and tap were halved/trimmed in round 3: the old step was all click, peaks 15 dB over its body)
+    const tackAmt = vary(r, 0.4, 0.3);
     const thumpTau = vary(r, 0.026, 0.3);
     const knockAmt = vary(r, 0.9, 0.3);
-    const tapAmt = vary(r, 1.4, 0.3);
+    const tapAmt = vary(r, 1.0, 0.3);
     const scuffAmt = vary(r, 0.35, 0.4);
     let ph = r() * Math.PI;
     for (let i = 0; i < len; i++) {
@@ -301,7 +309,7 @@ export function synthFootstep(surface: Surface, sr: number, seed: number): Float
       const n = noise();
       let s = tap.run(n) * env(t, 0.0006, 0.006) * tapAmt;
       s += tack.run(n) * env(t, 0.0003, 0.003) * tackAmt;
-      s += knock.run(n) * env(t, 0.001, 0.018) * knockAmt;
+      s += knock.run(n) * env(t, 0.001, 0.03) * knockAmt;
       const f = 70 + (f0 - 70) * Math.exp(-t / 0.02);
       ph += (2 * Math.PI * f) / sr;
       s += Math.sin(ph) * env(t, 0.002, thumpTau) * thumpAmt;
@@ -314,6 +322,10 @@ export function synthFootstep(surface: Surface, sr: number, seed: number): Float
       s += gritHp.run(grit) * se * 0.35;
       out[i] = dull2.run(dull.run(s));
     }
+    // tame the contact click without touching the body: normalise, then a gentle tanh
+    normalise(out, 1);
+    const k = 1 / Math.tanh(CONCRETE_DRIVE);
+    for (let i = 0; i < len; i++) out[i] = Math.tanh(out[i] * CONCRETE_DRIVE) * k;
   } else if (surface === 'wood') {
     // hollow knock: a few board modes ring and die quickly
     const modes: Array<[number, number, number]> = [
@@ -372,25 +384,36 @@ export function synthFootstep(surface: Surface, sr: number, seed: number): Float
     }
   } else {
     // water: slap, splash rising in pitch, slosh, bubbles, the floor underneath
-    const slap = new Biquad('bandpass', sr, vary(r, 1200, 0.15), 0.7);
+    // Every part varies widely (round 3: the old variants were within ~1 dB of each
+    // other per band): how flat the foot lands (slap), how much water it throws
+    // (splash level, rise, how high it climbs), when and how heavily the displaced
+    // water comes back (slosh), and anything from 3 to 14 droplets.
+    const slap = new Biquad('bandpass', sr, vary(r, 1200, 0.25), 0.7);
+    const slapAmt = vary(r, 1.0, 0.35);
     const splash = new Biquad('bandpass', sr, 800, 1.1);
-    const slosh = new Biquad('lowpass', sr, vary(r, 340, 0.15), 0.9);
-    const sloshStart = vary(r, 0.05, 0.3);
+    const splashAmt = vary(r, 0.9, 0.25);
+    const splashRise = vary(r, 0.06, 0.35);
+    const splashTop = vary(r, 2400, 0.3);
+    const splashTau = vary(r, 0.09, 0.3);
+    const slosh = new Biquad('lowpass', sr, vary(r, 340, 0.3), 0.9);
+    const sloshStart = vary(r, 0.05, 0.6);
+    const sloshAmt = vary(r, 0.9, 0.35);
+    const sloshTau = vary(r, 0.15, 0.3);
     const drops: Array<[number, number, number, number]> = [];
-    const nDrops = 6 + Math.floor(r() * 7);
+    const nDrops = 3 + Math.floor(r() * 12);
     for (let d = 0; d < nDrops; d++) {
       // [start, life, startFreq, amp]: Minnaert bubbles chirp upwards as they close
-      drops.push([0.02 + Math.pow(r(), 1.6) * 0.3, 0.012 + r() * 0.025, 650 + r() * 1700, 0.05 + r() * 0.13]);
+      drops.push([0.02 + Math.pow(r(), 1.6) * 0.34, 0.012 + r() * 0.025, 650 + r() * 1700, 0.05 + r() * 0.15]);
     }
-    const soften = new Biquad('lowpass', sr, 7000, 0.7);
+    const soften = new Biquad('lowpass', sr, vary(r, 6500, 0.2), 0.7);
     let ph = 0;
     for (let i = 0; i < len; i++) {
       const t = i / sr;
       const n = noise();
-      if ((i & 31) === 0) splash.set(800 + 2400 * Math.min(1, t / 0.06) * Math.exp(-Math.max(0, t - 0.06) / 0.25), 1.1);
-      let s = slap.run(n) * env(t, 0.0008, 0.008) * 1.0;
-      s += splash.run(n) * env(t, 0.008, 0.09) * 0.9;
-      s += slosh.run(n) * env(t - sloshStart, 0.06, 0.15) * 0.9;
+      if ((i & 31) === 0) splash.set(800 + splashTop * Math.min(1, t / splashRise) * Math.exp(-Math.max(0, t - splashRise) / 0.25), 1.1);
+      let s = slap.run(n) * env(t, 0.0008, 0.008) * slapAmt;
+      s += splash.run(n) * env(t, 0.008, splashTau) * splashAmt;
+      s += slosh.run(n) * env(t - sloshStart, 0.06, sloshTau) * sloshAmt;
       ph += (2 * Math.PI * 90) / sr;
       s += Math.sin(ph) * env(t, 0.002, 0.02) * 0.25;
       out[i] = s;
@@ -406,6 +429,8 @@ export function synthFootstep(surface: Surface, sr: number, seed: number): Float
       }
     }
     for (let i = 0; i < len; i++) out[i] = soften.run(out[i]);
+    // peak normalising would flatten the splash variation: keep +-1.5 dB of it
+    return normalise(out, 0.9 * SURFACE_GAIN.water * vary(r, 1, 0.18));
   }
   return normalise(out, 0.9 * SURFACE_GAIN[surface]);
 }
@@ -511,6 +536,9 @@ function sliceBuffer(ctx: BaseAudioContext, buf: AudioBuffer, length: number): A
 // breathing
 // ---------------------------------------------------------------------------
 
+/** Breath level at the lowest audible effort (before the effort-dependent part). */
+export const BREATH_FLOOR = 0.12;
+
 export interface BreathOptions {
   kind: 'in' | 'out';
   /** Seconds, audible part. */
@@ -563,8 +591,8 @@ export function scheduleBreath(ctx: BaseAudioContext, dest: AudioNode, noise: Au
   lp.frequency.value = 2400 + I * 3500; // calm breath is soft, gasps are bright
 
   const amp = ctx.createGain();
-  // floor lifted so the first breaths of a run already sit above the ambient bed (~-36 dBFS)
-  const peak = v((0.07 + 0.58 * Math.pow(I, 1.1)) * (inhale ? 0.8 : 1), 0.12);
+  // floor lifted (0.07 -> 0.12 in round 3) so the first breaths of a run clear the running steps
+  const peak = v((BREATH_FLOOR + 0.58 * Math.pow(I, 1.1)) * (inhale ? 0.8 : 1), 0.12);
   const attack = dur * (inhale ? 0.5 : 0.16);
   amp.gain.setValueAtTime(0, when);
   amp.gain.linearRampToValueAtTime(peak, when + attack);
@@ -684,3 +712,156 @@ export function createRoomTone(ctx: BaseAudioContext): RoomTone {
     },
   };
 }
+
+// ---------------------------------------------------------------------------
+// reverb impulse responses
+// ---------------------------------------------------------------------------
+
+export interface ReverbIROptions {
+  /** Seconds for the tail to fall 60 dB. */
+  rt60: number;
+  /** Corner (Hz) of the high roll-off at the start of the tail; it darkens as the tail decays. Default 4000. */
+  brightness?: number;
+  seed?: number;
+}
+
+/**
+ * A synthetic room: two decorrelated channels of exponentially decaying noise
+ * (-60 dB at rt60) through a 12 dB/oct low-pass that starts near `brightness`
+ * and closes towards a third of it by rt60 (walls and air eat the highs
+ * first), a gentle high-pass so it never booms, and a handful of discrete
+ * early reflections in the first ~35 ms. The pre-delay is NOT baked in (the
+ * caller's DelayNode does it, so one IR serves any pre-delay).
+ *
+ * Each channel is scaled to unit energy, so a send of `s` gives a tail whose
+ * energy is s^2 times the dry sound's: 0.18 -> -15 dB, 0.3 -> -10.5 dB.
+ */
+export function synthReverbIR(sr: number, o: ReverbIROptions): [Float32Array<ArrayBuffer>, Float32Array<ArrayBuffer>] {
+  const rt60 = Math.min(4, Math.max(0.1, o.rt60));
+  const len = Math.ceil(sr * (rt60 * 1.05 + 0.04));
+  const bright = o.brightness ?? 4000;
+  const chans: [Float32Array<ArrayBuffer>, Float32Array<ArrayBuffer>] = [new Float32Array(len), new Float32Array(len)];
+  for (let c = 0; c < 2; c++) {
+    const r = rng((o.seed ?? 0x2eb) * 31 + c * 977 + Math.round(rt60 * 1000));
+    const out = chans[c];
+    const decay = -6.9078 / rt60; // ln(10^-3) per second: -60 dB at rt60
+    // early reflections: 7 taps between 4 and 38 ms, falling off, random sign
+    for (let k = 0; k < 7; k++) {
+      const t = 0.004 + Math.pow(r(), 0.8) * 0.034;
+      const i = Math.floor(t * sr);
+      out[i] += (r() < 0.5 ? -1 : 1) * (0.5 + r() * 0.5) * 3 * Math.exp(decay * t * 2);
+    }
+    // diffuse tail, fading in over the first ~20 ms as the reflections thicken
+    for (let i = 0; i < len; i++) {
+      const t = i / sr;
+      const onset = t < 0.02 ? t / 0.02 : 1;
+      out[i] += (r() * 2 - 1) * Math.exp(decay * t) * onset;
+    }
+    // time-varying 2-pole low-pass (two one-poles) plus a one-pole high-pass at ~110 Hz
+    let l1 = 0;
+    let l2 = 0;
+    let hpPrev = 0;
+    let hpOut = 0;
+    const hpA = Math.exp((-2 * Math.PI * 110) / sr);
+    for (let i = 0; i < len; i++) {
+      const t = i / sr;
+      const fc = bright * Math.pow(1 / 3, Math.min(1, t / rt60));
+      const a = Math.exp((-2 * Math.PI * fc) / sr);
+      l1 = (1 - a) * out[i] + a * l1;
+      l2 = (1 - a) * l1 + a * l2;
+      hpOut = hpA * (hpOut + l2 - hpPrev);
+      hpPrev = l2;
+      out[i] = hpOut;
+    }
+    // unit energy, and a short fade so the tail never ends on a step
+    let e = 0;
+    for (let i = 0; i < len; i++) e += out[i] * out[i];
+    const k = e > 0 ? 1 / Math.sqrt(e) : 0;
+    const fade = Math.min(len, Math.floor(sr * 0.05));
+    for (let i = 0; i < len; i++) out[i] *= k * (i >= len - fade ? (len - i) / fade : 1);
+  }
+  return chans;
+}
+
+/** synthReverbIR as a stereo AudioBuffer (for a ConvolverNode with normalize = false). */
+export function makeReverbIR(ctx: BaseAudioContext, o: ReverbIROptions): AudioBuffer {
+  const [l, r] = synthReverbIR(ctx.sampleRate, o);
+  const buf = ctx.createBuffer(2, l.length, ctx.sampleRate);
+  buf.copyToChannel(l, 0);
+  buf.copyToChannel(r, 1);
+  return buf;
+}
+
+// ---------------------------------------------------------------------------
+// wading
+// ---------------------------------------------------------------------------
+
+export interface WadeDrag {
+  /** Connect to a bus (and a reverb send). */
+  readonly output: GainNode;
+  /**
+   * Drive it every frame: `level` 0..1 (how hard the legs push through the
+   * water, i.e. speed) and `surge` 0..1 (where in the stride: the leg drives
+   * forward mid-stride and the water swells, then eases as the foot plants).
+   */
+  set(level: number, surge: number, when: number): void;
+  stop(): void;
+}
+
+/**
+ * A looping "drag" bed for wading: low, churning water (pink noise through a
+ * slowly wandering band that opens with effort, plus a narrow gurgle higher
+ * up), swelling with each stride under the footsteps. Silent at rest.
+ */
+export function createWadeDrag(ctx: BaseAudioContext): WadeDrag {
+  const output = ctx.createGain();
+  output.gain.value = 0;
+  const src = ctx.createBufferSource();
+  src.buffer = makeNoiseBuffer(ctx, 4, 'pink', 41);
+  src.loop = true;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 420;
+  bp.Q.value = 0.9;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 1400;
+  // a slow wobble of the band: the water never churns the same way twice
+  const lfo = ctx.createOscillator();
+  lfo.frequency.value = 0.37;
+  const lfoG = ctx.createGain();
+  lfoG.gain.value = 90;
+  lfo.connect(lfoG).connect(bp.frequency);
+  const bp2 = ctx.createBiquadFilter();
+  bp2.type = 'bandpass';
+  bp2.frequency.value = 1150;
+  bp2.Q.value = 3;
+  const g2 = ctx.createGain();
+  g2.gain.value = 0;
+  src.connect(bp).connect(lp).connect(output);
+  src.connect(bp2).connect(g2).connect(output);
+  const t0 = ctx.currentTime;
+  src.start(t0, Math.random() * 3);
+  lfo.start(t0);
+  return {
+    output,
+    set(level: number, surge: number, when: number) {
+      const L = Math.min(1, Math.max(0, level));
+      output.gain.setTargetAtTime(WADE_GAIN * L * (0.55 + 0.45 * surge), when, 0.06);
+      lp.frequency.setTargetAtTime(900 + 1600 * L * (0.6 + 0.4 * surge), when, 0.08);
+      g2.gain.setTargetAtTime(0.35 * L * surge, when, 0.05);
+    },
+    stop() {
+      try {
+        src.stop();
+        lfo.stop();
+      } catch {
+        /* already stopped */
+      }
+      output.disconnect();
+    },
+  };
+}
+
+/** Wade drag level at full effort (pink noise is ~-15 dBFS RMS before the band filter). */
+const WADE_GAIN = 0.22;
