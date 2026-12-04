@@ -7,7 +7,7 @@ export type Bus = 'music' | 'voice' | 'sfx';
 
 // ---------- assets.json ----------
 export type TexturePattern = 'noise' | 'checker' | 'bricks' | 'planks' | 'solid' | 'water' | 'grime' | 'tiles' | 'static' | 'rust' | 'asphalt' | 'wallpaper';
-export type ModelShape = 'box' | 'plane' | 'cylinder' | 'humanoid' | 'tv' | 'door';
+export type ModelShape = 'box' | 'plane' | 'cylinder' | 'humanoid' | 'tv' | 'door' | 'crate' | 'photo';
 
 export interface TexturePlaceholder { pattern: TexturePattern; size?: number; colors: string[] }
 export interface ModelPlaceholder { shape: ModelShape; size?: Vec3Tuple; height?: number; color?: string }
