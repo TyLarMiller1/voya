@@ -145,6 +145,12 @@
               "do": "emit",
               "event": "test_room.corridor"
             }
+          ],
+          "onExit": [
+            {
+              "do": "emit",
+              "event": "test_room.corridor_exit"
+            }
           ]
         },
         {

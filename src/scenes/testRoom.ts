@@ -871,12 +871,8 @@ export default class TestRoom extends BaseScene {
       ctx.events.on('custom', ({ event }) => {
         if (event === 'test_room.silence') this.startSilence();
         else if (event === 'test_room.static_caption') this.staticSwell(ctx);
-      }),
-      ctx.events.on('trigger:enter', ({ id }) => {
-        if (id === 'test_room_corridor') this.setCorridor(ctx, true);
-      }),
-      ctx.events.on('trigger:exit', ({ id }) => {
-        if (id === 'test_room_corridor') this.setCorridor(ctx, false);
+        else if (event === 'test_room.corridor') this.setCorridor(ctx, true);
+        else if (event === 'test_room.corridor_exit') this.setCorridor(ctx, false);
       }),
     );
   }
