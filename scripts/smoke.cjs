@@ -11,7 +11,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-const PORT = 4173;
+const PORT = Number(process.env.PORT) || 4173;
 const URL = `http://localhost:${PORT}/?debug=1&autostart=1`;
 const OUT = path.join(__dirname, '..', 'test-results');
 
