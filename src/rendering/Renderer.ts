@@ -1,13 +1,20 @@
 import * as THREE from 'three';
-import { createPostUniforms, postFragment, postVertex } from './postShader';
+import { createPostUniforms, postFragment, postVertex, ps1Fragment } from './postShader';
 import { ps1Uniforms } from './ps1Material';
 
 export const INTERNAL_W = 320;
 export const INTERNAL_H = 240;
 
 /**
- * PS1 render pipeline: scene -> 320x240 target (nearest) -> one post pass -> canvas.
+ * PS1 render pipeline, three passes, two of them fixed-size and tiny:
+ *   scene -> 320x240 linear target (half float where available)
+ *   -> PS1 pass (gamma, grade, dither, 15-bit) -> 320x240 RGBA8 "VRAM"
+ *   -> display pass (VHS tape + CRT, 4 nearest taps per display pixel) -> canvas.
  * The canvas is letterboxed to 4:3 and the HUD is sized to the same rect.
+ *
+ * Context loss: rendering pauses while `contextLost` is true; Game hooks onContextLost /
+ * onContextRestored to pause and show a message. Three rebuilds its GL resources on restore.
+ * If WebGL is unavailable the constructor throws (THREE.WebGLRenderer does); main.ts catches.
  */
 export class PS1Renderer {
   readonly webgl: THREE.WebGLRenderer;
@@ -15,8 +22,17 @@ export class PS1Renderer {
   readonly target: THREE.WebGLRenderTarget;
   /** Rect of the 4:3 view inside the window, CSS pixels. */
   readonly viewRect = { x: 0, y: 0, w: 640, h: 480 };
+  /** The 15-bit PS1 frame (320x240 RGBA8) the display pass reads. */
+  readonly ps1Target: THREE.WebGLRenderTarget;
   onResize: ((rect: { x: number; y: number; w: number; h: number }) => void) | null = null;
+  /** True between 'webglcontextlost' and 'webglcontextrestored'; render() is a no-op meanwhile. */
+  contextLost = false;
+  /** Called once when the GL context is lost (GPU reset, driver crash, too many contexts). */
+  onContextLost: (() => void) | null = null;
+  /** Called once the browser has restored the context and Three has rebuilt its state. */
+  onContextRestored: (() => void) | null = null;
 
+  private ps1Scene = new THREE.Scene();
   private postScene = new THREE.Scene();
   private postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private uniforms = createPostUniforms();
@@ -52,19 +68,47 @@ export class PS1Renderer {
     });
     this.uniforms.tScene.value = this.target.texture;
 
+    // RGBA8 is exact for 15-bit values (k/31 survives the round trip to 8 bits per channel).
+    this.ps1Target = new THREE.WebGLRenderTarget(INTERNAL_W, INTERNAL_H, {
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter,
+      depthBuffer: false,
+      generateMipmaps: false,
+      samples: 0,
+      type: THREE.UnsignedByteType,
+    });
+    this.uniforms.tPS1.value = this.ps1Target.texture;
+
     const tri = new THREE.BufferGeometry();
     tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
-    const mat = new THREE.ShaderMaterial({
-      uniforms: this.uniforms,
-      vertexShader: postVertex,
-      fragmentShader: postFragment,
-      depthTest: false,
-      depthWrite: false,
+    const pass = (fragmentShader: string, scene: THREE.Scene): void => {
+      const mat = new THREE.ShaderMaterial({
+        uniforms: this.uniforms,
+        vertexShader: postVertex,
+        fragmentShader,
+        depthTest: false,
+        depthWrite: false,
+      });
+      const quad = new THREE.Mesh(tri, mat);
+      quad.frustumCulled = false;
+      scene.add(quad);
+    };
+    pass(ps1Fragment, this.ps1Scene);
+    pass(postFragment, this.postScene);
+
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault(); // lets the browser restore the context
+      if (this.contextLost) return;
+      this.contextLost = true;
+      this.onContextLost?.();
     });
-    const quad = new THREE.Mesh(tri, mat);
-    quad.frustumCulled = false;
-    this.postScene.add(quad);
+    canvas.addEventListener('webglcontextrestored', () => {
+      if (!this.contextLost) return;
+      this.contextLost = false;
+      this.resize();
+      this.onContextRestored?.();
+    });
 
     ps1Uniforms.uSnapRes.value.set(INTERNAL_W / 2, INTERNAL_H / 2);
 
@@ -122,6 +166,7 @@ export class PS1Renderer {
   }
 
   render(scene: THREE.Scene, camera: THREE.Camera, timeSec: number): void {
+    if (this.contextLost) return;
     this.uniforms.uTime.value = timeSec;
     const info = this.webgl.info;
     info.reset();
@@ -129,6 +174,8 @@ export class PS1Renderer {
     this.webgl.render(scene, camera);
     this.sceneInfo.drawCalls = info.render.calls;
     this.sceneInfo.triangles = info.render.triangles;
+    this.webgl.setRenderTarget(this.ps1Target);
+    this.webgl.render(this.ps1Scene, this.postCamera);
     this.webgl.setRenderTarget(null);
     this.webgl.render(this.postScene, this.postCamera);
   }

@@ -8,12 +8,13 @@ import { preparePS1Texture } from './ps1Material';
  *
  * Patterns (placeholder.pattern), colours are [a, b]:
  *   noise     wet concrete: mottled a/b, aggregate, tide-marked stains, water streaks, cracks
- *   checker   worn checker tiles a/b: chipped, yellowed, dirty grout, a cracked tile
+ *   checker   worn checker tiles a/b: +-15% per tile, missing and mismatched tiles,
+ *             a filthy grout line, chipped corners, a crack, a grime gradient
  *   bricks    uneven bricks a in mortar b: chips, soot, rain streaks, salt bloom
  *   planks    floorboards a/b: grain, knots, end joints, nail heads, scuffs, dirty gaps
  *   solid     flat a with subtle mottling, scratches and a little grime (metal, paint)
- *   water     rippled dark water a with crest highlights b and floating scum
- *   grime     dirty plaster a with nicotine/water stains b, mould, cracks
+ *   water     dark still water a with sparse, irregular glints b and floating scum
+ *   grime     dirty plaster a with soft warped stains b, damp streaks, mould smudges, a crack
  *   tiles     small institutional tiles a with grout b: missing tile, cracks, rust drip
  *   static    analogue TV snow (a dark, b bright); jump texture.offset at ~24 Hz to animate
  *   rust      painted metal a corroding to rust b: blisters, pitting, drips
@@ -213,16 +214,32 @@ class Painter {
     }
   }
 
-  /** Small dark mould/soot clusters. */
+  /**
+   * Small dark mould/soot smudges: soft, lumpy, never pixel-scattered (scattered pixels in
+   * a 3 px radius read as stencilled glyphs at 320x240). Each is a stretched, noise-edged
+   * blob with a smooth falloff.
+   */
   spots(count: number, strength: number, tint: RGB = [0.9, 1, 0.85]): void {
     for (let i = 0; i < count; i++) {
       const cx = this.r() * this.n;
       const cy = this.r() * this.n;
-      const rad = 1 + this.r() * 2.5;
-      for (let dy = -3; dy <= 3; dy++)
-        for (let dx = -3; dx <= 3; dx++) {
-          const d = Math.hypot(dx, dy) / rad;
-          if (d < 1 && this.r() > d * 0.7) this.img.mul(cx + dx, cy + dy, 1 - strength * (1 - d * 0.5), tint);
+      const rad = 2 + this.r() * 3;
+      const ang = this.r() * Math.PI;
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      const stretch = 1 + this.r() * 0.8;
+      const str = strength * (0.6 + this.r() * 0.4);
+      const salt = 200 + i;
+      const R = Math.ceil(rad * stretch * 1.25) + 1;
+      for (let dy = -R; dy <= R; dy++)
+        for (let dx = -R; dx <= R; dx++) {
+          const u = (dx * ca + dy * sa) / stretch;
+          const v = -dx * sa + dy * ca;
+          const wob = 0.75 + 0.5 * this.vnoise((cx + dx) / this.n, (cy + dy) / this.n, 16, salt);
+          const d = Math.hypot(u, v) / (rad * wob);
+          if (d >= 1) continue;
+          const f = 1 - d;
+          this.img.mul(cx + dx, cy + dy, 1 - str * f * f * (3 - 2 * f), [lerp(1, tint[0], f), lerp(1, tint[1], f), lerp(1, tint[2], f)]);
         }
     }
   }
@@ -275,28 +292,64 @@ function concrete(p: Painter, a: RGB, b: RGB): void {
 function checker(p: Painter, a: RGB, b: RGB): void {
   const tiles = 8;
   const s = p.n / tiles;
+  const N = tiles * tiles;
+  // a few tiles are gone (bare adhesive bed) or were replaced with a mismatched spare
+  const gone = new Set<number>();
+  const spare = new Set<number>();
+  const missingCount = 2 + Math.floor(p.r() * 2);
+  while (gone.size + spare.size < missingCount) {
+    const t = Math.floor(p.r() * N);
+    if (gone.has(t) || spare.has(t)) continue;
+    (gone.size === 0 || p.r() < 0.5 ? gone : spare).add(t);
+  }
+  const spareCol = mixc(scale(a, 0.82), [0.42, 0.4, 0.33], 0.45);
   const tileCol: RGB[] = [];
   for (let ty = 0; ty < tiles; ty++)
     for (let tx = 0; tx < tiles; tx++) {
       const base = (tx + ty) % 2 ? a : b;
       const lum = base[0] + base[1] + base[2];
-      let c = scale(base, 0.88 + p.r() * 0.2);
-      if (lum > 1.2) c = mixc(c, [c[0] * NICOTINE[0], c[1] * NICOTINE[1], c[2] * NICOTINE[2]], 0.3 + p.r() * 0.6);
+      // +-15 % per tile: hand-laid, different batches, different wear
+      let c = scale(base, 0.85 + p.r() * 0.3);
+      // drain the colour a little: old glaze greys out
+      const l = (c[0] + c[1] + c[2]) / 3;
+      c = mixc(c, [l, l, l], 0.18);
+      if (lum > 1.2) c = mixc(c, [c[0] * NICOTINE[0], c[1] * NICOTINE[1], c[2] * NICOTINE[2]], 0.35 + p.r() * 0.6);
+      if (spare.has(ty * tiles + tx)) c = scale(spareCol, 0.9 + p.r() * 0.15);
       tileCol.push(c);
     }
-  const grout = scale(mixc(a, b, 0.5), 0.55);
+  const grout = scale(mixc(a, b, 0.5), 0.5);
+  // one grout line (a row and part of a column) is filthy: black, uneven, spreading
+  const dirtyRow = Math.floor(p.r() * tiles) * s;
+  const dirtyCol = Math.floor(p.r() * tiles) * s;
   p.fill((x, y) => {
     const tx = Math.floor(x / s);
     const ty = Math.floor(y / s);
     const lx = x - tx * s;
     const ly = y - ty * s;
-    if (lx === 0 || ly === 0) return scale(grout, 0.8 + p.r() * 0.4);
-    let c = tileCol[ty * tiles + tx];
+    const ti = ty * tiles + tx;
+    if (gone.has(ti)) {
+      // bare bed: dark, combed adhesive ridges, crumbs of the old tile at the rim
+      const comb = (x + y) % 3 === 0 ? 0.8 : 1;
+      if ((lx <= 1 || ly <= 1 || lx >= s - 1 || ly >= s - 1) && p.r() < 0.3) return scale(tileCol[ti], 0.7);
+      return scale(grout, (0.55 + p.fbm(x, y, 16, 2, 5) * 0.35) * comb);
+    }
+    if (lx === 0 || ly === 0) {
+      const dirty = y === dirtyRow || (x === dirtyCol && y > dirtyRow) ? 0.45 + p.r() * 0.25 : 0.75 + p.r() * 0.45;
+      return scale(grout, dirty);
+    }
+    let c = tileCol[ti];
     // bevel: lit top-left, shaded bottom-right edge
-    if (lx === 1 || ly === 1) c = scale(c, 1.08);
+    if (lx === 1 || ly === 1) c = scale(c, 1.06);
     if (lx === s - 1 || ly === s - 1) c = scale(c, 0.86);
-    return scale(c, 0.94 + p.fbm(x, y, 8, 2, 4) * 0.12);
+    // dirt settles toward each tile's lower edge
+    c = scale(c, 1 - 0.1 * (ly / s) * (ly / s));
+    return scale(c, 0.93 + p.fbm(x, y, 8, 2, 4) * 0.14);
   });
+  // the dirty grout bleeds onto the tiles beside it
+  for (let x = 0; x < p.n; x++) {
+    if (p.r() < 0.6) p.img.mul(x, dirtyRow + 1, 0.82);
+    if (p.r() < 0.35) p.img.mul(x, dirtyRow - 1, 0.85);
+  }
   // chipped corners show the grout bed
   for (let i = 0; i < tiles * 2; i++) {
     const tx = Math.floor(p.r() * tiles) * s;
@@ -306,9 +359,16 @@ function checker(p: Painter, a: RGB, b: RGB): void {
     p.img.set(tx + cx, ty + cy, scale(grout, 0.9));
     if (p.r() < 0.5) p.img.set(tx + cx + (cx === 1 ? 1 : -1), ty + cy, scale(grout, 1.1));
   }
-  // one cracked tile, a corner of another missing
+  // one cracked tile
   p.crack(Math.floor(p.r() * tiles) * s + s / 2, Math.floor(p.r() * tiles) * s + s / 2, Math.floor(s * 1.2), 0.5, false);
-  p.stains(0.3, 0.45, NICOTINE, 7);
+  // grime gradient: a big tileable smear of nicotine and soot, heavier in one wavering band
+  p.img.each((x, y) => {
+    const g = p.fbm(x, y, 1, 3, 31);
+    const band = 0.5 + 0.5 * Math.sin((y / p.n + p.fbm(x, y, 2, 2, 32) * 0.4) * Math.PI * 2);
+    const f = smooth(0.3, 0.75, g * 0.6 + band * 0.4);
+    p.img.mul(x, y, 1 - 0.32 * f, [lerp(1, NICOTINE[0], f), lerp(1, NICOTINE[1], f), lerp(1, NICOTINE[2], f)]);
+  });
+  p.stains(0.3, 0.4, NICOTINE, 7);
   p.streaks(2, 0.25, RUSTY);
   p.speckle(0.06);
   p.dirt(0.3);
@@ -445,46 +505,85 @@ function solid(p: Painter, a: RGB): void {
 
 function water(p: Painter, a: RGB, b: RGB): void {
   const n = p.n;
-  const TAU = Math.PI * 2;
+  // dark, still body: slow swells as soft value shifts, no regular ripple lines
   p.fill((x, y) => {
-    // long wind ripples, bent by noise, with a second cross swell
-    const w = (p.fbm(x, y, 2, 3, 60) - 0.5) * 3 + (p.fbm(x, y, 4, 2, 61) - 0.5) * 1.2;
-    const u = (x / n) * TAU;
-    const v = (y / n) * TAU;
-    const h = Math.sin(v * 5 + u + w) * 0.7 + Math.sin(v * 3 - u * 2 + w * 0.5) * 0.3;
-    const t = h * 0.5 + 0.5;
-    // banded like a hand-painted CLUT: trough, body, crest line
-    let c = scale(a, t < 0.25 ? 0.7 : t < 0.7 ? 0.88 : 1.0);
-    if (t > 0.86) c = mixc(c, b, 0.5);
-    if (t > 0.95) c = mixc(c, b, 0.9);
-    return scale(c, 0.94 + p.fbm(x, y, 8, 2, 62) * 0.12);
+    const wx = (p.fbm(x, y, 2, 2, 63) - 0.5) * n * 0.3;
+    const swell = p.fbm(x + wx, y, 3, 3, 60);
+    const t = smooth(0.3, 0.75, swell);
+    // banded like a hand-painted CLUT: three body levels
+    const level = t < 0.33 ? 0.8 : t < 0.7 ? 0.9 : 1.0;
+    return scale(a, level * (0.95 + p.fbm(x, y, 8, 2, 62) * 0.1));
   });
-  // oily scum and floating specks
+  // sparse, irregular glints: a few broken slivers catching the light, each different
+  // a faint, broken sheen where the surface faces the light
+  p.img.each((x, y) => {
+    const sh = p.fbm(x, y * 2, 3, 3, 66);
+    if (sh > 0.6) p.img.mix(x, y, b, smooth(0.6, 0.75, sh) * 0.16);
+  });
+  const glints = 6 + Math.floor(p.r() * 4);
+  for (let i = 0; i < glints; i++) {
+    let x = p.r() * n;
+    let y = p.r() * n;
+    const len = 3 + Math.floor(p.r() * (p.r() < 0.3 ? 7 : 4));
+    const strength = 0.55 + p.r() * 0.45;
+    for (let k = 0; k < len; k++) {
+      const mid = 1 - Math.abs(k / Math.max(1, len - 1) - 0.5) * 1.4;
+      if (p.r() < 0.85) p.img.mix(x, y, b, clamp01(strength * mid));
+      x += 1;
+      if (p.r() < 0.25) y += p.r() < 0.5 ? -1 : 1;
+    }
+  }
+  // single-pixel sparkles, rare
+  for (let i = 0; i < n * 0.08; i++) p.img.mix(p.r() * n, p.r() * n, b, 0.25 + p.r() * 0.3);
+  // oily scum
   p.img.each((x, y) => {
     const s = p.fbm(x, y, 4, 3, 70);
-    if (s > 0.64) p.img.mix(x, y, [0.2, 0.19, 0.13], smooth(0.64, 0.75, s) * 0.45);
+    if (s > 0.66) p.img.mix(x, y, [0.16, 0.15, 0.11], smooth(0.66, 0.78, s) * 0.22);
   });
-  for (let i = 0; i < n * 0.4; i++) p.img.mix(p.r() * n, p.r() * n, b, 0.35);
   p.speckle(0.04);
 }
 
 function grime(p: Painter, a: RGB, b: RGB): void {
-  p.fill((x, y) => scale(a, 0.85 + p.fbm(x, y, 4, 4) * 0.25));
-  // stains in colour b with tide marks
+  const n = p.n;
+  // plaster body: two scales of mottling so the tile has no single landmark
+  p.fill((x, y) => scale(a, 0.86 + p.fbm(x, y, 4, 4) * 0.16 + p.fbm(x, y, 8, 3, 85) * 0.08));
+  // broad, soft stains in colour b, domain-warped so outlines are organic, with a faint
+  // tide mark. Low contrast so no stain dominates the repeat.
   p.img.each((x, y) => {
-    const v = p.fbm(x, y, 3, 4, 80);
-    const inside = smooth(0.54, 0.7, v);
-    const rim = smooth(0.535, 0.545, v) * (1 - smooth(0.55, 0.57, v));
+    const wx = (p.fbm(x, y, 4, 2, 82) - 0.5) * n * 0.25;
+    const wy = (p.fbm(x, y, 4, 2, 83) - 0.5) * n * 0.25;
+    const v = p.fbm(x + wx, y + wy, 4, 4, 80);
+    const inside = smooth(0.5, 0.68, v);
+    const rim = smooth(0.49, 0.505, v) * (1 - smooth(0.51, 0.54, v));
     if (inside > 0 || rim > 0) {
-      p.img.mix(x, y, b, inside * 0.4);
-      p.img.mul(x, y, 1 - rim * 0.18);
+      p.img.mix(x, y, b, inside * 0.3);
+      p.img.mul(x, y, 1 - rim * 0.1 - inside * 0.06);
     }
   });
-  p.stains(0.25, 0.45, NICOTINE, 81);
-  p.streaks(4, 0.35, NICOTINE);
-  p.crack(p.r() * p.n, p.r() * p.n, Math.floor(p.n * 0.45), 0.45);
-  p.spots(6, 0.45, MOULD);
-  p.speckle(0.1);
+  p.stains(0.22, 0.28, NICOTINE, 81, 4);
+  // damp running down: wide, soft-edged, wavering runs that fade out (hard 1-2 px
+  // streaks side by side read as letters at 320x240)
+  for (let k = 0; k < 2; k++) {
+    const x0 = p.r() * n;
+    const y0 = p.r() * n;
+    const len = n * (0.35 + p.r() * 0.4);
+    const w = 2 + p.r() * 2.5;
+    const str = 0.1 + p.r() * 0.08;
+    for (let y = 0; y < len; y++) {
+      const fade = 1 - y / len;
+      const cx = x0 + (p.fbm(x0, y0 + y, 4, 2, 90 + k) - 0.5) * 6;
+      const ww = w * (0.7 + 0.6 * p.fbm(x0, y0 + y, 8, 2, 95 + k));
+      for (let dx = -Math.ceil(ww); dx <= Math.ceil(ww); dx++) {
+        const t = 1 - Math.abs(dx) / ww;
+        if (t <= 0) continue;
+        const f = str * fade * t * t;
+        p.img.mul(cx + dx, y0 + y, 1 - f, [lerp(1, NICOTINE[0], fade), lerp(1, NICOTINE[1], fade), lerp(1, NICOTINE[2], fade)]);
+      }
+    }
+  }
+  p.crack(p.r() * n, p.r() * n, Math.floor(n * 0.5), 0.32);
+  p.spots(4, 0.28, MOULD);
+  p.speckle(0.08);
   p.dirt(0.4);
 }
 

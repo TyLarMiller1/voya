@@ -7,6 +7,11 @@ import * as THREE from 'three';
  *  - affine (screen-linear) texture mapping, blended toward perspective-correct by
  *    raising the interpolation weight to a power: uAffine * uAffineMax = 1 is pure PS1
  *    affine, lower values keep the swim on big polygons without the nausea
+ *  - per-vertex (Gouraud) lighting, as the PS1 GTE did it and as three's Lambert did
+ *    before r151: irradiance from every light is computed at the vertices and interpolated,
+ *    so a lamp over a tessellated floor gives faceted, blotchy triangular pools instead of
+ *    a smooth per-pixel falloff. Front and back irradiance for double-sided materials.
+ *    Emissive, vertex colours, maps, alphaTest and fog stay on Three's own chunks.
  * Patched through onBeforeCompile. `three` is pinned to an exact version because
  * this depends on shader chunk names; patch() throws in DEV if a target moves.
  */
@@ -47,6 +52,100 @@ varying vec3 vPs1Uv;
 #endif
 `;
 
+const VERT_LIGHT_PARS = /* glsl */ `
+varying vec3 vPs1LightFront;
+#ifdef DOUBLE_SIDED
+varying vec3 vPs1LightBack;
+#endif
+#include <lights_pars_begin>
+`;
+
+/**
+ * Gouraud irradiance (Three's light uniforms, falloff and units; the fragment multiplies
+ * by BRDF_Lambert exactly as the per-pixel path would). Runs after project_vertex, where
+ * mvPosition and transformedNormal (skinned, morphed, FLIP_SIDED-aware) are in view space.
+ */
+const VERT_LIGHT = /* glsl */ `
+{
+  vec3 ps1N = normalize( transformedNormal );
+  vec3 ps1P = mvPosition.xyz;
+  vec3 ps1Front = getAmbientLightIrradiance( ambientLightColor );
+  #ifdef DOUBLE_SIDED
+  vec3 ps1Back = ps1Front;
+  #endif
+  #if defined( USE_LIGHT_PROBES )
+  ps1Front += getLightProbeIrradiance( lightProbe, ps1N );
+  #ifdef DOUBLE_SIDED
+  ps1Back += getLightProbeIrradiance( lightProbe, - ps1N );
+  #endif
+  #endif
+  IncidentLight ps1L;
+  float ps1Dot;
+  #if NUM_POINT_LIGHTS > 0
+  #pragma unroll_loop_start
+  for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
+    getPointLightInfo( pointLights[ i ], ps1P, ps1L );
+    ps1Dot = dot( ps1N, ps1L.direction );
+    ps1Front += saturate( ps1Dot ) * ps1L.color;
+    #ifdef DOUBLE_SIDED
+    ps1Back += saturate( - ps1Dot ) * ps1L.color;
+    #endif
+  }
+  #pragma unroll_loop_end
+  #endif
+  #if NUM_SPOT_LIGHTS > 0
+  #pragma unroll_loop_start
+  for ( int i = 0; i < NUM_SPOT_LIGHTS; i ++ ) {
+    getSpotLightInfo( spotLights[ i ], ps1P, ps1L );
+    ps1Dot = dot( ps1N, ps1L.direction );
+    ps1Front += saturate( ps1Dot ) * ps1L.color;
+    #ifdef DOUBLE_SIDED
+    ps1Back += saturate( - ps1Dot ) * ps1L.color;
+    #endif
+  }
+  #pragma unroll_loop_end
+  #endif
+  #if NUM_SUN_LIGHTS > 0
+  #pragma unroll_loop_start
+  for ( int i = 0; i < NUM_SUN_LIGHTS; i ++ ) {
+    getSunLightInfo( sunLights[ i ], ps1L );
+    ps1Dot = dot( ps1N, ps1L.direction );
+    ps1Front += saturate( ps1Dot ) * ps1L.color;
+    #ifdef DOUBLE_SIDED
+    ps1Back += saturate( - ps1Dot ) * ps1L.color;
+    #endif
+  }
+  #pragma unroll_loop_end
+  #endif
+  #if NUM_DIR_LIGHTS > 0
+  #pragma unroll_loop_start
+  for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) {
+    getDirectionalLightInfo( directionalLights[ i ], ps1L );
+    ps1Dot = dot( ps1N, ps1L.direction );
+    ps1Front += saturate( ps1Dot ) * ps1L.color;
+    #ifdef DOUBLE_SIDED
+    ps1Back += saturate( - ps1Dot ) * ps1L.color;
+    #endif
+  }
+  #pragma unroll_loop_end
+  #endif
+  #if NUM_HEMI_LIGHTS > 0
+  #pragma unroll_loop_start
+  for ( int i = 0; i < NUM_HEMI_LIGHTS; i ++ ) {
+    ps1Front += getHemisphereLightIrradiance( hemisphereLights[ i ], ps1N );
+    #ifdef DOUBLE_SIDED
+    ps1Back += getHemisphereLightIrradiance( hemisphereLights[ i ], - ps1N );
+    #endif
+  }
+  #pragma unroll_loop_end
+  #endif
+  vPs1LightFront = ps1Front;
+  #ifdef DOUBLE_SIDED
+  vPs1LightBack = ps1Back;
+  #endif
+}
+`;
+
 const VERT_SNAP = /* glsl */ `
 #include <project_vertex>
 {
@@ -82,6 +181,25 @@ const FRAG_MAP = /* glsl */ `
 #endif
 `;
 
+const FRAG_LIGHT_PARS = /* glsl */ `
+varying vec3 vPs1LightFront;
+#ifdef DOUBLE_SIDED
+varying vec3 vPs1LightBack;
+#endif
+`;
+
+/** Replaces Three's per-pixel light loops: interpolated vertex irradiance, Lambert BRDF. */
+const FRAG_LIGHT = /* glsl */ `
+{
+  #ifdef DOUBLE_SIDED
+  vec3 ps1Irr = gl_FrontFacing ? vPs1LightFront : vPs1LightBack;
+  #else
+  vec3 ps1Irr = vPs1LightFront;
+  #endif
+  reflectedLight.directDiffuse += ps1Irr * BRDF_Lambert( material.diffuseColor );
+}
+`;
+
 const PATCHED = new WeakSet<THREE.Material>();
 
 export function patchPS1<T extends THREE.Material>(m: T): T {
@@ -93,11 +211,19 @@ export function patchPS1<T extends THREE.Material>(m: T): T {
     shader.uniforms.uAffine = ps1Uniforms.uAffine;
     shader.uniforms.uAffineMax = ps1Uniforms.uAffineMax;
     shader.vertexShader = replaceOnce(shader.vertexShader, '#include <common>', '#include <common>\n' + VERT_PARS);
-    shader.vertexShader = replaceOnce(shader.vertexShader, '#include <project_vertex>', VERT_SNAP);
-    shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <common>', '#include <common>\n' + FRAG_PARS);
+    const gouraud = m.type === 'MeshLambertMaterial';
+    shader.vertexShader = replaceOnce(shader.vertexShader, '#include <project_vertex>', VERT_SNAP + (gouraud ? VERT_LIGHT : ''));
+    if (gouraud) shader.vertexShader = replaceOnce(shader.vertexShader, '#include <common>', '#include <common>\n' + VERT_LIGHT_PARS);
+    shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <common>', '#include <common>\n' + FRAG_PARS + (gouraud ? FRAG_LIGHT_PARS : ''));
     shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <map_fragment>', FRAG_MAP);
+    if (gouraud) {
+      // lights_lambert_fragment (which fills `material`) stays; the per-pixel loops go.
+      shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <lights_fragment_begin>', FRAG_LIGHT);
+      shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <lights_fragment_maps>', '');
+      shader.fragmentShader = replaceOnce(shader.fragmentShader, '#include <lights_fragment_end>', '');
+    }
   };
-  m.customProgramCacheKey = () => 'ps1';
+  m.customProgramCacheKey = () => 'ps1-gouraud';
   return m;
 }
 

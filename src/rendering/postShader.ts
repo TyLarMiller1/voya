@@ -1,24 +1,29 @@
 import * as THREE from 'three';
 
 /**
- * One fullscreen pass from the 320x240 target to the canvas. It models the signal chain
- * of a 1998 PlayStation played through a worn VHS deck on a CRT, in that order:
+ * Two fullscreen passes model the signal chain of a 1998 PlayStation played through a worn
+ * VHS deck on a CRT, in that order:
  *
- *  1. PS1 GPU   brightness, desaturate, Bayer 4x4 ordered dither into 15-bit colour
- *               (the dither + quantise runs on every tap, so step 2 smears real 15-bit pixels)
- *  2. VHS tape  slow tape wobble, per-line jitter, head-switching noise in the bottom rows,
- *               a drifting tracking band with dropouts, horizontal chroma bleed (colour smears
- *               right of edges, luma stays sharp), reduced chroma, blotchy chroma noise,
- *               luma grain that crawls at 24 Hz
+ *  1. PS1 GPU   (ps1Fragment, 320x240 -> 320x240 RGBA8) gamma, brightness, split-tone grade,
+ *               desaturate, Bayer 4x4 ordered dither into 15-bit colour. Runs once per
+ *               low-res pixel, so the "VRAM" the tape reads holds real 15-bit pixels.
+ *  2. VHS tape  (postFragment, 320x240 -> display) slow tape wobble, per-line jitter,
+ *               head-switching noise in the bottom rows, a drifting tracking band with
+ *               dropouts, horizontal chroma bleed (colour smears right of edges, luma stays
+ *               sharp), reduced chroma, blotchy chroma noise, luma grain that crawls at 24 Hz
  *  3. CRT       scanlines that bloom shut on bright rows, edge and corner darkening
  *  then        suit static (uStatic: analogue TV snow with tearing and sync roll) and fade.
  *
  * Everything except brightness, desaturate, static and fade scales with uStrength:
- * 0 = clean nearest-neighbour 320x240, 1 = full effect. Cost: 4 texture taps, a few hashes.
+ * 0 = clean nearest-neighbour 320x240, 1 = full effect. Both passes share one uniforms
+ * object. Display cost: 4 nearest taps of already-quantised pixels and a few hashes.
  */
 export function createPostUniforms() {
   return {
+    /** Linear HDR scene, 320x240 (input of the PS1 pass). */
     tScene: { value: null as THREE.Texture | null },
+    /** 15-bit dithered PS1 frame, 320x240 RGBA8 (input of the display pass). */
+    tPS1: { value: null as THREE.Texture | null },
     uRes: { value: new THREE.Vector2(320, 240) },
     uTime: { value: 0 },
     uStrength: { value: 1 },
@@ -49,32 +54,16 @@ void main() {
 }
 `;
 
-export const postFragment = /* glsl */ `
+export const ps1Fragment = /* glsl */ `
 precision highp float;
 uniform sampler2D tScene;
 uniform vec2 uRes;
-uniform float uTime;
 uniform float uStrength;
 uniform float uBrightness;
-uniform float uStatic;
 uniform float uDesaturate;
-uniform float uFade;
-uniform vec3 uFadeColor;
-uniform float uScanlines;
-uniform float uTapeDamage;
-uniform float uVignette;
-uniform float uChromaBleed;
 uniform vec3 uShadowTint;
 uniform float uGrade;
 varying vec2 vUv;
-
-// Hoskins' hash without sine: no visible lattice on integer inputs, stable on every GPU.
-// Keep inputs small (time terms are wrapped) so precision holds after hours of play.
-float hash(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
 
 float bayer4(vec2 px) {
   vec2 p = mod(px, 4.0);
@@ -88,10 +77,9 @@ float bayer4(vec2 px) {
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
 
-// Stage 1: what the PlayStation put in VRAM for low-res pixel px (x may be fractional:
-// the tape moves the picture horizontally in an analogue way, rows stay put).
-vec3 ps1Pixel(vec2 px) {
-  vec2 cell = floor(px);
+// Stage 1: what the PlayStation put in VRAM for this low-res pixel.
+void main() {
+  vec2 cell = floor(vUv * uRes);
   vec3 c = texture2D(tScene, (cell + 0.5) / uRes).rgb;
   c = pow(max(c, 0.0), vec3(1.0 / 2.2));          // linear -> display
   c = pow(c, vec3(1.0 / uBrightness));
@@ -102,7 +90,39 @@ vec3 ps1Pixel(vec2 px) {
   c = mix(c, vec3(dot(c, LUMA)), uDesaturate);
   // 15-bit: 5 bits per channel. The dither offset spans one 5-bit step, like the PS1 GPU.
   float b = mix(0.5, bayer4(cell), uStrength);
-  return floor(clamp(c, 0.0, 1.0) * 31.0 + b) / 31.0;
+  gl_FragColor = vec4(floor(clamp(c, 0.0, 1.0) * 31.0 + b) / 31.0, 1.0);
+}
+`;
+
+export const postFragment = /* glsl */ `
+precision highp float;
+uniform sampler2D tPS1;
+uniform vec2 uRes;
+uniform float uTime;
+uniform float uStrength;
+uniform float uStatic;
+uniform float uFade;
+uniform vec3 uFadeColor;
+uniform float uScanlines;
+uniform float uTapeDamage;
+uniform float uVignette;
+uniform float uChromaBleed;
+varying vec2 vUv;
+
+// Hoskins' hash without sine: no visible lattice on integer inputs, stable on every GPU.
+// Keep inputs small (time terms are wrapped) so precision holds after hours of play.
+float hash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+const vec3 LUMA = vec3(0.299, 0.587, 0.114);
+
+// The tape reads VRAM: low-res pixel px (x may be fractional: the tape moves the picture
+// horizontally in an analogue way, rows stay put). Nearest tap, already 15-bit.
+vec3 ps1Pixel(vec2 px) {
+  return texture2D(tPS1, (floor(px) + 0.5) / uRes).rgb;
 }
 
 vec3 rgb2yiq(vec3 c) {

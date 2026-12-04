@@ -1,7 +1,13 @@
-/** requestAnimationFrame loop with a clamped delta and an fps meter. */
+/**
+ * requestAnimationFrame loop with a clamped delta and an fps meter. The tick gets the
+ * clamped dt (simulation never steps more than 50 ms); `rawDt` holds the true elapsed
+ * seconds of the current frame, unclamped, for the debug overlay's worst-frame readout.
+ */
 export class Loop {
   fps = 0;
   time = 0;
+  /** Unclamped seconds since the previous frame (the frame being ticked). */
+  rawDt = 0;
   private last = 0;
   private frames = 0;
   private fpsTimer = 0;
@@ -22,9 +28,10 @@ export class Loop {
 
   private frame = (now: number): void => {
     if (!this.running) return;
-    const elapsed = (now - this.last) / 1000;
+    const elapsed = Math.max((now - this.last) / 1000, 0);
     this.last = now;
-    const dt = Math.min(Math.max(elapsed, 0), 1 / 20);
+    this.rawDt = elapsed;
+    const dt = Math.min(elapsed, 1 / 20);
     this.time += dt;
 
     this.frames++;
