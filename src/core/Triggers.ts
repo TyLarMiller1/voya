@@ -10,6 +10,8 @@ interface LiveTrigger {
   box: THREE.Box3 | null;
   inside: boolean;
   fired: boolean;
+  /** The enter actions ran on this visit (so onExit runs when it ends). */
+  ranThisVisit: boolean;
 }
 
 const _p = new THREE.Vector3();
@@ -17,7 +19,8 @@ const _p = new THREE.Vector3();
 /**
  * Triggers from scenes.json:
  *  - "box": a volume tested against the player each frame; emits
- *    trigger:enter / trigger:exit and runs its actions on enter.
+ *    trigger:enter / trigger:exit, runs `actions` on enter and `onExit`
+ *    when the player leaves (zones: reverb, room tone, a light state).
  *  - "timer": fires once, `after` seconds of game time into the scene
  *    (paused time does not count), as soon as its condition passes.
  * Actions run through run(), shared with interactables and cutscenes.
@@ -37,10 +40,10 @@ export class TriggerSystem implements System {
     this.sceneId = scene.id;
     this.sceneTime = 0;
     this.live = (scene.def.triggers ?? []).map((def) => {
-      if (def.shape !== 'box') return { def, box: null, inside: false, fired: false };
+      if (def.shape !== 'box') return { def, box: null, inside: false, fired: false, ranThisVisit: false };
       const c = new THREE.Vector3(...def.pos);
       const s = new THREE.Vector3(...def.size);
-      return { def, box: new THREE.Box3().setFromCenterAndSize(c, s), inside: false, fired: false };
+      return { def, box: new THREE.Box3().setFromCenterAndSize(c, s), inside: false, fired: false, ranThisVisit: false };
     });
   }
 
@@ -49,11 +52,15 @@ export class TriggerSystem implements System {
   }
 
   update(dt: number, ctx: GameContext): void {
+    // A scene change is on its way: this scene is over, none of its triggers fire again.
+    if (ctx.scenes.changePending) return;
     this.sceneTime += dt;
     // test a point at chest height so low/high volumes both work
     _p.copy(ctx.player.position);
     _p.y += 0.9;
     for (const t of this.live) {
+      // an action of the previous trigger asked for a scene change: stop here
+      if (ctx.scenes.changePending) break;
       if (!t.box) {
         const def = t.def;
         if (t.fired || def.shape !== 'timer' || this.sceneTime < def.after || !ctx.flags.test(def.if)) continue;
@@ -68,20 +75,29 @@ export class TriggerSystem implements System {
         if (t.def.once && t.fired) continue;
         if (!ctx.flags.test(t.def.if)) continue;
         t.fired = true;
+        t.ranThisVisit = true;
         ctx.events.emit('trigger:enter', { id: t.def.id, scene: this.sceneId });
         this.run(t.def.actions);
       } else if (!inside && t.inside) {
         t.inside = false;
         ctx.events.emit('trigger:exit', { id: t.def.id, scene: this.sceneId });
+        if (t.ranThisVisit && t.def.shape === 'box' && t.def.onExit) this.run(t.def.onExit);
+        t.ranThisVisit = false;
       }
     }
   }
 
-  /** Shared action dispatcher (also used by interactables and cutscenes). */
+  /**
+   * Shared action dispatcher (also used by interactables and cutscenes).
+   * A "scene" action is the last one that runs: the change is deferred to the
+   * end of the frame (SceneManager.request) and nothing after it in the list
+   * runs (the validator rejects actions placed after it).
+   */
   run(actions: TriggerAction[] | undefined): void {
     if (!actions) return;
     const ctx = this.ctx;
     for (const a of actions) {
+      if (ctx.scenes.changePending) return;
       switch (a.do) {
         case 'emit':
           ctx.events.emit('custom', { event: a.event, payload: a.payload });
@@ -102,10 +118,12 @@ export class TriggerSystem implements System {
           ctx.audio.play(a.asset);
           break;
         case 'scene':
-          void ctx.scenes.goTo(a.id, a.spawn);
-          break;
+          // the player walked into the next scene: it is an auto-save point
+          void ctx.scenes.request(a.id, { spawn: a.spawn, autosave: true });
+          return;
         case 'checkpoint':
-          ctx.save.write(this.sceneId);
+          // mid-scene restart point: this scene, at `spawn`, with the objective as it is now
+          ctx.save.write({ scene: this.sceneId, spawn: a.spawn, checkpoint: a.id });
           break;
         case 'scare':
           // PHASE 4: the scare library listens to scare:play. Until then, log it.

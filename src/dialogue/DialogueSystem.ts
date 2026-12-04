@@ -60,9 +60,11 @@ const VOICE_TAIL = 0.25;
  *              (or phone: true, or a phoneCall sequence)
  *   duration   voice length + a short tail, else line.duration, else a word-count formula
  *
- * PHASE 2 hooks: choices (`line.choices`) and lockInput are read here and
- * are the next things to grow into this state machine (a 'choice' phase that
- * waits like 'wait' does).
+ * Not read yet (the schema and the validator know them, nothing plays them):
+ * `line.choices` (Phase 5 adds a 'choice' phase that waits like 'wait' does
+ * and emits dialogue:choice) and a sequence's `lockInput` (the cutscene
+ * system's input lock, Phase 2/4, will honour it). Lines that carry them play
+ * as ordinary lines until then.
  */
 export class DialogueSystem implements System {
   private ctx!: GameContext;

@@ -75,22 +75,27 @@ The goal is a demo that feels like a lost 1998 PlayStation horror disc played on
 ```
 src/main.ts                 boot (#boot LOADING stays up until Game.start has the first scene; a failed start,
                             e.g. no WebGL, is explained there in the pixel font with CSS grain/scanlines)
-src/core/                   Game (composition root, GameContext, loop order, pause/resume, ctx.activeCamera,
-                            WebGL context loss), Loop, EventBus (allocation-free emit) + events,
-                            Input (actions over keyboard/mouse/gamepad), SceneManager (queued goTo, fallback to
-                            startScene), BaseScene (greybox helpers), Triggers (box + timer triggers -> actions,
+src/core/                   Game (composition root, GameContext, loop order, ctx.activeCamera), Loop (one rAF
+                            chain: start/stop with a generation token, injectable scheduler), PauseController
+                            (menu / hidden tab / lost WebGL context -> state + audio holds + NO SIGNAL), Fade
+                            (ctx.fade: one fade on game time), EventBus (allocation-free emit) + events,
+                            Input (actions over keyboard/mouse/gamepad), SceneManager (queued goTo + deferred
+                            request/flush, fades, autosave, fallback to startScene), BaseScene (greybox helpers), Triggers (box + timer triggers -> actions,
                             incl. "scare" -> scare:play; isInside/hasFired), Collision (boxes; groundAt/raycast
                             reuse their result), Settings (sanitised on load; SETTING_RANGES/SETTING_ENUMS;
                             the one source of key data: DEFAULT_KEYS, FIXED_KEYS, RESERVED_KEYS, resolveKeyMap,
                             primaryKey, binding()/bind()/conflicts(); Input maps keys with resolveKeyMap), Flags, Debug
-src/rendering/              Renderer (320x240 target -> post pass), ps1Material (vertex snap + affine),
+src/rendering/              Renderer (320x240 target -> post pass; setStatic(owner, x) shares, setFadeColor), ps1Material (vertex snap + affine),
                             postShader (dither, 15-bit, grain, scanlines, static, fade), proceduralTextures
 src/assets/                 AssetManager (manifest + fallbacks; clones are userData.shared), placeholderModels
 src/audio/                  AudioSystem (buses, 3D, phone filter, captions), placeholderAudio
 src/player/                 PlayerController (first person)
-src/ui/                     Hud (DOM layers sized to the 4:3 view; subtitles in the bottom band, sfx captions
-                            capped) + hud.css
-src/menus/                  MenuSystem: title, pause, settings, CONTROLS (rebinding) cards; copy from ui.json
+src/ui/                     Hud (DOM layers at an integer pixel scale, hudScale; subtitles in the bottom band;
+                            captionStack: caption priorities/caps/de-dup on game time; caption lift; NO SIGNAL
+                            card) + hud.css (reduce-flashing / reduced-motion rules)
+src/menus/                  MenuSystem: title (CONTINUE / NEW GAME with a save), pause, settings, CONTROLS
+                            (key + pad columns, rebinding with swap) cards; settingRows.ts lists the settings rows;
+                            every word comes from ui.json
 src/dialogue, interaction, objectives, cutscenes, stealth, chase, menus, save   one system each
 src/scenes/                 one file per scene (testRoom.ts for now); index.ts finds them with import.meta.glob,
                             scenes.json "module" names the file. No registry to edit.
@@ -111,14 +116,21 @@ Engine conventions later phases build on:
 - Asset clones share geometry with the cache (`userData.shared`): never dispose a shared mesh's geometry; `BaseScene.dispose` skips them.
 - Captions: `hud.showCaption(text, s)` is a sound-effect caption (max 2 on screen, 1 beside a line, drawn above the line); dialogue "sound" lines pass `dialogue = true`. All subtitles stay in the bottom band.
 - Settings: add a key to `SettingsData` + `DEFAULT_SETTINGS`, and its range to `SETTING_RANGES` (numbers) or `SETTING_ENUMS` (strings) so stored values are sanitised. Keys: Settings owns the defaults, alternates and reserved keys; Input builds its map with `resolveKeyMap` (Game calls `input.attachSettings` at start, so rebinding is live from the title screen); show keys to the player with `settings.binding(action)` (= `primaryKey`).
-- Pause: Game owns pausing (menu, hidden tab, lost GL context) and `audio.pause()/resume()`; Esc/Start/B on the pause card resume.
+- Pause: `game.pause` (PauseController) owns pausing: the menu, a hidden tab (audio held, state kept) and a lost WebGL context (game stops behind the NO SIGNAL card; on restore the pause card comes back and play resumes in place: nothing reloads). Esc/Start/B on the pause card resume.
+- Fades: `ctx.fade.to(level, seconds, color?)` returns a Promise (`false` if another fade superseded it), `ctx.fade.cut(level)`, `ctx.fade.hold(s)`; it runs on game time and drives the post shader. There is no other fade API (`hud.setFade` is gone).
+- Scene changes: `ctx.scenes.goTo(id, opts)` with `GoToOptions { spawn, autosave, checkpoint, objective, restored, fadeOut, fadeIn }` fades out, swaps, fades in. From inside an update (triggers, scenes, systems) use `ctx.scenes.request(id, opts)`: the change is applied by `scenes.flush()` after the frame's systems ran, and `scenes.changePending` stops further trigger actions/systems that frame. A trigger `"scene"` action is deferred this way; validation rejects actions after it. `ctx.scenes.entry` says how the current scene was entered.
+- Saves: `ctx.save.write({ scene, spawn?, checkpoint? })` (SaveData v2 also keeps the objective and flags) only for scenes in `scenes.json` `order` (so `test_room` never saves); opening the page never saves, walking into a scene autosaves, and trigger action `{ "do": "checkpoint", "id", "spawn" }` saves in place. `ctx.save.restore()` goes back to the saved scene/spawn/objective. Event `save:written`.
+- Box triggers may have `onExit` actions (run when Leah leaves after the box fired that visit).
+- Captions: `hud.showCaption(text, s, { dialogue?, priority? })`; priority `threat` > `info` > `ambience` (subtitles.json `captions[].priority`): at most 2 sfx captions, 1 beside a line, 1 ambience (dimmer, smaller); the same caption again extends its time. `hud.setCaptionLift(0..0.15)` glides the subtitle band up (e.g. over a bright floor). Static: `renderer.setStatic('owner', x)` per source, summed; cleared on scene exit.
+- Data validation is strict: an unknown key in any `src/data/*.json` is an error with a "did you mean" hint. A new JSON key goes into `schema.ts` and `KNOWN_KEYS` in `validate.ts`. Menu/HUD copy lives in `ui.json` (checked for missing strings and bad `{placeholders}`).
+- `settings.padLayout` is `standard` or `southpaw` (southpaw swaps the sticks; `padSticks(layout)`); rebinding a key that another action uses swaps them (`settings.bindSwap`). `settings.reduceFlashing` must be honoured by anything that flickers or flashes.
 
 ## Commands
 
-- `npm run dev`: dev server. Add `?debug=1` for the overlay (`[` `]` change PS1 strength, backtick toggles; the overlay exists only with `?debug` or in dev), `?scene=<id>` to jump to a scene (an id without a scene file falls back to `startScene` with a warning).
+- `npm run dev`: dev server. Add `?debug=1` for the overlay (`[` `]` change PS1 strength, backtick toggles; the overlay exists only with `?debug` or in dev), `?scene=<id>` to jump to a scene (an id without a scene file falls back to `startScene` with a warning), `?autostart=1` for automated tests (skips the title card, never asks for pointer lock, does not pause when the tab is hidden).
 - `npm run build`: typecheck, validate `src/data` (the `validate-data` plugin in `vite.config.ts` runs `checkData`; any error fails the build), production build to `dist/` (no source maps).
-- `npm test`: Vitest unit tests in `tests/` (Flags, Collision, checkData incl. ui.json, DialogueSystem timing/preemption/trigger waits, SceneManager queue/fallback, TriggerSystem, AssetManager fallbacks, BaseScene dispose, SaveSystem, Settings sanitising/bindings). Add tests there for pure logic.
-- `npm run smoke`: after a build, runs headless Chrome over the test room: errors, data, movement, crouch, walls, LOADING until the scene is up, title/pause/settings/controls cards (Esc resumes; rebinding, cancel, conflicts, the new key walks), settings persistence, subtitles, caption cap and bottom band, `?scene` fallback (no file / unknown id), dialogue preemption, debug gating, the styled no-WebGL boot message; screenshots in `test-results/`. `PORT=<n>` if 4173 is busy or another `vite preview` of the project runs (it never stops servers it did not start).
+- `npm test`: Vitest unit tests in `tests/` (Loop, PauseController, Fade, CaptionStack, Flags, Collision, checkData incl. ui.json and unknown keys, DialogueSystem timing/preemption/trigger waits, SceneManager queue/fallback/fades/deferred changes, TriggerSystem incl. onExit/checkpoints, AssetManager fallbacks, BaseScene dispose, SaveSystem v2, Settings sanitising/bindings/swap). Add tests there for pure logic.
+- `npm run smoke`: after a build, runs headless Chrome over the test room: errors, data, movement, crouch, walls, LOADING until the scene is up, title/pause/settings/controls cards (Esc resumes; rebinding, cancel, conflicts, the new key walks), settings persistence incl. REDUCE FLASHING and key swap, pad glyphs, subtitles, caption cap/priority/lift and bottom band, `?scene` fallback (no file / unknown id), dialogue preemption, debug gating, the styled no-WebGL boot message, WebGL context loss and restore (NO SIGNAL, no reload, one loop), menus driven by a fake gamepad, saves/CONTINUE, whole-pixel font sizes at 1280x960 and 1920x1080; screenshots in `test-results/`. `PORT=<n>` if 4173 is busy or another `vite preview` of the project runs (it never stops servers it did not start).
 - `npm run check`: build, test, smoke.
 
 ## Deploy
@@ -128,7 +140,7 @@ Engine conventions later phases build on:
 ## Phase status
 
 - [x] Phase 1: project, PS1 pipeline, first-person controller, test room, asset manifest, JSON data, Pages workflow
-- [ ] Phase 2: core systems
+- [ ] Phase 2: core systems. Done so far: pause/settings/controls menus (rebinding with swap, pad layout, reduce flashing), title CONTINUE/NEW GAME, saves + autosave + checkpoints, phone HUD, captions with priorities, dialogue with `waitFor`, ctx.fade, deferred scene changes, NO SIGNAL on context loss, strict data validation. Still to do: dialogue choices and input lock, and the interaction, stealth, chase and cutscene systems (stubs today), Input honouring `padLayout`
 - [ ] Phase 3: prologue and Act 1 daytime
 - [ ] Phase 4: Act 1 nights
 - [ ] Phase 5: Act 2 investigation

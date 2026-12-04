@@ -13,7 +13,9 @@ export const INTERNAL_H = 240;
  * The canvas is letterboxed to 4:3 and the HUD is sized to the same rect.
  *
  * Context loss: rendering pauses while `contextLost` is true; Game hooks onContextLost /
- * onContextRestored to pause and show a message. Three rebuilds its GL resources on restore.
+ * onContextRestored to pause behind a NO SIGNAL card and resume. Nothing is rebuilt by
+ * hand: on restore Three re-creates its GL state and re-uploads every geometry, texture,
+ * program and render target the next time they are drawn, so the scene simply carries on.
  * If WebGL is unavailable the constructor throws (THREE.WebGLRenderer does); main.ts catches.
  */
 export class PS1Renderer {
@@ -126,23 +128,33 @@ export class PS1Renderer {
   get staticAmount(): number { return this.uniforms.uStatic.value; }
   /** Sets the base share (cutscene "post" tracks use this); owner shares stay. */
   set staticAmount(v: number) { this.setStatic('base', v); }
-  private staticShares = new Map<string, number>();
+  private staticShares = new SummedShares();
   /**
    * Each source of screen static (a nearby suited figure, the suit overlay,
    * a cutscene) owns its share; the uniform is their sum, clamped to 0..1.
    * Set 0 to release a share. Allocates only the first time an owner appears.
+   * Every share is released when a scene exits (Game calls clearStatic on
+   * scene:exit), so a scene never leaves static behind in the next one.
    */
   setStatic(owner: string, amount: number): void {
-    this.staticShares.set(owner, Math.max(0, amount));
-    let sum = 0;
-    for (const v of this.staticShares.values()) sum += v;
-    this.uniforms.uStatic.value = Math.min(1, sum);
+    this.uniforms.uStatic.value = this.staticShares.set(owner, amount);
+  }
+  /** One owner's share (0 if it has none). */
+  staticShare(owner: string): number {
+    return this.staticShares.get(owner);
+  }
+  /** Release every share (scene exit). */
+  clearStatic(): void {
+    this.staticShares.clear();
+    this.uniforms.uStatic.value = 0;
   }
   get desaturate(): number { return this.uniforms.uDesaturate.value; }
   set desaturate(v: number) { this.uniforms.uDesaturate.value = v; }
   get fade(): number { return this.uniforms.uFade.value; }
   set fade(v: number) { this.uniforms.uFade.value = v; }
   get fadeColor(): THREE.Color { return this.uniforms.uFadeColor.value; }
+  /** Fade colour as CSS hex. Game's Fade (ctx.fade) drives fade and colour: use that, not these. */
+  setFadeColor(hex: string): void { this.uniforms.uFadeColor.value.set(hex); }
   get scanlines(): number { return this.uniforms.uScanlines.value; }
   set scanlines(v: number) { this.uniforms.uScanlines.value = v; }
   /** Extra VHS damage (tracking, jitter, dropouts) on top of strength: 0 none, 1 chewed tape. */
@@ -228,4 +240,41 @@ function withExertion(frag: string): string {
       anchor,
       `{ vec2 eq = uv * 2.0 - 1.0; c *= 1.0 - uExertion * mix(0.7, 1.5, clamp(dot(eq, eq) * 0.5, 0.0, 1.0)); }\n  ${anchor}`,
     );
+}
+
+/**
+ * Named non-negative shares summed into one 0..1 value (screen static).
+ * Pure; unit-tested. set() allocates only for a new owner.
+ */
+export class SummedShares {
+  private shares = new Map<string, number>();
+  private sum = 0;
+  private add = (v: number): void => {
+    this.sum += v;
+  };
+
+  /** Set an owner's share (negative and NaN read as 0); returns the clamped total. */
+  set(owner: string, amount: number): number {
+    const v = amount > 0 ? amount : 0;
+    if (this.shares.get(owner) === v) return this.total;
+    this.shares.set(owner, v);
+    // summed afresh (no float drift from repeated subtract and add), with no iterator allocated
+    this.sum = 0;
+    this.shares.forEach(this.add);
+    return this.total;
+  }
+
+  get(owner: string): number {
+    return this.shares.get(owner) ?? 0;
+  }
+
+  /** Sum of every share, clamped to 0..1. */
+  get total(): number {
+    return Math.min(1, this.sum);
+  }
+
+  clear(): void {
+    for (const k of this.shares.keys()) this.shares.set(k, 0);
+    this.sum = 0;
+  }
 }

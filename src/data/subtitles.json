@@ -10,44 +10,53 @@
     "sfx.hum.test": {
       "text": "[A low electrical hum]",
       "seconds": 3,
-      "oncePerScene": true
+      "oncePerScene": true,
+      "priority": "ambience"
     },
     "sfx.static.suit": {
       "text": "[Static hisses]",
       "seconds": 3,
-      "oncePerScene": true
+      "oncePerScene": true,
+      "priority": "threat"
     },
     "sfx.buzz.tube": {
       "text": "[A fluorescent tube buzzes]",
       "seconds": 3,
-      "oncePerScene": true
+      "oncePerScene": true,
+      "priority": "ambience"
     },
     "amb.rain.distant": {
       "text": "[Rain, somewhere overhead]",
       "seconds": 3,
-      "oncePerScene": true
+      "oncePerScene": true,
+      "priority": "ambience"
     },
     "sfx.siren.distant": {
       "text": "[A siren, far off]",
-      "seconds": 3.5
+      "seconds": 3.5,
+      "priority": "info"
     },
     "sfx.static.crackle": {
       "text": "[Static crackles]",
       "seconds": 2,
-      "oncePerScene": true
+      "oncePerScene": true,
+      "priority": "threat"
     },
     "sfx.drip": {
       "text": "[Water drips]",
       "seconds": 2,
-      "oncePerScene": true
+      "oncePerScene": true,
+      "priority": "ambience"
     },
     "sfx.breath.winded": {
       "text": "[Leah gasps for breath]",
-      "seconds": 2.5
+      "seconds": 2.5,
+      "priority": "info"
     },
     "sfx.breath.hard": {
       "text": "[Leah breathes hard]",
-      "seconds": 2.5
+      "seconds": 2.5,
+      "priority": "info"
     }
   }
 }

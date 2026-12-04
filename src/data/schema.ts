@@ -90,11 +90,29 @@ export interface DialogueData {
 }
 
 // ---------- subtitles.json ----------
+/**
+ * How much a sound caption matters when the bottom band is full:
+ *  - "threat": something dangerous is near (a suit's static). Never pushed
+ *    off by a lesser caption; the one caption kept beside a dialogue line.
+ *  - "info": an important sound (default).
+ *  - "ambience": the room (hum, drips, rain). At most one at a time, dimmer
+ *    and smaller, and the first to give way.
+ */
+export type CaptionPriority = 'threat' | 'info' | 'ambience';
+
+export interface CaptionDef {
+  text: string;
+  seconds: number;
+  oncePerScene?: boolean;
+  /** Default "info". */
+  priority?: CaptionPriority;
+}
+
 export interface SubtitleConfig {
   maxCharsPerLine: number;
   showSpeakerNames: boolean;
   sizes: Record<'s' | 'm' | 'l', number>;
-  captions: Record<string, { text: string; seconds: number; oncePerScene?: boolean }>;
+  captions: Record<string, CaptionDef>;
 }
 
 // ---------- scenes.json ----------
@@ -105,8 +123,14 @@ export type TriggerAction =
   | { do: 'dialogue'; sequence: string }
   | { do: 'cutscene'; id: string }
   | { do: 'sound'; asset: string }
+  /** Leave for another scene (auto-saved there). Deferred to the end of the frame; nothing after it in the list runs. */
   | { do: 'scene'; id: string; spawn?: string }
-  | { do: 'checkpoint' }
+  /**
+   * Mid-scene restart point: saves this scene, `spawn` (a spawn of this
+   * scene, default "default"), the current objective and every flag, under
+   * checkpoint `id` (scenes read it back from ctx.scenes.entry.checkpoint).
+   */
+  | { do: 'checkpoint'; id?: string; spawn?: string }
   /**
    * One event from the scare library (spec Phase 4: static cut-out to
    * silence, flicker, window slam, reflection, footsteps that stop).
@@ -134,6 +158,8 @@ export interface BoxTriggerDef extends TriggerBase {
   shape: 'box';
   pos: Vec3Tuple;
   size: Vec3Tuple;
+  /** Run when the player leaves the box after its actions ran on entry (zones: reverb, room tone, light). */
+  onExit?: TriggerAction[];
 }
 
 /**
@@ -223,23 +249,63 @@ export type LinksData = Record<string, { label: string; url: string }>;
 export type BindableActionId = 'forward' | 'back' | 'left' | 'right' | 'run' | 'crouch' | 'interact' | 'phone' | 'suit' | 'objective';
 
 /**
- * One entry of the controls strip on the title and pause cards: either the
- * keys currently bound to `actions` (so a rebind shows up there), or a fixed
+ * One entry of the controls strip on the pause card: either the keys
+ * currently bound to `actions` (so a rebind shows up there), or a fixed
  * `key` text such as "MOUSE".
  */
 export type ControlsHint = { label: string; actions: BindableActionId[]; key?: never } | { label: string; key: string; actions?: never };
 
-/** User-facing menu copy. `{scene}` in title.build is replaced with the start scene's title. */
+/**
+ * Every word the menus and the HUD show (src/data/ui.json). Placeholders in
+ * braces are filled in by the code; the validator lists the ones each string may use.
+ */
 export interface UiText {
-  title: {
-    slogan: string;
-    press: string;
+  title: { osd: string; slogan: string; press: string; continue: string; newGame: string; tone: string };
+  pause: { osd: string; title: string; objective: string; resume: string; settings: string; hint: string };
+  settings: {
+    osd: string;
+    title: string;
     hint: string;
-    build: string;
-    note: string;
-    tone: string;
+    back: string;
+    defaults: string;
+    controls: string;
+    controlsValue: string;
+    on: string;
+    off: string;
+    /** Row label per setting key (every row of SETTING_ROWS). */
+    rows: Record<string, string>;
+    /** Value names of the choice rows: values[settingKey][String(value)]. */
+    values: Record<string, Record<string, string>>;
   };
-  controls: ControlsHint[];
+  controls: {
+    osd: string;
+    title: string;
+    hint: string;
+    back: string;
+    defaults: string;
+    keyHeader: string;
+    padHeader: string;
+    /** {layout} */
+    layout: string;
+    pressKey: string;
+    /** {action} */
+    waiting: string;
+    cancelled: string;
+    /** {key} */
+    reserved: string;
+    /** {key} {other} {old} */
+    swapped: string;
+    /** {key} {actions} */
+    conflict: string;
+    and: string;
+    tabToo: string;
+    /** Stick names per pad layout, filled into pad glyphs as {move} / {look}. */
+    sticks: Record<'standard' | 'southpaw', { move: string; look: string }>;
+    /** Pad button per action (CLAUDE.md Controls); may use {move} / {look}. */
+    pad: Record<BindableActionId, string>;
+  };
+  hud: { objective: string; lockHint: string; noSignalOsd: string; noSignal: string; noSignalBody: string; noSignalHint: string };
+  strip: ControlsHint[];
   /** Row names on the CONTROLS (rebinding) screen, one per bindable action. */
   actions: Record<BindableActionId, string>;
 }

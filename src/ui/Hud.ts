@@ -1,13 +1,29 @@
 import './hud.css';
 import type { Settings } from '../core/Settings';
-import type { SubtitleConfig } from '../data/schema';
+import type { CaptionPriority, SubtitleConfig, UiText } from '../data/schema';
 import { loadPixelFont } from './pixelFont';
+import { CaptionStack, type SubEntry, type SubKind } from './captionStack';
 
-/** Sound-effect captions on screen at once (one while a dialogue line is up). */
-export const MAX_SFX_CAPTIONS = 2;
-const MAX_SFX_WITH_LINE = 1;
-/** Dialogue lines on screen at once. */
-const MAX_LINES = 2;
+export { MAX_SFX_CAPTIONS } from './captionStack';
+
+/** Options for showCaption. */
+export interface CaptionOptions {
+  /** A scripted "sound" line from dialogue.json: ranks with spoken lines. */
+  dialogue?: boolean;
+  /** Sound-caption priority; default: subtitles.json's for this text, else "info". */
+  priority?: CaptionPriority;
+}
+
+/** Seconds for the caption stack to reach a new lift (setCaptionLift). */
+const LIFT_TIME = 0.3;
+
+/**
+ * Integer HUD scale for a 4:3 view: CSS pixels per HUD pixel, so every
+ * pixel-font size is an exact multiple of the 5x7 design and strokes are even.
+ */
+export function hudScale(viewW: number, viewH: number): number {
+  return Math.max(1, Math.floor(Math.min(viewW / 320, viewH / 240) + 1e-6));
+}
 
 type LayerName = 'subtitles' | 'prompt' | 'objective' | 'phone' | 'fade' | 'menu' | 'debug';
 
@@ -66,10 +82,14 @@ export function noiseTile(size: number, mode: 'grain' | 'static'): string {
  * DOM overlay sized to the 4:3 view. Layers, bottom to top: subtitles,
  * prompt, objective, phone, fade, menu, debug.
  *
- * Every size in hud.css is a multiple of --u, one 320x240 game pixel in CSS
- * pixels, and text uses the built-in 5x7 "DL Pixel" font at one font pixel
- * per game pixel, so the UI sits on the same chunky grid as the 3D image at
- * any window size.
+ * Every size in hud.css is a multiple of --u: a whole number of CSS pixels
+ * (hudScale: 3 at 720p, 4 at 960 and 1080 lines), so the built-in 5x7
+ * "DL Pixel" font is always drawn at an integer multiple of its design size,
+ * with even strokes and no smoothing, and every position is a whole pixel.
+ * Subtitle sizes (subtitles.json "sizes") are rounded to whole font pixels.
+ *
+ * Copy (OBJECTIVE, CLICK TO LOOK AROUND, NO SIGNAL) comes from ui.json
+ * "hud" through setText().
  */
 export class Hud {
   private layers = {} as Record<LayerName, HTMLElement>;
@@ -87,14 +107,20 @@ export class Hud {
   /** Seconds into the call (game time), or -1 with no call. */
   private phoneSecs = -1;
   private phoneShown = -1;
-  /**
-   * Subtitles and captions on screen with their remaining game seconds.
-   * `sfx` marks a sound-effect caption (AudioSystem); dialogue lines,
-   * including dialogue "sound" lines, have priority over them.
-   */
-  private subs: { el: HTMLElement; left: number; sfx: boolean }[] = [];
+  /** Subtitles and captions on screen and what gives way when the band is full (see CaptionStack). */
+  private subs = new CaptionStack<HTMLElement>((e) => e.payload.remove());
+  /** Caption priority by text, from subtitles.json (AudioSystem passes text only). */
+  private priorityByText = new Map<string, CaptionPriority>();
+  private objLabel: HTMLElement;
+  private noSig: HTMLElement;
+  /** CSS pixels per HUD pixel (integer). */
+  private scale = 1;
+  private viewH = 480;
+  /** Caption lift: target and current, fractions of the view height; the px last applied. */
+  private liftNow = 0;
+  private liftPx = 0;
   /** subtitles.json; set by setSubtitleConfig (defaults until then, e.g. in tests). */
-  private subCfg: Pick<SubtitleConfig, 'maxCharsPerLine' | 'showSpeakerNames' | 'sizes'> = {
+  private subCfg: Pick<SubtitleConfig, 'maxCharsPerLine' | 'showSpeakerNames' | 'sizes'> & Partial<Pick<SubtitleConfig, 'captions'>> = {
     maxCharsPerLine: 42,
     showSpeakerNames: true,
     sizes: { s: 0.8, m: 1, l: 1.3 },
@@ -132,13 +158,14 @@ export class Hud {
     this.lockHint = document.createElement('div');
     this.lockHint.className = 'lockhint';
     this.lockHint.hidden = true;
-    this.lockHint.textContent = 'CLICK TO LOOK AROUND';
     this.layers.prompt.appendChild(this.lockHint);
 
     // Objective: label + text, top-left
     this.objEl = document.createElement('div');
     this.objEl.className = 'o';
-    this.objEl.innerHTML = '<div class="ol">OBJECTIVE</div>';
+    this.objLabel = document.createElement('div');
+    this.objLabel.className = 'ol';
+    this.objEl.appendChild(this.objLabel);
     this.objText = document.createElement('div');
     this.objText.className = 'ot';
     this.objEl.appendChild(this.objText);
@@ -155,17 +182,67 @@ export class Hud {
     this.phoneTime = this.phoneEl.querySelector('.ph-clock') as HTMLElement;
     this.layers.phone.appendChild(this.phoneEl);
 
+    // NO SIGNAL (lost WebGL context): a VCR card on the fade layer, filled by setText
+    this.noSig = document.createElement('div');
+    this.noSig.className = 'nosig';
+    this.noSig.hidden = true;
+    this.noSig.setAttribute('role', 'alert');
+    this.layers.fade.appendChild(this.noSig);
+
     this.setSubtitleConfig(this.subCfg);
+    this.applyAccessibility();
+  }
+
+  /** HUD copy from ui.json "hud". */
+  setText(ui: UiText['hud']): void {
+    this.objLabel.textContent = ui.objective;
+    this.lockHint.textContent = ui.lockHint;
+    const div = (cls: string, text: string) => {
+      const d = document.createElement('div');
+      d.className = cls;
+      d.textContent = text;
+      return d;
+    };
+    this.noSig.replaceChildren(
+      div('osd', '\u25A0 ' + ui.noSignalOsd),
+      div('title', ui.noSignal),
+      div('body', ui.noSignalBody),
+      div('hint', ui.noSignalHint),
+      div('fx grain', ''),
+      div('fx scan', ''),
+      div('fx vignette', ''),
+    );
+  }
+
+  /** The NO SIGNAL card (lost WebGL context) on the fade layer, over the frozen picture. */
+  setNoSignal(on: boolean): void {
+    this.noSig.hidden = !on;
+    this.layers.fade.classList.toggle('on', on);
+  }
+
+  get noSignal(): boolean {
+    return !this.noSig.hidden;
+  }
+
+  /** Settings the HUD itself honours: reduce flashing stops every blink and flicker-in. */
+  applyAccessibility(): void {
+    this.root.classList.toggle('reduce-flashing', this.settings.get('reduceFlashing'));
   }
 
   layer(name: LayerName): HTMLElement {
     return this.layers[name];
   }
 
-  /** Match the canvas rect; --u is one low-res (320x240) pixel in CSS pixels. */
+  /** Match the canvas rect; --u is one HUD pixel, a whole number of CSS pixels (hudScale). */
   fit(rect: { x: number; y: number; w: number; h: number }): void {
-    Object.assign(this.root.style, { left: `${rect.x}px`, top: `${rect.y}px`, width: `${rect.w}px`, height: `${rect.h}px` });
-    this.root.style.setProperty('--u', `${rect.w / 320}px`);
+    const r = { x: Math.round(rect.x), y: Math.round(rect.y), w: Math.round(rect.w), h: Math.round(rect.h) };
+    Object.assign(this.root.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+    this.scale = hudScale(r.w, r.h);
+    this.viewH = r.h;
+    this.root.style.setProperty('--u', `${this.scale}px`);
+    this.applySubtitleSize();
+    this.liftPx = -1; // re-apply the lift in the new pixel size
+    this.applyLift();
   }
 
   /**
@@ -173,16 +250,26 @@ export class Hud {
    * speaker names show, and the line width (maxCharsPerLine characters of the
    * pixel font at the current size). Game calls it once with the data.
    */
-  setSubtitleConfig(cfg: Pick<SubtitleConfig, 'maxCharsPerLine' | 'showSpeakerNames' | 'sizes'>): void {
+  setSubtitleConfig(cfg: Pick<SubtitleConfig, 'maxCharsPerLine' | 'showSpeakerNames' | 'sizes'> & Partial<Pick<SubtitleConfig, 'captions'>>): void {
     this.subCfg = cfg;
+    this.priorityByText.clear();
+    for (const c of Object.values(cfg.captions ?? {})) this.priorityByText.set(c.text, c.priority ?? 'info');
     this.layers.subtitles.style.setProperty('--subchars', String(cfg.maxCharsPerLine));
     this.applySubtitleSize(cfg.sizes);
   }
 
-  /** Apply the subtitleSize setting (sizes from subtitles.json; defaults to the configured ones). */
+  /**
+   * Apply the subtitleSize setting (sizes from subtitles.json). The scale is
+   * rounded to whole font pixels: --subu is the subtitle font pixel, --ambu
+   * the (one step smaller) ambience caption pixel.
+   */
   applySubtitleSize(sizes: Record<'s' | 'm' | 'l', number> = this.subCfg.sizes): void {
     this.subCfg = { ...this.subCfg, sizes };
-    this.layers.subtitles.style.setProperty('--subscale', String(sizes[this.settings.get('subtitleSize')] ?? 1));
+    const k = sizes[this.settings.get('subtitleSize')] ?? 1;
+    const px = Math.max(1, Math.round(this.scale * k));
+    const st = this.layers.subtitles.style;
+    st.setProperty('--subu', `${px}px`);
+    st.setProperty('--ambu', `${Math.max(1, px - 1)}px`);
   }
 
   /** Spoken line. Hidden only if the player turned subtitles off. Returns a remover. */
@@ -192,63 +279,63 @@ export class Hud {
     el.className = 'sub';
     const name = speaker && this.subCfg.showSpeakerNames ? `<span class="speaker">${escapeHtml(speaker)}</span>` : '';
     el.innerHTML = name + `<span class="line">${formatLine(text)}</span>`;
-    return this.pushSub(el, seconds, false);
+    return this.pushSub('line', text, el, seconds);
   }
 
   /**
-   * Important non-voice sound, e.g. "[Curfew sirens]". Sound-effect captions
-   * (the default, from AudioSystem) are capped at MAX_SFX_CAPTIONS and sit
-   * above the dialogue line; `dialogue` = true is a scripted "sound" line
-   * from dialogue.json, which ranks with spoken lines.
-   */
-  /**
-   * Lift the caption/subtitle stack upward by a fraction of the view height
-   * (0..0.15), e.g. so a suited figure's chest screen close to the player is
-   * never covered. Scenes set it every frame they need it; 0 restores.
+   * Lift the whole caption/subtitle stack upward by a fraction of the view
+   * height (0..0.15), so a suited figure's chest screen close to the player
+   * is never covered. Scenes set it while they need it (0 restores); the
+   * stack glides there in ~0.3 s of game time, in whole pixels.
    */
   captionLift = 0;
   setCaptionLift(v: number): void {
-    this.captionLift = Math.min(0.15, Math.max(0, v));
+    this.captionLift = Math.min(0.15, Math.max(0, v || 0));
   }
 
-  showCaption(text: string, seconds: number, dialogue = false): () => void {
+  /** Lift actually applied right now (fraction of the view height). */
+  get captionLiftNow(): number {
+    return this.liftNow;
+  }
+
+  /**
+   * Important non-voice sound, e.g. "[Curfew sirens]". Sound captions (from
+   * AudioSystem) carry a priority (subtitles.json, or opts.priority): see
+   * CaptionStack for what gives way when the band is full. The same text is
+   * never stacked twice (its time is extended, on game time).
+   * `dialogue` (or opts.dialogue) = a scripted "sound" line from
+   * dialogue.json, which ranks with spoken lines.
+   */
+  showCaption(text: string, seconds: number, opts: boolean | CaptionOptions = false): () => void {
     if (!this.settings.get('subtitles')) return () => {};
+    const o: CaptionOptions = typeof opts === 'boolean' ? { dialogue: opts } : opts;
+    const kind: SubKind = o.dialogue ? 'line' : (o.priority ?? this.priorityByText.get(text) ?? 'info');
     const el = document.createElement('div');
-    el.className = dialogue ? 'sub caption' : 'sub caption sfx';
+    el.className = kind === 'line' ? 'sub caption' : `sub caption sfx ${kind}`;
     el.textContent = text;
-    return this.pushSub(el, seconds, !dialogue);
+    return this.pushSub(kind, text, el, seconds);
   }
 
   /** How many dialogue lines and sound captions are on screen (for tests and tools). */
   get subtitleCount(): { lines: number; sfx: number } {
-    let sfx = 0;
-    for (const s of this.subs) if (s.sfx) sfx++;
-    return { lines: this.subs.length - sfx, sfx };
+    return { lines: this.subs.lines, sfx: this.subs.sfx };
   }
 
-  private pushSub(el: HTMLElement, seconds: number, sfx: boolean): () => void {
-    const layer = this.layers.subtitles;
-    layer.appendChild(el);
-    const entry = { el, left: seconds, sfx };
-    this.subs.push(entry);
-    // Keep the bottom band short: at most two dialogue lines and two sound
-    // captions (one while a line is up), dropping the oldest of a kind first.
-    const dropOldest = (pred: (s: { sfx: boolean }) => boolean) => {
-      const i = this.subs.findIndex(pred);
-      if (i >= 0) this.subs.splice(i, 1)[0].el.remove();
-    };
-    const count = () => this.subtitleCount;
-    while (count().lines > MAX_LINES) dropOldest((s) => !s.sfx);
-    while (count().sfx > (count().lines ? MAX_SFX_WITH_LINE : MAX_SFX_CAPTIONS)) dropOldest((s) => s.sfx);
-    return () => {
-      const i = this.subs.indexOf(entry);
-      if (i >= 0) this.subs.splice(i, 1);
-      el.remove();
-    };
+  /** Sound captions on screen with their priority (tests and tools). */
+  get captionsShown(): { text: string; kind: SubKind }[] {
+    return this.subs.entries.map((e) => ({ text: e.text, kind: e.kind }));
+  }
+
+  private pushSub(kind: SubKind, text: string, el: HTMLElement, seconds: number): () => void {
+    const { entry, added } = this.subs.push(kind, text, seconds, el);
+    if (!entry || !added) return () => {};
+    this.layers.subtitles.appendChild(el);
+    const e: SubEntry<HTMLElement> = entry;
+    return () => this.subs.remove(e);
   }
 
   clearSubtitles(): void {
-    this.subs.length = 0;
+    this.subs.clear();
     this.layers.subtitles.replaceChildren();
   }
 
@@ -258,13 +345,13 @@ export class Hud {
    * call timer freeze with the game instead of running out behind the menu.
    */
   update(dt: number): void {
-    for (let i = this.subs.length - 1; i >= 0; i--) {
-      const s = this.subs[i];
-      s.left -= dt;
-      if (s.left <= 0) {
-        s.el.remove();
-        this.subs.splice(i, 1);
-      }
+    this.subs.update(dt);
+    if (this.liftNow !== this.captionLift) {
+      // ease toward the target: ~95 % of the way in LIFT_TIME
+      const k = Math.min(1, (dt * 3) / LIFT_TIME);
+      this.liftNow += (this.captionLift - this.liftNow) * k;
+      if (Math.abs(this.captionLift - this.liftNow) < 0.002) this.liftNow = this.captionLift;
+      this.applyLift();
     }
     if (this.objLeft >= 0) {
       this.objLeft -= dt;
@@ -330,9 +417,11 @@ export class Hud {
     this.root.classList.remove('phone-on');
   }
 
-  setFade(opacity: number, color = '#000'): void {
-    const f = this.layers.fade;
-    f.style.background = color;
-    f.style.opacity = String(opacity);
+  /** Move the subtitle band up by the current lift, in whole CSS pixels (only when that changes). */
+  private applyLift(): void {
+    const px = Math.round(this.liftNow * this.viewH);
+    if (px === this.liftPx) return;
+    this.liftPx = px;
+    this.layers.subtitles.style.transform = px ? `translateY(${-px}px)` : '';
   }
 }

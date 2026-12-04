@@ -58,7 +58,12 @@ describe('TriggerSystem', () => {
     const events = new EventBus<GameEvents>();
     const flags = new Flags(events);
     const player = { position: new THREE.Vector3(0, 0, 10) };
-    const ctx = { events, flags, player } as unknown as GameContext;
+    const scenes = { changePending: false, request: vi.fn(() => {
+      scenes.changePending = true;
+      return Promise.resolve();
+    }) };
+    const save = { write: vi.fn() };
+    const ctx = { events, flags, player, scenes, save } as unknown as GameContext;
     const sys = new TriggerSystem();
     sys.init(ctx);
     sys.onSceneEnter({ id: 'room', def: { title: 'room', module: null, next: null, triggers } } as unknown as GameScene);
@@ -69,7 +74,7 @@ describe('TriggerSystem', () => {
       player.position.set(x, 0, z);
       sys.update(dt, ctx);
     };
-    return { sys, flags, log, at, ctx };
+    return { sys, flags, log, at, ctx, scenes, save };
   }
 
   const box = (id: string, extra: Partial<TriggerDef> = {}): TriggerDef =>
@@ -126,6 +131,38 @@ describe('TriggerSystem', () => {
     expect(sys.hasFired('t')).toBe(true);
     at(0, 10, 5);
     expect(log).toEqual(['enter:t']);
+  });
+
+  it('onExit actions run when the player leaves a box whose actions ran on entry', () => {
+    const zone = box('corridor', { if: { flag: 'lit' }, onExit: [{ do: 'setFlag', key: 'left_corridor', value: true }] } as Partial<TriggerDef>);
+    const { flags, at } = setup([zone]);
+    at(0, 0); // condition false: enter actions skipped, so no exit actions either
+    at(0, 10);
+    expect(flags.get('left_corridor')).toBeUndefined();
+    flags.set('lit', true);
+    at(0, 0);
+    expect(flags.get('hit_corridor')).toBe(true);
+    at(0, 10);
+    expect(flags.get('left_corridor')).toBe(true);
+  });
+
+  it('a scene action is deferred (SceneManager.request) and ends the frame for the old scene: no later action or trigger runs', () => {
+    const { log, at, flags, scenes } = setup([
+      box('exit_door', { actions: [{ do: 'scene', id: 'next', spawn: 'porch' }] }),
+      box('line_zone', { size: [4, 2, 4] }),
+    ]);
+    at(0, 0);
+    expect(scenes.request).toHaveBeenCalledWith('next', { spawn: 'porch', autosave: true });
+    expect(log).toEqual(['enter:exit_door']); // line_zone overlapping the door never fires
+    expect(flags.get('hit_line_zone')).toBeUndefined();
+    at(0, 0, 1); // nor on later frames while the change is pending
+    expect(log).toEqual(['enter:exit_door']);
+  });
+
+  it('checkpoint action saves this scene, its spawn and checkpoint id', () => {
+    const { at, save } = setup([box('cp', { actions: [{ do: 'checkpoint', id: 'chase_b', spawn: 'alley' }] })]);
+    at(0, 0);
+    expect(save.write).toHaveBeenCalledWith({ scene: 'room', spawn: 'alley', checkpoint: 'chase_b' });
   });
 
   it('unknown ids are neither inside nor fired; a new scene resets everything', () => {
@@ -264,39 +301,65 @@ describe('SaveSystem', () => {
     const events = new EventBus<GameEvents>();
     const flags = new Flags(events);
     const save = new SaveSystem();
-    save.init({ events, flags } as unknown as GameContext);
+    const objectives = { current: '2_6_photograph' as string | null };
+    const scenes = { goTo: vi.fn(async () => {}) };
+    const data = { scenes: { startScene: 'test_room', order: ['1_3', '2_7'], scenes: { test_room: {}, '1_3': {}, '2_7': {} } } };
+    save.init({ events, flags, objectives, scenes, data } as unknown as GameContext);
     const written: string[] = [];
-    events.on('save:written', ({ scene }) => written.push(scene));
-    return { save, flags, written };
+    events.on('save:written', ({ scene, checkpoint }) => written.push(checkpoint ? `${scene}#${checkpoint}` : scene));
+    return { save, flags, written, objectives, scenes };
   }
 
-  it('writes the scene and flags, and reads them back', () => {
+  it('writes the scene, spawn, checkpoint, objective and flags, and reads them back', () => {
     const { save, flags, written } = setup();
     flags.set('pushedHard', true);
-    save.write('1_3');
-    expect(written).toEqual(['1_3']);
+    save.write({ scene: '2_7', spawn: 'bus', checkpoint: 'chase_bus' });
+    expect(written).toEqual(['2_7#chase_bus']);
     const d = save.load();
-    expect(d?.scene).toBe('1_3');
-    expect(d?.flags).toEqual({ pushedHard: true });
+    expect(d).toMatchObject({ v: 2, scene: '2_7', spawn: 'bus', checkpoint: 'chase_bus', objective: '2_6_photograph', flags: { pushedHard: true } });
     expect(save.hasSave()).toBe(true);
     save.clear();
     expect(save.hasSave()).toBe(false);
   });
 
-  it('the test room is never a checkpoint', () => {
+  it('only scenes in scenes.json "order" are saved: the test room never is', () => {
     const { save, written } = setup();
-    save.write('test_room');
+    expect(save.write({ scene: 'test_room' })).toBe(false);
     expect(written).toEqual([]);
     expect(save.load()).toBeNull();
   });
 
-  it('corrupt or foreign save data reads as no save', () => {
+  it('restore() puts the flags back and goes to the saved scene, spawn, checkpoint and objective (never writing)', async () => {
+    const { save, flags, scenes, written } = setup();
+    flags.set('pushedHard', true);
+    save.write({ scene: '2_7', spawn: 'bus', checkpoint: 'chase_bus' });
+    flags.clear();
+    flags.set('later', 1);
+    expect(await save.restore()).toBe(true);
+    expect(flags.toJSON()).toEqual({ pushedHard: true });
+    expect(scenes.goTo).toHaveBeenCalledWith('2_7', { spawn: 'bus', checkpoint: 'chase_bus', objective: '2_6_photograph', restored: true });
+    expect(written).toEqual(['2_7#chase_bus']);
+    save.clear();
+    expect(await save.restore()).toBe(false);
+  });
+
+  it('reads an old v1 save (scene start, no objective: the scene keeps its own)', () => {
+    const { save } = setup();
+    localStorage.setItem('distortedLight.save.v1', JSON.stringify({ v: 1, scene: '1_3', flags: { a: true, junk: 'x' }, savedAt: 5 }));
+    const d = save.load()!;
+    expect(d).toEqual({ v: 2, scene: '1_3', flags: { a: true }, savedAt: 5 });
+    expect('objective' in d).toBe(false);
+  });
+
+  it('corrupt, foreign or stale save data reads as no save', () => {
     const { save } = setup();
     localStorage.setItem('distortedLight.save.v1', '{oops');
     expect(save.load()).toBeNull();
-    localStorage.setItem('distortedLight.save.v1', JSON.stringify({ v: 2, scene: 'p1' }));
+    localStorage.setItem('distortedLight.save.v1', JSON.stringify({ v: 3, scene: '1_3' }));
     expect(save.load()).toBeNull();
-    localStorage.setItem('distortedLight.save.v1', JSON.stringify({ v: 1, scene: 3 }));
+    localStorage.setItem('distortedLight.save.v1', JSON.stringify({ v: 2, scene: 3 }));
+    expect(save.load()).toBeNull();
+    localStorage.setItem('distortedLight.save.v1', JSON.stringify({ v: 2, scene: 'cut_scene_removed' }));
     expect(save.load()).toBeNull();
   });
 });
@@ -386,5 +449,35 @@ describe('Settings', () => {
     expect(s.keyMap().KeyO).toBe('objective');
     s.bind('objective', 'Tab');
     expect(s.all().keyBindings.objective).toBeUndefined();
+  });
+
+  it('bindSwap: a taken key is swapped, so two actions never share one and nothing is left keyless', () => {
+    const s = new Settings(new EventBus<GameEvents>());
+    // BACK takes E: INTERACT gets BACK's old S
+    expect(s.bindSwap('back', 'KeyE')).toEqual({ swapped: 'interact', oldKey: 'KeyS' });
+    expect(s.binding('back')).toBe('KeyE');
+    expect(s.binding('interact')).toBe('KeyS');
+    expect(s.conflicts().size).toBe(0);
+    expect(s.keyMap().KeyE).toBe('back');
+    expect(s.keyMap().KeyS).toBe('interact');
+    // and back again: both overrides disappear (defaults)
+    expect(s.bindSwap('back', 'KeyS')).toEqual({ swapped: 'interact', oldKey: 'KeyE' });
+    expect(s.all().keyBindings).toEqual({});
+    // a free key is no swap
+    expect(s.bindSwap('forward', 'KeyI')).toEqual({ swapped: null, oldKey: 'KeyW' });
+    expect(s.binding('forward')).toBe('KeyI');
+    // reserved keys are refused
+    expect(s.bindSwap('forward', 'Escape').swapped).toBeNull();
+    expect(s.binding('forward')).toBe('KeyI');
+  });
+
+  it('padLayout is a sanitised choice; padSticks says which stick moves', async () => {
+    const { padSticks } = await import('../src/core/Settings');
+    expect(sanitizeSettings({ padLayout: 'southpaw' }).padLayout).toBe('southpaw');
+    expect(sanitizeSettings({ padLayout: 'lefty' }).padLayout).toBe('standard');
+    expect(sanitizeSettings({ reduceFlashing: true }).reduceFlashing).toBe(true);
+    expect(sanitizeSettings({ reduceFlashing: 'yes' }).reduceFlashing).toBe(false);
+    expect(padSticks('standard')).toEqual({ move: 'left', look: 'right' });
+    expect(padSticks('southpaw')).toEqual({ move: 'right', look: 'left' });
   });
 });

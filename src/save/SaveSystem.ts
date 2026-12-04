@@ -1,16 +1,44 @@
 import type { GameContext } from '../core/Game';
 import type { System } from '../core/types';
 
+/** One save slot in localStorage. */
 export interface SaveData {
-  v: 1;
+  v: 2;
+  /** Scene to start in. */
   scene: string;
+  /** Spawn id in that scene (scenes.json "spawns"); absent = "default". */
+  spawn?: string;
+  /** Checkpoint id when saved by a "checkpoint" action mid-scene (a chase restart point). */
+  checkpoint?: string;
+  /** Objective at the time of saving, restored over the scene's own (null = none; absent = the scene's own). */
+  objective?: string | null;
   flags: Record<string, boolean | number>;
   savedAt: number;
 }
 
+/** What a write names; flags and the current objective are added by SaveSystem. */
+export interface SavePoint {
+  scene: string;
+  spawn?: string;
+  checkpoint?: string;
+}
+
 const KEY = 'distortedLight.save.v1';
 
-/** Auto-save at the start of every scene (local storage). Main menu: Continue / New Game. */
+/**
+ * Auto-save and checkpoints (localStorage). Main menu: Continue / New Game.
+ *
+ * - SceneManager writes when a player-started entry reaches a scene
+ *   (goTo { autosave: true }): the scene start. Loading the page, the title
+ *   backdrop, ?scene= and a context restore never write.
+ * - A trigger's { "do": "checkpoint", "id": "...", "spawn": "..." } writes a
+ *   mid-scene restart point: the same scene, that spawn, the objective of the
+ *   moment and every flag.
+ * - Only scenes listed in scenes.json "order" (the real game) are ever saved:
+ *   test_room is not in it, so it is never a checkpoint. Data, not code.
+ * - restore() (Continue, or "caught: restart at the last checkpoint") puts the
+ *   flags back and goes to the scene, spawn and objective of the save.
+ */
 export class SaveSystem implements System {
   private ctx!: GameContext;
 
@@ -22,27 +50,55 @@ export class SaveSystem implements System {
     return this.load() !== null;
   }
 
+  /** The save, or null if there is none or it is corrupt or for a scene that no longer exists. */
   load(): SaveData | null {
+    let raw: unknown;
     try {
-      const raw = localStorage.getItem(KEY);
-      if (!raw) return null;
-      const d = JSON.parse(raw) as SaveData;
-      return d && d.v === 1 && typeof d.scene === 'string' ? d : null;
+      const s = localStorage.getItem(KEY);
+      if (!s) return null;
+      raw = JSON.parse(s);
     } catch {
       return null;
     }
+    return parseSave(raw, (id) => id in this.ctx.data.scenes.scenes);
   }
 
-  write(scene: string): void {
-    // The test room is never a checkpoint for the real game.
-    if (scene === 'test_room') return;
-    const data: SaveData = { v: 1, scene, flags: this.ctx.flags.toJSON(), savedAt: Date.now() };
+  /** True if this scene may be saved (it is part of the demo flow in scenes.json "order"). */
+  canSave(scene: string): boolean {
+    return this.ctx.data.scenes.order.includes(scene);
+  }
+
+  write(point: SavePoint): boolean {
+    if (!this.canSave(point.scene)) return false;
+    const data: SaveData = {
+      v: 2,
+      scene: point.scene,
+      objective: this.ctx.objectives?.current ?? null,
+      flags: this.ctx.flags.toJSON(),
+      savedAt: Date.now(),
+    };
+    if (point.spawn) data.spawn = point.spawn;
+    if (point.checkpoint) data.checkpoint = point.checkpoint;
     try {
       localStorage.setItem(KEY, JSON.stringify(data));
-      this.ctx.events.emit('save:written', { scene });
+      this.ctx.events.emit('save:written', { scene: point.scene, checkpoint: point.checkpoint ?? null });
+      return true;
     } catch {
-      /* storage full or blocked */
+      return false; /* storage full or blocked */
     }
+  }
+
+  /**
+   * Continue / restart at the last checkpoint: flags back as saved, then the
+   * saved scene at its spawn, with its objective. Never writes the save.
+   * Resolves false if there is no save.
+   */
+  async restore(data: SaveData | null = this.load()): Promise<boolean> {
+    if (!data) return false;
+    const ctx = this.ctx;
+    ctx.flags.load(data.flags);
+    await ctx.scenes.goTo(data.scene, { spawn: data.spawn, checkpoint: data.checkpoint, objective: data.objective, restored: true });
+    return true;
   }
 
   clear(): void {
@@ -52,4 +108,28 @@ export class SaveSystem implements System {
       /* ignore */
     }
   }
+}
+
+/**
+ * Validate stored save data (pure; unit-tested). Accepts the current v2 and
+ * the scene-start-only v1 (read as a v2 with no spawn and no objective).
+ */
+export function parseSave(raw: unknown, sceneExists: (id: string) => boolean = () => true): SaveData | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const d = raw as Record<string, unknown>;
+  if ((d.v !== 1 && d.v !== 2) || typeof d.scene !== 'string' || !sceneExists(d.scene)) return null;
+  const flags: Record<string, boolean | number> = {};
+  if (d.flags && typeof d.flags === 'object' && !Array.isArray(d.flags)) {
+    for (const [k, v] of Object.entries(d.flags as Record<string, unknown>)) if (typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v))) flags[k] = v;
+  }
+  const out: SaveData = {
+    v: 2,
+    scene: d.scene,
+    flags,
+    savedAt: typeof d.savedAt === 'number' ? d.savedAt : 0,
+  };
+  if (typeof d.objective === 'string' || d.objective === null) out.objective = d.objective;
+  if (typeof d.spawn === 'string' && d.spawn) out.spawn = d.spawn;
+  if (typeof d.checkpoint === 'string' && d.checkpoint) out.checkpoint = d.checkpoint;
+  return out;
 }

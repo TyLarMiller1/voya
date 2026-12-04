@@ -71,18 +71,64 @@ describe('checkData', () => {
     expect(errors).toMatch(/empty text/);
   });
 
-  it('checks ui.json: title copy, controls strip entries and action names', () => {
+  it('checks ui.json: every menu string, placeholders, setting rows and values, pad glyphs, strip and action names', () => {
     const d = fresh();
     d.ui.title.tone = '';
-    d.ui.title.build = 'PHASE {phase}';
-    d.ui.controls.push({ label: 'jump', actions: ['jump' as never] }, { label: '', key: 'X', actions: ['run'] } as never);
+    d.ui.pause.title = 'PAUSED {phase}';
+    d.ui.controls.swapped = '{key} WAS {other}'; // fewer placeholders is fine
+    (d.ui.title as Record<string, string>).build = 'PHASE 1';
+    d.ui.strip.push({ label: 'jump', actions: ['jump' as never] }, { label: '', key: 'X', actions: ['run'] } as never);
     delete (d.ui.actions as Partial<typeof d.ui.actions>).suit;
+    delete d.ui.settings.rows.reduceFlashing;
+    d.ui.settings.rows.fov = 'FIELD OF VIEW';
+    delete d.ui.settings.values.cameraMotion['0.5'];
+    delete (d.ui.controls.pad as Partial<typeof d.ui.controls.pad>).phone;
+    delete (d.ui.hud as Partial<typeof d.ui.hud>).noSignal;
     const errors = checkData(d, sceneModuleFiles()).errors.join('\n');
     expect(errors).toMatch(/ui title\.tone: missing or empty/);
-    expect(errors).toMatch(/unknown placeholder \{phase\}/);
+    expect(errors).toMatch(/ui pause\.title: unknown placeholder \{phase\}/);
+    expect(errors).not.toMatch(/controls\.swapped/);
+    expect(errors).toMatch(/ui title: unknown key "build"/);
     expect(errors).toMatch(/unknown action "jump"/);
     expect(errors).toMatch(/either "actions".*or "key"/);
     expect(errors).toMatch(/ui actions\.suit: missing/);
+    expect(errors).toMatch(/ui settings\.rows\.reduceFlashing: missing/);
+    expect(errors).toMatch(/ui settings\.rows: unknown key "fov"/);
+    expect(errors).toMatch(/ui settings\.values\.cameraMotion\.0\.5: missing/);
+    expect(errors).toMatch(/ui controls\.pad\.phone: missing/);
+    expect(errors).toMatch(/ui hud\.noSignal: missing/);
+  });
+
+  it('rejects misspelled or unknown keys everywhere, with a suggestion', () => {
+    const d = fresh();
+    const line = d.dialogue.sequences.test_hello.lines[0] as unknown as Record<string, unknown>;
+    line.waitfor = { trigger: 'test_water' };
+    (d.dialogue.sequences.test_hello as unknown as Record<string, unknown>).lockinput = true;
+    const room = d.scenes.scenes.test_room as unknown as Record<string, unknown>;
+    room.objectve = 'test_done';
+    d.scenes.scenes.test_room.triggers = [
+      { id: 't1', shape: 'box', pos: [0, 0, 0], size: [1, 1, 1], onexit: [], actions: [{ do: 'dialogue', sequence: 'test_hello', seq: 1 } as never] } as never,
+      { id: 't2', shape: 'timer', after: 1, pos: [0, 0, 0], actions: [{ do: 'checkpoint', id: 'a', spawn: 'nowhere' }] } as never,
+      { id: 't3', shape: 'box', pos: [0, 0, 0], size: [1, 1, 1], actions: [{ do: 'scene', id: 'test_room' }, { do: 'setFlag', key: 'k', value: true }] },
+    ];
+    d.subtitles.captions['sfx.drip'] = { text: '[Water drips]', seconds: 2, priority: 'loud' as never, colour: 'red' } as never;
+    (d.objectives.objectives.test_done as Record<string, unknown>).hint = 'x';
+    (d.cutscenes.cutscenes.test_pan.events[1] as Record<string, unknown>).line = 'x';
+    (d.links!.steam as Record<string, unknown>).href = 'x';
+    const errors = checkData(d, sceneModuleFiles()).errors.join('\n');
+    expect(errors).toMatch(/line test_010_leah: unknown key "waitfor" \(did you mean "waitFor"\?\)/);
+    expect(errors).toMatch(/dialogue test_hello: unknown key "lockinput" \(did you mean "lockInput"\?\)/);
+    expect(errors).toMatch(/scene test_room: unknown key "objectve" \(did you mean "objective"\?\)/);
+    expect(errors).toMatch(/trigger t1: unknown key "onexit" \(did you mean "onExit"\?\)/);
+    expect(errors).toMatch(/trigger t1 action "dialogue": unknown key "seq"/);
+    expect(errors).toMatch(/trigger t2: unknown key "pos"/);
+    expect(errors).toMatch(/checkpoint spawn "nowhere" is not a spawn of scene test_room/);
+    expect(errors).toMatch(/trigger t3: actions after "scene" never run/);
+    expect(errors).toMatch(/caption sfx\.drip: unknown key "colour"/);
+    expect(errors).toMatch(/caption sfx\.drip: unknown priority "loud"/);
+    expect(errors).toMatch(/objective test_done: unknown key "hint"/);
+    expect(errors).toMatch(/cutscene test_pan event at t=0\.5 "line": unknown key "line"/);
+    expect(errors).toMatch(/links steam: unknown key "href"/);
   });
 
   it('cutscene events must fit inside the cutscene', () => {

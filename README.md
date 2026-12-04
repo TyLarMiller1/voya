@@ -7,8 +7,9 @@ best friend Peter to the soul eaters and starts to uncover the truth about the d
 It is built with Vite, TypeScript and Three.js. There is no game engine and no server: the build
 is a folder of static files that GitHub Pages hosts for free.
 
-**Where it is now: Phase 1.** The project, the PS1 look, a first-person controller and a small
-**test room** to try them in. The story scenes arrive in later phases (see `CLAUDE.md`, "Phase status").
+**Where it is now: Phase 1, with much of Phase 2's plumbing.** The project, the PS1 look, a
+first-person controller, menus, settings, saves and a small **test room** to try them in. The story
+scenes arrive in later phases (see `CLAUDE.md`, "Phase status", for exactly what exists).
 
 The rules every change follows (look and feel, controls, code rules) are in [`CLAUDE.md`](CLAUDE.md).
 The dialogue comes word for word from [`script.md`](script.md).
@@ -44,6 +45,10 @@ Useful address endings (add them after the `/`):
 | `?debug=1` | Shows the debug overlay (see "Debug keys" below) |
 | `?scene=test_room` | Starts in a given scene (scene ids are in `src/data/scenes.json`) |
 | `?debug=1&scene=test_room` | Both |
+| `?autostart=1` | For automated tests: skips the title card, never captures the mouse and does not pause when the tab is hidden |
+
+Opening the page (with or without `?scene=`) never touches your save: only walking into a new
+scene (or a checkpoint) saves. With a save, the title card offers **Continue** and **New Game**.
 
 ### Controls
 
@@ -59,13 +64,17 @@ Useful address endings (add them after the `/`):
 | Pause | Esc | Start |
 | Show objective | Tab | Select |
 
-Menus work with the mouse, the keyboard (arrow keys, Enter, Esc) and a gamepad (d-pad, A/Cross,
-B/Circle, Start). **Pause → Settings** has mouse and gamepad sensitivity, invert Y, run (hold or
-toggle), crouch (toggle or hold), camera motion (Off / Half / Full, for players who get motion
-sick), subtitles on/off and size, PS1 effect strength, brightness and the volumes; Left/Right
-changes a value and every change is saved in the browser. **Settings → Controls** rebinds the
-keyboard keys: pick an action, press the new key (Esc cancels); two actions on one key are marked
-in red, and **Default keys** puts them all back. Esc / B always goes back one card.
+Menus work with the mouse, the keyboard (arrow keys, Enter, Esc) and a gamepad (d-pad or left
+stick, A/Cross, B/Circle, Start). **Pause → Settings** has mouse and gamepad sensitivity, invert
+Y, pad layout (Standard or Southpaw: sticks swapped), run (hold or toggle), crouch (toggle or
+hold), camera motion (Off / Half / Full, for players who get motion sick), **reduce flashing**
+(stops light flicker, static flashes and every blinking thing in the menus), subtitles on/off and
+size, PS1 effect strength, brightness and the volumes; Left/Right changes a value and every change
+is saved in the browser. **Settings → Controls** lists each action's key and gamepad button and
+rebinds the keyboard keys: pick an action, press the new key (Esc cancels). A key another action
+already had is **swapped** (that action gets your old key, and the card says so, e.g. "E WAS
+INTERACT — SWAPPED, NOW S"), so no action is ever left without a key; **Default keys** puts them
+all back. Esc / B always goes back one card.
 
 ### What to try in the test room
 
@@ -153,7 +162,7 @@ exactly as they are around your change.
 | `scenes.json` | Scene order, spawn points, trigger volumes and what they do |
 | `cutscenes.json` | Cutscene timelines (camera shots, lines, sounds) |
 | `links.json` | End-screen buttons (Steam, Discord, updates) |
-| `ui.json` | Title-card lines (slogan, build line, tone line), the controls strip and the action names on the Controls screen |
+| `ui.json` | Every word of the menus and the HUD: title card, pause card, setting names and values, the Controls screen (headers, status lines, gamepad buttons), NO SIGNAL, the controls strip and the action names |
 | `assets.json` | Every model, texture, sound and image (see above) |
 
 ### Dialogue (`dialogue.json`)
@@ -195,7 +204,9 @@ A button with an empty `url` stays hidden, so you can fill these in whenever the
 
 The game checks all the data files against each other: unknown speakers, missing sounds,
 duplicate ids, a trigger that names a dialogue that doesn't exist, a cutscene event after the
-cutscene ends, asset paths written the wrong way, and so on. Problems are listed:
+cutscene ends, asset paths written the wrong way, **misspelled keys** (`"waitfor"` instead of
+`"waitFor"` is an error with a "did you mean" hint, not silently ignored), a menu text missing from
+`ui.json` or using a `{placeholder}` it can't, and so on. Problems are listed:
 
 - when the game is **built** (`npm run build`, and on GitHub before publishing): any error stops the
   build with a list of what to fix, so a broken edit never reaches the public page;
@@ -239,7 +250,7 @@ the whole game, for poking at things.
 | `npm run dev` | Development server with live reload |
 | `npm run build` | Type-checks and builds the game into `dist/` |
 | `npm run preview` | Serves the `dist/` build at http://localhost:4173/ |
-| `npm test` | Unit tests (Vitest): flags, collision, data validation, dialogue timing, preemption and trigger waits, scene loading, triggers, asset fallbacks, saves, settings |
+| `npm test` | Unit tests (Vitest): the loop, pause / hidden tab / lost-context state machine, fades, scene loading and deferred scene changes, triggers, saves and checkpoints, settings and key swaps, caption priorities, data validation, dialogue timing, collision, asset fallbacks |
 | `npm run smoke` | After a build: headless Chrome plays the test room and checks it (below) |
 | `npm run check` | `build`, `test`, then `smoke` (what GitHub runs before publishing) |
 
@@ -255,9 +266,13 @@ that sound captions are capped and stay in the bottom band, that the objective u
 `?scene=p1` (no scene file yet) and an unknown `?scene=` fall back to the test room, that a new
 dialogue cuts off the one playing, that the debug overlay stays shut without `?debug`, and that a
 browser without WebGL gets a clear message (in the game's own type, grain and scanlines) instead of
-LOADING forever. It prints `PASS`/`FAIL` per check and a summary, and saves screenshots to
-`test-results/` (title, pause, settings and controls screens, subtitles over the bright bulb and
-the dark corridor, capped captions, room views, the no-WebGL message).
+LOADING forever. It also loses the WebGL context mid-play and gets it back (the game pauses behind
+NO SIGNAL, then carries on in the same place: nothing reloads), drives every menu with a fake
+gamepad (A on the title, Start pauses, d-pad, A, B), checks that opening the page never overwrites
+a save and that Continue restores it, and that all pixel type is drawn at whole-pixel sizes. It
+prints `PASS`/`FAIL` per check and a summary, and saves screenshots to `test-results/` (title,
+pause, settings and controls screens at 1280x960 and 1920x1080, subtitles over the bright bulb
+and the dark corridor, capped and lifted captions, NO SIGNAL, room views, the no-WebGL message).
 
 Playwright is a dev dependency (`npm ci` installs it). The first time on a new computer, also
 download its Chromium once: `npx playwright install chromium`.

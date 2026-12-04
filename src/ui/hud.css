@@ -1,9 +1,11 @@
 /*
  * DISTORTED LIGHT — HUD and menus.
- * --u is one 320x240 game pixel in CSS pixels (set by Hud.fit). Every size is
- * a multiple of it, so the UI scales with the 4:3 view and stays on the same
- * pixel grid as the 3D image. Text uses "DL Pixel" (src/ui/pixelFont.ts) at
- * font-size 10u = one font pixel per game pixel.
+ * --u is one HUD pixel: a WHOLE number of CSS pixels (Hud.fit / hudScale:
+ * 3 at 720 lines, 4 at 960 and 1080). Every size and position is a multiple
+ * of it, so the pixel font "DL Pixel" (src/ui/pixelFont.ts, font-size 10u =
+ * one font pixel per HUD pixel) is always an integer multiple of its 5x7
+ * design: even strokes, whole-pixel positions, no smoothing at any size.
+ * Subtitles use --subu (the subtitle size setting, rounded to whole pixels).
  */
 
 :root {
@@ -50,7 +52,10 @@ body {
   font-size: calc(var(--u) * 10);
   line-height: calc(var(--u) * 11);
   font-synthesis: none;
+  font-smooth: never;
   -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: unset;
+  font-kerning: none;
   text-rendering: optimizeSpeed;
   user-select: none;
   text-shadow: var(--outline);
@@ -73,6 +78,8 @@ html:not(.pixel-font) #hud {
  */
 #hud #subtitles {
   inset: auto 0 0 0;
+  /* Hud.setCaptionLift moves the whole band up (inline transform, whole pixels) */
+  will-change: transform;
   height: calc(var(--u) * 92);
   overflow: hidden;
   display: flex;
@@ -90,13 +97,13 @@ html:not(.pixel-font) #hud {
 #subtitles .sub {
   box-sizing: border-box;
   flex: none;
-  /* maxCharsPerLine (subtitles.json, --subchars) characters of the 6-unit pixel font at this size, plus padding */
-  max-width: min(calc(var(--u) * (6 * var(--subchars, 42) * var(--subscale, 1) + 10)), calc(var(--u) * 304));
+  /* maxCharsPerLine (subtitles.json, --subchars) characters of the 6-pixel pixel font at this size, plus padding */
+  max-width: min(calc(var(--subu, var(--u)) * 6 * var(--subchars, 42) + var(--u) * 10), calc(var(--u) * 304));
   text-align: center;
   background: rgba(4, 4, 6, 0.72);
   padding: calc(var(--u) * 2) calc(var(--u) * 5) calc(var(--u) * 1);
-  font-size: calc(var(--u) * 10 * var(--subscale, 1));
-  line-height: calc(var(--u) * 11 * var(--subscale, 1));
+  font-size: calc(var(--subu, var(--u)) * 10);
+  line-height: calc(var(--subu, var(--u)) * 11);
   color: var(--bone);
   box-shadow: 0 0 0 calc(var(--u) * 1) rgba(0, 0, 0, 0.5);
 }
@@ -122,6 +129,19 @@ html:not(.pixel-font) #hud {
 #subtitles .sfx {
   order: -1;
   color: #7d8e9c;
+}
+/* something is near: the one caption that reads a touch brighter */
+#subtitles .sfx.threat {
+  color: #c3d0da;
+}
+/* the room itself: one at a time, a step smaller and dimmer, a thinner plate */
+#subtitles .sfx.ambience {
+  order: -2;
+  font-size: calc(var(--ambu, var(--u)) * 10);
+  line-height: calc(var(--ambu, var(--u)) * 11);
+  color: #5e6b76;
+  background: rgba(3, 6, 10, 0.42);
+  padding: var(--u) calc(var(--u) * 4) 0;
 }
 
 /* ------------------------------------------------------- interaction prompt */
@@ -284,10 +304,69 @@ html:not(.pixel-font) #hud {
   animation: hud-blink 0.5s steps(1) infinite;
 }
 
-/* --------------------------------------------------------------------- fade */
-#fade {
+/* ------------------------------------------------------- fade: NO SIGNAL */
+/*
+ * Fades are drawn by the post shader (ctx.fade). This layer only carries the
+ * NO SIGNAL card while the WebGL context is lost: black, the VCR OSD, the
+ * same grain and scanlines as the menus and the boot card.
+ */
+#hud #fade {
+  display: none;
   background: #000;
-  opacity: 0;
+}
+#hud #fade.on {
+  display: block;
+}
+#fade .nosig {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 9);
+  padding: 0 calc(var(--u) * 36);
+  text-align: center;
+  background: radial-gradient(ellipse 70% 60% at 50% 46%, #17130e 0%, #080706 60%, #000 100%);
+  color: var(--dim);
+}
+#fade .nosig[hidden] {
+  display: none;
+}
+#fade .nosig > :not(.fx) {
+  position: relative;
+  z-index: 1;
+}
+#fade .nosig .osd {
+  position: absolute;
+  top: calc(var(--u) * 10);
+  left: calc(var(--u) * 12);
+  color: #eef0f2;
+  letter-spacing: var(--u);
+  animation: hud-blink 1s steps(1) infinite;
+}
+#fade .nosig .title {
+  color: var(--amber);
+  font-size: calc(var(--u) * 20);
+  line-height: calc(var(--u) * 22);
+  letter-spacing: calc(var(--u) * 2);
+  text-shadow: calc(var(--u) * 2) calc(var(--u) * 2) 0 #000;
+  animation: letter-jitter 5.3s steps(1) infinite;
+}
+#fade .nosig .body {
+  color: var(--bone);
+  max-width: calc(var(--u) * 6 * 40);
+}
+#fade .nosig .hint {
+  color: var(--faint);
+  letter-spacing: var(--u);
+}
+#fade .nosig .hint::before {
+  content: '\25CF';
+  color: #c8322a;
+  margin-right: calc(var(--u) * 4);
+  animation: hud-blink 1s steps(1) infinite;
+  display: inline-block;
 }
 
 /* ===================================================================== MENUS */
@@ -308,6 +387,11 @@ html:not(.pixel-font) #hud {
   background:
     radial-gradient(ellipse 70% 62% at 50% 46%, rgba(6, 7, 10, 0.5) 0%, rgba(3, 3, 5, 0.86) 70%, rgba(0, 0, 0, 0.97) 100%);
   animation: menu-hold 0.45s steps(1) both;
+}
+/* title: the room behind shows through at about a quarter of its light */
+#menu .screen.start {
+  background:
+    radial-gradient(ellipse 72% 64% at 50% 46%, rgba(6, 7, 10, 0.6) 0%, rgba(3, 3, 5, 0.76) 66%, rgba(0, 0, 0, 0.9) 100%);
 }
 #menu .screen.pause {
   background: rgba(2, 3, 5, 0.7);
@@ -486,6 +570,10 @@ html:not(.pixel-font) #hud {
    never a filled web button */
 #menu .start .items {
   margin-top: calc(var(--u) * 16);
+}
+/* CONTINUE / NEW GAME: the pause card's compact list */
+#menu .start .items.menu {
+  gap: var(--u);
 }
 #menu .start button.press,
 #menu .start button.press:hover,
@@ -695,10 +783,48 @@ html:not(.pixel-font) #hud {
   color: #3a2208;
 }
 
-/* ---- CONTROLS: key rebinding list ---- */
+/* ---- CONTROLS: key rebinding list, KEY and PAD columns ---- */
+#menu .controls-card .opts {
+  width: calc(var(--u) * 252);
+}
 #menu .opts .val.key {
-  min-width: calc(var(--u) * 64);
+  min-width: calc(var(--u) * 54);
   letter-spacing: calc(var(--u) * 1);
+}
+#menu .opts .pad {
+  /* wide enough for the longest entry ("L STICK ▲") so the KEY column never shifts */
+  min-width: calc(var(--u) * 64);
+  text-align: left;
+  color: var(--bruise);
+}
+#menu .opts button:focus .pad,
+#menu .opts button:hover .pad {
+  color: #1b2630;
+}
+#menu .opts .head {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 calc(var(--u) * 12) 0 calc(var(--u) * 14);
+  color: var(--faint);
+  letter-spacing: var(--u);
+}
+#menu .opts .head .ov {
+  display: flex;
+  gap: calc(var(--u) * 4);
+}
+#menu .opts .head .val {
+  min-width: calc(var(--u) * 54);
+  text-align: center;
+}
+#menu .opts .head .pad {
+  min-width: calc(var(--u) * 64);
+  text-align: left;
+  color: var(--faint);
+}
+#menu .opts .layout {
+  margin-top: calc(var(--u) * 4);
+  color: var(--faint);
+  text-align: center;
 }
 /* the key cap, like the interaction prompt's [E] */
 #menu .opts button.bind:not(.waiting) .val.key::before {
@@ -729,7 +855,7 @@ html:not(.pixel-font) #hud {
 }
 #menu .opts .status {
   min-height: calc(var(--u) * 11);
-  margin: calc(var(--u) * 5) 0 calc(var(--u) * 3);
+  margin: calc(var(--u) * 3) 0 calc(var(--u) * 3);
   color: var(--dim);
   text-align: center;
 }
@@ -783,18 +909,18 @@ html:not(.pixel-font) #hud {
 }
 
 /* ---- screen effects over the DOM: grain, scanlines, tracking band, vignette ---- */
-#menu .fx {
+#hud .fx {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-#menu .fx.grain {
+#hud .fx.grain {
   background-image: var(--grain);
   background-size: calc(var(--u) * 96) calc(var(--u) * 96);
   image-rendering: pixelated;
   animation: grain-crawl 0.333s steps(8) infinite; /* 24 Hz */
 }
-#menu .fx.scan {
+#hud .fx.scan {
   background: repeating-linear-gradient(
     to bottom,
     transparent 0,
@@ -810,7 +936,7 @@ html:not(.pixel-font) #hud {
   background: linear-gradient(180deg, transparent, rgba(220, 220, 230, 0.06) 40%, rgba(220, 220, 230, 0.1) 55%, transparent);
   animation: band-roll 7.5s linear infinite;
 }
-#menu .fx.vignette {
+#hud .fx.vignette {
   background: radial-gradient(ellipse 85% 80% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.55) 100%);
 }
 /* VHS pause: a jittering bar of noise near the bottom of the frame */
@@ -1047,9 +1173,31 @@ html:not(.pixel-font) #hud {
 
 @media (prefers-reduced-motion: reduce) {
   #menu *,
-  #menu .fx,
+  #hud .fx,
+  #fade *,
   #objective .o,
   #phone .ph {
     animation: none !important;
   }
+}
+/*
+ * REDUCE FLASHING (settings): no blink, flicker-in, logo tear, lamp stutter
+ * or rolling band anywhere in the HUD and menus. Things that blink to say
+ * "waiting" stay lit instead. The grain keeps crawling (it never flashes).
+ */
+#hud.reduce-flashing #menu *,
+#hud.reduce-flashing #menu .fx.band,
+#hud.reduce-flashing #fade *:not(.fx),
+#hud.reduce-flashing #prompt .lockhint,
+#hud.reduce-flashing #objective .o,
+#hud.reduce-flashing #phone .ph,
+#hud.reduce-flashing #phone .ph-status {
+  animation: none !important;
+}
+#hud.reduce-flashing #menu .fx.grain,
+#hud.reduce-flashing #fade .fx.grain {
+  animation: grain-crawl 0.333s steps(8) infinite !important;
+}
+#hud.reduce-flashing #menu .logo .l1::after {
+  display: none;
 }

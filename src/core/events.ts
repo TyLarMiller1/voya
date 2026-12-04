@@ -26,7 +26,7 @@ export interface GameEvents {
   'settings:changed': { key: keyof SettingsData };
   'stealth:spotted': Record<string, never>;
   'chase:caught': Record<string, never>;
-  'save:written': { scene: string };
+  'save:written': { scene: string; checkpoint: string | null };
   /** A scene trigger asked for a scare from the library (Phase 4 plays it). */
   'scare:play': { id: ScareId; payload?: unknown };
   /** The game paused (menu up, tab hidden, GL context lost) or resumed. */
