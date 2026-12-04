@@ -125,7 +125,7 @@ export class DialogueSystem implements System {
     this.run = run;
     if (seq.phoneCall) {
       const c = seq.phoneCall.caller;
-      this.ctx.hud.showPhone?.(this.ctx.data.dialogue.speakers[c]?.name ?? c, 'CONNECTED');
+      this.ctx.hud.showPhone(this.ctx.data.dialogue.speakers[c]?.name ?? c, 'CONNECTED');
     }
 
     // Load this sequence's voices first (usually none, or already cached).
@@ -232,6 +232,10 @@ export class DialogueSystem implements System {
     if (w.trigger) offs.push(events.on('trigger:enter', ({ id }) => id === w.trigger && run.gen === this.gen && (run.waitDone = true)));
     if (w.event) offs.push(events.on('custom', ({ event }) => event === w.event && run.gen === this.gen && (run.waitDone = true)));
     run.waitOff = () => offs.forEach((off) => off());
+    // Already there: Leah is standing in the box, or the (once) trigger fired
+    // before this line came up. Waiting for a future enter would hang.
+    const triggers = this.ctx.triggers;
+    if (w.trigger && (triggers.isInside(w.trigger) || triggers.hasFired(w.trigger))) run.waitDone = true;
   }
 
   private startLine(run: Run): void {
@@ -258,7 +262,7 @@ export class DialogueSystem implements System {
     const speakerId = line.speaker;
     const speaker = speakerId ? (ctx.data.dialogue.speakers[speakerId]?.name ?? speakerId) : null;
     // the subtitle is removed by endLine(); its own timer is only a safety net
-    run.removeSub = line.type === 'sound' ? ctx.hud.showCaption(line.text, secs + 1) : ctx.hud.showSubtitle(speaker, line.text, secs + 1);
+    run.removeSub = line.type === 'sound' ? ctx.hud.showCaption(line.text, secs + 1, true) : ctx.hud.showSubtitle(speaker, line.text, secs + 1);
   }
 
   private endLine(run: Run): void {
@@ -279,7 +283,7 @@ export class DialogueSystem implements System {
     run.voice?.stop(0.08);
     run.voice = null;
     if (this.run === run) this.run = null;
-    if (run.seq.phoneCall) this.ctx.hud.hidePhone?.();
+    if (run.seq.phoneCall) this.ctx.hud.hidePhone();
     if (wasLine && run.line) this.ctx.events.emit('dialogue:lineEnd', { id: run.line.id });
     this.ctx.events.emit('dialogue:sequenceEnd', { id: run.id, completed });
     run.resolve(completed);

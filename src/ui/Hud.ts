@@ -1,6 +1,13 @@
 import './hud.css';
 import type { Settings } from '../core/Settings';
+import type { SubtitleConfig } from '../data/schema';
 import { loadPixelFont } from './pixelFont';
+
+/** Sound-effect captions on screen at once (one while a dialogue line is up). */
+export const MAX_SFX_CAPTIONS = 2;
+const MAX_SFX_WITH_LINE = 1;
+/** Dialogue lines on screen at once. */
+const MAX_LINES = 2;
 
 type LayerName = 'subtitles' | 'prompt' | 'objective' | 'phone' | 'fade' | 'menu' | 'debug';
 
@@ -23,7 +30,7 @@ export function formatClock(seconds: number): string {
  * Small noise tile as a data URL, used for DOM grain (menus) and the static
  * that fills the title logo. Generated once; the CSS crawls it at ~24 Hz.
  */
-function noiseTile(size: number, mode: 'grain' | 'static'): string {
+export function noiseTile(size: number, mode: 'grain' | 'static'): string {
   const cv = document.createElement('canvas');
   cv.width = cv.height = size;
   const g = cv.getContext('2d');
@@ -69,6 +76,7 @@ export class Hud {
   private promptEl: HTMLElement;
   private promptKey: HTMLElement;
   private promptText: HTMLElement;
+  private lockHint: HTMLElement;
   private objEl: HTMLElement;
   private objText: HTMLElement;
   /** Seconds left for the objective line (game time; < 0 = not showing). */
@@ -79,8 +87,18 @@ export class Hud {
   /** Seconds into the call (game time), or -1 with no call. */
   private phoneSecs = -1;
   private phoneShown = -1;
-  /** Subtitles and captions on screen with their remaining game seconds. */
-  private subs: { el: HTMLElement; left: number }[] = [];
+  /**
+   * Subtitles and captions on screen with their remaining game seconds.
+   * `sfx` marks a sound-effect caption (AudioSystem); dialogue lines,
+   * including dialogue "sound" lines, have priority over them.
+   */
+  private subs: { el: HTMLElement; left: number; sfx: boolean }[] = [];
+  /** subtitles.json; set by setSubtitleConfig (defaults until then, e.g. in tests). */
+  private subCfg: Pick<SubtitleConfig, 'maxCharsPerLine' | 'showSpeakerNames' | 'sizes'> = {
+    maxCharsPerLine: 42,
+    showSpeakerNames: true,
+    sizes: { s: 0.8, m: 1, l: 1.3 },
+  };
   /** Resolves once the pixel font is registered (false = fallback font). */
   readonly fontReady: Promise<boolean>;
 
@@ -110,6 +128,13 @@ export class Hud {
     this.promptEl.append(this.promptKey, this.promptText);
     this.layers.prompt.appendChild(this.promptEl);
 
+    // Shown when the browser refused pointer lock: one click brings the mouse back.
+    this.lockHint = document.createElement('div');
+    this.lockHint.className = 'lockhint';
+    this.lockHint.hidden = true;
+    this.lockHint.textContent = 'CLICK TO LOOK AROUND';
+    this.layers.prompt.appendChild(this.lockHint);
+
     // Objective: label + text, top-left
     this.objEl = document.createElement('div');
     this.objEl.className = 'o';
@@ -130,7 +155,7 @@ export class Hud {
     this.phoneTime = this.phoneEl.querySelector('.ph-clock') as HTMLElement;
     this.layers.phone.appendChild(this.phoneEl);
 
-    this.applySubtitleSize();
+    this.setSubtitleConfig(this.subCfg);
   }
 
   layer(name: LayerName): HTMLElement {
@@ -143,8 +168,21 @@ export class Hud {
     this.root.style.setProperty('--u', `${rect.w / 320}px`);
   }
 
-  applySubtitleSize(sizes: Record<'s' | 'm' | 'l', number> = { s: 0.8, m: 1, l: 1.3 }): void {
-    this.layers.subtitles.style.setProperty('--subscale', String(sizes[this.settings.get('subtitleSize')]));
+  /**
+   * Subtitle look from subtitles.json: the size scale for each setting, whether
+   * speaker names show, and the line width (maxCharsPerLine characters of the
+   * pixel font at the current size). Game calls it once with the data.
+   */
+  setSubtitleConfig(cfg: Pick<SubtitleConfig, 'maxCharsPerLine' | 'showSpeakerNames' | 'sizes'>): void {
+    this.subCfg = cfg;
+    this.layers.subtitles.style.setProperty('--subchars', String(cfg.maxCharsPerLine));
+    this.applySubtitleSize(cfg.sizes);
+  }
+
+  /** Apply the subtitleSize setting (sizes from subtitles.json; defaults to the configured ones). */
+  applySubtitleSize(sizes: Record<'s' | 'm' | 'l', number> = this.subCfg.sizes): void {
+    this.subCfg = { ...this.subCfg, sizes };
+    this.layers.subtitles.style.setProperty('--subscale', String(sizes[this.settings.get('subtitleSize')] ?? 1));
   }
 
   /** Spoken line. Hidden only if the player turned subtitles off. Returns a remover. */
@@ -152,25 +190,46 @@ export class Hud {
     if (!this.settings.get('subtitles')) return () => {};
     const el = document.createElement('div');
     el.className = 'sub';
-    el.innerHTML = (speaker ? `<span class="speaker">${escapeHtml(speaker)}</span>` : '') + `<span class="line">${formatLine(text)}</span>`;
-    return this.pushSub(el, seconds);
+    const name = speaker && this.subCfg.showSpeakerNames ? `<span class="speaker">${escapeHtml(speaker)}</span>` : '';
+    el.innerHTML = name + `<span class="line">${formatLine(text)}</span>`;
+    return this.pushSub(el, seconds, false);
   }
 
-  /** Important non-voice sound, e.g. "[Curfew sirens]". */
-  showCaption(text: string, seconds: number): () => void {
+  /**
+   * Important non-voice sound, e.g. "[Curfew sirens]". Sound-effect captions
+   * (the default, from AudioSystem) are capped at MAX_SFX_CAPTIONS and sit
+   * above the dialogue line; `dialogue` = true is a scripted "sound" line
+   * from dialogue.json, which ranks with spoken lines.
+   */
+  showCaption(text: string, seconds: number, dialogue = false): () => void {
     if (!this.settings.get('subtitles')) return () => {};
     const el = document.createElement('div');
-    el.className = 'sub caption';
+    el.className = dialogue ? 'sub caption' : 'sub caption sfx';
     el.textContent = text;
-    return this.pushSub(el, seconds);
+    return this.pushSub(el, seconds, !dialogue);
   }
 
-  private pushSub(el: HTMLElement, seconds: number): () => void {
+  /** How many dialogue lines and sound captions are on screen (for tests and tools). */
+  get subtitleCount(): { lines: number; sfx: number } {
+    let sfx = 0;
+    for (const s of this.subs) if (s.sfx) sfx++;
+    return { lines: this.subs.length - sfx, sfx };
+  }
+
+  private pushSub(el: HTMLElement, seconds: number, sfx: boolean): () => void {
     const layer = this.layers.subtitles;
     layer.appendChild(el);
-    const entry = { el, left: seconds };
+    const entry = { el, left: seconds, sfx };
     this.subs.push(entry);
-    while (this.subs.length > 3) this.subs.shift()!.el.remove();
+    // Keep the bottom band short: at most two dialogue lines and two sound
+    // captions (one while a line is up), dropping the oldest of a kind first.
+    const dropOldest = (pred: (s: { sfx: boolean }) => boolean) => {
+      const i = this.subs.findIndex(pred);
+      if (i >= 0) this.subs.splice(i, 1)[0].el.remove();
+    };
+    const count = () => this.subtitleCount;
+    while (count().lines > MAX_LINES) dropOldest((s) => !s.sfx);
+    while (count().sfx > (count().lines ? MAX_SFX_WITH_LINE : MAX_SFX_CAPTIONS)) dropOldest((s) => s.sfx);
     return () => {
       const i = this.subs.indexOf(entry);
       if (i >= 0) this.subs.splice(i, 1);
@@ -220,6 +279,11 @@ export class Hud {
     this.promptKey.textContent = key;
     this.promptText.textContent = text;
     this.promptEl.hidden = false;
+  }
+
+  /** "CLICK TO LOOK AROUND" while the mouse is not captured during play. */
+  setLockHint(on: boolean): void {
+    this.lockHint.hidden = !on;
   }
 
   showObjective(text: string, seconds: number): void {

@@ -33,6 +33,7 @@ import scenesJson from '../data/scenes.json';
 import objectivesJson from '../data/objectives.json';
 import cutscenesJson from '../data/cutscenes.json';
 import linksJson from '../data/links.json';
+import uiJson from '../data/ui.json';
 import type { LinksData } from '../data/schema';
 
 export interface GameContext {
@@ -69,17 +70,6 @@ export interface GameContext {
   validate(): string[];
 }
 
-/** Optional renderer hooks (added by the rendering module; read defensively). */
-interface RendererContextHooks {
-  contextLost?: boolean;
-  onContextLost?: (() => void) | null;
-  onContextRestored?: (() => void) | null;
-}
-/** Optional audio hooks (added by the audio module; read defensively). */
-interface AudioPauseHooks {
-  pause?: () => void;
-  resume?: () => void;
-}
 type PauseReason = 'menu' | 'hidden' | 'context';
 
 /**
@@ -97,8 +87,21 @@ export class Game {
   private resumeTo: GameState = 'playing';
   /** Why audio is held (menu, hidden tab, lost GL context); resumes when empty. */
   private holds = new Set<PauseReason>();
+  /**
+   * Set by resume(): the key or button that closed the pause card (Esc,
+   * Start) is still "pressed" for Input this frame and must not reopen it.
+   */
+  private swallowPause = false;
 
-  constructor(canvas: HTMLCanvasElement, hudRoot: HTMLElement) {
+  /**
+   * @param boot the LOADING screen; it stays up until the first scene has
+   *   loaded and start() hides it.
+   */
+  constructor(
+    canvas: HTMLCanvasElement,
+    hudRoot: HTMLElement,
+    private boot: HTMLElement | null = null,
+  ) {
     const params = new URLSearchParams(location.search);
     const events = new EventBus<GameEvents>();
     const settings = new Settings(events);
@@ -110,10 +113,12 @@ export class Game {
       objectives: objectivesJson,
       cutscenes: cutscenesJson,
       links: linksJson,
+      ui: uiJson,
     } as unknown as GameContext['data'];
 
     const renderer = new PS1Renderer(canvas);
     const hud = new Hud(hudRoot, settings);
+    hud.setSubtitleConfig(data.subtitles);
     renderer.onResize = (r) => hud.fit(r);
     hud.fit(renderer.viewRect);
 
@@ -165,7 +170,7 @@ export class Game {
     applyVisual();
     events.on('settings:changed', ({ key }) => {
       if (key === 'ps1Strength' || key === 'brightness') applyVisual();
-      if (key === 'subtitleSize') hud.applySubtitleSize(data.subtitles.sizes);
+      if (key === 'subtitleSize') hud.applySubtitleSize();
     });
 
     // Losing the pointer (Esc, alt-tab) pauses, in play and in cutscenes alike.
@@ -173,8 +178,9 @@ export class Game {
       if (ctx.state === 'playing' || ctx.state === 'cutscene') this.pause();
     };
 
-    // Hidden tab: hold audio (dialogue and HUD timers already freeze because
-    // the loop stops), and come back to the pause card rather than mid-action.
+    // Hidden tab (Game is the one owner of this): hold audio (dialogue and HUD
+    // timers already freeze because the loop stops), and come back to the
+    // pause card rather than mid-action.
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.hold('hidden', true);
@@ -184,15 +190,14 @@ export class Game {
 
     // WebGL context loss (driver reset, GPU switch): stop drawing, hold audio;
     // on restore, rebuild the current scene's GPU resources by reloading it.
-    const r = renderer as unknown as RendererContextHooks;
-    const lost = () => {
+    renderer.onContextLost = () => {
       if (this.holds.has('context')) return;
       console.warn('[game] WebGL context lost: paused until the browser restores it');
       this.loop.stop();
       this.hold('context', true);
       hud.setFade(1);
     };
-    const restored = () => {
+    renderer.onContextRestored = () => {
       if (!this.holds.has('context')) return;
       console.warn('[game] WebGL context restored: reloading the scene');
       this.hold('context', false);
@@ -201,17 +206,16 @@ export class Game {
       if (cur) void ctx.scenes.goTo(cur.id);
       else hud.setFade(0);
     };
-    if ('onContextLost' in r || 'onContextRestored' in r) {
-      r.onContextLost = lost;
-      r.onContextRestored = restored;
-    } else {
-      // renderer without the hooks: listen on the canvas directly
-      canvas.addEventListener('webglcontextlost', (e) => {
-        e.preventDefault(); // allow a restore
-        lost();
-      });
-      canvas.addEventListener('webglcontextrestored', restored);
-    }
+
+    // A refused pointer lock (Chrome refuses a re-lock within ~1 s of Esc, and
+    // a key press that resumes is not a click): play goes on, and a hint says
+    // a click brings the mouse back. Input retries the lock on that click.
+    document.addEventListener('pointerlockerror', () => {
+      if ((ctx.state === 'playing' || ctx.state === 'cutscene') && !params.has('autostart')) hud.setLockHint(true);
+    });
+    document.addEventListener('pointerlockchange', () => {
+      if (document.pointerLockElement) hud.setLockHint(false);
+    });
 
     if (import.meta.env.DEV || this.debug.enabled) (window as unknown as { __game: GameContext }).__game = ctx;
   }
@@ -241,6 +245,8 @@ export class Game {
       first = start;
     }
     await ctx.scenes.goTo(first);
+    // The first scene is up: LOADING… gives way to the title card.
+    if (this.boot) this.boot.hidden = true;
 
     if (params.has('autostart')) {
       // Used by automated tests: no click, no pointer lock.
@@ -266,6 +272,7 @@ export class Game {
     this.resumeTo = ctx.state;
     ctx.setState('paused');
     ctx.input.exitPointerLock();
+    ctx.hud.setLockHint(false);
     this.hold('menu', true);
     ctx.menus.showPause(() => this.resume());
   }
@@ -277,6 +284,7 @@ export class Game {
     ctx.input.requestPointerLock();
     ctx.setState(this.resumeTo);
     this.hold('menu', false);
+    this.swallowPause = true;
   }
 
   /** Audio is held while any reason holds it (menu, hidden tab, lost context). */
@@ -286,9 +294,8 @@ export class Game {
     else this.holds.delete(reason);
     const has = this.holds.size > 0;
     if (had === has) return;
-    const audio = this.ctx.audio as unknown as AudioPauseHooks;
-    if (has) audio.pause?.();
-    else audio.resume?.();
+    if (has) this.ctx.audio.pause();
+    else this.ctx.audio.resume();
     this.ctx.events.emit('game:paused', { paused: has, reason });
   }
 
@@ -296,7 +303,8 @@ export class Game {
     const ctx = this.ctx;
     ctx.input.poll();
 
-    if ((ctx.state === 'playing' || ctx.state === 'cutscene') && ctx.input.wasPressed('pause')) this.pause();
+    if ((ctx.state === 'playing' || ctx.state === 'cutscene') && ctx.input.wasPressed('pause') && !this.swallowPause) this.pause();
+    this.swallowPause = false;
 
     const live = ctx.state === 'playing' || ctx.state === 'cutscene';
     if (live && ctx.scenes.current) {
@@ -309,9 +317,8 @@ export class Game {
     ctx.audio.update(dt, ctx);
 
     const scene = ctx.scenes.current;
-    if (scene && !(ctx.renderer as unknown as RendererContextHooks).contextLost) ctx.renderer.render(scene.scene, ctx.activeCamera, time);
-    const rawDt = (this.loop as unknown as { rawDt?: number }).rawDt ?? dt;
-    this.debug.update(dt, this.loop.fps, rawDt);
+    if (scene && !ctx.renderer.contextLost) ctx.renderer.render(scene.scene, ctx.activeCamera, time);
+    this.debug.update(dt, this.loop.fps, this.loop.rawDt);
     ctx.input.endFrame();
   }
 }

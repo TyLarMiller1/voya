@@ -12,9 +12,10 @@
     <style>
       /* before the game's CSS loads: black, never a white flash */
       html, body { margin: 0; height: 100%; background: #000; color: #8f8778; }
-      #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-        font: 14px 'Lucida Console', 'Courier New', monospace; letter-spacing: 2px; }
-      #hud:not(:empty) ~ #boot { display: none; }
+      /* LOADING… stays over everything until Game.start has the first scene up, then it is hidden */
+      #boot { position: fixed; inset: 0; z-index: 10; background: #000; display: flex; align-items: center; justify-content: center;
+        font: 20px 'DL Pixel', 'Lucida Console', 'Courier New', monospace; letter-spacing: 2px; }
+      #boot[hidden] { display: none; }
     </style>
   </head>
   <body>

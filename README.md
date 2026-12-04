@@ -34,7 +34,8 @@ npm ci          # first time only: installs the tools (takes a minute)
 npm run dev     # starts the game; open the address it prints, usually http://localhost:5173/
 ```
 
-Click the title card to play. The mouse is captured for looking around; press **Esc** to pause and get it back.
+Click the title card to play. The mouse is captured for looking around; press **Esc** to pause and get it back,
+and **Esc** again to carry on (if the browser does not hand the mouse back straight away, one click does).
 
 Useful address endings (add them after the `/`):
 
@@ -59,9 +60,12 @@ Useful address endings (add them after the `/`):
 | Show objective | Tab | Select |
 
 Menus work with the mouse, the keyboard (arrow keys, Enter, Esc) and a gamepad (d-pad, A/Cross,
-B/Circle, Start). **Pause → Settings** has mouse sensitivity, invert Y, camera motion (Off / Half /
-Full, for players who get motion sick), subtitles on/off and size, PS1 effect strength, brightness
-and the volumes; Left/Right changes a value and every change is saved in the browser.
+B/Circle, Start). **Pause → Settings** has mouse and gamepad sensitivity, invert Y, run (hold or
+toggle), crouch (toggle or hold), camera motion (Off / Half / Full, for players who get motion
+sick), subtitles on/off and size, PS1 effect strength, brightness and the volumes; Left/Right
+changes a value and every change is saved in the browser. **Settings → Controls** rebinds the
+keyboard keys: pick an action, press the new key (Esc cancels); two actions on one key are marked
+in red, and **Default keys** puts them all back. Esc / B always goes back one card.
 
 ### What to try in the test room
 
@@ -149,6 +153,7 @@ exactly as they are around your change.
 | `scenes.json` | Scene order, spawn points, trigger volumes and what they do |
 | `cutscenes.json` | Cutscene timelines (camera shots, lines, sounds) |
 | `links.json` | End-screen buttons (Steam, Discord, updates) |
+| `ui.json` | Title-card lines (slogan, build line, tone line), the controls strip and the action names on the Controls screen |
 | `assets.json` | Every model, texture, sound and image (see above) |
 
 ### Dialogue (`dialogue.json`)
@@ -234,28 +239,33 @@ the whole game, for poking at things.
 | `npm run dev` | Development server with live reload |
 | `npm run build` | Type-checks and builds the game into `dist/` |
 | `npm run preview` | Serves the `dist/` build at http://localhost:4173/ |
-| `npm test` | Unit tests (Vitest): flags, collision, data validation, dialogue timing and preemption, scene loading |
+| `npm test` | Unit tests (Vitest): flags, collision, data validation, dialogue timing, preemption and trigger waits, scene loading, triggers, asset fallbacks, saves, settings |
 | `npm run smoke` | After a build: headless Chrome plays the test room and checks it (below) |
 | `npm run check` | `build`, `test`, then `smoke` (what GitHub runs before publishing) |
 
 ### Smoke test
 
 `npm run smoke` starts the built game in headless Chrome and checks: no errors in the console, the
-data validates, the 320x240 render size, movement, crouch, walls, the title card (Enter starts),
-the pause card (Esc pauses, Resume resumes), the settings list (the keyboard changes a setting and
-it is still set after a reload), that walking into the corridor trigger shows Leah's subtitle and
-the sound caption, that the objective updates, that `?scene=p1` (no scene file yet) falls back to
-the test room, that a new dialogue cuts off the one playing, that the debug overlay stays shut
-without `?debug`, and that a browser without WebGL gets a clear message instead of LOADING forever.
-It prints `PASS`/`FAIL` per check and a summary, and saves screenshots to `test-results/` (title,
-pause and settings screens, subtitles over the bright bulb and the dark corridor, room views, the
-no-WebGL message).
+data validates, the 320x240 render size, movement, crouch, walls, LOADING staying up until the
+scene is ready, the title card (Enter starts, copy from `ui.json`), the pause card (Esc pauses, Esc
+resumes, every time), the settings list (the keyboard changes a setting and it is still set after a
+reload; the list scrolls), the Controls screen (rebind a key, Esc cancels, a conflict is shown, the
+new key walks), that walking into the corridor trigger shows Leah's subtitle and the sound caption,
+that sound captions are capped and stay in the bottom band, that the objective updates, that
+`?scene=p1` (no scene file yet) and an unknown `?scene=` fall back to the test room, that a new
+dialogue cuts off the one playing, that the debug overlay stays shut without `?debug`, and that a
+browser without WebGL gets a clear message (in the game's own type, grain and scanlines) instead of
+LOADING forever. It prints `PASS`/`FAIL` per check and a summary, and saves screenshots to
+`test-results/` (title, pause, settings and controls screens, subtitles over the bright bulb and
+the dark corridor, capped captions, room views, the no-WebGL message).
 
 Playwright is a dev dependency (`npm ci` installs it). The first time on a new computer, also
 download its Chromium once: `npx playwright install chromium`.
 
 Use another port with `PORT=4184 npm run smoke` if 4173 is busy (the test stops with a clear
-message rather than testing whatever else is on the port).
+message rather than testing whatever else is on the port, and never stops a server it did not
+start; the same goes for Vite's "Found another Vite preview process").
+
 
 ---
 
@@ -270,7 +280,7 @@ src/assets/              loads everything in assets.json, with placeholders
 src/audio/               sound buses, 3D sound, captions
 src/player/              first-person controller
 src/ui/                  HUD (subtitles, objective, prompt, phone) and the built-in pixel font
-src/menus/               title, pause and settings cards
+src/menus/               title, pause, settings and controls (rebinding) cards
 src/dialogue, interaction, objectives, cutscenes, stealth, chase, save   one system each
 src/scenes/              one file per scene (testRoom.ts for now), found automatically
 src/data/                all the content, as JSON (see above)

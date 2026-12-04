@@ -11,9 +11,12 @@ permissions:
   pages: write
   id-token: write
 
+# main (push / manual run): one "pages" group, queued, never cancelled: killing
+# an in-flight Pages deploy can leave the site half-published.
+# Pull requests: one group per PR, and a new push cancels the stale run.
 concurrency:
-  group: pages-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # Unit tests, then the build (typecheck + data validation: a broken JSON

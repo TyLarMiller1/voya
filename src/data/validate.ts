@@ -9,11 +9,17 @@ import type {
   SubtitleConfig,
   ScareId,
   TriggerAction,
+  UiText,
+  BindableActionId,
 } from './schema';
+
 
 /** Every scare in the library; the Record type makes the compiler insist the list matches ScareId. */
 const SCARE_LIST: Record<ScareId, true> = { staticCutout: true, flicker: true, windowSlam: true, reflection: true, footstepsStop: true };
 export const SCARE_IDS = Object.keys(SCARE_LIST) as ScareId[];
+/** Every rebindable action (the same trick: the compiler keeps it equal to BindableActionId). */
+const BINDABLE_LIST: Record<BindableActionId, true> = { forward: true, back: true, left: true, right: true, run: true, crouch: true, interact: true, phone: true, suit: true, objective: true };
+const BINDABLE_ACTIONS = Object.keys(BINDABLE_LIST) as BindableActionId[];
 
 export interface GameData {
   assets: AssetManifest;
@@ -23,6 +29,7 @@ export interface GameData {
   objectives: ObjectivesData;
   cutscenes: CutscenesData;
   links?: LinksData;
+  ui: UiText;
 }
 
 export interface ValidationReport {
@@ -231,6 +238,31 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
   // ------------------------------------------------------------- subtitles
   for (const id of Object.keys(d.subtitles.captions)) if (!assetIds.has(id)) err(`subtitles: caption for unknown asset "${id}"`);
   for (const k of ['s', 'm', 'l'] as const) if (!(d.subtitles.sizes?.[k] > 0)) err(`subtitles: size "${k}" missing or not positive`);
+
+  // -------------------------------------------------------------------- ui
+  const ui = d.ui;
+  if (!ui?.title) err('ui: missing "title"');
+  else {
+    for (const k of ['slogan', 'press', 'hint', 'build', 'note', 'tone'] as const) {
+      if (typeof ui.title[k] !== 'string' || !ui.title[k].trim()) err(`ui title.${k}: missing or empty`);
+    }
+    for (const k of Object.keys(ui.title)) if (!['slogan', 'press', 'hint', 'build', 'note', 'tone'].includes(k)) err(`ui title.${k}: unknown key (the title card does not use it)`);
+    const braces = (ui.title.build ?? '').match(/\{[^}]*\}/g) ?? [];
+    for (const b of braces) if (b !== '{scene}') err(`ui title.build: unknown placeholder ${b} (only {scene})`);
+  }
+  const bindable = new Set<string>(BINDABLE_ACTIONS);
+  if (!Array.isArray(ui?.controls) || !ui.controls.length) err('ui: "controls" must be a non-empty list');
+  else
+    ui.controls.forEach((c, i) => {
+      const where = `ui controls[${i}]`;
+      if (!c.label?.trim()) err(`${where}: empty label`);
+      const hasKey = typeof c.key === 'string' && c.key.trim() !== '';
+      const hasActions = Array.isArray(c.actions) && c.actions.length > 0;
+      if (hasKey === hasActions) err(`${where}: give either "actions" (bindable actions) or "key" (fixed text), not both`);
+      for (const a of c.actions ?? []) if (!bindable.has(a)) err(`${where}: unknown action "${a}" (use ${BINDABLE_ACTIONS.join(', ')})`);
+    });
+  for (const a of BINDABLE_ACTIONS) if (!ui?.actions?.[a]?.trim()) err(`ui actions.${a}: missing name for the CONTROLS screen`);
+  for (const a of Object.keys(ui?.actions ?? {})) if (!bindable.has(a)) err(`ui actions.${a}: not a bindable action`);
 
   // ----------------------------------------------------------------- links
   for (const [id, l] of Object.entries(d.links ?? {})) {

@@ -20,6 +20,8 @@ export class AssetManager {
   private images = new Map<string, string>();
   private placeholders = new Set<string>();
   private warned = new Set<string>();
+  /** Loads in flight, so two load(id) calls share one request. */
+  private inflight = new Map<string, Promise<void>>();
   private audioCtx: BaseAudioContext | null = null;
 
   constructor(
@@ -59,7 +61,25 @@ export class AssetManager {
     await Promise.all(ids.map((id) => this.load(id)));
   }
 
-  async load(id: string): Promise<void> {
+  /** Load one asset (real file or placeholder) into the cache. Concurrent calls share one load. */
+  load(id: string): Promise<void> {
+    const running = this.inflight.get(id);
+    if (running) return running;
+    const p = this.loadOnce(id).finally(() => {
+      this.inflight.delete(id);
+      this.pendingTextures.delete(id);
+      this.pendingModels.delete(id);
+    });
+    this.inflight.set(id, p);
+    return p;
+  }
+
+  /** True once the asset is cached (preloaded, or a placeholder for an entry without src). */
+  isLoaded(id: string): boolean {
+    return this.textures.has(id) || this.models.has(id) || this.audio.has(id) || this.images.has(id);
+  }
+
+  private async loadOnce(id: string): Promise<void> {
     const e = this.manifest.assets[id];
     if (!e) {
       this.warn(id, 'not in assets.json');
@@ -152,13 +172,32 @@ export class AssetManager {
     return makePlaceholderImage(e.placeholder.text);
   }
 
-  /** A fresh clone, PS1 materials already applied. Load first (preload) or get a placeholder now. */
+  /**
+   * An asset with a real file asked for before it was loaded: this call gets
+   * the placeholder, the file starts loading now, and later calls get the
+   * real thing. The placeholder is NOT cached, so the real file is never
+   * locked out. List the id in the scene's `assets` to avoid this.
+   */
+  private notPreloaded(id: string): void {
+    if (import.meta.env.DEV) this.warn(`${id}#preload`, `used before it was loaded: placeholder this time, loading "${this.manifest.assets[id]?.src}" now (add it to the scene's assets list)`);
+    void this.load(id);
+  }
+
+  /**
+   * A fresh clone, PS1 materials already applied. Load first (a scene's
+   * `assets` list, or preload) or get a placeholder now. Every mesh in the
+   * clone shares geometry with the cached original and is marked
+   * `userData.shared = true`, so scene disposal leaves it alone.
+   */
   getModel(id: string): THREE.Object3D {
     let m = this.models.get(id);
     if (!m) {
       const e = this.manifest.assets[id];
+      if (e?.type === 'model' && e.src) {
+        this.notPreloaded(id);
+        return cloneModel(this.syncPlaceholderModel(id, e.placeholder));
+      }
       if (e?.type === 'model') {
-        // Not preloaded: use the placeholder synchronously.
         this.placeholders.add(id);
         m = makePlaceholderModel(e.placeholder);
       } else {
@@ -170,10 +209,30 @@ export class AssetManager {
     return cloneModel(m);
   }
 
+  /** Placeholder models handed out while the real file loads, one per id (shared geometry, like any cached model). */
+  private pendingModels = new Map<string, THREE.Object3D>();
+  private syncPlaceholderModel(id: string, p: Parameters<typeof makePlaceholderModel>[0]): THREE.Object3D {
+    let m = this.pendingModels.get(id);
+    if (!m) {
+      m = makePlaceholderModel(p);
+      this.pendingModels.set(id, m);
+    }
+    return m;
+  }
+
   getTexture(id: string): THREE.Texture {
     let t = this.textures.get(id);
     if (!t) {
       const e = this.manifest.assets[id];
+      if (e?.type === 'texture' && e.src) {
+        this.notPreloaded(id);
+        let p = this.pendingTextures.get(id);
+        if (!p) {
+          p = makePlaceholderTexture(id, e.placeholder);
+          this.pendingTextures.set(id, p);
+        }
+        return p;
+      }
       if (e?.type === 'texture') {
         this.placeholders.add(id);
         t = makePlaceholderTexture(id, e.placeholder);
@@ -185,6 +244,8 @@ export class AssetManager {
     }
     return t;
   }
+  /** Placeholder textures handed out while the real file loads (one per id, not the cache). */
+  private pendingTextures = new Map<string, THREE.Texture>();
 
   /** null means silence (e.g. a voice line whose file is not supplied yet). */
   getAudio(id: string): AudioBuffer | null {
@@ -217,5 +278,7 @@ function cloneModel(m: THREE.Object3D): THREE.Object3D {
     if (anims !== undefined) m.userData.animations = anims;
   }
   if (anims !== undefined) c.userData.animations = anims;
+  // geometry is shared with the cached original: scenes must not dispose it
+  c.traverse((o) => (o.userData.shared = true));
   return c;
 }

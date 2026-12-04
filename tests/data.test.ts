@@ -71,6 +71,20 @@ describe('checkData', () => {
     expect(errors).toMatch(/empty text/);
   });
 
+  it('checks ui.json: title copy, controls strip entries and action names', () => {
+    const d = fresh();
+    d.ui.title.tone = '';
+    d.ui.title.build = 'PHASE {phase}';
+    d.ui.controls.push({ label: 'jump', actions: ['jump' as never] }, { label: '', key: 'X', actions: ['run'] } as never);
+    delete (d.ui.actions as Partial<typeof d.ui.actions>).suit;
+    const errors = checkData(d, sceneModuleFiles()).errors.join('\n');
+    expect(errors).toMatch(/ui title\.tone: missing or empty/);
+    expect(errors).toMatch(/unknown placeholder \{phase\}/);
+    expect(errors).toMatch(/unknown action "jump"/);
+    expect(errors).toMatch(/either "actions".*or "key"/);
+    expect(errors).toMatch(/ui actions\.suit: missing/);
+  });
+
   it('cutscene events must fit inside the cutscene', () => {
     const d = fresh();
     d.cutscenes.cutscenes.zz = { lockInput: true, skippable: true, duration: 2, events: [{ t: 3, do: 'emit', event: 'x' }] };

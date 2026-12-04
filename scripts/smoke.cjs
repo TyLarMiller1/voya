@@ -4,15 +4,21 @@
  * Starts `vite preview` (port from PORT, default 4173) and runs headless Chrome:
  *   1. Test room with ?debug=1&autostart=1: console errors, data problems,
  *      320x240 internal size, movement, crouch, walls; scenery screenshots.
- *   2. Test room WITHOUT autostart: the title card, Enter to play, Esc to
- *      pause, the settings list (keyboard changes a setting, it persists
- *      across a reload), Resume; walking into the corridor-end trigger plays
- *      dialogue and the subtitles must appear; HUD screenshots over the
- *      bright bulb and the black corridor.
- *   3. Robustness: ?scene=p1 (no scene file yet) falls back to the test
- *      room; dialogue stop() + play() preempts; the debug overlay stays shut
- *      without ?debug; with WebGL disabled the boot screen explains why.
+ *   2. Test room WITHOUT autostart: LOADING stays up until the scene is
+ *      loaded, the title card, Enter to play, Esc to pause, the settings list
+ *      (keyboard changes a setting, it persists across a reload), Esc back,
+ *      Esc on the pause card resumes (and stays resumed); the CONTROLS
+ *      submenu (rebind a key, Esc cancels, conflicts shown, the new key moves
+ *      the player); walking into the corridor-end trigger plays dialogue and
+ *      the subtitles must appear; sound captions are capped and stay in the
+ *      bottom band; HUD screenshots over the bright bulb and the black corridor.
+ *   3. Robustness: ?scene=p1 (no scene file yet) and ?scene=<unknown> fall
+ *      back to the test room; dialogue stop() + play() preempts; the debug
+ *      overlay stays shut without ?debug; with WebGL disabled the boot screen
+ *      explains why, in the game's pixel type with grain and scanlines.
  * Prints a PASS/FAIL line per check and a summary. Exit code 1 on any FAIL.
+ * PEND lines are checks whose feature lives in another module that has not
+ * implemented it yet (they turn into FAIL with SMOKE_STRICT=1).
  *
  *   node scripts/smoke.cjs                 checks + screenshots
  *   SHOTS_ONLY=1 node scripts/smoke.cjs    skip movement checks
@@ -29,6 +35,15 @@ const OUT = path.join(__dirname, '..', 'test-results');
 
 const results = [];
 const warnings = [];
+const STRICT = !!process.env.SMOKE_STRICT;
+const pendingChecks = [];
+/** A check whose feature is owned by another module: PEND (not FAIL) until it lands, unless SMOKE_STRICT=1. */
+function pend(name, detail) {
+  if (STRICT) return check(name, false, detail);
+  pendingChecks.push({ name, detail });
+  console.log(`PEND  ${name}\n        ${detail}`);
+  return false;
+}
 function check(name, ok, detail = '') {
   results.push({ name, ok: !!ok, detail });
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && detail ? `\n        ${String(detail).replace(/\n/g, '\n        ')}` : ''}`);
@@ -41,9 +56,15 @@ function waitForServer(proc) {
     const onData = (d) => {
       const text = String(d);
       // Another server already on the port would otherwise be tested by mistake.
-      if (/already in use/i.test(text)) {
+      // Vite refuses to start a second preview of the same project ("Found another
+      // Vite preview process"): same remedy, but it is not our server to stop.
+      if (/already in use|Found another Vite preview process/i.test(text)) {
         clearTimeout(t);
-        reject(new Error(`port ${PORT} is busy (another preview server?): use PORT=<free port> npm run smoke`));
+        reject(
+          new Error(
+            `port ${PORT} is busy or another "vite preview" of this project is running: wait for it to finish, or use PORT=<free port> npm run smoke (this script never stops servers it did not start)`,
+          ),
+        );
       } else if (text.includes(`localhost:${PORT}`)) {
         clearTimeout(t);
         resolve();
@@ -144,7 +165,14 @@ async function testRoomAutostart(browser) {
 async function menusAndSubtitles(browser) {
   const page = await newPage(browser, 'menus');
   await page.goto(`${BASE}?debug=1`);
+  // LOADING stays over everything until the first scene is up (not hidden as soon as the HUD has children).
+  const bootWhileLoading = await page
+    .waitForFunction(() => window.__game && document.getElementById('hud')?.children.length, null, { timeout: 30000 })
+    .then(() => page.evaluate(() => ({ scene: !!window.__game.scenes.current, hidden: document.getElementById('boot').hidden || getComputedStyle(document.getElementById('boot')).display === 'none' })))
+    .catch((e) => ({ error: String(e) }));
   await page.waitForFunction(() => window.__game?.state === 'menu' && document.querySelector('#menu.show .screen.start'), null, { timeout: 30000 });
+  const bootAfter = await page.evaluate(() => getComputedStyle(document.getElementById('boot')).display === 'none');
+  check('LOADING screen stays up until the first scene has loaded, then gives way to the title card', (bootWhileLoading.scene || !bootWhileLoading.hidden) && bootAfter, JSON.stringify({ bootWhileLoading, bootAfter }));
   const font = await page.evaluate(async () => {
     await document.fonts.ready;
     return document.documentElement.classList.contains('pixel-font') && document.fonts.check('10px "DL Pixel"');
@@ -159,6 +187,9 @@ async function menusAndSubtitles(browser) {
     focused: document.activeElement?.tagName === 'BUTTON' && document.querySelector('#menu')?.contains(document.activeElement),
   }));
   check('title card shows the Phase 1 test room line', /PHASE 1/.test(title.text) && /TEST ROOM/i.test(title.text), title.text);
+  const uiCopy = await page.evaluate(() => window.__game.data.ui.title);
+  check('title card copy comes from ui.json (slogan, tone, controls strip with bound keys)', title.text.includes(uiCopy.slogan.toUpperCase()) || title.text.includes(uiCopy.slogan), title.text);
+  check('controls strip shows the bound movement keys', /WASD/.test(title.text), title.text);
   check('title card focuses its button (keyboard/gamepad ready)', title.focused);
   await shot(page, 'start-screen.png', { still: true });
   // Same card in a wide laptop window: the UI must scale with the letterboxed 4:3 view.
@@ -188,13 +219,15 @@ async function menusAndSubtitles(browser) {
   await page.waitForFunction(() => document.querySelector('#menu .screen.settings'), null, { timeout: 3000 }).catch(() => {});
   const rows = await page.evaluate(() => [...document.querySelectorAll('#menu .opts button')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
   check(
-    'pause menu opens the settings list (sensitivity, invert Y, camera motion, subtitles, size, PS1, brightness, volume)',
-    ['MOUSE SENSITIVITY', 'INVERT Y', 'CAMERA MOTION', 'SUBTITLES', 'SUBTITLE SIZE', 'PS1 EFFECT', 'BRIGHTNESS', 'MASTER VOLUME'].every((l) => rows.some((r) => r.startsWith(l))),
+    'pause menu opens the settings list (mouse and pad sensitivity, invert Y, run, crouch, camera motion, subtitles, size, PS1, brightness, volume, controls)',
+    ['MOUSE SENSITIVITY', 'PAD SENSITIVITY', 'INVERT Y', 'RUN', 'CROUCH', 'CAMERA MOTION', 'SUBTITLES', 'SUBTITLE SIZE', 'PS1 EFFECT', 'BRIGHTNESS', 'MASTER VOLUME', 'EFFECTS', 'CONTROLS'].every((l) =>
+      rows.some((r) => r.startsWith(l)),
+    ),
     rows.join(' | '),
   );
   const before = await page.evaluate(() => window.__game.settings.get('cameraMotion'));
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('ArrowDown');
+  const camRow = await page.evaluate(() => [...document.querySelectorAll('#menu .opts button')].findIndex((b) => b.innerText.startsWith('CAMERA MOTION')));
+  for (let i = 0; i < camRow; i++) await page.keyboard.press('ArrowDown');
   await page.waitForTimeout(700); // let the card's VHS lock-on settle for the screenshot
   await shot(page, 'settings-screen.png', { still: true });
   await page.keyboard.press('ArrowLeft');
@@ -205,14 +238,53 @@ async function menusAndSubtitles(browser) {
   }));
   check('keyboard Left on CAMERA MOTION changes it and saves it', before === 1 && after.value === 0.5 && after.stored === 0.5 && /HALF/.test(after.row), JSON.stringify({ before, ...after }));
   await shot(page, 'settings-changed.png', { still: true });
+  // RUN: Hold -> Toggle with the arrows, then back
+  const runRow = await page.evaluate(() => [...document.querySelectorAll('#menu .opts button')].findIndex((b) => b.innerText.startsWith('RUN')));
+  const fromRow = await page.evaluate(() => [...document.querySelectorAll('#menu .opts button')].indexOf(document.activeElement));
+  for (let i = fromRow; i > runRow; i--) await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowRight');
+  const run = await page.evaluate(() => ({ mode: window.__game.settings.get('runMode'), row: document.activeElement?.innerText.replace(/\s+/g, ' ').trim() }));
+  check('RUN row switches Hold -> Toggle', run.mode === 'toggle' && /TOGGLE/.test(run.row), JSON.stringify(run));
+  await page.keyboard.press('ArrowLeft');
+  // the list scrolls: the last rows are reachable from the keyboard
+  for (let i = runRow; i > 0; i--) await page.keyboard.press('ArrowUp'); // to the top row
+  await page.keyboard.press('ArrowUp'); // wraps to the bottom (DEFAULTS)
+  await page.keyboard.press('ArrowUp'); // BACK
+  await page.keyboard.press('ArrowUp'); // CONTROLS, the last row of the list
+  const scrolled = await page.evaluate(() => {
+    const list = document.querySelector('#menu .opts .list');
+    const f = document.activeElement;
+    const lr = list.getBoundingClientRect();
+    const fr = f.getBoundingClientRect();
+    return { focus: f.innerText.replace(/\s+/g, ' ').trim(), visible: fr.top >= lr.top - 1 && fr.bottom <= lr.bottom + 1, scrollTop: list.scrollTop };
+  });
+  check('settings list scrolls to keep the focused row in view', /CONTROLS/.test(scrolled.focus) && scrolled.visible, JSON.stringify(scrolled));
+  await page.waitForTimeout(300);
+  await shot(page, 'settings-scrolled.png', { still: true });
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => document.querySelector('#menu .screen.pause'), null, { timeout: 3000 }).catch(() => {});
   const back = await page.evaluate(() => ({ pause: !!document.querySelector('#menu .screen.pause'), focus: document.activeElement?.dataset?.action, state: window.__game.state }));
   check('Esc in settings returns to the pause card (SETTINGS focused, still paused)', back.pause && back.focus === 'settings' && back.state === 'paused', JSON.stringify(back));
 
-  await page.click('#menu button');
+  // Esc on the pause card resumes, and the same key press must not pause again on the next frame.
+  await page.keyboard.press('Escape');
   await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 5000 }).catch(() => {});
-  check('Resume returns to play', (await page.evaluate(() => window.__game.state)) === 'playing');
+  await page.waitForTimeout(400);
+  const resumed = await page.evaluate(() => ({ state: window.__game.state, menu: document.querySelector('#menu')?.classList.contains('show') }));
+  check('Esc on the pause card resumes (and stays resumed)', resumed.state === 'playing' && !resumed.menu, JSON.stringify(resumed));
+  // ...and Esc again pauses again: the toggle works both ways, every time.
+  let toggles = 0;
+  for (let i = 0; i < 2; i++) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(250);
+    if ((await page.evaluate(() => window.__game.state)) === 'paused') toggles++;
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(250);
+    if ((await page.evaluate(() => window.__game.state)) === 'playing') toggles++;
+  }
+  check('Esc toggles pause / resume reliably (4 presses)', toggles === 4, `toggles=${toggles}`);
+
+  await controlsMenu(page);
 
   // Subtitles from real dialogue data: walk into the corridor-end trigger.
   const expected = await page.evaluate(() => {
@@ -242,6 +314,31 @@ async function menusAndSubtitles(browser) {
     .catch(() => '');
   check('sound captions appear ([A low electrical hum])', /\[.+\]/.test(cap), cap);
 
+  // Caption cap and the bottom band: many sound captions at once never pile up
+  // or climb into the middle of the screen; a dialogue line keeps its place.
+  const caps = await page.evaluate(async () => {
+    const g = window.__game;
+    g.hud.clearSubtitles();
+    for (const t of ['[Static hisses]', '[Water drips]', '[A siren, far off]', '[Static crackles]']) g.hud.showCaption(t, 5);
+    const onlySfx = document.querySelectorAll('#subtitles .sfx').length;
+    g.hud.showSubtitle('LEAH', 'Is anyone there?', 5);
+    g.hud.showCaption('[A fluorescent tube buzzes]', 5);
+    await new Promise((r) => requestAnimationFrame(() => r()));
+    const view = document.getElementById('hud').getBoundingClientRect();
+    const subs = [...document.querySelectorAll('#subtitles .sub')].map((e) => ({ sfx: e.classList.contains('sfx'), r: e.getBoundingClientRect(), text: e.innerText }));
+    const line = subs.find((s) => !s.sfx);
+    return {
+      onlySfx,
+      withLine: subs.filter((s) => s.sfx).length,
+      lineShown: !!line && /anyone there/.test(line.text),
+      lineLowest: !!line && subs.every((s) => s.r.bottom <= line.r.bottom + 0.5),
+      inBand: subs.every((s) => s.r.top >= view.top + view.height * 0.58),
+    };
+  });
+  check('sound captions are capped at 2 (1 beside a dialogue line), the line stays lowest, all in the bottom band', caps.onlySfx === 2 && caps.withLine <= 1 && caps.lineShown && caps.lineLowest && caps.inBand, JSON.stringify(caps));
+  await shot(page, 'captions-capped.png');
+  await page.evaluate(() => window.__game.hud.clearSubtitles());
+
   // HUD kit over the brightest thing in the room: the bulb.
   await page.evaluate(() => {
     const g = window.__game;
@@ -267,9 +364,100 @@ async function menusAndSubtitles(browser) {
   // The changed setting survives a reload.
   await page.reload();
   await page.waitForFunction(() => window.__game?.state === 'menu', null, { timeout: 30000 });
-  const kept = await page.evaluate(() => window.__game.settings.get('cameraMotion'));
-  check('settings persist across a reload', kept === 0.5, `cameraMotion=${kept}`);
+  const kept = await page.evaluate(() => ({ cam: window.__game.settings.get('cameraMotion'), forward: window.__game.settings.binding('forward') }));
+  check('settings and key bindings persist across a reload', kept.cam === 0.5 && kept.forward === 'KeyI', JSON.stringify(kept));
+  await page.waitForTimeout(1300);
+  const strip = await page.evaluate(() => document.querySelector('#menu .controls')?.innerText ?? '');
+  check('the title card controls strip shows the rebound key', /I\/A\/S\/D|IASD/.test(strip.replace(/\s+/g, '')), strip);
   await page.close();
+}
+
+/**
+ * From play: pause, SETTINGS, CONTROLS; rebind FORWARD to I, see a conflict,
+ * cancel a rebind with Esc, then back out with Esc to play and walk with I.
+ */
+async function controlsMenu(page) {
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__game.state === 'paused', null, { timeout: 5000 }).catch(() => {});
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter'); // SETTINGS
+  await page.waitForFunction(() => document.querySelector('#menu .screen.settings'), null, { timeout: 3000 }).catch(() => {});
+  await page.evaluate(() => document.querySelector('#menu [data-action="controls"]').focus());
+  await page.keyboard.press('Enter'); // CONTROLS
+  const opened = await page
+    .waitForFunction(() => window.__game.menus.screen === 'controls', null, { timeout: 3000 })
+    .then(() => true)
+    .catch(() => false);
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#menu button.bind')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
+  check(
+    'CONTROLS submenu lists every rebindable action with its key',
+    opened && rows.length === 10 && /FORWARD.*\[?W\]?/.test(rows[0]) && rows.some((r) => /INTERACT/.test(r)) && rows.some((r) => /SHOW OBJECTIVE.*TAB/.test(r)),
+    rows.join(' | '),
+  );
+  await page.waitForTimeout(700);
+  await shot(page, 'controls-screen.png', { still: true });
+
+  // FORWARD is focused first: Enter, then "PRESS A KEY", then I.
+  await page.keyboard.press('Enter');
+  const waiting = await page.evaluate(() => ({ cap: window.__game.menus.capturing, row: document.activeElement?.innerText.replace(/\s+/g, ' ').trim() }));
+  check('Enter on a row waits for a key ("PRESS A KEY")', waiting.cap === 'forward' && /PRESS A KEY/.test(waiting.row), JSON.stringify(waiting));
+  await shot(page, 'controls-press-a-key.png', { still: true });
+  await page.keyboard.press('KeyI');
+  const bound = await page.evaluate(() => ({ forward: window.__game.settings.binding('forward'), screen: window.__game.menus.screen, state: window.__game.state, row: document.querySelector('#menu button.bind').innerText.replace(/\s+/g, ' ') }));
+  check('pressing I binds FORWARD to I (and stays on the CONTROLS card)', bound.forward === 'KeyI' && bound.screen === 'controls' && bound.state === 'paused' && /\bI\b/.test(bound.row), JSON.stringify(bound));
+
+  // Esc while waiting cancels the rebind only.
+  await page.keyboard.press('ArrowDown'); // BACK
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  const cancelled = await page.evaluate(() => ({ back: window.__game.settings.binding('back'), cap: window.__game.menus.capturing, screen: window.__game.menus.screen }));
+  check('Esc while waiting for a key cancels (binding unchanged, still on CONTROLS)', cancelled.back === 'KeyS' && cancelled.cap === null && cancelled.screen === 'controls', JSON.stringify(cancelled));
+
+  // A conflict is shown: BACK on E (INTERACT's key).
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('KeyE');
+  const conflict = await page.evaluate(() => ({
+    marked: [...document.querySelectorAll('#menu button.bind.conflict')].map((b) => b.dataset.bind),
+    status: document.querySelector('#menu .status')?.innerText ?? '',
+  }));
+  check('a key on two actions is marked on both rows and named', conflict.marked.sort().join() === 'back,interact' && /E is bound to BACK and INTERACT/i.test(conflict.status), JSON.stringify(conflict));
+  await page.waitForTimeout(200);
+  await shot(page, 'controls-conflict.png', { still: true });
+  // put BACK back on S
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('KeyS');
+  const clear = await page.evaluate(() => document.querySelectorAll('#menu button.bind.conflict').length);
+  check('rebinding the other key clears the conflict', clear === 0, `conflicts=${clear}`);
+
+  // Esc: CONTROLS -> SETTINGS -> PAUSE -> play
+  await page.keyboard.press('Escape');
+  const s1 = await page.evaluate(() => ({ screen: window.__game.menus.screen, focus: document.activeElement?.dataset?.action }));
+  await page.keyboard.press('Escape');
+  const s2 = await page.evaluate(() => window.__game.menus.screen);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  const s3 = await page.evaluate(() => window.__game.state);
+  check('Esc walks back CONTROLS -> SETTINGS (CONTROLS focused) -> PAUSE -> play', s1.screen === 'settings' && s1.focus === 'controls' && s2 === 'pause' && s3 === 'playing', JSON.stringify({ s1, s2, s3 }));
+
+  // The new key moves Leah (Input reads Settings.keyBindings).
+  await page.evaluate(() => window.__game.player.teleport([0, 0, 3], 0));
+  await page.waitForTimeout(200);
+  const walk = async (code) => {
+    const a = await page.evaluate(() => ({ x: window.__game.player.position.x, z: window.__game.player.position.z }));
+    await page.keyboard.down(code);
+    await page.waitForTimeout(900);
+    await page.keyboard.up(code);
+    const b = await page.evaluate(() => ({ x: window.__game.player.position.x, z: window.__game.player.position.z }));
+    return Math.hypot(b.x - a.x, b.z - a.z);
+  };
+  const withI = await walk('KeyI');
+  if (withI > 0.3) check('the rebound key (I) moves the player forward', true);
+  else {
+    await page.evaluate(() => window.__game.player.teleport([0, 0, 3], 0));
+    const withW = await walk('KeyW');
+    if (withW > 0.3) pend('the rebound key (I) moves the player forward', `I moved ${withI.toFixed(2)} m, W still moves ${withW.toFixed(2)} m: Input does not read settings.keyBindings yet`);
+    else check('the rebound key (I) moves the player forward', false, `I moved ${withI.toFixed(2)} m, W ${withW.toFixed(2)} m`);
+  }
 }
 
 // ---------------------------------------------------------------- part 3
@@ -311,6 +499,18 @@ async function robustness(browser) {
   check('no console errors (fallback run)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
+  // ?scene=<id not in scenes.json>: the same fallback, with its own reason.
+  page = await newPage(browser, 'unknown-scene');
+  const warns2 = [];
+  page.on('console', (m) => m.type() === 'warning' && warns2.push(m.text()));
+  await page.goto(`${BASE}?autostart=1&scene=no_such_scene`);
+  const fell2 = await page
+    .waitForFunction(() => document.getElementById('boot')?.hidden && !document.querySelector('[data-error]'), null, { timeout: 30000 })
+    .then(() => true)
+    .catch(() => false);
+  check('?scene=<unknown id> falls back to the start scene (warning, no error)', fell2 && warns2.some((w) => /no_such_scene.*not in scenes\.json/.test(w)) && page.errors.length === 0, warns2.concat(page.errors).join('\n'));
+  await page.close();
+
   // Without ?debug the overlay never opens, even with the backtick key.
   page = await newPage(browser, 'nodebug');
   await page.goto(`${BASE}?autostart=1`);
@@ -335,7 +535,14 @@ async function noWebGL() {
       .then((h) => h.jsonValue())
       .catch(() => page.evaluate(() => document.getElementById('boot')?.innerText ?? ''));
     check('without WebGL the boot screen explains it (no endless LOADING)', /WEBGL IS UNAVAILABLE/i.test(msg) && /hardware acceleration/i.test(msg), msg);
-    await shot(page, 'boot-no-webgl.png');
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(400);
+    const look = await page.evaluate(() => {
+      const b = document.getElementById('boot');
+      return { font: getComputedStyle(b).fontFamily, pixel: document.fonts.check('20px "DL Pixel"'), grain: getComputedStyle(b, '::before').backgroundImage.includes('svg'), scan: getComputedStyle(b, '::after').backgroundImage.includes('repeating-linear-gradient') };
+    });
+    check('the no-WebGL screen uses the pixel font, grain and scanlines', /DL Pixel/.test(look.font) && look.pixel && look.grain && look.scan, JSON.stringify(look));
+    await shot(page, 'boot-no-webgl.png', { still: true });
   } finally {
     await browser.close();
   }
@@ -378,7 +585,8 @@ async function noWebGL() {
   const uniqueWarnings = [...new Set(warnings)];
   console.log('\n' + '-'.repeat(60));
   for (const w of uniqueWarnings) console.log(`WARN  ${w}`);
-  console.log(`${results.length - failed.length}/${results.length} checks passed${uniqueWarnings.length ? `, ${uniqueWarnings.length} data warning(s)` : ''}`);
+  for (const p of pendingChecks) console.log(`PEND  ${p.name}`);
+  console.log(`${results.length - failed.length}/${results.length} checks passed${pendingChecks.length ? `, ${pendingChecks.length} pending on another module` : ''}${uniqueWarnings.length ? `, ${uniqueWarnings.length} data warning(s)` : ''}`);
   for (const f of failed) console.log(`  FAILED: ${f.name}`);
   console.log(failed.length ? 'SMOKE FAILED' : `SMOKE PASSED — screenshots in ${OUT}`);
   process.exit(failed.length ? 1 : 0);

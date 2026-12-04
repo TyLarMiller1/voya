@@ -36,7 +36,11 @@ function setup(voices: Record<string, number> = {}) {
   const shown: string[] = [];
   const removed: string[] = [];
   const played: { id: string; phone?: boolean; bus?: string }[] = [];
+  /** Trigger state as TriggerSystem reports it. */
+  const inside = new Set<string>();
+  const fired = new Set<string>();
   const ctx = {
+    triggers: { isInside: (id: string) => inside.has(id), hasFired: (id: string) => fired.has(id) },
     events,
     flags: new Flags(events),
     data: { dialogue },
@@ -76,7 +80,7 @@ function setup(voices: Record<string, number> = {}) {
   const run = (secs: number) => {
     for (let t = 0; t < secs; t += 1 / 60) d.update(1 / 60);
   };
-  return { d, ctx, events, shown, removed, played, lines, ends, run };
+  return { d, ctx, events, shown, removed, played, lines, ends, run, inside, fired };
 }
 
 describe('DialogueSystem', () => {
@@ -152,6 +156,31 @@ describe('DialogueSystem', () => {
     expect(lines.length).toBe(2); // 2 s delay not over
     run(1);
     expect(lines).toEqual(['t_060_peter', 't_070_peter', 't_080_peter']);
+  });
+
+  it('waitFor a trigger the player is already standing in does not wait', () => {
+    const { d, lines, inside, run } = setup();
+    inside.add('corner');
+    void d.play('waits');
+    run(1.2);
+    expect(lines).toEqual(['t_060_peter', 't_070_peter']);
+  });
+
+  it('waitFor a once trigger that already fired does not wait (or hang until its timeout)', () => {
+    const { d, lines, fired, run } = setup();
+    fired.add('corner');
+    void d.play('waits');
+    run(1.2);
+    expect(lines).toEqual(['t_060_peter', 't_070_peter']);
+  });
+
+  it('waitFor a trigger never entered gives up after its timeout', () => {
+    const { d, lines, run } = setup();
+    void d.play('waits');
+    run(29);
+    expect(lines).toEqual(['t_060_peter']);
+    run(3);
+    expect(lines).toEqual(['t_060_peter', 't_070_peter']);
   });
 
   it('plays voice.<line id> on the voice bus (phone filter for phone delivery) and times the line by it', async () => {

@@ -118,6 +118,18 @@ export class TriggerSystem implements System {
     }
   }
 
+  /** True while the player is inside box trigger `id` of the current scene. */
+  isInside(id: string): boolean {
+    for (const t of this.live) if (t.def.id === id) return t.inside;
+    return false;
+  }
+
+  /** True once trigger `id` of the current scene has fired (box entered with its condition met, or timer elapsed). */
+  hasFired(id: string): boolean {
+    for (const t of this.live) if (t.def.id === id) return t.fired;
+    return false;
+  }
+
   /** For debug drawing and tests. */
   list(): readonly TriggerDef[] {
     return this.live.map((l) => l.def);

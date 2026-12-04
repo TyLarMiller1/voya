@@ -1,7 +1,9 @@
 import { Game } from './core/Game';
+import { loadPixelFont } from './ui/pixelFont';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const hud = document.getElementById('hud') as HTMLElement;
+const boot = document.getElementById('boot');
 
 /** True when the failure is the browser refusing to give us WebGL. */
 function isWebGLFailure(err: unknown): boolean {
@@ -18,45 +20,44 @@ function isWebGLFailure(err: unknown): boolean {
 
 /**
  * Show a boot failure where the player is looking (the LOADING… screen),
- * in plain words, instead of leaving it on LOADING forever.
+ * in plain words, instead of leaving it on LOADING forever. Styled by
+ * `#boot.failed` in hud.css: the pixel font (built in JS, no WebGL needed)
+ * with CSS-only grain and scanlines, so even this screen feels like the game.
  */
 function bootFailed(err: unknown): void {
   console.error('[boot] the game could not start:', err);
-  const boot = document.getElementById('boot');
   if (!boot) return;
+  void loadPixelFont();
   const webgl = isWebGLFailure(err);
   const title = webgl ? 'WebGL is unavailable' : 'The game could not start';
   const body = webgl
     ? 'DISTORTED LIGHT needs WebGL. Turn on hardware acceleration in your browser ' +
-      '(Chrome / Edge: Settings → System → "Use graphics acceleration when available"; ' +
-      'Firefox: Settings → General → Performance), update your graphics driver, then reload this page.'
+      '(Chrome / Edge: Settings > System > "Use graphics acceleration when available"; ' +
+      'Firefox: Settings > General > Performance), update your graphics driver, then reload this page.'
     : 'Something went wrong while loading. Reload the page; if it keeps happening, the browser console (F12) has the details.';
+  boot.hidden = false;
   boot.setAttribute('role', 'alert');
   boot.dataset.error = webgl ? 'webgl' : 'start';
-  Object.assign(boot.style, {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '14px',
-    padding: '0 10%',
-    textAlign: 'center',
-    lineHeight: '1.6',
-    zIndex: '10',
-    background: '#000',
-  });
-  boot.replaceChildren();
-  const h = document.createElement('div');
-  h.textContent = title.toUpperCase();
-  h.style.color = '#e3a54e';
-  const p = document.createElement('div');
-  p.textContent = body;
-  p.style.maxWidth = '640px';
-  boot.append(h, p);
+  boot.className = 'failed';
+  const el = (cls: string, text: string) => {
+    const d = document.createElement('div');
+    d.className = cls;
+    d.textContent = text;
+    return d;
+  };
+  boot.replaceChildren(
+    el('osd', webgl ? '■ NO SIGNAL' : '■ STOP'),
+    el('brand', 'DISTORTED LIGHT'),
+    el('title', title.toUpperCase()),
+    el('body', body),
+    el('hint', 'RELOAD THE PAGE TO TRY AGAIN'),
+  );
   hud.style.display = 'none';
   canvas.style.display = 'none';
 }
 
 try {
-  const game = new Game(canvas, hud);
+  const game = new Game(canvas, hud, boot);
   game.start().catch(bootFailed);
 } catch (err) {
   bootFailed(err);

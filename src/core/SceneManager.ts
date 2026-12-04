@@ -8,8 +8,9 @@ interface SceneRequest {
 }
 
 /**
- * Loads one scene at a time (each scene file is its own chunk), runs
- * enter/exit hooks on every system, and auto-saves at scene start.
+ * Loads one scene at a time (each scene file is its own chunk), preloads the
+ * scene's declared `assets`, runs enter/exit hooks on every system, and
+ * auto-saves at scene start.
  *
  * - A goTo() that arrives while a scene is loading is not dropped: the latest
  *   one is kept and runs as soon as the current load finishes (a cutscene
@@ -92,6 +93,7 @@ export class SceneManager {
     try {
       const mod = await loader();
       scene = new mod.default(ctx);
+      if (scene.assets?.length) await ctx.assets.preload([...scene.assets]);
       await scene.load(ctx);
       this.current = scene;
       scene.enter(ctx, spawnId);

@@ -66,12 +66,21 @@ html:not(.pixel-font) #hud {
 }
 
 /* ---------------------------------------------------------------- subtitles */
-#subtitles {
+/*
+ * Subtitles and captions live in the bottom band only (the lower ~38% of the
+ * frame), so they never cover the middle of the screen where things stand.
+ * Hud caps how many there are; sound captions stack above the dialogue line.
+ */
+#hud #subtitles {
+  inset: auto 0 0 0;
+  height: calc(var(--u) * 92);
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
   padding-bottom: calc(var(--u) * 16);
+  box-sizing: border-box;
   gap: calc(var(--u) * 2);
   transition: padding-right 0s;
 }
@@ -80,7 +89,9 @@ html:not(.pixel-font) #hud {
 }
 #subtitles .sub {
   box-sizing: border-box;
-  max-width: calc(var(--u) * 262); /* ~42 characters (subtitles.json maxCharsPerLine) */
+  flex: none;
+  /* maxCharsPerLine (subtitles.json, --subchars) characters of the 6-unit pixel font at this size, plus padding */
+  max-width: min(calc(var(--u) * (6 * var(--subchars, 42) * var(--subscale, 1) + 10)), calc(var(--u) * 304));
   text-align: center;
   background: rgba(4, 4, 6, 0.72);
   padding: calc(var(--u) * 2) calc(var(--u) * 5) calc(var(--u) * 1);
@@ -107,6 +118,11 @@ html:not(.pixel-font) #hud {
   color: var(--bruise);
   background: rgba(3, 6, 10, 0.62);
 }
+/* sound-effect captions: above the dialogue line, a little quieter */
+#subtitles .sfx {
+  order: -1;
+  color: #7d8e9c;
+}
 
 /* ------------------------------------------------------- interaction prompt */
 #prompt {
@@ -132,6 +148,20 @@ html:not(.pixel-font) #hud {
   background: var(--bone);
   text-shadow: none;
   box-shadow: 0 calc(var(--u) * 1) 0 0 var(--dim), 0 0 0 calc(var(--u) * 1) #000;
+}
+
+#prompt .lockhint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 140);
+  text-align: center;
+  color: var(--dim);
+  letter-spacing: calc(var(--u) * 1);
+  animation: hud-blink 1.4s steps(1) infinite;
+}
+#prompt .lockhint[hidden] {
+  display: none;
 }
 
 /* ---------------------------------------------------------------- objective */
@@ -514,14 +544,13 @@ html:not(.pixel-font) #hud {
 }
 
 /* ---- settings: PS1 options list ---- */
-#menu .screen.settings {
+#menu .screen.settings,
+#menu .screen.controls-card {
   background: rgba(2, 3, 5, 0.82);
   cursor: default;
 }
-#menu .settings .center {
-  top: calc(var(--u) * 24);
-}
-#menu .settings .big {
+#menu .settings .big,
+#menu .controls-card .big {
   font-size: calc(var(--u) * 10);
   line-height: calc(var(--u) * 11);
   letter-spacing: calc(var(--u) * 3);
@@ -608,12 +637,107 @@ html:not(.pixel-font) #hud {
 #menu .opts .sep {
   height: calc(var(--u) * 4);
 }
-#menu .settings .hint {
-  margin-top: calc(var(--u) * 8);
-}
 /* adjustable rows carry their own "◀ value ▶"; only the ▶ cursor marks the row */
 #menu .opts button.opt::after {
   content: none;
+}
+#menu .settings .center,
+#menu .controls-card .center {
+  top: calc(var(--u) * 16);
+}
+#menu .settings .hint {
+  margin-top: calc(var(--u) * 5);
+}
+/* the row list: scrolls (12 rows show) with ▲ ▼ marks, no browser scrollbar */
+#menu .opts .list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1);
+  outline: none;
+}
+#menu .settings .opts .list {
+  max-height: calc(var(--u) * 155);
+  overflow-y: auto;
+  scrollbar-width: none;
+  /* keep the focus bar's outline and drop shadow inside the clip */
+  padding: calc(var(--u) * 1) calc(var(--u) * 2) calc(var(--u) * 2);
+  margin: 0 calc(var(--u) * -2);
+}
+#menu .settings .opts .list::-webkit-scrollbar {
+  display: none;
+}
+#menu .opts {
+  position: relative;
+}
+#menu .opts .more {
+  position: absolute;
+  right: calc(var(--u) * -10);
+  color: var(--amber);
+  visibility: hidden;
+  animation: hud-blink 0.8s steps(1) infinite;
+}
+#menu .opts .more.up {
+  top: 0;
+}
+#menu .opts .more.down {
+  top: calc(var(--u) * 146);
+}
+#menu .opts.more-up .more.up,
+#menu .opts.more-down .more.down {
+  visibility: visible;
+}
+#menu .opts button.link .val {
+  color: var(--bone);
+  letter-spacing: calc(var(--u) * 1);
+}
+#menu .opts button.link:focus .val,
+#menu .opts button.link:hover .val {
+  color: #3a2208;
+}
+
+/* ---- CONTROLS: key rebinding list ---- */
+#menu .opts .val.key {
+  min-width: calc(var(--u) * 64);
+  letter-spacing: calc(var(--u) * 1);
+}
+/* the key cap, like the interaction prompt's [E] */
+#menu .opts button.bind:not(.waiting) .val.key::before {
+  content: '[';
+  color: var(--faint);
+}
+#menu .opts button.bind:not(.waiting) .val.key::after {
+  content: ']';
+  color: var(--faint);
+}
+#menu .opts button.bind.waiting .val.key {
+  color: var(--bone);
+  animation: hud-blink 0.6s steps(1) infinite;
+}
+#menu .opts button.bind.waiting:focus .val.key {
+  color: #0b0b0c;
+}
+/* two actions on one key: the one red thing on this card */
+#menu .opts button.bind.conflict .ol::after {
+  content: ' !';
+  color: #e0463a;
+}
+#menu .opts button.bind.conflict .val.key {
+  color: #e0463a;
+}
+#menu .opts button.bind.conflict:focus .val.key {
+  color: #7a120c;
+}
+#menu .opts .status {
+  min-height: calc(var(--u) * 11);
+  margin: calc(var(--u) * 5) 0 calc(var(--u) * 3);
+  color: var(--dim);
+  text-align: center;
+}
+#menu .opts .status.bad {
+  color: #e0463a;
+}
+#menu .controls-card .hint {
+  margin-top: calc(var(--u) * 6);
 }
 
 /* ---- footer: build line, tone, controls ---- */
@@ -702,6 +826,115 @@ html:not(.pixel-font) #hud {
   animation:
     static-crawl 0.25s steps(6) infinite,
     pausebar 0.9s steps(1) infinite;
+}
+
+/* ------------------------------------------------- boot failure (no WebGL) */
+/*
+ * Pure CSS (no WebGL, no canvas): the pixel font at 2 or 4 CSS px per font
+ * pixel, SVG-turbulence grain crawling at ~24 Hz, scanlines and a vignette,
+ * so the one screen a player without WebGL sees still looks like the game.
+ */
+#boot.failed {
+  --g: 2px; /* one font pixel */
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--g) * 9);
+  padding: 0 8%;
+  text-align: center;
+  background: radial-gradient(ellipse 70% 60% at 50% 46%, #17130e 0%, #080706 60%, #000 100%);
+  color: var(--dim);
+  font-family: var(--pixel-font);
+  font-size: calc(var(--g) * 10);
+  line-height: calc(var(--g) * 13);
+  letter-spacing: 0;
+  -webkit-font-smoothing: none;
+  font-synthesis: none;
+  text-shadow: var(--g) var(--g) 0 #000;
+}
+@media (min-width: 1500px) and (min-height: 1000px) {
+  #boot.failed { --g: 3px; }
+}
+#boot.failed::before,
+#boot.failed::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#boot.failed::before {
+  inset: -64px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.88 0 0 0 0 0.82 0 0 0 2.4 -1.0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  image-rendering: pixelated;
+  opacity: 0.4;
+  animation: boot-grain 0.333s steps(8) infinite; /* 24 Hz */
+}
+#boot.failed::after {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.32) 2px 4px),
+    radial-gradient(ellipse 85% 80% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.7) 100%);
+}
+#boot.failed > div {
+  position: relative;
+  z-index: 1;
+  max-width: calc(var(--g) * 6 * 54);
+}
+#boot.failed .osd {
+  position: absolute;
+  top: calc(var(--g) * 10);
+  left: calc(var(--g) * 12);
+  color: #d8d2c4;
+  letter-spacing: var(--g);
+  animation: hud-blink 1s steps(1) infinite;
+}
+#boot.failed .brand {
+  color: var(--faint);
+  letter-spacing: calc(var(--g) * 4);
+}
+#boot.failed .title {
+  color: var(--amber);
+  font-size: calc(var(--g) * 20);
+  line-height: calc(var(--g) * 22);
+  letter-spacing: calc(var(--g) * 2);
+  text-shadow: calc(var(--g) * 2) calc(var(--g) * 2) 0 #000;
+  animation: letter-jitter-px 5.3s steps(1) infinite;
+}
+#boot.failed .body {
+  color: var(--bone);
+}
+#boot.failed .hint {
+  color: var(--faint);
+  letter-spacing: var(--g);
+}
+#boot.failed .hint::before {
+  content: '\25CF';
+  color: #c8322a;
+  margin-right: calc(var(--g) * 4);
+  animation: hud-blink 1s steps(1) infinite;
+  display: inline-block;
+}
+@keyframes boot-grain {
+  from { transform: translate(0, 0); }
+  to { transform: translate(61px, 37px); }
+}
+@keyframes letter-jitter-px {
+  0% { transform: none; opacity: 1; }
+  91% { transform: translate(4px, 0); opacity: 0.85; }
+  92% { transform: translate(-2px, 2px); opacity: 1; }
+  93% { transform: none; opacity: 0.35; }
+  94% { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #boot.failed *,
+  #boot.failed::before {
+    animation: none !important;
+  }
 }
 
 /* -------------------------------------------------------------- debug overlay */

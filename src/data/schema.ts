@@ -217,3 +217,29 @@ export interface CutscenesData { cutscenes: Record<string, CutsceneDef> }
 
 // ---------- links.json ----------
 export type LinksData = Record<string, { label: string; url: string }>;
+
+// ---------- ui.json ----------
+/** Keyboard actions the player can rebind (Settings.keyBindings). */
+export type BindableActionId = 'forward' | 'back' | 'left' | 'right' | 'run' | 'crouch' | 'interact' | 'phone' | 'suit' | 'objective';
+
+/**
+ * One entry of the controls strip on the title and pause cards: either the
+ * keys currently bound to `actions` (so a rebind shows up there), or a fixed
+ * `key` text such as "MOUSE".
+ */
+export type ControlsHint = { label: string; actions: BindableActionId[]; key?: never } | { label: string; key: string; actions?: never };
+
+/** User-facing menu copy. `{scene}` in title.build is replaced with the start scene's title. */
+export interface UiText {
+  title: {
+    slogan: string;
+    press: string;
+    hint: string;
+    build: string;
+    note: string;
+    tone: string;
+  };
+  controls: ControlsHint[];
+  /** Row names on the CONTROLS (rebinding) screen, one per bindable action. */
+  actions: Record<BindableActionId, string>;
+}

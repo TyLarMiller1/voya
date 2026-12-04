@@ -10,6 +10,12 @@ export interface GameScene {
   readonly scene: THREE.Scene;
   readonly collision: CollisionWorld;
   readonly def: SceneDef;
+  /**
+   * Asset ids (assets.json) this scene uses. SceneManager preloads them
+   * before load(), so getTexture/getModel return the real files, not
+   * placeholders. Declare them once here instead of calling preload().
+   */
+  readonly assets?: readonly string[];
   /** Build geometry and request assets. */
   load(ctx: GameContext): Promise<void>;
   enter(ctx: GameContext, spawnId?: string): void;
@@ -53,6 +59,11 @@ export abstract class BaseScene implements GameScene {
   readonly scene = new THREE.Scene();
   readonly collision = new CollisionWorld();
   readonly def: SceneDef;
+  /**
+   * Asset ids this scene uses, preloaded by SceneManager before load():
+   *   readonly assets = ['tex.concrete', 'model.tv'];
+   */
+  readonly assets: readonly string[] = [];
   protected ctx!: GameContext;
   private materialCache = new Map<string, THREE.Material>();
 
@@ -88,10 +99,15 @@ export abstract class BaseScene implements GameScene {
 
   exit(_ctx: GameContext): void {}
 
+  /**
+   * Frees what the scene built itself. Meshes cloned from AssetManager
+   * (userData.shared) share geometry with the asset cache and are skipped,
+   * so the next scene reuses their GPU buffers instead of re-uploading them.
+   */
   dispose(): void {
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
-      if (m.isMesh) m.geometry.dispose();
+      if (m.isMesh && !m.userData.shared) m.geometry.dispose();
     });
     for (const mat of this.materialCache.values()) mat.dispose();
     this.materialCache.clear();

@@ -1,0 +1,31 @@
+{
+  "title": {
+    "slogan": "“STAY BRIGHT. STAY SAFE.”",
+    "press": "PRESS START",
+    "hint": "click · Enter · ✕/A · START",
+    "build": "DEMO DISC · PHASE 1 — {scene}",
+    "note": "Systems check only. Walk, look, crouch, listen.",
+    "tone": "Headphones on. Something here stands too still."
+  },
+  "controls": [
+    { "actions": ["forward", "left", "back", "right"], "label": "move" },
+    { "key": "MOUSE", "label": "look" },
+    { "actions": ["run"], "label": "run" },
+    { "actions": ["crouch"], "label": "crouch" },
+    { "actions": ["interact"], "label": "use" },
+    { "actions": ["objective"], "label": "objective" },
+    { "key": "ESC", "label": "pause" }
+  ],
+  "actions": {
+    "forward": "FORWARD",
+    "back": "BACK",
+    "left": "LEFT",
+    "right": "RIGHT",
+    "run": "RUN",
+    "crouch": "CROUCH / HIDE",
+    "interact": "INTERACT",
+    "phone": "PHONE",
+    "suit": "SUIT ON / OFF",
+    "objective": "SHOW OBJECTIVE"
+  }
+}

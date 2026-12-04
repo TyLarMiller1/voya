@@ -28,6 +28,7 @@ export function readGameData(): GameData {
     objectives: read('objectives'),
     cutscenes: read('cutscenes'),
     links: read('links'),
+    ui: read('ui'),
   };
 }
 
