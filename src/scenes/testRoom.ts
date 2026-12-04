@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import type { Surface } from '../core/types';
-import type { AudioHandle } from '../audio/AudioSystem';
+import type { AudioHandle, PlayOptions } from '../audio/AudioSystem';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, staticFlicker } from '../assets/placeholderModels';
 
@@ -23,6 +23,19 @@ import { createGlowMaterial, staticFlicker } from '../assets/placeholderModels';
  */
 
 type V3 = [number, number, number];
+
+/**
+ * AudioSystem features this scene uses when present (reverb per space, a
+ * live rate change on a handle); called with optional chaining so the scene
+ * runs, a little drier, on an AudioSystem without them.
+ */
+type AudioExtras = GameContext['audio'] & {
+  setReverb?: (o: { rt60: number; wet: number }) => void;
+  setFootstepReverb?: (send: number, fadeSec?: number) => void;
+};
+interface RateHandle {
+  setRate?: (rate: number, fadeSec?: number) => void;
+}
 
 interface Piece {
   size: V3;
@@ -90,8 +103,12 @@ const POOLS: Pool[] = [
   { p: [-5.5, 0.15, -0.85], radius: 1.7, gain: [7.5, 4.2, 1.4] },
   // the TV's static: cold blue-white wash over the platform corner
   { p: [3.55, 0.8, -3.2], radius: 2.4, gain: [2.2, 3.6, 4.6] },
-  // cold street light leaking under the locked door
-  { p: [4.75, 0.05, 1.5], radius: 1.5, gain: [1.6, 2.8, 3.4] },
+  // cold street light leaking under the locked door: a floor fan, kept low so
+  // the door itself stays dark
+  { p: [4.75, 0.02, 1.5], radius: 1.0, gain: [1.2, 2.1, 2.6] },
+  // the hanging bulb: a warm pool on the floor right under it. Away from it the
+  // room falls off to black corners.
+  { p: [0.3, 0.35, -0.45], radius: 2.5, gain: [4.0, 2.6, 1.2] },
   // the candle by the photo on the crate (a little shrine)
   { p: [-3.75, 0.9, -2.35], radius: 1.6, gain: [6.0, 3.4, 1.2] },
 ];
@@ -122,7 +139,7 @@ export default class TestRoom extends BaseScene {
   private bulb!: THREE.PointLight;
   private bulbRig!: THREE.Group;
   private bulbMat!: THREE.MeshLambertMaterial;
-  private readonly bulbPivot = new THREE.Vector3(0.3, 3.0, -0.9);
+  private readonly bulbPivot = new THREE.Vector3(0.3, 3.0, -0.45);
   private readonly bulbDrop = 0.55;
   private readonly bulbPower = 18;
   private tube!: THREE.PointLight;
@@ -149,6 +166,7 @@ export default class TestRoom extends BaseScene {
   private candleWallMat!: THREE.MeshLambertMaterial;
   private tubeGlowMat!: THREE.MeshLambertMaterial;
   private reflMat!: THREE.MeshLambertMaterial;
+  private readonly tubeGlow = 0.5;
 
   // the figure and the sounds that hang off it
   private readonly figurePos = new THREE.Vector3(0.42, 1.2, -7.6);
@@ -166,6 +184,25 @@ export default class TestRoom extends BaseScene {
   private headTurned = false;
   private staticCaptioned = false;
   private buzzCaptioned = false;
+  private staticCaptionAt = -1e9;
+  private tubeBuzz: AudioHandle | null = null;
+  private tvStatic: AudioHandle | null = null;
+  private readonly humLevel = 0.18;
+  private duck = 1;
+  private lastTone = 1;
+  private inCorridor = false;
+  /** Staged silence: when it started (-1 = none running), and whether it has happened. */
+  private silenceAt = -1;
+  private silenceDone = false;
+  private dropNext = 0;
+  private gutterNext = 0;
+  private readonly dropSpots = [
+    new THREE.Vector3(-3.6, 1.98, 3.9), // off the window bars
+    new THREE.Vector3(-4.1, 1.98, 3.9),
+    new THREE.Vector3(4.8, 0.05, -3.75), // the riser's foot
+    new THREE.Vector3(0.78, 0.05, -12.5), // under the corridor main
+  ];
+  private readonly gutterPos = new THREE.Vector3(-3.8, 2.6, 4.8);
   /** What this scene added to the post-process static (so others' values are kept). */
   private myStatic = 0;
   private readonly dripPos = new THREE.Vector3(-2.4, 0.04, 3.55);
@@ -203,7 +240,8 @@ export default class TestRoom extends BaseScene {
   private buildShell(): void {
     const H = 3;
     // ----- floors -----
-    this.piece({ size: [10, 0.2, 8], pos: [0, -0.2, 0], tex: 'tex.concrete', surface: 'concrete', cell: 1.25, texScale: 2.5 });
+    // fine cells: the bulb's pool (real light + baked POOLS) needs vertices to land on
+    this.piece({ size: [10, 0.2, 8], pos: [0, -0.2, 0], tex: 'tex.concrete', surface: 'concrete', cell: 0.6, texScale: 2.5 });
     this.piece({ size: [1.5, 0.2, 1.2], pos: [-5.75, -0.2, -0.5], tex: 'tex.concrete', surface: 'concrete', cell: 0.5 });
     // wood platform, NE corner: one step up, with a worn metal nosing
     this.piece({ size: [3, 0.2, 3], pos: [3.5, 0, -2.5], tex: 'tex.wood', texScale: 1.5, surface: 'wood', cell: 0.75, tint: '#b8a58a' });
@@ -223,9 +261,14 @@ export default class TestRoom extends BaseScene {
     for (const z of [-2.2, 1.8]) this.piece({ size: [10, 0.28, 0.35], pos: [0, H - 0.28, z], tex: 'tex.concrete', collide: false, tint: '#9a968c' });
 
     // ----- walls -----
-    const brick = (size: V3, pos: V3, cell = 1.25) => this.piece({ size, pos, tex: 'tex.bricks', texScale: 1.5, cell });
-    // east: tiled to shoulder height and above (checker: the affine warping test)
-    this.piece({ size: [0.2, H, 8], pos: [5.1, 0, 0], tex: 'tex.checker', texScale: 1.5, cell: 1.5, grime: 0.8 });
+    // real brick: ~9 cm courses (0.75 m per 8-course repeat)
+    const brick = (size: V3, pos: V3, cell = 1.25) => this.piece({ size, pos, tex: 'tex.bricks', texScale: 0.75, cell });
+    // east: dirty cream and bile-green tiles to shoulder height (the affine
+    // warping test), a bullnose capping row, nicotine plaster above
+    const tileH = 1.4;
+    this.piece({ size: [0.2, tileH, 8], pos: [5.1, 0, 0], tex: 'tex.checker', texScale: 0.75, cell: 1.0, grime: 0.8 });
+    this.piece({ size: [0.2, H - tileH, 8], pos: [5.1, tileH, 0], tex: 'tex.plaster', texScale: 1.5, cell: 1.0, tint: '#9a9078' });
+    this.piece({ size: [0.04, 0.05, 8], pos: [4.985, tileH - 0.02, 0], tex: 'tex.checker', texScale: 0.75, tint: '#9c9484', collide: false, grime: 0.6 });
     brick([10.4, H, 0.2], [0, 0, 4.1], 0.5); // south: the window light is 0.7 m from it
     // north wall with a 2 m gap for the corridor
     brick([4, H, 0.2], [-3, 0, -4.1], 1.0);
@@ -254,17 +297,19 @@ export default class TestRoom extends BaseScene {
 
   private buildAlcove(): void {
     // alcove walls (1.5 deep) and its low steel ceiling: no standing up inside
-    this.piece({ size: [1.5, 3, 0.2], pos: [-5.75, 0, -1.2], tex: 'tex.bricks', texScale: 1.5, cell: 0.75, tint: '#9a8f86' });
-    this.piece({ size: [1.5, 3, 0.2], pos: [-5.75, 0, 0.2], tex: 'tex.bricks', texScale: 1.5, cell: 0.75, tint: '#9a8f86' });
-    this.piece({ size: [0.2, 3, 1.6], pos: [-6.6, 0, -0.5], tex: 'tex.bricks', texScale: 1.5, cell: 0.75, tint: '#9a8f86' });
+    this.piece({ size: [1.5, 3, 0.2], pos: [-5.75, 0, -1.2], tex: 'tex.bricks', texScale: 0.75, cell: 0.75, tint: '#9a8f86' });
+    this.piece({ size: [1.5, 3, 0.2], pos: [-5.75, 0, 0.2], tex: 'tex.bricks', texScale: 0.75, cell: 0.75, tint: '#9a8f86' });
+    this.piece({ size: [0.2, 3, 1.6], pos: [-6.6, 0, -0.5], tex: 'tex.bricks', texScale: 0.75, cell: 0.75, tint: '#9a8f86' });
     this.piece({ size: [1.5, 0.15, 1.2], pos: [-5.75, 1.3, -0.5], tex: 'tex.rust', tint: '#8a8a8a' });
 
     // ventilation duct along the west wall; its underside at 1.2 m blocks the
     // alcove opening (crouch to pass). Turns up into the ceiling at the south end.
-    const duct = '#c4cac4';
-    this.piece({ size: [0.42, 0.55, 4.6], pos: [-4.99, 1.2, -1.3], tex: 'tex.metal', tint: duct, texScale: 1 });
-    this.piece({ size: [0.42, 1.25, 0.55], pos: [-4.99, 1.75, 1.275], tex: 'tex.metal', tint: duct, texScale: 1, collide: false });
-    this.piece({ size: [0.42, 0.55, 0.55], pos: [-4.99, 1.2, 1.275], tex: 'tex.metal', tint: duct, texScale: 1 });
+    // old galvanised steel gone to rust: it lintels the alcove, so it must sit
+    // back in value against the brick, not read as a grey slab
+    const duct = '#8c8276';
+    this.piece({ size: [0.42, 0.55, 4.6], pos: [-4.99, 1.2, -1.3], tex: 'tex.rust', tint: duct, texScale: 0.9 });
+    this.piece({ size: [0.42, 1.25, 0.55], pos: [-4.99, 1.75, 1.275], tex: 'tex.rust', tint: duct, texScale: 0.9, collide: false });
+    this.piece({ size: [0.42, 0.55, 0.55], pos: [-4.99, 1.2, 1.275], tex: 'tex.rust', tint: duct, texScale: 0.9 });
     // seams / flanges
     for (const z of [-3.3, -2.1, -1.15, 0.15, 1.0]) this.piece({ size: [0.46, 0.6, 0.05], pos: [-4.99, 1.175, z], tex: 'tex.rust', tint: '#8c7d70', collide: false });
     this.piece({ size: [0.46, 0.05, 0.6], pos: [-4.99, 2.2, 1.275], tex: 'tex.rust', tint: '#8c7d70', collide: false });
@@ -385,7 +430,7 @@ export default class TestRoom extends BaseScene {
     this.box([0.01, 0.1, 0.14], [-4.855, 1.5, 2.3], 'tex.plaster', '#c4bea6'); // warning label
     this.cylinder([-4.94, 2.33, 2.3], 0.02, 1.34, '#5a5e5c', 'tex.metal');
     this.cylinder([-4.94, 2.33, 2.5], 0.012, 1.34, '#1c1c1c', 'tex.metal');
-    this.catenary([-4.93, 2.97, 2.3], [0.3, 2.97, -0.9], 0.18, 0.012, '#181818', 10);
+    this.catenary([-4.93, 2.97, 2.3], [0.3, 2.97, -0.45], 0.18, 0.012, '#181818', 10);
 
     // ----- around the locked door: frame, dirt ----
     this.piece({ size: [0.06, 2.16, 0.1], pos: [4.97, 0, 1.0], tex: 'tex.wood', tint: '#4a4036', collide: false });
@@ -453,7 +498,9 @@ export default class TestRoom extends BaseScene {
     this.piece({ size: [0.5, 0.36, 0.42], pos: [-4.4, 0.8, -3.4], tex: 'tex.plaster', tint: '#8a7452', rotY: 0.3 });
 
     // locked door in the tiled east wall
-    this.bakePools(this.addModel('model.door', [4.97, 0, 1.5], -90));
+    // (dark painted steel with the paint texture's grime over it, so it sits
+    // back in the wall instead of being the brightest thing in the room)
+    this.paintModel(this.bakePools(this.addModel('model.door', [4.97, 0, 1.5], -90)), 'tex.paint', 0.6);
 
     // NE platform: an empty chair facing a TV that only shows static
     this.bakePools(this.addModel('model.tv', [3.55, 0.62, -3.5], -8));
@@ -517,7 +564,8 @@ export default class TestRoom extends BaseScene {
     bulbMesh.position.y = -this.bulbDrop;
     this.bulbRig.add(flex, shade, bulbMesh);
     this.scene.add(this.bulbRig);
-    this.bulb = this.addPointLight([this.bulbPivot.x, this.bulbPivot.y - this.bulbDrop - 0.05, this.bulbPivot.z], '#ffa752', this.bulbPower, 12);
+    // short reach: a pool under the bulb, the corners left to the dark
+    this.bulb = this.addPointLight([this.bulbPivot.x, this.bulbPivot.y - this.bulbDrop - 0.05, this.bulbPivot.z], '#ffa752', this.bulbPower, 6.5);
 
     // 2. sodium-less street light through the barred window: cold blue-green
     this.windowMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#6d97a2' }));
@@ -594,9 +642,14 @@ export default class TestRoom extends BaseScene {
       { w: 1.1, h: 0.8, pos: [-3.74, 0.95, -3.995], rx: 0 },
     ]).renderOrder = 2;
 
-    // the dying tube's pool on the corridor floor: what the figure stands against
-    this.tubeGlowMat = this.ownMat(createGlowMaterial('#b8e0cc', 0.3, false));
-    this.decals(this.tubeGlowMat, [{ w: 1.95, h: 2.8, pos: [0, 0.005, -8.75], rx: F }]).renderOrder = 2;
+    // the dying tube's pool on the corridor floor: what the figure stands against.
+    // It runs well behind the figure, so from the room or up close the legs and
+    // coat always cut out dark against lit floor.
+    this.tubeGlowMat = this.ownMat(createGlowMaterial('#b8e0cc', this.tubeGlow, false));
+    this.decals(this.tubeGlowMat, [
+      { w: 1.98, h: 3.4, pos: [0, 0.005, -8.6], rx: F },
+      { w: 1.98, h: 4.2, pos: [0, 0.007, -10.3], rx: F },
+    ]).renderOrder = 2;
 
     // the TV and the figure's chest throw cold static light that crawls with the screens
     this.tvGlowMat = this.ownMat(createGlowMaterial('#a8c8d8', 0.5, false));
@@ -610,6 +663,24 @@ export default class TestRoom extends BaseScene {
     // a fan of cold light under the locked door
     const doorMat = this.ownMat(createGlowMaterial('#86aab8', 0.32, false));
     this.decals(doorMat, [{ w: 1.3, h: 0.9, pos: [4.6, 0.006, 1.5], rx: F, rz: Math.PI / 2 }]).renderOrder = 2;
+
+    // the pillar's south face looks back at the barred window: a faint cold
+    // wash of street light so the spawn view has no dead black slab
+    const spillMat = this.ownMat(createGlowMaterial('#4f6a74', 0.05, false));
+    this.decals(spillMat, [{ w: 1.0, h: 2.6, pos: [1.6, 0.7, -0.676], rx: 0 }]).renderOrder = 2;
+
+    // the locked door: street light leaks round its edges and through the wired
+    // glass, so it reads as a dark slab outlined in cold light, not a lit panel
+    const leakMat = this.ownMat(createGlowMaterial('#7fa2b0', 0.55, false));
+    this.decals(leakMat, [
+      { w: 0.03, h: 2.0, pos: [4.933, 1.02, 1.065], rx: 0, ry: -Math.PI / 2 }, // hinge side
+      { w: 0.86, h: 0.025, pos: [4.933, 2.035, 1.5], rx: 0, ry: -Math.PI / 2 }, // head
+    ]).renderOrder = 2;
+    // the wired glass: a dim, flat grey-blue from the street (the wires stay dark over it)
+    const glass = this.glow(new THREE.PlaneGeometry(0.3, 0.36), '#3c5660', 0.08);
+    glass.position.set(4.931, 1.64, 1.5);
+    glass.rotation.y = -Math.PI / 2;
+    glass.updateMatrix();
 
     // the barred window, reflected in the black water: four streaks between the bars
     this.reflMat = this.ownMat(createGlowMaterial('#6d97a2', 0.3, false));
@@ -671,33 +742,108 @@ export default class TestRoom extends BaseScene {
     return root;
   }
 
+  /**
+   * Give an untextured placeholder model a texture: box-projected world-scale
+   * UVs and the texture as map. The material colour is lifted by 1 / the
+   * texture's mean, so the model keeps its own value and only gains the grime.
+   * Models that already have a map (real files) are left alone.
+   */
+  private paintModel(root: THREE.Object3D, texId: string, metresPerRepeat: number): void {
+    const tex = this.ctx.assets.getTexture(texId);
+    let gain = 1;
+    const img = tex.image as HTMLCanvasElement | undefined;
+    if (img && typeof img.getContext === 'function') {
+      const g = img.getContext('2d');
+      if (g) {
+        const d = g.getImageData(0, 0, img.width, img.height).data;
+        let sum = 0;
+        for (let i = 0; i < d.length; i += 4) sum += (d[i] + d[i + 1] + d[i + 2]) / 765;
+        const mean = sum / (d.length / 4);
+        if (mean > 0.02) gain = Math.min(6, 1 / mean);
+      }
+    }
+    root.updateMatrixWorld(true);
+    root.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const mat = mesh.material as THREE.MeshLambertMaterial;
+      if (Array.isArray(mesh.material) || mat.map || !mat.vertexColors) return;
+      const geo = mesh.geometry;
+      const pos = geo.getAttribute('position');
+      const nrm = geo.getAttribute('normal');
+      const uv = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i++) {
+        _v.fromBufferAttribute(pos, i);
+        const ax = Math.abs(nrm.getX(i));
+        const ay = Math.abs(nrm.getY(i));
+        const az = Math.abs(nrm.getZ(i));
+        const [u, v] = ax >= ay && ax >= az ? [_v.z, _v.y] : ay >= az ? [_v.x, _v.z] : [_v.x, _v.y];
+        uv[i * 2] = u / metresPerRepeat;
+        uv[i * 2 + 1] = v / metresPerRepeat;
+      }
+      geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      const m = this.ownMat(createPS1Material({ map: tex, vertexColors: true }));
+      m.color.setScalar(gain);
+      mesh.material = m;
+    });
+  }
+
   // =====================================================================
   // Runtime
   // =====================================================================
 
   enter(ctx: GameContext, spawnId?: string): void {
     super.enter(ctx, spawnId);
-    this.hum = ctx.audio.play('sfx.hum.test', { loop: true, volume: 0.25, position: this.bulb.position });
+    const audio = ctx.audio as AudioExtras;
+    this.hum = ctx.audio.play('sfx.hum.test', { loop: true, volume: this.humLevel, position: this.bulb.position });
     this.tubeBuzzPos.copy(this.tube.position);
     // the figure's and the TV's static loop quietly; their captions come the
-    // first time Leah gets close (update), not from across the building
-    this.figureStatic = ctx.audio.play('sfx.static.suit', { loop: true, volume: 0.08, position: this.figurePos, noCaption: true });
-    this.sounds = [
-      this.hum,
-      ctx.audio.play('sfx.buzz.tube', { loop: true, volume: 0.12, position: this.tube.position, noCaption: true }),
-      this.figureStatic,
-      ctx.audio.play('sfx.static.suit', { loop: true, volume: 0.05, position: new THREE.Vector3(3.55, 0.8, -3.5), noCaption: true }),
-    ];
+    // first time Leah gets close (update), not from across the building. Each
+    // copy starts at its own random point in the buffer, so the two never hiss
+    // in lockstep (`offset` is ignored by an AudioSystem that lacks it).
+    const staticOpts = (o: PlayOptions): PlayOptions => ({ ...o, offset: Math.random() * 6 }) as PlayOptions;
+    this.figureStatic = ctx.audio.play('sfx.static.suit', staticOpts({ loop: true, volume: 0.04, position: this.figurePos, refDistance: 3, noCaption: true }));
+    this.tubeBuzz = ctx.audio.play('sfx.buzz.tube', { loop: true, volume: 0.12, position: this.tube.position, noCaption: true });
+    this.tvStatic = ctx.audio.play('sfx.static.suit', staticOpts({ loop: true, volume: 0.05, position: new THREE.Vector3(3.55, 0.8, -3.5), noCaption: true }));
+    this.sounds = [this.hum, this.tubeBuzz, this.figureStatic, this.tvStatic];
     this.rain = null;
     this.sirenNext = this.t + 18 + Math.random() * 14;
+    this.dropNext = this.t + 3 + Math.random() * 3;
+    this.gutterNext = this.t + 9 + Math.random() * 8;
     this.staticCaptioned = this.buzzCaptioned = false;
+    this.staticCaptionAt = -1e9;
+    this.silenceAt = -1;
+    this.silenceDone = false;
+    this.duck = 1;
     this.myStatic = 0;
+    this.inCorridor = false;
+    audio.setReverb?.({ rt60: 0.9, wet: 0.85 });
   }
 
-  /** Scene sound: hum wobble, rain, a far siren, the drip, static that rises near the figure. */
+  /** How much of the room's bed is left: 1 = normal, 0 = dead air (the staged silence). */
+  private silenceGain(): number {
+    if (this.silenceAt < 0) return 1;
+    const st = this.t - this.silenceAt;
+    if (st < 0.12) return 1 - st / 0.12; // cut fast: the absence should be felt
+    if (st < 4.2) return 0;
+    if (st < 7.2) return (st - 4.2) / 3; // creep back
+    return 1;
+  }
+
+  /** Scene sound: hum wobble, rain detail, a far siren, the drip, static that rises near the figure. */
   private updateAudio(dt: number, ctx: GameContext, dripLanded: boolean, headTurnStarted: boolean): void {
     const t = this.t;
     const audio = ctx.audio;
+    const ax = audio as AudioExtras;
+    const p = ctx.player.position;
+
+    // the static: audible as a faint wash from the far end of the room (the
+    // figure is visible from 12 m), rising steeply, brighter and faster up close
+    const dx = p.x - this.figurePos.x;
+    const dz = p.z - this.figurePos.z;
+    const d = Math.sqrt(dx * dx + dz * dz);
+    const near = Math.pow(smoothstep(12, 1.2, d), 1.6);
+    const quiet = this.silenceGain();
 
     // rain somewhere overhead, faded in once the room has settled (about -42 dBFS)
     if (!this.rain && t > 2.5) {
@@ -705,15 +851,43 @@ export default class TestRoom extends BaseScene {
       this.sounds.push(this.rain);
     }
 
-    // the hum breathes 2-4 % and sags with the bulb's brownouts
-    if (this.hum && t >= this.nextHumTick) {
-      this.nextHumTick = t + 0.2;
+    // the rain's detail: single drops off the window bars and the pipe, and
+    // now and then a gutter outside chokes and trickles
+    if (t >= this.dropNext && quiet > 0.5) {
+      this.dropNext = t + 1.2 + Math.random() * 4.5;
+      const soft = Math.random() < 0.45;
+      const spot = this.dropSpots[Math.floor(Math.random() * this.dropSpots.length)];
+      audio.play(soft ? 'sfx.droplet.soft' : 'sfx.droplet', {
+        volume: (soft ? 0.05 : 0.035) * (0.6 + Math.random() * 0.4),
+        position: spot,
+        rate: 0.85 + Math.random() * 0.3,
+        refDistance: 1,
+        noCaption: true,
+      });
+    }
+    if (t >= this.gutterNext && quiet > 0.5) {
+      this.gutterNext = t + 22 + Math.random() * 26;
+      audio.play('amb.gutter.trickle', { volume: 0.05, position: this.gutterPos, rate: 0.9 + Math.random() * 0.2, refDistance: 2, noCaption: true });
+    }
+
+    // the hum breathes 2-4 %, sags with the bulb's brownouts, and backs off (up
+    // to -6 dB) as the static rises, along with the room tone
+    if (t >= this.nextHumTick) {
+      this.nextHumTick = t + (this.silenceAt >= 0 ? 0.05 : 0.2);
+      this.duck = 1 - 0.5 * near;
       const w = 1 + 0.025 * Math.sin(t * 0.73) + 0.012 * Math.sin(t * 2.9 + 1);
-      this.hum.setVolume(0.25 * w * (0.7 + 0.3 * (this.bulb.intensity / this.bulbPower)), 0.2);
+      this.hum?.setVolume(this.humLevel * w * (0.7 + 0.3 * (this.bulb.intensity / this.bulbPower)) * this.duck * quiet, quiet < 1 ? 0.06 : 0.2);
+      this.tubeBuzz?.setVolume(0.12 * quiet, quiet < 1 ? 0.06 : 0.2);
+      this.rain?.setVolume(0.03 * quiet, quiet < 1 ? 0.06 : 0.3);
+      const tone = this.duck * quiet;
+      if (Math.abs(tone - this.lastTone) > 0.02 || (tone === 0) !== (this.lastTone === 0)) {
+        this.lastTone = tone;
+        audio.setRoomTone(tone, quiet < 1 ? 0.08 : 0.3);
+      }
     }
 
     // a two-tone siren, far off, every 45-90 s (about -46 dBFS)
-    if (!this.sirenHi && t >= this.sirenNext) {
+    if (!this.sirenHi && t >= this.sirenNext && quiet === 1) {
       this.sirenHi = audio.play('sfx.siren.distant', { loop: true, volume: 0 });
       this.sirenLo = audio.play('sfx.siren.distant', { loop: true, volume: 0, rate: 0.79, noCaption: true });
       this.sirenAt = t;
@@ -732,7 +906,7 @@ export default class TestRoom extends BaseScene {
         if (phase !== this.sirenPhase) {
           this.sirenPhase = phase;
           // swells in and dies away as it passes, blocks away
-          const env = 0.02 * Math.sin((st / dur) * Math.PI);
+          const env = 0.02 * Math.sin((st / dur) * Math.PI) * quiet;
           this.sirenHi.setVolume(phase ? 0 : env, 0.09);
           this.sirenLo.setVolume(phase ? env : 0, 0.09);
         }
@@ -740,25 +914,30 @@ export default class TestRoom extends BaseScene {
     }
 
     // the drip lands in the basin
-    if (dripLanded) audio.play('sfx.drip', { volume: 0.35, position: this.dripPos, rate: 0.85 + Math.random() * 0.35, refDistance: 1, noCaption: true });
+    if (dripLanded && quiet > 0.5) audio.play('sfx.drip', { volume: 0.35, position: this.dripPos, rate: 0.85 + Math.random() * 0.35, refDistance: 1, noCaption: true });
 
-    // static rises as Leah nears the figure; the picture itself starts to crackle
-    const p = ctx.player.position;
-    const dx = p.x - this.figurePos.x;
-    const dz = p.z - this.figurePos.z;
-    const d = Math.sqrt(dx * dx + dz * dz);
-    this.figureStatic?.setVolume(0.08 + 0.45 * smoothstep(5, 1.2, d), 0.1);
-    const mine = 0.12 * smoothstep(4, 1.5, d);
+    // static: louder, higher and brighter with nearness (pitch only if the
+    // handle can change rate); the picture itself starts to crackle
+    const fig = this.figureStatic as (AudioHandle & RateHandle) | null;
+    fig?.setVolume((0.04 + 0.5 * near) * Math.max(quiet, 0.15), 0.1);
+    fig?.setRate?.(0.92 + 0.2 * near, 0.15);
+    this.tvStatic?.setVolume(0.05 * quiet, 0.2);
+    const mine = 0.12 * Math.pow(smoothstep(8, 1.2, d), 1.5);
     ctx.renderer.staticAmount = Math.max(0, ctx.renderer.staticAmount - this.myStatic + mine);
     this.myStatic = mine;
-    if (!this.staticCaptioned && d < 4) {
+
+    // captions: the static is the one that matters, so it speaks first and
+    // early (6 m); the tube's buzz waits until the hiss caption has gone, and
+    // the head's crackle never stacks under a fresh hiss
+    if (!this.staticCaptioned && d < 6) {
       this.staticCaptioned = true;
+      this.staticCaptionAt = t;
       // a swell of the same hiss carries the caption
-      audio.play('sfx.static.suit', { loop: false, volume: 0.18, position: this.figurePos });
+      audio.play('sfx.static.suit', { loop: false, volume: 0.14, position: this.figurePos, refDistance: 3, offset: Math.random() * 4 } as PlayOptions);
     }
     const bx = p.x - this.tubeBuzzPos.x;
     const bz = p.z - this.tubeBuzzPos.z;
-    if (!this.buzzCaptioned && bx * bx + bz * bz < 16) {
+    if (!this.buzzCaptioned && bx * bx + bz * bz < 16 && t - this.staticCaptionAt > 5) {
       this.buzzCaptioned = true;
       audio.play('sfx.buzz.tube', { loop: false, volume: 0.1, position: this.tubeBuzzPos });
     }
@@ -766,8 +945,29 @@ export default class TestRoom extends BaseScene {
     // its head turns: a dry crackle from the rig
     if (headTurnStarted && this.figureHead) {
       this.figureHead.getWorldPosition(this.headPos);
-      audio.play('sfx.static.crackle', { volume: 0.15, position: this.headPos, rate: 0.9 + Math.random() * 0.2 });
+      // the hiss caption speaks for the rig: the crackle only gets its own line
+      // long after it, and never from too far off to hear
+      const fresh = !this.staticCaptioned || t - this.staticCaptionAt < 12 || d > 7;
+      audio.play('sfx.static.crackle', { volume: 0.15 * Math.max(quiet, 0.3), position: this.headPos, rate: 0.9 + Math.random() * 0.2, noCaption: fresh });
     }
+
+    // the corridor is a long hard tube: more reverb than the cluttered room
+    const corridor = this.inCorridor ? p.z < -3.6 : p.z < -4.2;
+    if (corridor !== this.inCorridor) {
+      this.inCorridor = corridor;
+      // wet is the return level (sends are already per-sound); the corridor gets a longer tail and wetter steps
+      ax.setReverb?.(corridor ? { rt60: 1.6, wet: 1 } : { rt60: 0.9, wet: 0.85 });
+      ax.setFootstepReverb?.(corridor ? 0.25 : 0.18);
+    }
+
+    // silence is a tool: the first time Leah reaches the boarded door, the
+    // whole building stops (hum, tube, rain, room tone) for four seconds
+    if (!this.silenceDone && p.z < -14.6 && Math.abs(p.x) < 1.1) {
+      this.silenceDone = true;
+      this.silenceAt = t;
+      this.nextHumTick = t; // apply the cut this frame
+    }
+    if (this.silenceAt >= 0 && t - this.silenceAt > 7.4) this.silenceAt = -1;
     void dt;
   }
 
@@ -804,7 +1004,7 @@ export default class TestRoom extends BaseScene {
     if (bo > 11 && bo < 11.35) lv = 0.22;
     this.tube.intensity = 9 * lv;
     this.tubeMat.emissiveIntensity = 0.15 + 0.85 * lv;
-    this.tubeGlowMat.opacity = 0.3 * lv;
+    this.tubeGlowMat.opacity = this.tubeGlow * lv;
 
     // 4. red lamp: slow emergency pulse; fuse-box LED blinks
     const pulse = 0.72 + 0.28 * Math.sin(t * 2.4);
@@ -859,7 +1059,10 @@ export default class TestRoom extends BaseScene {
     this.sounds = [];
     this.sirenHi?.stop(0.3);
     this.sirenLo?.stop(0.3);
-    this.sirenHi = this.sirenLo = this.figureStatic = this.hum = this.rain = null;
+    this.sirenHi = this.sirenLo = this.figureStatic = this.hum = this.rain = this.tubeBuzz = this.tvStatic = null;
+    if (this.silenceAt >= 0 || this.lastTone !== 1) ctx.audio.setRoomTone(1, 0.5);
+    this.silenceAt = -1;
+    this.lastTone = 1;
     ctx.renderer.staticAmount = Math.max(0, ctx.renderer.staticAmount - this.myStatic);
     this.myStatic = 0;
   }

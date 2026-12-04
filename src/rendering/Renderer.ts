@@ -35,7 +35,8 @@ export class PS1Renderer {
   private ps1Scene = new THREE.Scene();
   private postScene = new THREE.Scene();
   private postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  private uniforms = createPostUniforms();
+  /** Post uniforms, plus uExertion (see `exertion`), which this class adds to the post shader itself. */
+  private uniforms = { ...createPostUniforms(), uExertion: { value: 0 } };
   private sceneInfo = { drawCalls: 0, triangles: 0 };
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -95,7 +96,7 @@ export class PS1Renderer {
       scene.add(quad);
     };
     pass(ps1Fragment, this.ps1Scene);
-    pass(postFragment, this.postScene);
+    pass(withExertion(postFragment), this.postScene);
 
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault(); // lets the browser restore the context
@@ -136,6 +137,14 @@ export class PS1Renderer {
   /** CRT edge darkening, 0..1. */
   get vignette(): number { return this.uniforms.uVignette.value; }
   set vignette(v: number) { this.uniforms.uVignette.value = v; }
+  /**
+   * Exertion darkening, 0..1 (fraction of light taken away, more at the edges
+   * than the centre). PlayerController drives it from breath intensity (0-15 %).
+   * Independent of PS1 strength, vignette and camera-motion settings, so it is
+   * a stamina cue that survives every accessibility option.
+   */
+  get exertion(): number { return this.uniforms.uExertion.value; }
+  set exertion(v: number) { this.uniforms.uExertion.value = Math.min(1, Math.max(0, v)); }
   /** Horizontal VHS colour smear, 0..1. */
   get chromaBleed(): number { return this.uniforms.uChromaBleed.value; }
   set chromaBleed(v: number) { this.uniforms.uChromaBleed.value = v; }
@@ -184,4 +193,25 @@ export class PS1Renderer {
   get info(): { readonly drawCalls: number; readonly triangles: number } {
     return this.sceneInfo;
   }
+}
+
+/**
+ * Add exertion darkening to the post shader, just before the final fade: the
+ * mean darkening over the frame is ~uExertion, ~0.7x at the centre and ~1.5x
+ * in the corners (the edges close in first, like tunnel vision). If the
+ * shader's final line ever changes, the effect is skipped with a warning
+ * rather than breaking the build.
+ */
+function withExertion(frag: string): string {
+  const anchor = 'c = mix(c, uFadeColor, uFade);';
+  if (!frag.includes(anchor) || !frag.includes('void main')) {
+    console.warn('[renderer] post shader has no fade line: exertion darkening disabled');
+    return frag;
+  }
+  return frag
+    .replace('void main', 'uniform float uExertion;\nvoid main')
+    .replace(
+      anchor,
+      `{ vec2 eq = uv * 2.0 - 1.0; c *= 1.0 - uExertion * mix(0.7, 1.5, clamp(dot(eq, eq) * 0.5, 0.0, 1.0)); }\n  ${anchor}`,
+    );
 }

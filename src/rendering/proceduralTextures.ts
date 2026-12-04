@@ -390,18 +390,36 @@ function bricks(p: Painter, a: RGB, b: RGB): void {
     for (let k = 0; k < perRow; k++) {
       const x0 = joints[k] + 1;
       const x1 = (k + 1 < perRow ? joints[k + 1] : joints[0] + p.n) - (p.r() < 0.3 ? 1 : 0);
-      // brick colour: a few burnt, a few orange, most dull
+      // brick colour: every one fired differently. A few burnt near-black, a few
+      // orange, some leached pale, most dull; the hue drifts too.
       const roll = p.r();
-      let col = scale(a, 0.78 + p.r() * 0.34);
-      if (roll < 0.15) col = scale(col, 0.62);
-      else if (roll > 0.88) col = [col[0] * 1.15, col[1] * 1.0, col[2] * 0.85];
+      let col = scale(a, 0.62 + p.r() * 0.6);
+      if (roll < 0.16) col = scale(col, 0.5 + p.r() * 0.15);
+      else if (roll > 0.86) col = [col[0] * 1.2, col[1] * 1.0, col[2] * 0.8];
+      else if (roll > 0.78) col = mixc(col, [0.42, 0.38, 0.34], 0.35);
+      const hue = (p.r() - 0.5) * 0.12;
+      col = [col[0] * (1 + hue), col[1], col[2] * (1 - hue)];
       const y0 = row * bh + mTop;
       const y1 = row * bh + bh - 1;
+      // a few faces have spalled (frost blew the face off: rough, recessed, dark
+      // with a crumbly lit lip) and one is missing outright (a black hole)
+      const fate = p.r();
+      const missing = fate < 0.035;
+      const spalled = !missing && fate < 0.13;
+      const sx0 = x0 + Math.floor(p.r() * (x1 - x0) * 0.4);
+      const sx1 = x1 - Math.floor(p.r() * (x1 - x0) * 0.35);
       for (let y = y0; y < y1; y++)
         for (let x = x0; x < x1; x++) {
-          let c = scale(col, 0.88 + p.fbm(x, y, 16, 2, 11) * 0.24);
+          let c = scale(col, 0.84 + p.fbm(x, y, 16, 2, 11) * 0.32);
           if (y === y0) c = scale(c, 1.1); // lit top arris
           if (y === y1 - 1) c = scale(c, 0.85);
+          if (missing) {
+            c = scale(b, y === y1 - 1 ? 0.55 : 0.22 + p.r() * 0.08);
+          } else if (spalled && x >= sx0 && x < sx1) {
+            c = scale(mixc(col, [0.5, 0.36, 0.28], 0.4), 0.55 + p.r() * 0.3);
+            if (y === y0) c = scale(c, 0.6); // the shelf above casts into the pit
+            if (y === y1 - 1) c = scale(col, 1.05); // broken lip
+          }
           p.img.set(x, y, c);
         }
       // chipped arrises

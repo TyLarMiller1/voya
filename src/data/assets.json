@@ -45,8 +45,8 @@
         "pattern": "checker",
         "size": 64,
         "colors": [
-          "#857a5e",
-          "#252c33"
+          "#857b62",
+          "#3b463a"
         ]
       }
     },
@@ -146,7 +146,7 @@
           2.05,
           0.06
         ],
-        "color": "#3c4448"
+        "color": "#2a3032"
       }
     },
     "model.figure": {
@@ -156,7 +156,7 @@
       "placeholder": {
         "shape": "humanoid",
         "height": 1.85,
-        "color": "#1d1e21"
+        "color": "#0c0d0e"
       }
     },
     "model.tv": {
@@ -216,7 +216,8 @@
         "wave": "sawtooth",
         "freq": 60,
         "duration": 2,
-        "lowpass": 1000
+        "lowpass": 1000,
+        "highpass": 110
       }
     },
     "amb.rain.distant": {
@@ -229,6 +230,48 @@
         "duration": 8,
         "highpass": 300,
         "lowpass": 2500
+      }
+    },
+    "sfx.droplet": {
+      "type": "audio",
+      "bus": "sfx",
+      "src": null,
+      "placeholder": {
+        "kind": "tone",
+        "wave": "sine",
+        "freq": 2300,
+        "freqEnd": 1250,
+        "duration": 0.09,
+        "decay": 0.03,
+        "highpass": 700
+      }
+    },
+    "sfx.droplet.soft": {
+      "type": "audio",
+      "bus": "sfx",
+      "src": null,
+      "placeholder": {
+        "kind": "tone",
+        "wave": "sine",
+        "freq": 1500,
+        "freqEnd": 900,
+        "duration": 0.11,
+        "decay": 0.045,
+        "lowpass": 2600
+      }
+    },
+    "amb.gutter.trickle": {
+      "type": "audio",
+      "bus": "sfx",
+      "src": null,
+      "placeholder": {
+        "kind": "noise",
+        "duration": 2.6,
+        "highpass": 500,
+        "lowpass": 1900,
+        "decay": 1.4,
+        "lfoRate": 9,
+        "lfoDepth": 0.85
       }
     },
     "sfx.siren.distant": {
@@ -289,7 +332,7 @@
       "src": null,
       "placeholder": {
         "kind": "noise",
-        "duration": 2,
+        "duration": 6,
         "lowpass": 7000,
         "highpass": 1200
       }
@@ -325,6 +368,11 @@
       "src": null
     },
     "sfx.breath.winded": {
+      "type": "audio",
+      "bus": "sfx",
+      "src": null
+    },
+    "sfx.breath.hard": {
       "type": "audio",
       "bus": "sfx",
       "src": null

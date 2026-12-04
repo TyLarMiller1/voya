@@ -25,19 +25,86 @@
  * - If a pointer-lock request is refused (Chrome blocks re-locking for ~1 s
  *   after Esc), the next click on the canvas retries.
  * - No allocations per frame: getMove/getLook return reused objects.
+ *
+ * Settings (applied live through attachSettings): keyBindings (rebinding, see
+ * resolveKeyMap), runMode 'toggle' (a key press latches running, like L3 on a
+ * pad), padSensitivity (right stick only; the mouse uses `sensitivity`).
  */
-export type Action = 'run' | 'crouch' | 'interact' | 'phone' | 'suit' | 'pause' | 'objective';
+import type { BindableAction, SettingsData } from './Settings';
+import type { EventBus } from './EventBus';
+import type { GameEvents } from './events';
 
-const KEY_MAP: Record<string, Action> = {
-  ShiftLeft: 'run',
-  ShiftRight: 'run',
-  KeyC: 'crouch',
-  KeyE: 'interact',
-  KeyF: 'phone',
-  KeyQ: 'suit',
-  Escape: 'pause',
-  Tab: 'objective',
+export type Action = 'run' | 'crouch' | 'interact' | 'phone' | 'suit' | 'pause' | 'objective';
+/** What a keyboard key can do: an action, or one of the four movement directions. */
+export type KeyAction = Action | 'forward' | 'back' | 'left' | 'right';
+
+/**
+ * Default keys per bindable action (CLAUDE.md Controls). The first is the
+ * primary key, which a rebinding replaces; the rest are alternates (arrow
+ * keys, right Shift) that stay unless another binding claims them.
+ */
+export const DEFAULT_KEYS: Readonly<Record<BindableAction, readonly string[]>> = {
+  forward: ['KeyW', 'ArrowUp'],
+  back: ['KeyS', 'ArrowDown'],
+  left: ['KeyA', 'ArrowLeft'],
+  right: ['KeyD', 'ArrowRight'],
+  run: ['ShiftLeft', 'ShiftRight'],
+  crouch: ['KeyC'],
+  interact: ['KeyE'],
+  phone: ['KeyF'],
+  suit: ['KeyQ'],
+  objective: ['Tab'],
 };
+/** Keys that can't be rebound or taken: Esc always pauses, Tab always shows the objective. */
+export const FIXED_KEYS: Readonly<Record<string, Action>> = { Escape: 'pause', Tab: 'objective' };
+const BINDABLE: readonly BindableAction[] = ['forward', 'back', 'left', 'right', 'run', 'crouch', 'interact', 'phone', 'suit', 'objective'];
+
+/**
+ * Keyboard map (KeyboardEvent.code -> action) for a set of rebinding overrides.
+ * Pure, so it is unit-tested.
+ *  - An override replaces the action's primary key; its alternates stay.
+ *    (Tab is objective's primary and fixed: an objective override is added beside it.)
+ *  - The overriding key is taken from whatever had it by default.
+ *  - Escape and Tab can't be bound; empty/invalid codes are ignored.
+ *  - Two overrides on one key: the first in BINDABLE order keeps it, the other
+ *    falls back to its default primary (if that is still free).
+ */
+export function resolveKeyMap(bindings: Partial<Record<BindableAction, string>> | null | undefined): Record<string, KeyAction> {
+  const claimed = new Map<string, BindableAction>();
+  const primary = {} as Record<BindableAction, string | null>;
+  for (const a of BINDABLE) {
+    const code = bindings?.[a];
+    const ok = typeof code === 'string' && code.length > 0 && !(code in FIXED_KEYS) && !claimed.has(code);
+    if (ok) claimed.set(code, a);
+    primary[a] = ok ? code : null;
+  }
+  const map: Record<string, KeyAction> = {};
+  const give = (code: string, a: KeyAction): void => {
+    if (code in map || code in FIXED_KEYS) return;
+    const owner = claimed.get(code);
+    if (owner !== undefined && owner !== a) return; // an override took it
+    map[code] = a;
+  };
+  for (const a of BINDABLE) if (primary[a]) give(primary[a]!, a);
+  for (const a of BINDABLE) {
+    const keys = DEFAULT_KEYS[a];
+    for (let i = 0; i < keys.length; i++) {
+      if (i === 0 && primary[a] && a !== 'objective') continue; // replaced
+      give(keys[i], a);
+    }
+  }
+  for (const code in FIXED_KEYS) map[code] = FIXED_KEYS[code];
+  return map;
+}
+
+/** The key currently doing an action's job (the override, else the default primary): for prompts and menus. */
+export function primaryKey(bindings: Partial<Record<BindableAction, string>> | null | undefined, a: BindableAction): string {
+  const map = resolveKeyMap(bindings);
+  const want = bindings?.[a];
+  if (want && map[want] === a) return want;
+  for (const k of DEFAULT_KEYS[a]) if (map[k] === a) return k;
+  return DEFAULT_KEYS[a][0];
+}
 
 /** Keys whose browser default (focus change, scroll) must never fire in game. */
 const SWALLOW = new Set(['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
@@ -100,9 +167,18 @@ export class Input {
   /** Scales look (same). */
   lookScale = 1;
   lastDevice: 'kbm' | 'gamepad' = 'kbm';
+  /** 'toggle': a run key press latches running until she stops, crouches or is winded. */
+  runMode: 'hold' | 'toggle' = 'hold';
+  /** Right-stick look multiplier (the mouse uses the `sensitivity` passed to getLook). */
+  padSensitivity = 1;
 
+  private keyMap: Record<string, KeyAction> = resolveKeyMap(null);
   private keys = new Set<string>();
-  private kbDown = new Set<Action>();
+  private kbDown = new Set<KeyAction>();
+  private kbRunLatch = false;
+  /** Seconds the keyboard has had no movement held (drops the toggle-run latch). */
+  private kbIdle = 0;
+  private attached = false;
   private padDown = new Set<Action>();
   private padPrev = new Set<Action>();
   private pressed = new Set<Action>();
@@ -163,6 +239,42 @@ export class Input {
 
   get locked(): boolean {
     return this._locked;
+  }
+
+  /**
+   * Follow the player's settings: key bindings, run mode and pad sensitivity
+   * now and on every 'settings:changed' (live, also mid-hold). Idempotent.
+   */
+  attachSettings(settings: { get<K extends keyof SettingsData>(k: K): SettingsData[K] }, events: EventBus<GameEvents>): void {
+    if (this.attached) return;
+    this.attached = true;
+    const apply = (): void => {
+      this.setKeyBindings(settings.get('keyBindings'));
+      this.runMode = settings.get('runMode') === 'toggle' ? 'toggle' : 'hold';
+      if (this.runMode === 'hold') this.kbRunLatch = false;
+      const ps = Number(settings.get('padSensitivity'));
+      this.padSensitivity = Number.isFinite(ps) && ps > 0 ? ps : 1;
+    };
+    apply();
+    events.on('settings:changed', ({ key }) => {
+      if (key === 'keyBindings' || key === 'runMode' || key === 'padSensitivity') apply();
+    });
+  }
+
+  /** Replace the keyboard map (see resolveKeyMap). Keys held right now are re-read under the new map. */
+  setKeyBindings(bindings: Partial<Record<BindableAction, string>> | null | undefined): void {
+    this.keyMap = resolveKeyMap(bindings);
+    this.kbDown.clear();
+    for (const code of this.keys) {
+      const a = this.keyMap[code];
+      if (a) this.kbDown.add(a);
+    }
+  }
+
+  /** Drop a latched run (toggle mode or pad L3), e.g. when she is winded. */
+  cancelRun(): void {
+    this.kbRunLatch = false;
+    this.padRunLatch = false;
   }
 
   /** Magnitude of analogue movement this frame (0..1); 1 for keyboard. */
@@ -266,6 +378,11 @@ export class Input {
     // pad run latch
     if (this.pressed.has('run') && this.padDown.has('run')) this.padRunLatch = !this.padRunLatch;
     if (this.padMoveMag < STICK.runRelease || this.padDown.has('crouch')) this.padRunLatch = false;
+
+    // keyboard toggle-run latch: drops after ~0.4 s with no movement key (a quick W -> A change keeps it)
+    const kbMoving = this.kbDown.has('forward') || this.kbDown.has('back') || this.kbDown.has('left') || this.kbDown.has('right');
+    this.kbIdle = kbMoving ? 0 : this.kbIdle + dt;
+    if (this.kbRunLatch && (this.kbIdle > 0.4 || this.kbDown.has('crouch'))) this.kbRunLatch = false;
   }
 
   /** Call once at the end of each frame. */
@@ -285,10 +402,11 @@ export class Input {
     }
     let x = this.padMove.x;
     let y = this.padMove.y;
-    if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) x += 1;
-    if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) x -= 1;
-    if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) y += 1;
-    if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) y -= 1;
+    const kb = this.kbDown;
+    if (kb.has('right')) x += 1;
+    if (kb.has('left')) x -= 1;
+    if (kb.has('forward')) y += 1;
+    if (kb.has('back')) y -= 1;
     const len = Math.hypot(x, y);
     if (len > 1) {
       x /= len;
@@ -299,7 +417,10 @@ export class Input {
     return out;
   }
 
-  /** Look delta in radians for this frame (before invert-Y). dx = yaw right, dy = pitch down. Reused object. */
+  /**
+   * Look delta in radians for this frame (before invert-Y). dx = yaw right, dy = pitch down. Reused object.
+   * `sensitivity` scales the mouse; the right stick uses padSensitivity.
+   */
   getLook(dt: number, sensitivity: number): { readonly dx: number; readonly dy: number } {
     const out = this.lookOut;
     if (!this.lookEnabled) {
@@ -308,15 +429,19 @@ export class Input {
     }
     const mouseRad = MOUSE_RAD * sensitivity;
     const boost = 1 + (STICK.boost - 1) * this.lookBoost * this.lookBoost;
-    const yawRad = STICK.yawRate * boost * sensitivity * dt;
-    const pitchRad = STICK.pitchRate * sensitivity * dt;
+    const padSens = this.padSensitivity;
+    const yawRad = STICK.yawRate * boost * padSens * dt;
+    const pitchRad = STICK.pitchRate * padSens * dt;
     out.dx = (this.mouseDX * mouseRad + this.padLook.x * yawRad) * this.lookScale;
     out.dy = (this.mouseDY * mouseRad + this.padLook.y * pitchRad) * this.lookScale;
     return out;
   }
 
   isDown(a: Action): boolean {
-    if (a === 'run' && this.padRunLatch) return true;
+    if (a === 'run') {
+      if (this.padRunLatch) return true;
+      if (this.runMode === 'toggle') return this.kbRunLatch;
+    }
     return this.kbDown.has(a) || this.padDown.has(a);
   }
 
@@ -334,6 +459,7 @@ export class Input {
     this.keys.clear();
     this.kbDown.clear();
     this.padRunLatch = false;
+    this.kbRunLatch = false;
     this.mouseDX = this.mouseDY = 0;
   };
 
@@ -348,10 +474,15 @@ export class Input {
     if (e.metaKey && e.code !== 'MetaLeft' && e.code !== 'MetaRight') return;
     this.keys.add(e.code);
     this.rawPressed.add(e.code);
-    const a = KEY_MAP[e.code];
+    const a = this.keyMap[e.code];
     if (a) {
       this.kbDown.add(a);
-      this.pressed.add(a);
+      if (a !== 'forward' && a !== 'back' && a !== 'left' && a !== 'right') this.pressed.add(a);
+      if (a === 'run' && this.runMode === 'toggle') {
+        this.kbRunLatch = !this.kbRunLatch;
+        this.kbIdle = 0; // Shift then W: a moment's grace to start moving
+      }
+      if (a === 'crouch') this.kbRunLatch = false;
     }
   };
 
@@ -362,9 +493,9 @@ export class Input {
       this.releaseAll();
       return;
     }
-    const a = KEY_MAP[e.code];
+    const a = this.keyMap[e.code];
     if (!a) return;
-    for (const k in KEY_MAP) if (KEY_MAP[k] === a && this.keys.has(k)) return;
+    for (const k of this.keys) if (this.keyMap[k] === a) return; // another key for it is still held
     this.kbDown.delete(a);
   };
 }

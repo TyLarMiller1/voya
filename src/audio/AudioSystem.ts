@@ -3,7 +3,7 @@ import type { Bus, Surface } from '../data/schema';
 import type { GameContext } from '../core/Game';
 import type { System } from '../core/types';
 import { INHALE_FRACTION } from '../player/PlayerController';
-import { createRoomTone, makeEdgeTick, makeFootstepBank, makeNoiseBuffer, rng, scheduleBreath, SURFACES, type FootstepBank, type RoomTone } from './placeholderAudio';
+import { createRoomTone, createWadeDrag, makeEdgeTick, makeFootstepBank, makeNoiseBuffer, makeReverbIR, rng, scheduleBreath, SURFACES, type FootstepBank, type RoomTone, type WadeDrag } from './placeholderAudio';
 
 export interface PlayOptions {
   bus?: Bus;
@@ -22,6 +22,21 @@ export interface PlayOptions {
   noCaption?: boolean;
   /** Fade in over this many seconds. */
   fadeIn?: number;
+  /**
+   * Reverb send level 0..1 (energy of the tail = send^2 x the dry sound's at
+   * wet 1). Default per bus: sfx 0.3, voice 0.1, music 0; phone sounds 0.
+   */
+  reverb?: number;
+  /** Start this many seconds into the buffer (wrapped for loops): random start points keep loops from phasing. */
+  offset?: number;
+}
+
+/** Room reverb: tail length and return level. */
+export interface ReverbParams {
+  /** Seconds for the tail to fall 60 dB. */
+  rt60: number;
+  /** Return level (1 = sends as calibrated; 0 = dry). */
+  wet: number;
 }
 
 export interface AudioHandle {
@@ -30,11 +45,14 @@ export interface AudioHandle {
   setVolume(v: number, fadeSec?: number): void;
   /** Move a 3D sound (no-op for 2D sounds). */
   setPosition(p: THREE.Vector3): void;
+  /** Ramp the playback rate (pitch and speed), e.g. static whining up as something nears. */
+  setRate(rate: number, fadeSec?: number): void;
+  /** Duration of one pass at the starting rate. */
   readonly duration: number;
   readonly ended: Promise<void>;
 }
 
-const NULL_HANDLE: AudioHandle = { stop() {}, setVolume() {}, setPosition() {}, duration: 0, ended: Promise.resolve() };
+const NULL_HANDLE: AudioHandle = { stop() {}, setVolume() {}, setPosition() {}, setRate() {}, duration: 0, ended: Promise.resolve() };
 
 /** Asset ids that, when present in assets.json with a real file, replace the procedural sounds. */
 export const AUDIO_IDS = {
@@ -44,6 +62,8 @@ export const AUDIO_IDS = {
   roomTone: 'amb.roomtone',
   /** Caption id (subtitles.json) shown when Leah runs out of breath: the stamina cue is audio-only. */
   windedCaption: 'sfx.breath.winded',
+  /** Caption id shown when her breathing gets heavy (intensity passes BREATH_HARD_AT). */
+  hardBreathCaption: 'sfx.breath.hard',
 } as const;
 
 /** Numbered variants a real footstep set may add: sfx.footstep.wood, sfx.footstep.wood.2 ... .8 */
@@ -53,8 +73,25 @@ const MAX_STEP_VARIANTS = 8;
 const ROOM_TONE_GAIN = 1;
 /** Footstep gain at intensity 1 (a run on concrete). */
 const STEP_GAIN = 0.65;
-/** Breath gain at intensity 1, before the effects volume. */
-const BREATH_GAIN = 0.75;
+/** Breath gain at intensity 1, before the effects volume. (0.75 -> 0.95 in round 3: early run breaths were masked.) */
+const BREATH_GAIN = 0.95;
+/** Breath intensity at which "[Leah breathes hard]" is captioned (re-armed below BREATH_HARD_REARM). */
+const BREATH_HARD_AT = 0.65;
+const BREATH_HARD_REARM = 0.45;
+/** Default room: a mid-sized concrete interior. */
+export const DEFAULT_REVERB: Readonly<ReverbParams> = { rt60: 0.9, wet: 1 };
+/** Tails generated up front, so setReverb() to any of these never stalls a frame. */
+const PREBUILT_RT60 = [0.6, 0.9, 1.6];
+/** Reverb pre-delay, seconds (the gap before the first reflection). */
+const REVERB_PREDELAY = 0.012;
+/** Default reverb sends per bus (play() option `reverb` overrides). */
+const BUS_SEND: Record<Bus, number> = { sfx: 0.3, voice: 0.1, music: 0 };
+/** Footsteps' reverb send by default; scenes raise it in big hard rooms (setFootstepReverb). */
+const STEP_SEND = 0.18;
+/** Breath is "inside the head": only a whisper of the room. */
+const BREATH_SEND = 0.05;
+/** Wading drag: speed through water (m/s) at which the drag is at full level (a wading walk is ~1 m/s). */
+const WADE_SPEED_FULL = 1.6;
 /** Wet soles: seconds after leaving water that steps still carry a little water. */
 const WET_SOLES_SEC = 6;
 /** Level of the water layer under dry steps, relative to the step. */
@@ -62,9 +99,21 @@ const WET_SOLES_GAIN = 0.2;
 /** The long "you can run again" exhale when Leah stops being winded. */
 const RECOVERY_BREATH = { duration: 1.3, intensity: 0.45 };
 
+interface ReverbRoom {
+  conv: ConvolverNode;
+  gain: GainNode;
+  /** reverbIn feeds it (only while active or fading out). */
+  connected: boolean;
+  /** Audio time after which a faded-out room is unhooked. */
+  idleAt: number;
+}
+
+const roomKey = (rt60: number): number => Math.round(Math.min(4, Math.max(0.1, rt60)) * 20) / 20;
+
 interface Voice {
   bus: Bus;
   src: AudioBufferSourceNode;
+  send: GainNode | null;
   gain: GainNode;
   panner: PannerNode | null;
   air: BiquadFilterNode | null;
@@ -75,7 +124,9 @@ interface Voice {
  * WebAudio graph:
  *
  *   source -> (air lowpass -> HRTF panner) -> (phone chain) -> voice gain
- *          -> bus fade (ducks, stopBus) -> bus volume (settings) -> master -> limiter -> out
+ *          -> bus fade (ducks, stopBus) -> bus volume (settings) -> master -> pause -> limiter -> out
+ *   voice gain -> send -> wet fade -> wet volume (mirror the bus's, per bus)
+ *          -> 12 ms pre-delay -> convolver A|B (crossfaded by setReverb) -> wet return -> master
  *
  * Fades and ducks are scheduled on the audio clock (no setTimeout, no node
  * swapping), and settings volumes live on their own gain so a duck never
@@ -89,7 +140,11 @@ interface Voice {
  *    a double footfall on landing;
  *  - breathing: inhale/exhale synthesised in time with PlayerController.breath,
  *    louder and faster as stamina falls; silent when calm;
+ *  - wading: a looping drag bed under water steps, following speed and stride;
  *  - room tone: a barely-there bed, cut with setRoomTone(0) for real silence.
+ *
+ * Pause is owned by Game (menu, hidden tab, lost context all go through
+ * pause()/resume()); this class does not watch the tab itself.
  */
 export class AudioSystem implements System {
   readonly ctx: AudioContext;
@@ -97,11 +152,26 @@ export class AudioSystem implements System {
   /** Between master and limiter: pause() fades it out before suspending the context (click-free). */
   private pauseGain: GainNode;
   private pausedByGame = false;
-  private pausedByHidden = false;
   private pauseToken = 0;
   private limiter: DynamicsCompressorNode;
   private busVol: Record<Bus, GainNode>;
   private busFade: Record<Bus, GainNode>;
+  /** Reverb sends land here, per bus: copies of busFade/busVol, automated in step with them. */
+  private wetFade: Record<Bus, GainNode>;
+  private wetVol: Record<Bus, GainNode>;
+  private reverbIn: DelayNode;
+  /**
+   * One convolver per tail length, keyed by rt60 rounded to 50 ms, its IR set
+   * once (setting a ConvolverNode's buffer costs ~15 ms of main thread, so a
+   * room change never does it: it crossfades between ready rooms).
+   */
+  private rooms = new Map<number, ReverbRoom>();
+  private activeRoom: ReverbRoom;
+  private reverbReturn: GainNode;
+  private reverbNow: ReverbParams = { ...DEFAULT_REVERB };
+  private stepSend: GainNode;
+  private wade: WadeDrag | null = null;
+  private wadeLevel = 0;
   private voices = new Set<Voice>();
   private positional: Voice[] = [];
   private ctx_!: GameContext;
@@ -115,6 +185,7 @@ export class AudioSystem implements System {
   private breathOut: GainNode;
   private lastBreathPhase = 0;
   private wasWinded = false;
+  private hardBreathArmed = true;
   /** No regular breaths before this audio time (the recovery exhale is playing). */
   private breathHoldUntil = 0;
   private room: RoomTone | null = null;
@@ -144,24 +215,46 @@ export class AudioSystem implements System {
     const mk = () => this.ctx.createGain();
     this.busVol = { music: mk(), voice: mk(), sfx: mk() };
     this.busFade = { music: mk(), voice: mk(), sfx: mk() };
+    this.wetFade = { music: mk(), voice: mk(), sfx: mk() };
+    this.wetVol = { music: mk(), voice: mk(), sfx: mk() };
+    // reverb: one shared room. Pre-delay, then two convolvers so a change of room crossfades.
+    this.reverbIn = this.ctx.createDelay(0.1);
+    this.reverbIn.delayTime.value = REVERB_PREDELAY;
+    this.reverbReturn = mk();
+    this.reverbReturn.gain.value = DEFAULT_REVERB.wet;
+    this.reverbReturn.connect(this.master);
+    this.activeRoom = this.roomFor(DEFAULT_REVERB.rt60);
+    this.activeRoom.gain.gain.value = 1;
+    this.reverbIn.connect(this.activeRoom.conv);
+    this.activeRoom.connected = true;
+    // the other prebuilt rooms, one per macrotask after boot (no long task)
+    const later = PREBUILT_RT60.filter((r) => !this.rooms.has(roomKey(r)));
+    const next = (): void => {
+      const r = later.shift();
+      if (r === undefined) return;
+      this.roomFor(r);
+      setTimeout(next, 0);
+    };
+    setTimeout(next, 0);
     for (const b of ['music', 'voice', 'sfx'] as Bus[]) {
       this.busFade[b].connect(this.busVol[b]);
       this.busVol[b].connect(this.master);
+      this.wetFade[b].connect(this.wetVol[b]);
+      this.wetVol[b].connect(this.reverbIn);
     }
+    this.stepSend = mk();
+    this.stepSend.gain.value = STEP_SEND;
+    this.stepSend.connect(this.wetFade.sfx);
     this.steps = makeFootstepBank(this.ctx, 8);
     this.breathNoise = makeNoiseBuffer(this.ctx, 3, 'white', 7);
-    // breath sits "inside the head": a touch of low-pass warmth, centred
+    // breath sits "inside the head": a touch of low-pass warmth, centred, nearly dry
     this.breathOut = this.ctx.createGain();
     this.breathOut.gain.value = BREATH_GAIN;
     this.breathOut.connect(this.busFade.sfx);
+    const breathSend = mk();
+    breathSend.gain.value = BREATH_SEND;
+    this.breathOut.connect(breathSend).connect(this.wetFade.sfx);
     this.edgeTick = makeEdgeTick(this.ctx);
-    // a hidden tab never keeps playing
-    if (typeof document !== 'undefined') {
-      document.addEventListener('visibilitychange', () => {
-        this.pausedByHidden = document.hidden;
-        this.applyPause();
-      });
-    }
   }
 
   init(ctx: GameContext): void {
@@ -175,6 +268,11 @@ export class AudioSystem implements System {
     ctx.events.on('scene:enter', () => {
       this.captionedThisScene.clear();
       this.setRoomTone(1, 2.5);
+    });
+    // a new scene starts in the default room (scenes set theirs in enter(), which comes after this)
+    ctx.events.on('scene:exit', () => {
+      this.setReverb(DEFAULT_REVERB, 0.3);
+      this.setFootstepReverb(STEP_SEND, 0.3);
     });
     // Optional real files: load them if the manifest lists them (missing ids are fine).
     const optional: string[] = [AUDIO_IDS.breathIn, AUDIO_IDS.breathOut, AUDIO_IDS.roomTone];
@@ -192,9 +290,11 @@ export class AudioSystem implements System {
       else g.gain.setTargetAtTime(v, this.ctx.currentTime, 0.03); // no zipper noise while dragging a slider
     };
     set(this.master, s.get('master'));
-    set(this.busVol.music, s.get('music'));
-    set(this.busVol.voice, s.get('voice'));
-    set(this.busVol.sfx, s.get('effects'));
+    const vol: Record<Bus, number> = { music: s.get('music'), voice: s.get('voice'), sfx: s.get('effects') };
+    for (const b of ['music', 'voice', 'sfx'] as Bus[]) {
+      set(this.busVol[b], vol[b]);
+      set(this.wetVol[b], vol[b]);
+    }
   }
 
   /** Browsers only allow audio after a user gesture. (Never overrides pause().) */
@@ -208,22 +308,22 @@ export class AudioSystem implements System {
   /**
    * Freeze all audio (pause menu): a 40 ms fade, then the AudioContext is
    * suspended, so every sound, loop and scheduled breath stops exactly where
-   * it is and carries on from there on resume(). The same happens on its own
-   * while the tab is hidden.
+   * it is and carries on from there on resume(). Game calls this for the pause
+   * menu, a hidden tab and a lost GL context alike (it owns those reasons).
    */
   pause(): void {
     this.pausedByGame = true;
     this.applyPause();
   }
 
-  /** Undo pause(): resume the context and fade back in (stays silent while the tab is hidden). */
+  /** Undo pause(): resume the context and fade back in. */
   resume(): void {
     this.pausedByGame = false;
     this.applyPause();
   }
 
   get isPaused(): boolean {
-    return this.pausedByGame || this.pausedByHidden;
+    return this.pausedByGame;
   }
 
   private applyPause(): void {
@@ -248,7 +348,8 @@ export class AudioSystem implements System {
 
   update(_dt: number, ctx: GameContext): void {
     const l = this.ctx.listener;
-    const cam = ctx.player.camera;
+    // the camera we are seeing through: a cutscene's third-person shot pans from there, not from Leah
+    const cam = ctx.activeCamera ?? ctx.player.camera;
     cam.updateMatrixWorld();
     const p = cam.getWorldPosition(_v);
     const f = cam.getWorldDirection(_f);
@@ -282,7 +383,22 @@ export class AudioSystem implements System {
       v.air!.frequency.setTargetAtTime(Math.max(650, 18000 * Math.exp(-d / 7)), now, 0.08);
     }
 
-    if (ctx.state === 'playing' || ctx.state === 'cutscene') this.updateBreathing(ctx);
+    // rooms that finished fading out: unhook them so their convolvers idle
+    for (const room of this.rooms.values()) {
+      if (room.connected && room !== this.activeRoom && now >= room.idleAt) {
+        room.connected = false;
+        try {
+          this.reverbIn.disconnect(room.conv);
+        } catch {
+          /* not connected */
+        }
+      }
+    }
+
+    if (ctx.state === 'playing' || ctx.state === 'cutscene') {
+      this.updateBreathing(ctx);
+      this.updateWade(ctx);
+    }
   }
 
   // ------------------------------------------------------------------ playback
@@ -334,8 +450,16 @@ export class AudioSystem implements System {
     if (o.phone) node = this.phoneChain(node);
     node.connect(gain);
     gain.connect(dest ?? this.busFade[bus]);
+    // reverb send (post voice gain, so fades and stop() take the send with them; the tail rings on)
+    const sendLevel = dest ? 0 : (o.reverb ?? (o.phone ? 0 : BUS_SEND[bus]));
+    let send: GainNode | null = null;
+    if (sendLevel > 0) {
+      send = c.createGain();
+      send.gain.value = sendLevel;
+      gain.connect(send).connect(this.wetFade[bus]);
+    }
 
-    const voice: Voice = { bus, src, gain, panner, air, stopped: false };
+    const voice: Voice = { bus, src, send, gain, panner, air, stopped: false };
     this.voices.add(voice);
     if (panner) this.positional.push(voice);
 
@@ -345,9 +469,13 @@ export class AudioSystem implements System {
       voice.stopped = true;
       this.voices.delete(voice);
       gain.disconnect();
+      send?.disconnect();
       resolve();
     };
-    src.start();
+    let offset = Math.max(0, o.offset ?? 0);
+    if (loop) offset %= buf.duration;
+    else if (offset >= buf.duration) offset = Math.max(0, buf.duration - 0.001);
+    src.start(t0, offset);
     const rate = o.rate ?? 1;
     return {
       duration: buf.duration / rate,
@@ -363,6 +491,10 @@ export class AudioSystem implements System {
         panner.positionX.value = p.x;
         panner.positionY.value = p.y;
         panner.positionZ.value = p.z;
+      },
+      setRate: (r: number, fadeSec = 0.1) => {
+        if (voice.stopped || !(r > 0)) return;
+        ramp(src.playbackRate, r, c.currentTime, Math.max(0.01, fadeSec));
       },
     };
   }
@@ -424,7 +556,70 @@ export class AudioSystem implements System {
    * sounds, e.g. "static cuts out to silence" scares: fadeBus('sfx', 0, 0.05).
    */
   fadeBus(bus: Bus, level: number, fadeSec = 0.5): void {
-    ramp(this.busFade[bus].gain, level, this.ctx.currentTime, Math.max(0.01, fadeSec));
+    const t = this.ctx.currentTime;
+    const f = Math.max(0.01, fadeSec);
+    ramp(this.busFade[bus].gain, level, t, f);
+    // the bus's reverb sends duck with it (tails already in the room ring out)
+    ramp(this.wetFade[bus].gain, level, t, f);
+  }
+
+  // ------------------------------------------------------------------ reverb
+
+  /**
+   * Change the room: crossfade to a tail of `rt60` seconds and set the return
+   * level `wet` (0 dry .. 1 as calibrated; >1 for a washy space). 0.6, 0.9 and
+   * 1.6 s are prebuilt (free to switch); any other length (rounded to 50 ms) is
+   * built on first use, a one-off ~20-40 ms stall, and kept: call it once while
+   * the scene loads (e.g. in enter()) rather than mid-action.
+   * Every scene starts in DEFAULT_REVERB (0.9 s, wet 1).
+   */
+  setReverb(p: { rt60: number; wet: number }, fadeSec = 1): void {
+    const c = this.ctx;
+    const t = c.currentTime;
+    const f = Math.max(0.02, fadeSec);
+    const rt60 = Math.min(4, Math.max(0.1, p.rt60));
+    if (Number.isFinite(p.wet)) ramp(this.reverbReturn.gain, Math.max(0, p.wet), t, f);
+    if (!Number.isFinite(rt60)) return;
+    this.reverbNow = { rt60, wet: Math.max(0, p.wet) };
+    const room = this.roomFor(rt60);
+    if (room === this.activeRoom) return;
+    if (!room.connected) {
+      this.reverbIn.connect(room.conv);
+      room.connected = true;
+    }
+    ramp(room.gain.gain, 1, t, f);
+    room.idleAt = Infinity;
+    // the old room fades out (its tail keeps ringing through the fade), then is unhooked
+    ramp(this.activeRoom.gain.gain, 0, t, f);
+    this.activeRoom.idleAt = t + f + 0.05;
+    this.activeRoom = room;
+  }
+
+  /** The room set by setReverb (copy). */
+  get reverb(): ReverbParams {
+    return { ...this.reverbNow };
+  }
+
+  /** Footsteps' reverb send (default 0.18): raise it in a big hard space (a stairwell, a depot). */
+  setFootstepReverb(send: number, fadeSec = 0.5): void {
+    ramp(this.stepSend.gain, Math.max(0, send), this.ctx.currentTime, Math.max(0.01, fadeSec));
+  }
+
+  /** The room (convolver + fade gain) for a tail length, built once with a unit-energy IR. */
+  private roomFor(rt60: number): ReverbRoom {
+    const key = roomKey(rt60);
+    let room = this.rooms.get(key);
+    if (!room) {
+      const conv = this.ctx.createConvolver();
+      conv.normalize = false; // the IRs are unit-energy already: sends are calibrated
+      conv.buffer = makeReverbIR(this.ctx, { rt60: key });
+      const gain = this.ctx.createGain();
+      gain.gain.value = 0;
+      conv.connect(gain).connect(this.reverbReturn);
+      room = { conv, gain, connected: false, idleAt: Infinity };
+      this.rooms.set(key, room);
+    }
+    return room;
   }
 
   // ------------------------------------------------------------------ room tone
@@ -484,6 +679,7 @@ export class AudioSystem implements System {
       const sp = c.createStereoPanner();
       sp.pan.value = pan;
       src.connect(lp).connect(gn).connect(sp).connect(this.busFade.sfx);
+      sp.connect(this.stepSend);
       src.onended = () => sp.disconnect();
       src.start(when);
     };
@@ -506,6 +702,7 @@ export class AudioSystem implements System {
       const gn = c.createGain();
       gn.gain.value = STEP_GAIN * 0.5 * (0.8 + this.rand() * 0.4);
       src.connect(gn).connect(this.busFade.sfx);
+      gn.connect(this.stepSend);
       src.onended = () => gn.disconnect();
       src.start(t + 0.006);
     }
@@ -536,6 +733,32 @@ export class AudioSystem implements System {
     return k;
   }
 
+  // ------------------------------------------------------------------ wading
+
+  /**
+   * Under the water steps: a looping drag whose level follows Leah's speed
+   * through the water and swells mid-stride (legs pushing through), built the
+   * first time she wades and parked at silence afterwards.
+   */
+  private updateWade(ctx: GameContext): void {
+    const p = ctx.player;
+    const inWater = p.state.surface === 'water' && p.state.grounded;
+    const v = p.velocity;
+    const speed = Math.hypot(v.x, v.z);
+    const target = inWater ? Math.min(1, speed / WADE_SPEED_FULL) : 0;
+    if (!this.wade) {
+      if (target <= 0.01) return;
+      this.wade = createWadeDrag(this.ctx);
+      this.wade.output.connect(this.busFade.sfx);
+      this.wade.output.connect(this.stepSend);
+    }
+    if (target <= 0.001 && this.wadeLevel <= 0.001) return;
+    this.wadeLevel = target;
+    // mid-stride = between footfalls: |sin| of the gait phase peaks halfway through each step
+    const surge = Math.abs(Math.sin(p.gaitPhase));
+    this.wade.set(target, surge, this.ctx.currentTime);
+  }
+
   // ------------------------------------------------------------------ breathing
 
   /** Follows PlayerController.breath: an inhale at each cycle start, an exhale at INHALE_FRACTION. */
@@ -555,6 +778,12 @@ export class AudioSystem implements System {
       this.breathHoldUntil = t + RECOVERY_BREATH.duration * 0.85;
     }
     this.wasWinded = winded;
+
+    // heavy breathing is captioned once per rise (deaf players also get the screen darkening)
+    if (this.hardBreathArmed && b.intensity >= BREATH_HARD_AT && !winded) {
+      this.hardBreathArmed = false;
+      this.caption(AUDIO_IDS.hardBreathCaption);
+    } else if (!this.hardBreathArmed && b.intensity < BREATH_HARD_REARM) this.hardBreathArmed = true;
 
     if (b.intensity < 0.05) return; // calm: no audible breath. Silence is a tool.
     if (this.ctx.currentTime < this.breathHoldUntil) return;
