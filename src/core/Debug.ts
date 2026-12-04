@@ -26,18 +26,15 @@ export class Debug {
   constructor(private ctx: GameContext) {
     this.enabled = new URLSearchParams(location.search).has('debug');
     this.el = ctx.hud.layer('debug');
-    // Count both render passes of a frame (scene + post); Debug resets the counters itself.
-    ctx.renderer.webgl.info.autoReset = false;
   }
 
   update(dt: number, fps: number): void {
     const ctx = this.ctx;
     const inp = ctx.input;
-    const info = ctx.renderer.webgl.info;
-    // Frame totals minus the fullscreen post pass (1 call, 1 triangle).
-    this.calls = Math.max(0, info.render.calls - 1);
-    this.tris = Math.max(0, info.render.triangles - 1);
-    info.reset();
+    // PS1Renderer captures the scene pass alone (it resets the counters each frame).
+    const info = ctx.renderer.info;
+    this.calls = info.drawCalls;
+    this.tris = info.triangles;
 
     if (inp.keyPressedRaw('Backquote')) this.enabled = !this.enabled;
     if (this.enabled && inp.keyPressedRaw('BracketLeft')) ctx.settings.set('ps1Strength', Math.max(0, +(ctx.settings.get('ps1Strength') - 0.25).toFixed(2)));
