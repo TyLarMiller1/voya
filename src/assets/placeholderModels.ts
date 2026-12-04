@@ -300,13 +300,15 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   const s = height / 1.85;
   // cloth gets a small woven-noise texture so it is not flat greybox
   const cloth = createPS1Material({ color: '#ffffff', vertexColors: true, map: clothTexture() });
-  const coat = shade(coatHex, 1.25);
-  const coatDark = shade(coatHex, 0.9);
-  const coatEdge = shade(coatHex, 0.65);
-  const trousers = shade(coatHex, 1.0, -0.05);
+  // near-black cloth: the coat must stay darker than the wet floor and walls
+  // behind it, so the figure cuts out as a silhouette instead of dissolving
+  const coat = shade(coatHex, 1.0);
+  const coatDark = shade(coatHex, 0.82);
+  const coatEdge = shade(coatHex, 0.55);
+  const trousers = shade(coatHex, 0.9, -0.05);
   const shoe = new THREE.Color('#0b0a0a');
-  const skin = new THREE.Color('#2b2926'); // gloved / stockinged: no pale flesh anywhere
-  const plastic = new THREE.Color('#6f685a'); // nicotine-beige rig housing, grimed
+  const skin = new THREE.Color('#161616'); // gloved / stockinged: no pale flesh anywhere
+  const plastic = new THREE.Color('#4c473d'); // nicotine-beige rig housing, grimed
   const plasticDark = new THREE.Color('#221f1c');
   const strap = new THREE.Color('#141210');
   const tape = new THREE.Color('#6a6b66');
@@ -384,14 +386,15 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   const backScreen = new THREE.Mesh(screenPlane(0.3 * s, 0.22 * s, 0.5, 0.5, 1, 1), createStaticMaterial('#dfe6e2', 1.1));
   backScreen.position.set(0, 1.2 * s, (bz - 0.0655) * s);
   backScreen.rotation.y = Math.PI;
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.78 * s, 0.62 * s), createGlowMaterial('#bcd0d0', 0.25));
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.6 * s, 0.48 * s), createGlowMaterial('#bcd0d0', 0.12));
   halo.position.set(0, 1.17 * s, (cz + 0.108) * s);
   halo.renderOrder = 2;
   halo.name = 'halo';
   root.add(chest, backScreen, halo);
 
   // faceless head on its own pivot (scenes may twitch it): a dark stocking hood
-  // pulled tight, the face a flat blank plane under a faint brow ridge
+  // pulled tight, the face a flat blank plane. No brow, no features: in profile
+  // it is just a smooth dark egg on a long neck.
   const head = new THREE.Group();
   head.name = 'head';
   head.position.set(0, 1.66 * s, 0.025 * s);
@@ -409,15 +412,14 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   }
   skull.computeVertexNormals();
   hb.add(skull, skin, 0, 0.12 * s, 0.0, 0, 0, 0, 0.11 * s, 0.125 * s, 0.12 * s);
-  // brow ridge: a soft shelf that throws the blank face into shadow
-  hb.box(0.17 * s, 0.03 * s, 0.05 * s, 0, 0.155 * s, 0.085 * s, shade('#2b2926', 1.1), -0.25);
   // the hood gathered at the neck, a darker knot of cloth
-  hb.add(new THREE.CylinderGeometry(0.085 * s, 0.07 * s, 0.06 * s, 7), shade('#2b2926', 0.6), 0, 0.01 * s, -0.01 * s);
+  hb.add(new THREE.CylinderGeometry(0.085 * s, 0.07 * s, 0.06 * s, 7), shade('#161616', 0.6), 0, 0.01 * s, -0.01 * s);
   const headMesh = hb.build(cloth, 0.25 * s, 0.7);
   head.add(headMesh);
-  // the blank face: cloth stretched flat, lit from below by the chest screen's
-  // cold glow (an emissive gradient that flickers with the static). No features.
-  const face = new THREE.Mesh(new THREE.CircleGeometry(1, 10), createUnderglowMaterial('#1e1d1c', '#3a4446', 0.8));
+  // the blank face: cloth stretched flat, a barely-there darker plane, caught
+  // only at the chin by the chest screen's cold glow (an emissive gradient that
+  // flickers with the static). Never brighter than the coat. No features.
+  const face = new THREE.Mesh(new THREE.CircleGeometry(1, 10), createUnderglowMaterial('#141a1b', '#141a1b', 0.28, coat));
   face.scale.set(0.064 * s, 0.086 * s, 1);
   face.position.set(0, 0.105 * s, 0.086 * s);
   face.rotation.x = -0.12;
@@ -436,12 +438,18 @@ let underTex: THREE.DataTexture | null = null;
  * Lambert material with a faint emissive that is strongest at the bottom of its
  * UVs: a surface lit from below by a screen. Flickers with the shared static.
  */
-function createUnderglowMaterial(color: THREE.ColorRepresentation, glow: THREE.ColorRepresentation, gain: number): THREE.MeshLambertMaterial {
+function createUnderglowMaterial(
+  color: THREE.ColorRepresentation,
+  glow: THREE.ColorRepresentation,
+  gain: number,
+  ceiling?: THREE.Color,
+): THREE.MeshLambertMaterial {
   if (!underTex) {
     const H = 16;
     const d = new Uint8Array(4 * H * 4);
     for (let y = 0; y < H; y++) {
-      const v = Math.round(255 * Math.pow(1 - y / (H - 1), 1.6) * 0.9 + 255 * 0.1);
+      // only the bottom third (the chin) catches the screen; the rest is dead cloth
+      const v = Math.round(255 * Math.pow(Math.max(0, 1 - y / (H * 0.4)), 2.2));
       for (let x = 0; x < 4; x++) {
         const i = (y * 4 + x) * 4;
         d[i] = d[i + 1] = d[i + 2] = v;
@@ -454,7 +462,18 @@ function createUnderglowMaterial(color: THREE.ColorRepresentation, glow: THREE.C
     underTex.generateMipmaps = false;
     underTex.needsUpdate = true;
   }
-  const m = createPS1Material({ color, emissive: glow });
+  const base = new THREE.Color(color);
+  const em = new THREE.Color(glow);
+  if (ceiling) {
+    // clamp: the peak glow (static flicker tops out ~1.07x) and the albedo may
+    // never exceed the cloth around it, so the face can never read as a light
+    const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+    const cap = Math.max(1e-4, lum(ceiling));
+    const glowPeak = lum(em) * gain * 1.07;
+    if (glowPeak > cap) em.multiplyScalar(cap / glowPeak);
+    if (lum(base) > cap * 1.2) base.multiplyScalar((cap * 1.2) / lum(base));
+  }
+  const m = createPS1Material({ color: base, emissive: em });
   m.emissiveMap = underTex;
   m.emissiveIntensity = gain;
   m.userData.staticGain = gain;
@@ -551,8 +570,8 @@ function buildDoor(b: Builder, size: [number, number, number], hex: string): voi
     b.box(w * 0.7, h * 0.34, 0.016, 0, h * 0.27, z, panel);
     b.box(w * 0.7, h * 0.17, 0.016, 0, h * 0.53, z, panel);
     b.box(w * 0.94, 0.22, 0.012, 0, 0.12, sz * (d / 2 + 0.006), metal); // kick plate
-    // wired-glass window: black pane, wire cross
-    b.box(0.3, 0.36, 0.016, 0, h * 0.8, z, '#0b0e10');
+    // wired-glass window: black pane set back into the door (a scene may light it), wire cross
+    b.box(0.3, 0.36, 0.004, 0, h * 0.8, sz * (d / 2 + 0.003), '#0b0e10');
     b.box(0.3, 0.012, 0.02, 0, h * 0.8, z, '#5a5a52');
     b.box(0.012, 0.36, 0.02, 0, h * 0.8, z, '#5a5a52');
     b.box(0.34, 0.03, 0.02, 0, h * 0.8 + 0.195, z, body);
@@ -561,10 +580,25 @@ function buildDoor(b: Builder, size: [number, number, number], hex: string): voi
     b.box(0.05, 0.2, 0.012, w / 2 - 0.09, 1.0, sz * (d / 2 + 0.006), brass);
     b.box(0.14, 0.025, 0.03, w / 2 - 0.13, 1.05, sz * (d / 2 + 0.025), brass);
   }
+  // front face wear (+z): a black hand-smear round the lever, boot scuffs and
+  // bright scratches on the kick plate, a grey bloom of damp along the bottom
+  const fz = d / 2 + 0.024; // just proud of the panels
+  b.box(0.2, 0.26, 0.002, w / 2 - 0.13, 1.03, fz - 0.005, shade(hex, 0.55));
+  const scuffs: [number, number, number, number][] = [
+    [-0.22, 0.09, 0.16, 0.05], [0.05, 0.16, 0.22, 0.04], [0.24, 0.06, 0.12, 0.06], [-0.05, 0.05, 0.09, 0.03],
+  ];
+  for (const [x, y, sw, sh] of scuffs) b.box(sw, sh, 0.002, x, y, d / 2 + 0.016, '#202120', 0, 0, (x * 7) % 0.3);
+  for (const [x, y, a] of [[-0.12, 0.14, 0.2], [0.15, 0.09, -0.12], [0.0, 0.19, 0.05]] as const) b.box(0.14, 0.006, 0.002, x, y, d / 2 + 0.0175, '#7a7a70', 0, 0, a);
+  b.box(w * 0.98, 0.1, 0.002, 0, 0.26, fz - 0.007, shade(hex, 0.7, -0.05));
   // hasp across the gap and a fat padlock: this door is not opening
   b.box(0.16, 0.05, 0.012, w / 2 + 0.03, 1.32, d / 2 + 0.012, metal);
-  b.box(0.08, 0.09, 0.04, w / 2 - 0.02, 1.24, d / 2 + 0.04, '#6b5a2c');
-  b.box(0.05, 0.05, 0.012, w / 2 - 0.02, 1.31, d / 2 + 0.04, '#8a8a82');
+  b.box(0.08, 0.09, 0.04, w / 2 - 0.02, 1.24, d / 2 + 0.04, '#4e3c20');
+  b.box(0.05, 0.05, 0.012, w / 2 - 0.02, 1.31, d / 2 + 0.04, '#5c5a52');
+  // rust has wept out of the lock for years: brown bleed down the paint
+  const rustCols = ['#4a2a16', '#3a2414', '#5a3218'];
+  const runs: [number, number, number][] = [[-0.035, 0.42, 0.03], [-0.005, 0.62, 0.02], [0.02, 0.3, 0.025], [0.045, 0.5, 0.012]];
+  runs.forEach(([dx, len, rw], i) => b.box(rw, len, 0.002, w / 2 - 0.02 + dx, 1.2 - len / 2, fz - 0.003, rustCols[i % 3]));
+  b.box(0.12, 0.08, 0.002, w / 2 - 0.02, 1.2, fz - 0.003, '#3e2614');
 }
 
 /** Slatted crate with darker edge battens and a diagonal brace on each side. */
