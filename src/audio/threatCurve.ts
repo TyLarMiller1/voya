@@ -4,15 +4,17 @@
  * this curve alone sets its level.
  *
  * Shape, in dB around the level at REF_DIST (2 m):
- *  - far: silent past ~11 m, then it surfaces gradually (a quadratic fall-off
- *    beyond `bend`, so the slope eases in: no step where it crosses the bed);
+ *  - far: silent past ~13 m (-52 dB at 12 m), then it surfaces gradually (a
+ *    quadratic fall-off beyond `bend`, so the slope eases in: no step where it
+ *    crosses the bed), already over Leah's walking floor at 8 m;
  *  - middle: a steady `slope` dB per metre from `bend` in to 2 m, so every
  *    step towards it is heard (round 7: the old curve rose +10 dB from 9 to
  *    8 m and only +3.9 dB from 6 to 3 m);
- *  - close: `slope + lift` dB per metre inside 2 m (the chest screen sits
- *    below Leah's ears, which costs a little through HRTF), flat inside
- *    `minDist`; `at2m` is set so even that closest level stays under Leah's
- *    soft ceiling (PlayOptions.threat) instead of saturating against it.
+ *  - close: `slope + lift` dB per metre inside 2 m, flat inside `minDist`. The
+ *    figure's pitch-up close in (testRoom: rate 0.92 -> 1.12) and the air filter
+ *    opening already steepen what is heard there (measured +3.7 dB from 3 to 2 m
+ *    on a 3.1 dB/m curve), so `lift` is negative: the closest level stays under
+ *    Leah's soft ceiling (PlayOptions.threat) instead of saturating against it.
  */
 export interface ThreatCurve {
   /** Linear gain at 2 m. */
@@ -33,17 +35,23 @@ const REF_DIST = 2;
 
 /** The figure's static (test room; every eater starts from this). */
 export const THREAT_CURVE: Readonly<ThreatCurve> = {
-  at2m: 0.34,
+  at2m: 0.5,
   // round 8: 3 -> 3.5 dB/m from 6.5 m in, and a steeper surfacing (bend 6 -> 6.5, fall
   // 0.7 -> 1): heard between Leah's walking steps the hiss rose only ~2.4 dB/m from 8 to
   // 2 m and barely at all from 8 to 7 m, where it surfaces from the room's bed; now +5.5 dB
   // from 8 to 7 m, then 3.5 dB/m (her steps also dip 2-6 kHz while it is near:
   // AudioSystem.setThreatDistance). Still silent past ~10.5 m.
-  slope: 3.5,
-  lift: 1.5,
+  // P2 round 2 (FEEL 3): measured between her steps (1.5-7 kHz) it was still flat from 9 to
+  // 5.5 m, buried at ~-40 dBFS, then ~5.3 dB/m. Now +1.4 dB at 2 m (0.34 -> 0.5 with lift
+  // 1.5 -> -1.2: the closest level stays put), 3.1 dB/m in the middle, the surfacing moved
+  // out (fall 1 -> 0.7): +7 dB at 8 m. With the quieter floor (rain low-passed out of the
+  // band, a deeper dip on her steps' reverb send) every metre from 8 to 2 m rises 2.9-3.7 dB
+  // between her walking steps (t10 walks: 8 m -43, 7 m -40, 6 m -37, 5 m -34, 3 m -25, 2 m -22 dBFS).
+  slope: 3.1,
+  lift: -1.2,
   bend: 6.5,
-  fall: 1,
-  minDist: 0.8,
+  fall: 0.7,
+  minDist: 0.95,
 };
 
 /** Level in dB relative to the 2 m level. */

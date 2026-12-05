@@ -304,6 +304,10 @@ export const SYNTH_LEVELS = {
   /** amb.phone.line is played at volume 0.07 through the phone chain (~+10 dB): ~-44 dBFS in play. */
   clickPeak: 10 ** (-16 / 20),
   hissRms: 10 ** (-31 / 20),
+  /** amb.cine.bed (music bus, a loop under a shot): -27 dBFS RMS in the buffer, about a room's bed under the drone. */
+  cineBedRms: 10 ** (-27 / 20),
+  /** sfx.cine.tone: its loudest 300 ms -18.5 dBFS RMS, peaks under -9 dBFS: a swell felt under a cut, never a hit. */
+  cineToneRms300: 10 ** (-18.5 / 20),
 } as const;
 
 /** Render a named placeholder (one channel). Deterministic per name (seeded). */
@@ -317,6 +321,10 @@ export function synthNamed(name: AudioSynthName | string, sr: number): Float32Ar
       return synthPhoneClick(sr, 0xc11c);
     case 'lineHiss':
       return synthLineHiss(sr, 0x4155);
+    case 'cineBed':
+      return synthCineBed(sr, 0xbed5);
+    case 'cineTone':
+      return synthCineTone(sr, 0x70e5);
     default:
       return null;
   }
@@ -339,6 +347,9 @@ function levelTo(x: Float32Array<ArrayBuffer>, sr: number, win: number, target: 
  * up), all driven into a soft clip so it is dense (crest ~3 dB, not a thin
  * spike): full for ~0.2 s, then it breaks up and tears away over a second. 1.6 s.
  */
+/** Share of the scare's sub thump in the final mix (after the clip). */
+const SCARE_SUB_MIX = 0.25;
+
 function synthScare(sr: number, seed: number): Float32Array<ArrayBuffer> {
   const r = rng(seed);
   const len = Math.ceil(sr * 1.6);
@@ -381,6 +392,18 @@ function synthScare(sr: number, seed: number): Float32Array<ArrayBuffer> {
   for (let i = 0; i < len; i++) m = Math.max(m, Math.abs(out[i]));
   const drive = 3 / Math.max(1e-6, m);
   for (let i = 0; i < len; i++) out[i] = Math.tanh(out[i] * drive);
+  // P2 round 2 (FEEL 5): the clip above flattens the low hit under the static (1-3 kHz sat
+  // 17 dB over <100 Hz at the output). A clean sub thump goes on after it, so the sting
+  // lands in the chest too: a kick that drops 75 -> 33 Hz, 2 ms in, ~0.3 s out, its
+  // <100 Hz level 6-10 dB under the 1-3 kHz body over the hit (unit-tested). The sum
+  // goes through a second, gentler clip so the thump adds weight, not crest.
+  let phSub = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    phSub += (2 * Math.PI * (33 + 42 * Math.exp(-t / 0.045))) / sr;
+    const e = t < 0.002 ? t / 0.002 : Math.exp(-(t - 0.002) / 0.3);
+    out[i] = Math.tanh(1.6 * (out[i] * (1 - SCARE_SUB_MIX) + Math.sin(phSub) * e * SCARE_SUB_MIX * 1.9));
+  }
   const f = Math.floor(sr * 0.02);
   for (let i = 0; i < f; i++) out[len - 1 - i] *= i / f;
   return levelTo(out, sr, 0.005, SYNTH_LEVELS.scareRms5, 0.95);
@@ -526,6 +549,93 @@ function synthLineHiss(sr: number, seed: number): Float32Array<ArrayBuffer> {
   const k = SYNTH_LEVELS.hissRms / Math.sqrt(e / N);
   for (let i = 0; i < N; i++) out[i] *= k;
   return out;
+}
+
+/** Seconds of the cutscene bed loop (amb.cine.bed); every periodic part of it fits a whole number of cycles. */
+export const CINE_BED_SEC = 10;
+
+/**
+ * amb.cine.bed: the air of a held shot. A low, slightly sour drone (41.2 + 43.6 Hz:
+ * driven into soft harmonics, a slow 2.4 Hz beat you feel in the chest, and a faint sour partial at 174.6 Hz
+ * that comes and goes), a dark breath of room air (periodic noise under 380 Hz) and a
+ * thread of high air (~2.4 kHz) far down, all drifting slowly in whole cycles: a
+ * seamless 10 s loop (filters run twice round), -27 dBFS RMS. Music bus: start it with
+ * a cutscene "music" play, end it with "fade".
+ */
+function synthCineBed(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const N = Math.round(sr * CINE_BED_SEC);
+  const noise = new Float32Array(N);
+  for (let i = 0; i < N; i++) noise[i] = r() * 2 - 1;
+  const lo = [new Biquad('lowpass', sr, 380, 0.7), new Biquad('lowpass', sr, 380, 0.7), new Biquad('highpass', sr, 35, 0.7)];
+  const air = new Biquad('bandpass', sr, 2400, 1.2);
+  const out = new Float32Array(N);
+  const cyc = (f: number) => Math.round(f * CINE_BED_SEC) / CINE_BED_SEC; // a whole number of cycles per loop
+  const fA = cyc(41.2);
+  const fB = cyc(43.6);
+  const fC = cyc(174.6);
+  const ph = [r(), r(), r(), r()].map((v) => v * 2 * Math.PI);
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < N; i++) {
+      let v = noise[i];
+      for (const f of lo) v = f.run(v);
+      const a = air.run(noise[i]);
+      if (pass === 0) continue;
+      const t = i / sr;
+      const u = (i / N) * 2 * Math.PI;
+      // slow drifts, in whole cycles per loop
+      const swell = 0.75 + 0.25 * Math.sin(u + ph[0]);
+      const sour = Math.max(0, Math.sin(u * 2 + ph[1])) ** 2;
+      const breathe = 1 + 0.3 * Math.sin(u * 3 + ph[2]) + 0.15 * Math.sin(u * 7 + ph[3]);
+      // driven a little, so its odd harmonics (124, 206 Hz...) carry it on small speakers too
+      const drone = Math.tanh(1.8 * (Math.sin(2 * Math.PI * fA * t) + 0.8 * Math.sin(2 * Math.PI * fB * t))) * swell;
+      const partial = 0.16 * Math.sin(2 * Math.PI * fC * t) * sour;
+      out[i] = drone * 0.4 + partial + v * 2.2 * breathe + a * 0.15 * (1.2 - swell);
+    }
+  }
+  let e = 0;
+  for (let i = 0; i < N; i++) e += out[i] * out[i];
+  const k = SYNTH_LEVELS.cineBedRms / Math.sqrt(e / N);
+  for (let i = 0; i < N; i++) out[i] *= k;
+  return out;
+}
+
+/** Seconds into sfx.cine.tone where its swell crests: start the sound this much before the cut it carries. */
+export const CINE_TONE_CREST = 0.6;
+
+/**
+ * sfx.cine.tone: a soft tonal swell that carries a cut or the glide back. A low
+ * open fifth (98 + 146.8 Hz over a 49 Hz octave) with a faint flat ninth breathes in over CINE_TONE_CREST s
+ * (raised cosine: no edge), a soft sub thump (58 -> 36 Hz) under its crest, then it
+ * rings down over ~2.4 s, a little detuned so it never sounds like a test tone. 3 s.
+ */
+function synthCineTone(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const len = Math.ceil(sr * 3);
+  const out = new Float32Array(len);
+  const shimmer = new Biquad('lowpass', sr, 900, 0.7);
+  const ph = [r(), r(), r()].map((v) => v * 2 * Math.PI);
+  let phSub = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    const rise = t < CINE_TONE_CREST ? 0.5 - 0.5 * Math.cos((Math.PI * t) / CINE_TONE_CREST) : Math.exp(-(t - CINE_TONE_CREST) / 0.85);
+    const drift = 1 + 0.004 * Math.sin(2 * Math.PI * 0.7 * t + ph[0]);
+    const tone =
+      0.8 * Math.sin(2 * Math.PI * 49 * drift * t + ph[0]) +
+      Math.sin(2 * Math.PI * 98 * drift * t + ph[1]) +
+      0.55 * Math.sin(2 * Math.PI * 146.8 * drift * t + ph[2]) +
+      0.14 * Math.sin(2 * Math.PI * 207.6 * t);
+    const st = t - CINE_TONE_CREST + 0.04;
+    let sub = 0;
+    if (st > 0) {
+      phSub += (2 * Math.PI * (36 + 22 * Math.exp(-st / 0.08))) / sr;
+      sub = Math.sin(phSub) * Math.min(1, st / 0.01) * Math.exp(-st / 0.5) * 0.7;
+    }
+    out[i] = tone * rise * 0.6 + sub + shimmer.run((r() * 2 - 1) * rise) * 0.15;
+  }
+  const f = Math.floor(sr * 0.05);
+  for (let i = 0; i < f; i++) out[len - 1 - i] *= i / f;
+  return levelTo(out, sr, 0.3, SYNTH_LEVELS.cineToneRms300, 10 ** (-9 / 20));
 }
 
 // ---------------------------------------------------------------------------

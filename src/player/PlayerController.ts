@@ -102,6 +102,23 @@ const damp = (cur: number, target: number, rate: number, dt: number): number => 
  */
 export const BREATH_ATTACK = 2.2;
 export const BREATH_RELEASE = 0.8;
+/**
+ * P2 round 2 (FEEL 8): the release depends on how deep the effort went (the
+ * most stamina spent since she was last rested). A run that emptied her keeps
+ * BREATH_RELEASE (stamina takes ~6.6 s to come back, the body lags it ~1 s);
+ * a shallower one refills in 3-4 s and her breath died with it (stopped at 46 %:
+ * 0.70 -> 0.12 in 4 s). Now the release eases down to BREATH_RELEASE_SHALLOW below
+ * BREATH_DEPTH_FULL, so any run over ~4 s still leaves a 6-8 s tail.
+ */
+export const BREATH_RELEASE_SHALLOW = 0.3;
+export const BREATH_DEPTH_SHALLOW = 0.5;
+export const BREATH_DEPTH_FULL = 1;
+
+/** Breath release rate (1/s) after an effort that spent `depth` (0..1) of her stamina (pure; unit-tested). */
+export function breathRelease(depth: number): number {
+  const k = smoothstep(BREATH_DEPTH_SHALLOW, BREATH_DEPTH_FULL, depth);
+  return BREATH_RELEASE_SHALLOW + (BREATH_RELEASE - BREATH_RELEASE_SHALLOW) * k;
+}
 
 /** Fraction of each breath cycle spent inhaling. */
 export const INHALE_FRACTION = 0.42;
@@ -180,6 +197,8 @@ export class PlayerController implements System {
   private dipVel = 0;
   private stepOffset = 0;
   private regenTimer = 0;
+  /** Most stamina spent (0..1) since she was last rested: sets the breath's release (breathRelease). */
+  private effortDepth = 0;
   private lastEmittedStamina = -1;
   private resting = true;
   /** Bob phase velocity (rad/s) on the last moving frame. */
@@ -228,6 +247,7 @@ export class PlayerController implements System {
     this.gliding = false;
     this.phaseRate = 0;
     this.breath.intensity = 0;
+    this.effortDepth = 0;
     this.breathLock = 0;
     this.lastEmittedStamina = -1; // re-announce on the next update
     this.resting = true;
@@ -506,12 +526,16 @@ export class PlayerController implements System {
 
     // Breathing: intensity follows how spent she is (rises fast, settles slowly),
     // plus a floor while actually running. Calm = 0 = silent: silence is a tool.
-    // The body lags the meter a little: the release (BREATH_RELEASE, time constant
-    // ~1.25 s) lets her breath settle about a second after stamina is back.
+    // The body lags the meter: after a run that emptied her the release (BREATH_RELEASE,
+    // time constant ~1.25 s) lets her breath settle about a second after stamina is back;
+    // a shallower run releases slower (breathRelease), so its tail is as long (6-8 s).
     const spent = Math.pow(1 - st.stamina, 1.15);
     const target = Math.min(1, Math.max(spent, st.running ? 0.4 : 0) + (st.winded ? 0.12 : 0));
     const b = this.breath;
-    b.intensity = damp(b.intensity, target, target > b.intensity ? BREATH_ATTACK : BREATH_RELEASE, dt);
+    // effort depth: the deepest the meter went this bout; forgotten once she is rested and quiet
+    if (1 - st.stamina > this.effortDepth) this.effortDepth = 1 - st.stamina;
+    else if (st.stamina >= 1 && b.intensity < 0.03) this.effortDepth = 0;
+    b.intensity = damp(b.intensity, target, target > b.intensity ? BREATH_ATTACK : breathRelease(this.effortDepth), dt);
     const freeRate = THREE.MathUtils.lerp(0.23, 0.85, b.intensity);
     // Running: breath locks to the stride, one cycle per two steps, the exhale
     // landing on a footfall (a phase-locked loop: matches the gait's rate and

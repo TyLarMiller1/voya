@@ -310,6 +310,8 @@ export default class TestRoom extends BaseScene {
    * step must still sit 5-6 dB over the room's bed (the hum is most of it): a quieter room, not a clipped run.
    */
   private readonly humLevel = 0.062;
+  /** The distant rain loop (P2 round 2: 0.03 -> 0.04 with its new 1.1 kHz low-pass: the same weight, out of the static's band). */
+  private readonly rainLevel = 0.04;
   private duck = 1;
   private lastTone = 1;
   private inCorridor = false;
@@ -360,7 +362,7 @@ export default class TestRoom extends BaseScene {
     'model.prop.ceiling_joists', 'model.prop.ceiling_services', 'tex.stains',
     'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.footstep.wood', 'sfx.hum.test', 'sfx.buzz.tube', 'sfx.static.suit',
     'amb.rain.distant', 'sfx.siren.distant', 'sfx.drip', 'sfx.static.crackle', 'sfx.phone.ring', 'sfx.cutscene.drone',
-    'sfx.phone.pickup', 'amb.phone.line', 'sfx.scare.sting',
+    'sfx.phone.pickup', 'amb.phone.line', 'sfx.scare.sting', 'amb.cine.bed', 'sfx.cine.tone',
   ];
 
   constructor(ctx: GameContext) {
@@ -1734,9 +1736,10 @@ export default class TestRoom extends BaseScene {
     const duckNear = smoothstep(6, 1.2, d);
     const quiet = this.silenceGain();
 
-    // rain somewhere overhead, faded in once the room has settled (about -42 dBFS)
+    // rain somewhere overhead, faded in once the room has settled (about -47 dBFS); muffled by the
+    // building (P2 round 2: low-passed at 1.1 kHz, it no longer fills the 1.5-7 kHz band the static lives in)
     if (!this.rain && t > 2.5) {
-      this.rain = audio.play('amb.rain.distant', { loop: true, volume: 0.03, fadeIn: 4, noCaption: true });
+      this.rain = audio.play('amb.rain.distant', { loop: true, volume: this.rainLevel, fadeIn: 4, noCaption: true });
       this.sounds.push(this.rain);
       this.captionAmbient('amb.rain.distant');
     }
@@ -1768,7 +1771,7 @@ export default class TestRoom extends BaseScene {
       const w = 1 + 0.025 * Math.sin(t * 0.73) + 0.012 * Math.sin(t * 2.9 + 1);
       this.hum?.setVolume(this.humLevel * w * (0.7 + 0.3 * (this.bulb.intensity / this.bulbPower)) * this.duck * quiet, quiet < 1 ? 0.06 : 0.2);
       this.tubeBuzz?.setVolume(0.12 * quiet * (0.6 + 0.4 * this.duck), quiet < 1 ? 0.06 : 0.2);
-      this.rain?.setVolume(0.03 * quiet, quiet < 1 ? 0.06 : 0.3);
+      this.rain?.setVolume(this.rainLevel * quiet, quiet < 1 ? 0.06 : 0.3);
       const tone = this.duck * quiet;
       if (Math.abs(tone - this.lastTone) > 0.02 || (tone === 0) !== (this.lastTone === 0)) {
         this.lastTone = tone;

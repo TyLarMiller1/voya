@@ -277,11 +277,19 @@ const THREAT_DUCK_MAKEUP = 10 ** ((THREAT_DUCK_DB - VOICE_DUCK_DB) / 20);
  * beyond, full from STEP_DIP_FULL m in (smoothstep between), glided over
  * ~0.3 s. Threats, breath and everything else are untouched.
  */
-export const STEP_DIP_DB = -5;
+export const STEP_DIP_DB = -6; // P2 round 2: -5 -> -6, full from 8 m (was 7), gone past 11 m (was 10)
 export const STEP_DIP_HZ = 3600;
 const STEP_DIP_Q = 0.8;
-export const STEP_DIP_FAR = 10;
-export const STEP_DIP_FULL = 7;
+/**
+ * P2 round 2 (FEEL 3): between her walking steps it is the steps' corridor tail, not
+ * the room bed, that buried the static from 9 to 5.5 m. The send's twin of the dip is
+ * this many times deeper and broader (Q STEP_DIP_WET_Q: ~1.5-8 kHz), so the tail
+ * gives way while the dry footfall keeps its character.
+ */
+export const STEP_DIP_WET_SCALE = 2;
+const STEP_DIP_WET_Q = 0.45;
+export const STEP_DIP_FAR = 11;
+export const STEP_DIP_FULL = 8;
 
 /** Step dip (dB, <= 0) for the nearest threat at `d` m (pure; unit-tested). */
 export function stepDipDb(d: number): number {
@@ -775,17 +783,17 @@ export class AudioSystem implements System {
     this.threatWet.gain.value = threatGain;
     this.threatWet.connect(this.wetFade.sfx);
     // steps and wading: the threat dip, dry and send
-    const dip = (): BiquadFilterNode => {
+    const dip = (q: number, scale: number): BiquadFilterNode => {
       const f = c.createBiquadFilter();
       f.type = 'peaking';
       f.frequency.value = STEP_DIP_HZ;
-      f.Q.value = STEP_DIP_Q;
-      f.gain.value = this.stepDipNow;
+      f.Q.value = q;
+      f.gain.value = this.stepDipNow * scale;
       return f;
     };
-    this.stepDip = dip();
+    this.stepDip = dip(STEP_DIP_Q, 1);
     this.stepDip.connect(this.bodyDry);
-    this.stepDipWet = dip();
+    this.stepDipWet = dip(STEP_DIP_WET_Q, STEP_DIP_WET_SCALE);
     this.stepDipWet.connect(this.stepWet);
     this.steps = makeFootstepBank(c, 8);
     this.thumps = [1, 2, 3].map((seed) => makeBodyThump(c, seed));
@@ -1360,7 +1368,7 @@ export class AudioSystem implements System {
     if (!this.ac) return;
     const t = this.c.currentTime;
     glide(this.stepDip.gain, db, t, 0.1);
-    glide(this.stepDipWet.gain, db, t, 0.1);
+    glide(this.stepDipWet.gain, db * STEP_DIP_WET_SCALE, t, 0.1);
   }
 
   /** True while some owner holds the speech duck. */

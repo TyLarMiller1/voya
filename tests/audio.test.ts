@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import type { GameContext } from '../src/core/Game';
-import { maxWindowRms, RING_BURST, synthBodyThump, synthFootstep, synthNamed, synthReverbIR, SYNTH_LEVELS } from '../src/audio/placeholderAudio';
+import { CINE_BED_SEC, CINE_TONE_CREST, maxWindowRms, RING_BURST, synthBodyThump, synthFootstep, synthNamed, synthReverbIR, SYNTH_LEVELS } from '../src/audio/placeholderAudio';
 
 /**
  * AudioSystem against a minimal fake WebAudio graph (node has no AudioContext):
@@ -113,7 +113,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const { AudioSystem, REVERB_PRESETS, stepLevel, stepClip, makeSafetyCurve, SAFETY_CEIL_DB, SAFETY_KNEE_DB, VOICE_DUCK_DB, THREAT_DUCK_DB, STEP_DIP_DB, STEP_DIP_FAR, STEP_DIP_FULL, stepDipDb } = await import('../src/audio/AudioSystem');
+const { AudioSystem, REVERB_PRESETS, stepLevel, stepClip, makeSafetyCurve, SAFETY_CEIL_DB, SAFETY_KNEE_DB, VOICE_DUCK_DB, THREAT_DUCK_DB, STEP_DIP_DB, STEP_DIP_WET_SCALE, STEP_DIP_FAR, STEP_DIP_FULL, stepDipDb } = await import('../src/audio/AudioSystem');
 const { threatDb, threatGain, THREAT_CURVE } = await import('../src/audio/threatCurve');
 
 /** An AudioSystem wired to fakes; `unlock: false` leaves it as it boots (no AudioContext until a gesture). */
@@ -471,7 +471,7 @@ describe('AudioSystem: speech ducking (round 7)', () => {
 });
 
 describe('threat curve: the eaters\' static by distance (round 7)', () => {
-  it('surfaces smoothly from far away, 3-4 dB per metre from 6 to 2 m (round 8: 3.5), >= 5 dB from 8 to 7 m, keeps rising close, never saturates', () => {
+  it('surfaces smoothly from far away, 3-4 dB per metre from 6 to 2 m, >= 4.5 dB from 8 to 7 m, keeps rising close, never saturates', () => {
     expect(threatGain(12)).toBeLessThan(threatGain(2) * 10 ** (-40 / 20)); // silent far away
     expect(threatGain(Infinity)).toBe(0);
     // slope per metre: never a step (old curve: +13 dB from 9 to 8 m), steady in the middle
@@ -481,7 +481,10 @@ describe('threat curve: the eaters\' static by distance (round 7)', () => {
       expect(slope(d)).toBeLessThan(4);
     }
     // round 8 (FEEL 3): where it surfaces from the room's bed it must climb fast, or steps hide it
-    expect(threatDb(7) - threatDb(8)).toBeGreaterThanOrEqual(5);
+    // (P2 round 2: 4.5 dB, from a higher start: measured +3.0 dB between her steps from 8 to 7 m)
+    expect(threatDb(7) - threatDb(8)).toBeGreaterThanOrEqual(4.5);
+    // P2 round 2 (FEEL 3): already over the walking floor at 8 m: no more than ~21 dB under the 2 m level
+    expect(threatDb(8)).toBeGreaterThan(-21);
     for (let d = 2; d < 8; d += 0.5) expect(threatDb(d) - threatDb(d + 1)).toBeGreaterThanOrEqual(3);
     for (let d = 6; d <= 11; d += 0.25) if (threatDb(d) > -30) expect(slope(d)).toBeLessThan(10); // where it is audible over the bed
     // the slope grows smoothly with distance (no plateau, no kink)
@@ -722,7 +725,10 @@ describe('step dip while a threat is near (round 8, FEEL 3)', () => {
     a.setThreatDistance('fig1', 7.5);
     a.setThreatDistance('fig2', 3);
     expect(n.stepDip.gain.value).toBeCloseTo(STEP_DIP_DB, 6);
-    expect(n.stepDipWet.gain.value).toBeCloseTo(STEP_DIP_DB, 6);
+    // P2 round 2: the send's twin cuts deeper (the corridor tail between her steps buried the static)
+    expect(STEP_DIP_WET_SCALE).toBeGreaterThan(1);
+    expect(n.stepDipWet.gain.value).toBeCloseTo(STEP_DIP_DB * STEP_DIP_WET_SCALE, 6);
+    expect(STEP_DIP_DB * STEP_DIP_WET_SCALE).toBeGreaterThanOrEqual(-12);
     a.setThreatDistance('fig2', null);
     expect(a.stepDipDb).toBeCloseTo(stepDipDb(7.5), 1);
     events.emit('scene:exit', { id: 'x' });
@@ -755,6 +761,29 @@ describe('named placeholder sounds (round 8)', () => {
     expect(x.length / sr).toBeGreaterThan(1); // a hit and a tail, not a click
   });
 
+  it('scare (P2 round 2, FEEL 5): a sub thump under the hit, a few dB below the 1-3 kHz body (it was ~12 dB down, squashed by the clip)', () => {
+    const x = synthNamed('scare', sr)!;
+    // band energy over the hit (first 0.3 s) by a plain DFT of the bins in each band
+    const n = Math.floor(0.3 * sr);
+    const band = (f0: number, f1: number) => {
+      let e = 0;
+      for (let k = Math.ceil((f0 * n) / sr); k < (f1 * n) / sr; k++) {
+        let re = 0, im = 0;
+        const w = (2 * Math.PI * k) / n;
+        for (let i = 0; i < n; i++) {
+          re += x[i] * Math.cos(w * i);
+          im -= x[i] * Math.sin(w * i);
+        }
+        e += re * re + im * im;
+      }
+      return e;
+    };
+    const lowUnderBody = 10 * Math.log10(band(1000, 3000) / band(20, 100));
+    // 4.5 dB in the buffer; measured 7.5 dB at the output (<100 Hz vs 1-3 kHz, 4th-order filters, first 0.3 s)
+    expect(lowUnderBody).toBeGreaterThan(3);
+    expect(lowUnderBody).toBeLessThan(8);
+  });
+
   it('phone ring: one burst (the pattern in data makes the double ring) at ~-19 dBFS over 300 ms; the bells ring down inside it', () => {
     const x = synthNamed('phoneRing', sr)!;
     expect(x.length / sr).toBeCloseTo(RING_BURST, 2);
@@ -771,6 +800,25 @@ describe('named placeholder sounds (round 8)', () => {
       hi = Math.max(hi, v);
     }
     expect(db(hi) - db(lo)).toBeGreaterThan(2);
+  });
+
+  it('cutscene bed (amb.cine.bed) is a seamless 10 s loop at -27 dBFS that small speakers still carry; the tone (sfx.cine.tone) swells, never hits (P2 round 2)', () => {
+    const bed = synthNamed('cineBed', sr)!;
+    expect(bed.length / sr).toBeCloseTo(CINE_BED_SEC, 3);
+    expect(db(rmsOf(bed))).toBeCloseTo(db(SYNTH_LEVELS.cineBedRms), 1);
+    let maxStep = 0;
+    for (let i = 1; i < bed.length; i++) maxStep = Math.max(maxStep, Math.abs(bed[i] - bed[i - 1]));
+    expect(Math.abs(bed[0] - bed[bed.length - 1])).toBeLessThan(maxStep); // no click at the loop point
+    // its level drifts slowly but never drops out or surges: 1 s RMS within +-4 dB of the whole
+    for (let t = 0; t + 1 <= CINE_BED_SEC; t += 0.5) expect(Math.abs(db(rmsOf(bed, t * sr, (t + 1) * sr)) - db(rmsOf(bed)))).toBeLessThan(4);
+    const tone = synthNamed('cineTone', sr)!;
+    expect(tone.length / sr).toBeCloseTo(3, 2);
+    expect(db(maxWindowRms(tone, sr, 0.3))).toBeCloseTo(db(SYNTH_LEVELS.cineToneRms300), 1);
+    expect(db(peak(tone))).toBeLessThanOrEqual(-9 + 0.01);
+    // a swell: quiet at the start, loudest around its crest, rung down by the end
+    const seg = (a: number, b: number) => db(rmsOf(tone, Math.floor(a * sr), Math.floor(b * sr)));
+    expect(seg(0, 0.1)).toBeLessThan(seg(CINE_TONE_CREST - 0.1, CINE_TONE_CREST + 0.2) - 12);
+    expect(seg(2.7, 3)).toBeLessThan(seg(CINE_TONE_CREST - 0.1, CINE_TONE_CREST + 0.2) - 10);
   });
 
   it('pickup click is short and softer than a step; line hiss is a seamless, earpiece-band loop well under speech', () => {

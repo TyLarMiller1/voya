@@ -353,7 +353,7 @@
         "kind": "noise",
         "duration": 8,
         "highpass": 300,
-        "lowpass": 2500
+        "lowpass": 1100
       }
     },
     "sfx.droplet": {
@@ -556,6 +556,25 @@
       "placeholder": {
         "kind": "synth",
         "synth": "lineHiss"
+      }
+    },
+    "amb.cine.bed": {
+      "type": "audio",
+      "bus": "music",
+      "loop": true,
+      "src": null,
+      "placeholder": {
+        "kind": "synth",
+        "synth": "cineBed"
+      }
+    },
+    "sfx.cine.tone": {
+      "type": "audio",
+      "bus": "sfx",
+      "src": null,
+      "placeholder": {
+        "kind": "synth",
+        "synth": "cineTone"
       }
     }
   }

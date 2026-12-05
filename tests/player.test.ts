@@ -5,7 +5,7 @@ import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import type { GameContext } from '../src/core/Game';
 import { DEFAULT_SETTINGS, type SettingsData } from '../src/core/Settings';
-import { PlayerController } from '../src/player/PlayerController';
+import { BREATH_RELEASE, BREATH_RELEASE_SHALLOW, breathRelease, PlayerController } from '../src/player/PlayerController';
 
 /**
  * PlayerController as pure logic: a scripted input (move vector, held and
@@ -121,8 +121,8 @@ describe('PlayerController: stamina', () => {
     expect(a.p.state.stamina).toBeGreaterThan(a.p.tuning.recoverAt);
   });
 
-  it('the body lags the meter by about a second: breath settles to 0.1 close behind a full stamina (round 7 FEEL 3)', () => {
-    for (const runFor of [Infinity, 3, 1.5]) {
+  it('after a run that emptied her, the body lags the meter by about a second: breath settles to 0.1 close behind a full stamina (round 7 FEEL 3)', () => {
+    for (const runFor of [Infinity]) {
       const { p, input, run } = rig();
       input.move = { x: 0, y: 1 };
       input.held.add('run');
@@ -145,6 +145,39 @@ describe('PlayerController: stamina', () => {
       expect(settled - full).toBeGreaterThan(0.2); // the body still lags a little
       expect(settled - full).toBeLessThan(1.5); // ...but never makes the player wait 3x longer
     }
+  });
+
+  it('any run over 4 s leaves a 6-8 s breath tail, however deep it went; the release follows the effort depth (P2 round 2 FEEL 8)', () => {
+    expect(breathRelease(1)).toBe(BREATH_RELEASE);
+    expect(breathRelease(0.2)).toBe(BREATH_RELEASE_SHALLOW);
+    for (let d = 0; d < 1; d += 0.05) expect(breathRelease(d + 0.05)).toBeGreaterThanOrEqual(breathRelease(d));
+    const tails: number[] = [];
+    for (const runFor of [4, 4.5, 5, 6, Infinity]) {
+      const { p, input, run } = rig();
+      input.move = { x: 0, y: 1 };
+      input.held.add('run');
+      for (let i = 0; i < 720 && !p.state.winded && i / 60 < runFor; i++) run(1 / 60);
+      input.held.clear();
+      input.move = { x: 0, y: 0 };
+      const atStop = p.breath.intensity;
+      let tail = -1;
+      for (let t = 0; t < 30 && tail < 0; t += 0.05) {
+        run(0.05);
+        if (p.breath.intensity <= 0.1) tail = t;
+      }
+      expect(atStop).toBeGreaterThan(0.5); // she is breathing hard when she stops
+      tails.push(tail);
+    }
+    for (const tail of tails) {
+      expect(tail).toBeGreaterThan(6);
+      expect(tail).toBeLessThan(8.5);
+    }
+    // the drain and the attack are untouched: rested and quiet again, the next bout starts fresh
+    const { p, input, run } = rig();
+    input.move = { x: 0, y: 1 };
+    input.held.add('run');
+    run(1);
+    expect(p.breath.intensity).toBeGreaterThan(0.3);
   });
 
   it('calm breathing is silent (intensity ~0)', () => {
