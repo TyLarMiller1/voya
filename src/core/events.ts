@@ -9,6 +9,8 @@ export interface GameEvents {
   'trigger:enter': { id: string; scene: string };
   'trigger:exit': { id: string; scene: string };
   'player:footstep': { surface: Surface; running: boolean; crouched: boolean };
+  /** Leah brushed a soft prop (BoxCollider.soft): 0..1 by how hard she walked into it. Payload reused. */
+  'player:brush': { intensity: number };
   'player:stamina': { value: number };
   'interact:focus': { id: string | null };
   'interact:use': { id: string };

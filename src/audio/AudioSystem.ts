@@ -140,18 +140,24 @@ export const AUDIO_IDS = {
   windedCaption: 'sfx.breath.winded',
   /** Caption id shown when her breathing gets heavy (intensity passes BREATH_HARD_AT). */
   hardBreathCaption: 'sfx.breath.hard',
+  /** Leah brushing a soft prop (player:brush): cloth, not a footfall. */
+  brush: 'sfx.brush.fabric',
 } as const;
 
 /** Numbered variants a real footstep set may add: sfx.footstep.wood, sfx.footstep.wood.2 ... .8 */
 const MAX_STEP_VARIANTS = 8;
 
-/** Room tone gain at level 1 (~-46 dBFS RMS: felt more than heard). */
+/** Gain of a full brush against a soft prop (sfx.brush.fabric peaks -20 dBFS: ~-17 dBFS at the output, under a walking step). */
+const BRUSH_GAIN = 0.8;
+/** Room tone gain at level 1 (~-46 dBFS RMS before the gameplay make-up: felt more than heard). */
 const ROOM_TONE_GAIN = 1;
 /**
  * Footstep gain of a walking step (intensity 0.62). Every other step is set in
  * dB from it (STEP_LEVELS). Round 8: 0.56 -> 0.42 (-2.5 dB; a concrete walk
  * ~-20 dBFS over 5 ms, peaks ~-14): the run's +6 dB had no room under the
  * -8 dBFS gameplay ceiling, so it came out of the walk (and the room bed).
+ * P2 round 3 (FEEL 1): everything here then gets GAMEPLAY_MAKEUP_DB (+5) after
+ * the body clipper: a walk ~-15 dBFS over 5 ms (-26 LUFS), a run ~-10 (-19 LUFS).
  */
 const STEP_WALK_GAIN = 0.42;
 /**
@@ -175,7 +181,8 @@ const STEP_WALK_GAIN = 0.42;
  * +3.1), settle -13.5, landing +1; with the walk 2.5 dB lower, the body
  * clipper's knee/ceiling up 1.5/1.3 dB and the test room's hum -7.4 dB, a
  * crouched step still sits ~5.4 dB over the room's bed (50 ms RMS vs bed RMS)
- * and nothing in play passes -8.8 dBFS.
+ * and nothing in play passes -8.8 dBFS (P2 round 3: -8.8 + the +5 dB make-up,
+ * under the -4.5 dBFS gameplay ceiling: a corridor run peaks ~-5.5 dBFS).
  */
 const STEP_LEVELS: ReadonlyArray<readonly [number, number]> = [
   [0.1, -26],
@@ -231,19 +238,34 @@ const THUMP_GAIN = 0.2;
  * Round 8: knee -11.5 -> -10, ceiling -8.5 -> -7.2 (~-8.1 after the effects
  * volume; the gameplay ceiling still has the last word at -8): a run step keeps
  * +5.8 dB over a walk at 5 ms instead of being rounded to +3.
+ * These levels are before GAMEPLAY_MAKEUP_DB (+5 dB, P2 round 3), which comes after
+ * every body/threat clipper and before the gameplay ceiling (-7.5 / -4.5).
  */
 const STEP_KNEE_DB = -10;
 const STEP_CEIL_DB = -7.2;
 /**
- * Gameplay ceiling (round 6): the effects bus and the reverb return are summed
- * through one more soft clipper (same curve) before the master, so no gameplay
- * moment (a run down the corridor, past a suited figure) peaks above about
- * -7.5 dBFS: the scares keep 6 dB and more above everything else. Voice and
- * music never pass it; PlayOptions.scare bypasses it (the -3 dBFS limiter
- * still guards the output). Most of the time nothing reaches the knee.
+ * Gameplay make-up (P2 round 3, FEEL 1): one gain on the effects bus and its
+ * reverb return, after every body/threat clipper and ahead of the gameplay
+ * ceiling. Play sat at -38 LUFS (room) / -30 (walk) under a -5.5 LUFS sting:
+ * a player who turned up to hear the room got hurt by the scare. Everything in
+ * the world (room bed, Leah, threats, the phone, the cutscene's sfx) comes up
+ * together, its internal balance and its clippers' shaping untouched; voice,
+ * music and the scares are not on it. Measured at the output: room bed
+ * ~-33 LUFS, a walk ~-25, a run ~-18 (momentary max ~-15).
  */
-const GAMEPLAY_KNEE_DB = -11;
-const GAMEPLAY_CEIL_DB = -8;
+export const GAMEPLAY_MAKEUP_DB = 5;
+/**
+ * Gameplay ceiling (round 6; P2 round 3 moved it up with the make-up): the
+ * effects bus and the reverb return are summed through one more soft clipper
+ * (same curve) after the make-up and before the master, so no gameplay moment
+ * (a run down the corridor, past a suited figure) peaks above about
+ * -4.5 dBFS. The scares sit 6 LU and more above play in loudness (momentary
+ * max ~-9 LUFS against ~-15 for a run). Voice and music never pass it;
+ * PlayOptions.scare bypasses it (the -3 dBFS limiter still guards the output).
+ * A walk's peaks just touch the knee; a run's cracks are rounded by ~1.5 dB.
+ */
+const GAMEPLAY_KNEE_DB = -7.5;
+const GAMEPLAY_CEIL_DB = -4.5;
 /**
  * Output safety ceiling (round 7): the last node before the speakers, after
  * the compressor. The DynamicsCompressor alone is no brickwall: its 2 ms
@@ -252,11 +274,11 @@ const GAMEPLAY_CEIL_DB = -8;
  * hundreds of samples at full scale. This soft clipper (same tanh shoulder as
  * the others) is transparent below SAFETY_KNEE_DB and can never output more
  * than SAFETY_CEIL_DB, with no oversampling (an oversampler's filters ring
- * past the curve's ceiling). Play never reaches it (gameplay peaks ~-9 dBFS):
- * inaudible in normal play; a single scare at default volume (~-3 dBFS) loses
- * ~0.2 dB of its top.
+ * past the curve's ceiling). Play never reaches it (P2 round 3: the gameplay
+ * ceiling stops at -4.5 dBFS, the knee is there): inaudible in normal play; a
+ * single scare at default volume (~-3 dBFS) loses ~0.1 dB of its top.
  */
-export const SAFETY_KNEE_DB = -6;
+export const SAFETY_KNEE_DB = -4.5;
 export const SAFETY_CEIL_DB = -1;
 /** Input range of the safety clipper's curve (linear): +12 dBFS; anything hotter lands on the ceiling. */
 const SAFETY_RANGE = 4;
@@ -519,7 +541,8 @@ interface Voice {
  *          enter through the threat dip (stepDip, setThreatDistance)
  *   threat voices (PlayOptions.threat) -> threatIn (unity) -> their own copy of
  *          that clipper -> duck make-up (threatPost) -> effects bus fade
- *   effects bus volume + wet return -> gameplay ceiling (GAMEPLAY_CEIL_DB) -> master;
+ *   effects bus volume + wet return -> gameplay make-up (GAMEPLAY_MAKEUP_DB)
+ *          -> gameplay ceiling (GAMEPLAY_CEIL_DB) -> master;
  *          a PlayOptions.scare voice goes around it to the master
  *   voice gain -> send -> wet fade -> wet volume (mirror the bus's, per bus)
  *          -> 12 ms pre-delay -> convolver A|B (crossfaded by setReverb) -> wet return
@@ -606,8 +629,8 @@ export class AudioSystem implements System {
   private reverbReturn!: GainNode;
   private reverbNow: ReverbParams = { ...DEFAULT_REVERB };
   private stepSend!: GainNode;
-  /** Input of the gameplay ceiling (effects bus + reverb return); scares go around it. */
-  private gameplayIn!: AudioNode;
+  /** The gameplay make-up (GAMEPLAY_MAKEUP_DB) into the gameplay ceiling (effects bus + reverb return); scares go around it. */
+  private gameplayIn!: GainNode;
   /** Scares (PlayOptions.scare): the effects volume setting, straight to the master. */
   private scareVol!: GainNode;
   /** Footstep / wading reverb sends in: through their own copy of the body soft ceiling, then stepSend. */
@@ -745,7 +768,9 @@ export class AudioSystem implements System {
     // effects + reverb return -> gameplay ceiling -> master (voice and music go straight to the master)
     const ceiling = makeStepClipper(c, GAMEPLAY_KNEE_DB, GAMEPLAY_CEIL_DB);
     ceiling.output.connect(this.master);
-    this.gameplayIn = ceiling.input;
+    this.gameplayIn = mk();
+    this.gameplayIn.gain.value = 10 ** (GAMEPLAY_MAKEUP_DB / 20);
+    this.gameplayIn.connect(ceiling.input);
     this.scareVol = mk();
     this.scareVol.connect(this.master);
     this.reverbReturn.connect(this.gameplayIn);
@@ -858,6 +883,10 @@ export class AudioSystem implements System {
       if (key === 'master' || key === 'music' || key === 'voice' || key === 'effects') this.applyVolumes(false);
     });
     ctx.events.on('player:footstep', ({ surface }) => this.footstep(surface));
+    ctx.events.on('player:brush', ({ intensity }) => {
+      // a brush against a soft prop: a cloth rustle at her legs, as loud as a soft step at most
+      if (this.ac && ctx.assets.has(AUDIO_IDS.brush)) this.play(AUDIO_IDS.brush, { volume: BRUSH_GAIN * Math.min(1, Math.max(0.2, intensity)), rate: 0.9 + Math.random() * 0.2, noCaption: true });
+    });
     ctx.events.on('scene:enter', () => {
       this.captionedThisScene.clear();
       this.setRoomTone(1, 2.5);
@@ -877,7 +906,7 @@ export class AudioSystem implements System {
       this.setFootstepReverb(STEP_SEND, 0.3);
     });
     // Optional real files: load them if the manifest lists them (missing ids are fine).
-    const optional: string[] = [AUDIO_IDS.breathIn, AUDIO_IDS.breathOut, AUDIO_IDS.roomTone];
+    const optional: string[] = [AUDIO_IDS.breathIn, AUDIO_IDS.breathOut, AUDIO_IDS.roomTone, AUDIO_IDS.brush];
     for (const s of SURFACES) {
       optional.push(AUDIO_IDS.footstep(s));
       for (let i = 2; i <= MAX_STEP_VARIANTS; i++) optional.push(`${AUDIO_IDS.footstep(s)}.${i}`);

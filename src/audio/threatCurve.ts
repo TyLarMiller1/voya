@@ -10,11 +10,11 @@
  *  - middle: a steady `slope` dB per metre from `bend` in to 2 m, so every
  *    step towards it is heard (round 7: the old curve rose +10 dB from 9 to
  *    8 m and only +3.9 dB from 6 to 3 m);
- *  - close: `slope + lift` dB per metre inside 2 m, flat inside `minDist`. The
- *    figure's pitch-up close in (testRoom: rate 0.92 -> 1.12) and the air filter
- *    opening already steepen what is heard there (measured +3.7 dB from 3 to 2 m
- *    on a 3.1 dB/m curve), so `lift` is negative: the closest level stays under
- *    Leah's soft ceiling (PlayOptions.threat) instead of saturating against it.
+ *  - close: `slope + lift` dB per metre inside 2 m, flat inside `minDist`: the
+ *    last metres keep climbing (P2 round 3, FEEL 6: with `lift` -1.2 the static
+ *    plateaued from 2.4 to 1 m, +1 dB a half metre). The suit static's own crest
+ *    is ~7 dB (sfx.static.suit is pre-clipped), so even at `minDist` its peaks
+ *    stay under the gameplay ceiling's knee instead of saturating against it.
  */
 export interface ThreatCurve {
   /** Linear gain at 2 m. */
@@ -48,8 +48,11 @@ export const THREAT_CURVE: Readonly<ThreatCurve> = {
   // of the band, a deeper dip on her steps' reverb send) every metre from 8 to 2 m rises
   // 2.9-4.0 dB between her walking steps (corridor walks: 8 m -44, 7 m -40.6, 6 m -37.5,
   // 5 m -34.1, 4 m -28 (with the swell), 3 m -25, 2 m -21.2 dBFS, 1.5-7 kHz).
-  slope: 3.3,
-  lift: -1.2,
+  // P2 round 3 (FEEL 6): lift -1.2 -> +0.5, so the static keeps growing 3.65 dB/m inside 2 m; slope 3.3 -> 3.15
+  // with the new sfx.static.suit (crest ~7 dB, 1 dB hotter than the old hiss in loudness): the far
+  // levels over the room bed stay where they were, the closest peaks stay under the gameplay knee.
+  slope: 3.15,
+  lift: 0.5,
   bend: 6.2,
   fall: 0.75,
   minDist: 0.95,

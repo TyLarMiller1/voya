@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import type { GameContext } from '../src/core/Game';
-import { CINE_BED_SEC, CINE_TONE_CREST, maxWindowRms, RING_BURST, synthBodyThump, synthFootstep, synthNamed, synthReverbIR, SYNTH_LEVELS } from '../src/audio/placeholderAudio';
+import { CINE_BED_SEC, CINE_DRONE_ATTACK, CINE_TONE_CREST, maxWindowRms, MURMUR_SEC, RING_BURST, SCARE_HOLD, SUIT_STATIC_SEC, synthBodyThump, synthFootstep, synthNamed, synthReverbIR, SYNTH_LEVELS } from '../src/audio/placeholderAudio';
 
 /**
  * AudioSystem against a minimal fake WebAudio graph (node has no AudioContext):
@@ -113,7 +113,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const { AudioSystem, REVERB_PRESETS, stepLevel, stepClip, makeSafetyCurve, SAFETY_CEIL_DB, SAFETY_KNEE_DB, VOICE_DUCK_DB, THREAT_DUCK_DB, STEP_DIP_DB, STEP_DIP_WET_SCALE, STEP_DIP_FAR, STEP_DIP_FULL, stepDipDb } = await import('../src/audio/AudioSystem');
+const { AudioSystem, REVERB_PRESETS, stepLevel, stepClip, makeSafetyCurve, GAMEPLAY_MAKEUP_DB, SAFETY_CEIL_DB, SAFETY_KNEE_DB, VOICE_DUCK_DB, THREAT_DUCK_DB, STEP_DIP_DB, STEP_DIP_WET_SCALE, STEP_DIP_FAR, STEP_DIP_FULL, stepDipDb } = await import('../src/audio/AudioSystem');
 const { threatDb, threatGain, THREAT_CURVE } = await import('../src/audio/threatCurve');
 
 /** An AudioSystem wired to fakes; `unlock: false` leaves it as it boots (no AudioContext until a gesture). */
@@ -342,6 +342,14 @@ describe('AudioSystem: gameplay headroom routing (round 6)', () => {
     expect(n.busVol.voice.outs).toContain(n.master);
     expect(n.busVol.music.outs).toContain(n.master);
     expect(n.busVol.music.outs).not.toContain(n.gameplayIn);
+    // P2 round 3 (FEEL 1): the gameplay make-up sits there, after every body/threat clipper, ahead of the ceiling
+    const makeup = n.gameplayIn as unknown as FakeNode & { gain: { value: number } };
+    expect(20 * Math.log10(makeup.gain.value)).toBeCloseTo(GAMEPLAY_MAKEUP_DB, 3);
+    expect(GAMEPLAY_MAKEUP_DB).toBeGreaterThanOrEqual(4.5);
+    expect(GAMEPLAY_MAKEUP_DB).toBeLessThanOrEqual(6);
+    const ws = (makeup.outs[0] as FakeNode).outs[0] as FakeNode & { curve?: Float32Array };
+    expect(ws.curve).toBeInstanceOf(Float32Array); // make-up -> pre-gain -> curve: the ceiling comes after it
+    expect(n.scareVol.outs).not.toContain(n.gameplayIn);
   });
 
   it('a threat voice has its own copy of the body soft ceiling (threatIn -> clipper -> threatPost -> effects bus); a scare goes around the gameplay ceiling; others use their bus', () => {
@@ -385,12 +393,12 @@ describe('AudioSystem: output safety ceiling (round 7)', () => {
       prev = y;
     }
     for (const v of curve) expect(Math.abs(v) * 4).toBeLessThan(10 ** (-0.5 / 20) * 0.95);
-    // play (peaks ~-9 dBFS) is untouched; a scare at default volume (-3 dBFS) loses a fraction of a dB
-    expect(Math.abs(db(transfer(curve, 10 ** (-9 / 20))) + 9)).toBeLessThan(0.01);
+    // play (the gameplay ceiling stops at -4.5 dBFS, P2 round 3) is untouched; a scare at default volume (-3 dBFS) loses a fraction of a dB
+    expect(Math.abs(db(transfer(curve, 10 ** (-4.6 / 20))) + 4.6)).toBeLessThan(0.01);
     expect(Math.abs(db(transfer(curve, 10 ** (SAFETY_KNEE_DB / 20))) - SAFETY_KNEE_DB)).toBeLessThan(0.01);
     expect(db(transfer(curve, 10 ** (-3 / 20)))).toBeGreaterThan(-3.5);
-    // a scare still lands well above the gameplay ceiling (-8 dBFS)
-    expect(db(transfer(curve, 10 ** (-3 / 20)))).toBeGreaterThan(-8 + 4);
+    // a scare's peaks still land above the gameplay ceiling (-4.5 dBFS)
+    expect(db(transfer(curve, 10 ** (-3 / 20)))).toBeGreaterThan(-4.5 + 1);
   });
 
   it('is the last node: compressor -> safety clipper (no oversampling) -> destination', () => {
@@ -513,10 +521,18 @@ describe('threat curve: the eaters\' static by distance (round 7)', () => {
     for (let d = 2.5; d <= 11; d += 0.25) expect(slope(d + 0.25)).toBeGreaterThanOrEqual(slope(d) - 1e-9);
     // 6 -> 3 m: at least +6 dB (old: +3.9 measured)
     expect(threatDb(3) - threatDb(6)).toBeGreaterThan(6);
-    // keeps rising inside 2 m, flat only past minDist, and the closest level stays near unity gain
+    // P2 round 3 (FEEL 6): keeps rising inside 2 m (it plateaued: +1 dB per half metre), flat only past minDist
+    expect(threatDb(1) - threatDb(2)).toBeGreaterThan(3.3);
+    expect(threatDb(1.5) - threatDb(2)).toBeGreaterThan(1.6);
     expect(threatGain(1)).toBeGreaterThan(threatGain(1.5));
     expect(threatGain(0.2)).toBe(threatGain(THREAT_CURVE.minDist));
-    expect(threatGain(0.2)).toBeLessThan(0.7); // measured: peaks ~-13 dBFS at 0.9 m, under the body knee (-11.5); the old 0.84 there saturated
+    // the closest level: sfx.static.suit's peaks (crest ~7.5 dB) x this gain stay under the threats' copy of the
+    // body clipper's knee (STEP_KNEE_DB -10 at threatIn, unity); after the effects volume and the make-up only its
+    // crackle peaks reach the gameplay ceiling's knee (-7.5 dBFS), by under 1.5 dB
+    const suit = synthNamed('suitStatic', 48000)!;
+    const pk = suit.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    expect(20 * Math.log10(pk * threatGain(0.2))).toBeLessThan(-10);
+    expect(20 * Math.log10(pk * threatGain(0.2) * 0.9) + GAMEPLAY_MAKEUP_DB).toBeLessThan(-6);
   });
 });
 
@@ -769,21 +785,51 @@ describe('named placeholder sounds (round 8)', () => {
     return Math.sqrt(e / Math.max(1, b - a));
   };
 
-  it('scare (FEEL 4): dense and hot: >= -7 dBFS over 5 ms through { scare: true } at the default effects volume, ~6 dB over the loudest play, never clipping', () => {
+  /** BS.1770 K-weighting (pre-filter + RLB high-pass, 48 kHz coefficients): momentary (400 ms) max in LUFS, mono in both ears. */
+  const momentaryMax = (x: Float32Array, gain = 1) => {
+    const biq = (b: number[], a: number[]) => {
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+      return (v: number) => {
+        const y = b[0] * v + b[1] * x1 + b[2] * x2 - a[1] * y1 - a[2] * y2;
+        x2 = x1;
+        x1 = v;
+        y2 = y1;
+        y1 = y;
+        return y;
+      };
+    };
+    const pre = biq([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585]);
+    const rlb = biq([1, -2, 1], [1, -1.99004745483398, 0.99007225036621]);
+    const w = Math.round(0.4 * sr);
+    const p = new Float64Array(x.length + 1);
+    for (let i = 0; i < x.length; i++) {
+      const y = rlb(pre(x[i] * gain));
+      p[i + 1] = p[i] + 2 * y * y;
+    }
+    let best = 0;
+    for (let i = w; i <= x.length; i++) best = Math.max(best, (p[i] - p[i - w]) / w);
+    return -0.691 + 10 * Math.log10(best);
+  };
+
+  it('scare (P2 round 3, FEEL 1): a hit, then a tail; ~6 LU over a run, not 33 over the room; never clipping', () => {
     const x = synthNamed('scare', sr)!;
     const r5 = maxWindowRms(x, sr, 0.005);
     expect(db(r5)).toBeCloseTo(db(SYNTH_LEVELS.scareRms5), 1);
-    // effects volume 0.9, then the -3 dBFS limiter (with Chrome's make-up) and the safety clipper:
-    // measured -4.0 dBFS over 5 ms at the output (round 8). Allow them 1 dB.
-    expect(db(r5 * 0.9) - 1).toBeGreaterThan(-7 + 1.5);
-    // the loudest play is a water run, ~-11.5 dBFS over 5 ms (a run past the figure ~-13.5): +6 dB and more
-    expect(db(r5 * 0.9) - 1).toBeGreaterThan(-11.5 + 6);
     expect(peak(x)).toBeLessThanOrEqual(0.95);
-    expect(db(r5) - db(peak(x))).toBeGreaterThan(-4.5); // dense: crest under 4.5 dB in its loudest 5 ms
     expect(x.length / sr).toBeGreaterThan(1); // a hit and a tail, not a click
+    // loudness at the default effects volume: momentary max ~-9 LUFS (measured -8.3 at the output, against
+    // ~-15 for a run and -33 LUFS for the room; it was -2.5 LUFS, a 1 s wall of 1-3 kHz)
+    const m = momentaryMax(x, 0.9);
+    expect(m).toBeGreaterThan(-11);
+    expect(m).toBeLessThan(-7.5);
+    // the shape: full for SCARE_HOLD, -11 dB (or more) by 0.6 s, nearly gone by 1.4 s
+    const seg = (a: number, b: number) => db(rmsOf(x, Math.floor(a * sr), Math.floor(b * sr)));
+    const hit = seg(0, SCARE_HOLD);
+    expect(seg(0.55, 0.65)).toBeLessThan(hit - 11);
+    expect(seg(1.4, 1.5)).toBeLessThan(hit - 30);
   });
 
-  it('scare (P2 round 2, FEEL 5): a sub thump under the hit, a few dB below the 1-3 kHz body (it was ~12 dB down, squashed by the clip)', () => {
+  it('scare (P2 round 3, FEEL 1): an impact layer under the hit: 40-120 Hz about level with the 1-3 kHz body', () => {
     const x = synthNamed('scare', sr)!;
     // band energy over the hit (first 0.3 s) by a plain DFT of the bins in each band
     const n = Math.floor(0.3 * sr);
@@ -800,10 +846,9 @@ describe('named placeholder sounds (round 8)', () => {
       }
       return e;
     };
-    const lowUnderBody = 10 * Math.log10(band(1000, 3000) / band(20, 100));
-    // 4.5 dB in the buffer; measured 7.5 dB at the output (<100 Hz vs 1-3 kHz, 4th-order filters, first 0.3 s)
-    expect(lowUnderBody).toBeGreaterThan(3);
-    expect(lowUnderBody).toBeLessThan(8);
+    const bodyOverLow = 10 * Math.log10(band(1000, 3000) / band(40, 120));
+    expect(bodyOverLow).toBeGreaterThan(-4);
+    expect(bodyOverLow).toBeLessThan(4);
   });
 
   it('phone ring: one burst (the pattern in data makes the double ring) at ~-19 dBFS over 300 ms; the bells ring down inside it', () => {
@@ -813,7 +858,7 @@ describe('named placeholder sounds (round 8)', () => {
     const body = seg(0.05, 0.3);
     expect(db(seg(0.37, 0.4))).toBeLessThan(db(body) - 10); // decayed before the 0.4 s stop: no cut bell
     expect(db(maxWindowRms(x, sr, 0.3))).toBeCloseTo(db(SYNTH_LEVELS.ringRms400), 1);
-    expect(db(SYNTH_LEVELS.ringRms400)).toBeLessThanOrEqual(-18); // FEEL 2: no longer the loudest thing in play (-14)
+    expect(db(SYNTH_LEVELS.ringRms400)).toBeLessThanOrEqual(-24); // under the gameplay make-up: momentary max ~-18 LUFS in play, under a run (~-15)
     // the 20 Hz clapper is heard as a trill: 10 ms RMS swings several dB within the burst
     let lo = Infinity, hi = 0;
     for (let t = 0.1; t < 0.28; t += 0.002) {
@@ -841,6 +886,113 @@ describe('named placeholder sounds (round 8)', () => {
     const seg = (a: number, b: number) => db(rmsOf(tone, Math.floor(a * sr), Math.floor(b * sr)));
     expect(seg(0, 0.1)).toBeLessThan(seg(CINE_TONE_CREST - 0.1, CINE_TONE_CREST + 0.2) - 12);
     expect(seg(2.7, 3)).toBeLessThan(seg(CINE_TONE_CREST - 0.1, CINE_TONE_CREST + 0.2) - 10);
+  });
+
+  const seamless = (x: Float32Array) => {
+    let maxStep = 0;
+    for (let i = 1; i < x.length; i++) maxStep = Math.max(maxStep, Math.abs(x[i] - x[i - 1]));
+    return Math.abs(x[0] - x[x.length - 1]) <= maxStep;
+  };
+  /** Energy share (dB) of a signal in [f0, f1) Hz, by a plain DFT over `n` samples from `at`. */
+  const bandShare = (x: Float32Array, f0: number, f1: number, at = 0, n = 4800) => {
+    let e = 0, all = 0;
+    for (let k = 1; k < n / 2; k++) {
+      let re = 0, im = 0;
+      const w = (2 * Math.PI * k) / n;
+      for (let i = 0; i < n; i++) {
+        re += x[at + i] * Math.cos(w * i);
+        im -= x[at + i] * Math.sin(w * i);
+      }
+      const p = re * re + im * im;
+      all += p;
+      const f = (k * sr) / n;
+      if (f >= f0 && f < f1) e += p;
+    }
+    return 10 * Math.log10(e / all);
+  };
+
+  it("suit static (FEEL r3 #7): its own sound, not the TV's hiss: a seamless 6 s loop, crest ~7 dB, crackle, a 60 Hz rasp and a buzz under it", () => {
+    const x = synthNamed('suitStatic', sr)!;
+    expect(x.length / sr).toBeCloseTo(SUIT_STATIC_SEC, 3);
+    expect(db(rmsOf(x))).toBeCloseTo(db(SYNTH_LEVELS.suitRms), 1);
+    expect(seamless(x)).toBe(true);
+    expect(db(peak(x)) - db(rmsOf(x))).toBeLessThan(8); // dense: it can grow near Leah without spiking
+    // crackle: pops over twice the hiss's RMS (which, pre-clipped, almost never gets there), several a second
+    const rms = rmsOf(x);
+    let pops = 0;
+    let last = -1e9;
+    for (let i = 0; i < x.length; i++) {
+      if (Math.abs(x[i]) > 2 * rms) {
+        if (i - last > sr * 0.005) pops++;
+        last = i;
+      }
+    }
+    expect(pops / SUIT_STATIC_SEC).toBeGreaterThan(5);
+    // the rasp: the signal's power swings at 60 Hz (vs its neighbours)
+    const at = (f: number) => {
+      let re = 0, im = 0;
+      for (let i = 0; i < sr; i++) {
+        const p = x[i] * x[i];
+        re += p * Math.cos((2 * Math.PI * f * i) / sr);
+        im += p * Math.sin((2 * Math.PI * f * i) / sr);
+      }
+      return Math.hypot(re, im);
+    };
+    expect(at(60)).toBeGreaterThan((4 * (at(47) + at(73))) / 2);
+    // a little body under 600 Hz (it reads on small speakers), most of it 1-8 kHz
+    expect(bandShare(x, 150, 600)).toBeGreaterThan(-30);
+    expect(bandShare(x, 1000, 8000)).toBeGreaterThan(-3);
+  });
+
+  it('murmur (FEEL r3 #3): a soft, band-limited, syllabic stand-in voice; seamless; loudest 0.5 s at -24 dBFS', () => {
+    const x = synthNamed('murmur', sr)!;
+    expect(x.length / sr).toBeCloseTo(MURMUR_SEC, 3);
+    expect(db(maxWindowRms(x, sr, 0.5))).toBeCloseTo(db(SYNTH_LEVELS.murmurRms500), 1);
+    expect(seamless(x)).toBe(true);
+    // syllables and pauses: the 25 ms level swings by 6 dB and more several times a second
+    let swings = 0;
+    let prev = NaN;
+    for (let t = 0; t + 0.025 < MURMUR_SEC; t += 0.025) {
+      const v = db(rmsOf(x, Math.floor(t * sr), Math.floor((t + 0.025) * sr)) + 1e-4);
+      if (!Number.isNaN(prev) && Math.abs(v - prev) > 6) swings++;
+      prev = v;
+    }
+    expect(swings / MURMUR_SEC).toBeGreaterThan(2);
+    // speech band: almost nothing under 120 Hz or over 4 kHz
+    const from = Math.floor(sr * 0.2);
+    expect(bandShare(x, 0, 120, from, 9600)).toBeLessThan(-25);
+    expect(bandShare(x, 4000, 24000, from, 9600)).toBeLessThan(-25);
+  });
+
+  it('ring-back (FEEL r3 #4): a quiet 400 + 450 Hz dual tone, one RING_BURST with soft edges', () => {
+    const x = synthNamed('ringBack', sr)!;
+    expect(x.length / sr).toBeCloseTo(RING_BURST, 2);
+    expect(db(maxWindowRms(x, sr, 0.3))).toBeCloseTo(db(SYNTH_LEVELS.ringBackRms300), 1);
+    expect(bandShare(x, 380, 470, 2400, 4800)).toBeGreaterThan(-1);
+    expect(Math.abs(x[0])).toBeLessThan(1e-4);
+    expect(Math.abs(x[x.length - 1])).toBeLessThan(peak(x) * 0.05);
+  });
+
+  it('cutscene drone (FEEL r3 #2): carries through a 180 Hz high-pass (laptop speakers), lands on a 60-120 ms swell', () => {
+    const x = synthNamed('cineDrone', sr)!;
+    expect(db(rmsOf(x, 0, sr))).toBeCloseTo(db(SYNTH_LEVELS.droneRms), 1);
+    // after the attack: a good share of its energy above 180 Hz (the old 55 Hz triangle had ~1 %), the sub no longer dominant
+    expect(bandShare(x, 180, 24000, Math.floor(0.3 * sr), 4800)).toBeGreaterThan(-6);
+    expect(bandShare(x, 0, 80, Math.floor(0.3 * sr), 4800)).toBeLessThan(-3);
+    // the attack: 10 ms in it is still 15 dB down; by CINE_DRONE_ATTACK it is there
+    const seg = (a: number, b: number) => db(rmsOf(x, Math.floor(a * sr), Math.floor(b * sr)));
+    expect(CINE_DRONE_ATTACK).toBeGreaterThanOrEqual(0.06);
+    expect(CINE_DRONE_ATTACK).toBeLessThanOrEqual(0.12);
+    const full = seg(CINE_DRONE_ATTACK, CINE_DRONE_ATTACK + 0.2);
+    expect(seg(0, 0.01)).toBeLessThan(full - 15);
+    expect(seg(0.03, 0.04)).toBeLessThan(full - 4);
+  });
+
+  it('fabric brush: a short cloth rustle, mid band, soft attack', () => {
+    const x = synthNamed('fabric', sr)!;
+    expect(x.length / sr).toBeLessThan(0.5);
+    expect(db(peak(x))).toBeCloseTo(db(SYNTH_LEVELS.fabricPeak), 1);
+    expect(bandShare(x, 500, 4500, 0, 9600)).toBeGreaterThan(-2);
   });
 
   it('pickup click is short and softer than a step; line hiss is a seamless, earpiece-band loop well under speech', () => {

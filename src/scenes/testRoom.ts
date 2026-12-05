@@ -366,7 +366,7 @@ export default class TestRoom extends BaseScene {
     'model.photo', 'model.crate', 'model.door', 'model.figure', 'model.tv', 'model.leah',
     'model.prop.mattress', 'model.prop.holdall', 'model.prop.papers', 'model.prop.chair', 'model.prop.chair_cardigan',
     'model.prop.ceiling_joists', 'model.prop.ceiling_services', 'tex.stains',
-    'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.footstep.wood', 'sfx.hum.test', 'sfx.buzz.tube', 'sfx.static.suit',
+    'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.footstep.wood', 'sfx.hum.test', 'sfx.buzz.tube', 'sfx.static.suit', 'sfx.static.tv', 'sfx.brush.fabric', 'sfx.voice.murmur', 'sfx.phone.ringback',
     'amb.rain.distant', 'sfx.siren.distant', 'sfx.drip', 'sfx.static.crackle', 'sfx.phone.ring', 'sfx.cutscene.drone',
     'sfx.phone.pickup', 'amb.phone.line', 'sfx.scare.sting', 'amb.cine.bed', 'sfx.cine.tone',
   ];
@@ -787,8 +787,9 @@ export default class TestRoom extends BaseScene {
     // someone has been sleeping out here too, near the light: a stained mattress with a
     // blanket roll for a pillow and an army blanket dragged off it, a packed holdall at
     // its foot, the papers they were reading spilt toward the middle of the room
-    this.prop('model.prop.mattress', [-1.95, 0, -1.25], 97);
-    this.prop('model.prop.holdall', [-0.72, 0, -1.72], -24);
+    // (soft: never stepped onto, a brush against them is cloth: FEEL r3 #5)
+    this.prop('model.prop.mattress', [-1.95, 0, -1.25], 97, true, true);
+    this.prop('model.prop.holdall', [-0.72, 0, -1.72], -24, true, true);
     this.prop('model.prop.papers', [-0.75, 0, -0.35], 18, false);
     this.prop('model.prop.papers', [1.05, 0, 1.6], -131, false);
     // a chair set to face the wall beside the shrine, in the edge of its candlelight, and nobody in it
@@ -800,9 +801,10 @@ export default class TestRoom extends BaseScene {
   /**
    * Place an authored prop: its meshes are baked into world space with the room's
    * prelight (bakedLight) and AO (vertex colour) and folded into one batch per texture;
-   * its UCX_ boxes become colliders (they hug the visible mesh) and are never drawn.
+   * its UCX_ boxes become colliders (they hug the visible mesh) and are never drawn;
+   * `soft` marks them soft (BoxCollider.soft: walked round, brushed, never a step).
    */
-  private prop(id: string, pos: V3, rotYDeg: number, collide = true): void {
+  private prop(id: string, pos: V3, rotYDeg: number, collide = true, soft = false): void {
     const root = this.ctx.assets.getModel(id);
     const rotY = THREE.MathUtils.degToRad(rotYDeg);
     root.position.set(...pos);
@@ -832,6 +834,7 @@ export default class TestRoom extends BaseScene {
           max: new THREE.Vector3(wx + hx, pos[1] + bb.max.y, wz + hz),
           rotY: rotY || undefined,
           name: mesh.name,
+          soft: soft || undefined,
         });
         return;
       }
@@ -1572,7 +1575,7 @@ export default class TestRoom extends BaseScene {
     // own random point in the buffer, so the two never hiss in lockstep.
     this.figureStatic = audio.play('sfx.static.suit', { loop: true, volume: 0, position: this.figurePos, refDistance: 1, rolloff: 0, noCaption: true, threat: true, offset: Math.random() * 6 });
     this.tubeBuzz = audio.play('sfx.buzz.tube', { loop: true, volume: 0.12, position: this.tube.position, noCaption: true });
-    this.tvStatic = audio.play('sfx.static.suit', { loop: true, volume: TV_STATIC, position: new THREE.Vector3(3.95, 0.8, -3.5), noCaption: true, offset: Math.random() * 6 });
+    this.tvStatic = audio.play('sfx.static.tv', { loop: true, volume: TV_STATIC, position: new THREE.Vector3(3.95, 0.8, -3.5), noCaption: true, offset: Math.random() * 6 });
     this.sounds = [this.hum, this.tubeBuzz, this.figureStatic, this.tvStatic];
     this.rain = null;
     this.sirenNext = this.t + 18 + Math.random() * 14;

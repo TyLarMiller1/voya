@@ -119,8 +119,10 @@ Payloads (JSON): a `pos` 3-vector becomes `Location` and an `offset` 3-vector be
 | Speech duck: effects bus -7 dB (`VOICE_DUCK_DB`), attack 0.08 s, release 0.4 s, two lines back to back never release in between | Sound Class Mix (or Submix sidechain) pushed by the dialogue subsystem while a line plays |
 | Body sounds soft clip (`STEP_KNEE_DB` -10 / `STEP_CEIL_DB` -7.2) | A Submix `Body` with a soft-knee Dynamics Processor; footsteps, breath and wading route there |
 | Threat static (`{ threat: true }`): its own copy of that soft clip, then the duck make-up (`THREAT_DUCK_DB` -3.5 net under speech) | A Submix `Threat` (same Dynamics Processor) into `SFX`, its Sound Class Mix duck 3.5 dB lighter than the rest of `SFX` |
-| Gameplay ceiling (-11 knee / -8 dBFS) on effects + reverb return | Dynamics Processor on the `SFX` submix |
-| Jump scares bypass the ceiling (`{ scare: true }`), limiter -3 dBFS, safety -1 dBFS | A `Scare` submix straight to master; a master limiter |
+| Gameplay make-up +5 dB (`GAMEPLAY_MAKEUP_DB`) after the body/threat clips, then the gameplay ceiling (-7.5 knee / -4.5 dBFS) on effects + reverb return: room ~-33 LUFS, walk ~-25, run ~-18 | Submix output gain on `SFX`, then a Dynamics Processor on it |
+| Jump scares bypass the make-up and the ceiling (`{ scare: true }`): a hit (0.12 s) and a tail, momentary max ~-8.5 LUFS, ~6 LU over a run; limiter -3 dBFS, safety clip from -4.5 to -1 dBFS | A `Scare` submix straight to master; a master limiter |
+| Placeholder voice: a murmur (`sfx.voice.murmur`) for the line's time while its recording is missing | Leave it out once `SW_<line id>` exists (the dialogue subsystem plays the wave) |
+| Soft props (`BoxCollider.soft`: holdall, mattress): never a step, a brush plays `sfx.brush.fabric` (`player:brush`) | A collision channel the Character can't step up onto (Can Character Step Up On: No) and an overlap/hit cue |
 | Room reverb presets `room`, `corridor`, outdoors (`setReverb`) | Audio Volumes with Reverb Effects / Submix reverb per space |
 | 3D sounds: refDistance 1.5 m, rolloff 1 | Sound Attenuation (inner radius 150 cm, natural falloff) |
 | Phone filter | Submix `Phone` with band-pass EQ and a little distortion |

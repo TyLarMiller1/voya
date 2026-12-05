@@ -151,6 +151,24 @@ describe('CollisionWorld', () => {
     expect(w.groundAt(20, 20, 0, 0.3)).toBeNull();
   });
 
+  it('a soft box (a holdall) is never ground and blocks however low it is; lastSoft names it (FEEL r3 #5)', () => {
+    const w = new CollisionWorld();
+    w.addBox(box([-5, -0.1, -5], [5, 0, 5]));
+    const bag = w.addBox(box([0, 0, 0], [0.6, 0.28, 0.4], { soft: true }));
+    // under the step height, yet not a stair
+    expect(w.groundAt(0.3, 0.2, 0, 0.32)!.y).toBe(0);
+    const p = new THREE.Vector3(-0.2, 0, 0.2);
+    expect(w.resolveCircle(p, 0.3, 0, 1.7, 0.32)).toBe(true);
+    expect(p.x).toBeCloseTo(-0.3, 4);
+    expect(w.lastSoft).toBe(bag);
+    // the same box, hard, is stepped onto and pushes nothing
+    bag.soft = false;
+    const q = new THREE.Vector3(-0.2, 0, 0.2);
+    expect(w.resolveCircle(q, 0.3, 0, 1.7, 0.32)).toBe(false);
+    expect(w.lastSoft).toBeNull();
+    expect(w.groundAt(0.3, 0.2, 0, 0.32)!.y).toBeCloseTo(0.28);
+  });
+
   it('groundAt does not allocate: it reuses one result object', () => {
     const w = new CollisionWorld();
     w.addBox(box([-5, -0.1, -5], [5, 0, 5]));
