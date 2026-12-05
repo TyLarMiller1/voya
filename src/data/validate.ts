@@ -135,7 +135,7 @@ export const KNOWN_KEYS = {
  * strip / actions are checked on their own.
  */
 const UI_STRINGS: Record<string, Record<string, string[]>> = {
-  title: { osd: [], slogan: [], press: [], continue: [], newGame: [], tone: [] },
+  title: { osd: [], slogan: [], press: [], continue: [], newGame: [], tone: [], noticeHead: [], noticeBody: [], noticeHint: [] },
   pause: { osd: [], title: [], objective: [], resume: [], settings: [], quit: [], hint: [], padHint: [] },
   settings: { osd: [], title: [], hint: [], back: [], defaults: [], controls: [], controlsValue: [], on: [], off: [] },
   controls: {

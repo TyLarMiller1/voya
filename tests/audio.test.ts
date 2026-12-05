@@ -113,7 +113,8 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const { AudioSystem, REVERB_PRESETS, stepLevel, stepClip } = await import('../src/audio/AudioSystem');
+const { AudioSystem, REVERB_PRESETS, stepLevel, stepClip, makeSafetyCurve, SAFETY_CEIL_DB, SAFETY_KNEE_DB, VOICE_DUCK_DB } = await import('../src/audio/AudioSystem');
+const { threatDb, threatGain, THREAT_CURVE } = await import('../src/audio/threatCurve');
 
 /** An AudioSystem wired to fakes; `unlock: false` leaves it as it boots (no AudioContext until a gesture). */
 function rig({ unlock = true } = {}) {
@@ -326,6 +327,119 @@ describe('AudioSystem: gameplay headroom routing (round 6)', () => {
   });
 });
 
+describe('AudioSystem: output safety ceiling (round 7)', () => {
+  const db = (x: number) => 20 * Math.log10(x);
+  /** The node's transfer: x -> pre-gain 1/4 -> curve (linear interpolation, ends clamp) -> post-gain 4. */
+  const transfer = (curve: Float32Array, x: number) => {
+    const u = Math.min(1, Math.max(-1, x / 4));
+    const pos = ((u + 1) / 2) * (curve.length - 1);
+    const i = Math.min(curve.length - 2, Math.floor(pos));
+    return 4 * (curve[i] + (curve[i + 1] - curve[i]) * (pos - i));
+  };
+
+  it('the curve is transparent below the knee, monotonic, and never passes -1 dBFS for any input (stacked scares at volume 4 included)', () => {
+    const curve = makeSafetyCurve();
+    const ceil = 10 ** (SAFETY_CEIL_DB / 20);
+    expect(SAFETY_CEIL_DB).toBeLessThanOrEqual(-1);
+    let prev = -Infinity;
+    for (let x = -40; x <= 40; x += 0.0007) {
+      const y = transfer(curve, x);
+      expect(Math.abs(y)).toBeLessThan(ceil);
+      expect(y).toBeGreaterThanOrEqual(prev - 1e-7);
+      prev = y;
+    }
+    for (const v of curve) expect(Math.abs(v) * 4).toBeLessThan(10 ** (-0.5 / 20) * 0.95);
+    // play (peaks ~-9 dBFS) is untouched; a scare at default volume (-3 dBFS) loses a fraction of a dB
+    expect(Math.abs(db(transfer(curve, 10 ** (-9 / 20))) + 9)).toBeLessThan(0.01);
+    expect(Math.abs(db(transfer(curve, 10 ** (SAFETY_KNEE_DB / 20))) - SAFETY_KNEE_DB)).toBeLessThan(0.01);
+    expect(db(transfer(curve, 10 ** (-3 / 20)))).toBeGreaterThan(-3.5);
+    // a scare still lands well above the gameplay ceiling (-8 dBFS)
+    expect(db(transfer(curve, 10 ** (-3 / 20)))).toBeGreaterThan(-8 + 4);
+  });
+
+  it('is the last node: compressor -> safety clipper (no oversampling) -> destination', () => {
+    const { a, actx } = rig();
+    const n = a as unknown as { limiter: FakeNode; outputNode: FakeNode };
+    expect(n.outputNode.outs).toContain(actx.destination);
+    expect(n.limiter.outs).not.toContain(actx.destination);
+    const pre = n.limiter.outs[0] as FakeNode;
+    const ws = pre.outs[0] as FakeNode & { oversample?: string; curve?: Float32Array };
+    expect(ws.oversample).toBe('none');
+    expect(ws.curve).toBeInstanceOf(Float32Array);
+  });
+});
+
+describe('AudioSystem: speech ducking (round 7)', () => {
+  type Duck = { busFade: Record<string, FakeNode>; wetFade: Record<string, FakeNode>; busVol: Record<string, FakeNode>; wetVol: Record<string, FakeNode>; duckDry: FakeNode; duckWet: FakeNode };
+  const lvl = 10 ** (VOICE_DUCK_DB / 20);
+
+  it('ducks the effects bus and its reverb sends 6-8 dB while any owner holds it; music and voice stay put', () => {
+    const { a } = rig();
+    const n = a as unknown as Duck;
+    expect(VOICE_DUCK_DB).toBeLessThanOrEqual(-6);
+    expect(VOICE_DUCK_DB).toBeGreaterThanOrEqual(-8);
+    expect(n.busFade.sfx.outs).toContain(n.duckDry);
+    expect(n.duckDry.outs).toContain(n.busVol.sfx);
+    expect(n.wetFade.sfx.outs).toContain(n.duckWet);
+    expect(n.duckWet.outs).toContain(n.wetVol.sfx);
+    expect(n.busFade.voice.outs).not.toContain(n.duckDry);
+    expect(n.busFade.music.outs).not.toContain(n.duckDry);
+    a.duck('dialogue:main', true);
+    a.duck('dialogue:phone', true);
+    expect(n.duckDry.gain.value).toBeCloseTo(lvl, 6);
+    expect(n.duckWet.gain.value).toBeCloseTo(lvl, 6);
+    a.duck('dialogue:main', false);
+    expect(a.ducked).toBe(true); // the phone line still talks
+    expect(n.duckDry.gain.value).toBeCloseTo(lvl, 6);
+    a.duck('dialogue:phone', false);
+    expect(n.duckDry.gain.value).toBe(1);
+    expect(n.busFade.voice.gain.value).toBe(1);
+  });
+
+  it('threat voices (bodyDry -> effects bus) are ducked with it; scares never are', () => {
+    const { a } = rig();
+    const n = a as unknown as Duck & { bodyDry: FakeNode; scareVol: FakeNode };
+    // bodyDry -> soft clipper -> busFade.sfx -> duckDry
+    const clipIn = n.bodyDry.outs[0] as FakeNode;
+    const clipOut = (clipIn.outs[0] as FakeNode).outs[0] as FakeNode;
+    expect(clipOut.outs).toContain(n.busFade.sfx);
+    expect(n.scareVol.outs).not.toContain(n.duckDry);
+  });
+
+  it('remembered before the context exists; released on scene exit', () => {
+    const { a, events } = rig({ unlock: false });
+    a.duck('dialogue:main', true);
+    void a.unlock();
+    const n = a as unknown as Duck;
+    expect(n.duckDry.gain.value).toBeCloseTo(lvl, 6);
+    events.emit('scene:exit', { id: 'x' });
+    expect(a.ducked).toBe(false);
+    expect(n.duckDry.gain.value).toBe(1);
+  });
+});
+
+describe('threat curve: the eaters\' static by distance (round 7)', () => {
+  it('surfaces smoothly from far away, 2-3.5 dB per metre from 6 to 2 m, keeps rising close, never saturates', () => {
+    expect(threatGain(12)).toBeLessThan(threatGain(2) * 10 ** (-40 / 20)); // silent far away
+    expect(threatGain(Infinity)).toBe(0);
+    // slope per metre: never a step (old curve: +13 dB from 9 to 8 m), steady in the middle
+    const slope = (d: number) => threatDb(d - 0.5) - threatDb(d + 0.5);
+    for (let d = 2.5; d <= 5.5; d += 0.5) {
+      expect(slope(d)).toBeGreaterThan(1.8);
+      expect(slope(d)).toBeLessThan(3.5);
+    }
+    for (let d = 6; d <= 11; d += 0.25) if (threatDb(d) > -30) expect(slope(d)).toBeLessThan(10); // where it is audible over the bed
+    // the slope grows smoothly with distance (no plateau, no kink)
+    for (let d = 2.5; d <= 11; d += 0.25) expect(slope(d + 0.25)).toBeGreaterThanOrEqual(slope(d) - 1e-9);
+    // 6 -> 3 m: at least +6 dB (old: +3.9 measured)
+    expect(threatDb(3) - threatDb(6)).toBeGreaterThan(6);
+    // keeps rising inside 2 m, flat only past minDist, and the closest level stays near unity gain
+    expect(threatGain(1)).toBeGreaterThan(threatGain(1.5));
+    expect(threatGain(0.2)).toBe(threatGain(THREAT_CURVE.minDist));
+    expect(threatGain(0.2)).toBeLessThan(0.7); // measured: peaks ~-13 dBFS at 0.9 m, under the body knee (-11.5); the old 0.84 there saturated
+  });
+});
+
 describe('AudioSystem: scene exit restores bus fades (ENG 1)', () => {
   it('a scene that faded sfx (and music) to silence cannot leave the next scene silent', () => {
     const { a, events } = rig();
@@ -444,9 +558,11 @@ describe('AudioSystem: mono option', () => {
 
 describe('footstep loudness range (round 5 FEEL 2)', () => {
   const db = (x: number) => 20 * Math.log10(x);
-  it('crouch -9 dB (+ low-pass: ~-10 dB measured), walk 0 dB, run +6 dB before its thump layer, the curve rises monotonically', () => {
+  it('crouch -5 dB (round 7; with the low-pass ~-5.5 dB under a walk, ~5.4 dB over the room bed), walk 0 dB, run +6 dB before its thump layer, the curve rises monotonically', () => {
     expect(db(stepLevel(0.62))).toBeCloseTo(0, 6);
-    expect(db(stepLevel(0.38))).toBeCloseTo(-9, 6); // -10 dB measured once the 2 kHz low-pass takes its share
+    expect(db(stepLevel(0.38))).toBeCloseTo(-5, 6); // full-speed crouch: ~-5.5 dB under a walk measured, ~5.4 dB over the room bed
+    expect(db(stepLevel(0.28))).toBeCloseTo(-8, 6); // slowest crouch
+    expect(db(stepLevel(0.25))).toBeCloseTo(-12, 6); // the walking scuff is unchanged
     expect(db(stepLevel(1.05))).toBeCloseTo(6, 6);
     let prev = -Infinity;
     for (let I = 0; I <= 1.8; I += 0.01) {

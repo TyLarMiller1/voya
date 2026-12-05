@@ -121,24 +121,30 @@ describe('PlayerController: stamina', () => {
     expect(a.p.state.stamina).toBeGreaterThan(a.p.tuning.recoverAt);
   });
 
-  it('the body lags the meter: after an all-out run she pants for ~10-12 s, long after stamina is full (round 5 FEEL 3)', () => {
-    const { p, input, run } = rig();
-    input.move = { x: 0, y: 1 };
-    input.held.add('run');
-    for (let i = 0; i < 720 && !p.state.winded; i++) run(1 / 60);
-    input.held.clear();
-    input.move = { x: 0, y: 0 };
-    let full = -1;
-    let quiet = -1;
-    for (let t = 0; t < 30 && quiet < 0; t += 0.1) {
-      run(0.1);
-      if (full < 0 && p.state.stamina >= 1) full = t;
-      if (quiet < 0 && p.breath.intensity < 0.05) quiet = t; // AudioSystem's silence gate
+  it('the body lags the meter by about a second: breath settles to 0.1 close behind a full stamina (round 7 FEEL 3)', () => {
+    for (const runFor of [Infinity, 3, 1.5]) {
+      const { p, input, run } = rig();
+      input.move = { x: 0, y: 1 };
+      input.held.add('run');
+      for (let i = 0; i < 720 && !p.state.winded && i / 60 < runFor; i++) run(1 / 60);
+      input.held.clear();
+      input.move = { x: 0, y: 0 };
+      let full = -1;
+      let settled = -1;
+      let atFull = 0;
+      for (let t = 0; t < 30 && settled < 0; t += 0.05) {
+        run(0.05);
+        if (full < 0 && p.state.stamina >= 1) {
+          full = t;
+          atFull = p.breath.intensity;
+        }
+        if (full >= 0 && p.breath.intensity <= 0.1) settled = t;
+      }
+      expect(full).toBeGreaterThan(0);
+      expect(atFull).toBeLessThan(0.3); // no longer clearly panting (0.54 at the old release) when the meter is full
+      expect(settled - full).toBeGreaterThan(0.2); // the body still lags a little
+      expect(settled - full).toBeLessThan(1.5); // ...but never makes the player wait 3x longer
     }
-    expect(full).toBeGreaterThan(0);
-    expect(quiet - full).toBeGreaterThan(6); // still breathing hard well after the meter refilled
-    expect(quiet).toBeGreaterThan(12);
-    expect(quiet).toBeLessThan(20);
   });
 
   it('calm breathing is silent (intensity ~0)', () => {

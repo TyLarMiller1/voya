@@ -297,7 +297,18 @@ export type ControlsHint = ({ label: string; actions: BindableActionId[]; key?: 
  * braces are filled in by the code; the validator lists the ones each string may use.
  */
 export interface UiText {
-  title: { osd: string; slogan: string; press: string; continue: string; newGame: string; tone: string };
+  title: {
+    osd: string;
+    slogan: string;
+    press: string;
+    continue: string;
+    newGame: string;
+    tone: string;
+    /** Photosensitivity notice over the first title card: heading, its line, and where to turn flashing down. */
+    noticeHead: string;
+    noticeBody: string;
+    noticeHint: string;
+  };
   pause: { osd: string; title: string; objective: string; resume: string; settings: string; quit: string; hint: string; padHint: string };
   settings: {
     osd: string;

@@ -10,6 +10,16 @@ export { fill, keyLabel } from '../ui/keyLabel';
 
 const BOOT = performance.now();
 
+/**
+ * Photosensitivity notice on the first title card of a session (round 7): a
+ * boot card over the title that fades in, holds, and fades out to reveal it.
+ * It never takes input: a key, click or pad press just hurries it away and
+ * still acts on the title (PRESS START works at once). Seconds, wall time
+ * (the title card is not gameplay; ?autostart never shows the title).
+ */
+export const NOTICE_TIMING = { in: 0.8, hold: 3.6, out: 0.9 } as const;
+let noticeShown = false;
+
 /** VCR counter, H:MM:SS. */
 function timecode(ms: number): string {
   const s = Math.floor(ms / 1000);
@@ -98,6 +108,9 @@ export class MenuSystem implements System {
   private ctx!: GameContext;
   private el!: HTMLElement;
   private clockTimer = 0;
+  /** Pending steps of the photosensitivity notice (cleared when the card goes). */
+  private noticeTimers: number[] = [];
+  private noticeSkip: (() => void) | null = null;
   private gen = 0;
   /** Buttons held this poll and last poll (two sets swapped each poll: no allocation per frame). */
   private padNow = new Set<number>();
@@ -175,6 +188,57 @@ export class MenuSystem implements System {
       // with a save, a stray click must not pick for the player
       { clickAnywhere: !opts.hasSave },
     );
+    if (!noticeShown) {
+      noticeShown = true;
+      this.showNotice();
+    }
+  }
+
+  /** True while the photosensitivity notice is on screen. */
+  get noticeUp(): boolean {
+    return !!this.el.querySelector('.notice:not(.gone)');
+  }
+
+  /**
+   * The photosensitivity boot card over the title (copy: ui.json title.notice*):
+   * fades in (NOTICE_TIMING.in), holds, fades out; any input hurries it out.
+   * Fades are CSS transitions, so REDUCE FLASHING (which stops animations) keeps them.
+   */
+  private showNotice(): void {
+    const ui = this.ui.title;
+    const screen = this.el.querySelector('.screen.start');
+    if (!screen) return;
+    const n = document.createElement('div');
+    n.className = 'notice';
+    n.setAttribute('role', 'note');
+    n.innerHTML = `<div class="nt-head">${esc(ui.noticeHead)}</div><div class="nt-rule"></div><div class="nt-body">${esc(ui.noticeBody)}</div><div class="nt-hint">${esc(ui.noticeHint)}</div>`;
+    // under the grain and scanlines: the notice is part of the same worn tape
+    screen.insertBefore(n, screen.querySelector('.fx'));
+    const gen = this.gen;
+    const T = NOTICE_TIMING;
+    const later = (s: number, f: () => void) => this.noticeTimers.push(window.setTimeout(() => gen === this.gen && f(), s * 1000));
+    let out = false;
+    const fadeOut = (sec: number) => {
+      if (out) return;
+      out = true;
+      n.style.transitionDuration = `${sec}s`;
+      n.classList.add('out');
+      later(sec + 0.05, () => n.classList.add('gone'));
+      this.endNoticeSkip();
+    };
+    // the first frame paints it at 0, then it fades in
+    later(0.03, () => n.classList.add('in'));
+    later(T.in + T.hold, () => fadeOut(T.out));
+    this.noticeSkip = () => fadeOut(0.35);
+    window.addEventListener('keydown', this.noticeSkip, { capture: true });
+    window.addEventListener('pointerdown', this.noticeSkip, { capture: true });
+  }
+
+  private endNoticeSkip(): void {
+    if (!this.noticeSkip) return;
+    window.removeEventListener('keydown', this.noticeSkip, { capture: true });
+    window.removeEventListener('pointerdown', this.noticeSkip, { capture: true });
+    this.noticeSkip = null;
   }
 
   showPause(onResume: () => void, focus?: string): void {
@@ -353,6 +417,9 @@ export class MenuSystem implements System {
     this.gen++;
     this.extraPad = null;
     clearInterval(this.clockTimer);
+    for (const t of this.noticeTimers) clearTimeout(t);
+    this.noticeTimers.length = 0;
+    this.endNoticeSkip();
     this.padPoll = null;
     if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler);
     this.keyHandler = null;
