@@ -158,7 +158,8 @@
     "tuneHint": "TUNE",
     "skipHold": "HOLD {key} TO SKIP",
     "phoneAnswer": "ANSWER",
-    "phoneCallBack": "REDIAL"
+    "phoneCallBack": "REDIAL",
+    "endThanks": "Thanks for playing the demo"
   },
   "strip": [
     {

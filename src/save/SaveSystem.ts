@@ -77,6 +77,8 @@ export class SaveSystem implements System {
   /** True if this scene may be saved (it is part of the demo flow in scenes.json "order"). */
   canSave(scene: string): boolean {
     const s = this.ctx.data.scenes;
+    // "end" is the end card: saving it would make CONTINUE open on "Thanks for playing"
+    if (scene === 'end') return false;
     return s.order.includes(scene) || (this.testSaves && scene === s.startScene);
   }
 

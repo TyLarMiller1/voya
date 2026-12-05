@@ -557,6 +557,8 @@ export interface UiText {
     phoneDialing: string;
     phoneConnected: string;
     phoneMissed: string;
+    /** The end scene's card (src/scenes/endCard.ts). */
+    endThanks: string;
     /** Status word of a text message on the phone panel (Hud.showMessage). */
     phoneMessage: string;
     /** Under the tuning minigame: how to turn the dial ({keys}: the bound left / right keys, or the pad's). */

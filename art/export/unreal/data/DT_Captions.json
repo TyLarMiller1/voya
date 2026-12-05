@@ -154,6 +154,90 @@
     "OncePerScene": true
   },
   {
+    "Name": "amb.1_4.kitchen",
+    "Text": "[Pans sizzle in the kitchen]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "amb.1_4.kids",
+    "Text": "[The kids chatter and play]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "amb.1_4.tv",
+    "Text": "[The TV murmurs low]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "amb.1_4.wind",
+    "Text": "[Wind across the yards]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.1_4.pot",
+    "Text": "[A pot lid rattles]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.1_4.patter",
+    "Text": "[Small feet patter across the boards]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.1_4.clap",
+    "Text": "[June claps]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.1_4.giggle",
+    "Text": "[June giggles]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.1_4.june_screen",
+    "Text": "[June's screen hisses louder as you get close]",
+    "Seconds": 4,
+    "Priority": "info",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.1_4.plates",
+    "Text": "[Plates clink]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.1_4.fridge",
+    "Text": "[The fridge door unsticks]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.1_4.door",
+    "Text": "[The back door opens]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
     "Name": "amb.apt.city",
     "Text": "[Traffic, three floors down]",
     "Seconds": 3,

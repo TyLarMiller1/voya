@@ -76,6 +76,116 @@
     ]
   },
   {
+    "Name": "1_4_june_star",
+    "Scene": "1_4",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "1_4_010_june",
+      "1_4_020_leah"
+    ]
+  },
+  {
+    "Name": "1_4_milo_straps",
+    "Scene": "1_4",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "1_4_030_milo"
+    ]
+  },
+  {
+    "Name": "1_4_dana_free",
+    "Scene": "1_4",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "1_4_040_dana"
+    ]
+  },
+  {
+    "Name": "1_4_peter_free",
+    "Scene": "1_4",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "1_4_050_peter"
+    ]
+  },
+  {
+    "Name": "1_4_june_tall_man",
+    "Scene": "1_4",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "1_4_060_june"
+    ]
+  },
+  {
+    "Name": "1_4_back_step",
+    "Scene": "1_4",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "1_4_070_peter",
+      "1_4_080_leah",
+      "1_4_090_peter",
+      "1_4_100_peter",
+      "1_4_110_leah",
+      "1_4_120_peter",
+      "1_4_130_peter",
+      "1_4_140_dana"
+    ]
+  },
+  {
     "Name": "1_1_broadcast",
     "Scene": "1_1",
     "PhoneCaller": "",

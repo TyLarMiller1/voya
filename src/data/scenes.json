@@ -771,8 +771,385 @@
     },
     "1_4": {
       "title": "1.4 Sunday Dinner",
-      "module": null,
-      "next": "1_5"
+      "module": "peterHome",
+      "next": "1_5",
+      "environment": {
+        "background": "#16120e",
+        "fog": {
+          "color": "#241e18",
+          "near": 5.0,
+          "far": 18.0
+        },
+        "ambient": {
+          "color": "#5e4e40",
+          "intensity": 0.3
+        }
+      },
+      "suit": {
+        "on": false,
+        "strength": 0
+      },
+      "fadeIn": 1.2,
+      "fadeOut": 1.0,
+      "spawns": {
+        "default": {
+          "pos": [
+            2.62,
+            0,
+            2.5
+          ],
+          "yaw": 38
+        }
+      },
+      "objective": null,
+      "interactables": [
+        {
+          "id": "1_4_june",
+          "pos": [
+            -1.55,
+            0.85,
+            0.55
+          ],
+          "radius": 0.45,
+          "prompt": "Talk",
+          "if": {
+            "not": {
+              "flag": "1_4_june_hi"
+            }
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "1_4_june_hi",
+              "value": true
+            },
+            {
+              "do": "dialogue",
+              "sequence": "1_4_june_star"
+            }
+          ]
+        },
+        {
+          "id": "1_4_milo",
+          "pos": [
+            -2.55,
+            1.0,
+            -1.2
+          ],
+          "radius": 0.45,
+          "prompt": "Talk",
+          "if": {
+            "all": [
+              {
+                "flag": "1_4_june_hi"
+              },
+              {
+                "not": {
+                  "flag": "1_4_milo_hi"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "1_4_milo_hi",
+              "value": true
+            },
+            {
+              "do": "dialogue",
+              "sequence": "1_4_milo_straps"
+            }
+          ]
+        },
+        {
+          "id": "1_4_dana",
+          "pos": [
+            3.42,
+            1.35,
+            -2.0
+          ],
+          "radius": 0.45,
+          "prompt": "Talk",
+          "if": {
+            "all": [
+              {
+                "flag": "1_4_milo_hi"
+              },
+              {
+                "not": {
+                  "flag": "1_4_dana_hi"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "1_4_dana_hi",
+              "value": true
+            },
+            {
+              "do": "dialogue",
+              "sequence": "1_4_dana_free"
+            }
+          ]
+        },
+        {
+          "id": "1_4_peter",
+          "pos": [
+            2.75,
+            1.45,
+            0.6
+          ],
+          "radius": 0.45,
+          "prompt": "Talk",
+          "if": {
+            "all": [
+              {
+                "flag": "1_4_dana_hi"
+              },
+              {
+                "not": {
+                  "flag": "1_4_peter_hi"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "1_4_peter_hi",
+              "value": true
+            },
+            {
+              "do": "dialogue",
+              "sequence": "1_4_peter_free"
+            }
+          ]
+        },
+        {
+          "id": "1_4_star_a",
+          "pos": [
+            -2.62,
+            0.33,
+            -2.53
+          ],
+          "radius": 0.12,
+          "prompt": "Found it",
+          "if": {
+            "flag": "1_4_game",
+            "equals": 2
+          },
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_4.star_found"
+            }
+          ]
+        },
+        {
+          "id": "1_4_star_b",
+          "pos": [
+            3.75,
+            0.62,
+            1.7
+          ],
+          "radius": 0.12,
+          "prompt": "Found it",
+          "if": {
+            "flag": "1_4_game",
+            "equals": 4
+          },
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_4.star_found"
+            }
+          ]
+        },
+        {
+          "id": "1_4_plates",
+          "pos": [
+            1.55,
+            0.97,
+            -2.6
+          ],
+          "radius": 0.2,
+          "prompt": "Take the plates",
+          "if": {
+            "all": [
+              {
+                "flag": "1_4_game",
+                "equals": 5
+              },
+              {
+                "not": {
+                  "flag": "1_4_plates_held"
+                }
+              },
+              {
+                "not": {
+                  "flag": "1_4_plates_set"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "1_4_plates_held",
+              "value": true
+            },
+            {
+              "do": "emit",
+              "event": "1_4.carry"
+            }
+          ],
+          "sound": "sfx.1_4.plates"
+        },
+        {
+          "id": "1_4_table_plates",
+          "pos": [
+            1.55,
+            0.8,
+            0.35
+          ],
+          "radius": 0.6,
+          "prompt": "Set the plates",
+          "if": {
+            "all": [
+              {
+                "flag": "1_4_plates_held"
+              },
+              {
+                "not": {
+                  "flag": "1_4_plates_set"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "1_4_plates_set",
+              "value": true
+            },
+            {
+              "do": "flag",
+              "key": "1_4_plates_held",
+              "value": false
+            },
+            {
+              "do": "emit",
+              "event": "1_4.carry"
+            }
+          ],
+          "sound": "sfx.1_4.plates"
+        },
+        {
+          "id": "1_4_fridge",
+          "pos": [
+            3.18,
+            1.0,
+            -1.5
+          ],
+          "radius": 0.3,
+          "prompt": "Open the fridge",
+          "if": {
+            "all": [
+              {
+                "flag": "1_4_plates_set"
+              },
+              {
+                "not": {
+                  "flag": "1_4_squash_held"
+                }
+              },
+              {
+                "not": {
+                  "flag": "1_4_squash_set"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "1_4_squash_held",
+              "value": true
+            },
+            {
+              "do": "cutscene",
+              "id": "1_4_fridge"
+            }
+          ],
+          "sound": "sfx.1_4.fridge"
+        },
+        {
+          "id": "1_4_table_squash",
+          "pos": [
+            1.55,
+            0.8,
+            0.35
+          ],
+          "radius": 0.6,
+          "prompt": "Put the squash down",
+          "if": {
+            "all": [
+              {
+                "flag": "1_4_squash_held"
+              },
+              {
+                "not": {
+                  "flag": "1_4_squash_set"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "1_4_squash_set",
+              "value": true
+            },
+            {
+              "do": "flag",
+              "key": "1_4_squash_held",
+              "value": false
+            },
+            {
+              "do": "emit",
+              "event": "1_4.carry"
+            },
+            {
+              "do": "objective",
+              "id": "1_4_find_peter"
+            }
+          ],
+          "sound": "sfx.1_4.plates"
+        },
+        {
+          "id": "1_4_back_door",
+          "pos": [
+            0.275,
+            1.15,
+            -3.05
+          ],
+          "radius": 0.45,
+          "prompt": "Step outside",
+          "if": {
+            "flag": "1_4_squash_set"
+          },
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_4.back_step"
+            }
+          ],
+          "sound": "sfx.1_4.door"
+        }
+      ]
     },
     "1_5": {
       "title": "1.5 Two A.M. Call",
@@ -831,7 +1208,8 @@
     },
     "end": {
       "title": "Thanks for Playing",
-      "module": null,
+      "module": "endCard",
+      "spawns": { "default": { "pos": [0, 0, 0], "yaw": 0 } },
       "next": null
     }
   }

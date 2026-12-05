@@ -253,7 +253,7 @@ export default class StayBright extends BaseScene {
   private async leave(ctx: GameContext): Promise<void> {
     const done = await ctx.cutscenes.play('1_1_leave');
     if (!done || !this.alive) return;
-    this.requestScene(ctx.scenes.nextInOrder(this.id) ?? 'end', { fadeOut: 0 });
+    this.advance({ fadeOut: 0 });
   }
 
   update(dt: number, ctx: GameContext): void {
