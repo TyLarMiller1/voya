@@ -373,6 +373,7 @@ export class SceneManager {
     const p = ctx.player;
     ctx.activeCamera = p.camera;
     p.controlsCamera = true;
+    p.lookLimit = null;
     // assign, don't replace: code holding the object keeps seeing the live one
     Object.assign(p.tuning, DEFAULT_TUNING);
     ctx.input.clearLocks();

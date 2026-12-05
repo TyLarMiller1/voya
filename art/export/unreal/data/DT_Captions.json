@@ -98,58 +98,72 @@
     "OncePerScene": false
   },
   {
-    "Name": "amb.street.wind",
-    "Text": "[Wind in the overhead wires]",
-    "Seconds": 3,
-    "Priority": "ambience",
-    "OncePerScene": true
-  },
-  {
-    "Name": "amb.street.traffic",
-    "Text": "[Traffic, far off]",
-    "Seconds": 3,
-    "Priority": "ambience",
-    "OncePerScene": true
-  },
-  {
-    "Name": "amb.street.pa",
-    "Text": "[A PA announcement echoes, far off]",
-    "Seconds": 3.5,
-    "Priority": "ambience",
+    "Name": "sfx.p1.stairwell",
+    "Text": "[Something on the stairwell. Slow and wet.]",
+    "Seconds": 4,
+    "Priority": "threat",
     "OncePerScene": false
   },
   {
-    "Name": "sfx.bird.chirp",
-    "Text": "[Birds on the rooftops]",
+    "Name": "sfx.p1.scream",
+    "Text": "[Her mother screams: \"Leah!\"]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.p1.tv",
+    "Text": "[The little TV hisses]",
     "Seconds": 2.5,
     "Priority": "ambience",
     "OncePerScene": true
   },
   {
-    "Name": "sfx.birds.stop",
-    "Text": "[The birds stop]",
-    "Seconds": 3,
-    "Priority": "info",
-    "OncePerScene": true
-  },
-  {
-    "Name": "sfx.door.shut",
-    "Text": "[The street door shuts behind her]",
+    "Name": "sfx.p1.tv.dead",
+    "Text": "[The TV dies]",
     "Seconds": 2.5,
     "Priority": "info",
     "OncePerScene": false
   },
   {
-    "Name": "sfx.shop.bell",
-    "Text": "[The shop bell jangles]",
+    "Name": "sfx.p1.flicker",
+    "Text": "[Every TV stutters at once]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.p1.warp",
+    "Text": "[The static bends, low and wrong]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.p1.creak",
+    "Text": "[The floor creaks]",
+    "Seconds": 2,
+    "Priority": "threat",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.p2.steps",
+    "Text": "[Slow footsteps]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.p2.door",
+    "Text": "[The closet door opens]",
     "Seconds": 2,
     "Priority": "info",
     "OncePerScene": false
   },
   {
-    "Name": "sfx.static.citizen",
-    "Text": "[A passing suit hisses]",
-    "Seconds": 2.5,
+    "Name": "amb.p2.birds",
+    "Text": "[Birds, outside]",
+    "Seconds": 3,
     "Priority": "ambience",
     "OncePerScene": true
   },
@@ -322,6 +336,13 @@
     "OncePerScene": false
   },
   {
+    "Name": "sfx.shop.bell",
+    "Text": "[The shop bell jangles]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
     "Name": "sfx.shop.counter_bell",
     "Text": "[Ding]",
     "Seconds": 1.5,
@@ -369,5 +390,54 @@
     "Seconds": 2,
     "Priority": "info",
     "OncePerScene": false
+  },
+  {
+    "Name": "amb.street.wind",
+    "Text": "[Wind in the overhead wires]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "amb.street.traffic",
+    "Text": "[Traffic, far off]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "amb.street.pa",
+    "Text": "[A PA announcement echoes, far off]",
+    "Seconds": 3.5,
+    "Priority": "ambience",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.bird.chirp",
+    "Text": "[Birds on the rooftops]",
+    "Seconds": 2.5,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.birds.stop",
+    "Text": "[The birds stop]",
+    "Seconds": 3,
+    "Priority": "info",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.door.shut",
+    "Text": "[The street door shuts behind her]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.static.citizen",
+    "Text": "[A passing suit hisses]",
+    "Seconds": 2.5,
+    "Priority": "ambience",
+    "OncePerScene": true
   }
 ]

@@ -40,6 +40,16 @@
     "DisplaySeconds": 5
   },
   {
+    "Name": "p1_closet",
+    "Text": "Hide in your closet. Keep the TV on.",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "p1_still",
+    "Text": "Hold still.",
+    "DisplaySeconds": 5
+  },
+  {
     "Name": "1_4_say_hi_june",
     "Text": "Say hello to June",
     "DisplaySeconds": 5

@@ -200,6 +200,22 @@ window with `MAIN_STREET_TO_SHOP`.
 <blender python> art/props/build_city_kit.py [-- only=SM_A,SM_B]
 ```
 
+### Sets (Phase 3)
+
+`sets/build_flat.py` (propkit conventions) builds the childhood flat of P.1/P.2 (not her adult apartment above) as a
+kit: three level-kit shells in apartment space (`SM_Flat_ShellLiving`, `SM_Flat_ShellHall`,
+`SM_Flat_ShellBedroom`; pivot at the apartment origin, placed at [0, 0, 0]) and 27 props
+(`SM_Flat_*`, pivot at the base centre; the doors hinge on their +X edge). Two 256 px atlases
+(`T_FlatShell_D`, `T_FlatProps_D`), one material each; `UCX_` boxes; AO and grime in `Col`. Writes
+`public/assets/models/sets/flat/*.glb`, `export/unreal/sets/flat/*.fbx` (asserted like the
+props), `source/SM_Flat.blend`. The placement list (where each piece, door angle and candle
+goes) is `src/scenes/flat/FlatScene.ts`: in Unreal one level with the shells at the
+origin and the props placed from it.
+
+```
+<blender python> art/sets/build_flat.py
+```
+
 `ui/build_logo.py` (plain Python + numpy) draws the title logotype `textures/T_Logo_DistortedLight.png`
 (240 x 64 at the game's pixel; copied to `public/assets/ui/`, assets.json `ui.logo`): hand-set
 letterforms as polygons on the pixel grid, static in the counters, a tracking tear through T/O and

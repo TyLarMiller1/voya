@@ -563,8 +563,16 @@ export class Hud {
    * for `seconds` of game time (frozen while paused). Steps in and out like
    * the rest of the HUD (no flicker with reduce flashing).
    */
-  showCard(text: string, seconds: number): void {
-    this.cardText.textContent = text;
+  showCard(text: string, seconds: number, image: string | null = null): void {
+    // `image` (a logo): drawn in place of the words, at the HUD's whole-pixel scale; the text is its alt
+    if (image) {
+      const img = document.createElement('img');
+      img.src = image;
+      img.alt = text;
+      img.className = 'card-img';
+      this.cardText.replaceChildren(img);
+    } else this.cardText.textContent = text;
+    this.cardEl.classList.toggle('logo', !!image);
     this.cardEl.classList.remove('show');
     void this.cardEl.offsetWidth;
     this.cardEl.classList.add('show');
@@ -599,7 +607,9 @@ export class Hud {
 
   /** The title card's text while it shows, else null (tests and tools). */
   get card(): string | null {
-    return this.cardLeft >= 0 ? this.cardText.textContent : null;
+    if (this.cardLeft < 0) return null;
+    const img = this.cardText.querySelector('img');
+    return img ? img.alt : this.cardText.textContent;
   }
 
   /**

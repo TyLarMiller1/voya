@@ -7,6 +7,8 @@ test_room__test_room_static_caption,test_room,test_room_static_caption,box,"(X=6
 test_room__test_corridor_mouth,test_room,test_corridor_mouth,box,"(X=435,Y=0,Z=130)","(X=30,Y=100,Z=130)",0,True,,"[{""do"":""cutscene"",""id"":""test_corridor""}]",
 test_room__test_call_rings,test_room,test_call_rings,box,"(X=50,Y=0,Z=130)","(X=250,Y=500,Z=130)",0,True,"{""flag"":""test_corridor_seen""}","[{""do"":""objective"",""id"":""test_answer""},{""do"":""dialogue"",""sequence"":""test_call""}]",
 test_room__test_checkpoint_corridor,test_room,test_checkpoint_corridor,box,"(X=1020,Y=0,Z=130)","(X=40,Y=100,Z=130)",0,True,,"[{""do"":""checkpoint"",""id"":""test_corridor"",""spawn"":""corridor""}]",
+p1__p1_closet,p1,p1_closet,box,"(X=798,Y=0,Z=100)","(X=35,Y=55,Z=100)",0,True,"{""flag"":""p1_closet_now""}","[{""do"":""cutscene"",""id"":""p1_closet""}]",
+p1__p1_hall,p1,p1_hall,box,"(X=240,Y=0,Z=100)","(X=120,Y=50,Z=100)",0,True,"{""flag"":""p1_closet_now""}","[{""do"":""emit"",""event"":""p1.hall""}]",
 1_1__1_1_wake,1_1,1_1_wake,timer,"(X=0,Y=0,Z=0)","(X=0,Y=0,Z=0)",0.02,True,,"[{""do"":""cutscene"",""id"":""1_1_wake""}]",
 1_1__1_1_broadcast,1_1,1_1_broadcast,timer,"(X=0,Y=0,Z=0)","(X=0,Y=0,Z=0)",1.4,True,,"[{""do"":""dialogue"",""sequence"":""1_1_broadcast""}]",
 1_1__1_1_creak_couch,1_1,1_1_creak_couch,box,"(X=-115,Y=-130,Z=90)","(X=25,Y=30,Z=90)",0,False,,"[{""do"":""emit"",""event"":""1_1.creak"",""payload"":{""Location"":{""X"":-115,""Y"":-130,""Z"":2}}}]",

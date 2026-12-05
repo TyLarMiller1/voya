@@ -1059,6 +1059,22 @@ describe('named placeholder sounds (round 8)', () => {
     expect(bandShare(synthNamed('doorRattle', sr)!, 0, 180, 0, 9600)).toBeLessThan(-3);
   });
 
+  it('P.1 synths: the wet stairwell steps and the off-screen scream, at their levels, no click at the end', () => {
+    const w = synthNamed('wetStairs', sr)!;
+    expect(w.length / sr).toBeCloseTo(6, 1);
+    expect(db(maxWindowRms(w, sr, 0.4))).toBeCloseTo(db(SYNTH_LEVELS.wetStairsRms400), 0);
+    expect(peak(w)).toBeLessThanOrEqual(0.7 + 1e-6);
+    // slow and wet: weight under 180 Hz (the thuds) and a squelch in the mids, not a click track
+    expect(bandShare(w, 0, 180, 0, 9600)).toBeGreaterThan(-15);
+    expect(bandShare(w, 400, 2000, 0, 9600)).toBeGreaterThan(-12);
+    const s = synthNamed('scream', sr)!;
+    expect(s.length / sr).toBeLessThanOrEqual(1.7);
+    expect(db(maxWindowRms(s, sr, 0.4))).toBeCloseTo(db(SYNTH_LEVELS.screamRms400), 0);
+    expect(Math.abs(s[s.length - 1])).toBeLessThan(SYNTH_LEVELS.screamRms400 * 0.05);
+    // a voice: most of its energy in the 300 Hz-3 kHz formant range
+    expect(bandShare(s, 300, 3000, 0, 9600)).toBeGreaterThan(-3);
+  });
+
   it('fabric brush: a short cloth rustle, mid band, soft attack', () => {
     const x = synthNamed('fabric', sr)!;
     expect(x.length / sr).toBeLessThan(0.5);

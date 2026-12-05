@@ -15,10 +15,14 @@
  *      the player); walking into the corridor-end trigger plays dialogue and
  *      the subtitles must appear; sound captions are capped and stay in the
  *      bottom band; HUD screenshots over the bright bulb and the black corridor.
- *   3. Robustness: ?scene=p1 (no scene file yet) and ?scene=<unknown> fall
+ *   3. Robustness: ?scene=2_7 (no scene file yet) and ?scene=<unknown> fall
  *      back to the test room; dialogue stop() + play() preempts; the debug
  *      overlay stays shut without ?debug; with WebGL disabled the boot screen
  *      explains why, in the game's pixel type with grain and scanlines.
+ *      The prologue: P.1 opens locked on its dialogue, the walk drains the
+ *      set, the closet cutscene skips into the hold (move locked, look
+ *      limited) and P.1 hands on to P.2; P.2's cinematic skips onward; both
+ *      in budget, without console errors.
  *   4. Platform: WebGL context loss + restore (paused behind NO SIGNAL, then
  *      the same scene carries on: no reload, one loop); gamepad menus with a
  *      fake navigator.getGamepads (A on the title, Start pauses, d-pad, A, B);
@@ -424,6 +428,9 @@ async function menusAndSubtitles(browser) {
     behind.backdrop === true && behind.save === null && fresh.id === fresh.first && fresh.backdrop === false && !fresh.sameInstance,
     JSON.stringify({ behind, fresh }),
   );
+  // the rest of this part runs in the test room (the demo opens on P.1, whose opening locks the move)
+  await page.evaluate(() => window.__game.scenes.goTo('test_room', { fadeOut: 0, fadeIn: 0 }));
+  await until(page, () => window.__game.scenes.current?.id === 'test_room' && !window.__game.scenes.isLoading);
 
   // Pause card
   await inPlay(page);
@@ -726,17 +733,79 @@ async function controlsMenu(page) {
 }
 
 // ---------------------------------------------------------------- part 3
+/** Draw calls and triangles of the frame just drawn (the scene budget: < 150 / < 50k). */
+const budget = (page) => page.evaluate(() => ({ calls: window.__game.renderer.info.drawCalls, tris: window.__game.renderer.info.triangles }));
+
+async function prologueP1(browser) {
+  // P.1: the opening plays with Leah held still, then the walk with the set (from its checkpoint),
+  // the closet cutscene (skipped), the hold-still beat with the look limit, on to P.2 by itself.
+  const page = await newPage(browser, 'p1');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  const up = await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.state === 'playing' && !window.__game.scenes.isLoading);
+  await until(page, () => window.__game.dialogue.currentOn('main') !== null);
+  const opening = await page.evaluate(() => ({ line: window.__game.dialogue.currentOn('main') !== null, locked: !window.__game.input.canMove }));
+  const b0 = await budget(page);
+  check('P.1 loads and opens on the family dialogue with Leah held still', up && opening.line && opening.locked, JSON.stringify(opening));
+  await shot(page, 'p1-opening.png');
+  // the checkpoint after "Closet. Now.": the walk with the set
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  const walk0 = await page.evaluate(() => ({ obj: window.__game.objectives.current, level: window.__game.scenes.current.battery.level, can: window.__game.input.canMove }));
+  await page.keyboard.down('KeyS');
+  await until(page, () => window.__game.scenes.current.battery.level < 0.995);
+  await page.keyboard.up('KeyS');
+  const level = await page.evaluate(() => window.__game.scenes.current.battery.level);
+  check('P.1 walk: closet objective, Leah moves, the set drains while she walks', walk0.obj === 'p1_closet' && walk0.can && walk0.level === 1 && level < 1, JSON.stringify({ walk0, level }));
+  await shot(page, 'p1-walk.png');
+  // into the closet: the cutscene, skipped; then the hold
+  await page.evaluate(() => window.__game.player.teleport([0, 0, -7.85], 0));
+  const cs = await until(page, () => window.__game.state === 'cutscene');
+  await frames(page, 20);
+  const b1 = await budget(page);
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  const hold = await until(page, () => window.__game.state === 'playing' && window.__game.flags.get('p1_in_closet') === true && window.__game.fade.level < 0.05);
+  const st = await page.evaluate(() => ({ obj: window.__game.objectives.current, move: window.__game.input.canMove, limit: !!window.__game.player.lookLimit }));
+  check('P.1 closet: the cutscene plays and skips into the hold-still beat (move locked, look limited)', cs && hold && st.obj === 'p1_still' && !st.move && st.limit, JSON.stringify(st));
+  await shot(page, 'p1-crack.png');
+  const toP2 = await until(page, () => window.__game.scenes.current?.id === 'p2', null, WAIT * 3);
+  check('P.1 ends on its own (black) and P.2 follows', toP2);
+  check('P.1 stays in budget (< 150 draw calls, < 50k triangles)', [b0, b1].every((b) => b.calls < 150 && b.tris < 50000), JSON.stringify([b0, b1]));
+  check('P.1 ran without console errors', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+async function prologueP2(browser) {
+  // P.2: the morning cinematic from black, a held third-person shot, skippable; then the next scene (or the title).
+  const page = await newPage(browser, 'p2');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p2`);
+  const cs = await until(page, () => window.__game?.scenes.current?.id === 'p2' && window.__game.state === 'cutscene');
+  await until(page, () => window.__game.fade.level < 0.05 && window.__game.activeCamera !== window.__game.player.camera);
+  await frames(page, 6);
+  const b = await budget(page);
+  await shot(page, 'p2-morning.png');
+  check('P.2 plays its cinematic in third person, in budget', cs && b.calls < 150 && b.tris < 50000, JSON.stringify(b));
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  const left = await until(page, () => window.__game.scenes.current?.id !== 'p2' || window.__game.state === 'menu', null, WAIT * 2);
+  check('P.2 skips and leaves for the next scene (or the title)', left);
+  check('P.2 ran without console errors', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function robustness(browser) {
-  // ?scene=p1 exists in scenes.json but has no scene file yet: fall back, never a black screen.
+  // ?scene=2_7 exists in scenes.json but has no scene file yet: fall back, never a black screen.
   let page = await newPage(browser, 'fallback');
   const warns = [];
   page.on('console', (m) => m.type() === 'warning' && warns.push(m.text()));
-  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=2_7`);
   const fellBack = await page
     .waitForFunction(() => window.__game?.scenes.current?.id === 'test_room' && window.__game.state === 'playing', null, { timeout: WAIT })
     .then(() => true)
     .catch(() => false);
-  check('?scene=p1 (no scene file yet) falls back to the test room', fellBack && warns.some((w) => /scene=p1/.test(w)), warns.join('\n'));
+  check('?scene=2_7 (no scene file yet) falls back to the test room', fellBack && warns.some((w) => /scene=2_7/.test(w)), warns.join('\n'));
 
   // Dialogue: stop(); play(b) must never let A continue.
   const pre = await page.evaluate(async () => {
@@ -2063,6 +2132,8 @@ async function noWebGL() {
       await testRoomAutostart(browser);
       await menusAndSubtitles(browser);
       await robustness(browser);
+      await prologueP1(browser);
+      await prologueP2(browser);
       await contextLoss(browser);
       await gamepadMenus(browser);
       await saves(browser);

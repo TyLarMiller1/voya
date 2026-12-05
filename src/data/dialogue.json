@@ -3,6 +3,9 @@
   "speakers": {
     "leah": { "name": "LEAH" },
     "peter": { "name": "PETER" },
+    "father": { "name": "FATHER" },
+    "mother": { "name": "MOTHER" },
+    "youngleah": { "name": "YOUNG LEAH" },
     "dana": { "name": "DANA" },
     "milo": { "name": "MILO" },
     "june": { "name": "JUNE" },
@@ -43,6 +46,37 @@
         { "id": "test_050_peter", "speaker": "peter", "text": "Leah? It's me. Just testing the line." },
         { "id": "test_060_leah", "speaker": "leah", "text": "There's one of them down here. In the corridor." },
         { "id": "test_070_peter", "speaker": "peter", "text": "Then don't look at it. Come back up.", "delay": 0.6 }
+      ]
+    },
+    "p1_opening": {
+      "scene": "p1",
+      "lines": [
+        { "id": "p1_010_father", "speaker": "father", "text": "Lights off. Every one of them." },
+        { "id": "p1_020_mother", "speaker": "mother", "text": "They're saying on the radio it works. The noise. They don't like the noise.", "delay": 0.9 },
+        { "id": "p1_030_father", "speaker": "father", "text": "\"They're saying.\" Who's they?", "delay": 0.6 },
+        { "id": "p1_040_mother", "speaker": "mother", "text": "Leah, baby. Hold this against you. Like a teddy bear. Don't let it turn off, okay?", "direction": "handing Leah the small TV", "delay": 1.4 },
+        { "id": "p1_050_youngleah", "speaker": "youngleah", "text": "It's loud.", "delay": 0.9 },
+        { "id": "p1_060_mother", "speaker": "mother", "text": "Loud is good. Loud means safe.", "delay": 0.7 }
+      ]
+    },
+    "p1_closet_now": {
+      "scene": "p1",
+      "lines": [
+        { "id": "p1_070_father", "speaker": "father", "text": "Closet. Now." }
+      ]
+    },
+    "p1_closet_lines": {
+      "scene": "p1",
+      "lines": [
+        { "id": "p1_080_mother", "speaker": "mother", "text": "Whatever you hear, you stay. You keep it on. I love you. I love you so much." }
+      ]
+    },
+    "p2_lines": {
+      "scene": "p2",
+      "lines": [
+        { "id": "p2_010_okoye", "speaker": "okoye", "text": "Hey. Hey, little one. You're okay. The sun's up." },
+        { "id": "p2_020_youngleah", "speaker": "youngleah", "text": "I kept it on. I kept it on the whole time." },
+        { "id": "p2_030_okoye", "speaker": "okoye", "text": "I know. You did everything right." }
       ]
     },
     "1_4_june_star": {

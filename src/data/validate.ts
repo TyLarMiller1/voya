@@ -98,8 +98,9 @@ export const KNOWN_KEYS = {
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'next', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView'],
+  scene: ['title', 'module', 'next', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery'],
   titleView: ['pos', 'look', 'fov'],
+  tvBattery: ['walkSeconds', 'runFactor', 'start', 'low'],
   environment: ['background', 'fog', 'ambient'],
   fog: ['color', 'near', 'far'],
   ambient: ['color', 'intensity'],
@@ -134,7 +135,7 @@ export const KNOWN_KEYS = {
     music: ['action', 'asset', 'duration'],
     post: ['param', 'to', 'duration'],
     fade: ['color', 'duration', 'to'],
-    card: ['text', 'duration'],
+    card: ['text', 'duration', 'image'],
     actor: ['id', 'action', 'pos', 'pose'],
     flag: ['key', 'value'],
     objective: ['id'],
@@ -456,6 +457,12 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       if (!v3(tv.pos) || !v3(tv.look)) err(`scene ${id} titleView: "pos" and "look" must be [x, y, z]`);
       if (tv.fov !== undefined && !(tv.fov >= 20 && tv.fov <= 90)) err(`scene ${id} titleView: "fov" must be 20..90 degrees`);
     }
+    if (s.tvBattery !== undefined) {
+      const b = s.tvBattery;
+      unknownKeys(b, KNOWN_KEYS.tvBattery, `scene ${id} tvBattery`, err);
+      if (!(b.walkSeconds > 0) || !(b.runFactor >= 1)) err(`scene ${id} tvBattery: "walkSeconds" must be > 0 and "runFactor" >= 1`);
+      if (!(b.start > 0 && b.start <= 1) || !(b.low >= 0 && b.low < b.start)) err(`scene ${id} tvBattery: need 0 < "start" <= 1 and 0 <= "low" < "start"`);
+    }
     (s.lightZones ?? []).forEach((z, i) => unknownKeys(z, KNOWN_KEYS.lightZone, `scene ${id} lightZones[${i}]`, err));
     if (s.next && !sceneIds.has(s.next)) err(`scene ${id}: next "${s.next}" unknown`);
     if (s.next && seenOrder.has(id) && seenOrder.has(s.next)) {
@@ -618,6 +625,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       if (e.do === 'fade' && e.to !== undefined && !(e.to >= 0 && e.to <= 1)) err(`${where}: fade "to" must be 0..1`);
       if (e.do === 'card' && !e.text?.trim()) err(`${where}: empty card text`);
       if (e.do === 'card' && !(typeof e.duration === 'number' && e.duration > 0)) err(`${where}: a card needs a positive "duration" (seconds it shows)`);
+      if (e.do === 'card' && e.image !== undefined && (d.assets.assets[e.image] as { type?: string } | undefined)?.type !== 'image') err(`${where}: card image "${e.image}" is not an image asset in assets.json`);
       if (e.do === 'flag' && !e.key) err(`${where}: flag without a "key"`);
       if (e.do === 'objective' && !objIds.has(e.id)) err(`cutscene ${cid}: unknown objective "${e.id}"`);
       if (e.do === 'emit' && !e.event) err(`${where}: emit without an "event"`);

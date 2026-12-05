@@ -316,13 +316,103 @@
     },
     "p1": {
       "title": "P.1 TV Night",
-      "module": null,
-      "next": "p2"
+      "module": "p1",
+      "next": "p2",
+      "environment": {
+        "background": "#020304",
+        "fog": {
+          "color": "#030406",
+          "near": 1.5,
+          "far": 10.5
+        },
+        "ambient": {
+          "color": "#2a3442",
+          "intensity": 0.16
+        }
+      },
+      "spawns": {
+        "default": {
+          "pos": [0.12, 0, -0.55],
+          "yaw": 180
+        },
+        "closet_now": {
+          "pos": [0.12, 0, -0.55],
+          "yaw": 180
+        },
+        "closet": {
+          "pos": [0, 0, -8.02],
+          "yaw": 180
+        }
+      },
+      "objective": null,
+      "fadeIn": 0,
+      "fadeOut": 0,
+      "tvBattery": {
+        "walkSeconds": 26,
+        "runFactor": 2.4,
+        "start": 1,
+        "low": 0.3
+      },
+      "triggers": [
+        {
+          "id": "p1_closet",
+          "shape": "box",
+          "pos": [0, 1, -7.98],
+          "size": [1.1, 2, 0.7],
+          "once": true,
+          "if": {
+            "flag": "p1_closet_now"
+          },
+          "actions": [
+            {
+              "do": "cutscene",
+              "id": "p1_closet"
+            }
+          ]
+        },
+        {
+          "id": "p1_hall",
+          "shape": "box",
+          "pos": [0, 1, -2.4],
+          "size": [1.0, 2, 2.4],
+          "once": true,
+          "if": {
+            "flag": "p1_closet_now"
+          },
+          "actions": [
+            {
+              "do": "emit",
+              "event": "p1.hall"
+            }
+          ]
+        }
+      ]
     },
     "p2": {
       "title": "P.2 Morning",
-      "module": null,
-      "next": "1_1"
+      "module": "p2",
+      "next": "1_1",
+      "environment": {
+        "background": "#3a3e40",
+        "fog": {
+          "color": "#3a3e40",
+          "near": 3.0,
+          "far": 15.0
+        },
+        "ambient": {
+          "color": "#8a949a",
+          "intensity": 0.42
+        }
+      },
+      "spawns": {
+        "default": {
+          "pos": [0, 0, -8.02],
+          "yaw": 180
+        }
+      },
+      "objective": null,
+      "fadeIn": 0,
+      "fadeOut": 0
     },
     "1_1": {
       "title": "1.1 Stay Bright",

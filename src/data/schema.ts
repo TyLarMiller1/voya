@@ -15,7 +15,8 @@ export interface ModelPlaceholder { shape: ModelShape; size?: Vec3Tuple; height?
 /** Named procedural placeholders (placeholderAudio.ts synthNamed): kind "synth" + "synth": <name>. */
 export type AudioSynthName =
   | 'scare' | 'phoneRing' | 'phoneClick' | 'lineHiss' | 'cineBed' | 'cineTone' | 'cineDrone' | 'suitStatic' | 'murmur' | 'ringBack' | 'fabric'
-  | 'uiMove' | 'uiTick' | 'uiSelect' | 'uiBack' | 'uiInteract' | 'uiObjective' | 'doorRattle';
+  | 'uiMove' | 'uiTick' | 'uiSelect' | 'uiBack' | 'uiInteract' | 'uiObjective' | 'doorRattle'
+  | 'wetStairs' | 'scream';
 export interface AudioPlaceholder {
   kind: 'tone' | 'noise' | 'silence' | 'synth';
   /** kind "synth": which named generator (duration and the rest are ignored). */
@@ -319,6 +320,21 @@ export interface SceneEnvironment {
   ambient: { color: string; intensity: number };
 }
 
+/**
+ * P.1's small battery TV (src/scenes/flat/tvBattery.ts): its static is young
+ * Leah's safety; walking drains it, standing still saves it.
+ */
+export interface TvBatteryDef {
+  /** Seconds of walking that empty a full battery. */
+  walkSeconds: number;
+  /** Drain multiplier while running (and crouch-walking: 0.6 of it). */
+  runFactor: number;
+  /** Charge (0..1) at the start. */
+  start: number;
+  /** Below this charge the picture and the hiss falter (dropouts, a shrinking raster). */
+  low: number;
+}
+
 export interface SceneDef {
   title: string;
   module: string | null;
@@ -344,6 +360,8 @@ export interface SceneDef {
    * vertical field of view in degrees (default 50). Absent = the default spawn's view.
    */
   titleView?: { pos: Vec3Tuple; look: Vec3Tuple; fov?: number };
+  /** A scene where Leah carries the battery TV (P.1). */
+  tvBattery?: TvBatteryDef;
 }
 
 export interface ScenesData {
@@ -411,7 +429,12 @@ type CutsceneEventBody =
    */
   | { t: number; do: 'post'; param: PostParam; to: number; duration?: number }
   | { t: number; do: 'fade'; color: string; duration: number; to?: number }
-  | { t: number; do: 'card'; text: string; duration: number }
+  /**
+   * A title card for `duration` s (Hud.showCard). `image`: an assets.json image (the
+   * game's logo, ui.logo) shown in place of the words, `text` being its alt text and
+   * the fallback while the image is a placeholder.
+   */
+  | { t: number; do: 'card'; text: string; duration: number; image?: string }
   | { t: number; do: 'actor'; id: string; action: 'show' | 'hide' | 'move' | 'pose'; pos?: Vec3Tuple; pose?: string }
   | { t: number; do: 'flag'; key: string; value: boolean | number }
   /** Set the scene's objective (shown, and on Tab) from here on. */
