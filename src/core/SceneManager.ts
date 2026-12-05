@@ -126,6 +126,19 @@ export class SceneManager {
     return !!sceneLoader(this.ctx.data.scenes, id);
   }
 
+  /**
+   * The scene after `id` in scenes.json "order" that has a file (scenes not built yet are
+   * skipped, e.g. 1_2 -> 1_4 until 1_3 exists); null at the end of the order or for an id
+   * not in it. Scenes advance with `this.requestScene(this.ctx.scenes.nextInOrder(this.id) ?? 'end')`.
+   */
+  nextInOrder(id: string): string | null {
+    const order = this.ctx.data.scenes.order;
+    const i = order.indexOf(id);
+    if (i < 0) return null;
+    for (let k = i + 1; k < order.length; k++) if (this.has(order[k])) return order[k];
+    return null;
+  }
+
   get isLoading(): boolean {
     return this.loading;
   }

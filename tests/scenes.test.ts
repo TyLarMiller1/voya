@@ -204,6 +204,15 @@ describe('SceneManager', () => {
     warn.mockRestore();
   });
 
+  it('nextInOrder skips scenes with no file yet and ends with null', () => {
+    const { sm, ctx } = setup();
+    ctx.data.scenes.order = ['start', 'p1', 'good', 'other'];
+    expect(sm.nextInOrder('start')).toBe('good');
+    expect(sm.nextInOrder('good')).toBe('other');
+    expect(sm.nextInOrder('other')).toBeNull();
+    expect(sm.nextInOrder('based')).toBeNull();
+  });
+
   it('a scene with no file yet keeps the current scene when one is playing', async () => {
     const { sm } = setup();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
