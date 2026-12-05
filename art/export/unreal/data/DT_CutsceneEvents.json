@@ -201,6 +201,72 @@
     "Name": "test_corridor_003",
     "Cutscene": "test_corridor",
     "Time": 0,
+    "Do": "music",
+    "Mode": "",
+    "Id": "",
+    "Asset": "amb.cine.bed",
+    "Action": "play",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 1.2,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "Payload": ""
+  },
+  {
+    "Name": "test_corridor_004",
+    "Cutscene": "test_corridor",
+    "Time": 0,
     "Do": "sound",
     "Mode": "",
     "Id": "",
@@ -264,7 +330,7 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_004",
+    "Name": "test_corridor_005",
     "Cutscene": "test_corridor",
     "Time": 0,
     "Do": "post",
@@ -330,7 +396,7 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_005",
+    "Name": "test_corridor_006",
     "Cutscene": "test_corridor",
     "Time": 0,
     "Do": "post",
@@ -396,7 +462,73 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_006",
+    "Name": "test_corridor_007",
+    "Cutscene": "test_corridor",
+    "Time": 3.9,
+    "Do": "sound",
+    "Mode": "",
+    "Id": "",
+    "Asset": "sfx.cine.tone",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "Payload": ""
+  },
+  {
+    "Name": "test_corridor_008",
     "Cutscene": "test_corridor",
     "Time": 4.5,
     "Do": "emit",
@@ -462,7 +594,7 @@
     "Payload": "{\"offset\":[0.3,2.35,0.5],\"reach\":1.7,\"power\":5.5,\"color\":\"#ffb478\",\"follow\":0}"
   },
   {
-    "Name": "test_corridor_007",
+    "Name": "test_corridor_009",
     "Cutscene": "test_corridor",
     "Time": 4.5,
     "Do": "camera",
@@ -528,7 +660,7 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_008",
+    "Name": "test_corridor_010",
     "Cutscene": "test_corridor",
     "Time": 4.5,
     "Do": "sound",
@@ -594,7 +726,73 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_009",
+    "Name": "test_corridor_011",
+    "Cutscene": "test_corridor",
+    "Time": 5.7,
+    "Do": "sound",
+    "Mode": "",
+    "Id": "",
+    "Asset": "sfx.cine.tone",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "Payload": ""
+  },
+  {
+    "Name": "test_corridor_012",
     "Cutscene": "test_corridor",
     "Time": 6.3,
     "Do": "emit",
@@ -660,7 +858,7 @@
     "Payload": "{\"offset\":[-0.3,2.1,-0.75],\"reach\":1.6,\"power\":3,\"color\":\"#a8d8cc\",\"follow\":1}"
   },
   {
-    "Name": "test_corridor_010",
+    "Name": "test_corridor_013",
     "Cutscene": "test_corridor",
     "Time": 6.3,
     "Do": "camera",
@@ -726,73 +924,7 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_011",
-    "Cutscene": "test_corridor",
-    "Time": 6.3,
-    "Do": "sound",
-    "Mode": "",
-    "Id": "",
-    "Asset": "sfx.cutscene.drone",
-    "Action": "",
-    "Param": "",
-    "Key": "",
-    "Event": "",
-    "Text": "",
-    "Color": "",
-    "Value": 0,
-    "Duration": 0,
-    "Ease": "",
-    "HasFrom": false,
-    "From": {
-      "Location": {
-        "X": 0,
-        "Y": 0,
-        "Z": 0
-      },
-      "Rotation": {
-        "Pitch": 0,
-        "Yaw": 0,
-        "Roll": 0
-      },
-      "LookAt": {
-        "X": 0,
-        "Y": 0,
-        "Z": 0
-      },
-      "FovH": 0,
-      "FovV": 0
-    },
-    "HasTo": false,
-    "To": {
-      "Location": {
-        "X": 0,
-        "Y": 0,
-        "Z": 0
-      },
-      "Rotation": {
-        "Pitch": 0,
-        "Yaw": 0,
-        "Roll": 0
-      },
-      "LookAt": {
-        "X": 0,
-        "Y": 0,
-        "Z": 0
-      },
-      "FovH": 0,
-      "FovV": 0
-    },
-    "Location": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Pose": "",
-    "Spawn": "",
-    "Payload": ""
-  },
-  {
-    "Name": "test_corridor_012",
+    "Name": "test_corridor_014",
     "Cutscene": "test_corridor",
     "Time": 6.6,
     "Do": "line",
@@ -858,7 +990,73 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_013",
+    "Name": "test_corridor_015",
+    "Cutscene": "test_corridor",
+    "Time": 8.6,
+    "Do": "sound",
+    "Mode": "",
+    "Id": "",
+    "Asset": "sfx.cine.tone",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "Payload": ""
+  },
+  {
+    "Name": "test_corridor_016",
     "Cutscene": "test_corridor",
     "Time": 9.2,
     "Do": "emit",
@@ -924,7 +1122,7 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_014",
+    "Name": "test_corridor_017",
     "Cutscene": "test_corridor",
     "Time": 9.2,
     "Do": "camera",
@@ -990,7 +1188,7 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_015",
+    "Name": "test_corridor_018",
     "Cutscene": "test_corridor",
     "Time": 9.2,
     "Do": "sound",
@@ -1056,7 +1254,7 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_016",
+    "Name": "test_corridor_019",
     "Cutscene": "test_corridor",
     "Time": 10.4,
     "Do": "flag",
@@ -1122,7 +1320,7 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_017",
+    "Name": "test_corridor_020",
     "Cutscene": "test_corridor",
     "Time": 10.4,
     "Do": "objective",
@@ -1188,7 +1386,7 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_018",
+    "Name": "test_corridor_021",
     "Cutscene": "test_corridor",
     "Time": 10.6,
     "Do": "camera",
@@ -1254,13 +1452,13 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_019",
+    "Name": "test_corridor_022",
     "Cutscene": "test_corridor",
     "Time": 10.6,
     "Do": "sound",
     "Mode": "",
     "Id": "",
-    "Asset": "sfx.cutscene.drone",
+    "Asset": "sfx.cine.tone",
     "Action": "",
     "Param": "",
     "Key": "",
@@ -1320,7 +1518,73 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_020",
+    "Name": "test_corridor_023",
+    "Cutscene": "test_corridor",
+    "Time": 10.6,
+    "Do": "music",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "fade",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 2.4,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "Payload": ""
+  },
+  {
+    "Name": "test_corridor_024",
     "Cutscene": "test_corridor",
     "Time": 10.6,
     "Do": "post",
@@ -1386,7 +1650,7 @@
     "Payload": ""
   },
   {
-    "Name": "test_corridor_021",
+    "Name": "test_corridor_025",
     "Cutscene": "test_corridor",
     "Time": 10.6,
     "Do": "post",
