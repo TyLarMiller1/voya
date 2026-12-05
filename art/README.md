@@ -31,6 +31,22 @@ straps swept along paths (`ribbon`), boxes, mirroring with `_l`/`_r` weight swap
 skeleton helpers, the A-pose rebind, idle keying, AO baking and the numpy texture
 painter, plus both exporters.
 
+### Static props
+
+`props/build_basement_props.py` (toolkit: `props/propkit.py`) builds the test room's
+basement props in one run (~2 s): `SM_Mattress`, `SM_Holdall`, `SM_Papers`,
+`SM_KitchenChair`, `SM_KitchenChair_Cardigan`, `SM_CeilingJoists`, `SM_CeilingServices`
+(conduit, junction box, soil pipe). It writes `public/assets/models/props/SM_*.glb`,
+`export/unreal/props/SM_*.fbx`, `source/SM_BasementProps.blend`, the shared 256 px atlas
+`textures/T_BasementProps_D.png` and the 128 px decal sheet `textures/T_Stains_D.png`
+(also copied to `public/assets/textures/`, `tex.stains`). Metres, Z-up, pivot at base
+centre (the two ceiling kits are in room space, pivot at the room origin), `UCX_<name>_NN`
+collision boxes, Cycles AO baked to the `Col` vertex colour.
+
+```
+<blender python> art/props/build_basement_props.py
+```
+
 ## Conventions
 
 - **Units/axes:** metres, Z up, the character faces **-Y**, its left side (`*_l`) is +X,

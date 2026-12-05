@@ -179,4 +179,61 @@ describe('checkData', () => {
     (d.ui.hud as Record<string, string>).skipHold = 'HOLD {button} TO SKIP';
     expect(checkData(d, sceneModuleFiles()).errors.join('\n')).toMatch(/ui hud\.skipHold: unknown placeholder \{button\}/);
   });
+  it('cutscenes: audio assets only (music on the music bus), cards need a duration, no lockInput sequences, state only after the hand-over', () => {
+    const d = fresh();
+    d.assets.assets['mus.wrongbus'] = { type: 'audio', bus: 'sfx', src: null };
+    d.dialogue.sequences.zz_locked = { scene: 'test_room', lockInput: true, lines: [{ id: 'test_990_leah', speaker: 'leah', text: 'x' }] };
+    const tex = Object.entries(d.assets.assets).find(([, a]) => a.type === 'texture')![0];
+    d.cutscenes.cutscenes.bad = {
+      lockInput: true,
+      skippable: true,
+      duration: 8,
+      events: [
+        { t: 0, do: 'camera', mode: 'third', from: { pos: [0, 1, 0], lookAt: [0, 1, -1] } },
+        { t: 0, do: 'sound', asset: tex },
+        { t: 0, do: 'music', action: 'play', asset: 'mus.wrongbus' },
+        { t: 0.5, do: 'card', text: 'NIGHT ONE' } as never,
+        { t: 1, do: 'sequence', id: 'zz_locked' },
+        { t: 2, do: 'camera', mode: 'first', duration: 1.5 },
+        { t: 2.5, do: 'line', id: 'test_040_leah' }, // during the glide: fine
+        { t: 3.5, do: 'flag', key: 'ok', value: true }, // state after the hand-over: fine
+        { t: 4, do: 'sound', asset: 'sfx.drip' }, // Leah walks again: not cutscene business
+        { t: 5, do: 'camera', mode: 'third', from: { pos: [0, 1, 0], lookAt: [0, 1, -1] } },
+      ],
+    };
+    const errors = checkData(d, sceneModuleFiles()).errors.join('\n');
+    expect(errors).toMatch(new RegExp(`cutscene bad: sound "${tex.replace(/\./g, '\\.')}" is a texture, not audio`));
+    expect(errors).toMatch(/cutscene bad: music "mus\.wrongbus" is on the sfx bus/);
+    expect(errors).toMatch(/at t=0\.5: a card needs a positive "duration"/);
+    expect(errors).toMatch(/cutscene bad: sequence "zz_locked" has "lockInput"/);
+    expect(errors).toMatch(/Leah has her eyes and input back at t=3\.5 .*found "sound" at t=4, "camera" at t=5$/m);
+    expect(errors).not.toMatch(/"line" at t=2\.5|"flag" at t=3\.5/);
+    // the shipped corridor cutscene passes
+    expect(checkData(fresh(), sceneModuleFiles()).errors).toEqual([]);
+  });
+  it('phone calls: ring settings checked (on/off pairs, whole rings, seconds), onAnswer / onMissed are checked trigger actions', () => {
+    const d = fresh();
+    d.dialogue.sequences.zz_call = {
+      scene: 'test_room',
+      phoneCall: {
+        caller: 'peter',
+        ring: { pattern: [0.4, 0.2, 0.4], maxRings: 1.5, pickup: -1, volume: 9, typo: 1 } as never,
+        onAnswer: [{ do: 'objective', id: 'no_such_objective' }],
+        onMissed: [{ do: 'emit', event: 'missed' }],
+      },
+      lines: [{ id: 'test_980_peter', speaker: 'peter', text: 'x' }],
+    };
+    d.dialogue.sequences.zz_forever = { scene: 'test_room', phoneCall: { caller: 'peter', ring: true, onMissed: [{ do: 'emit', event: 'never' }] }, lines: [{ id: 'test_970_peter', speaker: 'peter', text: 'x' }] };
+    const report = checkData(d, sceneModuleFiles());
+    const errors = report.errors.join('\n');
+    expect(errors).toMatch(/dialogue zz_call phoneCall\.ring: unknown key "typo"/);
+    expect(errors).toMatch(/"pattern" must be on\/off pairs/);
+    expect(errors).toMatch(/"maxRings" must be a whole number/);
+    expect(errors).toMatch(/"pickup" must be seconds/);
+    expect(errors).toMatch(/"volume" must be 0-4/);
+    expect(errors).toMatch(/dialogue zz_call phoneCall\.onAnswer: unknown objective "no_such_objective"/);
+    expect(report.warnings.join('\n')).toMatch(/dialogue zz_forever: phoneCall "onMissed" never runs/);
+    // the shipped test call (double ring, 8 rings, objectives on answer / missed) is valid
+    expect(fresh().dialogue.sequences.test_call.phoneCall?.onAnswer).toEqual([{ do: 'objective', id: 'test_listen' }]);
+  });
 });

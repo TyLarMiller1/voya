@@ -14,8 +14,8 @@ export interface CaptionOptions {
   priority?: CaptionPriority;
 }
 
-/** Phone panel state: the status word comes from ui.json hud (phoneIncoming / phoneDialing / phoneConnected). */
-export type PhoneState = 'incoming' | 'dialing' | 'connected';
+/** Phone panel state: the status word comes from ui.json hud (phoneIncoming / phoneDialing / phoneConnected / phoneMissed). */
+export type PhoneState = 'incoming' | 'dialing' | 'connected' | 'missed';
 
 /**
  * Integer HUD scale for a 4:3 view: CSS pixels per HUD pixel, so every
@@ -37,6 +37,33 @@ function escapeHtml(s: string): string {
 /** Script emphasis: *word* -> <em>word</em>. */
 export function formatLine(text: string): string {
   return escapeHtml(text).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+}
+
+/**
+ * Balanced subtitle plate: a line that wraps is given the narrowest width
+ * that keeps the same number of lines, so the lines come out about even
+ * ("PETER: Leah? It's me. / Just testing the line.") instead of a long line
+ * over a one-word widow, and the plate hugs the text. Measured once when the
+ * plate appears (a few layouts of one small element; never per frame), in
+ * whole HUD pixels. No-op where there is no layout (unit tests).
+ */
+export function balancePlate(el: HTMLElement, unit: number): void {
+  el.style.maxWidth = '';
+  const h = el.offsetHeight;
+  const w = el.offsetWidth;
+  if (!h || !w) return;
+  const lineH = parseFloat(getComputedStyle(el).lineHeight) || 0;
+  if (!lineH || h < lineH * 1.8) return; // one line: nothing to balance
+  const step = Math.max(1, unit);
+  let lo = Math.ceil(w / 2 / step); // never narrower than half: the same line count needs at least that
+  let hi = Math.ceil(w / step);
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    el.style.maxWidth = `${mid * step}px`;
+    if (el.offsetHeight > h) lo = mid + 1;
+    else hi = mid;
+  }
+  el.style.maxWidth = `${hi * step}px`;
 }
 
 /** mm:ss for the phone call timer. */
@@ -112,7 +139,7 @@ export class Hud {
   private phoneShown = -1;
   private phoneState: PhoneState | null = null;
   /** Status words by phone state, from ui.json hud. */
-  private phoneWords: Record<PhoneState, string> = { incoming: 'INCOMING', dialing: 'CALLING', connected: 'CONNECTED' };
+  private phoneWords: Record<PhoneState, string> = { incoming: 'INCOMING', dialing: 'CALLING', connected: 'CONNECTED', missed: 'MISSED' };
   /** Subtitles and captions on screen and what gives way when the band is full (see CaptionStack). */
   private subs = new CaptionStack<HTMLElement>((e) => {
     e.payload.remove();
@@ -164,6 +191,8 @@ export class Hud {
     root.style.setProperty('--grain', `url(${noiseTile(96, 'grain')})`);
     root.style.setProperty('--static', `url(${noiseTile(64, 'static')})`);
     this.fontReady = loadPixelFont();
+    // plates balanced in the fallback font are re-measured in the pixel font
+    void this.fontReady.then(() => this.rebalance());
 
     // Interaction prompt: [key] text
     this.promptEl = document.createElement('div');
@@ -241,8 +270,8 @@ export class Hud {
   setText(ui: UiText['hud']): void {
     this.objLabel.textContent = ui.objective;
     this.lockHint.textContent = ui.lockHint;
-    this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected };
-    this.phoneAnswerText = ui.phoneAnswer;
+    this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected, missed: ui.phoneMissed };
+    this.phoneHintText = { answer: ui.phoneAnswer, callBack: ui.phoneCallBack };
     const [pre, post = ''] = ui.skipHold.split('{key}');
     this.skipPre.textContent = pre.trimEnd();
     this.skipPost.textContent = post.trimStart();
@@ -313,6 +342,13 @@ export class Hud {
     this.applySubtitleSize();
   }
 
+  /** The phone panel came or went: the subtitle band moves aside for it (hud.css), plates re-balance. */
+  private setPhoneOn(on: boolean): void {
+    if (this.root.classList.contains('phone-on') === on) return;
+    this.root.classList.toggle('phone-on', on);
+    this.rebalance();
+  }
+
   /**
    * Subtitle look from subtitles.json: the size scale for each setting, whether
    * speaker names show, and the line width (maxCharsPerLine characters of the
@@ -338,6 +374,7 @@ export class Hud {
     const st = this.layers.subtitles.style;
     st.setProperty('--subu', `${px}px`);
     st.setProperty('--ambu', `${Math.max(1, px - 1)}px`);
+    this.rebalance();
   }
 
   /** Spoken line. Hidden only if the player turned subtitles off. Returns a remover. */
@@ -364,6 +401,7 @@ export class Hud {
     this.low = on;
     this.layers.subtitles.classList.toggle('low', on);
     this.promptDirty = true;
+    this.rebalance(); // the low band is wider: a plate balanced for the normal band would keep its extra line
   }
 
   /** True while the low band is on. */
@@ -412,11 +450,19 @@ export class Hud {
     if (!entry) return () => {};
     if (added) {
       this.layers.subtitles.appendChild(el);
+      balancePlate(el, this.scale);
       this.promptDirty = true;
     }
     // an extended caption hands back the same remover: whoever stops the sound can still take it down
     const e: SubEntry<HTMLElement> = entry;
     return () => this.subs.remove(e);
+  }
+
+  /** Re-balance every plate on screen (the band's width changed: a resize, the size setting, the phone panel). */
+  private rebalance(): void {
+    const kids = this.layers.subtitles.children;
+    for (let i = 0; i < kids.length; i++) balancePlate(kids[i] as HTMLElement, this.scale);
+    this.promptDirty = true;
   }
 
   clearSubtitles(): void {
@@ -581,27 +627,29 @@ export class Hud {
     this.phoneEl.setAttribute('aria-label', `${caller}, ${word.toLowerCase()}`);
     this.phoneEl.classList.toggle('connected', connected);
     this.phoneEl.classList.toggle('ringing', state === 'incoming');
+    this.phoneEl.classList.toggle('missed', state === 'missed');
     this.phoneEl.dataset.state = state;
     if (this.phoneState !== state || this.phoneSecs < 0) this.phoneSecs = Math.max(0, secondsIn);
     this.phoneState = state;
     this.phoneShown = -1;
     this.update(0);
     this.phoneEl.classList.add('show');
-    this.root.classList.add('phone-on');
+    this.setPhoneOn(true);
   }
 
-  private phoneAnswerText = 'ANSWER';
+  private phoneHintText: Record<'answer' | 'callBack', string> = { answer: 'ANSWER', callBack: 'REDIAL' };
 
   /**
-   * Under a ringing phone: what to press to answer (`key`: the Phone key or
-   * pad button, in a key box; ui.json hud.phoneAnswer beside it). null hides it.
+   * Under a ringing phone (or a missed call): what to press (`key`: the
+   * Phone key or pad button, in a key box) and what it does beside it
+   * (ui.json hud.phoneAnswer / phoneCallBack). null hides it.
    */
-  setPhoneHint(key: string | null): void {
+  setPhoneHint(key: string | null, what: 'answer' | 'callBack' = 'answer'): void {
     const h = this.phoneEl.querySelector('.ph-hint') as HTMLElement;
     h.hidden = key === null;
     if (key === null) return;
     (h.querySelector('.key') as HTMLElement).textContent = key;
-    (h.querySelector('.ph-hint-t') as HTMLElement).textContent = this.phoneAnswerText;
+    (h.querySelector('.ph-hint-t') as HTMLElement).textContent = this.phoneHintText[what];
   }
 
   /** Phone state while the panel is up, else null. */
@@ -612,8 +660,8 @@ export class Hud {
   hidePhone(): void {
     this.phoneSecs = -1;
     this.phoneState = null;
-    this.phoneEl.classList.remove('show', 'ringing', 'connected');
+    this.phoneEl.classList.remove('show', 'ringing', 'connected', 'missed');
     this.setPhoneHint(null);
-    this.root.classList.remove('phone-on');
+    this.setPhoneOn(false);
   }
 }

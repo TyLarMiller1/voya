@@ -292,17 +292,18 @@ export function maxWindowRms(x: Float32Array, sr: number, win = 0.005): number {
  *  - scare: 5 ms RMS -3 dBFS in the buffer, ~-4.5 at the output through { scare: true }
  *    (the -3 dBFS limiter and the -1 dBFS safety clipper shave the top): 6 dB and
  *    more over anything in play (a run past the figure: ~-13 dBFS over 5 ms).
- *  - phoneRing: 400 ms RMS of a ring burst -19 dBFS in the buffer, ~-20 dBFS short-term
+ *  - phoneRing: 300 ms RMS of a ring burst -19 dBFS in the buffer, ~-20 dBFS short-term
  *    in play with its room send: about a walking step's loudness, under a run.
  *  - phoneClick: peaks -16 dBFS (a handset lifted near her: softer than a step).
- *  - lineHiss: -44 dBFS RMS, a floor under the caller's voice (play it without `phone`:
- *    it is filtered already, and the phone chain would add ~10 dB).
+ *  - lineHiss (amb.phone.line): -31 dBFS RMS in the buffer; DialogueSystem plays it at
+ *    volume 0.07 through the phone chain (~+10 dB): ~-44 dBFS, a floor under the caller.
  */
 export const SYNTH_LEVELS = {
   scareRms5: 10 ** (-3 / 20),
   ringRms400: 10 ** (-19 / 20),
+  /** amb.phone.line is played at volume 0.07 through the phone chain (~+10 dB): ~-44 dBFS in play. */
   clickPeak: 10 ** (-16 / 20),
-  hissRms: 10 ** (-44 / 20),
+  hissRms: 10 ** (-31 / 20),
 } as const;
 
 /** Render a named placeholder (one channel). Deterministic per name (seeded). */
@@ -404,18 +405,23 @@ class Resonator {
   }
 }
 
-/** Ring cadence of one phoneRing buffer, seconds: [on, off, on]. */
-export const RING_CADENCE = [0.4, 0.2, 0.4] as const;
+/**
+ * One phoneRing buffer: a single ring burst (DialogueSystem plays one per even
+ * step of phoneCall.ring.pattern, [0.4, 0.2, 0.4, 2.0] by default: the classic
+ * double ring, and stops it at the step's end). The clapper strikes for
+ * RING_STRIKES s; the gongs ring down inside RING_BURST, so the stop never cuts a full bell.
+ */
+export const RING_BURST = 0.4;
+const RING_STRIKES = 0.33;
 
 /**
- * One ring of an old electromechanical phone: the clapper hammers two bell gongs
- * (tuned apart, a few inharmonic partials each) 20 times a second, in the classic
- * double ring (RING_CADENCE: 0.4 s on, 0.2 s off, 0.4 s on). In the gap and after
- * the second burst the gongs ring on and die away (tail to 1.35 s).
+ * One ring burst of an old electromechanical phone: the clapper hammers two bell
+ * gongs (tuned apart, a few inharmonic partials each) 20 times a second, then
+ * the gongs ring down (RING_BURST s in all, faded over its last 20 ms).
  */
 function synthPhoneRing(sr: number, seed: number): Float32Array<ArrayBuffer> {
   const r = rng(seed);
-  const len = Math.ceil(sr * 1.35);
+  const len = Math.ceil(sr * RING_BURST);
   const out = new Float32Array(len);
   const partials: Array<[number, number, number]> = [
     // [ratio, level, decay tau s]: short enough that the 0.2 s gap is heard (the gongs fall ~15 dB in it)
@@ -428,8 +434,7 @@ function synthPhoneRing(sr: number, seed: number): Float32Array<ArrayBuffer> {
   const rattle = new Biquad('bandpass', sr, 3800, 1.2);
   const body = new Biquad('highpass', sr, 450, 0.7);
   const top = new Biquad('lowpass', sr, 6500, 0.7);
-  const [on1, off, on2] = RING_CADENCE;
-  const on = (t: number): boolean => t < on1 || (t >= on1 + off && t < on1 + off + on2);
+  const on = (t: number): boolean => t < RING_STRIKES;
   const strikeEvery = sr / 40; // a 20 Hz clapper between two gongs: 40 strikes a second
   let next = 0;
   let which = 0;
@@ -453,11 +458,13 @@ function synthPhoneRing(sr: number, seed: number): Float32Array<ArrayBuffer> {
       for (const p of gongs[g]) s += p.res.run(hit) * p.a;
     }
     rattleEnv *= rattleFall;
-    out[i] = top.run(body.run(s + rattle.run(r() * 2 - 1) * rattleEnv * 0.15));
+    // after the last strike the ring dies quickly (the gongs are small and the clapper rests against one)
+    const fall = t < RING_STRIKES ? 1 : Math.exp(-(t - RING_STRIKES) / 0.025);
+    out[i] = top.run(body.run(s + rattle.run(r() * 2 - 1) * rattleEnv * 0.15)) * fall;
   }
   const f = Math.floor(sr * 0.02);
   for (let i = 0; i < f; i++) out[len - 1 - i] *= i / f;
-  return levelTo(out, sr, 0.4, SYNTH_LEVELS.ringRms400);
+  return levelTo(out, sr, 0.3, SYNTH_LEVELS.ringRms400);
 }
 
 /**

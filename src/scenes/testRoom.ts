@@ -66,6 +66,8 @@ const _n = new THREE.Vector3();
 const _eye = new THREE.Vector3();
 const _fwd = new THREE.Vector3();
 const _to = new THREE.Vector3();
+const _q = new THREE.Quaternion();
+const _m4 = new THREE.Matrix4();
 /**
  * The TV's static loop (volume). Round 8: 0.05 -> 0.035 (-3 dB): it set the room's
  * 2-7 kHz floor, the band the figure's static must climb out of from 8 m in.
@@ -132,8 +134,8 @@ const EMITTERS: Emitter[] = [
   // the shrine candle on the crate: the same, and the photo frame beside it catches it
   { p: [-3.59, 0.9, -2.52], radius: 0.6, col: [3.6, 1.6, 0.45], wrap: 0.1, pow: 1.5 },
   // ...and its reach: a low warm wash over the crates, the floor and the brick behind,
-  // out to about a metre and a half, so the shrine is a pool of light, not a dot
-  { p: [-3.59, 0.95, -2.52], radius: 1.6, col: [0.55, 0.26, 0.075], wrap: 0.35, pow: 1.4 },
+  // out to a couple of metres (the chair facing the wall sits in its edge), so the shrine is a pool of light, not a dot
+  { p: [-3.59, 0.95, -2.52], radius: 2.3, col: [0.62, 0.29, 0.085], wrap: 0.35, pow: 1.5 },
   // the TV's static: a cold wash in front of the screen, over the cabinet, chair and boards
   { p: [3.93, 0.86, -3.12], radius: 4.4, col: [0.45, 0.65, 0.9], wrap: 0.4, dir: [-0.14, 0, 0.99], pow: 1.3 },
   // sodium street light leaking under the locked door: a low warm fan on the floor
@@ -198,8 +200,9 @@ export default class TestRoom extends BaseScene {
   private bulb!: THREE.SpotLight;
   private bulbRig!: THREE.Group;
   private bulbMat!: THREE.MeshLambertMaterial;
-  private readonly bulbPivot = new THREE.Vector3(0.3, 3.0, -0.45);
-  private readonly bulbDrop = 0.55;
+  /** Under the round junction box screwed to the joist (model.prop.ceiling_services). */
+  private readonly bulbPivot = new THREE.Vector3(0.3, 2.74, -0.45);
+  private readonly bulbDrop = 0.29;
   private readonly bulbPower = 55;
   private readonly bulbReach = 5;
   private readonly windowPower = 28;
@@ -222,22 +225,35 @@ export default class TestRoom extends BaseScene {
   private t = 0;
 
   // fake light: candle flames and additive pools (see buildGlows)
-  private flames: THREE.BufferGeometry[] = [];
+  /** Each candle's flame (a little mesh at the wick) and the pools its light throws, moved with it. */
+  private candles: { wick: THREE.Vector3; geos: THREE.BufferGeometry[]; flame?: THREE.Mesh; pools: THREE.Mesh[]; halo?: THREE.Mesh; tip: THREE.Vector3; phase: number }[] = [];
   private flameMat!: THREE.MeshLambertMaterial;
   private candleGlowMat!: THREE.MeshLambertMaterial;
+  /** Halo sprites round the practical lights (bulb, tube, candles, red lamp): camera-facing dithered glows. */
+  private halos: { mesh: THREE.Mesh; at: THREE.Vector3; axis?: THREE.Vector3 }[] = [];
+  private bulbHaloMat!: THREE.MeshLambertMaterial;
+  private tubeHaloMat!: THREE.MeshLambertMaterial;
+  private candleHaloMat!: THREE.MeshLambertMaterial;
+  private redHaloMat!: THREE.MeshLambertMaterial;
   private tvGlowMat!: THREE.MeshLambertMaterial;
   private candleWallMat!: THREE.MeshLambertMaterial;
   private tubeGlowMat!: THREE.MeshLambertMaterial;
   private reflMat!: THREE.MeshLambertMaterial;
   /** The window's ripple slivers on the water: three sets drifting against each other. */
   private refls: THREE.Mesh[] = [];
-  private readonly reflBase = 0.3;
+  private readonly reflBase = 0.15;
   private bulbRefl!: THREE.Mesh;
   private bulbReflMat!: THREE.MeshLambertMaterial;
-  /** The barred window's mirror image in the basin: eight pane quads, re-projected every frame. */
-  private winRefls: THREE.Mesh[] = [];
-  private winReflMat!: THREE.MeshLambertMaterial;
-  private readonly winReflBase = 0.26;
+  /** The basin's reflection: the mirrored walls, window and ceiling under the water (buildReflection), wobbled by the ripples. */
+  private mirrorMeshes: THREE.Mesh[] = [];
+  private mirrorPane!: THREE.Mesh;
+  /** Ripple bands the mirrored window is cut into, and their rest positions (local x is along the pane). */
+  private readonly paneBands = 7;
+  private paneRest!: Float32Array;
+  /** While set, piece()/fold()/prop() build mirror-image geometry (no colliders) into the reflection batches. */
+  private mirrorMode = false;
+  /** The water's surface: the mirror plane of the reflection. */
+  private readonly waterY = 0.05;
   private bulbPoolMat!: THREE.MeshLambertMaterial;
   private doorFanMat!: THREE.MeshLambertMaterial;
   private doorLeakMat!: THREE.MeshLambertMaterial;
@@ -319,7 +335,9 @@ export default class TestRoom extends BaseScene {
     new THREE.Vector3(0.78, 0.05, -12.5), // under the corridor main
   ];
   private readonly gutterPos = new THREE.Vector3(-3.8, 2.6, 4.8);
-  private readonly dripPos = new THREE.Vector3(-2.4, 0.06, 3.55);
+  /** Under the rag on the soil pipe's leaking joint (model.prop.ceiling_services). */
+  private readonly dripPos = new THREE.Vector3(-3.07, 0.06, 3.5);
+  private readonly dripTop = 2.56;
   private readonly headPos = new THREE.Vector3();
   /** Leah's stand-in body (cutscene actor "leah") and the parts her idle moves. */
   private leah: THREE.Object3D | null = null;
@@ -334,9 +352,11 @@ export default class TestRoom extends BaseScene {
   readonly assets = [
     'tex.concrete', 'tex.wood', 'tex.bricks', 'tex.checker', 'tex.water', 'tex.metal', 'tex.plaster', 'tex.paint', 'tex.rust', 'tex.notice',
     'model.photo', 'model.crate', 'model.door', 'model.figure', 'model.tv', 'model.leah',
+    'model.prop.mattress', 'model.prop.holdall', 'model.prop.papers', 'model.prop.chair', 'model.prop.chair_cardigan',
+    'model.prop.ceiling_joists', 'model.prop.ceiling_services', 'tex.stains',
     'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.footstep.wood', 'sfx.hum.test', 'sfx.buzz.tube', 'sfx.static.suit',
     'amb.rain.distant', 'sfx.siren.distant', 'sfx.drip', 'sfx.static.crackle', 'sfx.phone.ring', 'sfx.cutscene.drone',
-    'sfx.phone.pickup', 'sfx.phone.hiss', 'sfx.scare.sting',
+    'sfx.phone.pickup', 'amb.phone.line', 'sfx.scare.sting',
   ];
 
   constructor(ctx: GameContext) {
@@ -353,8 +373,11 @@ export default class TestRoom extends BaseScene {
     this.buildCorridor();
     this.buildDressing();
     this.buildProps();
+    this.buildSetDressing();
     this.buildLights();
+    this.buildReflection();
     this.buildGlows();
+    this.buildStains();
     this.flushBatches();
   }
 
@@ -366,7 +389,9 @@ export default class TestRoom extends BaseScene {
     const H = 3;
     // ----- floors -----
     // fine cells: the bulb's pool (real light + baked POOLS) needs vertices to land on
-    this.piece({ size: [10, 0.2, 8], pos: [0, -0.2, 0], tex: 'tex.concrete', surface: 'concrete', cell: 0.4, texScale: 2.5 });
+    // (in two pieces round the flooded basin: under the water there is only its reflection)
+    this.piece({ size: [10, 0.2, 5], pos: [0, -0.2, -1.5], tex: 'tex.concrete', surface: 'concrete', cell: 0.4, texScale: 2.5, uvShift: [0, -0.6] });
+    this.piece({ size: [7, 0.2, 3], pos: [1.5, -0.2, 2.5], tex: 'tex.concrete', surface: 'concrete', cell: 0.4, texScale: 2.5, uvShift: [-0.6, -1.0] });
     this.piece({ size: [1.5, 0.2, 1.2], pos: [-5.75, -0.2, -0.5], tex: 'tex.concrete', surface: 'concrete', cell: 0.5 });
     // wood platform, NE corner: one step up, with a worn metal nosing
     this.piece({ size: [3, 0.2, 3], pos: [3.5, 0, -2.5], tex: 'tex.wood', texScale: 1.5, surface: 'wood', cell: 0.75, tint: '#b8a58a' });
@@ -374,17 +399,22 @@ export default class TestRoom extends BaseScene {
     this.piece({ size: [0.06, 0.05, 3.02], pos: [2.0, 0.16, -2.5], tex: 'tex.metal', tint: '#6d6a60', collide: false });
 
     // flooded basin, SW corner: the water surface itself (surface 'water'), 3 cm under
-    // the kerb. Deep, black and opaque: the darkest surface in the room. Water has
-    // almost no diffuse colour; all it gives back is the window's reflection and the
-    // drip's rings (buildGlows), so its own material stays near black and unlit-looking.
-    this.ownMat(createPS1Material({ map: this.waterTex, color: '#90a2c4', vertexColors: true }), 'water');
+    // the kerb. Standing basement water: the value of the wet concrete round it but a step
+    // darker, and green-black, not blue (silt, rust and oil in it). Its body is the slow
+    // dark swell of tex.water; what makes it read as water is what lies ON it: the
+    // window's broken reflection, the bulb's smear, the drip's rings, scum against the
+    // kerb, the dark wet rim on the concrete (buildGlows, buildStains)
+    // It is not opaque: under it lies the mirror image of the walls, the window and the
+    // ceiling round the basin (buildReflection), so the reflection moves with the eye
+    this.ownMat(createPS1Material({ map: this.waterTex, color: '#a4c886', vertexColors: true, transparent: true, opacity: 0.74 }), 'water');
     this.piece({ size: [3, 0.05, 3], pos: [-3.5, 0, 2.5], tex: 'water', surface: 'water', cell: 0.5, grime: 0.3 });
-    // basin kerb: low, chipped, walkable
-    this.piece({ size: [3.2, 0.08, 0.12], pos: [-3.5, 0, 0.94], tex: 'tex.concrete', tint: '#8c8a82', surface: 'concrete' });
-    this.piece({ size: [0.12, 0.08, 3.1], pos: [-1.94, 0, 2.5], tex: 'tex.concrete', tint: '#8c8a82', surface: 'concrete' });
+    // basin kerb: low, chipped, walkable, and soaked dark where the water laps it
+    this.piece({ size: [3.2, 0.08, 0.12], pos: [-3.5, 0, 0.94], tex: 'tex.concrete', tint: '#6a6a64', surface: 'concrete' });
+    this.piece({ size: [0.12, 0.08, 3.1], pos: [-1.94, 0, 2.5], tex: 'tex.concrete', tint: '#6a6a64', surface: 'concrete' });
 
     // ----- ceiling and beams (visual only, above head height) -----
-    this.piece({ size: [10, 0.2, 8], pos: [0, H, 0], tex: 'tex.concrete', collide: false, cell: 0.5, tint: '#a29d90' });
+    // the boards of the floor above, laid across the joists (model.prop.ceiling_joists)
+    this.piece({ size: [10, 0.2, 8], pos: [0, H, 0], tex: 'tex.wood', texScale: 1.2, collide: false, cell: 0.5, tint: '#9a8c7a' });
     for (const z of [-2.2, 1.8]) this.piece({ size: [10, 0.28, 0.35], pos: [0, H - 0.28, z], tex: 'tex.concrete', collide: false, tint: '#9a968c' });
 
     // ----- walls -----
@@ -466,6 +496,8 @@ export default class TestRoom extends BaseScene {
     // grille on the duct face, rust weeping from it
     this.piece({ size: [0.03, 0.3, 0.5], pos: [-4.765, 1.32, -2.7], tex: 'tex.rust', tint: '#444', collide: false });
 
+    // TEST-ONLY greybox props (runtime-generated, test room only; real props are
+    // Blender-built SM_ meshes under art/props/, placed in buildSetDressing):
     // someone sleeps in here: a bedroll, newspapers, a stub of candle
     // (a striped blanket, a rolled coat for a pillow, yesterday's paper, a
     // candle stub in a jar lid, a tin mug: readable shapes, not a heap)
@@ -488,12 +520,13 @@ export default class TestRoom extends BaseScene {
   private candle(x: number, y: number, z: number, h: number): void {
     this.cylinder([x, y + h / 2, z], 0.022, h, '#e0d6bc', 'tex.plaster');
     this.cylinder([x + 0.012, y + h * 0.3, z + 0.01], 0.008, h * 0.5, '#e8dfc8', 'tex.plaster', 0.2); // a run of wax
+    // the flame is built round the wick (its own origin) so it can lean and stretch
     const g = new THREE.BoxGeometry(0.022, 0.05, 0.022).toNonIndexed();
-    g.translate(x, y + h + 0.03, z);
-    this.flames.push(g);
+    g.translate(0, 0.03, 0);
     const core = new THREE.BoxGeometry(0.01, 0.02, 0.01).toNonIndexed();
-    core.translate(x, y + h + 0.015, z);
-    this.flames.push(core);
+    core.translate(0, 0.015, 0);
+    const wick = new THREE.Vector3(x, y + h, z);
+    this.candles.push({ wick, tip: wick.clone().setY(wick.y + 0.03), geos: [g, core], pools: [], phase: this.candles.length * 2.3 + 0.7 });
   }
 
   private buildCorridor(): void {
@@ -562,6 +595,7 @@ export default class TestRoom extends BaseScene {
     this.box([0.24, 0.07, 1.36], [0, 2.49, -13.6], 'tex.metal', '#8e8c82');
     this.cylinder([0, 2.18, -14.05], 0.022, 0.9, '#c6c8c0', 'tex.plaster', 0.95, 0, 0);
 
+    // TEST-ONLY greybox props (runtime-generated, test room only):
     // a mop bucket by the mouth, crumpled paper
     this.cylinder([-0.6, 0.17, -5.0], 0.17, 0.34, '#8c7a2c', 'tex.plaster');
     this.collision.addBox({ min: new THREE.Vector3(-0.78, 0, -5.18), max: new THREE.Vector3(-0.42, 0.34, -4.82), name: 'bucket' });
@@ -602,9 +636,8 @@ export default class TestRoom extends BaseScene {
     this.box([0.02, 0.56, 0.02], [-4.855, 1.08, 2.4], 'tex.metal', '#2a2a2a');
     this.box([0.03, 0.06, 0.04], [-4.85, 1.3, 2.56], 'tex.metal', '#a49c84'); // latch
     this.box([0.01, 0.1, 0.14], [-4.855, 1.5, 2.3], 'tex.plaster', '#c4bea6'); // warning label
-    this.cylinder([-4.94, 2.33, 2.3], 0.02, 1.34, '#5a5e5c', 'tex.metal');
-    this.cylinder([-4.94, 2.33, 2.5], 0.012, 1.34, '#1c1c1c', 'tex.metal');
-    this.catenary([-4.93, 2.97, 2.3], [0.3, 2.97, -0.45], 0.18, 0.012, '#181818', 10);
+    // (its conduit up the wall and across the ceiling to the bulb is part of the
+    // authored ceiling services: model.prop.ceiling_services)
 
     // ----- around the locked door: frame, dirt ----
     this.piece({ size: [0.06, 2.16, 0.1], pos: [4.97, 0, 1.0], tex: 'tex.wood', tint: '#4a4036', collide: false });
@@ -671,9 +704,10 @@ export default class TestRoom extends BaseScene {
     for (const [cx, cz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       this.piece({ size: [0.03, 3, 0.03], pos: [1.6 + cx * 0.293, 0, -1 + cz * 0.293], tex: 'tex.concrete', tint: '#d8d2c4', collide: false, grime: 0.5, cell: 0.75 });
     }
-    this.cylinder([1.75, 1.5, -1.33], 0.022, 3, '#8a8e8c', 'tex.metal');
-    this.box([0.14, 0.18, 0.07], [1.75, 1.25, -1.335], 'tex.metal', '#6e706a'); // junction box
-    for (const y of [0.5, 2.1, 2.7]) this.box([0.07, 0.02, 0.05], [1.75, y, -1.325], 'tex.metal', '#3a3936'); // saddles
+    // (it meets the ceiling conduit from the bulb's junction box at 2.5 m)
+    this.cylinder([1.8, 1.25, -1.33], 0.022, 2.5, '#8a8e8c', 'tex.metal');
+    this.box([0.14, 0.18, 0.07], [1.8, 1.25, -1.335], 'tex.metal', '#6e706a'); // junction box
+    for (const y of [0.5, 2.1]) this.box([0.07, 0.02, 0.05], [1.8, y, -1.325], 'tex.metal', '#3a3936'); // saddles
 
     // crate with the photo, a second crate and a cardboard box in the corner
     // a little shrine: the photo propped up with a candle beside it
@@ -700,7 +734,7 @@ export default class TestRoom extends BaseScene {
     this.piece({ size: [0.64, 0.04, 0.46], pos: [3.95, 0.58, -3.51], tex: 'tex.wood', tint: '#ffe2b8', grime: 0.3, rotY: -0.14, collide: false });
     this.box([0.012, 0.3, 0.005], [3.92, 0.39, -3.31], 'tex.wood', '#2a2018', 0, -0.14, 0); // the doors' split
     for (const dx of [-0.06, 0.06]) this.box([0.025, 0.04, 0.02], [3.92 + dx, 0.45, -3.3], 'tex.metal', '#8a8070', 0, -0.14, 0); // knobs
-    this.chair(2.85, 0.2, -2.35, -0.76); // turned to face the set
+    // (the chair turned to face the set is an authored prop: buildSetDressing)
     // ashtray, cigarette packet, two bottles
     this.cylinder([2.45, 0.215, -1.55], 0.06, 0.03, '#3c3c3a', 'tex.metal');
     this.box([0.05, 0.02, 0.09], [2.32, 0.21, -1.4], 'tex.plaster', '#b89a40', 0, 0.6, 0);
@@ -728,6 +762,113 @@ export default class TestRoom extends BaseScene {
     if (this.leahHead) this.leahHeadRest.copy(this.leahHead.rotation);
   }
 
+  // =====================================================================
+  // Authored props (art/props/build_basement_props.py): Blender meshes
+  // through assets.json, prelit and merged into one draw call per material
+  // =====================================================================
+
+  private buildSetDressing(): void {
+    // the room's ceiling: timber joists bearing on the two concrete beams, and the
+    // services clipped under them (both authored in room space: placed at the origin)
+    this.prop('model.prop.ceiling_joists', [0, 0, 0], 0, false);
+    this.prop('model.prop.ceiling_services', [0, 0, 0], 0, false);
+    // someone has been sleeping out here too, near the light: a stained mattress with a
+    // blanket roll for a pillow and an army blanket dragged off it, a packed holdall at
+    // its foot, the papers they were reading spilt toward the middle of the room
+    this.prop('model.prop.mattress', [-1.95, 0, -1.25], 97);
+    this.prop('model.prop.holdall', [-0.72, 0, -1.72], -24);
+    this.prop('model.prop.papers', [-0.75, 0, -0.35], 18, false);
+    this.prop('model.prop.papers', [1.05, 0, 1.6], -131, false);
+    // a chair set to face the wall beside the shrine, in the edge of its candlelight, and nobody in it
+    this.prop('model.prop.chair', [-2.72, 0, -3.47], 166);
+    // the empty chair turned to the TV, a cardigan left over its back
+    this.prop('model.prop.chair_cardigan', [2.85, 0.2, -2.35], (-0.76 * 180) / Math.PI + 180);
+  }
+
+  /**
+   * Place an authored prop: its meshes are baked into world space with the room's
+   * prelight (bakedLight) and AO (vertex colour) and folded into one batch per texture;
+   * its UCX_ boxes become colliders (they hug the visible mesh) and are never drawn.
+   */
+  private prop(id: string, pos: V3, rotYDeg: number, collide = true): void {
+    const root = this.ctx.assets.getModel(id);
+    const rotY = THREE.MathUtils.degToRad(rotYDeg);
+    root.position.set(...pos);
+    root.rotation.set(0, rotY, 0);
+    root.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+    const nm = new THREE.Matrix3();
+    root.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+      if (mesh.name.startsWith('UCX_')) {
+        if (!collide || this.mirrorMode) return;
+        // the box in the prop's own frame, then placed like BaseScene.addModel does
+        const g = mesh.geometry;
+        g.computeBoundingBox();
+        const bb = g.boundingBox!.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld));
+        const cx = (bb.min.x + bb.max.x) / 2;
+        const cz = (bb.min.z + bb.max.z) / 2;
+        const hx = (bb.max.x - bb.min.x) / 2;
+        const hz = (bb.max.z - bb.min.z) / 2;
+        const c = Math.cos(rotY);
+        const sn = Math.sin(rotY);
+        const wx = pos[0] + cx * c + cz * sn;
+        const wz = pos[2] - cx * sn + cz * c;
+        this.collision.addBox({
+          min: new THREE.Vector3(wx - hx, pos[1] + bb.min.y, wz - hz),
+          max: new THREE.Vector3(wx + hx, pos[1] + bb.max.y, wz + hz),
+          rotY: rotY || undefined,
+          name: mesh.name,
+        });
+        return;
+      }
+      const src = mesh.material as THREE.MeshLambertMaterial;
+      const g0 = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+      g0.applyMatrix4(mesh.matrixWorld);
+      const pa = g0.getAttribute('position');
+      const na = g0.getAttribute('normal');
+      const ua = g0.getAttribute('uv');
+      const ca = g0.getAttribute('color');
+      const n = pa.count;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pa.array as ArrayLike<number>), 3));
+      geo.setAttribute('normal', na ? new THREE.BufferAttribute(new Float32Array(na.array as ArrayLike<number>), 3) : new THREE.BufferAttribute(new Float32Array(n * 3).fill(0), 3));
+      if (!na) geo.computeVertexNormals();
+      geo.setAttribute('uv', ua ? new THREE.BufferAttribute(new Float32Array(ua.array as ArrayLike<number>), 2) : new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+      // AO from the vertex colour (stored linear by glTF; re-encoded so it reads as
+      // authored), times the material colour for untextured placeholders
+      const col = new Float32Array(n * 3);
+      const lit = new Float32Array(n * 3);
+      const base = src.map ? _c.set(1, 1, 1) : _c.copy(src.color);
+      nm.getNormalMatrix(mesh.matrixWorld);
+      const nrm = geo.getAttribute('normal');
+      for (let i = 0; i < n; i++) {
+        const ao = ca ? Math.pow(ca.getX(i), 1 / 2.2) : 1;
+        col[i * 3] = base.r * ao;
+        col[i * 3 + 1] = base.g * ao;
+        col[i * 3 + 2] = base.b * ao;
+        bakedLight(pa.getX(i), pa.getY(i), pa.getZ(i), nrm.getX(i), nrm.getY(i), nrm.getZ(i), _pl);
+        lit[i * 3] = _pl.x;
+        lit[i * 3 + 1] = _pl.y;
+        lit[i * 3 + 2] = _pl.z;
+      }
+      g0.dispose();
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      geo.setAttribute('ps1Baked', new THREE.BufferAttribute(lit, 3));
+      if (this.mirrorMode) this.mirrorGeo(geo);
+      const key = `${this.mirrorMode ? 'mirror:' : ''}prop:${src.map ? src.map.name || src.map.uuid : 'plain'}`;
+      let bt = this.batches.get(key);
+      if (!bt) {
+        const mat = createPS1Material({ map: src.map, vertexColors: true, baked: true, side: THREE.DoubleSide });
+        bt = { mat, geos: [] };
+        this.ownMaterials.push(mat);
+        this.batches.set(key, bt);
+      }
+      bt.geos.push(geo);
+    });
+  }
+
   /**
    * Leah standing in a cutscene: never still. A frightened breath (~0.4 Hz)
    * lifts the chest and shoulders, her weight drifts slowly from foot to foot,
@@ -748,30 +889,6 @@ export default class TestRoom extends BaseScene {
     }
   };
 
-  private chair(x: number, y: number, z: number, rot: number): void {
-    // kitchen chair, facing -z (north) once rotated by `rot`
-    const c = Math.cos(rot);
-    const s = Math.sin(rot);
-    const at = (lx: number, lz: number): [number, number] => [x + lx * c + lz * s, z - lx * s + lz * c];
-    const wood = '#7a5a3c';
-    for (const [lx, lz] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) {
-      const [wx, wz] = at(lx, lz);
-      this.box([0.035, 0.45, 0.035], [wx, y + 0.225, wz], 'tex.wood', wood, 0, rot, 0);
-    }
-    const [sx, sz] = at(0, 0);
-    this.box([0.44, 0.04, 0.42], [sx, y + 0.47, sz], 'tex.wood', '#8a6a48', 0, rot, 0);
-    for (const lx of [-0.19, 0.19]) {
-      const [bx, bz] = at(lx, 0.2);
-      this.box([0.035, 0.5, 0.035], [bx, y + 0.74, bz], 'tex.wood', wood, 0, rot, 0);
-    }
-    const [rx, rz] = at(0, 0.2);
-    this.box([0.42, 0.14, 0.025], [rx, y + 0.9, rz], 'tex.wood', '#6a4c32', 0, rot, 0);
-    this.box([0.42, 0.04, 0.025], [rx, y + 0.68, rz], 'tex.wood', '#6a4c32', 0, rot, 0);
-    // a cardigan left over the back
-    this.box([0.36, 0.3, 0.06], [rx, y + 0.8, rz + 0.01], 'tex.plaster', '#5a5f68', 0.08, rot, 0.05);
-    this.collision.addBox({ min: new THREE.Vector3(x - 0.24, y, z - 0.24), max: new THREE.Vector3(x + 0.24, y + 0.97, z + 0.24), rotY: rot, name: 'chair' });
-  }
-
   // =====================================================================
   // Lights: four sources, all motivated by something you can see
   // =====================================================================
@@ -788,7 +905,7 @@ export default class TestRoom extends BaseScene {
       this.ownMat(createPS1Material({ color: '#1c1f1b', emissive: '#120a04', side: THREE.DoubleSide })),
     );
     shade.position.y = -this.bulbDrop + 0.06;
-    this.bulbMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#ffd49a' }));
+    this.bulbMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#ffc184' }));
     const bulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 4), this.bulbMat);
     bulbMesh.position.y = -this.bulbDrop;
     this.bulbRig.add(flex, shade, bulbMesh);
@@ -840,7 +957,7 @@ export default class TestRoom extends BaseScene {
     // a drip from the leaking elbow into the basin, and its rings: three thin,
     // slightly ragged 8-sided rings that spread and fade one after another
     this.drop = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.04, 0.015), this.ownMat(createPS1Material({ color: '#8fb0c0', emissive: '#304048' })));
-    this.drop.position.set(-2.4, 1.86, 3.55);
+    this.drop.position.set(this.dripPos.x, this.dripTop, this.dripPos.z);
     this.scene.add(this.drop);
     for (let k = 0; k < 3; k++) {
       const g = new THREE.RingGeometry(0.86, 1, 8, 1, k * 0.4);
@@ -863,36 +980,122 @@ export default class TestRoom extends BaseScene {
     }
   }
 
+  /**
+   * The basin's reflection, the way PS1 games did mirrors: the world round the water
+   * built again upside down under its surface, seen through the dark, part-transparent
+   * water (so it moves with the eye, true parallax, no render target). Only what the
+   * basin can reflect: the south and west walls behind it with the barred window, sill,
+   * pipes and fuse box, the boards and joists over it. Baked light is the real surface's;
+   * update() shivers it a centimetre or two with the ripples.
+   */
+  private buildReflection(): void {
+    this.mirrorMode = true;
+    const brick = (size: V3, pos: V3) =>
+      this.piece({ size, pos, tex: 'tex.bricks', texScale: BRICK_REPEAT, cell: 0.5, fill: BRICK_FILL, soot: 0.5, vary: 1, uvShift: [hash3(Math.round(pos[0] * 10), Math.round(pos[2] * 10), 77), 0] });
+    brick([3.4, 3, 0.2], [-3.4, 0, 4.1]);
+    brick([0.2, 3, 3.2], [-5.1, 0, 2.5]);
+    this.piece({ size: [3.4, 0.2, 3.3], pos: [-3.4, 3, 2.45], tex: 'tex.wood', texScale: 1.2, cell: 0.5, tint: '#9a8c7a' });
+    // window: sill, frame, bars
+    const wx = -3.8;
+    const wy = 2.05;
+    this.box([1.26, 0.07, 0.12], [wx, wy - 0.07, 3.96], 'tex.concrete', '#7c7a72');
+    this.box([1.26, 0.06, 0.06], [wx, wy + 0.6, 3.97], 'tex.metal', '#2a2b2a');
+    for (const dx of [-0.6, 0.6]) this.box([0.06, 0.66, 0.06], [wx + dx, wy, 3.97], 'tex.metal', '#2a2b2a');
+    for (const dx of [-0.3, 0, 0.3]) this.box([0.025, 0.6, 0.025], [wx + dx, wy, 3.94], 'tex.metal', '#1a1a1a');
+    this.box([1.2, 0.02, 0.02], [wx, wy + 0.3, 3.95], 'tex.metal', '#1a1a1a');
+    // the pipe along the south wall and its leaking elbow
+    this.cylinder([-3.1, 2.62, 3.8], 0.06, 3.8, '#a27c5c', 'tex.rust', 0, 0, Math.PI / 2);
+    this.cylinder([-2.4, 2.32, 3.8], 0.06, 0.6, '#a27c5c', 'tex.rust');
+    this.cylinder([-2.4, 2.02, 3.68], 0.055, 0.26, '#8a5a3c', 'tex.rust', Math.PI / 2);
+    this.box([0.16, 0.16, 0.16], [-2.4, 1.94, 3.8], 'tex.rust', '#6c4a34');
+    // the fuse box
+    this.box([0.14, 0.62, 0.48], [-4.93, 1.05, 2.4], 'tex.metal', '#6f7a6c');
+    // the joists and the soil pipe over the water (the whole kit is mirrored: the floor
+    // hides all of it but what lies under the basin)
+    this.prop('model.prop.ceiling_joists', [0, 0, 0], 0, false);
+    this.prop('model.prop.ceiling_services', [0, 0, 0], 0, false);
+    this.mirrorMode = false;
+    // the window's glass, upside down (a half turn about its normal keeps it facing the
+    // room), cut into horizontal ripple bands that slide against each other (update):
+    // the brightest thing in the water, broken up the way a reflection on water is
+    const bands: THREE.BufferGeometry[] = [];
+    const N = this.paneBands;
+    for (let k = 0; k < N; k++) {
+      const h = 0.56 / N;
+      const g = new THREE.PlaneGeometry(1.14, h * 0.82);
+      const uv = g.getAttribute('uv');
+      for (let i = 0; i < uv.count; i++) uv.setY(i, (k + 0.09 + uv.getY(i) * 0.82) / N);
+      g.translate(0, -0.28 + h * (k + 0.5), 0);
+      bands.push(g.toNonIndexed());
+      g.dispose();
+    }
+    const pg = mergeGeometries(bands, false)!;
+    for (const g of bands) g.dispose();
+    this.paneRest = new Float32Array(pg.getAttribute('position').array as Float32Array);
+    this.mirrorPane = new THREE.Mesh(pg, this.windowMat);
+    this.mirrorPane.position.set(-3.8, 2 * this.waterY - 2.35, 3.995);
+    this.mirrorPane.rotation.set(0, Math.PI, Math.PI);
+    this.scene.add(this.mirrorPane);
+  }
+
   // =====================================================================
   // Fake light: additive pools, flames, a reflection. No real lights spent.
   // =====================================================================
 
   private buildGlows(): void {
-    // candle flames: one emissive mesh for all of them
+    // candle flames: one small emissive mesh per wick (they lean and gutter on their own)
     this.flameMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#ffb848' }));
-    if (this.flames.length) {
-      const g = mergeGeometries(this.flames, false);
-      for (const f of this.flames) f.dispose();
-      this.flames = [];
-      if (g) this.scene.add(this.fixed(new THREE.Mesh(g, this.flameMat)));
+    for (const cd of this.candles) {
+      const g = mergeGeometries(cd.geos, false);
+      for (const f of cd.geos) f.dispose();
+      cd.geos = [];
+      if (!g) continue;
+      cd.flame = new THREE.Mesh(g, this.flameMat);
+      cd.flame.position.copy(cd.wick);
+      this.scene.add(cd.flame);
     }
 
     // warm candle pools: on the floor, the alcove walls, the crate top, the north wall
     this.candleGlowMat = this.ownMat(createGlowMaterial('#ffa040', this.candleGlow, false));
     const F = -Math.PI / 2; // lie flat
     // one small, tight pool per candle (radius about half a metre, dithered steps);
-    // the walls and props round them are prelit (EMITTERS), these carry the flicker
-    this.decals(this.candleGlowMat, [
-      { w: 1.05, h: 1.05, pos: [-5.5, 0.02, -0.85], rx: F },
-      // the shrine: kept inside the crate top's edges (a decal past them floats in the air)
-      { w: 0.42, h: 0.36, pos: [-3.6, 0.807, -2.56], rx: F },
-      // the shrine's reach: a faint ring on the floor round the crate (the crate hides
-      // the middle; the brick behind it is prelit, EMITTERS)
-      { w: 2.8, h: 2.8, pos: [-3.5, 0.003, -2.55], rx: F, c: 0.3 },
-    ]).renderOrder = 2;
+    // the walls and props round them are prelit (EMITTERS), these carry the flicker and
+    // move with the flame (update). Each candle's pools are one mesh.
+    const pools: Decal[][] = [
+      [{ w: 1.05, h: 1.05, pos: [-5.5, 0.02, -0.85], rx: F }],
+      [
+        // the shrine: kept inside the crate top's edges (a decal past them floats in the air)
+        { w: 0.42, h: 0.36, pos: [-3.6, 0.807, -2.56], rx: F },
+        // the shrine's reach: a faint ring on the floor round the crate (the crate hides
+        // the middle; the brick behind it is prelit, EMITTERS)
+        { w: 2.8, h: 2.8, pos: [-3.5, 0.003, -2.55], rx: F, c: 0.3 },
+      ],
+    ];
+    this.candles.forEach((cd, i) => {
+      if (!pools[i]) return;
+      const m = this.decals(this.candleGlowMat, pools[i]);
+      m.renderOrder = 2;
+      m.matrixAutoUpdate = true;
+      cd.pools.push(m);
+    });
     // the alcove's back wall, a hand's width behind the flame
     this.candleWallMat = this.ownMat(createGlowMaterial('#ff9838', this.candleWall, false));
-    this.decals(this.candleWallMat, [{ w: 0.9, h: 0.75, pos: [-5.5, 0.16, -1.095], rx: 0 }]).renderOrder = 2;
+    const wall = this.decals(this.candleWallMat, [{ w: 0.9, h: 0.75, pos: [-5.5, 0.16, -1.095], rx: 0 }]);
+    wall.renderOrder = 2;
+    wall.matrixAutoUpdate = true;
+    this.candles[0]?.pools.push(wall);
+
+    // halos: a small dithered glow round every practical light, so a lamp reads as a
+    // source with air round it and not as a white blob. Camera-facing quads (the tube's
+    // turns only about its own length), additive, drawn after the room
+    this.bulbHaloMat = this.ownMat(createGlowMaterial('#ffb466', 0.34, false));
+    this.halo(this.bulbHaloMat, 0.4, 0.4, this.bulb.position);
+    this.tubeHaloMat = this.ownMat(createGlowMaterial('#c4ecd8', 0.26, false));
+    this.halo(this.tubeHaloMat, 0.42, 1.75, new THREE.Vector3(0, 2.43, -8.6), new THREE.Vector3(0, 0, 1));
+    this.candleHaloMat = this.ownMat(createGlowMaterial('#ffb050', 0.5, false));
+    for (const cd of this.candles) cd.halo = this.halo(this.candleHaloMat, 0.2, 0.24, cd.tip);
+    this.redHaloMat = this.ownMat(createGlowMaterial('#ff3a24', 0.36, false));
+    this.halo(this.redHaloMat, 0.6, 0.5, new THREE.Vector3(0, 2.28, -17.92));
 
     // the bulb's island: a hard-banded warm pool on the floor straight below it
     this.bulbPoolMat = this.ownMat(createGlowMaterial('#ffa452', this.bulbPool, false));
@@ -998,7 +1201,7 @@ export default class TestRoom extends BaseScene {
     // the wet edge: not a line but ragged wet patches where the water laps the kerb and
     // the walls (a meniscus catching the window): some thin, some a hand wide, some
     // reaching out onto the kerb top, with long dry gaps between them
-    const wetMat = this.ownMat(createGlowMaterial('#7c9aa4', 0.2, false, 'radial'));
+    const wetMat = this.ownMat(createGlowMaterial('#7c9aa4', 0.11, false, 'radial'));
     const wet: Decal[] = [];
     const edge = (x0: number, z0: number, x1: number, z1: number, salt: number, inX: number, inZ: number) => {
       const len = Math.hypot(x1 - x0, z1 - z0);
@@ -1022,32 +1225,107 @@ export default class TestRoom extends BaseScene {
     edge(-4.99, 3.99, -2.006, 3.99, 3, 0, -1); // the south wall
     edge(-4.99, 1.006, -4.99, 3.99, 4, 1, 0); // the west wall
     this.decals(wetMat, wet).renderOrder = 2;
+  }
 
-    // the barred window, mirrored in the black water: the old trick, flipped quads hung
-    // from the foot of the wall under the window and stretched out toward the room by
-    // the ripples. One soft streak per pane, the bars left dark between them (the bottom
-    // panes nearest the wall, the transom bar, then the top panes), each pane its own
-    // brightness; odd and even columns wobble against each other (update)
-    const level = [0.95, 0.62, 0.82, 0.5, 0.74, 1.0, 0.28, 0.86]; // paneTexture's, bottom row first
-    const pw = 1.14 / 4;
-    const cols: Decal[][] = [[], []];
-    for (let px = 0; px < 4; px++) {
-      // the pane faces into the room (rotated half a turn): texture column 0 is the east end
-      const x = -3.8 + 0.57 - (px + 0.5) * pw;
-      let z = 3.97;
-      for (let py = 0; py < 2; py++) {
-        const len = py === 0 ? 0.5 : 0.75; // the farther rows stretch longer
-        const c = level[py * 4 + px] * (py === 0 && px === 3 ? 0.6 : 1) * (py === 0 ? 1 : 0.7);
-        cols[px % 2].push({ w: pw * (0.82 - 0.1 * py), h: len, pos: [x, 0.057, z - len / 2], rx: F, c });
-        z -= len + 0.06;
-      }
+  // =====================================================================
+  // Authored grime: hard-edged stains laid over the room as multiply decals
+  // =====================================================================
+
+  /**
+   * Where the water, the rust and the smoke have been: drip runs under every fixture
+   * that leaks or sweats, the flood's tide line round the basin, soot over the bulb and
+   * the alcove candle, the leak's rings on the boards over the basin, a board gone from
+   * the ceiling with the dead cable hanging out of the hole, and wet concrete round the
+   * kerb. Cells of tex.stains (art/props/build_basement_props.py, T_Stains_D), white =
+   * untouched, multiplied over whatever is behind: one mesh, one draw call.
+   */
+  private buildStains(): void {
+    const S = {
+      drip: [0, 0, 32, 64],
+      rust: [32, 0, 64, 64],
+      tide: [64, 0, 128, 32],
+      wet: [64, 32, 128, 64],
+      ring: [0, 64, 64, 128],
+      soot: [64, 64, 96, 128],
+      gap: [96, 64, 128, 128],
+    } as const;
+    type Cell = keyof typeof S;
+    const PI = Math.PI;
+    const SOUTH = PI; // decal facing -z (the south wall's inner face)
+    const WEST = PI / 2; // facing +x
+    const UP = -PI / 2; // lying on the floor, facing up
+    const DOWN = PI / 2; // under the ceiling, facing down
+    const q: [Cell, number, number, V3, number, number, number, number][] = [
+      // [cell, w, h, centre, rx, ry, rz, strength]
+      // under the window sill: the weep that greened the brick, in runs
+      ['drip', 0.42, 1.05, [-4.05, 1.43, 3.994], 0, SOUTH, 0, 0.9],
+      ['drip', 0.36, 0.8, [-3.45, 1.56, 3.994], 0, SOUTH, 0, 0.75],
+      // the leaking elbow on the south wall: rust running to the water
+      ['rust', 0.3, 1.1, [-2.4, 1.33, 3.994], 0, SOUTH, 0, 0.9],
+      // the fuse box sweats rust down the west wall
+      ['rust', 0.36, 0.62, [-4.994, 0.43, 2.4], 0, WEST, 0, 0.8],
+      // under the north main's clips
+      ['drip', 0.26, 0.95, [-2.0, 1.93, -3.994], 0, 0, 0, 0.8],
+      ['drip', 0.26, 0.7, [2.0, 2.05, -3.994], 0, 0, 0, 0.7],
+      ['rust', 0.22, 0.8, [-0.98, 2.0, -3.994], 0, 0, 0, 0.6],
+      // the pillar's junction box
+      ['rust', 0.13, 0.45, [1.8, 0.93, -1.304], 0, SOUTH, 0, 0.85],
+      // the flood's tide line round the basin, on the south and west walls
+      ['tide', 3.0, 0.5, [-3.5, 0.29, 3.994], 0, SOUTH, 0, 1],
+      ['tide', 3.0, 0.5, [-4.994, 0.29, 2.5], 0, WEST, 0, 1],
+      // ...and on the brick either side of the alcove, lower: the water reached here too
+      ['tide', 2.2, 0.36, [-4.994, 0.18, -2.3], 0, WEST, 0, 0.55],
+      // soot: over the bulb on the boards between the joists, over the alcove candle
+      ['soot', 0.42, 0.7, [0.06, 2.996, -0.47], DOWN, 0, 0.2, 0.75],
+      ['soot', 0.42, 0.7, [0.54, 2.996, -0.42], DOWN, 0, -0.3, 0.6],
+      ['soot', 0.3, 0.62, [-5.5, 0.48, -1.094], 0, 0, 0, 0.85],
+      // the leak: rings on the boards over the basin, round the soil pipe's wrapped joint,
+      // and an older one by the west wall
+      ['ring', 1.5, 1.3, [-3.1, 2.996, 3.35], DOWN, 0, 0.4, 0.95],
+      ['ring', 0.95, 0.85, [-4.3, 2.996, 2.2], DOWN, 0, -1.1, 0.7],
+      ['ring', 0.7, 0.6, [2.6, 2.996, 2.9], DOWN, 0, 2.0, 0.55],
+      // a board gone from the floor above: the dead cable hangs out of the hole
+      ['gap', 0.42, 1.1, [-1.45, 2.996, 0.62], DOWN, 0, 0, 1],
+      // wet concrete round the kerb, darkest where the water slops over it
+      ['wet', 3.1, 0.24, [-3.47, 0.003, 0.77], UP, 0, 0, 0.9],
+      ['wet', 3.0, 0.24, [-1.77, 0.003, 2.5], UP, 0, -PI / 2, 0.9],
+    ];
+    const geos: THREE.BufferGeometry[] = [];
+    for (const [cell, w, h, pos, rx, ry, rz, k] of q) {
+      const g = new THREE.PlaneGeometry(w, h);
+      const [x0, y0, x1, y1] = S[cell];
+      const uv = g.getAttribute('uv');
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, (x0 + uv.getX(i) * (x1 - x0)) / 128, (y0 + uv.getY(i) * (y1 - y0)) / 128);
+      g.rotateZ(rz);
+      g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, 0, 'YXZ')));
+      g.translate(...pos);
+      const n = g.getAttribute('position').count;
+      const c = new Float32Array(n * 4);
+      for (let i = 0; i < n; i++) c.set([1, 1, 1, k], i * 4);
+      g.setAttribute('color', new THREE.BufferAttribute(c, 4));
+      geos.push(g);
     }
-    this.winReflMat = this.ownMat(createGlowMaterial('#78a4b0', this.winReflBase, false, 'streak'));
-    this.winRefls = cols.map((q) => {
-      const m = this.decals(this.winReflMat, q);
-      m.renderOrder = 2;
-      return m;
-    });
+    // the sheet is painted as the multiplier itself: read it raw, not as sRGB
+    const tex = this.ctx.assets.getTexture('tex.stains').clone();
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.needsUpdate = true;
+    this.ownTextures.push(tex);
+    const mat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#ffffff', transparent: true, vertexColors: true }));
+    mat.emissiveMap = tex;
+    mat.blending = THREE.MultiplyBlending;
+    mat.premultipliedAlpha = true;
+    mat.depthWrite = false;
+    mat.fog = false;
+    mat.polygonOffset = true;
+    mat.polygonOffsetFactor = -2;
+    mat.polygonOffsetUnits = -2;
+    const geo = mergeGeometries(geos, false)!;
+    for (const g of geos) g.dispose();
+    const mesh = this.fixed(new THREE.Mesh(geo, mat));
+    mesh.renderOrder = 1;
+    mesh.name = 'stains';
+    this.scene.add(mesh);
   }
 
   /**
@@ -1146,6 +1424,38 @@ export default class TestRoom extends BaseScene {
     return mesh;
   }
 
+  /** A halo sprite at `at` (a live reference: the bulb's halo follows the swinging bulb). */
+  private halo(mat: THREE.MeshLambertMaterial, w: number, h: number, at: THREE.Vector3, axis?: THREE.Vector3): THREE.Mesh {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    mesh.renderOrder = 4;
+    this.scene.add(mesh);
+    this.halos.push({ mesh, at, axis });
+    return mesh;
+  }
+
+  /** Turn the halos to the camera, a few centimetres toward it so the wall behind a lamp never cuts them. */
+  private placeHalos(ctx: GameContext): void {
+    const cam = ctx.activeCamera;
+    cam.getWorldPosition(_eye);
+    cam.getWorldQuaternion(_q);
+    for (const h of this.halos) {
+      _to.subVectors(_eye, h.at);
+      const d = _to.length();
+      if (d < 1e-3) continue;
+      _to.multiplyScalar(1 / d);
+      h.mesh.position.copy(h.at).addScaledVector(_to, Math.min(0.15, d * 0.5));
+      if (h.axis) {
+        // turn about the axis only: the quad's long side (its local y) stays along the tube
+        _n.copy(_to).addScaledVector(h.axis, -_to.dot(h.axis));
+        if (_n.lengthSq() < 1e-6) continue;
+        _n.normalize();
+        _fwd.crossVectors(h.axis, _n);
+        _m4.makeBasis(_fwd, h.axis, _n);
+        h.mesh.quaternion.setFromRotationMatrix(_m4);
+      } else h.mesh.quaternion.copy(_q);
+    }
+  }
+
   private fixed<T extends THREE.Object3D>(o: T): T {
     o.matrixAutoUpdate = false;
     o.updateMatrix();
@@ -1164,8 +1474,7 @@ export default class TestRoom extends BaseScene {
       if (!mesh.isMesh || Array.isArray(mesh.material)) return;
       const src = mesh.material as THREE.MeshLambertMaterial;
       if (src.emissiveMap) return; // screens and glows stay as they are
-      const geo = mesh.geometry.clone();
-      mesh.geometry = geo;
+      const geo = this.ownGeometry(mesh, mesh.geometry.clone()); // a private copy: freed with the scene
       const pos = geo.getAttribute('position');
       const nrm = geo.getAttribute('normal');
       const out = new Float32Array(pos.count * 3);
@@ -1589,13 +1898,23 @@ export default class TestRoom extends BaseScene {
       m.updateMatrix();
     }
     this.placeBulbReflection(ctx, car);
-    this.winReflMat.opacity = this.winReflBase * (0.9 + 0.1 * Math.sin(t * 0.8)) * (1 + 0.8 * car);
-    for (let i = 0; i < this.winRefls.length; i++) {
-      const m = this.winRefls[i];
-      m.position.x = 0.022 * Math.sin(t * 0.9 + i * 2.4) + 0.008 * stir * Math.sin(t * 11 + i);
+    // the reflection shivers with the ripples: a centimetre or two of slow sway, a quicker
+    // tremble for a moment after each drop lands (calm: the slow sway only)
+    const tremble = calm ? 0 : stir;
+    for (let i = 0; i < this.mirrorMeshes.length; i++) {
+      const m = this.mirrorMeshes[i];
+      m.position.set(0.012 * Math.sin(t * 0.7 + i * 1.3) + 0.008 * tremble * Math.sin(t * 15 + i), 0, 0.01 * Math.sin(t * 0.53 + i * 0.7) + 0.006 * tremble * Math.sin(t * 13 + i * 2));
       m.updateMatrix();
     }
-
+    // the window's bands slide against each other, each on its own swell
+    const pp = this.mirrorPane.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const per = pp.count / this.paneBands;
+    for (let k = 0; k < this.paneBands; k++) {
+      const dx = 0.028 * Math.sin(t * (0.9 + 0.13 * k) + k * 1.9) + 0.016 * tremble * Math.sin(t * 14 + k * 2.3);
+      const sq = 1 - 0.06 * (0.5 + 0.5 * Math.sin(t * 0.6 + k));
+      for (let i = k * per; i < (k + 1) * per; i++) pp.setX(i, this.paneRest[i * 3] * sq + dx);
+    }
+    pp.needsUpdate = true;
     // 3. tube: 100 Hz shimmer, a stutter every 5-14 s, a rarer longer brownout (12-26 s)
     let lv = 0.93 + 0.07 * Math.sin(t * 91) * Math.sin(t * 17);
     if (t >= this.stutterNext) {
@@ -1632,11 +1951,12 @@ export default class TestRoom extends BaseScene {
     this.red.intensity = 6 * pulse;
     this.redMat.emissiveIntensity = 0.6 + 0.4 * pulse;
     this.ledMat.emissiveIntensity = t % 1.6 < 0.12 ? (calm ? 0.5 : 1.2) : 0.15;
+    this.redHaloMat.opacity = 0.36 * (0.55 + 0.45 * pulse);
 
     // water creeps; a drop gathers and falls every 1.8-5 s (now and then two close
     // together) and rings out
     this.waterTex.offset.set(t * 0.02, t * 0.013);
-    const fall = 0.55;
+    const fall = 0.7; // 2.5 m from the pipe to the water
     if (t >= this.dripNext) {
       this.dripAt = t;
       this.dripNext = t + (Math.random() < 0.18 ? fall + 0.3 + Math.random() * 0.35 : 1.8 + Math.random() * 3.2);
@@ -1647,7 +1967,7 @@ export default class TestRoom extends BaseScene {
     if (dc < fall) {
       const k = dc / fall;
       this.drop.visible = true;
-      this.drop.position.y = 1.86 - 1.8 * k * k;
+      this.drop.position.y = this.dripTop - (this.dripTop - 0.06) * k * k;
     } else this.drop.visible = false;
     if (dripLanded) this.dropLandedAt = t;
     for (let k = 0; k < this.rings.length; k++) {
@@ -1661,11 +1981,29 @@ export default class TestRoom extends BaseScene {
       } else ring.visible = false;
     }
 
-    // candle light gutters; the screens' spill crawls with the static
-    const gut = 0.86 + (calm ? 0.4 : 1) * (0.08 * Math.sin(t * 9.3) * Math.sin(t * 3.7) + 0.06 * Math.sin(t * 23.1));
+    // candle light gutters: each flame leans and stretches on its own draught, and its pools
+    // slide with it (a few centimetres) and breathe. REDUCE FLASHING keeps only a slow,
+    // small drift: no quick brightness changes at all
+    const gut = 0.86 + (calm ? 0.25 : 1) * (0.08 * Math.sin(t * 9.3) * Math.sin(t * 3.7) + (calm ? 0 : 0.06 * Math.sin(t * 23.1)));
     this.candleGlowMat.opacity = this.candleGlow * gut;
     this.candleWallMat.opacity = this.candleWall * gut;
     this.flameMat.emissiveIntensity = 0.9 + 0.3 * (gut - 0.86) * 5;
+    this.candleHaloMat.opacity = 0.5 * (0.75 + 1.5 * (gut - 0.86));
+    const sway = calm ? 0.0015 : 0.005;
+    for (const cd of this.candles) {
+      const ph = cd.phase;
+      const lx = sway * (Math.sin(t * 1.3 + ph) * 0.6 + Math.sin(t * 3.1 + ph * 2) * 0.3 + (calm ? 0 : Math.sin(t * 8.7 + ph) * 0.15));
+      const lz = sway * (Math.sin(t * 1.1 + ph * 3) * 0.5 + (calm ? 0 : Math.sin(t * 5.3 + ph) * 0.25));
+      const stretch = 1 + (calm ? 0.03 : 0.14) * Math.sin(t * (calm ? 1.7 : 6.1) + ph) * Math.sin(t * (calm ? 0.9 : 2.3) + ph * 2);
+      if (cd.flame) {
+        cd.flame.position.set(cd.wick.x + lx * 0.5, cd.wick.y, cd.wick.z + lz * 0.5);
+        cd.flame.rotation.set(lz * 18, 0, -lx * 18);
+        cd.flame.scale.set(1, stretch, 1);
+      }
+      cd.tip.set(cd.wick.x + lx * 2, cd.wick.y + 0.03 * stretch, cd.wick.z + lz * 2);
+      // the light comes from the flame: its pools slide with it, magnified by the distance
+      for (const pm of cd.pools) pm.position.set(lx * 4, 0, lz * 4);
+    }
     const k = staticFlicker();
     this.tvGlowMat.opacity = this.tvGlow * (0.45 + 2.2 * (k - 0.82));
 
@@ -1684,6 +2022,11 @@ export default class TestRoom extends BaseScene {
         h.copy(this.headRest);
       }
     }
+
+    // halos ride their lights (the bulb's swings; the candles' lean) and dim with them
+    this.bulbHaloMat.opacity = 0.34 * (0.25 + 0.75 * dip * brown);
+    this.tubeHaloMat.opacity = 0.26 * lv;
+    this.placeHalos(ctx);
 
     this.updateAudio(ctx, dripLanded, headTurnStarted);
   }
@@ -1731,6 +2074,18 @@ export default class TestRoom extends BaseScene {
 
   /** Vertex-coloured PS1 material per texture, shared by every batched piece. */
   private batchFor(tex: string): { mat: THREE.Material; geos: THREE.BufferGeometry[] } {
+    if (this.mirrorMode) {
+      // the reflection's own batch per texture (same material), so it can wobble on its own
+      const key = `mirror:${tex}`;
+      let mb = this.batches.get(key);
+      if (!mb) {
+        this.mirrorMode = false;
+        mb = { mat: this.batchFor(tex).mat, geos: [] };
+        this.mirrorMode = true;
+        this.batches.set(key, mb);
+      }
+      return mb;
+    }
     let bt = this.batches.get(tex);
     if (!bt) {
       let mat: THREE.Material;
@@ -1760,7 +2115,7 @@ export default class TestRoom extends BaseScene {
       texScale: o.texScale ?? 2,
       cell: o.cell ?? 1.5,
       surface: o.surface,
-      collide: o.collide,
+      collide: this.mirrorMode ? false : o.collide,
     });
     this.scene.remove(mesh);
     if (o.uvShift) {
@@ -1782,6 +2137,7 @@ export default class TestRoom extends BaseScene {
       tint.b *= 1 - w;
     }
     this.bake(geo, tint, o.grime ?? 1, 1, o.fill ?? 1, o.soot ?? 0);
+    if (this.mirrorMode) this.mirrorGeo(geo);
     bt.geos.push(geo);
   }
 
@@ -1824,6 +2180,7 @@ export default class TestRoom extends BaseScene {
     const m = new THREE.Matrix4().compose(new THREE.Vector3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1));
     geo.applyMatrix4(m);
     this.bake(geo, tint, grime);
+    if (this.mirrorMode) this.mirrorGeo(geo);
     this.batchFor(tex).geos.push(geo);
   }
 
@@ -1913,14 +2270,8 @@ export default class TestRoom extends BaseScene {
           b *= 0.9;
         }
       } else {
-        // ceilings: brown water rings
+        // ceilings: a shade darker (the leak rings and soot are hard-edged decals: buildStains)
         f *= 0.75;
-        const s = vnoise(x * 0.7, 3, z * 0.7);
-        if (s > 0.55) {
-          f *= 0.72;
-          g *= 0.88;
-          b *= 0.66;
-        }
       }
       f = 1 - amount * (1 - f);
       const ra = 1 - amount * (1 - r);
@@ -1939,6 +2290,35 @@ export default class TestRoom extends BaseScene {
     geo.setAttribute('ps1Baked', new THREE.BufferAttribute(lit, 3));
   }
 
+  /**
+   * Flip baked, non-indexed geometry through the water's surface: positions and normals
+   * mirrored in y, every triangle's winding reversed so it still faces out. Baked colour
+   * and light stay those of the real surface (the waterline reflects the waterline).
+   */
+  private mirrorGeo(geo: THREE.BufferGeometry): void {
+    const W2 = 2 * this.waterY;
+    const pos = geo.getAttribute('position');
+    const nrm = geo.getAttribute('normal');
+    for (let i = 0; i < pos.count; i++) {
+      pos.setY(i, W2 - pos.getY(i));
+      if (nrm) nrm.setY(i, -nrm.getY(i));
+    }
+    for (const name of Object.keys(geo.attributes)) {
+      const a = geo.getAttribute(name) as THREE.BufferAttribute;
+      const k = a.itemSize;
+      const arr = a.array as Float32Array;
+      for (let t = 0; t + 2 < a.count; t += 3) {
+        for (let c = 0; c < k; c++) {
+          const i1 = (t + 1) * k + c;
+          const i2 = (t + 2) * k + c;
+          const v = arr[i1];
+          arr[i1] = arr[i2];
+          arr[i2] = v;
+        }
+      }
+    }
+  }
+
   private flushBatches(): void {
     for (const [key, bt] of this.batches) {
       if (!bt.geos.length) continue;
@@ -1951,6 +2331,7 @@ export default class TestRoom extends BaseScene {
       }
       const mesh = new THREE.Mesh(geo, bt.mat);
       mesh.name = `batch:${key}`;
+      if (key.startsWith('mirror:')) this.mirrorMeshes.push(mesh);
       mesh.matrixAutoUpdate = false;
       mesh.updateMatrix();
       // transparent batches draw after the opaque world

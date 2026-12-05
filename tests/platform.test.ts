@@ -5,7 +5,7 @@ import { PauseController, type PauseHost } from '../src/core/PauseController';
 import type { GameState } from '../src/core/types';
 import { CaptionStack } from '../src/ui/captionStack';
 import { SummedShares } from '../src/rendering/Renderer';
-import { hudScale } from '../src/ui/Hud';
+import { balancePlate, hudScale } from '../src/ui/Hud';
 
 // ---------------------------------------------------------------------- Loop
 /** A fake requestAnimationFrame: frames run when the test says so; cancel really cancels. */
@@ -415,6 +415,64 @@ describe('hudScale (integer pixel-font scale)', () => {
     expect(hudScale(1440, 1080)).toBe(4); // 1080p (not 4.5)
     expect(hudScale(1920, 1440)).toBe(6);
     expect(hudScale(300, 200)).toBe(1);
+  });
+});
+
+describe('balancePlate (subtitle plates without one-word widows)', () => {
+  /** A fake plate: words of pixel widths, wrapped greedily at the plate's width; 11 px a line plus 3 px padding. */
+  function plate(words: number[], natural: number) {
+    const space = 6;
+    const style = { maxWidth: '' };
+    const width = () => (style.maxWidth ? Math.min(natural, parseFloat(style.maxWidth)) : natural);
+    const lines = () => {
+      let n = 1;
+      let x = 0;
+      for (const w of words) {
+        if (x > 0 && x + space + w > width()) {
+          n++;
+          x = w;
+        } else x += (x > 0 ? space : 0) + w;
+      }
+      return n;
+    };
+    return {
+      style,
+      get offsetWidth() {
+        return width();
+      },
+      get offsetHeight() {
+        return lines() * 11 + 3;
+      },
+      lines,
+    } as unknown as HTMLElement & { lines(): number };
+  }
+
+  it('narrows a wrapped plate to the least width with the same line count (lines come out even), in whole units', () => {
+    vi.stubGlobal('getComputedStyle', () => ({ lineHeight: '11px' }));
+    // "PETER: Leah? It's me. Just testing the line." in a 240 px plate: 2 lines, the second a widow
+    const el = plate([36, 30, 24, 12, 24, 42, 18, 30], 240);
+    expect(el.lines()).toBe(2);
+    balancePlate(el, 4);
+    const w = parseFloat(el.style.maxWidth);
+    expect(el.lines()).toBe(2); // never an extra line
+    expect(w % 4).toBe(0);
+    expect(w).toBeLessThan(240);
+    expect(w).toBeGreaterThanOrEqual(120);
+    // a unit narrower would wrap to 3 lines: it is the tightest
+    el.style.maxWidth = `${w - 4}px`;
+    expect(el.lines()).toBe(3);
+    vi.unstubAllGlobals();
+  });
+
+  it('leaves a one-line plate and a plate with no layout alone', () => {
+    vi.stubGlobal('getComputedStyle', () => ({ lineHeight: '11px' }));
+    const one = plate([30, 30], 300);
+    balancePlate(one, 4);
+    expect(one.style.maxWidth).toBe('');
+    const none = { style: { maxWidth: '' }, offsetWidth: 0, offsetHeight: 0 } as unknown as HTMLElement;
+    balancePlate(none, 4);
+    expect(none.style.maxWidth).toBe('');
+    vi.unstubAllGlobals();
   });
 });
 

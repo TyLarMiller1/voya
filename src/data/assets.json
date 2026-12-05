@@ -69,8 +69,8 @@
         "pattern": "water",
         "size": 64,
         "colors": [
-          "#0f1826",
-          "#4a6670"
+          "#141a16",
+          "#4c5a52"
         ]
       }
     },
@@ -119,6 +119,17 @@
         "colors": [
           "#5a4a3c",
           "#7a4628"
+        ]
+      }
+    },
+    "tex.stains": {
+      "type": "texture",
+      "src": "textures/T_Stains_D.png",
+      "placeholder": {
+        "pattern": "solid",
+        "size": 16,
+        "colors": [
+          "#ffffff"
         ]
       }
     },
@@ -192,6 +203,97 @@
           0.32
         ],
         "color": "#6a6252"
+      }
+    },
+    "model.prop.mattress": {
+      "type": "model",
+      "src": "models/props/SM_Mattress.glb",
+      "placeholder": {
+        "shape": "box",
+        "size": [
+          0.84,
+          0.13,
+          1.86
+        ],
+        "color": "#8a8270"
+      }
+    },
+    "model.prop.holdall": {
+      "type": "model",
+      "src": "models/props/SM_Holdall.glb",
+      "placeholder": {
+        "shape": "box",
+        "size": [
+          0.56,
+          0.28,
+          0.27
+        ],
+        "color": "#4a4a32"
+      }
+    },
+    "model.prop.papers": {
+      "type": "model",
+      "src": "models/props/SM_Papers.glb",
+      "placeholder": {
+        "shape": "box",
+        "size": [
+          0.6,
+          0.01,
+          0.4
+        ],
+        "color": "#a8a28c"
+      }
+    },
+    "model.prop.chair": {
+      "type": "model",
+      "src": "models/props/SM_KitchenChair.glb",
+      "placeholder": {
+        "shape": "box",
+        "size": [
+          0.42,
+          0.9,
+          0.42
+        ],
+        "color": "#4e5c48"
+      }
+    },
+    "model.prop.chair_cardigan": {
+      "type": "model",
+      "src": "models/props/SM_KitchenChair_Cardigan.glb",
+      "placeholder": {
+        "shape": "box",
+        "size": [
+          0.42,
+          0.9,
+          0.42
+        ],
+        "color": "#4e5c48"
+      }
+    },
+    "model.prop.ceiling_joists": {
+      "type": "model",
+      "src": "models/props/SM_CeilingJoists.glb",
+      "placeholder": {
+        "shape": "box",
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ],
+        "color": "#4a3a2c"
+      }
+    },
+    "model.prop.ceiling_services": {
+      "type": "model",
+      "src": "models/props/SM_CeilingServices.glb",
+      "placeholder": {
+        "shape": "box",
+        "size": [
+          0.01,
+          0.01,
+          0.01
+        ],
+        "color": "#5a5c58"
       }
     },
     "sfx.footstep.concrete": {
@@ -423,16 +525,6 @@
         "synth": "phoneClick"
       }
     },
-    "sfx.phone.hiss": {
-      "type": "audio",
-      "bus": "voice",
-      "loop": true,
-      "src": null,
-      "placeholder": {
-        "kind": "synth",
-        "synth": "lineHiss"
-      }
-    },
     "sfx.scare.sting": {
       "type": "audio",
       "bus": "sfx",
@@ -454,6 +546,16 @@
         "duration": 6,
         "decay": 5,
         "lowpass": 320
+      }
+    },
+    "amb.phone.line": {
+      "type": "audio",
+      "bus": "voice",
+      "loop": true,
+      "src": null,
+      "placeholder": {
+        "kind": "synth",
+        "synth": "lineHiss"
       }
     }
   }

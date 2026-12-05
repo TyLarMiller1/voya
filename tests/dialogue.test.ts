@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DialogueSystem, RING_PERIOD } from '../src/dialogue/DialogueSystem';
+import { DEFAULT_PICKUP, DEFAULT_RING_PATTERN, DUCK_GAP_HOLD, DialogueSystem, LINE_SOUND, PICKUP_SOUND, RING_SOUND } from '../src/dialogue/DialogueSystem';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import { Flags } from '../src/core/Flags';
@@ -39,6 +39,24 @@ const dialogue: DialogueData = {
     },
     locked: { scene: 't', lockInput: true, lines: [{ id: 't_120_leah', speaker: 'leah', text: 'Hold still.', duration: 1 }] },
     ringing: { scene: 't', phoneCall: { caller: 'peter', ring: true }, lines: [{ id: 't_130_peter', speaker: 'peter', text: 'You picked up.', duration: 1 }] },
+    ringsOut: {
+      scene: 't',
+      phoneCall: {
+        caller: 'peter',
+        ring: { maxRings: 2, pickup: 0.4, callBack: 2 },
+        onAnswer: [{ do: 'objective', id: 'listen' }],
+        onMissed: [{ do: 'objective', id: 'call_back' }],
+      },
+      lines: [{ id: 't_140_peter', speaker: 'peter', text: 'There you are.', duration: 1 }],
+    },
+    gaps: {
+      scene: 't',
+      lines: [
+        { id: 't_150_peter', speaker: 'peter', text: 'One.', duration: 1 },
+        { id: 't_160_peter', speaker: 'peter', text: 'Two, after a breath.', duration: 1, delay: 0.6 },
+        { id: 't_170_peter', speaker: 'peter', text: 'Three, after a long pause.', duration: 1, delay: DUCK_GAP_HOLD + 0.5 },
+      ],
+    },
   },
 };
 
@@ -46,7 +64,7 @@ function setup(voices: Record<string, number> = {}) {
   const events = new EventBus<GameEvents>();
   const shown: string[] = [];
   const removed: string[] = [];
-  const played: { id: string; phone?: boolean; bus?: string }[] = [];
+  const played: { id: string; phone?: boolean; bus?: string; loop?: boolean; stopped: boolean; stop: ReturnType<typeof vi.fn> }[] = [];
   /** Speech duck owners currently held (AudioSystem.duck). */
   const ducks = new Set<string>();
   /** Trigger state as TriggerSystem reports it. */
@@ -61,12 +79,14 @@ function setup(voices: Record<string, number> = {}) {
       return [locks.move, locks.look];
     },
   };
+  /** Trigger actions run by the dialogue system (phoneCall onAnswer / onMissed). */
+  const actions: unknown[] = [];
   const ctx = {
     input,
-    triggers: { isInside: (id: string) => inside.has(id), hasFired: (id: string) => fired.has(id) },
+    triggers: { isInside: (id: string) => inside.has(id), hasFired: (id: string) => fired.has(id), run: (a: unknown[]) => actions.push(...a) },
     events,
     flags: new Flags(events),
-    data: { dialogue },
+    data: { dialogue, subtitles: { captions: { [RING_SOUND]: { text: '[Phone ringing]', seconds: 2, priority: 'info' } } } },
     hud: {
       showSubtitle: (_s: string | null, text: string) => {
         shown.push(text);
@@ -78,6 +98,7 @@ function setup(voices: Record<string, number> = {}) {
       },
       showPhone: vi.fn(),
       hidePhone: vi.fn(),
+      setPhoneHint: vi.fn(),
     },
     assets: {
       manifest: { assets: {} },
@@ -88,8 +109,9 @@ function setup(voices: Record<string, number> = {}) {
     },
     audio: {
       play: (id: string, o: { phone?: boolean; bus?: string }) => {
-        played.push({ id, ...o });
-        return { duration: voices[id], stop: vi.fn() };
+        const h = { id, ...o, stopped: false, duration: voices[id], stop: vi.fn(() => (h.stopped = true)) };
+        played.push(h);
+        return h;
       },
       duck: (owner: string, on: boolean) => (on ? ducks.add(owner) : ducks.delete(owner)),
     },
@@ -104,31 +126,152 @@ function setup(voices: Record<string, number> = {}) {
   const run = (secs: number) => {
     for (let t = 0; t < secs; t += 1 / 60) d.update(1 / 60);
   };
-  return { d, ctx, events, shown, removed, played, lines, ends, run, inside, fired, input, ducks };
+  return { d, ctx, events, shown, removed, played, lines, ends, run, inside, fired, input, ducks, actions };
+}
+
+/** Phone sounds present in the manifest. */
+const PHONE_SOUNDS = { [RING_SOUND]: 1, [PICKUP_SOUND]: 0.1, [LINE_SOUND]: 2 };
+
+/** Let the call's sounds "load" (a resolved Promise.all). */
+async function loaded() {
+  for (let i = 0; i < 3; i++) await Promise.resolve();
+}
+
+/** Make `ctx.input.wasPressed` read from a set. */
+function presses(ctx: GameContext): Set<string> {
+  const pressed = new Set<string>();
+  (ctx.input as unknown as { wasPressed: (a: string) => boolean }).wasPressed = (a) => pressed.has(a);
+  return pressed;
 }
 
 describe('DialogueSystem', () => {
-  it('a ringing call rings (INCOMING, a burst every RING_PERIOD) until Phone answers it, then plays', async () => {
-    const { d, ctx, lines, played, run } = setup({ 'sfx.phone.ring': 1 });
-    const pressed = new Set<string>();
-    (ctx.input as unknown as { wasPressed: (a: string) => boolean }).wasPressed = (a) => pressed.has(a);
+  it('a ringing call rings a double ring (two bursts, then quiet) until Phone answers; pickup click, line hiss, a beat, then the line', async () => {
+    const { d, ctx, lines, played, run, shown, removed } = setup(PHONE_SOUNDS);
+    const pressed = presses(ctx);
     const done = d.play('ringing');
-    await Promise.resolve(); // the ring sound "loads"
-    await Promise.resolve();
+    await loaded();
     run(0.1);
     expect(ctx.hud.showPhone).toHaveBeenLastCalledWith('PETER', 'incoming');
     expect(d.ringing).toBe(true);
-    run(RING_PERIOD + 0.1);
-    expect(played.filter((p) => p.id === 'sfx.phone.ring').length).toBe(2);
+    const cycle = DEFAULT_RING_PATTERN.reduce((a, b) => a + b, 0);
+    expect(DEFAULT_RING_PATTERN.length).toBe(4); // on, off, on, off: a double ring
+    const bursts = () => played.filter((p) => p.id === RING_SOUND);
+    expect(bursts().length).toBe(1);
+    run(DEFAULT_RING_PATTERN[0] + 0.05);
+    expect(bursts()[0].stop).toHaveBeenCalled(); // each burst is cut at the end of its "on" step
+    run(DEFAULT_RING_PATTERN[1]);
+    expect(bursts().length).toBe(2); // the second ring of the pair
+    run(cycle - 0.5);
+    expect(bursts().length).toBe(3); // next cycle
+    expect(lines).toEqual([]);
+    // "[Phone ringing]" went up once and stays for as long as it rings
+    expect(shown.filter((s) => s === '[Phone ringing]').length).toBe(1);
+    expect(removed).not.toContain('[Phone ringing]');
+    pressed.add('phone');
+    run(1 / 60);
+    pressed.clear();
+    expect(removed).toContain('[Phone ringing]'); // gone the moment it is answered
+    expect(ctx.hud.showPhone).toHaveBeenLastCalledWith('PETER', 'connected');
+    expect(d.ringing).toBe(false);
+    expect(played.some((p) => p.id === PICKUP_SOUND)).toBe(true);
+    const hiss = played.find((p) => p.id === LINE_SOUND)!;
+    expect(hiss).toMatchObject({ bus: 'voice', phone: true, loop: true });
+    expect(lines).toEqual([]); // the open line first: no word on the frame of the press
+    run(DEFAULT_PICKUP - 0.1);
+    expect(lines).toEqual([]);
+    run(0.15);
+    expect(lines).toEqual(['t_130_peter']);
+    run(1.2);
+    await expect(done).resolves.toBe(true);
+    expect(hiss.stop).toHaveBeenCalled(); // the line closes with the call
+  });
+
+  it('unanswered: rings out after maxRings (MISSED, onMissed), Phone calls back (CALLING, ring-back in the earpiece), then onAnswer and the lines', async () => {
+    const { d, ctx, lines, played, run, actions, removed } = setup(PHONE_SOUNDS);
+    const pressed = presses(ctx);
+    const done = d.play('ringsOut');
+    await loaded();
+    const cycle = DEFAULT_RING_PATTERN.reduce((a, b) => a + b, 0);
+    run(cycle * 2 - 0.2);
+    expect(d.ringing).toBe(true);
+    expect(d.rings).toBe(1);
+    run(0.3);
+    expect(d.ringing).toBe(false);
+    expect(d.missed).toBe(true);
+    expect(removed).toContain('[Phone ringing]');
+    expect(ctx.hud.showPhone).toHaveBeenLastCalledWith('PETER', 'missed');
+    expect(ctx.hud.setPhoneHint).toHaveBeenLastCalledWith('', 'callBack');
+    expect(actions).toEqual([{ do: 'objective', id: 'call_back' }]);
+    const ringsBefore = played.filter((p) => p.id === RING_SOUND).length;
+    run(10); // it waits for Leah
+    expect(played.filter((p) => p.id === RING_SOUND).length).toBe(ringsBefore);
     expect(lines).toEqual([]);
     pressed.add('phone');
     run(1 / 60);
     pressed.clear();
+    expect(ctx.hud.showPhone).toHaveBeenLastCalledWith('PETER', 'dialing');
+    run(1);
+    const ringBack = played.filter((p) => p.id === RING_SOUND).slice(ringsBefore);
+    expect(ringBack.length).toBeGreaterThan(0);
+    expect(ringBack[0]).toMatchObject({ phone: true, bus: 'voice' }); // in the earpiece
+    run(1.1);
     expect(ctx.hud.showPhone).toHaveBeenLastCalledWith('PETER', 'connected');
-    expect(d.ringing).toBe(false);
-    expect(lines).toEqual(['t_130_peter']);
-    run(1.2);
+    expect(actions).toEqual([
+      { do: 'objective', id: 'call_back' },
+      { do: 'objective', id: 'listen' },
+    ]);
+    run(0.5);
+    expect(lines).toEqual(['t_140_peter']);
+    run(1.1);
     await expect(done).resolves.toBe(true);
+  });
+
+  it('a cutscene holds the ring: no bursts, no caption, Phone ignored, the count frozen; it rings again after', async () => {
+    const { d, ctx, played, run, removed, shown } = setup(PHONE_SOUNDS);
+    const pressed = presses(ctx);
+    const c = ctx as unknown as { state: string; cutscenes: { holdsPlayer: boolean } };
+    c.state = 'playing';
+    c.cutscenes = { holdsPlayer: false };
+    void d.play('ringing');
+    await loaded();
+    run(0.1);
+    c.state = 'cutscene';
+    c.cutscenes.holdsPlayer = true;
+    run(0.1);
+    expect(removed).toContain('[Phone ringing]');
+    const n = played.filter((p) => p.id === RING_SOUND).length;
+    pressed.add('phone');
+    run(8);
+    pressed.clear();
+    expect(d.ringing).toBe(true); // F during the cutscene did not answer
+    expect(played.filter((p) => p.id === RING_SOUND).length).toBe(n);
+    expect(d.rings).toBe(0);
+    // the shot held after a "scene" event still holds it, in state 'playing'
+    c.state = 'playing';
+    run(1);
+    expect(played.filter((p) => p.id === RING_SOUND).length).toBe(n);
+    c.cutscenes.holdsPlayer = false;
+    run(0.05);
+    expect(played.filter((p) => p.id === RING_SOUND).length).toBe(n + 1);
+    expect(shown.filter((s) => s === '[Phone ringing]').length).toBe(2);
+    pressed.add('phone');
+    run(1 / 60);
+    expect(d.ringing).toBe(false);
+  });
+
+  it('holds the speech duck through a short pause between two lines, lets it go before a long one', () => {
+    const { d, run, ducks } = setup();
+    void d.play('gaps');
+    let releasedInShortGap = false;
+    for (let t = 0; t < 2.5; t += 1 / 60) {
+      d.update(1 / 60);
+      if (!ducks.size) releasedInShortGap = true;
+    }
+    expect(releasedInShortGap).toBe(false); // 0.6 s breath between lines 1 and 2: no swell and drop
+    run(0.2); // line 2 over: a pause longer than DUCK_GAP_HOLD follows
+    expect(ducks.size).toBe(0);
+    run(DUCK_GAP_HOLD + 0.5);
+    expect(ducks.size).toBe(1);
   });
 
   it('ducks the effects bus while a spoken line is up (either channel, silent placeholder too), held across back-to-back lines, released between and on stop', () => {
@@ -260,7 +403,7 @@ describe('DialogueSystem', () => {
     expect(played).toEqual([]); // waits for its voice to load first
     await new Promise((r) => setTimeout(r, 0));
     run(0.1);
-    expect(played).toEqual([{ id: 'voice.t_090_peter', bus: 'voice', phone: true, noCaption: true }]);
+    expect(played).toEqual([expect.objectContaining({ id: 'voice.t_090_peter', bus: 'voice', phone: true, noCaption: true })]);
     run(0.8); // 0.5 s voice + 0.25 s tail, far shorter than the word-count time
     expect(d.isPlaying).toBe(false);
     expect(lines).toEqual(['t_090_peter']);

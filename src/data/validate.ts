@@ -25,6 +25,11 @@ const BINDABLE_ACTIONS = Object.keys(BINDABLE_LIST) as BindableActionId[];
 /** Post parameters a cutscene "post" event may animate (kept equal to PostParam by the compiler). */
 const POST_LIST: Record<PostParam, true> = { desaturate: true, staticAmount: true, tapeDamage: true, grade: true, vignette: true, chromaBleed: true, scanlines: true };
 const POST_PARAMS = new Set(Object.keys(POST_LIST));
+/**
+ * Cutscene events that may follow the first-person hand-over (CutsceneSystem
+ * gives Leah her input, the HUD and the state back there): state only.
+ */
+export const AFTER_HANDOVER_EVENTS: ReadonlySet<string> = new Set(['flag', 'objective', 'emit', 'post', 'music']);
 
 export interface GameData {
   assets: AssetManifest;
@@ -79,7 +84,8 @@ export const KNOWN_KEYS = {
   dialogue: ['version', 'speakers', 'sequences'],
   speaker: ['name'],
   sequence: ['scene', 'phoneCall', 'lockInput', 'lines'],
-  phoneCall: ['caller', 'ring'],
+  phoneCall: ['caller', 'ring', 'onAnswer', 'onMissed'],
+  phoneRing: ['pattern', 'maxRings', 'pickup', 'callBack', 'volume'],
   line: ['id', 'type', 'speaker', 'text', 'direction', 'voice', 'sound', 'delivery', 'phone', 'waitFor', 'delay', 'duration', 'if', 'choices'],
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
@@ -165,7 +171,7 @@ const UI_STRINGS: Record<string, Record<string, string[]>> = {
     padStick: ['action'],
     padNote: [],
   },
-  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], skipHold: ['key'], phoneAnswer: [] },
+  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [] },
   boot: { loading: [], brand: [], webglOsd: [], webglTitle: [], webglBody: [], webglHint: [], startOsd: [], startTitle: [], startBody: [], startHint: [] },
 };
 const UI_EXTRA: Record<string, string[]> = { settings: ['rows', 'values'], controls: ['sticks', 'pad', 'buttons'] };
@@ -277,6 +283,23 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       const c = seq.phoneCall.caller;
       const known = speakerIds.has(c) || Object.values(d.dialogue.speakers).some((s) => s.name === c);
       if (!known) err(`dialogue ${sid}: phone caller "${c}" is not a speaker`);
+      const ring = seq.phoneCall.ring;
+      if (ring !== undefined && typeof ring !== 'boolean') {
+        const where = `dialogue ${sid} phoneCall.ring`;
+        if (typeof ring !== 'object' || ring === null) err(`${where}: must be true / false or { pattern, maxRings, pickup, callBack, volume }`);
+        else {
+          unknownKeys(ring, KNOWN_KEYS.phoneRing, where, err);
+          const p = ring.pattern;
+          if (p !== undefined && (!Array.isArray(p) || p.length < 2 || p.length % 2 !== 0 || p.some((v) => !(typeof v === 'number' && v > 0))))
+            err(`${where}: "pattern" must be on/off pairs of seconds, all positive (e.g. [0.4, 0.2, 0.4, 2.0])`);
+          if (ring.maxRings !== undefined && !(Number.isInteger(ring.maxRings) && ring.maxRings >= 1)) err(`${where}: "maxRings" must be a whole number, 1 or more`);
+          for (const k of ['pickup', 'callBack'] as const) if (ring[k] !== undefined && !(typeof ring[k] === 'number' && ring[k]! >= 0 && ring[k]! <= 10)) err(`${where}: "${k}" must be seconds (0-10)`);
+          if (ring.volume !== undefined && !(typeof ring.volume === 'number' && ring.volume >= 0 && ring.volume <= 4)) err(`${where}: "volume" must be 0-4`);
+        }
+      }
+      if (seq.phoneCall.onMissed?.length && !(typeof ring === 'object' && ring?.maxRings))
+        warn(`dialogue ${sid}: phoneCall "onMissed" never runs: the call rings until answered (give ring.maxRings)`);
+      if (!assetIds.has('sfx.phone.ring') && ring) err(`dialogue ${sid}: a ringing call needs the "sfx.phone.ring" asset`);
     }
     const seqLineIds = new Set((seq.lines ?? []).map((l) => l.id));
     const sceneTriggers = new Set((d.scenes.scenes[seq.scene]?.triggers ?? []).map((t) => t.id));
@@ -408,6 +431,16 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     }
   }
 
+  // phone calls run trigger actions when they connect / ring out
+  for (const [sid, seq] of Object.entries(d.dialogue.sequences)) {
+    for (const k of ['onAnswer', 'onMissed'] as const) {
+      const list = seq.phoneCall?.[k];
+      if (list === undefined) continue;
+      if (!Array.isArray(list)) err(`dialogue ${sid} phoneCall.${k}: must be a list of actions`);
+      else checkActions(`dialogue ${sid} phoneCall.${k}`, list, seq.scene);
+    }
+  }
+
   const usedModules = new Set(Object.values(d.scenes.scenes).map((s) => s.module));
   for (const m of sceneModules) if (!usedModules.has(m)) warn(`scenes: src/scenes/${m}.ts is not used by any scene ("module": "${m}")`);
 
@@ -443,6 +476,18 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     const sceneAt = sorted.findIndex((x) => x.e.do === 'scene');
     if (sceneAt >= 0 && sceneAt < sorted.length - 1)
       err(`cutscene ${cid}: events after "scene" never run (the scene is over): ${sorted.slice(sceneAt + 1).map((x) => `"${x.e.do}" at t=${x.e.t}`).join(', ')}`);
+    // the first-person hand-over (a "first" cut, or the end of its glide) gives Leah back her input:
+    // no camera after the "first" event, and only state events once she has it
+    const firstAt = sorted.findIndex((x) => x.e.do === 'camera' && x.e.mode === 'first');
+    if (firstAt >= 0) {
+      const first = sorted[firstAt].e as { t: number; duration?: number };
+      const handover = first.t + (typeof first.duration === 'number' ? first.duration : 0);
+      const bad = sorted.slice(firstAt + 1).filter((x) => x.e.do === 'camera' || (x.e.t >= handover - 1e-6 && !AFTER_HANDOVER_EVENTS.has(x.e.do)));
+      if (bad.length)
+        err(
+          `cutscene ${cid}: Leah has her eyes and input back at t=${+handover.toFixed(3)} (the "first" camera at t=${first.t}): after it only ${[...AFTER_HANDOVER_EVENTS].join(', ')} may follow, and no camera after "first"; found ${bad.map((x) => `"${x.e.do}" at t=${x.e.t}`).join(', ')}`,
+        );
+    }
     for (const e of c.events) {
       const where = `cutscene ${cid} event at t=${e.t}`;
       if (!CUTSCENE_EVENTS.has(e.do)) {
@@ -472,6 +517,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       if (e.do === 'fade' && (typeof e.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(e.color))) err(`${where}: fade "color" must be "#rrggbb"`);
       if (e.do === 'fade' && e.to !== undefined && !(e.to >= 0 && e.to <= 1)) err(`${where}: fade "to" must be 0..1`);
       if (e.do === 'card' && !e.text?.trim()) err(`${where}: empty card text`);
+      if (e.do === 'card' && !(typeof e.duration === 'number' && e.duration > 0)) err(`${where}: a card needs a positive "duration" (seconds it shows)`);
       if (e.do === 'flag' && !e.key) err(`${where}: flag without a "key"`);
       if (e.do === 'objective' && !objIds.has(e.id)) err(`cutscene ${cid}: unknown objective "${e.id}"`);
       if (e.do === 'emit' && !e.event) err(`${where}: emit without an "event"`);
@@ -487,8 +533,15 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
         err(`cutscene ${cid}: "post" param "${e.param}" can't be animated${hint}; use ${[...POST_PARAMS].join(', ')}`);
       }
       if (e.do === 'sequence' && !seqIds.has(e.id)) err(`cutscene ${cid}: unknown sequence "${e.id}"`);
-      if (e.do === 'sound' && !assetIds.has(e.asset)) err(`cutscene ${cid}: unknown sound "${e.asset}"`);
-      if (e.do === 'music' && e.asset && !assetIds.has(e.asset)) err(`cutscene ${cid}: unknown music "${e.asset}"`);
+      if (e.do === 'sequence' && d.dialogue.sequences[e.id]?.lockInput)
+        err(`cutscene ${cid}: sequence "${e.id}" has "lockInput": the cutscene's own lock covers it (a sequence lock would outlive a skip); set it false or play its lines with "line"`);
+      if (e.do === 'sound' || e.do === 'music') {
+        const a = e.asset ? d.assets.assets[e.asset] : undefined;
+        if (e.asset && !a) err(`cutscene ${cid}: unknown ${e.do} "${e.asset}"`);
+        else if (a && a.type !== 'audio') err(`cutscene ${cid}: ${e.do} "${e.asset}" is a ${a.type}, not audio`);
+        else if (a?.type === 'audio' && e.do === 'music' && a.bus !== undefined && a.bus !== 'music') err(`cutscene ${cid}: music "${e.asset}" is on the ${a.bus} bus; music plays on "music" (set "bus": "music")`);
+        else if (a?.type === 'audio' && e.do === 'sound' && a.bus === 'music') err(`cutscene ${cid}: sound "${e.asset}" is on the music bus; use a "music" event for it`);
+      }
       if (e.do === 'scene' && !sceneIds.has(e.id)) err(`cutscene ${cid}: unknown scene "${e.id}"`);
       if (e.do === 'scene') {
         checkFade(e.fadeOut, `${where} "scene" fadeOut`, err);

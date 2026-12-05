@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import type { GameContext } from '../src/core/Game';
-import { maxWindowRms, RING_CADENCE, synthBodyThump, synthFootstep, synthNamed, synthReverbIR, SYNTH_LEVELS } from '../src/audio/placeholderAudio';
+import { maxWindowRms, RING_BURST, synthBodyThump, synthFootstep, synthNamed, synthReverbIR, SYNTH_LEVELS } from '../src/audio/placeholderAudio';
 
 /**
  * AudioSystem against a minimal fake WebAudio graph (node has no AudioContext):
@@ -755,19 +755,22 @@ describe('named placeholder sounds (round 8)', () => {
     expect(x.length / sr).toBeGreaterThan(1); // a hit and a tail, not a click
   });
 
-  it('phone ring: an old double ring (0.4 on, 0.2 off, 0.4 on) at ~-19 dBFS over 400 ms; the gap is heard', () => {
-    expect([...RING_CADENCE]).toEqual([0.4, 0.2, 0.4]);
+  it('phone ring: one burst (the pattern in data makes the double ring) at ~-19 dBFS over 300 ms; the bells ring down inside it', () => {
     const x = synthNamed('phoneRing', sr)!;
+    expect(x.length / sr).toBeCloseTo(RING_BURST, 2);
     const seg = (a: number, b: number) => rmsOf(x, Math.floor(a * sr), Math.floor(b * sr));
-    const on1 = seg(0.05, 0.38);
-    const gap = seg(0.48, 0.6);
-    const on2 = seg(0.65, 0.98);
-    expect(db(on1) - db(gap)).toBeGreaterThan(8);
-    expect(db(on2) - db(gap)).toBeGreaterThan(8);
-    expect(Math.abs(db(on1) - db(on2))).toBeLessThan(2);
-    expect(db(seg(1.25, 1.33))).toBeLessThan(db(on2) - 25); // rings away, no cut
-    expect(db(maxWindowRms(x, sr, 0.4))).toBeCloseTo(db(SYNTH_LEVELS.ringRms400), 1);
+    const body = seg(0.05, 0.3);
+    expect(db(seg(0.37, 0.4))).toBeLessThan(db(body) - 10); // decayed before the 0.4 s stop: no cut bell
+    expect(db(maxWindowRms(x, sr, 0.3))).toBeCloseTo(db(SYNTH_LEVELS.ringRms400), 1);
     expect(db(SYNTH_LEVELS.ringRms400)).toBeLessThanOrEqual(-18); // FEEL 2: no longer the loudest thing in play (-14)
+    // the 20 Hz clapper is heard as a trill: 10 ms RMS swings several dB within the burst
+    let lo = Infinity, hi = 0;
+    for (let t = 0.1; t < 0.28; t += 0.002) {
+      const v = seg(t, t + 0.006);
+      lo = Math.min(lo, v);
+      hi = Math.max(hi, v);
+    }
+    expect(db(hi) - db(lo)).toBeGreaterThan(2);
   });
 
   it('pickup click is short and softer than a step; line hiss is a seamless, earpiece-band loop well under speech', () => {
@@ -775,7 +778,7 @@ describe('named placeholder sounds (round 8)', () => {
     expect(db(peak(c))).toBeCloseTo(db(SYNTH_LEVELS.clickPeak), 1);
     expect(c.length / sr).toBeLessThan(0.4);
     const h = synthNamed('lineHiss', sr)!;
-    expect(db(rmsOf(h))).toBeCloseTo(-44, 1);
+    expect(db(rmsOf(h))).toBeCloseTo(-31, 1); // x 0.07 through the phone chain (~+10 dB): ~-44 dBFS in play
     // the loop point: the jump from the last sample to the first is like any other step
     let maxStep = 0;
     for (let i = 1; i < h.length; i++) maxStep = Math.max(maxStep, Math.abs(h[i] - h[i - 1]));

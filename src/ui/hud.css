@@ -91,8 +91,15 @@ html:not(.pixel-font) #hud {
   gap: calc(var(--u) * 2);
   transition: padding-right 0s;
 }
+/*
+ * The phone panel (bottom-right, 62 units wide plus its 1-unit rim) takes the
+ * corner: the band moves left and narrows, keeping >= 8 units of air between
+ * any plate and the handset. Plates are balanced (Hud balancePlate), so a
+ * narrower band never leaves a one-word widow.
+ */
 #hud.phone-on #subtitles {
-  padding-right: calc(var(--u) * 72); /* keep clear of the phone panel */
+  padding-left: calc(var(--u) * 10);
+  padding-right: calc(var(--u) * 82);
 }
 #subtitles .sub {
   box-sizing: border-box;
@@ -1443,6 +1450,13 @@ html:not(.pixel-font) #hud {
 }
 #phone .ph-hint[hidden] {
   display: none;
+}
+#phone .ph-hint-t {
+  white-space: nowrap;
+}
+/* a missed call: the status word holds still, in the LCD's dimmer ink */
+#phone .ph.missed .ph-status {
+  color: #8fae6f;
 }
 #phone .ph-hint .key {
   min-width: calc(var(--u) * 7);
