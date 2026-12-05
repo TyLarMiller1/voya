@@ -96,6 +96,24 @@ Act 1 makes players love Peter and trust the routine, then takes both away.
 
 Leah now walks through the small city street in the day light on here way to work. Its a beautiful but erry atmosphere.  She lives only one block from main street and remarks on memories as she walks down the street. She turns right on main and a few stores down she finds Okoyes Repair.
 
+*Draft lines for the walk (1.1b), to review: Leah's memory remarks at four spots.*
+
+*The stoop of a shuttered corner store.*
+
+**LEAH:** Peta and I used to split a soda on that step. One straw. He always cheated.
+
+*A faded hopscotch grid on the sidewalk, half washed away.*
+
+**LEAH:** Mom walked me this way every morning. Before the suits. People used to just stand outside.
+
+*The corner of Main Street. A Halcyon billboard: "Stay Bright. Stay Safe."*
+
+**LEAH:** That billboard used to sell cereal.
+
+*Across the street from Okoye's Repair. The sign's second R has been out for years.*
+
+**LEAH:** Eighteen years, and he still hasn't fixed that R.
+
 ### 1.2 — Okoye's Repair
 
 **Location:** Okoye's Repair, a cramped electronics shop. Day. **Mode:** Gameplay. **Gameplay:** Introduces the **tuning minigame**: Leah repairs a customer's suit by matching a static waveform with a dial. Simple now, it becomes signal decoding in Act 3.
