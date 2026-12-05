@@ -58,7 +58,10 @@ class FakeNode {
   started = false;
   stoppedAt: number | null = null;
   onended: (() => void) | null = null;
+  /** Nodes this one was connected to (routing tests). */
+  outs: unknown[] = [];
   connect<T>(n: T): T {
+    this.outs.push(n);
     return n;
   }
   disconnect() {}
@@ -295,6 +298,33 @@ type Internals = {
   monoTap: FakeNode;
   stepSend: FakeNode;
 };
+
+describe('AudioSystem: gameplay headroom routing (round 6)', () => {
+  type Routes = { busVol: Record<string, FakeNode>; reverbReturn: FakeNode; gameplayIn: FakeNode; master: FakeNode; bodyDry: FakeNode; scareVol: FakeNode; busFade: Record<string, FakeNode> };
+  const voiceGain = () => sources.at(-1)!.outs[0] as FakeNode;
+
+  it('the effects bus and the reverb return pass the gameplay ceiling; voice and music go straight to the master', () => {
+    const { a } = rig();
+    const n = a as unknown as Routes;
+    expect(n.busVol.sfx.outs).toContain(n.gameplayIn);
+    expect(n.reverbReturn.outs).toContain(n.gameplayIn);
+    expect(n.busVol.voice.outs).toContain(n.master);
+    expect(n.busVol.music.outs).toContain(n.master);
+    expect(n.busVol.music.outs).not.toContain(n.gameplayIn);
+  });
+
+  it("a threat voice shares Leah's soft ceiling (bodyDry); a scare goes around the gameplay ceiling; others use their bus", () => {
+    const { a } = rig();
+    const n = a as unknown as Routes;
+    a.play('sfx.hiss', { threat: true, noCaption: true });
+    expect(voiceGain().outs).toContain(n.bodyDry);
+    a.play('sfx.boom', { scare: true, noCaption: true });
+    expect(voiceGain().outs).toContain(n.scareVol);
+    expect(n.scareVol.outs).toContain(n.master);
+    a.play('sfx.drip', { noCaption: true });
+    expect(voiceGain().outs).toContain(n.busFade.sfx);
+  });
+});
 
 describe('AudioSystem: scene exit restores bus fades (ENG 1)', () => {
   it('a scene that faded sfx (and music) to silence cannot leave the next scene silent', () => {

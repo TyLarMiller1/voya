@@ -39,6 +39,22 @@ export interface PlayOptions {
    * can never leak a loop into the next scene. One-shots always finish.
    */
   persist?: boolean;
+  /**
+   * A threat that swells near Leah (a suit's static, its crackle): the dry
+   * signal is summed with her own body sounds through the body soft ceiling
+   * (STEP_KNEE_DB / STEP_CEIL_DB) instead of going straight to the effects
+   * bus, so close static plus a running step can never stack into the
+   * scares' headroom (round 6: running past the figure peaked -3 dBFS).
+   * Level and growth with nearness are unchanged below the knee; the reverb
+   * send stays pre-ceiling. Effects bus only (ignored with `phone`).
+   */
+  threat?: boolean;
+  /**
+   * A jump scare: goes around the gameplay ceiling (GAMEPLAY_CEIL_DB) straight
+   * to the master, so it can land 6 dB and more above anything in play. The
+   * output limiter still catches stacked scares. Use for the demo's three scares only.
+   */
+  scare?: boolean;
 }
 
 /** Room reverb: tail length, return level, and the shape of the space. */
@@ -155,9 +171,22 @@ const THUMP_GAIN = 0.2;
  * walk peaks -10.5..-11 dBFS (unchanged: it sits at the knee), a run's
  * gasps-and-cracks -8.2 dBFS (was -4.0); reverb sends stay pre-clip. The
  * 5 ms loudness of a run step drops ~0.4 dB; only its sample spikes go.
+ * Round 6: the footstep reverb sends pass their own copy of the clipper, and
+ * threat sounds near Leah (PlayOptions.threat: a suit's static) share hers,
+ * so running past a figure in the corridor stays under -7 dBFS (was -3).
  */
 const STEP_KNEE_DB = -11.5;
 const STEP_CEIL_DB = -8.5;
+/**
+ * Gameplay ceiling (round 6): the effects bus and the reverb return are summed
+ * through one more soft clipper (same curve) before the master, so no gameplay
+ * moment (a run down the corridor, past a suited figure) peaks above about
+ * -7.5 dBFS: the scares keep 6 dB and more above everything else. Voice and
+ * music never pass it; PlayOptions.scare bypasses it (the -3 dBFS limiter
+ * still guards the output). Most of the time nothing reaches the knee.
+ */
+const GAMEPLAY_KNEE_DB = -11;
+const GAMEPLAY_CEIL_DB = -8;
 /** Edge tick (kerb, steel nosing) gain. */
 const STEP_EDGE_GAIN = 0.485;
 /**
@@ -270,13 +299,15 @@ export function stepClip(x: number, knee = 10 ** (STEP_KNEE_DB / 20), ceil = 10 
  * halved in, shaped, and doubled out (footstep sums reach ~+1 at the bus on
  * a landing). 4x oversampled: the shoulder adds no audible aliasing.
  */
-function makeStepClipper(c: BaseAudioContext): { input: AudioNode; output: AudioNode } {
+function makeStepClipper(c: BaseAudioContext, kneeDb = STEP_KNEE_DB, ceilDb = STEP_CEIL_DB): { input: AudioNode; output: AudioNode } {
+  const knee = 10 ** (kneeDb / 20);
+  const ceil = 10 ** (ceilDb / 20);
   const IN = 0.5;
   const n = 4096;
   const curve = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const u = (i / (n - 1)) * 2 - 1;
-    curve[i] = stepClip(u / IN) * IN;
+    curve[i] = stepClip(u / IN, knee, ceil) * IN;
   }
   const pre = c.createGain();
   pre.gain.value = IN;
@@ -323,10 +354,13 @@ interface Voice {
  *   source -> (air lowpass -> HRTF panner) -> (phone chain) -> voice gain
  *          -> bus fade (ducks, stopBus) -> bus volume (settings) -> master
  *          -> stereo | mono downmix (setMono) -> pause -> limiter -> out
- *   Leah's dry body sounds (steps, thump, breath, wading) -> body soft
- *          clipper (STEP_KNEE_DB / STEP_CEIL_DB) -> effects bus fade
+ *   Leah's dry body sounds (steps, thump, breath, wading) and threat voices
+ *          (PlayOptions.threat) -> body soft clipper (STEP_KNEE_DB / STEP_CEIL_DB)
+ *          -> effects bus fade
+ *   effects bus volume + wet return -> gameplay ceiling (GAMEPLAY_CEIL_DB) -> master;
+ *          a PlayOptions.scare voice goes around it to the master
  *   voice gain -> send -> wet fade -> wet volume (mirror the bus's, per bus)
- *          -> 12 ms pre-delay -> convolver A|B (crossfaded by setReverb) -> wet return -> master
+ *          -> 12 ms pre-delay -> convolver A|B (crossfaded by setReverb) -> wet return
  *
  * Fades and ducks are scheduled on the audio clock (no setTimeout, no node
  * swapping), and settings volumes live on their own gain so a duck never
@@ -405,6 +439,12 @@ export class AudioSystem implements System {
   private reverbReturn!: GainNode;
   private reverbNow: ReverbParams = { ...DEFAULT_REVERB };
   private stepSend!: GainNode;
+  /** Input of the gameplay ceiling (effects bus + reverb return); scares go around it. */
+  private gameplayIn!: AudioNode;
+  /** Scares (PlayOptions.scare): the effects volume setting, straight to the master. */
+  private scareVol!: GainNode;
+  /** Footstep / wading reverb sends in: through their own copy of the body soft ceiling, then stepSend. */
+  private stepWet!: GainNode;
   /** Leah's dry body sounds (steps, thump, breath, wading), into the peak soft clipper (makeStepClipper). */
   private bodyDry!: GainNode;
   private stepSendLevel: number = STEP_SEND;
@@ -514,7 +554,13 @@ export class AudioSystem implements System {
     this.reverbIn.delayTime.value = REVERB_PREDELAY;
     this.reverbReturn = mk();
     this.reverbReturn.gain.value = this.reverbNow.wet;
-    this.reverbReturn.connect(this.master);
+    // effects + reverb return -> gameplay ceiling -> master (voice and music go straight to the master)
+    const ceiling = makeStepClipper(c, GAMEPLAY_KNEE_DB, GAMEPLAY_CEIL_DB);
+    ceiling.output.connect(this.master);
+    this.gameplayIn = ceiling.input;
+    this.scareVol = mk();
+    this.scareVol.connect(this.master);
+    this.reverbReturn.connect(this.gameplayIn);
     // the space set so far (the default, unless a scene chose one before the context existed)
     this.activeRoom = this.roomFor(this.reverbNow.rt60, this.reverbNow.early ?? 'room');
     this.activeRoom.gain.gain.value = 1;
@@ -531,13 +577,20 @@ export class AudioSystem implements System {
     setTimeout(next, 0);
     for (const b of BUSES) {
       this.busFade[b].connect(this.busVol[b]);
-      this.busVol[b].connect(this.master);
+      this.busVol[b].connect(b === 'sfx' ? this.gameplayIn : this.master);
       this.wetFade[b].connect(this.wetVol[b]);
       this.wetVol[b].connect(this.reverbIn);
     }
     this.stepSend = mk();
     this.stepSend.gain.value = this.stepSendLevel;
     this.stepSend.connect(this.wetFade.sfx);
+    // Round 6: the steps' sends pass the same soft ceiling as their dry sound. Pre-clip, a run's
+    // spikes went into the corridor's flutter at full height and the wet return alone pushed a
+    // corridor run to -5.5 dBFS; below the knee (every walk) the send is unchanged.
+    this.stepWet = mk();
+    const wetClip = makeStepClipper(c);
+    this.stepWet.connect(wetClip.input);
+    wetClip.output.connect(this.stepSend);
     // Leah's own sounds, dry (footsteps, thump, breath, wading) -> peak soft clipper -> effects bus.
     // Their reverb sends stay as they were (pre-clip).
     this.bodyDry = mk();
@@ -611,6 +664,7 @@ export class AudioSystem implements System {
       else g.gain.setTargetAtTime(v, this.c.currentTime, 0.03); // no zipper noise while dragging a slider
     };
     set(this.master, s.get('master'));
+    set(this.scareVol, s.get('effects'));
     const vol: Record<Bus, number> = { music: s.get('music'), voice: s.get('voice'), sfx: s.get('effects') };
     for (const b of BUSES) {
       set(this.busVol[b], vol[b]);
@@ -886,7 +940,9 @@ export class AudioSystem implements System {
     }
     if (o.phone) node = this.phoneChain(node);
     node.connect(gain);
-    gain.connect(dest ?? this.busFade[bus]);
+    // a scare goes around the gameplay ceiling (scareVol: the effects volume, no bus fade); a threat shares Leah's soft ceiling
+    if (o.scare && !dest) gain.connect(this.scareVol);
+    else gain.connect(dest ?? (o.threat && !o.phone ? this.bodyDry : this.busFade[bus]));
     // reverb send (post voice gain, so fades and stop() take the send with them; the tail rings on)
     const sendLevel = dest ? 0 : (o.reverb ?? (o.phone ? 0 : BUS_SEND[bus]));
     let send: GainNode | null = null;
@@ -1195,7 +1251,7 @@ export class AudioSystem implements System {
       out = gn.connect(sp);
     }
     out.connect(this.bodyDry);
-    out.connect(this.stepSend);
+    out.connect(this.stepWet);
     src.onended = () => out.disconnect();
     src.start(when);
   }
@@ -1242,7 +1298,7 @@ export class AudioSystem implements System {
       if (target <= 0.01) return;
       this.wade = createWadeDrag(this.c);
       this.wade.output.connect(this.bodyDry);
-      this.wade.output.connect(this.stepSend);
+      this.wade.output.connect(this.stepWet);
     }
     if (target <= 0.001 && this.wadeLevel <= 0.001) return;
     this.wadeLevel = target;

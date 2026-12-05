@@ -257,7 +257,8 @@ export default class TestRoom extends BaseScene {
   private snow = 0;
   private tubeBuzz: AudioHandle | null = null;
   private tvStatic: AudioHandle | null = null;
-  private readonly humLevel = 0.18;
+  /** Round 6: 0.18 -> 0.145 (-2 dB), so the figure's static can take over from it without crowding Leah's ceiling. */
+  private readonly humLevel = 0.145;
   private duck = 1;
   private lastTone = 1;
   private inCorridor = false;
@@ -1062,12 +1063,13 @@ export default class TestRoom extends BaseScene {
     const audio = ctx.audio;
     // every scene sound is played uncaptioned; the scene captions them itself,
     // one ambient caption at a time (captionAmbient / captionThreat)
-    this.hum = audio.play('sfx.hum.test', { loop: true, volume: this.humLevel, position: this.bulb.position, noCaption: true });
+    // refDistance 3: the hum fills the room evenly (it was 1.5: it fell 4 dB in the step from the room to the corridor)
+    this.hum = audio.play('sfx.hum.test', { loop: true, volume: this.humLevel, position: this.bulb.position, refDistance: 3, noCaption: true });
     this.tubeBuzzPos.copy(this.tube.position);
     // the figure's and the TV's static loop quietly; their captions come when
     // Leah gets close, not from across the building. Each copy starts at its
     // own random point in the buffer, so the two never hiss in lockstep.
-    this.figureStatic = audio.play('sfx.static.suit', { loop: true, volume: 0, position: this.figurePos, refDistance: 1, noCaption: true, offset: Math.random() * 6 });
+    this.figureStatic = audio.play('sfx.static.suit', { loop: true, volume: 0, position: this.figurePos, refDistance: 1, rolloff: 0, noCaption: true, threat: true, offset: Math.random() * 6 });
     this.tubeBuzz = audio.play('sfx.buzz.tube', { loop: true, volume: 0.12, position: this.tube.position, noCaption: true });
     this.tvStatic = audio.play('sfx.static.suit', { loop: true, volume: 0.05, position: new THREE.Vector3(3.95, 0.8, -3.5), noCaption: true, offset: Math.random() * 6 });
     this.sounds = [this.hum, this.tubeBuzz, this.figureStatic, this.tvStatic];
@@ -1127,7 +1129,7 @@ export default class TestRoom extends BaseScene {
     // a one-shot (the manifest entry loops: never inherit that here), started silent
     // and shaped by updateAudio: rises over ~1.8 s, holds, dies away over 2 s
     this.swell?.stop(0.1);
-    this.swell = ctx.audio.play('sfx.static.suit', { loop: false, volume: 0, position: this.figurePos, refDistance: 1, noCaption: true, offset: Math.random() * 0.8 });
+    this.swell = ctx.audio.play('sfx.static.suit', { loop: false, volume: 0, position: this.figurePos, refDistance: 1, rolloff: 0, noCaption: true, threat: true, offset: Math.random() * 0.8 });
     this.sounds.push(this.swell);
     this.swellAt = this.t;
     this.captionThreat(ctx, 'sfx.static.suit');
@@ -1168,22 +1170,26 @@ export default class TestRoom extends BaseScene {
   }
 
   /**
-   * The figure's static, on top of the panner's own 1/d (refDistance 1, which
-   * goes flat inside a metre): eased off beyond 4 m, then still climbing gently
-   * from 4 m in (no flat spot: the panner's 1/d plus this gives more than +3 dB
-   * per metre from 4 to 2 m), and pushed a little more inside 2 m where the panner
-   * stops helping. Same level as before beyond 4 m; under +2 dB more at 1 m, so the
-   * close hiss never saturates.
+   * The figure's static by distance (round 6). The panner only places it
+   * (rolloff 0): this curve alone sets its level, so the whole mix grows by
+   * more than 1 dB per metre as Leah walks in from the room: -1.3 dB per metre
+   * from 1 to 4 m as heard, then falling away faster (-6 dB at 5 m, -11.6 at
+   * 7, -18 at 8, under -40 past 10 m), so the hiss takes over from the hum
+   * about 7 m out. 0.57 at 1 m: the close hiss stays under Leah's soft
+   * ceiling (PlayOptions.threat) instead of saturating against it.
    */
   private static figureStaticGain(d: number): number {
-    const FULL = 0.82;
-    if (d > 4) return FULL * Math.pow(4 / d, 0.85);
-    if (d >= 2) return FULL * Math.pow(4 / d, 0.35);
-    return FULL * Math.pow(2, 0.35) * Math.pow(2 / Math.max(d, 0.5), 0.1);
+    const x = Math.max(d, 0.5);
+    const far = Math.max(0, x - 4);
+    const edge = Math.max(0, x - 7);
+    // inside 2 m the screen (1.2 m) is well below Leah's ears: the HRTF elevation cue costs ~3 dB at 1 m, put back here
+    const below = Math.max(0, 2 - x);
+    const db = 3 * below - 1.3 * (Math.min(x, 4) - 1) - 1.8 * far - 0.25 * far * far - 3 * edge * edge;
+    return 0.57 * Math.pow(10, db / 20);
   }
 
   /** Scene sound: hum wobble, rain detail, a far siren, the drip, static that rises near the figure. */
-  /** Captions are in the compact low band (Leah within ~2 m of the figure). */
+  /** Captions are in the low band (Leah within ~2 m of the figure). */
   private captionLow = false;
 
   private updateAudio(ctx: GameContext, dripLanded: boolean, headTurnStarted: boolean): void {
@@ -1194,8 +1200,10 @@ export default class TestRoom extends BaseScene {
     const dx = p.x - this.figurePos.x;
     const dz = p.z - this.figurePos.z;
     const d = Math.sqrt(dx * dx + dz * dz);
-    // 0 far .. 1 at arm's length: drives the duck and the pitch
+    // 0 far .. 1 at arm's length: drives the pitch
     const near = Math.pow(smoothstep(12, 1.2, d), 1.6);
+    // the hum's duck starts only inside 6 m, so the static's rise is heard from 8 m in (round 6: it was flat 8 -> 4 m)
+    const duckNear = smoothstep(6, 1.2, d);
     const quiet = this.silenceGain();
 
     // rain somewhere overhead, faded in once the room has settled (about -42 dBFS)
@@ -1225,10 +1233,10 @@ export default class TestRoom extends BaseScene {
     }
 
     // the hum breathes 2-4 %, sags with the bulb's brownouts, and backs off (up
-    // to -10 dB) as the static rises, along with the room tone
+    // to -10 dB, from 6 m in) as the static rises, along with the room tone
     if (t >= this.nextHumTick) {
       this.nextHumTick = t + (this.silenceAt >= 0 ? 0.05 : 0.2);
-      this.duck = 1 - 0.68 * near;
+      this.duck = 1 - 0.68 * duckNear;
       const w = 1 + 0.025 * Math.sin(t * 0.73) + 0.012 * Math.sin(t * 2.9 + 1);
       this.hum?.setVolume(this.humLevel * w * (0.7 + 0.3 * (this.bulb.intensity / this.bulbPower)) * this.duck * quiet, quiet < 1 ? 0.06 : 0.2);
       this.tubeBuzz?.setVolume(0.12 * quiet * (0.6 + 0.4 * this.duck), quiet < 1 ? 0.06 : 0.2);
@@ -1293,7 +1301,7 @@ export default class TestRoom extends BaseScene {
     this.tvStatic?.setVolume(0.05 * quiet, 0.2);
     // its screen lights its wearer only once Leah is close (the far image stays a cut-out)
     setFigureGlow(smoothstep(3.2, 1.5, d));
-    // up close the chest screen fills the lower frame: captions drop to the compact low band
+    // up close the chest screen fills the lower frame: captions drop to the low band
     const low = this.captionLow ? d < 2.8 : d < 2.2;
     if (low !== this.captionLow) {
       this.captionLow = low;
@@ -1316,7 +1324,7 @@ export default class TestRoom extends BaseScene {
     // its head turns: a dry crackle from the rig
     if (headTurnStarted && this.figureHead) {
       this.figureHead.getWorldPosition(this.headPos);
-      audio.play('sfx.static.crackle', { volume: 0.15 * Math.max(quiet, 0.3), position: this.headPos, rate: 0.9 + Math.random() * 0.2, noCaption: true });
+      audio.play('sfx.static.crackle', { volume: 0.15 * Math.max(quiet, 0.3), position: this.headPos, rate: 0.9 + Math.random() * 0.2, noCaption: true, threat: true });
       // the hiss caption speaks for the rig: the crackle only gets its own line
       // long after it, and never from too far off to hear
       if (this.staticCaptioned && t - this.staticCaptionAt > 12 && d < 7) this.captionThreat(ctx, 'sfx.static.crackle');

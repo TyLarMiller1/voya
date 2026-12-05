@@ -14,9 +14,6 @@ export interface CaptionOptions {
   priority?: CaptionPriority;
 }
 
-/** Top edge of the compact low caption band (setCaptionLow), as a fraction of the view height: never above 86 %. */
-export const LOW_BAND_TOP = 0.8625;
-
 /** Phone panel state: the status word comes from ui.json hud (phoneIncoming / phoneDialing / phoneConnected). */
 export type PhoneState = 'incoming' | 'dialing' | 'connected';
 
@@ -271,8 +268,6 @@ export class Hud {
     Object.assign(this.root.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
     this.scale = hudScale(r.w, r.h);
     this.root.style.setProperty('--u', `${this.scale}px`);
-    // the compact low band's top edge: 86.25 % of the view, in whole pixels (the view is not always 240u tall)
-    this.root.style.setProperty('--lowtop', `${Math.ceil(r.h * LOW_BAND_TOP)}px`);
     this.applySubtitleSize();
   }
 
@@ -314,12 +309,12 @@ export class Hud {
   }
 
   /**
-   * Compact low band, for when something stands in the middle of the view
-   * (a suited figure close by): the stack's top edge is pinned at 86 % of
-   * the view height and entries stack downward from it (the dialogue line
-   * first, then the one sound caption; ambience captions wait), in a
-   * slightly smaller type, so nothing ever rises into the centre of the
-   * screen. Scenes turn it on while they need it; scene exit turns it off.
+   * Low band, for when something stands in the middle of the view (a suited
+   * figure close by): the stack drops to the very bottom of the frame (a
+   * 3-pixel margin, thinner plates; ambience captions wait), in the player's
+   * chosen size and the usual order (the threat caption above the spoken
+   * line), so it stays under the figure's chest screen. Scenes turn it on
+   * while they need it; scene exit turns it off.
    */
   setCaptionLow(on: boolean): void {
     on = !!on;
@@ -328,14 +323,14 @@ export class Hud {
     this.layers.subtitles.classList.toggle('low', on);
   }
 
-  /** True while the compact low band is on. */
+  /** True while the low band is on. */
   get captionLow(): boolean {
     return this.low;
   }
 
   /**
    * @deprecated Captions never rise any more (they sat over a figure's
-   * chest): any lift > 0 now means the compact low band (setCaptionLow).
+   * chest): any lift > 0 now means the low band (setCaptionLow).
    */
   setCaptionLift(v: number): void {
     this.setCaptionLow(v > 0);

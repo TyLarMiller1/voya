@@ -149,28 +149,22 @@ html:not(.pixel-font) #hud {
 }
 
 /*
- * Compact low band (Hud.setCaptionLow): a figure stands in the middle of the
- * view. The top edge is pinned at 86.25 % of the view (--lowtop, whole
- * pixels, Hud.fit) and the
- * stack grows DOWNWARD from it: the dialogue line first, then the one sound
- * caption; ambience waits. One font pixel smaller, lines a little wider, so
- * nothing ever climbs into the centre third or over the figure's chest.
+ * Low band (Hud.setCaptionLow): a figure stands in the middle of the view.
+ * Round 6: the player's chosen size and the usual order stay (the threat
+ * caption above the spoken line); the band moves instead: the bottom margin
+ * drops from 16 to 3 HUD pixels and the plates get thinner and wider (a line
+ * wraps later), so the stack sits at the very bottom of the frame, under the
+ * figure's chest screen.
+ * Ambience captions wait.
  */
 #hud #subtitles.low {
-  inset: var(--lowtop, 86.25%) 0 0 0;
-  height: auto;
-  justify-content: flex-start;
-  padding-bottom: 0;
+  padding-bottom: calc(var(--u) * 3);
   gap: var(--u);
 }
 #subtitles.low .sub {
-  max-width: calc(var(--u) * 304);
-  padding: var(--u) calc(var(--u) * 4) 0;
-  font-size: calc(var(--ambu, var(--u)) * 10);
-  line-height: calc(var(--ambu, var(--u)) * 11);
-}
-#subtitles.low .sfx {
-  order: 1;
+  /* nearly the full width, so a line wraps to a second row (and climbs) as late as possible */
+  max-width: calc(var(--u) * 316);
+  padding: var(--u) calc(var(--u) * 2) 0;
 }
 #subtitles.low .sfx.ambience {
   display: none;

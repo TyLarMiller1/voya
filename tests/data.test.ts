@@ -10,6 +10,14 @@ describe('checkData', () => {
     expect(errors).toEqual([]);
   });
 
+  it('every pad button a card may name has a glyph (a reserved d-pad press reads "D-PAD ▲ is reserved", not "BUTTON 12")', async () => {
+    const { padLabel, fill } = await import('../src/ui/keyLabel');
+    const ui = readGameData().ui.controls;
+    expect(padLabel(ui, 12)).toBe('D-PAD ▲');
+    expect(fill(ui.padReserved, { button: padLabel(ui, 12) })).not.toMatch(/BUTTON \d/);
+    for (const b of [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16]) expect(padLabel(ui, b)).not.toMatch(/^BUTTON/);
+  });
+
   it('finds the scene files the same way the game does', () => {
     expect(sceneModuleFiles()).toContain('testRoom');
     expect(sceneModuleFiles()).not.toContain('index');
@@ -84,7 +92,7 @@ describe('checkData', () => {
     delete d.ui.settings.values.cameraMotion['0.5'];
     delete (d.ui.controls.pad as Partial<typeof d.ui.controls.pad>).left;
     delete d.ui.controls.buttons['3'];
-    d.ui.controls.buttons['12'] = 'UP';
+    d.ui.controls.buttons['17'] = 'UP';
     delete (d.ui.hud as Partial<typeof d.ui.hud>).noSignal;
     const errors = checkData(d, sceneModuleFiles()).errors.join('\n');
     expect(errors).toMatch(/ui title\.tone: missing or empty/);
@@ -99,7 +107,7 @@ describe('checkData', () => {
     expect(errors).toMatch(/ui settings\.values\.cameraMotion\.0\.5: missing/);
     expect(errors).toMatch(/ui controls\.pad\.left: missing/);
     expect(errors).toMatch(/ui controls\.buttons\.3: missing/);
-    expect(errors).toMatch(/ui controls\.buttons: unknown key "12"/);
+    expect(errors).toMatch(/ui controls\.buttons: unknown key "17"/);
     expect(errors).toMatch(/ui hud\.noSignal: missing/);
   });
 

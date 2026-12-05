@@ -170,7 +170,8 @@ const UI_EXTRA: Record<string, string[]> = { settings: ['rows', 'values'], contr
 const STICK_ACTIONS = ['forward', 'back', 'left', 'right'];
 /** Remappable pad actions (Settings PAD_ACTIONS) and the buttons they may take (PAD_BINDABLE_BUTTONS), as ui.json keys. */
 const PAD_ACTION_IDS = ['run', 'crouch', 'interact', 'phone', 'suit', 'objective'];
-const PAD_BUTTON_KEYS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '10', '11'];
+/** Every button a pad card may name: the bindable ones, then the reserved d-pad and home (named in "is reserved"). */
+const PAD_BUTTON_KEYS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '10', '11', '12', '13', '14', '15', '16'];
 const PAD_LAYOUTS = ['standard', 'southpaw'];
 
 /** Closest known key, for "did you mean". */

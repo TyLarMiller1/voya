@@ -22,8 +22,8 @@
  *      opening the page never overwrites a save, CONTINUE restores it.
  *   5. UI screenshots at 1280x960 and 1920x1080: title, pause (QUIT TO
  *      TITLE), settings (REDUCE FLASHING), controls (pad glyphs, a swap
- *      message), captions near the figure (compact low band: top edge at or
- *      below 86 % of the view), NO SIGNAL; every pixel-font size a whole
+ *      message), captions near the figure (low band at the bottom of the view,
+ *      chosen size, caption above the line), NO SIGNAL; every pixel-font size a whole
  *      number of pixels.
  *   6. Scene flow: engine state reset after a scene change, a scene that
  *      starts black, the interaction prompt showing the rebound key and the
@@ -1247,7 +1247,7 @@ async function uiShots(browser, w, h, suffix) {
   await page.waitForTimeout(800);
   await shot(page, `ui-controls-swap${suffix}.png`, { still: true });
   await page.evaluate(() => window.__game.settings.resetBindings());
-  // back to play; captions with the suited figure ~2 m ahead: the compact low band
+  // back to play; captions with the suited figure ~2 m ahead: the low band
   for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
   await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 5000 }).catch(() => {});
   await page.evaluate(() => {
@@ -1266,23 +1266,33 @@ async function uiShots(browser, w, h, suffix) {
     .catch(() => false);
   const low = await page.evaluate(async () => {
     const g = window.__game;
+    const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const lineFont = () => getComputedStyle(document.querySelector('#subtitles .sub:not(.caption)')).fontSize;
     if (!g.hud.captionLow) g.hud.setCaptionLow(true); // scene did not: check the band itself
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await frames();
     const view = document.getElementById('hud').getBoundingClientRect();
     const subs = [...document.querySelectorAll('#subtitles .sub')].filter((e) => getComputedStyle(e).display !== 'none');
-    const rects = subs.map((e) => ({ line: !e.classList.contains('caption'), top: e.getBoundingClientRect().top, bottom: e.getBoundingClientRect().bottom }));
+    // in the order they appear on screen
+    const rects = subs.map((e) => ({ line: !e.classList.contains('caption'), threat: e.classList.contains('threat'), top: e.getBoundingClientRect().top, bottom: e.getBoundingClientRect().bottom })).sort((a, b) => a.top - b.top);
     const tops = rects.map((r) => (r.top - view.top) / view.height);
+    const nearFont = lineFont();
+    g.hud.setCaptionLow(false);
+    await frames();
+    const normalFont = lineFont();
+    g.hud.setCaptionLow(true);
     return {
       rects: rects.length,
       minTop: Math.min(...tops),
-      lineFirst: rects.length > 0 && rects[0].line,
+      captionAbove: rects.length >= 2 && !rects[0].line && rects[rects.length - 1].line,
       inView: rects.every((r) => r.bottom <= view.bottom + 0.5),
       lineShown: rects.some((r) => r.line),
+      nearFont,
+      normalFont,
     };
   });
   check(
-    `captions near the figure at ${w}x${h}: compact low band, top edge at or below 86% of the view, the line first and stacking downward, all on screen`,
-    low.minTop >= 0.86 && low.lineFirst && low.inView && low.lineShown && low.rects >= 2,
+    `captions near the figure at ${w}x${h}: low band at the bottom of the view (top edge at or below 82%), the chosen size kept, the sound caption above the line, all on screen`,
+    low.minTop >= 0.82 && low.captionAbove && low.inView && low.lineShown && low.rects >= 2 && low.nearFont === low.normalFont,
     JSON.stringify({ byScene, ...low }),
   );
   await shot(page, `ui-captions-figure${suffix}.png`);
