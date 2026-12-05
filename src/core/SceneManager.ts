@@ -369,6 +369,10 @@ export class SceneManager {
   }
 
   update(dt: number): void {
-    this.current?.update(dt, this.ctx);
+    const cur = this.current;
+    if (!cur) return;
+    cur.update(dt, this.ctx);
+    // a change requested in update() does not stop the old scene's last pose
+    cur.updateAnimations?.(dt);
   }
 }

@@ -3,7 +3,8 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import type { AssetEntry, AssetManifest } from '../data/schema';
 import { makePlaceholderImage, makePlaceholderTexture } from '../rendering/proceduralTextures';
 import { convertObjectToPS1, preparePS1Texture } from '../rendering/ps1Material';
-import { makeMissingModel, makePlaceholderModel } from './placeholderModels';
+import { makeMissingModel, makePlaceholderModel, prepareLoadedModel } from './placeholderModels';
+import { poseAtIdle } from './modelAnimation';
 import { makePlaceholderBuffer } from '../audio/placeholderAudio';
 
 /**
@@ -126,7 +127,9 @@ export class AssetManager {
         const root = gltf.scene;
         if (e.scale) root.scale.setScalar(e.scale);
         convertObjectToPS1(root);
+        prepareLoadedModel(root);
         root.userData.animations = gltf.animations;
+        poseAtIdle(root);
         return root;
       } catch {
         this.warn(id, `could not load "${e.src}", using placeholder`);

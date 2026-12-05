@@ -4,3 +4,5 @@ test-results
 *.local
 .DS_Store
 .claude/worktrees
+*.blend1
+__pycache__/

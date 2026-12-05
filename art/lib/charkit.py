@@ -1,0 +1,846 @@
+"""
+charkit: the small toolkit the character build scripts share.
+
+Characters are authored as code: every part is a loft of cross-section rings
+(or a ribbon along a path), so the topology is deliberate low-poly with clean
+edge loops at the joints, and UVs and skin weights come out of the same
+description. Conventions (see art/README.md):
+  - metres, Z up, the character faces -Y, its left side (bones *_l) is +X
+  - pivot between the feet at the origin
+  - UE Mannequin bone names; rest pose converted to an A-pose before export
+  - one 256 px atlas per character (T_<Name>_D.png), one material
+    (plus the screen materials on the suited figure)
+
+Ring coordinates: a ring is a list of 2D points (pa, pb) placed at a centre on
+two axes a and b. For vertical parts a = +X (character's left) and b = -Y
+(character's front), so pb > 0 is the front. prof() starts at the back centre
+and runs left, front, right: the UV seam is at the back.
+"""
+
+import math
+import os
+import bpy
+import bmesh
+import numpy as np
+from mathutils import Matrix, Vector
+
+X = Vector((1, 0, 0))
+FRONT = Vector((0, -1, 0))
+UP = Vector((0, 0, 1))
+
+ATLAS = 256
+
+
+# ---------------------------------------------------------------------------
+# profiles
+# ---------------------------------------------------------------------------
+
+def prof(n, rx, rf, rb=None, sq=2.0, mod=None, rot=0.0):
+    """
+    n points round a (super)ellipse: half-width rx, front depth rf, back depth rb.
+    sq = 2 is an ellipse, higher is boxier. mod(j, theta, x, y) -> (x, y) shapes
+    single vertices (a nose, a brow). j = 0 is the back centre, n/4 the left
+    side, n/2 the front centre (n even), 3n/4 the right side.
+    """
+    rb = rf if rb is None else rb
+    pts = []
+    for j in range(n):
+        t = 2 * math.pi * j / n + rot
+        s, c = math.sin(t), -math.cos(t)  # c > 0: front
+        e = 2.0 / sq
+        x = rx * math.copysign(abs(s) ** e, s)
+        y = (rf if c > 0 else rb) * math.copysign(abs(c) ** e, c)
+        if mod:
+            x, y = mod(j, t, x, y)
+        pts.append((x, y))
+    return pts
+
+
+def rect(w, h, c=0.0):
+    """Rectangle (chamfered by c) as 4 or 8 ring points, starting at the bottom centre side, counter-clockwise."""
+    hw, hh = w / 2, h / 2
+    if c <= 0:
+        return [(-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)]
+    return [(-hw + c, -hh), (hw - c, -hh), (hw, -hh + c), (hw, hh - c), (hw - c, hh), (-hw + c, hh), (-hw, hh - c), (-hw, -hh + c)]
+
+
+def frame_for(direction, hint_b=FRONT):
+    """Ring axes (a, b) perpendicular to a loft direction, b as close to hint_b as possible."""
+    d = Vector(direction).normalized()
+    b = Vector(hint_b) - d * Vector(hint_b).dot(d)
+    if b.length < 1e-6:
+        b = Vector((0, 0, 1)) - d * d.z
+    b.normalize()
+    a = b.cross(d).normalized()
+    return a, b
+
+
+def smooth(e0, e1, x):
+    t = min(1.0, max(0.0, (x - e0) / (e1 - e0)))
+    return t * t * (3 - 2 * t)
+
+
+def sided(base, amount, p, width=0.05):
+    """Split `amount` of weight between base_l / base_r by the vertex's side (+X is left)."""
+    sl = smooth(-width, width, p.x)
+    return {base + '_l': amount * sl, base + '_r': amount * (1 - sl)}
+
+
+def wsum(*ds):
+    out = {}
+    for d in ds:
+        for k, v in d.items():
+            out[k] = out.get(k, 0) + v
+    return out
+
+
+def lerp_w(w0, w1, t):
+    """Blend two weight dicts."""
+    out = {}
+    for k, v in w0.items():
+        out[k] = out.get(k, 0) + v * (1 - t)
+    for k, v in w1.items():
+        out[k] = out.get(k, 0) + v * t
+    return out
+
+
+# ---------------------------------------------------------------------------
+# mesh builder
+# ---------------------------------------------------------------------------
+
+class Ring:
+    def __init__(self, center, pts, weights, a=X, b=FRONT):
+        self.center = Vector(center)
+        self.pts = pts
+        self.weights = weights
+        self.a = Vector(a)
+        self.b = Vector(b)
+
+    def world(self):
+        c = self.b.cross(self.a)  # along the loft (+Z for a vertical ring)
+        return [self.center + self.a * p[0] + self.b * p[1] + (c * p[2] if len(p) > 2 else Vector()) for p in self.pts]
+
+    def weights_at(self, p):
+        return self.weights(p) if callable(self.weights) else self.weights
+
+
+class Builder:
+    """Collects vertices (with skin weights), faces (with per-corner UVs) and per-face smooth flags."""
+
+    def __init__(self, atlas=ATLAS):
+        self.co = []
+        self.w = []
+        self.faces = []  # (indices, uvs, smooth)
+        self.atlas = atlas
+
+    def vert(self, co, weights):
+        self.co.append(Vector(co))
+        self.w.append(dict(weights))
+        return len(self.co) - 1
+
+    def face(self, idx, uvs, smooth=True):
+        self.faces.append((tuple(idx), [tuple(u) for u in uvs], smooth))
+
+    def uv(self, rect_px, u, v):
+        """u, v in 0..1 inside a pixel rectangle (x0, y0, x1, y1) of the atlas (y up)."""
+        x0, y0, x1, y1 = rect_px
+        return ((x0 + u * (x1 - x0)) / self.atlas, (y0 + v * (y1 - y0)) / self.atlas)
+
+    # -- lofts ----------------------------------------------------------------
+
+    def loft(self, rings, uv_rect, cap_start=False, cap_end=False, closed=True, smooth=True, v_range=(0.0, 1.0), u_range=(0.0, 1.0), cap_point=None, cap_rect=None, v_list=None):
+        """
+        Quads between consecutive rings (all the same point count). UV: u round the
+        ring (seam between the last point and the first), v along the loft by arc
+        length, both inside uv_rect. Winding is chosen so normals face away from the
+        loft's axis. cap_start / cap_end close the ends with a fan (to the ring centre,
+        or `cap_point`).
+        """
+        n = len(rings[0].pts)
+        idx = []
+        for r in rings:
+            idx.append([self.vert(p, r.weights_at(p)) for p in r.world()])
+        # v by arc length of the ring centres
+        L = [0.0]
+        for i in range(1, len(rings)):
+            L.append(L[-1] + (rings[i].center - rings[i - 1].center).length + 1e-6)
+        tot = L[-1] or 1.0
+        vs = [v_range[0] + (v_range[1] - v_range[0]) * (l / tot) for l in L]
+        if v_list is not None:
+            vs = list(v_list)
+        cols = n if closed else n - 1
+        # winding: the first strip's normals must face away from the ring's centroid
+        cen = sum((self.co[k] for k in idx[0]), Vector()) / n
+        score = 0.0
+        for j in range(cols):
+            j1 = (j + 1) % n
+            p0, p1, p2 = self.co[idx[0][j]], self.co[idx[0][j1]], self.co[idx[1][j1]]
+            nrm = (p1 - p0).cross(p2 - p0)
+            out = (p0 + p1 + p2) / 3 - cen
+            score += nrm.dot(out)
+        flip = score < 0
+        for i in range(len(rings) - 1):
+            for j in range(cols):
+                j1 = (j + 1) % n
+                u0 = u_range[0] + (u_range[1] - u_range[0]) * (j / cols)
+                u1 = u_range[0] + (u_range[1] - u_range[0]) * ((j + 1) / cols)
+                q = [idx[i][j], idx[i][j1], idx[i + 1][j1], idx[i + 1][j]]
+                uv = [self.uv(uv_rect, u0, vs[i]), self.uv(uv_rect, u1, vs[i]), self.uv(uv_rect, u1, vs[i + 1]), self.uv(uv_rect, u0, vs[i + 1])]
+                if flip:
+                    q.reverse()
+                    uv.reverse()
+                self.face(q, uv, smooth)
+        crect = cap_rect or uv_rect
+        if cap_start:
+            self._cap(rings[0], idx[0], crect, not flip, smooth, cap_point[0] if isinstance(cap_point, tuple) else None)
+        if cap_end:
+            self._cap(rings[-1], idx[-1], crect, flip, smooth, cap_point[1] if isinstance(cap_point, tuple) else cap_point)
+        return idx
+
+    def _cap(self, ring, ids, uv_rect, flip, smooth, point=None):
+        n = len(ids)
+        cp = point if point is not None else ring.center
+        c = self.vert(cp, ring.weights_at(Vector(cp)))
+        # planar UVs of the cap: the ring's own 2D points, fitted into the rect
+        xs = [p[0] for p in ring.pts]
+        ys = [p[1] for p in ring.pts]
+        mx = max(max(abs(v) for v in xs), max(abs(v) for v in ys), 1e-6)
+        def cuv(p):
+            return self.uv(uv_rect, 0.5 + 0.5 * p[0] / mx, 0.5 + 0.5 * p[1] / mx)
+        for j in range(n):
+            j1 = (j + 1) % n
+            tri = [ids[j], ids[j1], c]
+            uv = [cuv(ring.pts[j]), cuv(ring.pts[j1]), cuv((0, 0))]
+            if flip:
+                tri.reverse()
+                uv.reverse()
+            self.face(tri, uv, smooth)
+
+    def ribbon(self, path, normals, width, thick, weights_fn, uv_rect, smooth=False, caps=True):
+        """
+        A strap: a thin box section swept along a polyline. normals[i] is the
+        outward direction at path[i] (the strap's flat side faces it).
+        """
+        rings = []
+        P = [Vector(p) for p in path]
+        for i, p in enumerate(P):
+            t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+            nrm = Vector(normals[i])
+            nrm = (nrm - t * nrm.dot(t)).normalized()
+            side = t.cross(nrm).normalized()
+            pts = [(-width / 2, 0.0), (width / 2, 0.0), (width / 2, thick), (-width / 2, thick)]
+            rings.append(Ring(p, pts, weights_fn(p), a=side, b=nrm))
+        return self.loft(rings, uv_rect, cap_start=caps, cap_end=caps, smooth=smooth, cap_rect=uv_rect)
+
+    def box(self, center, size, weights, uv_rect, rot=None, smooth=False):
+        """Axis box (optionally rotated by a Matrix) with each face mapped onto the whole uv_rect."""
+        c = Vector(center)
+        hx, hy, hz = (s / 2 for s in size)
+        R = rot or Matrix.Identity(3)
+        corners = [c + R @ Vector((sx * hx, sy * hy, sz * hz)) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+        if callable(weights):
+            weights = weights(c)
+        ids = [self.vert(p, weights) for p in corners]
+        # index = (sx>0)*4 + (sy>0)*2 + (sz>0)
+        quads = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+        uvq = [self.uv(uv_rect, 0, 0), self.uv(uv_rect, 1, 0), self.uv(uv_rect, 1, 1), self.uv(uv_rect, 0, 1)]
+        for q in quads:
+            self.face([ids[k] for k in q], uvq, smooth)
+        return ids
+
+    # -- mirror ---------------------------------------------------------------
+
+    def mirror_from(self, start_vert, start_face):
+        """Mirror everything added since (start_vert, start_face) across X, swapping _l/_r weights."""
+        nv = len(self.co)
+        remap = {}
+        for i in range(start_vert, nv):
+            w = {}
+            for k, v in self.w[i].items():
+                k2 = k[:-2] + '_r' if k.endswith('_l') else (k[:-2] + '_l' if k.endswith('_r') else k)
+                w[k2] = v
+            co = self.co[i]
+            remap[i] = self.vert((-co.x, co.y, co.z), w)
+        nf = len(self.faces)
+        for fi in range(start_face, nf):
+            idx, uvs, sm = self.faces[fi]
+            self.face([remap[k] for k in reversed(idx)], list(reversed(uvs)), sm)
+
+    def mark(self):
+        return len(self.co), len(self.faces)
+
+    # -- output ---------------------------------------------------------------
+
+    def to_object(self, name, collection=None, sharp_angle=None):
+        me = bpy.data.meshes.new(name)
+        me.from_pydata([tuple(v) for v in self.co], [], [f[0] for f in self.faces])
+        me.update()
+        uvl = me.uv_layers.new(name='UVMap')
+        li = 0
+        for p, f in zip(me.polygons, self.faces):
+            p.use_smooth = f[2]
+            for k, l in enumerate(p.loop_indices):
+                uvl.data[l].uv = f[1][k]
+        ob = bpy.data.objects.new(name, me)
+        (collection or bpy.context.scene.collection).objects.link(ob)
+        # skin weights
+        groups = {}
+        for i, w in enumerate(self.w):
+            tot = sum(w.values()) or 1.0
+            for k, v in w.items():
+                if v <= 1e-4:
+                    continue
+                if k not in groups:
+                    groups[k] = ob.vertex_groups.new(name=k)
+                groups[k].add([i], v / tot, 'REPLACE')
+        if sharp_angle is not None:
+            set_sharp_by_angle(me, sharp_angle)
+        # merge duplicate verts at the mirror seam etc. is not needed: parts are built closed
+        return ob
+
+
+def set_sharp_by_angle(me, angle_deg):
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    lim = math.radians(angle_deg)
+    sharp = []
+    for e in bm.edges:
+        if len(e.link_faces) == 2:
+            sharp.append(e.calc_face_angle(0) > lim)
+        else:
+            sharp.append(True)
+    bm.free()
+    attr = me.attributes.get('sharp_edge') or me.attributes.new('sharp_edge', 'BOOLEAN', 'EDGE')
+    for i, s in enumerate(sharp):
+        attr.data[i].value = s
+
+
+def join(objs, name):
+    """Join meshes into the first one (vertex groups and UVs merge by name)."""
+    base = objs[0]
+    with bpy.context.temp_override(active_object=base, selected_editable_objects=objs, object=base):
+        bpy.ops.object.join()
+    base.name = name
+    base.data.name = name
+    return base
+
+
+def tri_count(ob):
+    return sum(len(p.vertices) - 2 for p in ob.data.polygons)
+
+
+# ---------------------------------------------------------------------------
+# skeleton
+# ---------------------------------------------------------------------------
+
+def make_armature(bones, name='Armature'):
+    """
+    bones: list of (name, parent, head, tail, roll_deg). Returns the armature object.
+    The object is named "Armature" so Unreal's FBX import drops it and the real
+    "root" bone becomes the skeleton's root, as on the Mannequin.
+    """
+    arm = bpy.data.armatures.new(name)
+    ao = bpy.data.objects.new(name, arm)
+    bpy.context.scene.collection.objects.link(ao)
+    bpy.context.view_layer.objects.active = ao
+    bpy.ops.object.mode_set(mode='EDIT')
+    for bname, parent, head, tail, roll in bones:
+        eb = arm.edit_bones.new(bname)
+        eb.head = head
+        eb.tail = tail
+        eb.roll = math.radians(roll)
+        if parent:
+            eb.parent = arm.edit_bones[parent]
+            eb.use_connect = False
+    bpy.ops.object.mode_set(mode='OBJECT')
+    return ao
+
+
+def mirror_bones(bones):
+    """Add the _r copy of every _l bone (mirrored across X, roll negated)."""
+    out = list(bones)
+    for bname, parent, h, t, roll in bones:
+        if bname.endswith('_l'):
+            p = parent[:-2] + '_r' if parent and parent.endswith('_l') else parent
+            out.append((bname[:-2] + '_r', p, (-h[0], h[1], h[2]), (-t[0], t[1], t[2]), -roll))
+    return out
+
+
+def bind(mesh_obs, ao):
+    for ob in mesh_obs:
+        ob.parent = ao
+        m = ob.modifiers.new('Armature', 'ARMATURE')
+        m.object = ao
+
+
+def eval_coords(ob):
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = ob.evaluated_get(dg)
+    me = ev.to_mesh()
+    co = [v.co.copy() for v in me.vertices]
+    ev.to_mesh_clear()
+    return co
+
+
+def pose_rotate(ao, bone, axis, angle_deg):
+    """Rotate a pose bone about an armature-space axis through its head (relative to its current pose)."""
+    bpy.context.view_layer.update()
+    pb = ao.pose.bones[bone]
+    pb.rotation_mode = 'QUATERNION'
+    M = pb.matrix.copy()
+    h = M.to_translation()
+    R = Matrix.Rotation(math.radians(angle_deg), 4, Vector(axis))
+    pb.matrix = Matrix.Translation(h) @ R @ Matrix.Translation(-h) @ M
+    bpy.context.view_layer.update()
+
+
+def rebind_rest(ao, mesh_obs, rotations):
+    """
+    Make a new rest pose: pose the bones (rotations: list of (bone, axis, deg)), bake the
+    deformation into the meshes, then move the bones' rest to the pose. Used to turn the
+    authored pose (arms hanging as the character stands) into the Mannequin-like A-pose
+    rest, so the authored shape is what the idle animation shows.
+    """
+    for pb in ao.pose.bones:
+        pb.rotation_mode = 'QUATERNION'
+        pb.rotation_quaternion = (1, 0, 0, 0)
+        pb.location = (0, 0, 0)
+    for bone, axis, deg in rotations:
+        pose_rotate(ao, bone, axis, deg)
+    bpy.context.view_layer.update()
+    for ob in mesh_obs:
+        co = eval_coords(ob)
+        for v, c in zip(ob.data.vertices, co):
+            v.co = c
+        ob.data.update()
+    mats = {pb.name: pb.matrix.copy() for pb in ao.pose.bones}
+    bpy.context.view_layer.objects.active = ao
+    bpy.ops.object.mode_set(mode='EDIT')
+    for eb in ao.data.edit_bones:
+        eb.matrix = mats[eb.name]
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for pb in ao.pose.bones:
+        pb.rotation_quaternion = (1, 0, 0, 0)
+        pb.location = (0, 0, 0)
+    bpy.context.view_layer.update()
+
+
+# ---------------------------------------------------------------------------
+# animation
+# ---------------------------------------------------------------------------
+
+def plant_feet(ao, targets, sides=('l', 'r'), iters=3):
+    """
+    Keep the ankles where they stand at rest while the pelvis sways: swing each thigh
+    about the forward axis (Y) until the ankle's x is back on its target, then
+    counter-roll the foot so the sole stays flat. targets: side -> rest ankle (Vector).
+    """
+    for sd in sides:
+        total = 0.0
+        for _ in range(iters):
+            bpy.context.view_layer.update()
+            th = ao.pose.bones['thigh_' + sd]
+            ank = ao.pose.bones['calf_' + sd].tail
+            h = th.head
+            v = ank - h
+            if abs(v.z) < 1e-6:
+                break
+            a = (targets[sd].x - ank.x) / v.z
+            # rotation about +Y: x' = x cos a + z sin a, so dx ~ z * a
+            pose_rotate(ao, 'thigh_' + sd, (0, 1, 0), math.degrees(a))
+            total += a
+        pose_rotate(ao, 'foot_' + sd, (0, 1, 0), -math.degrees(total))
+
+
+def key_idle(ao, action_name, seconds, fps, pose_fn, step=2, post=None, skip=()):
+    """
+    Key an idle clip: pose_fn(t) returns a list of (bone, axis, deg) rotations (applied
+    in order, armature-space axes through each bone's head, so list parents first)
+    and a dict of bone -> armature-space translation. Keys every `step` frames,
+    quaternions on all deform bones but `skip` (bones left free for the game to drive)
+    so the clip loops cleanly.
+    """
+    sc = bpy.context.scene
+    sc.render.fps = fps
+    frames = int(round(seconds * fps))
+    sc.frame_start = 0
+    sc.frame_end = frames
+    ao.animation_data_create()
+    act = bpy.data.actions.new(action_name)
+    act.use_fake_user = True
+    ao.animation_data.action = act
+    for f in list(range(0, frames, step)) + [frames]:
+        t = f / fps
+        for pb in ao.pose.bones:
+            pb.rotation_mode = 'QUATERNION'
+            pb.rotation_quaternion = (1, 0, 0, 0)
+            pb.location = (0, 0, 0)
+        rots, locs = pose_fn(t % seconds if f < frames else 0.0)
+        bpy.context.view_layer.update()
+        for bone, off in locs.items():
+            pb = ao.pose.bones[bone]
+            M = pb.matrix.copy()
+            M.translation = M.translation + Vector(off)
+            pb.matrix = M
+            bpy.context.view_layer.update()
+        for bone, axis, deg in rots:
+            pose_rotate(ao, bone, axis, deg)
+        if post:
+            post(ao, t)
+        for pb in ao.pose.bones:
+            if pb.name in skip:
+                continue
+            pb.keyframe_insert('rotation_quaternion', frame=f)
+            if pb.name in ('pelvis', 'root'):
+                pb.keyframe_insert('location', frame=f)
+    # linear-ish: keys are dense, keep Blender's default bezier (smooth through samples)
+    for pb in ao.pose.bones:
+        pb.rotation_quaternion = (1, 0, 0, 0)
+        pb.location = (0, 0, 0)
+    sc.frame_set(0)
+    return act
+
+
+def bone_head_world(ao, bone):
+    bpy.context.view_layer.update()
+    return (ao.matrix_world @ ao.pose.bones[bone].head).copy()
+
+
+# ---------------------------------------------------------------------------
+# baking
+# ---------------------------------------------------------------------------
+
+def bake_ao_vertex_colors(ob, others=(), samples=64, distance=0.35, floor=True, strength=1.0, tint=(1.0, 1.0, 1.0), lift=0.0):
+    """
+    Ambient occlusion into a byte corner colour attribute "Col" (used by both the web
+    build, as COLOR_0, and Unreal, as vertex colour). A floor plane is added for the bake
+    so feet and hems darken toward the ground. lift raises the darkest value.
+    """
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.device = 'CPU'
+    sc.cycles.samples = samples
+    sc.world = sc.world or bpy.data.worlds.new('World')
+    sc.world.light_settings.distance = distance
+    plane = None
+    if floor:
+        bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, -0.001))
+        plane = bpy.context.active_object
+    me = ob.data
+    ca = me.color_attributes.get('Col') or me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
+    me.color_attributes.active_color = ca
+    me.attributes.active_color = ca
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    sc.render.bake.target = 'VERTEX_COLORS'
+    bpy.ops.object.bake(type='AO')
+    # strength / lift / tint
+    for d in ca.data:
+        c = d.color
+        a = c[0]
+        a = 1 - (1 - a) * strength
+        a = lift + (1 - lift) * a
+        d.color = (a * tint[0], a * tint[1], a * tint[2], 1.0)
+    if plane:
+        bpy.data.objects.remove(plane, do_unlink=True)
+    return ca
+
+
+def multiply_vertex_colors(ob, fn):
+    """fn(co, normal) -> factor; multiplies the "Col" attribute per corner."""
+    me = ob.data
+    ca = me.color_attributes['Col']
+    for p in me.polygons:
+        for li in p.loop_indices:
+            vi = me.loops[li].vertex_index
+            f = fn(me.vertices[vi].co, me.vertices[vi].normal)
+            c = ca.data[li].color
+            ca.data[li].color = (c[0] * f, c[1] * f, c[2] * f, 1.0)
+
+
+# ---------------------------------------------------------------------------
+# texture painting (numpy, rows bottom-up like Blender's pixels)
+# ---------------------------------------------------------------------------
+
+class Painter:
+    def __init__(self, size=ATLAS, seed=1):
+        self.n = size
+        self.img = np.zeros((size, size, 3), np.float32)
+        self.rng = np.random.default_rng(seed)
+
+    def hex(self, h):
+        h = h.lstrip('#')
+        return np.array([int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)], np.float32)
+
+    def region(self, r):
+        x0, y0, x1, y1 = r
+        return self.img[y0:y1, x0:x1]
+
+    def fill(self, r, col):
+        self.region(r)[:] = self.hex(col) if isinstance(col, str) else col
+
+    def gradient_v(self, r, top, bottom):
+        reg = self.region(r)
+        h = reg.shape[0]
+        t = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]
+        reg[:] = self.hex(bottom) * (1 - t) + self.hex(top) * t
+
+    def value_noise(self, w, h, cell, wrap_x=True):
+        gx = max(1, int(math.ceil(w / cell))) + 1
+        gy = max(1, int(math.ceil(h / cell))) + 1
+        g = self.rng.random((gy, gx)).astype(np.float32)
+        if wrap_x:
+            g[:, -1] = g[:, 0]
+        ys = np.arange(h) / cell
+        xs = np.arange(w) / cell
+        y0 = np.floor(ys).astype(int)
+        x0 = np.floor(xs).astype(int)
+        fy = (ys - y0)[:, None]
+        fx = (xs - x0)[None, :]
+        fy = fy * fy * (3 - 2 * fy)
+        fx = fx * fx * (3 - 2 * fx)
+        a = g[y0][:, x0]
+        b = g[y0][:, x0 + 1]
+        c = g[y0 + 1][:, x0]
+        d = g[y0 + 1][:, x0 + 1]
+        return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
+
+    def noise(self, r, cell, amp, wrap_x=True):
+        """Multiply by (1 + amp * (noise - 0.5) * 2)."""
+        reg = self.region(r)
+        h, w = reg.shape[:2]
+        nz = self.value_noise(w, h, cell, wrap_x)
+        reg *= (1 + amp * (nz - 0.5) * 2)[:, :, None]
+
+    def speckle(self, r, amount, amp):
+        reg = self.region(r)
+        h, w = reg.shape[:2]
+        m = self.rng.random((h, w)) < amount
+        f = 1 + amp * (self.rng.random((h, w)) - 0.5) * 2
+        reg *= np.where(m, f, 1.0)[:, :, None]
+
+    def vstreaks(self, r, amp, width=1, density=0.5, taper=True):
+        """Vertical fold streaks (cloth hanging): random columns darker/lighter, fading at the top."""
+        reg = self.region(r)
+        h, w = reg.shape[:2]
+        col = np.ones(w, np.float32)
+        x = 0
+        while x < w:
+            if self.rng.random() < density:
+                f = 1 + amp * (self.rng.random() - 0.6) * 2
+                col[x:x + width] *= f
+            x += width
+        prof = np.ones(h, np.float32)
+        if taper:
+            prof = np.linspace(1.0, 0.35, h, dtype=np.float32)
+        reg *= (1 + (col[None, :] - 1) * prof[:, None])[:, :, None]
+
+    def hline(self, r, y, f, thick=1, x0=0, x1=None):
+        reg = self.region(r)
+        x1 = reg.shape[1] if x1 is None else x1
+        reg[y:y + thick, x0:x1] *= f
+
+    def vline(self, r, x, f, thick=1, y0=0, y1=None):
+        reg = self.region(r)
+        y1 = reg.shape[0] if y1 is None else y1
+        reg[y0:y1, x:x + thick] *= f
+
+    def rect_mul(self, r, x0, y0, x1, y1, f):
+        self.region(r)[y0:y1, x0:x1] *= f
+
+    def rect_set(self, r, x0, y0, x1, y1, col):
+        self.region(r)[y0:y1, x0:x1] = self.hex(col) if isinstance(col, str) else col
+
+    def blob(self, r, cx, cy, rx, ry, f, soft=0.5, col=None):
+        """Elliptical stain: multiply by f (or blend toward col), soft edge."""
+        reg = self.region(r)
+        h, w = reg.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        d = np.sqrt(((xx - cx) / max(rx, 0.5)) ** 2 + ((yy - cy) / max(ry, 0.5)) ** 2)
+        k = np.clip((1 - d) / max(soft, 1e-3), 0, 1)
+        if col is None:
+            reg *= (1 + (f - 1) * k)[:, :, None]
+        else:
+            c = self.hex(col)
+            reg[:] = reg * (1 - (k * f)[:, :, None]) + c * (k * f)[:, :, None]
+
+    def drip(self, r, x, y, length, f):
+        reg = self.region(r)
+        for i in range(length):
+            yy = y - i
+            if 0 <= yy < reg.shape[0] and 0 <= x < reg.shape[1]:
+                reg[yy, x] *= 1 + (f - 1) * (1 - i / length)
+
+    def posterize(self, levels=32):
+        self.img = np.round(np.clip(self.img, 0, 1) * (levels - 1)) / (levels - 1)
+
+    def save(self, path, name):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        n = self.n
+        img = bpy.data.images.new(name, n, n, alpha=False)
+        rgba = np.ones((n, n, 4), np.float32)
+        rgba[:, :, :3] = np.clip(self.img, 0, 1)
+        img.pixels.foreach_set(rgba.ravel())
+        img.filepath_raw = path
+        img.file_format = 'PNG'
+        img.save()
+        return img
+
+
+# ---------------------------------------------------------------------------
+# materials and export
+# ---------------------------------------------------------------------------
+
+def make_material(name, image=None, color=(1, 1, 1, 1), emission=None):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = nt.nodes.get('Principled BSDF')
+    bsdf.inputs['Roughness'].default_value = 0.95
+    bsdf.inputs['Base Color'].default_value = color
+    if image is not None:
+        tex = nt.nodes.new('ShaderNodeTexImage')
+        tex.image = image
+        tex.interpolation = 'Closest'
+        nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
+    if emission is not None:
+        bsdf.inputs['Emission Color'].default_value = emission
+        bsdf.inputs['Emission Strength'].default_value = 1.0
+    return m
+
+
+def export_glb(path, objs):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    for o in bpy.context.view_layer.objects:
+        o.select_set(o in objs)
+    bpy.ops.export_scene.gltf(
+        filepath=path,
+        export_format='GLB',
+        use_selection=True,
+        export_yup=True,
+        export_apply=False,
+        export_texcoords=True,
+        export_normals=True,
+        export_vertex_color='ACTIVE',
+        export_attributes=True,
+        export_extras=True,
+        export_skins=True,
+        export_animations=True,
+        export_animation_mode='ACTIONS',
+        export_force_sampling=True,
+        export_frame_step=1,
+        export_def_bones=True,
+        export_image_format='AUTO',
+        export_materials='EXPORT',
+        export_morph=False,
+        export_tangents=False,
+    )
+
+
+def export_fbx_unreal(path, objs):
+    """Unreal preset: metres -> centimetres via unit scale, Z up / -Y forward, no leaf bones, deform bones only, nothing embedded."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    for o in bpy.context.view_layer.objects:
+        o.select_set(o in objs)
+    bpy.ops.export_scene.fbx(
+        filepath=path,
+        use_selection=True,
+        object_types={'ARMATURE', 'MESH'},
+        global_scale=1.0,
+        apply_unit_scale=True,
+        apply_scale_options='FBX_SCALE_ALL',
+        axis_forward='-Y',
+        axis_up='Z',
+        use_space_transform=True,
+        bake_space_transform=False,
+        mesh_smooth_type='FACE',
+        colors_type='SRGB',
+        use_tspace=False,
+        use_triangles=False,
+        use_custom_props=False,
+        add_leaf_bones=False,
+        primary_bone_axis='Y',
+        secondary_bone_axis='X',
+        use_armature_deform_only=True,
+        armature_nodetype='NULL',
+        bake_anim=True,
+        bake_anim_use_all_bones=True,
+        bake_anim_use_nla_strips=False,
+        bake_anim_use_all_actions=True,
+        bake_anim_force_startend_keying=True,
+        bake_anim_step=1.0,
+        bake_anim_simplify_factor=0.0,
+        path_mode='STRIP',
+        embed_textures=False,
+    )
+
+
+# ---------------------------------------------------------------------------
+# preview renders (320x240, flat-lit studio, for art/previews/)
+# ---------------------------------------------------------------------------
+
+def render_turnaround(target_z, height, out_prefix, dist=3.4, views=None, res=(320, 240)):
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.samples = 16
+    sc.render.resolution_x, sc.render.resolution_y = res
+    sc.render.resolution_percentage = 100
+    sc.render.film_transparent = False
+    sc.render.image_settings.file_format = 'PNG'
+    sc.world = sc.world or bpy.data.worlds.new('World')
+    sc.world.use_nodes = True
+    bg = sc.world.node_tree.nodes.get('Background')
+    bg.inputs[0].default_value = (0.05, 0.055, 0.06, 1)
+    bg.inputs[1].default_value = 1.0
+    cam_data = bpy.data.cameras.new('PreviewCam')
+    cam_data.lens = 50
+    cam = bpy.data.objects.new('PreviewCam', cam_data)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    key = bpy.data.lights.new('Key', 'AREA')
+    key.energy = 120
+    key.size = 2
+    ko = bpy.data.objects.new('Key', key)
+    sc.collection.objects.link(ko)
+    rim = bpy.data.lights.new('Rim', 'AREA')
+    rim.energy = 80
+    rim.color = (0.7, 0.9, 0.85)
+    ro = bpy.data.objects.new('Rim', rim)
+    sc.collection.objects.link(ro)
+    views = views or [('front', 0), ('threequarter', 35), ('side', 90), ('back', 180)]
+    out = []
+    for name, deg in views:
+        a = math.radians(deg)
+        # the character faces -Y: the front camera sits on -Y
+        d = Vector((math.sin(a), -math.cos(a), 0))
+        cam.location = Vector((0, 0, target_z)) + d * dist
+        cam.rotation_euler = (math.radians(90), 0, math.atan2(d.x, -d.y))
+        ko.location = cam.location + Vector((0.8, 0, 1.2)) + d.cross(UP) * 1.2
+        ko.rotation_euler = (Vector((0, 0, target_z)) - ko.location).to_track_quat('-Z', 'Y').to_euler()
+        ro.location = Vector((0, 0, target_z + 1.0)) - d * 2.0
+        ro.rotation_euler = (Vector((0, 0, target_z)) - ro.location).to_track_quat('-Z', 'Y').to_euler()
+        sc.render.filepath = f'{out_prefix}_{name}.png'
+        bpy.ops.render.render(write_still=True)
+        out.append(sc.render.filepath)
+    for o in (cam, ko, ro):
+        bpy.data.objects.remove(o, do_unlink=True)
+    return out
+
+
+def parse_args(argv):
+    """Arguments after "--" as a set of flags plus key=value pairs."""
+    if '--' in argv:
+        argv = argv[argv.index('--') + 1:]
+    else:
+        argv = []
+    flags = set()
+    kv = {}
+    for a in argv:
+        if '=' in a:
+            k, v = a.lstrip('-').split('=', 1)
+            kv[k] = v
+        else:
+            flags.add(a.lstrip('-'))
+    return flags, kv
