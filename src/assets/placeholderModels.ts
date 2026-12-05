@@ -150,7 +150,7 @@ export function glowTexture(): THREE.DataTexture {
 }
 
 /** How a glow decal falls off across its quad. */
-export type GlowFalloff = 'radial' | 'flat' | 'streak';
+export type GlowFalloff = 'radial' | 'flat' | 'streak' | 'halo' | 'capsule';
 
 /**
  * Same 4x4 Bayer matrix as the post pass (postShader bayer4), on gl_FragCoord: the scene
@@ -171,17 +171,37 @@ const GLOW_FRAG = /* glsl */ `
   gf = clamp((exp(-3.2 * gr * gr) - 0.0408) / 0.9592, 0.0, 1.0);
   #elif PS1_GLOW == 1
   gf = 1.0;
-  #else
+  #elif PS1_GLOW == 2
   // streak: bright along its length, falling off across it and toward both ends
   gf = clamp(1.0 - abs(gq.x), 0.0, 1.0) * clamp(1.4 - 1.4 * abs(gq.y), 0.0, 1.0);
+  #else
+  // halo (3): round; capsule (4): a round-ended bar along the quad's y, PS1_GLOW_ASPECT = h / w.
+  // A tight core over a long soft skirt that is gone by 80 % of the half-width, so the quad's
+  // edge is never reached and no outline (square, octagon) can show
+  #if PS1_GLOW == 4
+  vec2 gc = vec2(gq.x, max(abs(gq.y) * PS1_GLOW_ASPECT - (PS1_GLOW_ASPECT - 1.0), 0.0));
+  #else
+  vec2 gc = gq;
+  #endif
+  float gr = clamp(length(gc) / 0.8, 0.0, 1.0);
+  gf = (1.0 - gr) * (1.0 - gr) * (0.35 + 0.65 * exp(-7.0 * gr * gr));
   #endif
   vec2 gp = mod(floor(gl_FragCoord.xy), 4.0);
   float a = mod(gp.x, 2.0), b = mod(gp.y, 2.0);
   float c = floor(gp.x * 0.5), d = floor(gp.y * 0.5);
   float m = 4.0 * (2.0 * a * (1.0 - b) + 3.0 * (1.0 - a) * b + a * b) + (2.0 * c * (1.0 - d) + 3.0 * (1.0 - c) * d + c * d);
+  #if PS1_GLOW >= 3
+  // halos quantise in a perceptual (square-root) space, sixteen levels: in linear light
+  // a halo's first step over black is the brightest jump the eye sees (it drew a hard
+  // stair-stepped ring); here the outermost level is ~2 % of a 1/8 step and the rim
+  // dissolves into scattered dark-orange pixels
+  float gs = floor(sqrt(gf) * 16.0 + (m + 0.5) / 16.0) / 16.0;
+  gf = gs * gs;
+  #else
   // eight levels, ordered-dithered between them: no contour rings, no airbrush; the
   // last step thins out to scattered pixels, so a pool's edge is dither, never a line
   gf = floor(gf * 8.0 + (m + 0.5) / 16.0) / 8.0;
+  #endif
   totalEmissiveRadiance *= gf;
   #ifdef USE_COLOR
   // per-quad brightness for merged decals (vertex colours): one draw call, many levels
@@ -193,11 +213,12 @@ const GLOW_FRAG = /* glsl */ `
 
 /**
  * Additive, unlit light spill (a halo around a screen, a pool on the floor): a smooth
- * falloff (radial pool, flat sliver or streak) quantised to eight levels with the
+ * falloff (radial pool, flat sliver, streak, round `halo` or `capsule` of `aspect` = h / w
+ * for a strip light) quantised to eight levels (halos: sixteen, perceptual) with the
  * post pass's 4x4 Bayer dither between them, tinted by `color`. If `flicker`, its
  * opacity follows the shared static so it crawls in time with the screens.
  */
-export function createGlowMaterial(color: THREE.ColorRepresentation, opacity: number, flicker = true, falloff: GlowFalloff = 'radial'): THREE.MeshLambertMaterial {
+export function createGlowMaterial(color: THREE.ColorRepresentation, opacity: number, flicker = true, falloff: GlowFalloff = 'radial', aspect = 1): THREE.MeshLambertMaterial {
   const m = createPS1Material({ color: '#000000', emissive: color, transparent: true, opacity });
   m.emissiveMap = glowTexture();
   m.blending = THREE.AdditiveBlending;
@@ -209,7 +230,8 @@ export function createGlowMaterial(color: THREE.ColorRepresentation, opacity: nu
   m.polygonOffsetFactor = -4;
   m.polygonOffsetUnits = -4;
   m.fog = true;
-  m.defines = { ...(m.defines ?? {}), PS1_GLOW: falloff === 'radial' ? 0 : falloff === 'flat' ? 1 : 2 };
+  m.defines = { ...(m.defines ?? {}), PS1_GLOW: { radial: 0, flat: 1, streak: 2, halo: 3, capsule: 4 }[falloff] };
+  if (falloff === 'capsule') m.defines.PS1_GLOW_ASPECT = Math.max(1, aspect).toFixed(3);
   const base = m.onBeforeCompile;
   m.onBeforeCompile = (shader, renderer) => {
     base.call(m, shader, renderer);

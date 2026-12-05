@@ -205,6 +205,31 @@
         "color": "#6a6252"
       }
     },
+    "model.fixture.pendant": {
+      "type": "model",
+      "src": "models/props/SM_PendantBulb.glb",
+      "placeholder": { "shape": "box", "size": [0.4, 0.36, 0.4], "color": "#2e3a30" }
+    },
+    "model.fixture.batten": {
+      "type": "model",
+      "src": "models/props/SM_FluorescentBatten.glb",
+      "placeholder": { "shape": "box", "size": [0.11, 0.18, 1.36], "color": "#a8a088" }
+    },
+    "model.fixture.batten_dead": {
+      "type": "model",
+      "src": "models/props/SM_FluorescentBatten_Dead.glb",
+      "placeholder": { "shape": "box", "size": [0.11, 0.13, 1.36], "color": "#8e8c82" }
+    },
+    "model.fixture.emergency": {
+      "type": "model",
+      "src": "models/props/SM_EmergencyLamp.glb",
+      "placeholder": { "shape": "box", "size": [0.24, 0.14, 0.12], "color": "#6e7068" }
+    },
+    "model.fixture.candle": {
+      "type": "model",
+      "src": "models/props/SM_CandleStub.glb",
+      "placeholder": { "shape": "box", "size": [0.05, 0.1, 0.05], "color": "#d8ccac" }
+    },
     "model.prop.mattress": {
       "type": "model",
       "src": "models/props/SM_Mattress.glb",
@@ -486,7 +511,7 @@
     },
     "ui.logo": {
       "type": "image",
-      "src": null,
+      "src": "ui/T_Logo_DistortedLight.png",
       "placeholder": {
         "text": "DISTORTED LIGHT"
       }

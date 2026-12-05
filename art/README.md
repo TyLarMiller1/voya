@@ -47,6 +47,25 @@ collision boxes, Cycles AO baked to the `Col` vertex colour.
 <blender python> art/props/build_basement_props.py
 ```
 
+`props/build_light_fixtures.py` (same toolkit, ~1 s) builds the practical lights every scene
+hangs its light on: `SM_PendantBulb`, `SM_FluorescentBatten`, `SM_FluorescentBatten_Dead`,
+`SM_EmergencyLamp`, `SM_CandleStub` on the 128 px atlas `textures/T_LightFixtures_D.png`
+(`M_LightFixtures`, and `M_LightFixtures_Emit` for the glowing parts). Mesh names the game relies
+on: `emit_<part>` (the bulb glass, diffuser, lens: drawn as an unlit, unsnapped emissive by the
+runtime, its own material slot in Unreal) and `SOCKET_Light` / `SOCKET_Flame` empties (where the
+light, halo or flame goes; Unreal static mesh sockets). Pivots at the mounting point (ceiling top
+centre, wall backplate centre, candle base). Light, halo and pool settings for Unreal:
+docs/UNREAL_HANDOFF.md "Practical lights".
+
+```
+<blender python> art/props/build_light_fixtures.py
+```
+
+`ui/build_logo.py` (plain Python + numpy) draws the title logotype `textures/T_Logo_DistortedLight.png`
+(240 x 64 at the game's pixel; copied to `public/assets/ui/`, assets.json `ui.logo`): hand-set
+letterforms as polygons on the pixel grid, static in the counters, a tracking tear through T/O and
+LIGHT on a maker's plate. `python3 art/ui/build_logo.py`.
+
 ## Conventions
 
 - **Units/axes:** metres, Z up, the character faces **-Y**, its left side (`*_l`) is +X,

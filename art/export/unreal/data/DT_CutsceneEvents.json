@@ -881,7 +881,7 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"Offset\":{\"X\":75,\"Y\":-30,\"Z\":210},\"reach\":1.6,\"power\":3,\"color\":\"#a8d8cc\",\"follow\":1}"
+    "Payload": "{\"Offset\":{\"X\":50,\"Y\":0,\"Z\":180},\"reach\":0.85,\"power\":1.6,\"color\":\"#a8d8cc\",\"follow\":1,\"tube\":0.35}"
   },
   {
     "Name": "test_corridor_0630_camera",
@@ -903,42 +903,42 @@
     "HasFrom": true,
     "From": {
       "Location": {
-        "X": 500,
-        "Y": 4,
-        "Z": 157
+        "X": 442,
+        "Y": 86,
+        "Z": 158
       },
       "Rotation": {
-        "Pitch": -2.2674,
-        "Yaw": -157.4965,
+        "Pitch": -6.5133,
+        "Yaw": -82.9374,
         "Roll": 0
       },
       "LookAt": {
-        "X": 430,
-        "Y": -25,
-        "Z": 154
+        "X": 456,
+        "Y": -27,
+        "Z": 145
       },
-      "FovH": 44.3556,
-      "FovV": 34
+      "FovH": 51.774,
+      "FovV": 40
     },
     "HasTo": true,
     "To": {
       "Location": {
-        "X": 494,
-        "Y": 3,
-        "Z": 157
+        "X": 447,
+        "Y": 83,
+        "Z": 158
       },
       "Rotation": {
-        "Pitch": -2.459,
-        "Yaw": -156.3706,
+        "Pitch": -6.7178,
+        "Yaw": -85.3226,
         "Roll": 0
       },
       "LookAt": {
-        "X": 430,
-        "Y": -25,
-        "Z": 154
+        "X": 456,
+        "Y": -27,
+        "Z": 145
       },
-      "FovH": 41.8464,
-      "FovV": 32
+      "FovH": 49.32,
+      "FovV": 38
     },
     "Location": {
       "X": 0,
@@ -1175,42 +1175,42 @@
     "HasFrom": true,
     "From": {
       "Location": {
-        "X": 520,
+        "X": 562,
         "Y": 2,
         "Z": 155
       },
       "Rotation": {
-        "Pitch": -2.3535,
-        "Yaw": 9.4623,
+        "Pitch": -7.0552,
+        "Yaw": 11.4212,
         "Roll": 0
       },
       "LookAt": {
         "X": 760,
         "Y": 42,
-        "Z": 145
+        "Z": 130
       },
-      "FovH": 39.3201,
-      "FovV": 30
+      "FovH": 63.742,
+      "FovV": 50
     },
     "HasTo": true,
     "To": {
       "Location": {
-        "X": 520,
-        "Y": 2,
+        "X": 548,
+        "Y": 4,
         "Z": 155
       },
       "Rotation": {
-        "Pitch": -2.3535,
-        "Yaw": 9.4623,
+        "Pitch": -6.621,
+        "Yaw": 10.1621,
         "Roll": 0
       },
       "LookAt": {
         "X": 760,
         "Y": 42,
-        "Z": 145
+        "Z": 130
       },
-      "FovH": 36.7775,
-      "FovV": 28
+      "FovH": 63.742,
+      "FovV": 50
     },
     "Location": {
       "X": 0,

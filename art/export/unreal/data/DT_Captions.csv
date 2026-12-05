@@ -3,7 +3,7 @@ sfx.hum.test,[A low electrical hum],3,ambience,True
 sfx.static.suit,[Static hisses],3,threat,True
 sfx.buzz.tube,[A fluorescent tube buzzes],3,ambience,True
 amb.rain.distant,"[Rain, somewhere overhead]",3,ambience,True
-sfx.siren.distant,"[A siren, far off]",3.5,info,False
+sfx.siren.distant,"[A siren, far off]",3.5,ambience,False
 sfx.static.crackle,[Static crackles],2,threat,True
 sfx.drip,[Water drips],2,ambience,True
 sfx.breath.winded,[Leah gasps for breath],2.5,info,False

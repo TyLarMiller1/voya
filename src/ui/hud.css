@@ -1170,17 +1170,43 @@ html:not(.pixel-font) #hud {
   animation: hud-blink 1s steps(1) infinite;
   display: inline-block;
 }
+/*
+ * The controls strip: one weight, one size. A solid plate behind it (the freeze-frame
+ * and the tracking band never cross the words), key names as cream key caps like the
+ * HUD prompt's [E], the action words in plain bone-dim type with no outline halo.
+ */
 #menu .controls {
-  color: var(--faint);
+  position: relative;
+  align-self: center;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+  color: #a39b8a;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  column-gap: calc(var(--u) * 8);
+  align-items: center;
+  column-gap: calc(var(--u) * 7);
+  row-gap: calc(var(--u) * 3);
+  padding: calc(var(--u) * 3) calc(var(--u) * 6);
+  background: #08080a;
+  box-shadow: 0 0 0 var(--u) #1c1b19;
+  text-shadow: none;
+}
+#menu .controls > span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 3);
 }
 #menu .controls b {
   font-weight: normal;
-  color: var(--dim);
-  margin-right: calc(var(--u) * 3);
+  min-width: calc(var(--u) * 7);
+  padding: calc(var(--u) * 1) calc(var(--u) * 2) 0;
+  text-align: center;
+  color: #111;
+  background: #cfc6b2;
+  box-shadow: 0 var(--u) 0 0 var(--faint);
 }
 
 /* ---- screen effects over the DOM: grain, scanlines, tracking band, vignette ---- */
@@ -1256,7 +1282,8 @@ html:not(.pixel-font) #hud {
  * dim snow, and the menus' own overlays (.fx grain at 24 Hz, scanlines,
  * vignette: --u is --g here). No smooth gradient anywhere.
  */
-#boot.failed {
+#boot.failed,
+#boot.loading {
   --g: 2px; /* one HUD pixel (main.ts fitBootCard) */
   --gs: 1px; /* the small hint's font pixel (half of --g, whole pixels) */
   --u: var(--g);
@@ -1286,11 +1313,13 @@ html:not(.pixel-font) #hud {
   /* the HUD's hard 1-pixel outline */
   text-shadow: var(--g) 0 0 #000, calc(var(--g) * -1) 0 0 #000, 0 var(--g) 0 #000, 0 calc(var(--g) * -1) 0 #000, var(--g) var(--g) 0 #000;
 }
-#boot.failed > div:not(.fx) {
+#boot.failed > div:not(.fx),
+#boot.loading > div:not(.fx) {
   position: relative;
   z-index: 1;
 }
-#boot.failed .osd {
+#boot.failed .osd,
+#boot.loading .osd {
   position: absolute;
   top: calc(var(--vy) + var(--g) * 10);
   left: calc(var(--vx) + var(--g) * 12);
@@ -1298,12 +1327,27 @@ html:not(.pixel-font) #hud {
   letter-spacing: var(--g);
   animation: hud-blink 1s steps(1) infinite;
 }
-#boot.failed > div.osd {
+#boot.failed > div.osd,
+#boot.loading > div.osd {
   position: absolute;
 }
-#boot.failed .brand {
+#boot.failed .brand,
+#boot.loading .brand {
   color: var(--faint);
   letter-spacing: calc(var(--g) * 4);
+}
+/* LOADING: the counter top right stands still (the tape has not started) */
+#boot.loading > div.osd-tr {
+  left: auto;
+  right: calc(var(--vx) + var(--g) * 12);
+  animation: none;
+}
+#boot.loading .brand {
+  letter-spacing: calc(var(--g) * 6);
+  padding-left: calc(var(--g) * 6);
+}
+#boot.loading[hidden] {
+  display: none;
 }
 #boot.failed .title {
   color: var(--amber);
@@ -1337,6 +1381,7 @@ html:not(.pixel-font) #hud {
   94% { transform: none; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
+  #boot.loading *,
   #boot.failed * {
     animation: none !important;
   }
@@ -1451,6 +1496,15 @@ html:not(.pixel-font) #hud {
 @keyframes band-roll {
   from { transform: translateY(0); }
   to { transform: translateY(calc(var(--u) * 300)); }
+}
+/* on the pause card the tracking band rolls out above the controls strip, never through it */
+#menu .pause .fx.band {
+  animation-name: band-roll-pause;
+}
+@keyframes band-roll-pause {
+  0% { transform: translateY(0); opacity: 1; }
+  92% { transform: translateY(calc(var(--u) * 226)); opacity: 1; }
+  100% { transform: translateY(calc(var(--u) * 232)); opacity: 0; }
 }
 @keyframes pausebar {
   0% { transform: translateY(0); }
