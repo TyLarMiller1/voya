@@ -914,7 +914,7 @@
   {
     "Name": "end",
     "Title": "Thanks for Playing",
-    "Module": "",
+    "Module": "endCard",
     "Order": 18,
     "Next": "",
     "Objective": "",

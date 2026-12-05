@@ -564,7 +564,7 @@ export default class OkoyeShop extends BaseScene {
     this.benchCam = false;
     const played = await ctx.cutscenes.play('1_2_dusk');
     if (!this.alive || !played) return;
-    void this.requestScene(ctx.scenes.nextInOrder(this.id) ?? 'end', { fadeOut: 0 });
+    void this.advance({ fadeOut: 0 });
   }
 
   /** The bench suit switches itself on: a hush, then the burst on a cut to it. False if the scene ended. */
