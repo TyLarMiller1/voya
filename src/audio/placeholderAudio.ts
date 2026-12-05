@@ -1,4 +1,4 @@
-import type { AudioPlaceholder, Surface } from '../data/schema';
+import type { AudioPlaceholder, AudioSynthName, Surface } from '../data/schema';
 
 /**
  * Generated stand-in sounds.
@@ -70,6 +70,16 @@ function polyBlep(t: number, dt: number): number {
  */
 export async function makePlaceholderBuffer(ctx: BaseAudioContext, p: AudioPlaceholder | undefined, loop = false): Promise<AudioBuffer | null> {
   if (!p || p.kind === 'silence') return null;
+  if (p.kind === 'synth') {
+    const data = p.synth ? synthNamed(p.synth, ctx.sampleRate) : null;
+    if (!data) {
+      console.warn(`[audio] unknown placeholder synth "${String(p.synth)}": silence`);
+      return null;
+    }
+    const b = ctx.createBuffer(1, data.length, ctx.sampleRate);
+    b.copyToChannel(data, 0);
+    return b;
+  }
   const x = p as AudioPlaceholder & PlaceholderExtras;
   const sr = ctx.sampleRate;
   const duration = Math.max(0.02, p.duration ?? 0.3);
@@ -260,6 +270,265 @@ function normalise(out: Float32Array<ArrayBuffer>, peak: number): Float32Array<A
 const vary = (r: () => number, v: number, spread: number): number => v * (1 + (r() * 2 - 1) * spread);
 
 // ---------------------------------------------------------------------------
+// named placeholders (assets.json: { "kind": "synth", "synth": "<name>" })
+// ---------------------------------------------------------------------------
+
+/** Max RMS over any `win`-second window (pure helper; the scare's level test uses it). */
+export function maxWindowRms(x: Float32Array, sr: number, win = 0.005): number {
+  const w = Math.max(1, Math.round(sr * win));
+  let acc = 0;
+  let best = 0;
+  for (let i = 0; i < x.length; i++) {
+    acc += x[i] * x[i];
+    if (i >= w) acc -= x[i - w] * x[i - w];
+    if (i >= w - 1) best = Math.max(best, acc);
+  }
+  return Math.sqrt(Math.max(0, best) / w);
+}
+
+/**
+ * Level targets of the named placeholders, linear, on the rendered buffer
+ * (unit-tested). Played at volume 1 on their bus at the default effects volume (0.9):
+ *  - scare: 5 ms RMS -3 dBFS in the buffer, ~-4.5 at the output through { scare: true }
+ *    (the -3 dBFS limiter and the -1 dBFS safety clipper shave the top): 6 dB and
+ *    more over anything in play (a run past the figure: ~-13 dBFS over 5 ms).
+ *  - phoneRing: 300 ms RMS of a ring burst -19 dBFS in the buffer, ~-20 dBFS short-term
+ *    in play with its room send: about a walking step's loudness, under a run.
+ *  - phoneClick: peaks -16 dBFS (a handset lifted near her: softer than a step).
+ *  - lineHiss (amb.phone.line): -31 dBFS RMS in the buffer; DialogueSystem plays it at
+ *    volume 0.07 through the phone chain (~+10 dB): ~-44 dBFS, a floor under the caller.
+ */
+export const SYNTH_LEVELS = {
+  scareRms5: 10 ** (-3 / 20),
+  ringRms400: 10 ** (-19 / 20),
+  /** amb.phone.line is played at volume 0.07 through the phone chain (~+10 dB): ~-44 dBFS in play. */
+  clickPeak: 10 ** (-16 / 20),
+  hissRms: 10 ** (-31 / 20),
+} as const;
+
+/** Render a named placeholder (one channel). Deterministic per name (seeded). */
+export function synthNamed(name: AudioSynthName | string, sr: number): Float32Array<ArrayBuffer> | null {
+  switch (name) {
+    case 'scare':
+      return synthScare(sr, 0x5ca7e);
+    case 'phoneRing':
+      return synthPhoneRing(sr, 0xb311);
+    case 'phoneClick':
+      return synthPhoneClick(sr, 0xc11c);
+    case 'lineHiss':
+      return synthLineHiss(sr, 0x4155);
+    default:
+      return null;
+  }
+}
+
+/** Scale so that the max RMS over `win` s is `target` (and the peak never passes `ceil`). */
+function levelTo(x: Float32Array<ArrayBuffer>, sr: number, win: number, target: number, ceil = 0.98): Float32Array<ArrayBuffer> {
+  const r = maxWindowRms(x, sr, win);
+  let k = r > 0 ? target / r : 1;
+  let m = 0;
+  for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i]));
+  if (m * k > ceil) k = ceil / m;
+  for (let i = 0; i < x.length; i++) x[i] *= k;
+  return x;
+}
+
+/**
+ * The jump scare: a wall of TV static that slams in with a low body hit and a
+ * dissonant electrical screech (two square-ish tones a semitone apart, bending
+ * up), all driven into a soft clip so it is dense (crest ~3 dB, not a thin
+ * spike): full for ~0.2 s, then it breaks up and tears away over a second. 1.6 s.
+ */
+function synthScare(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const len = Math.ceil(sr * 1.6);
+  const out = new Float32Array(len);
+  const hp = new Biquad('highpass', sr, 260, 0.7);
+  const lp = new Biquad('lowpass', sr, 8500, 0.7);
+  const crunch = new Biquad('bandpass', sr, 2600, 0.9);
+  const scrA = new Biquad('bandpass', sr, 1500, 4);
+  const scrB = new Biquad('bandpass', sr, 1590, 4);
+  let phA = 0;
+  let phB = 0;
+  let phLow = 0;
+  let hold = 0;
+  let gateOn = 1;
+  const sq = (ph: number): number => Math.tanh(4 * Math.sin(2 * Math.PI * ph));
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    // static: full-band hash plus a crunchy band, breaking up in short random bursts after the hit
+    if (--hold <= 0) {
+      hold = Math.floor(sr * (0.006 + r() * 0.03));
+      gateOn = r() < 0.6 ? 1 : 0.35;
+    }
+    const n = r() * 2 - 1;
+    const gate = t < 0.22 ? 1 : gateOn;
+    const stat = (lp.run(hp.run(n)) * 1.1 + crunch.run(n) * 1.6) * gate;
+    const statEnv = t < 0.002 ? t / 0.002 : t < 0.2 ? 1 : Math.exp(-(t - 0.2) / 0.42);
+    // low hit: 52 -> 34 Hz, felt more than heard
+    phLow += (2 * Math.PI * (34 + 18 * Math.exp(-t / 0.12))) / sr;
+    const low = Math.sin(phLow) * (t < 0.003 ? t / 0.003 : Math.exp(-(t - 0.003) / 0.32)) * 1.3;
+    // screech: two detuned square-ish tones bending up, rising in then dying
+    const bend = 1 + 0.06 * Math.min(1, t / 0.9);
+    phA += (1480 * bend) / sr;
+    phB += (1568 * bend) / sr;
+    const scrEnv = Math.min(1, t / 0.06) * Math.exp(-Math.max(0, t - 0.25) / 0.5);
+    const scr = (scrA.run(sq(phA)) + scrB.run(sq(phB))) * 2.2 * scrEnv;
+    out[i] = stat * statEnv + low + scr;
+  }
+  // drive into a soft clip: dense, no thin spikes; then level by its loudest 5 ms
+  let m = 0;
+  for (let i = 0; i < len; i++) m = Math.max(m, Math.abs(out[i]));
+  const drive = 3 / Math.max(1e-6, m);
+  for (let i = 0; i < len; i++) out[i] = Math.tanh(out[i] * drive);
+  const f = Math.floor(sr * 0.02);
+  for (let i = 0; i < f; i++) out[len - 1 - i] *= i / f;
+  return levelTo(out, sr, 0.005, SYNTH_LEVELS.scareRms5, 0.95);
+}
+
+/** Two-pole resonator (a decaying sine): an old telephone's bell gongs are a few of these, struck by the clapper. */
+class Resonator {
+  private y1 = 0;
+  private y2 = 0;
+  private a1: number;
+  private a2: number;
+  constructor(f: number, tau: number, sr: number) {
+    const rr = Math.exp(-1 / (tau * sr));
+    this.a1 = 2 * rr * Math.cos((2 * Math.PI * f) / sr);
+    this.a2 = -rr * rr;
+  }
+  run(x: number): number {
+    const y = x + this.a1 * this.y1 + this.a2 * this.y2;
+    this.y2 = this.y1;
+    this.y1 = y;
+    return y;
+  }
+}
+
+/**
+ * One phoneRing buffer: a single ring burst (DialogueSystem plays one per even
+ * step of phoneCall.ring.pattern, [0.4, 0.2, 0.4, 2.0] by default: the classic
+ * double ring, and stops it at the step's end). The clapper strikes for
+ * RING_STRIKES s; the gongs ring down inside RING_BURST, so the stop never cuts a full bell.
+ */
+export const RING_BURST = 0.4;
+const RING_STRIKES = 0.33;
+
+/**
+ * One ring burst of an old electromechanical phone: the clapper hammers two bell
+ * gongs (tuned apart, a few inharmonic partials each) 20 times a second, then
+ * the gongs ring down (RING_BURST s in all, faded over its last 20 ms).
+ */
+function synthPhoneRing(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const len = Math.ceil(sr * RING_BURST);
+  const out = new Float32Array(len);
+  const partials: Array<[number, number, number]> = [
+    // [ratio, level, decay tau s]: short enough that the 0.2 s gap is heard (the gongs fall ~15 dB in it)
+    [1, 1, 0.12],
+    [2.32, 0.5, 0.08],
+    [4.25, 0.28, 0.05],
+    [6.63, 0.14, 0.03],
+  ];
+  const gongs = [1065, 1255].map((f0) => partials.map(([k, a, tau]) => ({ res: new Resonator(f0 * k * (1 + (r() * 2 - 1) * 0.004), tau, sr), a })));
+  const rattle = new Biquad('bandpass', sr, 3800, 1.2);
+  const body = new Biquad('highpass', sr, 450, 0.7);
+  const top = new Biquad('lowpass', sr, 6500, 0.7);
+  const on = (t: number): boolean => t < RING_STRIKES;
+  const strikeEvery = sr / 40; // a 20 Hz clapper between two gongs: 40 strikes a second
+  let next = 0;
+  let which = 0;
+  let rattleEnv = 0;
+  const rattleFall = Math.exp(-1 / (0.012 * sr));
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    let gongIn = -1;
+    if (i >= next) {
+      next += strikeEvery * (1 + (r() * 2 - 1) * 0.04);
+      if (on(t)) {
+        gongIn = which;
+        which ^= 1;
+        rattleEnv = 1;
+      }
+    }
+    let s = 0;
+    for (let g = 0; g < 2; g++) {
+      // a strike: a short impulse, a hair uneven (a real clapper is never metronomic)
+      const hit = g === gongIn ? 0.02 * (0.85 + r() * 0.3) : 0;
+      for (const p of gongs[g]) s += p.res.run(hit) * p.a;
+    }
+    rattleEnv *= rattleFall;
+    // after the last strike the ring dies quickly (the gongs are small and the clapper rests against one)
+    const fall = t < RING_STRIKES ? 1 : Math.exp(-(t - RING_STRIKES) / 0.025);
+    out[i] = top.run(body.run(s + rattle.run(r() * 2 - 1) * rattleEnv * 0.15)) * fall;
+  }
+  const f = Math.floor(sr * 0.02);
+  for (let i = 0; i < f; i++) out[len - 1 - i] *= i / f;
+  return levelTo(out, sr, 0.3, SYNTH_LEVELS.ringRms400);
+}
+
+/**
+ * Picking up an old handset: the plastic clack of the receiver leaving the cradle,
+ * then the hook switch springing up (a smaller click with a little metal ring) and
+ * a faint rub of the handset in her hand. 0.3 s.
+ */
+function synthPhoneClick(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const len = Math.ceil(sr * 0.3);
+  const out = new Float32Array(len);
+  const clack = new Biquad('bandpass', sr, 2100, 1.4);
+  const knock = new Biquad('bandpass', sr, 700, 1.6);
+  const tick = new Biquad('bandpass', sr, 4200, 2);
+  const ring = new Resonator(2850, 0.018, sr);
+  const rub = new Biquad('bandpass', sr, 1200, 0.6);
+  const t2 = 0.07 + r() * 0.02;
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    const n = r() * 2 - 1;
+    let s = clack.run(n) * env(t, 0.0004, 0.006) * 1.2;
+    s += knock.run(n) * env(t, 0.0008, 0.012) * 0.9;
+    s += tick.run(n) * env(t - t2, 0.0002, 0.003) * 0.8;
+    s += ring.run(t >= t2 && t < t2 + 0.0005 ? n * 0.05 : 0) * 0.6;
+    s += rub.run(n) * env(t - 0.02, 0.03, 0.07) * 0.06;
+    out[i] = s;
+  }
+  return normalise(out, SYNTH_LEVELS.clickPeak);
+}
+
+/**
+ * An open phone line: hiss band-limited like the earpiece (~300-3400 Hz) with a
+ * slow, uneven drift in level, seamless as a loop (periodic noise, filters run
+ * twice round, drift in whole cycles). 9 s, so it never audibly repeats under a call.
+ */
+function synthLineHiss(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const N = Math.round(sr * 9);
+  const x = new Float32Array(N);
+  for (let i = 0; i < N; i++) x[i] = r() * 2 - 1;
+  const fs = [new Biquad('highpass', sr, 320, 0.7), new Biquad('highpass', sr, 320, 0.7), new Biquad('lowpass', sr, 3400, 0.9), new Biquad('lowpass', sr, 3400, 0.9)];
+  const presence = new Biquad('bandpass', sr, 1900, 0.8);
+  const out = new Float32Array(N);
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < N; i++) {
+      let v = x[i];
+      for (const f of fs) v = f.run(v);
+      out[i] = v + presence.run(v) * 0.4;
+    }
+  }
+  // drift: three slow sines in whole cycles per loop, about +-1.5 dB together
+  const ph = [r(), r(), r()].map((v) => v * 2 * Math.PI);
+  for (let i = 0; i < N; i++) {
+    const u = (i / N) * 2 * Math.PI;
+    out[i] *= 1 + 0.08 * Math.sin(u * 2 + ph[0]) + 0.06 * Math.sin(u * 5 + ph[1]) + 0.04 * Math.sin(u * 11 + ph[2]);
+  }
+  let e = 0;
+  for (let i = 0; i < N; i++) e += out[i] * out[i];
+  const k = SYNTH_LEVELS.hissRms / Math.sqrt(e / N);
+  for (let i = 0; i < N; i++) out[i] *= k;
+  return out;
+}
+
+// ---------------------------------------------------------------------------
 // footsteps
 // ---------------------------------------------------------------------------
 
@@ -268,7 +537,13 @@ const vary = (r: () => number, v: number, spread: number): number => v * (1 + (r
  * first (crest ~12 dB instead of ~18), so its lower peak carries the same energy
  * as before: walking peaks ~-16 dBFS instead of ~-10.
  */
-const SURFACE_GAIN: Record<Surface, number> = { concrete: 0.7, wood: 0.95, water: 0.72 };
+const SURFACE_GAIN: Record<Surface, number> = { concrete: 0.7, wood: 0.95, water: 1 };
+/**
+ * Round 8: water steps are soft-clipped like concrete (the slap's first milliseconds
+ * made a ~9 dB crest, so a peak-normalised splash sat ~5 dB under a concrete step
+ * over 5 ms). Splashing through water must be louder than walking on concrete: stealth.
+ */
+const WATER_DRIVE = 2.2;
 
 /** Drive of the soft clip on concrete steps: rounds off the first millisecond's click. */
 const CONCRETE_DRIVE = 2.4;
@@ -446,6 +721,9 @@ export function synthFootstep(surface: Surface, sr: number, seed: number): Float
       }
     }
     for (let i = 0; i < len; i++) out[i] = soften.run(out[i]);
+    normalise(out, 1);
+    const k = 1 / Math.tanh(WATER_DRIVE);
+    for (let i = 0; i < len; i++) out[i] = Math.tanh(out[i] * WATER_DRIVE) * k;
     // peak normalising would flatten the splash variation: keep +-1.5 dB of it
     return normalise(out, 0.9 * SURFACE_GAIN.water * vary(r, 1, 0.18));
   }

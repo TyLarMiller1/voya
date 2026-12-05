@@ -512,14 +512,26 @@
       "bus": "sfx",
       "src": null,
       "placeholder": {
-        "kind": "tone",
-        "wave": "square",
-        "freq": 1150,
-        "duration": 1.1,
-        "lowpass": 2200,
-        "highpass": 500,
-        "lfoRate": 24,
-        "lfoDepth": 0.85
+        "kind": "synth",
+        "synth": "phoneRing"
+      }
+    },
+    "sfx.phone.pickup": {
+      "type": "audio",
+      "bus": "sfx",
+      "src": null,
+      "placeholder": {
+        "kind": "synth",
+        "synth": "phoneClick"
+      }
+    },
+    "sfx.scare.sting": {
+      "type": "audio",
+      "bus": "sfx",
+      "src": null,
+      "placeholder": {
+        "kind": "synth",
+        "synth": "scare"
       }
     },
     "sfx.cutscene.drone": {
@@ -536,30 +548,14 @@
         "lowpass": 320
       }
     },
-    "sfx.phone.pickup": {
-      "type": "audio",
-      "bus": "sfx",
-      "src": null,
-      "placeholder": {
-        "kind": "noise",
-        "duration": 0.09,
-        "decay": 0.03,
-        "highpass": 900,
-        "lowpass": 4800
-      }
-    },
     "amb.phone.line": {
       "type": "audio",
       "bus": "voice",
       "loop": true,
       "src": null,
       "placeholder": {
-        "kind": "noise",
-        "duration": 2,
-        "highpass": 350,
-        "lowpass": 3200,
-        "lfoRate": 0.5,
-        "lfoDepth": 0.2
+        "kind": "synth",
+        "synth": "lineHiss"
       }
     }
   }

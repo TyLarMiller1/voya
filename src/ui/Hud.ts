@@ -447,10 +447,13 @@ export class Hud {
 
   private pushSub(kind: SubKind, text: string, el: HTMLElement, seconds: number): () => void {
     const { entry, added } = this.subs.push(kind, text, seconds, el);
-    if (!entry || !added) return () => {};
-    this.layers.subtitles.appendChild(el);
-    balancePlate(el, this.scale);
-    this.promptDirty = true;
+    if (!entry) return () => {};
+    if (added) {
+      this.layers.subtitles.appendChild(el);
+      balancePlate(el, this.scale);
+      this.promptDirty = true;
+    }
+    // an extended caption hands back the same remover: whoever stops the sound can still take it down
     const e: SubEntry<HTMLElement> = entry;
     return () => this.subs.remove(e);
   }

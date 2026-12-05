@@ -12,8 +12,12 @@ export type ModelShape = 'box' | 'plane' | 'cylinder' | 'humanoid' | 'person' | 
 
 export interface TexturePlaceholder { pattern: TexturePattern; size?: number; colors: string[] }
 export interface ModelPlaceholder { shape: ModelShape; size?: Vec3Tuple; height?: number; color?: string }
+/** Named procedural placeholders (placeholderAudio.ts synthNamed): kind "synth" + "synth": <name>. */
+export type AudioSynthName = 'scare' | 'phoneRing' | 'phoneClick' | 'lineHiss';
 export interface AudioPlaceholder {
-  kind: 'tone' | 'noise' | 'silence';
+  kind: 'tone' | 'noise' | 'silence' | 'synth';
+  /** kind "synth": which named generator (duration and the rest are ignored). */
+  synth?: AudioSynthName;
   wave?: OscillatorType;
   freq?: number;
   duration?: number;

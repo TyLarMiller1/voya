@@ -68,6 +68,13 @@ const _fwd = new THREE.Vector3();
 const _to = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _m4 = new THREE.Matrix4();
+/**
+ * The TV's static loop (volume). Round 8: 0.05 -> 0.035 (-3 dB): it set the room's
+ * 2-7 kHz floor, the band the figure's static must climb out of from 8 m in.
+ */
+const TV_STATIC = 0.035;
+/** This scene's figure, as AudioSystem.setThreatDistance's owner. */
+const THREAT_OWNER = 'test_room.figure';
 /** This scene's share of the screen static (Renderer.setStatic owner). */
 const STATIC_OWNER = 'test_room.figure';
 /** The cutscene rim (updateCineRim): offset from Leah, reach, power. */
@@ -297,8 +304,12 @@ export default class TestRoom extends BaseScene {
   private snow = 0;
   private tubeBuzz: AudioHandle | null = null;
   private tvStatic: AudioHandle | null = null;
-  /** Round 6: 0.18 -> 0.145 (-2 dB), so the figure's static can take over from it without crowding Leah's ceiling. */
-  private readonly humLevel = 0.145;
+  /**
+   * Round 6: 0.18 -> 0.145 (-2 dB), so the figure's static can take over from it without crowding Leah's ceiling.
+   * Round 8: -> 0.062 (-7.4 dB): the run's headroom came out of Leah's walk (-2.5 dB), and a crouched
+   * step must still sit 5-6 dB over the room's bed (the hum is most of it): a quieter room, not a clipped run.
+   */
+  private readonly humLevel = 0.062;
   private duck = 1;
   private lastTone = 1;
   private inCorridor = false;
@@ -349,6 +360,7 @@ export default class TestRoom extends BaseScene {
     'model.prop.ceiling_joists', 'model.prop.ceiling_services', 'tex.stains',
     'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.footstep.wood', 'sfx.hum.test', 'sfx.buzz.tube', 'sfx.static.suit',
     'amb.rain.distant', 'sfx.siren.distant', 'sfx.drip', 'sfx.static.crackle', 'sfx.phone.ring', 'sfx.cutscene.drone',
+    'sfx.phone.pickup', 'amb.phone.line', 'sfx.scare.sting',
   ];
 
   constructor(ctx: GameContext) {
@@ -1551,7 +1563,7 @@ export default class TestRoom extends BaseScene {
     // own random point in the buffer, so the two never hiss in lockstep.
     this.figureStatic = audio.play('sfx.static.suit', { loop: true, volume: 0, position: this.figurePos, refDistance: 1, rolloff: 0, noCaption: true, threat: true, offset: Math.random() * 6 });
     this.tubeBuzz = audio.play('sfx.buzz.tube', { loop: true, volume: 0.12, position: this.tube.position, noCaption: true });
-    this.tvStatic = audio.play('sfx.static.suit', { loop: true, volume: 0.05, position: new THREE.Vector3(3.95, 0.8, -3.5), noCaption: true, offset: Math.random() * 6 });
+    this.tvStatic = audio.play('sfx.static.suit', { loop: true, volume: TV_STATIC, position: new THREE.Vector3(3.95, 0.8, -3.5), noCaption: true, offset: Math.random() * 6 });
     this.sounds = [this.hum, this.tubeBuzz, this.figureStatic, this.tvStatic];
     this.rain = null;
     this.sirenNext = this.t + 18 + Math.random() * 14;
@@ -1802,6 +1814,8 @@ export default class TestRoom extends BaseScene {
     // starts to crackle from 10 m
     const base = threatGain(d); // the eaters' shared distance curve (src/audio/threatCurve.ts)
     this.figureStatic?.setVolume(base * Math.max(quiet, 0.15), 0.1);
+    // Leah's steps give way a little in the static's band while it is near (AudioSystem step dip)
+    audio.setThreatDistance(THREAT_OWNER, d);
     if (this.swell) {
       const st = t - this.swellAt;
       if (st > 5.0) {
@@ -1814,7 +1828,7 @@ export default class TestRoom extends BaseScene {
       }
     }
     this.figureStatic?.setRate(0.92 + 0.2 * near, 0.15);
-    this.tvStatic?.setVolume(0.05 * quiet, 0.2);
+    this.tvStatic?.setVolume(TV_STATIC * quiet, 0.2);
     // its screen lights its wearer only once Leah is close (the far image stays a cut-out)
     setFigureGlow(smoothstep(3.2, 1.5, d));
     // up close the chest screen fills the lower frame: captions drop to the low band

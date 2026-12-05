@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import type { GameContext } from '../src/core/Game';
-import { synthBodyThump, synthFootstep, synthReverbIR } from '../src/audio/placeholderAudio';
+import { maxWindowRms, RING_BURST, synthBodyThump, synthFootstep, synthNamed, synthReverbIR, SYNTH_LEVELS } from '../src/audio/placeholderAudio';
 
 /**
  * AudioSystem against a minimal fake WebAudio graph (node has no AudioContext):
@@ -113,13 +113,14 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const { AudioSystem, REVERB_PRESETS, stepLevel, stepClip, makeSafetyCurve, SAFETY_CEIL_DB, SAFETY_KNEE_DB, VOICE_DUCK_DB } = await import('../src/audio/AudioSystem');
+const { AudioSystem, REVERB_PRESETS, stepLevel, stepClip, makeSafetyCurve, SAFETY_CEIL_DB, SAFETY_KNEE_DB, VOICE_DUCK_DB, THREAT_DUCK_DB, STEP_DIP_DB, STEP_DIP_FAR, STEP_DIP_FULL, stepDipDb } = await import('../src/audio/AudioSystem');
 const { threatDb, threatGain, THREAT_CURVE } = await import('../src/audio/threatCurve');
 
 /** An AudioSystem wired to fakes; `unlock: false` leaves it as it boots (no AudioContext until a gesture). */
 function rig({ unlock = true } = {}) {
   const events = new EventBus<GameEvents>();
   const caps: Array<[string, unknown]> = [];
+  const removed: string[] = [];
   const buf = { duration: 2, length: 16000, sampleRate: 8000, numberOfChannels: 1, getChannelData: () => new Float32Array(16000) };
   const ctx = {
     events,
@@ -140,12 +141,17 @@ function rig({ unlock = true } = {}) {
         },
       },
     },
-    hud: { showCaption: (text: string, _s: number, o: unknown) => caps.push([text, o]) },
+    hud: {
+      showCaption: (text: string, _s: number, o: unknown) => {
+        caps.push([text, o]);
+        return () => removed.push(text);
+      },
+    },
   } as unknown as GameContext;
   const a = new AudioSystem();
   a.init(ctx);
   if (unlock) void a.unlock();
-  return { a, events, caps, buf, get actx() {
+  return { a, events, caps, removed, buf, get actx() {
     return a.ctx as unknown as FakeAudioContext;
   } };
 }
@@ -236,6 +242,30 @@ describe('AudioSystem: captions', () => {
     // a missing file still captions (deaf players are told) and never throws
     expect(() => a.play('missing.sound')).not.toThrow();
   });
+
+  it("stop() takes the sound's caption down at once (a skipped cutscene, an answered ring), unless asked not to or another holder still plays", () => {
+    const { a, removed } = rig();
+    const h = a.play('sfx.hiss', { loop: true });
+    h.stop({ fade: 0.2 });
+    expect(removed).toEqual(['[Static hisses]']);
+    expect(sources.at(-1)!.stoppedAt).toBeCloseTo(0.21, 6); // the fade still applies
+    const k = a.play('sfx.hiss', { loop: true });
+    k.stop({ fade: 0.1, keepCaption: true });
+    expect(removed.length).toBe(1);
+    // two sounds share one caption: the first stopped leaves it to the other
+    const x = a.play('sfx.hiss', { loop: true });
+    const y = a.play('sfx.hiss', { loop: true });
+    x.stop(0.05);
+    expect(removed.length).toBe(1);
+    y.stop();
+    expect(removed.length).toBe(2);
+    // a number still works as the fade; a sound without a caption removes nothing
+    a.play('sfx.other', { noCaption: true }).stop(0.3);
+    expect(removed.length).toBe(2);
+    // no buffer, still a caption: stop() takes it down
+    a.play('missing.hiss').stop();
+    expect(removed.length).toBe(2); // missing.hiss has no caption entry
+  });
 });
 
 describe('placeholder synths (round 4 targets)', () => {
@@ -314,11 +344,12 @@ describe('AudioSystem: gameplay headroom routing (round 6)', () => {
     expect(n.busVol.music.outs).not.toContain(n.gameplayIn);
   });
 
-  it("a threat voice shares Leah's soft ceiling (bodyDry); a scare goes around the gameplay ceiling; others use their bus", () => {
+  it("a threat voice shares Leah's soft ceiling (threatIn -> bodyDry); a scare goes around the gameplay ceiling; others use their bus", () => {
     const { a } = rig();
-    const n = a as unknown as Routes;
+    const n = a as unknown as Routes & { threatIn: FakeNode };
     a.play('sfx.hiss', { threat: true, noCaption: true });
-    expect(voiceGain().outs).toContain(n.bodyDry);
+    expect(voiceGain().outs).toContain(n.threatIn);
+    expect(n.threatIn.outs).toContain(n.bodyDry);
     a.play('sfx.boom', { scare: true, noCaption: true });
     expect(voiceGain().outs).toContain(n.scareVol);
     expect(n.scareVol.outs).toContain(n.master);
@@ -396,14 +427,35 @@ describe('AudioSystem: speech ducking (round 7)', () => {
     expect(n.busFade.voice.gain.value).toBe(1);
   });
 
-  it('threat voices (bodyDry -> effects bus) are ducked with it; scares never are', () => {
+  it('threat voices (bodyDry -> effects bus) duck only THREAT_DUCK_DB (~3-4 dB, FEEL 7): a make-up gain on threatIn; scares never duck', () => {
     const { a } = rig();
-    const n = a as unknown as Duck & { bodyDry: FakeNode; scareVol: FakeNode };
+    const n = a as unknown as Duck & { bodyDry: FakeNode; scareVol: FakeNode; threatIn: FakeNode; threatWet: FakeNode };
     // bodyDry -> soft clipper -> busFade.sfx -> duckDry
     const clipIn = n.bodyDry.outs[0] as FakeNode;
     const clipOut = (clipIn.outs[0] as FakeNode).outs[0] as FakeNode;
     expect(clipOut.outs).toContain(n.busFade.sfx);
     expect(n.scareVol.outs).not.toContain(n.duckDry);
+    expect(THREAT_DUCK_DB).toBeGreaterThanOrEqual(-4);
+    expect(THREAT_DUCK_DB).toBeLessThanOrEqual(-3);
+    const db = (x: number) => 20 * Math.log10(x);
+    a.duck('dialogue:main', true);
+    expect(db(n.threatIn.gain.value * n.duckDry.gain.value)).toBeCloseTo(THREAT_DUCK_DB, 6);
+    expect(db(n.threatWet.gain.value * n.duckWet.gain.value)).toBeCloseTo(THREAT_DUCK_DB, 6);
+    a.duck('dialogue:main', false);
+    expect(n.threatIn.gain.value).toBe(1);
+    expect(n.threatWet.gain.value).toBe(1);
+    // a threat's reverb send goes through its own make-up gain too
+    a.play('sfx.hiss', { threat: true, noCaption: true });
+    const send = (sources.at(-1)!.outs[0] as FakeNode).outs.find((o) => o !== n.threatIn) as FakeNode;
+    expect(send.outs).toContain(n.threatWet);
+  });
+
+  it('remembered before the context: a duck held before unlock starts threats at their make-up gain', () => {
+    const { a } = rig({ unlock: false });
+    a.duck('dialogue:phone', true);
+    void a.unlock();
+    const n = a as unknown as Duck & { threatIn: FakeNode };
+    expect(20 * Math.log10(n.threatIn.gain.value * n.duckDry.gain.value)).toBeCloseTo(THREAT_DUCK_DB, 6);
   });
 
   it('remembered before the context exists; released on scene exit', () => {
@@ -419,15 +471,18 @@ describe('AudioSystem: speech ducking (round 7)', () => {
 });
 
 describe('threat curve: the eaters\' static by distance (round 7)', () => {
-  it('surfaces smoothly from far away, 2-3.5 dB per metre from 6 to 2 m, keeps rising close, never saturates', () => {
+  it('surfaces smoothly from far away, 3-4 dB per metre from 6 to 2 m (round 8: 3.5), >= 5 dB from 8 to 7 m, keeps rising close, never saturates', () => {
     expect(threatGain(12)).toBeLessThan(threatGain(2) * 10 ** (-40 / 20)); // silent far away
     expect(threatGain(Infinity)).toBe(0);
     // slope per metre: never a step (old curve: +13 dB from 9 to 8 m), steady in the middle
     const slope = (d: number) => threatDb(d - 0.5) - threatDb(d + 0.5);
     for (let d = 2.5; d <= 5.5; d += 0.5) {
-      expect(slope(d)).toBeGreaterThan(1.8);
-      expect(slope(d)).toBeLessThan(3.5);
+      expect(slope(d)).toBeGreaterThan(3);
+      expect(slope(d)).toBeLessThan(4);
     }
+    // round 8 (FEEL 3): where it surfaces from the room's bed it must climb fast, or steps hide it
+    expect(threatDb(7) - threatDb(8)).toBeGreaterThanOrEqual(5);
+    for (let d = 2; d < 8; d += 0.5) expect(threatDb(d) - threatDb(d + 1)).toBeGreaterThanOrEqual(3);
     for (let d = 6; d <= 11; d += 0.25) if (threatDb(d) > -30) expect(slope(d)).toBeLessThan(10); // where it is audible over the bed
     // the slope grows smoothly with distance (no plateau, no kink)
     for (let d = 2.5; d <= 11; d += 0.25) expect(slope(d + 0.25)).toBeGreaterThanOrEqual(slope(d) - 1e-9);
@@ -558,12 +613,13 @@ describe('AudioSystem: mono option', () => {
 
 describe('footstep loudness range (round 5 FEEL 2)', () => {
   const db = (x: number) => 20 * Math.log10(x);
-  it('crouch -5 dB (round 7; with the low-pass ~-5.5 dB under a walk, ~5.4 dB over the room bed), walk 0 dB, run +6 dB before its thump layer, the curve rises monotonically', () => {
+  it('round 8 (FEEL 5): crouch -7.5 dB (~-10.3 at 5 ms with the low-pass, ~5.4 dB over the room bed), walk 0 dB, run +7.5 dB (~+5.8 heard), the curve rises monotonically', () => {
     expect(db(stepLevel(0.62))).toBeCloseTo(0, 6);
-    expect(db(stepLevel(0.38))).toBeCloseTo(-5, 6); // full-speed crouch: ~-5.5 dB under a walk measured, ~5.4 dB over the room bed
-    expect(db(stepLevel(0.28))).toBeCloseTo(-8, 6); // slowest crouch
-    expect(db(stepLevel(0.25))).toBeCloseTo(-12, 6); // the walking scuff is unchanged
-    expect(db(stepLevel(1.05))).toBeCloseTo(6, 6);
+    expect(db(stepLevel(0.38))).toBeCloseTo(-7.5, 6); // full-speed crouch
+    expect(db(stepLevel(0.28))).toBeCloseTo(-10, 6); // slowest crouch
+    expect(db(stepLevel(0.25))).toBeCloseTo(-11, 6); // the trailing-foot scuff (settle): ~-13.5 dB heard
+    expect(db(stepLevel(0.55))).toBeGreaterThan(-2); // a landing's double footfall still lands over a walk
+    expect(db(stepLevel(1.05))).toBeCloseTo(7.5, 6);
     let prev = -Infinity;
     for (let I = 0; I <= 1.8; I += 0.01) {
       const v = db(stepLevel(I));
@@ -573,8 +629,8 @@ describe('footstep loudness range (round 5 FEEL 2)', () => {
   });
 
   it('body soft clipper (round 6 headroom): identity below the knee, smooth, monotonic, never past the ceiling', () => {
-    const knee = 10 ** (-11.5 / 20);
-    const ceil = 10 ** (-8.5 / 20);
+    const knee = 10 ** (-10 / 20);
+    const ceil = 10 ** (-7.2 / 20);
     expect(stepClip(0.1)).toBe(0.1);
     expect(stepClip(-knee)).toBeCloseTo(-knee, 9);
     expect(db(stepClip(10 ** (-10.5 / 20)))).toBeGreaterThan(-10.7); // a walking step's top peak: ~untouched
@@ -635,5 +691,114 @@ describe('footstep loudness range (round 5 FEEL 2)', () => {
     };
     const low = band(30, 150);
     expect(low / (low + band(150, 1000))).toBeGreaterThan(0.75);
+  });
+});
+
+describe('step dip while a threat is near (round 8, FEEL 3)', () => {
+  it('0 dB from STEP_DIP_FAR out, full STEP_DIP_DB from STEP_DIP_FULL in, smooth and monotonic between', () => {
+    expect(stepDipDb(Infinity)).toBe(0);
+    expect(stepDipDb(STEP_DIP_FAR + 1)).toBe(0);
+    expect(stepDipDb(STEP_DIP_FULL)).toBeCloseTo(STEP_DIP_DB, 9);
+    expect(stepDipDb(0.5)).toBeCloseTo(STEP_DIP_DB, 9);
+    expect(STEP_DIP_DB).toBeGreaterThanOrEqual(-6); // gentle
+    expect(STEP_DIP_DB).toBeLessThanOrEqual(-3);
+    let prev = 1;
+    for (let d = STEP_DIP_FAR + 0.5; d >= 0; d -= 0.05) {
+      const v = stepDipDb(d);
+      expect(v).toBeLessThanOrEqual(prev + 1e-12);
+      prev = v;
+    }
+  });
+
+  it("dips only Leah's steps (dry and send), nearest owner wins, cleared on scene exit", () => {
+    const { a, events } = rig();
+    const n = a as unknown as { stepDip: FakeNode & { type: string }; stepDipWet: FakeNode; bodyDry: FakeNode; stepWet: FakeNode; threatIn: FakeNode };
+    expect(n.stepDip.type).toBe('peaking');
+    expect(n.stepDip.outs).toContain(n.bodyDry);
+    expect(n.stepDipWet.outs).toContain(n.stepWet);
+    expect(n.threatIn.outs).not.toContain(n.stepDip); // the static itself is never dipped
+    a.setThreatDistance('fig1', 20);
+    expect(n.stepDip.gain.value).toBe(0);
+    a.setThreatDistance('fig1', 7.5);
+    a.setThreatDistance('fig2', 3);
+    expect(n.stepDip.gain.value).toBeCloseTo(STEP_DIP_DB, 6);
+    expect(n.stepDipWet.gain.value).toBeCloseTo(STEP_DIP_DB, 6);
+    a.setThreatDistance('fig2', null);
+    expect(a.stepDipDb).toBeCloseTo(stepDipDb(7.5), 1);
+    events.emit('scene:exit', { id: 'x' });
+    expect(a.stepDipDb).toBe(0);
+    expect(n.stepDip.gain.value).toBe(0);
+  });
+});
+
+describe('named placeholder sounds (round 8)', () => {
+  const sr = 48000;
+  const db = (x: number) => 20 * Math.log10(x);
+  const peak = (x: Float32Array) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  const rmsOf = (x: Float32Array, a = 0, b = x.length) => {
+    let e = 0;
+    for (let i = a; i < b; i++) e += x[i] * x[i];
+    return Math.sqrt(e / Math.max(1, b - a));
+  };
+
+  it('scare (FEEL 4): dense and hot: >= -7 dBFS over 5 ms through { scare: true } at the default effects volume, ~6 dB over the loudest play, never clipping', () => {
+    const x = synthNamed('scare', sr)!;
+    const r5 = maxWindowRms(x, sr, 0.005);
+    expect(db(r5)).toBeCloseTo(db(SYNTH_LEVELS.scareRms5), 1);
+    // effects volume 0.9, then the -3 dBFS limiter (with Chrome's make-up) and the safety clipper:
+    // measured -4.0 dBFS over 5 ms at the output (round 8). Allow them 1 dB.
+    expect(db(r5 * 0.9) - 1).toBeGreaterThan(-7 + 1.5);
+    // the loudest play is a water run, ~-11.5 dBFS over 5 ms (a run past the figure ~-13.5): +6 dB and more
+    expect(db(r5 * 0.9) - 1).toBeGreaterThan(-11.5 + 6);
+    expect(peak(x)).toBeLessThanOrEqual(0.95);
+    expect(db(r5) - db(peak(x))).toBeGreaterThan(-4.5); // dense: crest under 4.5 dB in its loudest 5 ms
+    expect(x.length / sr).toBeGreaterThan(1); // a hit and a tail, not a click
+  });
+
+  it('phone ring: one burst (the pattern in data makes the double ring) at ~-19 dBFS over 300 ms; the bells ring down inside it', () => {
+    const x = synthNamed('phoneRing', sr)!;
+    expect(x.length / sr).toBeCloseTo(RING_BURST, 2);
+    const seg = (a: number, b: number) => rmsOf(x, Math.floor(a * sr), Math.floor(b * sr));
+    const body = seg(0.05, 0.3);
+    expect(db(seg(0.37, 0.4))).toBeLessThan(db(body) - 10); // decayed before the 0.4 s stop: no cut bell
+    expect(db(maxWindowRms(x, sr, 0.3))).toBeCloseTo(db(SYNTH_LEVELS.ringRms400), 1);
+    expect(db(SYNTH_LEVELS.ringRms400)).toBeLessThanOrEqual(-18); // FEEL 2: no longer the loudest thing in play (-14)
+    // the 20 Hz clapper is heard as a trill: 10 ms RMS swings several dB within the burst
+    let lo = Infinity, hi = 0;
+    for (let t = 0.1; t < 0.28; t += 0.002) {
+      const v = seg(t, t + 0.006);
+      lo = Math.min(lo, v);
+      hi = Math.max(hi, v);
+    }
+    expect(db(hi) - db(lo)).toBeGreaterThan(2);
+  });
+
+  it('pickup click is short and softer than a step; line hiss is a seamless, earpiece-band loop well under speech', () => {
+    const c = synthNamed('phoneClick', sr)!;
+    expect(db(peak(c))).toBeCloseTo(db(SYNTH_LEVELS.clickPeak), 1);
+    expect(c.length / sr).toBeLessThan(0.4);
+    const h = synthNamed('lineHiss', sr)!;
+    expect(db(rmsOf(h))).toBeCloseTo(-31, 1); // x 0.07 through the phone chain (~+10 dB): ~-44 dBFS in play
+    // the loop point: the jump from the last sample to the first is like any other step
+    let maxStep = 0;
+    for (let i = 1; i < h.length; i++) maxStep = Math.max(maxStep, Math.abs(h[i] - h[i - 1]));
+    expect(Math.abs(h[0] - h[h.length - 1])).toBeLessThan(maxStep);
+    expect(synthNamed('nope', sr)).toBeNull();
+  });
+});
+
+describe('AudioParam ramps (round 8, FEEL 3)', () => {
+  it('never use cancelAndHoldAtTime (Chromium restarts a per-frame linear ramp from near zero: the static sawtoothed)', () => {
+    const { a } = rig();
+    const spy = vi.spyOn(FakeParam.prototype, 'cancelAndHoldAtTime');
+    const h = a.play('sfx.hiss', { loop: true, noCaption: true, position: { x: 0, y: 0, z: 0 } as never });
+    for (let i = 0; i < 10; i++) {
+      h.setVolume(0.1 * i, 0.1);
+      h.setRate(1 + 0.01 * i, 0.15);
+    }
+    a.fadeBus('sfx', 0.5, 0.2);
+    h.stop(0.05);
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 });
