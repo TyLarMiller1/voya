@@ -947,6 +947,15 @@ async function quitToTitle(browser) {
   await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 5000 }).catch(() => {});
   const again = await page.evaluate(() => ({ state: window.__game.state, screen: window.__game.menus.screen }));
   check('after QUIT TO TITLE, PRESS START plays again', again.state === 'playing' && again.screen === null, JSON.stringify(again));
+  // MONO AUDIO setting reaches AudioSystem.setMono (and back)
+  const mono = await page.evaluate(() => {
+    const g = window.__game;
+    g.settings.set('monoAudio', true);
+    const on = g.audio.mono;
+    g.settings.set('monoAudio', false);
+    return { on, off: g.audio.mono };
+  });
+  check('MONO AUDIO setting switches AudioSystem to mono and back', mono.on === true && mono.off === false, JSON.stringify(mono));
   check('no console errors (quit to title run)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }

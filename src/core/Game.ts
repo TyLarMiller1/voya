@@ -222,7 +222,10 @@ export class Game {
       renderer.brightness = settings.get('brightness');
     };
     applyVisual();
+    // MONO AUDIO: setMono works before the AudioContext exists (it is created on the first unlock)
+    ctx.audio.setMono(settings.get('monoAudio'));
     events.on('settings:changed', ({ key }) => {
+      if (key === 'monoAudio') ctx.audio.setMono(settings.get('monoAudio'));
       if (key === 'ps1Strength' || key === 'brightness') applyVisual();
       if (key === 'subtitleSize') hud.applySubtitleSize();
       if (key === 'reduceFlashing') hud.applyAccessibility();
