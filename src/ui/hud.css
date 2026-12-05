@@ -1668,6 +1668,23 @@ html:not(.pixel-font) #hud {
 #phone .ph-hint-t {
   white-space: nowrap;
 }
+/* a text message (Hud.showMessage): the words on the LCD under the sender, wrapped */
+#phone .ph-msg {
+  padding: calc(var(--u) * 1) calc(var(--u) * 2) calc(var(--u) * 2) !important;
+  color: #c4e6a4 !important;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}
+#phone .ph-msg[hidden] {
+  display: none;
+}
+#phone .ph.message {
+  width: calc(var(--u) * 74);
+}
+#phone .ph.message .ph-status {
+  color: #a9cf8a;
+}
 /* a missed call: the status word holds still, in the LCD's dimmer ink */
 #phone .ph.missed .ph-status {
   color: #8fae6f;

@@ -7,6 +7,7 @@ import type {
   ObjectivesData,
   ScenesData,
   SubtitleConfig,
+  TuningData,
   ScareId,
   PostParam,
   TriggerAction,
@@ -40,6 +41,8 @@ export interface GameData {
   cutscenes: CutscenesData;
   links?: LinksData;
   ui: UiText;
+  /** The tuning minigame's puzzles (src/data/tuning.json); optional so older fixtures still validate. */
+  tuning?: TuningData;
 }
 
 export interface ValidationReport {
@@ -81,7 +84,12 @@ export const KNOWN_KEYS = {
     audio: ['kind', 'wave', 'freq', 'duration', 'decay', 'lowpass', 'highpass', 'freqEnd', 'lfoRate', 'lfoDepth', 'synth'],
     image: ['text'],
   } as Record<string, string[]>,
-  dialogue: ['version', 'speakers', 'sequences'],
+  dialogue: ['version', 'speakers', 'sequences', 'texts'],
+  textMessage: ['scene', 'from', 'text'],
+  tuning: ['version', 'puzzles'],
+  tuningPuzzle: ['scene', 'layers', 'tolerance', 'window', 'hold', 'decay', 'dial'],
+  tuningLayer: ['frequency', 'phase', 'amplitude', 'noise', 'start'],
+  tuningDial: ['min', 'max', 'mouse', 'wheel', 'keys', 'stick', 'triggers', 'detent'],
   speaker: ['name'],
   sequence: ['scene', 'phoneCall', 'lockInput', 'lines'],
   phoneCall: ['caller', 'ring', 'onAnswer', 'onMissed', 'onEnd'],
@@ -173,7 +181,7 @@ const UI_STRINGS: Record<string, Record<string, string[]>> = {
     padStick: ['action'],
     padNote: [],
   },
-  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [] },
+  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], phoneMessage: [], tuneHint: [], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [] },
   boot: { loading: [], brand: [], webglOsd: [], webglTitle: [], webglBody: [], webglHint: [], startOsd: [], startTitle: [], startBody: [], startHint: [] },
 };
 const UI_EXTRA: Record<string, string[]> = { settings: ['rows', 'values'], controls: ['sticks', 'pad', 'buttons'] };
@@ -230,6 +238,40 @@ function editDistance(a: string, b: string): number {
 }
 
 /** Report keys of `obj` that are not in `allowed`. */
+/** tuning.json: the minigame's puzzles (src/minigames/tuning/tuningLogic.ts says what each number does). */
+export function checkTuning(t: TuningData, sceneIds: ReadonlySet<string>, err: (m: string) => void): void {
+  unknownKeys(t, KNOWN_KEYS.tuning, 'tuning', err);
+  const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  for (const [id, p] of Object.entries(t.puzzles ?? {})) {
+    const where = `tuning ${id}`;
+    unknownKeys(p, KNOWN_KEYS.tuningPuzzle, where, err);
+    if (!sceneIds.has(p.scene)) err(`${where}: unknown scene "${p.scene}"`);
+    if (!Array.isArray(p.layers) || p.layers.length < 1) {
+      err(`${where}: needs at least one layer`);
+      continue;
+    }
+    const d = p.dial;
+    unknownKeys(d, KNOWN_KEYS.tuningDial, `${where} dial`, err);
+    if (!d || !num(d.min) || !num(d.max) || !(d.max > d.min)) err(`${where} dial: "min" and "max" must be numbers with max > min`);
+    for (const k of ['mouse', 'wheel', 'keys', 'stick', 'triggers', 'detent'] as const) if (!d || !num(d[k]) || d[k] < 0) err(`${where} dial: "${k}" must be a number >= 0`);
+    if (!(num(p.tolerance) && p.tolerance > 0)) err(`${where}: "tolerance" must be positive`);
+    if (!(num(p.window) && p.window > p.tolerance)) err(`${where}: "window" must be larger than "tolerance"`);
+    if (!(num(p.hold) && p.hold > 0)) err(`${where}: "hold" must be positive seconds`);
+    if (!(num(p.decay) && p.decay >= 0)) err(`${where}: "decay" must be >= 0`);
+    p.layers.forEach((l, i) => {
+      const w = `${where} layer ${i}`;
+      unknownKeys(l, KNOWN_KEYS.tuningLayer, w, err);
+      if (!num(l.frequency) || (d && num(d.min) && num(d.max) && (l.frequency < d.min || l.frequency > d.max))) err(`${w}: "frequency" must lie within the dial's min..max`);
+      if (!num(l.phase)) err(`${w}: "phase" must be a number (radians)`);
+      for (const k of ['amplitude', 'noise', 'start'] as const) if (!num(l[k]) || l[k] < 0 || l[k] > 1) err(`${w}: "${k}" must be 0..1`);
+      if (d && num(d.min) && num(d.max) && num(l.start) && num(l.frequency) && num(p.window)) {
+        const startF = d.min + l.start * (d.max - d.min);
+        if (Math.abs(startF - l.frequency) <= p.tolerance) err(`${w}: "start" is already within tolerance of the target (nothing to tune)`);
+      }
+    });
+  }
+}
+
 function unknownKeys(obj: unknown, allowed: readonly string[] | undefined, where: string, report: (m: string) => void): void {
   if (!allowed || !obj || typeof obj !== 'object' || Array.isArray(obj)) return;
   for (const k of Object.keys(obj)) if (!allowed.includes(k)) report(`${where}: unknown key "${k}"${suggest(k, allowed)}`);
@@ -480,6 +522,17 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
 
   const usedModules = new Set(Object.values(d.scenes.scenes).map((s) => s.module));
   for (const m of sceneModules) if (!usedModules.has(m)) warn(`scenes: src/scenes/${m}.ts is not used by any scene ("module": "${m}")`);
+
+  // ------------------------------------------------------- text messages
+  for (const [id, t] of Object.entries(d.dialogue.texts ?? {})) {
+    unknownKeys(t, KNOWN_KEYS.textMessage, `dialogue text ${id}`, err);
+    if (!sceneIds.has(t.scene)) err(`dialogue text ${id}: unknown scene "${t.scene}"`);
+    if (!speakerIds.has(t.from)) err(`dialogue text ${id}: sender "${t.from}" is not a speaker`);
+    if (!t.text?.trim()) err(`dialogue text ${id}: empty text`);
+  }
+
+  // ---------------------------------------------------------------- tuning
+  if (d.tuning) checkTuning(d.tuning, sceneIds, err);
 
   // ------------------------------------------------------------ objectives
   unknownKeys(d.objectives, KNOWN_KEYS.objectives, 'objectives', err);
@@ -820,6 +873,28 @@ export function scriptSceneOf(sceneId: string): string {
  * `*(If ...:)*` condition; inline `*(directions)*` are not spoken. Stage
  * directions (italic paragraphs), headings and tables are skipped.
  */
+/** Each scene's whole text in script.md (directions included), normalised, by scene id. */
+export function scriptSections(script: string): Map<string, string> {
+  const out = new Map<string, string>();
+  let scene: string | null = null;
+  let buf: string[] = [];
+  const flush = () => {
+    if (scene) out.set(scene, normaliseScriptText(buf.join(' ')));
+    buf = [];
+  };
+  for (const row of script.split(/\r?\n/)) {
+    if (/^#{1,6}\s/.test(row)) {
+      flush();
+      const h = SCRIPT_SCENE.exec(row);
+      scene = h ? (h[1].startsWith('P') ? `p${h[1].slice(2)}` : h[1].replace('.', '_')) : null;
+      continue;
+    }
+    buf.push(row);
+  }
+  flush();
+  return out;
+}
+
 export function parseScript(script: string): ScriptLine[] {
   const out: ScriptLine[] = [];
   let scene: string | null = null;
@@ -932,6 +1007,13 @@ export function checkScript(dialogue: DialogueData, script: string, warn?: (msg:
       else if (elsewhere) errors.push(`${where}: text is from scene ${elsewhere.scene} (script.md:${elsewhere.lineNo}), not ${seq.scene}`);
       else errors.push(`${where}: text is not word for word in script.md: "${line.text}"`);
     }
+  }
+  // text messages: quoted word for word in their scene's stage directions
+  const sections = scriptSections(script);
+  for (const [id, t] of Object.entries(dialogue.texts ?? {})) {
+    const sec = sections.get(scriptSceneOf(t.scene));
+    if (!sec) errors.push(`dialogue text ${id}: scene "${t.scene}" not found in script.md`);
+    else if (!sec.includes(normaliseScriptText(t.text))) errors.push(`dialogue text ${id}: text is not word for word in script.md's scene ${t.scene}: "${t.text}"`);
   }
   if (warn)
     for (const scene of scenesWithDialogue)

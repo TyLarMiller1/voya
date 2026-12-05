@@ -9,23 +9,57 @@
     ]
   },
   {
-    "Name": "p1_closet",
-    "Duration": 12,
+    "Name": "1_4_opening",
+    "Duration": 11,
     "LockInput": true,
     "Skippable": true,
     "Actors": [
-      "mother",
       "leah"
     ]
   },
   {
-    "Name": "p2_morning",
-    "Duration": 54,
+    "Name": "1_4_fridge",
+    "Duration": 6.2,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": []
+  },
+  {
+    "Name": "1_4_back_step",
+    "Duration": 44,
     "LockInput": true,
     "Skippable": true,
     "Actors": [
-      "okoye",
-      "leah"
+      "leah",
+      "peter"
     ]
+  },
+  {
+    "Name": "1_1_wake",
+    "Duration": 12.4,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": []
+  },
+  {
+    "Name": "1_1_photo",
+    "Duration": 4.6,
+    "LockInput": true,
+    "Skippable": false,
+    "Actors": []
+  },
+  {
+    "Name": "1_1_leave",
+    "Duration": 7.8,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": []
+  },
+  {
+    "Name": "1_2_dusk",
+    "Duration": 9,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": []
   }
 ]

@@ -98,6 +98,196 @@
         { "t": 44.2, "do": "card", "text": "Every citizen now wears a Halcyon distortion suit.", "duration": 4.4 },
         { "t": 49.4, "do": "card", "text": "Stay Bright. Stay Safe.", "duration": 3.8 }
       ]
+    },
+    "1_4_opening": {
+      "lockInput": true, "skippable": true, "duration": 11.0, "actors": ["leah"],
+      "events": [
+        {"t": 0, "do": "emit", "event": "1_4.opening"},
+        {"t": 0, "do": "actor", "id": "leah", "action": "show"},
+        {"t": 0, "do": "camera", "mode": "third", "from": {"pos": [2.72, 1.36, -1.5], "lookAt": [3.36, 1.02, -2.84], "fov": 40}, "to": {"pos": [2.86, 1.3, -1.74], "fov": 36}, "duration": 3.4, "ease": "linear", "name": "stove"},
+        {"t": 0, "do": "fade", "color": "#000000", "duration": 1.4, "to": 0},
+        {"t": 2.8, "do": "sound", "asset": "sfx.1_4.pot", "volume": 0.8},
+        {"t": 3.4, "do": "camera", "mode": "third", "from": {"pos": [2.72, 1.5, -2.62], "lookAt": [-1.6, 0.75, 0.6], "fov": 54}, "to": {"pos": [2.56, 1.46, -2.32], "fov": 52}, "duration": 3.4, "ease": "linear", "name": "room"},
+        {"t": 6.4, "do": "sound", "asset": "sfx.1_4.giggle", "volume": 0.5},
+        {"t": 6.8, "do": "camera", "mode": "third", "from": {"pos": [-0.95, 1.02, 1.15], "lookAt": [2.62, 1.48, 2.5], "fov": 40}, "to": {"fov": 35}, "duration": 2.8, "ease": "inOut", "name": "door"},
+        {"t": 9.6, "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut"},
+        {"t": 9.6, "do": "objective", "id": "1_4_say_hi_june"}
+      ]
+    },
+    "1_4_fridge": {
+      "lockInput": true, "skippable": true, "duration": 6.2,
+      "events": [
+        {"t": 0, "do": "emit", "event": "1_4.fridge_look"},
+        {"t": 0, "do": "camera", "mode": "third", "from": {"pos": [2.5, 1.24, -1.42], "lookAt": [3.17, 1.03, -1.43], "fov": 34}, "to": {"pos": [2.86, 1.1, -1.43], "fov": 22}, "duration": 3.4, "ease": "inOut", "name": "badge"},
+        {"t": 4.8, "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut"},
+        {"t": 4.8, "do": "flag", "key": "1_4_badge_seen", "value": true},
+        {"t": 4.8, "do": "objective", "id": "1_4_set_squash"}
+      ]
+    },
+    "1_4_back_step": {
+      "lockInput": true, "skippable": true, "duration": 44.0, "actors": ["leah", "peter"],
+      "events": [
+        {"t": 0, "do": "emit", "event": "1_4.step_setup"},
+        {"t": 0, "do": "actor", "id": "leah", "action": "pose", "pose": "sit"},
+        {"t": 0, "do": "actor", "id": "peter", "action": "pose", "pose": "sit"},
+        {"t": 0.3, "do": "card", "text": "Later.", "duration": 2.0},
+        {"t": 2.4, "do": "camera", "mode": "third", "from": {"pos": [-1.55, 0.4, -6.7], "lookAt": [0.32, 0.45, -3.45], "fov": 44}, "to": {"pos": [-1.4, 0.42, -6.25], "fov": 42}, "duration": 5.2, "ease": "linear", "name": "wide"},
+        {"t": 2.4, "do": "fade", "color": "#000000", "duration": 1.8, "to": 0},
+        {"t": 5.0, "do": "line", "id": "1_4_070_peter"},
+        {"t": 7.8, "do": "camera", "mode": "third", "from": {"pos": [2.35, 0.72, -4.35], "lookAt": [0.25, 0.58, -3.5], "fov": 38}, "to": {"pos": [2.2, 0.72, -4.25], "fov": 36}, "duration": 5.2, "ease": "linear", "name": "profile"},
+        {"t": 8.3, "do": "line", "id": "1_4_080_leah"},
+        {"t": 13.0, "do": "camera", "mode": "third", "from": {"pos": [-0.55, 0.74, -4.45], "lookAt": [0.6, 0.7, -3.45], "fov": 34}, "to": {"fov": 30}, "duration": 11.0, "ease": "inOut", "name": "peter_ots"},
+        {"t": 13.3, "do": "line", "id": "1_4_090_peter"},
+        {"t": 17.5, "do": "line", "id": "1_4_100_peter"},
+        {"t": 24.0, "do": "camera", "mode": "third", "from": {"pos": [0.8, 0.72, -4.3], "lookAt": [0.04, 0.74, -3.45], "fov": 30}, "to": {"pos": [0.76, 0.72, -4.24], "fov": 28}, "duration": 3.2, "ease": "linear", "name": "leah_close"},
+        {"t": 24.6, "do": "line", "id": "1_4_110_leah"},
+        {"t": 27.4, "do": "camera", "mode": "third", "from": {"pos": [0.36, 0.72, -5.45], "lookAt": [0.32, 0.6, -3.45], "fov": 38}, "to": {"pos": [0.36, 0.7, -5.0], "fov": 36}, "duration": 9.4, "ease": "linear", "name": "two_shot"},
+        {"t": 27.6, "do": "line", "id": "1_4_120_peter"},
+        {"t": 29.0, "do": "emit", "event": "1_4.nudge"},
+        {"t": 29.2, "do": "line", "id": "1_4_130_peter"},
+        {"t": 36.7, "do": "emit", "event": "1_4.heard"},
+        {"t": 36.8, "do": "line", "id": "1_4_140_dana"},
+        {"t": 39.6, "do": "camera", "mode": "third", "from": {"pos": [-1.2, 3.2, -7.45], "lookAt": [0.3, 0.3, -3.5], "fov": 46}, "to": {"pos": [-1.15, 3.5, -7.55], "fov": 44}, "duration": 4.4, "ease": "linear", "name": "crane"},
+        {"t": 40.8, "do": "fade", "color": "#000000", "duration": 3.0, "to": 1}
+      ]
+    },
+    "1_1_wake": {
+      "lockInput": true,
+      "skippable": true,
+      "duration": 12.4,
+      "events": [
+        { "t": 0, "do": "fade", "color": "#000000", "duration": 0, "to": 1 },
+        {
+          "t": 0,
+          "name": "lying",
+          "do": "camera",
+          "mode": "third",
+          "from": { "pos": [-0.78, 0.8, -0.8], "lookAt": [-0.76, 0.32, 1.05], "fov": 56 },
+          "to": { "pos": [-0.78, 0.8, -0.8], "lookAt": [-0.74, 0.36, 1.1], "fov": 56 },
+          "duration": 5.2,
+          "ease": "linear"
+        },
+        { "t": 0, "do": "post", "param": "vignette", "to": 1.9 },
+        { "t": 0, "do": "post", "param": "chromaBleed", "to": 2.6 },
+        { "t": 0, "do": "post", "param": "desaturate", "to": 0.45 },
+        { "t": 0.9, "do": "fade", "color": "#000000", "duration": 1.5, "to": 0.55 },
+        { "t": 1.2, "do": "post", "param": "chromaBleed", "to": 1, "duration": 7 },
+        { "t": 1.2, "do": "post", "param": "vignette", "to": 1, "duration": 9 },
+        { "t": 1.2, "do": "post", "param": "desaturate", "to": 0.12, "duration": 9 },
+        { "t": 2.5, "do": "fade", "color": "#000000", "duration": 0.18, "to": 0.94 },
+        { "t": 2.9, "do": "fade", "color": "#000000", "duration": 1.1, "to": 0.18 },
+        { "t": 4.3, "do": "fade", "color": "#000000", "duration": 0.14, "to": 0.88 },
+        { "t": 4.6, "do": "fade", "color": "#000000", "duration": 1.3, "to": 0 },
+        {
+          "t": 5.2,
+          "name": "turn_to_tv",
+          "do": "camera",
+          "mode": "third",
+          "from": { "pos": [-0.78, 0.8, -0.8], "lookAt": [-0.74, 0.36, 1.1], "fov": 56 },
+          "to": { "pos": [-0.78, 0.8, -0.8], "lookAt": [-2.6, 0.8, -0.12], "fov": 54 },
+          "duration": 1.9,
+          "ease": "inOut"
+        },
+        { "t": 7.35, "do": "fade", "color": "#000000", "duration": 0.12, "to": 0.9 },
+        {
+          "t": 7.4,
+          "name": "sit_up",
+          "do": "camera",
+          "mode": "third",
+          "from": { "pos": [-0.78, 0.8, -0.8], "lookAt": [-2.6, 0.8, -0.12], "fov": 54 },
+          "to": { "pos": [-0.98, 1.12, -0.32], "lookAt": [-2.6, 0.8, -0.12], "fov": 58 },
+          "duration": 2.4,
+          "ease": "inOut"
+        },
+        { "t": 7.45, "do": "sound", "asset": "sfx.brush.fabric", "volume": 0.8 },
+        { "t": 7.5, "do": "emit", "event": "1_1.blanket_off" },
+        { "t": 7.6, "do": "fade", "color": "#000000", "duration": 0.35, "to": 0 },
+        { "t": 10.4, "name": "stand", "do": "camera", "mode": "first", "duration": 1.8, "ease": "inOut" },
+        { "t": 10.4, "do": "objective", "id": "1_1_take_suit" }
+      ]
+    },
+    "1_1_photo": {
+      "lockInput": true,
+      "skippable": false,
+      "duration": 4.6,
+      "events": [
+        {
+          "t": 0,
+          "name": "look_closer",
+          "do": "camera",
+          "mode": "third",
+          "to": { "pos": [0.6, 1.47, 2.02], "lookAt": [0.6, 1.47, 2.39], "fov": 40 },
+          "duration": 1.4,
+          "ease": "inOut"
+        },
+        { "t": 3.0, "name": "back", "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut" }
+      ]
+    },
+    "1_1_leave": {
+      "lockInput": true,
+      "skippable": true,
+      "duration": 7.8,
+      "events": [
+        {
+          "t": 0,
+          "name": "to_locks",
+          "do": "camera",
+          "mode": "third",
+          "to": { "pos": [1.62, 1.58, 1.72], "lookAt": [1.3, 1.3, 2.4], "fov": 52 },
+          "duration": 0.9,
+          "ease": "inOut"
+        },
+        { "t": 0.9, "do": "emit", "event": "1_1.unlock", "payload": { "lock": "upper" } },
+        { "t": 0.9, "do": "sound", "asset": "sfx.apt.lock.unlock" },
+        { "t": 1.5, "do": "emit", "event": "1_1.unlock", "payload": { "lock": "lower" } },
+        { "t": 1.5, "do": "sound", "asset": "sfx.apt.lock.unlock", "volume": 0.8 },
+        { "t": 2.1, "do": "emit", "event": "1_1.unlock", "payload": { "lock": "chain" } },
+        { "t": 2.1, "do": "sound", "asset": "sfx.apt.lock.chain" },
+        {
+          "t": 2.6,
+          "name": "to_photo",
+          "do": "camera",
+          "mode": "third",
+          "to": { "pos": [1.05, 1.56, 1.85], "lookAt": [0.6, 1.47, 2.39], "fov": 44 },
+          "duration": 1.2,
+          "ease": "inOut"
+        },
+        { "t": 4.0, "do": "emit", "event": "1_1.touch_photo" },
+        { "t": 4.0, "do": "sound", "asset": "sfx.apt.photo.touch" },
+        {
+          "t": 5.2,
+          "name": "to_door",
+          "do": "camera",
+          "mode": "third",
+          "to": { "pos": [1.62, 1.6, 1.6], "lookAt": [1.62, 1.35, 2.6], "fov": 52 },
+          "duration": 1.0,
+          "ease": "inOut"
+        },
+        { "t": 5.8, "do": "emit", "event": "1_1.door_open" },
+        { "t": 5.8, "do": "sound", "asset": "sfx.apt.door.open" },
+        { "t": 6.4, "do": "fade", "color": "#000000", "duration": 1.2, "to": 1 }
+      ]
+    },
+    "1_2_dusk": {
+      "lockInput": true,
+      "skippable": true,
+      "duration": 9.0,
+      "events": [
+        { "t": 0, "do": "camera", "mode": "third", "from": { "pos": [0.55, 1.4, 0.95], "lookAt": [-0.75, 1.55, 10.0], "fov": 50 }, "to": { "pos": [0.5, 1.4, 1.25], "fov": 48 }, "duration": 9.0, "ease": "linear" },
+        { "t": 0, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
+        { "t": 0, "do": "emit", "event": "1_2.dusk", "payload": { "seconds": 6.5 } },
+        { "t": 0, "do": "post", "param": "desaturate", "to": 0.2, "duration": 6 },
+        { "t": 1, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
+        { "t": 2, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
+        { "t": 3, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
+        { "t": 4, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
+        { "t": 5, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
+        { "t": 6, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
+        { "t": 7, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
+        { "t": 7, "do": "fade", "color": "#000000", "duration": 1.8, "to": 1 },
+        { "t": 8, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.6 },
+        { "t": 9.0, "do": "flag", "key": "1_2_done", "value": true }
+      ]
     }
   }
 }

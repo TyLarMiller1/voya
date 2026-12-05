@@ -1,4 +1,9 @@
 Name,Duration,LockInput,Skippable,Actors
 test_corridor,12.8,True,True,"(""leah"")"
-p1_closet,12,True,True,"(""mother"",""leah"")"
-p2_morning,54,True,True,"(""okoye"",""leah"")"
+1_4_opening,11,True,True,"(""leah"")"
+1_4_fridge,6.2,True,True,()
+1_4_back_step,44,True,True,"(""leah"",""peter"")"
+1_1_wake,12.4,True,True,()
+1_1_photo,4.6,True,False,()
+1_1_leave,7.8,True,True,()
+1_2_dusk,9,True,True,()

@@ -135,6 +135,71 @@ export interface DialogueData {
   version: number;
   speakers: Record<string, { name: string }>;
   sequences: Record<string, DialogueSequence>;
+  /**
+   * Text messages that arrive on Leah's phone (shown on the phone panel, Hud.showMessage),
+   * by id (`<scene>_text_<speaker>`). The text is quoted in script.md's stage directions
+   * of that scene and checked word for word there (checkTexts).
+   */
+  texts?: Record<string, TextMessage>;
+}
+
+export interface TextMessage {
+  scene: string;
+  /** Speaker id (the sender shown on the panel). */
+  from: string;
+  text: string;
+}
+
+// ---------- tuning.json (the tuning minigame, src/minigames/tuning) ----------
+/** One wave to match (a layer of a puzzle). Frequencies in cycles across the screen. */
+export interface TuningLayerDef {
+  frequency: number;
+  /** Radians. */
+  phase: number;
+  /** 0..1 of the screen's half height. */
+  amplitude: number;
+  /** 0..1: how much noise rides the trace while untuned (scaled by 1 - match). */
+  noise: number;
+  /** Dial value 0..1 when the layer starts. */
+  start: number;
+}
+
+/** How the dial maps to frequency and how each device turns it (dial units: 0..1 of its travel). */
+export interface TuningDialDef {
+  /** Frequency at dial 0 and at dial 1. */
+  min: number;
+  max: number;
+  /** Per pixel of mouse movement (horizontal). */
+  mouse: number;
+  /** Per wheel notch. */
+  wheel: number;
+  /** Per second with a key held (A / D, or the bound left / right). */
+  keys: number;
+  /** Per second at full right-stick deflection. */
+  stick: number;
+  /** Per second at a fully pulled trigger (right up, left down). */
+  triggers: number;
+  /** Travel between two clicks of the knob. */
+  detent: number;
+}
+
+export interface TuningPuzzleDef {
+  scene: string;
+  layers: TuningLayerDef[];
+  /** |live - target| (frequency units) within which the wave counts as matched. */
+  tolerance: number;
+  /** Distance at which the match starts to rise from 0 (> tolerance). */
+  window: number;
+  /** Seconds a match must hold to lock a layer. */
+  hold: number;
+  /** How fast the hold drains outside tolerance (x real time). */
+  decay: number;
+  dial: TuningDialDef;
+}
+
+export interface TuningData {
+  version: number;
+  puzzles: Record<string, TuningPuzzleDef>;
 }
 
 // ---------- subtitles.json ----------
@@ -515,6 +580,10 @@ export interface UiText {
     phoneDialing: string;
     phoneConnected: string;
     phoneMissed: string;
+    /** Status word of a text message on the phone panel (Hud.showMessage). */
+    phoneMessage: string;
+    /** Under the tuning minigame: how to turn the dial ({keys}: the bound left / right keys, or the pad's). */
+    tuneHint: string;
     /** Cutscene skip hint; {key} is the Interact key or pad button, drawn in a key box. */
     skipHold: string;
     /** Beside the key box under a ringing phone (the Phone key / pad button). */

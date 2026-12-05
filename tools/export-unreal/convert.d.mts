@@ -19,6 +19,7 @@ export function subtitleTables(subtitles: unknown): Record<string, Row[]>;
 export function objectiveTables(objectives: unknown): Record<string, Row[]>;
 export function sceneTables(scenes: unknown): Record<string, Row[]>;
 export function cutsceneTables(cutscenes: unknown): Record<string, Row[]>;
+export function tuningTables(tuning: unknown): Record<string, Row[]>;
 /** Stable DT_CutsceneEvents row names for one cutscene's events (already in time order). */
 export function cutsceneEventRowNames(cutsceneId: string, events: { t: number; do: string; name?: string }[]): string[];
 /** Every cutscene event key -> the DT_CutsceneEvents column that carries it. */
@@ -27,7 +28,7 @@ export const CUTSCENE_EVENT_COLUMNS: Record<string, string>;
 export const FOV_KEEP: number;
 /** FadeOut / FadeIn of a scene event that gives none: the scene's own fade. */
 export const FADE_SCENE_DEFAULT: number;
-export function convertAll(data: { dialogue: unknown; subtitles: unknown; objectives: unknown; scenes: unknown; cutscenes: unknown }): Record<string, Row[]>;
+export function convertAll(data: { dialogue: unknown; subtitles: unknown; objectives: unknown; scenes: unknown; cutscenes: unknown; tuning?: unknown }): Record<string, Row[]>;
 export function toCSV(rows: Row[]): string;
 /** Leah's capsule (DT_Spawns CapsuleLocation = feet + half height). */
 export const CAPSULE_RADIUS_CM: number;

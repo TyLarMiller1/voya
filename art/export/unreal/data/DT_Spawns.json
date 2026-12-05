@@ -36,72 +36,90 @@
     "CapsuleRadiusCm": 30
   },
   {
-    "Name": "p1__default",
-    "Scene": "p1",
+    "Name": "1_1__default",
+    "Scene": "1_1",
     "Spawn": "default",
     "Location": {
-      "X": 55,
-      "Y": 12,
+      "X": 10,
+      "Y": -142,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": -90,
     "CapsuleLocation": {
-      "X": 55,
-      "Y": 12,
+      "X": 10,
+      "Y": -142,
       "Z": 87.5
     },
     "CapsuleHalfHeightCm": 87.5,
     "CapsuleRadiusCm": 30
   },
   {
-    "Name": "p1__closet_now",
-    "Scene": "p1",
-    "Spawn": "closet_now",
+    "Name": "1_1__door",
+    "Scene": "1_1",
+    "Spawn": "door",
     "Location": {
-      "X": 55,
-      "Y": 12,
+      "X": -160,
+      "Y": 162,
       "Z": 0
     },
     "Yaw": 180,
     "CapsuleLocation": {
-      "X": 55,
-      "Y": 12,
+      "X": -160,
+      "Y": 162,
       "Z": 87.5
     },
     "CapsuleHalfHeightCm": 87.5,
     "CapsuleRadiusCm": 30
   },
   {
-    "Name": "p1__closet",
-    "Scene": "p1",
-    "Spawn": "closet",
-    "Location": {
-      "X": 802,
-      "Y": 0,
-      "Z": 0
-    },
-    "Yaw": 180,
-    "CapsuleLocation": {
-      "X": 802,
-      "Y": 0,
-      "Z": 87.5
-    },
-    "CapsuleHalfHeightCm": 87.5,
-    "CapsuleRadiusCm": 30
-  },
-  {
-    "Name": "p2__default",
-    "Scene": "p2",
+    "Name": "1_2__default",
+    "Scene": "1_2",
     "Spawn": "default",
     "Location": {
-      "X": 802,
-      "Y": 0,
+      "X": -275,
+      "Y": 185,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": -18,
     "CapsuleLocation": {
-      "X": 802,
-      "Y": 0,
+      "X": -275,
+      "Y": 185,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_2__bench",
+    "Scene": "1_2",
+    "Spawn": "bench",
+    "Location": {
+      "X": 220,
+      "Y": -145,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "CapsuleLocation": {
+      "X": 220,
+      "Y": -145,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_4__default",
+    "Scene": "1_4",
+    "Spawn": "default",
+    "Location": {
+      "X": -250,
+      "Y": 262,
+      "Z": 0
+    },
+    "Yaw": -38,
+    "CapsuleLocation": {
+      "X": -250,
+      "Y": 262,
       "Z": 87.5
     },
     "CapsuleHalfHeightCm": 87.5,

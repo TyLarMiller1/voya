@@ -98,73 +98,227 @@
     "OncePerScene": false
   },
   {
-    "Name": "sfx.p1.stairwell",
-    "Text": "[Something on the stairwell. Slow and wet.]",
+    "Name": "amb.1_4.kitchen",
+    "Text": "[Pans sizzle in the kitchen]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "amb.1_4.kids",
+    "Text": "[The kids chatter and play]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "amb.1_4.tv",
+    "Text": "[The TV murmurs low]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "amb.1_4.wind",
+    "Text": "[Wind across the yards]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.1_4.pot",
+    "Text": "[A pot lid rattles]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.1_4.patter",
+    "Text": "[Small feet patter across the boards]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.1_4.clap",
+    "Text": "[June claps]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.1_4.giggle",
+    "Text": "[June giggles]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.1_4.june_screen",
+    "Text": "[June's screen hisses louder as you get close]",
     "Seconds": 4,
-    "Priority": "threat",
-    "OncePerScene": false
-  },
-  {
-    "Name": "sfx.p1.scream",
-    "Text": "[Her mother screams: \"Leah!\"]",
-    "Seconds": 3,
-    "Priority": "threat",
-    "OncePerScene": false
-  },
-  {
-    "Name": "sfx.p1.tv",
-    "Text": "[The little TV hisses]",
-    "Seconds": 2.5,
-    "Priority": "ambience",
-    "OncePerScene": true
-  },
-  {
-    "Name": "sfx.p1.tv.dead",
-    "Text": "[The TV dies]",
-    "Seconds": 2.5,
-    "Priority": "info",
-    "OncePerScene": false
-  },
-  {
-    "Name": "sfx.p1.flicker",
-    "Text": "[Every TV stutters at once]",
-    "Seconds": 2.5,
-    "Priority": "threat",
-    "OncePerScene": false
-  },
-  {
-    "Name": "sfx.p1.warp",
-    "Text": "[The static bends, low and wrong]",
-    "Seconds": 3,
-    "Priority": "threat",
-    "OncePerScene": true
-  },
-  {
-    "Name": "sfx.p1.creak",
-    "Text": "[The floor creaks]",
-    "Seconds": 2,
-    "Priority": "threat",
-    "OncePerScene": true
-  },
-  {
-    "Name": "sfx.p2.steps",
-    "Text": "[Slow footsteps]",
-    "Seconds": 2.5,
     "Priority": "info",
     "OncePerScene": true
   },
   {
-    "Name": "sfx.p2.door",
-    "Text": "[The closet door opens]",
+    "Name": "sfx.1_4.plates",
+    "Text": "[Plates clink]",
     "Seconds": 2,
     "Priority": "info",
     "OncePerScene": false
   },
   {
-    "Name": "amb.p2.birds",
-    "Text": "[Birds, outside]",
+    "Name": "sfx.1_4.fridge",
+    "Text": "[The fridge door unsticks]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.1_4.door",
+    "Text": "[The back door opens]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "amb.apt.city",
+    "Text": "[Traffic, three floors down]",
     "Seconds": 3,
     "Priority": "ambience",
     "OncePerScene": true
+  },
+  {
+    "Name": "sfx.apt.fridge",
+    "Text": "[The fridge hums]",
+    "Seconds": 2.5,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "amb.apt.tv.bed",
+    "Text": "[The broadcast drones on]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.floor.creak",
+    "Text": "[A floorboard creaks]",
+    "Seconds": 1.6,
+    "Priority": "ambience",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.lock.bolt",
+    "Text": "[The deadbolt holds]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.lock.knob",
+    "Text": "[The lock rattles. Locked.]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.lock.chain",
+    "Text": "[The chain rattles in its track]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.lock.unlock",
+    "Text": "[Locks turn back]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.door.open",
+    "Text": "[The door creaks open]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.suit.take",
+    "Text": "[Suit straps buckle]",
+    "Seconds": 1.8,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.tv.blip",
+    "Text": "[The TV falls silent]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "amb.shop.radio",
+    "Text": "[A radio murmurs a Halcyon broadcast]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.shop.bell",
+    "Text": "[The shop bell jangles]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.shop.counter_bell",
+    "Text": "[Ding]",
+    "Seconds": 1.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.shop.slide",
+    "Text": "[Plastic scrapes across the counter]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.shop.radio_off",
+    "Text": "[Okoye clicks the radio off]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.tuning.static",
+    "Text": "[Static hisses from the scope]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.tuning.lock",
+    "Text": "[The hum steadies]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.suit.burst",
+    "Text": "[The suit's screen bursts into static]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.phone.buzz",
+    "Text": "[Leah's phone buzzes]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
   }
 ]

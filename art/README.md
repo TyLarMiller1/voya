@@ -17,6 +17,7 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | `SK_Dana` (`model.dana`) | `build_dana.py` | `public/assets/models/dana.glb` | `export/unreal/SK_Dana.fbx` | `textures/T_Dana_D.png` |
 | `SK_Milo` (`model.milo`) | `build_milo.py` | `public/assets/models/milo.glb` | `export/unreal/SK_Milo.fbx` | `textures/T_Milo_D.png` |
 | `SK_June` (`model.june`) | `build_june.py` | `public/assets/models/june.glb` | `export/unreal/SK_June.fbx` | `textures/T_June_D.png` |
+| `SM_Shop*`, `SM_Oscilloscope`... (`model.prop.shop_*` etc., Okoye's Repair) | `props/build_okoye_shop.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_OkoyeShop_D.png` |
 
 ## Rebuilding
 
@@ -104,7 +105,59 @@ docs/UNREAL_HANDOFF.md "Practical lights".
 <blender python> art/props/build_light_fixtures.py
 ```
 
-Both prop scripts export through `propkit.export_fbx`, which reads each written FBX back with
+`props/build_peter_home.py` (same toolkit, ~15 s) builds Peter's home for scene 1.4 (and 2.1):
+the level pieces in room space (`SM_PH_Shell` walls/floor/ceiling with every opening,
+`SM_PH_Kitchen`, `SM_PH_Yard` back step and yard, `SM_PH_City` the grey skyline past the fence,
+`SM_PH_KidsCorner`) and its props (`SM_PH_Fridge` with the magnet collage, `SM_PH_Depot9Badge`,
+table, chairs, sofa, armchair, TV cabinet, coat rack with the family's suits, shades, lamp, windows,
+three doors, plates, jug, June's star) on two 256 px atlases, `textures/T_PeterHome_D.png`
+(architecture, furniture) and `textures/T_PeterHomeProps_D.png` (the fridge door, the badge, the
+rota, the kids' drawings, plates; painted with 3x5 / 5x7 pixel fonts so every word is readable).
+Source `source/SM_PeterHome.blend`. ~7.8k triangles for the whole kit.
+
+```
+<blender python> art/props/build_peter_home.py
+```
+
+`props/build_apartment.py` (same toolkit, ~20 s) builds Leah's apartment, the hero set of Act 1
+(1.1 by morning; 1.5-1.8 by night; 2.4/2.5): 35 `SM_Apt_*` meshes (~9.1k tris in all) on two 256 px
+atlases it paints itself, `textures/T_ApartmentShell_D.png` (boards, wallpaper, plaster, trim, the
+street) and `textures/T_ApartmentProps_D.png` (everything in the room): the room shell (floor,
+walls with the window and two door openings, ceiling, the landing behind the front door), the
+street three storeys down and the tenement opposite (`SM_Apt_Street`, `SM_Apt_FacadeBlock`,
+`SM_StreetLamp`), the furniture and the storytelling dressing (couch and the two blanket states,
+coffee-table clutter, CRT, workbench and desk lamp, kitchenette, fridge, window with blinds, front
+door with deadbolt, lock and chain track, its thumb turns and chain as separate pieces, the suit on
+its charging hook, her parents' photo, unopened mail). The CRT's glass maps card 0 of
+`textures/T_HalcyonBroadcast_D.png` (`ui/build_halcyon_broadcast.py`, numpy + Pillow: the Halcyon
+broadcast's four cards, the set's MUTE / POWER LOCKED OSD and the ticker crawl). The room frame
+(x east, -z north, metres) and every mesh's pivot are in the script's docstring; the placements are
+`src/sets/apartment.ts` (`ApartmentSet`). Sockets and emit parts are exported under their plain
+names (`SOCKET_Light`, `emit_screen`) even though one .blend holds them all.
+
+```
+<blender python> art/props/build_apartment.py
+python3 art/ui/build_halcyon_broadcast.py
+```
+
+`props/build_okoye_shop.py` (same toolkit, ~1.5 s) builds Okoye's Repair, the shop interior of
+scene 1.2 (it returns in 2.3, 2.5 and the chase's end), on one 256 px atlas `textures/T_OkoyeShop_D.png`
+(`M_OkoyeShop`; the whole kit draws in one call): the room-space level kit `SM_ShopShell`,
+`SM_ShopWindow`, `SM_ShopFrontDoor` (`SOCKET_Bell`), `SM_ShopBackDoor` (pivot = the shop floor's
+centre: place at the origin) and the props `SM_ShopCounter`, `SM_ShelfTVs`, `SM_ShelfRadios`,
+`SM_TVStack`, `SM_Workbench`, `SM_BenchLamp`, `SM_Oscilloscope` (`emit_screen` with UVs 0..1 for the
+tuning trace, `SOCKET_Dial` for `SM_ScopeKnob`), `SM_SuitChestUnit` (Mrs. Adeyemi's cracked suit),
+`SM_SuitRack`, `SM_Radio`, `SM_FramedPhoto`, `SM_Calendar`, `SM_WallClock`, `SM_Stool` (base-centre
+pivots, front -Y). Storefront for the street kit (three.js frame): interior x -3..3, z -3.5..3.5,
+ceiling 2.9; front wall inner face z 3.5, outer z 3.7 (0.2 thick); window opening x -2.7..0.9, sill
+0.75, head 2.35; street door x 1.35..2.35 (centre 1.85), 2.15 high; back (workshop) door in the back
+wall x 1.6..2.5, 2.1 high.
+
+```
+<blender python> art/props/build_okoye_shop.py
+```
+
+Every prop script exports through `propkit.export_fbx`, which reads each written FBX back with
 `charkit.assert_fbx_unreal_prop` (the same units/axes contract as the characters, plus: collision
 named `UCX_<mesh>_NN` beside the mesh, `SOCKET_` empties and `emit_` meshes parented to it,
 nothing else) and stops the build on any break.

@@ -5,6 +5,7 @@ import subtitles from '../src/data/subtitles.json';
 import objectives from '../src/data/objectives.json';
 import scenes from '../src/data/scenes.json';
 import cutscenes from '../src/data/cutscenes.json';
+import tuning from '../src/data/tuning.json';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_TUNING } from '../src/player/PlayerController';
@@ -62,7 +63,7 @@ describe('export-unreal frame conversion (three.js Y-up m, -Z forward -> UE Z-up
 });
 
 describe('export-unreal tables from src/data', () => {
-  const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes });
+  const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning });
 
   it('has one row per dialogue line, caption, objective, trigger and cutscene event, with unique row names', () => {
     const lineCount = Object.values(dialogue.sequences).reduce((n, s) => n + s.lines.length, 0);
@@ -268,7 +269,7 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
   });
 
   it('the committed test_room row carries its title camera, ambient and light zones', () => {
-    const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes });
+    const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning });
     const tr = t.DT_Scenes.find((r) => r.Name === 'test_room')!;
     expect(tr.HasTitleView).toBe(true);
     expect((tr.TitleView as { Location: unknown }).Location).toEqual(toUELocation(scenes.scenes.test_room.titleView!.pos as Vec3));
