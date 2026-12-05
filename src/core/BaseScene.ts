@@ -177,15 +177,31 @@ export abstract class BaseScene implements GameScene {
   exit(_ctx: GameContext): void {}
 
   /**
+   * Give a mesh geometry of its own (e.g. a baked copy of a cloned model's
+   * shared geometry) and mark it as the scene's, so dispose() frees it.
+   * Without this a clone keeps `userData.shared` from AssetManager and its
+   * private copy would leak one GPU buffer set per scene load.
+   */
+  protected ownGeometry<T extends THREE.BufferGeometry>(mesh: THREE.Mesh, geometry?: T): T {
+    if (geometry) mesh.geometry = geometry;
+    mesh.userData.shared = false;
+    return mesh.geometry as T;
+  }
+
+  /**
    * Frees what the scene built itself. Meshes cloned from AssetManager
    * (userData.shared) share geometry with the asset cache and are skipped,
-   * so the next scene reuses their GPU buffers instead of re-uploading them.
+   * so the next scene reuses their GPU buffers instead of re-uploading them
+   * (ownGeometry() hands a mesh back to the scene). Skeletons are per clone
+   * (SkeletonUtils.clone), never shared: their bone textures are always freed.
    */
   dispose(): void {
     this.retire();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh && !m.userData.shared) m.geometry.dispose();
+      // idempotent: several SkinnedMeshes of one clone may share a skeleton
+      if ((o as THREE.SkinnedMesh).isSkinnedMesh) (o as THREE.SkinnedMesh).skeleton?.dispose();
     });
     for (const mat of this.materialCache.values()) mat.dispose();
     this.materialCache.clear();

@@ -27,7 +27,12 @@
     },
     "test_call": {
       "scene": "test_room",
-      "phoneCall": { "caller": "peter", "ring": true },
+      "phoneCall": {
+        "caller": "peter",
+        "ring": { "pattern": [0.4, 0.2, 0.4, 2.0], "maxRings": 8, "pickup": 0.5, "callBack": 2.4 },
+        "onAnswer": [{ "do": "objective", "id": "test_listen" }],
+        "onMissed": [{ "do": "objective", "id": "test_call_back" }]
+      },
       "lines": [
         { "id": "test_050_peter", "speaker": "peter", "text": "Leah? It's me. Just testing the line." },
         { "id": "test_060_leah", "speaker": "leah", "text": "There's one of them down here. In the corridor." },
