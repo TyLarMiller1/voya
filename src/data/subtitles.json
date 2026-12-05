@@ -94,6 +94,26 @@
     "sfx.1_4.june_screen": { "text": "[June's screen hisses louder as you get close]", "seconds": 4, "oncePerScene": true, "priority": "info" },
     "sfx.1_4.plates": { "text": "[Plates clink]", "seconds": 2, "priority": "info" },
     "sfx.1_4.fridge": { "text": "[The fridge door unsticks]", "seconds": 2, "priority": "info" },
-    "sfx.1_4.door": { "text": "[The back door opens]", "seconds": 2, "priority": "info" }
+    "sfx.1_4.door": { "text": "[The back door opens]", "seconds": 2, "priority": "info" },
+    "amb.apt.city": { "text": "[Traffic, three floors down]", "seconds": 3, "priority": "ambience", "oncePerScene": true },
+    "sfx.apt.fridge": { "text": "[The fridge hums]", "seconds": 2.5, "priority": "ambience", "oncePerScene": true },
+    "amb.apt.tv.bed": { "text": "[The broadcast drones on]", "seconds": 3, "priority": "ambience" },
+    "sfx.apt.floor.creak": { "text": "[A floorboard creaks]", "seconds": 1.6, "priority": "ambience" },
+    "sfx.apt.lock.bolt": { "text": "[The deadbolt holds]", "seconds": 1.6 },
+    "sfx.apt.lock.knob": { "text": "[The lock rattles. Locked.]", "seconds": 1.6 },
+    "sfx.apt.lock.chain": { "text": "[The chain rattles in its track]", "seconds": 1.6 },
+    "sfx.apt.lock.unlock": { "text": "[Locks turn back]", "seconds": 1.6 },
+    "sfx.apt.door.open": { "text": "[The door creaks open]", "seconds": 2 },
+    "sfx.apt.suit.take": { "text": "[Suit straps buckle]", "seconds": 1.8 },
+    "sfx.apt.tv.blip": { "text": "[The TV falls silent]", "seconds": 2 },
+    "amb.shop.radio": { "text": "[A radio murmurs a Halcyon broadcast]", "seconds": 3, "priority": "ambience" },
+    "sfx.shop.bell": { "text": "[The shop bell jangles]", "seconds": 2, "priority": "info" },
+    "sfx.shop.counter_bell": { "text": "[Ding]", "seconds": 1.5, "priority": "info" },
+    "sfx.shop.slide": { "text": "[Plastic scrapes across the counter]", "seconds": 2, "priority": "info" },
+    "sfx.shop.radio_off": { "text": "[Okoye clicks the radio off]", "seconds": 2.5, "priority": "info" },
+    "sfx.tuning.static": { "text": "[Static hisses from the scope]", "seconds": 2.5, "priority": "info" },
+    "sfx.tuning.lock": { "text": "[The hum steadies]", "seconds": 2.5, "priority": "info" },
+    "sfx.suit.burst": { "text": "[The suit's screen bursts into static]", "seconds": 2.5, "priority": "threat" },
+    "sfx.phone.buzz": { "text": "[Leah's phone buzzes]", "seconds": 2, "priority": "info" }
   }
 }

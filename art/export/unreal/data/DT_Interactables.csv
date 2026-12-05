@@ -1,6 +1,17 @@
 Name,Scene,Id,Location,RadiusCm,Prompt,Examine,Sound,Condition,Actions
 test_room__test_photo,test_room,test_photo,"(X=260,Y=-350,Z=85)",35,Examine,test_examine_photo,,,[]
 test_room__test_door,test_room,test_door,"(X=-150,Y=495,Z=100)",60,Locked,,sfx.door.locked,,[]
+1_1__1_1_tv,1_1,1_1_tv,"(X=10,Y=-253,Z=78)",32,Turn off,,,"{""all"":[{""flag"":""1_1_broadcast_over""},{""not"":{""flag"":""1_1_tv_muted""}}]}","[{""do"":""emit"",""event"":""1_1.tv""}]"
+1_1__1_1_photo,1_1,1_1_photo,"(X=-239,Y=60,Z=147)",14,Look,,,,"[{""do"":""cutscene"",""id"":""1_1_photo""}]"
+1_1__1_1_suit,1_1,1_1_suit,"(X=-225,Y=255,Z=140)",22,Take your suit,,sfx.apt.suit.take,"{""not"":{""flag"":""1_1_suit_taken""}}","[{""do"":""flag"",""key"":""1_1_suit_taken"",""value"":true},{""do"":""flag"",""key"":""suit_on"",""value"":true},{""do"":""emit"",""event"":""1_1.suit""}]"
+1_1__1_1_lock_upper,1_1,1_1_lock_upper,"(X=-235,Y=130,Z=142)",5,Check the deadbolt,,sfx.apt.lock.bolt,"{""not"":{""flag"":""1_1_locks_done""}}","[{""do"":""emit"",""event"":""1_1.lock"",""payload"":{""lock"":""upper""}}]"
+1_1__1_1_lock_lower,1_1,1_1_lock_lower,"(X=-232,Y=130,Z=102)",5,Check the lock,,sfx.apt.lock.knob,"{""not"":{""flag"":""1_1_locks_done""}}","[{""do"":""emit"",""event"":""1_1.lock"",""payload"":{""lock"":""lower""}}]"
+1_1__1_1_chain,1_1,1_1_chain,"(X=-235,Y=126,Z=162)",5,Check the chain,,sfx.apt.lock.chain,"{""not"":{""flag"":""1_1_locks_done""}}","[{""do"":""emit"",""event"":""1_1.lock"",""payload"":{""lock"":""chain""}}]"
+1_1__1_1_door,1_1,1_1_door,"(X=-236,Y=150,Z=125)",20,Unlock the door,,,"{""all"":[{""flag"":""1_1_suit_taken""},{""flag"":""1_1_locks_done""}]}","[{""do"":""emit"",""event"":""1_1.leave""}]"
+1_2__1_2_screen,1_2,1_2_screen,"(X=-45,Y=-80,Z=98)",25,Take,,sfx.shop.set_down,"{""all"":[{""flag"":""1_2_slid""},{""not"":{""flag"":""1_2_taken""}}]}","[{""do"":""flag"",""key"":""1_2_taken"",""value"":true},{""do"":""objective"",""id"":""1_2_repair""}]"
+1_2__1_2_bench,1_2,1_2_bench,"(X=298,Y=-145,Z=102)",45,Repair,,sfx.shop.set_down,"{""all"":[{""flag"":""1_2_taken""},{""not"":{""flag"":""1_2_repairing""}}]}","[{""do"":""flag"",""key"":""1_2_repairing"",""value"":true},{""do"":""emit"",""event"":""1_2.repair""}]"
+1_2__1_2_bell,1_2,1_2_bell,"(X=-42,Y=35,Z=99)",8,Ring,,sfx.shop.counter_bell,"{""not"":{""flag"":""1_2_repairing""}}",[]
+1_2__1_2_back_door,1_2,1_2_back_door,"(X=342,Y=205,Z=105)",35,Open,,sfx.door.locked,"{""not"":{""flag"":""1_2_repairing""}}",[]
 1_4__1_4_june,1_4,1_4_june,"(X=-55,Y=-155,Z=85)",45,Talk,,,"{""not"":{""flag"":""1_4_june_hi""}}","[{""do"":""flag"",""key"":""1_4_june_hi"",""value"":true},{""do"":""dialogue"",""sequence"":""1_4_june_star""}]"
 1_4__1_4_milo,1_4,1_4_milo,"(X=120,Y=-255,Z=100)",45,Talk,,,"{""all"":[{""flag"":""1_4_june_hi""},{""not"":{""flag"":""1_4_milo_hi""}}]}","[{""do"":""flag"",""key"":""1_4_milo_hi"",""value"":true},{""do"":""dialogue"",""sequence"":""1_4_milo_straps""}]"
 1_4__1_4_dana,1_4,1_4_dana,"(X=200,Y=342,Z=135)",45,Talk,,,"{""all"":[{""flag"":""1_4_milo_hi""},{""not"":{""flag"":""1_4_dana_hi""}}]}","[{""do"":""flag"",""key"":""1_4_dana_hi"",""value"":true},{""do"":""dialogue"",""sequence"":""1_4_dana_free""}]"

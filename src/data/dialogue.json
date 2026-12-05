@@ -5,7 +5,9 @@
     "peter": { "name": "PETER" },
     "dana": { "name": "DANA" },
     "milo": { "name": "MILO" },
-    "june": { "name": "JUNE" }
+    "june": { "name": "JUNE" },
+    "halcyon": { "name": "VOICE OF HALCYON" },
+    "okoye": { "name": "MR. OKOYE" }
   },
   "sequences": {
     "test_hello": {
@@ -86,6 +88,54 @@
         { "id": "1_4_130_peter", "speaker": "peter", "direction": "nudging her", "text": "Just turn it up a little. For me. I need you around to laugh at my jokes. Dana stopped years ago.", "duration": 7.2 },
         { "id": "1_4_140_dana", "speaker": "dana", "delivery": "os", "direction": "O.S., from inside", "text": "I heard that!", "duration": 1.5 }
       ]
+    },
+    "1_1_broadcast": {
+      "scene": "1_1",
+      "lockInput": false,
+      "lines": [
+        {
+          "id": "1_1_010_halcyon",
+          "speaker": "halcyon",
+          "delivery": "broadcast",
+          "text": "Good morning, citizens. Last night, zero suited citizens were lost in Districts Two through Nine. Zero. That's not luck. That's you, staying bright. In thirty days, we celebrate together. Unity Night. One city, one signal, no more fear."
+        },
+        { "id": "1_1_020_leah", "speaker": "leah", "direction": "to herself, rubbing her eyes", "delay": 0.9, "text": "No more fear. Sure." }
+      ]
+    },
+    "1_1_muted": {
+      "scene": "1_1",
+      "lockInput": false,
+      "lines": [
+        {
+          "id": "1_1_030_halcyon",
+          "speaker": "halcyon",
+          "delivery": "broadcast",
+          "direction": "through the muted set",
+          "duration": 1.6,
+          "text": "Good morning, Leah."
+        }
+      ]
+    },
+    "1_2_greet": {
+      "scene": "1_2",
+      "lines": [
+        { "id": "1_2_010_okoye", "speaker": "okoye", "text": "You're late." },
+        { "id": "1_2_020_leah", "speaker": "leah", "text": "I'm early for being late.", "delay": 0.4 },
+        { "id": "1_2_030_okoye", "speaker": "okoye", "text": "Mrs. Adeyemi's. She dropped it down the stairs. Again.", "direction": "sliding a cracked suit screen across the counter", "delay": 0.7 }
+      ]
+    },
+    "1_2_work": {
+      "scene": "1_2",
+      "lines": [
+        { "id": "1_2_040_leah", "speaker": "leah", "text": "These things are built like toys.", "delay": 0.6 },
+        { "id": "1_2_050_leah", "speaker": "leah", "text": "You ever open one up all the way? There's more board in here than a screen needs.", "direction": "working", "delay": 1.6 },
+        { "id": "1_2_060_okoye", "speaker": "okoye", "text": "Halcyon says it's for \"signal integrity.\"", "delay": 0.8 },
+        { "id": "1_2_070_leah", "speaker": "leah", "text": "Halcyon says a lot of things.", "delay": 0.5 },
+        { "id": "1_2_080_okoye", "speaker": "okoye", "text": "And you say a lot of things in a shop with a window. Fix the suit, Leah.", "direction": "quietly", "delay": 1.4 }
+      ]
     }
+  },
+  "texts": {
+    "1_2_text_peter": { "scene": "1_2", "from": "peter", "text": "lunch tin's empty, morale low, send help." }
   }
 }

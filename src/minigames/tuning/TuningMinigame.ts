@@ -1,0 +1,186 @@
+import * as THREE from 'three';
+import type { GameContext } from '../../core/Game';
+import type { AudioHandle } from '../../audio/AudioSystem';
+import { TuningState } from './tuningLogic';
+import { TuningScope } from './TuningScope';
+import { keyLabel, padLabel } from '../../ui/keyLabel';
+
+/**
+ * Mix (linear volumes at the scope; measured in tests/tuning.test.ts against the CLAUDE.md loudness
+ * table, momentary max at 1.5 m in play): the static at its worst ~-27 LUFS and the tone ~-31 (the UI
+ * row, under a walk), a detent tick ~-32 (UI), the lock ~-24 (a reward, about a walking step).
+ */
+export const TUNING_MIX = {
+  /** The static loop when the wave is far off (match 0); it falls as the square of (1 - match) to 0. */
+  static: 0.095,
+  /** The tone (the set's hum) at match 1; it rises with the match. */
+  tone: 0.09,
+  /** One detent click of the knob. */
+  tick: 0.3,
+  /** The lock: the hum steadies. */
+  lock: 0.38,
+};
+/** The tone's playback rate at match 0 / 1: it wavers off pitch until the wave matches. */
+const TONE_RATE_OFF = 0.84;
+/** Knob turns (radians) for the full dial travel 0..1. */
+const KNOB_TRAVEL = Math.PI * 1.6;
+/** At most this many detent clicks a second (a fast spin is a purr, not a buzz). */
+const TICK_HZ = 24;
+
+export interface TuningMinigameOptions {
+  /** World position of the scope (its sounds play here). */
+  at: THREE.Vector3;
+  /** The knob to turn with the dial (rotates about its local Z), optional. */
+  knob?: THREE.Object3D | null;
+  /** Sound ids (assets.json); defaults are the shared tuning set. */
+  sounds?: Partial<Record<'static' | 'tone' | 'tick' | 'lock', string>>;
+}
+
+/**
+ * The tuning minigame, reusable (1.2: Mrs. Adeyemi's suit; 2.3 the layered
+ * signal): TuningState (rules, tuningLogic.ts) + TuningScope (the picture) +
+ * input and sound. A scene owns one per puzzle (src/data/tuning.json id):
+ *   this.tuning = new TuningMinigame(ctx, '1_2_adeyemi', { at, knob });
+ *   this.tuning.start();          // sounds up, hint on
+ *   this.tuning.update(dt);       // from the scene's update(), while playing
+ *   if (this.tuning.state.done) this.tuning.stop();
+ * The scene frames the bench with its own camera and locks move/look (owner
+ * `tuning:<scene>`); the dial reads `input.dialInput()` (mouse x / wheel / A-D /
+ * right stick x / triggers, mapped by the puzzle's `dial`), which ignores locks.
+ * Sound: `sfx.tuning.static` (captioned "[Static hisses from the scope]") falls
+ * as (1 - match)^2, `sfx.tuning.tone` rises with the match and wavers in pitch
+ * until it is matched, `sfx.tuning.tick` on detents (rate-limited), and
+ * `sfx.tuning.lock` ("[The hum steadies]") when a layer locks. The hint
+ * (ui.json hud.tuneHint + the key/pad labels) sits in the prompt line.
+ * Game time only: pause freezes it (the scene's update stops; the AudioContext
+ * is suspended). No allocations per frame.
+ */
+export class TuningMinigame {
+  readonly state: TuningState;
+  readonly scope = new TuningScope();
+  private staticH: AudioHandle | null = null;
+  private toneH: AudioHandle | null = null;
+  private tickBudget = 0;
+  private running = false;
+  private hint = '';
+  private hintKey = '';
+  private hintPad = false;
+  private hintL = '';
+  private hintR = '';
+  private readonly ids: Record<'static' | 'tone' | 'tick' | 'lock', string>;
+  /** The knob turned with the dial (rotates about its local Z), or null. */
+  knob: THREE.Object3D | null;
+  /** Overall level of the minigame's loops, 0..1 (a scripted hush); glided over ~0.2 s. */
+  level = 1;
+  private levelNow = 1;
+  /** Called once per layer lock (index of the layer that locked). */
+  onLock: ((layer: number) => void) | null = null;
+
+  constructor(
+    private readonly ctx: GameContext,
+    readonly puzzleId: string,
+    private readonly opts: TuningMinigameOptions,
+  ) {
+    const def = ctx.data.tuning?.puzzles[puzzleId];
+    if (!def) throw new Error(`tuning puzzle "${puzzleId}" missing from tuning.json`);
+    this.state = new TuningState(def);
+    this.knob = opts.knob ?? null;
+    this.ids = { static: 'sfx.tuning.static', tone: 'sfx.tuning.tone', tick: 'sfx.tuning.tick', lock: 'sfx.tuning.lock', ...opts.sounds };
+  }
+
+  get active(): boolean {
+    return this.running;
+  }
+
+  /** Bring the sounds and the hint up. */
+  start(): void {
+    if (this.running) return;
+    this.running = true;
+    this.level = this.levelNow = 1;
+    const a = this.ctx.audio;
+    const m = this.state.match;
+    this.staticH = a.play(this.ids.static, { loop: true, volume: TUNING_MIX.static * (1 - m) * (1 - m), position: this.opts.at, refDistance: 1.5, fadeIn: 0.4 });
+    this.toneH = a.play(this.ids.tone, { loop: true, volume: TUNING_MIX.tone * m, position: this.opts.at, refDistance: 1.5, noCaption: true, fadeIn: 0.4 });
+    this.hint = this.ctx.data.ui.hud.tuneHint;
+    this.hintKey = '';
+    this.showHint();
+    this.updateKnob();
+  }
+
+  /** Sounds down, hint off (the picture stays as it was). */
+  stop(fade = 0.5): void {
+    if (!this.running) return;
+    this.running = false;
+    this.staticH?.stop(fade);
+    this.toneH?.stop(fade);
+    this.staticH = this.toneH = null;
+    this.ctx.hud.setPrompt(null, '');
+  }
+
+  /** Knock the dial off target (a surge through the set): snow on the tube, the hold drops. */
+  knock(dv: number): void {
+    this.state.knock(dv);
+    this.scope.disturb(1);
+    this.updateKnob();
+  }
+
+  /** One frame: input -> dial -> hold/lock -> sound and picture. */
+  update(dt: number): void {
+    const st = this.state;
+    if (this.running) {
+      const inp = this.ctx.input.dialInput();
+      st.turn(TuningState.dialDelta(st.def, inp.mouse, inp.wheel, inp.keys, inp.stick, inp.triggers, dt));
+      this.tickBudget = Math.min(1, this.tickBudget + dt * TICK_HZ);
+      if (st.ticks > 0 && this.tickBudget >= 1) {
+        this.tickBudget -= 1;
+        this.ctx.audio.play(this.ids.tick, { volume: TUNING_MIX.tick, position: this.opts.at, refDistance: 1.5, rate: 0.9 + st.value * 0.25, noCaption: true });
+      }
+      const layer = st.layer;
+      st.update(dt);
+      if (st.justLocked) {
+        this.scope.locked();
+        this.ctx.audio.play(this.ids.lock, { volume: TUNING_MIX.lock, position: this.opts.at, refDistance: 1.5 });
+        this.onLock?.(layer);
+      }
+      const m = st.match;
+      const off = 1 - m;
+      this.levelNow += (this.level - this.levelNow) * Math.min(1, dt * 5);
+      const lv = this.levelNow;
+      this.staticH?.setVolume(lv * TUNING_MIX.static * off * off, 0.08);
+      this.toneH?.setVolume(lv * TUNING_MIX.tone * (0.15 + 0.85 * m), 0.08);
+      this.toneH?.setRate(TONE_RATE_OFF + (1 - TONE_RATE_OFF) * m + (st.done ? 0 : 0.02 * Math.sin(st.value * 40) * off), 0.08);
+      this.updateKnob();
+      // the hint stays off while a scripted interruption holds the dial
+      if (st.frozen) {
+        if (this.hintKey) this.ctx.hud.setPrompt(null, '');
+        this.hintKey = '';
+      } else this.showHint();
+    }
+    this.scope.update(dt, st);
+  }
+
+  private updateKnob(): void {
+    const k = this.knob;
+    if (k) k.rotation.z = -(this.state.value - 0.5) * KNOB_TRAVEL;
+  }
+
+  /** "TUNE" with the dial's keys (the bound left/right, A D) or the pad's triggers; rebuilt only when the device or a binding changes. */
+  private showHint(): void {
+    const ctx = this.ctx;
+    const pad = ctx.input.lastDevice === 'gamepad';
+    const l = ctx.settings.binding('left');
+    const r = ctx.settings.binding('right');
+    if (pad === this.hintPad && l === this.hintL && r === this.hintR && this.hintKey) return;
+    this.hintPad = pad;
+    this.hintL = l;
+    this.hintR = r;
+    const c = ctx.data.ui.controls;
+    this.hintKey = pad ? `${padLabel(c, 6)} ${padLabel(c, 7)}` : `${keyLabel(l)} ${keyLabel(r)}`;
+    ctx.hud.setPrompt(this.hint, this.hintKey);
+  }
+
+  dispose(): void {
+    this.stop(0);
+    this.scope.dispose();
+  }
+}

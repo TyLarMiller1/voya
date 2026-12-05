@@ -47,6 +47,10 @@
  *      holding Interact fades to black, applies the end state, fades back.
  *      GPU memory stays flat across scene reloads. ?testsave: autosave, the
  *      corridor checkpoint, QUIT TO TITLE and CONTINUE at the checkpoint.
+ *   9. Scenes: 1.2 Okoye's Repair played through (the greet slides the suit
+ *      across, Take, Repair at the bench: own camera and the tuning:1_2 lock,
+ *      the tuning minigame solved with A/D, the bench suit's burst on the way,
+ *      the lock, Peter's text on the phone panel, the dusk cutscene).
  * Every check waits on a game-state condition with a generous timeout
  * (SMOKE_WAIT ms, default 45000), never on wall-clock time alone, so a loaded
  * machine only makes it slower. Prints a PASS/FAIL line per check and a
@@ -1690,7 +1694,127 @@ async function cutscene(browser) {
   await page.close();
 }
 
+/**
+ * Scene 1.1 "Stay Bright" (src/scenes/stayBright.ts) start to end through its own data:
+ * it opens black on the wake-up, hands over to play with the first objective, stays in
+ * budget, the TV only mutes, the suit and two rounds of locks open the door, and the
+ * leave cutscene asks for the next scene in order.
+ */
+async function stayBright(browser) {
+  const page = await newPage(browser, 'stay-bright');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  const woke = await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_1' && g.cutscenes.playing === '1_1_wake'; });
+  const black = await page.evaluate(() => window.__game.fade.level > 0.9);
+  check('1.1 opens black on the wake-up cutscene', woke && black, `woke ${woke} black ${black}`);
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  const played = await inPlay(page);
+  await frames(page, 6);
+  const start = await page.evaluate(() => {
+    const g = window.__game;
+    const i = g.renderer.info;
+    return { objective: g.objectives.current, calls: i.drawCalls, tris: i.triangles, blanketOff: g.scenes.current.set.blanketRumpled.visible };
+  });
+  check('1.1 hands over to play: objective "take your suit", blanket thrown off, under budget (< 150 calls, < 50k tris)',
+    played && start.objective === '1_1_take_suit' && start.blanketOff && start.calls < 150 && start.tris < 50000, JSON.stringify(start));
+  // the TV: once the broadcast is over it only mutes (POWER LOCKED, then MUTE)
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('1_1_broadcast_over', true);
+    g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === '1_1_tv').actions);
+  });
+  await frames(page, 4);
+  const tv = await page.evaluate(() => { const s = window.__game.scenes.current.set; return { power: s.osdPower.visible, muted: window.__game.flags.get('1_1_tv_muted') }; });
+  check('1.1 the TV will not turn off: POWER LOCKED, muted', tv.power && tv.muted === true, JSON.stringify(tv));
+  // suit, then two rounds of the three locks (each interactable's own actions)
+  const flow = await page.evaluate(() => {
+    const g = window.__game;
+    const use = (id) => g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === id).actions);
+    const out = {};
+    use('1_1_suit');
+    out.afterSuit = g.objectives.current;
+    for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
+    out.afterRound1 = g.objectives.current;
+    for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
+    out.afterRound2 = g.objectives.current;
+    out.suitGone = !g.scenes.current.set.suit.visible;
+    out.doorOpen = g.flags.test(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').if);
+    return out;
+  });
+  check('1.1 suit taken, locks checked twice: objectives step suit -> check -> again -> leave and the door opens to Interact',
+    flow.afterSuit === '1_1_check_locks' && flow.afterRound1 === '1_1_check_again' && flow.afterRound2 === '1_1_leave' && flow.suitGone && flow.doorOpen, JSON.stringify(flow));
+  const next = await page.evaluate(() => window.__game.scenes.nextInOrder('1_1'));
+  await page.evaluate(() => { const g = window.__game; g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').actions); });
+  const leaving = await until(page, () => window.__game.cutscenes.playing === '1_1_leave');
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  // the next scene in order when one has a file; until then the request falls back and 1.1 stays, black
+  const ended = next
+    ? await until(page, (n) => window.__game.scenes.current?.id === n && !window.__game.scenes.isLoading, next)
+    : await until(page, () => !window.__game.cutscenes.isPlaying && window.__game.fade.level > 0.99);
+  check(`1.1 leaves through the door: the leave cutscene, then ${next ?? 'the end of the built scenes (black)'}`, leaving && ended, `next ${next}`);
+  check('no console errors (1.1 run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 /** ?testsave: the test room saves, so autosave -> checkpoint -> QUIT TO TITLE -> CONTINUE can be tried. */
+// ---------------------------------------------------------------- part 9: scenes
+/** Point the eye at a world point from feet position `p` (no wall-clock waits: the pose is drawn after a few frames). */
+async function aim(page, p, target) {
+  await page.evaluate(([p, t]) => {
+    const g = window.__game;
+    g.player.teleport(p, 0);
+    const eye = g.player.camera.position.clone();
+    g.player.camera.getWorldPosition(eye);
+    const dx = t[0] - p[0], dz = t[2] - p[2];
+    g.player.yaw = Math.atan2(-dx, -dz);
+    g.player.pitch = Math.atan2(t[1] - eye.y, Math.hypot(dx, dz));
+  }, [p, target]);
+  await frames(page, 6);
+}
+
+async function okoyeShop(browser) {
+  const page = await newPage(browser, '1_2');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await inPlay(page);
+  const slid = await until(page, () => window.__game.scenes.current?.id === '1_2' && window.__game.flags.get('1_2_slid') === true && window.__game.objectives.current === '1_2_take');
+  await aim(page, [-0.6, 0, 1.25], [-0.8, 0.98, 0.45]);
+  const takeP = await until(page, () => !window.__game.hud.promptEl.hidden && window.__game.interaction.target?.id === '1_2_screen');
+  await page.keyboard.press('KeyE');
+  const taken = await until(page, () => window.__game.flags.get('1_2_taken') === true && window.__game.objectives.current === '1_2_repair');
+  await aim(page, [-1.45, 0, -2.15], [-1.45, 1.02, -2.98]);
+  const benchP = await until(page, () => window.__game.interaction.target?.id === '1_2_bench');
+  await page.keyboard.press('KeyE');
+  const framed = await until(page, () => { const g = window.__game; return g.activeCamera !== g.player.camera && g.input.lockOwners.includes('tuning:1_2'); });
+  const tuning = await until(page, () => window.__game.scenes.current?.tuning?.active === true && window.__game.objectives.current === '1_2_tune', null, WAIT * 2);
+  // solve by hand: hold D or A toward the target; the bench suit bursts on the way (the dial freezes, then is knocked off)
+  let sawBurst = false;
+  const t0 = Date.now();
+  for (;;) {
+    const st = await page.evaluate(() => { const t = window.__game.scenes.current?.tuning; return t ? { v: t.state.value, s: t.state.solution(), done: t.state.done, frozen: t.state.frozen, burst: !!window.__game.scenes.current.suitStatic?.visible } : null; });
+    if (!st || st.done || Date.now() - t0 > WAIT * 2) break;
+    sawBurst = sawBurst || st.burst;
+    const d = st.s - st.v;
+    if (st.frozen || Math.abs(d) < 0.012) {
+      await frames(page, 3);
+      continue;
+    }
+    const key = d > 0 ? 'KeyD' : 'KeyA';
+    await page.keyboard.down(key);
+    await frames(page, Math.max(1, Math.min(8, Math.round((Math.abs(d) / 0.22) * 40))));
+    await page.keyboard.up(key);
+  }
+  const locked = await until(page, () => window.__game.scenes.current?.tuning?.state.done === true, null, 2000);
+  const text = await until(page, () => window.__game.hud.message === "lunch tin's empty, morale low, send help." && !!document.querySelector('.ph.message .ph-msg:not([hidden])'));
+  await shot(page, 'shop-1_2-text.png');
+  const dusk = await until(page, () => window.__game.state === 'cutscene' && window.__game.cutscenes.playing === '1_2_dusk');
+  const ended = await until(page, () => window.__game.state !== 'cutscene' && window.__game.flags.get('1_2_done') === true, null, WAIT * 2);
+  check(
+    "1.2 Okoye's Repair plays through: the greet slides the suit across, Take, Repair frames the bench (tuning:1_2), A/D solve the tuning with the suit's burst on the way, Peter's text on the panel, the dusk cutscene",
+    slid && takeP && taken && benchP && framed && tuning && sawBurst && locked && text && dusk && ended,
+    JSON.stringify({ slid, takeP, taken, benchP, framed, tuning, sawBurst, locked, text, dusk, ended }),
+  );
+  await page.close();
+}
+
 async function testSaves(browser) {
   const page = await newPage(browser, 'testsave');
   await page.goto(`${BASE}?debug=1&testsave=1`);
@@ -1912,7 +2036,9 @@ async function noWebGL() {
       await gpuMemory(browser);
       await cutscene(browser);
       await peterHome(browser);
+      await stayBright(browser);
       await testSaves(browser);
+      await okoyeShop(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {

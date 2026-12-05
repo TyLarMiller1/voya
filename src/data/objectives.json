@@ -18,6 +18,13 @@
     "1_4_set_plates": { "text": "Set the plates on the table" },
     "1_4_squash": { "text": "Get the squash from the fridge" },
     "1_4_set_squash": { "text": "Put the squash on the table" },
-    "1_4_find_peter": { "text": "Find Peter on the back step" }
+    "1_4_find_peter": { "text": "Find Peter on the back step" },
+    "1_1_take_suit": { "text": "Take your suit off the charger" },
+    "1_1_check_locks": { "text": "Check the locks" },
+    "1_1_check_again": { "text": "Check them again" },
+    "1_1_leave": { "text": "Leave for work" },
+    "1_2_take": { "text": "Take Mrs. Adeyemi's suit" },
+    "1_2_repair": { "text": "Take it to the bench" },
+    "1_2_tune": { "text": "Tune the screen: match the trace" }
   }
 }

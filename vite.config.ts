@@ -29,6 +29,7 @@ export function readGameData(): GameData {
     cutscenes: read('cutscenes'),
     links: read('links'),
     ui: read('ui'),
+    tuning: read('tuning'),
   };
 }
 

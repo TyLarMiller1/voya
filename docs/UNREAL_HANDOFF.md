@@ -61,6 +61,8 @@ conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Locatio
 | `DT_LightZones` | `<scene>__<index>` | Scene, Index, Location (centre, the authored height: usually the floor), RadiusCm: the lit areas StealthSystem reads (Leah in one can be seen) |
 | `DT_Triggers` | `<scene>__<trigger>` | Scene, Id, Shape (`box`/`timer`), Location, BoxExtent, After, Once, Condition, Actions, OnExit |
 | `DT_Interactables` | `<scene>__<id>` | Scene, Id, Location, RadiusCm, Prompt, Examine, Sound (the use sound, an asset id; empty = none), Condition, Actions |
+| `DT_TextMessages` | text id (`1_2_text_peter`) | Scene, From (speaker id), FromName, Text: a text message on the phone widget (quoted word for word from the scene's stage direction in `script.md`) |
+| `DT_Tuning` | puzzle id (`1_2_adeyemi`) | Scene, Tolerance, Window, Hold, Decay (seconds and frequency units as authored), Dial* (min/max frequency, mouse/wheel/keys/stick/triggers rates, detent), Layers (array of `{ Frequency, Phase, Amplitude, Noise, Start }`, in order): the tuning minigame's rules are in `src/minigames/tuning/tuningLogic.ts` |
 | `DT_Cutscenes` | cutscene id | Duration, LockInput, Skippable, Actors |
 | `DT_CutsceneEvents` | `<cutscene>_<name>` (the event's optional `name`), else `<cutscene>_<t in centiseconds, 4 digits>_<do>` with `_2`, `_3`... for a repeat at the same time: stable when events are inserted elsewhere. Rows are in time order | Cutscene, Time, Do, Mode, Id, Asset, Action, Param, Key, Event, Text, Color, Value (post `to`; fade `to`, 1 = black when absent; flag value; sound `volume`, a linear gain, 1 when absent), Duration, Ease, HasFrom, From, HasTo, To, Location, Pose, Spawn, FadeOut, FadeIn (a `scene` event's fades in seconds; -1 = the target scene's own), Payload |
 
@@ -84,6 +86,7 @@ Payloads (JSON): a `pos` 3-vector becomes `Location` and an `offset` 3-vector be
 | ObjectiveSystem (`objectives/`) | Objective subsystem + `DT_Objectives` | Scene-scoped: leaving clears it; the next scene's objective on entry. |
 | InteractionSystem (`interaction/`) | Line trace from the camera + an interface on interactables (`DT_Interactables`) | View cone dot > 0.97, within 2 m, nothing solid between (trace stops `radius` short); prompt shows the bound key/button. |
 | CutsceneSystem (`cutscenes/`) | Level Sequencer (map in the module comment) | Camera "third" = CineCamera keys (`From` at t, `To` at t + duration, ease as the curve); "first" = blend back to the player camera over `duration`, and at the hand-over every remaining state event (flag, objective, emit, post, music) fires before the HUD returns; skip = fade to black, jump to the end state on a fully black frame, fade in from the next; input lock owned by the cutscene. Scene `emit` events become Sequencer event tracks (e.g. `test_room.cine_mark` puts Leah on her mark, `test_room.cine_rim` turns on the shot's rim light; its payload `{ offset, reach, power, color, follow, tube }` is a per-shot light key, i.e. a point-light track in the Sequence: `Offset` (exported in UE axes and cm) is horizontal from Leah's position (X, Y relative to her) with an absolute height (Z is the light's height above the floor, not above her), attenuation radius = `reach` (metres as authored: x 100 for cm), intensity = `power`, light colour, `follow` 0..1 = how much of the corridor tube's flicker the light follows (0 = steady, 1 = flickers with the tube), `tube` 0..1 = how much of the real fluorescent batten's light stays on for the shot (a multiplier on its intensity, 1 when absent: the 6.3 s shot dims it to 0.35); `test_room.cine_rim_off` fades the rim out over 1.2 s and puts the batten back to 1 at once). |
+| Tuning minigame (`minigames/tuning/`) | A bench actor with a render-target (or material-parameter) scope screen, a widgetless input context, `DT_Tuning` | The dial (0..1) sets the live wave's frequency (`min + v (max - min)`); match 1 within `Tolerance`, 0 at `Window`; held `Hold` s in tolerance locks a layer, the hold drains at `Decay` x time outside; layers in order, each from its `Start`. Mouse x / wheel / A-D / right stick x / triggers turn it (Dial rates), a click per `detent`. Static falls as (1 - match)^2, the hum rises with the match, "[The hum steadies]" on a lock. A scene may freeze the dial and knock it off (1.2: the bench suit's burst). |
 | Stealth / chase (stubs) | AI Perception + Behavior Tree (Phase 4+) | |
 | MenuSystem, Hud (`menus/`, `ui/`) | UMG; copy from `ui.json` (export it as a String Table) | Every card shares the grain and scanlines (render the UI before the post pass or add the grain in UMG). |
 | Settings | GameUserSettings subclass | Ranges/enums sanitised on load; `reduceFlashing` honoured by anything that flickers. |
@@ -183,6 +186,17 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
   game content; its runtime-built props are not carried over.
 - The demo's prelit vertex attribute `_ps1baked` (the suited figure's screen glow and rim) is
   web-only: in Unreal light the figure with the screen's emissive and a small local light.
+- **Leah's apartment** (`art/props/build_apartment.py`, `SM_Apt_*` + `SM_StreetLamp`): one level
+  `L_Apartment` for 1.1, 1.5-1.8 and 2.4/2.5. Transforms are `src/sets/apartment.ts`
+  (`ApartmentSet.build`, room frame x east / y up / -z north in metres: convert like the data, m to
+  cm, Y-up -Z-forward to Z-up X-forward). The room pieces (`SM_Apt_Floor/Walls/Ceiling/Hallway`)
+  are authored in room space and go at the level origin. Moving pieces become Blueprints:
+  `BP_AptFrontDoor` (leaf hinged at its pivot, opens inward to 60 degrees; `SM_Apt_LockThumb` x2
+  turning on their spindle, `SM_Apt_DoorChain` swinging on its frame anchor, the photo frame
+  straightened on the way out) and `BP_AptTV` (`MI_TVBroadcast`: the card is a UV offset into
+  `T_HalcyonBroadcast_D`, 128 x 96 px cells; the MUTE / POWER LOCKED OSD and the ticker are
+  additive quads over the glass). Baked fake light by time of day (`apartmentLight`) is the stand-in
+  for a Lightmass bake; the four movable lights per time of day are in `buildLights`.
 
 ## Practical lights (fixtures, halos, pools)
 

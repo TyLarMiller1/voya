@@ -6,6 +6,10 @@ import { Flags } from '../src/core/Flags';
 import { InputLocks } from '../src/core/Input';
 import type { GameContext } from '../src/core/Game';
 import type { DialogueData } from '../src/data/schema';
+import { SUBTITLE_PAGE_CHARS, subtitlePages } from '../src/dialogue/DialogueSystem';
+
+const LONG_A = 'Good morning, citizens. Last night, zero suited citizens were lost in Districts Two through Nine.';
+const LONG_B = "Zero. That's not luck. That's you, staying bright.";
 
 const dialogue: DialogueData = {
   version: 1,
@@ -13,6 +17,7 @@ const dialogue: DialogueData = {
   sequences: {
     a: { scene: 't', lines: [{ id: 't_010_leah', speaker: 'leah', text: 'One two three.', duration: 2 }, { id: 't_020_leah', speaker: 'leah', text: 'Four.', duration: 1 }] },
     b: { scene: 't', lines: [{ id: 't_030_peter', speaker: 'peter', text: 'Bee.', duration: 1 }] },
+    long: { scene: 't', lines: [{ id: 't_035_peter', speaker: 'peter', text: `${LONG_A} ${LONG_B}`, duration: 6 }] },
     gated: {
       scene: 't',
       lines: [
@@ -732,5 +737,43 @@ describe('DialogueSystem', () => {
     expect(input.enabled).toEqual([false, false]);
     d.stop();
     expect(input.enabled).toEqual([true, true]);
+  });
+});
+
+describe('subtitle pages', () => {
+  it('a long line reads in pages of whole sentences (commas, then the middle word, when one sentence is too long); the words stay word for word', () => {
+    const text = `${LONG_A} ${LONG_B} In thirty days, we celebrate together. Unity Night. One city, one signal, no more fear.`;
+    const pages = subtitlePages(text);
+    expect(pages.length).toBeGreaterThan(1);
+    expect(pages.join(' ')).toBe(text);
+    for (const p of pages) expect(p.length).toBeLessThanOrEqual(SUBTITLE_PAGE_CHARS);
+    expect(subtitlePages('No more fear. Sure.')).toEqual(['No more fear. Sure.']);
+    // one sentence with no commas, longer than a page: split near its middle word
+    const run = Array.from({ length: 30 }, (_, i) => `word${i}`).join(' ');
+    const halves = subtitlePages(run, 120);
+    expect(halves.length).toBe(2);
+    expect(halves.join(' ')).toBe(run);
+    expect(Math.abs(halves[0].length - halves[1].length)).toBeLessThan(12);
+  });
+
+  it('DialogueSystem shows a long line page by page over its time, by length, and takes each page down for the next', async () => {
+    const { d, shown, removed, run, lines } = setup();
+    void d.play('long');
+    await loaded();
+    run(0.05);
+    expect(lines).toEqual(['t_035_peter']);
+    const pages = subtitlePages(`${LONG_A} ${LONG_B}`);
+    expect(pages.length).toBeGreaterThanOrEqual(2);
+    expect(shown).toEqual([pages[0]]);
+    const total = pages.reduce((n, p) => n + p.length, 0);
+    const firstEnds = (pages[0].length / total) * 6;
+    run(firstEnds - 0.2);
+    expect(shown).toEqual([pages[0]]);
+    run(0.3);
+    expect(shown).toEqual(pages.slice(0, 2));
+    expect(removed).toEqual([pages[0]]);
+    run(6);
+    expect(shown).toEqual(pages);
+    expect(removed).toEqual(pages);
   });
 });

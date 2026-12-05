@@ -100,7 +100,55 @@ interface Run {
   locked: boolean;
   /** This run holds the speech duck on the effects bus (a spoken line is up). */
   ducking: boolean;
+  /** A long line's subtitle pages (subtitlePages) and the line time each one ends at; empty for a one-page line. */
+  pages: string[];
+  pageEnds: number[];
+  /** Page on screen, and the line's whole time (run.t counts it down). */
+  page: number;
+  lineSecs: number;
   resolve: (completed: boolean) => void;
+}
+
+/** A subtitle longer than this is shown in pages (about two lines of the bottom band at the default size). */
+export const SUBTITLE_PAGE_CHARS = 80;
+
+/**
+ * Split a long line's subtitle into pages for reading: whole sentences, packed greedily
+ * up to `max` characters; a sentence longer than that breaks at its commas, then at the
+ * word nearest its middle. The words and their order are the line's (word for word);
+ * only the plate changes. A short line is one page. DialogueSystem shows each page for
+ * its share of the line's time, by length (Unreal: the subtitle widget's paging).
+ */
+export function subtitlePages(text: string, max = SUBTITLE_PAGE_CHARS): string[] {
+  const t = text.trim().replace(/\s+/g, ' ');
+  if (t.length <= max) return [t];
+  const split = (s: string, re: RegExp): string[] => s.split(re).map((x) => x.trim()).filter(Boolean);
+  const units: string[] = [];
+  for (const sentence of split(t, /(?<=[.!?…]["”']?)\s+/)) {
+    if (sentence.length <= max) {
+      units.push(sentence);
+      continue;
+    }
+    for (const part of split(sentence, /(?<=,)\s+/)) {
+      if (part.length <= max) {
+        units.push(part);
+        continue;
+      }
+      const words = part.split(' ');
+      let i = 0;
+      let half = '';
+      while (i < words.length - 1 && (half ? half.length + 1 : 0) + words[i].length <= part.length / 2) half = half ? `${half} ${words[i++]}` : words[i++];
+      if (!half) half = words[i++];
+      units.push(half, words.slice(i).join(' '));
+    }
+  }
+  const pages: string[] = [];
+  for (const u of units) {
+    const last = pages.length - 1;
+    if (last >= 0 && pages[last].length + 1 + u.length <= max) pages[last] += ' ' + u;
+    else pages.push(u);
+  }
+  return pages;
 }
 
 /** Asset id of one ring burst of an incoming call (phoneCall.ring); its caption is subtitles.json's. */
@@ -397,6 +445,10 @@ export class DialogueSystem implements System {
       t: 0,
       line: null,
       removeSub: null,
+      pages: [],
+      pageEnds: [],
+      page: 0,
+      lineSecs: 0,
       voice: null,
       waitDone: false,
       waitOff: null,
@@ -554,18 +606,18 @@ export class DialogueSystem implements System {
       }
       if (run.phase === 'line' && run.line) {
         run.removeSub?.(); // a no-op remover from while subtitles were off
-        run.removeSub = this.showLine(run.line, run.t + 1);
+        run.removeSub = this.showLine(run.line, run.t + 1, run.pages[run.page]);
       }
     }
   }
 
   /** Put a line's subtitle (or a scripted sound line's caption) up for `secs`; returns its remover. */
-  private showLine(line: DialogueLine, secs: number): () => void {
+  private showLine(line: DialogueLine, secs: number, page?: string): () => void {
     const ctx = this.ctx;
     if (line.type === 'sound') return ctx.hud.showCaption(line.text, secs, true);
     const speakerId = line.speaker;
     const speaker = speakerId ? (ctx.data.dialogue.speakers[speakerId]?.name ?? speakerId) : null;
-    return ctx.hud.showSubtitle(speaker, line.text, secs);
+    return ctx.hud.showSubtitle(speaker, page ?? line.text, secs);
   }
 
   /** The ring stops (answered, missed, held, stopped): the bursts (scheduled ones too), its caption and the hint go. */
@@ -846,6 +898,11 @@ export class DialogueSystem implements System {
       }
       case 'line':
         run.t -= dt;
+        if (run.t > 0 && run.page < run.pages.length - 1 && run.lineSecs - run.t >= run.pageEnds[run.page]) {
+          run.page++;
+          run.removeSub?.();
+          run.removeSub = this.showLine(run.line!, run.t + 1, run.pages[run.page]);
+        }
         if (run.t > 0) return false;
         this.endLine(run);
         run.phase = 'next';
@@ -910,9 +967,19 @@ export class DialogueSystem implements System {
 
     run.phase = 'line';
     run.t = secs;
+    run.lineSecs = secs;
+    // a long line reads in pages, each up for its share of the line's time (by length)
+    run.pages = line.type === 'sound' ? [] : subtitlePages(line.text);
+    run.page = 0;
+    run.pageEnds.length = 0;
+    if (run.pages.length > 1) {
+      const total = run.pages.reduce((n, p) => n + p.length, 0);
+      let acc = 0;
+      for (const p of run.pages) run.pageEnds.push(((acc += p.length) / total) * secs);
+    } else run.pages = [];
     ctx.events.emit('dialogue:line', { id: line.id });
     // the subtitle is removed by endLine(); its own timer is only a safety net
-    run.removeSub = this.showLine(line, secs + 1);
+    run.removeSub = this.showLine(line, secs + 1, run.pages[0]);
   }
 
   /** Hold or release the speech duck for this run (owner = the channel's lock owner). */

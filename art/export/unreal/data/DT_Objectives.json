@@ -88,5 +88,40 @@
     "Name": "1_4_find_peter",
     "Text": "Find Peter on the back step",
     "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_1_take_suit",
+    "Text": "Take your suit off the charger",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_1_check_locks",
+    "Text": "Check the locks",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_1_check_again",
+    "Text": "Check them again",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_1_leave",
+    "Text": "Leave for work",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_2_take",
+    "Text": "Take Mrs. Adeyemi's suit",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_2_repair",
+    "Text": "Take it to the bench",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_2_tune",
+    "Text": "Tune the screen: match the trace",
+    "DisplaySeconds": 5
   }
 ]
