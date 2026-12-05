@@ -6,9 +6,13 @@
     "continue": "CONTINUE",
     "newGame": "NEW GAME",
     "tone": "Headphones on. Something here stands too still.",
-    "noticeHead": "PHOTOSENSITIVITY",
-    "noticeBody": "This game contains flickering light.",
-    "noticeHint": "To calm it: PAUSE › SETTINGS › REDUCE FLASHING"
+    "settings": "SETTINGS",
+    "noticeHead": "PHOTOSENSITIVE SEIZURE WARNING",
+    "noticeBody": "A very small percentage of people may experience a seizure when exposed to certain light patterns or flashing lights, including those in video games. Even people with no history of seizures or epilepsy may have an undiagnosed condition that can cause one.",
+    "noticeBody2": "If you or anyone in your family has epilepsy, consult a doctor before playing. Stop playing at once and consult a doctor if you feel dizzy or disoriented, or notice altered vision, eye or face twitching, jerking or shaking limbs, or any loss of awareness.",
+    "noticeHint": "Turn flashing down any time: SETTINGS › REDUCE FLASHING.",
+    "noticePrompt": "PRESS ANY KEY",
+    "noticePadPrompt": "PRESS ANY BUTTON"
   },
   "pause": {
     "osd": "PAUSE",
@@ -23,7 +27,8 @@
   "settings": {
     "osd": "MENU",
     "title": "SETTINGS",
-    "hint": "◀ ▶ change · Enter select · Esc/B back",
+    "hint": "◀ ▶ change · Enter select · Esc back",
+    "padHint": "◀ ▶ change · A select · B back",
     "back": "BACK",
     "defaults": "DEFAULTS",
     "controls": "CONTROLS",

@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import { PerspectiveCamera } from 'three';
 import { EventBus } from './EventBus';
 import type { GameEvents } from './events';
 import { Input } from './Input';
@@ -230,6 +231,7 @@ export class Game {
       renderer.strength = s;
       setPS1Strength(s);
       renderer.brightness = settings.get('brightness');
+      renderer.calm = settings.get('reduceFlashing');
     };
     applyVisual();
     // MONO AUDIO: setMono works before the AudioContext exists (it is created on the first unlock)
@@ -238,7 +240,10 @@ export class Game {
       if (key === 'monoAudio') ctx.audio.setMono(settings.get('monoAudio'));
       if (key === 'ps1Strength' || key === 'brightness') applyVisual();
       if (key === 'subtitleSize') hud.applySubtitleSize();
-      if (key === 'reduceFlashing') hud.applyAccessibility();
+      if (key === 'reduceFlashing') {
+        hud.applyAccessibility();
+        applyVisual();
+      }
       if (key === 'subtitleBackground') hud.applySubtitleBackground();
     });
     // A scene never leaves its compact caption band or prompt behind in the next one. Its post
@@ -249,6 +254,10 @@ export class Game {
       hud.setPrompt(null);
       applyVisual();
     });
+
+    // Title backdrop: a still key-art frame (scenes.json titleView) while the scene sits behind the
+    // title card. Scene exit puts ctx.activeCamera back on the player (SceneManager.resetSceneState).
+    events.on('scene:enter', () => this.showTitleView());
 
     // Losing the pointer (Esc, alt-tab) pauses, in play and in cutscenes alike.
     ctx.input.onUnlock = () => this.pause.pause();
@@ -342,6 +351,27 @@ export class Game {
       onContinue: () => this.begin(() => ctx.save.restore(save)),
       onNewGame: () => this.begin(() => this.newGame()),
     });
+  }
+
+  /** The still camera of the title backdrop (scenes.json titleView). */
+  private readonly titleCamera = new PerspectiveCamera(50, 4 / 3, 0.05, 60);
+
+  /**
+   * A scene entered as the title backdrop with a titleView: its still camera
+   * frames the shot (nothing updates behind the title card, so the frame holds
+   * still: the figure standing too still under its tube).
+   */
+  private showTitleView(): void {
+    const ctx = this.ctx;
+    const view = ctx.scenes.entry?.backdrop ? ctx.scenes.current?.def.titleView : undefined;
+    if (!view) return;
+    const cam = this.titleCamera;
+    cam.fov = view.fov ?? 50;
+    cam.updateProjectionMatrix();
+    cam.position.set(view.pos[0], view.pos[1], view.pos[2]);
+    cam.lookAt(view.look[0], view.look[1], view.look[2]);
+    cam.updateMatrixWorld(true);
+    ctx.activeCamera = cam;
   }
 
   /** The title backdrop scene: scenes.json titleBackdrop if it has a file, else startScene. */

@@ -61,6 +61,11 @@
           "yaw": 180
         }
       },
+      "titleView": {
+        "pos": [-0.8, 0.85, -2.0],
+        "look": [-1.1, 1.65, -7.6],
+        "fov": 40
+      },
       "objective": "test_look_around",
       "triggers": [
         {

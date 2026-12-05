@@ -125,6 +125,9 @@ export class PS1Renderer {
   set strength(v: number) { this.uniforms.uStrength.value = v; }
   get brightness(): number { return this.uniforms.uBrightness.value; }
   set brightness(v: number) { this.uniforms.uBrightness.value = v; }
+  /** REDUCE FLASHING (player setting, only Game writes it): the tape's one-frame dropouts stop. */
+  get calm(): boolean { return this.uniforms.uCalm.value > 0.5; }
+  set calm(v: boolean) { this.uniforms.uCalm.value = v ? 1 : 0; }
   /** Total suit static on screen: the base value plus every owner's share (see setStatic). */
   get staticAmount(): number { return this.uniforms.uStatic.value; }
   /** Sets the base share (cutscene "post" tracks use this); owner shares stay. */
