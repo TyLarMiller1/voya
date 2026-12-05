@@ -18,6 +18,21 @@
       "lines": [
         { "id": "test_030_leah", "speaker": "leah", "text": "Two people, smiling. Somebody kept this down here. Nobody came back for it." }
       ]
+    },
+    "test_corridor_lines": {
+      "scene": "test_room",
+      "lines": [
+        { "id": "test_040_leah", "speaker": "leah", "text": "It hasn't moved. Not once." }
+      ]
+    },
+    "test_call": {
+      "scene": "test_room",
+      "phoneCall": { "caller": "peter", "ring": true },
+      "lines": [
+        { "id": "test_050_peter", "speaker": "peter", "text": "Leah? It's me. Just testing the line." },
+        { "id": "test_060_leah", "speaker": "leah", "text": "There's one of them down here. In the corridor." },
+        { "id": "test_070_peter", "speaker": "peter", "text": "Then don't look at it. Come back up.", "delay": 0.6 }
+      ]
     }
   }
 }

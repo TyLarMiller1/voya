@@ -171,6 +171,16 @@
         "color": "#121416"
       }
     },
+    "model.leah": {
+      "type": "model",
+      "src": null,
+      "scale": 1,
+      "placeholder": {
+        "shape": "person",
+        "height": 1.68,
+        "color": "#2b2622"
+      }
+    },
     "model.tv": {
       "type": "model",
       "src": null,
@@ -394,6 +404,35 @@
       "bus": "sfx",
       "loop": true,
       "src": null
+    },
+    "sfx.phone.ring": {
+      "type": "audio",
+      "bus": "sfx",
+      "src": null,
+      "placeholder": {
+        "kind": "tone",
+        "wave": "square",
+        "freq": 1150,
+        "duration": 1.1,
+        "lowpass": 2200,
+        "highpass": 500,
+        "lfoRate": 24,
+        "lfoDepth": 0.85
+      }
+    },
+    "sfx.cutscene.drone": {
+      "type": "audio",
+      "bus": "sfx",
+      "src": null,
+      "placeholder": {
+        "kind": "tone",
+        "wave": "triangle",
+        "freq": 55,
+        "freqEnd": 44,
+        "duration": 6,
+        "decay": 5,
+        "lowpass": 320
+      }
     }
   }
 }

@@ -47,7 +47,7 @@ export interface ValidationReport {
 const ACTIONS = new Set(['emit', 'setFlag', 'objective', 'dialogue', 'cutscene', 'sound', 'scene', 'checkpoint', 'scare']);
 const SCARES = new Set<string>(SCARE_IDS);
 const TRIGGER_SHAPES = new Set(['box', 'timer']);
-const CUTSCENE_EVENTS = new Set(['camera', 'line', 'sequence', 'sound', 'music', 'post', 'fade', 'card', 'actor', 'flag', 'emit', 'scene']);
+const CUTSCENE_EVENTS = new Set(['camera', 'line', 'sequence', 'sound', 'music', 'post', 'fade', 'card', 'actor', 'flag', 'objective', 'emit', 'scene']);
 const LINE_TYPES = new Set(['line', 'sound', 'text', 'card']);
 const ASSET_TYPES = new Set(['texture', 'model', 'audio', 'image']);
 const EXTENSIONS: Record<string, RegExp> = {
@@ -58,6 +58,8 @@ const EXTENSIONS: Record<string, RegExp> = {
 };
 /** `<scene>_<nnn>_<speaker>`, e.g. 1_3_010_peter. */
 const LINE_ID = /^(.+)_(\d{3})_([a-z0-9]+)$/;
+const EASES = new Set(['linear', 'in', 'out', 'inOut']);
+const isVec3 = (v: unknown): boolean => Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === 'number' && Number.isFinite(n));
 const PRIORITIES = new Set(['threat', 'info', 'ambience']);
 
 /**
@@ -108,7 +110,7 @@ export const KNOWN_KEYS = {
   objectives: ['displaySeconds', 'objectives'],
   objective: ['text'],
   cutscenes: ['cutscenes'],
-  cutscene: ['lockInput', 'skippable', 'duration', 'events'],
+  cutscene: ['lockInput', 'skippable', 'duration', 'actors', 'events'],
   cutsceneEvent: {
     camera: ['mode', 'from', 'to', 'duration', 'ease'],
     line: ['id'],
@@ -120,6 +122,7 @@ export const KNOWN_KEYS = {
     card: ['text', 'duration'],
     actor: ['id', 'action', 'pos', 'pose'],
     flag: ['key', 'value'],
+    objective: ['id'],
     emit: ['event', 'payload'],
     scene: ['id', 'spawn', 'fadeOut', 'fadeIn'],
   } as Record<string, string[]>,
@@ -162,7 +165,7 @@ const UI_STRINGS: Record<string, Record<string, string[]>> = {
     padStick: ['action'],
     padNote: [],
   },
-  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [] },
+  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], skipHold: ['key'], phoneAnswer: [] },
   boot: { loading: [], brand: [], webglOsd: [], webglTitle: [], webglBody: [], webglHint: [], startOsd: [], startTitle: [], startBody: [], startHint: [] },
 };
 const UI_EXTRA: Record<string, string[]> = { settings: ['rows', 'values'], controls: ['sticks', 'pad', 'buttons'] };
@@ -421,6 +424,25 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
   for (const [cid, c] of Object.entries(d.cutscenes.cutscenes)) {
     unknownKeys(c, KNOWN_KEYS.cutscene, `cutscene ${cid}`, err);
     if (!(c.duration > 0)) err(`cutscene ${cid}: duration must be positive`);
+    if (typeof c.lockInput !== 'boolean') err(`cutscene ${cid}: "lockInput" must be true or false`);
+    if (typeof c.skippable !== 'boolean') err(`cutscene ${cid}: "skippable" must be true or false`);
+    if (!Array.isArray(c.events)) {
+      err(`cutscene ${cid}: "events" must be a list`);
+      continue;
+    }
+    const declared = new Set(c.actors ?? []);
+    if (c.actors !== undefined && (!Array.isArray(c.actors) || c.actors.some((a) => typeof a !== 'string' || !a))) err(`cutscene ${cid}: "actors" must be a list of actor ids`);
+    // fired in time order: an unsorted file works (sorted on load) but is easy to misread
+    for (let i = 1; i < c.events.length; i++)
+      if (c.events[i].t < c.events[i - 1].t) {
+        warn(`cutscene ${cid}: events are not in time order (t=${c.events[i].t} after t=${c.events[i - 1].t}); they play sorted by t`);
+        break;
+      }
+    // nothing after "scene": the scene is over (later events would never fire)
+    const sorted = c.events.map((e, i) => ({ e, i })).sort((a, b) => a.e.t - b.e.t || a.i - b.i);
+    const sceneAt = sorted.findIndex((x) => x.e.do === 'scene');
+    if (sceneAt >= 0 && sceneAt < sorted.length - 1)
+      err(`cutscene ${cid}: events after "scene" never run (the scene is over): ${sorted.slice(sceneAt + 1).map((x) => `"${x.e.do}" at t=${x.e.t}`).join(', ')}`);
     for (const e of c.events) {
       const where = `cutscene ${cid} event at t=${e.t}`;
       if (!CUTSCENE_EVENTS.has(e.do)) {
@@ -431,7 +453,30 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       if (e.do === 'camera') {
         unknownKeys(e.from, KNOWN_KEYS.cameraShot, `${where} camera.from`, err);
         unknownKeys(e.to, KNOWN_KEYS.cameraShot, `${where} camera.to`, err);
+        if (e.mode !== 'first' && e.mode !== 'third') err(`${where}: camera "mode" must be "first" or "third"`);
+        if (e.ease !== undefined && !EASES.has(e.ease)) err(`${where}: unknown ease "${e.ease}" (use ${[...EASES].join(', ')})`);
+        if (e.mode === 'first' && (e.from || e.to)) err(`${where}: a "first" camera is Leah's eyes: no "from" / "to" (give "duration" to glide back)`);
+        if (e.mode === 'third' && e.from && !(isVec3(e.from.pos) && isVec3(e.from.lookAt))) err(`${where}: camera.from needs "pos" and "lookAt" as [x, y, z]`);
+        if (e.to && ((e.to.pos && !isVec3(e.to.pos)) || (e.to.lookAt && !isVec3(e.to.lookAt)))) err(`${where}: camera.to "pos" / "lookAt" must be [x, y, z]`);
+        for (const s of [e.from, e.to]) if (s?.fov !== undefined && !(s.fov >= 10 && s.fov <= 120)) err(`${where}: fov ${s.fov} out of range (10-120)`);
+        if (e.to && !(typeof e.duration === 'number' && e.duration > 0)) err(`${where}: a camera move ("to") needs a positive "duration"`);
       }
+      if ('duration' in e && e.duration !== undefined && !(typeof e.duration === 'number' && e.duration >= 0)) err(`${where}: "duration" must be seconds (0 or more)`);
+      if (e.do === 'actor') {
+        if (!declared.has(e.id)) err(`cutscene ${cid}: actor "${e.id}" is not in the cutscene's "actors" list`);
+        if (!['show', 'hide', 'move', 'pose'].includes(e.action)) err(`${where}: unknown actor action "${e.action}" (use show, hide, move, pose)`);
+        if (e.action === 'move' && !isVec3(e.pos)) err(`${where}: "move" needs "pos" [x, y, z]`);
+        if (e.action === 'pose' && !e.pose) err(`${where}: "pose" needs a "pose" name`);
+      }
+      if (e.do === 'post' && typeof e.to !== 'number') err(`${where}: "post" needs a number "to"`);
+      if (e.do === 'fade' && (typeof e.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(e.color))) err(`${where}: fade "color" must be "#rrggbb"`);
+      if (e.do === 'fade' && e.to !== undefined && !(e.to >= 0 && e.to <= 1)) err(`${where}: fade "to" must be 0..1`);
+      if (e.do === 'card' && !e.text?.trim()) err(`${where}: empty card text`);
+      if (e.do === 'flag' && !e.key) err(`${where}: flag without a "key"`);
+      if (e.do === 'objective' && !objIds.has(e.id)) err(`cutscene ${cid}: unknown objective "${e.id}"`);
+      if (e.do === 'emit' && !e.event) err(`${where}: emit without an "event"`);
+      if (e.do === 'music' && !['play', 'stop', 'fade'].includes(e.action)) err(`${where}: unknown music action "${e.action}" (use play, stop, fade)`);
+      if (e.do === 'music' && e.action === 'play' && !e.asset) err(`${where}: music "play" needs an "asset"`);
       if (!(e.t >= 0)) err(`${where}: time must be 0 or more`);
       if (e.t > c.duration) err(`cutscene ${cid}: event "${e.do}" at t=${e.t} is after the cutscene ends (duration ${c.duration})`);
       else if ('duration' in e && typeof e.duration === 'number' && e.t + e.duration > c.duration + 1e-6)

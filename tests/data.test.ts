@@ -125,7 +125,7 @@ describe('checkData', () => {
     ];
     d.subtitles.captions['sfx.drip'] = { text: '[Water drips]', seconds: 2, priority: 'loud' as never, colour: 'red' } as never;
     (d.objectives.objectives.test_done as Record<string, unknown>).hint = 'x';
-    (d.cutscenes.cutscenes.test_pan.events[1] as Record<string, unknown>).line = 'x';
+    (d.cutscenes.cutscenes.test_corridor.events[7] as Record<string, unknown>).line = 'x';
     (d.links!.steam as Record<string, unknown>).href = 'x';
     const errors = checkData(d, sceneModuleFiles()).errors.join('\n');
     expect(errors).toMatch(/line test_010_leah: unknown key "waitfor" \(did you mean "waitFor"\?\)/);
@@ -139,7 +139,7 @@ describe('checkData', () => {
     expect(errors).toMatch(/caption sfx\.drip: unknown key "colour"/);
     expect(errors).toMatch(/caption sfx\.drip: unknown priority "loud"/);
     expect(errors).toMatch(/objective test_done: unknown key "hint"/);
-    expect(errors).toMatch(/cutscene test_pan event at t=0\.5 "line": unknown key "line"/);
+    expect(errors).toMatch(/cutscene test_corridor event at t=6\.6 "line": unknown key "line"/);
     expect(errors).toMatch(/links steam: unknown key "href"/);
   });
 
@@ -147,5 +147,36 @@ describe('checkData', () => {
     const d = fresh();
     d.cutscenes.cutscenes.zz = { lockInput: true, skippable: true, duration: 2, events: [{ t: 3, do: 'emit', event: 'x' }] };
     expect(checkData(d, sceneModuleFiles()).errors.join('\n')).toMatch(/after the cutscene ends/);
+  });
+  it('cutscenes: nothing after "scene", actors declared, camera moves timed, objectives known, ui skip hint', () => {
+    const d = fresh();
+    d.cutscenes.cutscenes.bad = {
+      lockInput: true,
+      skippable: true,
+      duration: 5,
+      actors: ['leah'],
+      events: [
+        { t: 2, do: 'scene', id: 'test_room' },
+        { t: 3, do: 'flag', key: 'late', value: true },
+        { t: 0, do: 'actor', id: 'ghost', action: 'show' },
+        { t: 0, do: 'camera', mode: 'third', from: { pos: [0, 1, 0], lookAt: [0, 1, -1] }, to: { fov: 30 } },
+        { t: 1, do: 'camera', mode: 'first', from: { pos: [0, 1, 0], lookAt: [0, 1, -1] } },
+        { t: 1, do: 'camera', mode: 'third', from: { pos: [0, 1, 0], lookAt: [0, 1, -1] }, ease: 'bounce' as never },
+        { t: 1, do: 'objective', id: 'no_such_objective' },
+        { t: 1, do: 'fade', color: 'black', duration: 1 },
+      ],
+    };
+    const report = checkData(d, sceneModuleFiles());
+    const errors = report.errors.join('\n');
+    expect(errors).toMatch(/cutscene bad: events after "scene" never run .*"flag" at t=3/);
+    expect(errors).toMatch(/cutscene bad: actor "ghost" is not in the cutscene's "actors" list/);
+    expect(errors).toMatch(/a camera move \("to"\) needs a positive "duration"/);
+    expect(errors).toMatch(/a "first" camera is Leah's eyes/);
+    expect(errors).toMatch(/unknown ease "bounce"/);
+    expect(errors).toMatch(/cutscene bad: unknown objective "no_such_objective"/);
+    expect(errors).toMatch(/fade "color" must be "#rrggbb"/);
+    expect(report.warnings.join('\n')).toMatch(/cutscene bad: events are not in time order/);
+    (d.ui.hud as Record<string, string>).skipHold = 'HOLD {button} TO SKIP';
+    expect(checkData(d, sceneModuleFiles()).errors.join('\n')).toMatch(/ui hud\.skipHold: unknown placeholder \{button\}/);
   });
 });

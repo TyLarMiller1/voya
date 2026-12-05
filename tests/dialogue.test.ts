@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DialogueSystem } from '../src/dialogue/DialogueSystem';
+import { DialogueSystem, RING_PERIOD } from '../src/dialogue/DialogueSystem';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import { Flags } from '../src/core/Flags';
@@ -38,6 +38,7 @@ const dialogue: DialogueData = {
       ],
     },
     locked: { scene: 't', lockInput: true, lines: [{ id: 't_120_leah', speaker: 'leah', text: 'Hold still.', duration: 1 }] },
+    ringing: { scene: 't', phoneCall: { caller: 'peter', ring: true }, lines: [{ id: 't_130_peter', speaker: 'peter', text: 'You picked up.', duration: 1 }] },
   },
 };
 
@@ -104,6 +105,29 @@ function setup(voices: Record<string, number> = {}) {
 }
 
 describe('DialogueSystem', () => {
+  it('a ringing call rings (INCOMING, a burst every RING_PERIOD) until Phone answers it, then plays', async () => {
+    const { d, ctx, lines, played, run } = setup({ 'sfx.phone.ring': 1 });
+    const pressed = new Set<string>();
+    (ctx.input as unknown as { wasPressed: (a: string) => boolean }).wasPressed = (a) => pressed.has(a);
+    const done = d.play('ringing');
+    await Promise.resolve(); // the ring sound "loads"
+    await Promise.resolve();
+    run(0.1);
+    expect(ctx.hud.showPhone).toHaveBeenLastCalledWith('PETER', 'incoming');
+    expect(d.ringing).toBe(true);
+    run(RING_PERIOD + 0.1);
+    expect(played.filter((p) => p.id === 'sfx.phone.ring').length).toBe(2);
+    expect(lines).toEqual([]);
+    pressed.add('phone');
+    run(1 / 60);
+    pressed.clear();
+    expect(ctx.hud.showPhone).toHaveBeenLastCalledWith('PETER', 'connected');
+    expect(d.ringing).toBe(false);
+    expect(lines).toEqual(['t_130_peter']);
+    run(1.2);
+    await expect(done).resolves.toBe(true);
+  });
+
   it('plays lines in order on game time and resolves true at the end', async () => {
     const { d, lines, removed, run } = setup();
     const done = d.play('a');

@@ -1,27 +1,700 @@
+import * as THREE from 'three';
 import type { GameContext } from '../core/Game';
+import type { GameScene } from '../core/BaseScene';
 import type { System } from '../core/types';
+import type { AudioHandle } from '../audio/AudioSystem';
+import type { CameraShot, CutsceneDef, CutsceneEvent, PostParam } from '../data/schema';
+import { keyLabel, padLabel } from '../ui/keyLabel';
+
+/** Seconds Interact (or the pad's interact button) must be held to skip a skippable cutscene. */
+export const SKIP_HOLD = 1;
+/** Seconds the skip hint shows at the start of a skippable cutscene (it comes back while the key is held). */
+export const SKIP_HINT_SECONDS = 3;
+/** Seconds the hint lingers after the key is let go before the hold completes. */
+const SKIP_HINT_LINGER = 1.2;
+/** Input lock owner prefix: `cutscene:<id>`. */
+export const CUTSCENE_LOCK_PREFIX = 'cutscene:';
+
+export type CutsceneEase = 'linear' | 'in' | 'out' | 'inOut';
+
+/** Easing curves for camera moves (quadratic: PS1 cameras glide, they never bounce). */
+export function ease(kind: CutsceneEase | undefined, x: number): number {
+  const u = x <= 0 ? 0 : x >= 1 ? 1 : x;
+  switch (kind) {
+    case 'in':
+      return u * u;
+    case 'out':
+      return 1 - (1 - u) * (1 - u);
+    case 'inOut':
+      return u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
+    default:
+      return u;
+  }
+}
+
+/** Every post parameter a cutscene may animate, in a fixed order (index = track). */
+export const POST_PARAMS: readonly PostParam[] = ['desaturate', 'staticAmount', 'tapeDamage', 'grade', 'vignette', 'chromaBleed', 'scanlines'];
+/** The renderer static share a cutscene's "staticAmount" track owns. */
+export const CUTSCENE_STATIC_OWNER = 'cutscene';
+
+/** Events in time order (stable: events at the same t keep their order in the file). Cached per definition. */
+const sortedCache = new WeakMap<CutsceneDef, readonly CutsceneEvent[]>();
+export function sortedEvents(def: CutsceneDef): readonly CutsceneEvent[] {
+  let s = sortedCache.get(def);
+  if (!s) {
+    s = def.events
+      .map((e, i) => ({ e, i }))
+      .sort((a, b) => a.e.t - b.e.t || a.i - b.i)
+      .map((x) => x.e);
+    sortedCache.set(def, s);
+  }
+  return s;
+}
+
+export interface ActorOptions {
+  /** Named poses: `{ "do": "actor", "action": "pose", "pose": "<name>" }` calls the function. */
+  poses?: Record<string, (obj: THREE.Object3D) => void>;
+  /**
+   * A stand-in for Leah: "show" without `pos` puts it where she stands, facing
+   * her way, and it is hidden again whenever the shot returns to first person
+   * (a "camera" "first" event, the end, a skip), so her body never ends up in
+   * front of the first-person camera.
+   */
+  atPlayer?: boolean;
+  /**
+   * Called every frame while the actor is visible during a cutscene, with
+   * seconds of cutscene time: breathing, a shift of weight. Must not allocate.
+   */
+  idle?: (obj: THREE.Object3D, t: number) => void;
+}
+
+interface Actor {
+  obj: THREE.Object3D;
+  opts: ActorOptions;
+}
+
+interface PostTrack {
+  active: boolean;
+  from: number;
+  to: number;
+  dur: number;
+  t: number;
+}
+
+/** One playing cutscene. A new play() never touches an old run (generation token). */
+interface Run {
+  id: string;
+  gen: number;
+  def: CutsceneDef;
+  events: readonly CutsceneEvent[];
+  /** Index of the next event to fire. */
+  next: number;
+  /** Game seconds into the cutscene. */
+  t: number;
+  owner: string;
+  /** Line or sequence id this run started on a dialogue channel (stopped on skip / stop). */
+  line: string | null;
+  seq: string | null;
+  sounds: AudioHandle[];
+  resolve: (completed: boolean) => void;
+}
 
 /**
- * PHASE 2: timeline player for cutscenes.json (camera shots, lines, sounds,
- * post/fade, actors), with locked input.
+ * Timeline player for cutscenes.json.
+ *
+ *   const done = await ctx.cutscenes.play('test_corridor'); // true: finished (or skipped to its end state)
+ *
+ * - Runs on game time from update(dt) only: pause, a hidden tab and a lost GL
+ *   context freeze it with everything else. Events fire in t order (events
+ *   at t = 0 fire inside play(), so the first frame is already the first
+ *   shot); a long frame fires every event it passed, in order.
+ * - Owns the game state 'cutscene': play() turns 'playing' into 'cutscene'
+ *   and the end turns it back (a resume from the pause card lands in the
+ *   right one, whatever the pause controller remembered).
+ * - `lockInput`: move and look locked as owner `cutscene:<id>`; only that
+ *   owner is released at the end (a lockInput dialogue keeps its own lock).
+ * - Cameras: "third" points ctx.activeCamera at this system's own camera
+ *   (320x240 aspect), a hard cut to `from`, eased to `to` over `duration` if
+ *   given; "first" goes back to ctx.player.camera: a hard cut, or with
+ *   `duration` a glide from the shot into the player camera's live pose
+ *   (position, orientation, fov), handing over on the frame they match.
+ *   The end always comes back to first person, except after a "scene"
+ *   event: the shot holds through the fade-out and the scene change resets
+ *   the camera.
+ * - Actors: objects a scene registers by id (registerActor). An `atPlayer`
+ *   stand-in (Leah's body) is placed where she stands on "show" and hidden
+ *   whenever the shot is back in her eyes; `idle` animates any visible
+ *   actor every frame (breathing, weight shift).
+ * - Event kinds: camera, line (one dialogue line on 'main'), sequence (a
+ *   dialogue sequence on its own channel), sound, music (play / stop /
+ *   fade, one music handle), post (tween a renderer post parameter; the
+ *   value stays until the scene exits), fade (ctx.fade), card (Hud title
+ *   card), actor (show / hide / move / pose), flag, objective, emit (the
+ *   `custom` event, like a trigger's), scene (request, last event).
+ * - Skip hint: shown for the first SKIP_HINT_SECONDS and while Interact is
+ *   held (Hud.setSkipHint: ui.json hud.skipHold, the bound key or pad button).
+ * - `skippable`: holding Interact for SKIP_HOLD s skips. A skip applies the
+ *   end state of every event not yet fired (flags, objectives, post `to`
+ *   values, fades as cuts, actors, emits, music, the scene change) and stops
+ *   the run's lines, sequences and sounds; play() then resolves true.
+ * - play() resolves false when the run is stopped (stop(), another play(),
+ *   the scene exiting, QUIT TO TITLE).
+ *
+ * Unreal (Level Sequencer) mapping, for the UE5 rebuild (cutscenes.json is
+ * the source; coordinate frame and units in schema.ts):
+ *   cutscene             -> a Level Sequence, `duration` = its playback range;
+ *                           lockInput -> "Disable Movement/Look Input",
+ *                           skippable -> a hold-to-skip that jumps to the end
+ *                           frame with "Restore State" off (end state kept).
+ *   camera "third"       -> a Camera Cut track to a CineCameraActor: `from` is
+ *                           a key at `t` (constant interpolation = hard cut),
+ *                           `to` a key at t + duration with the ease as the
+ *                           curve (linear / ease in / ease out / ease in-out);
+ *                           lookAt -> the camera's LookAt tracking target.
+ *   camera "first"       -> cut (or blend over `duration`: Camera Cut blend)
+ *                           back to the player camera.
+ *   line / sequence      -> an event track calling the dialogue subsystem.
+ *   sound / music        -> Audio tracks (music on the music Sound Class).
+ *   post                 -> a float track on the post-process material
+ *                           parameter of the same name.
+ *   fade                 -> the Fade track (to = 0..1, colour).
+ *   card                 -> an event track showing the title-card widget.
+ *   actor                -> a possessable / spawnable binding by actor id:
+ *                           visibility, transform and animation (pose) tracks.
+ *   flag, objective,     -> event tracks setting game state; skip fires them.
+ *   emit, scene
  */
 export class CutsceneSystem implements System {
+  /** Id of the cutscene playing, or null. */
   playing: string | null = null;
+  /** The camera "third" shots render through (ctx.activeCamera while one is on). */
+  readonly camera = new THREE.PerspectiveCamera(55, 4 / 3, 0.05, 60);
+
   private ctx!: GameContext;
+  private run: Run | null = null;
+  private gen = 0;
+  private actors = new Map<string, Actor>();
+  private warned = new Set<string>();
+  private music: AudioHandle | null = null;
+  /** The input lock of a run that ended on a "scene" event: held until the scene changes. */
+  private heldOwner: string | null = null;
+
+  // camera move (preallocated: update() allocates nothing)
+  private moving = false;
+  private camT = 0;
+  private camDur = 0;
+  private camEase: CutsceneEase = 'linear';
+  private readonly posFrom = new THREE.Vector3();
+  private readonly posTo = new THREE.Vector3();
+  private readonly lookFrom = new THREE.Vector3();
+  private readonly lookTo = new THREE.Vector3();
+  private readonly look = new THREE.Vector3();
+  private readonly quatFrom = new THREE.Quaternion();
+  private readonly quatTo = new THREE.Quaternion();
+  private returning = false;
+  private actorTime = 0;
+  private fovFrom = 55;
+  private fovTo = 55;
+
+  private readonly tracks: PostTrack[] = POST_PARAMS.map(() => ({ active: false, from: 0, to: 0, dur: 0, t: 0 }));
+
+  // skip hold
+  private skipArmed = false;
+  private holdT = 0;
+  private hintLinger = 0;
+  private hintShown = false;
+  private hintKey = '';
+  private hintPad = false;
+  private hintStep = -1;
 
   init(ctx: GameContext): void {
     this.ctx = ctx;
+    const size = ctx.renderer?.internalSize;
+    if (size) {
+      this.camera.aspect = size.w / size.h;
+      this.camera.updateProjectionMatrix();
+    }
+    // 'cutscene' belongs to this system: a resume to 'playing' while a run is on is a cutscene,
+    // and a 'cutscene' with nothing playing (the run was stopped while paused) is play.
+    ctx.events.on('game:state', ({ to }) => {
+      if (to === 'playing' && this.run) ctx.setState('cutscene');
+      else if (to === 'cutscene' && !this.run) ctx.setState('playing');
+    });
   }
 
-  async play(id: string): Promise<void> {
-    if (!this.ctx.data.cutscenes.cutscenes[id]) {
+  /** True while a cutscene plays. */
+  get isPlaying(): boolean {
+    return this.run !== null;
+  }
+
+  /** Seconds into the cutscene playing (0 when none). */
+  get time(): number {
+    return this.run?.t ?? 0;
+  }
+
+  /**
+   * A scene's object a cutscene can show, hide, move and pose by id
+   * ("actor" events). Scene-scoped: forgotten when the scene exits.
+   */
+  registerActor(id: string, obj: THREE.Object3D, opts: ActorOptions = {}): void {
+    this.actors.set(id, { obj, opts });
+  }
+
+  /**
+   * Play cutscene `id`, preempting the one playing (it resolves false).
+   * Resolves true when it reaches its end (played through, or skipped: the
+   * end state is applied either way), false if stopped before that.
+   */
+  play(id: string): Promise<boolean> {
+    const def = this.ctx.data.cutscenes.cutscenes[id];
+    if (!def) {
       console.warn(`[cutscenes] unknown cutscene "${id}"`);
+      return Promise.resolve(false);
+    }
+    if (this.run) this.stop();
+    this.releaseHeld();
+    let resolve!: (b: boolean) => void;
+    const done = new Promise<boolean>((r) => (resolve = r));
+    const run: Run = { id, gen: ++this.gen, def, events: sortedEvents(def), next: 0, t: 0, owner: CUTSCENE_LOCK_PREFIX + id, line: null, seq: null, sounds: [], resolve };
+    this.run = run;
+    this.playing = id;
+    this.moving = false;
+    this.returning = false;
+    this.actorTime = 0;
+    this.skipArmed = false;
+    this.holdT = 0;
+    this.hintLinger = 0;
+    for (const a of def.actors ?? []) if (!this.actors.has(a)) this.warnOnce(`actor:${a}`, `[cutscenes] ${id}: actor "${a}" is not registered by this scene`);
+    if (def.lockInput) this.ctx.input.lock(run.owner);
+    this.ctx.hud.setCinematic?.(true);
+    if (this.ctx.state === 'playing') this.ctx.setState('cutscene');
+    this.ctx.events.emit('cutscene:start', { id });
+    // events at t = 0: the first frame drawn is already the first shot
+    this.fireDue(run);
+    return done;
+  }
+
+  /** Stop the cutscene playing (play() resolves false). Its lines and sounds stop; the camera comes back to Leah. */
+  stop(): void {
+    const run = this.run;
+    if (!run) return;
+    this.silence(run);
+    this.snapTracks();
+    this.end(run, false, false, true);
+  }
+
+  /** Skip to the end state now (see the class comment). No-op if not playing. */
+  skip(): void {
+    const run = this.run;
+    if (!run) return;
+    this.silence(run);
+    if (this.moving) this.finishMove();
+    if (this.returning) this.toFirstPerson();
+    this.snapTracks();
+    while (this.run === run && run.next < run.events.length) this.apply(run, run.events[run.next++], true);
+    if (this.run === run) this.end(run, true, true, true);
+  }
+
+  update(dt: number, ctx: GameContext): void {
+    const run = this.run;
+    if (!run) return;
+    if (run.def.skippable && this.updateSkip(dt, ctx)) return;
+    run.t += dt;
+    this.fireDue(run);
+    if (this.run !== run) return;
+    if (this.moving) {
+      this.camT += dt;
+      this.poseCamera(this.camDur > 0 ? this.camT / this.camDur : 1);
+      if (this.camT >= this.camDur) this.moving = false;
+    } else if (this.returning) this.updateReturn(dt);
+    this.updateActors(dt);
+    this.updateTracks(dt);
+    if (run.t >= run.def.duration && run.next >= run.events.length) {
+      this.snapTracks();
+      this.end(run, true, false, true);
+    }
+  }
+
+  onSceneExit(_scene: GameScene, ctx: GameContext): void {
+    if (this.run) this.stop();
+    this.releaseHeld();
+    this.actors.clear();
+    this.warned.clear();
+    this.music = null;
+    this.moving = false;
+    this.returning = false;
+    for (const t of this.tracks) t.active = false;
+    if (ctx.activeCamera === this.camera) ctx.activeCamera = ctx.player.camera;
+  }
+
+  // ------------------------------------------------------------------ timeline
+
+  private fireDue(run: Run): void {
+    while (this.run === run && run.next < run.events.length && run.events[run.next].t <= run.t) this.apply(run, run.events[run.next++], false);
+  }
+
+  /** Fire one event; `skipping`: apply its end state only (no lines, sounds, cards; moves and fades jump to the end). */
+  private apply(run: Run, e: CutsceneEvent, skipping: boolean): void {
+    const ctx = this.ctx;
+    switch (e.do) {
+      case 'camera':
+        if (e.mode === 'first') {
+          if (!skipping && (e.duration ?? 0) > 0 && ctx.activeCamera === this.camera) this.startReturn(e.duration!, e.ease);
+          else this.toFirstPerson();
+        }
+        else this.shot(e.from, e.to, skipping ? 0 : (e.duration ?? 0), e.ease);
+        break;
+      case 'line':
+        if (skipping) break;
+        run.line = e.id;
+        void ctx.dialogue.playLine(e.id);
+        break;
+      case 'sequence':
+        if (skipping) break;
+        run.seq = e.id;
+        void ctx.dialogue.play(e.id);
+        break;
+      case 'sound':
+        if (!skipping) run.sounds.push(ctx.audio.play(e.asset));
+        break;
+      case 'music':
+        this.musicEvent(e.action, e.asset, skipping ? 0.3 : e.duration);
+        break;
+      case 'post': {
+        const i = POST_PARAMS.indexOf(e.param);
+        if (i < 0) {
+          this.warnOnce(`post:${e.param}`, `[cutscenes] "post" param "${e.param}" can't be animated`);
+          break;
+        }
+        const tr = this.tracks[i];
+        const dur = skipping ? 0 : (e.duration ?? 0);
+        if (dur <= 0) {
+          tr.active = false;
+          this.setPost(e.param, e.to);
+        } else {
+          tr.active = true;
+          tr.from = this.getPost(e.param);
+          tr.to = e.to;
+          tr.dur = dur;
+          tr.t = 0;
+        }
+        break;
+      }
+      case 'fade':
+        if (skipping || e.duration <= 0) ctx.fade.cut(e.to ?? 1, e.color);
+        else void ctx.fade.to(e.to ?? 1, e.duration, e.color);
+        break;
+      case 'card':
+        if (!skipping) ctx.hud.showCard(e.text, e.duration);
+        break;
+      case 'actor':
+        this.actorEvent(e.id, e.action, e.pos, e.pose);
+        break;
+      case 'flag':
+        ctx.flags.set(e.key, e.value);
+        break;
+      case 'objective':
+        ctx.objectives.set(e.id);
+        break;
+      case 'emit':
+        ctx.events.emit('custom', { event: e.event, payload: e.payload });
+        break;
+      case 'scene': {
+        // The last event (the validator rejects any after it). The shot and the lock hold
+        // through the fade-out; the scene change puts the camera and input back.
+        const from = ctx.scenes.current;
+        this.heldOwner = run.def.lockInput ? run.owner : null;
+        this.end(run, true, skipping, false);
+        void ctx.scenes.request(e.id, { spawn: e.spawn, autosave: true, fadeOut: e.fadeOut, fadeIn: e.fadeIn }).then(() => {
+          // the change was dropped (no such scene file: "staying"): don't leave Leah frozen behind a cutscene camera
+          if (ctx.scenes.current === from && from && this.run === null) {
+            this.releaseHeld();
+            if (ctx.activeCamera === this.camera) this.toFirstPerson();
+          }
+        });
+        break;
+      }
+      default:
+        this.warnOnce(`do:${(e as { do: string }).do}`, `[cutscenes] unknown event "${(e as { do: string }).do}"`);
+    }
+  }
+
+  /** Finish a run: state, lock, HUD, camera (unless the scene is about to change), promise. */
+  private end(run: Run, completed: boolean, skipped: boolean, restoreCamera: boolean): void {
+    if (this.run !== run) return;
+    const ctx = this.ctx;
+    this.run = null;
+    this.playing = null;
+    this.moving = false;
+    if (restoreCamera) {
+      this.toFirstPerson();
+      ctx.input.unlock(run.owner);
+    }
+    ctx.hud.hideCard?.();
+    this.setHint(false);
+    ctx.hud.setCinematic?.(false);
+    if (ctx.state === 'cutscene') ctx.setState('playing');
+    ctx.events.emit('cutscene:end', { id: run.id, completed, skipped });
+    run.resolve(completed);
+  }
+
+  /** Stop what this run started: its line / sequence (only if still the one playing) and its sounds. */
+  private silence(run: Run): void {
+    const d = this.ctx.dialogue;
+    if (run.line && d.currentOn('main') === run.line) d.stop('main');
+    if (run.seq) {
+      for (const ch of ['main', 'phone'] as const) if (d.currentOn(ch) === run.seq) d.stop(ch);
+    }
+    for (const s of run.sounds) s.stop(0.1);
+    run.sounds.length = 0;
+    this.ctx.hud.hideCard?.();
+  }
+
+  private releaseHeld(): void {
+    if (this.heldOwner) this.ctx.input.unlock(this.heldOwner);
+    this.heldOwner = null;
+  }
+
+  // ------------------------------------------------------------------- cameras
+
+  private shot(from: CameraShot | undefined, to: Partial<CameraShot> | undefined, duration: number, e: CutsceneEase | undefined): void {
+    const ctx = this.ctx;
+    if (from) {
+      this.posFrom.fromArray(from.pos);
+      this.lookFrom.fromArray(from.lookAt);
+      this.fovFrom = from.fov ?? this.camera.fov;
+    } else {
+      // no "from": the shot starts where the cutscene camera is (or Leah's eye, on the first shot)
+      const src = ctx.activeCamera === this.camera ? this.camera : ctx.player.camera;
+      this.posFrom.copy(src.position);
+      src.getWorldDirection(this.lookFrom).add(src.position);
+      this.fovFrom = this.camera.fov;
+    }
+    if (to) {
+      this.posTo.copy(this.posFrom);
+      this.lookTo.copy(this.lookFrom);
+      if (to.pos) this.posTo.fromArray(to.pos);
+      if (to.lookAt) this.lookTo.fromArray(to.lookAt);
+      this.fovTo = to.fov ?? this.fovFrom;
+    } else {
+      this.posTo.copy(this.posFrom);
+      this.lookTo.copy(this.lookFrom);
+      this.fovTo = this.fovFrom;
+    }
+    this.returning = false;
+    this.camEase = e ?? 'linear';
+    this.camT = 0;
+    this.camDur = duration;
+    const moves = !!to && duration > 0;
+    this.moving = moves;
+    this.poseCamera(moves ? 0 : 1);
+    ctx.activeCamera = this.camera;
+  }
+
+  private finishMove(): void {
+    this.moving = false;
+    this.poseCamera(1);
+  }
+
+  private poseCamera(u: number): void {
+    const k = ease(this.camEase, u);
+    const c = this.camera;
+    c.position.lerpVectors(this.posFrom, this.posTo, k);
+    this.look.lerpVectors(this.lookFrom, this.lookTo, k);
+    c.lookAt(this.look);
+    const fov = this.fovFrom + (this.fovTo - this.fovFrom) * k;
+    if (Math.abs(c.fov - fov) > 1e-4) {
+      c.fov = fov;
+      c.updateProjectionMatrix();
+    }
+    c.updateMatrixWorld();
+  }
+
+  /**
+   * A deliberate way back to Leah's eyes: the cutscene camera glides from
+   * where it is into the player camera's live pose (position, orientation,
+   * fov) over `duration`, then the player camera takes over on the exact
+   * frame they match: no pop. Stand-ins hide once the lens is inside her.
+   */
+  private startReturn(duration: number, e: CutsceneEase | undefined): void {
+    this.moving = false;
+    this.returning = true;
+    this.camT = 0;
+    this.camDur = duration;
+    this.camEase = e ?? 'inOut';
+    this.posFrom.copy(this.camera.position);
+    this.quatFrom.copy(this.camera.quaternion);
+    this.fovFrom = this.camera.fov;
+  }
+
+  private updateReturn(dt: number): void {
+    const eye = this.ctx.player.camera;
+    this.camT += dt;
+    const k = ease(this.camEase, this.camDur > 0 ? this.camT / this.camDur : 1);
+    eye.getWorldPosition(this.posTo);
+    eye.getWorldQuaternion(this.quatTo);
+    const c = this.camera;
+    c.position.lerpVectors(this.posFrom, this.posTo, k);
+    c.quaternion.slerpQuaternions(this.quatFrom, this.quatTo, k);
+    const fov = this.fovFrom + (eye.fov - this.fovFrom) * k;
+    if (Math.abs(c.fov - fov) > 1e-4) {
+      c.fov = fov;
+      c.updateProjectionMatrix();
+    }
+    c.updateMatrixWorld();
+    if (c.position.distanceToSquared(this.posTo) < 0.8 * 0.8) this.hideStandIns();
+    if (this.camT >= this.camDur) this.toFirstPerson();
+  }
+
+  private hideStandIns(): void {
+    for (const a of this.actors.values()) if (a.opts.atPlayer) a.obj.visible = false;
+  }
+
+  /** Per-frame life of the visible actors (breathing, weight shift): ActorOptions.idle. */
+  private updateActors(dt: number): void {
+    this.actorTime += dt;
+    for (const a of this.actors.values()) if (a.opts.idle && a.obj.visible) a.opts.idle(a.obj, this.actorTime);
+  }
+
+  private toFirstPerson(): void {
+    const ctx = this.ctx;
+    this.moving = false;
+    this.returning = false;
+    if (ctx.activeCamera === this.camera) ctx.activeCamera = ctx.player.camera;
+    this.hideStandIns();
+  }
+
+  // -------------------------------------------------------------------- actors
+
+  private actorEvent(id: string, action: 'show' | 'hide' | 'move' | 'pose', pos?: [number, number, number], pose?: string): void {
+    const a = this.actors.get(id);
+    if (!a) {
+      this.warnOnce(`actor:${id}`, `[cutscenes] unknown actor "${id}" (a scene registers it with cutscenes.registerActor)`);
       return;
     }
-    console.debug(`[cutscenes] (stub) play ${id}`);
+    const o = a.obj;
+    switch (action) {
+      case 'show':
+        if (pos) o.position.fromArray(pos);
+        else if (a.opts.atPlayer) {
+          const p = this.ctx.player;
+          o.position.set(p.position.x, p.position.y, p.position.z);
+          // the model faces +z; Leah looks down -z at yaw 0
+          o.rotation.set(0, p.yaw + Math.PI, 0);
+        }
+        o.visible = true;
+        break;
+      case 'hide':
+        o.visible = false;
+        break;
+      case 'move':
+        if (pos) o.position.fromArray(pos);
+        break;
+      case 'pose': {
+        const fn = pose ? a.opts.poses?.[pose] : undefined;
+        if (fn) fn(o);
+        else this.warnOnce(`pose:${id}:${pose}`, `[cutscenes] actor "${id}" has no pose "${pose}"`);
+        break;
+      }
+    }
   }
 
-  skip(): void {
-    // PHASE 2
+  // ---------------------------------------------------------------- post, music
+
+  private getPost(p: PostParam): number {
+    const r = this.ctx.renderer;
+    if (p === 'staticAmount') return r.staticShare(CUTSCENE_STATIC_OWNER);
+    return (r as unknown as Record<PostParam, number>)[p];
+  }
+
+  private setPost(p: PostParam, v: number): void {
+    const r = this.ctx.renderer;
+    if (p === 'staticAmount') r.setStatic(CUTSCENE_STATIC_OWNER, v);
+    else (r as unknown as Record<PostParam, number>)[p] = v;
+  }
+
+  private updateTracks(dt: number): void {
+    for (let i = 0; i < this.tracks.length; i++) {
+      const tr = this.tracks[i];
+      if (!tr.active) continue;
+      tr.t += dt;
+      const u = tr.t >= tr.dur ? 1 : tr.t / tr.dur;
+      this.setPost(POST_PARAMS[i], tr.from + (tr.to - tr.from) * u);
+      if (u >= 1) tr.active = false;
+    }
+  }
+
+  /** Every post track still moving jumps to its `to` (end, skip, stop). */
+  private snapTracks(): void {
+    for (let i = 0; i < this.tracks.length; i++) {
+      const tr = this.tracks[i];
+      if (!tr.active) continue;
+      tr.active = false;
+      this.setPost(POST_PARAMS[i], tr.to);
+    }
+  }
+
+  private musicEvent(action: 'play' | 'stop' | 'fade', asset: string | undefined, duration: number | undefined): void {
+    const audio = this.ctx.audio;
+    if (action === 'play') {
+      if (!asset) return;
+      this.music?.stop(1);
+      const fadeIn = duration ?? 0;
+      this.music = audio.play(asset, { bus: 'music', volume: fadeIn > 0 ? 0 : 1 });
+      if (fadeIn > 0) this.music.setVolume(1, fadeIn);
+    } else {
+      // "stop": now (or over `duration`); "fade": out over `duration` (default 2 s)
+      this.music?.stop(action === 'fade' ? (duration ?? 2) : (duration ?? 0.05));
+      this.music = null;
+    }
+  }
+
+  // ---------------------------------------------------------------------- skip
+
+  /** Hold-to-skip. Returns true if it skipped (the run is over). */
+  private updateSkip(dt: number, ctx: GameContext): boolean {
+    const down = ctx.input.isDown('interact');
+    // a key already held when the cutscene started (the press that examined something) must be let go first
+    if (!down) {
+      if (this.holdT > 0) this.hintLinger = SKIP_HINT_LINGER;
+      this.skipArmed = true;
+      this.holdT = 0;
+    } else if (this.skipArmed) this.holdT += dt;
+    if (this.hintLinger > 0) this.hintLinger -= dt;
+    if (this.holdT >= SKIP_HOLD) {
+      this.skip();
+      return true;
+    }
+    const run = this.run!;
+    this.setHint(run.t < SKIP_HINT_SECONDS || this.holdT > 0 || this.hintLinger > 0, this.holdT / SKIP_HOLD);
+    return false;
+  }
+
+  /** Show / hide the skip hint; touches the HUD only when something it shows changes. */
+  private setHint(on: boolean, progress = 0): void {
+    const hud = this.ctx.hud;
+    if (!on) {
+      if (this.hintShown) hud.setSkipHint?.(null, 0);
+      this.hintShown = false;
+      this.hintStep = -1;
+      return;
+    }
+    const ctx = this.ctx;
+    const pad = ctx.input.lastDevice === 'gamepad';
+    // 12 steps: the bar fills a whole HUD pixel at a time
+    const step = Math.min(12, Math.floor(progress * 12));
+    if (this.hintShown && pad === this.hintPad && step === this.hintStep) return;
+    // the key's name is looked up only when the hint appears or the device changes (no per-frame strings)
+    if (!this.hintShown || pad !== this.hintPad) this.hintKey = pad ? padLabel(ctx.data.ui.controls, ctx.settings.padButton('interact')) : keyLabel(ctx.settings.binding('interact'));
+    this.hintShown = true;
+    this.hintPad = pad;
+    this.hintStep = step;
+    hud.setSkipHint?.(this.hintKey, step / 12);
+  }
+
+  private warnOnce(key: string, msg: string): void {
+    if (this.warned.has(key)) return;
+    this.warned.add(key);
+    console.warn(msg);
   }
 }

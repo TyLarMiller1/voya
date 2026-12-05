@@ -309,13 +309,20 @@ export default class TestRoom extends BaseScene {
   private readonly gutterPos = new THREE.Vector3(-3.8, 2.6, 4.8);
   private readonly dripPos = new THREE.Vector3(-2.4, 0.06, 3.55);
   private readonly headPos = new THREE.Vector3();
+  /** Leah's stand-in body (cutscene actor "leah") and the parts her idle moves. */
+  private leah: THREE.Object3D | null = null;
+  private leahBody: THREE.Object3D | null = null;
+  private leahTorso: THREE.Object3D | null = null;
+  private leahHead: THREE.Object3D | null = null;
+  private leahHip = 0;
+  private readonly leahHeadRest = new THREE.Euler();
 
   /** Preloaded by SceneManager before load() (BaseScene.assets). */
   readonly assets = [
     'tex.concrete', 'tex.wood', 'tex.bricks', 'tex.checker', 'tex.water', 'tex.metal', 'tex.plaster', 'tex.paint', 'tex.rust', 'tex.notice',
-    'model.photo', 'model.crate', 'model.door', 'model.figure', 'model.tv',
+    'model.photo', 'model.crate', 'model.door', 'model.figure', 'model.tv', 'model.leah',
     'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.footstep.wood', 'sfx.hum.test', 'sfx.buzz.tube', 'sfx.static.suit',
-    'amb.rain.distant', 'sfx.siren.distant', 'sfx.drip', 'sfx.static.crackle',
+    'amb.rain.distant', 'sfx.siren.distant', 'sfx.drip', 'sfx.static.crackle', 'sfx.phone.ring', 'sfx.cutscene.drone',
   ];
 
   constructor(ctx: GameContext) {
@@ -691,7 +698,37 @@ export default class TestRoom extends BaseScene {
     const fig = this.addModel('model.figure', [this.figurePos.x, 0, this.figurePos.z], -6, { collide: true, name: 'figure' });
     this.figureHead = fig.getObjectByName('head') ?? null;
     if (this.figureHead) this.headRest.copy(this.figureHead.rotation);
+
+    // Leah's body, for the cutscene's third-person shots only (an actor: hidden in play)
+    this.leah = this.addModel('model.leah', [0, 0, 0], 0);
+    this.leah.name = 'leah';
+    this.leah.visible = false;
+    this.leahBody = this.leah.getObjectByName('body') ?? null;
+    this.leahTorso = this.leah.getObjectByName('torso') ?? null;
+    this.leahHead = this.leah.getObjectByName('head') ?? null;
+    if (this.leahBody) this.leahHip = this.leahBody.position.y;
+    if (this.leahHead) this.leahHeadRest.copy(this.leahHead.rotation);
   }
+
+  /**
+   * Leah standing in a cutscene: never still. A frightened breath (~0.4 Hz)
+   * lifts the chest and shoulders, her weight drifts slowly from foot to foot,
+   * and her head settles and lifts, eyes on the thing down the corridor.
+   */
+  private leahIdle = (_o: THREE.Object3D, t: number): void => {
+    const breath = 0.5 - 0.5 * Math.cos(t * 2.6);
+    const sway = Math.sin(t * 0.7);
+    if (this.leahBody) {
+      this.leahBody.rotation.z = sway * 0.014;
+      this.leahBody.rotation.x = -0.01 * breath;
+      this.leahBody.position.y = this.leahHip + breath * 0.006;
+    }
+    if (this.leahTorso) this.leahTorso.scale.set(1 + breath * 0.012, 1 + breath * 0.008, 1 + breath * 0.025);
+    if (this.leahHead) {
+      this.leahHead.rotation.x = this.leahHeadRest.x - sway * 0.02 + Math.sin(t * 0.37) * 0.025;
+      this.leahHead.rotation.z = -sway * 0.01;
+    }
+  };
 
   private chair(x: number, y: number, z: number, rot: number): void {
     // kitchen chair, facing -z (north) once rotated by `rot`
@@ -1217,6 +1254,12 @@ export default class TestRoom extends BaseScene {
     this.capBusyUntil = this.t;
     this.captionAmbient('sfx.hum.test');
     audio.setReverb('room');
+
+    // cutscenes.json "actors": her body for the third-person shots, placed where she stands
+    if (this.leah) {
+      this.leah.visible = false;
+      ctx.cutscenes.registerActor('leah', this.leah, { atPlayer: true, idle: this.leahIdle });
+    }
 
     // gameplay zones live in scenes.json as box triggers; the scene only listens
     this.offs.push(

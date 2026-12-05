@@ -1275,3 +1275,124 @@ html:not(.pixel-font) #hud {
 #hud.reduce-flashing #menu .logo .l1::after {
   display: none;
 }
+
+/* ------------------------------------------------------------- cutscene card */
+/*
+ * Cutscene title card (Hud.showCard): one line between two thin rules, dead
+ * centre. It steps in slowly like a tape titler fading up (no flicker), holds,
+ * and steps out; the rules draw outward from the middle. The skip hint
+ * (Hud.setSkipHint) sits top-right, dim, out of the way of the shot: the key
+ * box matches the interaction prompt, a 1-pixel bar under it fills while
+ * Interact is held (CutsceneSystem moves it in whole HUD pixels).
+ */
+#card .card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 5);
+  opacity: 0;
+  transition: opacity 0.9s steps(5);
+}
+#card .card.show {
+  opacity: 1;
+  transition: opacity 1.4s steps(7);
+}
+#card .card .ct {
+  color: var(--bone);
+  letter-spacing: calc(var(--u) * 2);
+  max-width: calc(var(--u) * 6 * 40);
+  text-align: center;
+}
+#card .card .rule {
+  width: calc(var(--u) * 96);
+  height: var(--u);
+  background: var(--faint);
+  box-shadow: 0 var(--u) 0 0 #000;
+  transform: scaleX(0.25);
+  transition: transform 0.9s steps(6);
+}
+#card .card.show .rule {
+  transform: scaleX(1);
+  transition: transform 1.6s steps(8);
+}
+#card .skip {
+  position: absolute;
+  right: calc(var(--u) * 10);
+  top: calc(var(--u) * 10);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: calc(var(--u) * 3);
+  color: var(--dim);
+  letter-spacing: var(--u);
+  opacity: 0;
+  transition: opacity 0.6s steps(3);
+}
+#card .skip.show {
+  opacity: 1;
+  transition: opacity 0.4s steps(2);
+}
+#card .skip .sk-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+}
+#card .skip .key {
+  min-width: calc(var(--u) * 7);
+  text-align: center;
+  padding: calc(var(--u) * 1) calc(var(--u) * 2) 0;
+  color: #111;
+  background: var(--dim);
+  text-shadow: none;
+  box-shadow: 0 calc(var(--u) * 1) 0 0 var(--faint), 0 0 0 calc(var(--u) * 1) #000;
+  letter-spacing: 0;
+}
+#card .skip .sk-track {
+  width: 100%;
+  height: var(--u);
+  background: rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 var(--u) #000;
+}
+#card .skip .sk-bar {
+  height: 100%;
+  background: var(--bone);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+#hud:has(#menu.show) #card {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  #card .card .rule {
+    transition: none;
+  }
+}
+/* a cutscene owns the frame: the objective line and the prompt step aside (Hud.setCinematic) */
+#hud.cine :is(#objective, #prompt) {
+  visibility: hidden;
+}
+/* under a ringing phone: the key that answers it (Hud.setPhoneHint) */
+#phone .ph-hint {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+  margin-top: calc(var(--u) * 3);
+  color: var(--dim);
+}
+#phone .ph-hint[hidden] {
+  display: none;
+}
+#phone .ph-hint .key {
+  min-width: calc(var(--u) * 7);
+  text-align: center;
+  padding: calc(var(--u) * 1) calc(var(--u) * 2) 0;
+  color: #111;
+  background: var(--bone);
+  text-shadow: none;
+  box-shadow: 0 calc(var(--u) * 1) 0 0 var(--dim), 0 0 0 calc(var(--u) * 1) #000;
+}

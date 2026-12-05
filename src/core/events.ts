@@ -20,7 +20,8 @@ export interface GameEvents {
   'objective:set': { id: string };
   'flag:set': { key: string; value: boolean | number };
   'cutscene:start': { id: string };
-  'cutscene:end': { id: string };
+  /** completed: reached its end (played through or skipped); false when stopped. */
+  'cutscene:end': { id: string; completed: boolean; skipped: boolean };
   'cutscene:custom': { name: string; payload?: unknown };
   'game:state': { from: GameState; to: GameState };
   'settings:changed': { key: keyof SettingsData };

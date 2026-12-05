@@ -25,7 +25,7 @@ export function hudScale(viewW: number, viewH: number): number {
   return Math.max(1, Math.floor(Math.min(viewW / 320, viewH / 240) + 1e-6));
 }
 
-type LayerName = 'subtitles' | 'prompt' | 'objective' | 'phone' | 'fade' | 'menu' | 'debug';
+type LayerName = 'subtitles' | 'prompt' | 'objective' | 'phone' | 'card' | 'fade' | 'menu' | 'debug';
 
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -121,6 +121,16 @@ export class Hud {
   /** Caption priority by text, from subtitles.json (AudioSystem passes text only). */
   private priorityByText = new Map<string, CaptionPriority>();
   private objLabel: HTMLElement;
+  /** Cutscene title card (showCard) and the seconds it has left (game time; < 0 = none). */
+  private cardEl: HTMLElement;
+  private cardText: HTMLElement;
+  private cardLeft = -1;
+  /** "HOLD [E] TO SKIP" (setSkipHint): text before / after the key, the key box and the hold bar. */
+  private skipEl: HTMLElement;
+  private skipPre: HTMLElement;
+  private skipKey: HTMLElement;
+  private skipPost: HTMLElement;
+  private skipBar: HTMLElement;
   private noSig: HTMLElement;
   /** The fault card (Loop: frames keep throwing): the NO SIGNAL card's look, its own words. */
   private faultCard: HTMLElement;
@@ -141,7 +151,7 @@ export class Hud {
     readonly root: HTMLElement,
     private settings: Settings,
   ) {
-    for (const name of ['subtitles', 'prompt', 'objective', 'phone', 'fade', 'menu', 'debug'] as LayerName[]) {
+    for (const name of ['subtitles', 'prompt', 'objective', 'phone', 'card', 'fade', 'menu', 'debug'] as LayerName[]) {
       const el = document.createElement('div');
       el.id = name;
       el.className = 'layer';
@@ -186,10 +196,26 @@ export class Hud {
     this.phoneEl.className = 'ph';
     this.phoneEl.innerHTML =
       '<div class="ph-top"><span class="ph-sig"><i></i><i></i><i></i><i></i></span><span class="ph-bat"></span></div>' +
-      '<div class="ph-name"></div><div class="ph-time"><span class="ph-status"></span><span class="ph-clock">00:00</span></div>';
+      '<div class="ph-name"></div><div class="ph-time"><span class="ph-status"></span><span class="ph-clock">00:00</span></div>' +
+      '<div class="ph-hint" hidden><span class="key"></span><span class="ph-hint-t"></span></div>';
     this.phoneStatus = this.phoneEl.querySelector('.ph-status') as HTMLElement;
     this.phoneTime = this.phoneEl.querySelector('.ph-clock') as HTMLElement;
     this.layers.phone.appendChild(this.phoneEl);
+
+    // Cutscene title card, centred; and the skip hint, top-right (where nothing else lives)
+    this.cardEl = document.createElement('div');
+    this.cardEl.className = 'card';
+    this.cardEl.innerHTML = '<div class="rule"></div><div class="ct"></div><div class="rule"></div>';
+    this.cardText = this.cardEl.querySelector('.ct') as HTMLElement;
+    this.layers.card.appendChild(this.cardEl);
+    this.skipEl = document.createElement('div');
+    this.skipEl.className = 'skip';
+    this.skipEl.innerHTML = '<div class="sk-row"><span class="sk-pre"></span><span class="key"></span><span class="sk-post"></span></div><div class="sk-track"><div class="sk-bar"></div></div>';
+    this.skipPre = this.skipEl.querySelector('.sk-pre') as HTMLElement;
+    this.skipKey = this.skipEl.querySelector('.key') as HTMLElement;
+    this.skipPost = this.skipEl.querySelector('.sk-post') as HTMLElement;
+    this.skipBar = this.skipEl.querySelector('.sk-bar') as HTMLElement;
+    this.layers.card.appendChild(this.skipEl);
 
     // NO SIGNAL (lost WebGL context): a VCR card on the fade layer, filled by setText
     this.noSig = document.createElement('div');
@@ -213,6 +239,10 @@ export class Hud {
     this.objLabel.textContent = ui.objective;
     this.lockHint.textContent = ui.lockHint;
     this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected };
+    this.phoneAnswerText = ui.phoneAnswer;
+    const [pre, post = ''] = ui.skipHold.split('{key}');
+    this.skipPre.textContent = pre.trimEnd();
+    this.skipPost.textContent = post.trimStart();
     const div = (cls: string, text: string) => {
       const d = document.createElement('div');
       d.className = cls;
@@ -419,6 +449,10 @@ export class Hud {
   update(dt: number): void {
     this.subs.update(dt);
     if (this.promptDirty) this.placePrompt();
+    if (this.cardLeft >= 0) {
+      this.cardLeft -= dt;
+      if (this.cardLeft < 0) this.cardEl.classList.remove('show');
+    }
     if (this.objLeft >= 0) {
       this.objLeft -= dt;
       if (this.objLeft < 0) this.objEl.classList.remove('show');
@@ -461,6 +495,54 @@ export class Hud {
     this.lockHint.hidden = !on;
   }
 
+  /**
+   * A cutscene title card: one line of text centred between two thin rules,
+   * for `seconds` of game time (frozen while paused). Steps in and out like
+   * the rest of the HUD (no flicker with reduce flashing).
+   */
+  showCard(text: string, seconds: number): void {
+    this.cardText.textContent = text;
+    this.cardEl.classList.remove('show');
+    void this.cardEl.offsetWidth;
+    this.cardEl.classList.add('show');
+    this.cardLeft = seconds;
+  }
+
+  hideCard(): void {
+    this.cardLeft = -1;
+    this.cardEl.classList.remove('show');
+  }
+
+  /** Cutscene framing: the objective line and the interaction prompt step aside (subtitles, captions and the phone stay). */
+  setCinematic(on: boolean): void {
+    this.root.classList.toggle('cine', on);
+  }
+
+  /** The title card's text while it shows, else null (tests and tools). */
+  get card(): string | null {
+    return this.cardLeft >= 0 ? this.cardText.textContent : null;
+  }
+
+  /**
+   * The cutscene skip hint (ui.json hud.skipHold, the key in a key box like
+   * the prompt's) with a hold bar filled to `progress` (0..1); null hides it.
+   * CutsceneSystem calls it only when something shown changes.
+   */
+  setSkipHint(key: string | null, progress = 0): void {
+    if (key === null) {
+      this.skipEl.classList.remove('show');
+      return;
+    }
+    if (this.skipKey.textContent !== key) this.skipKey.textContent = key;
+    this.skipBar.style.transform = `scaleX(${Math.max(0, Math.min(1, progress))})`;
+    this.skipEl.classList.add('show');
+  }
+
+  /** The skip hint as shown: its key, or null when hidden (tests and tools). */
+  get skipHint(): string | null {
+    return this.skipEl.classList.contains('show') ? this.skipKey.textContent : null;
+  }
+
   /** Hide the objective line now (a scene change clears the objective). */
   clearObjective(): void {
     this.objLeft = -1;
@@ -500,6 +582,20 @@ export class Hud {
     this.root.classList.add('phone-on');
   }
 
+  private phoneAnswerText = 'ANSWER';
+
+  /**
+   * Under a ringing phone: what to press to answer (`key`: the Phone key or
+   * pad button, in a key box; ui.json hud.phoneAnswer beside it). null hides it.
+   */
+  setPhoneHint(key: string | null): void {
+    const h = this.phoneEl.querySelector('.ph-hint') as HTMLElement;
+    h.hidden = key === null;
+    if (key === null) return;
+    (h.querySelector('.key') as HTMLElement).textContent = key;
+    (h.querySelector('.ph-hint-t') as HTMLElement).textContent = this.phoneAnswerText;
+  }
+
   /** Phone state while the panel is up, else null. */
   get phone(): PhoneState | null {
     return this.phoneSecs >= 0 ? this.phoneState : null;
@@ -509,6 +605,7 @@ export class Hud {
     this.phoneSecs = -1;
     this.phoneState = null;
     this.phoneEl.classList.remove('show', 'ringing', 'connected');
+    this.setPhoneHint(null);
     this.root.classList.remove('phone-on');
   }
 }

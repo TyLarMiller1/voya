@@ -57,6 +57,16 @@
       "text": "[Leah breathes hard]",
       "seconds": 2.5,
       "priority": "info"
+    },
+    "sfx.phone.ring": {
+      "text": "[Phone ringing]",
+      "seconds": 2,
+      "priority": "info"
+    },
+    "sfx.cutscene.drone": {
+      "text": "[A low drone swells]",
+      "seconds": 3,
+      "priority": "info"
     }
   }
 }

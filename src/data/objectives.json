@@ -2,6 +2,8 @@
   "displaySeconds": 5,
   "objectives": {
     "test_look_around": { "text": "Look around the test room" },
+    "test_go_back": { "text": "Go back into the room" },
+    "test_answer": { "text": "Answer the phone" },
     "test_done": { "text": "Test complete — head back" },
     "1_3_get_home": { "text": "Get home before curfew" }
   }

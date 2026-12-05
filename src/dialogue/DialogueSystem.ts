@@ -2,6 +2,7 @@ import type { GameContext } from '../core/Game';
 import type { System } from '../core/types';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { DialogueLine, DialogueSequence } from '../data/schema';
+import { keyLabel, padLabel } from '../ui/keyLabel';
 
 /**
  * Voice files found in public/assets/audio/voice/ at build (or dev-server
@@ -31,7 +32,7 @@ export interface PlayLineOptions {
   lockInput?: boolean;
 }
 
-type Phase = 'loading' | 'next' | 'delay' | 'wait' | 'line' | 'done';
+type Phase = 'loading' | 'ring' | 'next' | 'delay' | 'wait' | 'line' | 'done';
 
 /** One playing sequence. Everything about it lives here, so a new play() can never touch an old one. */
 interface Run {
@@ -51,12 +52,19 @@ interface Run {
   /** waitFor satisfied by an event or trigger. */
   waitDone: boolean;
   waitOff: (() => void) | null;
+  /** The ring burst sounding while a `ring` call waits to be answered. */
+  ring: AudioHandle | null;
   /** This run disabled player input (sequence lockInput). */
   locked: boolean;
   resolve: (completed: boolean) => void;
 }
 
 /** Input lock owner of a lockInput run on `channel`. */
+/** Asset id of one ring burst of an incoming call (phoneCall.ring). */
+export const RING_SOUND = 'sfx.phone.ring';
+/** Seconds from one ring burst to the next (a handset's double ring, then quiet). */
+export const RING_PERIOD = 4;
+
 const LOCK_OWNERS: Record<DialogueChannel, string> = { main: 'dialogue:main', phone: 'dialogue:phone' };
 function lockOwner(channel: DialogueChannel): string {
   return LOCK_OWNERS[channel];
@@ -236,11 +244,10 @@ export class DialogueSystem implements System {
     const gen = ++this.gens[channel];
     let resolve!: (b: boolean) => void;
     const done = new Promise<boolean>((r) => (resolve = r));
-    const run: Run = { channel, gen, id: sequenceId, seq, index: 0, phase: 'loading', t: 0, line: null, removeSub: null, voice: null, waitDone: false, waitOff: null, locked: false, resolve };
+    const run: Run = { channel, gen, id: sequenceId, seq, index: 0, phase: 'loading', t: 0, line: null, removeSub: null, voice: null, waitDone: false, waitOff: null, ring: null, locked: false, resolve };
     this.runs[channel] = run;
     if (seq.phoneCall) {
-      const c = seq.phoneCall.caller;
-      this.ctx.hud.showPhone(this.ctx.data.dialogue.speakers[c]?.name ?? c, 'connected');
+      this.ctx.hud.showPhone(this.callerName(seq), seq.phoneCall.ring ? 'incoming' : 'connected');
     }
     if (seq.lockInput) {
       run.locked = true;
@@ -250,11 +257,32 @@ export class DialogueSystem implements System {
     // Load this sequence's voices first (usually none, or already cached).
     const ids = seq.lines.map(DialogueSystem.voiceId).filter((id) => this.ctx.assets.has(id));
     const ready = () => {
-      if (this.live(run) && run.phase === 'loading') run.phase = 'next';
+      if (!this.live(run) || run.phase !== 'loading') return;
+      run.phase = seq.phoneCall?.ring ? 'ring' : 'next';
+      run.t = 0;
+      if (run.phase === 'ring') this.ctx.hud.setPhoneHint?.(this.answerKey());
     };
     if (!ids.length) ready();
     else void Promise.all(ids.map((id) => this.ctx.assets.load(id))).then(ready, ready);
     return done;
+  }
+
+  /** The Phone key (or pad button, after the pad was used) as the ringing panel shows it. */
+  private answerKey(): string {
+    const ctx = this.ctx;
+    if (!ctx.settings) return '';
+    return ctx.input?.lastDevice === 'gamepad' ? padLabel(ctx.data.ui.controls, ctx.settings.padButton('phone')) : keyLabel(ctx.settings.binding('phone'));
+  }
+
+  /** A phone call's caller as the panel shows it. */
+  private callerName(seq: DialogueSequence): string {
+    const c = seq.phoneCall?.caller ?? '';
+    return this.ctx.data.dialogue.speakers[c]?.name ?? c;
+  }
+
+  /** True while an incoming call rings, waiting for the player to answer (Phone: F / Y). */
+  get ringing(): boolean {
+    return this.runs.phone?.phase === 'ring';
   }
 
   /** Stop what plays on `channel`, or on every channel (promises resolve false). Safe to call any time. */
@@ -297,6 +325,22 @@ export class DialogueSystem implements System {
     switch (run.phase) {
       case 'loading':
       case 'done':
+        return false;
+      case 'ring':
+        // an incoming call rings until the player answers with Phone (F / Y)
+        if (ctx.input?.wasPressed?.('phone')) {
+          run.ring?.stop(0.05);
+          run.ring = null;
+          ctx.hud.setPhoneHint?.(null);
+          ctx.hud.showPhone(this.callerName(run.seq), 'connected');
+          run.phase = 'next';
+          return true;
+        }
+        run.t -= dt;
+        if (run.t <= 0) {
+          run.t = RING_PERIOD;
+          if (ctx.assets.has(RING_SOUND)) run.ring = ctx.audio.play(RING_SOUND);
+        }
         return false;
       case 'next': {
         const line = this.nextLine(run);
@@ -411,6 +455,8 @@ export class DialogueSystem implements System {
     run.removeSub = null;
     run.voice?.stop(0.08);
     run.voice = null;
+    run.ring?.stop(0.05);
+    run.ring = null;
     if (this.runs[run.channel] === run) this.runs[run.channel] = null;
     if (run.seq.phoneCall) this.ctx.hud.hidePhone();
     if (run.locked) {

@@ -35,6 +35,12 @@
  *      nothing saved) and PRESS START then starts a fresh new game; a system
  *      that throws every frame never freezes the game (it keeps moving, the
  *      fault card shows after ~2 s, a good frame takes it away).
+ *   8. Cutscenes: walking into the corridor mouth plays test_corridor (state
+ *      cutscene, the cutscene camera, input locked by its cutscene: owner,
+ *      the skip hint), Esc pauses and resumes it, it glides back to first
+ *      person with input free; the phone then rings and F answers; holding
+ *      Interact skips to the end state. ?testsave: autosave, the corridor
+ *      checkpoint, QUIT TO TITLE and CONTINUE at the checkpoint.
  * Prints a PASS/FAIL line per check and a summary. Exit code 1 on any FAIL.
  *
  *   node scripts/smoke.cjs                 checks + screenshots
@@ -1202,6 +1208,165 @@ async function throwingSystem(browser) {
   await page.close();
 }
 
+
+// ---------------------------------------------------------------- part 8
+/** The cutscene timeline in the test room: shots, input lock, pause, the way back, skip; the phone call after it. */
+async function cutscene(browser) {
+  const page = await newPage(browser, 'cutscene');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await page.waitForFunction(() => window.__game?.scenes.current?.id === 'test_room' && window.__game.state === 'playing', null, { timeout: 30000 });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    document.getElementById('debug').style.display = 'none';
+    window.__game.player.teleport([0, 0, -3.4], 0);
+  });
+  await page.waitForTimeout(300);
+  // walk into the corridor mouth: its trigger plays the cutscene
+  await page.keyboard.down('KeyW');
+  await page.waitForFunction(() => window.__game.state === 'cutscene', null, { timeout: 8000 }).catch(() => {});
+  await page.keyboard.up('KeyW');
+  await page.waitForTimeout(300);
+  const on = await page.evaluate(() => {
+    const g = window.__game;
+    const m = g.input.getMove();
+    return {
+      state: g.state,
+      playing: g.cutscenes.playing,
+      thirdPerson: g.activeCamera !== g.player.camera && g.activeCamera === g.cutscenes.camera,
+      owners: g.input.lockOwners,
+      canMove: g.input.canMove,
+      canLook: g.input.canLook,
+      move: m.x + m.y,
+      hint: g.hud.skipHint,
+      objectiveHidden: getComputedStyle(document.querySelector('#objective')).visibility === 'hidden',
+    };
+  });
+  check(
+    'cutscene plays from the corridor-mouth trigger: state cutscene, third-person camera, input locked by its cutscene: owner, skip hint shows the key',
+    on.state === 'cutscene' && on.playing === 'test_corridor' && on.thirdPerson && on.owners.join() === 'cutscene:test_corridor' && !on.canMove && !on.canLook && on.move === 0 && on.hint === 'E' && on.objectiveHidden,
+    JSON.stringify(on),
+  );
+  const z0 = await page.evaluate(() => window.__game.player.position.z);
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(500);
+  await page.keyboard.up('KeyW');
+  const z1 = await page.evaluate(() => window.__game.player.position.z);
+  check('Leah cannot walk during the cutscene', Math.abs(z1 - z0) < 0.01, `z ${z0} -> ${z1}`);
+  await page.waitForFunction(() => window.__game.cutscenes.time > 1.6, null, { timeout: 8000 }).catch(() => {});
+  await shot(page, 'cutscene-third-person.png');
+  await page.waitForFunction(() => window.__game.cutscenes.time > 6.2, null, { timeout: 30000 }).catch(() => {});
+  await shot(page, 'cutscene-push.png');
+
+  // Esc pauses the cutscene (its clock stops) and Esc on the pause card resumes it
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__game.state === 'paused', null, { timeout: 5000 }).catch(() => {});
+  const t0 = await page.evaluate(() => window.__game.cutscenes.time);
+  await page.waitForTimeout(1000);
+  const p = await page.evaluate(() => ({ state: window.__game.state, t: window.__game.cutscenes.time, card: window.__game.menus.screen }));
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__game.state !== 'paused', null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(300);
+  const r = await page.evaluate(() => ({ state: window.__game.state, t: window.__game.cutscenes.time, third: window.__game.activeCamera === window.__game.cutscenes.camera }));
+  check('Esc pauses the cutscene (time frozen behind the pause card) and Esc resumes it in the cutscene', p.state === 'paused' && p.card === 'pause' && Math.abs(p.t - t0) < 1e-6 && r.state === 'cutscene' && r.t > t0 && r.third, JSON.stringify({ t0, p, r }));
+
+  // the end: a glide back into Leah's eyes, control back
+  await page.waitForFunction(() => !window.__game.cutscenes.isPlaying, null, { timeout: 60000 }).catch(() => {});
+  await page.waitForTimeout(200);
+  const end = await page.evaluate(() => {
+    const g = window.__game;
+    return { state: g.state, first: g.activeCamera === g.player.camera, owners: g.input.lockOwners, canMove: g.input.canMove, flag: g.flags.get('test_corridor_seen'), objective: g.objectives.current, desat: g.renderer.desaturate, hint: g.hud.skipHint };
+  });
+  check(
+    'the cutscene ends back in first person with input free, its flag and objective set, post effects back',
+    end.state === 'playing' && end.first && end.owners.length === 0 && end.canMove && end.flag === true && end.objective === 'test_go_back' && end.desat === 0 && end.hint === null,
+    JSON.stringify(end),
+  );
+  const z2 = await page.evaluate(() => window.__game.player.position.z);
+  await page.keyboard.down('KeyS');
+  await page.waitForTimeout(600);
+  await page.keyboard.up('KeyS');
+  const z3 = await page.evaluate(() => window.__game.player.position.z);
+  check('after the cutscene Leah walks again', z3 > z2 + 0.2, `z ${z2} -> ${z3}`);
+
+  // back in the room the phone rings; F answers; the objective changed with it
+  await page.evaluate(() => window.__game.player.teleport([0, 0, -1], 180));
+  await page.waitForFunction(() => window.__game.dialogue.ringing, null, { timeout: 5000 }).catch(() => {});
+  const ring = await page.evaluate(() => ({ ringing: window.__game.dialogue.ringing, panel: window.__game.hud.phone, objective: window.__game.objectives.current, key: document.querySelector('#phone .ph-hint:not([hidden]) .key')?.textContent ?? null }));
+  await shot(page, 'phone-incoming.png');
+  await page.keyboard.press('KeyF');
+  await page.waitForFunction(() => window.__game.hud.phone === 'connected', null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(400);
+  const call = await page.evaluate(() => ({ ringing: window.__game.dialogue.ringing, panel: window.__game.hud.phone, line: window.__game.dialogue.currentLine }));
+  check(
+    'walking back rings the phone (INCOMING, [F] ANSWER under it, objective "Answer the phone"); F answers and the call plays',
+    ring.ringing && ring.panel === 'incoming' && ring.objective === 'test_answer' && ring.key === 'F' && !call.ringing && call.panel === 'connected' && call.line === 'test_050_peter',
+    JSON.stringify({ ring, call }),
+  );
+
+  // skip: hold Interact ~1 s; the end state is applied
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.dialogue.stop();
+    g.flags.set('test_corridor_seen', false);
+    void g.cutscenes.play('test_corridor');
+  });
+  await page.waitForTimeout(400);
+  await page.keyboard.down('KeyE');
+  // the hold counts game time (a slow headless frame advances it less than the wall clock)
+  await page.waitForFunction(() => window.__game.cutscenes.isPlaying && /scaleX\(0\.[3-9]/.test(document.querySelector('#card .sk-bar')?.style.transform ?? ''), null, { timeout: 8000 }).catch(() => {});
+  const mid = await page.evaluate(() => ({ playing: window.__game.cutscenes.isPlaying, bar: document.querySelector('#card .sk-bar')?.style.transform ?? '' }));
+  await page.waitForFunction(() => !window.__game.cutscenes.isPlaying, null, { timeout: 8000 }).catch(() => {});
+  await page.keyboard.up('KeyE');
+  await page.waitForTimeout(200);
+  const sk = await page.evaluate(() => {
+    const g = window.__game;
+    return { playing: g.cutscenes.isPlaying, state: g.state, first: g.activeCamera === g.player.camera, owners: g.input.lockOwners, flag: g.flags.get('test_corridor_seen'), desat: g.renderer.desaturate, vig: g.renderer.vignette, line: g.dialogue.currentOn('main'), leah: g.scenes.current.scene.getObjectByName('leah')?.visible };
+  });
+  check(
+    'holding Interact skips the cutscene: end state applied (flag, post values, first person, Leah hidden), input free, no line left',
+    mid.playing && /scaleX\(0\.[1-9]/.test(mid.bar) && !sk.playing && sk.state === 'playing' && sk.first && sk.owners.length === 0 && sk.flag === true && sk.desat === 0 && sk.vig === 1 && sk.line === null && sk.leah === false,
+    JSON.stringify({ mid, sk }),
+  );
+  check('no console errors (cutscene run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/** ?testsave: the test room saves, so autosave -> checkpoint -> QUIT TO TITLE -> CONTINUE can be tried. */
+async function testSaves(browser) {
+  const page = await newPage(browser, 'testsave');
+  await page.goto(`${BASE}?debug=1&testsave=1`);
+  await page.evaluate(() => localStorage.removeItem('distortedLight.save.v1'));
+  await page.goto(`${BASE}?debug=1&testsave=1`);
+  await page.waitForFunction(() => window.__game?.state === 'menu' && document.querySelector('#menu.show .screen.start'), null, { timeout: 30000 });
+  await page.waitForTimeout(1200);
+  await page.keyboard.press('Enter'); // PRESS START: a new game in the test room, an autosave
+  await page.waitForFunction(() => window.__game.state === 'playing' && !window.__game.scenes.isLoading, null, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(300);
+  const auto = await page.evaluate(() => JSON.parse(localStorage.getItem('distortedLight.save.v1') || 'null'));
+  await page.evaluate(() => window.__game.player.teleport([0, 0, -10.2], 0)); // the corridor checkpoint
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('distortedLight.save.v1') || '{}').checkpoint === 'test_corridor', null, { timeout: 5000 }).catch(() => {});
+  const cp = await page.evaluate(() => JSON.parse(localStorage.getItem('distortedLight.save.v1') || 'null'));
+  await page.evaluate(() => window.__game.game.toTitle());
+  await page.waitForFunction(() => window.__game.menus.screen === 'start' && !window.__game.scenes.isLoading, null, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(1300);
+  const items = await page.evaluate(() => [...document.querySelectorAll('#menu .items button')].map((b) => b.dataset.action));
+  await page.keyboard.press('Enter'); // CONTINUE
+  await page.waitForFunction(() => window.__game.state === 'playing' && !window.__game.scenes.isLoading, null, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(300);
+  const back = await page.evaluate(() => {
+    const g = window.__game;
+    return { checkpoint: g.scenes.entry?.checkpoint, z: g.player.position.z, fired: g.triggers.hasFired('test_checkpoint_corridor'), objective: g.objectives.current };
+  });
+  check(
+    '?testsave: PRESS START autosaves the test room, the corridor checkpoint saves, QUIT TO TITLE offers CONTINUE, which restarts at the checkpoint',
+    auto?.scene === 'test_room' && !auto.checkpoint && cp?.checkpoint === 'test_corridor' && cp.spawn === 'corridor' && cp.fired?.includes('test_checkpoint_corridor') && items.join() === 'continue,new' && back.checkpoint === 'test_corridor' && Math.abs(back.z + 9.6) < 0.3 && back.fired && back.objective === 'test_look_around',
+    JSON.stringify({ auto, cp, items, back }),
+  );
+  await page.evaluate(() => localStorage.removeItem('distortedLight.save.v1'));
+  check('no console errors (testsave run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 // ---------------------------------------------------------------- part 5
 /** The UI at one window size: title, pause, settings, controls (glyphs + swap), captions with lift, NO SIGNAL. */
 async function uiShots(browser, w, h, suffix) {
@@ -1382,6 +1547,8 @@ async function noWebGL() {
       await quitToTitle(browser);
       await staleContinuations(browser);
       await throwingSystem(browser);
+      await cutscene(browser);
+      await testSaves(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {

@@ -39,14 +39,22 @@ const KEY = 'distortedLight.save.v1';
  *   so once / timer triggers before the checkpoint never replay).
  * - Only scenes listed in scenes.json "order" (the real game) are ever saved:
  *   test_room is not in it, so it is never a checkpoint. Data, not code.
+ *   (`?testsave` lets the start scene save too, to try the flow in the test room.)
  * - restore() (Continue, or "caught: restart at the last checkpoint") puts the
  *   flags back and goes to the scene, spawn and objective of the save.
  */
 export class SaveSystem implements System {
   private ctx!: GameContext;
+  /**
+   * `?testsave` (testing only): the start scene (the test room) saves too, so
+   * the autosave, a checkpoint, QUIT TO TITLE and CONTINUE can be tried before
+   * the story scenes exist. Without it the test room never touches the save.
+   */
+  testSaves = false;
 
   init(ctx: GameContext): void {
     this.ctx = ctx;
+    this.testSaves = typeof location !== 'undefined' && new URLSearchParams(location.search).has('testsave');
   }
 
   hasSave(): boolean {
@@ -68,7 +76,8 @@ export class SaveSystem implements System {
 
   /** True if this scene may be saved (it is part of the demo flow in scenes.json "order"). */
   canSave(scene: string): boolean {
-    return this.ctx.data.scenes.order.includes(scene);
+    const s = this.ctx.data.scenes;
+    return s.order.includes(scene) || (this.testSaves && scene === s.startScene);
   }
 
   write(point: SavePoint): boolean {

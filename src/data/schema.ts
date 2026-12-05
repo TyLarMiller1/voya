@@ -7,7 +7,8 @@ export type Bus = 'music' | 'voice' | 'sfx';
 
 // ---------- assets.json ----------
 export type TexturePattern = 'noise' | 'checker' | 'bricks' | 'planks' | 'solid' | 'water' | 'grime' | 'tiles' | 'static' | 'rust' | 'asphalt' | 'wallpaper';
-export type ModelShape = 'box' | 'plane' | 'cylinder' | 'humanoid' | 'tv' | 'door' | 'crate' | 'photo';
+/** 'humanoid': the suited figure; 'person': an ordinary person, no suit (Leah's stand-in). */
+export type ModelShape = 'box' | 'plane' | 'cylinder' | 'humanoid' | 'person' | 'tv' | 'door' | 'crate' | 'photo';
 
 export interface TexturePlaceholder { pattern: TexturePattern; size?: number; colors: string[] }
 export interface ModelPlaceholder { shape: ModelShape; size?: Vec3Tuple; height?: number; color?: string }
@@ -78,6 +79,11 @@ export interface DialogueLine {
 
 export interface DialogueSequence {
   scene: string;
+  /**
+   * A phone call: plays on the 'phone' channel with the phone panel up. With
+   * `ring`, the phone rings first (panel INCOMING, `sfx.phone.ring` every few
+   * seconds) until the player answers with Phone (F / Y); then the lines play.
+   */
   phoneCall?: { caller: string; ring?: boolean };
   lockInput?: boolean;
   lines: DialogueLine[];
@@ -241,10 +247,30 @@ export interface ObjectivesData {
 }
 
 // ---------- cutscenes.json ----------
+/*
+ * Engine-agnostic timeline data (the Unreal rebuild reads it into Level
+ * Sequencer; see CutsceneSystem's module comment for the behaviour).
+ *  - Ids are stable keys: a cutscene id, actor ids, line / sequence / asset /
+ *    objective / scene ids from the other JSON files.
+ *  - Times (`t`, `duration`) are seconds from the cutscene's start.
+ *  - Positions are metres in the scene's world frame (Three.js): right-handed,
+ *    +Y up, -Z is "forward" (Leah at yaw 0 looks down -Z), +X to her right at
+ *    yaw 0; the floor is y = 0. Unreal (cm, Z-up, X-forward, left-handed):
+ *    UE.X = -z * 100, UE.Y = x * 100, UE.Z = y * 100.
+ *  - A camera shot is keys, not a rig: `pos` (eye), `lookAt` (target point)
+ *    and `fov` (vertical degrees, 320x240 = 4:3; Unreal's CineCamera takes a
+ *    horizontal FOV: 2 * atan(tan(fov / 2) * 4 / 3)).
+ */
+/** One camera key: eye position, the point it looks at (metres, world frame above), vertical fov in degrees. */
 export interface CameraShot { pos: Vec3Tuple; lookAt: Vec3Tuple; fov?: number }
 
 export type CutsceneEvent =
-  | { t: number; do: 'camera'; mode: 'first' | 'third'; from?: CameraShot; to?: CameraShot; duration?: number; ease?: 'linear' | 'in' | 'out' | 'inOut' }
+  /**
+   * "third": hard cut to `from` through the cutscene camera (no `from`: start
+   * where the camera is); with `to` (any of pos / lookAt / fov) it eases there
+   * over `duration` s. "first": back to Leah's eyes.
+   */
+  | { t: number; do: 'camera'; mode: 'first' | 'third'; from?: CameraShot; to?: Partial<CameraShot>; duration?: number; ease?: 'linear' | 'in' | 'out' | 'inOut' }
   | { t: number; do: 'line'; id: string }
   | { t: number; do: 'sequence'; id: string }
   | { t: number; do: 'sound'; asset: string }
@@ -260,16 +286,25 @@ export type CutsceneEvent =
   | { t: number; do: 'card'; text: string; duration: number }
   | { t: number; do: 'actor'; id: string; action: 'show' | 'hide' | 'move' | 'pose'; pos?: Vec3Tuple; pose?: string }
   | { t: number; do: 'flag'; key: string; value: boolean | number }
+  /** Set the scene's objective (shown, and on Tab) from here on. */
+  | { t: number; do: 'objective'; id: string }
+  /** Emits the `custom` event, as a trigger's "emit" action does. */
   | { t: number; do: 'emit'; event: string; payload?: unknown }
+  /** Change scene (auto-save point). Must be the last event: nothing after it runs. */
   | { t: number; do: 'scene'; id: string; spawn?: string; fadeOut?: number; fadeIn?: number };
 
 /** Post parameters a cutscene may animate (see the "post" event). */
 export type PostParam = 'desaturate' | 'staticAmount' | 'tapeDamage' | 'grade' | 'vignette' | 'chromaBleed' | 'scanlines';
 
 export interface CutsceneDef {
+  /** Lock move and look for the whole cutscene (input lock owner `cutscene:<id>`). */
   lockInput: boolean;
+  /** Holding Interact ~1 s skips to the end state. */
   skippable: boolean;
   duration: number;
+  /** Actor ids its "actor" events use; the scene registers them (cutscenes.registerActor). */
+  actors?: string[];
+  /** Fired in time order (the file need not be sorted; equal times keep file order). */
   events: CutsceneEvent[];
 }
 
@@ -371,6 +406,10 @@ export interface UiText {
     phoneIncoming: string;
     phoneDialing: string;
     phoneConnected: string;
+    /** Cutscene skip hint; {key} is the Interact key or pad button, drawn in a key box. */
+    skipHold: string;
+    /** Beside the key box under a ringing phone (the Phone key / pad button). */
+    phoneAnswer: string;
   };
   /** The boot screen: LOADING, and the card shown when the game can't start (main.ts). */
   boot: {

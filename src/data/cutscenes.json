@@ -1,17 +1,24 @@
 {
   "cutscenes": {
-    "test_pan": {
+    "test_corridor": {
       "lockInput": true,
-      "skippable": false,
-      "duration": 6,
+      "skippable": true,
+      "duration": 12.8,
+      "actors": ["leah"],
       "events": [
-        { "t": 0, "do": "camera", "mode": "third", "from": { "pos": [4, 2, 4], "lookAt": [0, 1, 0], "fov": 55 }, "to": { "pos": [2, 1.6, 3], "lookAt": [0, 1, 0] }, "duration": 3, "ease": "inOut" },
-        { "t": 0.5, "do": "line", "id": "test_010_leah" },
-        { "t": 2, "do": "sound", "asset": "sfx.footstep.wood" },
-        { "t": 3, "do": "camera", "mode": "first" },
-        { "t": 4, "do": "post", "param": "desaturate", "to": 1, "duration": 1.5 },
-        { "t": 5.5, "do": "fade", "color": "#000000", "duration": 0, "to": 1 },
-        { "t": 6, "do": "emit", "event": "test_pan_done" }
+        { "t": 0, "do": "actor", "id": "leah", "action": "show" },
+        { "t": 0, "do": "camera", "mode": "third", "from": { "pos": [-0.3, 1.92, -9.1], "lookAt": [0.12, 1.32, -4.2], "fov": 46 }, "to": { "pos": [-0.26, 1.9, -8.95] }, "duration": 4.5, "ease": "linear" },
+        { "t": 0, "do": "sound", "asset": "sfx.cutscene.drone" },
+        { "t": 0, "do": "post", "param": "desaturate", "to": 0.5, "duration": 6 },
+        { "t": 0, "do": "post", "param": "vignette", "to": 1.35, "duration": 6 },
+        { "t": 4.5, "do": "camera", "mode": "third", "from": { "pos": [0.55, 1.72, -2.55], "lookAt": [0.38, 1.5, -7.6], "fov": 50 }, "to": { "pos": [0.42, 1.66, -3.25], "fov": 44 }, "duration": 6, "ease": "inOut" },
+        { "t": 4.5, "do": "sound", "asset": "sfx.static.crackle" },
+        { "t": 6.6, "do": "line", "id": "test_040_leah" },
+        { "t": 10.6, "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut" },
+        { "t": 10.6, "do": "post", "param": "desaturate", "to": 0, "duration": 2.2 },
+        { "t": 10.6, "do": "post", "param": "vignette", "to": 1, "duration": 2.2 },
+        { "t": 12.8, "do": "flag", "key": "test_corridor_seen", "value": true },
+        { "t": 12.8, "do": "objective", "id": "test_go_back" }
       ]
     }
   }

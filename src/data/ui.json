@@ -144,7 +144,9 @@
     "faultHint": "Details are in the browser console (F12)",
     "phoneIncoming": "INCOMING",
     "phoneDialing": "CALLING",
-    "phoneConnected": "CONNECTED"
+    "phoneConnected": "CONNECTED",
+    "skipHold": "HOLD {key} TO SKIP",
+    "phoneAnswer": "ANSWER"
   },
   "strip": [
     {

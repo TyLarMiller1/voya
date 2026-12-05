@@ -462,6 +462,9 @@ export function makePlaceholderModel(p: ModelPlaceholder): THREE.Object3D {
     case 'humanoid':
       buildSuitedFigure(b, root, vmat, p.height ?? 1.85, color);
       break;
+    case 'person':
+      buildPerson(root, p.height ?? 1.68, color);
+      break;
     case 'tv':
       buildTV(b, root, vmat, p.size ?? [0.4, 0.32, 0.32], color);
       break;
@@ -886,6 +889,84 @@ function clothTexture(): THREE.DataTexture {
     clothTex.needsUpdate = true;
   }
   return clothTex;
+}
+
+/**
+ * An ordinary person, no suit: Leah's stand-in for third-person shots. A
+ * knee-length wool coat buttoned against the cold, a rust scarf (the one warm
+ * colour on her), dark jeans, worn boots, shoulder-length dark hair, a pale
+ * face and bare hands: everything the suited figure is not. Faces +z, feet at
+ * y = 0. Three parts so a cutscene can give her life (ActorOptions.idle):
+ *   "legs" (static), "body" (pivot at the hips: coat, arms, scarf), and
+ *   "head" (a child of body, pivot at the neck). About 600 triangles, 3 draws.
+ */
+function buildPerson(root: THREE.Group, height: number, coatHex: string): void {
+  const s = height / 1.68;
+  const cloth = createPS1Material({ color: '#ffffff', vertexColors: true, map: clothTexture() });
+  const skinMat = createPS1Material({ color: '#ffffff', vertexColors: true });
+  const coat = shade(coatHex, 1);
+  const coatDark = shade(coatHex, 0.72);
+  const denim = new THREE.Color('#1c2129');
+  const boot = new THREE.Color('#141110');
+  const scarf = new THREE.Color('#6a3424');
+  const skin = new THREE.Color('#9a8070');
+  const hair = new THREE.Color('#17120f');
+  const hip = 0.92 * s;
+  const cyl = (rt: number, rb: number, h: number, seg = 7) => new THREE.CylinderGeometry(rt, rb, h, seg);
+
+  // legs: jeans from under the coat hem down to scuffed boots, weight on the left foot
+  const legs = new Builder();
+  for (const [x, lean] of [[-0.09, 0.02], [0.095, -0.05]] as const) {
+    legs.add(cyl(0.068 * s, 0.056 * s, 0.6 * s, 6), denim, x * s, 0.4 * s, 0, lean);
+    legs.box(0.11 * s, 0.1 * s, 0.25 * s, x * s, 0.05 * s, 0.035 * s, boot).tintFaces(1.3, 0.85);
+  }
+  const legMesh = legs.build(cloth, hip, 0.5);
+  legMesh.name = 'legs';
+  root.add(legMesh);
+
+  // body: pivot at the hips so a breath and a shift of weight move everything above them
+  const body = new THREE.Group();
+  body.name = 'body';
+  body.position.y = hip;
+  root.add(body);
+  const up = new Builder();
+  // coat: a tapered wool tube, flattened front to back, flaring a little to the hem
+  up.add(cyl(0.2 * s, 0.25 * s, 0.62 * s, 8), coat, 0, 0.1 * s, 0, 0, 0, 0, 1, 1, 0.72);
+  up.add(cyl(0.25 * s, 0.27 * s, 0.32 * s, 8), coatDark, 0, -0.36 * s, 0, 0, 0, 0, 1, 1, 0.74);
+  // shoulders (a touch round: she is tired), lapels and a belt pulled tight
+  up.add(cyl(0.12 * s, 0.205 * s, 0.12 * s, 8), coat, 0, 0.46 * s, -0.01 * s, 0.08, 0, 0, 1, 1, 0.72);
+  up.box(0.05 * s, 0.32 * s, 0.02 * s, -0.06 * s, 0.24 * s, 0.14 * s, coatDark, 0, 0, 0.18);
+  up.box(0.05 * s, 0.32 * s, 0.02 * s, 0.06 * s, 0.24 * s, 0.14 * s, coatDark, 0, 0, -0.18);
+  up.add(cyl(0.215 * s, 0.215 * s, 0.045 * s, 8), coatDark, 0, -0.04 * s, 0, 0, 0, 0, 1, 1, 0.74);
+  // scarf wound twice at the throat, one tail down the front
+  up.add(cyl(0.085 * s, 0.11 * s, 0.1 * s, 7), scarf, 0, 0.55 * s, 0, 0, 0, 0, 1, 1, 0.9);
+  up.box(0.07 * s, 0.26 * s, 0.025 * s, 0.05 * s, 0.38 * s, 0.155 * s, shade('#6a3424', 0.8), 0.08, 0, -0.05);
+  // arms hang close, hands half in the coat pockets' shadow
+  for (const sx of [-1, 1]) {
+    up.add(cyl(0.058 * s, 0.05 * s, 0.56 * s, 6), coat, sx * 0.215 * s, 0.2 * s, 0.01 * s, 0.05, 0, sx * 0.07);
+    up.box(0.07 * s, 0.09 * s, 0.05 * s, sx * 0.235 * s, -0.11 * s, 0.03 * s, skin);
+  }
+  const upper = up.build(cloth, 0.6 * s, 0.75);
+  upper.name = 'torso';
+  body.add(upper);
+
+  // head on a neck pivot, slightly bowed
+  const head = new THREE.Group();
+  head.name = 'head';
+  head.position.set(0, 0.62 * s, 0);
+  head.rotation.x = 0.12;
+  body.add(head);
+  const hb = new Builder();
+  hb.add(cyl(0.045 * s, 0.05 * s, 0.08 * s, 6), skin, 0, 0.03 * s, 0);
+  hb.add(new THREE.IcosahedronGeometry(0.1 * s, 0), skin, 0, 0.15 * s, 0.01 * s, 0, 0, 0, 0.88, 1.12, 0.95);
+  // hair: a cap over the crown and down the back to the shoulders, a fringe to one side
+  hb.add(new THREE.IcosahedronGeometry(0.108 * s, 0), hair, 0, 0.17 * s, -0.012 * s, 0, 0, 0, 0.95, 1.05, 1);
+  hb.add(cyl(0.095 * s, 0.115 * s, 0.2 * s, 7), hair, 0, 0.085 * s, -0.035 * s, 0.12, 0, 0, 1, 1, 0.62);
+  hb.box(0.09 * s, 0.05 * s, 0.03 * s, -0.03 * s, 0.215 * s, 0.075 * s, hair, 0, 0, 0.3);
+  // tired eyes: two dark smudges, nothing more at 320x240
+  for (const sx of [-1, 1]) hb.box(0.035 * s, 0.014 * s, 0.01 * s, sx * 0.036 * s, 0.155 * s, 0.093 * s, '#3a2a24');
+  const headMesh = hb.build(skinMat, 1, 1);
+  head.add(headMesh);
 }
 
 /** Portable CRT: housing, tapered back, bezel, buttons, bent rabbit ears. Faces +z. */
