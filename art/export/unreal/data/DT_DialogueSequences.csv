@@ -1,0 +1,5 @@
+Name,Scene,PhoneCaller,PhoneRing,LockInput,Lines
+test_hello,test_room,,False,False,"(""test_010_leah"",""test_020_sound"")"
+test_examine_photo,test_room,,False,False,"(""test_030_leah"")"
+test_corridor_lines,test_room,,False,False,"(""test_040_leah"")"
+test_call,test_room,peter,True,False,"(""test_050_peter"",""test_060_leah"",""test_070_peter"")"

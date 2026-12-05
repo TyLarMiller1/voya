@@ -70,6 +70,10 @@ const _q = new THREE.Quaternion();
 const _m4 = new THREE.Matrix4();
 /** This scene's share of the screen static (Renderer.setStatic owner). */
 const STATIC_OWNER = 'test_room.figure';
+/** The cutscene rim (updateCineRim): offset from Leah, reach, power. */
+const RIM_OFFSET = [0.35, 2.25, -0.7] as const;
+const RIM_REACH = 1.9;
+const RIM_POWER = 24;
 
 // ---- tiny value noise for baked grime (load time only) ----
 function hash3(x: number, y: number, z: number): number {
@@ -1578,13 +1582,62 @@ export default class TestRoom extends BaseScene {
 
     // gameplay zones live in scenes.json as box triggers; the scene only listens
     this.offs.push(
-      ctx.events.on('custom', ({ event }) => {
+      ctx.events.on('custom', ({ event, payload }) => {
         if (event === 'test_room.silence') this.startSilence();
         else if (event === 'test_room.static_caption') this.staticSwell(ctx);
         else if (event === 'test_room.corridor') this.setCorridor(ctx, true);
         else if (event === 'test_room.corridor_exit') this.setCorridor(ctx, false);
+        else if (event === 'test_room.cine_rim') this.cineRimOn = true;
+        else if (event === 'test_room.cine_mark') this.toMark(ctx, payload);
+        else if (event === 'test_room.cine_rim_off') this.cineRimOn = false;
       }),
     );
+  }
+
+  /**
+   * Cutscene rim light (cutscenes.json emits `test_room.cine_rim` / `test_room.cine_rim_off`).
+   * For the over-the-shoulder shot the window's light, which cannot be seen from the
+   * corridor, is borrowed as a cheat of the tube's: a cold key above and ahead of
+   * Leah on the tube's side, short reach, flickering with the tube, so her head and
+   * shoulder edge separate from the corridor. It snaps on with the cut and fades
+   * out over ~1.2 s on the glide back, then the window light goes home (four lights,
+   * always). Scene-owned: a scene exit drops it with the scene.
+   */
+  private cineRimOn = false;
+  private cineRim = 0;
+  private readonly windowHome = new THREE.Vector3(-3.8, 2.1, 3.3);
+  private readonly windowColor = new THREE.Color('#5c93a6');
+  private readonly rimColor = new THREE.Color('#a8d8cc');
+
+  /**
+   * A cutscene's opening emit puts Leah on her mark (payload `{ pos, yaw }` from
+   * cutscenes.json) before the "show" that places her body where she stands: the
+   * shots are framed for that mark, and the glide back ends on the same spot, so
+   * body, shots and first person agree. Hidden behind the first shot's cut.
+   */
+  private toMark(ctx: GameContext, payload: unknown): void {
+    const m = payload as { pos?: unknown; yaw?: unknown } | undefined;
+    const pos = m?.pos;
+    if (!Array.isArray(pos) || pos.length !== 3 || !pos.every((v) => typeof v === 'number')) return;
+    ctx.player.teleport([pos[0], pos[1], pos[2]], typeof m?.yaw === 'number' ? m.yaw : 0);
+  }
+
+  private updateCineRim(dt: number, tubeLevel: number): void {
+    if (this.cineRimOn) this.cineRim = 1;
+    else if (this.cineRim > 0) this.cineRim = Math.max(0, this.cineRim - dt / 1.2);
+    const l = this.windowLight;
+    if (this.cineRim > 0 && this.leah) {
+      // ahead of her, up, on the tube's side of the corridor (toward the centre line)
+      const at = this.leah.position;
+      l.position.set(at.x + RIM_OFFSET[0], RIM_OFFSET[1], at.z + RIM_OFFSET[2]);
+      l.color.copy(this.rimColor);
+      l.distance = RIM_REACH;
+      l.intensity = RIM_POWER * tubeLevel * this.cineRim;
+    } else if (l.distance !== 7) {
+      l.position.copy(this.windowHome);
+      l.color.copy(this.windowColor);
+      l.distance = 7;
+    }
   }
 
   /** Silence is a tool: the first time Leah reaches the boarded door, the whole building stops for four seconds. */
@@ -1919,6 +1972,7 @@ export default class TestRoom extends BaseScene {
     this.tube.intensity = 9 * lv;
     this.tubeMat.emissiveIntensity = 0.15 + 0.85 * lv;
     this.tubeGlowMat.opacity = this.tubeGlow * lv;
+    this.updateCineRim(dt, lv);
 
     // the door: every 25-50 s something passes outside, and the light under the door
     // and through the glass dims for a couple of seconds (a slow dim, never a flash)
@@ -1934,8 +1988,14 @@ export default class TestRoom extends BaseScene {
 
     // 4. red lamp: slow emergency pulse; fuse-box LED blinks
     const pulse = 0.72 + 0.28 * Math.sin(t * 2.4);
-    this.red.intensity = 6 * pulse;
-    this.redMat.emissiveIntensity = 0.6 + 0.4 * pulse;
+    // the figure browns the lamp out as Leah closes on it: inside ~3 m the end wall's red
+    // wash (seen past its neck and shoulders) sinks, so it never reads as red on the
+    // silhouette; from farther off the barricaded door glows as before
+    const fx = ctx.player.position.x - this.figurePos.x;
+    const fz = ctx.player.position.z - this.figurePos.z;
+    const redNear = 1 - 0.8 * smoothstep(3.2, 1.7, Math.sqrt(fx * fx + fz * fz));
+    this.red.intensity = 6 * pulse * redNear;
+    this.redMat.emissiveIntensity = (0.6 + 0.4 * pulse) * (0.5 + 0.5 * redNear);
     this.ledMat.emissiveIntensity = t % 1.6 < 0.12 ? (calm ? 0.5 : 1.2) : 0.15;
     this.redHaloMat.opacity = 0.36 * (0.55 + 0.45 * pulse);
 

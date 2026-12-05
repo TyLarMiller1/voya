@@ -1,0 +1,24 @@
+[
+  {
+    "Name": "test_room__default",
+    "Scene": "test_room",
+    "Spawn": "default",
+    "Location": {
+      "X": -300,
+      "Y": 0,
+      "Z": 0
+    },
+    "Yaw": 0
+  },
+  {
+    "Name": "test_room__corridor",
+    "Scene": "test_room",
+    "Spawn": "corridor",
+    "Location": {
+      "X": 960,
+      "Y": 0,
+      "Z": 0
+    },
+    "Yaw": 180
+  }
+]

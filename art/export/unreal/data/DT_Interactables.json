@@ -1,0 +1,32 @@
+[
+  {
+    "Name": "test_room__test_photo",
+    "Scene": "test_room",
+    "Id": "test_photo",
+    "Location": {
+      "X": 260,
+      "Y": -350,
+      "Z": 85
+    },
+    "RadiusCm": 35,
+    "Prompt": "Examine",
+    "Examine": "test_examine_photo",
+    "Condition": "",
+    "Actions": "[]"
+  },
+  {
+    "Name": "test_room__test_door",
+    "Scene": "test_room",
+    "Id": "test_door",
+    "Location": {
+      "X": -150,
+      "Y": 495,
+      "Z": 100
+    },
+    "RadiusCm": 60,
+    "Prompt": "Locked",
+    "Examine": "",
+    "Condition": "",
+    "Actions": "[]"
+  }
+]

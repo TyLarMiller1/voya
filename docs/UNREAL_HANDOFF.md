@@ -1,0 +1,133 @@
+# Unreal Engine 5 handoff
+
+The browser demo is the playable prototype and the content source of truth. This page maps
+each part of it to the Unreal feature that replaces it. Each system's module comment holds
+its full behaviour; this is the index.
+
+## Coordinates and units
+
+| | three.js demo (`src/data`, runtime) | Blender source (`art/`) | Unreal |
+| --- | --- | --- | --- |
+| Units | metres | metres | centimetres |
+| Up | +Y | +Z | +Z |
+| Forward | -Z (Leah at yaw 0) | -Y (characters face -Y) | +X (actors), +Y (skeletal meshes, as the Mannequin) |
+| Right | +X | +X (character's left is +X) | +Y |
+| Handedness | right | right | left |
+| Yaw | degrees, positive turns left | | degrees, positive turns right |
+
+Data conversion (`tools/export-unreal/convert.mjs`, the one place it lives):
+
+```
+UE.X = -z * 100     UE.Y = x * 100     UE.Z = y * 100      (determinant -1: handedness flip)
+UE yaw = -yaw
+box size (sx, sy, sz) m  ->  BoxExtent (sz, sx, sy) * 50 cm   (half size)
+vertical fov v (4:3)     ->  horizontal fov 2 * atan(tan(v / 2) * 4 / 3)
+```
+
+Characters: the FBX keeps Blender's frame (written Z up / -Y forward, unit scale applied, so
+the file is in cm). With *Convert Scene* on and *Force Front XAxis* off, Unreal imports the
+character facing +Y, the way the UE5 Mannequin faces, so a Mannequin-based Character
+Blueprint uses the mesh with its usual -90 degree yaw on the mesh component.
+
+## Content data -> DataTables
+
+`npm run export:unreal` writes `art/export/unreal/data/DT_*.json` (DataTable JSON import:
+an array of rows, `Name` = row name) and the same tables as CSV (structs in Unreal text
+format). Ids are the row names and stay stable; times are seconds; positions are converted.
+Create one row struct per table with these fields (types: `FString`, `int32`, `float`,
+`bool`, `FVector`, `FRotator`, `TArray<FString>`; JSON-in-a-string fields hold
+conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Location`/`Yaw`):
+
+| Table | Row name | Fields |
+| --- | --- | --- |
+| `DT_Dialogue` | line id (`1_3_010_peter`) | Sequence, Order, Type, Speaker, SpeakerName, Text, Direction, Delivery, Voice (`S_<line id>`), Sound, Delay, Duration, WaitTrigger, WaitEvent, WaitFlag, WaitTimeout, Condition, Choices |
+| `DT_DialogueSequences` | sequence id | Scene, PhoneCaller, PhoneRing, LockInput, Lines (line ids in order) |
+| `DT_Captions` | caption id | Text, Seconds, Priority (`threat` > `info` > `ambience`), OncePerScene |
+| `DT_Objectives` | objective id | Text, DisplaySeconds |
+| `DT_Scenes` | scene id | Title, Order (-1 = not in the demo flow), Next, Objective, FadeIn, FadeOut, FogColor, FogStartCm, FogEndCm, Background, SuitOn, SuitStrength, IsStartScene, IsTitleBackdrop |
+| `DT_Spawns` | `<scene>__<spawn>` | Scene, Spawn, Location, Yaw |
+| `DT_Triggers` | `<scene>__<trigger>` | Scene, Id, Shape (`box`/`timer`), Location, BoxExtent, After, Once, Condition, Actions, OnExit |
+| `DT_Interactables` | `<scene>__<id>` | Scene, Id, Location, RadiusCm, Prompt, Examine, Condition, Actions |
+| `DT_Cutscenes` | cutscene id | Duration, LockInput, Skippable, Actors |
+| `DT_CutsceneEvents` | `<cutscene>_<nnn>` (time order) | Cutscene, Time, Do, Mode, Id, Asset, Action, Param, Key, Event, Text, Color, Value, Duration, Ease, HasFrom, From, HasTo, To, Location, Pose, Spawn, Payload |
+
+`From`/`To` (camera keys) are a struct `{ Location: FVector, Rotation: FRotator, LookAt: FVector, FovH: float, FovV: float }`;
+a partial `to` is filled from `from`. Dialogue text is checked word for word against
+`script.md` in the demo (`checkScript`); keep the DataTable as the imported copy, never edit it in Unreal.
+
+## Systems -> Unreal features
+
+| Demo system (module) | Unreal | Behaviour to keep |
+| --- | --- | --- |
+| Loop, PauseController (`src/core`) | GameInstance subsystem + `SetGamePaused`; *Pause when in background* | Gameplay runs on game time only: pause, a hidden window or a lost device freeze everything; no wall-clock timers in gameplay. |
+| Input (`core/Input`, Settings key data) | Enhanced Input: one Input Mapping Context, actions `Move Look Run Crouch Interact Phone Suit Pause Objective` | Owner-keyed locks (`dialogue:main`, `cutscene:<id>`): input free only when no owner holds it. Rebinding swaps on conflict; pad buttons remappable; southpaw swaps sticks; right stick at the rim ramps to ~180 deg/s in 0.3 s. |
+| PlayerController (`player/`) | Character + CharacterMovement, camera on the head | Walk 1.25 m/s, run 3.40, crouch 0.85; stamina, head bob (3.6 cm / 1 deg walk), breath following stamina (attack 2.2/s, release 0.25/s). |
+| SceneManager, BaseScene (`core/`) | One level per scene id, Level Streaming; GameMode per scene | Queued/deferred scene change, fades (out 0.6 s, in 0.8 s unless the scene says otherwise), autosave on entry, scene-scoped state reset on exit. |
+| Triggers (`core/Triggers`) | Trigger Box volumes (`DT_Triggers`: Location, BoxExtent) + a timer manager | Fires on the player's chest point; `once`; `if` conditions on flags; `onExit`; actions run in order, `scene` last. |
+| Flags, SaveSystem (`core/Flags`, `save/`) | SaveGame object (SaveData v2: scene, spawn, objective, flags, fired trigger ids) | Saves only scenes in the demo order; checkpoint restores re-mark fired triggers. |
+| DialogueSystem (`dialogue/`) | Dialogue subsystem reading `DT_Dialogue` / `DT_DialogueSequences`; voice `S_<line id>` | Two channels, `main` and `phone` (a call goes on while Leah examines); a new play preempts its channel; `waitFor` trigger/event/flag; `lockInput`. Phone lines through the phone filter (Submix effect). |
+| Captions + subtitles (`ui/Hud`, `captionStack`) | UMG subtitle widget fed by the dialogue subsystem and by Sound Cue captions from `DT_Captions` | Subtitles always on; caption priority threat > info > ambience, at most 2 sfx captions, 1 beside a line, 1 ambience; never rise into the view (low band near a figure). |
+| ObjectiveSystem (`objectives/`) | Objective subsystem + `DT_Objectives` | Scene-scoped: leaving clears it; the next scene's objective on entry. |
+| InteractionSystem (`interaction/`) | Line trace from the camera + an interface on interactables (`DT_Interactables`) | View cone dot > 0.97, within 2 m, nothing solid between (trace stops `radius` short); prompt shows the bound key/button. |
+| CutsceneSystem (`cutscenes/`) | Level Sequencer (map in the module comment) | Camera "third" = CineCamera keys (`From` at t, `To` at t + duration, ease as the curve); "first" = blend back to the player camera over `duration`; skip = jump to the end state; input lock owned by the cutscene. Scene `emit` events become Sequencer event tracks (e.g. `test_room.cine_mark` puts Leah on her mark, `test_room.cine_rim` turns on the shot's rim light). |
+| Stealth / chase (stubs) | AI Perception + Behavior Tree (Phase 4+) | |
+| MenuSystem, Hud (`menus/`, `ui/`) | UMG; copy from `ui.json` (export it as a String Table) | Every card shares the grain and scanlines (render the UI before the post pass or add the grain in UMG). |
+| Settings | GameUserSettings subclass | Ranges/enums sanitised on load; `reduceFlashing` honoured by anything that flickers. |
+
+## PS1 look
+
+- **Render target:** render the scene at 320x240 (a Scene Capture to a 320x240 render target,
+  or *r.ScreenPercentage* with a fixed 320x240 output) and upscale with nearest filtering. No TAA/FXAA
+  (*r.AntiAliasingMethod 0*), no bloom, no motion blur, no lens effects, no Lumen GI on dynamic lights
+  (Gouraud vertex lighting is the look: lights on the PS1 materials use per-vertex shading, see below).
+- **Vertex snap material function** (`MF_PS1VertexSnap`, World Position Offset, from
+  `rendering/ps1Material.ts`): transform to clip space, `ndc = round(ndc * SnapRes) / SnapRes` with
+  `SnapRes = (160, 120)` (whole 320x240 pixels), scaled by `Jitter` (0..1, the PS1 strength setting),
+  back to world; offset = snapped - original.
+- **Affine texture warp:** pass `UV * w` and `w` through custom UVs/vertex interpolators and divide per
+  pixel, blended toward perspective-correct with `k = w ^ (Affine * 0.8)` (pure affine at 1).
+- **Per-vertex lighting:** compute the few point/spot lights in the vertex shader (Custom node or
+  vertex interpolator; the demo uses three's falloff with decay 1.6 and a hard `distance` cutoff), or
+  bake to vertex colour for static props. Nearest texture filtering, no mips, 64-256 px textures.
+- **Post-process material** (`PP_PS1`, from `rendering/postShader.ts`), two stages in one material or two:
+  1. *PS1 GPU:* gamma/brightness, split-tone grade (shadow tint linear (0.006, 0.028, 0.068), `Grade`), `Desaturate`,
+     Bayer 4x4 ordered dither into 15-bit colour (5 bits per channel).
+  2. *VHS + CRT:* tape wobble, line jitter, head-switching noise in the bottom rows, a tracking band
+     (`TapeDamage`), horizontal `ChromaBleed`, chroma noise, luma grain at 24 Hz, `Scanlines`,
+     `Vignette`, then the suit `Static` (analogue snow, tearing, sync roll) and the fade.
+  Scalar parameters with the same names as cutscenes.json `post` params (`desaturate staticAmount
+  tapeDamage grade vignette chromaBleed scanlines`) so Sequencer drives them directly; `Static` is a
+  sum of owners (each figure adds its share by distance).
+- **Distance fog:** Exponential Height Fog off; use linear fog in the material (scene fog colour and
+  near/far from `DT_Scenes` FogStartCm/FogEndCm) so the far end of a corridor is a void.
+
+## Audio
+
+| Demo | Unreal |
+| --- | --- |
+| Buses `music`, `voice`, `sfx` -> master (`AudioSystem`) | Sound Classes `Music`, `Voice`, `SFX` under `Master`; Submixes of the same names |
+| Speech duck: effects bus -7 dB (`VOICE_DUCK_DB`), attack 0.08 s, release 0.4 s, two lines back to back never release in between | Sound Class Mix (or Submix sidechain) pushed by the dialogue subsystem while a line plays |
+| Body sounds soft clip (`STEP_KNEE_DB` -11.5 / `STEP_CEIL_DB` -8.5) | A Submix `Body` with a soft-knee Dynamics Processor; footsteps, breath, threat static route there |
+| Gameplay ceiling (-11 knee / -8 dBFS) on effects + reverb return | Dynamics Processor on the `SFX` submix |
+| Jump scares bypass the ceiling (`{ scare: true }`), limiter -3 dBFS, safety -1 dBFS | A `Scare` submix straight to master; a master limiter |
+| Room reverb presets `room`, `corridor`, outdoors (`setReverb`) | Audio Volumes with Reverb Effects / Submix reverb per space |
+| 3D sounds: refDistance 1.5 m, rolloff 1 | Sound Attenuation (inner radius 150 cm, natural falloff) |
+| Phone filter | Submix `Phone` with band-pass EQ and a little distortion |
+| Voice files `public/assets/audio/voice/<line id>` | `SW_<line id>` waves, 48 kHz sources; `S_<line id>` cues |
+
+## Assets
+
+- **Characters** (`art/build_*.py` -> `art/export/unreal/SK_<Name>.fbx`): FBX 7.4, unit scale
+  applied (cm), Z up / -Y forward, no leaf bones, deform bones only (UE Mannequin bone names). The
+  idle is exported as one take named exactly `A_<Name>_Idle` (`A_SuitedFigure_Idle`, `A_Leah_Idle`).
+  Import: Skeletal Mesh, Import Animations, Uniform Scale 1.0, Convert Scene on, Force Front XAxis
+  off, Use T0 As Reference Pose off, Normals *Import Normals*, Vertex Color *Replace* (baked AO),
+  Material *Do Not Create*. Retarget with an IK Rig (chains in `art/README.md`).
+- **Textures** (`art/textures/T_<Name>_D.png`, 256 px): Filter Nearest, No Mipmaps, compression
+  UserInterface2D, sRGB on. Material: BaseColor = texture x vertex colour.
+- **Static props:** `SM_`, pivot at the base centre, `UCX_` collision matching the visible mesh
+  (never an invisible wall).
+- **Test room:** `src/scenes/testRoom.ts` and the `test_*` data rows are a systems test bed, not
+  game content; its runtime-built props are not carried over.
+- The demo's prelit vertex attribute `_ps1baked` (the suited figure's screen glow and rim) is
+  web-only: in Unreal light the figure with the screen's emissive and a small local light.

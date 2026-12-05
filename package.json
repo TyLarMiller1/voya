@@ -10,7 +10,8 @@
     "preview": "vite preview --port 4173 --strictPort",
     "smoke": "node scripts/smoke.cjs",
     "check": "npm run build && npm test && npm run smoke",
-    "test": "vitest run"
+    "test": "vitest run",
+    "export:unreal": "node tools/export-unreal/index.mjs"
   },
   "dependencies": {
     "three": "0.187.0"

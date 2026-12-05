@@ -125,7 +125,7 @@ describe('checkData', () => {
     ];
     d.subtitles.captions['sfx.drip'] = { text: '[Water drips]', seconds: 2, priority: 'loud' as never, colour: 'red' } as never;
     (d.objectives.objectives.test_done as Record<string, unknown>).hint = 'x';
-    (d.cutscenes.cutscenes.test_corridor.events[7] as Record<string, unknown>).line = 'x';
+    (d.cutscenes.cutscenes.test_corridor.events.find((e) => e.do === 'line') as Record<string, unknown>).line = 'x';
     (d.links!.steam as Record<string, unknown>).href = 'x';
     const errors = checkData(d, sceneModuleFiles()).errors.join('\n');
     expect(errors).toMatch(/line test_010_leah: unknown key "waitfor" \(did you mean "waitFor"\?\)/);

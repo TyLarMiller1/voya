@@ -1,0 +1,3 @@
+Name,Scene,Spawn,Location,Yaw
+test_room__default,test_room,default,"(X=-300,Y=0,Z=0)",0
+test_room__corridor,test_room,corridor,"(X=960,Y=0,Z=0)",180

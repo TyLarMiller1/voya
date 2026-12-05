@@ -178,6 +178,16 @@ def build_body(b):
     tw = lambda p: {'spine_03': smooth(1.16, 1.30, p.z), 'spine_02': 1 - smooth(1.16, 1.30, p.z)}
     front_end = [(0.040, -0.098, 1.372), (0.055, -0.118, 1.310), (0.064, -0.124, 1.230), (0.070, -0.112, 1.150), (0.072, -0.106, 1.085)]
     b.ribbon(front_end, [(0.1, -1, 0.15)] * 5, 0.095, 0.022, tw, R_SCARF_TAIL, smooth=True)
+    # the knot at her throat where the front end comes through the loop: a fat,
+    # lumpy bunch of knit under the chin, the brightest warm thing on her
+    kw = lambda p: {'spine_03': 0.6, 'neck_01': 0.4}
+    knot = [((0.022, -0.090, 1.418), 0.020, 0.012, 0.012), ((0.026, -0.112, 1.402), 0.044, 0.030, 0.026),
+            ((0.030, -0.120, 1.378), 0.050, 0.034, 0.030), ((0.034, -0.118, 1.352), 0.042, 0.030, 0.028),
+            ((0.038, -0.108, 1.330), 0.022, 0.016, 0.016)]
+    kr = []
+    for i, (c, ra, rf, rb) in enumerate(knot):
+        kr.append(Ring(c, prof(8, ra, rf, rb, 2.0, scarf_mod(i + 3)), kw, ck.X, FRONT))
+    b.loft(kr, (192, 8, 256, 40), cap_start=True, cap_end=True)
     back_end = [(-0.035, 0.100, 1.372), (-0.045, 0.112, 1.300), (-0.050, 0.106, 1.215), (-0.052, 0.100, 1.160)]
     b.ribbon(back_end, [(-0.1, 1, 0.1)] * 4, 0.088, 0.02, tw, (192, 64, 224, 128), smooth=True)
 
@@ -222,7 +232,7 @@ def build_body(b):
            R_HEAD, cap_end=True, cap_point=Vector((0, HY + 0.02, 1.688)), v_list=[head_v(h[0]) for h in head], cap_rect=(128, 244, 256, 256))
     # ears, mostly under the hair
     m0 = b.mark()
-    b.box((0.069, HY + 0.008, 1.562), (0.014, 0.026, 0.046), head_w, (82, 150, 94, 158), smooth=True)
+    b.box((0.064, HY + 0.010, 1.562), (0.011, 0.022, 0.040), head_w, (82, 150, 94, 158), smooth=True)
     b.mirror_from(*m0)
     # the ponytail: gathered low at the back of the head, a band, hanging onto the scarf
     tail = [
@@ -351,14 +361,14 @@ def paint(path):
 
     # scarf: rust wool knit, ribs, fuzz; the folds of the wrap darker; the inside dark
     for r in (R_SCARF, R_SCARF_TAIL):
-        P.fill(r, '#6c3624')
+        P.fill(r, '#a4441e')
         reg = P.region(r)
         h, w = reg.shape[:2]
         for x in range(w):
             if x % 3 == 0:
                 P.vline(r, x, 0.88)
             elif x % 3 == 1:
-                P.vline(r, x, 1.04)
+                P.vline(r, x, 1.12)
         P.noise(r, 6, 0.12)
         P.speckle(r, 0.3, 0.22)
     for v in (0.16, 0.34, 0.5, 0.66):
@@ -401,7 +411,7 @@ def paint(path):
     reg[sheen] *= 1.35
     # a few loose strands across the temples
     for sx in (-1, 1):
-        for k in range(3):
+        for k in range(1):
             x = int(Wh * (0.5 + sx * (0.15 + 0.012 * k)))
             P.rect_set(R_HEAD, x, int(zv(1.575) * Hh) - k * 2, x + 1, int(zv(1.62) * Hh), '#3a2a20')
     # face: features at the front (j 5/7 at u 0.5 -/+ 0.083 are the eyes)
@@ -414,7 +424,7 @@ def paint(path):
         x0 = px(0.5 + sx * 0.05)
         x1 = px(0.5 + sx * 0.125)
         a, b2 = sorted((x0, x1))
-        P.rect_set(R_HEAD, a, py(1.592), b2, py(1.592) + 2, '#3b2a20')
+        P.rect_set(R_HEAD, a, py(1.590), b2, py(1.590) + 3, '#2a1d16')
     # eyes: dark, lids heavy, the whites barely there; shadow under them (she has not slept)
     for sx in (-1, 1):
         cx = px(0.5 + sx * 0.083)
@@ -422,15 +432,18 @@ def paint(path):
         P.rect_set(R_HEAD, cx - 3, py(1.578), cx + 3, py(1.578) + 2, '#cbb9ab')
         P.rect_set(R_HEAD, cx - 1 + sx, py(1.578), cx + 1 + sx, py(1.578) + 2, '#2a201b')
         P.rect_set(R_HEAD, cx - 4, py(1.578) + 3, cx + 4, py(1.578) + 4, '#2e221c')  # upper lid line
-        P.blob(R_HEAD, cx, py(1.570), 5, 2.0, 0.82, soft=0.8)  # under-eye shadow
+        P.blob(R_HEAD, cx, py(1.578) + 1, 7, 4.0, 0.62, soft=0.7)  # the socket in shadow round the eye
+        P.rect_set(R_HEAD, cx - 1 + sx, py(1.578), cx + 1 + sx, py(1.578) + 2, '#1c1512')
+        P.blob(R_HEAD, cx, py(1.568), 5, 2.0, 0.8, soft=0.8)  # under-eye shadow
     # nose: a lit ridge, shadow on one side, nostrils
     P.rect_mul(R_HEAD, px(0.5), py(1.555), px(0.5) + 2, py(1.578), 1.1)
     P.rect_mul(R_HEAD, px(0.5) - 3, py(1.548), px(0.5) - 1, py(1.572), 0.88)
     P.rect_set(R_HEAD, px(0.5) - 3, py(1.546), px(0.5) - 1, py(1.546) + 1, '#6e5246')
     P.rect_set(R_HEAD, px(0.5) + 2, py(1.546), px(0.5) + 4, py(1.546) + 1, '#6e5246')
     # mouth: muted, set, no smile
-    P.rect_set(R_HEAD, px(0.5) - 6, py(1.524), px(0.5) + 6, py(1.524) + 1, '#6a4640')
-    P.rect_set(R_HEAD, px(0.5) - 5, py(1.520), px(0.5) + 5, py(1.524), '#8c625a')
+    P.rect_set(R_HEAD, px(0.5) - 5, py(1.519), px(0.5) + 5, py(1.524), '#8a5a52')
+    P.rect_set(R_HEAD, px(0.5) - 6, py(1.524), px(0.5) + 6, py(1.524) + 2, '#4a2e2a')
+    P.blob(R_HEAD, px(0.5), py(1.512), 5, 2, 0.85, soft=0.8)  # shadow under the lip
     # cheeks a little colder, jaw shadow, the neck under the chin darker
     for sx in (-1, 1):
         P.blob(R_HEAD, px(0.5 + sx * 0.12), py(1.545), 6, 5, 0.94, soft=0.9)
@@ -484,6 +497,7 @@ def paint(path):
 # ---------------------------------------------------------------------------
 
 A_POSE = 30.0
+ARM_IN = 3.5  # degrees further in than the authored arms: the sleeves touch the coat
 
 
 def idle_pose(t):
@@ -500,12 +514,16 @@ def idle_pose(t):
         ('clavicle_r', (0, 1, 0), 1.2 * br),
         ('clavicle_l', (0, 0, 1), -4.0),
         ('clavicle_r', (0, 0, 1), 4.0),
-        ('upperarm_l', (0, 1, 0), A_POSE + 0.6 * sw),
-        ('upperarm_r', (0, 1, 0), -A_POSE + 0.6 * sw),
-        ('upperarm_l', (1, 0, 0), 1.0),
-        ('upperarm_r', (1, 0, 0), 1.0),
-        ('lowerarm_l', (1, 0, 0), -4.0),
-        ('lowerarm_r', (1, 0, 0), -4.0),
+        # back from the A-pose rest to the arms hanging against the coat (a little
+        # past the authored pose, so the sleeves rest on her sides), the elbows soft
+        ('upperarm_l', (0, 1, 0), A_POSE + ARM_IN + 0.6 * sw),
+        ('upperarm_r', (0, 1, 0), -A_POSE - ARM_IN + 0.6 * sw),
+        ('upperarm_l', (1, 0, 0), 2.0),
+        ('upperarm_r', (1, 0, 0), 2.0),
+        ('lowerarm_l', (1, 0, 0), -11.0 - 0.8 * br),
+        ('lowerarm_r', (1, 0, 0), -11.0 - 0.8 * br),
+        ('lowerarm_l', (0, 0, 1), 8.0),
+        ('lowerarm_r', (0, 0, 1), -8.0),
         ('neck_01', (1, 0, 0), 5.0 + 0.4 * br),
         ('neck_01', (0, 1, 0), -0.4 * sw),
         ('head', (1, 0, 0), 2.5 + 1.2 * nod),
