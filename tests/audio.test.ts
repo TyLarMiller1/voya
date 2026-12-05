@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import type { GameContext } from '../src/core/Game';
-import { CINE_BED_SEC, CINE_DRONE_ATTACK, CINE_TONE_CREST, maxWindowRms, MURMUR_SEC, RING_BURST, SCARE_HOLD, SUIT_STATIC_SEC, synthBodyThump, synthFootstep, synthNamed, synthReverbIR, SYNTH_LEVELS } from '../src/audio/placeholderAudio';
+import { CINE_BED_SEC, CINE_DRONE_ATTACK, CINE_TONE_CREST, maxWindowRms, MURMUR_SEC, RING_BURST, SCARE_HOLD, SCARE_SEC, SUIT_STATIC_SEC, synthBodyThump, synthFootstep, synthNamed, synthReverbIR, SYNTH_LEVELS } from '../src/audio/placeholderAudio';
 
 /**
  * AudioSystem against a minimal fake WebAudio graph (node has no AudioContext):
@@ -25,8 +25,11 @@ class FakeParam {
     this.value = v;
     return this;
   }
-  setTargetAtTime(v: number) {
+  /** setTargetAtTime calls, in order: ['target', value, start time]. */
+  events: Array<[string, number, number]> = [];
+  setTargetAtTime(v: number, t = 0) {
     this.value = v;
+    this.events.push(['target', v, t]);
     return this;
   }
   cancelScheduledValues() {
@@ -113,7 +116,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const { AudioSystem, REVERB_PRESETS, stepLevel, stepClip, makeSafetyCurve, GAMEPLAY_MAKEUP_DB, SAFETY_CEIL_DB, SAFETY_KNEE_DB, VOICE_DUCK_DB, THREAT_DUCK_DB, STEP_DIP_DB, STEP_DIP_WET_SCALE, STEP_DIP_FAR, STEP_DIP_FULL, stepDipDb } = await import('../src/audio/AudioSystem');
+const { AudioSystem, REVERB_PRESETS, stepLevel, stepClip, makeSafetyCurve, GAMEPLAY_MAKEUP_DB, SAFETY_CEIL_DB, SAFETY_KNEE_DB, VOICE_DUCK_DB, THREAT_DUCK_DB, STEP_DIP_DB, STEP_DIP_WET_SCALE, STEP_DIP_FAR, STEP_DIP_FULL, stepDipDb, SCARE_DUCK_DB, SCARE_DUCK_HOLD, OCCLUSION_DB, OCCLUSION_LP_HZ, TITLE_BED_DB, waterStepGain, WATER_STEP_DB } = await import('../src/audio/AudioSystem');
 const { threatDb, threatGain, THREAT_CURVE } = await import('../src/audio/threatCurve');
 
 /** An AudioSystem wired to fakes; `unlock: false` leaves it as it boots (no AudioContext until a gesture). */
@@ -283,7 +286,7 @@ describe('placeholder synths (round 4 targets)', () => {
     }
     return out;
   };
-  it('concrete is a bright heel click + grit: <= 15 % of energy below 250 Hz, centroid >= 2x wood', () => {
+  it('concrete is a heel click + grit with a little heel weight (W-AUDIO4: 5-35 % of energy below 250 Hz), centroid >= 2x wood', () => {
     let cc = 0, cw = 0, lo = 0;
     for (const k of [1, 2, 3]) {
       const c = spectrum(synthFootstep('concrete', sr, k));
@@ -293,7 +296,8 @@ describe('placeholder synths (round 4 targets)', () => {
       cw += cen(w) / 3;
       lo += c.filter(([f]) => f < 250).reduce((a, [, p]) => a + p, 0) / c.reduce((a, [, p]) => a + p, 0) / 3;
     }
-    expect(lo).toBeLessThan(0.15);
+    expect(lo).toBeGreaterThan(0.05);
+    expect(lo).toBeLessThan(0.35);
     expect(cc).toBeGreaterThan(1200);
     expect(cc).toBeGreaterThan(2 * cw);
   });
@@ -354,7 +358,7 @@ describe('AudioSystem: gameplay headroom routing (round 6)', () => {
 
   it('a threat voice has its own copy of the body soft ceiling (threatIn -> clipper -> threatPost -> effects bus); a scare goes around the gameplay ceiling; others use their bus', () => {
     const { a } = rig();
-    const n = a as unknown as Routes & { threatIn: FakeNode; threatPost: FakeNode };
+    const n = a as unknown as Routes & { threatIn: FakeNode; threatPost: FakeNode; threatScare: FakeNode; threatWet: FakeNode; threatScareWet: FakeNode };
     a.play('sfx.hiss', { threat: true, noCaption: true });
     expect(voiceGain().outs).toContain(n.threatIn);
     expect(n.threatIn.outs).not.toContain(n.bodyDry);
@@ -362,10 +366,23 @@ describe('AudioSystem: gameplay headroom routing (round 6)', () => {
     const ws = (n.threatIn.outs[0] as FakeNode).outs[0] as FakeNode & { curve?: Float32Array };
     expect(ws.curve).toBeInstanceOf(Float32Array);
     expect((ws.outs[0] as FakeNode).outs).toContain(n.threatPost);
-    expect(n.threatPost.outs).toContain(n.busFade.sfx);
+    // then the scare duck (W-AUDIO4), then the effects bus
+    expect(n.threatPost.outs).toContain(n.threatScare);
+    expect(n.threatScare.outs).toContain(n.busFade.sfx);
+    expect(n.threatWet.outs).toContain(n.threatScareWet);
     a.play('sfx.boom', { scare: true, noCaption: true });
     expect(voiceGain().outs).toContain(n.scareVol);
     expect(n.scareVol.outs).toContain(n.master);
+    // a scare pulls the threats down SCARE_DUCK_DB at once and lets them back after SCARE_DUCK_HOLD
+    const target = (g: FakeNode) => (g.gain as unknown as { events: Array<[string, number, number]> }).events;
+    for (const g of [n.threatScare, n.threatScareWet]) {
+      const ev = target(g).filter((e) => e[0] === 'target');
+      expect(ev.length).toBe(2);
+      expect(20 * Math.log10(ev[0][1])).toBeCloseTo(SCARE_DUCK_DB, 3);
+      expect(ev[1][1]).toBe(1);
+      expect(ev[1][2] - ev[0][2]).toBeCloseTo(SCARE_DUCK_HOLD, 3);
+    }
+    expect(SCARE_DUCK_DB).toBeLessThanOrEqual(-6);
     a.play('sfx.drip', { noCaption: true });
     expect(voiceGain().outs).toContain(n.busFade.sfx);
   });
@@ -710,7 +727,7 @@ describe('footstep loudness range (round 5 FEEL 2)', () => {
     expect(crouch.layers).toBe(1);
     const walk = fire(0.62);
     expect(walk.lp).toBeGreaterThan(6000);
-    expect(walk.layers).toBe(1);
+    expect(walk.layers).toBe(2); // W-AUDIO4 (FEEL r4 #10): a walk carries a little of the body thump too (heel weight)
     const run = fire(1.05);
     expect(run.layers).toBe(2); // step + body thump
   });
@@ -811,22 +828,27 @@ describe('named placeholder sounds (round 8)', () => {
     return -0.691 + 10 * Math.log10(best);
   };
 
-  it('scare (P2 round 3, FEEL 1): a hit, then a tail; ~6 LU over a run, not 33 over the room; never clipping', () => {
+  it('scare (W-AUDIO4, FEEL r4 #4): a held body, then a tail; levelled by its loudest 400 ms with its peaks set by the design, not the safety clipper', () => {
     const x = synthNamed('scare', sr)!;
-    const r5 = maxWindowRms(x, sr, 0.005);
-    expect(db(r5)).toBeCloseTo(db(SYNTH_LEVELS.scareRms5), 1);
-    expect(peak(x)).toBeLessThanOrEqual(0.95);
-    expect(x.length / sr).toBeGreaterThan(1); // a hit and a tail, not a click
-    // loudness at the default effects volume: momentary max ~-9 LUFS (measured -8.3 at the output, against
-    // ~-15 for a run and -33 LUFS for the room; it was -2.5 LUFS, a 1 s wall of 1-3 kHz)
+    expect(db(maxWindowRms(x, sr, 0.4))).toBeLessThanOrEqual(db(SYNTH_LEVELS.scareRms400) + 0.05);
+    expect(peak(x)).toBeLessThanOrEqual(SYNTH_LEVELS.scarePeak + 1e-6);
+    // at the default effects volume its peaks stay under the -3 dBFS limiter threshold and well under the safety knee
+    expect(db(peak(x) * 0.9)).toBeLessThan(-3);
+    expect(x.length / sr).toBeCloseTo(SCARE_SEC, 2);
+    // loudness of the buffer at the default effects volume (this metric: one channel counted in both
+    // ears, no master volume) ~-6.5 LUFS; at the output (master 0.8, its small room send) it measured
+    // -5.6 LUFS momentary alone and peaks -5.0 dBFS (under the -4.5 safety knee), -5.3 at 1 m from the
+    // figure: 6.5 LU over the static at 1 m (-11.8) and 7.9 over a run through water (-13.2)
     const m = momentaryMax(x, 0.9);
-    expect(m).toBeGreaterThan(-11);
-    expect(m).toBeLessThan(-7.5);
-    // the shape: full for SCARE_HOLD, -11 dB (or more) by 0.6 s, nearly gone by 1.4 s
+    expect(m).toBeGreaterThan(-7);
+    expect(m).toBeLessThan(-4.5);
+    // the shape: a held body (SCARE_HOLD ~0.45 s, so it wins on short-term loudness), -11 dB (or more) 0.55 s after it, gone by 1.9 s
+    expect(SCARE_HOLD).toBeGreaterThanOrEqual(0.35);
     const seg = (a: number, b: number) => db(rmsOf(x, Math.floor(a * sr), Math.floor(b * sr)));
     const hit = seg(0, SCARE_HOLD);
-    expect(seg(0.55, 0.65)).toBeLessThan(hit - 11);
-    expect(seg(1.4, 1.5)).toBeLessThan(hit - 30);
+    expect(seg(SCARE_HOLD - 0.1, SCARE_HOLD)).toBeGreaterThan(hit - 3);
+    expect(seg(SCARE_HOLD + 0.5, SCARE_HOLD + 0.6)).toBeLessThan(hit - 11);
+    expect(seg(1.85, 1.95)).toBeLessThan(hit - 30);
   });
 
   it('scare (P2 round 3, FEEL 1): an impact layer under the hit: 40-120 Hz about level with the 1-3 kHz body', () => {
@@ -973,19 +995,68 @@ describe('named placeholder sounds (round 8)', () => {
     expect(Math.abs(x[x.length - 1])).toBeLessThan(peak(x) * 0.05);
   });
 
-  it('cutscene drone (FEEL r3 #2): carries through a 180 Hz high-pass (laptop speakers), lands on a 60-120 ms swell', () => {
+  it('cutscene drone (FEEL r3 #2, W-AUDIO4 r4 #2): carries through a 180 Hz high-pass (laptop speakers), swells in over ~0.8 s', () => {
     const x = synthNamed('cineDrone', sr)!;
-    expect(db(rmsOf(x, 0, sr))).toBeCloseTo(db(SYNTH_LEVELS.droneRms), 1);
-    // after the attack: a good share of its energy above 180 Hz (the old 55 Hz triangle had ~1 %), the sub no longer dominant
-    expect(bandShare(x, 180, 24000, Math.floor(0.3 * sr), 4800)).toBeGreaterThan(-6);
-    expect(bandShare(x, 0, 80, Math.floor(0.3 * sr), 4800)).toBeLessThan(-3);
-    // the attack: 10 ms in it is still 15 dB down; by CINE_DRONE_ATTACK it is there
-    const seg = (a: number, b: number) => db(rmsOf(x, Math.floor(a * sr), Math.floor(b * sr)));
-    expect(CINE_DRONE_ATTACK).toBeGreaterThanOrEqual(0.06);
-    expect(CINE_DRONE_ATTACK).toBeLessThanOrEqual(0.12);
+    const a = Math.floor(CINE_DRONE_ATTACK * sr);
+    expect(db(rmsOf(x, a, a + sr))).toBeCloseTo(db(SYNTH_LEVELS.droneRms), 1);
+    // after the swell: most of its energy above 180 Hz (the air band +10 dB), the sub well down
+    expect(bandShare(x, 180, 24000, a, 4800)).toBeGreaterThan(-3);
+    expect(bandShare(x, 0, 80, a, 4800)).toBeLessThan(-8);
+    // the swell: "[A low drone swells]" is what is heard (it was a +8 dB step in 0.15 s)
+    const seg = (p: number, q: number) => db(rmsOf(x, Math.floor(p * sr), Math.floor(q * sr)));
+    expect(CINE_DRONE_ATTACK).toBeGreaterThanOrEqual(0.6);
+    expect(CINE_DRONE_ATTACK).toBeLessThanOrEqual(1);
     const full = seg(CINE_DRONE_ATTACK, CINE_DRONE_ATTACK + 0.2);
-    expect(seg(0, 0.01)).toBeLessThan(full - 15);
-    expect(seg(0.03, 0.04)).toBeLessThan(full - 4);
+    expect(seg(0, 0.1)).toBeLessThan(full - 15);
+    expect(seg(0.15, 0.25)).toBeLessThan(full - 6);
+  });
+
+  it('cut tone (W-AUDIO4, FEEL r4 #1): a 250-900 Hz layer, so it loses <= 3 LU through a 180 Hz high-pass; a cut lands ~-13 LUFS momentary in play', () => {
+    const x = synthNamed('cineTone', sr)!;
+    // 4th-order Butterworth high-pass at 180 Hz (two biquads, Q 0.541 and 1.307)
+    const hp = (y: Float32Array, q: number) => {
+      const w = (2 * Math.PI * 180) / sr, cw = Math.cos(w), al = Math.sin(w) / (2 * q), a0 = 1 + al;
+      const b0 = (1 + cw) / 2 / a0, b1 = -(1 + cw) / a0, b2 = b0, a1 = (-2 * cw) / a0, a2 = (1 - al) / a0;
+      const o = new Float32Array(y.length);
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+      for (let i = 0; i < y.length; i++) {
+        const v = b0 * y[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+        x2 = x1; x1 = y[i]; y2 = y1; y1 = v; o[i] = v;
+      }
+      return o;
+    };
+    const full = momentaryMax(x, 1);
+    const laptop = momentaryMax(hp(hp(x, 0.5412), 1.3066), 1);
+    expect(full - laptop).toBeLessThanOrEqual(3);
+    expect(bandShare(x, 250, 900, Math.floor(0.4 * sr), 9600)).toBeGreaterThan(-6);
+    // in play (effects 0.9, +5 dB make-up) the tone alone crests ~-20.5 LUFS: over the shot's drone and bed a cut measured -13..-14 M at the output
+    const inPlay = momentaryMax(x, 0.9 * 10 ** (GAMEPLAY_MAKEUP_DB / 20));
+    expect(inPlay).toBeGreaterThan(-22);
+    expect(inPlay).toBeLessThan(-18);
+  });
+
+  it('UI and interaction sounds (W-AUDIO4, FEEL r4 #6): short, at their peak levels; the locked-door rattle a step loud', () => {
+    const cases: Array<[string, number, number]> = [
+      ['uiMove', SYNTH_LEVELS.uiMovePeak, 0.1],
+      ['uiTick', SYNTH_LEVELS.uiTickPeak, 0.05],
+      ['uiSelect', SYNTH_LEVELS.uiSelectPeak, 0.2],
+      ['uiBack', SYNTH_LEVELS.uiBackPeak, 0.2],
+      ['uiInteract', SYNTH_LEVELS.uiInteractPeak, 0.35],
+      ['doorRattle', SYNTH_LEVELS.doorRattlePeak, 0.8],
+    ];
+    for (const [name, pk, len] of cases) {
+      const x = synthNamed(name, sr)!;
+      expect(db(peak(x))).toBeCloseTo(db(pk), 1);
+      expect(x.length / sr).toBeLessThanOrEqual(len);
+      expect(Math.abs(x[x.length - 1])).toBeLessThan(pk * 0.05); // no click at the end
+    }
+    const o = synthNamed('uiObjective', sr)!;
+    expect(db(maxWindowRms(o, sr, 0.3))).toBeCloseTo(db(SYNTH_LEVELS.uiObjectiveRms300), 1);
+    // menu sounds sit far under play: a move's momentary max (master x effects 0.9) ~-31 LUFS, select ~-28
+    expect(momentaryMax(synthNamed('uiMove', sr)!, 0.9)).toBeLessThan(-28);
+    expect(momentaryMax(synthNamed('uiSelect', sr)!, 0.9)).toBeLessThan(-25);
+    // the rattle has metal in it (1-4 kHz) over a wooden thud, not a boom
+    expect(bandShare(synthNamed('doorRattle', sr)!, 0, 180, 0, 9600)).toBeLessThan(-3);
   });
 
   it('fabric brush: a short cloth rustle, mid band, soft attack', () => {
@@ -1022,5 +1093,69 @@ describe('AudioParam ramps (round 8, FEEL 3)', () => {
     h.stop(0.05);
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();
+  });
+});
+
+describe('AudioSystem: W-AUDIO4 mix structure', () => {
+  it('occlusion (FEEL r4 #5): an occludable 3D voice gets a low-pass + gain that setOcclusion glides to OCCLUSION_DB / OCCLUSION_LP_HZ; others ignore it', () => {
+    const { a } = rig();
+    const filters: FakeNode[] = [];
+    const actx = a.ctx as unknown as FakeAudioContext;
+    actx.createBiquadFilter = () => {
+      const f = new FakeNode();
+      filters.push(f);
+      return f;
+    };
+    const h = a.play('sfx.hiss', { loop: true, position: { x: 0, y: 1, z: -5 } as never, threat: true, occlusion: true, noCaption: true });
+    const [air, occ] = filters;
+    expect(air.outs).toContain(occ);
+    const occG = occ.outs[0] as FakeNode;
+    h.setOcclusion(1);
+    expect(occ.frequency.value).toBeCloseTo(OCCLUSION_LP_HZ, 3);
+    expect(20 * Math.log10(occG.gain.value)).toBeCloseTo(OCCLUSION_DB, 3);
+    h.setOcclusion(0);
+    expect(occ.frequency.value).toBeCloseTo(20000, 3);
+    expect(occG.gain.value).toBeCloseTo(1, 6);
+    // a plain 3D voice has no occlusion pair: setOcclusion is a no-op
+    filters.length = 0;
+    a.play('sfx.drip', { position: { x: 0, y: 0, z: 0 } as never, noCaption: true }).setOcclusion(1);
+    expect(filters.length).toBe(1);
+  });
+
+  it('the title card (FEEL r4 #7): the world plays TITLE_BED_DB under it, back to the make-up in play', () => {
+    const { a, events } = rig();
+    const g = (a as unknown as { gameplayIn: FakeNode }).gameplayIn;
+    events.emit('game:state', { from: 'boot', to: 'menu' } as never);
+    expect(20 * Math.log10(g.gain.value)).toBeCloseTo(GAMEPLAY_MAKEUP_DB + TITLE_BED_DB, 3);
+    events.emit('game:state', { from: 'menu', to: 'playing' } as never);
+    expect(20 * Math.log10(g.gain.value)).toBeCloseTo(GAMEPLAY_MAKEUP_DB, 3);
+    // a context made while the title is up starts quiet
+    const b = rig({ unlock: false });
+    b.events.emit('game:state', { from: 'boot', to: 'menu' } as never);
+    void b.a.unlock();
+    const g2 = (b.a as unknown as { gameplayIn: FakeNode }).gameplayIn;
+    expect(20 * Math.log10(g2.gain.value)).toBeCloseTo(GAMEPLAY_MAKEUP_DB + TITLE_BED_DB, 3);
+  });
+
+  it('water steps (FEEL r4 #3): WATER_STEP_DB at a walk, more off at a run', () => {
+    expect(20 * Math.log10(waterStepGain(0.62))).toBeCloseTo(WATER_STEP_DB.walk, 3);
+    expect(20 * Math.log10(waterStepGain(1.05))).toBeCloseTo(WATER_STEP_DB.run, 3);
+    expect(waterStepGain(1.3)).toBeCloseTo(waterStepGain(1.05), 6);
+    expect(WATER_STEP_DB.run).toBeLessThan(WATER_STEP_DB.walk);
+  });
+
+  it('menu sounds (FEEL r4 #6) play on a context of their own (not suspended with the game), at master x effects', () => {
+    const { a } = rig();
+    const ctx = (a as unknown as { ctx_: { assets: { has: (id: string) => boolean } } }).ctx_;
+    ctx.assets.has = (id: string) => id.startsWith('ui.');
+    const n0 = contextsMade;
+    a.ui('move');
+    a.ui('select');
+    expect(contextsMade).toBe(n0 + 1);
+    const ui = a as unknown as { uiCtx: unknown; ac: unknown };
+    expect(ui.uiCtx).not.toBe(ui.ac);
+    a.pause();
+    a.ui('back'); // still plays: the game's context is the one that suspends
+    expect(sources.at(-1)!.started).toBe(true);
   });
 });

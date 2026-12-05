@@ -11,6 +11,7 @@
     "RadiusCm": 35,
     "Prompt": "Examine",
     "Examine": "test_examine_photo",
+    "Sound": "",
     "Condition": "",
     "Actions": "[]"
   },
@@ -26,6 +27,7 @@
     "RadiusCm": 60,
     "Prompt": "Locked",
     "Examine": "",
+    "Sound": "sfx.door.locked",
     "Condition": "",
     "Actions": "[]"
   }

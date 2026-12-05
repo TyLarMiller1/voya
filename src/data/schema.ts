@@ -13,7 +13,9 @@ export type ModelShape = 'box' | 'plane' | 'cylinder' | 'humanoid' | 'person' | 
 export interface TexturePlaceholder { pattern: TexturePattern; size?: number; colors: string[] }
 export interface ModelPlaceholder { shape: ModelShape; size?: Vec3Tuple; height?: number; color?: string }
 /** Named procedural placeholders (placeholderAudio.ts synthNamed): kind "synth" + "synth": <name>. */
-export type AudioSynthName = 'scare' | 'phoneRing' | 'phoneClick' | 'lineHiss' | 'cineBed' | 'cineTone' | 'cineDrone' | 'suitStatic' | 'murmur' | 'ringBack' | 'fabric';
+export type AudioSynthName =
+  | 'scare' | 'phoneRing' | 'phoneClick' | 'lineHiss' | 'cineBed' | 'cineTone' | 'cineDrone' | 'suitStatic' | 'murmur' | 'ringBack' | 'fabric'
+  | 'uiMove' | 'uiTick' | 'uiSelect' | 'uiBack' | 'uiInteract' | 'uiObjective' | 'doorRattle';
 export interface AudioPlaceholder {
   kind: 'tone' | 'noise' | 'silence' | 'synth';
   /** kind "synth": which named generator (duration and the rest are ignored). */
@@ -236,6 +238,12 @@ export interface InteractableDef {
   radius: number;
   prompt: string;
   examine?: string;
+  /**
+   * Sound played at `pos` when it is used (an assets.json audio id, captioned
+   * from subtitles.json), e.g. a locked door's rattle. Without one, an examine
+   * plays the soft `ui.interact` touch.
+   */
+  sound?: string;
   if?: Condition | null;
   actions?: TriggerAction[];
 }
@@ -327,7 +335,8 @@ type CutsceneEventBody =
   | { t: number; do: 'camera'; mode: 'first' | 'third'; from?: CameraShot; to?: Partial<CameraShot>; duration?: number; ease?: 'linear' | 'in' | 'out' | 'inOut' }
   | { t: number; do: 'line'; id: string }
   | { t: number; do: 'sequence'; id: string }
-  | { t: number; do: 'sound'; asset: string }
+  /** `volume`: a linear gain on the asset's level (0..2, default 1): the Sequencer audio track's volume. */
+  | { t: number; do: 'sound'; asset: string; volume?: number }
   | { t: number; do: 'music'; action: 'play' | 'stop' | 'fade'; asset?: string; duration?: number }
   /**
    * Animate a scene-owned post parameter (renderer property of the same name).

@@ -75,5 +75,26 @@
     "Seconds": 3,
     "Priority": "info",
     "OncePerScene": false
+  },
+  {
+    "Name": "sfx.static.suit.near",
+    "Text": "[Static roars]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.phone.ringback",
+    "Text": "[Ringing on the line]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.door.locked",
+    "Text": "[The door rattles. Locked.]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
   }
 ]

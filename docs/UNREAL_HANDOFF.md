@@ -60,9 +60,9 @@ conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Locatio
 | `DT_Spawns` | `<scene>__<spawn>` | Scene, Spawn, Location (Leah's FEET: the floor point), Yaw, CapsuleLocation (Location + CapsuleHalfHeightCm: a Character's actor location is its capsule centre, so spawn there), CapsuleHalfHeightCm (87.5), CapsuleRadiusCm (30) |
 | `DT_LightZones` | `<scene>__<index>` | Scene, Index, Location (centre, the authored height: usually the floor), RadiusCm: the lit areas StealthSystem reads (Leah in one can be seen) |
 | `DT_Triggers` | `<scene>__<trigger>` | Scene, Id, Shape (`box`/`timer`), Location, BoxExtent, After, Once, Condition, Actions, OnExit |
-| `DT_Interactables` | `<scene>__<id>` | Scene, Id, Location, RadiusCm, Prompt, Examine, Condition, Actions |
+| `DT_Interactables` | `<scene>__<id>` | Scene, Id, Location, RadiusCm, Prompt, Examine, Sound (the use sound, an asset id; empty = none), Condition, Actions |
 | `DT_Cutscenes` | cutscene id | Duration, LockInput, Skippable, Actors |
-| `DT_CutsceneEvents` | `<cutscene>_<name>` (the event's optional `name`), else `<cutscene>_<t in centiseconds, 4 digits>_<do>` with `_2`, `_3`... for a repeat at the same time: stable when events are inserted elsewhere. Rows are in time order | Cutscene, Time, Do, Mode, Id, Asset, Action, Param, Key, Event, Text, Color, Value (post `to`; fade `to`, 1 = black when absent; flag value), Duration, Ease, HasFrom, From, HasTo, To, Location, Pose, Spawn, FadeOut, FadeIn (a `scene` event's fades in seconds; -1 = the target scene's own), Payload |
+| `DT_CutsceneEvents` | `<cutscene>_<name>` (the event's optional `name`), else `<cutscene>_<t in centiseconds, 4 digits>_<do>` with `_2`, `_3`... for a repeat at the same time: stable when events are inserted elsewhere. Rows are in time order | Cutscene, Time, Do, Mode, Id, Asset, Action, Param, Key, Event, Text, Color, Value (post `to`; fade `to`, 1 = black when absent; flag value; sound `volume`, a linear gain, 1 when absent), Duration, Ease, HasFrom, From, HasTo, To, Location, Pose, Spawn, FadeOut, FadeIn (a `scene` event's fades in seconds; -1 = the target scene's own), Payload |
 
 `From`/`To` (camera keys) are a struct `{ Location: FVector, Rotation: FRotator, LookAt: FVector, FovH: float, FovV: float }`;
 a partial `to` is filled from `from`; FovH/FovV -1 = keep the camera's current FOV (a `to` without fov after a cut with no `from`; a cut's `from` always has one).
@@ -123,14 +123,35 @@ Payloads (JSON): a `pos` 3-vector becomes `Location` and an `offset` 3-vector be
 | Speech duck: effects bus -7 dB (`VOICE_DUCK_DB`), attack 0.08 s, release 0.4 s, two lines back to back never release in between | Sound Class Mix (or Submix sidechain) pushed by the dialogue subsystem while a line plays |
 | Body sounds soft clip (`STEP_KNEE_DB` -10 / `STEP_CEIL_DB` -7.2) | A Submix `Body` with a soft-knee Dynamics Processor; footsteps, breath and wading route there |
 | Threat static (`{ threat: true }`): its own copy of that soft clip, then the duck make-up (`THREAT_DUCK_DB` -3.5 net under speech) | A Submix `Threat` (same Dynamics Processor) into `SFX`, its Sound Class Mix duck 3.5 dB lighter than the rest of `SFX` |
-| Gameplay make-up +5 dB (`GAMEPLAY_MAKEUP_DB`) after the body/threat clips, then the gameplay ceiling (-7.5 knee / -4.5 dBFS) on effects + reverb return: room ~-33 LUFS, walk ~-25, run ~-18 | Submix output gain on `SFX`, then a Dynamics Processor on it |
-| Jump scares bypass the make-up and the ceiling (`{ scare: true }`): a hit (0.12 s) and a tail, momentary max ~-8.5 LUFS, ~6 LU over a run; limiter -3 dBFS, safety clip from -4.5 to -1 dBFS | A `Scare` submix straight to master; a master limiter |
+| Gameplay make-up +5 dB (`GAMEPLAY_MAKEUP_DB`) after the body/threat clips, then the gameplay ceiling (-7.5 knee / -4.5 dBFS) on effects + reverb return: room ~-33 LUFS, walk ~-26, run ~-19 (integrated; the loudness table below) | Submix output gain on `SFX`, then a Dynamics Processor on it |
+| Jump scares bypass the make-up and the ceiling (`{ scare: true }`): a hit held 0.45 s and a tail, momentary max ~-5.6 LUFS, peaks -5 dBFS, a small room send (`SCARE_SEND` 0.05); limiter -3 dBFS, safety clip from -4.5 to -1 dBFS | A `Scare` submix straight to master (its own small reverb send); a master limiter |
+| Scare duck: every threat voice -8 dB (`SCARE_DUCK_DB`) ~30 ms after a scare starts, held 1.5 s, back over ~1 s | A Sound Class Mix on `Threat` pushed by the scare cue (fade in 0.03 s, duration 1.5 s, fade out 1 s) |
+| Occlusion (`{ occlusion: true }`, `setOcclusion(k)`): -6 dB and a 1.5 kHz low-pass when a wall is between the listener and the source, glided 0.3 s | Sound Attenuation > Occlusion: Enable Occlusion, Low Pass Filter Frequency 1500, Volume Attenuation 0.5, Interpolation Time 0.3 |
+| A threat's static under a cutscene: -9 dB (`CINE_STATIC_DB`), eased 0.8 s | The Level Sequence pushes a Sound Class Mix on `Threat` (-9 dB, fade 0.8 s) for its length |
+| Cutscene `"sound"` event `volume` (linear, default 1; `DT_CutsceneEvents` Value) | The Sequencer audio section's Volume |
+| UI sounds (`audio.ui`: move, tick, select, back) on their own context, heard over a paused game; `ui.interact` / an interactable's `sound` (`DT_Interactables` Sound); `ui.objective` on an objective change in play | Sound Class `UI` (Is UI Sound: on, so it plays while paused) under `Master`; the interactable's Use Sound; an objective-updated cue played by the objective subsystem |
+| Title card: the backdrop's beds 6 dB down (`TITLE_BED_DB`) while the state is `menu` | A Sound Class Mix on `SFX` active on the title map/menu (-6 dB, fade 1.2 s in, 0.6 s out) |
 | Placeholder voice: a murmur (`sfx.voice.murmur`) for the line's time while its recording is missing | Leave it out once `SW_<line id>` exists (the dialogue subsystem plays the wave) |
 | Soft props (`BoxCollider.soft`: holdall, mattress): never a step, a brush plays `sfx.brush.fabric` (`player:brush`) | A collision channel the Character can't step up onto (Can Character Step Up On: No) and an overlap/hit cue |
 | Room reverb presets `room`, `corridor`, outdoors (`setReverb`) | Audio Volumes with Reverb Effects / Submix reverb per space |
 | 3D sounds: refDistance 1.5 m, rolloff 1 | Sound Attenuation (inner radius 150 cm, natural falloff) |
 | Phone filter | Submix `Phone` with band-pass EQ and a little distortion |
 | Voice files `public/assets/audio/voice/<line id>` | `SW_<line id>` waves, 48 kHz sources; `S_<line id>` cues |
+
+Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after measurements are in CLAUDE.md, Audio). Level a real `SW_` file to its row before import, then check it in a PIE capture (Submix recording of `Master`) against the same numbers:
+
+| Row | Target | Sound Class / Submix |
+| --- | --- | --- |
+| Room bed | S -29..-33 | `SFX` (ambient) |
+| Walk / run, concrete | M -20..-23 / M -13..-16, S -15..-18 | `Body` -> `SFX` |
+| Water walk / run | I <= concrete walk +3 LU / M <= -12, S <= -15 | `Body` -> `SFX` |
+| Threat static at 4 / 2 / 1 m | M -15..-18 / -12..-14 / -11..-13 | `Threat` -> `SFX` |
+| Cutscene, integrated | I -20..-22 | `Music` (bed), `SFX` (drone, tones), `Voice` |
+| Cut accent (tone at a cut) | M ~-13 over the shot | `SFX` |
+| Voice line | I -17 +-1 per line | `Voice` (never ducked) |
+| Phone ring / ring-back / connected call | M -15..-17 / ~-24..-26 / -15..-18 | `SFX` / `Phone` / `Phone` |
+| UI | M -29..-35 | `UI` |
+| Jump scare | M >= +6 LU over any gameplay row (~-5.5), peaks <= -4.5 dBFS | `Scare` |
 
 ## Assets
 

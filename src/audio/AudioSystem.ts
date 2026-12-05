@@ -67,6 +67,13 @@ export interface PlayOptions {
   at?: number;
   /** End at this AudioContext time with a 15 ms fade (a burst cut to its pattern step); default: plays out. */
   until?: number;
+  /**
+   * Can be occluded (W-AUDIO4): the voice gets an occlusion low-pass and gain
+   * that AudioHandle.setOcclusion(k) glides (k = 1: a wall between it and the
+   * listener: OCCLUSION_DB and OCCLUSION_LP_HZ). The scene decides what blocks
+   * it (a collision raycast from the listener). 3D sounds (`position`) only.
+   */
+  occlusion?: boolean;
 }
 
 /** Room reverb: tail length, return level, and the shape of the space. */
@@ -123,12 +130,18 @@ export interface AudioHandle {
   setPosition(p: THREE.Vector3): void;
   /** Ramp the playback rate (pitch and speed), e.g. static whining up as something nears. */
   setRate(rate: number, fadeSec?: number): void;
+  /**
+   * Occlusion 0 (clear) .. 1 (a wall in between), glided (default ~0.3 s): only for a
+   * sound played with `occlusion: true`, else a no-op. Cheap to call every frame
+   * (it moves the nodes only when k changes by 0.02 or more).
+   */
+  setOcclusion(k: number, fadeSec?: number): void;
   /** Duration of one pass at the starting rate. */
   readonly duration: number;
   readonly ended: Promise<void>;
 }
 
-const NULL_HANDLE: AudioHandle = { stop() {}, setVolume() {}, setPosition() {}, setRate() {}, duration: 0, ended: Promise.resolve() };
+const NULL_HANDLE: AudioHandle = { stop() {}, setVolume() {}, setPosition() {}, setRate() {}, setOcclusion() {}, duration: 0, ended: Promise.resolve() };
 
 /** Asset ids that, when present in assets.json with a real file, replace the procedural sounds. */
 export const AUDIO_IDS = {
@@ -142,7 +155,18 @@ export const AUDIO_IDS = {
   hardBreathCaption: 'sfx.breath.hard',
   /** Leah brushing a soft prop (player:brush): cloth, not a footfall. */
   brush: 'sfx.brush.fabric',
+  /** Menu sounds (AudioSystem.ui: their own context, heard over a paused game). */
+  uiMove: 'ui.move',
+  uiTick: 'ui.tick',
+  uiSelect: 'ui.select',
+  uiBack: 'ui.back',
+  /** In play (voice bus: never ducked): the objective line changed; Leah takes hold of something to examine. */
+  uiObjective: 'ui.objective',
+  uiInteract: 'ui.interact',
 } as const;
+
+/** Menu sound kinds (AudioSystem.ui). */
+export type UiSound = 'move' | 'tick' | 'select' | 'back';
 
 /** Numbered variants a real footstep set may add: sfx.footstep.wood, sfx.footstep.wood.2 ... .8 */
 const MAX_STEP_VARIANTS = 8;
@@ -217,8 +241,10 @@ const STEP_CROUCH_CORNER = 2000;
  * Body thump under running steps: fades in from THUMP_FROM to THUMP_FULL
  * intensity, at THUMP_GAIN x the step. Round 6: 0.3 -> 0.2 (-3.5 dB of
  * 30-150 Hz under a run; still felt, no longer stacking on the crack's peak).
+ * W-AUDIO4 (FEEL r4 #10): THUMP_FROM 0.75 -> 0.45, so a walk (~0.62) carries
+ * ~20 % of it under the concrete synth's new heel layer: weight, not a click.
  */
-const THUMP_FROM = 0.75;
+const THUMP_FROM = 0.45;
 const THUMP_FULL = 1.05;
 const THUMP_GAIN = 0.2;
 /**
@@ -378,6 +404,12 @@ const REVERB_PREDELAY = 0.012;
 /** Default reverb sends per bus (play() option `reverb` overrides). */
 const BUS_SEND: Record<Bus, number> = { sfx: 0.3, voice: 0.1, music: 0 };
 /**
+ * A scare's reverb send (W-AUDIO4): a sixth of the effects bus's. The room's return goes
+ * through the gameplay make-up and ceiling, and at 0.3 it put ~4.5 dB on the sting's
+ * peaks (into the safety knee): the hit stays dry and close, its tail still rings in the room.
+ */
+export const SCARE_SEND = 0.05;
+/**
  * Footsteps' reverb send by default; scenes raise it in big hard rooms
  * (setFootstepReverb, or a preset's `steps`). 0.18 -> 0.3 in round 4: the
  * room's answer to a step was 11 dB down, felt by nobody.
@@ -385,12 +417,58 @@ const BUS_SEND: Record<Bus, number> = { sfx: 0.3, voice: 0.1, music: 0 };
 const STEP_SEND = REVERB_PRESETS.room.steps;
 /** Breath is "inside the head": only a whisper of the room. */
 const BREATH_SEND = 0.05;
-/** Wading drag: speed through water (m/s) at which the drag is at full level (a wading walk is ~1 m/s). */
-const WADE_SPEED_FULL = 1.6;
+/**
+ * Wading drag: speed through water (m/s) at which the drag is at full level (a
+ * wading walk is ~1 m/s). W-AUDIO4 (FEEL r4 #3): 1.6 -> 2.4, so a wading run
+ * no longer sits at full level.
+ */
+const WADE_SPEED_FULL = 2.4;
+/**
+ * Water steps' level (dB, on top of STEP_LEVELS) at a walk and from a run up
+ * (linear in between; W-AUDIO4, FEEL r4 #3). The splash synth is dense
+ * (soft-clipped, ~12 dB more energy than a concrete step at the same peak):
+ * a water walk measured -15 LUFS against -25 on concrete and a water run
+ * -6 LUFS momentary, level with the jump scare. Now a water walk sits ~+2.5 LU
+ * over a concrete walk (splashing is louder: stealth) and a run stays well under
+ * the scare's 6 LU margin.
+ */
+export const WATER_STEP_DB = { walk: -7.5, run: -12 } as const;
+/** Water step level (linear, pure) for a step of intensity I. */
+export function waterStepGain(I: number): number {
+  const k = smoothstep(0.62, 1.05, I);
+  return 10 ** ((WATER_STEP_DB.walk + (WATER_STEP_DB.run - WATER_STEP_DB.walk) * k) / 20);
+}
+/**
+ * W-AUDIO4 (FEEL r4 #4): a jump scare (PlayOptions.scare) pulls every threat
+ * voice (threatIn's path: dry and reverb) down SCARE_DUCK_DB within ~30 ms,
+ * holds it SCARE_DUCK_HOLD s and lets it back over ~SCARE_DUCK_RELEASE s, so
+ * the sting stands clear of the static it usually fires over (an eater
+ * lunging close: the static at 1 m is the loudest thing in play).
+ */
+export const SCARE_DUCK_DB = -8;
+export const SCARE_DUCK_HOLD = 1.5;
+export const SCARE_DUCK_RELEASE = 1;
+/**
+ * W-AUDIO4 (FEEL r4 #5): occlusion of a sound played with PlayOptions.occlusion
+ * (AudioHandle.setOcclusion(k)): fully blocked (k = 1) it is OCCLUSION_DB lower and
+ * low-passed to OCCLUSION_LP_HZ, glided over ~0.3 s. Unreal: Sound Attenuation >
+ * Occlusion (Low Pass Filter Frequency 1500, Volume Attenuation 0.5, Interpolation 0.3 s).
+ */
+export const OCCLUSION_DB = -6;
+export const OCCLUSION_LP_HZ = 1500;
+const OCCLUSION_GLIDE = 0.3;
+/**
+ * W-AUDIO4 (FEEL r4 #6, #7): the title card is not silent. The backdrop scene's
+ * own beds and the room tone play under it at TITLE_BED_DB (the gameplay
+ * make-up is lowered by that much while the state is 'menu'), fading in once
+ * the first accepted press on the photosensitivity notice (a gesture) has
+ * started audio; play takes them back to full over 0.6 s.
+ */
+export const TITLE_BED_DB = -6;
 /** Wet soles: seconds after leaving water that steps still carry a little water. */
 const WET_SOLES_SEC = 6;
-/** Level of the water layer under dry steps, relative to the step. */
-const WET_SOLES_GAIN = 0.2;
+/** Level of the water layer under dry steps, relative to a water step of the same intensity (W-AUDIO4: 0.2 of the old, 7.5 dB hotter water step -> 0.35 of the new). */
+const WET_SOLES_GAIN = 0.35;
 /** The long "you can run again" exhale when Leah stops being winded. */
 const RECOVERY_BREATH = { duration: 1.3, intensity: 0.45 };
 
@@ -418,6 +496,8 @@ interface PendingVoice {
   position: THREE.Vector3 | null;
   stopped: boolean;
   sceneLoop: boolean;
+  /** Occlusion asked for meanwhile (setOcclusion), applied at once when it goes live. */
+  occlusion: number;
   /** The real voice once the context exists. */
   live: AudioHandle | null;
   resolve: () => void;
@@ -646,6 +726,18 @@ export class AudioSystem implements System {
   private threatIn!: GainNode;
   private threatPost!: GainNode;
   private threatWet!: GainNode;
+  /** The scare duck on the threats (SCARE_DUCK_DB), after threatPost / threatWet. */
+  private threatScare!: GainNode;
+  private threatScareWet!: GainNode;
+  /** Menu sounds' own context (made in a gesture): not suspended with the game's, so a paused game's menus still click. */
+  private uiCtx: AudioContext | null = null;
+  private uiOut: GainNode | null = null;
+  /** The title card is up (state 'menu'): the world plays at TITLE_BED_DB. */
+  private titleQuiet = false;
+  /** Menu sounds playing on uiCtx now (it is suspended when none is). */
+  private uiActive = 0;
+  /** False from scene:enter until the first update in play: an objective set while the scene enters gets no cue. */
+  private sceneSettled = false;
   /** Steps and wading in: the threat dip (STEP_DIP_DB) ahead of bodyDry, and its twin ahead of the steps' reverb send. */
   private stepDip!: BiquadFilterNode;
   private stepDipWet!: BiquadFilterNode;
@@ -723,6 +815,7 @@ export class AudioSystem implements System {
       if (pv.stopped) continue;
       const live = this.playBuffer(pv.buf, pv.bus, true, { ...pv.o, volume: pv.volume, rate: pv.rate, position: pv.position ?? undefined, fadeIn: PENDING_FADE_IN });
       pv.live = live;
+      if (pv.occlusion > 0) live.setOcclusion(pv.occlusion, 0);
       void live.ended.then(pv.resolve);
     }
     this.pending.clear();
@@ -769,7 +862,7 @@ export class AudioSystem implements System {
     const ceiling = makeStepClipper(c, GAMEPLAY_KNEE_DB, GAMEPLAY_CEIL_DB);
     ceiling.output.connect(this.master);
     this.gameplayIn = mk();
-    this.gameplayIn.gain.value = 10 ** (GAMEPLAY_MAKEUP_DB / 20);
+    this.gameplayIn.gain.value = this.gameplayLevel();
     this.gameplayIn.connect(ceiling.input);
     this.scareVol = mk();
     this.scareVol.connect(this.master);
@@ -829,10 +922,13 @@ export class AudioSystem implements System {
     this.threatIn.connect(threatClip.input);
     this.threatPost = mk();
     this.threatPost.gain.value = threatGain;
-    threatClip.output.connect(this.threatPost).connect(this.busFade.sfx);
+    // then the scare duck (SCARE_DUCK_DB under a jump scare), dry and wet
+    this.threatScare = mk();
+    this.threatScareWet = mk();
+    threatClip.output.connect(this.threatPost).connect(this.threatScare).connect(this.busFade.sfx);
     this.threatWet = mk();
     this.threatWet.gain.value = threatGain;
-    this.threatWet.connect(this.wetFade.sfx);
+    this.threatWet.connect(this.threatScareWet).connect(this.wetFade.sfx);
     // steps and wading: the threat dip, dry and send
     const dip = (q: number, scale: number): BiquadFilterNode => {
       const f = c.createBiquadFilter();
@@ -878,6 +974,16 @@ export class AudioSystem implements System {
     // play without a gesture (?autostart, tests): the context comes up with play
     ctx.events.on('game:state', ({ to }) => {
       if (to === 'playing' || to === 'cutscene') void this.unlock();
+      // the title card: the backdrop's beds under it at TITLE_BED_DB; play brings them back up
+      const quiet = to === 'menu';
+      if (quiet !== this.titleQuiet && (quiet || to === 'playing' || to === 'cutscene')) {
+        this.titleQuiet = quiet;
+        if (this.ac) ramp(this.gameplayIn.gain, this.gameplayLevel(), this.c.currentTime, quiet ? 1.2 : 0.6);
+      }
+    });
+    // the objective line changed in play: a quiet worn two-note cue (not on a scene's own entry objective)
+    ctx.events.on('objective:set', () => {
+      if (this.sceneSettled && (ctx.state === 'playing' || ctx.state === 'cutscene') && ctx.assets.has(AUDIO_IDS.uiObjective)) this.play(AUDIO_IDS.uiObjective, { bus: 'voice', noCaption: true });
     });
     ctx.events.on('settings:changed', ({ key }) => {
       if (key === 'master' || key === 'music' || key === 'voice' || key === 'effects') this.applyVolumes(false);
@@ -890,6 +996,7 @@ export class AudioSystem implements System {
     ctx.events.on('scene:enter', () => {
       this.captionedThisScene.clear();
       this.setRoomTone(1, 2.5);
+      this.sceneSettled = false;
     });
     // A scene's loops leave with it (after its own exit(), so its own fades win), and
     // the next scene starts in the default room (scenes set theirs in enter()).
@@ -906,7 +1013,7 @@ export class AudioSystem implements System {
       this.setFootstepReverb(STEP_SEND, 0.3);
     });
     // Optional real files: load them if the manifest lists them (missing ids are fine).
-    const optional: string[] = [AUDIO_IDS.breathIn, AUDIO_IDS.breathOut, AUDIO_IDS.roomTone, AUDIO_IDS.brush];
+    const optional: string[] = [AUDIO_IDS.breathIn, AUDIO_IDS.breathOut, AUDIO_IDS.roomTone, AUDIO_IDS.brush, AUDIO_IDS.uiMove, AUDIO_IDS.uiTick, AUDIO_IDS.uiSelect, AUDIO_IDS.uiBack, AUDIO_IDS.uiObjective, AUDIO_IDS.uiInteract];
     for (const s of SURFACES) {
       optional.push(AUDIO_IDS.footstep(s));
       for (let i = 2; i <= MAX_STEP_VARIANTS; i++) optional.push(`${AUDIO_IDS.footstep(s)}.${i}`);
@@ -923,6 +1030,7 @@ export class AudioSystem implements System {
     };
     set(this.master, s.get('master'));
     set(this.scareVol, s.get('effects'));
+    if (this.uiOut && this.uiCtx) this.uiOut.gain.setTargetAtTime(s.get('master') * s.get('effects'), this.uiCtx.currentTime, 0.03);
     const vol: Record<Bus, number> = { music: s.get('music'), voice: s.get('voice'), sfx: s.get('effects') };
     for (const b of BUSES) {
       set(this.busVol[b], vol[b]);
@@ -1107,8 +1215,70 @@ export class AudioSystem implements System {
     }
 
     if (ctx.state === 'playing' || ctx.state === 'cutscene') {
+      this.sceneSettled = true;
       this.updateBreathing(ctx);
       this.updateWade(ctx);
+    }
+  }
+
+  /** The gameplay make-up's gain now: GAMEPLAY_MAKEUP_DB, less TITLE_BED_DB under the title card. */
+  private gameplayLevel(): number {
+    return 10 ** ((GAMEPLAY_MAKEUP_DB + (this.titleQuiet ? TITLE_BED_DB : 0)) / 20);
+  }
+
+  // ------------------------------------------------------------------ menu sounds
+
+  /**
+   * A menu sound (W-AUDIO4, FEEL r4 #6): 'move' (focus moved), 'tick' (a slider
+   * step), 'select' (confirm), 'back' (back / resume). Played on a small context
+   * of their own at the master x effects volume, never suspended with the game's,
+   * so the pause card clicks too; made in the first gesture that asks (call this
+   * from the key / click handler). Assets ui.move / ui.tick / ui.select / ui.back.
+   * Unreal: a UI Sound Class outside the pause-suspended submixes.
+   */
+  ui(kind: UiSound): void {
+    const id = kind === 'move' ? AUDIO_IDS.uiMove : kind === 'tick' ? AUDIO_IDS.uiTick : kind === 'select' ? AUDIO_IDS.uiSelect : AUDIO_IDS.uiBack;
+    if (!this.ctx_ || !this.ctx_.assets.has(id)) return;
+    const buf = this.ctx_.assets.getAudio(id);
+    if (!buf) return;
+    const c = this.ensureUiContext();
+    if (!c) return;
+    if (this.uiActive === 0 || c.state !== 'running') void c.resume().catch(() => {}); // after a suspend still in flight too: they run in order
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = 1 + (Math.random() * 2 - 1) * 0.03;
+    src.connect(this.uiOut!);
+    // the context runs only while a menu sound plays: idle, it is suspended (no second audio
+    // thread rendering silence beside the game's for the rest of the session)
+    this.uiActive++;
+    src.onended = () => {
+      src.disconnect();
+      if (--this.uiActive === 0 && c.state === 'running') void c.suspend().catch(() => {});
+    };
+    src.start();
+  }
+
+  private ensureUiContext(): AudioContext | null {
+    if (this.uiCtx) return this.uiCtx;
+    if (typeof AudioContext === 'undefined') return null;
+    try {
+      this.uiCtx = new AudioContext({ latencyHint: 'interactive' });
+    } catch {
+      return null;
+    }
+    this.uiOut = this.uiCtx.createGain();
+    const s = this.ctx_.settings;
+    this.uiOut.gain.value = s.get('master') * s.get('effects');
+    this.uiOut.connect(this.uiCtx.destination);
+    return this.uiCtx;
+  }
+
+  /** Pull the threats down SCARE_DUCK_DB under a jump scare: ~30 ms in, held SCARE_DUCK_HOLD s, back over ~SCARE_DUCK_RELEASE s. */
+  private scareDuck(t: number): void {
+    const low = 10 ** (SCARE_DUCK_DB / 20);
+    for (const g of [this.threatScare.gain, this.threatScareWet.gain]) {
+      glide(g, low, t, 0.01);
+      g.setTargetAtTime(1, t + SCARE_DUCK_HOLD, SCARE_DUCK_RELEASE / 3);
     }
   }
 
@@ -1162,6 +1332,7 @@ export class AudioSystem implements System {
       setVolume: (v, s) => base.setVolume(v, s),
       setPosition: (p) => base.setPosition(p),
       setRate: (r, s) => base.setRate(r, s),
+      setOcclusion: (k, s) => base.setOcclusion(k, s),
     };
   }
 
@@ -1182,6 +1353,7 @@ export class AudioSystem implements System {
       position: o.position ? o.position.clone() : null,
       stopped: false,
       sceneLoop: !o.persist,
+      occlusion: 0,
       live: null,
       resolve,
     };
@@ -1199,6 +1371,7 @@ export class AudioSystem implements System {
       setVolume: (v: number, fadeSec = 0.1) => (pv.live ? pv.live.setVolume(v, fadeSec) : void (pv.volume = v)),
       setPosition: (p: THREE.Vector3) => (pv.live ? pv.live.setPosition(p) : void pv.position?.copy(p)),
       setRate: (r: number, fadeSec = 0.1) => (pv.live ? pv.live.setRate(r, fadeSec) : void (r > 0 && (pv.rate = r))),
+      setOcclusion: (k: number, fadeSec?: number) => (pv.live ? pv.live.setOcclusion(k, fadeSec) : void (pv.occlusion = k)),
     };
   }
 
@@ -1219,10 +1392,22 @@ export class AudioSystem implements System {
     let node: AudioNode = src;
     let panner: PannerNode | null = null;
     let air: BiquadFilterNode | null = null;
+    let occ: BiquadFilterNode | null = null;
+    let occG: GainNode | null = null;
+    let occK = 0;
     if (o.position) {
       air = c.createBiquadFilter();
       air.type = 'lowpass';
       air.frequency.value = 18000;
+      if (o.occlusion) {
+        // the occlusion pair: a wall in between low-passes and lowers it (setOcclusion)
+        occ = c.createBiquadFilter();
+        occ.type = 'lowpass';
+        occ.frequency.value = 20000;
+        occ.Q.value = 0.5;
+        occG = c.createGain();
+        air.connect(occ).connect(occG);
+      }
       panner = c.createPanner();
       panner.panningModel = this.panModel;
       panner.distanceModel = 'inverse';
@@ -1233,17 +1418,19 @@ export class AudioSystem implements System {
       panner.positionY.value = o.position.y;
       panner.positionZ.value = o.position.z;
       node.connect(air);
-      air.connect(panner);
+      (occG ?? air).connect(panner);
       node = panner;
     }
     if (o.phone) node = this.phoneChain(node);
     node.connect(gain);
     // a scare goes around the gameplay ceiling (scareVol: the effects volume, no bus fade); a threat has its own copy of Leah's soft ceiling
     const threat = !!o.threat && !o.phone && !dest;
-    if (o.scare && !dest) gain.connect(this.scareVol);
-    else gain.connect(dest ?? (threat ? this.threatIn : this.busFade[bus]));
+    if (o.scare && !dest) {
+      gain.connect(this.scareVol);
+      this.scareDuck(t0);
+    } else gain.connect(dest ?? (threat ? this.threatIn : this.busFade[bus]));
     // reverb send (post voice gain, so fades and stop() take the send with them; the tail rings on)
-    const sendLevel = dest ? 0 : (o.reverb ?? (o.phone ? 0 : BUS_SEND[bus]));
+    const sendLevel = dest ? 0 : (o.reverb ?? (o.phone ? 0 : o.scare ? SCARE_SEND : BUS_SEND[bus]));
     let send: GainNode | null = null;
     if (sendLevel > 0) {
       send = c.createGain();
@@ -1293,6 +1480,17 @@ export class AudioSystem implements System {
       setRate: (r: number, fadeSec = 0.1) => {
         if (voice.stopped || !(r > 0)) return;
         ramp(src.playbackRate, r, c.currentTime, Math.max(0.01, fadeSec));
+      },
+      setOcclusion: (k: number, fadeSec = OCCLUSION_GLIDE) => {
+        if (!occ || !occG || voice.stopped) return;
+        const kk = Math.min(1, Math.max(0, k));
+        if (Math.abs(kk - occK) < 0.02 && (kk === 0) === (occK === 0)) return;
+        occK = kk;
+        const t = c.currentTime;
+        const tau = Math.max(0.005, fadeSec) / 3;
+        // the corner moves on a log scale (20 kHz open .. OCCLUSION_LP_HZ shut)
+        glide(occ.frequency, 20000 * (OCCLUSION_LP_HZ / 20000) ** kk, t, tau);
+        glide(occG.gain, 10 ** ((OCCLUSION_DB * kk) / 20), t, tau);
       },
     };
   }
@@ -1570,7 +1768,7 @@ export class AudioSystem implements System {
     const footBias = step.foot ? 1.015 : 0.985;
     const rate = footBias * (1 + (this.rand() * 2 - 1) * 0.05) * (land ? 0.92 : 1);
     // loudness by intensity, in dB around a walking step (STEP_LEVELS): stealth has a real range
-    const gain = STEP_WALK_GAIN * stepLevel(I) * Math.pow(10, ((this.rand() * 2 - 1) * stepJitterDb(I)) / 20);
+    const gain = STEP_WALK_GAIN * stepLevel(I) * (surface === 'water' ? waterStepGain(I) : 1) * Math.pow(10, ((this.rand() * 2 - 1) * stepJitterDb(I)) / 20);
     // crouched steps are muffled (rolled heel, ~2 kHz), running steps bright; concrete brightest
     const sb = STEP_BRIGHT[surface];
     const open = Math.min(12000, sb.base + sb.span * Math.pow(I, sb.pow));
@@ -1596,7 +1794,7 @@ export class AudioSystem implements System {
       const wet = this.stepBuffer('water');
       // full layer for the first 4 s, then it dries off over the last 2
       const fade = Math.min(1, (WET_SOLES_SEC - sinceWater) / 2);
-      if (wet) this.stepVoice(wet, t + 0.004, gain * WET_SOLES_GAIN * fade, rate * 1.08, bright, pan);
+      if (wet) this.stepVoice(wet, t + 0.004, gain * waterStepGain(I) * WET_SOLES_GAIN * fade, rate * 1.08, bright, pan);
     }
     // stepping over an edge onto a different surface (kerb, platform nosing): a small metal tick
     if (land && prevSurface !== surface && surface !== 'water') {
