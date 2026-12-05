@@ -1,0 +1,51 @@
+/**
+ * Short on-screen names for keys, shared by the menus, the interaction prompt
+ * and anything else that tells the player what to press.
+ */
+
+const KEY_NAMES: Record<string, string> = {
+  ShiftLeft: 'SHIFT',
+  ShiftRight: 'R-SHIFT',
+  ControlLeft: 'CTRL',
+  ControlRight: 'R-CTRL',
+  AltLeft: 'ALT',
+  AltRight: 'R-ALT',
+  Space: 'SPACE',
+  Tab: 'TAB',
+  Enter: 'ENTER',
+  Backspace: 'BKSP',
+  CapsLock: 'CAPS',
+  ArrowUp: 'UP',
+  ArrowDown: 'DOWN',
+  ArrowLeft: 'LEFT',
+  ArrowRight: 'RIGHT',
+  Minus: '-',
+  Equal: '=',
+  BracketLeft: '[',
+  BracketRight: ']',
+  Semicolon: ';',
+  Quote: "'",
+  Comma: ',',
+  Period: '.',
+  Slash: '/',
+  Backslash: '\\',
+  PageUp: 'PG UP',
+  PageDown: 'PG DN',
+};
+
+/** Short on-screen name of a KeyboardEvent.code: KeyW -> "W", ShiftLeft -> "SHIFT", Numpad8 -> "NUM 8". */
+export function keyLabel(code: string): string {
+  if (KEY_NAMES[code]) return KEY_NAMES[code];
+  let m = /^Key([A-Z])$/.exec(code);
+  if (m) return m[1];
+  m = /^Digit(\d)$/.exec(code);
+  if (m) return m[1];
+  m = /^Numpad(.+)$/.exec(code);
+  if (m) return `NUM ${m[1].toUpperCase()}`;
+  return code.toUpperCase();
+}
+
+/** Fill {name} placeholders in ui.json copy. */
+export function fill(template: string, vars: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
+}

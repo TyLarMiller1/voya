@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { InteractionSystem, INTERACT_LOOK_DOT, INTERACT_RANGE } from '../src/interaction/InteractionSystem';
 import type { InteractableDef } from '../src/data/schema';
+import { CollisionWorld } from '../src/core/Collision';
+import { EventBus } from '../src/core/EventBus';
+import type { GameEvents } from '../src/core/events';
+import type { GameContext } from '../src/core/Game';
 
 const photo: InteractableDef = { id: 'photo', pos: [0, 0.85, -1.5], radius: 0.35, prompt: 'Examine' };
 const eye = new THREE.Vector3(0, 1.6, 0);
@@ -33,5 +37,108 @@ describe('InteractionSystem look cone', () => {
     const no = { test: () => false };
     expect(InteractionSystem.pick([gated], eye, look(0), no)).toBeNull();
     expect(InteractionSystem.pick([gated], eye, look(0), { test: () => true })?.id).toBe('gated');
+  });
+});
+
+describe('InteractionSystem line of sight and radius', () => {
+  const at = new THREE.Vector3(0, 0.85 - 1.6, -1.5).normalize();
+
+  it('a wall or a closed door between the eye and the item hides it', () => {
+    const world = new CollisionWorld();
+    expect(InteractionSystem.pick([photo], eye, at, undefined, world)?.id).toBe('photo');
+    // a door 0.8 m in front of Leah, across the whole view
+    world.addBox({ min: new THREE.Vector3(-1, 0, -0.85), max: new THREE.Vector3(1, 2.2, -0.75), name: 'door' });
+    expect(InteractionSystem.pick([photo], eye, at, undefined, world)).toBeNull();
+  });
+
+  it("radius: the item's own collider (or the crate under it) never hides it", () => {
+    const world = new CollisionWorld();
+    // the crate the photo sits on: its top is at the photo's centre height
+    world.addBox({ min: new THREE.Vector3(-0.3, 0, -1.8), max: new THREE.Vector3(0.3, 0.86, -1.2), name: 'crate' });
+    expect(InteractionSystem.pick([photo], eye, at, undefined, world)?.id).toBe('photo');
+    // with no radius the crate's near edge blocks the ray
+    expect(InteractionSystem.pick([{ ...photo, radius: 0 }], eye, at, undefined, world)).toBeNull();
+  });
+
+  it('a blocked best candidate does not hide a visible one in the cone', () => {
+    const world = new CollisionWorld();
+    const hidden: InteractableDef = { ...photo, id: 'hidden', pos: [0, 0.95, -1.75], radius: 0.05 };
+    const seen: InteractableDef = { ...photo, id: 'seen', pos: [0.02, 1.0, -1.2], radius: 0.05 };
+    world.addBox({ min: new THREE.Vector3(-1, 0, -1.6), max: new THREE.Vector3(1, 2.2, -1.5) });
+    const toHidden = new THREE.Vector3(0, 0.95 - 1.6, -1.75).normalize();
+    expect(InteractionSystem.pick([hidden, seen], eye, toHidden)?.id).toBe('hidden'); // no world: the better aim wins
+    expect(InteractionSystem.pick([hidden, seen], eye, toHidden, undefined, world)?.id).toBe('seen');
+  });
+});
+
+describe('InteractionSystem prompt and events', () => {
+  function setup(device: 'kbm' | 'gamepad' = 'kbm', interactKey = 'KeyE') {
+    const events = new EventBus<GameEvents>();
+    const camera = new THREE.PerspectiveCamera();
+    camera.position.copy(eye);
+    camera.lookAt(new THREE.Vector3(...photo.pos));
+    camera.updateMatrixWorld();
+    const prompts: [string | null, string][] = [];
+    const examined: unknown[] = [];
+    let pressed = false;
+    const settings = { binding: () => interactKey };
+    const input = { lastDevice: device as 'kbm' | 'gamepad', wasPressed: (a: string) => a === 'interact' && pressed };
+    const dialogue = { inputLocked: false, play: (...a: unknown[]) => examined.push(a) };
+    const ctx = {
+      state: 'playing',
+      events,
+      flags: { test: () => true },
+      settings,
+      input,
+      player: { camera, controlsCamera: true },
+      scenes: { current: { collision: new CollisionWorld() } },
+      dialogue,
+      triggers: { run: () => {} },
+      hud: { setPrompt: (t: string | null, k: string) => prompts.push([t, k]) },
+      data: { ui: { controls: { pad: { interact: 'A ✕' } } } },
+    } as unknown as GameContext;
+    const sys = new InteractionSystem();
+    sys.init(ctx);
+    sys.register({ ...photo, examine: 'look_photo' });
+    return { sys, ctx, events, prompts, examined, settings, input, dialogue, press: (v: boolean) => (pressed = v) };
+  }
+
+  it('shows the key actually bound to Interact, and the pad button once the pad was used', () => {
+    const { sys, ctx, prompts, events, settings, input } = setup('kbm', 'KeyR');
+    sys.update(1 / 60, ctx);
+    expect(prompts.at(-1)).toEqual(['Examine', 'R']);
+    sys.update(1 / 60, ctx);
+    expect(prompts.length).toBe(1); // not rewritten every frame
+    input.lastDevice = 'gamepad';
+    sys.update(1 / 60, ctx);
+    expect(prompts.at(-1)).toEqual(['Examine', 'A ✕']);
+    // a rebind while looking at it shows up at once
+    input.lastDevice = 'kbm';
+    settings.binding = () => 'KeyG';
+    events.emit('settings:changed', { key: 'keyBindings' });
+    sys.update(1 / 60, ctx);
+    expect(prompts.at(-1)).toEqual(['Examine', 'G']);
+  });
+
+  it('emits interact:focus on target changes and interact:use on use; examine plays on the main channel', () => {
+    const { sys, ctx, events, examined, press, dialogue, prompts } = setup();
+    const focus: (string | null)[] = [];
+    const use: string[] = [];
+    events.on('interact:focus', (p) => focus.push(p.id));
+    events.on('interact:use', (p) => use.push(p.id));
+    sys.update(1 / 60, ctx);
+    press(true);
+    sys.update(1 / 60, ctx);
+    press(false);
+    expect(focus).toEqual(['photo']);
+    expect(use).toEqual(['photo']);
+    expect(examined).toEqual([['look_photo', { channel: 'main' }]]);
+    // a lockInput sequence plays: no prompt, nothing to use
+    dialogue.inputLocked = true;
+    press(true);
+    sys.update(1 / 60, ctx);
+    expect(focus).toEqual(['photo', null]);
+    expect(prompts.at(-1)).toEqual([null, '']);
+    expect(use).toEqual(['photo']);
   });
 });

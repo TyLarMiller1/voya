@@ -75,11 +75,11 @@ html:not(.pixel-font) #hud {
  * Subtitles and captions live in the bottom band only (the lower ~38% of the
  * frame), so they never cover the middle of the screen where things stand.
  * Hud caps how many there are; sound captions stack above the dialogue line.
+ * --subbg (Hud, subtitleBackground setting) is the plate opacity.
  */
 #hud #subtitles {
+  --subbg: 0.75;
   inset: auto 0 0 0;
-  /* Hud.setCaptionLift moves the whole band up (inline transform, whole pixels) */
-  will-change: transform;
   height: calc(var(--u) * 92);
   overflow: hidden;
   display: flex;
@@ -100,7 +100,7 @@ html:not(.pixel-font) #hud {
   /* maxCharsPerLine (subtitles.json, --subchars) characters of the 6-pixel pixel font at this size, plus padding */
   max-width: min(calc(var(--subu, var(--u)) * 6 * var(--subchars, 42) + var(--u) * 10), calc(var(--u) * 304));
   text-align: center;
-  background: rgba(4, 4, 6, 0.72);
+  background: rgba(4, 4, 6, var(--subbg));
   padding: calc(var(--u) * 2) calc(var(--u) * 5) calc(var(--u) * 1);
   font-size: calc(var(--subu, var(--u)) * 10);
   line-height: calc(var(--subu, var(--u)) * 11);
@@ -123,7 +123,7 @@ html:not(.pixel-font) #hud {
 /* non-voice sounds: cooler, bracketed by the data, no speaker */
 #subtitles .caption {
   color: var(--bruise);
-  background: rgba(3, 6, 10, 0.62);
+  background: rgba(3, 6, 10, calc(var(--subbg) * 0.85));
 }
 /* sound-effect captions: above the dialogue line, a little quieter */
 #subtitles .sfx {
@@ -140,8 +140,40 @@ html:not(.pixel-font) #hud {
   font-size: calc(var(--ambu, var(--u)) * 10);
   line-height: calc(var(--ambu, var(--u)) * 11);
   color: #5e6b76;
-  background: rgba(3, 6, 10, 0.42);
+  background: rgba(3, 6, 10, calc(var(--subbg) * 0.58));
   padding: var(--u) calc(var(--u) * 4) 0;
+}
+/* with no plate the 1-pixel outline carries the text alone: make it a full ring */
+#subtitles .sub {
+  text-shadow: var(--outline), calc(var(--u) * -1) calc(var(--u) * -1) 0 var(--ink);
+}
+
+/*
+ * Compact low band (Hud.setCaptionLow): a figure stands in the middle of the
+ * view. The top edge is pinned at 86.25 % of the view (--lowtop, whole
+ * pixels, Hud.fit) and the
+ * stack grows DOWNWARD from it: the dialogue line first, then the one sound
+ * caption; ambience waits. One font pixel smaller, lines a little wider, so
+ * nothing ever climbs into the centre third or over the figure's chest.
+ */
+#hud #subtitles.low {
+  inset: var(--lowtop, 86.25%) 0 0 0;
+  height: auto;
+  justify-content: flex-start;
+  padding-bottom: 0;
+  gap: var(--u);
+}
+#subtitles.low .sub {
+  max-width: calc(var(--u) * 304);
+  padding: var(--u) calc(var(--u) * 4) 0;
+  font-size: calc(var(--ambu, var(--u)) * 10);
+  line-height: calc(var(--ambu, var(--u)) * 11);
+}
+#subtitles.low .sfx {
+  order: 1;
+}
+#subtitles.low .sfx.ambience {
+  display: none;
 }
 
 /* ------------------------------------------------------- interaction prompt */
@@ -170,6 +202,9 @@ html:not(.pixel-font) #hud {
   box-shadow: 0 calc(var(--u) * 1) 0 0 var(--dim), 0 0 0 calc(var(--u) * 1) #000;
 }
 
+#prompt .key[hidden] {
+  display: none;
+}
 #prompt .lockhint {
   position: absolute;
   left: 0;
@@ -387,6 +422,18 @@ html:not(.pixel-font) #hud {
   background:
     radial-gradient(ellipse 70% 62% at 50% 46%, rgba(6, 7, 10, 0.5) 0%, rgba(3, 3, 5, 0.86) 70%, rgba(0, 0, 0, 0.97) 100%);
   animation: menu-hold 0.45s steps(1) both;
+}
+/*
+ * A shade behind the heading and the items: the brightest thing in the room
+ * (the bulb) must never sit as a smudge under the title or PAUSED. The room
+ * still shows around it, darker toward the edges.
+ */
+#menu .screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 50% 34% at 50% 34%, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.62) 50%, rgba(0, 0, 0, 0) 100%);
 }
 /* title: the room behind shows through at about a quarter of its light */
 #menu .screen.start {
@@ -826,6 +873,11 @@ html:not(.pixel-font) #hud {
   color: var(--faint);
   text-align: center;
 }
+#menu .opts .padnote {
+  margin-top: calc(var(--u) * 1);
+  color: var(--faint);
+  text-align: center;
+}
 /* the key cap, like the interaction prompt's [E] */
 #menu .opts button.bind:not(.waiting) .val.key::before {
   content: '[';
@@ -956,12 +1008,18 @@ html:not(.pixel-font) #hud {
 
 /* ------------------------------------------------- boot failure (no WebGL) */
 /*
- * Pure CSS (no WebGL, no canvas): the pixel font at 2 or 4 CSS px per font
- * pixel, SVG-turbulence grain crawling at ~24 Hz, scanlines and a vignette,
- * so the one screen a player without WebGL sees still looks like the game.
+ * Pure CSS (no WebGL, no canvas), laid out exactly like the in-game NO
+ * SIGNAL card (#fade .nosig): main.ts sets --g to the HUD unit the game
+ * would use in this window (hudScale of the letterboxed 4:3 view) and
+ * --vx/--vy/--vw to that view's rect, so type size, line height, gaps,
+ * the 40-character body measure and the OSD corner all match. SVG grain
+ * crawling at ~24 Hz, scanlines and a vignette.
  */
 #boot.failed {
-  --g: 2px; /* one font pixel */
+  --g: 2px; /* one HUD pixel (main.ts fitBootCard) */
+  --vx: 0px;
+  --vy: 0px;
+  --vw: 100vw;
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -971,20 +1029,19 @@ html:not(.pixel-font) #hud {
   align-items: center;
   justify-content: center;
   gap: calc(var(--g) * 9);
-  padding: 0 8%;
+  padding: 0 max(calc(var(--vx) + var(--g) * 36), 4%);
   text-align: center;
   background: radial-gradient(ellipse 70% 60% at 50% 46%, #17130e 0%, #080706 60%, #000 100%);
   color: var(--dim);
   font-family: var(--pixel-font);
   font-size: calc(var(--g) * 10);
-  line-height: calc(var(--g) * 13);
+  line-height: calc(var(--g) * 11);
   letter-spacing: 0;
   -webkit-font-smoothing: none;
   font-synthesis: none;
-  text-shadow: var(--g) var(--g) 0 #000;
-}
-@media (min-width: 1500px) and (min-height: 1000px) {
-  #boot.failed { --g: 3px; }
+  font-kerning: none;
+  /* the HUD's hard 1-pixel outline */
+  text-shadow: var(--g) 0 0 #000, calc(var(--g) * -1) 0 0 #000, 0 var(--g) 0 #000, 0 calc(var(--g) * -1) 0 #000, var(--g) var(--g) 0 #000;
 }
 #boot.failed::before,
 #boot.failed::after {
@@ -1009,13 +1066,12 @@ html:not(.pixel-font) #hud {
 #boot.failed > div {
   position: relative;
   z-index: 1;
-  max-width: calc(var(--g) * 6 * 54);
 }
 #boot.failed .osd {
   position: absolute;
-  top: calc(var(--g) * 10);
-  left: calc(var(--g) * 12);
-  color: #d8d2c4;
+  top: calc(var(--vy) + var(--g) * 10);
+  left: calc(var(--vx) + var(--g) * 12);
+  color: #eef0f2;
   letter-spacing: var(--g);
   animation: hud-blink 1s steps(1) infinite;
 }
@@ -1033,6 +1089,7 @@ html:not(.pixel-font) #hud {
 }
 #boot.failed .body {
   color: var(--bone);
+  max-width: calc(var(--g) * 6 * 40);
 }
 #boot.failed .hint {
   color: var(--faint);

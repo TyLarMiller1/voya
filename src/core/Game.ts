@@ -38,8 +38,33 @@ import linksJson from '../data/links.json';
 import uiJson from '../data/ui.json';
 import type { LinksData } from '../data/schema';
 
+/**
+ * Game flow for code outside the composition root (menus, the end screen,
+ * scenes): `ctx.game.toTitle()`, `ctx.game.newGame()`.
+ */
+export interface GameFlow {
+  /**
+   * Back to the title card from anywhere (pause card QUIT TO TITLE, the end
+   * screen's Main menu): stops dialogue and the phone, closes any card,
+   * releases the mouse, fades to the title backdrop (scenes.json
+   * startScene) and shows the title (CONTINUE / NEW GAME with a save).
+   * The save is untouched: CONTINUE resumes at the start of the scene it
+   * was written in. Resolves once the title card is up.
+   */
+  toTitle(): Promise<void>;
+  /**
+   * Forget the save and the flags and play the first scene of the demo that
+   * has a scene file (the end screen's Play again). Call it from a click or
+   * key handler: it asks for pointer lock and the audio unlock, which need
+   * a user gesture. Resolves once play has started.
+   */
+  newGame(): Promise<void>;
+}
+
 export interface GameContext {
   state: GameState;
+  /** Title / new game flow (see GameFlow). */
+  game: GameFlow;
   data: GameData & { links: LinksData };
   events: EventBus<GameEvents>;
   input: Input;
@@ -159,6 +184,10 @@ export class Game {
       events.emit('game:state', { from, to });
     };
     ctx.validate = () => validateData(data, sceneModuleNames());
+    ctx.game = {
+      toTitle: () => this.toTitle(),
+      newGame: () => new Promise<void>((resolve) => this.begin(() => this.newGame(), resolve)),
+    };
     this.ctx = ctx;
 
     this.debug = new Debug(ctx);
@@ -197,11 +226,13 @@ export class Game {
       if (key === 'ps1Strength' || key === 'brightness') applyVisual();
       if (key === 'subtitleSize') hud.applySubtitleSize();
       if (key === 'reduceFlashing') hud.applyAccessibility();
+      if (key === 'subtitleBackground') hud.applySubtitleBackground();
     });
-    // a scene never leaves its screen static (or caption lift) behind in the next one
+    // a scene never leaves its screen static, its compact caption band or its objective line behind in the next one
     events.on('scene:exit', () => {
       renderer.clearStatic();
-      hud.setCaptionLift(0);
+      hud.setCaptionLow(false);
+      hud.setPrompt(null);
     });
 
     // Losing the pointer (Esc, alt-tab) pauses, in play and in cutscenes alike.
@@ -277,6 +308,7 @@ export class Game {
 
   /** Title card: PRESS START, or CONTINUE / NEW GAME when there is a save. */
   private showTitle(): void {
+    this.ctx.setState('menu');
     const ctx = this.ctx;
     const save = ctx.save.load();
     ctx.menus.showStart({
@@ -297,12 +329,40 @@ export class Game {
     await ctx.scenes.goTo(first, { autosave: true });
   }
 
+  /** In flight: a second QUIT TO TITLE while the first is fading is ignored. */
+  private quitting: Promise<void> | null = null;
+
+  /** GameFlow.toTitle: see GameFlow. */
+  private toTitle(): Promise<void> {
+    if (this.quitting) return this.quitting;
+    const ctx = this.ctx;
+    const run = async () => {
+      ctx.menus.hide();
+      ctx.dialogue.stop();
+      ctx.hud.hidePhone();
+      ctx.hud.clearSubtitles();
+      ctx.hud.setPrompt(null);
+      // out of play: no pause card, audio released, mouse free; state 'menu' (nothing updates)
+      this.pause.toMenu();
+      try {
+        await ctx.scenes.goTo(ctx.data.scenes.startScene);
+      } catch (e) {
+        console.error('[game] could not load the title backdrop:', e);
+      }
+      ctx.hud.clearObjective();
+      this.showTitle();
+    };
+    this.quitting = run().finally(() => (this.quitting = null));
+    return this.quitting;
+  }
+
   /**
    * Leave the title card for play. The audio unlock and the pointer lock are
    * asked for in the same click / key press (browsers require a gesture);
-   * `load` (Continue, New Game) runs before play starts.
+   * `load` (Continue, New Game) runs before play starts; `started` is called
+   * once play has started.
    */
-  private begin(load?: () => Promise<unknown>): void {
+  private begin(load?: () => Promise<unknown>, started?: () => void): void {
     const ctx = this.ctx;
     void ctx.audio.unlock();
     ctx.menus.hide();
@@ -310,6 +370,7 @@ export class Game {
     const play = () => {
       this.pause.startPlay('playing');
       ctx.objectives.show();
+      started?.();
     };
     if (load) void load().then(play, (e) => {
       console.error('[game] could not start:', e);

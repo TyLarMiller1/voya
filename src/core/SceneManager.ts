@@ -1,6 +1,7 @@
 import type { GameContext } from './Game';
 import type { GameScene } from './BaseScene';
 import { sceneLoader } from '../scenes';
+import { DEFAULT_TUNING } from '../player/PlayerController';
 
 /** Seconds of the fade to black before a scene change, and of the fade in after it. */
 export const SCENE_FADE = { out: 0.6, in: 0.8 };
@@ -21,9 +22,16 @@ export interface GoToOptions {
   objective?: string | null;
   /** Entered from a save (Continue, restart at a checkpoint): SceneEntry.restored. */
   restored?: boolean;
-  /** Seconds to fade out (default SCENE_FADE.out with a scene up, 0 from an empty screen); 0 = hard cut. */
+  /**
+   * Seconds to fade out; 0 = hard cut. Default: the current scene's
+   * scenes.json `fadeOut`, else SCENE_FADE.out (0 from an empty screen).
+   */
   fadeOut?: number;
-  /** Seconds to fade in once the scene is up (default SCENE_FADE.in); 0 = hard cut. */
+  /**
+   * Seconds to fade in once the scene is up; 0 = hard cut in. Default: the
+   * new scene's scenes.json `fadeIn`, else SCENE_FADE.in. Ignored when the
+   * scene took the fade over in enter() (see SceneManager: starting black).
+   */
   fadeIn?: number;
 }
 
@@ -60,6 +68,19 @@ interface SceneRequest {
  * - A scene that is unknown, has no module yet, or fails to load never leaves
  *   a black screen: the error is logged, the fade is lifted, and the game
  *   falls back to scenes.json `startScene`.
+ *
+ * Fades: out over `fadeOut` (option > old scene's scenes.json `fadeOut` >
+ * SCENE_FADE.out), in over `fadeIn` (option > new scene's `fadeIn` >
+ * SCENE_FADE.in); 0 is a hard cut. Starting black: the fade-in only runs if
+ * nothing touched ctx.fade during enter(), the systems' onSceneEnter and the
+ * scene:enter handlers. A scene that calls `ctx.fade.cut(1)` there stays
+ * black until it fades in itself (`ctx.fade.to(0, s)`); one that calls
+ * `ctx.fade.to(0, 3)` gets its own slow fade-in.
+ *
+ * Scene-scoped engine state never leaks into the next scene: exitCurrent()
+ * puts back ctx.activeCamera (player camera), player.controlsCamera,
+ * player.tuning (DEFAULT_TUNING), input enabled with move/look scale 1, and
+ * the objective is cleared (ObjectiveSystem). See resetSceneState().
  */
 export class SceneManager {
   current: GameScene | null = null;
@@ -161,10 +182,13 @@ export class SceneManager {
       return fallback(why);
     }
 
-    const fadeOut = opts.fadeOut ?? (this.current ? SCENE_FADE.out : 0);
+    const fadeOut = opts.fadeOut ?? (this.current ? (this.current.def.fadeOut ?? SCENE_FADE.out) : 0);
     if (this.current && fadeOut > 0) await ctx.fade.to(1, fadeOut);
     else ctx.fade.cut(1);
     this.exitCurrent();
+    // solid for the new scene's entry, even if something cut into the fade-out
+    if (ctx.fade.level !== 1) ctx.fade.cut(1);
+    const fadeMark = ctx.fade.changes;
     let scene: GameScene | null = null;
     try {
       const mod = await loader();
@@ -181,7 +205,8 @@ export class SceneManager {
       if (opts.autosave) ctx.save.write({ scene: id, spawn: opts.spawn });
       // compile shaders up front to avoid a hitch on first view
       ctx.renderer.webgl.compile(scene.scene, ctx.activeCamera);
-      void ctx.fade.to(0, opts.fadeIn ?? SCENE_FADE.in);
+      // Fade in only if nobody took the fade over on entry (a scene that starts black, or fades in its own way).
+      if (ctx.fade.changes === fadeMark) void ctx.fade.to(0, opts.fadeIn ?? scene.def.fadeIn ?? SCENE_FADE.in);
     } catch (e) {
       console.error(`[scenes] could not load "${id}":`, e);
       if (scene) {
@@ -208,6 +233,27 @@ export class SceneManager {
     old.exit(ctx);
     ctx.events.emit('scene:exit', { id: old.id });
     old.dispose();
+    this.resetSceneState();
+  }
+
+  /**
+   * Engine state a scene may change for itself, back to the defaults before
+   * the next scene enters: the render camera (a cutscene camera), who drives
+   * the player camera, Leah's tuning (young Leah in P.1), and the input lock
+   * and slow-down (scene 1.6). Systems reset their own state in
+   * onSceneExit (objective, dialogue, interaction, triggers); AudioSystem
+   * restores its bus fades on scene:exit.
+   */
+  resetSceneState(): void {
+    const ctx = this.ctx;
+    const p = ctx.player;
+    ctx.activeCamera = p.camera;
+    p.controlsCamera = true;
+    // assign, don't replace: code holding the object keeps seeing the live one
+    Object.assign(p.tuning, DEFAULT_TUNING);
+    ctx.input.setEnabled(true, true);
+    ctx.input.moveScale = 1;
+    ctx.input.lookScale = 1;
   }
 
   update(dt: number): void {

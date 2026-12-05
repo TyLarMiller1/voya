@@ -23,6 +23,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   range('sensitivity', 'times'),
   range('padSensitivity', 'times'),
   toggle('invertY'),
+  toggle('padInvertY'),
   choice('padLayout', SETTING_ENUMS.padLayout),
   choice('runMode', SETTING_ENUMS.runMode),
   choice('crouchMode', SETTING_ENUMS.crouchMode),
@@ -30,12 +31,14 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   toggle('reduceFlashing'),
   toggle('subtitles'),
   choice('subtitleSize', SETTING_ENUMS.subtitleSize),
+  range('subtitleBackground'),
   range('ps1Strength'),
   range('brightness'),
   range('master'),
   range('music'),
   range('voice'),
   range('effects'),
+  toggle('monoAudio'),
 ];
 
 /** Every setting key that has a row (for the validator). */

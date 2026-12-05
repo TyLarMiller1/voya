@@ -21,6 +21,12 @@ export interface FadeTarget {
 export class Fade {
   /** Current level, 0 (clear) .. 1 (solid colour). */
   level: number;
+  /**
+   * Counts every to() / cut() call. SceneManager compares it across a
+   * scene's entry to see whether the scene took the fade over (started
+   * black, or fades in its own way) before running its own fade-in.
+   */
+  changes = 0;
   color = '#000000';
   private from = 0;
   private target = 0;
@@ -49,6 +55,7 @@ export class Fade {
    */
   to(level: number, seconds: number, color?: string): Promise<boolean> {
     this.settle(false);
+    this.changes++;
     if (color) this.color = color;
     const lv = Math.min(1, Math.max(0, level));
     if (!(seconds > 0) || lv === this.level) {

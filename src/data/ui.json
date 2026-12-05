@@ -13,7 +13,9 @@
     "objective": "OBJECTIVE",
     "resume": "RESUME",
     "settings": "SETTINGS",
-    "hint": "Enter select · Esc/B resume · START resume"
+    "quit": "QUIT TO TITLE",
+    "hint": "Enter select · Esc resume",
+    "padHint": "A select · B / START resume"
   },
   "settings": {
     "osd": "MENU",
@@ -29,6 +31,7 @@
       "sensitivity": "MOUSE SENSITIVITY",
       "padSensitivity": "PAD SENSITIVITY",
       "invertY": "INVERT Y",
+      "padInvertY": "PAD INVERT Y",
       "padLayout": "PAD LAYOUT",
       "runMode": "RUN",
       "crouchMode": "CROUCH",
@@ -36,19 +39,38 @@
       "reduceFlashing": "REDUCE FLASHING",
       "subtitles": "SUBTITLES",
       "subtitleSize": "SUBTITLE SIZE",
+      "subtitleBackground": "SUBTITLE BACKING",
       "ps1Strength": "PS1 EFFECT",
       "brightness": "BRIGHTNESS",
       "master": "MASTER VOLUME",
       "music": "MUSIC",
       "voice": "VOICE",
-      "effects": "EFFECTS"
+      "effects": "EFFECTS",
+      "monoAudio": "MONO AUDIO"
     },
     "values": {
-      "padLayout": { "standard": "STANDARD", "southpaw": "SOUTHPAW" },
-      "runMode": { "hold": "HOLD", "toggle": "TOGGLE" },
-      "crouchMode": { "toggle": "TOGGLE", "hold": "HOLD" },
-      "cameraMotion": { "0": "OFF", "0.5": "HALF", "1": "FULL" },
-      "subtitleSize": { "s": "SMALL", "m": "MEDIUM", "l": "LARGE" }
+      "padLayout": {
+        "standard": "STANDARD",
+        "southpaw": "SOUTHPAW"
+      },
+      "runMode": {
+        "hold": "HOLD",
+        "toggle": "TOGGLE"
+      },
+      "crouchMode": {
+        "toggle": "TOGGLE",
+        "hold": "HOLD"
+      },
+      "cameraMotion": {
+        "0": "OFF",
+        "0.5": "HALF",
+        "1": "FULL"
+      },
+      "subtitleSize": {
+        "s": "SMALL",
+        "m": "MEDIUM",
+        "l": "LARGE"
+      }
     }
   },
   "controls": {
@@ -69,8 +91,14 @@
     "and": " and ",
     "tabToo": "+TAB",
     "sticks": {
-      "standard": { "move": "L STICK", "look": "R STICK" },
-      "southpaw": { "move": "R STICK", "look": "L STICK" }
+      "standard": {
+        "move": "L STICK",
+        "look": "R STICK"
+      },
+      "southpaw": {
+        "move": "R STICK",
+        "look": "L STICK"
+      }
     },
     "pad": {
       "forward": "{move} ▲",
@@ -83,7 +111,8 @@
       "phone": "Y △",
       "suit": "X □",
       "objective": "SELECT"
-    }
+    },
+    "padNote": "Pad buttons are fixed for now"
   },
   "hud": {
     "objective": "OBJECTIVE",
@@ -91,16 +120,60 @@
     "noSignalOsd": "NO SIGNAL",
     "noSignal": "NO SIGNAL",
     "noSignalBody": "The graphics card dropped the picture. The game is paused where you left it and carries on when it comes back.",
-    "noSignalHint": "If it stays black, reload the page"
+    "noSignalHint": "If it stays black, reload.",
+    "phoneIncoming": "INCOMING",
+    "phoneDialing": "CALLING",
+    "phoneConnected": "CONNECTED"
   },
   "strip": [
-    { "actions": ["forward", "left", "back", "right"], "label": "move" },
-    { "key": "MOUSE", "label": "look" },
-    { "actions": ["run"], "label": "run" },
-    { "actions": ["crouch"], "label": "crouch" },
-    { "actions": ["interact"], "label": "use" },
-    { "actions": ["objective"], "label": "objective" },
-    { "key": "ESC", "label": "pause" }
+    {
+      "actions": [
+        "forward",
+        "left",
+        "back",
+        "right"
+      ],
+      "label": "move",
+      "pad": "{move}"
+    },
+    {
+      "key": "MOUSE",
+      "label": "look",
+      "pad": "{look}"
+    },
+    {
+      "actions": [
+        "run"
+      ],
+      "label": "run",
+      "pad": "L3"
+    },
+    {
+      "actions": [
+        "crouch"
+      ],
+      "label": "crouch",
+      "pad": "B"
+    },
+    {
+      "actions": [
+        "interact"
+      ],
+      "label": "use",
+      "pad": "A"
+    },
+    {
+      "actions": [
+        "objective"
+      ],
+      "label": "objective",
+      "pad": "SELECT"
+    },
+    {
+      "key": "ESC",
+      "label": "pause",
+      "pad": "START"
+    }
   ],
   "actions": {
     "forward": "FORWARD",
@@ -113,5 +186,16 @@
     "phone": "PHONE",
     "suit": "SUIT ON / OFF",
     "objective": "SHOW OBJECTIVE"
+  },
+  "boot": {
+    "loading": "LOADING…",
+    "brand": "DISTORTED LIGHT",
+    "webglOsd": "NO SIGNAL",
+    "webglTitle": "WEBGL IS UNAVAILABLE",
+    "webglBody": "DISTORTED LIGHT needs WebGL. Turn on hardware acceleration (Chrome / Edge: Settings > System; Firefox: Settings > General > Performance), update your graphics driver, then reload.",
+    "startOsd": "STOP",
+    "startTitle": "THE GAME COULD NOT START",
+    "startBody": "Something went wrong while loading. Reload the page; if it keeps happening, the browser console (F12) has the details.",
+    "hint": "Reload the page to try again."
   }
 }

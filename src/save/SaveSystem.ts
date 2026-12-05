@@ -96,8 +96,19 @@ export class SaveSystem implements System {
   async restore(data: SaveData | null = this.load()): Promise<boolean> {
     if (!data) return false;
     const ctx = this.ctx;
+    const opts = { spawn: data.spawn, checkpoint: data.checkpoint, objective: data.objective, restored: true };
+    // During play (the chase's "caught: restart at the checkpoint") the change
+    // goes through request(): it starts at the end of the frame, so the old
+    // scene is never exited in the middle of the caller's update. The flags
+    // are put back at that moment too, after the old scene's exit.
+    if (ctx.state === 'playing' || ctx.state === 'cutscene') {
+      const off = ctx.events.once('scene:exit', () => ctx.flags.load(data.flags));
+      await ctx.scenes.request(data.scene, opts);
+      off();
+      return true;
+    }
     ctx.flags.load(data.flags);
-    await ctx.scenes.goTo(data.scene, { spawn: data.spawn, checkpoint: data.checkpoint, objective: data.objective, restored: true });
+    await ctx.scenes.goTo(data.scene, opts);
     return true;
   }
 

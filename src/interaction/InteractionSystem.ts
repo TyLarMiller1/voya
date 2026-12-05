@@ -3,21 +3,47 @@ import type { GameContext } from '../core/Game';
 import type { GameScene } from '../core/BaseScene';
 import type { System } from '../core/types';
 import type { InteractableDef } from '../data/schema';
+import { keyLabel } from '../ui/keyLabel';
 
 /** Farthest an interactable can be (metres, eye to its centre) and still offer a prompt. */
 export const INTERACT_RANGE = 2;
 /** Minimum cosine between the view direction and the direction to the item (about 14 degrees). */
 export const INTERACT_LOOK_DOT = 0.97;
 
+/** What can block the view of an item: CollisionWorld (scene colliders), or a fake in tests. */
+export interface SightBlocker {
+  raycast(origin: THREE.Vector3, dir: THREE.Vector3, maxDist: number): unknown;
+}
+
 const _eye = new THREE.Vector3();
 const _fwd = new THREE.Vector3();
 const _to = new THREE.Vector3();
+const _dir = new THREE.Vector3();
+
+/** Reused event payloads: focus changes and uses are rare, but nothing here allocates per frame. */
+const FOCUS = { id: null as string | null };
+const USE = { id: '' };
 
 /**
  * Look-at interaction: while playing, the interactable Leah is looking
- * straight at (view cone dot > 0.97) within 2 m shows its prompt ("[E] Examine");
- * Interact plays its examine sequence and runs its actions. The prompt is set
- * only when the target changes, so the HUD is not rewritten every frame.
+ * straight at (view cone dot > 0.97) within 2 m, with nothing solid in
+ * between, shows its prompt ("[E] Examine"); Interact plays its examine
+ * sequence and runs its actions.
+ *
+ * - Line of sight: a ray from the eye to the item (CollisionWorld.raycast
+ *   over the scene's colliders) that hits anything before `radius` short of
+ *   the item's centre hides it: no examining through walls or closed doors.
+ *   `radius` (the object's rough size) keeps its own collider, or the crate
+ *   it sits on, from hiding it.
+ * - The prompt's key is the key bound to Interact right now
+ *   (settings.binding('interact')), or the pad button (ui.json
+ *   controls.pad.interact) when the gamepad was used last. It is rewritten
+ *   only when the target, the binding or the device changes.
+ * - Events: interact:focus { id | null } when the target changes,
+ *   interact:use { id } when the player uses it (payloads are reused).
+ * - Examine lines play on the 'main' dialogue channel, so a phone call
+ *   ('phone' channel) carries on underneath. While a lockInput sequence
+ *   plays (dialogue.inputLocked), nothing can be used.
  */
 export class InteractionSystem implements System {
   readonly items = new Map<string, InteractableDef>();
@@ -26,6 +52,17 @@ export class InteractionSystem implements System {
   /** The interactable under the player's gaze, or null. */
   target: InteractableDef | null = null;
   private shown: InteractableDef | null = null;
+  private shownKey = '';
+  /** Key label cache: rebuilt when the binding or the device changes. */
+  private keyDirty = true;
+  private keyText = '';
+  private keyDevice: 'kbm' | 'gamepad' | '' = '';
+
+  init(ctx: GameContext): void {
+    ctx.events.on('settings:changed', ({ key }) => {
+      if (key === 'keyBindings' || key === 'padLayout') this.keyDirty = true;
+    });
+  }
 
   onSceneEnter(scene: GameScene): void {
     this.clear();
@@ -48,8 +85,18 @@ export class InteractionSystem implements System {
     this.target = null;
   }
 
-  /** The best interactable for an eye position and a unit view direction (pure: used by tests too). */
-  static pick(items: readonly InteractableDef[], eye: THREE.Vector3, fwd: THREE.Vector3, flags?: { test(c: InteractableDef['if']): boolean }): InteractableDef | null {
+  /**
+   * The best interactable for an eye position and a unit view direction
+   * (pure: used by tests too). `world` blocks the view (line of sight);
+   * `flags` tests each item's condition.
+   */
+  static pick(
+    items: readonly InteractableDef[],
+    eye: THREE.Vector3,
+    fwd: THREE.Vector3,
+    flags?: { test(c: InteractableDef['if']): boolean },
+    world?: SightBlocker | null,
+  ): InteractableDef | null {
     let best: InteractableDef | null = null;
     let bestDot = INTERACT_LOOK_DOT;
     for (let i = 0; i < items.length; i++) {
@@ -59,6 +106,9 @@ export class InteractionSystem implements System {
       if (d > INTERACT_RANGE || d < 1e-4) continue;
       const dot = _to.dot(fwd) / d;
       if (dot <= bestDot || (flags && !flags.test(def.if))) continue;
+      // line of sight, only for a candidate that would win
+      const clear = d - Math.max(0, def.radius || 0);
+      if (world && clear > 0.02 && world.raycast(eye, _dir.copy(_to).divideScalar(d), clear)) continue;
       bestDot = dot;
       best = def;
     }
@@ -66,7 +116,7 @@ export class InteractionSystem implements System {
   }
 
   update(_dt: number, ctx: GameContext): void {
-    if (ctx.state !== 'playing' || !ctx.player.controlsCamera) {
+    if (ctx.state !== 'playing' || !ctx.player.controlsCamera || ctx.dialogue.inputLocked) {
       this.target = null;
       this.show(ctx, null);
       return;
@@ -74,18 +124,37 @@ export class InteractionSystem implements System {
     const cam = ctx.player.camera;
     cam.getWorldPosition(_eye);
     cam.getWorldDirection(_fwd);
-    this.target = InteractionSystem.pick(this.list, _eye, _fwd, ctx.flags);
+    this.target = InteractionSystem.pick(this.list, _eye, _fwd, ctx.flags, ctx.scenes.current?.collision);
     this.show(ctx, this.target);
     if (this.target && ctx.input.wasPressed('interact')) {
       const def = this.target;
-      if (def.examine) void ctx.dialogue.play(def.examine);
+      USE.id = def.id;
+      ctx.events.emit('interact:use', USE);
+      if (def.examine) void ctx.dialogue.play(def.examine, { channel: 'main' });
       ctx.triggers.run(def.actions);
     }
   }
 
+  /** The label of what to press: the bound key, or the pad button when the gamepad was used last. */
+  promptKey(ctx: GameContext): string {
+    const device = ctx.input.lastDevice;
+    if (this.keyDirty || device !== this.keyDevice) {
+      this.keyDirty = false;
+      this.keyDevice = device;
+      this.keyText = device === 'gamepad' ? ctx.data.ui.controls.pad.interact : keyLabel(ctx.settings.binding('interact'));
+    }
+    return this.keyText;
+  }
+
   private show(ctx: GameContext, def: InteractableDef | null): void {
-    if (def === this.shown) return;
-    this.shown = def;
-    ctx.hud.setPrompt(def ? def.prompt : null);
+    const key = def ? this.promptKey(ctx) : '';
+    if (def === this.shown && key === this.shownKey) return;
+    if (def !== this.shown) {
+      FOCUS.id = def ? def.id : null;
+      this.shown = def;
+      ctx.events.emit('interact:focus', FOCUS);
+    }
+    this.shownKey = key;
+    ctx.hud.setPrompt(def ? def.prompt : null, key);
   }
 }

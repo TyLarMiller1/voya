@@ -10,19 +10,26 @@ import type { GameEvents } from '../src/core/events';
 const loaded: string[] = [];
 /** Spawn each fake scene was entered at. */
 const spawns: string[] = [];
+/** Called from every fake scene's enter() (a test sets it to act like scene code). */
+const hooks: { onEnter: ((ctx: GameContext, id: string) => void) | null } = { onEnter: null };
 vi.mock('../src/scenes', () => {
   const make = (id: string, fail = false) =>
     class {
       id = id;
       scene = {};
-      def = {};
+      def: Record<string, unknown>;
+      constructor(ctx: GameContext) {
+        // like BaseScene: the scene's own scenes.json entry
+        this.def = (ctx?.data?.scenes?.scenes[id] as unknown as Record<string, unknown>) ?? {};
+      }
       async load() {
         await new Promise((r) => setTimeout(r, 5));
         if (fail) throw new Error('boom');
       }
-      enter(_ctx: unknown, spawn: string) {
+      enter(ctx: GameContext, spawn: string) {
         loaded.push(id);
         spawns.push(spawn);
+        hooks.onEnter?.(ctx, id);
       }
       update() {}
       exit() {}
@@ -32,6 +39,7 @@ vi.mock('../src/scenes', () => {
     start: async () => ({ default: make('start') }),
     good: async () => ({ default: make('good') }),
     other: async () => ({ default: make('other') }),
+    slow: async () => ({ default: make('slow') }),
     broken: async () => ({ default: make('broken', true) }),
   };
   return {
@@ -43,37 +51,60 @@ vi.mock('../src/scenes', () => {
 });
 
 const { SceneManager } = await import('../src/core/SceneManager');
+const { DEFAULT_TUNING } = await import('../src/player/PlayerController');
 const { TriggerSystem } = await import('../src/core/Triggers');
 
-/** A fade that arrives at once, recording every level asked for (seconds 0 = cut). */
+/** A fade that arrives at once, recording every level asked for (seconds 0 = cut); counts changes like Fade. */
 function fakeFade() {
   const log: string[] = [];
   const fade = {
     level: 0,
+    changes: 0,
     to: vi.fn(async (level: number, seconds: number) => {
       fade.level = level;
+      fade.changes++;
       log.push(`${level}/${seconds}`);
       return true;
     }),
     cut: (level: number) => {
       fade.level = level;
+      fade.changes++;
       log.push(`${level}/cut`);
     },
   };
   return { fade, log };
 }
 
+/** Player and input as a scene may leave them (Phase 3+ scenes change these). */
+function fakePlayerInput() {
+  const camera = { name: 'player-camera' };
+  const player = { camera, controlsCamera: true, tuning: { ...DEFAULT_TUNING }, position: new THREE.Vector3() };
+  const input = {
+    moveScale: 1,
+    lookScale: 1,
+    enabled: [true, true] as [boolean, boolean],
+    setEnabled(m: boolean, l: boolean) {
+      input.enabled = [m, l];
+    },
+  };
+  return { player, input };
+}
+
 function setup() {
   loaded.length = 0;
   spawns.length = 0;
+  hooks.onEnter = null;
   const scenes: ScenesData = {
     startScene: 'start',
     order: [],
     scenes: Object.fromEntries(
-      ['start', 'good', 'other', 'broken', 'p1'].map((id) => [id, { title: id, module: id === 'p1' ? null : id, next: null }]),
+      ['start', 'good', 'other', 'broken', 'p1', 'slow'].map((id) => [id, { title: id, module: id === 'p1' ? null : id, next: null }]),
     ),
   };
+  // 'slow' (scenes.json fades): fades in over 3 s and leaves with a hard cut
+  Object.assign(scenes.scenes.slow, { fadeIn: 3, fadeOut: 0 });
   const { fade, log } = fakeFade();
+  const { player, input } = fakePlayerInput();
   const ctx = {
     data: { scenes },
     systems: [],
@@ -82,10 +113,11 @@ function setup() {
     save: { write: vi.fn() },
     objectives: { restore: vi.fn() },
     renderer: { webgl: { compile: vi.fn() } },
-    activeCamera: {},
-    player: { camera: {} },
+    activeCamera: player.camera,
+    player,
+    input,
   } as unknown as GameContext;
-  return { sm: new SceneManager(ctx), fade, fadeLog: log, ctx };
+  return { sm: new SceneManager(ctx), fade, fadeLog: log, ctx, player, input };
 }
 
 describe('SceneManager', () => {
@@ -146,6 +178,60 @@ describe('SceneManager', () => {
     expect(fadeLog).toEqual(['1/0.25', '0/0']);
   });
 
+  it('scenes.json fadeIn / fadeOut are the defaults; a goTo option wins over them', async () => {
+    const { sm, fadeLog } = setup();
+    await sm.goTo('slow');
+    expect(fadeLog).toEqual(['1/cut', '0/3']);
+    fadeLog.length = 0;
+    await sm.goTo('good'); // leaving 'slow': its fadeOut 0 is a hard cut
+    expect(fadeLog).toEqual(['1/cut', '0/0.8']);
+    fadeLog.length = 0;
+    await sm.goTo('slow', { fadeIn: 0.5 });
+    expect(fadeLog.at(-1)).toBe('0/0.5');
+  });
+
+  it('a scene can start black: if it takes the fade over in enter(), SceneManager does not fade in', async () => {
+    const { sm, fade, fadeLog } = setup();
+    hooks.onEnter = (ctx, id) => {
+      if (id === 'other') ctx.fade.cut(1); // e.g. P.1 opens on black, then fades in on its own cue
+    };
+    await sm.goTo('good');
+    expect(fade.level).toBe(0);
+    fadeLog.length = 0;
+    await sm.goTo('other');
+    expect(fade.level).toBe(1);
+    expect(fadeLog).toEqual(['1/0.6', '1/cut']); // the fade-out, the scene's own cut; no fade-in
+    // a scene that fades in its own way keeps its timing
+    hooks.onEnter = (ctx) => void ctx.fade.to(0, 4);
+    fadeLog.length = 0;
+    await sm.goTo('good');
+    expect(fadeLog).toEqual(['1/0.6', '0/4']);
+  });
+
+  it('scene-scoped engine state is reset on exit: camera, camera control, tuning, input lock and scales', async () => {
+    const { sm, ctx, player, input } = setup();
+    let seen: unknown = null;
+    hooks.onEnter = (c, id) => {
+      if (id === 'good') {
+        // a scene that plays with everything (P.1 young Leah, 1.6 slow lock, a cutscene camera)
+        c.activeCamera = { name: 'cutscene-camera' } as never;
+        c.player.controlsCamera = false;
+        Object.assign(c.player.tuning, { walk: 0.4, eyeStand: 1.15 });
+        c.input.setEnabled(false, false);
+        c.input.moveScale = 0.2;
+        c.input.lookScale = 0.3;
+      } else seen = { cam: c.activeCamera, controls: c.player.controlsCamera, walk: c.player.tuning.walk, eye: c.player.tuning.eyeStand, enabled: [...input.enabled], move: c.input.moveScale, look: c.input.lookScale };
+    };
+    const tuningObject = player.tuning;
+    await sm.goTo('good');
+    expect(ctx.activeCamera).not.toBe(player.camera);
+    await sm.goTo('other');
+    // the next scene enters with the defaults
+    expect(seen).toEqual({ cam: player.camera, controls: true, walk: DEFAULT_TUNING.walk, eye: DEFAULT_TUNING.eyeStand, enabled: [true, true], move: 1, look: 1 });
+    expect(player.tuning).toBe(tuningObject); // assigned in place, not replaced
+    expect(player.tuning).toEqual(DEFAULT_TUNING);
+  });
+
   it('auto-saves only when the entry asks for it (player-started), never on a plain load', async () => {
     const { sm, ctx } = setup();
     await sm.goTo('good'); // boot / title backdrop / ?scene=
@@ -190,7 +276,7 @@ describe('scene change from a trigger (review repro: exit door overlapping a dia
       events,
       flags,
       fade,
-      player: { position: new THREE.Vector3(0, 0, 0), camera: {} },
+      ...fakePlayerInput(),
       data: { scenes: { startScene: 'start', order: [], scenes: { start: { module: 'start' }, good: { module: 'good' } } } },
       save: { write: vi.fn() },
       objectives: { restore: vi.fn() },

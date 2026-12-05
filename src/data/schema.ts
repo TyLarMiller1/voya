@@ -123,8 +123,12 @@ export type TriggerAction =
   | { do: 'dialogue'; sequence: string }
   | { do: 'cutscene'; id: string }
   | { do: 'sound'; asset: string }
-  /** Leave for another scene (auto-saved there). Deferred to the end of the frame; nothing after it in the list runs. */
-  | { do: 'scene'; id: string; spawn?: string }
+  /**
+   * Leave for another scene (auto-saved there). Deferred to the end of the
+   * frame; nothing after it in the list runs. `fadeOut` / `fadeIn`: seconds
+   * (0 = hard cut), over the scenes' own defaults (SceneDef fadeOut / fadeIn).
+   */
+  | { do: 'scene'; id: string; spawn?: string; fadeOut?: number; fadeIn?: number }
   /**
    * Mid-scene restart point: saves this scene, `spawn` (a spawn of this
    * scene, default "default"), the current objective and every flag, under
@@ -176,7 +180,13 @@ export type TriggerDef = BoxTriggerDef | TimerTriggerDef;
 
 export interface InteractableDef {
   id: string;
+  /** Centre of the object. The prompt shows when Leah looks at it (view cone) within 2 m of her eye. */
   pos: Vec3Tuple;
+  /**
+   * Rough size of the object (metres). The line-of-sight ray stops this far
+   * short of `pos`, so the object's own collider (or the crate it sits on)
+   * never hides it, while a wall or a closed door in between does.
+   */
   radius: number;
   prompt: string;
   examine?: string;
@@ -197,7 +207,15 @@ export interface SceneDef {
   environment?: SceneEnvironment;
   suit?: { on: boolean; strength: number };
   spawns?: Record<string, { pos: Vec3Tuple; yaw: number }>;
-  objective?: string;
+  /**
+   * Objective set on entry. The previous scene's objective never carries
+   * over: absent or null = no objective until a trigger sets one.
+   */
+  objective?: string | null;
+  /** Seconds this scene fades in from black when entered (default 0.8; 0 = hard cut in). A scene file can also start black: see SceneManager. */
+  fadeIn?: number;
+  /** Seconds this scene fades to black when left (default 0.6; 0 = hard cut out). A "scene" action's own fadeOut wins. */
+  fadeOut?: number;
   triggers?: TriggerDef[];
   interactables?: InteractableDef[];
   lightZones?: { pos: Vec3Tuple; radius: number }[];
@@ -230,7 +248,7 @@ export type CutsceneEvent =
   | { t: number; do: 'actor'; id: string; action: 'show' | 'hide' | 'move' | 'pose'; pos?: Vec3Tuple; pose?: string }
   | { t: number; do: 'flag'; key: string; value: boolean | number }
   | { t: number; do: 'emit'; event: string; payload?: unknown }
-  | { t: number; do: 'scene'; id: string; spawn?: string };
+  | { t: number; do: 'scene'; id: string; spawn?: string; fadeOut?: number; fadeIn?: number };
 
 export interface CutsceneDef {
   lockInput: boolean;
@@ -253,7 +271,10 @@ export type BindableActionId = 'forward' | 'back' | 'left' | 'right' | 'run' | '
  * currently bound to `actions` (so a rebind shows up there), or a fixed
  * `key` text such as "MOUSE".
  */
-export type ControlsHint = { label: string; actions: BindableActionId[]; key?: never } | { label: string; key: string; actions?: never };
+export type ControlsHint = ({ label: string; actions: BindableActionId[]; key?: never } | { label: string; key: string; actions?: never }) & {
+  /** What the strip shows when the gamepad was used last (may use {move} / {look}). */
+  pad: string;
+};
 
 /**
  * Every word the menus and the HUD show (src/data/ui.json). Placeholders in
@@ -261,7 +282,7 @@ export type ControlsHint = { label: string; actions: BindableActionId[]; key?: n
  */
 export interface UiText {
   title: { osd: string; slogan: string; press: string; continue: string; newGame: string; tone: string };
-  pause: { osd: string; title: string; objective: string; resume: string; settings: string; hint: string };
+  pause: { osd: string; title: string; objective: string; resume: string; settings: string; quit: string; hint: string; padHint: string };
   settings: {
     osd: string;
     title: string;
@@ -303,8 +324,33 @@ export interface UiText {
     sticks: Record<'standard' | 'southpaw', { move: string; look: string }>;
     /** Pad button per action (CLAUDE.md Controls); may use {move} / {look}. */
     pad: Record<BindableActionId, string>;
+    /** Under the list: pad buttons follow the layout preset and can't be remapped yet. */
+    padNote: string;
   };
-  hud: { objective: string; lockHint: string; noSignalOsd: string; noSignal: string; noSignalBody: string; noSignalHint: string };
+  hud: {
+    objective: string;
+    lockHint: string;
+    noSignalOsd: string;
+    noSignal: string;
+    noSignalBody: string;
+    noSignalHint: string;
+    /** Phone panel status words (Hud.showPhone state 'incoming' | 'dialing' | 'connected'). */
+    phoneIncoming: string;
+    phoneDialing: string;
+    phoneConnected: string;
+  };
+  /** The boot screen: LOADING, and the card shown when the game can't start (main.ts). */
+  boot: {
+    loading: string;
+    brand: string;
+    webglOsd: string;
+    webglTitle: string;
+    webglBody: string;
+    startOsd: string;
+    startTitle: string;
+    startBody: string;
+    hint: string;
+  };
   strip: ControlsHint[];
   /** Row names on the CONTROLS (rebinding) screen, one per bindable action. */
   actions: Record<BindableActionId, string>;

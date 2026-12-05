@@ -92,6 +92,22 @@ export class PauseController {
     this.continuePlay();
   }
 
+  /**
+   * Leave play for the title card (QUIT TO TITLE): the pause card closes
+   * without resuming, its audio hold is released, the mouse is freed and
+   * the state becomes 'menu'. A lost GL context keeps NO SIGNAL up (its
+   * restore then has no play to resume).
+   */
+  toMenu(): void {
+    const h = this.host;
+    this.stoppedBy.clear();
+    h.hideCard();
+    h.pointerLock(false);
+    this.hold('menu', false);
+    h.setState('menu');
+    this.swallowPause = false;
+  }
+
   /** The browser took the WebGL context away. */
   onContextLost(): void {
     if (this.lost) return;

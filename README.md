@@ -177,7 +177,10 @@ exactly as they are around your change.
 }
 ```
 
-- Lines come from `script.md` **word for word**.
+- Lines come from `script.md` **word for word**. Keep `script.md` at the repository root (or in
+  `src/data/`): `npm test` and `npm run build` fail if any line (outside `test_` sequences, and
+  apart from `"type": "sound"` captions) is not found in it verbatim. Spacing, `*emphasis*` and
+  curly vs straight quotes don't matter; wording and punctuation do.
 - `*word*` shows the word emphasised in the subtitle.
 - Line ids follow `<scene>_<number>_<speaker>`, numbered in tens: `1_3_010_peter`, `1_3_020_leah`.
   Voice files use the same name (`1_3_010_peter.ogg`).

@@ -10,11 +10,26 @@ import type { DialogueLine, DialogueSequence } from '../data/schema';
  */
 declare const __VOICE_FILES__: Record<string, string> | undefined;
 
+/**
+ * Two independent dialogue channels:
+ *  - 'main': spoken lines in the room, examine lines, scripted scenes.
+ *  - 'phone': a phone call (a sequence with `phoneCall` plays here by
+ *    default). Peter keeps talking while Leah walks, looks and examines.
+ */
+export type DialogueChannel = 'main' | 'phone';
+export const DIALOGUE_CHANNELS: readonly DialogueChannel[] = ['main', 'phone'];
+
+export interface PlayOptions {
+  /** Channel to play on (default: 'phone' for a phoneCall sequence, else 'main'). */
+  channel?: DialogueChannel;
+}
+
 type Phase = 'loading' | 'next' | 'delay' | 'wait' | 'line' | 'done';
 
 /** One playing sequence. Everything about it lives here, so a new play() can never touch an old one. */
 interface Run {
-  /** Generation token: the run is live only while run.gen === DialogueSystem.gen. */
+  channel: DialogueChannel;
+  /** Generation token: the run is live only while run.gen === DialogueSystem.gens[channel]. */
   gen: number;
   id: string;
   seq: DialogueSequence;
@@ -29,6 +44,8 @@ interface Run {
   /** waitFor satisfied by an event or trigger. */
   waitDone: boolean;
   waitOff: (() => void) | null;
+  /** This run disabled player input (sequence lockInput). */
+  locked: boolean;
   resolve: (completed: boolean) => void;
 }
 
@@ -42,10 +59,23 @@ const VOICE_TAIL = 0.25;
  * updates systems while playing or in a cutscene, so pausing (menu, hidden
  * tab) freezes dialogue exactly where it is, and audio.pause() holds the voice.
  *
- * Preemption: play() always replaces whatever is playing. The old run is
- * cancelled (its promise resolves false, its subtitle and voice stop) before
- * the new one starts, and every callback checks its generation token, so
- * `stop(); play(b)` or `play(a); play(b)` can never leave A running.
+ * Channels: 'main' and 'phone' (DialogueChannel) each play one sequence at
+ * a time, independently. A phone call (phoneCall sequence, channel 'phone'
+ * by default) keeps going while Leah examines things or a room line plays
+ * on 'main'; both subtitles can be up at once (the caption stack keeps two
+ * lines). `play(id, { channel })` picks the channel explicitly.
+ *
+ * Preemption, per channel: play() replaces whatever is playing on ITS
+ * channel. The old run is cancelled (its promise resolves false, its
+ * subtitle and voice stop) before the new one starts, and every callback
+ * checks its channel's generation token, so `stop(); play(b)` or
+ * `play(a); play(b)` can never leave A running. stop() stops every channel;
+ * stop(channel) just that one.
+ *
+ * Input lock: a sequence with `"lockInput": true` disables Leah's movement
+ * and look while it plays (input.setEnabled(false, false); restored when it
+ * ends, is stopped or preempted, unless another locking run is still on).
+ * `inputLocked` is true meanwhile, and InteractionSystem refuses examines.
  *
  * Per line:
  *   `if`       skipped when the condition fails
@@ -60,16 +90,14 @@ const VOICE_TAIL = 0.25;
  *              (or phone: true, or a phoneCall sequence)
  *   duration   voice length + a short tail, else line.duration, else a word-count formula
  *
- * Not read yet (the schema and the validator know them, nothing plays them):
+ * Not read yet (the schema and the validator know it, nothing plays it):
  * `line.choices` (Phase 5 adds a 'choice' phase that waits like 'wait' does
- * and emits dialogue:choice) and a sequence's `lockInput` (the cutscene
- * system's input lock, Phase 2/4, will honour it). Lines that carry them play
- * as ordinary lines until then.
+ * and emits dialogue:choice). Lines that carry them play as ordinary lines.
  */
 export class DialogueSystem implements System {
   private ctx!: GameContext;
-  private gen = 0;
-  private run: Run | null = null;
+  private gens: Record<DialogueChannel, number> = { main: 0, phone: 0 };
+  private runs: Record<DialogueChannel, Run | null> = { main: null, phone: null };
 
   init(ctx: GameContext): void {
     this.ctx = ctx;
@@ -83,18 +111,38 @@ export class DialogueSystem implements System {
     }
   }
 
+  /** True while any channel plays. */
   get isPlaying(): boolean {
-    return this.run !== null;
+    return this.runs.main !== null || this.runs.phone !== null;
   }
 
-  /** Id of the playing sequence, or null. */
+  /** True while `channel` plays. */
+  playing(channel: DialogueChannel): boolean {
+    return this.runs[channel] !== null;
+  }
+
+  /** Id of the playing sequence ('main' first, else 'phone'), or null. */
   get current(): string | null {
-    return this.run?.id ?? null;
+    return (this.runs.main ?? this.runs.phone)?.id ?? null;
   }
 
-  /** Id of the line on screen, or null. */
+  /** Id of the sequence playing on `channel`, or null. */
+  currentOn(channel: DialogueChannel): string | null {
+    return this.runs[channel]?.id ?? null;
+  }
+
+  /** Id of the line on screen ('main' first, else 'phone'), or null. */
   get currentLine(): string | null {
-    return this.run?.phase === 'line' ? (this.run.line?.id ?? null) : null;
+    for (const ch of DIALOGUE_CHANNELS) {
+      const r = this.runs[ch];
+      if (r?.phase === 'line' && r.line) return r.line.id;
+    }
+    return null;
+  }
+
+  /** True while a lockInput sequence plays: Leah can't move, look or examine. */
+  get inputLocked(): boolean {
+    return !!(this.runs.main?.locked || this.runs.phone?.locked);
   }
 
   /** Subtitle time when no voice file exists. */
@@ -109,52 +157,68 @@ export class DialogueSystem implements System {
     return line.voice ?? `voice.${line.id}`;
   }
 
+  /** The channel a sequence plays on by default: 'phone' for a phone call, else 'main'. */
+  static channelFor(seq: DialogueSequence): DialogueChannel {
+    return seq.phoneCall ? 'phone' : 'main';
+  }
+
   /**
-   * Play a sequence, preempting any sequence already playing.
+   * Play a sequence, preempting whatever plays on the same channel.
    * Resolves true when it finishes, false if it was stopped or preempted.
    */
-  play(sequenceId: string): Promise<boolean> {
+  play(sequenceId: string, opts: PlayOptions = {}): Promise<boolean> {
     const seq = this.ctx.data.dialogue.sequences[sequenceId];
     if (!seq) {
       console.warn(`[dialogue] unknown sequence "${sequenceId}"`);
       return Promise.resolve(false);
     }
-    this.stop();
-    const gen = ++this.gen;
+    const channel = opts.channel ?? DialogueSystem.channelFor(seq);
+    this.stop(channel);
+    const gen = ++this.gens[channel];
     let resolve!: (b: boolean) => void;
     const done = new Promise<boolean>((r) => (resolve = r));
-    const run: Run = { gen, id: sequenceId, seq, index: 0, phase: 'loading', t: 0, line: null, removeSub: null, voice: null, waitDone: false, waitOff: null, resolve };
-    this.run = run;
+    const run: Run = { channel, gen, id: sequenceId, seq, index: 0, phase: 'loading', t: 0, line: null, removeSub: null, voice: null, waitDone: false, waitOff: null, locked: false, resolve };
+    this.runs[channel] = run;
     if (seq.phoneCall) {
       const c = seq.phoneCall.caller;
-      this.ctx.hud.showPhone(this.ctx.data.dialogue.speakers[c]?.name ?? c, 'CONNECTED');
+      this.ctx.hud.showPhone(this.ctx.data.dialogue.speakers[c]?.name ?? c, 'connected');
+    }
+    if (seq.lockInput) {
+      run.locked = true;
+      this.ctx.input?.setEnabled(false, false);
     }
 
     // Load this sequence's voices first (usually none, or already cached).
     const ids = seq.lines.map(DialogueSystem.voiceId).filter((id) => this.ctx.assets.has(id));
     const ready = () => {
-      if (run.gen === this.gen && run.phase === 'loading') run.phase = 'next';
+      if (this.live(run) && run.phase === 'loading') run.phase = 'next';
     };
     if (!ids.length) ready();
     else void Promise.all(ids.map((id) => this.ctx.assets.load(id))).then(ready, ready);
     return done;
   }
 
-  /** Stop the playing sequence (its promise resolves false). Safe to call any time. */
-  stop(): void {
-    const run = this.run;
-    if (!run) return;
-    this.gen++;
-    this.finish(run, false);
+  /** Stop what plays on `channel`, or on every channel (promises resolve false). Safe to call any time. */
+  stop(channel?: DialogueChannel): void {
+    for (const ch of DIALOGUE_CHANNELS) {
+      if (channel && ch !== channel) continue;
+      const run = this.runs[ch];
+      if (!run) continue;
+      this.gens[ch]++;
+      this.finish(run, false);
+    }
   }
 
   update(dt: number): void {
-    const run = this.run;
-    if (!run) return;
-    // A few instant transitions (skipped lines, zero delays) may happen in one frame.
-    for (let guard = 0; guard < 64 && this.run === run; guard++) {
-      if (!this.step(run, dt)) break;
-      dt = 0;
+    for (let c = 0; c < DIALOGUE_CHANNELS.length; c++) {
+      const run = this.runs[DIALOGUE_CHANNELS[c]];
+      if (!run) continue;
+      // A few instant transitions (skipped lines, zero delays) may happen in one frame.
+      let step = dt;
+      for (let guard = 0; guard < 64 && this.runs[run.channel] === run; guard++) {
+        if (!this.step(run, step)) break;
+        step = 0;
+      }
     }
   }
 
@@ -163,6 +227,10 @@ export class DialogueSystem implements System {
   }
 
   // ---------------------------------------------------------------- internals
+
+  private live(run: Run): boolean {
+    return run.gen === this.gens[run.channel];
+  }
 
   /** Advance the state machine; returns true if it should be stepped again this frame. */
   private step(run: Run, dt: number): boolean {
@@ -231,8 +299,8 @@ export class DialogueSystem implements System {
     run.t = w.timeout ?? 0;
     const events = this.ctx.events;
     const offs: (() => void)[] = [];
-    if (w.trigger) offs.push(events.on('trigger:enter', ({ id }) => id === w.trigger && run.gen === this.gen && (run.waitDone = true)));
-    if (w.event) offs.push(events.on('custom', ({ event }) => event === w.event && run.gen === this.gen && (run.waitDone = true)));
+    if (w.trigger) offs.push(events.on('trigger:enter', ({ id }) => id === w.trigger && this.live(run) && (run.waitDone = true)));
+    if (w.event) offs.push(events.on('custom', ({ event }) => event === w.event && this.live(run) && (run.waitDone = true)));
     run.waitOff = () => offs.forEach((off) => off());
     // Already there: Leah is standing in the box, or the (once) trigger fired
     // before this line came up. Waiting for a future enter would hang.
@@ -284,8 +352,12 @@ export class DialogueSystem implements System {
     run.removeSub = null;
     run.voice?.stop(0.08);
     run.voice = null;
-    if (this.run === run) this.run = null;
+    if (this.runs[run.channel] === run) this.runs[run.channel] = null;
     if (run.seq.phoneCall) this.ctx.hud.hidePhone();
+    if (run.locked) {
+      run.locked = false;
+      if (!this.inputLocked) this.ctx.input?.setEnabled(true, true);
+    }
     if (wasLine && run.line) this.ctx.events.emit('dialogue:lineEnd', { id: run.line.id });
     this.ctx.events.emit('dialogue:sequenceEnd', { id: run.id, completed });
     run.resolve(completed);

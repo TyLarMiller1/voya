@@ -20,9 +20,16 @@
  *      the same scene carries on: no reload, one loop); gamepad menus with a
  *      fake navigator.getGamepads (A on the title, Start pauses, d-pad, A, B);
  *      opening the page never overwrites a save, CONTINUE restores it.
- *   5. UI screenshots at 1280x960 and 1920x1080: title, pause, settings
- *      (REDUCE FLASHING), controls (pad glyphs, a swap message), captions with
- *      the lift, NO SIGNAL; every pixel-font size a whole number of pixels.
+ *   5. UI screenshots at 1280x960 and 1920x1080: title, pause (QUIT TO
+ *      TITLE), settings (REDUCE FLASHING), controls (pad glyphs, a swap
+ *      message), captions near the figure (compact low band: top edge at or
+ *      below 86 % of the view), NO SIGNAL; every pixel-font size a whole
+ *      number of pixels.
+ *   6. Scene flow: engine state reset after a scene change, a scene that
+ *      starts black, the interaction prompt showing the rebound key and the
+ *      pad button, an examine during a phone call keeping the call, QUIT TO
+ *      TITLE from the pause card (and back into play); gamepad auto-repeat
+ *      and the pause card's controls strip on a pad.
  * Prints a PASS/FAIL line per check and a summary. Exit code 1 on any FAIL.
  *
  *   node scripts/smoke.cjs                 checks + screenshots
@@ -374,7 +381,7 @@ async function menusAndSubtitles(browser) {
     g.player.pitch = (52 * Math.PI) / 180;
     g.dialogue.play('test_examine_photo');
     g.hud.setPrompt('Examine', 'E');
-    g.hud.showPhone?.('PETER', 'CONNECTED', performance.now() - 83000);
+    g.hud.showPhone?.('PETER', 'connected', 83);
     g.objectives.show();
   });
   await page.waitForTimeout(700);
@@ -688,6 +695,15 @@ async function gamepadMenus(browser) {
   await tap(13); // d-pad down
   const d = await st();
   check('gamepad: d-pad down moves the focus (RESUME -> SETTINGS)', d.focus === 'settings', JSON.stringify(d));
+  // the pause card was opened from the pad: its controls strip and hint speak pad
+  const strip = await page.evaluate(() => ({ strip: document.querySelector('#menu .controls')?.innerText.replace(/\s+/g, ' ') ?? '', hint: document.querySelector('#menu .center .hint')?.innerText ?? '', pad: document.querySelector('#menu .controls')?.classList.contains('pad') }));
+  check('gamepad: the pause card controls strip shows pad buttons (L STICK move, START pause), not keys', strip.pad && /L STICK\s*move/.test(strip.strip) && /START\s*pause/.test(strip.strip) && !/WASD/.test(strip.strip) && /START/.test(strip.hint), JSON.stringify(strip));
+  await page.waitForTimeout(600);
+  await shot(page, 'pause-pad.png', { still: true });
+  // a key press flips it back to keys, live
+  await page.keyboard.press('Shift');
+  const kb = await page.evaluate(() => document.querySelector('#menu .controls')?.innerText.replace(/\s+/g, ' ') ?? '');
+  check("the controls strip follows the last device (a key press shows keys again)", /WASD\s*move/.test(kb), kb);
   await tap(0); // A
   const s = await st();
   check('gamepad: A selects (SETTINGS opens)', s.screen === 'settings', JSON.stringify(s));
@@ -696,9 +712,40 @@ async function gamepadMenus(browser) {
   const sens = await page.evaluate(() => window.__game.settings.get('padSensitivity'));
   check('gamepad: d-pad right changes the focused setting', sens > 1, `padSensitivity=${sens}`);
   await page.evaluate(() => window.__game.settings.set('padSensitivity', 1));
+  // held: d-pad right on the slider repeats after 0.4 s, then every 0.08 s
+  const hold = async (i, ms) => {
+    await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: true, value: 1, touched: true }), i);
+    await page.waitForTimeout(ms);
+    await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: false, value: 0, touched: false }), i);
+    await page.waitForTimeout(150);
+  };
+  await hold(15, 1000);
+  const held = await page.evaluate(() => window.__game.settings.get('padSensitivity'));
+  // 1 + 0.25 per step: press + repeats from 0.4 s at 0.08 s => ~8 steps in 1 s (headless frames are slow: at least 4)
+  check('gamepad: holding d-pad right auto-repeats on a slider (0.4 s, then every 0.08 s)', held >= 2, `padSensitivity after a 1 s hold: ${held}`);
+  await page.evaluate(() => window.__game.settings.set('padSensitivity', 1));
+  const rowBefore = await page.evaluate(() => [...document.querySelectorAll('#menu .opts button')].indexOf(document.activeElement));
+  await hold(13, 900);
+  const rowAfter = await page.evaluate(() => [...document.querySelectorAll('#menu .opts button')].indexOf(document.activeElement));
+  check('gamepad: holding d-pad down walks down the list', rowAfter - rowBefore >= 3, `row ${rowBefore} -> ${rowAfter}`);
+  // back up to the top so B returns as before
+  await page.evaluate(() => document.querySelector('#menu .opts button[data-i="0"]').focus());
+  // the CONTROLS card on a pad: says pad buttons can't be remapped yet
+  await page.evaluate(() => document.querySelector('#menu [data-action="controls"]').focus());
+  await tap(0);
+  const note = await page.evaluate(() => {
+    const btns = [...document.querySelectorAll('#menu .screen button')];
+    const last = btns[btns.length - 1]?.getBoundingClientRect();
+    return { screen: window.__game.menus.screen, note: document.querySelector('#menu .padnote')?.innerText ?? '', lastBottom: last ? Math.round(last.bottom) : -1, h: innerHeight };
+  });
+  check('CONTROLS card on a pad shows the pad note and fits on screen (BACK / DEFAULT KEYS visible)', note.screen === 'controls' && note.note.trim().length > 0 && note.lastBottom > 0 && note.lastBottom <= note.h, JSON.stringify(note));
+  await page.waitForTimeout(600);
+  await shot(page, 'controls-pad.png', { still: true });
+  await tap(1); // B: back to settings
+  await page.evaluate(() => document.querySelector('#menu .opts button[data-i="0"]').focus());
   await tap(1); // B: back to the pause card
   const b1 = await st();
-  check('gamepad: B goes back (SETTINGS -> pause card, SETTINGS focused)', b1.screen === 'pause' && b1.focus === 'settings', JSON.stringify(b1));
+  check('gamepad: B goes back (CONTROLS -> SETTINGS -> pause card, SETTINGS focused)', b1.screen === 'pause' && b1.focus === 'settings', JSON.stringify(b1));
   await tap(1); // B on the pause card resumes
   const b2 = await st();
   check('gamepad: B on the pause card resumes', b2.state === 'playing' && b2.screen === null, JSON.stringify(b2));
@@ -742,6 +789,168 @@ async function saves(browser) {
   await page.close();
 }
 
+// ---------------------------------------------------------------- part 6
+/** Scene-to-scene state, a scene that starts black, the prompt's key, an examine during a call. */
+async function sceneFlow(browser) {
+  const page = await newPage(browser, 'scene-flow');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await page.waitForFunction(() => window.__game?.scenes.current?.id === 'test_room' && window.__game.state === 'playing', null, { timeout: 30000 });
+  await page.waitForTimeout(500);
+
+  // A scene leaves everything changed (cutscene camera, camera control, young-Leah tuning, input lock and slow-down)...
+  const reset = await page.evaluate(async () => {
+    const g = window.__game;
+    const THREEcam = g.player.camera.clone();
+    g.activeCamera = THREEcam;
+    g.player.controlsCamera = false;
+    Object.assign(g.player.tuning, { walk: 0.3, eyeStand: 1.1 });
+    g.input.setEnabled(false, false);
+    g.input.moveScale = 0.2;
+    g.input.lookScale = 0.4;
+    const marker = (g.scenes.current.__old = true);
+    await g.scenes.request('test_room');
+    return {
+      fresh: !g.scenes.current.__old && marker,
+      cam: g.activeCamera === g.player.camera,
+      controls: g.player.controlsCamera,
+      walk: g.player.tuning.walk,
+      eye: g.player.tuning.eyeStand,
+      move: g.input.moveScale,
+      look: g.input.lookScale,
+      objective: g.objectives.current,
+    };
+  });
+  // ...and the next scene starts with the defaults (and can be walked in)
+  await page.waitForTimeout(900);
+  const z0 = await page.evaluate(() => window.__game.player.position.z);
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(700);
+  await page.keyboard.up('KeyW');
+  const z1 = await page.evaluate(() => window.__game.player.position.z);
+  check(
+    'scene change resets engine state: player camera, camera control, tuning, input enabled, move/look scale 1 (and W walks)',
+    reset.fresh && reset.cam && reset.controls && reset.walk === 1.25 && reset.eye === 1.6 && reset.move === 1 && reset.look === 1 && z1 < z0 - 0.1,
+    JSON.stringify({ ...reset, z0, z1 }),
+  );
+
+  // A scene that starts black: it cuts to black on entry, SceneManager leaves it there.
+  const black = await page.evaluate(async () => {
+    const g = window.__game;
+    const off = g.events.on('scene:enter', () => {
+      off();
+      g.fade.cut(1);
+    });
+    await g.scenes.request('test_room', { fadeOut: 0 });
+    return g.fade.level;
+  });
+  await page.waitForTimeout(1500);
+  const stillBlack = await page.evaluate(() => window.__game.fade.level);
+  await shot(page, 'scene-starts-black.png');
+  await page.evaluate(() => window.__game.fade.to(0, 0.3));
+  await page.waitForFunction(() => window.__game.fade.level === 0, null, { timeout: 5000 }).catch(() => {});
+  check('a scene can start black: SceneManager does not fade in over a scene that took the fade', black === 1 && stillBlack === 1, JSON.stringify({ black, stillBlack }));
+
+  // The interaction prompt: the bound key, a rebind, the pad button.
+  const aim = () =>
+    page.evaluate(() => {
+      const g = window.__game;
+      const it = g.data.scenes.scenes.test_room.interactables[0];
+      const [x, y, z] = it.pos;
+      g.player.teleport([x + 1.1, 0, z], 0);
+      // eye height is reached after a frame; aim from where the eye will be
+      const eye = { x: x + 1.1, y: g.player.tuning.eyeStand, z };
+      const dx = x - eye.x;
+      const dy = y - eye.y;
+      const dz = z - eye.z;
+      g.player.yaw = Math.atan2(-dx, -dz);
+      g.player.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+      return it.id;
+    });
+  const itemId = await aim();
+  const promptOf = () => page.waitForFunction(() => window.__game.hud.prompt, null, { timeout: 4000 }).then((h) => h.jsonValue()).catch(() => null);
+  const p1 = await promptOf();
+  await page.evaluate(() => window.__game.settings.bindSwap('interact', 'KeyR'));
+  await page.waitForTimeout(300);
+  const p2 = await page.evaluate(() => window.__game.hud.prompt);
+  await shot(page, 'prompt-rebound-key.png');
+  await page.evaluate(() => (window.__game.input.lastDevice = 'gamepad'));
+  await page.waitForTimeout(300);
+  const p3 = await page.evaluate(() => window.__game.hud.prompt);
+  await page.evaluate(() => {
+    window.__game.input.lastDevice = 'kbm';
+    window.__game.settings.resetBindings();
+  });
+  check(
+    `interaction prompt shows the real key: E, then R after rebinding Interact, then the pad button (${itemId})`,
+    p1?.key === 'E' && p2?.key === 'R' && /A/.test(p3?.key ?? '') && p1?.text === p2?.text,
+    JSON.stringify({ p1, p2, p3 }),
+  );
+
+  // An examine during a phone call: the call goes on (dialogue channels).
+  await aim();
+  await page.waitForTimeout(300);
+  const call = await page.evaluate(async () => {
+    const g = window.__game;
+    g.data.dialogue.sequences.smoke_call = {
+      scene: 'test_room',
+      phoneCall: { caller: 'peter' },
+      lines: [
+        { id: 'smoke_010_peter', speaker: 'peter', text: 'Still walking. Two blocks to go.', duration: 3 },
+        { id: 'smoke_020_peter', speaker: 'peter', text: 'Almost home.', duration: 2 },
+      ],
+    };
+    const done = g.dialogue.play('smoke_call');
+    await new Promise((r) => setTimeout(r, 400));
+    return { phone: g.dialogue.currentOn('phone'), panel: g.hud.phone, target: g.interaction.target?.id ?? null, done: !!done };
+  });
+  await page.keyboard.press('KeyE');
+  await page.waitForTimeout(500);
+  const during = await page.evaluate(() => {
+    const g = window.__game;
+    return { main: g.dialogue.currentOn('main'), phone: g.dialogue.currentOn('phone'), panel: g.hud.phone, subs: [...document.querySelectorAll('#subtitles .sub:not(.caption)')].map((e) => e.innerText.replace(/\s+/g, ' ')) };
+  });
+  await shot(page, 'examine-during-call.png');
+  check(
+    'an examine during a phone call keeps the call (phone panel up, both subtitles shown)',
+    call.phone === 'smoke_call' && call.target && during.main && during.phone === 'smoke_call' && during.panel === 'connected' && during.subs.length === 2,
+    JSON.stringify({ call, during }),
+  );
+  await page.evaluate(() => window.__game.dialogue.stop());
+  check('no console errors (scene flow run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/** QUIT TO TITLE from the pause card: back to the title, then into play again. */
+async function quitToTitle(browser) {
+  const page = await newPage(browser, 'quit');
+  await page.goto(`${BASE}?debug=1`);
+  await page.waitForFunction(() => window.__game?.state === 'menu' && document.querySelector('#menu.show .screen.start'), null, { timeout: 30000 });
+  await page.waitForTimeout(1200);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 5000 }).catch(() => {});
+  await page.evaluate(() => window.__game.player.teleport([0, 0, -16], 0)); // fire the corridor trigger: objective + dialogue
+  await page.waitForFunction(() => window.__game.objectives.current === 'test_done', null, { timeout: 8000 }).catch(() => {});
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => document.querySelector('#menu .screen.pause'), null, { timeout: 5000 }).catch(() => {});
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  const focus = await page.evaluate(() => document.activeElement?.dataset?.action);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__game.menus.screen === 'start' && !window.__game.scenes.isLoading, null, { timeout: 10000 }).catch(() => {});
+  const t = await page.evaluate(() => {
+    const g = window.__game;
+    return { state: g.state, screen: g.menus.screen, scene: g.scenes.current?.id, dialogue: g.dialogue.isPlaying, objective: g.objectives.current, hold: g.audio && true };
+  });
+  check('QUIT TO TITLE: pause card -> title card (state menu, dialogue stopped, start scene behind)', focus === 'quit' && t.state === 'menu' && t.screen === 'start' && t.scene === 'test_room' && !t.dialogue, JSON.stringify({ focus, ...t }));
+  await page.waitForTimeout(1300);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 5000 }).catch(() => {});
+  const again = await page.evaluate(() => ({ state: window.__game.state, screen: window.__game.menus.screen }));
+  check('after QUIT TO TITLE, PRESS START plays again', again.state === 'playing' && again.screen === null, JSON.stringify(again));
+  check('no console errors (quit to title run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 // ---------------------------------------------------------------- part 5
 /** The UI at one window size: title, pause, settings, controls (glyphs + swap), captions with lift, NO SIGNAL. */
 async function uiShots(browser, w, h, suffix) {
@@ -774,6 +983,8 @@ async function uiShots(browser, w, h, suffix) {
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => document.querySelector('#menu .screen.pause'), null, { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(900);
+  const pauseItems = await page.evaluate(() => [...document.querySelectorAll('#menu .items button')].map((b) => b.innerText.trim()));
+  check(`pause card at ${w}x${h}: RESUME, SETTINGS, QUIT TO TITLE`, pauseItems.join('|') === 'RESUME|SETTINGS|QUIT TO TITLE', pauseItems.join('|'));
   await shot(page, `ui-pause${suffix}.png`, { still: true });
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
@@ -794,38 +1005,47 @@ async function uiShots(browser, w, h, suffix) {
   await page.waitForTimeout(800);
   await shot(page, `ui-controls-swap${suffix}.png`, { still: true });
   await page.evaluate(() => window.__game.settings.resetBindings());
-  // back to play; captions over the corridor, lifted
+  // back to play; captions with the suited figure ~2 m ahead: the compact low band
   for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
   await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 5000 }).catch(() => {});
-  const lift = await page.evaluate(async () => {
+  await page.evaluate(() => {
     const g = window.__game;
-    g.player.teleport([0, 0, -2.5], 0);
+    g.player.teleport([0.3, 0, -5.5], 0);
+    g.player.pitch = 0;
     g.hud.clearSubtitles();
     g.hud.showSubtitle('LEAH', 'It is standing right there. It has not moved.', 30);
     g.hud.showCaption('[Static hisses]', 30);
     g.hud.showCaption('[Water drips]', 30);
-    await new Promise((r) => setTimeout(r, 100));
-    const bottom = () => document.querySelector('#subtitles .sub:not(.caption)').getBoundingClientRect().bottom;
-    const b0 = bottom();
-    g.hud.setCaptionLift(0.12);
-    return { b0, viewH: document.getElementById('hud').getBoundingClientRect().height };
   });
-  // game time runs slower than the clock at headless software-GL frame rates: wait for the glide to land
-  await page.waitForFunction(() => window.__game.hud.captionLiftNow === 0.12, null, { timeout: 8000 }).catch(() => {});
-  const lifted = await page.evaluate(() => ({
-    b1: document.querySelector('#subtitles .sub:not(.caption)').getBoundingClientRect().bottom,
-    now: window.__game.hud.captionLiftNow,
-    shown: window.__game.hud.captionsShown,
-  }));
-  const moved = lift.b0 - lifted.b1;
+  // the scene turns the low band on when the figure is close and in view; give it a few frames
+  const byScene = await page
+    .waitForFunction(() => window.__game.hud.captionLow, null, { timeout: 4000 })
+    .then(() => true)
+    .catch(() => false);
+  const low = await page.evaluate(async () => {
+    const g = window.__game;
+    if (!g.hud.captionLow) g.hud.setCaptionLow(true); // scene did not: check the band itself
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const view = document.getElementById('hud').getBoundingClientRect();
+    const subs = [...document.querySelectorAll('#subtitles .sub')].filter((e) => getComputedStyle(e).display !== 'none');
+    const rects = subs.map((e) => ({ line: !e.classList.contains('caption'), top: e.getBoundingClientRect().top, bottom: e.getBoundingClientRect().bottom }));
+    const tops = rects.map((r) => (r.top - view.top) / view.height);
+    return {
+      rects: rects.length,
+      minTop: Math.min(...tops),
+      lineFirst: rects.length > 0 && rects[0].line,
+      inView: rects.every((r) => r.bottom <= view.bottom + 0.5),
+      lineShown: rects.some((r) => r.line),
+    };
+  });
   check(
-    `caption lift at ${w}x${h}: the whole stack glides up ~12% of the view (whole pixels)`,
-    Math.abs(moved - 0.12 * lift.viewH) <= 2 && Number.isInteger(Math.round(moved * 1000) / 1000),
-    JSON.stringify({ ...lift, ...lifted, moved }),
+    `captions near the figure at ${w}x${h}: compact low band, top edge at or below 86% of the view, the line first and stacking downward, all on screen`,
+    low.minTop >= 0.86 && low.lineFirst && low.inView && low.lineShown && low.rects >= 2,
+    JSON.stringify({ byScene, ...low }),
   );
-  await shot(page, `ui-captions-lift${suffix}.png`);
+  await shot(page, `ui-captions-figure${suffix}.png`);
   await page.evaluate(() => {
-    window.__game.hud.setCaptionLift(0);
+    window.__game.hud.setCaptionLow(false);
     window.__game.hud.clearSubtitles();
     window.__lose = window.__game.renderer.webgl.getContext().getExtension('WEBGL_lose_context');
     window.__lose.loseContext();
@@ -888,6 +1108,8 @@ async function noWebGL() {
       await contextLoss(browser);
       await gamepadMenus(browser);
       await saves(browser);
+      await sceneFlow(browser);
+      await quitToTitle(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {

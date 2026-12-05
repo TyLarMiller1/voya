@@ -4,7 +4,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
-import { checkData, type GameData } from './src/data/validate.js';
+import { checkData, checkScript, SCRIPT_PATHS, type GameData } from './src/data/validate.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const DATA = join(root, 'src', 'data');
@@ -39,6 +39,19 @@ export function sceneModuleFiles(): string[] {
     .map((f) => f.slice(0, -3));
 }
 
+/**
+ * script.md (the game script dialogue is copied from), from the first of
+ * SCRIPT_PATHS that exists: { path, text }, or null when it is not in the
+ * repository yet.
+ */
+export function readScript(): { path: string; text: string } | null {
+  for (const rel of SCRIPT_PATHS) {
+    const file = join(root, rel);
+    if (existsSync(file)) return { path: rel, text: readFileSync(file, 'utf8') };
+  }
+  return null;
+}
+
 /** Voice files on disk by line id: public/assets/audio/voice/<line id>.<ext> -> "audio/voice/<file>". */
 function voiceFiles(): Record<string, string> {
   if (!existsSync(VOICE)) return {};
@@ -51,7 +64,9 @@ function voiceFiles(): Record<string, string> {
 }
 
 /**
- * Runs the data validator (src/data/validate.ts) over src/data/*.json.
+ * Runs the data validator (src/data/validate.ts) over src/data/*.json, and
+ * the word-for-word check of dialogue.json against script.md (repository
+ * root, or src/data/script.md; skipped with one warning while it is absent).
  * In `vite build` any error fails the build, so a broken JSON edit made on
  * GitHub never reaches GitHub Pages. In the dev server problems are printed
  * (and again whenever a data file changes).
@@ -61,7 +76,12 @@ function validateData(): Plugin {
   const run = (fail: (msg: string) => void, warn: (msg: string) => void) => {
     let report;
     try {
-      report = checkData(readGameData(), sceneModuleFiles());
+      const data = readGameData();
+      report = checkData(data, sceneModuleFiles());
+      // dialogue word for word: enforced once script.md is in the repository
+      const script = readScript();
+      if (script) report.errors.push(...checkScript(data.dialogue, script.text));
+      else report.warnings.push(`script.md not found (looked for ${SCRIPT_PATHS.join(', ')}): the word-for-word dialogue check is skipped`);
     } catch (e) {
       fail(`[data] could not read src/data: ${(e as Error).message}`);
       return;
@@ -79,7 +99,7 @@ function validateData(): Plugin {
       else run((m) => console.error(m), (m) => console.warn(m));
     },
     handleHotUpdate({ file }) {
-      if (file.startsWith(DATA) && file.endsWith('.json')) run((m) => console.error(m), () => {});
+      if ((file.startsWith(DATA) && file.endsWith('.json')) || file.endsWith('script.md')) run((m) => console.error(m), () => {});
     },
   };
 }
