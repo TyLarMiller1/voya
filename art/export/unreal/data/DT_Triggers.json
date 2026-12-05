@@ -168,6 +168,111 @@
     "OnExit": ""
   },
   {
+    "Name": "1_1__1_1_wake",
+    "Scene": "1_1",
+    "Id": "1_1_wake",
+    "Shape": "timer",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BoxExtent": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "After": 0.02,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_1_wake\"}]",
+    "OnExit": ""
+  },
+  {
+    "Name": "1_1__1_1_broadcast",
+    "Scene": "1_1",
+    "Id": "1_1_broadcast",
+    "Shape": "timer",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BoxExtent": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "After": 1.4,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"dialogue\",\"sequence\":\"1_1_broadcast\"}]",
+    "OnExit": ""
+  },
+  {
+    "Name": "1_1__1_1_creak_couch",
+    "Scene": "1_1",
+    "Id": "1_1_creak_couch",
+    "Shape": "box",
+    "Location": {
+      "X": -115,
+      "Y": -130,
+      "Z": 90
+    },
+    "BoxExtent": {
+      "X": 25,
+      "Y": 30,
+      "Z": 90
+    },
+    "After": 0,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.creak\",\"payload\":{\"Location\":{\"X\":-115,\"Y\":-130,\"Z\":2}}}]",
+    "OnExit": ""
+  },
+  {
+    "Name": "1_1__1_1_creak_door",
+    "Scene": "1_1",
+    "Id": "1_1_creak_door",
+    "Shape": "box",
+    "Location": {
+      "X": -155,
+      "Y": 100,
+      "Z": 90
+    },
+    "BoxExtent": {
+      "X": 25,
+      "Y": 30,
+      "Z": 90
+    },
+    "After": 0,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.creak\",\"payload\":{\"Location\":{\"X\":-155,\"Y\":100,\"Z\":2}}}]",
+    "OnExit": ""
+  },
+  {
+    "Name": "1_1__1_1_creak_window",
+    "Scene": "1_1",
+    "Id": "1_1_creak_window",
+    "Shape": "box",
+    "Location": {
+      "X": 175,
+      "Y": -20,
+      "Z": 90
+    },
+    "BoxExtent": {
+      "X": 20,
+      "Y": 35,
+      "Z": 90
+    },
+    "After": 0,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.creak\",\"payload\":{\"Location\":{\"X\":175,\"Y\":-20,\"Z\":2}}}]",
+    "OnExit": ""
+  },
+  {
     "Name": "1_1b__1_1b_spot_stoop",
     "Scene": "1_1b",
     "Id": "1_1b_spot_stoop",
@@ -291,6 +396,48 @@
     "Once": true,
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.crossed\"}]",
+    "OnExit": ""
+  },
+  {
+    "Name": "1_2__1_2_greet",
+    "Scene": "1_2",
+    "Id": "1_2_greet",
+    "Shape": "timer",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BoxExtent": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "After": 2.2,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"dialogue\",\"sequence\":\"1_2_greet\"}]",
+    "OnExit": ""
+  },
+  {
+    "Name": "1_2__1_2_take",
+    "Scene": "1_2",
+    "Id": "1_2_take",
+    "Shape": "timer",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BoxExtent": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "After": 0.1,
+    "Once": false,
+    "Condition": "{\"flag\":\"1_2_slid\"}",
+    "Actions": "[{\"do\":\"objective\",\"id\":\"1_2_take\"}]",
     "OnExit": ""
   }
 ]

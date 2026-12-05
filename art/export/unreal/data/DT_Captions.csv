@@ -19,5 +19,24 @@ amb.street.pa,"[A PA announcement echoes, far off]",3.5,ambience,False
 sfx.bird.chirp,[Birds on the rooftops],2.5,ambience,True
 sfx.birds.stop,[The birds stop],3,info,True
 sfx.door.shut,[The street door shuts behind her],2.5,info,False
-sfx.shop.bell,[A shop bell jingles],2.5,info,False
+sfx.shop.bell,[The shop bell jangles],2,info,False
 sfx.static.citizen,[A passing suit hisses],2.5,ambience,True
+amb.apt.city,"[Traffic, three floors down]",3,ambience,True
+sfx.apt.fridge,[The fridge hums],2.5,ambience,True
+amb.apt.tv.bed,[The broadcast drones on],3,ambience,False
+sfx.apt.floor.creak,[A floorboard creaks],1.6,ambience,False
+sfx.apt.lock.bolt,[The deadbolt holds],1.6,info,False
+sfx.apt.lock.knob,[The lock rattles. Locked.],1.6,info,False
+sfx.apt.lock.chain,[The chain rattles in its track],1.6,info,False
+sfx.apt.lock.unlock,[Locks turn back],1.6,info,False
+sfx.apt.door.open,[The door creaks open],2,info,False
+sfx.apt.suit.take,[Suit straps buckle],1.8,info,False
+sfx.apt.tv.blip,[The TV falls silent],2,info,False
+amb.shop.radio,[A radio murmurs a Halcyon broadcast],3,ambience,False
+sfx.shop.counter_bell,[Ding],1.5,info,False
+sfx.shop.slide,[Plastic scrapes across the counter],2,info,False
+sfx.shop.radio_off,[Okoye clicks the radio off],2.5,info,False
+sfx.tuning.static,[Static hisses from the scope],2.5,info,False
+sfx.tuning.lock,[The hum steadies],2.5,info,False
+sfx.suit.burst,[The suit's screen bursts into static],2.5,threat,False
+sfx.phone.buzz,[Leah's phone buzzes],2,info,False

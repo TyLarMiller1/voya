@@ -31,5 +31,38 @@
       "Z": 0
     },
     "RadiusCm": 140
+  },
+  {
+    "Name": "1_1__0",
+    "Scene": "1_1",
+    "Index": 0,
+    "Location": {
+      "X": 10,
+      "Y": -220,
+      "Z": 0
+    },
+    "RadiusCm": 140
+  },
+  {
+    "Name": "1_1__1",
+    "Scene": "1_1",
+    "Index": 1,
+    "Location": {
+      "X": 160,
+      "Y": -30,
+      "Z": 0
+    },
+    "RadiusCm": 160
+  },
+  {
+    "Name": "1_1__2",
+    "Scene": "1_1",
+    "Index": 2,
+    "Location": {
+      "X": 190,
+      "Y": -240,
+      "Z": 0
+    },
+    "RadiusCm": 90
   }
 ]

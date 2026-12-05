@@ -36,6 +36,42 @@
     "CapsuleRadiusCm": 30
   },
   {
+    "Name": "1_1__default",
+    "Scene": "1_1",
+    "Spawn": "default",
+    "Location": {
+      "X": 10,
+      "Y": -142,
+      "Z": 0
+    },
+    "Yaw": -90,
+    "CapsuleLocation": {
+      "X": 10,
+      "Y": -142,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_1__door",
+    "Scene": "1_1",
+    "Spawn": "door",
+    "Location": {
+      "X": -160,
+      "Y": 162,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "CapsuleLocation": {
+      "X": -160,
+      "Y": 162,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
     "Name": "1_1b__default",
     "Scene": "1_1b",
     "Spawn": "default",
@@ -85,6 +121,42 @@
       "X": 5250,
       "Y": 3260,
       "Z": 102.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_2__default",
+    "Scene": "1_2",
+    "Spawn": "default",
+    "Location": {
+      "X": -275,
+      "Y": 185,
+      "Z": 0
+    },
+    "Yaw": -18,
+    "CapsuleLocation": {
+      "X": -275,
+      "Y": 185,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_2__bench",
+    "Scene": "1_2",
+    "Spawn": "bench",
+    "Location": {
+      "X": 220,
+      "Y": -145,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "CapsuleLocation": {
+      "X": 220,
+      "Y": -145,
+      "Z": 87.5
     },
     "CapsuleHalfHeightCm": 87.5,
     "CapsuleRadiusCm": 30

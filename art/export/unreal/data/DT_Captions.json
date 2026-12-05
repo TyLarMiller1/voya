@@ -141,8 +141,8 @@
   },
   {
     "Name": "sfx.shop.bell",
-    "Text": "[A shop bell jingles]",
-    "Seconds": 2.5,
+    "Text": "[The shop bell jangles]",
+    "Seconds": 2,
     "Priority": "info",
     "OncePerScene": false
   },
@@ -152,5 +152,138 @@
     "Seconds": 2.5,
     "Priority": "ambience",
     "OncePerScene": true
+  },
+  {
+    "Name": "amb.apt.city",
+    "Text": "[Traffic, three floors down]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.apt.fridge",
+    "Text": "[The fridge hums]",
+    "Seconds": 2.5,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "amb.apt.tv.bed",
+    "Text": "[The broadcast drones on]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.floor.creak",
+    "Text": "[A floorboard creaks]",
+    "Seconds": 1.6,
+    "Priority": "ambience",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.lock.bolt",
+    "Text": "[The deadbolt holds]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.lock.knob",
+    "Text": "[The lock rattles. Locked.]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.lock.chain",
+    "Text": "[The chain rattles in its track]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.lock.unlock",
+    "Text": "[Locks turn back]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.door.open",
+    "Text": "[The door creaks open]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.suit.take",
+    "Text": "[Suit straps buckle]",
+    "Seconds": 1.8,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.tv.blip",
+    "Text": "[The TV falls silent]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "amb.shop.radio",
+    "Text": "[A radio murmurs a Halcyon broadcast]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.shop.counter_bell",
+    "Text": "[Ding]",
+    "Seconds": 1.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.shop.slide",
+    "Text": "[Plastic scrapes across the counter]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.shop.radio_off",
+    "Text": "[Okoye clicks the radio off]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.tuning.static",
+    "Text": "[Static hisses from the scope]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.tuning.lock",
+    "Text": "[The hum steadies]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.suit.burst",
+    "Text": "[The suit's screen bursts into static]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.phone.buzz",
+    "Text": "[Leah's phone buzzes]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
   }
 ]

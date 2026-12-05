@@ -154,6 +154,8 @@
     "phoneDialing": "CALLING",
     "phoneConnected": "CONNECTED",
     "phoneMissed": "MISSED",
+    "phoneMessage": "MESSAGE",
+    "tuneHint": "TUNE",
     "skipHold": "HOLD {key} TO SKIP",
     "phoneAnswer": "ANSWER",
     "phoneCallBack": "REDIAL"

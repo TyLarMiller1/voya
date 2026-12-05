@@ -76,6 +76,81 @@
     ]
   },
   {
+    "Name": "1_1_broadcast",
+    "Scene": "1_1",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "1_1_010_halcyon",
+      "1_1_020_leah"
+    ]
+  },
+  {
+    "Name": "1_1_muted",
+    "Scene": "1_1",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "1_1_030_halcyon"
+    ]
+  },
+  {
+    "Name": "1_2_greet",
+    "Scene": "1_2",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "1_2_010_okoye",
+      "1_2_020_leah",
+      "1_2_030_okoye"
+    ]
+  },
+  {
+    "Name": "1_2_work",
+    "Scene": "1_2",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "1_2_040_leah",
+      "1_2_050_leah",
+      "1_2_060_okoye",
+      "1_2_070_leah",
+      "1_2_080_okoye"
+    ]
+  },
+  {
     "Name": "1_1b_stoop",
     "Scene": "1_1b",
     "PhoneCaller": "",
