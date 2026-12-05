@@ -54,7 +54,7 @@ function rig(over: Partial<SettingsData> = {}) {
       input.pressed.clear();
     }
   };
-  return { p, input, world, run, steps };
+  return { p, input, world, run, steps, events };
 }
 
 describe('PlayerController: collision', () => {
@@ -121,6 +121,26 @@ describe('PlayerController: stamina', () => {
     expect(a.p.state.stamina).toBeGreaterThan(a.p.tuning.recoverAt);
   });
 
+  it('the body lags the meter: after an all-out run she pants for ~10-12 s, long after stamina is full (round 5 FEEL 3)', () => {
+    const { p, input, run } = rig();
+    input.move = { x: 0, y: 1 };
+    input.held.add('run');
+    for (let i = 0; i < 720 && !p.state.winded; i++) run(1 / 60);
+    input.held.clear();
+    input.move = { x: 0, y: 0 };
+    let full = -1;
+    let quiet = -1;
+    for (let t = 0; t < 30 && quiet < 0; t += 0.1) {
+      run(0.1);
+      if (full < 0 && p.state.stamina >= 1) full = t;
+      if (quiet < 0 && p.breath.intensity < 0.05) quiet = t; // AudioSystem's silence gate
+    }
+    expect(full).toBeGreaterThan(0);
+    expect(quiet - full).toBeGreaterThan(6); // still breathing hard well after the meter refilled
+    expect(quiet).toBeGreaterThan(12);
+    expect(quiet).toBeLessThan(20);
+  });
+
   it('calm breathing is silent (intensity ~0)', () => {
     const { p, input, run } = rig();
     input.move = { x: 0, y: 1 };
@@ -185,5 +205,32 @@ describe('PlayerController: crouch under a ceiling', () => {
     expect(n).toBeGreaterThanOrEqual(4);
     expect(n).toBeLessThanOrEqual(6);
     expect(steps.filter((k) => k === 'land').length).toBe(0);
+  });
+});
+
+describe('PlayerController: per-frame events allocate nothing (ENG 10)', () => {
+  it('footstep and stamina payloads are one reused object each, carrying the current values', () => {
+    const { input, run, events } = rig();
+    const steps: object[] = [];
+    const seen: Array<[string, boolean, boolean]> = [];
+    const stam: object[] = [];
+    events.on('player:footstep', (e) => {
+      steps.push(e);
+      seen.push([e.surface, e.running, e.crouched]);
+    });
+    events.on('player:stamina', (e) => stam.push(e));
+    input.move = { x: 0, y: 1 };
+    input.held.add('run');
+    run(3);
+    input.held.clear();
+    input.pressed.add('crouch');
+    run(2);
+    expect(steps.length).toBeGreaterThan(5);
+    expect(new Set(steps).size).toBe(1);
+    expect(stam.length).toBeGreaterThan(5);
+    expect(new Set(stam).size).toBe(1);
+    expect(seen.some(([, running]) => running)).toBe(true);
+    expect(seen[seen.length - 1][2]).toBe(true); // crouched by the end
+    expect(seen.every(([s]) => s === 'concrete')).toBe(true);
   });
 });

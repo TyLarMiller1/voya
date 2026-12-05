@@ -93,6 +93,10 @@ const smoothstep = (a: number, b: number, x: number): number => {
 };
 const damp = (cur: number, target: number, rate: number, dt: number): number => cur + (target - cur) * (1 - Math.exp(-rate * dt));
 
+/** Breath intensity follow rates (1/s): rises in ~0.5 s, settles with a ~4 s time constant (round 5: 0.6 -> 0.25). */
+export const BREATH_ATTACK = 2.2;
+export const BREATH_RELEASE = 0.25;
+
 /** Fraction of each breath cycle spent inhaling. */
 export const INHALE_FRACTION = 0.42;
 
@@ -147,6 +151,10 @@ export class PlayerController implements System {
   };
 
   tuning: PlayerTuning = { ...DEFAULT_TUNING };
+
+  /** Reused event payloads: footsteps and stamina fire many times a second and must not allocate (listeners read, never keep, them). */
+  private readonly stepEvent = { surface: 'concrete' as Surface, running: false, crouched: false };
+  private readonly staminaEvent = { value: 1 };
 
   /** When false the camera is driven by a cutscene. */
   controlsCamera = true;
@@ -371,7 +379,7 @@ export class PlayerController implements System {
       this.dipVel -= Math.min(1.6, landedSpeed * 0.35);
       this.lastStep.kind = 'land';
       this.lastStep.intensity = Math.min(1.6, 0.6 + landedSpeed * 0.22);
-      ctx.events.emit('player:footstep', { surface: st.surface, running: false, crouched: st.crouched });
+      this.emitStep(ctx, false);
       if (landedSpeed > 2.5) input.rumble(120, Math.min(1, landedSpeed / 6));
     }
     // under-damped spring (ratio 0.8: knees absorb, one soft rebound)
@@ -408,7 +416,7 @@ export class PlayerController implements System {
         this.lastStep.kind = 'step';
         this.lastStep.foot = idx & 1;
         this.lastStep.intensity = crouchMix > 0.5 ? 0.28 + 0.1 * (groundSpeed / t.crouch) : 0.45 + 0.55 * smoothstep(0, t.run, groundSpeed) + 0.05 * runFrac;
-        ctx.events.emit('player:footstep', { surface: st.surface, running: st.running, crouched: st.crouched });
+        this.emitStep(ctx, st.running);
       }
     } else if (!this.resting && st.grounded) {
       // coming to rest: the trailing foot comes alongside with a soft scuff
@@ -417,9 +425,10 @@ export class PlayerController implements System {
         this.stepIndex++;
         this.lastStep.kind = 'settle';
         this.lastStep.foot = this.stepIndex & 1;
-        this.lastStep.intensity = 0.25;
+        // a soft scuff; softer still crouched (AudioSystem: ~-11 dB vs a walking step, ~-16 dB crouched)
+        this.lastStep.intensity = st.crouched ? 0.18 : 0.25;
         stepSounded = true;
-        ctx.events.emit('player:footstep', { surface: st.surface, running: false, crouched: st.crouched });
+        this.emitStep(ctx, false);
       }
       // Glide (never snap) to the footfall pose: forward to the settle step, or
       // back to the step just taken, eased out to zero phase velocity.
@@ -454,8 +463,9 @@ export class PlayerController implements System {
     // ----- edges: a step up/down you can hear (kerb, platform, basin lip) -----
     if (!stepSounded && st.grounded && wasGrounded && Math.abs(edgeDy) > t.edgeStepSound) {
       this.lastStep.kind = 'land';
-      this.lastStep.intensity = 0.45;
-      ctx.events.emit('player:footstep', { surface: st.surface, running: st.running, crouched: st.crouched });
+      // a kerb or platform lip: about as loud as a walking step (~-3 dB), quieter crouched
+      this.lastStep.intensity = st.crouched ? 0.34 : 0.55;
+      this.emitStep(ctx, st.running);
     }
 
     // ----- stamina -----
@@ -490,10 +500,12 @@ export class PlayerController implements System {
 
     // Breathing: intensity follows how spent she is (rises fast, settles slowly),
     // plus a floor while actually running. Calm = 0 = silent: silence is a tool.
+    // The body lags the meter: the release (BREATH_RELEASE, time constant ~4 s)
+    // keeps her panting for ~10-12 s after an all-out run, long after stamina is back.
     const spent = Math.pow(1 - st.stamina, 1.15);
     const target = Math.min(1, Math.max(spent, st.running ? 0.4 : 0) + (st.winded ? 0.12 : 0));
     const b = this.breath;
-    b.intensity = damp(b.intensity, target, target > b.intensity ? 2.2 : 0.6, dt);
+    b.intensity = damp(b.intensity, target, target > b.intensity ? BREATH_ATTACK : BREATH_RELEASE, dt);
     const freeRate = THREE.MathUtils.lerp(0.23, 0.85, b.intensity);
     // Running: breath locks to the stride, one cycle per two steps, the exhale
     // landing on a footfall (a phase-locked loop: matches the gait's rate and
@@ -523,8 +535,18 @@ export class PlayerController implements System {
     const s = Math.round(st.stamina * 50) / 50;
     if (s !== this.lastEmittedStamina) {
       this.lastEmittedStamina = s;
-      ctx.events.emit('player:stamina', { value: st.stamina });
+      this.staminaEvent.value = st.stamina;
+      ctx.events.emit('player:stamina', this.staminaEvent);
     }
+  }
+
+  /** 'player:footstep' with the reused payload (lastStep already describes the step). */
+  private emitStep(ctx: GameContext, running: boolean): void {
+    const e = this.stepEvent;
+    e.surface = this.state.surface;
+    e.running = running;
+    e.crouched = this.state.crouched;
+    ctx.events.emit('player:footstep', e);
   }
 
   private canStand(): boolean {

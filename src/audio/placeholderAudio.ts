@@ -478,6 +478,44 @@ export function makeEdgeTick(ctx: BaseAudioContext): AudioBuffer {
   return buf;
 }
 
+/**
+ * Her weight landing through the heel, as raw samples: a short low thump
+ * (a sine falling ~95 -> 50 Hz, ~40 ms decay, with a 2nd harmonic for small
+ * speakers) and a dull, low-passed scuff of noise under it. Layered under
+ * running steps and landings: the 30-150 Hz body a slab gives back to a heavy
+ * footfall. `seed` varies pitch, decay and grit.
+ */
+export function synthBodyThump(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed * 104729 + 17);
+  const len = Math.ceil(sr * 0.16);
+  const out = new Float32Array(len);
+  const f0 = vary(r, 95, 0.12);
+  const f1 = vary(r, 50, 0.12);
+  const tau = vary(r, 0.04, 0.2);
+  const lp = new Biquad('lowpass', sr, vary(r, 180, 0.2), 0.7);
+  const noiseAmt = vary(r, 0.35, 0.3);
+  const h2 = vary(r, 0.22, 0.3);
+  let ph = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    const f = f1 + (f0 - f1) * Math.exp(-t / 0.025);
+    ph += (2 * Math.PI * f) / sr;
+    const e = env(t, 0.003, tau);
+    let s = (Math.sin(ph) + h2 * Math.sin(2 * ph)) * e;
+    s += lp.run(r() * 2 - 1) * env(t, 0.001, 0.018) * noiseAmt * 4;
+    out[i] = s;
+  }
+  return normalise(out, 0.9);
+}
+
+/** A body thump (synthBodyThump) as an AudioBuffer. */
+export function makeBodyThump(ctx: BaseAudioContext, seed: number): AudioBuffer {
+  const data = synthBodyThump(ctx.sampleRate, seed);
+  const buf = ctx.createBuffer(1, data.length, ctx.sampleRate);
+  buf.copyToChannel(data, 0);
+  return buf;
+}
+
 export type FootstepBank = Record<Surface, AudioBuffer[]>;
 export const SURFACES: readonly Surface[] = ['concrete', 'wood', 'water'];
 
