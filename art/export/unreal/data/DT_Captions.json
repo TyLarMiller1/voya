@@ -98,6 +98,76 @@
     "OncePerScene": false
   },
   {
+    "Name": "sfx.p1.stairwell",
+    "Text": "[Something on the stairwell. Slow and wet.]",
+    "Seconds": 4,
+    "Priority": "threat",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.p1.scream",
+    "Text": "[Her mother screams: \"Leah!\"]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.p1.tv",
+    "Text": "[The little TV hisses]",
+    "Seconds": 2.5,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.p1.tv.dead",
+    "Text": "[The TV dies]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.p1.flicker",
+    "Text": "[Every TV stutters at once]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.p1.warp",
+    "Text": "[The static bends, low and wrong]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.p1.creak",
+    "Text": "[The floor creaks]",
+    "Seconds": 2,
+    "Priority": "threat",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.p2.steps",
+    "Text": "[Slow footsteps]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.p2.door",
+    "Text": "[The closet door opens]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "amb.p2.birds",
+    "Text": "[Birds, outside]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
     "Name": "amb.1_4.kitchen",
     "Text": "[Pans sizzle in the kitchen]",
     "Seconds": 3,

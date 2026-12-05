@@ -173,8 +173,8 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
   (never an invisible wall).
 - **Sets** (`art/sets/build_*.py` -> `art/export/unreal/sets/<set>/SM_*.fbx`): the shells are level
   kit in set space (place at the level origin); the props are placed from the scene's placement list
-  (`src/scenes/apartment/ApartmentScene.ts` for P.1/P.2: positions in the game frame, rotY in degrees).
-  Doors are `SM_Apt_*Door` actors swung about their hinge (Timeline); the closet crack in P.1 is the
+  (`src/scenes/flat/FlatScene.ts` for P.1/P.2: positions in the game frame, rotY in degrees).
+  Doors are `SM_Flat_*Door` actors swung about their hinge (Timeline); the closet crack in P.1 is the
   left leaf at 15 deg. The P.1 set's battery (scenes.json `tvBattery`, `DT_Scenes` TvBattery) is a
   float on the scene's GameMode: drains `1 / WalkSeconds` per second while Leah moves (x `RunFactor`
   running), dims the held set's screen/light below `Low`, and at 0 restores the checkpoint.

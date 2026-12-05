@@ -321,7 +321,7 @@ export interface SceneEnvironment {
 }
 
 /**
- * P.1's small battery TV (src/scenes/apartment/tvBattery.ts): its static is young
+ * P.1's small battery TV (src/scenes/flat/tvBattery.ts): its static is young
  * Leah's safety; walking drains it, standing still saves it.
  */
 export interface TvBatteryDef {

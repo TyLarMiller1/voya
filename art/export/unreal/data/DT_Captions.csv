@@ -13,6 +13,16 @@ sfx.cutscene.drone,[A low drone swells],3,info,False
 sfx.static.suit.near,[Static roars],2.5,threat,False
 sfx.phone.ringback,[Ringing on the line],2.5,info,False
 sfx.door.locked,[The door rattles. Locked.],2.5,info,False
+sfx.p1.stairwell,[Something on the stairwell. Slow and wet.],4,threat,False
+sfx.p1.scream,"[Her mother screams: ""Leah!""]",3,threat,False
+sfx.p1.tv,[The little TV hisses],2.5,ambience,True
+sfx.p1.tv.dead,[The TV dies],2.5,info,False
+sfx.p1.flicker,[Every TV stutters at once],2.5,threat,False
+sfx.p1.warp,"[The static bends, low and wrong]",3,threat,True
+sfx.p1.creak,[The floor creaks],2,threat,True
+sfx.p2.steps,[Slow footsteps],2.5,info,True
+sfx.p2.door,[The closet door opens],2,info,False
+amb.p2.birds,"[Birds, outside]",3,ambience,True
 amb.1_4.kitchen,[Pans sizzle in the kitchen],3,ambience,True
 amb.1_4.kids,[The kids chatter and play],3,ambience,True
 amb.1_4.tv,[The TV murmurs low],3,ambience,True

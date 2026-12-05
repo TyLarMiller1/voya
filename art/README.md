@@ -164,18 +164,18 @@ nothing else) and stops the build on any break.
 
 ### Sets (Phase 3)
 
-`sets/build_apartment.py` (propkit conventions) builds the childhood apartment of P.1/P.2 as a
-kit: three level-kit shells in apartment space (`SM_Apt_ShellLiving`, `SM_Apt_ShellHall`,
-`SM_Apt_ShellBedroom`; pivot at the apartment origin, placed at [0, 0, 0]) and 27 props
-(`SM_Apt_*`, pivot at the base centre; the doors hinge on their +X edge). Two 256 px atlases
-(`T_AptShell_D`, `T_AptProps_D`), one material each; `UCX_` boxes; AO and grime in `Col`. Writes
-`public/assets/models/sets/apartment/*.glb`, `export/unreal/sets/apartment/*.fbx` (asserted like the
-props), `source/SM_Apartment.blend`. The placement list (where each piece, door angle and candle
-goes) is `src/scenes/apartment/ApartmentScene.ts`: in Unreal one level with the shells at the
+`sets/build_flat.py` (propkit conventions) builds the childhood flat of P.1/P.2 (not her adult apartment above) as a
+kit: three level-kit shells in apartment space (`SM_Flat_ShellLiving`, `SM_Flat_ShellHall`,
+`SM_Flat_ShellBedroom`; pivot at the apartment origin, placed at [0, 0, 0]) and 27 props
+(`SM_Flat_*`, pivot at the base centre; the doors hinge on their +X edge). Two 256 px atlases
+(`T_FlatShell_D`, `T_FlatProps_D`), one material each; `UCX_` boxes; AO and grime in `Col`. Writes
+`public/assets/models/sets/flat/*.glb`, `export/unreal/sets/flat/*.fbx` (asserted like the
+props), `source/SM_Flat.blend`. The placement list (where each piece, door angle and candle
+goes) is `src/scenes/flat/FlatScene.ts`: in Unreal one level with the shells at the
 origin and the props placed from it.
 
 ```
-<blender python> art/sets/build_apartment.py
+<blender python> art/sets/build_flat.py
 ```
 
 `ui/build_logo.py` (plain Python + numpy) draws the title logotype `textures/T_Logo_DistortedLight.png`

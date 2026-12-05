@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TvBattery } from '../src/scenes/apartment/tvBattery';
+import { TvBattery } from '../src/scenes/flat/tvBattery';
 
 const def = { walkSeconds: 20, runFactor: 2.5, start: 1, low: 0.3 };
 

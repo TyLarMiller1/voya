@@ -9,6 +9,26 @@
     ]
   },
   {
+    "Name": "p1_closet",
+    "Duration": 12,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": [
+      "mother",
+      "leah"
+    ]
+  },
+  {
+    "Name": "p2_morning",
+    "Duration": 54,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": [
+      "okoye",
+      "leah"
+    ]
+  },
+  {
     "Name": "1_4_opening",
     "Duration": 11,
     "LockInput": true,

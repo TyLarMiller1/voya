@@ -3,8 +3,8 @@ import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import { createGlowMaterial } from '../assets/placeholderModels';
 import { createPS1Material } from '../rendering/ps1Material';
-import { ApartmentScene, CANDLES } from './apartment/ApartmentScene';
-import { Takes, findMesh } from './apartment/cast';
+import { FlatScene, CANDLES } from './flat/FlatScene';
+import { Takes, findMesh } from './flat/cast';
 
 /**
  * P.2 "Morning" (script.md P.2): the same flat at dawn, a cinematic in third person
@@ -27,9 +27,9 @@ import { Takes, findMesh } from './apartment/cast';
  */
 const HISS = 0.03;
 
-export default class P2Scene extends ApartmentScene {
+export default class P2Scene extends FlatScene {
   readonly assets = [
-    ...ApartmentScene.KIT,
+    ...FlatScene.KIT,
     'model.prop.chair', 'model.prop.chair_cardigan', 'model.okoye_young', 'model.leah_young', 'model.prop.portable_tv', 'ui.logo',
     'sfx.p1.tv', 'sfx.p2.steps', 'sfx.p2.door', 'amb.p2.birds', 'amb.cine.bed', 'sfx.cine.tone',
   ];
@@ -56,16 +56,16 @@ export default class P2Scene extends ApartmentScene {
   /** The morning after: the barricade pushed in, the two dead sets on the floor, burnt-out candles. */
   private dress(): void {
     // the bookcase toppled forward off the door (books under it), the sofa shoved round
-    const bc = this.addModel('model.apt.bookcase', [1.05, 0, 2.25], 0);
+    const bc = this.addModel('model.flat.bookcase', [1.05, 0, 2.25], 0);
     bc.rotation.set(-Math.PI / 2, -Math.PI / 2 + 0.18, 0, 'YXZ');
     bc.position.set(1.05, 0.3, 2.2);
-    this.placeProp('model.apt.sofa', [0.95, 0, 1.6], { rotY: -62 });
-    this.placeProp('model.apt.armchair', [1.45, 0, 0.35], { rotY: -150 });
-    this.placeProp('model.apt.coffee_table', [-0.95, 0, 1.95], { rotY: 24 });
+    this.placeProp('model.flat.sofa', [0.95, 0, 1.6], { rotY: -62 });
+    this.placeProp('model.flat.armchair', [1.45, 0, 0.35], { rotY: -150 });
+    this.placeProp('model.flat.coffee_table', [-0.95, 0, 1.95], { rotY: 24 });
     // the two dead TVs on the floor: the father's set face down in the hall, belts cut...
-    this.placeProp('model.apt.chest_tv', [0.08, 0, -2.15], { rotY: 18 });
+    this.placeProp('model.flat.chest_tv', [0.08, 0, -2.15], { rotY: 18 });
     // ...and the CRT pulled off its cabinet, on its side in the middle of the living room
-    const crt = this.addModel('model.apt.crt', [0.25, 0, 0.75], 0);
+    const crt = this.addModel('model.flat.crt', [0.25, 0, 0.75], 0);
     crt.rotation.set(0, -0.5, Math.PI / 2, 'YXZ');
     crt.position.set(0.25, 0.26, 0.75);
     crt.traverse((o) => {
@@ -129,7 +129,7 @@ export default class P2Scene extends ApartmentScene {
     const done = await ctx.cutscenes.play('p2_morning');
     if (!done || !this.alive) return;
     ctx.fade.cut(1);
-    this.advance();
+    void this.advance({ fadeOut: 0 });
   }
 
   private onCustom(name: string): void {

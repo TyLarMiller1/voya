@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import { createPS1Material } from '../rendering/ps1Material';
-import { ApartmentScene, CANDLES } from './apartment/ApartmentScene';
-import { Takes, findMesh } from './apartment/cast';
-import { TvBattery } from './apartment/tvBattery';
+import { FlatScene, CANDLES } from './flat/FlatScene';
+import { Takes, findMesh } from './flat/cast';
+import { TvBattery } from './flat/tvBattery';
 
 /**
  * P.1 "The TV Night" (script.md P.1): young Leah, nine, in the family flat eighteen
@@ -22,7 +22,7 @@ import { TvBattery } from './apartment/tvBattery';
  *     flat flickers at once, the father turns: "Closet. Now." Objective p1_closet, flag
  *     p1_closet_now, a checkpoint save (spawn closet_now). The move is free.
  *  3. The walk: hall, Leah's room, the closet. The TV battery (scenes.json tvBattery, see
- *     apartment/tvBattery.ts) drains while she moves, never while she stands still; low, the
+ *     flat/tvBattery.ts) drains while she moves, never while she stands still; low, the
  *     static falters (screen, its light, the hiss, the battery lamp). If it dies: the static
  *     cuts, the stairwell again, a fade, and a gentle restart at the checkpoint with a fresh
  *     battery (save.restore; the opening is not replayed: flag p1_closet_now).
@@ -96,9 +96,9 @@ const LED_RED = new THREE.Color('#ff2a14');
 const LED_DIM = new THREE.Color('#3a0804');
 const LED_OFF = new THREE.Color('#000000');
 
-export default class P1Scene extends ApartmentScene {
+export default class P1Scene extends FlatScene {
   readonly assets = [
-    ...ApartmentScene.KIT,
+    ...FlatScene.KIT,
     'model.prop.chair', 'model.prop.chair_cardigan', 'model.father', 'model.mother', 'model.leah_young', 'model.figure',
     'model.prop.portable_tv',
     'sfx.p1.stairwell', 'sfx.p1.scream', 'sfx.p1.tv', 'sfx.p1.tv.dead', 'sfx.p1.flicker', 'sfx.p1.warp', 'sfx.p1.creak',
@@ -157,11 +157,11 @@ export default class P1Scene extends ApartmentScene {
   /** Night only: the barricade, the candles, dinner left. */
   private dress(): void {
     // the barricade: the bookcase on the front door, the sofa shoved against it, the armchair jammed in
-    this.placeProp('model.apt.bookcase', [1.84, 0, 2.0], { rotY: -90 });
-    this.placeProp('model.apt.sofa', [1.14, 0, 2.0], { rotY: -90 });
-    this.placeProp('model.apt.armchair', [1.2, 0, 0.62], { rotY: -118 });
+    this.placeProp('model.flat.bookcase', [1.84, 0, 2.0], { rotY: -90 });
+    this.placeProp('model.flat.sofa', [1.14, 0, 2.0], { rotY: -90 });
+    this.placeProp('model.flat.armchair', [1.2, 0, 0.62], { rotY: -118 });
     // the coffee table dragged out of the way, at an angle
-    this.placeProp('model.apt.coffee_table', [-0.95, 0, 1.95], { rotY: 24 });
+    this.placeProp('model.flat.coffee_table', [-0.95, 0, 1.95], { rotY: 24 });
     this.candle('table', true, { w: 1.0, h: 0.8, pos: [-1.72, 0.758, 0.36] });
     this.candle('table2', true);
     this.candle('kitchen', true, { w: 0.7, h: 0.5, pos: [-2.45, 0.902, -0.72] });
@@ -524,7 +524,7 @@ export default class P1Scene extends ApartmentScene {
     this.phase = 'end';
     ctx.fade.cut(1);
     if (!(await this.wait(2.8))) return;
-    this.advance();
+    void this.advance({ fadeOut: 0 });
   }
 
   private inView(obj: THREE.Object3D, margin: number): boolean {

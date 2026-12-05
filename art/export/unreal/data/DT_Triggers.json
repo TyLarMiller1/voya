@@ -168,6 +168,48 @@
     "OnExit": ""
   },
   {
+    "Name": "p1__p1_closet",
+    "Scene": "p1",
+    "Id": "p1_closet",
+    "Shape": "box",
+    "Location": {
+      "X": 798,
+      "Y": 0,
+      "Z": 100
+    },
+    "BoxExtent": {
+      "X": 35,
+      "Y": 55,
+      "Z": 100
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "{\"flag\":\"p1_closet_now\"}",
+    "Actions": "[{\"do\":\"cutscene\",\"id\":\"p1_closet\"}]",
+    "OnExit": ""
+  },
+  {
+    "Name": "p1__p1_hall",
+    "Scene": "p1",
+    "Id": "p1_hall",
+    "Shape": "box",
+    "Location": {
+      "X": 240,
+      "Y": 0,
+      "Z": 100
+    },
+    "BoxExtent": {
+      "X": 120,
+      "Y": 50,
+      "Z": 100
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "{\"flag\":\"p1_closet_now\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"p1.hall\"}]",
+    "OnExit": ""
+  },
+  {
     "Name": "1_1__1_1_wake",
     "Scene": "1_1",
     "Id": "1_1_wake",
