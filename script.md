@@ -92,6 +92,10 @@ Act 1 makes players love Peter and trust the routine, then takes both away.
 
 **LEAH:** *(to herself, rubbing her eyes)* No more fear. Sure.
 
+*Draft, from the scare map: when Leah mutes the TV, for a second the broadcast seems to speak to her.*
+
+**VOICE OF HALCYON (V.O.):** Good morning, Leah.
+
 *She checks the three locks on her door. Then checks them again. The photo of her parents sits by the door. She touches the frame on her way out.*
 
 Leah now walks through the small city street in the day light on here way to work. Its a beautiful but erry atmosphere.  She lives only one block from main street and remarks on memories as she walks down the street. She turns right on main and a few stores down she finds Okoyes Repair.
@@ -179,6 +183,10 @@ Leah now walks through the small city street in the day light on here way to wor
 **DANA:** *(from the kitchen)* For free, he says. Nothing's free.
 
 **PETER:** Halcyon's free! Well. The straps are.
+
+*Draft, from the scare map: June, to no one in particular. Nobody reacts.*
+
+**JUNE:** The tall man waves at me sometimes.
 
 *Later. Peter and Leah on the back step, away from the kids.*
 
