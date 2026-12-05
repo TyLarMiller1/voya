@@ -151,14 +151,16 @@ html:not(.pixel-font) #hud {
 /*
  * Low band (Hud.setCaptionLow): a figure stands in the middle of the view.
  * Round 6: the player's chosen size and the usual order stay (the threat
- * caption above the spoken line); the band moves instead: the bottom margin
- * drops from 16 to 3 HUD pixels and the plates get thinner and wider (a line
- * wraps later), so the stack sits at the very bottom of the frame, under the
- * figure's chest screen.
+ * caption above the spoken line); the band moves instead: the plates get
+ * thinner and wider (a line wraps later) and the bottom margin drops from 16
+ * HUD pixels to the title-safe margin, so the stack sits under the figure's
+ * chest screen. Round 7: that margin is --safeb (Hud.fit: 5 % of the view
+ * height, rounded up to whole HUD pixels: 12 at 720 and 960 lines, 14 at
+ * 1080), never the 3 pixels that put it 9 px off a 720p screen's edge.
  * Ambience captions wait.
  */
 #hud #subtitles.low {
-  padding-bottom: calc(var(--u) * 3);
+  padding-bottom: var(--safeb, calc(var(--u) * 12));
   gap: var(--u);
 }
 #subtitles.low .sub {
@@ -439,6 +441,61 @@ html:not(.pixel-font) #hud {
 #menu .screen.pause {
   background: rgba(2, 3, 5, 0.7);
   cursor: default;
+}
+
+/*
+ * Photosensitivity notice (MenuSystem.showNotice, first title card only): a
+ * boot card in the same hand as the rest: black, the pixel type, one amber
+ * heading over a hairline, one line of bone text. It fades in, holds and
+ * fades out to the title (opacity transitions: REDUCE FLASHING keeps them),
+ * takes no input, and sits under the card's grain and scanlines.
+ */
+#menu .notice {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 6);
+  padding: 0 calc(var(--u) * 10);
+  background: #020203;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+#menu .notice.in {
+  opacity: 1;
+}
+#menu .notice.out {
+  opacity: 0;
+  transition-timing-function: cubic-bezier(0.55, 0, 0.75, 0.6);
+}
+#menu .notice.gone {
+  display: none;
+}
+/* the tape's grain and scanlines stay over the notice */
+#menu .notice ~ .fx {
+  z-index: 2;
+}
+#menu .notice .nt-head {
+  color: var(--amber);
+  letter-spacing: calc(var(--u) * 2);
+}
+#menu .notice .nt-rule {
+  width: calc(var(--u) * 96);
+  height: var(--u);
+  background: #3a352d;
+}
+#menu .notice .nt-body {
+  color: #b9b1a1;
+}
+#menu .notice .nt-hint {
+  color: var(--faint);
+  margin-top: calc(var(--u) * -2);
+  white-space: nowrap;
 }
 
 /* VCR on-screen display */

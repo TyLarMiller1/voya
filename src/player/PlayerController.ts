@@ -93,9 +93,15 @@ const smoothstep = (a: number, b: number, x: number): number => {
 };
 const damp = (cur: number, target: number, rate: number, dt: number): number => cur + (target - cur) * (1 - Math.exp(-rate * dt));
 
-/** Breath intensity follow rates (1/s): rises in ~0.5 s, settles with a ~4 s time constant (round 5: 0.6 -> 0.25). */
+/**
+ * Breath intensity follow rates (1/s): rises in ~0.5 s, settles with a ~1.25 s
+ * time constant (round 5: 0.6 -> 0.25; round 7: -> 0.8). At 0.25 she was still
+ * clearly panting (0.54) when stamina was full and took ~7 s more to go quiet;
+ * now the body lags the meter by about a second: breath reaches 0.1 ~1 s
+ * after stamina refills, however long the run.
+ */
 export const BREATH_ATTACK = 2.2;
-export const BREATH_RELEASE = 0.25;
+export const BREATH_RELEASE = 0.8;
 
 /** Fraction of each breath cycle spent inhaling. */
 export const INHALE_FRACTION = 0.42;
@@ -500,8 +506,8 @@ export class PlayerController implements System {
 
     // Breathing: intensity follows how spent she is (rises fast, settles slowly),
     // plus a floor while actually running. Calm = 0 = silent: silence is a tool.
-    // The body lags the meter: the release (BREATH_RELEASE, time constant ~4 s)
-    // keeps her panting for ~10-12 s after an all-out run, long after stamina is back.
+    // The body lags the meter a little: the release (BREATH_RELEASE, time constant
+    // ~1.25 s) lets her breath settle about a second after stamina is back.
     const spent = Math.pow(1 - st.stamina, 1.15);
     const target = Math.min(1, Math.max(spent, st.running ? 0.4 : 0) + (st.winded ? 0.12 : 0));
     const b = this.breath;

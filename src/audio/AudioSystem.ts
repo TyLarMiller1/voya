@@ -52,7 +52,8 @@ export interface PlayOptions {
   /**
    * A jump scare: goes around the gameplay ceiling (GAMEPLAY_CEIL_DB) straight
    * to the master, so it can land 6 dB and more above anything in play. The
-   * output limiter still catches stacked scares. Use for the demo's three scares only.
+   * output limiter and safety clipper (SAFETY_CEIL_DB) still catch stacked
+   * scares. Never ducked by speech. Use for the demo's three scares only.
    */
   scare?: boolean;
 }
@@ -139,12 +140,17 @@ const STEP_WALK_GAIN = 0.56;
  * Leah makes, so the body soft clipper (STEP_KNEE_DB) rounds its top
  * 3 dB to keep gameplay under -8 dBFS. Raising the run point only clips
  * harder (+3 dB here bought +0.5 dB at 5 ms and lost 2 dB of headroom).
+ * Round 7: crouched steps (0.28-0.38) +3 dB (-6 dB at 0.38, ~-7 dB measured
+ * with the low-pass): at -9 they sat only ~2 dB over the room bed, felt as
+ * nothing; now ~5 dB over the bed and still ~5.5 dB under a walk. The scuff
+ * (0.25) and everything from a walk up are unchanged.
  */
 const STEP_LEVELS: ReadonlyArray<readonly [number, number]> = [
   [0.1, -24],
   [0.18, -16],
   [0.25, -12],
-  [0.38, -9],
+  [0.28, -8],
+  [0.38, -5],
   [0.62, 0],
   [1.05, 6],
   [1.6, 8.5],
@@ -187,6 +193,34 @@ const STEP_CEIL_DB = -8.5;
  */
 const GAMEPLAY_KNEE_DB = -11;
 const GAMEPLAY_CEIL_DB = -8;
+/**
+ * Output safety ceiling (round 7): the last node before the speakers, after
+ * the compressor. The DynamicsCompressor alone is no brickwall: its 2 ms
+ * attack lets transients through and Chrome adds ~1 dB of automatic make-up,
+ * so a scare at volume 1 peaked -3 dBFS and stacked scares at volume 4 put
+ * hundreds of samples at full scale. This soft clipper (same tanh shoulder as
+ * the others) is transparent below SAFETY_KNEE_DB and can never output more
+ * than SAFETY_CEIL_DB, with no oversampling (an oversampler's filters ring
+ * past the curve's ceiling). Play never reaches it (gameplay peaks ~-9 dBFS):
+ * inaudible in normal play; a single scare at default volume (~-3 dBFS) loses
+ * ~0.2 dB of its top.
+ */
+export const SAFETY_KNEE_DB = -6;
+export const SAFETY_CEIL_DB = -1;
+/** Input range of the safety clipper's curve (linear): +12 dBFS; anything hotter lands on the ceiling. */
+const SAFETY_RANGE = 4;
+/**
+ * Speech ducking (round 7): while a spoken line is up on either dialogue
+ * channel (duck(owner, true)), the whole effects bus (threats and Leah's own
+ * sounds included) and its reverb sends sit VOICE_DUCK_DB lower; music,
+ * voice and scares are untouched. Exponential approach on the audio clock
+ * (time constants DUCK_ATTACK / 3 and DUCK_RELEASE / 3: ~95 % there in the
+ * named time, no corner to pump on), which the pause suspends, so a paused
+ * duck holds where it is. Two lines back to back never release in between.
+ */
+export const VOICE_DUCK_DB = -7;
+export const DUCK_ATTACK = 0.08;
+export const DUCK_RELEASE = 0.4;
 /** Edge tick (kerb, steel nosing) gain. */
 const STEP_EDGE_GAIN = 0.485;
 /**
@@ -295,6 +329,40 @@ export function stepClip(x: number, knee = 10 ** (STEP_KNEE_DB / 20), ceil = 10 
 }
 
 /**
+ * The output safety clipper's WaveShaper curve (pure; unit-tested): input
+ * -SAFETY_RANGE..SAFETY_RANGE spread over the curve, so the node takes a gain
+ * of 1 / SAFETY_RANGE ahead of it and SAFETY_RANGE after (makeSafetyClipper).
+ * Every point, and so every value interpolated between points, is at or
+ * under the ceiling once scaled back; inputs past the range land on the ends.
+ */
+export function makeSafetyCurve(n = 8192, kneeDb = SAFETY_KNEE_DB, ceilDb = SAFETY_CEIL_DB): Float32Array<ArrayBuffer> {
+  const knee = 10 ** (kneeDb / 20);
+  const ceil = 10 ** (ceilDb / 20);
+  const cap = Math.fround((ceil / SAFETY_RANGE) * (1 - 1e-6));
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const u = ((i / (n - 1)) * 2 - 1) * SAFETY_RANGE;
+    const y = stepClip(u, knee, ceil) / SAFETY_RANGE;
+    // Float32 rounding must never lift a point past the ceiling
+    curve[i] = Math.abs(y) > cap ? Math.sign(y) * cap : y;
+  }
+  return curve;
+}
+
+/** The safety clipper as nodes (in -> 1/RANGE -> curve -> RANGE -> out), no oversampling. */
+function makeSafetyClipper(c: BaseAudioContext): { input: AudioNode; output: AudioNode } {
+  const pre = c.createGain();
+  pre.gain.value = 1 / SAFETY_RANGE;
+  const ws = c.createWaveShaper();
+  ws.curve = makeSafetyCurve();
+  ws.oversample = 'none';
+  const post = c.createGain();
+  post.gain.value = SAFETY_RANGE;
+  pre.connect(ws).connect(post);
+  return { input: pre, output: post };
+}
+
+/**
  * The clipper as nodes: a WaveShaper only reads -1..1, so the signal is
  * halved in, shaped, and doubled out (footstep sums reach ~+1 at the bus on
  * a landing). 4x oversampled: the shoulder adds no audible aliasing.
@@ -353,7 +421,9 @@ interface Voice {
  *
  *   source -> (air lowpass -> HRTF panner) -> (phone chain) -> voice gain
  *          -> bus fade (ducks, stopBus) -> bus volume (settings) -> master
- *          -> stereo | mono downmix (setMono) -> pause -> limiter -> out
+ *          -> stereo | mono downmix (setMono) -> pause -> limiter (compressor)
+ *          -> safety clipper (SAFETY_CEIL_DB, the brickwall) -> out
+ *   effects bus: bus fade -> speech duck (duck(), VOICE_DUCK_DB) -> bus volume
  *   Leah's dry body sounds (steps, thump, breath, wading) and threat voices
  *          (PlayOptions.threat) -> body soft clipper (STEP_KNEE_DB / STEP_CEIL_DB)
  *          -> effects bus fade
@@ -371,7 +441,7 @@ interface Voice {
  *  - footsteps: a bank of synthesised variants per surface (or real files),
  *    never the same variant twice in a row, per-step pitch/level/brightness
  *    jitter, slight left/right foot asymmetry; loudness in dB by intensity
- *    (crouched ~-10 dB and low-passed to ~2 kHz, running played +6 dB, ~+3 dB
+ *    (crouched ~-7 dB and low-passed to ~2 kHz, running played +6 dB, ~+3 dB
  *    heard after the body clipper, with a low body thump under it), a double
  *    footfall on landing;
  *  - breathing: inhale/exhale synthesised in time with PlayerController.breath,
@@ -419,6 +489,12 @@ export class AudioSystem implements System {
   private pausedByGame = false;
   private pauseToken = 0;
   private limiter!: DynamicsCompressorNode;
+  /** The last node before the destination: the safety clipper's output (SAFETY_CEIL_DB). */
+  private outputNode!: AudioNode;
+  /** Speech duck on the effects bus (dry and reverb send): owners holding it (duck()). */
+  private duckOwners = new Set<string>();
+  private duckDry!: GainNode;
+  private duckWet!: GainNode;
   private busVol!: Record<Bus, GainNode>;
   private busFade!: Record<Bus, GainNode>;
   /** fadeBus() levels, kept so they apply to a context created later (and restored on scene exit). */
@@ -524,14 +600,18 @@ export class AudioSystem implements System {
 
   private buildGraph(): void {
     const c = this.c;
-    // Safety limiter: stacked scares or a hot asset can never clip the output.
+    // Safety limiter: stacked scares or a hot asset can never clip the output. The compressor
+    // holds the level; the safety clipper after it is the brickwall (SAFETY_CEIL_DB).
     this.limiter = c.createDynamicsCompressor();
     this.limiter.threshold.value = -3;
     this.limiter.knee.value = 3;
     this.limiter.ratio.value = 12;
     this.limiter.attack.value = 0.002;
     this.limiter.release.value = 0.2;
-    this.limiter.connect(c.destination);
+    const safety = makeSafetyClipper(c);
+    this.limiter.connect(safety.input);
+    this.outputNode = safety.output;
+    this.outputNode.connect(c.destination);
     this.pauseGain = c.createGain();
     this.pauseGain.connect(this.limiter);
     this.master = c.createGain();
@@ -575,10 +655,21 @@ export class AudioSystem implements System {
       setTimeout(next, 0);
     };
     setTimeout(next, 0);
+    // the effects bus (dry and its reverb sends) passes the speech duck between fade and volume
+    const duckLevel = this.duckOwners.size > 0 ? 10 ** (VOICE_DUCK_DB / 20) : 1;
+    this.duckDry = mk();
+    this.duckDry.gain.value = duckLevel;
+    this.duckWet = mk();
+    this.duckWet.gain.value = duckLevel;
     for (const b of BUSES) {
-      this.busFade[b].connect(this.busVol[b]);
+      if (b === 'sfx') {
+        this.busFade[b].connect(this.duckDry).connect(this.busVol[b]);
+        this.wetFade[b].connect(this.duckWet).connect(this.wetVol[b]);
+      } else {
+        this.busFade[b].connect(this.busVol[b]);
+        this.wetFade[b].connect(this.wetVol[b]);
+      }
       this.busVol[b].connect(b === 'sfx' ? this.gameplayIn : this.master);
-      this.wetFade[b].connect(this.wetVol[b]);
       this.wetVol[b].connect(this.reverbIn);
     }
     this.stepSend = mk();
@@ -644,6 +735,8 @@ export class AudioSystem implements System {
       this.stopSceneLoops();
       // a scene that faded a bus out (a "static cuts to silence" scare) never leaves the next one silent
       for (const b of BUSES) if (this.busLevel[b] !== 1) this.fadeBus(b, 1, 0.3);
+      // a duck never outlives its scene (DialogueSystem releases its own on exit too)
+      for (const owner of [...this.duckOwners]) this.duck(owner, false);
       this.setReverb(DEFAULT_REVERB, 0.3);
       this.setFootstepReverb(STEP_SEND, 0.3);
     });
@@ -1069,6 +1162,33 @@ export class AudioSystem implements System {
     ramp(this.wetFade[bus].gain, level, t, f);
   }
 
+  /**
+   * Speech ducking: while any `owner` holds it (DialogueSystem holds
+   * 'dialogue:main' / 'dialogue:phone' while a spoken line is up, voiced or
+   * not), the effects bus and its reverb sends sit VOICE_DUCK_DB lower
+   * (smooth exponential attack ~DUCK_ATTACK, release ~DUCK_RELEASE, audio
+   * clock). Music, voice and scares are never ducked. Independent of fadeBus.
+   * Idempotent per owner; may be called before the context exists; scene:exit
+   * releases every owner.
+   */
+  duck(owner: string, on: boolean): void {
+    const was = this.duckOwners.size > 0;
+    if (on) this.duckOwners.add(owner);
+    else this.duckOwners.delete(owner);
+    const now = this.duckOwners.size > 0;
+    if (now === was || !this.ac) return;
+    const t = this.c.currentTime;
+    const level = now ? 10 ** (VOICE_DUCK_DB / 20) : 1;
+    const tau = (now ? DUCK_ATTACK : DUCK_RELEASE) / 3;
+    glide(this.duckDry.gain, level, t, tau);
+    glide(this.duckWet.gain, level, t, tau);
+  }
+
+  /** True while some owner holds the speech duck. */
+  get ducked(): boolean {
+    return this.duckOwners.size > 0;
+  }
+
   // ------------------------------------------------------------------ reverb
 
   /**
@@ -1386,6 +1506,17 @@ function ramp(p: AudioParam, to: number, t: number, sec: number): void {
     p.setValueAtTime(cur, t);
   }
   p.linearRampToValueAtTime(to, t + sec);
+}
+
+/** Cancel pending automation and glide exponentially (time constant `tau`) from the current value: smooth, no corners. */
+function glide(p: AudioParam, to: number, t: number, tau: number): void {
+  const cur = p.value;
+  if (typeof p.cancelAndHoldAtTime === 'function') p.cancelAndHoldAtTime(t);
+  else {
+    p.cancelScheduledValues(t);
+    p.setValueAtTime(cur, t);
+  }
+  p.setTargetAtTime(to, t, Math.max(0.001, tau));
 }
 
 /**

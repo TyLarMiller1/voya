@@ -47,6 +47,8 @@ function setup(voices: Record<string, number> = {}) {
   const shown: string[] = [];
   const removed: string[] = [];
   const played: { id: string; phone?: boolean; bus?: string }[] = [];
+  /** Speech duck owners currently held (AudioSystem.duck). */
+  const ducks = new Set<string>();
   /** Trigger state as TriggerSystem reports it. */
   const inside = new Set<string>();
   const fired = new Set<string>();
@@ -89,6 +91,7 @@ function setup(voices: Record<string, number> = {}) {
         played.push({ id, ...o });
         return { duration: voices[id], stop: vi.fn() };
       },
+      duck: (owner: string, on: boolean) => (on ? ducks.add(owner) : ducks.delete(owner)),
     },
   } as unknown as GameContext;
   const d = new DialogueSystem();
@@ -101,7 +104,7 @@ function setup(voices: Record<string, number> = {}) {
   const run = (secs: number) => {
     for (let t = 0; t < secs; t += 1 / 60) d.update(1 / 60);
   };
-  return { d, ctx, events, shown, removed, played, lines, ends, run, inside, fired, input };
+  return { d, ctx, events, shown, removed, played, lines, ends, run, inside, fired, input, ducks };
 }
 
 describe('DialogueSystem', () => {
@@ -126,6 +129,29 @@ describe('DialogueSystem', () => {
     expect(lines).toEqual(['t_130_peter']);
     run(1.2);
     await expect(done).resolves.toBe(true);
+  });
+
+  it('ducks the effects bus while a spoken line is up (either channel, silent placeholder too), held across back-to-back lines, released between and on stop', () => {
+    const { d, run, ducks } = setup();
+    void d.play('waits');
+    run(0.1);
+    expect([...ducks]).toEqual(['dialogue:main']); // a line with no voice file still ducks
+    run(1); // 't_070_peter' waits for a trigger: nothing is being said
+    expect(ducks.size).toBe(0);
+    void d.play('call');
+    run(0.1);
+    expect([...ducks]).toEqual(['dialogue:phone']);
+    let gaps = 0;
+    for (let t = 0; t < 3.5; t += 1 / 60) {
+      d.update(1 / 60);
+      if (!ducks.has('dialogue:phone')) gaps++;
+    }
+    expect(gaps).toBe(0); // two lines back to back never release in between
+    void d.play('a');
+    run(0.1);
+    expect(ducks.has('dialogue:main') && ducks.has('dialogue:phone')).toBe(true);
+    d.stop();
+    expect(ducks.size).toBe(0);
   });
 
   it('plays lines in order on game time and resolves true at the end', async () => {

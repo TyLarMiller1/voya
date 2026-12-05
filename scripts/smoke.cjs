@@ -193,6 +193,23 @@ async function menusAndSubtitles(browser) {
   });
   check('built-in pixel font loads (no network fonts)', font);
 
+  // Photosensitivity notice: a boot card over the first title card (fades in, holds, fades out by itself; takes no input)
+  const notice = await page.evaluate(() => {
+    const n = document.querySelector('#menu .screen.start .notice');
+    const t = window.__game.data.ui.title;
+    return { present: !!n, text: n?.textContent ?? '', head: t.noticeHead, body: t.noticeBody, hint: t.noticeHint, pe: n ? getComputedStyle(n).pointerEvents : '', up: window.__game.menus.noticeUp };
+  });
+  const tNotice = Date.now();
+  await page.waitForTimeout(1200); // faded in
+  await shot(page, 'start-notice.png');
+  await page.waitForFunction(() => !window.__game.menus.noticeUp, null, { timeout: 9000 }).catch(() => {});
+  const noticeSecs = (Date.now() - tNotice) / 1000;
+  check(
+    'photosensitivity notice over the first title card (ui.json copy pointing to REDUCE FLASHING, no input taken), gone by itself within ~6 s',
+    notice.present && notice.up && notice.text.includes(notice.head) && notice.text.includes(notice.body) && notice.text.includes(notice.hint) && /REDUCE FLASHING/.test(notice.hint) && notice.pe === 'none' && noticeSecs < 7,
+    JSON.stringify({ ...notice, noticeSecs }),
+  );
+
   // Title card: hide the debug overlay for a clean shot, let the VHS lock-on settle.
   await page.keyboard.press('Backquote');
   await page.waitForTimeout(1300);
@@ -1459,14 +1476,16 @@ async function uiShots(browser, w, h, suffix) {
       minTop: Math.min(...tops),
       captionAbove: rects.length >= 2 && !rects[0].line && rects[rects.length - 1].line,
       inView: rects.every((r) => r.bottom <= view.bottom + 0.5),
+      // title-safe: the band's lowest plate keeps 5 % of the view height clear of the bottom edge
+      bottomMargin: (view.bottom - Math.max(...rects.map((r) => r.bottom))) / view.height,
       lineShown: rects.some((r) => r.line),
       nearFont,
       normalFont,
     };
   });
   check(
-    `captions near the figure at ${w}x${h}: low band at the bottom of the view (top edge at or below 82%), the chosen size kept, the sound caption above the line, all on screen`,
-    low.minTop >= 0.82 && low.captionAbove && low.inView && low.lineShown && low.rects >= 2 && low.nearFont === low.normalFont,
+    `captions near the figure at ${w}x${h}: low band at the bottom of the view (top edge at or below 82%, bottom edge title-safe: >= 5% clear), the chosen size kept, the sound caption above the line, all on screen`,
+    low.minTop >= 0.82 && low.bottomMargin >= 0.0499 && low.captionAbove && low.inView && low.lineShown && low.rects >= 2 && low.nearFont === low.normalFont,
     JSON.stringify({ byScene, ...low }),
   );
   await shot(page, `ui-captions-figure${suffix}.png`);

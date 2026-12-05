@@ -25,6 +25,9 @@ export function hudScale(viewW: number, viewH: number): number {
   return Math.max(1, Math.floor(Math.min(viewW / 320, viewH / 240) + 1e-6));
 }
 
+/** Title-safe margin, as a fraction of the view height (the low caption band never comes closer to the edge). */
+export const TITLE_SAFE = 0.05;
+
 type LayerName = 'subtitles' | 'prompt' | 'objective' | 'phone' | 'card' | 'fade' | 'menu' | 'debug';
 
 function escapeHtml(s: string): string {
@@ -304,6 +307,8 @@ export class Hud {
     Object.assign(this.root.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
     this.scale = hudScale(r.w, r.h);
     this.root.style.setProperty('--u', `${this.scale}px`);
+    // title-safe bottom margin (the low caption band): 5 % of the view, in whole HUD pixels
+    this.root.style.setProperty('--safeb', `${Math.ceil((r.h * TITLE_SAFE) / this.scale - 1e-6) * this.scale}px`);
     this.promptDirty = true;
     this.applySubtitleSize();
   }

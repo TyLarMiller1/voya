@@ -56,6 +56,8 @@ interface Run {
   ring: AudioHandle | null;
   /** This run disabled player input (sequence lockInput). */
   locked: boolean;
+  /** This run holds the speech duck on the effects bus (a spoken line is up). */
+  ducking: boolean;
   resolve: (completed: boolean) => void;
 }
 
@@ -244,7 +246,7 @@ export class DialogueSystem implements System {
     const gen = ++this.gens[channel];
     let resolve!: (b: boolean) => void;
     const done = new Promise<boolean>((r) => (resolve = r));
-    const run: Run = { channel, gen, id: sequenceId, seq, index: 0, phase: 'loading', t: 0, line: null, removeSub: null, voice: null, waitDone: false, waitOff: null, ring: null, locked: false, resolve };
+    const run: Run = { channel, gen, id: sequenceId, seq, index: 0, phase: 'loading', t: 0, line: null, removeSub: null, voice: null, waitDone: false, waitOff: null, ring: null, locked: false, ducking: false, resolve };
     this.runs[channel] = run;
     if (seq.phoneCall) {
       this.ctx.hud.showPhone(this.callerName(seq), seq.phoneCall.ring ? 'incoming' : 'connected');
@@ -428,6 +430,9 @@ export class DialogueSystem implements System {
       }
     }
     if (line.sound && ctx.assets.has(line.sound)) ctx.audio.play(line.sound);
+    // speech sits over the effects bus: duck it while the line is up (voiced or a silent
+    // placeholder alike: the state of the line decides, never the signal level)
+    if (line.type !== 'sound') this.setDuck(run, true);
 
     run.phase = 'line';
     run.t = secs;
@@ -438,7 +443,15 @@ export class DialogueSystem implements System {
     run.removeSub = line.type === 'sound' ? ctx.hud.showCaption(line.text, secs + 1, true) : ctx.hud.showSubtitle(speaker, line.text, secs + 1);
   }
 
+  /** Hold or release the speech duck for this run (owner = the channel's lock owner). */
+  private setDuck(run: Run, on: boolean): void {
+    if (run.ducking === on) return;
+    run.ducking = on;
+    this.ctx.audio.duck(lockOwner(run.channel), on);
+  }
+
   private endLine(run: Run): void {
+    this.setDuck(run, false);
     run.removeSub?.();
     run.removeSub = null;
     run.voice = null; // already finished (its length set the line time)
@@ -449,6 +462,7 @@ export class DialogueSystem implements System {
     if (run.phase === 'done') return;
     const wasLine = run.phase === 'line';
     run.phase = 'done';
+    this.setDuck(run, false);
     run.waitOff?.();
     run.waitOff = null;
     run.removeSub?.();

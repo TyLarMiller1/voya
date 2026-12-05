@@ -4,6 +4,7 @@ import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import type { Surface } from '../core/types';
 import type { AudioHandle } from '../audio/AudioSystem';
+import { threatGain } from '../audio/threatCurve';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, setFigureGlow, setStaticCalm, staticFlicker } from '../assets/placeholderModels';
 
@@ -1336,25 +1337,6 @@ export default class TestRoom extends BaseScene {
     return 1;
   }
 
-  /**
-   * The figure's static by distance (round 6). The panner only places it
-   * (rolloff 0): this curve alone sets its level, so the whole mix grows by
-   * more than 1 dB per metre as Leah walks in from the room: -1.3 dB per metre
-   * from 1 to 4 m as heard, then falling away faster (-6 dB at 5 m, -11.6 at
-   * 7, -18 at 8, under -40 past 10 m), so the hiss takes over from the hum
-   * about 7 m out. 0.57 at 1 m: the close hiss stays under Leah's soft
-   * ceiling (PlayOptions.threat) instead of saturating against it.
-   */
-  private static figureStaticGain(d: number): number {
-    const x = Math.max(d, 0.5);
-    const far = Math.max(0, x - 4);
-    const edge = Math.max(0, x - 7);
-    // inside 2 m the screen (1.2 m) is well below Leah's ears: the HRTF elevation cue costs ~3 dB at 1 m, put back here
-    const below = Math.max(0, 2 - x);
-    const db = 3 * below - 1.3 * (Math.min(x, 4) - 1) - 1.8 * far - 0.25 * far * far - 3 * edge * edge;
-    return 0.57 * Math.pow(10, db / 20);
-  }
-
   /** Scene sound: hum wobble, rain detail, a far siren, the drip, static that rises near the figure. */
   /** Captions are in the low band (Leah within ~2 m of the figure). */
   private captionLow = false;
@@ -1451,7 +1433,7 @@ export default class TestRoom extends BaseScene {
 
     // static: louder, higher and brighter with nearness; the picture itself
     // starts to crackle from 10 m
-    const base = TestRoom.figureStaticGain(d);
+    const base = threatGain(d); // the eaters' shared distance curve (src/audio/threatCurve.ts)
     this.figureStatic?.setVolume(base * Math.max(quiet, 0.15), 0.1);
     if (this.swell) {
       const st = t - this.swellAt;
