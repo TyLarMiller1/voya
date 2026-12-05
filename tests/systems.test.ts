@@ -471,12 +471,20 @@ describe('SaveSystem', () => {
     const save = new SaveSystem();
     const objectives = { current: '2_6_photograph' as string | null };
     const scenes = { goTo: vi.fn(async () => {}) };
-    const data = { scenes: { startScene: 'test_room', order: ['1_3', '2_7'], scenes: { test_room: {}, '1_3': {}, '2_7': {} } } };
+    const data = { scenes: { startScene: 'test_room', order: ['1_3', '2_7', 'end'], scenes: { test_room: {}, '1_3': {}, '2_7': {}, end: {} } } };
     save.init({ events, flags, objectives, scenes, data } as unknown as GameContext);
     const written: string[] = [];
     events.on('save:written', ({ scene, checkpoint }) => written.push(checkpoint ? `${scene}#${checkpoint}` : scene));
     return { save, flags, written, objectives, scenes };
   }
+
+  it('never saves the "end" card, even though it is in the order', () => {
+    const { save, written } = setup();
+    expect(save.canSave('end')).toBe(false);
+    expect(save.canSave('2_7')).toBe(true);
+    save.write({ scene: 'end' });
+    expect(written).toEqual([]);
+  });
 
   it('writes the scene, spawn, checkpoint, objective and flags, and reads them back', () => {
     const { save, flags, written } = setup();

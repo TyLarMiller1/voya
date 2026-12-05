@@ -123,6 +123,15 @@ export abstract class BaseScene implements GameScene {
    * change (or auto-save) the scene that replaced it. Resolves once the change
    * is done or dropped.
    */
+  /**
+   * Leave for the next scene of the demo: the next one in scenes.json "order" that has a
+   * file (ctx.scenes.nextInOrder), else 'end'. Autosaves on arrival (the spec's save at the
+   * start of every scene); opts override (e.g. { fadeOut: 0 } after the scene faded itself).
+   */
+  advance(opts?: GoToOptions): Promise<void> {
+    return this.requestScene(this.ctx.scenes.nextInOrder(this.id) ?? 'end', { autosave: true, ...opts });
+  }
+
   requestScene(id: string, opts?: GoToOptions): Promise<void> {
     if (!this.alive) {
       console.warn(`[scenes] "${this.id}" has exited: its request for "${id}" is ignored`);

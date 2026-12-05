@@ -930,7 +930,8 @@
     },
     "end": {
       "title": "Thanks for Playing",
-      "module": null,
+      "module": "endCard",
+      "spawns": { "default": { "pos": [0, 0, 0], "yaw": 0 } },
       "next": null
     }
   }

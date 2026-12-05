@@ -611,7 +611,7 @@ export default class PeterHome extends BaseScene {
     if (!this.alive) return;
     const done = await ctx.cutscenes.play('1_4_back_step');
     if (!done || !this.alive) return;
-    await this.requestScene(ctx.scenes.nextInOrder(this.id) ?? 'end', { fadeOut: 0 });
+    await this.advance({ fadeOut: 0 });
   }
 
   /** "Later.": the back step in the grey late afternoon; the house behind, muffled. */
