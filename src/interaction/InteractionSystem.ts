@@ -3,7 +3,7 @@ import type { GameContext } from '../core/Game';
 import type { GameScene } from '../core/BaseScene';
 import type { System } from '../core/types';
 import type { InteractableDef } from '../data/schema';
-import { keyLabel } from '../ui/keyLabel';
+import { keyLabel, padLabel } from '../ui/keyLabel';
 
 /** Farthest an interactable can be (metres, eye to its centre) and still offer a prompt. */
 export const INTERACT_RANGE = 2;
@@ -60,7 +60,7 @@ export class InteractionSystem implements System {
 
   init(ctx: GameContext): void {
     ctx.events.on('settings:changed', ({ key }) => {
-      if (key === 'keyBindings' || key === 'padLayout') this.keyDirty = true;
+      if (key === 'keyBindings' || key === 'padBindings' || key === 'padLayout') this.keyDirty = true;
     });
   }
 
@@ -141,7 +141,7 @@ export class InteractionSystem implements System {
     if (this.keyDirty || device !== this.keyDevice) {
       this.keyDirty = false;
       this.keyDevice = device;
-      this.keyText = device === 'gamepad' ? ctx.data.ui.controls.pad.interact : keyLabel(ctx.settings.binding('interact'));
+      this.keyText = device === 'gamepad' ? padLabel(ctx.data.ui.controls, ctx.settings.padButton('interact')) : keyLabel(ctx.settings.binding('interact'));
     }
     return this.keyText;
   }

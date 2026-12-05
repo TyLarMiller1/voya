@@ -26,14 +26,15 @@
  *   after Esc), the next click on the canvas retries.
  * - No allocations per frame: getMove/getLook return reused objects.
  *
- * Settings (applied live through attachSettings): keyBindings (rebinding: the
+ * Settings (applied live through attachSettings): padBindings (pad button
+ * remapping: resolvePadButtons in Settings; Start always pauses), keyBindings (rebinding: the
  * keyboard map comes from Settings' resolveKeyMap, which owns the default
  * keys, alternates, fixed and reserved keys), runMode 'toggle' (a key press latches running, like L3 on a
  * pad), padSensitivity (right stick only; the mouse uses `sensitivity`),
  * padLayout ('southpaw' swaps the sticks; the run latch stays on L3, the
  * Run button, whichever stick moves).
  */
-import { padSticks, resolveKeyMap, type BindableAction, type PadLayout, type SettingsData } from './Settings';
+import { PAD_ACTIONS, PAD_PAUSE_BUTTON, padSticks, resolveKeyMap, resolvePadButtons, type BindableAction, type PadAction, type PadLayout, type SettingsData } from './Settings';
 import type { EventBus } from './EventBus';
 import type { GameEvents } from './events';
 
@@ -44,17 +45,18 @@ export type KeyAction = Action | BindableAction;
 /** Keys whose browser default (focus change, scroll) must never fire in game. */
 const SWALLOW = new Set(['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
-// Standard gamepad mapping: https://w3c.github.io/gamepad/#remapping
-// Matches the Controls table in CLAUDE.md.
-const PAD_BUTTONS: ReadonlyArray<readonly [number, Action]> = [
-  [10, 'run'], // left stick click
-  [1, 'crouch'], // B / Circle
-  [0, 'interact'], // A / Cross
-  [3, 'phone'], // Y / Triangle
-  [2, 'suit'], // X / Square
-  [9, 'pause'], // Start / Options
-  [8, 'objective'], // Select / Back / Share
-];
+/**
+ * Pad button -> action pairs for a set of remapping overrides (standard
+ * mapping: https://w3c.github.io/gamepad/#remapping; defaults match the
+ * Controls table in CLAUDE.md). Start always pauses. Rebuilt only when the
+ * bindings change.
+ */
+function padButtonMap(bindings: Partial<Record<PadAction, number>> | null | undefined): Array<readonly [number, Action]> {
+  const b = resolvePadButtons(bindings);
+  const out: Array<readonly [number, Action]> = PAD_ACTIONS.map((a) => [b[a], a] as const);
+  out.push([PAD_PAUSE_BUTTON, 'pause']);
+  return out;
+}
 const ACTIONS: ReadonlyArray<Action> = ['run', 'crouch', 'interact', 'phone', 'suit', 'pause', 'objective'];
 
 /** Stick tuning. Exposed so a settings screen can tweak them later. */
@@ -67,13 +69,13 @@ export const STICK = {
   outer: 0.95,
   /** Look response exponent (1 = linear). 1.5 gives fine aim near centre without a dead-feeling middle. */
   lookCurve: 1.5,
-  /** Yaw / pitch rate at full deflection, rad/s (before the sensitivity setting). */
+  /** Yaw / pitch rate at full deflection, rad/s (before the sensitivity setting): ~137 deg/s. */
   yawRate: 2.4,
   pitchRate: 1.6,
-  /** Extra yaw multiplier reached after holding the stick at the rim. */
-  boost: 1.6,
-  /** Seconds at the rim to reach full boost. */
-  boostTime: 0.45,
+  /** Extra yaw multiplier reached while the stick is held at the rim: top turn PI rad/s = 180 deg/s (a 180 in about a second, for the chase). */
+  boost: Math.PI / 2.4,
+  /** Seconds at the rim to reach full boost (eased in: small corrections never feel it). */
+  boostTime: 0.3,
   /** Stick magnitude below which the pad run latch releases. */
   runRelease: 0.35,
 };
@@ -94,6 +96,60 @@ function radial(v: { x: number; y: number }, x: number, y: number, inner: number
   v.x = (x / m) * s;
   v.y = (y / m) * s;
   return s;
+}
+
+/**
+ * Owner-keyed input locks. Movement / look are allowed only while NO owner
+ * locks them, so one owner releasing (a lockInput dialogue ending) never
+ * undoes another's lock (a cutscene). Locking again with the same owner
+ * replaces that owner's lock. Pure; unit-tested. Allocates only the first
+ * time an owner appears.
+ */
+export class InputLocks {
+  /** Movement allowed (no owner locks it). */
+  move = true;
+  /** Look allowed (no owner locks it). */
+  look = true;
+  private map = new Map<string, { move: boolean; look: boolean }>();
+
+  lock(owner: string, what: { move?: boolean; look?: boolean } = {}): void {
+    let l = this.map.get(owner);
+    if (!l) {
+      l = { move: true, look: true };
+      this.map.set(owner, l);
+    }
+    l.move = what.move ?? true;
+    l.look = what.look ?? true;
+    this.apply();
+  }
+
+  unlock(owner: string): void {
+    if (this.map.delete(owner)) this.apply();
+  }
+
+  clear(): void {
+    this.map.clear();
+    this.apply();
+  }
+
+  isLocked(owner?: string): boolean {
+    return owner === undefined ? this.map.size > 0 : this.map.has(owner);
+  }
+
+  get owners(): string[] {
+    return [...this.map.keys()];
+  }
+
+  private apply(): void {
+    let move = true;
+    let look = true;
+    for (const l of this.map.values()) {
+      if (l.move) move = false;
+      if (l.look) look = false;
+    }
+    this.move = move;
+    this.look = look;
+  }
 }
 
 export class Input {
@@ -124,6 +180,8 @@ export class Input {
   private lookAxis = 2;
 
   private keyMap: Record<string, KeyAction> = resolveKeyMap(null);
+  /** Pad button -> action pairs (padBindings); read every poll, rebuilt only on change. */
+  private padMap: Array<readonly [number, Action]> = padButtonMap(null);
   private keys = new Set<string>();
   private kbDown = new Set<KeyAction>();
   private kbRunLatch = false;
@@ -141,8 +199,8 @@ export class Input {
   private padMoveMag = 0;
   private padRunLatch = false;
   private lookBoost = 0;
-  private moveEnabled = true;
-  private lookEnabled = true;
+  /** Owner-keyed input locks (see lock()). */
+  private readonly locks = new InputLocks();
   private _locked = false;
   private wantLock = false;
   private lastPoll = 0;
@@ -201,6 +259,7 @@ export class Input {
     this.attached = true;
     const apply = (): void => {
       this.setKeyBindings(settings.get('keyBindings'));
+      this.setPadBindings(settings.get('padBindings'));
       this.runMode = settings.get('runMode') === 'toggle' ? 'toggle' : 'hold';
       if (this.runMode === 'hold') this.kbRunLatch = false;
       const ps = Number(settings.get('padSensitivity'));
@@ -210,7 +269,7 @@ export class Input {
     };
     apply();
     events.on('settings:changed', ({ key }) => {
-      if (key === 'keyBindings' || key === 'runMode' || key === 'padSensitivity' || key === 'padLayout' || key === 'padInvertY') apply();
+      if (key === 'keyBindings' || key === 'padBindings' || key === 'runMode' || key === 'padSensitivity' || key === 'padLayout' || key === 'padInvertY') apply();
     });
   }
 
@@ -222,6 +281,14 @@ export class Input {
       const a = this.keyMap[code];
       if (a) this.kbDown.add(a);
     }
+  }
+
+  /** Replace the pad button map (see resolvePadButtons). Buttons held now are re-read next poll. */
+  setPadBindings(bindings: Partial<Record<PadAction, number>> | null | undefined): void {
+    this.padMap = padButtonMap(bindings);
+    this.padDown.clear();
+    this.padPrev.clear();
+    this.padRunLatch = false;
   }
 
   /** Drop a latched run (toggle mode or pad L3), e.g. when she is winded. */
@@ -254,10 +321,41 @@ export class Input {
     if (document.pointerLockElement) document.exitPointerLock();
   }
 
-  setEnabled(move: boolean, look: boolean): void {
-    this.moveEnabled = move;
-    this.lookEnabled = look;
-    if (!move) this.padRunLatch = false;
+  /**
+   * Take an input lock for `owner` (a cutscene, a lockInput dialogue, a scene
+   * freezing Leah): see InputLocks. Default: movement and look both locked.
+   */
+  lock(owner: string, what?: { move?: boolean; look?: boolean }): void {
+    this.locks.lock(owner, what);
+    if (!this.locks.move) this.padRunLatch = false;
+  }
+
+  /** Release `owner`'s lock (no-op if it holds none). */
+  unlock(owner: string): void {
+    this.locks.unlock(owner);
+  }
+
+  /** Release every owner's lock (SceneManager.resetSceneState, between scenes). */
+  clearLocks(): void {
+    this.locks.clear();
+  }
+
+  /** True while `owner` holds a lock; with no owner, while anyone does. */
+  isLocked(owner?: string): boolean {
+    return this.locks.isLocked(owner);
+  }
+
+  /** Owners holding a lock right now (debug overlay, tests). */
+  get lockOwners(): string[] {
+    return this.locks.owners;
+  }
+
+  /** Movement / look allowed right now (no owner locks them). */
+  get canMove(): boolean {
+    return this.locks.move;
+  }
+  get canLook(): boolean {
+    return this.locks.look;
   }
 
   /** Short controller rumble (no-op without a pad or support). Strengths 0..1. */
@@ -308,8 +406,9 @@ export class Input {
         this.padLook.y = t.y * curved;
         lookMag = lm;
       }
-      for (let i = 0; i < PAD_BUTTONS.length; i++) {
-        const [idx, action] = PAD_BUTTONS[i];
+      const map = this.padMap;
+      for (let i = 0; i < map.length; i++) {
+        const [idx, action] = map[i];
         if (pad.buttons[idx]?.pressed) this.padDown.add(action);
       }
       // D-pad doubles as movement
@@ -352,7 +451,7 @@ export class Input {
   /** x = strafe right, y = forward; each -1..1, magnitude <= 1. Reused object: read, don't keep. */
   getMove(): { readonly x: number; readonly y: number } {
     const out = this.moveOut;
-    if (!this.moveEnabled) {
+    if (!this.locks.move) {
       out.x = out.y = 0;
       return out;
     }
@@ -379,7 +478,7 @@ export class Input {
    */
   getLook(dt: number, sensitivity: number): { readonly dx: number; readonly dy: number } {
     const out = this.lookOut;
-    if (!this.lookEnabled) {
+    if (!this.locks.look) {
       out.dx = out.dy = 0;
       return out;
     }

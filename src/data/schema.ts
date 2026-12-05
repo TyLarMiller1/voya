@@ -222,7 +222,14 @@ export interface SceneDef {
 }
 
 export interface ScenesData {
+  /** Where the game falls back to (an unknown scene, a failed load) and, with no story scene file yet, where a new game starts. */
   startScene: string;
+  /**
+   * Scene shown behind the title card (loaded with SceneEntry.backdrop, never
+   * played or saved). Optional: absent = startScene. PRESS START / NEW GAME
+   * always start the first scene of `order` that has a file.
+   */
+  titleBackdrop?: string;
   order: string[];
   scenes: Record<string, SceneDef>;
 }
@@ -242,13 +249,22 @@ export type CutsceneEvent =
   | { t: number; do: 'sequence'; id: string }
   | { t: number; do: 'sound'; asset: string }
   | { t: number; do: 'music'; action: 'play' | 'stop' | 'fade'; asset?: string; duration?: number }
-  | { t: number; do: 'post'; param: 'desaturate' | 'staticAmount' | 'fade' | 'strength'; to: number; duration?: number }
+  /**
+   * Animate a scene-owned post parameter (renderer property of the same name).
+   * All of them are put back to their defaults when the scene exits
+   * (renderer.resetPost). The fade has its own event ("fade", through
+   * ctx.fade); PS1 strength and brightness are player settings, never animated.
+   */
+  | { t: number; do: 'post'; param: PostParam; to: number; duration?: number }
   | { t: number; do: 'fade'; color: string; duration: number; to?: number }
   | { t: number; do: 'card'; text: string; duration: number }
   | { t: number; do: 'actor'; id: string; action: 'show' | 'hide' | 'move' | 'pose'; pos?: Vec3Tuple; pose?: string }
   | { t: number; do: 'flag'; key: string; value: boolean | number }
   | { t: number; do: 'emit'; event: string; payload?: unknown }
   | { t: number; do: 'scene'; id: string; spawn?: string; fadeOut?: number; fadeIn?: number };
+
+/** Post parameters a cutscene may animate (see the "post" event). */
+export type PostParam = 'desaturate' | 'staticAmount' | 'tapeDamage' | 'grade' | 'vignette' | 'chromaBleed' | 'scanlines';
 
 export interface CutsceneDef {
   lockInput: boolean;
@@ -320,11 +336,23 @@ export interface UiText {
     conflict: string;
     and: string;
     tabToo: string;
+    /** Shown in the PAD cell while it waits for a button. */
+    pressButton: string;
+    /** {action} */
+    padWaiting: string;
+    /** {button} */
+    padReserved: string;
+    /** {button} {other} {old} */
+    padSwapped: string;
+    /** {action}: a movement row has no button (it is on the stick). */
+    padStick: string;
     /** Stick names per pad layout, filled into pad glyphs as {move} / {look}. */
     sticks: Record<'standard' | 'southpaw', { move: string; look: string }>;
-    /** Pad button per action (CLAUDE.md Controls); may use {move} / {look}. */
-    pad: Record<BindableActionId, string>;
-    /** Under the list: pad buttons follow the layout preset and can't be remapped yet. */
+    /** Pad glyph of the movement rows (on the stick, not remappable); may use {move} / {look}. */
+    pad: Record<'forward' | 'back' | 'left' | 'right', string>;
+    /** Name per remappable pad button (standard mapping index as a string: "0" = A / Cross ... "11" = R3). */
+    buttons: Record<string, string>;
+    /** Under the list: how to remap a pad button. */
     padNote: string;
   };
   hud: {
@@ -345,11 +373,15 @@ export interface UiText {
     brand: string;
     webglOsd: string;
     webglTitle: string;
+    /** Two short lines (a \n between them). */
     webglBody: string;
+    /** Where the setting is, per browser (smaller type). */
+    webglHint: string;
     startOsd: string;
     startTitle: string;
+    /** Two short lines (a \n between them). */
     startBody: string;
-    hint: string;
+    startHint: string;
   };
   strip: ControlsHint[];
   /** Row names on the CONTROLS (rebinding) screen, one per bindable action. */

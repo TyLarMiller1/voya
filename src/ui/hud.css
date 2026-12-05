@@ -362,7 +362,7 @@ html:not(.pixel-font) #hud {
   gap: calc(var(--u) * 9);
   padding: 0 calc(var(--u) * 36);
   text-align: center;
-  background: radial-gradient(ellipse 70% 60% at 50% 46%, #17130e 0%, #080706 60%, #000 100%);
+  background: #000;
   color: var(--dim);
 }
 #fade .nosig[hidden] {
@@ -649,6 +649,10 @@ html:not(.pixel-font) #hud {
   margin-top: calc(var(--u) * 5);
   color: var(--faint);
 }
+/* the pause card's hint is the one instruction on it: ~60 % luma, readable at its small size */
+#menu .pause .hint {
+  color: #a39c8e;
+}
 #menu .where {
   margin-top: calc(var(--u) * 6);
   color: var(--dim);
@@ -832,11 +836,15 @@ html:not(.pixel-font) #hud {
 
 /* ---- CONTROLS: key rebinding list, KEY and PAD columns ---- */
 #menu .controls-card .opts {
-  width: calc(var(--u) * 252);
+  width: calc(var(--u) * 268);
 }
+/* KEY column: room for "[SHIFT]" plus two characters, so it never touches the PAD column */
 #menu .opts .val.key {
-  min-width: calc(var(--u) * 54);
+  min-width: calc(var(--u) * 66);
   letter-spacing: calc(var(--u) * 1);
+}
+#menu .controls-card .opts .ov {
+  gap: calc(var(--u) * 8);
 }
 #menu .opts .pad {
   /* wide enough for the longest entry ("L STICK ▲") so the KEY column never shifts */
@@ -847,6 +855,17 @@ html:not(.pixel-font) #hud {
 #menu .opts button:focus .pad,
 #menu .opts button:hover .pad {
   color: #1b2630;
+}
+/* a remappable button: click its cell (or press A on the row) to remap */
+#menu .opts .pad.btn {
+  cursor: pointer;
+}
+#menu .opts button.bind.waiting-pad .pad {
+  color: var(--bone);
+  animation: hud-blink 0.6s steps(1) infinite;
+}
+#menu .opts button.bind.waiting-pad:focus .pad {
+  color: #0b0b0c;
 }
 #menu .opts .head {
   display: flex;
@@ -860,8 +879,11 @@ html:not(.pixel-font) #hud {
   gap: calc(var(--u) * 4);
 }
 #menu .opts .head .val {
-  min-width: calc(var(--u) * 54);
+  min-width: calc(var(--u) * 66);
   text-align: center;
+}
+#menu .controls-card .opts .head .ov {
+  gap: calc(var(--u) * 8);
 }
 #menu .opts .head .pad {
   min-width: calc(var(--u) * 64);
@@ -961,18 +983,21 @@ html:not(.pixel-font) #hud {
 }
 
 /* ---- screen effects over the DOM: grain, scanlines, tracking band, vignette ---- */
-#hud .fx {
+#hud .fx,
+#boot .fx {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-#hud .fx.grain {
+#hud .fx.grain,
+#boot .fx.grain {
   background-image: var(--grain);
   background-size: calc(var(--u) * 96) calc(var(--u) * 96);
   image-rendering: pixelated;
   animation: grain-crawl 0.333s steps(8) infinite; /* 24 Hz */
 }
-#hud .fx.scan {
+#hud .fx.scan,
+#boot .fx.scan {
   background: repeating-linear-gradient(
     to bottom,
     transparent 0,
@@ -981,6 +1006,19 @@ html:not(.pixel-font) #hud {
     rgba(0, 0, 0, 0.24) var(--u)
   );
 }
+/* dead-channel snow behind a NO SIGNAL card (in game and at boot): ~15 % luma, crawling at 24 Hz */
+#hud .fx.snow,
+#boot .fx.snow {
+  background-image: var(--static);
+  background-size: calc(var(--u) * 64) calc(var(--u) * 64);
+  image-rendering: pixelated;
+  opacity: 0.2;
+  animation: snow-crawl 0.333s steps(8) infinite;
+}
+@keyframes snow-crawl {
+  from { background-position: 0 0; }
+  to { background-position: calc(var(--u) * 37) calc(var(--u) * 53); }
+}
 #menu .fx.band {
   top: -20%;
   bottom: auto;
@@ -988,7 +1026,8 @@ html:not(.pixel-font) #hud {
   background: linear-gradient(180deg, transparent, rgba(220, 220, 230, 0.06) 40%, rgba(220, 220, 230, 0.1) 55%, transparent);
   animation: band-roll 7.5s linear infinite;
 }
-#hud .fx.vignette {
+#hud .fx.vignette,
+#boot .fx.vignette {
   background: radial-gradient(ellipse 85% 80% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.55) 100%);
 }
 /* VHS pause: a jittering bar of noise near the bottom of the frame */
@@ -1012,11 +1051,14 @@ html:not(.pixel-font) #hud {
  * SIGNAL card (#fade .nosig): main.ts sets --g to the HUD unit the game
  * would use in this window (hudScale of the letterboxed 4:3 view) and
  * --vx/--vy/--vw to that view's rect, so type size, line height, gaps,
- * the 40-character body measure and the OSD corner all match. SVG grain
- * crawling at ~24 Hz, scanlines and a vignette.
+ * the 40-character body measure and the OSD corner all match. Black with
+ * dim snow, and the menus' own overlays (.fx grain at 24 Hz, scanlines,
+ * vignette: --u is --g here). No smooth gradient anywhere.
  */
 #boot.failed {
   --g: 2px; /* one HUD pixel (main.ts fitBootCard) */
+  --gs: 1px; /* the small hint's font pixel (half of --g, whole pixels) */
+  --u: var(--g);
   --vx: 0px;
   --vy: 0px;
   --vw: 100vw;
@@ -1031,7 +1073,7 @@ html:not(.pixel-font) #hud {
   gap: calc(var(--g) * 9);
   padding: 0 max(calc(var(--vx) + var(--g) * 36), 4%);
   text-align: center;
-  background: radial-gradient(ellipse 70% 60% at 50% 46%, #17130e 0%, #080706 60%, #000 100%);
+  background: #000;
   color: var(--dim);
   font-family: var(--pixel-font);
   font-size: calc(var(--g) * 10);
@@ -1043,27 +1085,7 @@ html:not(.pixel-font) #hud {
   /* the HUD's hard 1-pixel outline */
   text-shadow: var(--g) 0 0 #000, calc(var(--g) * -1) 0 0 #000, 0 var(--g) 0 #000, 0 calc(var(--g) * -1) 0 #000, var(--g) var(--g) 0 #000;
 }
-#boot.failed::before,
-#boot.failed::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-#boot.failed::before {
-  inset: -64px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.88 0 0 0 0 0.82 0 0 0 2.4 -1.0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-  image-rendering: pixelated;
-  opacity: 0.4;
-  animation: boot-grain 0.333s steps(8) infinite; /* 24 Hz */
-}
-#boot.failed::after {
-  background:
-    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.32) 2px 4px),
-    radial-gradient(ellipse 85% 80% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.7) 100%);
-}
-#boot.failed > div {
+#boot.failed > div:not(.fx) {
   position: relative;
   z-index: 1;
 }
@@ -1074,6 +1096,9 @@ html:not(.pixel-font) #hud {
   color: #eef0f2;
   letter-spacing: var(--g);
   animation: hud-blink 1s steps(1) infinite;
+}
+#boot.failed > div.osd {
+  position: absolute;
 }
 #boot.failed .brand {
   color: var(--faint);
@@ -1087,24 +1112,19 @@ html:not(.pixel-font) #hud {
   text-shadow: calc(var(--g) * 2) calc(var(--g) * 2) 0 #000;
   animation: letter-jitter-px 5.3s steps(1) infinite;
 }
+/* two short lines */
 #boot.failed .body {
   color: var(--bone);
-  max-width: calc(var(--g) * 6 * 40);
+  white-space: pre-line;
+  max-width: calc(var(--g) * 6 * 44);
 }
+/* where the setting lives, per browser: smaller type */
 #boot.failed .hint {
-  color: var(--faint);
-  letter-spacing: var(--g);
-}
-#boot.failed .hint::before {
-  content: '\25CF';
-  color: #c8322a;
-  margin-right: calc(var(--g) * 4);
-  animation: hud-blink 1s steps(1) infinite;
-  display: inline-block;
-}
-@keyframes boot-grain {
-  from { transform: translate(0, 0); }
-  to { transform: translate(61px, 37px); }
+  color: #a39c8e;
+  font-size: calc(var(--gs) * 10);
+  line-height: calc(var(--gs) * 12);
+  text-shadow: var(--gs) 0 0 #000, calc(var(--gs) * -1) 0 0 #000, 0 var(--gs) 0 #000, 0 calc(var(--gs) * -1) 0 #000;
+  max-width: calc(var(--gs) * 6 * 60);
 }
 @keyframes letter-jitter-px {
   0% { transform: none; opacity: 1; }
@@ -1114,8 +1134,7 @@ html:not(.pixel-font) #hud {
   94% { transform: none; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #boot.failed *,
-  #boot.failed::before {
+  #boot.failed * {
     animation: none !important;
   }
 }

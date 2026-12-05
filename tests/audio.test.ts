@@ -110,7 +110,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const { AudioSystem, REVERB_PRESETS, stepLevel } = await import('../src/audio/AudioSystem');
+const { AudioSystem, REVERB_PRESETS, stepLevel, stepClip } = await import('../src/audio/AudioSystem');
 
 /** An AudioSystem wired to fakes; `unlock: false` leaves it as it boots (no AudioContext until a gesture). */
 function rig({ unlock = true } = {}) {
@@ -400,6 +400,22 @@ describe('footstep loudness range (round 5 FEEL 2)', () => {
       expect(v).toBeGreaterThanOrEqual(prev);
       prev = v;
     }
+  });
+
+  it('body soft clipper (round 6 headroom): identity below the knee, smooth, monotonic, never past the ceiling', () => {
+    const knee = 10 ** (-11.5 / 20);
+    const ceil = 10 ** (-8.5 / 20);
+    expect(stepClip(0.1)).toBe(0.1);
+    expect(stepClip(-knee)).toBeCloseTo(-knee, 9);
+    expect(db(stepClip(10 ** (-10.5 / 20)))).toBeGreaterThan(-10.7); // a walking step's top peak: ~untouched
+    let prev = -Infinity;
+    for (let x = -2; x <= 2; x += 0.001) {
+      const y = stepClip(x);
+      expect(y).toBeGreaterThanOrEqual(prev);
+      expect(Math.abs(y)).toBeLessThanOrEqual(ceil + 1e-12);
+      prev = y;
+    }
+    expect(stepClip(2)).toBeGreaterThan(ceil * 0.999);
   });
 
   it('crouched steps are low-passed to ~2 kHz, walking concrete stays open; runs add a low thump', () => {

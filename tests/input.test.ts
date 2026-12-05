@@ -180,3 +180,82 @@ describe('Input: run latch / toggle, crouch, releaseAll, key map', () => {
     expect(frame(inp, () => inp.getMove().y)).toBe(1);
   });
 });
+
+describe('Input: owner-keyed locks', () => {
+  it('InputLocks: allowed only while no owner locks; one owner releasing never frees another; same owner replaces', async () => {
+    const { InputLocks } = await import('../src/core/Input');
+    const l = new InputLocks();
+    expect([l.move, l.look]).toEqual([true, true]);
+    l.lock('cutscene');
+    l.lock('dialogue:main');
+    expect([l.move, l.look]).toEqual([false, false]);
+    l.unlock('dialogue:main');
+    expect([l.move, l.look]).toEqual([false, false]); // the cutscene still holds it
+    l.lock('cutscene', { move: true, look: false }); // replaced: look comes back
+    expect([l.move, l.look]).toEqual([false, true]);
+    l.lock('scene', { move: false, look: true });
+    expect([l.move, l.look]).toEqual([false, false]);
+    l.unlock('nobody'); // no-op
+    expect(l.owners.sort()).toEqual(['cutscene', 'scene']);
+    l.clear();
+    expect([l.move, l.look, l.isLocked()]).toEqual([true, true, false]);
+  });
+
+  it('Input.lock zeroes move/look and drops the pad run latch; unlock gives them back', () => {
+    const inp = new Input(canvas);
+    pad([0, -1, 0, 0], [10]); // full forward + L3: run latched
+    frame(inp, () => 0);
+    pad([0, -1, 0, 0]); // L3 released: the latch holds the run
+    expect(frame(inp, () => inp.isDown('run'))).toBe(true);
+    inp.lock('cutscene');
+    const m = frame(inp, () => ({ ...inp.getMove(), run: inp.isDown('run') }));
+    expect(m).toEqual({ x: 0, y: 0, run: false });
+    expect(inp.isLocked('cutscene')).toBe(true);
+    inp.unlock('cutscene');
+    expect(frame(inp, () => inp.getMove().y)).toBeGreaterThan(0.9);
+    inp.lock('a');
+    inp.lock('b', { look: false });
+    inp.clearLocks();
+    expect([inp.canMove, inp.canLook, inp.lockOwners]).toEqual([true, true, []]);
+  });
+});
+
+describe('Input: pad button remap and turn boost', () => {
+  it('reads remapped buttons live (padBindings), Start always pauses, the old button no longer acts', () => {
+    const inp = new Input(canvas);
+    const settings = settingsWith({});
+    const events = new EventBus<GameEvents>();
+    inp.attachSettings(settings, events);
+    pad([0, 0, 0, 0], [0]); // A: interact by default
+    expect(frame(inp, () => inp.wasPressed('interact'))).toBe(true);
+    pad([0, 0, 0, 0]);
+    frame(inp, () => 0);
+    settings.data.padBindings = { interact: 5, phone: 0 }; // Interact on RB, Phone on A
+    events.emit('settings:changed', { key: 'padBindings' });
+    pad([0, 0, 0, 0], [0]);
+    expect(frame(inp, () => [inp.wasPressed('interact'), inp.wasPressed('phone')])).toEqual([false, true]);
+    pad([0, 0, 0, 0], [5]);
+    expect(frame(inp, () => inp.wasPressed('interact'))).toBe(true);
+    pad([0, 0, 0, 0], [9]);
+    expect(frame(inp, () => inp.wasPressed('pause'))).toBe(true);
+  });
+
+  it('full tilt on the look stick turns ~137 deg/s at once and eases up to 180 deg/s within ~0.3 s', () => {
+    vi.spyOn(performance, 'now').mockImplementation(() => t);
+    let t = 1000;
+    const inp = new Input(canvas);
+    pad([0, 0, 1, 0]);
+    const rate = () => {
+      t += 1000 / 60;
+      return frame(inp, () => inp.getLook(1 / 60, 1).dx) * 60 * (180 / Math.PI);
+    };
+    rate();
+    const first = rate();
+    expect(first).toBeGreaterThan(130);
+    expect(first).toBeLessThan(150);
+    let last = 0;
+    for (let i = 0; i < 30; i++) last = rate(); // half a second at the rim
+    expect(last).toBeCloseTo(180, 0);
+    vi.restoreAllMocks();
+  });
+});

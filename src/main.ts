@@ -1,6 +1,6 @@
 import { Game } from './core/Game';
 import { loadPixelFont } from './ui/pixelFont';
-import { hudScale } from './ui/Hud';
+import { hudScale, noiseTile } from './ui/Hud';
 import uiJson from './data/ui.json';
 import type { UiText } from './data/schema';
 
@@ -35,7 +35,10 @@ function fitBootCard(el: HTMLElement): void {
   const H = window.innerHeight;
   const w = Math.min(W, (H * 4) / 3);
   const h = (w * 3) / 4;
-  el.style.setProperty('--g', `${hudScale(w, h)}px`);
+  const g = hudScale(w, h);
+  el.style.setProperty('--g', `${g}px`);
+  // the small hint: half the body size, still a whole number of pixels per font pixel
+  el.style.setProperty('--gs', `${Math.max(1, Math.floor(g / 2))}px`);
   el.style.setProperty('--vx', `${Math.round((W - w) / 2)}px`);
   el.style.setProperty('--vy', `${Math.round((H - h) / 2)}px`);
   el.style.setProperty('--vw', `${Math.round(w)}px`);
@@ -44,8 +47,10 @@ function fitBootCard(el: HTMLElement): void {
 /**
  * Show a boot failure where the player is looking (the LOADING… screen),
  * in plain words, instead of leaving it on LOADING forever. Styled by
- * `#boot.failed` in hud.css to match the NO SIGNAL card: the pixel font
- * (built in JS, no WebGL needed) with CSS-only grain and scanlines. Every
+ * `#boot.failed` in hud.css as the in-game NO SIGNAL card: the pixel font
+ * (built in JS, no WebGL needed), dim snow behind the words, and the menus'
+ * own overlays (the same .fx grain at 24 Hz, scanlines and vignette, from
+ * the same noise tiles). Two short lines and a small browser hint; every
  * word is in ui.json "boot".
  */
 function bootFailed(err: unknown): void {
@@ -65,12 +70,18 @@ function bootFailed(err: unknown): void {
     d.textContent = text;
     return d;
   };
+  boot.style.setProperty('--grain', `url(${noiseTile(96, 'grain')})`);
+  boot.style.setProperty('--static', `url(${noiseTile(64, 'static')})`);
   boot.replaceChildren(
+    el('fx snow', ''),
     el('osd', '■ ' + (webgl ? ui.webglOsd : ui.startOsd)),
     el('brand', ui.brand),
     el('title', webgl ? ui.webglTitle : ui.startTitle),
     el('body', webgl ? ui.webglBody : ui.startBody),
-    el('hint', ui.hint),
+    el('hint', webgl ? ui.webglHint : ui.startHint),
+    el('fx grain', ''),
+    el('fx scan', ''),
+    el('fx vignette', ''),
   );
   hud.style.display = 'none';
   canvas.style.display = 'none';

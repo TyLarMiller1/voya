@@ -49,3 +49,8 @@ export function keyLabel(code: string): string {
 export function fill(template: string, vars: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
 }
+
+/** On-screen name of a pad button (ui.json controls.buttons, by standard-mapping index). */
+export function padLabel(controls: { buttons: Record<string, string> }, button: number): string {
+  return controls.buttons[String(button)] ?? `BUTTON ${button}`;
+}

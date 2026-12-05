@@ -3,6 +3,7 @@ import { DialogueSystem } from '../src/dialogue/DialogueSystem';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import { Flags } from '../src/core/Flags';
+import { InputLocks } from '../src/core/Input';
 import type { GameContext } from '../src/core/Game';
 import type { DialogueData } from '../src/data/schema';
 
@@ -48,7 +49,15 @@ function setup(voices: Record<string, number> = {}) {
   /** Trigger state as TriggerSystem reports it. */
   const inside = new Set<string>();
   const fired = new Set<string>();
-  const input = { enabled: [true, true] as boolean[], setEnabled: (m: boolean, l: boolean) => (input.enabled = [m, l]) };
+  const locks = new InputLocks();
+  const input = {
+    locks,
+    lock: (owner: string, what?: { move?: boolean; look?: boolean }) => locks.lock(owner, what),
+    unlock: (owner: string) => locks.unlock(owner),
+    get enabled(): boolean[] {
+      return [locks.move, locks.look];
+    },
+  };
   const ctx = {
     input,
     triggers: { isInside: (id: string) => inside.has(id), hasFired: (id: string) => fired.has(id) },
@@ -258,5 +267,52 @@ describe('DialogueSystem', () => {
     d.play('a'); // preempted: the lock goes with it
     expect(input.enabled).toEqual([true, true]);
     expect(d.inputLocked).toBe(false);
+  });
+
+  it('playLine: one line of any sequence by id, now (no delay / waitFor / if), same channels and preemption; a phone call line keeps the phone voice', async () => {
+    const { d, lines, shown, run, played, ends } = setup({ 'voice.t_100_peter': 1 });
+    const a = d.playLine('t_080_peter'); // has delay: 2 in its sequence: ignored here
+    run(0.05);
+    expect(lines).toEqual(['t_080_peter']);
+    expect(shown).toEqual(['Later.']);
+    expect(d.currentOn('main')).toBe('t_080_peter');
+    const b = d.playLine('t_070_peter'); // waitFor in its sequence: ignored; preempts the first
+    await expect(a).resolves.toBe(false);
+    run(0.05);
+    expect(lines.at(-1)).toBe('t_070_peter');
+    run(1.1);
+    await expect(b).resolves.toBe(true);
+    expect(ends.at(-1)).toEqual({ id: 't_070_peter', completed: true });
+    // a line of a phone call, on the phone channel: phone filter on, no phone UI, main untouched
+    void d.play('a');
+    const c = d.playLine('t_100_peter', { channel: 'phone' });
+    await new Promise((r) => setTimeout(r, 0)); // its voice loads first
+    run(0.05);
+    expect(played.at(-1)).toMatchObject({ id: 'voice.t_100_peter', phone: true, bus: 'voice' });
+    expect(d.currentOn('main')).toBe('a');
+    run(1.4);
+    await expect(c).resolves.toBe(true);
+    expect(d.currentOn('main')).toBe('a');
+    await expect(d.playLine('nope')).resolves.toBe(false);
+  });
+
+  it('lockInput is owner-keyed: a locked dialogue ending never frees input another owner (a cutscene) still holds', async () => {
+    const { d, run, input } = setup();
+    input.lock('cutscene');
+    const done = d.play('locked');
+    expect(input.locks.owners.sort()).toEqual(['cutscene', 'dialogue:main']);
+    run(1.2);
+    await expect(done).resolves.toBe(true);
+    expect(input.enabled).toEqual([false, false]); // the cutscene still holds it
+    expect(input.locks.owners).toEqual(['cutscene']);
+    input.unlock('cutscene');
+    expect(input.enabled).toEqual([true, true]);
+    // and the other way round: the cutscene ends first, the dialogue keeps its lock
+    void d.play('locked');
+    input.lock('cutscene');
+    input.unlock('cutscene');
+    expect(input.enabled).toEqual([false, false]);
+    d.stop();
+    expect(input.enabled).toEqual([true, true]);
   });
 });

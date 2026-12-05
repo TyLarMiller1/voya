@@ -23,6 +23,19 @@ export interface GoToOptions {
   /** Entered from a save (Continue, restart at a checkpoint): SceneEntry.restored. */
   restored?: boolean;
   /**
+   * Trigger ids that had already fired when the checkpoint was saved
+   * (SaveData.fired). TriggerSystem marks them fired on entry, so a chase
+   * restart never replays a once / timer trigger. Only with `restored`.
+   */
+  fired?: readonly string[];
+  /**
+   * Loaded as the title card's backdrop (Game: scenes.json titleBackdrop,
+   * else startScene): SceneEntry.backdrop. A scene can keep its scripted
+   * events quiet behind the menu. PRESS START never plays a backdrop: it
+   * starts a new game.
+   */
+  backdrop?: boolean;
+  /**
    * Seconds to fade out; 0 = hard cut. Default: the current scene's
    * scenes.json `fadeOut`, else SCENE_FADE.out (0 from an empty screen).
    */
@@ -42,6 +55,10 @@ export interface SceneEntry {
   checkpoint: string | null;
   /** True when entered from a save (Continue, restart at checkpoint). */
   restored: boolean;
+  /** Triggers already fired at the checkpoint (empty unless restored from one). */
+  fired: readonly string[];
+  /** True when loaded as the title backdrop (behind the title card, not played). */
+  backdrop: boolean;
 }
 
 interface SceneRequest {
@@ -79,8 +96,10 @@ interface SceneRequest {
  *
  * Scene-scoped engine state never leaks into the next scene: exitCurrent()
  * puts back ctx.activeCamera (player camera), player.controlsCamera,
- * player.tuning (DEFAULT_TUNING), input enabled with move/look scale 1, and
- * the objective is cleared (ObjectiveSystem). See resetSceneState().
+ * player.tuning (DEFAULT_TUNING), every input lock released with move/look
+ * scale 1, the renderer's post state (renderer.resetPost: static, grade,
+ * desaturate, tape damage...), and the objective is cleared
+ * (ObjectiveSystem). See resetSceneState().
  */
 export class SceneManager {
   current: GameScene | null = null;
@@ -91,6 +110,8 @@ export class SceneManager {
   private requested: SceneRequest | null = null;
   private requestWaiters: (() => void)[] = [];
   private busy: Promise<void> = Promise.resolve();
+  /** Bumped by cancel(): a load started under an older value stops before it enters its scene. */
+  private cancelGen = 0;
 
   constructor(private ctx: GameContext) {}
 
@@ -117,6 +138,25 @@ export class SceneManager {
     if (this.requested && this.requested.id !== id) console.warn(`[scenes] "${this.requested.id}" replaced by "${id}" in the same frame`);
     this.requested = { id, opts };
     return new Promise((r) => this.requestWaiters.push(r));
+  }
+
+  /**
+   * Drop every scene change not yet entered: the request waiting for the end
+   * of the frame (its promise resolves), the goTo queued behind a load, and
+   * the load in flight, which stops before its scene enters (no enter hooks,
+   * no auto-save). The screen stays as it is (possibly black); call goTo next.
+   * QUIT TO TITLE uses it so a door walked through a moment earlier never
+   * loads (and saves) before the title backdrop.
+   */
+  cancel(): void {
+    this.cancelGen++;
+    this.pending = null;
+    if (this.requested) {
+      this.requested = null;
+      const waiters = this.requestWaiters;
+      this.requestWaiters = [];
+      waiters.forEach((w) => w());
+    }
   }
 
   /** Start the requested change, if any. Game calls this once per frame, after the update phase. */
@@ -182,9 +222,11 @@ export class SceneManager {
       return fallback(why);
     }
 
+    const gen = this.cancelGen;
     const fadeOut = opts.fadeOut ?? (this.current ? (this.current.def.fadeOut ?? SCENE_FADE.out) : 0);
     if (this.current && fadeOut > 0) await ctx.fade.to(1, fadeOut);
     else ctx.fade.cut(1);
+    if (gen !== this.cancelGen) return; // cancelled during the fade-out: the next goTo takes it from here
     this.exitCurrent();
     // solid for the new scene's entry, even if something cut into the fade-out
     if (ctx.fade.level !== 1) ctx.fade.cut(1);
@@ -195,9 +237,21 @@ export class SceneManager {
       scene = new mod.default(ctx);
       if (scene.assets?.length) await ctx.assets.preload([...scene.assets]);
       await scene.load(ctx);
+      if (gen !== this.cancelGen) {
+        // cancelled while loading: never entered, never saved
+        scene.dispose();
+        return;
+      }
       const spawn = opts.spawn ?? 'default';
       this.current = scene;
-      this.entry = { id, spawn, checkpoint: opts.checkpoint ?? null, restored: !!opts.restored };
+      this.entry = {
+        id,
+        spawn,
+        checkpoint: opts.checkpoint ?? null,
+        restored: !!opts.restored,
+        fired: opts.restored && opts.fired ? opts.fired : [],
+        backdrop: !!opts.backdrop,
+      };
       scene.enter(ctx, spawn);
       for (const s of ctx.systems) s.onSceneEnter?.(scene, ctx);
       if (opts.objective !== undefined) ctx.objectives.restore(opts.objective);
@@ -239,8 +293,10 @@ export class SceneManager {
   /**
    * Engine state a scene may change for itself, back to the defaults before
    * the next scene enters: the render camera (a cutscene camera), who drives
-   * the player camera, Leah's tuning (young Leah in P.1), and the input lock
-   * and slow-down (scene 1.6). Systems reset their own state in
+   * the player camera, Leah's tuning (young Leah in P.1), every owner's input
+   * lock and the slow-down (scene 1.6), and the post-effect parameters a
+   * scene or cutscene animated (renderer.resetPost; the player's PS1 strength
+   * and brightness are settings and never change here). Systems reset their own state in
    * onSceneExit (objective, dialogue, interaction, triggers); AudioSystem
    * restores its bus fades on scene:exit.
    */
@@ -251,9 +307,10 @@ export class SceneManager {
     p.controlsCamera = true;
     // assign, don't replace: code holding the object keeps seeing the live one
     Object.assign(p.tuning, DEFAULT_TUNING);
-    ctx.input.setEnabled(true, true);
+    ctx.input.clearLocks();
     ctx.input.moveScale = 1;
     ctx.input.lookScale = 1;
+    ctx.renderer.resetPost();
   }
 
   update(dt: number): void {

@@ -77,12 +77,14 @@ describe('checkData', () => {
     d.ui.pause.title = 'PAUSED {phase}';
     d.ui.controls.swapped = '{key} WAS {other}'; // fewer placeholders is fine
     (d.ui.title as Record<string, string>).build = 'PHASE 1';
-    d.ui.strip.push({ label: 'jump', actions: ['jump' as never] }, { label: '', key: 'X', actions: ['run'] } as never);
+    d.ui.strip.push({ label: 'jump', actions: ['jump' as never] } as never, { label: '', key: 'X', actions: ['run'] } as never);
     delete (d.ui.actions as Partial<typeof d.ui.actions>).suit;
     delete d.ui.settings.rows.reduceFlashing;
     d.ui.settings.rows.fov = 'FIELD OF VIEW';
     delete d.ui.settings.values.cameraMotion['0.5'];
-    delete (d.ui.controls.pad as Partial<typeof d.ui.controls.pad>).phone;
+    delete (d.ui.controls.pad as Partial<typeof d.ui.controls.pad>).left;
+    delete d.ui.controls.buttons['3'];
+    d.ui.controls.buttons['12'] = 'UP';
     delete (d.ui.hud as Partial<typeof d.ui.hud>).noSignal;
     const errors = checkData(d, sceneModuleFiles()).errors.join('\n');
     expect(errors).toMatch(/ui title\.tone: missing or empty/);
@@ -95,7 +97,9 @@ describe('checkData', () => {
     expect(errors).toMatch(/ui settings\.rows\.reduceFlashing: missing/);
     expect(errors).toMatch(/ui settings\.rows: unknown key "fov"/);
     expect(errors).toMatch(/ui settings\.values\.cameraMotion\.0\.5: missing/);
-    expect(errors).toMatch(/ui controls\.pad\.phone: missing/);
+    expect(errors).toMatch(/ui controls\.pad\.left: missing/);
+    expect(errors).toMatch(/ui controls\.buttons\.3: missing/);
+    expect(errors).toMatch(/ui controls\.buttons: unknown key "12"/);
     expect(errors).toMatch(/ui hud\.noSignal: missing/);
   });
 

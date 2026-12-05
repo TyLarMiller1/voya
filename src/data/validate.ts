@@ -8,6 +8,7 @@ import type {
   ScenesData,
   SubtitleConfig,
   ScareId,
+  PostParam,
   TriggerAction,
   UiText,
   BindableActionId,
@@ -21,6 +22,9 @@ export const SCARE_IDS = Object.keys(SCARE_LIST) as ScareId[];
 /** Every rebindable action (the same trick: the compiler keeps it equal to BindableActionId). */
 const BINDABLE_LIST: Record<BindableActionId, true> = { forward: true, back: true, left: true, right: true, run: true, crouch: true, interact: true, phone: true, suit: true, objective: true };
 const BINDABLE_ACTIONS = Object.keys(BINDABLE_LIST) as BindableActionId[];
+/** Post parameters a cutscene "post" event may animate (kept equal to PostParam by the compiler). */
+const POST_LIST: Record<PostParam, true> = { desaturate: true, staticAmount: true, tapeDamage: true, grade: true, vignette: true, chromaBleed: true, scanlines: true };
+const POST_PARAMS = new Set(Object.keys(POST_LIST));
 
 export interface GameData {
   assets: AssetManifest;
@@ -77,7 +81,7 @@ export const KNOWN_KEYS = {
   line: ['id', 'type', 'speaker', 'text', 'direction', 'voice', 'sound', 'delivery', 'phone', 'waitFor', 'delay', 'duration', 'if', 'choices'],
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
-  scenes: ['startScene', 'order', 'scenes'],
+  scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
   scene: ['title', 'module', 'next', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones'],
   environment: ['background', 'fog', 'ambient'],
   fog: ['color', 'near', 'far'],
@@ -151,12 +155,22 @@ const UI_STRINGS: Record<string, Record<string, string[]>> = {
     conflict: ['key', 'actions'],
     and: [],
     tabToo: [],
+    pressButton: [],
+    padWaiting: ['action'],
+    padReserved: ['button'],
+    padSwapped: ['button', 'other', 'old'],
+    padStick: ['action'],
     padNote: [],
   },
   hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [] },
-  boot: { loading: [], brand: [], webglOsd: [], webglTitle: [], webglBody: [], startOsd: [], startTitle: [], startBody: [], hint: [] },
+  boot: { loading: [], brand: [], webglOsd: [], webglTitle: [], webglBody: [], webglHint: [], startOsd: [], startTitle: [], startBody: [], startHint: [] },
 };
-const UI_EXTRA: Record<string, string[]> = { settings: ['rows', 'values'], controls: ['sticks', 'pad'] };
+const UI_EXTRA: Record<string, string[]> = { settings: ['rows', 'values'], controls: ['sticks', 'pad', 'buttons'] };
+/** Movement rows: on the stick (controls.pad glyphs). */
+const STICK_ACTIONS = ['forward', 'back', 'left', 'right'];
+/** Remappable pad actions (Settings PAD_ACTIONS) and the buttons they may take (PAD_BINDABLE_BUTTONS), as ui.json keys. */
+const PAD_ACTION_IDS = ['run', 'crouch', 'interact', 'phone', 'suit', 'objective'];
+const PAD_BUTTON_KEYS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '10', '11'];
 const PAD_LAYOUTS = ['standard', 'southpaw'];
 
 /** Closest known key, for "did you mean". */
@@ -327,6 +341,12 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
 
   unknownKeys(d.scenes, KNOWN_KEYS.scenes, 'scenes', err);
   if (!sceneIds.has(d.scenes.startScene)) err(`scenes: startScene "${d.scenes.startScene}" unknown`);
+  else if (!d.scenes.scenes[d.scenes.startScene].module) err(`scenes: startScene "${d.scenes.startScene}" has no "module" (scene file): the game could not fall back to it`);
+  const backdrop = d.scenes.titleBackdrop;
+  if (backdrop !== undefined) {
+    if (typeof backdrop !== 'string' || !sceneIds.has(backdrop)) err(`scenes: titleBackdrop "${backdrop}" unknown`);
+    else if (!d.scenes.scenes[backdrop].module) warn(`scenes: titleBackdrop "${backdrop}" has no scene file yet; the title shows startScene "${d.scenes.startScene}"`);
+  }
   const seenOrder = new Set<string>();
   for (const id of d.scenes.order) {
     if (!sceneIds.has(id)) err(`scenes: order lists unknown scene "${id}"`);
@@ -416,6 +436,10 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       else if ('duration' in e && typeof e.duration === 'number' && e.t + e.duration > c.duration + 1e-6)
         warn(`cutscene ${cid}: "${e.do}" at t=${e.t} runs ${e.duration}s, past the end (duration ${c.duration})`);
       if (e.do === 'line' && !lineIds.has(e.id)) err(`cutscene ${cid}: unknown line "${e.id}"`);
+      if (e.do === 'post' && !POST_PARAMS.has(e.param)) {
+        const hint = e.param === ('fade' as string) ? ' (use a "fade" event)' : e.param === ('strength' as string) ? ' (PS1 strength is a player setting)' : '';
+        err(`cutscene ${cid}: "post" param "${e.param}" can't be animated${hint}; use ${[...POST_PARAMS].join(', ')}`);
+      }
       if (e.do === 'sequence' && !seqIds.has(e.id)) err(`cutscene ${cid}: unknown sequence "${e.id}"`);
       if (e.do === 'sound' && !assetIds.has(e.asset)) err(`cutscene ${cid}: unknown sound "${e.asset}"`);
       if (e.do === 'music' && e.asset && !assetIds.has(e.asset)) err(`cutscene ${cid}: unknown music "${e.asset}"`);
@@ -501,8 +525,11 @@ function checkUi(ui: UiText | undefined, err: (m: string) => void): void {
     str(sticks[l]?.look, `ui controls.sticks.${l}.look`, []);
   }
   const pad = (c?.pad ?? {}) as Record<string, string>;
-  unknownKeys(pad, BINDABLE_ACTIONS, 'ui controls.pad', err);
-  for (const a of BINDABLE_ACTIONS) str(pad[a], `ui controls.pad.${a}`, ['move', 'look']);
+  unknownKeys(pad, STICK_ACTIONS, 'ui controls.pad', err);
+  for (const a of STICK_ACTIONS) str(pad[a], `ui controls.pad.${a}`, ['move', 'look']);
+  const buttons = (c?.buttons ?? {}) as Record<string, string>;
+  unknownKeys(buttons, PAD_BUTTON_KEYS, 'ui controls.buttons', err);
+  for (const b of PAD_BUTTON_KEYS) str(buttons[b], `ui controls.buttons.${b}`, []);
 
   // controls strip (pause card) and action names (CONTROLS card)
   const bindable = new Set<string>(BINDABLE_ACTIONS);
@@ -512,7 +539,9 @@ function checkUi(ui: UiText | undefined, err: (m: string) => void): void {
       const where = `ui strip[${i}]`;
       unknownKeys(c, ['label', 'actions', 'key', 'pad'], where, err);
       if (!c.label?.trim()) err(`${where}: empty label`);
-      str(c.pad, `${where}.pad`, ['move', 'look']);
+      str(c.pad, `${where}.pad`, ['move', 'look', 'button']);
+      if (c.pad?.includes('{button}') && !(c.actions?.length === 1 && PAD_ACTION_IDS.includes(c.actions[0])))
+        err(`${where}.pad: {button} needs exactly one remappable action (${PAD_ACTION_IDS.join(', ')})`);
       const hasKey = typeof c.key === 'string' && c.key.trim() !== '';
       const hasActions = Array.isArray(c.actions) && c.actions.length > 0;
       if (hasKey === hasActions) err(`${where}: give either "actions" (bindable actions) or "key" (fixed text), not both`);

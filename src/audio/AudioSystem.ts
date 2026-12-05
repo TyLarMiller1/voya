@@ -113,11 +113,16 @@ const ROOM_TONE_GAIN = 1;
 const STEP_WALK_GAIN = 0.56;
 /**
  * Footstep loudness curve, [intensity, dB vs a walking step], linear in dB
- * between points. Round 5 widened it for stealth (it was -4.4 / +3.5 dB):
- * crouched (~0.3-0.38) -9 dB here, ~-10 dB measured once the 2 kHz low-pass
- * takes its share; a walk 0 dB; a run (~1.05) +6 dB with a body thump under
- * it (the thump fills 30-150 Hz, barely moving the peak); landings more. The trailing-foot
- * scuff (0.25, 0.18 crouched) and the slowest stick walks fall in between.
+ * between points: the gain each step is PLAYED at. Round 5 widened it for
+ * stealth (it was -4.4 / +3.5 dB): crouched (~0.3-0.38) -9 dB here, ~-10 dB
+ * measured once the 2 kHz low-pass takes its share; a walk 0 dB; a run
+ * (~1.05) +6 dB; landings more. The trailing-foot scuff (0.25, 0.18
+ * crouched) and the slowest stick walks fall in between.
+ * Measured at the output (round 6, concrete, 5 ms RMS peaks): a run step
+ * is ~+3 dB over a walking step, not +6: its crack is the loudest thing
+ * Leah makes, so the body soft clipper (STEP_KNEE_DB) rounds its top
+ * 3 dB to keep gameplay under -8 dBFS. Raising the run point only clips
+ * harder (+3 dB here bought +0.5 dB at 5 ms and lost 2 dB of headroom).
  */
 const STEP_LEVELS: ReadonlyArray<readonly [number, number]> = [
   [0.1, -24],
@@ -132,10 +137,27 @@ const STEP_LEVELS: ReadonlyArray<readonly [number, number]> = [
 const STEP_CROUCH_BELOW = 0.39;
 const STEP_WALK_FROM = 0.45;
 const STEP_CROUCH_CORNER = 2000;
-/** Body thump under running steps: fades in from THUMP_FROM to THUMP_FULL intensity, at THUMP_GAIN x the step. */
+/**
+ * Body thump under running steps: fades in from THUMP_FROM to THUMP_FULL
+ * intensity, at THUMP_GAIN x the step. Round 6: 0.3 -> 0.2 (-3.5 dB of
+ * 30-150 Hz under a run; still felt, no longer stacking on the crack's peak).
+ */
 const THUMP_FROM = 0.75;
 const THUMP_FULL = 1.05;
-const THUMP_GAIN = 0.3;
+const THUMP_GAIN = 0.2;
+/**
+ * Body peak control (round 6, headroom for the three jump scares): Leah's
+ * own dry sounds (footsteps, thump, breath, wading) are summed through one
+ * soft clipper (makeStepClipper) before the effects bus: linear below
+ * STEP_KNEE_DB, then a tanh shoulder that never passes STEP_CEIL_DB (dBFS
+ * at that sum; the limiter's automatic make-up gain brings the output back
+ * to about the same level at default volumes). Measured at the output: a
+ * walk peaks -10.5..-11 dBFS (unchanged: it sits at the knee), a run's
+ * gasps-and-cracks -8.2 dBFS (was -4.0); reverb sends stay pre-clip. The
+ * 5 ms loudness of a run step drops ~0.4 dB; only its sample spikes go.
+ */
+const STEP_KNEE_DB = -11.5;
+const STEP_CEIL_DB = -8.5;
 /** Edge tick (kerb, steel nosing) gain. */
 const STEP_EDGE_GAIN = 0.485;
 /**
@@ -232,6 +254,41 @@ const smoothstep = (a: number, b: number, x: number): number => {
   return t * t * (3 - 2 * t);
 };
 
+/**
+ * Soft-clip transfer for footsteps (pure; unit-tested): identity up to the
+ * knee, then a tanh shoulder approaching the ceiling (linear amplitudes).
+ */
+export function stepClip(x: number, knee = 10 ** (STEP_KNEE_DB / 20), ceil = 10 ** (STEP_CEIL_DB / 20)): number {
+  const a = Math.abs(x);
+  if (a <= knee) return x;
+  const span = ceil - knee;
+  return Math.sign(x) * (knee + span * Math.tanh((a - knee) / span));
+}
+
+/**
+ * The clipper as nodes: a WaveShaper only reads -1..1, so the signal is
+ * halved in, shaped, and doubled out (footstep sums reach ~+1 at the bus on
+ * a landing). 4x oversampled: the shoulder adds no audible aliasing.
+ */
+function makeStepClipper(c: BaseAudioContext): { input: AudioNode; output: AudioNode } {
+  const IN = 0.5;
+  const n = 4096;
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const u = (i / (n - 1)) * 2 - 1;
+    curve[i] = stepClip(u / IN) * IN;
+  }
+  const pre = c.createGain();
+  pre.gain.value = IN;
+  const ws = c.createWaveShaper();
+  ws.curve = curve;
+  ws.oversample = '4x';
+  const post = c.createGain();
+  post.gain.value = 1 / IN;
+  pre.connect(ws).connect(post);
+  return { input: pre, output: post };
+}
+
 /** Linear gain of a footstep of intensity I relative to a walking step (STEP_LEVELS, linear in dB, clamped at the ends). */
 export function stepLevel(I: number): number {
   const L = STEP_LEVELS;
@@ -266,6 +323,8 @@ interface Voice {
  *   source -> (air lowpass -> HRTF panner) -> (phone chain) -> voice gain
  *          -> bus fade (ducks, stopBus) -> bus volume (settings) -> master
  *          -> stereo | mono downmix (setMono) -> pause -> limiter -> out
+ *   Leah's dry body sounds (steps, thump, breath, wading) -> body soft
+ *          clipper (STEP_KNEE_DB / STEP_CEIL_DB) -> effects bus fade
  *   voice gain -> send -> wet fade -> wet volume (mirror the bus's, per bus)
  *          -> 12 ms pre-delay -> convolver A|B (crossfaded by setReverb) -> wet return -> master
  *
@@ -278,8 +337,9 @@ interface Voice {
  *  - footsteps: a bank of synthesised variants per surface (or real files),
  *    never the same variant twice in a row, per-step pitch/level/brightness
  *    jitter, slight left/right foot asymmetry; loudness in dB by intensity
- *    (crouched ~-10 dB and low-passed to ~2 kHz, running ~+6 dB with a low
- *    body thump under it), a double footfall on landing;
+ *    (crouched ~-10 dB and low-passed to ~2 kHz, running played +6 dB, ~+3 dB
+ *    heard after the body clipper, with a low body thump under it), a double
+ *    footfall on landing;
  *  - breathing: inhale/exhale synthesised in time with PlayerController.breath,
  *    louder and faster as stamina falls; silent when calm;
  *  - wading: a looping drag bed under water steps, following speed and stride;
@@ -341,6 +401,8 @@ export class AudioSystem implements System {
   private reverbReturn!: GainNode;
   private reverbNow: ReverbParams = { ...DEFAULT_REVERB };
   private stepSend!: GainNode;
+  /** Leah's dry body sounds (steps, thump, breath, wading), into the peak soft clipper (makeStepClipper). */
+  private bodyDry!: GainNode;
   private stepSendLevel: number = STEP_SEND;
   private wade: WadeDrag | null = null;
   private wadeLevel = 0;
@@ -468,13 +530,19 @@ export class AudioSystem implements System {
     this.stepSend = mk();
     this.stepSend.gain.value = this.stepSendLevel;
     this.stepSend.connect(this.wetFade.sfx);
+    // Leah's own sounds, dry (footsteps, thump, breath, wading) -> peak soft clipper -> effects bus.
+    // Their reverb sends stay as they were (pre-clip).
+    this.bodyDry = mk();
+    const clip = makeStepClipper(c);
+    this.bodyDry.connect(clip.input);
+    clip.output.connect(this.busFade.sfx);
     this.steps = makeFootstepBank(c, 8);
     this.thumps = [1, 2, 3].map((seed) => makeBodyThump(c, seed));
     this.breathNoise = makeNoiseBuffer(c, 3, 'white', 7);
     // breath sits "inside the head": a touch of low-pass warmth, centred, nearly dry
     this.breathOut = c.createGain();
     this.breathOut.gain.value = BREATH_GAIN;
-    this.breathOut.connect(this.busFade.sfx);
+    this.breathOut.connect(this.bodyDry);
     const breathSend = mk();
     breathSend.gain.value = BREATH_SEND;
     this.breathOut.connect(breathSend).connect(this.wetFade.sfx);
@@ -1084,7 +1152,7 @@ export class AudioSystem implements System {
       sp.pan.value = pan;
       out = gn.connect(sp);
     }
-    out.connect(this.busFade.sfx);
+    out.connect(this.bodyDry);
     out.connect(this.stepSend);
     src.onended = () => out.disconnect();
     src.start(when);
@@ -1131,7 +1199,7 @@ export class AudioSystem implements System {
     if (!this.wade) {
       if (target <= 0.01) return;
       this.wade = createWadeDrag(this.c);
-      this.wade.output.connect(this.busFade.sfx);
+      this.wade.output.connect(this.bodyDry);
       this.wade.output.connect(this.stepSend);
     }
     if (target <= 0.001 && this.wadeLevel <= 0.001) return;

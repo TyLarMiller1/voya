@@ -4,6 +4,7 @@ import type { GameContext } from '../src/core/Game';
 import type { ScenesData, TriggerDef } from '../src/data/schema';
 import { EventBus } from '../src/core/EventBus';
 import { Flags } from '../src/core/Flags';
+import { InputLocks } from '../src/core/Input';
 import type { GameEvents } from '../src/core/events';
 
 /** Fake scene files: 'good' loads after a tick, 'broken' throws in load(). */
@@ -79,12 +80,16 @@ function fakeFade() {
 function fakePlayerInput() {
   const camera = { name: 'player-camera' };
   const player = { camera, controlsCamera: true, tuning: { ...DEFAULT_TUNING }, position: new THREE.Vector3() };
+  const locks = new InputLocks();
   const input = {
     moveScale: 1,
     lookScale: 1,
-    enabled: [true, true] as [boolean, boolean],
-    setEnabled(m: boolean, l: boolean) {
-      input.enabled = [m, l];
+    locks,
+    lock: (owner: string, what?: { move?: boolean; look?: boolean }) => locks.lock(owner, what),
+    unlock: (owner: string) => locks.unlock(owner),
+    clearLocks: () => locks.clear(),
+    get enabled(): [boolean, boolean] {
+      return [locks.move, locks.look];
     },
   };
   return { player, input };
@@ -112,7 +117,7 @@ function setup() {
     fade,
     save: { write: vi.fn() },
     objectives: { restore: vi.fn() },
-    renderer: { webgl: { compile: vi.fn() } },
+    renderer: { webgl: { compile: vi.fn() }, resetPost: vi.fn() },
     activeCamera: player.camera,
     player,
     input,
@@ -217,7 +222,8 @@ describe('SceneManager', () => {
         c.activeCamera = { name: 'cutscene-camera' } as never;
         c.player.controlsCamera = false;
         Object.assign(c.player.tuning, { walk: 0.4, eyeStand: 1.15 });
-        c.input.setEnabled(false, false);
+        c.input.lock('cutscene');
+        c.input.lock('scene', { look: false });
         c.input.moveScale = 0.2;
         c.input.lookScale = 0.3;
       } else seen = { cam: c.activeCamera, controls: c.player.controlsCamera, walk: c.player.tuning.walk, eye: c.player.tuning.eyeStand, enabled: [...input.enabled], move: c.input.moveScale, look: c.input.lookScale };
@@ -230,6 +236,33 @@ describe('SceneManager', () => {
     expect(seen).toEqual({ cam: player.camera, controls: true, walk: DEFAULT_TUNING.walk, eye: DEFAULT_TUNING.eyeStand, enabled: [true, true], move: 1, look: 1 });
     expect(player.tuning).toBe(tuningObject); // assigned in place, not replaced
     expect(player.tuning).toEqual(DEFAULT_TUNING);
+    expect(input.locks.owners).toEqual([]); // every owner's lock released
+    expect(ctx.renderer.resetPost).toHaveBeenCalled(); // post state back to defaults
+  });
+
+  it('cancel(): a load in flight never enters (no auto-save) and the next goTo wins; a request waiting for flush resolves', async () => {
+    const { sm, ctx } = setup();
+    const doomed = sm.goTo('good', { autosave: true });
+    sm.cancel();
+    const title = sm.goTo('start', { backdrop: true });
+    await Promise.all([doomed, title]);
+    expect(loaded).toEqual(['start']); // 'good' loaded its file but never entered
+    expect(ctx.save.write).not.toHaveBeenCalled();
+    expect(sm.entry?.backdrop).toBe(true);
+    const req = sm.request('other', { autosave: true });
+    sm.cancel();
+    await req; // resolves, nothing pending
+    sm.flush();
+    expect(sm.changePending).toBe(false);
+    expect(sm.current?.id).toBe('start');
+  });
+
+  it('entry carries backdrop and the fired triggers of a restored checkpoint (only when restored)', async () => {
+    const { sm } = setup();
+    await sm.goTo('good', { fired: ['a'] });
+    expect(sm.entry).toMatchObject({ id: 'good', restored: false, fired: [], backdrop: false });
+    await sm.goTo('other', { restored: true, checkpoint: 'cp', fired: ['a', 'b'] });
+    expect(sm.entry).toMatchObject({ restored: true, checkpoint: 'cp', fired: ['a', 'b'] });
   });
 
   it('auto-saves only when the entry asks for it (player-started), never on a plain load', async () => {
@@ -245,11 +278,11 @@ describe('SceneManager', () => {
     const { sm, ctx } = setup();
     await sm.goTo('good', { spawn: 'alley', checkpoint: 'chase_b', objective: 'run', restored: true });
     expect(spawns.at(-1)).toBe('alley');
-    expect(sm.entry).toEqual({ id: 'good', spawn: 'alley', checkpoint: 'chase_b', restored: true });
+    expect(sm.entry).toEqual({ id: 'good', spawn: 'alley', checkpoint: 'chase_b', restored: true, fired: [], backdrop: false });
     expect(ctx.objectives.restore).toHaveBeenCalledWith('run');
     expect(ctx.save.write).not.toHaveBeenCalled();
     await sm.goTo('other');
-    expect(sm.entry).toEqual({ id: 'other', spawn: 'default', checkpoint: null, restored: false });
+    expect(sm.entry).toEqual({ id: 'other', spawn: 'default', checkpoint: null, restored: false, fired: [], backdrop: false });
   });
 
   it('request() waits for flush(): the scene is never exited mid-frame', async () => {
@@ -280,7 +313,7 @@ describe('scene change from a trigger (review repro: exit door overlapping a dia
       data: { scenes: { startScene: 'start', order: [], scenes: { start: { module: 'start' }, good: { module: 'good' } } } },
       save: { write: vi.fn() },
       objectives: { restore: vi.fn() },
-      renderer: { webgl: { compile() {} } },
+      renderer: { webgl: { compile() {} }, resetPost() {} },
       activeCamera: {},
       dialogue,
     } as unknown as GameContext;
@@ -293,7 +326,7 @@ describe('scene change from a trigger (review repro: exit door overlapping a dia
       { id: 'line_zone', shape: 'box', pos: [0, 1, 0], size: [4, 2, 4], actions: [{ do: 'dialogue', sequence: 'a_line' }] },
     ];
     const sceneA = { id: 'start', scene: {}, def: { triggers: defs }, enter() {}, update() {}, exit() {}, dispose() {} };
-    sm.current = sceneA as never;
+    sm.current = sceneA as unknown as typeof sm.current;
     triggers.onSceneEnter(sceneA as never);
     const fired: string[] = [];
     events.on('trigger:enter', (p) => fired.push(`${p.id}@${sm.current?.id ?? 'null'}`));

@@ -12,6 +12,8 @@ export interface SaveData {
   checkpoint?: string;
   /** Objective at the time of saving, restored over the scene's own (null = none; absent = the scene's own). */
   objective?: string | null;
+  /** Checkpoint saves: ids of the scene's triggers that had fired (they stay fired on restore). */
+  fired?: string[];
   flags: Record<string, boolean | number>;
   savedAt: number;
 }
@@ -33,7 +35,8 @@ const KEY = 'distortedLight.save.v1';
  *   backdrop, ?scene= and a context restore never write.
  * - A trigger's { "do": "checkpoint", "id": "...", "spawn": "..." } writes a
  *   mid-scene restart point: the same scene, that spawn, the objective of the
- *   moment and every flag.
+ *   moment, every flag and the triggers that have fired (restored as fired,
+ *   so once / timer triggers before the checkpoint never replay).
  * - Only scenes listed in scenes.json "order" (the real game) are ever saved:
  *   test_room is not in it, so it is never a checkpoint. Data, not code.
  * - restore() (Continue, or "caught: restart at the last checkpoint") puts the
@@ -78,7 +81,11 @@ export class SaveSystem implements System {
       savedAt: Date.now(),
     };
     if (point.spawn) data.spawn = point.spawn;
-    if (point.checkpoint) data.checkpoint = point.checkpoint;
+    if (point.checkpoint) {
+      data.checkpoint = point.checkpoint;
+      const fired = this.ctx.triggers?.firedIds() ?? [];
+      if (fired.length) data.fired = fired;
+    }
     try {
       localStorage.setItem(KEY, JSON.stringify(data));
       this.ctx.events.emit('save:written', { scene: point.scene, checkpoint: point.checkpoint ?? null });
@@ -96,7 +103,7 @@ export class SaveSystem implements System {
   async restore(data: SaveData | null = this.load()): Promise<boolean> {
     if (!data) return false;
     const ctx = this.ctx;
-    const opts = { spawn: data.spawn, checkpoint: data.checkpoint, objective: data.objective, restored: true };
+    const opts = { spawn: data.spawn, checkpoint: data.checkpoint, objective: data.objective, restored: true, fired: data.fired };
     // During play (the chase's "caught: restart at the checkpoint") the change
     // goes through request(): it starts at the end of the frame, so the old
     // scene is never exited in the middle of the caller's update. The flags
@@ -142,5 +149,9 @@ export function parseSave(raw: unknown, sceneExists: (id: string) => boolean = (
   if (typeof d.objective === 'string' || d.objective === null) out.objective = d.objective;
   if (typeof d.spawn === 'string' && d.spawn) out.spawn = d.spawn;
   if (typeof d.checkpoint === 'string' && d.checkpoint) out.checkpoint = d.checkpoint;
+  if (out.checkpoint && Array.isArray(d.fired)) {
+    const fired = d.fired.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 64).slice(0, 256);
+    if (fired.length) out.fired = fired;
+  }
   return out;
 }

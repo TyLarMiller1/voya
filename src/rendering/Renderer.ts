@@ -114,6 +114,7 @@ export class PS1Renderer {
     });
 
     ps1Uniforms.uSnapRes.value.set(INTERNAL_W / 2, INTERNAL_H / 2);
+    this.postDefaults = this.capturePost();
 
     window.addEventListener('resize', () => this.resize());
     this.resize();
@@ -183,6 +184,45 @@ export class PS1Renderer {
   get affineAmount(): number { return ps1Uniforms.uAffineMax.value; }
   set affineAmount(v: number) { ps1Uniforms.uAffineMax.value = v; }
 
+  /** Post parameters as the renderer was built (resetPost puts them back). */
+  private readonly postDefaults: PostState;
+
+  private capturePost(): PostState {
+    return {
+      desaturate: this.desaturate,
+      scanlines: this.scanlines,
+      tapeDamage: this.tapeDamage,
+      vignette: this.vignette,
+      chromaBleed: this.chromaBleed,
+      grade: this.grade,
+      shadowTint: this.shadowTint.getHex(),
+      affineAmount: this.affineAmount,
+    };
+  }
+
+  /**
+   * Every scene-animated post parameter back to its default: static (all
+   * shares), desaturate, scanlines, tape damage, vignette, chroma bleed,
+   * grade, shadow tint, affine amount and exertion. SceneManager calls it
+   * between scenes (resetSceneState), so a cutscene's grey-out or a scene's
+   * tape damage never leaks into the next scene. Not touched: strength and
+   * brightness (player settings: only Game writes them) and the fade
+   * (ctx.fade owns it).
+   */
+  resetPost(): void {
+    const d = this.postDefaults;
+    this.clearStatic();
+    this.desaturate = d.desaturate;
+    this.scanlines = d.scanlines;
+    this.tapeDamage = d.tapeDamage;
+    this.vignette = d.vignette;
+    this.chromaBleed = d.chromaBleed;
+    this.grade = d.grade;
+    this.shadowTint.setHex(d.shadowTint);
+    this.affineAmount = d.affineAmount;
+    this.exertion = 0;
+  }
+
   resize(): void {
     const ww = window.innerWidth;
     const wh = window.innerHeight;
@@ -240,6 +280,18 @@ function withExertion(frag: string): string {
       anchor,
       `{ vec2 eq = uv * 2.0 - 1.0; c *= 1.0 - uExertion * mix(0.7, 1.5, clamp(dot(eq, eq) * 0.5, 0.0, 1.0)); }\n  ${anchor}`,
     );
+}
+
+/** Scene-animated post parameters (see resetPost). */
+interface PostState {
+  desaturate: number;
+  scanlines: number;
+  tapeDamage: number;
+  vignette: number;
+  chromaBleed: number;
+  grade: number;
+  shadowTint: number;
+  affineAmount: number;
 }
 
 /**

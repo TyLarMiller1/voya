@@ -76,9 +76,9 @@
   "controls": {
     "osd": "MENU",
     "title": "CONTROLS",
-    "hint": "Enter rebind · Esc/B back",
+    "hint": "Enter rebind key · A rebind button · Esc/B back",
     "back": "BACK",
-    "defaults": "DEFAULT KEYS",
+    "defaults": "DEFAULTS",
     "keyHeader": "KEY",
     "padHeader": "PAD",
     "layout": "PAD LAYOUT: {layout} · SETTINGS changes it",
@@ -90,6 +90,11 @@
     "conflict": "! {key} is bound to {actions}",
     "and": " and ",
     "tabToo": "+TAB",
+    "pressButton": "PRESS A BUTTON",
+    "padWaiting": "Press a pad button for {action} · START cancels",
+    "padReserved": "{button} is reserved · press another button",
+    "padSwapped": "{button} WAS {other} — SWAPPED, NOW {old}",
+    "padStick": "{action} is on the stick · Enter rebinds its key",
     "sticks": {
       "standard": {
         "move": "L STICK",
@@ -104,15 +109,22 @@
       "forward": "{move} ▲",
       "back": "{move} ▼",
       "left": "{move} ◀",
-      "right": "{move} ▶",
-      "run": "L3",
-      "crouch": "B ○",
-      "interact": "A ✕",
-      "phone": "Y △",
-      "suit": "X □",
-      "objective": "SELECT"
+      "right": "{move} ▶"
     },
-    "padNote": "Pad buttons are fixed for now"
+    "padNote": "A on a row remaps its button",
+    "buttons": {
+      "0": "A ✕",
+      "1": "B ○",
+      "2": "X □",
+      "3": "Y △",
+      "4": "LB",
+      "5": "RB",
+      "6": "LT",
+      "7": "RT",
+      "8": "SELECT",
+      "10": "L3",
+      "11": "R3"
+    }
   },
   "hud": {
     "objective": "OBJECTIVE",
@@ -146,28 +158,28 @@
         "run"
       ],
       "label": "run",
-      "pad": "L3"
+      "pad": "{button}"
     },
     {
       "actions": [
         "crouch"
       ],
       "label": "crouch",
-      "pad": "B"
+      "pad": "{button}"
     },
     {
       "actions": [
         "interact"
       ],
       "label": "use",
-      "pad": "A"
+      "pad": "{button}"
     },
     {
       "actions": [
         "objective"
       ],
       "label": "objective",
-      "pad": "SELECT"
+      "pad": "{button}"
     },
     {
       "key": "ESC",
@@ -191,11 +203,12 @@
     "loading": "LOADING…",
     "brand": "DISTORTED LIGHT",
     "webglOsd": "NO SIGNAL",
-    "webglTitle": "WEBGL IS UNAVAILABLE",
-    "webglBody": "DISTORTED LIGHT needs WebGL. Turn on hardware acceleration (Chrome / Edge: Settings > System; Firefox: Settings > General > Performance), update your graphics driver, then reload.",
+    "webglTitle": "NO WEBGL",
+    "webglBody": "This browser won't draw the game.\nTurn on hardware acceleration and reload.",
+    "webglHint": "Chrome/Edge: System settings · Firefox: Performance",
     "startOsd": "STOP",
-    "startTitle": "THE GAME COULD NOT START",
-    "startBody": "Something went wrong while loading. Reload the page; if it keeps happening, the browser console (F12) has the details.",
-    "hint": "Reload the page to try again."
+    "startTitle": "COULD NOT START",
+    "startBody": "Something broke while loading.\nReload the page to try again.",
+    "startHint": "Details are in the browser console (F12)"
   }
 }

@@ -24,6 +24,11 @@ const _p = new THREE.Vector3();
  *  - "timer": fires once, `after` seconds of game time into the scene
  *    (paused time does not count), as soon as its condition passes.
  * Actions run through run(), shared with interactables and cutscenes.
+ *
+ * Checkpoints: a "checkpoint" action saves firedIds() with the save; when the
+ * scene is entered from that save (SceneEntry.restored), those triggers start
+ * fired, so a chase restart never replays a once box or a timer that had
+ * already gone off. (Non-once boxes still fire again on the next entry.)
  */
 export class TriggerSystem implements System {
   private live: LiveTrigger[] = [];
@@ -39,12 +44,23 @@ export class TriggerSystem implements System {
   onSceneEnter(scene: GameScene): void {
     this.sceneId = scene.id;
     this.sceneTime = 0;
+    // restored from a checkpoint: what had fired then stays fired
+    const entry = this.ctx?.scenes?.entry;
+    const already = entry && entry.restored && entry.id === scene.id ? entry.fired : [];
     this.live = (scene.def.triggers ?? []).map((def) => {
-      if (def.shape !== 'box') return { def, box: null, inside: false, fired: false, ranThisVisit: false };
+      const fired = already.includes(def.id);
+      if (def.shape !== 'box') return { def, box: null, inside: false, fired, ranThisVisit: false };
       const c = new THREE.Vector3(...def.pos);
       const s = new THREE.Vector3(...def.size);
-      return { def, box: new THREE.Box3().setFromCenterAndSize(c, s), inside: false, fired: false, ranThisVisit: false };
+      return { def, box: new THREE.Box3().setFromCenterAndSize(c, s), inside: false, fired, ranThisVisit: false };
     });
+  }
+
+  /** Ids of the current scene's triggers that have fired (saved with a checkpoint). */
+  firedIds(): string[] {
+    const out: string[] = [];
+    for (const t of this.live) if (t.fired) out.push(t.def.id);
+    return out;
   }
 
   onSceneExit(): void {

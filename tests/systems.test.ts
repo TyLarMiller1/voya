@@ -34,8 +34,8 @@ vi.mock('three/examples/jsm/loaders/GLTFLoader.js', () => ({
 const { TriggerSystem } = await import('../src/core/Triggers');
 const { AssetManager } = await import('../src/assets/AssetManager');
 const { BaseScene } = await import('../src/core/BaseScene');
-const { SaveSystem } = await import('../src/save/SaveSystem');
-const { Settings, sanitizeSettings, DEFAULT_SETTINGS } = await import('../src/core/Settings');
+const { SaveSystem, parseSave } = await import('../src/save/SaveSystem');
+const { Settings, sanitizeSettings, DEFAULT_SETTINGS, resolvePadButtons, DEFAULT_PAD_BUTTONS } = await import('../src/core/Settings');
 
 /** In-memory localStorage for node. */
 function memoryStorage(): Storage {
@@ -165,6 +165,36 @@ describe('TriggerSystem', () => {
     expect(save.write).toHaveBeenCalledWith({ scene: 'room', spawn: 'alley', checkpoint: 'chase_b' });
   });
 
+  it('checkpoint restore: triggers fired before the checkpoint start fired (once boxes and timers never replay); a fresh entry re-arms them', () => {
+    const defs = [
+      box('scare', { once: true }),
+      { id: 'tick', shape: 'timer', after: 1, actions: [{ do: 'setFlag', key: 'ticked', value: true }] } as TriggerDef,
+      box('cp', { once: true, pos: [0, 1, 20], actions: [{ do: 'checkpoint', id: 'chase_b', spawn: 'alley' }] }),
+    ];
+    const { sys, at, flags, log } = setup(defs);
+    at(0, 0, 2); // the once scare and the timer fire
+    at(0, 20); // the checkpoint
+    expect(sys.firedIds().sort()).toEqual(['cp', 'scare', 'tick']);
+    // caught: the scene is entered again from the checkpoint save
+    const ctx = { events: new EventBus<GameEvents>(), flags, player: { position: new THREE.Vector3(0, 0, 20) }, save: { write: vi.fn() }, scenes: { changePending: false, entry: { id: 'room', restored: true, fired: ['scare', 'tick', 'cp'] } } } as unknown as GameContext;
+    const again = new TriggerSystem();
+    again.init(ctx);
+    again.onSceneEnter({ id: 'room', def: { triggers: defs } } as unknown as GameScene);
+    const fired: string[] = [];
+    ctx.events.on('trigger:enter', ({ id }) => fired.push(id));
+    for (const z of [20, 0, 10, 0]) {
+      ctx.player.position.set(0, 0, z);
+      again.update(1, ctx);
+    }
+    expect(fired).toEqual([]); // nothing replays
+    expect(again.hasFired('scare')).toBe(true);
+    expect(log.filter((l) => l.startsWith('enter:'))).toEqual(['enter:scare', 'enter:tick', 'enter:cp']);
+    // a plain (not restored) entry re-arms everything
+    (ctx.scenes as unknown as { entry: { restored: boolean } }).entry.restored = false;
+    again.onSceneEnter({ id: 'room', def: { triggers: defs } } as unknown as GameScene);
+    expect(again.firedIds()).toEqual([]);
+  });
+
   it('unknown ids are neither inside nor fired; a new scene resets everything', () => {
     const { sys, at } = setup([box('door')]);
     at(0, 0);
@@ -194,7 +224,7 @@ describe('AssetManager', () => {
   beforeEach(() => {
     texLoad = vi.spyOn(THREE.TextureLoader.prototype, 'loadAsync').mockImplementation(async (url: string) => {
       if (url.includes('missing')) throw new Error('404');
-      return Object.assign(new THREE.Texture(), { name: `file:${url}` });
+      return Object.assign(new THREE.Texture(), { name: `file:${url}` }) as unknown as THREE.Texture<HTMLImageElement>;
     });
     warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     gltfLoad.mockReset();
@@ -222,7 +252,7 @@ describe('AssetManager', () => {
     await am.preload(['tex.broken', 'tex.broken']);
     expect(am.getTexture('tex.broken').name).toBe('placeholder:tex.broken');
     expect(am.isPlaceholder('tex.broken')).toBe(true);
-    expect(warn.mock.calls.filter((c) => String(c[0]).includes('could not load')).length).toBe(1);
+    expect(warn.mock.calls.filter((c: unknown[]) => String(c[0]).includes('could not load')).length).toBe(1);
   });
 
   it('concurrent loads of one id share one request', async () => {
@@ -322,6 +352,19 @@ describe('SaveSystem', () => {
     expect(save.hasSave()).toBe(false);
   });
 
+  it('a checkpoint save stores the fired triggers and restore() passes them on; parseSave keeps only sane ids', async () => {
+    const { save, scenes } = setup();
+    (save as unknown as { ctx: { triggers: unknown } }).ctx.triggers = { firedIds: () => ['scare', 'cp'] };
+    save.write({ scene: '2_7', spawn: 'bus', checkpoint: 'chase_bus' });
+    expect(save.load()?.fired).toEqual(['scare', 'cp']);
+    await save.restore();
+    expect(scenes.goTo).toHaveBeenCalledWith('2_7', expect.objectContaining({ restored: true, checkpoint: 'chase_bus', fired: ['scare', 'cp'] }));
+    save.write({ scene: '2_7' }); // a scene-start save: nothing has fired yet, no list
+    expect(save.load()?.fired).toBeUndefined();
+    expect(parseSave({ v: 2, scene: 'a', checkpoint: 'c', fired: ['ok', 3, '', 'x'.repeat(65)], flags: {} })?.fired).toEqual(['ok']);
+    expect(parseSave({ v: 2, scene: 'a', fired: ['ok'], flags: {} })?.fired).toBeUndefined(); // no checkpoint, no list
+  });
+
   it('only scenes in scenes.json "order" are saved: the test room never is', () => {
     const { save, written } = setup();
     expect(save.write({ scene: 'test_room' })).toBe(false);
@@ -367,6 +410,42 @@ describe('SaveSystem', () => {
 describe('Settings', () => {
   beforeEach(() => vi.stubGlobal('localStorage', memoryStorage()));
   afterEach(() => vi.unstubAllGlobals());
+
+  it('pad buttons: every action exactly one button, never two on one; overrides first-wins; sanitised and persisted; swap and reset', () => {
+    expect(resolvePadButtons(null)).toEqual(DEFAULT_PAD_BUTTONS);
+    // interact on B with no swap stored: crouch loses B and takes the first free bindable button
+    const r = resolvePadButtons({ interact: 1 });
+    expect(r.interact).toBe(1);
+    expect(new Set(Object.values(r)).size).toBe(6);
+    expect(r.crouch).not.toBe(1);
+    // refused: Start (9), d-pad (12), Home (16), not a number; a button claimed twice keeps the first action
+    expect(resolvePadButtons({ run: 9, crouch: 12, phone: 16, suit: '2' as never })).toEqual(DEFAULT_PAD_BUTTONS);
+    expect(resolvePadButtons({ run: 5, crouch: 5 })).toMatchObject({ run: 5, crouch: 1 });
+    // stored junk is cleaned on load
+    const clean = sanitizeSettings({ padBindings: { run: 5, crouch: 5, jump: 3, phone: 9, suit: 2.5, objective: 8 } });
+    expect(clean.padBindings).toEqual({ run: 5 }); // crouch lost the duplicate, objective 8 is its default
+    expect(sanitizeSettings({ padBindings: [1, 2] }).padBindings).toEqual({});
+
+    const events = new EventBus<GameEvents>();
+    const changed: string[] = [];
+    events.on('settings:changed', ({ key }) => changed.push(key));
+    const st = new Settings(events);
+    // Interact onto Y (Phone's): swapped, Phone takes A
+    expect(st.bindPadSwap('interact', 3)).toEqual({ swapped: 'phone', oldButton: 0 });
+    expect(st.padButtons()).toMatchObject({ interact: 3, phone: 0 });
+    expect(changed).toEqual(['padBindings']);
+    // free button: no swap; refused button: nothing changes
+    expect(st.bindPadSwap('run', 4)).toEqual({ swapped: null, oldButton: 10 });
+    expect(st.bindPadSwap('run', 9)).toEqual({ swapped: null, oldButton: 4 });
+    expect(st.padButton('run')).toBe(4);
+    // persisted, and reloaded the same
+    expect(new Settings(new EventBus<GameEvents>()).padButtons()).toEqual(st.padButtons());
+    // SETTINGS > DEFAULTS keeps the remap; the CONTROLS reset clears it
+    st.reset();
+    expect(st.padButton('run')).toBe(4);
+    st.resetPadBindings();
+    expect(st.padButtons()).toEqual(DEFAULT_PAD_BUTTONS);
+  });
 
   it('sanitises stored data: unknown keys, wrong types, out-of-range numbers, bad enums', () => {
     const s = sanitizeSettings({

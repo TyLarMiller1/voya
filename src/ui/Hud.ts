@@ -210,6 +210,8 @@ export class Hud {
       return d;
     };
     this.noSig.replaceChildren(
+      // dim TV snow behind the words (~15 % luma): a dead channel, not a flat card
+      div('fx snow', ''),
       div('osd', '\u25A0 ' + ui.noSignalOsd),
       div('title', ui.noSignal),
       div('body', ui.noSignalBody),

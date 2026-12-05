@@ -81,7 +81,7 @@ describe('InteractionSystem prompt and events', () => {
     const prompts: [string | null, string][] = [];
     const examined: unknown[] = [];
     let pressed = false;
-    const settings = { binding: () => interactKey };
+    const settings = { binding: () => interactKey, padButton: (_a: string) => 0 };
     const input = { lastDevice: device as 'kbm' | 'gamepad', wasPressed: (a: string) => a === 'interact' && pressed };
     const dialogue = { inputLocked: false, play: (...a: unknown[]) => examined.push(a) };
     const ctx = {
@@ -95,7 +95,7 @@ describe('InteractionSystem prompt and events', () => {
       dialogue,
       triggers: { run: () => {} },
       hud: { setPrompt: (t: string | null, k: string) => prompts.push([t, k]) },
-      data: { ui: { controls: { pad: { interact: 'A ✕' } } } },
+      data: { ui: { controls: { buttons: { '0': 'A ✕', '5': 'RB' } } } },
     } as unknown as GameContext;
     const sys = new InteractionSystem();
     sys.init(ctx);
@@ -118,6 +118,12 @@ describe('InteractionSystem prompt and events', () => {
     events.emit('settings:changed', { key: 'keyBindings' });
     sys.update(1 / 60, ctx);
     expect(prompts.at(-1)).toEqual(['Examine', 'G']);
+    // and a pad remap (Interact on RB) the same way
+    input.lastDevice = 'gamepad';
+    settings.padButton = () => 5;
+    events.emit('settings:changed', { key: 'padBindings' });
+    sys.update(1 / 60, ctx);
+    expect(prompts.at(-1)).toEqual(['Examine', 'RB']);
   });
 
   it('emits interact:focus on target changes and interact:use on use; examine plays on the main channel', () => {

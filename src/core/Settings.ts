@@ -23,6 +23,8 @@ export interface SettingsData {
   padSensitivity: number;
   /** Keyboard rebinding: action -> KeyboardEvent.code. Missing entries use DEFAULT_KEY_BINDINGS. */
   keyBindings: Partial<Record<BindableAction, string>>;
+  /** Gamepad button remapping: action -> standard-mapping button index. Missing entries use DEFAULT_PAD_BUTTONS (see resolvePadButtons). */
+  padBindings: Partial<Record<PadAction, number>>;
   /** Accessibility: clamp light flicker, brownouts, sweeps and static flashes. Scenes read it; the HUD and menus stop their blinks. */
   reduceFlashing: boolean;
   /** Gamepad preset: 'standard' (left stick moves, right stick looks) or 'southpaw' (swapped). Input reads it. */
@@ -137,6 +139,70 @@ export function primaryKey(bindings: Bindings, a: BindableAction, map: Record<st
   return DEFAULT_KEYS[a][0];
 }
 
+// ------------------------------------------------------------ pad buttons
+
+/** Actions on a pad button the player can remap (movement is on the stick; Start always pauses). */
+export type PadAction = 'run' | 'crouch' | 'interact' | 'phone' | 'suit' | 'objective';
+/** Remappable pad actions in CONTROLS order (and conflict-resolution order). */
+export const PAD_ACTIONS: readonly PadAction[] = ['run', 'crouch', 'interact', 'phone', 'suit', 'objective'];
+
+/** Default button per pad action (standard mapping, CLAUDE.md Controls). */
+export const DEFAULT_PAD_BUTTONS: Readonly<Record<PadAction, number>> = {
+  run: 10, // left stick click
+  crouch: 1, // B / Circle
+  interact: 0, // A / Cross
+  phone: 3, // Y / Triangle
+  suit: 2, // X / Square
+  objective: 8, // Select / Back / Share
+};
+
+/** Start: always pause (menus need it). */
+export const PAD_PAUSE_BUTTON = 9;
+
+/**
+ * Buttons an action may take: face buttons, shoulders, triggers, Select and
+ * both stick clicks. Not Start (pause), the d-pad (it doubles as movement)
+ * or the Home button (the OS owns it).
+ */
+export const PAD_BINDABLE_BUTTONS: ReadonlySet<number> = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11]);
+
+export function isBindableButton(b: unknown): b is number {
+  return typeof b === 'number' && PAD_BINDABLE_BUTTONS.has(b);
+}
+
+type PadBindings = Partial<Record<PadAction, number>> | null | undefined;
+
+/**
+ * Button per pad action for a set of overrides (pure; unit-tested). Every
+ * action always gets exactly one button and no two share one:
+ *  - overrides are applied in PAD_ACTIONS order; one naming a button already
+ *    claimed (or not bindable) is ignored;
+ *  - the rest keep their default if it is free, else take the first free
+ *    bindable button.
+ */
+export function resolvePadButtons(bindings: PadBindings): Record<PadAction, number> {
+  const out = {} as Record<PadAction, number>;
+  const taken = new Set<number>();
+  for (const a of PAD_ACTIONS) {
+    const b = bindings?.[a];
+    if (isBindableButton(b) && !taken.has(b)) {
+      out[a] = b;
+      taken.add(b);
+    }
+  }
+  for (const a of PAD_ACTIONS) {
+    if (out[a] !== undefined) continue;
+    let b = DEFAULT_PAD_BUTTONS[a];
+    if (taken.has(b)) for (const c of PAD_BINDABLE_BUTTONS) if (!taken.has(c)) {
+      b = c;
+      break;
+    }
+    out[a] = b;
+    taken.add(b);
+  }
+  return out;
+}
+
 export const DEFAULT_SETTINGS: SettingsData = {
   master: 0.8,
   music: 0.8,
@@ -153,6 +219,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   crouchMode: 'toggle',
   padSensitivity: 1,
   keyBindings: {},
+  padBindings: {},
   reduceFlashing: false,
   padLayout: 'standard',
   padInvertY: false,
@@ -199,7 +266,7 @@ export function isBindableCode(code: unknown): code is string {
  * keyBindings keeps only known actions bound to plain key codes.
  */
 export function sanitizeSettings(raw: unknown): SettingsData {
-  const out: SettingsData = { ...DEFAULT_SETTINGS, keyBindings: {} };
+  const out: SettingsData = { ...DEFAULT_SETTINGS, keyBindings: {}, padBindings: {} };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
   const src = raw as Record<string, unknown>;
   const w = out as unknown as Record<string, unknown>;
@@ -207,6 +274,10 @@ export function sanitizeSettings(raw: unknown): SettingsData {
     const v = src[key];
     if (key === 'keyBindings') {
       out.keyBindings = sanitizeBindings(v);
+      continue;
+    }
+    if (key === 'padBindings') {
+      out.padBindings = sanitizePadBindings(v);
       continue;
     }
     if (typeof v !== typeof DEFAULT_SETTINGS[key]) continue;
@@ -220,6 +291,21 @@ export function sanitizeSettings(raw: unknown): SettingsData {
       const allowed = (SETTING_ENUMS as Record<string, readonly string[]>)[key];
       if (allowed?.includes(v)) w[key] = v;
     } else w[key] = v;
+  }
+  return out;
+}
+
+/** Known pad actions on bindable buttons only; a button claimed twice keeps its first action (PAD_ACTIONS order). */
+function sanitizePadBindings(v: unknown): Partial<Record<PadAction, number>> {
+  const out: Partial<Record<PadAction, number>> = {};
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+  const src = v as Record<string, unknown>;
+  const taken = new Set<number>();
+  for (const a of PAD_ACTIONS) {
+    const b = src[a];
+    if (!isBindableButton(b) || taken.has(b)) continue;
+    taken.add(b);
+    if (b !== DEFAULT_PAD_BUTTONS[a]) out[a] = b;
   }
   return out;
 }
@@ -330,14 +416,49 @@ export class Settings {
     return out;
   }
 
+  /** The button doing a pad action's job right now (see resolvePadButtons). */
+  padButton(action: PadAction): number {
+    return resolvePadButtons(this.data.padBindings)[action];
+  }
+
+  /** Every pad action's button (resolved: complete, no button twice). */
+  padButtons(): Record<PadAction, number> {
+    return resolvePadButtons(this.data.padBindings);
+  }
+
+  /**
+   * Remap from the CONTROLS card: `action` takes `button`, and the action
+   * that had it takes `action`'s old button (never two on one button, never
+   * one without). Stores the full resolved map minus defaults (emits
+   * settings:changed "padBindings"). Returns the swapped action (null if the
+   * button was free or the call was refused) and the old button.
+   */
+  bindPadSwap(action: PadAction, button: number): { swapped: PadAction | null; oldButton: number } {
+    const cur = this.padButtons();
+    const oldButton = cur[action];
+    if (button === oldButton || !isBindableButton(button)) return { swapped: null, oldButton };
+    const other = PAD_ACTIONS.find((a) => a !== action && cur[a] === button) ?? null;
+    cur[action] = button;
+    if (other) cur[other] = oldButton;
+    const next: Partial<Record<PadAction, number>> = {};
+    for (const a of PAD_ACTIONS) if (cur[a] !== DEFAULT_PAD_BUTTONS[a]) next[a] = cur[a];
+    this.set('padBindings', next);
+    return { swapped: other, oldButton };
+  }
+
+  /** Every pad button back to the defaults. */
+  resetPadBindings(): void {
+    this.set('padBindings', {});
+  }
+
   all(): Readonly<SettingsData> {
     return this.data;
   }
 
-  /** Every setting back to its default. Key bindings are kept: the CONTROLS screen has its own reset. */
+  /** Every setting back to its default. Key and pad bindings are kept: the CONTROLS screen has its own reset. */
   reset(): void {
     for (const k of Object.keys(DEFAULT_SETTINGS) as (keyof SettingsData)[]) {
-      if (k === 'keyBindings') continue;
+      if (k === 'keyBindings' || k === 'padBindings') continue;
       this.set(k, DEFAULT_SETTINGS[k] as never);
     }
   }

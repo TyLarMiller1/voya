@@ -24,6 +24,13 @@ export interface PlayOptions {
   channel?: DialogueChannel;
 }
 
+export interface PlayLineOptions {
+  /** Channel to play on (default 'main'). */
+  channel?: DialogueChannel;
+  /** Lock Leah's input while the line plays (default false: a cutscene holds its own lock). */
+  lockInput?: boolean;
+}
+
 type Phase = 'loading' | 'next' | 'delay' | 'wait' | 'line' | 'done';
 
 /** One playing sequence. Everything about it lives here, so a new play() can never touch an old one. */
@@ -47,6 +54,12 @@ interface Run {
   /** This run disabled player input (sequence lockInput). */
   locked: boolean;
   resolve: (completed: boolean) => void;
+}
+
+/** Input lock owner of a lockInput run on `channel`. */
+const LOCK_OWNERS: Record<DialogueChannel, string> = { main: 'dialogue:main', phone: 'dialogue:phone' };
+function lockOwner(channel: DialogueChannel): string {
+  return LOCK_OWNERS[channel];
 }
 
 /** Seconds of silence held after a voiced line before the next one. */
@@ -73,8 +86,9 @@ const VOICE_TAIL = 0.25;
  * stop(channel) just that one.
  *
  * Input lock: a sequence with `"lockInput": true` disables Leah's movement
- * and look while it plays (input.setEnabled(false, false); restored when it
- * ends, is stopped or preempted, unless another locking run is still on).
+ * and look while it plays: an owner-keyed lock (input.lock("dialogue:<channel>"),
+ * released when it ends, is stopped or preempted). Locks held by others (a
+ * cutscene, a scene) are untouched, so a dialogue ending never frees Leah early.
  * `inputLocked` is true meanwhile, and InteractionSystem refuses examines.
  *
  * Per line:
@@ -89,6 +103,12 @@ const VOICE_TAIL = 0.25;
  *              on the voice bus, through the phone filter for delivery "phone"
  *              (or phone: true, or a phoneCall sequence)
  *   duration   voice length + a short tail, else line.duration, else a word-count formula
+ *
+ * Single lines: playLine(lineId, { channel }) plays ONE line of any sequence
+ * by its id (a cutscene timeline's "line" event), on the same channels and
+ * with the same preemption, voice, phone filter and subtitle as play(). The
+ * line plays at once: its `if`, `delay` and `waitFor` belong to its
+ * sequence and are ignored (the timeline does the timing).
  *
  * Not read yet (the schema and the validator know it, nothing plays it):
  * `line.choices` (Phase 5 adds a 'choice' phase that waits like 'wait' does
@@ -172,7 +192,46 @@ export class DialogueSystem implements System {
       console.warn(`[dialogue] unknown sequence "${sequenceId}"`);
       return Promise.resolve(false);
     }
-    const channel = opts.channel ?? DialogueSystem.channelFor(seq);
+    return this.start(sequenceId, seq, opts.channel ?? DialogueSystem.channelFor(seq));
+  }
+
+  /**
+   * Play one line by its id (from any sequence), preempting whatever plays
+   * on the channel (default 'main'). Resolves true when the line has been
+   * shown for its time, false if stopped or preempted (or unknown id).
+   * The run's id (currentOn, dialogue:sequenceEnd) is the line id.
+   */
+  playLine(lineId: string, opts: PlayLineOptions = {}): Promise<boolean> {
+    const seq = this.lineSequence(lineId, !!opts.lockInput);
+    if (!seq) {
+      console.warn(`[dialogue] unknown line "${lineId}"`);
+      return Promise.resolve(false);
+    }
+    return this.start(lineId, seq, opts.channel ?? 'main');
+  }
+
+  /** One-line sequences for playLine, built once per line id (and lock choice). */
+  private lineSeqs = new Map<string, DialogueSequence>();
+
+  private lineSequence(lineId: string, lockInput: boolean): DialogueSequence | null {
+    const key = lockInput ? `${lineId}#lock` : lineId;
+    const cached = this.lineSeqs.get(key);
+    if (cached) return cached;
+    for (const seq of Object.values(this.ctx.data.dialogue.sequences)) {
+      const line = seq.lines.find((l) => l.id === lineId);
+      if (!line) continue;
+      // the timeline does the timing: no condition, delay or wait; a phone call's line keeps the phone voice
+      const single: DialogueLine = { ...line, if: undefined, delay: undefined, waitFor: undefined };
+      if (seq.phoneCall && !single.delivery) single.phone = true;
+      const out: DialogueSequence = { scene: seq.scene, lockInput, lines: [single] };
+      this.lineSeqs.set(key, out);
+      return out;
+    }
+    return null;
+  }
+
+  private start(id: string, seq: DialogueSequence, channel: DialogueChannel): Promise<boolean> {
+    const sequenceId = id;
     this.stop(channel);
     const gen = ++this.gens[channel];
     let resolve!: (b: boolean) => void;
@@ -185,7 +244,7 @@ export class DialogueSystem implements System {
     }
     if (seq.lockInput) {
       run.locked = true;
-      this.ctx.input?.setEnabled(false, false);
+      this.ctx.input?.lock(lockOwner(channel));
     }
 
     // Load this sequence's voices first (usually none, or already cached).
@@ -356,7 +415,7 @@ export class DialogueSystem implements System {
     if (run.seq.phoneCall) this.ctx.hud.hidePhone();
     if (run.locked) {
       run.locked = false;
-      if (!this.inputLocked) this.ctx.input?.setEnabled(true, true);
+      this.ctx.input?.unlock(lockOwner(run.channel));
     }
     if (wasLine && run.line) this.ctx.events.emit('dialogue:lineEnd', { id: run.line.id });
     this.ctx.events.emit('dialogue:sequenceEnd', { id: run.id, completed });

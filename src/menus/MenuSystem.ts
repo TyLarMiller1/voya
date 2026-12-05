@@ -1,10 +1,10 @@
 import type { GameContext } from '../core/Game';
 import type { System } from '../core/types';
-import { BINDABLE_ACTIONS, RESERVED_KEYS, isBindableCode, type BindableAction } from '../core/Settings';
+import { BINDABLE_ACTIONS, PAD_ACTIONS, RESERVED_KEYS, isBindableButton, isBindableCode, type BindableAction, type PadAction } from '../core/Settings';
 import type { UiText } from '../data/schema';
 import { SETTING_ROWS, type SettingRow } from './settingRows';
 import { HoldRepeat } from './holdRepeat';
-import { fill, keyLabel } from '../ui/keyLabel';
+import { fill, keyLabel, padLabel } from '../ui/keyLabel';
 
 export { fill, keyLabel } from '../ui/keyLabel';
 
@@ -38,6 +38,11 @@ const PAD_RIGHT = 15;
 const PAD_DIRS = [PAD_UP, PAD_DOWN, PAD_LEFT, PAD_RIGHT] as const;
 
 export { SETTING_ROWS } from './settingRows';
+
+/** True for actions on a remappable pad button (movement is on the stick). */
+function isPadAction(a: string): a is PadAction {
+  return (PAD_ACTIONS as readonly string[]).includes(a);
+}
 
 /** Segments in a slider bar. */
 const BAR_SEGMENTS = 10;
@@ -84,14 +89,21 @@ interface CardOptions {
  * input.lastDevice (pad glyphs from ui.json strip[].pad once the pad was
  * used, keys again after a key press), live while the card is up. A held
  * d-pad or stick repeats after 0.4 s, then every 0.08 s (lists and sliders).
+ *
+ * The gamepad is polled from frame(), which Game.tick calls every frame in
+ * every state (the loop keeps running behind a card): there is one rAF chain
+ * in the game, and the poll allocates nothing per frame.
  */
 export class MenuSystem implements System {
   private ctx!: GameContext;
   private el!: HTMLElement;
   private clockTimer = 0;
-  private padRaf = 0;
   private gen = 0;
+  /** Buttons held this poll and last poll (two sets swapped each poll: no allocation per frame). */
+  private padNow = new Set<number>();
   private padPrev = new Set<number>();
+  /** The open card's gamepad poll; Game.tick calls frame() -> this once per frame (one rAF chain). */
+  private padPoll: (() => void) | null = null;
   private repeat = new Map<number, HoldRepeat>(PAD_DIRS.map((b) => [b, new HoldRepeat()]));
   /** Directions held when the card opened: they act only after being released once. */
   private padBlocked = new Set<number>();
@@ -101,6 +113,10 @@ export class MenuSystem implements System {
   private kind: CardKind | null = null;
   /** Action waiting for a key on the CONTROLS card, with its cancel/finish hook. */
   private capture: { action: BindableAction; stop: () => void } | null = null;
+  /** Pad action waiting for a button on the CONTROLS card (polled in the card's gamepad poll). */
+  private padCapture: { action: PadAction; row: HTMLButtonElement; stop: () => void } | null = null;
+  /** The click being handled came from gamepad A (the CONTROLS card then remaps the button, not the key). */
+  private padClick = false;
 
   init(ctx: GameContext): void {
     this.ctx = ctx;
@@ -129,6 +145,11 @@ export class MenuSystem implements System {
   /** The action waiting for a key on the CONTROLS card, or null. */
   get capturing(): BindableAction | null {
     return this.capture?.action ?? null;
+  }
+
+  /** The pad action waiting for a button on the CONTROLS card, or null. */
+  get capturingPad(): PadAction | null {
+    return this.padCapture?.action ?? null;
   }
 
   showStart(opts: StartOptions): void {
@@ -253,18 +274,19 @@ export class MenuSystem implements System {
 
   /**
    * CONTROLS: one row per rebindable action, with its key and its gamepad
-   * button (for the pad layout chosen in SETTINGS). Enter / click / A on a
-   * row waits for a key ("PRESS A KEY"); Esc or B cancels. A key that another
-   * action had is swapped: that action takes the old key, and the status
-   * line says so. DEFAULT KEYS restores all of them.
+   * button (movement on the stick of the pad layout chosen in SETTINGS).
+   * Keys: Enter / a click on a row waits for a key ("PRESS A KEY"); Esc or B
+   * cancels. Pad buttons: A on a row, or a click on its PAD cell, waits for
+   * a button ("PRESS A BUTTON"); Start or Esc cancels. Either way a key or
+   * button another action had is swapped (that action takes the old one) and
+   * the status line says so. DEFAULTS restores keys and buttons.
    */
   showControls(onBack: () => void): void {
     const ui = this.ui.controls;
     const names = this.ui.actions;
-    const sticks = ui.sticks[this.ctx.settings.get('padLayout')] ?? ui.sticks.standard;
     const rows = BINDABLE_ACTIONS.map(
       (a, i) =>
-        `<button type="button" class="opt bind" data-bind="${a}"${i === 0 ? ' data-default' : ''}><span class="ol">${esc(names[a])}</span><span class="ov"><span class="val key"></span><span class="pad">${esc(fill(ui.pad[a], sticks))}</span></span></button>`,
+        `<button type="button" class="opt bind" data-bind="${a}"${i === 0 ? ' data-default' : ''}><span class="ol">${esc(names[a])}</span><span class="ov"><span class="val key"></span><span class="pad${isPadAction(a) ? ' btn' : ''}"></span></span></button>`,
     ).join('');
     const layoutName = this.ui.settings.values.padLayout?.[this.ctx.settings.get('padLayout')] ?? this.ctx.settings.get('padLayout');
     this.open(
@@ -289,33 +311,49 @@ export class MenuSystem implements System {
         if (action === 'back') onBack();
         else if (action === 'reset') {
           this.ctx.settings.resetBindings();
+          this.ctx.settings.resetPadBindings();
           this.refreshBindings();
         }
       },
       { padKeys: [PAD_A], onBack },
     );
-    this.extraPad = (pressed) => pressed(PAD_START) && !this.capture && onBack();
+    this.extraPad = (pressed) => pressed(PAD_START) && !this.capture && !this.padCapture && onBack();
     this.refreshBindings();
     for (const b of this.el.querySelectorAll<HTMLButtonElement>('button.bind')) {
       b.addEventListener('click', (e) => {
         e.stopPropagation();
         const action = b.dataset.bind as BindableAction;
+        const fromPad = this.padClick;
+        this.padClick = false;
+        // gamepad A on the row, or a click on its PAD cell: the pad button
+        const padCell = fromPad || !!(e.target as HTMLElement | null)?.closest?.('.pad');
+        if (padCell) {
+          if (this.padCapture?.action === action) this.padCapture.stop();
+          else if (isPadAction(action)) this.beginPadCapture(action, b);
+          else this.refreshBindings(fill(ui.padStick, { action: names[action] }));
+          return;
+        }
         if (this.capture?.action === action) this.capture.stop();
         else this.beginCapture(action, b);
       });
     }
   }
 
+  /** Once per frame from Game.tick (any state): polls the gamepad for the open card. */
+  frame(): void {
+    this.padPoll?.();
+  }
+
   hide(): void {
     this.capture?.stop();
+    this.padCapture?.stop();
     this.el.classList.remove('show');
     this.el.innerHTML = '';
     this.kind = null;
     this.gen++;
     this.extraPad = null;
     clearInterval(this.clockTimer);
-    cancelAnimationFrame(this.padRaf);
-    this.padRaf = 0;
+    this.padPoll = null;
     if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler);
     this.keyHandler = null;
   }
@@ -368,27 +406,34 @@ export class MenuSystem implements System {
 
   // ------------------------------------------------------------ controls rows
 
-  /** Key names on every CONTROLS row, conflicts marked, status line updated. */
+  /** Key and pad names on every CONTROLS row, conflicts marked, status line updated. */
   private refreshBindings(message?: string): void {
     const s = this.ctx.settings;
     const ui = this.ui.controls;
     const names = this.ui.actions;
     const conflicts = s.conflicts();
+    const sticks = ui.sticks[s.get('padLayout')] ?? ui.sticks.standard;
+    const buttons = s.padButtons();
     for (const b of this.el.querySelectorAll<HTMLButtonElement>('button.bind')) {
       const a = b.dataset.bind as BindableAction;
       const val = b.querySelector('.val') as HTMLElement;
+      const pad = b.querySelector('.pad') as HTMLElement;
       const waiting = this.capture?.action === a;
+      const waitingPad = this.padCapture?.action === a;
       b.classList.toggle('waiting', waiting);
+      b.classList.toggle('waiting-pad', waitingPad);
       b.classList.toggle('conflict', conflicts.has(a));
       const code = s.binding(a);
       // Tab always shows the objective too (a fixed key): say so beside a rebound key
       val.textContent = waiting ? ui.pressKey : keyLabel(code) + (a === 'objective' && code !== 'Tab' ? ui.tabToo : '');
+      pad.textContent = waitingPad ? ui.pressButton : isPadAction(a) ? padLabel(ui, buttons[a]) : fill(ui.pad[a as keyof typeof ui.pad], sticks);
     }
     const status = this.el.querySelector('.status');
     if (!status) return;
     let bad = false;
     if (message !== undefined) status.textContent = message;
     else if (this.capture) status.textContent = fill(ui.waiting, { action: names[this.capture.action] });
+    else if (this.padCapture) status.textContent = fill(ui.padWaiting, { action: names[this.padCapture.action] });
     else if (conflicts.size) {
       // only possible with keys stored before swapping existed: name it until the player fixes it
       const first = [...conflicts][0];
@@ -399,9 +444,62 @@ export class MenuSystem implements System {
     status.classList.toggle('bad', bad);
   }
 
+  /**
+   * Wait for the next pad button for `action` (polled by the card's gamepad
+   * poll: pollPadCapture). Start or Esc cancels; Start, the d-pad and Home
+   * are refused; a button another action had is swapped.
+   */
+  private beginPadCapture(action: PadAction, row: HTMLButtonElement): void {
+    this.capture?.stop();
+    this.padCapture?.stop();
+    const gen = this.gen;
+    const onKey = (e: KeyboardEvent) => {
+      // a key while waiting for a button: Esc cancels, nothing else reaches the card or Input
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.code === 'Escape' && !e.repeat) {
+        stop();
+        this.refreshBindings(this.ui.controls.cancelled);
+      }
+    };
+    const stop = () => {
+      window.removeEventListener('keydown', onKey, true);
+      if (this.padCapture?.stop === stop) this.padCapture = null;
+      if (gen === this.gen) this.refreshBindings();
+    };
+    window.addEventListener('keydown', onKey, true);
+    this.padCapture = { action, row, stop };
+    this.refreshBindings();
+  }
+
+  /** One poll of a pad capture: the first button pressed this poll binds (or cancels / is refused). No allocation. */
+  private pollPadCapture(): void {
+    const cap = this.padCapture;
+    if (!cap) return;
+    const ui = this.ui.controls;
+    for (let b = 0; b < 17; b++) {
+      if (!this.padPressed(b)) continue;
+      if (b === PAD_START) {
+        cap.stop();
+        this.refreshBindings(ui.cancelled);
+        return;
+      }
+      if (!isBindableButton(b)) {
+        this.refreshBindings(fill(ui.padReserved, { button: padLabel(ui, b) }));
+        return;
+      }
+      cap.stop();
+      const r = this.ctx.settings.bindPadSwap(cap.action, b);
+      this.refreshBindings(r.swapped ? fill(ui.padSwapped, { button: padLabel(ui, b), other: this.ui.actions[r.swapped], old: padLabel(ui, r.oldButton) }) : undefined);
+      cap.row.focus({ preventScroll: true });
+      return;
+    }
+  }
+
   /** Wait for the next key for `action`. Esc (or gamepad B) cancels; reserved keys are refused; a taken key is swapped. */
   private beginCapture(action: BindableAction, row: HTMLButtonElement): void {
     this.capture?.stop();
+    this.padCapture?.stop();
     const gen = this.gen;
     const ui = this.ui.controls;
     const onKey = (e: KeyboardEvent) => {
@@ -470,9 +568,12 @@ export class MenuSystem implements System {
     const pad = this.ctx.input.lastDevice === 'gamepad';
     this.stripDevice = pad ? 'gamepad' : 'kbm';
     const sticks = this.ui.controls.sticks[s.get('padLayout')] ?? this.ui.controls.sticks.standard;
+    const buttons = s.padButtons();
     const items = this.ui.strip.map((c) => {
       let k: string;
-      if (pad) k = fill(c.pad, sticks);
+      const first = c.actions?.[0];
+      // {button}: the button the player has that action on (remappable)
+      if (pad) k = fill(c.pad, { ...sticks, button: first && isPadAction(first) ? padLabel(this.ui.controls, buttons[first]) : '' });
       else if (c.actions) {
         const labels = c.actions.map((a) => keyLabel(s.binding(a)));
         k = labels.every((l) => l.length === 1) ? labels.join('') : labels.join('/');
@@ -568,7 +669,7 @@ export class MenuSystem implements System {
     // the cursor follows the mouse, as on a console menu (not while a rebind waits for its key)
     for (const b of this.el.querySelectorAll<HTMLButtonElement>('button'))
       b.addEventListener('mouseenter', () => {
-        if (!this.capture) b.focus({ preventScroll: true });
+        if (!this.capture && !this.padCapture) b.focus({ preventScroll: true });
       });
     if (opts.clickAnywhere) this.el.querySelector('.screen')!.addEventListener('click', () => act(defaultAction));
     const first = (opts.focus && this.el.querySelector(`[data-action="${opts.focus}"]`)) || this.el.querySelector('[data-default]');
@@ -585,7 +686,7 @@ export class MenuSystem implements System {
 
     // keyboard: arrows move the highlight / change a value, Enter/Space click (native), Esc backs out
     this.keyHandler = (e: KeyboardEvent) => {
-      if (gen !== this.gen || this.capture) return;
+      if (gen !== this.gen || this.capture || this.padCapture) return;
       this.ctx.input.lastDevice = 'kbm';
       this.refreshDevice();
       if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
@@ -607,36 +708,39 @@ export class MenuSystem implements System {
     };
     window.addEventListener('keydown', this.keyHandler);
 
-    // gamepad: the game loop does not update systems while a card is up, so poll here
-    this.padPrev = this.padButtons();
-    // a direction already held as the card opens (the press that opened it) waits for its release
-    this.padBlocked = new Set(PAD_DIRS.filter((b) => this.padPrev.has(b)));
+    // gamepad: polled from frame() (Game.tick), not a loop of its own
+    // buttons held as the card opens (the press that opened it) are the first poll's "last poll":
+    // the poll swaps padNow into padPrev, so they are read into padNow here
+    this.readPad(this.padNow);
+    this.padPrev.clear();
+    // a direction already held as the card opens waits for its release
+    this.padBlocked.clear();
+    for (const b of PAD_DIRS) if (this.padNow.has(b)) this.padBlocked.add(b);
     for (const r of this.repeat.values()) r.reset();
-    const poll = () => {
+    this.padPoll = () => {
       if (gen !== this.gen) return;
-      const now = this.padButtons();
-      // compare with the buttons held last poll: capture them before moving on
+      // swap: last poll's buttons become prev, then read this poll's into the other set
       const prev = this.padPrev;
-      const pressed = (b: number) => now.has(b) && !prev.has(b);
-      this.padPrev = now;
+      this.padPrev = this.padNow;
+      this.padNow = prev;
+      this.readPad(this.padNow);
+      const now = this.padNow;
       if (now.size) this.ctx.input.lastDevice = 'gamepad';
       this.refreshDevice();
+      // pad button capture on the CONTROLS card: the next button press binds
+      if (this.padCapture) {
+        this.pollPadCapture();
+        return;
+      }
       // held directions: a press, then auto-repeat (HoldRepeat)
       const t = performance.now();
-      const fire = (b: number): boolean => {
-        if (this.padBlocked.has(b)) {
-          if (!now.has(b)) this.padBlocked.delete(b);
-          return false;
-        }
-        return this.repeat.get(b)!.update(now.has(b) && !this.capture, t);
-      };
-      const up = fire(PAD_UP);
-      const down = fire(PAD_DOWN);
-      const left = fire(PAD_LEFT);
-      const right = fire(PAD_RIGHT);
+      const up = this.fireDir(PAD_UP, t);
+      const down = this.fireDir(PAD_DOWN, t);
+      const left = this.fireDir(PAD_LEFT, t);
+      const right = this.fireDir(PAD_RIGHT, t);
       if (this.capture) {
         // waiting for a keyboard key: B cancels, nothing else moves
-        if (pressed(PAD_B)) {
+        if (this.padPressed(PAD_B)) {
           this.capture.stop();
           this.refreshBindings(this.ui.controls.cancelled);
         }
@@ -647,23 +751,41 @@ export class MenuSystem implements System {
           const i = focusedRow();
           if (i >= 0) this.adjust(i, right ? 1 : -1);
         }
-        if (pressed(PAD_B) && opts.onBack) back();
-        else if (padKeys.some(pressed)) {
+        if (this.padPressed(PAD_B) && opts.onBack) back();
+        else if (padKeys.some(this.padPressed)) {
           const f = document.activeElement;
-          if (f instanceof HTMLButtonElement && this.el.contains(f)) f.click();
-          else act(defaultAction);
-        } else if (gen === this.gen) this.extraPad?.(pressed);
+          if (f instanceof HTMLButtonElement && this.el.contains(f)) {
+            this.padClick = true;
+            f.click();
+            this.padClick = false;
+          } else act(defaultAction);
+        } else if (gen === this.gen) this.extraPad?.(this.padPressed);
       }
-      if (gen === this.gen) this.padRaf = requestAnimationFrame(poll);
     };
-    this.padRaf = requestAnimationFrame(poll);
   }
 
-  private padButtons(): Set<number> {
-    const out = new Set<number>();
-    for (const pad of navigator.getGamepads?.() ?? []) {
+  /** Pressed this poll (held now, not last poll). Bound once: passed around without allocating. */
+  private padPressed = (b: number): boolean => this.padNow.has(b) && !this.padPrev.has(b);
+
+  /** A held direction: a press, then auto-repeat. A direction held as the card opened acts only after its release. */
+  private fireDir(b: number, t: number): boolean {
+    const now = this.padNow;
+    if (this.padBlocked.has(b)) {
+      if (!now.has(b)) this.padBlocked.delete(b);
+      return false;
+    }
+    return this.repeat.get(b)!.update(now.has(b) && !this.capture, t);
+  }
+
+  /** Buttons held on every pad (left stick as d-pad) into `out` (cleared first). */
+  private readPad(out: Set<number>): void {
+    out.clear();
+    const pads = navigator.getGamepads?.() ?? [];
+    for (let p = 0; p < pads.length; p++) {
+      const pad = pads[p];
       if (!pad) continue;
-      pad.buttons.forEach((b, i) => b.pressed && out.add(i));
+      const buttons = pad.buttons;
+      for (let i = 0; i < buttons.length; i++) if (buttons[i].pressed) out.add(i);
       const x = pad.axes[0] ?? 0;
       const y = pad.axes[1] ?? 0;
       if (y > 0.6) out.add(PAD_DOWN);
@@ -671,7 +793,6 @@ export class MenuSystem implements System {
       if (x > 0.6) out.add(PAD_RIGHT);
       if (x < -0.6) out.add(PAD_LEFT);
     }
-    return out;
   }
 
   private moveFocus(dir: number): void {

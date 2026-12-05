@@ -46,10 +46,12 @@ export interface GameFlow {
   /**
    * Back to the title card from anywhere (pause card QUIT TO TITLE, the end
    * screen's Main menu): stops dialogue and the phone, closes any card,
-   * releases the mouse, fades to the title backdrop (scenes.json
-   * startScene) and shows the title (CONTINUE / NEW GAME with a save).
-   * The save is untouched: CONTINUE resumes at the start of the scene it
-   * was written in. Resolves once the title card is up.
+   * releases the mouse, cancels any scene change still on its way (a door
+   * walked through a moment earlier never loads or saves), fades to the
+   * title backdrop (scenes.json titleBackdrop, else startScene) and shows
+   * the title (PRESS START, or CONTINUE / NEW GAME with a save). The save
+   * is untouched: CONTINUE resumes where it was written. Resolves once the
+   * title card is up.
    */
   toTitle(): Promise<void>;
   /**
@@ -105,8 +107,8 @@ export interface GameContext {
  * Frame order (tick): input.poll -> pause check -> [playing/cutscene, scene
  * up and no scene change pending: scene, player, systems] -> scenes.flush
  * (a scene change requested this frame starts here, never mid-update) ->
- * [not paused: hud timers, fade] -> audio -> render(activeCamera) -> debug
- * -> input.endFrame. Nothing that tells time advances while paused.
+ * [not paused: hud timers, fade] -> audio -> menus.frame (a card's gamepad
+ * poll) -> render(activeCamera) -> debug -> input.endFrame. Nothing that tells time advances while paused.
  *
  * Pause, hidden tab and WebGL context loss go through PauseController.
  */
@@ -231,11 +233,13 @@ export class Game {
       if (key === 'reduceFlashing') hud.applyAccessibility();
       if (key === 'subtitleBackground') hud.applySubtitleBackground();
     });
-    // a scene never leaves its screen static, its compact caption band or its objective line behind in the next one
+    // A scene never leaves its compact caption band or prompt behind in the next one. Its post
+    // state (static, grade, ...) is reset by SceneManager.resetSceneState (renderer.resetPost);
+    // the player's PS1 strength and brightness are re-applied here, whatever touched them.
     events.on('scene:exit', () => {
-      renderer.clearStatic();
       hud.setCaptionLow(false);
       hud.setPrompt(null);
+      applyVisual();
     });
 
     // Losing the pointer (Esc, alt-tab) pauses, in play and in cutscenes alike.
@@ -287,19 +291,23 @@ export class Game {
     ctx.setState('menu');
     this.loop.start();
 
-    // The title card's backdrop: ?scene=<id>, else the start scene. An unknown
-    // id or one without a scene file yet (e.g. ?scene=p1 before Phase 3) falls
-    // back to the start scene. Never an auto-save: opening the page must not
+    // Behind the title card: ?scene=<id> (a dev jump: PRESS START plays it
+    // where it is), else under ?autostart the start scene (tests), else the
+    // title backdrop (scenes.json titleBackdrop, else startScene), loaded as
+    // a backdrop: PRESS START then starts a new game. An unknown id or one
+    // without a scene file yet (e.g. ?scene=p1 before Phase 3) falls back to
+    // the start scene. Never an auto-save: opening the page must not
     // overwrite the player's save.
     const params = new URLSearchParams(location.search);
     const start = ctx.data.scenes.startScene;
-    let first = params.get('scene') ?? start;
+    const jump = params.get('scene');
+    let first = jump ?? (this.autostart ? start : this.backdropId());
     if (!sceneLoader(ctx.data.scenes, first)) {
       const why = ctx.data.scenes.scenes[first] ? 'has no scene file yet' : 'is not in scenes.json';
-      console.warn(`[game] ?scene=${first} ${why}; starting in "${start}"`);
+      console.warn(`[game] ${jump ? `?scene=${first}` : `"${first}"`} ${why}; starting in "${start}"`);
       first = start;
     }
-    await ctx.scenes.goTo(first);
+    await ctx.scenes.goTo(first, { backdrop: !jump && !this.autostart });
     // The first scene is up: LOADING… gives way to the title card.
     if (this.boot) this.boot.hidden = true;
 
@@ -316,20 +324,32 @@ export class Game {
     const save = ctx.save.load();
     ctx.menus.showStart({
       hasSave: !!save,
-      // PRESS START plays the scene behind the title (the test room in Phase 1)
-      onStart: () => this.begin(),
+      // PRESS START starts the game (the first scene of the demo; the start scene until one
+      // has a file). Only a ?scene= dev jump, which is not a backdrop, is played where it is.
+      onStart: () => (ctx.scenes.entry?.backdrop === false ? this.begin() : this.begin(() => this.newGame())),
       onContinue: () => this.begin(() => ctx.save.restore(save)),
       onNewGame: () => this.begin(() => this.newGame()),
     });
   }
 
-  /** Forget the save and the flags; go to the first scene of the demo that exists (the start scene until then). */
+  /** The title backdrop scene: scenes.json titleBackdrop if it has a file, else startScene. */
+  private backdropId(): string {
+    const s = this.ctx.data.scenes;
+    return s.titleBackdrop && this.ctx.scenes.has(s.titleBackdrop) ? s.titleBackdrop : s.startScene;
+  }
+
+  /** First scene of the demo: the first of scenes.json "order" that has a file, else startScene. */
+  firstSceneId(): string {
+    const ctx = this.ctx;
+    return ctx.data.scenes.order.find((id) => ctx.scenes.has(id)) ?? ctx.data.scenes.startScene;
+  }
+
+  /** Forget the save and the flags; go to the first scene of the demo (a fresh entry, never the backdrop). */
   private async newGame(): Promise<void> {
     const ctx = this.ctx;
     ctx.save.clear();
     ctx.flags.clear();
-    const first = ctx.data.scenes.order.find((id) => ctx.scenes.has(id)) ?? ctx.data.scenes.startScene;
-    await ctx.scenes.goTo(first, { autosave: true });
+    await ctx.scenes.goTo(this.firstSceneId(), { autosave: true });
   }
 
   /** In flight: a second QUIT TO TITLE while the first is fading is ignored. */
@@ -347,8 +367,10 @@ export class Game {
       ctx.hud.setPrompt(null);
       // out of play: no pause card, audio released, mouse free; state 'menu' (nothing updates)
       this.pause.toMenu();
+      // a change still on its way (a door walked through, a load in flight) never enters or saves
+      ctx.scenes.cancel();
       try {
-        await ctx.scenes.goTo(ctx.data.scenes.startScene);
+        await ctx.scenes.goTo(this.backdropId(), { backdrop: true });
       } catch (e) {
         console.error('[game] could not load the title backdrop:', e);
       }
@@ -406,6 +428,9 @@ export class Game {
       ctx.fade.update(dt);
     }
     ctx.audio.update(dt, ctx);
+
+    // menu cards poll the gamepad here (the loop runs in every state: one rAF chain)
+    ctx.menus.frame();
 
     const scene = ctx.scenes.current;
     if (scene && !ctx.renderer.contextLost) ctx.renderer.render(scene.scene, ctx.activeCamera, time);
