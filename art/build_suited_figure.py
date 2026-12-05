@@ -8,9 +8,10 @@ distortion suit: a boxy CRT housing strapped high on the chest (bezel top just u
 the collar) and a smaller one between the shoulder blades, both screens of TV static.
 Shoulder straps with buckles, a cinch strap round the torso, side straps holding the
 box in, a battery pack on the right hip with its lead running up to the box. The head
-is a dark nylon stocking pulled tight over the face (brow, nose and cheekbones press
-through, no eyes), gathered in a small knot at the crown; a soft standing collar
-reaches the jaw. Arms a hand too long, held off the coat.
+is a dark nylon stocking pulled flat and taut over the face (nothing presses through:
+no nose, brow or chin, no eyes; faceless at any distance), gathered in a small knot at
+the crown; a soft standing collar reaches the jaw. Arms a hand too long, held off the
+coat. A long near-black wool coat to mid-calf, trousers breaking over heavy work boots.
 
 Writes (paths from the repository root):
   art/source/SK_SuitedFigure.blend
@@ -51,6 +52,7 @@ R_STRAP = (192, 0, 256, 64)
 R_METAL = (192, 64, 256, 96)
 R_BATTERY = (192, 96, 256, 128)
 R_CAP = (0, 192, 32, 224)  # plain dark: caps, hem inside
+R_SOLE = (32, 192, 64, 200)
 R_SCREEN = (0, 0, 256, 256)
 
 # ---------------------------------------------------------------------------
@@ -123,7 +125,7 @@ def build_body(b):
         (0.900, 0.188, 0.114, 0.116, 2.2),
         (0.700, 0.204, 0.124, 0.127, 2.2),
         (0.530, 0.219, 0.133, 0.137, 2.2),
-        (0.475, 0.224, 0.137, 0.140, 2.2),
+        (0.420, 0.227, 0.139, 0.142, 2.2),  # the hem covers the knee: only calf and boot show
     ]
 
     def coat_mod(z):
@@ -167,30 +169,6 @@ def build_body(b):
     # --- neck and stocking head: 12 sides, one column dead centre on the face ---
     HY = -0.018  # the skull sits a little forward of the neck
 
-    def face_mod(z):
-        def m(j, t, x, y):
-            if 1.735 < z < 1.76:  # nose: the tip presses the nylon out, the nostrils flatten it
-                if j == 6:
-                    y += 0.012
-                elif j in (5, 7):
-                    y += 0.002
-            if 1.76 < z < 1.785:  # eyes: sockets under the cloth, the bridge between
-                if j in (5, 7):
-                    y -= 0.011
-                    x *= 0.98
-                elif j == 6:
-                    y += 0.003
-            if 1.785 < z < 1.80:  # brow ridge
-                if j in (5, 7):
-                    y += 0.002
-            if 1.70 < z < 1.72 and j == 6:  # lips flattened under the nylon
-                y -= 0.003
-            if 1.74 < z < 1.76 and j in (4, 8):  # cheekbones
-                y += 0.004
-                x *= 1.03
-            return x, y
-        return m
-
     neck_w = lambda p: {'neck_01': 1.0}
     jaw_w = lambda p: {'neck_01': 0.4, 'head': 0.6}
     head_w = lambda p: {'head': 1.0}
@@ -208,7 +186,14 @@ def build_body(b):
         (1.860, HY, 0.062, 0.064, 0.086, head_w),
         (1.884, HY + 0.008, 0.038, 0.034, 0.058, head_w),
     ]
-    b.loft([Ring((0, y, z), prof(12, rx, rf, rb, 2.0, face_mod(z)), w) for z, y, rx, rf, rb, w in head],
+    # the face is a flat, taut plane of cloth: no nose, brow, cheekbones or chin press
+    # through (the chest screen lights it from below; relief there read as a skull)
+    def flat(z):
+        sq = 2.0 if z < 1.69 else 2.7
+        def m(j, t, x, y):
+            return x, (y if y < 0 else y * 0.92)
+        return sq, m
+    b.loft([Ring((0, y, z), prof(12, rx, rf, rb, flat(z)[0], flat(z)[1]), w) for z, y, rx, rf, rb, w in head],
            R_HEAD, cap_end=True, cap_point=Vector((0, HY + 0.022, 1.897)), v_range=(0.0, 0.86), cap_rect=(0, 182, 64, 192))
     # the knot: the stocking's slack gathered and tied off at the crown, a squat
     # puckered bunch (ten irregular folds, wider than tall) with the cut end
@@ -293,35 +278,27 @@ def build_body(b):
         tr.append(Ring(c, prof(5, r, r, r, 2.0), hw, a, bb))
     b.loft(tr, (64, 128, 72, 140), cap_end=True)
 
-    # --- left leg and shoe (mirrored) ---
+    # --- left leg and boot (mirrored): trousers with a knee and a calf's mass behind,
+    # breaking over a heavy work boot (sole, heel block, toe box, a shaft round the
+    # ankle): a body standing in them, not two posts ---
     leg = [
         ((0.092, 0.000, 0.640), 0.066, 0.066, 0.070, {'thigh_l': 1.0}),
-        ((0.095, -0.004, 0.520), 0.058, 0.060, 0.062, {'thigh_l': 0.5, 'calf_l': 0.5}),
-        ((0.097, 0.002, 0.380), 0.054, 0.052, 0.063, {'calf_l': 1.0}),
-        ((0.099, 0.008, 0.210), 0.043, 0.043, 0.046, {'calf_l': 1.0}),
-        ((0.100, 0.010, 0.120), 0.044, 0.049, 0.047, {'calf_l': 0.5, 'foot_l': 0.5}),
-        ((0.100, 0.010, 0.100), 0.040, 0.046, 0.044, {'calf_l': 0.5, 'foot_l': 0.5}),
+        ((0.095, -0.004, 0.520), 0.057, 0.059, 0.060, {'thigh_l': 0.5, 'calf_l': 0.5}),
+        ((0.096, -0.002, 0.440), 0.057, 0.054, 0.067, {'calf_l': 1.0}),
+        ((0.097, 0.003, 0.360), 0.057, 0.051, 0.071, {'calf_l': 1.0}),
+        ((0.099, 0.008, 0.270), 0.049, 0.046, 0.058, {'calf_l': 1.0}),
+        ((0.100, 0.010, 0.195), 0.043, 0.043, 0.046, {'calf_l': 1.0}),
+        ((0.100, 0.011, 0.140), 0.048, 0.052, 0.051, {'calf_l': 0.6, 'foot_l': 0.4}),
+        ((0.100, 0.011, 0.147), 0.040, 0.043, 0.042, {'calf_l': 0.6, 'foot_l': 0.4}),
     ]
-    b.loft([Ring(c, prof(8, ra, rf, rb, 2.0), w) for c, ra, rf, rb, w in leg], R_TROUSER, v_range=(1.0, 0.0))
-    splay = math.radians(7)
-
-    def shoe_ring(yf, w, h, weights):
-        # around the shoe: sole edge, welt, up the side, over the top
-        pts = [(-w, 0.0), (w, 0.0), (w * 1.02, h * 0.22), (w * 0.9, h * 0.7), (w * 0.45, h), (-w * 0.45, h), (-w * 0.9, h * 0.7), (-w * 1.02, h * 0.22)]
-        c = Vector((0.100 + yf * math.sin(splay), 0.010 - yf * math.cos(splay), 0.0))
-        d = Vector((math.sin(splay), -math.cos(splay), 0))
-        a = UP.cross(d).normalized()
-        return Ring(c, [(p[0], p[1]) for p in pts], weights, a, UP)
-    fw = {'foot_l': 1.0}
-    shoe = [
-        shoe_ring(-0.072, 0.036, 0.070, fw),
-        shoe_ring(-0.050, 0.043, 0.094, fw),
-        shoe_ring(0.020, 0.048, 0.090, fw),
-        shoe_ring(0.085, 0.050, 0.062, {'foot_l': 0.6, 'ball_l': 0.4}),
-        shoe_ring(0.150, 0.048, 0.048, {'ball_l': 1.0}),
-        shoe_ring(0.188, 0.036, 0.034, {'ball_l': 1.0}),
-    ]
-    b.loft(shoe, R_SHOE, cap_start=True, cap_end=True, smooth=True, cap_rect=(64, 160, 72, 168))
+    b.loft([Ring(c, prof(10, ra, rf, rb, 2.0), w) for c, ra, rf, rb, w in leg], R_TROUSER, v_range=(1.0, 0.0))
+    ck.boot(b, (0.100, 0.012), 7,
+            upper=[(-0.074, 0.032, 0.080), (-0.054, 0.040, 0.098), (0.000, 0.043, 0.092), (0.060, 0.046, 0.066), (0.105, 0.046, 0.052), (0.145, 0.040, 0.042), (0.172, 0.027, 0.031)],
+            shaft=[(0.040, 0.043, 0.050, 0.048), (0.080, 0.039, 0.042, 0.042), (0.120, 0.041, 0.044, 0.045), (0.165, 0.044, 0.047, 0.047)],
+            uv_upper=(64, 160, 96, 184), uv_shaft=(64, 184, 96, 192), uv_sole=R_SOLE, uv_cap=(64, 160, 72, 168),
+            w_foot={'foot_l': 1.0}, w_ball={'ball_l': 1.0},
+            w_shaft=lambda z: {'foot_l': 0.7, 'calf_l': 0.3} if z < 0.1 else {'calf_l': 0.6, 'foot_l': 0.4},
+            sole=0.018, heel=0.030, ball_from=0.07)
     b.mirror_from(*m0)
 
 
@@ -444,7 +421,7 @@ def build_rig(b):
 def paint(path):
     P = ck.Painter(256, seed=7)
     # coat: near-black wool, cold; hem darker and dirtier; seams; the front opening
-    P.fill(R_COAT, '#24252a')
+    P.fill(R_COAT, '#16171a')
     P.noise(R_COAT, 9, 0.10)
     P.noise(R_COAT, 3, 0.10)
     P.speckle(R_COAT, 0.18, 0.22)
@@ -477,7 +454,7 @@ def paint(path):
     P.blob(R_COAT, 70, 40, 9, 12, 0.85, soft=0.8)
 
     # sleeves: same wool; cuffs frayed and shiny; elbow creases
-    P.fill(R_SLEEVE, '#24252a')
+    P.fill(R_SLEEVE, '#16171a')
     P.noise(R_SLEEVE, 7, 0.10)
     P.speckle(R_SLEEVE, 0.18, 0.22)
     P.vstreaks(R_SLEEVE, 0.18, width=2, density=0.5, taper=False)
@@ -490,16 +467,16 @@ def paint(path):
     P.vline(R_SLEEVE, 0, 0.6)  # inseam
 
     # collar: the same wool, a felt undercollar, the rim worn
-    P.fill(R_COLLAR, '#222327')
+    P.fill(R_COLLAR, '#151619')
     P.noise(R_COLLAR, 5, 0.1)
     P.speckle(R_COLLAR, 0.2, 0.2)
     P.rect_mul(R_COLLAR, 0, 18, 64, 21, 1.35)  # the rim catches the tube
     P.rect_mul(R_COLLAR, 0, 21, 64, 32, 0.7)   # inside, darker
 
-    # head: the stocking. Darkest value on the figure. Knit wales, a seam down the front
+    # head: the stocking, pulled flat over the face. Darkest value on the figure. Knit wales, a seam down the front
     # and back, the nylon stretched (a touch lighter, thinner) over brow, nose bridge and
     # cheekbones; pulled lines gathering up to the knot. No eyes, no band.
-    P.fill(R_HEAD, '#18191c')
+    P.fill(R_HEAD, '#111215')
     hr = P.region(R_HEAD)
     Hh, Wh = hr.shape[:2]
     for x in range(Wh):
@@ -514,28 +491,13 @@ def paint(path):
     # v of the head rows (loft v 0..0.86 over z 1.55..1.884, by arc length): eye ~0.52, brow ~0.6, nose ~0.45
     def vy(v):
         return int(v * Hh)
-    # nylon stretched thin over the high points goes grey (the face under it shows
-    # through): a hard-edged brow bar, the bridge and tip of the nose, cheekbones,
-    # the point of the chin. Under-lit by the chest screen these are what read.
+    # no face shows through: the front is plain knit, only a faint drag of the cloth
+    # up toward the knot at the temples (kept off the face's front)
     for sx in (-1, 1):
-        P.blob(R_HEAD, fx + sx * 5, vy(0.60), 4.2, 1.4, 1.8, soft=0.5)
-    P.blob(R_HEAD, fx, vy(0.47), 1.1, 4.5, 1.7, soft=0.5)
-    P.blob(R_HEAD, fx, vy(0.40), 2.2, 1.6, 2.4, soft=0.3)
-    P.blob(R_HEAD, fx, vy(0.205), 4.0, 2.0, 1.8, soft=0.4)
-    for sx in (-1, 1):
-        P.blob(R_HEAD, fx + sx * 8, vy(0.445), 3.5, 1.6, 2.0, soft=0.35)
-        # eye sockets: the cloth sinks into them, dark hollows (shape only, no holes)
-        P.blob(R_HEAD, fx + sx * 5, vy(0.53), 3.2, 1.8, 0.5, soft=0.5)
-        # hollow of the cheek under the bone, the mouth a flat dark seam
-        P.blob(R_HEAD, fx + sx * 7, vy(0.36), 2.5, 2.0, 0.7, soft=0.6)
-        # pull lines: the nylon dragged from the cheekbones and temples up and back
-        # to the knot, pale ridges with dark folds beside them
-        for k in range(7):
-            x = fx + sx * (9 + k)
-            y = vy(0.50) + k * 3
-            P.rect_mul(R_HEAD, x, y, x + 1, y + 3, 1.45)
-            P.rect_mul(R_HEAD, x + sx, y, x + sx + 1, y + 3, 0.65)
-    P.rect_mul(R_HEAD, fx - 3, vy(0.315), fx + 4, vy(0.315) + 1, 0.55)
+        for k in range(5):
+            x = fx + sx * (13 + k)
+            y = vy(0.52) + k * 3
+            P.rect_mul(R_HEAD, x, y, x + 1, y + 3, 1.2)
     # under the jaw and down the neck: plain knit, a ladder run down one side
     P.vline(R_HEAD, fx + 11, 0.62, 1, vy(0.1), vy(0.5))
     P.vline(R_HEAD, fx + 12, 1.35, 1, vy(0.1), vy(0.5))
@@ -560,7 +522,7 @@ def paint(path):
         P.rect_mul(R_GLOVE, x0, 12, x0 + 4, 13, 0.55)
         P.rect_mul(R_GLOVE, x0 + 1, 15, x0 + 3, 17, 1.6)
     # trousers: charcoal, wet and muddy toward the hem
-    P.fill(R_TROUSER, '#26262a')
+    P.fill(R_TROUSER, '#1a1a1d')
     P.noise(R_TROUSER, 5, 0.1)
     P.vstreaks(R_TROUSER, 0.15, density=0.4)
     for y in range(0, 16):
@@ -670,8 +632,9 @@ def paint(path):
 def bake_screen_light(ob, zc, front):
     """
     `_ps1baked` (linear RGB, a fraction of albedo): the chest screen's cold under-glow
-    on the coat front, jaw underside, neck and gloves, plus a faint cold rim from a light
-    behind and above on shoulders and crown. The game scales it with the screen's
+    on the coat front, the neck under the collar and the gloves (never the head), plus a
+    faint cold rim from a light behind and above on the shoulders' tops and the hood's
+    outline. The game scales it with the screen's
     flicker and the player's distance (setFigureGlow). Computed in the authored pose.
     """
     me = ob.data
@@ -689,17 +652,9 @@ def bake_screen_light(ob, zc, front):
         glow = min(3.5, (0.2 * facing * frontk) / (d2 + 0.05))
         head = p.z > 1.66
         if head:
-            if p.z > 1.69:
-                # under-lit from the glass, like a face over a torch: the planes that look
-                # down at it (under the jaw, nose and brow, the cheekbones' undersides) take
-                # the most; the face's front planes a low, cold key so brow, cheekbones and
-                # nose read as form through the nylon; the sides and back of the skull none
-                down = min(1.0, max(0.0, (-n.z - 0.1) / 0.45))
-                fwdn = min(1.0, max(0.0, (-n.y - 0.25) / 0.6))
-                onface = min(1.0, max(0.0, (-(p.y - HEAD_Y) - 0.035) / 0.04))
-                glow *= 4.2 * down + 3.4 * fwdn * onface
-            else:
-                glow *= 1.6
+            # the head takes none of the screen's glow: under-lit, any face plane read as
+            # a pale skull at 1-2 m. The hood's front stays a soft black void.
+            glow = 0.0
         else:
             # the glass throws its light forward: faces turned sideways (the coat's
             # flanks beside the box) take a quarter, so from the side the figure stays dark
@@ -712,18 +667,18 @@ def bake_screen_light(ob, zc, front):
         backn = max(0.0, n.y)
         high = min(1.0, max(0.0, (p.z - 1.25) / 0.2))
         if head:
-            # the tube hangs behind and above: the crown, the back of the skull and the
-            # outline of the balaclava catch a faint cold edge, so up close the head
-            # stays a readable shape against the red lamp at the far end (the folds of
-            # the nylon pick it up on their upper faces). The face's front planes stay
-            # the darkest thing on the figure.
-            rim = high * (1.8 * up * up + 1.8 * side + 1.5 * backn)
-            if n.y < -0.3 and p.z < 1.84:
-                rim *= 0.25
+            # only a thin cold edge on the hood's outline (faces at grazing angles to a
+            # light behind and above): the head separates from the dark as a shape, never
+            # as a face. Front-facing planes take none.
+            graze = max(0.0, abs(n.x) - 0.8) / 0.2
+            rim = high * (1.4 * graze * graze + 0.9 * up ** 3 + 0.5 * backn * backn)
+            rim *= min(1.0, max(0.0, (n.y + 0.3) / 0.4))
         else:
             # side faces only as far as they turn toward the tube behind: a pure side
             # plane takes a third (seen from the side the coat read as lit flat card)
-            rim = high * (0.9 * up * up + 0.6 * side * (0.35 + 0.65 * backn) + 0.35 * backn)
+            # (and only a little of it: from behind the coat must stay a dark wool mass, not
+            # pale clay; the shoulders' tops and a grazing edge carry the outline)
+            rim = high * (0.55 * up * up + 0.35 * side * side * (0.35 + 0.65 * backn) + 0.08 * backn)
         # the CRT housings: their flanks take no side rim (they read as pale card from
         # the side); the dust on their tops still catches the tube
         in_box = abs(p.x) < 0.215 and ((-p.y > 0.106 and abs(p.z - zc) < 0.17) or (p.y > 0.108 and abs(p.z - (zc + 0.017)) < 0.15))
@@ -738,7 +693,6 @@ def bake_screen_light(ob, zc, front):
 # The head bone itself is left to the scene (testRoom turns it now and then).
 # ---------------------------------------------------------------------------
 
-HEAD_Y = -0.018  # the skull's centre line (build_body's HY)
 A_POSE = 34.0  # degrees the arms are raised for the rest (bind) pose
 
 

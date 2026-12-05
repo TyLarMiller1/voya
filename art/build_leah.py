@@ -44,7 +44,13 @@ R_SKIN = (80, 128, 96, 160)
 R_JEANS = (96, 128, 128, 192)
 R_BOOT = (64, 160, 96, 192)
 R_CAP = (0, 192, 32, 224)
-R_HEAD = (128, 128, 256, 256)
+R_HEAD = (128, 128, 256, 256)   # painted at 2x: the atlas is 512 px (see paint())
+R_HAIRSHELL = (0, 128, 64, 186)  # 2x
+R_HAIR_LOCK = (48, 186, 64, 192)
+R_EAR = (32, 192, 64, 224)       # 2x
+R_LID = (32, 224, 48, 232)       # 2x
+R_TIE = (48, 232, 56, 240)
+R_SOLE = (64, 192, 96, 200)
 
 BONES = ck.mirror_bones([
     ('root', None, (0, 0, 0), (0, -0.15, 0), 0),
@@ -55,14 +61,21 @@ BONES = ck.mirror_bones([
     ('neck_01', 'spine_03', (0, 0, 1.40), (0, -0.01, 1.50), 0),
     ('head', 'neck_01', (0, -0.01, 1.50), (0, -0.01, 1.68), 0),
     ('clavicle_l', 'spine_03', (0.02, -0.01, 1.37), (0.14, 0.0, 1.385), 0),
-    ('upperarm_l', 'clavicle_l', (0.165, 0.0, 1.365), (0.212, -0.015, 1.09), 0),
-    ('lowerarm_l', 'upperarm_l', (0.212, -0.015, 1.09), (0.236, -0.035, 0.85), 0),
-    ('hand_l', 'lowerarm_l', (0.236, -0.035, 0.85), (0.236, -0.045, 0.68), 0),
+    ('upperarm_l', 'clavicle_l', (0.165, 0.0, 1.365), (0.207, 0.003, 1.09), 0),
+    ('lowerarm_l', 'upperarm_l', (0.207, 0.003, 1.09), (0.219, -0.045, 0.878), 0),
+    ('hand_l', 'lowerarm_l', (0.219, -0.045, 0.878), (0.222, -0.062, 0.71), 0),
+    # the upper lid (pointing down its length from the crease; the idle scales it along
+    # that axis to open and blink it). Not on the Mannequin: retargeting ignores it.
+    ('eyelid_upper_l', 'head', (0.031, -0.084, 1.5868), (0.031, -0.084, 1.5748), 0),
     ('thigh_l', 'pelvis', (0.085, 0, 0.87), (0.088, -0.004, 0.47), 0),
     ('calf_l', 'thigh_l', (0.088, -0.004, 0.47), (0.094, 0.012, 0.085), 0),
     ('foot_l', 'calf_l', (0.094, 0.012, 0.085), (0.098, -0.09, 0.022), 0),
     ('ball_l', 'foot_l', (0.098, -0.09, 0.022), (0.10, -0.15, 0.022), 0),
 ])
+
+
+WRIST = (0.219, -0.045, 0.882)
+HAND_DOWN = (0.02, -0.10, -1.0)
 
 
 def torso_w(z):
@@ -101,13 +114,229 @@ def loft_path(b, pts, uv, cap_end=True, n=6, sq=2.0, weights=None, cap_point=Non
 
 # ---------------------------------------------------------------------------
 
-HEAD_Z0, HEAD_Z1 = 1.38, 1.678
-HY = -0.012
+# head: a sculpted loft. 16 columns, dense across the face (nose, inner eye, eye,
+# outer orbit, cheekbone) and sparse round the back; 17 rings placed on the
+# features (chin, lips, nose base and tip, eyes, brow). Brow ridge, eye sockets,
+# cheekbones, nose, lips, chin and the jaw's angle are modelled, not painted.
+# A hair shell over the skull (hairline, a side parting, swept locks), loose
+# strand cards at the temples, ears with a rim and lobe, a low ponytail of three
+# tapered locks under an elastic, and an upper eyelid on its own bone (the idle
+# blinks it).
+# ---------------------------------------------------------------------------
+
+HCY = -0.012  # the skull's centre line (y)
+# column angles from the front (degrees, + = her left, +X), in ring order: back
+# centre first, then round her left side, the face, her right side
+COLS = [180, 150, 118, 88, 62, 42, 26, 12, 0, -12, -26, -42, -62, -88, -118, -150]
+NCOL = len(COLS)
+# z, centre y, half-width, front depth, back depth, front squareness (< 2: the jaw's V)
+ROWS = [
+    (1.380, 0.004, 0.045, 0.044, 0.046, 2.0),
+    (1.440, 0.000, 0.042, 0.042, 0.044, 2.0),
+    (1.470, -0.004, 0.044, 0.050, 0.046, 2.0),
+    (1.487, -0.010, 0.046, 0.062, 0.050, 1.5),
+    (1.499, -0.012, 0.051, 0.076, 0.058, 1.5),
+    (1.512, -0.012, 0.056, 0.081, 0.066, 1.65),
+    (1.524, -0.012, 0.060, 0.083, 0.075, 1.8),
+    (1.536, -0.012, 0.0635, 0.084, 0.084, 1.95),
+    (1.546, -0.012, 0.067, 0.084, 0.089, 2.05),
+    (1.556, -0.012, 0.0695, 0.083, 0.094, 2.15),
+    (1.568, -0.012, 0.073, 0.081, 0.098, 2.2),
+    (1.580, -0.012, 0.074, 0.080, 0.101, 2.2),
+    (1.592, -0.012, 0.0745, 0.082, 0.103, 2.2),
+    (1.610, -0.012, 0.074, 0.081, 0.104, 2.1),
+    (1.632, -0.011, 0.071, 0.076, 0.101, 2.0),
+    (1.655, -0.009, 0.063, 0.065, 0.092, 2.0),
+    (1.674, -0.005, 0.047, 0.045, 0.070, 2.0),
+]
+CROWN = Vector((0, 0.004, 1.6825))
+HEAD_V0, HEAD_V1 = 1.38, 1.69
+SKULL_C = Vector((0, HCY, 1.58))
+EYE_A, EYE_Z = 26.0, 1.5805  # eye centre (column angle, height)
+
+# features: (angle, z, angle sigma, z sigma, radial metres); mirrored left/right
+FEATURES = [
+    (12, 1.546, 5, 0.006, 0.006),     # nostril wings
+    (12, 1.568, 5, 0.006, 0.003),     # sides of the bridge
+    (26, 1.580, 9, 0.007, -0.008),    # eye sockets
+    (12, 1.580, 5, 0.006, -0.003),    # inner corners
+    (26, 1.568, 9, 0.005, -0.002),    # under the eyes
+    (22, 1.593, 14, 0.005, 0.004),    # brow ridge
+    (0, 1.592, 6, 0.005, 0.002),      # glabella
+    (52, 1.560, 12, 0.008, 0.008),    # cheekbones
+    (40, 1.530, 10, 0.007, -0.004),   # hollow under the cheekbone
+    (0, 1.536, 9, 0.004, 0.002),      # upper lip
+    (0, 1.512, 9, 0.005, 0.002),      # lower lip
+    (0, 1.524, 14, 0.003, -0.0015),   # the mouth's line
+    (14, 1.524, 5, 0.004, -0.003),    # mouth corners
+    (0, 1.499, 11, 0.007, 0.010),     # chin
+    (100, 1.506, 12, 0.008, 0.006),   # the jaw's angle, behind the cheek
+    (62, 1.608, 10, 0.012, -0.003),   # temples
+]
+NOSE_Z = [1.530, 1.536, 1.546, 1.556, 1.568, 1.580, 1.592, 1.604]
+NOSE_D = [0.0, 0.002, 0.012, 0.022, 0.014, 0.007, 0.002, 0.0]
 
 
-def head_v(z):
-    """v in the head region for a height z (the loft's v is linear in z, 0..0.9)."""
-    return 0.9 * (z - HEAD_Z0) / (HEAD_Z1 - HEAD_Z0)
+def _interp(x, xs, ys):
+    if x <= xs[0]:
+        return ys[0]
+    for i in range(1, len(xs)):
+        if x <= xs[i]:
+            t = (x - xs[i - 1]) / (xs[i] - xs[i - 1])
+            return ys[i - 1] + (ys[i] - ys[i - 1]) * t
+    return ys[-1]
+
+
+def head_disp(a, z):
+    """Radial displacement of the face at (angle, z), metres."""
+    d = 0.0
+    aa = abs(a)
+    for a0, z0, sa, sz, amp in FEATURES:
+        d += amp * math.exp(-((aa - a0) / sa) ** 2 - ((z - z0) / sz) ** 2)
+    d += _interp(z, NOSE_Z, NOSE_D) * math.exp(-(a / 6.0) ** 2)
+    return d
+
+
+def row_params(z):
+    zs = [r[0] for r in ROWS]
+    return [_interp(z, zs, [r[k] for r in ROWS]) for k in range(1, 6)]
+
+
+def head_xf(a, z, params=None):
+    """(x, front depth) of the head surface at column angle a (degrees) and height z, relative to the ring centre."""
+    cy, rx, rf, rb, sq = params or row_params(z)
+    t = math.radians(a)
+    sn, c = math.sin(t), math.cos(t)
+    e = 2.0 / sq if c > 0 else 1.0
+    x = rx * math.copysign(abs(sn) ** e, sn)
+    f = (rf if c > 0 else rb) * math.copysign(abs(c) ** e, c)
+    d = head_disp(a, z)
+    L = math.hypot(x, f) or 1.0
+    return x + x / L * d, f + f / L * d
+
+
+def head_pt(a, z, out=0.0):
+    """World point on the head surface (plus `out` metres radially, in plan)."""
+    cy = row_params(z)[0]
+    x, f = head_xf(a, z)
+    L = math.hypot(x, f) or 1.0
+    return Vector((x + x / L * out, cy - (f + f / L * out), z))
+
+
+def hairline(a):
+    return _interp(abs(a), [0, 12, 26, 42, 62, 88, 118, 150, 180], [1.641, 1.642, 1.637, 1.627, 1.603, 1.588, 1.548, 1.505, 1.493])
+
+
+HAIR_S = [0.0, 0.12, 0.3, 0.55, 0.8, 0.96]
+HAIR_TOP = 1.681
+
+
+def hair_z(a, s):
+    h = hairline(a)
+    return h + (HAIR_TOP - h) * s
+
+
+def hair_off(a, s):
+    off = _interp(s, [0.0, 0.12, 0.3, 0.55, 0.8, 1.0], [0.0006, 0.0035, 0.0065, 0.0075, 0.007, 0.006])
+    if abs(a) > 110:
+        off *= 1.0 - 0.4 * (1.0 - smooth(0.3, 0.6, s))  # pulled tight down the back into the tie
+    if 70 < abs(a) < 130:
+        off *= 1.0 - 0.45 * (1.0 - smooth(0.2, 0.5, s))  # combed flat over the ears
+    if a == 12 and 0.1 < s < 0.6:
+        off -= 0.002  # the parting
+    if abs(a) >= 42 and s >= 0.12 and a in COLS:
+        off += 0.0012 if (COLS.index(a) % 2) else -0.0008  # locks
+    return off
+
+
+def shell_pt(a, z, off):
+    p = head_pt(a, z)
+    return p + (p - SKULL_C).normalized() * off
+
+
+def build_head(b):
+    neck_w = lambda p: {'neck_01': 1.0}
+    jaw_w = lambda p: {'neck_01': 0.4, 'head': 0.6}
+    head_w = lambda p: {'head': 1.0}
+    hv = lambda z: 0.94 * (z - HEAD_V0) / (HEAD_V1 - HEAD_V0)
+    u_list = [j / NCOL for j in range(NCOL + 1)]
+    rings = []
+    for z, cy, rx, rf, rb, sq in ROWS:
+        w = neck_w if z <= 1.44 else (jaw_w if z < 1.48 else head_w)
+        pts = [head_xf(a, z, (cy, rx, rf, rb, sq)) for a in COLS]
+        rings.append(Ring((0, cy, z), pts, w))
+    b.loft(rings, R_HEAD, cap_end=True, cap_point=CROWN, v_list=[hv(r[0]) for r in ROWS], u_list=u_list, cap_rect=(128, 250, 256, 256))
+
+    # --- hair shell: from the hairline up over the crown ---
+    hr = []
+    for s in HAIR_S:
+        pts = []
+        for a in COLS:
+            p = shell_pt(a, hair_z(a, s), hair_off(a, s))
+            pts.append((p.x, -p.y, p.z))
+        hr.append(Ring((0, 0, 0), pts, head_w))
+    b.loft(hr, R_HAIRSHELL, cap_end=True, cap_point=CROWN + Vector((0, 0.0, 0.0055)), v_list=[s * 0.88 for s in HAIR_S],
+           u_list=u_list, cap_rect=(0, 180, 64, 186))
+    # loose strands at the temples (two on her right, one on her left), falling clear of the face
+    for pts in ([(-30, 1.637, 0.003), (-40, 1.612, 0.006), (-47, 1.586, 0.008), (-52, 1.560, 0.007)],
+                [(-44, 1.628, 0.003), (-55, 1.603, 0.006), (-62, 1.575, 0.007), (-66, 1.552, 0.006)],
+                [(36, 1.634, 0.003), (46, 1.611, 0.006), (52, 1.590, 0.007)]):
+        path = [tuple(head_pt(a, z, o)) for a, z, o in pts]
+        nrm = [tuple((Vector(p) - SKULL_C).normalized()) for p in path]
+        b.ribbon(path, nrm, 0.0055, 0.0012, head_w, R_HAIR_LOCK, smooth=True)
+
+    # --- ears (left; mirrored): a rim flaring back from the cheek, a lobe; top tucked under the hair ---
+    m0 = b.mark()
+    ear = []
+    prof_ear = [(0.0, 0.009), (0.007, 0.006), (0.014, -0.004), (0.011, -0.011), (0.004, -0.007), (-0.003, 0.002)]
+    for z, k in ((1.547, 0.45), (1.556, 0.8), (1.571, 1.0), (1.586, 0.9), (1.597, 0.45)):
+        hx = head_xf(90, z)[0]
+        tilt = (z - 1.571) * 0.25
+        ear.append(Ring((hx - 0.004, HCY + 0.002 + tilt, z), [(x * (0.6 + 0.4 * k), y * k) for x, y in prof_ear], head_w, ck.X, FRONT))
+    b.loft(ear, R_EAR, cap_start=True, cap_end=True, cap_rect=(34, 194, 40, 200))
+    b.mirror_from(*m0)
+
+    # --- upper eyelids (left; mirrored): skinned to eyelid_upper_*; the idle scales the
+    # bone along its length (down) to open, blink and close them ---
+    m0 = b.mark()
+    lw = {'eyelid_upper_l': 1.0}
+    cols_l = [14, 20, 26, 32, 38]
+    zl = [1.5868, 1.5818, 1.5766]
+    ids = [[b.vert(head_pt(a, z, 0.0013), lw) for a in cols_l] for z in zl]
+    for i in range(len(zl) - 1):
+        for j in range(len(cols_l) - 1):
+            q = [ids[i][j], ids[i + 1][j], ids[i + 1][j + 1], ids[i][j + 1]]
+            uv = [b.uv(R_LID, j / 4, 1 - i / 2), b.uv(R_LID, j / 4, 1 - (i + 1) / 2), b.uv(R_LID, (j + 1) / 4, 1 - (i + 1) / 2), b.uv(R_LID, (j + 1) / 4, 1 - i / 2)]
+            p0, p1, p2 = (b.co[k] for k in q[:3])
+            if (p1 - p0).cross(p2 - p0).dot(p0 - SKULL_C) < 0:
+                q.reverse()
+                uv.reverse()
+            b.face(q, uv, True)
+    b.mirror_from(*m0)
+
+    # --- the ponytail: an elastic low at the back of the head, three tapered locks ---
+    root = shell_pt(180, 1.568, 0.004)
+    dirn = Vector((0, 0.55, -0.83)).normalized()
+    ta, tb = frame_for(dirn, (0, 0, 1))
+    tie = [Ring(root + dirn * k, prof(8, r, r * 0.85, r * 0.85, 2.0), {'head': 1.0}, ta, tb) for k, r in ((-0.004, 0.0125), (0.004, 0.0135), (0.011, 0.012))]
+    b.loft(tie, R_TIE, cap_end=True)
+    T = root + dirn * 0.010
+    locks = [
+        ([(0, 0, 0), (0, 0.012, -0.030), (-0.002, 0.018, -0.068), (-0.005, 0.019, -0.108), (-0.008, 0.016, -0.146)], [0.011, 0.0125, 0.0105, 0.0075, 0.0035], 0.0),
+        ([(0.003, 0, 0), (0.007, 0.010, -0.028), (0.011, 0.014, -0.062), (0.012, 0.014, -0.095), (0.010, 0.011, -0.122)], [0.008, 0.0095, 0.008, 0.0055, 0.0025], 0.5),
+        ([(-0.004, 0, 0), (-0.009, 0.008, -0.026), (-0.013, 0.011, -0.055), (-0.014, 0.010, -0.083), (-0.013, 0.007, -0.104)], [0.0075, 0.0085, 0.007, 0.005, 0.002], 1.0),
+    ]
+    for path, radii, rot in locks:
+        P = [T + Vector(o) for o in path]
+        rs = []
+        for i, c in enumerate(P):
+            d = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]
+            a, bb = frame_for(d, (0, 1, 0))
+            w = {'head': 1.0} if c.z > 1.5 else {'head': 0.5, 'neck_01': 0.5}
+            r = radii[i]
+            rs.append(Ring(c, prof(5, r, r * 0.62, r * 0.62, 2.0, rot=rot), w, a, bb))
+        tip = P[-1] + (P[-1] - P[-2]).normalized() * 0.012
+        b.loft(rs, R_HAIR, cap_end=True, cap_point=tip, v_range=(1.0, 0.0))
 
 
 def build_body(b):
@@ -125,7 +354,7 @@ def build_body(b):
         (0.850, 0.173, 0.102, 0.106, 2.2),
         (0.700, 0.184, 0.110, 0.114, 2.2),
         (0.540, 0.196, 0.118, 0.122, 2.2),
-        (0.505, 0.199, 0.120, 0.124, 2.2),
+        (0.462, 0.201, 0.121, 0.126, 2.2),  # the hem covers the knee: only calf and boot show below
     ]
 
     def coat_mod(z):
@@ -189,77 +418,24 @@ def build_body(b):
     for i, (c, ra, rf, rb) in enumerate(knot):
         kr.append(Ring(c, prof(8, ra, rf, rb, 2.0, scarf_mod(i + 3)), kw, ck.X, FRONT))
     b.loft(kr, (192, 8, 256, 40), cap_start=True, cap_end=True)
-    back_end = [(-0.035, 0.100, 1.372), (-0.045, 0.112, 1.300), (-0.050, 0.106, 1.215), (-0.052, 0.100, 1.160)]
-    b.ribbon(back_end, [(-0.1, 1, 0.1)] * 4, 0.088, 0.02, tw, (192, 64, 224, 128), smooth=True)
+    # (its top starts inside the wrap, so its end cap never shows above the loop)
+    back_end = [(-0.033, 0.080, 1.400), (-0.037, 0.098, 1.360), (-0.045, 0.112, 1.300), (-0.050, 0.106, 1.215), (-0.052, 0.100, 1.160)]
+    b.ribbon(back_end, [(-0.1, 1, 0.1)] * 5, 0.088, 0.02, tw, (192, 64, 224, 128), smooth=True)
 
-    # --- neck and head: 12 sides, the face's centre column at j = 6 ---
-    def face_mod(z):
-        def m(j, t, x, y):
-            if 1.54 < z < 1.56:
-                if j == 6:
-                    y += 0.013  # nose
-                elif j in (5, 7):
-                    y += 0.002
-                if j in (4, 8):
-                    y += 0.003  # cheekbones
-            if 1.565 < z < 1.585:
-                if j in (5, 7):
-                    y -= 0.007  # eye sockets
-                elif j == 6:
-                    y += 0.004
-            if 1.515 < z < 1.53 and j == 6:
-                y += 0.003  # lips
-            if 1.495 < z < 1.505 and j == 6:
-                y += 0.004  # chin
-            return x, y
-        return m
-    neck_w = lambda p: {'neck_01': 1.0}
-    jaw_w = lambda p: {'neck_01': 0.4, 'head': 0.6}
-    head_w = lambda p: {'head': 1.0}
-    head = [
-        (1.380, 0.000, 0.046, 0.046, 0.046, neck_w),
-        (1.450, -0.006, 0.043, 0.046, 0.044, neck_w),
-        (1.484, -0.010, 0.049, 0.060, 0.046, jaw_w),
-        (1.500, HY, 0.055, 0.076, 0.052, head_w),
-        (1.524, HY, 0.061, 0.083, 0.074, head_w),
-        (1.550, HY, 0.066, 0.086, 0.088, head_w),
-        (1.575, HY, 0.071, 0.081, 0.100, head_w),
-        (1.595, HY, 0.073, 0.084, 0.104, head_w),
-        (1.625, HY, 0.071, 0.080, 0.103, head_w),
-        (1.655, HY, 0.060, 0.062, 0.090, head_w),
-        (1.678, HY + 0.006, 0.032, 0.030, 0.052, head_w),
-    ]
-    b.loft([Ring((0, y, z), prof(12, rx, rf, rb, 2.0, face_mod(z)), w) for z, y, rx, rf, rb, w in head],
-           R_HEAD, cap_end=True, cap_point=Vector((0, HY + 0.02, 1.688)), v_list=[head_v(h[0]) for h in head], cap_rect=(128, 244, 256, 256))
-    # ears, mostly under the hair
-    m0 = b.mark()
-    b.box((0.061, HY + 0.012, 1.560), (0.009, 0.018, 0.032), head_w, (82, 150, 94, 158), smooth=True)
-    b.mirror_from(*m0)
-    # the ponytail: gathered low at the back of the head, a band, hanging onto the scarf
-    tail = [
-        ((0, HY + 0.080, 1.600), 0.030, 0.020, 0.024),
-        ((0, HY + 0.097, 1.575), 0.030, 0.022, 0.026),
-        ((0, HY + 0.104, 1.556), 0.017, 0.015, 0.016),
-        ((0, HY + 0.106, 1.546), 0.018, 0.016, 0.017),
-        ((-0.002, HY + 0.114, 1.515), 0.032, 0.020, 0.022),
-        ((-0.006, HY + 0.120, 1.475), 0.031, 0.018, 0.020),
-        ((-0.012, HY + 0.124, 1.432), 0.024, 0.014, 0.016),
-        ((-0.018, HY + 0.124, 1.392), 0.013, 0.009, 0.010),
-    ]
-    loft_path(b, tail, R_HAIR, n=6, weights=lambda i: {'head': 1.0} if i < 4 else {'head': 0.5, 'neck_01': 0.5},
-              cap_point=Vector((-0.021, HY + 0.121, 1.372)), hint=(0, 1, 0), v_range=(1.0, 0.0), rot=0.5)
+    build_head(b)
 
-    # --- left arm, hand (mirrored) ---
+    # --- left arm (mirrored): the elbow soft, the forearm carried a little forward
+    # and in, so the hand hangs in front of the thigh, not at a soldier's seam ---
     m0 = b.mark()
     arm = [
         ((0.128, 0.000, 1.352), 0.036, 0.040, 0.040, {'clavicle_l': 0.5, 'upperarm_l': 0.5}),
-        ((0.166, -0.004, 1.336), 0.048, 0.052, 0.053, {'upperarm_l': 0.85, 'clavicle_l': 0.15}),
-        ((0.186, -0.008, 1.262), 0.047, 0.049, 0.050, {'upperarm_l': 1.0}),
-        ((0.203, -0.012, 1.150), 0.043, 0.045, 0.045, {'upperarm_l': 1.0}),
-        ((0.211, -0.015, 1.090), 0.041, 0.044, 0.043, {'upperarm_l': 0.5, 'lowerarm_l': 0.5}),
-        ((0.224, -0.025, 0.960), 0.039, 0.042, 0.040, {'lowerarm_l': 1.0}),
-        ((0.235, -0.035, 0.848), 0.042, 0.045, 0.043, {'lowerarm_l': 0.8, 'hand_l': 0.2}),
-        ((0.235, -0.035, 0.856), 0.031, 0.033, 0.031, {'lowerarm_l': 0.8, 'hand_l': 0.2}),
+        ((0.166, -0.002, 1.336), 0.048, 0.052, 0.053, {'upperarm_l': 0.85, 'clavicle_l': 0.15}),
+        ((0.186, 0.002, 1.262), 0.047, 0.049, 0.050, {'upperarm_l': 1.0}),
+        ((0.200, 0.004, 1.150), 0.043, 0.045, 0.046, {'upperarm_l': 1.0}),
+        ((0.207, 0.003, 1.090), 0.041, 0.044, 0.045, {'upperarm_l': 0.5, 'lowerarm_l': 0.5}),
+        ((0.213, -0.020, 0.978), 0.039, 0.042, 0.040, {'lowerarm_l': 1.0}),
+        ((0.219, -0.046, 0.874), 0.042, 0.045, 0.043, {'lowerarm_l': 0.8, 'hand_l': 0.2}),
+        ((0.219, -0.045, 0.882), 0.031, 0.033, 0.031, {'lowerarm_l': 0.8, 'hand_l': 0.2}),
     ]
     rs = []
     for i, (c, ra, rf, rb, w) in enumerate(arm):
@@ -267,48 +443,34 @@ def build_body(b):
         a, bb = frame_for(d, FRONT)
         rs.append(Ring(c, prof(8, ra, rf, rb, 2.2), w, a, bb))
     b.loft(rs, R_SLEEVE, v_range=(1.0, 0.04))
-    hand = [
-        ((0.236, -0.036, 0.862), 0.016, 0.022, 0.020),
-        ((0.239, -0.038, 0.802), 0.018, 0.032, 0.029),
-        ((0.240, -0.042, 0.756), 0.016, 0.032, 0.027),
-        ((0.237, -0.046, 0.703), 0.013, 0.026, 0.021),
-        ((0.232, -0.049, 0.668), 0.009, 0.016, 0.013),
-    ]
-    loft_path(b, hand, R_SKIN, n=6, sq=2.4, weights={'hand_l': 1.0}, cap_point=Vector((0.229, -0.050, 0.652)), v_range=(1.0, 0.1))
-    thumb = [((0.228, -0.062, 0.812), 0.010, 0.010, 0.010), ((0.224, -0.072, 0.775), 0.009, 0.009, 0.009), ((0.224, -0.070, 0.750), 0.007, 0.007, 0.007)]
-    loft_path(b, thumb, (80, 128, 88, 136), n=4, weights={'hand_l': 1.0}, cap_point=Vector((0.224, -0.068, 0.738)), rot=math.pi / 4)
+    # a bare hand: palm, four fingers a little apart and curled, the thumb split off
+    # forward of them (no mitten)
+    ck.hand(b, WRIST, HAND_DOWN, 40,
+            palm=[(0.000, 0.0095, 0.019), (0.030, 0.0110, 0.033), (0.064, 0.0105, 0.036), (0.084, 0.0090, 0.033)],
+            fingers=[(-0.023, 0.056, 0.0082, 0.55), (-0.008, 0.062, 0.0086, 0.6), (0.007, 0.058, 0.0083, 0.66), (0.021, 0.046, 0.0072, 0.72)],
+            thumb=[(0.020, 0.026, 0.006, 0.0105), (0.040, 0.037, 0.013, 0.0088), (0.060, 0.040, 0.018, 0.0072), (0.075, 0.038, 0.020, 0.0055)],
+            w={'hand_l': 1.0}, uv_palm=R_SKIN, uv_finger=lambda k: (80 + 4 * k, 128, 83 + 4 * k, 142), uv_thumb=(80, 144, 88, 152))
 
-    # --- left leg (jeans) and ankle boot (mirrored) ---
+    # --- left leg (mirrored): jeans with a knee, the calf's mass behind, tapering to
+    # the ankle; the hem bunched on an ankle boot with a real sole and heel ---
     leg = [
         ((0.083, 0.000, 0.640), 0.068, 0.068, 0.074, {'thigh_l': 1.0}),
-        ((0.087, -0.004, 0.470), 0.052, 0.054, 0.056, {'thigh_l': 0.5, 'calf_l': 0.5}),
-        ((0.090, 0.002, 0.340), 0.050, 0.048, 0.058, {'calf_l': 1.0}),
-        ((0.093, 0.008, 0.200), 0.041, 0.041, 0.044, {'calf_l': 1.0}),
-        ((0.094, 0.010, 0.135), 0.049, 0.053, 0.050, {'calf_l': 0.6, 'foot_l': 0.4}),
-        ((0.094, 0.010, 0.140), 0.040, 0.043, 0.041, {'calf_l': 0.6, 'foot_l': 0.4}),
+        ((0.086, -0.004, 0.540), 0.058, 0.058, 0.062, {'thigh_l': 1.0}),
+        ((0.087, -0.006, 0.470), 0.052, 0.055, 0.053, {'thigh_l': 0.5, 'calf_l': 0.5}),
+        ((0.089, -0.001, 0.405), 0.053, 0.050, 0.063, {'calf_l': 1.0}),
+        ((0.090, 0.004, 0.335), 0.052, 0.047, 0.066, {'calf_l': 1.0}),
+        ((0.092, 0.008, 0.255), 0.046, 0.044, 0.053, {'calf_l': 1.0}),
+        ((0.093, 0.010, 0.195), 0.042, 0.043, 0.045, {'calf_l': 1.0}),
+        ((0.094, 0.011, 0.150), 0.049, 0.054, 0.052, {'calf_l': 0.6, 'foot_l': 0.4}),
+        ((0.094, 0.011, 0.157), 0.041, 0.044, 0.043, {'calf_l': 0.6, 'foot_l': 0.4}),
     ]
-    b.loft([Ring(c, prof(8, ra, rf, rb, 2.0), w) for c, ra, rf, rb, w in leg], R_JEANS, v_range=(1.0, 0.0))
-    # boot shaft under the jeans' hem
-    b.loft([Ring((0.094, 0.012, 0.07), prof(8, 0.046, 0.05, 0.052), {'foot_l': 0.7, 'calf_l': 0.3}),
-            Ring((0.094, 0.010, 0.150), prof(8, 0.043, 0.046, 0.046), {'calf_l': 0.6, 'foot_l': 0.4})], (64, 184, 96, 192), v_range=(0.0, 1.0))
-    splay = math.radians(8)
-
-    def shoe_ring(yf, w, h, weights, heel=0.0):
-        pts = [(-w, 0.0), (w, 0.0), (w * 1.02, h * 0.25), (w * 0.9, h * 0.7), (w * 0.45, h), (-w * 0.45, h), (-w * 0.9, h * 0.7), (-w * 1.02, h * 0.25)]
-        c = Vector((0.094 + yf * math.sin(splay), 0.012 - yf * math.cos(splay), 0.0))
-        d = Vector((math.sin(splay), -math.cos(splay), 0))
-        a = UP.cross(d).normalized()
-        return Ring(c, pts, weights, a, UP)
-    fw = {'foot_l': 1.0}
-    shoe = [
-        shoe_ring(-0.064, 0.032, 0.070, fw),
-        shoe_ring(-0.044, 0.040, 0.092, fw),
-        shoe_ring(0.016, 0.043, 0.082, fw),
-        shoe_ring(0.075, 0.044, 0.056, {'foot_l': 0.6, 'ball_l': 0.4}),
-        shoe_ring(0.128, 0.041, 0.043, {'ball_l': 1.0}),
-        shoe_ring(0.160, 0.030, 0.030, {'ball_l': 1.0}),
-    ]
-    b.loft(shoe, R_BOOT, cap_start=True, cap_end=True, cap_rect=(64, 160, 72, 168), v_list=[0.0, 0.15, 0.4, 0.65, 0.88, 1.0])
+    b.loft([Ring(c, prof(10, ra, rf, rb, 2.0), w) for c, ra, rf, rb, w in leg], R_JEANS, v_range=(1.0, 0.0))
+    ck.boot(b, (0.094, 0.012), 8,
+            upper=[(-0.068, 0.029, 0.074), (-0.050, 0.036, 0.090), (0.000, 0.039, 0.084), (0.050, 0.041, 0.060), (0.092, 0.040, 0.046), (0.128, 0.033, 0.037), (0.150, 0.021, 0.027)],
+            shaft=[(0.035, 0.040, 0.048, 0.046), (0.072, 0.035, 0.039, 0.039), (0.110, 0.038, 0.041, 0.042), (0.160, 0.042, 0.045, 0.045)],
+            uv_upper=(64, 160, 96, 184), uv_shaft=(64, 184, 96, 192), uv_sole=R_SOLE, uv_cap=(64, 160, 72, 168),
+            w_foot={'foot_l': 1.0}, w_ball={'ball_l': 1.0},
+            w_shaft=lambda z: {'foot_l': 0.7, 'calf_l': 0.3} if z < 0.09 else {'calf_l': 0.6, 'foot_l': 0.4})
     b.mirror_from(*m0)
 
 
@@ -378,104 +540,13 @@ def paint(path):
         y = int(v * 64)
         P.hline(R_SCARF, y - 1, 0.72, 2)
     P.rect_mul(R_SCARF, 0, int(0.84 * 64), 64, 64, 0.35)
-    # tail ends: fringe (v 0 is the free end) and a faded band
+    # tail ends: the fringe at the free end (a ribbon runs v 0 at its top, 1 at its end)
     for x in range(0, 64, 2):
-        P.rect_mul(R_SCARF_TAIL, x, 0, x + 1, 4, 0.35)
+        P.rect_mul(R_SCARF_TAIL, x, 60, x + 1, 64, 0.35)
 
 
-    # head: pale, tired skin; dark brown hair pulled back from the face into the ponytail
-    skin = '#a98a79'
-    P.fill(R_HEAD, skin)
-    P.noise(R_HEAD, 8, 0.05)
-    reg = P.region(R_HEAD)
-    Hh, Wh = reg.shape[:2]
-    import numpy as np
-    yy, xx = np.mgrid[0:Hh, 0:Wh].astype(np.float32)
-    u = (xx + 0.5) / Wh
-    v = (yy + 0.5) / Hh
-    du = np.minimum(np.abs(u - 0.5), 1 - np.abs(u - 0.5))  # 0 at the face's centre, 0.5 at the back
-    def zv(z):
-        return head_v(z)
-    # hairline: over the forehead (pulled back, a centre part), down the temples, behind the ears, the nape
-    # (behind the ears the hair comes down to the nape: from behind she must read as a
-    # head of hair drawn into the ponytail, not a cap over a bald skull)
-    # (the front edge arcs down toward the temples: a hairline, not the rim of a cap)
-    hairline = np.where(du < 0.17, zv(1.638) - (zv(1.638) - zv(1.612)) * (du / 0.17) ** 2,
-               np.where(du < 0.23, zv(1.612) - (du - 0.17) / 0.06 * (zv(1.612) - zv(1.530)),
-                        zv(1.530) - np.minimum(1.0, (du - 0.23) / 0.12) * (zv(1.530) - zv(1.478))))
-    hair = v > hairline
-    # painted form, the way PS1 faces carried their shading: the face's sides turn away
-    # into shadow (temples, cheeks toward the ears), the eye sockets and the hollow under
-    # the cheekbones sink, the jaw line darkens toward the neck; the brow, the bridge of
-    # the nose and the cheekbones keep the light. Under a flat key it still reads as a face.
-    side = np.clip((du - 0.05) / 0.17, 0.0, 1.0)
-    form = 1.0 - 0.34 * side * side * (3 - 2 * side)
-    hollow = np.exp(-(((du - 0.11) / 0.04) ** 2 + ((v - zv(1.535)) / (zv(1.56) - zv(1.535))) ** 2))
-    form *= 1.0 - 0.16 * hollow
-    jaw = np.clip((zv(1.53) - v) / (zv(1.53) - zv(1.49)), 0.0, 1.0)
-    form *= 1.0 - 0.22 * jaw * (0.4 + 0.6 * side)
-    reg[:] = reg * form[:, :, None]
-    hcol = P.hex('#402c1c')
-    reg[hair] = hcol
-    # strands: streaks running back toward the ponytail
-    nz = P.value_noise(Wh, Hh, 2)
-    streak = (np.sin(xx * 1.9 + nz * 6) * 0.5 + 0.5)
-    reg[hair] *= (0.72 + 0.5 * streak[hair])[:, None]
-    # the centre part and a sheen band across the crown
-    part = hair & (du < 0.012) & (v > zv(1.63))
-    reg[part] *= 1.5
-    sheen = hair & (np.abs(v - zv(1.645)) < 0.03)
-    reg[sheen] *= 1.45
-    # a few loose strands across the temples
-    for sx in (-1, 1):
-        for k in range(2):
-            x = int(Wh * (0.5 + sx * (0.15 + 0.012 * k)))
-            P.rect_set(R_HEAD, x, int(zv(1.575) * Hh) - k * 2, x + 1, int(zv(1.62) * Hh), '#3a2a20')
-    # face: features at the front (j 5/7 at u 0.5 -/+ 0.083 are the eyes)
-    def px(uu):
-        return int(uu * Wh)
-    def py(z):
-        return int(zv(z) * Hh)
-    # brows
-    for sx in (-1, 1):
-        x0 = px(0.5 + sx * 0.05)
-        x1 = px(0.5 + sx * 0.125)
-        a, b2 = sorted((x0, x1))
-        # thin, brown, a little drawn together at the inner ends (worry), tapering out
-        mid = (a + b2) // 2
-        inner = (a, mid) if sx > 0 else (mid, b2)
-        outer = (mid, b2) if sx > 0 else (a, mid)
-        P.rect_set(R_HEAD, inner[0], py(1.590) + 1, inner[1], py(1.590) + 3, '#3b2a20')
-        P.rect_set(R_HEAD, outer[0], py(1.590), outer[1], py(1.590) + 2, '#4a3628')
-        P.blob(R_HEAD, (a + b2) // 2, py(1.586), 6, 2, 0.9, soft=0.8)  # brow ridge shadow
-    # eyes: dark, lids heavy, the whites barely there; shadow under them (she has not slept)
-    for sx in (-1, 1):
-        cx = px(0.5 + sx * 0.083)
-        P.rect_set(R_HEAD, cx - 4, py(1.578), cx + 4, py(1.578) + 3, '#5d4a40')
-        P.rect_set(R_HEAD, cx - 3, py(1.578), cx + 3, py(1.578) + 2, '#cbb9ab')
-        P.rect_set(R_HEAD, cx - 1, py(1.578), cx + 1, py(1.578) + 2, '#2a201b')
-        P.rect_set(R_HEAD, cx - 4, py(1.578) + 3, cx + 4, py(1.578) + 4, '#2e221c')  # upper lid line
-        P.blob(R_HEAD, cx, py(1.578) + 1, 7, 4.0, 0.62, soft=0.7)  # the socket in shadow round the eye
-        P.rect_set(R_HEAD, cx - 1, py(1.578), cx + 1, py(1.578) + 2, '#1c1512')
-        P.blob(R_HEAD, cx, py(1.568), 5, 2.0, 0.8, soft=0.8)  # under-eye shadow
-    # nose: a lit ridge, shadow on one side, nostrils
-    P.rect_mul(R_HEAD, px(0.5), py(1.555), px(0.5) + 2, py(1.578), 1.1)
-    P.rect_mul(R_HEAD, px(0.5) - 3, py(1.548), px(0.5) - 1, py(1.572), 0.88)
-    P.rect_set(R_HEAD, px(0.5) - 3, py(1.546), px(0.5) - 1, py(1.546) + 1, '#6e5246')
-    P.rect_set(R_HEAD, px(0.5) + 2, py(1.546), px(0.5) + 4, py(1.546) + 1, '#6e5246')
-    # mouth: muted, set, no smile
-    P.rect_set(R_HEAD, px(0.5) - 4, py(1.519), px(0.5) + 4, py(1.524), '#7e5550')
-    P.rect_set(R_HEAD, px(0.5) - 5, py(1.524), px(0.5) + 5, py(1.524) + 2, '#4a2e2a')
-    # the corners pulled down a pixel: set, tired, never a smile
-    for cx0 in (px(0.5) - 7, px(0.5) + 5):
-        P.rect_set(R_HEAD, cx0, py(1.524) - 1, cx0 + 2, py(1.524) + 1, '#523430')
-    P.blob(R_HEAD, px(0.5), py(1.512), 5, 2, 0.85, soft=0.8)  # shadow under the lip
-    # cheeks a little colder, jaw shadow, the neck under the chin darker
-    for sx in (-1, 1):
-        P.blob(R_HEAD, px(0.5 + sx * 0.12), py(1.545), 6, 5, 0.94, soft=0.9)
-    P.rect_mul(R_HEAD, 0, py(1.38), Wh, py(1.488), 0.88)
-    P.posterize(64)
-
+    # skin (the hands; the head is painted at 2x in paint_hi)
+    skin = '#9c7a66'
     # ponytail hair, the band
     P.fill(R_HAIR, '#402c1c')
     for x in range(16):
@@ -501,19 +572,197 @@ def paint(path):
     P.vline(R_JEANS, 0, 0.75)
     for y in range(0, 10):
         P.hline(R_JEANS, y, 0.78 + 0.02 * y)
-    # boots: dark brown leather, creased, scuffed toes, black sole, a lighter welt
+    # boots: dark brown leather, creased, scuffed toes; the shaft's elastic side panels
     P.fill(R_BOOT, '#2c2019')
     P.noise(R_BOOT, 4, 0.15)
-    P.rect_set(R_BOOT, 0, 0, 32, 3, '#121010')
-    P.rect_mul(R_BOOT, 4, 3, 28, 4, 1.6)
-    P.blob(R_BOOT, 16, 26, 6, 3, 1.35)
-    for y in (12, 15):
-        P.hline(R_BOOT, y, 0.75, 1, 4, 28)
-    P.rect_set(R_BOOT, 0, 24, 32, 32, '#2a1f18')
+    P.speckle(R_BOOT, 0.2, 0.15)
+    for y in (6, 9):
+        P.hline(R_BOOT, y, 0.72, 1, 4, 28)  # creases over the instep (v ~ 0.3)
+    P.rect_mul(R_BOOT, 0, 16, 32, 24, 1.18)  # toe cap worn lighter
+    P.blob(R_BOOT, 16, 21, 7, 3, 1.25)
+    P.rect_mul(R_BOOT, 0, 0, 32, 2, 0.7)
+    P.fill((64, 184, 96, 192), '#271c16')
     P.noise((64, 184, 96, 192), 3, 0.15)
+    for u in (0.25, 0.75):
+        P.rect_mul((64, 184, 96, 192), int(u * 32) - 2, 1, int(u * 32) + 2, 7, 0.62)  # elastic gussets
+    P.rect_mul((64, 184, 96, 192), 0, 6, 32, 8, 1.25)  # the shaft's top edge
+    # sole: dark rubber, a lighter stitched welt along its top
+    P.fill(R_SOLE, '#15120f')
+    P.noise(R_SOLE, 3, 0.2)
+    P.rect_set(R_SOLE, 0, 6, 32, 8, '#3b2f25')
+    for x in range(0, 32, 3):
+        P.rect_mul(R_SOLE, x, 6, x + 1, 7, 0.6)
     P.fill(R_CAP, '#141210')
     P.posterize(64)
-    return P.save(path, 'T_Leah_D')
+    return paint_hi(P, path)
+
+
+def _hexa(h):
+    h = h.lstrip('#')
+    import numpy as np
+    return np.array([int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)], np.float32)
+
+
+def paint_hi(P, path):
+    """
+    The 512 px atlas: the body as painted above at 256 px, doubled (nearest: the same
+    texels), and the head, hair, ears and eyelids painted at twice that density into
+    their regions. One texture, one material.
+    """
+    import numpy as np
+    Q = ck.Painter(512, seed=23)
+    Q.img = np.repeat(np.repeat(P.img, 2, axis=0), 2, axis=1).copy()
+
+    def R2(r):
+        return tuple(2 * v for v in r)
+
+    def gauss(x, x0, sx, y, y0, sy):
+        return np.exp(-((x - x0) / sx) ** 2 - ((y - y0) / sy) ** 2)
+
+    def mix(reg, mask, col, k=1.0):
+        m = (np.clip(mask, 0, 1) * k)[..., None]
+        reg[:] = reg * (1 - m) + _hexa(col) * m
+
+    col_idx = np.arange(NCOL + 1, dtype=np.float32)
+    col_ang = np.array(COLS + [-180], np.float32)
+
+    # ---- head: (angle, z) per texel ----
+    reg = Q.region(R2(R_HEAD))
+    H, W = reg.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    u = (xx + 0.5) / W
+    v = (yy + 0.5) / H
+    A = np.interp(u * NCOL, col_idx, col_ang)
+    Z = HEAD_V0 + v / 0.94 * (HEAD_V1 - HEAD_V0)
+    aa = np.abs(A)
+    skin = '#9c7a66'
+    reg[:] = _hexa(skin)
+    nz = Q.value_noise(W, H, 10)
+    nz2 = Q.value_noise(W, H, 3)
+    reg *= (1 + 0.05 * (nz - 0.5) + 0.04 * (nz2 - 0.5))[..., None]
+    form = np.ones((H, W), np.float32)
+    side = np.clip((aa - 16) / 64, 0, 1)
+    form *= 1 - 0.46 * side * side * (3 - 2 * side)
+    form *= 1 - 0.25 * ((Z < 1.497) & (aa < 95)) * np.clip((1.497 - Z) / 0.012, 0, 1)   # under the jaw
+    form *= np.where(Z < 1.47, 0.86, 1.0)
+    form *= 1 - 0.28 * gauss(aa, 26, 12, Z, 1.582, 0.0065)       # eye sockets
+    form *= 1 - 0.14 * gauss(aa, 60, 12, Z, 1.605, 0.012)        # temples
+    form *= 1 - 0.18 * gauss(aa, 40, 10, Z, 1.530, 0.007)        # cheek hollows
+    for k in range(4):                                             # the fold from the nose's wing to the mouth
+        form *= 1 - 0.10 * gauss(aa, 14.5 + 1.2 * k, 1.6, Z, 1.546 - 0.0055 * k, 0.0022)
+    form *= 1 - 0.20 * ((aa > 25) & (aa < 100)) * gauss(Z, 1.493, 0.006, Z, 1.493, 1.0)  # under the jawline
+    form *= 1 + 0.07 * gauss(aa, 48, 10, Z, 1.561, 0.005)        # cheekbones
+    form *= 1 + 0.07 * ((aa < 4) & (Z > 1.553) & (Z < 1.588))    # the bridge of the nose
+    form *= 1 - 0.07 * (gauss(A, 11, 3.5, Z, 1.562, 0.008) + gauss(A, -11, 3.5, Z, 1.562, 0.008))
+    form *= 1 - 0.16 * gauss(aa, 0, 7, Z, 1.5452, 0.0016)        # under the nose
+    form *= 1 - 0.14 * gauss(aa, 0, 9, Z, 1.5152, 0.0016)        # under the lower lip
+    form *= 1 - 0.05 * gauss(aa, 0, 3, Z, 1.5395, 0.0020)        # the groove over the lip
+    form *= 1 + 0.05 * gauss(aa, 0, 7, Z, 1.502, 0.004)          # the point of the chin
+    reg *= form[..., None]
+    mix(reg, gauss(aa, 24, 9, Z, 1.5735, 0.0024), '#6e5258', 0.30)  # tired, bruised under the eyes
+    mix(reg, gauss(aa, 0, 6, Z, 1.556, 0.004), '#a86452', 0.25)     # nose raw from crying
+    mix(reg, gauss(aa, 46, 10, Z, 1.548, 0.008), '#9c6456', 0.12)
+    mix(reg, gauss(aa, 6.0, 1.8, Z, 1.5462, 0.0010), '#4a2e26', 0.75)  # nostrils
+    # lips: muted, a thin upper, the lower fuller; the line between them dark, the
+    # corners pulled down a hair
+    zl = 1.5245 - 0.0008 * np.clip((aa - 9) / 5, 0, 1)
+    up = (aa < 13) & (Z > zl) & (Z < 1.5312 - 0.0018 * (aa / 13) ** 2)
+    lo = (aa < 12) & (Z < zl) & (Z > 1.5178 + 0.0016 * (aa / 12) ** 2)
+    mix(reg, up, '#8e564e', 0.68)
+    mix(reg, lo, '#9a6259', 0.68)
+    mix(reg, lo & (Z > zl - 0.0025) & (aa < 6), '#a0726a', 0.25)   # light on the lower lip
+    mix(reg, (aa < 14.5) & (np.abs(Z - zl) < 0.0007), '#3a221e', 0.85)
+    # eyes: almond, heavy-lidded; dim whites, dark brown irises, a catchlight
+    for s in (1, -1):
+        da = (A - s * EYE_A) / 11.5
+        inner = np.clip(-da * s, 0, 1)      # 1 toward the nose
+        dd = np.clip(1 - da * da, 0, 1)
+        zt = EYE_Z + 0.0040 * dd ** 0.6 + 0.0004 * inner
+        zb = EYE_Z - 0.0028 * dd ** 0.75
+        inside = (np.abs(da) < 1) & (Z < zt) & (Z > zb)
+        mix(reg, inside, '#b4a698')
+        mix(reg, inside & (np.abs(da) > 0.7), '#8c7c72', 0.6)           # whites shaded at the corners
+        ir = ((A - s * (EYE_A - 0.6)) / 4.6) ** 2 + ((Z - (EYE_Z + 0.0001)) / 0.0038) ** 2
+        mix(reg, inside & (ir < 1), '#3d2b20')
+        mix(reg, inside & (ir < 1) & (ir > 0.6), '#241812', 0.7)
+        mix(reg, inside & (ir < 0.22), '#100b09')
+        mix(reg, inside & (Z > zt - 0.0012), '#1e140f', 0.55)           # the lid's shadow on the eye
+        cl = gauss(A, s * (EYE_A - 1.6), 0.9, Z, EYE_Z + 0.0013, 0.0005)
+        mix(reg, inside & (cl > 0.5), '#d6cec4', 0.8)
+        lash = (np.abs(da) < 1.12) & (Z >= zt) & (Z < zt + 0.0012 + 0.0004 * np.clip(-inner + 0.3, 0, 1))
+        mix(reg, lash, '#21140e', 0.95)
+        lid = (np.abs(da) < 1.05) & (Z >= zt) & (Z < 1.5878)
+        reg[lid] *= 0.86
+        crease = (np.abs(da) < 1.0) & (np.abs(Z - (1.5879 + 0.0007 * dd)) < 0.0006)
+        reg[crease] *= 0.72
+        rim = (np.abs(da) < 0.95) & (Z <= zb) & (Z > zb - 0.0010)
+        mix(reg, rim, '#8e5a54', 0.55)                                   # red-rimmed
+        mix(reg, gauss(da, -0.97 * s, 0.07, Z, EYE_Z - 0.0003, 0.0011), '#9a5e58', 0.6)  # inner corner
+        # brows: thin, brown, the inner ends lifted (worry), tapering out
+        t = np.clip((A * s - 7) / 33, 0, 1)
+        zc = 1.5925 + 0.0017 * np.exp(-(t / 0.2) ** 2) + 0.0010 * np.sin(np.pi * np.clip(t * 1.15, 0, 1))
+        hw = 0.0019 * (1 - t) + 0.0009
+        brow = ((A * s) > 7) & ((A * s) < 40) & (np.abs(Z - zc) < hw)
+        mix(reg, brow * (0.85 + 0.15 * nz2), '#33221a', 0.9)
+    # hair above the hairline (under the shell): dark, a softened edge of fine hair
+    hl = np.interp(aa, [0, 12, 26, 42, 62, 88, 118, 150, 180], [1.641, 1.642, 1.637, 1.627, 1.603, 1.588, 1.548, 1.505, 1.493])
+    hairc = '#38261a'
+    mix(reg, np.clip((Z - (hl - 0.003)) / 0.003, 0, 1) * 0.7 + (Z > hl) * 0.3, hairc)
+    mix(reg, v > 0.94, hairc)
+
+    # ---- hair shell: strands running back from the hairline, a sheen over the crown,
+    # the parting, sparse fine hair at the very edge ----
+    reg = Q.region(R2(R_HAIRSHELL))
+    H, W = reg.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    u = (xx + 0.5) / W
+    S = (yy + 0.5) / H / 0.88
+    A = np.interp(u * NCOL, col_idx, col_ang)
+    aa = np.abs(A)
+    reg[:] = _hexa('#3a2819')
+    sn = Q.value_noise(W, H, 2)
+    streak = 0.5 + 0.5 * np.sin(xx * 1.7 + sn * 7 + yy * 0.08)
+    reg *= (0.74 + 0.42 * streak + 0.1 * (Q.value_noise(W, H, 6) - 0.5))[..., None]
+    reg *= (1 + 0.32 * np.exp(-((S - 0.5) / 0.16) ** 2) * (1 - np.clip((aa - 100) / 60, 0, 1)))[..., None]  # sheen
+    reg *= (1 - 0.18 * ((aa > 130) & (S < 0.35)))[..., None]
+    part = (np.abs(A - 12) < 1.4) & (S > 0.03) & (S < 0.6)
+    mix(reg, part, '#7e6252', 0.7)
+    mix(reg, (np.abs(np.abs(A - 12) - 2.2) < 0.9) & (S > 0.03) & (S < 0.6), '#22170f', 0.5)
+    mix(reg, np.clip(1 - S / 0.07, 0, 1) * (0.35 + 0.3 * streak), skin, 0.55)
+    Q.fill(R2((0, 180, 64, 186)), '#33231a')
+    # swept locks and loose strands: a touch lighter than the shell so they read on it
+    r = R2(R_HAIR_LOCK)
+    Q.fill(r, '#4a3323')
+    lr = Q.region(r)
+    for x in range(lr.shape[1]):
+        lr[:, x] *= 0.75 + 0.5 * ((x * 5) % 7) / 6
+    Q.noise(r, 3, 0.12)
+    # ponytail: strands along its length, the ends lighter and thinner
+    r = R2(R_HAIR)
+    Q.fill(r, '#3c2a1b')
+    pr = Q.region(r)
+    for x in range(pr.shape[1]):
+        pr[:, x] *= 0.7 + 0.55 * ((x * 7) % 5) / 4
+    Q.noise(r, 3, 0.15)
+    pr[: pr.shape[0] // 5] *= 1.15
+    Q.fill(R2(R_TIE), '#181314')
+    # ears: skin a little pinker, the bowl in shadow, the rim catching light
+    r = R2(R_EAR)
+    Q.fill(r, '#8e6c5c')
+    Q.noise(r, 5, 0.05)
+    er = Q.region(r)
+    Hh, Ww = er.shape[:2]
+    er[int(Hh * 0.2):int(Hh * 0.85), int(Ww * 0.17):int(Ww * 0.33)] *= np.array([0.62, 0.55, 0.55], np.float32)
+    er[:, int(Ww * 0.33):int(Ww * 0.5)] *= 1.07
+    er[:, int(Ww * 0.66):] *= 0.75
+    # eyelids: the lid's skin, the lash line along its edge
+    r = R2(R_LID)
+    Q.fill(r, '#806052')
+    lr = Q.region(r)
+    lr[: max(2, lr.shape[0] // 4)] = _hexa('#21140e')
+    lr[lr.shape[0] // 4: lr.shape[0] // 2] *= 0.85
+    Q.posterize(64)
+    return Q.save(path, 'T_Leah_D')
 
 
 # ---------------------------------------------------------------------------
@@ -546,16 +795,37 @@ def idle_pose(t):
         ('upperarm_r', (0, 1, 0), -A_POSE - ARM_IN + 0.6 * sw),
         ('upperarm_l', (1, 0, 0), 2.0),
         ('upperarm_r', (1, 0, 0), 2.0),
-        ('lowerarm_l', (1, 0, 0), -11.0 - 0.8 * br),
-        ('lowerarm_r', (1, 0, 0), -11.0 - 0.8 * br),
-        ('lowerarm_l', (0, 0, 1), 8.0),
-        ('lowerarm_r', (0, 0, 1), -8.0),
+        # (the elbows are authored soft, ~14 degrees: the idle only breathes them)
+        ('lowerarm_l', (1, 0, 0), -3.0 - 0.8 * br),
+        ('lowerarm_r', (1, 0, 0), -3.0 - 0.8 * br),
+        ('lowerarm_l', (0, 0, 1), 4.0),
+        ('lowerarm_r', (0, 0, 1), -4.0),
         ('neck_01', (1, 0, 0), 5.0 + 0.4 * br),
         ('neck_01', (0, 1, 0), -0.4 * sw),
         ('head', (1, 0, 0), 2.5 + 1.2 * nod),
         ('head', (0, 0, 1), -2.0 + 1.0 * sw),
     ]
-    return rots, {'pelvis': (0.014 * sw, 0, 0.003 * br)}
+    lid = blink(t)
+    return rots, {'pelvis': (0.014 * sw, 0, 0.003 * br)}, {'eyelid_upper_l': (1, lid, 1), 'eyelid_upper_r': (1, lid, 1)}
+
+
+LID_OPEN = 0.16  # heavy lids: the top of the iris stays covered (she has not slept)
+BLINKS = (1.6, 5.3)  # seconds into the 8 s loop: 3.7 s and 4.3 s apart
+
+
+def blink(t):
+    """The upper lid's scale along its bone: LID_OPEN at rest, 1 (shut) at a blink's
+    bottom. A blink closes in 0.1 s, holds 0.05 s and opens over 0.17 s."""
+    k = 0.0
+    for t0 in BLINKS:
+        d = t - t0
+        if 0.0 <= d < 0.10:
+            k = max(k, smooth(0.0, 0.10, d))
+        elif 0.10 <= d < 0.15:
+            k = 1.0
+        elif 0.15 <= d < 0.32:
+            k = max(k, 1.0 - smooth(0.15, 0.32, d))
+    return LID_OPEN + (1.0 - LID_OPEN) * k
 
 
 def main():
@@ -566,14 +836,24 @@ def main():
     tex_path = os.path.join(ROOT, 'art/textures/T_Leah_D.png')
     img = paint(tex_path)
     body.data.materials.append(ck.make_material('M_Leah', img))
+    # the eyelids hang shut in the authored pose: tuck them inside the skull for the AO
+    # bake, or they would shadow the eyes they normally sit above
+    lids = [v.index for v in body.data.vertices if any(body.vertex_groups[g.group].name.startswith('eyelid') for g in v.groups)]
+    lid_co = {i: body.data.vertices[i].co.copy() for i in lids}
+    for i in lids:
+        body.data.vertices[i].co = SKULL_C
     ck.bake_ao_vertex_colors(body, samples=48, distance=0.25, strength=0.8, lift=0.15)
+    for i in lids:
+        body.data.vertices[i].co = lid_co[i]
     ck.multiply_vertex_colors(body, lambda co, n: 0.7 + 0.3 * min(1.0, max(0.0, co.z / 0.9)) ** 0.5)
 
-    ao = ck.make_armature(BONES)
+    lid = head_pt(EYE_A, 1.5868, 0.004)
+    bones = [(n, p, tuple(lid) if n == 'eyelid_upper_l' else h, tuple(lid - Vector((0, 0, 0.012))) if n == 'eyelid_upper_l' else t, r) for n, p, h, t, r in BONES]
+    ao = ck.make_armature(ck.mirror_bones([bb for bb in bones if not bb[0].endswith('_r')]))
     ck.bind([body], ao)
     ck.rebind_rest(ao, [body], [('upperarm_l', (0, 1, 0), -A_POSE), ('upperarm_r', (0, 1, 0), A_POSE)])
     rest_ankles = {sd: ao.data.bones['calf_' + sd].tail_local.copy() for sd in ('l', 'r')}
-    ck.key_idle(ao, 'A_Leah_Idle', 8.0, 30, idle_pose, step=2, post=lambda a, t: ck.plant_feet(a, rest_ankles))
+    ck.key_idle(ao, 'A_Leah_Idle', 8.0, 30, idle_pose, step=1, post=lambda a, t: ck.plant_feet(a, rest_ankles))
     print(f'[{NAME}] triangles: {ck.tri_count(body)}')
     objs = [ao, body]
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)

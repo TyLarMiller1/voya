@@ -59,17 +59,32 @@ collision boxes, Cycles AO baked to the `Col` vertex colour.
   material, `A_<Name>_Idle` idle animation. Mesh names the game relies on:
   `screen_front`, `screen_back` (the suited figure's screens: the runtime puts the
   animated static on them, see `prepareLoadedModel` in `src/assets/placeholderModels.ts`).
-- **Budget:** PS1-era, about 1,500-3,000 triangles per character (figure ~2,530 incl.
-  screens, Leah ~1,970); one 256 px atlas and one material per character (the figure
-  adds two screen materials). Silhouettes faceted on purpose: 16 sides round the coat,
-  12 round the head, 8 on limbs.
+- **Budget:** PS1-era, about 1,500-3,500 triangles per character (figure ~2,960 incl.
+  screens, Leah ~3,430); one atlas and one material per character (the figure adds two
+  screen materials). Silhouettes faceted on purpose: 16 sides round the coat, 8-10 on
+  limbs; the figure's head 12, Leah's head 16 columns spaced unevenly (dense across the
+  face, sparse round the back) on 17 rings placed on the features.
+- **Leah's head (cinematic close-ups at 0.7-1 m):** brow ridge, eye sockets, cheekbones,
+  nose, lips, chin and the jaw's angle are modelled (`FEATURES`, `NOSE_D` in
+  `build_leah.py`: radial displacements over the head loft), not only painted. Hair is a
+  shell over the skull from a hairline (a side parting grooved in, combed flat over the
+  ears) plus strand cards at the temples; the ponytail is three tapered locks under an
+  elastic; ears are lofted with a rim and lobe, their tops under the hair.
+- **Shared parts:** `charkit.boot` (sole slab proud of the upper, heel block, toe spring,
+  a shaft narrowing at the ankle) and `charkit.hand` (palm, four curled fingers, a split
+  thumb) build both characters' feet and Leah's hands; the figure keeps its own gloves.
 - **Atlas UVs:** `Builder.uv` in `lib/charkit.py` insets every atlas region by half a texel,
   so nearest-neighbour sampling never wraps into the neighbouring region (a seam on the edge
   once drew a line of scarf orange down Leah's back). Every character atlas follows this.
-- **Textures:** power-of-two PNG, 256 px, painted procedurally in the script (wool
+- **Textures:** power-of-two PNG, painted procedurally in the script (wool
   noise, fold streaks, seams, stains, grime), posterized, sampled nearest. Baked
   **ambient occlusion lives in vertex colour** (`Col` -> glTF `COLOR_0`, FBX vertex
-  colour; multiply it in the Unreal material).
+  colour; multiply it in the Unreal material). `T_SuitedFigure_D` is 256 px.
+  `T_Leah_D` is **512 px** so her face can carry a close-up: the body is painted at
+  256 px and doubled with nearest sampling (the same texels: the body keeps its 256
+  density), and the head, hair shell, ears and eyelids are painted at twice that density
+  in their regions (`paint_hi`). Still one texture and one material; UVs are in the
+  256-px region layout (normalised), so the half-texel inset is a whole texel at 512.
 - **Prelit screen light (figure only):** the custom vertex attribute `_ps1baked`
   (exported to glTF via `export_attributes`) holds the chest screen's cold under-glow
   and the rim light, baked in the authored pose. The web build adds it to the
@@ -77,7 +92,13 @@ collision boxes, Cycles AO baked to the `Col` vertex colour.
   material emissive bounce there).
 - **Skeleton:** UE Mannequin bone names (UE4-style spine count): `root, pelvis,
   spine_01..03, neck_01, head, clavicle_l/r, upperarm_l/r, lowerarm_l/r, hand_l/r,
-  thigh_l/r, calf_l/r, foot_l/r, ball_l/r`. No finger bones: the figure's gloves model four curled fingers and a thumb skinned to `hand_*`; Leah's hands are mittens. The
+  thigh_l/r, calf_l/r, foot_l/r, ball_l/r`. No finger bones: the figure's gloves and
+  Leah's bare hands model four curled fingers and a split thumb skinned to `hand_*`.
+  Leah adds `eyelid_upper_l/r` (children of `head`, pointing down the lid from the
+  crease; not on the Mannequin, so retargeting leaves them alone: drive them from
+  the idle or a facial pose asset). Her lids are authored shut and the idle scales each
+  bone along its length (local Y) to open them (`LID_OPEN` 0.16 of the lid shows) and
+  to blink: no morph targets, so the blink survives GLB and FBX as plain bone keys. The
   armature object is named `Armature` so Unreal drops it and `root` is the root bone.
   The meshes are authored in the pose they stand in, then **rebound to an A-pose rest**
   (arms raised ~30-34 degrees, like the Mannequin); the idle brings the arms back down.
@@ -85,7 +106,9 @@ collision boxes, Cycles AO baked to the `Col` vertex colour.
   the head held cocked, one slow extra tilt from the neck; the `head` bone is not keyed:
   the game turns it) and `A_Leah_Idle` (8 s loop: a 4 s breath through chest and
   shoulders, weight drifting foot to foot over 8 s with the feet planted, the head bowed
-  and settling). 30 fps keys.
+  and settling, two blinks at 1.6 s and 5.3 s: shut in 0.1 s, held 0.05 s, open over
+  0.17 s; the elbows are authored soft, ~14 degrees, so the arms never hang dead
+  straight). 30 fps keys (Leah every frame, for the blinks).
 
 ## Web build
 
