@@ -8,6 +8,11 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | --- | --- | --- | --- | --- |
 | `SK_SuitedFigure` (`model.figure`) | `build_suited_figure.py` | `public/assets/models/suited_figure.glb` | `export/unreal/SK_SuitedFigure.fbx` | `textures/T_SuitedFigure_D.png` |
 | `SK_Leah` (`model.leah`) | `build_leah.py` | `public/assets/models/leah.glb` | `export/unreal/SK_Leah.fbx` | `textures/T_Leah_D.png` |
+| `SK_Okoye` (`model.okoye`) | `build_okoye.py` | `public/assets/models/okoye.glb` | `export/unreal/SK_Okoye.fbx` | `textures/T_Okoye_D.png` |
+| `SK_OkoyeYoung` (`model.okoye_young`) | `build_okoye.py -- young` | `public/assets/models/okoye_young.glb` | `export/unreal/SK_OkoyeYoung.fbx` | `textures/T_OkoyeYoung_D.png` |
+| `SK_Father` (`model.father`) | `build_parents.py -- father` | `public/assets/models/father.glb` | `export/unreal/SK_Father.fbx` | `textures/T_Father_D.png` |
+| `SK_Mother` (`model.mother`) | `build_parents.py -- mother` | `public/assets/models/mother.glb` | `export/unreal/SK_Mother.fbx` | `textures/T_Mother_D.png` |
+| `SK_LeahYoung` (`model.leah_young`) | `build_leah_young.py` | `public/assets/models/leah_young.glb` | `export/unreal/SK_LeahYoung.fbx` | `textures/T_LeahYoung_D.png` |
 
 ## Rebuilding
 
@@ -30,6 +35,31 @@ the triangle count. Then `npm run build` and look at the model in the test room
 straps swept along paths (`ribbon`), boxes, mirroring with `_l`/`_r` weight swap,
 skeleton helpers, the A-pose rebind, idle keying, AO baking and the numpy texture
 painter, plus both exporters.
+
+### Cast (Phase 3)
+
+`lib/castkit.py` builds the supporting cast on top of charkit (additive; charkit is
+unchanged): Leah's head design as a parametric `HeadSpec` (sculpted loft, split mouth
+rings, ears, lids, `crop`/`short`/`long` hair shells plus ribbon cards), a `BodySpec`
+body (torso, collar, arms, hands with split thumbs, legs, shoes), TV rigs (`crt_box`,
+`screen_mesh`, straps), the skeleton (Mannequin names plus `jaw`, parent `head`, unkeyed
+so the game can drive it, and `eyelid_upper_l/r`), blinks and breathing, the 512 px
+painted atlas (2x face region), Cycles previews (`SK_<Name>_head*.png` close-ups too)
+and a multi-take FBX export (one NLA track per take, read back by `assert_takes`).
+
+```
+<blender python> art/build_okoye.py                # SK_Okoye        A_Okoye_Idle
+<blender python> art/build_okoye.py -- young       # SK_OkoyeYoung   A_OkoyeYoung_Idle, A_OkoyeYoung_Kneel
+<blender python> art/build_parents.py -- father    # SK_Father       A_Father_Idle, A_Father_Brace
+<blender python> art/build_parents.py -- mother    # SK_Mother       A_Mother_Idle, A_Mother_HoldTV, A_Mother_Kneel
+<blender python> art/build_leah_young.py           # SK_LeahYoung    A_LeahYoung_Idle, A_LeahYoung_HoldTV, A_LeahYoung_Huddle
+<blender python> art/props/build_cast_props.py     # SM_PortableTV (emit_screen, SOCKET_Light, SOCKET_Grip, UCX)
+```
+
+Extra takes are loops/holds for cutscenes (`BaseScene.playIdle(obj, 'A_Father_Brace')`);
+their previews are `SK_<Name>_<Take>_*.png`. `CAST_TALLY=1` prints triangles per part.
+`SM_PortableTV`'s `emit_screen` carries a painted snow frame; a scene that wants live
+static applies the static material to it itself.
 
 ### Static props
 
