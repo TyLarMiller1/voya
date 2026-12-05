@@ -32,6 +32,20 @@ export function setPS1Strength(s: number): void {
   ps1Uniforms.uAffine.value = s;
 }
 
+/**
+ * Every shader chunk include patchPS1 replaces, per stage and per material kind. A CI
+ * test can assert that THREE.ShaderLib still contains each one (three is pinned, but a
+ * bump must fail loudly in tests, not only in DEV). `gouraud` targets apply to
+ * MeshLambertMaterial only (ShaderLib.lambert); the rest to every patched material.
+ */
+export const PS1_PATCH_TARGETS = {
+  vertex: ['#include <common>', '#include <project_vertex>'],
+  fragment: ['#include <common>', '#include <map_fragment>'],
+  gouraudFragment: ['#include <lights_fragment_begin>', '#include <lights_fragment_maps>', '#include <lights_fragment_end>'],
+  /** Patched by createGlowMaterial / createStaticMaterial (placeholderModels) on top. */
+  emissive: ['#include <emissivemap_fragment>'],
+} as const;
+
 function replaceOnce(src: string, target: string, replacement: string): string {
   if (!src.includes(target)) {
     const msg = `[ps1Material] shader chunk "${target}" not found; Three.js changed?`;

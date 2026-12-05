@@ -43,10 +43,10 @@
       "src": null,
       "placeholder": {
         "pattern": "tiles",
-        "size": 64,
+        "size": 128,
         "colors": [
-          "#a09a84",
-          "#87957a"
+          "#857d68",
+          "#78806a"
         ]
       }
     },
@@ -69,8 +69,8 @@
         "pattern": "water",
         "size": 64,
         "colors": [
-          "#05080a",
-          "#2f4650"
+          "#0b1216",
+          "#4a6670"
         ]
       }
     },

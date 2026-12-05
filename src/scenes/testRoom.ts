@@ -23,6 +23,17 @@ import { createGlowMaterial, setFigureGlow, setStaticCalm, staticFlicker } from 
  */
 
 type V3 = [number, number, number];
+/** One quad of a merged glow decal (see TestRoom.decals). */
+interface Decal {
+  w: number;
+  h: number;
+  pos: V3;
+  rx: number;
+  ry?: number;
+  rz?: number;
+  /** Brightness of this quad, 0..1 (default 1). */
+  c?: number;
+}
 
 interface Piece {
   size: V3;
@@ -37,6 +48,10 @@ interface Piece {
   collide?: boolean;
   /** 0 = clean, 1 = full grime pass (default 1). */
   grime?: number;
+  /** Scales the baked cold bounce only (dark-albedo surfaces need more to stay readable). */
+  fill?: number;
+  /** Added to the box's UVs (in repeats): lines a texture's rows up with the floor. */
+  uvShift?: [number, number];
 }
 
 const _c = new THREE.Color();
@@ -104,6 +119,9 @@ const EMITTERS: Emitter[] = [
   { p: [-5.5, 0.15, -0.85], radius: 0.62, col: [3.0, 1.4, 0.38], wrap: 0.2, pow: 1.6 },
   // the shrine candle on the crate: the same, and the photo frame beside it catches it
   { p: [-3.59, 0.9, -2.52], radius: 0.6, col: [3.6, 1.6, 0.45], wrap: 0.1, pow: 1.5 },
+  // ...and its reach: a low warm wash over the crates, the floor and the brick behind,
+  // out to about a metre and a half, so the shrine is a pool of light, not a dot
+  { p: [-3.59, 0.95, -2.52], radius: 1.6, col: [0.55, 0.26, 0.075], wrap: 0.35, pow: 1.4 },
   // the TV's static: a cold wash in front of the screen, over the cabinet, chair and boards
   { p: [3.93, 0.86, -3.12], radius: 4.4, col: [0.45, 0.65, 0.9], wrap: 0.4, dir: [-0.14, 0, 0.99], pow: 1.3 },
   // street light leaking under the locked door: a low cold fan on the floor
@@ -119,13 +137,25 @@ const EMITTERS: Emitter[] = [
   { p: [-3.8, 2.3, 3.9], radius: 10, col: [0.07, 0.11, 0.13], wrap: 0.9, pow: 1.2 },
 ];
 const _pl = new THREE.Vector3();
+/**
+ * Brick is the darkest albedo in the room: in shadow it takes this much more of the cold
+ * bounce, so unlit brick sits at about 8-10 % luma with its courses still readable.
+ */
+const BRICK_FILL = 28;
 
-function bakedLight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+function bakedLight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3, fill = 1): THREE.Vector3 {
   // faint cold bounce everywhere, more toward the ceiling and on the window's side
   const hi = clamp01(y / 3);
   const room = z > -4 ? 1 : 0.45;
   const bounce = room * (0.4 + 0.6 * hi) * (ny < -0.5 ? 1.1 : ny > 0.5 ? 0.55 : 1) * (0.8 + 0.2 * clamp01((z + 4) / 8));
-  out.set(0.026 * bounce, 0.042 * bounce, 0.055 * bounce);
+  // extra fill (dark brick) only where the window's real light does not already reach
+  if (fill !== 1) {
+    const wx = x + 3.8;
+    const wy = y - 2.1;
+    const wz = z - 3.3;
+    fill = 1 + (fill - 1) * smoothstep(2.2, 6, Math.sqrt(wx * wx + wy * wy + wz * wz));
+  }
+  out.set(0.026 * bounce * fill, 0.042 * bounce * fill, 0.055 * bounce * fill);
   for (const E of EMITTERS) {
     const dx = E.p[0] - x;
     const dy = E.p[1] - y;
@@ -149,6 +179,7 @@ function bakedLight(x: number, y: number, z: number, nx: number, ny: number, nz:
 export default class TestRoom extends BaseScene {
   private batches = new Map<string, { mat: THREE.Material; geos: THREE.BufferGeometry[] }>();
   private ownMaterials: THREE.Material[] = [];
+  private ownTextures: THREE.Texture[] = [];
 
   private bulb!: THREE.SpotLight;
   private bulbRig!: THREE.Group;
@@ -157,7 +188,7 @@ export default class TestRoom extends BaseScene {
   private readonly bulbDrop = 0.55;
   private readonly bulbPower = 55;
   private readonly bulbReach = 5;
-  private readonly windowPower = 20;
+  private readonly windowPower = 28;
   private tube!: THREE.PointLight;
   private tubeMat!: THREE.MeshLambertMaterial;
   private windowLight!: THREE.PointLight;
@@ -184,8 +215,11 @@ export default class TestRoom extends BaseScene {
   private candleWallMat!: THREE.MeshLambertMaterial;
   private tubeGlowMat!: THREE.MeshLambertMaterial;
   private reflMat!: THREE.MeshLambertMaterial;
-  private refl!: THREE.Mesh;
-  private refl2!: THREE.Mesh;
+  /** The window's ripple slivers on the water: three sets drifting against each other. */
+  private refls: THREE.Mesh[] = [];
+  private readonly reflBase = 0.36;
+  private bulbRefl!: THREE.Mesh;
+  private bulbReflMat!: THREE.MeshLambertMaterial;
   private bulbPoolMat!: THREE.MeshLambertMaterial;
   private readonly bulbPool = 0.85;
   private readonly tubeGlow = 0.5;
@@ -313,22 +347,22 @@ export default class TestRoom extends BaseScene {
     // ----- walls -----
     // real brick: ~9 cm courses (0.75 m per 8-course repeat)
     const brick = (size: V3, pos: V3, cell = 1.25, tint: THREE.ColorRepresentation = '#ffffff') =>
-      this.piece({ size, pos, tex: 'tex.bricks', texScale: 0.75, cell, tint });
+      this.piece({ size, pos, tex: 'tex.bricks', texScale: 0.75, cell, tint, fill: BRICK_FILL });
     // east: dirty off-white and sick-green tiles to shoulder height (the affine
     // warping test), a bullnose capping row, nicotine plaster above. The flood
     // left a tide line: below it the tiles are stained dark and green.
+    // One texture repeat is the whole tiled height (8 rows of ~17 cm tiles), shifted so
+    // its bottom row sits on the floor: the rising damp, the wider black grout and the
+    // flood's tide line are painted into the texture's lower rows (tex.checker).
     const tileH = 1.4;
-    const tide = 0.42;
-    this.piece({ size: [0.2, tide, 8], pos: [5.1, 0, 0], tex: 'tex.checker', texScale: 0.75, cell: 1.0, grime: 1, tint: '#6e6c56' });
-    this.piece({ size: [0.2, tileH - tide, 8], pos: [5.1, tide, 0], tex: 'tex.checker', texScale: 0.75, cell: 1.0, grime: 0.8 });
-    this.piece({ size: [0.02, 0.022, 8], pos: [4.995, tide - 0.012, 0], tex: 'tex.concrete', tint: '#2a2a20', collide: false, grime: 0.4 });
+    this.piece({ size: [0.2, tileH, 8], pos: [5.1, 0, 0], tex: 'tex.checker', texScale: tileH, uvShift: [0, 0.5], cell: 0.7, grime: 0.7, tint: '#d8d4cc' });
     this.piece({ size: [0.2, H - tileH, 8], pos: [5.1, tileH, 0], tex: 'tex.plaster', texScale: 1.5, cell: 1.0, tint: '#9a9078' });
-    this.piece({ size: [0.04, 0.05, 8], pos: [4.985, tileH - 0.02, 0], tex: 'tex.checker', texScale: 0.75, tint: '#9c9484', collide: false, grime: 0.6 });
+    this.piece({ size: [0.04, 0.05, 8], pos: [4.985, tileH - 0.02, 0], tex: 'tex.checker', texScale: 0.75, tint: '#8a8272', collide: false, grime: 0.6 });
     brick([10.4, H, 0.2], [0, 0, 4.1], 0.5); // south: the window light is 0.7 m from it
     // north wall with a 2 m gap for the corridor: soot-dark brick, so the
     // brightest thing seen through the portal is the figure's chest
     const sooty = '#a3a6a8';
-    brick([4, H, 0.2], [-3, 0, -4.1], 1.0, sooty);
+    brick([4, H, 0.2], [-3, 0, -4.1], 0.5, sooty); // fine cells: the shrine candle's wash lands on them
     brick([4, H, 0.2], [3, 0, -4.1], 1.25, sooty);
     brick([2, 0.4, 0.2], [0, 2.6, -4.1], 1.25, '#8c8f92'); // lintel
     // west wall with a 1.2 m alcove opening at z -1.1..0.1
@@ -675,13 +709,17 @@ export default class TestRoom extends BaseScene {
     this.scene.add(this.bulb, this.bulb.target);
 
     // 2. sodium-less street light through the barred window: cold blue-green
+    // eight panes between the bars, none alike: grimed, one half-blind with paint,
+    // one cracked across and dark behind a sheet of board
     this.windowMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#6d97a2' }));
+    this.windowMat.emissiveMap = this.paneTexture();
     const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 0.56), this.windowMat);
     pane.position.set(-3.8, 2.35, 3.995);
     pane.rotation.y = Math.PI;
     this.scene.add(pane);
-    // long reach, low level: the cold wash that fills the whole room between the pools
-    this.windowLight = this.addPointLight([-3.8, 2.1, 3.3], '#5c93a6', this.windowPower, 12);
+    // the cold wash: brighter but shorter than before, so it pools round the window,
+    // the wall below it and the kerb, and leaves the middle of the room to the dark
+    this.windowLight = this.addPointLight([-3.8, 2.1, 3.3], '#5c93a6', this.windowPower, 7);
 
     // 3. the dying fluorescent tube halfway down the corridor
     this.tubeMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#d8f0e4' }));
@@ -755,6 +793,9 @@ export default class TestRoom extends BaseScene {
       { w: 1.05, h: 1.05, pos: [-5.5, 0.02, -0.85], rx: F },
       // the shrine: kept inside the crate top's edges (a decal past them floats in the air)
       { w: 0.42, h: 0.36, pos: [-3.6, 0.807, -2.56], rx: F },
+      // the shrine's reach: a faint ring on the floor round the crate (the crate hides
+      // the middle; the brick behind it is prelit, EMITTERS)
+      { w: 2.8, h: 2.8, pos: [-3.5, 0.003, -2.55], rx: F, c: 0.3 },
     ]).renderOrder = 2;
     // the alcove's back wall, a hand's width behind the flame
     this.candleWallMat = this.ownMat(createGlowMaterial('#ff9838', this.candleWall, false));
@@ -801,25 +842,108 @@ export default class TestRoom extends BaseScene {
     // the barred window, reflected in the black water: four streaks between the bars,
     // broken into ripple slivers that narrow away from the wall. Odd and even slivers
     // are two meshes that wobble against each other, a pixel or two either way.
-    this.reflMat = this.ownMat(createGlowMaterial('#86b2be', 0.62, false, 'streak'));
-    const even: { w: number; h: number; pos: V3; rx: number }[] = [];
-    const odd: { w: number; h: number; pos: V3; rx: number }[] = [];
-    for (const dx of [-0.45, -0.15, 0.15, 0.45]) {
-      for (let k = 0; k < 7; k++) {
-        const z = 3.78 - k * 0.25;
-        const w = 0.24 * (1 - k * 0.09) * (0.85 + 0.3 * hash3(k, Math.round(dx * 100), 3));
-        const jog = (hash3(k, Math.round(dx * 100), 9) - 0.5) * 0.04;
-        (k & 1 ? odd : even).push({ w, h: 0.3, pos: [-3.8 + dx + jog, 0.056, z], rx: F });
+    // Each pane's light comes back as a column of thin ripple slivers (2-3 px tall at
+    // 2 m), broken by gaps, dimmer and narrower away from the wall, in three sets that
+    // drift sideways against each other about a low-res pixel every 0.3 s.
+    this.reflMat = this.ownMat(createGlowMaterial('#86b2be', this.reflBase, false, 'flat'));
+    const sets: Decal[][] = [[], [], []];
+    for (const [ci, dx] of [-0.45, -0.15, 0.15, 0.45].entries()) {
+      let z = 3.93;
+      for (let k = 0; z > 2.0; k++) {
+        const h = hash3(k, ci, 3);
+        const step = 0.08 + 0.06 * hash3(k, ci, 5);
+        z -= step;
+        if (hash3(k, ci, 7) < 0.2) continue; // a gap in the column
+        const far = (3.93 - z) / 1.93; // 0 at the wall, 1 where the column dies out
+        const w = (0.24 - 0.13 * far) * (0.55 + 0.6 * h);
+        const jog = (hash3(k, ci, 9) - 0.5) * (0.05 + 0.08 * far);
+        const c = Math.pow(1 - far, 1.2) * (0.5 + 0.5 * hash3(k, ci, 11));
+        sets[k % 3].push({ w, h: 0.026 + 0.02 * hash3(k, ci, 13), pos: [-3.8 + dx + jog, 0.056, z], rx: F, c });
       }
     }
-    this.refl = this.decals(this.reflMat, even);
-    this.refl.renderOrder = 2;
-    this.refl2 = this.decals(this.reflMat, odd);
-    this.refl2.renderOrder = 2;
+    this.refls = sets.map((q) => {
+      const m = this.decals(this.reflMat, q);
+      m.renderOrder = 2;
+      return m;
+    });
+
+    // the bulb, reflected: a dim warm smear on the water where the bulb's mirror image
+    // would be seen from Leah's eye (placed every frame, see update)
+    this.bulbReflMat = this.ownMat(createGlowMaterial('#ffb466', 0.15, false));
+    this.bulbRefl = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.16), this.bulbReflMat);
+    this.bulbRefl.rotation.order = 'YXZ';
+    this.bulbRefl.rotation.x = F;
+    this.bulbRefl.renderOrder = 2;
+    this.scene.add(this.bulbRefl);
+
+    // the wet line: a one-pixel lighter edge where the water laps the kerb and the
+    // walls (a meniscus catching the window), broken and uneven along its length
+    const wetMat = this.ownMat(createGlowMaterial('#7c9aa4', 0.24, false, 'flat'));
+    const wet: Decal[] = [];
+    const edge = (x0: number, z0: number, x1: number, z1: number, salt: number) => {
+      const len = Math.hypot(x1 - x0, z1 - z0);
+      const ry = Math.atan2(x1 - x0, z1 - z0);
+      let s = 0;
+      for (let k = 0; s < len; k++) {
+        const seg = 0.3 + 0.6 * hash3(k, salt, 17);
+        const e = Math.min(len, s + seg);
+        if (hash3(k, salt, 19) > 0.06) {
+          const m = (s + e) / 2 / len;
+          wet.push({ w: 0.014, h: e - s, pos: [x0 + (x1 - x0) * m, 0.057, z0 + (z1 - z0) * m], rx: F, ry, c: 0.45 + 0.4 * hash3(k, salt, 23) });
+        }
+        s = e + 0.015;
+      }
+    };
+    edge(-4.99, 1.006, -2.006, 1.006, 1); // the kerb across the front
+    edge(-2.006, 1.006, -2.006, 3.99, 2); // the kerb down the side
+    edge(-4.99, 3.99, -2.006, 3.99, 3); // the south wall
+    edge(-4.99, 1.006, -4.99, 3.99, 4); // the west wall
+    this.decals(wetMat, wet).renderOrder = 2;
   }
 
-  /** Quads (PlaneGeometry faces +z before rotation) merged into one additive mesh. */
-  private decals(mat: THREE.Material, quads: { w: number; h: number; pos: V3; rx: number; ry?: number; rz?: number }[]): THREE.Mesh {
+  /**
+   * The window's glass as a 32x16 emissive mask (4 x 2 panes of 8 x 8 texels, the bars
+   * between them): every pane its own brightness, grime thicker toward the bottom
+   * corners, one pane painted half over, one cracked and dark with a pale crack line.
+   */
+  private paneTexture(): THREE.DataTexture {
+    const W = 32;
+    const H = 16;
+    const d = new Uint8Array(W * H * 4);
+    const level = [0.95, 0.62, 0.82, 0.5, 0.74, 1.0, 0.28, 0.86];
+    const cracked = 6;
+    const painted = 3;
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const px = Math.floor(x / 8);
+        const py = Math.floor(y / 8);
+        const pi = py * 4 + px;
+        const lx = x % 8;
+        const ly = y % 8;
+        let v = level[pi] * (0.86 + 0.28 * hash3(x, y, 31));
+        // grime: darker toward the lower corners of each pane (rows run bottom-up)
+        v *= 1 - 0.35 * Math.pow(Math.max(Math.abs(lx - 3.5) / 3.5, 1 - ly / 7), 3);
+        if (pi === painted && ly > 3) v *= 0.35;
+        if (pi === cracked && Math.abs(lx - (1 + ly * 0.8)) < 0.6) v = 0.9;
+        const c = Math.round(255 * Math.min(1, v));
+        const i = (y * W + x) * 4;
+        d[i] = d[i + 1] = d[i + 2] = c;
+        d[i + 3] = 255;
+      }
+    const tex = new THREE.DataTexture(d, W, H, THREE.RGBAFormat);
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+    this.ownTextures.push(tex);
+    return tex;
+  }
+
+  /**
+   * Quads (PlaneGeometry faces +z before rotation) merged into one additive mesh.
+   * `c` scales a quad's brightness (vertex colour; the glow shader multiplies by it).
+   */
+  private decals(mat: THREE.Material, quads: Decal[]): THREE.Mesh {
     const geos: THREE.BufferGeometry[] = [];
     for (const q of quads) {
       const g = new THREE.PlaneGeometry(q.w, q.h);
@@ -827,8 +951,12 @@ export default class TestRoom extends BaseScene {
       g.rotateZ(q.rz ?? 0);
       g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(q.rx, q.ry ?? 0, 0, 'YXZ')));
       g.translate(...q.pos);
+      const n = g.getAttribute('position').count;
+      const k = q.c ?? 1;
+      g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(k), 3));
       geos.push(g);
     }
+    mat.vertexColors = true;
     const geo = mergeGeometries(geos, false)!;
     for (const g of geos) g.dispose();
     const mesh = this.fixed(new THREE.Mesh(geo, mat));
@@ -1039,17 +1167,17 @@ export default class TestRoom extends BaseScene {
 
   /**
    * The figure's static, on top of the panner's own 1/d (refDistance 1, which
-   * goes flat inside a metre): eased off beyond 4 m, flat from 4 to 2 m, and
-   * pushed up again inside 2 m where the panner stops helping. Measured at the
-   * mix: about -49 dBFS at 11 m, -43 at 8, -36 at 4, -27 at 2, -21.5 at 1 m,
-   * more than +3 dB for every halving of the distance all the way in, never
-   * saturating.
+   * goes flat inside a metre): eased off beyond 4 m, then still climbing gently
+   * from 4 m in (no flat spot: the panner's 1/d plus this gives more than +3 dB
+   * per metre from 4 to 2 m), and pushed a little more inside 2 m where the panner
+   * stops helping. Same level as before beyond 4 m; under +2 dB more at 1 m, so the
+   * close hiss never saturates.
    */
   private static figureStaticGain(d: number): number {
     const FULL = 0.82;
     if (d > 4) return FULL * Math.pow(4 / d, 0.85);
-    if (d < 2) return FULL * Math.pow(2 / Math.max(d, 0.5), 0.15);
-    return FULL;
+    if (d >= 2) return FULL * Math.pow(4 / d, 0.35);
+    return FULL * Math.pow(2, 0.35) * Math.pow(2 / Math.max(d, 0.5), 0.1);
   }
 
   /** Scene sound: hum wobble, rain detail, a far siren, the drip, static that rises near the figure. */
@@ -1196,6 +1324,34 @@ export default class TestRoom extends BaseScene {
     this.pumpCaptions(ctx, quiet);
   }
 
+  /**
+   * The bulb's mirror image in the basin: where the line from the eye to the bulb's
+   * reflection (mirrored in the water plane) meets the water. Seen from most of the
+   * room that point is off the basin; then the smear rests on the nearest stretch of
+   * water and dims, so the water always carries a little warm light that moves with
+   * Leah. It shivers a pixel either way with the ripples.
+   */
+  private placeBulbReflection(ctx: GameContext, car: number): void {
+    const W = 0.054;
+    ctx.activeCamera.getWorldPosition(_eye);
+    const bp = this.bulb.position;
+    const my = 2 * W - bp.y;
+    const k = (_eye.y - W) / Math.max(0.05, _eye.y - my);
+    let x = _eye.x + (bp.x - _eye.x) * k;
+    let z = _eye.z + (bp.z - _eye.z) * k;
+    const cx = Math.min(-2.12, Math.max(-4.88, x));
+    const cz = Math.min(3.88, Math.max(1.12, z));
+    const off = Math.hypot(x - cx, z - cz);
+    x = cx + 0.006 * Math.sin(this.t * 7.3) + 0.004 * Math.sin(this.t * 17.9);
+    z = cz + 0.005 * Math.sin(this.t * 5.1 + 1);
+    this.bulbRefl.position.set(x, W + 0.003, z);
+    // long axis toward the eye (reflections stretch toward the viewer)
+    this.bulbRefl.rotation.y = Math.atan2(_eye.x - x, _eye.z - z);
+    this.bulbRefl.updateMatrix();
+    const near = off < 0.01 ? 1 : Math.max(0.3, 1 - off / 3);
+    this.bulbReflMat.opacity = 0.15 * near * (this.bulb.intensity / this.bulbPower) * (1 - 0.4 * car);
+  }
+
   /** Is the figure's head inside the middle of the view (about 30 degrees either way) and not too far? */
   private watchingFigure(ctx: GameContext): boolean {
     const cam = ctx.activeCamera;
@@ -1243,15 +1399,16 @@ export default class TestRoom extends BaseScene {
     const car = (cs >= 0 && cs < 1 ? Math.sin(cs * Math.PI) : 0) * (calm ? 0.35 : 1);
     this.windowLight.intensity = this.windowPower * (0.92 + 0.08 * Math.sin(t * 0.4) + car * car);
     this.windowMat.emissiveIntensity = 0.85 + 0.6 * car;
-    this.reflMat.opacity = (0.56 + 0.08 * Math.sin(t * 1.7) * Math.sin(t * 0.9)) * (1 + 0.9 * car);
-    // the reflected slivers wobble on the water against each other, a pixel or two
-    // either way (stronger for a moment after each drop lands)
-    const stir = 1 + 1.5 * Math.max(0, 1 - (t - this.dropLandedAt) / 1.2);
-    const wob = (0.014 * Math.sin(t * 4.4) + 0.006 * Math.sin(t * 9.1)) * stir;
-    this.refl.position.x = wob;
-    this.refl.updateMatrix();
-    this.refl2.position.x = -wob * 0.8;
-    this.refl2.updateMatrix();
+    this.reflMat.opacity = this.reflBase * (0.9 + 0.1 * Math.sin(t * 1.7) * Math.sin(t * 0.9)) * (1 + 0.9 * car);
+    // the reflected slivers drift sideways against each other (about a low-res pixel
+    // every 0.3 s), with a quicker shiver for a moment after each drop lands
+    const stir = Math.max(0, 1 - (t - this.dropLandedAt) / 1.2);
+    for (let i = 0; i < this.refls.length; i++) {
+      const m = this.refls[i];
+      m.position.x = 0.035 * Math.sin(t * 0.6 + i * 2.1) + 0.012 * stir * Math.sin(t * 13 + i * 1.7);
+      m.updateMatrix();
+    }
+    this.placeBulbReflection(ctx, car);
 
     // 3. tube: 100 Hz shimmer, a stutter every 5-14 s, a rarer longer brownout (12-26 s)
     let lv = 0.93 + 0.07 * Math.sin(t * 91) * Math.sin(t * 17);
@@ -1359,6 +1516,8 @@ export default class TestRoom extends BaseScene {
     super.dispose();
     for (const m of this.ownMaterials) m.dispose();
     this.ownMaterials = [];
+    for (const t of this.ownTextures) t.dispose();
+    this.ownTextures = [];
     this.waterTex?.dispose();
   }
 
@@ -1406,10 +1565,14 @@ export default class TestRoom extends BaseScene {
       collide: o.collide,
     });
     this.scene.remove(mesh);
+    if (o.uvShift) {
+      const uv = mesh.geometry.getAttribute('uv');
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) + o.uvShift[0], uv.getY(i) + o.uvShift[1]);
+    }
     const geo = mesh.geometry.toNonIndexed();
     mesh.geometry.dispose();
     geo.applyMatrix4(mesh.matrix);
-    this.bake(geo, o.tint ?? '#ffffff', o.grime ?? 1);
+    this.bake(geo, o.tint ?? '#ffffff', o.grime ?? 1, 1, o.fill ?? 1);
     bt.geos.push(geo);
   }
 
@@ -1470,7 +1633,7 @@ export default class TestRoom extends BaseScene {
    * streaks, nicotine toward the ceiling, dark wet corners on the floor,
    * water stains on the ceiling. PS1 games baked this kind of thing too.
    */
-  private bake(geo: THREE.BufferGeometry, tint: THREE.ColorRepresentation, amount: number, light = 1): void {
+  private bake(geo: THREE.BufferGeometry, tint: THREE.ColorRepresentation, amount: number, light = 1, fill = 1): void {
     const pos = geo.getAttribute('position');
     const nrm = geo.getAttribute('normal');
     const n = pos.count;
@@ -1550,7 +1713,7 @@ export default class TestRoom extends BaseScene {
       col[i * 3] = _c.r * f * ra;
       col[i * 3 + 1] = _c.g * f * ga;
       col[i * 3 + 2] = _c.b * f * ba;
-      bakedLight(x, y, z, nx, ny, nz, _pl);
+      bakedLight(x, y, z, nx, ny, nz, _pl, fill);
       lit[i * 3] = _pl.x * light;
       lit[i * 3 + 1] = _pl.y * light;
       lit[i * 3 + 2] = _pl.z * light;

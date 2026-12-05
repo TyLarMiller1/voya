@@ -81,6 +81,7 @@ function tickStatic(): void {
   const now = performance.now() / 1000;
   if (now - staticLast < 1 / STATIC_HZ) return;
   staticLast = now;
+  tickSurge(now);
   fillStatic(now);
   staticTex!.needsUpdate = true;
   // the whole screen breathes a little, like a cheap tube
@@ -175,6 +176,10 @@ const GLOW_FRAG = /* glsl */ `
   // six levels, ordered-dithered between them: no contour rings, no airbrush
   gf = floor(gf * 6.0 + (m + 0.5) / 16.0) / 6.0;
   totalEmissiveRadiance *= gf;
+  #ifdef USE_COLOR
+  // per-quad brightness for merged decals (vertex colours): one draw call, many levels
+  totalEmissiveRadiance *= vColor.rgb;
+  #endif
 }
 #endif
 `;
@@ -231,13 +236,79 @@ function staticTexture(): THREE.DataTexture {
   return staticTex;
 }
 
-/** Emissive material showing the shared TV static. gain scales its brightness. */
-export function createStaticMaterial(tint: THREE.ColorRepresentation = '#ffffff', gain = 1): THREE.MeshLambertMaterial {
+/**
+ * A cheap CRT on top of the snow (screens only): the curved glass falls off toward the
+ * corners (about 30 % darker there), a broad, faint hum bar crawls slowly up the
+ * picture (the mains beating against the field rate), the whole tube surges brighter
+ * for a moment now and then, and one bright pixel rings the glass where it meets the
+ * bezel. `uCrtRect` is the screen's sub-rectangle of the shared static texture.
+ */
+const CRT_FRAG = /* glsl */ `
+#include <emissivemap_fragment>
+#ifdef USE_EMISSIVEMAP
+{
+  vec2 cq = (vEmissiveMapUv - uCrtRect.xy) / (uCrtRect.zw - uCrtRect.xy) * 2.0 - 1.0;
+  float r2 = 0.5 * dot(cq * cq, vec2(1.0));
+  float vig = 1.0 - 0.36 * r2 * sqrt(r2);
+  float hb = fract(cq.y * 0.5 + 0.5 - uCrtTime * 0.11);
+  float hum = 0.96 + uCrtHum * smoothstep(0.0, 0.22, hb) * (1.0 - smoothstep(0.22, 0.55, hb));
+  totalEmissiveRadiance *= vig * hum * uCrtSurge;
+  vec2 px = max(fwidth(cq), vec2(1e-4));
+  vec2 e = (1.0 - abs(cq)) / px;
+  if (min(e.x, e.y) < 1.0) totalEmissiveRadiance += vec3(0.13, 0.15, 0.16) * uCrtSurge;
+}
+#endif
+`;
+const crtTime = { value: 0 };
+const crtSurge = { value: 1 };
+const crtHum = { value: 0.14 };
+let surgeAt = -1;
+let surgeNext = 5;
+let surgeLen = 0.2;
+
+/** Occasional brief surges of the tubes (reduce flashing: rarer, smaller, softer). */
+function tickSurge(now: number): void {
+  crtTime.value = now;
+  crtHum.value = staticCalm ? 0.06 : 0.14;
+  if (now >= surgeNext) {
+    surgeAt = now;
+    surgeLen = 0.12 + Math.random() * 0.18;
+    surgeNext = now + (staticCalm ? 9 : 4) + Math.random() * (staticCalm ? 10 : 6);
+  }
+  const st = now - surgeAt;
+  if (st >= 0 && st < surgeLen) {
+    const k = Math.sin((st / surgeLen) * Math.PI);
+    crtSurge.value = 1 + (staticCalm ? 0.07 : 0.32) * k;
+  } else crtSurge.value = 1;
+}
+
+/**
+ * Emissive material showing the shared TV static. gain scales its brightness; `rect`
+ * (u0, v0, u1, v1) is the part of the static texture the screen shows, for the CRT pass.
+ */
+export function createStaticMaterial(tint: THREE.ColorRepresentation = '#ffffff', gain = 1, rect: [number, number, number, number] = [0, 0, 1, 1]): THREE.MeshLambertMaterial {
   const m = createPS1Material({ color: '#000000', emissive: tint });
   m.emissiveMap = staticTexture();
   m.emissiveIntensity = gain;
   m.userData.staticGain = gain;
   m.onBeforeRender = tickStatic;
+  m.defines = { ...(m.defines ?? {}), PS1_CRT: '' };
+  const crtRect = { value: new THREE.Vector4(...rect) };
+  const base = m.onBeforeCompile;
+  m.onBeforeCompile = (shader, renderer) => {
+    base.call(m, shader, renderer);
+    if (!shader.fragmentShader.includes('#include <emissivemap_fragment>')) {
+      console.warn('[placeholderModels] emissivemap_fragment not found; Three.js changed?');
+      return;
+    }
+    shader.uniforms.uCrtRect = crtRect;
+    shader.uniforms.uCrtTime = crtTime;
+    shader.uniforms.uCrtSurge = crtSurge;
+    shader.uniforms.uCrtHum = crtHum;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec4 uCrtRect;\nuniform float uCrtTime;\nuniform float uCrtSurge;\nuniform float uCrtHum;')
+      .replace('#include <emissivemap_fragment>', CRT_FRAG);
+  };
   staticMats.push(m);
   m.addEventListener('dispose', () => {
     staticMats = staticMats.filter((x) => x !== m);
@@ -341,7 +412,7 @@ export function makePlaceholderModel(p: ModelPlaceholder): THREE.Object3D {
   switch (p.shape) {
     case 'box': {
       const [w, h, d] = p.size ?? [0.5, 0.5, 0.5];
-      if (Math.min(w, h, d) <= 0.05) buildFramedPanel(b, w, h, d, color);
+      if (Math.min(w, h, d) <= 0.05) buildFramedPanel(b, w, h, d, color, root);
       else buildCrate(b, w, h, d, color);
       root.add(b.build(vmat, Math.max(h, 0.3)));
       break;
@@ -354,7 +425,7 @@ export function makePlaceholderModel(p: ModelPlaceholder): THREE.Object3D {
     }
     case 'photo': {
       const [w, h, d] = p.size ?? [0.2, 0.26, 0.03];
-      buildFramedPanel(b, w, h, d, color);
+      buildFramedPanel(b, w, h, d, color, root);
       root.add(b.build(vmat, Math.max(h, 0.3)));
       break;
     }
@@ -391,7 +462,7 @@ export function makePlaceholderModel(p: ModelPlaceholder): THREE.Object3D {
  * The signature image: a faceless person with a boxy CRT rig strapped to the
  * chest and back, both screens hissing static. Slightly wrong: too tall, too
  * narrow in the shoulders, arms a hand too long and held off the body, head
- * cocked on a long neck, wrapped in a dark stocking hood with no face at all.
+ * cocked on a long neck, a dark stocking pulled down over it, no face at all.
  * Dark cloth everywhere so the chest screen is the brightest thing on it.
  * Faces +z. About 900 triangles, 4 draw calls.
  */
@@ -409,7 +480,6 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   const trousers = shade(coatHex, 0.9, -0.05);
   const shoe = new THREE.Color('#0b0a0a');
   const glove = new THREE.Color('#141414'); // gloved: no pale flesh anywhere
-  const hood = new THREE.Color('#1c1e20');
   const plastic = new THREE.Color('#37332b'); // nicotine-beige rig housing, grimed dark: the screen is the only bright thing
   const plasticDark = new THREE.Color('#191714');
   const webbing = new THREE.Color('#4a4838'); // olive webbing: a shade lighter than the coat, so the straps read
@@ -437,12 +507,12 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   // pockets
   B(0.1, 0.015, 0.01, -0.11, 0.76, 0.128, coatEdge);
   B(0.1, 0.015, 0.01, 0.11, 0.76, 0.128, coatEdge);
-  // one sloped yoke for both shoulders: a single extruded profile from the neck,
-  // falling away in a smooth curve and rolling over the top of each arm, so the
-  // silhouette is one clean line (separate boxes read as a jagged, stepped fringe)
+  // one yoke for both shoulders: a single extruded profile, two hard flat planes
+  // sloping down from the collar to a sharp shoulder point, then straight down the
+  // arm: a heavy coat with a box strapped over it, not a rounded mannequin
   {
     const half: [number, number][] = [
-      [0.0, 0.07], [0.06, 0.068], [0.11, 0.055], [0.16, 0.034], [0.205, 0.008], [0.245, -0.022], [0.278, -0.056], [0.298, -0.095], [0.305, -0.14], [0.29, -0.17],
+      [0.0, 0.068], [0.05, 0.066], [0.262, 0.004], [0.292, -0.01], [0.302, -0.036], [0.304, -0.17],
     ];
     const shape = new THREE.Shape();
     shape.moveTo(-0.15 * s, -0.12 * s);
@@ -506,12 +576,12 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
 
   // screens (separate material: emissive static). The chest is the brightest
   // thing on the figure; a faint cold halo spills past the bezel onto the coat.
-  const screen = createStaticMaterial('#ffffff', 1.0);
+  const screen = createStaticMaterial('#ffffff', 1.0, [0, 0, 0.5, 0.5]);
   // curved glass, sitting 5 mm proud of the housing (it z-fought the box face and
   // lost half the picture up close), bulging another centimetre at the middle
   const chest = new THREE.Mesh(screenPlane(0.34 * s, 0.25 * s, 0, 0, 0.5, 0.5, 0.011 * s), screen);
   chest.position.set(0, 1.175 * s, (cz + 0.05) * s);
-  const backScreen = new THREE.Mesh(screenPlane(0.3 * s, 0.22 * s, 0.5, 0.5, 1, 1, 0.009 * s), createStaticMaterial('#ffffff', 0.85));
+  const backScreen = new THREE.Mesh(screenPlane(0.3 * s, 0.22 * s, 0.5, 0.5, 1, 1, 0.009 * s), createStaticMaterial('#ffffff', 0.85, [0.5, 0.5, 1, 1]));
   backScreen.position.set(0, 1.2 * s, (bz - 0.045) * s);
   backScreen.rotation.y = Math.PI;
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.56 * s, 0.44 * s), createGlowMaterial('#bcd0d0', 0.05));
@@ -525,61 +595,79 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   glint.renderOrder = 3;
   root.add(chest, backScreen, halo, glint);
 
-  // faceless head on its own pivot (scenes may twitch it): a stocking hood
-  // pulled over an egg, a lathe of 12 sides. The neck is the same surface, so
-  // chin and neck run together with no seam; the cloth sags at the back of the
-  // skull. Cocked and dropped a few degrees at rest: listening.
+  // faceless head on its own pivot (scenes may twitch it): a tight dark stocking pulled
+  // down over a long skull, the same cloth as the coat, no hood rim and no hole. The
+  // stocking is drawn flat across the face, so all that is left of a face is a faint
+  // ridge of a nose under the cloth, and the front is the darkest value on
+  // the whole figure. A long neck in the same cloth. Cocked and dropped a few degrees
+  // at rest: listening.
   const head = new THREE.Group();
   head.name = 'head';
   head.position.set(0, 1.62 * s, 0.02 * s);
   head.rotation.set(0.12, 0, 0.15);
   const hb = new Builder();
-  // profile (radius, height) from the collar up: 1.15 : 1 egg, 0.19 m wide
-  const prof: [number, number][] = [
-    [0.05, -0.12], [0.042, -0.07], [0.045, -0.03], [0.068, 0.0], [0.088, 0.04], [0.096, 0.09],
-    [0.093, 0.135], [0.078, 0.175], [0.05, 0.205], [0.001, 0.222],
-  ];
-  const skull = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r * s, y * s)), 12);
+  // skull: a 16 x 12 sphere pulled into a long egg, 0.162 m wide, 0.245 m tall (an
+  // eighth narrower and a tenth taller than a person's: wrong without being cartoon)
+  const RX = 0.081;
+  const RY = 0.1225;
+  const RZ = 0.094;
+  const CY = 0.118;
+  const skull = new THREE.SphereGeometry(1, 16, 12);
   const sp = skull.getAttribute('position');
   for (let i = 0; i < sp.count; i++) {
-    const x = sp.getX(i);
-    const y = sp.getY(i);
-    let z = sp.getZ(i);
-    // a little deeper than wide, and the hood sags behind the skull
-    if (z < 0) {
-      const sag = Math.max(0, 1 - Math.abs(y - 0.05 * s) / (0.1 * s));
-      z *= 1.08 + 0.12 * sag;
-      sp.setY(i, y - 0.012 * s * sag);
-    } else if (y > 0.02 * s && y < 0.17 * s) {
-      // the face: cloth drawn taut and flat across it
-      z = Math.min(z, 0.072 * s);
+    const ux = sp.getX(i);
+    const uy = sp.getY(i);
+    const uz = sp.getZ(i);
+    // jaw narrower than the crown, the back of the skull fuller than the face
+    const jaw = Math.max(0, -uy);
+    let x = ux * RX * (1 - 0.2 * jaw * jaw);
+    // the occiput swells out behind, above the nape: a skull, not an egg, from the side
+    const occ = uz < 0 ? Math.max(0, 1 - Math.abs(uy - 0.15) / 0.6) : 0;
+    let z = uz * RZ * (uz < 0 ? 1.04 + 0.14 * occ : 1 - 0.16 * jaw * jaw);
+    const y = uy * RY;
+    if (uz > 0) {
+      // the stocking drawn taut and flat across the face
+      const band = Math.max(0, 1 - Math.abs(uy + 0.05) / 0.75);
+      z = Math.min(z, RZ * (0.8 + 0.2 * (1 - band)));
+      // under it, the faint ridge of a nose (one vertex column on the centre line)
+      const mid = Math.exp(-((x / 0.011) * (x / 0.011)));
+      if (uy > -0.42 && uy < 0.12) z += 0.008 * mid * (1 - Math.abs(uy + 0.15) / 0.3);
     }
-    sp.setXYZ(i, x * 0.97, sp.getY(i), z);
+    if (Math.abs(x) < 1e-6) x = 0;
+    sp.setXYZ(i, x * s, (y + CY) * s, z * s);
   }
+  // smooth normals (computed while indexed): a stocking over a skull, not a faceted gem
+  skull.computeVertexNormals();
   const skullGeo = skull.toNonIndexed();
   skull.dispose();
-  skullGeo.computeVertexNormals();
-  hb.add(skullGeo, hood, 0, 0, 0);
-  const headMesh = hb.build(cloth, 0.25 * s, 0.75);
+  // a shade darker than the coat: a big smooth surface reads lighter than folded cloth
+  const stocking = shade(coatHex, 0.8);
+  hb.add(skullGeo, stocking, 0, 0, 0);
+  // the neck, a little forward of the skull's centre, into the collar
+  hb.add(new THREE.CylinderGeometry(0.047 * s, 0.056 * s, 0.17 * s, 8), stocking, 0, -0.05 * s, -0.008 * s, 0.22);
+  const headMesh = hb.build(cloth, 0.25 * s, 1);
+  // the front of the stocking: darker than everything else on the figure, in one smooth
+  // fall from the crown to the chin (no band, no hole: just the cloth gone darker as it
+  // turns toward you), so the light from the tube behind only ever rims the very top
+  {
+    const nrm = headMesh.geometry.getAttribute('normal');
+    const col = headMesh.geometry.getAttribute('color');
+    for (let i = 0; i < nrm.count; i++) {
+      const k = Math.min(1, Math.max(0, (nrm.getZ(i) + 0.15) / 0.75));
+      const f = 1 - 0.42 * k * k * (3 - 2 * k);
+      col.setXYZ(i, col.getX(i) * f, col.getY(i) * f, col.getZ(i) * f);
+    }
+  }
   head.add(headMesh);
-  // the blank face: a flat oval of darker cloth. Unlit and darker than the
-  // hood and coat, so no light ever finds a feature on it.
-  // (pure black: the grade lifts near-blacks toward blue, so anything above zero would glow)
-  const faceMat = createPS1Material({ color: '#000000', emissive: '#000000' });
-  const face = new THREE.Mesh(new THREE.CircleGeometry(1, 10), faceMat);
-  face.scale.set(0.058 * s, 0.078 * s, 1);
-  face.position.set(0, 0.098 * s, 0.0735 * s);
-  face.name = 'face';
-  head.add(face);
   root.add(head);
   // a worn sheen on the crown only: the tube behind and above catches it as a
   // one-pixel cold rim on top of the head; the body's sheen stays on the rig tops
-  rimSheen(headMesh, 2.4, true);
+  rimSheen(headMesh, 1.7, true);
   rimSheen(body, 1.5, false);
   // the screen lights its wearer from below; the tube behind rims the crown and shoulders
   head.updateMatrix();
-  bakeFigureLight(body, null, s, cz, 1, 1);
-  bakeFigureLight(headMesh, head.matrix, s, cz, 2, 2.6);
+  bakeFigureLight(body, null, s, cz, 1, 1, false);
+  bakeFigureLight(headMesh, head.matrix, s, cz, 5, 0.8, true);
 }
 
 /** Runtime scale of the figure's baked light (follows the static's brightness). */
@@ -600,13 +688,13 @@ export function setFigureGlow(k: number): void {
 /**
  * Prelit light on the suited figure, in its local frame (faces +z):
  *  - under-glow: the chest screen as a soft cold emitter a hand in front of the glass.
- *    It finds the chin and the underside of the hood, the coat front round and below
+ *    It finds the jaw's underside and the neck, the coat front round and below
  *    the rig, the gloves. Falls off with distance squared, wrapped a little.
  *  - rim: the tube hangs behind and above; up- and side-facing faces of the head and
  *    shoulders catch a faint cold edge, so the egg head separates from the dark.
  * `toLocal` places head geometry (it hangs off its own pivot) in the figure frame.
  */
-function bakeFigureLight(mesh: THREE.Mesh, toLocal: THREE.Matrix4 | null, s: number, cz: number, glowGain: number, rimGain: number): void {
+function bakeFigureLight(mesh: THREE.Mesh, toLocal: THREE.Matrix4 | null, s: number, cz: number, glowGain: number, rimGain: number, head: boolean): void {
   const geo = mesh.geometry;
   const pos = geo.getAttribute('position');
   const nrm = geo.getAttribute('normal');
@@ -633,13 +721,18 @@ function bakeFigureLight(mesh: THREE.Mesh, toLocal: THREE.Matrix4 | null, s: num
     const facing = Math.max(0, ((dx * n.x + dy * n.y + dz * n.z) / d + 0.35) / 1.35);
     // only what is in front of the rig sees the glass
     const front = Math.min(1, Math.max(0, (p.z + 0.02 * s) / (0.12 * s)));
-    const glow = glowGain * Math.min(3.5, (0.2 * facing * front) / (d2 / (s * s) + 0.05));
-    // rim: up- and side-facing, upper body only
+    let glow = glowGain * Math.min(3.5, (0.2 * facing * front) / (d2 / (s * s) + 0.05));
+    // on the head the screen finds only what faces down at it: the underside of the
+    // jaw and the front of the neck. The face itself, square above the glass, stays
+    // the darkest thing on the figure.
+    if (head) glow *= p.y < 1.58 * s ? 1 : Math.min(1, Math.max(0, (-n.y - 0.1) / 0.45));
+    // rim: up- and side-facing, upper body only (on the head the crown only: the back
+    // of the skull stays as dark as the coat)
     const up = Math.max(0, n.y);
     const side = Math.max(0, Math.abs(n.x) - 0.55) / 0.45;
-    const back = Math.max(0, -n.z);
+    const back = head ? 0 : Math.max(0, -n.z);
     const high = Math.min(1, Math.max(0, (p.y / s - 1.25) / 0.2));
-    const rim = rimGain * high * (0.9 * up * up + 0.6 * side + 0.35 * back);
+    const rim = rimGain * high * (0.9 * up * up + (head ? 0.15 : 0.6) * side + 0.35 * back);
     out[i * 3] = glow * 0.62 + rim * 0.42;
     out[i * 3 + 1] = glow * 0.8 + rim * 0.62;
     out[i * 3 + 2] = glow * 0.95 + rim * 0.58;
@@ -721,7 +814,7 @@ function buildTV(b: Builder, root: THREE.Group, vmat: THREE.Material, size: [num
   b.box(0.012, 0.3, 0.012, 0.06, h + 0.12, -0.05, '#3a3a3a', 0.2, 0, -0.75);
   b.box(0.09, 0.03, 0.06, 0, h + 0.015, -0.05, dark);
   root.add(b.build(vmat, h, 0.7));
-  const scr = new THREE.Mesh(screenPlane(w * 0.8, h * 0.66, 0.5, 0, 1, 0.5), createStaticMaterial('#f4fbff', 1.0));
+  const scr = new THREE.Mesh(screenPlane(w * 0.8, h * 0.66, 0.5, 0, 1, 0.5), createStaticMaterial('#f4fbff', 1.0, [0.5, 0, 1, 0.5]));
   scr.position.set(0, h * 0.53, fz - 0.004);
   root.add(scr);
 }
@@ -770,58 +863,161 @@ function buildDoor(b: Builder, size: [number, number, number], hex: string): voi
   b.box(0.12, 0.08, 0.002, w / 2 - 0.02, 1.2, fz - 0.003, '#3e2614');
 }
 
-/** Slatted crate with darker edge battens and a diagonal brace on each side. */
+/** 3x5 stencil digits (bits left to right), for crate markings. */
+const STENCIL: Record<string, number[]> = {
+  '0': [7, 5, 5, 5, 7], '1': [2, 6, 2, 2, 7], '2': [7, 1, 7, 4, 7], '3': [7, 1, 3, 1, 7], '4': [5, 5, 7, 1, 1],
+  '5': [7, 4, 7, 1, 7], '6': [7, 4, 7, 5, 7], '7': [7, 1, 2, 2, 2], '8': [7, 5, 7, 5, 7], '9': [7, 5, 7, 1, 7],
+};
+
+/**
+ * Packing crate: straight horizontal boards on every side (each board its own shade,
+ * dark gaps between them showing the carcass), a board lid, darker corner posts and
+ * rails, and a stencilled lot number in faded black paint on the front. The number
+ * comes from the crate's size, so two crates of one size match (a lot), others differ.
+ */
 function buildCrate(b: Builder, w: number, h: number, d: number, hex: string): void {
-  const body = shade(hex, 1);
+  let seed = Math.floor((w * 97 + h * 89 + d * 83) * 1000) | 1;
+  const rnd = () => {
+    seed = (Math.imul(seed, 1103515245) + 12345) | 0;
+    return ((seed >>> 8) & 0xffff) / 65536;
+  };
+  const gap = shade(hex, 0.28);
   const batten = shade(hex, 0.62, 0.02);
-  const brace = shade(hex, 0.85);
   const t = Math.min(w, h, d) * 0.08;
-  b.box(w - t, h - t, d - t, 0, h / 2, 0, body);
-  // slat gaps: thin dark grooves
-  for (let i = 1; i < 4; i++) {
-    const y = (h * i) / 4;
-    b.box(w - t * 0.5, 0.012, d - t * 0.5, 0, y, 0, shade(hex, 0.4));
+  // the carcass, seen only through the gaps between boards
+  b.box(w - t, h - t, d - t, 0, h / 2, 0, gap);
+  const rows = 4;
+  const g = 0.014; // gap between boards
+  const ph = (h - 2 * t) / rows;
+  const bt = t * 0.55; // board thickness
+  const board = () => shade(hex, 0.78 + rnd() * 0.36, (rnd() - 0.5) * 0.12);
+  for (let r = 0; r < rows; r++) {
+    const y = t + ph * (r + 0.5);
+    for (const sz of [-1, 1]) b.box(w - 2 * t, ph - g, bt, 0, y, sz * (d / 2 - bt / 2), board());
+    for (const sx of [-1, 1]) b.box(bt, ph - g, d - 2 * t, sx * (w / 2 - bt / 2), y, 0, board());
   }
-  // 12 edge battens
+  // lid: boards running side to side, flush with the rails
+  const lw = (d - 2 * t) / rows;
+  for (let r = 0; r < rows; r++) b.box(w - 2 * t, bt, lw - g, 0, h - bt / 2, -d / 2 + t + lw * (r + 0.5), board());
+  // corner posts and top/bottom rails
   for (const sx of [-1, 1])
     for (const sz of [-1, 1]) b.box(t, h, t, (sx * (w - t)) / 2, h / 2, (sz * (d - t)) / 2, batten);
   for (const sy of [t / 2, h - t / 2]) {
     for (const sz of [-1, 1]) b.box(w, t, t, 0, sy, (sz * (d - t)) / 2, batten);
     for (const sx of [-1, 1]) b.box(t, t, d, (sx * (w - t)) / 2, sy, 0, batten);
   }
-  // diagonal braces
-  const diagX = Math.atan2(h - 2 * t, w - 2 * t);
-  const lx = Math.hypot(w - 2 * t, h - 2 * t);
-  for (const sz of [-1, 1]) b.box(lx, t * 0.9, t * 0.6, 0, h / 2, (sz * d) / 2, brace, 0, 0, sz * diagX);
-  const diagZ = Math.atan2(h - 2 * t, d - 2 * t);
-  const lz = Math.hypot(d - 2 * t, h - 2 * t);
-  for (const sx of [-1, 1]) b.box(t * 0.6, t * 0.9, lz, (sx * w) / 2, h / 2, 0, brace, sx * diagZ);
-  // stencil block on the front: a faded shipping mark
-  b.box(w * 0.32, h * 0.12, 0.005, -w * 0.12, h * 0.62, d / 2 + t * 0.32, shade(hex, 1.35, 0.05));
+  // stencilled lot number, front upper left, faded black paint (rows merged into runs)
+  const paint = shade(hex, 0.3, -0.02);
+  const num = String(10 + (Math.floor(w * 37 + h * 13) % 89));
+  const c = h * 0.034;
+  const fz = d / 2 + 0.002;
+  let x0 = -w / 2 + t + c * 2;
+  const y0 = h - t - ph * 0.35;
+  for (const ch of num) {
+    const rowsBits = STENCIL[ch] ?? STENCIL['0'];
+    for (let ry = 0; ry < 5; ry++) {
+      let rx = 0;
+      while (rx < 3) {
+        if (!((rowsBits[ry] >> (2 - rx)) & 1)) {
+          rx++;
+          continue;
+        }
+        let run = 1;
+        while (rx + run < 3 && (rowsBits[ry] >> (2 - rx - run)) & 1) run++;
+        // stencil bridges: the painted run stops short of its neighbour by a hair
+        b.box(c * run - c * 0.18, c * 0.82, 0.002, x0 + c * (rx + run / 2), y0 - c * ry, fz, paint);
+        rx += run;
+      }
+    }
+    x0 += c * 4;
+  }
+  // a painted bar under the number
+  b.box(c * 7.6, c * 0.6, 0.002, -w / 2 + t + c * 2 + c * 3.6, y0 - c * 6.3, fz, paint);
 }
 
 /**
- * Thin box: a framed photograph propped on a stand. Frame, pale mat, a faded
- * print of two figures standing close. Faces +z.
+ * Thin box: a framed photograph propped on a stand. Frame, pale mat, and the print
+ * itself on its own small texture (24 x 32 texels, see printTexture): two people
+ * shoulder to shoulder, one taller, pale faces under dark hair. Faces +z.
  */
-function buildFramedPanel(b: Builder, w: number, h: number, d: number, hex: string): void {
+function buildFramedPanel(b: Builder, w: number, h: number, d: number, hex: string, root: THREE.Group): void {
   // a cheap gilt frame: it catches candlelight as a warm rim round the print
   const frame = shade(hex, 0.85, 0.1);
   const mat = new THREE.Color('#b9b09a');
-  const print = shade(hex, 0.95, 0.08);
   const fz = d / 2;
   b.box(w, h, d, 0, h / 2, 0, frame);
   b.box(w * 0.8, h * 0.82, 0.004, 0, h / 2, fz + 0.002, mat);
-  b.box(w * 0.64, h * 0.56, 0.004, 0, h * 0.54, fz + 0.004, print);
-  // two figures, one taller, a shoulder touching
-  b.box(w * 0.12, h * 0.34, 0.003, -w * 0.08, h * 0.45, fz + 0.007, shade(hex, 0.4));
-  b.box(w * 0.09, h * 0.09, 0.003, -w * 0.08, h * 0.66, fz + 0.007, shade(hex, 0.4));
-  b.box(w * 0.1, h * 0.27, 0.003, w * 0.06, h * 0.42, fz + 0.007, shade(hex, 0.48));
-  b.box(w * 0.08, h * 0.08, 0.003, w * 0.06, h * 0.59, fz + 0.007, shade(hex, 0.48));
-  // a pale light leak across a corner
-  b.box(w * 0.2, h * 0.2, 0.003, w * 0.2, h * 0.7, fz + 0.006, '#c9b48a');
   // stand
   b.box(w * 0.25, h * 0.75, 0.01, 0, h * 0.37, -d / 2 - h * 0.12, frame, -0.35);
+  const print = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.6, h * 0.615), createPS1Material({ map: printTexture() }));
+  print.position.set(0, h * 0.53, fz + 0.0045);
+  print.name = 'print';
+  root.add(print);
+}
+
+let printTex: THREE.DataTexture | null = null;
+
+/**
+ * The photograph: two friends, waist up, shoulder to shoulder against a pale washed-out
+ * wall. Left, taller, short dark hair, a dark coat; right, longer dark hair falling past
+ * the jaw, a muted blue coat. Faded toward sepia, a warm light leak in one corner.
+ * Chunky, high-contrast shapes: they read at 320x240 from a metre and a half.
+ */
+function printTexture(): THREE.DataTexture {
+  if (!printTex) {
+    const W = 24;
+    const H = 32;
+    const d = new Uint8Array(W * H * 4);
+    let seed = 0x51ed27;
+    const r = () => {
+      seed ^= seed << 13;
+      seed ^= seed >>> 17;
+      seed ^= seed << 5;
+      return ((seed >>> 0) % 1000) / 1000;
+    };
+    for (let row = 0; row < H; row++)
+      for (let x = 0; x < W; x++) {
+        const y = H - 1 - row; // 0 = top of the print
+        // a pale washed-out wall behind them, a little darker toward the bottom
+        let c: [number, number, number] = [0.66 - y * 0.005, 0.64 - y * 0.005, 0.56 - y * 0.005];
+        const inHead = (cx: number, cy: number, rx: number, ry: number) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1;
+        // left: taller, short dark hair, a dark coat
+        const aBody = y >= 15 && Math.abs(x - 7) < 3.6 + (y - 15) * 0.35;
+        const aHead = inHead(7, 10, 3.1, 3.7);
+        const aHair = inHead(7, 8.4, 3.4, 2.6) && y < 8.6;
+        // right: shorter, dark hair down past the jaw, a muted blue coat
+        const bBody = y >= 19 && Math.abs(x - 17) < 3.4 + (y - 19) * 0.35;
+        const bHead = inHead(17, 14, 2.9, 3.5);
+        const bHair = (inHead(17, 13, 3.6, 3.9) && !(Math.abs(x - 17) < 2.2 && y > 12)) || (Math.abs(x - 17) > 2.2 && Math.abs(x - 17) < 3.6 && y >= 12 && y < 19);
+        if (bBody) c = [0.22, 0.27, 0.38];
+        if (bHair) c = [0.12, 0.09, 0.08];
+        if (bHead) c = [0.95, 0.8, 0.66];
+        if (aBody) c = [0.16, 0.14, 0.12];
+        if (aHead) c = [0.94, 0.78, 0.64];
+        if (aHair) c = [0.1, 0.08, 0.07];
+        // eyes and a mouth: dark texels, enough to make them faces
+        if ((y === 10 && (x === 6 || x === 8)) || (y === 14 && (x === 16 || x === 18))) c = [0.25, 0.17, 0.15];
+        if ((y === 12 && x === 7) || (y === 16 && x === 17)) c = [0.5, 0.26, 0.22];
+        // fade toward sepia, a warm light leak in the top right corner
+        const l = (c[0] + c[1] + c[2]) / 3;
+        c = [c[0] * 0.8 + l * 0.2 * 1.1, c[1] * 0.8 + l * 0.2, c[2] * 0.8 + l * 0.2 * 0.8];
+        const leak = Math.max(0, 1 - Math.hypot(x - W, y) / 8);
+        c = [c[0] + leak * 0.3, c[1] + leak * 0.15, c[2] + leak * 0.03];
+        const n = 0.92 + r() * 0.12;
+        const i = (row * W + x) * 4;
+        d[i] = Math.round(255 * Math.min(1, c[0] * n));
+        d[i + 1] = Math.round(255 * Math.min(1, c[1] * n));
+        d[i + 2] = Math.round(255 * Math.min(1, c[2] * n));
+        d[i + 3] = 255;
+      }
+    printTex = new THREE.DataTexture(d, W, H, THREE.RGBAFormat);
+    printTex.magFilter = THREE.NearestFilter;
+    printTex.minFilter = THREE.NearestFilter;
+    printTex.generateMipmaps = false;
+    printTex.colorSpace = THREE.SRGBColorSpace;
+    printTex.needsUpdate = true;
+  }
+  return printTex;
 }
 
 /** Bright magenta box: an asset id that is missing from assets.json. */
