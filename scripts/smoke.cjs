@@ -1886,12 +1886,16 @@ async function okoyeShop(browser) {
 
 async function testSaves(browser) {
   const page = await newPage(browser, 'testsave');
-  await page.goto(`${BASE}?debug=1&testsave=1`);
+  // ?scene=test_room: PRESS START plays the room behind the title (NEW GAME alone now opens on P.1)
+  await page.goto(`${BASE}?debug=1&testsave=1&scene=test_room`);
   await page.evaluate(() => localStorage.removeItem('distortedLight.save.v1'));
-  await page.goto(`${BASE}?debug=1&testsave=1`);
+  await page.goto(`${BASE}?debug=1&testsave=1&scene=test_room`);
   await page.waitForFunction(() => window.__game?.state === 'menu' && document.querySelector('#menu.show .screen.start'), null, { timeout: WAIT });
   await onTitle(page); // the title card is up and takes keys
-  await page.keyboard.press('Enter'); // PRESS START: a new game in the test room, an autosave
+  await page.keyboard.press('Enter'); // PRESS START: plays the room behind the title in place (no save yet)
+  await inPlay(page);
+  // walking into a scene autosaves (BaseScene.advance / trigger "scene" actions): enter the room afresh
+  await page.evaluate(() => window.__game.scenes.goTo('test_room', { autosave: true }));
   await inPlay(page);
   await until(page, () => !!localStorage.getItem('distortedLight.save.v1'));
   const auto = await page.evaluate(() => JSON.parse(localStorage.getItem('distortedLight.save.v1') || 'null'));
@@ -1910,7 +1914,7 @@ async function testSaves(browser) {
     return { checkpoint: g.scenes.entry?.checkpoint, z: g.player.position.z, fired: g.triggers.hasFired('test_checkpoint_corridor'), objective: g.objectives.current };
   });
   check(
-    '?testsave: PRESS START autosaves the test room, the corridor checkpoint saves, QUIT TO TITLE offers CONTINUE, which restarts at the checkpoint',
+    '?testsave: entering the test room autosaves it, the corridor checkpoint saves, QUIT TO TITLE offers CONTINUE, which restarts at the checkpoint',
     auto?.scene === 'test_room' && !auto.checkpoint && cp?.checkpoint === 'test_corridor' && cp.spawn === 'corridor' && cp.fired?.includes('test_checkpoint_corridor') && items.join() === 'continue,new,settings' && back.checkpoint === 'test_corridor' && Math.abs(back.z + 9.6) < 0.3 && back.fired && back.objective === 'test_look_around',
     JSON.stringify({ auto, cp, items, back }),
   );
@@ -1964,7 +1968,8 @@ async function uiShots(browser, w, h, suffix) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await page.goto(`${BASE}?debug=1`);
+  // the test room behind the title (NEW GAME now opens on P.1): its figure is what the low-band check needs
+  await page.goto(`${BASE}?debug=1&scene=test_room`);
   await page.waitForFunction(() => window.__game?.state === 'menu' && document.querySelector('#menu.show .screen.start'), null, { timeout: WAIT });
   await page.keyboard.press('Backquote');
   await page.evaluate(() => document.fonts.ready);
