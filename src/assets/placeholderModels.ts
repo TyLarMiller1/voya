@@ -1222,3 +1222,88 @@ export function makeMissingModel(): THREE.Object3D {
   g.add(m);
   return g;
 }
+
+// ---------------------------------------------------------------------------
+// Authored character models (art/build_*.py -> public/assets/models/*.glb)
+// ---------------------------------------------------------------------------
+
+/** Mesh names in an authored model that show the shared static, and the quarter of it each reads. */
+const SCREEN_MESHES: Record<string, { rect: [number, number, number, number]; gain: number; glint: boolean }> = {
+  screen_front: { rect: [0, 0, 0.5, 0.5], gain: 1.0, glint: true },
+  screen_back: { rect: [0.5, 0.5, 1, 1], gain: 0.85, glint: false },
+};
+
+/**
+ * Hook AssetManager runs on a loaded GLB after convertObjectToPS1 (once, on the
+ * cached original; clones share what it sets up):
+ *  - meshes named `screen_front` / `screen_back` get the animated TV static (their
+ *    0..1 UVs are moved onto their quarter of the shared texture); the front one also
+ *    gets the faint cold halo and the glass glint of the placeholder figure, parented
+ *    to the bone the screen rides (spine_03) so they follow the idle.
+ *  - a mesh carrying the `_ps1baked` vertex attribute (the screen's prelit glow and the
+ *    rim light, baked in Blender) gets a baked PS1 material scaled by setFigureGlow,
+ *    exactly like the placeholder figure's cloth.
+ * Anything else stays as convertObjectToPS1 made it.
+ */
+export function prepareLoadedModel(root: THREE.Object3D): void {
+  root.updateMatrixWorld(true);
+  const screens: THREE.Mesh[] = [];
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const geo = mesh.geometry;
+    const baked = geo.getAttribute('_ps1baked');
+    if (baked) {
+      geo.setAttribute('ps1Baked', baked);
+      geo.deleteAttribute('_ps1baked');
+      const src = mesh.material as THREE.MeshLambertMaterial;
+      mesh.material = createPS1Material({ map: src.map, color: src.color, vertexColors: src.vertexColors, baked: true, bakeGain: figureGlow });
+      src.dispose();
+    }
+    if (SCREEN_MESHES[mesh.name]) screens.push(mesh);
+  });
+  for (const mesh of screens) {
+    const s = SCREEN_MESHES[mesh.name];
+    const [u0, v0, u1, v1] = s.rect;
+    const uv = mesh.geometry.getAttribute('uv');
+    if (uv) {
+      // glTF UVs run v down; the static texture's rows run up
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + (1 - uv.getY(i)) * (v1 - v0));
+      uv.needsUpdate = true;
+    }
+    (mesh.material as THREE.Material).dispose();
+    mesh.material = createStaticMaterial('#ffffff', s.gain, s.rect);
+    if (s.glint) addScreenGlow(root, mesh);
+  }
+}
+
+/** The front screen's halo and glint, on the bone the screen is skinned to (placed from the bind pose). */
+function addScreenGlow(root: THREE.Object3D, mesh: THREE.Mesh): void {
+  const geo = mesh.geometry;
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox!;
+  const size = bb.getSize(new THREE.Vector3());
+  // in the bind pose the mesh's space is the model's: the screen faces +z
+  const centre = bb.getCenter(new THREE.Vector3()).applyMatrix4(mesh.matrixWorld);
+  const front = new THREE.Vector3(0, 0, bb.max.z).applyMatrix4(mesh.matrixWorld).z;
+  const skinned = mesh as THREE.SkinnedMesh;
+  const bone: THREE.Object3D = (skinned.isSkinnedMesh && skinned.skeleton?.bones.find((b) => b.name === 'spine_03')) || root.getObjectByName('spine_03') || root;
+  bone.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(bone.matrixWorld).invert();
+  const toBone = new THREE.Quaternion();
+  bone.matrixWorld.decompose(new THREE.Vector3(), toBone, new THREE.Vector3());
+  toBone.invert();
+  const place = (obj: THREE.Object3D, x: number, y: number, z: number, rz = 0): void => {
+    obj.position.set(x, y, z).applyMatrix4(inv);
+    obj.quaternion.copy(toBone).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), rz));
+    bone.add(obj);
+  };
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(size.x * 1.6, size.y * 1.75), createGlowMaterial('#bcd0d0', 0.05));
+  halo.name = 'halo';
+  halo.renderOrder = 2;
+  place(halo, centre.x, centre.y, front + 0.012);
+  const glint = new THREE.Mesh(new THREE.PlaneGeometry(0.035, 0.13), createGlowMaterial('#dfeee8', 0.45, false, 'streak'));
+  glint.name = 'glint';
+  glint.renderOrder = 3;
+  place(glint, centre.x - size.x * 0.3, centre.y + size.y * 0.16, front + 0.006, -0.75);
+}

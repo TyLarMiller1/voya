@@ -315,6 +315,7 @@ export default class TestRoom extends BaseScene {
   private leahTorso: THREE.Object3D | null = null;
   private leahHead: THREE.Object3D | null = null;
   private leahHip = 0;
+  private leahAnimated = false;
   private readonly leahHeadRest = new THREE.Euler();
 
   /** Preloaded by SceneManager before load() (BaseScene.assets). */
@@ -696,6 +697,8 @@ export default class TestRoom extends BaseScene {
     // the figure: faceless, standing just in front of the tube so you meet a
     // backlit silhouette with a green rim and a glowing chest, facing you
     const fig = this.addModel('model.figure', [this.figurePos.x, 0, this.figurePos.z], -6, { collide: true, name: 'figure' });
+    // the authored model breathes on its idle clip (its head bone is left to the turn below)
+    this.playIdle(fig);
     this.figureHead = fig.getObjectByName('head') ?? null;
     if (this.figureHead) this.headRest.copy(this.figureHead.rotation);
 
@@ -703,6 +706,8 @@ export default class TestRoom extends BaseScene {
     this.leah = this.addModel('model.leah', [0, 0, 0], 0);
     this.leah.name = 'leah';
     this.leah.visible = false;
+    // the authored model has its own idle clip; the stand-in's parts are moved by leahIdle
+    this.leahAnimated = this.playIdle(this.leah) !== null;
     this.leahBody = this.leah.getObjectByName('body') ?? null;
     this.leahTorso = this.leah.getObjectByName('torso') ?? null;
     this.leahHead = this.leah.getObjectByName('head') ?? null;
@@ -1258,7 +1263,7 @@ export default class TestRoom extends BaseScene {
     // cutscenes.json "actors": her body for the third-person shots, placed where she stands
     if (this.leah) {
       this.leah.visible = false;
-      ctx.cutscenes.registerActor('leah', this.leah, { atPlayer: true, idle: this.leahIdle });
+      ctx.cutscenes.registerActor('leah', this.leah, { atPlayer: true, idle: this.leahAnimated ? undefined : this.leahIdle });
     }
 
     // gameplay zones live in scenes.json as box triggers; the scene only listens

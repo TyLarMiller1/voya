@@ -108,7 +108,11 @@ src/core/                   Game (composition root, GameContext, loop order, ctx
                             primaryKey, binding()/bind()/conflicts(); Input maps keys with resolveKeyMap), Flags, Debug
 src/rendering/              Renderer (320x240 target -> post pass; setStatic(owner, x) shares, setFadeColor), ps1Material (vertex snap + affine),
                             postShader (dither, 15-bit, grain, scanlines, static, fade), proceduralTextures
-src/assets/                 AssetManager (manifest + fallbacks; clones are userData.shared), placeholderModels
+src/assets/                 AssetManager (manifest + fallbacks; clones are userData.shared; a loaded GLB goes through
+                            convertObjectToPS1 -> prepareLoadedModel (screen_front/back get the static, `_ps1baked`
+                            gets the baked figure-glow material) -> poseAtIdle), placeholderModels, modelAnimation
+                            (IdleAnimator: a model's A_<Name>_Idle on game time; BaseScene.playIdle(obj) starts it,
+                            SceneManager runs scene.updateAnimations(dt) after update(); unkeyed bones stay free)
 src/audio/                  AudioSystem (buses, 3D, phone filter, captions), placeholderAudio
 src/player/                 PlayerController (first person)
 src/ui/                     Hud (DOM layers at an integer pixel scale, hudScale; subtitles in the bottom band;
@@ -128,6 +132,9 @@ src/scenes/                 one file per scene (testRoom.ts for now); index.ts f
 src/data/                   assets, dialogue, subtitles, scenes, objectives, cutscenes, links, ui (.json), schema.ts, validate.ts
 tests/                      Vitest unit tests (npm test)
 public/assets/              real asset files go here; reference them from assets.json by path
+art/                        source art (Blender scripts are the source of truth): build_suited_figure.py, build_leah.py,
+                            lib/charkit.py, source/*.blend, textures/T_*_D.png, export/unreal/SK_*.fbx, previews/;
+                            README.md has the rebuild commands, conventions and the UE5 import/retarget steps
 ```
 
 Dialogue line ids: `<scene>_<nnn>_<speaker>`, numbered in tens (`1_3_010_peter`). Voice files are named after the line id: DialogueSystem plays `line.voice ?? "voice.<line id>"`, and a file `public/assets/audio/voice/<line id>.ogg|mp3|wav|m4a` is picked up at build time without a JSON edit (vite.config.ts injects the list as `__VOICE_FILES__`).

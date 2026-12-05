@@ -5,6 +5,7 @@ import { CollisionWorld } from './Collision';
 import type { Surface, Vec3Tuple } from './types';
 import type { SceneDef } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
+import { IdleAnimator, findIdleClip } from '../assets/modelAnimation';
 
 export interface GameScene {
   readonly id: string;
@@ -24,6 +25,8 @@ export interface GameScene {
   exit(ctx: GameContext): void;
   /** Free geometries, materials, textures. */
   dispose(): void;
+  /** Advance model animations (idle clips) on game time, after update(). */
+  updateAnimations?(dt: number): void;
   /**
    * End of the scene's lifetime: SceneManager calls it as the scene exits
    * (before any exit hook). BaseScene: `alive` turns false, `signal` aborts,
@@ -73,6 +76,7 @@ export abstract class BaseScene implements GameScene {
   readonly assets: readonly string[] = [];
   protected ctx!: GameContext;
   private materialCache = new Map<string, THREE.Material>();
+  private animators: IdleAnimator[] = [];
   private lifetime = new AbortController();
 
   /**
@@ -150,6 +154,26 @@ export abstract class BaseScene implements GameScene {
 
   update(_dt: number, _ctx: GameContext): void {}
 
+  /**
+   * Loop a model's idle clip (an authored GLB's `A_<Name>_Idle`) on game time.
+   * Null for a model without one (a placeholder), so callers can fall back to
+   * moving parts themselves. Updated after the scene's update(), only while the
+   * model is visible; bones the clip does not key stay free for scene code.
+   */
+  playIdle(obj: THREE.Object3D, clipName?: string, startAt = 0): IdleAnimator | null {
+    const clip = findIdleClip(obj, clipName);
+    if (!clip) return null;
+    const a = new IdleAnimator(obj, clip);
+    if (startAt) a.setTime(startAt);
+    this.animators.push(a);
+    return a;
+  }
+
+  /** GameScene.updateAnimations: SceneManager calls it every frame after update(). */
+  updateAnimations(dt: number): void {
+    for (let i = 0; i < this.animators.length; i++) this.animators[i].update(dt);
+  }
+
   exit(_ctx: GameContext): void {}
 
   /**
@@ -165,6 +189,8 @@ export abstract class BaseScene implements GameScene {
     });
     for (const mat of this.materialCache.values()) mat.dispose();
     this.materialCache.clear();
+    for (const a of this.animators) a.dispose();
+    this.animators = [];
   }
 
   // ---------------- greybox helpers ----------------

@@ -19,7 +19,7 @@ vi.mock('../src/assets/placeholderModels', () => {
     g.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1)));
     return g;
   };
-  return { makePlaceholderModel: () => model('placeholder'), makeMissingModel: () => model('missing') };
+  return { makePlaceholderModel: () => model('placeholder'), makeMissingModel: () => model('missing'), prepareLoadedModel: () => {} };
 });
 vi.mock('../src/audio/placeholderAudio', () => ({ makePlaceholderBuffer: async () => null }));
 const gltfLoad = vi.fn<(url: string) => Promise<{ scene: THREE.Object3D; animations: unknown[] }>>();

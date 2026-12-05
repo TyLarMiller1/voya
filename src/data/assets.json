@@ -163,7 +163,7 @@
     },
     "model.figure": {
       "type": "model",
-      "src": null,
+      "src": "models/suited_figure.glb",
       "scale": 1,
       "placeholder": {
         "shape": "humanoid",
@@ -173,7 +173,7 @@
     },
     "model.leah": {
       "type": "model",
-      "src": null,
+      "src": "models/leah.glb",
       "scale": 1,
       "placeholder": {
         "shape": "person",
