@@ -96,5 +96,68 @@
     "Seconds": 2.5,
     "Priority": "info",
     "OncePerScene": false
+  },
+  {
+    "Name": "amb.shop.radio",
+    "Text": "[A radio murmurs a Halcyon broadcast]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.shop.bell",
+    "Text": "[The shop bell jangles]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.shop.counter_bell",
+    "Text": "[Ding]",
+    "Seconds": 1.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.shop.slide",
+    "Text": "[Plastic scrapes across the counter]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.shop.radio_off",
+    "Text": "[Okoye clicks the radio off]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.tuning.static",
+    "Text": "[Static hisses from the scope]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.tuning.lock",
+    "Text": "[The hum steadies]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.suit.burst",
+    "Text": "[The suit's screen bursts into static]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.phone.buzz",
+    "Text": "[Leah's phone buzzes]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
   }
 ]

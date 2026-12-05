@@ -194,6 +194,11 @@ export class Input {
   private rawPressed = new Set<string>();
   private mouseDX = 0;
   private mouseDY = 0;
+  /** Wheel notches this frame (+ = away from the player / scroll up turns a dial right). */
+  private wheel = 0;
+  /** Right trigger minus left trigger (pad buttons 7 and 6, analog 0..1), this poll. */
+  private padTrig = 0;
+  private readonly dialOut = { mouse: 0, wheel: 0, keys: 0, stick: 0, triggers: 0 };
   private padMove = { x: 0, y: 0 };
   private padLook = { x: 0, y: 0 };
   private padMoveMag = 0;
@@ -231,6 +236,14 @@ export class Input {
       this.mouseDY += e.movementY;
       this.lastDevice = 'kbm';
     });
+    // the tuning dial reads the wheel (dialInput); the page itself never scrolls
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (e.deltaY) this.wheel += e.deltaY < 0 ? 1 : -1;
+      },
+      { passive: true },
+    );
     document.addEventListener('pointerlockchange', () => {
       const was = this._locked;
       this._locked = document.pointerLockElement === this.canvas;
@@ -398,6 +411,7 @@ export class Input {
     this.padMove.x = this.padMove.y = 0;
     this.padLook.x = this.padLook.y = 0;
     this.padMoveMag = 0;
+    this.padTrig = 0;
     // swap prev/current without allocating
     const prev = this.padPrev;
     this.padPrev = this.padDown;
@@ -426,6 +440,11 @@ export class Input {
         this.padLook.x = t.x * curved;
         this.padLook.y = t.y * curved;
         lookMag = lm;
+      }
+      const trig = (pad.buttons[7]?.value ?? 0) - (pad.buttons[6]?.value ?? 0);
+      if (Math.abs(trig) > 0.08 && Math.abs(trig) > Math.abs(this.padTrig)) {
+        this.padTrig = trig;
+        this.lastDevice = 'gamepad';
       }
       const map = this.padMap;
       for (let i = 0; i < map.length; i++) {
@@ -467,6 +486,24 @@ export class Input {
     this.rawPressed.clear();
     this.mouseDX = 0;
     this.mouseDY = 0;
+    this.wheel = 0;
+  }
+
+  /**
+   * Raw input for a dial (the tuning minigame), read whatever input locks are held
+   * (the minigame locks move and look, then turns its knob with them): mouse x
+   * (pixels this frame, pointer locked), wheel notches this frame, keys (right - left
+   * held: D / A or their rebinds, -1..1), the right stick's x (-1..1, its look curve)
+   * and the triggers (right - left, -1..1). Reused object: read, don't keep.
+   */
+  dialInput(): { readonly mouse: number; readonly wheel: number; readonly keys: number; readonly stick: number; readonly triggers: number } {
+    const o = this.dialOut;
+    o.mouse = this.mouseDX;
+    o.wheel = this.wheel;
+    o.keys = (this.kbDown.has('right') ? 1 : 0) - (this.kbDown.has('left') ? 1 : 0);
+    o.stick = this.padLook.x;
+    o.triggers = this.padTrig;
+    return o;
   }
 
   /** x = strafe right, y = forward; each -1..1, magnitude <= 1. Reused object: read, don't keep. */

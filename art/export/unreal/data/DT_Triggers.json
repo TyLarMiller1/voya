@@ -166,5 +166,47 @@
     "Condition": "",
     "Actions": "[{\"do\":\"checkpoint\",\"id\":\"test_corridor\",\"spawn\":\"corridor\"}]",
     "OnExit": ""
+  },
+  {
+    "Name": "1_2__1_2_greet",
+    "Scene": "1_2",
+    "Id": "1_2_greet",
+    "Shape": "timer",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BoxExtent": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "After": 2.2,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"dialogue\",\"sequence\":\"1_2_greet\"}]",
+    "OnExit": ""
+  },
+  {
+    "Name": "1_2__1_2_take",
+    "Scene": "1_2",
+    "Id": "1_2_take",
+    "Shape": "timer",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BoxExtent": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "After": 0.1,
+    "Once": false,
+    "Condition": "{\"flag\":\"1_2_slid\"}",
+    "Actions": "[{\"do\":\"objective\",\"id\":\"1_2_take\"}]",
+    "OnExit": ""
   }
 ]

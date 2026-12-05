@@ -7,5 +7,12 @@
     "Actors": [
       "leah"
     ]
+  },
+  {
+    "Name": "1_2_dusk",
+    "Duration": 9,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": []
   }
 ]

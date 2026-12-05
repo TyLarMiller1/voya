@@ -3,3 +3,5 @@ test_hello,test_room,,False,(),0,0,0,,,,False,"(""test_010_leah"",""test_020_sou
 test_examine_photo,test_room,,False,(),0,0,0,,,,False,"(""test_030_leah"")"
 test_corridor_lines,test_room,,False,(),0,0,0,,,,False,"(""test_040_leah"")"
 test_call,test_room,peter,True,"(0.4,0.2,0.4,2)",5,0.5,2.4,"[{""do"":""objective"",""id"":""test_listen""}]","[{""do"":""objective"",""id"":""test_call_back""}]","[{""do"":""objective"",""id"":""test_done""}]",False,"(""test_050_peter"",""test_060_leah"",""test_070_peter"")"
+1_2_greet,1_2,,False,(),0,0,0,,,,False,"(""1_2_010_okoye"",""1_2_020_leah"",""1_2_030_okoye"")"
+1_2_work,1_2,,False,(),0,0,0,,,,False,"(""1_2_040_leah"",""1_2_050_leah"",""1_2_060_okoye"",""1_2_070_leah"",""1_2_080_okoye"")"

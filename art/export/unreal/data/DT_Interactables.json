@@ -30,5 +30,69 @@
     "Sound": "sfx.door.locked",
     "Condition": "",
     "Actions": "[]"
+  },
+  {
+    "Name": "1_2__1_2_screen",
+    "Scene": "1_2",
+    "Id": "1_2_screen",
+    "Location": {
+      "X": -45,
+      "Y": -80,
+      "Z": 98
+    },
+    "RadiusCm": 25,
+    "Prompt": "Take",
+    "Examine": "",
+    "Sound": "sfx.shop.set_down",
+    "Condition": "{\"all\":[{\"flag\":\"1_2_slid\"},{\"not\":{\"flag\":\"1_2_taken\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_2_taken\",\"value\":true},{\"do\":\"objective\",\"id\":\"1_2_repair\"}]"
+  },
+  {
+    "Name": "1_2__1_2_bench",
+    "Scene": "1_2",
+    "Id": "1_2_bench",
+    "Location": {
+      "X": 298,
+      "Y": -145,
+      "Z": 102
+    },
+    "RadiusCm": 45,
+    "Prompt": "Repair",
+    "Examine": "",
+    "Sound": "sfx.shop.set_down",
+    "Condition": "{\"all\":[{\"flag\":\"1_2_taken\"},{\"not\":{\"flag\":\"1_2_repairing\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_2_repairing\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_2.repair\"}]"
+  },
+  {
+    "Name": "1_2__1_2_bell",
+    "Scene": "1_2",
+    "Id": "1_2_bell",
+    "Location": {
+      "X": -42,
+      "Y": 35,
+      "Z": 99
+    },
+    "RadiusCm": 8,
+    "Prompt": "Ring",
+    "Examine": "",
+    "Sound": "sfx.shop.counter_bell",
+    "Condition": "{\"not\":{\"flag\":\"1_2_repairing\"}}",
+    "Actions": "[]"
+  },
+  {
+    "Name": "1_2__1_2_back_door",
+    "Scene": "1_2",
+    "Id": "1_2_back_door",
+    "Location": {
+      "X": 342,
+      "Y": 205,
+      "Z": 105
+    },
+    "RadiusCm": 35,
+    "Prompt": "Open",
+    "Examine": "",
+    "Sound": "sfx.door.locked",
+    "Condition": "{\"not\":{\"flag\":\"1_2_repairing\"}}",
+    "Actions": "[]"
   }
 ]

@@ -24,6 +24,7 @@ const data = {
   objectives: read('objectives'),
   scenes: read('scenes'),
   cutscenes: read('cutscenes'),
+  tuning: read('tuning'),
 };
 
 const tables = convertAll(data);

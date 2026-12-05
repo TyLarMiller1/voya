@@ -13,3 +13,12 @@ sfx.cutscene.drone,[A low drone swells],3,info,False
 sfx.static.suit.near,[Static roars],2.5,threat,False
 sfx.phone.ringback,[Ringing on the line],2.5,info,False
 sfx.door.locked,[The door rattles. Locked.],2.5,info,False
+amb.shop.radio,[A radio murmurs a Halcyon broadcast],3,ambience,False
+sfx.shop.bell,[The shop bell jangles],2,info,False
+sfx.shop.counter_bell,[Ding],1.5,info,False
+sfx.shop.slide,[Plastic scrapes across the counter],2,info,False
+sfx.shop.radio_off,[Okoye clicks the radio off],2.5,info,False
+sfx.tuning.static,[Static hisses from the scope],2.5,info,False
+sfx.tuning.lock,[The hum steadies],2.5,info,False
+sfx.suit.burst,[The suit's screen bursts into static],2.5,threat,False
+sfx.phone.buzz,[Leah's phone buzzes],2,info,False

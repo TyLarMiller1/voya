@@ -33,5 +33,20 @@
     "Name": "1_3_get_home",
     "Text": "Get home before curfew",
     "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_2_take",
+    "Text": "Take Mrs. Adeyemi's suit",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_2_repair",
+    "Text": "Take it to the bench",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_2_tune",
+    "Text": "Tune the screen: match the trace",
+    "DisplaySeconds": 5
   }
 ]

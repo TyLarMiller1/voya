@@ -17,6 +17,7 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | `SK_Dana` (`model.dana`) | `build_dana.py` | `public/assets/models/dana.glb` | `export/unreal/SK_Dana.fbx` | `textures/T_Dana_D.png` |
 | `SK_Milo` (`model.milo`) | `build_milo.py` | `public/assets/models/milo.glb` | `export/unreal/SK_Milo.fbx` | `textures/T_Milo_D.png` |
 | `SK_June` (`model.june`) | `build_june.py` | `public/assets/models/june.glb` | `export/unreal/SK_June.fbx` | `textures/T_June_D.png` |
+| `SM_Shop*`, `SM_Oscilloscope`... (`model.prop.shop_*` etc., Okoye's Repair) | `props/build_okoye_shop.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_OkoyeShop_D.png` |
 
 ## Rebuilding
 
@@ -104,7 +105,24 @@ docs/UNREAL_HANDOFF.md "Practical lights".
 <blender python> art/props/build_light_fixtures.py
 ```
 
-Both prop scripts export through `propkit.export_fbx`, which reads each written FBX back with
+`props/build_okoye_shop.py` (same toolkit, ~1.5 s) builds Okoye's Repair, the shop interior of
+scene 1.2 (it returns in 2.3, 2.5 and the chase's end), on one 256 px atlas `textures/T_OkoyeShop_D.png`
+(`M_OkoyeShop`; the whole kit draws in one call): the room-space level kit `SM_ShopShell`,
+`SM_ShopWindow`, `SM_ShopFrontDoor` (`SOCKET_Bell`), `SM_ShopBackDoor` (pivot = the shop floor's
+centre: place at the origin) and the props `SM_ShopCounter`, `SM_ShelfTVs`, `SM_ShelfRadios`,
+`SM_TVStack`, `SM_Workbench`, `SM_BenchLamp`, `SM_Oscilloscope` (`emit_screen` with UVs 0..1 for the
+tuning trace, `SOCKET_Dial` for `SM_ScopeKnob`), `SM_SuitChestUnit` (Mrs. Adeyemi's cracked suit),
+`SM_SuitRack`, `SM_Radio`, `SM_FramedPhoto`, `SM_Calendar`, `SM_WallClock`, `SM_Stool` (base-centre
+pivots, front -Y). Storefront for the street kit (three.js frame): interior x -3..3, z -3.5..3.5,
+ceiling 2.9; front wall inner face z 3.5, outer z 3.7 (0.2 thick); window opening x -2.7..0.9, sill
+0.75, head 2.35; street door x 1.35..2.35 (centre 1.85), 2.15 high; back (workshop) door in the back
+wall x 1.6..2.5, 2.1 high.
+
+```
+<blender python> art/props/build_okoye_shop.py
+```
+
+All prop scripts export through `propkit.export_fbx`, which reads each written FBX back with
 `charkit.assert_fbx_unreal_prop` (the same units/axes contract as the characters, plus: collision
 named `UCX_<mesh>_NN` beside the mesh, `SOCKET_` empties and `emit_` meshes parented to it,
 nothing else) and stops the build on any break.

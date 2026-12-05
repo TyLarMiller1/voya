@@ -1,3 +1,7 @@
 Name,Scene,Id,Location,RadiusCm,Prompt,Examine,Sound,Condition,Actions
 test_room__test_photo,test_room,test_photo,"(X=260,Y=-350,Z=85)",35,Examine,test_examine_photo,,,[]
 test_room__test_door,test_room,test_door,"(X=-150,Y=495,Z=100)",60,Locked,,sfx.door.locked,,[]
+1_2__1_2_screen,1_2,1_2_screen,"(X=-45,Y=-80,Z=98)",25,Take,,sfx.shop.set_down,"{""all"":[{""flag"":""1_2_slid""},{""not"":{""flag"":""1_2_taken""}}]}","[{""do"":""flag"",""key"":""1_2_taken"",""value"":true},{""do"":""objective"",""id"":""1_2_repair""}]"
+1_2__1_2_bench,1_2,1_2_bench,"(X=298,Y=-145,Z=102)",45,Repair,,sfx.shop.set_down,"{""all"":[{""flag"":""1_2_taken""},{""not"":{""flag"":""1_2_repairing""}}]}","[{""do"":""flag"",""key"":""1_2_repairing"",""value"":true},{""do"":""emit"",""event"":""1_2.repair""}]"
+1_2__1_2_bell,1_2,1_2_bell,"(X=-42,Y=35,Z=99)",8,Ring,,sfx.shop.counter_bell,"{""not"":{""flag"":""1_2_repairing""}}",[]
+1_2__1_2_back_door,1_2,1_2_back_door,"(X=342,Y=205,Z=105)",35,Open,,sfx.door.locked,"{""not"":{""flag"":""1_2_repairing""}}",[]

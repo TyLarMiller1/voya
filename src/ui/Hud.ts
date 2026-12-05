@@ -14,8 +14,8 @@ export interface CaptionOptions {
   priority?: CaptionPriority;
 }
 
-/** Phone panel state: the status word comes from ui.json hud (phoneIncoming / phoneDialing / phoneConnected / phoneMissed). */
-export type PhoneState = 'incoming' | 'dialing' | 'connected' | 'missed';
+/** Phone panel state: the status word comes from ui.json hud (phoneIncoming / phoneDialing / phoneConnected / phoneMissed / phoneMessage). */
+export type PhoneState = 'incoming' | 'dialing' | 'connected' | 'missed' | 'message';
 
 /**
  * Integer HUD scale for a 4:3 view: CSS pixels per HUD pixel, so every
@@ -139,7 +139,8 @@ export class Hud {
   private phoneShown = -1;
   private phoneState: PhoneState | null = null;
   /** Status words by phone state, from ui.json hud. */
-  private phoneWords: Record<PhoneState, string> = { incoming: 'INCOMING', dialing: 'CALLING', connected: 'CONNECTED', missed: 'MISSED' };
+  private phoneWords: Record<PhoneState, string> = { incoming: 'INCOMING', dialing: 'CALLING', connected: 'CONNECTED', missed: 'MISSED', message: 'MESSAGE' };
+  private phoneMsg!: HTMLElement;
   /** Subtitles and captions on screen and what gives way when the band is full (see CaptionStack). */
   private subs = new CaptionStack<HTMLElement>((e) => {
     e.payload.remove();
@@ -231,7 +232,9 @@ export class Hud {
     this.phoneEl.innerHTML =
       '<div class="ph-top"><span class="ph-sig"><i></i><i></i><i></i><i></i></span><span class="ph-bat"></span></div>' +
       '<div class="ph-name"></div><div class="ph-time"><span class="ph-status"></span><span class="ph-clock">00:00</span></div>' +
+      '<div class="ph-msg" hidden></div>' +
       '<div class="ph-hint" hidden><span class="key"></span><span class="ph-hint-t"></span></div>';
+    this.phoneMsg = this.phoneEl.querySelector('.ph-msg') as HTMLElement;
     this.phoneStatus = this.phoneEl.querySelector('.ph-status') as HTMLElement;
     this.phoneTime = this.phoneEl.querySelector('.ph-clock') as HTMLElement;
     this.layers.phone.appendChild(this.phoneEl);
@@ -272,7 +275,7 @@ export class Hud {
   setText(ui: UiText['hud']): void {
     this.objLabel.textContent = ui.objective;
     this.lockHint.textContent = ui.lockHint;
-    this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected, missed: ui.phoneMissed };
+    this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected, missed: ui.phoneMissed, message: ui.phoneMessage };
     this.phoneHintText = { answer: ui.phoneAnswer, callBack: ui.phoneCallBack };
     const [pre, post = ''] = ui.skipHold.split('{key}');
     this.skipPre.textContent = pre.trimEnd();
@@ -650,7 +653,12 @@ export class Hud {
     this.phoneEl.classList.toggle('connected', connected);
     this.phoneEl.classList.toggle('ringing', state === 'incoming');
     this.phoneEl.classList.toggle('missed', state === 'missed');
+    this.phoneEl.classList.toggle('message', state === 'message');
     this.phoneEl.dataset.state = state;
+    if (state !== 'message') {
+      this.phoneMsg.hidden = true;
+      this.phoneMsg.textContent = '';
+    }
     // the call clock exists only while connected (MISSED / INCOMING / CALLING show no 00:00)
     this.phoneTime.hidden = !connected;
     if (this.phoneState !== state || this.phoneSecs < 0) this.phoneSecs = Math.max(0, secondsIn);
@@ -660,6 +668,25 @@ export class Hud {
     this.update(0);
     this.phoneEl.classList.add('show');
     this.setPhoneOn(!this.phoneHeld);
+  }
+
+  /**
+   * A text message on the phone panel: the sender, the status word (ui.json
+   * hud.phoneMessage) and the message under it, on the LCD. No clock. It stays
+   * until hidePhone() (or another showPhone state replaces it); the scene that
+   * shows it decides how long it is read.
+   */
+  showMessage(from: string, text: string): void {
+    this.showPhone(from, 'message');
+    this.phoneMsg.textContent = text;
+    this.phoneMsg.hidden = false;
+    this.phoneEl.setAttribute('aria-label', `${from}, ${this.phoneWords.message.toLowerCase()}: ${text}`);
+    this.rebalance();
+  }
+
+  /** The message text while a message is on the panel, else null (tests and tools). */
+  get message(): string | null {
+    return this.phoneState === 'message' && this.phoneSecs >= 0 ? this.phoneMsg.textContent : null;
   }
 
   /** The panel is held off screen while a cutscene owns the frame (setPhoneHeld). */
@@ -700,7 +727,9 @@ export class Hud {
   hidePhone(): void {
     this.phoneSecs = -1;
     this.phoneState = null;
-    this.phoneEl.classList.remove('show', 'ringing', 'connected', 'missed', 'held');
+    this.phoneEl.classList.remove('show', 'ringing', 'connected', 'missed', 'message', 'held');
+    this.phoneMsg.hidden = true;
+    this.phoneMsg.textContent = '';
     this.phoneHeld = false;
     this.setPhoneHint(null);
     this.setPhoneOn(false);
