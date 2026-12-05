@@ -288,19 +288,33 @@ export function maxWindowRms(x: Float32Array, sr: number, win = 0.005): number {
 
 /**
  * Level targets of the named placeholders, linear, on the rendered buffer
- * (unit-tested). Played at volume 1 on their bus at the default effects volume (0.9):
- *  - scare: 5 ms RMS -3 dBFS in the buffer, ~-4.5 at the output through { scare: true }
- *    (the -3 dBFS limiter and the -1 dBFS safety clipper shave the top): 6 dB and
- *    more over anything in play (a run past the figure: ~-13 dBFS over 5 ms).
- *  - phoneRing: 300 ms RMS of a ring burst -19 dBFS in the buffer, ~-20 dBFS short-term
- *    in play with its room send: about a walking step's loudness, under a run.
+ * (unit-tested). Played at volume 1 on their bus at the default effects volume (0.9).
+ * P2 round 3 (FEEL 1): play got +5 dB of make-up (AudioSystem GAMEPLAY_MAKEUP_DB), the
+ * scare lost 6 dB, so they stay ~6-7 LU apart instead of 33 LU over the room.
+ *  - scare: a hit (SCARE_HOLD), a decaying tail and a 120 -> 40 Hz impact layer; 5 ms RMS
+ *    -7 dBFS in the buffer; at the output (momentary max) ~-8.3 LUFS against ~-15 for a
+ *    run and ~-33 for the room (it was -2.5 LUFS: a 1 s wall of 1-3 kHz).
+ *  - phoneRing: 300 ms RMS of a ring burst -25 dBFS in the buffer; momentary max ~-18 LUFS
+ *    in play after the make-up: about a walking step's loudness, under a run.
+ *  - suitStatic (sfx.static.suit): -16.5 dBFS RMS, crest ~7 dB, its own crackling 60 Hz-rasp sound.
+ *  - murmur (sfx.voice.murmur): loudest 0.5 s -24 dBFS; the stand-in voice under an unvoiced line.
+ *  - ringBack (sfx.phone.ringback): 400 + 450 Hz, 300 ms RMS -49 dBFS (~-32 dBFS through
+ *    the earpiece chain): the redial's ring-back.
+ *  - cineDrone (sfx.cutscene.drone): first second -21.5 dBFS RMS; 110/165/220 Hz partials
+ *    and a 300 Hz-1.5 kHz air band so it carries on laptop speakers; 0.12 s swell.
+ *  - fabric (sfx.brush.fabric): peaks -20 dBFS, brushing a soft prop.
  *  - phoneClick: peaks -16 dBFS (a handset lifted near her: softer than a step).
  *  - lineHiss (amb.phone.line): -31 dBFS RMS in the buffer; DialogueSystem plays it at
  *    volume 0.07 through the phone chain (~+10 dB): ~-44 dBFS, a floor under the caller.
  */
 export const SYNTH_LEVELS = {
-  scareRms5: 10 ** (-3 / 20),
-  ringRms400: 10 ** (-19 / 20),
+  scareRms5: 10 ** (-7 / 20),
+  ringRms400: 10 ** (-25 / 20),
+  suitRms: 10 ** (-16.5 / 20),
+  murmurRms500: 10 ** (-24 / 20),
+  ringBackRms300: 10 ** (-49 / 20),
+  droneRms: 10 ** (-21.5 / 20),
+  fabricPeak: 10 ** (-20 / 20),
   /** amb.phone.line is played at volume 0.07 through the phone chain (~+10 dB): ~-44 dBFS in play. */
   clickPeak: 10 ** (-16 / 20),
   hissRms: 10 ** (-31 / 20),
@@ -325,6 +339,16 @@ export function synthNamed(name: AudioSynthName | string, sr: number): Float32Ar
       return synthCineBed(sr, 0xbed5);
     case 'cineTone':
       return synthCineTone(sr, 0x70e5);
+    case 'cineDrone':
+      return synthCineDrone(sr, 0xd404e);
+    case 'suitStatic':
+      return synthSuitStatic(sr, 0x5717);
+    case 'murmur':
+      return synthMurmur(sr, 0x3a3a);
+    case 'ringBack':
+      return synthRingBack(sr);
+    case 'fabric':
+      return synthFabric(sr, 0xfab);
     default:
       return null;
   }
@@ -342,13 +366,19 @@ function levelTo(x: Float32Array<ArrayBuffer>, sr: number, win: number, target: 
 }
 
 /**
- * The jump scare: a wall of TV static that slams in with a low body hit and a
- * dissonant electrical screech (two square-ish tones a semitone apart, bending
- * up), all driven into a soft clip so it is dense (crest ~3 dB, not a thin
- * spike): full for ~0.2 s, then it breaks up and tears away over a second. 1.6 s.
+ * The jump scare: a hit, then a tail. A burst of TV static with a dissonant
+ * electrical screech (two square-ish tones a semitone apart, bending up),
+ * driven into a soft clip so the hit is dense, and an impact layer under it
+ * (a 120 -> 40 Hz kick and a low thud): full for SCARE_HOLD s, then it breaks up
+ * and falls 12 dB by 0.6 s, tearing away over the rest of its 1.6 s. The shock
+ * is the contrast (FEEL r3 #1: the old 1 s wall of 1-3 kHz read 33 LU over the room).
  */
-/** Share of the scare's sub thump in the final mix (after the clip). */
-const SCARE_SUB_MIX = 0.25;
+/** Share of the scare's impact layer in the final mix (after the clip). */
+const SCARE_SUB_MIX = 0.32;
+/** Seconds the hit holds at full level before its tail. */
+export const SCARE_HOLD = 0.12;
+/** Time constant of the tail (s): -12 dB about 0.6 s in. */
+const SCARE_TAIL_TAU = 0.34;
 
 function synthScare(sr: number, seed: number): Float32Array<ArrayBuffer> {
   const r = rng(seed);
@@ -370,39 +400,43 @@ function synthScare(sr: number, seed: number): Float32Array<ArrayBuffer> {
     // static: full-band hash plus a crunchy band, breaking up in short random bursts after the hit
     if (--hold <= 0) {
       hold = Math.floor(sr * (0.006 + r() * 0.03));
-      gateOn = r() < 0.6 ? 1 : 0.35;
+      gateOn = r() < 0.6 ? 1 : 0.3;
     }
     const n = r() * 2 - 1;
-    const gate = t < 0.22 ? 1 : gateOn;
-    const stat = (lp.run(hp.run(n)) * 1.1 + crunch.run(n) * 1.6) * gate;
-    const statEnv = t < 0.002 ? t / 0.002 : t < 0.2 ? 1 : Math.exp(-(t - 0.2) / 0.42);
+    const gate = t < SCARE_HOLD ? 1 : gateOn;
+    const stat = (lp.run(hp.run(n)) * 1.5 + crunch.run(n) * 0.9) * gate;
+    // the hit: full for SCARE_HOLD s, then a tail that falls 12 dB by 0.6 s and keeps going
+    const hitEnv = t < 0.002 ? t / 0.002 : t < SCARE_HOLD ? 1 : Math.exp(-(t - SCARE_HOLD) / SCARE_TAIL_TAU);
     // low hit: 52 -> 34 Hz, felt more than heard
     phLow += (2 * Math.PI * (34 + 18 * Math.exp(-t / 0.12))) / sr;
-    const low = Math.sin(phLow) * (t < 0.003 ? t / 0.003 : Math.exp(-(t - 0.003) / 0.32)) * 1.3;
-    // screech: two detuned square-ish tones bending up, rising in then dying
+    const low = Math.sin(phLow) * (t < 0.003 ? t / 0.003 : Math.exp(-(t - 0.003) / 0.25)) * 1.3;
+    // screech: two detuned square-ish tones bending up, in with the hit and gone with its tail
     const bend = 1 + 0.06 * Math.min(1, t / 0.9);
     phA += (1480 * bend) / sr;
     phB += (1568 * bend) / sr;
-    const scrEnv = Math.min(1, t / 0.06) * Math.exp(-Math.max(0, t - 0.25) / 0.5);
-    const scr = (scrA.run(sq(phA)) + scrB.run(sq(phB))) * 2.2 * scrEnv;
-    out[i] = stat * statEnv + low + scr;
+    const scrEnv = Math.min(1, t / 0.03) * (t < SCARE_HOLD ? 1 : Math.exp(-(t - SCARE_HOLD) / (SCARE_TAIL_TAU * 0.8)));
+    const scr = (scrA.run(sq(phA)) + scrB.run(sq(phB))) * 1.3 * scrEnv;
+    out[i] = (stat + scr) * hitEnv + low;
   }
-  // drive into a soft clip: dense, no thin spikes; then level by its loudest 5 ms
+  // drive into a soft clip: dense, no thin spikes in the hit (the tail falls out of the clip and opens up)
   let m = 0;
   for (let i = 0; i < len; i++) m = Math.max(m, Math.abs(out[i]));
-  const drive = 3 / Math.max(1e-6, m);
+  const drive = 2.5 / Math.max(1e-6, m);
   for (let i = 0; i < len; i++) out[i] = Math.tanh(out[i] * drive);
-  // P2 round 2 (FEEL 5): the clip above flattens the low hit under the static (1-3 kHz sat
-  // 17 dB over <100 Hz at the output). A clean sub thump goes on after it, so the sting
-  // lands in the chest too: a kick that drops 75 -> 33 Hz, 2 ms in, ~0.3 s out, its
-  // <100 Hz level 6-10 dB under the 1-3 kHz body over the hit (unit-tested). The sum
-  // goes through a second, gentler clip so the thump adds weight, not crest.
+  // FEEL r3 #1: the impact under the hit, added after the clip so it keeps its weight: a
+  // kick that drops 120 -> 40 Hz (2 ms in, ~0.28 s out) and a short low thud of noise
+  // under 150 Hz, so the 40-120 Hz band carries the shock with the static, not a 1 s
+  // wall of 2 kHz. A second, gentler clip: weight, not crest.
   let phSub = 0;
+  const thudLp = [new Biquad('lowpass', sr, 150, 0.7), new Biquad('lowpass', sr, 150, 0.7)];
   for (let i = 0; i < len; i++) {
     const t = i / sr;
-    phSub += (2 * Math.PI * (33 + 42 * Math.exp(-t / 0.045))) / sr;
-    const e = t < 0.002 ? t / 0.002 : Math.exp(-(t - 0.002) / 0.3);
-    out[i] = Math.tanh(1.6 * (out[i] * (1 - SCARE_SUB_MIX) + Math.sin(phSub) * e * SCARE_SUB_MIX * 1.9));
+    phSub += (2 * Math.PI * (40 + 80 * Math.exp(-t / 0.035))) / sr;
+    const e = t < 0.002 ? t / 0.002 : Math.exp(-(t - 0.002) / 0.28);
+    let thud = r() * 2 - 1;
+    for (const fl of thudLp) thud = fl.run(thud);
+    const impact = Math.sin(phSub) * e * 1.9 + thud * 6 * env(t, 0.001, 0.05);
+    out[i] = Math.tanh(1.4 * (out[i] * (1 - SCARE_SUB_MIX) + impact * SCARE_SUB_MIX));
   }
   const f = Math.floor(sr * 0.02);
   for (let i = 0; i < f; i++) out[len - 1 - i] *= i / f;
@@ -636,6 +670,286 @@ function synthCineTone(sr: number, seed: number): Float32Array<ArrayBuffer> {
   const f = Math.floor(sr * 0.05);
   for (let i = 0; i < f; i++) out[len - 1 - i] *= i / f;
   return levelTo(out, sr, 0.3, SYNTH_LEVELS.cineToneRms300, 10 ** (-9 / 20));
+}
+
+/** Equal-power crossfade of a render's last `x` samples (past `n`) into its first: a seamless loop of `n` samples. */
+function loopCrossfade(src: Float32Array, n: number, x: number): Float32Array<ArrayBuffer> {
+  const out = new Float32Array(n);
+  out.set(src.subarray(0, n));
+  for (let i = 0; i < x; i++) {
+    const k = (i + 0.5) / x;
+    out[i] = src[i] * Math.sin((k * Math.PI) / 2) + src[n + i] * Math.cos((k * Math.PI) / 2);
+  }
+  return out;
+}
+
+/** Seconds of the suit static loop (sfx.static.suit). */
+export const SUIT_STATIC_SEC = 6;
+
+/**
+ * sfx.static.suit: the eaters' signature sound, not a TV's flat hiss. A dense,
+ * slightly pre-clipped static (crest ~7 dB, so it can grow loud near Leah
+ * without spiking into the ceilings) whose colour drifts slowly between a
+ * thin and a chesty band; a 60 Hz rasp in its grain (the suit's battery rig)
+ * and a faint transformer buzz under it (150-600 Hz: it still reads on small
+ * speakers); crackle grains (Poisson pops, bunched in slow clusters); and a
+ * faint line whistle near 15.7 kHz, wavering. A seamless 6 s loop (equal-power
+ * crossfade of the tail into the head, every periodic part in whole cycles),
+ * SYNTH_LEVELS.suitRms. The room's TV keeps a plain band-passed hiss (sfx.static.tv).
+ */
+function synthSuitStatic(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const N = Math.round(sr * SUIT_STATIC_SEC);
+  const X = Math.round(sr * 0.25);
+  const L = N + X;
+  const cyc = (f: number) => Math.round(f * SUIT_STATIC_SEC) / SUIT_STATIC_SEC;
+  const hp1 = new Biquad('highpass', sr, 1100, 0.7);
+  const hp2 = new Biquad('highpass', sr, 1100, 0.7);
+  const lp = new Biquad('lowpass', sr, 7200, 0.7);
+  const tint = new Biquad('bandpass', sr, 3300, 1.1);
+  const ph = [r(), r(), r()].map((v) => v * 2 * Math.PI);
+  // 1. the hiss: band-limited noise, its colour drifting, with the 60 Hz rasp in it
+  const body = new Float32Array(L);
+  let e = 0;
+  for (let i = 0; i < L; i++) {
+    const t = i / sr;
+    if ((i & 63) === 0) tint.set(3300 * (1 + 0.32 * Math.sin(2 * Math.PI * 0.11 * t + ph[0]) + 0.12 * Math.sin(2 * Math.PI * 0.37 * t + ph[1])), 1.1);
+    const n = lp.run(hp2.run(hp1.run(r() * 2 - 1)));
+    const rasp = 1 - 0.3 * (0.5 + 0.5 * Math.sin(2 * Math.PI * 60 * t)) - 0.1 * (0.5 + 0.5 * Math.sin(2 * Math.PI * 120 * t + 1));
+    body[i] = (n * 0.7 + tint.run(n) * 1.5) * rasp;
+    e += body[i] * body[i];
+  }
+  const rms = Math.sqrt(e / L);
+  // 2. crackle: pops of 0.2-1.5 ms, ~16 a second on average, bunched by a slow random walk
+  const popHp = new Biquad('highpass', sr, 900, 0.7);
+  let popEnv = 0;
+  let popFall = 0;
+  let popAmp = 0;
+  let density = 1;
+  let nextPop = 0;
+  const out = new Float32Array(L);
+  const fW = cyc(15734);
+  const buzz = new Biquad('bandpass', sr, 260, 0.8);
+  for (let i = 0; i < L; i++) {
+    const t = i / sr;
+    if ((i & 255) === 0) density = Math.min(2.6, Math.max(0.25, density + (r() * 2 - 1) * 0.06));
+    if (i >= nextPop) {
+      nextPop = i + Math.max(1, Math.floor((-Math.log(1 - r()) / (16 * density)) * sr));
+      popEnv = 1;
+      popFall = Math.exp(-1 / ((0.0002 + r() * 0.0013) * sr));
+      popAmp = (0.5 + 0.5 * r()) * (r() < 0.5 ? 1 : -1);
+    }
+    const pop = popHp.run(r() * 2 - 1) * popEnv * popAmp;
+    // the hiss is driven into a soft clip (dense, its own peaks rounded off) and dips under each pop,
+    // so the pops stand out of it (~2.5x its RMS) without the whole getting peakier
+    let s = Math.tanh(1.3 * (body[i] / rms)) * (1 - 0.6 * popEnv) + pop * 1.9;
+    popEnv *= popFall;
+    // a transformer buzz (60 Hz harmonics, 150-600 Hz) and the line whistle, both faint
+    let h = 0;
+    for (let k = 2; k <= 9; k++) h += Math.sin(2 * Math.PI * 60 * k * t + k) / k;
+    s += buzz.run(h) * 0.16 + 0.035 * (1 + 0.4 * Math.sin(2 * Math.PI * cyc(0.25) * t + ph[2])) * Math.sin(2 * Math.PI * fW * t);
+    out[i] = Math.tanh(s * 0.6);
+  }
+  const loop = loopCrossfade(out, N, X);
+  let e2 = 0;
+  for (let i = 0; i < N; i++) e2 += loop[i] * loop[i];
+  const k = SYNTH_LEVELS.suitRms / Math.sqrt(e2 / N);
+  for (let i = 0; i < N; i++) loop[i] *= k;
+  return loop;
+}
+
+/** Seconds of the murmur loop (sfx.voice.murmur). */
+export const MURMUR_SEC = 8;
+
+/**
+ * sfx.voice.murmur: the stand-in for a voice line whose recording does not
+ * exist yet (DialogueSystem plays it for the line's length while the voice
+ * asset is a placeholder): a soft, breathy, unintelligible murmur, like
+ * someone speaking behind a door. A glottal buzz around 200 Hz with a falling
+ * phrase contour, half breath, through three formant resonances that glide
+ * between vowels, in syllables of 0.12-0.26 s grouped in phrases with pauses;
+ * band-limited 200 Hz-2.6 kHz. A seamless 8 s loop (silence at the seam),
+ * its loudest 0.5 s at SYNTH_LEVELS.murmurRms500.
+ */
+function synthMurmur(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const N = Math.round(sr * MURMUR_SEC);
+  // vowel formants F1/F2/F3 (Hz)
+  const VOWELS: Array<[number, number, number]> = [
+    [730, 1090, 2440],
+    [270, 2290, 3010],
+    [300, 870, 2240],
+    [530, 1840, 2480],
+    [570, 840, 2410],
+    [640, 1190, 2390],
+  ];
+  // syllables in phrases of 3-7, each phrase followed by a breath-length pause
+  const syl: Array<{ a: number; b: number; v: number; amp: number; p0: number; p1: number }> = [];
+  let t = 0.2;
+  while (t < MURMUR_SEC - 0.6) {
+    const k = 3 + Math.floor(r() * 5);
+    const first = syl.length;
+    const phraseStart = t;
+    for (let j = 0; j < k && t < MURMUR_SEC - 0.45; j++) {
+      const d = 0.12 + r() * 0.14;
+      const stress = j === 0 || r() < 0.3;
+      syl.push({ a: t, b: t + d, v: Math.floor(r() * VOWELS.length), amp: stress ? 0.85 + 0.15 * r() : 0.55 + 0.2 * r(), p0: phraseStart, p1: 0 });
+      t += d + 0.02 + r() * 0.05;
+    }
+    for (let j = first; j < syl.length; j++) syl[j].p1 = t;
+    t += 0.28 + r() * 0.35;
+  }
+  const out = new Float32Array(N);
+  const glide = Math.pow(Math.exp(-1 / (0.025 * sr)), 32); // formants glide (~25 ms), retuned every 32 samples
+  const glottis = new Biquad('lowpass', sr, 900, 0.7);
+  const Q = [5, 8, 10];
+  const FG = [1, 0.85, 0.3];
+  const cur = [500, 1500, 2500];
+  const F = cur.map((f, k) => new Biquad('bandpass', sr, f, Q[k]));
+  const band = [new Biquad('highpass', sr, 200, 0.7), new Biquad('highpass', sr, 200, 0.7), new Biquad('lowpass', sr, 2600, 0.7), new Biquad('lowpass', sr, 2600, 0.7)];
+  let vow = VOWELS[0];
+  let si = 0;
+  let ph = 0;
+  for (let i = 0; i < N; i++) {
+    const tt = i / sr;
+    while (si < syl.length - 1 && tt > syl[si].b + 0.03) si++;
+    const s = syl[si];
+    let g = 0;
+    if (s && tt >= s.a && tt < s.b) {
+      const u = tt - s.a;
+      const w = s.b - tt;
+      g = s.amp * (u < 0.03 ? 0.5 - 0.5 * Math.cos((Math.PI * u) / 0.03) : 1) * (w < 0.05 ? 0.5 - 0.5 * Math.cos((Math.PI * w) / 0.05) : 1);
+      vow = VOWELS[s.v];
+    }
+    // a phrase falls in pitch (declination); stressed syllables sit a little higher
+    const pu = s && s.p1 > s.p0 ? Math.min(1, Math.max(0, (tt - s.p0) / (s.p1 - s.p0))) : 0;
+    const f0 = 200 * (1.12 - 0.22 * pu) * (1 + 0.06 * ((s?.amp ?? 0.7) - 0.7)) * (1 + 0.02 * Math.sin(2 * Math.PI * 4.7 * tt));
+    const dt = f0 / sr;
+    ph += dt;
+    if (ph >= 1) ph -= 1;
+    const voiced = glottis.run(2 * ph - 1 - polyBlep(ph, dt));
+    const src = (voiced * 0.8 + (r() * 2 - 1) * 0.45) * g;
+    if ((i & 31) === 0) {
+      for (let k = 0; k < 3; k++) {
+        cur[k] = vow[k] + (cur[k] - vow[k]) * glide;
+        F[k].set(cur[k], Q[k]);
+      }
+    }
+    let y = 0;
+    for (let k = 0; k < 3; k++) y += F[k].run(src) * FG[k];
+    for (const f of band) y = f.run(y);
+    out[i] = y;
+  }
+  return levelTo(out, sr, 0.5, SYNTH_LEVELS.murmurRms500);
+}
+
+/**
+ * sfx.phone.ringback: one burst of the ring-back heard in the earpiece while a
+ * call-back connects: 400 + 450 Hz sines (beating at 50 Hz), a slight 7 Hz
+ * wobble, raised-cosine 15 ms edges, RING_BURST s. DialogueSystem plays it
+ * through the phone chain on the voice bus in the ring's on/off pattern.
+ */
+function synthRingBack(sr: number): Float32Array<ArrayBuffer> {
+  const len = Math.ceil(sr * RING_BURST);
+  const out = new Float32Array(len);
+  const edge = 0.015;
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    const w = Math.min(1, t / edge, (RING_BURST - t) / edge);
+    const e = w <= 0 ? 0 : 0.5 - 0.5 * Math.cos(Math.PI * w);
+    out[i] = 0.5 * (Math.sin(2 * Math.PI * 400 * t) + Math.sin(2 * Math.PI * 450 * t)) * (1 + 0.06 * Math.sin(2 * Math.PI * 7 * t)) * e;
+  }
+  return levelTo(out, sr, 0.3, SYNTH_LEVELS.ringBackRms300);
+}
+
+/** Seconds of the cutscene drone (sfx.cutscene.drone), a one-shot under the first shot. */
+export const CINE_DRONE_SEC = 6;
+/** The drone's attack (s): a raised cosine, so a cut lands on a swell, not a step. */
+export const CINE_DRONE_ATTACK = 0.12;
+
+/**
+ * sfx.cutscene.drone: the low drone under a cutscene's first shot, built so it
+ * still carries on laptop speakers: a sub (55 -> 44 Hz, low-passed triangle)
+ * kept under a body of partials at 110 / 165 / 220 Hz (detuned pairs that
+ * beat slowly, gliding down with it) and a 300 Hz-1.5 kHz band of air
+ * breathing at ~0.15 Hz. A CINE_DRONE_ATTACK raised-cosine attack, then a slow
+ * ring-down over 6 s. SYNTH_LEVELS.droneRms over its first second.
+ */
+function synthCineDrone(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const len = Math.ceil(sr * CINE_DRONE_SEC);
+  const out = new Float32Array(len);
+  const subLp = [new Biquad('lowpass', sr, 320, 0.7), new Biquad('lowpass', sr, 320, 0.7)];
+  const air = [new Biquad('highpass', sr, 300, 0.7), new Biquad('highpass', sr, 300, 0.7), new Biquad('lowpass', sr, 1500, 0.7), new Biquad('lowpass', sr, 1500, 0.7)];
+  const ph = [r(), r(), r(), r(), r(), r(), r()].map((v) => v * 2 * Math.PI);
+  let pSub = 0;
+  const pP = [0, 0, 0, 0, 0, 0];
+  const parts: Array<[number, number, number]> = [
+    // [Hz, level, detune Hz]
+    [110, 1, 0.35],
+    [165, 0.7, -0.5],
+    [220, 0.5, 0.6],
+  ];
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    const glide = Math.pow(44 / 55, t / CINE_DRONE_SEC);
+    const bodyGlide = Math.sqrt(glide);
+    const a = t < CINE_DRONE_ATTACK ? 0.5 - 0.5 * Math.cos((Math.PI * t) / CINE_DRONE_ATTACK) : Math.exp(-(t - CINE_DRONE_ATTACK) / 2.8);
+    const tail = Math.min(1, (CINE_DRONE_SEC - t) / 0.4);
+    pSub += (55 * glide) / sr;
+    pSub -= Math.floor(pSub);
+    let sub = 1 - 4 * Math.abs(pSub - 0.5);
+    for (const f of subLp) sub = f.run(sub);
+    let body = 0;
+    for (let k = 0; k < parts.length; k++) {
+      const [f, lvl, det] = parts[k];
+      pP[2 * k] += (f * bodyGlide) / sr;
+      pP[2 * k + 1] += (f * bodyGlide + det) / sr;
+      body += lvl * 0.5 * (Math.sin(2 * Math.PI * pP[2 * k] + ph[k]) + Math.sin(2 * Math.PI * pP[2 * k + 1] + ph[k + 3]));
+    }
+    let n = r() * 2 - 1;
+    for (const f of air) n = f.run(n);
+    const breathe = 0.7 + 0.3 * Math.sin(2 * Math.PI * 0.15 * t + ph[6]);
+    out[i] = Math.tanh(0.9 * (sub * DRONE_SUB + body * 0.55 + n * 4 * breathe)) * a * tail;
+  }
+  // level by the first second's RMS
+  let e = 0;
+  const n1 = Math.min(len, sr);
+  for (let i = 0; i < n1; i++) e += out[i] * out[i];
+  const k = SYNTH_LEVELS.droneRms / Math.sqrt(e / n1);
+  for (let i = 0; i < len; i++) out[i] *= k;
+  return out;
+}
+/** Share of the drone's sub (the old placeholder was all sub: now it sits under the 110-220 Hz body). */
+const DRONE_SUB = 0.3;
+
+/**
+ * sfx.brush.fabric: Leah's leg or coat brushing a soft prop (a holdall, a
+ * mattress): a crinkly cloth rustle, 0.4 s, 500 Hz-4.5 kHz, soft attack.
+ * PlayerController emits player:brush when a soft collider stops her.
+ */
+function synthFabric(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const len = Math.ceil(sr * 0.4);
+  const out = new Float32Array(len);
+  const fs = [new Biquad('highpass', sr, 500, 0.7), new Biquad('bandpass', sr, 1500, 0.55), new Biquad('lowpass', sr, 4500, 0.7)];
+  let grain = 0;
+  let gTarget = 0;
+  let next = 0;
+  const smooth = Math.exp(-1 / (0.0015 * sr));
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    if (i >= next) {
+      next = i + Math.floor((0.003 + r() * 0.01) * sr);
+      gTarget = 0.25 + r() * r() * 1.4;
+    }
+    grain = gTarget + (grain - gTarget) * smooth;
+    let v = r() * 2 - 1;
+    for (const f of fs) v = f.run(v);
+    const e = env(t, 0.035, 0.09) + 0.45 * env(t - 0.14, 0.03, 0.08);
+    out[i] = v * grain * e;
+  }
+  return normalise(out, SYNTH_LEVELS.fabricPeak);
 }
 
 // ---------------------------------------------------------------------------

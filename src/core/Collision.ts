@@ -13,6 +13,12 @@ export interface BoxCollider {
   rotY?: number;
   surface?: Surface;
   name?: string;
+  /**
+   * A soft prop (a holdall, a mattress): never stepped onto, however low (Leah
+   * walks round it: a bag is not a stair), and a brush against it is cloth, not
+   * a footfall (PlayerController emits player:brush). Its top is not ground.
+   */
+  soft?: boolean;
 }
 
 const _local = new THREE.Vector3();
@@ -20,6 +26,8 @@ const _ray = new THREE.Ray();
 const _box = new THREE.Box3();
 const _hit = new THREE.Vector3();
 const _wd = { x: 0, z: 0 };
+/** A soft box blocks anything whose feet are less than this (m) above its top. */
+const SOFT_CLEAR = 0.02;
 
 /** Result of groundAt. */
 export interface GroundHit {
@@ -76,7 +84,9 @@ export class CollisionWorld {
 
   /**
    * Push a vertical cylinder (pos = feet) out of every box that overlaps its
-   * Y span [feetY + stepHeight, headY]. Boxes below the step height are walked onto.
+   * Y span [feetY + stepHeight, headY]. Boxes below the step height are walked onto,
+   * except soft ones (BoxCollider.soft), which block from just above the feet.
+   * `lastSoft` is set to a soft box that pushed (null when none did).
    *
    * Callers must keep each move shorter than ~radius (PlayerController
    * sub-steps), so a thin wall can never be skipped. Several passes settle
@@ -89,10 +99,11 @@ export class CollisionWorld {
   resolveCircle(pos: THREE.Vector3, radius: number, feetY: number, headY: number, stepHeight: number, normal?: THREE.Vector3): boolean {
     let any = false;
     normal?.set(0, 0, 0);
+    this.lastSoft = null;
     for (let iter = 0; iter < 4; iter++) {
       let moved = false;
       for (const b of this.boxes) {
-        if (b.max.y <= feetY + stepHeight || b.min.y >= headY) continue;
+        if (b.max.y <= feetY + (b.soft ? SOFT_CLEAR : stepHeight) || b.min.y >= headY) continue;
         const p = this.toLocal(b, pos.x, pos.z, _local);
         const qx = Math.max(b.min.x, Math.min(p.x, b.max.x));
         const qz = Math.max(b.min.z, Math.min(p.z, b.max.z));
@@ -127,11 +138,15 @@ export class CollisionWorld {
         }
         moved = true;
         any = true;
+        if (b.soft) this.lastSoft = b;
       }
       if (!moved) break;
     }
     return any;
   }
+
+  /** The soft box (BoxCollider.soft) that pushed in the last resolveCircle, or null. */
+  lastSoft: BoxCollider | null = null;
 
   private readonly groundOut: GroundHit = { y: 0, surface: 'concrete' };
   private readonly rayOut: RayHit = { dist: 0, box: null as unknown as BoxCollider };
@@ -148,7 +163,7 @@ export class CollisionWorld {
     const r = radius * 0.5;
     for (const b of this.boxes) {
       const top = b.max.y;
-      if (top > feetY + stepHeight) continue;
+      if (top > feetY + stepHeight || b.soft) continue;
       if (found && top <= bestY) continue;
       const p = this.toLocal(b, x, z, _local);
       if (p.x < b.min.x - r || p.x > b.max.x + r || p.z < b.min.z - r || p.z > b.max.z + r) continue;

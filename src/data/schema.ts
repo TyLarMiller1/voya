@@ -13,7 +13,7 @@ export type ModelShape = 'box' | 'plane' | 'cylinder' | 'humanoid' | 'person' | 
 export interface TexturePlaceholder { pattern: TexturePattern; size?: number; colors: string[] }
 export interface ModelPlaceholder { shape: ModelShape; size?: Vec3Tuple; height?: number; color?: string }
 /** Named procedural placeholders (placeholderAudio.ts synthNamed): kind "synth" + "synth": <name>. */
-export type AudioSynthName = 'scare' | 'phoneRing' | 'phoneClick' | 'lineHiss' | 'cineBed' | 'cineTone';
+export type AudioSynthName = 'scare' | 'phoneRing' | 'phoneClick' | 'lineHiss' | 'cineBed' | 'cineTone' | 'cineDrone' | 'suitStatic' | 'murmur' | 'ringBack' | 'fabric';
 export interface AudioPlaceholder {
   kind: 'tone' | 'noise' | 'silence' | 'synth';
   /** kind "synth": which named generator (duration and the rest are ignored). */

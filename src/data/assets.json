@@ -455,6 +455,16 @@
       "loop": true,
       "src": null,
       "placeholder": {
+        "kind": "synth",
+        "synth": "suitStatic"
+      }
+    },
+    "sfx.static.tv": {
+      "type": "audio",
+      "bus": "sfx",
+      "loop": true,
+      "src": null,
+      "placeholder": {
         "kind": "noise",
         "duration": 6,
         "lowpass": 7000,
@@ -516,6 +526,34 @@
         "synth": "phoneRing"
       }
     },
+    "sfx.phone.ringback": {
+      "type": "audio",
+      "bus": "voice",
+      "src": null,
+      "placeholder": {
+        "kind": "synth",
+        "synth": "ringBack"
+      }
+    },
+    "sfx.voice.murmur": {
+      "type": "audio",
+      "bus": "voice",
+      "loop": true,
+      "src": null,
+      "placeholder": {
+        "kind": "synth",
+        "synth": "murmur"
+      }
+    },
+    "sfx.brush.fabric": {
+      "type": "audio",
+      "bus": "sfx",
+      "src": null,
+      "placeholder": {
+        "kind": "synth",
+        "synth": "fabric"
+      }
+    },
     "sfx.phone.pickup": {
       "type": "audio",
       "bus": "sfx",
@@ -539,13 +577,8 @@
       "bus": "sfx",
       "src": null,
       "placeholder": {
-        "kind": "tone",
-        "wave": "triangle",
-        "freq": 55,
-        "freqEnd": 44,
-        "duration": 6,
-        "decay": 5,
-        "lowpass": 320
+        "kind": "synth",
+        "synth": "cineDrone"
       }
     },
     "amb.phone.line": {

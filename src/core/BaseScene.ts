@@ -59,6 +59,8 @@ export interface AddModelOptions {
   surface?: Surface;
   /** Collider name (defaults to the asset id). */
   name?: string;
+  /** A soft prop (a holdall, a mattress): never stepped onto, a brush is cloth (BoxCollider.soft). */
+  soft?: boolean;
 }
 
 /**
@@ -285,6 +287,7 @@ export abstract class BaseScene implements GameScene {
           rotY: rotY || undefined,
           surface: opts.surface,
           name: opts.name ?? assetId,
+          soft: opts.soft || undefined,
         });
       }
     }

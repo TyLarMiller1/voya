@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_PICKUP, DEFAULT_RING_PATTERN, DUCK_GAP_HOLD, DialogueSystem, LINE_SOUND, PICKUP_SOUND, RING_SOUND } from '../src/dialogue/DialogueSystem';
+import { DEFAULT_PICKUP, DEFAULT_RING_PATTERN, DUCK_GAP_HOLD, DialogueSystem, LINE_SOUND, MURMUR_SOUND, PICKUP_SOUND, RING_SOUND, RINGBACK_SOUND } from '../src/dialogue/DialogueSystem';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import { Flags } from '../src/core/Flags';
@@ -496,6 +496,45 @@ describe('DialogueSystem', () => {
     run(0.8); // 0.5 s voice + 0.25 s tail, far shorter than the word-count time
     expect(d.isPlaying).toBe(false);
     expect(lines).toEqual(['t_090_peter']);
+  });
+
+  it('a placeholder voice plays the murmur for the line\'s time (voice bus, its phone filter), faded at the line\'s end; a real voice never does (FEEL r3 #3)', async () => {
+    const { d, played, run, ducks } = setup({ [MURMUR_SOUND]: 8 });
+    void d.play('voiced');
+    await new Promise((r) => setTimeout(r, 0));
+    run(0.1);
+    const m = played.filter((p) => p.id === MURMUR_SOUND);
+    expect(m).toHaveLength(1);
+    expect(m[0]).toMatchObject({ bus: 'voice', phone: true, loop: true, noCaption: true });
+    expect(ducks.size).toBe(1); // the duck now has a voice under it
+    run(DialogueSystem.durationFor(dialogue.sequences.voiced.lines[0]) - 0.3);
+    expect(m[0].stop).not.toHaveBeenCalled();
+    run(0.5);
+    expect(m[0].stop).toHaveBeenCalled();
+    // with a recording, no murmur
+    const real = setup({ [MURMUR_SOUND]: 8, 'voice.t_090_peter': 0.5 });
+    void real.d.play('voiced');
+    await new Promise((r) => setTimeout(r, 0));
+    real.run(0.1);
+    expect(real.played.map((p) => p.id)).toEqual(['voice.t_090_peter']);
+  });
+
+  it('the call-back rings back with the earpiece dual tone (sfx.phone.ringback), not the room bell (FEEL r3 #4)', async () => {
+    const { d, ctx, played, run } = setup({ ...PHONE_SOUNDS, [RINGBACK_SOUND]: 0.4 });
+    const pressed = presses(ctx);
+    void d.play('ringsOut');
+    await loaded();
+    run(DEFAULT_RING_PATTERN.reduce((a, b) => a + b, 0) * 2 + 0.2);
+    expect(d.missed).toBe(true);
+    const bells = played.filter((p) => p.id === RING_SOUND).length;
+    pressed.add('phone');
+    run(1 / 60);
+    pressed.clear();
+    run(1.5);
+    expect(played.filter((p) => p.id === RING_SOUND).length).toBe(bells);
+    const back = played.filter((p) => p.id === RINGBACK_SOUND);
+    expect(back.length).toBeGreaterThan(0);
+    expect(back[0]).toMatchObject({ phone: true, bus: 'voice', volume: 1 });
   });
 
   it('without a voice file the word-count formula sets the time', () => {

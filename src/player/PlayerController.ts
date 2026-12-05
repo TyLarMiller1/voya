@@ -113,12 +113,38 @@ export const BREATH_RELEASE = 0.8;
 export const BREATH_RELEASE_SHALLOW = 0.3;
 export const BREATH_DEPTH_SHALLOW = 0.5;
 export const BREATH_DEPTH_FULL = 1;
+/**
+ * P2 round 3 (FEEL 8): after an all-out run (depth from BREATH_TAIL_DEPTH up) the
+ * release has a second, slow stage: BREATH_RELEASE while she is still gasping, easing
+ * to BREATH_TAIL_RELEASE as her breath falls under BREATH_TAIL_FROM. Breath went
+ * 0.94 -> 0.22 in 3.6 s and was gone by ~7 s; now about 0.35 at 5 s, 0.1 at ~9 s and
+ * audible (0.05) to ~12 s, each breath slower (breath.rate follows the intensity) and
+ * quieter. Shallower runs (depth under BREATH_TAIL_DEPTH) keep their 6-8 s tails.
+ */
+export const BREATH_TAIL_RELEASE = 0.25;
+export const BREATH_TAIL_FROM = 0.45;
+export const BREATH_TAIL_DEPTH = 0.7;
 
-/** Breath release rate (1/s) after an effort that spent `depth` (0..1) of her stamina (pure; unit-tested). */
-export function breathRelease(depth: number): number {
+/**
+ * Breath release rate (1/s) after an effort that spent `depth` (0..1) of her stamina,
+ * at breath intensity `intensity` (default 1: the first stage) (pure; unit-tested).
+ */
+export function breathRelease(depth: number, intensity = 1): number {
   const k = smoothstep(BREATH_DEPTH_SHALLOW, BREATH_DEPTH_FULL, depth);
-  return BREATH_RELEASE_SHALLOW + (BREATH_RELEASE - BREATH_RELEASE_SHALLOW) * k;
+  const first = BREATH_RELEASE_SHALLOW + (BREATH_RELEASE - BREATH_RELEASE_SHALLOW) * k;
+  const tail = THREE.MathUtils.lerp(BREATH_TAIL_RELEASE, first, smoothstep(0.12, BREATH_TAIL_FROM, intensity));
+  return THREE.MathUtils.lerp(first, tail, smoothstep(BREATH_TAIL_DEPTH, 0.95, depth));
 }
+
+/**
+ * Edge landings (P2 round 3, FEEL 5): a ground change is heard only once it has held
+ * this many frames (a corner clipped for a frame or two is not a step), and never
+ * within LAND_MIN_GAP s of another landing (one bag corner gave four in 0.36 s).
+ */
+export const EDGE_CONFIRM_FRAMES = 2;
+export const LAND_MIN_GAP = 0.25;
+/** Seconds between two brushes against soft props (player:brush). */
+const BRUSH_GAP = 0.7;
 
 /** Fraction of each breath cycle spent inhaling. */
 export const INHALE_FRACTION = 0.42;
@@ -217,6 +243,15 @@ export class PlayerController implements System {
   private breathLock = 0;
   /** Game-time clock for the idle drift. */
   private driftT = 0;
+  /** Edge landing waiting to be confirmed (EDGE_CONFIRM_FRAMES): frames it has held (0 = none), feet height before it. */
+  private edgeFrames = 0;
+  private edgeFromY = 0;
+  /** Game time (driftT) of the last landing sound, and of the last brush against a soft prop. */
+  private lastLandAt = -1e9;
+  private lastBrushAt = -1e9;
+  private readonly brushEvent = { intensity: 0 };
+  /** A soft collider pushed her last frame (player:brush fires on a new contact). */
+  private brushing = false;
 
   /**
    * Gait phase, radians: a footfall every PI (bob low point), mid-stride at
@@ -250,6 +285,7 @@ export class PlayerController implements System {
     this.effortDepth = 0;
     this.breathLock = 0;
     this.lastEmittedStamina = -1; // re-announce on the next update
+    this.edgeFrames = 0;
     this.resting = true;
     this.syncCamera(0);
   }
@@ -350,6 +386,7 @@ export class PlayerController implements System {
     const wasGrounded = st.grounded;
     let landedSpeed = 0;
     let edgeDy = 0;
+    let brushed = false;
     const travel = Math.hypot(this.velocity.x, this.velocity.z) * dt;
     const n = Math.min(8, Math.max(1, Math.ceil(travel / (t.radius * 0.5))));
     const h = dt / n;
@@ -359,6 +396,7 @@ export class PlayerController implements System {
       if (!this.world) continue;
       const height = this.eye + 0.15;
       if (this.world.resolveCircle(this.position, t.radius, this.position.y, this.position.y + height, t.stepHeight, _n)) {
+        if (this.world.lastSoft) brushed = true;
         // slide: remove the velocity component going into the wall
         const nl = Math.hypot(_n.x, _n.z);
         if (nl > 1e-6) {
@@ -402,6 +440,7 @@ export class PlayerController implements System {
     let stepSounded = false;
     if (!wasGrounded && st.grounded && landedSpeed > 0.5) {
       stepSounded = true;
+      this.lastLandAt = this.driftT;
       this.dipVel -= Math.min(1.6, landedSpeed * 0.35);
       this.lastStep.kind = 'land';
       this.lastStep.intensity = Math.min(1.6, 0.6 + landedSpeed * 0.22);
@@ -487,11 +526,35 @@ export class PlayerController implements System {
     this.bobAmp = damp(this.bobAmp, ampTarget, 8, dt);
 
     // ----- edges: a step up/down you can hear (kerb, platform, basin lip) -----
-    if (!stepSounded && st.grounded && wasGrounded && Math.abs(edgeDy) > t.edgeStepSound) {
-      this.lastStep.kind = 'land';
-      // a kerb or platform lip: about as loud as a walking step (~-3 dB), quieter crouched
-      this.lastStep.intensity = st.crouched ? 0.34 : 0.55;
-      this.emitStep(ctx, st.running);
+    // heard once the new height has held EDGE_CONFIRM_FRAMES frames (a change that reverts
+    // in that time, a corner clipped in passing, is silent), at most one per LAND_MIN_GAP s
+    if (this.edgeFrames === 0) {
+      if (st.grounded && wasGrounded && Math.abs(edgeDy) > t.edgeStepSound) {
+        this.edgeFrames = 1;
+        this.edgeFromY = this.position.y - edgeDy;
+      }
+    } else if (!st.grounded || Math.abs(this.position.y - this.edgeFromY) <= t.edgeStepSound) {
+      this.edgeFrames = 0; // reverted (or she left the ground): nothing to hear
+    } else if (++this.edgeFrames > EDGE_CONFIRM_FRAMES) {
+      this.edgeFrames = 0;
+      // the driftT clock runs a frame behind here (syncCamera advances it): fine for a gap
+      if (!stepSounded && this.driftT - this.lastLandAt >= LAND_MIN_GAP) {
+        this.lastLandAt = this.driftT;
+        this.lastStep.kind = 'land';
+        // a kerb or platform lip: about as loud as a walking step (~-3 dB), quieter crouched
+        this.lastStep.intensity = st.crouched ? 0.34 : 0.55;
+        this.emitStep(ctx, st.running);
+      }
+    }
+
+    // ----- soft props: a brush against a holdall or a mattress is cloth (player:brush) -----
+    // once per contact (leaning on it or sliding along it is one rustle), at most one per BRUSH_GAP s
+    const newContact = brushed && !this.brushing;
+    this.brushing = brushed;
+    if (newContact && tgt > 0.3 && this.driftT - this.lastBrushAt >= BRUSH_GAP) {
+      this.lastBrushAt = this.driftT;
+      this.brushEvent.intensity = Math.min(1, tgt / t.run + 0.35);
+      ctx.events.emit('player:brush', this.brushEvent);
     }
 
     // ----- stamina -----
@@ -535,7 +598,7 @@ export class PlayerController implements System {
     // effort depth: the deepest the meter went this bout; forgotten once she is rested and quiet
     if (1 - st.stamina > this.effortDepth) this.effortDepth = 1 - st.stamina;
     else if (st.stamina >= 1 && b.intensity < 0.03) this.effortDepth = 0;
-    b.intensity = damp(b.intensity, target, target > b.intensity ? BREATH_ATTACK : breathRelease(this.effortDepth), dt);
+    b.intensity = damp(b.intensity, target, target > b.intensity ? BREATH_ATTACK : breathRelease(this.effortDepth, b.intensity), dt);
     const freeRate = THREE.MathUtils.lerp(0.23, 0.85, b.intensity);
     // Running: breath locks to the stride, one cycle per two steps, the exhale
     // landing on a footfall (a phase-locked loop: matches the gait's rate and

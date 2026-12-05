@@ -111,8 +111,23 @@ export const LINE_SOUND = 'amb.phone.line';
 const LINE_VOLUME = 0.07;
 /** The handset put down at the end of a call (PICKUP_SOUND, a touch softer than the pickup). */
 const HANGUP_VOLUME = 0.7;
-/** Ring-back level in the earpiece, relative to the ring (phone filter). */
+/** Ring-back level in the earpiece, relative to the ring (phone filter): the bell itself, when no RINGBACK_SOUND exists. */
 const RINGBACK_VOLUME = 0.3;
+/**
+ * The ring-back heard in the earpiece while a call-back connects (a quiet 400 + 450 Hz
+ * dual tone, ~-32 dBFS at the output through the phone chain; FEEL r3 #4: it was the
+ * room's bell at full level). Played at ring.volume, in the ring's pattern.
+ */
+export const RINGBACK_SOUND = 'sfx.phone.ringback';
+/**
+ * A line's stand-in voice while its recording is a placeholder: a soft murmur
+ * (voice bus, the line's phone filter) for the line's time, so the speech duck has
+ * a cause and the line's timing can be judged (FEEL r3 #3). Never once a real file exists.
+ */
+export const MURMUR_SOUND = 'sfx.voice.murmur';
+/** Murmur level (the buffer's loudest 0.5 s is ~-24 dBFS); a phone line's murmur passes the phone chain (~+10 dB). */
+const MURMUR_VOLUME = 1;
+const MURMUR_PHONE_VOLUME = 0.3;
 /** Default ring: a double ring (0.4 on, 0.2 off, 0.4 on, 2 s quiet), as a UK / European handset rings. */
 export const DEFAULT_RING_PATTERN: readonly number[] = [0.4, 0.2, 0.4, 2.0];
 /** Seconds from the pickup click to the first line (the line opening: a breath before the voice). */
@@ -387,7 +402,8 @@ export class DialogueSystem implements System {
 
     // Load this sequence's voices first (usually none, or already cached), and a call's phone sounds.
     const ids = seq.lines.map(DialogueSystem.voiceId);
-    if (seq.phoneCall) ids.push(RING_SOUND, PICKUP_SOUND, LINE_SOUND);
+    if (seq.phoneCall) ids.push(RING_SOUND, RINGBACK_SOUND, PICKUP_SOUND, LINE_SOUND);
+    if (this.ctx.assets.has(MURMUR_SOUND)) ids.push(MURMUR_SOUND);
     const load = ids.filter((id) => this.ctx.assets.has(id));
     const ready = () => {
       if (!this.live(run) || run.phase !== 'loading') return;
@@ -505,13 +521,14 @@ export class DialogueSystem implements System {
       }
       const len = pattern[run.ringStep];
       // a burst whose step already passed (a long frame) is skipped, never stacked
-      if (run.ringStep % 2 === 0 && run.t + len > 0 && this.ctx.assets.has(RING_SOUND)) {
-        const vol = spec.volume * (earpiece ? RINGBACK_VOLUME : 1);
+      const ringBack = earpiece && this.ctx.assets.has(RINGBACK_SOUND);
+      if (run.ringStep % 2 === 0 && run.t + len > 0 && (ringBack || this.ctx.assets.has(RING_SOUND))) {
+        const vol = spec.volume * (earpiece && !ringBack ? RINGBACK_VOLUME : 1);
         const at = now !== null ? now + Math.max(0, run.t) : undefined;
         // drop bursts already over (keep the array at the one ringing + the one scheduled)
         if (run.bursts.length >= 2) run.bursts.shift()!.stop(0.02);
         run.bursts.push(
-          this.ctx.audio.play(RING_SOUND, {
+          this.ctx.audio.play(ringBack ? RINGBACK_SOUND : RING_SOUND, {
             volume: vol,
             noCaption: true,
             phone: earpiece,
@@ -755,14 +772,19 @@ export class DialogueSystem implements System {
     let secs = DialogueSystem.durationFor(line);
 
     const voiceId = DialogueSystem.voiceId(line);
+    const phone = line.delivery === 'phone' || !!line.phone || !!seq.phoneCall;
     // a placeholder (silence until the file arrives) has no meaningful length: keep the reading-time formula
     if (ctx.assets.has(voiceId) && ctx.assets.getAudio(voiceId) && !ctx.assets.isPlaceholder(voiceId)) {
-      const phone = line.delivery === 'phone' || !!line.phone || !!seq.phoneCall;
       const h = ctx.audio.play(voiceId, { bus: 'voice', phone, noCaption: true });
       if (h.duration > 0) {
         run.voice = h;
         secs = h.duration + VOICE_TAIL;
       }
+    } else if (line.type !== 'sound' && ctx.assets.has(MURMUR_SOUND)) {
+      // no recording yet: a murmur for the line's time (endLine/finish fade it), pitched per speaker
+      let hash = 0;
+      for (const ch of line.speaker ?? '') hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+      run.voice = ctx.audio.play(MURMUR_SOUND, { bus: 'voice', phone, loop: true, noCaption: true, volume: phone ? MURMUR_PHONE_VOLUME : MURMUR_VOLUME, rate: 0.82 + (hash % 7) * 0.05, offset: Math.random() * 8, fadeIn: 0.06 });
     }
     if (line.sound && ctx.assets.has(line.sound)) ctx.audio.play(line.sound);
     // speech sits over the effects bus: duck it while the line is up (voiced or a silent
@@ -789,7 +811,8 @@ export class DialogueSystem implements System {
   private endLine(run: Run): void {
     run.removeSub?.();
     run.removeSub = null;
-    run.voice = null; // already finished (its length set the line time)
+    run.voice?.stop(0.12); // a real voice has already finished (its length set the line time); a murmur fades out
+    run.voice = null;
     if (run.line) this.ctx.events.emit('dialogue:lineEnd', { id: run.line.id });
   }
 
