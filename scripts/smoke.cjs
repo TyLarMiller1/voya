@@ -5,7 +5,10 @@
  *   1. Test room with ?debug=1&autostart=1: console errors, data problems,
  *      320x240 internal size, movement, crouch, walls; scenery screenshots.
  *   2. Test room WITHOUT autostart: LOADING stays up until the scene is
- *      loaded, the title card, Enter to play, Esc to pause, the settings list
+ *      loaded, the photosensitive seizure warning (opaque cut from LOADING,
+ *      input swallowed ~4 s, PRESS ANY KEY, no frame showing both texts; once
+ *      per tab session, so every other page starts past it), the title card
+ *      (titleView backdrop camera, SETTINGS entry), Enter to play, Esc to pause, the settings list
  *      (keyboard changes a setting, it persists across a reload), Esc back,
  *      Esc on the pause card resumes (and stays resumed); the CONTROLS
  *      submenu (rebind a key, Esc cancels, conflicts shown, the new key moves
@@ -105,6 +108,9 @@ async function newPage(browser, label) {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.label = label;
   page.errors = errors;
+  // The photosensitivity notice shows once per tab session: only the 'menus' page tests it,
+  // every other page starts as a tab that has already seen it.
+  if (label !== 'menus') await page.addInitScript(() => sessionStorage.setItem('distortedLight.notice.v1', '1'));
   return page;
 }
 
@@ -260,21 +266,86 @@ async function menusAndSubtitles(browser) {
   });
   check('built-in pixel font loads (no network fonts)', font);
 
-  // Photosensitivity notice: a boot card over the first title card (fades in, holds, fades out by itself; takes no input)
+  // Photosensitive seizure warning: cut straight from LOADING (opaque on its first frame, title words
+  // hidden under it), input swallowed until it has been up ~4 s, then PRESS ANY KEY; the key fades its
+  // words out on black before the title shows (an in-page frame sampler proves no frame shows both).
   const notice = await page.evaluate(() => {
     const n = document.querySelector('#menu .screen.start .notice');
     const t = window.__game.data.ui.title;
-    return { present: !!n, text: n?.textContent ?? '', head: t.noticeHead, body: t.noticeBody, hint: t.noticeHint, pe: n ? getComputedStyle(n).pointerEvents : '', up: window.__game.menus.noticeUp };
+    const center = document.querySelector('#menu .screen.start .center');
+    // every frame from here: is the notice's text showing, and are the title's words showing?
+    window.__noticeFrames = [];
+    const sample = () => {
+      const nn = document.querySelector('#menu .screen.start .notice');
+      const text = nn?.querySelector('.nt-text');
+      const c = document.querySelector('#menu .screen.start .center');
+      const textOp = nn && text && getComputedStyle(text).visibility === 'visible' ? parseFloat(getComputedStyle(nn).opacity) * parseFloat(getComputedStyle(text).opacity) : 0;
+      const coverOp = nn ? parseFloat(getComputedStyle(nn).opacity) : 0;
+      const titleVis = !!c && getComputedStyle(c).visibility === 'visible';
+      window.__noticeFrames.push({ textOp, coverOp, titleVis });
+      if (window.__noticeFrames.length < 2000 && (nn || window.__noticeFrames.length < 5)) requestAnimationFrame(sample);
+    };
+    sample();
+    return {
+      present: !!n,
+      text: n?.textContent ?? '',
+      t,
+      opacity: n ? getComputedStyle(n).opacity : '',
+      bg: n ? getComputedStyle(n).backgroundColor : '',
+      titleHidden: !!center && getComputedStyle(center).visibility === 'hidden',
+      up: window.__game.menus.noticeUp,
+    };
   });
-  const tNotice = Date.now();
-  await page.waitForTimeout(1200); // faded in
-  await shot(page, 'start-notice.png');
-  await page.waitForFunction(() => !window.__game.menus.noticeUp, null, { timeout: WAIT }).catch(() => {});
-  const noticeSecs = (Date.now() - tNotice) / 1000;
   check(
-    'photosensitivity notice over the first title card (ui.json copy pointing to REDUCE FLASHING, no input taken), gone by itself within ~6 s',
-    notice.present && notice.up && notice.text.includes(notice.head) && notice.text.includes(notice.body) && notice.text.includes(notice.hint) && /REDUCE FLASHING/.test(notice.hint) && notice.pe === 'none' && noticeSecs < 7,
-    JSON.stringify({ ...notice, noticeSecs }),
+    'photosensitive seizure warning replaces LOADING fully opaque (standard wording from ui.json, title words hidden under it)',
+    notice.present && notice.up && notice.opacity === '1' && /rgb\(2, 2, 3\)/.test(notice.bg) && notice.titleHidden &&
+      [notice.t.noticeHead, notice.t.noticeBody, notice.t.noticeBody2, notice.t.noticeHint].every((s) => notice.text.includes(s)) &&
+      /seizure/i.test(notice.t.noticeBody) && /consult a doctor/i.test(notice.t.noticeBody2) && /REDUCE FLASHING/.test(notice.t.noticeHint) && /SETTINGS/.test(notice.t.noticeHint),
+    JSON.stringify({ ...notice, text: notice.text.slice(0, 80) }),
+  );
+  // a key before it is readable does nothing: the notice stays, the title does not start
+  // (pressed only while the notice is young enough: a heavily loaded machine may already be past it)
+  const age = await page.evaluate(() => (performance.now() - Number(document.querySelector('#menu .notice')?.dataset.t0)) / 1000);
+  if (age < 3) {
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(300);
+    const early = await page.evaluate(() => ({ up: window.__game.menus.noticeUp, ready: window.__game.menus.noticeReady, state: window.__game.state, screen: window.__game.menus.screen }));
+    check('a key in the notice\'s first seconds is swallowed (notice stays, title untouched)', early.up && !early.ready && early.state === 'menu' && early.screen === 'start', JSON.stringify(early));
+  } else warnings.push(`[smoke] the notice was already ${age.toFixed(1)} s old: the early-key check was skipped (slow machine)`);
+  await page.waitForTimeout(800);
+  if (!(await page.evaluate(() => window.__game.menus.noticeReady))) await shot(page, 'start-notice.png');
+  await page.waitForFunction(() => window.__game.menus.noticeReady, null, { timeout: 9000, polling: 'raf' }).catch(() => {});
+  // seconds since the notice went up (its own stamp: the page was already a moment into it when this test began)
+  const readySecs = await page.evaluate(() => (performance.now() - Number(document.querySelector('#menu .notice')?.dataset.t0)) / 1000);
+  const prompt = await page.evaluate(() => {
+    const p = document.querySelector('#menu .notice .nt-prompt');
+    return { text: p?.textContent ?? '', vis: p ? getComputedStyle(p).visibility : '', want: window.__game.data.ui.title.noticePrompt };
+  });
+  check(
+    'the notice holds ~4 s before it can be dismissed, then shows PRESS ANY KEY (ui.json)',
+    readySecs >= 3.95 && readySecs < 5 && prompt.vis === 'visible' && prompt.text.includes(prompt.want),
+    JSON.stringify({ readySecs, ...prompt }),
+  );
+  await shot(page, 'start-notice-ready.png');
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => !window.__game.menus.noticeUp, null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(200);
+  const dismissed = await page.evaluate(() => {
+    const f = window.__noticeFrames;
+    return {
+      frames: f.length,
+      both: f.filter((x) => x.textOp > 0.01 && x.titleVis).length,
+      throughFirst: f.length ? f[0].coverOp : -1,
+      up: window.__game.menus.noticeUp,
+      state: window.__game.state,
+      screen: window.__game.menus.screen,
+      focus: document.activeElement?.dataset?.action,
+    };
+  });
+  check(
+    'a key dismisses the notice: its words fade on black before the title shows (no frame with both), and the key does not start the game',
+    dismissed.frames > 10 && dismissed.both === 0 && dismissed.throughFirst === 1 && !dismissed.up && dismissed.state === 'menu' && dismissed.screen === 'start' && dismissed.focus === 'start',
+    JSON.stringify(dismissed),
   );
 
   // Title card: hide the debug overlay for a clean shot, let the VHS lock-on settle.
@@ -291,12 +362,32 @@ async function menusAndSubtitles(browser) {
     extras: ['.build', '.note', '.controls', '.hint'].filter((c) => document.querySelector(`#menu .screen.start ${c}`)),
   }));
   check(
-    'title card is logo, slogan, PRESS START and the tone line only (no systems note, build line or controls row)',
+    'title card is logo, slogan, PRESS START, SETTINGS and the tone line only (no systems note, build line or controls row)',
     titleParts.logo && titleParts.press.includes(uiCopy.press) && title.text.includes(uiCopy.slogan) && title.text.includes(uiCopy.tone) && titleParts.extras.length === 0,
     JSON.stringify({ ...titleParts, text: title.text }),
   );
   check('title card focuses its button (keyboard/gamepad ready)', title.focused);
   await shot(page, 'start-screen.png', { still: true });
+  // SETTINGS on the title card: REDUCE FLASHING reachable before any gameplay frame
+  await page.keyboard.press('ArrowDown');
+  const tsFocus = await page.evaluate(() => document.activeElement?.dataset?.action);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__game.menus.screen === 'settings', null, { timeout: 3000 }).catch(() => {});
+  const ts = await page.evaluate(() => ({
+    screen: window.__game.menus.screen,
+    state: window.__game.state,
+    rf: [...document.querySelectorAll('#menu .opts button')].some((b) => b.innerText.startsWith('REDUCE FLASHING')),
+    scene: window.__game.scenes.entry?.backdrop,
+  }));
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__game.menus.screen === 'start', null, { timeout: 3000 }).catch(() => {});
+  const tsBack = await page.evaluate(() => ({ screen: window.__game.menus.screen, focus: document.activeElement?.dataset?.action, notice: window.__game.menus.noticeUp }));
+  check(
+    'title card SETTINGS opens the settings card (REDUCE FLASHING) before any play; Esc returns to the title (SETTINGS focused, no notice again)',
+    tsFocus === 'settings' && ts.screen === 'settings' && ts.state === 'menu' && ts.rf && ts.scene === true && tsBack.screen === 'start' && tsBack.focus === 'settings' && !tsBack.notice,
+    JSON.stringify({ tsFocus, ts, tsBack }),
+  );
+  await page.keyboard.press('ArrowUp'); // back to PRESS START
   // Same card in a wide laptop window: the UI must scale with the letterboxed 4:3 view.
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.waitForTimeout(400);
@@ -304,6 +395,13 @@ async function menusAndSubtitles(browser) {
   await page.setViewportSize({ width: 1280, height: 960 });
   await page.waitForTimeout(200);
 
+  const view = await page.evaluate(() => {
+    const g = window.__game;
+    const v = g.scenes.current.def.titleView;
+    const c = g.activeCamera;
+    return { has: !!v, notPlayer: c !== g.player.camera, at: v ? c.position.distanceTo({ x: v.pos[0], y: v.pos[1], z: v.pos[2] }) : -1, fov: c.fov };
+  });
+  check('title backdrop is framed by the scene\'s titleView camera (still key-art frame, not the spawn view)', view.has && view.notPlayer && view.at < 1e-6, JSON.stringify(view));
   const behind = await page.evaluate(() => {
     const g = window.__game;
     g.scenes.current.__backdrop = true;
@@ -345,6 +443,15 @@ async function menusAndSubtitles(browser) {
     ),
     rows.join(' | '),
   );
+  const layout = await page.evaluate(() => {
+    const r = (q) => document.querySelector(q)?.getBoundingClientRect();
+    const osd = r('#menu .osd-tl');
+    const big = r('#menu .big');
+    const vis = (q) => getComputedStyle(document.querySelector(q)).visibility;
+    const list = document.querySelector('#menu .opts .list');
+    return { gap: Math.round(big.top - osd.bottom), down: vis('#menu .more.down'), up: vis('#menu .more.up'), scrollable: list.scrollHeight > list.clientHeight + 3 };
+  });
+  check('settings card: heading at least 12 px under the OSD row; a down mark while rows are hidden below (none above at the top)', layout.gap >= 12 && layout.scrollable && layout.down === 'visible' && layout.up === 'hidden', JSON.stringify(layout));
   const before = await page.evaluate(() => window.__game.settings.get('cameraMotion'));
   const camRow = await page.evaluate(() => [...document.querySelectorAll('#menu .opts button')].findIndex((b) => b.innerText.startsWith('CAMERA MOTION')));
   for (let i = 0; i < camRow; i++) await page.keyboard.press('ArrowDown');
@@ -393,9 +500,9 @@ async function menusAndSubtitles(browser) {
     const f = document.activeElement;
     const lr = list.getBoundingClientRect();
     const fr = f.getBoundingClientRect();
-    return { focus: f.innerText.replace(/\s+/g, ' ').trim(), visible: fr.top >= lr.top - 1 && fr.bottom <= lr.bottom + 1, scrollTop: list.scrollTop };
+    return { focus: f.innerText.replace(/\s+/g, ' ').trim(), visible: fr.top >= lr.top - 1 && fr.bottom <= lr.bottom + 1, scrollTop: list.scrollTop, up: getComputedStyle(document.querySelector('#menu .more.up')).visibility, down: getComputedStyle(document.querySelector('#menu .more.down')).visibility };
   });
-  check('settings list scrolls to keep the focused row in view', /CONTROLS/.test(scrolled.focus) && scrolled.visible, JSON.stringify(scrolled));
+  check('settings list scrolls to keep the focused row in view (up mark shown, down mark gone at the bottom)', /CONTROLS/.test(scrolled.focus) && scrolled.visible && scrolled.up === 'visible' && scrolled.down === 'hidden', JSON.stringify(scrolled));
   await page.waitForTimeout(300);
   await shot(page, 'settings-scrolled.png', { still: true });
   await page.keyboard.press('Escape');
@@ -818,6 +925,20 @@ async function gamepadMenus(browser) {
   await tap(0); // A
   const s = await st();
   check('gamepad: A selects (SETTINGS opens)', s.screen === 'settings', JSON.stringify(s));
+  const sHint = async () => page.evaluate(() => ({ hint: document.querySelector('#menu .center .hint')?.textContent ?? '', ui: window.__game.data.ui.settings }));
+  const sh1 = await sHint();
+  await page.waitForTimeout(500);
+  await shot(page, 'settings-pad.png', { still: true });
+  await page.keyboard.press('Shift');
+  const sh2 = await sHint();
+  await tap(14); // the pad again: left then right on MOUSE SENSITIVITY (back where it was)
+  await tap(15);
+  const sh3 = await sHint();
+  check(
+    'settings hint follows the last device (pad: A / B, no Enter; a key press shows keys; the pad again shows pad)',
+    sh1.hint === sh1.ui.padHint && !/Enter/.test(sh1.hint) && sh2.hint === sh2.ui.hint && sh3.hint === sh3.ui.padHint,
+    JSON.stringify({ sh1: sh1.hint, sh2: sh2.hint, sh3: sh3.hint }),
+  );
   await tap(13);
   await tap(15); // d-pad right on PAD SENSITIVITY
   const sens = await page.evaluate(() => window.__game.settings.get('padSensitivity'));
@@ -915,7 +1036,7 @@ async function saves(browser) {
   const kept = await page.evaluate(() => localStorage.getItem('distortedLight.save.v1'));
   check('loading the page and the title backdrop leave the save untouched', kept === JSON.stringify(saved), kept);
   const items = await page.evaluate(() => [...document.querySelectorAll('#menu .items button')].map((b) => b.dataset.action));
-  check('with a save the title card offers CONTINUE / NEW GAME', items.join() === 'continue,new', items.join());
+  check('with a save the title card offers CONTINUE / NEW GAME / SETTINGS', items.join() === 'continue,new,settings', items.join());
   await page.keyboard.press('Backquote');
   await page.waitForTimeout(900);
   await shot(page, 'title-continue.png', { still: true });
@@ -1539,7 +1660,7 @@ async function testSaves(browser) {
   });
   check(
     '?testsave: PRESS START autosaves the test room, the corridor checkpoint saves, QUIT TO TITLE offers CONTINUE, which restarts at the checkpoint',
-    auto?.scene === 'test_room' && !auto.checkpoint && cp?.checkpoint === 'test_corridor' && cp.spawn === 'corridor' && cp.fired?.includes('test_checkpoint_corridor') && items.join() === 'continue,new' && back.checkpoint === 'test_corridor' && Math.abs(back.z + 9.6) < 0.3 && back.fired && back.objective === 'test_look_around',
+    auto?.scene === 'test_room' && !auto.checkpoint && cp?.checkpoint === 'test_corridor' && cp.spawn === 'corridor' && cp.fired?.includes('test_checkpoint_corridor') && items.join() === 'continue,new,settings' && back.checkpoint === 'test_corridor' && Math.abs(back.z + 9.6) < 0.3 && back.fired && back.objective === 'test_look_around',
     JSON.stringify({ auto, cp, items, back }),
   );
   await page.evaluate(() => localStorage.removeItem('distortedLight.save.v1'));
@@ -1551,6 +1672,7 @@ async function testSaves(browser) {
 /** The UI at one window size: title, pause, settings, controls (glyphs + swap), captions with lift, NO SIGNAL. */
 async function uiShots(browser, w, h, suffix) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
+  await page.addInitScript(() => sessionStorage.setItem('distortedLight.notice.v1', '1')); // notice seen this tab session
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

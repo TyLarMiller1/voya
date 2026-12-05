@@ -254,6 +254,12 @@ export interface SceneDef {
   triggers?: TriggerDef[];
   interactables?: InteractableDef[];
   lightZones?: { pos: Vec3Tuple; radius: number }[];
+  /**
+   * The still camera behind the title card when this scene is the title
+   * backdrop (Game.showTitleView): eye position, the point it looks at,
+   * vertical field of view in degrees (default 50). Absent = the default spawn's view.
+   */
+  titleView?: { pos: Vec3Tuple; look: Vec3Tuple; fov?: number };
 }
 
 export interface ScenesData {
@@ -368,16 +374,27 @@ export interface UiText {
     continue: string;
     newGame: string;
     tone: string;
-    /** Photosensitivity notice over the first title card: heading, its line, and where to turn flashing down. */
+    /** The title card's SETTINGS entry (REDUCE FLASHING before any gameplay frame). */
+    settings: string;
+    /**
+     * Photosensitive seizure warning before the first title card: heading, two
+     * paragraphs, where to turn flashing down, and the prompt that appears once
+     * it has been up long enough to read (keyboard / gamepad wording).
+     */
     noticeHead: string;
     noticeBody: string;
+    noticeBody2: string;
     noticeHint: string;
+    noticePrompt: string;
+    noticePadPrompt: string;
   };
   pause: { osd: string; title: string; objective: string; resume: string; settings: string; quit: string; hint: string; padHint: string };
   settings: {
     osd: string;
     title: string;
     hint: string;
+    /** The hint when the gamepad was used last. */
+    padHint: string;
     back: string;
     defaults: string;
     controls: string;

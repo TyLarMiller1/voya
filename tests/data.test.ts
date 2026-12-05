@@ -36,6 +36,16 @@ describe('checkData', () => {
     expect(checkData(d, sceneModuleFiles()).errors).toEqual([]);
   });
 
+  it('checks a scene titleView (the title backdrop camera): [x, y, z] pos and look, fov 20..90, no stray keys', () => {
+    const d = fresh();
+    expect(d.scenes.scenes.test_room.titleView?.pos).toHaveLength(3);
+    d.scenes.scenes.test_room.titleView = { pos: [0, 1], look: [0, 1, 'x'], fov: 120, aim: 1 } as never;
+    const errors = checkData(d, sceneModuleFiles()).errors.join('\n');
+    expect(errors).toMatch(/titleView: "pos" and "look" must be \[x, y, z\]/);
+    expect(errors).toMatch(/titleView: "fov" must be 20\.\.90/);
+    expect(errors).toMatch(/titleView.*unknown key "aim"/);
+  });
+
   it('catches references to things that do not exist', () => {
     const d = fresh();
     d.scenes.scenes.test_room.triggers = [

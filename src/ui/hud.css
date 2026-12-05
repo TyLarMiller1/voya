@@ -440,10 +440,21 @@ html:not(.pixel-font) #hud {
   pointer-events: none;
   background: radial-gradient(ellipse 50% 34% at 50% 34%, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.62) 50%, rgba(0, 0, 0, 0) 100%);
 }
-/* title: the room behind shows through at about a quarter of its light */
+/*
+ * Title: a key-art frame (scenes.json titleView): the suited figure stands in
+ * the corridor mouth under its tube, right of the centred words. The shade
+ * sits only where the words are (the top for the logo, a soft column behind
+ * the slogan and PRESS START) and at the frame's edges; the figure and its
+ * pool of tube light come through at nearly full strength.
+ */
 #menu .screen.start {
   background:
-    radial-gradient(ellipse 72% 64% at 50% 46%, rgba(6, 7, 10, 0.6) 0%, rgba(3, 3, 5, 0.76) 66%, rgba(0, 0, 0, 0.9) 100%);
+    radial-gradient(ellipse 30% 22% at 50% 50%, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.2) 60%, rgba(0, 0, 0, 0) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.42) 30%, rgba(0, 0, 0, 0.08) 46%, rgba(0, 0, 0, 0.06) 78%, rgba(0, 0, 0, 0.62) 100%),
+    radial-gradient(ellipse 80% 72% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.7) 100%);
+}
+#menu .screen.start::before {
+  background: radial-gradient(ellipse 40% 20% at 50% 24%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.3) 55%, rgba(0, 0, 0, 0) 100%);
 }
 #menu .screen.pause {
   background: rgba(2, 3, 5, 0.7);
@@ -451,37 +462,51 @@ html:not(.pixel-font) #hud {
 }
 
 /*
- * Photosensitivity notice (MenuSystem.showNotice, first title card only): a
- * boot card in the same hand as the rest: black, the pixel type, one amber
- * heading over a hairline, one line of bone text. It fades in, holds and
- * fades out to the title (opacity transitions: REDUCE FLASHING keeps them),
- * takes no input, and sits under the card's grain and scanlines.
+ * Photosensitive seizure warning (MenuSystem.showNotice, once per tab session):
+ * a boot card in the same hand as the rest: black, the pixel type, an amber
+ * heading over a hairline, two short paragraphs of bone text one HUD pixel
+ * smaller per font pixel (--un), a dim hint, then the prompt. It replaces
+ * LOADING in one cut, fully opaque (no fade in: no frame where the title shows
+ * through). Dismissed, its words fade out on black (.out), then the black
+ * dissolves into the title (.reveal): no frame shows both texts. Opacity
+ * transitions only, so REDUCE FLASHING keeps them; it sits under the card's
+ * grain and scanlines. The title's own words stay hidden meanwhile (.held).
  */
 #menu .notice {
+  --un: max(calc(var(--u) - 1px), 1px);
   position: absolute;
   inset: 0;
   z-index: 1;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: calc(var(--u) * 6);
-  padding: 0 calc(var(--u) * 10);
   background: #020203;
   text-align: center;
-  pointer-events: none;
+  cursor: default;
+  transition: opacity 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+#menu .notice.reveal {
   opacity: 0;
-  transition: opacity 0.8s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
-#menu .notice.in {
-  opacity: 1;
+#menu .notice .nt-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: opacity 0.45s cubic-bezier(0.55, 0, 0.75, 0.6);
 }
-#menu .notice.out {
+#menu .notice.out .nt-text {
   opacity: 0;
-  transition-timing-function: cubic-bezier(0.55, 0, 0.75, 0.6);
 }
-#menu .notice.gone {
-  display: none;
+/* once the black starts to dissolve its words are gone for certain, whatever the transition clock says */
+#menu .notice.reveal .nt-text {
+  visibility: hidden;
+}
+/* the title's words wait under the notice; the tape's lock-on roll never runs under it */
+#menu .screen.start.held > :not(.notice):not(.fx) {
+  visibility: hidden;
+}
+#menu .screen.start.noticed {
+  animation: none;
 }
 /* the tape's grain and scanlines stay over the notice */
 #menu .notice ~ .fx {
@@ -490,19 +515,47 @@ html:not(.pixel-font) #hud {
 #menu .notice .nt-head {
   color: var(--amber);
   letter-spacing: calc(var(--u) * 2);
+  padding-left: calc(var(--u) * 2);
 }
 #menu .notice .nt-rule {
   width: calc(var(--u) * 96);
   height: var(--u);
+  margin: calc(var(--u) * 6) 0 calc(var(--u) * 7);
   background: #3a352d;
+}
+#menu .notice p {
+  margin: 0;
+  font-size: calc(var(--un) * 10);
+  line-height: calc(var(--un) * 13);
+  max-width: calc(var(--un) * 6 * 58);
+  text-wrap: pretty;
+  text-shadow: var(--un) 0 0 #000, calc(var(--un) * -1) 0 0 #000, 0 var(--un) 0 #000, 0 calc(var(--un) * -1) 0 #000;
 }
 #menu .notice .nt-body {
   color: #b9b1a1;
 }
+#menu .notice .nt-body + .nt-body {
+  margin-top: calc(var(--u) * 6);
+}
 #menu .notice .nt-hint {
-  color: var(--faint);
-  margin-top: calc(var(--u) * -2);
-  white-space: nowrap;
+  margin-top: calc(var(--u) * 9);
+  color: var(--dim);
+}
+/* the prompt: the PRESS START hand (amber cursor, bone words), once the notice has been up long enough to read */
+#menu .notice .nt-prompt {
+  margin-top: calc(var(--u) * 14);
+  letter-spacing: calc(var(--u) * 2);
+  color: var(--bone);
+  visibility: hidden;
+}
+#menu .notice.ready .nt-prompt,
+#menu .notice.out .nt-prompt {
+  visibility: visible;
+}
+#menu .notice .nt-cur {
+  color: var(--amber);
+  margin-right: calc(var(--u) * 4);
+  animation: cursor-blink 0.55s steps(1) infinite;
 }
 
 /* VCR on-screen display */
@@ -561,7 +614,7 @@ html:not(.pixel-font) #hud {
     drop-shadow(calc(var(--u) * 2) calc(var(--u) * 2) 0 #000);
 }
 /* letters are filled with crawling TV static, like the suits */
-#menu .logo .l1 span,
+#menu .logo .l1 .lw > span,
 #menu .logo .l1::after {
   color: transparent;
   background-image: linear-gradient(180deg, #fff3da 0%, #d9cfbb 55%, #8d8270 100%), var(--static);
@@ -572,20 +625,32 @@ html:not(.pixel-font) #hud {
   background-clip: text;
   animation: static-crawl 0.333s steps(8) infinite;
 }
-#menu .logo .l1 span {
+#menu .logo .l1 .lw {
+  display: block;
+  height: 100%;
+  /* the band the tear lifts out (same box and timing as ::after): zero height when no tear */
+  clip-path: polygon(-10% -20%, 110% -20%, 110% 50%, -10% 50%, -10% 50%, 110% 50%, 110% 130%, -10% 130%);
+  animation: tear-hole 4.3s steps(1) 1.1s infinite;
+}
+#menu .logo .l1 .lw > span {
   display: inline-block;
   animation:
     static-crawl 0.333s steps(8) infinite,
     letter-jitter var(--dur, 5s) steps(1) var(--delay, 0s) infinite;
 }
-/* a torn slice of the word, jumping sideways now and then */
+/*
+ * Tracking tear: now and then a band of the word (two or three font pixels
+ * tall, whole rows) slips 8-10 HUD pixels sideways for a few frames, with a
+ * red/cyan chroma split at its edges; the band is cut out of the letters
+ * (.lw tear-hole) so it reads as one slipped slice, never as stray dots.
+ */
 #menu .logo .l1::after {
   content: attr(data-text);
   position: absolute;
-  left: 0;
-  top: 0;
-  clip-path: inset(40% 0 38% 0);
-  transform: translateX(calc(var(--u) * 5));
+  inset: 0;
+  clip-path: inset(50% 0 50% 0);
+  transform: translateX(calc(var(--u) * 9));
+  filter: drop-shadow(calc(var(--u) * -2) 0 0 rgba(225, 40, 30, 0.75)) drop-shadow(calc(var(--u) * 2) 0 0 rgba(40, 190, 230, 0.6));
   opacity: 0;
   animation:
     static-crawl 0.333s steps(8) infinite,
@@ -661,7 +726,6 @@ html:not(.pixel-font) #hud {
   content: '\25C0';
   right: calc(var(--u) * 4);
 }
-#menu button:hover,
 #menu button:focus {
   color: #0b0b0c;
   background: var(--bone);
@@ -700,8 +764,42 @@ html:not(.pixel-font) #hud {
   content: none;
 }
 #menu .start button.press::before {
-  visibility: visible;
+  visibility: hidden;
   color: var(--amber);
+  animation: cursor-blink 0.55s steps(1) infinite;
+}
+#menu .start button.press:focus::before {
+  visibility: visible;
+}
+/* PRESS START blinks only while it is the choice; with SETTINGS chosen it waits, dim */
+#menu .start .items:has(button.alt:focus) button.press {
+  color: var(--dim);
+}
+#menu .start .items:has(button.alt:focus) button.press .pt {
+  animation: none;
+}
+/* SETTINGS under PRESS START: the same text hand, smaller voice, the amber cursor when chosen */
+#menu .start .items:not(.menu) button.alt,
+#menu .start .items:not(.menu) button.alt:hover,
+#menu .start .items:not(.menu) button.alt:focus {
+  margin-top: calc(var(--u) * 2);
+  color: var(--dim);
+  background: transparent;
+  box-shadow: none;
+  text-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 #000, var(--outline);
+  letter-spacing: calc(var(--u) * 2);
+  padding: calc(var(--u) * 2) calc(var(--u) * 14) calc(var(--u) * 1) calc(var(--u) * 16);
+}
+#menu .start .items:not(.menu) button.alt:focus {
+  color: var(--bone);
+}
+#menu .start .items:not(.menu) button.alt::after {
+  content: none;
+}
+#menu .start .items:not(.menu) button.alt::before {
+  color: var(--amber);
+}
+#menu .start .items:not(.menu) button.alt:focus::before {
   animation: cursor-blink 0.55s steps(1) infinite;
 }
 
@@ -791,8 +889,7 @@ html:not(.pixel-font) #hud {
   gap: calc(var(--u) * 4);
   color: var(--amber);
 }
-#menu .opts button:focus .ov,
-#menu .opts button:hover .ov {
+#menu .opts button:focus .ov {
   color: #3a2208;
 }
 /* left/right arrows only on the focused row: "◀ HALF ▶" */
@@ -824,13 +921,11 @@ html:not(.pixel-font) #hud {
   width: calc(var(--u) * 4 * var(--seg, 0));
   background: repeating-linear-gradient(90deg, var(--amber) 0 calc(var(--u) * 3), transparent calc(var(--u) * 3) calc(var(--u) * 4));
 }
-#menu .opts button:focus .bar,
-#menu .opts button:hover .bar {
+#menu .opts button:focus .bar {
   background: repeating-linear-gradient(90deg, rgba(20, 14, 6, 0.25) 0 calc(var(--u) * 3), transparent calc(var(--u) * 3) calc(var(--u) * 4));
   box-shadow: none;
 }
-#menu .opts button:focus .bar::before,
-#menu .opts button:hover .bar::before {
+#menu .opts button:focus .bar::before {
   background: repeating-linear-gradient(90deg, #3a2208 0 calc(var(--u) * 3), transparent calc(var(--u) * 3) calc(var(--u) * 4));
 }
 #menu .opts .sep {
@@ -840,9 +935,15 @@ html:not(.pixel-font) #hud {
 #menu .opts button.opt::after {
   content: none;
 }
-#menu .settings .center,
 #menu .controls-card .center {
   top: calc(var(--u) * 16);
+}
+/* the heading sits a clear 4 HUD pixels (>= 12 px) under the OSD row (top 10u, 11u tall) */
+#menu .settings .center {
+  top: calc(var(--u) * 25);
+}
+#menu .settings .opts {
+  margin-top: calc(var(--u) * 9);
 }
 #menu .settings .hint {
   margin-top: calc(var(--u) * 5);
@@ -855,7 +956,8 @@ html:not(.pixel-font) #hud {
   outline: none;
 }
 #menu .settings .opts .list {
-  max-height: calc(var(--u) * 155);
+  /* 11 whole rows (12u + 1u gap each) and the focus bar's shadow */
+  max-height: calc(var(--u) * 142);
   overflow-y: auto;
   scrollbar-width: none;
   /* keep the focus bar's outline and drop shadow inside the clip */
@@ -868,18 +970,40 @@ html:not(.pixel-font) #hud {
 #menu .opts {
   position: relative;
 }
+/*
+ * More rows above / below: a steady amber arrow centred on the list's edge
+ * between two short hairlines (an OSD scroll mark), in the gap under the
+ * heading (above) and over the actions (below).
+ */
 #menu .opts .more {
   position: absolute;
-  right: calc(var(--u) * -10);
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 4);
+  height: calc(var(--u) * 9);
+  line-height: calc(var(--u) * 9);
   color: var(--amber);
   visibility: hidden;
-  animation: hud-blink 0.8s steps(1) infinite;
+}
+#menu .opts .more::before,
+#menu .opts .more::after {
+  content: '';
+  width: calc(var(--u) * 24);
+  height: var(--u);
+  background: #7a5226;
+  box-shadow: 0 var(--u) 0 #000;
 }
 #menu .opts .more.up {
-  top: 0;
+  top: calc(var(--u) * -9);
 }
 #menu .opts .more.down {
-  top: calc(var(--u) * 146);
+  top: calc(var(--u) * 145); /* the list: 142u of rows + 3u padding */
+}
+#menu .settings .opts .sep {
+  height: calc(var(--u) * 9);
 }
 #menu .opts.more-up .more.up,
 #menu .opts.more-down .more.down {
@@ -889,8 +1013,7 @@ html:not(.pixel-font) #hud {
   color: var(--bone);
   letter-spacing: calc(var(--u) * 1);
 }
-#menu .opts button.link:focus .val,
-#menu .opts button.link:hover .val {
+#menu .opts button.link:focus .val {
   color: #3a2208;
 }
 
@@ -912,8 +1035,7 @@ html:not(.pixel-font) #hud {
   text-align: left;
   color: var(--bruise);
 }
-#menu .opts button:focus .pad,
-#menu .opts button:hover .pad {
+#menu .opts button:focus .pad {
   color: #1b2630;
 }
 /* a remappable button: click its cell (or press A on the row) to remap */
@@ -1263,13 +1385,22 @@ html:not(.pixel-font) #hud {
   97% { transform: translate(calc(var(--u) * -2), 0); }
   98% { transform: none; }
 }
+/* bands in whole font pixels of the 28-unit word (4 units each): 12-20, 16-24, 4-12 */
 @keyframes tear {
-  0% { opacity: 0; }
-  60% { opacity: 1; transform: translateX(calc(var(--u) * 6)); clip-path: inset(38% 0 40% 0); }
-  62% { opacity: 1; transform: translateX(calc(var(--u) * -4)); clip-path: inset(62% 0 18% 0); }
-  64% { opacity: 0; }
-  88% { opacity: 1; transform: translateX(calc(var(--u) * 3)); clip-path: inset(10% 0 74% 0); }
-  89% { opacity: 0; }
+  0% { opacity: 0; clip-path: inset(50% 0 50% 0); }
+  60% { opacity: 1; transform: translateX(calc(var(--u) * 9)); clip-path: inset(42.86% 0 28.57% 0); }
+  62% { opacity: 1; transform: translateX(calc(var(--u) * -8)); clip-path: inset(57.14% 0 14.29% 0); }
+  64% { opacity: 0; clip-path: inset(50% 0 50% 0); }
+  88% { opacity: 1; transform: translateX(calc(var(--u) * 10)); clip-path: inset(14.29% 0 57.14% 0); }
+  89.5% { opacity: 0; clip-path: inset(50% 0 50% 0); }
+}
+@keyframes tear-hole {
+  0% { clip-path: polygon(-10% -20%, 110% -20%, 110% 50%, -10% 50%, -10% 50%, 110% 50%, 110% 130%, -10% 130%); }
+  60% { clip-path: polygon(-10% -20%, 110% -20%, 110% 42.86%, -10% 42.86%, -10% 71.43%, 110% 71.43%, 110% 130%, -10% 130%); }
+  62% { clip-path: polygon(-10% -20%, 110% -20%, 110% 57.14%, -10% 57.14%, -10% 85.71%, 110% 85.71%, 110% 130%, -10% 130%); }
+  64% { clip-path: polygon(-10% -20%, 110% -20%, 110% 50%, -10% 50%, -10% 50%, 110% 50%, 110% 130%, -10% 130%); }
+  88% { clip-path: polygon(-10% -20%, 110% -20%, 110% 14.29%, -10% 14.29%, -10% 42.86%, 110% 42.86%, 110% 130%, -10% 130%); }
+  89.5% { clip-path: polygon(-10% -20%, 110% -20%, 110% 50%, -10% 50%, -10% 50%, 110% 50%, 110% 130%, -10% 130%); }
 }
 @keyframes sodium {
   /* a failing sodium lamp: steady, then a stutter */

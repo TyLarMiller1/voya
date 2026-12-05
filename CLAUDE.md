@@ -120,8 +120,9 @@ src/ui/                     Hud (DOM layers at an integer pixel scale, hudScale;
                             captionStack: caption priorities/caps/de-dup on game time; low band
                             (setCaptionLow); phone panel states; NO SIGNAL and fault cards) + hud.css (reduce-flashing /
                             reduced-motion rules); keyLabel.ts (key names, {placeholder} fill)
-src/menus/                  MenuSystem: title (CONTINUE / NEW GAME with a save; a photosensitivity notice fades over the
-                            first title card of a session, copy ui.json title.noticeHead|Body|Hint, takes no input), pause (QUIT TO TITLE), settings,
+src/menus/                  MenuSystem: title (CONTINUE / NEW GAME with a save, SETTINGS; a photosensitive seizure warning
+                            cuts in from LOADING once per tab session (sessionStorage), opaque, swallows input ~4 s, then
+                            PRESS ANY KEY; copy ui.json title.notice*), pause (QUIT TO TITLE), settings (hint follows the device),
                             CONTROLS (key + pad columns, rebinding with swap) cards; controls strip follows the last
                             device; held d-pad/stick repeats (holdRepeat.ts); settingRows.ts lists the settings rows;
                             every word comes from ui.json
@@ -199,7 +200,7 @@ Later phases build on these. One rule per bullet; the code comments have the det
 **Saves and game flow**
 - `ctx.save.write({ scene, spawn?, checkpoint? })` saves (SaveData v2: objective and flags; a checkpoint also the fired trigger ids, `triggers.firedIds()`) only for scenes in `scenes.json` `order` (`test_room` never saves, except with `?testsave`). Opening the page never saves; walking into a scene autosaves; trigger action `{ "do": "checkpoint", "id", "spawn" }` saves in place. Event `save:written`.
 - `ctx.save.restore()` returns to the saved scene/spawn/objective (a checkpoint restore also re-marks its fired triggers, so one-shot dialogue and scares don't repeat): from the title with `goTo`, during play (a chase restart) through `scenes.request`, the saved flags loaded right after the old scene's exit.
-- Title backdrop: scenes.json `titleBackdrop` (optional; absent or without a file = `startScene`) is loaded behind the title card with `backdrop: true`. PRESS START with no save starts a new game unless the scene behind is already a playable one (`?scene=`, `entry.backdrop === false`).
+- Title backdrop: scenes.json `titleBackdrop` (optional; absent or without a file = `startScene`) is loaded behind the title card with `backdrop: true`; its scene's `titleView { pos, look, fov? }` frames the still key-art shot (Game sets `ctx.activeCamera` on `scene:enter`; scene exit puts the player camera back). PRESS START with no save starts a new game unless the scene behind is already a playable one (`?scene=`, `entry.backdrop === false`).
 - `ctx.game.newGame()` (from a click/key handler: it asks for pointer lock and the audio unlock) clears save and flags and plays the first scene in `order` with a file (else `startScene`).
 - `ctx.game.toTitle()` (QUIT TO TITLE): stops dialogue and the phone, `pause.toMenu()`, cancels any pending scene change, fades to the title backdrop, shows the title card; the save is untouched.
 - Pause: `game.pause` (PauseController) owns it: the menu, a hidden tab (audio held, state kept), a lost WebGL context (game stops behind NO SIGNAL; on restore play resumes in place, nothing reloads; a pause card that was also open stays until the player resumes). Esc/Start/B on the pause card resume.

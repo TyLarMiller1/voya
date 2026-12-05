@@ -90,7 +90,8 @@ export const KNOWN_KEYS = {
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'next', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones'],
+  scene: ['title', 'module', 'next', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView'],
+  titleView: ['pos', 'look', 'fov'],
   environment: ['background', 'fog', 'ambient'],
   fog: ['color', 'near', 'far'],
   ambient: ['color', 'intensity'],
@@ -144,9 +145,9 @@ export const KNOWN_KEYS = {
  * strip / actions are checked on their own.
  */
 const UI_STRINGS: Record<string, Record<string, string[]>> = {
-  title: { osd: [], slogan: [], press: [], continue: [], newGame: [], tone: [], noticeHead: [], noticeBody: [], noticeHint: [] },
+  title: { osd: [], slogan: [], press: [], continue: [], newGame: [], tone: [], settings: [], noticeHead: [], noticeBody: [], noticeBody2: [], noticeHint: [], noticePrompt: [], noticePadPrompt: [] },
   pause: { osd: [], title: [], objective: [], resume: [], settings: [], quit: [], hint: [], padHint: [] },
-  settings: { osd: [], title: [], hint: [], back: [], defaults: [], controls: [], controlsValue: [], on: [], off: [] },
+  settings: { osd: [], title: [], hint: [], padHint: [], back: [], defaults: [], controls: [], controlsValue: [], on: [], off: [] },
   controls: {
     osd: [],
     title: [],
@@ -389,6 +390,13 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     }
     unknownKeys(s.suit, KNOWN_KEYS.suit, `scene ${id} suit`, err);
     for (const [sp, v] of Object.entries(s.spawns ?? {})) unknownKeys(v, KNOWN_KEYS.spawn, `scene ${id} spawn ${sp}`, err);
+    if (s.titleView !== undefined) {
+      const tv = s.titleView;
+      unknownKeys(tv, KNOWN_KEYS.titleView, `scene ${id} titleView`, err);
+      const v3 = (v: unknown) => Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === 'number' && Number.isFinite(n));
+      if (!v3(tv.pos) || !v3(tv.look)) err(`scene ${id} titleView: "pos" and "look" must be [x, y, z]`);
+      if (tv.fov !== undefined && !(tv.fov >= 20 && tv.fov <= 90)) err(`scene ${id} titleView: "fov" must be 20..90 degrees`);
+    }
     (s.lightZones ?? []).forEach((z, i) => unknownKeys(z, KNOWN_KEYS.lightZone, `scene ${id} lightZones[${i}]`, err));
     if (s.next && !sceneIds.has(s.next)) err(`scene ${id}: next "${s.next}" unknown`);
     if (s.next && seenOrder.has(id) && seenOrder.has(s.next)) {

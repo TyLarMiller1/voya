@@ -44,6 +44,8 @@ export function createPostUniforms() {
     uShadowTint: { value: new THREE.Color(0.006, 0.028, 0.068) },
     /** 0..1 amount of the split-tone grade. */
     uGrade: { value: 1 },
+    /** 1 with REDUCE FLASHING (a player setting, Game writes it): no one-frame tape dropouts. */
+    uCalm: { value: 0 },
   };
 }
 
@@ -108,6 +110,7 @@ uniform float uScanlines;
 uniform float uTapeDamage;
 uniform float uVignette;
 uniform float uChromaBleed;
+uniform float uCalm;
 varying vec2 vUv;
 
 // Hoskins' hash without sine: no visible lattice on integer inputs, stable on every GPU.
@@ -119,6 +122,8 @@ float hash(vec2 p) {
 }
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
+// a tape dropout's peak lift in luma (was 0.6: a crisp white line; now ~60 % of that, softened)
+const float dropAmt = 0.36;
 
 // The tape reads VRAM: low-res pixel px (x may be fractional: the tape moves the picture
 // horizontally in an analogue way, rows stay put). Nearest tap, already 15-bit.
@@ -160,11 +165,17 @@ void main() {
   float head = smoothstep(4.0, 0.0, row) * S;
   shift += head * (3.0 + lineRnd * 4.0);
 
-  // rare dropout: a white streak along one line for one frame
+  // rare dropout: a pale streak along one line for one frame. A worn oxide fleck, not a flash:
+  // about 60 % of white at its core (dropAmt), tapering softly to both ends, with a faint
+  // smear on the next row down. REDUCE FLASHING (uCalm) turns it off.
   float dropRow = hash(vec2(tf, 7.0));
-  float dropout = step(0.985 - 0.04 * uTapeDamage, hash(vec2(tf, 3.0))) * step(abs(rowT - dropRow), 0.5 / uRes.y);
+  float dropOn = step(0.985 - 0.04 * uTapeDamage, hash(vec2(tf, 3.0))) * (1.0 - uCalm);
+  float dRow = (rowT - dropRow) * uRes.y;  // in low-res rows: the streak's row is [-0.5, 0.5)
+  float rowW = step(-0.5, dRow) * step(dRow, 0.5) + 0.3 * step(-1.5, dRow) * step(dRow, -0.5);
   float dropX = hash(vec2(tf, 11.0));
-  dropout *= step(abs(uv.x - dropX), 0.04 + 0.08 * hash(vec2(tf, 13.0))) * S;
+  float dropHalf = 0.04 + 0.08 * hash(vec2(tf, 13.0));
+  float dropTaper = 1.0 - smoothstep(0.25, 1.0, abs(uv.x - dropX) / dropHalf);
+  float dropout = dropOn * rowW * dropTaper * S;
 
   // suit static tears the picture as it rises
   float stc = clamp(uStatic, 0.0, 1.0);
@@ -195,7 +206,7 @@ void main() {
   yiq.x += grain * (gAmt + band * 0.12 + head * 0.15) * S;
   // the band also lifts and washes the line a little
   yiq.x += band * 0.04 * (lineRnd + 0.3);
-  yiq.x += dropout * 0.6;
+  yiq.x += dropout * dropAmt;
 
   vec3 c = yiq2rgb(yiq);
 

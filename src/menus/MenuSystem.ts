@@ -11,14 +11,37 @@ export { fill, keyLabel } from '../ui/keyLabel';
 const BOOT = performance.now();
 
 /**
- * Photosensitivity notice on the first title card of a session (round 7): a
- * boot card over the title that fades in, holds, and fades out to reveal it.
- * It never takes input: a key, click or pad press just hurries it away and
- * still acts on the title (PRESS START works at once). Seconds, wall time
- * (the title card is not gameplay; ?autostart never shows the title).
+ * Photosensitive seizure warning before the first title card of a session
+ * (ART 1 / FEEL 6): it replaces LOADING in one cut, fully opaque, over a
+ * title card whose words stay hidden. It holds at least NOTICE_TIMING.read
+ * seconds (keys, clicks and pad buttons are swallowed meanwhile), then a
+ * "PRESS ANY KEY" prompt appears and the next input dismisses it: its words
+ * fade out on black (textOut, then a beat of black), then the black dissolves into the title
+ * (reveal). No frame shows both texts, and nothing reaches the title card
+ * until the notice has gone. Shown once per browser tab session
+ * (sessionStorage), wall time (the title card is not gameplay; ?autostart
+ * never shows the title).
  */
-export const NOTICE_TIMING = { in: 0.8, hold: 3.6, out: 0.9 } as const;
+export const NOTICE_TIMING = { read: 4, textOut: 0.45, black: 0.12, reveal: 0.6 } as const;
+const NOTICE_KEY = 'distortedLight.notice.v1';
 let noticeShown = false;
+/** True once this tab session has shown the notice (a reload in the same tab skips it). */
+function noticeSeen(): boolean {
+  if (noticeShown) return true;
+  try {
+    return sessionStorage.getItem(NOTICE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function markNoticeSeen(): void {
+  noticeShown = true;
+  try {
+    sessionStorage.setItem(NOTICE_KEY, '1');
+  } catch {
+    /* storage refused: once per page load */
+  }
+}
 
 /** VCR counter, H:MM:SS. */
 function timecode(ms: number): string {
@@ -110,7 +133,10 @@ export class MenuSystem implements System {
   private clockTimer = 0;
   /** Pending steps of the photosensitivity notice (cleared when the card goes). */
   private noticeTimers: number[] = [];
-  private noticeSkip: (() => void) | null = null;
+  /** Input listeners of the notice (swallow everything until it has gone). */
+  private noticeListeners: [string, (e: Event) => void][] = [];
+  /** While the notice is up: the card's gamepad poll hands presses here instead (true = a press this poll). */
+  private noticePad: ((pressed: boolean) => void) | null = null;
   private gen = 0;
   /** Buttons held this poll and last poll (two sets swapped each poll: no allocation per frame). */
   private padNow = new Set<number>();
@@ -165,12 +191,17 @@ export class MenuSystem implements System {
     return this.padCapture?.action ?? null;
   }
 
-  showStart(opts: StartOptions): void {
+  showStart(opts: StartOptions, focus?: string): void {
     const ui = this.ui.title;
+    // SETTINGS on the title: REDUCE FLASHING (and the rest) before any gameplay frame
+    const settings = `<button type="button" class="alt" data-action="settings">${esc(ui.settings)}</button>`;
     const items = opts.hasSave
       ? `<button type="button" data-action="continue" data-default>${esc(ui.continue)}</button>
-         <button type="button" data-action="new">${esc(ui.newGame)}</button>`
-      : `<button type="button" class="press" data-action="start" data-default aria-label="${esc(ui.press)}"><span class="pt">${esc(ui.press)}</span></button>`;
+         <button type="button" data-action="new">${esc(ui.newGame)}</button>
+         ${settings}`
+      : `<button type="button" class="press" data-action="start" data-default aria-label="${esc(ui.press)}"><span class="pt">${esc(ui.press)}</span></button>
+         ${settings}`;
+    const notice = !noticeSeen();
     this.open(
       'start',
       `${this.osd(`&#x25B6; ${esc(ui.osd)}`, true)}
@@ -183,62 +214,118 @@ export class MenuSystem implements System {
       (action) => {
         if (action === 'continue') opts.onContinue();
         else if (action === 'new') opts.onNewGame();
+        else if (action === 'settings') this.showSettings(() => this.showStart(opts, 'settings'));
         else opts.onStart();
       },
       // with a save, a stray click must not pick for the player
-      { clickAnywhere: !opts.hasSave },
+      { clickAnywhere: !opts.hasSave, focus },
     );
-    if (!noticeShown) {
-      noticeShown = true;
+    if (notice) {
+      markNoticeSeen();
       this.showNotice();
     }
   }
 
   /** True while the photosensitivity notice is on screen. */
   get noticeUp(): boolean {
-    return !!this.el.querySelector('.notice:not(.gone)');
+    return !!this.el.querySelector('.notice');
+  }
+
+  /** True once the notice has been up long enough to read and the next input dismisses it. */
+  get noticeReady(): boolean {
+    return !!this.el.querySelector('.notice.ready:not(.out)');
   }
 
   /**
-   * The photosensitivity boot card over the title (copy: ui.json title.notice*):
-   * fades in (NOTICE_TIMING.in), holds, fades out; any input hurries it out.
-   * Fades are CSS transitions, so REDUCE FLASHING (which stops animations) keeps them.
+   * The photosensitive seizure warning (copy: ui.json title.notice*), opaque
+   * from its first frame, over the title card (whose words are hidden: .held).
+   * Every key, click and pad press is swallowed while it is up; after
+   * NOTICE_TIMING.read seconds the prompt appears and the next one dismisses
+   * it. Fades are CSS transitions, so REDUCE FLASHING (which stops animations)
+   * keeps them.
    */
   private showNotice(): void {
     const ui = this.ui.title;
-    const screen = this.el.querySelector('.screen.start');
+    const screen = this.el.querySelector<HTMLElement>('.screen.start');
     if (!screen) return;
     const n = document.createElement('div');
     n.className = 'notice';
-    n.setAttribute('role', 'note');
-    n.innerHTML = `<div class="nt-head">${esc(ui.noticeHead)}</div><div class="nt-rule"></div><div class="nt-body">${esc(ui.noticeBody)}</div><div class="nt-hint">${esc(ui.noticeHint)}</div>`;
+    n.dataset.t0 = String(performance.now());
+    n.setAttribute('role', 'alertdialog');
+    n.setAttribute('aria-label', ui.noticeHead);
+    n.innerHTML = `<div class="nt-text">
+        <div class="nt-head">${esc(ui.noticeHead)}</div><div class="nt-rule"></div>
+        <p class="nt-body">${esc(ui.noticeBody)}</p><p class="nt-body">${esc(ui.noticeBody2)}</p>
+        <p class="nt-hint">${esc(ui.noticeHint)}</p>
+        <div class="nt-prompt"><span class="nt-cur">&#x25B6;</span><span class="nt-pt"></span></div>
+      </div>`;
     // under the grain and scanlines: the notice is part of the same worn tape
     screen.insertBefore(n, screen.querySelector('.fx'));
+    // the title's words stay hidden until the notice's words have gone; no lock-on roll under it
+    screen.classList.add('held', 'noticed');
     const gen = this.gen;
     const T = NOTICE_TIMING;
     const later = (s: number, f: () => void) => this.noticeTimers.push(window.setTimeout(() => gen === this.gen && f(), s * 1000));
+    const prompt = n.querySelector('.nt-pt') as HTMLElement;
+    const setPrompt = () => (prompt.textContent = this.ctx.input.lastDevice === 'gamepad' ? ui.noticePadPrompt : ui.noticePrompt);
+    setPrompt();
+    let ready = false;
     let out = false;
-    const fadeOut = (sec: number) => {
-      if (out) return;
+    const dismiss = () => {
+      if (!ready || out) return;
       out = true;
-      n.style.transitionDuration = `${sec}s`;
       n.classList.add('out');
-      later(sec + 0.05, () => n.classList.add('gone'));
-      this.endNoticeSkip();
+      later(T.textOut + T.black, () => {
+        // the words are gone: the black dissolves into the title, whose words appear under it
+        screen.classList.remove('held');
+        n.classList.add('reveal');
+        later(T.reveal, () => {
+          n.remove();
+          this.endNoticeInput();
+          (this.el.querySelector('[data-default]') as HTMLElement | null)?.focus({ preventScroll: true });
+        });
+      });
     };
-    // the first frame paints it at 0, then it fades in
-    later(0.03, () => n.classList.add('in'));
-    later(T.in + T.hold, () => fadeOut(T.out));
-    this.noticeSkip = () => fadeOut(0.35);
-    window.addEventListener('keydown', this.noticeSkip, { capture: true });
-    window.addEventListener('pointerdown', this.noticeSkip, { capture: true });
+    later(T.read, () => {
+      ready = true;
+      n.classList.add('ready');
+    });
+    const swallow = (e: Event) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    const onKey = (e: Event) => {
+      swallow(e);
+      this.ctx.input.lastDevice = 'kbm';
+      setPrompt();
+      if (!(e as KeyboardEvent).repeat) dismiss();
+    };
+    const onPointer = (e: Event) => {
+      swallow(e);
+      if (e.type === 'pointerdown') dismiss();
+    };
+    this.noticeListeners = [
+      ['keydown', onKey],
+      ['keyup', swallow],
+      ['pointerdown', onPointer],
+      ['pointerup', onPointer],
+      ['mousedown', onPointer],
+      ['mouseup', onPointer],
+      ['click', onPointer],
+    ];
+    for (const [type, f] of this.noticeListeners) window.addEventListener(type, f, { capture: true });
+    this.noticePad = (pressed) => {
+      if (!pressed) return;
+      this.ctx.input.lastDevice = 'gamepad';
+      setPrompt();
+      dismiss();
+    };
   }
 
-  private endNoticeSkip(): void {
-    if (!this.noticeSkip) return;
-    window.removeEventListener('keydown', this.noticeSkip, { capture: true });
-    window.removeEventListener('pointerdown', this.noticeSkip, { capture: true });
-    this.noticeSkip = null;
+  private endNoticeInput(): void {
+    for (const [type, f] of this.noticeListeners) window.removeEventListener(type, f, { capture: true });
+    this.noticeListeners = [];
+    this.noticePad = null;
   }
 
   showPause(onResume: () => void, focus?: string): void {
@@ -299,7 +386,7 @@ export class MenuSystem implements System {
              <button type="button" data-action="reset">${esc(ui.defaults)}</button>
            </div>
          </div>
-         <div class="hint">${esc(ui.hint)}</div>
+         <div class="hint">${esc(this.settingsHint())}</div>
        </div>`,
       (action) => {
         if (action === 'back') onBack();
@@ -312,6 +399,7 @@ export class MenuSystem implements System {
       { padKeys: [PAD_A], onBack, focus },
     );
     this.extraPad = (pressed) => pressed(PAD_START) && onBack();
+    this.stripDevice = this.ctx.input.lastDevice === 'gamepad' ? 'gamepad' : 'kbm';
     this.wireScrollList();
 
     // Rows: click cycles toggles/choices; the arrows step; a click on a bar sets it.
@@ -419,7 +507,7 @@ export class MenuSystem implements System {
     clearInterval(this.clockTimer);
     for (const t of this.noticeTimers) clearTimeout(t);
     this.noticeTimers.length = 0;
-    this.endNoticeSkip();
+    this.endNoticeInput();
     this.padPoll = null;
     if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler);
     this.keyHandler = null;
@@ -619,7 +707,7 @@ export class MenuSystem implements System {
       })
       .join('');
     return `<h1 class="logo" aria-label="Distorted Light">
-        <span class="l1" data-text="DISTORTED" aria-hidden="true">${letters}</span>
+        <span class="l1" data-text="DISTORTED" aria-hidden="true"><span class="lw">${letters}</span></span>
         <span class="l2" aria-hidden="true"><i></i>LIGHT<i></i></span>
       </h1>`;
   }
@@ -655,14 +743,24 @@ export class MenuSystem implements System {
     return this.ctx.input.lastDevice === 'gamepad' ? this.ui.pause.padHint : this.ui.pause.hint;
   }
 
-  /** The device changed while the pause card is up: redraw its strip and hint. */
+  /** The settings card's hint line, for the device used last (no "Enter" on a pad). */
+  private settingsHint(): string {
+    return this.ctx.input.lastDevice === 'gamepad' ? this.ui.settings.padHint : this.ui.settings.hint;
+  }
+
+  /** The device changed while the pause or settings card is up: redraw its strip and hint. */
   private refreshDevice(): void {
-    if (this.kind !== 'pause') return;
+    if (this.kind !== 'pause' && this.kind !== 'settings') return;
     const dev = this.ctx.input.lastDevice === 'gamepad' ? 'gamepad' : 'kbm';
     if (dev === this.stripDevice) return;
+    this.stripDevice = dev;
+    const hint = this.el.querySelector('.center .hint');
+    if (this.kind === 'settings') {
+      if (hint) hint.textContent = this.settingsHint();
+      return;
+    }
     const foot = this.el.querySelector('.foot');
     if (foot) foot.innerHTML = this.controls();
-    const hint = this.el.querySelector('.center .hint');
     if (hint) hint.textContent = this.pauseHint();
   }
 
@@ -733,10 +831,13 @@ export class MenuSystem implements System {
         act(b.dataset.action!);
       });
     }
-    // the cursor follows the mouse, as on a console menu (not while a rebind waits for its key)
+    // the cursor follows the mouse, as on a console menu (not while a rebind waits for its key).
+    // Only a mouse that really moves: a pointer parked over the list must not pull the cursor
+    // back when the arrows / d-pad scroll rows under it (the browser's synthetic hover events).
     for (const b of this.el.querySelectorAll<HTMLButtonElement>('button'))
-      b.addEventListener('mouseenter', () => {
-        if (!this.capture && !this.padCapture) b.focus({ preventScroll: true });
+      b.addEventListener('mousemove', (e) => {
+        if (e.movementX === 0 && e.movementY === 0) return;
+        if (!this.capture && !this.padCapture && document.activeElement !== b) b.focus({ preventScroll: true });
       });
     if (opts.clickAnywhere) this.el.querySelector('.screen')!.addEventListener('click', () => act(defaultAction));
     const first = (opts.focus && this.el.querySelector(`[data-action="${opts.focus}"]`)) || this.el.querySelector('[data-default]');
@@ -792,6 +893,13 @@ export class MenuSystem implements System {
       this.padNow = prev;
       this.readPad(this.padNow);
       const now = this.padNow;
+      // the photosensitivity notice takes every press while it is up (nothing reaches the title)
+      if (this.noticePad) {
+        let pressed = false;
+        for (let b = 0; b < 17; b++) if (this.padPressed(b)) pressed = true;
+        this.noticePad(pressed);
+        return;
+      }
       if (now.size) this.ctx.input.lastDevice = 'gamepad';
       this.refreshDevice();
       // pad button capture on the CONTROLS card: the next button press binds
