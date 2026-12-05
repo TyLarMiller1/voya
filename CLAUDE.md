@@ -42,6 +42,16 @@ The goal is a demo that feels like a lost 1998 PlayStation horror disc played on
 - **UI:** minimal, diegetic where possible, monospace/pixel type, subtitles legible on every background. Menus share the grain and scanlines so they feel part of the game.
 - **Horror:** dread over gore. Scares are earned by quiet; jump scares are rare (three in the demo).
 
+**Retro look, AAA craft (owner's direction).** The grunge PSX look of The Skin Stapler is the *style*; the *quality* must feel like a AAA production. The low resolution, dither and wobble are deliberate choices made by a top studio, never an excuse for placeholder-feeling work. Judge every change on both axes:
+- **Cohesion:** one art direction everywhere: every prop, light, sound and UI card looks made by the same hand for this game. Nothing generic, nothing "programmer art", nothing that reads as a default.
+- **Detail density:** hand-authored set dressing, storytelling props, wear that explains a history (water stains under a leak, a chair someone left facing the wall). Low-poly yes, empty or boxy no.
+- **Cinematic direction:** cutscenes are composed and edited like film: framed shots, motivated cuts, held beats, sound design that carries the cut. Transitions are always deliberate: no pops, hitches, z-fighting, light leaks or snapping.
+- **Animation and feel:** characters move with weight and intent (idle breathing, anticipation, follow-through); the player's body, camera and audio respond with layered, polished feedback.
+- **Sound:** layered, spatial, mixed like a film: rooms tone, materials, distance, ducking under speech, no clipping, nothing repeating obviously.
+- **UI and presentation:** precise, consistent, legible, animated with restraint; title, loading, pause, captions and end card feel like one product.
+- **Robustness:** no visible bugs, no stray debug, smooth 60 fps, no hitches on load; every edge (pause mid-cutscene, alt-tab, rebinding) handled.
+Reviewers ask: "Would this pass for a frame from a AAA retro-styled horror game?" If it reads as an indie prototype or a tech demo, it is not done.
+
 ## Controls
 
 | Action | Keyboard and mouse | Gamepad |
