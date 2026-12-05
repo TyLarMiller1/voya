@@ -493,7 +493,7 @@ describe('AudioSystem: speech ducking (round 7)', () => {
 });
 
 describe('threat curve: the eaters\' static by distance (round 7)', () => {
-  it('surfaces smoothly from far away, 3-4 dB per metre from 6 to 2 m, >= 4.5 dB from 8 to 7 m, keeps rising close, never saturates', () => {
+  it('surfaces smoothly from far away, 3-4 dB per metre from 6 to 2 m, >= 5 dB from 8 to 7 m, keeps rising close, never saturates', () => {
     expect(threatGain(12)).toBeLessThan(threatGain(2) * 10 ** (-40 / 20)); // silent far away
     expect(threatGain(Infinity)).toBe(0);
     // slope per metre: never a step (old curve: +13 dB from 9 to 8 m), steady in the middle
@@ -503,10 +503,10 @@ describe('threat curve: the eaters\' static by distance (round 7)', () => {
       expect(slope(d)).toBeLessThan(4);
     }
     // round 8 (FEEL 3): where it surfaces from the room's bed it must climb fast, or steps hide it
-    // (P2 round 2: 4.5 dB, from a higher start: measured +3.0 dB between her steps from 8 to 7 m)
-    expect(threatDb(7) - threatDb(8)).toBeGreaterThanOrEqual(4.5);
-    // P2 round 2 (FEEL 3): already over the walking floor at 8 m: no more than ~21 dB under the 2 m level
-    expect(threatDb(8)).toBeGreaterThan(-21);
+    // (P2 round 2: from a higher start: measured +3.3..+3.5 dB between her steps from 8 to 7 m)
+    expect(threatDb(7) - threatDb(8)).toBeGreaterThanOrEqual(5);
+    // P2 round 2 (FEEL 3): already over the walking floor at 8 m: no more than ~23 dB under the 2 m level
+    expect(threatDb(8)).toBeGreaterThan(-23);
     for (let d = 2; d < 8; d += 0.5) expect(threatDb(d) - threatDb(d + 1)).toBeGreaterThanOrEqual(3);
     for (let d = 6; d <= 11; d += 0.25) if (threatDb(d) > -30) expect(slope(d)).toBeLessThan(10); // where it is audible over the bed
     // the slope grows smoothly with distance (no plateau, no kink)

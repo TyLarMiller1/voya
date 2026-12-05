@@ -4,7 +4,7 @@
  * this curve alone sets its level.
  *
  * Shape, in dB around the level at REF_DIST (2 m):
- *  - far: silent past ~13 m (-52 dB at 12 m), then it surfaces gradually (a
+ *  - far: silent past ~13 m (-58 dB at 12 m), then it surfaces gradually (a
  *    quadratic fall-off beyond `bend`, so the slope eases in: no step where it
  *    crosses the bed), already over Leah's walking floor at 8 m;
  *  - middle: a steady `slope` dB per metre from `bend` in to 2 m, so every
@@ -35,22 +35,23 @@ const REF_DIST = 2;
 
 /** The figure's static (test room; every eater starts from this). */
 export const THREAT_CURVE: Readonly<ThreatCurve> = {
-  at2m: 0.5,
+  at2m: 0.53,
   // round 8: 3 -> 3.5 dB/m from 6.5 m in, and a steeper surfacing (bend 6 -> 6.5, fall
   // 0.7 -> 1): heard between Leah's walking steps the hiss rose only ~2.4 dB/m from 8 to
   // 2 m and barely at all from 8 to 7 m, where it surfaces from the room's bed; now +5.5 dB
   // from 8 to 7 m, then 3.5 dB/m (her steps also dip 2-6 kHz while it is near:
   // AudioSystem.setThreatDistance). Still silent past ~10.5 m.
   // P2 round 2 (FEEL 3): measured between her steps (1.5-7 kHz) it was still flat from 9 to
-  // 5.5 m, buried at ~-40 dBFS, then ~5.3 dB/m. Now +1.4 dB at 2 m (0.34 -> 0.5 with lift
-  // 1.5 -> -1.2: the closest level stays put), 3.1 dB/m in the middle, the surfacing moved
-  // out (fall 1 -> 0.7): +7 dB at 8 m. With the quieter floor (rain low-passed out of the
-  // band, a deeper dip on her steps' reverb send) every metre from 8 to 2 m rises 2.9-3.7 dB
-  // between her walking steps (t10 walks: 8 m -43, 7 m -40, 6 m -37, 5 m -34, 3 m -25, 2 m -22 dBFS).
-  slope: 3.1,
+  // 5.5 m, buried at ~-40 dBFS, then ~5.3 dB/m. Now +3.9 dB at 2 m (0.34 -> 0.53 with lift
+  // 1.5 -> -1.2: the closest level about the same), 3.3 dB/m in the middle, the surfacing
+  // moved out (bend 6.2, fall 0.75): +6 dB at 8 m. With the quieter floor (rain low-passed out
+  // of the band, a deeper dip on her steps' reverb send) every metre from 8 to 2 m rises
+  // 2.9-4.0 dB between her walking steps (corridor walks: 8 m -44, 7 m -40.6, 6 m -37.5,
+  // 5 m -34.1, 4 m -28 (with the swell), 3 m -25, 2 m -21.2 dBFS, 1.5-7 kHz).
+  slope: 3.3,
   lift: -1.2,
-  bend: 6.5,
-  fall: 0.7,
+  bend: 6.2,
+  fall: 0.75,
   minDist: 0.95,
 };
 
