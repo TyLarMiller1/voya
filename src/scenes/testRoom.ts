@@ -80,8 +80,10 @@ const STATIC_OWNER = 'test_room.figure';
 /**
  * The cutscene light (updateCineRim) when an emit gives no payload: offset from Leah
  * (x, absolute height, z), reach, power, colour. A `test_room.cine_rim` payload
- * `{ offset?, reach?, power?, color?, follow? }` keys it per shot, like a light key in
- * a Level Sequencer.
+ * `{ offset?, reach?, power?, color?, follow?, tube? }` keys it per shot, like a light key in
+ * a Level Sequencer (`tube` scales the corridor tube's real light for that shot: a close-up
+ * cheats the off-screen key down so the face falls into shadow; back to 1 on the next key
+ * or `cine_rim_off`).
  */
 const RIM_OFFSET = [0.35, 2.25, -0.7] as const;
 const RIM_REACH = 1.9;
@@ -172,7 +174,9 @@ const BRICK_REPEAT = 1.5;
 function bakedLight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3, fill = 1): THREE.Vector3 {
   // faint cold bounce everywhere, more toward the ceiling and on the window's side
   const hi = clamp01(y / 3);
-  const room = z > -4 ? 1 : 0.45;
+  // the corridor takes less, and its last four metres almost none: the boarded door is
+  // found by the red lamp's pool alone, out of a void
+  const room = z > -4 ? 1 : 0.45 * (1 - 0.85 * smoothstep(-13.5, -16.8, z));
   const bounce = room * (0.4 + 0.6 * hi) * (ny < -0.5 ? 1.1 : ny > 0.5 ? 0.55 : 1) * (0.8 + 0.2 * clamp01((z + 4) / 8));
   // extra fill (dark brick) only where the window's real light does not already reach
   if (fill !== 1) {
@@ -200,6 +204,12 @@ function bakedLight(x: number, y: number, z: number, nx: number, ny: number, nz:
     out.z += E.col[2] * w;
   }
   return out;
+}
+
+/** What prop() hands back of a fixture: its emissive parts and its sockets (world positions). */
+interface PropParts {
+  emits: THREE.Mesh[];
+  sockets: Map<string, THREE.Vector3>;
 }
 
 export default class TestRoom extends BaseScene {
@@ -248,6 +258,7 @@ export default class TestRoom extends BaseScene {
   private tvGlowMat!: THREE.MeshLambertMaterial;
   private candleWallMat!: THREE.MeshLambertMaterial;
   private tubeGlowMat!: THREE.MeshLambertMaterial;
+  private redPoolMat!: THREE.MeshLambertMaterial;
   private reflMat!: THREE.MeshLambertMaterial;
   /** The window's ripple slivers on the water: three sets drifting against each other. */
   private refls: THREE.Mesh[] = [];
@@ -282,6 +293,15 @@ export default class TestRoom extends BaseScene {
 
   // the figure and the sounds that hang off it
   private readonly figurePos = new THREE.Vector3(0.42, 1.36, -7.6); // the chest screen (sound source) height
+  /** The live batten's z: just in front of the figure's chest, over its head (see buildLights). */
+  private readonly tubeZ = -7.5;
+  /** The batten's diffuser centre (its SOCKET_Light), the halo's axis point. */
+  private readonly tubeAt = new THREE.Vector3();
+  /** The emergency lamp's lens (SOCKET_Light). */
+  private readonly redAt = new THREE.Vector3();
+  /** Red lamp: power and reach (a pool on the door and the floor under it, not a 6 m flood). */
+  private readonly redPower = 4;
+  private readonly redReach = 2.3;
   private figureStatic: AudioHandle | null = null;
   /** The threat swell over the figure's hiss (one-shot), and when it started. */
   private swell: AudioHandle | null = null;
@@ -366,6 +386,7 @@ export default class TestRoom extends BaseScene {
     'model.photo', 'model.crate', 'model.door', 'model.figure', 'model.tv', 'model.leah',
     'model.prop.mattress', 'model.prop.holdall', 'model.prop.papers', 'model.prop.chair', 'model.prop.chair_cardigan',
     'model.prop.ceiling_joists', 'model.prop.ceiling_services', 'tex.stains',
+    'model.fixture.pendant', 'model.fixture.batten', 'model.fixture.batten_dead', 'model.fixture.emergency', 'model.fixture.candle',
     'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.footstep.wood', 'sfx.hum.test', 'sfx.buzz.tube', 'sfx.static.suit',
     'amb.rain.distant', 'sfx.siren.distant', 'sfx.drip', 'sfx.static.crackle', 'sfx.phone.ring', 'sfx.cutscene.drone',
     'sfx.phone.pickup', 'amb.phone.line', 'sfx.scare.sting', 'amb.cine.bed', 'sfx.cine.tone',
@@ -530,14 +551,16 @@ export default class TestRoom extends BaseScene {
    * is baked (POOLS).
    */
   private candle(x: number, y: number, z: number, h: number): void {
-    this.cylinder([x, y + h / 2, z], 0.022, h, '#e0d6bc', 'tex.plaster');
-    this.cylinder([x + 0.012, y + h * 0.3, z + 0.01], 0.008, h * 0.5, '#e8dfc8', 'tex.plaster', 0.2); // a run of wax
+    // SM_CandleStub (10 cm, burnt down crooked), squashed to this stub's height; its
+    // SOCKET_Flame is the wick tip
+    const k = h / 0.1;
+    const parts = this.prop('model.fixture.candle', [x, y, z], (this.candles.length * 137) % 360, false, [1, k, 1]);
     // the flame is built round the wick (its own origin) so it can lean and stretch
     const g = new THREE.BoxGeometry(0.022, 0.05, 0.022).toNonIndexed();
     g.translate(0, 0.03, 0);
     const core = new THREE.BoxGeometry(0.01, 0.02, 0.01).toNonIndexed();
     core.translate(0, 0.015, 0);
-    const wick = new THREE.Vector3(x, y + h, z);
+    const wick = parts.sockets.get('Flame') ?? new THREE.Vector3(x, y + h, z);
     this.candles.push({ wick, tip: wick.clone().setY(wick.y + 0.03), geos: [g, core], pools: [], phase: this.candles.length * 2.3 + 0.7 });
   }
 
@@ -600,12 +623,9 @@ export default class TestRoom extends BaseScene {
     this.catenary([-0.86, 2.5, -10.6], [-0.86, 2.5, -12.4], 0.35, 0.012, '#151515', 7);
     this.cylinder([-0.6, 2.25, -12.9], 0.01, 0.7, '#151515', 'tex.metal', 0, 0, 0.25);
 
-    // the dying tube's fixture (tube mesh is animated, made in buildLights)
-    this.box([0.24, 0.07, 1.36], [0, 2.49, -8.6], 'tex.metal', '#b4b2a6');
-    for (const z of [-8.1, -9.1]) this.box([0.01, 0.06, 0.01], [0, 2.56, z], 'tex.metal', '#222');
-    // a second fixture, dead: its tube hangs out by one end
-    this.box([0.24, 0.07, 1.36], [0, 2.49, -13.6], 'tex.metal', '#8e8c82');
-    this.cylinder([0, 2.18, -14.05], 0.022, 0.9, '#c6c8c0', 'tex.plaster', 0.95, 0, 0);
+    // (the dying tube's batten is placed in buildLights) a second batten, dead: its
+    // diffuser gone, the bare tube hanging out of one lampholder (SM_FluorescentBatten_Dead)
+    this.prop('model.fixture.batten_dead', [0, 2.6, -13.6], 0, false);
 
     // TEST-ONLY greybox props (runtime-generated, test room only):
     // a mop bucket by the mouth, crumpled paper
@@ -802,17 +822,38 @@ export default class TestRoom extends BaseScene {
    * prelight (bakedLight) and AO (vertex colour) and folded into one batch per texture;
    * its UCX_ boxes become colliders (they hug the visible mesh) and are never drawn.
    */
-  private prop(id: string, pos: V3, rotYDeg: number, collide = true): void {
+  private prop(id: string, pos: V3, rotYDeg: number, collide = true, scale?: V3, emitMat?: THREE.MeshLambertMaterial): PropParts {
     const root = this.ctx.assets.getModel(id);
     const rotY = THREE.MathUtils.degToRad(rotYDeg);
     root.position.set(...pos);
     root.rotation.set(0, rotY, 0);
+    if (scale) root.scale.set(...scale);
     root.updateMatrixWorld(true);
     const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
     const nm = new THREE.Matrix3();
+    const parts: PropParts = { emits: [], sockets: new Map() };
     root.traverse((o) => {
+      // SOCKET_<Name> empties (Unreal static mesh sockets): where a fixture's light, halo or flame goes
+      if (o.name.startsWith('SOCKET_')) {
+        parts.sockets.set(o.name.slice(7), o.getWorldPosition(new THREE.Vector3()));
+        return;
+      }
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+      if (mesh.name.startsWith('emit_')) {
+        // the light source itself: its own unlit, unsnapped emissive mesh (fixture())
+        if (!emitMat || this.mirrorMode) return;
+        const src = mesh.material as THREE.MeshLambertMaterial;
+        if (src.map && !emitMat.emissiveMap) emitMat.emissiveMap = src.map;
+        const e = new THREE.Mesh(undefined, emitMat);
+        const g = this.ownGeometry(e, mesh.geometry.clone());
+        g.applyMatrix4(mesh.matrixWorld);
+        g.deleteAttribute('color');
+        e.name = mesh.name;
+        this.scene.add(this.fixed(e));
+        parts.emits.push(e);
+        return;
+      }
       if (mesh.name.startsWith('UCX_')) {
         if (!collide || this.mirrorMode) return;
         // the box in the prop's own frame, then placed like BaseScene.addModel does
@@ -879,6 +920,7 @@ export default class TestRoom extends BaseScene {
       }
       bt.geos.push(geo);
     });
+    return parts;
   }
 
   /**
@@ -907,20 +949,29 @@ export default class TestRoom extends BaseScene {
 
   private buildLights(): void {
     // 1. bare tungsten bulb under a tin shade, swinging slightly on its flex
+    // (SM_PendantBulb, art/props/build_light_fixtures.py: pivot at the cord grip, the bulb
+    // bulbDrop under it; it swings, so it is placed whole on the rig, not baked into a batch)
     this.bulbRig = new THREE.Group();
     this.bulbRig.position.copy(this.bulbPivot);
-    const flex = new THREE.Mesh(new THREE.BoxGeometry(0.012, this.bulbDrop - 0.08, 0.012), this.ownMat(createPS1Material({ color: '#111111' })));
-    flex.position.y = -(this.bulbDrop - 0.08) / 2;
-    const shade = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.04, 0.2, 0.13, 8, 1, true),
-      // dark enamel: only the bulb itself is hot (it read as a fried egg)
-      this.ownMat(createPS1Material({ color: '#1c1f1b', emissive: '#120a04', side: THREE.DoubleSide })),
-    );
-    shade.position.y = -this.bulbDrop + 0.06;
-    this.bulbMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#ffc184' }));
-    const bulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 4), this.bulbMat);
-    bulbMesh.position.y = -this.bulbDrop;
-    this.bulbRig.add(flex, shade, bulbMesh);
+    this.bulbMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#ffc184', noSnap: true }));
+    const pendant = this.ctx.assets.getModel('model.fixture.pendant');
+    pendant.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      if (m.name.startsWith('UCX_')) m.visible = false;
+      else if (m.name.startsWith('emit_')) {
+        const src = m.material as THREE.MeshLambertMaterial;
+        if (src.map) this.bulbMat.emissiveMap = src.map;
+        m.material = this.bulbMat;
+      } else {
+        // dark green enamel outside; the white enamel inside catches a little of the bulb
+        const lm = this.ownMat((m.material as THREE.MeshLambertMaterial).clone());
+        lm.emissive.set('#140b04');
+        lm.side = THREE.DoubleSide;
+        m.material = lm;
+      }
+    });
+    this.bulbRig.add(pendant);
     this.scene.add(this.bulbRig);
     // the tin shade throws it all down: a cone (a spot, still one light) with a
     // short reach, an island under the bulb and the rest of the room, ceiling
@@ -943,22 +994,23 @@ export default class TestRoom extends BaseScene {
     // the wall below it and the kerb, and leaves the middle of the room to the dark
     this.windowLight = this.addPointLight([-3.8, 2.1, 3.3], '#5c93a6', this.windowPower, 7);
 
-    // 3. the dying fluorescent tube halfway down the corridor
-    this.tubeMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#d8f0e4' }));
-    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.2, 6), this.tubeMat);
-    tube.rotation.x = Math.PI / 2;
-    tube.position.set(0, 2.43, -8.6);
-    this.scene.add(tube);
-    this.tube = this.addPointLight([0, 2.3, -8.7], '#bfe3d2', 9, 8.5);
+    // 3. the dying fluorescent batten in the corridor (SM_FluorescentBatten), hung a little
+    // in FRONT of the figure: its light falls on the crown of the hood and the shoulders
+    // from above and ahead, so from behind (the cutscene's first shot) the coat is a dark
+    // mass with a cold edge along its top, never a lit back; from the room the figure
+    // still stands in the tube's pool with lit floor running on behind its legs
+    this.tubeMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#d8f0e4', noSnap: true }));
+    const batten = this.prop('model.fixture.batten', [0, 2.6, this.tubeZ], 0, false, undefined, this.tubeMat);
+    this.tubeAt.copy(batten.sockets.get('Light') ?? new THREE.Vector3(0, 2.45, this.tubeZ));
+    this.tube = this.addPointLight([0, 2.3, this.tubeZ], '#bfe3d2', 9, 8.5);
 
-    // 4. red emergency lamp in a wire cage over the boarded door
-    this.redMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#ff2a18' }));
-    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.08), this.redMat);
-    lamp.position.set(0, 2.28, -17.92);
-    this.scene.add(lamp);
-    this.box([0.22, 0.04, 0.12], [0, 2.35, -17.94], 'tex.metal', '#2a2a2a');
-    for (const dx of [-0.09, -0.03, 0.03, 0.09]) this.box([0.008, 0.13, 0.008], [dx, 2.21, -17.87], 'tex.metal', '#1a1a1a');
-    this.red = this.addPointLight([0, 2.15, -17.6], '#ff2a1a', 6, 6.5);
+    // 4. red emergency bulkhead over the boarded door (SM_EmergencyLamp): a short reach,
+    // so the door and the floor under it are a red pool and the walls fall to black
+    // within a metre and a half; the corridor's last metres are a void you walk into
+    this.redMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#ff2a18', noSnap: true }));
+    const lamp = this.prop('model.fixture.emergency', [0, 2.28, -18.0], 0, false, undefined, this.redMat);
+    this.redAt.copy(lamp.sockets.get('Light') ?? new THREE.Vector3(0, 2.28, -17.92));
+    this.red = this.addPointLight([0, 2.1, -17.82], '#ff2a1a', this.redPower, this.redReach);
 
     // a red LED on the fuse box, blinking (emissive only)
     this.ledMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#ff3020' }));
@@ -1100,26 +1152,30 @@ export default class TestRoom extends BaseScene {
     // halos: a small dithered glow round every practical light, so a lamp reads as a
     // source with air round it and not as a white blob. Camera-facing quads (the tube's
     // turns only about its own length), additive, drawn after the room
-    this.bulbHaloMat = this.ownMat(createGlowMaterial('#ffb466', 0.42, false));
+    this.bulbHaloMat = this.ownMat(createGlowMaterial('#ffb466', 0.42, false, 'halo'));
     this.halo(this.bulbHaloMat, 0.4, 0.4, this.bulb.position);
-    this.tubeHaloMat = this.ownMat(createGlowMaterial('#c4ecd8', 0.32, false));
-    this.halo(this.tubeHaloMat, 0.42, 1.75, new THREE.Vector3(0, 2.43, -8.6), new THREE.Vector3(0, 0, 1));
-    this.candleHaloMat = this.ownMat(createGlowMaterial('#ffb050', 0.5, false));
+    // the batten's: a capsule along the diffuser (1.26 m long + the halo's width), not a rectangle
+    this.tubeHaloMat = this.ownMat(createGlowMaterial('#c4ecd8', 0.32, false, 'capsule', 1.76 / 0.5));
+    this.halo(this.tubeHaloMat, 0.5, 1.76, this.tubeAt, new THREE.Vector3(0, 0, 1));
+    this.candleHaloMat = this.ownMat(createGlowMaterial('#ffb050', 0.5, false, 'halo'));
     for (const cd of this.candles) cd.halo = this.halo(this.candleHaloMat, 0.2, 0.24, cd.tip);
-    this.redHaloMat = this.ownMat(createGlowMaterial('#ff3a24', 0.36, false));
-    this.halo(this.redHaloMat, 0.6, 0.5, new THREE.Vector3(0, 2.28, -17.92));
+    this.redHaloMat = this.ownMat(createGlowMaterial('#ff3a24', 0.36, false, 'halo'));
+    this.halo(this.redHaloMat, 0.6, 0.6, this.redAt);
 
     // the bulb's island: a hard-banded warm pool on the floor straight below it
     this.bulbPoolMat = this.ownMat(createGlowMaterial('#ffa452', this.bulbPool, false));
     this.decals(this.bulbPoolMat, [{ w: 2.4, h: 2.4, pos: [this.bulbPivot.x, 0.004, this.bulbPivot.z], rx: F }]).renderOrder = 2;
 
-    // the dying tube's pool on the corridor floor: what the figure stands against.
-    // It runs well behind the figure, so from the room or up close the legs and
-    // coat always cut out dark against lit floor.
+    // the batten's pool on the corridor floor: one long soft pool along the tube's
+    // axis (a strip light throws a stretched ellipse, not a disc), the figure standing in
+    // it and the lit floor running on behind its legs, so from the room the legs and coat
+    // cut out dark against it
     this.tubeGlowMat = this.ownMat(createGlowMaterial('#b8e0cc', this.tubeGlow, false));
-    this.decals(this.tubeGlowMat, [
-      { w: 1.98, h: 3.4, pos: [0, 0.005, -8.6], rx: F },
-      { w: 1.98, h: 4.2, pos: [0, 0.007, -10.3], rx: F },
+    this.decals(this.tubeGlowMat, [{ w: 1.9, h: 4.6, pos: [0, 0.005, this.tubeZ - 0.5], rx: F }]).renderOrder = 2;
+    // the emergency lamp's red pool on the floor in front of the door (the boards take the real light)
+    this.redPoolMat = this.ownMat(createGlowMaterial('#ff2a14', 0.3, false));
+    this.decals(this.redPoolMat, [
+      { w: 1.8, h: 1.6, pos: [0, 0.006, -17.75], rx: F },
     ]).renderOrder = 2;
 
     // the TV and the figure's chest throw cold static light that crawls with the screens
@@ -1609,7 +1665,10 @@ export default class TestRoom extends BaseScene {
         else if (event === 'test_room.corridor_exit') this.setCorridor(ctx, false);
         else if (event === 'test_room.cine_rim') this.keyCineRim(payload);
         else if (event === 'test_room.cine_mark') this.toMark(ctx, payload);
-        else if (event === 'test_room.cine_rim_off') this.cineRimOn = false;
+        else if (event === 'test_room.cine_rim_off') {
+          this.cineRimOn = false;
+          this.tubeCheat = 1;
+        }
       }),
     );
   }
@@ -1633,19 +1692,22 @@ export default class TestRoom extends BaseScene {
   private rimPower = RIM_POWER;
   /** 0..1: how much of the tube's stutter the cine light follows (1 = a cheat of the tube). */
   private rimFollow = 1;
+  /** 0..1: the tube's real light for the current shot (a cutscene key; 1 in play). */
+  private tubeCheat = 1;
 
   /**
    * Key the cutscene light for a shot: each emit replaces the previous key (missing
    * fields take the defaults above). Cuts are hard, so the light snaps with the cut.
    */
   private keyCineRim(payload: unknown): void {
-    const k = (payload ?? {}) as { offset?: unknown; reach?: unknown; power?: unknown; color?: unknown; follow?: unknown };
+    const k = (payload ?? {}) as { offset?: unknown; reach?: unknown; power?: unknown; color?: unknown; follow?: unknown; tube?: unknown };
     const o = k.offset;
     if (Array.isArray(o) && o.length === 3 && o.every((v) => typeof v === 'number')) this.rimOffset.set(o[0], o[1], o[2]);
     else this.rimOffset.set(...RIM_OFFSET);
     this.rimReach = typeof k.reach === 'number' && k.reach > 0 ? k.reach : RIM_REACH;
     this.rimPower = typeof k.power === 'number' && k.power >= 0 ? k.power : RIM_POWER;
     this.rimFollow = typeof k.follow === 'number' ? clamp01(k.follow) : 1;
+    this.tubeCheat = typeof k.tube === 'number' ? clamp01(k.tube) : 1;
     this.rimColor.set(typeof k.color === 'string' ? k.color : RIM_COLOR);
     this.cineRimOn = true;
   }
@@ -2013,7 +2075,7 @@ export default class TestRoom extends BaseScene {
       this.brownNext = t + 12 + Math.random() * 14;
     }
     if (t - this.brownAt < 0.35) lv = calm ? 0.7 : 0.22;
-    this.tube.intensity = 9 * lv;
+    this.tube.intensity = 9 * lv * this.tubeCheat;
     this.tubeMat.emissiveIntensity = 0.15 + 0.85 * lv;
     this.tubeGlowMat.opacity = this.tubeGlow * lv;
     this.updateCineRim(dt, lv);
@@ -2038,7 +2100,8 @@ export default class TestRoom extends BaseScene {
     const fx = ctx.player.position.x - this.figurePos.x;
     const fz = ctx.player.position.z - this.figurePos.z;
     const redNear = 1 - 0.8 * smoothstep(3.2, 1.7, Math.sqrt(fx * fx + fz * fz));
-    this.red.intensity = 6 * pulse * redNear;
+    this.red.intensity = this.redPower * pulse * redNear;
+    this.redPoolMat.opacity = 0.3 * pulse * redNear;
     // (the lamp and its halo sink too: up close they sit right behind the figure's head,
     // and a red blob there swallows the balaclava's outline)
     this.redMat.emissiveIntensity = (0.6 + 0.4 * pulse) * (0.3 + 0.7 * redNear);

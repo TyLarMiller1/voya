@@ -8,8 +8,37 @@ const ui = (uiJson as unknown as UiText).boot;
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const hud = document.getElementById('hud') as HTMLElement;
 const boot = document.getElementById('boot');
-// LOADING from ui.json (index.html carries a fallback for the moment before this script runs)
-if (boot && !boot.className) boot.textContent = ui.loading;
+
+/**
+ * The first screen of the game, styled like every other card (the cut to the
+ * photosensitivity notice is seamless): black, the VCR OSD (LOADING… top left,
+ * the tape counter top right), the brand faint in the middle, and the menus'
+ * own grain at 24 Hz, scanlines and vignette over it. Every word from ui.json
+ * "boot" (index.html carries a plain fallback for the moment before this runs).
+ */
+function showLoading(el: HTMLElement): void {
+  void loadPixelFont();
+  el.className = 'loading';
+  fitBootCard(el);
+  const fit = () => (el.hidden ? window.removeEventListener('resize', fit) : fitBootCard(el));
+  window.addEventListener('resize', fit);
+  el.style.setProperty('--grain', `url(${noiseTile(96, 'grain')})`);
+  const div = (cls: string, text: string) => {
+    const d = document.createElement('div');
+    d.className = cls;
+    d.textContent = text;
+    return d;
+  };
+  el.replaceChildren(
+    div('osd', '\u25B6 ' + ui.loading),
+    div('osd osd-tr', 'SP 0:00:00'),
+    div('brand', ui.brand),
+    div('fx grain', ''),
+    div('fx scan', ''),
+    div('fx vignette', ''),
+  );
+}
+if (boot && !boot.className) showLoading(boot);
 
 /** True when the failure is the browser refusing to give us WebGL. */
 function isWebGLFailure(err: unknown): boolean {

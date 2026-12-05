@@ -168,6 +168,8 @@ export class Hud {
   private scale = 1;
   /** Compact low caption band (setCaptionLow). */
   private low = false;
+  /** True between setCinematic(true) and setCinematic(false): no ambience captions (quietAmbience). */
+  private cinematic = false;
   /** subtitles.json; set by setSubtitleConfig (defaults until then, e.g. in tests). */
   private subCfg: Pick<SubtitleConfig, 'maxCharsPerLine' | 'showSpeakerNames' | 'sizes'> & Partial<Pick<SubtitleConfig, 'captions'>> = {
     maxCharsPerLine: 42,
@@ -429,6 +431,10 @@ export class Hud {
     if (!this.settings.get('subtitles')) return () => {};
     const o: CaptionOptions = typeof opts === 'boolean' ? { dialogue: opts } : opts;
     const kind: SubKind = o.dialogue ? 'line' : (o.priority ?? this.priorityByText.get(text) ?? 'info');
+    // a composed cutscene frame, and a phone call (ringing, calling or connected), hold no
+    // ambience caption (rain, a far siren): threat and info captions (the cutscene's own
+    // sounds, [Phone ringing] among them) and every line still show
+    if (kind === 'ambience' && this.quietAmbience) return () => {};
     const el = document.createElement('div');
     el.className = kind === 'line' ? 'sub caption' : `sub caption sfx ${kind}`;
     el.textContent = text;
@@ -567,9 +573,25 @@ export class Hud {
     this.cardEl.classList.remove('show');
   }
 
-  /** Cutscene framing: the objective line and the interaction prompt step aside (subtitles, captions and the phone stay). */
+  /**
+   * Cutscene framing: the objective line and the interaction prompt step aside, and
+   * ambience-priority captions are taken down and refused until it ends (a shot holds
+   * one caption at most: threat/info captions, dialogue and the phone stay).
+   */
   setCinematic(on: boolean): void {
     this.root.classList.toggle('cine', on);
+    this.cinematic = on;
+    if (on) this.dropAmbience();
+  }
+
+  /** True while ambience captions are refused: a cutscene, or a phone call that is ringing, calling or connected. */
+  private get quietAmbience(): boolean {
+    return this.cinematic || (this.phoneState !== null && this.phoneState !== 'missed');
+  }
+
+  /** Take down the ambience captions on screen (a cutscene or a call has started). */
+  private dropAmbience(): void {
+    for (let i = this.subs.entries.length - 1; i >= 0; i--) if (this.subs.entries[i].kind === 'ambience') this.subs.remove(this.subs.entries[i]);
   }
 
   /** The title card's text while it shows, else null (tests and tools). */
@@ -633,6 +655,7 @@ export class Hud {
     this.phoneTime.hidden = !connected;
     if (this.phoneState !== state || this.phoneSecs < 0) this.phoneSecs = Math.max(0, secondsIn);
     this.phoneState = state;
+    if (this.quietAmbience) this.dropAmbience();
     this.phoneShown = -1;
     this.update(0);
     this.phoneEl.classList.add('show');

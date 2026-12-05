@@ -34,7 +34,7 @@
     "sfx.siren.distant": {
       "text": "[A siren, far off]",
       "seconds": 3.5,
-      "priority": "info"
+      "priority": "ambience"
     },
     "sfx.static.crackle": {
       "text": "[Static crackles]",

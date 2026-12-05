@@ -166,6 +166,7 @@ const VERT_LIGHT = /* glsl */ `
 
 const VERT_SNAP = /* glsl */ `
 #include <project_vertex>
+#ifndef PS1_NO_SNAP
 {
   vec4 ps1Pos = gl_Position;
   if (ps1Pos.w > 0.05) {
@@ -175,6 +176,7 @@ const VERT_SNAP = /* glsl */ `
     gl_Position = mix(gl_Position, ps1Pos, uJitter);
   }
 }
+#endif
 #ifdef USE_MAP
 {
   // Interpolating (uv * k, k) and dividing per fragment gives weights k / w.
@@ -274,6 +276,13 @@ export interface PS1MaterialOptions {
    */
   baked?: boolean;
   bakeGain?: { value: number };
+  /**
+   * Skip the vertex snap (affine mapping and Gouraud light stay). Only for thin emissive
+   * light sources (a fluorescent diffuser, a bulb's glass, a lamp lens): a part one or two
+   * pixels wide that snaps folds into a kinked sliver, and a light source is the one thing
+   * the eye locks onto. Everything lit stays snapped.
+   */
+  noSnap?: boolean;
 }
 
 /** The only way scenes should create materials. */
@@ -288,6 +297,7 @@ export function createPS1Material(o: PS1MaterialOptions = {}): THREE.MeshLambert
     side: o.side ?? THREE.FrontSide,
     alphaTest: o.alphaTest ?? 0,
   });
+  if (o.noSnap) m.defines = { ...(m.defines ?? {}), PS1_NO_SNAP: '' };
   if (o.baked) {
     m.defines = { ...(m.defines ?? {}), PS1_BAKED: '' };
     m.userData.ps1BakeGain = o.bakeGain ?? { value: 1 };

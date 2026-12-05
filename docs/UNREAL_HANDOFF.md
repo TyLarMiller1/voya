@@ -142,3 +142,51 @@ a partial `to` is filled from `from`. Dialogue text is checked word for word aga
   game content; its runtime-built props are not carried over.
 - The demo's prelit vertex attribute `_ps1baked` (the suited figure's screen glow and rim) is
   web-only: in Unreal light the figure with the screen's emissive and a small local light.
+
+## Practical lights (fixtures, halos, pools)
+
+Every practical light is a static mesh from `art/props/build_light_fixtures.py` (glb for the web,
+`art/export/unreal/props/SM_*.fbx` for Unreal, atlas `art/textures/T_LightFixtures_D.png`, 128 px)
+plus a real light and two runtime-only fakes (halo, pool) whose settings are listed below so they are
+rebuilt as a light, a camera-facing material and a decal. Positions in the test room are
+`src/scenes/testRoom.ts` (`buildLights`, `buildGlows`); the same fixtures are what Phase 3 scenes place.
+
+| Mesh | Pivot | Emissive part (material slot) | Socket |
+| --- | --- | --- | --- |
+| `SM_PendantBulb` (bakelite holder, green/white enamel coolie shade, flex) | cord grip at the top; bulb centre 0.29 m below | `emit_bulb` (`M_LightFixtures_Emit`, tint #ffc184) | `SOCKET_Light` (bulb) |
+| `SM_FluorescentBatten` (1.36 m steel batten, ballast, end caps, opal diffuser) | ceiling, top centre; long axis along the mesh's Y | `emit_diffuser` (tint #d8f0e4) | `SOCKET_Light` (diffuser centre) |
+| `SM_FluorescentBatten_Dead` (no diffuser, tube hanging from one end) | as above | none | none |
+| `SM_EmergencyLamp` (wall bulkhead, ribbed red lens, wire cage) | centre of the backplate on the wall, faces -Y | `emit_lens` (tint #ff2a18) | `SOCKET_Light` (lens) |
+| `SM_CandleStub` (10 cm stub; the test room scales it to 7 cm in Z for the shrine) | base centre | none (the flame is a flipbook/particle) | `SOCKET_Flame` (wick tip) |
+
+Import: Static Mesh, Combine Meshes on (the `emit_` part becomes its own material slot), Import
+Collision on (`UCX_`), sockets from the `SOCKET_` empties, Uniform Scale 1.0 (metres declared with
+`UnitScaleFactor` 100). `MI_LightFixtures_Emit_<Colour>`: unlit/emissive, texture x tint x
+intensity, intensity driven by the same flicker as the light (Blueprint or a Material Parameter
+Collection). The web build draws emissive parts without vertex snapping (`noSnap`): in Unreal keep
+`MF_PS1VertexSnap` off on the emissive slot.
+
+**Real lights** (point/spot, decay 1.6 in the demo: Unreal inverse-square with an attenuation radius,
+then matched by eye; lighting is per vertex):
+
+| Fixture | Light | Colour | Intensity (demo) | Attenuation radius | Flicker |
+| --- | --- | --- | --- | --- | --- |
+| Pendant bulb | Spot, down, outer 56°, penumbra 0.55, 5 cm under the bulb | #ffa04a | 55 | 5 m | swings with the flex; brownouts dip it |
+| Fluorescent batten (live) | Point 0.3 m under the diffuser, hung just in front of the suited figure (top light: its back stays dark, a cold edge on hood and shoulders) | #bfe3d2 | 9 | 8.5 m | 100 Hz shimmer, a stutter every 5-14 s, a brownout every 12-26 s |
+| Emergency lamp | Point 0.2 m in front of and under the lens | #ff2a1a | 4 | 2.3 m (a pool on the door and the floor, walls black within ~1.5 m) | slow pulse 0.72-1.0 at 2.4 rad/s |
+
+**Halos** (`M_Halo`, an unlit additive camera-facing quad at `SOCKET_Light`; for the batten a quad that
+turns only about the tube's axis): falloff `(1 - r)^2 * (0.35 + 0.65 * exp(-7 r^2))` with
+`r = length / 0.8` (zero by 80 % of the half-width, so the quad's edge never shows), quantised to 16
+levels in square-root space with the 4x4 Bayer dither on screen pixels; capsule halos measure `r` from
+the tube's segment (`aspect = h / w`). Sizes and opacity: bulb 0.4 x 0.4 m, 0.34-0.42; batten
+capsule 0.5 x 1.76 m, 0.26-0.32 (follows the flicker); candle 0.2 x 0.24 m, 0.5; red lamp 0.6 x 0.6 m,
+0.36 (pulses, sinks as Leah closes on the figure).
+
+**Pools** (deferred decals, additive emissive, 8 dithered levels in linear light, the radial falloff
+of `createGlowMaterial`): bulb floor pool 2.4 x 2.4 m, #ffa452, 0.85; batten floor pool one ellipse
+1.9 x 4.6 m along the corridor centred 0.5 m beyond the batten, #b8e0cc, 0.6 x flicker; red pool
+1.8 x 1.6 m on the floor at the door, #ff2a14, 0.3 x pulse; candle pools 1.05 m (alcove) and
+0.42 x 0.36 m on the crate top + a 2.8 m ring at 0.3 (shrine), #ffa040, 0.4. Wall and prop spill
+round the candles, the TV and the window is prelit into vertex colour (`EMITTERS` in testRoom.ts):
+bake it to vertex colour or a lightmap in Unreal.
