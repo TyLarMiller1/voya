@@ -261,6 +261,7 @@ export const SCENE_COLUMNS = {
   'interactables.examine': 'DT_Interactables.Examine',
   'interactables.if': 'DT_Interactables.Condition',
   'interactables.actions': 'DT_Interactables.Actions',
+  'interactables.sound': 'DT_Interactables.Sound',
 };
 
 /**
