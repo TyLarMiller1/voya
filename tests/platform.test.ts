@@ -160,6 +160,30 @@ describe('Fade (ctx.fade)', () => {
     expect(f.active).toBe(false);
   });
 
+  it('a colour belongs to its fade: a later fade from clear without one goes to black; a fade in keeps the colour it lifts (ENG r4 #2)', async () => {
+    const out = target();
+    const f = new Fade(out, 0);
+    f.cut(1, '#ffffff'); // a white flash
+    void f.to(0, 0.5); // lifts the white
+    expect(f.color).toBe('#ffffff');
+    f.update(0.6);
+    expect(out.fade).toBe(0);
+    // the next scene change / QUIT TO TITLE / skip fades out with no colour: black
+    void f.to(1, 0.6);
+    expect(f.color).toBe('#000000');
+    expect(out.colors.at(-1)).toBe('#000000');
+    f.update(0.7);
+    // a red fade, back in, then a plain cut from clear
+    f.cut(0);
+    void f.to(1, 1, '#8a0000');
+    f.update(0.5);
+    void f.to(0, 0.5); // mid-way back in: still red
+    expect(f.color).toBe('#8a0000');
+    f.update(0.6);
+    f.cut(1);
+    expect(f.color).toBe('#000000');
+  });
+
   it('hold() waits game seconds: no update (paused), no progress', async () => {
     const f = new Fade(target(), 1);
     let held = false;

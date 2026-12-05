@@ -438,6 +438,10 @@ export class Game {
     const play = () => {
       if (gen !== this.flowGen) return void started?.(); // the title took over while loading (QUIT TO TITLE): settle, don't play
       this.pause.startPlay('playing');
+      // The lock asked for with the click may be gone by now (Esc or alt-tab while
+      // CONTINUE / NEW GAME loaded: onUnlock's pause does nothing on the title, and a
+      // refusal then fell in state menu): play starts with the hint, a click re-locks.
+      if (!this.autostart && ctx.input.lockMissing) ctx.hud.setLockHint(true);
       ctx.objectives.show();
       started?.();
     };

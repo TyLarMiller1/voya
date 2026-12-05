@@ -950,7 +950,9 @@ def fbx_unreal_facts(path):
 
     gs = props70(child(root, b'GlobalSettings'))
     zmin, zmax = float('inf'), float('-inf')
+    extent = 0.0
     arm_scale = None
+    uid_model = {}
     for e in child(root, b'Objects').elems:
         if e.id == b'Geometry':
             v = child(e, b'Vertices')
@@ -958,8 +960,21 @@ def fbx_unreal_facts(path):
                 zs = v.props[0][2::3]
                 if len(zs):
                     zmin, zmax = min(zmin, min(zs)), max(zmax, max(zs))
-        elif e.id == b'Model' and e.props[1].split(b'\x00')[0] == b'Armature':
-            arm_scale = list(props70(e).get('Lcl Scaling', [1.0, 1.0, 1.0]))
+                    for axis in range(3):
+                        cs = v.props[0][axis::3]
+                        extent = max(extent, max(cs) - min(cs))
+        elif e.id == b'Model':
+            name = e.props[1].split(b'\x00')[0].decode()
+            uid_model[e.props[0]] = (name, e.props[2].decode())
+            if name == 'Armature':
+                arm_scale = list(props70(e).get('Lcl Scaling', [1.0, 1.0, 1.0]))
+    # the node tree: Model -> parent Model (None = the scene root), from the OO connections
+    parents = {}
+    conns = child(root, b'Connections')
+    for c in (conns.elems if conns else []):
+        if c.props[0] == b'OO' and c.props[1] in uid_model:
+            parents[c.props[1]] = uid_model[c.props[2]][0] if c.props[2] in uid_model else None
+    models = {name: {'type': kind, 'parent': parents.get(u)} for u, (name, kind) in uid_model.items()}
 
     def one(k):
         return gs[k][0] if k in gs and len(gs[k]) else None
@@ -971,22 +986,84 @@ def fbx_unreal_facts(path):
         'FrontAxis': (one('FrontAxis'), one('FrontAxisSign')),
         'CoordAxis': (one('CoordAxis'), one('CoordAxisSign')),
         'height': zmax - zmin if zmax >= zmin else 0.0,
+        # the largest axis-aligned size of any one geometry, file units
+        'extent': extent,
         'armatureScale': arm_scale,
+        # every node: name -> {'type': 'Mesh' | 'Null' | ..., 'parent': parent node name or None}
+        'models': models,
     }
 
 
-def assert_fbx_unreal(path):
-    """
-    The Unreal FBX contract (art/README.md, docs/UNREAL_HANDOFF.md): metres in
-    the file, UnitScaleFactor 100 declared, Z up / -Y forward, armature at
-    scale 1, a human-sized figure (1-2.5 file units tall). Raises otherwise.
-    """
-    f = fbx_unreal_facts(path)
+def fbx_frame_errors(f):
+    """The part of the contract every Unreal FBX shares (characters and props): units and axes."""
     errors = []
     if f['UnitScaleFactor'] is None or abs(f['UnitScaleFactor'] - 100.0) > 1e-6:
         errors.append(f"UnitScaleFactor {f['UnitScaleFactor']} (want 100: metres in the file, Unreal scales to cm)")
     if f['UpAxis'] != (2, 1) or f['FrontAxis'] != (1, 1) or f['CoordAxis'] != (0, -1):
         errors.append(f"axes up {f['UpAxis']} front {f['FrontAxis']} coord {f['CoordAxis']} (want Blender's Z up / -Y forward: (2, 1), (1, 1), (0, -1))")
+    return errors
+
+
+def assert_fbx_unreal_prop(path, mesh):
+    """
+    The Unreal static mesh contract (art/props/propkit.py, docs/UNREAL_HANDOFF.md
+    "Assets"): the shared units/axes (fbx_frame_errors), metres in the file (no
+    single part over 20 file units: a cm file would read 100 x larger), and the
+    node tree the importer and the web build both rely on:
+      - the visible mesh `mesh` (SM_<Name>), a Mesh at the scene root;
+      - collision named exactly `UCX_<mesh>_NN` (two digits), Meshes at the root
+        (Unreal pairs them with `mesh` by name; the web build makes them colliders);
+      - `SOCKET_<Name>` empties (Null) parented to `mesh` (static mesh sockets);
+      - `emit_<part>` Meshes parented to `mesh` (Combine Meshes gives each its slot);
+      - nothing else.
+    Raises otherwise; returns the facts.
+    """
+    import re
+
+    f = fbx_unreal_facts(path)
+    errors = fbx_frame_errors(f)
+    if not (0.0 < f['extent'] <= 20.0):
+        errors.append(f"largest part {f['extent']:.3f} file units (want metres: 0-20)")
+    models = f['models']
+    top = models.get(mesh)
+    if top is None or top['type'] != 'Mesh' or top['parent'] is not None:
+        errors.append(f'no root Mesh named {mesh} (found {top})')
+    ucx_name = re.compile(r'^UCX_' + re.escape(mesh) + r'_\d\d$')
+    counts = {'UCX': 0, 'SOCKET': 0, 'emit': 0}
+    for name, m in models.items():
+        if name == mesh:
+            continue
+        if name.startswith('UCX_'):
+            counts['UCX'] += 1
+            if not ucx_name.match(name):
+                errors.append(f'collision {name} is not named UCX_{mesh}_NN')
+            if m['type'] != 'Mesh' or m['parent'] is not None:
+                errors.append(f"collision {name}: {m['type']} under {m['parent']} (want a Mesh at the root, beside {mesh})")
+        elif name.startswith('SOCKET_'):
+            counts['SOCKET'] += 1
+            if m['type'] != 'Null' or m['parent'] != mesh:
+                errors.append(f"socket {name}: {m['type']} under {m['parent']} (want an empty parented to {mesh})")
+        elif name.startswith('emit_'):
+            counts['emit'] += 1
+            if m['type'] != 'Mesh' or m['parent'] != mesh:
+                errors.append(f"emissive part {name}: {m['type']} under {m['parent']} (want a Mesh parented to {mesh})")
+        else:
+            errors.append(f"unexpected node {name} ({m['type']}): a prop holds only {mesh}, UCX_, SOCKET_ and emit_ nodes")
+    if errors:
+        raise RuntimeError(f'[charkit] {os.path.basename(path)} breaks the Unreal static mesh contract: ' + '; '.join(errors))
+    print(f"[charkit] {os.path.basename(path)}: FBX {f['version']}, metres x UnitScaleFactor {f['UnitScaleFactor']:g}, Z up / -Y forward; {counts['UCX']} UCX, {counts['SOCKET']} socket, {counts['emit']} emit")
+    return f
+
+
+def assert_fbx_unreal(path):
+    """
+    The Unreal FBX contract (art/README.md, docs/UNREAL_HANDOFF.md): metres in
+    the file, UnitScaleFactor 100 declared, Z up / -Y forward (fbx_frame_errors,
+    shared with props: assert_fbx_unreal_prop), armature at scale 1, a
+    human-sized figure (1-2.5 file units tall). Raises otherwise.
+    """
+    f = fbx_unreal_facts(path)
+    errors = fbx_frame_errors(f)
     if not (1.0 <= f['height'] <= 2.5):
         errors.append(f"figure {f['height']:.3f} file units tall (want metres: 1-2.5)")
     if f['armatureScale'] is not None and any(abs(x - 1.0) > 1e-4 for x in f['armatureScale']):

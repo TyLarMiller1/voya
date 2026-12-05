@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAPSULE_HALF_HEIGHT_CM, CAPSULE_RADIUS_CM, CUTSCENE_EVENT_COLUMNS, FADE_SCENE_DEFAULT, FOV_KEEP, convertAll, cutsceneTables, lookRotation, toCSV, toUEExtent, toUELocation, toUEYaw, vfovToHfov, convertPayload, type Vec3 } from '../tools/export-unreal/convert.mjs';
+import { CAPSULE_HALF_HEIGHT_CM, CAPSULE_RADIUS_CM, CUTSCENE_EVENT_COLUMNS, SCENE_COLUMNS, TITLE_VIEW_DEFAULT_FOV, FADE_SCENE_DEFAULT, FOV_KEEP, convertAll, cutsceneTables, lookRotation, toCSV, toUEExtent, toUELocation, toUEYaw, vfovToHfov, convertPayload, type Vec3 } from '../tools/export-unreal/convert.mjs';
 import dialogue from '../src/data/dialogue.json';
 import subtitles from '../src/data/subtitles.json';
 import objectives from '../src/data/objectives.json';
@@ -191,5 +191,87 @@ describe('export-unreal cutscene events (ENG r3 #2, #4, #5, #8)', () => {
 
   it('an emit payload converts `offset` like `pos` (UE axes, cm) and passes other metres through', () => {
     expect(convertPayload({ offset: [0.3, 2.35, 0.5], reach: 1.7, follow: 0 })).toEqual({ Offset: { X: -50, Y: 30, Z: 235 }, reach: 1.7, follow: 0 });
+  });
+});
+
+describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', () => {
+  // one scene with every key the schema allows set
+  const full = {
+    startScene: 's',
+    titleBackdrop: 's',
+    order: ['s'],
+    scenes: {
+      s: {
+        title: 'S',
+        module: 'sMod',
+        next: null,
+        objective: 'o',
+        fadeIn: 1.2,
+        fadeOut: 0.4,
+        environment: { background: '#010203', fog: { color: '#0a0b0c', near: 2, far: 16 }, ambient: { color: '#182a38', intensity: 0.2 } },
+        suit: { on: true, strength: 0.5 },
+        spawns: { default: { pos: [0, 0, 3], yaw: 90 } },
+        titleView: { pos: [0, 1.6, 0], look: [0, 1.6, -5], fov: 54 } as { pos: number[]; look: number[]; fov?: number },
+        lightZones: [{ pos: [0.3, 0, -0.9], radius: 2.6 }],
+        triggers: [
+          { id: 'b', shape: 'box', pos: [0, 1, -2], size: [2, 2, 1], once: true, if: { flag: 'x' }, actions: [{ do: 'flag', key: 'x', value: true }], onExit: [{ do: 'flag', key: 'y', value: true }] },
+          { id: 't', shape: 'timer', after: 3, actions: [] },
+        ],
+        interactables: [{ id: 'i', pos: [1, 1, 1], radius: 0.4, prompt: 'Look', examine: 'seq', if: { flag: 'x' }, actions: [] }],
+      },
+    },
+  };
+  const empty = { dialogue: { speakers: {}, sequences: {} }, subtitles: { captions: {} }, objectives: { objectives: {}, displaySeconds: 4 }, cutscenes: { cutscenes: {} } };
+  const tables = convertAll({ ...empty, scenes: full });
+
+  /** Every dotted path the schema allows (validate.ts KNOWN_KEYS), list items under the list's key. */
+  function schemaPaths(): string[] {
+    const k = KNOWN_KEYS;
+    const nested: Record<string, string[]> = {
+      environment: k.environment,
+      'environment.fog': k.fog,
+      'environment.ambient': k.ambient,
+      suit: k.suit,
+      titleView: k.titleView,
+      spawns: k.spawn,
+      lightZones: k.lightZone,
+      triggers: [...new Set(Object.values(k.trigger).flat())],
+      interactables: k.interactable,
+    };
+    const out: string[] = [...k.scene];
+    for (const [parent, keys] of Object.entries(nested)) for (const c of keys) out.push(`${parent}.${c}`);
+    return out;
+  }
+
+  it('SCENE_COLUMNS covers every scene key in KNOWN_KEYS, and every column it names exists', () => {
+    for (const path of schemaPaths()) {
+      const spec = SCENE_COLUMNS[path];
+      expect(spec, `scene key "${path}" has no export column (add it to SCENE_COLUMNS and the table)`).toBeDefined();
+      for (const tc of spec.split(' / ')) {
+        const [table, col] = tc.split('.');
+        expect(tables[table], `table ${table} for "${path}"`).toBeDefined();
+        expect(Object.keys(tables[table][0]), `column ${tc} for "${path}"`).toContain(col);
+      }
+    }
+  });
+
+  it('the values arrive: titleView as a UE camera, ambient, module, light zones', () => {
+    const row = tables.DT_Scenes[0];
+    expect(row).toMatchObject({ Module: 'sMod', HasEnvironment: true, AmbientColor: '#182a38', AmbientIntensity: 0.2, Background: '#010203', FogStartCm: 200, FogEndCm: 1600, SuitOn: true, SuitStrength: 0.5, HasTitleView: true, FadeIn: 1.2, FadeOut: 0.4 });
+    expect(row.TitleView).toEqual({ Location: { X: 0, Y: 0, Z: 160 }, Rotation: { Pitch: 0, Yaw: 0, Roll: 0 }, LookAt: { X: 500, Y: 0, Z: 160 }, FovH: vfovToHfov(54), FovV: 54 });
+    expect(tables.DT_LightZones).toEqual([{ Name: 's__0', Scene: 's', Index: 0, Location: { X: 90, Y: 30, Z: 0 }, RadiusCm: 260 }]);
+    // a titleView without fov gets the runtime's 50 degrees
+    const noFov = convertAll({ ...empty, scenes: { ...full, scenes: { s: { ...full.scenes.s, titleView: { pos: [0, 1, 0], look: [1, 1, 0] } } } } });
+    expect((noFov.DT_Scenes[0].TitleView as { FovV: number }).FovV).toBe(TITLE_VIEW_DEFAULT_FOV);
+  });
+
+  it('the committed test_room row carries its title camera, ambient and light zones', () => {
+    const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes });
+    const tr = t.DT_Scenes.find((r) => r.Name === 'test_room')!;
+    expect(tr.HasTitleView).toBe(true);
+    expect((tr.TitleView as { Location: unknown }).Location).toEqual(toUELocation(scenes.scenes.test_room.titleView!.pos as Vec3));
+    expect(tr.AmbientIntensity).toBe(scenes.scenes.test_room.environment!.ambient.intensity);
+    expect(t.DT_LightZones.filter((r) => r.Scene === 'test_room').length).toBe(scenes.scenes.test_room.lightZones!.length);
+    expect(t.DT_Scenes.find((r) => r.Name === 'p1')).toMatchObject({ HasTitleView: false, HasEnvironment: false, Module: '' });
   });
 });

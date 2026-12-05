@@ -274,3 +274,39 @@ describe('PadPresence: prompts follow a connected pad before it presses anything
     expect(p.poll(true)).toBe('gamepad'); // plugged back in
   });
 });
+
+describe('Input.lockMissing (ENG r4 #6: Esc / alt-tab while CONTINUE or NEW GAME loads)', () => {
+  const lockable = () => {
+    const c = { addEventListener() {}, requestPointerLock: () => Promise.resolve() };
+    return c as unknown as HTMLCanvasElement;
+  };
+  const setLock = (el: unknown) => {
+    (document as unknown as { pointerLockElement: unknown }).pointerLockElement = el;
+    fire(docL, 'pointerlockchange', {});
+  };
+
+  it('a request on its way is not missing; granted then lost (Esc during the load) is; a new request or the lock clears it', () => {
+    const c = lockable();
+    const inp = new Input(c);
+    inp.requestPointerLock();
+    expect(inp.lockMissing).toBe(false); // the browser has not answered yet: no hint flash
+    setLock(c);
+    expect(inp.locked).toBe(true);
+    expect(inp.lockMissing).toBe(false);
+    setLock(null); // Esc / alt-tab while the scene loads
+    expect(inp.lockMissing).toBe(true);
+    inp.requestPointerLock(); // the canvas click asks again
+    expect(inp.lockMissing).toBe(false);
+    setLock(c);
+    expect(inp.lockMissing).toBe(false);
+  });
+
+  it('a refused request is missing; the game letting go of the pointer (pause) is not', () => {
+    const inp = new Input(lockable());
+    inp.requestPointerLock();
+    fire(docL, 'pointerlockerror', {});
+    expect(inp.lockMissing).toBe(true);
+    inp.exitPointerLock();
+    expect(inp.lockMissing).toBe(false);
+  });
+});

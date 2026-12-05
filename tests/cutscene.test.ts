@@ -179,6 +179,15 @@ describe('CutsceneSystem', () => {
     expect(ctx.flags.get('seen')).toBe(true);
   });
 
+  it("takes the 'main' dialogue channel at start (an examine stops), never the phone channel (ENG r4 #7)", () => {
+    const { sys, ctx } = setup();
+    const stop = ctx.dialogue.stop as unknown as ReturnType<typeof vi.fn>;
+    stop.mockClear();
+    void sys.play('a');
+    expect(stop).toHaveBeenCalledWith('main');
+    expect(stop.mock.calls.every((c: unknown[]) => c[0] === 'main')).toBe(true); // never stop() of both, never 'phone'
+  });
+
   it('a large frame fires every event it passed, in order', () => {
     const { sys, ctx, played, dialogueCalls } = setup();
     void sys.play('a');

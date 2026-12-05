@@ -1,0 +1,35 @@
+[
+  {
+    "Name": "test_room__0",
+    "Scene": "test_room",
+    "Index": 0,
+    "Location": {
+      "X": 90,
+      "Y": 30,
+      "Z": 0
+    },
+    "RadiusCm": 260
+  },
+  {
+    "Name": "test_room__1",
+    "Scene": "test_room",
+    "Index": 1,
+    "Location": {
+      "X": 870,
+      "Y": 10,
+      "Z": 0
+    },
+    "RadiusCm": 160
+  },
+  {
+    "Name": "test_room__2",
+    "Scene": "test_room",
+    "Index": 2,
+    "Location": {
+      "X": -300,
+      "Y": -360,
+      "Z": 0
+    },
+    "RadiusCm": 140
+  }
+]

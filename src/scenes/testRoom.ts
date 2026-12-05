@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { BaseScene } from '../core/BaseScene';
+import { BaseScene, type PropParts } from '../core/BaseScene';
+import { mirrorGeometryY } from '../core/props';
 import type { GameContext } from '../core/Game';
 import type { Surface } from '../core/types';
 import type { AudioHandle } from '../audio/AudioSystem';
@@ -204,12 +205,6 @@ function bakedLight(x: number, y: number, z: number, nx: number, ny: number, nz:
     out.z += E.col[2] * w;
   }
   return out;
-}
-
-/** What prop() hands back of a fixture: its emissive parts and its sockets (world positions). */
-interface PropParts {
-  emits: THREE.Mesh[];
-  sockets: Map<string, THREE.Vector3>;
 }
 
 export default class TestRoom extends BaseScene {
@@ -819,111 +814,18 @@ export default class TestRoom extends BaseScene {
   }
 
   /**
-   * Place an authored prop: its meshes are baked into world space with the room's
-   * prelight (bakedLight) and AO (vertex colour) and folded into one batch per texture;
-   * its UCX_ boxes become colliders (they hug the visible mesh) and are never drawn;
-   * `soft` marks them soft (BoxCollider.soft: walked round, brushed, never a step).
+   * Place an authored prop (BaseScene.placeProp): baked with the room's prelight
+   * (bakedLight, see prelight()) and batched; its UCX_ boxes become colliders at its
+   * position, yaw and scale; `soft` marks them soft (walked round, brushed, never a
+   * step). In mirrorMode it is built upside down under the water instead (no colliders).
    */
   private prop(id: string, pos: V3, rotYDeg: number, collide = true, soft = false, scale?: V3, emitMat?: THREE.MeshLambertMaterial): PropParts {
-    const root = this.ctx.assets.getModel(id);
-    const rotY = THREE.MathUtils.degToRad(rotYDeg);
-    root.position.set(...pos);
-    root.rotation.set(0, rotY, 0);
-    if (scale) root.scale.set(...scale);
-    root.updateMatrixWorld(true);
-    const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
-    const nm = new THREE.Matrix3();
-    const parts: PropParts = { emits: [], sockets: new Map() };
-    root.traverse((o) => {
-      // SOCKET_<Name> empties (Unreal static mesh sockets): where a fixture's light, halo or flame goes
-      if (o.name.startsWith('SOCKET_')) {
-        parts.sockets.set(o.name.slice(7), o.getWorldPosition(new THREE.Vector3()));
-        return;
-      }
-      const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh || Array.isArray(mesh.material)) return;
-      if (mesh.name.startsWith('emit_')) {
-        // the light source itself: its own unlit, unsnapped emissive mesh (fixture())
-        if (!emitMat || this.mirrorMode) return;
-        const src = mesh.material as THREE.MeshLambertMaterial;
-        if (src.map && !emitMat.emissiveMap) emitMat.emissiveMap = src.map;
-        const e = new THREE.Mesh(undefined, emitMat);
-        const g = this.ownGeometry(e, mesh.geometry.clone());
-        g.applyMatrix4(mesh.matrixWorld);
-        g.deleteAttribute('color');
-        e.name = mesh.name;
-        this.scene.add(this.fixed(e));
-        parts.emits.push(e);
-        return;
-      }
-      if (mesh.name.startsWith('UCX_')) {
-        if (!collide || this.mirrorMode) return;
-        // the box in the prop's own frame, then placed like BaseScene.addModel does
-        const g = mesh.geometry;
-        g.computeBoundingBox();
-        const bb = g.boundingBox!.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld));
-        const cx = (bb.min.x + bb.max.x) / 2;
-        const cz = (bb.min.z + bb.max.z) / 2;
-        const hx = (bb.max.x - bb.min.x) / 2;
-        const hz = (bb.max.z - bb.min.z) / 2;
-        const c = Math.cos(rotY);
-        const sn = Math.sin(rotY);
-        const wx = pos[0] + cx * c + cz * sn;
-        const wz = pos[2] - cx * sn + cz * c;
-        this.collision.addBox({
-          min: new THREE.Vector3(wx - hx, pos[1] + bb.min.y, wz - hz),
-          max: new THREE.Vector3(wx + hx, pos[1] + bb.max.y, wz + hz),
-          rotY: rotY || undefined,
-          name: mesh.name,
-          soft: soft || undefined,
-        });
-        return;
-      }
-      const src = mesh.material as THREE.MeshLambertMaterial;
-      const g0 = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
-      g0.applyMatrix4(mesh.matrixWorld);
-      const pa = g0.getAttribute('position');
-      const na = g0.getAttribute('normal');
-      const ua = g0.getAttribute('uv');
-      const ca = g0.getAttribute('color');
-      const n = pa.count;
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pa.array as ArrayLike<number>), 3));
-      geo.setAttribute('normal', na ? new THREE.BufferAttribute(new Float32Array(na.array as ArrayLike<number>), 3) : new THREE.BufferAttribute(new Float32Array(n * 3).fill(0), 3));
-      if (!na) geo.computeVertexNormals();
-      geo.setAttribute('uv', ua ? new THREE.BufferAttribute(new Float32Array(ua.array as ArrayLike<number>), 2) : new THREE.BufferAttribute(new Float32Array(n * 2), 2));
-      // AO from the vertex colour (stored linear by glTF; re-encoded so it reads as
-      // authored), times the material colour for untextured placeholders
-      const col = new Float32Array(n * 3);
-      const lit = new Float32Array(n * 3);
-      const base = src.map ? _c.set(1, 1, 1) : _c.copy(src.color);
-      nm.getNormalMatrix(mesh.matrixWorld);
-      const nrm = geo.getAttribute('normal');
-      for (let i = 0; i < n; i++) {
-        const ao = ca ? Math.pow(ca.getX(i), 1 / 2.2) : 1;
-        col[i * 3] = base.r * ao;
-        col[i * 3 + 1] = base.g * ao;
-        col[i * 3 + 2] = base.b * ao;
-        bakedLight(pa.getX(i), pa.getY(i), pa.getZ(i), nrm.getX(i), nrm.getY(i), nrm.getZ(i), _pl);
-        lit[i * 3] = _pl.x;
-        lit[i * 3 + 1] = _pl.y;
-        lit[i * 3 + 2] = _pl.z;
-      }
-      g0.dispose();
-      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      geo.setAttribute('ps1Baked', new THREE.BufferAttribute(lit, 3));
-      if (this.mirrorMode) this.mirrorGeo(geo);
-      const key = `${this.mirrorMode ? 'mirror:' : ''}prop:${src.map ? src.map.name || src.map.uuid : 'plain'}`;
-      let bt = this.batches.get(key);
-      if (!bt) {
-        const mat = createPS1Material({ map: src.map, vertexColors: true, baked: true, side: THREE.DoubleSide });
-        bt = { mat, geos: [] };
-        this.ownMaterials.push(mat);
-        this.batches.set(key, bt);
-      }
-      bt.geos.push(geo);
-    });
-    return parts;
+    return this.placeProp(id, pos, { rotY: rotYDeg, collide, soft, scale, emitMaterial: emitMat, mirrorY: this.mirrorMode ? this.waterY : undefined });
+  }
+
+  /** The room's fake light baked into placed props (BaseScene.placeProp). */
+  protected override prelight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+    return bakedLight(x, y, z, nx, ny, nz, out);
   }
 
   /**
@@ -2456,30 +2358,12 @@ export default class TestRoom extends BaseScene {
    * and light stay those of the real surface (the waterline reflects the waterline).
    */
   private mirrorGeo(geo: THREE.BufferGeometry): void {
-    const W2 = 2 * this.waterY;
-    const pos = geo.getAttribute('position');
-    const nrm = geo.getAttribute('normal');
-    for (let i = 0; i < pos.count; i++) {
-      pos.setY(i, W2 - pos.getY(i));
-      if (nrm) nrm.setY(i, -nrm.getY(i));
-    }
-    for (const name of Object.keys(geo.attributes)) {
-      const a = geo.getAttribute(name) as THREE.BufferAttribute;
-      const k = a.itemSize;
-      const arr = a.array as Float32Array;
-      for (let t = 0; t + 2 < a.count; t += 3) {
-        for (let c = 0; c < k; c++) {
-          const i1 = (t + 1) * k + c;
-          const i2 = (t + 2) * k + c;
-          const v = arr[i1];
-          arr[i1] = arr[i2];
-          arr[i2] = v;
-        }
-      }
-    }
+    mirrorGeometryY(geo, this.waterY);
   }
 
   private flushBatches(): void {
+    // the authored props' batches (BaseScene.placeProp); the mirrored ones wobble with the water
+    for (const mesh of this.flushProps()) if (mesh.name.startsWith('batch:mirror:')) this.mirrorMeshes.push(mesh);
     for (const [key, bt] of this.batches) {
       if (!bt.geos.length) continue;
       const geo = mergeGeometries(bt.geos, false);

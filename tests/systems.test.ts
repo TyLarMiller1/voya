@@ -361,6 +361,105 @@ describe('BaseScene.dispose', () => {
   });
 });
 
+// ------------------------------------------------------------- authored props
+describe('BaseScene.placeProp (ENG r4 #3): UCX colliders follow position, yaw and scale', () => {
+  /** An SM_ prop as art/props exports it: a visible mesh, its UCX_ box (off-centre), an emit_ part and a socket. */
+  function makeProp(): THREE.Object3D {
+    const root = new THREE.Group();
+    const vis = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1, 0.6).translate(0.2, 0.5, 0), new THREE.MeshLambertMaterial());
+    vis.name = 'SM_Crate';
+    const ucx = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1, 0.6).translate(0.2, 0.5, 0), new THREE.MeshLambertMaterial());
+    ucx.name = 'UCX_SM_Crate_00';
+    const emit = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1).translate(0, 1.05, 0), new THREE.MeshLambertMaterial());
+    emit.name = 'emit_bulb';
+    const socket = new THREE.Object3D();
+    socket.name = 'SOCKET_Light';
+    socket.position.set(0, 1, 0);
+    root.add(vis, ucx, emit, socket);
+    return root;
+  }
+  function setup() {
+    const ctx = { data: { scenes: { scenes: { s: { title: 's', module: null, next: null } } } }, assets: { getModel: () => makeProp() } } as unknown as GameContext;
+    class S extends BaseScene {
+      async load() {}
+      flush() {
+        return this.flushProps();
+      }
+    }
+    return new S('s', ctx);
+  }
+  /** World AABB of a collider (Collision: world = Ry(rotY) * local about the box centre). */
+  function worldAabb(b: { min: THREE.Vector3; max: THREE.Vector3; rotY?: number }) {
+    const r = b.rotY ?? 0;
+    const c = Math.cos(r);
+    const s = Math.sin(r);
+    const cx = (b.min.x + b.max.x) / 2;
+    const cz = (b.min.z + b.max.z) / 2;
+    const hx = (b.max.x - b.min.x) / 2;
+    const hz = (b.max.z - b.min.z) / 2;
+    const ex = Math.abs(hx * c) + Math.abs(hz * s);
+    const ez = Math.abs(hx * s) + Math.abs(hz * c);
+    return { min: [cx - ex, b.min.y, cz - ez], max: [cx + ex, b.max.y, cz + ez] };
+  }
+  it('a scaled prop gets a scaled collider (0.5 x 2 x 0.5 about the pivot)', () => {
+    const scene = setup();
+    const parts = scene.placeProp('model.prop.crate', [1, 0, 2], { scale: [0.5, 2, 0.5] });
+    expect(parts.colliders).toHaveLength(1);
+    const b = parts.colliders[0];
+    expect(b.name).toBe('UCX_SM_Crate_00');
+    expect(b.rotY).toBeUndefined();
+    expect([b.min.x, b.min.y, b.min.z]).toEqual([expect.closeTo(0.9, 6), expect.closeTo(0, 6), expect.closeTo(1.85, 6)]);
+    expect([b.max.x, b.max.y, b.max.z]).toEqual([expect.closeTo(1.3, 6), expect.closeTo(2, 6), expect.closeTo(2.15, 6)]);
+    expect(scene.collision.boxes).toContain(b);
+    // the socket moves with the scale too
+    expect(parts.sockets.get('Light')!.toArray()).toEqual([expect.closeTo(1, 6), expect.closeTo(2, 6), expect.closeTo(2, 6)]);
+  });
+
+  it('at any yaw and scale the collider covers exactly the placed UCX mesh (never an invisible wall)', () => {
+    for (const rotY of [0, 30, 90, 166, -131]) {
+      for (const scale of [[1, 1, 1], [0.7, 0.7, 0.7], [1.4, 0.5, 0.8]] as [number, number, number][]) {
+        const scene = setup();
+        const [b] = scene.placeProp('m', [-2, 0.2, 3], { rotY, scale }).colliders;
+        // the UCX mesh as the prop draws it
+        const root = makeProp();
+        root.position.set(-2, 0.2, 3);
+        root.rotation.set(0, THREE.MathUtils.degToRad(rotY), 0);
+        root.scale.set(...scale);
+        root.updateMatrixWorld(true);
+        const want = new THREE.Box3().setFromObject(root.getObjectByName('UCX_SM_Crate_00')!);
+        const got = worldAabb(b);
+        for (let k = 0; k < 3; k++) {
+          expect(got.min[k], `rotY ${rotY} scale ${scale} min[${k}]`).toBeCloseTo(want.min.getComponent(k), 5);
+          expect(got.max[k], `rotY ${rotY} scale ${scale} max[${k}]`).toBeCloseTo(want.max.getComponent(k), 5);
+        }
+      }
+    }
+  });
+
+  it('soft / collide:false / mirror; emit parts with a material; visible meshes batched by flushProps()', () => {
+    const scene = setup();
+    expect(scene.placeProp('m', [0, 0, 0], { soft: true, surface: 'wood' }).colliders[0]).toMatchObject({ soft: true, surface: 'wood' });
+    expect(scene.placeProp('m', [0, 0, 0], { collide: false }).colliders).toHaveLength(0);
+    expect(scene.placeProp('m', [0, 0, 0], { mirrorY: 0.05 }).colliders).toHaveLength(0);
+    expect(scene.collision.boxes).toHaveLength(1);
+    // no emit material: the light part is left out; with one, it is drawn with it
+    expect(scene.placeProp('m', [0, 0, 0], { collide: false }).emits).toHaveLength(0);
+    const em = new THREE.MeshLambertMaterial();
+    const lit = scene.placeProp('m', [0, 0, 0], { collide: false, emitMaterial: em });
+    expect(lit.emits).toHaveLength(1);
+    expect(lit.emits[0].material).toBe(em);
+    // the UCX box is never drawn; every visible mesh lands in one batch (one texture), the mirror in its own
+    const meshes = scene.flush();
+    expect(meshes.map((m) => m.name).sort()).toEqual(['batch:mirror:prop:plain', 'batch:prop:plain']);
+    const main = meshes.find((m) => m.name === 'batch:prop:plain')!;
+    // 4 placed non-mirror visible meshes x 36 vertices (a box, non-indexed), with the baked light attribute
+    expect(main.geometry.getAttribute('position').count).toBe(4 * 36);
+    expect(main.geometry.getAttribute('ps1Baked')).toBeDefined();
+    expect(scene.flush()).toHaveLength(0);
+    scene.dispose();
+  });
+});
+
 // ---------------------------------------------------------------- save, settings
 describe('SaveSystem', () => {
   beforeEach(() => vi.stubGlobal('localStorage', memoryStorage()));

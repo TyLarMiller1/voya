@@ -114,7 +114,23 @@ export default defineConfig({
     __VOICE_FILES__: JSON.stringify(voiceFiles()),
   },
   // No source maps in the Pages build (they were 3.3 MB of the upload).
-  build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 900 },
+  // three (pinned, ~700 kB) is its own chunk: the game code stays small, and a
+  // redeploy that changes only game code leaves three's file (and its cache
+  // entry) as it was. The game chunk then sits well under the default 500 kB
+  // limit; three alone is over it by nature, hence 800 (a warning means
+  // something else grew, not three).
+  build: {
+    target: 'es2022',
+    sourcemap: false,
+    chunkSizeWarningLimit: 800,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: 'three', test: /[\\/]node_modules[\\/]three[\\/](build|src)[\\/]/ }],
+        },
+      },
+    },
+  },
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',

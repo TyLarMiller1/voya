@@ -203,6 +203,7 @@ export class Input {
   private readonly locks = new InputLocks();
   private _locked = false;
   private wantLock = false;
+  private _lockMissing = false;
   private lastPoll = 0;
   private readonly moveOut = { x: 0, y: 0 };
   private readonly lookOut = { dx: 0, dy: 0 };
@@ -235,10 +236,15 @@ export class Input {
       this._locked = document.pointerLockElement === this.canvas;
       // Deltas queued around the transition are meaningless.
       this.mouseDX = this.mouseDY = 0;
+      if (this._locked) this._lockMissing = false;
       if (was && !this._locked) {
+        if (this.wantLock) this._lockMissing = true;
         this.releaseAll();
         this.onUnlock?.();
       }
+    });
+    document.addEventListener('pointerlockerror', () => {
+      if (this.wantLock && !this._locked) this._lockMissing = true;
     });
     // A refused lock request (e.g. within ~1 s of pressing Esc) is retried on the next click.
     canvas.addEventListener('click', () => {
@@ -248,6 +254,18 @@ export class Input {
 
   get locked(): boolean {
     return this._locked;
+  }
+
+  /**
+   * The game wants the pointer but has not got it, and no request is on its
+   * way: the last one was refused (pointerlockerror) or the lock was lost
+   * after it was granted (Esc, alt-tab) and nothing has asked again. A request
+   * still waiting for the browser's answer is not missing. Game shows the
+   * "click to look around" hint when play starts in this state (Esc pressed
+   * while CONTINUE / NEW GAME was loading); the canvas click asks again.
+   */
+  get lockMissing(): boolean {
+    return this._lockMissing && this.wantLock && !this._locked;
   }
 
   /**
@@ -306,13 +324,16 @@ export class Input {
   requestPointerLock(): void {
     this.wantLock = true;
     if (this._locked) return;
+    this._lockMissing = false;
     try {
       const p = this.canvas.requestPointerLock() as unknown as Promise<void> | undefined;
       p?.catch?.(() => {
         /* refused: the canvas click handler retries */
+        if (this.wantLock && !this._locked) this._lockMissing = true;
       });
     } catch {
       /* headless or unsupported */
+      this._lockMissing = true;
     }
   }
 

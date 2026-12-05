@@ -130,6 +130,10 @@ interface Run {
  * - Owns the game state 'cutscene': play() turns 'playing' into 'cutscene'
  *   and the end turns it back (a resume from the pause card lands in the
  *   right one, whatever the pause controller remembered).
+ * - Takes the 'main' dialogue channel at start: play() stops whatever Leah
+ *   was saying or examining there (its subtitle too); a phone call on the
+ *   'phone' channel goes on, held quiet (Sequencer: stop the dialogue
+ *   subsystem's main channel on the Sequence's first frame).
  * - `lockInput`: move and look locked as owner `cutscene:<id>`; only that
  *   owner is released (a lockInput dialogue keeps its own lock), at the
  *   first-person hand-over (a "first" cut, or the frame a "first" glide
@@ -325,6 +329,11 @@ export class CutsceneSystem implements System {
     }
     if (this.run) this.stop();
     this.releaseHeld();
+    // the shot takes the 'main' channel at once: an examine or a line Leah was speaking
+    // stops (its subtitle with it) rather than running on under the opening shots until
+    // the cutscene's first "line"; a phone call ('phone' channel) carries on, held quiet
+    // by the cutscene as before
+    this.ctx.dialogue.stop('main');
     this.fadeInPending = false;
     let resolve!: (b: boolean) => void;
     const done = new Promise<boolean>((r) => (resolve = r));

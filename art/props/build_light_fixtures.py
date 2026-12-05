@@ -396,7 +396,7 @@ def main():
         tris = sum(len(p.vertices) - 2 for o in [ob, *emits] for p in o.data.polygons)
         print(f'{ob.name}: {tris} tris, {len(emits)} emit, {len(cols)} UCX, sockets {[s.name for s in socks]}')
         export_glb(os.path.join(ROOT, f'public/assets/models/props/{ob.name}.glb'), objs)
-        export_fbx(os.path.join(ROOT, f'art/export/unreal/props/{ob.name}.fbx'), objs)
+        pk.export_fbx(os.path.join(ROOT, f'art/export/unreal/props/{ob.name}.fbx'), objs, ob.name, empties=True)  # read back: charkit.assert_fbx_unreal_prop
     for s in all_socks:
         s.name = f'{base[s]}_{s.parent.name}'  # the .blend keeps one per fixture, named after it
     img.filepath = '//../textures/T_LightFixtures_D.png'
@@ -413,19 +413,6 @@ def export_glb(path, objs):
         export_texcoords=True, export_normals=True, export_vertex_color='ACTIVE', export_attributes=False,
         export_extras=False, export_skins=False, export_animations=False, export_image_format='AUTO',
         export_materials='EXPORT', export_morph=False, export_tangents=False,
-    )
-
-
-def export_fbx(path, objs):
-    """Unreal preset (see art/README.md): metres with UnitScaleFactor 100 declared, Z up / -Y forward; SOCKET_ empties ride along."""
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    for o in bpy.context.view_layer.objects:
-        o.select_set(o in objs)
-    bpy.ops.export_scene.fbx(
-        filepath=path, use_selection=True, object_types={'MESH', 'EMPTY'}, global_scale=1.0, apply_unit_scale=True,
-        apply_scale_options='FBX_SCALE_ALL', axis_forward='-Y', axis_up='Z', use_space_transform=True,
-        bake_space_transform=False, mesh_smooth_type='FACE', colors_type='SRGB', use_tspace=False,
-        use_triangles=False, use_custom_props=False, bake_anim=False, path_mode='STRIP', embed_textures=False,
     )
 
 

@@ -1040,8 +1040,18 @@ async function saves(browser) {
   await page.waitForTimeout(900);
   await shot(page, 'title-continue.png', { still: true });
   await onTitle(page);
+  // the pointer lock asked for with CONTINUE never arrives (refused, as after Esc / alt-tab
+  // while the save loads): play must start with the click-to-look hint, not a dead mouse
+  await page.evaluate(() => {
+    HTMLCanvasElement.prototype.requestPointerLock = function () {
+      setTimeout(() => document.dispatchEvent(new Event('pointerlockerror')), 0);
+      return Promise.reject(new DOMException('refused', 'SecurityError'));
+    };
+  });
   await page.keyboard.press('Enter'); // CONTINUE is focused
   await inPlay(page);
+  const hint = await page.evaluate(() => ({ shown: !document.querySelector('#prompt .lockhint').hidden, missing: window.__game.input.lockMissing }));
+  check('CONTINUE without the pointer lock (lost or refused during the load) starts play with the click-to-look hint', hint.shown && hint.missing, JSON.stringify(hint));
   const r = await page.evaluate(() => {
     const g = window.__game;
     return { state: g.state, scene: g.scenes.current?.id, entry: g.scenes.entry, objective: g.objectives.current, flag: g.flags.get('smoke_flag') };

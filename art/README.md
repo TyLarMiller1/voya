@@ -61,6 +61,11 @@ docs/UNREAL_HANDOFF.md "Practical lights".
 <blender python> art/props/build_light_fixtures.py
 ```
 
+Both prop scripts export through `propkit.export_fbx`, which reads each written FBX back with
+`charkit.assert_fbx_unreal_prop` (the same units/axes contract as the characters, plus: collision
+named `UCX_<mesh>_NN` beside the mesh, `SOCKET_` empties and `emit_` meshes parented to it,
+nothing else) and stops the build on any break.
+
 `ui/build_logo.py` (plain Python + numpy) draws the title logotype `textures/T_Logo_DistortedLight.png`
 (240 x 64 at the game's pixel; copied to `public/assets/ui/`, assets.json `ui.logo`): hand-set
 letterforms as polygons on the pixel grid, static in the counters, a tracking tear through T/O and

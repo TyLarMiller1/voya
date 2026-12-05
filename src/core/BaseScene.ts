@@ -6,6 +6,9 @@ import type { Surface, Vec3Tuple } from './types';
 import type { SceneDef } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
 import { IdleAnimator, findIdleClip } from '../assets/modelAnimation';
+import { PropBatches, bakePropMesh, mirrorGeometryY, propColliders, type PlacePropOptions, type PropParts } from './props';
+
+export type { PlacePropOptions, PropParts } from './props';
 
 export interface GameScene {
   readonly id: string;
@@ -80,6 +83,8 @@ export abstract class BaseScene implements GameScene {
   private materialCache = new Map<string, THREE.Material>();
   private animators: IdleAnimator[] = [];
   private lifetime = new AbortController();
+  /** Baked authored-prop geometry waiting for flushProps() (placeProp). */
+  private propBatches = new PropBatches();
 
   /**
    * True until the scene exits (or is disposed unentered). Async scene code
@@ -149,6 +154,7 @@ export abstract class BaseScene implements GameScene {
   abstract load(ctx: GameContext): Promise<void>;
 
   enter(ctx: GameContext, spawnId = 'default'): void {
+    if (this.propBatches.pending) this.flushProps();
     const spawn = this.def.spawns?.[spawnId] ?? this.def.spawns?.default;
     ctx.player.setWorld(this.collision);
     if (spawn) ctx.player.teleport(spawn.pos, spawn.yaw);
@@ -209,6 +215,7 @@ export abstract class BaseScene implements GameScene {
     this.materialCache.clear();
     for (const a of this.animators) a.dispose();
     this.animators = [];
+    this.propBatches.dispose();
   }
 
   // ---------------- greybox helpers ----------------
@@ -253,6 +260,84 @@ export abstract class BaseScene implements GameScene {
     l.position.set(...pos);
     this.scene.add(l);
     return l;
+  }
+
+  /**
+   * Light baked into placed props' vertices (placeProp: the `ps1Baked` attribute,
+   * linear, a fraction of the albedo added on top of the real lights). Default
+   * none: the prop is lit by the scene's real lights only. A scene with fake
+   * light (candle pools, a TV's spill, bounce) overrides it; keep it pure.
+   */
+  protected prelight(_x: number, _y: number, _z: number, _nx: number, _ny: number, _nz: number, out: THREE.Vector3): THREE.Vector3 {
+    return out.set(0, 0, 0);
+  }
+
+  /**
+   * Place an authored static prop (an assets.json model from art/props: SM_<Name>):
+   *   const lamp = this.placeProp('model.fixture.emergency', [0, 2.28, -18], { emitMaterial: redMat });
+   *   this.placeProp('model.prop.mattress', [-1.95, 0, -1.25], { rotY: 97, soft: true });
+   * Its visible meshes are baked into world space with prelight() and the authored
+   * AO and batched, one draw call per texture, drawn once the scene calls
+   * flushProps() (at the end of load(); enter() flushes anything left). Its
+   * `UCX_` boxes become colliders that hug the visible mesh at the prop's
+   * position, yaw and scale (`collide: false` = none; `soft` for cloth);
+   * `emit_*` parts are drawn with `emitMaterial` (unlit, unsnapped) or left out;
+   * `SOCKET_<Name>` empties come back as world positions. A prop placed here is
+   * static (it never moves): a moving fixture (a swinging bulb) uses addModel.
+   * Helpers and conventions: src/core/props.ts.
+   */
+  placeProp(assetId: string, pos: Vec3Tuple, opts: PlacePropOptions = {}): PropParts {
+    const root = this.ctx.assets.getModel(assetId);
+    const rotY = THREE.MathUtils.degToRad(opts.rotY ?? 0);
+    const mirror = opts.mirrorY !== undefined;
+    root.position.set(...pos);
+    root.rotation.set(0, rotY, 0);
+    if (opts.scale) root.scale.set(...opts.scale);
+    root.updateMatrixWorld(true);
+    const parts: PropParts = { emits: [], sockets: new Map(), colliders: [] };
+    if (opts.collide !== false && !mirror) {
+      for (const c of propColliders(root, pos, rotY, opts)) parts.colliders.push(this.collision.addBox(c));
+    }
+    root.traverse((o) => {
+      // SOCKET_<Name> empties (Unreal static mesh sockets): where a fixture's light, halo or flame goes
+      if (o.name.startsWith('SOCKET_')) {
+        parts.sockets.set(o.name.slice(7), o.getWorldPosition(new THREE.Vector3()));
+        return;
+      }
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || Array.isArray(mesh.material) || mesh.name.startsWith('UCX_')) return;
+      const src = mesh.material as THREE.MeshLambertMaterial;
+      if (mesh.name.startsWith('emit_')) {
+        const em = opts.emitMaterial;
+        if (!em || mirror) return;
+        if (src.map && !em.emissiveMap) em.emissiveMap = src.map;
+        const e = new THREE.Mesh(undefined, em);
+        const g = this.ownGeometry(e, mesh.geometry.clone());
+        g.applyMatrix4(mesh.matrixWorld);
+        g.deleteAttribute('color');
+        e.name = mesh.name;
+        e.matrixAutoUpdate = false;
+        e.updateMatrix();
+        this.scene.add(e);
+        parts.emits.push(e);
+        return;
+      }
+      const geo = bakePropMesh(mesh, this.prelightFn);
+      if (mirror) mirrorGeometryY(geo, opts.mirrorY!);
+      this.propBatches.add(geo, src.map ?? null, mirror);
+    });
+    return parts;
+  }
+
+  private prelightFn = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 => this.prelight(x, y, z, nx, ny, nz, out);
+
+  /**
+   * Merge the props placed so far into their batches (one static mesh per
+   * texture, named `batch:prop:<texture>` / `batch:mirror:prop:<texture>`), add
+   * them to the scene and return them. Call at the end of load().
+   */
+  protected flushProps(): THREE.Mesh[] {
+    return this.propBatches.flush(this.scene);
   }
 
   /**

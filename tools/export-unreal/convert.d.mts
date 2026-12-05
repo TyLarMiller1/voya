@@ -32,3 +32,7 @@ export function toCSV(rows: Row[]): string;
 /** Leah's capsule (DT_Spawns CapsuleLocation = feet + half height). */
 export const CAPSULE_RADIUS_CM: number;
 export const CAPSULE_HALF_HEIGHT_CM: number;
+/** Every scene key as a dotted path (list items under the list's key) -> the `Table.Column`(s) that carry it. */
+export const SCENE_COLUMNS: Record<string, string>;
+/** Vertical fov of a titleView that gives none (Game.showTitleView). */
+export const TITLE_VIEW_DEFAULT_FOV: number;

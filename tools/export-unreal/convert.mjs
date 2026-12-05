@@ -202,30 +202,109 @@ export function objectiveTables(objectives) {
   };
 }
 
-/** DT_Scenes, DT_Spawns, DT_Triggers, DT_Interactables (positions converted). */
+/** Vertical fov of a titleView without one (Game.showTitleView: `view.fov ?? 50`). */
+export const TITLE_VIEW_DEFAULT_FOV = 50;
+
+/**
+ * Every key a scene may carry (validate.ts KNOWN_KEYS.scene and the nested
+ * scene objects: environment, fog, ambient, suit, spawn, titleView,
+ * lightZone, trigger, interactable), as a dotted path (a list's items under
+ * the list's key: `spawns.pos`) -> the `Table.Column` (several joined with
+ * ' / ') that carries it. The export test fails when a schema key has no
+ * entry here or its column is missing, so a new scene key is never dropped
+ * silently (the cutscene guard, CUTSCENE_EVENT_COLUMNS, does the same).
+ */
+export const SCENE_COLUMNS = {
+  title: 'DT_Scenes.Title',
+  module: 'DT_Scenes.Module',
+  next: 'DT_Scenes.Next',
+  objective: 'DT_Scenes.Objective',
+  fadeIn: 'DT_Scenes.FadeIn',
+  fadeOut: 'DT_Scenes.FadeOut',
+  environment: 'DT_Scenes.HasEnvironment',
+  'environment.background': 'DT_Scenes.Background',
+  'environment.fog': 'DT_Scenes.FogColor / DT_Scenes.FogStartCm / DT_Scenes.FogEndCm',
+  'environment.fog.color': 'DT_Scenes.FogColor',
+  'environment.fog.near': 'DT_Scenes.FogStartCm',
+  'environment.fog.far': 'DT_Scenes.FogEndCm',
+  'environment.ambient': 'DT_Scenes.AmbientColor / DT_Scenes.AmbientIntensity',
+  'environment.ambient.color': 'DT_Scenes.AmbientColor',
+  'environment.ambient.intensity': 'DT_Scenes.AmbientIntensity',
+  suit: 'DT_Scenes.SuitOn / DT_Scenes.SuitStrength',
+  'suit.on': 'DT_Scenes.SuitOn',
+  'suit.strength': 'DT_Scenes.SuitStrength',
+  titleView: 'DT_Scenes.HasTitleView / DT_Scenes.TitleView',
+  'titleView.pos': 'DT_Scenes.TitleView',
+  'titleView.look': 'DT_Scenes.TitleView',
+  'titleView.fov': 'DT_Scenes.TitleView',
+  spawns: 'DT_Spawns.Spawn',
+  'spawns.pos': 'DT_Spawns.Location / DT_Spawns.CapsuleLocation',
+  'spawns.yaw': 'DT_Spawns.Yaw',
+  lightZones: 'DT_LightZones.Index',
+  'lightZones.pos': 'DT_LightZones.Location',
+  'lightZones.radius': 'DT_LightZones.RadiusCm',
+  triggers: 'DT_Triggers.Id',
+  'triggers.id': 'DT_Triggers.Id',
+  'triggers.shape': 'DT_Triggers.Shape',
+  'triggers.once': 'DT_Triggers.Once',
+  'triggers.if': 'DT_Triggers.Condition',
+  'triggers.actions': 'DT_Triggers.Actions',
+  'triggers.pos': 'DT_Triggers.Location',
+  'triggers.size': 'DT_Triggers.BoxExtent',
+  'triggers.onExit': 'DT_Triggers.OnExit',
+  'triggers.after': 'DT_Triggers.After',
+  interactables: 'DT_Interactables.Id',
+  'interactables.id': 'DT_Interactables.Id',
+  'interactables.pos': 'DT_Interactables.Location',
+  'interactables.radius': 'DT_Interactables.RadiusCm',
+  'interactables.prompt': 'DT_Interactables.Prompt',
+  'interactables.examine': 'DT_Interactables.Examine',
+  'interactables.if': 'DT_Interactables.Condition',
+  'interactables.actions': 'DT_Interactables.Actions',
+};
+
+/**
+ * DT_Scenes, DT_Spawns, DT_Triggers, DT_Interactables, DT_LightZones (positions converted).
+ *  - Module: the scene file (src/scenes/<Module>.ts); in Unreal, the level that
+ *    holds the scene ('' = not built yet).
+ *  - AmbientColor / AmbientIntensity: the scene's ambient light (environment.ambient).
+ *  - TitleView: the title key-art camera (scenes.json titleView) as a camera key
+ *    { Location, Rotation (towards `look`), LookAt, FovH, FovV } (fov default 50);
+ *    HasTitleView false = the title uses the default spawn's view.
+ *  - DT_LightZones (`<scene>__<index>`): StealthSystem's lit areas, a circle
+ *    around Location (UE cm; the authored y, usually the floor) of RadiusCm.
+ */
 export function sceneTables(scenes) {
   const sceneRows = [];
   const spawns = [];
   const triggers = [];
   const interactables = [];
+  const lightZones = [];
   for (const [id, s] of Object.entries(scenes.scenes)) {
     const env = s.environment;
+    const tv = s.titleView;
     sceneRows.push({
       Name: id,
       Title: s.title,
+      Module: s.module ?? '',
       Order: scenes.order.indexOf(id),
       Next: s.next ?? '',
       Objective: s.objective ?? '',
       FadeIn: s.fadeIn ?? 0.8,
       FadeOut: s.fadeOut ?? 0.6,
+      HasEnvironment: !!env,
       FogColor: env?.fog.color ?? '',
       FogStartCm: env ? toCm(env.fog.near) : 0,
       FogEndCm: env ? toCm(env.fog.far) : 0,
       Background: env?.background ?? '',
+      AmbientColor: env?.ambient?.color ?? '',
+      AmbientIntensity: env?.ambient?.intensity ?? 0,
       SuitOn: !!s.suit?.on,
       SuitStrength: s.suit?.strength ?? 0,
       IsStartScene: id === scenes.startScene,
       IsTitleBackdrop: id === scenes.titleBackdrop,
+      HasTitleView: !!tv,
+      TitleView: tv ? cameraKey({ pos: tv.pos, lookAt: tv.look, fov: tv.fov ?? TITLE_VIEW_DEFAULT_FOV }) : cameraKey(null),
     });
     for (const [sp, v] of Object.entries(s.spawns ?? {})) {
       const feet = toUELocation(v.pos);
@@ -270,8 +349,11 @@ export function sceneTables(scenes) {
         Actions: json(convertActions(it.actions)),
       });
     }
+    (s.lightZones ?? []).forEach((z, i) => {
+      lightZones.push({ Name: `${id}__${i}`, Scene: id, Index: i, Location: toUELocation(z.pos), RadiusCm: toCm(z.radius) });
+    });
   }
-  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables };
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones };
 }
 
 const ZERO = { X: 0, Y: 0, Z: 0 };

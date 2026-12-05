@@ -1,3 +1,5 @@
+const BLACK = '#000000';
+
 /** What the fade draws on: the post shader's fade uniform and colour (PS1Renderer), or a fake in tests. */
 export interface FadeTarget {
   fade: number;
@@ -12,6 +14,10 @@ export interface FadeTarget {
  *   await ctx.fade.hold(1);              one second of game time, screen as it is
  *                                        (false if the scene exited first: see dropHolds)
  *   await ctx.fade.to(0, 2, '#ffffff');  fade in from white
+ *
+ * The colour belongs to the fade: to()/cut() from clear (level 0) without a
+ * colour fade to black, whatever an earlier fade used; a fade in without a
+ * colour lifts the colour that is on screen.
  *
  * It drives the post shader's fade (so the grain and scanlines stay on top of
  * the black, like a tape between shots). Game calls update(dt) every frame the
@@ -28,7 +34,8 @@ export class Fade {
    * black, or fades in its own way) before running its own fade-in.
    */
   changes = 0;
-  color = '#000000';
+  /** The colour faded to: the last `color` given, black again for a fade that starts from clear without one. */
+  color = BLACK;
   private from = 0;
   private target = 0;
   private dur = 0;
@@ -57,7 +64,12 @@ export class Fade {
   to(level: number, seconds: number, color?: string): Promise<boolean> {
     this.settle(false);
     this.changes++;
+    // A colour is per fade: one that starts from clear with none goes to black,
+    // so a white flash or a red fade never tints the next scene change, QUIT TO
+    // TITLE or a skip. A fade back in (from a level > 0) without one keeps the
+    // colour it is lifting.
     if (color) this.color = color;
+    else if (this.level === 0) this.color = BLACK;
     const lv = Math.min(1, Math.max(0, level));
     if (!(seconds > 0) || lv === this.level) {
       this.level = lv;
