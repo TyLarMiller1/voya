@@ -88,6 +88,20 @@ describe('Input: sticks', () => {
     expect(r.look).toBeGreaterThan(0); // left stick right = turn right
     expect(r.interact).toBe(true);
   });
+
+  it('padInvertY flips only the right stick vertical, live on settings:changed', () => {
+    const inp = new Input(canvas);
+    const st = settingsWith({ padInvertY: false });
+    const ev = new EventBus<GameEvents>();
+    inp.attachSettings(st, ev);
+    pad([0, 0, 0, 0.9]);
+    const normal = frame(inp, () => inp.getLook(1 / 60, 1).dy);
+    expect(normal).toBeGreaterThan(0);
+    st.data.padInvertY = true;
+    ev.emit('settings:changed', { key: 'padInvertY' });
+    pad([0, 0, 0, 0.9]);
+    expect(frame(inp, () => inp.getLook(1 / 60, 1).dy)).toBeCloseTo(-normal, 6);
+  });
 });
 
 describe('Input: run latch / toggle, crouch, releaseAll, key map', () => {
