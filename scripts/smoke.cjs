@@ -1456,6 +1456,48 @@ async function gpuMemory(browser) {
   await page.close();
 }
 
+// ---------------------------------------------------------------- scene 1.4
+/** Peter's home (1_4): loads, the opening hands over, June's prompt starts her line, the back step ends the scene. */
+async function peterHome(browser) {
+  const page = await newPage(browser, 'peter-home');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  const opened = await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  check('1_4 loads and plays its opening cutscene', opened);
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  const played = await inPlay(page);
+  const budget = await page.evaluate(() => ({ ...window.__game.renderer.sceneInfo }));
+  check('1_4 opening skips into play, within budget (<150 draw calls, <50k triangles)', played && budget.drawCalls < 150 && budget.triangles < 50000, JSON.stringify(budget));
+  // June's prompt from in front of her, then E: her first line plays
+  await look(page, -1.55, 0, 1.75, 0, -30);
+  const focus = await until(page, () => window.__game.interaction.target?.id === '1_4_june');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  const talked = await until(page, () => window.__game.dialogue.currentOn('main') === '1_4_june_star');
+  check('1_4: June is in focus and E starts her sequence', focus && talked);
+  // the rest by debug hooks: every chore done, the back door, the back step (skipped): the scene asks for the next one
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.dialogue.stop();
+    for (const k of ['1_4_june_hi', '1_4_milo_hi', '1_4_dana_hi', '1_4_peter_hi', '1_4_plates_set', '1_4_squash_set', '1_4_badge_seen']) g.flags.set(k, true);
+    g.flags.set('1_4_game', 5);
+    const req = g.scenes.request.bind(g.scenes);
+    g.scenes.request = (id, opts) => {
+      window.__requested = id;
+      return req(id, opts);
+    };
+    g.events.emit('custom', { event: '1_4.back_step' });
+  });
+  const step = await until(page, () => window.__game.cutscenes.playing === '1_4_back_step');
+  await frames(page, 3);
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  const expected = await page.evaluate(() => window.__game.scenes.nextInOrder('1_4') ?? 'end');
+  const ended = await until(page, (id) => window.__requested === id, expected);
+  check(`1_4: the back step plays and the scene ends toward "${expected}"`, step && ended);
+  check('no console errors (1_4)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 // ---------------------------------------------------------------- part 8
 /** The cutscene timeline in the test room: shots, input lock, pause, the way back, skip; the phone call after it. */
 async function cutscene(browser) {
@@ -1869,6 +1911,7 @@ async function noWebGL() {
       await throwingSystem(browser);
       await gpuMemory(browser);
       await cutscene(browser);
+      await peterHome(browser);
       await testSaves(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');

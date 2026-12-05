@@ -82,6 +82,18 @@
       "text": "[The door rattles. Locked.]",
       "seconds": 2.5,
       "priority": "info"
-    }
+    },
+    "amb.1_4.kitchen": { "text": "[Pans sizzle in the kitchen]", "seconds": 3, "oncePerScene": true, "priority": "ambience" },
+    "amb.1_4.kids": { "text": "[The kids chatter and play]", "seconds": 3, "oncePerScene": true, "priority": "ambience" },
+    "amb.1_4.tv": { "text": "[The TV murmurs low]", "seconds": 3, "oncePerScene": true, "priority": "ambience" },
+    "amb.1_4.wind": { "text": "[Wind across the yards]", "seconds": 3, "oncePerScene": true, "priority": "ambience" },
+    "sfx.1_4.pot": { "text": "[A pot lid rattles]", "seconds": 2, "oncePerScene": true, "priority": "info" },
+    "sfx.1_4.patter": { "text": "[Small feet patter across the boards]", "seconds": 2.5, "priority": "info" },
+    "sfx.1_4.clap": { "text": "[June claps]", "seconds": 2, "priority": "info" },
+    "sfx.1_4.giggle": { "text": "[June giggles]", "seconds": 2, "priority": "info" },
+    "sfx.1_4.june_screen": { "text": "[June's screen hisses louder as you get close]", "seconds": 4, "oncePerScene": true, "priority": "info" },
+    "sfx.1_4.plates": { "text": "[Plates clink]", "seconds": 2, "priority": "info" },
+    "sfx.1_4.fridge": { "text": "[The fridge door unsticks]", "seconds": 2, "priority": "info" },
+    "sfx.1_4.door": { "text": "[The back door opens]", "seconds": 2, "priority": "info" }
   }
 }

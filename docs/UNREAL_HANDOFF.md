@@ -168,6 +168,17 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
   UserInterface2D, sRGB on. Material: BaseColor = texture x vertex colour.
 - **Static props:** `SM_`, pivot at the base centre, `UCX_` collision matching the visible mesh
   (never an invisible wall).
+- **Peter's home (1.4, again in 2.1):** the `SM_PH_*` kit from `art/props/build_peter_home.py`
+  (`art/export/unreal/props/SM_PH_*.fbx`, atlases `T_PeterHome_D` / `T_PeterHomeProps_D`, 256 px).
+  The level pieces (`SM_PH_Shell`, `_Kitchen`, `_Yard`, `_City`, `_KidsCorner`) are in room space:
+  place each at the level origin (room frame in `src/scenes/peterHome.ts`). The furniture and doors
+  have base-centre pivots; their placements (game frame, metres, yaw in degrees) are `load()` in
+  `peterHome.ts`. `emit_` parts (windows, TV, lamp shades, back-door pane) are emissive slots;
+  `SOCKET_Light` marks a shade's bulb. The scene's baked fill (`EMITTERS`, `prelight`) is a lightmap
+  in Unreal; its four point lights are real (`LIGHTS`, and the back-step rig in `stepSetup`). The
+  people's head turns toward Leah and the back-step sitting pose are additive bone offsets in the
+  demo (Control Rig / Look At, a sit animation); lip flap is the `jaw` bone between a line's start
+  and end.
 - **Test room:** `src/scenes/testRoom.ts` and the `test_*` data rows are a systems test bed, not
   game content; its runtime-built props are not carried over.
 - The demo's prelit vertex attribute `_ps1baked` (the suited figure's screen glow and rim) is

@@ -1,3 +1,4 @@
 Name,Scene,Spawn,Location,Yaw,CapsuleLocation,CapsuleHalfHeightCm,CapsuleRadiusCm
 test_room__default,test_room,default,"(X=-300,Y=0,Z=0)",0,"(X=-300,Y=0,Z=87.5)",87.5,30
 test_room__corridor,test_room,corridor,"(X=960,Y=0,Z=0)",180,"(X=960,Y=0,Z=87.5)",87.5,30
+1_4__default,1_4,default,"(X=-250,Y=262,Z=0)",-38,"(X=-250,Y=262,Z=87.5)",87.5,30

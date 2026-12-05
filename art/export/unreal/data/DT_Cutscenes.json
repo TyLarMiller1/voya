@@ -7,5 +7,31 @@
     "Actors": [
       "leah"
     ]
+  },
+  {
+    "Name": "1_4_opening",
+    "Duration": 11,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": [
+      "leah"
+    ]
+  },
+  {
+    "Name": "1_4_fridge",
+    "Duration": 6.2,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": []
+  },
+  {
+    "Name": "1_4_back_step",
+    "Duration": 44,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": [
+      "leah",
+      "peter"
+    ]
   }
 ]

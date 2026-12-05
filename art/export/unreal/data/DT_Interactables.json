@@ -30,5 +30,181 @@
     "Sound": "sfx.door.locked",
     "Condition": "",
     "Actions": "[]"
+  },
+  {
+    "Name": "1_4__1_4_june",
+    "Scene": "1_4",
+    "Id": "1_4_june",
+    "Location": {
+      "X": -55,
+      "Y": -155,
+      "Z": 85
+    },
+    "RadiusCm": 45,
+    "Prompt": "Talk",
+    "Examine": "",
+    "Sound": "",
+    "Condition": "{\"not\":{\"flag\":\"1_4_june_hi\"}}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_june_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_june_star\"}]"
+  },
+  {
+    "Name": "1_4__1_4_milo",
+    "Scene": "1_4",
+    "Id": "1_4_milo",
+    "Location": {
+      "X": 120,
+      "Y": -255,
+      "Z": 100
+    },
+    "RadiusCm": 45,
+    "Prompt": "Talk",
+    "Examine": "",
+    "Sound": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_4_june_hi\"},{\"not\":{\"flag\":\"1_4_milo_hi\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_milo_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_milo_straps\"}]"
+  },
+  {
+    "Name": "1_4__1_4_dana",
+    "Scene": "1_4",
+    "Id": "1_4_dana",
+    "Location": {
+      "X": 200,
+      "Y": 342,
+      "Z": 135
+    },
+    "RadiusCm": 45,
+    "Prompt": "Talk",
+    "Examine": "",
+    "Sound": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_4_milo_hi\"},{\"not\":{\"flag\":\"1_4_dana_hi\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_dana_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_dana_free\"}]"
+  },
+  {
+    "Name": "1_4__1_4_peter",
+    "Scene": "1_4",
+    "Id": "1_4_peter",
+    "Location": {
+      "X": -60,
+      "Y": 275,
+      "Z": 145
+    },
+    "RadiusCm": 45,
+    "Prompt": "Talk",
+    "Examine": "",
+    "Sound": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_4_dana_hi\"},{\"not\":{\"flag\":\"1_4_peter_hi\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_peter_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_peter_free\"}]"
+  },
+  {
+    "Name": "1_4__1_4_star_a",
+    "Scene": "1_4",
+    "Id": "1_4_star_a",
+    "Location": {
+      "X": 253,
+      "Y": -262,
+      "Z": 33
+    },
+    "RadiusCm": 12,
+    "Prompt": "Found it",
+    "Examine": "",
+    "Sound": "",
+    "Condition": "{\"flag\":\"1_4_game\",\"equals\":2}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.star_found\"}]"
+  },
+  {
+    "Name": "1_4__1_4_star_b",
+    "Scene": "1_4",
+    "Id": "1_4_star_b",
+    "Location": {
+      "X": -170,
+      "Y": 375,
+      "Z": 62
+    },
+    "RadiusCm": 12,
+    "Prompt": "Found it",
+    "Examine": "",
+    "Sound": "",
+    "Condition": "{\"flag\":\"1_4_game\",\"equals\":4}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.star_found\"}]"
+  },
+  {
+    "Name": "1_4__1_4_plates",
+    "Scene": "1_4",
+    "Id": "1_4_plates",
+    "Location": {
+      "X": 260,
+      "Y": 155,
+      "Z": 97
+    },
+    "RadiusCm": 20,
+    "Prompt": "Take the plates",
+    "Examine": "",
+    "Sound": "sfx.1_4.plates",
+    "Condition": "{\"all\":[{\"flag\":\"1_4_game\",\"equals\":5},{\"not\":{\"flag\":\"1_4_plates_held\"}},{\"not\":{\"flag\":\"1_4_plates_set\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_plates_held\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_4.carry\"}]"
+  },
+  {
+    "Name": "1_4__1_4_table_plates",
+    "Scene": "1_4",
+    "Id": "1_4_table_plates",
+    "Location": {
+      "X": -35,
+      "Y": 155,
+      "Z": 80
+    },
+    "RadiusCm": 60,
+    "Prompt": "Set the plates",
+    "Examine": "",
+    "Sound": "sfx.1_4.plates",
+    "Condition": "{\"all\":[{\"flag\":\"1_4_plates_held\"},{\"not\":{\"flag\":\"1_4_plates_set\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_plates_set\",\"value\":true},{\"do\":\"flag\",\"key\":\"1_4_plates_held\",\"value\":false},{\"do\":\"emit\",\"event\":\"1_4.carry\"}]"
+  },
+  {
+    "Name": "1_4__1_4_fridge",
+    "Scene": "1_4",
+    "Id": "1_4_fridge",
+    "Location": {
+      "X": 150,
+      "Y": 318,
+      "Z": 100
+    },
+    "RadiusCm": 30,
+    "Prompt": "Open the fridge",
+    "Examine": "",
+    "Sound": "sfx.1_4.fridge",
+    "Condition": "{\"all\":[{\"flag\":\"1_4_plates_set\"},{\"not\":{\"flag\":\"1_4_squash_held\"}},{\"not\":{\"flag\":\"1_4_squash_set\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":true},{\"do\":\"cutscene\",\"id\":\"1_4_fridge\"}]"
+  },
+  {
+    "Name": "1_4__1_4_table_squash",
+    "Scene": "1_4",
+    "Id": "1_4_table_squash",
+    "Location": {
+      "X": -35,
+      "Y": 155,
+      "Z": 80
+    },
+    "RadiusCm": 60,
+    "Prompt": "Put the squash down",
+    "Examine": "",
+    "Sound": "sfx.1_4.plates",
+    "Condition": "{\"all\":[{\"flag\":\"1_4_squash_held\"},{\"not\":{\"flag\":\"1_4_squash_set\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_set\",\"value\":true},{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":false},{\"do\":\"emit\",\"event\":\"1_4.carry\"},{\"do\":\"objective\",\"id\":\"1_4_find_peter\"}]"
+  },
+  {
+    "Name": "1_4__1_4_back_door",
+    "Scene": "1_4",
+    "Id": "1_4_back_door",
+    "Location": {
+      "X": 305,
+      "Y": 27.5,
+      "Z": 115
+    },
+    "RadiusCm": 45,
+    "Prompt": "Step outside",
+    "Examine": "",
+    "Sound": "sfx.1_4.door",
+    "Condition": "{\"flag\":\"1_4_squash_set\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.back_step\"}]"
   }
 ]

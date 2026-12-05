@@ -1,0 +1,946 @@
+import * as THREE from 'three';
+import { BaseScene } from '../core/BaseScene';
+import type { GameContext } from '../core/Game';
+import type { Vec3Tuple } from '../core/types';
+import type { AudioHandle } from '../audio/AudioSystem';
+import type { BoxCollider } from '../core/Collision';
+import { createPS1Material } from '../rendering/ps1Material';
+import { createGlowMaterial } from '../assets/placeholderModels';
+import { findIdleClip, lipFlap, talk } from '../assets/modelAnimation';
+
+/**
+ * Scene 1.4 "Sunday Dinner": Peter's home, day (script.md 1.4; returns in 2.1).
+ *
+ * The set is the SM_PH_ kit (art/props/build_peter_home.py): level pieces in room
+ * space placed at the origin, props by placeProp (static, batched per atlas, prelit
+ * here by EMITTERS) or addModel (things that move: doors, plates, the jug, the star).
+ * Room frame (three.js, metres): floor y 0, ceiling 2.5; west wall x -3.8, east 3.8,
+ * back (north) wall z -3.0 with the back door and the kitchen window, front wall z 3.2
+ * with the front door. The back step and the yard lie north of the back door, 0.34 m
+ * below the floor.
+ *
+ * Flow (all lines, objectives and interactables in src/data; this file stages them):
+ *  1. `1_4_opening` (cutscenes.json): the house, loud and warm; glide into Leah's eyes
+ *     at the front door.
+ *  2. Talk to June, Milo, Dana, Peter in script order (interactables gated by flags;
+ *     each runs its sequence). Each turns to face Leah while she is near and talks
+ *     with a lip flap (modelAnimation.talk) between dialogue:line and lineEnd.
+ *  3. Hide-and-seek with June (flag `1_4_game`: 1 count, 2 seek, 3 count, 4 seek, 5
+ *     done). Leah turns her back on June to count (small feet patter off and back);
+ *     June's star is then stuck somewhere, and June's suit screen and its hiss get
+ *     louder the closer Leah is to it (the game is the suit's own rule, played warm).
+ *     The second count is the scare: with Leah's back turned June says, quietly and to
+ *     no one, "The tall man waves at me sometimes." The house goes quiet for a beat;
+ *     nobody reacts; the din comes back.
+ *  4. Help Dana: plates from the counter to the table, then the squash from the fridge:
+ *     opening the fridge plays `1_4_fridge`, a push-in on the door: Peter's HALCYON
+ *     DEPOT 9 badge on its lanyard, the night rota (flag `1_4_badge_seen`, a clue for
+ *     Act 2). Meanwhile Peter steps out the back.
+ *  5. The back door: fade, `1_4_back_step` ("Later."): Peter and Leah sit on the back
+ *     step, their talk word for word, DANA (O.S.) "I heard that!", a crane off over the
+ *     yards, fade. Then the next scene in scenes.json order.
+ *
+ * Unreal: the kit's FBX + this placement list make the level; EMITTERS are baked
+ * vertex light (lightmap); the four lights are the real ones; the people's head
+ * turns and the sitting pose are additive bone offsets (Control Rig / a sit anim).
+ */
+
+type V3 = Vec3Tuple;
+
+const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+interface Emitter {
+  p: V3;
+  radius: number;
+  col: V3;
+  wrap: number;
+  dir?: V3;
+  pow?: number;
+}
+
+/** Fake light baked into the placed props' vertices (BaseScene.prelight). */
+const EMITTERS: Emitter[] = [
+  // daylight through the living-room window (west): a cool grey wash over the sofa side
+  { p: [-3.55, 1.5, -0.4], radius: 5.2, col: [0.3, 0.34, 0.38], wrap: 0.35, dir: [1, 0, 0], pow: 1.4 },
+  // through the kitchen window over the sink (north)
+  { p: [2.0, 1.55, -2.85], radius: 3.6, col: [0.28, 0.31, 0.34], wrap: 0.3, dir: [0, 0, 1], pow: 1.4 },
+  // the front window's net curtain (south): dimmer, the street side
+  { p: [-2.05, 1.45, 3.05], radius: 3.4, col: [0.2, 0.22, 0.25], wrap: 0.3, dir: [0, 0, -1], pow: 1.5 },
+  // the drum shade over the table: a warm pool on the cloth, the chairs, the floor
+  { p: [1.55, 1.85, 0.35], radius: 3.3, col: [0.62, 0.38, 0.17], wrap: 0.2, pow: 1.5 },
+  // ...and its up-light on the ceiling through the open top
+  { p: [1.55, 1.95, 0.35], radius: 1.3, col: [0.6, 0.36, 0.14], wrap: 0, dir: [0, 1, 0], pow: 1.4 },
+  // the standard lamp by the sofa
+  { p: [-3.4, 1.45, 0.78], radius: 2.8, col: [0.66, 0.38, 0.15], wrap: 0.25, pow: 1.5 },
+  // the kitchen shade
+  { p: [2.55, 1.95, -1.85], radius: 3.0, col: [0.5, 0.33, 0.16], wrap: 0.2, pow: 1.5 },
+  // the TV's teal spill on the rug, the cabinet and the wall round it
+  { p: [-2.47, 0.82, -2.35], radius: 2.4, col: [0.1, 0.3, 0.28], wrap: 0.3, dir: [0, 0, 1], pow: 1.3 },
+];
+
+/** The scene's four real lights, interior and back-step settings. */
+const LIGHTS = {
+  window: { pos: [-3.1, 1.75, -0.4] as V3, color: '#a6b2ba', power: 9, reach: 6.5 },
+  table: { pos: [1.55, 1.7, 0.35] as V3, color: '#ffb072', power: 8, reach: 4.6 },
+  kitchen: { pos: [2.9, 1.85, -1.75] as V3, color: '#ffc488', power: 6, reach: 4 },
+  lamp: { pos: [-3.3, 1.42, 0.78] as V3, color: '#ff9a54', power: 5, reach: 3.6 },
+};
+
+const PEOPLE = {
+  june: { id: 'model.june', pos: [-1.55, 0, 0.55] as V3, face: [-2.4, -2.6] as [number, number], turn: 1, seed: 0.0 },
+  milo: { id: 'model.milo', pos: [-2.55, 0, -1.2] as V3, face: [-2.4, -2.6] as [number, number], turn: 0.85, seed: 1.7 },
+  dana: { id: 'model.dana', pos: [3.42, 0, -2.0] as V3, face: [3.45, -3.0] as [number, number], turn: 0.5, seed: 3.1 },
+  peter: { id: 'model.peter', pos: [2.75, 0, 0.6] as V3, face: [1.5, 0.4] as [number, number], turn: 1, seed: 4.6 },
+} as const;
+type PersonId = keyof typeof PEOPLE;
+
+/**
+ * The house's beds (linear gains). Mixed to CLAUDE.md's loudness table: the house at the dining
+ * table / kitchen measures about S -29..-30 LUFS (room bed row), June's line I -16.8 over it.
+ */
+const BED = { kitchen: 0.07, simmer: 0.06, kids: 0.42, tv: 0.045, street: 0.055, fridge: 0.035 };
+
+/** Where June sticks her star, round 1 (on the TV cabinet's door) and round 2 (the hall door). */
+const STAR_SPOTS: { pos: V3; rotY: number }[] = [
+  { pos: [-2.62, 0.285, -2.535], rotY: 0 },
+  { pos: [3.76, 0.575, 1.7], rotY: -90 },
+];
+/** Seconds of counting with her back to June per round. */
+const COUNT_SECONDS = [3.2, 7.4];
+/** The table's five places (plates) and the jug's spot. */
+const TABLE: V3 = [1.55, 0, 0.35];
+const PLACES: [number, number][] = [[-0.5, 0.3], [0.0, 0.3], [0.5, 0.3], [-0.5, -0.3], [0.5, -0.3]];
+
+interface Person {
+  key: PersonId;
+  obj: THREE.Object3D;
+  head: THREE.Object3D | null;
+  neck: THREE.Object3D | null;
+  spine: THREE.Object3D | null;
+  baseYaw: number;
+  yaw: number;
+  /** 0..1 how far the body turns to Leah when she is talking with them. */
+  turn: number;
+  seed: number;
+  headYaw: number;
+  headPitch: number;
+  talking: boolean;
+  talkT: number;
+  /** Where they look: Leah (null) or a fixed point. */
+  look: THREE.Vector3 | null;
+  attention: number;
+  sit: boolean;
+  baseY: number;
+  /** Bones this file turns that the idle clip does not key: put back to rest each frame before turning them. */
+  free: { bone: THREE.Object3D; rest: THREE.Quaternion }[];
+  /** The sitting pose (local quaternions, computed once by sitOnStep) and the spine for Peter's nudge. */
+  sitPose: { bone: THREE.Object3D; q: THREE.Quaternion }[];
+  spine01: THREE.Object3D | null;
+}
+
+/** The bones the sitting pose sets, parents before children. */
+const SIT_BONES = ['spine_01', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r'];
+/** Radians about the body's own left-right axis (+ tips forward / up as named in sitOnStep). */
+const SIT_ANGLES: Record<string, number> = {
+  spine_01: 0.16, thigh_l: -1.68, thigh_r: -1.62, calf_l: 1.42, calf_r: 1.5,
+  upperarm_l: -0.5, upperarm_r: -0.55, lowerarm_l: -0.65, lowerarm_r: -0.6,
+};
+/** Where the pelvis rests on the top step (y 0 is its tread). */
+const SIT_PELVIS_Y = 0.15;
+
+const _v = new THREE.Vector3();
+const _v2 = new THREE.Vector3();
+const _axis = new THREE.Vector3();
+const _q = new THREE.Quaternion();
+const _qw = new THREE.Quaternion();
+const _eye = new THREE.Vector3();
+const _fwd = new THREE.Vector3();
+const _up = new THREE.Vector3(0, 1, 0);
+
+/** Rotate a bone by `angle` about a WORLD axis, on top of what the mixer set (allocation-free). */
+function rotateBoneWorld(bone: THREE.Object3D, axisWorld: THREE.Vector3, angle: number): void {
+  if (!angle) return;
+  bone.getWorldQuaternion(_qw);
+  _axis.copy(axisWorld).applyQuaternion(_qw.invert()).normalize();
+  bone.quaternion.multiply(_q.setFromAxisAngle(_axis, angle));
+  bone.updateMatrixWorld(true);
+}
+
+export default class PeterHome extends BaseScene {
+  readonly assets = [
+    'model.peterhome.shell', 'model.peterhome.kitchen', 'model.peterhome.yard', 'model.peterhome.city', 'model.peterhome.kids_corner',
+    'model.peterhome.rug', 'model.peterhome.fridge', 'model.peterhome.badge', 'model.peterhome.dining_table', 'model.peterhome.dining_chair',
+    'model.peterhome.sofa', 'model.peterhome.armchair', 'model.peterhome.tv_cabinet', 'model.peterhome.coat_rack', 'model.peterhome.pendant_shade',
+    'model.peterhome.floor_lamp', 'model.peterhome.window', 'model.peterhome.door_front', 'model.peterhome.door_back', 'model.peterhome.door_inner',
+    'model.peterhome.plate_stack', 'model.peterhome.plate', 'model.peterhome.squash_jug', 'model.peterhome.star',
+    'model.peter', 'model.dana', 'model.milo', 'model.june', 'model.leah',
+    'amb.1_4.kitchen', 'amb.1_4.simmer', 'amb.1_4.kids', 'amb.1_4.tv', 'amb.1_4.street', 'amb.1_4.fridge_hum', 'amb.1_4.wind',
+    'sfx.1_4.pot', 'sfx.1_4.patter', 'sfx.1_4.clap', 'sfx.1_4.giggle', 'sfx.1_4.june_screen', 'sfx.1_4.plates', 'sfx.1_4.fridge', 'sfx.1_4.door',
+    'sfx.siren.distant', 'sfx.voice.murmur', 'sfx.footstep.wood', 'sfx.footstep.concrete',
+  ];
+
+  private ownMaterials: THREE.Material[] = [];
+  private people = new Map<PersonId, Person>();
+  private peopleList: Person[] = [];
+  private leahBody: Person | null = null;
+  private speaker: Person | null = null;
+  private lights: Record<keyof typeof LIGHTS, THREE.PointLight> = {} as Record<keyof typeof LIGHTS, THREE.PointLight>;
+  private tvMat!: THREE.MeshLambertMaterial;
+  private skyMat!: THREE.MeshLambertMaterial;
+  private bulbMat!: THREE.MeshLambertMaterial;
+  private shadeMat!: THREE.MeshLambertMaterial;
+  private steamMat!: THREE.MeshLambertMaterial;
+  private steam: { mesh: THREE.Mesh; phase: number }[] = [];
+  private readonly potTop = new THREE.Vector3(3.34, 1.16, -2.82);
+  private backDoor!: THREE.Group;
+  private plateStack!: THREE.Object3D;
+  private plates: THREE.Object3D[] = [];
+  private jug!: THREE.Object3D;
+  private star!: THREE.Object3D;
+  private juneScreens: THREE.MeshLambertMaterial[] = [];
+  private juneScreenBase: number[] = [];
+  private offs: (() => void)[] = [];
+  private loops: AudioHandle[] = [];
+  private kitchenLoop: AudioHandle | null = null;
+  private kidsLoop: AudioHandle | null = null;
+  private tvLoop: AudioHandle | null = null;
+  private screenHiss: AudioHandle | null = null;
+  private wind: AudioHandle | null = null;
+  private siren: AudioHandle | null = null;
+  private t = 0;
+  private opened = false;
+  private outside = false;
+  /** 0..1 the house's din (1 = normal; the tall-man beat pulls it down). */
+  private din = 1;
+  private dinTarget = 1;
+  private countT = 0;
+  private patterNext = 0;
+  private patterLeft = 0;
+  private tallSaid = false;
+  private hushUntil = -1;
+  private potNext = 6;
+  private sirenNext = 0;
+  private nudgeAt = -10;
+  private hopAt = -10;
+  private screenCaptioned = false;
+  private peterBox: BoxCollider | null = null;
+
+  constructor(ctx: GameContext) {
+    super('1_4', ctx);
+  }
+
+  // =====================================================================
+  // Build
+  // =====================================================================
+
+  async load(ctx: GameContext): Promise<void> {
+    const own = <T extends THREE.Material>(m: T): T => {
+      this.ownMaterials.push(m);
+      return m;
+    };
+    this.skyMat = own(createPS1Material({ color: '#000000', emissive: '#b8c0c4' }));
+    this.bulbMat = own(createPS1Material({ color: '#000000', emissive: '#ffd8a0', noSnap: true }));
+    this.shadeMat = own(createPS1Material({ color: '#000000', emissive: '#f0b070', noSnap: true }));
+    this.tvMat = own(createPS1Material({ color: '#000000', emissive: '#ffffff' }));
+
+    // ---- level kit (room space) ----
+    for (const id of ['shell', 'kitchen', 'yard', 'city', 'kids_corner']) this.placeProp(`model.peterhome.${id}`, [0, 0, 0]);
+    // ---- the living room ----
+    this.placeProp('model.peterhome.rug', [-2.3, 0, -0.95], { collide: false });
+    this.placeProp('model.peterhome.tv_cabinet', [-2.4, 0, -2.76], { emitMaterial: this.tvMat });
+    this.placeProp('model.peterhome.sofa', [-2.3, 0, 1.08], { rotY: 180 });
+    this.placeProp('model.peterhome.armchair', [-0.55, 0, -0.55], { rotY: 125 });
+    this.placeProp('model.peterhome.floor_lamp', [-3.42, 0, 0.78], { emitMaterial: this.shadeMat });
+    this.placeProp('model.peterhome.window', [-3.8, 0.9, -0.4], { rotY: 90, scale: [1.636, 1, 1], emitMaterial: this.skyMat, collide: false });
+    this.placeProp('model.peterhome.window', [-2.05, 0.9, 3.2], { rotY: 180, scale: [1.364, 1, 1], emitMaterial: this.skyMat, collide: false });
+    this.placeProp('model.peterhome.window', [2.0, 1.0, -3.0], { scale: [1, 0.917, 1], emitMaterial: this.skyMat, collide: false });
+    // ---- dining ----
+    this.placeProp('model.peterhome.dining_table', TABLE);
+    for (const [x, z, r] of [[1.05, -0.15, 0], [1.6, -0.17, 4], [2.1, -0.14, -3], [1.05, 0.88, 186], [2.15, 1.02, 160]] as const)
+      this.placeProp('model.peterhome.dining_chair', [x, 0, z], { rotY: r });
+    // ---- kitchen ----
+    this.placeProp('model.peterhome.fridge', [3.49, 0, -1.5], { rotY: -90 });
+    this.placeProp('model.peterhome.badge', [3.174, 0.99, -1.43], { rotY: -90, collide: false });
+    // ---- hall ----
+    this.placeProp('model.peterhome.coat_rack', [3.8, 0, 2.45], { rotY: -90 });
+    // ---- lights' fixtures ----
+    const table = this.placeProp('model.peterhome.pendant_shade', [TABLE[0], 2.5, TABLE[2]], { emitMaterial: this.bulbMat, collide: false });
+    const kit = this.placeProp('model.peterhome.pendant_shade', [2.55, 2.5, -1.85], { emitMaterial: this.bulbMat, collide: false });
+    void table;
+    void kit;
+
+    // ---- things that move ----
+    this.addModel('model.peterhome.door_front', [2.625, 0, 3.26], 180, { collide: true });
+    this.addModel('model.peterhome.door_inner', [3.86, 0, 1.425], -90, { collide: true });
+    this.backDoor = new THREE.Group();
+    this.backDoor.position.set(-0.15, 0, -3.06); // the hinge, on the west jamb
+    const bd = ctx.assets.getModel('model.peterhome.door_back');
+    bd.position.set(0.425, 0, 0);
+    this.backDoor.add(bd);
+    this.scene.add(this.backDoor);
+    this.collision.addBox({ min: new THREE.Vector3(-0.15, 0, -3.1), max: new THREE.Vector3(0.7, 2.02, -3.02), name: 'door_back' });
+    this.dressModel(bd);
+    this.plateStack = this.addModel('model.peterhome.plate_stack', [1.55, 0.9, -2.6], 0);
+    for (const [x, z] of PLACES) {
+      const p = this.addModel('model.peterhome.plate', [TABLE[0] + x, 0.742, TABLE[2] + z - 0.02 * Math.sign(z)], 0);
+      p.visible = false;
+      this.plates.push(p);
+    }
+    this.jug = this.addModel('model.peterhome.squash_jug', [TABLE[0] - 0.1, 0.742, TABLE[2] + 0.02], 0);
+    this.jug.visible = false;
+    this.star = this.addModel('model.peterhome.star', STAR_SPOTS[0].pos, STAR_SPOTS[0].rotY);
+    this.star.visible = false;
+    for (const o of [this.plateStack, ...this.plates, this.jug, this.star]) this.dressModel(o);
+
+    this.buildPeople(ctx);
+    this.buildLights();
+    this.buildSteam();
+    this.flushProps();
+  }
+
+  /** Doors and hand props: hide collision helpers, light their emit parts. */
+  private dressModel(root: THREE.Object3D): void {
+    root.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      if (m.name.startsWith('UCX_')) m.visible = false;
+      else if (m.name.startsWith('emit_')) {
+        const src = m.material as THREE.MeshLambertMaterial;
+        if (src.map && !this.skyMat.emissiveMap) this.skyMat.emissiveMap = src.map;
+        m.material = this.skyMat;
+      }
+    });
+  }
+
+  private buildPeople(ctx: GameContext): void {
+    for (const key of Object.keys(PEOPLE) as PersonId[]) {
+      const d = PEOPLE[key];
+      const obj = this.addModel(d.id, d.pos, 0);
+      const yaw = Math.atan2(d.face[0] - d.pos[0], d.face[1] - d.pos[2]);
+      obj.rotation.y = yaw;
+      const p = this.makePerson(key, obj, yaw, d.turn, d.seed);
+      this.people.set(key, p);
+      this.peopleList.push(p);
+      this.playIdle(obj, undefined, d.seed * 1.3);
+      // a person is solid: a box round their feet and body, matching the model
+      const r = key === 'june' ? 0.17 : key === 'milo' ? 0.19 : 0.23;
+      const h = key === 'june' ? 1.08 : key === 'milo' ? 1.28 : 1.7;
+      const box = this.collision.addBox({ min: new THREE.Vector3(d.pos[0] - r, 0, d.pos[2] - r), max: new THREE.Vector3(d.pos[0] + r, h, d.pos[2] + r), name: `person_${key}` });
+      if (key === 'peter') this.peterBox = box;
+    }
+    // Peter at home: suit off (it hangs by the door), his badge is on the fridge
+    const peter = this.people.get('peter')!.obj;
+    peter.traverse((o) => {
+      if (o.name === 'suit' || o.name === 'badge' || o.name === 'screen_front' || o.name === 'screen_back') o.visible = false;
+    });
+    // June's dimmed screens: the game turns them up; remember where they rest
+    this.people.get('june')!.obj.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) {
+        const mat = m.material as THREE.MeshLambertMaterial;
+        this.juneScreens.push(mat);
+        this.juneScreenBase.push(mat.emissiveIntensity);
+      }
+    });
+    // Leah's body for the third-person shots
+    const leah = this.addModel('model.leah', [0, 0, 0], 0);
+    leah.visible = false;
+    this.playIdle(leah);
+    this.leahBody = this.makePerson('peter', leah, 0, 0, 2.2);
+  }
+
+  private makePerson(key: PersonId, obj: THREE.Object3D, yaw: number, turn: number, seed: number): Person {
+    const clip = findIdleClip(obj);
+    const keyed = new Set<string>();
+    if (clip) for (const tr of clip.tracks) if (tr.name.endsWith('.quaternion')) keyed.add(tr.name.slice(0, -11));
+    const free: Person['free'] = [];
+    for (const n of ['neck_01', 'head', ...SIT_BONES]) {
+      const b = obj.getObjectByName(n);
+      if (b && !keyed.has(n)) free.push({ bone: b, rest: b.quaternion.clone() });
+    }
+    return {
+      key, obj, yaw, baseYaw: yaw, turn, seed,
+      head: obj.getObjectByName('head') ?? null,
+      neck: obj.getObjectByName('neck_01') ?? null,
+      spine: obj.getObjectByName('spine_02') ?? null,
+      headYaw: 0, headPitch: 0, talking: false, talkT: 0, look: null, attention: 0, sit: false, baseY: obj.position.y,
+      free, sitPose: [], spine01: obj.getObjectByName('spine_01') ?? null,
+    };
+  }
+
+  private buildLights(): void {
+    for (const k of Object.keys(LIGHTS) as (keyof typeof LIGHTS)[]) {
+      const L = LIGHTS[k];
+      this.lights[k] = this.addPointLight(L.pos, L.color, L.power, L.reach);
+    }
+  }
+
+  /** Steam off the stew pot: a few dithered glow cards rising and thinning out. */
+  private buildSteam(): void {
+    this.steamMat = createGlowMaterial('#d8d2c8', 0.16, false);
+    this.ownMaterials.push(this.steamMat);
+    const g = new THREE.PlaneGeometry(0.28, 0.36);
+    for (let i = 0; i < 4; i++) {
+      const m = new THREE.Mesh(i === 0 ? g : g, this.steamMat);
+      if (i > 0) m.userData.shared = true; // one geometry, disposed once through mesh 0
+      m.renderOrder = 2;
+      this.scene.add(m);
+      this.steam.push({ mesh: m, phase: i / 4 });
+    }
+  }
+
+  protected override prelight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+    if (z < -3.2 || x < -3.95 || x > 3.95) {
+      // outdoors: an overcast sky over the yard and the city, the warm spill from the door
+      const sky = 0.3 + 0.22 * clamp01(ny) + 0.06 * clamp01(-nz);
+      out.set(0.42 * sky, 0.45 * sky, 0.48 * sky);
+      const dx = 0.28 - x;
+      const dy = 1.0 - y;
+      const dz = -3.3 - z;
+      const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (d < 2.2) {
+        const w = Math.pow(1 - d / 2.2, 1.6) * clamp01(((dx * nx + dy * ny + dz * nz) / (d || 1) + 0.3) / 1.3);
+        out.x += 0.42 * w;
+        out.y += 0.26 * w;
+        out.z += 0.12 * w;
+      }
+      return out;
+    }
+    // indoors: a faint warm bounce everywhere (nothing goes dead), more up high
+    const hi = clamp01(y / 2.5);
+    out.set(0.03 + 0.02 * hi, 0.025 + 0.014 * hi, 0.02 + 0.01 * hi);
+    for (const E of EMITTERS) {
+      const dx = E.p[0] - x;
+      const dy = E.p[1] - y;
+      const dz = E.p[2] - z;
+      const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (d >= E.radius) continue;
+      const inv = d < 1e-3 ? 0 : 1 / d;
+      const lam = d < 1e-3 ? 1 : (dx * nx + dy * ny + dz * nz) * inv;
+      const facing = Math.max(0, (lam + E.wrap) / (1 + E.wrap));
+      if (facing <= 0) continue;
+      let front = 1;
+      if (E.dir) front = clamp01((-(dx * E.dir[0] + dy * E.dir[1] + dz * E.dir[2]) * inv + 0.15) / 0.5);
+      const w = Math.pow(1 - d / E.radius, E.pow ?? 2) * facing * front;
+      out.x += E.col[0] * w * 0.7;
+      out.y += E.col[1] * w * 0.7;
+      out.z += E.col[2] * w * 0.7;
+    }
+    return out;
+  }
+
+  // =====================================================================
+  // Runtime
+  // =====================================================================
+
+  enter(ctx: GameContext, spawnId?: string): void {
+    super.enter(ctx, spawnId);
+    // start black: the opening cutscene fades in itself
+    ctx.fade.cut(1);
+    this.opened = false;
+    this.outside = false;
+    this.din = this.dinTarget = 1;
+    this.tallSaid = false;
+    this.hushUntil = -1;
+    this.countT = 0;
+    this.screenCaptioned = false;
+    ctx.renderer.desaturate = 0.12;
+    ctx.renderer.vignette = 1.1;
+    this.applyFlags();
+
+    const a = ctx.audio;
+    a.setReverb('small');
+    const P = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+    this.kitchenLoop = a.play('amb.1_4.kitchen', { loop: true, volume: BED.kitchen, position: P(3.3, 1.0, -2.75), refDistance: 1.6, noCaption: true, occlusion: true, offset: Math.random() * 5 });
+    const simmer = a.play('amb.1_4.simmer', { loop: true, volume: BED.simmer, position: P(3.34, 1.0, -2.8), refDistance: 1.2, noCaption: true, occlusion: true });
+    this.kidsLoop = a.play('amb.1_4.kids', { loop: true, volume: BED.kids, rate: 1.45, position: P(-2.1, 0.8, -0.6), refDistance: 2.2, noCaption: true, occlusion: true, offset: Math.random() * 4 });
+    this.tvLoop = a.play('amb.1_4.tv', { loop: true, volume: BED.tv, position: P(-2.47, 0.8, -2.5), refDistance: 1.5, noCaption: true, occlusion: true, offset: Math.random() * 6 });
+    const street = a.play('amb.1_4.street', { loop: true, volume: BED.street, position: P(-2.05, 1.4, 3.5), refDistance: 3, noCaption: true });
+    const fridge = a.play('amb.1_4.fridge_hum', { loop: true, volume: BED.fridge, position: P(3.4, 0.4, -1.5), refDistance: 0.8, noCaption: true });
+    this.screenHiss = a.play('sfx.1_4.june_screen', { loop: true, volume: 0, position: P(-1.55, 0.75, 0.55), refDistance: 1, noCaption: true });
+    this.loops = [this.kitchenLoop, simmer, this.kidsLoop, this.tvLoop, street, fridge, this.screenHiss];
+    this.wind = this.siren = null;
+    this.potNext = this.t + 7 + Math.random() * 5;
+
+    // cutscene actors: Leah's body (at her eyes for the opening; sat on the step later), Peter
+    if (this.leahBody) {
+      ctx.cutscenes.registerActor('leah', this.leahBody.obj, {
+        atPlayer: true,
+        poses: { sit: () => this.sitOnStep(this.leahBody!, 0.02, -3.42) },
+      });
+    }
+    const peter = this.people.get('peter')!;
+    ctx.cutscenes.registerActor('peter', peter.obj, { poses: { sit: () => this.sitOnStep(peter, 0.6, -3.44) } });
+
+    this.offs.push(
+      ctx.events.on('dialogue:line', ({ id }) => this.onLine(id, true)),
+      ctx.events.on('dialogue:lineEnd', ({ id }) => this.onLine(id, false)),
+      ctx.events.on('dialogue:sequenceEnd', ({ id, completed }) => {
+        if (completed) this.onSequenceEnd(id);
+      }),
+      ctx.events.on('custom', ({ event }) => this.onEvent(event)),
+    );
+  }
+
+  /** Visible state from the flags (a restore or the end state of a skipped cutscene). */
+  private applyFlags(): void {
+    const f = this.ctx.flags;
+    const held = !!f.get('1_4_plates_held');
+    const set = !!f.get('1_4_plates_set');
+    this.plateStack.visible = !set;
+    for (const p of this.plates) p.visible = set;
+    this.jug.visible = !!f.get('1_4_squash_set') || !!f.get('1_4_squash_held');
+    if (!held && !f.get('1_4_squash_held')) this.resetHeld();
+  }
+
+  private resetHeld(): void {
+    this.plateStack.position.set(1.55, 0.9, -2.6);
+    this.plateStack.rotation.set(0, 0, 0);
+    this.jug.position.set(TABLE[0] - 0.1, 0.742, TABLE[2] + 0.02);
+    this.jug.rotation.set(0, 0, 0);
+  }
+
+  private speakerOf(lineId: string): PersonId | null {
+    const seq = this.ctx.data.dialogue.sequences;
+    for (const k in seq) {
+      const l = seq[k].lines.find((x) => x.id === lineId);
+      if (l) return (l.speaker && l.speaker in PEOPLE ? (l.speaker as PersonId) : null);
+    }
+    return null;
+  }
+
+  private onLine(id: string, on: boolean): void {
+    const who = this.speakerOf(id);
+    if (!who) return;
+    const p = this.people.get(who)!;
+    // Dana's line from the back step is off screen (O.S.): her jaw stays still in the kitchen
+    if (id === '1_4_140_dana') return;
+    p.talking = on;
+    p.talkT = 0;
+    if (!on) talk(p.obj, 0);
+    if (on) this.speaker = p;
+  }
+
+  private onSequenceEnd(id: string): void {
+    const o = this.ctx.objectives;
+    if (id === '1_4_june_star') o.set('1_4_talk_milo');
+    else if (id === '1_4_milo_straps') o.set('1_4_see_dana');
+    else if (id === '1_4_dana_free') o.set('1_4_see_peter');
+    else if (id === '1_4_peter_free') {
+      this.ctx.flags.set('1_4_game', 1);
+      this.countT = 0;
+      o.set('1_4_play_count');
+      this.giggle();
+    }
+  }
+
+  private onEvent(event: string): void {
+    const ctx = this.ctx;
+    switch (event) {
+      case '1_4.opening':
+        this.dinTarget = 1;
+        break;
+      case '1_4.star_found':
+        this.starFound();
+        break;
+      case '1_4.carry':
+        this.applyFlags();
+        if (ctx.flags.get('1_4_plates_held')) ctx.objectives.set('1_4_set_plates');
+        else if (ctx.flags.get('1_4_plates_set') && !ctx.flags.get('1_4_squash_held') && !ctx.flags.get('1_4_squash_set')) ctx.objectives.set('1_4_squash');
+        break;
+      case '1_4.fridge_look': {
+        // while the camera is on the fridge door Peter slips out the back: he waits on the step
+        const p = this.people.get('peter')!;
+        p.obj.position.set(0.55, 0, -3.55);
+        p.obj.rotation.y = p.baseYaw = p.yaw = Math.PI;
+        p.look = null;
+        if (this.peterBox) {
+          this.peterBox.min.set(0.33, 0, -3.77);
+          this.peterBox.max.set(0.77, 1.7, -3.33);
+        }
+        break;
+      }
+      case '1_4.back_step':
+        void this.toBackStep();
+        break;
+      case '1_4.step_setup':
+        this.stepSetup();
+        break;
+      case '1_4.nudge':
+        this.nudgeAt = this.t;
+        break;
+      case '1_4.heard': {
+        const p = this.people.get('peter')!;
+        p.look = _v2.set(0.28, 1.4, -2.6).clone();
+        break;
+      }
+    }
+  }
+
+  private giggle(): void {
+    const j = this.people.get('june')!.obj.position;
+    this.ctx.audio.play('sfx.1_4.giggle', { volume: 0.5, rate: 0.95 + Math.random() * 0.15, position: _v.set(j.x, 0.9, j.z), refDistance: 1.2 });
+  }
+
+  private starFound(): void {
+    const ctx = this.ctx;
+    const g = (ctx.flags.get('1_4_game') as number) ?? 0;
+    this.star.visible = false;
+    ctx.flags.set('1_4_game', g + 1);
+    this.countT = 0;
+    this.hopAt = this.t;
+    const j = this.people.get('june')!;
+    const at = _v.set(j.obj.position.x, 0.8, j.obj.position.z).clone();
+    void (async () => {
+      for (let i = 0; i < 3; i++) {
+        ctx.audio.play('sfx.1_4.clap', { volume: 0.45, position: at, refDistance: 1.2, rate: 0.95 + Math.random() * 0.1, noCaption: i > 0 });
+        if (!(await this.wait(0.24))) return;
+      }
+      this.giggle();
+    })();
+    for (let i = 0; i < this.juneScreens.length; i++) this.juneScreens[i].emissiveIntensity = this.juneScreenBase[i];
+    this.screenHiss?.setVolume(0, 0.4);
+    if (g + 1 === 3) ctx.objectives.set('1_4_play_count');
+    else if (g + 1 >= 5) ctx.objectives.set('1_4_plates');
+  }
+
+  /** The back door: fade out, the time cut, the back step; then the next scene. */
+  private async toBackStep(): Promise<void> {
+    const ctx = this.ctx;
+    await ctx.fade.to(1, 0.9);
+    if (!this.alive) return;
+    const done = await ctx.cutscenes.play('1_4_back_step');
+    if (!done || !this.alive) return;
+    await this.requestScene(ctx.scenes.nextInOrder(this.id) ?? 'end', { fadeOut: 0 });
+  }
+
+  /** "Later.": the back step in the grey late afternoon; the house behind, muffled. */
+  private stepSetup(): void {
+    const ctx = this.ctx;
+    this.outside = true;
+    // light: an overcast sky over the yards, the warm doorway behind them, a low cold fill from the yard
+    const L = this.lights;
+    L.window.position.set(0.8, 5.5, -9.5);
+    L.window.color.set('#a2acb2');
+    L.window.intensity = 40;
+    L.window.distance = 16;
+    L.table.position.set(0.3, 1.55, -2.7);
+    L.table.color.set('#ffb06a');
+    L.table.intensity = 9;
+    L.table.distance = 3.2;
+    L.kitchen.position.set(0.4, 0.9, -5.6);
+    L.kitchen.color.set('#7c868c');
+    L.kitchen.intensity = 6;
+    L.kitchen.distance = 4.5;
+    L.lamp.intensity = 0;
+    const bg = this.scene.background as THREE.Color;
+    bg.set('#8e9497');
+    const fog = this.scene.fog as THREE.Fog;
+    fog.color.set('#8a9094');
+    fog.near = 4;
+    fog.far = 24;
+    this.backDoor.rotation.y = 1.75; // open, swung in against the wall
+    ctx.renderer.desaturate = 0.3;
+    // the kids stay inside, out of the shot
+    for (const k of ['june', 'milo', 'dana'] as PersonId[]) this.people.get(k)!.obj.visible = false;
+    // the house goes behind the wall: everything inside muffled and down
+    this.kitchenLoop?.setOcclusion(1);
+    this.kidsLoop?.setOcclusion(1);
+    this.tvLoop?.setOcclusion(1);
+    this.kidsLoop?.setVolume(BED.kids * 0.4, 1);
+    this.kitchenLoop?.setVolume(BED.kitchen * 0.4, 1);
+    ctx.audio.setReverb('street');
+    this.wind = ctx.audio.play('amb.1_4.wind', { loop: true, volume: 0.1, fadeIn: 2, noCaption: true });
+    this.loops.push(this.wind);
+    ctx.audio.caption('amb.1_4.wind');
+    this.sirenNext = this.t + 6;
+  }
+
+  /**
+   * Sit a person on the back step: placed at (x, z) facing the yard, lowered so the
+   * pelvis rests on the step; updateAnimations bends the legs over the edge every frame.
+   */
+  private sitOnStep(p: Person, x: number, z: number): void {
+    const obj = p.obj;
+    obj.visible = true;
+    obj.position.set(x, 0, z);
+    p.baseYaw = p.yaw = Math.PI;
+    obj.rotation.y = Math.PI;
+    p.sit = true;
+    p.look = null;
+    // work the pose out once, from the standing idle: each bone turned about the body's
+    // left-right axis in the world (thighs forward over the step's edge, shins down to the
+    // lower step, a slump, hands on the knees); kept as local rotations and set each frame
+    for (const f of p.free) f.bone.quaternion.copy(f.rest);
+    obj.updateMatrixWorld(true);
+    _v.set(1, 0, 0).applyQuaternion(obj.getWorldQuaternion(_qw)).normalize();
+    p.sitPose.length = 0;
+    for (const n of SIT_BONES) {
+      const b = obj.getObjectByName(n);
+      if (!b) continue;
+      rotateBoneWorld(b, _v, SIT_ANGLES[n]);
+      p.sitPose.push({ bone: b, q: b.quaternion.clone() });
+    }
+    // lower the body so the pelvis sits on the tread
+    const pelvis = obj.getObjectByName('pelvis');
+    const py = pelvis ? pelvis.getWorldPosition(_v2).y : 0.95;
+    p.baseY = SIT_PELVIS_Y - py;
+    obj.position.y = p.baseY;
+    obj.updateMatrixWorld(true);
+  }
+
+  update(dt: number, ctx: GameContext): void {
+    this.t += dt;
+    if (!this.opened && ctx.state === 'playing') {
+      this.opened = true;
+      void ctx.cutscenes.play('1_4_opening');
+      ctx.audio.caption('amb.1_4.kitchen');
+    }
+    this.updateGame(dt, ctx);
+    this.updateHeld(ctx);
+    this.updateSteam();
+    this.updateAudio(dt, ctx);
+    // the TV's broadcast breathes: a slow brightness drift and a line roll now and then
+    const roll = Math.sin(this.t * 0.37) * 0.5 + 0.5;
+    this.tvMat.emissiveIntensity = 0.62 + 0.1 * roll + (Math.sin(this.t * 31) > 0.97 ? 0.08 : 0);
+    this.skyMat.emissiveIntensity = 0.82;
+    this.bulbMat.emissiveIntensity = 1;
+  }
+
+  private updateGame(dt: number, ctx: GameContext): void {
+    const g = (ctx.flags.get('1_4_game') as number) ?? 0;
+    if (g !== 1 && g !== 3 && g !== 2 && g !== 4) return;
+    const june = this.people.get('june')!;
+    const cam = ctx.player.camera;
+    cam.getWorldPosition(_eye);
+    cam.getWorldDirection(_fwd);
+    if (g === 1 || g === 3) {
+      if (ctx.state !== 'playing') return;
+      _v.set(june.obj.position.x - _eye.x, 0.8 - _eye.y, june.obj.position.z - _eye.z);
+      const d = _v.length();
+      const away = _v.dot(_fwd) / (d || 1) < -0.1 && d < 7;
+      const round = g === 1 ? 0 : 1;
+      if (away) {
+        if (this.countT === 0) {
+          // she's off: small feet across the boards to the hiding place and back
+          this.patterLeft = 9;
+          this.patterNext = this.t + 0.4;
+        }
+        this.countT += dt;
+      }
+      if (this.patterLeft > 0 && this.t >= this.patterNext) {
+        const spot = STAR_SPOTS[round].pos;
+        const k = this.patterLeft > 4 ? (9 - this.patterLeft) / 4 : (this.patterLeft - 1) / 4;
+        const px = june.obj.position.x + (spot[0] - june.obj.position.x) * k;
+        const pz = june.obj.position.z + (spot[2] - june.obj.position.z) * k;
+        ctx.audio.play('sfx.1_4.patter', { volume: 0.5, position: _v2.set(px, 0.05, pz), refDistance: 1.2, rate: 1.1 + Math.random() * 0.25, noCaption: this.patterLeft !== 9 });
+        this.patterLeft--;
+        this.patterNext = this.t + (this.patterLeft === 4 ? 1.3 : 0.17 + Math.random() * 0.05);
+      }
+      // round 2: her back turned, June says it to no one; then the house goes quiet
+      if (round === 1 && this.countT > 2.0 && !this.tallSaid) {
+        this.tallSaid = true;
+        this.dinTarget = 0.45;
+        void ctx.dialogue.play('1_4_june_tall_man').then((ok) => {
+          if (!ok || !this.alive) return;
+          this.hushUntil = this.t + 2.6;
+          this.dinTarget = 0.12;
+        });
+      }
+      const need = COUNT_SECONDS[round];
+      const lineDone = round === 0 || (this.tallSaid && this.hushUntil > 0 && this.t > this.hushUntil);
+      if (this.countT >= need && lineDone) {
+        if (this.hushUntil > 0) this.dinTarget = 1;
+        const s = STAR_SPOTS[round];
+        this.star.position.set(...s.pos);
+        this.star.rotation.y = THREE.MathUtils.degToRad(s.rotY);
+        this.star.visible = true;
+        ctx.flags.set('1_4_game', g + 1);
+        ctx.objectives.set('1_4_play_seek');
+        this.giggle();
+      }
+      return;
+    }
+    // seeking: June's screen (and its hiss) brighten the closer Leah is to the star
+    const s = STAR_SPOTS[g === 2 ? 0 : 1].pos;
+    const dx = s[0] - _eye.x;
+    const dz = s[2] - _eye.z;
+    const k = clamp01(1 - Math.sqrt(dx * dx + dz * dz) / 5.5);
+    const k2 = k * k;
+    for (let i = 0; i < this.juneScreens.length; i++) this.juneScreens[i].emissiveIntensity = this.juneScreenBase[i] * (0.7 + 2.6 * k2);
+    this.screenHiss?.setVolume(0.012 + 0.09 * k2, 0.15);
+    if (!this.screenCaptioned && k > 0.3) {
+      this.screenCaptioned = true;
+      ctx.audio.caption('sfx.1_4.june_screen');
+    }
+  }
+
+  /** What Leah carries: held low in front of her eyes (the plates, the jug). */
+  private updateHeld(ctx: GameContext): void {
+    const f = ctx.flags;
+    const plates = !!f.get('1_4_plates_held');
+    const jug = !!f.get('1_4_squash_held');
+    const obj = plates ? this.plateStack : jug ? this.jug : null;
+    if (!obj) return;
+    const show = ctx.state === 'playing' && ctx.activeCamera === ctx.player.camera;
+    obj.visible = show;
+    if (!show) return;
+    const cam = ctx.player.camera;
+    cam.updateMatrixWorld();
+    obj.position.set(plates ? 0.04 : 0.17, plates ? -0.3 : -0.33, plates ? -0.58 : -0.52).applyMatrix4(cam.matrixWorld);
+    obj.rotation.set(0, ctx.player.yaw, 0);
+  }
+
+  private updateSteam(): void {
+    for (const s of this.steam) {
+      const k = (this.t * 0.32 + s.phase) % 1;
+      s.mesh.position.set(this.potTop.x + Math.sin(k * 5 + s.phase * 9) * 0.05, this.potTop.y + 0.08 + k * 0.6, this.potTop.z + 0.04 + k * 0.08);
+      s.mesh.scale.setScalar(0.6 + k * 0.9);
+      s.mesh.quaternion.copy(this.ctx.activeCamera.quaternion);
+      s.mesh.visible = !this.outside;
+    }
+    this.steamMat.opacity = 0.14;
+  }
+
+  private updateAudio(dt: number, ctx: GameContext): void {
+    // the din eases toward its target (the tall-man hush pulls it right down, then lets go)
+    const rate = this.dinTarget < this.din ? 1.6 : 0.5;
+    this.din += Math.sign(this.dinTarget - this.din) * Math.min(Math.abs(this.dinTarget - this.din), rate * dt);
+    if (!this.outside) {
+      this.kidsLoop?.setVolume(BED.kids * this.din * this.din, 0.1);
+      this.kitchenLoop?.setVolume(BED.kitchen * (0.3 + 0.7 * this.din), 0.1);
+      this.tvLoop?.setVolume(BED.tv * this.din, 0.1);
+    }
+    if (!this.outside && this.din > 0.9 && this.t >= this.potNext && ctx.state === 'playing') {
+      ctx.audio.play('sfx.1_4.pot', { volume: 0.35, position: this.potTop, refDistance: 1.5, rate: 0.9 + Math.random() * 0.25 });
+      this.potNext = this.t + 9 + Math.random() * 10;
+    }
+    if (this.outside && this.t >= this.sirenNext) {
+      this.siren?.stop(0.5);
+      this.siren = ctx.audio.play('sfx.siren.distant', { loop: true, volume: 0, rate: 0.82, noCaption: true });
+      this.loops.push(this.siren);
+      this.siren.setVolume(0.022, 3);
+      ctx.audio.caption('sfx.siren.distant');
+      const s = this.siren;
+      void this.wait(7).then((ok) => {
+        if (ok) s.setVolume(0, 3);
+      });
+      this.sirenNext = this.t + 22;
+    }
+  }
+
+  // =====================================================================
+  // People: turn to Leah, talk, sit
+  // =====================================================================
+
+  override updateAnimations(dt: number): void {
+    super.updateAnimations(dt);
+    const ctx = this.ctx;
+    const cam = ctx.activeCamera === ctx.player.camera ? ctx.player.camera : null;
+    ctx.player.camera.getWorldPosition(_eye);
+    for (const p of this.peopleList) this.animatePerson(p, dt, cam !== null);
+    if (this.leahBody?.sit && this.leahBody.obj.visible) this.animatePerson(this.leahBody, dt, false);
+  }
+
+  private animatePerson(p: Person, dt: number, firstPerson: boolean): void {
+    const obj = p.obj;
+    if (!obj.visible) return;
+    const pos = obj.position;
+    // who they look at: Leah's eyes (in play, when she is near and in front), or their look point
+    let tx = _eye.x;
+    let ty = _eye.y;
+    let tz = _eye.z;
+    if (p.sit && p !== this.leahBody) {
+      // on the step Peter looks out over the yards, or at Leah when he speaks to her
+      const lb = this.leahBody!.obj.position;
+      tx = p.talking || this.t - this.nudgeAt < 3 ? lb.x : pos.x - 0.2;
+      ty = p.talking || this.t - this.nudgeAt < 3 ? 0.75 : 1.0;
+      tz = p.talking || this.t - this.nudgeAt < 3 ? lb.z : pos.z - 5;
+    } else if (p === this.leahBody) {
+      const pe = this.people.get('peter')!.obj.position;
+      const at = this.speaker === this.people.get('peter') && this.speaker.talking;
+      tx = at ? pe.x : pos.x + 0.3;
+      ty = at ? 0.8 : 0.9;
+      tz = at ? pe.z : pos.z - 5;
+    }
+    if (p.look) {
+      tx = p.look.x;
+      ty = p.look.y;
+      tz = p.look.z;
+    }
+    const dx = tx - pos.x;
+    const dz = tz - pos.z;
+    const dist = Math.sqrt(dx * dx + dz * dz);
+    const toYaw = Math.atan2(dx, dz);
+    let rel = toYaw - p.baseYaw;
+    while (rel > Math.PI) rel -= Math.PI * 2;
+    while (rel < -Math.PI) rel += Math.PI * 2;
+    // attention: near, or in conversation
+    const near = p.sit || p.look ? 1 : firstPerson && dist < 3.2 && Math.abs(rel) < 2.2 ? 1 : 0;
+    const want = p.talking ? 1 : near * (p.key === 'dana' ? 0.7 : 1);
+    p.attention += (want - p.attention) * Math.min(1, dt * 2.5);
+    // the body turns toward Leah when they talk (Dana only half: the pot needs her)
+    if (!p.sit) {
+      const bodyWant = p.baseYaw + (p.talking || (near && dist < 1.8) ? rel * p.turn * 0.6 : 0);
+      p.yaw += (bodyWant - p.yaw) * Math.min(1, dt * 1.6);
+      obj.rotation.y = p.yaw;
+    }
+    let headRel = toYaw - p.yaw;
+    while (headRel > Math.PI) headRel -= Math.PI * 2;
+    while (headRel < -Math.PI) headRel += Math.PI * 2;
+    const yawT = THREE.MathUtils.clamp(headRel, -1.2, 1.2) * p.attention;
+    const headH = p.key === 'june' ? 0.92 : p.key === 'milo' ? 1.12 : p.sit ? 0.85 : 1.55;
+    const pitchT = THREE.MathUtils.clamp(Math.atan2(ty - headH, Math.max(0.3, dist)), -0.5, 0.6) * p.attention;
+    p.headYaw += (yawT - p.headYaw) * Math.min(1, dt * 4);
+    p.headPitch += (pitchT - p.headPitch) * Math.min(1, dt * 4);
+    for (let i = 0; i < p.free.length; i++) p.free[i].bone.quaternion.copy(p.free[i].rest);
+    obj.updateMatrixWorld(true);
+    if (p.sit) this.applySit(p);
+    // the turn: 40 % in the neck, the rest in the head; the pitch in the head
+    if (p.neck) rotateBoneWorld(p.neck, _up, p.headYaw * 0.4);
+    if (p.head) {
+      rotateBoneWorld(p.head, _up, p.headYaw * 0.6);
+      _v.set(Math.cos(p.yaw + p.headYaw), 0, -Math.sin(p.yaw + p.headYaw));
+      rotateBoneWorld(p.head, _v, -p.headPitch);
+    }
+    // a little hop when June wins a round
+    if (p.key === 'june') {
+      const h = this.t - this.hopAt;
+      obj.position.y = p.baseY + (h >= 0 && h < 0.9 ? Math.abs(Math.sin(h * Math.PI * 3.3)) * 0.05 * (1 - h / 0.9) : 0);
+    }
+    if (p.talking) {
+      p.talkT += dt;
+      talk(obj, lipFlap(p.talkT, p.seed));
+    }
+  }
+
+  /** The sitting pose over the idle (set, not added: nothing accumulates), and Peter's nudge. */
+  private applySit(p: Person): void {
+    const obj = p.obj;
+    obj.position.y = p.baseY;
+    for (let i = 0; i < p.sitPose.length; i++) p.sitPose[i].bone.quaternion.copy(p.sitPose[i].q);
+    obj.updateMatrixWorld(true);
+    const n = this.t - this.nudgeAt;
+    if (p !== this.leahBody && n >= 0 && n < 1.4 && p.spine01) {
+      // he leans into her shoulder and back: a roll toward Leah's side (his right, facing the yard)
+      _v2.set(0, 0, 1).applyQuaternion(obj.getWorldQuaternion(_qw)).normalize();
+      rotateBoneWorld(p.spine01, _v2, -0.22 * Math.sin((n / 1.4) * Math.PI));
+    }
+  }
+
+  exit(ctx: GameContext): void {
+    for (const off of this.offs) off();
+    this.offs = [];
+    for (const s of this.loops) s.stop(0.4);
+    this.loops = [];
+    this.kitchenLoop = this.kidsLoop = this.tvLoop = this.screenHiss = this.wind = this.siren = null;
+    for (let i = 0; i < this.juneScreens.length; i++) this.juneScreens[i].emissiveIntensity = this.juneScreenBase[i];
+    for (const p of this.peopleList) talk(p.obj, 0);
+  }
+
+  dispose(): void {
+    super.dispose();
+    for (const m of this.ownMaterials) m.dispose();
+    this.ownMaterials = [];
+  }
+}

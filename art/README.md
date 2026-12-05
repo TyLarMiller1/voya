@@ -104,6 +104,20 @@ docs/UNREAL_HANDOFF.md "Practical lights".
 <blender python> art/props/build_light_fixtures.py
 ```
 
+`props/build_peter_home.py` (same toolkit, ~15 s) builds Peter's home for scene 1.4 (and 2.1):
+the level pieces in room space (`SM_PH_Shell` walls/floor/ceiling with every opening,
+`SM_PH_Kitchen`, `SM_PH_Yard` back step and yard, `SM_PH_City` the grey skyline past the fence,
+`SM_PH_KidsCorner`) and its props (`SM_PH_Fridge` with the magnet collage, `SM_PH_Depot9Badge`,
+table, chairs, sofa, armchair, TV cabinet, coat rack with the family's suits, shades, lamp, windows,
+three doors, plates, jug, June's star) on two 256 px atlases, `textures/T_PeterHome_D.png`
+(architecture, furniture) and `textures/T_PeterHomeProps_D.png` (the fridge door, the badge, the
+rota, the kids' drawings, plates; painted with 3x5 / 5x7 pixel fonts so every word is readable).
+Source `source/SM_PeterHome.blend`. ~7.8k triangles for the whole kit.
+
+```
+<blender python> art/props/build_peter_home.py
+```
+
 Both prop scripts export through `propkit.export_fbx`, which reads each written FBX back with
 `charkit.assert_fbx_unreal_prop` (the same units/axes contract as the characters, plus: collision
 named `UCX_<mesh>_NN` beside the mesh, `SOCKET_` empties and `emit_` meshes parented to it,

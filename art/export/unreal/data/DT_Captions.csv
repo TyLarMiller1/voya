@@ -13,3 +13,15 @@ sfx.cutscene.drone,[A low drone swells],3,info,False
 sfx.static.suit.near,[Static roars],2.5,threat,False
 sfx.phone.ringback,[Ringing on the line],2.5,info,False
 sfx.door.locked,[The door rattles. Locked.],2.5,info,False
+amb.1_4.kitchen,[Pans sizzle in the kitchen],3,ambience,True
+amb.1_4.kids,[The kids chatter and play],3,ambience,True
+amb.1_4.tv,[The TV murmurs low],3,ambience,True
+amb.1_4.wind,[Wind across the yards],3,ambience,True
+sfx.1_4.pot,[A pot lid rattles],2,info,True
+sfx.1_4.patter,[Small feet patter across the boards],2.5,info,False
+sfx.1_4.clap,[June claps],2,info,False
+sfx.1_4.giggle,[June giggles],2,info,False
+sfx.1_4.june_screen,[June's screen hisses louder as you get close],4,info,True
+sfx.1_4.plates,[Plates clink],2,info,False
+sfx.1_4.fridge,[The fridge door unsticks],2,info,False
+sfx.1_4.door,[The back door opens],2,info,False
