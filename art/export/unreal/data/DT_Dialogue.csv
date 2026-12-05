@@ -6,3 +6,7 @@ test_040_leah,test_corridor_lines,0,line,leah,LEAH,It hasn't moved. Not once.,,l
 test_050_peter,test_call,0,line,peter,PETER,Leah? It's me. Just testing the line.,,live,S_test_050_peter,,0,0,,,,0,,
 test_060_leah,test_call,1,line,leah,LEAH,There's one of them down here. In the corridor.,,live,S_test_060_leah,,0,0,,,,0,,
 test_070_peter,test_call,2,line,peter,PETER,Then don't look at it. Come back up.,,live,S_test_070_peter,,0.6,0,,,,0,,
+1_1b_010_leah,1_1b_stoop,0,line,leah,LEAH,Peta and I used to split a soda on that step. One straw. He always cheated.,,live,S_1_1b_010_leah,,0,0,,,,0,,
+1_1b_020_leah,1_1b_hopscotch,0,line,leah,LEAH,Mom walked me this way every morning. Before the suits. People used to just stand outside.,,live,S_1_1b_020_leah,,0,0,,,,0,,
+1_1b_030_leah,1_1b_billboard,0,line,leah,LEAH,That billboard used to sell cereal.,,live,S_1_1b_030_leah,,0,0,,,,0,,
+1_1b_040_leah,1_1b_okoye,0,line,leah,LEAH,"Eighteen years, and he still hasn't fixed that R.",,live,S_1_1b_040_leah,,0,0,,,,0,,

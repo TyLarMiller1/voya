@@ -30,5 +30,21 @@
     "Sound": "sfx.door.locked",
     "Condition": "",
     "Actions": "[]"
+  },
+  {
+    "Name": "1_1b__1_1b_okoye_door",
+    "Scene": "1_1b",
+    "Id": "1_1b_okoye_door",
+    "Location": {
+      "X": 5400,
+      "Y": 3260,
+      "Z": 150
+    },
+    "RadiusCm": 75,
+    "Prompt": "Go in",
+    "Examine": "",
+    "Sound": "sfx.shop.bell",
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.enter_shop\"}]"
   }
 ]

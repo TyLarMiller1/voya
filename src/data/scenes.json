@@ -331,8 +331,286 @@
     },
     "1_1b": {
       "title": "1.1b Walk to Work",
-      "module": null,
-      "next": "1_2"
+      "module": "walkToWork",
+      "next": "1_2",
+      "fadeIn": 1.8,
+      "fadeOut": 1.2,
+      "environment": {
+        "background": "#8a9194",
+        "fog": {
+          "color": "#8a9194",
+          "near": 10.0,
+          "far": 46.0
+        },
+        "ambient": {
+          "color": "#8e989c",
+          "intensity": 0.7
+        }
+      },
+      "suit": {
+        "on": false,
+        "strength": 0
+      },
+      "spawns": {
+        "default": {
+          "pos": [
+            6.2,
+            1.05,
+            0.0
+          ],
+          "yaw": 62
+        },
+        "main": {
+          "pos": [
+            6.0,
+            0.15,
+            -42.0
+          ],
+          "yaw": -70
+        },
+        "okoye": {
+          "pos": [
+            32.6,
+            0.15,
+            -52.5
+          ],
+          "yaw": 0
+        }
+      },
+      "objective": "1_1b_get_to_work",
+      "triggers": [
+        {
+          "id": "1_1b_spot_stoop",
+          "shape": "box",
+          "pos": [
+            5.0,
+            1.2,
+            -8.4
+          ],
+          "size": [
+            3.2,
+            2.4,
+            6.4
+          ],
+          "once": false,
+          "if": null,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_1b.spot",
+              "payload": {
+                "id": "stoop",
+                "sequence": "1_1b_stoop",
+                "look": [
+                  6.1,
+                  0.35,
+                  -8.2
+                ],
+                "reach": 1.7,
+                "cone": 0.9
+              }
+            }
+          ],
+          "onExit": [
+            {
+              "do": "emit",
+              "event": "1_1b.spot_exit",
+              "payload": {
+                "id": "stoop"
+              }
+            }
+          ]
+        },
+        {
+          "id": "1_1b_spot_hopscotch",
+          "shape": "box",
+          "pos": [
+            5.0,
+            1.2,
+            -25.0
+          ],
+          "size": [
+            3.4,
+            2.4,
+            8.0
+          ],
+          "once": false,
+          "if": null,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_1b.spot",
+              "payload": {
+                "id": "hopscotch",
+                "sequence": "1_1b_hopscotch",
+                "look": [
+                  5.0,
+                  0.16,
+                  -25.0
+                ],
+                "reach": 1.3,
+                "cone": 0.86
+              }
+            }
+          ],
+          "onExit": [
+            {
+              "do": "emit",
+              "event": "1_1b.spot_exit",
+              "payload": {
+                "id": "hopscotch"
+              }
+            }
+          ]
+        },
+        {
+          "id": "1_1b_spot_billboard",
+          "shape": "box",
+          "pos": [
+            4.0,
+            1.2,
+            -41.0
+          ],
+          "size": [
+            6.0,
+            2.4,
+            6.4
+          ],
+          "once": false,
+          "if": null,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_1b.spot",
+              "payload": {
+                "id": "billboard",
+                "sequence": "1_1b_billboard",
+                "look": [
+                  0.0,
+                  6.2,
+                  -58.0
+                ],
+                "reach": 0.0,
+                "cone": 0.93
+              }
+            }
+          ],
+          "onExit": [
+            {
+              "do": "emit",
+              "event": "1_1b.spot_exit",
+              "payload": {
+                "id": "billboard"
+              }
+            }
+          ]
+        },
+        {
+          "id": "1_1b_spot_okoye",
+          "shape": "box",
+          "pos": [
+            31.5,
+            1.2,
+            -42.0
+          ],
+          "size": [
+            7.0,
+            2.4,
+            3.6
+          ],
+          "once": false,
+          "if": null,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_1b.spot",
+              "payload": {
+                "id": "okoye",
+                "sequence": "1_1b_okoye",
+                "look": [
+                  31.0,
+                  3.35,
+                  -53.9
+                ],
+                "reach": 0.0,
+                "cone": 0.9
+              }
+            }
+          ],
+          "onExit": [
+            {
+              "do": "emit",
+              "event": "1_1b.spot_exit",
+              "payload": {
+                "id": "okoye"
+              }
+            }
+          ]
+        },
+        {
+          "id": "1_1b_main_corner",
+          "shape": "box",
+          "pos": [
+            3.0,
+            1.5,
+            -38.25
+          ],
+          "size": [
+            14.0,
+            3.0,
+            10.5
+          ],
+          "once": true,
+          "if": null,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_1b.figure_arm"
+            }
+          ]
+        },
+        {
+          "id": "1_1b_crossed",
+          "shape": "box",
+          "pos": [
+            32.0,
+            1.5,
+            -49.8
+          ],
+          "size": [
+            16.0,
+            3.0,
+            7.4
+          ],
+          "once": true,
+          "if": null,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_1b.crossed"
+            }
+          ]
+        }
+      ],
+      "interactables": [
+        {
+          "id": "1_1b_okoye_door",
+          "pos": [
+            32.6,
+            1.5,
+            -54.0
+          ],
+          "radius": 0.75,
+          "prompt": "Go in",
+          "sound": "sfx.shop.bell",
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_1b.enter_shop"
+            }
+          ]
+        }
+      ]
     },
     "1_2": {
       "title": "1.2 Okoye's",

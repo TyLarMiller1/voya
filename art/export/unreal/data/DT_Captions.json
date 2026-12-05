@@ -96,5 +96,61 @@
     "Seconds": 2.5,
     "Priority": "info",
     "OncePerScene": false
+  },
+  {
+    "Name": "amb.street.wind",
+    "Text": "[Wind in the overhead wires]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "amb.street.traffic",
+    "Text": "[Traffic, far off]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "amb.street.pa",
+    "Text": "[A PA announcement echoes, far off]",
+    "Seconds": 3.5,
+    "Priority": "ambience",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.bird.chirp",
+    "Text": "[Birds on the rooftops]",
+    "Seconds": 2.5,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.birds.stop",
+    "Text": "[The birds stop]",
+    "Seconds": 3,
+    "Priority": "info",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.door.shut",
+    "Text": "[The street door shuts behind her]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.shop.bell",
+    "Text": "[A shop bell jingles]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.static.citizen",
+    "Text": "[A passing suit hisses]",
+    "Seconds": 2.5,
+    "Priority": "ambience",
+    "OncePerScene": true
   }
 ]

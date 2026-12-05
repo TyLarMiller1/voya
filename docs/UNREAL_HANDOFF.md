@@ -173,6 +173,26 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
 - The demo's prelit vertex attribute `_ps1baked` (the suited figure's screen glow and rim) is
   web-only: in Unreal light the figure with the screen's emissive and a small local light.
 
+## City kit (1.1b, 1.3, 2.2, 2.7)
+
+`art/props/build_city_kit.py` writes 35 `SM_` pieces to `art/export/unreal/props/city/` (list and
+pivots: art/README.md "Static props"). Import as the fixtures below: Static Mesh, Combine Meshes on,
+Import Collision on (`UCX_`), sockets from `SOCKET_` empties, Uniform Scale 1.0. Four materials, one
+per atlas: `M_CityKit`, `M_CityStreet`, `M_CitySigns` (opaque, BaseColor = texture x vertex colour
+AO) and `M_CityCutout` (**Masked**, opacity mask = the texture's alpha, clip 0.5, two-sided: the
+chain-link, scaffold netting, chalk and puddle decals; the web build alpha-tests at 0.5 and batches
+it apart). Okoye's `emit_sign` and the lamp's `emit_lamp` take `MI_CitySigns_Emit` /
+`MI_CityStreet_Emit` (unlit; the sign glows by day at ~0.9, the dead last R is painted dark in the
+texture). Each facade has a dark backing plane 0.95 m inside its face (web crack cover; harmless in
+Unreal, or delete it). Puddles are decals; the demo puts a 12 mm `water` (footstep surface) box
+under each one: in Unreal a Physical Material on a thin trigger/collision volume.
+
+Layout: `src/scenes/walkToWork.ts` `layout()` is the 1.1b level as a placement table
+(asset, position in metres in the world frame of schema.ts, yaw in degrees about +Y). Convert with
+the same rule as the DataTables (m -> cm, three.js (x, y, z) -> UE (-z, x, y), yaw sign flipped).
+Its 12 m culling cells map to World Partition / HLOD cells; fog ends at 46 m (exponential height
+fog with the same end distance), so nothing past a cell's 47 m is drawn.
+
 ## Practical lights (fixtures, halos, pools)
 
 Every practical light is a static mesh from `art/props/build_light_fixtures.py` (glb for the web,

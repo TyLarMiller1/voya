@@ -7,6 +7,7 @@
     "test_listen": { "text": "Hear Peter out" },
     "test_call_back": { "text": "Call Peter back" },
     "test_done": { "text": "Test complete — head back" },
-    "1_3_get_home": { "text": "Get home before curfew" }
+    "1_3_get_home": { "text": "Get home before curfew" },
+    "1_1b_get_to_work": { "text": "Walk to Okoye's Repair on Main Street" }
   }
 }

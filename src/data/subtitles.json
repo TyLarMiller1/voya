@@ -82,6 +82,51 @@
       "text": "[The door rattles. Locked.]",
       "seconds": 2.5,
       "priority": "info"
+    },
+    "amb.street.wind": {
+      "text": "[Wind in the overhead wires]",
+      "seconds": 3,
+      "oncePerScene": true,
+      "priority": "ambience"
+    },
+    "amb.street.traffic": {
+      "text": "[Traffic, far off]",
+      "seconds": 3,
+      "oncePerScene": true,
+      "priority": "ambience"
+    },
+    "amb.street.pa": {
+      "text": "[A PA announcement echoes, far off]",
+      "seconds": 3.5,
+      "priority": "ambience"
+    },
+    "sfx.bird.chirp": {
+      "text": "[Birds on the rooftops]",
+      "seconds": 2.5,
+      "oncePerScene": true,
+      "priority": "ambience"
+    },
+    "sfx.birds.stop": {
+      "text": "[The birds stop]",
+      "seconds": 3,
+      "oncePerScene": true,
+      "priority": "info"
+    },
+    "sfx.door.shut": {
+      "text": "[The street door shuts behind her]",
+      "seconds": 2.5,
+      "priority": "info"
+    },
+    "sfx.shop.bell": {
+      "text": "[A shop bell jingles]",
+      "seconds": 2.5,
+      "priority": "info"
+    },
+    "sfx.static.citizen": {
+      "text": "[A passing suit hisses]",
+      "seconds": 2.5,
+      "oncePerScene": true,
+      "priority": "ambience"
     }
   }
 }

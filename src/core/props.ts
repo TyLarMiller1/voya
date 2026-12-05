@@ -187,11 +187,16 @@ export class PropBatches {
     return false;
   }
 
-  add(geo: THREE.BufferGeometry, map: THREE.Texture | null, mirror = false): void {
-    const key = `${mirror ? 'mirror:' : ''}prop:${map ? map.name || map.uuid : 'plain'}`;
+  /**
+   * `alphaTest` > 0 (a glTF alphaMode MASK material: chain-link, netting, puddles,
+   * chalk) gets a batch of its own, alpha-tested at that cutoff: the city kit's
+   * M_CityCutout, Masked in Unreal.
+   */
+  add(geo: THREE.BufferGeometry, map: THREE.Texture | null, mirror = false, alphaTest = 0): void {
+    const key = `${mirror ? 'mirror:' : ''}prop:${map ? map.name || map.uuid : 'plain'}${alphaTest > 0 ? ':cut' : ''}`;
     let bt = this.batches.get(key);
     if (!bt) {
-      const mat = createPS1Material({ map, vertexColors: true, baked: true, side: THREE.DoubleSide });
+      const mat = createPS1Material({ map, vertexColors: true, baked: true, side: THREE.DoubleSide, alphaTest });
       this.materials.push(mat);
       bt = { mat, geos: [] };
       this.batches.set(key, bt);

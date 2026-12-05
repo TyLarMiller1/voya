@@ -13,3 +13,11 @@ sfx.cutscene.drone,[A low drone swells],3,info,False
 sfx.static.suit.near,[Static roars],2.5,threat,False
 sfx.phone.ringback,[Ringing on the line],2.5,info,False
 sfx.door.locked,[The door rattles. Locked.],2.5,info,False
+amb.street.wind,[Wind in the overhead wires],3,ambience,True
+amb.street.traffic,"[Traffic, far off]",3,ambience,True
+amb.street.pa,"[A PA announcement echoes, far off]",3.5,ambience,False
+sfx.bird.chirp,[Birds on the rooftops],2.5,ambience,True
+sfx.birds.stop,[The birds stop],3,info,True
+sfx.door.shut,[The street door shuts behind her],2.5,info,False
+sfx.shop.bell,[A shop bell jingles],2.5,info,False
+sfx.static.citizen,[A passing suit hisses],2.5,ambience,True

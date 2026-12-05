@@ -6,6 +6,7 @@ import { Flags } from '../src/core/Flags';
 import type { GameContext } from '../src/core/Game';
 import type { GameScene } from '../src/core/BaseScene';
 import type { AssetManifest, TriggerDef } from '../src/data/schema';
+import { PropBatches } from '../src/core/props';
 
 // --- light stand-ins for the DOM / WebGL parts AssetManager and BaseScene pull in
 vi.mock('../src/rendering/proceduralTextures', () => ({
@@ -362,6 +363,30 @@ describe('BaseScene.dispose', () => {
 });
 
 // ------------------------------------------------------------- authored props
+describe('PropBatches: alpha-tested (glTF MASK) props batch apart', () => {
+  it('a cutout map gets its own batch, alpha-tested at its cutoff; opaque props with the same map do not', () => {
+    const b = new PropBatches();
+    const map = new THREE.Texture();
+    map.name = 'T_CityCutout_D';
+    const tri = () => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), 3));
+      return g;
+    };
+    b.add(tri(), map, false, 0.5);
+    b.add(tri(), map, false, 0.5);
+    b.add(tri(), map);
+    const meshes = b.flush(new THREE.Group());
+    expect(meshes.map((m) => m.name).sort()).toEqual(['batch:prop:T_CityCutout_D', 'batch:prop:T_CityCutout_D:cut']);
+    const cut = meshes.find((m) => m.name.endsWith(':cut'))!;
+    expect((cut.material as THREE.Material).alphaTest).toBe(0.5);
+    expect(cut.geometry.getAttribute('position').count).toBe(6);
+    const opaque = meshes.find((m) => !m.name.endsWith(':cut'))!;
+    expect((opaque.material as THREE.Material).alphaTest).toBe(0);
+    b.dispose();
+  });
+});
+
 describe('BaseScene.placeProp (ENG r4 #3): UCX colliders follow position, yaw and scale', () => {
   /** An SM_ prop as art/props exports it: a visible mesh, its UCX_ box (off-centre), an emit_ part and a socket. */
   function makeProp(): THREE.Object3D {

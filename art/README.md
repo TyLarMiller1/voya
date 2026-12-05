@@ -109,6 +109,40 @@ Both prop scripts export through `propkit.export_fbx`, which reads each written 
 named `UCX_<mesh>_NN` beside the mesh, `SOCKET_` empties and `emit_` meshes parented to it,
 nothing else) and stops the build on any break.
 
+`props/build_city_kit.py` (same toolkit, ~4 s; atlases painted by `props/citykit_atlas.py`, its
+lettering from the game's pixel font `src/ui/pixelFont.ts`) builds the modular day/night city of
+1.1b, 1.3, 2.2 and the 2.7 chase: 35 `SM_` pieces, ~11.3k triangles in all, on four 256 px atlases:
+`T_CityKit_D` (brick, render, windows, doors, shutters, stoops, trims; `M_CityKit`),
+`T_CityStreet_D` (paving, kerbs, asphalt, street furniture, cars, hoarding; `M_CityStreet`),
+`T_CitySigns_D` (the Halcyon billboard, posters: STAY BRIGHT. STAY SAFE., UNITY NIGHT IN 30 DAYS,
+CURFEW, MISSING; shop fascias, Okoye's lightbox with its dead last R; `M_CitySigns`) and
+`T_CityCutout_D` (RGBA: chain-link, scaffold netting, puddles, chalk hopscotch, tags, a stencil;
+alpha-tested, glTF alphaMode MASK, `M_CityCutout` Masked in Unreal).
+- Facades (pivot: middle of the frontage at footway level, the building runs back along +Y, one
+  `UCX_` for its volume plus stoops/pilasters): `SM_Tenement_A` (8 m, five-step stoop, fire escape),
+  `SM_Tenement_B` (6 m), `SM_Shopfront_Pawn`, `SM_Shopfront_Laundry`, `SM_Shopfront_Shuttered`
+  (8 m), `SM_CornerStore` (8 m, shuttered, the two-step stoop at local x 2.8, the ghost-sign side
+  return on +X), `SM_OkoyeRepair` (6 m; `emit_sign`, `SOCKET_Sign`, `SOCKET_Door`). Each has a dark
+  backing 0.95 m inside its face so a hairline crack from vertex snapping shows the building's dark,
+  never the sky.
+- Ground (pivot centre, top at the surface): `SM_Pavement_4` / `_Drain` (4 x 3 m, top 0.15, kerb on
+  -Y), `SM_Kerb_Corner` (3 x 3, kerbs on -X and -Y), `SM_Road_4` / `_Manhole` (4 x 7, centre dash
+  along X), `SM_Road_Junction` (7 x 7).
+- Furniture and barriers (pivot base centre, front -Y): `SM_StreetLamp` (`emit_lamp`,
+  `SOCKET_Light`), `SM_Billboard_Halcyon`, `SM_BusStop`, `SM_Car_Sedan`, `_B`, `SM_Car_Covered`,
+  `SM_Fence_ChainLink` (3 m panel), `SM_Barrier_Jersey`, `SM_Barrier_Crowd`, `SM_RoadWorks`,
+  `SM_Cone`, `SM_Scaffold_Bay` (2.6 x 1.3 m, walk-through: poles only collide), `SM_Hoarding`,
+  `SM_Hydrant`, `SM_TrashCan`, `SM_BinBags`, `SM_Newsbox`, `SM_Tree_Bare`, `SM_StreetSign_Main`,
+  decals `SM_Decal_Hopscotch`, `SM_Decal_Puddle_A`, `_B` (no collision; a scene puts a film-thin
+  `water` collider under a puddle).
+Placing: `placeProp('model.city.<snake_name>', [x, y, z], { rotY })`; yaw -90 turns a facade's
+front to -X, 90 to +X, 180 to -Z. `src/scenes/walkToWork.ts` is the reference layout (a placement
+table per 12 m culling cell).
+
+```
+<blender python> art/props/build_city_kit.py [-- only=SM_A,SM_B]
+```
+
 `ui/build_logo.py` (plain Python + numpy) draws the title logotype `textures/T_Logo_DistortedLight.png`
 (240 x 64 at the game's pixel; copied to `public/assets/ui/`, assets.json `ui.logo`): hand-set
 letterforms as polygons on the pixel grid, static in the counters, a tracking tear through T/O and

@@ -39,6 +39,30 @@
         { "id": "test_060_leah", "speaker": "leah", "text": "There's one of them down here. In the corridor." },
         { "id": "test_070_peter", "speaker": "peter", "text": "Then don't look at it. Come back up.", "delay": 0.6 }
       ]
+    },
+    "1_1b_stoop": {
+      "scene": "1_1b",
+      "lines": [
+        { "id": "1_1b_010_leah", "speaker": "leah", "text": "Peta and I used to split a soda on that step. One straw. He always cheated." }
+      ]
+    },
+    "1_1b_hopscotch": {
+      "scene": "1_1b",
+      "lines": [
+        { "id": "1_1b_020_leah", "speaker": "leah", "text": "Mom walked me this way every morning. Before the suits. People used to just stand outside." }
+      ]
+    },
+    "1_1b_billboard": {
+      "scene": "1_1b",
+      "lines": [
+        { "id": "1_1b_030_leah", "speaker": "leah", "text": "That billboard used to sell cereal." }
+      ]
+    },
+    "1_1b_okoye": {
+      "scene": "1_1b",
+      "lines": [
+        { "id": "1_1b_040_leah", "speaker": "leah", "text": "Eighteen years, and he still hasn't fixed that R." }
+      ]
     }
   }
 }

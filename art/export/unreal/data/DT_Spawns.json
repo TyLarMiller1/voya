@@ -34,5 +34,59 @@
     },
     "CapsuleHalfHeightCm": 87.5,
     "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_1b__default",
+    "Scene": "1_1b",
+    "Spawn": "default",
+    "Location": {
+      "X": 0,
+      "Y": 620,
+      "Z": 105
+    },
+    "Yaw": -62,
+    "CapsuleLocation": {
+      "X": 0,
+      "Y": 620,
+      "Z": 192.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_1b__main",
+    "Scene": "1_1b",
+    "Spawn": "main",
+    "Location": {
+      "X": 4200,
+      "Y": 600,
+      "Z": 15
+    },
+    "Yaw": 70,
+    "CapsuleLocation": {
+      "X": 4200,
+      "Y": 600,
+      "Z": 102.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_1b__okoye",
+    "Scene": "1_1b",
+    "Spawn": "okoye",
+    "Location": {
+      "X": 5250,
+      "Y": 3260,
+      "Z": 15
+    },
+    "Yaw": 0,
+    "CapsuleLocation": {
+      "X": 5250,
+      "Y": 3260,
+      "Z": 102.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
   }
 ]

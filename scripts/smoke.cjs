@@ -1684,6 +1684,43 @@ async function testSaves(browser) {
   await page.close();
 }
 
+/**
+ * 1.1b Walk to work: loads, stays in budget, a memory spot plays when looked at, the still
+ * figure is there once she reaches Main Street, and Okoye's door ends the walk (the scene
+ * asks for the next one in order; in a build without that scene's file it stays and hands
+ * the street back).
+ */
+async function walkToWork(browser) {
+  const page = await newPage(browser, 'walk-to-work');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
+  const loaded = await until(page, () => window.__game?.scenes.current?.id === '1_1b' && window.__game.state === 'playing');
+  await inPlay(page);
+  await frames(page, 10);
+  const spawn = await page.evaluate(() => ({ ...window.__game.renderer.info, objective: window.__game.objectives.current }));
+  await shot(page, 'walk-to-work.png');
+  // the hopscotch grid: looked at from inside its zone, her line plays
+  await look(page, 4.8, 0.15, -21.5, 0, -40);
+  const spot = await until(page, () => window.__game.dialogue.currentOn('main') === '1_1b_hopscotch' || window.__game.scenes.current.played?.has('hopscotch'));
+  // the corner onto Main: walking up to it (looking back down her street) the figure takes its
+  // mark unseen; turning onto Main she sees it across the street, and the birds stop
+  await look(page, 4.5, 0.15, -36, 180, 0);
+  await until(page, () => window.__game.scenes.current.figShown);
+  await look(page, 5.0, 0.15, -41.8, -90, 0);
+  const figure = await until(page, () => { const s = window.__game.scenes.current; return s.figShown && s.figSeen; });
+  // Okoye's door: Interact goes in
+  await look(page, 32.6, 0.15, -52.5, 0, 0);
+  await page.keyboard.press('KeyE');
+  const ended = await until(page, () => { const g = window.__game; return g.scenes.current?.id !== '1_1b' || (!!g.scenes.current.exitRequested && !g.input.isLocked()); });
+  const end = await page.evaluate(() => ({ scene: window.__game.scenes.current?.id, asked: window.__game.scenes.current?.exitRequested ?? null }));
+  check(
+    '1_1b walk to work: loads in budget (<150 calls, <50k tris), a memory spot plays on a look, the still figure is there on Main, the door ends the walk',
+    loaded && spawn.objective === '1_1b_get_to_work' && spawn.drawCalls < 150 && spawn.triangles < 50000 && spot && figure && ended,
+    JSON.stringify({ loaded, spawn, spot, figure, ended, end }),
+  );
+  check('no console errors (walk to work)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 // ---------------------------------------------------------------- part 5
 /** The UI at one window size: title, pause, settings, controls (glyphs + swap), captions with lift, NO SIGNAL. */
 async function uiShots(browser, w, h, suffix) {
@@ -1870,6 +1907,7 @@ async function noWebGL() {
       await gpuMemory(browser);
       await cutscene(browser);
       await testSaves(browser);
+      await walkToWork(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {

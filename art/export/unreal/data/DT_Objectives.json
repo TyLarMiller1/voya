@@ -33,5 +33,10 @@
     "Name": "1_3_get_home",
     "Text": "Get home before curfew",
     "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_1b_get_to_work",
+    "Text": "Walk to Okoye's Repair on Main Street",
+    "DisplaySeconds": 5
   }
 ]

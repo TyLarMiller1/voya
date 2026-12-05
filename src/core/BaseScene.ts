@@ -324,7 +324,7 @@ export abstract class BaseScene implements GameScene {
       }
       const geo = bakePropMesh(mesh, this.prelightFn);
       if (mirror) mirrorGeometryY(geo, opts.mirrorY!);
-      this.propBatches.add(geo, src.map ?? null, mirror);
+      this.propBatches.add(geo, src.map ?? null, mirror, src.alphaTest || 0);
     });
     return parts;
   }

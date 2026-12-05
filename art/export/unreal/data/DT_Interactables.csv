@@ -1,3 +1,4 @@
 Name,Scene,Id,Location,RadiusCm,Prompt,Examine,Sound,Condition,Actions
 test_room__test_photo,test_room,test_photo,"(X=260,Y=-350,Z=85)",35,Examine,test_examine_photo,,,[]
 test_room__test_door,test_room,test_door,"(X=-150,Y=495,Z=100)",60,Locked,,sfx.door.locked,,[]
+1_1b__1_1b_okoye_door,1_1b,1_1b_okoye_door,"(X=5400,Y=3260,Z=150)",75,Go in,,sfx.shop.bell,,"[{""do"":""emit"",""event"":""1_1b.enter_shop""}]"

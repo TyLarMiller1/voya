@@ -166,5 +166,131 @@
     "Condition": "",
     "Actions": "[{\"do\":\"checkpoint\",\"id\":\"test_corridor\",\"spawn\":\"corridor\"}]",
     "OnExit": ""
+  },
+  {
+    "Name": "1_1b__1_1b_spot_stoop",
+    "Scene": "1_1b",
+    "Id": "1_1b_spot_stoop",
+    "Shape": "box",
+    "Location": {
+      "X": 840,
+      "Y": 500,
+      "Z": 120
+    },
+    "BoxExtent": {
+      "X": 320,
+      "Y": 160,
+      "Z": 120
+    },
+    "After": 0,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.spot\",\"payload\":{\"id\":\"stoop\",\"sequence\":\"1_1b_stoop\",\"look\":[6.1,0.35,-8.2],\"reach\":1.7,\"cone\":0.9}}]",
+    "OnExit": "[{\"do\":\"emit\",\"event\":\"1_1b.spot_exit\",\"payload\":{\"id\":\"stoop\"}}]"
+  },
+  {
+    "Name": "1_1b__1_1b_spot_hopscotch",
+    "Scene": "1_1b",
+    "Id": "1_1b_spot_hopscotch",
+    "Shape": "box",
+    "Location": {
+      "X": 2500,
+      "Y": 500,
+      "Z": 120
+    },
+    "BoxExtent": {
+      "X": 400,
+      "Y": 170,
+      "Z": 120
+    },
+    "After": 0,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.spot\",\"payload\":{\"id\":\"hopscotch\",\"sequence\":\"1_1b_hopscotch\",\"look\":[5,0.16,-25],\"reach\":1.3,\"cone\":0.86}}]",
+    "OnExit": "[{\"do\":\"emit\",\"event\":\"1_1b.spot_exit\",\"payload\":{\"id\":\"hopscotch\"}}]"
+  },
+  {
+    "Name": "1_1b__1_1b_spot_billboard",
+    "Scene": "1_1b",
+    "Id": "1_1b_spot_billboard",
+    "Shape": "box",
+    "Location": {
+      "X": 4100,
+      "Y": 400,
+      "Z": 120
+    },
+    "BoxExtent": {
+      "X": 320,
+      "Y": 300,
+      "Z": 120
+    },
+    "After": 0,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.spot\",\"payload\":{\"id\":\"billboard\",\"sequence\":\"1_1b_billboard\",\"look\":[0,6.2,-58],\"reach\":0,\"cone\":0.93}}]",
+    "OnExit": "[{\"do\":\"emit\",\"event\":\"1_1b.spot_exit\",\"payload\":{\"id\":\"billboard\"}}]"
+  },
+  {
+    "Name": "1_1b__1_1b_spot_okoye",
+    "Scene": "1_1b",
+    "Id": "1_1b_spot_okoye",
+    "Shape": "box",
+    "Location": {
+      "X": 4200,
+      "Y": 3150,
+      "Z": 120
+    },
+    "BoxExtent": {
+      "X": 180,
+      "Y": 350,
+      "Z": 120
+    },
+    "After": 0,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.spot\",\"payload\":{\"id\":\"okoye\",\"sequence\":\"1_1b_okoye\",\"look\":[31,3.35,-53.9],\"reach\":0,\"cone\":0.9}}]",
+    "OnExit": "[{\"do\":\"emit\",\"event\":\"1_1b.spot_exit\",\"payload\":{\"id\":\"okoye\"}}]"
+  },
+  {
+    "Name": "1_1b__1_1b_main_corner",
+    "Scene": "1_1b",
+    "Id": "1_1b_main_corner",
+    "Shape": "box",
+    "Location": {
+      "X": 3825,
+      "Y": 300,
+      "Z": 150
+    },
+    "BoxExtent": {
+      "X": 525,
+      "Y": 700,
+      "Z": 150
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.figure_arm\"}]",
+    "OnExit": ""
+  },
+  {
+    "Name": "1_1b__1_1b_crossed",
+    "Scene": "1_1b",
+    "Id": "1_1b_crossed",
+    "Shape": "box",
+    "Location": {
+      "X": 4980,
+      "Y": 3200,
+      "Z": 150
+    },
+    "BoxExtent": {
+      "X": 370,
+      "Y": 800,
+      "Z": 150
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.crossed\"}]",
+    "OnExit": ""
   }
 ]
