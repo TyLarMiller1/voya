@@ -113,13 +113,13 @@
     "Spawn": "okoye",
     "Location": {
       "X": 5250,
-      "Y": 3260,
+      "Y": 3285,
       "Z": 15
     },
     "Yaw": 0,
     "CapsuleLocation": {
       "X": 5250,
-      "Y": 3260,
+      "Y": 3285,
       "Z": 102.5
     },
     "CapsuleHalfHeightCm": 87.5,

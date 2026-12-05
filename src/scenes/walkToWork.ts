@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { BaseScene, type PlacePropOptions } from '../core/BaseScene';
+import { BaseScene } from '../core/BaseScene';
+import { CITY_ASSETS, PUDDLES, PY, mainStreetLayout, type Place } from './blocks/mainStreet';
 import type { BoxCollider } from '../core/Collision';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
@@ -53,7 +54,7 @@ import { setFigureGlow } from '../assets/placeholderModels';
  * interactable's `sound`). Footsteps on wet concrete; puddles are water.
  *
  * End: the door (`1_1b_okoye_door`, emits `1_1b.enter_shop`) locks input, holds
- * a beat on the bell, then requestScene(nextInOrder ?? 'end').
+ * a beat on the bell, then advance() (the next scene in order, autosaved on arrival).
  *
  * Unreal: the placement tables are a level layout (SM_ actors on the same
  * transforms, cm, X-forward per tools/export-unreal); groups map to level
@@ -62,10 +63,7 @@ import { setFigureGlow } from '../assets/placeholderModels';
  */
 
 type V3 = [number, number, number];
-type Place = [id: string, x: number, y: number, z: number, rot: number, opts?: PlacePropOptions];
 
-/** Footway top. */
-const PY = 0.15;
 /** Cells farther than this from Leah (XZ, to their footprint) are hidden: past the fog's far end (scenes.json 46 m). */
 const CULL_DIST = 47;
 const THREAT_OWNER = '1_1b.figure';
@@ -153,13 +151,7 @@ const GAIT_SIGN = -1;
 
 export default class WalkToWork extends BaseScene {
   readonly assets = [
-    'model.city.tenement_a', 'model.city.tenement_b', 'model.city.shopfront_pawn', 'model.city.shopfront_laundry', 'model.city.shopfront_shuttered',
-    'model.city.corner_store', 'model.city.okoye_repair', 'model.city.pavement_4', 'model.city.pavement_4_drain', 'model.city.kerb_corner',
-    'model.city.road_4', 'model.city.road_4_manhole', 'model.city.road_junction', 'model.city.street_lamp', 'model.city.billboard_halcyon',
-    'model.city.bus_stop', 'model.city.car_sedan', 'model.city.car_sedan_b', 'model.city.car_covered', 'model.city.fence_chain_link',
-    'model.city.barrier_jersey', 'model.city.barrier_crowd', 'model.city.road_works', 'model.city.cone', 'model.city.scaffold_bay',
-    'model.city.hoarding', 'model.city.hydrant', 'model.city.trash_can', 'model.city.bin_bags', 'model.city.newsbox',
-    'model.city.tree_bare', 'model.city.street_sign_main', 'model.city.decal_hopscotch', 'model.city.decal_puddle_a', 'model.city.decal_puddle_b',
+    ...CITY_ASSETS,
     'model.figure',
     'amb.street.wind', 'amb.street.wires', 'amb.street.traffic', 'amb.street.pa', 'sfx.bird.chirp', 'sfx.door.shut', 'sfx.shop.bell',
     'sfx.static.citizen', 'sfx.static.suit', 'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.voice.murmur',
@@ -226,7 +218,7 @@ export default class WalkToWork extends BaseScene {
     signMat.emissiveIntensity = 0.9;
     this.ownMats.push(signMat);
 
-    const places = this.layout();
+    const places = mainStreetLayout();
     // one batch set per block group, so a group past the fog can be hidden whole
     const bucket = new Map<string, Place[]>();
     for (const p of places) {
@@ -276,140 +268,6 @@ export default class WalkToWork extends BaseScene {
     this.playIdle(this.stander, undefined, 1.3);
     this.standerPos.set(14.4, 1.1, -51.75);
     this.collision.addBox({ min: new THREE.Vector3(14.1, PY, -52.05), max: new THREE.Vector3(14.7, PY + 1.85, -51.45), soft: true, name: 'citizen_bus' });
-  }
-
-  /** The block, as a placement table: [asset (model.city.<id>), x, y, z, yaw deg, options]. */
-  private layout(): Place[] {
-    const P: Place[] = [];
-    const add = (id: string, x: number, y: number, z: number, rot: number, opts?: PlacePropOptions) => P.push([id, x, y, z, rot, opts]);
-
-    // ---- her street, east side (fronts face west: yaw -90)
-    add('tenement_a', 6.5, PY, 14, -90);
-    add('tenement_b', 6.5, PY, 7, -90);
-    add('tenement_a', 6.5, PY, 0, -90); // Leah's building: she comes down its stoop
-    add('corner_store', 6.5, PY, -11, -90); // the stoop she and Peter shared, z -8.2
-    add('shopfront_pawn', 6.5, PY, -19, -90);
-    add('tenement_b', 6.5, PY, -26, -90);
-    add('shopfront_shuttered', 6.5, PY, -36.5, -90);
-    // ---- her street, west side (fronts face east: yaw 90)
-    add('tenement_b', -6.5, PY, 10, 90);
-    add('tenement_a', -6.5, PY, 3, 90);
-    add('tenement_b', -6.5, PY, -4, 90);
-    add('shopfront_laundry', -6.5, PY, -11, 90);
-    add('tenement_a', -6.5, PY, -19, 90);
-    add('tenement_b', -6.5, PY, -26, 90);
-    add('tenement_a', -6.5, PY, -33, 90);
-    // ---- Main Street, south side (fronts face north: yaw 180)
-    add('tenement_b', -9.5, PY, -40.5, 180);
-    add('tenement_a', -16.5, PY, -40.5, 180);
-    add('shopfront_shuttered', -24.5, PY, -40.5, 180);
-    add('shopfront_laundry', 10.5, PY, -40.5, 180);
-    add('tenement_a', 18.5, PY, -40.5, 180);
-    add('tenement_b', 25.5, PY, -40.5, 180);
-    add('shopfront_shuttered', 32.5, PY, -40.5, 180);
-    add('tenement_a', 40.5, PY, -40.5, 180);
-    // ---- Main Street, north side (fronts face south: yaw 0)
-    add('tenement_a', -16, PY, -53.5, 0);
-    add('tenement_b', -9, PY, -53.5, 0);
-    add('tenement_a', 10, PY, -53.5, 0);
-    add('tenement_b', 17, PY, -53.5, 0);
-    add('shopfront_pawn', 24, PY, -53.5, 0);
-    add('okoye_repair', 31, PY, -53.5, 0);
-    add('shopfront_laundry', 38, PY, -53.5, 0);
-    add('tenement_b', 45, PY, -53.5, 0);
-    // the vacant lot under the billboard, and the backs that close it
-    add('billboard_halcyon', 0, PY, -58, 0);
-    add('tenement_a', -2, PY, -62.5, 0);
-    add('tenement_b', 5, PY, -62.5, 0);
-    for (const x of [-4, 0, 4]) for (const z of [-55, -58, -61]) add(x === 0 && z === -58 ? 'pavement_4_drain' : 'pavement_4', x, 0, z, 180);
-    for (const x of [-4.5, -1.5, 1.5, 4.5]) add('fence_chain_link', x, PY, -53.35, 0);
-    add('bin_bags', -3.6, PY, -55.2, 30);
-    add('bin_bags', 3.2, PY, -59.6, -70);
-    add('decal_puddle_b', 1.2, PY, -56.2, 15);
-    add('cone', -0.8, PY, -60.4, 0);
-    add('trash_can', 4.6, PY, -56, 0);
-
-    // ---- footways and kerbs
-    for (let k = 0; k <= 13; k++) {
-      const z = -38.5 + 4 * k;
-      add(k % 4 === 2 ? 'pavement_4_drain' : 'pavement_4', 5, 0, z, -90);
-      add(k % 5 === 1 ? 'pavement_4_drain' : 'pavement_4', -5, 0, z, 90);
-    }
-    add('kerb_corner', 5, 0, -42, -90);
-    add('kerb_corner', -5, 0, -42, 180);
-    for (let k = 0; k <= 9; k++) add(k % 3 === 1 ? 'pavement_4_drain' : 'pavement_4', 8.5 + 4 * k, 0, -42, 180);
-    for (let k = 0; k <= 3; k++) add('pavement_4', -8.5 - 4 * k, 0, -42, 180);
-    for (let k = 0; k <= 16; k++) add(k % 4 === 3 ? 'pavement_4_drain' : 'pavement_4', -18 + 4 * k, 0, -52, 0);
-    // the alleys: slabs behind their fences
-    add('pavement_4', 8.5, 0, -5.5, 180);
-    add('pavement_4', 8.5, 0, -30.75, 180);
-
-    // ---- roads
-    for (let k = 0; k <= 14; k++) add(k === 4 || k === 11 ? 'road_4_manhole' : 'road_4', 0, 0, -41.5 + 4 * k, 90);
-    add('road_junction', 0, 0, -47, 0);
-    for (let k = 0; k <= 10; k++) add(k === 6 ? 'road_4_manhole' : 'road_4', 5.5 + 4 * k, 0, -47, 0);
-    for (let k = 0; k <= 4; k++) add('road_4', -5.5 - 4 * k, 0, -47, 0);
-
-    // ---- barriers (the route's walls, all of them the street's own)
-    // south of her door: the road closed with jersey barriers, a hoarding and a scaffold over the east footway
-    for (const x of [-2.75, -0.9, 0.95, 2.8]) add('barrier_jersey', x, 0, 11.6, x < 0 ? 4 : -3);
-    add('hoarding', 5.05, PY, 11.6, 0);
-    add('scaffold_bay', 5.0, PY, 13.4, 0);
-    add('fence_chain_link', -5.0, PY, 11.6, 0);
-    add('cone', 3.3, 0, 10.8, 0);
-    add('cone', -3.2, 0, 10.9, 0);
-    // the alleys
-    add('fence_chain_link', 6.75, PY, -5.5, 90);
-    add('hoarding', 10.4, PY, -5.5, 90);
-    add('trash_can', 8.0, PY, -4.6, 0);
-    add('bin_bags', 9.0, PY, -6.4, 110);
-    add('fence_chain_link', 6.75, PY, -30.75, 90);
-    add('hoarding', 10.4, PY, -30.75, 90);
-    // Main, west: crowd barriers across the road, road works behind, the footways closed
-    for (const z of [-49.35, -47.05, -44.75]) add('barrier_crowd', -14, 0, z, 90);
-    add('road_works', -17.6, 0, -47, 90);
-    add('cone', -15.2, 0, -49.6, 0);
-    add('cone', -15.4, 0, -44.3, 0);
-    add('hoarding', -14, PY, -42.1, 90);
-    add('fence_chain_link', -14, PY, -51.95, 90);
-    // Main, east past Okoye's: jersey barriers, a scaffold and hoarding, a fence
-    for (const z of [-49.6, -47.75, -45.9, -44.2]) add('barrier_jersey', 42.6, 0, z, 90);
-    add('hoarding', 42.6, PY, -42.05, 90);
-    add('scaffold_bay', 44.2, PY, -42.0, 90);
-    add('fence_chain_link', 42.6, PY, -51.95, 90);
-
-    // ---- street furniture
-    for (const z of [8, -6, -20, -34]) add('street_lamp', 3.8, PY, z, -90);
-    for (const z of [1, -13, -27]) add('street_lamp', -3.72, PY, z, 90);
-    for (const x of [-10, 9, 23, 37]) add('street_lamp', x, PY, -43.2, 180);
-    for (const x of [-12, 16, 27.6]) add('street_lamp', x, PY, -50.8, 0);
-    add('street_sign_main', 3.85, PY, -43.2, -90);
-    add('bus_stop', 12, PY, -51.95, 0);
-    add('newsbox', 9.2, PY, -52.9, 0);
-    add('trash_can', 3.95, PY, -14.6, 0);
-    add('hydrant', 3.9, PY, -21.2, 0);
-    add('tree_bare', 3.95, PY, -28.6, 0);
-    add('tree_bare', -3.95, PY, 10.2, 40);
-    add('tree_bare', 20.5, PY, -43.0, 0);
-    add('bin_bags', -5.9, PY, -13.5, 20);
-    add('bin_bags', 36.3, PY, -50.95, -10);
-    add('trash_can', 29.2, PY, -50.85, 0);
-    // scaffold over the north footway (three bays: she walks under them)
-    for (const x of [21.4, 24.0, 26.6]) add('scaffold_bay', x, PY, -52.85, 0);
-    // cars parked at the kerbs, nose to tail with gaps; one under its cover for years
-    add('car_sedan', 2.45, 0, 4.5, 90);
-    add('car_sedan_b', 2.45, 0, -16, 90);
-    add('car_sedan', 2.45, 0, -29.5, -90);
-    add('car_covered', -2.45, 0, -5, 90);
-    add('car_sedan_b', -2.45, 0, -24, -90);
-    add('car_sedan', 20, 0, -44.45, 180);
-    add('car_covered', -9.5, 0, -44.45, 0);
-    add('car_sedan_b', 24, 0, -49.55, 0);
-    add('car_sedan', 38.5, 0, -49.55, 180);
-    // the hopscotch grid (chalk, half rained off) and puddles
-    add('decal_hopscotch', 5.0, PY, -25.0, 0, { collide: false });
-    for (const [x, y, z, rot] of PUDDLES) add(PUDDLE_ID[PUDDLES.findIndex((p) => p[0] === x && p[2] === z)], x, y, z, rot, { collide: false });
-    return P;
   }
 
   private makeWalker(ax: number, az: number, bx: number, bz: number, speed: number, yields: boolean, startS: number): Walker {
@@ -493,7 +351,7 @@ export default class WalkToWork extends BaseScene {
     // the bell rings (the interactable's sound); the street goes on without her
     if (!(await this.wait(0.55))) return;
     this.exitRequested = ctx.scenes.nextInOrder(this.id) ?? 'end';
-    await this.requestScene(this.exitRequested);
+    await this.advance();
     // a build without the next scene's file keeps her here (SceneManager warns): give her back the street
     if (this.alive) {
       ctx.input.unlock(LOCK_OWNER);
@@ -797,16 +655,6 @@ function near(a: THREE.Vector3, b: THREE.Vector3): boolean {
   return dx * dx + dz * dz < CULL_DIST * CULL_DIST;
 }
 
-/** Puddles: [x, y, z, yaw, half x, half z] (water underfoot) and their decal. */
-const PUDDLES: [number, number, number, number, number, number][] = [
-  [1.6, 0, -19.5, 0, 1.2, 0.55],
-  [5.3, PY, -17.4, 0, 1.0, 0.45],
-  [-1.4, 0, -33.0, 90, 1.2, 0.55],
-  [8.6, 0, -45.6, 0, 1.2, 0.55],
-  [30.4, 0, -46.0, 10, 1.0, 0.45],
-  [5.0, PY, 3.2, 90, 1.0, 0.45],
-];
-const PUDDLE_ID = ['decal_puddle_a', 'decal_puddle_b', 'decal_puddle_a', 'decal_puddle_a', 'decal_puddle_b', 'decal_puddle_b'];
 
 /**
  * Culling cell of a placement (by its pivot): GROUP_CELL m squares. Each cell is its own

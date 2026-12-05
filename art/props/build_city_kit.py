@@ -180,6 +180,9 @@ BRICK_T = 3.2   # metres per K_BRICK repeat
 BRICK2_T = 1.6
 RENDER_T = 1.6
 CONC_T = 1.6
+# Okoye's storefront, in the 1_2 interior's x (shop x -3..3): window and street door
+WIN_X1, WIN_SILL, WIN_HEAD = 0.9, 0.75, 2.35
+DOOR_X0, DOOR_X1, DOOR_H = 1.35, 2.35, 2.15
 BACKING_Y = 0.95  # the dark backing behind each facade (deeper than its deepest recess, the shop doors at 0.9)
 
 
@@ -623,15 +626,18 @@ def okoye_repair(mats, coll):
     e.qn([V(-2.6, -0.36, sz0 + 0.05), V(2.6, -0.36, sz0 + 0.05), V(2.6, -0.36, sz1 - 0.05), V(-2.6, -0.36, sz1 - 0.05)], G_OKOYE, (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])  # noqa: F405
     emit = e.to_object('emit_sign', mats, coll)
     m.use(KIT)  # noqa: F405
-    m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), -2.7, 2.7, sz0 - 0.3, sz0, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
-    m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), -2.7, 0.6, 0, 0.55, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
-    m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), 0.6, 1.0, 0, sz0 - 0.3, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
-    m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), 2.2, 2.7, 0, sz0 - 0.3, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
-    m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), 1.0, 2.2, 2.35, sz0 - 0.3, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
-    recess(m, -2.7, 0.6, 0.55, sz0 - 0.3, 0.14, K_OKOYEWIN, K_TRIM)  # noqa: F405
-    recess(m, 1.0, 2.2, 0.0, 2.35, 0.55, K_OKOYEDOOR, K_TRIM)  # noqa: F405
+    # the shopfront matches the 1_2 interior (shop x -3..3; the storefront wall 0.2 thick):
+    # window x -2.7..0.9 (sill 0.75, head 2.35), the street door x 1.35..2.35, 2.15 high,
+    # on the right seen from the street (local x = the interior's x; DOOR_* above)
+    m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), -2.7, 2.7, WIN_HEAD, sz0, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
+    m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), -2.7, WIN_X1, 0, WIN_SILL, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
+    m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), WIN_X1, DOOR_X0, 0, WIN_HEAD, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
+    m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), DOOR_X1, 2.7, 0, WIN_HEAD, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
+    m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), DOOR_X0, DOOR_X1, DOOR_H, WIN_HEAD, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
+    recess(m, -2.7, WIN_X1, WIN_SILL, WIN_HEAD, 0.14, K_OKOYEWIN, K_TRIM)  # noqa: F405
+    recess(m, DOOR_X0, DOOR_X1, 0.0, DOOR_H, 0.2, K_OKOYEDOOR, K_TRIM)  # noqa: F405
     m.use(KIT)  # noqa: F405
-    m.box(V(1.6, 0.27, 0.03), (1.2, 0.56, 0.06), K_STOOP, skip=('-z',), seed=9)  # noqa: F405
+    m.box(V((DOOR_X0 + DOOR_X1) / 2, 0.1, 0.03), (DOOR_X1 - DOOR_X0, 0.2, 0.06), K_STOOP, skip=('-z',), seed=9)  # noqa: F405
     # blade sign on its bracket, at the east end, both faces painted
     m.tube([V(2.85, -0.02, G + 0.95), V(2.85, -1.05, G + 0.95)], 0.025, 4, K_IRON, caps=True)  # noqa: F405
     m.tube([V(2.85, -0.02, G + 0.35), V(2.85, -0.7, G + 0.95)], 0.018, 4, K_IRON, caps=False)  # noqa: F405
@@ -648,7 +654,7 @@ def okoye_repair(mats, coll):
     cols.append(((0, D / 2, top / 2), (W, D, top)))
     for s in (-1, 1):
         cols.append(((s * 2.85, -0.06, G / 2), (0.3, 0.12, G)))
-    return finish(m, name, mats, cols, coll, socks=[('SOCKET_Door', (1.6, -0.05, 1.15)), ('SOCKET_Sign', (0, -0.6, (sz0 + sz1) / 2))], emits=[emit])
+    return finish(m, name, mats, cols, coll, socks=[('SOCKET_Door', ((DOOR_X0 + DOOR_X1) / 2, -0.05, DOOR_H / 2)), ('SOCKET_Sign', (0, -0.6, (sz0 + sz1) / 2))], emits=[emit])
 
 
 # ---------------------------------------------------------------------------

@@ -212,10 +212,12 @@ texture). Each facade has a dark backing plane 0.95 m inside its face (web crack
 Unreal, or delete it). Puddles are decals; the demo puts a 12 mm `water` (footstep surface) box
 under each one: in Unreal a Physical Material on a thin trigger/collision volume.
 
-Layout: `src/scenes/walkToWork.ts` `layout()` is the 1.1b level as a placement table
+Layout: `src/scenes/blocks/mainStreet.ts` `mainStreetLayout()` is the 1.1b level as a placement table
 (asset, position in metres in the world frame of schema.ts, yaw in degrees about +Y). Convert with
 the same rule as the DataTables (m -> cm, three.js (x, y, z) -> UE (-z, x, y), yaw sign flipped).
-Its 12 m culling cells map to World Partition / HLOD cells; fog ends at 46 m (exponential height
+Okoye's Repair stands at (31, 0.15, -53.5) facing +Z; the 1_2 interior is the same building in
+its own frame (`MAIN_STREET_TO_SHOP`: offset (-31, -0.15, +57.2), no turn), so in Unreal the
+shop interior sublevel sits behind that facade at that transform. walkToWork's 12 m culling cells map to World Partition / HLOD cells; fog ends at 46 m (exponential height
 fog with the same end distance), so nothing past a cell's 47 m is drawn.
 
 ## Practical lights (fixtures, halos, pools)

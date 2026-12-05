@@ -1874,7 +1874,7 @@ async function walkToWork(browser) {
   await look(page, 5.0, 0.15, -41.8, -90, 0);
   const figure = await until(page, () => { const s = window.__game.scenes.current; return s.figShown && s.figSeen; });
   // Okoye's door: Interact goes in
-  await look(page, 32.6, 0.15, -52.5, 0, 0);
+  await look(page, 32.85, 0.15, -52.5, 0, 0);
   await page.keyboard.press('KeyE');
   const ended = await until(page, () => { const g = window.__game; return g.scenes.current?.id !== '1_1b' || (!!g.scenes.current.exitRequested && !g.input.isLocked()); });
   const end = await page.evaluate(() => ({ scene: window.__game.scenes.current?.id, asked: window.__game.scenes.current?.exitRequested ?? null }));

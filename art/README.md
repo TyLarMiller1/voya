@@ -175,7 +175,9 @@ alpha-tested, glTF alphaMode MASK, `M_CityCutout` Masked in Unreal).
   `UCX_` for its volume plus stoops/pilasters): `SM_Tenement_A` (8 m, five-step stoop, fire escape),
   `SM_Tenement_B` (6 m), `SM_Shopfront_Pawn`, `SM_Shopfront_Laundry`, `SM_Shopfront_Shuttered`
   (8 m), `SM_CornerStore` (8 m, shuttered, the two-step stoop at local x 2.8, the ghost-sign side
-  return on +X), `SM_OkoyeRepair` (6 m; `emit_sign`, `SOCKET_Sign`, `SOCKET_Door`). Each has a dark
+  return on +X), `SM_OkoyeRepair` (6 m; `emit_sign`, `SOCKET_Sign`, `SOCKET_Door`; its window x -2.7..0.9, sill 0.75, head
+  2.35, and street door x 1.35..2.35, 2.15 high, match the 1_2 interior's storefront, local x = the
+  shop's x). Each has a dark
   backing 0.95 m inside its face so a hairline crack from vertex snapping shows the building's dark,
   never the sky.
 - Ground (pivot centre, top at the surface): `SM_Pavement_4` / `_Drain` (4 x 3 m, top 0.15, kerb on
@@ -189,8 +191,10 @@ alpha-tested, glTF alphaMode MASK, `M_CityCutout` Masked in Unreal).
   decals `SM_Decal_Hopscotch`, `SM_Decal_Puddle_A`, `_B` (no collision; a scene puts a film-thin
   `water` collider under a puddle).
 Placing: `placeProp('model.city.<snake_name>', [x, y, z], { rotY })`; yaw -90 turns a facade's
-front to -X, 90 to +X, 180 to -Z. `src/scenes/walkToWork.ts` is the reference layout (a placement
-table per 12 m culling cell).
+front to -X, 90 to +X, 180 to -Z. The reference block (Leah's street and Main Street) is a placement
+table in `src/scenes/blocks/mainStreet.ts` (`mainStreetLayout()`, laid with `placeCityBlock(scene,
+rows, { offset, rotY, skip, within, collide })`); 1.1b plays in it, 1.2 can see it through Okoye's
+window with `MAIN_STREET_TO_SHOP`.
 
 ```
 <blender python> art/props/build_city_kit.py [-- only=SM_A,SM_B]
