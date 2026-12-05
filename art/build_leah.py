@@ -153,6 +153,9 @@ CROWN = Vector((0, 0.004, 1.6825))
 HEAD_V0, HEAD_V1 = 1.38, 1.69
 SKULL_C = Vector((0, HCY, 1.58))
 EYE_A, EYE_Z = 26.0, 1.5805  # eye centre (column angle, height)
+Z_LIPS = 1.524  # the lips' line: the head loft splits here, the jaw carries the row below
+JAW_HINGE = (0.0, HCY + 0.008, 1.556)  # in front of the ears, on the midline
+MOUTH_INNER = []  # the mouth slot's inner fold (tucked into the skull for the AO bake, like the lids)
 
 # features: (angle, z, angle sigma, z sigma, radial metres); mirrored left/right
 FEATURES = [
@@ -260,12 +263,29 @@ def build_head(b):
     head_w = lambda p: {'head': 1.0}
     hv = lambda z: 0.94 * (z - HEAD_V0) / (HEAD_V1 - HEAD_V0)
     u_list = [j / NCOL for j in range(NCOL + 1)]
+
+    def with_jaw(base, z, lower):
+        # the jaw bone carries the lower lip, chin and jaw (charkit.jaw_weight); the
+        # lips' row is split in two coincident rings, the lower one on the jaw
+        def f(p):
+            a = math.degrees(math.atan2(p.x, -(p.y - HCY)))
+            k = ck.jaw_weight(a, z if lower else z + 1.0, Z_LIPS, 1.499, 1.462)
+            return ck.lerp_w(base(p), {ck.JAW_BONE: 1.0}, k)
+        return f
+
     rings = []
     for z, cy, rx, rf, rb, sq in ROWS:
         w = neck_w if z <= 1.44 else (jaw_w if z < 1.48 else head_w)
         pts = [head_xf(a, z, (cy, rx, rf, rb, sq)) for a in COLS]
-        rings.append(Ring((0, cy, z), pts, w))
-    b.loft(rings, R_HEAD, cap_end=True, cap_point=CROWN, v_list=[hv(r[0]) for r in ROWS], u_list=u_list, cap_rect=(128, 250, 256, 256))
+        rings.append(Ring((0, cy, z), pts, with_jaw(w, z, True)))
+    k = next(i for i, r in enumerate(ROWS) if abs(r[0] - Z_LIPS) < 1e-6)
+    upper = Ring(rings[k].center, rings[k].pts, head_w)
+    vl = [hv(r[0]) for r in ROWS]
+    low_ids = b.loft(rings[:k + 1], R_HEAD, v_list=vl[:k + 1], u_list=u_list)
+    up_ids = b.loft([upper] + rings[k + 1:], R_HEAD, cap_end=True, cap_point=CROWN, v_list=vl[k:], u_list=u_list, cap_rect=(128, 250, 256, 256))
+    # the mouth: a slot between the split rings across the lips (columns +-26 degrees)
+    mcols = [COLS.index(a) for a in (26, 12, 0, -12, -26)]
+    MOUTH_INNER[:] = ck.mouth_slot(b, up_ids[0], low_ids[-1], mcols, Vector((0, HCY + 0.01, Z_LIPS)), R_TIE, depth=0.011).values()
 
     # --- hair shell: from the hairline up over the crown ---
     hr = []
@@ -548,7 +568,7 @@ def paint(path):
     # skin (the hands; the head is painted at 2x in paint_hi)
     skin = '#9c7a66'
     # ponytail hair, the band
-    P.fill(R_HAIR, '#402c1c')
+    P.fill(R_HAIR, '#362e2b')
     for x in range(16):
         P.vline(R_HAIR, x, 0.72 + 0.56 * ((x * 7) % 5) / 4)
     P.noise(R_HAIR, 3, 0.15)
@@ -706,7 +726,7 @@ def paint_hi(P, path):
         mix(reg, brow * (0.85 + 0.15 * nz2), '#33221a', 0.9)
     # hair above the hairline (under the shell): dark, a softened edge of fine hair
     hl = np.interp(aa, [0, 12, 26, 42, 62, 88, 118, 150, 180], [1.641, 1.642, 1.637, 1.627, 1.603, 1.588, 1.548, 1.505, 1.493])
-    hairc = '#38261a'
+    hairc = '#312a27'
     mix(reg, np.clip((Z - (hl - 0.003)) / 0.003, 0, 1) * 0.7 + (Z > hl) * 0.3, hairc)
     mix(reg, v > 0.94, hairc)
 
@@ -719,27 +739,27 @@ def paint_hi(P, path):
     S = (yy + 0.5) / H / 0.88
     A = np.interp(u * NCOL, col_idx, col_ang)
     aa = np.abs(A)
-    reg[:] = _hexa('#3a2819')
+    reg[:] = _hexa('#332c29')
     sn = Q.value_noise(W, H, 2)
     streak = 0.5 + 0.5 * np.sin(xx * 1.7 + sn * 7 + yy * 0.08)
     reg *= (0.74 + 0.42 * streak + 0.1 * (Q.value_noise(W, H, 6) - 0.5))[..., None]
     reg *= (1 + 0.32 * np.exp(-((S - 0.5) / 0.16) ** 2) * (1 - np.clip((aa - 100) / 60, 0, 1)))[..., None]  # sheen
     reg *= (1 - 0.18 * ((aa > 130) & (S < 0.35)))[..., None]
     part = (np.abs(A - 12) < 1.4) & (S > 0.03) & (S < 0.6)
-    mix(reg, part, '#7e6252', 0.7)
-    mix(reg, (np.abs(np.abs(A - 12) - 2.2) < 0.9) & (S > 0.03) & (S < 0.6), '#22170f', 0.5)
+    mix(reg, part, '#6e5c54', 0.7)
+    mix(reg, (np.abs(np.abs(A - 12) - 2.2) < 0.9) & (S > 0.03) & (S < 0.6), '#1c1817', 0.5)
     mix(reg, np.clip(1 - S / 0.07, 0, 1) * (0.35 + 0.3 * streak), skin, 0.55)
-    Q.fill(R2((0, 180, 64, 186)), '#33231a')
+    Q.fill(R2((0, 180, 64, 186)), '#2a2422')
     # swept locks and loose strands: a touch lighter than the shell so they read on it
     r = R2(R_HAIR_LOCK)
-    Q.fill(r, '#4a3323')
+    Q.fill(r, '#3d3532')
     lr = Q.region(r)
     for x in range(lr.shape[1]):
         lr[:, x] *= 0.75 + 0.5 * ((x * 5) % 7) / 6
     Q.noise(r, 3, 0.12)
     # ponytail: strands along its length, the ends lighter and thinner
     r = R2(R_HAIR)
-    Q.fill(r, '#3c2a1b')
+    Q.fill(r, '#352e2b')
     pr = Q.region(r)
     for x in range(pr.shape[1]):
         pr[:, x] *= 0.7 + 0.55 * ((x * 7) % 5) / 4
@@ -838,7 +858,7 @@ def main():
     body.data.materials.append(ck.make_material('M_Leah', img))
     # the eyelids hang shut in the authored pose: tuck them inside the skull for the AO
     # bake, or they would shadow the eyes they normally sit above
-    lids = [v.index for v in body.data.vertices if any(body.vertex_groups[g.group].name.startswith('eyelid') for g in v.groups)]
+    lids = [v.index for v in body.data.vertices if any(body.vertex_groups[g.group].name.startswith('eyelid') for g in v.groups)] + MOUTH_INNER
     lid_co = {i: body.data.vertices[i].co.copy() for i in lids}
     for i in lids:
         body.data.vertices[i].co = SKULL_C
@@ -849,11 +869,13 @@ def main():
 
     lid = head_pt(EYE_A, 1.5868, 0.004)
     bones = [(n, p, tuple(lid) if n == 'eyelid_upper_l' else h, tuple(lid - Vector((0, 0, 0.012))) if n == 'eyelid_upper_l' else t, r) for n, p, h, t, r in BONES]
-    ao = ck.make_armature(ck.mirror_bones([bb for bb in bones if not bb[0].endswith('_r')]))
+    # the jaw: from the hinge to just inside the point of the chin (the game drives it: talk())
+    jaw = ck.jaw_bone(JAW_HINGE, head_pt(0, 1.499) + Vector((0, 0.008, 0.004)))
+    ao = ck.make_armature(ck.mirror_bones([bb for bb in bones if not bb[0].endswith('_r')] + [jaw]))
     ck.bind([body], ao)
     ck.rebind_rest(ao, [body], [('upperarm_l', (0, 1, 0), -A_POSE), ('upperarm_r', (0, 1, 0), A_POSE)])
     rest_ankles = {sd: ao.data.bones['calf_' + sd].tail_local.copy() for sd in ('l', 'r')}
-    ck.key_idle(ao, 'A_Leah_Idle', 8.0, 30, idle_pose, step=1, post=lambda a, t: ck.plant_feet(a, rest_ankles))
+    ck.key_idle(ao, 'A_Leah_Idle', 8.0, 30, idle_pose, step=1, post=lambda a, t: ck.plant_feet(a, rest_ankles), skip=(ck.JAW_BONE,))
     print(f'[{NAME}] triangles: {ck.tri_count(body)}')
     objs = [ao, body]
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)

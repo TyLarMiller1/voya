@@ -1263,7 +1263,8 @@ const SCREEN_MESHES: Record<string, { rect: [number, number, number, number]; ga
  * Hook AssetManager runs on a loaded GLB after convertObjectToPS1 (once, on the
  * cached original; clones share what it sets up):
  *  - meshes named `screen_front` / `screen_back` get the animated TV static (their
- *    0..1 UVs are moved onto their quarter of the shared texture); the front one also
+ *    0..1 UVs are moved onto their quarter of the shared texture; a `screenGain` extra
+ *    on the mesh, 0..1, dims it, and a dimmed screen (< 0.75) gets no halo); the front one also
  *    gets the faint cold halo and the glass glint of the placeholder figure, parented
  *    to the bone the screen rides (spine_03) so they follow the idle.
  *  - a mesh carrying the `_ps1baked` vertex attribute (the screen's prelit glow and the
@@ -1298,8 +1299,11 @@ export function prepareLoadedModel(root: THREE.Object3D): void {
       uv.needsUpdate = true;
     }
     (mesh.material as THREE.Material).dispose();
-    mesh.material = createStaticMaterial('#ffffff', s.gain, s.rect);
-    if (s.glint) addScreenGlow(root, mesh);
+    // `screenGain` (a Blender custom property on the screen object, glTF extras): a dimmed
+    // screen (the kids' suits run theirs low indoors) shows the static at that fraction
+    const dim = typeof mesh.userData.screenGain === 'number' ? Math.min(1, Math.max(0, mesh.userData.screenGain)) : 1;
+    mesh.material = createStaticMaterial('#ffffff', s.gain * dim, s.rect);
+    if (s.glint && dim >= 0.75) addScreenGlow(root, mesh);
   }
 }
 
