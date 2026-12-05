@@ -8,6 +8,10 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | --- | --- | --- | --- | --- |
 | `SK_SuitedFigure` (`model.figure`) | `build_suited_figure.py` | `public/assets/models/suited_figure.glb` | `export/unreal/SK_SuitedFigure.fbx` | `textures/T_SuitedFigure_D.png` |
 | `SK_Leah` (`model.leah`) | `build_leah.py` | `public/assets/models/leah.glb` | `export/unreal/SK_Leah.fbx` | `textures/T_Leah_D.png` |
+| `SK_Peter` (`model.peter`) | `build_peter.py` | `public/assets/models/peter.glb` | `export/unreal/SK_Peter.fbx` | `textures/T_Peter_D.png` |
+| `SK_Dana` (`model.dana`) | `build_dana.py` | `public/assets/models/dana.glb` | `export/unreal/SK_Dana.fbx` | `textures/T_Dana_D.png` |
+| `SK_Milo` (`model.milo`) | `build_milo.py` | `public/assets/models/milo.glb` | `export/unreal/SK_Milo.fbx` | `textures/T_Milo_D.png` |
+| `SK_June` (`model.june`) | `build_june.py` | `public/assets/models/june.glb` | `export/unreal/SK_June.fbx` | `textures/T_June_D.png` |
 
 ## Rebuilding
 
@@ -17,6 +21,7 @@ Blender 4.2+ (built with 5.3; the `bpy` Python module or `blender --background`)
 <blender python> art/build_suited_figure.py            # or: blender -b -P art/build_suited_figure.py --
 <blender python> art/build_leah.py
 <blender python> art/build_leah.py -- no-previews      # skip the turnaround renders
+<blender python> art/build_peter.py                     # and build_dana.py, build_milo.py, build_june.py
 <blender python> art/render_previews.py -- blend=art/source/SK_Leah.blend out=/tmp/leah z=1.2 dist=2 res=480x480 views=0,40,90,180
 ```
 
@@ -25,6 +30,14 @@ Each build writes the GLB, the FBX, the texture, `source/SK_<Name>.blend` and
 the shape, not the look; judge the look in-game through the PS1 pipeline). It prints
 the triangle count. Then `npm run build` and look at the model in the test room
 (`npm run dev`, `?debug=1`).
+
+Peter's family (`build_peter.py`, `build_dana.py`, `build_milo.py`, `build_june.py`) is built
+on `lib/peoplekit.py`: Leah's head re-proportioned per person (`Head`: her landmark tables
+remapped between a new chin and crown, width and feature curves, kid marks for big heads),
+the face painter at 2x (`paint_face`), hair shells and flat strand cards, clothes lofts,
+the shared hand and boot, the citizens' suit (housings, `screen_front`/`screen_back`,
+webbing, stickers) and `finish` (AO, rig, A-pose rebind, idle, exports). Their previews are
+512 px (`previews/SK_<Name>_{front,threequarter,side,back,head_front,head_threequarter}.png`).
 
 `lib/charkit.py` is the shared toolkit: lofts of cross-section rings (`Builder.loft`),
 straps swept along paths (`ribbon`), boxes, mirroring with `_l`/`_r` weight swap,
@@ -126,6 +139,28 @@ LIGHT on a maker's plate. `python3 art/ui/build_logo.py`.
   armature object is named `Armature` so Unreal drops it and `root` is the root bone.
   The meshes are authored in the pose they stand in, then **rebound to an A-pose rest**
   (arms raised ~30-34 degrees, like the Mannequin); the idle brings the arms back down.
+- **Jaw (lip flap):** every humanoid has a `jaw` bone (`charkit.jaw_bone`, child of `head`,
+  hinge just in front of the ear line, pointing to the chin; not on the Mannequin, so
+  retargeting leaves it alone). The head loft is split at the lips into two coincident rings
+  (lower skinned to `jaw` by `charkit.jaw_weight`, upper to `head`, normals welded across the
+  seam by `weld_normals`) with a folded mouth slot behind them (`charkit.mouth_slot`) that
+  shows as a dark gap when the jaw turns open (`JAW_OPEN_DEG` 9). Idles never key the jaw;
+  the runtime drives it (`talk`, `lipFlap` in `src/assets/modelAnimation.ts`); in Unreal,
+  drive the bone from a curve or Control Rig.
+- **Optional parts are separate meshes with their own material slot** so a scene can hide
+  them: Peter's `suit` (housings and webbing, `M_Peter_Suit`; hide the screens with it) and
+  `badge` (the Depot 9 lanyard and clip, `M_Peter_Badge`), Dana's `apron` (`M_Dana_Apron`).
+  All share the character's atlas.
+- **Kids' screens** carry the custom property `screenGain` 0.45 (a glTF node extra ->
+  `userData.screenGain`): `prepareLoadedModel` dims their static by it and gives a dimmed
+  screen no halo or glint. Stickers are painted into the atlas (stars, a dinosaur, a sun,
+  hearts) and placed as small octagon decals on the housings.
+- **Budgets (tris):** Leah 3,449; Peter 3,262 body + suit 558 + badge 152 + screens 96;
+  Dana 3,440 + apron 424; Milo 3,284 + screens 96; June 3,546 + screens 96. The kids keep
+  the adults' feature set (split thumb, jaw, lids, stickered suit) and so sit over the
+  ~2,000 aim.
+- **Leah's hair** is a dark, low-saturation brown (`#362e2b` family) so it stays brown under
+  the warm sodium rim and reads dark ash in cold light (it shifted orange before).
 - **Idle:** `A_SuitedFigure_Idle` (12 s loop: a 6 s breath of a fraction of a degree,
   the head held cocked, one slow extra tilt from the neck; the `head` bone is not keyed:
   the game turns it) and `A_Leah_Idle` (8 s loop: a 4 s breath through chest and

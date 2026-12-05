@@ -47,6 +47,24 @@ describe('authored character models', () => {
     expect(p.y).toBeCloseTo(1.35, 2);
   });
 
+  it('a screenGain extra dims a screen (the kids\' suits) and drops its halo/glint', () => {
+    const full = fakeCharacter();
+    prepareLoadedModel(full.root);
+    const g1 = (full.screen.material as THREE.MeshLambertMaterial).emissiveIntensity;
+    const dim = fakeCharacter();
+    dim.screen.userData.screenGain = 0.45;
+    prepareLoadedModel(dim.root);
+    const m = dim.screen.material as THREE.MeshLambertMaterial;
+    expect(m.emissiveIntensity).toBeCloseTo(g1 * 0.45, 5);
+    expect(dim.root.getObjectByName('halo')).toBeUndefined();
+    expect(dim.root.getObjectByName('glint')).toBeUndefined();
+    // out-of-range values are clamped to 0..1
+    const loud = fakeCharacter();
+    loud.screen.userData.screenGain = 7;
+    prepareLoadedModel(loud.root);
+    expect((loud.screen.material as THREE.MeshLambertMaterial).emissiveIntensity).toBeCloseTo(g1, 5);
+  });
+
   it('a mesh with _ps1baked gets the baked PS1 material (setFigureGlow scales it)', () => {
     const { root, body } = fakeCharacter();
     prepareLoadedModel(root);

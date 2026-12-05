@@ -302,6 +302,8 @@ class Builder:
                 groups[k].add([i], v / tot, 'REPLACE')
         if sharp_angle is not None:
             set_sharp_by_angle(me, sharp_angle)
+        if getattr(self, 'normal_welds', None):
+            weld_normals(me, self.normal_welds, getattr(self, 'weld_skip_faces', ()))
         # merge duplicate verts at the mirror seam etc. is not needed: parts are built closed
         return ob
 
@@ -448,6 +450,108 @@ def hand(b, wrist, down, turn_deg, palm, fingers, thumb, w, uv_palm, uv_finger, 
 # ---------------------------------------------------------------------------
 # skeleton
 # ---------------------------------------------------------------------------
+
+# the jaw: one bone, child of `head`, from the hinge (just in front of the ears, on the
+# midline) to the point of the chin. Not on the UE4 Mannequin (UE5's MetaHuman face rig has
+# FACIAL_C_Jaw; retargeting leaves it alone). Idles never key it (key_idle(skip=(JAW_BONE,))),
+# so the game drives it freely: src/assets/modelAnimation.ts `talk(obj, amount)` turns it
+# about the character's left-right axis, positive opens, JAW_OPEN_DEG at amount 1.
+JAW_BONE = 'jaw'
+JAW_OPEN_DEG = 9.0
+
+
+def jaw_bone(hinge, chin, parent='head'):
+    """The jaw bone tuple for make_armature: (name, parent, head, tail, roll)."""
+    return (JAW_BONE, parent, tuple(hinge), tuple(chin), 0)
+
+
+def jaw_weight(a_deg, z, z_lips, z_chin, z_throat, corner=(4.0, 22.0), side=(40.0, 125.0)):
+    """
+    How much of a head-loft vertex at column angle a_deg (0 = the face's centre line)
+    and height z the jaw carries: all of the lower lip and chin, fading toward the jaw's
+    angle round the sides (`side` degrees) and down the throat (z_throat .. z_chin), and
+    pinched to nothing at the mouth's corners on the lips' own row (`corner` degrees), so
+    the mouth opens lens-shaped. Rows above z_lips: 0.
+    """
+    aa = abs(a_deg)
+    if z > z_lips + 1e-6:
+        return 0.0
+    if z > z_lips - 1e-4:
+        return 1.0 - smooth(corner[0], corner[1], aa)
+    k = 1.0 - smooth(side[0], side[1], aa)
+    return k * smooth(z_throat, z_chin, z)
+
+
+def mouth_slot(b, upper, lower, cols, center, uv_rect, depth=0.012, w_inner=None):
+    """
+    The mouth's opening for a head loft split at the lips' line: `upper` and `lower` are
+    the vertex ids of two coincident rings (the lower one skinned to the jaw, the upper
+    to the head), `cols` the consecutive column indices round the front the mouth spans.
+    Adds a slot folding `depth` metres in toward `center` (the skull's centre) and back:
+    at rest it closes to a line inside the head; when the jaw drops it opens into a dark
+    mouth (uv_rect: a dark region of the atlas). w_inner: weights of the inner fold
+    (default half head, half jaw). 4 triangles per column span.
+    """
+    w_in = w_inner or {'head': 0.5, JAW_BONE: 0.5}
+    C = Vector(center)
+    # the split rings shade as one surface: to_object welds their normals (and leaves the
+    # slot's own faces out of them), so no shading seam runs across the face at the lips
+    b.__dict__.setdefault('normal_welds', []).extend((upper[j], lower[j]) for j in range(len(upper)))
+    f0 = len(b.faces)
+    inner = {}
+    for j in cols:
+        p = b.co[upper[j]]
+        inner[j] = b.vert(p + (C - p).normalized() * depth, w_in)
+    n = len(cols)
+    for k in range(n - 1):
+        j0, j1 = cols[k], cols[k + 1]
+        u0, u1 = k / (n - 1), (k + 1) / (n - 1)
+        for ring, va, dz in ((upper, 1.0, -1.0), (lower, 0.0, 1.0)):
+            q = [ring[j0], ring[j1], inner[j1], inner[j0]]
+            uv = [b.uv(uv_rect, u0, va), b.uv(uv_rect, u1, va), b.uv(uv_rect, u1, 0.5), b.uv(uv_rect, u0, 0.5)]
+            # the upper flap faces down and out of the face, the lower one up and out
+            p0, p1, p2 = b.co[q[0]], b.co[q[1]], b.co[q[2]]
+            nrm = (p1 - p0).cross(p2 - p0)
+            want = ((p0 + p1) / 2 - C).normalized() + Vector((0, 0, dz))
+            if nrm.dot(want) < 0:
+                q.reverse()
+                uv.reverse()
+            b.face(q, uv, True)
+    b.__dict__.setdefault('weld_skip_faces', set()).update(range(f0, len(b.faces)))
+    return inner
+
+
+def weld_normals(me, pairs, skip_faces=()):
+    """
+    Give coincident vertex pairs (two rings of a split loft) one shared normal (area-weighted
+    over both sides' faces, `skip_faces` left out) as custom split normals; every other corner
+    keeps the normal it has (smooth groups and sharp edges as set).
+    """
+    me.update()
+    skip = set(skip_faces)
+    want = {v for pr in pairs for v in pr}
+    acc = {v: Vector() for v in want}
+    for p in me.polygons:
+        if p.index in skip:
+            continue
+        n = p.normal * p.area
+        for v in p.vertices:
+            if v in want:
+                acc[v] += n
+    shared = {}
+    for a, c in pairs:
+        n = (acc[a] + acc[c]).normalized()
+        shared[a] = shared[c] = n
+    cn = [Vector(c.vector) for c in me.corner_normals]
+    for p in me.polygons:
+        if p.index in skip:
+            continue
+        for li in p.loop_indices:
+            v = me.loops[li].vertex_index
+            if v in shared:
+                cn[li] = shared[v]
+    me.normals_split_custom_set(cn)
+
 
 def make_armature(bones, name='Armature'):
     """
