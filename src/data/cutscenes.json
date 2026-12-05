@@ -29,7 +29,7 @@
         { "t": 10.4, "do": "objective", "id": "test_go_back" },
         { "t": 10.6, "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut" },
         { "t": 10.6, "do": "sound", "asset": "sfx.cine.tone" },
-        { "t": 10.6, "do": "music", "action": "fade", "duration": 2.4 },
+        { "t": 10.6, "do": "music", "action": "fade", "duration": 2.2 },
         { "t": 10.6, "do": "post", "param": "desaturate", "to": 0, "duration": 2.2 },
         { "t": 10.6, "do": "post", "param": "vignette", "to": 1, "duration": 2.2 }
       ]
