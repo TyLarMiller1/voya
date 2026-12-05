@@ -33,5 +33,15 @@
     "Name": "1_3_get_home",
     "Text": "Get home before curfew",
     "DisplaySeconds": 5
+  },
+  {
+    "Name": "p1_closet",
+    "Text": "Hide in your closet. Keep the TV on.",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "p1_still",
+    "Text": "Hold still.",
+    "DisplaySeconds": 5
   }
 ]

@@ -74,5 +74,80 @@
       "test_060_leah",
       "test_070_peter"
     ]
+  },
+  {
+    "Name": "p1_opening",
+    "Scene": "p1",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "p1_010_father",
+      "p1_020_mother",
+      "p1_030_father",
+      "p1_040_mother",
+      "p1_050_youngleah",
+      "p1_060_mother"
+    ]
+  },
+  {
+    "Name": "p1_closet_now",
+    "Scene": "p1",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "p1_070_father"
+    ]
+  },
+  {
+    "Name": "p1_closet_lines",
+    "Scene": "p1",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "p1_080_mother"
+    ]
+  },
+  {
+    "Name": "p2_lines",
+    "Scene": "p2",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "p2_010_okoye",
+      "p2_020_youngleah",
+      "p2_030_okoye"
+    ]
   }
 ]

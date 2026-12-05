@@ -540,7 +540,7 @@ export class CutsceneSystem implements System {
         else void ctx.fade.to(e.to ?? 1, e.duration, e.color);
         break;
       case 'card':
-        if (!skipping) ctx.hud.showCard(e.text, e.duration);
+        if (!skipping) ctx.hud.showCard(e.text, e.duration, e.image && ctx.assets.has(e.image) && !ctx.assets.isPlaceholder(e.image) ? ctx.assets.getImage(e.image) : null);
         break;
       case 'actor':
         this.actorEvent(e.id, e.action, e.pos, e.pose);

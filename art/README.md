@@ -109,6 +109,22 @@ Both prop scripts export through `propkit.export_fbx`, which reads each written 
 named `UCX_<mesh>_NN` beside the mesh, `SOCKET_` empties and `emit_` meshes parented to it,
 nothing else) and stops the build on any break.
 
+### Sets (Phase 3)
+
+`sets/build_apartment.py` (propkit conventions) builds the childhood apartment of P.1/P.2 as a
+kit: three level-kit shells in apartment space (`SM_Apt_ShellLiving`, `SM_Apt_ShellHall`,
+`SM_Apt_ShellBedroom`; pivot at the apartment origin, placed at [0, 0, 0]) and 27 props
+(`SM_Apt_*`, pivot at the base centre; the doors hinge on their +X edge). Two 256 px atlases
+(`T_AptShell_D`, `T_AptProps_D`), one material each; `UCX_` boxes; AO and grime in `Col`. Writes
+`public/assets/models/sets/apartment/*.glb`, `export/unreal/sets/apartment/*.fbx` (asserted like the
+props), `source/SM_Apartment.blend`. The placement list (where each piece, door angle and candle
+goes) is `src/scenes/apartment/ApartmentScene.ts`: in Unreal one level with the shells at the
+origin and the props placed from it.
+
+```
+<blender python> art/sets/build_apartment.py
+```
+
 `ui/build_logo.py` (plain Python + numpy) draws the title logotype `textures/T_Logo_DistortedLight.png`
 (240 x 64 at the game's pixel; copied to `public/assets/ui/`, assets.json `ui.logo`): hand-set
 letterforms as polygons on the pixel grid, static in the counters, a tracking tear through T/O and

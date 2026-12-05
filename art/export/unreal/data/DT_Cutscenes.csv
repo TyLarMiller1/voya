@@ -1,2 +1,4 @@
 Name,Duration,LockInput,Skippable,Actors
 test_corridor,12.8,True,True,"(""leah"")"
+p1_closet,12,True,True,"(""mother"",""leah"")"
+p2_morning,54,True,True,"(""okoye"",""leah"")"

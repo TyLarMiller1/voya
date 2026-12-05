@@ -237,6 +237,11 @@ export const SCENE_COLUMNS = {
   'titleView.pos': 'DT_Scenes.TitleView',
   'titleView.look': 'DT_Scenes.TitleView',
   'titleView.fov': 'DT_Scenes.TitleView',
+  tvBattery: 'DT_Scenes.HasTvBattery / DT_Scenes.TvBattery',
+  'tvBattery.walkSeconds': 'DT_Scenes.TvBattery',
+  'tvBattery.runFactor': 'DT_Scenes.TvBattery',
+  'tvBattery.start': 'DT_Scenes.TvBattery',
+  'tvBattery.low': 'DT_Scenes.TvBattery',
   spawns: 'DT_Spawns.Spawn',
   'spawns.pos': 'DT_Spawns.Location / DT_Spawns.CapsuleLocation',
   'spawns.yaw': 'DT_Spawns.Yaw',
@@ -306,6 +311,9 @@ export function sceneTables(scenes) {
       IsTitleBackdrop: id === scenes.titleBackdrop,
       HasTitleView: !!tv,
       TitleView: tv ? cameraKey({ pos: tv.pos, lookAt: tv.look, fov: tv.fov ?? TITLE_VIEW_DEFAULT_FOV }) : cameraKey(null),
+      // P.1's battery TV (seconds and fractions: no unit conversion)
+      HasTvBattery: !!s.tvBattery,
+      TvBattery: { WalkSeconds: s.tvBattery?.walkSeconds ?? 0, RunFactor: s.tvBattery?.runFactor ?? 0, Start: s.tvBattery?.start ?? 0, Low: s.tvBattery?.low ?? 0 },
     });
     for (const [sp, v] of Object.entries(s.spawns ?? {})) {
       const feet = toUELocation(v.pos);
@@ -426,6 +434,7 @@ export const CUTSCENE_EVENT_COLUMNS = {
   param: 'Param',
   color: 'Color',
   text: 'Text',
+  image: 'Image',
   pos: 'Location',
   pose: 'Pose',
   key: 'Key',
@@ -468,6 +477,7 @@ export function cutsceneTables(cutscenes) {
         Key: e.key ?? '',
         Event: e.event ?? '',
         Text: e.text ?? '',
+        Image: e.image ?? '',
         Color: e.color ?? '',
         // a fade without "to" fades to black (CutsceneSystem: e.to ?? 1)
         Value: e.do === 'sound' ? (typeof e.volume === 'number' ? e.volume : 1) : e.do === 'fade' ? (typeof e.to === 'number' ? e.to : 1) : typeof e.to === 'number' ? e.to : typeof e.value === 'number' ? e.value : typeof e.value === 'boolean' ? (e.value ? 1 : 0) : 0,

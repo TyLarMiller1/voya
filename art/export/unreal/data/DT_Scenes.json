@@ -38,24 +38,31 @@
       },
       "FovH": 68.3818,
       "FovV": 54
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
     "Name": "p1",
     "Title": "P.1 TV Night",
-    "Module": "",
+    "Module": "p1",
     "Order": 0,
     "Next": "p2",
     "Objective": "",
-    "FadeIn": 0.8,
-    "FadeOut": 0.6,
-    "HasEnvironment": false,
-    "FogColor": "",
-    "FogStartCm": 0,
-    "FogEndCm": 0,
-    "Background": "",
-    "AmbientColor": "",
-    "AmbientIntensity": 0,
+    "FadeIn": 0,
+    "FadeOut": 0,
+    "HasEnvironment": true,
+    "FogColor": "#030406",
+    "FogStartCm": 150,
+    "FogEndCm": 1050,
+    "Background": "#020304",
+    "AmbientColor": "#2a3442",
+    "AmbientIntensity": 0.16,
     "SuitOn": false,
     "SuitStrength": 0,
     "IsStartScene": false,
@@ -79,24 +86,31 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": true,
+    "TvBattery": {
+      "WalkSeconds": 26,
+      "RunFactor": 2.4,
+      "Start": 1,
+      "Low": 0.3
     }
   },
   {
     "Name": "p2",
     "Title": "P.2 Morning",
-    "Module": "",
+    "Module": "p2",
     "Order": 1,
     "Next": "1_1",
     "Objective": "",
-    "FadeIn": 0.8,
-    "FadeOut": 0.6,
-    "HasEnvironment": false,
-    "FogColor": "",
-    "FogStartCm": 0,
-    "FogEndCm": 0,
-    "Background": "",
-    "AmbientColor": "",
-    "AmbientIntensity": 0,
+    "FadeIn": 0,
+    "FadeOut": 0,
+    "HasEnvironment": true,
+    "FogColor": "#3a3e40",
+    "FogStartCm": 300,
+    "FogEndCm": 1500,
+    "Background": "#3a3e40",
+    "AmbientColor": "#8a949a",
+    "AmbientIntensity": 0.42,
     "SuitOn": false,
     "SuitStrength": 0,
     "IsStartScene": false,
@@ -120,6 +134,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -161,6 +182,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -202,6 +230,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -243,6 +278,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -284,6 +326,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -325,6 +374,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -366,6 +422,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -407,6 +470,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -448,6 +518,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -489,6 +566,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -530,6 +614,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -571,6 +662,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -612,6 +710,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -653,6 +758,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -694,6 +806,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -735,6 +854,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -776,6 +902,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   },
   {
@@ -817,6 +950,13 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
     }
   }
 ]

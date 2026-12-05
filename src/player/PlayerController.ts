@@ -146,6 +146,41 @@ export const LAND_MIN_GAP = 0.25;
 /** Seconds between two brushes against soft props (player:brush). */
 const BRUSH_GAP = 0.7;
 
+/** PlayerController.lookLimit: a cone the view is held in. */
+export interface LookLimit {
+  /** Centre yaw, radians (the player's yaw convention: 0 looks down -Z, positive turns left). */
+  yaw: number;
+  /** Half-width of the yaw cone, radians. */
+  yawRange: number;
+  pitchMin: number;
+  pitchMax: number;
+  /** Radians of soft resistance inside each edge (default 0.12). */
+  soft?: number;
+}
+
+/** An angle wrapped into (-PI, PI]. */
+export function wrapAngle(a: number): number {
+  a %= Math.PI * 2;
+  if (a > Math.PI) a -= Math.PI * 2;
+  else if (a <= -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
+/**
+ * Hold `v` inside [lo, hi] with a soft edge (pure; unit-tested): past the edge it is
+ * clamped; within `soft` of an edge, a move toward it (`delta`, the move just applied,
+ * as subtracted by the caller: v -= delta) is damped by how deep into the band it is,
+ * so the view slows into the limit rather than stopping dead.
+ */
+export function softLimit(v: number, lo: number, hi: number, soft: number, delta = 0): number {
+  if (soft > 0 && delta !== 0) {
+    const prev = v + delta;
+    if (v > hi - soft && v > prev) v = prev + (v - prev) * Math.max(0.15, (hi - prev) / soft);
+    else if (v < lo + soft && v < prev) v = prev + (v - prev) * Math.max(0.15, (prev - lo) / soft);
+  }
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
 /** Fraction of each breath cycle spent inhaling. */
 export const INHALE_FRACTION = 0.42;
 
@@ -207,6 +242,16 @@ export class PlayerController implements System {
 
   /** When false the camera is driven by a cutscene. */
   controlsCamera = true;
+
+  /**
+   * A cone the view is held in (P.1: young Leah looking out through the crack of a
+   * closet door), or null (free look, the default; SceneManager clears it on scene
+   * exit). Yaw and pitch in radians: the view stays within `yawRange` of `yaw` and
+   * between `pitchMin` and `pitchMax`, eased against the edge over the last `soft`
+   * radians (the mouse meets resistance there, never a hard wall). Unreal: clamp the
+   * control rotation (PlayerCameraManager ViewYawMin/Max, ViewPitchMin/Max).
+   */
+  lookLimit: LookLimit | null = null;
 
   private world: CollisionWorld | null = null;
   private eye = DEFAULT_TUNING.eyeStand;
@@ -301,6 +346,11 @@ export class PlayerController implements System {
     this.yaw -= look.dx;
     this.pitch -= look.dy * (ctx.settings.get('invertY') ? -1 : 1);
     this.pitch = THREE.MathUtils.clamp(this.pitch, -1.45, 1.45);
+    if (this.lookLimit) {
+      const L = this.lookLimit;
+      this.yaw = L.yaw + softLimit(wrapAngle(this.yaw - L.yaw), -L.yawRange, L.yawRange, L.soft ?? 0.12, look.dx);
+      this.pitch = softLimit(this.pitch, L.pitchMin, L.pitchMax, L.soft ?? 0.12, look.dy);
+    }
 
     // ----- crouch (toggle or hold, per settings); standing is refused (and queued) under a low ceiling -----
     if (ctx.settings.get('crouchMode') === 'hold') {

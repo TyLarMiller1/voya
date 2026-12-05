@@ -1,0 +1,657 @@
+import * as THREE from 'three';
+import type { GameContext } from '../core/Game';
+import type { AudioHandle } from '../audio/AudioSystem';
+import { createPS1Material } from '../rendering/ps1Material';
+import { ApartmentScene, CANDLES } from './apartment/ApartmentScene';
+import { Takes, findMesh } from './apartment/cast';
+import { TvBattery } from './apartment/tvBattery';
+
+/**
+ * P.1 "The TV Night" (script.md P.1): young Leah, nine, in the family flat eighteen
+ * years before the story. First person; the tutorial of moving, looking, hiding and
+ * keeping a small TV on.
+ *
+ * Beats (game time; the numbers are the scene's own pacing, the words are dialogue.json):
+ *  1. Opening, out of black (fadeIn 0: the scene fades itself in over FADE_IN s). Leah stands
+ *     by the hall arch, the move locked (owner `p1:opening`), the look free. The father hunches
+ *     over the barricade against the front door with an old set belted to his chest, the
+ *     mother holds the small portable TV. p1_opening plays; at the end of "Leah, baby..." the
+ *     mother puts the set in Leah's arms (it slides into the first-person hold).
+ *  2. "A long silence outside": the rain and the far siren drop out, the room tone with them;
+ *     then the wet steps on the stairwell behind the front door (occluded), every TV in the
+ *     flat flickers at once, the father turns: "Closet. Now." Objective p1_closet, flag
+ *     p1_closet_now, a checkpoint save (spawn closet_now). The move is free.
+ *  3. The walk: hall, Leah's room, the closet. The TV battery (scenes.json tvBattery, see
+ *     apartment/tvBattery.ts) drains while she moves, never while she stands still; low, the
+ *     static falters (screen, its light, the hiss, the battery lamp). If it dies: the static
+ *     cuts, the stairwell again, a fade, and a gentle restart at the checkpoint with a fresh
+ *     battery (save.restore; the opening is not replayed: flag p1_closet_now).
+ *  4. The trigger p1_closet plays cutscene p1_closet: the mother kneels in the doorway, lit
+ *     by Leah's TV, says her line and closes the door to a crack; a glide into Leah's eyes
+ *     (sitting, eye 0.72 m). Hand-over: objective p1_still, emit p1.hold_still.
+ *  5. Hold still (HOLD_* timeline): the move locked (`p1:closet`), the look limited to the
+ *     crack (PlayerController.lookLimit: she can look away, at the closet wall or her TV).
+ *     Down the hall her father stands guard over the hall candle; a floorboard; his screen
+ *     bends; something tall crosses the living room behind him; he turns to it. Scare: every
+ *     TV flickers at once (the sting), the screens black out, and when they come back his
+ *     static has stopped and he is gone; the hall candle with him. Silence. The mother screams
+ *     "Leah!" once, off screen. Then nothing: only Leah's TV hisses in her arms. The view holds
+ *     on the crack, a hard cut to black, the hiss carries over the black into P.2.
+ * REDUCE FLASHING: the flickers dim and swell instead of strobing; no screen static spike.
+ * Unreal: one Level Sequence per cutscene (p1_closet in cutscenes.json); beats 1-2 and 5 are
+ * a Sequence driven from the level blueprint with the same timings (the constants below).
+ */
+
+/** Seconds the scene takes to come out of black at the start. */
+const FADE_IN = 3.2;
+/** Young Leah: a nine-year-old's body (PlayerController tuning). */
+const YOUNG = {
+  walk: 1.0,
+  run: 2.4,
+  crouch: 0.7,
+  eyeStand: 1.18,
+  eyeCrouch: 0.78,
+  radius: 0.22,
+  stepHeight: 0.24,
+  strideWalk: 0.5,
+  strideRun: 0.92,
+  strideCrouch: 0.38,
+  bobAmount: 0.026,
+};
+/** Sitting on the closet floor. */
+const SEATED_EYE = 0.72;
+/** The view through the crack: centred down the hall (+z), how far she can turn, and look up/down. */
+const CRACK_LOOK = { yaw: Math.PI, yawRange: 0.62, pitchMin: -1.05, pitchMax: 0.32, soft: 0.14 };
+/** Hiss loops (volume): her own set in her arms; the others are positional. */
+const HISS_HELD = 0.032;
+const HISS_FATHER = 0.04;
+const HISS_CRT = 0.03;
+/** The held TV's light (cold), at full battery. */
+const TV_LIGHT = 0.55;
+/**
+ * Where the set sits in her arms, camera space (m): low in the frame, hugged to her, the
+ * screen turned up to her face (she watches the static: the battery shows in it).
+ */
+const HOLD_AT = new THREE.Vector3(0.0, -0.27, -0.42);
+const HOLD_TILT = -0.5;
+/** The thing in the hall: out of the parents' doorway, behind the candle, into the bathroom. */
+const FIGURE_FROM = new THREE.Vector3(-0.95, 0, -2.5);
+const FIGURE_TO = new THREE.Vector3(1.15, 0, -3.8);
+/** The father on guard at the end of the hall, his screen toward Leah's door. */
+const FATHER_GUARD = new THREE.Vector3(0.0, 0, -4.2);
+
+type Phase = 'opening' | 'walk' | 'closet' | 'hold' | 'end' | 'fail';
+
+const _v = new THREE.Vector3();
+const _q = new THREE.Quaternion();
+const _m = new THREE.Matrix4();
+const _s = new THREE.Vector3();
+const _to = new THREE.Vector3();
+const _tq = new THREE.Quaternion();
+/** The set's pivot (base centre) below the slot's centre. */
+const _pivot = new THREE.Matrix4().makeTranslation(0, -0.08, 0);
+const LED_GREEN = new THREE.Color('#6cff5a');
+const LED_AMBER = new THREE.Color('#ffb02a');
+const LED_RED = new THREE.Color('#ff2a14');
+const LED_DIM = new THREE.Color('#3a0804');
+const LED_OFF = new THREE.Color('#000000');
+
+export default class P1Scene extends ApartmentScene {
+  readonly assets = [
+    ...ApartmentScene.KIT,
+    'model.prop.chair', 'model.prop.chair_cardigan', 'model.father', 'model.mother', 'model.leah_young', 'model.figure',
+    'model.prop.portable_tv',
+    'sfx.p1.stairwell', 'sfx.p1.scream', 'sfx.p1.tv', 'sfx.p1.tv.dead', 'sfx.p1.flicker', 'sfx.p1.warp', 'sfx.p1.creak',
+    'sfx.p1.door', 'sfx.p1.handover', 'amb.rain.distant', 'sfx.siren.distant', 'amb.cine.bed', 'sfx.cine.tone', 'sfx.scare.sting',
+  ];
+
+  private phase: Phase = 'opening';
+  private battery!: TvBattery;
+  private father!: { obj: THREE.Object3D; takes: Takes };
+  private mother!: { obj: THREE.Object3D; takes: Takes };
+  private huddle!: { obj: THREE.Object3D; takes: Takes };
+  private figure!: THREE.Object3D;
+  private fatherScreen: THREE.MeshLambertMaterial | null = null;
+  private fatherGlow: THREE.Object3D[] = [];
+  private fatherScreenMesh: THREE.Mesh | null = null;
+  /** The small set: in the mother's hands, then young Leah's (the view model), then the huddle's. */
+  private tv!: THREE.Object3D;
+  private tvScreen!: THREE.MeshLambertMaterial;
+  private tvLight!: THREE.PointLight;
+  private tvLed!: THREE.MeshLambertMaterial;
+  /** First-person hold: a group following the player camera; `slot` is where the set sits. */
+  private view = new THREE.Group();
+  private slot = new THREE.Group();
+  private handover: { t: number; from: THREE.Matrix4 } | null = null;
+  private tableLight!: THREE.PointLight;
+  private crtLight!: THREE.PointLight;
+  private auxLight!: THREE.PointLight;
+  private hiss: AudioHandle | null = null;
+  private fatherHiss: AudioHandle | null = null;
+  private crtHiss: AudioHandle | null = null;
+  private rain: AudioHandle | null = null;
+  private siren: AudioHandle | null = null;
+  private warp: AudioHandle | null = null;
+  /** 0..1 how hard every screen flickers now (the stairwell beat and the scare). */
+  private flickerK = 0;
+  /** The screens' bend on the father's set (hold still), 0..1. */
+  private warpK = 0;
+  private fatherDead = false;
+  private crtDead = false;
+  private heldBlack = 0;
+  private figureWalk: { t: number; dur: number } | null = null;
+  private fatherTurn: { t: number; dur: number; from: number; to: number } | null = null;
+  private offs: (() => void)[] = [];
+
+  constructor(ctx: GameContext) {
+    super('p1', ctx, 'night');
+  }
+
+  async load(): Promise<void> {
+    this.buildSet();
+    this.dress();
+    this.buildCast();
+    this.flushProps();
+  }
+
+  /** Night only: the barricade, the candles, dinner left. */
+  private dress(): void {
+    // the barricade: the bookcase on the front door, the sofa shoved against it, the armchair jammed in
+    this.placeProp('model.apt.bookcase', [1.84, 0, 2.0], { rotY: -90 });
+    this.placeProp('model.apt.sofa', [1.14, 0, 2.0], { rotY: -90 });
+    this.placeProp('model.apt.armchair', [1.2, 0, 0.62], { rotY: -118 });
+    // the coffee table dragged out of the way, at an angle
+    this.placeProp('model.apt.coffee_table', [-0.95, 0, 1.95], { rotY: 24 });
+    this.candle('table', true, { w: 1.0, h: 0.8, pos: [-1.72, 0.758, 0.36] });
+    this.candle('table2', true);
+    this.candle('kitchen', true, { w: 0.7, h: 0.5, pos: [-2.45, 0.902, -0.72] });
+    this.candle('hall', true, { w: 1.2, h: 1.2, pos: [0.3, 0.004, -2.95] });
+    this.candle('dresser', true, { w: 0.65, h: 0.4, pos: [-1.0, 0.864, -4.84] });
+    // the real lights: the table's candles (warm), the CRT (cold); the held set's and one that moves with the beats
+    this.tableLight = this.addPointLight([-1.72, 1.08, 0.38], '#ff9a4c', 1.5, 4.6);
+    this.crtLight = this.addPointLight([-2.3, 0.74, 1.6], '#a4c6e4', 1.2, 4.2);
+    this.auxLight = this.addPointLight([0.4, 1.2, 2.3], '#a4c6e4', 0.5, 2.2);
+  }
+
+  private buildCast(): void {
+    const ctx = this.ctx;
+    this.father = this.addCast('model.father', [0.38, 0, 2.18], 90, 'A_Father_Brace', 'father', 1);
+    this.mother = this.addCast('model.mother', [-0.2, 0, 0.5], 163, 'A_Mother_HoldTV', 'mother', 2);
+    // the father's chest set: its own static (so it can bend and die here), its halo/glint switchable
+    const fs = findMesh(this.father.obj, 'screen_front');
+    this.fatherScreenMesh = fs;
+    if (fs) this.fatherScreen = this.liveScreen(fs, [0, 0, 0.5, 0.5], 1.0);
+    this.father.obj.traverse((o) => {
+      if (o.name === 'halo' || o.name === 'glint') this.fatherGlow.push(o);
+    });
+    // the thing behind him: the suited figure's body, stretched tall, its screens dark (no suits yet)
+    this.figure = this.addModel('model.figure', [-2.6, 0, 0.95], 90);
+    this.figure.scale.set(0.95, 1.3, 0.95);
+    const dark = this.own(createPS1Material({ color: '#050506' }));
+    this.figure.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && (o.name === 'screen_front' || o.name === 'screen_back')) m.material = dark;
+      if (o.name === 'halo' || o.name === 'glint') o.visible = false;
+    });
+    this.figure.visible = false;
+    this.playIdle(this.figure);
+
+    // the small set
+    this.tv = ctx.assets.getModel('model.prop.portable_tv');
+    const scr = findMesh(this.tv, 'emit_screen');
+    this.tvScreen = scr ? this.liveScreen(scr, [0.5, 0, 1, 0.5], 1.15, '#eef6ff') : this.own(createPS1Material());
+    this.tvLight = new THREE.PointLight('#a8c8e4', TV_LIGHT, 3.0, 1.6);
+    // the light sits just off the glass, level with the case front (which it only grazes, so the
+    // case never flares) and washes what faces the screen: the mother's front, Leah's face, walls
+    this.lightOnSet();
+    // the battery lamp: a pinhead on the top by the dials (diegetic indicator; an emit_led slot
+    // on SM_PortableTV in the next art pass)
+    this.tvLed = this.own(createPS1Material({ color: '#000000', emissive: '#7cff6a', noSnap: true }));
+    const led = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.005, 0.012), this.tvLed);
+    led.position.set(0.075, 0.166, 0.05);
+    this.tv.add(led);
+    this.tv.traverse((o) => {
+      o.frustumCulled = false;
+    });
+
+    // young Leah, huddled (the cutscene's stand-in body)
+    this.huddle = this.addCast('model.leah_young', [0, 0, -8.0], 0, 'A_LeahYoung_Huddle', 'youngleah', 3);
+    this.huddle.obj.visible = false;
+
+    // the first-person hold: the set in the lower frame
+    this.view.add(this.slot);
+    this.slot.position.copy(HOLD_AT);
+    this.slot.rotation.set(HOLD_TILT, 0, 0);
+    this.view.visible = false;
+  }
+
+  /** The set in the mother's hands (both hands at the waist, A_Mother_HoldTV). */
+  private tvToMother(): void {
+    const m = this.mother.obj;
+    m.updateMatrixWorld(true);
+    const hr = m.getObjectByName('hand_r');
+    const hl = m.getObjectByName('hand_l');
+    if (!hr || !hl) {
+      this.scene.add(this.tv);
+      this.tv.position.set(-0.15, 0.9, 0.2);
+      return;
+    }
+    const a = hr.getWorldPosition(new THREE.Vector3());
+    const b = hl.getWorldPosition(new THREE.Vector3());
+    const mid = a.add(b).multiplyScalar(0.5);
+    this.scene.add(this.tv);
+    this.tv.position.set(mid.x, mid.y - 0.06, mid.z);
+    this.tv.rotation.set(0, m.rotation.y, 0);
+    // the screen faces Leah: the set is turned to her, as the mother shows it
+    this.tv.updateMatrixWorld(true);
+    hr.attach(this.tv);
+    this.lightOnSet();
+  }
+
+  private tvToView(): void {
+    this.slot.add(this.tv);
+    this.tv.position.set(0, -0.08, 0);
+    this.tv.rotation.set(0, 0, 0);
+    this.tv.scale.set(1, 1, 1);
+    // in her arms the glass faces her: its light goes out ahead of her, where she looks, so
+    // the hall reads and the set's own case never flares in the lower frame
+    this.view.add(this.tvLight);
+    this.tvLight.position.set(0, -0.12, -0.75);
+  }
+
+  /** The set's light just off its glass (grazing its own case), in someone else's hands. */
+  private lightOnSet(): void {
+    this.tv.add(this.tvLight);
+    this.tvLight.position.set(-0.03, 0.09, 0.11);
+  }
+
+  /** The set in the huddled girl's arms (cutscene and P.2's pose). */
+  private tvToHuddle(): void {
+    const b = this.huddle.obj;
+    b.updateMatrixWorld(true);
+    const hr = b.getObjectByName('hand_r');
+    const hl = b.getObjectByName('hand_l');
+    const sp = b.getObjectByName('spine_03') ?? b;
+    if (hr && hl) {
+      const mid = hr.getWorldPosition(new THREE.Vector3()).add(hl.getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5);
+      this.scene.add(this.tv);
+      this.tv.position.set(mid.x, mid.y - 0.07, mid.z + 0.02);
+      this.tv.rotation.set(-0.25, b.rotation.y, 0);
+      this.tv.updateMatrixWorld(true);
+      sp.attach(this.tv);
+      this.lightOnSet();
+    } else {
+      this.scene.add(this.tv);
+      this.tv.position.set(0, 0.35, -7.82);
+      this.lightOnSet();
+    }
+  }
+
+  enter(ctx: GameContext, spawnId?: string): void {
+    Object.assign(ctx.player.tuning, YOUNG);
+    super.enter(ctx, spawnId);
+    this.battery = new TvBattery(this.def.tvBattery ?? { walkSeconds: 26, runFactor: 2.4, start: 1, low: 0.3 });
+    // the player camera carries the first-person hold
+    this.scene.add(ctx.player.camera);
+    ctx.player.camera.add(this.view);
+    ctx.audio.setReverb('small');
+    ctx.renderer.grade = Math.max(ctx.renderer.grade, 0.6);
+    this.rain = ctx.audio.play('amb.rain.distant', { loop: true, volume: 0.05, fadeIn: 2, noCaption: true, position: new THREE.Vector3(-0.6, 1.6, 3.4), refDistance: 2.5 });
+    this.siren = ctx.audio.play('sfx.siren.distant', { loop: true, volume: 0.012, fadeIn: 4, noCaption: true, position: new THREE.Vector3(3, 6, 12), refDistance: 4 });
+    this.crtHiss = ctx.audio.play('sfx.p1.tv', { loop: true, volume: HISS_CRT, noCaption: true, position: new THREE.Vector3(-2.5, 0.75, 1.6), refDistance: 1.2, offset: 2.1 });
+    this.fatherHiss = ctx.audio.play('sfx.p1.tv', { loop: true, volume: HISS_FATHER, noCaption: true, position: new THREE.Vector3(0.5, 1.3, 2.2), refDistance: 1.0, offset: 4.4 });
+    ctx.audio.setRoomTone(0.7, 1);
+    ctx.cutscenes.registerActor('mother', this.mother.obj);
+    ctx.cutscenes.registerActor('leah', this.huddle.obj, { atPlayer: true });
+    this.offs.push(
+      ctx.events.on('custom', (e) => this.onCustom(e.event)),
+      ctx.events.on('cutscene:start', () => {
+        this.view.visible = false;
+      }),
+      ctx.events.on('dialogue:lineEnd', (e) => {
+        if (e.id === 'p1_040_mother') this.startHandover();
+      }),
+    );
+    const resumed = ctx.flags.get('p1_closet_now') === true;
+    if (resumed) void this.resume();
+    else void this.opening();
+  }
+
+  exit(ctx: GameContext): void {
+    for (const off of this.offs) off();
+    this.offs = [];
+    ctx.player.camera.remove(this.view);
+    this.scene.remove(ctx.player.camera);
+    ctx.player.lookLimit = null;
+    super.exit(ctx);
+  }
+
+  // ------------------------------------------------------------------ beats
+
+  private async opening(): Promise<void> {
+    const ctx = this.ctx;
+    this.phase = 'opening';
+    this.tvToMother();
+    ctx.input.lock('p1:opening', { move: true, look: false });
+    ctx.fade.cut(1);
+    void ctx.fade.to(0, FADE_IN);
+    if (!(await this.wait(FADE_IN - 0.6))) return;
+    if (!(await ctx.dialogue.play('p1_opening')) || !this.alive) return;
+    if (!(await this.wait(1.6))) return;
+    // a long silence outside
+    this.rain?.setVolume(0, 3.5);
+    this.siren?.setVolume(0, 2.5);
+    ctx.audio.setRoomTone(0.25, 3);
+    if (!(await this.wait(5.2))) return;
+    // the stairwell, slow and wet, behind the front door
+    const st = ctx.audio.play('sfx.p1.stairwell', { position: new THREE.Vector3(2.9, 1.0, 2.4), refDistance: 2.2, occlusion: true, volume: 1.1 });
+    st.setOcclusion(0.55, 0);
+    if (!(await this.wait(2.5))) return;
+    this.flickerAll(0.9);
+    if (!(await this.wait(1.1))) return;
+    // the father turns from the door to her
+    this.fatherTurn = { t: 0, dur: 0.8, from: this.father.obj.rotation.y, to: THREE.MathUtils.degToRad(200) };
+    this.father.takes.play('A_Father_Idle', 0.6);
+    if (!(await this.wait(0.5))) return;
+    void ctx.dialogue.play('p1_closet_now');
+    if (!(await this.wait(0.9))) return;
+    this.toWalk();
+    ctx.save.write({ scene: this.id, spawn: 'closet_now', checkpoint: 'p1_closet_now' });
+  }
+
+  /** A restart at the checkpoint: the set already in her arms, the move free, a fresh battery. */
+  private async resume(): Promise<void> {
+    const ctx = this.ctx;
+    this.tvToView();
+    this.father.obj.rotation.y = THREE.MathUtils.degToRad(200);
+    this.father.takes.play('A_Father_Idle', 0);
+    this.mother.obj.visible = false;
+    this.rain?.setVolume(0, 0);
+    this.siren?.setVolume(0, 0);
+    ctx.audio.setRoomTone(0.25, 0);
+    ctx.fade.cut(1);
+    void ctx.fade.to(0, 1.6);
+    this.toWalk();
+  }
+
+  private toWalk(): void {
+    const ctx = this.ctx;
+    this.phase = 'walk';
+    ctx.input.unlock('p1:opening');
+    ctx.flags.set('p1_closet_now', true);
+    if (ctx.objectives.current !== 'p1_closet') ctx.objectives.set('p1_closet');
+    this.battery.reset();
+    this.startHiss();
+    // the moving light goes to Leah's room: the dresser candle is the way in
+    const c = CANDLES.dresser.pos;
+    this.auxLight.position.set(c[0], c[1] + 0.25, c[2] - 0.08);
+    this.auxLight.color.set('#ff9a4c');
+    this.auxLight.intensity = 1.0;
+    this.auxLight.distance = 3.2;
+  }
+
+  private startHiss(): void {
+    if (this.hiss) return;
+    this.hiss = this.ctx.audio.play('sfx.p1.tv', { loop: true, volume: HISS_HELD, offset: 1.3, reverb: 0.05 });
+  }
+
+  private startHandover(): void {
+    if (this.handover || this.phase !== 'opening') return;
+    this.tv.updateMatrixWorld(true);
+    this.handover = { t: 0, from: this.tv.matrixWorld.clone() };
+    this.scene.attach(this.tv);
+    this.ctx.audio.play('sfx.p1.handover', { volume: 0.5, position: this.tv.getWorldPosition(new THREE.Vector3()) });
+    this.mother.takes.play('A_Mother_Idle', 0.9);
+    this.startHiss();
+  }
+
+  /** Every screen in the flat stutters at once for `dur` s (sound: sfx.p1.flicker). */
+  private flickerAll(dur: number): void {
+    this.flickerK = dur;
+    this.ctx.audio.play('sfx.p1.flicker', { volume: 0.8 });
+  }
+
+  private async fail(): Promise<void> {
+    const ctx = this.ctx;
+    if (this.phase !== 'walk') return;
+    this.phase = 'fail';
+    ctx.input.lock('p1:fail', { move: true, look: false });
+    ctx.audio.play('sfx.p1.tv.dead', { volume: 0.7 });
+    this.hiss?.stop(0.05);
+    this.hiss = null;
+    if (!(await this.wait(1.4))) return;
+    const st = ctx.audio.play('sfx.p1.stairwell', { position: new THREE.Vector3(2.4, 1.0, 2.0), refDistance: 2.2, occlusion: true, volume: 1.3 });
+    st.setOcclusion(0.25, 0);
+    if (!(await this.wait(2.2))) return;
+    await ctx.fade.to(1, 1.4);
+    if (!this.alive) return;
+    if (!(await this.wait(0.6))) return;
+    const ok = await ctx.save.restore();
+    if (!ok && this.alive) void this.requestScene(this.id, { spawn: 'closet_now', fadeOut: 0 });
+  }
+
+  private onCustom(name: string): void {
+    const ctx = this.ctx;
+    if (name === 'p1.closet_setup') {
+      this.phase = 'closet';
+      ctx.player.tuning.eyeStand = SEATED_EYE;
+      ctx.player.tuning.eyeCrouch = SEATED_EYE;
+      const sp = this.def.spawns?.closet;
+      if (sp) ctx.player.teleport(sp.pos, sp.yaw);
+      this.huddle.obj.visible = true;
+      this.tvToHuddle();
+      this.mother.obj.visible = true;
+      this.mother.obj.position.set(-0.3, 0, -7.06);
+      this.mother.obj.rotation.set(0, Math.PI, 0);
+      this.mother.takes.play('A_Mother_Kneel', 0);
+      this.swingDoor(this.doors.closetR, 0, 0);
+      this.swingDoor(this.doors.closetL, 82, 0);
+      // the father takes his place at the end of the hall, his screen toward Leah's door;
+      // behind him the parents' door left ajar, the bathroom's open (the way the thing goes)
+      this.father.obj.position.copy(FATHER_GUARD);
+      this.father.obj.rotation.set(0, Math.PI, 0);
+      this.father.takes.play('A_Father_Idle', 0);
+      this.fatherHiss?.setPosition(_v.set(FATHER_GUARD.x, 1.3, FATHER_GUARD.z - 0.15));
+      this.auxLight.position.set(FATHER_GUARD.x, 1.15, FATHER_GUARD.z - 0.32);
+      this.swingDoor(this.doors.parents, 40, 0);
+      this.swingDoor(this.doors.bath, 80, 0);
+      this.auxLight.color.set('#a4c6e4');
+      this.auxLight.intensity = 0.7;
+      this.auxLight.distance = 2.4;
+      this.hiss?.setVolume(HISS_HELD * 0.8, 0.5);
+    } else if (name === 'p1.closet_close') {
+      // she shuts it all the way but for a finger's width; it settles open to the crack later
+      this.swingDoor(this.doors.closetL, 3, 1.15);
+      void this.wait(1.05).then((ok) => {
+        if (ok) this.mother.obj.visible = false;
+      });
+    } else if (name === 'p1.hold_still') {
+      void this.holdStill();
+    } else if (name === 'p1.hall') {
+      // she has gone on ahead of her mother: the mother is next seen at the closet
+      if (!this.inView(this.mother.obj, 1.0)) this.mother.obj.visible = false;
+    }
+  }
+
+  private async holdStill(): Promise<void> {
+    const ctx = this.ctx;
+    this.phase = 'hold';
+    ctx.input.lock('p1:closet', { move: true, look: false });
+    ctx.player.lookLimit = CRACK_LOOK;
+    this.tvToView();
+    this.slot.position.set(HOLD_AT.x, HOLD_AT.y - 0.06, HOLD_AT.z + 0.04);
+    this.huddle.obj.visible = false;
+    // the door, not latched, eases back to its crack: the strip of hall light she watches through
+    if (!(await this.wait(0.9))) return;
+    this.swingDoor(this.doors.closetL, 15, 2.4);
+    ctx.audio.play('sfx.p1.creak', { position: _v.set(-0.4, 1.0, -7.6), refDistance: 1.0, volume: 0.35, noCaption: true });
+    if (!(await this.wait(2.7))) return;
+    ctx.audio.play('sfx.p1.creak', { position: _v.set(0.1, 0.1, -3.2), refDistance: 1.5, volume: 0.6 });
+    if (!(await this.wait(2.2))) return;
+    // his screen bends
+    this.warpK = 0.001;
+    this.warp = ctx.audio.play('sfx.p1.warp', { loop: true, volume: 0.0, position: _v.set(FATHER_GUARD.x, 1.3, FATHER_GUARD.z - 0.15), refDistance: 1.5 });
+    this.warp.setVolume(0.07, 2.5);
+    if (!(await this.wait(2.4))) return;
+    // something tall crosses the hall behind him, out of the parents' room, into the bathroom
+    this.figure.position.copy(FIGURE_FROM);
+    this.figure.rotation.set(0, Math.atan2(FIGURE_TO.x - FIGURE_FROM.x, FIGURE_TO.z - FIGURE_FROM.z), 0);
+    this.figure.visible = true;
+    this.figureWalk = { t: 0, dur: 7.0 };
+    if (!(await this.wait(5.8))) return;
+    this.fatherTurn = { t: 0, dur: 2.2, from: this.father.obj.rotation.y, to: 0.05 };
+    if (!(await this.wait(2.6))) return;
+    // the scare: every TV at once, the sting, black; his static stops, he is gone
+    ctx.audio.play('sfx.scare.sting', { scare: true });
+    this.flickerAll(1.1);
+    if (!(await this.wait(0.7))) return;
+    this.heldBlack = 0.45;
+    this.fatherDead = true;
+    this.crtDead = true;
+    this.father.obj.visible = false;
+    this.figure.visible = false;
+    this.snuff('hall');
+    this.warp?.stop(0.05);
+    this.fatherHiss?.stop(0.03);
+    this.crtHiss?.stop(0.03);
+    this.auxLight.intensity = 0;
+    this.crtLight.intensity = 0;
+    ctx.audio.setRoomTone(0, 0.2);
+    if (!(await this.wait(2.6))) return;
+    ctx.audio.play('sfx.p1.scream', { position: _v.set(-0.8, 1.5, -0.2), refDistance: 2.5, volume: 0.9 });
+    if (!(await this.wait(8.5))) return;
+    // then nothing: only her TV, hissing in her arms. The screen holds on the crack; cut to black
+    this.phase = 'end';
+    ctx.fade.cut(1);
+    if (!(await this.wait(2.8))) return;
+    this.advance();
+  }
+
+  private inView(obj: THREE.Object3D, margin: number): boolean {
+    const cam = this.ctx.player.camera;
+    obj.getWorldPosition(_v);
+    _v.y += 1.0;
+    _v.project(cam);
+    return Math.abs(_v.x) < margin && Math.abs(_v.y) < margin && _v.z < 1;
+  }
+
+  // ------------------------------------------------------------------ frame
+
+  update(dt: number, ctx: GameContext): void {
+    this.updateSet(dt, ctx);
+    const t = this.time;
+    const p = ctx.player;
+    const calm = ctx.settings.get('reduceFlashing');
+
+    // the battery: drains only while she moves (the walk), never in a cutscene
+    if (this.phase === 'walk') {
+      const v = p.velocity;
+      const moving = v.x * v.x + v.z * v.z > 0.04;
+      this.battery.update(dt, moving, p.state.running);
+      if (this.battery.dead) void this.fail();
+    }
+    // the mother stays behind, out of sight, once Leah heads for her room
+    if (this.phase === 'walk' && this.mother.obj.visible && p.position.z < -1.4 && !this.inView(this.mother.obj, 1.05)) this.mother.obj.visible = false;
+
+    // the hand-over: the set slides from her mother's hands into her arms
+    if (this.handover) {
+      const h = this.handover;
+      h.t += dt;
+      const u = Math.min(1, h.t / 0.9);
+      const e = u * u * (3 - 2 * u);
+      this.view.visible = true;
+      this.slot.updateMatrixWorld(true);
+      _m.copy(this.slot.matrixWorld).multiply(_pivot);
+      _m.decompose(_to, _tq, _s);
+      h.from.decompose(_v, _q, _s);
+      this.tv.position.lerpVectors(_v, _to, e);
+      this.tv.quaternion.slerpQuaternions(_q, _tq, e);
+      if (u >= 1) {
+        this.handover = null;
+        this.tvToView();
+      }
+    }
+    // the view model shows in first person only
+    if (this.phase !== 'closet' && !this.handover) this.view.visible = ctx.activeCamera === p.camera && this.tv.parent === this.slot;
+
+    // the set breathes with her: a slow sway, the step bob
+    if (this.tv.parent === this.slot) {
+      const bob = Math.sin(p.gaitPhase * Math.PI * 2) * 0.006;
+      this.slot.rotation.set(HOLD_TILT + Math.sin(t * 1.4) * 0.012, Math.sin(t * 0.9) * 0.02, Math.sin(t * 1.1) * 0.01);
+      this.slot.position.y = (this.phase === 'hold' ? HOLD_AT.y - 0.06 : HOLD_AT.y) + bob + Math.sin(t * 1.4) * 0.002;
+    }
+
+    // ---- screens: flicker, the battery, the warp, death
+    let fk = 1;
+    if (this.flickerK > 0) {
+      this.flickerK = Math.max(0, this.flickerK - dt);
+      if (calm) fk = 0.45 + 0.35 * Math.sin(this.flickerK * 9);
+      else fk = Math.floor(t * 17) % 3 === 0 ? 0.05 : Math.floor(t * 23) % 2 ? 1.5 : 0.35;
+      ctx.renderer.setStatic('p1.flicker', calm ? 0.04 : 0.18 * (fk > 1 ? 1 : 0.4));
+    } else ctx.renderer.setStatic('p1.flicker', 0);
+    let held = 1;
+    if (this.heldBlack > 0) {
+      this.heldBlack = Math.max(0, this.heldBlack - dt);
+      held = 0;
+      fk = 0;
+    }
+    const b = this.phase === 'walk' || this.phase === 'fail' ? this.battery.brightness(t, calm) : 1;
+    const k = this.flicker();
+    this.tvScreen.userData.staticGain = 1.15 * b * fk * held;
+    this.tvLight.intensity = TV_LIGHT * b * fk * held * (0.85 + 0.6 * (k - 0.82));
+    if (this.hiss) this.hiss.setVolume(HISS_HELD * (b > 0.2 ? 0.6 + 0.4 * b : 0.15) * (held > 0 ? 1 : 0), 0.03);
+    // the battery lamp: green, amber when low, a slow red blink near empty
+    const lvl = this.battery.level;
+    const led = this.tvLed;
+    if (lvl <= 0) led.emissive.copy(LED_OFF);
+    else if (lvl < this.battery.def.low * 0.45) led.emissive.copy(Math.floor(t * 2.2) % 2 ? LED_RED : LED_DIM);
+    else if (this.battery.low) led.emissive.copy(LED_AMBER);
+    else led.emissive.copy(LED_GREEN);
+
+    if (this.fatherScreen) {
+      let g = this.fatherDead ? 0 : fk;
+      if (this.warpK > 0 && !this.fatherDead) {
+        this.warpK = Math.min(1, this.warpK + dt / 6);
+        const w = this.warpK;
+        // the picture bends: it swells and sags, rolls dark, a slow wrongness (calm: no sudden drops)
+        g *= 1 + 0.5 * w * Math.sin(t * 2.3) * Math.sin(t * 0.7) - (calm ? 0 : (Math.floor(t * 9) % 5 === 0 ? 0.6 * w : 0));
+        const fsm = this.fatherScreenMesh;
+        if (fsm) fsm.scale.set(1 + 0.05 * w * Math.sin(t * 5.1), 1 - 0.07 * w * Math.sin(t * 3.3 + 1), 1);
+      }
+      this.fatherScreen.userData.staticGain = g;
+      for (const o of this.fatherGlow) o.visible = !this.fatherDead && g > 0.3;
+    }
+    if (this.crtScreen) this.crtScreen.userData.staticGain = this.crtDead ? 0 : fk;
+    if (!this.crtDead) this.crtLight.intensity = 1.2 * fk * (0.8 + 0.8 * (k - 0.82));
+    if (this.phase === 'opening' || this.phase === 'walk') this.auxLight.intensity = this.phase === 'opening' ? 0.5 * fk * (0.8 + 0.8 * (k - 0.82)) : 1.0;
+    if (this.phase === 'hold' && !this.fatherDead) this.auxLight.intensity = 0.7 * fk * (this.warpK > 0 ? 0.7 + 0.3 * Math.sin(t * 2.3) : 1);
+    // the table candles' light gutters with their flames
+    const gut = 0.86 + (calm ? 0.25 : 1) * (0.08 * Math.sin(t * 9.3) * Math.sin(t * 3.7) + (calm ? 0 : 0.06 * Math.sin(t * 23.1)));
+    this.tableLight.intensity = 1.5 * gut;
+
+    // ---- the figure and the father's turn
+    if (this.figureWalk) {
+      const w = this.figureWalk;
+      w.t += dt;
+      const u = Math.min(1, w.t / w.dur);
+      this.figure.position.lerpVectors(FIGURE_FROM, FIGURE_TO, u * u * (3 - 2 * u) * 0.4 + u * 0.6);
+      if (u >= 1) {
+        this.figureWalk = null;
+        this.figure.visible = false;
+      }
+    }
+    if (this.fatherTurn) {
+      const f = this.fatherTurn;
+      f.t += dt;
+      const u = Math.min(1, f.t / f.dur);
+      const e = u * u * (3 - 2 * u);
+      this.father.obj.rotation.y = f.from + (f.to - f.from) * e;
+      if (u >= 1) this.fatherTurn = null;
+    }
+  }
+
+  dispose(): void {
+    this.view.removeFromParent();
+    super.dispose();
+  }
+}

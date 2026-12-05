@@ -82,6 +82,61 @@
       "text": "[The door rattles. Locked.]",
       "seconds": 2.5,
       "priority": "info"
+    },
+    "sfx.p1.stairwell": {
+      "text": "[Something on the stairwell. Slow and wet.]",
+      "seconds": 4,
+      "priority": "threat"
+    },
+    "sfx.p1.scream": {
+      "text": "[Her mother screams: \"Leah!\"]",
+      "seconds": 3,
+      "priority": "threat"
+    },
+    "sfx.p1.tv": {
+      "text": "[The little TV hisses]",
+      "seconds": 2.5,
+      "oncePerScene": true,
+      "priority": "ambience"
+    },
+    "sfx.p1.tv.dead": {
+      "text": "[The TV dies]",
+      "seconds": 2.5,
+      "priority": "info"
+    },
+    "sfx.p1.flicker": {
+      "text": "[Every TV stutters at once]",
+      "seconds": 2.5,
+      "priority": "threat"
+    },
+    "sfx.p1.warp": {
+      "text": "[The static bends, low and wrong]",
+      "seconds": 3,
+      "oncePerScene": true,
+      "priority": "threat"
+    },
+    "sfx.p1.creak": {
+      "text": "[The floor creaks]",
+      "seconds": 2,
+      "oncePerScene": true,
+      "priority": "threat"
+    },
+    "sfx.p2.steps": {
+      "text": "[Slow footsteps]",
+      "seconds": 2.5,
+      "oncePerScene": true,
+      "priority": "info"
+    },
+    "sfx.p2.door": {
+      "text": "[The closet door opens]",
+      "seconds": 2,
+      "priority": "info"
+    },
+    "amb.p2.birds": {
+      "text": "[Birds, outside]",
+      "seconds": 3,
+      "oncePerScene": true,
+      "priority": "ambience"
     }
   }
 }

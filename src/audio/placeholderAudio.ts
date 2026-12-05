@@ -337,6 +337,14 @@ export const SYNTH_LEVELS = {
   uiInteractPeak: 10 ** (-16 / 20),
   uiObjectiveRms300: 10 ** (-34 / 20),
   doorRattlePeak: 10 ** (-15 / 20),
+  /**
+   * wetStairs (P.1, the stairwell "slow and wet"): three dragging steps, each a low
+   * thud, a wet smack and a squelch; its loudest 400 ms -24 dBFS RMS in the buffer.
+   * The scene plays it occluded behind the front door, about a walking step's level.
+   */
+  wetStairsRms400: 10 ** (-24 / 20),
+  /** scream (P.1, the mother's scream, off screen): one held "Lee-ah!" vowel glide; loudest 400 ms -16 dBFS RMS. */
+  screamRms400: 10 ** (-16 / 20),
 } as const;
 
 /** Render a named placeholder (one channel). Deterministic per name (seeded). */
@@ -378,6 +386,10 @@ export function synthNamed(name: AudioSynthName | string, sr: number): Float32Ar
       return synthUiObjective(sr, 0x0e06);
     case 'doorRattle':
       return synthDoorRattle(sr, 0xd00e);
+    case 'wetStairs':
+      return synthWetStairs(sr, 0x57a1);
+    case 'scream':
+      return synthScream(sr, 0x5c4e);
     default:
       return null;
   }
@@ -1926,3 +1938,79 @@ export function createWadeDrag(ctx: BaseAudioContext): WadeDrag {
 
 /** Wade drag level at full effort (pink noise is ~-15 dBFS RMS before the band filter). */
 const WADE_GAIN = 0.22;
+
+/**
+ * P.1: "a sound on the stairwell, slow and wet". 6 s: three heavy, uneven steps
+ * (0.35, 2.2, 4.3 s), each a low thud with its pitch sinking, a wet smack, then a
+ * squelch whose band slides down as the weight comes off; a slow drag swells
+ * between them; two drips after. Level: SYNTH_LEVELS.wetStairsRms400.
+ */
+function synthWetStairs(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const len = Math.ceil(sr * 6);
+  const out = new Float32Array(len);
+  const steps = [0.35, 2.2, 4.3];
+  const smack = new Biquad('bandpass', sr, 900, 1.2);
+  const sq = new Biquad('bandpass', sr, 1500, 3);
+  const drag = new Biquad('lowpass', sr, 320, 0.7);
+  const drip = new Resonator(1700, 0.03, sr);
+  let ph = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    const n = r() * 2 - 1;
+    let s = 0;
+    let sqAmt = 0;
+    let sqF = 1500;
+    let since = 10;
+    for (let k = 0; k < steps.length; k++) {
+      const u = t - steps[k];
+      if (u >= 0 && u < since) since = u;
+      if (u < -0.01 || u > 1.2) continue;
+      const w = 1 - k * 0.12;
+      s += Math.sin(ph) * env(u, 0.004, 0.16) * 0.9 * w;
+      s += smack.run(n) * env(u - 0.01, 0.002, 0.05) * 2.2 * w;
+      sqAmt += env(u - 0.08, 0.06, 0.28) * (0.6 + 0.4 * Math.sin(u * 2 * Math.PI * 23)) * w;
+      sqF = 1600 - 1000 * Math.min(1, Math.max(0, u / 0.5));
+    }
+    const f0 = 58 - 14 * Math.min(1, since / 0.3);
+    ph += (2 * Math.PI * f0) / sr;
+    if ((i & 63) === 0) sq.set(sqF, 3);
+    s += sq.run(n) * sqAmt * 1.6;
+    const between = Math.max(0, Math.sin((t / 6) * Math.PI * 3.1)) * (t < 5.4 ? 1 : 0);
+    s += drag.run(n) * 0.5 * between;
+    s += drip.run((t > 5.2 && t < 5.2005) || (t > 5.7 && t < 5.7005) ? n * 0.4 : 0) * 0.5;
+    out[i] = s;
+  }
+  return levelTo(out, sr, 0.4, SYNTH_LEVELS.wetStairsRms400, 0.7);
+}
+
+/**
+ * P.1: the mother's scream, off screen (the stand-in until a voice file exists): one
+ * held, breaking "Lee-ah!": a breathy sawtooth source at ~560 Hz rising into a break
+ * at the end, 6 Hz vibrato widening, through two formants gliding from "ee" (300 /
+ * 2300 Hz) to "ah" (800 / 1200 Hz), 1.6 s. Level: SYNTH_LEVELS.screamRms400.
+ */
+function synthScream(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const len = Math.ceil(sr * 1.6);
+  const out = new Float32Array(len);
+  const f1 = new Biquad('bandpass', sr, 300, 4);
+  const f2 = new Biquad('bandpass', sr, 2300, 6);
+  const f3 = new Biquad('bandpass', sr, 3000, 8);
+  let ph = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    const u = Math.min(1, Math.max(0, (t - 0.18) / 0.25));
+    const f = 560 + 120 * Math.min(1, t / 0.3) + 90 * Math.max(0, t - 1.1) - 60 * u + (6 + 14 * t) * Math.sin(2 * Math.PI * 6 * t);
+    ph += f / sr;
+    if (ph >= 1) ph -= 1;
+    const src = (2 * ph - 1) * 0.8 + (r() * 2 - 1) * (0.25 + 0.3 * Math.max(0, t - 1.0));
+    if ((i & 63) === 0) {
+      f1.set(300 + 500 * u, 4);
+      f2.set(2300 - 1100 * u, 6);
+    }
+    const a = Math.min(1, t / 0.05) * (t > 1.25 ? Math.exp(-(t - 1.25) / 0.12) : 1);
+    out[i] = (f1.run(src) * 1.0 + f2.run(src) * 0.6 + f3.run(src) * 0.25) * a;
+  }
+  return levelTo(out, sr, 0.4, SYNTH_LEVELS.screamRms400, 0.9);
+}

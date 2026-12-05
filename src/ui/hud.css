@@ -1576,6 +1576,16 @@ html:not(.pixel-font) #hud {
   max-width: calc(var(--u) * 6 * 40);
   text-align: center;
 }
+/* a logo card (P.2's DISTORTED LIGHT): the title logotype at its own pixel size, the menu's chroma fringe */
+#card .card.logo .ct {
+  max-width: none;
+  line-height: 0;
+}
+#card .card .card-img {
+  width: calc(var(--u) * 240);
+  image-rendering: pixelated;
+  filter: drop-shadow(calc(var(--u) * 1) 0 0 rgba(215, 40, 30, 0.5)) drop-shadow(calc(var(--u) * -1) 0 0 rgba(40, 170, 210, 0.35));
+}
 #card .card .rule {
   width: calc(var(--u) * 96);
   height: var(--u);

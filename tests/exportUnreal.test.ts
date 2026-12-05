@@ -213,6 +213,7 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         spawns: { default: { pos: [0, 0, 3], yaw: 90 } },
         titleView: { pos: [0, 1.6, 0], look: [0, 1.6, -5], fov: 54 } as { pos: number[]; look: number[]; fov?: number },
         lightZones: [{ pos: [0.3, 0, -0.9], radius: 2.6 }],
+        tvBattery: { walkSeconds: 20, runFactor: 2, start: 1, low: 0.25 },
         triggers: [
           { id: 'b', shape: 'box', pos: [0, 1, -2], size: [2, 2, 1], once: true, if: { flag: 'x' }, actions: [{ do: 'flag', key: 'x', value: true }], onExit: [{ do: 'flag', key: 'y', value: true }] },
           { id: 't', shape: 'timer', after: 3, actions: [] },
@@ -233,6 +234,7 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       'environment.ambient': k.ambient,
       suit: k.suit,
       titleView: k.titleView,
+      tvBattery: k.tvBattery,
       spawns: k.spawn,
       lightZones: k.lightZone,
       triggers: [...new Set(Object.values(k.trigger).flat())],
@@ -272,6 +274,6 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
     expect((tr.TitleView as { Location: unknown }).Location).toEqual(toUELocation(scenes.scenes.test_room.titleView!.pos as Vec3));
     expect(tr.AmbientIntensity).toBe(scenes.scenes.test_room.environment!.ambient.intensity);
     expect(t.DT_LightZones.filter((r) => r.Scene === 'test_room').length).toBe(scenes.scenes.test_room.lightZones!.length);
-    expect(t.DT_Scenes.find((r) => r.Name === 'p1')).toMatchObject({ HasTitleView: false, HasEnvironment: false, Module: '' });
+    expect(t.DT_Scenes.find((r) => r.Name === '2_7')).toMatchObject({ HasTitleView: false, HasEnvironment: false, Module: '' });
   });
 });
