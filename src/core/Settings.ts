@@ -27,6 +27,12 @@ export interface SettingsData {
   reduceFlashing: boolean;
   /** Gamepad preset: 'standard' (left stick moves, right stick looks) or 'southpaw' (swapped). Input reads it. */
   padLayout: PadLayout;
+  /** Invert the look stick's vertical axis, separately from the mouse's invertY. Input reads it. */
+  padInvertY: boolean;
+  /** Opacity of the plate behind subtitles and captions, 0 (none) .. 1 (solid). Hud applies it. */
+  subtitleBackground: number;
+  /** Fold the mix to mono (one ear, or one speaker). AudioSystem applies it (setMono). */
+  monoAudio: boolean;
 }
 
 export type PadLayout = 'standard' | 'southpaw';
@@ -149,6 +155,9 @@ export const DEFAULT_SETTINGS: SettingsData = {
   keyBindings: {},
   reduceFlashing: false,
   padLayout: 'standard',
+  padInvertY: false,
+  subtitleBackground: 0.75,
+  monoAudio: false,
 };
 
 export type NumSettingKey = { [K in keyof SettingsData]: SettingsData[K] extends number ? K : never }[keyof SettingsData];
@@ -165,6 +174,7 @@ export const SETTING_RANGES: Readonly<Record<NumSettingKey, { min: number; max: 
   ps1Strength: { min: 0, max: 1, step: 0.25 },
   brightness: { min: 0.6, max: 1.4, step: 0.1 },
   cameraMotion: { min: 0, max: 1, step: 0.5 },
+  subtitleBackground: { min: 0, max: 1, step: 0.25 },
 };
 
 /** Allowed values of every string setting. */

@@ -3,6 +3,10 @@ import type { System } from '../core/types';
 import { BINDABLE_ACTIONS, RESERVED_KEYS, isBindableCode, type BindableAction } from '../core/Settings';
 import type { UiText } from '../data/schema';
 import { SETTING_ROWS, type SettingRow } from './settingRows';
+import { HoldRepeat } from './holdRepeat';
+import { fill, keyLabel } from '../ui/keyLabel';
+
+export { fill, keyLabel } from '../ui/keyLabel';
 
 const BOOT = performance.now();
 
@@ -16,57 +20,10 @@ function esc(s: string): string {
   return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 }
 
-/** Fill {name} placeholders in ui.json copy. */
-export function fill(template: string, vars: Record<string, string>): string {
-  return template.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
-}
-
 /** Small deterministic hash so the logo's letters always glitch the same uneven way. */
 function rand(i: number, salt: number): number {
   const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
   return x - Math.floor(x);
-}
-
-const KEY_NAMES: Record<string, string> = {
-  ShiftLeft: 'SHIFT',
-  ShiftRight: 'R-SHIFT',
-  ControlLeft: 'CTRL',
-  ControlRight: 'R-CTRL',
-  AltLeft: 'ALT',
-  AltRight: 'R-ALT',
-  Space: 'SPACE',
-  Tab: 'TAB',
-  Enter: 'ENTER',
-  Backspace: 'BKSP',
-  CapsLock: 'CAPS',
-  ArrowUp: 'UP',
-  ArrowDown: 'DOWN',
-  ArrowLeft: 'LEFT',
-  ArrowRight: 'RIGHT',
-  Minus: '-',
-  Equal: '=',
-  BracketLeft: '[',
-  BracketRight: ']',
-  Semicolon: ';',
-  Quote: "'",
-  Comma: ',',
-  Period: '.',
-  Slash: '/',
-  Backslash: '\\',
-  PageUp: 'PG UP',
-  PageDown: 'PG DN',
-};
-
-/** Short on-screen name of a KeyboardEvent.code: KeyW -> "W", ShiftLeft -> "SHIFT", Numpad8 -> "NUM 8". */
-export function keyLabel(code: string): string {
-  if (KEY_NAMES[code]) return KEY_NAMES[code];
-  let m = /^Key([A-Z])$/.exec(code);
-  if (m) return m[1];
-  m = /^Digit(\d)$/.exec(code);
-  if (m) return m[1];
-  m = /^Numpad(.+)$/.exec(code);
-  if (m) return `NUM ${m[1].toUpperCase()}`;
-  return code.toUpperCase();
 }
 
 // Standard gamepad mapping
@@ -77,6 +34,8 @@ const PAD_UP = 12;
 const PAD_DOWN = 13;
 const PAD_LEFT = 14;
 const PAD_RIGHT = 15;
+/** Directions that auto-repeat while held (HoldRepeat: 0.4 s, then every 0.08 s). */
+const PAD_DIRS = [PAD_UP, PAD_DOWN, PAD_LEFT, PAD_RIGHT] as const;
 
 export { SETTING_ROWS } from './settingRows';
 
@@ -117,8 +76,14 @@ interface CardOptions {
  * Every word on these cards is in src/data/ui.json (validated); the controls
  * strip shows the keys actually bound, the CONTROLS card shows each action's
  * key and gamepad button (for the pad layout chosen in SETTINGS).
- * The title card offers CONTINUE / NEW GAME when a save exists.
+ * The title card offers CONTINUE / NEW GAME when a save exists; the pause
+ * card offers QUIT TO TITLE (ctx.game.toTitle()).
  * With REDUCE FLASHING on, every blink and flicker on the cards stops.
+ *
+ * Gamepad parity: the pause card's controls strip and hint follow
+ * input.lastDevice (pad glyphs from ui.json strip[].pad once the pad was
+ * used, keys again after a key press), live while the card is up. A held
+ * d-pad or stick repeats after 0.4 s, then every 0.08 s (lists and sliders).
  */
 export class MenuSystem implements System {
   private ctx!: GameContext;
@@ -127,6 +92,11 @@ export class MenuSystem implements System {
   private padRaf = 0;
   private gen = 0;
   private padPrev = new Set<number>();
+  private repeat = new Map<number, HoldRepeat>(PAD_DIRS.map((b) => [b, new HoldRepeat()]));
+  /** Directions held when the card opened: they act only after being released once. */
+  private padBlocked = new Set<number>();
+  /** Device the controls strip / hint were drawn for. */
+  private stripDevice: 'kbm' | 'gamepad' = 'kbm';
   private keyHandler: ((e: KeyboardEvent) => void) | null = null;
   private kind: CardKind | null = null;
   /** Action waiting for a key on the CONTROLS card, with its cancel/finish hook. */
@@ -203,12 +173,14 @@ export class MenuSystem implements System {
          <div class="items">
            <button type="button" data-action="resume" data-default>${esc(ui.resume)}</button>
            <button type="button" data-action="settings">${esc(ui.settings)}</button>
+           <button type="button" data-action="quit">${esc(ui.quit)}</button>
          </div>
-         <div class="hint">${esc(ui.hint)}</div>
+         <div class="hint">${esc(this.pauseHint())}</div>
        </div>
        <div class="foot">${this.controls()}</div>`,
       (action) => {
         if (action === 'settings') this.showSettings(() => this.showPause(onResume, 'settings'));
+        else if (action === 'quit') void ctx.game.toTitle();
         else onResume();
       },
       // Esc / Backspace / B resume, like Start: the card is one press away from play.
@@ -304,6 +276,7 @@ export class MenuSystem implements System {
            <div class="head" aria-hidden="true"><span class="ol"></span><span class="ov"><span class="val">${esc(ui.keyHeader)}</span><span class="pad">${esc(ui.padHeader)}</span></span></div>
            <div class="list">${rows}</div>
            <div class="layout">${esc(fill(ui.layout, { layout: layoutName }))}</div>
+           <div class="padnote">${esc(ui.padNote)}</div>
            <div class="status" aria-live="polite"></div>
            <div class="acts">
              <button type="button" class="back" data-action="back">${esc(ui.back)}</button>
@@ -486,18 +459,43 @@ export class MenuSystem implements System {
       </h1>`;
   }
 
-  /** Controls strip from ui.json "strip", with the keys the player has actually bound ("WASD" when all four are single letters). */
+  /**
+   * Controls strip from ui.json "strip": with the keyboard, the keys the
+   * player has actually bound ("WASD" when all four are single letters);
+   * when the gamepad was used last, each entry's `pad` glyph (sticks named
+   * for the PAD LAYOUT preset).
+   */
   private controls(): string {
     const s = this.ctx.settings;
+    const pad = this.ctx.input.lastDevice === 'gamepad';
+    this.stripDevice = pad ? 'gamepad' : 'kbm';
+    const sticks = this.ui.controls.sticks[s.get('padLayout')] ?? this.ui.controls.sticks.standard;
     const items = this.ui.strip.map((c) => {
       let k: string;
-      if (c.actions) {
+      if (pad) k = fill(c.pad, sticks);
+      else if (c.actions) {
         const labels = c.actions.map((a) => keyLabel(s.binding(a)));
         k = labels.every((l) => l.length === 1) ? labels.join('') : labels.join('/');
       } else k = c.key;
       return `<span><b>${esc(k)}</b>${esc(c.label)}</span>`;
     });
-    return `<div class="controls">${items.join('')}</div>`;
+    return `<div class="controls${pad ? ' pad' : ''}">${items.join('')}</div>`;
+  }
+
+  /** The pause card's hint line, for the device used last. */
+  private pauseHint(): string {
+    return this.ctx.input.lastDevice === 'gamepad' ? this.ui.pause.padHint : this.ui.pause.hint;
+  }
+
+  /** The device changed while the pause card is up: redraw its strip and hint. */
+  private refreshDevice(): void {
+    if (this.kind !== 'pause') return;
+    const dev = this.ctx.input.lastDevice === 'gamepad' ? 'gamepad' : 'kbm';
+    if (dev === this.stripDevice) return;
+    const foot = this.el.querySelector('.foot');
+    if (foot) foot.innerHTML = this.controls();
+    const hint = this.el.querySelector('.center .hint');
+    if (hint) hint.textContent = this.pauseHint();
   }
 
   /**
@@ -588,6 +586,8 @@ export class MenuSystem implements System {
     // keyboard: arrows move the highlight / change a value, Enter/Space click (native), Esc backs out
     this.keyHandler = (e: KeyboardEvent) => {
       if (gen !== this.gen || this.capture) return;
+      this.ctx.input.lastDevice = 'kbm';
+      this.refreshDevice();
       if (e.code === 'ArrowDown' || e.code === 'ArrowUp') {
         e.preventDefault();
         this.moveFocus(e.code === 'ArrowDown' ? 1 : -1);
@@ -609,6 +609,9 @@ export class MenuSystem implements System {
 
     // gamepad: the game loop does not update systems while a card is up, so poll here
     this.padPrev = this.padButtons();
+    // a direction already held as the card opens (the press that opened it) waits for its release
+    this.padBlocked = new Set(PAD_DIRS.filter((b) => this.padPrev.has(b)));
+    for (const r of this.repeat.values()) r.reset();
     const poll = () => {
       if (gen !== this.gen) return;
       const now = this.padButtons();
@@ -616,6 +619,21 @@ export class MenuSystem implements System {
       const prev = this.padPrev;
       const pressed = (b: number) => now.has(b) && !prev.has(b);
       this.padPrev = now;
+      if (now.size) this.ctx.input.lastDevice = 'gamepad';
+      this.refreshDevice();
+      // held directions: a press, then auto-repeat (HoldRepeat)
+      const t = performance.now();
+      const fire = (b: number): boolean => {
+        if (this.padBlocked.has(b)) {
+          if (!now.has(b)) this.padBlocked.delete(b);
+          return false;
+        }
+        return this.repeat.get(b)!.update(now.has(b) && !this.capture, t);
+      };
+      const up = fire(PAD_UP);
+      const down = fire(PAD_DOWN);
+      const left = fire(PAD_LEFT);
+      const right = fire(PAD_RIGHT);
       if (this.capture) {
         // waiting for a keyboard key: B cancels, nothing else moves
         if (pressed(PAD_B)) {
@@ -623,11 +641,11 @@ export class MenuSystem implements System {
           this.refreshBindings(this.ui.controls.cancelled);
         }
       } else {
-        if (pressed(PAD_DOWN)) this.moveFocus(1);
-        if (pressed(PAD_UP)) this.moveFocus(-1);
-        if (pressed(PAD_LEFT) || pressed(PAD_RIGHT)) {
+        if (down) this.moveFocus(1);
+        if (up) this.moveFocus(-1);
+        if (left || right) {
           const i = focusedRow();
-          if (i >= 0) this.adjust(i, pressed(PAD_RIGHT) ? 1 : -1);
+          if (i >= 0) this.adjust(i, right ? 1 : -1);
         }
         if (pressed(PAD_B) && opts.onBack) back();
         else if (padKeys.some(pressed)) {

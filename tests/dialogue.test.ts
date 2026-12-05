@@ -28,6 +28,15 @@ const dialogue: DialogueData = {
       ],
     },
     voiced: { scene: 't', lines: [{ id: 't_090_peter', speaker: 'peter', text: 'A short phrase with quite a few words in it.', delivery: 'phone' }] },
+    call: {
+      scene: 't',
+      phoneCall: { caller: 'peter' },
+      lines: [
+        { id: 't_100_peter', speaker: 'peter', text: 'Still walking.', duration: 2 },
+        { id: 't_110_peter', speaker: 'peter', text: 'Almost there.', duration: 2 },
+      ],
+    },
+    locked: { scene: 't', lockInput: true, lines: [{ id: 't_120_leah', speaker: 'leah', text: 'Hold still.', duration: 1 }] },
   },
 };
 
@@ -39,7 +48,9 @@ function setup(voices: Record<string, number> = {}) {
   /** Trigger state as TriggerSystem reports it. */
   const inside = new Set<string>();
   const fired = new Set<string>();
+  const input = { enabled: [true, true] as boolean[], setEnabled: (m: boolean, l: boolean) => (input.enabled = [m, l]) };
   const ctx = {
+    input,
     triggers: { isInside: (id: string) => inside.has(id), hasFired: (id: string) => fired.has(id) },
     events,
     flags: new Flags(events),
@@ -80,7 +91,7 @@ function setup(voices: Record<string, number> = {}) {
   const run = (secs: number) => {
     for (let t = 0; t < secs; t += 1 / 60) d.update(1 / 60);
   };
-  return { d, ctx, events, shown, removed, played, lines, ends, run, inside, fired };
+  return { d, ctx, events, shown, removed, played, lines, ends, run, inside, fired, input };
 }
 
 describe('DialogueSystem', () => {
@@ -201,5 +212,51 @@ describe('DialogueSystem', () => {
     expect(DialogueSystem.durationFor(line)).toBeCloseTo(10 * 0.35 + 0.6);
     expect(DialogueSystem.voiceId(line)).toBe('voice.t_090_peter');
     expect(DialogueSystem.voiceId({ ...line, voice: 'vo.custom' })).toBe('vo.custom');
+  });
+
+  it('channels: an examine line on "main" does not stop a phone call; each channel preempts only itself', async () => {
+    const { d, lines, removed, ends, run, ctx } = setup();
+    const call = d.play('call'); // phoneCall: the 'phone' channel by default
+    run(0.5);
+    expect(d.currentOn('phone')).toBe('call');
+    const examine = d.play('b', { channel: 'main' }); // Leah examines something mid-call
+    run(0.2);
+    expect(d.currentOn('main')).toBe('b');
+    expect(d.currentOn('phone')).toBe('call');
+    expect(removed).not.toContain('Still walking.'); // the call's subtitle stays up beside hers
+    run(1.5);
+    await expect(examine).resolves.toBe(true);
+    run(2.5);
+    await expect(call).resolves.toBe(true);
+    expect(lines).toEqual(['t_100_peter', 't_030_peter', 't_110_peter']);
+    expect(ends.map((e) => `${e.id}:${e.completed}`)).toEqual(['b:true', 'call:true']);
+    expect(ctx.hud.showPhone).toHaveBeenCalledWith('PETER', 'connected');
+    expect(ctx.hud.hidePhone).toHaveBeenCalledTimes(1);
+    // a new call preempts the old call only; stop('phone') leaves 'main' alone
+    const c1 = d.play('call');
+    const m = d.play('a');
+    const c2 = d.play('call');
+    await expect(c1).resolves.toBe(false);
+    d.stop('phone');
+    await expect(c2).resolves.toBe(false);
+    expect(d.currentOn('main')).toBe('a');
+    d.stop();
+    await expect(m).resolves.toBe(false);
+    expect(d.isPlaying).toBe(false);
+  });
+
+  it('lockInput: input is off while the sequence plays and back on when it ends or is stopped', async () => {
+    const { d, run, input } = setup();
+    const done = d.play('locked');
+    expect(d.inputLocked).toBe(true);
+    expect(input.enabled).toEqual([false, false]);
+    run(1.2);
+    await expect(done).resolves.toBe(true);
+    expect(d.inputLocked).toBe(false);
+    expect(input.enabled).toEqual([true, true]);
+    void d.play('locked');
+    d.play('a'); // preempted: the lock goes with it
+    expect(input.enabled).toEqual([true, true]);
+    expect(d.inputLocked).toBe(false);
   });
 });

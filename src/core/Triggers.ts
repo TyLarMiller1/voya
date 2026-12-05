@@ -119,7 +119,7 @@ export class TriggerSystem implements System {
           break;
         case 'scene':
           // the player walked into the next scene: it is an auto-save point
-          void ctx.scenes.request(a.id, { spawn: a.spawn, autosave: true });
+          void ctx.scenes.request(a.id, { spawn: a.spawn, autosave: true, fadeOut: a.fadeOut, fadeIn: a.fadeIn });
           return;
         case 'checkpoint':
           // mid-scene restart point: this scene, at `spawn`, with the objective as it is now

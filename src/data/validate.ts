@@ -78,7 +78,7 @@ export const KNOWN_KEYS = {
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
   scenes: ['startScene', 'order', 'scenes'],
-  scene: ['title', 'module', 'next', 'environment', 'suit', 'spawns', 'objective', 'triggers', 'interactables', 'lightZones'],
+  scene: ['title', 'module', 'next', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones'],
   environment: ['background', 'fog', 'ambient'],
   fog: ['color', 'near', 'far'],
   ambient: ['color', 'intensity'],
@@ -97,7 +97,7 @@ export const KNOWN_KEYS = {
     dialogue: ['sequence'],
     cutscene: ['id'],
     sound: ['asset'],
-    scene: ['id', 'spawn'],
+    scene: ['id', 'spawn', 'fadeOut', 'fadeIn'],
     checkpoint: ['id', 'spawn'],
     scare: ['id', 'payload'],
   } as Record<string, string[]>,
@@ -117,7 +117,7 @@ export const KNOWN_KEYS = {
     actor: ['id', 'action', 'pos', 'pose'],
     flag: ['key', 'value'],
     emit: ['event', 'payload'],
-    scene: ['id', 'spawn'],
+    scene: ['id', 'spawn', 'fadeOut', 'fadeIn'],
   } as Record<string, string[]>,
   cameraShot: ['pos', 'lookAt', 'fov'],
   subtitles: ['maxCharsPerLine', 'showSpeakerNames', 'sizes', 'captions'],
@@ -132,7 +132,7 @@ export const KNOWN_KEYS = {
  */
 const UI_STRINGS: Record<string, Record<string, string[]>> = {
   title: { osd: [], slogan: [], press: [], continue: [], newGame: [], tone: [] },
-  pause: { osd: [], title: [], objective: [], resume: [], settings: [], hint: [] },
+  pause: { osd: [], title: [], objective: [], resume: [], settings: [], quit: [], hint: [], padHint: [] },
   settings: { osd: [], title: [], hint: [], back: [], defaults: [], controls: [], controlsValue: [], on: [], off: [] },
   controls: {
     osd: [],
@@ -151,8 +151,10 @@ const UI_STRINGS: Record<string, Record<string, string[]>> = {
     conflict: ['key', 'actions'],
     and: [],
     tabToo: [],
+    padNote: [],
   },
-  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [] },
+  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [] },
+  boot: { loading: [], brand: [], webglOsd: [], webglTitle: [], webglBody: [], startOsd: [], startTitle: [], startBody: [], hint: [] },
 };
 const UI_EXTRA: Record<string, string[]> = { settings: ['rows', 'values'], controls: ['sticks', 'pad'] };
 const PAD_LAYOUTS = ['standard', 'southpaw'];
@@ -315,6 +317,8 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       if (a.do === 'scene') {
         if (!sceneIds.has(a.id)) err(`${where}: unknown scene "${a.id}"`);
         else if (a.spawn && !d.scenes.scenes[a.id].spawns?.[a.spawn]) err(`${where}: scene "${a.id}" has no spawn "${a.spawn}"`);
+        checkFade(a.fadeOut, `${where} action "scene" fadeOut`, err);
+        checkFade(a.fadeIn, `${where} action "scene" fadeIn`, err);
       }
       if (a.do === 'setFlag' && !a.key) err(`${where}: setFlag without a "key"`);
       if (a.do === 'scare' && !SCARES.has(a.id)) err(`${where}: unknown scare "${a.id}" (use ${SCARE_IDS.join(', ')})`);
@@ -346,7 +350,10 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     }
     if (s.module && !sceneModules.includes(s.module)) err(`scene ${id}: uses "module": "${s.module}" but there is no file src/scenes/${s.module}.ts`);
     if (s.module && !s.spawns?.default) warn(`scene ${id}: has no "default" spawn`);
-    if (s.objective && !objIds.has(s.objective)) err(`scene ${id}: unknown objective "${s.objective}"`);
+    if (s.objective !== undefined && s.objective !== null && (typeof s.objective !== 'string' || !objIds.has(s.objective)))
+      err(`scene ${id}: unknown objective "${s.objective}" (use an id from objectives.json, or null for none)`);
+    checkFade(s.fadeIn, `scene ${id} fadeIn`, err);
+    checkFade(s.fadeOut, `scene ${id} fadeOut`, err);
     const ids = new Set<string>();
     const dupe = (kind: string, tid: string) => {
       if (ids.has(tid)) err(`scene ${id}: duplicate ${kind} id "${tid}"`);
@@ -413,6 +420,10 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       if (e.do === 'sound' && !assetIds.has(e.asset)) err(`cutscene ${cid}: unknown sound "${e.asset}"`);
       if (e.do === 'music' && e.asset && !assetIds.has(e.asset)) err(`cutscene ${cid}: unknown music "${e.asset}"`);
       if (e.do === 'scene' && !sceneIds.has(e.id)) err(`cutscene ${cid}: unknown scene "${e.id}"`);
+      if (e.do === 'scene') {
+        checkFade(e.fadeOut, `${where} "scene" fadeOut`, err);
+        checkFade(e.fadeIn, `${where} "scene" fadeIn`, err);
+      }
     }
   }
 
@@ -499,8 +510,9 @@ function checkUi(ui: UiText | undefined, err: (m: string) => void): void {
   else
     ui.strip.forEach((c, i) => {
       const where = `ui strip[${i}]`;
-      unknownKeys(c, ['label', 'actions', 'key'], where, err);
+      unknownKeys(c, ['label', 'actions', 'key', 'pad'], where, err);
       if (!c.label?.trim()) err(`${where}: empty label`);
+      str(c.pad, `${where}.pad`, ['move', 'look']);
       const hasKey = typeof c.key === 'string' && c.key.trim() !== '';
       const hasActions = Array.isArray(c.actions) && c.actions.length > 0;
       if (hasKey === hasActions) err(`${where}: give either "actions" (bindable actions) or "key" (fixed text), not both`);
@@ -508,6 +520,12 @@ function checkUi(ui: UiText | undefined, err: (m: string) => void): void {
     });
   for (const a of BINDABLE_ACTIONS) if (!ui.actions?.[a]?.trim()) err(`ui actions.${a}: missing name for the CONTROLS screen`);
   for (const a of Object.keys(ui.actions ?? {})) if (!bindable.has(a)) err(`ui actions.${a}: not a bindable action`);
+}
+
+/** Fade seconds: absent, or a number from 0 (hard cut) to 10. */
+function checkFade(v: unknown, where: string, err: (m: string) => void): void {
+  if (v === undefined) return;
+  if (typeof v !== 'number' || !(v >= 0 && v <= 10)) err(`${where}: must be seconds from 0 (hard cut) to 10, got ${JSON.stringify(v)}`);
 }
 
 function checkCondition(c: Condition | null | undefined, where: string, err: (m: string) => void): void {
@@ -535,5 +553,53 @@ function checkCondition(c: Condition | null | undefined, where: string, err: (m:
 export function validateData(d: GameData, sceneModules: string[]): string[] {
   const { errors, warnings } = checkData(d, sceneModules);
   for (const w of warnings) console.warn(`[data] warning: ${w}`);
+  return errors;
+}
+
+// ------------------------------------------------------------------ script.md
+/**
+ * Where script.md may live (relative to the repository root), in the order
+ * they are looked for. The spec says to upload it to the repository root.
+ */
+export const SCRIPT_PATHS = ['script.md', 'src/data/script.md'] as const;
+
+/**
+ * Text normalised for the word-for-word comparison: Markdown emphasis
+ * (* and **) and backslash escapes dropped, curly quotes made straight,
+ * the ellipsis character spelled "...", dashes unified, every run of white
+ * space one space. Wording, punctuation and case still have to match.
+ */
+export function normaliseScriptText(s: string): string {
+  return s
+    .normalize('NFC')
+    .replace(/\\(.)/g, '$1')
+    .replace(/\*+/g, '')
+    .replace(/[\u2018\u2019\u201A\u2032]/g, "'")
+    .replace(/[\u201C\u201D\u201E\u2033]/g, '"')
+    .replace(/\u2026/g, '...')
+    .replace(/[\u2013\u2014\u2012]/g, '—')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Dialogue is copied from script.md word for word (CLAUDE.md hard rule).
+ * Every line of every sequence whose id does not start with "test_" must
+ * appear verbatim in the script (after normaliseScriptText on both). Lines
+ * of type "sound" are captions for stage directions ("[Curfew sirens]"),
+ * not script text, and are not checked. Returns one error per mismatch.
+ * Run by `npm test` and by the validate-data plugin at build time.
+ */
+export function checkScript(dialogue: DialogueData, script: string): string[] {
+  const errors: string[] = [];
+  const hay = normaliseScriptText(script);
+  for (const [sid, seq] of Object.entries(dialogue.sequences)) {
+    if (sid.startsWith('test_')) continue;
+    for (const line of seq.lines ?? []) {
+      if (!line?.text || line.id?.startsWith('test_') || line.type === 'sound') continue;
+      const want = normaliseScriptText(line.text);
+      if (want && !hay.includes(want)) errors.push(`dialogue ${sid} line ${line.id}: text is not word for word in script.md: "${line.text}"`);
+    }
+  }
   return errors;
 }

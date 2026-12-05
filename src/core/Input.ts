@@ -106,6 +106,8 @@ export class Input {
   runMode: 'hold' | 'toggle' = 'hold';
   /** Right-stick look multiplier (the mouse uses the `sensitivity` passed to getLook). */
   padSensitivity = 1;
+  /** Flip the right stick's vertical axis only (settings.padInvertY), on top of the global invertY. */
+  padInvertY = false;
   /** Pad preset: 'southpaw' swaps the sticks (left looks, right moves); buttons are unchanged. */
   get padLayout(): PadLayout {
     return this._padLayout;
@@ -204,10 +206,11 @@ export class Input {
       const ps = Number(settings.get('padSensitivity'));
       this.padSensitivity = Number.isFinite(ps) && ps > 0 ? ps : 1;
       this.padLayout = settings.get('padLayout');
+      this.padInvertY = settings.get('padInvertY') === true;
     };
     apply();
     events.on('settings:changed', ({ key }) => {
-      if (key === 'keyBindings' || key === 'runMode' || key === 'padSensitivity' || key === 'padLayout') apply();
+      if (key === 'keyBindings' || key === 'runMode' || key === 'padSensitivity' || key === 'padLayout' || key === 'padInvertY') apply();
     });
   }
 
@@ -386,7 +389,7 @@ export class Input {
     const yawRad = STICK.yawRate * boost * padSens * dt;
     const pitchRad = STICK.pitchRate * padSens * dt;
     out.dx = (this.mouseDX * mouseRad + this.padLook.x * yawRad) * this.lookScale;
-    out.dy = (this.mouseDY * mouseRad + this.padLook.y * pitchRad) * this.lookScale;
+    out.dy = (this.mouseDY * mouseRad + this.padLook.y * (this.padInvertY ? -pitchRad : pitchRad)) * this.lookScale;
     return out;
   }
 

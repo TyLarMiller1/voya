@@ -14,8 +14,11 @@ export interface CaptionOptions {
   priority?: CaptionPriority;
 }
 
-/** Seconds for the caption stack to reach a new lift (setCaptionLift). */
-const LIFT_TIME = 0.3;
+/** Top edge of the compact low caption band (setCaptionLow), as a fraction of the view height: never above 86 %. */
+export const LOW_BAND_TOP = 0.8625;
+
+/** Phone panel state: the status word comes from ui.json hud (phoneIncoming / phoneDialing / phoneConnected). */
+export type PhoneState = 'incoming' | 'dialing' | 'connected';
 
 /**
  * Integer HUD scale for a 4:3 view: CSS pixels per HUD pixel, so every
@@ -104,9 +107,12 @@ export class Hud {
   private phoneEl: HTMLElement;
   private phoneTime!: HTMLElement;
   private phoneStatus!: HTMLElement;
-  /** Seconds into the call (game time), or -1 with no call. */
+  /** Seconds into the call (game time, counted only while connected), or -1 with no call. */
   private phoneSecs = -1;
   private phoneShown = -1;
+  private phoneState: PhoneState | null = null;
+  /** Status words by phone state, from ui.json hud. */
+  private phoneWords: Record<PhoneState, string> = { incoming: 'INCOMING', dialing: 'CALLING', connected: 'CONNECTED' };
   /** Subtitles and captions on screen and what gives way when the band is full (see CaptionStack). */
   private subs = new CaptionStack<HTMLElement>((e) => e.payload.remove());
   /** Caption priority by text, from subtitles.json (AudioSystem passes text only). */
@@ -115,10 +121,8 @@ export class Hud {
   private noSig: HTMLElement;
   /** CSS pixels per HUD pixel (integer). */
   private scale = 1;
-  private viewH = 480;
-  /** Caption lift: target and current, fractions of the view height; the px last applied. */
-  private liftNow = 0;
-  private liftPx = 0;
+  /** Compact low caption band (setCaptionLow). */
+  private low = false;
   /** subtitles.json; set by setSubtitleConfig (defaults until then, e.g. in tests). */
   private subCfg: Pick<SubtitleConfig, 'maxCharsPerLine' | 'showSpeakerNames' | 'sizes'> & Partial<Pick<SubtitleConfig, 'captions'>> = {
     maxCharsPerLine: 42,
@@ -191,12 +195,14 @@ export class Hud {
 
     this.setSubtitleConfig(this.subCfg);
     this.applyAccessibility();
+    this.applySubtitleBackground();
   }
 
   /** HUD copy from ui.json "hud". */
   setText(ui: UiText['hud']): void {
     this.objLabel.textContent = ui.objective;
     this.lockHint.textContent = ui.lockHint;
+    this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected };
     const div = (cls: string, text: string) => {
       const d = document.createElement('div');
       d.className = cls;
@@ -229,6 +235,11 @@ export class Hud {
     this.root.classList.toggle('reduce-flashing', this.settings.get('reduceFlashing'));
   }
 
+  /** The subtitleBackground setting: opacity of the plate behind subtitles and captions (--subbg). */
+  applySubtitleBackground(): void {
+    this.layers.subtitles.style.setProperty('--subbg', String(this.settings.get('subtitleBackground')));
+  }
+
   layer(name: LayerName): HTMLElement {
     return this.layers[name];
   }
@@ -238,11 +249,10 @@ export class Hud {
     const r = { x: Math.round(rect.x), y: Math.round(rect.y), w: Math.round(rect.w), h: Math.round(rect.h) };
     Object.assign(this.root.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
     this.scale = hudScale(r.w, r.h);
-    this.viewH = r.h;
     this.root.style.setProperty('--u', `${this.scale}px`);
+    // the compact low band's top edge: 86.25 % of the view, in whole pixels (the view is not always 240u tall)
+    this.root.style.setProperty('--lowtop', `${Math.ceil(r.h * LOW_BAND_TOP)}px`);
     this.applySubtitleSize();
-    this.liftPx = -1; // re-apply the lift in the new pixel size
-    this.applyLift();
   }
 
   /**
@@ -283,19 +293,31 @@ export class Hud {
   }
 
   /**
-   * Lift the whole caption/subtitle stack upward by a fraction of the view
-   * height (0..0.15), so a suited figure's chest screen close to the player
-   * is never covered. Scenes set it while they need it (0 restores); the
-   * stack glides there in ~0.3 s of game time, in whole pixels.
+   * Compact low band, for when something stands in the middle of the view
+   * (a suited figure close by): the stack's top edge is pinned at 86 % of
+   * the view height and entries stack downward from it (the dialogue line
+   * first, then the one sound caption; ambience captions wait), in a
+   * slightly smaller type, so nothing ever rises into the centre of the
+   * screen. Scenes turn it on while they need it; scene exit turns it off.
    */
-  captionLift = 0;
-  setCaptionLift(v: number): void {
-    this.captionLift = Math.min(0.15, Math.max(0, v || 0));
+  setCaptionLow(on: boolean): void {
+    on = !!on;
+    if (on === this.low) return;
+    this.low = on;
+    this.layers.subtitles.classList.toggle('low', on);
   }
 
-  /** Lift actually applied right now (fraction of the view height). */
-  get captionLiftNow(): number {
-    return this.liftNow;
+  /** True while the compact low band is on. */
+  get captionLow(): boolean {
+    return this.low;
+  }
+
+  /**
+   * @deprecated Captions never rise any more (they sat over a figure's
+   * chest): any lift > 0 now means the compact low band (setCaptionLow).
+   */
+  setCaptionLift(v: number): void {
+    this.setCaptionLow(v > 0);
   }
 
   /**
@@ -346,19 +368,13 @@ export class Hud {
    */
   update(dt: number): void {
     this.subs.update(dt);
-    if (this.liftNow !== this.captionLift) {
-      // ease toward the target: ~95 % of the way in LIFT_TIME
-      const k = Math.min(1, (dt * 3) / LIFT_TIME);
-      this.liftNow += (this.captionLift - this.liftNow) * k;
-      if (Math.abs(this.captionLift - this.liftNow) < 0.002) this.liftNow = this.captionLift;
-      this.applyLift();
-    }
     if (this.objLeft >= 0) {
       this.objLeft -= dt;
       if (this.objLeft < 0) this.objEl.classList.remove('show');
     }
     if (this.phoneSecs >= 0) {
-      this.phoneSecs += dt;
+      // the call timer counts only once the call is connected
+      if (this.phoneState === 'connected') this.phoneSecs += dt;
       const whole = Math.floor(this.phoneSecs);
       if (whole !== this.phoneShown) {
         this.phoneShown = whole;
@@ -367,20 +383,36 @@ export class Hud {
     }
   }
 
-  /** Interaction prompt under the crosshair area: "[E] Examine". */
-  setPrompt(text: string | null, key = 'E'): void {
+  /**
+   * Interaction prompt under the crosshair area: "[E] Examine". `key` is the
+   * label of what to press (InteractionSystem passes the bound key, or the
+   * pad button when the gamepad was used last); empty hides the key box.
+   */
+  setPrompt(text: string | null, key = ''): void {
     if (!text) {
       this.promptEl.hidden = true;
       return;
     }
     this.promptKey.textContent = key;
+    this.promptKey.hidden = !key;
     this.promptText.textContent = text;
     this.promptEl.hidden = false;
+  }
+
+  /** The prompt as shown: { key, text }, or null when hidden (tests and tools). */
+  get prompt(): { key: string; text: string } | null {
+    return this.promptEl.hidden ? null : { key: this.promptKey.textContent ?? '', text: this.promptText.textContent ?? '' };
   }
 
   /** "CLICK TO LOOK AROUND" while the mouse is not captured during play. */
   setLockHint(on: boolean): void {
     this.lockHint.hidden = !on;
+  }
+
+  /** Hide the objective line now (a scene change clears the objective). */
+  clearObjective(): void {
+    this.objLeft = -1;
+    this.objEl.classList.remove('show');
   }
 
   showObjective(text: string, seconds: number): void {
@@ -393,35 +425,38 @@ export class Hud {
   }
 
   /**
-   * Phone call panel. `status` e.g. "INCOMING", "CONNECTED". While connected
-   * the call timer counts up in game time from `startedAt` (performance.now
-   * ms, default now); any other status blinks in its place.
+   * Phone call panel: caller name and state. While 'connected' the call
+   * timer counts up in game time, from `secondsIn` (default 0); 'incoming'
+   * and 'dialing' blink their status word (ui.json hud) in its place and the
+   * timer does not run. Calling it again with a new state keeps the panel
+   * and the timer (incoming -> connected starts the count at secondsIn).
    */
-  showPhone(caller: string, status = 'CONNECTED', startedAt = performance.now()): void {
+  showPhone(caller: string, state: PhoneState = 'connected', secondsIn = 0): void {
     (this.phoneEl.querySelector('.ph-name') as HTMLElement).textContent = caller;
-    const connected = status === 'CONNECTED';
-    this.phoneStatus.textContent = connected ? '\u25CF' : status;
-    this.phoneEl.setAttribute('aria-label', `${caller}, ${status.toLowerCase()}`);
+    const connected = state === 'connected';
+    const word = this.phoneWords[state] ?? state;
+    this.phoneStatus.textContent = connected ? '\u25CF' : word;
+    this.phoneEl.setAttribute('aria-label', `${caller}, ${word.toLowerCase()}`);
     this.phoneEl.classList.toggle('connected', connected);
-    this.phoneEl.classList.toggle('ringing', status === 'INCOMING');
-    this.phoneSecs = Math.max(0, (performance.now() - startedAt) / 1000);
+    this.phoneEl.classList.toggle('ringing', state === 'incoming');
+    this.phoneEl.dataset.state = state;
+    if (this.phoneState !== state || this.phoneSecs < 0) this.phoneSecs = Math.max(0, secondsIn);
+    this.phoneState = state;
     this.phoneShown = -1;
     this.update(0);
     this.phoneEl.classList.add('show');
     this.root.classList.add('phone-on');
   }
 
-  hidePhone(): void {
-    this.phoneSecs = -1;
-    this.phoneEl.classList.remove('show', 'ringing', 'connected');
-    this.root.classList.remove('phone-on');
+  /** Phone state while the panel is up, else null. */
+  get phone(): PhoneState | null {
+    return this.phoneSecs >= 0 ? this.phoneState : null;
   }
 
-  /** Move the subtitle band up by the current lift, in whole CSS pixels (only when that changes). */
-  private applyLift(): void {
-    const px = Math.round(this.liftNow * this.viewH);
-    if (px === this.liftPx) return;
-    this.liftPx = px;
-    this.layers.subtitles.style.transform = px ? `translateY(${-px}px)` : '';
+  hidePhone(): void {
+    this.phoneSecs = -1;
+    this.phoneState = null;
+    this.phoneEl.classList.remove('show', 'ringing', 'connected');
+    this.root.classList.remove('phone-on');
   }
 }
