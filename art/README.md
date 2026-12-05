@@ -51,8 +51,10 @@ collision boxes, Cycles AO baked to the `Col` vertex colour.
 
 - **Units/axes:** metres, Z up, the character faces **-Y**, its left side (`*_l`) is +X,
   pivot between the feet at the origin. The glTF exporter converts to three.js Y-up
-  (faces +Z); the FBX exporter writes Z-up / -Y forward with unit scale applied (cm), so Unreal
-  imports the character facing +Y like the Mannequin (see docs/UNREAL_HANDOFF.md).
+  (faces +Z); the FBX exporter keeps the geometry in metres and declares `UnitScaleFactor` 100
+  in the file (Unreal converts to cm on import: Leah 1.688 file units -> 168.8 cm), axes Z-up /
+  -Y forward, so Unreal imports the character facing +Y like the Mannequin (see
+  docs/UNREAL_HANDOFF.md). `charkit.assert_fbx_unreal` checks every written FBX.
 - **Naming:** `SK_<Name>` skeletal mesh, `T_<Name>_D` colour texture, `M_<Name>`
   material, `A_<Name>_Idle` idle animation. Mesh names the game relies on:
   `screen_front`, `screen_back` (the suited figure's screens: the runtime puts the
@@ -99,7 +101,10 @@ sampled animation, no Draco.
 ## Unreal Engine 5 import
 
 Export settings (in `charkit.export_fbx_unreal`): FBX 7.4, apply unit scale + *FBX All*
-scaling, forward -Y / up Z, no leaf bones, deform bones only, primary bone axis Y /
+scaling (with Blender's metric scene at unit scale 1 this leaves the vertices in metres and writes
+`UnitScaleFactor` 100: the file says "1 unit = 1 m", Unreal scales by 100 on import; after export
+`charkit.assert_fbx_unreal` reads the file back and fails the build unless it holds UnitScaleFactor
+100, axes Z up / -Y forward, armature scale 1 and a 1-2.5 unit tall figure), forward -Y / up Z, no leaf bones, deform bones only, primary bone axis Y /
 secondary X, smoothing by face, colours sRGB, baked animation of the one action,
 nothing embedded (textures are imported separately from `art/textures/`).
 

@@ -38,7 +38,7 @@
     "After": 0,
     "Once": false,
     "Condition": "",
-    "Actions": "[{\"do\":\"setFlag\",\"key\":\"test_stepped_in_water\",\"value\":true}]",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"test_stepped_in_water\",\"value\":true}]",
     "OnExit": ""
   },
   {

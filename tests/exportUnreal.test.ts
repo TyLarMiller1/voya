@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { convertAll, lookRotation, toCSV, toUEExtent, toUELocation, toUEYaw, vfovToHfov, convertPayload, type Vec3 } from '../tools/export-unreal/convert.mjs';
+import { CAPSULE_HALF_HEIGHT_CM, CAPSULE_RADIUS_CM, convertAll, lookRotation, toCSV, toUEExtent, toUELocation, toUEYaw, vfovToHfov, convertPayload, type Vec3 } from '../tools/export-unreal/convert.mjs';
 import dialogue from '../src/data/dialogue.json';
 import subtitles from '../src/data/subtitles.json';
 import objectives from '../src/data/objectives.json';
 import scenes from '../src/data/scenes.json';
 import cutscenes from '../src/data/cutscenes.json';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { DEFAULT_TUNING } from '../src/player/PlayerController';
 
 describe('export-unreal frame conversion (three.js Y-up m, -Z forward -> UE Z-up cm, X forward, left-handed)', () => {
   it('maps the axes: forward -> +X, right -> +Y, up -> +Z, metres -> cm', () => {
@@ -87,5 +90,38 @@ describe('export-unreal tables from src/data', () => {
     const [head, first] = csv.split('\n');
     expect(head.startsWith('Name,')).toBe(true);
     expect(first).toMatch(/\(X=-?[\d.]+,Y=-?[\d.]+,Z=-?[\d.]+\)/);
+  });
+
+  it('the committed export is fresh: art/export/unreal/data matches convertAll() of src/data (run npm run export:unreal)', () => {
+    const dir = join(__dirname, '..', 'art', 'export', 'unreal', 'data');
+    const committed = readdirSync(dir).filter((f) => /^DT_.*\.json$/.test(f)).map((f) => f.replace(/\.json$/, '')).sort();
+    expect(committed).toEqual(Object.keys(t).sort());
+    for (const [name, rows] of Object.entries(t)) {
+      const json = readFileSync(join(dir, `${name}.json`), 'utf8');
+      expect(json, `${name}.json is stale: run npm run export:unreal`).toBe(JSON.stringify(rows, null, 2) + '\n');
+      expect(readFileSync(join(dir, `${name}.csv`), 'utf8'), `${name}.csv is stale: run npm run export:unreal`).toBe(toCSV(rows));
+    }
+  });
+
+  it("DT_Spawns: Location is Leah's feet; CapsuleLocation lifts it by her capsule's half height (a Character's actor location is the capsule centre)", () => {
+    // the capsule is the demo player's: radius, eye height + the head above it
+    expect(CAPSULE_RADIUS_CM).toBeCloseTo(DEFAULT_TUNING.radius * 100, 6);
+    expect(CAPSULE_HALF_HEIGHT_CM).toBeCloseTo(((DEFAULT_TUNING.eyeStand + 0.15) * 100) / 2, 6);
+    const sp = t.DT_Spawns.find((r) => r.Name === 'test_room__default')!;
+    const feet = sp.Location as { X: number; Y: number; Z: number };
+    expect(sp.CapsuleLocation).toEqual({ X: feet.X, Y: feet.Y, Z: feet.Z + CAPSULE_HALF_HEIGHT_CM });
+    expect(sp.CapsuleHalfHeightCm).toBe(CAPSULE_HALF_HEIGHT_CM);
+  });
+
+  it('DT_DialogueSequences carries a phone call\'s ring (defaults filled in) and its onAnswer / onMissed / onEnd actions', () => {
+    const call = t.DT_DialogueSequences.find((r) => r.Name === 'test_call')!;
+    expect(call.PhoneRing).toBe(true);
+    expect(call.RingPattern).toEqual([0.4, 0.2, 0.4, 2.0]);
+    expect(call.MaxRings).toBe(5);
+    expect(JSON.parse(call.OnEnd as string)).toEqual([{ do: 'objective', id: 'test_done' }]);
+    expect(JSON.parse(call.OnAnswer as string)).toEqual([{ do: 'objective', id: 'test_listen' }]);
+    const plain = t.DT_DialogueSequences.find((r) => !r.PhoneRing)!;
+    expect(plain.OnEnd).toBe('');
+    expect(plain.MaxRings).toBe(0);
   });
 });

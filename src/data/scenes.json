@@ -111,7 +111,7 @@
           "if": null,
           "actions": [
             {
-              "do": "setFlag",
+              "do": "flag",
               "key": "test_stepped_in_water",
               "value": true
             }

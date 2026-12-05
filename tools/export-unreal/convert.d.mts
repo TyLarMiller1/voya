@@ -21,3 +21,6 @@ export function sceneTables(scenes: unknown): Record<string, Row[]>;
 export function cutsceneTables(cutscenes: unknown): Record<string, Row[]>;
 export function convertAll(data: { dialogue: unknown; subtitles: unknown; objectives: unknown; scenes: unknown; cutscenes: unknown }): Record<string, Row[]>;
 export function toCSV(rows: Row[]): string;
+/** Leah's capsule (DT_Spawns CapsuleLocation = feet + half height). */
+export const CAPSULE_RADIUS_CM: number;
+export const CAPSULE_HALF_HEIGHT_CM: number;

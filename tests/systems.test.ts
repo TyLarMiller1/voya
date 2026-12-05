@@ -78,7 +78,7 @@ describe('TriggerSystem', () => {
   }
 
   const box = (id: string, extra: Partial<TriggerDef> = {}): TriggerDef =>
-    ({ id, shape: 'box', pos: [0, 1, 0], size: [2, 2, 2], actions: [{ do: 'setFlag', key: `hit_${id}`, value: true }], ...extra }) as TriggerDef;
+    ({ id, shape: 'box', pos: [0, 1, 0], size: [2, 2, 2], actions: [{ do: 'flag', key: `hit_${id}`, value: true }], ...extra }) as TriggerDef;
 
   it('box: enter runs its actions, exit is reported, isInside/hasFired follow the player', () => {
     const { sys, flags, log, at } = setup([box('door')]);
@@ -121,7 +121,7 @@ describe('TriggerSystem', () => {
   });
 
   it('timer: fires once after `after` seconds of game time, waiting for its condition', () => {
-    const { sys, flags, log, at } = setup([{ id: 't', shape: 'timer', after: 2, if: { flag: 'go' }, actions: [{ do: 'setFlag', key: 'rang', value: true }] }]);
+    const { sys, flags, log, at } = setup([{ id: 't', shape: 'timer', after: 2, if: { flag: 'go' }, actions: [{ do: 'flag', key: 'rang', value: true }] }]);
     for (let i = 0; i < 3; i++) at(0, 10, 1);
     expect(log).toEqual([]); // 3 s, but the condition is false
     flags.set('go', true);
@@ -134,7 +134,7 @@ describe('TriggerSystem', () => {
   });
 
   it('onExit actions run when the player leaves a box whose actions ran on entry', () => {
-    const zone = box('corridor', { if: { flag: 'lit' }, onExit: [{ do: 'setFlag', key: 'left_corridor', value: true }] } as Partial<TriggerDef>);
+    const zone = box('corridor', { if: { flag: 'lit' }, onExit: [{ do: 'flag', key: 'left_corridor', value: true }] } as Partial<TriggerDef>);
     const { flags, at } = setup([zone]);
     at(0, 0); // condition false: enter actions skipped, so no exit actions either
     at(0, 10);
@@ -168,7 +168,7 @@ describe('TriggerSystem', () => {
   it('checkpoint restore: triggers fired before the checkpoint start fired (once boxes and timers never replay); a fresh entry re-arms them', () => {
     const defs = [
       box('scare', { once: true }),
-      { id: 'tick', shape: 'timer', after: 1, actions: [{ do: 'setFlag', key: 'ticked', value: true }] } as TriggerDef,
+      { id: 'tick', shape: 'timer', after: 1, actions: [{ do: 'flag', key: 'ticked', value: true }] } as TriggerDef,
       box('cp', { once: true, pos: [0, 1, 20], actions: [{ do: 'checkpoint', id: 'chase_b', spawn: 'alley' }] }),
     ];
     const { sys, at, flags, log } = setup(defs);

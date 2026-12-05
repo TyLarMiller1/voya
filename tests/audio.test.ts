@@ -344,12 +344,17 @@ describe('AudioSystem: gameplay headroom routing (round 6)', () => {
     expect(n.busVol.music.outs).not.toContain(n.gameplayIn);
   });
 
-  it("a threat voice shares Leah's soft ceiling (threatIn -> bodyDry); a scare goes around the gameplay ceiling; others use their bus", () => {
+  it('a threat voice has its own copy of the body soft ceiling (threatIn -> clipper -> threatPost -> effects bus); a scare goes around the gameplay ceiling; others use their bus', () => {
     const { a } = rig();
-    const n = a as unknown as Routes & { threatIn: FakeNode };
+    const n = a as unknown as Routes & { threatIn: FakeNode; threatPost: FakeNode };
     a.play('sfx.hiss', { threat: true, noCaption: true });
     expect(voiceGain().outs).toContain(n.threatIn);
-    expect(n.threatIn.outs).toContain(n.bodyDry);
+    expect(n.threatIn.outs).not.toContain(n.bodyDry);
+    // threatIn -> pre-gain -> curve -> post-gain -> threatPost (make-up AFTER the clipper) -> busFade.sfx
+    const ws = (n.threatIn.outs[0] as FakeNode).outs[0] as FakeNode & { curve?: Float32Array };
+    expect(ws.curve).toBeInstanceOf(Float32Array);
+    expect((ws.outs[0] as FakeNode).outs).toContain(n.threatPost);
+    expect(n.threatPost.outs).toContain(n.busFade.sfx);
     a.play('sfx.boom', { scare: true, noCaption: true });
     expect(voiceGain().outs).toContain(n.scareVol);
     expect(n.scareVol.outs).toContain(n.master);
@@ -427,9 +432,9 @@ describe('AudioSystem: speech ducking (round 7)', () => {
     expect(n.busFade.voice.gain.value).toBe(1);
   });
 
-  it('threat voices (bodyDry -> effects bus) duck only THREAT_DUCK_DB (~3-4 dB, FEEL 7): a make-up gain on threatIn; scares never duck', () => {
+  it('threat voices duck only THREAT_DUCK_DB (~3-4 dB, FEEL 7): a make-up gain AFTER their clipper (threatPost), the input stays at unity; scares never duck', () => {
     const { a } = rig();
-    const n = a as unknown as Duck & { bodyDry: FakeNode; scareVol: FakeNode; threatIn: FakeNode; threatWet: FakeNode };
+    const n = a as unknown as Duck & { bodyDry: FakeNode; scareVol: FakeNode; threatIn: FakeNode; threatPost: FakeNode; threatWet: FakeNode };
     // bodyDry -> soft clipper -> busFade.sfx -> duckDry
     const clipIn = n.bodyDry.outs[0] as FakeNode;
     const clipOut = (clipIn.outs[0] as FakeNode).outs[0] as FakeNode;
@@ -439,9 +444,12 @@ describe('AudioSystem: speech ducking (round 7)', () => {
     expect(THREAT_DUCK_DB).toBeLessThanOrEqual(-3);
     const db = (x: number) => 20 * Math.log10(x);
     a.duck('dialogue:main', true);
-    expect(db(n.threatIn.gain.value * n.duckDry.gain.value)).toBeCloseTo(THREAT_DUCK_DB, 6);
+    expect(db(n.threatPost.gain.value * n.duckDry.gain.value)).toBeCloseTo(THREAT_DUCK_DB, 6);
     expect(db(n.threatWet.gain.value * n.duckWet.gain.value)).toBeCloseTo(THREAT_DUCK_DB, 6);
+    // speech never drives the threat harder into its clipper (ENG r2 #2: 0.9 m static sat at the ceiling ducked)
+    expect(n.threatIn.gain.value).toBe(1);
     a.duck('dialogue:main', false);
+    expect(n.threatPost.gain.value).toBe(1);
     expect(n.threatIn.gain.value).toBe(1);
     expect(n.threatWet.gain.value).toBe(1);
     // a threat's reverb send goes through its own make-up gain too
@@ -450,12 +458,26 @@ describe('AudioSystem: speech ducking (round 7)', () => {
     expect(send.outs).toContain(n.threatWet);
   });
 
+  it('a close figure under speech: the threat ducks exactly THREAT_DUCK_DB at every level, never pushed into its clipper (ENG r2 #2)', () => {
+    const db = (x: number) => 20 * Math.log10(x);
+    const makeup = 10 ** ((THREAT_DUCK_DB - VOICE_DUCK_DB) / 20);
+    const duck = 10 ** (VOICE_DUCK_DB / 20);
+    for (const inDb of [-14, -11, -9, -7, -5, -3]) {
+      const x = 10 ** (inDb / 20);
+      const plain = stepClip(x);
+      // now: clipper -> make-up -> duck
+      expect(db(stepClip(x) * makeup * duck) - db(plain)).toBeCloseTo(THREAT_DUCK_DB, 6);
+      // the old order (make-up -> clipper -> duck) ducked a close figure by up to ~7 dB and clipped it harder
+      if (inDb >= -7) expect(db(stepClip(x * makeup) * duck) - db(plain)).toBeLessThan(THREAT_DUCK_DB - 2.5);
+    }
+  });
+
   it('remembered before the context: a duck held before unlock starts threats at their make-up gain', () => {
     const { a } = rig({ unlock: false });
     a.duck('dialogue:phone', true);
     void a.unlock();
-    const n = a as unknown as Duck & { threatIn: FakeNode };
-    expect(20 * Math.log10(n.threatIn.gain.value * n.duckDry.gain.value)).toBeCloseTo(THREAT_DUCK_DB, 6);
+    const n = a as unknown as Duck & { threatPost: FakeNode };
+    expect(20 * Math.log10(n.threatPost.gain.value * n.duckDry.gain.value)).toBeCloseTo(THREAT_DUCK_DB, 6);
   });
 
   it('remembered before the context exists; released on scene exit', () => {

@@ -3,6 +3,7 @@ import type { System } from '../core/types';
 import { BINDABLE_ACTIONS, PAD_ACTIONS, RESERVED_KEYS, isBindableButton, isBindableCode, type BindableAction, type PadAction } from '../core/Settings';
 import type { UiText } from '../data/schema';
 import { SETTING_ROWS, type SettingRow } from './settingRows';
+import { PadPresence } from './padPresence';
 import { HoldRepeat } from './holdRepeat';
 import { fill, keyLabel, padLabel } from '../ui/keyLabel';
 
@@ -15,7 +16,8 @@ const BOOT = performance.now();
  * (ART 1 / FEEL 6): it replaces LOADING in one cut, fully opaque, over a
  * title card whose words stay hidden. It holds at least NOTICE_TIMING.read
  * seconds (keys, clicks and pad buttons are swallowed meanwhile), then a
- * "PRESS ANY KEY" prompt appears and the next input dismisses it: its words
+ * "PRESS ANY KEY" prompt appears (the pad's prompt instead as soon as a pad is
+ * connected, before it presses anything: PadPresence) and the next input dismisses it: its words
  * fade out on black (textOut, then a beat of black), then the black dissolves into the title
  * (reveal). No frame shows both texts, and nothing reaches the title card
  * until the notice has gone. Shown once per browser tab session
@@ -136,7 +138,9 @@ export class MenuSystem implements System {
   /** Input listeners of the notice (swallow everything until it has gone). */
   private noticeListeners: [string, (e: Event) => void][] = [];
   /** While the notice is up: the card's gamepad poll hands presses here instead (true = a press this poll). */
-  private noticePad: ((pressed: boolean) => void) | null = null;
+  private noticePad: ((pressed: boolean, connected: boolean) => void) | null = null;
+  /** A pad was connected at the last poll (readPad). */
+  private padConnected = false;
   private gen = 0;
   /** Buttons held this poll and last poll (two sets swapped each poll: no allocation per frame). */
   private padNow = new Set<number>();
@@ -314,7 +318,14 @@ export class MenuSystem implements System {
       ['click', onPointer],
     ];
     for (const [type, f] of this.noticeListeners) window.addEventListener(type, f, { capture: true });
-    this.noticePad = (pressed) => {
+    // the prompt speaks to a pad as soon as one is there, before it presses anything
+    const presence = new PadPresence();
+    this.noticePad = (pressed, connected) => {
+      const dev = presence.poll(connected);
+      if (dev && !(dev === 'kbm' && this.ctx.input.lastDevice !== 'gamepad')) {
+        this.ctx.input.lastDevice = dev;
+        setPrompt();
+      }
       if (!pressed) return;
       this.ctx.input.lastDevice = 'gamepad';
       setPrompt();
@@ -897,7 +908,7 @@ export class MenuSystem implements System {
       if (this.noticePad) {
         let pressed = false;
         for (let b = 0; b < 17; b++) if (this.padPressed(b)) pressed = true;
-        this.noticePad(pressed);
+        this.noticePad(pressed, this.padConnected);
         return;
       }
       if (now.size) this.ctx.input.lastDevice = 'gamepad';
@@ -956,9 +967,11 @@ export class MenuSystem implements System {
   private readPad(out: Set<number>): void {
     out.clear();
     const pads = navigator.getGamepads?.() ?? [];
+    this.padConnected = false;
     for (let p = 0; p < pads.length; p++) {
       const pad = pads[p];
-      if (!pad) continue;
+      if (!pad || pad.connected === false) continue;
+      this.padConnected = true;
       const buttons = pad.buttons;
       for (let i = 0; i < buttons.length; i++) if (buttons[i].pressed) out.add(i);
       const x = pad.axes[0] ?? 0;

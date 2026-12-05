@@ -336,7 +336,12 @@ html:not(.pixel-font) #hud {
   color: #6f8f5b;
 }
 /* while ringing (or any status but connected) the status replaces the clock */
-#phone .ph:not(.connected) .ph-clock {
+#phone .ph:not(.connected) .ph-clock,
+#phone .ph-clock[hidden] {
+  display: none;
+}
+/* a cutscene owns the frame: the panel waits off screen, the call goes on (Hud.setPhoneHeld) */
+#phone .ph.held {
   display: none;
 }
 #phone .ph.ringing .ph-status {

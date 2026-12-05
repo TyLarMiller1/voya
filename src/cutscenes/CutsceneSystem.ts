@@ -5,6 +5,7 @@ import type { System } from '../core/types';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { CameraShot, CutsceneDef, CutsceneEvent, PostParam } from '../data/schema';
 import { keyLabel, padLabel } from '../ui/keyLabel';
+import { AFTER_HANDOVER_EVENTS } from '../data/validate';
 
 /** Seconds Interact (or the pad's interact button) must be held to skip a skippable cutscene. */
 export const SKIP_HOLD = 1;
@@ -18,6 +19,8 @@ export const CUTSCENE_LOCK_PREFIX = 'cutscene:';
 export const SKIP_FADE_OUT = 0.3;
 /** ...then fades back in over this many (unless the end state is black or changes the scene). */
 export const SKIP_FADE_IN = 0.4;
+/** A skip waits at most this long past SKIP_FADE_OUT for full black (another fade took the screen) before it cuts anyway. */
+const SKIP_BLACK_GRACE = 0.5;
 /** Seconds a stopped run's sounds take to fade out (stop(), another play()). */
 const SOUND_STOP_FADE = 0.1;
 
@@ -133,7 +136,10 @@ interface Run {
  *   lands), or at the end if there is none. The hand-over also gives back
  *   the HUD (setCinematic) and the state 'playing'; only state events
  *   (flag, objective, emit, post, music: validate.ts AFTER_HANDOVER_EVENTS)
- *   may follow it, e.g. a post tween settling while Leah walks off.
+ *   may follow it, and they all fire AT the hand-over, before the HUD comes
+ *   back (so the objective line returns already changed); a post tween or a
+ *   music fade then runs its duration from there while Leah walks off. The
+ *   run (and play()'s promise) still ends at `duration`.
  * - Cameras: "third" points ctx.activeCamera at this system's own camera
  *   (320x240 aspect), a hard cut to `from`, eased to `to` over `duration` if
  *   given; "first" goes back to ctx.player.camera: a hard cut, or with
@@ -158,8 +164,9 @@ interface Run {
  *   A skip never cuts: the run's lines, sequences and sounds stop at once
  *   (their captions with them), the picture fades to black over
  *   SKIP_FADE_OUT on game time, the end state of every event not yet fired
- *   is applied while black (flags, objectives, post `to` values, fades,
- *   actors, emits, music, the scene change), then it fades in over
+ *   is applied once the picture is fully black (flags, objectives, post `to`
+ *   values, fades, actors, emits, music, the scene change), that frame is
+ *   drawn at 100 % black, and from the next one it fades in over
  *   SKIP_FADE_IN (unless the end state is black or a scene change takes
  *   over). play() resolves true once the end state is applied.
  *   skip({ fade: false }) applies it at once.
@@ -216,6 +223,12 @@ export class CutsceneSystem implements System {
   /** A skip's end state: the fade level to come back to (null: no "fade" event was skipped). */
   private skipFadeTo: number | null = null;
   private skipFadeColor: string | undefined = undefined;
+  /** A skip's fade back in, started on the frame after the end state was drawn at full black. */
+  private fadeInPending = false;
+  private fadeInTo = 0;
+  private fadeInColor: string | undefined = undefined;
+  /** applyEnd is running: the hand-over it causes leaves the tail to it (applied as end state). */
+  private applyingEnd = false;
 
   // camera move (preallocated: update() allocates nothing)
   private moving = false;
@@ -312,6 +325,7 @@ export class CutsceneSystem implements System {
     }
     if (this.run) this.stop();
     this.releaseHeld();
+    this.fadeInPending = false;
     let resolve!: (b: boolean) => void;
     const done = new Promise<boolean>((r) => (resolve = r));
     const run: Run = { id, gen: ++this.gen, def, events: sortedEvents(def), next: 0, t: 0, owner: CUTSCENE_LOCK_PREFIX + id, line: null, seq: null, sounds: [], captions: [], released: false, skipT: -1, resolve };
@@ -365,6 +379,15 @@ export class CutsceneSystem implements System {
 
   /** A skip's end state, applied at once (while black, after the fade, when `fading`). */
   private applyEnd(run: Run, fading: boolean): void {
+    this.applyingEnd = true;
+    try {
+      this.applyEndState(run, fading);
+    } finally {
+      this.applyingEnd = false;
+    }
+  }
+
+  private applyEndState(run: Run, fading: boolean): void {
     if (this.moving) this.finishMove();
     if (this.returning) this.toFirstPerson();
     this.snapTracks();
@@ -377,22 +400,35 @@ export class CutsceneSystem implements System {
       this.apply(run, e, true);
     }
     if (this.run === run) this.end(run, true, true, true);
-    // back from black, to the level the skipped fades ended on (clear if none), unless the scene changes
+    // back from black, to the level the skipped fades ended on (clear if none), unless the scene changes.
+    // FEEL r2 #9: not on this frame: the frame that shows the end state's camera is drawn at 100 %
+    // black, and the fade in starts on the next one (started now, this frame's fade step would
+    // already have lifted it to ~92 % under the new shot).
     if (fading && !sceneChange) {
       const to = this.skipFadeTo ?? 0;
-      if (to < 1) void this.ctx.fade.to(to, SKIP_FADE_IN, this.skipFadeColor);
+      if (to < 1) {
+        this.fadeInPending = true;
+        this.fadeInTo = to;
+        this.fadeInColor = this.skipFadeColor;
+      }
     }
   }
 
   update(dt: number, ctx: GameContext): void {
+    if (this.fadeInPending) {
+      // a skip's end state was drawn at full black last frame: now the picture comes back
+      this.fadeInPending = false;
+      void ctx.fade.to(this.fadeInTo, SKIP_FADE_IN, this.fadeInColor);
+    }
     const run = this.run;
     if (!run) return;
     if (run.skipT >= 0) {
-      // fading to black: the shot keeps moving, no new event fires
+      // fading to black: the shot keeps moving, no new event fires; the end state (the cut) lands
+      // only once the picture drawn is fully black (or, if another fade took over, after a grace)
       run.skipT += dt;
       this.updateCamera(dt);
       this.updateActors(dt);
-      if (run.skipT >= SKIP_FADE_OUT) this.applyEnd(run, true);
+      if (run.skipT >= SKIP_FADE_OUT && ((ctx.fade?.level ?? 1) >= 1 || run.skipT >= SKIP_FADE_OUT + SKIP_BLACK_GRACE)) this.applyEnd(run, true);
       return;
     }
     if (run.def.skippable && !run.released && this.updateSkip(dt, ctx)) return;
@@ -418,6 +454,7 @@ export class CutsceneSystem implements System {
 
   onSceneExit(_scene: GameScene, ctx: GameContext): void {
     if (this.run) this.stop();
+    this.fadeInPending = false;
     this.releaseHeld();
     this.actors.clear();
     this.actorList.length = 0;
@@ -558,6 +595,14 @@ export class CutsceneSystem implements System {
     if (run.released || this.run !== run) return;
     run.released = true;
     const ctx = this.ctx;
+    // FEEL r2 #1: the state-only tail fires NOW, while the HUD is still cinematic, so the objective
+    // line that comes back is already the new one (a tail objective at its own t let the old one
+    // flash up for a moment). Post tweens and music fades start here with their own durations.
+    // A skip applies the tail itself, as end state (applyEnd).
+    if (!this.applyingEnd) {
+      while (this.run === run && run.next < run.events.length && AFTER_HANDOVER_EVENTS.has(run.events[run.next].do)) this.apply(run, run.events[run.next++], false);
+      if (this.run !== run) return;
+    }
     ctx.input.unlock(run.owner);
     this.setHint(false);
     ctx.hud.setCinematic?.(false);

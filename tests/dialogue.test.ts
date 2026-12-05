@@ -46,6 +46,7 @@ const dialogue: DialogueData = {
         ring: { maxRings: 2, pickup: 0.4, callBack: 2 },
         onAnswer: [{ do: 'objective', id: 'listen' }],
         onMissed: [{ do: 'objective', id: 'call_back' }],
+        onEnd: [{ do: 'objective', id: 'done' }],
       },
       lines: [{ id: 't_140_peter', speaker: 'peter', text: 'There you are.', duration: 1 }],
     },
@@ -64,7 +65,7 @@ function setup(voices: Record<string, number> = {}) {
   const events = new EventBus<GameEvents>();
   const shown: string[] = [];
   const removed: string[] = [];
-  const played: { id: string; phone?: boolean; bus?: string; loop?: boolean; stopped: boolean; stop: ReturnType<typeof vi.fn> }[] = [];
+  const played: { id: string; phone?: boolean; bus?: string; loop?: boolean; at?: number; until?: number; volume?: number; stopped: boolean; stop: ReturnType<typeof vi.fn> }[] = [];
   /** Speech duck owners currently held (AudioSystem.duck). */
   const ducks = new Set<string>();
   /** Trigger state as TriggerSystem reports it. */
@@ -98,6 +99,7 @@ function setup(voices: Record<string, number> = {}) {
       },
       showPhone: vi.fn(),
       hidePhone: vi.fn(),
+      setPhoneHeld: vi.fn(),
       setPhoneHint: vi.fn(),
     },
     assets: {
@@ -224,6 +226,93 @@ describe('DialogueSystem', () => {
     expect(lines).toEqual(['t_140_peter']);
     run(1.1);
     await expect(done).resolves.toBe(true);
+    // Leah hangs up: the handset clack, then onEnd (the call's objective is done)
+    expect(actions.at(-1)).toEqual({ do: 'objective', id: 'done' });
+    expect(played.filter((p) => p.id === PICKUP_SOUND).length).toBe(2);
+  });
+
+  it('onEnd runs only when the call is heard to its end: a call stopped mid-way (scene exit, another call) runs none', async () => {
+    const { d, ctx, run, actions } = setup(PHONE_SOUNDS);
+    const pressed = presses(ctx);
+    void d.play('ringsOut');
+    await loaded();
+    pressed.add('phone');
+    run(1 / 60);
+    pressed.clear();
+    run(0.6);
+    d.stop('phone');
+    run(2);
+    expect(actions).toEqual([{ do: 'objective', id: 'listen' }]);
+  });
+
+  it('ring on the audio clock (FEEL r2 #6): bursts are scheduled at exact pattern times whatever the frame rate; nothing rings after the last cycle', async () => {
+    const { d, ctx, played } = setup(PHONE_SOUNDS);
+    const ac = { currentTime: 100, state: 'running' };
+    (ctx.audio as unknown as { ctx: typeof ac }).ctx = ac;
+    void d.play('ringsOut'); // maxRings 2
+    await loaded();
+    // ragged frames around 23 fps: the audio clock moves with real time, the frames jitter
+    const frames = [0.031, 0.052, 0.044, 0.061, 0.038, 0.049];
+    let i = 0;
+    const step = (secs: number) => {
+      for (let t = 0; t < secs; ) {
+        const f = frames[i++ % frames.length];
+        ac.currentTime += f;
+        t += f;
+        d.update(f);
+      }
+    };
+    d.update(0); // the ring starts on this frame's clock
+    const t0 = ac.currentTime;
+    step(9);
+    const bursts = played.filter((p) => p.id === RING_SOUND);
+    const cycle = DEFAULT_RING_PATTERN.reduce((a, b) => a + b, 0);
+    const want = [0, 0.6, cycle, cycle + 0.6];
+    expect(bursts.length).toBe(want.length); // two cycles, then MISSED: no third pair scheduled ahead
+    const lead = bursts[0].at! - t0;
+    expect(lead).toBeGreaterThanOrEqual(0);
+    expect(lead).toBeLessThan(0.05);
+    bursts.forEach((b, k) => {
+      expect(b.at! - bursts[0].at!).toBeCloseTo(want[k], 9); // sample-exact spacing, no frame jitter
+      expect(b.until! - b.at!).toBeCloseTo(DEFAULT_RING_PATTERN[0], 9); // each cut at the end of its "on" step
+    });
+    expect(d.missed).toBe(true);
+    // missed once the second cycle's quiet step has passed on the audio clock, not before
+    expect(ctx.hud.showPhone).toHaveBeenLastCalledWith('PETER', 'missed');
+  });
+
+  it('a call held by a cutscene: the bursts already scheduled are stopped, and the panel steps off screen until the cutscene lets go', async () => {
+    const { d, ctx, played } = setup(PHONE_SOUNDS);
+    const ac = { currentTime: 5, state: 'running' };
+    (ctx.audio as unknown as { ctx: typeof ac }).ctx = ac;
+    const c = ctx as unknown as { state: string; cutscenes: { holdsPlayer: boolean } };
+    c.state = 'playing';
+    c.cutscenes = { holdsPlayer: false };
+    void d.play('ringing');
+    await loaded();
+    for (let k = 0; k < 40; k++) {
+      ac.currentTime += 1 / 60;
+      d.update(1 / 60);
+    }
+    expect(ctx.hud.setPhoneHeld).not.toHaveBeenCalledWith(true);
+    c.state = 'cutscene';
+    c.cutscenes.holdsPlayer = true;
+    d.update(1 / 60);
+    expect(ctx.hud.setPhoneHeld).toHaveBeenLastCalledWith(true);
+    for (const b of played.filter((p) => p.id === RING_SOUND)) expect(b.stop).toHaveBeenCalled();
+    c.state = 'playing';
+    c.cutscenes.holdsPlayer = false;
+    d.update(1 / 60);
+    expect(ctx.hud.setPhoneHeld).toHaveBeenLastCalledWith(false);
+  });
+
+  it('a call that starts during a cutscene shows no INCOMING panel over the shot', async () => {
+    const { d, ctx } = setup(PHONE_SOUNDS);
+    const c = ctx as unknown as { state: string; cutscenes: { holdsPlayer: boolean } };
+    c.state = 'cutscene';
+    c.cutscenes = { holdsPlayer: true };
+    void d.play('ringing');
+    expect(ctx.hud.setPhoneHeld).toHaveBeenLastCalledWith(true);
   });
 
   it('a cutscene holds the ring: no bursts, no caption, Phone ignored, the count frozen; it rings again after', async () => {
