@@ -120,6 +120,12 @@ export interface PhoneCall {
   onAnswer?: TriggerAction[];
   /** Trigger actions run when it rings out unanswered (ring.maxRings). */
   onMissed?: TriggerAction[];
+  /**
+   * Trigger actions run when the call ends after its last line (Leah hangs
+   * up), e.g. the call's objective is done. A call stopped or preempted
+   * (a scene change, QUIT TO TITLE, another call) runs none.
+   */
+  onEnd?: TriggerAction[];
 }
 
 export interface DialogueData {
@@ -157,7 +163,8 @@ export interface SubtitleConfig {
 // ---------- scenes.json ----------
 export type TriggerAction =
   | { do: 'emit'; event: string; payload?: unknown }
-  | { do: 'setFlag'; key: string; value: boolean | number }
+  /** Set a flag (the same "flag" event as in cutscenes.json; "setFlag" was its old name here). */
+  | { do: 'flag'; key: string; value: boolean | number }
   | { do: 'objective'; id: string }
   | { do: 'dialogue'; sequence: string }
   | { do: 'cutscene'; id: string }

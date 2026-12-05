@@ -4,6 +4,13 @@
     "Scene": "test_room",
     "PhoneCaller": "",
     "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
     "LockInput": false,
     "Lines": [
       "test_010_leah",
@@ -15,6 +22,13 @@
     "Scene": "test_room",
     "PhoneCaller": "",
     "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
     "LockInput": false,
     "Lines": [
       "test_030_leah"
@@ -25,6 +39,13 @@
     "Scene": "test_room",
     "PhoneCaller": "",
     "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
     "LockInput": false,
     "Lines": [
       "test_040_leah"
@@ -35,6 +56,18 @@
     "Scene": "test_room",
     "PhoneCaller": "peter",
     "PhoneRing": true,
+    "RingPattern": [
+      0.4,
+      0.2,
+      0.4,
+      2
+    ],
+    "MaxRings": 5,
+    "Pickup": 0.5,
+    "CallBack": 2.4,
+    "OnAnswer": "[{\"do\":\"objective\",\"id\":\"test_listen\"}]",
+    "OnMissed": "[{\"do\":\"objective\",\"id\":\"test_call_back\"}]",
+    "OnEnd": "[{\"do\":\"objective\",\"id\":\"test_done\"}]",
     "LockInput": false,
     "Lines": [
       "test_050_peter",

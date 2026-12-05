@@ -66,8 +66,20 @@ interface Run {
   /** waitFor satisfied by an event or trigger. */
   waitDone: boolean;
   waitOff: (() => void) | null;
-  /** The ring burst sounding while a `ring` call waits to be answered (or the ring-back of a call-back). */
-  ring: AudioHandle | null;
+  /**
+   * Ring bursts sounding or scheduled on the audio clock while a `ring` call
+   * waits to be answered (or the ring-back of a call-back): at most two (the
+   * one ringing, the next one already scheduled).
+   */
+  bursts: AudioHandle[];
+  /** AudioContext time read at the last ring step (-1: the game clock drove it, or not started). */
+  clockAt: number;
+  /** Seconds until the ring cycle already scheduled completes (Infinity: none pending). */
+  cycleIn: number;
+  /** The last ring cycle before MISSED is scheduled: nothing more is. */
+  ringLast: boolean;
+  /** The phone panel is held off screen (a cutscene owns the frame). */
+  panelHeld: boolean;
   /** Ring settings of a phone call (null: not a phone call). */
   spec: RingSpec | null;
   /** Step of the ring pattern sounding (even = a burst, odd = quiet; -1 = before the first). */
@@ -97,12 +109,18 @@ export const PICKUP_SOUND = 'sfx.phone.pickup';
 export const LINE_SOUND = 'amb.phone.line';
 /** Level of the line hiss (the voice bus, so speech never ducks it). */
 const LINE_VOLUME = 0.07;
+/** The handset put down at the end of a call (PICKUP_SOUND, a touch softer than the pickup). */
+const HANGUP_VOLUME = 0.7;
 /** Ring-back level in the earpiece, relative to the ring (phone filter). */
 const RINGBACK_VOLUME = 0.3;
 /** Default ring: a double ring (0.4 on, 0.2 off, 0.4 on, 2 s quiet), as a UK / European handset rings. */
 export const DEFAULT_RING_PATTERN: readonly number[] = [0.4, 0.2, 0.4, 2.0];
 /** Seconds from the pickup click to the first line (the line opening: a breath before the voice). */
 export const DEFAULT_PICKUP = 0.5;
+/** Audio clock: the first burst is scheduled this far ahead of the frame that starts the ring (never late). */
+const RING_LEAD = 0.03;
+/** Audio clock: ring bursts are scheduled up to this far ahead (longer than any frame the game expects). */
+const RING_LOOKAHEAD = 0.12;
 /** Seconds of ring-back before a called-back caller picks up. */
 export const DEFAULT_CALL_BACK = 2.4;
 /**
@@ -188,7 +206,12 @@ const VOICE_TAIL = 0.25;
  * event) the ring holds: silent, uncaptioned, the count frozen, Phone
  * ignored. On connect: the pickup click, the open line's hiss under the call
  * (voice bus, phone filter), `onAnswer` actions (e.g. the next objective),
- * and `ring.pickup` s of open line before the first word.
+ * and `ring.pickup` s of open line before the first word. When its last line
+ * has played, Leah hangs up (the handset clack, softer) and `onEnd` actions
+ * run (e.g. the call's objective completes); a call stopped or preempted
+ * runs no onEnd. While a cutscene owns the frame the phone panel is held off
+ * screen (Hud.setPhoneHeld), the call's state and clock kept. The ring
+ * pattern runs on the audio clock (stepRing).
  *
  * Speech ducking: held while a spoken line is up, and through a pause
  * shorter than DUCK_GAP_HOLD before the next spoken line of the sequence (a
@@ -335,7 +358,11 @@ export class DialogueSystem implements System {
       voice: null,
       waitDone: false,
       waitOff: null,
-      ring: null,
+      bursts: [],
+      clockAt: -1,
+      cycleIn: Infinity,
+      ringLast: false,
+      panelHeld: false,
       spec,
       ringStep: -1,
       rings: 0,
@@ -351,6 +378,7 @@ export class DialogueSystem implements System {
     const ringing = !!seq.phoneCall?.ring;
     if (seq.phoneCall) {
       this.ctx.hud.showPhone(this.callerName(seq), ringing ? 'incoming' : 'connected');
+      this.syncPanel(run);
     }
     if (seq.lockInput) {
       run.locked = true;
@@ -389,54 +417,121 @@ export class DialogueSystem implements System {
     return !!ctx.cutscenes?.holdsPlayer;
   }
 
+  /**
+   * True while a cutscene owns the frame (state 'cutscene', or its shot held
+   * after a "scene" event): the phone panel steps off screen (ENG r2 #1: an
+   * INCOMING panel sat over the shot while the ring itself was held).
+   */
+  private cineHolds(): boolean {
+    return this.ctx.state === 'cutscene' || !!this.ctx.cutscenes?.holdsPlayer;
+  }
+
+  /** Show or hold the phone panel of a call as the cutscene state asks (the call's state and clock are kept). */
+  private syncPanel(run: Run): void {
+    const held = this.cineHolds();
+    if (held === run.panelHeld) return;
+    run.panelHeld = held;
+    this.ctx.hud.setPhoneHeld?.(held);
+  }
+
   /** The ring (re)starts: the caption goes up for as long as it rings, the answer hint shows. */
   private ringOn(run: Run): void {
     run.ringHeld = false;
     run.ringStep = -1;
-    run.t = 0;
+    const now = this.audioNow();
+    run.t = now !== null ? RING_LEAD : 0;
+    run.clockAt = now ?? -1;
+    run.cycleIn = Infinity;
+    run.ringLast = false;
     const cap = this.ctx.data.subtitles?.captions?.[RING_SOUND];
     if (cap && !run.ringCaption) run.ringCaption = this.ctx.hud.showCaption(cap.text, 3600, { priority: cap.priority });
     this.ctx.hud.setPhoneHint?.(this.answerKey());
   }
 
-  /** The ring stops (answered, missed, held, stopped): the burst, its caption and the hint go. */
+  /** The ring stops (answered, missed, held, stopped): the bursts (scheduled ones too), its caption and the hint go. */
   private ringOff(run: Run, fade = 0.03): void {
-    run.ring?.stop(fade);
-    run.ring = null;
+    this.stopBursts(run, fade);
     run.ringCaption?.();
     run.ringCaption = null;
     this.ctx.hud.setPhoneHint?.(null);
   }
 
+  /** Stop every ring burst of the call, the scheduled ones too (a burst not started yet stays silent). */
+  private stopBursts(run: Run, fade: number): void {
+    for (let i = 0; i < run.bursts.length; i++) run.bursts[i].stop(fade);
+    run.bursts.length = 0;
+  }
+
+  /** The audio clock (AudioContext time) while the context runs, else null (the game clock drives the ring). */
+  private audioNow(): number | null {
+    const ac = this.ctx.audio?.ctx;
+    return ac && ac.state === 'running' ? ac.currentTime : null;
+  }
+
   /**
-   * Step the ring pattern by `dt`: a burst on every even step, quiet on odd
-   * ones. Returns true when a whole cycle ended. `earpiece`: the ring-back of
-   * a call-back (quiet, through the phone filter, uncaptioned).
+   * Advance the ring pattern: a burst on every even step, quiet on odd ones.
+   * Returns true on the frame a whole cycle has been heard. `earpiece`: the
+   * ring-back of a call-back (quiet, through the phone filter, uncaptioned).
+   *
+   * Audio clock (FEEL r2 #6): while the AudioContext runs, the steps are
+   * timed by its clock and each burst is scheduled at its exact step time
+   * (PlayOptions.at / until), up to RING_LOOKAHEAD s ahead, so the pattern
+   * never jitters with the frame rate (at 23 fps a frame-stepped ring was
+   * +-40 ms off). The context is suspended while the game pauses, so the
+   * pattern freezes with it. Without a running context (before the first
+   * gesture, unit tests) game time steps it, burst on the frame.
    */
   private stepRing(run: Run, dt: number, earpiece: boolean): boolean {
     const spec = run.spec!;
     const pattern = spec.pattern;
-    let cycled = false;
-    run.t -= dt;
-    // a long frame may pass several steps (never more than one cycle's worth per frame)
-    for (let guard = 0; guard <= pattern.length && run.t <= 0; guard++) {
-      if (run.ringStep >= 0 && run.ringStep % 2 === 0) {
-        run.ring?.stop(0.02);
-        run.ring = null;
-      }
+    const now = this.audioNow();
+    // time since the last step: the audio clock's own when it ran both times, else the frame's
+    const elapsed = now !== null && run.clockAt >= 0 ? Math.max(0, now - run.clockAt) : dt;
+    run.clockAt = now ?? -1;
+    run.t -= elapsed;
+    run.cycleIn -= elapsed;
+    const ahead = now !== null ? RING_LOOKAHEAD : 0;
+    // a long frame (a hitch, a hidden tab) may pass several steps: never more than a cycle's worth
+    for (let guard = 0; guard <= pattern.length && run.t <= ahead && !run.ringLast; guard++) {
       run.ringStep++;
       if (run.ringStep >= pattern.length) {
         run.ringStep = 0;
-        cycled = true;
+        run.cycleIn = Math.max(0, run.t); // that cycle is heard once its last quiet step has passed
+        // the cycle that rings the call out: schedule nothing after it
+        if (!earpiece && run.rings + 1 >= spec.maxRings) {
+          run.ringLast = true;
+          break;
+        }
       }
-      run.t += pattern[run.ringStep];
-      if (run.ringStep % 2 === 0 && this.ctx.assets.has(RING_SOUND)) {
+      const len = pattern[run.ringStep];
+      // a burst whose step already passed (a long frame) is skipped, never stacked
+      if (run.ringStep % 2 === 0 && run.t + len > 0 && this.ctx.assets.has(RING_SOUND)) {
         const vol = spec.volume * (earpiece ? RINGBACK_VOLUME : 1);
-        run.ring = this.ctx.audio.play(RING_SOUND, { volume: vol, noCaption: true, phone: earpiece, bus: earpiece ? 'voice' : undefined });
+        const at = now !== null ? now + Math.max(0, run.t) : undefined;
+        // drop bursts already over (keep the array at the one ringing + the one scheduled)
+        if (run.bursts.length >= 2) run.bursts.shift()!.stop(0.02);
+        run.bursts.push(
+          this.ctx.audio.play(RING_SOUND, {
+            volume: vol,
+            noCaption: true,
+            phone: earpiece,
+            bus: earpiece ? 'voice' : undefined,
+            at,
+            until: now !== null ? now + run.t + len : undefined,
+          }),
+        );
+      } else if (run.ringStep % 2 === 1 && now === null) {
+        // game clock: cut the burst at the end of its "on" step (the audio clock schedules the cut)
+        const b = run.bursts.pop();
+        b?.stop(0.02);
       }
-      if (cycled) break;
+      run.t += len;
     }
-    return cycled;
+    if (run.cycleIn <= 0) {
+      run.cycleIn = Infinity;
+      return true;
+    }
+    return false;
   }
 
   /**
@@ -501,6 +596,7 @@ export class DialogueSystem implements System {
     for (let c = 0; c < DIALOGUE_CHANNELS.length; c++) {
       const run = this.runs[DIALOGUE_CHANNELS[c]];
       if (!run) continue;
+      if (run.seq.phoneCall) this.syncPanel(run);
       // A few instant transitions (skipped lines, zero delays) may happen in one frame.
       let step = dt;
       for (let guard = 0; guard < 64 && this.runs[run.channel] === run; guard++) {
@@ -547,6 +643,7 @@ export class DialogueSystem implements System {
           this.ringOff(run);
           run.phase = 'missed';
           ctx.hud.showPhone(this.callerName(run.seq), 'missed');
+          this.syncPanel(run);
           ctx.hud.setPhoneHint?.(this.answerKey(), 'callBack');
           const missed = run.seq.phoneCall?.onMissed;
           if (missed?.length) ctx.triggers?.run?.(missed);
@@ -560,13 +657,15 @@ export class DialogueSystem implements System {
         run.phase = 'dialing';
         run.ringStep = -1;
         run.t = 0.35; // the number goes through before the ring-back starts
+        run.clockAt = this.audioNow() ?? -1;
+        run.cycleIn = Infinity;
+        run.ringLast = false;
         run.dialT = run.spec!.callBack;
         return false;
       case 'dialing':
         run.dialT -= dt;
         if (run.dialT <= 0) {
-          run.ring?.stop(0.02);
-          run.ring = null;
+          this.stopBursts(run, 0.02);
           this.connect(run, true, true);
           return this.live(run);
         }
@@ -709,7 +808,15 @@ export class DialogueSystem implements System {
     run.hiss?.stop(0.25);
     run.hiss = null;
     if (this.runs[run.channel] === run) this.runs[run.channel] = null;
-    if (run.seq.phoneCall) this.ctx.hud.hidePhone();
+    const call = run.seq.phoneCall;
+    if (call) {
+      this.ctx.hud.hidePhone();
+      if (completed) {
+        // Leah hangs up: the handset goes down, then onEnd (e.g. the call's objective is done)
+        if (this.ctx.assets.has(PICKUP_SOUND)) this.ctx.audio.play(PICKUP_SOUND, { noCaption: true, volume: HANGUP_VOLUME });
+        if (call.onEnd?.length) this.ctx.triggers?.run?.(call.onEnd);
+      }
+    }
     if (run.locked) {
       run.locked = false;
       this.ctx.input?.unlock(lockOwner(run.channel));

@@ -12,6 +12,7 @@ import { Debug } from './Debug';
 import { Fade } from './Fade';
 import { PauseController } from './PauseController';
 import type { GameState, System } from './types';
+import { makeStateSetter } from './stateSetter';
 import { PS1Renderer } from '../rendering/Renderer';
 import { setPS1Strength } from '../rendering/ps1Material';
 import { AssetManager } from '../assets/AssetManager';
@@ -182,12 +183,8 @@ export class Game {
     ctx.input.attachSettings(settings, events);
     ctx.scenes = new SceneManager(ctx);
     ctx.systems = [ctx.triggers, ctx.interaction, ctx.dialogue, ctx.objectives, ctx.cutscenes, ctx.stealth, ctx.chase, ctx.menus, ctx.save];
-    ctx.setState = (to) => {
-      const from = ctx.state;
-      if (from === to) return;
-      ctx.state = to;
-      events.emit('game:state', { from, to });
-    };
+    // a game:state handler's own setState is queued until every listener has heard this one
+    ctx.setState = makeStateSetter(ctx, events);
     ctx.validate = () => validateData(data, sceneModuleNames());
     ctx.game = {
       toTitle: () => this.toTitle(),

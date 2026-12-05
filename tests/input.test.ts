@@ -259,3 +259,18 @@ describe('Input: pad button remap and turn boost', () => {
     vi.restoreAllMocks();
   });
 });
+
+describe('PadPresence: prompts follow a connected pad before it presses anything (FEEL r2 #7)', () => {
+  it('switches to the pad the poll one appears, back to keys when the last goes, and never fights a key press in between', async () => {
+    const { PadPresence } = await import('../src/menus/padPresence');
+    const p = new PadPresence();
+    expect(p.poll(false)).toBeNull(); // nothing there: PRESS ANY KEY stays
+    expect(p.poll(true)).toBe('gamepad'); // a pad appeared (gamepadconnected / getGamepads): the pad prompt, no press needed
+    expect(p.connected).toBe(true);
+    // still connected: no change every poll (a key pressed meanwhile keeps the key prompt)
+    for (let i = 0; i < 10; i++) expect(p.poll(true)).toBeNull();
+    expect(p.poll(false)).toBe('kbm'); // unplugged
+    expect(p.poll(false)).toBeNull();
+    expect(p.poll(true)).toBe('gamepad'); // plugged back in
+  });
+});

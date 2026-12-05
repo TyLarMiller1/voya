@@ -718,7 +718,7 @@ def export_glb(path, objs):
 
 
 def export_fbx(path, objs):
-    """Unreal preset (see art/README.md): metres -> centimetres via unit scale, Z up / -Y forward, nothing embedded."""
+    """Unreal preset (see art/README.md): metres in the file with UnitScaleFactor 100 declared (Unreal converts to cm on import), Z up / -Y forward, nothing embedded."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     for o in bpy.context.view_layer.objects:
         o.select_set(o in objs)

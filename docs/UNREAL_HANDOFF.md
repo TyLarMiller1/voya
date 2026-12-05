@@ -24,16 +24,25 @@ box size (sx, sy, sz) m  ->  BoxExtent (sz, sx, sy) * 50 cm   (half size)
 vertical fov v (4:3)     ->  horizontal fov 2 * atan(tan(v / 2) * 4 / 3)
 ```
 
-Characters: the FBX keeps Blender's frame (written Z up / -Y forward, unit scale applied, so
-the file is in cm). With *Convert Scene* on and *Force Front XAxis* off, Unreal imports the
-character facing +Y, the way the UE5 Mannequin faces, so a Mannequin-based Character
-Blueprint uses the mesh with its usual -90 degree yaw on the mesh component.
+Characters: the FBX keeps Blender's frame and Blender's metres. Vertex positions and bone
+translations are written in metres (Leah's head top is at 1.688 in the file, the suited figure's
+at 1.913); the file's GlobalSettings declare `UnitScaleFactor` 100 (one file unit = 100 cm) and
+the axes Z up / -Y forward (UpAxis +Z, FrontAxis +Y, CoordAxis -X); the armature node is at scale 1.
+Unreal's FBX importer applies the unit factor, so at *Import Uniform Scale* 1.0 Leah arrives
+168.8 cm tall. `charkit.assert_fbx_unreal` reads each written FBX back with Blender's FBX parser
+and fails the build if any of this is not so. With *Convert Scene* on and *Force Front XAxis*
+off, Unreal imports the character facing +Y, the way the UE5 Mannequin faces, so a
+Mannequin-based Character Blueprint uses the mesh with its usual -90 degree yaw on the mesh component.
 
 ## Content data -> DataTables
 
 `npm run export:unreal` writes `art/export/unreal/data/DT_*.json` (DataTable JSON import:
 an array of rows, `Name` = row name) and the same tables as CSV (structs in Unreal text
 format). Ids are the row names and stay stable; times are seconds; positions are converted.
+The committed tables are checked against the data by `npm test` (`tests/exportUnreal.test.ts`
+compares every file with `convertAll()`): run `npm run export:unreal` after any change in `src/data`.
+Action and event names are shared between tables: a flag is set with `"do": "flag"` both in
+trigger/interactable/phone actions and in cutscene events (one enum in Unreal).
 Create one row struct per table with these fields (types: `FString`, `int32`, `float`,
 `bool`, `FVector`, `FRotator`, `TArray<FString>`; JSON-in-a-string fields hold
 conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Location`/`Yaw`):
@@ -41,11 +50,11 @@ conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Locatio
 | Table | Row name | Fields |
 | --- | --- | --- |
 | `DT_Dialogue` | line id (`1_3_010_peter`) | Sequence, Order, Type, Speaker, SpeakerName, Text, Direction, Delivery, Voice (`S_<line id>`), Sound, Delay, Duration, WaitTrigger, WaitEvent, WaitFlag, WaitTimeout, Condition, Choices |
-| `DT_DialogueSequences` | sequence id | Scene, PhoneCaller, PhoneRing, LockInput, Lines (line ids in order) |
+| `DT_DialogueSequences` | sequence id | Scene, PhoneCaller, PhoneRing, RingPattern (seconds on/off, defaults filled in), MaxRings (0 = rings until answered), Pickup, CallBack, OnAnswer, OnMissed, OnEnd (actions, JSON), LockInput, Lines (line ids in order) |
 | `DT_Captions` | caption id | Text, Seconds, Priority (`threat` > `info` > `ambience`), OncePerScene |
 | `DT_Objectives` | objective id | Text, DisplaySeconds |
 | `DT_Scenes` | scene id | Title, Order (-1 = not in the demo flow), Next, Objective, FadeIn, FadeOut, FogColor, FogStartCm, FogEndCm, Background, SuitOn, SuitStrength, IsStartScene, IsTitleBackdrop |
-| `DT_Spawns` | `<scene>__<spawn>` | Scene, Spawn, Location, Yaw |
+| `DT_Spawns` | `<scene>__<spawn>` | Scene, Spawn, Location (Leah's FEET: the floor point), Yaw, CapsuleLocation (Location + CapsuleHalfHeightCm: a Character's actor location is its capsule centre, so spawn there), CapsuleHalfHeightCm (87.5), CapsuleRadiusCm (30) |
 | `DT_Triggers` | `<scene>__<trigger>` | Scene, Id, Shape (`box`/`timer`), Location, BoxExtent, After, Once, Condition, Actions, OnExit |
 | `DT_Interactables` | `<scene>__<id>` | Scene, Id, Location, RadiusCm, Prompt, Examine, Condition, Actions |
 | `DT_Cutscenes` | cutscene id | Duration, LockInput, Skippable, Actors |
@@ -65,11 +74,11 @@ a partial `to` is filled from `from`. Dialogue text is checked word for word aga
 | SceneManager, BaseScene (`core/`) | One level per scene id, Level Streaming; GameMode per scene | Queued/deferred scene change, fades (out 0.6 s, in 0.8 s unless the scene says otherwise), autosave on entry, scene-scoped state reset on exit. |
 | Triggers (`core/Triggers`) | Trigger Box volumes (`DT_Triggers`: Location, BoxExtent) + a timer manager | Fires on the player's chest point; `once`; `if` conditions on flags; `onExit`; actions run in order, `scene` last. |
 | Flags, SaveSystem (`core/Flags`, `save/`) | SaveGame object (SaveData v2: scene, spawn, objective, flags, fired trigger ids) | Saves only scenes in the demo order; checkpoint restores re-mark fired triggers. |
-| DialogueSystem (`dialogue/`) | Dialogue subsystem reading `DT_Dialogue` / `DT_DialogueSequences`; voice `S_<line id>` | Two channels, `main` and `phone` (a call goes on while Leah examines); a new play preempts its channel; `waitFor` trigger/event/flag; `lockInput`. Phone lines through the phone filter (Submix effect). |
+| DialogueSystem (`dialogue/`) | Dialogue subsystem reading `DT_Dialogue` / `DT_DialogueSequences`; voice `S_<line id>` | Two channels, `main` and `phone` (a call goes on while Leah examines); a new play preempts its channel; `waitFor` trigger/event/flag; `lockInput`. Phone lines through the phone filter (Submix effect). Calls ring in `RingPattern` scheduled on the audio clock (sample-accurate, frozen by pause), `OnAnswer` on connect, `OnMissed` after `MaxRings`, `OnEnd` on hang-up; a cutscene holds the ring and hides the phone widget. |
 | Captions + subtitles (`ui/Hud`, `captionStack`) | UMG subtitle widget fed by the dialogue subsystem and by Sound Cue captions from `DT_Captions` | Subtitles always on; caption priority threat > info > ambience, at most 2 sfx captions, 1 beside a line, 1 ambience; never rise into the view (low band near a figure). |
 | ObjectiveSystem (`objectives/`) | Objective subsystem + `DT_Objectives` | Scene-scoped: leaving clears it; the next scene's objective on entry. |
 | InteractionSystem (`interaction/`) | Line trace from the camera + an interface on interactables (`DT_Interactables`) | View cone dot > 0.97, within 2 m, nothing solid between (trace stops `radius` short); prompt shows the bound key/button. |
-| CutsceneSystem (`cutscenes/`) | Level Sequencer (map in the module comment) | Camera "third" = CineCamera keys (`From` at t, `To` at t + duration, ease as the curve); "first" = blend back to the player camera over `duration`; skip = jump to the end state; input lock owned by the cutscene. Scene `emit` events become Sequencer event tracks (e.g. `test_room.cine_mark` puts Leah on her mark, `test_room.cine_rim` turns on the shot's rim light). |
+| CutsceneSystem (`cutscenes/`) | Level Sequencer (map in the module comment) | Camera "third" = CineCamera keys (`From` at t, `To` at t + duration, ease as the curve); "first" = blend back to the player camera over `duration`, and at the hand-over every remaining state event (flag, objective, emit, post, music) fires before the HUD returns; skip = fade to black, jump to the end state on a fully black frame, fade in from the next; input lock owned by the cutscene. Scene `emit` events become Sequencer event tracks (e.g. `test_room.cine_mark` puts Leah on her mark, `test_room.cine_rim` turns on the shot's rim light). |
 | Stealth / chase (stubs) | AI Perception + Behavior Tree (Phase 4+) | |
 | MenuSystem, Hud (`menus/`, `ui/`) | UMG; copy from `ui.json` (export it as a String Table) | Every card shares the grain and scanlines (render the UI before the post pass or add the grain in UMG). |
 | Settings | GameUserSettings subclass | Ranges/enums sanitised on load; `reduceFlashing` honoured by anything that flickers. |
@@ -107,7 +116,8 @@ a partial `to` is filled from `from`. Dialogue text is checked word for word aga
 | --- | --- |
 | Buses `music`, `voice`, `sfx` -> master (`AudioSystem`) | Sound Classes `Music`, `Voice`, `SFX` under `Master`; Submixes of the same names |
 | Speech duck: effects bus -7 dB (`VOICE_DUCK_DB`), attack 0.08 s, release 0.4 s, two lines back to back never release in between | Sound Class Mix (or Submix sidechain) pushed by the dialogue subsystem while a line plays |
-| Body sounds soft clip (`STEP_KNEE_DB` -11.5 / `STEP_CEIL_DB` -8.5) | A Submix `Body` with a soft-knee Dynamics Processor; footsteps, breath, threat static route there |
+| Body sounds soft clip (`STEP_KNEE_DB` -10 / `STEP_CEIL_DB` -7.2) | A Submix `Body` with a soft-knee Dynamics Processor; footsteps, breath and wading route there |
+| Threat static (`{ threat: true }`): its own copy of that soft clip, then the duck make-up (`THREAT_DUCK_DB` -3.5 net under speech) | A Submix `Threat` (same Dynamics Processor) into `SFX`, its Sound Class Mix duck 3.5 dB lighter than the rest of `SFX` |
 | Gameplay ceiling (-11 knee / -8 dBFS) on effects + reverb return | Dynamics Processor on the `SFX` submix |
 | Jump scares bypass the ceiling (`{ scare: true }`), limiter -3 dBFS, safety -1 dBFS | A `Scare` submix straight to master; a master limiter |
 | Room reverb presets `room`, `corridor`, outdoors (`setReverb`) | Audio Volumes with Reverb Effects / Submix reverb per space |
@@ -117,8 +127,9 @@ a partial `to` is filled from `from`. Dialogue text is checked word for word aga
 
 ## Assets
 
-- **Characters** (`art/build_*.py` -> `art/export/unreal/SK_<Name>.fbx`): FBX 7.4, unit scale
-  applied (cm), Z up / -Y forward, no leaf bones, deform bones only (UE Mannequin bone names). The
+- **Characters** (`art/build_*.py` -> `art/export/unreal/SK_<Name>.fbx`): FBX 7.4, geometry in
+  metres with `UnitScaleFactor` 100 declared (Unreal converts to cm on import; asserted by
+  `charkit.assert_fbx_unreal`), Z up / -Y forward, no leaf bones, deform bones only (UE Mannequin bone names). The
   idle is exported as one take named exactly `A_<Name>_Idle` (`A_SuitedFigure_Idle`, `A_Leah_Idle`).
   Import: Skeletal Mesh, Import Animations, Uniform Scale 1.0, Convert Scene on, Force Front XAxis
   off, Use T0 As Reference Pose off, Normals *Import Normals*, Vertex Color *Replace* (baked AO),

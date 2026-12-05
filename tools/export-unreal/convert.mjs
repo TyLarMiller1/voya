@@ -105,6 +105,20 @@ function convertActions(actions) {
   });
 }
 
+/** DialogueSystem's default ring (DEFAULT_RING_PATTERN): a double ring, seconds on / off. */
+const DEFAULT_RING_PATTERN = [0.4, 0.2, 0.4, 2.0];
+const ringObj = (ring) => (ring === true ? {} : ring);
+
+/**
+ * Leah's collision capsule in Unreal units (PlayerController DEFAULT_TUNING:
+ * radius 0.3 m, height eyeStand 1.6 + 0.15 m of head above the eyes;
+ * tests/exportUnreal.test.ts keeps these equal). DT_Spawns' Location is her
+ * FEET (the demo's spawn y is the floor); a Character's actor location is the
+ * capsule's centre, so spawn it at CapsuleLocation (Location + half height).
+ */
+export const CAPSULE_RADIUS_CM = 30;
+export const CAPSULE_HALF_HEIGHT_CM = 87.5;
+
 const json = (v) => (v === undefined || v === null ? '' : JSON.stringify(v));
 
 // ---------------------------------------------------------------------------
@@ -121,6 +135,14 @@ export function dialogueTables(dialogue) {
       Scene: seq.scene,
       PhoneCaller: seq.phoneCall?.caller ?? '',
       PhoneRing: !!seq.phoneCall?.ring,
+      // the ring with its defaults filled in (DialogueSystem ringSpec); 0 max rings = rings until answered
+      RingPattern: seq.phoneCall?.ring ? (ringObj(seq.phoneCall.ring).pattern ?? DEFAULT_RING_PATTERN) : [],
+      MaxRings: seq.phoneCall?.ring ? (ringObj(seq.phoneCall.ring).maxRings ?? 0) : 0,
+      Pickup: seq.phoneCall?.ring ? (ringObj(seq.phoneCall.ring).pickup ?? 0.5) : 0,
+      CallBack: seq.phoneCall?.ring ? (ringObj(seq.phoneCall.ring).callBack ?? 2.4) : 0,
+      OnAnswer: json(seq.phoneCall?.onAnswer ? convertActions(seq.phoneCall.onAnswer) : undefined),
+      OnMissed: json(seq.phoneCall?.onMissed ? convertActions(seq.phoneCall.onMissed) : undefined),
+      OnEnd: json(seq.phoneCall?.onEnd ? convertActions(seq.phoneCall.onEnd) : undefined),
       LockInput: !!seq.lockInput,
       Lines: seq.lines.map((l) => l.id),
     });
@@ -197,7 +219,18 @@ export function sceneTables(scenes) {
       IsTitleBackdrop: id === scenes.titleBackdrop,
     });
     for (const [sp, v] of Object.entries(s.spawns ?? {})) {
-      spawns.push({ Name: `${id}__${sp}`, Scene: id, Spawn: sp, Location: toUELocation(v.pos), Yaw: toUEYaw(v.yaw) });
+      const feet = toUELocation(v.pos);
+      spawns.push({
+        Name: `${id}__${sp}`,
+        Scene: id,
+        Spawn: sp,
+        Location: feet,
+        Yaw: toUEYaw(v.yaw),
+        // where a Character (actor location = capsule centre) goes: SetActorLocation(CapsuleLocation)
+        CapsuleLocation: { X: feet.X, Y: feet.Y, Z: r4(feet.Z + CAPSULE_HALF_HEIGHT_CM) },
+        CapsuleHalfHeightCm: CAPSULE_HALF_HEIGHT_CM,
+        CapsuleRadiusCm: CAPSULE_RADIUS_CM,
+      });
     }
     for (const t of s.triggers ?? []) {
       const box = t.shape === 'box';
