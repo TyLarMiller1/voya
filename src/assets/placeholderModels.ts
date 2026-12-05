@@ -87,6 +87,7 @@ function tickStatic(): void {
   const swing = staticCalm ? 0.06 : 0.25;
   const k = 0.82 + (rand8() / 255) * swing;
   staticK = k;
+  figureGlow.value = (0.55 + 0.45 * (k / 0.95)) * figureNear;
   for (const m of staticMats) m.emissiveIntensity = k * (m.userData.staticGain as number);
   // glow halos swing harder than the screens, so the spill visibly crawls
   const g = 0.45 + (staticCalm ? 1.2 : 2.2) * (k - 0.82);
@@ -144,17 +145,68 @@ export function glowTexture(): THREE.DataTexture {
   return glowTex;
 }
 
+/** How a glow decal falls off across its quad. */
+export type GlowFalloff = 'radial' | 'flat' | 'streak';
+
 /**
- * Additive, unlit light spill (a halo around a screen, a pool on the floor):
- * the glow texture tinted by `color`. If `flicker`, its opacity follows the
- * shared static so it crawls in time with the screens.
+ * Same 4x4 Bayer matrix as the post pass (postShader bayer4), on gl_FragCoord: the scene
+ * renders at 320x240, so the decal's dither lands exactly on the PS1 pixel grid.
  */
-export function createGlowMaterial(color: THREE.ColorRepresentation, opacity: number, flicker = true): THREE.MeshLambertMaterial {
+const GLOW_FRAG = /* glsl */ `
+#ifdef USE_EMISSIVEMAP
+{
+  vec2 gq = vEmissiveMapUv * 2.0 - 1.0;
+  float gf;
+  #if PS1_GLOW == 0
+  // radial pool, its rim pushed in and out by a few lobes so it is never a perfect disc
+  float ga = atan(gq.y, gq.x);
+  float gr = length(gq) * (1.0 + 0.07 * sin(ga * 3.0 + 0.7) + 0.05 * sin(ga * 5.0 + 2.1));
+  gf = pow(clamp(1.0 - gr, 0.0, 1.0), 1.25);
+  #elif PS1_GLOW == 1
+  gf = 1.0;
+  #else
+  // streak: bright along its length, falling off across it and toward both ends
+  gf = clamp(1.0 - abs(gq.x), 0.0, 1.0) * clamp(1.4 - 1.4 * abs(gq.y), 0.0, 1.0);
+  #endif
+  vec2 gp = mod(floor(gl_FragCoord.xy), 4.0);
+  float a = mod(gp.x, 2.0), b = mod(gp.y, 2.0);
+  float c = floor(gp.x * 0.5), d = floor(gp.y * 0.5);
+  float m = 4.0 * (2.0 * a * (1.0 - b) + 3.0 * (1.0 - a) * b + a * b) + (2.0 * c * (1.0 - d) + 3.0 * (1.0 - c) * d + c * d);
+  // six levels, ordered-dithered between them: no contour rings, no airbrush
+  gf = floor(gf * 6.0 + (m + 0.5) / 16.0) / 6.0;
+  totalEmissiveRadiance *= gf;
+}
+#endif
+`;
+
+/**
+ * Additive, unlit light spill (a halo around a screen, a pool on the floor): a smooth
+ * falloff (radial pool, flat sliver or streak) quantised to three levels with the
+ * post pass's 4x4 Bayer dither between them, tinted by `color`. If `flicker`, its
+ * opacity follows the shared static so it crawls in time with the screens.
+ */
+export function createGlowMaterial(color: THREE.ColorRepresentation, opacity: number, flicker = true, falloff: GlowFalloff = 'radial'): THREE.MeshLambertMaterial {
   const m = createPS1Material({ color: '#000000', emissive: color, transparent: true, opacity });
   m.emissiveMap = glowTexture();
   m.blending = THREE.AdditiveBlending;
   m.depthWrite = false;
+  // decals are big single quads over finely cut, vertex-snapped floors: the snap moves
+  // each triangle's depth a little, so pull glows forward (slope-scaled) or a whole
+  // floor cell can poke through a pool at grazing angles
+  m.polygonOffset = true;
+  m.polygonOffsetFactor = -4;
+  m.polygonOffsetUnits = -4;
   m.fog = true;
+  m.defines = { ...(m.defines ?? {}), PS1_GLOW: falloff === 'radial' ? 0 : falloff === 'flat' ? 1 : 2 };
+  const base = m.onBeforeCompile;
+  m.onBeforeCompile = (shader, renderer) => {
+    base.call(m, shader, renderer);
+    if (!shader.fragmentShader.includes('#include <emissivemap_fragment>')) {
+      console.warn('[placeholderModels] emissivemap_fragment not found; Three.js changed?');
+      return;
+    }
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', GLOW_FRAG);
+  };
   if (flicker) {
     m.userData.glowBase = opacity;
     glowMats.push(m);
@@ -258,11 +310,23 @@ function shade(hex: string, f: number, warm = 0): THREE.Color {
   return c;
 }
 
-/** Plane facing +z whose UVs sample one sub-rectangle [u0,v0]-[u1,v1] of the static texture. */
-function screenPlane(w: number, h: number, u0: number, v0: number, u1: number, v1: number): THREE.PlaneGeometry {
-  const g = new THREE.PlaneGeometry(w, h);
+/**
+ * Plane facing +z whose UVs sample one sub-rectangle [u0,v0]-[u1,v1] of the static
+ * texture. With `bulge`, it is subdivided and domed toward +z like CRT glass (the
+ * extra vertices also keep affine warping from smearing the picture up close).
+ */
+function screenPlane(w: number, h: number, u0: number, v0: number, u1: number, v1: number, bulge = 0): THREE.PlaneGeometry {
+  const g = bulge > 0 ? new THREE.PlaneGeometry(w, h, 6, 4) : new THREE.PlaneGeometry(w, h);
   const uv = g.getAttribute('uv');
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+  const pos = g.getAttribute('position');
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+    if (bulge > 0) {
+      const x = (pos.getX(i) / w) * 2;
+      const y = (pos.getY(i) / h) * 2;
+      pos.setZ(i, bulge * (1 - 0.6 * x * x) * (1 - 0.6 * y * y) - bulge * 0.16);
+    }
+  }
   return g;
 }
 
@@ -334,7 +398,9 @@ export function makePlaceholderModel(p: ModelPlaceholder): THREE.Object3D {
 function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material, height: number, coatHex: string): void {
   const s = height / 1.85;
   // cloth gets a small woven-noise texture so it is not flat greybox
-  const cloth = createPS1Material({ color: '#ffffff', vertexColors: true, map: clothTexture() });
+  // baked: the chest screen's cold under-glow and the tube's rim live in the vertices
+  // (ps1Baked), scaled every static refresh so the glow crawls with the picture
+  const cloth = createPS1Material({ color: '#ffffff', vertexColors: true, map: clothTexture(), baked: true, bakeGain: figureGlow });
   // near-black cloth: the coat must stay darker than the wet floor and walls
   // behind it, so the figure cuts out as a silhouette instead of dissolving
   const coat = shade(coatHex, 1.0);
@@ -343,7 +409,7 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   const trousers = shade(coatHex, 0.9, -0.05);
   const shoe = new THREE.Color('#0b0a0a');
   const glove = new THREE.Color('#141414'); // gloved: no pale flesh anywhere
-  const hood = new THREE.Color('#151617');
+  const hood = new THREE.Color('#1c1e20');
   const plastic = new THREE.Color('#37332b'); // nicotine-beige rig housing, grimed dark: the screen is the only bright thing
   const plasticDark = new THREE.Color('#191714');
   const webbing = new THREE.Color('#4a4838'); // olive webbing: a shade lighter than the coat, so the straps read
@@ -361,7 +427,7 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   B(0.12, 0.9, 0.14, -0.085, 0.52, 0, trousers, 0, 0, -0.025);
   B(0.12, 0.9, 0.14, 0.085, 0.52, 0, trousers, 0, 0, 0.025);
   // long coat: chest, waist, flared skirt to the knee, a split at the back
-  B(0.38, 0.42, 0.23, 0, 1.28, 0, coat);
+  B(0.38, 0.38, 0.23, 0, 1.26, 0, coat);
   B(0.34, 0.26, 0.22, 0, 0.95, 0, coat);
   B(0.37, 0.38, 0.25, 0, 0.66, -0.005, coatDark);
   B(0.012, 0.3, 0.01, 0, 0.62, -0.132, coatEdge);
@@ -371,21 +437,31 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   // pockets
   B(0.1, 0.015, 0.01, -0.11, 0.76, 0.128, coatEdge);
   B(0.1, 0.015, 0.01, 0.11, 0.76, 0.128, coatEdge);
-  // one sloped yoke for both shoulders: narrow at the neck, falling away to
-  // the arms in a single clean line (separate boxes read as a spiky fringe)
+  // one sloped yoke for both shoulders: a single extruded profile from the neck,
+  // falling away in a smooth curve and rolling over the top of each arm, so the
+  // silhouette is one clean line (separate boxes read as a jagged, stepped fringe)
   {
-    const yoke = new THREE.BoxGeometry(0.56 * s, 0.13 * s, 0.23 * s, 2, 1, 1);
-    const yp = yoke.getAttribute('position');
-    for (let i = 0; i < yp.count; i++) {
-      if (yp.getY(i) > 0) yp.setX(i, yp.getX(i) * 0.36);
-    }
-    yoke.computeVertexNormals();
+    const half: [number, number][] = [
+      [0.0, 0.07], [0.06, 0.068], [0.11, 0.055], [0.16, 0.034], [0.205, 0.008], [0.245, -0.022], [0.278, -0.056], [0.298, -0.095], [0.305, -0.14], [0.29, -0.17],
+    ];
+    const shape = new THREE.Shape();
+    shape.moveTo(-0.15 * s, -0.12 * s);
+    for (let i = half.length - 1; i >= 0; i--) shape.lineTo(-half[i][0] * s, half[i][1] * s);
+    for (let i = 1; i < half.length; i++) shape.lineTo(half[i][0] * s, half[i][1] * s);
+    shape.lineTo(0.15 * s, -0.12 * s);
+    shape.closePath();
+    const depth = 0.235 * s;
+    const yoke = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 1 });
+    yoke.translate(0, 0, -depth / 2);
+    // world-scale UVs for the cloth weave (Extrude's own UVs are in metres already)
+    const uv = yoke.getAttribute('uv');
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2.6, uv.getY(i) * 2.6);
     b.add(yoke, coat, 0, 1.46 * s, 0);
   }
   // arms held a hand's width off the body, dead straight and too long
   // (fingertips below mid-thigh): daylight between arm and coat in silhouette
   for (const sx of [-1, 1]) {
-    B(0.09, 0.42, 0.11, sx * 0.25, 1.23, 0, coat, 0, 0, sx * 0.07);
+    B(0.09, 0.36, 0.11, sx * 0.25, 1.2, 0, coat, 0, 0, sx * 0.07);
     B(0.08, 0.4, 0.1, sx * 0.268, 0.83, 0.01, coatDark, 0, 0, sx * 0.02);
     B(0.088, 0.04, 0.108, sx * 0.272, 0.645, 0.01, coatEdge); // cuff
     // gloved hand: a tapered block, a little thinner at the knuckles, and the
@@ -415,7 +491,7 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   for (const sx of [-1, 1]) {
     const x = sx * 0.1;
     B(0.045, 0.2, 0.012, x, 1.42, 0.125, webbing, -0.55);
-    B(0.05, 0.012, 0.25, x, 1.532, -0.005, webbing);
+    B(0.05, 0.012, 0.25, x, 1.527, -0.005, webbing);
     B(0.045, 0.2, 0.012, x, 1.42, -0.135, webbing, 0.55);
     B(0.05, 0.035, 0.016, x, 1.37, 0.152, buckle, -0.55);
   }
@@ -431,16 +507,23 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   // screens (separate material: emissive static). The chest is the brightest
   // thing on the figure; a faint cold halo spills past the bezel onto the coat.
   const screen = createStaticMaterial('#ffffff', 1.0);
-  const chest = new THREE.Mesh(screenPlane(0.34 * s, 0.25 * s, 0, 0, 0.5, 0.5), screen);
-  chest.position.set(0, 1.175 * s, (cz + 0.0455) * s);
-  const backScreen = new THREE.Mesh(screenPlane(0.3 * s, 0.22 * s, 0.5, 0.5, 1, 1), createStaticMaterial('#ffffff', 0.85));
-  backScreen.position.set(0, 1.2 * s, (bz - 0.0405) * s);
+  // curved glass, sitting 5 mm proud of the housing (it z-fought the box face and
+  // lost half the picture up close), bulging another centimetre at the middle
+  const chest = new THREE.Mesh(screenPlane(0.34 * s, 0.25 * s, 0, 0, 0.5, 0.5, 0.011 * s), screen);
+  chest.position.set(0, 1.175 * s, (cz + 0.05) * s);
+  const backScreen = new THREE.Mesh(screenPlane(0.3 * s, 0.22 * s, 0.5, 0.5, 1, 1, 0.009 * s), createStaticMaterial('#ffffff', 0.85));
+  backScreen.position.set(0, 1.2 * s, (bz - 0.045) * s);
   backScreen.rotation.y = Math.PI;
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.56 * s, 0.44 * s), createGlowMaterial('#bcd0d0', 0.05));
-  halo.position.set(0, 1.17 * s, (cz + 0.068) * s);
+  halo.position.set(0, 1.17 * s, (cz + 0.07) * s);
   halo.renderOrder = 2;
   halo.name = 'halo';
-  root.add(chest, backScreen, halo);
+  // the glass is domed: the tube behind Leah catches on it as one soft diagonal glint
+  const glint = new THREE.Mesh(new THREE.PlaneGeometry(0.035 * s, 0.13 * s), createGlowMaterial('#dfeee8', 0.45, false, 'streak'));
+  glint.position.set(-0.1 * s, 1.215 * s, (cz + 0.064) * s);
+  glint.rotation.z = -0.75;
+  glint.renderOrder = 3;
+  root.add(chest, backScreen, halo, glint);
 
   // faceless head on its own pivot (scenes may twitch it): a stocking hood
   // pulled over an egg, a lathe of 12 sides. The neck is the same surface, so
@@ -493,6 +576,75 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   // one-pixel cold rim on top of the head; the body's sheen stays on the rig tops
   rimSheen(headMesh, 2.4, true);
   rimSheen(body, 1.5, false);
+  // the screen lights its wearer from below; the tube behind rims the crown and shoulders
+  head.updateMatrix();
+  bakeFigureLight(body, null, s, cz, 1, 1);
+  bakeFigureLight(headMesh, head.matrix, s, cz, 2, 2.6);
+}
+
+/** Runtime scale of the figure's baked light (follows the static's brightness). */
+const figureGlow = { value: 0 };
+let figureNear = 0;
+
+/**
+ * How much of the suited figure's prelit light (screen under-glow, tube rim) shows:
+ * 0 = none, 1 = all. Scenes drive it from the player's distance: from 3 m out the
+ * figure stays the flat black cut-out of the signature image, and only up close does
+ * the chest screen visibly light its wearer. Shared by every placeholder figure.
+ */
+export function setFigureGlow(k: number): void {
+  figureNear = k < 0 ? 0 : k > 1 ? 1 : k;
+  figureGlow.value = (0.55 + 0.45 * (staticK / 0.95)) * figureNear;
+}
+
+/**
+ * Prelit light on the suited figure, in its local frame (faces +z):
+ *  - under-glow: the chest screen as a soft cold emitter a hand in front of the glass.
+ *    It finds the chin and the underside of the hood, the coat front round and below
+ *    the rig, the gloves. Falls off with distance squared, wrapped a little.
+ *  - rim: the tube hangs behind and above; up- and side-facing faces of the head and
+ *    shoulders catch a faint cold edge, so the egg head separates from the dark.
+ * `toLocal` places head geometry (it hangs off its own pivot) in the figure frame.
+ */
+function bakeFigureLight(mesh: THREE.Mesh, toLocal: THREE.Matrix4 | null, s: number, cz: number, glowGain: number, rimGain: number): void {
+  const geo = mesh.geometry;
+  const pos = geo.getAttribute('position');
+  const nrm = geo.getAttribute('normal');
+  const out = new Float32Array(pos.count * 3);
+  const p = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  const nm = toLocal ? new THREE.Matrix3().getNormalMatrix(toLocal) : null;
+  const ex = 0;
+  const ey = 1.12 * s;
+  const ez = (cz + 0.16) * s;
+  for (let i = 0; i < pos.count; i++) {
+    p.fromBufferAttribute(pos, i);
+    n.fromBufferAttribute(nrm, i);
+    if (toLocal) {
+      p.applyMatrix4(toLocal);
+      n.applyMatrix3(nm!).normalize();
+    }
+    // under-glow
+    const dx = ex - p.x;
+    const dy = ey - p.y;
+    const dz = ez - p.z;
+    const d2 = dx * dx + dy * dy + dz * dz;
+    const d = Math.sqrt(d2);
+    const facing = Math.max(0, ((dx * n.x + dy * n.y + dz * n.z) / d + 0.35) / 1.35);
+    // only what is in front of the rig sees the glass
+    const front = Math.min(1, Math.max(0, (p.z + 0.02 * s) / (0.12 * s)));
+    const glow = glowGain * Math.min(3.5, (0.2 * facing * front) / (d2 / (s * s) + 0.05));
+    // rim: up- and side-facing, upper body only
+    const up = Math.max(0, n.y);
+    const side = Math.max(0, Math.abs(n.x) - 0.55) / 0.45;
+    const back = Math.max(0, -n.z);
+    const high = Math.min(1, Math.max(0, (p.y / s - 1.25) / 0.2));
+    const rim = rimGain * high * (0.9 * up * up + 0.6 * side + 0.35 * back);
+    out[i * 3] = glow * 0.62 + rim * 0.42;
+    out[i * 3 + 1] = glow * 0.8 + rim * 0.62;
+    out[i * 3 + 2] = glow * 0.95 + rim * 0.58;
+  }
+  geo.setAttribute('ps1Baked', new THREE.BufferAttribute(out, 3));
 }
 
 /**
@@ -527,9 +679,11 @@ function clothTexture(): THREE.DataTexture {
     const cols = Array.from({ length: N }, () => r());
     for (let y = 0; y < N; y++)
       for (let x = 0; x < N; x++) {
-        let v = 0.78 + 0.14 * cols[x] + 0.1 * r();
-        if (y % 4 === 0) v -= 0.06;
-        if (r() < 0.05) v -= 0.18; // lint, stains
+        // fold streaks down the cloth, a darker weft every fourth row, lint and stains:
+        // strong enough to read on near-black wool once the chest screen lights it
+        let v = 0.62 + 0.3 * cols[x] + 0.12 * r();
+        if (y % 4 === 0) v -= 0.12;
+        if (r() < 0.06) v -= 0.25;
         const c = Math.round(255 * Math.min(1, Math.max(0, v)));
         const i = (y * N + x) * 4;
         d[i] = d[i + 1] = d[i + 2] = c;
@@ -651,7 +805,8 @@ function buildCrate(b: Builder, w: number, h: number, d: number, hex: string): v
  * print of two figures standing close. Faces +z.
  */
 function buildFramedPanel(b: Builder, w: number, h: number, d: number, hex: string): void {
-  const frame = shade(hex, 0.45, 0.05);
+  // a cheap gilt frame: it catches candlelight as a warm rim round the print
+  const frame = shade(hex, 0.85, 0.1);
   const mat = new THREE.Color('#b9b09a');
   const print = shade(hex, 0.95, 0.08);
   const fz = d / 2;

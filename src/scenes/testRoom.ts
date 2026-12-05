@@ -5,7 +5,7 @@ import type { GameContext } from '../core/Game';
 import type { Surface } from '../core/types';
 import type { AudioHandle } from '../audio/AudioSystem';
 import { createPS1Material } from '../rendering/ps1Material';
-import { createGlowMaterial, setStaticCalm, staticFlicker } from '../assets/placeholderModels';
+import { createGlowMaterial, setFigureGlow, setStaticCalm, staticFlicker } from '../assets/placeholderModels';
 
 /**
  * Test room for every system, dressed as a flooded tenement basement.
@@ -81,42 +81,67 @@ const smoothstep = (e0: number, e1: number, x: number) => {
 };
 
 /**
- * Fake light pools baked into vertex colours. With a dim ambient, these are
- * what make the alcove, the TV corner and the crate read without spending a
- * real light: PS1 games did exactly this. gain multiplies r, g, b at the centre.
+ * Fake light, prelit into the vertices (ps1Baked, see createPS1Material `baked`):
+ * linear light added on top of the four real lights as a fraction of the surface's
+ * own colour, Gouraud-interpolated across the cells. PS1 games lit whole rooms this
+ * way; here it carries what four real lights cannot: candle pools, the TV's cold
+ * spill, the bulb's up-light on the ceiling round its shade, street light washing
+ * round the pillar and pipes, and a faint cold bounce so no wall is a dead field.
  */
-interface Pool {
+interface Emitter {
   p: V3;
   radius: number;
-  gain: V3;
+  col: V3;
+  /** 0 = Lambert facing, 1 = lights faces turned away too (half-Lambert-ish wrap). */
+  wrap: number;
+  /** Optional facing direction of the source: only what is in front of it is lit. */
+  dir?: V3;
+  /** Falloff exponent on (1 - d / radius). */
+  pow?: number;
 }
-const POOLS: Pool[] = [
-  // the candle in the sleeper's alcove: warm, close
-  { p: [-5.5, 0.15, -0.85], radius: 1.7, gain: [7.5, 4.2, 1.4] },
-  // the TV's static: cold blue-white wash over the platform corner
-  { p: [3.55, 0.8, -3.2], radius: 2.0, gain: [1.6, 2.6, 3.4] },
-  // cold street light leaking under the locked door: a floor fan, kept low so
-  // the door itself stays dark
-  { p: [4.75, 0.02, 1.5], radius: 1.0, gain: [1.2, 2.1, 2.6] },
-  // the candle by the photo on the crate (a little shrine)
-  { p: [-3.75, 0.9, -2.35], radius: 1.6, gain: [6.0, 3.4, 1.2] },
+const EMITTERS: Emitter[] = [
+  // the candle in the sleeper's alcove: one small, tight warm pool
+  { p: [-5.5, 0.15, -0.85], radius: 0.62, col: [3.0, 1.4, 0.38], wrap: 0.2, pow: 1.6 },
+  // the shrine candle on the crate: the same, and the photo frame beside it catches it
+  { p: [-3.59, 0.9, -2.52], radius: 0.6, col: [3.6, 1.6, 0.45], wrap: 0.1, pow: 1.5 },
+  // the TV's static: a cold wash in front of the screen, over the cabinet, chair and boards
+  { p: [3.93, 0.86, -3.12], radius: 4.4, col: [0.45, 0.65, 0.9], wrap: 0.4, dir: [-0.14, 0, 0.99], pow: 1.3 },
+  // street light leaking under the locked door: a low cold fan on the floor
+  { p: [4.75, 0.02, 1.5], radius: 1.0, col: [0.3, 0.5, 0.62], wrap: 0, pow: 2 },
+  // the bulb's shade is open at the top: warm up-light on the ceiling and beams round it
+  { p: [0.3, 2.62, -0.45], radius: 2.0, col: [1.4, 0.8, 0.32], wrap: 0, dir: [0, 1, 0], pow: 1.6 },
+  // the screen's spill straight down over the cabinet it stands on
+  { p: [3.92, 0.6, -3.12], radius: 0.8, col: [0.8, 1.15, 1.5], wrap: 0.3, pow: 2 },
+  // the bulb's floor pool bounces warm light back up: the undersides and far faces
+  // round it (the pillar, the beams, the crate) never go fully dead
+  { p: [0.3, 0.25, -0.45], radius: 4.2, col: [0.24, 0.14, 0.065], wrap: 1, pow: 1.5 },
+  // street light through the barred window, washing round edges the real light misses
+  { p: [-3.8, 2.3, 3.9], radius: 10, col: [0.07, 0.11, 0.13], wrap: 0.9, pow: 1.2 },
 ];
 const _pl = new THREE.Vector3();
 
-function poolLight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
-  out.set(1, 1, 1);
-  for (const P of POOLS) {
-    const dx = P.p[0] - x;
-    const dy = P.p[1] - y;
-    const dz = P.p[2] - z;
+function bakedLight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+  // faint cold bounce everywhere, more toward the ceiling and on the window's side
+  const hi = clamp01(y / 3);
+  const room = z > -4 ? 1 : 0.45;
+  const bounce = room * (0.4 + 0.6 * hi) * (ny < -0.5 ? 1.1 : ny > 0.5 ? 0.55 : 1) * (0.8 + 0.2 * clamp01((z + 4) / 8));
+  out.set(0.026 * bounce, 0.042 * bounce, 0.055 * bounce);
+  for (const E of EMITTERS) {
+    const dx = E.p[0] - x;
+    const dy = E.p[1] - y;
+    const dz = E.p[2] - z;
     const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    if (d >= P.radius) continue;
-    const fall = 1 - d / P.radius;
-    const facing = d < 1e-3 ? 1 : 0.25 + 0.75 * Math.max(0, (dx * nx + dy * ny + dz * nz) / d);
-    const w = fall * fall * facing;
-    out.x += P.gain[0] * w;
-    out.y += P.gain[1] * w;
-    out.z += P.gain[2] * w;
+    if (d >= E.radius) continue;
+    const inv = d < 1e-3 ? 0 : 1 / d;
+    const lam = d < 1e-3 ? 1 : (dx * nx + dy * ny + dz * nz) * inv;
+    const facing = Math.max(0, (lam + E.wrap) / (1 + E.wrap));
+    if (facing <= 0) continue;
+    let front = 1;
+    if (E.dir) front = clamp01((-(dx * E.dir[0] + dy * E.dir[1] + dz * E.dir[2]) * inv + 0.15) / 0.5);
+    const w = Math.pow(1 - d / E.radius, E.pow ?? 2) * facing * front;
+    out.x += E.col[0] * w;
+    out.y += E.col[1] * w;
+    out.z += E.col[2] * w;
   }
   return out;
 }
@@ -160,16 +185,20 @@ export default class TestRoom extends BaseScene {
   private tubeGlowMat!: THREE.MeshLambertMaterial;
   private reflMat!: THREE.MeshLambertMaterial;
   private refl!: THREE.Mesh;
+  private refl2!: THREE.Mesh;
   private bulbPoolMat!: THREE.MeshLambertMaterial;
   private readonly bulbPool = 0.85;
   private readonly tubeGlow = 0.5;
   private readonly candleGlow = 0.4;
   private readonly tvGlow = 0.34;
-  private readonly candleWall = 0.13;
+  private readonly candleWall = 0.22;
 
   // the figure and the sounds that hang off it
   private readonly figurePos = new THREE.Vector3(0.42, 1.2, -7.6);
   private figureStatic: AudioHandle | null = null;
+  /** The threat swell over the figure's hiss (one-shot), and when it started. */
+  private swell: AudioHandle | null = null;
+  private swellAt = -1;
   private tubeBuzzPos = new THREE.Vector3();
   private hum: AudioHandle | null = null;
   private rain: AudioHandle | null = null;
@@ -189,7 +218,6 @@ export default class TestRoom extends BaseScene {
   private capBusyUntil = 0;
   /** Event subscriptions made in enter(), released in exit(). */
   private offs: (() => void)[] = [];
-  private captionLift = 0;
   private calm = false;
   /** Last value given to renderer.setStatic for this scene. */
   private snow = 0;
@@ -203,6 +231,20 @@ export default class TestRoom extends BaseScene {
   private silenceAt = -1;
   private silenceDone = false;
   private dropNext = 0;
+  /** Jittered schedules (game time): the next drip, tube stutter, brownout, car, head turn. */
+  private dripAt = -10;
+  private dripNext = 2;
+  private stutterAt = -10;
+  private stutterNext = 6;
+  private stutterLen = 0.6;
+  private stutterSeed = 7;
+  private brownAt = -10;
+  private brownNext = 14;
+  private carAt = -10;
+  private carNext = 12;
+  private carDur = 2.5;
+  private headAt = -10;
+  private headNext = 20;
   private gutterNext = 0;
   private readonly dropSpots = [
     new THREE.Vector3(-3.6, 1.98, 3.9), // off the window bars
@@ -211,7 +253,7 @@ export default class TestRoom extends BaseScene {
     new THREE.Vector3(0.78, 0.05, -12.5), // under the corridor main
   ];
   private readonly gutterPos = new THREE.Vector3(-3.8, 2.6, 4.8);
-  private readonly dripPos = new THREE.Vector3(-2.4, 0.04, 3.55);
+  private readonly dripPos = new THREE.Vector3(-2.4, 0.06, 3.55);
   private readonly headPos = new THREE.Vector3();
 
   constructor(ctx: GameContext) {
@@ -247,23 +289,25 @@ export default class TestRoom extends BaseScene {
     const H = 3;
     // ----- floors -----
     // fine cells: the bulb's pool (real light + baked POOLS) needs vertices to land on
-    this.piece({ size: [10, 0.2, 8], pos: [0, -0.2, 0], tex: 'tex.concrete', surface: 'concrete', cell: 0.6, texScale: 2.5 });
+    this.piece({ size: [10, 0.2, 8], pos: [0, -0.2, 0], tex: 'tex.concrete', surface: 'concrete', cell: 0.4, texScale: 2.5 });
     this.piece({ size: [1.5, 0.2, 1.2], pos: [-5.75, -0.2, -0.5], tex: 'tex.concrete', surface: 'concrete', cell: 0.5 });
     // wood platform, NE corner: one step up, with a worn metal nosing
     this.piece({ size: [3, 0.2, 3], pos: [3.5, 0, -2.5], tex: 'tex.wood', texScale: 1.5, surface: 'wood', cell: 0.75, tint: '#b8a58a' });
     this.piece({ size: [3.02, 0.05, 0.06], pos: [3.5, 0.16, -1.0], tex: 'tex.metal', tint: '#6d6a60', collide: false });
     this.piece({ size: [0.06, 0.05, 3.02], pos: [2.0, 0.16, -2.5], tex: 'tex.metal', tint: '#6d6a60', collide: false });
 
-    // flooded basin, SW corner: the water surface itself (surface 'water')
-    // very dark blue-green, still, nearly opaque: deep water, not carpet, not a hole
-    this.ownMat(createPS1Material({ map: this.waterTex, color: '#24343a', emissive: '#0b1517', transparent: true, opacity: 0.92, vertexColors: true }), 'water');
-    this.piece({ size: [3, 0.03, 3], pos: [-3.5, 0, 2.5], tex: 'water', surface: 'water', cell: 0.5, grime: 0.3 });
+    // flooded basin, SW corner: the water surface itself (surface 'water'), 3 cm under
+    // the kerb. Deep, black and opaque: the darkest surface in the room. Water has
+    // almost no diffuse colour; all it gives back is the window's reflection and the
+    // drip's rings (buildGlows), so its own material stays near black and unlit-looking.
+    this.ownMat(createPS1Material({ map: this.waterTex, color: '#8aa2aa', vertexColors: true }), 'water');
+    this.piece({ size: [3, 0.05, 3], pos: [-3.5, 0, 2.5], tex: 'water', surface: 'water', cell: 0.5, grime: 0.3 });
     // basin kerb: low, chipped, walkable
     this.piece({ size: [3.2, 0.08, 0.12], pos: [-3.5, 0, 0.94], tex: 'tex.concrete', tint: '#8c8a82', surface: 'concrete' });
     this.piece({ size: [0.12, 0.08, 3.1], pos: [-1.94, 0, 2.5], tex: 'tex.concrete', tint: '#8c8a82', surface: 'concrete' });
 
     // ----- ceiling and beams (visual only, above head height) -----
-    this.piece({ size: [10, 0.2, 8], pos: [0, H, 0], tex: 'tex.concrete', collide: false, cell: 1.0, tint: '#a29d90' });
+    this.piece({ size: [10, 0.2, 8], pos: [0, H, 0], tex: 'tex.concrete', collide: false, cell: 0.5, tint: '#a29d90' });
     for (const z of [-2.2, 1.8]) this.piece({ size: [10, 0.28, 0.35], pos: [0, H - 0.28, z], tex: 'tex.concrete', collide: false, tint: '#9a968c' });
 
     // ----- walls -----
@@ -371,6 +415,30 @@ export default class TestRoom extends BaseScene {
       this.piece({ size: [0.2, 1.5, L], pos: [sx * 1.1, 1.1, zc], tex: 'tex.plaster', texScale: 1.5, cell: 1.0 });
       this.piece({ size: [0.04, 0.06, L], pos: [sx * 0.985, 1.08, zc], tex: 'tex.wood', tint: '#5a4c3a', collide: false });
     }
+    // the rusted main weeps down the east wall: rust-brown runs from just under the
+    // pipe, each a wide head narrowing to a thin tail, some stopping short of the
+    // dado, one running over it
+    for (let i = 0; i < 11; i++) {
+      const z = -4.6 - i * 1.22 - hash3(i, 3, 1) * 0.5;
+      const len = 0.35 + hash3(i, 5, 2) * (i % 4 === 1 ? 1.45 : 0.9);
+      const w = 0.04 + hash3(i, 7, 3) * 0.05;
+      const top = 2.4 - hash3(i, 9, 4) * 0.06;
+      const tint = i % 3 === 0 ? '#8a5a38' : '#b07848';
+      this.box([0.004, len * 0.35, w * 1.6], [0.998, top - len * 0.175, z], 'tex.plaster', tint, 0, 0, 0);
+      this.box([0.004, len, w * 0.6], [0.997, top - len * 0.5, z + (hash3(i, 11, 5) - 0.5) * 0.01], 'tex.plaster', tint, 0, 0, 0);
+    }
+    // scuffs at skirting height, both walls: black heel and trolley marks, and a few
+    // scrapes where the paint has come off down to the grey primer
+    for (let i = 0; i < 22; i++) {
+      const sx = i & 1 ? 1 : -1;
+      const z = -4.4 - hash3(i, 13, 6) * 13.2;
+      const y = 0.07 + hash3(i, 15, 7) * 0.3;
+      const len = 0.08 + hash3(i, 17, 8) * 0.42;
+      const h = 0.012 + hash3(i, 19, 9) * 0.04;
+      const pale = hash3(i, 21, 10) > 0.72;
+      this.box([0.003, h, len], [sx * 0.998, y, z], 'tex.plaster', pale ? '#6c767c' : '#15181a', (hash3(i, 23, 11) - 0.5) * 0.25, 0, 0);
+    }
+
     // dead end: a boarded doorway in the end wall
     this.piece({ size: [2.4, 2.6, 0.2], pos: [0, 0, -18.1], tex: 'tex.plaster', texScale: 1.5, cell: 0.5 });
     this.piece({ size: [0.95, 2.0, 0.02], pos: [0, 0, -17.995], tex: 'tex.metal', tint: '#101214', collide: false, grime: 0 });
@@ -492,8 +560,8 @@ export default class TestRoom extends BaseScene {
       [-2.12, 1.12, 0.22, 0.09, 0.4], [-2.05, 1.5, 0.1, 0.16, -0.2], [-2.5, 1.06, 0.14, 0.06, 0.1],
       [-2.08, 2.2, 0.08, 0.12, 0.7], [-3.1, 1.08, 0.09, 0.05, -0.5], [-2.3, 1.25, 0.05, 0.04, 0.9],
     ];
-    for (const [x, z, w, d, r] of scum) this.box([w, 0.004, d], [x, 0.032, z], 'tex.plaster', '#6a6c58', 0, r, 0);
-    this.box([0.05, 0.012, 0.085], [-2.6, 0.034, 1.18], 'tex.plaster', '#6a5a3a', 0, 0.8, 0); // a sodden matchbox
+    for (const [x, z, w, d, r] of scum) this.box([w, 0.004, d], [x, 0.052, z], 'tex.plaster', '#2e3028', 0, r, 0);
+    this.box([0.05, 0.012, 0.085], [-2.6, 0.054, 1.18], 'tex.plaster', '#6a5a3a', 0, 0.8, 0); // a sodden matchbox
     // floor drain near the basin
     this.box([0.36, 0.008, 0.36], [-1.3, 0.004, 3.2], 'tex.metal', '#121314');
     for (let i = 0; i < 4; i++) this.box([0.3, 0.01, 0.025], [-1.3, 0.006, 3.08 + i * 0.08], 'tex.metal', '#4a4a46');
@@ -504,16 +572,25 @@ export default class TestRoom extends BaseScene {
   // =====================================================================
 
   private buildProps(): void {
-    // pillar
+    // pillar: its arrises are chipped back to paler concrete, so each corner is a
+    // thin light line even where a face is in shadow; a conduit runs up its north side
     this.piece({ size: [0.6, 3, 0.6], pos: [1.6, 0, -1], tex: 'tex.concrete', cell: 0.75, tint: '#a8a49a' });
+    for (const [cx, cz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      this.piece({ size: [0.03, 3, 0.03], pos: [1.6 + cx * 0.293, 0, -1 + cz * 0.293], tex: 'tex.concrete', tint: '#d8d2c4', collide: false, grime: 0.5, cell: 0.75 });
+    }
+    this.cylinder([1.75, 1.5, -1.33], 0.022, 3, '#8a8e8c', 'tex.metal');
+    this.box([0.14, 0.18, 0.07], [1.75, 1.25, -1.335], 'tex.metal', '#6e706a'); // junction box
+    for (const y of [0.5, 2.1, 2.7]) this.box([0.07, 0.02, 0.05], [1.75, y, -1.325], 'tex.metal', '#3a3936'); // saddles
 
     // crate with the photo, a second crate and a cardboard box in the corner
     // a little shrine: the photo propped up with a candle beside it
     this.bakePools(this.addModel('model.crate', [-3.5, 0, -2.6], 8, { collide: true, name: 'crate' }));
-    this.bakePools(this.addModel('model.photo', [-3.42, 0.8, -2.55], 48));
-    this.cylinder([-3.74, 0.805, -2.36], 0.045, 0.01, '#5c5850', 'tex.metal'); // saucer
-    this.candle(-3.74, 0.81, -2.36, 0.07);
-    this.box([0.05, 0.012, 0.03], [-3.6, 0.806, -2.22], 'tex.plaster', '#b89a40', 0, 0.4, 0); // matchbox
+    this.bakePools(this.addModel('model.photo', [-3.6, 0.8, -2.75], 48));
+    // the candle stands in front of the photo, a little to one side, so the print and
+    // its frame take the warm light: the brightest, warmest thing on the crate
+    this.cylinder([-3.59, 0.805, -2.52], 0.045, 0.01, '#5c5850', 'tex.metal'); // saucer
+    this.candle(-3.59, 0.81, -2.52, 0.07);
+    this.box([0.05, 0.012, 0.03], [-3.42, 0.806, -2.42], 'tex.plaster', '#b89a40', 0, 0.4, 0); // matchbox
     this.bakePools(this.addModel('model.crate', [-4.45, 0, -3.45], -12, { collide: true, name: 'crate2' }));
     this.piece({ size: [0.5, 0.36, 0.42], pos: [-4.4, 0.8, -3.4], tex: 'tex.plaster', tint: '#8a7452', rotY: 0.3 });
 
@@ -523,12 +600,17 @@ export default class TestRoom extends BaseScene {
     this.paintModel(this.bakePools(this.addModel('model.door', [4.97, 0, 1.5], -90)), 'tex.paint', 0.6);
 
     // NE platform: an empty chair facing a TV that only shows static
-    this.bakePools(this.addModel('model.tv', [3.55, 0.62, -3.5], -8));
-    this.piece({ size: [0.62, 0.42, 0.44], pos: [3.55, 0.2, -3.52], tex: 'tex.wood', tint: '#6a5038', rotY: -0.14 }); // low cabinet
-    this.chair(3.25, 0.2, -2.05, 0.35);
+    this.bakePools(this.addModel('model.tv', [3.95, 0.62, -3.5], -8));
+    // the TV stands on a low painted cabinet with a wooden top: both catch the
+    // screen's spill, so the set is seen to sit on something
+    this.piece({ size: [0.58, 0.38, 0.4], pos: [3.95, 0.2, -3.52], tex: 'tex.plaster', tint: '#c8c0a4', rotY: -0.14, grime: 0.6 }); // low cabinet, cream paint gone nicotine
+    this.piece({ size: [0.64, 0.04, 0.46], pos: [3.95, 0.58, -3.51], tex: 'tex.wood', tint: '#ffe2b8', grime: 0.3, rotY: -0.14, collide: false });
+    this.box([0.012, 0.3, 0.005], [3.92, 0.39, -3.31], 'tex.wood', '#2a2018', 0, -0.14, 0); // the doors' split
+    for (const dx of [-0.06, 0.06]) this.box([0.025, 0.04, 0.02], [3.92 + dx, 0.45, -3.3], 'tex.metal', '#8a8070', 0, -0.14, 0); // knobs
+    this.chair(2.85, 0.2, -2.35, -0.76); // turned to face the set
     // ashtray, cigarette packet, two bottles
-    this.cylinder([2.75, 0.215, -2.3], 0.06, 0.03, '#3c3c3a', 'tex.metal');
-    this.box([0.05, 0.02, 0.09], [2.62, 0.21, -2.05], 'tex.plaster', '#b89a40', 0, 0.6, 0);
+    this.cylinder([2.45, 0.215, -1.55], 0.06, 0.03, '#3c3c3a', 'tex.metal');
+    this.box([0.05, 0.02, 0.09], [2.32, 0.21, -1.4], 'tex.plaster', '#b89a40', 0, 0.6, 0);
     this.cylinder([3.9, 0.32, -2.0], 0.032, 0.24, '#2e4030', 'tex.metal');
     this.cylinder([3.98, 0.235, -1.85], 0.032, 0.24, '#2e4030', 'tex.metal', 0, 0, Math.PI / 2 - 0.2);
 
@@ -636,11 +718,12 @@ export default class TestRoom extends BaseScene {
         const w = 0.9 + 0.2 * hash3(k, i % 9, 5);
         rp.setXY(i, rp.getX(i) * w, rp.getY(i) * w);
       }
-      const m = this.ownMat(createPS1Material({ color: '#000000', emissive: '#8aa6b0', transparent: true, opacity: 0 }));
+      const m = this.ownMat(createPS1Material({ color: '#000000', emissive: '#b4d0d8', transparent: true, opacity: 0 }));
       m.depthWrite = false;
+      m.blending = THREE.AdditiveBlending;
       const ring = new THREE.Mesh(g, m);
       ring.rotation.x = -Math.PI / 2;
-      ring.position.set(this.dripPos.x, 0.034 + k * 0.001, this.dripPos.z);
+      ring.position.set(this.dripPos.x, 0.054 + k * 0.001, this.dripPos.z);
       ring.visible = false;
       ring.renderOrder = 3;
       this.scene.add(ring);
@@ -666,21 +749,16 @@ export default class TestRoom extends BaseScene {
     // warm candle pools: on the floor, the alcove walls, the crate top, the north wall
     this.candleGlowMat = this.ownMat(createGlowMaterial('#ffa040', this.candleGlow, false));
     const F = -Math.PI / 2; // lie flat
+    // one small, tight pool per candle (radius about half a metre, dithered steps);
+    // the walls and props round them are prelit (EMITTERS), these carry the flicker
     this.decals(this.candleGlowMat, [
-      // alcove floor, and a spill out of its mouth that the player sees from the room
-      { w: 1.4, h: 1.2, pos: [-5.55, 0.02, -0.85], rx: F },
-      { w: 0.9, h: 0.75, pos: [-4.7, 0.006, -0.62], rx: F },
-      // the shrine: the crate top (kept inside its edges: a decal past them floats in the air)
-      { w: 0.56, h: 0.54, pos: [-3.62, 0.807, -2.5], rx: F },
+      { w: 1.05, h: 1.05, pos: [-5.5, 0.02, -0.85], rx: F },
+      // the shrine: kept inside the crate top's edges (a decal past them floats in the air)
+      { w: 0.42, h: 0.36, pos: [-3.6, 0.807, -2.56], rx: F },
     ]).renderOrder = 2;
-    // walls and the duct's underside catch less of it; each centred on the
-    // alcove candle's flame (-5.5, 0.14, -0.85)
+    // the alcove's back wall, a hand's width behind the flame
     this.candleWallMat = this.ownMat(createGlowMaterial('#ff9838', this.candleWall, false));
-    this.decals(this.candleWallMat, [
-      { w: 1.0, h: 0.8, pos: [-5.5, 0.14, -1.095], rx: 0 },
-      { w: 1.0, h: 0.8, pos: [-6.495, 0.14, -0.85], rx: 0, ry: Math.PI / 2 },
-      { w: 0.9, h: 0.8, pos: [-5.5, 1.295, -0.85], rx: Math.PI / 2 },
-    ]).renderOrder = 2;
+    this.decals(this.candleWallMat, [{ w: 0.9, h: 0.75, pos: [-5.5, 0.16, -1.095], rx: 0 }]).renderOrder = 2;
 
     // the bulb's island: a hard-banded warm pool on the floor straight below it
     this.bulbPoolMat = this.ownMat(createGlowMaterial('#ffa452', this.bulbPool, false));
@@ -699,7 +777,7 @@ export default class TestRoom extends BaseScene {
     // (pools on surfaces only: a halo floating in the air round a screen reads as a cloud)
     this.tvGlowMat = this.ownMat(createGlowMaterial('#a8c8d8', this.tvGlow, false));
     this.decals(this.tvGlowMat, [
-      { w: 1.6, h: 1.9, pos: [3.5, 0.206, -2.5], rx: F, rz: 0.14 },
+      { w: 1.7, h: 2.0, pos: [3.7, 0.206, -2.55], rx: F, rz: 0.3 },
       { w: 0.9, h: 1.0, pos: [this.figurePos.x - 0.03, 0.006, this.figurePos.z + 0.55], rx: F },
     ]).renderOrder = 2;
 
@@ -707,14 +785,9 @@ export default class TestRoom extends BaseScene {
     const doorMat = this.ownMat(createGlowMaterial('#86aab8', 0.32, false));
     this.decals(doorMat, [{ w: 1.3, h: 0.9, pos: [4.6, 0.006, 1.5], rx: F, rz: Math.PI / 2 }]).renderOrder = 2;
 
-    // the pillar's south face looks back at the barred window: a faint cold
-    // wash of street light so the spawn view has no dead black slab
-    const spillMat = this.ownMat(createGlowMaterial('#4f6a74', 0.05, false));
-    this.decals(spillMat, [{ w: 1.0, h: 2.6, pos: [1.6, 0.7, -0.676], rx: 0 }]).renderOrder = 2;
-
     // the locked door: street light leaks round its edges and through the wired
     // glass, so it reads as a dark slab outlined in cold light, not a lit panel
-    const leakMat = this.ownMat(createGlowMaterial('#7fa2b0', 0.55, false));
+    const leakMat = this.ownMat(createGlowMaterial('#7fa2b0', 0.55, false, 'flat'));
     this.decals(leakMat, [
       { w: 0.03, h: 2.0, pos: [4.933, 1.02, 1.065], rx: 0, ry: -Math.PI / 2 }, // hinge side
       { w: 0.86, h: 0.025, pos: [4.933, 2.035, 1.5], rx: 0, ry: -Math.PI / 2 }, // head
@@ -725,12 +798,24 @@ export default class TestRoom extends BaseScene {
     glass.rotation.y = -Math.PI / 2;
     glass.updateMatrix();
 
-    // the barred window, reflected in the black water: four streaks between the bars
-    this.reflMat = this.ownMat(createGlowMaterial('#6d97a2', 0.3, false));
-    const panes: { w: number; h: number; pos: V3; rx: number }[] = [];
-    for (const dx of [-0.45, -0.15, 0.15, 0.45]) panes.push({ w: 0.26, h: 1.7, pos: [-3.8 + dx, 0.036, 3.05], rx: F });
-    this.refl = this.decals(this.reflMat, panes);
+    // the barred window, reflected in the black water: four streaks between the bars,
+    // broken into ripple slivers that narrow away from the wall. Odd and even slivers
+    // are two meshes that wobble against each other, a pixel or two either way.
+    this.reflMat = this.ownMat(createGlowMaterial('#86b2be', 0.62, false, 'streak'));
+    const even: { w: number; h: number; pos: V3; rx: number }[] = [];
+    const odd: { w: number; h: number; pos: V3; rx: number }[] = [];
+    for (const dx of [-0.45, -0.15, 0.15, 0.45]) {
+      for (let k = 0; k < 7; k++) {
+        const z = 3.78 - k * 0.25;
+        const w = 0.24 * (1 - k * 0.09) * (0.85 + 0.3 * hash3(k, Math.round(dx * 100), 3));
+        const jog = (hash3(k, Math.round(dx * 100), 9) - 0.5) * 0.04;
+        (k & 1 ? odd : even).push({ w, h: 0.3, pos: [-3.8 + dx + jog, 0.056, z], rx: F });
+      }
+    }
+    this.refl = this.decals(this.reflMat, even);
     this.refl.renderOrder = 2;
+    this.refl2 = this.decals(this.reflMat, odd);
+    this.refl2.renderOrder = 2;
   }
 
   /** Quads (PlaneGeometry faces +z before rotation) merged into one additive mesh. */
@@ -758,30 +843,36 @@ export default class TestRoom extends BaseScene {
   }
 
   /**
-   * Bake the fake light pools into a placed model's vertex colours (its
-   * geometry is cloned first: models share geometry between instances).
+   * Prelight a placed model (bakedLight into ps1Baked; geometry cloned first, models
+   * share geometry between instances) and give it a baked copy of its material.
    */
-  private bakePools(root: THREE.Object3D): THREE.Object3D {
+  private bakePools(root: THREE.Object3D, scale = 1): THREE.Object3D {
     root.updateMatrixWorld(true);
     const nm = new THREE.Matrix3();
     root.traverse((o) => {
       const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      const col = mesh.geometry.getAttribute('color');
-      if (!col) return;
+      if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+      const src = mesh.material as THREE.MeshLambertMaterial;
+      if (src.emissiveMap) return; // screens and glows stay as they are
       const geo = mesh.geometry.clone();
       mesh.geometry = geo;
       const pos = geo.getAttribute('position');
       const nrm = geo.getAttribute('normal');
-      const c = geo.getAttribute('color');
+      const out = new Float32Array(pos.count * 3);
       nm.getNormalMatrix(mesh.matrixWorld);
       for (let i = 0; i < pos.count; i++) {
         _v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
         _n.fromBufferAttribute(nrm, i).applyMatrix3(nm).normalize();
-        poolLight(_v.x, _v.y, _v.z, _n.x, _n.y, _n.z, _pl);
-        c.setXYZ(i, c.getX(i) * _pl.x, c.getY(i) * _pl.y, c.getZ(i) * _pl.z);
+        bakedLight(_v.x, _v.y, _v.z, _n.x, _n.y, _n.z, _pl);
+        out[i * 3] = _pl.x * scale;
+        out[i * 3 + 1] = _pl.y * scale;
+        out[i * 3 + 2] = _pl.z * scale;
       }
-      c.needsUpdate = true;
+      geo.setAttribute('ps1Baked', new THREE.BufferAttribute(out, 3));
+      const m = this.ownMat(
+        createPS1Material({ map: src.map, color: src.color, emissive: src.emissive, vertexColors: src.vertexColors, transparent: src.transparent, opacity: src.opacity, side: src.side, baked: true }),
+      );
+      mesh.material = m;
     });
     return root;
   }
@@ -826,7 +917,7 @@ export default class TestRoom extends BaseScene {
         uv[i * 2 + 1] = v / metresPerRepeat;
       }
       geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-      const m = this.ownMat(createPS1Material({ map: tex, vertexColors: true }));
+      const m = this.ownMat(createPS1Material({ map: tex, vertexColors: true, baked: !!geo.getAttribute('ps1Baked') }));
       m.color.setScalar(gain);
       mesh.material = m;
     });
@@ -848,12 +939,18 @@ export default class TestRoom extends BaseScene {
     // own random point in the buffer, so the two never hiss in lockstep.
     this.figureStatic = audio.play('sfx.static.suit', { loop: true, volume: 0, position: this.figurePos, refDistance: 1, noCaption: true, offset: Math.random() * 6 });
     this.tubeBuzz = audio.play('sfx.buzz.tube', { loop: true, volume: 0.12, position: this.tube.position, noCaption: true });
-    this.tvStatic = audio.play('sfx.static.suit', { loop: true, volume: 0.05, position: new THREE.Vector3(3.55, 0.8, -3.5), noCaption: true, offset: Math.random() * 6 });
+    this.tvStatic = audio.play('sfx.static.suit', { loop: true, volume: 0.05, position: new THREE.Vector3(3.95, 0.8, -3.5), noCaption: true, offset: Math.random() * 6 });
     this.sounds = [this.hum, this.tubeBuzz, this.figureStatic, this.tvStatic];
     this.rain = null;
     this.sirenNext = this.t + 18 + Math.random() * 14;
     this.dropNext = this.t + 3 + Math.random() * 3;
     this.gutterNext = this.t + 9 + Math.random() * 8;
+    this.dripNext = this.t + 1.5 + Math.random() * 2;
+    this.stutterNext = this.t + 4 + Math.random() * 5;
+    this.brownNext = this.t + 10 + Math.random() * 10;
+    this.carNext = this.t + 8 + Math.random() * 12;
+    this.headNext = this.t + 14 + Math.random() * 12;
+    this.headTurned = false;
     this.staticCaptioned = this.buzzCaptioned = false;
     this.staticCaptionAt = -1e9;
     this.silenceAt = -1;
@@ -862,7 +959,6 @@ export default class TestRoom extends BaseScene {
     this.inCorridor = false;
     this.capQueue.length = 0;
     this.capBusyUntil = this.t;
-    this.captionLift = 0;
     this.captionAmbient('sfx.hum.test');
     audio.setReverb('room');
 
@@ -898,7 +994,12 @@ export default class TestRoom extends BaseScene {
     if (this.staticCaptioned) return;
     this.staticCaptioned = true;
     this.staticCaptionAt = this.t;
-    ctx.audio.play('sfx.static.suit', { volume: 0.5, position: this.figurePos, refDistance: 1, noCaption: true, offset: Math.random() * 4 });
+    // a one-shot (the manifest entry loops: never inherit that here), started silent
+    // and shaped by updateAudio: rises over ~1.8 s, holds, dies away over 2 s
+    this.swell?.stop(0.1);
+    this.swell = ctx.audio.play('sfx.static.suit', { loop: false, volume: 0, position: this.figurePos, refDistance: 1, noCaption: true, offset: Math.random() * 0.8 });
+    this.sounds.push(this.swell);
+    this.swellAt = this.t;
     this.captionThreat(ctx, 'sfx.static.suit');
   }
 
@@ -1042,9 +1143,23 @@ export default class TestRoom extends BaseScene {
 
     // static: louder, higher and brighter with nearness; the picture itself
     // starts to crackle from 10 m
-    this.figureStatic?.setVolume(TestRoom.figureStaticGain(d) * Math.max(quiet, 0.15), 0.1);
+    const base = TestRoom.figureStaticGain(d);
+    this.figureStatic?.setVolume(base * Math.max(quiet, 0.15), 0.1);
+    if (this.swell) {
+      const st = t - this.swellAt;
+      if (st > 5.0) {
+        this.swell.stop(0.05);
+        this.swell = null;
+      } else {
+        // raised-cosine rise and fall: a swell, never a step (about +3.5 dB at its crest)
+        const env = st < 1.8 ? 0.5 - 0.5 * Math.cos((st / 1.8) * Math.PI) : st < 2.9 ? 1 : st < 4.9 ? 0.5 + 0.5 * Math.cos(((st - 2.9) / 2) * Math.PI) : 0;
+        this.swell.setVolume(1.2 * base * env * quiet, 0.08);
+      }
+    }
     this.figureStatic?.setRate(0.92 + 0.2 * near, 0.15);
     this.tvStatic?.setVolume(0.05 * quiet, 0.2);
+    // its screen lights its wearer only once Leah is close (the far image stays a cut-out)
+    setFigureGlow(smoothstep(3.2, 1.5, d));
     const snow = 0.12 * Math.pow(smoothstep(10, 1.2, d), 1.5) * (this.calm ? 0.6 : 1);
     if (Math.abs(snow - this.snow) > 0.0005 || (snow === 0) !== (this.snow === 0)) {
       this.snow = snow;
@@ -1072,18 +1187,14 @@ export default class TestRoom extends BaseScene {
     this.pumpCaptions(ctx, quiet);
   }
 
-  /** Lift the caption stack while a suited figure is within 3 m and near the middle of the view, so its chest screen is never covered. */
-  private updateCaptionLift(ctx: GameContext): void {
-    const cam = ctx.player.camera;
+  /** Is the figure's head inside the middle of the view (about 30 degrees either way) and not too far? */
+  private watchingFigure(ctx: GameContext): boolean {
+    const cam = ctx.activeCamera;
     cam.getWorldPosition(_eye);
     cam.getWorldDirection(_fwd);
-    _to.set(this.figurePos.x - _eye.x, 1.25 - _eye.y, this.figurePos.z - _eye.z);
+    _to.set(this.figurePos.x - _eye.x, 1.62 - _eye.y, this.figurePos.z - _eye.z);
     const dist = _to.length();
-    const lift = dist < 3 && _to.dot(_fwd) > 0.8 * dist ? 0.12 : 0;
-    if (lift !== this.captionLift) {
-      this.captionLift = lift;
-      ctx.hud.setCaptionLift(lift);
-    }
+    return dist < 14 && _to.dot(_fwd) > 0.86 * dist;
   }
 
   update(dt: number, ctx: GameContext): void {
@@ -1113,21 +1224,41 @@ export default class TestRoom extends BaseScene {
     this.bulbPoolMat.opacity = this.bulbPool * (0.3 + 0.7 * dip * brown);
 
     // 2. window: a slow breath, and now and then a car's headlights sweep past
-    const sweep = t % 23;
-    const car = (sweep > 19 && sweep < 21.5 ? Math.sin(((sweep - 19) / 2.5) * Math.PI) : 0) * (calm ? 0.35 : 1);
+    // (every 16-36 s, each sweep its own length)
+    if (t >= this.carNext) {
+      this.carAt = t;
+      this.carDur = 1.8 + Math.random() * 1.6;
+      this.carNext = t + 16 + Math.random() * 20;
+    }
+    const cs = (t - this.carAt) / this.carDur;
+    const car = (cs >= 0 && cs < 1 ? Math.sin(cs * Math.PI) : 0) * (calm ? 0.35 : 1);
     this.windowLight.intensity = this.windowPower * (0.92 + 0.08 * Math.sin(t * 0.4) + car * car);
     this.windowMat.emissiveIntensity = 0.85 + 0.6 * car;
-    this.reflMat.opacity = (0.26 + 0.04 * Math.sin(t * 1.7) * Math.sin(t * 0.9)) * (1 + 1.4 * car);
-    // the reflected streaks wobble on the water, a pixel or two either way
-    this.refl.position.x = 0.022 * Math.sin(t * 4.4) + 0.008 * Math.sin(t * 9.1);
+    this.reflMat.opacity = (0.56 + 0.08 * Math.sin(t * 1.7) * Math.sin(t * 0.9)) * (1 + 0.9 * car);
+    // the reflected slivers wobble on the water against each other, a pixel or two
+    // either way (stronger for a moment after each drop lands)
+    const stir = 1 + 1.5 * Math.max(0, 1 - (t - this.dropLandedAt) / 1.2);
+    const wob = (0.014 * Math.sin(t * 4.4) + 0.006 * Math.sin(t * 9.1)) * stir;
+    this.refl.position.x = wob;
     this.refl.updateMatrix();
+    this.refl2.position.x = -wob * 0.8;
+    this.refl2.updateMatrix();
 
-    // 3. tube: 100 Hz shimmer, a stutter every ~6.7 s, a rare longer brownout
+    // 3. tube: 100 Hz shimmer, a stutter every 5-14 s, a rarer longer brownout (12-26 s)
     let lv = 0.93 + 0.07 * Math.sin(t * 91) * Math.sin(t * 17);
-    const cyc = t % 6.7;
-    if (cyc > 6.05) lv = calm ? 0.8 : ((Math.floor((cyc - 6.05) * 16) * 7) % 5) < 2 ? 0.12 : 0.85;
-    const bo = t % 17.3;
-    if (bo > 11 && bo < 11.35) lv = calm ? 0.7 : 0.22;
+    if (t >= this.stutterNext) {
+      this.stutterAt = t;
+      this.stutterLen = 0.35 + Math.random() * 0.5;
+      this.stutterSeed = Math.floor(Math.random() * 7) + 3;
+      this.stutterNext = t + 5 + Math.random() * 9;
+    }
+    const cyc = t - this.stutterAt;
+    if (cyc >= 0 && cyc < this.stutterLen) lv = calm ? 0.8 : ((Math.floor(cyc * 16) * this.stutterSeed) % 5) < 2 ? 0.12 : 0.85;
+    if (t >= this.brownNext) {
+      this.brownAt = t;
+      this.brownNext = t + 12 + Math.random() * 14;
+    }
+    if (t - this.brownAt < 0.35) lv = calm ? 0.7 : 0.22;
     this.tube.intensity = 9 * lv;
     this.tubeMat.emissiveIntensity = 0.15 + 0.85 * lv;
     this.tubeGlowMat.opacity = this.tubeGlow * lv;
@@ -1138,16 +1269,21 @@ export default class TestRoom extends BaseScene {
     this.redMat.emissiveIntensity = 0.6 + 0.4 * pulse;
     this.ledMat.emissiveIntensity = t % 1.6 < 0.12 ? (calm ? 0.5 : 1.2) : 0.15;
 
-    // water creeps; a drop falls every 2.3 s and rings out
+    // water creeps; a drop gathers and falls every 1.8-5 s (now and then two close
+    // together) and rings out
     this.waterTex.offset.set(t * 0.02, t * 0.013);
-    const dc = t % 2.3;
     const fall = 0.55;
+    if (t >= this.dripNext) {
+      this.dripAt = t;
+      this.dripNext = t + (Math.random() < 0.18 ? fall + 0.3 + Math.random() * 0.35 : 1.8 + Math.random() * 3.2);
+    }
+    const dc = t - this.dripAt;
     const dripLanded = this.prevDrip < fall && dc >= fall;
     this.prevDrip = dc;
     if (dc < fall) {
       const k = dc / fall;
       this.drop.visible = true;
-      this.drop.position.y = 1.86 - 1.82 * k * k;
+      this.drop.position.y = 1.86 - 1.8 * k * k;
     } else this.drop.visible = false;
     if (dripLanded) this.dropLandedAt = t;
     for (let k = 0; k < this.rings.length; k++) {
@@ -1169,20 +1305,23 @@ export default class TestRoom extends BaseScene {
     const k = staticFlicker();
     this.tvGlowMat.opacity = this.tvGlow * (0.45 + 2.2 * (k - 0.82));
 
-    // the figure never moves... except, every so often, its head does
+    // the figure never moves... except, every 18-45 s, its head does: only while
+    // Leah is not looking at it, and it turns back the same way (unseen, or after 9 s)
     let headTurnStarted = false;
     if (this.figureHead) {
-      const hc = t % 11.7;
       const h = this.figureHead.rotation;
-      const turned = hc > 7.2 && hc < 9.6;
-      headTurnStarted = turned && !this.headTurned;
-      this.headTurned = turned;
-      if (turned) h.set(this.headRest.x + 0.08, this.headRest.y - 0.22, this.headRest.z + 0.32);
-      else h.copy(this.headRest);
+      if (!this.headTurned && t >= this.headNext && !this.watchingFigure(ctx)) {
+        this.headTurned = headTurnStarted = true;
+        this.headAt = t;
+        h.set(this.headRest.x + 0.08, this.headRest.y - 0.22, this.headRest.z + 0.32);
+      } else if (this.headTurned && t - this.headAt > 2.4 && (!this.watchingFigure(ctx) || t - this.headAt > 9)) {
+        this.headTurned = false;
+        this.headNext = t + 18 + Math.random() * 27;
+        h.copy(this.headRest);
+      }
     }
 
     this.updateAudio(ctx, dripLanded, headTurnStarted);
-    this.updateCaptionLift(ctx);
   }
 
   exit(ctx: GameContext): void {
@@ -1192,15 +1331,15 @@ export default class TestRoom extends BaseScene {
     this.sounds = [];
     this.sirenHi?.stop(0.3);
     this.sirenLo?.stop(0.3);
-    this.sirenHi = this.sirenLo = this.figureStatic = this.hum = this.rain = this.tubeBuzz = this.tvStatic = null;
+    this.sirenHi = this.sirenLo = this.figureStatic = this.hum = this.rain = this.tubeBuzz = this.tvStatic = this.swell = null;
+    this.swellAt = -1;
     if (this.silenceAt >= 0 || this.lastTone !== 1) ctx.audio.setRoomTone(1, 0.5);
     this.silenceAt = -1;
     this.lastTone = 1;
     this.capQueue.length = 0;
     ctx.renderer.setStatic(STATIC_OWNER, 0);
     this.snow = 0;
-    if (this.captionLift !== 0) ctx.hud.setCaptionLift(0);
-    this.captionLift = 0;
+    setFigureGlow(0);
     if (this.calm) setStaticCalm(false);
     this.calm = false;
   }
@@ -1228,9 +1367,11 @@ export default class TestRoom extends BaseScene {
     if (!bt) {
       let mat: THREE.Material;
       if (tex === 'puddle') {
-        mat = createPS1Material({ map: this.waterTex, color: '#7f98a2', emissive: '#0a1418', transparent: true, opacity: 0.62, vertexColors: true });
+        // standing water on the floor: darker than the concrete it covers, and it
+        // takes the warm pools (additive, drawn after) like a wet sheen
+        mat = createPS1Material({ map: this.waterTex, color: '#2c383c', transparent: true, opacity: 0.7, vertexColors: true, baked: true });
       } else {
-        mat = createPS1Material({ map: this.ctx.assets.getTexture(tex), vertexColors: true });
+        mat = createPS1Material({ map: this.ctx.assets.getTexture(tex), vertexColors: true, baked: true });
       }
       this.ownMaterials.push(mat);
       bt = { mat, geos: [] };
@@ -1318,11 +1459,12 @@ export default class TestRoom extends BaseScene {
    * streaks, nicotine toward the ceiling, dark wet corners on the floor,
    * water stains on the ceiling. PS1 games baked this kind of thing too.
    */
-  private bake(geo: THREE.BufferGeometry, tint: THREE.ColorRepresentation, amount: number): void {
+  private bake(geo: THREE.BufferGeometry, tint: THREE.ColorRepresentation, amount: number, light = 1): void {
     const pos = geo.getAttribute('position');
     const nrm = geo.getAttribute('normal');
     const n = pos.count;
     const col = new Float32Array(n * 3);
+    const lit = new Float32Array(n * 3);
     const base = new THREE.Color(tint);
     for (let i = 0; i < n; i++) {
       const x = pos.getX(i);
@@ -1394,12 +1536,16 @@ export default class TestRoom extends BaseScene {
       const ga = 1 - amount * (1 - g);
       const ba = 1 - amount * (1 - b);
       _c.copy(base);
-      poolLight(x, y, z, nx, ny, nz, _pl);
-      col[i * 3] = _c.r * f * ra * _pl.x;
-      col[i * 3 + 1] = _c.g * f * ga * _pl.y;
-      col[i * 3 + 2] = _c.b * f * ba * _pl.z;
+      col[i * 3] = _c.r * f * ra;
+      col[i * 3 + 1] = _c.g * f * ga;
+      col[i * 3 + 2] = _c.b * f * ba;
+      bakedLight(x, y, z, nx, ny, nz, _pl);
+      lit[i * 3] = _pl.x * light;
+      lit[i * 3 + 1] = _pl.y * light;
+      lit[i * 3 + 2] = _pl.z * light;
     }
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geo.setAttribute('ps1Baked', new THREE.BufferAttribute(lit, 3));
   }
 
   private flushBatches(): void {

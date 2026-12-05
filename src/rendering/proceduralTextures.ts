@@ -581,46 +581,66 @@ function water(p: Painter, a: RGB, b: RGB): void {
 
 function grime(p: Painter, a: RGB, b: RGB): void {
   const n = p.n;
-  // plaster body: two scales of mottling so the tile has no single landmark
-  p.fill((x, y) => scale(a, 0.86 + p.fbm(x, y, 4, 4) * 0.16 + p.fbm(x, y, 8, 3, 85) * 0.08));
-  // broad, soft stains in colour b, domain-warped so outlines are organic, with a faint
-  // tide mark. Low contrast so no stain dominates the repeat.
+  const k = n / 64; // features are drawn in 64-px units, so 128 px only adds crispness
+  // plaster body: broad mottling, then a hard per-texel grain (trowel marks and
+  // aggregate) so the surface reads texel by texel up close, never as a blurred photo
+  p.fill((x, y) => scale(a, 0.86 + p.fbm(x, y, 4, 4) * 0.14 + p.fbm(x, y, 8, 3, 85) * 0.06));
+  p.img.each((x, y) => {
+    const g = hash2(x, y, 4242);
+    // coarse grain in 2x1 texel runs (plaster is dragged sideways by the float)
+    const run = hash2(Math.floor(x / 2), y, 4243);
+    p.img.mul(x, y, 1 + (run - 0.5) * 0.1 + (g - 0.5) * 0.06);
+  });
+  // hard-edged stains in colour b: domain-warped, thresholded with a one-texel edge and
+  // a darker tide line, the way a dried water stain actually looks
   p.img.each((x, y) => {
     const wx = (p.fbm(x, y, 4, 2, 82) - 0.5) * n * 0.25;
     const wy = (p.fbm(x, y, 4, 2, 83) - 0.5) * n * 0.25;
     const v = p.fbm(x + wx, y + wy, 4, 4, 80);
-    const inside = smooth(0.5, 0.68, v);
-    const rim = smooth(0.49, 0.505, v) * (1 - smooth(0.51, 0.54, v));
-    if (inside > 0 || rim > 0) {
-      p.img.mix(x, y, b, inside * 0.3);
-      p.img.mul(x, y, 1 - rim * 0.1 - inside * 0.06);
-    }
+    if (v > 0.57) {
+      p.img.mix(x, y, b, 0.2);
+      p.img.mul(x, y, 0.95, NICOTINE);
+    } else if (v > 0.56) p.img.mul(x, y, 0.84, NICOTINE);
   });
-  p.stains(0.22, 0.28, NICOTINE, 81, 4);
-  // damp running down: wide, soft-edged, wavering runs that fade out (hard 1-2 px
-  // streaks side by side read as letters at 320x240)
-  for (let k = 0; k < 2; k++) {
-    const x0 = p.r() * n;
-    const y0 = p.r() * n;
-    const len = n * (0.35 + p.r() * 0.4);
-    const w = 2 + p.r() * 2.5;
-    const str = 0.1 + p.r() * 0.08;
-    for (let y = 0; y < len; y++) {
-      const fade = 1 - y / len;
-      const cx = x0 + (p.fbm(x0, y0 + y, 4, 2, 90 + k) - 0.5) * 6;
-      const ww = w * (0.7 + 0.6 * p.fbm(x0, y0 + y, 8, 2, 95 + k));
-      for (let dx = -Math.ceil(ww); dx <= Math.ceil(ww); dx++) {
-        const t = 1 - Math.abs(dx) / ww;
-        if (t <= 0) continue;
-        const f = str * fade * t * t;
-        p.img.mul(cx + dx, y0 + y, 1 - f, [lerp(1, NICOTINE[0], fade), lerp(1, NICOTINE[1], fade), lerp(1, NICOTINE[2], fade)]);
-      }
+  // a second, smaller generation of stains, nicotine-dark, also hard-edged
+  p.img.each((x, y) => {
+    const v = p.fbm(x, y, 5, 3, 181);
+    if (v > 0.67) p.img.mul(x, y, 0.9, NICOTINE);
+    else if (v > 0.66) p.img.mul(x, y, 0.82, NICOTINE);
+  });
+  // damp running down: 1-2 texel streaks with a darker head where each run stopped
+  for (let s = 0; s < 5; s++) {
+    let x = Math.floor(p.r() * n);
+    const y0 = Math.floor(p.r() * n);
+    const len = Math.floor(n * (0.2 + p.r() * 0.45));
+    const w = p.r() < 0.4 ? 2 : 1;
+    const str = 0.12 + p.r() * 0.1;
+    for (let yy = 0; yy < len; yy++) {
+      if (p.r() < 0.06) x += p.r() < 0.5 ? -1 : 1;
+      const fade = 1 - yy / len;
+      for (let dx = 0; dx < w; dx++) p.img.mul(x + dx, y0 + yy, 1 - str * (0.4 + 0.6 * fade), [1, 0.96, 0.86]);
     }
+    for (let dx = -1; dx <= w; dx++) p.img.mul(x + dx, y0 + len, 1 - str * 1.2, [1, 0.92, 0.8]);
   }
-  p.crack(p.r() * n, p.r() * n, Math.floor(n * 0.5), 0.32);
+  // chips knocked out of the skim coat: small irregular pits, a dark hole with a pale
+  // broken lip on the lit side
+  for (let c = 0; c < 7 * k; c++) {
+    const cx = Math.floor(p.r() * n);
+    const cy = Math.floor(p.r() * n);
+    const r = 1 + Math.floor(p.r() * 2 * k);
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) {
+        if (dx * dx + dy * dy > r * r + p.r() * 2) continue;
+        p.img.mul(cx + dx, cy + dy, 0.62, [1, 0.97, 0.9]);
+      }
+    for (let dx = -r; dx <= r; dx++) p.img.mul(cx + dx, cy - r - 1, 1.18);
+  }
+  // two hand-drawn cracks: dark core, a pale lip, a branch or two
+  p.crack(n * (0.2 + p.r() * 0.2), n * (0.1 + p.r() * 0.2), Math.floor(n * 0.36), 0.45);
+  p.crack(n * (0.6 + p.r() * 0.2), n * (0.5 + p.r() * 0.2), Math.floor(n * 0.24), 0.38);
   p.spots(4, 0.28, MOULD);
-  p.speckle(0.08);
-  p.dirt(0.4);
+  p.speckle(0.07);
+  p.dirt(0.32);
 }
 
 /**

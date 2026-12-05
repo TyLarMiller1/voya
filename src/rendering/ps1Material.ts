@@ -50,6 +50,10 @@ uniform float uAffineMax;
 #ifdef USE_MAP
 varying vec3 vPs1Uv;
 #endif
+#ifdef PS1_BAKED
+attribute vec3 ps1Baked;
+varying vec3 vPs1Baked;
+#endif
 `;
 
 const VERT_LIGHT_PARS = /* glsl */ `
@@ -166,6 +170,9 @@ const VERT_SNAP = /* glsl */ `
   vPs1Uv = vec3(vMapUv * ps1K, ps1K);
 }
 #endif
+#ifdef PS1_BAKED
+vPs1Baked = ps1Baked;
+#endif
 `;
 
 const FRAG_PARS = /* glsl */ `
@@ -182,6 +189,10 @@ const FRAG_MAP = /* glsl */ `
 `;
 
 const FRAG_LIGHT_PARS = /* glsl */ `
+#ifdef PS1_BAKED
+varying vec3 vPs1Baked;
+uniform float uPs1BakeGain;
+#endif
 varying vec3 vPs1LightFront;
 #ifdef DOUBLE_SIDED
 varying vec3 vPs1LightBack;
@@ -197,6 +208,10 @@ const FRAG_LIGHT = /* glsl */ `
   vec3 ps1Irr = vPs1LightFront;
   #endif
   reflectedLight.directDiffuse += ps1Irr * BRDF_Lambert( material.diffuseColor );
+  #ifdef PS1_BAKED
+  // prelit vertex light (PS1 games baked their fake lights the same way): outgoing = albedo x baked
+  reflectedLight.indirectDiffuse += vPs1Baked * uPs1BakeGain * material.diffuseColor;
+  #endif
 }
 `;
 
@@ -210,6 +225,7 @@ export function patchPS1<T extends THREE.Material>(m: T): T {
     shader.uniforms.uJitter = ps1Uniforms.uJitter;
     shader.uniforms.uAffine = ps1Uniforms.uAffine;
     shader.uniforms.uAffineMax = ps1Uniforms.uAffineMax;
+    shader.uniforms.uPs1BakeGain = (m.userData.ps1BakeGain as { value: number } | undefined) ?? { value: 1 };
     shader.vertexShader = replaceOnce(shader.vertexShader, '#include <common>', '#include <common>\n' + VERT_PARS);
     const gouraud = m.type === 'MeshLambertMaterial';
     shader.vertexShader = replaceOnce(shader.vertexShader, '#include <project_vertex>', VERT_SNAP + (gouraud ? VERT_LIGHT : ''));
@@ -236,6 +252,14 @@ export interface PS1MaterialOptions {
   vertexColors?: boolean;
   side?: THREE.Side;
   alphaTest?: number;
+  /**
+   * Prelit vertex light: the geometry carries a `ps1Baked` vec3 attribute (linear,
+   * fraction of albedo added on top of the real lights). Fake light pools, bounce and
+   * spill baked per vertex and Gouraud-interpolated, as PS1 games did. `bakeGain`
+   * (a shared { value } object) scales it at runtime, e.g. to flicker with a screen.
+   */
+  baked?: boolean;
+  bakeGain?: { value: number };
 }
 
 /** The only way scenes should create materials. */
@@ -250,6 +274,10 @@ export function createPS1Material(o: PS1MaterialOptions = {}): THREE.MeshLambert
     side: o.side ?? THREE.FrontSide,
     alphaTest: o.alphaTest ?? 0,
   });
+  if (o.baked) {
+    m.defines = { ...(m.defines ?? {}), PS1_BAKED: '' };
+    m.userData.ps1BakeGain = o.bakeGain ?? { value: 1 };
+  }
   return patchPS1(m);
 }
 
