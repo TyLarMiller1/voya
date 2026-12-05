@@ -153,11 +153,12 @@ class Builder:
 
     # -- lofts ----------------------------------------------------------------
 
-    def loft(self, rings, uv_rect, cap_start=False, cap_end=False, closed=True, smooth=True, v_range=(0.0, 1.0), u_range=(0.0, 1.0), cap_point=None, cap_rect=None, v_list=None):
+    def loft(self, rings, uv_rect, cap_start=False, cap_end=False, closed=True, smooth=True, v_range=(0.0, 1.0), u_range=(0.0, 1.0), cap_point=None, cap_rect=None, v_list=None, u_list=None):
         """
         Quads between consecutive rings (all the same point count). UV: u round the
         ring (seam between the last point and the first), v along the loft by arc
-        length, both inside uv_rect. Winding is chosen so normals face away from the
+        length (or v_list per ring), u_list (n + 1 values) spaces u unevenly round the ring
+        (e.g. more texels across a face than round the back of a head), both inside uv_rect. Winding is chosen so normals face away from the
         loft's axis. cap_start / cap_end close the ends with a fan (to the ring centre,
         or `cap_point`).
         """
@@ -187,8 +188,9 @@ class Builder:
         for i in range(len(rings) - 1):
             for j in range(cols):
                 j1 = (j + 1) % n
-                u0 = u_range[0] + (u_range[1] - u_range[0]) * (j / cols)
-                u1 = u_range[0] + (u_range[1] - u_range[0]) * ((j + 1) / cols)
+                f0, f1 = (u_list[j], u_list[j + 1]) if u_list is not None else (j / cols, (j + 1) / cols)
+                u0 = u_range[0] + (u_range[1] - u_range[0]) * f0
+                u1 = u_range[0] + (u_range[1] - u_range[0]) * f1
                 q = [idx[i][j], idx[i][j1], idx[i + 1][j1], idx[i + 1][j]]
                 uv = [self.uv(uv_rect, u0, vs[i]), self.uv(uv_rect, u1, vs[i]), self.uv(uv_rect, u1, vs[i + 1]), self.uv(uv_rect, u0, vs[i + 1])]
                 if flip:
@@ -335,6 +337,115 @@ def tri_count(ob):
 
 
 # ---------------------------------------------------------------------------
+# shared body parts (left side; the caller mirrors)
+# ---------------------------------------------------------------------------
+
+def boot(b, ankle, splay_deg, upper, shaft, uv_upper, uv_shaft, uv_sole, uv_cap, w_foot, w_ball, w_shaft,
+         sole=0.014, heel=0.026, margin=0.0045, toe_spring=0.005, ball_from=0.06):
+    """
+    A boot standing on the ground (z = 0) under `ankle` (x, y): a separate sole slab
+    (a rubber/leather sole proud of the upper all round, a heel block at the back,
+    the toe sprung up off the floor) under an upper lofted from heel to toe, and a
+    shaft rising round the ankle (narrow at the ankle bones, flaring to its top).
+      upper: [(yf, half_width, height)] from the heel back (yf < 0) to the toe tip,
+             yf measured forward along the splayed foot from under the ankle
+      shaft: [(z, rx, rf, rb)] from the foot up to the top of the shaft
+    Weights: w_foot for the heel and instep, w_ball past `ball_from`, w_shaft(z) up the shaft.
+    """
+    sp = math.radians(splay_deg)
+    d = Vector((math.sin(sp), -math.cos(sp), 0))
+    a = UP.cross(d).normalized()
+    c0 = Vector((ankle[0], ankle[1], 0.0))
+
+    def sole_top(yf):
+        # the heel block, its breast just behind the arch
+        return sole + (heel - sole) * (1.0 - smooth(-0.035, -0.012, yf))
+
+    def sole_bottom(yf):
+        return toe_spring * smooth(upper[-2][0], upper[-1][0] + 0.01, yf)
+
+    def wts(yf):
+        t = smooth(ball_from - 0.02, ball_from + 0.03, yf)
+        return lerp_w(w_foot, w_ball, t)
+
+    # --- upper ---
+    rings = []
+    vl = []
+    for yf, w, h in upper:
+        z0 = sole_top(yf) + sole_bottom(yf) - 0.002
+        pts = [(-w * 0.92, 0.0), (w * 0.92, 0.0), (w * 1.02, h * 0.22), (w * 0.93, h * 0.62), (w * 0.55, h * 0.93), (0.0, h),
+               (-w * 0.55, h * 0.93), (-w * 0.93, h * 0.62), (-w * 1.02, h * 0.22)]
+        rings.append(Ring(c0 + d * yf + UP * z0, pts, wts(yf), a, UP))
+        vl.append((yf - upper[0][0]) / (upper[-1][0] - upper[0][0]))
+    b.loft(rings, uv_upper, cap_start=True, cap_end=True, cap_rect=uv_cap, v_list=vl)
+    # --- sole: outline proud of the upper by `margin`, heel block, toe spring ---
+    right = [(yf, w + margin) for yf, w, h in upper]
+    outline = [(w, yf) for yf, w in right] + [(0.0, upper[-1][0] + margin * 1.2)] + [(-w, yf) for yf, w in reversed(right)] + [(0.0, upper[0][0] - margin)]
+    bot = [(x, y, sole_bottom(y)) for x, y in outline]
+    top = [(x, y, sole_top(y) + sole_bottom(y)) for x, y in outline]
+    # per-vertex weights through a lookup on the vertex's forward offset
+    def wfun(p):
+        yf = (Vector(p) - c0).dot(d)
+        return wts(yf)
+    b.loft([Ring(c0, bot, wfun, a, d), Ring(c0, top, wfun, a, d)], uv_sole, cap_start=True, smooth=False, v_list=[0.0, 1.0])
+    # --- shaft round the ankle ---
+    srings = []
+    for z, rx, rf, rb in shaft:
+        srings.append(Ring((ankle[0], ankle[1], z), prof(10, rx, rf, rb, 2.0), w_shaft(z)))
+    zt, rx, rf, rb = shaft[-1]
+    srings.append(Ring((ankle[0], ankle[1], zt - 0.008), prof(10, rx * 0.86, rf * 0.86, rb * 0.86, 2.0), w_shaft(zt)))
+    vls = [(z - shaft[0][0]) / (zt - shaft[0][0]) * 0.9 for z, *_ in shaft] + [1.0]
+    b.loft(srings, uv_shaft, v_list=vls)
+
+
+def hand(b, wrist, down, turn_deg, palm, fingers, thumb, w, uv_palm, uv_finger, uv_thumb, finger_sides=4):
+    """
+    A hand hanging from `wrist` along `down` (unit, roughly -Z), its palm turned
+    `turn_deg` from facing the thigh toward the back. palm: [(along, half_thick,
+    half_width)]; fingers: [(offset across the knuckles, length, radius, curl)],
+    hanging from the palm's last ring and curling in toward the palm side; thumb:
+    [(along, across, out, radius)] points in the hand frame (a split thumb, apart from
+    the fingers). uv_finger(k) gives finger k's atlas rect.
+    """
+    D = Vector(down).normalized()
+    t = math.radians(turn_deg)
+    HA0 = Vector((math.cos(t), -math.sin(t), 0))
+    HA = (HA0 - D * HA0.dot(D)).normalized()      # out of the back of the hand
+    HB = D.cross(HA).normalized()                 # across the knuckles
+    if HB.y > 0:
+        HB = -HB                                  # -HB: the index side, forward
+    wc = Vector(wrist)
+    pr = []
+    for along, ta, tb in palm:
+        pr.append(Ring(wc + D * along, [(x * ta / 0.02, y * tb / 0.04) for x, y in prof(8, 0.02, 0.04, 0.04, 2.6)], w, HA, HB))
+    b.loft(pr, uv_palm, cap_end=True, v_range=(1.0, 0.3))
+    kl = palm[-1][0] - 0.006
+    for k, (off, ln, r, curl) in enumerate(fingers):
+        base = wc + D * kl + HB * off
+        pts = []
+        n = 3
+        for i in range(n + 1):
+            u = i / n
+            ang = curl * u * u
+            pts.append(base + D * ln * u * math.cos(ang) - HA * ln * u * math.sin(ang) * 0.9)
+        fr = []
+        for i, c in enumerate(pts):
+            dd = pts[min(i + 1, n)] - pts[max(i - 1, 0)]
+            aa, bb = frame_for(dd, HB)
+            rr = r * (1.0 - 0.2 * i / n)
+            fr.append(Ring(c, prof(finger_sides, rr, rr * 1.05, rr, 2.0, rot=math.pi / finger_sides), w, aa, bb))
+        b.loft(fr, uv_finger(k), cap_end=True)
+    tp = [wc + D * al - HB * ac - HA * ou for al, ac, ou, r in thumb]
+    tr = []
+    for i, c in enumerate(tp):
+        dd = tp[min(i + 1, len(tp) - 1)] - tp[max(i - 1, 0)]
+        aa, bb = frame_for(dd, -HB)
+        r = thumb[i][3]
+        tr.append(Ring(c, prof(5, r, r, r, 2.0), w, aa, bb))
+    b.loft(tr, uv_thumb, cap_end=True)
+
+
+# ---------------------------------------------------------------------------
 # skeleton
 # ---------------------------------------------------------------------------
 
@@ -461,7 +572,8 @@ def key_idle(ao, action_name, seconds, fps, pose_fn, step=2, post=None, skip=())
     """
     Key an idle clip: pose_fn(t) returns a list of (bone, axis, deg) rotations (applied
     in order, armature-space axes through each bone's head, so list parents first)
-    and a dict of bone -> armature-space translation. Keys every `step` frames,
+    and a dict of bone -> armature-space translation, optionally a third dict of
+    bone -> local scale (keyed for exactly the bones it names, e.g. eyelids that blink). Keys every `step` frames,
     quaternions on all deform bones but `skip` (bones left free for the game to drive)
     so the clip loops cleanly.
     """
@@ -480,7 +592,12 @@ def key_idle(ao, action_name, seconds, fps, pose_fn, step=2, post=None, skip=())
             pb.rotation_mode = 'QUATERNION'
             pb.rotation_quaternion = (1, 0, 0, 0)
             pb.location = (0, 0, 0)
-        rots, locs = pose_fn(t % seconds if f < frames else 0.0)
+            pb.scale = (1, 1, 1)
+        res = pose_fn(t % seconds if f < frames else 0.0)
+        rots, locs = res[0], res[1]
+        scales = res[2] if len(res) > 2 else {}
+        for bone, sc3 in scales.items():
+            ao.pose.bones[bone].scale = sc3
         bpy.context.view_layer.update()
         for bone, off in locs.items():
             pb = ao.pose.bones[bone]
@@ -498,10 +615,13 @@ def key_idle(ao, action_name, seconds, fps, pose_fn, step=2, post=None, skip=())
             pb.keyframe_insert('rotation_quaternion', frame=f)
             if pb.name in ('pelvis', 'root'):
                 pb.keyframe_insert('location', frame=f)
+            if pb.name in scales:
+                pb.keyframe_insert('scale', frame=f)
     # linear-ish: keys are dense, keep Blender's default bezier (smooth through samples)
     for pb in ao.pose.bones:
         pb.rotation_quaternion = (1, 0, 0, 0)
         pb.location = (0, 0, 0)
+        pb.scale = (1, 1, 1)
     sc.frame_set(0)
     return act
 

@@ -134,8 +134,10 @@ Payloads (JSON): a `pos` 3-vector becomes `Location` and an `offset` 3-vector be
   idle is exported as one take named exactly `A_<Name>_Idle` (`A_SuitedFigure_Idle`, `A_Leah_Idle`).
   Import: Skeletal Mesh, Import Animations, Uniform Scale 1.0, Convert Scene on, Force Front XAxis
   off, Use T0 As Reference Pose off, Normals *Import Normals*, Vertex Color *Replace* (baked AO),
-  Material *Do Not Create*. Retarget with an IK Rig (chains in `art/README.md`).
-- **Textures** (`art/textures/T_<Name>_D.png`, 256 px): Filter Nearest, No Mipmaps, compression
+  Material *Do Not Create*. Retarget with an IK Rig (chains in `art/README.md`). Leah's
+  `eyelid_upper_l/r` bones (children of `head`) blink in her idle by scaling along their length;
+  they are outside the retarget chains.
+- **Textures** (`art/textures/T_<Name>_D.png`, 256 px; `T_Leah_D` 512 px, its face painted at 2x): Filter Nearest, No Mipmaps, compression
   UserInterface2D, sRGB on. Material: BaseColor = texture x vertex colour.
 - **Static props:** `SM_`, pivot at the base centre, `UCX_` collision matching the visible mesh
   (never an invisible wall).
