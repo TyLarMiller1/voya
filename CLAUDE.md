@@ -52,6 +52,16 @@ The goal is a demo that feels like a lost 1998 PlayStation horror disc played on
 - **Robustness:** no visible bugs, no stray debug, smooth 60 fps, no hitches on load; every edge (pause mid-cutscene, alt-tab, rebinding) handled.
 Reviewers ask: "Would this pass for a frame from a AAA retro-styled horror game?" If it reads as an indie prototype or a tech demo, it is not done.
 
+## Unreal Engine handoff (owner's direction)
+
+The final game is built in **Unreal Engine 5**. This browser demo is the playable prototype and the source of truth for content: everything made here must carry over without being remade.
+- **Source art in the repo:** every model is built in Blender from a script or a `.blend` under `art/` (never only a runtime-generated mesh for anything the final game keeps). Each export produces `.glb` for the web build (`public/assets/models/`) and `.fbx` for Unreal (`art/export/unreal/`).
+- **Units and axes:** author in metres, Z-up, character facing -Y in Blender (the FBX exporter's Unreal preset converts to centimetres, X-forward). Three.js runtime is Y-up metres; conversions live in one place (the export script / `tools/`), never ad hoc.
+- **Unreal naming:** `SM_` static mesh, `SK_` skeletal mesh, `T_` texture (`_D` colour, `_N` normal, `_M` mask), `M_`/`MI_` material, `A_` animation, `S_` sound (`SW_` wave), `UCX_<mesh>` convex collision. Pivots at the base centre (props) or between the feet (characters). Characters are rigged to a humanoid skeleton that retargets to the UE5 Mannequin (same bone naming and rest pose as far as practical).
+- **Textures:** power-of-two PNG sources (64-256 px for the PSX look; keep any higher-res source next to them). Audio sources: 48 kHz WAV next to the web .ogg; voice files named after the line id (already the convention).
+- **Data is engine-agnostic:** `src/data/*.json` (dialogue, subtitles, objectives, scenes, triggers, cutscenes) is the content database. Keep ids stable, positions in metres with the coordinate frame documented, times in seconds. `tools/export-unreal` (to build) converts it to Unreal DataTable JSON/CSV with the axis/unit conversion.
+- **Systems map to Unreal features:** cutscenes → Level Sequencer, triggers → trigger volumes, dialogue/objectives → DataTables + subsystems, PS1 look → post-process material + vertex-snap material function, audio buses → Sound Classes / Submixes. Keep each system's behaviour documented in its module comment so it can be re-implemented there; `docs/UNREAL_HANDOFF.md` (to write) is the map.
+
 ## Controls
 
 | Action | Keyboard and mouse | Gamepad |
