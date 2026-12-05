@@ -1008,6 +1008,15 @@ async function sceneFlow(browser) {
     call.phone === 'smoke_call' && call.target && during.main && during.phone === 'smoke_call' && during.panel === 'connected' && during.subs.length === 2,
     JSON.stringify({ call, during }),
   );
+  const overlap = await page.evaluate(() => {
+    const p = document.querySelector('#prompt .p');
+    const first = document.querySelector('#subtitles .sub');
+    if (!p || p.hidden || !first) return { shown: !!(p && !p.hidden), subs: !!first, clear: true };
+    const pb = p.getBoundingClientRect().bottom;
+    const st = first.getBoundingClientRect().top;
+    return { shown: true, subs: true, promptBottom: pb, subsTop: st, clear: pb <= st };
+  });
+  check('the interaction prompt sits above the subtitle block, never on top of it', overlap.clear && overlap.shown && overlap.subs, JSON.stringify(overlap));
   await page.evaluate(() => window.__game.dialogue.stop());
   check('no console errors (scene flow run)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();

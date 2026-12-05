@@ -326,7 +326,11 @@ export class Game {
   }
 
   /** Title card: PRESS START, or CONTINUE / NEW GAME when there is a save. */
+  /** Bumped whenever the title card takes over: a begin() still loading when it does never starts play. */
+  private flowGen = 0;
+
   private showTitle(): void {
+    this.flowGen++;
     this.ctx.setState('menu');
     const ctx = this.ctx;
     const save = ctx.save.load();
@@ -368,6 +372,7 @@ export class Game {
     if (this.quitting) return this.quitting;
     const ctx = this.ctx;
     const run = async () => {
+      this.flowGen++; // a begin() still loading must not start play behind the title
       ctx.menus.hide();
       ctx.dialogue.stop();
       ctx.hud.hidePhone();
@@ -400,7 +405,9 @@ export class Game {
     void ctx.audio.unlock();
     ctx.menus.hide();
     ctx.input.requestPointerLock();
+    const gen = ++this.flowGen;
     const play = () => {
+      if (gen !== this.flowGen) return void started?.(); // the title took over while loading (QUIT TO TITLE): settle, don't play
       this.pause.startPlay('playing');
       ctx.objectives.show();
       started?.();

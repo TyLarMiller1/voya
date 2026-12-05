@@ -28,16 +28,19 @@ const TINT_B = 220;
 let staticTex: THREE.DataTexture | null = null;
 let staticData: Uint8Array | null = null;
 let staticLast = -1;
-let staticSeed = 0x2545f491;
+/** xorshift state in a typed array: a module-level number this large would be boxed (allocated) on every step in V8. */
+const staticSeed = new Int32Array([0x2545f491]);
 let staticMats: THREE.MeshLambertMaterial[] = [];
 /** Reduce-flashing: the screens' brightness breathes far less. */
 let staticCalm = false;
 
 function rand8(): number {
-  staticSeed ^= staticSeed << 13;
-  staticSeed ^= staticSeed >>> 17;
-  staticSeed ^= staticSeed << 5;
-  return staticSeed & 255;
+  let x = staticSeed[0];
+  x ^= x << 13;
+  x ^= x >>> 17;
+  x ^= x << 5;
+  staticSeed[0] = x;
+  return x & 255;
 }
 
 function fillStatic(now: number): void {

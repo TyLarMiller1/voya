@@ -175,6 +175,26 @@ describe('SceneManager', () => {
     warn.mockRestore();
   });
 
+  it('a throw while the old scene exits (its exit() or a system onSceneExit) still enters the next scene and lifts the fade', async () => {
+    const { sm, fade, ctx, input } = setup();
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const later = vi.fn();
+    (ctx as unknown as { systems: unknown[] }).systems = [
+      { onSceneExit: () => { throw new Error('system exit boom'); } },
+      { onSceneExit: later },
+    ];
+    await sm.goTo('good');
+    (sm.current as unknown as { exit: () => void }).exit = () => { throw new Error('scene exit boom'); };
+    input.lock('cutscene:x');
+    await sm.goTo('other');
+    expect(sm.current?.id).toBe('other');
+    expect(later).toHaveBeenCalled(); // the next system's onSceneExit still ran
+    expect(input.enabled).toEqual([true, true]); // resetSceneState still ran
+    expect(fade.level).toBe(0);
+    expect(err).toHaveBeenCalled();
+    err.mockRestore();
+  });
+
   it('a scene with no file yet (p1) falls back to the start scene from an empty screen', async () => {
     const { sm } = setup();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

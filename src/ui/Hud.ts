@@ -111,7 +111,13 @@ export class Hud {
   /** Status words by phone state, from ui.json hud. */
   private phoneWords: Record<PhoneState, string> = { incoming: 'INCOMING', dialing: 'CALLING', connected: 'CONNECTED' };
   /** Subtitles and captions on screen and what gives way when the band is full (see CaptionStack). */
-  private subs = new CaptionStack<HTMLElement>((e) => e.payload.remove());
+  private subs = new CaptionStack<HTMLElement>((e) => {
+    e.payload.remove();
+    this.promptDirty = true;
+  });
+  /** The prompt must sit above the subtitle block: re-measured (on the next update) only when either changes. */
+  private promptDirty = false;
+  private promptLift = 0;
   /** Caption priority by text, from subtitles.json (AudioSystem passes text only). */
   private priorityByText = new Map<string, CaptionPriority>();
   private objLabel: HTMLElement;
@@ -268,6 +274,7 @@ export class Hud {
     Object.assign(this.root.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
     this.scale = hudScale(r.w, r.h);
     this.root.style.setProperty('--u', `${this.scale}px`);
+    this.promptDirty = true;
     this.applySubtitleSize();
   }
 
@@ -321,6 +328,7 @@ export class Hud {
     if (on === this.low) return;
     this.low = on;
     this.layers.subtitles.classList.toggle('low', on);
+    this.promptDirty = true;
   }
 
   /** True while the low band is on. */
@@ -368,6 +376,7 @@ export class Hud {
     const { entry, added } = this.subs.push(kind, text, seconds, el);
     if (!entry || !added) return () => {};
     this.layers.subtitles.appendChild(el);
+    this.promptDirty = true;
     const e: SubEntry<HTMLElement> = entry;
     return () => this.subs.remove(e);
   }
@@ -375,6 +384,31 @@ export class Hud {
   clearSubtitles(): void {
     this.subs.clear();
     this.layers.subtitles.replaceChildren();
+    this.promptDirty = true;
+  }
+
+  /**
+   * Keep the interaction prompt clear of the subtitle block (a phone line and
+   * an examine line can stack tall): lift it to sit just above the topmost
+   * subtitle plate. Layout is read only after the prompt or the subtitles changed.
+   */
+  private placePrompt(): void {
+    this.promptDirty = false;
+    const p = this.promptEl;
+    if (p.hidden) return;
+    const first = this.layers.subtitles.firstElementChild as HTMLElement | null;
+    let lift = 0;
+    if (first) {
+      const r = p.getBoundingClientRect();
+      const natural = r.bottom + this.promptLift; // where it sits with no lift
+      const top = first.getBoundingClientRect().top;
+      const gap = Math.round(r.height * 0.4);
+      lift = Math.max(0, Math.ceil(natural + gap - top));
+    }
+    if (lift !== this.promptLift) {
+      this.promptLift = lift;
+      p.style.transform = lift ? `translateY(${-lift}px)` : '';
+    }
   }
 
   /**
@@ -384,6 +418,7 @@ export class Hud {
    */
   update(dt: number): void {
     this.subs.update(dt);
+    if (this.promptDirty) this.placePrompt();
     if (this.objLeft >= 0) {
       this.objLeft -= dt;
       if (this.objLeft < 0) this.objEl.classList.remove('show');
@@ -413,6 +448,7 @@ export class Hud {
     this.promptKey.hidden = !key;
     this.promptText.textContent = text;
     this.promptEl.hidden = false;
+    this.placePrompt();
   }
 
   /** The prompt as shown: { key, text }, or null when hidden (tests and tools). */

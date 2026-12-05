@@ -202,7 +202,9 @@ export class SceneManager {
       waiters.forEach((w) => w());
       return;
     }
-    void this.goTo(r.id, r.opts).then(() => waiters.forEach((w) => w()));
+    void this.goTo(r.id, r.opts)
+      .catch((e) => console.error(`[scenes] change to "${r.id}" failed:`, e))
+      .then(() => waiters.forEach((w) => w()));
   }
 
   /**
@@ -227,7 +229,12 @@ export class SceneManager {
       let next: SceneRequest | null = first;
       while (next) {
         this.pending = null;
-        await this.load(next.id, next.opts, true);
+        try {
+          await this.load(next.id, next.opts, true);
+        } catch (e) {
+          console.error(`[scenes] could not change to "${next.id}":`, e);
+          if (!this.current) this.ctx.fade.cut(0);
+        }
         next = this.pending;
       }
     } finally {
@@ -320,13 +327,22 @@ export class SceneManager {
     this.current = null;
     this.entry = null;
     // scene lifetime: old.alive turns false, its signal aborts, its wait()s and every fade.hold resolve false
-    old.retire?.();
-    ctx.fade.dropHolds();
-    for (const s of ctx.systems) s.onSceneExit?.(old, ctx);
-    old.exit(ctx);
-    ctx.events.emit('scene:exit', { id: old.id });
-    old.dispose();
-    this.resetSceneState();
+    // Every step runs even if an earlier one throws (a scene's exit() or a system's onSceneExit):
+    // a throw here must never leave the game black with no scene.
+    const step = (what: string, fn: () => void): void => {
+      try {
+        fn();
+      } catch (e) {
+        console.error(`[scenes] ${what} threw while leaving "${old.id}":`, e);
+      }
+    };
+    step('retire', () => old.retire?.());
+    step('fade.dropHolds', () => ctx.fade.dropHolds());
+    for (const s of ctx.systems) step('onSceneExit', () => s.onSceneExit?.(old, ctx));
+    step('exit()', () => old.exit(ctx));
+    step('scene:exit', () => ctx.events.emit('scene:exit', { id: old.id }));
+    step('dispose()', () => old.dispose());
+    step('resetSceneState', () => this.resetSceneState());
   }
 
   /**
