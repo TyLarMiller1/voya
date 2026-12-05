@@ -91,8 +91,21 @@ export const REVERB_PRESETS = {
 } as const satisfies Record<string, Required<ReverbParams>>;
 export type ReverbPreset = keyof typeof REVERB_PRESETS;
 
+/** AudioHandle.stop() options. */
+export interface StopOptions {
+  /** Fade-out, seconds (default 0: the 15 ms click guard). */
+  fade?: number;
+  /**
+   * Leave the sound's caption up for its time. By default stopping a sound also
+   * takes its caption down at once (a skipped cutscene's drone, an answered
+   * ring), unless another sound playing with the same caption still holds it.
+   */
+  keepCaption?: boolean;
+}
+
 export interface AudioHandle {
-  stop(fadeSec?: number): void;
+  /** Stop: `stop(0.3)` or `stop({ fade: 0.3 })`. Removes the sound's caption too (StopOptions.keepCaption). */
+  stop(fade?: number | StopOptions): void;
   /** Ramp this sound's volume. */
   setVolume(v: number, fadeSec?: number): void;
   /** Move a 3D sound (no-op for 2D sounds). */
@@ -124,10 +137,12 @@ const MAX_STEP_VARIANTS = 8;
 /** Room tone gain at level 1 (~-46 dBFS RMS: felt more than heard). */
 const ROOM_TONE_GAIN = 1;
 /**
- * Footstep gain of a walking step (intensity 0.62, ~-18 dBFS peak on concrete:
- * the round-4 level, kept). Every other step is set in dB from it (STEP_LEVELS).
+ * Footstep gain of a walking step (intensity 0.62). Every other step is set in
+ * dB from it (STEP_LEVELS). Round 8: 0.56 -> 0.42 (-2.5 dB; a concrete walk
+ * ~-20 dBFS over 5 ms, peaks ~-14): the run's +6 dB had no room under the
+ * -8 dBFS gameplay ceiling, so it came out of the walk (and the room bed).
  */
-const STEP_WALK_GAIN = 0.56;
+const STEP_WALK_GAIN = 0.42;
 /**
  * Footstep loudness curve, [intensity, dB vs a walking step], linear in dB
  * between points: the gain each step is PLAYED at. Round 5 widened it for
@@ -144,17 +159,38 @@ const STEP_WALK_GAIN = 0.56;
  * with the low-pass): at -9 they sat only ~2 dB over the room bed, felt as
  * nothing; now ~5 dB over the bed and still ~5.5 dB under a walk. The scuff
  * (0.25) and everything from a walk up are unchanged.
+ * Round 8 (FEEL 5), measured at the output over 5 ms vs a concrete walk:
+ * crouch -10.3 (was -7.2: too close to a walk for stealth), run +5.8 (was
+ * +3.1), settle -13.5, landing +1; with the walk 2.5 dB lower, the body
+ * clipper's knee/ceiling up 1.5/1.3 dB and the test room's hum -7.4 dB, a
+ * crouched step still sits ~5.4 dB over the room's bed (50 ms RMS vs bed RMS)
+ * and nothing in play passes -8.8 dBFS.
  */
 const STEP_LEVELS: ReadonlyArray<readonly [number, number]> = [
-  [0.1, -24],
-  [0.18, -16],
-  [0.25, -12],
-  [0.28, -8],
-  [0.38, -5],
+  [0.1, -26],
+  [0.18, -18],
+  [0.25, -11],
+  [0.28, -10],
+  [0.38, -7.5],
+  [0.5, -2.5],
   [0.62, 0],
-  [1.05, 6],
-  [1.6, 8.5],
+  [1.05, 7.5],
+  [1.6, 10],
 ];
+/**
+ * Per-step level jitter, +- dB (uniform), by intensity (stepJitterDb). Round 8:
+ * +-12 % (~+-1 dB) measured only 0.6-1.3 dB between the loudest and softest of
+ * eight steps: mechanical. A walk gets +-1.6 dB; crouched and running steps,
+ * which already vary more (their brightness jitter, the run's thump), +-1.0:
+ * 2-3 dB across eight steps at 5 ms.
+ */
+const STEP_JITTER_DB = 1.6;
+const STEP_JITTER_MIN_DB = 1.0;
+
+/** Level jitter (+- dB) for a step of intensity I (pure). */
+export function stepJitterDb(I: number): number {
+  return STEP_JITTER_DB - (STEP_JITTER_DB - STEP_JITTER_MIN_DB) * Math.min(1, Math.abs(I - 0.62) / 0.35);
+}
 /** Below STEP_CROUCH_BELOW a step is fully muffled to STEP_CROUCH_CORNER Hz; from STEP_WALK_FROM up it opens to the surface's curve. */
 const STEP_CROUCH_BELOW = 0.39;
 const STEP_WALK_FROM = 0.45;
@@ -180,9 +216,12 @@ const THUMP_GAIN = 0.2;
  * Round 6: the footstep reverb sends pass their own copy of the clipper, and
  * threat sounds near Leah (PlayOptions.threat: a suit's static) share hers,
  * so running past a figure in the corridor stays under -7 dBFS (was -3).
+ * Round 8: knee -11.5 -> -10, ceiling -8.5 -> -7.2 (~-8.1 after the effects
+ * volume; the gameplay ceiling still has the last word at -8): a run step keeps
+ * +5.8 dB over a walk at 5 ms instead of being rounded to +3.
  */
-const STEP_KNEE_DB = -11.5;
-const STEP_CEIL_DB = -8.5;
+const STEP_KNEE_DB = -10;
+const STEP_CEIL_DB = -7.2;
 /**
  * Gameplay ceiling (round 6): the effects bus and the reverb return are summed
  * through one more soft clipper (same curve) before the master, so no gameplay
@@ -211,8 +250,8 @@ export const SAFETY_CEIL_DB = -1;
 const SAFETY_RANGE = 4;
 /**
  * Speech ducking (round 7): while a spoken line is up on either dialogue
- * channel (duck(owner, true)), the whole effects bus (threats and Leah's own
- * sounds included) and its reverb sends sit VOICE_DUCK_DB lower; music,
+ * channel (duck(owner, true)), the whole effects bus (Leah's own sounds
+ * included; threats only THREAT_DUCK_DB) and its reverb sends sit VOICE_DUCK_DB lower; music,
  * voice and scares are untouched. Exponential approach on the audio clock
  * (time constants DUCK_ATTACK / 3 and DUCK_RELEASE / 3: ~95 % there in the
  * named time, no corner to pump on), which the pause suspends, so a paused
@@ -221,6 +260,34 @@ const SAFETY_RANGE = 4;
 export const VOICE_DUCK_DB = -7;
 export const DUCK_ATTACK = 0.08;
 export const DUCK_RELEASE = 0.4;
+/**
+ * Round 8 (FEEL 7): threat voices (PlayOptions.threat: a suit's static) duck
+ * only this much under speech, not VOICE_DUCK_DB, so a figure stays present
+ * while someone talks. Done by a make-up gain on the threat input (threatIn)
+ * that glides with the duck on the same clock and time constants: the net
+ * threat level moves smoothly and monotonically to THREAT_DUCK_DB.
+ */
+export const THREAT_DUCK_DB = -3.5;
+const THREAT_DUCK_MAKEUP = 10 ** ((THREAT_DUCK_DB - VOICE_DUCK_DB) / 20);
+/**
+ * Round 8 (FEEL 3): while a threat is near (setThreatDistance), Leah's own
+ * steps (and wading) lose a little of 2-6 kHz, where the suits' static lives,
+ * so her footfalls and their room tails stop masking its rise: a broad
+ * peaking dip of STEP_DIP_DB at STEP_DIP_HZ, 0 dB at STEP_DIP_FAR m and
+ * beyond, full from STEP_DIP_FULL m in (smoothstep between), glided over
+ * ~0.3 s. Threats, breath and everything else are untouched.
+ */
+export const STEP_DIP_DB = -5;
+export const STEP_DIP_HZ = 3600;
+const STEP_DIP_Q = 0.8;
+export const STEP_DIP_FAR = 10;
+export const STEP_DIP_FULL = 7;
+
+/** Step dip (dB, <= 0) for the nearest threat at `d` m (pure; unit-tested). */
+export function stepDipDb(d: number): number {
+  if (!(d < STEP_DIP_FAR)) return 0;
+  return STEP_DIP_DB * smoothstep(STEP_DIP_FAR, STEP_DIP_FULL, d);
+}
 /** Edge tick (kerb, steel nosing) gain. */
 const STEP_EDGE_GAIN = 0.485;
 /**
@@ -426,7 +493,8 @@ interface Voice {
  *   effects bus: bus fade -> speech duck (duck(), VOICE_DUCK_DB) -> bus volume
  *   Leah's dry body sounds (steps, thump, breath, wading) and threat voices
  *          (PlayOptions.threat) -> body soft clipper (STEP_KNEE_DB / STEP_CEIL_DB)
- *          -> effects bus fade
+ *          -> effects bus fade; steps and wading enter through the threat dip
+ *          (stepDip, setThreatDistance), threats through their duck make-up (threatIn)
  *   effects bus volume + wet return -> gameplay ceiling (GAMEPLAY_CEIL_DB) -> master;
  *          a PlayOptions.scare voice goes around it to the master
  *   voice gain -> send -> wet fade -> wet volume (mirror the bus's, per bus)
@@ -441,9 +509,8 @@ interface Voice {
  *  - footsteps: a bank of synthesised variants per surface (or real files),
  *    never the same variant twice in a row, per-step pitch/level/brightness
  *    jitter, slight left/right foot asymmetry; loudness in dB by intensity
- *    (crouched ~-7 dB and low-passed to ~2 kHz, running played +6 dB, ~+3 dB
- *    heard after the body clipper, with a low body thump under it), a double
- *    footfall on landing;
+ *    (crouched ~-10 dB with a ~2 kHz low-pass, running ~+6 dB with a low body
+ *    thump under it, water louder than concrete), a double footfall on landing;
  *  - breathing: inhale/exhale synthesised in time with PlayerController.breath,
  *    louder and faster as stamina falls; silent when calm;
  *  - wading: a looping drag bed under water steps, following speed and stride;
@@ -523,6 +590,17 @@ export class AudioSystem implements System {
   private stepWet!: GainNode;
   /** Leah's dry body sounds (steps, thump, breath, wading), into the peak soft clipper (makeStepClipper). */
   private bodyDry!: GainNode;
+  /** Threat voices in (-> bodyDry) and their reverb sends (-> wetFade.sfx): make-up gains that hold them at THREAT_DUCK_DB under speech. */
+  private threatIn!: GainNode;
+  private threatWet!: GainNode;
+  /** Steps and wading in: the threat dip (STEP_DIP_DB) ahead of bodyDry, and its twin ahead of the steps' reverb send. */
+  private stepDip!: BiquadFilterNode;
+  private stepDipWet!: BiquadFilterNode;
+  /** Nearest threat per owner (setThreatDistance), and the dip last applied. */
+  private threatDist = new Map<string, number>();
+  private stepDipNow = 0;
+  /** Captions held by sounds still playing, by text (stop() takes a caption down only when no other holder plays on). */
+  private capHolds = new Map<string, Set<object>>();
   private stepSendLevel: number = STEP_SEND;
   private wade: WadeDrag | null = null;
   private wadeLevel = 0;
@@ -688,6 +766,27 @@ export class AudioSystem implements System {
     const clip = makeStepClipper(c);
     this.bodyDry.connect(clip.input);
     clip.output.connect(this.busFade.sfx);
+    // threats share that ceiling, behind a make-up gain that eases the speech duck for them
+    const threatGain = this.duckOwners.size > 0 ? THREAT_DUCK_MAKEUP : 1;
+    this.threatIn = mk();
+    this.threatIn.gain.value = threatGain;
+    this.threatIn.connect(this.bodyDry);
+    this.threatWet = mk();
+    this.threatWet.gain.value = threatGain;
+    this.threatWet.connect(this.wetFade.sfx);
+    // steps and wading: the threat dip, dry and send
+    const dip = (): BiquadFilterNode => {
+      const f = c.createBiquadFilter();
+      f.type = 'peaking';
+      f.frequency.value = STEP_DIP_HZ;
+      f.Q.value = STEP_DIP_Q;
+      f.gain.value = this.stepDipNow;
+      return f;
+    };
+    this.stepDip = dip();
+    this.stepDip.connect(this.bodyDry);
+    this.stepDipWet = dip();
+    this.stepDipWet.connect(this.stepWet);
     this.steps = makeFootstepBank(c, 8);
     this.thumps = [1, 2, 3].map((seed) => makeBodyThump(c, seed));
     this.breathNoise = makeNoiseBuffer(c, 3, 'white', 7);
@@ -737,6 +836,9 @@ export class AudioSystem implements System {
       for (const b of BUSES) if (this.busLevel[b] !== 1) this.fadeBus(b, 1, 0.3);
       // a duck never outlives its scene (DialogueSystem releases its own on exit too)
       for (const owner of [...this.duckOwners]) this.duck(owner, false);
+      // threats belong to their scene too
+      this.threatDist.clear();
+      this.applyStepDip();
       this.setReverb(DEFAULT_REVERB, 0.3);
       this.setFootstepReverb(STEP_SEND, 0.3);
     });
@@ -951,13 +1053,53 @@ export class AudioSystem implements System {
 
   play(id: string, o: PlayOptions = {}): AudioHandle {
     const buf = this.ctx_.assets.getAudio(id);
-    if (!o.noCaption) this.caption(id);
-    if (!buf) return NULL_HANDLE;
+    const remove = o.noCaption ? null : this.caption(id);
     const entry = this.ctx_.assets.entry(id);
     const bus: Bus = o.bus ?? (entry?.type === 'audio' ? entry.bus : undefined) ?? 'sfx';
     const loop = o.loop ?? (entry?.type === 'audio' ? entry.loop : undefined) ?? false;
-    if (!this.ac) return loop ? this.playPending(buf, bus, o) : NULL_HANDLE;
-    return this.playBuffer(buf, bus, loop, o);
+    // nothing to play (no buffer; a one-shot before the context exists): stop() still takes the caption down
+    if (!buf || (!this.ac && !loop)) return remove ? this.captionHandle(id, remove, null) : NULL_HANDLE;
+    const h = this.ac ? this.playBuffer(buf, bus, loop, o) : this.playPending(buf, bus, o);
+    return remove ? this.captionHandle(id, remove, h) : h;
+  }
+
+  /**
+   * Wrap a handle so stop() also takes its caption down (StopOptions.keepCaption
+   * opts out), unless another sound still playing holds the same caption; a
+   * sound that ends on its own leaves its caption to run its time.
+   */
+  private captionHandle(id: string, remove: () => void, h: AudioHandle | null): AudioHandle {
+    const text = this.ctx_.data.subtitles.captions[id]?.text ?? id;
+    const holds = this.capHolds;
+    const token = {};
+    const drop = (): number => {
+      const set = holds.get(text);
+      if (!set) return 0;
+      set.delete(token);
+      if (!set.size) holds.delete(text);
+      return set.size;
+    };
+    if (h) {
+      let set = holds.get(text);
+      if (!set) holds.set(text, (set = new Set()));
+      set.add(token);
+      void h.ended.then(drop);
+    }
+    const base = h ?? NULL_HANDLE;
+    return {
+      get duration() {
+        return base.duration;
+      },
+      ended: base.ended,
+      stop: (f?: number | StopOptions) => {
+        const others = drop();
+        if (!others && !(typeof f === 'object' && f?.keepCaption)) remove();
+        base.stop(f);
+      },
+      setVolume: (v, s) => base.setVolume(v, s),
+      setPosition: (p) => base.setPosition(p),
+      setRate: (r, s) => base.setRate(r, s),
+    };
   }
 
   /**
@@ -990,7 +1132,7 @@ export class AudioSystem implements System {
     return {
       duration: buf.duration / pv.rate,
       ended,
-      stop: (fadeSec = 0) => (pv.live ? pv.live.stop(fadeSec) : stop()),
+      stop: (f?: number | StopOptions) => (pv.live ? pv.live.stop(f) : stop()),
       setVolume: (v: number, fadeSec = 0.1) => (pv.live ? pv.live.setVolume(v, fadeSec) : void (pv.volume = v)),
       setPosition: (p: THREE.Vector3) => (pv.live ? pv.live.setPosition(p) : void pv.position?.copy(p)),
       setRate: (r: number, fadeSec = 0.1) => (pv.live ? pv.live.setRate(r, fadeSec) : void (r > 0 && (pv.rate = r))),
@@ -1034,15 +1176,16 @@ export class AudioSystem implements System {
     if (o.phone) node = this.phoneChain(node);
     node.connect(gain);
     // a scare goes around the gameplay ceiling (scareVol: the effects volume, no bus fade); a threat shares Leah's soft ceiling
+    const threat = !!o.threat && !o.phone && !dest;
     if (o.scare && !dest) gain.connect(this.scareVol);
-    else gain.connect(dest ?? (o.threat && !o.phone ? this.bodyDry : this.busFade[bus]));
+    else gain.connect(dest ?? (threat ? this.threatIn : this.busFade[bus]));
     // reverb send (post voice gain, so fades and stop() take the send with them; the tail rings on)
     const sendLevel = dest ? 0 : (o.reverb ?? (o.phone ? 0 : BUS_SEND[bus]));
     let send: GainNode | null = null;
     if (sendLevel > 0) {
       send = c.createGain();
       send.gain.value = sendLevel;
-      gain.connect(send).connect(this.wetFade[bus]);
+      gain.connect(send).connect(threat ? this.threatWet : this.wetFade[bus]);
     }
 
     const voice: Voice = { bus, src, send, gain, panner, air, stopped: false, sceneLoop: loop && !o.persist };
@@ -1066,7 +1209,7 @@ export class AudioSystem implements System {
     return {
       duration: buf.duration / rate,
       ended,
-      stop: (fadeSec = 0) => this.stopVoice(voice, fadeSec),
+      stop: (f?: number | StopOptions) => this.stopVoice(voice, stopFade(f)),
       setVolume: (v: number, fadeSec = 0.1) => {
         if (voice.stopped) return;
         const t = c.currentTime;
@@ -1182,6 +1325,42 @@ export class AudioSystem implements System {
     const tau = (now ? DUCK_ATTACK : DUCK_RELEASE) / 3;
     glide(this.duckDry.gain, level, t, tau);
     glide(this.duckWet.gain, level, t, tau);
+    // threats come back up by the make-up gain on the same curve: net THREAT_DUCK_DB
+    const makeup = now ? THREAT_DUCK_MAKEUP : 1;
+    glide(this.threatIn.gain, makeup, t, tau);
+    glide(this.threatWet.gain, makeup, t, tau);
+  }
+
+  // ------------------------------------------------------------------ threat proximity
+
+  /**
+   * How far (m) the nearest threat of `owner` (a scene, a stalker) is from
+   * Leah; null or Infinity = none. Call it every frame while one is about:
+   * the nearest over all owners sets the step dip (stepDipDb: Leah's steps
+   * give up a little 2-6 kHz so the static's rise is heard between them).
+   * Cleared on scene exit. Cheap: the filter moves only when the dip changes by 0.1 dB.
+   */
+  setThreatDistance(owner: string, d: number | null): void {
+    if (d === null || !(d < Infinity)) this.threatDist.delete(owner);
+    else this.threatDist.set(owner, Math.max(0, d));
+    this.applyStepDip();
+  }
+
+  /** The step dip in force now (dB, <= 0). */
+  get stepDipDb(): number {
+    return this.stepDipNow;
+  }
+
+  private applyStepDip(): void {
+    let near = Infinity;
+    for (const d of this.threatDist.values()) if (d < near) near = d;
+    const db = stepDipDb(near);
+    if (Math.abs(db - this.stepDipNow) < 0.1 && (db === 0) === (this.stepDipNow === 0)) return;
+    this.stepDipNow = db;
+    if (!this.ac) return;
+    const t = this.c.currentTime;
+    glide(this.stepDip.gain, db, t, 0.1);
+    glide(this.stepDipWet.gain, db, t, 0.1);
   }
 
   /** True while some owner holds the speech duck. */
@@ -1316,7 +1495,7 @@ export class AudioSystem implements System {
     const footBias = step.foot ? 1.015 : 0.985;
     const rate = footBias * (1 + (this.rand() * 2 - 1) * 0.05) * (land ? 0.92 : 1);
     // loudness by intensity, in dB around a walking step (STEP_LEVELS): stealth has a real range
-    const gain = STEP_WALK_GAIN * stepLevel(I) * (1 + (this.rand() * 2 - 1) * 0.12);
+    const gain = STEP_WALK_GAIN * stepLevel(I) * Math.pow(10, ((this.rand() * 2 - 1) * stepJitterDb(I)) / 20);
     // crouched steps are muffled (rolled heel, ~2 kHz), running steps bright; concrete brightest
     const sb = STEP_BRIGHT[surface];
     const open = Math.min(12000, sb.base + sb.span * Math.pow(I, sb.pow));
@@ -1370,8 +1549,8 @@ export class AudioSystem implements System {
       sp.pan.value = pan;
       out = gn.connect(sp);
     }
-    out.connect(this.bodyDry);
-    out.connect(this.stepWet);
+    out.connect(this.stepDip);
+    out.connect(this.stepDipWet);
     src.onended = () => out.disconnect();
     src.start(when);
   }
@@ -1417,8 +1596,8 @@ export class AudioSystem implements System {
     if (!this.wade) {
       if (target <= 0.01) return;
       this.wade = createWadeDrag(this.c);
-      this.wade.output.connect(this.bodyDry);
-      this.wade.output.connect(this.stepWet);
+      this.wade.output.connect(this.stepDip);
+      this.wade.output.connect(this.stepDipWet);
     }
     if (target <= 0.001 && this.wadeLevel <= 0.001) return;
     this.wadeLevel = target;
@@ -1486,26 +1665,35 @@ export class AudioSystem implements System {
    * demand. The HUD never stacks the same text twice (it extends it, on game
    * time, so a pause never uses a caption up).
    */
-  caption(id: string, priority?: CaptionPriority): void {
+  caption(id: string, priority?: CaptionPriority): (() => void) | null {
     const cap = this.ctx_.data.subtitles.captions[id];
-    if (!cap) return;
+    if (!cap) return null;
     if (cap.oncePerScene) {
-      if (this.captionedThisScene.has(id)) return;
+      if (this.captionedThisScene.has(id)) return null;
       this.captionedThisScene.add(id);
     }
-    this.ctx_.hud.showCaption(cap.text, cap.seconds, { priority: priority ?? cap.priority });
+    return this.ctx_.hud.showCaption(cap.text, cap.seconds, { priority: priority ?? cap.priority });
   }
 }
 
-/** Cancel pending automation and ramp linearly from the current value (click-free, interruptible). */
+/**
+ * Cancel pending automation and ramp linearly from the current value (click-free, interruptible).
+ * Round 8: no cancelAndHoldAtTime here. In Chromium, cancelAndHoldAtTime + linearRamp called every
+ * frame (a figure's static following Leah's distance) intermittently re-starts the ramp from near
+ * zero: the static's gain sawtoothed between ~10 % and 100 % of its target several times a second,
+ * which flattened and dented the threat curve (FEEL 3). Holding the value read on the main thread
+ * (at most one render quantum old) and ramping from it is exact enough and never glitches.
+ */
 function ramp(p: AudioParam, to: number, t: number, sec: number): void {
   const cur = p.value;
-  if (typeof p.cancelAndHoldAtTime === 'function') p.cancelAndHoldAtTime(t);
-  else {
-    p.cancelScheduledValues(t);
-    p.setValueAtTime(cur, t);
-  }
+  p.cancelScheduledValues(t);
+  p.setValueAtTime(cur, t);
   p.linearRampToValueAtTime(to, t + sec);
+}
+
+/** Fade seconds from AudioHandle.stop()'s argument. */
+function stopFade(f: number | StopOptions | undefined): number {
+  return typeof f === 'number' ? f : (f?.fade ?? 0);
 }
 
 /** Cancel pending automation and glide exponentially (time constant `tau`) from the current value: smooth, no corners. */

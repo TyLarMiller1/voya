@@ -34,10 +34,15 @@ const REF_DIST = 2;
 /** The figure's static (test room; every eater starts from this). */
 export const THREAT_CURVE: Readonly<ThreatCurve> = {
   at2m: 0.34,
-  slope: 3,
+  // round 8: 3 -> 3.5 dB/m from 6.5 m in, and a steeper surfacing (bend 6 -> 6.5, fall
+  // 0.7 -> 1): heard between Leah's walking steps the hiss rose only ~2.4 dB/m from 8 to
+  // 2 m and barely at all from 8 to 7 m, where it surfaces from the room's bed; now +5.5 dB
+  // from 8 to 7 m, then 3.5 dB/m (her steps also dip 2-6 kHz while it is near:
+  // AudioSystem.setThreatDistance). Still silent past ~10.5 m.
+  slope: 3.5,
   lift: 1.5,
-  bend: 6,
-  fall: 0.7,
+  bend: 6.5,
+  fall: 1,
   minDist: 0.8,
 };
 

@@ -73,7 +73,7 @@ export const KNOWN_KEYS = {
   placeholder: {
     texture: ['pattern', 'size', 'colors'],
     model: ['shape', 'size', 'height', 'color'],
-    audio: ['kind', 'wave', 'freq', 'duration', 'decay', 'lowpass', 'highpass', 'freqEnd', 'lfoRate', 'lfoDepth'],
+    audio: ['kind', 'wave', 'freq', 'duration', 'decay', 'lowpass', 'highpass', 'freqEnd', 'lfoRate', 'lfoDepth', 'synth'],
     image: ['text'],
   } as Record<string, string[]>,
   dialogue: ['version', 'speakers', 'sequences'],
