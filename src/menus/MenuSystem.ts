@@ -278,6 +278,9 @@ export class MenuSystem implements System {
     const dismiss = () => {
       if (!ready || out) return;
       out = true;
+      // the accepted press is a gesture: audio starts here, so the title card is not silent
+      // (the backdrop's beds fade in under it at TITLE_BED_DB; a pad press, not a gesture, arms the next one)
+      void this.ctx.audio.unlock();
       n.classList.add('out');
       later(T.textOut + T.black, () => {
         // the words are gone: the black dissolves into the title, whose words appear under it
@@ -537,6 +540,7 @@ export class MenuSystem implements System {
       s.set(o.key, o.values[(Math.max(0, cur) + dir + n) % n] as never);
     } else this.setRange(i, s.get(o.key) + dir * o.step);
     this.refreshRow(i);
+    this.ctx.audio.ui('tick');
   }
 
   private setRange(i: number, v: number): void {
@@ -828,11 +832,13 @@ export class MenuSystem implements System {
     const act = (action: string) => {
       if (done || gen !== this.gen) return;
       if (action !== 'reset') done = true;
+      this.ctx.audio.ui(action === 'back' || action === 'resume' ? 'back' : 'select');
       onAction(action);
     };
     const back = () => {
       if (done || gen !== this.gen || !opts.onBack) return;
       done = true;
+      this.ctx.audio.ui('back');
       opts.onBack();
     };
     const defaultAction = (this.el.querySelector('[data-default]') as HTMLElement | null)?.dataset.action ?? 'default';
@@ -848,7 +854,10 @@ export class MenuSystem implements System {
     for (const b of this.el.querySelectorAll<HTMLButtonElement>('button'))
       b.addEventListener('mousemove', (e) => {
         if (e.movementX === 0 && e.movementY === 0) return;
-        if (!this.capture && !this.padCapture && document.activeElement !== b) b.focus({ preventScroll: true });
+        if (!this.capture && !this.padCapture && document.activeElement !== b) {
+          b.focus({ preventScroll: true });
+          this.ctx.audio.ui('move');
+        }
       });
     if (opts.clickAnywhere) this.el.querySelector('.screen')!.addEventListener('click', () => act(defaultAction));
     const first = (opts.focus && this.el.querySelector(`[data-action="${opts.focus}"]`)) || this.el.querySelector('[data-default]');
@@ -988,5 +997,6 @@ export class MenuSystem implements System {
     if (!buttons.length) return;
     const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
     buttons[(i + dir + buttons.length) % buttons.length].focus({ preventScroll: true });
+    if (buttons.length > 1) this.ctx.audio.ui('move');
   }
 }

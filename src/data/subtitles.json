@@ -67,6 +67,21 @@
       "text": "[A low drone swells]",
       "seconds": 3,
       "priority": "info"
+    },
+    "sfx.static.suit.near": {
+      "text": "[Static roars]",
+      "seconds": 2.5,
+      "priority": "threat"
+    },
+    "sfx.phone.ringback": {
+      "text": "[Ringing on the line]",
+      "seconds": 2.5,
+      "priority": "info"
+    },
+    "sfx.door.locked": {
+      "text": "[The door rattles. Locked.]",
+      "seconds": 2.5,
+      "priority": "info"
     }
   }
 }

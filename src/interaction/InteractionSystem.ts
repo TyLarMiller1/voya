@@ -19,6 +19,9 @@ const _eye = new THREE.Vector3();
 const _fwd = new THREE.Vector3();
 const _to = new THREE.Vector3();
 const _dir = new THREE.Vector3();
+const _snd = new THREE.Vector3();
+/** Played when an examine is used and the interactable has no `sound` of its own. */
+export const INTERACT_SOUND = 'ui.interact';
 
 /** Reused event payloads: focus changes and uses are rare, but nothing here allocates per frame. */
 const FOCUS = { id: null as string | null };
@@ -41,6 +44,10 @@ const USE = { id: '' };
  *   only when the target, the binding or the device changes.
  * - Events: interact:focus { id | null } when the target changes,
  *   interact:use { id } when the player uses it (payloads are reused).
+ * - Using it makes a sound: its `sound` (scenes.json, an assets.json id, played
+ *   at `pos`, captioned from subtitles.json: a locked door's rattle and
+ *   "[The door rattles. Locked.]"), else, for an examine, `ui.interact` (a soft
+ *   touch, voice bus). Unreal: the interactable's Use Sound.
  * - Examine lines play on the 'main' dialogue channel, so a phone call
  *   ('phone' channel) carries on underneath. While a lockInput sequence
  *   plays (dialogue.inputLocked), nothing can be used.
@@ -130,6 +137,12 @@ export class InteractionSystem implements System {
       const def = this.target;
       USE.id = def.id;
       ctx.events.emit('interact:use', USE);
+      // the sound of using it: its own (a locked door's rattle, captioned from subtitles.json, at the
+      // object), else the soft touch of taking hold of something to examine (voice bus: never ducked)
+      const assets = ctx.assets as GameContext['assets'] | undefined; // absent in headless tests
+      if (def.sound) {
+        if (assets?.has(def.sound)) ctx.audio.play(def.sound, { position: _snd.set(def.pos[0], def.pos[1], def.pos[2]), refDistance: 2 });
+      } else if (def.examine && assets?.has(INTERACT_SOUND)) ctx.audio.play(INTERACT_SOUND, { bus: 'voice', noCaption: true });
       if (def.examine) void ctx.dialogue.play(def.examine, { channel: 'main' });
       ctx.triggers.run(def.actions);
     }

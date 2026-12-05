@@ -127,9 +127,18 @@ export const RINGBACK_SOUND = 'sfx.phone.ringback';
  * a cause and the line's timing can be judged (FEEL r3 #3). Never once a real file exists.
  */
 export const MURMUR_SOUND = 'sfx.voice.murmur';
-/** Murmur level (the buffer's loudest 0.5 s is ~-24 dBFS); a phone line's murmur passes the phone chain (~+10 dB). */
-const MURMUR_VOLUME = 1;
-const MURMUR_PHONE_VOLUME = 0.3;
+/**
+ * Murmur level (the buffer's loudest 0.5 s is ~-24 dBFS); a phone line's murmur passes
+ * the phone chain (~+10 dB). W-AUDIO4 (FEEL r4 #9): set to the dialogue anchor
+ * (DIALOGUE_ANCHOR_LUFS, about -17 LUFS integrated per line at the output: CLAUDE.md's
+ * target table), so a line sits clearly over a figure's static at 2 m (ducked ~-19.5)
+ * now that the world has its +5 dB make-up; it was 1 (+0 dB) and ~7 LU under it.
+ * Real VO is normalised to the same anchor (docs/UNREAL_HANDOFF.md) and played at 1.
+ */
+const MURMUR_VOLUME = 2.8;
+const MURMUR_PHONE_VOLUME = 0.6;
+/** The dialogue anchor: a voiced line's integrated loudness at the output, default volumes (LUFS). */
+export const DIALOGUE_ANCHOR_LUFS = -17;
 /** Default ring: a double ring (0.4 on, 0.2 off, 0.4 on, 2 s quiet), as a UK / European handset rings. */
 export const DEFAULT_RING_PATTERN: readonly number[] = [0.4, 0.2, 0.4, 2.0];
 /** Seconds from the pickup click to the first line (the line opening: a breath before the voice). */
@@ -778,11 +787,19 @@ export class DialogueSystem implements System {
         run.cycleIn = Infinity;
         run.ringLast = false;
         run.dialT = run.spec!.callBack;
+        {
+          // W-AUDIO4 (FEEL r4 #8): the ring-back is captioned while it rings (held until the far end picks up)
+          const cap = ctx.data.subtitles?.captions?.[RINGBACK_SOUND];
+          run.ringCaption?.();
+          run.ringCaption = cap ? ctx.hud.showCaption(cap.text, 3600, { priority: cap.priority }) : null;
+        }
         return false;
       case 'dialing':
         run.dialT -= dt;
         if (run.dialT <= 0) {
           this.stopBursts(run, 0.02);
+          run.ringCaption?.();
+          run.ringCaption = null;
           this.connect(run, true, true);
           return this.live(run);
         }

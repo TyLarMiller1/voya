@@ -221,6 +221,16 @@ describe('checkData', () => {
     // the shipped corridor cutscene passes
     expect(checkData(fresh(), sceneModuleFiles()).errors).toEqual([]);
   });
+  it('cutscene "sound" volume: a linear gain from 0 to 2; an interactable "sound" is a known audio asset', () => {
+    const d = fresh();
+    const ev = d.cutscenes.cutscenes.test_corridor.events.find((e) => e.do === 'sound') as { volume?: unknown };
+    ev.volume = 3;
+    const door = d.scenes.scenes.test_room.interactables!.find((i) => i.sound)!;
+    door.sound = 'sfx.nope';
+    const errors = checkData(d, sceneModuleFiles()).errors.join('\n');
+    expect(errors).toMatch(/volume must be a number from 0 to 2/);
+    expect(errors).toMatch(/sfx\.nope/);
+  });
   it('phone calls: ring settings checked (on/off pairs, whole rings, seconds), onAnswer / onMissed are checked trigger actions', () => {
     const d = fresh();
     d.dialogue.sequences.zz_call = {

@@ -709,6 +709,14 @@
         "kind": "synth",
         "synth": "cineTone"
       }
-    }
+    },
+    "ui.move": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "uiMove" } },
+    "ui.tick": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "uiTick" } },
+    "ui.select": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "uiSelect" } },
+    "ui.back": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "uiBack" } },
+    "ui.interact": { "type": "audio", "bus": "voice", "src": null, "placeholder": { "kind": "synth", "synth": "uiInteract" } },
+    "ui.objective": { "type": "audio", "bus": "voice", "src": null, "placeholder": { "kind": "synth", "synth": "uiObjective" } },
+    "sfx.door.locked": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "doorRattle" } },
+    "sfx.static.suit.near": { "type": "audio", "bus": "sfx", "src": null }
   }
 }

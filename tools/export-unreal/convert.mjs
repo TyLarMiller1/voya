@@ -261,6 +261,7 @@ export const SCENE_COLUMNS = {
   'interactables.examine': 'DT_Interactables.Examine',
   'interactables.if': 'DT_Interactables.Condition',
   'interactables.actions': 'DT_Interactables.Actions',
+  'interactables.sound': 'DT_Interactables.Sound',
 };
 
 /**
@@ -345,6 +346,7 @@ export function sceneTables(scenes) {
         RadiusCm: toCm(it.radius),
         Prompt: it.prompt,
         Examine: it.examine ?? '',
+        Sound: it.sound ?? '',
         Condition: json(it.if),
         Actions: json(convertActions(it.actions)),
       });
@@ -428,6 +430,7 @@ export const CUTSCENE_EVENT_COLUMNS = {
   pose: 'Pose',
   key: 'Key',
   value: 'Value',
+  volume: 'Value',
   event: 'Event',
   payload: 'Payload',
   spawn: 'Spawn',
@@ -467,7 +470,7 @@ export function cutsceneTables(cutscenes) {
         Text: e.text ?? '',
         Color: e.color ?? '',
         // a fade without "to" fades to black (CutsceneSystem: e.to ?? 1)
-        Value: e.do === 'fade' ? (typeof e.to === 'number' ? e.to : 1) : typeof e.to === 'number' ? e.to : typeof e.value === 'number' ? e.value : typeof e.value === 'boolean' ? (e.value ? 1 : 0) : 0,
+        Value: e.do === 'sound' ? (typeof e.volume === 'number' ? e.volume : 1) : e.do === 'fade' ? (typeof e.to === 'number' ? e.to : 1) : typeof e.to === 'number' ? e.to : typeof e.value === 'number' ? e.value : typeof e.value === 'boolean' ? (e.value ? 1 : 0) : 0,
         Duration: e.duration ?? 0,
         Ease: e.ease ?? '',
         HasFrom: e.do === 'camera' && !!e.from,

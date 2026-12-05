@@ -10,3 +10,6 @@ sfx.breath.winded,[Leah gasps for breath],2.5,info,False
 sfx.breath.hard,[Leah breathes hard],2.5,info,False
 sfx.phone.ring,[Phone ringing],2,info,False
 sfx.cutscene.drone,[A low drone swells],3,info,False
+sfx.static.suit.near,[Static roars],2.5,threat,False
+sfx.phone.ringback,[Ringing on the line],2.5,info,False
+sfx.door.locked,[The door rattles. Locked.],2.5,info,False

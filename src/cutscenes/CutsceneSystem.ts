@@ -505,7 +505,7 @@ export class CutsceneSystem implements System {
       case 'sound':
         if (skipping) break;
         // captioned here, not by AudioSystem, so a skip / stop takes the caption down with the sound
-        run.sounds.push(ctx.audio.play(e.asset, { noCaption: true }));
+        run.sounds.push(ctx.audio.play(e.asset, { noCaption: true, volume: e.volume }));
         this.caption(run, e.asset);
         break;
       case 'music':
