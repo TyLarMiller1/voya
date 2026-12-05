@@ -1571,6 +1571,22 @@ async function peterHome(browser) {
   await page.close();
 }
 
+/** The end card: "end" loads, shows "Thanks for playing the demo", never saves, then goes back to the title. */
+async function endCard(browser) {
+  const page = await newPage(browser, 'end');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=end`);
+  const loaded = await until(page, () => window.__game?.scenes.current?.id === 'end' && !window.__game.scenes.isLoading);
+  const want = await page.evaluate(() => window.__game.data.ui.hud.endThanks);
+  const shown = await until(page, (t) => [...document.querySelectorAll('.card')].some((e) => e.textContent.includes(t) && getComputedStyle(e).display !== 'none'), want);
+  if (shown) await shot(page, 'end-card.png');
+  check('"end" loads and shows the end card', loaded && shown, JSON.stringify({ loaded, shown }));
+  const back = await until(page, () => window.__game.state === 'menu' && window.__game.menus.screen === 'start');
+  const saved = await page.evaluate(() => window.__game.save.load()?.scene ?? null);
+  check('the end card returns to the title and is never saved', back && saved !== 'end', JSON.stringify({ back, saved }));
+  check('no console errors (end card)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 // ---------------------------------------------------------------- part 8
 /** The cutscene timeline in the test room: shots, input lock, pause, the way back, skip; the phone call after it. */
 async function cutscene(browser) {
@@ -2149,6 +2165,7 @@ async function noWebGL() {
       await gpuMemory(browser);
       await cutscene(browser);
       await peterHome(browser);
+      await endCard(browser);
       await stayBright(browser);
       await testSaves(browser);
       await walkToWork(browser);

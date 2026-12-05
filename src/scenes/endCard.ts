@@ -13,6 +13,10 @@ import type { GameContext } from '../core/Game';
 export default class EndCard extends BaseScene {
   readonly assets: string[] = [];
 
+  constructor(ctx: GameContext) {
+    super('end', ctx);
+  }
+
   async load(_ctx: GameContext): Promise<void> {}
 
   enter(ctx: GameContext, spawnId?: string): void {
