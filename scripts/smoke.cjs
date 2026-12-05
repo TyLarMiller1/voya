@@ -180,7 +180,7 @@ async function look(page, x, y, z, yawDeg, pitchDeg) {
     },
     [x, y, z, yawDeg, pitchDeg],
   );
-  await page.waitForTimeout(400);
+  await frames(page, 6); // the pose is drawn
 }
 
 // ---------------------------------------------------------------- part 1
@@ -188,7 +188,7 @@ async function testRoomAutostart(browser) {
   const page = await newPage(browser, 'autostart');
   await page.goto(`${BASE}?debug=1&autostart=1`);
   await page.waitForFunction(() => window.__game?.scenes.current?.id === 'test_room' && window.__game.state === 'playing', null, { timeout: WAIT });
-  await page.waitForTimeout(800);
+  await frames(page, 10);
 
   const info = await page.evaluate(() => ({ problems: window.__game.validate(), size: window.__game.renderer.internalSize }));
   check('data validates (no errors in /src/data)', info.problems.length === 0, info.problems.join('\n'));
@@ -329,7 +329,7 @@ async function menusAndSubtitles(browser) {
   await shot(page, 'start-notice-ready.png');
   await page.keyboard.press('Space');
   await page.waitForFunction(() => !window.__game.menus.noticeUp, null, { timeout: 5000 }).catch(() => {});
-  await page.waitForTimeout(200);
+  await frames(page, 3);
   const dismissed = await page.evaluate(() => {
     const f = window.__noticeFrames;
     return {
@@ -393,7 +393,7 @@ async function menusAndSubtitles(browser) {
   await page.waitForTimeout(400);
   await shot(page, 'start-screen-1366x768.png', { still: true });
   await page.setViewportSize({ width: 1280, height: 960 });
-  await page.waitForTimeout(200);
+  await frames(page, 3); // the HUD has re-laid out for the new size
 
   const view = await page.evaluate(() => {
     const g = window.__game;
@@ -601,7 +601,7 @@ async function menusAndSubtitles(browser) {
     g.hud.showPhone?.('PETER', 'connected', 83);
     g.objectives.show();
   });
-  await page.waitForTimeout(700);
+  await until(page, () => (document.querySelector('#subtitles .sub')?.innerText ?? '').length > 0);
   const bright = await page.evaluate(() => document.querySelector('#subtitles .sub')?.innerText ?? '');
   check('subtitle shows over the bright bulb', bright.length > 0, bright);
   await shot(page, 'hud-over-bulb.png');
@@ -793,7 +793,7 @@ async function contextLoss(browser) {
   page.on('console', (m) => m.type() === 'warning' && warns.push(m.text()));
   await page.goto(`${BASE}?debug=1&autostart=1`);
   await page.waitForFunction(() => window.__game?.scenes.current?.id === 'test_room' && window.__game.state === 'playing', null, { timeout: WAIT });
-  await page.waitForTimeout(600);
+  await frames(page, 10);
   // some progress to lose: the corridor trigger (objective + dialogue), then stand still somewhere else
   await page.evaluate(() => window.__game.player.teleport([0, 0, -16], 0));
   await page.waitForFunction(() => window.__game.objectives.current === 'test_done', null, { timeout: WAIT }).catch(() => {});
@@ -802,7 +802,7 @@ async function contextLoss(browser) {
     g.player.teleport([1.2, 0, 1.5], 30);
     g.scenes.current.__marker = 'same-scene';
   });
-  await page.waitForTimeout(400);
+  await frames(page, 10);
   const ticksPerFrame = () =>
     page.evaluate(
       () =>
@@ -834,7 +834,7 @@ async function contextLoss(browser) {
     window.__lose.loseContext();
   });
   await page.waitForFunction(() => window.__game.renderer.contextLost, null, { timeout: WAIT }).catch(() => {});
-  await page.waitForTimeout(500);
+  await until(page, () => /NO SIGNAL/.test(document.getElementById('fade')?.innerText ?? '') && getComputedStyle(document.getElementById('fade')).display !== 'none');
   const lost = await page.evaluate(() => ({
     state: window.__game.state,
     noSignal: getComputedStyle(document.getElementById('fade')).display !== 'none' && /NO SIGNAL/.test(document.getElementById('fade').innerText),
@@ -844,7 +844,7 @@ async function contextLoss(browser) {
   await shot(page, 'context-lost-no-signal.png', { still: true });
   await page.evaluate(() => window.__lose.restoreContext());
   await page.waitForFunction(() => !window.__game.renderer.contextLost && window.__game.state === 'playing', null, { timeout: WAIT }).catch(() => {});
-  await page.waitForTimeout(800);
+  await frames(page, 20);
   const after = await page.evaluate(() => {
     const g = window.__game;
     return {
@@ -866,7 +866,7 @@ async function contextLoss(browser) {
   check('after a restore the game ticks once per frame (one loop, not two)', tpf > 0.8 && tpf < 1.2, `hud.update per frame: ${tpf}`);
   // and it still draws: read back the 320x240 PS1 frame the display pass shows
   await page.evaluate(() => window.__game.player.teleport([0, 0, 0.9], 0));
-  await page.waitForTimeout(500);
+  await frames(page, 4); // a frame drawn from the new spot
   const lit = await page.evaluate(() => {
     const r = window.__game.renderer;
     const d = new Uint8Array(320 * 240 * 4);
@@ -892,7 +892,6 @@ async function gamepadMenus(browser) {
   });
   await page.goto(`${BASE}?debug=1`);
   await page.waitForFunction(() => window.__game?.state === 'menu' && document.querySelector('#menu.show .screen.start'), null, { timeout: WAIT });
-  await page.waitForTimeout(800);
   // held for a few frames of the game's loop (the pad is polled once a frame), then released as long
   const tap = async (i) => {
     await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: true, value: 1, touched: true }), i);
@@ -904,7 +903,7 @@ async function gamepadMenus(browser) {
   await onTitle(page);
   await tap(0); // A
   await inPlay(page);
-  await page.waitForTimeout(1200); // the new game's first frames compile shaders (slow frames could miss a 250 ms tap)
+  await frames(page, 30); // a few frames of play (the first ones compile shaders): a 3-frame tap is not missed
   const t = await st();
   check('gamepad: A on the title card starts play', t.state === 'playing' && t.screen === null, JSON.stringify(t));
   await tap(9); // Start
@@ -1063,7 +1062,7 @@ async function sceneFlow(browser) {
   const page = await newPage(browser, 'scene-flow');
   await page.goto(`${BASE}?debug=1&autostart=1`);
   await page.waitForFunction(() => window.__game?.scenes.current?.id === 'test_room' && window.__game.state === 'playing', null, { timeout: WAIT });
-  await page.waitForTimeout(500);
+  await frames(page, 10);
 
   // A scene leaves everything changed (cutscene camera, camera control, young-Leah tuning, input lock and slow-down)...
   const reset = await page.evaluate(async () => {
@@ -1191,7 +1190,7 @@ async function sceneFlow(browser) {
 
   // An examine during a phone call: the call goes on (dialogue channels).
   await aim();
-  await page.waitForTimeout(300);
+  await frames(page, 4);
   const call = await page.evaluate(async () => {
     const g = window.__game;
     g.data.dialogue.sequences.smoke_call = {
@@ -1327,7 +1326,7 @@ async function staleContinuations(browser) {
   await onTitle(page); // the title card is up and takes keys
   await page.keyboard.press('Enter');
   await inPlay(page);
-  await page.waitForTimeout(500);
+  await frames(page, 5);
   const r = await page.evaluate(async () => {
     const g = window.__game;
     const SAVE = 'distortedLight.save.v1';
@@ -1363,7 +1362,7 @@ async function staleContinuations(browser) {
     r.enters.length === 1 && r.enters[0].backdrop === true && r.save === null && r.screen === 'start' && r.state === 'menu' && r.backdrop === true && r.waited === false && r.alive === false,
     JSON.stringify(r),
   );
-  await page.waitForTimeout(800);
+  await onTitle(page);
   await page.keyboard.press('Enter'); // PRESS START (no save): a new game
   await inPlay(page);
   const after = await page.evaluate(() => {
@@ -1388,7 +1387,7 @@ async function throwingSystem(browser) {
   const page = await newPage(browser, 'throwing');
   await page.goto(`${BASE}?debug=1&autostart=1`);
   await page.waitForFunction(() => window.__game?.scenes.current?.id === 'test_room' && window.__game.state === 'playing', null, { timeout: WAIT });
-  await page.waitForTimeout(500);
+  await frames(page, 10);
   const z0 = await page.evaluate(() => {
     const g = window.__game;
     window.__smokeBad = { frames: 0, on: true };
@@ -1453,17 +1452,17 @@ async function cutscene(browser) {
   const page = await newPage(browser, 'cutscene');
   await page.goto(`${BASE}?debug=1&autostart=1`);
   await page.waitForFunction(() => window.__game?.scenes.current?.id === 'test_room' && window.__game.state === 'playing', null, { timeout: WAIT });
-  await page.waitForTimeout(500);
+  await frames(page, 10);
   await page.evaluate(() => {
     document.getElementById('debug').style.display = 'none';
     window.__game.player.teleport([0, 0, -3.4], 0);
   });
-  await page.waitForTimeout(300);
+  await frames(page, 4);
   // walk into the corridor mouth: its trigger plays the cutscene
   await page.keyboard.down('KeyW');
   await page.waitForFunction(() => window.__game.state === 'cutscene', null, { timeout: WAIT }).catch(() => {});
   await page.keyboard.up('KeyW');
-  await page.waitForTimeout(300);
+  await frames(page, 4);
   const on = await page.evaluate(() => {
     const g = window.__game;
     const m = g.input.getMove();
@@ -1529,7 +1528,7 @@ async function cutscene(browser) {
     !!handover && handover.state === 'playing' && handover.canMove && handover.owners.length === 0 && !handover.cine && handover.t < 12.8,
     JSON.stringify(handover),
   );
-  await page.waitForTimeout(200);
+  await frames(page, 3);
   const end = await page.evaluate(() => {
     const g = window.__game;
     return { state: g.state, first: g.activeCamera === g.player.camera, owners: g.input.lockOwners, canMove: g.input.canMove, flag: g.flags.get('test_corridor_seen'), objective: g.objectives.current, desat: g.renderer.desaturate, hint: g.hud.skipHint };
@@ -1545,7 +1544,14 @@ async function cutscene(browser) {
   check('after the cutscene Leah walks again', z3 > z2 + 0.2, `z ${z2} -> ${z3}`);
 
   // back in the room the phone rings; F answers; the objective changed with it
-  await page.evaluate(() => window.__game.player.teleport([0, 0, -1], 180));
+  // the call rings out after ring.maxRings (5 x 3 s of game time): a loaded machine can spend that
+  // long on one screenshot, so this check (the held caption, F answering) lets it ring on; the
+  // missed call and the redial are unit-tested (tests/dialogue.test.ts)
+  await page.evaluate(() => {
+    const ring = window.__game.data.dialogue.sequences.test_call.phoneCall.ring;
+    if (ring && typeof ring === 'object') ring.maxRings = 1000;
+    window.__game.player.teleport([0, 0, -1], 180);
+  });
   await page.waitForFunction(() => window.__game.dialogue.ringing, null, { timeout: WAIT }).catch(() => {});
   const ring = await page.evaluate(() => ({ ringing: window.__game.dialogue.ringing, panel: window.__game.hud.phone, objective: window.__game.objectives.current, key: document.querySelector('#phone .ph-hint:not([hidden]) .key')?.textContent ?? null }));
   await shot(page, 'phone-incoming.png');
@@ -1642,7 +1648,7 @@ async function testSaves(browser) {
   await onTitle(page); // the title card is up and takes keys
   await page.keyboard.press('Enter'); // PRESS START: a new game in the test room, an autosave
   await inPlay(page);
-  await page.waitForTimeout(300);
+  await until(page, () => !!localStorage.getItem('distortedLight.save.v1'));
   const auto = await page.evaluate(() => JSON.parse(localStorage.getItem('distortedLight.save.v1') || 'null'));
   await page.evaluate(() => window.__game.player.teleport([0, 0, -10.2], 0)); // the corridor checkpoint
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('distortedLight.save.v1') || '{}').checkpoint === 'test_corridor', null, { timeout: WAIT }).catch(() => {});
@@ -1653,7 +1659,7 @@ async function testSaves(browser) {
   const items = await page.evaluate(() => [...document.querySelectorAll('#menu .items button')].map((b) => b.dataset.action));
   await page.keyboard.press('Enter'); // CONTINUE
   await inPlay(page);
-  await page.waitForTimeout(300);
+  await frames(page, 5);
   const back = await page.evaluate(() => {
     const g = window.__game;
     return { checkpoint: g.scenes.entry?.checkpoint, z: g.player.position.z, fired: g.triggers.hasFired('test_checkpoint_corridor'), objective: g.objectives.current };

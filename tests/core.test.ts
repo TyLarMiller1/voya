@@ -4,6 +4,8 @@ import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import { Flags } from '../src/core/Flags';
 import { CollisionWorld } from '../src/core/Collision';
+import { makeStateSetter } from '../src/core/stateSetter';
+import type { GameState } from '../src/core/types';
 
 describe('EventBus', () => {
   it('delivers payloads in subscription order and unsubscribes', () => {
@@ -173,5 +175,47 @@ describe('CollisionWorld', () => {
     expect(hit?.box).toBe(near);
     expect(hit?.dist).toBeCloseTo(2);
     expect(w.raycast(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1), 1)).toBeNull();
+  });
+});
+
+describe('makeStateSetter (ctx.setState): a correction made inside game:state is queued, never nested (ENG r2 #7)', () => {
+  it('every listener hears the outer change first, with ctx.state equal to its "to"; then the correction', () => {
+    const events = new EventBus<GameEvents>();
+    const ctx = { state: 'paused' as GameState };
+    const setState = makeStateSetter(ctx, events);
+    const heard: string[] = [];
+    // first listener: CutsceneSystem's rule (a resume to 'playing' while a cutscene holds the screen is 'cutscene')
+    events.on('game:state', ({ to }) => {
+      if (to === 'playing') setState('cutscene');
+    });
+    // a later listener (AudioSystem, the HUD...) records what it hears and what ctx.state says meanwhile
+    events.on('game:state', ({ from, to }) => heard.push(`${from}->${to} (state ${ctx.state})`));
+    setState('playing');
+    expect(heard).toEqual(['paused->playing (state playing)', 'playing->cutscene (state cutscene)']);
+    expect(ctx.state).toBe('cutscene'); // final by the time setState returns
+    heard.length = 0;
+    setState('cutscene'); // no change, no event
+    expect(heard).toEqual([]);
+    // a handler that keeps flipping cannot loop forever
+    const flip = new EventBus<GameEvents>();
+    const set2 = makeStateSetter({ state: 'menu' as GameState }, flip);
+    let n = 0;
+    flip.on('game:state', ({ to }) => {
+      n++;
+      set2(to === 'playing' ? 'cutscene' : 'playing');
+    });
+    set2('playing');
+    expect(n).toBeLessThanOrEqual(16);
+    // a throwing listener leaves the setter usable
+    const b3 = new EventBus<GameEvents>();
+    const c3 = { state: 'menu' as GameState };
+    const set3 = makeStateSetter(c3, b3);
+    const off = b3.on('game:state', () => {
+      throw new Error('x');
+    });
+    expect(() => set3('playing')).toThrow('x');
+    off();
+    set3('paused');
+    expect(c3.state).toBe('paused');
   });
 });

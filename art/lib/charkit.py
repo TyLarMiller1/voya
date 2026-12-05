@@ -746,11 +746,16 @@ def export_glb(path, objs):
 
 def export_fbx_unreal(path, objs):
     """
-    Unreal preset: metres -> centimetres via unit scale (FBX UnitScaleFactor 100 written,
-    geometry scaled with FBX_SCALE_ALL), axes written Z up / -Y forward, so the file keeps
-    Blender's frame: the character faces -Y, which Unreal's FBX import (Convert Scene on,
-    Force Front XAxis off) maps to its +Y, the way the UE5 Mannequin faces. No leaf
-    bones, deform bones only, nothing embedded.
+    Unreal preset. Units: the file stays in METRES (vertex positions and bone
+    translations as authored: Leah's head top is 1.688 in the file) and its
+    GlobalSettings declare UnitScaleFactor 100 (one file unit = 100 cm);
+    Unreal's FBX importer applies that factor, so at Import Uniform Scale 1.0
+    the character arrives in centimetres (168.8 cm). Axes declared Z up / -Y
+    forward (UpAxis +Z, FrontAxis +Y, CoordAxis -X), i.e. Blender's frame: the
+    character faces -Y, which Unreal's import (Convert Scene on, Force Front
+    XAxis off) maps to its +Y, the way the UE5 Mannequin faces. No leaf bones,
+    deform bones only, nothing embedded. assert_fbx_unreal() reads the written
+    file back and fails the build if any of that is not so.
 
     The armature's action is exported as one take named exactly after the action
     (`A_<Name>_Idle`): it is put on an NLA strip of that name for the export (the
@@ -803,6 +808,73 @@ def export_fbx_unreal(path, objs):
     for ad, tr, act in tracks:
         ad.nla_tracks.remove(tr)
         ad.action = act
+    assert_fbx_unreal(path)
+
+
+def fbx_unreal_facts(path):
+    """
+    What an exported FBX declares and contains, read back with Blender's own
+    FBX parser: GlobalSettings units and axes, the raw vertex height range (in
+    file units) and the armature node's scale.
+    """
+    from io_scene_fbx import parse_fbx
+
+    root, version = parse_fbx.parse(path)
+
+    def child(elem, name):
+        return next((e for e in elem.elems if e.id == name), None)
+
+    def props70(elem):
+        p70 = child(elem, b'Properties70')
+        return {p.props[0].decode(): p.props[4:] for p in (p70.elems if p70 else [])}
+
+    gs = props70(child(root, b'GlobalSettings'))
+    zmin, zmax = float('inf'), float('-inf')
+    arm_scale = None
+    for e in child(root, b'Objects').elems:
+        if e.id == b'Geometry':
+            v = child(e, b'Vertices')
+            if v is not None:
+                zs = v.props[0][2::3]
+                if len(zs):
+                    zmin, zmax = min(zmin, min(zs)), max(zmax, max(zs))
+        elif e.id == b'Model' and e.props[1].split(b'\x00')[0] == b'Armature':
+            arm_scale = list(props70(e).get('Lcl Scaling', [1.0, 1.0, 1.0]))
+
+    def one(k):
+        return gs[k][0] if k in gs and len(gs[k]) else None
+
+    return {
+        'version': version,
+        'UnitScaleFactor': one('UnitScaleFactor'),
+        'UpAxis': (one('UpAxis'), one('UpAxisSign')),
+        'FrontAxis': (one('FrontAxis'), one('FrontAxisSign')),
+        'CoordAxis': (one('CoordAxis'), one('CoordAxisSign')),
+        'height': zmax - zmin if zmax >= zmin else 0.0,
+        'armatureScale': arm_scale,
+    }
+
+
+def assert_fbx_unreal(path):
+    """
+    The Unreal FBX contract (art/README.md, docs/UNREAL_HANDOFF.md): metres in
+    the file, UnitScaleFactor 100 declared, Z up / -Y forward, armature at
+    scale 1, a human-sized figure (1-2.5 file units tall). Raises otherwise.
+    """
+    f = fbx_unreal_facts(path)
+    errors = []
+    if f['UnitScaleFactor'] is None or abs(f['UnitScaleFactor'] - 100.0) > 1e-6:
+        errors.append(f"UnitScaleFactor {f['UnitScaleFactor']} (want 100: metres in the file, Unreal scales to cm)")
+    if f['UpAxis'] != (2, 1) or f['FrontAxis'] != (1, 1) or f['CoordAxis'] != (0, -1):
+        errors.append(f"axes up {f['UpAxis']} front {f['FrontAxis']} coord {f['CoordAxis']} (want Blender's Z up / -Y forward: (2, 1), (1, 1), (0, -1))")
+    if not (1.0 <= f['height'] <= 2.5):
+        errors.append(f"figure {f['height']:.3f} file units tall (want metres: 1-2.5)")
+    if f['armatureScale'] is not None and any(abs(x - 1.0) > 1e-4 for x in f['armatureScale']):
+        errors.append(f"armature scale {f['armatureScale']} (want 1: the unit scale lives in UnitScaleFactor only)")
+    if errors:
+        raise RuntimeError(f'[charkit] {os.path.basename(path)} breaks the Unreal FBX contract: ' + '; '.join(errors))
+    print(f"[charkit] {os.path.basename(path)}: FBX {f['version']}, metres in the file x UnitScaleFactor {f['UnitScaleFactor']:g} -> {f['height'] * f['UnitScaleFactor']:.1f} cm tall in Unreal, Z up / -Y forward")
+    return f
 
 
 # ---------------------------------------------------------------------------

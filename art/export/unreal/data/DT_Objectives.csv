@@ -2,5 +2,7 @@ Name,Text,DisplaySeconds
 test_look_around,Look around the test room,5
 test_go_back,Go back into the room,5
 test_answer,Answer the phone,5
+test_listen,Hear Peter out,5
+test_call_back,Call Peter back,5
 test_done,Test complete — head back,5
 1_3_get_home,Get home before curfew,5

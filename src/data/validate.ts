@@ -49,7 +49,7 @@ export interface ValidationReport {
   warnings: string[];
 }
 
-const ACTIONS = new Set(['emit', 'setFlag', 'objective', 'dialogue', 'cutscene', 'sound', 'scene', 'checkpoint', 'scare']);
+const ACTIONS = new Set(['emit', 'flag', 'objective', 'dialogue', 'cutscene', 'sound', 'scene', 'checkpoint', 'scare']);
 const SCARES = new Set<string>(SCARE_IDS);
 const TRIGGER_SHAPES = new Set(['box', 'timer']);
 const CUTSCENE_EVENTS = new Set(['camera', 'line', 'sequence', 'sound', 'music', 'post', 'fade', 'card', 'actor', 'flag', 'objective', 'emit', 'scene']);
@@ -84,7 +84,7 @@ export const KNOWN_KEYS = {
   dialogue: ['version', 'speakers', 'sequences'],
   speaker: ['name'],
   sequence: ['scene', 'phoneCall', 'lockInput', 'lines'],
-  phoneCall: ['caller', 'ring', 'onAnswer', 'onMissed'],
+  phoneCall: ['caller', 'ring', 'onAnswer', 'onMissed', 'onEnd'],
   phoneRing: ['pattern', 'maxRings', 'pickup', 'callBack', 'volume'],
   line: ['id', 'type', 'speaker', 'text', 'direction', 'voice', 'sound', 'delivery', 'phone', 'waitFor', 'delay', 'duration', 'if', 'choices'],
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
@@ -105,7 +105,7 @@ export const KNOWN_KEYS = {
   interactable: ['id', 'pos', 'radius', 'prompt', 'examine', 'if', 'actions'],
   action: {
     emit: ['event', 'payload'],
-    setFlag: ['key', 'value'],
+    flag: ['key', 'value'],
     objective: ['id'],
     dialogue: ['sequence'],
     cutscene: ['id'],
@@ -183,6 +183,20 @@ const PAD_ACTION_IDS = ['run', 'crouch', 'interact', 'phone', 'suit', 'objective
 /** Every button a pad card may name: the bindable ones, then the reserved d-pad and home (named in "is reserved"). */
 const PAD_BUTTON_KEYS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '10', '11', '12', '13', '14', '15', '16'];
 const PAD_LAYOUTS = ['standard', 'southpaw'];
+
+/**
+ * Old names of a "do" (trigger action or cutscene event) and what they are
+ * called now: one name per job across scenes.json and cutscenes.json, so the
+ * Unreal DataTables share one enum.
+ */
+const RENAMED_DO: Record<string, string> = { setFlag: 'flag', setflag: 'flag' };
+
+/** " (did you mean ...)" for an unknown "do": a renamed one first, else the closest, else the list. */
+function renamedDo(name: string, allowed: readonly string[]): string {
+  const now = RENAMED_DO[name];
+  if (now && allowed.includes(now)) return ` (did you mean "${now}"? "${name}" is its old name: trigger actions and cutscene events both use "${now}")`;
+  return suggest(String(name), allowed).replace('known keys', 'use');
+}
 
 /** Closest known key, for "did you mean". */
 function suggest(key: string, allowed: readonly string[]): string {
@@ -344,7 +358,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     const list = actions ?? [];
     list.forEach((a, i) => {
       if (!ACTIONS.has(a.do)) {
-        err(`${where}: unknown action "do": "${a.do}" (use ${[...ACTIONS].join(', ')})`);
+        err(`${where}: unknown action "do": "${a.do}"${renamedDo(a.do, [...ACTIONS])}`);
         return;
       }
       unknownKeys(a, ['do', ...KNOWN_KEYS.action[a.do]], `${where} action "${a.do}"`, err);
@@ -362,7 +376,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
         checkFade(a.fadeOut, `${where} action "scene" fadeOut`, err);
         checkFade(a.fadeIn, `${where} action "scene" fadeIn`, err);
       }
-      if (a.do === 'setFlag' && !a.key) err(`${where}: setFlag without a "key"`);
+      if (a.do === 'flag' && !a.key) err(`${where}: flag without a "key"`);
       if (a.do === 'scare' && !SCARES.has(a.id)) err(`${where}: unknown scare "${a.id}" (use ${SCARE_IDS.join(', ')})`);
     });
   };
@@ -439,9 +453,9 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     }
   }
 
-  // phone calls run trigger actions when they connect / ring out
+  // phone calls run trigger actions when they connect / ring out / hang up
   for (const [sid, seq] of Object.entries(d.dialogue.sequences)) {
-    for (const k of ['onAnswer', 'onMissed'] as const) {
+    for (const k of ['onAnswer', 'onMissed', 'onEnd'] as const) {
       const list = seq.phoneCall?.[k];
       if (list === undefined) continue;
       if (!Array.isArray(list)) err(`dialogue ${sid} phoneCall.${k}: must be a list of actions`);
@@ -471,6 +485,10 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       err(`cutscene ${cid}: "events" must be a list`);
       continue;
     }
+    // a cutscene that takes Leah's input frames the moment with a camera; a frozen first-person beat
+    // with nothing to watch reads as a hang (use a lockInput dialogue sequence for a held line)
+    if (c.lockInput && !c.events.some((e) => e.do === 'camera'))
+      err(`cutscene ${cid}: "lockInput" is true but it has no "camera" event: Leah is frozen with no shot to watch (add a camera, or play it without lockInput)`);
     const declared = new Set(c.actors ?? []);
     if (c.actors !== undefined && (!Array.isArray(c.actors) || c.actors.some((a) => typeof a !== 'string' || !a))) err(`cutscene ${cid}: "actors" must be a list of actor ids`);
     // fired in time order: an unsorted file works (sorted on load) but is easy to misread
@@ -499,7 +517,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     for (const e of c.events) {
       const where = `cutscene ${cid} event at t=${e.t}`;
       if (!CUTSCENE_EVENTS.has(e.do)) {
-        err(`${where}: unknown "do": "${e.do}"`);
+        err(`${where}: unknown "do": "${e.do}"${renamedDo(e.do, [...CUTSCENE_EVENTS])}`);
         continue;
       }
       unknownKeys(e, ['t', 'do', ...KNOWN_KEYS.cutsceneEvent[e.do]], `${where} "${e.do}"`, err);
@@ -513,6 +531,10 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
         if (e.to && ((e.to.pos && !isVec3(e.to.pos)) || (e.to.lookAt && !isVec3(e.to.lookAt)))) err(`${where}: camera.to "pos" / "lookAt" must be [x, y, z]`);
         for (const s of [e.from, e.to]) if (s?.fov !== undefined && !(s.fov >= 10 && s.fov <= 120)) err(`${where}: fov ${s.fov} out of range (10-120)`);
         if (e.to && !(typeof e.duration === 'number' && e.duration > 0)) err(`${where}: a camera move ("to") needs a positive "duration"`);
+        // a camera standing on the point it looks at has no direction (NaN rotation in three.js and in Sequencer)
+        const same = (p: unknown, q: unknown) => isVec3(p) && isVec3(q) && Math.hypot(...(p as number[]).map((v, k) => v - (q as number[])[k])) < 1e-3;
+        if (e.from && same(e.from.pos, e.from.lookAt)) err(`${where}: camera.from "pos" equals its "lookAt": the camera has no direction`);
+        if (e.to && same(e.to.pos ?? e.from?.pos, e.to.lookAt ?? e.from?.lookAt)) err(`${where}: camera.to "pos" equals its "lookAt" (a partial "to" takes the rest from "from"): the camera has no direction`);
       }
       if ('duration' in e && e.duration !== undefined && !(typeof e.duration === 'number' && e.duration >= 0)) err(`${where}: "duration" must be seconds (0 or more)`);
       if (e.do === 'actor') {

@@ -629,12 +629,29 @@ export class Hud {
     this.phoneEl.classList.toggle('ringing', state === 'incoming');
     this.phoneEl.classList.toggle('missed', state === 'missed');
     this.phoneEl.dataset.state = state;
+    // the call clock exists only while connected (MISSED / INCOMING / CALLING show no 00:00)
+    this.phoneTime.hidden = !connected;
     if (this.phoneState !== state || this.phoneSecs < 0) this.phoneSecs = Math.max(0, secondsIn);
     this.phoneState = state;
     this.phoneShown = -1;
     this.update(0);
     this.phoneEl.classList.add('show');
-    this.setPhoneOn(true);
+    this.setPhoneOn(!this.phoneHeld);
+  }
+
+  /** The panel is held off screen while a cutscene owns the frame (setPhoneHeld). */
+  private phoneHeld = false;
+
+  /**
+   * Hold the phone panel off screen (a cutscene owns the frame: DialogueSystem
+   * calls it as the cutscene starts and ends) without ending the call: its
+   * state, caller and clock are kept, and it comes back as it was (with its
+   * flicker-in). The subtitle band takes its full width meanwhile.
+   */
+  setPhoneHeld(held: boolean): void {
+    this.phoneHeld = held;
+    this.phoneEl.classList.toggle('held', held);
+    this.setPhoneOn(!held && this.phoneSecs >= 0);
   }
 
   private phoneHintText: Record<'answer' | 'callBack', string> = { answer: 'ANSWER', callBack: 'REDIAL' };
@@ -660,7 +677,8 @@ export class Hud {
   hidePhone(): void {
     this.phoneSecs = -1;
     this.phoneState = null;
-    this.phoneEl.classList.remove('show', 'ringing', 'connected', 'missed');
+    this.phoneEl.classList.remove('show', 'ringing', 'connected', 'missed', 'held');
+    this.phoneHeld = false;
     this.setPhoneHint(null);
     this.setPhoneOn(false);
   }

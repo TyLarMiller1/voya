@@ -29,9 +29,10 @@
       "scene": "test_room",
       "phoneCall": {
         "caller": "peter",
-        "ring": { "pattern": [0.4, 0.2, 0.4, 2.0], "maxRings": 8, "pickup": 0.5, "callBack": 2.4 },
+        "ring": { "pattern": [0.4, 0.2, 0.4, 2.0], "maxRings": 5, "pickup": 0.5, "callBack": 2.4 },
         "onAnswer": [{ "do": "objective", "id": "test_listen" }],
-        "onMissed": [{ "do": "objective", "id": "test_call_back" }]
+        "onMissed": [{ "do": "objective", "id": "test_call_back" }],
+        "onEnd": [{ "do": "objective", "id": "test_done" }]
       },
       "lines": [
         { "id": "test_050_peter", "speaker": "peter", "text": "Leah? It's me. Just testing the line." },

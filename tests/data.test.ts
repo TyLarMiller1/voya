@@ -131,7 +131,7 @@ describe('checkData', () => {
     d.scenes.scenes.test_room.triggers = [
       { id: 't1', shape: 'box', pos: [0, 0, 0], size: [1, 1, 1], onexit: [], actions: [{ do: 'dialogue', sequence: 'test_hello', seq: 1 } as never] } as never,
       { id: 't2', shape: 'timer', after: 1, pos: [0, 0, 0], actions: [{ do: 'checkpoint', id: 'a', spawn: 'nowhere' }] } as never,
-      { id: 't3', shape: 'box', pos: [0, 0, 0], size: [1, 1, 1], actions: [{ do: 'scene', id: 'test_room' }, { do: 'setFlag', key: 'k', value: true }] },
+      { id: 't3', shape: 'box', pos: [0, 0, 0], size: [1, 1, 1], actions: [{ do: 'scene', id: 'test_room' }, { do: 'flag', key: 'k', value: true }] },
     ];
     d.subtitles.captions['sfx.drip'] = { text: '[Water drips]', seconds: 2, priority: 'loud' as never, colour: 'red' } as never;
     (d.objectives.objectives.test_done as Record<string, unknown>).hint = 'x';
@@ -243,7 +243,44 @@ describe('checkData', () => {
     expect(errors).toMatch(/"volume" must be 0-4/);
     expect(errors).toMatch(/dialogue zz_call phoneCall\.onAnswer: unknown objective "no_such_objective"/);
     expect(report.warnings.join('\n')).toMatch(/dialogue zz_forever: phoneCall "onMissed" never runs/);
-    // the shipped test call (double ring, 8 rings, objectives on answer / missed) is valid
+    // the shipped test call (double ring, 5 rings, objectives on answer / missed / hang-up) is valid
     expect(fresh().dialogue.sequences.test_call.phoneCall?.onAnswer).toEqual([{ do: 'objective', id: 'test_listen' }]);
+    expect(fresh().dialogue.sequences.test_call.phoneCall?.onEnd).toEqual([{ do: 'objective', id: 'test_done' }]);
+  });
+  it('phone calls: onEnd (hang-up) actions are checked trigger actions', () => {
+    const d = fresh();
+    d.dialogue.sequences.test_call.phoneCall!.onEnd = [{ do: 'objective', id: 'no_such_objective' }];
+    expect(checkData(d, sceneModuleFiles()).errors.join('\n')).toMatch(/dialogue test_call phoneCall\.onEnd: unknown objective "no_such_objective"/);
+    (d.dialogue.sequences.test_call.phoneCall as unknown as Record<string, unknown>).onend = [];
+    expect(checkData(d, sceneModuleFiles()).errors.join('\n')).toMatch(/unknown key "onend" \(did you mean "onEnd"\?\)/);
+  });
+  it('one name for setting a flag: "flag" in trigger actions and cutscene events; the old "setFlag" gets a did-you-mean', () => {
+    const d = fresh();
+    d.scenes.scenes.test_room.triggers!.push({ id: 'zz_old', shape: 'box', pos: [0, 1, 0], size: [1, 1, 1], actions: [{ do: 'setFlag', key: 'k', value: true } as never] });
+    d.cutscenes.cutscenes.test_corridor.events.push({ t: 1, do: 'setFlag', key: 'k', value: true } as never);
+    const errors = checkData(d, sceneModuleFiles()).errors.join('\n');
+    expect(errors).toMatch(/trigger zz_old: unknown action "do": "setFlag" \(did you mean "flag"\?/);
+    expect(errors).toMatch(/cutscene test_corridor event at t=1: unknown "do": "setFlag" \(did you mean "flag"\?/);
+    // any other unknown "do" still gets the closest name
+    d.cutscenes.cutscenes.test_corridor.events.push({ t: 1, do: 'camra' } as never);
+    expect(checkData(d, sceneModuleFiles()).errors.join('\n')).toMatch(/unknown "do": "camra" \(did you mean "camera"\?\)/);
+  });
+  it('cutscene cameras: pos equal to lookAt (no direction) is rejected, a partial "to" checked with "from"; a lockInput cutscene needs a camera', () => {
+    const d = fresh();
+    d.cutscenes.cutscenes.zz_cam = {
+      lockInput: false,
+      skippable: true,
+      duration: 4,
+      events: [
+        { t: 0, do: 'camera', mode: 'third', from: { pos: [1, 1.5, 2], lookAt: [1, 1.5, 2] } },
+        { t: 1, do: 'camera', mode: 'third', from: { pos: [0, 1.5, 0], lookAt: [0, 1.5, -2] }, to: { pos: [0, 1.5, -2] }, duration: 1 },
+        { t: 3, do: 'camera', mode: 'first', duration: 1 },
+      ],
+    };
+    d.cutscenes.cutscenes.zz_frozen = { lockInput: true, skippable: true, duration: 2, events: [{ t: 0, do: 'emit', event: 'x' }] };
+    const errors = checkData(d, sceneModuleFiles()).errors.join('\n');
+    expect(errors).toMatch(/cutscene zz_cam event at t=0: camera\.from "pos" equals its "lookAt"/);
+    expect(errors).toMatch(/cutscene zz_cam event at t=1: camera\.to "pos" equals its "lookAt"/);
+    expect(errors).toMatch(/cutscene zz_frozen: "lockInput" is true but it has no "camera" event/);
   });
 });

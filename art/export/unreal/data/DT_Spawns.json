@@ -8,7 +8,14 @@
       "Y": 0,
       "Z": 0
     },
-    "Yaw": 0
+    "Yaw": 0,
+    "CapsuleLocation": {
+      "X": -300,
+      "Y": 0,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
   },
   {
     "Name": "test_room__corridor",
@@ -19,6 +26,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Yaw": 180
+    "Yaw": 180,
+    "CapsuleLocation": {
+      "X": 960,
+      "Y": 0,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
   }
 ]

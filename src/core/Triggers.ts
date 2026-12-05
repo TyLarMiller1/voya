@@ -118,7 +118,7 @@ export class TriggerSystem implements System {
         case 'emit':
           ctx.events.emit('custom', { event: a.event, payload: a.payload });
           break;
-        case 'setFlag':
+        case 'flag':
           ctx.flags.set(a.key, a.value);
           break;
         case 'objective':

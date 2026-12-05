@@ -271,6 +271,73 @@ describe('CutsceneSystem', () => {
     expect(ctx.state).toBe('playing');
   });
 
+  it('a tail objective is set while the HUD is still cinematic: the old objective line never flashes back at the hand-over (FEEL r2 #1)', () => {
+    const def: CutsceneDef = {
+      lockInput: true,
+      skippable: false,
+      duration: 4,
+      events: [
+        { t: 0, do: 'camera', mode: 'third', from: { pos: [0, 2, 0], lookAt: [0, 2, -1] } },
+        { t: 1, do: 'camera', mode: 'first', duration: 0.5 },
+        { t: 3, do: 'objective', id: 'next' },
+        { t: 3.5, do: 'post', param: 'desaturate', to: 0.4, duration: 0.5 },
+      ],
+    };
+    const { sys, ctx, step, cine, renderer } = setup({ a: def });
+    const order: string[] = [];
+    (ctx.objectives.set as ReturnType<typeof vi.fn>).mockImplementation((id: string) => order.push(`objective ${id} (cine ${cine.at(-1)})`));
+    ctx.hud.setCinematic = (on: boolean) => {
+      cine.push(on);
+      return order.push(`cine ${on}`);
+    };
+    void sys.play('a');
+    step(1.6); // the glide lands (~t 1.5): the hand-over
+    expect(sys.holdsScreen).toBe(false);
+    expect(order).toEqual(['cine true', 'objective next (cine true)', 'cine false']);
+    // the post tween runs its own duration from the hand-over
+    step(0.25);
+    expect(renderer.desaturate).toBeGreaterThan(0.1);
+    expect(renderer.desaturate).toBeLessThan(0.4);
+    step(0.4);
+    expect(renderer.desaturate).toBeCloseTo(0.4, 6);
+    expect(sys.isPlaying).toBe(true); // the run still ends at its duration
+    step(2);
+    expect(sys.isPlaying).toBe(false);
+    expect(ctx.objectives.set).toHaveBeenCalledTimes(1);
+  });
+
+  it('a skip cuts to the end state only once the picture is fully black, draws that frame black, and fades in from the next (FEEL r2 #9)', () => {
+    const { sys, ctx, step, fades } = setup();
+    const fade = ctx.fade as unknown as { level: number };
+    fade.level = 0;
+    void sys.play('a');
+    step(0.5);
+    sys.skip();
+    // the fade is still short of black (another fade slowed it): no cut yet
+    fade.level = 0.92;
+    step(SKIP_FADE_OUT + 0.1);
+    expect(sys.isPlaying).toBe(true);
+    expect(ctx.activeCamera).toBe(sys.camera);
+    fade.level = 1;
+    sys.update(1 / 60, ctx as unknown as GameContext);
+    // the cut frame: end state applied, camera back in Leah's eyes, the picture still fully black
+    expect(sys.isPlaying).toBe(false);
+    expect(ctx.activeCamera).toBe(ctx.player.camera);
+    expect(fades).toEqual([[1, SKIP_FADE_OUT]]);
+    sys.update(1 / 60, ctx as unknown as GameContext);
+    expect(fades).toEqual([
+      [1, SKIP_FADE_OUT],
+      [0, SKIP_FADE_IN],
+    ]);
+    // a fade that never reaches black (taken over) still lets the skip finish after a grace
+    const b = setup();
+    (b.ctx.fade as unknown as { level: number }).level = 0.5;
+    void b.sys.play('a');
+    b.sys.skip();
+    b.step(SKIP_FADE_OUT + 0.6);
+    expect(b.sys.isPlaying).toBe(false);
+  });
+
   it('a key held from before the cutscene must be let go before a hold counts', () => {
     const { sys, held, step } = setup();
     held.add('interact');
@@ -307,18 +374,24 @@ describe('CutsceneSystem', () => {
     step(3.9);
     expect(locks.isLocked('cutscene:a')).toBe(true);
     expect(ctx.state).toBe('cutscene');
+    const custom: string[] = [];
+    ctx.events.on('custom', ({ event }) => custom.push(event));
     step(0.2); // the "first" cut at t = 4
     expect(ctx.activeCamera).toBe(ctx.player.camera);
     expect(locks.isLocked()).toBe(false);
     expect(ctx.state).toBe('playing');
     expect(cine).toEqual([true, false]);
+    // FEEL r2 #1: the state-only tail (t = 5) fired AT the hand-over, not a second later
+    expect(ctx.flags.get('seen')).toBe(true);
+    expect(custom).toEqual(['cs.done']);
     expect(sys.isPlaying).toBe(true); // the state-only tail still runs on time
     expect(sys.holdsScreen).toBe(false);
     ctx.setState('cutscene'); // a resume during the tail is play
     expect(ctx.state).toBe('playing');
     held.add('interact'); // Interact is Leah's again: no skip
     step(SKIP_HOLD + 0.2);
-    expect(ctx.flags.get('seen')).toBe(true); // fired at its own t = 5, not skipped
+    expect(ctx.flags.get('seen')).toBe(true); // fired at the hand-over, not skipped
+    expect(custom).toEqual(['cs.done']); // and only once
     expect(sys.isPlaying).toBe(true);
     step(0.8); // duration 6
     expect(sys.isPlaying).toBe(false);

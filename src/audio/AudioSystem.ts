@@ -41,12 +41,13 @@ export interface PlayOptions {
   persist?: boolean;
   /**
    * A threat that swells near Leah (a suit's static, its crackle): the dry
-   * signal is summed with her own body sounds through the body soft ceiling
-   * (STEP_KNEE_DB / STEP_CEIL_DB) instead of going straight to the effects
-   * bus, so close static plus a running step can never stack into the
-   * scares' headroom (round 6: running past the figure peaked -3 dBFS).
-   * Level and growth with nearness are unchanged below the knee; the reverb
-   * send stays pre-ceiling. Effects bus only (ignored with `phone`).
+   * signal passes its own copy of the body soft ceiling (STEP_KNEE_DB /
+   * STEP_CEIL_DB), entered at unity, then the speech-duck make-up gain
+   * (threatPost), then the effects bus; the gameplay ceiling sums it with
+   * Leah's running steps, so the two can never stack into the scares'
+   * headroom (round 6: running past the figure peaked -3 dBFS). Level and
+   * growth with nearness are unchanged below the knee; the reverb send stays
+   * pre-ceiling. Effects bus only (ignored with `phone`).
    */
   threat?: boolean;
   /**
@@ -56,6 +57,16 @@ export interface PlayOptions {
    * scares. Never ducked by speech. Use for the demo's three scares only.
    */
   scare?: boolean;
+  /**
+   * Start at this AudioContext time (seconds; default now, a past time = now):
+   * sample-accurate scheduling for rhythmic one-shots (a phone's ring pattern),
+   * independent of the frame rate. The context's clock stops while the game
+   * pauses (audio.pause suspends it), so a scheduled sound holds with it.
+   * stop() before the start time silences it.
+   */
+  at?: number;
+  /** End at this AudioContext time with a 15 ms fade (a burst cut to its pattern step); default: plays out. */
+  until?: number;
 }
 
 /** Room reverb: tail length, return level, and the shape of the space. */
@@ -214,8 +225,9 @@ const THUMP_GAIN = 0.2;
  * gasps-and-cracks -8.2 dBFS (was -4.0); reverb sends stay pre-clip. The
  * 5 ms loudness of a run step drops ~0.4 dB; only its sample spikes go.
  * Round 6: the footstep reverb sends pass their own copy of the clipper, and
- * threat sounds near Leah (PlayOptions.threat: a suit's static) share hers,
- * so running past a figure in the corridor stays under -7 dBFS (was -3).
+ * threat sounds near Leah (PlayOptions.threat: a suit's static) another
+ * (phase 2 round 2: they shared hers until then), so running past a figure in
+ * the corridor stays under the gameplay ceiling (was -3 dBFS).
  * Round 8: knee -11.5 -> -10, ceiling -8.5 -> -7.2 (~-8.1 after the effects
  * volume; the gameplay ceiling still has the last word at -8): a run step keeps
  * +5.8 dB over a walk at 5 ms instead of being rounded to +3.
@@ -263,9 +275,12 @@ export const DUCK_RELEASE = 0.4;
 /**
  * Round 8 (FEEL 7): threat voices (PlayOptions.threat: a suit's static) duck
  * only this much under speech, not VOICE_DUCK_DB, so a figure stays present
- * while someone talks. Done by a make-up gain on the threat input (threatIn)
- * that glides with the duck on the same clock and time constants: the net
- * threat level moves smoothly and monotonically to THREAT_DUCK_DB.
+ * while someone talks. Done by a make-up gain AFTER the threats' soft clipper
+ * (threatPost; threatWet on their reverb sends) that glides with the duck on
+ * the same clock and time constants: the net threat level moves smoothly and
+ * monotonically to THREAT_DUCK_DB. Round 2 of phase 2: the make-up used to sit
+ * before a clipper shared with Leah's body sounds, so speech pushed close
+ * static 3.5 dB further into it (0.9 m: -11.3 dBFS normal, -7.8 ducked).
  */
 export const THREAT_DUCK_DB = -3.5;
 const THREAT_DUCK_MAKEUP = 10 ** ((THREAT_DUCK_DB - VOICE_DUCK_DB) / 20);
@@ -491,10 +506,11 @@ interface Voice {
  *          -> stereo | mono downmix (setMono) -> pause -> limiter (compressor)
  *          -> safety clipper (SAFETY_CEIL_DB, the brickwall) -> out
  *   effects bus: bus fade -> speech duck (duck(), VOICE_DUCK_DB) -> bus volume
- *   Leah's dry body sounds (steps, thump, breath, wading) and threat voices
- *          (PlayOptions.threat) -> body soft clipper (STEP_KNEE_DB / STEP_CEIL_DB)
- *          -> effects bus fade; steps and wading enter through the threat dip
- *          (stepDip, setThreatDistance), threats through their duck make-up (threatIn)
+ *   Leah's dry body sounds (steps, thump, breath, wading) -> body soft clipper
+ *          (STEP_KNEE_DB / STEP_CEIL_DB) -> effects bus fade; steps and wading
+ *          enter through the threat dip (stepDip, setThreatDistance)
+ *   threat voices (PlayOptions.threat) -> threatIn (unity) -> their own copy of
+ *          that clipper -> duck make-up (threatPost) -> effects bus fade
  *   effects bus volume + wet return -> gameplay ceiling (GAMEPLAY_CEIL_DB) -> master;
  *          a PlayOptions.scare voice goes around it to the master
  *   voice gain -> send -> wet fade -> wet volume (mirror the bus's, per bus)
@@ -590,8 +606,14 @@ export class AudioSystem implements System {
   private stepWet!: GainNode;
   /** Leah's dry body sounds (steps, thump, breath, wading), into the peak soft clipper (makeStepClipper). */
   private bodyDry!: GainNode;
-  /** Threat voices in (-> bodyDry) and their reverb sends (-> wetFade.sfx): make-up gains that hold them at THREAT_DUCK_DB under speech. */
+  /**
+   * Threat voices in (unity) -> their own soft clipper (makeStepClipper) -> threatPost -> effects bus.
+   * threatPost and threatWet (their reverb sends -> wetFade.sfx) are the make-up gains that hold
+   * them at THREAT_DUCK_DB under speech; threatPost sits after the clipper, so speech never pushes
+   * a close figure's static into it (the gameplay ceiling still sums them with Leah's sounds).
+   */
   private threatIn!: GainNode;
+  private threatPost!: GainNode;
   private threatWet!: GainNode;
   /** Steps and wading in: the threat dip (STEP_DIP_DB) ahead of bodyDry, and its twin ahead of the steps' reverb send. */
   private stepDip!: BiquadFilterNode;
@@ -766,11 +788,15 @@ export class AudioSystem implements System {
     const clip = makeStepClipper(c);
     this.bodyDry.connect(clip.input);
     clip.output.connect(this.busFade.sfx);
-    // threats share that ceiling, behind a make-up gain that eases the speech duck for them
+    // threats: their own copy of that ceiling, entered at unity (speech never drives them into it),
+    // then the make-up gain that eases the speech duck for them, AFTER the clipper (ENG r2 #2)
     const threatGain = this.duckOwners.size > 0 ? THREAT_DUCK_MAKEUP : 1;
     this.threatIn = mk();
-    this.threatIn.gain.value = threatGain;
-    this.threatIn.connect(this.bodyDry);
+    const threatClip = makeStepClipper(c);
+    this.threatIn.connect(threatClip.input);
+    this.threatPost = mk();
+    this.threatPost.gain.value = threatGain;
+    threatClip.output.connect(this.threatPost).connect(this.busFade.sfx);
     this.threatWet = mk();
     this.threatWet.gain.value = threatGain;
     this.threatWet.connect(this.wetFade.sfx);
@@ -1147,7 +1173,7 @@ export class AudioSystem implements System {
     src.playbackRate.value = o.rate ?? 1;
     const gain = c.createGain();
     const vol = o.volume ?? 1;
-    const t0 = c.currentTime;
+    const t0 = o.at !== undefined ? Math.max(c.currentTime, o.at) : c.currentTime;
     if (o.fadeIn) {
       gain.gain.setValueAtTime(0, t0);
       gain.gain.linearRampToValueAtTime(vol, t0 + o.fadeIn);
@@ -1175,7 +1201,7 @@ export class AudioSystem implements System {
     }
     if (o.phone) node = this.phoneChain(node);
     node.connect(gain);
-    // a scare goes around the gameplay ceiling (scareVol: the effects volume, no bus fade); a threat shares Leah's soft ceiling
+    // a scare goes around the gameplay ceiling (scareVol: the effects volume, no bus fade); a threat has its own copy of Leah's soft ceiling
     const threat = !!o.threat && !o.phone && !dest;
     if (o.scare && !dest) gain.connect(this.scareVol);
     else gain.connect(dest ?? (threat ? this.threatIn : this.busFade[bus]));
@@ -1205,6 +1231,12 @@ export class AudioSystem implements System {
     if (loop) offset %= buf.duration;
     else if (offset >= buf.duration) offset = Math.max(0, buf.duration - 0.001);
     src.start(t0, offset);
+    if (o.until !== undefined && o.until > t0) {
+      const end = Math.max(t0 + 0.016, o.until);
+      gain.gain.setValueAtTime(vol, end - 0.015);
+      gain.gain.linearRampToValueAtTime(0, end);
+      src.stop(end + 0.005);
+    }
     const rate = o.rate ?? 1;
     return {
       duration: buf.duration / rate,
@@ -1327,7 +1359,7 @@ export class AudioSystem implements System {
     glide(this.duckWet.gain, level, t, tau);
     // threats come back up by the make-up gain on the same curve: net THREAT_DUCK_DB
     const makeup = now ? THREAT_DUCK_MAKEUP : 1;
-    glide(this.threatIn.gain, makeup, t, tau);
+    glide(this.threatPost.gain, makeup, t, tau);
     glide(this.threatWet.gain, makeup, t, tau);
   }
 
