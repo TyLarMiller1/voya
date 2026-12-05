@@ -353,6 +353,18 @@ class Builder {
     return this;
   }
 
+  /** Scale the colour of the last part's up-facing (`top`) and sideways-facing (`side`) faces. */
+  tintFaces(top: number, side: number): this {
+    const g = this.parts[this.parts.length - 1];
+    const nrm = g.getAttribute('normal');
+    const col = g.getAttribute('color');
+    for (let i = 0; i < nrm.count; i++) {
+      const f = nrm.getY(i) > 0.5 ? top : Math.abs(nrm.getX(i)) > 0.5 ? side : 1;
+      col.setXYZ(i, col.getX(i) * f, col.getY(i) * f, col.getZ(i) * f);
+    }
+    return this;
+  }
+
   /**
    * Merge into one mesh. Vertices get a baked "ambient occlusion" ramp:
    * darker near the ground (y=0) and on downward faces, so props sit in the dirt.
@@ -459,12 +471,12 @@ export function makePlaceholderModel(p: ModelPlaceholder): THREE.Object3D {
 }
 
 /**
- * The signature image: a faceless person with a boxy CRT rig strapped to the
- * chest and back, both screens hissing static. Slightly wrong: too tall, too
- * narrow in the shoulders, arms a hand too long and held off the body, head
- * cocked on a long neck, a dark stocking pulled down over it, no face at all.
- * Dark cloth everywhere so the chest screen is the brightest thing on it.
- * Faces +z. About 900 triangles, 4 draw calls.
+ * The signature image: a faceless person with a real CRT box (20 cm deep, it
+ * juts out in profile) strapped to the chest and a smaller one on the back, both
+ * screens hissing static. Slightly wrong: too tall, too narrow in the shoulders,
+ * arms a hand too long and held off the body, head cocked, a nylon stocking pulled
+ * down over a low-poly skull, no face at all. Dark cloth everywhere so the chest
+ * screen is the brightest thing on it. Faces +z. About 900 triangles, 5 draw calls.
  */
 function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material, height: number, coatHex: string): void {
   const s = height / 1.85;
@@ -480,8 +492,12 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   const trousers = shade(coatHex, 0.9, -0.05);
   const shoe = new THREE.Color('#0b0a0a');
   const glove = new THREE.Color('#141414'); // gloved: no pale flesh anywhere
-  const plastic = new THREE.Color('#37332b'); // nicotine-beige rig housing, grimed dark: the screen is the only bright thing
-  const plasticDark = new THREE.Color('#191714');
+  // nicotine-beige rig housing, grimed: a step lighter than the coat so the box reads
+  // as a box (not more coat) in profile, still far below the screen
+  const plastic = new THREE.Color('#4f493c');
+  const plasticDark = new THREE.Color('#2a2620');
+  /** The housing's top and side faces, a worn lighter edge that catches the tube. */
+  const plasticEdge = new THREE.Color('#6e6552');
   const webbing = new THREE.Color('#4a4838'); // olive webbing: a shade lighter than the coat, so the straps read
   const buckle = new THREE.Color('#57554c');
 
@@ -531,30 +547,40 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   // arms held a hand's width off the body, dead straight and too long
   // (fingertips below mid-thigh): daylight between arm and coat in silhouette
   for (const sx of [-1, 1]) {
-    B(0.09, 0.36, 0.11, sx * 0.25, 1.2, 0, coat, 0, 0, sx * 0.07);
-    B(0.08, 0.4, 0.1, sx * 0.268, 0.83, 0.01, coatDark, 0, 0, sx * 0.02);
-    B(0.088, 0.04, 0.108, sx * 0.272, 0.645, 0.01, coatEdge); // cuff
+    // (a few centimetres forward of the coat's side seam, so they show in profile)
+    B(0.09, 0.36, 0.11, sx * 0.25, 1.2, 0.03, coat, 0, 0, sx * 0.07);
+    B(0.08, 0.4, 0.1, sx * 0.268, 0.83, 0.04, coatDark, 0, 0, sx * 0.02);
+    B(0.088, 0.04, 0.108, sx * 0.272, 0.645, 0.04, coatEdge); // cuff
     // gloved hand: a tapered block, a little thinner at the knuckles, and the
     // long fingers hanging together past the hem, tapering to a point
-    taper(0.05, 0.04, 0.16, 0.62, sx * 0.272, 0.545, 0.015, glove);
-    taper(0.034, 0.012, 0.13, 0.55, sx * 0.268, 0.4, 0.02, glove, sx * 0.04);
+    taper(0.05, 0.04, 0.16, 0.62, sx * 0.272, 0.545, 0.045, glove);
+    taper(0.034, 0.012, 0.13, 0.55, sx * 0.268, 0.4, 0.05, glove, sx * 0.04);
   }
 
-  // --- the rig: a shallow CRT box on the chest (about 9 cm deep in profile) ---
-  const cz = 0.115 + 0.045;
-  B(0.42, 0.34, 0.09, 0, 1.17, cz, plastic);
+  // --- the rig: a real CRT box on the chest, 20 cm deep: in profile it juts out
+  // past the arms like a television strapped to a man, which is what it is ---
+  const cz = 0.115 + 0.1;
+  B(0.42, 0.34, 0.2, 0, 1.17, cz, plastic);
+  b.tintFaces(1.55, 1.3); // the top and sides catch the tube: a lighter edge against the walls
   // bezel lip
-  B(0.42, 0.04, 0.02, 0, 1.32, cz + 0.055, plasticDark);
-  B(0.42, 0.05, 0.02, 0, 1.025, cz + 0.055, plasticDark);
-  B(0.04, 0.34, 0.02, -0.19, 1.17, cz + 0.055, plasticDark);
-  B(0.04, 0.34, 0.02, 0.19, 1.17, cz + 0.055, plasticDark);
+  B(0.42, 0.04, 0.02, 0, 1.32, cz + 0.105, plasticDark);
+  B(0.42, 0.05, 0.02, 0, 1.025, cz + 0.105, plasticDark);
+  B(0.04, 0.34, 0.02, -0.19, 1.17, cz + 0.105, plasticDark);
+  B(0.04, 0.34, 0.02, 0.19, 1.17, cz + 0.105, plasticDark);
+  // a one-centimetre worn rim round the housing's front top and side edges: one
+  // low-res pixel at 1.5 m that keeps the box's corner against the corridor wall
+  B(0.42, 0.01, 0.012, 0, 1.335, cz + 0.094, plasticEdge);
+  for (const ex of [-1, 1]) B(0.01, 0.34, 0.012, ex * 0.205, 1.17, cz + 0.094, plasticEdge);
+  // vents along the side panels
+  for (const ex of [-1, 1]) for (const vy of [1.1, 1.14, 1.18]) B(0.004, 0.012, 0.12, ex * 0.211, vy, cz - 0.02, plasticDark);
   // a single knob on the bottom rail
-  B(0.03, 0.03, 0.02, 0.15, 1.025, cz + 0.07, '#3a3630');
-  // the back box, plainer, with a bent stub antenna
-  const bz = -0.115 - 0.04;
-  B(0.38, 0.32, 0.08, 0, 1.2, bz, plastic);
-  B(0.38, 0.04, 0.02, 0, 1.34, bz - 0.05, plasticDark);
-  B(0.38, 0.04, 0.02, 0, 1.06, bz - 0.05, plasticDark);
+  B(0.03, 0.03, 0.02, 0.15, 1.025, cz + 0.12, '#3a3630');
+  // the back box, plainer and 16 cm deep, with a bent stub antenna
+  const bz = -0.115 - 0.08;
+  B(0.38, 0.32, 0.16, 0, 1.2, bz, plastic);
+  b.tintFaces(1.45, 1.25);
+  B(0.38, 0.04, 0.02, 0, 1.34, bz - 0.09, plasticDark);
+  B(0.38, 0.04, 0.02, 0, 1.06, bz - 0.09, plasticDark);
   B(0.02, 0.22, 0.02, 0.13, 1.45, bz, '#2b2b2b', 0.3, 0, -0.35);
   // two webbing straps over the shoulders: from the chest box's top corners,
   // up over the yoke, down to the back box. A buckle on each front run.
@@ -580,39 +606,40 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   // curved glass, sitting 5 mm proud of the housing (it z-fought the box face and
   // lost half the picture up close), bulging another centimetre at the middle
   const chest = new THREE.Mesh(screenPlane(0.34 * s, 0.25 * s, 0, 0, 0.5, 0.5, 0.011 * s), screen);
-  chest.position.set(0, 1.175 * s, (cz + 0.05) * s);
+  chest.position.set(0, 1.175 * s, (cz + 0.105) * s);
   const backScreen = new THREE.Mesh(screenPlane(0.3 * s, 0.22 * s, 0.5, 0.5, 1, 1, 0.009 * s), createStaticMaterial('#ffffff', 0.85, [0.5, 0.5, 1, 1]));
-  backScreen.position.set(0, 1.2 * s, (bz - 0.045) * s);
+  backScreen.position.set(0, 1.2 * s, (bz - 0.085) * s);
   backScreen.rotation.y = Math.PI;
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.56 * s, 0.44 * s), createGlowMaterial('#bcd0d0', 0.05));
-  halo.position.set(0, 1.17 * s, (cz + 0.07) * s);
+  halo.position.set(0, 1.17 * s, (cz + 0.12) * s);
   halo.renderOrder = 2;
   halo.name = 'halo';
   // the glass is domed: the tube behind Leah catches on it as one soft diagonal glint
   const glint = new THREE.Mesh(new THREE.PlaneGeometry(0.035 * s, 0.13 * s), createGlowMaterial('#dfeee8', 0.45, false, 'streak'));
-  glint.position.set(-0.1 * s, 1.215 * s, (cz + 0.064) * s);
+  glint.position.set(-0.1 * s, 1.215 * s, (cz + 0.114) * s);
   glint.rotation.z = -0.75;
   glint.renderOrder = 3;
   root.add(chest, backScreen, halo, glint);
 
-  // faceless head on its own pivot (scenes may twitch it): a tight dark stocking pulled
-  // down over a long skull, the same cloth as the coat, no hood rim and no hole. The
-  // stocking is drawn flat across the face, so all that is left of a face is a faint
-  // ridge of a nose under the cloth, and the front is the darkest value on
-  // the whole figure. A long neck in the same cloth. Cocked and dropped a few degrees
-  // at rest: listening.
+  // faceless head on its own pivot (scenes may twitch it): a dark nylon stocking pulled
+  // down over a long skull, no hood rim and no hole. Low-poly on purpose (10 x 8, flat
+  // shaded): hard planes that wobble with the vertex snap, a centre ridge where a nose
+  // pushes the cloth out, and across where the eyes should be the nylon is dragged
+  // into one pulled crease (stockingTexture). Cloth over a face, and nothing under it.
+  // A short neck in the same cloth. Cocked and dropped a few degrees at rest: listening.
   const head = new THREE.Group();
   head.name = 'head';
-  head.position.set(0, 1.62 * s, 0.02 * s);
+  head.position.set(0, 1.59 * s, 0.02 * s);
   head.rotation.set(0.12, 0, 0.15);
   const hb = new Builder();
-  // skull: a 16 x 12 sphere pulled into a long egg, 0.162 m wide, 0.245 m tall (an
-  // eighth narrower and a tenth taller than a person's: wrong without being cartoon)
+  // skull: a 10 x 8 sphere pulled into a long egg, 0.162 m wide, 0.245 m tall (an
+  // eighth narrower and a tenth taller than a person's: wrong without being cartoon).
+  // phiStart puts a vertex column dead centre on the face: the ridge of the nose.
   const RX = 0.081;
   const RY = 0.1225;
   const RZ = 0.094;
   const CY = 0.118;
-  const skull = new THREE.SphereGeometry(1, 16, 12);
+  const skull = new THREE.SphereGeometry(1, 10, 8, Math.PI / 10);
   const sp = skull.getAttribute('position');
   for (let i = 0; i < sp.count; i++) {
     const ux = sp.getX(i);
@@ -620,41 +647,46 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
     const uz = sp.getZ(i);
     // jaw narrower than the crown, the back of the skull fuller than the face
     const jaw = Math.max(0, -uy);
-    let x = ux * RX * (1 - 0.2 * jaw * jaw);
+    let x = ux * RX * (1 - 0.22 * jaw * jaw);
     // the occiput swells out behind, above the nape: a skull, not an egg, from the side
     const occ = uz < 0 ? Math.max(0, 1 - Math.abs(uy - 0.15) / 0.6) : 0;
     let z = uz * RZ * (uz < 0 ? 1.04 + 0.14 * occ : 1 - 0.16 * jaw * jaw);
     const y = uy * RY;
     if (uz > 0) {
-      // the stocking drawn taut and flat across the face
+      // the stocking drawn taut and flat across the face; the eye row sinks a little
+      // under the brow, so the crease has a plane to fold under
       const band = Math.max(0, 1 - Math.abs(uy + 0.05) / 0.75);
       z = Math.min(z, RZ * (0.8 + 0.2 * (1 - band)));
-      // under it, the faint ridge of a nose (one vertex column on the centre line)
-      const mid = Math.exp(-((x / 0.011) * (x / 0.011)));
-      if (uy > -0.42 && uy < 0.12) z += 0.008 * mid * (1 - Math.abs(uy + 0.15) / 0.3);
+      if (Math.abs(uy) < 0.05) z -= 0.006;
     }
     if (Math.abs(x) < 1e-6) x = 0;
     sp.setXYZ(i, x * s, (y + CY) * s, z * s);
   }
-  // smooth normals (computed while indexed): a stocking over a skull, not a faceted gem
-  skull.computeVertexNormals();
+  // flat normals: every face its own hard plane (computed after de-indexing)
   const skullGeo = skull.toNonIndexed();
   skull.dispose();
-  // a shade darker than the coat: a big smooth surface reads lighter than folded cloth
-  const stocking = shade(coatHex, 0.8);
+  skullGeo.computeVertexNormals();
+  // grey nylon, lighter than the coat: unlit (from 3 m out, or with the screen's glow
+  // faded) it is still a black cut-out against the tube; up close the chest screen
+  // finds its planes, the seam and the crease
+  const stocking = new THREE.Color('#34363a');
   hb.add(skullGeo, stocking, 0, 0, 0);
-  // the neck, a little forward of the skull's centre, into the collar
-  hb.add(new THREE.CylinderGeometry(0.047 * s, 0.056 * s, 0.17 * s, 8), stocking, 0, -0.05 * s, -0.008 * s, 0.22);
-  const headMesh = hb.build(cloth, 0.25 * s, 1);
-  // the front of the stocking: darker than everything else on the figure, in one smooth
-  // fall from the crown to the chin (no band, no hole: just the cloth gone darker as it
-  // turns toward you), so the light from the tube behind only ever rims the very top
+  // the neck, a little forward of the skull's centre, into the collar (a fifth shorter
+  // than it was: in profile it read as a periscope)
+  const neck = new THREE.CylinderGeometry(0.047 * s, 0.056 * s, 0.136 * s, 6);
+  const nuv = neck.getAttribute('uv');
+  for (let i = 0; i < nuv.count; i++) nuv.setXY(i, 0.3 + nuv.getX(i) * 0.4, nuv.getY(i) * 0.25); // plain knit, below the crease
+  hb.add(neck, stocking, 0, -0.037 * s, -0.008 * s, 0.22);
+  const stockingMat = createPS1Material({ color: '#ffffff', vertexColors: true, map: stockingTexture(), baked: true, bakeGain: figureGlow });
+  const headMesh = hb.build(stockingMat, 0.25 * s, 1);
+  // the front of the stocking: darker than the rest of the head as it turns toward you,
+  // so the light from the tube behind only ever rims the very top
   {
     const nrm = headMesh.geometry.getAttribute('normal');
     const col = headMesh.geometry.getAttribute('color');
     for (let i = 0; i < nrm.count; i++) {
       const k = Math.min(1, Math.max(0, (nrm.getZ(i) + 0.15) / 0.75));
-      const f = 1 - 0.42 * k * k * (3 - 2 * k);
+      const f = 1 - 0.3 * k * k * (3 - 2 * k);
       col.setXYZ(i, col.getX(i) * f, col.getY(i) * f, col.getZ(i) * f);
     }
   }
@@ -725,7 +757,7 @@ function bakeFigureLight(mesh: THREE.Mesh, toLocal: THREE.Matrix4 | null, s: num
     // on the head the screen finds only what faces down at it: the underside of the
     // jaw and the front of the neck. The face itself, square above the glass, stays
     // the darkest thing on the figure.
-    if (head) glow *= p.y < 1.58 * s ? 1 : Math.min(1, Math.max(0, (-n.y - 0.1) / 0.45));
+    if (head) glow *= p.y < 1.55 * s ? 1 : Math.max(1.7 * Math.max(0, n.z), Math.min(1, Math.max(0, (-n.y - 0.1) / 0.45)));
     // rim: up- and side-facing, upper body only (on the head the crown only: the back
     // of the skull stays as dark as the coat)
     const up = Math.max(0, n.y);
@@ -753,6 +785,66 @@ function rimSheen(mesh: THREE.Mesh, k: number, crownOnly: boolean): void {
     const f = 1 + (k - 1) * Math.min(1, up);
     col.setXYZ(i, col.getX(i) * f, col.getY(i) * f, col.getZ(i) * f);
   }
+}
+
+let stockingTex: THREE.DataTexture | null = null;
+
+/**
+ * 32x32 nylon for the head (sphere UVs: u = 0.2 is the centre of the face, v = 0.5 the
+ * eye line): a fine knit of vertical wales, a seam down the middle of the face and the
+ * back, and across the eyes one pulled crease: a dark fold with the stretched, shinier
+ * nylon above it thinning out toward the temples, and pull lines dragging down and out
+ * from its ends. A multiplier on the stocking's near-black vertex colour.
+ */
+function stockingTexture(): THREE.DataTexture {
+  if (!stockingTex) {
+    const N = 32;
+    const d = new Uint8Array(N * N * 4);
+    let seed = 0x2545f491;
+    const r = () => {
+      seed ^= seed << 13;
+      seed ^= seed >>> 17;
+      seed ^= seed << 5;
+      return (seed >>> 0) / 4294967296;
+    };
+    const FX = 6.4; // texel column of the face's centre (u = 0.2)
+    for (let y = 0; y < N; y++)
+      for (let x = 0; x < N; x++) {
+        // knit: alternate wales a touch lighter, speckle, a ladder run down one cheek
+        let v = 0.52 + (x % 2 ? 0.05 : -0.03) + 0.08 * r();
+        if (x === 10 && y > 4 && y < 15) v -= 0.14;
+        // distance round the head from the face's centre, in texels (wraps)
+        const du = Math.min(Math.abs(x - FX), N - Math.abs(x - FX));
+        const front = Math.max(0, 1 - du / 8.5);
+        // the seams: front (through the nose) and back
+        const seam = Math.abs(x - FX) < 0.6 || Math.abs(x - (FX + 16)) < 0.6;
+        if (seam) v -= 0.14;
+        if (Math.abs(x - (FX + 1)) < 0.6 && y > 6) v += 0.08;
+        // the pulled crease across the eyes (rows run bottom-up: y = 16 is the eye line)
+        if (front > 0) {
+          const sag = du * du * 0.04; // the fold dips toward the temples
+          const cy = 15.5 - sag;
+          if (Math.abs(y - cy) < 0.8) v = 0.14 + (seam ? 0.08 : 0); // the fold (the seam rides over it)
+          else if (y > cy && y < cy + 3.2) v += 0.48 * front * (1 - (y - cy) / 4.5); // stretched, shinier nylon above
+          else if (y < cy && y > cy - 2) v -= 0.12 * front; // shadow under the fold
+          // pull lines dragging down and out from the crease's ends
+          const t = (du - 3) / 5;
+          if (t > 0 && t < 1 && Math.abs(y - (cy - 1.5 - t * 6)) < 0.55) v -= 0.18 * (1 - t);
+        }
+        const c = Math.round(255 * Math.min(1, Math.max(0, v)));
+        const i = (y * N + x) * 4;
+        d[i] = d[i + 1] = d[i + 2] = c;
+        d[i + 3] = 255;
+      }
+    stockingTex = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
+    stockingTex.magFilter = THREE.NearestFilter;
+    stockingTex.minFilter = THREE.NearestFilter;
+    stockingTex.wrapS = stockingTex.wrapT = THREE.RepeatWrapping;
+    stockingTex.generateMipmaps = false;
+    stockingTex.colorSpace = THREE.SRGBColorSpace;
+    stockingTex.needsUpdate = true;
+  }
+  return stockingTex;
 }
 
 let clothTex: THREE.DataTexture | null = null;
@@ -943,14 +1035,16 @@ function buildCrate(b: Builder, w: number, h: number, d: number, hex: string): v
 function buildFramedPanel(b: Builder, w: number, h: number, d: number, hex: string, root: THREE.Group): void {
   // a cheap gilt frame: it catches candlelight as a warm rim round the print
   const frame = shade(hex, 0.85, 0.1);
-  const mat = new THREE.Color('#b9b09a');
+  const mat = new THREE.Color('#4a3e30'); // a dark card mount, so the snapshot's white border reads
   const fz = d / 2;
   b.box(w, h, d, 0, h / 2, 0, frame);
   b.box(w * 0.8, h * 0.82, 0.004, 0, h / 2, fz + 0.002, mat);
   // stand
   b.box(w * 0.25, h * 0.75, 0.01, 0, h * 0.37, -d / 2 - h * 0.12, frame, -0.35);
-  const print = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.6, h * 0.615), createPS1Material({ map: printTexture() }));
-  print.position.set(0, h * 0.53, fz + 0.0045);
+  // the snapshot, slipped a little crooked in its mount
+  const print = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.66, h * 0.64), createPS1Material({ map: printTexture() }));
+  print.position.set(0, h * 0.52, fz + 0.0045);
+  print.rotation.z = 0.05;
   print.name = 'print';
   root.add(print);
 }
@@ -958,15 +1052,20 @@ function buildFramedPanel(b: Builder, w: number, h: number, d: number, hex: stri
 let printTex: THREE.DataTexture | null = null;
 
 /**
- * The photograph: two friends, waist up, shoulder to shoulder against a pale washed-out
- * wall. Left, taller, short dark hair, a dark coat; right, longer dark hair falling past
- * the jaw, a muted blue coat. Faded toward sepia, a warm light leak in one corner.
- * Chunky, high-contrast shapes: they read at 320x240 from a metre and a half.
+ * The photograph: a faded snapshot, a white border round it gone the colour of weak
+ * tea. Two friends, waist up, shoulder to shoulder, small in the frame against a pale
+ * wall with a darker doorway behind: no faces drawn, just two pale ovals under dark
+ * hair, the way a cheap camera and twenty years of sun leave them. Left, taller, a
+ * dark coat; right, hair past the jaw, a muted blue coat, her head tipped toward him.
+ * Everything washed toward yellow, the blacks lifted, a warm light leak in one corner,
+ * a crease across one corner. Stands in for Leah and Peter.
  */
 function printTexture(): THREE.DataTexture {
   if (!printTex) {
-    const W = 24;
+    const W = 26;
     const H = 32;
+    const B = 2; // white border
+    const BB = 5; // the border is wider at the bottom, like a print from a booth
     const d = new Uint8Array(W * H * 4);
     let seed = 0x51ed27;
     const r = () => {
@@ -978,32 +1077,43 @@ function printTexture(): THREE.DataTexture {
     for (let row = 0; row < H; row++)
       for (let x = 0; x < W; x++) {
         const y = H - 1 - row; // 0 = top of the print
-        // a pale washed-out wall behind them, a little darker toward the bottom
-        let c: [number, number, number] = [0.66 - y * 0.005, 0.64 - y * 0.005, 0.56 - y * 0.005];
-        const inHead = (cx: number, cy: number, rx: number, ry: number) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1;
-        // left: taller, short dark hair, a dark coat
-        const aBody = y >= 15 && Math.abs(x - 7) < 3.6 + (y - 15) * 0.35;
-        const aHead = inHead(7, 10, 3.1, 3.7);
-        const aHair = inHead(7, 8.4, 3.4, 2.6) && y < 8.6;
-        // right: shorter, dark hair down past the jaw, a muted blue coat
-        const bBody = y >= 19 && Math.abs(x - 17) < 3.4 + (y - 19) * 0.35;
-        const bHead = inHead(17, 14, 2.9, 3.5);
-        const bHair = (inHead(17, 13, 3.6, 3.9) && !(Math.abs(x - 17) < 2.2 && y > 12)) || (Math.abs(x - 17) > 2.2 && Math.abs(x - 17) < 3.6 && y >= 12 && y < 19);
-        if (bBody) c = [0.22, 0.27, 0.38];
-        if (bHair) c = [0.12, 0.09, 0.08];
-        if (bHead) c = [0.95, 0.8, 0.66];
-        if (aBody) c = [0.16, 0.14, 0.12];
-        if (aHead) c = [0.94, 0.78, 0.64];
-        if (aHair) c = [0.1, 0.08, 0.07];
-        // eyes and a mouth: dark texels, enough to make them faces
-        if ((y === 10 && (x === 6 || x === 8)) || (y === 14 && (x === 16 || x === 18))) c = [0.25, 0.17, 0.15];
-        if ((y === 12 && x === 7) || (y === 16 && x === 17)) c = [0.5, 0.26, 0.22];
-        // fade toward sepia, a warm light leak in the top right corner
-        const l = (c[0] + c[1] + c[2]) / 3;
-        c = [c[0] * 0.8 + l * 0.2 * 1.1, c[1] * 0.8 + l * 0.2, c[2] * 0.8 + l * 0.2 * 0.8];
-        const leak = Math.max(0, 1 - Math.hypot(x - W, y) / 8);
-        c = [c[0] + leak * 0.3, c[1] + leak * 0.15, c[2] + leak * 0.03];
-        const n = 0.92 + r() * 0.12;
+        let c: [number, number, number];
+        const border = x < B || x >= W - B || y < B || y >= H - BB;
+        if (border) {
+          // photo paper: off-white, yellowed, grubbier toward the edges
+          const edge = Math.min(x, W - 1 - x, y, H - 1 - y) === 0 ? 0.88 : 1;
+          c = [0.86 * edge, 0.82 * edge, 0.7 * edge];
+        } else {
+          const ix = x - B; // 0..21
+          const iy = y - B; // 0..24
+          // a pale wall, a darker doorway behind them on the right, a floor line
+          c = [0.6 - iy * 0.004, 0.57 - iy * 0.004, 0.48 - iy * 0.004];
+          if (ix >= 14 && ix <= 19 && iy >= 3) c = [0.4, 0.37, 0.32];
+          const inHead = (cx: number, cy: number, rx: number, ry: number) => ((ix - cx) / rx) ** 2 + ((iy - cy) / ry) ** 2 < 1;
+          // left (Peter): taller, short dark hair, dark coat
+          const aBody = iy >= 13 && Math.abs(ix - 7) < 2.6 + (iy - 13) * 0.45;
+          const aHead = inHead(7, 10, 1.9, 2.4);
+          const aHair = inHead(7, 9, 2.1, 1.9) && iy < 9.2;
+          // right (Leah): shorter, hair past the jaw, muted blue coat, head tipped in
+          const bBody = iy >= 15 && Math.abs(ix - 14) < 2.4 + (iy - 15) * 0.45;
+          const bHead = inHead(13.6, 12.2, 1.8, 2.2);
+          const bHair = inHead(13.8, 11.6, 2.3, 2.6) && !(Math.abs(ix - 13.4) < 1.5 && iy > 11);
+          if (bHair) c = [0.2, 0.16, 0.13];
+          if (bBody) c = [0.3, 0.34, 0.42];
+          if (bHead) c = [0.84, 0.72, 0.6];
+          if (aBody) c = [0.24, 0.21, 0.18];
+          if (aHair) c = [0.18, 0.14, 0.11];
+          if (aHead && !aHair) c = [0.82, 0.7, 0.58];
+          // faded: blacks lifted, everything washed toward yellow
+          const l = (c[0] + c[1] + c[2]) / 3;
+          c = [0.18 + 0.72 * (c[0] * 0.7 + l * 0.3) * 1.05, 0.16 + 0.72 * (c[1] * 0.7 + l * 0.3), 0.1 + 0.72 * (c[2] * 0.7 + l * 0.3) * 0.82];
+          // a warm light leak in the top right corner
+          const leak = Math.max(0, 1 - Math.hypot(ix - 22, iy) / 9);
+          c = [c[0] + leak * 0.25, c[1] + leak * 0.12, c[2] + leak * 0.02];
+        }
+        // a crease across the bottom left corner, a lighter line through everything
+        if (Math.abs(x - (y - 20)) < 0.5) c = [c[0] * 1.15, c[1] * 1.15, c[2] * 1.12];
+        const n = 0.94 + r() * 0.1;
         const i = (row * W + x) * 4;
         d[i] = Math.round(255 * Math.min(1, c[0] * n));
         d[i + 1] = Math.round(255 * Math.min(1, c[1] * n));

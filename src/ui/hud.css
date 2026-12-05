@@ -176,8 +176,9 @@ html:not(.pixel-font) #hud {
   justify-content: center;
   align-items: center;
 }
+/* in the lower third, well under the reticle: never on top of the thing it names */
 #prompt .p {
-  margin-top: calc(var(--u) * 64);
+  margin-top: calc(var(--u) * 112);
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 4);
@@ -386,8 +387,9 @@ html:not(.pixel-font) #hud {
   color: var(--bone);
   max-width: calc(var(--u) * 6 * 40);
 }
+/* the one thing to do about it: light enough to read over the snow (>= 4.5:1) */
 #fade .nosig .hint {
-  color: var(--faint);
+  color: #c4bcab;
   letter-spacing: var(--u);
 }
 #fade .nosig .hint::before {
@@ -1112,13 +1114,15 @@ html:not(.pixel-font) #hud {
   white-space: pre-line;
   max-width: calc(var(--g) * 6 * 44);
 }
-/* where the setting lives, per browser: smaller type */
+/* where the setting lives, per browser: one font-pixel step under the body (30 px
+   against 40 at 1280x960, still whole pixels per font pixel), a step dimmer */
 #boot.failed .hint {
-  color: #a39c8e;
-  font-size: calc(var(--gs) * 10);
-  line-height: calc(var(--gs) * 12);
-  text-shadow: var(--gs) 0 0 #000, calc(var(--gs) * -1) 0 0 #000, 0 var(--gs) 0 #000, 0 calc(var(--gs) * -1) 0 #000;
-  max-width: calc(var(--gs) * 6 * 60);
+  --gh: max(calc(var(--g) - 1px), var(--gs));
+  color: #c4bcab;
+  font-size: calc(var(--gh) * 10);
+  line-height: calc(var(--gh) * 12);
+  text-shadow: var(--gh) 0 0 #000, calc(var(--gh) * -1) 0 0 #000, 0 var(--gh) 0 #000, 0 calc(var(--gh) * -1) 0 #000;
+  max-width: calc(var(--gh) * 6 * 56);
 }
 @keyframes letter-jitter-px {
   0% { transform: none; opacity: 1; }

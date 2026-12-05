@@ -31,7 +31,7 @@
       "src": null,
       "placeholder": {
         "pattern": "bricks",
-        "size": 64,
+        "size": 128,
         "colors": [
           "#6a4434",
           "#2b2724"
@@ -69,7 +69,7 @@
         "pattern": "water",
         "size": 64,
         "colors": [
-          "#0b1216",
+          "#0f1826",
           "#4a6670"
         ]
       }

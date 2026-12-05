@@ -32,7 +32,8 @@ export function createPostUniforms() {
     uDesaturate: { value: 0 },
     uFade: { value: 0 },
     uFadeColor: { value: new THREE.Color(0, 0, 0) },
-    uScanlines: { value: 1 },
+    /** Scanline strength (round 7: 1 -> 1.18, faint but visible at 1280x960). */
+    uScanlines: { value: 1.18 },
     /** Extra VHS tape damage on top of uStrength: 0 = none, 1 = a badly chewed tape. */
     uTapeDamage: { value: 0 },
     /** CRT edge/corner darkening, 0..1 (scaled by uStrength). */

@@ -375,92 +375,120 @@ function checker(p: Painter, a: RGB, b: RGB): void {
   p.dirt(0.3);
 }
 
+/**
+ * Stretcher bond at real proportions: 16 courses of 5 bricks a tile (128 px: a brick is
+ * about 24 x 7 texels, 3.3:1 like a 215 x 65 mm brick). The mortar is pulled most of the
+ * way toward the brick's own value, so the courses read as courses without striping into
+ * moire against the dither; the colour lives in the bricks (each fired differently, a
+ * few spalled, one or two missing) and in one or two big stains per tile.
+ */
 function bricks(p: Painter, a: RGB, b: RGB): void {
-  const rows = 8;
+  const rows = 16;
   const bh = p.n / rows;
-  const perRow = 4;
+  const perRow = 5;
   const bw = p.n / perRow;
-  // mortar base
-  p.fill((x, y) => scale(b, 0.8 + p.fbm(x, y, 16, 2, 2) * 0.4));
+  // mortar: lime gone grey-brown with the brick dust in it, close to the brick in value
+  const mortar = mixc(b, scale(a, 0.82), 0.42);
+  p.fill((x, y) => scale(mortar, 0.86 + p.fbm(x, y, 16, 2, 2) * 0.28));
   for (let row = 0; row < rows; row++) {
-    const off = (row % 2 ? bw / 2 : 0) + Math.floor((p.r() - 0.5) * 3);
+    const off = (row % 2 ? bw / 2 : 0) + Math.floor((p.r() - 0.5) * 4);
     // jittered joints, uneven mortar (1-2 px)
     const joints: number[] = [];
-    for (let k = 0; k < perRow; k++) joints.push(Math.round(off + k * bw + (p.r() - 0.5) * 3));
+    for (let k = 0; k < perRow; k++) joints.push(Math.round(off + k * bw + (p.r() - 0.5) * 4));
     // now and then a half-brick (a closer) breaks the bond
-    if (p.r() < 0.4) {
+    if (p.r() < 0.3) {
       const k = Math.floor(p.r() * perRow);
       joints.splice(k + 1, 0, Math.round(off + (k + 0.5) * bw));
     }
     const nb = joints.length;
-    const mTop = p.r() < 0.3 ? 2 : 1;
+    const mTop = p.r() < 0.25 ? 2 : 1;
     for (let k = 0; k < nb; k++) {
       const x0 = joints[k] + 1;
       const x1 = (k + 1 < nb ? joints[k + 1] : joints[0] + p.n) - (p.r() < 0.3 ? 1 : 0);
-      // brick colour: every one fired differently. A few burnt near-black, a few
-      // orange, some leached pale, most dull; the hue drifts too.
+      // brick colour: every one fired differently, within a narrower band than before
+      // (a few burnt dark, a few orange, some leached pale, most dull; the hue drifts)
       const roll = p.r();
-      let col = scale(a, 0.75 + p.r() * 0.5); // value +-25 %
-      if (roll < 0.16) col = scale(col, 0.5 + p.r() * 0.15);
-      else if (roll > 0.86) col = [col[0] * 1.2, col[1] * 1.0, col[2] * 0.8];
-      else if (roll > 0.78) col = mixc(col, [0.42, 0.38, 0.34], 0.35);
-      const hue = (p.r() - 0.5) * 0.12;
+      let col = scale(a, 0.86 + p.r() * 0.28); // value +-14 %
+      if (roll < 0.08) col = scale(col, 0.84 + p.r() * 0.08);
+      else if (roll > 0.88) col = [col[0] * 1.15, col[1] * 1.0, col[2] * 0.85];
+      else if (roll > 0.8) col = mixc(col, [0.42, 0.38, 0.34], 0.3);
+      const hue = (p.r() - 0.5) * 0.1;
       col = [col[0] * (1 + hue), col[1], col[2] * (1 - hue)];
       const y0 = row * bh + mTop;
       const y1 = row * bh + bh - 1;
       // a few faces have spalled (frost blew the face off: rough, recessed, dark
       // with a crumbly lit lip) and one is missing outright (a black hole)
       const fate = p.r();
-      const missing = fate < 0.035;
-      const spalled = !missing && fate < 0.13;
+      const missing = fate < 0.008;
+      const spalled = !missing && fate < 0.08;
       const sx0 = x0 + Math.floor(p.r() * (x1 - x0) * 0.4);
       const sx1 = x1 - Math.floor(p.r() * (x1 - x0) * 0.35);
       for (let y = y0; y < y1; y++)
         for (let x = x0; x < x1; x++) {
-          let c = scale(col, 0.84 + p.fbm(x, y, 16, 2, 11) * 0.32);
-          if (y === y0) c = scale(c, 1.1); // lit top arris
-          if (y === y1 - 1) c = scale(c, 0.85);
+          let c = scale(col, 0.88 + p.fbm(x, y, 16, 2, 11) * 0.24);
+          if (y === y0) c = scale(c, 1.06); // lit top arris
+          if (y === y1 - 1) c = scale(c, 0.92);
           if (missing) {
-            c = scale(b, y === y1 - 1 ? 0.55 : 0.22 + p.r() * 0.08);
+            c = scale(b, y === y1 - 1 ? 0.6 : 0.3 + p.r() * 0.08);
           } else if (spalled && x >= sx0 && x < sx1) {
-            c = scale(mixc(col, [0.5, 0.36, 0.28], 0.4), 0.55 + p.r() * 0.3);
-            if (y === y0) c = scale(c, 0.6); // the shelf above casts into the pit
-            if (y === y1 - 1) c = scale(col, 1.05); // broken lip
+            c = scale(mixc(col, [0.5, 0.36, 0.28], 0.4), 0.74 + p.r() * 0.2);
+            if (y === y0) c = scale(c, 0.7); // the shelf above casts into the pit
+            if (y === y1 - 1) c = scale(col, 1.04); // broken lip
           }
           p.img.set(x, y, c);
         }
       // chipped arrises
       for (let c = 0; c < 2; c++) {
-        if (p.r() < 0.6) {
+        if (p.r() < 0.5) {
           const cx = x0 + Math.floor(p.r() * (x1 - x0));
-          p.img.set(cx, p.r() < 0.5 ? y0 : y1 - 1, scale(b, 0.7));
+          p.img.set(cx, p.r() < 0.5 ? y0 : y1 - 1, mortar);
         }
       }
     }
-    // shadow cast into the mortar bed under each course
-    for (let x = 0; x < p.n; x++) p.img.mul(x, row * bh + bh - 1, 0.7);
+    // a soft shadow in the mortar bed under each course
+    for (let x = 0; x < p.n; x++) p.img.mul(x, row * bh + bh - 1, 0.86);
   }
-  // mortar loss: joints raked out by damp, deep and black
+  // mortar loss: joints raked out by damp, darker (not black: that is what striped)
   p.img.each((x, y) => {
     const c = p.img.get(x, y);
-    const isMortar = Math.abs(c[0] - c[2]) < 0.06 && c[0] < b[0] * 1.25;
-    if (isMortar && p.fbm(x, y, 6, 2, 23) > 0.56) p.img.mul(x, y, 0.45);
+    const isMortar = Math.abs(c[0] - mortar[0]) < 0.05 && Math.abs(c[2] - mortar[2]) < 0.05;
+    if (isMortar && p.fbm(x, y, 6, 2, 23) > 0.58) p.img.mul(x, y, 0.72);
   });
   // soot: a smoke-blackened cloud drifting across the bond
   p.img.each((x, y) => {
     const v = p.fbm(x, y, 2, 3, 27);
-    if (v > 0.52) p.img.mul(x, y, 1 - Math.min(0.45, (v - 0.52) * 2.2), [0.95, 0.97, 1.02]);
+    if (v > 0.54) p.img.mul(x, y, 1 - Math.min(0.35, (v - 0.54) * 2), [0.95, 0.97, 1.02]);
   });
-  // salt bloom (efflorescence) and soot
+  // salt bloom (efflorescence)
   p.img.each((x, y) => {
     const e = p.fbm(x, y, 3, 3, 21);
-    if (e > 0.6 && p.r() < 0.7) p.img.mix(x, y, [0.55, 0.53, 0.5], smooth(0.6, 0.75, e) * 0.22);
+    if (e > 0.62 && p.r() < 0.7) p.img.mix(x, y, [0.5, 0.48, 0.45], smooth(0.62, 0.78, e) * 0.2);
   });
-  p.stains(0.3, 0.5, [0.8, 0.85, 0.9], 5);
-  p.streaks(3 + Math.floor(p.r() * 3), 0.4, [0.9, 0.95, 1]);
-  p.spots(3, 0.35, MOULD);
-  p.speckle(0.1);
-  p.dirt(0.35);
+  // one or two big stains per tile: a damp bloom with a dark tide line round it,
+  // so no two metres of wall repeat cleanly
+  const big = 1 + (p.r() < 0.6 ? 1 : 0);
+  for (let i = 0; i < big; i++) {
+    const cx = p.r() * p.n;
+    const cy = p.r() * p.n;
+    const rad = 20 + p.r() * 16;
+    const R = Math.ceil(rad * 1.4);
+    const salt = 300 + i;
+    const tint: RGB = i === 0 ? [0.86, 0.94, 0.9] : [1.0, 0.9, 0.78];
+    for (let dy = -R; dy <= R; dy++)
+      for (let dx = -R; dx <= R; dx++) {
+        const wob = 0.7 + 0.6 * p.vnoise((cx + dx) / p.n, (cy + dy) / p.n, 8, salt);
+        const dd = Math.hypot(dx, dy * 1.3) / (rad * wob);
+        if (dd >= 1.05) continue;
+        const inside = 1 - smooth(0.55, 1, dd);
+        const rim = dd > 0.9 ? 1 - Math.abs(dd - 0.97) / 0.08 : 0;
+        const f = 1 - 0.3 * inside - 0.22 * Math.max(0, rim);
+        p.img.mul(cx + dx, cy + dy, f, [lerp(1, tint[0], inside), lerp(1, tint[1], inside), lerp(1, tint[2], inside)]);
+      }
+  }
+  p.streaks(4 + Math.floor(p.r() * 3), 0.3, [0.9, 0.95, 1]);
+  p.spots(5, 0.3, MOULD);
+  p.speckle(0.08);
+  p.dirt(0.3);
 }
 
 function planks(p: Painter, a: RGB, b: RGB): void {
@@ -539,6 +567,7 @@ function solid(p: Painter, a: RGB): void {
   p.speckle(0.05);
 }
 
+
 function water(p: Painter, a: RGB, b: RGB): void {
   const n = p.n;
   // dark body: slow swells as two or three hand-painted CLUT levels
@@ -564,18 +593,18 @@ function water(p: Painter, a: RGB, b: RGB): void {
     const sh = p.fbm(x, y * 2, 3, 3, 66);
     if (sh > 0.6) p.img.mix(x, y, b, smooth(0.6, 0.75, sh) * 0.14);
   });
-  // a few short glints, each different
-  const glints = 5 + Math.floor(p.r() * 4);
+  // two or three glints, long and flat (a ripple's crest catching light, never a
+  // speck: specks read as snow), each different
+  const glints = 2 + Math.floor(p.r() * 2);
   for (let i = 0; i < glints; i++) {
     let x = p.r() * n;
-    let y = p.r() * n;
-    const len = 2 + Math.floor(p.r() * 4);
-    const strength = 0.45 + p.r() * 0.4;
+    const y = p.r() * n;
+    const len = 6 + Math.floor(p.r() * 5);
+    const strength = 0.35 + p.r() * 0.3;
     for (let k = 0; k < len; k++) {
       const mid = 1 - Math.abs(k / Math.max(1, len - 1) - 0.5) * 1.4;
-      if (p.r() < 0.85) p.img.mix(x, y, b, clamp01(strength * mid));
+      if (p.r() < 0.9) p.img.mix(x, y, b, clamp01(strength * mid));
       x += 1;
-      if (p.r() < 0.25) y += p.r() < 0.5 ? -1 : 1;
     }
   }
   // oily scum

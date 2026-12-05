@@ -52,6 +52,10 @@ interface Piece {
   fill?: number;
   /** Added to the box's UVs (in repeats): lines a texture's rows up with the floor. */
   uvShift?: [number, number];
+  /** Rising-damp soot over the bottom 0.8 m of a wall: 0 = the shared damp only. */
+  soot?: number;
+  /** Per-wall colour drift (value and warmth from a hash of the position), 0..1. */
+  vary?: number;
 }
 
 const _c = new THREE.Color();
@@ -124,8 +128,8 @@ const EMITTERS: Emitter[] = [
   { p: [-3.59, 0.95, -2.52], radius: 1.6, col: [0.55, 0.26, 0.075], wrap: 0.35, pow: 1.4 },
   // the TV's static: a cold wash in front of the screen, over the cabinet, chair and boards
   { p: [3.93, 0.86, -3.12], radius: 4.4, col: [0.45, 0.65, 0.9], wrap: 0.4, dir: [-0.14, 0, 0.99], pow: 1.3 },
-  // street light leaking under the locked door: a low cold fan on the floor
-  { p: [4.75, 0.02, 1.5], radius: 1.0, col: [0.3, 0.5, 0.62], wrap: 0, pow: 2 },
+  // sodium street light leaking under the locked door: a low warm fan on the floor
+  { p: [4.75, 0.02, 1.5], radius: 1.0, col: [0.62, 0.4, 0.17], wrap: 0, pow: 2 },
   // the bulb's shade is open at the top: warm up-light on the ceiling and beams round it
   { p: [0.3, 2.62, -0.45], radius: 2.0, col: [1.4, 0.8, 0.32], wrap: 0, dir: [0, 1, 0], pow: 1.6 },
   // the screen's spill straight down over the cabinet it stands on
@@ -142,6 +146,8 @@ const _pl = new THREE.Vector3();
  * bounce, so unlit brick sits at about 8-10 % luma with its courses still readable.
  */
 const BRICK_FILL = 28;
+/** Metres per repeat of tex.bricks (16 courses of ~9 cm). */
+const BRICK_REPEAT = 1.5;
 
 function bakedLight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3, fill = 1): THREE.Vector3 {
   // faint cold bounce everywhere, more toward the ceiling and on the window's side
@@ -217,10 +223,23 @@ export default class TestRoom extends BaseScene {
   private reflMat!: THREE.MeshLambertMaterial;
   /** The window's ripple slivers on the water: three sets drifting against each other. */
   private refls: THREE.Mesh[] = [];
-  private readonly reflBase = 0.36;
+  private readonly reflBase = 0.3;
   private bulbRefl!: THREE.Mesh;
   private bulbReflMat!: THREE.MeshLambertMaterial;
+  /** The barred window's mirror image in the basin: eight pane quads, re-projected every frame. */
+  private winRefls: THREE.Mesh[] = [];
+  private winReflMat!: THREE.MeshLambertMaterial;
+  private readonly winReflBase = 0.26;
   private bulbPoolMat!: THREE.MeshLambertMaterial;
+  private doorFanMat!: THREE.MeshLambertMaterial;
+  private doorLeakMat!: THREE.MeshLambertMaterial;
+  private doorGlassMat!: THREE.MeshLambertMaterial;
+  private readonly doorFan = 0.3;
+  private readonly doorLeak = 0.75;
+  private readonly doorGlass = 0.5;
+  /** Now and then something stands outside the locked door: when it last did, and next will. */
+  private doorShadowAt = -10;
+  private doorShadowNext = 25;
   private readonly bulbPool = 0.85;
   private readonly tubeGlow = 0.5;
   private readonly candleGlow = 0.4;
@@ -337,7 +356,7 @@ export default class TestRoom extends BaseScene {
     // the kerb. Deep, black and opaque: the darkest surface in the room. Water has
     // almost no diffuse colour; all it gives back is the window's reflection and the
     // drip's rings (buildGlows), so its own material stays near black and unlit-looking.
-    this.ownMat(createPS1Material({ map: this.waterTex, color: '#8aa2aa', vertexColors: true }), 'water');
+    this.ownMat(createPS1Material({ map: this.waterTex, color: '#90a2c4', vertexColors: true }), 'water');
     this.piece({ size: [3, 0.05, 3], pos: [-3.5, 0, 2.5], tex: 'water', surface: 'water', cell: 0.5, grime: 0.3 });
     // basin kerb: low, chipped, walkable
     this.piece({ size: [3.2, 0.08, 0.12], pos: [-3.5, 0, 0.94], tex: 'tex.concrete', tint: '#8c8a82', surface: 'concrete' });
@@ -348,9 +367,11 @@ export default class TestRoom extends BaseScene {
     for (const z of [-2.2, 1.8]) this.piece({ size: [10, 0.28, 0.35], pos: [0, H - 0.28, z], tex: 'tex.concrete', collide: false, tint: '#9a968c' });
 
     // ----- walls -----
-    // real brick: ~9 cm courses (0.75 m per 8-course repeat)
-    const brick = (size: V3, pos: V3, cell = 1.25, tint: THREE.ColorRepresentation = '#ffffff') =>
-      this.piece({ size, pos, tex: 'tex.bricks', texScale: 0.75, cell, tint, fill: BRICK_FILL });
+    // real brick: ~9 cm courses (1.5 m per 16-course repeat). Every wall drifts a little
+    // in value and warmth so the tile does not repeat wall to wall, and the bottom 0.8 m
+    // is blackened by rising damp and soot (half-metre cells: the gradient needs vertices)
+    const brick = (size: V3, pos: V3, _cell = 0.5, tint: THREE.ColorRepresentation = '#ffffff') =>
+      this.piece({ size, pos, tex: 'tex.bricks', texScale: BRICK_REPEAT, cell: 0.5, tint, fill: BRICK_FILL, soot: 0.5, vary: 1, uvShift: [hash3(Math.round(pos[0] * 10), Math.round(pos[2] * 10), 77), 0] });
     // east: dirty off-white and sick-green tiles to shoulder height (the affine
     // warping test), a bullnose capping row, nicotine plaster above. The flood
     // left a tide line: below it the tiles are stained dark and green.
@@ -391,22 +412,36 @@ export default class TestRoom extends BaseScene {
 
   private buildAlcove(): void {
     // alcove walls (1.5 deep) and its low steel ceiling: no standing up inside
-    this.piece({ size: [1.5, 3, 0.2], pos: [-5.75, 0, -1.2], tex: 'tex.bricks', texScale: 0.75, cell: 0.75, tint: '#9a8f86' });
-    this.piece({ size: [1.5, 3, 0.2], pos: [-5.75, 0, 0.2], tex: 'tex.bricks', texScale: 0.75, cell: 0.75, tint: '#9a8f86' });
-    this.piece({ size: [0.2, 3, 1.6], pos: [-6.6, 0, -0.5], tex: 'tex.bricks', texScale: 0.75, cell: 0.75, tint: '#9a8f86' });
+    this.piece({ size: [1.5, 3, 0.2], pos: [-5.75, 0, -1.2], tex: 'tex.bricks', texScale: BRICK_REPEAT, cell: 0.5, tint: '#9a8f86', soot: 0.5, vary: 1 });
+    this.piece({ size: [1.5, 3, 0.2], pos: [-5.75, 0, 0.2], tex: 'tex.bricks', texScale: BRICK_REPEAT, cell: 0.5, tint: '#9a8f86', soot: 0.5, vary: 1 });
+    this.piece({ size: [0.2, 3, 1.6], pos: [-6.6, 0, -0.5], tex: 'tex.bricks', texScale: BRICK_REPEAT, cell: 0.5, tint: '#9a8f86', soot: 0.5, vary: 1 });
     this.piece({ size: [1.5, 0.15, 1.2], pos: [-5.75, 1.3, -0.5], tex: 'tex.rust', tint: '#8a8a8a' });
 
     // ventilation duct along the west wall; its underside at 1.2 m blocks the
     // alcove opening (crouch to pass). Turns up into the ceiling at the south end.
     // old galvanised steel gone to rust: it lintels the alcove, so it must sit
     // back in value against the brick, not read as a grey slab
-    const duct = '#8c8276';
-    this.piece({ size: [0.42, 0.55, 4.6], pos: [-4.99, 1.2, -1.3], tex: 'tex.rust', tint: duct, texScale: 0.9 });
+    const duct = '#a29888';
+    // (a little more of the cold bounce than plain metal: unlit it read as a black slab)
+    this.piece({ size: [0.42, 0.55, 4.6], pos: [-4.99, 1.2, -1.3], tex: 'tex.rust', tint: duct, texScale: 0.9, fill: 30 });
     this.piece({ size: [0.42, 1.25, 0.55], pos: [-4.99, 1.75, 1.275], tex: 'tex.rust', tint: duct, texScale: 0.9, collide: false });
     this.piece({ size: [0.42, 0.55, 0.55], pos: [-4.99, 1.2, 1.275], tex: 'tex.rust', tint: duct, texScale: 0.9 });
     // seams / flanges
     for (const z of [-3.3, -2.1, -1.15, 0.15, 1.0]) this.piece({ size: [0.46, 0.6, 0.05], pos: [-4.99, 1.175, z], tex: 'tex.rust', tint: '#8c7d70', collide: false });
     this.piece({ size: [0.46, 0.05, 0.6], pos: [-4.99, 2.2, 1.275], tex: 'tex.rust', tint: '#8c7d70', collide: false });
+    // its face broken up: a standing seam along the middle, an angle-iron lip along the
+    // bottom that catches the candle from below, riveted hangers, a cold-water pipe
+    // clipped along the top and a pale inspection plate, so the lintel over the alcove
+    // reads as an old duct and not a featureless band
+    this.piece({ size: [0.03, 0.025, 4.6], pos: [-4.765, 1.46, -1.3], tex: 'tex.metal', tint: '#c4baa6', collide: false, grime: 0.4, fill: 40 });
+    this.piece({ size: [0.05, 0.035, 4.6], pos: [-4.77, 1.2, -1.3], tex: 'tex.metal', tint: '#d8b890', collide: false, grime: 0.3, fill: 40 });
+    for (const z of [-2.7, -1.6, -0.5, 0.6]) {
+      this.box([0.02, 0.62, 0.035], [-4.77, 1.47, z], 'tex.metal', '#4a4640'); // hanger strap
+      for (const ry of [1.27, 1.62]) this.box([0.012, 0.018, 0.018], [-4.758, ry, z], 'tex.metal', '#b0a690'); // rivets
+    }
+    this.cylinder([-4.74, 1.68, -1.3], 0.03, 4.6, '#8a9094', 'tex.metal', Math.PI / 2);
+    for (const z of [-3.1, -1.9, -0.7, 0.4]) this.box([0.05, 0.07, 0.025], [-4.74, 1.68, z], 'tex.metal', '#3a3936'); // pipe clips
+    this.box([0.006, 0.12, 0.2], [-4.767, 1.32, -0.95], 'tex.plaster', '#b8b09a'); // inspection plate
     // grille on the duct face, rust weeping from it
     this.piece({ size: [0.03, 0.3, 0.5], pos: [-4.765, 1.32, -2.7], tex: 'tex.rust', tint: '#444', collide: false });
 
@@ -555,8 +590,8 @@ export default class TestRoom extends BaseScene {
     this.piece({ size: [0.06, 2.16, 0.1], pos: [4.97, 0, 2.0], tex: 'tex.wood', tint: '#4a4036', collide: false });
     this.piece({ size: [0.06, 0.1, 1.1], pos: [4.97, 2.06, 1.5], tex: 'tex.wood', tint: '#4a4036', collide: false });
     this.box([0.05, 0.18, 0.12], [4.975, 1.25, 2.3], 'tex.metal', '#2d2f2c'); // dead intercom
-    // a sliver of cold light leaking under the door
-    const gap = this.glow(new THREE.BoxGeometry(0.42, 0.004, 0.86), '#9ab8c4', 0.5, 0.42);
+    // a sliver of sodium light leaking under the door
+    const gap = this.glow(new THREE.BoxGeometry(0.3, 0.004, 0.86), '#c89048', 0.6, 0.4);
     gap.position.set(4.78, 0.004, 1.5);
     gap.updateMatrix();
 
@@ -825,22 +860,48 @@ export default class TestRoom extends BaseScene {
       { w: 0.9, h: 1.0, pos: [this.figurePos.x - 0.03, 0.006, this.figurePos.z + 0.55], rx: F },
     ]).renderOrder = 2;
 
-    // a fan of cold light under the locked door
-    const doorMat = this.ownMat(createGlowMaterial('#86aab8', 0.32, false));
-    this.decals(doorMat, [{ w: 1.3, h: 0.9, pos: [4.6, 0.006, 1.5], rx: F, rz: Math.PI / 2 }]).renderOrder = 2;
-
-    // the locked door: street light leaks round its edges and through the wired
-    // glass, so it reads as a dark slab outlined in cold light, not a lit panel
-    const leakMat = this.ownMat(createGlowMaterial('#7fa2b0', 0.55, false, 'flat'));
-    this.decals(leakMat, [
-      { w: 0.03, h: 2.0, pos: [4.933, 1.02, 1.065], rx: 0, ry: -Math.PI / 2 }, // hinge side
-      { w: 0.86, h: 0.025, pos: [4.933, 2.035, 1.5], rx: 0, ry: -Math.PI / 2 }, // head
-    ]).renderOrder = 2;
-    // the wired glass: a dim, flat grey-blue from the street (the wires stay dark over it)
-    const glass = this.glow(new THREE.PlaneGeometry(0.3, 0.36), '#3c5660', 0.08);
+    // the locked door: a sodium street lamp somewhere out there. Its light leaks round
+    // all four edges of the door, brightest along the floor and fading up the jambs,
+    // spills across the floor in a low warm fan, and lights the wired glass from behind
+    const F2 = -Math.PI / 2;
+    this.doorFanMat = this.ownMat(createGlowMaterial('#c89048', this.doorFan, false));
+    this.decals(this.doorFanMat, [{ w: 1.2, h: 0.75, pos: [4.62, 0.006, 1.5], rx: F2, rz: Math.PI / 2 }]).renderOrder = 2;
+    this.doorLeakMat = this.ownMat(createGlowMaterial('#c89048', this.doorLeak, false, 'flat'));
+    const leak: Decal[] = [
+      // the floor: the widest, brightest gap
+      { w: 0.9, h: 0.022, pos: [4.932, 0.012, 1.5], rx: 0, ry: -Math.PI / 2, c: 1 },
+    ];
+    // the head: a thin, dim, broken line, brighter toward the hinge where the door has dropped
+    for (let k = 0, z = 1.08; z < 1.92; k++) {
+      const e = Math.min(1.92, z + 0.12 + 0.2 * hash3(k, 5, 53));
+      if (hash3(k, 5, 57) > 0.3) leak.push({ w: e - z, h: 0.01, pos: [4.932, 2.04, (z + e) / 2], rx: 0, ry: -Math.PI / 2, c: 0.08 + 0.18 * (1.92 - z) / 0.84 });
+      z = e + 0.03;
+    }
+    // the jambs: brightest at the bottom, fading toward the head, broken where the door
+    // has warped against the frame
+    for (const [jz, salt] of [[1.062, 1], [1.938, 2]] as const) {
+      let y = 0.02;
+      for (let k = 0; y < 2.02; k++) {
+        const seg = 0.2 + 0.25 * hash3(k, salt, 41);
+        const e = Math.min(2.03, y + seg);
+        if (hash3(k, salt, 43) > 0.15) {
+          const fade = 1 - (y + e) / 2 / 2.1;
+          leak.push({ w: 0.009 + 0.006 * hash3(k, salt, 47), h: e - y, pos: [4.932, (y + e) / 2, jz], rx: 0, ry: -Math.PI / 2, c: (0.12 + 0.6 * fade * fade) * (0.6 + 0.4 * hash3(k, salt, 49)) });
+        }
+        y = e + 0.02;
+      }
+    }
+    this.decals(this.doorLeakMat, leak).renderOrder = 2;
+    // the wired glass, lit from behind by the same lamp (the wires stay dark over it)
+    this.doorGlassMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#c89048' }));
+    this.doorGlassMat.emissiveMap = this.wiredGlassTexture();
+    this.doorGlassMat.emissiveIntensity = this.doorGlass;
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.36), this.doorGlassMat);
+    glass.matrixAutoUpdate = false;
     glass.position.set(4.931, 1.64, 1.5);
     glass.rotation.y = -Math.PI / 2;
     glass.updateMatrix();
+    this.scene.add(glass);
 
     // the barred window, reflected in the black water: four streaks between the bars,
     // broken into ripple slivers that narrow away from the wall. Odd and even slivers
@@ -856,12 +917,12 @@ export default class TestRoom extends BaseScene {
         const h = hash3(k, ci, 3);
         const step = 0.08 + 0.06 * hash3(k, ci, 5);
         z -= step;
-        if (hash3(k, ci, 7) < 0.2) continue; // a gap in the column
+        if (hash3(k, ci, 7) < 0.68) continue; // mostly gaps: a few ripple glints, not snow
         const far = (3.93 - z) / 1.93; // 0 at the wall, 1 where the column dies out
-        const w = (0.24 - 0.13 * far) * (0.55 + 0.6 * h);
+        const w = (0.36 - 0.18 * far) * (0.6 + 0.6 * h);
         const jog = (hash3(k, ci, 9) - 0.5) * (0.05 + 0.08 * far);
         const c = Math.pow(1 - far, 1.2) * (0.5 + 0.5 * hash3(k, ci, 11));
-        sets[k % 3].push({ w, h: 0.026 + 0.02 * hash3(k, ci, 13), pos: [-3.8 + dx + jog, 0.056, z], rx: F, c });
+        sets[k % 3].push({ w, h: 0.035 + 0.012 * hash3(k, ci, 13), pos: [-3.8 + dx + jog, 0.056, z], rx: F, c: c * 0.8 });
       }
     }
     this.refls = sets.map((q) => {
@@ -872,36 +933,99 @@ export default class TestRoom extends BaseScene {
 
     // the bulb, reflected: a dim warm smear on the water where the bulb's mirror image
     // would be seen from Leah's eye (placed every frame, see update)
-    this.bulbReflMat = this.ownMat(createGlowMaterial('#ffb466', 0.15, false));
-    this.bulbRefl = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.16), this.bulbReflMat);
+    this.bulbReflMat = this.ownMat(createGlowMaterial('#ffb466', 0.15, false, 'streak'));
+    this.bulbRefl = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.5), this.bulbReflMat);
     this.bulbRefl.rotation.order = 'YXZ';
     this.bulbRefl.rotation.x = F;
     this.bulbRefl.renderOrder = 2;
     this.scene.add(this.bulbRefl);
 
-    // the wet line: a one-pixel lighter edge where the water laps the kerb and the
-    // walls (a meniscus catching the window), broken and uneven along its length
-    const wetMat = this.ownMat(createGlowMaterial('#7c9aa4', 0.24, false, 'flat'));
+    // the wet edge: not a line but ragged wet patches where the water laps the kerb and
+    // the walls (a meniscus catching the window): some thin, some a hand wide, some
+    // reaching out onto the kerb top, with long dry gaps between them
+    const wetMat = this.ownMat(createGlowMaterial('#7c9aa4', 0.2, false, 'radial'));
     const wet: Decal[] = [];
-    const edge = (x0: number, z0: number, x1: number, z1: number, salt: number) => {
+    const edge = (x0: number, z0: number, x1: number, z1: number, salt: number, inX: number, inZ: number) => {
       const len = Math.hypot(x1 - x0, z1 - z0);
       const ry = Math.atan2(x1 - x0, z1 - z0);
       let s = 0;
       for (let k = 0; s < len; k++) {
-        const seg = 0.3 + 0.6 * hash3(k, salt, 17);
+        const seg = 0.12 + 0.4 * hash3(k, salt, 17);
         const e = Math.min(len, s + seg);
-        if (hash3(k, salt, 19) > 0.06) {
+        if (hash3(k, salt, 19) > 0.42) {
           const m = (s + e) / 2 / len;
-          wet.push({ w: 0.014, h: e - s, pos: [x0 + (x1 - x0) * m, 0.057, z0 + (z1 - z0) * m], rx: F, ry, c: 0.45 + 0.4 * hash3(k, salt, 23) });
+          const wide = hash3(k, salt, 29);
+          const w = 0.03 + 0.12 * wide * wide;
+          const shift = (hash3(k, salt, 31) - 0.35) * w; // some lie on the water, some up on the kerb
+          wet.push({ w, h: (e - s) * 1.3, pos: [x0 + (x1 - x0) * m + inX * shift, 0.057, z0 + (z1 - z0) * m + inZ * shift], rx: F, ry, c: 0.35 + 0.65 * hash3(k, salt, 23) });
         }
-        s = e + 0.015;
+        s = e + 0.05 + 0.3 * hash3(k, salt, 37);
       }
     };
-    edge(-4.99, 1.006, -2.006, 1.006, 1); // the kerb across the front
-    edge(-2.006, 1.006, -2.006, 3.99, 2); // the kerb down the side
-    edge(-4.99, 3.99, -2.006, 3.99, 3); // the south wall
-    edge(-4.99, 1.006, -4.99, 3.99, 4); // the west wall
+    edge(-4.99, 1.006, -2.006, 1.006, 1, 0, 1); // the kerb across the front
+    edge(-2.006, 1.006, -2.006, 3.99, 2, -1, 0); // the kerb down the side
+    edge(-4.99, 3.99, -2.006, 3.99, 3, 0, -1); // the south wall
+    edge(-4.99, 1.006, -4.99, 3.99, 4, 1, 0); // the west wall
     this.decals(wetMat, wet).renderOrder = 2;
+
+    // the barred window, mirrored in the black water: the old trick, flipped quads hung
+    // from the foot of the wall under the window and stretched out toward the room by
+    // the ripples. One soft streak per pane, the bars left dark between them (the bottom
+    // panes nearest the wall, the transom bar, then the top panes), each pane its own
+    // brightness; odd and even columns wobble against each other (update)
+    const level = [0.95, 0.62, 0.82, 0.5, 0.74, 1.0, 0.28, 0.86]; // paneTexture's, bottom row first
+    const pw = 1.14 / 4;
+    const cols: Decal[][] = [[], []];
+    for (let px = 0; px < 4; px++) {
+      // the pane faces into the room (rotated half a turn): texture column 0 is the east end
+      const x = -3.8 + 0.57 - (px + 0.5) * pw;
+      let z = 3.97;
+      for (let py = 0; py < 2; py++) {
+        const len = py === 0 ? 0.5 : 0.75; // the farther rows stretch longer
+        const c = level[py * 4 + px] * (py === 0 && px === 3 ? 0.6 : 1) * (py === 0 ? 1 : 0.7);
+        cols[px % 2].push({ w: pw * (0.82 - 0.1 * py), h: len, pos: [x, 0.057, z - len / 2], rx: F, c });
+        z -= len + 0.06;
+      }
+    }
+    this.winReflMat = this.ownMat(createGlowMaterial('#78a4b0', this.winReflBase, false, 'streak'));
+    this.winRefls = cols.map((q) => {
+      const m = this.decals(this.winReflMat, q);
+      m.renderOrder = 2;
+      return m;
+    });
+  }
+
+  /**
+   * The locked door's wired glass, lit from behind: 16x20, the lamp's light strongest low
+   * and to one side and falling off across the pane, a diamond mesh of wire over it,
+   * grime thick in the corners and a crack across one corner.
+   */
+  private wiredGlassTexture(): THREE.DataTexture {
+    const W = 16;
+    const H = 20;
+    const d = new Uint8Array(W * H * 4);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        // rows run bottom-up; the lamp is low and toward the hinge side
+        let v = 0.2 + 0.8 * Math.max(0, 1 - Math.hypot((x - 3) / 13, (y - 2) / 17));
+        v *= 0.85 + 0.25 * hash3(x, y, 71);
+        if ((x + y) % 6 === 0 || (x - y + 42) % 6 === 0) v *= 0.72; // the wire
+        const cx = Math.min(x, W - 1 - x);
+        const cy = Math.min(y, H - 1 - y);
+        if (cx + cy < 3) v *= 0.4 + 0.2 * (cx + cy); // grime packed into the corners
+        if (Math.abs(x - (W - 1 - (y - 12))) < 0.6 && y > 12) v = Math.min(1, v * 1.6); // a crack
+        const c = Math.round(255 * Math.min(1, v));
+        const i = (y * W + x) * 4;
+        d[i] = d[i + 1] = d[i + 2] = c;
+        d[i + 3] = 255;
+      }
+    const tex = new THREE.DataTexture(d, W, H, THREE.RGBAFormat);
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+    this.ownTextures.push(tex);
+    return tex;
   }
 
   /**
@@ -1358,8 +1482,10 @@ export default class TestRoom extends BaseScene {
     // long axis toward the eye (reflections stretch toward the viewer)
     this.bulbRefl.rotation.y = Math.atan2(_eye.x - x, _eye.z - z);
     this.bulbRefl.updateMatrix();
-    const near = off < 0.01 ? 1 : Math.max(0.3, 1 - off / 3);
-    this.bulbReflMat.opacity = 0.15 * near * (this.bulb.intensity / this.bulbPower) * (1 - 0.4 * car);
+    const near = off < 0.01 ? 1 : Math.max(0.1, 1 - off / 1.2);
+    this.bulbReflMat.opacity = 0.42 * near * (this.bulb.intensity / this.bulbPower) * (1 - 0.4 * car);
+    // stretched toward the eye by the ripples, longer the lower the angle; a slow breathing wobble
+    this.bulbRefl.scale.set(1 + 0.12 * Math.sin(this.t * 1.3), off < 0.01 ? 0.85 + 0.25 * Math.sin(this.t * 0.7 + 2) : 0.35, 1);
   }
 
   /** Is the figure's head inside the middle of the view (about 30 degrees either way) and not too far? */
@@ -1419,6 +1545,12 @@ export default class TestRoom extends BaseScene {
       m.updateMatrix();
     }
     this.placeBulbReflection(ctx, car);
+    this.winReflMat.opacity = this.winReflBase * (0.9 + 0.1 * Math.sin(t * 0.8)) * (1 + 0.8 * car);
+    for (let i = 0; i < this.winRefls.length; i++) {
+      const m = this.winRefls[i];
+      m.position.x = 0.022 * Math.sin(t * 0.9 + i * 2.4) + 0.008 * stir * Math.sin(t * 11 + i);
+      m.updateMatrix();
+    }
 
     // 3. tube: 100 Hz shimmer, a stutter every 5-14 s, a rarer longer brownout (12-26 s)
     let lv = 0.93 + 0.07 * Math.sin(t * 91) * Math.sin(t * 17);
@@ -1438,6 +1570,18 @@ export default class TestRoom extends BaseScene {
     this.tube.intensity = 9 * lv;
     this.tubeMat.emissiveIntensity = 0.15 + 0.85 * lv;
     this.tubeGlowMat.opacity = this.tubeGlow * lv;
+
+    // the door: every 25-50 s something passes outside, and the light under the door
+    // and through the glass dims for a couple of seconds (a slow dim, never a flash)
+    if (t >= this.doorShadowNext) {
+      this.doorShadowAt = t;
+      this.doorShadowNext = t + 25 + Math.random() * 25;
+    }
+    const ds = (t - this.doorShadowAt) / 2.2;
+    const shade = ds >= 0 && ds < 1 ? Math.sin(ds * Math.PI) * (calm ? 0.35 : 0.65) : 0;
+    this.doorLeakMat.opacity = this.doorLeak * (1 - shade);
+    this.doorFanMat.opacity = this.doorFan * (1 - shade);
+    this.doorGlassMat.emissiveIntensity = this.doorGlass * (1 - 0.6 * shade);
 
     // 4. red lamp: slow emergency pulse; fuse-box LED blinks
     const pulse = 0.72 + 0.28 * Math.sin(t * 2.4);
@@ -1582,7 +1726,18 @@ export default class TestRoom extends BaseScene {
     const geo = mesh.geometry.toNonIndexed();
     mesh.geometry.dispose();
     geo.applyMatrix4(mesh.matrix);
-    this.bake(geo, o.tint ?? '#ffffff', o.grime ?? 1, 1, o.fill ?? 1);
+    let tint: THREE.ColorRepresentation = o.tint ?? '#ffffff';
+    if (o.vary) {
+      // this wall's own batch of brick and its own years of dirt
+      const h1 = hash3(Math.round(o.pos[0] * 10), Math.round(o.pos[1] * 10), Math.round(o.pos[2] * 10));
+      const h2 = hash3(Math.round(o.pos[2] * 10), Math.round(o.pos[0] * 10), 41);
+      const v = 1 + o.vary * (h1 - 0.5) * 0.22;
+      const w = o.vary * (h2 - 0.5) * 0.12;
+      tint = new THREE.Color(tint).multiplyScalar(v);
+      tint.r *= 1 + w;
+      tint.b *= 1 - w;
+    }
+    this.bake(geo, tint, o.grime ?? 1, 1, o.fill ?? 1, o.soot ?? 0);
     bt.geos.push(geo);
   }
 
@@ -1643,7 +1798,7 @@ export default class TestRoom extends BaseScene {
    * streaks, nicotine toward the ceiling, dark wet corners on the floor,
    * water stains on the ceiling. PS1 games baked this kind of thing too.
    */
-  private bake(geo: THREE.BufferGeometry, tint: THREE.ColorRepresentation, amount: number, light = 1, fill = 1): void {
+  private bake(geo: THREE.BufferGeometry, tint: THREE.ColorRepresentation, amount: number, light = 1, fill = 1, soot = 0): void {
     const pos = geo.getAttribute('position');
     const nrm = geo.getAttribute('normal');
     const n = pos.count;
@@ -1668,6 +1823,14 @@ export default class TestRoom extends BaseScene {
           f *= 1 - 0.5 * k;
           r *= 1 - 0.15 * k;
           g *= 1 - 0.04 * k;
+          // brick: soot and damp wicked up out of the floor, ragged along its top edge
+          if (soot > 0) {
+            const along = Math.abs(nx) > 0.5 ? z : x;
+            const top = 0.8 * (0.75 + 0.25 * vnoise(along * 1.7, 2, nx * 3 + nz * 7));
+            const ks = clamp01(1 - y / top);
+            f *= 1 - soot * ks * ks * (3 - 2 * ks);
+            r *= 1 - 0.08 * ks;
+          }
         }
         // streaks running down from the ceiling
         const along = Math.abs(nx) > 0.5 ? z : x;
