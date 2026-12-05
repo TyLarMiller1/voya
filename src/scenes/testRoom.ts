@@ -1053,6 +1053,9 @@ export default class TestRoom extends BaseScene {
   }
 
   /** Scene sound: hum wobble, rain detail, a far siren, the drip, static that rises near the figure. */
+  /** Captions are in the compact low band (Leah within ~2 m of the figure). */
+  private captionLow = false;
+
   private updateAudio(ctx: GameContext, dripLanded: boolean, headTurnStarted: boolean): void {
     const t = this.t;
     const audio = ctx.audio;
@@ -1160,6 +1163,12 @@ export default class TestRoom extends BaseScene {
     this.tvStatic?.setVolume(0.05 * quiet, 0.2);
     // its screen lights its wearer only once Leah is close (the far image stays a cut-out)
     setFigureGlow(smoothstep(3.2, 1.5, d));
+    // up close the chest screen fills the lower frame: captions drop to the compact low band
+    const low = this.captionLow ? d < 2.8 : d < 2.2;
+    if (low !== this.captionLow) {
+      this.captionLow = low;
+      ctx.hud.setCaptionLow(low);
+    }
     const snow = 0.12 * Math.pow(smoothstep(10, 1.2, d), 1.5) * (this.calm ? 0.6 : 1);
     if (Math.abs(snow - this.snow) > 0.0005 || (snow === 0) !== (this.snow === 0)) {
       this.snow = snow;
@@ -1340,6 +1349,8 @@ export default class TestRoom extends BaseScene {
     ctx.renderer.setStatic(STATIC_OWNER, 0);
     this.snow = 0;
     setFigureGlow(0);
+    if (this.captionLow) ctx.hud.setCaptionLow(false);
+    this.captionLow = false;
     if (this.calm) setStaticCalm(false);
     this.calm = false;
   }
