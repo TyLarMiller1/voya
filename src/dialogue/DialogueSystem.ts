@@ -92,6 +92,8 @@ interface Run {
   ringHeld: boolean;
   /** Remover of the "[Phone ringing]" caption, up for as long as it rings. */
   ringCaption: (() => void) | null;
+  /** Input device the ANSWER / REDIAL hint was labelled for (null: no hint up): a device change relabels it. */
+  hintDevice: 'kbm' | 'gamepad' | null;
   /** The open line's hiss under a connected call. */
   hiss: AudioHandle | null;
   /** This run disabled player input (sequence lockInput). */
@@ -121,6 +123,15 @@ export const DEFAULT_PICKUP = 0.5;
 const RING_LEAD = 0.03;
 /** Audio clock: ring bursts are scheduled up to this far ahead (longer than any frame the game expects). */
 const RING_LOOKAHEAD = 0.12;
+/**
+ * After a resume whose AudioContext has not started running yet (a pad press
+ * is not a gesture: resume() may wait), the ring is held like a cutscene holds
+ * it, so no burst queues on the suspended context and they never all sound at
+ * once when it runs. Past this much game time it rings on the game clock
+ * anyway (caption and hint, bursts not played while the context is stopped),
+ * so a call is never blocked by a context that waits for a gesture.
+ */
+export const RING_AUDIO_GRACE = 1.5;
 /** Seconds of ring-back before a called-back caller picks up. */
 export const DEFAULT_CALL_BACK = 2.4;
 /**
@@ -226,9 +237,16 @@ export class DialogueSystem implements System {
   private ctx!: GameContext;
   private gens: Record<DialogueChannel, number> = { main: 0, phone: 0 };
   private runs: Record<DialogueChannel, Run | null> = { main: null, phone: null };
+  /** Game time the AudioContext has existed without running while the game is not paused (see RING_AUDIO_GRACE). */
+  private audioStallT = 0;
 
   init(ctx: GameContext): void {
     this.ctx = ctx;
+    // SUBTITLES toggled: off takes every plate down at once (Game clears the HUD), on brings back
+    // what is still sounding: the line being spoken and a ringing call's "[Phone ringing]".
+    ctx.events.on('settings:changed', ({ key }) => {
+      if (key === 'subtitles') this.subtitlesChanged(!!ctx.settings?.get('subtitles'));
+    });
     // Voices found on disk at build time: register them in the manifest so
     // AssetManager loads them like any other asset (and a 404 stays impossible).
     const found = typeof __VOICE_FILES__ === 'undefined' ? {} : __VOICE_FILES__;
@@ -369,6 +387,7 @@ export class DialogueSystem implements System {
       dialT: 0,
       ringHeld: false,
       ringCaption: null,
+      hintDevice: null,
       hiss: null,
       locked: false,
       ducking: false,
@@ -394,7 +413,7 @@ export class DialogueSystem implements System {
       run.t = 0;
       if (ringing) {
         run.phase = 'ring';
-        if (!this.playerHeld()) this.ringOn(run);
+        if (!this.ringHolds()) this.ringOn(run);
         else run.ringHeld = true;
       } else {
         run.phase = 'next';
@@ -415,6 +434,27 @@ export class DialogueSystem implements System {
     const ctx = this.ctx;
     if (ctx.state !== undefined && ctx.state !== 'playing') return true;
     return !!ctx.cutscenes?.holdsPlayer;
+  }
+
+  /**
+   * True while the AudioContext exists but is not running although the game
+   * is not paused (a resume from a pad press waiting for a gesture), for at
+   * most RING_AUDIO_GRACE s of game time (audioStallT, stepped in update()).
+   */
+  private audioStalled(): boolean {
+    return this.audioStallT <= RING_AUDIO_GRACE && this.audioStopped();
+  }
+
+  /** The ring waits: the player is held (cutscene, not in play) or the audio clock has not started after a resume. */
+  private ringHolds(): boolean {
+    return this.playerHeld() || this.audioStalled();
+  }
+
+  /** True while an AudioContext exists that should run (game not paused) but does not. */
+  private audioStopped(): boolean {
+    const a = this.ctx.audio;
+    const ac = a?.ctx;
+    return !!ac && ac.state !== 'running' && !a.isPaused;
   }
 
   /**
@@ -445,7 +485,62 @@ export class DialogueSystem implements System {
     run.ringLast = false;
     const cap = this.ctx.data.subtitles?.captions?.[RING_SOUND];
     if (cap && !run.ringCaption) run.ringCaption = this.ctx.hud.showCaption(cap.text, 3600, { priority: cap.priority });
-    this.ctx.hud.setPhoneHint?.(this.answerKey());
+    this.showHint(run, 'answer');
+  }
+
+  /** Show the ANSWER / REDIAL hint with the Phone key of the device in use (remembered, so a device change relabels it). */
+  private showHint(run: Run, kind: 'answer' | 'callBack'): void {
+    run.hintDevice = this.ctx.input?.lastDevice ?? 'kbm';
+    if (kind === 'answer') this.ctx.hud.setPhoneHint?.(this.answerKey());
+    else this.ctx.hud.setPhoneHint?.(this.answerKey(), 'callBack');
+  }
+
+  /** Take the ANSWER / REDIAL hint down (only a phone call's run ever put it up). */
+  private hideHint(run: Run): void {
+    run.hintDevice = null;
+    this.ctx.hud.setPhoneHint?.(null);
+  }
+
+  /** The player switched between keyboard/mouse and pad while the hint is up: show the other device's key. */
+  private relabelHint(run: Run, kind: 'answer' | 'callBack'): void {
+    if (run.hintDevice === null) return;
+    const dev = this.ctx.input?.lastDevice ?? 'kbm';
+    if (dev !== run.hintDevice) this.showHint(run, kind);
+  }
+
+  /** SUBTITLES setting changed: drop the removers of plates Game took down, or re-show what still sounds. */
+  private subtitlesChanged(on: boolean): void {
+    const ctx = this.ctx;
+    for (let c = 0; c < DIALOGUE_CHANNELS.length; c++) {
+      const run = this.runs[DIALOGUE_CHANNELS[c]];
+      if (!run) continue;
+      if (!on) {
+        run.removeSub?.();
+        run.removeSub = null;
+        run.ringCaption?.();
+        run.ringCaption = null;
+        continue;
+      }
+      if (run.phase === 'ring' && !run.ringHeld) {
+        run.ringCaption?.(); // a no-op remover if the ring started while subtitles were off
+        run.ringCaption = null;
+        const cap = ctx.data.subtitles?.captions?.[RING_SOUND];
+        if (cap) run.ringCaption = ctx.hud.showCaption(cap.text, 3600, { priority: cap.priority });
+      }
+      if (run.phase === 'line' && run.line) {
+        run.removeSub?.(); // a no-op remover from while subtitles were off
+        run.removeSub = this.showLine(run.line, run.t + 1);
+      }
+    }
+  }
+
+  /** Put a line's subtitle (or a scripted sound line's caption) up for `secs`; returns its remover. */
+  private showLine(line: DialogueLine, secs: number): () => void {
+    const ctx = this.ctx;
+    if (line.type === 'sound') return ctx.hud.showCaption(line.text, secs, true);
+    const speakerId = line.speaker;
+    const speaker = speakerId ? (ctx.data.dialogue.speakers[speakerId]?.name ?? speakerId) : null;
+    return ctx.hud.showSubtitle(speaker, line.text, secs);
   }
 
   /** The ring stops (answered, missed, held, stopped): the bursts (scheduled ones too), its caption and the hint go. */
@@ -453,7 +548,7 @@ export class DialogueSystem implements System {
     this.stopBursts(run, fade);
     run.ringCaption?.();
     run.ringCaption = null;
-    this.ctx.hud.setPhoneHint?.(null);
+    if (run.spec) this.hideHint(run);
   }
 
   /** Stop every ring burst of the call, the scheduled ones too (a burst not started yet stays silent). */
@@ -505,7 +600,8 @@ export class DialogueSystem implements System {
       }
       const len = pattern[run.ringStep];
       // a burst whose step already passed (a long frame) is skipped, never stacked
-      if (run.ringStep % 2 === 0 && run.t + len > 0 && this.ctx.assets.has(RING_SOUND)) {
+      // (never onto a context that is not running: those bursts would all sound at once when it starts)
+      if (run.ringStep % 2 === 0 && run.t + len > 0 && this.ctx.assets.has(RING_SOUND) && !this.audioStopped()) {
         const vol = spec.volume * (earpiece ? RINGBACK_VOLUME : 1);
         const at = now !== null ? now + Math.max(0, run.t) : undefined;
         // drop bursts already over (keep the array at the one ringing + the one scheduled)
@@ -593,6 +689,7 @@ export class DialogueSystem implements System {
   }
 
   update(dt: number): void {
+    this.audioStallT = this.audioStopped() ? this.audioStallT + dt : 0;
     for (let c = 0; c < DIALOGUE_CHANNELS.length; c++) {
       const run = this.runs[DIALOGUE_CHANNELS[c]];
       if (!run) continue;
@@ -625,7 +722,7 @@ export class DialogueSystem implements System {
         return false;
       case 'ring': {
         // an incoming call rings until the player answers with Phone (F / Y); a cutscene holds it
-        if (this.playerHeld()) {
+        if (this.ringHolds()) {
           if (!run.ringHeld) {
             this.ringOff(run, 0.08);
             run.ringHeld = true;
@@ -633,6 +730,7 @@ export class DialogueSystem implements System {
           return false;
         }
         if (run.ringHeld) this.ringOn(run);
+        else this.relabelHint(run, 'answer');
         if (ctx.input?.wasPressed?.('phone')) {
           this.ringOff(run);
           this.connect(run, true);
@@ -644,15 +742,17 @@ export class DialogueSystem implements System {
           run.phase = 'missed';
           ctx.hud.showPhone(this.callerName(run.seq), 'missed');
           this.syncPanel(run);
-          ctx.hud.setPhoneHint?.(this.answerKey(), 'callBack');
+          this.showHint(run, 'callBack');
           const missed = run.seq.phoneCall?.onMissed;
           if (missed?.length) ctx.triggers?.run?.(missed);
         }
         return false;
       }
       case 'missed':
-        if (this.playerHeld() || !ctx.input?.wasPressed?.('phone')) return false;
-        ctx.hud.setPhoneHint?.(null);
+        if (this.playerHeld()) return false;
+        this.relabelHint(run, 'callBack');
+        if (!ctx.input?.wasPressed?.('phone')) return false;
+        this.hideHint(run);
         ctx.hud.showPhone(this.callerName(run.seq), 'dialing');
         run.phase = 'dialing';
         run.ringStep = -1;
@@ -772,10 +872,8 @@ export class DialogueSystem implements System {
     run.phase = 'line';
     run.t = secs;
     ctx.events.emit('dialogue:line', { id: line.id });
-    const speakerId = line.speaker;
-    const speaker = speakerId ? (ctx.data.dialogue.speakers[speakerId]?.name ?? speakerId) : null;
     // the subtitle is removed by endLine(); its own timer is only a safety net
-    run.removeSub = line.type === 'sound' ? ctx.hud.showCaption(line.text, secs + 1, true) : ctx.hud.showSubtitle(speaker, line.text, secs + 1);
+    run.removeSub = this.showLine(line, secs + 1);
   }
 
   /** Hold or release the speech duck for this run (owner = the channel's lock owner). */
@@ -804,7 +902,9 @@ export class DialogueSystem implements System {
     run.removeSub = null;
     run.voice?.stop(0.08);
     run.voice = null;
-    this.ringOff(run, 0.05);
+    // only a call touches the ring and its ANSWER / REDIAL hint: an examine ending on 'main' while
+    // the phone rings must leave the hint up (ENG r3 #1)
+    if (run.spec) this.ringOff(run, 0.05);
     run.hiss?.stop(0.25);
     run.hiss = null;
     if (this.runs[run.channel] === run) this.runs[run.channel] = null;

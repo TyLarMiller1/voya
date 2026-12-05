@@ -80,7 +80,8 @@ function validateData(): Plugin {
       report = checkData(data, sceneModuleFiles());
       // dialogue word for word: enforced once script.md is in the repository
       const script = readScript();
-      if (script) report.errors.push(...checkScript(data.dialogue, script.text));
+      const warnings = report.warnings;
+      if (script) report.errors.push(...checkScript(data.dialogue, script.text, (w) => warnings.push(w)));
       else report.warnings.push(`script.md not found (looked for ${SCRIPT_PATHS.join(', ')}): the word-for-word dialogue check is skipped`);
     } catch (e) {
       fail(`[data] could not read src/data: ${(e as Error).message}`);

@@ -283,4 +283,24 @@ describe('checkData', () => {
     expect(errors).toMatch(/cutscene zz_cam event at t=1: camera\.to "pos" equals its "lookAt"/);
     expect(errors).toMatch(/cutscene zz_frozen: "lockInput" is true but it has no "camera" event/);
   });
+
+  it('cutscene events: a "third" cut carries its fov; an optional "name" (stable export row id) is unique and well-formed', () => {
+    const d = fresh();
+    d.cutscenes.cutscenes.zz_named = {
+      lockInput: false,
+      skippable: true,
+      duration: 4,
+      events: [
+        { t: 0, do: 'camera', mode: 'third', from: { pos: [0, 1.5, 0], lookAt: [0, 1.5, -2] }, name: 'wide' },
+        { t: 1, do: 'emit', event: 'x', name: 'wide' },
+        { t: 2, do: 'emit', event: 'y', name: '0150_camera' },
+        { t: 3, do: 'emit', event: 'z', name: 'ok_name' },
+      ],
+    };
+    const errors = checkData(d, sceneModuleFiles()).errors.join('\n');
+    expect(errors).toMatch(/zz_named event at t=0: camera\.from needs "fov"/);
+    expect(errors).toMatch(/zz_named: two events are named "wide"/);
+    expect(errors).toMatch(/zz_named event at t=2: "name" must start with a letter/);
+    expect(errors).not.toMatch(/ok_name/);
+  });
 });

@@ -1450,7 +1450,8 @@ export default class TestRoom extends BaseScene {
     const cam = ctx.activeCamera;
     cam.getWorldPosition(_eye);
     cam.getWorldQuaternion(_q);
-    for (const h of this.halos) {
+    for (let i = 0; i < this.halos.length; i++) {
+      const h = this.halos[i];
       _to.subVectors(_eye, h.at);
       const d = _to.length();
       if (d < 1e-3) continue;
@@ -2082,7 +2083,8 @@ export default class TestRoom extends BaseScene {
     this.flameMat.emissiveIntensity = 0.9 + 0.3 * (gut - 0.86) * 5;
     this.candleHaloMat.opacity = 0.5 * (0.75 + 1.5 * (gut - 0.86));
     const sway = calm ? 0.0015 : 0.005;
-    for (const cd of this.candles) {
+    for (let c = 0; c < this.candles.length; c++) {
+      const cd = this.candles[c];
       const ph = cd.phase;
       const lx = sway * (Math.sin(t * 1.3 + ph) * 0.6 + Math.sin(t * 3.1 + ph * 2) * 0.3 + (calm ? 0 : Math.sin(t * 8.7 + ph) * 0.15));
       const lz = sway * (Math.sin(t * 1.1 + ph * 3) * 0.5 + (calm ? 0 : Math.sin(t * 5.3 + ph) * 0.25));
@@ -2094,7 +2096,7 @@ export default class TestRoom extends BaseScene {
       }
       cd.tip.set(cd.wick.x + lx * 2, cd.wick.y + 0.03 * stretch, cd.wick.z + lz * 2);
       // the light comes from the flame: its pools slide with it, magnified by the distance
-      for (const pm of cd.pools) pm.position.set(lx * 4, 0, lz * 4);
+      for (let k = 0; k < cd.pools.length; k++) cd.pools[k].position.set(lx * 4, 0, lz * 4);
     }
     const k = staticFlicker();
     this.tvGlowMat.opacity = this.tvGlow * (0.45 + 2.2 * (k - 0.82));

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkData, checkScript, normaliseScriptText, SCRIPT_PATHS, type GameData } from '../src/data/validate';
+import { checkData, checkScript, normaliseScriptText, parseScript, SCRIPT_PATHS, type GameData } from '../src/data/validate';
 import { readGameData, readScript, sceneModuleFiles } from '../vite.config';
 import { ObjectiveSystem } from '../src/objectives/ObjectiveSystem';
 import { SaveSystem } from '../src/save/SaveSystem';
@@ -214,24 +214,101 @@ describe('dialogue is word for word from script.md', () => {
     expect(checkScript(readGameData().dialogue, script.text)).toEqual([]);
   });
 
+  /** A two-scene script in script.md's format: headings, a **Location:** header, directions, wrapped paragraphs. */
+  const SCRIPT = [
+    '## Act 1 — The Routine',
+    '',
+    '### 1.2 — Okoye\'s Repair',
+    '',
+    '**Location:** The shop. Day. **Mode:** Gameplay.',
+    '',
+    '*Rain on the window.*',
+    '',
+    '**LEAH:** I’m *early* for',
+    '  being late… “Halcyon says.”',
+    '',
+    '**MR. OKOYE:** *(quietly)* Fix the suit. *(beat)* Then go home.',
+    '',
+    '*(If Leah pushed hard:)* **"PETA" (V.O.):** You’ve been asking a lot of questions.',
+    '',
+    '### 1.3 — Curfew Walk',
+    '',
+    '**LEAH:** Home before the sirens.',
+    '',
+    '## Fear design',
+    '',
+    '**LEAH:** Not a scene line.',
+  ].join('\n');
+  const dialogue = (t: string, opts: { speaker?: string; scene?: string; id?: string; type?: 'sound' } = {}): DialogueData => ({
+    version: 1,
+    speakers: { leah: { name: 'LEAH' }, okoye: { name: 'MR. OKOYE' }, peta: { name: '"PETA"' } },
+    sequences: {
+      seq: { scene: opts.scene ?? '1_2', lines: [{ id: opts.id ?? '1_2_010_leah', speaker: opts.speaker ?? 'leah', text: t, ...(opts.type ? { type: opts.type } : {}) }] },
+    },
+  });
+  const check = (d: DialogueData) => checkScript(d, SCRIPT);
+
+  it('parses script.md into scene / speaker / text (headers, directions and non-scene sections skipped)', () => {
+    const lines = parseScript(SCRIPT);
+    expect(lines.map((l) => [l.scene, l.speaker, l.text])).toEqual([
+      ['1_2', 'LEAH', "I'm early for being late... \"Halcyon says.\""],
+      ['1_2', 'MR. OKOYE', 'Fix the suit. Then go home.'],
+      ['1_2', 'PETA', "You've been asking a lot of questions."],
+      ['1_3', 'LEAH', 'Home before the sirens.'],
+    ]);
+    expect(lines[1].pieces).toEqual(['Fix the suit.', 'Then go home.']);
+    // the real script: P.1 to 2.7 all have spoken lines, every speaker is in capitals
+    if (script) {
+      const real = parseScript(script.text);
+      for (const s of ['p1', 'p2', '1_1', '1_2', '1_3', '1_4', '1_5', '1_6', '1_7', '1_8', '2_1', '2_2', '2_3', '2_4', '2_5', '2_6', '2_7'])
+        expect(real.some((l) => l.scene === s), s).toBe(true);
+      for (const l of real) expect(l.speaker).toMatch(/^[A-Z][A-Z .'-]*$/);
+    }
+  });
+
   it('normalises whitespace, *emphasis*, escapes and quote styles, but not wording', () => {
-    const text = '**LEAH:** I’m *early* for\n  being late… “Halcyon says.”';
-    const dialogue = (t: string, id = '1_2_010_leah'): DialogueData => ({
-      version: 1,
-      speakers: { leah: { name: 'LEAH' } },
-      sequences: { '1_2_talk': { scene: '1_2', lines: [{ id, speaker: 'leah', text: t }] } },
-    });
     expect(normaliseScriptText('I’m  *early*\n')).toBe("I'm early");
-    expect(checkScript(dialogue("I'm early for being late... \"Halcyon says.\""), text)).toEqual([]);
-    expect(checkScript(dialogue("I'm *early* for being late…"), text)).toEqual([]);
+    expect(check(dialogue("I'm early for being late... \"Halcyon says.\""))).toEqual([]);
+    expect(check(dialogue("I'm *early* for being late…"))[0]).toMatch(/only part of a script line/); // the whole line, not a part
     // a paraphrase fails, with the line named
-    const bad = checkScript(dialogue("I'm early for being late again"), text);
+    const bad = check(dialogue("I'm early for being late again"));
     expect(bad.length).toBe(1);
     expect(bad[0]).toMatch(/1_2_010_leah.*not word for word/);
-    // test_ sequences and sound captions are not script text
-    expect(checkScript({ ...dialogue('anything'), sequences: { test_x: dialogue('anything').sequences['1_2_talk'] } }, text)).toEqual([]);
-    const sound = dialogue('[Curfew sirens]');
-    sound.sequences['1_2_talk'].lines[0].type = 'sound';
-    expect(checkScript(sound, text)).toEqual([]);
+    // test_ sequences are not script text
+    const t = dialogue('anything');
+    expect(check({ ...t, sequences: { test_x: t.sequences.seq } })).toEqual([]);
+    // a sound line is a caption, not script text (checkData requires the brackets)
+    expect(check(dialogue('[Curfew sirens]', { type: 'sound' }))).toEqual([]);
+  });
+
+  it('a dialogue line is one whole script line of its scene and speaker: fragments, other speakers and other scenes fail (ENG r3 #3)', () => {
+    expect(check(dialogue("I'm early for being late")).join()).toMatch(/only part of a script line \(script\.md:9\)/);
+    expect(check(dialogue('Fix the suit. Then go home.')).join()).toMatch(/gives it to MR\. OKOYE.*not leah/);
+    expect(check(dialogue('Fix the suit. Then go home.', { speaker: 'okoye', id: '1_2_020_okoye' }))).toEqual([]);
+    // one whole piece between inline directions, or the line as written, is a whole line too
+    expect(check(dialogue('Then go home.', { speaker: 'okoye', id: '1_2_020_okoye' }))).toEqual([]);
+    expect(check(dialogue('(quietly) Fix the suit. (beat) Then go home.', { speaker: 'okoye', id: '1_2_020_okoye' }))).toEqual([]);
+    // the script's **"PETA" (V.O.):** is the speaker named "PETA"
+    expect(check(dialogue("You've been asking a lot of questions.", { speaker: 'peta', id: '1_2_030_peta' }))).toEqual([]);
+    expect(check(dialogue('Home before the sirens.')).join()).toMatch(/from scene 1_3 \(script\.md:18\), not 1_2/);
+    // a demo split of a script scene (1_3b) reads that scene's lines
+    expect(check(dialogue('Home before the sirens.', { scene: '1_3b', id: '1_3b_010_leah' }))).toEqual([]);
+    // a line in a section that is not a scene is not script dialogue
+    expect(check(dialogue('Not a scene line.')).join()).toMatch(/not word for word/);
+    expect(check(dialogue('Anything.', { scene: '2_1', id: '2_1_010_leah' })).join()).toMatch(/scene "2_1" has no dialogue in script\.md/);
+  });
+
+  it('warns about script lines no dialogue line uses, only in scenes that have dialogue', () => {
+    const warnings: string[] = [];
+    checkScript(dialogue('Fix the suit.', { speaker: 'okoye', id: '1_2_020_okoye' }), SCRIPT, (w) => warnings.push(w));
+    expect(warnings.length).toBe(3); // Leah's line, the second piece of Okoye's, Peta's; nothing from 1.3
+    expect(warnings.join('\n')).toMatch(/script\.md:12 \(scene 1_2, MR\. OKOYE\): no dialogue line uses "Then go home\."/);
+    expect(warnings.join('\n')).not.toMatch(/1_3/);
+  });
+
+  it('checkData: a "sound" line must be a bracketed sound description', () => {
+    const d = fresh();
+    d.dialogue.sequences.test_hello.lines[1].text = 'A low electrical hum';
+    expect(checkData(d, sceneModuleFiles()).errors.join('\n')).toMatch(/test_020_sound: a "sound" line is a bracketed sound description/);
   });
 });

@@ -1391,10 +1391,16 @@ export class AudioSystem implements System {
     return this.stepDipNow;
   }
 
+  /** Nearest threat distance, gathered by minThreat (Map.forEach with a bound callback: no iterator per frame). */
+  private nearThreat = Infinity;
+  private readonly minThreat = (d: number): void => {
+    if (d < this.nearThreat) this.nearThreat = d;
+  };
+
   private applyStepDip(): void {
-    let near = Infinity;
-    for (const d of this.threatDist.values()) if (d < near) near = d;
-    const db = stepDipDb(near);
+    this.nearThreat = Infinity;
+    this.threatDist.forEach(this.minThreat);
+    const db = stepDipDb(this.nearThreat);
     if (Math.abs(db - this.stepDipNow) < 0.1 && (db === 0) === (this.stepDipNow === 0)) return;
     this.stepDipNow = db;
     if (!this.ac) return;

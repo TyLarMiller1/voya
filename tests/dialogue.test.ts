@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_PICKUP, DEFAULT_RING_PATTERN, DUCK_GAP_HOLD, DialogueSystem, LINE_SOUND, PICKUP_SOUND, RING_SOUND } from '../src/dialogue/DialogueSystem';
+import { DEFAULT_PICKUP, DEFAULT_RING_PATTERN, DUCK_GAP_HOLD, DialogueSystem, LINE_SOUND, PICKUP_SOUND, RING_AUDIO_GRACE, RING_SOUND } from '../src/dialogue/DialogueSystem';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import { Flags } from '../src/core/Flags';
@@ -346,6 +346,103 @@ describe('DialogueSystem', () => {
     pressed.add('phone');
     run(1 / 60);
     expect(d.ringing).toBe(false);
+  });
+
+  it('a main-channel line ending (an examine) while the phone rings keeps the ANSWER hint; on MISSED the REDIAL hint too (ENG r3 #1)', async () => {
+    const { d, ctx, run } = setup(PHONE_SOUNDS);
+    const hint = ctx.hud.setPhoneHint as ReturnType<typeof vi.fn>;
+    void d.play('ringing');
+    await loaded();
+    run(0.1);
+    expect(hint).toHaveBeenLastCalledWith('');
+    void d.play('b'); // an examine on 'main'
+    run(1.5);
+    void d.play('b');
+    void d.play('a'); // preempted twice, then plays out
+    run(4);
+    expect(d.ringing).toBe(true);
+    expect(hint.mock.calls.some((c) => c[0] === null)).toBe(false);
+    d.stop('phone');
+    expect(hint).toHaveBeenLastCalledWith(null); // the call itself ending takes it down
+
+    const m = setup(PHONE_SOUNDS);
+    void m.d.play('ringsOut');
+    await loaded();
+    m.run(DEFAULT_RING_PATTERN.reduce((a, b) => a + b, 0) * 2 + 0.2);
+    expect(m.d.missed).toBe(true);
+    void m.d.play('b');
+    m.run(1.5);
+    expect(m.ctx.hud.setPhoneHint).toHaveBeenLastCalledWith('', 'callBack');
+  });
+
+  it('relabels the ANSWER / REDIAL hint when the player switches to the pad mid-ring', async () => {
+    const { d, ctx, run } = setup(PHONE_SOUNDS);
+    const input = ctx.input as unknown as { lastDevice: string };
+    input.lastDevice = 'kbm';
+    (ctx as unknown as { settings: unknown }).settings = { binding: () => 'KeyF', padButton: () => 3 };
+    (ctx.data as unknown as { ui: unknown }).ui = { controls: { buttons: { '3': 'Y' } } };
+    const hint = ctx.hud.setPhoneHint as ReturnType<typeof vi.fn>;
+    void d.play('ringing');
+    await loaded();
+    run(0.1);
+    const kbm = hint.mock.calls.at(-1)![0];
+    input.lastDevice = 'gamepad';
+    run(1 / 60);
+    const pad = hint.mock.calls.at(-1)![0];
+    expect(pad).not.toBe(kbm);
+    const n = hint.mock.calls.length;
+    run(1);
+    expect(hint.mock.calls.length).toBe(n); // relabelled once, not every frame
+  });
+
+  it('SUBTITLES off then on: the ringing call caption and the line being spoken come back (ENG r3 #6)', async () => {
+    const { d, ctx, events, shown, removed, run } = setup(PHONE_SOUNDS);
+    let subs = true;
+    (ctx as unknown as { settings: unknown }).settings = { get: () => subs, binding: () => 'KeyF', padButton: () => 3 };
+    (ctx.data as unknown as { ui: unknown }).ui = { controls: { buttons: { '3': 'Y' } } };
+    void d.play('ringing');
+    void d.play('a');
+    await loaded();
+    run(0.1);
+    subs = false;
+    events.emit('settings:changed', { key: 'subtitles' });
+    expect(removed).toEqual(expect.arrayContaining(['[Phone ringing]', 'One two three.']));
+    subs = true;
+    events.emit('settings:changed', { key: 'subtitles' });
+    expect(shown.filter((s) => s === '[Phone ringing]').length).toBe(2);
+    expect(shown.filter((s) => s === 'One two three.').length).toBe(2);
+  });
+
+  it('after a resume whose AudioContext is not running yet, the ring is held (no bursts queued on it), then rings on the game clock past the grace (ENG r3 #9)', async () => {
+    const { d, ctx, played, shown } = setup(PHONE_SOUNDS);
+    const ac = { currentTime: 5, state: 'suspended' };
+    (ctx.audio as unknown as { ctx: typeof ac }).ctx = ac;
+    (ctx.audio as unknown as { isPaused: boolean }).isPaused = false;
+    (ctx as unknown as { state: string }).state = 'playing';
+    void d.play('ringing');
+    await loaded();
+    for (let k = 0; k < 30; k++) d.update(1 / 60);
+    expect(d.ringing).toBe(true);
+    expect(played.filter((p) => p.id === RING_SOUND).length).toBe(0);
+    expect(shown).not.toContain('[Phone ringing]'); // held like a cutscene holds it
+    // the context starts: the ring starts on the audio clock
+    ac.state = 'running';
+    for (let k = 0; k < 10; k++) {
+      ac.currentTime += 1 / 60;
+      d.update(1 / 60);
+    }
+    expect(played.filter((p) => p.id === RING_SOUND).length).toBe(1);
+    expect(played.find((p) => p.id === RING_SOUND)!.at).toBeGreaterThan(5);
+
+    // a context that never starts (no gesture comes): past the grace it rings silently, captioned
+    const s = setup(PHONE_SOUNDS);
+    (s.ctx.audio as unknown as { ctx: unknown }).ctx = { currentTime: 0, state: 'suspended' };
+    (s.ctx.audio as unknown as { isPaused: boolean }).isPaused = false;
+    void s.d.play('ringing');
+    await loaded();
+    s.run(RING_AUDIO_GRACE + 0.5);
+    expect(s.shown).toContain('[Phone ringing]');
+    expect(s.played.filter((p) => p.id === RING_SOUND).length).toBe(0);
   });
 
   it('holds the speech duck through a short pause between two lines, lets it go before a long one', () => {

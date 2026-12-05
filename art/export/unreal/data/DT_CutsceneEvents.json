@@ -1,6 +1,6 @@
 [
   {
-    "Name": "test_corridor_000",
+    "Name": "test_corridor_0000_emit",
     "Cutscene": "test_corridor",
     "Time": 0,
     "Do": "emit",
@@ -63,10 +63,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": "{\"Location\":{\"X\":430,\"Y\":-25,\"Z\":0},\"Yaw\":0}"
   },
   {
-    "Name": "test_corridor_001",
+    "Name": "test_corridor_0000_actor",
     "Cutscene": "test_corridor",
     "Time": 0,
     "Do": "actor",
@@ -129,10 +131,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_002",
+    "Name": "test_corridor_0000_camera",
     "Cutscene": "test_corridor",
     "Time": 0,
     "Do": "camera",
@@ -195,10 +199,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_003",
+    "Name": "test_corridor_0000_music",
     "Cutscene": "test_corridor",
     "Time": 0,
     "Do": "music",
@@ -261,10 +267,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_004",
+    "Name": "test_corridor_0000_sound",
     "Cutscene": "test_corridor",
     "Time": 0,
     "Do": "sound",
@@ -327,10 +335,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_005",
+    "Name": "test_corridor_0000_post",
     "Cutscene": "test_corridor",
     "Time": 0,
     "Do": "post",
@@ -393,10 +403,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_006",
+    "Name": "test_corridor_0000_post_2",
     "Cutscene": "test_corridor",
     "Time": 0,
     "Do": "post",
@@ -459,10 +471,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_007",
+    "Name": "test_corridor_0390_sound",
     "Cutscene": "test_corridor",
     "Time": 3.9,
     "Do": "sound",
@@ -525,10 +539,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_008",
+    "Name": "test_corridor_0450_emit",
     "Cutscene": "test_corridor",
     "Time": 4.5,
     "Do": "emit",
@@ -591,10 +607,12 @@
     },
     "Pose": "",
     "Spawn": "",
-    "Payload": "{\"offset\":[0.3,2.35,0.5],\"reach\":1.7,\"power\":5.5,\"color\":\"#ffb478\",\"follow\":0}"
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "{\"Offset\":{\"X\":-50,\"Y\":30,\"Z\":235},\"reach\":1.7,\"power\":5.5,\"color\":\"#ffb478\",\"follow\":0}"
   },
   {
-    "Name": "test_corridor_009",
+    "Name": "test_corridor_0450_camera",
     "Cutscene": "test_corridor",
     "Time": 4.5,
     "Do": "camera",
@@ -657,10 +675,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_010",
+    "Name": "test_corridor_0450_sound",
     "Cutscene": "test_corridor",
     "Time": 4.5,
     "Do": "sound",
@@ -723,10 +743,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_011",
+    "Name": "test_corridor_0570_sound",
     "Cutscene": "test_corridor",
     "Time": 5.7,
     "Do": "sound",
@@ -789,10 +811,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_012",
+    "Name": "test_corridor_0630_emit",
     "Cutscene": "test_corridor",
     "Time": 6.3,
     "Do": "emit",
@@ -855,10 +879,12 @@
     },
     "Pose": "",
     "Spawn": "",
-    "Payload": "{\"offset\":[-0.3,2.1,-0.75],\"reach\":1.6,\"power\":3,\"color\":\"#a8d8cc\",\"follow\":1}"
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "{\"Offset\":{\"X\":75,\"Y\":-30,\"Z\":210},\"reach\":1.6,\"power\":3,\"color\":\"#a8d8cc\",\"follow\":1}"
   },
   {
-    "Name": "test_corridor_013",
+    "Name": "test_corridor_0630_camera",
     "Cutscene": "test_corridor",
     "Time": 6.3,
     "Do": "camera",
@@ -921,10 +947,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_014",
+    "Name": "test_corridor_0660_line",
     "Cutscene": "test_corridor",
     "Time": 6.6,
     "Do": "line",
@@ -987,10 +1015,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_015",
+    "Name": "test_corridor_0860_sound",
     "Cutscene": "test_corridor",
     "Time": 8.6,
     "Do": "sound",
@@ -1053,10 +1083,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_016",
+    "Name": "test_corridor_0920_emit",
     "Cutscene": "test_corridor",
     "Time": 9.2,
     "Do": "emit",
@@ -1119,10 +1151,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_017",
+    "Name": "test_corridor_0920_camera",
     "Cutscene": "test_corridor",
     "Time": 9.2,
     "Do": "camera",
@@ -1185,10 +1219,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_018",
+    "Name": "test_corridor_0920_sound",
     "Cutscene": "test_corridor",
     "Time": 9.2,
     "Do": "sound",
@@ -1251,10 +1287,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_019",
+    "Name": "test_corridor_1040_flag",
     "Cutscene": "test_corridor",
     "Time": 10.4,
     "Do": "flag",
@@ -1317,10 +1355,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_020",
+    "Name": "test_corridor_1040_objective",
     "Cutscene": "test_corridor",
     "Time": 10.4,
     "Do": "objective",
@@ -1383,10 +1423,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_021",
+    "Name": "test_corridor_1060_camera",
     "Cutscene": "test_corridor",
     "Time": 10.6,
     "Do": "camera",
@@ -1449,10 +1491,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_022",
+    "Name": "test_corridor_1060_sound",
     "Cutscene": "test_corridor",
     "Time": 10.6,
     "Do": "sound",
@@ -1515,10 +1559,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_023",
+    "Name": "test_corridor_1060_music",
     "Cutscene": "test_corridor",
     "Time": 10.6,
     "Do": "music",
@@ -1581,10 +1627,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_024",
+    "Name": "test_corridor_1060_post",
     "Cutscene": "test_corridor",
     "Time": 10.6,
     "Do": "post",
@@ -1647,10 +1695,12 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   },
   {
-    "Name": "test_corridor_025",
+    "Name": "test_corridor_1060_post_2",
     "Cutscene": "test_corridor",
     "Time": 10.6,
     "Do": "post",
@@ -1713,6 +1763,8 @@
     },
     "Pose": "",
     "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
     "Payload": ""
   }
 ]

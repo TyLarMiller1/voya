@@ -310,10 +310,18 @@ export interface ObjectivesData {
 /** One camera key: eye position, the point it looks at (metres, world frame above), vertical fov in degrees. */
 export interface CameraShot { pos: Vec3Tuple; lookAt: Vec3Tuple; fov?: number }
 
-export type CutsceneEvent =
+/**
+ * Every cutscene event may also carry an optional `name` (letters, digits, _,
+ * starting with a letter; unique in its cutscene): a stable id for the
+ * event, the Unreal export's DT_CutsceneEvents row `<cutscene>_<name>`
+ * (without one: `<cutscene>_<t in centiseconds>_<do>[_n]`). The runtime ignores it.
+ */
+export type CutsceneEvent = CutsceneEventBody & { name?: string };
+
+type CutsceneEventBody =
   /**
-   * "third": hard cut to `from` through the cutscene camera (no `from`: start
-   * where the camera is); with `to` (any of pos / lookAt / fov) it eases there
+   * "third": hard cut to `from` (pos, lookAt and fov, all required) through the
+   * cutscene camera (no `from`: start where the camera is); with `to` (any of pos / lookAt / fov) it eases there
    * over `duration` s. "first": back to Leah's eyes.
    */
   | { t: number; do: 'camera'; mode: 'first' | 'third'; from?: CameraShot; to?: Partial<CameraShot>; duration?: number; ease?: 'linear' | 'in' | 'out' | 'inOut' }

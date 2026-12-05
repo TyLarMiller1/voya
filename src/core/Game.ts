@@ -242,6 +242,8 @@ export class Game {
         applyVisual();
       }
       if (key === 'subtitleBackground') hud.applySubtitleBackground();
+      // SUBTITLES off takes every plate down now (DialogueSystem re-shows what still sounds when it comes back on)
+      if (key === 'subtitles' && !settings.get('subtitles')) hud.clearSubtitles();
     });
     // A scene never leaves its compact caption band or prompt behind in the next one. Its post
     // state (static, grade, ...) is reset by SceneManager.resetSceneState (renderer.resetPost);

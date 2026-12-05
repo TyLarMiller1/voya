@@ -51,7 +51,7 @@ export class CaptionStack<T> {
 
   get lines(): number {
     let n = 0;
-    for (const e of this.entries) if (e.kind === 'line') n++;
+    for (let i = 0; i < this.entries.length; i++) if (this.entries[i].kind === 'line') n++;
     return n;
   }
 
@@ -124,7 +124,8 @@ export class CaptionStack<T> {
   /** The least important sound caption, the oldest of its rank. */
   private weakestSfx(): SubEntry<T> | null {
     let best: SubEntry<T> | null = null;
-    for (const e of this.entries) {
+    for (let i = 0; i < this.entries.length; i++) {
+      const e = this.entries[i];
       if (e.kind === 'line') continue;
       if (!best || RANK[e.kind] < RANK[best.kind as CaptionPriority]) best = e;
     }

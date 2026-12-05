@@ -74,7 +74,9 @@ export class TriggerSystem implements System {
     // test a point at chest height so low/high volumes both work
     _p.copy(ctx.player.position);
     _p.y += 0.9;
-    for (const t of this.live) {
+    // indexed loops here and in isInside / hasFired: per-frame code allocates no iterator
+    for (let i = 0; i < this.live.length; i++) {
+      const t = this.live[i];
       // an action of the previous trigger asked for a scene change: stop here
       if (ctx.scenes.changePending) break;
       if (!t.box) {
@@ -154,13 +156,13 @@ export class TriggerSystem implements System {
 
   /** True while the player is inside box trigger `id` of the current scene. */
   isInside(id: string): boolean {
-    for (const t of this.live) if (t.def.id === id) return t.inside;
+    for (let i = 0; i < this.live.length; i++) if (this.live[i].def.id === id) return this.live[i].inside;
     return false;
   }
 
   /** True once trigger `id` of the current scene has fired (box entered with its condition met, or timer elapsed). */
   hasFired(id: string): boolean {
-    for (const t of this.live) if (t.def.id === id) return t.fired;
+    for (let i = 0; i < this.live.length; i++) if (this.live[i].def.id === id) return this.live[i].fired;
     return false;
   }
 

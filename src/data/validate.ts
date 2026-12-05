@@ -336,6 +336,9 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       else if (line.voice && !assetOfType(line.voice, 'audio')) err(`${where}: voice "${line.voice}" is not an audio asset`);
       if (line.sound && !assetIds.has(line.sound)) err(`${where}: sound "${line.sound}" not in assets.json`);
       if (!line.text?.trim()) err(`${where}: empty text`);
+      // a "sound" line is a caption for a stage direction, never speech: "[Curfew sirens]" (a spoken
+      // line typed as a sound would skip the word-for-word check and the speech duck)
+      else if (type === 'sound' && !/^\[[^\[\]]+\]$/.test(line.text.trim())) err(`${where}: a "sound" line is a bracketed sound description like "[Curfew sirens]", got "${line.text}"`);
       if (line.text && (line.text.split('*').length - 1) % 2) warn(`${where}: unmatched * (emphasis) in text`);
       if (line.waitFor?.trigger && !sceneTriggers.has(line.waitFor.trigger)) err(`${where}: waits for trigger "${line.waitFor.trigger}" that scene ${seq.scene} does not have`);
       for (const ch of line.choices ?? []) if (ch.goto && !seqLineIds.has(ch.goto)) err(`${where}: choice ${ch.id} goes to unknown line "${ch.goto}"`);
@@ -514,13 +517,20 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
           `cutscene ${cid}: Leah has her eyes and input back at t=${+handover.toFixed(3)} (the "first" camera at t=${first.t}): after it only ${[...AFTER_HANDOVER_EVENTS].join(', ')} may follow, and no camera after "first"; found ${bad.map((x) => `"${x.e.do}" at t=${x.e.t}`).join(', ')}`,
         );
     }
+    const names = new Set<string>();
     for (const e of c.events) {
       const where = `cutscene ${cid} event at t=${e.t}`;
       if (!CUTSCENE_EVENTS.has(e.do)) {
         err(`${where}: unknown "do": "${e.do}"${renamedDo(e.do, [...CUTSCENE_EVENTS])}`);
         continue;
       }
-      unknownKeys(e, ['t', 'do', ...KNOWN_KEYS.cutsceneEvent[e.do]], `${where} "${e.do}"`, err);
+      unknownKeys(e, ['t', 'do', 'name', ...KNOWN_KEYS.cutsceneEvent[e.do]], `${where} "${e.do}"`, err);
+      // optional stable row name for the Unreal export (DT_CutsceneEvents `<cutscene>_<name>`)
+      if (e.name !== undefined) {
+        if (typeof e.name !== 'string' || !/^[A-Za-z][A-Za-z0-9_]*$/.test(e.name)) err(`${where}: "name" must start with a letter and use only letters, digits and _ (got ${JSON.stringify(e.name)})`);
+        else if (names.has(e.name)) err(`cutscene ${cid}: two events are named "${e.name}" (names are row ids in the Unreal export: keep them unique)`);
+        else names.add(e.name);
+      }
       if (e.do === 'camera') {
         unknownKeys(e.from, KNOWN_KEYS.cameraShot, `${where} camera.from`, err);
         unknownKeys(e.to, KNOWN_KEYS.cameraShot, `${where} camera.to`, err);
@@ -528,6 +538,8 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
         if (e.ease !== undefined && !EASES.has(e.ease)) err(`${where}: unknown ease "${e.ease}" (use ${[...EASES].join(', ')})`);
         if (e.mode === 'first' && (e.from || e.to)) err(`${where}: a "first" camera is Leah's eyes: no "from" / "to" (give "duration" to glide back)`);
         if (e.mode === 'third' && e.from && !(isVec3(e.from.pos) && isVec3(e.from.lookAt))) err(`${where}: camera.from needs "pos" and "lookAt" as [x, y, z]`);
+        // a cut frames a whole shot: its fov too (the runtime would keep whatever fov the last shot left; Sequencer needs a key)
+        if (e.mode === 'third' && e.from && typeof e.from.fov !== 'number') err(`${where}: camera.from needs "fov" (vertical degrees): a cut sets the whole shot`);
         if (e.to && ((e.to.pos && !isVec3(e.to.pos)) || (e.to.lookAt && !isVec3(e.to.lookAt)))) err(`${where}: camera.to "pos" / "lookAt" must be [x, y, z]`);
         for (const s of [e.from, e.to]) if (s?.fov !== undefined && !(s.fov >= 10 && s.fov <= 120)) err(`${where}: fov ${s.fov} out of range (10-120)`);
         if (e.to && !(typeof e.duration === 'number' && e.duration > 0)) err(`${where}: a camera move ("to") needs a positive "duration"`);
@@ -740,24 +752,177 @@ export function normaliseScriptText(s: string): string {
     .trim();
 }
 
+/** One spoken line of script.md: its scene, speaker and text. */
+export interface ScriptLine {
+  /** Scene id as scenes.json spells it: "### P.1 —" -> "p1", "### 1.3 —" -> "1_3". */
+  scene: string;
+  /** Speaker as the script names it, qualifiers dropped: **"PETA" (V.O.):** -> PETA, **MR. OKOYE (RECORDING):** -> MR. OKOYE. */
+  speaker: string;
+  /** The spoken text, inline stage directions *(...)* removed (normalised). */
+  text: string;
+  /**
+   * The spoken pieces between inline directions ("These things are built
+   * like toys." and "You ever open one up..." around *(working)*), normalised.
+   * A dialogue line may be the whole text or one whole piece.
+   */
+  pieces: string[];
+  /** The line as written (directions kept), normalised: also accepted. */
+  raw: string;
+  /** 1-based line number in script.md. */
+  lineNo: number;
+}
+
+/** Scene heading of script.md ("### P.1 — The TV Night", "### 2.7 — The Chase") -> scene id ("p1", "2_7"). */
+const SCRIPT_SCENE = /^#{2,4}\s+(P\.\d+|\d+\.\d+)\s+[—–-]/;
+/** A dialogue paragraph: an optional leading *(condition:)*, then **SPEAKER (qualifier):** text. */
+const SCRIPT_LINE = /^(?:\*\([^)]*\)\*\s*)?\*\*([^*]+?):\*\*\s*(.+)$/;
+/** Inline stage direction inside a spoken line: *(beat)*. */
+const SCRIPT_DIRECTION = /\*\([^)]*\)\*/g;
+
+/** A speaker name compared across script.md and dialogue.json: upper case, quotes and (qualifiers) dropped. */
+export function scriptSpeaker(name: string): string {
+  return name
+    .replace(/\([^)]*\)/g, '')
+    .replace(/["\u201C\u201D]/g, '')
+    .replace(/_/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase();
+}
+
+/**
+ * The scene of script.md a dialogue.json scene id belongs to: "1_1b" (a demo
+ * split of a script scene) -> "1_1"; others unchanged.
+ */
+export function scriptSceneOf(sceneId: string): string {
+  return sceneId.replace(/^(p\d+|\d+_\d+)[a-z]+$/, '$1');
+}
+
+/**
+ * Parse script.md into its spoken lines. Format (see its "How to read a
+ * scene"): `### <P.n | a.b> — Title` opens a scene; a dialogue paragraph is
+ * one line `**SPEAKER (qualifier):** text`, optionally after an
+ * `*(If ...:)*` condition; inline `*(directions)*` are not spoken. Stage
+ * directions (italic paragraphs), headings and tables are skipped.
+ */
+export function parseScript(script: string): ScriptLine[] {
+  const out: ScriptLine[] = [];
+  let scene: string | null = null;
+  // a paragraph may wrap over several lines: gather it up to the next blank line or heading
+  let para = '';
+  let paraAt = 0;
+  const flush = () => {
+    const text = para.trim();
+    para = '';
+    if (!scene || !text) return;
+    const m = SCRIPT_LINE.exec(text);
+    // speakers are in capitals (**LEAH:**); **Location:** / **Mode:** headers are not speech
+    if (!m || /[a-z]/.test(m[1].replace(/\([^)]*\)/g, ''))) return;
+    const body = m[2];
+    const pieces = body
+      .split(SCRIPT_DIRECTION)
+      .map(normaliseScriptText)
+      .filter((x) => x.length > 0);
+    out.push({ scene, speaker: scriptSpeaker(m[1]), text: normaliseScriptText(body.replace(SCRIPT_DIRECTION, ' ')), pieces, raw: normaliseScriptText(body), lineNo: paraAt });
+  };
+  script.split(/\r?\n/).forEach((row, i) => {
+    if (/^#{1,6}\s/.test(row)) {
+      flush();
+      // a scene heading opens a scene; any other heading (an act, "Post-credits", the appendix) ends it
+      const h = SCRIPT_SCENE.exec(row);
+      scene = h ? (h[1].startsWith('P') ? `p${h[1].slice(2)}` : h[1].replace('.', '_')) : null;
+      return;
+    }
+    if (!row.trim()) {
+      flush();
+      return;
+    }
+    if (!para) paraAt = i + 1;
+    para += ' ' + row;
+  });
+  flush();
+  return out;
+}
+
 /**
  * Dialogue is copied from script.md word for word (CLAUDE.md hard rule).
- * Every line of every sequence whose id does not start with "test_" must
- * appear verbatim in the script (after normaliseScriptText on both). Lines
- * of type "sound" are captions for stage directions ("[Curfew sirens]"),
- * not script text, and are not checked. Returns one error per mismatch.
- * Run by `npm test` and by the validate-data plugin at build time.
+ * script.md is parsed into (scene, speaker, text) lines (parseScript). Every
+ * spoken line of every sequence whose id does not start with "test_" must
+ * equal one whole script line of its scene (scriptSceneOf) by the same
+ * speaker (the speaker's id or display name, scriptSpeaker): the line's text
+ * with inline directions removed, or one whole piece between two
+ * directions, or the line as written; after normaliseScriptText on both. A
+ * fragment, a line given to another speaker or moved to another scene fails.
+ * Lines of type "sound" are captions for stage directions (checkData
+ * requires them bracketed) and are not script text.
+ * Completeness: once a scene has any dialogue in dialogue.json, each of its
+ * script lines (every piece) that no dialogue line uses is reported through
+ * `warn` (a warning, not an error: a line may be cut on purpose).
+ * Returns one error per mismatch. Run by `npm test` and by the validate-data
+ * plugin at build time.
  */
-export function checkScript(dialogue: DialogueData, script: string): string[] {
+export function checkScript(dialogue: DialogueData, script: string, warn?: (msg: string) => void): string[] {
   const errors: string[] = [];
-  const hay = normaliseScriptText(script);
+  const lines = parseScript(script);
+  const byScene = new Map<string, ScriptLine[]>();
+  for (const l of lines) {
+    const list = byScene.get(l.scene);
+    if (list) list.push(l);
+    else byScene.set(l.scene, [l]);
+  }
+  /** Pieces used, per script line ("<lineNo>:<piece index>"). */
+  const used = new Set<string>();
+  const scenesWithDialogue = new Set<string>();
+  const speakers = dialogue.speakers ?? {};
   for (const [sid, seq] of Object.entries(dialogue.sequences)) {
     if (sid.startsWith('test_')) continue;
+    const scene = scriptSceneOf(seq.scene ?? '');
     for (const line of seq.lines ?? []) {
       if (!line?.text || line.id?.startsWith('test_') || line.type === 'sound') continue;
+      scenesWithDialogue.add(scene);
       const want = normaliseScriptText(line.text);
-      if (want && !hay.includes(want)) errors.push(`dialogue ${sid} line ${line.id}: text is not word for word in script.md: "${line.text}"`);
+      if (!want) continue;
+      const where = `dialogue ${sid} line ${line.id}`;
+      const inScene = byScene.get(scene);
+      if (!inScene) {
+        errors.push(`${where}: scene "${seq.scene}" has no dialogue in script.md (no "### ${scene.replace(/^p/, 'P.').replace('_', '.')} —" scene with spoken lines)`);
+        continue;
+      }
+      const who = new Set([scriptSpeaker(line.speaker ?? ''), scriptSpeaker(speakers[line.speaker ?? '']?.name ?? '')]);
+      const matches = (l: ScriptLine): number[] | null => {
+        if (l.text === want || l.raw === want) return l.pieces.map((_, k) => k);
+        const k = l.pieces.indexOf(want);
+        return k >= 0 ? [k] : null;
+      };
+      let hit: ScriptLine | null = null;
+      let pieces: number[] | null = null;
+      for (const l of inScene) {
+        if (!who.has(l.speaker)) continue;
+        pieces = matches(l);
+        if (pieces) {
+          hit = l;
+          break;
+        }
+      }
+      if (hit && pieces) {
+        for (const k of pieces) used.add(`${hit.lineNo}:${k}`);
+        continue;
+      }
+      // say why: another speaker's line, a fragment, or no such line
+      const other = inScene.find((l) => matches(l));
+      const part = inScene.find((l) => who.has(l.speaker) && (l.text.includes(want) || l.raw.includes(want)));
+      const elsewhere = lines.find((l) => matches(l));
+      if (other) errors.push(`${where}: text is word for word, but script.md gives it to ${other.speaker} (script.md:${other.lineNo}), not ${line.speaker}`);
+      else if (part) errors.push(`${where}: text is only part of a script line (script.md:${part.lineNo}): a dialogue line is one whole script line (or one whole piece between stage directions): "${line.text}"`);
+      else if (elsewhere) errors.push(`${where}: text is from scene ${elsewhere.scene} (script.md:${elsewhere.lineNo}), not ${seq.scene}`);
+      else errors.push(`${where}: text is not word for word in script.md: "${line.text}"`);
     }
   }
+  if (warn)
+    for (const scene of scenesWithDialogue)
+      for (const l of byScene.get(scene) ?? [])
+        l.pieces.forEach((p, k) => {
+          if (!used.has(`${l.lineNo}:${k}`)) warn(`script.md:${l.lineNo} (scene ${scene}, ${l.speaker}): no dialogue line uses "${p}"`);
+        });
   return errors;
 }

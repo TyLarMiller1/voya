@@ -79,8 +79,16 @@ const isVec3 = (v) => Array.isArray(v) && v.length === 3 && v.every((n) => typeo
 
 /**
  * A free-form payload (trigger / cutscene "emit"): positions and yaws a scene
- * reads from it are converted by key: `pos` (a 3-vector) -> UE location,
- * `yaw` -> UE yaw. Everything else is passed through.
+ * reads from it are converted by key. Convention for payload authors: a key
+ * named `pos` or `offset` holding a 3-vector is in metres on the world frame's
+ * axes (three.js: +Y up, -Z forward), so it converts like a location:
+ *  - `pos` (a world position) -> `Location` (UE axes, cm);
+ *  - `offset` (a vector relative to something, axis-aligned with the world;
+ *    each component keeps its own meaning, e.g. cine_rim's absolute height in
+ *    y) -> `Offset` (UE axes, cm: Offset.X = -z * 100, Y = x * 100, Z = y * 100);
+ *  - `yaw` -> UE `Yaw`.
+ * Everything else (reach, power, follow...) is passed through unchanged, so a
+ * distance in metres must not be named `pos`/`offset` and stays in metres.
  */
 export function convertPayload(v) {
   if (Array.isArray(v)) return v.map(convertPayload);
@@ -88,6 +96,7 @@ export function convertPayload(v) {
     const out = {};
     for (const [k, x] of Object.entries(v)) {
       if (k === 'pos' && isVec3(x)) out.Location = toUELocation(x);
+      else if (k === 'offset' && isVec3(x)) out.Offset = toUELocation(x);
       else if (k === 'yaw' && typeof x === 'number') out.Yaw = toUEYaw(x);
       else out[k] = convertPayload(x);
     }
@@ -268,20 +277,81 @@ export function sceneTables(scenes) {
 const ZERO = { X: 0, Y: 0, Z: 0 };
 const ROT0 = { Pitch: 0, Yaw: 0, Roll: 0 };
 
+/**
+ * FovH / FovV of a camera key whose fov is not given (a `to` with no fov after
+ * a "third" with no `from`): keep the camera's current FOV (the runtime does
+ * `fov ?? camera.fov`). A "third" `from` always carries fov (validated).
+ */
+export const FOV_KEEP = -1;
+
 /** A camera key (from / to) as Sequencer keys: location, rotation, horizontal fov. `base` fills a partial `to`. */
 function cameraKey(shot, base) {
   if (!shot) return { Location: ZERO, Rotation: ROT0, LookAt: ZERO, FovH: 0, FovV: 0 };
   const pos = shot.pos ?? base?.pos;
   const look = shot.lookAt ?? base?.lookAt;
-  const fov = shot.fov ?? base?.fov ?? 0;
+  const fov = shot.fov ?? base?.fov;
   return {
     Location: pos ? toUELocation(pos) : ZERO,
     Rotation: pos && look ? lookRotation(pos, look) : ROT0,
     LookAt: look ? toUELocation(look) : ZERO,
-    FovH: fov ? vfovToHfov(fov) : 0,
-    FovV: fov,
+    FovH: typeof fov === 'number' ? vfovToHfov(fov) : FOV_KEEP,
+    FovV: typeof fov === 'number' ? fov : FOV_KEEP,
   };
 }
+
+/** Value of a scene event's fadeOut / fadeIn when absent: use the scene's own fade (scenes.json, else 0.6 / 0.8 s). */
+export const FADE_SCENE_DEFAULT = -1;
+
+/**
+ * Stable DT_CutsceneEvents row names (ENG r3 #5): an event's optional `name`
+ * gives `<cutscene>_<name>`; otherwise `<cutscene>_<t in centiseconds, 4+
+ * digits>_<do>`, with `_2`, `_3`... for a second event of the same type at the
+ * same time (file order). Inserting an event elsewhere renames nothing.
+ * Authored names start with a letter, so they never collide with the
+ * generated ones (validated).
+ */
+export function cutsceneEventRowNames(cutsceneId, events) {
+  const seen = new Map();
+  return events.map((e) => {
+    if (typeof e.name === 'string' && e.name) return `${cutsceneId}_${e.name}`;
+    const base = `${cutsceneId}_${String(Math.round(e.t * 100)).padStart(4, '0')}_${e.do}`;
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    return n === 1 ? base : `${base}_${n}`;
+  });
+}
+
+/**
+ * Every key a cutscene event may carry (validate.ts KNOWN_KEYS.cutsceneEvent,
+ * plus t / do / name) -> the DT_CutsceneEvents column that carries it. The
+ * export test fails when a schema key has no entry here, so a new key is
+ * never dropped silently.
+ */
+export const CUTSCENE_EVENT_COLUMNS = {
+  t: 'Time',
+  do: 'Do',
+  name: 'Name',
+  mode: 'Mode',
+  from: 'From',
+  to: 'To / Value',
+  duration: 'Duration',
+  ease: 'Ease',
+  id: 'Id',
+  asset: 'Asset',
+  action: 'Action',
+  param: 'Param',
+  color: 'Color',
+  text: 'Text',
+  pos: 'Location',
+  pose: 'Pose',
+  key: 'Key',
+  value: 'Value',
+  event: 'Event',
+  payload: 'Payload',
+  spawn: 'Spawn',
+  fadeOut: 'FadeOut',
+  fadeIn: 'FadeIn',
+};
 
 /** DT_Cutscenes and DT_CutsceneEvents (one row per event, in time order; camera keys converted). */
 export function cutsceneTables(cutscenes) {
@@ -296,11 +366,12 @@ export function cutsceneTables(cutscenes) {
       Actors: c.actors ?? [],
     });
     const sorted = c.events.map((e, i) => ({ e, i })).sort((a, b) => a.e.t - b.e.t || a.i - b.i);
+    const names = cutsceneEventRowNames(id, sorted.map((x) => x.e));
     sorted.forEach(({ e }, k) => {
       const from = e.do === 'camera' ? cameraKey(e.from) : cameraKey(null);
       const to = e.do === 'camera' && e.to ? cameraKey(e.to, e.from) : cameraKey(null);
       events.push({
-        Name: `${id}_${String(k).padStart(3, '0')}`,
+        Name: names[k],
         Cutscene: id,
         Time: e.t,
         Do: e.do,
@@ -313,7 +384,8 @@ export function cutsceneTables(cutscenes) {
         Event: e.event ?? '',
         Text: e.text ?? '',
         Color: e.color ?? '',
-        Value: e.to !== undefined && typeof e.to === 'number' ? e.to : typeof e.value === 'number' ? e.value : typeof e.value === 'boolean' ? (e.value ? 1 : 0) : 0,
+        // a fade without "to" fades to black (CutsceneSystem: e.to ?? 1)
+        Value: e.do === 'fade' ? (typeof e.to === 'number' ? e.to : 1) : typeof e.to === 'number' ? e.to : typeof e.value === 'number' ? e.value : typeof e.value === 'boolean' ? (e.value ? 1 : 0) : 0,
         Duration: e.duration ?? 0,
         Ease: e.ease ?? '',
         HasFrom: e.do === 'camera' && !!e.from,
@@ -323,6 +395,8 @@ export function cutsceneTables(cutscenes) {
         Location: e.pos ? toUELocation(e.pos) : ZERO,
         Pose: e.pose ?? '',
         Spawn: e.spawn ?? '',
+        FadeOut: typeof e.fadeOut === 'number' ? e.fadeOut : FADE_SCENE_DEFAULT,
+        FadeIn: typeof e.fadeIn === 'number' ? e.fadeIn : FADE_SCENE_DEFAULT,
         Payload: e.payload !== undefined ? json(convertPayload(e.payload)) : '',
       });
     });
