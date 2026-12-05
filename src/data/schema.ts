@@ -81,12 +81,41 @@ export interface DialogueSequence {
   scene: string;
   /**
    * A phone call: plays on the 'phone' channel with the phone panel up. With
-   * `ring`, the phone rings first (panel INCOMING, `sfx.phone.ring` every few
-   * seconds) until the player answers with Phone (F / Y); then the lines play.
+   * `ring`, the phone rings first (panel INCOMING, `sfx.phone.ring` in the
+   * ring pattern) until the player answers with Phone (F / Y), or for
+   * `ring.maxRings` rings before it is missed; then the lines play.
    */
-  phoneCall?: { caller: string; ring?: boolean };
+  phoneCall?: PhoneCall;
   lockInput?: boolean;
   lines: DialogueLine[];
+}
+
+/** How an incoming call rings (phoneCall.ring: `true` = all defaults). */
+export interface PhoneRing {
+  /**
+   * One ring cycle as on/off seconds, alternating, starting with a burst of
+   * `sfx.phone.ring`. Default [0.4, 0.2, 0.4, 2.0]: the double ring of a
+   * UK / European handset.
+   */
+  pattern?: number[];
+  /** Cycles before the call rings out (missed: panel MISSED, Phone calls back). Absent: rings until answered. */
+  maxRings?: number;
+  /** Seconds from the pickup (click, then the open line's hiss) to the first line. Default 0.5. */
+  pickup?: number;
+  /** Seconds of ring-back in the earpiece when Leah calls back a missed call. Default 2.4. */
+  callBack?: number;
+  /** Per-play volume of each ring burst (the asset sets the level in the mix). Default 1. */
+  volume?: number;
+}
+
+export interface PhoneCall {
+  /** Speaker id shown on the panel. */
+  caller: string;
+  ring?: boolean | PhoneRing;
+  /** Trigger actions run the moment the call connects (answered, or called back), e.g. a new objective. */
+  onAnswer?: TriggerAction[];
+  /** Trigger actions run when it rings out unanswered (ring.maxRings). */
+  onMissed?: TriggerAction[];
 }
 
 export interface DialogueData {
@@ -413,14 +442,17 @@ export interface UiText {
     fault: string;
     faultBody: string;
     faultHint: string;
-    /** Phone panel status words (Hud.showPhone state 'incoming' | 'dialing' | 'connected'). */
+    /** Phone panel status words (Hud.showPhone state 'incoming' | 'dialing' | 'connected' | 'missed'). */
     phoneIncoming: string;
     phoneDialing: string;
     phoneConnected: string;
+    phoneMissed: string;
     /** Cutscene skip hint; {key} is the Interact key or pad button, drawn in a key box. */
     skipHold: string;
     /** Beside the key box under a ringing phone (the Phone key / pad button). */
     phoneAnswer: string;
+    /** Beside the key box under a missed call. */
+    phoneCallBack: string;
   };
   /** The boot screen: LOADING, and the card shown when the game can't start (main.ts). */
   boot: {

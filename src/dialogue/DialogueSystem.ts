@@ -1,7 +1,7 @@
 import type { GameContext } from '../core/Game';
 import type { System } from '../core/types';
 import type { AudioHandle } from '../audio/AudioSystem';
-import type { DialogueLine, DialogueSequence } from '../data/schema';
+import type { DialogueLine, DialogueSequence, PhoneRing } from '../data/schema';
 import { keyLabel, padLabel } from '../ui/keyLabel';
 
 /**
@@ -32,7 +32,21 @@ export interface PlayLineOptions {
   lockInput?: boolean;
 }
 
-type Phase = 'loading' | 'ring' | 'next' | 'delay' | 'wait' | 'line' | 'done';
+/**
+ * 'ring': an incoming call waits for Phone; 'missed': it rang out, Phone
+ * calls back; 'dialing': the ring-back of that call; 'pickup': connected,
+ * the open line before the first word.
+ */
+type Phase = 'loading' | 'ring' | 'missed' | 'dialing' | 'pickup' | 'next' | 'delay' | 'wait' | 'line' | 'done';
+
+/** A phone call's ring settings with every default filled in. */
+interface RingSpec {
+  pattern: readonly number[];
+  maxRings: number;
+  pickup: number;
+  callBack: number;
+  volume: number;
+}
 
 /** One playing sequence. Everything about it lives here, so a new play() can never touch an old one. */
 interface Run {
@@ -52,8 +66,22 @@ interface Run {
   /** waitFor satisfied by an event or trigger. */
   waitDone: boolean;
   waitOff: (() => void) | null;
-  /** The ring burst sounding while a `ring` call waits to be answered. */
+  /** The ring burst sounding while a `ring` call waits to be answered (or the ring-back of a call-back). */
   ring: AudioHandle | null;
+  /** Ring settings of a phone call (null: not a phone call). */
+  spec: RingSpec | null;
+  /** Step of the ring pattern sounding (even = a burst, odd = quiet; -1 = before the first). */
+  ringStep: number;
+  /** Whole ring cycles heard so far. */
+  rings: number;
+  /** Seconds of ring-back left before a called-back caller picks up ('dialing'). */
+  dialT: number;
+  /** The ring is held (a cutscene holds the player): silent, the count frozen. */
+  ringHeld: boolean;
+  /** Remover of the "[Phone ringing]" caption, up for as long as it rings. */
+  ringCaption: (() => void) | null;
+  /** The open line's hiss under a connected call. */
+  hiss: AudioHandle | null;
   /** This run disabled player input (sequence lockInput). */
   locked: boolean;
   /** This run holds the speech duck on the effects bus (a spoken line is up). */
@@ -61,11 +89,41 @@ interface Run {
   resolve: (completed: boolean) => void;
 }
 
-/** Input lock owner of a lockInput run on `channel`. */
-/** Asset id of one ring burst of an incoming call (phoneCall.ring). */
+/** Asset id of one ring burst of an incoming call (phoneCall.ring); its caption is subtitles.json's. */
 export const RING_SOUND = 'sfx.phone.ring';
-/** Seconds from one ring burst to the next (a handset's double ring, then quiet). */
-export const RING_PERIOD = 4;
+/** The handset picking up (answer), or the far end picking up (call-back, through the earpiece). */
+export const PICKUP_SOUND = 'sfx.phone.pickup';
+/** The open line's hiss, looped under a connected call on the voice bus (phone filter). */
+export const LINE_SOUND = 'amb.phone.line';
+/** Level of the line hiss (the voice bus, so speech never ducks it). */
+const LINE_VOLUME = 0.07;
+/** Ring-back level in the earpiece, relative to the ring (phone filter). */
+const RINGBACK_VOLUME = 0.3;
+/** Default ring: a double ring (0.4 on, 0.2 off, 0.4 on, 2 s quiet), as a UK / European handset rings. */
+export const DEFAULT_RING_PATTERN: readonly number[] = [0.4, 0.2, 0.4, 2.0];
+/** Seconds from the pickup click to the first line (the line opening: a breath before the voice). */
+export const DEFAULT_PICKUP = 0.5;
+/** Seconds of ring-back before a called-back caller picks up. */
+export const DEFAULT_CALL_BACK = 2.4;
+/**
+ * Speech ducking holds through a pause shorter than this between two spoken
+ * lines of one sequence (a short delay), instead of letting the effects bus
+ * swell back for a moment and drop again (pumping).
+ */
+export const DUCK_GAP_HOLD = 1.5;
+
+/** phoneCall.ring with the defaults filled in (null: the call does not ring). */
+export function ringSpec(ring: boolean | PhoneRing | undefined): RingSpec | null {
+  if (!ring) return null;
+  const r: PhoneRing = ring === true ? {} : ring;
+  return {
+    pattern: r.pattern && r.pattern.length >= 2 ? r.pattern : DEFAULT_RING_PATTERN,
+    maxRings: r.maxRings ?? Infinity,
+    pickup: r.pickup ?? DEFAULT_PICKUP,
+    callBack: r.callBack ?? DEFAULT_CALL_BACK,
+    volume: r.volume ?? 1,
+  };
+}
 
 const LOCK_OWNERS: Record<DialogueChannel, string> = { main: 'dialogue:main', phone: 'dialogue:phone' };
 function lockOwner(channel: DialogueChannel): string {
@@ -119,6 +177,23 @@ const VOICE_TAIL = 0.25;
  * with the same preemption, voice, phone filter and subtitle as play(). The
  * line plays at once: its `if`, `delay` and `waitFor` belong to its
  * sequence and are ignored (the timeline does the timing).
+ *
+ * Phone calls (phoneCall): the panel shows the caller. With `ring` the call
+ * first rings in `ring.pattern` (a real double ring by default: one burst of
+ * `sfx.phone.ring` per "on" step) with "[Phone ringing]" captioned the whole
+ * time it rings, until Phone (F / Y) answers, or for `ring.maxRings` cycles:
+ * then it is missed (panel MISSED, `onMissed` actions) and Phone calls back
+ * (CALLING, ring-back in the earpiece for `ring.callBack` s). While a cutscene
+ * holds the player (state 'cutscene', or the shot held after its "scene"
+ * event) the ring holds: silent, uncaptioned, the count frozen, Phone
+ * ignored. On connect: the pickup click, the open line's hiss under the call
+ * (voice bus, phone filter), `onAnswer` actions (e.g. the next objective),
+ * and `ring.pickup` s of open line before the first word.
+ *
+ * Speech ducking: held while a spoken line is up, and through a pause
+ * shorter than DUCK_GAP_HOLD before the next spoken line of the sequence (a
+ * short `delay`), so the room does not swell up between two lines; released
+ * at once before a longer pause, a `waitFor` or a "sound" line.
  *
  * Not read yet (the schema and the validator know it, nothing plays it):
  * `line.choices` (Phase 5 adds a 'choice' phase that waits like 'wait' does
@@ -246,27 +321,141 @@ export class DialogueSystem implements System {
     const gen = ++this.gens[channel];
     let resolve!: (b: boolean) => void;
     const done = new Promise<boolean>((r) => (resolve = r));
-    const run: Run = { channel, gen, id: sequenceId, seq, index: 0, phase: 'loading', t: 0, line: null, removeSub: null, voice: null, waitDone: false, waitOff: null, ring: null, locked: false, ducking: false, resolve };
+    const spec = seq.phoneCall ? (ringSpec(seq.phoneCall.ring) ?? ringSpec(true)) : null;
+    const run: Run = {
+      channel,
+      gen,
+      id: sequenceId,
+      seq,
+      index: 0,
+      phase: 'loading',
+      t: 0,
+      line: null,
+      removeSub: null,
+      voice: null,
+      waitDone: false,
+      waitOff: null,
+      ring: null,
+      spec,
+      ringStep: -1,
+      rings: 0,
+      dialT: 0,
+      ringHeld: false,
+      ringCaption: null,
+      hiss: null,
+      locked: false,
+      ducking: false,
+      resolve,
+    };
     this.runs[channel] = run;
+    const ringing = !!seq.phoneCall?.ring;
     if (seq.phoneCall) {
-      this.ctx.hud.showPhone(this.callerName(seq), seq.phoneCall.ring ? 'incoming' : 'connected');
+      this.ctx.hud.showPhone(this.callerName(seq), ringing ? 'incoming' : 'connected');
     }
     if (seq.lockInput) {
       run.locked = true;
       this.ctx.input?.lock(lockOwner(channel));
     }
 
-    // Load this sequence's voices first (usually none, or already cached).
-    const ids = seq.lines.map(DialogueSystem.voiceId).filter((id) => this.ctx.assets.has(id));
+    // Load this sequence's voices first (usually none, or already cached), and a call's phone sounds.
+    const ids = seq.lines.map(DialogueSystem.voiceId);
+    if (seq.phoneCall) ids.push(RING_SOUND, PICKUP_SOUND, LINE_SOUND);
+    const load = ids.filter((id) => this.ctx.assets.has(id));
     const ready = () => {
       if (!this.live(run) || run.phase !== 'loading') return;
-      run.phase = seq.phoneCall?.ring ? 'ring' : 'next';
       run.t = 0;
-      if (run.phase === 'ring') this.ctx.hud.setPhoneHint?.(this.answerKey());
+      if (ringing) {
+        run.phase = 'ring';
+        if (!this.playerHeld()) this.ringOn(run);
+        else run.ringHeld = true;
+      } else {
+        run.phase = 'next';
+        if (seq.phoneCall) this.connect(run, false);
+      }
     };
-    if (!ids.length) ready();
-    else void Promise.all(ids.map((id) => this.ctx.assets.load(id))).then(ready, ready);
+    if (!load.length) ready();
+    else void Promise.all(load.map((id) => this.ctx.assets.load(id))).then(ready, ready);
     return done;
+  }
+
+  /**
+   * True while the player is not in charge, so a ringing phone must wait:
+   * a cutscene holds the screen (or its shot after a "scene" event), or the
+   * game is not in play.
+   */
+  private playerHeld(): boolean {
+    const ctx = this.ctx;
+    if (ctx.state !== undefined && ctx.state !== 'playing') return true;
+    return !!ctx.cutscenes?.holdsPlayer;
+  }
+
+  /** The ring (re)starts: the caption goes up for as long as it rings, the answer hint shows. */
+  private ringOn(run: Run): void {
+    run.ringHeld = false;
+    run.ringStep = -1;
+    run.t = 0;
+    const cap = this.ctx.data.subtitles?.captions?.[RING_SOUND];
+    if (cap && !run.ringCaption) run.ringCaption = this.ctx.hud.showCaption(cap.text, 3600, { priority: cap.priority });
+    this.ctx.hud.setPhoneHint?.(this.answerKey());
+  }
+
+  /** The ring stops (answered, missed, held, stopped): the burst, its caption and the hint go. */
+  private ringOff(run: Run, fade = 0.03): void {
+    run.ring?.stop(fade);
+    run.ring = null;
+    run.ringCaption?.();
+    run.ringCaption = null;
+    this.ctx.hud.setPhoneHint?.(null);
+  }
+
+  /**
+   * Step the ring pattern by `dt`: a burst on every even step, quiet on odd
+   * ones. Returns true when a whole cycle ended. `earpiece`: the ring-back of
+   * a call-back (quiet, through the phone filter, uncaptioned).
+   */
+  private stepRing(run: Run, dt: number, earpiece: boolean): boolean {
+    const spec = run.spec!;
+    const pattern = spec.pattern;
+    let cycled = false;
+    run.t -= dt;
+    // a long frame may pass several steps (never more than one cycle's worth per frame)
+    for (let guard = 0; guard <= pattern.length && run.t <= 0; guard++) {
+      if (run.ringStep >= 0 && run.ringStep % 2 === 0) {
+        run.ring?.stop(0.02);
+        run.ring = null;
+      }
+      run.ringStep++;
+      if (run.ringStep >= pattern.length) {
+        run.ringStep = 0;
+        cycled = true;
+      }
+      run.t += pattern[run.ringStep];
+      if (run.ringStep % 2 === 0 && this.ctx.assets.has(RING_SOUND)) {
+        const vol = spec.volume * (earpiece ? RINGBACK_VOLUME : 1);
+        run.ring = this.ctx.audio.play(RING_SOUND, { volume: vol, noCaption: true, phone: earpiece, bus: earpiece ? 'voice' : undefined });
+      }
+      if (cycled) break;
+    }
+    return cycled;
+  }
+
+  /**
+   * The call connects (answered, called back, or a call that never rang):
+   * the pickup click, the open line's hiss, onAnswer actions; a call that
+   * rang waits ring.pickup s of open line before the first word.
+   */
+  private connect(run: Run, pickedUp: boolean, earpiece = false): void {
+    const ctx = this.ctx;
+    const call = run.seq.phoneCall!;
+    ctx.hud.showPhone(this.callerName(run.seq), 'connected');
+    if (pickedUp && ctx.assets.has(PICKUP_SOUND)) ctx.audio.play(PICKUP_SOUND, { noCaption: true, phone: earpiece, bus: earpiece ? 'voice' : undefined });
+    if (!run.hiss && ctx.assets.has(LINE_SOUND)) run.hiss = ctx.audio.play(LINE_SOUND, { bus: 'voice', phone: true, loop: true, volume: LINE_VOLUME, fadeIn: 0.15, noCaption: true });
+    if (call.onAnswer?.length) ctx.triggers?.run?.(call.onAnswer);
+    if (!this.live(run)) return; // an action replaced this call
+    if (pickedUp && run.spec && run.spec.pickup > 0) {
+      run.phase = 'pickup';
+      run.t = run.spec.pickup;
+    } else run.phase = 'next';
   }
 
   /** The Phone key (or pad button, after the pad was used) as the ringing panel shows it. */
@@ -282,9 +471,19 @@ export class DialogueSystem implements System {
     return this.ctx.data.dialogue.speakers[c]?.name ?? c;
   }
 
-  /** True while an incoming call rings, waiting for the player to answer (Phone: F / Y). */
+  /** True while an incoming call rings, waiting for the player to answer (Phone: F / Y). Also while the ring is held by a cutscene. */
   get ringing(): boolean {
     return this.runs.phone?.phase === 'ring';
+  }
+
+  /** True while a call that rang out waits on the MISSED panel for Phone to call back. */
+  get missed(): boolean {
+    return this.runs.phone?.phase === 'missed';
+  }
+
+  /** Ring cycles heard on the phone channel's call (tests and tools). */
+  get rings(): number {
+    return this.runs.phone?.rings ?? 0;
   }
 
   /** Stop what plays on `channel`, or on every channel (promises resolve false). Safe to call any time. */
@@ -328,22 +527,56 @@ export class DialogueSystem implements System {
       case 'loading':
       case 'done':
         return false;
-      case 'ring':
-        // an incoming call rings until the player answers with Phone (F / Y)
-        if (ctx.input?.wasPressed?.('phone')) {
-          run.ring?.stop(0.05);
-          run.ring = null;
-          ctx.hud.setPhoneHint?.(null);
-          ctx.hud.showPhone(this.callerName(run.seq), 'connected');
-          run.phase = 'next';
-          return true;
+      case 'ring': {
+        // an incoming call rings until the player answers with Phone (F / Y); a cutscene holds it
+        if (this.playerHeld()) {
+          if (!run.ringHeld) {
+            this.ringOff(run, 0.08);
+            run.ringHeld = true;
+          }
+          return false;
         }
-        run.t -= dt;
-        if (run.t <= 0) {
-          run.t = RING_PERIOD;
-          if (ctx.assets.has(RING_SOUND)) run.ring = ctx.audio.play(RING_SOUND);
+        if (run.ringHeld) this.ringOn(run);
+        if (ctx.input?.wasPressed?.('phone')) {
+          this.ringOff(run);
+          this.connect(run, true);
+          return this.live(run);
+        }
+        if (this.stepRing(run, dt, false) && ++run.rings >= run.spec!.maxRings) {
+          // rang out: MISSED on the panel, Phone calls back
+          this.ringOff(run);
+          run.phase = 'missed';
+          ctx.hud.showPhone(this.callerName(run.seq), 'missed');
+          ctx.hud.setPhoneHint?.(this.answerKey(), 'callBack');
+          const missed = run.seq.phoneCall?.onMissed;
+          if (missed?.length) ctx.triggers?.run?.(missed);
         }
         return false;
+      }
+      case 'missed':
+        if (this.playerHeld() || !ctx.input?.wasPressed?.('phone')) return false;
+        ctx.hud.setPhoneHint?.(null);
+        ctx.hud.showPhone(this.callerName(run.seq), 'dialing');
+        run.phase = 'dialing';
+        run.ringStep = -1;
+        run.t = 0.35; // the number goes through before the ring-back starts
+        run.dialT = run.spec!.callBack;
+        return false;
+      case 'dialing':
+        run.dialT -= dt;
+        if (run.dialT <= 0) {
+          run.ring?.stop(0.02);
+          run.ring = null;
+          this.connect(run, true, true);
+          return this.live(run);
+        }
+        this.stepRing(run, dt, true);
+        return false;
+      case 'pickup':
+        run.t -= dt;
+        if (run.t > 0) return false;
+        run.phase = 'next';
+        return true;
       case 'next': {
         const line = this.nextLine(run);
         if (!line) {
@@ -351,6 +584,9 @@ export class DialogueSystem implements System {
           return false;
         }
         run.line = line;
+        // keep the speech duck through a short pause before the next spoken line, else let the room back in now
+        if (run.ducking && ((line.delay ?? 0) >= DUCK_GAP_HOLD || line.type === 'sound' || !!(line.waitFor && (line.waitFor.trigger || line.waitFor.event || line.waitFor.flag))))
+          this.setDuck(run, false);
         if (line.delay && line.delay > 0) {
           run.phase = 'delay';
           run.t = line.delay;
@@ -450,8 +686,8 @@ export class DialogueSystem implements System {
     this.ctx.audio.duck(lockOwner(run.channel), on);
   }
 
+  /** A line's time is up. The speech duck stays on: the next step decides (see 'next'), finish() always releases it. */
   private endLine(run: Run): void {
-    this.setDuck(run, false);
     run.removeSub?.();
     run.removeSub = null;
     run.voice = null; // already finished (its length set the line time)
@@ -469,8 +705,9 @@ export class DialogueSystem implements System {
     run.removeSub = null;
     run.voice?.stop(0.08);
     run.voice = null;
-    run.ring?.stop(0.05);
-    run.ring = null;
+    this.ringOff(run, 0.05);
+    run.hiss?.stop(0.25);
+    run.hiss = null;
     if (this.runs[run.channel] === run) this.runs[run.channel] = null;
     if (run.seq.phoneCall) this.ctx.hud.hidePhone();
     if (run.locked) {

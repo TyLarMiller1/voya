@@ -320,6 +320,45 @@ describe('BaseScene.dispose', () => {
     expect(sharedDispose).not.toHaveBeenCalled();
     expect(scene.assets).toEqual(['model.crate']);
   });
+
+  it('frees a baked copy taken with ownGeometry() and the skeleton (bone texture) of a skinned clone', () => {
+    const am = new AssetManager({ basePath: '', assets: { 'model.crate': { type: 'model', placeholder: { shape: 'box' } } } } as unknown as AssetManifest, '/');
+    const ctx = { data: { scenes: { scenes: { s: { title: 's', module: null, next: null } } } }, assets: am } as unknown as GameContext;
+    class S extends BaseScene {
+      async load() {}
+      bake(mesh: THREE.Mesh) {
+        return this.ownGeometry(mesh, mesh.geometry.clone());
+      }
+    }
+    const scene = new S('s', ctx);
+    // a cloned model whose mesh gets a private (baked) copy of the shared geometry
+    const model = scene.addModel('model.crate', [0, 0, 0]);
+    const mesh = model.children[0] as THREE.Mesh;
+    const shared = mesh.geometry;
+    const baked = scene.bake(mesh);
+    expect(baked).not.toBe(shared);
+    expect(mesh.userData.shared).toBe(false);
+    // a skinned clone (AssetManager marks clones shared): geometry stays, the per-clone skeleton goes
+    const bone = new THREE.Bone();
+    const skel = new THREE.Skeleton([bone]);
+    skel.computeBoneTexture();
+    const skinned = new THREE.SkinnedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial());
+    skinned.add(bone);
+    skinned.bind(skel);
+    skinned.userData.shared = true;
+    scene.scene.add(skinned);
+    const boneTex = skel.boneTexture!;
+    const bakedDispose = vi.spyOn(baked, 'dispose');
+    const sharedDispose = vi.spyOn(shared, 'dispose');
+    const skinnedGeoDispose = vi.spyOn(skinned.geometry, 'dispose');
+    const boneTexDispose = vi.spyOn(boneTex, 'dispose');
+    scene.dispose();
+    expect(bakedDispose).toHaveBeenCalled();
+    expect(sharedDispose).not.toHaveBeenCalled();
+    expect(skinnedGeoDispose).not.toHaveBeenCalled();
+    expect(boneTexDispose).toHaveBeenCalledTimes(1);
+    expect(skel.boneTexture).toBeNull();
+  });
 });
 
 // ---------------------------------------------------------------- save, settings

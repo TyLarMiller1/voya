@@ -148,8 +148,10 @@
     "phoneIncoming": "INCOMING",
     "phoneDialing": "CALLING",
     "phoneConnected": "CONNECTED",
+    "phoneMissed": "MISSED",
     "skipHold": "HOLD {key} TO SKIP",
-    "phoneAnswer": "ANSWER"
+    "phoneAnswer": "ANSWER",
+    "phoneCallBack": "REDIAL"
   },
   "strip": [
     {

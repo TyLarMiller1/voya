@@ -14,6 +14,12 @@ export const SKIP_HINT_SECONDS = 3;
 const SKIP_HINT_LINGER = 1.2;
 /** Input lock owner prefix: `cutscene:<id>`. */
 export const CUTSCENE_LOCK_PREFIX = 'cutscene:';
+/** A skip fades to black over this many seconds of game time and applies the end state while black... */
+export const SKIP_FADE_OUT = 0.3;
+/** ...then fades back in over this many (unless the end state is black or changes the scene). */
+export const SKIP_FADE_IN = 0.4;
+/** Seconds a stopped run's sounds take to fade out (stop(), another play()). */
+const SOUND_STOP_FADE = 0.1;
 
 export type CutsceneEase = 'linear' | 'in' | 'out' | 'inOut';
 
@@ -96,6 +102,16 @@ interface Run {
   line: string | null;
   seq: string | null;
   sounds: AudioHandle[];
+  /** Removers of the captions this run's sounds put up (taken down with the sounds on a skip / stop). */
+  captions: (() => void)[];
+  /**
+   * The first-person hand-over happened: the lock, the cinematic HUD and the
+   * state 'cutscene' were given back; only state events (validate.ts AFTER_HANDOVER_EVENTS)
+   * remain on the timeline, and it can no longer be skipped.
+   */
+  released: boolean;
+  /** Seconds into a skip's fade to black (< 0: not skipping). */
+  skipT: number;
   resolve: (completed: boolean) => void;
 }
 
@@ -112,7 +128,12 @@ interface Run {
  *   and the end turns it back (a resume from the pause card lands in the
  *   right one, whatever the pause controller remembered).
  * - `lockInput`: move and look locked as owner `cutscene:<id>`; only that
- *   owner is released at the end (a lockInput dialogue keeps its own lock).
+ *   owner is released (a lockInput dialogue keeps its own lock), at the
+ *   first-person hand-over (a "first" cut, or the frame a "first" glide
+ *   lands), or at the end if there is none. The hand-over also gives back
+ *   the HUD (setCinematic) and the state 'playing'; only state events
+ *   (flag, objective, emit, post, music: validate.ts AFTER_HANDOVER_EVENTS)
+ *   may follow it, e.g. a post tween settling while Leah walks off.
  * - Cameras: "third" points ctx.activeCamera at this system's own camera
  *   (320x240 aspect), a hard cut to `from`, eased to `to` over `duration` if
  *   given; "first" goes back to ctx.player.camera: a hard cut, or with
@@ -133,12 +154,22 @@ interface Run {
  *   `custom` event, like a trigger's), scene (request, last event).
  * - Skip hint: shown for the first SKIP_HINT_SECONDS and while Interact is
  *   held (Hud.setSkipHint: ui.json hud.skipHold, the bound key or pad button).
- * - `skippable`: holding Interact for SKIP_HOLD s skips. A skip applies the
- *   end state of every event not yet fired (flags, objectives, post `to`
- *   values, fades as cuts, actors, emits, music, the scene change) and stops
- *   the run's lines, sequences and sounds; play() then resolves true.
+ * - `skippable`: holding Interact for SKIP_HOLD s skips, until the hand-over.
+ *   A skip never cuts: the run's lines, sequences and sounds stop at once
+ *   (their captions with them), the picture fades to black over
+ *   SKIP_FADE_OUT on game time, the end state of every event not yet fired
+ *   is applied while black (flags, objectives, post `to` values, fades,
+ *   actors, emits, music, the scene change), then it fades in over
+ *   SKIP_FADE_IN (unless the end state is black or a scene change takes
+ *   over). play() resolves true once the end state is applied.
+ *   skip({ fade: false }) applies it at once.
+ * - Captions: a "sound" event shows its subtitles.json caption itself and
+ *   takes it down when the run stops or skips, never leaving it over a
+ *   sound that has stopped.
+ * - A "scene" event keeps the shot, the lock and the cinematic HUD until the
+ *   scene exits (or the change is dropped).
  * - play() resolves false when the run is stopped (stop(), another play(),
- *   the scene exiting, QUIT TO TITLE).
+ *   the scene exiting, QUIT TO TITLE); stop() also fades cutscene music out.
  *
  * Unreal (Level Sequencer) mapping, for the UE5 rebuild (cutscenes.json is
  * the source; coordinate frame and units in schema.ts):
@@ -174,10 +205,17 @@ export class CutsceneSystem implements System {
   private run: Run | null = null;
   private gen = 0;
   private actors = new Map<string, Actor>();
+  /** The same actors as a list: per-frame loops never allocate an iterator. */
+  private actorList: Actor[] = [];
   private warned = new Set<string>();
   private music: AudioHandle | null = null;
   /** The input lock of a run that ended on a "scene" event: held until the scene changes. */
   private heldOwner: string | null = null;
+  /** A run ended on a "scene" event: the cinematic HUD stays until the scene changes. */
+  private heldCinematic = false;
+  /** A skip's end state: the fade level to come back to (null: no "fade" event was skipped). */
+  private skipFadeTo: number | null = null;
+  private skipFadeColor: string | undefined = undefined;
 
   // camera move (preallocated: update() allocates nothing)
   private moving = false;
@@ -217,14 +255,31 @@ export class CutsceneSystem implements System {
     // 'cutscene' belongs to this system: a resume to 'playing' while a run is on is a cutscene,
     // and a 'cutscene' with nothing playing (the run was stopped while paused) is play.
     ctx.events.on('game:state', ({ to }) => {
-      if (to === 'playing' && this.run) ctx.setState('cutscene');
-      else if (to === 'cutscene' && !this.run) ctx.setState('playing');
+      if (to === 'playing' && this.holdsScreen) ctx.setState('cutscene');
+      else if (to === 'cutscene' && !this.holdsScreen) ctx.setState('playing');
     });
   }
 
   /** True while a cutscene plays. */
   get isPlaying(): boolean {
     return this.run !== null;
+  }
+
+  /**
+   * True while a cutscene holds the screen: playing and not yet handed back
+   * to first person (state 'cutscene').
+   */
+  get holdsScreen(): boolean {
+    return this.run !== null && !this.run.released;
+  }
+
+  /**
+   * True while the player is not in charge: a cutscene holds the screen, or
+   * one ended on a "scene" event and its shot holds until the scene changes.
+   * Systems waiting on the player (a ringing phone) hold while this is true.
+   */
+  get holdsPlayer(): boolean {
+    return this.holdsScreen || this.heldOwner !== null || this.heldCinematic;
   }
 
   /** Seconds into the cutscene playing (0 when none). */
@@ -237,7 +292,11 @@ export class CutsceneSystem implements System {
    * ("actor" events). Scene-scoped: forgotten when the scene exits.
    */
   registerActor(id: string, obj: THREE.Object3D, opts: ActorOptions = {}): void {
-    this.actors.set(id, { obj, opts });
+    const old = this.actors.get(id);
+    const a: Actor = { obj, opts };
+    this.actors.set(id, a);
+    if (old) this.actorList[this.actorList.indexOf(old)] = a;
+    else this.actorList.push(a);
   }
 
   /**
@@ -255,7 +314,7 @@ export class CutsceneSystem implements System {
     this.releaseHeld();
     let resolve!: (b: boolean) => void;
     const done = new Promise<boolean>((r) => (resolve = r));
-    const run: Run = { id, gen: ++this.gen, def, events: sortedEvents(def), next: 0, t: 0, owner: CUTSCENE_LOCK_PREFIX + id, line: null, seq: null, sounds: [], resolve };
+    const run: Run = { id, gen: ++this.gen, def, events: sortedEvents(def), next: 0, t: 0, owner: CUTSCENE_LOCK_PREFIX + id, line: null, seq: null, sounds: [], captions: [], released: false, skipT: -1, resolve };
     this.run = run;
     this.playing = id;
     this.moving = false;
@@ -274,39 +333,73 @@ export class CutsceneSystem implements System {
     return done;
   }
 
-  /** Stop the cutscene playing (play() resolves false). Its lines and sounds stop; the camera comes back to Leah. */
+  /** Stop the cutscene playing (play() resolves false). Its lines, sounds and music stop; the camera comes back to Leah. */
   stop(): void {
     const run = this.run;
     if (!run) return;
     this.silence(run);
     this.snapTracks();
+    this.musicEvent('fade', undefined, 0.5);
+    if (run.skipT >= 0) this.ctx.fade?.cut(0); // a skip's fade to black never outlives its run
     this.end(run, false, false, true);
   }
 
-  /** Skip to the end state now (see the class comment). No-op if not playing. */
-  skip(): void {
+  /**
+   * Skip to the end state (see the class comment): by default through a
+   * fade to black on game time (the end state lands SKIP_FADE_OUT s later,
+   * in update()); `{ fade: false }` applies it now. No-op if nothing plays,
+   * a skip is already fading, or the run is past its first-person hand-over.
+   */
+  skip(opts: { fade?: boolean } = {}): void {
     const run = this.run;
-    if (!run) return;
-    this.silence(run);
+    if (!run || run.released || run.skipT >= 0) return;
+    this.silence(run, SKIP_FADE_OUT);
+    this.setHint(false);
+    if (opts.fade !== false && this.ctx.fade) {
+      run.skipT = 0;
+      void this.ctx.fade.to(1, SKIP_FADE_OUT);
+      return;
+    }
+    this.applyEnd(run, false);
+  }
+
+  /** A skip's end state, applied at once (while black, after the fade, when `fading`). */
+  private applyEnd(run: Run, fading: boolean): void {
     if (this.moving) this.finishMove();
     if (this.returning) this.toFirstPerson();
     this.snapTracks();
-    while (this.run === run && run.next < run.events.length) this.apply(run, run.events[run.next++], true);
+    this.skipFadeTo = null;
+    this.skipFadeColor = undefined;
+    let sceneChange = false;
+    while (this.run === run && run.next < run.events.length) {
+      const e = run.events[run.next++];
+      if (e.do === 'scene') sceneChange = true;
+      this.apply(run, e, true);
+    }
     if (this.run === run) this.end(run, true, true, true);
+    // back from black, to the level the skipped fades ended on (clear if none), unless the scene changes
+    if (fading && !sceneChange) {
+      const to = this.skipFadeTo ?? 0;
+      if (to < 1) void this.ctx.fade.to(to, SKIP_FADE_IN, this.skipFadeColor);
+    }
   }
 
   update(dt: number, ctx: GameContext): void {
     const run = this.run;
     if (!run) return;
-    if (run.def.skippable && this.updateSkip(dt, ctx)) return;
+    if (run.skipT >= 0) {
+      // fading to black: the shot keeps moving, no new event fires
+      run.skipT += dt;
+      this.updateCamera(dt);
+      this.updateActors(dt);
+      if (run.skipT >= SKIP_FADE_OUT) this.applyEnd(run, true);
+      return;
+    }
+    if (run.def.skippable && !run.released && this.updateSkip(dt, ctx)) return;
     run.t += dt;
     this.fireDue(run);
     if (this.run !== run) return;
-    if (this.moving) {
-      this.camT += dt;
-      this.poseCamera(this.camDur > 0 ? this.camT / this.camDur : 1);
-      if (this.camT >= this.camDur) this.moving = false;
-    } else if (this.returning) this.updateReturn(dt);
+    this.updateCamera(dt);
     this.updateActors(dt);
     this.updateTracks(dt);
     if (run.t >= run.def.duration && run.next >= run.events.length) {
@@ -315,10 +408,19 @@ export class CutsceneSystem implements System {
     }
   }
 
+  private updateCamera(dt: number): void {
+    if (this.moving) {
+      this.camT += dt;
+      this.poseCamera(this.camDur > 0 ? this.camT / this.camDur : 1);
+      if (this.camT >= this.camDur) this.moving = false;
+    } else if (this.returning) this.updateReturn(dt);
+  }
+
   onSceneExit(_scene: GameScene, ctx: GameContext): void {
     if (this.run) this.stop();
     this.releaseHeld();
     this.actors.clear();
+    this.actorList.length = 0;
     this.warned.clear();
     this.music = null;
     this.moving = false;
@@ -355,7 +457,10 @@ export class CutsceneSystem implements System {
         void ctx.dialogue.play(e.id);
         break;
       case 'sound':
-        if (!skipping) run.sounds.push(ctx.audio.play(e.asset));
+        if (skipping) break;
+        // captioned here, not by AudioSystem, so a skip / stop takes the caption down with the sound
+        run.sounds.push(ctx.audio.play(e.asset, { noCaption: true }));
+        this.caption(run, e.asset);
         break;
       case 'music':
         this.musicEvent(e.action, e.asset, skipping ? 0.3 : e.duration);
@@ -381,7 +486,11 @@ export class CutsceneSystem implements System {
         break;
       }
       case 'fade':
-        if (skipping || e.duration <= 0) ctx.fade.cut(e.to ?? 1, e.color);
+        if (skipping && run.skipT >= 0) {
+          // already black: remember where the skipped fades end; the fade back in goes there
+          this.skipFadeTo = e.to ?? 1;
+          this.skipFadeColor = e.color;
+        } else if (skipping || e.duration <= 0) ctx.fade.cut(e.to ?? 1, e.color);
         else void ctx.fade.to(e.to ?? 1, e.duration, e.color);
         break;
       case 'card':
@@ -402,8 +511,10 @@ export class CutsceneSystem implements System {
       case 'scene': {
         // The last event (the validator rejects any after it). The shot and the lock hold
         // through the fade-out; the scene change puts the camera and input back.
+        // The HUD stays cinematic too: the objective line and prompt must not come back during the fade-out.
         const from = ctx.scenes.current;
-        this.heldOwner = run.def.lockInput ? run.owner : null;
+        this.heldOwner = run.def.lockInput && !run.released ? run.owner : null;
+        this.heldCinematic = !run.released;
         this.end(run, true, skipping, false);
         void ctx.scenes.request(e.id, { spawn: e.spawn, autosave: true, fadeOut: e.fadeOut, fadeIn: e.fadeIn }).then(() => {
           // the change was dropped (no such scene file: "staying"): don't leave Leah frozen behind a cutscene camera
@@ -432,27 +543,56 @@ export class CutsceneSystem implements System {
     }
     ctx.hud.hideCard?.();
     this.setHint(false);
-    ctx.hud.setCinematic?.(false);
+    if (!this.heldCinematic && !run.released) ctx.hud.setCinematic?.(false);
     if (ctx.state === 'cutscene') ctx.setState('playing');
     ctx.events.emit('cutscene:end', { id: run.id, completed, skipped });
     run.resolve(completed);
   }
 
-  /** Stop what this run started: its line / sequence (only if still the one playing) and its sounds. */
-  private silence(run: Run): void {
+  /**
+   * The first-person hand-over (a "first" cut, or the glide landing): Leah
+   * gets her input and the HUD back and the state returns to 'playing' now,
+   * not when the timeline's last (state-only) events have fired.
+   */
+  private release(run: Run): void {
+    if (run.released || this.run !== run) return;
+    run.released = true;
+    const ctx = this.ctx;
+    ctx.input.unlock(run.owner);
+    this.setHint(false);
+    ctx.hud.setCinematic?.(false);
+    if (ctx.state === 'cutscene') ctx.setState('playing');
+  }
+
+  /**
+   * Stop what this run started: its line / sequence (only if still the one
+   * playing), its sounds (over `fade` s) and their captions (at once).
+   */
+  private silence(run: Run, fade = SOUND_STOP_FADE): void {
     const d = this.ctx.dialogue;
     if (run.line && d.currentOn('main') === run.line) d.stop('main');
     if (run.seq) {
       for (const ch of ['main', 'phone'] as const) if (d.currentOn(ch) === run.seq) d.stop(ch);
     }
-    for (const s of run.sounds) s.stop(0.1);
+    for (const s of run.sounds) s.stop(fade);
     run.sounds.length = 0;
+    for (const off of run.captions) off();
+    run.captions.length = 0;
     this.ctx.hud.hideCard?.();
+  }
+
+  /** Caption a cutscene sound (subtitles.json "captions"), keeping the remover on the run. */
+  private caption(run: Run, id: string): void {
+    const cap = this.ctx.data.subtitles?.captions?.[id];
+    if (!cap || !this.ctx.hud.showCaption) return;
+    run.captions.push(this.ctx.hud.showCaption(cap.text, cap.seconds, { priority: cap.priority }));
   }
 
   private releaseHeld(): void {
     if (this.heldOwner) this.ctx.input.unlock(this.heldOwner);
     this.heldOwner = null;
+    if (this.heldCinematic) this.ctx.hud.setCinematic?.(false);
+    this.heldCinematic = false;
   }
 
   // ------------------------------------------------------------------- cameras
@@ -547,21 +687,28 @@ export class CutsceneSystem implements System {
   }
 
   private hideStandIns(): void {
-    for (const a of this.actors.values()) if (a.opts.atPlayer) a.obj.visible = false;
+    const list = this.actorList;
+    for (let i = 0; i < list.length; i++) if (list[i].opts.atPlayer) list[i].obj.visible = false;
   }
 
   /** Per-frame life of the visible actors (breathing, weight shift): ActorOptions.idle. */
   private updateActors(dt: number): void {
     this.actorTime += dt;
-    for (const a of this.actors.values()) if (a.opts.idle && a.obj.visible) a.opts.idle(a.obj, this.actorTime);
+    const list = this.actorList;
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      if (a.opts.idle && a.obj.visible) a.opts.idle(a.obj, this.actorTime);
+    }
   }
 
+  /** Back in Leah's eyes; with a run on, that is its hand-over (release()). */
   private toFirstPerson(): void {
     const ctx = this.ctx;
     this.moving = false;
     this.returning = false;
     if (ctx.activeCamera === this.camera) ctx.activeCamera = ctx.player.camera;
     this.hideStandIns();
+    if (this.run) this.release(this.run);
   }
 
   // -------------------------------------------------------------------- actors

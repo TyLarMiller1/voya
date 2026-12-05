@@ -1462,8 +1462,7 @@ export default class TestRoom extends BaseScene {
       if (!mesh.isMesh || Array.isArray(mesh.material)) return;
       const src = mesh.material as THREE.MeshLambertMaterial;
       if (src.emissiveMap) return; // screens and glows stay as they are
-      const geo = mesh.geometry.clone();
-      mesh.geometry = geo;
+      const geo = this.ownGeometry(mesh, mesh.geometry.clone()); // a private copy: freed with the scene
       const pos = geo.getAttribute('position');
       const nrm = geo.getAttribute('normal');
       const out = new Float32Array(pos.count * 3);
