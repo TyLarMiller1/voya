@@ -180,7 +180,42 @@ export function dialogueTables(dialogue) {
       });
     });
   }
-  return { DT_Dialogue: lines, DT_DialogueSequences: sequences };
+  // text messages on Leah's phone (Hud.showMessage): sender and text, quoted from script.md
+  const texts = Object.entries(dialogue.texts ?? {}).map(([id, t]) => ({
+    Name: id,
+    Scene: t.scene,
+    From: t.from,
+    FromName: dialogue.speakers[t.from]?.name ?? t.from,
+    Text: t.text,
+  }));
+  return { DT_Dialogue: lines, DT_DialogueSequences: sequences, DT_TextMessages: texts };
+}
+
+/**
+ * DT_Tuning: one row per tuning puzzle (src/data/tuning.json; the rules are in
+ * src/minigames/tuning/tuningLogic.ts). Frequencies are cycles across the screen,
+ * dial rates are dial units (0..1 of the knob's travel) per pixel / notch / second.
+ * Layers: an array of { Frequency, Phase (radians), Amplitude, Noise, Start }.
+ */
+export function tuningTables(tuning) {
+  const rows = Object.entries(tuning?.puzzles ?? {}).map(([id, p]) => ({
+    Name: id,
+    Scene: p.scene,
+    Tolerance: p.tolerance,
+    Window: p.window,
+    Hold: p.hold,
+    Decay: p.decay,
+    DialMin: p.dial.min,
+    DialMax: p.dial.max,
+    DialMouse: p.dial.mouse,
+    DialWheel: p.dial.wheel,
+    DialKeys: p.dial.keys,
+    DialStick: p.dial.stick,
+    DialTriggers: p.dial.triggers,
+    DialDetent: p.dial.detent,
+    Layers: p.layers.map((l) => ({ Frequency: l.frequency, Phase: l.phase, Amplitude: l.amplitude, Noise: l.noise, Start: l.start })),
+  }));
+  return { DT_Tuning: rows };
 }
 
 /** DT_Captions (sound captions) and the subtitle display settings. */
@@ -497,6 +532,7 @@ export function convertAll(data) {
     ...objectiveTables(data.objectives),
     ...sceneTables(data.scenes),
     ...cutsceneTables(data.cutscenes),
+    ...tuningTables(data.tuning),
   };
 }
 

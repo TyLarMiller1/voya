@@ -28,5 +28,12 @@
     "LockInput": true,
     "Skippable": true,
     "Actors": []
+  },
+  {
+    "Name": "1_2_dusk",
+    "Duration": 9,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": []
   }
 ]

@@ -70,5 +70,41 @@
     },
     "CapsuleHalfHeightCm": 87.5,
     "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_2__default",
+    "Scene": "1_2",
+    "Spawn": "default",
+    "Location": {
+      "X": -275,
+      "Y": 185,
+      "Z": 0
+    },
+    "Yaw": -18,
+    "CapsuleLocation": {
+      "X": -275,
+      "Y": 185,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_2__bench",
+    "Scene": "1_2",
+    "Spawn": "bench",
+    "Location": {
+      "X": 220,
+      "Y": -145,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "CapsuleLocation": {
+      "X": 220,
+      "Y": -145,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
   }
 ]

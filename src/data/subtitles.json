@@ -93,6 +93,15 @@
     "sfx.apt.lock.unlock": { "text": "[Locks turn back]", "seconds": 1.6 },
     "sfx.apt.door.open": { "text": "[The door creaks open]", "seconds": 2 },
     "sfx.apt.suit.take": { "text": "[Suit straps buckle]", "seconds": 1.8 },
-    "sfx.apt.tv.blip": { "text": "[The TV falls silent]", "seconds": 2 }
+    "sfx.apt.tv.blip": { "text": "[The TV falls silent]", "seconds": 2 },
+    "amb.shop.radio": { "text": "[A radio murmurs a Halcyon broadcast]", "seconds": 3, "priority": "ambience" },
+    "sfx.shop.bell": { "text": "[The shop bell jangles]", "seconds": 2, "priority": "info" },
+    "sfx.shop.counter_bell": { "text": "[Ding]", "seconds": 1.5, "priority": "info" },
+    "sfx.shop.slide": { "text": "[Plastic scrapes across the counter]", "seconds": 2, "priority": "info" },
+    "sfx.shop.radio_off": { "text": "[Okoye clicks the radio off]", "seconds": 2.5, "priority": "info" },
+    "sfx.tuning.static": { "text": "[Static hisses from the scope]", "seconds": 2.5, "priority": "info" },
+    "sfx.tuning.lock": { "text": "[The hum steadies]", "seconds": 2.5, "priority": "info" },
+    "sfx.suit.burst": { "text": "[The suit's screen bursts into static]", "seconds": 2.5, "priority": "threat" },
+    "sfx.phone.buzz": { "text": "[Leah's phone buzzes]", "seconds": 2, "priority": "info" }
   }
 }

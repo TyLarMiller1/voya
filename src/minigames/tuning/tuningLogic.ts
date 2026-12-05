@@ -1,0 +1,136 @@
+import type { TuningPuzzleDef } from '../../data/schema';
+
+/**
+ * The tuning minigame's rules, pure (no three.js, no audio, no DOM): tested in
+ * tests/tuning.test.ts, re-implemented in Unreal from this comment and DT_Tuning.
+ *
+ * A puzzle (src/data/tuning.json) has one or more layers, played in order (1.2: one;
+ * 2.3: three). Each layer has a target wave (frequency in cycles across the screen,
+ * phase, amplitude, noise). The dial is a value 0..1 that sets the live wave's
+ * frequency: `dial.min + value * (dial.max - dial.min)`; it starts at the layer's `start`.
+ *  - match (0..1): 1 while |f - target| <= `tolerance`, falling linearly to 0 at
+ *    `window` (what the static, the tone and the trace's noise follow);
+ *  - hold: seconds the live wave has stayed within tolerance; outside, it drains at
+ *    `decay` x real time (never below 0). At `hold` seconds the layer LOCKS: the next
+ *    layer starts (its dial at its own `start`), and after the last the puzzle is done;
+ *  - input (dial units): mouse px x `dial.mouse` + wheel notches x `dial.wheel` +
+ *    (keys right - left) x `dial.keys` x dt + right stick x `dial.stick` x dt +
+ *    (right trigger - left trigger) x `dial.triggers` x dt, clamped to 0..1;
+ *  - `detent`: one tactile tick of the knob every `dial.detent` of travel (`ticks`).
+ * Game time only: update(dt) is called by the scene while playing.
+ */
+export class TuningState {
+  /** Index of the layer being tuned (= layers.length once done). */
+  layer = 0;
+  /** Dial value 0..1 of the current layer. */
+  value = 0;
+  /** Seconds held within tolerance on the current layer. */
+  held = 0;
+  /** True once every layer has locked. */
+  done = false;
+  /** Set by the update() in which a layer locked (cleared on the next update). */
+  justLocked = false;
+  /** Detent ticks the last turn() crossed (for the click sound). */
+  ticks = 0;
+  /** While frozen, turn() is ignored and hold does not grow (a scripted interruption). */
+  frozen = false;
+
+  constructor(readonly def: TuningPuzzleDef) {
+    this.value = def.layers[0]?.start ?? 0.5;
+  }
+
+  get layerCount(): number {
+    return this.def.layers.length;
+  }
+
+  /** The live wave's frequency (cycles across the screen). */
+  get frequency(): number {
+    const d = this.def.dial;
+    return d.min + this.value * (d.max - d.min);
+  }
+
+  /** The current layer's target frequency (the last layer's once done). */
+  get target(): number {
+    return this.def.layers[Math.min(this.layer, this.def.layers.length - 1)].frequency;
+  }
+
+  /** |live - target| in frequency units. */
+  get error(): number {
+    return Math.abs(this.frequency - this.target);
+  }
+
+  /** 0..1: 1 within tolerance, 0 at `window` and beyond (1 once done). */
+  get match(): number {
+    if (this.done) return 1;
+    return tuningMatch(this.error, this.def.tolerance, this.def.window);
+  }
+
+  get inTolerance(): boolean {
+    return !this.done && this.error <= this.def.tolerance;
+  }
+
+  /** 0..1 of the hold needed to lock the current layer. */
+  get progress(): number {
+    return this.done ? 1 : Math.min(1, this.held / this.def.hold);
+  }
+
+  /** Turn the dial by `dv` (dial units); counts the detents crossed. */
+  turn(dv: number): void {
+    this.ticks = 0;
+    if (this.done || this.frozen || dv === 0) return;
+    const before = this.value;
+    this.value = Math.min(1, Math.max(0, this.value + dv));
+    const det = this.def.dial.detent;
+    if (det > 0) this.ticks = Math.abs(Math.floor(this.value / det) - Math.floor(before / det));
+  }
+
+  /** Dial units for one frame of raw input (see the class comment). */
+  static dialDelta(def: TuningPuzzleDef, mousePx: number, wheel: number, keys: number, stick: number, triggers: number, dt: number): number {
+    const d = def.dial;
+    return mousePx * d.mouse + wheel * d.wheel + (keys * d.keys + stick * d.stick + triggers * d.triggers) * dt;
+  }
+
+  /** Advance the hold; locks the layer (justLocked) when it has been held long enough. */
+  update(dt: number): void {
+    this.justLocked = false;
+    if (this.done) return;
+    if (!this.frozen && this.inTolerance) this.held += dt;
+    else this.held = Math.max(0, this.held - dt * this.def.decay);
+    if (this.held >= this.def.hold) {
+      this.justLocked = true;
+      this.held = 0;
+      this.layer++;
+      if (this.layer >= this.def.layers.length) this.done = true;
+      else this.value = this.def.layers[this.layer].start;
+    }
+  }
+
+  /** Knock the dial off (a surge through the set): pushes the value by `dv` away from the target and drops the hold. */
+  knock(dv: number): void {
+    if (this.done) return;
+    const t = this.solution();
+    const dir = this.value >= t ? 1 : -1;
+    let v = this.value + dir * Math.abs(dv);
+    if (v > 1 || v < 0) v = this.value - dir * Math.abs(dv);
+    this.value = Math.min(1, Math.max(0, v));
+    this.held = 0;
+  }
+
+  /** The dial value that puts the live wave exactly on the current target (tests, debug). */
+  solution(): number {
+    const d = this.def.dial;
+    return (this.target - d.min) / (d.max - d.min);
+  }
+}
+
+/** 1 within `tolerance`, linear to 0 at `window`. */
+export function tuningMatch(error: number, tolerance: number, window: number): number {
+  if (error <= tolerance) return 1;
+  if (error >= window) return 0;
+  return 1 - (error - tolerance) / (window - tolerance);
+}
+
+/** The wave a layer draws at x (0..1 across the screen), without noise: amplitude x sin(2 pi f x + phase). */
+export function waveAt(x: number, frequency: number, phase: number, amplitude: number): number {
+  return amplitude * Math.sin(2 * Math.PI * frequency * x + phase);
+}
