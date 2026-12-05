@@ -96,5 +96,82 @@
     "Seconds": 2.5,
     "Priority": "info",
     "OncePerScene": false
+  },
+  {
+    "Name": "amb.apt.city",
+    "Text": "[Traffic, three floors down]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.apt.fridge",
+    "Text": "[The fridge hums]",
+    "Seconds": 2.5,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "amb.apt.tv.bed",
+    "Text": "[The broadcast drones on]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.floor.creak",
+    "Text": "[A floorboard creaks]",
+    "Seconds": 1.6,
+    "Priority": "ambience",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.lock.bolt",
+    "Text": "[The deadbolt holds]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.lock.knob",
+    "Text": "[The lock rattles. Locked.]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.lock.chain",
+    "Text": "[The chain rattles in its track]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.lock.unlock",
+    "Text": "[Locks turn back]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.door.open",
+    "Text": "[The door creaks open]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.suit.take",
+    "Text": "[Suit straps buckle]",
+    "Seconds": 1.8,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.apt.tv.blip",
+    "Text": "[The TV falls silent]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
   }
 ]

@@ -6,3 +6,6 @@ test_040_leah,test_corridor_lines,0,line,leah,LEAH,It hasn't moved. Not once.,,l
 test_050_peter,test_call,0,line,peter,PETER,Leah? It's me. Just testing the line.,,live,S_test_050_peter,,0,0,,,,0,,
 test_060_leah,test_call,1,line,leah,LEAH,There's one of them down here. In the corridor.,,live,S_test_060_leah,,0,0,,,,0,,
 test_070_peter,test_call,2,line,peter,PETER,Then don't look at it. Come back up.,,live,S_test_070_peter,,0.6,0,,,,0,,
+1_1_010_halcyon,1_1_broadcast,0,line,halcyon,VOICE OF HALCYON,"Good morning, citizens. Last night, zero suited citizens were lost in Districts Two through Nine. Zero. That's not luck. That's you, staying bright. In thirty days, we celebrate together. Unity Night. One city, one signal, no more fear.",,broadcast,S_1_1_010_halcyon,,0,0,,,,0,,
+1_1_020_leah,1_1_broadcast,1,line,leah,LEAH,No more fear. Sure.,"to herself, rubbing her eyes",live,S_1_1_020_leah,,0.9,0,,,,0,,
+1_1_030_halcyon,1_1_muted,0,line,halcyon,VOICE OF HALCYON,"Good morning, Leah.",through the muted set,broadcast,S_1_1_030_halcyon,,0,1.6,,,,0,,

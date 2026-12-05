@@ -172,6 +172,17 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
   game content; its runtime-built props are not carried over.
 - The demo's prelit vertex attribute `_ps1baked` (the suited figure's screen glow and rim) is
   web-only: in Unreal light the figure with the screen's emissive and a small local light.
+- **Leah's apartment** (`art/props/build_apartment.py`, `SM_Apt_*` + `SM_StreetLamp`): one level
+  `L_Apartment` for 1.1, 1.5-1.8 and 2.4/2.5. Transforms are `src/sets/apartment.ts`
+  (`ApartmentSet.build`, room frame x east / y up / -z north in metres: convert like the data, m to
+  cm, Y-up -Z-forward to Z-up X-forward). The room pieces (`SM_Apt_Floor/Walls/Ceiling/Hallway`)
+  are authored in room space and go at the level origin. Moving pieces become Blueprints:
+  `BP_AptFrontDoor` (leaf hinged at its pivot, opens inward to 60 degrees; `SM_Apt_LockThumb` x2
+  turning on their spindle, `SM_Apt_DoorChain` swinging on its frame anchor, the photo frame
+  straightened on the way out) and `BP_AptTV` (`MI_TVBroadcast`: the card is a UV offset into
+  `T_HalcyonBroadcast_D`, 128 x 96 px cells; the MUTE / POWER LOCKED OSD and the ticker are
+  additive quads over the glass). Baked fake light by time of day (`apartmentLight`) is the stand-in
+  for a Lightmass bake; the four movable lights per time of day are in `buildLights`.
 
 ## Practical lights (fixtures, halos, pools)
 

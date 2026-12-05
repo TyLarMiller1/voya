@@ -104,7 +104,28 @@ docs/UNREAL_HANDOFF.md "Practical lights".
 <blender python> art/props/build_light_fixtures.py
 ```
 
-Both prop scripts export through `propkit.export_fbx`, which reads each written FBX back with
+`props/build_apartment.py` (same toolkit, ~20 s) builds Leah's apartment, the hero set of Act 1
+(1.1 by morning; 1.5-1.8 by night; 2.4/2.5): 35 `SM_Apt_*` meshes (~9.1k tris in all) on two 256 px
+atlases it paints itself, `textures/T_ApartmentShell_D.png` (boards, wallpaper, plaster, trim, the
+street) and `textures/T_ApartmentProps_D.png` (everything in the room): the room shell (floor,
+walls with the window and two door openings, ceiling, the landing behind the front door), the
+street three storeys down and the tenement opposite (`SM_Apt_Street`, `SM_Apt_FacadeBlock`,
+`SM_StreetLamp`), the furniture and the storytelling dressing (couch and the two blanket states,
+coffee-table clutter, CRT, workbench and desk lamp, kitchenette, fridge, window with blinds, front
+door with deadbolt, lock and chain track, its thumb turns and chain as separate pieces, the suit on
+its charging hook, her parents' photo, unopened mail). The CRT's glass maps card 0 of
+`textures/T_HalcyonBroadcast_D.png` (`ui/build_halcyon_broadcast.py`, numpy + Pillow: the Halcyon
+broadcast's four cards, the set's MUTE / POWER LOCKED OSD and the ticker crawl). The room frame
+(x east, -z north, metres) and every mesh's pivot are in the script's docstring; the placements are
+`src/sets/apartment.ts` (`ApartmentSet`). Sockets and emit parts are exported under their plain
+names (`SOCKET_Light`, `emit_screen`) even though one .blend holds them all.
+
+```
+<blender python> art/props/build_apartment.py
+python3 art/ui/build_halcyon_broadcast.py
+```
+
+Every prop script exports through `propkit.export_fbx`, which reads each written FBX back with
 `charkit.assert_fbx_unreal_prop` (the same units/axes contract as the characters, plus: collision
 named `UCX_<mesh>_NN` beside the mesh, `SOCKET_` empties and `emit_` meshes parented to it,
 nothing else) and stops the build on any break.

@@ -717,6 +717,169 @@
     "ui.interact": { "type": "audio", "bus": "voice", "src": null, "placeholder": { "kind": "synth", "synth": "uiInteract" } },
     "ui.objective": { "type": "audio", "bus": "voice", "src": null, "placeholder": { "kind": "synth", "synth": "uiObjective" } },
     "sfx.door.locked": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "doorRattle" } },
-    "sfx.static.suit.near": { "type": "audio", "bus": "sfx", "src": null }
+    "sfx.static.suit.near": { "type": "audio", "bus": "sfx", "src": null },
+    "model.apt.floor": { "type": "model", "src": "models/props/SM_Apt_Floor.glb", "placeholder": { "shape": "box", "size": [6, 0.02, 4.8], "color": "#6e5440" } },
+    "model.apt.walls": { "type": "model", "src": "models/props/SM_Apt_Walls.glb", "placeholder": { "shape": "box", "size": [6, 2.55, 4.8], "color": "#8c8a6c" } },
+    "model.apt.ceiling": { "type": "model", "src": "models/props/SM_Apt_Ceiling.glb", "placeholder": { "shape": "box", "size": [6, 0.02, 4.8], "color": "#6a6458" } },
+    "model.apt.hallway": { "type": "model", "src": "models/props/SM_Apt_Hallway.glb", "placeholder": { "shape": "box", "size": [7, 2.5, 1.4], "color": "#6a6458" } },
+    "model.apt.facade": { "type": "model", "src": "models/props/SM_Apt_FacadeBlock.glb", "placeholder": { "shape": "box", "size": [18, 16, 0.5], "color": "#6a6458" } },
+    "model.apt.street": { "type": "model", "src": "models/props/SM_Apt_Street.glb", "placeholder": { "shape": "box", "size": [18, 0.15, 15], "color": "#6a6458" } },
+    "model.apt.couch": { "type": "model", "src": "models/props/SM_Apt_Couch.glb", "placeholder": { "shape": "box", "size": [1.86, 0.86, 0.88], "color": "#5a5238" } },
+    "model.apt.blanket_legs": {
+      "type": "model",
+      "src": "models/props/SM_Apt_Blanket_Legs.glb",
+      "placeholder": { "shape": "box", "size": [1.2, 0.3, 0.8], "color": "#6a6458" }
+    },
+    "model.apt.blanket_rumpled": {
+      "type": "model",
+      "src": "models/props/SM_Apt_Blanket_Rumpled.glb",
+      "placeholder": { "shape": "box", "size": [0.6, 0.3, 0.8], "color": "#6a6458" }
+    },
+    "model.apt.coffee_table": {
+      "type": "model",
+      "src": "models/props/SM_Apt_CoffeeTable.glb",
+      "placeholder": { "shape": "box", "size": [0.95, 0.42, 0.5], "color": "#6a6458" }
+    },
+    "model.apt.table_clutter": {
+      "type": "model",
+      "src": "models/props/SM_Apt_TableClutter.glb",
+      "placeholder": { "shape": "box", "size": [0.8, 0.1, 0.4], "color": "#6a6458" }
+    },
+    "model.apt.rug": { "type": "model", "src": "models/props/SM_Apt_Rug.glb", "placeholder": { "shape": "box", "size": [2, 0.01, 1.4], "color": "#6a6458" } },
+    "model.apt.tv_cabinet": { "type": "model", "src": "models/props/SM_Apt_TVCabinet.glb", "placeholder": { "shape": "box", "size": [1.1, 0.5, 0.42], "color": "#6a6458" } },
+    "model.apt.crt": { "type": "model", "src": "models/props/SM_Apt_CRT.glb", "placeholder": { "shape": "box", "size": [0.6, 0.48, 0.5], "color": "#2c2c2a" } },
+    "model.apt.workbench": { "type": "model", "src": "models/props/SM_Apt_Workbench.glb", "placeholder": { "shape": "box", "size": [1.4, 0.76, 0.6], "color": "#6a6458" } },
+    "model.apt.desk_lamp": { "type": "model", "src": "models/props/SM_Apt_DeskLamp.glb", "placeholder": { "shape": "box", "size": [0.4, 0.45, 0.16], "color": "#6a6458" } },
+    "model.apt.stool": { "type": "model", "src": "models/props/SM_Apt_Stool.glb", "placeholder": { "shape": "box", "size": [0.36, 0.64, 0.36], "color": "#6a6458" } },
+    "model.apt.kitchenette": { "type": "model", "src": "models/props/SM_Apt_Kitchenette.glb", "placeholder": { "shape": "box", "size": [1.5, 2.1, 0.6], "color": "#6a6458" } },
+    "model.apt.fridge": { "type": "model", "src": "models/props/SM_Apt_Fridge.glb", "placeholder": { "shape": "box", "size": [0.58, 1.45, 0.6], "color": "#6a6458" } },
+    "model.apt.window": { "type": "model", "src": "models/props/SM_Apt_Window.glb", "placeholder": { "shape": "box", "size": [1.4, 1.3, 0.15], "color": "#6a6458" } },
+    "model.apt.radiator": { "type": "model", "src": "models/props/SM_Apt_Radiator.glb", "placeholder": { "shape": "box", "size": [1.14, 0.74, 0.1], "color": "#6a6458" } },
+    "model.apt.front_door": {
+      "type": "model",
+      "src": "models/props/SM_Apt_FrontDoor.glb",
+      "placeholder": { "shape": "box", "size": [0.88, 2.03, 0.05], "color": "#56625a" }
+    },
+    "model.apt.lock_thumb": {
+      "type": "model",
+      "src": "models/props/SM_Apt_LockThumb.glb",
+      "placeholder": { "shape": "box", "size": [0.045, 0.045, 0.03], "color": "#6a6458" }
+    },
+    "model.apt.door_chain": { "type": "model", "src": "models/props/SM_Apt_DoorChain.glb", "placeholder": { "shape": "box", "size": [0.2, 0.05, 0.03], "color": "#6a6458" } },
+    "model.apt.door_frame": {
+      "type": "model",
+      "src": "models/props/SM_Apt_DoorFrame.glb",
+      "placeholder": { "shape": "box", "size": [1.04, 2.12, 0.03], "color": "#6a6458" }
+    },
+    "model.apt.bathroom_door": {
+      "type": "model",
+      "src": "models/props/SM_Apt_BathroomDoor.glb",
+      "placeholder": { "shape": "box", "size": [0.78, 1.98, 0.04], "color": "#6a6458" }
+    },
+    "model.apt.suit_hook": { "type": "model", "src": "models/props/SM_Apt_SuitHook.glb", "placeholder": { "shape": "box", "size": [0.5, 1.8, 0.1], "color": "#6a6458" } },
+    "model.apt.hung_suit": { "type": "model", "src": "models/props/SM_Apt_HungSuit.glb", "placeholder": { "shape": "box", "size": [0.32, 0.8, 0.3], "color": "#6a6458" } },
+    "model.apt.photo": {
+      "type": "model",
+      "src": "models/props/SM_Apt_PhotoFrame.glb",
+      "placeholder": { "shape": "box", "size": [0.18, 0.24, 0.02], "color": "#6a6458" }
+    },
+    "model.apt.console_table": {
+      "type": "model",
+      "src": "models/props/SM_Apt_ConsoleTable.glb",
+      "placeholder": { "shape": "box", "size": [0.7, 0.8, 0.26], "color": "#6a6458" }
+    },
+    "model.apt.mail_pile": { "type": "model", "src": "models/props/SM_Apt_MailPile.glb", "placeholder": { "shape": "box", "size": [0.5, 0.02, 0.35], "color": "#6a6458" } },
+    "model.apt.bookshelf": { "type": "model", "src": "models/props/SM_Apt_Bookshelf.glb", "placeholder": { "shape": "box", "size": [1.0, 1.25, 0.3], "color": "#6a6458" } },
+    "model.apt.ceiling_light": {
+      "type": "model",
+      "src": "models/props/SM_Apt_CeilingLight.glb",
+      "placeholder": { "shape": "box", "size": [0.4, 0.8, 0.4], "color": "#6a6458" }
+    },
+    "model.apt.calendar": { "type": "model", "src": "models/props/SM_Apt_Calendar.glb", "placeholder": { "shape": "box", "size": [0.28, 0.36, 0.01], "color": "#6a6458" } },
+    "model.fixture.streetlamp": { "type": "model", "src": "models/props/SM_StreetLamp.glb", "placeholder": { "shape": "box", "size": [0.3, 6, 0.3], "color": "#7c7a72" } },
+    "tex.tv.halcyon": { "type": "texture", "src": "textures/T_HalcyonBroadcast_D.png", "placeholder": { "pattern": "solid", "size": 16, "colors": ["#5aa0d4"] } },
+    "amb.apt.room": {
+      "type": "audio",
+      "src": null,
+      "bus": "sfx",
+      "loop": true,
+      "placeholder": { "kind": "noise", "duration": 7, "lowpass": 380, "highpass": 40, "lfoRate": 0.15, "lfoDepth": 0.2 }
+    },
+    "amb.apt.city": {
+      "type": "audio",
+      "src": null,
+      "bus": "sfx",
+      "loop": true,
+      "placeholder": { "kind": "noise", "duration": 9, "lowpass": 900, "highpass": 90, "lfoRate": 0.23, "lfoDepth": 0.45 }
+    },
+    "sfx.apt.fridge": {
+      "type": "audio",
+      "src": null,
+      "bus": "sfx",
+      "loop": true,
+      "placeholder": { "kind": "tone", "wave": "sawtooth", "freq": 50, "duration": 3, "lowpass": 420, "highpass": 45, "lfoRate": 0.67, "lfoDepth": 0.15 }
+    },
+    "amb.apt.tv.bed": { "type": "audio", "src": null, "bus": "sfx", "loop": true, "placeholder": { "kind": "synth", "synth": "murmur" } },
+    "sfx.apt.floor.creak": {
+      "type": "audio",
+      "src": null,
+      "bus": "sfx",
+      "placeholder": {
+        "kind": "tone",
+        "wave": "sawtooth",
+        "freq": 210,
+        "freqEnd": 150,
+        "duration": 0.55,
+        "decay": 0.3,
+        "lowpass": 1100,
+        "highpass": 120,
+        "lfoRate": 34,
+        "lfoDepth": 0.7
+      }
+    },
+    "sfx.apt.lock.bolt": {
+      "type": "audio",
+      "src": null,
+      "bus": "sfx",
+      "placeholder": { "kind": "tone", "wave": "square", "freq": 150, "freqEnd": 70, "duration": 0.2, "decay": 0.06, "lowpass": 1700, "highpass": 90 }
+    },
+    "sfx.apt.lock.knob": { "type": "audio", "src": null, "bus": "sfx", "placeholder": { "kind": "synth", "synth": "doorRattle" } },
+    "sfx.apt.lock.chain": {
+      "type": "audio",
+      "src": null,
+      "bus": "sfx",
+      "placeholder": { "kind": "noise", "duration": 0.4, "decay": 0.14, "lowpass": 7000, "highpass": 2200, "lfoRate": 22, "lfoDepth": 0.8 }
+    },
+    "sfx.apt.lock.unlock": {
+      "type": "audio",
+      "src": null,
+      "bus": "sfx",
+      "placeholder": { "kind": "tone", "wave": "square", "freq": 260, "freqEnd": 140, "duration": 0.14, "decay": 0.04, "lowpass": 2200 }
+    },
+    "sfx.apt.door.open": {
+      "type": "audio",
+      "src": null,
+      "bus": "sfx",
+      "placeholder": {
+        "kind": "tone",
+        "wave": "sawtooth",
+        "freq": 140,
+        "freqEnd": 95,
+        "duration": 1.3,
+        "decay": 0.7,
+        "lowpass": 800,
+        "highpass": 80,
+        "lfoRate": 17,
+        "lfoDepth": 0.6
+      }
+    },
+    "sfx.apt.suit.take": { "type": "audio", "src": null, "bus": "sfx", "placeholder": { "kind": "synth", "synth": "fabric" } },
+    "sfx.apt.tv.blip": { "type": "audio", "src": null, "bus": "sfx", "placeholder": { "kind": "tone", "wave": "sine", "freq": 1180, "duration": 0.07, "decay": 0.03 } },
+    "sfx.apt.photo.touch": {
+      "type": "audio",
+      "src": null,
+      "bus": "sfx",
+      "placeholder": { "kind": "tone", "wave": "triangle", "freq": 520, "freqEnd": 380, "duration": 0.09, "decay": 0.025, "lowpass": 1800 }
+    }
   }
 }

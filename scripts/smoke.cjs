@@ -1648,6 +1648,67 @@ async function cutscene(browser) {
   await page.close();
 }
 
+/**
+ * Scene 1.1 "Stay Bright" (src/scenes/stayBright.ts) start to end through its own data:
+ * it opens black on the wake-up, hands over to play with the first objective, stays in
+ * budget, the TV only mutes, the suit and two rounds of locks open the door, and the
+ * leave cutscene asks for the next scene in order.
+ */
+async function stayBright(browser) {
+  const page = await newPage(browser, 'stay-bright');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  const woke = await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_1' && g.cutscenes.playing === '1_1_wake'; });
+  const black = await page.evaluate(() => window.__game.fade.level > 0.9);
+  check('1.1 opens black on the wake-up cutscene', woke && black, `woke ${woke} black ${black}`);
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  const played = await inPlay(page);
+  await frames(page, 6);
+  const start = await page.evaluate(() => {
+    const g = window.__game;
+    const i = g.renderer.info;
+    return { objective: g.objectives.current, calls: i.drawCalls, tris: i.triangles, blanketOff: g.scenes.current.set.blanketRumpled.visible };
+  });
+  check('1.1 hands over to play: objective "take your suit", blanket thrown off, under budget (< 150 calls, < 50k tris)',
+    played && start.objective === '1_1_take_suit' && start.blanketOff && start.calls < 150 && start.tris < 50000, JSON.stringify(start));
+  // the TV: once the broadcast is over it only mutes (POWER LOCKED, then MUTE)
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('1_1_broadcast_over', true);
+    g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === '1_1_tv').actions);
+  });
+  await frames(page, 4);
+  const tv = await page.evaluate(() => { const s = window.__game.scenes.current.set; return { power: s.osdPower.visible, muted: window.__game.flags.get('1_1_tv_muted') }; });
+  check('1.1 the TV will not turn off: POWER LOCKED, muted', tv.power && tv.muted === true, JSON.stringify(tv));
+  // suit, then two rounds of the three locks (each interactable's own actions)
+  const flow = await page.evaluate(() => {
+    const g = window.__game;
+    const use = (id) => g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === id).actions);
+    const out = {};
+    use('1_1_suit');
+    out.afterSuit = g.objectives.current;
+    for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
+    out.afterRound1 = g.objectives.current;
+    for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
+    out.afterRound2 = g.objectives.current;
+    out.suitGone = !g.scenes.current.set.suit.visible;
+    out.doorOpen = g.flags.test(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').if);
+    return out;
+  });
+  check('1.1 suit taken, locks checked twice: objectives step suit -> check -> again -> leave and the door opens to Interact',
+    flow.afterSuit === '1_1_check_locks' && flow.afterRound1 === '1_1_check_again' && flow.afterRound2 === '1_1_leave' && flow.suitGone && flow.doorOpen, JSON.stringify(flow));
+  const next = await page.evaluate(() => window.__game.scenes.nextInOrder('1_1'));
+  await page.evaluate(() => { const g = window.__game; g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').actions); });
+  const leaving = await until(page, () => window.__game.cutscenes.playing === '1_1_leave');
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  // the next scene in order when one has a file; until then the request falls back and 1.1 stays, black
+  const ended = next
+    ? await until(page, (n) => window.__game.scenes.current?.id === n && !window.__game.scenes.isLoading, next)
+    : await until(page, () => !window.__game.cutscenes.isPlaying && window.__game.fade.level > 0.99);
+  check(`1.1 leaves through the door: the leave cutscene, then ${next ?? 'the end of the built scenes (black)'}`, leaving && ended, `next ${next}`);
+  check('no console errors (1.1 run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 /** ?testsave: the test room saves, so autosave -> checkpoint -> QUIT TO TITLE -> CONTINUE can be tried. */
 async function testSaves(browser) {
   const page = await newPage(browser, 'testsave');
@@ -1869,6 +1930,7 @@ async function noWebGL() {
       await throwingSystem(browser);
       await gpuMemory(browser);
       await cutscene(browser);
+      await stayBright(browser);
       await testSaves(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');

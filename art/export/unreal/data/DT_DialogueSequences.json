@@ -74,5 +74,40 @@
       "test_060_leah",
       "test_070_peter"
     ]
+  },
+  {
+    "Name": "1_1_broadcast",
+    "Scene": "1_1",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "1_1_010_halcyon",
+      "1_1_020_leah"
+    ]
+  },
+  {
+    "Name": "1_1_muted",
+    "Scene": "1_1",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "LockInput": false,
+    "Lines": [
+      "1_1_030_halcyon"
+    ]
   }
 ]

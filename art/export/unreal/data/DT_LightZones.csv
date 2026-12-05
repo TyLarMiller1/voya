@@ -2,3 +2,6 @@ Name,Scene,Index,Location,RadiusCm
 test_room__0,test_room,0,"(X=90,Y=30,Z=0)",260
 test_room__1,test_room,1,"(X=870,Y=10,Z=0)",160
 test_room__2,test_room,2,"(X=-300,Y=-360,Z=0)",140
+1_1__0,1_1,0,"(X=10,Y=-220,Z=0)",140
+1_1__1,1_1,1,"(X=160,Y=-30,Z=0)",160
+1_1__2,1_1,2,"(X=190,Y=-240,Z=0)",90

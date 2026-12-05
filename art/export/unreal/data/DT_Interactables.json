@@ -30,5 +30,117 @@
     "Sound": "sfx.door.locked",
     "Condition": "",
     "Actions": "[]"
+  },
+  {
+    "Name": "1_1__1_1_tv",
+    "Scene": "1_1",
+    "Id": "1_1_tv",
+    "Location": {
+      "X": 10,
+      "Y": -253,
+      "Z": 78
+    },
+    "RadiusCm": 32,
+    "Prompt": "Turn off",
+    "Examine": "",
+    "Sound": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_1_broadcast_over\"},{\"not\":{\"flag\":\"1_1_tv_muted\"}}]}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.tv\"}]"
+  },
+  {
+    "Name": "1_1__1_1_photo",
+    "Scene": "1_1",
+    "Id": "1_1_photo",
+    "Location": {
+      "X": -239,
+      "Y": 60,
+      "Z": 147
+    },
+    "RadiusCm": 14,
+    "Prompt": "Look",
+    "Examine": "",
+    "Sound": "",
+    "Condition": "",
+    "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_1_photo\"}]"
+  },
+  {
+    "Name": "1_1__1_1_suit",
+    "Scene": "1_1",
+    "Id": "1_1_suit",
+    "Location": {
+      "X": -225,
+      "Y": 255,
+      "Z": 140
+    },
+    "RadiusCm": 22,
+    "Prompt": "Take your suit",
+    "Examine": "",
+    "Sound": "sfx.apt.suit.take",
+    "Condition": "{\"not\":{\"flag\":\"1_1_suit_taken\"}}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_1_suit_taken\",\"value\":true},{\"do\":\"flag\",\"key\":\"suit_on\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_1.suit\"}]"
+  },
+  {
+    "Name": "1_1__1_1_lock_upper",
+    "Scene": "1_1",
+    "Id": "1_1_lock_upper",
+    "Location": {
+      "X": -235,
+      "Y": 130,
+      "Z": 142
+    },
+    "RadiusCm": 5,
+    "Prompt": "Check the deadbolt",
+    "Examine": "",
+    "Sound": "sfx.apt.lock.bolt",
+    "Condition": "{\"not\":{\"flag\":\"1_1_locks_done\"}}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.lock\",\"payload\":{\"lock\":\"upper\"}}]"
+  },
+  {
+    "Name": "1_1__1_1_lock_lower",
+    "Scene": "1_1",
+    "Id": "1_1_lock_lower",
+    "Location": {
+      "X": -232,
+      "Y": 130,
+      "Z": 102
+    },
+    "RadiusCm": 5,
+    "Prompt": "Check the lock",
+    "Examine": "",
+    "Sound": "sfx.apt.lock.knob",
+    "Condition": "{\"not\":{\"flag\":\"1_1_locks_done\"}}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.lock\",\"payload\":{\"lock\":\"lower\"}}]"
+  },
+  {
+    "Name": "1_1__1_1_chain",
+    "Scene": "1_1",
+    "Id": "1_1_chain",
+    "Location": {
+      "X": -235,
+      "Y": 126,
+      "Z": 162
+    },
+    "RadiusCm": 5,
+    "Prompt": "Check the chain",
+    "Examine": "",
+    "Sound": "sfx.apt.lock.chain",
+    "Condition": "{\"not\":{\"flag\":\"1_1_locks_done\"}}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.lock\",\"payload\":{\"lock\":\"chain\"}}]"
+  },
+  {
+    "Name": "1_1__1_1_door",
+    "Scene": "1_1",
+    "Id": "1_1_door",
+    "Location": {
+      "X": -236,
+      "Y": 150,
+      "Z": 125
+    },
+    "RadiusCm": 20,
+    "Prompt": "Unlock the door",
+    "Examine": "",
+    "Sound": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_1_suit_taken\"},{\"flag\":\"1_1_locks_done\"}]}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.leave\"}]"
   }
 ]

@@ -130,7 +130,9 @@ src/dialogue, interaction, objectives, cutscenes, stealth, chase, menus, save   
                             (dialogue: 'main' + 'phone' channels, lockInput; interaction: look cone + line of
                             sight, bound-key prompt, interact:focus/use; objectives: scene-scoped;
                             cutscenes: CutsceneSystem timeline (shots, actors, post, skip; Sequencer map in its comment))
-src/scenes/                 one file per scene (testRoom.ts for now); index.ts finds them with import.meta.glob,
+src/sets/                   sets shared by several scenes: apartment.ts (ApartmentSet: Leah's apartment, built by
+                            time of day, its moving pieces, baked light; used by 1_1, then 1_5-1_8, 2_4/2_5)
+src/scenes/                 one file per scene (testRoom.ts, stayBright.ts = 1_1); index.ts finds them with import.meta.glob,
                             scenes.json "module" names the file. No registry to edit.
 src/data/                   assets, dialogue, subtitles, scenes, objectives, cutscenes, links, ui (.json), schema.ts, validate.ts
 tests/                      Vitest unit tests (npm test)
@@ -166,6 +168,7 @@ Later phases build on these. One rule per bullet; the code comments have the det
 - `ctx.dialogue.play(id, { channel? })` preempts what plays on that channel; resolves `true` when finished, `false` when stopped/preempted (generation token per channel). `dialogue:sequenceEnd` carries `completed`.
 - Channels: `'phone'` (default for a `phoneCall` sequence) and `'main'` (everything else, examines included), so a call goes on while Leah examines or talks; both subtitles show. `stop()` stops both, `stop(channel)` one; `currentOn(channel)`.
 - `ctx.dialogue.playLine(lineId, { channel?, lockInput? })` plays one line of any sequence on its own (default channel `main`; a phone line keeps its phone filter). Same promise and preemption rules.
+- Long lines read in pages: `subtitlePages(text)` (DialogueSystem, `SUBTITLE_PAGE_CHARS` 80) packs whole sentences (then commas, then the middle word) and shows each page for its share of the line's time; the line's words and its `dialogue:line` event are unchanged.
 - `"lockInput": true` on a sequence locks move and look as owner `dialogue:<channel>` while it plays (`dialogue.inputLocked`; examines are refused meanwhile).
 - `waitFor: { trigger }` on a line is satisfied at once if Leah is already inside that box or it has fired (`triggers.isInside(id)` / `hasFired(id)`).
 - Interaction: a prompt shows when an interactable is looked at (view cone dot > 0.97) within 2 m with nothing solid between (`collision.raycast` from the eye, stopping `radius` short of `pos`, so its own collider never hides it). Prompt key: the bound key (`keyLabel`), or the interact pad button when `input.lastDevice === 'gamepad'`. Events `interact:focus { id|null }`, `interact:use { id }` (payloads reused).
