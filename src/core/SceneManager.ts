@@ -100,6 +100,12 @@ interface SceneRequest {
  * scale 1, the renderer's post state (renderer.resetPost: static, grade,
  * desaturate, tape damage...), and the objective is cleared
  * (ObjectiveSystem). See resetSceneState().
+ *
+ * Scene lifetime: exitCurrent() retires the old scene (BaseScene.alive false,
+ * BaseScene.signal aborted, pending BaseScene.wait() resolve false) and drops
+ * every pending ctx.fade.hold (resolves false), so a scene script's async
+ * continuation can tell its scene is gone. request() and flush() also drop
+ * any change asked for outside play (state not playing / cutscene / paused).
  */
 export class SceneManager {
   current: GameScene | null = null;
@@ -133,8 +139,32 @@ export class SceneManager {
     return this.requested !== null || this.loading;
   }
 
-  /** Queue a scene change for the end of this frame (gameplay code). Resolves once that scene is up. */
+  /**
+   * True while gameplay owns the scene (state playing, cutscene or paused):
+   * the only states in which request() / flush() accept a change. On the
+   * title card (state 'menu'), while booting or during QUIT TO TITLE the
+   * title flow owns the scene, and a request can only be a stale
+   * continuation of a scene that already ended (a `fade.hold(...).then`, a
+   * `dialogue.play(...).then` resolved by the quit's stop()).
+   */
+  private get acceptsRequests(): boolean {
+    const s = this.ctx.state;
+    return s === 'playing' || s === 'cutscene' || s === 'paused';
+  }
+
+  /**
+   * Queue a scene change for the end of this frame (gameplay code). Resolves
+   * once that scene is up, or at once if the request is dropped: outside
+   * play (see acceptsRequests) it is ignored with a warning, so a scene
+   * script's late continuation can never load (or auto-save) a scene behind
+   * the title card. Scene code should prefer BaseScene.requestScene, which
+   * also drops requests from a scene that has already exited.
+   */
   request(id: string, opts: GoToOptions = {}): Promise<void> {
+    if (!this.acceptsRequests) {
+      console.warn(`[scenes] request for "${id}" ignored in state "${this.ctx.state}" (a stale continuation of an ended scene?)`);
+      return Promise.resolve();
+    }
     if (this.requested && this.requested.id !== id) console.warn(`[scenes] "${this.requested.id}" replaced by "${id}" in the same frame`);
     this.requested = { id, opts };
     return new Promise((r) => this.requestWaiters.push(r));
@@ -166,6 +196,12 @@ export class SceneManager {
     this.requested = null;
     const waiters = this.requestWaiters;
     this.requestWaiters = [];
+    if (!this.acceptsRequests) {
+      // play ended between the request and the end of the frame (the title flow took over)
+      console.warn(`[scenes] request for "${r.id}" dropped: state is "${this.ctx.state}"`);
+      waiters.forEach((w) => w());
+      return;
+    }
     void this.goTo(r.id, r.opts).then(() => waiters.forEach((w) => w()));
   }
 
@@ -283,6 +319,9 @@ export class SceneManager {
     if (!old) return;
     this.current = null;
     this.entry = null;
+    // scene lifetime: old.alive turns false, its signal aborts, its wait()s and every fade.hold resolve false
+    old.retire?.();
+    ctx.fade.dropHolds();
     for (const s of ctx.systems) s.onSceneExit?.(old, ctx);
     old.exit(ctx);
     ctx.events.emit('scene:exit', { id: old.id });

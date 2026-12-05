@@ -10,6 +10,7 @@ export interface FadeTarget {
  *   await ctx.fade.to(1, 0.6);          fade to black over 0.6 s
  *   ctx.fade.to(1, 0);                   hard cut to black (resolves at once)
  *   await ctx.fade.hold(1);              one second of game time, screen as it is
+ *                                        (false if the scene exited first: see dropHolds)
  *   await ctx.fade.to(0, 2, '#ffffff');  fade in from white
  *
  * It drives the post shader's fade (so the grain and scanlines stay on top of
@@ -33,7 +34,7 @@ export class Fade {
   private dur = 0;
   private t = 0;
   private done: ((reached: boolean) => void) | null = null;
-  private holds: { left: number; resolve: () => void }[] = [];
+  private holds: { left: number; resolve: (elapsed: boolean) => void }[] = [];
 
   constructor(
     private out: FadeTarget,
@@ -77,10 +78,23 @@ export class Fade {
     void this.to(level, 0, color);
   }
 
-  /** Resolves after `seconds` of game time (pauses freeze it). */
-  hold(seconds: number): Promise<void> {
-    if (!(seconds > 0)) return Promise.resolve();
+  /**
+   * Resolves true after `seconds` of game time (pauses freeze it), or false
+   * if a scene exits first (SceneManager calls dropHolds() on every scene
+   * exit): `if (!(await ctx.fade.hold(1))) return;`. In scene code prefer
+   * BaseScene.wait(s), the same thing tied to the scene's lifetime.
+   */
+  hold(seconds: number): Promise<boolean> {
+    if (!(seconds > 0)) return Promise.resolve(true);
     return new Promise((resolve) => this.holds.push({ left: seconds, resolve }));
+  }
+
+  /** Resolve every pending hold false and forget it (SceneManager: scene exit). */
+  dropHolds(): void {
+    if (!this.holds.length) return;
+    const held = this.holds;
+    this.holds = [];
+    for (const h of held) h.resolve(false);
   }
 
   update(dt: number): void {
@@ -99,7 +113,7 @@ export class Fade {
       h.left -= dt;
       if (h.left <= 0) {
         this.holds.splice(i, 1);
-        h.resolve();
+        h.resolve(true);
       }
     }
   }

@@ -351,7 +351,9 @@ interface Voice {
  * every bus fade (fadeBus) comes back to 1 there.
  *
  * The AudioContext is made on the first unlock() (a user gesture), never at
- * boot: no autoplay warning. Until then scenes may call anything here: loops
+ * boot: no autoplay warning. If an unlock() leaves it not running (a pad-only
+ * start: a gamepad poll is not a gesture), the next pointerdown / keydown /
+ * touchstart anywhere resumes it (one listener, removed once it runs). Until then scenes may call anything here: loops
  * wait as pending voices, reverb, bus fades, room tone and mono are remembered.
  *
  * Pause is owned by Game (menu, hidden tab, lost context all go through
@@ -397,6 +399,8 @@ export class AudioSystem implements System {
    * room change never does it: it crossfades between ready rooms).
    */
   private rooms = new Map<string, ReverbRoom>();
+  /** The same rooms as an array, for update()'s per-frame sweep (no Map iterator per frame). */
+  private roomList: ReverbRoom[] = [];
   private activeRoom!: ReverbRoom;
   private reverbReturn!: GainNode;
   private reverbNow: ReverbParams = { ...DEFAULT_REVERB };
@@ -451,6 +455,10 @@ export class AudioSystem implements System {
       console.warn('[audio] no AudioContext:', e);
       return null;
     }
+    // a context that starts running (now or after a gesture) needs no gesture listener any more
+    this.ac.onstatechange = () => {
+      if (this.ac?.state === 'running') this.disarmGestureUnlock();
+    };
     this.buildGraph();
     if (this.ctx_) {
       // later decodes at the device rate (earlier ones play fine, resampled)
@@ -619,7 +627,36 @@ export class AudioSystem implements System {
   async unlock(): Promise<void> {
     if (this.isPaused) return;
     const c = this.ensureContext();
-    if (c && c.state !== 'running') await c.resume().catch(() => {});
+    if (!c || c.state === 'running') return;
+    // Maybe not a real gesture (a gamepad poll, play without a click): resume() then waits or
+    // fails, and the next pointerdown / keydown / touchstart finishes the job. Disarmed on 'running'.
+    this.armGestureUnlock();
+    await c.resume().catch(() => {});
+  }
+
+  private gestureArmed = false;
+  private static readonly GESTURES = ['pointerdown', 'keydown', 'touchstart'] as const;
+  /** One handler for every gesture type: resume the context (unless the game paused it), then disarm once it runs. */
+  private onGesture = (): void => {
+    if (this.ac?.state === 'running') this.disarmGestureUnlock();
+    else if (!this.isPaused) void this.ac?.resume().catch(() => {}); // pause owns a suspended context
+  };
+
+  private armGestureUnlock(): void {
+    if (this.gestureArmed || typeof window === 'undefined') return;
+    this.gestureArmed = true;
+    for (const t of AudioSystem.GESTURES) window.addEventListener(t, this.onGesture, { capture: true, passive: true });
+  }
+
+  private disarmGestureUnlock(): void {
+    if (!this.gestureArmed) return;
+    this.gestureArmed = false;
+    for (const t of AudioSystem.GESTURES) window.removeEventListener(t, this.onGesture, { capture: true });
+  }
+
+  /** True while a gesture listener waits to resume a context that is not running (pad-only start). */
+  get awaitingGesture(): boolean {
+    return this.gestureArmed;
   }
 
   /** True once unlock() has created the AudioContext. */
@@ -694,6 +731,8 @@ export class AudioSystem implements System {
         if (token === this.pauseToken) void c.suspend().catch(() => {});
       }, 60);
     } else {
+      // resumed from a pad press (not a gesture), resume() may wait: the next real gesture finishes it
+      if (c.state !== 'running') this.armGestureUnlock();
       void c
         .resume()
         .then(() => {
@@ -742,7 +781,9 @@ export class AudioSystem implements System {
     }
 
     // rooms that finished fading out: unhook them so their convolvers idle
-    for (const room of this.rooms.values()) {
+    const rooms = this.roomList;
+    for (let i = 0; i < rooms.length; i++) {
+      const room = rooms[i];
       if (room.connected && room !== this.activeRoom && now >= room.idleAt) {
         room.connected = false;
         try {
@@ -1046,6 +1087,7 @@ export class AudioSystem implements System {
       conv.connect(gain).connect(this.reverbReturn);
       room = { conv, gain, connected: false, idleAt: Infinity };
       this.rooms.set(key, room);
+      this.roomList.push(room);
     }
     return room;
   }

@@ -30,6 +30,11 @@
  *      pad button, an examine during a phone call keeping the call, QUIT TO
  *      TITLE from the pause card (and back into play); gamepad auto-repeat
  *      and the pause card's controls strip on a pad.
+ *   7. Lifetime and faults: a scene continuation (fade.hold / dialogue / wait)
+ *      resolving after QUIT TO TITLE is dropped (only the backdrop enters,
+ *      nothing saved) and PRESS START then starts a fresh new game; a system
+ *      that throws every frame never freezes the game (it keeps moving, the
+ *      fault card shows after ~2 s, a good frame takes it away).
  * Prints a PASS/FAIL line per check and a summary. Exit code 1 on any FAIL.
  *
  *   node scripts/smoke.cjs                 checks + screenshots
@@ -1082,6 +1087,112 @@ async function quitToTitle(browser) {
   await page.close();
 }
 
+/**
+ * Review probes p1 / p4: a scene script's async continuation (fade.hold(...).then, dialogue.play(...).then)
+ * resolving after QUIT TO TITLE must not load or save a scene behind the title card, and PRESS START must
+ * then start a fresh new game (flags cleared), not play a stale scene in place.
+ */
+async function staleContinuations(browser) {
+  const page = await newPage(browser, 'stale');
+  await page.goto(`${BASE}?debug=1`);
+  await page.waitForFunction(() => window.__game?.state === 'menu' && document.querySelector('#menu.show .screen.start'), null, { timeout: 30000 });
+  await page.waitForTimeout(1200);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__game.state === 'playing', null, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  const r = await page.evaluate(async () => {
+    const g = window.__game;
+    const SAVE = 'distortedLight.save.v1';
+    localStorage.removeItem(SAVE);
+    // test_room joins the demo order so an auto-save from the stale request would really be written
+    g.data.scenes.order.push('test_room');
+    g.flags.set('smoke_stale_flag', true);
+    const enters = [];
+    window.__smokeEnters = enters;
+    g.events.on('scene:enter', ({ id }) => enters.push({ id, backdrop: g.scenes.entry?.backdrop }));
+    const start = g.data.scenes.startScene;
+    const scene = g.scenes.current;
+    let waited = null;
+    // three kinds of scene script: a raw fade.hold, a dialogue continuation, the scene-scoped wait()
+    g.fade.hold(1).then(() => g.scenes.request(start, { autosave: true }));
+    g.dialogue.play('test_hello').then(() => g.scenes.request(start, { autosave: true }));
+    scene.wait(1).then((ok) => (waited = ok));
+    await g.game.toTitle();
+    await new Promise((res) => setTimeout(res, 2500));
+    return {
+      enters: enters.slice(),
+      save: localStorage.getItem(SAVE),
+      screen: g.menus.screen,
+      state: g.state,
+      backdrop: g.scenes.entry?.backdrop,
+      flag: g.flags.get('smoke_stale_flag'),
+      waited,
+      alive: scene.alive,
+    };
+  });
+  check(
+    'a scene continuation resolving after QUIT TO TITLE is dropped: only the backdrop enters, nothing is saved, wait() resolves false',
+    r.enters.length === 1 && r.enters[0].backdrop === true && r.save === null && r.screen === 'start' && r.state === 'menu' && r.backdrop === true && r.waited === false && r.alive === false,
+    JSON.stringify(r),
+  );
+  await page.waitForTimeout(800);
+  await page.keyboard.press('Enter'); // PRESS START (no save): a new game
+  await page.waitForFunction(() => window.__game.state === 'playing' && !window.__game.scenes.isLoading, null, { timeout: 10000 }).catch(() => {});
+  const after = await page.evaluate(() => {
+    const g = window.__game;
+    const out = { state: g.state, flag: g.flags.get('smoke_stale_flag') ?? null, backdrop: g.scenes.entry?.backdrop, enters: window.__smokeEnters.slice() };
+    g.data.scenes.order.pop();
+    localStorage.removeItem('distortedLight.save.v1');
+    return out;
+  });
+  check(
+    'PRESS START after a dropped stale request starts a fresh new game (flags cleared, a new non-backdrop entry)',
+    after.state === 'playing' && !after.flag && after.backdrop === false && after.enters.length === 2 && after.enters[1].backdrop === false,
+    JSON.stringify(after),
+  );
+  const unexpected = page.errors;
+  check('no console errors (stale continuation run)', unexpected.length === 0, unexpected.join('\n'));
+  await page.close();
+}
+
+/** Review probe p3: a system that throws every frame never freezes the game; the fault card comes after ~2 s and goes again. */
+async function throwingSystem(browser) {
+  const page = await newPage(browser, 'throwing');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await page.waitForFunction(() => window.__game?.scenes.current?.id === 'test_room' && window.__game.state === 'playing', null, { timeout: 30000 });
+  await page.waitForTimeout(500);
+  const z0 = await page.evaluate(() => {
+    const g = window.__game;
+    window.__smokeBad = { frames: 0, on: true };
+    window.__smokeSystem = {
+      update() {
+        window.__smokeBad.frames++;
+        if (window.__smokeBad.on) throw new Error('smoke: a system that throws every frame');
+      },
+    };
+    g.systems.push(window.__smokeSystem);
+    g.player.teleport([0, 0, 0], 0);
+    return g.player.position.z;
+  });
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(800);
+  await page.keyboard.up('KeyW');
+  const mid = await page.evaluate(() => ({ z: window.__game.player.position.z, frames: window.__smokeBad.frames, fade: window.__game.fade.level }));
+  check('a system that throws every frame: the loop keeps ticking and W still moves the player', mid.frames > 10 && mid.z < z0 - 0.3, JSON.stringify({ z0, ...mid }));
+  const fault = await page
+    .waitForFunction(() => window.__game.hud.fault && !document.querySelector('#fade .nosig.fault').hidden, null, { timeout: 20000 })
+    .then(() => true, () => false);
+  await shot(page, 'fault-card.png', { still: true });
+  const logged = page.errors.filter((e) => /a frame threw/.test(e)).length;
+  check('after ~2 s of throwing frames the fault card shows; each distinct error is logged once', fault && logged === 1, JSON.stringify({ fault, logged, errors: page.errors.length }));
+  await page.evaluate(() => (window.__smokeBad.on = false));
+  const gone = await page.waitForFunction(() => !window.__game.hud.fault, null, { timeout: 5000 }).then(() => true, () => false);
+  check('a good frame takes the fault card away again', gone);
+  const other = page.errors.filter((e) => !/\[loop\]/.test(e));
+  check('no console errors besides the loop reporting the thrown error', other.length === 0, other.join('\n'));
+  await page.close();
+}
+
 // ---------------------------------------------------------------- part 5
 /** The UI at one window size: title, pause, settings, controls (glyphs + swap), captions with lift, NO SIGNAL. */
 async function uiShots(browser, w, h, suffix) {
@@ -1250,6 +1361,8 @@ async function noWebGL() {
       await saves(browser);
       await sceneFlow(browser);
       await quitToTitle(browser);
+      await staleContinuations(browser);
+      await throwingSystem(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {

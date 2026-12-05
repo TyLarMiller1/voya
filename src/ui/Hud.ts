@@ -119,6 +119,8 @@ export class Hud {
   private priorityByText = new Map<string, CaptionPriority>();
   private objLabel: HTMLElement;
   private noSig: HTMLElement;
+  /** The fault card (Loop: frames keep throwing): the NO SIGNAL card's look, its own words. */
+  private faultCard: HTMLElement;
   /** CSS pixels per HUD pixel (integer). */
   private scale = 1;
   /** Compact low caption band (setCaptionLow). */
@@ -192,6 +194,11 @@ export class Hud {
     this.noSig.hidden = true;
     this.noSig.setAttribute('role', 'alert');
     this.layers.fade.appendChild(this.noSig);
+    this.faultCard = document.createElement('div');
+    this.faultCard.className = 'nosig fault';
+    this.faultCard.hidden = true;
+    this.faultCard.setAttribute('role', 'alert');
+    this.layers.fade.appendChild(this.faultCard);
 
     this.setSubtitleConfig(this.subCfg);
     this.applyAccessibility();
@@ -209,23 +216,35 @@ export class Hud {
       d.textContent = text;
       return d;
     };
-    this.noSig.replaceChildren(
+    const card = (osd: string, title: string, body: string, hint: string) => [
       // dim TV snow behind the words (~15 % luma): a dead channel, not a flat card
       div('fx snow', ''),
-      div('osd', '\u25A0 ' + ui.noSignalOsd),
-      div('title', ui.noSignal),
-      div('body', ui.noSignalBody),
-      div('hint', ui.noSignalHint),
+      div('osd', '\u25A0 ' + osd),
+      div('title', title),
+      div('body', body),
+      div('hint', hint),
       div('fx grain', ''),
       div('fx scan', ''),
       div('fx vignette', ''),
-    );
+    ];
+    this.noSig.replaceChildren(...card(ui.noSignalOsd, ui.noSignal, ui.noSignalBody, ui.noSignalHint));
+    this.faultCard.replaceChildren(...card(ui.faultOsd, ui.fault, ui.faultBody, ui.faultHint));
   }
 
   /** The NO SIGNAL card (lost WebGL context) on the fade layer, over the frozen picture. */
   setNoSignal(on: boolean): void {
     this.noSig.hidden = !on;
-    this.layers.fade.classList.toggle('on', on);
+    this.layers.fade.classList.toggle('on', on || !this.faultCard.hidden);
+  }
+
+  /** The fault card (Game: the loop's frames keep throwing), on the fade layer like NO SIGNAL. */
+  setFault(on: boolean): void {
+    this.faultCard.hidden = !on;
+    this.layers.fade.classList.toggle('on', on || !this.noSig.hidden);
+  }
+
+  get fault(): boolean {
+    return !this.faultCard.hidden;
   }
 
   get noSignal(): boolean {

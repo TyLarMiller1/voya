@@ -368,6 +368,30 @@ describe('AudioSystem: lazy AudioContext (ENG 10)', () => {
     events.emit('game:state', { from: 'paused', to: 'playing' });
     expect(a.ctx).not.toBeNull();
   });
+
+  it('pad-only start: an unlock that leaves the context suspended arms one gesture listener; a key press resumes, running disarms', () => {
+    const target = new EventTarget();
+    vi.stubGlobal('window', target);
+    try {
+      const { a, actx } = rig();
+      const c = actx as unknown as { state: string; resume: () => Promise<void>; onstatechange: (() => void) | null };
+      c.state = 'suspended'; // the browser refused: a gamepad poll is not a user gesture
+      const resume = vi.fn(() => Promise.resolve());
+      c.resume = resume;
+      void a.unlock();
+      expect(a.awaitingGesture).toBe(true);
+      resume.mockClear();
+      target.dispatchEvent(new Event('keydown'));
+      expect(resume).toHaveBeenCalledTimes(1);
+      c.state = 'running';
+      c.onstatechange?.();
+      expect(a.awaitingGesture).toBe(false);
+      target.dispatchEvent(new Event('pointerdown'));
+      expect(resume).toHaveBeenCalledTimes(1); // listener removed
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('AudioSystem: mono option', () => {

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GameContext } from './Game';
+import type { GoToOptions } from './SceneManager';
 import { CollisionWorld } from './Collision';
 import type { Surface, Vec3Tuple } from './types';
 import type { SceneDef } from '../data/schema';
@@ -23,6 +24,12 @@ export interface GameScene {
   exit(ctx: GameContext): void;
   /** Free geometries, materials, textures. */
   dispose(): void;
+  /**
+   * End of the scene's lifetime: SceneManager calls it as the scene exits
+   * (before any exit hook). BaseScene: `alive` turns false, `signal` aborts,
+   * pending `wait()`s resolve false. Not for scene code to call.
+   */
+  retire?(): void;
 }
 
 export interface AddBoxOptions {
@@ -66,6 +73,52 @@ export abstract class BaseScene implements GameScene {
   readonly assets: readonly string[] = [];
   protected ctx!: GameContext;
   private materialCache = new Map<string, THREE.Material>();
+  private lifetime = new AbortController();
+
+  /**
+   * True until the scene exits (or is disposed unentered). Async scene code
+   * checks it after every await it did not get from wait():
+   *   if (!(await ctx.dialogue.play('1_3_010_peter')) || !this.alive) return;
+   */
+  get alive(): boolean {
+    return !this.lifetime.signal.aborted;
+  }
+
+  /** Aborts when the scene exits: hand it to anything that takes an AbortSignal, or listen for 'abort'. */
+  get signal(): AbortSignal {
+    return this.lifetime.signal;
+  }
+
+  /** GameScene.retire: SceneManager ends the scene's lifetime on exit (idempotent). */
+  retire(): void {
+    if (!this.lifetime.signal.aborted) this.lifetime.abort();
+  }
+
+  /**
+   * Scene-scoped wait on game time (pauses freeze it). Resolves true after
+   * `seconds`, false as soon as the scene has exited (at once if it already
+   * has), so a scripted beat never runs in the next scene or on the title:
+   *   if (!(await this.wait(2))) return;
+   */
+  wait(seconds: number): Promise<boolean> {
+    if (!this.alive) return Promise.resolve(false);
+    // fade.hold resolves false when any scene exits (SceneManager.exitCurrent)
+    return this.ctx.fade.hold(seconds).then((ok) => ok && this.alive);
+  }
+
+  /**
+   * Scene-scoped scene change (scenes.request at the end of the frame): dropped
+   * with a warning once this scene has exited, so a late continuation can never
+   * change (or auto-save) the scene that replaced it. Resolves once the change
+   * is done or dropped.
+   */
+  requestScene(id: string, opts?: GoToOptions): Promise<void> {
+    if (!this.alive) {
+      console.warn(`[scenes] "${this.id}" has exited: its request for "${id}" is ignored`);
+      return Promise.resolve();
+    }
+    return this.ctx.scenes.request(id, opts);
+  }
 
   constructor(
     readonly id: string,
@@ -105,6 +158,7 @@ export abstract class BaseScene implements GameScene {
    * so the next scene reuses their GPU buffers instead of re-uploading them.
    */
   dispose(): void {
+    this.retire();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh && !m.userData.shared) m.geometry.dispose();

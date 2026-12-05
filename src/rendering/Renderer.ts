@@ -134,8 +134,9 @@ export class PS1Renderer {
    * Each source of screen static (a nearby suited figure, the suit overlay,
    * a cutscene) owns its share; the uniform is their sum, clamped to 0..1.
    * Set 0 to release a share. Allocates only the first time an owner appears.
-   * Every share is released when a scene exits (Game calls clearStatic on
-   * scene:exit), so a scene never leaves static behind in the next one.
+   * Every share is released when a scene exits (SceneManager.resetSceneState
+   * calls renderer.resetPost(), which calls clearStatic()), so a scene never
+   * leaves static behind in the next one.
    */
   setStatic(owner: string, amount: number): void {
     this.uniforms.uStatic.value = this.staticShares.set(owner, amount);

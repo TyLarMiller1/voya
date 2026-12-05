@@ -42,6 +42,18 @@ vi.mock('../src/scenes', () => {
     other: async () => ({ default: make('other') }),
     slow: async () => ({ default: make('slow') }),
     broken: async () => ({ default: make('broken', true) }),
+    // a real BaseScene (scene lifetime: alive, signal, wait, requestScene)
+    based: async () => {
+      const { BaseScene } = await import('../src/core/BaseScene');
+      return {
+        default: class extends BaseScene {
+          constructor(ctx: GameContext) {
+            super('based', ctx);
+          }
+          async load() {}
+        },
+      };
+    },
   };
   return {
     sceneLoader: (scenes: ScenesData, id: string) => {
@@ -55,12 +67,18 @@ const { SceneManager } = await import('../src/core/SceneManager');
 const { DEFAULT_TUNING } = await import('../src/player/PlayerController');
 const { TriggerSystem } = await import('../src/core/Triggers');
 
-/** A fade that arrives at once, recording every level asked for (seconds 0 = cut); counts changes like Fade. */
+/** A fade that arrives at once, recording every level asked for (seconds 0 = cut); counts changes like Fade. Holds wait for dropHolds / tick. */
 function fakeFade() {
   const log: string[] = [];
+  const holds: ((ok: boolean) => void)[] = [];
   const fade = {
     level: 0,
     changes: 0,
+    holds,
+    hold: (_s: number) => new Promise<boolean>((r) => holds.push(r)),
+    /** Every hold elapses (as if its game time passed). */
+    tick: () => holds.splice(0).forEach((r) => r(true)),
+    dropHolds: vi.fn(() => holds.splice(0).forEach((r) => r(false))),
     to: vi.fn(async (level: number, seconds: number) => {
       fade.level = level;
       fade.changes++;
@@ -79,7 +97,7 @@ function fakeFade() {
 /** Player and input as a scene may leave them (Phase 3+ scenes change these). */
 function fakePlayerInput() {
   const camera = { name: 'player-camera' };
-  const player = { camera, controlsCamera: true, tuning: { ...DEFAULT_TUNING }, position: new THREE.Vector3() };
+  const player = { camera, controlsCamera: true, tuning: { ...DEFAULT_TUNING }, position: new THREE.Vector3(), setWorld() {}, teleport() {} };
   const locks = new InputLocks();
   const input = {
     moveScale: 1,
@@ -103,7 +121,7 @@ function setup() {
     startScene: 'start',
     order: [],
     scenes: Object.fromEntries(
-      ['start', 'good', 'other', 'broken', 'p1', 'slow'].map((id) => [id, { title: id, module: id === 'p1' ? null : id, next: null }]),
+      ['start', 'good', 'other', 'broken', 'p1', 'slow', 'based'].map((id) => [id, { title: id, module: id === 'p1' ? null : id, next: null }]),
     ),
   };
   // 'slow' (scenes.json fades): fades in over 3 s and leaves with a hard cut
@@ -111,6 +129,7 @@ function setup() {
   const { fade, log } = fakeFade();
   const { player, input } = fakePlayerInput();
   const ctx = {
+    state: 'playing',
     data: { scenes },
     systems: [],
     events: { emit: vi.fn() },
@@ -296,6 +315,70 @@ describe('SceneManager', () => {
     expect(sm.current?.id).toBe('other');
     expect(sm.changePending).toBe(false);
   });
+
+  it('request() outside play (title card, QUIT TO TITLE) is ignored: a stale continuation never loads or saves (review p1/p4)', async () => {
+    const { sm, ctx } = setup();
+    await sm.goTo('good');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    // toTitle: state 'menu', the backdrop goes up
+    ctx.state = 'menu';
+    await sm.goTo('start', { backdrop: true });
+    // a scene script's fade.hold(1).then(() => request(..., { autosave: true })) resolves now
+    await sm.request('other', { autosave: true });
+    sm.flush();
+    expect(sm.changePending).toBe(false);
+    expect(loaded).toEqual(['good', 'start']);
+    expect(sm.entry?.backdrop).toBe(true);
+    expect(ctx.save.write).not.toHaveBeenCalled();
+    // a request made in play but flushed after play ended is dropped too
+    ctx.state = 'playing';
+    const late = sm.request('other', { autosave: true });
+    ctx.state = 'menu';
+    sm.flush();
+    await late;
+    expect(sm.current?.id).toBe('start');
+    expect(ctx.save.write).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+    // paused and cutscene still accept (a cutscene's scene cut, a restart from the pause flow)
+    ctx.state = 'cutscene';
+    const cut = sm.request('other');
+    sm.flush();
+    await cut;
+    expect(sm.current?.id).toBe('other');
+  });
+
+  it('scene lifetime: wait() resolves true on time, false once the scene exits; requestScene from an exited scene is dropped', async () => {
+    const { sm, fade, ctx } = setup();
+    (ctx as unknown as { scenes: unknown }).scenes = sm;
+    await sm.goTo('based');
+    type Lifetime = { alive: boolean; signal: AbortSignal; wait(s: number): Promise<boolean>; requestScene(id: string, o?: object): Promise<void> };
+    const scene = sm.current as unknown as Lifetime;
+    expect(scene.alive).toBe(true);
+    const onTime = scene.wait(1);
+    fade.tick();
+    expect(await onTime).toBe(true);
+
+    const late = scene.wait(5);
+    const hold = fade.hold(5); // a raw ctx.fade.hold from the same scene
+    let aborted = false;
+    scene.signal.addEventListener('abort', () => (aborted = true));
+    await sm.goTo('good'); // the scene exits
+    expect(await late).toBe(false);
+    expect(await hold).toBe(false);
+    expect(fade.dropHolds).toHaveBeenCalled();
+    expect(scene.alive).toBe(false);
+    expect(aborted).toBe(true);
+    expect(await scene.wait(1)).toBe(false); // already gone: at once
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await scene.requestScene('other', { autosave: true });
+    sm.flush();
+    expect(sm.changePending).toBe(false);
+    expect(sm.current?.id).toBe('good');
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
 });
 
 describe('scene change from a trigger (review repro: exit door overlapping a dialogue zone)', () => {
@@ -306,6 +389,7 @@ describe('scene change from a trigger (review repro: exit door overlapping a dia
     const dialogue = { play: vi.fn(async () => true), onSceneExit: vi.fn() };
     const { fade } = fakeFade();
     const ctx = {
+      state: 'playing',
       events,
       flags,
       fade,

@@ -290,17 +290,19 @@ export default class TestRoom extends BaseScene {
   private readonly dripPos = new THREE.Vector3(-2.4, 0.06, 3.55);
   private readonly headPos = new THREE.Vector3();
 
+  /** Preloaded by SceneManager before load() (BaseScene.assets). */
+  readonly assets = [
+    'tex.concrete', 'tex.wood', 'tex.bricks', 'tex.checker', 'tex.water', 'tex.metal', 'tex.plaster', 'tex.paint', 'tex.rust', 'tex.notice',
+    'model.photo', 'model.crate', 'model.door', 'model.figure', 'model.tv',
+    'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.footstep.wood', 'sfx.hum.test', 'sfx.buzz.tube', 'sfx.static.suit',
+    'amb.rain.distant', 'sfx.siren.distant', 'sfx.drip', 'sfx.static.crackle',
+  ];
+
   constructor(ctx: GameContext) {
     super('test_room', ctx);
   }
 
   async load(ctx: GameContext): Promise<void> {
-    await ctx.assets.preload([
-      'tex.concrete', 'tex.wood', 'tex.bricks', 'tex.checker', 'tex.water', 'tex.metal', 'tex.plaster', 'tex.paint', 'tex.rust', 'tex.notice',
-      'model.photo', 'model.crate', 'model.door', 'model.figure', 'model.tv',
-      'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.footstep.wood', 'sfx.hum.test', 'sfx.buzz.tube', 'sfx.static.suit',
-      'amb.rain.distant', 'sfx.siren.distant', 'sfx.drip', 'sfx.static.crackle',
-    ]);
     // our own copy: the cached texture is shared, and we animate its offset
     this.waterTex = ctx.assets.getTexture('tex.water').clone();
     this.waterTex.needsUpdate = true;

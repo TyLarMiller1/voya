@@ -362,6 +362,11 @@ export interface UiText {
     noSignal: string;
     noSignalBody: string;
     noSignalHint: string;
+    /** The fault card (Loop: about 2 s of frames in a row threw): same look as NO SIGNAL. */
+    faultOsd: string;
+    fault: string;
+    faultBody: string;
+    faultHint: string;
     /** Phone panel status words (Hud.showPhone state 'incoming' | 'dialing' | 'connected'). */
     phoneIncoming: string;
     phoneDialing: string;

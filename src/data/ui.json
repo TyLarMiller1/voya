@@ -133,6 +133,10 @@
     "noSignal": "NO SIGNAL",
     "noSignalBody": "The graphics card dropped the picture. The game is paused where you left it and carries on when it comes back.",
     "noSignalHint": "If it stays black, reload.",
+    "faultOsd": "TRACKING",
+    "fault": "TAPE JAMMED",
+    "faultBody": "Something broke while the game was running. Reload the page to carry on from your last save.",
+    "faultHint": "Details are in the browser console (F12)",
     "phoneIncoming": "INCOMING",
     "phoneDialing": "CALLING",
     "phoneConnected": "CONNECTED"

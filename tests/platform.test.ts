@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Loop, type FrameScheduler } from '../src/core/Loop';
 import { Fade } from '../src/core/Fade';
 import { PauseController, type PauseHost } from '../src/core/PauseController';
@@ -77,6 +77,53 @@ describe('Loop', () => {
     expect(ticks).toBe(10);
     expect(pending.size).toBe(1);
   });
+
+  it('a tick that throws never stops the loop: logged once per distinct error, the next frame still runs (review p3)', () => {
+    const { sched, frame, pending } = fakeFrames();
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let ticks = 0;
+    const loop = new Loop(() => {
+      ticks++;
+      if (ticks <= 3) throw new Error('one bad frame in a scene script');
+      if (ticks === 4) throw new TypeError('another bug');
+    }, sched);
+    loop.start();
+    for (let i = 0; i < 10; i++) frame();
+    expect(ticks).toBe(10);
+    expect(pending.size).toBe(1);
+    expect(loop.failures).toBe(0); // good frames since
+    // the same error thrown three times is logged once; a different one once more
+    expect(err.mock.calls.filter((c) => String(c[0]).startsWith('[loop] a frame threw')).length).toBe(2);
+    err.mockRestore();
+  });
+
+  it('after maxFailures throwing frames in a row: onFault once; a good frame: onRecover', () => {
+    const { sched, frame } = fakeFrames();
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let broken = true;
+    let ticks = 0;
+    const calls: string[] = [];
+    const loop = new Loop(
+      () => {
+        ticks++;
+        if (broken) throw new Error('every frame');
+      },
+      sched,
+      { maxFailures: 5, onFault: () => calls.push('fault'), onRecover: () => calls.push('recover') },
+    );
+    loop.start();
+    for (let i = 0; i < 4; i++) frame();
+    expect(calls).toEqual([]);
+    for (let i = 0; i < 20; i++) frame();
+    expect(calls).toEqual(['fault']); // once, not every frame
+    expect(loop.isFaulted).toBe(true);
+    expect(ticks).toBe(24); // still ticking
+    broken = false;
+    frame();
+    expect(calls).toEqual(['fault', 'recover']);
+    expect(loop.isFaulted).toBe(false);
+    err.mockRestore();
+  });
 });
 
 // ---------------------------------------------------------------------- Fade
@@ -123,6 +170,17 @@ describe('Fade (ctx.fade)', () => {
     f.update(0.7);
     await Promise.resolve();
     expect(held).toBe(true);
+  });
+
+  it('dropHolds() (scene exit) resolves every pending hold false; a hold that elapses resolves true', async () => {
+    const f = new Fade(target(), 0);
+    const dropped = f.hold(2);
+    f.dropHolds();
+    expect(await dropped).toBe(false);
+    const kept = f.hold(0.5);
+    f.update(0.6);
+    expect(await kept).toBe(true);
+    expect(await f.hold(0)).toBe(true);
   });
 
   it('the ending: hard cut to black, one second, then fade in', async () => {

@@ -109,6 +109,8 @@ export interface GameContext {
  * (a scene change requested this frame starts here, never mid-update) ->
  * [not paused: hud timers, fade] -> audio -> menus.frame (a card's gamepad
  * poll) -> render(activeCamera) -> debug -> input.endFrame. Nothing that tells time advances while paused.
+ * A throw in the update phase skips the rest of that phase only (scenes.flush onward still runs); the
+ * Loop catches it, logs it once and keeps ticking (the fault card after ~2 s of throwing frames).
  *
  * Pause, hidden tab and WebGL context loss go through PauseController.
  */
@@ -193,7 +195,13 @@ export class Game {
     this.ctx = ctx;
 
     this.debug = new Debug(ctx);
-    this.loop = new Loop((dt, t) => this.tick(dt, t));
+    // A throwing frame is caught and logged by the Loop; ~2 s of frames in a row throwing shows the
+    // fault card (ui.json hud.fault*) over the picture, and a good frame takes it away again.
+    this.loop = new Loop((dt, t) => this.tick(dt, t), undefined, {
+      maxFailures: 120,
+      onFault: () => hud.setFault(true),
+      onRecover: () => hud.setFault(false),
+    });
     this.autostart = params.has('autostart');
 
     this.pause = new PauseController({
@@ -414,27 +422,42 @@ export class Game {
 
     const live = ctx.state === 'playing' || ctx.state === 'cutscene';
     // A scene change in flight (requested, fading out, loading): the old scene is over and nothing updates it.
-    if (live && scenes.current && !scenes.changePending) {
-      scenes.update(dt);
-      ctx.player.update(dt, ctx);
-      const systems = ctx.systems;
-      for (let i = 0; i < systems.length && !scenes.changePending; i++) systems[i].update?.(dt, ctx);
+    // try/finally: a throwing scene or system skips the rest of the update phase only; the frame still
+    // flushes, fades, mixes, draws and ends (the Loop catches and logs the error once and keeps going).
+    try {
+      if (live && scenes.current && !scenes.changePending) {
+        scenes.update(dt);
+        ctx.player.update(dt, ctx);
+        const systems = ctx.systems;
+        for (let i = 0; i < systems.length && !scenes.changePending; i++) systems[i].update?.(dt, ctx);
+      }
+    } finally {
+      this.endOfFrame(dt, time);
     }
-    // a scene change requested during the update phase starts now, between frames' work
-    scenes.flush();
-    // subtitles / objective / call timer / fades run on game time: frozen while paused
-    if (ctx.state !== 'paused') {
-      ctx.hud.update(dt);
-      ctx.fade.update(dt);
+  }
+
+  /** Everything after the update phase (see tick): runs even if the update phase threw. */
+  private endOfFrame(dt: number, time: number): void {
+    const ctx = this.ctx;
+    try {
+      // a scene change requested during the update phase starts now, between frames' work
+      ctx.scenes.flush();
+      // subtitles / objective / call timer / fades run on game time: frozen while paused
+      if (ctx.state !== 'paused') {
+        ctx.hud.update(dt);
+        ctx.fade.update(dt);
+      }
+      ctx.audio.update(dt, ctx);
+
+      // menu cards poll the gamepad here (the loop runs in every state: one rAF chain)
+      ctx.menus.frame();
+
+      const scene = ctx.scenes.current;
+      if (scene && !ctx.renderer.contextLost) ctx.renderer.render(scene.scene, ctx.activeCamera, time);
+      this.debug.update(dt, this.loop.fps, this.loop.rawDt);
+    } finally {
+      // this frame's presses never leak into the next, whatever threw
+      ctx.input.endFrame();
     }
-    ctx.audio.update(dt, ctx);
-
-    // menu cards poll the gamepad here (the loop runs in every state: one rAF chain)
-    ctx.menus.frame();
-
-    const scene = ctx.scenes.current;
-    if (scene && !ctx.renderer.contextLost) ctx.renderer.render(scene.scene, ctx.activeCamera, time);
-    this.debug.update(dt, this.loop.fps, this.loop.rawDt);
-    ctx.input.endFrame();
   }
 }
