@@ -1,5 +1,6 @@
 {
   "startScene": "test_room",
+  "titleBackdrop": "test_room",
   "order": [
     "p1",
     "p2",
