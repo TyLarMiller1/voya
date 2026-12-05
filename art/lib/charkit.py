@@ -144,7 +144,12 @@ class Builder:
     def uv(self, rect_px, u, v):
         """u, v in 0..1 inside a pixel rectangle (x0, y0, x1, y1) of the atlas (y up)."""
         x0, y0, x1, y1 = rect_px
-        return ((x0 + u * (x1 - x0)) / self.atlas, (y0 + v * (y1 - y0)) / self.atlas)
+        # inset half a texel: the runtime samples nearest with repeat wrapping and the
+        # PS1 affine warp, so a UV sitting exactly on a region's edge can pick up the
+        # neighbouring region (or wrap to the far side of the atlas: a stray line of
+        # another colour down a seam)
+        h = 0.5
+        return ((x0 + h + u * (x1 - x0 - 2 * h)) / self.atlas, (y0 + h + v * (y1 - y0 - 2 * h)) / self.atlas)
 
     # -- lofts ----------------------------------------------------------------
 

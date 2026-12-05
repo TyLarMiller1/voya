@@ -597,6 +597,14 @@ def paint(path):
         for k in range(5):
             y = hv(0.32) + k * 6
             P.rect_mul(R_HOUSING, x0, y, x0 + 10, y + 2, 0.35)
+    # flanks and underside in shade: the plastic is moulded darker at the sides and the
+    # grime collects there, so from the side the box reads as a deep object with a
+    # lit top and a dark flank, not a pale cardboard slab
+    for u0 in (0.25, 0.75):
+        P.rect_mul(R_HOUSING, int(u0 * HW), hv(0.28), int((u0 + 0.125) * HW), hv(0.65), 0.66)
+    P.rect_mul(R_HOUSING, 0, hv(0.28), int(0.125 * HW), hv(0.65), 0.58)
+    for u0 in (0.125, 0.375, 0.625, 0.875):  # chamfers between: half way
+        P.rect_mul(R_HOUSING, int(u0 * HW), hv(0.28), int((u0 + 0.125) * HW), hv(0.65), 0.85)
     # top face: dust settled, lighter; drips of grime down the front
     P.rect_mul(R_HOUSING, int(0.5 * HW), hv(0.28), int(0.625 * HW), hv(0.6), 1.18)
     # bezel ring (v 0.65..0.86): a lighter plastic with a moulded edge
@@ -692,16 +700,35 @@ def bake_screen_light(ob, zc, front):
                 glow *= 4.2 * down + 3.4 * fwdn * onface
             else:
                 glow *= 1.6
+        else:
+            # the glass throws its light forward: faces turned sideways (the coat's
+            # flanks beside the box) take a quarter, so from the side the figure stays dark
+            glow *= 0.25 + 0.75 * min(1.0, max(0.0, -n.y))
         # the housing itself would otherwise glow: it sits behind its own glass
         if fwd > front - 0.02:
             glow *= 0.25
         up = max(0.0, n.z)
         side = max(0.0, abs(n.x) - 0.55) / 0.45
-        back = 0.0 if head else max(0.0, n.y)
+        backn = max(0.0, n.y)
         high = min(1.0, max(0.0, (p.z - 1.25) / 0.2))
-        rim = high * (0.9 * up * up * (1.0 if not head else 0.9) + (0.15 if head else 0.6) * side + 0.35 * back)
-        if head and p.z < 1.84:
-            rim *= 0.25  # the face stays the darkest thing on the figure
+        if head:
+            # the tube hangs behind and above: the crown, the back of the skull and the
+            # outline of the balaclava catch a faint cold edge, so up close the head
+            # stays a readable shape against the red lamp at the far end (the folds of
+            # the nylon pick it up on their upper faces). The face's front planes stay
+            # the darkest thing on the figure.
+            rim = high * (1.8 * up * up + 1.8 * side + 1.5 * backn)
+            if n.y < -0.3 and p.z < 1.84:
+                rim *= 0.25
+        else:
+            # side faces only as far as they turn toward the tube behind: a pure side
+            # plane takes a third (seen from the side the coat read as lit flat card)
+            rim = high * (0.9 * up * up + 0.6 * side * (0.35 + 0.65 * backn) + 0.35 * backn)
+        # the CRT housings: their flanks take no side rim (they read as pale card from
+        # the side); the dust on their tops still catches the tube
+        in_box = abs(p.x) < 0.215 and ((-p.y > 0.106 and abs(p.z - zc) < 0.17) or (p.y > 0.108 and abs(p.z - (zc + 0.017)) < 0.15))
+        if in_box:
+            rim = high * 0.6 * up * up
         at.data[i].vector = (glow * 0.62 + rim * 0.42, glow * 0.8 + rim * 0.62, glow * 0.95 + rim * 0.58)
 
 

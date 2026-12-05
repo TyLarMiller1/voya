@@ -60,9 +60,12 @@ collision boxes, Cycles AO baked to the `Col` vertex colour.
   `screen_front`, `screen_back` (the suited figure's screens: the runtime puts the
   animated static on them, see `prepareLoadedModel` in `src/assets/placeholderModels.ts`).
 - **Budget:** PS1-era, about 1,500-3,000 triangles per character (figure ~2,530 incl.
-  screens, Leah ~1,910); one 256 px atlas and one material per character (the figure
+  screens, Leah ~1,970); one 256 px atlas and one material per character (the figure
   adds two screen materials). Silhouettes faceted on purpose: 16 sides round the coat,
   12 round the head, 8 on limbs.
+- **Atlas UVs:** `Builder.uv` in `lib/charkit.py` insets every atlas region by half a texel,
+  so nearest-neighbour sampling never wraps into the neighbouring region (a seam on the edge
+  once drew a line of scarf orange down Leah's back). Every character atlas follows this.
 - **Textures:** power-of-two PNG, 256 px, painted procedurally in the script (wool
   noise, fold streaks, seams, stains, grime), posterized, sampled nearest. Baked
   **ambient occlusion lives in vertex colour** (`Col` -> glTF `COLOR_0`, FBX vertex

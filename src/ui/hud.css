@@ -461,9 +461,23 @@ html:not(.pixel-font) #hud {
 #menu .screen.start::before {
   background: radial-gradient(ellipse 40% 20% at 50% 24%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.3) 55%, rgba(0, 0, 0, 0) 100%);
 }
+/*
+ * Pause: a tape on PAUSE. The game stops behind the card but keeps rendering (the
+ * world is frozen, the grain still crawls), so the last frame shows through as a
+ * dimmed, washed-out freeze-frame: colour pulled down (backdrop-filter; where it is
+ * unsupported the shade alone still holds), a soft dark column behind the words for
+ * legibility, the edges sinking to black. The pause bar's noise rides over it.
+ */
 #menu .screen.pause {
-  background: rgba(2, 3, 5, 0.7);
+  background:
+    radial-gradient(ellipse 34% 46% at 50% 47%, rgba(2, 3, 5, 0.56) 0%, rgba(2, 3, 5, 0.42) 62%, rgba(2, 3, 5, 0) 100%),
+    radial-gradient(ellipse 82% 78% at 50% 50%, rgba(2, 3, 5, 0.22) 40%, rgba(0, 0, 0, 0.74) 100%);
+  -webkit-backdrop-filter: saturate(0.4) brightness(0.9);
+  backdrop-filter: saturate(0.4) brightness(0.9);
   cursor: default;
+}
+#menu .screen.pause::before {
+  background: radial-gradient(ellipse 34% 14% at 50% 25%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0) 100%);
 }
 
 /*

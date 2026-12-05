@@ -113,10 +113,11 @@ def head_v(z):
 def build_body(b):
     # --- coat to the knee, 16 sides ---
     coat = [
-        (1.415, 0.068, 0.055, 0.060, 2.0),
-        (1.395, 0.124, 0.074, 0.080, 2.0),
-        (1.368, 0.164, 0.090, 0.092, 2.0),
-        (1.330, 0.174, 0.097, 0.095, 2.2),
+        (1.418, 0.066, 0.055, 0.060, 1.9),
+        (1.404, 0.106, 0.068, 0.074, 1.9),
+        (1.384, 0.140, 0.082, 0.086, 1.9),
+        (1.356, 0.162, 0.092, 0.093, 2.0),
+        (1.322, 0.171, 0.097, 0.095, 2.1),
         (1.262, 0.166, 0.104, 0.092, 2.2),
         (1.170, 0.149, 0.094, 0.087, 2.2),
         (1.080, 0.138, 0.085, 0.083, 2.2),
@@ -222,36 +223,38 @@ def build_body(b):
         (1.500, HY, 0.055, 0.076, 0.052, head_w),
         (1.524, HY, 0.061, 0.083, 0.074, head_w),
         (1.550, HY, 0.066, 0.086, 0.088, head_w),
-        (1.575, HY, 0.069, 0.081, 0.096, head_w),
-        (1.595, HY, 0.070, 0.084, 0.099, head_w),
-        (1.625, HY, 0.067, 0.078, 0.098, head_w),
-        (1.655, HY, 0.056, 0.059, 0.086, head_w),
+        (1.575, HY, 0.071, 0.081, 0.100, head_w),
+        (1.595, HY, 0.073, 0.084, 0.104, head_w),
+        (1.625, HY, 0.071, 0.080, 0.103, head_w),
+        (1.655, HY, 0.060, 0.062, 0.090, head_w),
         (1.678, HY + 0.006, 0.032, 0.030, 0.052, head_w),
     ]
     b.loft([Ring((0, y, z), prof(12, rx, rf, rb, 2.0, face_mod(z)), w) for z, y, rx, rf, rb, w in head],
            R_HEAD, cap_end=True, cap_point=Vector((0, HY + 0.02, 1.688)), v_list=[head_v(h[0]) for h in head], cap_rect=(128, 244, 256, 256))
     # ears, mostly under the hair
     m0 = b.mark()
-    b.box((0.064, HY + 0.010, 1.562), (0.011, 0.022, 0.040), head_w, (82, 150, 94, 158), smooth=True)
+    b.box((0.061, HY + 0.012, 1.560), (0.009, 0.018, 0.032), head_w, (82, 150, 94, 158), smooth=True)
     b.mirror_from(*m0)
     # the ponytail: gathered low at the back of the head, a band, hanging onto the scarf
     tail = [
-        ((0, HY + 0.086, 1.585), 0.022, 0.020, 0.022),
-        ((0, HY + 0.096, 1.563), 0.014, 0.013, 0.014),
-        ((0, HY + 0.097, 1.553), 0.014, 0.013, 0.014),
-        ((0, HY + 0.103, 1.520), 0.023, 0.019, 0.022),
-        ((0.004, HY + 0.108, 1.465), 0.019, 0.016, 0.019),
-        ((0.008, HY + 0.108, 1.420), 0.011, 0.010, 0.011),
+        ((0, HY + 0.080, 1.600), 0.030, 0.020, 0.024),
+        ((0, HY + 0.097, 1.575), 0.030, 0.022, 0.026),
+        ((0, HY + 0.104, 1.556), 0.017, 0.015, 0.016),
+        ((0, HY + 0.106, 1.546), 0.018, 0.016, 0.017),
+        ((-0.002, HY + 0.114, 1.515), 0.032, 0.020, 0.022),
+        ((-0.006, HY + 0.120, 1.475), 0.031, 0.018, 0.020),
+        ((-0.012, HY + 0.124, 1.432), 0.024, 0.014, 0.016),
+        ((-0.018, HY + 0.124, 1.392), 0.013, 0.009, 0.010),
     ]
-    loft_path(b, tail, R_HAIR, n=6, weights=lambda i: {'head': 1.0} if i < 4 else {'head': 0.6, 'neck_01': 0.4},
-              cap_point=Vector((0.010, HY + 0.104, 1.398)), hint=(0, 1, 0), v_range=(1.0, 0.0), rot=0.5)
+    loft_path(b, tail, R_HAIR, n=6, weights=lambda i: {'head': 1.0} if i < 4 else {'head': 0.5, 'neck_01': 0.5},
+              cap_point=Vector((-0.021, HY + 0.121, 1.372)), hint=(0, 1, 0), v_range=(1.0, 0.0), rot=0.5)
 
     # --- left arm, hand (mirrored) ---
     m0 = b.mark()
     arm = [
-        ((0.130, 0.000, 1.375), 0.044, 0.046, 0.046, {'clavicle_l': 0.5, 'upperarm_l': 0.5}),
-        ((0.170, -0.004, 1.366), 0.052, 0.055, 0.057, {'upperarm_l': 0.85, 'clavicle_l': 0.15}),
-        ((0.188, -0.008, 1.270), 0.047, 0.049, 0.050, {'upperarm_l': 1.0}),
+        ((0.128, 0.000, 1.352), 0.036, 0.040, 0.040, {'clavicle_l': 0.5, 'upperarm_l': 0.5}),
+        ((0.166, -0.004, 1.336), 0.048, 0.052, 0.053, {'upperarm_l': 0.85, 'clavicle_l': 0.15}),
+        ((0.186, -0.008, 1.262), 0.047, 0.049, 0.050, {'upperarm_l': 1.0}),
         ((0.203, -0.012, 1.150), 0.043, 0.045, 0.045, {'upperarm_l': 1.0}),
         ((0.211, -0.015, 1.090), 0.041, 0.044, 0.043, {'upperarm_l': 0.5, 'lowerarm_l': 0.5}),
         ((0.224, -0.025, 0.960), 0.039, 0.042, 0.040, {'lowerarm_l': 1.0}),
@@ -381,7 +384,7 @@ def paint(path):
 
 
     # head: pale, tired skin; dark brown hair pulled back from the face into the ponytail
-    skin = '#b39484'
+    skin = '#a98a79'
     P.fill(R_HEAD, skin)
     P.noise(R_HEAD, 8, 0.05)
     reg = P.region(R_HEAD)
@@ -394,24 +397,38 @@ def paint(path):
     def zv(z):
         return head_v(z)
     # hairline: over the forehead (pulled back, a centre part), down the temples, behind the ears, the nape
-    hairline = np.where(du < 0.17, zv(1.630) + 0.02 * (du / 0.17) ** 2,
-               np.where(du < 0.24, zv(1.630) - (du - 0.17) / 0.07 * (zv(1.630) - zv(1.545)),
-                        zv(1.545) - (du - 0.24) / 0.26 * (zv(1.545) - zv(1.488))))
+    # (behind the ears the hair comes down to the nape: from behind she must read as a
+    # head of hair drawn into the ponytail, not a cap over a bald skull)
+    # (the front edge arcs down toward the temples: a hairline, not the rim of a cap)
+    hairline = np.where(du < 0.17, zv(1.638) - (zv(1.638) - zv(1.612)) * (du / 0.17) ** 2,
+               np.where(du < 0.23, zv(1.612) - (du - 0.17) / 0.06 * (zv(1.612) - zv(1.530)),
+                        zv(1.530) - np.minimum(1.0, (du - 0.23) / 0.12) * (zv(1.530) - zv(1.478))))
     hair = v > hairline
-    hcol = P.hex('#2b1f18')
+    # painted form, the way PS1 faces carried their shading: the face's sides turn away
+    # into shadow (temples, cheeks toward the ears), the eye sockets and the hollow under
+    # the cheekbones sink, the jaw line darkens toward the neck; the brow, the bridge of
+    # the nose and the cheekbones keep the light. Under a flat key it still reads as a face.
+    side = np.clip((du - 0.05) / 0.17, 0.0, 1.0)
+    form = 1.0 - 0.34 * side * side * (3 - 2 * side)
+    hollow = np.exp(-(((du - 0.11) / 0.04) ** 2 + ((v - zv(1.535)) / (zv(1.56) - zv(1.535))) ** 2))
+    form *= 1.0 - 0.16 * hollow
+    jaw = np.clip((zv(1.53) - v) / (zv(1.53) - zv(1.49)), 0.0, 1.0)
+    form *= 1.0 - 0.22 * jaw * (0.4 + 0.6 * side)
+    reg[:] = reg * form[:, :, None]
+    hcol = P.hex('#402c1c')
     reg[hair] = hcol
     # strands: streaks running back toward the ponytail
     nz = P.value_noise(Wh, Hh, 2)
     streak = (np.sin(xx * 1.9 + nz * 6) * 0.5 + 0.5)
-    reg[hair] *= (0.8 + 0.4 * streak[hair])[:, None]
+    reg[hair] *= (0.72 + 0.5 * streak[hair])[:, None]
     # the centre part and a sheen band across the crown
     part = hair & (du < 0.012) & (v > zv(1.63))
     reg[part] *= 1.5
     sheen = hair & (np.abs(v - zv(1.645)) < 0.03)
-    reg[sheen] *= 1.35
+    reg[sheen] *= 1.45
     # a few loose strands across the temples
     for sx in (-1, 1):
-        for k in range(1):
+        for k in range(2):
             x = int(Wh * (0.5 + sx * (0.15 + 0.012 * k)))
             P.rect_set(R_HEAD, x, int(zv(1.575) * Hh) - k * 2, x + 1, int(zv(1.62) * Hh), '#3a2a20')
     # face: features at the front (j 5/7 at u 0.5 -/+ 0.083 are the eyes)
@@ -424,16 +441,22 @@ def paint(path):
         x0 = px(0.5 + sx * 0.05)
         x1 = px(0.5 + sx * 0.125)
         a, b2 = sorted((x0, x1))
-        P.rect_set(R_HEAD, a, py(1.590), b2, py(1.590) + 3, '#2a1d16')
+        # thin, brown, a little drawn together at the inner ends (worry), tapering out
+        mid = (a + b2) // 2
+        inner = (a, mid) if sx > 0 else (mid, b2)
+        outer = (mid, b2) if sx > 0 else (a, mid)
+        P.rect_set(R_HEAD, inner[0], py(1.590) + 1, inner[1], py(1.590) + 3, '#3b2a20')
+        P.rect_set(R_HEAD, outer[0], py(1.590), outer[1], py(1.590) + 2, '#4a3628')
+        P.blob(R_HEAD, (a + b2) // 2, py(1.586), 6, 2, 0.9, soft=0.8)  # brow ridge shadow
     # eyes: dark, lids heavy, the whites barely there; shadow under them (she has not slept)
     for sx in (-1, 1):
         cx = px(0.5 + sx * 0.083)
         P.rect_set(R_HEAD, cx - 4, py(1.578), cx + 4, py(1.578) + 3, '#5d4a40')
         P.rect_set(R_HEAD, cx - 3, py(1.578), cx + 3, py(1.578) + 2, '#cbb9ab')
-        P.rect_set(R_HEAD, cx - 1 + sx, py(1.578), cx + 1 + sx, py(1.578) + 2, '#2a201b')
+        P.rect_set(R_HEAD, cx - 1, py(1.578), cx + 1, py(1.578) + 2, '#2a201b')
         P.rect_set(R_HEAD, cx - 4, py(1.578) + 3, cx + 4, py(1.578) + 4, '#2e221c')  # upper lid line
         P.blob(R_HEAD, cx, py(1.578) + 1, 7, 4.0, 0.62, soft=0.7)  # the socket in shadow round the eye
-        P.rect_set(R_HEAD, cx - 1 + sx, py(1.578), cx + 1 + sx, py(1.578) + 2, '#1c1512')
+        P.rect_set(R_HEAD, cx - 1, py(1.578), cx + 1, py(1.578) + 2, '#1c1512')
         P.blob(R_HEAD, cx, py(1.568), 5, 2.0, 0.8, soft=0.8)  # under-eye shadow
     # nose: a lit ridge, shadow on one side, nostrils
     P.rect_mul(R_HEAD, px(0.5), py(1.555), px(0.5) + 2, py(1.578), 1.1)
@@ -441,8 +464,11 @@ def paint(path):
     P.rect_set(R_HEAD, px(0.5) - 3, py(1.546), px(0.5) - 1, py(1.546) + 1, '#6e5246')
     P.rect_set(R_HEAD, px(0.5) + 2, py(1.546), px(0.5) + 4, py(1.546) + 1, '#6e5246')
     # mouth: muted, set, no smile
-    P.rect_set(R_HEAD, px(0.5) - 5, py(1.519), px(0.5) + 5, py(1.524), '#8a5a52')
-    P.rect_set(R_HEAD, px(0.5) - 6, py(1.524), px(0.5) + 6, py(1.524) + 2, '#4a2e2a')
+    P.rect_set(R_HEAD, px(0.5) - 4, py(1.519), px(0.5) + 4, py(1.524), '#7e5550')
+    P.rect_set(R_HEAD, px(0.5) - 5, py(1.524), px(0.5) + 5, py(1.524) + 2, '#4a2e2a')
+    # the corners pulled down a pixel: set, tired, never a smile
+    for cx0 in (px(0.5) - 7, px(0.5) + 5):
+        P.rect_set(R_HEAD, cx0, py(1.524) - 1, cx0 + 2, py(1.524) + 1, '#523430')
     P.blob(R_HEAD, px(0.5), py(1.512), 5, 2, 0.85, soft=0.8)  # shadow under the lip
     # cheeks a little colder, jaw shadow, the neck under the chin darker
     for sx in (-1, 1):
@@ -451,9 +477,9 @@ def paint(path):
     P.posterize(64)
 
     # ponytail hair, the band
-    P.fill(R_HAIR, '#2b1f18')
+    P.fill(R_HAIR, '#402c1c')
     for x in range(16):
-        P.vline(R_HAIR, x, 0.8 + 0.4 * ((x * 7) % 5) / 4)
+        P.vline(R_HAIR, x, 0.72 + 0.56 * ((x * 7) % 5) / 4)
     P.noise(R_HAIR, 3, 0.15)
     hy = int(0.78 * 32)
     P.rect_set(R_HAIR, 0, hy, 16, hy + 2, '#141414')
