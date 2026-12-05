@@ -89,13 +89,13 @@
     "Id": "test_room_static_caption",
     "Shape": "box",
     "Location": {
-      "X": 760,
-      "Y": 40,
+      "X": 690,
+      "Y": 20,
       "Z": 130
     },
     "BoxExtent": {
-      "X": 600,
-      "Y": 300,
+      "X": 470,
+      "Y": 160,
       "Z": 130
     },
     "After": 0,

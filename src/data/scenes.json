@@ -171,14 +171,14 @@
           "id": "test_room_static_caption",
           "shape": "box",
           "pos": [
-            0.4,
+            0.2,
             1.3,
-            -7.6
+            -6.9
           ],
           "size": [
-            6,
+            3.2,
             2.6,
-            12
+            9.4
           ],
           "once": true,
           "if": null,
@@ -283,7 +283,8 @@
             1.5
           ],
           "radius": 0.6,
-          "prompt": "Locked"
+          "prompt": "Locked",
+          "sound": "sfx.door.locked"
         }
       ],
       "lightZones": [

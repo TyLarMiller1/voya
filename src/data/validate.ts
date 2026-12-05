@@ -102,7 +102,7 @@ export const KNOWN_KEYS = {
     box: ['id', 'shape', 'once', 'if', 'actions', 'pos', 'size', 'onExit'],
     timer: ['id', 'shape', 'once', 'if', 'actions', 'after'],
   } as Record<string, string[]>,
-  interactable: ['id', 'pos', 'radius', 'prompt', 'examine', 'if', 'actions'],
+  interactable: ['id', 'pos', 'radius', 'prompt', 'examine', 'sound', 'if', 'actions'],
   action: {
     emit: ['event', 'payload'],
     flag: ['key', 'value'],
@@ -122,7 +122,7 @@ export const KNOWN_KEYS = {
     camera: ['mode', 'from', 'to', 'duration', 'ease'],
     line: ['id'],
     sequence: ['id'],
-    sound: ['asset'],
+    sound: ['asset', 'volume'],
     music: ['action', 'asset', 'duration'],
     post: ['param', 'to', 'duration'],
     fade: ['color', 'duration', 'to'],
@@ -451,6 +451,11 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       if (!(it.radius > 0)) err(`scene ${id} interactable ${it.id}: radius must be positive`);
       if (!it.prompt?.trim()) err(`scene ${id} interactable ${it.id}: empty prompt`);
       if (it.examine && !seqIds.has(it.examine)) err(`scene ${id} interactable ${it.id}: unknown examine sequence "${it.examine}"`);
+      if (it.sound !== undefined) {
+        const a = d.assets.assets[it.sound];
+        if (!a) err(`scene ${id} interactable ${it.id}: unknown sound "${it.sound}"`);
+        else if (a.type !== 'audio') err(`scene ${id} interactable ${it.id}: sound "${it.sound}" is not audio`);
+      }
       checkCondition(it.if, `scene ${id} interactable ${it.id}`, err);
       checkActions(`scene ${id} interactable ${it.id}`, it.actions, id);
     }
@@ -583,6 +588,8 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
         else if (a && a.type !== 'audio') err(`cutscene ${cid}: ${e.do} "${e.asset}" is a ${a.type}, not audio`);
         else if (a?.type === 'audio' && e.do === 'music' && a.bus !== undefined && a.bus !== 'music') err(`cutscene ${cid}: music "${e.asset}" is on the ${a.bus} bus; music plays on "music" (set "bus": "music")`);
         else if (a?.type === 'audio' && e.do === 'sound' && a.bus === 'music') err(`cutscene ${cid}: sound "${e.asset}" is on the music bus; use a "music" event for it`);
+        if (e.do === 'sound' && e.volume !== undefined && !(typeof e.volume === 'number' && e.volume >= 0 && e.volume <= 2))
+          err(`cutscene ${cid}: sound "${e.asset}" volume must be a number from 0 to 2 (a linear gain, 1 = the asset's level), got ${JSON.stringify(e.volume)}`);
       }
       if (e.do === 'scene' && !sceneIds.has(e.id)) err(`cutscene ${cid}: unknown scene "${e.id}"`);
       if (e.do === 'scene') {

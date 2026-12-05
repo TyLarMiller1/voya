@@ -68,6 +68,19 @@ const _fwd = new THREE.Vector3();
 const _to = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _m4 = new THREE.Matrix4();
+const _occEye = new THREE.Vector3();
+const _occDir = new THREE.Vector3();
+/** Past this distance (m) the figure's static is silent anyway: no occlusion ray. */
+const OCCLUSION_RANGE = 12;
+/** "[Static roars]" (sfx.static.suit.near) when Leah comes within this many metres in clear view; again after she has been past NEAR_REARM. */
+const NEAR_CAPTION_AT = 3;
+const NEAR_REARM = 6;
+/**
+ * In a cutscene the figure's static sits under the score (a film mix: the drone and the cut
+ * tones carry the shot, the static is its texture): CINE_STATIC_DB, eased over CINE_STATIC_GLIDE s.
+ */
+const CINE_STATIC_DB = -9;
+const CINE_STATIC_GLIDE = 0.8;
 /**
  * The TV's static loop (volume). Round 8: 0.05 -> 0.035 (-3 dB): it set the room's
  * 2-7 kHz floor, the band the figure's static must climb out of from 8 m in.
@@ -306,6 +319,20 @@ export default class TestRoom extends BaseScene {
   /** The threat swell over the figure's hiss (one-shot), and when it started. */
   private swell: AudioHandle | null = null;
   private swellAt = -1;
+  /**
+   * W-AUDIO4 (FEEL r4 #5): the swell's trigger (scenes.json test_room_static_caption) has fired;
+   * it plays (and its caption shows) once the figure is in clear line of sight, in play.
+   */
+  private swellPending = false;
+  /** Takes the swell's "[Static hisses]" down (a cutscene starting covers it with its own captions). */
+  private swellCaption: (() => void) | null = null;
+  /** "[Static roars]" (sfx.static.suit.near) has been shown for this approach (re-armed past NEAR_REARM m). */
+  private nearCaptioned = false;
+  /** Occlusion of the figure's sounds now (1 = a wall between it and the listener). */
+  private occNow = 0;
+  /** The static's cutscene trim now (1 in play, 10^(CINE_STATIC_DB/20) in a cutscene) and the time it was last eased. */
+  private cineMix = 1;
+  private cineMixT = 0;
   private tubeBuzzPos = new THREE.Vector3();
   private hum: AudioHandle | null = null;
   private rain: AudioHandle | null = null;
@@ -1629,7 +1656,7 @@ export default class TestRoom extends BaseScene {
     // the figure's and the TV's static loop quietly; their captions come when
     // Leah gets close, not from across the building. Each copy starts at its
     // own random point in the buffer, so the two never hiss in lockstep.
-    this.figureStatic = audio.play('sfx.static.suit', { loop: true, volume: 0, position: this.figurePos, refDistance: 1, rolloff: 0, noCaption: true, threat: true, offset: Math.random() * 6 });
+    this.figureStatic = audio.play('sfx.static.suit', { loop: true, volume: 0, position: this.figurePos, refDistance: 1, rolloff: 0, noCaption: true, threat: true, occlusion: true, offset: Math.random() * 6 });
     this.tubeBuzz = audio.play('sfx.buzz.tube', { loop: true, volume: 0.12, position: this.tube.position, noCaption: true });
     this.tvStatic = audio.play('sfx.static.tv', { loop: true, volume: TV_STATIC, position: new THREE.Vector3(3.95, 0.8, -3.5), noCaption: true, offset: Math.random() * 6 });
     this.sounds = [this.hum, this.tubeBuzz, this.figureStatic, this.tvStatic];
@@ -1645,6 +1672,11 @@ export default class TestRoom extends BaseScene {
     this.headTurned = false;
     this.staticCaptioned = this.buzzCaptioned = false;
     this.staticCaptionAt = -1e9;
+    this.swellPending = this.nearCaptioned = false;
+    this.swellCaption = null;
+    this.occNow = 0;
+    this.cineMix = 1;
+    this.cineMixT = 0;
     this.silenceAt = -1;
     this.silenceDone = false;
     this.duck = 1;
@@ -1664,7 +1696,7 @@ export default class TestRoom extends BaseScene {
     this.offs.push(
       ctx.events.on('custom', ({ event, payload }) => {
         if (event === 'test_room.silence') this.startSilence();
-        else if (event === 'test_room.static_caption') this.staticSwell(ctx);
+        else if (event === 'test_room.static_caption') this.swellPending = !this.staticCaptioned;
         else if (event === 'test_room.corridor') this.setCorridor(ctx, true);
         else if (event === 'test_room.corridor_exit') this.setCorridor(ctx, false);
         else if (event === 'test_room.cine_rim') this.keyCineRim(payload);
@@ -1673,6 +1705,11 @@ export default class TestRoom extends BaseScene {
           this.cineRimOn = false;
           this.tubeCheat = 1;
         }
+      }),
+      // a cutscene brings its own captions: the gameplay hiss caption does not carry into its first shot
+      ctx.events.on('cutscene:start', () => {
+        this.swellCaption?.();
+        this.swellCaption = null;
       }),
     );
   }
@@ -1763,6 +1800,19 @@ export default class TestRoom extends BaseScene {
     ctx.audio.setReverb(on ? 'corridor' : 'room');
   }
 
+  /** True if a collider stands between the listener (the camera in use) and the figure's chest screen. Allocation-free. */
+  private figureBlocked(ctx: GameContext): boolean {
+    const cam = ctx.activeCamera ?? ctx.player.camera;
+    cam.getWorldPosition(_occEye);
+    _occDir.subVectors(this.figurePos, _occEye);
+    const dist = _occDir.length();
+    // stop short of the figure's own collider
+    const clear = dist - 0.45;
+    if (clear <= 0.05) return false;
+    _occDir.divideScalar(dist);
+    return this.collision.raycast(_occEye, _occDir, clear) !== null;
+  }
+
   /** Close enough to the figure: a swell of the same hiss carries the threat caption. */
   private staticSwell(ctx: GameContext): void {
     if (this.staticCaptioned) return;
@@ -1771,10 +1821,11 @@ export default class TestRoom extends BaseScene {
     // a one-shot (the manifest entry loops: never inherit that here), started silent
     // and shaped by updateAudio: rises over ~1.8 s, holds, dies away over 2 s
     this.swell?.stop(0.1);
-    this.swell = ctx.audio.play('sfx.static.suit', { loop: false, volume: 0, position: this.figurePos, refDistance: 1, rolloff: 0, noCaption: true, threat: true, offset: Math.random() * 0.8 });
+    this.swell = ctx.audio.play('sfx.static.suit', { loop: false, volume: 0, position: this.figurePos, refDistance: 1, rolloff: 0, noCaption: true, threat: true, occlusion: true, offset: Math.random() * 0.8 });
+    this.swell.setOcclusion(this.occNow, 0);
     this.sounds.push(this.swell);
     this.swellAt = this.t;
-    this.captionThreat(ctx, 'sfx.static.suit');
+    this.swellCaption = this.captionThreat(ctx, 'sfx.static.suit');
   }
 
   // ---- captions: at most one ambient caption at a time from this scene ----
@@ -1789,9 +1840,10 @@ export default class TestRoom extends BaseScene {
   }
 
   /** A threat caption never waits behind ambience. */
-  private captionThreat(ctx: GameContext, id: string): void {
-    ctx.audio.caption(id);
+  private captionThreat(ctx: GameContext, id: string): (() => void) | null {
+    const remove = ctx.audio.caption(id);
     this.capBusyUntil = this.t + this.captionSeconds(ctx, id) + 0.4;
+    return remove;
   }
 
   private pumpCaptions(ctx: GameContext, quiet: number): void {
@@ -1908,8 +1960,29 @@ export default class TestRoom extends BaseScene {
 
     // static: louder, higher and brighter with nearness; the picture itself
     // starts to crackle from 10 m
-    const base = threatGain(d); // the eaters' shared distance curve (src/audio/threatCurve.ts)
+    // the eaters' shared distance curve (src/audio/threatCurve.ts), under the score in a cutscene
+    const cineTo = ctx.state === 'cutscene' ? 10 ** (CINE_STATIC_DB / 20) : 1;
+    const step = Math.min(1, Math.max(0, t - this.cineMixT) / CINE_STATIC_GLIDE);
+    this.cineMixT = t;
+    this.cineMix += (cineTo - this.cineMix) * step;
+    const base = threatGain(d) * this.cineMix;
     this.figureStatic?.setVolume(base * Math.max(quiet, 0.15), 0.1);
+    // occlusion (W-AUDIO4, FEEL r4 #5): a wall between the listener (the camera in use) and the
+    // chest screen takes OCCLUSION_DB and the top off its static (AudioSystem setOcclusion)
+    const blocked = d < OCCLUSION_RANGE && this.figureBlocked(ctx);
+    this.occNow = blocked ? 1 : 0;
+    this.figureStatic?.setOcclusion(this.occNow);
+    this.swell?.setOcclusion(this.occNow);
+    // the swell and its caption wait for the figure to be in clear view (its trigger covers the corridor and its mouth)
+    if (this.swellPending && !blocked && ctx.state === 'playing') {
+      this.swellPending = false;
+      this.staticSwell(ctx);
+    }
+    // closing in: the static is the loudest thing in play from ~3 m; a deaf player gets it too
+    if (!this.nearCaptioned && d < NEAR_CAPTION_AT && !blocked && ctx.state === 'playing') {
+      this.nearCaptioned = true;
+      this.captionThreat(ctx, 'sfx.static.suit.near');
+    } else if (this.nearCaptioned && d > NEAR_REARM) this.nearCaptioned = false;
     // Leah's steps give way a little in the static's band while it is near (AudioSystem step dip)
     audio.setThreatDistance(THREAT_OWNER, d);
     if (this.swell) {
@@ -1950,7 +2023,7 @@ export default class TestRoom extends BaseScene {
     // its head turns: a dry crackle from the rig
     if (headTurnStarted && this.figureHead) {
       this.figureHead.getWorldPosition(this.headPos);
-      audio.play('sfx.static.crackle', { volume: 0.15 * Math.max(quiet, 0.3), position: this.headPos, rate: 0.9 + Math.random() * 0.2, noCaption: true, threat: true });
+      audio.play('sfx.static.crackle', { volume: 0.15 * Math.max(quiet, 0.3), position: this.headPos, rate: 0.9 + Math.random() * 0.2, noCaption: true, threat: true, occlusion: true }).setOcclusion(this.occNow, 0);
       // the hiss caption speaks for the rig: the crackle only gets its own line
       // long after it, and never from too far off to hear
       if (this.staticCaptioned && t - this.staticCaptionAt > 12 && d < 7) this.captionThreat(ctx, 'sfx.static.crackle');
@@ -2200,6 +2273,8 @@ export default class TestRoom extends BaseScene {
     this.sirenLo?.stop(0.3);
     this.sirenHi = this.sirenLo = this.figureStatic = this.hum = this.rain = this.tubeBuzz = this.tvStatic = this.swell = null;
     this.swellAt = -1;
+    this.swellPending = false;
+    this.swellCaption = null;
     if (this.silenceAt >= 0 || this.lastTone !== 1) ctx.audio.setRoomTone(1, 0.5);
     this.silenceAt = -1;
     this.lastTone = 1;
