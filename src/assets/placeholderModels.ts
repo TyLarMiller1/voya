@@ -162,10 +162,13 @@ const GLOW_FRAG = /* glsl */ `
   vec2 gq = vEmissiveMapUv * 2.0 - 1.0;
   float gf;
   #if PS1_GLOW == 0
-  // radial pool, its rim pushed in and out by a few lobes so it is never a perfect disc
+  // radial pool, its rim pushed in and out by a few lobes so it is never a perfect disc.
+  // Normalised so even the most pushed-out lobe dies before the quad's edge (/0.86: the
+  // lobes take at most 12 % off the radius), and a bell-shaped falloff that reaches zero
+  // with zero slope: no visible rectangle round a halo, no hard rim round a pool
   float ga = atan(gq.y, gq.x);
-  float gr = length(gq) * (1.0 + 0.07 * sin(ga * 3.0 + 0.7) + 0.05 * sin(ga * 5.0 + 2.1));
-  gf = pow(clamp(1.0 - gr, 0.0, 1.0), 1.25);
+  float gr = length(gq) * (1.0 + 0.07 * sin(ga * 3.0 + 0.7) + 0.05 * sin(ga * 5.0 + 2.1)) / 0.86;
+  gf = clamp((exp(-3.2 * gr * gr) - 0.0408) / 0.9592, 0.0, 1.0);
   #elif PS1_GLOW == 1
   gf = 1.0;
   #else
@@ -176,8 +179,9 @@ const GLOW_FRAG = /* glsl */ `
   float a = mod(gp.x, 2.0), b = mod(gp.y, 2.0);
   float c = floor(gp.x * 0.5), d = floor(gp.y * 0.5);
   float m = 4.0 * (2.0 * a * (1.0 - b) + 3.0 * (1.0 - a) * b + a * b) + (2.0 * c * (1.0 - d) + 3.0 * (1.0 - c) * d + c * d);
-  // six levels, ordered-dithered between them: no contour rings, no airbrush
-  gf = floor(gf * 6.0 + (m + 0.5) / 16.0) / 6.0;
+  // eight levels, ordered-dithered between them: no contour rings, no airbrush; the
+  // last step thins out to scattered pixels, so a pool's edge is dither, never a line
+  gf = floor(gf * 8.0 + (m + 0.5) / 16.0) / 8.0;
   totalEmissiveRadiance *= gf;
   #ifdef USE_COLOR
   // per-quad brightness for merged decals (vertex colours): one draw call, many levels
@@ -189,7 +193,7 @@ const GLOW_FRAG = /* glsl */ `
 
 /**
  * Additive, unlit light spill (a halo around a screen, a pool on the floor): a smooth
- * falloff (radial pool, flat sliver or streak) quantised to three levels with the
+ * falloff (radial pool, flat sliver or streak) quantised to eight levels with the
  * post pass's 4x4 Bayer dither between them, tinted by `color`. If `flicker`, its
  * opacity follows the shared static so it crawls in time with the screens.
  */

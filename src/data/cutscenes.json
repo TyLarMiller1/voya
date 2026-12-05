@@ -12,16 +12,22 @@
         { "t": 0, "do": "sound", "asset": "sfx.cutscene.drone" },
         { "t": 0, "do": "post", "param": "desaturate", "to": 0.4, "duration": 6 },
         { "t": 0, "do": "post", "param": "vignette", "to": 1.35, "duration": 6 },
-        { "t": 4.5, "do": "emit", "event": "test_room.cine_rim" },
-        { "t": 4.5, "do": "camera", "mode": "third", "from": { "pos": [0.32, 1.7, -3.0], "lookAt": [0.08, 1.45, -7.6], "fov": 46 }, "to": { "pos": [0.31, 1.68, -3.08], "lookAt": [-0.1, 1.46, -7.6], "fov": 43 }, "duration": 6, "ease": "inOut" },
+        { "t": 4.5, "do": "emit", "event": "test_room.cine_rim", "payload": { "offset": [0.3, 2.35, 0.5], "reach": 1.7, "power": 5.5, "color": "#ffb478", "follow": 0 } },
+        { "t": 4.5, "do": "camera", "mode": "third", "from": { "pos": [0.32, 1.7, -3.0], "lookAt": [0.08, 1.45, -7.6], "fov": 46 }, "to": { "pos": [0.3, 1.69, -3.1], "lookAt": [0.02, 1.45, -7.6], "fov": 44 }, "duration": 1.8, "ease": "out" },
         { "t": 4.5, "do": "sound", "asset": "sfx.static.crackle" },
+        { "t": 6.3, "do": "emit", "event": "test_room.cine_rim", "payload": { "offset": [-0.3, 2.1, -0.75], "reach": 1.6, "power": 3, "color": "#a8d8cc", "follow": 1 } },
+        { "t": 6.3, "do": "camera", "mode": "third", "from": { "pos": [0.04, 1.57, -5.0], "lookAt": [-0.25, 1.54, -4.3], "fov": 34 }, "to": { "pos": [0.03, 1.57, -4.94], "fov": 32 }, "duration": 2.9, "ease": "inOut" },
+        { "t": 6.3, "do": "sound", "asset": "sfx.cutscene.drone" },
         { "t": 6.6, "do": "line", "id": "test_040_leah" },
-        { "t": 10.6, "do": "emit", "event": "test_room.cine_rim_off" },
+        { "t": 9.2, "do": "emit", "event": "test_room.cine_rim_off" },
+        { "t": 9.2, "do": "camera", "mode": "third", "from": { "pos": [0.02, 1.55, -5.2], "lookAt": [0.42, 1.45, -7.6], "fov": 30 }, "to": { "fov": 28 }, "duration": 1.4, "ease": "linear" },
+        { "t": 9.2, "do": "sound", "asset": "sfx.static.crackle" },
+        { "t": 10.4, "do": "flag", "key": "test_corridor_seen", "value": true },
+        { "t": 10.4, "do": "objective", "id": "test_go_back" },
         { "t": 10.6, "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut" },
+        { "t": 10.6, "do": "sound", "asset": "sfx.cutscene.drone" },
         { "t": 10.6, "do": "post", "param": "desaturate", "to": 0, "duration": 2.2 },
-        { "t": 10.6, "do": "post", "param": "vignette", "to": 1, "duration": 2.2 },
-        { "t": 12.8, "do": "flag", "key": "test_corridor_seen", "value": true },
-        { "t": 12.8, "do": "objective", "id": "test_go_back" }
+        { "t": 10.6, "do": "post", "param": "vignette", "to": 1, "duration": 2.2 }
       ]
     }
   }

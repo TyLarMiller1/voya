@@ -77,10 +77,16 @@ const TV_STATIC = 0.035;
 const THREAT_OWNER = 'test_room.figure';
 /** This scene's share of the screen static (Renderer.setStatic owner). */
 const STATIC_OWNER = 'test_room.figure';
-/** The cutscene rim (updateCineRim): offset from Leah, reach, power. */
+/**
+ * The cutscene light (updateCineRim) when an emit gives no payload: offset from Leah
+ * (x, absolute height, z), reach, power, colour. A `test_room.cine_rim` payload
+ * `{ offset?, reach?, power?, color?, follow? }` keys it per shot, like a light key in
+ * a Level Sequencer.
+ */
 const RIM_OFFSET = [0.35, 2.25, -0.7] as const;
 const RIM_REACH = 1.9;
 const RIM_POWER = 24;
+const RIM_COLOR = '#a8d8cc';
 
 // ---- tiny value noise for baked grime (load time only) ----
 function hash3(x: number, y: number, z: number): number {
@@ -269,9 +275,9 @@ export default class TestRoom extends BaseScene {
   private doorShadowAt = -10;
   private doorShadowNext = 25;
   private readonly bulbPool = 0.85;
-  private readonly tubeGlow = 0.5;
+  private readonly tubeGlow = 0.6;
   private readonly candleGlow = 0.4;
-  private readonly tvGlow = 0.34;
+  private readonly tvGlow = 0.24;
   private readonly candleWall = 0.22;
 
   // the figure and the sounds that hang off it
@@ -1092,9 +1098,9 @@ export default class TestRoom extends BaseScene {
     // halos: a small dithered glow round every practical light, so a lamp reads as a
     // source with air round it and not as a white blob. Camera-facing quads (the tube's
     // turns only about its own length), additive, drawn after the room
-    this.bulbHaloMat = this.ownMat(createGlowMaterial('#ffb466', 0.34, false));
+    this.bulbHaloMat = this.ownMat(createGlowMaterial('#ffb466', 0.42, false));
     this.halo(this.bulbHaloMat, 0.4, 0.4, this.bulb.position);
-    this.tubeHaloMat = this.ownMat(createGlowMaterial('#c4ecd8', 0.26, false));
+    this.tubeHaloMat = this.ownMat(createGlowMaterial('#c4ecd8', 0.32, false));
     this.halo(this.tubeHaloMat, 0.42, 1.75, new THREE.Vector3(0, 2.43, -8.6), new THREE.Vector3(0, 0, 1));
     this.candleHaloMat = this.ownMat(createGlowMaterial('#ffb050', 0.5, false));
     for (const cd of this.candles) cd.halo = this.halo(this.candleHaloMat, 0.2, 0.24, cd.tip);
@@ -1599,7 +1605,7 @@ export default class TestRoom extends BaseScene {
         else if (event === 'test_room.static_caption') this.staticSwell(ctx);
         else if (event === 'test_room.corridor') this.setCorridor(ctx, true);
         else if (event === 'test_room.corridor_exit') this.setCorridor(ctx, false);
-        else if (event === 'test_room.cine_rim') this.cineRimOn = true;
+        else if (event === 'test_room.cine_rim') this.keyCineRim(payload);
         else if (event === 'test_room.cine_mark') this.toMark(ctx, payload);
         else if (event === 'test_room.cine_rim_off') this.cineRimOn = false;
       }),
@@ -1619,7 +1625,28 @@ export default class TestRoom extends BaseScene {
   private cineRim = 0;
   private readonly windowHome = new THREE.Vector3(-3.8, 2.1, 3.3);
   private readonly windowColor = new THREE.Color('#5c93a6');
-  private readonly rimColor = new THREE.Color('#a8d8cc');
+  private readonly rimColor = new THREE.Color(RIM_COLOR);
+  private readonly rimOffset = new THREE.Vector3(...RIM_OFFSET);
+  private rimReach = RIM_REACH;
+  private rimPower = RIM_POWER;
+  /** 0..1: how much of the tube's stutter the cine light follows (1 = a cheat of the tube). */
+  private rimFollow = 1;
+
+  /**
+   * Key the cutscene light for a shot: each emit replaces the previous key (missing
+   * fields take the defaults above). Cuts are hard, so the light snaps with the cut.
+   */
+  private keyCineRim(payload: unknown): void {
+    const k = (payload ?? {}) as { offset?: unknown; reach?: unknown; power?: unknown; color?: unknown; follow?: unknown };
+    const o = k.offset;
+    if (Array.isArray(o) && o.length === 3 && o.every((v) => typeof v === 'number')) this.rimOffset.set(o[0], o[1], o[2]);
+    else this.rimOffset.set(...RIM_OFFSET);
+    this.rimReach = typeof k.reach === 'number' && k.reach > 0 ? k.reach : RIM_REACH;
+    this.rimPower = typeof k.power === 'number' && k.power >= 0 ? k.power : RIM_POWER;
+    this.rimFollow = typeof k.follow === 'number' ? clamp01(k.follow) : 1;
+    this.rimColor.set(typeof k.color === 'string' ? k.color : RIM_COLOR);
+    this.cineRimOn = true;
+  }
 
   /**
    * A cutscene's opening emit puts Leah on her mark (payload `{ pos, yaw }` from
@@ -1641,10 +1668,10 @@ export default class TestRoom extends BaseScene {
     if (this.cineRim > 0 && this.leah) {
       // ahead of her, up, on the tube's side of the corridor (toward the centre line)
       const at = this.leah.position;
-      l.position.set(at.x + RIM_OFFSET[0], RIM_OFFSET[1], at.z + RIM_OFFSET[2]);
+      l.position.set(at.x + this.rimOffset.x, this.rimOffset.y, at.z + this.rimOffset.z);
       l.color.copy(this.rimColor);
-      l.distance = RIM_REACH;
-      l.intensity = RIM_POWER * tubeLevel * this.cineRim;
+      l.distance = this.rimReach;
+      l.intensity = this.rimPower * (1 - this.rimFollow + this.rimFollow * tubeLevel) * this.cineRim;
     } else if (l.distance !== 7) {
       l.position.copy(this.windowHome);
       l.color.copy(this.windowColor);
@@ -2009,9 +2036,11 @@ export default class TestRoom extends BaseScene {
     const fz = ctx.player.position.z - this.figurePos.z;
     const redNear = 1 - 0.8 * smoothstep(3.2, 1.7, Math.sqrt(fx * fx + fz * fz));
     this.red.intensity = 6 * pulse * redNear;
-    this.redMat.emissiveIntensity = (0.6 + 0.4 * pulse) * (0.5 + 0.5 * redNear);
+    // (the lamp and its halo sink too: up close they sit right behind the figure's head,
+    // and a red blob there swallows the balaclava's outline)
+    this.redMat.emissiveIntensity = (0.6 + 0.4 * pulse) * (0.3 + 0.7 * redNear);
     this.ledMat.emissiveIntensity = t % 1.6 < 0.12 ? (calm ? 0.5 : 1.2) : 0.15;
-    this.redHaloMat.opacity = 0.36 * (0.55 + 0.45 * pulse);
+    this.redHaloMat.opacity = 0.36 * (0.55 + 0.45 * pulse) * (0.15 + 0.85 * redNear);
 
     // water creeps; a drop gathers and falls every 1.8-5 s (now and then two close
     // together) and rings out
