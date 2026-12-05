@@ -163,8 +163,37 @@ class Painter {
     this.img.each((x, y) => this.img.mul(x, y, 1 + (this.r() - 0.5) * amount));
   }
 
-  /** Large soft blotches, with a darker tide mark at the rim like a dried water stain. */
+  /**
+   * Dried liquid stains, hand-shaped and hard-edged: a domain-warped outline, a flat
+   * field inside it (a second, smaller generation darker still), and a one-texel tide
+   * line darker than both at every edge. Crisp at the texel; never an airbrushed blur.
+   */
   stains(coverage: number, depth: number, tint: RGB = [1, 0.95, 0.82], salt = 3, period = 3): void {
+    const n = this.n;
+    const th = 0.66 - coverage * 0.38;
+    const field = new Float32Array(n * n);
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        // the warp gives the outline its lobes and bays: a spill, not a cloud
+        const wx = (this.fbm(x, y, period * 2, 2, salt + 40) - 0.5) * n * 0.22;
+        const wy = (this.fbm(x, y, period * 2, 2, salt + 41) - 0.5) * n * 0.22;
+        field[y * n + x] = this.fbm(x + wx, y + wy, period, 4, salt);
+      }
+    const at = (x: number, y: number) => field[mod(y, n) * n + mod(x, n)];
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        const v = at(x, y);
+        if (v < th) continue;
+        // an edge texel: a neighbour lies outside the stain
+        const edge = at(x + 1, y) < th || at(x - 1, y) < th || at(x, y + 1) < th || at(x, y - 1) < th;
+        const deep = v > th + 0.07;
+        const f = edge ? 1 - depth * 0.62 : 1 - depth * (deep ? 0.5 : 0.34);
+        this.img.mul(x, y, f, tint);
+      }
+  }
+
+  /** The old soft blotches (kept for the public notice, whose print is on the KEEP list). */
+  softStains(coverage: number, depth: number, tint: RGB = [1, 0.95, 0.82], salt = 3, period = 3): void {
     // fbm clusters around 0.5, so map coverage onto its useful range
     const th = 0.66 - coverage * 0.38;
     this.img.each((x, y) => {
@@ -176,9 +205,16 @@ class Painter {
     });
   }
 
-  /** Low-frequency dirt so no two repeats of a pattern look identical. */
+  /**
+   * Low-frequency dirt so no two repeats of a pattern look identical: in three flat
+   * terraces with hard edges (a hand-painted CLUT ramp), not a smooth cloud.
+   */
   dirt(amount: number, salt = 5): void {
-    this.img.each((x, y) => this.img.mul(x, y, 1 - amount * (this.fbm(x, y, 2, 3, salt) - 0.3)));
+    this.img.each((x, y) => {
+      const v = this.fbm(x, y, 2, 3, salt);
+      const step = v < 0.42 ? 0.3 : v < 0.56 ? 0.49 : 0.66;
+      this.img.mul(x, y, 1 - amount * (step - 0.3));
+    });
   }
 
   /** Vertical water/rust streaks running down from a start row. */
@@ -216,9 +252,9 @@ class Painter {
   }
 
   /**
-   * Small dark mould/soot smudges: soft, lumpy, never pixel-scattered (scattered pixels in
-   * a 3 px radius read as stencilled glyphs at 320x240). Each is a stretched, noise-edged
-   * blob with a smooth falloff.
+   * Small dark mould/soot marks: lumpy, never pixel-scattered (scattered pixels in a 3 px
+   * radius read as stencilled glyphs at 320x240). Each is a stretched, noise-edged blob in
+   * two hard levels (a dark core inside a lighter skirt), no smooth falloff.
    */
   spots(count: number, strength: number, tint: RGB = [0.9, 1, 0.85]): void {
     for (let i = 0; i < count; i++) {
@@ -239,8 +275,8 @@ class Painter {
           const wob = 0.75 + 0.5 * this.vnoise((cx + dx) / this.n, (cy + dy) / this.n, 16, salt);
           const d = Math.hypot(u, v) / (rad * wob);
           if (d >= 1) continue;
-          const f = 1 - d;
-          this.img.mul(cx + dx, cy + dy, 1 - str * f * f * (3 - 2 * f), [lerp(1, tint[0], f), lerp(1, tint[1], f), lerp(1, tint[2], f)]);
+          const core = d < 0.55;
+          this.img.mul(cx + dx, cy + dy, 1 - str * (core ? 0.85 : 0.4), core ? tint : [lerp(1, tint[0], 0.5), lerp(1, tint[1], 0.5), lerp(1, tint[2], 0.5)]);
         }
     }
   }
@@ -454,10 +490,11 @@ function bricks(p: Painter, a: RGB, b: RGB): void {
     const isMortar = Math.abs(c[0] - mortar[0]) < 0.05 && Math.abs(c[2] - mortar[2]) < 0.05;
     if (isMortar && p.fbm(x, y, 6, 2, 23) > 0.58) p.img.mul(x, y, 0.72);
   });
-  // soot: a smoke-blackened cloud drifting across the bond
+  // soot: smoke-blackened patches across the bond, in two hard-edged levels
   p.img.each((x, y) => {
     const v = p.fbm(x, y, 2, 3, 27);
-    if (v > 0.54) p.img.mul(x, y, 1 - Math.min(0.35, (v - 0.54) * 2), [0.95, 0.97, 1.02]);
+    if (v > 0.62) p.img.mul(x, y, 0.7, [0.95, 0.97, 1.02]);
+    else if (v > 0.56) p.img.mul(x, y, 0.85, [0.95, 0.97, 1.02]);
   });
   // salt bloom (efflorescence)
   p.img.each((x, y) => {
@@ -479,10 +516,10 @@ function bricks(p: Painter, a: RGB, b: RGB): void {
         const wob = 0.7 + 0.6 * p.vnoise((cx + dx) / p.n, (cy + dy) / p.n, 8, salt);
         const dd = Math.hypot(dx, dy * 1.3) / (rad * wob);
         if (dd >= 1.05) continue;
-        const inside = 1 - smooth(0.55, 1, dd);
-        const rim = dd > 0.9 ? 1 - Math.abs(dd - 0.97) / 0.08 : 0;
-        const f = 1 - 0.3 * inside - 0.22 * Math.max(0, rim);
-        p.img.mul(cx + dx, cy + dy, f, [lerp(1, tint[0], inside), lerp(1, tint[1], inside), lerp(1, tint[2], inside)]);
+        // a flat bloom with a hard one-texel tide line: dried, not airbrushed
+        if (dd >= 1) continue;
+        const rim = dd > 0.93;
+        p.img.mul(cx + dx, cy + dy, rim ? 0.66 : 0.8, tint);
       }
   }
   p.streaks(4 + Math.floor(p.r() * 3), 0.3, [0.9, 0.95, 1]);
@@ -836,7 +873,7 @@ function notice(p: Painter, a: RGB, b: RGB): void {
   });
   // water ran down from the top: long tide-marked runs, the ink bled a little
   p.streaks(4, 0.35, [1.0, 0.92, 0.7]);
-  p.stains(0.4, 0.45, NICOTINE, 141);
+  p.softStains(0.4, 0.45, NICOTINE, 141);
   // the bottom-right corner torn away: what shows is the dark pillar behind
   p.img.each((x, y) => {
     const tear = x + y * 0.8 + (p.r() - 0.5) * 3;
