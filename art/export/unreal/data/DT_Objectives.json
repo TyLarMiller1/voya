@@ -1,0 +1,27 @@
+[
+  {
+    "Name": "test_look_around",
+    "Text": "Look around the test room",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "test_go_back",
+    "Text": "Go back into the room",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "test_answer",
+    "Text": "Answer the phone",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "test_done",
+    "Text": "Test complete — head back",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_3_get_home",
+    "Text": "Get home before curfew",
+    "DisplaySeconds": 5
+  }
+]

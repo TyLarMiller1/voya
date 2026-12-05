@@ -1,0 +1,45 @@
+[
+  {
+    "Name": "test_hello",
+    "Scene": "test_room",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "LockInput": false,
+    "Lines": [
+      "test_010_leah",
+      "test_020_sound"
+    ]
+  },
+  {
+    "Name": "test_examine_photo",
+    "Scene": "test_room",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "LockInput": false,
+    "Lines": [
+      "test_030_leah"
+    ]
+  },
+  {
+    "Name": "test_corridor_lines",
+    "Scene": "test_room",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "LockInput": false,
+    "Lines": [
+      "test_040_leah"
+    ]
+  },
+  {
+    "Name": "test_call",
+    "Scene": "test_room",
+    "PhoneCaller": "peter",
+    "PhoneRing": true,
+    "LockInput": false,
+    "Lines": [
+      "test_050_peter",
+      "test_060_leah",
+      "test_070_peter"
+    ]
+  }
+]

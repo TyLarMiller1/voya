@@ -1,0 +1,79 @@
+[
+  {
+    "Name": "sfx.hum.test",
+    "Text": "[A low electrical hum]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.static.suit",
+    "Text": "[Static hisses]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.buzz.tube",
+    "Text": "[A fluorescent tube buzzes]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "amb.rain.distant",
+    "Text": "[Rain, somewhere overhead]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.siren.distant",
+    "Text": "[A siren, far off]",
+    "Seconds": 3.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.static.crackle",
+    "Text": "[Static crackles]",
+    "Seconds": 2,
+    "Priority": "threat",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.drip",
+    "Text": "[Water drips]",
+    "Seconds": 2,
+    "Priority": "ambience",
+    "OncePerScene": true
+  },
+  {
+    "Name": "sfx.breath.winded",
+    "Text": "[Leah gasps for breath]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.breath.hard",
+    "Text": "[Leah breathes hard]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.phone.ring",
+    "Text": "[Phone ringing]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
+    "Name": "sfx.cutscene.drone",
+    "Text": "[A low drone swells]",
+    "Seconds": 3,
+    "Priority": "info",
+    "OncePerScene": false
+  }
+]

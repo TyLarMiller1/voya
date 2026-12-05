@@ -210,14 +210,21 @@ def build_body(b):
     ]
     b.loft([Ring((0, y, z), prof(12, rx, rf, rb, 2.0, face_mod(z)), w) for z, y, rx, rf, rb, w in head],
            R_HEAD, cap_end=True, cap_point=Vector((0, HY + 0.022, 1.897)), v_range=(0.0, 0.86), cap_rect=(0, 182, 64, 192))
-    # the knot: the stocking's slack twisted into a short tail at the crown, drooping
-    tail = [((0, HY + 0.030, 1.890), 0.017), ((0, HY + 0.052, 1.905), 0.012), ((0, HY + 0.074, 1.900), 0.009), ((0, HY + 0.086, 1.880), 0.006), ((0.004, HY + 0.088, 1.862), 0.004)]
-    tr = []
-    for i, (c, r) in enumerate(tail):
-        d = Vector(tail[min(i + 1, len(tail) - 1)][0]) - Vector(tail[max(i - 1, 0)][0])
-        a, bb = frame_for(d, UP)
-        tr.append(Ring(c, prof(5, r, r, r, 2.0, rot=i * 0.5), head_w, a, bb))
-    b.loft(tr, (40, 186, 64, 192), cap_end=True)
+    # the knot: the stocking's slack gathered and tied off at the crown, a squat
+    # puckered bunch (ten irregular folds, wider than tall) with the cut end
+    # flopped over toward the back: cloth, not a horn
+    def pucker(r, k, rot=0.0):
+        pts = prof(10, r, r, r, 2.0, rot=rot)
+        return [(x * (1.0 + (0.22 if (j + k) % 2 else -0.12)), y * (1.0 + (0.22 if (j + k) % 2 else -0.12))) for j, (x, y) in enumerate(pts)]
+    kc = (0, HY + 0.026, 1.889)
+    b.loft([
+        Ring((kc[0], kc[1], kc[2] - 0.004), pucker(0.022, 0), head_w),
+        Ring((kc[0], kc[1] + 0.002, kc[2] + 0.010), pucker(0.019, 1, 0.2), head_w),
+        Ring((kc[0], kc[1] + 0.004, kc[2] + 0.019), pucker(0.013, 0, 0.4), head_w),
+    ], (40, 186, 64, 192), cap_end=True, cap_point=Vector((0, kc[1] + 0.006, kc[2] + 0.024)))
+    # the tied-off end: a short flat flap lying back over the crown
+    b.ribbon([(0.003, kc[1] + 0.008, kc[2] + 0.020), (0.006, kc[1] + 0.026, kc[2] + 0.017), (0.008, kc[1] + 0.040, kc[2] + 0.006)],
+             [(0, 0.2, 1), (0, 0.5, 1), (0, 0.9, 0.6)], 0.016, 0.003, head_w, (40, 186, 64, 192))
 
     # --- left arm (mirrored): sleeve, cuff turned in, gloved hand, thumb ---
     m0 = b.mark()
@@ -238,28 +245,53 @@ def build_body(b):
         a, bb = frame_for(d, FRONT)
         rs.append(Ring(c, prof(8, ra, rf, rb, 2.2), w, a, bb))
     b.loft(rs, R_SLEEVE, v_range=(1.0, 0.04))
-    # gloved hand: flat across (thin in x, wide front to back), fingers long and together
-    hand = [
-        ((0.276, -0.030, 0.900), 0.019, 0.027, 0.025),
-        ((0.279, -0.032, 0.835), 0.022, 0.040, 0.036),
-        ((0.281, -0.036, 0.776), 0.019, 0.041, 0.034),
-        ((0.279, -0.040, 0.712), 0.016, 0.035, 0.029),
-        ((0.274, -0.043, 0.656), 0.012, 0.023, 0.019),
-    ]
+    # gloved hand, hanging relaxed: the palm faces the thigh but is turned ~55 degrees
+    # toward the back, so from the front it shows the back of the hand and the knuckle
+    # line, not an edge. A palm block, four fingers slightly apart and curled in, the
+    # index a little forward, and a thumb lying along the front. Leather: the joints
+    # catch light, the gaps between fingers stay dark.
     hw = {'hand_l': 1.0}
-    hr = []
-    for i, (c, ra, rf, rb) in enumerate(hand):
-        d = Vector(hand[min(i + 1, len(hand) - 1)][0]) - Vector(hand[max(i - 1, 0)][0])
-        a, bb = frame_for(d, FRONT)
-        hr.append(Ring(c, prof(6, ra, rf, rb, 2.4), hw, a, bb))
-    b.loft(hr, R_GLOVE, cap_end=True, cap_point=Vector((0.270, -0.044, 0.634)), v_range=(1.0, 0.1))
-    thumb = [((0.268, -0.060, 0.846), 0.012), ((0.263, -0.074, 0.800), 0.011), ((0.262, -0.074, 0.762), 0.008)]
+    turn = math.radians(55)
+    HA = Vector((math.cos(turn), -math.sin(turn), 0))    # out of the back of the hand: outward and a little forward
+    HB = Vector((math.sin(turn), math.cos(turn), 0))     # across the knuckles: -HB is the index side (in and forward)
+    wc = Vector((0.276, -0.030, 0.900))
+    palm = [
+        (0.000, 0.016, 0.026),
+        (0.040, 0.020, 0.040),
+        (0.090, 0.019, 0.043),
+        (0.112, 0.016, 0.041),
+    ]
+    pr = []
+    for dz, ta, tb in palm:
+        pr.append(Ring(wc - UP * dz, [(x * ta / 0.02, y * tb / 0.04) for x, y in prof(8, 0.02, 0.04, 0.04, 2.6)], hw, HA, HB))
+    b.loft(pr, R_GLOVE, cap_end=True, v_range=(1.0, 0.45))
+    # fingers from the knuckle line: (offset across the knuckles, length, radius, curl)
+    for k, (off, ln, r, curl) in enumerate(((-0.027, 0.062, 0.0112, 0.42), (-0.009, 0.068, 0.0115, 0.46), (0.009, 0.064, 0.0112, 0.50), (0.026, 0.052, 0.0102, 0.55))):
+        base = wc - UP * 0.104 + HB * off
+        pts = []
+        n = 3
+        for i in range(n + 1):
+            t = i / n
+            a = curl * t * t
+            # the finger hangs down and curls in toward the palm side (-HA)
+            pts.append(base - UP * ln * t * math.cos(a) - HA * ln * t * math.sin(a) * 0.9 - HB * (0.003 * t if off < 0 else -0.002 * t))
+        fr = []
+        for i, c in enumerate(pts):
+            d = pts[min(i + 1, n)] - pts[max(i - 1, 0)]
+            aa, bb = frame_for(d, HB)
+            rr = r * (1.0 - 0.18 * i / n)
+            fr.append(Ring(c, prof(4, rr, rr * 1.05, rr, 2.0, rot=math.pi / 4), hw, aa, bb))
+        b.loft(fr, (64 + k * 6, 128, 68 + k * 6, 146), cap_end=True)
+    # the thumb: from the heel of the palm on the front side, lying forward and down
+    tb0 = wc - UP * 0.032 - HB * 0.036 - HA * 0.006
+    thumb = [tb0, tb0 + Vector((-0.004, -0.014, -0.030)), tb0 + Vector((-0.008, -0.018, -0.060)), tb0 + Vector((-0.012, -0.016, -0.080))]
     tr = []
-    for i, (c, r) in enumerate(thumb):
-        d = Vector(thumb[min(i + 1, 2)][0]) - Vector(thumb[max(i - 1, 0)][0])
+    for i, c in enumerate(thumb):
+        d = thumb[min(i + 1, 3)] - thumb[max(i - 1, 0)]
         a, bb = frame_for(d, FRONT)
-        tr.append(Ring(c, prof(4, r, r, r, 2.0, rot=math.pi / 4), hw, a, bb))
-    b.loft(tr, (64, 128, 72, 140), cap_end=True, cap_point=Vector((0.262, -0.072, 0.748)))
+        r = (0.0135, 0.012, 0.0105, 0.009)[i]
+        tr.append(Ring(c, prof(5, r, r, r, 2.0), hw, a, bb))
+    b.loft(tr, (64, 128, 72, 140), cap_end=True)
 
     # --- left leg and shoe (mirrored) ---
     leg = [
@@ -467,12 +499,12 @@ def paint(path):
     # head: the stocking. Darkest value on the figure. Knit wales, a seam down the front
     # and back, the nylon stretched (a touch lighter, thinner) over brow, nose bridge and
     # cheekbones; pulled lines gathering up to the knot. No eyes, no band.
-    P.fill(R_HEAD, '#16171a')
+    P.fill(R_HEAD, '#18191c')
     hr = P.region(R_HEAD)
     Hh, Wh = hr.shape[:2]
     for x in range(Wh):
         if x % 2:
-            P.vline(R_HEAD, x, 1.08)
+            P.vline(R_HEAD, x, 1.1)
     P.speckle(R_HEAD, 0.25, 0.18)
     P.noise(R_HEAD, 6, 0.08)
     fx = Wh // 2  # u = 0.5: the face's centre column
@@ -482,30 +514,51 @@ def paint(path):
     # v of the head rows (loft v 0..0.86 over z 1.55..1.884, by arc length): eye ~0.52, brow ~0.6, nose ~0.45
     def vy(v):
         return int(v * Hh)
-    # stretched nylon: brow and bridge and cheekbones a little lighter
-    P.blob(R_HEAD, fx, vy(0.60), 9, 2.2, 1.55, soft=0.9)
-    P.blob(R_HEAD, fx, vy(0.47), 2.0, 4.5, 1.6, soft=0.9)
+    # nylon stretched thin over the high points goes grey (the face under it shows
+    # through): a hard-edged brow bar, the bridge and tip of the nose, cheekbones,
+    # the point of the chin. Under-lit by the chest screen these are what read.
     for sx in (-1, 1):
-        P.blob(R_HEAD, fx + sx * 8, vy(0.44), 3.5, 2.0, 1.4, soft=0.9)
-        # eye sockets: the cloth sinks, a shade darker (shape only, no holes)
-        P.blob(R_HEAD, fx + sx * 5, vy(0.53), 3.0, 1.6, 0.72, soft=0.9)
-        # pull lines from the temples up to the crown
-        for k in range(6):
-            x = fx + sx * (10 + k)
-            y = vy(0.62) + k * 3
-            P.rect_mul(R_HEAD, x, y, x + 1, y + 3, 0.75)
+        P.blob(R_HEAD, fx + sx * 5, vy(0.60), 4.2, 1.4, 1.8, soft=0.5)
+    P.blob(R_HEAD, fx, vy(0.47), 1.1, 4.5, 1.7, soft=0.5)
+    P.blob(R_HEAD, fx, vy(0.40), 2.2, 1.6, 2.4, soft=0.3)
+    P.blob(R_HEAD, fx, vy(0.205), 4.0, 2.0, 1.8, soft=0.4)
+    for sx in (-1, 1):
+        P.blob(R_HEAD, fx + sx * 8, vy(0.445), 3.5, 1.6, 2.0, soft=0.35)
+        # eye sockets: the cloth sinks into them, dark hollows (shape only, no holes)
+        P.blob(R_HEAD, fx + sx * 5, vy(0.53), 3.2, 1.8, 0.5, soft=0.5)
+        # hollow of the cheek under the bone, the mouth a flat dark seam
+        P.blob(R_HEAD, fx + sx * 7, vy(0.36), 2.5, 2.0, 0.7, soft=0.6)
+        # pull lines: the nylon dragged from the cheekbones and temples up and back
+        # to the knot, pale ridges with dark folds beside them
+        for k in range(7):
+            x = fx + sx * (9 + k)
+            y = vy(0.50) + k * 3
+            P.rect_mul(R_HEAD, x, y, x + 1, y + 3, 1.45)
+            P.rect_mul(R_HEAD, x + sx, y, x + sx + 1, y + 3, 0.65)
+    P.rect_mul(R_HEAD, fx - 3, vy(0.315), fx + 4, vy(0.315) + 1, 0.55)
     # under the jaw and down the neck: plain knit, a ladder run down one side
     P.vline(R_HEAD, fx + 11, 0.62, 1, vy(0.1), vy(0.5))
-    # crown gathered: puckers converging on the knot
-    for x in range(0, Wh, 3):
-        P.rect_mul(R_HEAD, x, vy(0.8), x + 1, Hh, 0.78)
+    P.vline(R_HEAD, fx + 12, 1.35, 1, vy(0.1), vy(0.5))
+    # crown gathered: radial pucker folds converging on the knot, pale ridge / dark fold
+    for x in range(0, Wh, 4):
+        P.rect_mul(R_HEAD, x, vy(0.76), x + 1, Hh, 1.4)
+        P.rect_mul(R_HEAD, x + 1, vy(0.8), x + 2, Hh, 0.6)
 
-    # gloves: black leather, knuckle creases, worn sheen
-    P.fill(R_GLOVE, '#1a1918')
+    # the knot's cloth (u 40..64, v 186..192 of the atlas): folds, pale ridges
+    for x in range(40, 64, 3):
+        P.rect_mul((0, 0, 256, 256), x, 186, x + 1, 192, 1.5)
+    # gloves: black leather, knuckle creases, worn sheen; the finger strips (x 64..88,
+    # y 0..18 of the region) carry joint creases and a shine on each knuckle
+    P.fill(R_GLOVE, '#1d1c1b')
     P.noise(R_GLOVE, 4, 0.12)
     for y in (14, 18):
         P.hline(R_GLOVE, y, 0.7)
     P.blob(R_GLOVE, 16, 22, 6, 3, 1.35)
+    for k in range(4):
+        x0 = k * 6
+        P.rect_mul(R_GLOVE, x0, 6, x0 + 4, 7, 0.55)
+        P.rect_mul(R_GLOVE, x0, 12, x0 + 4, 13, 0.55)
+        P.rect_mul(R_GLOVE, x0 + 1, 15, x0 + 3, 17, 1.6)
     # trousers: charcoal, wet and muddy toward the hem
     P.fill(R_TROUSER, '#26262a')
     P.noise(R_TROUSER, 5, 0.1)
@@ -628,8 +681,17 @@ def bake_screen_light(ob, zc, front):
         glow = min(3.5, (0.2 * facing * frontk) / (d2 + 0.05))
         head = p.z > 1.66
         if head:
-            # only what looks down at the glass: under the jaw, the front of the neck
-            glow *= 5 * min(1.0, max(0.0, (-n.z - 0.1) / 0.45)) if p.z > 1.69 else 1.6
+            if p.z > 1.69:
+                # under-lit from the glass, like a face over a torch: the planes that look
+                # down at it (under the jaw, nose and brow, the cheekbones' undersides) take
+                # the most; the face's front planes a low, cold key so brow, cheekbones and
+                # nose read as form through the nylon; the sides and back of the skull none
+                down = min(1.0, max(0.0, (-n.z - 0.1) / 0.45))
+                fwdn = min(1.0, max(0.0, (-n.y - 0.25) / 0.6))
+                onface = min(1.0, max(0.0, (-(p.y - HEAD_Y) - 0.035) / 0.04))
+                glow *= 4.2 * down + 3.4 * fwdn * onface
+            else:
+                glow *= 1.6
         # the housing itself would otherwise glow: it sits behind its own glass
         if fwd > front - 0.02:
             glow *= 0.25
@@ -649,6 +711,7 @@ def bake_screen_light(ob, zc, front):
 # The head bone itself is left to the scene (testRoom turns it now and then).
 # ---------------------------------------------------------------------------
 
+HEAD_Y = -0.018  # the skull's centre line (build_body's HY)
 A_POSE = 34.0  # degrees the arms are raised for the rest (bind) pose
 
 

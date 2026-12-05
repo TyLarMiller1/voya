@@ -1,0 +1,11 @@
+[
+  {
+    "Name": "test_corridor",
+    "Duration": 12.8,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": [
+      "leah"
+    ]
+  }
+]

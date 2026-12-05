@@ -1,0 +1,8 @@
+Name,Sequence,Order,Type,Speaker,SpeakerName,Text,Direction,Delivery,Voice,Sound,Delay,Duration,WaitTrigger,WaitEvent,WaitFlag,WaitTimeout,Condition,Choices
+test_010_leah,test_hello,0,line,leah,LEAH,End of the corridor. Nothing here but *fog*.,,live,S_test_010_leah,,0,0,,,,0,,
+test_020_sound,test_hello,1,sound,,,[A low electrical hum],,live,S_test_020_sound,,2.2,0,,,,0,,
+test_030_leah,test_examine_photo,0,line,leah,LEAH,"Two people, smiling. Somebody kept this down here. Nobody came back for it.",,live,S_test_030_leah,,0,0,,,,0,,
+test_040_leah,test_corridor_lines,0,line,leah,LEAH,It hasn't moved. Not once.,,live,S_test_040_leah,,0,0,,,,0,,
+test_050_peter,test_call,0,line,peter,PETER,Leah? It's me. Just testing the line.,,live,S_test_050_peter,,0,0,,,,0,,
+test_060_leah,test_call,1,line,leah,LEAH,There's one of them down here. In the corridor.,,live,S_test_060_leah,,0,0,,,,0,,
+test_070_peter,test_call,2,line,peter,PETER,Then don't look at it. Come back up.,,live,S_test_070_peter,,0.6,0,,,,0,,

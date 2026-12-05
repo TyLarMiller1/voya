@@ -1,0 +1,336 @@
+// Conversion of the demo's content database (src/data/*.json) into Unreal Engine 5
+// DataTable rows. Pure functions, no I/O: index.mjs reads and writes the files,
+// tests/exportUnreal.test.ts checks the frame conversion.
+//
+// Coordinate frames
+//   three.js (the demo): metres, right-handed, +Y up, -Z forward (Leah at yaw 0
+//   looks down -Z), +X to her right at yaw 0, floor at y = 0. Yaw in degrees,
+//   positive turns left (forward = (-sin yaw, 0, -cos yaw)).
+//   Unreal: centimetres, left-handed, +Z up, +X forward, +Y right. Yaw in degrees,
+//   positive turns right (clockwise seen from above).
+//
+//   UE.X = -z * 100, UE.Y = x * 100, UE.Z = y * 100   (determinant -1: the handedness flip)
+//   UE yaw = -yaw
+//   Box size (x, y, z) -> UE box extent (half size): (z, x, y) * 50
+//   Vertical fov (4:3, 320x240) -> UE horizontal fov: 2 * atan(tan(v / 2) * 4 / 3)
+//
+// Ids are kept as row names (stable keys between tables). Times stay in seconds.
+
+const CM = 100;
+
+/** Round away float noise (1e-4 cm / 1e-4 degrees). */
+export function r4(v) {
+  const n = Math.round(v * 1e4) / 1e4;
+  return Object.is(n, -0) ? 0 : n;
+}
+
+/** A three.js position (metres) -> an Unreal location (cm). */
+export function toUELocation(p) {
+  return { X: r4(-p[2] * CM), Y: r4(p[0] * CM), Z: r4(p[1] * CM) };
+}
+
+/** A three.js direction (unitless) -> Unreal axes, same length. */
+export function toUEDirection(d) {
+  return { X: r4(-d[2]), Y: r4(d[0]), Z: r4(d[1]) };
+}
+
+/** A three.js box size (metres, full size) -> an Unreal box extent (cm, half size). */
+export function toUEExtent(size) {
+  return { X: r4(Math.abs(size[2]) * CM * 0.5), Y: r4(Math.abs(size[0]) * CM * 0.5), Z: r4(Math.abs(size[1]) * CM * 0.5) };
+}
+
+/** Metres -> centimetres. */
+export function toCm(m) {
+  return r4(m * CM);
+}
+
+/** Normalise degrees to (-180, 180]. */
+export function wrapDeg(a) {
+  let x = a % 360;
+  if (x <= -180) x += 360;
+  if (x > 180) x -= 360;
+  return r4(x);
+}
+
+/** A three.js yaw (degrees, positive = left) -> an Unreal yaw (degrees, positive = right). */
+export function toUEYaw(yawDeg) {
+  return wrapDeg(-yawDeg);
+}
+
+/** Vertical fov (degrees) at an aspect ratio -> horizontal fov (degrees), what a CineCamera/CameraComponent takes. */
+export function vfovToHfov(vfovDeg, aspect = 4 / 3) {
+  const v = (vfovDeg * Math.PI) / 180;
+  return r4((2 * Math.atan(Math.tan(v / 2) * aspect) * 180) / Math.PI);
+}
+
+/** Unreal rotator (degrees) of a camera at `pos` looking at `lookAt` (both three.js metres). Roll is 0. */
+export function lookRotation(pos, lookAt) {
+  const a = toUELocation(pos);
+  const b = toUELocation(lookAt);
+  const dx = b.X - a.X;
+  const dy = b.Y - a.Y;
+  const dz = b.Z - a.Z;
+  const yaw = (Math.atan2(dy, dx) * 180) / Math.PI;
+  const pitch = (Math.atan2(dz, Math.hypot(dx, dy)) * 180) / Math.PI;
+  return { Pitch: r4(pitch), Yaw: wrapDeg(yaw), Roll: 0 };
+}
+
+const isVec3 = (v) => Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === 'number');
+
+/**
+ * A free-form payload (trigger / cutscene "emit"): positions and yaws a scene
+ * reads from it are converted by key: `pos` (a 3-vector) -> UE location,
+ * `yaw` -> UE yaw. Everything else is passed through.
+ */
+export function convertPayload(v) {
+  if (Array.isArray(v)) return v.map(convertPayload);
+  if (v && typeof v === 'object') {
+    const out = {};
+    for (const [k, x] of Object.entries(v)) {
+      if (k === 'pos' && isVec3(x)) out.Location = toUELocation(x);
+      else if (k === 'yaw' && typeof x === 'number') out.Yaw = toUEYaw(x);
+      else out[k] = convertPayload(x);
+    }
+    return out;
+  }
+  return v;
+}
+
+/** Trigger / interactable actions: kept as data, with any location inside converted. */
+function convertActions(actions) {
+  return (actions ?? []).map((a) => {
+    const o = { ...a };
+    if ('payload' in o) o.payload = convertPayload(o.payload);
+    return o;
+  });
+}
+
+const json = (v) => (v === undefined || v === null ? '' : JSON.stringify(v));
+
+// ---------------------------------------------------------------------------
+// tables
+// ---------------------------------------------------------------------------
+
+/** DT_Dialogue (one row per line, in play order) and DT_DialogueSequences. */
+export function dialogueTables(dialogue) {
+  const lines = [];
+  const sequences = [];
+  for (const [seqId, seq] of Object.entries(dialogue.sequences)) {
+    sequences.push({
+      Name: seqId,
+      Scene: seq.scene,
+      PhoneCaller: seq.phoneCall?.caller ?? '',
+      PhoneRing: !!seq.phoneCall?.ring,
+      LockInput: !!seq.lockInput,
+      Lines: seq.lines.map((l) => l.id),
+    });
+    seq.lines.forEach((l, i) => {
+      lines.push({
+        Name: l.id,
+        Sequence: seqId,
+        Order: i,
+        Type: l.type ?? 'line',
+        Speaker: l.speaker ?? '',
+        SpeakerName: l.speaker ? (dialogue.speakers[l.speaker]?.name ?? l.speaker) : '',
+        Text: l.text,
+        Direction: l.direction ?? '',
+        Delivery: l.delivery ?? (l.phone ? 'phone' : 'live'),
+        // the voice asset: S_<line id> (voice files are named after the line id)
+        Voice: l.voice ?? `S_${l.id}`,
+        Sound: l.sound ?? '',
+        Delay: l.delay ?? 0,
+        Duration: l.duration ?? 0,
+        WaitTrigger: l.waitFor?.trigger ?? '',
+        WaitEvent: l.waitFor?.event ?? '',
+        WaitFlag: l.waitFor?.flag ?? '',
+        WaitTimeout: l.waitFor?.timeout ?? 0,
+        Condition: json(l.if),
+        Choices: json(l.choices),
+      });
+    });
+  }
+  return { DT_Dialogue: lines, DT_DialogueSequences: sequences };
+}
+
+/** DT_Captions (sound captions) and the subtitle display settings. */
+export function subtitleTables(subtitles) {
+  const rows = Object.entries(subtitles.captions).map(([id, c]) => ({
+    Name: id,
+    Text: c.text,
+    Seconds: c.seconds,
+    Priority: c.priority ?? 'info',
+    OncePerScene: !!c.oncePerScene,
+  }));
+  return { DT_Captions: rows };
+}
+
+/** DT_Objectives. */
+export function objectiveTables(objectives) {
+  return {
+    DT_Objectives: Object.entries(objectives.objectives).map(([id, o]) => ({ Name: id, Text: o.text, DisplaySeconds: objectives.displaySeconds })),
+  };
+}
+
+/** DT_Scenes, DT_Spawns, DT_Triggers, DT_Interactables (positions converted). */
+export function sceneTables(scenes) {
+  const sceneRows = [];
+  const spawns = [];
+  const triggers = [];
+  const interactables = [];
+  for (const [id, s] of Object.entries(scenes.scenes)) {
+    const env = s.environment;
+    sceneRows.push({
+      Name: id,
+      Title: s.title,
+      Order: scenes.order.indexOf(id),
+      Next: s.next ?? '',
+      Objective: s.objective ?? '',
+      FadeIn: s.fadeIn ?? 0.8,
+      FadeOut: s.fadeOut ?? 0.6,
+      FogColor: env?.fog.color ?? '',
+      FogStartCm: env ? toCm(env.fog.near) : 0,
+      FogEndCm: env ? toCm(env.fog.far) : 0,
+      Background: env?.background ?? '',
+      SuitOn: !!s.suit?.on,
+      SuitStrength: s.suit?.strength ?? 0,
+      IsStartScene: id === scenes.startScene,
+      IsTitleBackdrop: id === scenes.titleBackdrop,
+    });
+    for (const [sp, v] of Object.entries(s.spawns ?? {})) {
+      spawns.push({ Name: `${id}__${sp}`, Scene: id, Spawn: sp, Location: toUELocation(v.pos), Yaw: toUEYaw(v.yaw) });
+    }
+    for (const t of s.triggers ?? []) {
+      const box = t.shape === 'box';
+      triggers.push({
+        Name: `${id}__${t.id}`,
+        Scene: id,
+        Id: t.id,
+        Shape: t.shape,
+        Location: box ? toUELocation(t.pos) : { X: 0, Y: 0, Z: 0 },
+        BoxExtent: box ? toUEExtent(t.size) : { X: 0, Y: 0, Z: 0 },
+        After: box ? 0 : t.after,
+        Once: t.once ?? false,
+        Condition: json(t.if),
+        Actions: json(convertActions(t.actions)),
+        OnExit: box && t.onExit ? json(convertActions(t.onExit)) : '',
+      });
+    }
+    for (const it of s.interactables ?? []) {
+      interactables.push({
+        Name: `${id}__${it.id}`,
+        Scene: id,
+        Id: it.id,
+        Location: toUELocation(it.pos),
+        RadiusCm: toCm(it.radius),
+        Prompt: it.prompt,
+        Examine: it.examine ?? '',
+        Condition: json(it.if),
+        Actions: json(convertActions(it.actions)),
+      });
+    }
+  }
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables };
+}
+
+const ZERO = { X: 0, Y: 0, Z: 0 };
+const ROT0 = { Pitch: 0, Yaw: 0, Roll: 0 };
+
+/** A camera key (from / to) as Sequencer keys: location, rotation, horizontal fov. `base` fills a partial `to`. */
+function cameraKey(shot, base) {
+  if (!shot) return { Location: ZERO, Rotation: ROT0, LookAt: ZERO, FovH: 0, FovV: 0 };
+  const pos = shot.pos ?? base?.pos;
+  const look = shot.lookAt ?? base?.lookAt;
+  const fov = shot.fov ?? base?.fov ?? 0;
+  return {
+    Location: pos ? toUELocation(pos) : ZERO,
+    Rotation: pos && look ? lookRotation(pos, look) : ROT0,
+    LookAt: look ? toUELocation(look) : ZERO,
+    FovH: fov ? vfovToHfov(fov) : 0,
+    FovV: fov,
+  };
+}
+
+/** DT_Cutscenes and DT_CutsceneEvents (one row per event, in time order; camera keys converted). */
+export function cutsceneTables(cutscenes) {
+  const defs = [];
+  const events = [];
+  for (const [id, c] of Object.entries(cutscenes.cutscenes)) {
+    defs.push({
+      Name: id,
+      Duration: c.duration,
+      LockInput: !!c.lockInput,
+      Skippable: !!c.skippable,
+      Actors: c.actors ?? [],
+    });
+    const sorted = c.events.map((e, i) => ({ e, i })).sort((a, b) => a.e.t - b.e.t || a.i - b.i);
+    sorted.forEach(({ e }, k) => {
+      const from = e.do === 'camera' ? cameraKey(e.from) : cameraKey(null);
+      const to = e.do === 'camera' && e.to ? cameraKey(e.to, e.from) : cameraKey(null);
+      events.push({
+        Name: `${id}_${String(k).padStart(3, '0')}`,
+        Cutscene: id,
+        Time: e.t,
+        Do: e.do,
+        Mode: e.mode ?? '',
+        Id: e.id ?? '',
+        Asset: e.asset ?? '',
+        Action: e.action ?? '',
+        Param: e.param ?? '',
+        Key: e.key ?? '',
+        Event: e.event ?? '',
+        Text: e.text ?? '',
+        Color: e.color ?? '',
+        Value: e.to !== undefined && typeof e.to === 'number' ? e.to : typeof e.value === 'number' ? e.value : typeof e.value === 'boolean' ? (e.value ? 1 : 0) : 0,
+        Duration: e.duration ?? 0,
+        Ease: e.ease ?? '',
+        HasFrom: e.do === 'camera' && !!e.from,
+        From: from,
+        HasTo: e.do === 'camera' && !!e.to,
+        To: to,
+        Location: e.pos ? toUELocation(e.pos) : ZERO,
+        Pose: e.pose ?? '',
+        Spawn: e.spawn ?? '',
+        Payload: e.payload !== undefined ? json(convertPayload(e.payload)) : '',
+      });
+    });
+  }
+  return { DT_Cutscenes: defs, DT_CutsceneEvents: events };
+}
+
+/** Every table, keyed by DataTable name. */
+export function convertAll(data) {
+  return {
+    ...dialogueTables(data.dialogue),
+    ...subtitleTables(data.subtitles),
+    ...objectiveTables(data.objectives),
+    ...sceneTables(data.scenes),
+    ...cutsceneTables(data.cutscenes),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// CSV (Unreal's DataTable CSV import: first column is the row name, structs and
+// arrays in Unreal's text format)
+// ---------------------------------------------------------------------------
+
+function cell(v) {
+  if (v === null || v === undefined) return '';
+  if (Array.isArray(v)) return `(${v.map((x) => (typeof x === 'string' ? `"${x.replace(/"/g, '\\"')}"` : cell(x))).join(',')})`;
+  if (typeof v === 'object') return `(${Object.entries(v).map(([k, x]) => `${k}=${cell(x)}`).join(',')})`;
+  if (typeof v === 'boolean') return v ? 'True' : 'False';
+  return String(v);
+}
+
+function quote(s) {
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+/** Rows -> CSV text (header from the first row's keys; `Name` first). */
+export function toCSV(rows) {
+  if (!rows.length) return 'Name\n';
+  const keys = Object.keys(rows[0]);
+  const head = ['Name', ...keys.filter((k) => k !== 'Name')];
+  const lines = [head.map(quote).join(',')];
+  for (const r of rows) lines.push(head.map((k) => quote(cell(r[k]))).join(','));
+  return lines.join('\n') + '\n';
+}

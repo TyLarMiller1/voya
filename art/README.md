@@ -35,13 +35,14 @@ painter, plus both exporters.
 
 - **Units/axes:** metres, Z up, the character faces **-Y**, its left side (`*_l`) is +X,
   pivot between the feet at the origin. The glTF exporter converts to three.js Y-up
-  (faces +Z); the FBX exporter writes Z-up / -Y forward with unit scale applied.
+  (faces +Z); the FBX exporter writes Z-up / -Y forward with unit scale applied (cm), so Unreal
+  imports the character facing +Y like the Mannequin (see docs/UNREAL_HANDOFF.md).
 - **Naming:** `SK_<Name>` skeletal mesh, `T_<Name>_D` colour texture, `M_<Name>`
   material, `A_<Name>_Idle` idle animation. Mesh names the game relies on:
   `screen_front`, `screen_back` (the suited figure's screens: the runtime puts the
   animated static on them, see `prepareLoadedModel` in `src/assets/placeholderModels.ts`).
-- **Budget:** PS1-era, about 1,500-3,000 triangles per character (figure ~2,240 incl.
-  screens, Leah ~1,830); one 256 px atlas and one material per character (the figure
+- **Budget:** PS1-era, about 1,500-3,000 triangles per character (figure ~2,530 incl.
+  screens, Leah ~1,910); one 256 px atlas and one material per character (the figure
   adds two screen materials). Silhouettes faceted on purpose: 16 sides round the coat,
   12 round the head, 8 on limbs.
 - **Textures:** power-of-two PNG, 256 px, painted procedurally in the script (wool
@@ -55,7 +56,7 @@ painter, plus both exporters.
   material emissive bounce there).
 - **Skeleton:** UE Mannequin bone names (UE4-style spine count): `root, pelvis,
   spine_01..03, neck_01, head, clavicle_l/r, upperarm_l/r, lowerarm_l/r, hand_l/r,
-  thigh_l/r, calf_l/r, foot_l/r, ball_l/r`. No fingers (mitten hands, PS1 style). The
+  thigh_l/r, calf_l/r, foot_l/r, ball_l/r`. No finger bones: the figure's gloves model four curled fingers and a thumb skinned to `hand_*`; Leah's hands are mittens. The
   armature object is named `Armature` so Unreal drops it and `root` is the root bone.
   The meshes are authored in the pose they stand in, then **rebound to an A-pose rest**
   (arms raised ~30-34 degrees, like the Mannequin); the idle brings the arms back down.
@@ -99,7 +100,8 @@ nothing embedded (textures are imported separately from `art/textures/`).
    per the PS1 post-process. The screen slots get the animated static material
    (a flipbook or a noise material; the web build's static is 15 Hz, phosphor tint
    #c8d4dc, a rolling sync bar).
-3. Rename the imported animation to `A_<Name>_Idle` if Unreal prefixed it.
+3. The idle comes in as `A_<Name>_Idle`: the exporter writes the action as one take of exactly
+   that name (an NLA strip named after the action, no `Armature|` prefix).
 4. Retarget to the UE5 Mannequin: create an IK Rig for the character (chains: Spine
    `spine_01`-`spine_03`, Neck `neck_01`-`head`, LeftArm `clavicle_l`/`upperarm_l`-`hand_l`,
    RightArm likewise, LeftLeg `thigh_l`-`ball_l`, RightLeg likewise; retarget root

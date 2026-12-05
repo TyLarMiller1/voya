@@ -740,10 +740,30 @@ def export_glb(path, objs):
 
 
 def export_fbx_unreal(path, objs):
-    """Unreal preset: metres -> centimetres via unit scale, Z up / -Y forward, no leaf bones, deform bones only, nothing embedded."""
+    """
+    Unreal preset: metres -> centimetres via unit scale (FBX UnitScaleFactor 100 written,
+    geometry scaled with FBX_SCALE_ALL), axes written Z up / -Y forward, so the file keeps
+    Blender's frame: the character faces -Y, which Unreal's FBX import (Convert Scene on,
+    Force Front XAxis off) maps to its +Y, the way the UE5 Mannequin faces. No leaf
+    bones, deform bones only, nothing embedded.
+
+    The armature's action is exported as one take named exactly after the action
+    (`A_<Name>_Idle`): it is put on an NLA strip of that name for the export (the
+    all-actions mode would name the take `Armature|<action>`), then taken off again.
+    """
     os.makedirs(os.path.dirname(path), exist_ok=True)
     for o in bpy.context.view_layer.objects:
         o.select_set(o in objs)
+    tracks = []
+    for o in objs:
+        ad = o.animation_data if o.type == 'ARMATURE' else None
+        if ad and ad.action:
+            act = ad.action
+            tr = ad.nla_tracks.new()
+            tr.name = act.name
+            st = tr.strips.new(act.name, int(act.frame_range[0]), act)
+            st.name = act.name
+            tracks.append((ad, tr, act))
     bpy.ops.export_scene.fbx(
         filepath=path,
         use_selection=True,
@@ -767,14 +787,17 @@ def export_fbx_unreal(path, objs):
         armature_nodetype='NULL',
         bake_anim=True,
         bake_anim_use_all_bones=True,
-        bake_anim_use_nla_strips=False,
-        bake_anim_use_all_actions=True,
+        bake_anim_use_nla_strips=True,
+        bake_anim_use_all_actions=False,
         bake_anim_force_startend_keying=True,
         bake_anim_step=1.0,
         bake_anim_simplify_factor=0.0,
         path_mode='STRIP',
         embed_textures=False,
     )
+    for ad, tr, act in tracks:
+        ad.nla_tracks.remove(tr)
+        ad.action = act
 
 
 # ---------------------------------------------------------------------------

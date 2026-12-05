@@ -1,0 +1,9 @@
+Name,Scene,Id,Shape,Location,BoxExtent,After,Once,Condition,Actions,OnExit
+test_room__test_corridor_end,test_room,test_corridor_end,box,"(X=1600,Y=0,Z=100)","(X=100,Y=100,Z=100)",0,True,,"[{""do"":""objective"",""id"":""test_done""},{""do"":""dialogue"",""sequence"":""test_hello""}]",
+test_room__test_water,test_room,test_water,box,"(X=-250,Y=-350,Z=100)","(X=150,Y=150,Z=100)",0,False,,"[{""do"":""setFlag"",""key"":""test_stepped_in_water"",""value"":true}]",
+test_room__test_room_silence,test_room,test_room_silence,box,"(X=1630,Y=0,Z=130)","(X=170,Y=110,Z=130)",0,True,,"[{""do"":""emit"",""event"":""test_room.silence""}]",
+test_room__test_room_corridor,test_room,test_room_corridor,box,"(X=1105,Y=0,Z=130)","(X=705,Y=110,Z=130)",0,False,,"[{""do"":""emit"",""event"":""test_room.corridor""}]","[{""do"":""emit"",""event"":""test_room.corridor_exit""}]"
+test_room__test_room_static_caption,test_room,test_room_static_caption,box,"(X=760,Y=40,Z=130)","(X=600,Y=300,Z=130)",0,True,,"[{""do"":""emit"",""event"":""test_room.static_caption""}]",
+test_room__test_corridor_mouth,test_room,test_corridor_mouth,box,"(X=435,Y=0,Z=130)","(X=30,Y=100,Z=130)",0,True,,"[{""do"":""cutscene"",""id"":""test_corridor""}]",
+test_room__test_call_rings,test_room,test_call_rings,box,"(X=50,Y=0,Z=130)","(X=250,Y=500,Z=130)",0,True,"{""flag"":""test_corridor_seen""}","[{""do"":""objective"",""id"":""test_answer""},{""do"":""dialogue"",""sequence"":""test_call""}]",
+test_room__test_checkpoint_corridor,test_room,test_checkpoint_corridor,box,"(X=1020,Y=0,Z=130)","(X=40,Y=100,Z=130)",0,True,,"[{""do"":""checkpoint"",""id"":""test_corridor"",""spawn"":""corridor""}]",

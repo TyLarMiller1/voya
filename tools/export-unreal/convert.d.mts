@@ -1,0 +1,23 @@
+// Types for convert.mjs (the Unreal DataTable export; see that file for the frame conversion).
+export type Vec3 = [number, number, number];
+export interface UEVector { X: number; Y: number; Z: number }
+export interface UERotator { Pitch: number; Yaw: number; Roll: number }
+export type Row = { Name: string } & Record<string, unknown>;
+
+export function r4(v: number): number;
+export function toUELocation(p: Vec3): UEVector;
+export function toUEDirection(d: Vec3): UEVector;
+export function toUEExtent(size: Vec3): UEVector;
+export function toCm(m: number): number;
+export function wrapDeg(a: number): number;
+export function toUEYaw(yawDeg: number): number;
+export function vfovToHfov(vfovDeg: number, aspect?: number): number;
+export function lookRotation(pos: Vec3, lookAt: Vec3): UERotator;
+export function convertPayload(v: unknown): unknown;
+export function dialogueTables(dialogue: unknown): Record<string, Row[]>;
+export function subtitleTables(subtitles: unknown): Record<string, Row[]>;
+export function objectiveTables(objectives: unknown): Record<string, Row[]>;
+export function sceneTables(scenes: unknown): Record<string, Row[]>;
+export function cutsceneTables(cutscenes: unknown): Record<string, Row[]>;
+export function convertAll(data: { dialogue: unknown; subtitles: unknown; objectives: unknown; scenes: unknown; cutscenes: unknown }): Record<string, Row[]>;
+export function toCSV(rows: Row[]): string;
