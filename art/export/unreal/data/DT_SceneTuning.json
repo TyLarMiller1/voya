@@ -1,1 +1,282 @@
-[]
+[
+  {
+    "Name": "1_4__countSeconds1",
+    "Scene": "1_4",
+    "Key": "countSeconds1",
+    "Value": 5,
+    "Unit": "s",
+    "Note": "round 1: seconds Leah counts with her back to June's spot (June patters off, hides the star, patters back)"
+  },
+  {
+    "Name": "1_4__countSeconds2",
+    "Scene": "1_4",
+    "Key": "countSeconds2",
+    "Value": 7.4,
+    "Unit": "s",
+    "Note": "round 2: the count that carries the tall-man line (the star waits for its hush as well)"
+  },
+  {
+    "Name": "1_4__countRange",
+    "Scene": "1_4",
+    "Key": "countRange",
+    "Value": 700,
+    "Unit": "cm",
+    "Note": "the count runs only within this of June's spot"
+  },
+  {
+    "Name": "1_4__countGiggleAt",
+    "Scene": "1_4",
+    "Key": "countGiggleAt",
+    "Value": 2.6,
+    "Unit": "s",
+    "Note": "round 1: a stifled giggle from the hiding place this far into the count"
+  },
+  {
+    "Name": "1_4__tallManAfter",
+    "Scene": "1_4",
+    "Key": "tallManAfter",
+    "Value": 2,
+    "Unit": "s",
+    "Note": "round 2: earliest point in the count for \"The tall man waves at me sometimes.\""
+  },
+  {
+    "Name": "1_4__tallManLatest",
+    "Scene": "1_4",
+    "Key": "tallManLatest",
+    "Value": 4.6,
+    "Unit": "s",
+    "Note": "round 2: latest point (said from wherever June is, so she never pops into view)"
+  },
+  {
+    "Name": "1_4__tallManHush",
+    "Scene": "1_4",
+    "Key": "tallManHush",
+    "Value": 2.6,
+    "Unit": "s",
+    "Note": "the house's hush after the line, before the din comes back"
+  },
+  {
+    "Name": "1_4__dinTallMan",
+    "Scene": "1_4",
+    "Key": "dinTallMan",
+    "Value": 0.45,
+    "Unit": "ratio",
+    "Note": "the din's level under the line"
+  },
+  {
+    "Name": "1_4__dinHush",
+    "Scene": "1_4",
+    "Key": "dinHush",
+    "Value": 0.12,
+    "Unit": "ratio",
+    "Note": "the din's level in the hush after it"
+  },
+  {
+    "Name": "1_4__juneSeenSeconds",
+    "Scene": "1_4",
+    "Key": "juneSeenSeconds",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "Leah watches June waving at the window this long before she stops, turns and giggles"
+  },
+  {
+    "Name": "1_4__juneUnseenSeconds",
+    "Scene": "1_4",
+    "Key": "juneUnseenSeconds",
+    "Value": 1,
+    "Unit": "s",
+    "Note": "out of Leah's sight this long, June is back on her spot"
+  },
+  {
+    "Name": "1_4__seekRadius",
+    "Scene": "1_4",
+    "Key": "seekRadius",
+    "Value": 550,
+    "Unit": "cm",
+    "Note": "June's screens and hiss rise inside this distance from the star"
+  },
+  {
+    "Name": "1_4__lookPullFor",
+    "Scene": "1_4",
+    "Key": "lookPullFor",
+    "Value": 1.1,
+    "Unit": "s",
+    "Note": "the reveal: how long the view is drawn to June at the window once she is in the cone"
+  },
+  {
+    "Name": "1_4__lookPullRate",
+    "Scene": "1_4",
+    "Key": "lookPullRate",
+    "Value": 2.2,
+    "Unit": "ratio",
+    "Note": "the reveal: share of the framing error eased per second (an attention pull, never a lock)"
+  },
+  {
+    "Name": "1_4__engageJune",
+    "Scene": "1_4",
+    "Key": "engageJune",
+    "Value": 250,
+    "Unit": "cm",
+    "Note": "June turns to Leah within this of her eyes"
+  },
+  {
+    "Name": "1_4__engageMilo",
+    "Scene": "1_4",
+    "Key": "engageMilo",
+    "Value": 240,
+    "Unit": "cm",
+    "Note": "Milo turns to Leah within this"
+  },
+  {
+    "Name": "1_4__engageDana",
+    "Scene": "1_4",
+    "Key": "engageDana",
+    "Value": 260,
+    "Unit": "cm",
+    "Note": "Dana turns (a third of the way, the pan needs her) within this"
+  },
+  {
+    "Name": "1_4__engagePeter",
+    "Scene": "1_4",
+    "Key": "engagePeter",
+    "Value": 300,
+    "Unit": "cm",
+    "Note": "Peter turns to Leah within this"
+  },
+  {
+    "Name": "1_4__engageHyst",
+    "Scene": "1_4",
+    "Key": "engageHyst",
+    "Value": 60,
+    "Unit": "cm",
+    "Note": "they let go this much further out"
+  },
+  {
+    "Name": "1_4__partnerLeave",
+    "Scene": "1_4",
+    "Key": "partnerLeave",
+    "Value": 400,
+    "Unit": "cm",
+    "Note": "the person Leah is talking with lets go when she walks this far off"
+  },
+  {
+    "Name": "1_4__glanceEvery",
+    "Scene": "1_4",
+    "Key": "glanceEvery",
+    "Value": 4.5,
+    "Unit": "s",
+    "Note": "Dana's glances over her shoulder: at least this apart"
+  },
+  {
+    "Name": "1_4__glanceJitter",
+    "Scene": "1_4",
+    "Key": "glanceJitter",
+    "Value": 3,
+    "Unit": "s",
+    "Note": "plus up to this"
+  },
+  {
+    "Name": "1_4__glanceHold",
+    "Scene": "1_4",
+    "Key": "glanceHold",
+    "Value": 1.5,
+    "Unit": "s",
+    "Note": "each glance lasts this"
+  },
+  {
+    "Name": "1_4__glanceRange",
+    "Scene": "1_4",
+    "Key": "glanceRange",
+    "Value": 520,
+    "Unit": "cm",
+    "Note": "while Leah is within this of her"
+  },
+  {
+    "Name": "1_4__tableBeat",
+    "Scene": "1_4",
+    "Key": "tableBeat",
+    "Value": 2.6,
+    "Unit": "s",
+    "Note": "the table laid: a held beat (Dana turns to it and nods) before \"Go and sit with Peter out back\""
+  },
+  {
+    "Name": "1_4__doorBeat",
+    "Scene": "1_4",
+    "Key": "doorBeat",
+    "Value": 1.4,
+    "Unit": "s",
+    "Note": "the back door: Leah held in the house's din as the yard's air comes in, before the fade"
+  },
+  {
+    "Name": "1_4__frontDoorOpen",
+    "Scene": "1_4",
+    "Key": "frontDoorOpen",
+    "Value": -86,
+    "Unit": "deg",
+    "Note": "the front door, open as she steps in (it swings shut behind her)"
+  },
+  {
+    "Name": "1_4__backDoorOpen",
+    "Scene": "1_4",
+    "Key": "backDoorOpen",
+    "Value": 100,
+    "Unit": "deg",
+    "Note": "the back door, swung out against the wall on the step"
+  },
+  {
+    "Name": "1_4__bedKitchen",
+    "Scene": "1_4",
+    "Key": "bedKitchen",
+    "Value": 0.27,
+    "Unit": "ratio",
+    "Note": "Dana's kitchen bed (linear gain; the house at the table measures S -24..-26 LUFS)"
+  },
+  {
+    "Name": "1_4__bedSimmer",
+    "Scene": "1_4",
+    "Key": "bedSimmer",
+    "Value": 0.2,
+    "Unit": "ratio",
+    "Note": "the stew pot"
+  },
+  {
+    "Name": "1_4__bedKids",
+    "Scene": "1_4",
+    "Key": "bedKids",
+    "Value": 0.85,
+    "Unit": "ratio",
+    "Note": "the kids' din, the loudest layer, on the rug"
+  },
+  {
+    "Name": "1_4__bedClatter",
+    "Scene": "1_4",
+    "Key": "bedClatter",
+    "Value": 0.7,
+    "Unit": "ratio",
+    "Note": "cutlery, plates, a chair between the table and the cooker"
+  },
+  {
+    "Name": "1_4__bedTv",
+    "Scene": "1_4",
+    "Key": "bedTv",
+    "Value": 0.17,
+    "Unit": "ratio",
+    "Note": "the family's TV"
+  },
+  {
+    "Name": "1_4__bedStreet",
+    "Scene": "1_4",
+    "Key": "bedStreet",
+    "Value": 0.12,
+    "Unit": "ratio",
+    "Note": "the street through the front window"
+  },
+  {
+    "Name": "1_4__bedFridge",
+    "Scene": "1_4",
+    "Key": "bedFridge",
+    "Value": 0.07,
+    "Unit": "ratio",
+    "Note": "the fridge's hum"
+  }
+]

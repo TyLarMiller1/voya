@@ -1,1 +1,36 @@
-Name
+Name,Scene,Key,Value,Unit,Note
+1_4__countSeconds1,1_4,countSeconds1,5,s,"round 1: seconds Leah counts with her back to June's spot (June patters off, hides the star, patters back)"
+1_4__countSeconds2,1_4,countSeconds2,7.4,s,round 2: the count that carries the tall-man line (the star waits for its hush as well)
+1_4__countRange,1_4,countRange,700,cm,the count runs only within this of June's spot
+1_4__countGiggleAt,1_4,countGiggleAt,2.6,s,round 1: a stifled giggle from the hiding place this far into the count
+1_4__tallManAfter,1_4,tallManAfter,2,s,"round 2: earliest point in the count for ""The tall man waves at me sometimes."""
+1_4__tallManLatest,1_4,tallManLatest,4.6,s,"round 2: latest point (said from wherever June is, so she never pops into view)"
+1_4__tallManHush,1_4,tallManHush,2.6,s,"the house's hush after the line, before the din comes back"
+1_4__dinTallMan,1_4,dinTallMan,0.45,ratio,the din's level under the line
+1_4__dinHush,1_4,dinHush,0.12,ratio,the din's level in the hush after it
+1_4__juneSeenSeconds,1_4,juneSeenSeconds,1.6,s,"Leah watches June waving at the window this long before she stops, turns and giggles"
+1_4__juneUnseenSeconds,1_4,juneUnseenSeconds,1,s,"out of Leah's sight this long, June is back on her spot"
+1_4__seekRadius,1_4,seekRadius,550,cm,June's screens and hiss rise inside this distance from the star
+1_4__lookPullFor,1_4,lookPullFor,1.1,s,the reveal: how long the view is drawn to June at the window once she is in the cone
+1_4__lookPullRate,1_4,lookPullRate,2.2,ratio,"the reveal: share of the framing error eased per second (an attention pull, never a lock)"
+1_4__engageJune,1_4,engageJune,250,cm,June turns to Leah within this of her eyes
+1_4__engageMilo,1_4,engageMilo,240,cm,Milo turns to Leah within this
+1_4__engageDana,1_4,engageDana,260,cm,"Dana turns (a third of the way, the pan needs her) within this"
+1_4__engagePeter,1_4,engagePeter,300,cm,Peter turns to Leah within this
+1_4__engageHyst,1_4,engageHyst,60,cm,they let go this much further out
+1_4__partnerLeave,1_4,partnerLeave,400,cm,the person Leah is talking with lets go when she walks this far off
+1_4__glanceEvery,1_4,glanceEvery,4.5,s,Dana's glances over her shoulder: at least this apart
+1_4__glanceJitter,1_4,glanceJitter,3,s,plus up to this
+1_4__glanceHold,1_4,glanceHold,1.5,s,each glance lasts this
+1_4__glanceRange,1_4,glanceRange,520,cm,while Leah is within this of her
+1_4__tableBeat,1_4,tableBeat,2.6,s,"the table laid: a held beat (Dana turns to it and nods) before ""Go and sit with Peter out back"""
+1_4__doorBeat,1_4,doorBeat,1.4,s,"the back door: Leah held in the house's din as the yard's air comes in, before the fade"
+1_4__frontDoorOpen,1_4,frontDoorOpen,-86,deg,"the front door, open as she steps in (it swings shut behind her)"
+1_4__backDoorOpen,1_4,backDoorOpen,100,deg,"the back door, swung out against the wall on the step"
+1_4__bedKitchen,1_4,bedKitchen,0.27,ratio,Dana's kitchen bed (linear gain; the house at the table measures S -24..-26 LUFS)
+1_4__bedSimmer,1_4,bedSimmer,0.2,ratio,the stew pot
+1_4__bedKids,1_4,bedKids,0.85,ratio,"the kids' din, the loudest layer, on the rug"
+1_4__bedClatter,1_4,bedClatter,0.7,ratio,"cutlery, plates, a chair between the table and the cooker"
+1_4__bedTv,1_4,bedTv,0.17,ratio,the family's TV
+1_4__bedStreet,1_4,bedStreet,0.12,ratio,the street through the front window
+1_4__bedFridge,1_4,bedFridge,0.07,ratio,the fridge's hum

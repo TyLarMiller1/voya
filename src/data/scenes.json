@@ -1356,7 +1356,8 @@
           "range": 3.2,
           "variant": "step",
           "note": "the back step: the standard lamp as the faces' fill, riding with the cutscene camera (offset: camera right, up, forward); off outside its shots"
-        }
+        },
+        {"id": "step_leah_key", "type": "point", "color": "#ffb878", "intensity": 2.8, "pos": [0.42, 1.16, -3.5], "range": 1.35, "variant": "step", "note": "the back step: Leah's close-up key (ART r6 #1): the standard lamp stops riding the camera and stands at her right, up, in line with the doorway behind her: the doorway's warm spill at three-quarters, the yard's cool fill on the far cheek (cutscene event 1_4.key)"}
       ],
       "environment": {
         "background": "#16120e",
@@ -1832,10 +1833,6 @@
             {
               "do": "emit",
               "event": "1_4.carry"
-            },
-            {
-              "do": "objective",
-              "id": "1_4_find_peter"
             }
           ],
           "sound": "sfx.1_4.squash"
@@ -1849,9 +1846,7 @@
           ],
           "radius": 0.45,
           "prompt": "Step outside",
-          "if": {
-            "flag": "1_4_squash_set"
-          },
+          "if": {"all": [{"flag": "1_4_squash_set"}, {"not": {"flag": "1_4_leaving"}}]},
           "actions": [
             {
               "do": "emit",
@@ -1916,15 +1911,8 @@
           "model": "model.peter"
         },
         "june_window": {
-          "pos": [
-            -3.36,
-            0,
-            -0.42
-          ],
-          "face": [
-            -3.8,
-            -0.42
-          ],
+          "pos": [-3.47, 0.465, -0.42],
+          "face": [-3.9, -0.42],
           "model": "model.june"
         },
         "step_leah": {
@@ -2074,6 +2062,43 @@
             -2.6
           ]
         }
+      },
+      "tuning": {
+        "countSeconds1": {"value": 5.0, "unit": "s", "note": "round 1: seconds Leah counts with her back to June's spot (June patters off, hides the star, patters back)"},
+        "countSeconds2": {"value": 7.4, "unit": "s", "note": "round 2: the count that carries the tall-man line (the star waits for its hush as well)"},
+        "countRange": {"value": 7, "unit": "m", "note": "the count runs only within this of June's spot"},
+        "countGiggleAt": {"value": 2.6, "unit": "s", "note": "round 1: a stifled giggle from the hiding place this far into the count"},
+        "tallManAfter": {"value": 2.0, "unit": "s", "note": "round 2: earliest point in the count for \"The tall man waves at me sometimes.\""},
+        "tallManLatest": {"value": 4.6, "unit": "s", "note": "round 2: latest point (said from wherever June is, so she never pops into view)"},
+        "tallManHush": {"value": 2.6, "unit": "s", "note": "the house's hush after the line, before the din comes back"},
+        "dinTallMan": {"value": 0.45, "unit": "ratio", "note": "the din's level under the line"},
+        "dinHush": {"value": 0.12, "unit": "ratio", "note": "the din's level in the hush after it"},
+        "juneSeenSeconds": {"value": 1.6, "unit": "s", "note": "Leah watches June waving at the window this long before she stops, turns and giggles"},
+        "juneUnseenSeconds": {"value": 1.0, "unit": "s", "note": "out of Leah's sight this long, June is back on her spot"},
+        "seekRadius": {"value": 5.5, "unit": "m", "note": "June's screens and hiss rise inside this distance from the star"},
+        "lookPullFor": {"value": 1.1, "unit": "s", "note": "the reveal: how long the view is drawn to June at the window once she is in the cone"},
+        "lookPullRate": {"value": 2.2, "unit": "ratio", "note": "the reveal: share of the framing error eased per second (an attention pull, never a lock)"},
+        "engageJune": {"value": 2.5, "unit": "m", "note": "June turns to Leah within this of her eyes"},
+        "engageMilo": {"value": 2.4, "unit": "m", "note": "Milo turns to Leah within this"},
+        "engageDana": {"value": 2.6, "unit": "m", "note": "Dana turns (a third of the way, the pan needs her) within this"},
+        "engagePeter": {"value": 3.0, "unit": "m", "note": "Peter turns to Leah within this"},
+        "engageHyst": {"value": 0.6, "unit": "m", "note": "they let go this much further out"},
+        "partnerLeave": {"value": 4, "unit": "m", "note": "the person Leah is talking with lets go when she walks this far off"},
+        "glanceEvery": {"value": 4.5, "unit": "s", "note": "Dana's glances over her shoulder: at least this apart"},
+        "glanceJitter": {"value": 3, "unit": "s", "note": "plus up to this"},
+        "glanceHold": {"value": 1.5, "unit": "s", "note": "each glance lasts this"},
+        "glanceRange": {"value": 5.2, "unit": "m", "note": "while Leah is within this of her"},
+        "tableBeat": {"value": 2.6, "unit": "s", "note": "the table laid: a held beat (Dana turns to it and nods) before \"Go and sit with Peter out back\""},
+        "doorBeat": {"value": 1.4, "unit": "s", "note": "the back door: Leah held in the house's din as the yard's air comes in, before the fade"},
+        "frontDoorOpen": {"value": -86, "unit": "deg", "note": "the front door, open as she steps in (it swings shut behind her)"},
+        "backDoorOpen": {"value": 100, "unit": "deg", "note": "the back door, swung out against the wall on the step"},
+        "bedKitchen": {"value": 0.27, "unit": "ratio", "note": "Dana's kitchen bed (linear gain; the house at the table measures S -24..-26 LUFS)"},
+        "bedSimmer": {"value": 0.2, "unit": "ratio", "note": "the stew pot"},
+        "bedKids": {"value": 0.85, "unit": "ratio", "note": "the kids' din, the loudest layer, on the rug"},
+        "bedClatter": {"value": 0.7, "unit": "ratio", "note": "cutlery, plates, a chair between the table and the cooker"},
+        "bedTv": {"value": 0.17, "unit": "ratio", "note": "the family's TV"},
+        "bedStreet": {"value": 0.12, "unit": "ratio", "note": "the street through the front window"},
+        "bedFridge": {"value": 0.07, "unit": "ratio", "note": "the fridge's hum"}
       }
     },
     "1_5": {

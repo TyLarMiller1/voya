@@ -936,6 +936,45 @@
     "Note": "the back step: the standard lamp as the faces' fill, riding with the cutscene camera (offset: camera right, up, forward); off outside its shots"
   },
   {
+    "Name": "1_4__step_leah_key__step",
+    "OwnerKind": "scene",
+    "Owner": "1_4",
+    "Id": "step_leah_key",
+    "Variant": "step",
+    "Type": "point",
+    "Color": "#ffb878",
+    "Intensity": 2.8,
+    "Location": {
+      "X": 350,
+      "Y": 42,
+      "Z": 116
+    },
+    "AttenuationRadiusCm": 135,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the back step: Leah's close-up key (ART r6 #1): the standard lamp stops riding the camera and stands at her right, up, in line with the doorway behind her: the doorway's warm spill at three-quarters, the yard's cool fill on the far cheek (cutscene event 1_4.key)"
+  },
+  {
     "Name": "title_main__sky",
     "OwnerKind": "scene",
     "Owner": "title_main",

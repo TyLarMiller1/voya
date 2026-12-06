@@ -473,7 +473,7 @@
     "Sound": "sfx.1_4.squash",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_squash_held\"},{\"not\":{\"flag\":\"1_4_squash_set\"}}]}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_set\",\"value\":true},{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":false},{\"do\":\"emit\",\"event\":\"1_4.carry\"},{\"do\":\"objective\",\"id\":\"1_4_find_peter\"}]"
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_set\",\"value\":true},{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":false},{\"do\":\"emit\",\"event\":\"1_4.carry\"}]"
   },
   {
     "Name": "1_4__1_4_back_door",
@@ -489,7 +489,7 @@
     "Examine": "",
     "Sound": "sfx.1_4.door",
     "Arms": "",
-    "Condition": "{\"flag\":\"1_4_squash_set\"}",
+    "Condition": "{\"all\":[{\"flag\":\"1_4_squash_set\"},{\"not\":{\"flag\":\"1_4_leaving\"}}]}",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.back_step\"}]"
   }
 ]

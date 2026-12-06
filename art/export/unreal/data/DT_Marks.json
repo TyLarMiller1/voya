@@ -830,16 +830,16 @@
     "Mark": "june_window",
     "Location": {
       "X": 42,
-      "Y": -336,
-      "Z": 0
+      "Y": -347,
+      "Z": 46.5
     },
     "Yaw": -90,
     "MeshYaw": 180,
     "HasFace": true,
     "FaceLocation": {
       "X": 42,
-      "Y": -380,
-      "Z": 0
+      "Y": -390,
+      "Z": 46.5
     },
     "Model": "model.june",
     "HasGaze": false,

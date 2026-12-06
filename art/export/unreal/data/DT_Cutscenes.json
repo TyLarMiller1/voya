@@ -60,7 +60,7 @@
   },
   {
     "Name": "1_4_back_step",
-    "Duration": 44,
+    "Duration": 45.2,
     "LockInput": true,
     "Skippable": true,
     "Actors": [

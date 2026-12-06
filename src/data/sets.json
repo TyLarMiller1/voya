@@ -197,6 +197,7 @@
         {"asset": "model.peterhome.sofa", "pos": [-2.3, 0, 1.08], "rotY": 180},
         {"asset": "model.peterhome.armchair", "pos": [-0.55, 0, -0.55], "rotY": 125},
         {"asset": "model.peterhome.floor_lamp", "pos": [-3.42, 0, 0.78], "emit": "shade"},
+        {"asset": "model.peterhome.dining_chair", "pos": [-3.5, 0, -0.42], "rotY": 90, "name": "june_chair"},
         {"asset": "model.peterhome.window", "pos": [-3.8, 0.9, -0.4], "rotY": 90, "scale": [1.636, 1, 1], "collide": false, "emit": "sky"},
         {"asset": "model.peterhome.window", "pos": [-2.05, 0.9, 3.2], "rotY": 180, "scale": [1.364, 1, 1], "collide": false, "emit": "sky"},
         {"asset": "model.peterhome.window", "pos": [2, 1, -3], "scale": [1, 0.917, 1], "collide": false, "emit": "sky"},

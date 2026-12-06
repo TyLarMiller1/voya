@@ -8019,7 +8019,7 @@
     "Image": "",
     "Color": "",
     "Value": 0,
-    "Duration": 3.1,
+    "Duration": 4.3,
     "Ease": "linear",
     "HasFrom": true,
     "From": {
@@ -8144,7 +8144,7 @@
   {
     "Name": "1_4_back_step_two_shot",
     "Cutscene": "1_4_back_step",
-    "Time": 5.5,
+    "Time": 6.7,
     "Do": "camera",
     "Mode": "third",
     "Id": "",
@@ -8211,9 +8211,9 @@
     "Payload": ""
   },
   {
-    "Name": "1_4_back_step_0560_line",
+    "Name": "1_4_back_step_0680_line",
     "Cutscene": "1_4_back_step",
-    "Time": 5.6,
+    "Time": 6.8,
     "Do": "line",
     "Mode": "",
     "Id": "1_4_070_peter",
@@ -8282,7 +8282,7 @@
   {
     "Name": "1_4_back_step_leah_ots",
     "Cutscene": "1_4_back_step",
-    "Time": 8.8,
+    "Time": 10,
     "Do": "camera",
     "Mode": "third",
     "Id": "",
@@ -8349,9 +8349,9 @@
     "Payload": ""
   },
   {
-    "Name": "1_4_back_step_0890_line",
+    "Name": "1_4_back_step_1010_line",
     "Cutscene": "1_4_back_step",
-    "Time": 8.9,
+    "Time": 10.1,
     "Do": "line",
     "Mode": "",
     "Id": "1_4_080_leah",
@@ -8420,7 +8420,7 @@
   {
     "Name": "1_4_back_step_peter_single",
     "Cutscene": "1_4_back_step",
-    "Time": 13.3,
+    "Time": 14.5,
     "Do": "camera",
     "Mode": "third",
     "Id": "",
@@ -8487,9 +8487,9 @@
     "Payload": ""
   },
   {
-    "Name": "1_4_back_step_1340_line",
+    "Name": "1_4_back_step_1460_line",
     "Cutscene": "1_4_back_step",
-    "Time": 13.4,
+    "Time": 14.6,
     "Do": "line",
     "Mode": "",
     "Id": "1_4_090_peter",
@@ -8556,9 +8556,9 @@
     "Payload": ""
   },
   {
-    "Name": "1_4_back_step_1750_line",
+    "Name": "1_4_back_step_1870_line",
     "Cutscene": "1_4_back_step",
-    "Time": 17.5,
+    "Time": 18.7,
     "Do": "line",
     "Mode": "",
     "Id": "1_4_100_peter",
@@ -8627,7 +8627,7 @@
   {
     "Name": "1_4_back_step_leah_close",
     "Cutscene": "1_4_back_step",
-    "Time": 24.4,
+    "Time": 25.6,
     "Do": "camera",
     "Mode": "third",
     "Id": "",
@@ -8645,42 +8645,42 @@
     "HasFrom": true,
     "From": {
       "Location": {
-        "X": 424,
-        "Y": 42,
-        "Z": 90
+        "X": 418,
+        "Y": 40,
+        "Z": 83
       },
       "Rotation": {
-        "Pitch": -2.8712,
-        "Yaw": -149.8987,
+        "Pitch": -6.8453,
+        "Yaw": -149.5137,
         "Roll": 0
       },
       "LookAt": {
-        "X": 355,
-        "Y": 2,
-        "Z": 86
+        "X": 357.7,
+        "Y": 4.5,
+        "Z": 74.6
       },
-      "FovH": 34.2193,
-      "FovV": 26
+      "FovH": 39.3201,
+      "FovV": 30
     },
     "HasTo": true,
     "To": {
       "Location": {
-        "X": 421,
-        "Y": 41,
-        "Z": 90
+        "X": 414,
+        "Y": 38.5,
+        "Z": 83
       },
       "Rotation": {
-        "Pitch": -2.9868,
-        "Yaw": -149.4208,
+        "Pitch": -6.4039,
+        "Yaw": -148.142,
         "Roll": 0
       },
       "LookAt": {
-        "X": 355,
-        "Y": 2,
-        "Z": 86
+        "X": 358,
+        "Y": 3.7,
+        "Z": 75.6
       },
-      "FovH": 31.6464,
-      "FovV": 24
+      "FovH": 35.5003,
+      "FovV": 27
     },
     "Location": {
       "X": 0,
@@ -8694,9 +8694,78 @@
     "Payload": ""
   },
   {
-    "Name": "1_4_back_step_2460_line",
+    "Name": "1_4_back_step_leah_key",
     "Cutscene": "1_4_back_step",
-    "Time": 24.6,
+    "Time": 25.6,
+    "Do": "emit",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "1_4.key",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "{\"light\":\"step_leah_key\"}"
+  },
+  {
+    "Name": "1_4_back_step_2580_line",
+    "Cutscene": "1_4_back_step",
+    "Time": 25.8,
     "Do": "line",
     "Mode": "",
     "Id": "1_4_110_leah",
@@ -8763,9 +8832,78 @@
     "Payload": ""
   },
   {
+    "Name": "1_4_back_step_leah_key_off",
+    "Cutscene": "1_4_back_step",
+    "Time": 28.7,
+    "Do": "emit",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "1_4.key",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "{}"
+  },
+  {
     "Name": "1_4_back_step_two_shot_nudge",
     "Cutscene": "1_4_back_step",
-    "Time": 27.5,
+    "Time": 28.7,
     "Do": "camera",
     "Mode": "third",
     "Id": "",
@@ -8832,9 +8970,9 @@
     "Payload": ""
   },
   {
-    "Name": "1_4_back_step_2760_line",
+    "Name": "1_4_back_step_2880_line",
     "Cutscene": "1_4_back_step",
-    "Time": 27.6,
+    "Time": 28.8,
     "Do": "line",
     "Mode": "",
     "Id": "1_4_120_peter",
@@ -8901,9 +9039,9 @@
     "Payload": ""
   },
   {
-    "Name": "1_4_back_step_2900_emit",
+    "Name": "1_4_back_step_3020_emit",
     "Cutscene": "1_4_back_step",
-    "Time": 29,
+    "Time": 30.2,
     "Do": "emit",
     "Mode": "",
     "Id": "",
@@ -8970,9 +9108,9 @@
     "Payload": ""
   },
   {
-    "Name": "1_4_back_step_2920_line",
+    "Name": "1_4_back_step_3040_line",
     "Cutscene": "1_4_back_step",
-    "Time": 29.2,
+    "Time": 30.4,
     "Do": "line",
     "Mode": "",
     "Id": "1_4_130_peter",
@@ -9039,9 +9177,9 @@
     "Payload": ""
   },
   {
-    "Name": "1_4_back_step_3670_emit",
+    "Name": "1_4_back_step_3790_emit",
     "Cutscene": "1_4_back_step",
-    "Time": 36.7,
+    "Time": 37.9,
     "Do": "emit",
     "Mode": "",
     "Id": "",
@@ -9110,7 +9248,7 @@
   {
     "Name": "1_4_back_step_pull_out",
     "Cutscene": "1_4_back_step",
-    "Time": 36.7,
+    "Time": 37.9,
     "Do": "camera",
     "Mode": "third",
     "Id": "",
@@ -9177,9 +9315,9 @@
     "Payload": ""
   },
   {
-    "Name": "1_4_back_step_3680_line",
+    "Name": "1_4_back_step_3800_line",
     "Cutscene": "1_4_back_step",
-    "Time": 36.8,
+    "Time": 38,
     "Do": "line",
     "Mode": "",
     "Id": "1_4_140_dana",
@@ -9246,9 +9384,9 @@
     "Payload": ""
   },
   {
-    "Name": "1_4_back_step_4080_fade",
+    "Name": "1_4_back_step_4200_fade",
     "Cutscene": "1_4_back_step",
-    "Time": 40.8,
+    "Time": 42,
     "Do": "fade",
     "Mode": "",
     "Id": "",

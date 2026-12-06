@@ -1,0 +1,311 @@
+import * as THREE from 'three';
+import type { GameContext } from '../../core/Game';
+import type { Vec3Tuple } from '../../core/types';
+
+/**
+ * June's hide-and-seek (1.4, script.md: "Leah plays hide-and-seek with June"), and the tall-man
+ * beat it carries. Game logic only: the scene (peterHome.ts) gives it June's marks and a few
+ * actuators (HideAndSeekHost: move June, a giggle, the din, the star, June's screens) and calls
+ * `update(dt)` every frame and `found()` when the star is picked.
+ *
+ * Blueprint spec (Unreal: a component on June's actor, state in the `1_4_game` flag):
+ *  - States (flag `1_4_game`): 0 not started, 1 count, 2 seek, 3 count, 4 seek, 5 done. `start()`
+ *    (both kids greeted) goes to 1 with a giggle and the count objective.
+ *  - Counting (1, 3): the count runs only while Leah's back is to June's spot (the eye's forward
+ *    points more than ~95 degrees away from it, within `countRange` m). On its first frame June
+ *    patters off: small steps across the boards to the hiding place (star_1 / star_2), a pause
+ *    there, and back to her spot (round 1) or on to the window (round 2). Round 1: a stifled
+ *    giggle from the hiding place `countGiggleAt` s in. When the count reaches `countSeconds1/2`
+ *    the star is put on its spot, the objective becomes "Find June's star" and she giggles.
+ *  - The tall man (round 2): once the patter has carried her to the window and the window is out
+ *    of Leah's sight, June stands on the chair at the window (mark `june_window`) with her back
+ *    to the room, waving a small wave at the glass (A_June_Wave). From `tallManAfter` s into the
+ *    count (at the latest `tallManLatest` s, wherever she is, so she never pops into view) she
+ *    says, quietly and to no one, "The tall man waves at me sometimes." (sequence
+ *    `1_4_june_tall_man`); the din drops to `dinTallMan` under the line and to `dinHush` for
+ *    `tallManHush` s after it, then comes back; the round's star waits for the hush to end.
+ *    Nobody reacts.
+ *  - The reveal: when Leah turns and June at the window comes into view, the view is drawn
+ *    gently to her for `lookPullFor` s (an attention pull, `lookPullRate` 1/s of the error, never
+ *    past the mouse: it only eases the yaw/pitch the player has, and stops if they look away)
+ *    so the frame lands with June on the chair against the lit net and the empty glass above.
+ *    Once Leah has watched her `juneSeenSeconds` s she stops, turns to the room and giggles;
+ *    once Leah has looked away `juneUnseenSeconds` s she is back on her spot.
+ *  - Seeking (2, 4): June's suit screens brighten and their hiss rises with Leah's nearness to
+ *    the star (0 at `seekRadius` m, squared), captioned once. `found()`: three claps and a
+ *    giggle, the screens back to rest, the next count (round 2's objective) or the plates (5).
+ */
+
+/** What the game needs from the scene. */
+export interface HideAndSeekHost {
+  /** False once the scene has exited (a continuation must then do nothing). */
+  readonly alive: boolean;
+  /** Is a point in front of Leah's eyes (view-cone dot over `dot`) within `range` m? (arrays: y 0.85) */
+  inView(p: THREE.Vector3 | Vec3Tuple, dot: number, range: number): boolean;
+  /** June onto a mark (her feet at its y), facing a point; back to her base take. */
+  juneTo(at: Vec3Tuple, face: readonly [number, number]): void;
+  /** June waving at the window glass (her wave take, her look on a point outside). */
+  juneWave(): void;
+  /** June turned to Leah (after she has been watched at the window): her base take, facing the eye. */
+  juneTurnToLeah(): void;
+  /** A giggle from June (at a point, or where she stands). */
+  giggle(at?: Vec3Tuple): void;
+  /** The din's target (1 normal, lower: the house hushed). */
+  setDin(target: number): void;
+  /** The star on a round's spot (0, 1), or hidden (-1). */
+  showStar(round: number): void;
+  /** June's screens and their hiss while Leah seeks: `k` 0 far .. 1 at the star; `dt` lets the screens slew (REDUCE FLASHING). */
+  seekLevel(k: number, dt: number): void;
+  /** June's screens back to their rest level, the hiss out. */
+  seekRest(): void;
+}
+
+/** The design numbers (scenes.json 1_4 `tuning`, read once by the scene). */
+export interface HideAndSeekTuning {
+  countSeconds: readonly [number, number];
+  countRange: number;
+  countGiggleAt: number;
+  tallManAfter: number;
+  tallManLatest: number;
+  tallManHush: number;
+  dinTallMan: number;
+  dinHush: number;
+  juneSeenSeconds: number;
+  juneUnseenSeconds: number;
+  seekRadius: number;
+  lookPullFor: number;
+  lookPullRate: number;
+}
+
+/** June's patter: steps out to the hiding place, a pause there (s), steps on; their spacing (s). */
+const PATTER = { steps: 9, half: 4, pause: 1.3, gap: 0.17, gapJitter: 0.05, first: 0.4 };
+
+const _eye = new THREE.Vector3();
+const _fwd = new THREE.Vector3();
+const _p = new THREE.Vector3();
+
+export class HideAndSeek {
+  /** Seconds counted this round with Leah's back to June. */
+  countT = 0;
+  /** The tall-man beat: 0 June on her spot, 1 at the window waving, 2 seen (turned to the room). */
+  juneAway = 0;
+  tallSaid = false;
+  private patterNext = 0;
+  private patterLeft = 0;
+  private hushUntil = -1;
+  private juneSeenT = 0;
+  private juneUnseenT = 0;
+  private countGiggled = false;
+  private screenCaptioned = false;
+  /** Seconds left of the reveal's attention pull (0: none; -1: done this visit). */
+  private pullLeft = 0;
+  /** Scene time (s), kept by the scene. */
+  t = 0;
+
+  constructor(
+    private readonly ctx: GameContext,
+    private readonly host: HideAndSeekHost,
+    private readonly tune: HideAndSeekTuning,
+    /** June's spot on the rug, the window mark, the star spots (scenes.json 1_4 marks). */
+    private readonly home: { pos: Vec3Tuple; face: readonly [number, number] },
+    private readonly window: { pos: Vec3Tuple; face: readonly [number, number] },
+    private readonly stars: readonly Vec3Tuple[],
+  ) {}
+
+  /** A fresh scene entry: June on her spot, nothing counted. */
+  reset(): void {
+    this.countT = 0;
+    this.juneAway = 0;
+    this.tallSaid = false;
+    this.hushUntil = -1;
+    this.juneSeenT = this.juneUnseenT = 0;
+    this.patterLeft = 0;
+    this.countGiggled = false;
+    this.screenCaptioned = false;
+    this.pullLeft = 0;
+    this.ctx.flags.set('1_4_june_away', false);
+    this.host.juneTo(this.home.pos, this.home.face);
+  }
+
+  /** Both kids greeted: the first count, from nothing, a giggle off. */
+  start(): void {
+    this.ctx.flags.set('1_4_game', 1);
+    this.ctx.objectives.set('1_4_play_count');
+    this.countT = 0;
+    this.countGiggled = false;
+    this.host.giggle();
+  }
+
+  private get state(): number {
+    return (this.ctx.flags.get('1_4_game') as number) ?? 0;
+  }
+
+  update(dt: number): void {
+    const ctx = this.ctx;
+    const cam = ctx.player.camera;
+    cam.getWorldPosition(_eye);
+    cam.getWorldDirection(_fwd);
+    if (this.juneAway > 0 && ctx.state === 'playing') this.updateAway(dt);
+    const g = this.state;
+    if (g < 1 || g > 4) return;
+    if (g === 1 || g === 3) {
+      if (ctx.state === 'playing') this.updateCount(dt, g);
+      return;
+    }
+    // seeking: June's screen (and its hiss) brighten the closer Leah is to the star
+    const s = this.stars[g === 2 ? 0 : 1];
+    const dx = s[0] - _eye.x;
+    const dz = s[2] - _eye.z;
+    const r = 1 - Math.sqrt(dx * dx + dz * dz) / this.tune.seekRadius;
+    const k = r < 0 ? 0 : r > 1 ? 1 : r;
+    this.host.seekLevel(k * k, dt);
+    if (!this.screenCaptioned && k > 0.3) {
+      this.screenCaptioned = true;
+      ctx.audio.caption('sfx.1_4.june_screen');
+    }
+  }
+
+  private updateCount(dt: number, g: number): void {
+    const ctx = this.ctx;
+    const home = this.home.pos;
+    const round = g === 1 ? 0 : 1;
+    // her back to June's spot (the rug), wherever June has got to
+    _p.set(home[0] - _eye.x, 0.8 - _eye.y, home[2] - _eye.z);
+    const d = _p.length();
+    const away = _p.dot(_fwd) / (d || 1) < -0.1 && d < this.tune.countRange;
+    if (away) {
+      if (this.countT === 0) {
+        // she's off: small feet across the boards to the hiding place and back
+        this.patterLeft = PATTER.steps;
+        this.patterNext = this.t + PATTER.first;
+      }
+      this.countT += dt;
+    }
+    if (this.patterLeft > 0 && this.t >= this.patterNext) this.patter(round);
+    // round 1: a stifled giggle from the hiding place while Leah counts
+    if (round === 0 && !this.countGiggled && this.countT >= this.tune.countGiggleAt) {
+      this.countGiggled = true;
+      this.host.giggle(this.stars[0]);
+    }
+    // round 2: the patter has carried her to the window; out of Leah's sight she is there, waving
+    if (round === 1 && this.juneAway === 0 && this.patterLeft === 0 && this.countT > 0 && !this.host.inView(this.window.pos, 0.55, 12)) {
+      this.host.juneTo(this.window.pos, this.window.face);
+      this.host.juneWave();
+      this.juneAway = 1;
+      this.juneSeenT = this.juneUnseenT = 0;
+      this.pullLeft = 0;
+      // her Talk prompt (on the rug) is down while she is away (scenes.json 1_4 1_4_june / _ack)
+      ctx.flags.set('1_4_june_away', true);
+    }
+    // ...and, her back turned, June says it to no one; then the house goes quiet
+    // (if Leah stands facing the window the whole count, June says it from where she is: she never pops in view)
+    if (round === 1 && !this.tallSaid && this.countT > this.tune.tallManAfter && (this.juneAway === 1 || this.countT > this.tune.tallManLatest)) {
+      this.tallSaid = true;
+      this.host.setDin(this.tune.dinTallMan);
+      // cut short (stopped by a cutscene or a QUIT) it ends the round all the same: never stranded
+      void ctx.dialogue.play('1_4_june_tall_man').then(() => {
+        if (!this.host.alive) return;
+        this.hushUntil = this.t + this.tune.tallManHush;
+        this.host.setDin(this.tune.dinHush);
+      });
+    }
+    const need = this.tune.countSeconds[round];
+    const lineDone = round === 0 || (this.tallSaid && this.hushUntil > 0 && this.t > this.hushUntil);
+    if (this.countT >= need && lineDone) {
+      if (this.hushUntil > 0) this.host.setDin(1);
+      this.host.showStar(round);
+      ctx.flags.set('1_4_game', g + 1);
+      ctx.objectives.set('1_4_play_seek');
+      this.host.giggle();
+    }
+  }
+
+  /** One of June's steps, out to the hiding place, then back to her spot (round 1) or on to the window (round 2). */
+  private patter(round: number): void {
+    const home = this.home.pos;
+    const spot = this.stars[round];
+    const out = this.patterLeft > PATTER.half;
+    const from = out ? home : spot;
+    const to = out ? spot : round === 1 ? this.window.pos : home;
+    const k = out ? (PATTER.steps - this.patterLeft) / PATTER.half : 1 - (this.patterLeft - 1) / PATTER.half;
+    _p.set(from[0] + (to[0] - from[0]) * k, 0.05, from[2] + (to[2] - from[2]) * k);
+    this.ctx.audio.play('sfx.1_4.patter', { volume: 0.5, position: _p, refDistance: 1.2, rate: 1.1 + Math.random() * 0.25, noCaption: this.patterLeft !== PATTER.steps });
+    this.patterLeft--;
+    this.patterNext = this.t + (this.patterLeft === PATTER.half ? PATTER.pause : PATTER.gap + Math.random() * PATTER.gapJitter);
+  }
+
+  /**
+   * After the tall-man line: June waves at the window until Leah has watched her for
+   * `juneSeenSeconds`, then stops, turns to the room and giggles (a game, nothing more);
+   * once Leah has looked away a moment she is back on her spot on the rug.
+   */
+  private updateAway(dt: number): void {
+    const w = this.window.pos;
+    // June's chest on the chair (her mark's y is the seat)
+    _p.set(w[0], w[1] + 0.85, w[2]);
+    if (this.juneAway === 1) {
+      const seen = this.host.inView(_p, 0.9, 7);
+      // the reveal: once she is in the cone, the view is drawn to her for a moment
+      if (this.pullLeft === 0 && this.host.inView(_p, 0.7, 7)) this.pullLeft = this.tune.lookPullFor;
+      if (this.pullLeft > 0) this.pull(dt);
+      this.juneSeenT = seen ? this.juneSeenT + dt : 0;
+      if (this.juneSeenT >= this.tune.juneSeenSeconds) {
+        this.juneAway = 2;
+        this.juneUnseenT = 0;
+        this.pullLeft = -1;
+        this.host.juneTurnToLeah();
+        this.host.giggle();
+      }
+    } else {
+      this.juneUnseenT = this.host.inView(_p, 0.7, 12) ? 0 : this.juneUnseenT + dt;
+      if (this.juneUnseenT > this.tune.juneUnseenSeconds) {
+        this.juneAway = 0;
+        this.ctx.flags.set('1_4_june_away', false);
+        this.host.juneTo(this.home.pos, this.home.face);
+      }
+    }
+  }
+
+  /**
+   * The reveal's attention pull: ease the player's yaw and pitch toward a frame with June's
+   * head a little under the centre and the glass above her (lookPullRate of the error per
+   * second). It only nudges what the player already has and ends after lookPullFor s, or at
+   * once if she is out of the cone (the player looked away).
+   */
+  private pull(dt: number): void {
+    const player = this.ctx.player;
+    if (this.ctx.activeCamera !== player.camera || !this.host.inView(_p, 0.6, 9)) {
+      this.pullLeft = -1;
+      return;
+    }
+    this.pullLeft -= dt;
+    if (this.pullLeft <= 0) this.pullLeft = -1;
+    const w = this.window.pos;
+    // aim: June's shoulders on the chair, so her head sits in the lit net and the glass fills the top
+    const ax = w[0] - _eye.x;
+    const ay = w[1] + 0.95 - _eye.y;
+    const az = w[2] - _eye.z;
+    // the player's yaw: 0 looks down -Z, positive turns left (PlayerController)
+    const yaw = Math.atan2(-ax, -az);
+    const pitch = Math.atan2(ay, Math.sqrt(ax * ax + az * az));
+    let dy = yaw - player.yaw;
+    dy -= Math.PI * 2 * Math.round(dy / (Math.PI * 2));
+    const r = this.tune.lookPullRate * dt;
+    const k = r < 1 ? r : 1;
+    player.yaw += dy * k;
+    player.pitch += (pitch - player.pitch) * k;
+  }
+
+  /** The star picked up: claps, a giggle, the screens back to rest; the next count or the plates. */
+  found(): void {
+    const ctx = this.ctx;
+    const g = this.state;
+    this.host.showStar(-1);
+    ctx.flags.set('1_4_game', g + 1);
+    this.countT = 0;
+    this.countGiggled = false;
+    this.host.seekRest();
+    if (g + 1 === 3) ctx.objectives.set('1_4_play_count');
+    else if (g + 1 >= 5) ctx.objectives.set('1_4_plates');
+  }
+}

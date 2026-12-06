@@ -2445,6 +2445,154 @@ async function endCard(browser) {
 }
 
 /**
+ * 1.4 round 6 (ART r6 #1 #12, FEEL r6 #8, ENG r6 #2 #3 #6): the scene's design numbers come from
+ * scenes.json `tuning` (no fallback warnings); June's second count ends with her on the chair at
+ * the window, her head against the glass, and the reveal's attention pull frames her; the laid
+ * table holds a beat (Dana looks at it) before "Go and sit with Peter out back"; the back door
+ * holds Leah a moment before the fade; on the back step Leah's close-up is keyed warm (the lamp
+ * off the camera, at the key's mark), her lids held open through "Don't." and her eyes on the
+ * upper third; and the family's per-frame acting allocates (almost) nothing.
+ */
+async function peterHomeRound6(browser) {
+  const page = await newPage(browser, 'peter-home-r6');
+  const warns = [];
+  page.on('console', (m) => {
+    if (/has no tuning/.test(m.text())) warns.push(m.text());
+  });
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const tune = await page.evaluate(() => {
+    const g = window.__game;
+    const rows = g.data.scenes.scenes['1_4'].tuning ?? {};
+    const sc = g.scenes.current;
+    const bad = Object.keys(rows).filter((k) => sc.tune[k] !== (typeof rows[k] === 'number' ? rows[k] : rows[k].value));
+    return { n: Object.keys(rows).length, read: Object.keys(sc.tune).length, bad };
+  });
+  check("1_4: every design number is a scenes.json tuning row, read as written (no fallback warnings)", tune.n >= 30 && tune.read === tune.n && tune.bad.length === 0 && warns.length === 0, JSON.stringify({ tune, warns }));
+
+  // the family's acting allocates (almost) nothing per frame once the scene plays (ENG r6 #3:
+  // animatePerson's 4.6 kB a frame was the core deoptimised by in-play branches' first run)
+  await page.keyboard.press('Backquote');
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('HeapProfiler.enable');
+  await cdp.send('HeapProfiler.collectGarbage');
+  await page.keyboard.down('KeyW');
+  await frames(page, 10);
+  await cdp.send('HeapProfiler.startSampling', { samplingInterval: 1024, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
+  const n = await frames(page, 180).then(() => 180);
+  const { profile } = await cdp.send('HeapProfiler.stopSampling');
+  await page.keyboard.up('KeyW');
+  await cdp.detach();
+  let fam = 0;
+  const walk = (node) => {
+    const url = node.callFrame.url || '';
+    if (/\/assets\/peterHome-[^/]*\.js/.test(url) && /^(animate\w*|aim\w*|turn|pose|emphasis|bodyToward|lids|applySit|afterTakes|beforeTakes|rotateBoneWorld)$/.test(node.callFrame.functionName)) fam += node.selfSize;
+    for (const c of node.children) walk(c);
+  };
+  walk(profile.head);
+  const famKB = +(fam / 1024 / n).toFixed(2);
+  check('1_4: the family\'s per-frame acting allocates under 2 kB a frame from the first frames of play (was 4.6)', famKB < 2, `${famKB} kB/frame`);
+  await page.keyboard.press('Backquote');
+
+  // June's second count: she ends on the chair at the window, her head against the glass
+  await page.evaluate(() => {
+    const g = window.__game;
+    for (const k of ['1_4_june_hi', '1_4_milo_hi', '1_4_dana_hi', '1_4_peter_hi']) g.flags.set(k, true);
+    g.flags.set('1_4_game', 3);
+    g.player.teleport([-0.6, 0, 0.9], -90);
+  });
+  const away = await until(page, () => window.__game.scenes.current.game.tallSaid && window.__game.scenes.current.game.juneAway === 1);
+  await until(page, () => !window.__game.dialogue.currentOn('main'));
+  for (let i = 0; i < 40; i++) {
+    const started = await page.evaluate(() => {
+      const g = window.__game;
+      if (g.scenes.current.game.pullLeft !== 0) return true;
+      g.player.yaw += Math.PI / 40;
+      return false;
+    });
+    if (started) break;
+    await frames(page, 1);
+  }
+  await frames(page, 12);
+  const win = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    const j = sc.people.get('june').obj;
+    let head = null;
+    j.traverse((o) => { if (o.name === 'head' && !head) head = o; });
+    const hp = head.getWorldPosition(head.position.clone());
+    const v = hp.clone().project(g.player.camera);
+    return { feet: +j.position.y.toFixed(3), headY: +hp.y.toFixed(2), take: sc.people.get('june').takes.currentName, ndc: [+v.x.toFixed(2), +v.y.toFixed(2)], pulled: sc.game.pullLeft !== 0 };
+  });
+  await shot(page, 'peter-home-r6-june-window.png', { still: true });
+  check("1_4: June's tall-man reveal: on the window chair (feet on the seat), her head against the glass (> 1.2 m), waving, framed near the centre after the turn",
+    away && win.feet > 0.4 && win.headY > 1.2 && win.take === 'A_June_Wave' && win.pulled && Math.abs(win.ndc[0]) < 0.45 && Math.abs(win.ndc[1]) < 0.5, JSON.stringify(win));
+
+  // the laid table: a held beat (Dana turns to it) before the objective sends Leah out
+  const beat = await page.evaluate(async () => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    g.flags.set('1_4_game', 5);
+    g.flags.set('1_4_plates_set', true);
+    g.flags.set('1_4_squash_set', true);
+    g.objectives.set('1_4_set_squash');
+    const t0 = sc.t;
+    g.events.emit('custom', { event: '1_4.carry' });
+    const out = { immediate: g.objectives.current, danaLook: false, at: 0 };
+    await new Promise((r) => {
+      const f = () => {
+        if (sc.people.get('dana').look) out.danaLook = true;
+        if (g.objectives.current === '1_4_find_peter') {
+          out.at = +(sc.t - t0).toFixed(2);
+          r();
+        } else requestAnimationFrame(f);
+      };
+      f();
+    });
+    return out;
+  });
+  check('1_4: the laid table holds a beat (Dana looks round at it) before "Go and sit with Peter out back" (>= 2 s)', beat.immediate === '1_4_set_squash' && beat.danaLook && beat.at >= 2, JSON.stringify(beat));
+
+  // the back door: Leah held a moment in the house before the fade; then the back step
+  await page.evaluate(() => window.__game.events.emit('custom', { event: '1_4.back_step' }));
+  await frames(page, 5);
+  const held = await page.evaluate(() => ({ move: window.__game.input.canMove, fade: window.__game.fade.level, prompt: window.__game.flags.get('1_4_leaving') }));
+  check('1_4: the back door holds Leah (feet locked, picture up, prompt down) before the fade', held.move === false && held.fade < 0.2 && held.prompt === true, JSON.stringify(held));
+  await until(page, () => window.__game.cutscenes.playing === '1_4_back_step');
+  const evs = await page.evaluate(() => window.__game.data.cutscenes.cutscenes['1_4_back_step'].events);
+  const close = evs.find((e) => e.name === 'leah_close');
+  const line = evs.find((e) => e.do === 'line' && e.id === '1_4_110_leah');
+  const samples = [];
+  for (const dt of [0.15, 0.4, 0.7, 1.0]) {
+    await until(page, (t) => window.__game.cutscenes.time >= t, line.t + dt);
+    samples.push(await page.evaluate(() => {
+      const g = window.__game;
+      const sc = g.scenes.current;
+      const leah = sc.leahBody;
+      const lid = leah.lids[0];
+      const key = sc.lights.lamp;
+      const eye = lid.getWorldPosition(lid.position.clone());
+      const v = eye.project(g.cutscenes.camera);
+      return { line: g.dialogue.currentOn('main'), lid: +lid.scale.y.toFixed(3), open: +leah.lidOpen.toFixed(3), key: sc.stepKey?.id ?? null, lamp: +key.intensity.toFixed(2), kx: +key.position.x.toFixed(2), eyeY: +v.y.toFixed(2), eyeX: +v.x.toFixed(2) };
+    }));
+    if (dt === 0.4) await shot(page, 'peter-home-r6-leah-close.png', { still: true });
+  }
+  const keyDef = await page.evaluate(() => window.__game.data.scenes.scenes['1_4'].lights.find((l) => l.id === 'step_leah_key'));
+  const onLine = samples.filter((s) => s.line === '1_4_110_leah');
+  check("1_4 back step: on \"Don't.\" Leah's lids are held open, her warm key stands at its mark (not riding the camera), her eyes on the upper third, clear of the low caption band",
+    onLine.length >= 2 && onLine.every((s) => Math.abs(s.lid - s.open) < 0.01 && s.key === 'step_leah_key' && s.lamp > 0 && Math.abs(s.kx - keyDef.pos[0]) < 0.01 && s.eyeY > 0.2 && s.eyeY < 0.5 && Math.abs(s.eyeX) < 0.4),
+    JSON.stringify({ close: close.t, samples }));
+  const off = evs.find((e) => e.name === 'two_shot_nudge');
+  await until(page, (t) => window.__game.cutscenes.time >= t, off.t + 0.2);
+  const after = await page.evaluate(() => window.__game.scenes.current.stepKey);
+  check('1_4 back step: the close-up key goes back to riding the camera on the next cut', after === null, JSON.stringify(after));
+  check('no console errors (1_4 round 6)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * Engine fixes (ENG r1 #1, #2; P3 fix round 1): no `UCX_` collision hull is drawn in any scene
  * (AssetManager hides them once), and a live screen a scene brightens keeps that level through
  * the shared 15 Hz static refresh (June's screen strobed 2.8x at 15 Hz while seeking).
@@ -5505,7 +5653,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, walkToWorkR5, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
+    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, walkToWorkR5, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -5540,6 +5688,7 @@ async function feelUiRound3(browser) {
       await peterHomeStaging(browser);
       await peterHomeRound4(browser);
       await peterHomeRound5(browser);
+      await peterHomeRound6(browser);
       await foleyPlaceholders(browser);
       await endCard(browser);
       await engineFixes(browser);
