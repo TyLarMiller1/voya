@@ -1,3 +1,4 @@
+import { SYNTH_RENDER_TIMEOUT } from './timeouts';
 import { describe, expect, it } from 'vitest';
 import { FOLEY_LEVELS, FOLEY_LOOP_SEC, synthFoley, type FoleyName } from '../src/audio/foley';
 import { kLoudness, levelK, loopCrossfadeMatched, Mode } from '../src/audio/dsp';
@@ -206,7 +207,7 @@ function bursts(x: Float32Array, frac = 0.5): number {
   return n;
 }
 
-describe('dsp kit', () => {
+describe('dsp kit', { timeout: SYNTH_RENDER_TIMEOUT }, () => {
   it('kLoudness reads a 997 Hz sine at -20 dBFS (heard in both ears) as -20 LUFS; a Mode rings at unit amplitude', () => {
     const x = new Float32Array(sr * 2);
     for (let i = 0; i < x.length; i++) x[i] = 0.1 * Math.sin((2 * Math.PI * 997 * i) / sr);
@@ -243,7 +244,7 @@ describe('dsp kit', () => {
   });
 });
 
-describe('foley placeholders (foley.ts)', () => {
+describe('foley placeholders (foley.ts)', { timeout: SYNTH_RENDER_TIMEOUT }, () => {
   it('every synth an asset names renders, at 48 and 44.1 kHz, deterministically', () => {
     const names = new Set<string>();
     for (const e of Object.values(manifest.assets) as Array<{ type: string; placeholder?: { kind: string; synth?: string } }>) {

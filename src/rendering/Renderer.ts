@@ -289,6 +289,11 @@ export class PS1Renderer {
    *     still compiles then). The canvas is not touched: the frame on screen stays black.
    *  4. The PS1 pass and a one-pixel read-back: the GPU work is finished here, not queued
    *     behind the first fade-in frame (measured: without it the hitch only moved one frame on).
+   *     The "GL Driver Message ... GPU stall due to ReadPixels" lines headless Chrome prints
+   *     (ENG r5 #10) are not this read-back: under SwiftShader the compositor reads every WebGL
+   *     frame back, and a bare page that only clears a canvas prints the same four lines
+   *     (Chrome's per-process cap); with this read-back replaced by gl.finish() or by no sync
+   *     at all, the game still printed exactly four. A real GPU composites without it.
    * Synchronous and bounded by the scene's own size (budget: < 150 draws, < 50k triangles).
    * Returns the milliseconds spent (logged by SceneManager in dev).
    * Unreal: PSO precaching / shader warm-up during the level's loading screen.
