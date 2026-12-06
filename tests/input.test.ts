@@ -104,6 +104,24 @@ describe('Input: sticks', () => {
   });
 });
 
+describe('Input: the two invert settings are independent (FEEL r2 #17)', () => {
+  it('MOUSE INVERT Y flips the mouse only, PAD INVERT Y the stick only, through PlayerController.applyLook', async () => {
+    const { applyLook } = await import('../src/player/PlayerController');
+    for (const invertY of [false, true]) {
+      for (const padInvertY of [false, true]) {
+        const inp = new Input(canvas);
+        inp.attachSettings(settingsWith({ invertY, padInvertY }), new EventBus<GameEvents>());
+        // stick down only: the view pitches down unless PAD INVERT Y
+        pad([0, 0, 0, 0.9]);
+        const look = frame(inp, () => ({ ...inp.getLook(1 / 60, 1) }));
+        const o = { yaw: 0, pitch: 0 };
+        applyLook(o, look.dx, look.dy, invertY, null);
+        expect(Math.sign(o.pitch)).toBe(padInvertY ? 1 : -1);
+      }
+    }
+  });
+});
+
 describe('Input: run latch / toggle, crouch, releaseAll, key map', () => {
   it('pad L3 latches run while the stick is pushed; it drops near centre or on crouch', () => {
     const inp = new Input(canvas);

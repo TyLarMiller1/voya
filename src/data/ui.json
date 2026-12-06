@@ -38,7 +38,7 @@
     "rows": {
       "sensitivity": "MOUSE SENSITIVITY",
       "padSensitivity": "PAD SENSITIVITY",
-      "invertY": "INVERT Y",
+      "invertY": "MOUSE INVERT Y",
       "padInvertY": "PAD INVERT Y",
       "padLayout": "PAD LAYOUT",
       "runMode": "RUN",

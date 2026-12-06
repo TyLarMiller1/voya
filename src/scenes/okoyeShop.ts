@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
@@ -143,6 +144,38 @@ const MIX = OKOYE_MIX;
 // ---- light ----
 const WINDOW_DAY = new THREE.Color('#c4ccd0');
 const WINDOW_DUSK = new THREE.Color('#d08a5a');
+/**
+ * The shell's backing (r2: magenta light leaks at the back wall/ceiling join and the door frames).
+ * SM_ShopShell is built face by face (walls, ceiling, reveals meet edge to edge, no shared
+ * vertices), so under the PS1 vertex snap a join can open by a sub-pixel crack and show the sky
+ * colour behind the set (purple at dusk). These dark slabs sit just outside every join (above the
+ * ceiling, behind the walls, inside the front wall's thickness round the window and the door,
+ * under the floor) so a crack shows the inside of the wall, never the sky. One merged mesh, no
+ * collider (the walls' own UCX boxes stop Leah), never seen except through a crack.
+ * Boxes: [x0, y0, z0, x1, y1, z1], room frame (three.js, metres): interior x -3..3, z -3.5..3.5,
+ * ceiling 2.9; front wall 3.5..3.7 with the window x -2.7..0.9 (sill 0.75, head 2.35) and the door
+ * x 1.35..2.35 (head 2.15); back wall 0.12 thick with its door x 1.6..2.5.
+ * Unreal: not needed (no vertex snap); the source fix is to overlap the shell's faces at the joins
+ * in build_okoye_shop.py (walls up past the ceiling, reveals into the wall faces).
+ */
+const SHELL_BACKER: readonly (readonly [number, number, number, number, number, number])[] = [
+  [-3.3, 2.94, -3.8, 3.3, 3.0, 3.68], // over the ceiling
+  [-3.3, -0.1, -3.8, 3.3, -0.04, 3.68], // under the floor
+  [-3.3, -0.06, -3.68, 3.3, 2.96, -3.63], // behind the back wall
+  [-3.25, -0.06, -3.8, -3.2, 2.96, 3.68], // behind the west wall
+  [3.2, -0.06, -3.8, 3.25, 2.96, 3.68], // behind the east wall
+  [-3.3, 2.37, 3.58, 3.3, 2.96, 3.62], // front wall: over the window head
+  [-3.3, -0.06, 3.58, 0.92, 0.73, 3.62], // under the sill
+  [-3.3, 0.73, 3.58, -2.72, 2.37, 3.62], // west of the window
+  [0.92, -0.06, 3.58, 1.33, 2.37, 3.62], // between the window and the door
+  [1.33, 2.17, 3.58, 2.37, 2.37, 3.62], // over the door
+  [2.37, -0.06, 3.58, 3.3, 2.37, 3.62], // east of the door
+  [1.25, -0.1, 3.4, 2.45, -0.03, 3.95], // under the street door's threshold (floor to footway)
+];
+const SHELL_BACKER_COLOR = '#1e1b17';
+/** Backer cell size (m): big quads that run behind the camera tear under the vertex snap, so the slabs are tiled like the set. */
+const BACKER_CELL = 0.6;
+
 const BG_DAY = new THREE.Color('#7d8283');
 const BG_DUSK = new THREE.Color('#2a2630');
 const WINDOW_POWER = 44;
@@ -297,6 +330,7 @@ export default class OkoyeShop extends BaseScene {
 
     // level kit, room space
     this.placeProp('model.prop.shop_shell', [0, 0, 0], { surface: 'wood' });
+    this.buildShellBacker();
     this.placeProp('model.prop.shop_window', [0, 0, 0], { emitMaterial: this.glassMat });
     const door = this.placeProp('model.prop.shop_front_door', [0, 0, 0], { emitMaterial: this.glassMat });
     const bell = door.sockets.get('Bell');
@@ -818,6 +852,23 @@ export default class OkoyeShop extends BaseScene {
       this.dusk = Math.min(1, this.dusk + dt * this.duskRate);
       this.applyDusk(smooth(this.dusk));
     }
+  }
+
+  /** The dark backing outside the shell's joins (see SHELL_BACKER): one mesh, no collider. */
+  private buildShellBacker(): void {
+    const parts: THREE.BufferGeometry[] = [];
+    for (let i = 0; i < SHELL_BACKER.length; i++) {
+      const [x0, y0, z0, x1, y1, z1] = SHELL_BACKER[i];
+      const seg = (d: number): number => Math.max(1, Math.ceil(d / BACKER_CELL));
+      const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0, seg(x1 - x0), seg(y1 - y0), seg(z1 - z0));
+      g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+      parts.push(g);
+    }
+    const geo = mergeGeometries(parts, false)!;
+    for (let i = 0; i < parts.length; i++) parts[i].dispose();
+    const mesh = new THREE.Mesh(geo, this.mat(createPS1Material({ color: SHELL_BACKER_COLOR, side: THREE.DoubleSide })));
+    mesh.name = 'shell_backer';
+    this.scene.add(mesh);
   }
 
   /** Day (0) to dusk (1): the window light warms and dies, the room's batten takes over, the street lamps come on. */

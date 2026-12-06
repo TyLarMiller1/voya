@@ -1,19 +1,26 @@
 """
 T_AptPhoto_D: the photograph of Leah's parents in its frame by her front door (1.1,
-SM_Apt_PhotoFrame's print; the 1_1_photo cutscene holds on it).
+SM_Apt_PhotoFrame's print; the 1_1_photo cutscene and the leave cutscene hold on it).
 
-    <blender python> art/sets/build_apartment_photo.py
+    <blender python> art/sets/build_apartment_photo.py [--preview]
 
 Rendered from the real cast, so the faces on her wall are the faces of P.1: SK_Father,
-SK_Mother and SK_LeahYoung (art/source/*.blend, their idle takes) stand on a grey shingle
-beach on an overcast summer day, the summer before the first attack; the father's
-chest set (the night-of-the-attack rig built into his mesh) is cut away for the picture,
-since it was taken before anyone strapped a screen on. Cycles, CPU, a small render
-(T_AptPhoto_D_src.png, 176 x 256, kept next to the texture as its source), then aged
-like a twenty-year-old drugstore print: faded blacks, warm highlights going magenta,
-cyan shadows, a sun-bleached corner, a crease, the print's cream border; quantised to
-15-bit colour with an ordered dither and squeezed to 64 x 128 (power of two; the texels
-are drawn 1.38 wide on the print, as PS1 textures often were).
+SK_Mother and SK_LeahYoung (art/source/*.blend) on a shingle beach on a bright summer
+afternoon, the summer before the first attack. A snapshot, not a line-up: the cast's idle
+takes give the breathing stance, then each body is posed for the picture (charkit
+pose_rotate for the lean, the heads and a squint into the sun; two-bone IK constraints for
+the arms): his arm round her shoulders, her arm round his back, her other hand on the
+girl's shoulder, the girl in front of them shading her eyes and grinning, his free hand in
+her hair. The father's chest set (the night-of-the-attack rig built into his mesh) is cut
+away, since the picture was taken before anyone strapped a screen on.
+
+Cycles, CPU, a small render: the source is 256 x 512 with a 1.38 pixel aspect (power of
+two, the print's 0.69 aspect; art/textures/hires/T_AptPhoto_D.png, the convention for
+sources), then aged like a twenty-year-old drugstore print: faded blacks, warm highlights
+going magenta, cyan shadows, a sun-bleached corner, a crease, the lab's orange date stamp,
+the print's cream border; quantised to 15-bit colour with an ordered dither and squeezed to
+64 x 128 (power of two; the texels are drawn 1.38 wide on the print, as PS1 textures often
+were). --preview renders fast (few samples) for framing.
 
 Re-run, then art/props/build_apartment.py (it maps this image onto the print as the
 frame's second material, M_AptPhoto).
@@ -29,10 +36,16 @@ from mathutils import Vector
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 TEX = os.path.join(ROOT, 'art', 'textures')
 OUT = os.path.join(TEX, 'T_AptPhoto_D.png')
-SRC = os.path.join(TEX, 'T_AptPhoto_D_src.png')
-W, H = 176, 256  # the render (aspect of the print, 0.69)
+SRC = os.path.join(TEX, 'hires', 'T_AptPhoto_D.png')
+W, H = 256, 512  # the render: power of two, pixels 1.38 wide (the print's aspect, 0.69)
+PIXEL_ASPECT = 1.38
 TW, TH = 64, 128  # the texture
 BORDER = (3, 4)  # the print's white border in texels (x, y)
+DATE_STAMP = '7 21'  # month, day: the camera's own stamp (the year is not printed)
+DIGITS = {  # 3 x 5, top row first
+    '1': ('010', '110', '010', '010', '111'), '2': ('111', '001', '111', '100', '111'),
+    '7': ('111', '001', '010', '010', '010'),
+}
 
 # castkit atlas regions (256 px space) the father's chest rig is painted from: its faces are cut
 RIG_RECTS = [(128, 96, 192, 128), (192, 96, 256, 128), (64, 200, 96, 224), (64, 224, 96, 240)]
@@ -120,17 +133,100 @@ def plane(name, size, at, mat, rot=(0, 0, 0)):
     return o
 
 
-def build_scene():
+def static_pose(arm, take, frame):
+    """Hold the take's pose at `frame` as the armature's own pose (the action removed), so
+    the picture's pose can be built on top of the idle's breathing stance."""
+    sc = bpy.context.scene
+    sc.frame_set(frame)
+    bpy.context.view_layer.update()
+    basis = {pb.name: (pb.location.copy(), pb.rotation_quaternion.copy(), pb.scale.copy()) for pb in arm.pose.bones}
+    arm.animation_data.action = None
+    for pb in arm.pose.bones:
+        pb.rotation_mode = 'QUATERNION'
+        pb.location, pb.rotation_quaternion, pb.scale = basis[pb.name]
+    bpy.context.view_layer.update()
+
+
+def empty(name, at):
+    e = bpy.data.objects.new(name, None)
+    e.location = Vector(at)
+    bpy.context.scene.collection.objects.link(e)
+    return e
+
+
+def reach(arm, side, target, pole, roll=0.0):
+    """A two-bone IK on the arm: the wrist at `target`, the elbow toward `pole` (world)."""
+    pb = arm.pose.bones[f'lowerarm_{side}']
+    c = pb.constraints.new('IK')
+    c.target = empty(f'{arm.name}_{side}_ik', target)
+    c.pole_target = empty(f'{arm.name}_{side}_pole', pole)
+    c.pole_angle = math.radians(roll)
+    c.chain_count = 2
+    c.use_stretch = False
+
+
+def lids(arm, k):
+    """Upper lids: 1 shut .. 0.16 the idle's open; a squint is about half."""
+    for s in ('l', 'r'):
+        arm.pose.bones[f'eyelid_upper_{s}'].scale = (1, k, 1)
+
+
+def pose_family(fa, mo, le):
+    """The snapshot's pose, world positions in metres (camera at -Y looking +Y)."""
+    import charkit as ck
+    R = ck.pose_rotate
+    # him: leaning in to her, head tipped toward hers, a smile into the sun
+    R(fa, 'spine_02', (0, 1, 0), 3)
+    R(fa, 'spine_03', (0, 1, 0), 3)
+    R(fa, 'neck_01', (0, 1, 0), 5)
+    R(fa, 'head', (0, 1, 0), 6)
+    R(fa, 'head', (1, 0, 0), -4)
+    R(fa, 'head', (0, 0, 1), 6)
+    lids(fa, 0.5)
+    # her: turned in to him, her head on his shoulder's side, chin down a little
+    R(mo, 'spine_02', (0, 1, 0), -4)
+    R(mo, 'spine_03', (0, 1, 0), -4)
+    R(mo, 'neck_01', (0, 1, 0), -8)
+    R(mo, 'head', (0, 1, 0), -7)
+    R(mo, 'head', (1, 0, 0), 3)
+    lids(mo, 0.55)
+    # the girl: weight on one hip, chin up into the sun, grinning, squinting hard
+    R(le, 'pelvis', (0, 1, 0), 3)
+    R(le, 'spine_02', (0, 1, 0), -4)
+    R(le, 'neck_01', (0, 1, 0), 5)
+    R(le, 'head', (1, 0, 0), -9)
+    R(le, 'head', (0, 0, 1), -8)
+    lids(le, 0.62)
+    R(le, 'jaw', (1, 0, 0), -7)  # mid-laugh
+    bpy.context.view_layer.update()
+    # his left arm round her shoulders: the wrist on her far shoulder, the elbow behind her neck
+    reach(fa, 'l', (0.4, 0.1, 1.31), (0.05, 0.7, 1.5))
+    # her right arm round his back, the hand lost behind him
+    reach(mo, 'r', (-0.3, 0.24, 0.98), (0.0, 0.7, 0.85))
+    # her left hand on the girl's shoulder
+    reach(mo, 'l', (0.1, -0.3, 1.0), (0.6, 0.2, 1.0))
+    # his right hand on the girl's head, in her hair
+    reach(fa, 'r', (-0.07, -0.3, 1.33), (-0.6, 0.3, 0.9))
+    # the girl's right hand up, shading her eyes from the sun; the left hanging, a shell in it
+    reach(le, 'r', (-0.08, -0.5, 1.26), (-0.9, -0.6, 1.3))
+    reach(le, 'l', (0.17, -0.42, 0.74), (0.5, 0.3, 0.8))
+    bpy.context.view_layer.update()
+
+
+def build_scene(preview=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     import sys
     sys.path.insert(0, os.path.join(ROOT, 'art', 'lib'))
     import castkit as cs  # noqa: E402
     misc = cs.R_MISC
     sc = bpy.context.scene
-    # the family: him on the left, her on the right a little turned in to him, Leah in front between them
-    _, fm = load_character('SK_Father', 'A_Father_Idle', (-0.33, 0.05, 0), -9)
-    _, mm = load_character('SK_Mother', 'A_Mother_Idle', (0.3, 0.0, 0), 11)
-    _, lm = load_character('SK_LeahYoung', 'A_LeahYoung_Idle', (0.0, -0.42, 0), 3)
+    # the family: him on the left, her on the right turned in to him, the girl in front between them
+    fa, fm = load_character('SK_Father', 'A_Father_Idle', (-0.26, 0.08, 0), -12)
+    mo, mm = load_character('SK_Mother', 'A_Mother_Idle', (0.2, -0.03, 0), 16)
+    le, lm = load_character('SK_LeahYoung', 'A_LeahYoung_Idle', (-0.04, -0.36, 0), 6)
+    for arm, take in ((fa, 'A_Father_Idle'), (mo, 'A_Mother_Idle'), (le, 'A_LeahYoung_Idle')):
+        static_pose(arm, take, 40)
+    pose_family(fa, mo, le)
     for o in fm:
         if o.name.startswith('screen'):
             bpy.data.objects.remove(o, do_unlink=True)
@@ -141,41 +237,53 @@ def build_scene():
         if img.filepath:
             img.filepath = os.path.join(TEX, os.path.basename(img.filepath))
             img.reload()
-    # the beach: grey shingle, a grey-green sea, an overcast sky
-    plane('Shingle', (40, 40), (0, 8, 0), flat_material('M_Shingle', (0.34, 0.31, 0.26)))
-    plane('Sand', (40, 6), (0, 6.5, 0.003), flat_material('M_Sand', (0.46, 0.41, 0.31)))
-    plane('Sea', (200, 120), (0, 69, 0.01), flat_material('M_Sea', (0.16, 0.22, 0.22), 0.4))
-    plane('Surf', (60, 0.6), (0, 9.2, 0.012), flat_material('M_Surf', (0.62, 0.64, 0.6)))
+    # the beach: grey shingle, warm sand, a blue-green sea under a hazy summer sky
+    plane('Shingle', (40, 40), (0, 8, 0), flat_material('M_Shingle', (0.42, 0.37, 0.3)))
+    plane('Sand', (40, 6), (0, 6.5, 0.003), flat_material('M_Sand', (0.62, 0.53, 0.38)))
+    plane('Sea', (200, 120), (0, 69, 0.01), flat_material('M_Sea', (0.12, 0.25, 0.3), 0.35))
+    plane('Surf', (60, 0.6), (0, 9.2, 0.012), flat_material('M_Surf', (0.75, 0.76, 0.72)))
+    # a breakwater's posts running out on the right, a windbreak's stripes behind her
+    post_m = flat_material('M_Post', (0.24, 0.18, 0.13))
+    for i in range(7):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(2.2 + i * 0.9, 7.5 + i * 2.6, 0.35))
+        o = bpy.context.active_object
+        o.scale = (0.12, 0.12, 0.7 + 0.1 * (i % 2))
+        o.data.materials.append(post_m)
+    for i, col in enumerate(((0.46, 0.17, 0.13), (0.72, 0.68, 0.56)) * 3):
+        plane(f'Windbreak{i}', (0.5, 0.9), (1.6 + i * 0.5, 5.2, 0.45), flat_material(f'M_Wb{i}', col), rot=(math.radians(90), 0, math.radians(-8)))
     world = bpy.data.worlds.new('Sky')
     sc.world = world
     world.use_nodes = True
     bg = world.node_tree.nodes.get('Background')
-    bg.inputs['Color'].default_value = (0.62, 0.66, 0.68, 1)
-    bg.inputs['Strength'].default_value = 1.1
+    bg.inputs['Color'].default_value = (0.5, 0.64, 0.78, 1)
+    bg.inputs['Strength'].default_value = 0.9
+    # the sun low over the photographer's left shoulder: they squint into it
     sun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN'))
-    sun.data.energy = 2.2
-    sun.data.angle = math.radians(25)  # hazy: soft shadows
-    sun.data.color = (1.0, 0.94, 0.84)
-    sun.rotation_euler = (math.radians(52), 0, math.radians(-38))
+    sun.data.energy = 4.2
+    sun.data.angle = math.radians(6)
+    sun.data.color = (1.0, 0.88, 0.7)
+    sun.rotation_euler = (math.radians(62), 0, math.radians(-30))
     sc.collection.objects.link(sun)
     cam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))
-    cam.location = (0.0, -3.3, 1.02)
-    cam.rotation_euler = (math.radians(90.9), 0, math.radians(0.5))
+    # a snapshot from a little below their eyes, close: the adults cut at the hips
+    cam.location = (0.02, -2.75, 1.34)
+    cam.rotation_euler = (math.radians(87.5), 0, math.radians(0.6))
     cam.data.sensor_fit = 'VERTICAL'
-    cam.data.angle = math.radians(29)
+    cam.data.angle = math.radians(27)
     sc.collection.objects.link(cam)
     sc.camera = cam
-    sc.frame_set(40)
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
-    sc.cycles.samples = 48
+    sc.cycles.samples = 12 if preview else 64
     sc.cycles.use_denoising = False
     sc.render.resolution_x, sc.render.resolution_y = W, H
+    sc.render.pixel_aspect_x = PIXEL_ASPECT
     sc.render.resolution_percentage = 100
     sc.render.film_transparent = False
     sc.view_settings.view_transform = 'Standard'
     sc.render.image_settings.file_format = 'PNG'
     sc.render.filepath = SRC
+    os.makedirs(os.path.dirname(SRC), exist_ok=True)
     bpy.ops.render.render(write_still=True)
 
 
@@ -199,9 +307,10 @@ def age_print():
     c = small
     # age: contrast down, blacks lifted, highlights warm-magenta, shadows to cyan
     lum = c.mean(axis=2, keepdims=True)
-    c = 0.12 + c * 0.78
-    c = c + (1 - lum) * np.array([-0.035, 0.01, 0.03]) + lum * np.array([0.05, -0.02, 0.0])
-    c = lum + (c - lum) * 0.72  # the dyes going
+    c = 0.08 + c * 0.88
+    c = c + (1 - lum) * np.array([-0.03, 0.01, 0.03]) + lum * np.array([0.06, -0.01, -0.03])
+    c = lum + (c - lum) * 0.82  # the dyes going
+    c = c * np.array([1.07, 0.99, 0.86])  # the yellow dye outlives the others: a warm summer cast
     # a sun-bleached corner (top right) and a soft vignette from the frame's mount
     yy, xx = np.mgrid[0:ih, 0:iw].astype(np.float32)
     u, v = xx / (iw - 1), yy / (ih - 1)
@@ -216,6 +325,18 @@ def age_print():
             c[j, i] *= 0.9
             c[j + 1, i] = c[j + 1, i] * 0.9 + 0.1 * 0.85
     c = c + rng.normal(0, 0.012, c.shape).astype(np.float32)  # emulsion grain
+    # the lab's date stamp, bottom right, in the camera's orange seven-segment digits
+    # (rows bottom-up here: row 0 is the print's bottom edge)
+    x = iw - 2 - len(DATE_STAMP) * 4 + 1
+    for ch in DATE_STAMP:
+        rows = DIGITS.get(ch)
+        if rows:
+            for r, bits in enumerate(rows):
+                for k, on in enumerate(bits):
+                    if on == '1':
+                        j, i = 2 + (4 - r), x + k
+                        c[j, i] = c[j, i] * 0.35 + np.array([0.98, 0.5, 0.16]) * 0.75
+        x += 4
     out = np.zeros((TH, TW, 3), np.float32)
     out[:] = np.array([0.86, 0.83, 0.75])  # the print's cream border, gone a little yellow
     out[BORDER[1]:BORDER[1] + ih, BORDER[0]:BORDER[0] + iw] = c
@@ -234,5 +355,6 @@ def age_print():
 
 
 if __name__ == '__main__':
-    build_scene()
+    import sys
+    build_scene(preview='--preview' in sys.argv)
     age_print()

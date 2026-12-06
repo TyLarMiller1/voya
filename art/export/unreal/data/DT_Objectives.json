@@ -125,6 +125,11 @@
     "DisplaySeconds": 5
   },
   {
+    "Name": "1_1_tv_off",
+    "Text": "Turn off the TV",
+    "DisplaySeconds": 5
+  },
+  {
     "Name": "1_2_take",
     "Text": "Take Mrs. Adeyemi's suit",
     "DisplaySeconds": 5

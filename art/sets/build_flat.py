@@ -1412,14 +1412,21 @@ def toys(mat, coll):
 
 
 def closet_inside(mat, coll):
-    """What a kid's closet holds (pivot at the closet floor's centre, 1.24 x 0.75 m): the rail of her clothes, shoes, boxes on the shelf."""
+    """
+    What a kid's closet holds (pivot at the closet floor's centre, 1.24 x 0.75 m): the rail of
+    her clothes, shoes, boxes on the shelf. The clothes are shoved to both ends of the rail,
+    bunched, the hangers twisted: she pushed them aside to make room to sit (P.1, P.2: her head
+    sits at x 0, 0.6-0.8 m up, so nothing hangs within 0.27 m of the middle; the cutscene close-ups
+    look straight at her through that gap).
+    """
     m = pk.PMesh(atlas=N, density=128)
     m.cyl((-0.6, 0.0, 1.62), (0.6, 0.0, 1.62), 0.012, 5, P_METAL)
-    xs = [-0.5, -0.36, -0.22, -0.1, 0.25, 0.38, 0.5]
+    xs = [-0.55, -0.48, -0.41, -0.33, 0.33, 0.42, 0.51]
     for k, x in enumerate(xs):
         Lh = 0.55 + 0.25 * (k % 3 == 0)
         r = (P_CLOTH[0] + k * 8, P_CLOTH[1], P_CLOTH[0] + k * 8 + 8, P_CLOTH[3])
-        m.box((x, 0.0, 1.62 - Lh / 2 - 0.05), (0.04, 0.34, Lh), r, by_size=False, rot=pk.rot_z(4 * (k % 2) - 2))
+        turn = (-9.0 if x < 0 else 9.0) * (1 + (k % 2))   # bunched hangers twist on the rail
+        m.box((x, 0.0, 1.62 - Lh / 2 - 0.05), (0.04, 0.34, Lh), r, by_size=False, rot=pk.rot_z(turn))
         m.tube([(x, 0.0, 1.62), (x, 0.0, 1.66)], 0.006, 4, P_METAL, caps=False)
     for (x, y, w) in ((-0.42, 0.18, 0.3), (0.3, 0.2, 0.36)):
         m.box((x, y, 1.74 + 0.1), (w, 0.3, 0.2), P_CARD)
