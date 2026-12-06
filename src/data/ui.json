@@ -156,6 +156,8 @@
     "phoneMissed": "MISSED",
     "phoneMessage": "MESSAGE",
     "tuneHint": "TUNE",
+    "tuneKeys": "MOUSE / {left} {right}",
+    "tunePad": "{stick} / {lt} {rt}",
     "skipHold": "HOLD {key} TO SKIP",
     "phoneAnswer": "ANSWER",
     "phoneCallBack": "REDIAL",

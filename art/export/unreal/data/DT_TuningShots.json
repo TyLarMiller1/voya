@@ -1,0 +1,146 @@
+[
+  {
+    "Name": "1_2_adeyemi_bench",
+    "Puzzle": "1_2_adeyemi",
+    "Shot": "bench",
+    "Camera": {
+      "Location": {
+        "X": 178,
+        "Y": -150,
+        "Z": 152
+      },
+      "Rotation": {
+        "Pitch": -23.8724,
+        "Yaw": -0.9392,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 300,
+        "Y": -152,
+        "Z": 98
+      },
+      "FovH": 59.0168,
+      "FovV": 46
+    }
+  },
+  {
+    "Name": "1_2_adeyemi_tune",
+    "Puzzle": "1_2_adeyemi",
+    "Shot": "tune",
+    "Camera": {
+      "Location": {
+        "X": 230,
+        "Y": -180,
+        "Z": 126
+      },
+      "Rotation": {
+        "Pitch": -23.8778,
+        "Yaw": -1.6366,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 300,
+        "Y": -182,
+        "Z": 95
+      },
+      "FovH": 51.774,
+      "FovV": 40
+    }
+  },
+  {
+    "Name": "1_2_adeyemi_tunePush",
+    "Puzzle": "1_2_adeyemi",
+    "Shot": "tunePush",
+    "Camera": {
+      "Location": {
+        "X": 244,
+        "Y": -182,
+        "Z": 121
+      },
+      "Rotation": {
+        "Pitch": -24.0539,
+        "Yaw": -1.023,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 300,
+        "Y": -183,
+        "Z": 96
+      },
+      "FovH": 46.8471,
+      "FovV": 36
+    }
+  },
+  {
+    "Name": "1_2_adeyemi_okoye",
+    "Puzzle": "1_2_adeyemi",
+    "Shot": "okoye",
+    "Camera": {
+      "Location": {
+        "X": 210,
+        "Y": -130,
+        "Z": 142
+      },
+      "Rotation": {
+        "Pitch": 2.4154,
+        "Yaw": 152.354,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 42,
+        "Y": -42,
+        "Z": 150
+      },
+      "FovH": 44.3556,
+      "FovV": 34
+    }
+  },
+  {
+    "Name": "1_2_adeyemi_okoyePush",
+    "Puzzle": "1_2_adeyemi",
+    "Shot": "okoyePush",
+    "Camera": {
+      "Location": {
+        "X": 192,
+        "Y": -120,
+        "Z": 143
+      },
+      "Rotation": {
+        "Pitch": 3.0472,
+        "Yaw": 152.5256,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 42,
+        "Y": -42,
+        "Z": 152
+      },
+      "FovH": 38.0508,
+      "FovV": 29
+    }
+  },
+  {
+    "Name": "1_2_adeyemi_suit",
+    "Puzzle": "1_2_adeyemi",
+    "Shot": "suit",
+    "Camera": {
+      "Location": {
+        "X": 228,
+        "Y": -112,
+        "Z": 120
+      },
+      "Rotation": {
+        "Pitch": -14.3434,
+        "Yaw": -15.7086,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 292,
+        "Y": -130,
+        "Z": 103
+      },
+      "FovH": 56.6228,
+      "FovV": 44
+    }
+  }
+]

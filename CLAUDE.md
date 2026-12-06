@@ -271,6 +271,7 @@ Later phases build on these. One rule per bullet; the code comments have the det
 | Phone call, connected | M -15..-18 | -29.3 / -22.1 / - | -22.9 / -16.4 / -19.5 | -16.4 |
 | UI (menus, examine, objective) | M -29..-35, under a walk | none | buffer M: move -30.4, select -27.1, back -29.6, interact -29.1, objective -28.7 (~-2..-3 LU lower at the output) | - |
 | Locked door rattle | about a walking step | none | buffer M -25.3 | - |
+| Secondary scare (1.2 bench suit burst, after a ~2 s hush) | M -15..-16, >= 9 LU under the sting, >= 8 LU over the minigame's bed | -25.1 / -21.5 / - (+3 LU over the bed, 0.9 s hush) | -17.6 / -15.5 / -20.1, peak -5.5 dBFS; hush M -36..-40 for 2.1 s; bed M -23..-27 | -15.5 |
 | Jump scare (sting) | M >= +6 LU over any gameplay row | -11.6 / -4.7 / -10.0, peak -1.6 dBFS (safety clipper) | alone -10.5 / -5.6 / -13.1, peak -5.0 dBFS; at 1 m -12.6 / -5.4 / -11.3 | -7.3 |
 
 - Breath follows stamina with `BREATH_ATTACK` 2.2/s; the release follows the effort's depth (`breathRelease(depth)`, depth = most stamina spent since she was last rested): `BREATH_RELEASE` 0.8/s after a run that emptied her (breath reaches 0.1 about 1 s after stamina refills), easing to `BREATH_RELEASE_SHALLOW` 0.3/s below half spent, so any run over 4 s leaves a 6-8 s tail (6.4-7.6 s measured in the unit test). A run that emptied her stamina blends into a slower second stage (`BREATH_TAIL_RELEASE` 0.25/s below `BREATH_TAIL_FROM` 0.45): panting audible ~10-12 s, slowing all the way.

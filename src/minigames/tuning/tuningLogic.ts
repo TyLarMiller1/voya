@@ -16,7 +16,9 @@ import type { TuningPuzzleDef } from '../../data/schema';
  *  - input (dial units): mouse px x `dial.mouse` + wheel notches x `dial.wheel` +
  *    (keys right - left) x `dial.keys` x dt + right stick x `dial.stick` x dt +
  *    (right trigger - left trigger) x `dial.triggers` x dt, clamped to 0..1;
- *  - `detent`: one tactile tick of the knob every `dial.detent` of travel (`ticks`).
+ *  - `detent`: one tactile tick of the knob every `dial.detent` of travel (`ticks`);
+ *  - `holdCap`: a scene may cap the hold (seconds) so a layer cannot lock before a
+ *    scripted beat has played; `frozen` stops the dial and the hold's growth.
  * Game time only: update(dt) is called by the scene while playing.
  */
 export class TuningState {
@@ -34,6 +36,12 @@ export class TuningState {
   ticks = 0;
   /** While frozen, turn() is ignored and hold does not grow (a scripted interruption). */
   frozen = false;
+  /**
+   * The most the hold may reach, in seconds (default Infinity). A scene caps it below
+   * `hold` while something must happen first (1.2: the work talk and the suit's burst),
+   * so the layer cannot lock early; the dial and the match stay live.
+   */
+  holdCap = Infinity;
 
   constructor(readonly def: TuningPuzzleDef) {
     this.value = def.layers[0]?.start ?? 0.5;
@@ -94,7 +102,7 @@ export class TuningState {
   update(dt: number): void {
     this.justLocked = false;
     if (this.done) return;
-    if (!this.frozen && this.inTolerance) this.held += dt;
+    if (!this.frozen && this.inTolerance) this.held = Math.min(this.held + dt, Math.max(this.held, this.holdCap));
     else this.held = Math.max(0, this.held - dt * this.def.decay);
     if (this.held >= this.def.hold) {
       this.justLocked = true;

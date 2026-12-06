@@ -2051,6 +2051,52 @@ async function aim(page, p, target) {
   await frames(page, 6);
 }
 
+/**
+ * 1.2's bench (fix round 1): the real Main Street in the window within budget; the dial goes live
+ * during the work talk (1_2_work still playing) with the mouse in the hint; the hold is capped so
+ * the minigame cannot lock under the talk; the radio click cuts to Okoye with the dial held; the
+ * burst comes only after the talk; the dusk shot ends on a held black into the next scene.
+ */
+async function okoyeBench(browser) {
+  const page = await newPage(browser, '1_2-bench');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await inPlay(page);
+  await aim(page, [-0.6, 0, 1.3], [-1.0, 1.4, 12]);
+  const street = await page.evaluate(() => {
+    const g = window.__game; const sc = g.scenes.current; const i = g.renderer.info;
+    return { gains: sc.streetGains.length, calls: i.drawCalls, tris: i.triangles };
+  });
+  const streetOk = street.gains > 0 && street.calls < 150 && street.tris < 50000;
+  await until(page, () => window.__game.objectives.current === '1_2_take');
+  await aim(page, [-0.6, 0, 1.25], [-0.8, 0.98, 0.45]);
+  await until(page, () => window.__game.interaction.target?.id === '1_2_screen');
+  await page.keyboard.press('KeyE');
+  await until(page, () => window.__game.objectives.current === '1_2_repair');
+  await aim(page, [-1.45, 0, -2.15], [-1.45, 1.02, -2.98]);
+  await until(page, () => window.__game.interaction.target?.id === '1_2_bench');
+  await page.keyboard.press('KeyE');
+  const live = await until(page, () => window.__game.scenes.current?.tuning?.active === true, null, WAIT * 2);
+  const during = await page.evaluate(() => ({ seq: window.__game.dialogue.currentOn('main'), hint: window.__game.hud.prompt }));
+  // tune onto the target with the mouse during the talk: the hold stops at its cap
+  for (let i = 0; i < 400; i++) {
+    const s = await page.evaluate(() => { const t = window.__game.scenes.current.tuning.state; return { d: t.solution() - t.value, frozen: t.frozen }; });
+    if (Math.abs(s.d) < 0.006) break;
+    if (!s.frozen) await page.evaluate((dx) => { window.__game.input.mouseDX += dx; }, Math.sign(s.d) * Math.min(30, (Math.abs(s.d) / 0.0011) * 0.5));
+    await frames(page, 2);
+  }
+  const capped = await until(page, () => { const t = window.__game.scenes.current.tuning.state; return t.held >= t.holdCap - 1e-6 && !t.done && window.__game.dialogue.currentOn('main') === '1_2_work'; }, null, WAIT);
+  const cut = await until(page, () => { const g = window.__game; const sc = g.scenes.current; return g.dialogue.currentLine === '1_2_080_okoye' && sc.tuning.state.frozen && Math.abs(g.activeCamera.fov - 34) < 6; }, null, WAIT * 2);
+  const radioOff = await page.evaluate(() => window.__game.scenes.current.radioH === null);
+  const talkOver = await until(page, () => window.__game.dialogue.currentOn('main') === null, null, WAIT);
+  const noBurstYet = await page.evaluate(() => !window.__game.scenes.current.scared || window.__game.dialogue.currentOn('main') === null);
+  check(
+    "1.2 bench: Main Street through the window in budget, the dial live during the work talk (MOUSE in the hint), the hold capped under the talk, the radio click cuts to Okoye with the dial held",
+    streetOk && live && during.seq === '1_2_work' && /MOUSE/.test(during.hint?.key ?? '') && capped && cut && radioOff && talkOver && noBurstYet,
+    JSON.stringify({ street, live, during, capped, cut, radioOff, talkOver, noBurstYet }),
+  );
+  await page.close();
+}
+
 async function okoyeShop(browser) {
   const page = await newPage(browser, '1_2');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
@@ -2345,7 +2391,7 @@ async function noWebGL() {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, walkToWork, okoyeShop, stayBright, cutscene };
+    const CHECKS = { gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, walkToWork, okoyeShop, okoyeBench, stayBright, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -2376,6 +2422,7 @@ async function noWebGL() {
       await testSaves(browser);
       await walkToWork(browser);
       await okoyeShop(browser);
+      await okoyeBench(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {

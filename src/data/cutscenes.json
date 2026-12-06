@@ -288,9 +288,9 @@
     "1_2_dusk": {
       "lockInput": true,
       "skippable": true,
-      "duration": 9.0,
+      "duration": 11.6,
       "events": [
-        { "t": 0, "do": "camera", "mode": "third", "from": { "pos": [0.55, 1.4, 0.95], "lookAt": [-0.75, 1.55, 10.0], "fov": 50 }, "to": { "pos": [0.5, 1.4, 1.25], "fov": 48 }, "duration": 9.0, "ease": "linear" },
+        { "t": 0, "do": "camera", "mode": "third", "from": { "pos": [0.55, 1.4, 0.95], "lookAt": [-1.7, 1.5, 10.0], "fov": 50 }, "to": { "pos": [0.5, 1.4, 1.25], "fov": 48 }, "duration": 9.4, "ease": "linear", "name": "window" },
         { "t": 0, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
         { "t": 0, "do": "emit", "event": "1_2.dusk", "payload": { "seconds": 6.5 } },
         { "t": 0, "do": "post", "param": "desaturate", "to": 0.2, "duration": 6 },
@@ -300,10 +300,14 @@
         { "t": 4, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
         { "t": 5, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
         { "t": 6, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
-        { "t": 7, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
-        { "t": 7, "do": "fade", "color": "#000000", "duration": 1.8, "to": 1 },
+        { "t": 7, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.75 },
+        { "t": 7, "do": "fade", "color": "#000000", "duration": 2.4, "to": 1, "name": "toBlack" },
+        { "t": 7, "do": "emit", "event": "1_2.end", "payload": { "seconds": 2.6 }, "name": "roomOut" },
         { "t": 8, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.6 },
-        { "t": 9.0, "do": "flag", "key": "1_2_done", "value": true }
+        { "t": 9, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.45 },
+        { "t": 10, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.3 },
+        { "t": 11, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.16 },
+        { "t": 11.6, "do": "flag", "key": "1_2_done", "value": true }
       ]
     }
   }

@@ -171,6 +171,24 @@ def text(P, x, y, s, col, k=1.0):
         x += 4
 
 
+# proportional glyphs for a short sign: the 3x5 face, but I is one column and V five
+NARROW = {'I': ['1', '1', '1', '1', '1'], 'V': ['10001', '10001', '01010', '01010', '00100']}
+
+
+def narrow(P, x, y, s, col, k=1.0):
+    """Stamp `s` like text(), each glyph as wide as it is (NARROW overrides), one column apart."""
+    c = P.hex(col)
+    for ch in s.upper():
+        g = NARROW.get(ch) or FONT.get(ch, FONT[' '])
+        for r, row in enumerate(g):
+            for cx, bit in enumerate(row):
+                if bit == '1':
+                    px, py = x + cx, y - r
+                    if 0 <= px < N and 0 <= py < N:
+                        P.img[py, px] = P.img[py, px] * (1 - k) + c * k
+        x += len(g[0]) + 1
+
+
 def rect(P, x0, y0, x1, y1, col, k=1.0):
     c = P.hex(col)
     P.img[y0:y1, x0:x1] = P.img[y0:y1, x0:x1] * (1 - k) + c * k
@@ -418,7 +436,8 @@ def paint(path):
     text(P, 104, 60, 'WORK', '#a88a3a')
     text(P, 104, 54, 'SHOP', '#a88a3a')
     rect(P, 97, 34, 127, 41, '#d6ceb0')
-    text(P, 98, 39, 'PRIVATE', '#2a2420')
+    # PRIVATE in a narrow hand: a 1 px I and a 5 px V, so it never reads PRIUATE at 320x240
+    narrow(P, 99, 39, 'PRIVATE', '#2a2420')
     # signs: REPAIRS ALL MAKES (sun-bleached), the notice
     P.fill(R_SIGN, '#c8c0a0')
     text(P, 130, 62, 'REPAIRS', '#8a3a2a', 0.85)
@@ -481,8 +500,8 @@ def paint(path):
         rect(P, 96, yy, 128, yy + 1, '#30363a')
     P.fill(R_ENAMEL, '#3e5a48')
     rect(P, 128, 0, 144, 3, '#b8b8a8')
-    P.fill(R_RED, '#7a2a20')
-    rect(P, 152, 0, 160, 16, '#2a4a7a')
+    P.fill(R_RED, '#5a2c24')     # the scarf: rust wool, a faded bruise-blue stripe (the palette's, never primaries)
+    rect(P, 152, 0, 160, 16, '#33404c')
     P.fill(R_WEB, '#262624')
     P.stripes(R_WEB, 2, 1, '#1a1a18', k=0.8, axis=1)
     P.fill(R_GLASS, '#2a3432')
@@ -692,16 +711,17 @@ def shop_window(mat):
     box3(m, ((x0 + x1) / 2, by / 2, (bz0 + bz1) / 2), (x1 - x0 - 0.02, by, bz1 - bz0), R_PANEL)
     tiles(m, TR(x0, by + 0.002, bz1), Vector((1, 0, 0)), Vector((0, 1, 0)), x1 - x0, bz1 - bz0, R_FELT, 0.9, 0.55)
     box3(m, ((x0 + x1) / 2, by - 0.015, bz0 - 0.01), (x1 - x0, 0.04, 0.03), R_WOOD)
-    # on show, facing the street: a TV and two radios (their backs to us), the card on an easel
+    # on show, facing the street: a TV and two radios, their dark vented backs to us (sun-faded
+    # casings on top and sides), the card on an easel
     def set_back(cx, w, h, d, face, cab):
-        boxb(m, (cx, by, RZ - 0.3), (w, h, d), {'+x': cab, '-x': cab, '+y': cab, '-y': face, '+z': cab, '-z': cab})
+        boxb(m, (cx, by, RZ - 0.3), (w, h, d), {'+x': cab, '-x': cab, '+y': R_DARKM, '-y': face, '+z': cab, '-z': cab})
     set_back(-2.15, 0.46, 0.38, 0.38, R_TV1, R_TVSIDE)
     set_back(-1.05, 0.34, 0.2, 0.16, R_RADIO, R_BAKE)
     set_back(0.2, 0.4, 0.34, 0.34, R_TV2, R_GREY)
-    # the card: printed side to the street; the back is plain card
+    # the card: printed side to the street; Okoye cut it from a FRAGILE carton, so its back is the box's print
     cz = RZ - 0.22
     m.quad([TR(-0.55, by + 0.02, cz + 0.02), TR(-0.55, by + 0.32, cz), TR(-0.05, by + 0.32, cz), TR(-0.05, by + 0.02, cz + 0.02)], R_SIGN)
-    m.quad([TR(-0.05, by + 0.02, cz + 0.019), TR(-0.05, by + 0.32, cz - 0.001), TR(-0.55, by + 0.32, cz - 0.001), TR(-0.55, by + 0.02, cz + 0.019)], R_PAPER)
+    m.quad([TR(-0.05, by + 0.02, cz + 0.019), TR(-0.05, by + 0.32, cz - 0.001), TR(-0.55, by + 0.32, cz - 0.001), TR(-0.55, by + 0.02, cz + 0.019)], R_BOX)
     box3(m, (-0.3, by + 0.12, cz - 0.08), (0.02, 0.24, 0.02), R_WOOD, rot=0)
     ob = m.to_object('SM_ShopWindow', mat)
     # the glass: three lights below the transom, one above, slightly inside the frame

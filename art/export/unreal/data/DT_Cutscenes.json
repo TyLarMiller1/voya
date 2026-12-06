@@ -84,7 +84,7 @@
   },
   {
     "Name": "1_2_dusk",
-    "Duration": 9,
+    "Duration": 11.6,
     "LockInput": true,
     "Skippable": true,
     "Actors": []
