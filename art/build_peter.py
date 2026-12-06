@@ -20,7 +20,7 @@ optional part has its own slot so Unreal can hide it (at home in 1.4 he wears no
 and the badge is on the fridge: hide suit, badge and both screens).
 
 Writes: art/source/SK_Peter.blend, art/textures/T_Peter_D.png,
-art/export/unreal/SK_Peter.fbx, public/assets/models/peter.glb,
+art/export/unreal/SK_Peter.fbx, public/assets/models/SK_Peter.glb,
 art/previews/SK_Peter_{front,threequarter,side,back}.png, SK_Peter_head_{front,threequarter}.png
 
 Takes: A_Peter_Idle, A_Peter_SitStep (1.4's back step, leaning in on his left elbow),
@@ -197,8 +197,8 @@ def build_body(b):
 
 
 # --- the suit: housings, webbing, cinch strap, the kids' photo under the strap ---
-ZC_F, F0_F, WF, HF, DF = 1.315, 0.116, 0.38, 0.29, 0.135
-ZC_B, F0_B, WB, HB, DB = 1.345, 0.104, 0.33, 0.25, 0.112
+ZC_F, F0_F, WF, HF, DF = 1.315, 0.116, 0.38, 0.29, 0.19
+ZC_B, F0_B, WB, HB, DB = 1.345, 0.104, 0.33, 0.25, 0.165
 
 
 def build_suit(b):
@@ -500,7 +500,7 @@ def main():
     pose = pk.idle(9.0, A_POSE, arm_in=3.0, breath=4.5, sway=0.8, head_bow=3.0, nod=1.0, neck=6.0, head_turn=-1.5, elbow=5.0,
                    clav_drop=5.0, blinks=(2.1, 5.9, 6.3), lid_open=HEAD.lid_open, extra=idle_extra)
     # the acting takes (art/lib/actingtakes.py): 1.4's back step, a talking beat
-    ao, _, actions = pk.finish(NAME, 'peter.glb', meshes, HEAD, J, A_POSE, pose, 9.0, height=1.8,
+    ao, _, actions = pk.finish(NAME, 'SK_Peter.glb', meshes, HEAD, J, A_POSE, pose, 9.0, height=1.8,
                                takes=[lambda a: at.sit_step(a, NAME, a_pose=A_POSE, arm_in=3.0, hands='lean', lid_open=HEAD.lid_open,
                                                             blinks=(2.1, 6.3)),
                                       lambda a: at.gesture(a, NAME, pose, seconds=2.4, side='r')])

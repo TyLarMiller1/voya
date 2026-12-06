@@ -3413,6 +3413,66 @@ async function noWebGL() {
  * citizens are shorter than the suited figure, carry dimmed screens and the shared
  * A_Citizen_Idle / A_Citizen_Walk. A lineup screenshot (characters-lineup.png).
  */
+/**
+ * Character art r3: one name per asset across builds (the web GLBs are SK_<Name>.glb like
+ * the FBX), the front halo stays on the glass and bezel (no glow bib on the collar), and
+ * the cast's takes carry expressions on the brow / mouth-corner bones (P.2's "I kept it
+ * on" is numb, the mother's goodbye is grief). The housings' depth and the hands' clearance
+ * of the screens are asserted by the Blender builds (peoplekit.crt_depth,
+ * charkit.assert_hands_clear).
+ */
+async function characterArtR3(browser) {
+  const page = await newPage(browser, 'characters-r3');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const res = await page.evaluate(async () => {
+    const g = window.__game;
+    const ids = Object.keys(g.assets.manifest.assets).filter((id) => /^model\.(figure|leah|leah_young|peter|dana|milo|june|okoye|okoye_young|father|mother|citizen\.[abc])$/.test(id));
+    await g.assets.preload(ids);
+    const names = {};
+    const halo = {};
+    for (const id of ids) {
+      names[id] = g.assets.manifest.assets[id].src;
+      const m = g.assets.getModel(id);
+      const scr = m.getObjectByName('screen_front');
+      const h = m.getObjectByName('halo');
+      if (scr && h) {
+        scr.geometry.computeBoundingBox();
+        h.geometry.computeBoundingBox();
+        const w = scr.geometry.boundingBox.max.x - scr.geometry.boundingBox.min.x;
+        halo[id] = +((h.geometry.boundingBox.max.x - h.geometry.boundingBox.min.x) / w).toFixed(2);
+      }
+    }
+    const exprs = {};
+    for (const [id, clip] of [['model.leah_young', 'A_LeahYoung_HuddleLook'], ['model.mother', 'A_Mother_KneelOffer'], ['model.mother', 'A_Mother_Kneel']]) {
+      const m = g.assets.getModel(id);
+      const c = (m.userData.animations ?? []).find((a) => a.name === clip);
+      const tr = c && c.tracks.find((t) => t.name.startsWith('lip_corner_l') && t.name.endsWith('.position'));
+      const bone = m.getObjectByName('lip_corner_l');
+      if (!tr || !bone) {
+        exprs[clip] = null;
+        continue;
+      }
+      // the corner's key against its rest, in the model's frame (mm): down is -y
+      const rest = bone.getWorldPosition(new bone.position.constructor());
+      const saved = bone.position.clone();
+      bone.position.fromArray(tr.values, 0);
+      bone.updateMatrixWorld(true);
+      const keyed = bone.getWorldPosition(new bone.position.constructor());
+      bone.position.copy(saved);
+      bone.updateMatrixWorld(true);
+      exprs[clip] = +((keyed.y - rest.y) * 1000).toFixed(2);
+    }
+    return { names, halo, exprs };
+  });
+  const badNames = Object.entries(res.names).filter(([, src]) => !/(^|\/)SK_[A-Za-z_]+\.glb$/.test(src));
+  check('character GLBs are named SK_<Name>.glb, like their FBX', badNames.length === 0, JSON.stringify(badNames.length ? badNames : res.names));
+  check("the front screen's halo covers the glass and bezel only (<= 1.25 x the glass)", Object.values(res.halo).length > 0 && Object.values(res.halo).every((k) => k <= 1.25), JSON.stringify(res.halo));
+  check('takes carry expressions: the mouth corners drawn down (numb / grief) by the lip-corner bones', Object.values(res.exprs).every((v) => v !== null && v < -1), JSON.stringify(res.exprs));
+  check('no console errors (characters r3)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function characterKits(browser) {
   const page = await newPage(browser, 'characters');
   await page.goto(`${BASE}?debug=1&autostart=1`);
@@ -3579,6 +3639,7 @@ async function characterKits(browser) {
       await okoyeShop(browser);
       await okoyeBench(browser);
       await characterKits(browser);
+      await characterArtR3(browser);
       await cityWindows(browser);
       await setLayouts(browser);
       await engineRound2(browser);

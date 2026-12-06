@@ -198,7 +198,8 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
   in Unreal; its four point lights are real (`LIGHTS`, and the back-step rig in `stepSetup`). The
   people's head turns toward Leah and the back-step sitting pose are additive bone offsets in the
   demo (Control Rig / Look At, a sit animation); lip flap is the `jaw` bone between a line's start
-  and end.
+  and end. Expressions (frightened, numb, grief) are keyed in each take on the extra face bones
+  `brow_l/r` and `lip_corner_l/r` (art/README.md "Expressions"); they come in with the AnimSequences.
 - **Test room:** `src/scenes/testRoom.ts` and the `test_*` data rows are a systems test bed, not
   game content; its runtime-built props are not carried over.
 - The demo's prelit vertex attribute `_ps1baked` (the suited figure's screen glow and rim) is

@@ -1454,6 +1454,9 @@ export function prepareLoadedModel(root: THREE.Object3D): void {
   }
 }
 
+/** The suit halo's size over the glass: the bezel's outline (GLASS 0.8375 x 0.79 of the housing's front). */
+export const HALO_GROW = 1.2;
+
 /** The front screen's halo and glint, on the bone the screen is skinned to (placed from the bind pose). */
 function addScreenGlow(root: THREE.Object3D, mesh: THREE.Mesh): void {
   const geo = mesh.geometry;
@@ -1475,7 +1478,10 @@ function addScreenGlow(root: THREE.Object3D, mesh: THREE.Mesh): void {
     obj.quaternion.copy(toBone).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), rz));
     bone.add(obj);
   };
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(size.x * 1.6, size.y * 1.75), createGlowMaterial('#bcd0d0', 0.05));
+  // the halo covers the glass and its bezel only (1.22 x the glass is the housing's front):
+  // grown past it, it laid a smooth pale-blue bib over the wearer's collar, neck and chin
+  // (art review r3). The light on the wearer is baked/lit by the scene, never this quad.
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(size.x * HALO_GROW, size.y * HALO_GROW), createGlowMaterial('#bcd0d0', 0.05, true, 'halo'));
   halo.name = 'halo';
   halo.renderOrder = 2;
   place(halo, centre.x, centre.y, front + 0.012);

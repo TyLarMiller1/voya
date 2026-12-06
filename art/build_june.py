@@ -14,7 +14,7 @@ in stickers: stars (the new one, gold, on the corner of her chest screen), heart
 Meshes: SK_June (M_June; the suit is part of the body), screen_front, screen_back.
 
 Writes: art/source/SK_June.blend, art/textures/T_June_D.png, art/export/unreal/SK_June.fbx,
-public/assets/models/june.glb, art/previews/SK_June_{front,threequarter,side,back,head_*}.png
+public/assets/models/SK_June.glb, art/previews/SK_June_{front,threequarter,side,back,head_*}.png
 
 Takes: A_June_Idle, A_June_Wave (1.4: a small wave at the window, to no one), A_June_Talk (a talking beat).
 """
@@ -259,7 +259,7 @@ def main():
               (scr_b, ck.make_material('M_Screen_Back', None, (0, 0, 0, 1), emission=(0.34, 0.36, 0.37, 1)))]
     pose = pk.idle(6.0, A_POSE, arm_in=4.0, breath=2.6, sway=1.6, sway_period=3.0, head_bow=-3.0, nod=1.5, neck=-2.0, head_turn=0.0,
                    elbow=8.0, clav_drop=1.0, blinks=(1.1, 3.4, 5.2), lid_open=HEAD.lid_open, extra=idle_extra, pelvis_shift=0.008)
-    ao, _, actions = pk.finish(NAME, 'june.glb', meshes, HEAD, J, A_POSE, pose, 6.0, height=1.08,
+    ao, _, actions = pk.finish(NAME, 'SK_June.glb', meshes, HEAD, J, A_POSE, pose, 6.0, height=1.08,
                                takes=[lambda a: at.wave(a, NAME, a_pose=A_POSE, arm_in=4.0),        # the acting takes
                                       lambda a: at.gesture(a, NAME, pose, seconds=2.0, side='r', size=1.1)])
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
