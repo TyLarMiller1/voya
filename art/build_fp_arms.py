@@ -106,7 +106,7 @@ ADULT = RigSpec(
     # sleeve rings: (along from the shoulder, half width, front, back, weights)
     sleeve='coat', cuff_end=-0.022, cuff_r=(0.046, 0.048, 0.047),
     r_sh=(0.050, 0.053, 0.054), r_up=(0.048, 0.050, 0.051), r_el=(0.043, 0.046, 0.046), r_fa=(0.041, 0.043, 0.042),
-    knit=(-0.055, 0.004, 0.030), skin='#9c7a66', parts=True, cam_back=0.04,
+    knit=(-0.055, 0.004, 0.030), skin='#a07962', parts=True, cam_back=0.04,
 )
 YOUNG = RigSpec(
     name='LeahYoungArms', glb='SK_LeahYoungArms.glb', H=1.32,
@@ -397,8 +397,10 @@ def paint(path):
     P = ck.Painter(256, seed=23 if RIG is ADULT else 29)
     skin = SP.skin
     if SP.sleeve == 'coat':
-        # SK_Leah's coat sleeve: charcoal-brown wool, pilled, the cuff worn pale at its edge
-        P.fill(R_SLEEVE, '#37322f')
+        # SK_Leah's coat sleeve: charcoal-brown wool, pilled, the cuff worn pale at its edge. A shade
+        # lighter than the coat's own (#37322f): seen this close, against a lit door, the wool must
+        # keep its folds (ART r6 #3: the sleeve read as a black silhouette)
+        P.fill(R_SLEEVE, '#453e39')
         P.noise(R_SLEEVE, 9, 0.08)
         P.noise(R_SLEEVE, 3, 0.07)
         P.speckle(R_SLEEVE, 0.22, 0.2)
@@ -850,8 +852,10 @@ def adult_takes():
     # TurnLock: the thumb-turn straight ahead (the runtime aims the take at it): reach, pinch,
     # a twist that holds (it is locked), a tremor against it, let go, down
     up_f = (-0.12, 0.95, 0.28)
-    pre = H((0.06, 0.26, -0.11), up_f, (1, 0.02, 0.05), pole=(0.9, -0.2, -0.8), curl=(0.35, 0.8, 1.0, 1.1), thumb=(0.05, 0.25, 0.1))
-    grip = H((0.025, 0.315, -0.065), up_f, (1, 0.0, 0.08), pole=(0.9, -0.2, -0.8), curl=(0.5, 1.15, 1.3, 1.35), thumb=(0.3, 0.65, 0.35))
+    # ART r6 #3: a key pinch, the thumb's pad pressed onto the side of the curled index (the turn
+    # is gripped between them, as anyone turns a thumb-turn), the other three tucked into the palm
+    pre = H((0.06, 0.26, -0.11), up_f, (1, 0.02, 0.05), pole=(0.9, -0.2, -0.8), curl=(0.45, 0.6, 0.75, 0.9), thumb=(0.15, 0.45, 0.15))
+    grip = H((0.025, 0.315, -0.065), up_f, (1, 0.0, 0.08), pole=(0.9, -0.2, -0.8), curl=(0.95, 1.3, 1.45, 1.55), thumb=(0.4, 0.75, 0.3))
     tw = grip.moved((0.004, 0, 0), n=Vector((0.93, 0, -0.36)))
     takes.append(Take('TurnLock', 2.1, r=[
         (0.0, D), (0.40, pre), (0.62, grip), (0.88, tw), (0.98, tw.moved(n=Vector((0.96, 0, -0.26)))), (1.08, tw.moved(n=Vector((0.92, 0, -0.39)))),
@@ -860,10 +864,13 @@ def adult_takes():
 
     # PullChain: the chain's knob in its track (straight ahead): pinch it, tug it along the track (it
     # holds: the jingle), tug again, let go
-    cf = (-0.3, 0.62, 0.72)
-    cn = (0.25, -0.95, 0.15)
-    cpre = H((0.075, 0.26, -0.085), cf, cn, pole=(1, -0.3, -0.6), curl=(0.3, 0.6, 0.9, 1.0), thumb=(0.05, 0.3, 0.1))
-    cg = H((0.04, 0.305, -0.04), cf, cn, pole=(1, -0.3, -0.6), curl=(0.8, 1.0, 1.15, 1.2), thumb=(0.5, 0.35, 0.5))
+    # ART r6 #3: the hand side-on (thumb up, palm to the left), as for the thumb-turn: the knob
+    # pinched between the thumb on top and the curled index under it, the rest tucked (it used to
+    # be the back of a fist turned to her eye, the fingers hidden behind it)
+    cf = (-0.22, 0.88, 0.42)
+    cn = (1, 0.05, 0.1)
+    cpre = H((0.075, 0.26, -0.085), cf, cn, pole=(1, -0.3, -0.6), curl=(0.45, 0.6, 0.75, 0.9), thumb=(0.15, 0.45, 0.15))
+    cg = H((0.04, 0.305, -0.04), cf, cn, pole=(1, -0.3, -0.6), curl=(0.9, 1.25, 1.4, 1.5), thumb=(0.45, 0.8, 0.35))
     takes.append(Take('PullChain', 2.2, r=[
         (0.0, D), (0.42, cpre), (0.62, cg), (0.84, cg.moved((-0.04, 0, 0))), (0.92, cg.moved((-0.03, 0, 0.002))), (1.10, cg.moved((-0.045, 0, 0))),
         (1.20, cg.moved((-0.034, 0, 0.002))), (1.44, cg.moved((-0.01, 0, 0))), (1.56, cpre.moved((-0.01, 0.01, 0))), (2.2, D)],
@@ -873,11 +880,13 @@ def adult_takes():
     # linger on it, then the hand comes away slowly
     ff = (-0.1, 0.95, 0.25)
     fn = (0.15, 0.3, -0.94)
-    fpre = H((0.07, 0.25, -0.14), ff, fn, pole=(1, -0.3, -0.7), curl=(0.15, 0.2, 0.8, 1.0), thumb=(0.25, 0.3, 0.3), spread=0.3)
-    ftouch = H((0.035, 0.305, -0.095), ff, fn, pole=(1, -0.3, -0.7), curl=(0.12, 0.18, 0.75, 0.95), thumb=(0.3, 0.3, 0.3), spread=0.25)
+    # ART r6 #3: the frame's lower edge pinched, the thumb in front on its face, the fingers
+    # curled up behind it (it used to be two straight fingers spread: a two-prong fork)
+    fpre = H((0.07, 0.25, -0.14), ff, fn, pole=(1, -0.3, -0.7), curl=(0.35, 0.45, 0.6, 0.75), thumb=(0.2, 0.6, 0.2), spread=0.1)
+    ftouch = H((0.035, 0.305, -0.095), ff, fn, pole=(1, -0.3, -0.7), curl=(0.6, 0.7, 0.85, 1.0), thumb=(0.4, 0.95, 0.3))
     flift = ftouch.moved((-0.012, 0.004, 0.016), f=Vector((-0.2, 0.9, 0.38)))
     takes.append(Take('TouchFrame', 2.6, r=[
-        (0.0, D), (0.45, fpre), (0.72, ftouch), (1.05, flift), (1.35, flift.moved((0.002, 0, -0.002))), (1.65, flift.moved((0.004, -0.004, -0.004), curl=(0.25, 0.3, 0.8, 1.0))),
+        (0.0, D), (0.45, fpre), (0.72, ftouch), (1.05, flift), (1.35, flift.moved((0.002, 0, -0.002))), (1.65, flift.moved((0.004, -0.004, -0.004), curl=(0.45, 0.55, 0.75, 0.9), thumb=(0.25, 0.7, 0.2))),
         (1.95, fpre.moved((0, 0.01, 0.0))), (2.6, D)],
         clav=[(0, (0, 0)), (0.6, (6, 2)), (1.7, (6, 2)), (2.5, (0, 0))], marks={'Reach': 0.72, 'Release': 1.7}))
 
@@ -899,9 +908,9 @@ def adult_takes():
     # grips in the hook's frame (x its side, y up, z its front): the palms on the flanks' front half,
     # fingers forward along them, the thumbs hooked over the bezel's top rail
     g_r = H(suit_grip(0.185, -0.05, 0.10), suit_dir((-0.1, -0.35, -1)), suit_dir((1, -0.15, 0.1)), pole=(1, -0.8, 0.1),
-            curl=(0.45, 0.55, 0.62, 0.7), thumb=(0.5, 1.1, 0.4))
+            curl=(0.6, 0.7, 0.8, 0.9), thumb=(0.5, 1.1, 0.4))
     g_l = H(suit_grip(-0.185, -0.05, 0.10), suit_dir((0.1, -0.35, -1)), suit_dir((-1, -0.15, 0.1)), pole=(-1, -0.8, 0.1),
-            curl=(0.45, 0.55, 0.62, 0.7), thumb=(0.5, 1.1, 0.4))
+            curl=(0.6, 0.7, 0.8, 0.9), thumb=(0.5, 1.1, 0.4))
     open_r = H((0.25, 0.30, -0.06), (-0.1, 1, -0.15), (1, 0.05, 0.1), pole=(1, -0.6, -0.4), curl=(0.15, 0.2, 0.25, 0.3), thumb=(0.05, 0.4, 0.1))
     tk = Take('TakeSuit', 3.3, obj=[(0, s_grab), (0.78, s_grab), (1.05, s_lift), (1.55, s_draw), (1.85, s_look), (2.5, s_look2), (3.05, s_down), (3.3, s_down)],
         r=[(0.0, D), (0.5, open_r), (0.78, ('obj', g_r)), (2.95, ('obj', g_r)), (3.3, D)],
@@ -929,7 +938,7 @@ def adult_takes():
     c_lift = Frame((0, 0.34, -0.05), (0, -0.4, 0.92), (0, 1, 0.4))
     c_look = Frame((0, 0.31, -0.11), (0, -0.85, 0.53), (0, 0.53, 0.85))
     c_low = Frame((0, 0.24, -0.45), (0, -0.7, 0.7), (0, 0.7, 0.7))
-    t_r = H((0.17, 0.0, 0.03), (-0.2, 0.9, -0.3), (0.8, 0.0, 0.6), pole=(1, -0.5, -0.6), curl=(0.7, 0.8, 0.85, 0.9), thumb=(0.3, 0.4, 0.3))
+    t_r = H((0.17, 0.0, 0.03), (-0.2, 0.9, -0.3), (0.8, 0.0, 0.6), pole=(1, -0.5, -0.6), curl=(0.85, 0.95, 1.05, 1.15), thumb=(0.45, 0.9, 0.35))
     t_l = t_r.mirrored()
     open_t = H((0.19, 0.26, -0.22), (-0.15, 0.8, -0.55), (0.85, 0, 0.5), pole=(1, -0.3, -0.5), curl=(0.2, 0.25, 0.3, 0.35), thumb=(0.05, 0.4, 0.1))
     takes.append(Take('TakeScreen', 2.8, obj=[(0, c_grab), (0.72, c_grab), (1.05, c_lift), (1.45, c_look), (1.95, c_look), (2.45, c_low), (2.8, c_low)],
@@ -1034,6 +1043,9 @@ def render_previews(ao, actions, takes, out_dir, sockets=()):
     cam.location = SP.eye + Vector((0, SP.cam_back, 0))   # the game's camera: VIEW in ViewArms
     cam.rotation_euler = (math.radians(90), 0, math.radians(180))   # looking -Y, her forward
     sc.camera = cam
+    zoom = float(KV.get('zoom', 0))
+    if zoom:
+        cam_d.angle = math.radians(zoom)
     # Cycles at a few samples (headless: no GPU context for Workbench), a soft key from above
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
@@ -1079,6 +1091,12 @@ def render_previews(ao, actions, takes, out_dir, sockets=()):
         for t in preview_frames(take):
             f = int(round(t * FPS))
             sc.frame_set(f)
+            if zoom:
+                # `zoom=<deg>`: a close look at the right hand from her eye (the grip's fingers and thumb)
+                hb = ao.pose.bones['hand_r']
+                aim = ao.matrix_world @ (hb.head + (hb.tail - hb.head) * 0.9)
+                d = (aim - cam.location).normalized()
+                cam.rotation_euler = d.to_track_quat('-Z', 'Z').to_euler()
             # a held prop shows from the take's grab (before it, it is the scene's, where it stands)
             for sock, o in props:
                 o.hide_render = not (take.socket and take.socket[0] == sock and t >= take.socket[1])
@@ -1139,6 +1157,12 @@ def main():
     ck.bind(meshes, ao)
     calibrate_curl(ao)
     takes = adult_takes() if RIG is ADULT else young_takes()
+    if os.environ.get('ARMS_EXPERIMENT'):
+        # scratch takes for grip tuning (never committed builds): each a one-frame hold of a grip
+        g = takes[1].r[2][1]
+        for i, spec in enumerate(os.environ['ARMS_EXPERIMENT'].split(';')):
+            c, th = spec.split('/')
+            takes.append(Take(f'X{i}', 0.2, r=[(0, g.moved(curl=tuple(float(v) for v in c.split(',')), thumb=tuple(float(v) for v in th.split(','))))]))
     actions = [key_take(ao, tk) for tk in takes]
     if CLAMPED:
         worst = {}

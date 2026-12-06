@@ -279,6 +279,20 @@ describe('SceneManager', () => {
       expect(loaded).not.toContain('start');
       restore();
     });
+
+    it('a scene with no file asked for over the title backdrop goes to the title, never staying in the backdrop (ENG r6 #1)', async () => {
+      const restore = quiet();
+      const { sm, missing } = prod();
+      await sm.goTo('good', { backdrop: true });
+      await sm.goTo('p1', { restored: true });
+      expect(missing).toHaveBeenCalledWith('p1', expect.stringContaining('no scene file'));
+      // a played scene still keeps playing
+      await sm.goTo('other');
+      await sm.goTo('p1');
+      expect(sm.current?.id).toBe('other');
+      expect(missing).toHaveBeenCalledTimes(1);
+      restore();
+    });
   });
 
   it('nextInOrder skips scenes with no file yet and ends with null', () => {

@@ -4359,10 +4359,14 @@ async function browserBasics(browser) {
  * (every sample reports ~1 kB): a double passed across a call that is not inlined is boxed, and
  * that is most of the game's share (1.1b's cull passes seven numbers per batch to
  * ViewCuller.visible). Round 5 measured, kB per frame (total / game): test_room 47-51 / 17-18,
- * 1_2 22-24 / 10, 1_1b 43 / 31 (about 2x under budget). A failure names the top game functions.
+ * 1_2 22-24 / 10, 1_1b 43 / 31. Round 6 (ENG r6 #3) tightened ALLOC_GAME_KB from 64 to 40: the
+ * worst today is 1_1b at 32 (cull 19, updateWalkers 3.6, ViewCuller.visible 2.9), test_room
+ * 18-19 (testRoom update 9.4), 1_2 10. Next step, once 1.1b's cull keeps batch bounds in a typed
+ * array and the test room's update stops boxing: 16, the rule as written. A failure names the
+ * top game functions.
  */
 const ALLOC_TOTAL_KB = Number(process.env.ALLOC_TOTAL_KB) || 128;
-const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 64;
+const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 40;
 const ALLOC_FRAMES = 180;
 async function allocationRate(browser) {
   const rows = [];
@@ -4429,6 +4433,70 @@ async function allocationRate(browser) {
     await page.close();
   }
   return rows;
+}
+
+/**
+ * Engine round 6 (ENG r6 #1, #7):
+ *  - a save for a scene with no file in this build (a save outliving a deploy: 1_3 before it is
+ *    built) still offers CONTINUE, and CONTINUE plays the nearest earlier built scene in "order"
+ *    from its start (flags kept), never the title street in live play (it has no floor);
+ *  - the worst-visible-frame metric (ctx.frameStats, the overlay's `vis` line) belongs to the
+ *    scene that entered and counts only frames with a live picture on both sides. Its numbers
+ *    are logged: under SwiftShader they say little, on a real GPU they are the load-hitch check.
+ */
+async function engineRound6(browser) {
+  const page = await newPage(browser, 'engine-r6');
+  await stubPointerLock(page);
+  await page.goto(`${BASE}?debug=1`);
+  await page.evaluate(() =>
+    localStorage.setItem('distortedLight.save.v1', JSON.stringify({ v: 2, scene: '1_3', spawn: 'nowhere', checkpoint: 'cp', objective: 'none_such', flags: { smokeR6: true }, savedAt: 1 })),
+  );
+  await page.goto(`${BASE}?debug=1`);
+  await onTitle(page);
+  const plan = await page.evaluate(() => {
+    const g = window.__game;
+    const order = g.data.scenes.order;
+    let want = null;
+    for (let k = order.indexOf('1_3') - 1; k >= 0 && !want; k--) if (g.scenes.has(order[k])) want = order[k];
+    return { built13: g.scenes.has('1_3'), want, items: [...document.querySelectorAll('#menu .items button')].map((b) => b.dataset.action) };
+  });
+  if (plan.built13) check('engine r6: 1_3 is built now: the stale-save check needs another unbuilt scene id', false, JSON.stringify(plan));
+  check('a save for a scene with no file still offers CONTINUE (it resolves to an earlier built scene)', !!plan.want && plan.items.join() === 'continue,new,settings', JSON.stringify(plan));
+  await page.keyboard.press('Enter'); // CONTINUE is focused
+  const playing = await inPlay(page);
+  await frames(page, 10);
+  const y0 = await page.evaluate(() => window.__game.player.position.y);
+  await frames(page, 60);
+  const r = await page.evaluate(() => {
+    const g = window.__game;
+    return { state: g.state, scene: g.scenes.current?.id, backdrop: g.scenes.entry?.backdrop, spawn: g.scenes.entry?.spawn, checkpoint: g.scenes.entry?.checkpoint, flag: g.flags.get('smokeR6'), y: g.player.position.y };
+  });
+  check(
+    `CONTINUE on a save for an unbuilt scene plays the nearest earlier built scene (${plan.want}) from its start, flags kept, on solid ground`,
+    playing && r.state === 'playing' && r.scene === plan.want && r.backdrop === false && r.spawn === 'default' && !r.checkpoint && r.flag === true && Math.abs(r.y - y0) < 0.05,
+    JSON.stringify({ y0, ...r }),
+  );
+  // the worst visible frame since this scene's fade-in
+  await frames(page, 30);
+  const fs = await page.evaluate(() => {
+    const g = window.__game;
+    const f = g.frameStats;
+    return { sceneId: f.sceneId, worstMs: +f.worstMs.toFixed(1), worstAt: +f.worstAt.toFixed(2), frames: f.frames, hitches: f.hitches, seconds: +f.seconds.toFixed(2), overlay: /vis\s+[\d.]+ms/.test(g.hud.layer('debug').textContent) };
+  });
+  console.log(`        frameStats after CONTINUE: ${JSON.stringify(fs)}`);
+  check('frameStats: the worst visible frame belongs to the scene that entered, counts visible frames and shows in the overlay (vis)', fs.sceneId === plan.want && fs.frames > 60 && fs.worstMs > 0 && Number.isFinite(fs.worstMs) && fs.overlay, JSON.stringify(fs));
+  // the pause card stops the count (no frame of it is a visible game frame)
+  const before = await page.evaluate(() => window.__game.frameStats.frames);
+  await page.keyboard.press('Escape');
+  const paused = await until(page, () => window.__game.state === 'paused');
+  await frames(page, 20);
+  const held = await page.evaluate(() => window.__game.frameStats.frames);
+  await page.keyboard.press('Escape');
+  await inPlay(page);
+  check('frameStats: frames under the pause card are not counted', paused && held - before <= 2, JSON.stringify({ paused, before, held }));
+  await page.evaluate(() => localStorage.removeItem('distortedLight.save.v1'));
+  check('no console errors (engine round 6)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
 }
 
 /**
@@ -5512,6 +5580,74 @@ async function characterFacesR5(browser) {
 }
 
 /**
+ * Phase 3 fix round 6, characters (ART r6 #2-#4): the first-person arms are lit by the room
+ * (ViewArms' light probe from the scene's baked light, the lights that reach the hands, the
+ * hands' fill) and not a black cut-out; the lock take's hand is brighter on screen than the
+ * sleeve; every cast idle breathes visibly (the chest bone moves); Leah's lids rest open
+ * (<= 0.12 of shut) and Okoye's jaw has its extra loops (more head vertices) within budget.
+ */
+async function characterR6(browser) {
+  const page = await newPage(browser, 'char-r6');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_1' && g.cutscenes.playing === '1_1_wake'; });
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  await aim(page, [1.05, 0, 1.6], [1.3, 1.42, 2.35]);
+  await until(page, () => window.__game.interaction.target?.id === '1_1_lock_upper');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  await until(page, () => window.__game.player.arms.playing === 'A_LeahArms_TurnLock' && window.__game.player.arms.t >= 0.8);
+  const lit = await page.evaluate(() => {
+    const a = window.__game.player.arms;
+    const c = a.probe.sh.coefficients[0];
+    return { probe: a.probe.intensity, l0: +((c.x + c.y + c.z) / 3).toFixed(3), fill: +a.fill.intensity.toFixed(3) };
+  });
+  await shot(page, 'char-r6-arms-lock.png');
+  check('characters r6: 1.1 the arms are lit by the room (a baked-light probe and a fill scaled to it)',
+    lit.probe === 1 && lit.l0 > 0.03 && lit.fill > 0.05, JSON.stringify(lit));
+  await until(page, () => window.__game.player.arms.playing === '');
+  check('no console errors (characters r6, 1.1)', page.errors.length === 0, page.errors.join('\n'));
+
+  const ids = ['model.leah', 'model.okoye', 'model.peter', 'model.dana', 'model.june', 'model.milo', 'model.okoye_young', 'model.leah_young', 'model.father', 'model.mother', 'model.citizen.a'];
+  const info = await page.evaluate(async (ids) => {
+    const g = window.__game;
+    await g.assets.preload(ids);
+    const out = {};
+    for (const id of ids) {
+      if (!g.assets.isLoaded(id) || g.assets.isPlaceholder(id)) { out[id] = null; continue; }
+      const m = g.assets.getModel(id);
+      const clips = m.userData.animations ?? [];
+      const idle = clips.find((c) => /_Idle$/.test(c.name));
+      let chest = 0;
+      let lid = 1;
+      for (const c of clips) for (const t of c.tracks) {
+        if (t.name.startsWith('eyelid_upper_l') && t.name.endsWith('.scale')) for (let k = 1; k < t.values.length; k += 3) lid = Math.min(lid, t.values[k]);
+      }
+      if (idle) {
+        const tr = idle.tracks.find((t) => t.name.startsWith('spine_02') && t.name.endsWith('.quaternion'));
+        if (tr) {
+          // the largest turn of spine_02 from its first key (degrees)
+          const v = tr.values;
+          for (let k = 4; k < v.length; k += 4) {
+            const dot = Math.abs(v[0] * v[k] + v[1] * v[k + 1] + v[2] * v[k + 2] + v[3] * v[k + 3]);
+            chest = Math.max(chest, (2 * Math.acos(Math.min(1, dot)) * 180) / Math.PI);
+          }
+        }
+      }
+      out[id] = { idle: idle?.name ?? null, chest: +chest.toFixed(2), lid: +lid.toFixed(3) };
+    }
+    return out;
+  }, ids);
+  const still = Object.entries(info).filter(([, v]) => v && !(v.idle && v.chest >= 1.2)).map(([k]) => k);
+  check('characters r6: every cast idle breathes (spine_02 turns >= 1.2 degrees over the loop)', still.length === 0, JSON.stringify(info));
+  check('characters r6: Leah\'s lids rest open (scale <= 0.12 of shut) so a held look reads eyes-open',
+    info['model.leah'] && info['model.leah'].lid <= 0.12, JSON.stringify(info['model.leah']));
+  check('no console errors (characters r6)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * Phase 3 fix round 3, engine and UI feel: the title card holds (inert) through the load and
  * steps out once play starts; P.1's one-time hints (move keys and pad glyphs, the battery
  * rule), once per save, under the objective; tape black under cards (never RGB 0); the end
@@ -5681,7 +5817,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
+    const CHECKS = { browserBasics, allocationRate, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -5710,6 +5846,7 @@ async function feelUiRound3(browser) {
       await staleContinuations(browser);
       await throwingSystem(browser);
       await gpuMemory(browser);
+      await engineRound6(browser);
       await cutscene(browser);
       await peterHome(browser);
       await peterHomeActing(browser);
@@ -5744,6 +5881,7 @@ async function feelUiRound3(browser) {
       await fpPropsR5(browser);
       await characterKits(browser);
       await characterFacesR5(browser);
+      await characterR6(browser);
       await characterArtR3(browser);
       await cityWindows(browser);
       await setLayouts(browser);

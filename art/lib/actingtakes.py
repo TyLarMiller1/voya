@@ -62,10 +62,10 @@ def breathing(t, a_pose, arm_in, period=4.0, amp=1.0, blink=None, lid_open=0.18)
     down from the A-pose rest (the takes add their own arm work on top), blinks."""
     br = (0.5 - 0.5 * math.cos(2 * math.pi * t / period)) * amp
     rots = [
-        ('spine_02', (1, 0, 0), -0.7 * br),
-        ('spine_03', (1, 0, 0), -0.6 * br),
-        ('clavicle_l', (0, 1, 0), -1.2 * br),
-        ('clavicle_r', (0, 1, 0), 1.2 * br),
+        ('spine_02', (1, 0, 0), -pk.BREATH_CHEST[0] * br),
+        ('spine_03', (1, 0, 0), -pk.BREATH_CHEST[1] * br),
+        ('clavicle_l', (0, 1, 0), -pk.BREATH_SHOULDER * br),
+        ('clavicle_r', (0, 1, 0), pk.BREATH_SHOULDER * br),
         ('clavicle_l', (0, 0, 1), -4.0),
         ('clavicle_r', (0, 0, 1), 4.0),
         ('upperarm_l', (0, 1, 0), a_pose + arm_in),

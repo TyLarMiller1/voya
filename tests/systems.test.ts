@@ -40,7 +40,7 @@ vi.mock('three/examples/jsm/loaders/GLTFLoader.js', () => ({
 const { TriggerSystem } = await import('../src/core/Triggers');
 const { AssetManager } = await import('../src/assets/AssetManager');
 const { BaseScene } = await import('../src/core/BaseScene');
-const { SaveSystem, parseSave } = await import('../src/save/SaveSystem');
+const { SaveSystem, parseSave, resolveSaveScene } = await import('../src/save/SaveSystem');
 const { Settings, sanitizeSettings, DEFAULT_SETTINGS, resolvePadButtons, DEFAULT_PAD_BUTTONS } = await import('../src/core/Settings');
 
 /** In-memory localStorage for node. */
@@ -544,13 +544,51 @@ describe('SaveSystem', () => {
     const flags = new Flags(events);
     const save = new SaveSystem();
     const objectives = { current: '2_6_photograph' as string | null };
-    const scenes = { goTo: vi.fn(async () => {}) };
+    const built = new Set(['test_room', '1_3', '2_7', 'end']);
+    const scenes = { goTo: vi.fn(async () => {}), has: (id: string) => built.has(id) };
     const data = { scenes: { startScene: 'test_room', order: ['1_3', '2_7', 'end'], scenes: { test_room: {}, '1_3': {}, '2_7': {}, end: {} } } };
     save.init({ events, flags, objectives, scenes, data } as unknown as GameContext);
     const written: string[] = [];
     events.on('save:written', ({ scene, checkpoint }) => written.push(checkpoint ? `${scene}#${checkpoint}` : scene));
-    return { save, flags, written, objectives, scenes };
+    return { save, flags, written, objectives, scenes, built, data };
   }
+
+  it('a save for a scene with no file in this build continues at the nearest earlier built scene, at its start (ENG r6 #1)', () => {
+    const { save, built, data } = setup();
+    data.scenes.order = ['p1', '1_2', '1_3', '2_7', 'end'];
+    Object.assign(data.scenes.scenes, { p1: {}, '1_2': {} });
+    built.add('p1');
+    built.add('1_2');
+    built.delete('1_3');
+    built.delete('2_7');
+    const put = (d: unknown) => localStorage.setItem('distortedLight.save.v1', JSON.stringify(d));
+    put({ v: 2, scene: '2_7', spawn: 'bus', checkpoint: 'chase', fired: ['a'], objective: '2_7_run', flags: { met: true }, savedAt: 9 });
+    // 2_7 and 1_3 have no file: back to 1_2's start, flags kept, the missing scene's spawn/checkpoint/objective dropped
+    expect(save.load()).toEqual({ v: 2, scene: '1_2', flags: { met: true }, savedAt: 9 });
+    expect(save.hasSave()).toBe(true);
+    // nothing earlier is built: no CONTINUE
+    built.delete('p1');
+    built.delete('1_2');
+    expect(save.load()).toBeNull();
+    // a built scene loads as saved
+    built.add('2_7');
+    expect(save.load()).toMatchObject({ scene: '2_7', spawn: 'bus', checkpoint: 'chase' });
+    // a crafted save of the end card: none; a built scene outside "order" (the test room, ?testsave) loads as saved
+    put({ v: 2, scene: 'end', flags: {} });
+    expect(save.load()).toBeNull();
+    put({ v: 2, scene: 'test_room', flags: {} });
+    expect(save.load()).toMatchObject({ scene: 'test_room' });
+  });
+
+  it('resolveSaveScene is pure: built as is, else the nearest earlier built scene, else null', () => {
+    const base = { v: 2 as const, scene: 'c', spawn: 's', flags: { f: 1 }, savedAt: 1 };
+    const order = ['a', 'b', 'c', 'end'];
+    expect(resolveSaveScene(base, order, () => true)).toBe(base);
+    expect(resolveSaveScene(base, order, (id) => id === 'a')).toEqual({ v: 2, scene: 'a', flags: { f: 1 }, savedAt: 1 });
+    expect(resolveSaveScene(base, order, (id) => id === 'end')).toBeNull();
+    expect(resolveSaveScene({ ...base, scene: 'x' }, order, (id) => id !== 'x')).toBeNull(); // not in order, no file
+    expect(resolveSaveScene({ ...base, scene: 'x' }, order, () => true)).not.toBeNull(); // not in order, built
+  });
 
   it('never saves the "end" card, even though it is in the order', () => {
     const { save, written } = setup();
