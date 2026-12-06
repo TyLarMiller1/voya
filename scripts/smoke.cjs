@@ -7627,7 +7627,7 @@ async function titleLoadAndHints(browser) {
   check('the end screen plays its music (music.endRock); the logo is the biggest element (taller than 3 thanks lines, the thanks line no wider), "Thanks for playing the demo" on one line above it, under the OSD band; the tease small under the logo, title-safe', end && tease.thanksLines === 1 && tease.logoH >= tease.thanks * 3 && tease.thanksW <= tease.logoW && tease.tease <= tease.thanks && tease.teaseSafe && tease.thanksAboveLogo && tease.teaseUnderLogo && tease.inside && tease.clearOfOsd, JSON.stringify(tease));
   await endPage.close();
 
-  // 640x480: ambience captions legible; the tuning hint docks top-right
+  // 640x480: ambience captions legible; the tuning hint docks top-left (the objective line's corner, clear of the scope)
   const small = await browser.newPage({ viewport: { width: 640, height: 480 } });
   await small.goto(`${BASE}?debug=1&autostart=1`);
   await inPlay(small);
@@ -7639,11 +7639,11 @@ async function titleLoadAndHints(browser) {
     h.setPrompt(window.__game.data.ui.hud.tuneHint, 'MOUSE / A D');
     const p = document.querySelector('#prompt .p').getBoundingClientRect();
     const v = document.querySelector('#hud').getBoundingClientRect();
-    const r = { amb: amb ? parseFloat(getComputedStyle(amb).fontSize) : 0, top: +((p.top - v.top) / v.height).toFixed(3), right: +((v.right - p.right) / v.width).toFixed(3) };
+    const r = { amb: amb ? parseFloat(getComputedStyle(amb).fontSize) : 0, top: +((p.top - v.top) / v.height).toFixed(3), left: +((p.left - v.left) / v.width).toFixed(3) };
     h.setPrompt(null);
     return r;
   });
-  check('640x480: an ambience caption is drawn at 2 px per font pixel (20 px), the tuning hint docks in the top-right corner', hud.amb >= 20 && hud.top < 0.12 && hud.right < 0.1, JSON.stringify(hud));
+  check('640x480: an ambience caption is drawn at 2 px per font pixel (20 px), the tuning hint docks in the top-left corner', hud.amb >= 20 && hud.top < 0.12 && hud.left > 0 && hud.left < 0.1, JSON.stringify(hud));
   await small.close();
 }
 
@@ -7829,7 +7829,7 @@ async function titleNoticeBenchAndEnd(browser) {
         framed: g.hud.isFramed,
         objectiveVisible: !!o && o.classList.contains('show') && ocs.visibility !== 'hidden' && ocs.opacity !== '0',
         prompt: g.hud.prompt?.text ?? null,
-        corner: pr ? { top: +((pr.top - v.top) / v.height).toFixed(3), right: +((v.right - pr.right) / v.width).toFixed(3) } : null,
+        corner: pr ? { top: +((pr.top - v.top) / v.height).toFixed(3), left: +((pr.left - v.left) / v.width).toFixed(3), right: +((pr.right - v.left) / v.width).toFixed(3) } : null,
         panel: g.hud.phone,
         msg: g.hud.message,
         plate: !!document.querySelector('#subtitles .sub.msg'),
@@ -7838,8 +7838,8 @@ async function titleNoticeBenchAndEnd(browser) {
   const tune = await hud();
   const tuneHint = await page.evaluate(() => window.__game.data.ui.hud.tuneHint);
   check(
-    '1.2 bench framed: no objective line, the tuning hint (MATCH THE TRACE) docked top-right',
-    tune.framed && !tune.objectiveVisible && tune.prompt === tuneHint && !!tune.corner && tune.corner.top < 0.12 && tune.corner.right < 0.1,
+    '1.2 bench framed: no objective line, the tuning hint (MATCH THE TRACE) docked top-left on its plate, inside the left 35 % (clear of the scope)',
+    tune.framed && !tune.objectiveVisible && tune.prompt === tuneHint && !!tune.corner && tune.corner.top < 0.12 && tune.corner.left < 0.1 && tune.corner.right < 0.35,
     JSON.stringify(tune),
   );
   await shot(page, 'ui-r7-bench-tune.png');
@@ -7880,7 +7880,7 @@ async function titleNoticeBenchAndEnd(browser) {
   );
   await until(page, () => window.__game.hud.prompt?.text === window.__game.data.ui.hud.phoneLower, null, WAIT);
   const put = await hud();
-  check('1.2 bench: PUT AWAY docks top-right, away from the phone in her hand', !!put.corner && put.corner.top < 0.12 && put.corner.right < 0.1, JSON.stringify(put));
+  check('1.2 bench: PUT AWAY docks top-left, away from the phone in her hand', !!put.corner && put.corner.top < 0.12 && put.corner.left < 0.1 && put.corner.right < 0.35, JSON.stringify(put));
   await page.keyboard.press('KeyF');
   const gone = await until(page, () => !document.querySelector('#subtitles .sub.msg') && window.__game.hud.message === null, null, WAIT);
   check('1.2 bench: putting the phone away takes the message plate down', gone);
