@@ -522,7 +522,7 @@ function lightColumns(prefix) {
     id: 'DT_Lights.Id',
     type: 'DT_Lights.Type',
     color: 'DT_Lights.Color',
-    intensity: 'DT_Lights.Intensity',
+    intensity: 'DT_Lights.Intensity / DT_Lights.IntensityUE / DT_Lights.IntensityUnits / DT_Lights.CalibrationDistanceCm',
     pos: 'DT_Lights.Location',
     range: 'DT_Lights.AttenuationRadiusCm',
     decay: 'DT_Lights.Decay',
@@ -619,10 +619,43 @@ function bakeColumns(prefix) {
  * between lights hold). Socket "<row or asset>:<Socket>" + Offset (UE axes, cm): attach to that
  * mesh socket instead of Location.
  */
+/**
+ * Light calibration, three.js -> UE5 (DT_Lights IntensityUE / IntensityUnits / CalibrationDistanceCm).
+ * The demo's lights are physical in three.js (r155+): a white Lambert surface facing a point or
+ * spot light at d metres gets illuminance E = I * d^-decay (lux) and shows luminance E / pi
+ * (cd/m2), drawn 1:1 (no exposure, no tone mapping). UE5's point and spot lights fall off with the
+ * inverse square (E = I / d^2) windowed by AttenuationRadius with the same (1 - (d/r)^4)^2 window
+ * as three's `distance` cut-off, so one number matches them exactly at one distance:
+ *   I_UE (candela) = I * d_ref^(2 - decay),
+ * d_ref = half the light's range (where it does its work), or LIGHT_REF_DISTANCE_M (2 m) for a
+ * light without one. Nearer than d_ref the UE light is brighter than the demo's, farther dimmer
+ * (decay 1.6: +18 % at d_ref / 1.5, -15 % at 1.5 d_ref); decay 2 maps exactly everywhere.
+ * Directional: the value is illuminance (lux) as it is. Hemisphere: the sky's illuminance (lux),
+ * a Sky Light whose uniform cubemap radiance is E / pi. A scene's ambient (DT_Scenes
+ * AmbientIntensity) is the same kind of illuminance.
+ * Assumed exposure (the other half of the match): the post-process volume's Manual exposure at
+ * EV100 = UE_EXPOSURE_EV100 (log2(1 / 1.2): UE scales luminance by 1 / (1.2 * 2^EV100), so
+ * 1 cd/m2 is 1.0 in the scene colour, as in the demo), physical camera exposure off; Lumen off
+ * for the PSX look (the demo has no bounce: its fill is the baked emitters, DT_BakeEmitters).
+ */
+export const LIGHT_REF_DISTANCE_M = 2;
+export const UE_EXPOSURE_EV100 = -0.263;
+
+/** A light's Unreal intensity, its units and the distance (cm) it is matched at (see above). */
+export function lightIntensityUE(l) {
+  if (l.type === 'point' || l.type === 'spot') {
+    const decay = l.decay ?? 1.6;
+    const ref = l.range && l.range > 0 ? l.range / 2 : LIGHT_REF_DISTANCE_M;
+    return { value: r4(l.intensity * Math.pow(ref, 2 - decay)), units: 'Candelas', refCm: toCm(ref) };
+  }
+  return { value: l.intensity, units: 'Lux', refCm: 0 };
+}
+
 function lightRows(ownerKind, owner, list) {
   return (list ?? []).map((l) => {
     const hasTarget = Array.isArray(l.target);
     const angle = l.angle ?? 0;
+    const ue = lightIntensityUE(l);
     return {
       Name: l.variant ? `${owner}__${l.id}__${l.variant}` : `${owner}__${l.id}`,
       OwnerKind: ownerKind,
@@ -632,6 +665,10 @@ function lightRows(ownerKind, owner, list) {
       Type: l.type,
       Color: l.color,
       Intensity: l.intensity,
+      // calibrated for UE5 (lightIntensityUE: candela matched at CalibrationDistanceCm, or lux)
+      IntensityUE: ue.value,
+      IntensityUnits: ue.units,
+      CalibrationDistanceCm: ue.refCm,
       Location: l.pos ? toUELocation(l.pos) : { ...ZERO_V },
       AttenuationRadiusCm: toCm(l.range ?? 0),
       Decay: l.decay ?? (l.type === 'point' || l.type === 'spot' ? 1.6 : 0),
@@ -904,6 +941,10 @@ export function sceneTables(scenes) {
         Condition: json(t.if),
         Actions: json(convertActions(t.actions)),
         OnExit: box && t.onExit ? json(convertActions(t.onExit)) : '',
+        // the typed rows: DT_Conditions root, DT_Actions <Name>__Actions__<i> / <Name>__OnExit__<i>
+        ConditionRow: t.if ? conditionRowName(`${id}__${t.id}`, 'Condition') : '',
+        ActionCount: t.actions.length,
+        OnExitCount: box && t.onExit ? t.onExit.length : 0,
       });
     }
     for (const it of s.interactables ?? []) {
@@ -925,6 +966,8 @@ export function sceneTables(scenes) {
         Arms: it.arms ?? '',
         Condition: json(it.if),
         Actions: json(convertActions(it.actions)),
+        ConditionRow: it.if ? conditionRowName(`${id}__${it.id}`, 'Condition') : '',
+        ActionCount: (it.actions ?? []).length,
       });
     }
     (s.lightZones ?? []).forEach((z, i) => {
@@ -1108,6 +1151,133 @@ export function cutsceneTables(cutscenes) {
 }
 
 /** Every table, keyed by DataTable name. */
+/**
+ * Every trigger-action key (schema.ts TriggerAction) -> its DT_Actions column; every condition
+ * key (schema.ts Condition) -> its DT_Conditions column. tests/exportUnreal.test.ts fails on a key
+ * in src/data with no column here, so nothing reaches Unreal only as JSON text by accident.
+ */
+export const ACTION_COLUMNS = {
+  do: 'DT_Actions.Do',
+  event: 'DT_Actions.Event',
+  payload: 'DT_Actions.PayloadJson',
+  key: 'DT_Actions.Flag',
+  value: 'DT_Actions.ValueIsNumber / DT_Actions.BoolValue / DT_Actions.NumberValue',
+  id: 'DT_Actions.Id',
+  sequence: 'DT_Actions.Sequence',
+  asset: 'DT_Actions.Asset',
+  spawn: 'DT_Actions.Spawn',
+  fadeOut: 'DT_Actions.FadeOut',
+  fadeIn: 'DT_Actions.FadeIn',
+};
+export const CONDITION_COLUMNS = {
+  flag: 'DT_Conditions.Op / DT_Conditions.Flag',
+  equals: 'DT_Conditions.HasEquals / DT_Conditions.EqualsIsNumber / DT_Conditions.EqualsBool / DT_Conditions.EqualsNumber',
+  not: 'DT_Conditions.Op / DT_Conditions.Parent',
+  all: 'DT_Conditions.Op / DT_Conditions.Parent',
+  any: 'DT_Conditions.Op / DT_Conditions.Parent',
+};
+
+/** A fade time a trigger "scene" action leaves to the scenes' defaults: -1 in DT_Actions. */
+export const ACTION_FADE_DEFAULT = -1;
+
+/** DT_Actions row name of action `index` in an owner's list (`<owner row>__<list>__<index>`). */
+export const actionRowName = (owner, list, index) => `${owner}__${list}__${index}`;
+/** DT_Conditions row name of node `index` of an owner's condition (the root is node 0). */
+export const conditionRowName = (owner, field, index = 0) => `${owner}__${field}__${index}`;
+
+/** One typed DT_Actions row (the action list's JSON column stays on its owner for reference). */
+function actionRow(ownerTable, owner, list, index, a) {
+  const v = a.value;
+  return {
+    Name: actionRowName(owner, list, index),
+    OwnerTable: ownerTable,
+    Owner: owner,
+    List: list,
+    Index: index,
+    Do: a.do,
+    Id: a.id ?? '',
+    Flag: a.key ?? '',
+    ValueIsNumber: typeof v === 'number',
+    BoolValue: v === true,
+    NumberValue: typeof v === 'number' ? v : 0,
+    Event: a.event ?? '',
+    Sequence: a.sequence ?? '',
+    Asset: a.asset ?? '',
+    Spawn: a.spawn ?? '',
+    FadeOut: a.fadeOut ?? ACTION_FADE_DEFAULT,
+    FadeIn: a.fadeIn ?? ACTION_FADE_DEFAULT,
+    // a free-form emit / scare payload: the one JSON cell (positions in it converted)
+    PayloadJson: a.payload === undefined ? '' : JSON.stringify(convertPayload(a.payload)),
+  };
+}
+
+/** A condition tree flattened depth-first into DT_Conditions rows (node 0 the root; Parent -1). */
+function conditionRows(ownerTable, owner, field, cond) {
+  const rows = [];
+  const visit = (c, parent) => {
+    const index = rows.length;
+    const op = 'flag' in c ? 'flag' : 'not' in c ? 'not' : 'all' in c ? 'all' : 'any';
+    const eq = c.equals;
+    rows.push({
+      Name: conditionRowName(owner, field, index),
+      OwnerTable: ownerTable,
+      Owner: owner,
+      Field: field,
+      Index: index,
+      Parent: parent,
+      Op: op,
+      Flag: c.flag ?? '',
+      HasEquals: eq !== undefined,
+      EqualsIsNumber: typeof eq === 'number',
+      EqualsBool: eq === undefined ? true : eq === true,
+      EqualsNumber: typeof eq === 'number' ? eq : 0,
+    });
+    if (op === 'not') visit(c.not, index);
+    else if (op === 'all' || op === 'any') for (const k of c[op]) visit(k, index);
+  };
+  if (cond) visit(cond, -1);
+  return rows;
+}
+
+/**
+ * DT_Actions and DT_Conditions: the trigger, interactable and dialogue action lists and
+ * conditions as typed rows (one per action, one per condition node), so Unreal reads them
+ * without parsing JSON. Owners: DT_Triggers (Actions, OnExit, Condition), DT_Interactables
+ * (Actions, Condition), DT_DialogueSequences (OnAnswer, OnMissed, OnEnd, SequenceOnEnd),
+ * DT_Dialogue (a line's Condition). An owner's actions are rows `<owner>__<list>__<i>` in
+ * order; its condition's root is `<owner>__<field>__0` (children name their Parent index).
+ * A flag node without `equals` tests the flag is truthy (EqualsBool true, HasEquals false).
+ * The owner tables keep their JSON columns too (readable at a glance, and older tools use them).
+ * Unreal: an action runner switching on Do; a condition evaluator walking Parent links.
+ */
+export function actionTables(scenes, dialogue) {
+  const actions = [];
+  const conditions = [];
+  const list = (table, owner, name, items) => (items ?? []).forEach((a, i) => actions.push(actionRow(table, owner, name, i, a)));
+  const cond = (table, owner, field, c) => conditions.push(...conditionRows(table, owner, field, c));
+  for (const [id, s] of Object.entries(scenes?.scenes ?? {})) {
+    for (const t of s.triggers ?? []) {
+      const owner = `${id}__${t.id}`;
+      cond('DT_Triggers', owner, 'Condition', t.if);
+      list('DT_Triggers', owner, 'Actions', t.actions);
+      if (t.shape === 'box') list('DT_Triggers', owner, 'OnExit', t.onExit);
+    }
+    for (const it of s.interactables ?? []) {
+      const owner = `${id}__${it.id}`;
+      cond('DT_Interactables', owner, 'Condition', it.if);
+      list('DT_Interactables', owner, 'Actions', it.actions);
+    }
+  }
+  for (const [seqId, seq] of Object.entries(dialogue?.sequences ?? {})) {
+    list('DT_DialogueSequences', seqId, 'OnAnswer', seq.phoneCall?.onAnswer);
+    list('DT_DialogueSequences', seqId, 'OnMissed', seq.phoneCall?.onMissed);
+    list('DT_DialogueSequences', seqId, 'OnEnd', seq.phoneCall?.onEnd);
+    list('DT_DialogueSequences', seqId, 'SequenceOnEnd', seq.onEnd);
+    for (const l of seq.lines ?? []) cond('DT_Dialogue', l.id, 'Condition', l.if);
+  }
+  return { DT_Actions: actions, DT_Conditions: conditions };
+}
+
 export function convertAll(data) {
   const out = {};
   // a table two sources feed (DT_Lights, DT_BakeEmitters: scenes' then sets') concatenates
@@ -1120,6 +1290,7 @@ export function convertAll(data) {
     tuningTables(data.tuning),
     setTables(data.sets, data.assets),
     data.assets ? soundTables(data.assets, data.subtitles, data.audioLevels) : {},
+    actionTables(data.scenes, data.dialogue),
   ]) {
     for (const [name, rows] of Object.entries(part)) out[name] = out[name] ? [...out[name], ...rows] : rows;
   }

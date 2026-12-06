@@ -24,6 +24,8 @@ jobs:
   # Nothing is published unless all of it passes. Pull requests run this job only.
   test:
     runs-on: ubuntu-latest
+    # a hung browser must not hold the pages concurrency group for GitHub's default 6 hours
+    timeout-minutes: 60
     permissions:
       contents: read
     steps:
@@ -60,6 +62,7 @@ jobs:
   # blocking (drop continue-on-error, add it to deploy's needs) once it has been green for a while.
   # Edge is Chromium: the test job's run covers its engine; a manual Edge pass is on the release checklist.
   firefox-smoke:
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     continue-on-error: true
     permissions:
@@ -87,6 +90,7 @@ jobs:
   # Publishes exactly the build the test job checked. Runs only for main
   # (a push, or a manual run on main): never for pull requests or other branches.
   deploy:
+    timeout-minutes: 15
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

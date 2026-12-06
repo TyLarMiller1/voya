@@ -15,7 +15,9 @@
     "Sound": "",
     "Arms": "",
     "Condition": "",
-    "Actions": "[]"
+    "Actions": "[]",
+    "ConditionRow": "",
+    "ActionCount": 0
   },
   {
     "Name": "test_room__test_door",
@@ -33,7 +35,9 @@
     "Sound": "sfx.door.locked",
     "Arms": "",
     "Condition": "",
-    "Actions": "[]"
+    "Actions": "[]",
+    "ConditionRow": "",
+    "ActionCount": 0
   },
   {
     "Name": "1_1__1_1_tv",
@@ -51,7 +55,9 @@
     "Sound": "",
     "Arms": "",
     "Condition": "{\"all\":[{\"not\":{\"flag\":\"1_1_tv_muted\"}},{\"not\":{\"flag\":\"1_1_tv_osd\"}}]}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.tv\"}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.tv\"}]",
+    "ConditionRow": "1_1__1_1_tv__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_1__1_1_photo",
@@ -69,7 +75,9 @@
     "Sound": "",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_1_broadcast_over\"},{\"not\":{\"flag\":\"1_1_tv_muted\"}}]}",
-    "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_1_photo\"}]"
+    "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_1_photo\"}]",
+    "ConditionRow": "1_1__1_1_photo__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_1__1_1_suit",
@@ -87,7 +95,9 @@
     "Sound": "sfx.apt.suit.take",
     "Arms": "A_LeahArms_TakeSuit",
     "Condition": "{\"not\":{\"flag\":\"1_1_suit_taken\"}}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"1_1_suit_taken\",\"value\":true},{\"do\":\"flag\",\"key\":\"suit_on\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_1.suit\"}]"
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_1_suit_taken\",\"value\":true},{\"do\":\"flag\",\"key\":\"suit_on\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_1.suit\"}]",
+    "ConditionRow": "1_1__1_1_suit__Condition__0",
+    "ActionCount": 3
   },
   {
     "Name": "1_1__1_1_lock_upper",
@@ -105,7 +115,9 @@
     "Sound": "sfx.apt.lock.bolt",
     "Arms": "A_LeahArms_TurnLock",
     "Condition": "{\"not\":{\"flag\":\"1_1_locks_once\"}}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.lock\",\"payload\":{\"lock\":\"upper\"}}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.lock\",\"payload\":{\"lock\":\"upper\"}}]",
+    "ConditionRow": "1_1__1_1_lock_upper__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_1__1_1_lock_lower",
@@ -123,7 +135,9 @@
     "Sound": "sfx.apt.lock.knob",
     "Arms": "A_LeahArms_TurnLock",
     "Condition": "{\"not\":{\"flag\":\"1_1_locks_once\"}}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.lock\",\"payload\":{\"lock\":\"lower\"}}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.lock\",\"payload\":{\"lock\":\"lower\"}}]",
+    "ConditionRow": "1_1__1_1_lock_lower__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_1__1_1_chain",
@@ -141,7 +155,9 @@
     "Sound": "sfx.apt.lock.chain",
     "Arms": "A_LeahArms_PullChain",
     "Condition": "{\"not\":{\"flag\":\"1_1_locks_once\"}}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.lock\",\"payload\":{\"lock\":\"chain\"}}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.lock\",\"payload\":{\"lock\":\"chain\"}}]",
+    "ConditionRow": "1_1__1_1_chain__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_1__1_1_recheck_upper",
@@ -159,7 +175,9 @@
     "Sound": "",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_1_locks_once\"},{\"not\":{\"flag\":\"1_1_locks_done\"}}]}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.recheck\",\"payload\":{\"lock\":\"upper\"}}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.recheck\",\"payload\":{\"lock\":\"upper\"}}]",
+    "ConditionRow": "1_1__1_1_recheck_upper__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_1__1_1_recheck_lower",
@@ -177,7 +195,9 @@
     "Sound": "",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_1_locks_once\"},{\"not\":{\"flag\":\"1_1_locks_done\"}}]}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.recheck\",\"payload\":{\"lock\":\"lower\"}}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.recheck\",\"payload\":{\"lock\":\"lower\"}}]",
+    "ConditionRow": "1_1__1_1_recheck_lower__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_1__1_1_recheck_chain",
@@ -195,7 +215,9 @@
     "Sound": "",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_1_locks_once\"},{\"not\":{\"flag\":\"1_1_locks_done\"}}]}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.recheck\",\"payload\":{\"lock\":\"chain\"}}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.recheck\",\"payload\":{\"lock\":\"chain\"}}]",
+    "ConditionRow": "1_1__1_1_recheck_chain__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_1__1_1_door",
@@ -213,7 +235,9 @@
     "Sound": "",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_1_suit_taken\"},{\"flag\":\"1_1_locks_done\"},{\"flag\":\"1_1_tv_spoke\"}]}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.leave\"}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.leave\"}]",
+    "ConditionRow": "1_1__1_1_door__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_1b__1_1b_okoye_door",
@@ -231,7 +255,9 @@
     "Sound": "",
     "Arms": "",
     "Condition": "",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.enter_shop\"}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.enter_shop\"}]",
+    "ConditionRow": "",
+    "ActionCount": 1
   },
   {
     "Name": "1_2__1_2_screen",
@@ -249,7 +275,9 @@
     "Sound": "sfx.shop.set_down",
     "Arms": "A_LeahArms_TakeScreen",
     "Condition": "{\"all\":[{\"flag\":\"1_2_slid\"},{\"not\":{\"flag\":\"1_2_taken\"}}]}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"1_2_taken\",\"value\":true},{\"do\":\"objective\",\"id\":\"1_2_repair\"}]"
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_2_taken\",\"value\":true},{\"do\":\"objective\",\"id\":\"1_2_repair\"}]",
+    "ConditionRow": "1_2__1_2_screen__Condition__0",
+    "ActionCount": 2
   },
   {
     "Name": "1_2__1_2_bench",
@@ -267,7 +295,9 @@
     "Sound": "sfx.shop.set_down",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_2_taken\"},{\"not\":{\"flag\":\"1_2_repairing\"}}]}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"1_2_repairing\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_2.repair\"}]"
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_2_repairing\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_2.repair\"}]",
+    "ConditionRow": "1_2__1_2_bench__Condition__0",
+    "ActionCount": 2
   },
   {
     "Name": "1_2__1_2_bell",
@@ -285,7 +315,9 @@
     "Sound": "sfx.shop.counter_bell",
     "Arms": "",
     "Condition": "{\"not\":{\"flag\":\"1_2_repairing\"}}",
-    "Actions": "[]"
+    "Actions": "[]",
+    "ConditionRow": "1_2__1_2_bell__Condition__0",
+    "ActionCount": 0
   },
   {
     "Name": "1_2__1_2_back_door",
@@ -303,7 +335,9 @@
     "Sound": "sfx.door.locked",
     "Arms": "",
     "Condition": "{\"not\":{\"flag\":\"1_2_repairing\"}}",
-    "Actions": "[]"
+    "Actions": "[]",
+    "ConditionRow": "1_2__1_2_back_door__Condition__0",
+    "ActionCount": 0
   },
   {
     "Name": "1_4__1_4_june",
@@ -321,7 +355,9 @@
     "Sound": "",
     "Arms": "",
     "Condition": "{\"all\":[{\"not\":{\"flag\":\"1_4_june_hi\"}},{\"not\":{\"flag\":\"1_4_june_away\"}}]}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_june_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_june_star\"}]"
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_june_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_june_star\"}]",
+    "ConditionRow": "1_4__1_4_june__Condition__0",
+    "ActionCount": 2
   },
   {
     "Name": "1_4__1_4_milo",
@@ -339,7 +375,9 @@
     "Sound": "",
     "Arms": "",
     "Condition": "{\"not\":{\"flag\":\"1_4_milo_hi\"}}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_milo_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_milo_straps\"}]"
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_milo_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_milo_straps\"}]",
+    "ConditionRow": "1_4__1_4_milo__Condition__0",
+    "ActionCount": 2
   },
   {
     "Name": "1_4__1_4_june_ack",
@@ -357,7 +395,9 @@
     "Sound": "ui.interact",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_june_hi\"},{\"not\":{\"flag\":\"1_4_june_away\"}}]}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.ack\",\"payload\":{\"who\":\"june\"}}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.ack\",\"payload\":{\"who\":\"june\"}}]",
+    "ConditionRow": "1_4__1_4_june_ack__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_4__1_4_milo_ack",
@@ -375,7 +415,9 @@
     "Sound": "ui.interact",
     "Arms": "",
     "Condition": "{\"flag\":\"1_4_milo_hi\"}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.ack\",\"payload\":{\"who\":\"milo\"}}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.ack\",\"payload\":{\"who\":\"milo\"}}]",
+    "ConditionRow": "1_4__1_4_milo_ack__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_4__1_4_dana_ack",
@@ -393,7 +435,9 @@
     "Sound": "ui.interact",
     "Arms": "",
     "Condition": "",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.ack\",\"payload\":{\"who\":\"dana\"}}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.ack\",\"payload\":{\"who\":\"dana\"}}]",
+    "ConditionRow": "",
+    "ActionCount": 1
   },
   {
     "Name": "1_4__1_4_peter_ack",
@@ -411,7 +455,9 @@
     "Sound": "ui.interact",
     "Arms": "",
     "Condition": "{\"all\":[{\"not\":{\"flag\":\"1_4_squash_held\"}},{\"not\":{\"flag\":\"1_4_squash_set\"}}]}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.ack\",\"payload\":{\"who\":\"peter\"}}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.ack\",\"payload\":{\"who\":\"peter\"}}]",
+    "ConditionRow": "1_4__1_4_peter_ack__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_4__1_4_star_a",
@@ -429,7 +475,9 @@
     "Sound": "",
     "Arms": "",
     "Condition": "{\"flag\":\"1_4_game\",\"equals\":2}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.star_found\"}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.star_found\"}]",
+    "ConditionRow": "1_4__1_4_star_a__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_4__1_4_star_b",
@@ -447,7 +495,9 @@
     "Sound": "",
     "Arms": "",
     "Condition": "{\"flag\":\"1_4_game\",\"equals\":4}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.star_found\"}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.star_found\"}]",
+    "ConditionRow": "1_4__1_4_star_b__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_4__1_4_plates",
@@ -465,7 +515,9 @@
     "Sound": "sfx.1_4.plates",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_game\",\"equals\":5},{\"not\":{\"flag\":\"1_4_plates_held\"}},{\"not\":{\"flag\":\"1_4_plates_set\"}}]}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_plates_held\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_4.carry\"}]"
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_plates_held\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_4.carry\"}]",
+    "ConditionRow": "1_4__1_4_plates__Condition__0",
+    "ActionCount": 2
   },
   {
     "Name": "1_4__1_4_table_plates",
@@ -483,7 +535,9 @@
     "Sound": "sfx.1_4.plates",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_plates_held\"},{\"not\":{\"flag\":\"1_4_plates_set\"}}]}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_plates_set\",\"value\":true},{\"do\":\"flag\",\"key\":\"1_4_plates_held\",\"value\":false},{\"do\":\"emit\",\"event\":\"1_4.carry\"}]"
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_plates_set\",\"value\":true},{\"do\":\"flag\",\"key\":\"1_4_plates_held\",\"value\":false},{\"do\":\"emit\",\"event\":\"1_4.carry\"}]",
+    "ConditionRow": "1_4__1_4_table_plates__Condition__0",
+    "ActionCount": 3
   },
   {
     "Name": "1_4__1_4_badge",
@@ -501,7 +555,9 @@
     "Sound": "",
     "Arms": "",
     "Condition": "{\"all\":[{\"not\":{\"flag\":\"1_4_badge_seen\"}},{\"not\":{\"flag\":\"1_4_plates_set\"}}]}",
-    "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_4_badge\"}]"
+    "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_4_badge\"}]",
+    "ConditionRow": "1_4__1_4_badge__Condition__0",
+    "ActionCount": 1
   },
   {
     "Name": "1_4__1_4_fridge",
@@ -519,7 +575,9 @@
     "Sound": "sfx.1_4.fridge",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_plates_set\"},{\"not\":{\"flag\":\"1_4_squash_held\"}},{\"not\":{\"flag\":\"1_4_squash_set\"}},{\"not\":{\"flag\":\"1_4_badge_seen\"}}]}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":true},{\"do\":\"cutscene\",\"id\":\"1_4_fridge\"}]"
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":true},{\"do\":\"cutscene\",\"id\":\"1_4_fridge\"}]",
+    "ConditionRow": "1_4__1_4_fridge__Condition__0",
+    "ActionCount": 2
   },
   {
     "Name": "1_4__1_4_fridge_seen",
@@ -537,7 +595,9 @@
     "Sound": "sfx.1_4.fridge",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_plates_set\"},{\"not\":{\"flag\":\"1_4_squash_held\"}},{\"not\":{\"flag\":\"1_4_squash_set\"}},{\"flag\":\"1_4_badge_seen\"}]}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_4.fridge_look\"},{\"do\":\"objective\",\"id\":\"1_4_set_squash\"}]"
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_4.fridge_look\"},{\"do\":\"objective\",\"id\":\"1_4_set_squash\"}]",
+    "ConditionRow": "1_4__1_4_fridge_seen__Condition__0",
+    "ActionCount": 3
   },
   {
     "Name": "1_4__1_4_table_squash",
@@ -555,7 +615,9 @@
     "Sound": "sfx.1_4.squash",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_squash_held\"},{\"not\":{\"flag\":\"1_4_squash_set\"}}]}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_set\",\"value\":true},{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":false},{\"do\":\"emit\",\"event\":\"1_4.carry\"}]"
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_set\",\"value\":true},{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":false},{\"do\":\"emit\",\"event\":\"1_4.carry\"}]",
+    "ConditionRow": "1_4__1_4_table_squash__Condition__0",
+    "ActionCount": 3
   },
   {
     "Name": "1_4__1_4_back_door",
@@ -573,6 +635,8 @@
     "Sound": "sfx.1_4.door",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_squash_set\"},{\"not\":{\"flag\":\"1_4_leaving\"}}]}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.back_step\"}]"
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.back_step\"}]",
+    "ConditionRow": "1_4__1_4_back_door__Condition__0",
+    "ActionCount": 1
   }
 ]

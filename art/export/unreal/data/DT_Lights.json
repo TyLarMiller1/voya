@@ -8,6 +8,9 @@
     "Type": "spot",
     "Color": "#ffa04a",
     "Intensity": 55,
+    "IntensityUE": 79.3485,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 250,
     "Location": {
       "X": 45,
       "Y": 30,
@@ -47,6 +50,9 @@
     "Type": "point",
     "Color": "#5c93a6",
     "Intensity": 28,
+    "IntensityUE": 46.2152,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 350,
     "Location": {
       "X": -330,
       "Y": -380,
@@ -86,6 +92,9 @@
     "Type": "point",
     "Color": "#bfe3d2",
     "Intensity": 9,
+    "IntensityUE": 16.0545,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 425,
     "Location": {
       "X": 750,
       "Y": 0,
@@ -125,6 +134,9 @@
     "Type": "point",
     "Color": "#ff2a1a",
     "Intensity": 4,
+    "IntensityUE": 4.23,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 115,
     "Location": {
       "X": 1782,
       "Y": 0,
@@ -164,6 +176,9 @@
     "Type": "point",
     "Color": "#ff9a4c",
     "Intensity": 1.4,
+    "IntensityUE": 1.5307,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 125,
     "Location": {
       "X": -38,
       "Y": -172,
@@ -203,6 +218,9 @@
     "Type": "point",
     "Color": "#a4c6e4",
     "Intensity": 1.2,
+    "IntensityUE": 1.4113,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 150,
     "Location": {
       "X": -160,
       "Y": -230,
@@ -242,6 +260,9 @@
     "Type": "point",
     "Color": "#ff9a4c",
     "Intensity": 1.7,
+    "IntensityUE": 1.8286,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 120,
     "Location": {
       "X": -60,
       "Y": -8,
@@ -281,6 +302,9 @@
     "Type": "point",
     "Color": "#a8c8e4",
     "Intensity": 0.55,
+    "IntensityUE": 0.6468,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 150,
     "Location": {
       "X": -11,
       "Y": -3,
@@ -320,6 +344,9 @@
     "Type": "point",
     "Color": "#c0c8cc",
     "Intensity": 1.9,
+    "IntensityUE": 2.8477,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 275,
     "Location": {
       "X": 660,
       "Y": -135,
@@ -359,6 +386,9 @@
     "Type": "spot",
     "Color": "#9fb0c4",
     "Intensity": 7.5,
+    "IntensityUE": 16.8472,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 275,
     "Location": {
       "X": -285,
       "Y": 55,
@@ -398,6 +428,9 @@
     "Type": "point",
     "Color": "#b8c0c6",
     "Intensity": 1.3,
+    "IntensityUE": 1.5689,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 160,
     "Location": {
       "X": 225,
       "Y": -95,
@@ -437,6 +470,9 @@
     "Type": "point",
     "Color": "#a8c8e4",
     "Intensity": 0.75,
+    "IntensityUE": 0.833,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 130,
     "Location": {
       "X": 0,
       "Y": 0,
@@ -476,6 +512,9 @@
     "Type": "hemisphere",
     "Color": "#aab3b6",
     "Intensity": 1.25,
+    "IntensityUE": 1.25,
+    "IntensityUnits": "Lux",
+    "CalibrationDistanceCm": 0,
     "Location": {
       "X": 0,
       "Y": 0,
@@ -515,6 +554,9 @@
     "Type": "directional",
     "Color": "#c8cdcc",
     "Intensity": 0.7,
+    "IntensityUE": 0.7,
+    "IntensityUnits": "Lux",
+    "CalibrationDistanceCm": 0,
     "Location": {
       "X": -1400,
       "Y": -1200,
@@ -554,6 +596,9 @@
     "Type": "point",
     "Color": "#ffb06a",
     "Intensity": 2.2,
+    "IntensityUE": 3.6312,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 350,
     "Location": {
       "X": 5290,
       "Y": 3100,
@@ -593,6 +638,9 @@
     "Type": "point",
     "Color": "#ffb872",
     "Intensity": 1.6,
+    "IntensityUE": 2.1528,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 210,
     "Location": {
       "X": 5325,
       "Y": 3060,
@@ -632,6 +680,9 @@
     "Type": "spot",
     "Color": "#c4ccd0",
     "Intensity": 44,
+    "IntensityUE": 93.0289,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 650,
     "Location": {
       "X": -490,
       "Y": -90,
@@ -671,6 +722,9 @@
     "Type": "point",
     "Color": "#d8e0d0",
     "Intensity": 5,
+    "IntensityUE": 8.0117,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 325,
     "Location": {
       "X": -15,
       "Y": -100,
@@ -710,6 +764,9 @@
     "Type": "point",
     "Color": "#ffb468",
     "Intensity": 1.8,
+    "IntensityUE": 1.8699,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 110,
     "Location": {
       "X": 265.016,
       "Y": -206.844,
@@ -749,6 +806,9 @@
     "Type": "point",
     "Color": "#ff9a40",
     "Intensity": 30,
+    "IntensityUE": 59.3289,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 550,
     "Location": {
       "X": -1230,
       "Y": -800,
@@ -788,6 +848,9 @@
     "Type": "point",
     "Color": "#a2acb2",
     "Intensity": 40,
+    "IntensityUE": 91.8959,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 800,
     "Location": {
       "X": 950,
       "Y": 80,
@@ -827,6 +890,9 @@
     "Type": "point",
     "Color": "#ffb06a",
     "Intensity": 4.5,
+    "IntensityUE": 4.9979,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 130,
     "Location": {
       "X": 318,
       "Y": 30,
@@ -866,6 +932,9 @@
     "Type": "point",
     "Color": "#7c868c",
     "Intensity": 6,
+    "IntensityUE": 8.299,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 225,
     "Location": {
       "X": 560,
       "Y": 40,
@@ -905,6 +974,9 @@
     "Type": "point",
     "Color": "#b8c0c4",
     "Intensity": 2.1,
+    "IntensityUE": 2.5344,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 160,
     "Location": {
       "X": 0,
       "Y": 0,
@@ -944,6 +1016,9 @@
     "Type": "point",
     "Color": "#ffb878",
     "Intensity": 2.8,
+    "IntensityUE": 2.3927,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 67.5,
     "Location": {
       "X": 350,
       "Y": 42,
@@ -983,6 +1058,9 @@
     "Type": "point",
     "Color": "#ffb46e",
     "Intensity": 3.2,
+    "IntensityUE": 2.8522,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 75,
     "Location": {
       "X": 102,
       "Y": 262,
@@ -1022,6 +1100,9 @@
     "Type": "hemisphere",
     "Color": "#6a7c8c",
     "Intensity": 0.7,
+    "IntensityUE": 0.7,
+    "IntensityUnits": "Lux",
+    "CalibrationDistanceCm": 0,
     "Location": {
       "X": 0,
       "Y": 0,
@@ -1061,6 +1142,9 @@
     "Type": "point",
     "Color": "#ffb06a",
     "Intensity": 3.4,
+    "IntensityUE": 5.7689,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 375,
     "Location": {
       "X": 5290,
       "Y": 3100,
@@ -1100,6 +1184,9 @@
     "Type": "point",
     "Color": "#ffa24a",
     "Intensity": 5.5,
+    "IntensityUE": 11.2622,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 600,
     "Location": {
       "X": 4895,
       "Y": 2760,
@@ -1139,6 +1226,9 @@
     "Type": "spot",
     "Color": "#c4c6c0",
     "Intensity": 70,
+    "IntensityUE": 127.7565,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 450,
     "Location": {
       "X": 419,
       "Y": -70.5,
@@ -1178,6 +1268,9 @@
     "Type": "point",
     "Color": "#7aa4ec",
     "Intensity": 2.4,
+    "IntensityUE": 2.8964,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 160,
     "Location": {
       "X": 10,
       "Y": -225,
@@ -1217,6 +1310,9 @@
     "Type": "spot",
     "Color": "#ffb36a",
     "Intensity": 3.2,
+    "IntensityUE": 3.5541,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 130,
     "Location": {
       "X": 215.733,
       "Y": -238.333,
@@ -1256,6 +1352,9 @@
     "Type": "point",
     "Color": "#ffb46c",
     "Intensity": 3.2,
+    "IntensityUE": 3.7635,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 150,
     "Location": {
       "X": 105,
       "Y": 255,
@@ -1295,6 +1394,9 @@
     "Type": "point",
     "Color": "#3a5664",
     "Intensity": 17,
+    "IntensityUE": 35.943,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 650,
     "Location": {
       "X": 700,
       "Y": -30,
@@ -1334,6 +1436,9 @@
     "Type": "point",
     "Color": "#7aa8e8",
     "Intensity": 4.5,
+    "IntensityUE": 5.5641,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 170,
     "Location": {
       "X": 10,
       "Y": -225,
@@ -1373,6 +1478,9 @@
     "Type": "spot",
     "Color": "#ffb36a",
     "Intensity": 5,
+    "IntensityUE": 5.5533,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 130,
     "Location": {
       "X": 215.733,
       "Y": -238.333,
@@ -1412,6 +1520,9 @@
     "Type": "point",
     "Color": "#ffd29a",
     "Intensity": 1.6,
+    "IntensityUE": 1.6622,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 110,
     "Location": {
       "X": 105,
       "Y": 255,
@@ -1451,6 +1562,9 @@
     "Type": "point",
     "Color": "#a6b2ba",
     "Intensity": 9,
+    "IntensityUE": 14.421,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 325,
     "Location": {
       "X": 40,
       "Y": -310,
@@ -1490,6 +1604,9 @@
     "Type": "point",
     "Color": "#ffb072",
     "Intensity": 8,
+    "IntensityUE": 11.163,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 230,
     "Location": {
       "X": -35,
       "Y": 155,
@@ -1529,6 +1646,9 @@
     "Type": "point",
     "Color": "#ffc488",
     "Intensity": 6,
+    "IntensityUE": 7.917,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 200,
     "Location": {
       "X": 175,
       "Y": 290,
@@ -1568,6 +1688,9 @@
     "Type": "point",
     "Color": "#ff9a54",
     "Intensity": 5,
+    "IntensityUE": 6.3253,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 180,
     "Location": {
       "X": -78,
       "Y": -330,

@@ -63,7 +63,8 @@ Action and event names are shared between tables: a flag is set with `"do": "fla
 trigger/interactable/phone actions and in cutscene events (one enum in Unreal).
 Create one row struct per table with these fields (types: `FString`, `int32`, `float`,
 `bool`, `FVector`, `FRotator`, `TArray<FString>`; JSON-in-a-string fields hold
-conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Location`/`Yaw`):
+conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Location`/`Yaw`; the same
+conditions and actions are also typed rows in `DT_Conditions` / `DT_Actions`, which Unreal should read):
 
 | Table | Row name | Fields |
 | --- | --- | --- |
@@ -79,14 +80,16 @@ conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Locatio
 | `DT_SceneTuning` | `<scene>__<key>` (`1_4__countSeconds`) | Scene, Key (camelCase, stable), Value (in Unreal units: a `m` value x 100 = cm, `mps` x 100 = cm/s, everything else as authored), Unit (`cm`, `cm/s`, `s`, `dB`, `deg`, `Hz`, `ratio`, `count`; '' = a bare number), Note (the designer's note: what the number does): a scene's gameplay design numbers (scenes.json `tuning`), one row per key that is in the data. The table fills as the scenes move their constants into data (round 6 moved the built scenes' timings, distances, patience and levels; see the Scene tuning row below for how they are read and what stays in code). A key a scene reads that has no row yet is still the TypeScript fallback in that scene file and warns once in the browser console (`has no tuning "<key>"`): an empty or short table is visible, never silent |
 | `DT_SetPlacements` | `<set>_<name>` for a named row (`okoye_shop_scope`), else `<set>_<index, 3 digits>` | Set, SetFrame (whose frame the positions are in), Index, Asset, Mesh (`SM_` name from the asset's file), Location (pivot, UE axes, cm), Rotation (yaw only: `90 - rotY`, the mesh rests facing UE +Y), Scale (the mesh's own axes: X = x, Y = z, Z = y), Collide, Soft (blocks but is never stood on), Surface (footstep material override), EmitSlot (which emissive material instance the `emit_` parts take; '' = none), HasWater / WaterExtent (a puddle's film-thin `water` volume, half size cm, in the actor's local frame: X = the authored first value, Y = the second), HasMirror / MirrorZCm, Variant (`day` / `night`: placed only in that version of the set; '' = always), RowName, Tag (a group: `street_east`, `far_alleys`...), CullCellCm / Cell (`<ix>_<iz>`: the culling cell of the pivot, three.js frame floor(x / cell), floor(z / cell); main_street only): every static prop of every set (src/data/sets.json) |
 | `DT_LightZones` | `<scene>__<index>` | Scene, Index, Location (centre, the authored height: usually the floor), RadiusCm: the lit areas StealthSystem reads (Leah in one can be seen) |
-| `DT_Lights` | `<owner>__<id>`, `<owner>__<id>__<variant>` for a light of one variant (`apartment__lamp__night`) | OwnerKind (`scene` / `set`), Owner, Id, Variant (a set's time of day; '' = always), Type (`point` / `spot` / `directional` / `hemisphere`), Color, Intensity (the three.js value at rest: calibrate once against the demo), Location, AttenuationRadiusCm (three.js `distance`; 0 = unlimited), Decay (1.6 when absent), HasTarget / TargetLocation / Rotation (a spot's or a directional light's aim as a rotator), OuterConeAngle / InnerConeAngle (degrees; inner = outer x (1 - penumbra)), GroundColor (a hemisphere's), Socket (`<set row or asset>:<Socket>`: the light stands at that socket of the placed prop plus Offset; Location is the authored fallback), Offset, Flicker (what animates it in code: `candle`, `tv`, `beats`...: a curve or Blueprint in Unreal), Note: every real light (scenes.json / sets.json `lights`) |
+| `DT_Lights` | `<owner>__<id>`, `<owner>__<id>__<variant>` for a light of one variant (`apartment__lamp__night`) | OwnerKind (`scene` / `set`), Owner, Id, Variant (a set's time of day; '' = always), Type (`point` / `spot` / `directional` / `hemisphere`), Color, Intensity (the three.js value at rest), IntensityUE / IntensityUnits / CalibrationDistanceCm (the Unreal intensity: candela for point and spot, matched to the demo's falloff at that distance; lux for directional and hemisphere: see Light calibration), Location, AttenuationRadiusCm (three.js `distance`; 0 = unlimited), Decay (1.6 when absent), HasTarget / TargetLocation / Rotation (a spot's or a directional light's aim as a rotator), OuterConeAngle / InnerConeAngle (degrees; inner = outer x (1 - penumbra)), GroundColor (a hemisphere's), Socket (`<set row or asset>:<Socket>`: the light stands at that socket of the placed prop plus Offset; Location is the authored fallback), Offset, Flicker (what animates it in code: `candle`, `tv`, `beats`...: a curve or Blueprint in Unreal), Note: every real light (scenes.json / sets.json `lights`) |
 | `DT_BakeEmitters` | `<owner>__<variant>__<id or index>` | OwnerKind, Owner, Variant (`default` for one look), Id, Location, RadiusCm, Color (linear RGB, a fraction of the albedo), Wrap (0..1), HasDirection / Direction (lit only in front of it), Falloff (the exponent of `(1 - d / radius)`, 2 when absent), Note: the fake light baked into the props' vertices (`bake`); in Unreal static lights that only feed the lightmap / a vertex-colour bake |
 | `DT_SoundEmitters` | `<scene>__<id>` | Scene, Id, Sound (asset id), Location, Volume (1 when absent; some beds take their level from the scene's mix in code: the note says so), RefDistanceCm, Loop, Note: positioned sounds (scenes.json `sounds`): Ambient Sound actors / one-shot cues at a point |
 | `DT_Sounds` | asset id (`sfx.phone.ring`: the id every other table names a sound by) | Src (the web file, '' = placeholder), Wave (`SW_` asset; a real file keeps its file name: voice lines are named after their line id), Cue (`S_` Sound Cue / MetaSound), Bus, SoundClass (`SC_Music` / `SC_Voice` / `SC_SFX` from the bus), Loop, HasVary / VaryPitch (per-play rate +-fraction) / VaryGainDb (+-dB): a Modulator in the cue (AudioSystem `varyPlay`; loops never vary), CaptionId (the `DT_Captions` row shown while it plays, '' = none), PlaceholderKind / PlaceholderSynth / PlaceholderParams (the procedural stand-in, JSON), LufsM / LufsS / PeakDb (the rendered placeholder's levels from `art/audio/placeholders/list.json`, 0 = not rendered): level the recording that replaces it to them. Every assets.json audio key has a column (`SOUND_COLUMNS`, guarded by `npm test`) |
 | `DT_Glows` | `<owner>__<id>[__<variant>]__<quad>` | OwnerKind, Owner, Id, Variant, Quad, Color, Opacity, Falloff (`radial` / `flat` / `streak` / `halo` / `capsule`, the glow texture), Location (quad centre), SizeCm (width, height), Normal / Up (the quad's face and top, UE axes: a decal's forward is -Normal), Brightness, Note: additive light decals (`glows`: pools on floors, light in the glass) |
 | `DT_Candles` | `<set>__<id>` | Set, Id, Location (the stub's base), HeightCm (SM_CandleStub is 10 cm, scaled in Z to it), HasPool / PoolSizeCm / PoolLocation (the warm pool a lit one lays), Note: a BP_Candle each (P.1 lights them all, P.2 finds them burnt out) |
-| `DT_Triggers` | `<scene>__<trigger>` | Scene, Id, Shape (`box`/`timer`), Location, BoxExtent, After, Once, Condition, Actions, OnExit |
-| `DT_Interactables` | `<scene>__<id>` | Scene, Id, Location, RadiusCm, Prompt, Examine, Sound (the use sound, an asset id; empty = none), Condition, Actions |
+| `DT_Triggers` | `<scene>__<trigger>` | Scene, Id, Shape (`box`/`timer`), Location, BoxExtent, After, Once, Condition, Actions, OnExit (JSON, for reading), ConditionRow (the root `DT_Conditions` row, '' = always), ActionCount, OnExitCount (rows `<Name>__Actions__<i>` / `<Name>__OnExit__<i>` in `DT_Actions`) |
+| `DT_Interactables` | `<scene>__<id>` | Scene, Id, Location, RadiusCm, Prompt, Examine, Sound (the use sound, an asset id; empty = none), Condition, Actions (JSON, for reading), ConditionRow, ActionCount (rows `<Name>__Actions__<i>`) |
+| `DT_Actions` | `<owner row>__<list>__<index>` (`1_1__1_1_suit__Actions__0`) | OwnerTable (`DT_Triggers` / `DT_Interactables` / `DT_DialogueSequences`), Owner (its row), List (`Actions`, `OnExit`, `OnAnswer`, `OnMissed`, `OnEnd`, `SequenceOnEnd`), Index (run order), Do (`flag` `objective` `dialogue` `cutscene` `sound` `emit` `scene` `checkpoint` `scare`), Id (objective / cutscene / scene / checkpoint / scare id), Flag, ValueIsNumber / BoolValue / NumberValue (a flag's value), Event (an emit's), Sequence, Asset, Spawn, FadeOut / FadeIn (-1 = the scenes' defaults), PayloadJson (a free-form emit or scare payload, the one JSON cell; positions converted): every action list typed, one row per action, so the runner is a switch on Do with no JSON parsing (`ACTION_COLUMNS` guards every key) |
+| `DT_Conditions` | `<owner row>__<field>__<node>` (`1_1__1_1_suit__Condition__0` = the root) | OwnerTable (`DT_Triggers` / `DT_Interactables` / `DT_Dialogue`), Owner, Field (`Condition`), Index (depth-first), Parent (-1 = root), Op (`flag` / `not` / `all` / `any`), Flag, HasEquals, EqualsIsNumber, EqualsBool, EqualsNumber (a `flag` node without `equals` tests the flag is set): a condition tree flattened; evaluate a node by its Op over its children (rows whose Parent is its Index) (`CONDITION_COLUMNS` guards every key) |
 | `DT_TextMessages` | text id (`1_2_text_peter`) | Scene, From (speaker id), FromName, Text: a text message on the phone widget (quoted word for word from the scene's stage direction in `script.md`) |
 | `DT_Tuning` | puzzle id (`1_2_adeyemi`) | Scene, Tolerance, Window, Hold, Decay (seconds and frequency units as authored), Dial* (min/max frequency, mouse/wheel/keys/stick/triggers rates, detent), Layers (array of `{ Frequency, Phase, Amplitude, Noise, Start }`, in order): the tuning minigame's rules are in `src/minigames/tuning/tuningLogic.ts` |
 | `DT_TuningShots` | `<puzzle>_<shot>` (`1_2_adeyemi_okoye`) | Puzzle, Shot, Camera (a camera key: Location, Rotation, LookAt, FovH, FovV, converted): the named bench shots of tuning.json `bench.shots` |
@@ -355,6 +358,31 @@ Marks, paths and beats are per scene in scenes.json:
   the stairwell, the creaks and the scream; 1.1's street; 1.2's hum, street and door; 1.4's beds),
   played with `BaseScene.playSound(name, opts)` / `soundAt(name)`. `DT_SoundEmitters`. Where the
   level is the scene's mix in code (1.2's `OKOYE_MIX`, 1.4's `BED`), the row's note says so.
+
+## Light calibration (DT_Lights IntensityUE)
+
+The demo's lights are physical in three.js (r187): a white Lambert surface facing a point or spot
+light at d metres gets illuminance E = I * d^-decay lux and shows luminance E / pi cd/m2, drawn
+1:1 (no exposure, no tone mapping; PS1 strength and the brightness setting at their defaults).
+UE5's point and spot lights fall off with the inverse square, windowed by Attenuation Radius with
+the same (1 - (d/r)^4)^2 window as three's `distance`, so one candela value matches the demo
+exactly at one distance d_ref (`lightIntensityUE` in tools/export-unreal/convert.mjs):
+
+    IntensityUE (cd) = Intensity * d_ref ^ (2 - Decay)
+    d_ref = AttenuationRadius / 2 (where the light does its work), or 2 m (LIGHT_REF_DISTANCE_M) without one
+
+Nearer than d_ref the UE light is brighter than the demo's, farther dimmer (decay 1.6: +18 % at
+d_ref / 1.5, -15 % at 1.5 d_ref); a decay-2 light maps exactly everywhere. Set the light's
+Intensity Units to Candelas, Attenuation Radius to AttenuationRadiusCm, Use Inverse Squared
+Falloff on. Directional: Intensity is illuminance in lux as it is. Hemisphere (and a scene's
+ambient, DT_Scenes AmbientIntensity): the sky's illuminance in lux, a Sky Light with a uniform
+cubemap of radiance E / pi (the ground colour as the lower hemisphere).
+The other half of the match is exposure: a post-process volume with Manual exposure at
+EV100 = -0.263 (UE_EXPOSURE_EV100 = log2(1 / 1.2): UE scales luminance by 1 / (1.2 * 2^EV100), so
+1 cd/m2 is 1.0 in the scene colour, as in the demo), Apply Physical Camera Exposure off, Lumen off
+(the demo has no bounce light: its fill is DT_BakeEmitters, baked into the lightmap or vertex
+colour). `tests/exportUnreal.test.ts` checks every point and spot row gives the demo's
+illuminance at its CalibrationDistanceCm.
 
 ## Lighting as data
 

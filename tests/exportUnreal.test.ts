@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAPSULE_HALF_HEIGHT_CM, CAPSULE_RADIUS_CM, CUTSCENE_EVENT_COLUMNS, SCENE_COLUMNS, TITLE_VIEW_DEFAULT_FOV, FADE_SCENE_DEFAULT, FOV_KEEP, convertAll, cutsceneTables, lookRotation, toCSV, toUEExtent, toUELocation, toUEYaw, toUEMeshYaw, toUEFacingYaw, MESH_REST_YAW, vfovToHfov, convertPayload, setTables, SET_COLUMNS, type Vec3 } from '../tools/export-unreal/convert.mjs';
+import { LIGHT_REF_DISTANCE_M, UE_EXPOSURE_EV100, lightIntensityUE, ACTION_COLUMNS, CONDITION_COLUMNS, ACTION_FADE_DEFAULT, actionTables, CAPSULE_HALF_HEIGHT_CM, CAPSULE_RADIUS_CM, CUTSCENE_EVENT_COLUMNS, SCENE_COLUMNS, TITLE_VIEW_DEFAULT_FOV, FADE_SCENE_DEFAULT, FOV_KEEP, convertAll, cutsceneTables, lookRotation, toCSV, toUEExtent, toUELocation, toUEYaw, toUEMeshYaw, toUEFacingYaw, MESH_REST_YAW, vfovToHfov, convertPayload, setTables, SET_COLUMNS, type Vec3 } from '../tools/export-unreal/convert.mjs';
 import dialogue from '../src/data/dialogue.json';
 import subtitles from '../src/data/subtitles.json';
 import objectives from '../src/data/objectives.json';
@@ -534,5 +534,149 @@ describe('DT_Sounds (ENG r4 #6: audio asset metadata reaches Unreal)', () => {
         expect(Object.keys(rows[0])).toContain(col);
       }
     }
+  });
+});
+
+describe('export-unreal typed actions and conditions (DT_Actions, DT_Conditions)', () => {
+  const all = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning, sets, assets, audioLevels });
+
+  /** Every action list and condition in src/data, the way actionTables walks them. */
+  function walk() {
+    const acts: Record<string, unknown>[] = [];
+    const conds: Record<string, unknown>[] = [];
+    const cond = (c: unknown): void => {
+      if (!c || typeof c !== 'object') return;
+      conds.push(c as Record<string, unknown>);
+      const o = c as Record<string, unknown>;
+      if (o.not) cond(o.not);
+      for (const k of ['all', 'any']) if (Array.isArray(o[k])) (o[k] as unknown[]).forEach(cond);
+    };
+    for (const s of Object.values(scenes.scenes) as Record<string, unknown>[]) {
+      for (const tr of (s.triggers ?? []) as Record<string, unknown>[]) {
+        cond(tr.if);
+        acts.push(...((tr.actions ?? []) as Record<string, unknown>[]));
+        if (tr.shape === 'box') acts.push(...((tr.onExit ?? []) as Record<string, unknown>[]));
+      }
+      for (const it of (s.interactables ?? []) as Record<string, unknown>[]) {
+        cond(it.if);
+        acts.push(...((it.actions ?? []) as Record<string, unknown>[]));
+      }
+    }
+    for (const seq of Object.values(dialogue.sequences) as Record<string, unknown>[]) {
+      const pc = (seq.phoneCall ?? {}) as Record<string, unknown>;
+      for (const k of ['onAnswer', 'onMissed', 'onEnd']) acts.push(...((pc[k] ?? []) as Record<string, unknown>[]));
+      acts.push(...((seq.onEnd ?? []) as Record<string, unknown>[]));
+      for (const l of seq.lines as Record<string, unknown>[]) cond(l.if);
+    }
+    return { acts, conds };
+  }
+
+  it('ACTION_COLUMNS / CONDITION_COLUMNS cover every action and condition key in src/data, and every column they name exists', () => {
+    const { acts, conds } = walk();
+    expect(acts.length).toBe(all.DT_Actions.length);
+    const aCols = new Set(Object.keys(all.DT_Actions[0]));
+    for (const a of acts)
+      for (const k of Object.keys(a)) {
+        expect(ACTION_COLUMNS[k], `action key "${k}" has no DT_Actions column (add it to ACTION_COLUMNS and actionRow)`).toBeDefined();
+        for (const col of ACTION_COLUMNS[k].split(' / ')) expect(aCols.has(col.replace('DT_Actions.', '')), col).toBe(true);
+      }
+    expect(conds.length).toBe(all.DT_Conditions.length);
+    const cCols = new Set(Object.keys(all.DT_Conditions[0]));
+    for (const c of conds)
+      for (const k of Object.keys(c)) {
+        expect(CONDITION_COLUMNS[k], `condition key "${k}" has no DT_Conditions column`).toBeDefined();
+        for (const col of CONDITION_COLUMNS[k].split(' / ')) expect(cCols.has(col.replace('DT_Conditions.', '')), col).toBe(true);
+      }
+  });
+
+  it('row names are unique and every owner reference resolves', () => {
+    for (const name of ['DT_Actions', 'DT_Conditions']) {
+      const names = all[name].map((r) => r.Name);
+      expect(new Set(names).size, name).toBe(names.length);
+    }
+    const conditionNames = new Set(all.DT_Conditions.map((r) => r.Name));
+    for (const table of ['DT_Triggers', 'DT_Interactables']) {
+      const owners = new Set(all[table].map((r) => r.Name));
+      for (const r of all[table]) {
+        if (r.ConditionRow) expect(conditionNames.has(r.ConditionRow as string), `${r.Name} ConditionRow`).toBe(true);
+        const n = all.DT_Actions.filter((a) => a.Owner === r.Name && a.List === 'Actions').length;
+        expect(n, `${r.Name} ActionCount`).toBe(r.ActionCount);
+      }
+      for (const a of all.DT_Actions.filter((x) => x.OwnerTable === table)) expect(owners.has(a.Owner as string), `${a.Name} owner`).toBe(true);
+    }
+    const seqs = new Set(all.DT_DialogueSequences.map((r) => r.Name));
+    for (const a of all.DT_Actions.filter((x) => x.OwnerTable === 'DT_DialogueSequences')) expect(seqs.has(a.Owner as string)).toBe(true);
+  });
+
+  it('types each action and flattens nested conditions depth-first with Parent links', () => {
+    const data = {
+      scenes: {
+        scenes: {
+          s: {
+            triggers: [
+              {
+                id: 'door',
+                shape: 'box',
+                pos: [0, 0, 0],
+                size: [1, 1, 1],
+                if: { all: [{ flag: 'a' }, { not: { flag: 'n', equals: 3 } }] },
+                actions: [
+                  { do: 'flag', key: 'k', value: 2 },
+                  { do: 'flag', key: 'b', value: false },
+                  { do: 'emit', event: 'go', payload: { pos: [0, 0, -1], reach: 2 } },
+                  { do: 'scene', id: 'next', spawn: 'door', fadeOut: 0 },
+                ],
+                onExit: [{ do: 'sound', asset: 'sfx.x' }],
+              },
+            ],
+          },
+        },
+      },
+      dialogue: { sequences: { q: { lines: [{ id: 'q_010_x', if: { flag: 'z', equals: true } }], onEnd: [{ do: 'objective', id: 'o' }] } } },
+    };
+    const { DT_Actions: A, DT_Conditions: C } = actionTables(data.scenes, data.dialogue);
+    expect(A.map((r) => r.Name)).toEqual(['s__door__Actions__0', 's__door__Actions__1', 's__door__Actions__2', 's__door__Actions__3', 's__door__OnExit__0', 'q__SequenceOnEnd__0']);
+    expect(A[0]).toMatchObject({ Do: 'flag', Flag: 'k', ValueIsNumber: true, NumberValue: 2, BoolValue: false });
+    expect(A[1]).toMatchObject({ Flag: 'b', ValueIsNumber: false, BoolValue: false });
+    expect(JSON.parse(A[2].PayloadJson as string)).toEqual({ Location: { X: 100, Y: 0, Z: 0 }, reach: 2 });
+    expect(A[3]).toMatchObject({ Do: 'scene', Id: 'next', Spawn: 'door', FadeOut: 0, FadeIn: ACTION_FADE_DEFAULT });
+    expect(A[4]).toMatchObject({ List: 'OnExit', Asset: 'sfx.x' });
+    expect(A[5]).toMatchObject({ OwnerTable: 'DT_DialogueSequences', Owner: 'q', Do: 'objective', Id: 'o' });
+    expect(C.map((r) => [r.Name, r.Op, r.Parent, r.Flag])).toEqual([
+      ['s__door__Condition__0', 'all', -1, ''],
+      ['s__door__Condition__1', 'flag', 0, 'a'],
+      ['s__door__Condition__2', 'not', 0, ''],
+      ['s__door__Condition__3', 'flag', 2, 'n'],
+      ['q_010_x__Condition__0', 'flag', -1, 'z'],
+    ]);
+    expect(C[1]).toMatchObject({ HasEquals: false, EqualsBool: true });
+    expect(C[3]).toMatchObject({ HasEquals: true, EqualsIsNumber: true, EqualsNumber: 3 });
+    expect(C[4]).toMatchObject({ OwnerTable: 'DT_Dialogue', HasEquals: true, EqualsBool: true });
+  });
+});
+
+describe('export-unreal light calibration (DT_Lights IntensityUE)', () => {
+  const all = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning, sets, assets, audioLevels });
+
+  it('a point / spot light gives the same illuminance in UE (inverse square) as in the demo (d^-decay) at its calibration distance', () => {
+    const rows = all.DT_Lights.filter((r) => r.Type === 'point' || r.Type === 'spot');
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) {
+      const d = (r.CalibrationDistanceCm as number) / 100;
+      const demo = (r.Intensity as number) * Math.pow(d, -(r.Decay as number));
+      const ue = (r.IntensityUE as number) / (d * d);
+      expect(r.IntensityUnits).toBe('Candelas');
+      expect(ue / demo, r.Name).toBeCloseTo(1, 3);
+      const range = (r.AttenuationRadiusCm as number) / 100;
+      expect(d, `${r.Name}: half the range, or the reference distance`).toBeCloseTo(range > 0 ? range / 2 : LIGHT_REF_DISTANCE_M, 6);
+    }
+  });
+
+  it('decay 2 maps exactly; directional and hemisphere stay lux; the exposure assumption maps 1 cd/m2 to 1.0', () => {
+    expect(lightIntensityUE({ type: 'point', intensity: 12, decay: 2, range: 6 })).toEqual({ value: 12, units: 'Candelas', refCm: 300 });
+    expect(lightIntensityUE({ type: 'spot', intensity: 10, decay: 1.6 })).toEqual({ value: +(10 * Math.pow(2, 0.4)).toFixed(4), units: 'Candelas', refCm: 200 });
+    expect(lightIntensityUE({ type: 'directional', intensity: 0.8 })).toEqual({ value: 0.8, units: 'Lux', refCm: 0 });
+    expect(lightIntensityUE({ type: 'hemisphere', intensity: 0.3 })).toEqual({ value: 0.3, units: 'Lux', refCm: 0 });
+    expect(1 / (1.2 * Math.pow(2, UE_EXPOSURE_EV100))).toBeCloseTo(1, 2);
   });
 });

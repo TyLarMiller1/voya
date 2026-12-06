@@ -18,7 +18,10 @@
     "Once": true,
     "Condition": "",
     "Actions": "[{\"do\":\"objective\",\"id\":\"test_done\"},{\"do\":\"dialogue\",\"sequence\":\"test_hello\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 2,
+    "OnExitCount": 0
   },
   {
     "Name": "test_room__test_water",
@@ -39,7 +42,10 @@
     "Once": false,
     "Condition": "",
     "Actions": "[{\"do\":\"flag\",\"key\":\"test_stepped_in_water\",\"value\":true}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "test_room__test_room_silence",
@@ -60,7 +66,10 @@
     "Once": true,
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"test_room.silence\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "test_room__test_room_corridor",
@@ -81,7 +90,10 @@
     "Once": false,
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"test_room.corridor\"}]",
-    "OnExit": "[{\"do\":\"emit\",\"event\":\"test_room.corridor_exit\"}]"
+    "OnExit": "[{\"do\":\"emit\",\"event\":\"test_room.corridor_exit\"}]",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 1
   },
   {
     "Name": "test_room__test_room_static_caption",
@@ -102,7 +114,10 @@
     "Once": true,
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"test_room.static_caption\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "test_room__test_corridor_mouth",
@@ -123,7 +138,10 @@
     "Once": true,
     "Condition": "",
     "Actions": "[{\"do\":\"cutscene\",\"id\":\"test_corridor\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "test_room__test_call_rings",
@@ -144,7 +162,10 @@
     "Once": true,
     "Condition": "{\"flag\":\"test_corridor_seen\"}",
     "Actions": "[{\"do\":\"objective\",\"id\":\"test_answer\"},{\"do\":\"dialogue\",\"sequence\":\"test_call\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "test_room__test_call_rings__Condition__0",
+    "ActionCount": 2,
+    "OnExitCount": 0
   },
   {
     "Name": "test_room__test_checkpoint_corridor",
@@ -165,7 +186,10 @@
     "Once": true,
     "Condition": "",
     "Actions": "[{\"do\":\"checkpoint\",\"id\":\"test_corridor\",\"spawn\":\"corridor\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "p1__p1_closet",
@@ -186,7 +210,10 @@
     "Once": true,
     "Condition": "{\"all\":[{\"flag\":\"p1_closet_now\"},{\"not\":{\"flag\":\"p1_tv_dead\"}}]}",
     "Actions": "[{\"do\":\"cutscene\",\"id\":\"p1_closet\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "p1__p1_closet__Condition__0",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "p1__p1_hall",
@@ -207,7 +234,10 @@
     "Once": true,
     "Condition": "{\"flag\":\"p1_closet_now\"}",
     "Actions": "[{\"do\":\"emit\",\"event\":\"p1.hall\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "p1__p1_hall__Condition__0",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "1_1__1_1_wake",
@@ -228,7 +258,10 @@
     "Once": true,
     "Condition": "",
     "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_1_wake\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "1_1__1_1_broadcast",
@@ -249,7 +282,10 @@
     "Once": true,
     "Condition": "",
     "Actions": "[{\"do\":\"dialogue\",\"sequence\":\"1_1_broadcast\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "1_1__1_1_creak_couch",
@@ -270,7 +306,10 @@
     "Once": false,
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.creak\",\"payload\":{\"Location\":{\"X\":-115,\"Y\":-130,\"Z\":2}}}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "1_1__1_1_creak_door",
@@ -291,7 +330,10 @@
     "Once": false,
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.creak\",\"payload\":{\"Location\":{\"X\":-155,\"Y\":100,\"Z\":2}}}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "1_1__1_1_creak_window",
@@ -312,7 +354,10 @@
     "Once": false,
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.creak\",\"payload\":{\"Location\":{\"X\":175,\"Y\":-20,\"Z\":2}}}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "1_1__1_1_door_near",
@@ -333,7 +378,10 @@
     "Once": false,
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.door_near\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "1_1b__1_1b_spot_stoop",
@@ -354,7 +402,10 @@
     "Once": false,
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.spot\",\"payload\":{\"id\":\"stoop\",\"sequence\":\"1_1b_stoop\",\"Location\":{\"X\":820,\"Y\":610,\"Z\":15},\"height\":0.34,\"reach\":3.2,\"cone\":0.9,\"halfWidth\":0.5}}]",
-    "OnExit": "[{\"do\":\"emit\",\"event\":\"1_1b.spot_exit\",\"payload\":{\"id\":\"stoop\"}}]"
+    "OnExit": "[{\"do\":\"emit\",\"event\":\"1_1b.spot_exit\",\"payload\":{\"id\":\"stoop\"}}]",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 1
   },
   {
     "Name": "1_1b__1_1b_spot_hopscotch",
@@ -375,7 +426,10 @@
     "Once": false,
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.spot\",\"payload\":{\"id\":\"hopscotch\",\"sequence\":\"1_1b_hopscotch\",\"Location\":{\"X\":2500,\"Y\":500,\"Z\":16},\"reach\":1.3,\"cone\":0.86}}]",
-    "OnExit": "[{\"do\":\"emit\",\"event\":\"1_1b.spot_exit\",\"payload\":{\"id\":\"hopscotch\"}}]"
+    "OnExit": "[{\"do\":\"emit\",\"event\":\"1_1b.spot_exit\",\"payload\":{\"id\":\"hopscotch\"}}]",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 1
   },
   {
     "Name": "1_1b__1_1b_spot_billboard",
@@ -396,7 +450,10 @@
     "Once": false,
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.spot\",\"payload\":{\"id\":\"billboard\",\"sequence\":\"1_1b_billboard\",\"Location\":{\"X\":5800,\"Y\":0,\"Z\":635},\"reach\":0,\"cone\":0.93,\"halfWidth\":2.9}}]",
-    "OnExit": "[{\"do\":\"emit\",\"event\":\"1_1b.spot_exit\",\"payload\":{\"id\":\"billboard\"}}]"
+    "OnExit": "[{\"do\":\"emit\",\"event\":\"1_1b.spot_exit\",\"payload\":{\"id\":\"billboard\"}}]",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 1
   },
   {
     "Name": "1_1b__1_1b_spot_okoye",
@@ -417,7 +474,10 @@
     "Once": false,
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.spot\",\"payload\":{\"id\":\"okoye\",\"sequence\":\"1_1b_okoye\",\"Location\":{\"X\":5370,\"Y\":3100,\"Z\":330},\"reach\":0,\"cone\":0.9,\"frame\":0.8,\"minDist\":4,\"halfWidth\":2.5}}]",
-    "OnExit": "[{\"do\":\"emit\",\"event\":\"1_1b.spot_exit\",\"payload\":{\"id\":\"okoye\"}}]"
+    "OnExit": "[{\"do\":\"emit\",\"event\":\"1_1b.spot_exit\",\"payload\":{\"id\":\"okoye\"}}]",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 1
   },
   {
     "Name": "1_1b__1_1b_main_corner",
@@ -438,7 +498,10 @@
     "Once": true,
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.figure_arm\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "1_1b__1_1b_crossed",
@@ -459,7 +522,10 @@
     "Once": true,
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.crossed\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "1_2__1_2_greet",
@@ -480,7 +546,10 @@
     "Once": false,
     "Condition": "",
     "Actions": "[{\"do\":\"dialogue\",\"sequence\":\"1_2_greet\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   },
   {
     "Name": "1_2__1_2_take",
@@ -501,6 +570,9 @@
     "Once": false,
     "Condition": "{\"flag\":\"1_2_slid\"}",
     "Actions": "[{\"do\":\"objective\",\"id\":\"1_2_take\"}]",
-    "OnExit": ""
+    "OnExit": "",
+    "ConditionRow": "1_2__1_2_take__Condition__0",
+    "ActionCount": 1,
+    "OnExitCount": 0
   }
 ]

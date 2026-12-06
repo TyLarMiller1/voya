@@ -60,3 +60,12 @@ export const TITLE_VIEW_DEFAULT_FOV: number;
 export const SCENE_TUNING_UNITS: Record<string, [string, number]>;
 /** One DT_SceneTuning row: Name `<scene>__<key>`, Scene, Key, Value (Unreal units), Unit, Note. */
 export function sceneTuningRow(scene: string, key: string, v: number | { value: number; unit?: string; note?: string }): Row;
+export const ACTION_COLUMNS: Record<string, string>;
+export const CONDITION_COLUMNS: Record<string, string>;
+export const ACTION_FADE_DEFAULT: number;
+export function actionRowName(owner: string, list: string, index: number): string;
+export function conditionRowName(owner: string, field: string, index?: number): string;
+export function actionTables(scenes: unknown, dialogue: unknown): Record<string, Row[]>;
+export const LIGHT_REF_DISTANCE_M: number;
+export const UE_EXPOSURE_EV100: number;
+export function lightIntensityUE(l: { type: string; intensity: number; decay?: number; range?: number }): { value: number; units: 'Candelas' | 'Lux'; refCm: number };
