@@ -1,4 +1,5 @@
 import type { GameContext } from './Game';
+import { HITCH_MS } from './frameStats';
 
 /** Per-scene budgets from CLAUDE.md: shown amber when exceeded. */
 const BUDGET_CALLS = 150;
@@ -24,7 +25,10 @@ export function debugFlag(search: string): boolean {
  *   `  (backquote)  show / hide the overlay
  *   [  ]           PS1 effects strength down / up (0 .. 1 in steps of 0.25)
  *
- * Shows fps and worst real frame time (unclamped, from Loop.rawDt), draw calls and triangles for the 3D scene
+ * Shows fps and worst real frame time (unclamped, from Loop.rawDt) of the last quarter second,
+ * the worst visible frame since the scene's fade-in (ctx.frameStats: `vis` worst ms, when in
+ * seconds of visible play, hitches over HITCH_MS; a load hitch the player sees, amber over 33 ms,
+ * red over 50 ms), draw calls and triangles for the 3D scene
  * (the post pass is subtracted), scene and game state, position and heading,
  * floor surface, movement state and stamina, PS1 strength.
  */
@@ -67,6 +71,7 @@ export class Debug {
     this.t = 0;
 
     const p = ctx.player.position;
+    const fs = ctx.frameStats;
     const st = ctx.player.state;
     const yaw = ((((-ctx.player.yaw * 180) / Math.PI) % 360) + 360) % 360;
     const k = (s: string) => `<span class="k">${s}</span>`;
@@ -76,6 +81,7 @@ export class Debug {
 
     this.el.innerHTML =
       `${k('fps')}   ${flag(-fps, -55, -30, String(fps))}  ${k('worst')} ${(this.worstDt * 1000).toFixed(1)}ms\n` +
+      `${k('vis')}   ${flag(fs.worstMs, 33.4, HITCH_MS, `${fs.worstMs.toFixed(1)}ms`)} @${fs.worstAt.toFixed(1)}s  ${k('hitch')} ${flag(fs.hitches, 1, 3, String(fs.hitches))}\n` +
       `${k('calls')} ${flag(this.calls, BUDGET_CALLS, BUDGET_CALLS * 2, String(this.calls))}  ${k('tris')} ${flag(this.tris, BUDGET_TRIS, BUDGET_TRIS * 2, this.tris >= 1000 ? (this.tris / 1000).toFixed(1) + 'k' : String(this.tris))}\n` +
       `${k('scene')} ${ctx.scenes.current?.id ?? '-'}  ${k('state')} ${ctx.state}\n` +
       `${k('pos')}   ${p.x.toFixed(1)} ${p.y.toFixed(2)} ${p.z.toFixed(1)}  ${k('hdg')} ${yaw.toFixed(0)}°\n` +
