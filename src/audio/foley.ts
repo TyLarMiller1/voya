@@ -34,7 +34,12 @@ export type FoleyLevel = readonly [number, 'M' | 'S', number];
  * doorStreet -25 M (L r2: measured at the output, 1.1b's door shutting was lost under the
  * street bed; now M ~-23 there, about a heavy step), clockTick +2 dB
  * (the dusk time skip was carried by an inaudible beep), shopHum +1.5 dB and with
- * 300 Hz-1 kHz content (the 1.2 bed vanished on laptop speakers). The gusting/variable
+ * 300 Hz-1 kHz content (the 1.2 bed vanished on laptop speakers); closetOpen -5.2 dB and
+ * frontDoorOpen -4 dB (FEEL r3 #7: P.2's closet door and 1.1's front door landed at M -15.8 /
+ * -17.1 at the output, within 3-4 LU of the dialogue anchor; now about a heavy step, M ~-21,
+ * and the cut's own tone carries the accent); clockTick and clockTock (the tock, added r3)
+ * soft-limited at -9 dBFS peak in the buffer (FEEL r3 #9: the dusk ticks rode the gameplay
+ * ceiling at -5.3 dBFS, every peak the same; now each take's level shows). The gusting/variable
  * beds (winds, traffic, wires, the flat's city and room, the siren) are matched by their
  * integrated loudness in play, measured at the output against the old placeholders: a
  * short-term-max match had left them 1.2-3.9 LU quieter.
@@ -52,8 +57,8 @@ export const FOLEY_LEVELS = {
   doorBack: [-30.6, 'M', -12],
   doorFront: [-36.1, 'M', -14],
   doorShop: [-38.4, 'M', -16],
-  closetOpen: [-18.9, 'M', -8],
-  frontDoorOpen: [-20.4, 'M', -6],
+  closetOpen: [-24.1, 'M', -12],
+  frontDoorOpen: [-24.4, 'M', -10],
   creakBoard: [-19.8, 'M', -8],
   creakFloor: [-24, 'M', -7],
   handover: [-28.9, 'M', -9],
@@ -67,7 +72,7 @@ export const FOLEY_LEVELS = {
   plates: [-21.7, 'M', -9],
   fridgeOpen: [-36.6, 'M', -18],
   photoTouch: [-30.7, 'M', -10],
-  clockTick: [-24.9, 'M', -3],
+  clockTick: [-24.9, 'M', -9],
   shopBell: [-17.6, 'M', -10],
   counterBell: [-23.3, 'M', -10],
   slide: [-26.5, 'M', -12],
@@ -103,6 +108,9 @@ export const FOLEY_LEVELS = {
   tvHum: [-18.3, 'S', -6],
   sizzle: [-9.1, 'S', -2],
   simmer: [-24.9, 'S', -10],
+  // added after the rest: SEEDS follow this order, so new names go last and nothing else re-rolls
+  clockTock: [-24.4, 'M', -9],
+  suitWarn: [-22, 'M', -8],
 } as const satisfies Record<string, FoleyLevel>;
 
 export type FoleyName = keyof typeof FOLEY_LEVELS;
@@ -748,27 +756,72 @@ const tvWarp: Render = (sr, r, sec) =>
     chain(out, new Biquad('highpass', sr, 30, 0.7), new Biquad('lowpass', sr, 480, 0.7));
   });
 
-/** A suit's static bursting on beside her: a crackling attack, the suit's 60 Hz rasp under hiss, falling away. */
+/**
+ * A suit's static bursting on beside her, built as dread, not a jump scare (FEEL r3 #6: it
+ * hit +25 dB inside one 100 ms block after the hush): it enters ~8 dB down with a 90 ms
+ * attack (no slam), swells to full over BURST_SWELL s while the crackle thickens, holds,
+ * then falls away; the suit's 60 Hz rasp under band-limited hiss. Played after suitWarn
+ * (the crackle building on the bench through the hush), so the ear is warned first.
+ */
+export const BURST_SWELL = 0.5;
 const suitBurst: Render = (sr, r) => {
-  const out = new Float32Array(len(sr, 1.35));
+  const out = new Float32Array(len(sr, 1.6));
   const hp = new Biquad('highpass', sr, 800, 0.7);
+  const env = new Float32Array(out.length);
   let ph = 0;
   for (let i = 0; i < out.length; i++) {
     const t = i / sr;
-    const e = Math.min(1, t / 0.008) * (0.55 * Math.exp(-t / 0.12) + 0.45 * Math.exp(-t / 0.75));
+    const att = Math.min(1, t / 0.09);
+    const u = Math.min(1, t / BURST_SWELL);
+    const swell = 0.4 + 0.6 * u * u * (3 - 2 * u);
+    const fall = t < 0.62 ? 1 : 0.35 + 0.65 * Math.exp(-(t - 0.62) / 0.22);
+    const e = att * swell * fall * (t > 1.0 ? Math.exp(-(t - 1.0) / 0.25) : 1);
+    env[i] = e;
     ph += 60 / sr;
     if (ph >= 1) ph -= 1;
     const rasp = softClip(sn(ph) * 6, 1) * (0.6 + 0.4 * (r() * 2 - 1));
     out[i] = (hp.run(r() * 2 - 1) + 0.25 * rasp) * e;
   }
-  for (let k = 0; k < 70; k++) {
-    const t = Math.pow(r(), 2.2) * 1.1;
+  // crackle pops riding the envelope: thin at the entry, thick at the crest
+  for (let k = 0; k < 80; k++) {
+    const t = 0.03 + r() * 1.05;
     const a = Math.round(t * sr);
-    const g = rr(r, 0.5, 2.5) * Math.exp(-t / 0.5);
+    const g = rr(r, 0.5, 2.2) * env[Math.min(a, env.length - 1)] ** 1.5;
     for (let i = 0; i < 50 && a + i < out.length; i++) out[a + i] += g * (r() * 2 - 1) * Math.exp(-i / 10);
   }
   chain(out, new Biquad('highpass', sr, 110, 0.7), new Biquad('lowpass', sr, 6500, 0.7));
-  return fadeEnds(out, sr, 0.0005, 0.15) as Float32Array<ArrayBuffer>;
+  return fadeEnds(out, sr, 0.002, 0.15) as Float32Array<ArrayBuffer>;
+};
+
+/**
+ * The warning before the burst (WARN_SEC): the dead suit on the bench starts to crackle in
+ * the hush, a few dry pops at first, then more and closer together over a faint hiss that
+ * swells, the 60 Hz rasp creeping in at the end, running straight into suitBurst.
+ */
+export const WARN_SEC = 1.1;
+const suitWarn: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, WARN_SEC));
+  const hp = new Biquad('highpass', sr, 1400, 0.7);
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) {
+    const u = i / out.length;
+    ph += 60 / sr;
+    if (ph >= 1) ph -= 1;
+    const rasp = softClip(sn(ph) * 5, 1) * (0.5 + 0.5 * (r() * 2 - 1)) * Math.max(0, (u - 0.6) / 0.4) ** 2;
+    out[i] = hp.run(r() * 2 - 1) * 0.12 * u ** 2.2 + 0.05 * rasp;
+  }
+  // pops: the gap between them shrinks from ~0.22 s to ~0.02 s, their size grows
+  let t = 0.04;
+  while (t < WARN_SEC - 0.01) {
+    const u = t / WARN_SEC;
+    const a = Math.round(t * sr);
+    const g = (0.25 + 1.6 * u * u) * rr(r, 0.4, 1.2);
+    const w = rr(r, 3, 12);
+    for (let i = 0; i < w * 5 && a + i < out.length; i++) out[a + i] += g * (r() * 2 - 1) * Math.exp(-i / w);
+    t += rr(r, 0.6, 1.4) * (0.22 - 0.2 * u);
+  }
+  chain(out, new Biquad('highpass', sr, 900, 0.7), new Biquad('lowpass', sr, 6500, 0.7));
+  return fadeEnds(out, sr, 0.0005, 0.005) as Float32Array<ArrayBuffer>;
 };
 
 /** Electrostatic crackle off a suit: sparse sharp pops of every size over a short hiss swell (1.8-6.5 kHz). */
@@ -1305,6 +1358,24 @@ const clockTick: Render = (sr, r) => {
   return fadeEnds(out, sr, 0.0002, 0.06) as Float32Array<ArrayBuffer>;
 };
 
+/**
+ * The other half of the escapement: the tock. The pallet leaves the wheel on the other side,
+ * a duller strike lower in the case (its modes ~12 % down, a softer second click, less of the
+ * bright tick), so a clock heard for a while goes tick-tock, never the same knock twice
+ * (FEEL r3 #9: the dusk time skip ticked one identical sample every second).
+ */
+const clockTock: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 0.28));
+  const exc = new Float32Array(out.length);
+  addTick(exc, sr, r, 0.002, 0.00016, 1);
+  addTick(exc, sr, r, 0.012, 0.00012, 0.35);
+  ring(out, exc, new ModeBank([[2490, 0.005, 0.5], [3930, 0.004, 0.35], [6230, 0.003, 0.2]], sr), 0.6);
+  ring(out, exc, new ModeBank([[284, 0.018, 1], [511, 0.015, 1], [803, 0.011, 0.7], [1250, 0.008, 0.4]], sr), 1);
+  ring(out, exc, new ModeBank([[1660, 0.07, 0.05], [2300, 0.05, 0.03]], sr), 1);
+  chain(out, new Biquad('highpass', sr, 150, 0.7));
+  return fadeEnds(out, sr, 0.0002, 0.06) as Float32Array<ArrayBuffer>;
+};
+
 /** Brass bell partials (ratios to the strike note) and their decays (s). */
 const BELL_PARTIALS: Array<[number, number, number]> = [
   [0.5, 1.6, 0.25], [1, 1.3, 1], [1.183, 1.0, 0.55], [1.506, 0.8, 0.45], [2, 0.6, 0.4], [2.514, 0.45, 0.3], [2.662, 0.4, 0.25], [3.011, 0.3, 0.18], [4.07, 0.18, 0.1],
@@ -1436,6 +1507,7 @@ const RENDER: Record<FoleyName, Render> = {
   fridgeOpen,
   photoTouch,
   clockTick,
+  clockTock,
   shopBell,
   counterBell,
   slide,
@@ -1444,6 +1516,7 @@ const RENDER: Record<FoleyName, Render> = {
   dialDetent,
   tuningLock,
   suitBurst,
+  suitWarn,
   phoneBuzz,
   mainsHum,
   tubeBuzz,

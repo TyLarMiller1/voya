@@ -1,5 +1,6 @@
+import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_PICKUP, DEFAULT_RING_PATTERN, DUCK_GAP_HOLD, DialogueSystem, LINE_SOUND, MURMUR_SOUND, PICKUP_SOUND, RING_AUDIO_GRACE, RING_SOUND, RINGBACK_SOUND } from '../src/dialogue/DialogueSystem';
+import { BROADCAST_VOLUME, DEFAULT_PICKUP, DEFAULT_RING_PATTERN, DUCK_GAP_HOLD, DialogueSystem, LINE_SOUND, MURMUR_SOUND, PICKUP_SOUND, RING_AUDIO_GRACE, RING_SOUND, RINGBACK_SOUND } from '../src/dialogue/DialogueSystem';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import { Flags } from '../src/core/Flags';
@@ -34,6 +35,13 @@ const dialogue: DialogueData = {
       ],
     },
     voiced: { scene: 't', lines: [{ id: 't_090_peter', speaker: 'peter', text: 'A short phrase with quite a few words in it.', delivery: 'phone' }] },
+    broadcast: {
+      scene: 't',
+      lines: [
+        { id: 't_095_halcyon', speaker: 'halcyon', text: 'Good morning, citizens.', delivery: 'broadcast', duration: 2 },
+        { id: 't_096_leah', speaker: 'leah', text: 'Sure.', duration: 1 },
+      ],
+    },
     call: {
       scene: 't',
       phoneCall: { caller: 'peter' },
@@ -649,6 +657,26 @@ describe('DialogueSystem', () => {
     await new Promise((r) => setTimeout(r, 0));
     real.run(0.1);
     expect(real.played.map((p) => p.id)).toEqual(['voice.t_090_peter']);
+  });
+
+  it('a broadcast line plays through the TV set chain at broadcastSource, under the anchor, without the speech duck (FEEL r3 #5)', async () => {
+    const { d, played, run, ducks } = setup({ [MURMUR_SOUND]: 8 });
+    const at = new THREE.Vector3(-2.5, 0.8, -0.1);
+    d.broadcastSource = at;
+    void d.play('broadcast');
+    await new Promise((r) => setTimeout(r, 0));
+    run(0.1);
+    const m = played.filter((p) => p.id === MURMUR_SOUND) as unknown as { tv?: boolean; position?: THREE.Vector3; volume: number; phone?: boolean }[];
+    expect(m).toHaveLength(1);
+    expect(m[0]).toMatchObject({ tv: true, position: at, phone: false });
+    expect(ducks.size).toBe(0); // the set is the room's own sound
+    run(2.2);
+    const leah = played.filter((p) => p.id === MURMUR_SOUND)[1] as unknown as { tv?: boolean; volume: number };
+    expect(leah.tv).toBeUndefined();
+    expect(m[0].volume / leah.volume).toBeCloseTo(BROADCAST_VOLUME, 6);
+    expect(ducks.size).toBe(1); // Leah's line ducks as usual
+    d.onSceneExit();
+    expect(d.broadcastSource).toBeNull();
   });
 
   it('the call-back rings back with the earpiece dual tone (sfx.phone.ringback), not the room bell (FEEL r3 #4)', async () => {
