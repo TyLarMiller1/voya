@@ -7,4 +7,5 @@ Name,Puzzle,Index,On,Line,Delay,Shot,Move,Ease,Dial,Emit
 1_2_adeyemi_cue05,1_2_adeyemi,5,lineEnd,1_2_080_okoye,0.35,1_2_adeyemi_tunePush,0,inOut,free,
 1_2_adeyemi_cue06,1_2_adeyemi,6,burst,,0,1_2_adeyemi_suit,0,inOut,,
 1_2_adeyemi_cue07,1_2_adeyemi,7,burstEnd,,0,1_2_adeyemi_tune,0,inOut,free,
-1_2_adeyemi_cue08,1_2_adeyemi,8,lock,,0,1_2_adeyemi_bench,2.4,inOut,,
+1_2_adeyemi_cue08,1_2_adeyemi,8,lock,,0,1_2_adeyemi_bench,1.6,inOut,,
+1_2_adeyemi_cue09,1_2_adeyemi,9,text,,0,1_2_adeyemi_text,3.4,out,,

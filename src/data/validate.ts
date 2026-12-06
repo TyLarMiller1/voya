@@ -90,7 +90,8 @@ export const KNOWN_KEYS = {
   tuning: ['version', 'puzzles'],
   tuningPuzzle: ['scene', 'layers', 'tolerance', 'window', 'hold', 'decay', 'dial', 'bench'],
   tuningBench: ['shots', 'cues'],
-  tuningShot: ['pos', 'lookAt', 'fov'],
+  tuningShot: ['pos', 'lookAt', 'fov', 'light'],
+  tuningShotLight: ['pos', 'color', 'intensity', 'distance'],
   tuningCue: ['on', 'line', 'delay', 'shot', 'move', 'ease', 'dial', 'emit'],
   tuningLayer: ['frequency', 'phase', 'amplitude', 'noise', 'start'],
   tuningDial: ['min', 'max', 'mouse', 'wheel', 'keys', 'stick', 'triggers', 'detent'],
@@ -278,7 +279,7 @@ export function checkTuning(t: TuningData, sceneIds: ReadonlySet<string>, err: (
   }
 }
 
-const TUNING_CUE_ON = new Set(['start', 'line', 'lineEnd', 'burst', 'burstEnd', 'lock']);
+const TUNING_CUE_ON = new Set(['start', 'line', 'lineEnd', 'burst', 'burstEnd', 'lock', 'text']);
 const TUNING_CUE_DIAL = new Set(['start', 'hold', 'free']);
 const TUNING_EASE = new Set(['linear', 'in', 'out', 'inOut']);
 
@@ -293,6 +294,14 @@ function checkTuningBench(b: TuningBenchDef, where: string, err: (m: string) => 
     if (!v3(sh.pos) || !v3(sh.lookAt)) err(`${w}: "pos" and "lookAt" must be [x, y, z]`);
     else if (sh.pos.every((n, i) => n === sh.lookAt[i])) err(`${w}: "lookAt" equals "pos" (no direction)`);
     if (!(typeof sh.fov === 'number' && sh.fov >= 10 && sh.fov <= 90)) err(`${w}: "fov" must be 10..90 degrees`);
+    if (sh.light !== undefined) {
+      const L = sh.light;
+      unknownKeys(L, KNOWN_KEYS.tuningShotLight, `${w} light`, err);
+      if (!v3(L?.pos)) err(`${w} light: "pos" must be [x, y, z]`);
+      if (!(typeof L?.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(L.color))) err(`${w} light: "color" must be "#rrggbb"`);
+      if (!(typeof L?.intensity === 'number' && L.intensity >= 0 && L.intensity <= 50)) err(`${w} light: "intensity" must be 0..50`);
+      if (!(typeof L?.distance === 'number' && L.distance > 0 && L.distance <= 20)) err(`${w} light: "distance" must be 0..20 metres`);
+    }
   }
   if (!Array.isArray(b?.cues)) {
     err(`${where} bench: "cues" must be a list`);

@@ -111,8 +111,21 @@
     "Line": "",
     "Delay": 0,
     "Shot": "1_2_adeyemi_bench",
-    "Move": 2.4,
+    "Move": 1.6,
     "Ease": "inOut",
+    "Dial": "",
+    "Emit": ""
+  },
+  {
+    "Name": "1_2_adeyemi_cue09",
+    "Puzzle": "1_2_adeyemi",
+    "Index": 9,
+    "On": "text",
+    "Line": "",
+    "Delay": 0,
+    "Shot": "1_2_adeyemi_text",
+    "Move": 3.4,
+    "Ease": "out",
     "Dial": "",
     "Emit": ""
   }

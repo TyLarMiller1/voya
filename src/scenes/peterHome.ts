@@ -7,6 +7,7 @@ import type { BoxCollider } from '../core/Collision';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial } from '../assets/placeholderModels';
 import { Takes } from './flat/cast';
+import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLight';
 
 /**
  * Scene 1.4 "Sunday Dinner": Peter's home, day (script.md 1.4; returns in 2.1).
@@ -103,16 +104,39 @@ const LIGHTS = {
 /**
  * The family: marks, facing, how far the body turns to Leah, and their takes (base: what
  * they do when nobody talks to them; talk: the beat played on each of their lines).
- * Dana works the saucepan at the cooker's front right (the kit's SM_PH_Kitchen) and only
- * turns her head: the pan needs her.
+ * Staged so the family reads as a family from the front door (ART r2 #5): June on the
+ * rug facing the room (the doorway), Milo half-turned from the TV (his body open to the
+ * room, his eyes on the set: `gaze`), Peter a step from the door, turned to Dana in the
+ * kitchen (he turns to meet Leah as she comes in), Dana at the cooker's front right (the
+ * kit's SM_PH_Kitchen) glancing over her shoulder now and then (`glance`): the pan needs
+ * her, so her body turns only a little (`turn`).
  */
 const PEOPLE = {
-  june: { id: 'model.june', pos: [-1.55, 0, 0.55] as V3, face: [-2.4, -2.6] as [number, number], turn: 1, seed: 0.0, base: 'A_June_Idle', talk: 'A_June_Talk' },
-  milo: { id: 'model.milo', pos: [-2.55, 0, -1.2] as V3, face: [-2.4, -2.6] as [number, number], turn: 0.85, seed: 1.7, base: 'A_Milo_Idle', talk: 'A_Milo_Talk' },
-  dana: { id: 'model.dana', pos: [3.47, 0, -2.14] as V3, face: [3.47, -3.0] as [number, number], turn: 0, seed: 3.1, base: 'A_Dana_Stir', talk: '' },
-  peter: { id: 'model.peter', pos: [2.75, 0, 0.6] as V3, face: [1.5, 0.4] as [number, number], turn: 1, seed: 4.6, base: 'A_Peter_Idle', talk: 'A_Peter_Talk' },
+  june: { id: 'model.june', pos: [-2.15, 0, -0.3] as V3, face: [2.62, 2.5] as [number, number], turn: 1, seed: 0.0, base: 'A_June_Idle', talk: 'A_June_Talk', gaze: null, glance: false },
+  milo: { id: 'model.milo', pos: [-1.45, 0, -1.7] as V3, face: [-0.95, -2.57] as [number, number], turn: 1, seed: 1.7, base: 'A_Milo_Idle', talk: 'A_Milo_Talk', gaze: [-2.47, 0.82, -2.5] as V3, glance: false },
+  dana: { id: 'model.dana', pos: [3.47, 0, -2.14] as V3, face: [3.47, -3.0] as [number, number], turn: 0.32, seed: 3.1, base: 'A_Dana_Stir', talk: '', gaze: null, glance: true },
+  peter: { id: 'model.peter', pos: [2.2, 0, 1.25] as V3, face: [3.3, -1.9] as [number, number], turn: 1, seed: 4.6, base: 'A_Peter_Idle', talk: 'A_Peter_Talk', gaze: null, glance: false },
 } as const;
 type PersonId = keyof typeof PEOPLE;
+
+/**
+ * Turning to Leah (ART r2 #5): within ENGAGE_R metres of her eyes (in play) a person looks
+ * round at her, head first; once they have held her for BODY_LAG s the body follows on a
+ * damped spring (BODY_SPRING: weight, a little settle, never a snap), and they hold her
+ * gaze while they or she speak (`partner`: from the Talk prompt to the sequence's end).
+ * They let go past ENGAGE_R + ENGAGE_HYST, and turn back to what they were doing.
+ */
+const ENGAGE_R: Record<PersonId, number> = { june: 2.5, milo: 2.4, dana: 2.6, peter: 3.0 };
+const ENGAGE_HYST = 0.6;
+const BODY_LAG = 0.3;
+const BODY_SPRING = { k: 15, damp: 0.82, maxVel: 3.0 };
+/** The head's reach either side of the body (radians) and its follow rate (1/s). */
+const HEAD_REACH = 1.35;
+const HEAD_RATE = 5;
+/** Dana's glances from the stove while Leah is in the kitchen half: every 4.5-7.5 s, for 1.5 s. */
+const GLANCE = { every: 4.5, jitter: 3, hold: 1.5, range: 5.2 };
+/** The partner lets go when Leah walks this far away mid-conversation. */
+const PARTNER_LEAVE = 4;
 
 /** The tall-man beat: June at the living-room window, her back to the room (facing the glass). */
 const JUNE_WINDOW = { pos: [-3.36, 0, -0.42] as V3, face: [-3.8, -0.42] as [number, number] };
@@ -125,6 +149,36 @@ const STEP_MARKS = { leah: [0.02, -3.5] as [number, number], peter: [0.68, -3.5]
 /** The front door's hinge (east jamb) and its open angle at the start of the opening's door shot. */
 const FRONT_HINGE: V3 = [3.05, 0, 3.26];
 const FRONT_OPEN = -1.5;
+/** The kitchen's lino in the floor (room frame): hard underfoot. */
+const LINO = { x0: 0.4, x1: 3.8, z0: -3.0, z1: -1.2 };
+/**
+ * The back step's face fill (ART r2 #4): the scene's fourth light (the standard lamp, off
+ * outside) rides beside the cutscene camera, a little right of and above the lens and
+ * just in front of it, so whichever face a shot is on catches the grey sky's bounce off the
+ * yard (cool, soft) against the warm doorway behind them. Unreal: a point light attached to
+ * the CineCamera in the back-step Level Sequence.
+ */
+const STEP_FILL = { color: '#b8c0c4', intensity: 2.1, distance: 3.2, right: 0.32, up: 0.2, fwd: 0.3 };
+/**
+ * Each person's own fill (shared/characterLight: baked in their vertices, turning with them),
+ * so a face turned from the room's real lights to Leah still reads (ART r2 #4): the warm
+ * bounce of the boards and the table cloth from in front and a little above, full on the
+ * face, a third of it on the body; on the kids, their dimmed chest screens' cool glow up
+ * under the chin. Leah's (the back step) is lighter: the shot's fill does most of it there.
+ */
+const FILL_ADULT = [0.28, 0.21, 0.14] as const;
+const FILL_KID = [0.2, 0.15, 0.1] as const;
+const FILL_DIR = [0.3, 0.45, 1] as const;
+const SCREEN_GLOW = [0.05, 0.065, 0.075] as const;
+const RIGS: Record<PersonId | 'leah', CharacterLightRig> = {
+  june: { fill: FILL_KID, dir: FILL_DIR, wrap: 0.45, body: 0.35, faceFrom: 0.72, faceFull: 0.82, screen: { at: [0, 0.74, 0.12], color: SCREEN_GLOW, reach: 0.45 } },
+  milo: { fill: FILL_KID, dir: FILL_DIR, wrap: 0.45, body: 0.35, faceFrom: 0.9, faceFull: 1.0, screen: { at: [0, 0.86, 0.13], color: SCREEN_GLOW, reach: 0.5 } },
+  dana: { fill: FILL_ADULT, dir: FILL_DIR, wrap: 0.45, body: 0.45, faceFrom: 1.3, faceFull: 1.42 },
+  peter: { fill: FILL_ADULT, dir: FILL_DIR, wrap: 0.45, body: 0.55, faceFrom: 1.38, faceFull: 1.5 },
+  leah: { fill: [0.1, 0.08, 0.06], dir: FILL_DIR, wrap: 0.45, body: 0.35, faceFrom: 1.4, faceFull: 1.52 },
+};
+/** The fills' gain indoors and out on the back step (the shot's own fill takes over there). */
+const FILL_GAIN = { inside: 1, step: 0.45 };
 /** Head heights for the look-at (standing): kids, adults. */
 const HEAD_H: Record<PersonId, number> = { june: 0.92, milo: 1.12, dana: 1.52, peter: 1.62 };
 
@@ -168,8 +222,6 @@ interface Person {
   attention: number;
   sit: boolean;
   baseY: number;
-  /** Bones this file turns that the takes do not key: put back to rest each frame before turning them. */
-  free: { bone: THREE.Object3D; rest: THREE.Quaternion }[];
   /** The spine for Peter's nudge on the step. */
   spine01: THREE.Object3D | null;
   /** The person's authored takes (one mixer, cross-faded), the base take and the talking beat. */
@@ -179,6 +231,20 @@ interface Person {
   talkSecs: number;
   /** Scene time the talking beat hands back to the base take (-1: not playing). */
   talkUntil: number;
+  /** Body yaw velocity (rad/s) of the turn spring. */
+  yawVel: number;
+  /** Seconds they have been turned to Leah (the body follows the head after BODY_LAG). */
+  engageT: number;
+  engaged: boolean;
+  /** Which way round they turn to someone straight behind them (kept, so they never flip). */
+  turnSign: number;
+  /** What they look at when nobody needs them (Milo: the TV), or null (straight ahead). */
+  gaze: THREE.Vector3 | null;
+  /** Dana's glances: scene time of the next, and until when the current one lasts. */
+  glanceNext: number;
+  glanceUntil: number;
+  /** Bones the look turns (neck, head, spine_01): their rest pose, put back before the takes each frame. */
+  rest: { bone: THREE.Object3D; q: THREE.Quaternion }[];
 }
 
 const _v = new THREE.Vector3();
@@ -189,6 +255,13 @@ const _qw = new THREE.Quaternion();
 const _eye = new THREE.Vector3();
 const _fwd = new THREE.Vector3();
 const _up = new THREE.Vector3(0, 1, 0);
+
+/** An angle wrapped to -PI..PI. */
+function wrapAngle(a: number): number {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
 
 /** Rotate a bone by `angle` about a WORLD axis, on top of what the mixer set (allocation-free). */
 function rotateBoneWorld(bone: THREE.Object3D, axisWorld: THREE.Vector3, angle: number): void {
@@ -213,10 +286,14 @@ export default class PeterHome extends BaseScene {
   ];
 
   private ownMaterials: THREE.Material[] = [];
+  /** The people's baked fill gain (FILL_GAIN). */
+  private readonly fillGain = { value: FILL_GAIN.inside };
   private people = new Map<PersonId, Person>();
   private peopleList: Person[] = [];
   private leahBody: Person | null = null;
   private speaker: Person | null = null;
+  /** Who Leah is talking with (from their Talk prompt to the sequence's end): they hold her gaze. */
+  private partner: Person | null = null;
   private lineSpeakers: Map<string, string> | null = null;
   /** A jawless stand-in: Dana's lines from off screen flap nothing (registerSpeaker). */
   private readonly offstage = new THREE.Object3D();
@@ -292,6 +369,11 @@ export default class PeterHome extends BaseScene {
     // ---- level kit (room space) ----
     // the house's boards are wood underfoot (footsteps); the yard and its step are concrete
     this.placeProp('model.peterhome.shell', [0, 0, 0], { surface: 'wood' });
+    // ...except the kitchen's lino (the kit's cream and terracotta check east of x 0.4, north of
+    // z -1.2: build_peter_home.py KITCHEN_X / KITCHEN_Z): a hard floor, no boards. A collider the
+    // size of the lino, 1 mm over the boards' top so groundAt picks it there (concrete: there is
+    // no tile footstep set; lino on a slab sounds like it)
+    this.collision.addBox({ min: new THREE.Vector3(LINO.x0, -0.05, LINO.z0), max: new THREE.Vector3(LINO.x1, 0.001, LINO.z1), surface: 'concrete', name: 'floor_lino' });
     for (const id of ['kitchen', 'yard', 'city', 'kids_corner']) this.placeProp(`model.peterhome.${id}`, [0, 0, 0]);
     // ---- the living room ----
     this.placeProp('model.peterhome.rug', [-2.3, 0, -0.95], { collide: false });
@@ -304,7 +386,8 @@ export default class PeterHome extends BaseScene {
     this.placeProp('model.peterhome.window', [2.0, 1.0, -3.0], { scale: [1, 0.917, 1], emitMaterial: this.skyMat, collide: false });
     // ---- dining ----
     this.placeProp('model.peterhome.dining_table', TABLE);
-    for (const [x, z, r] of [[1.05, -0.15, 0], [1.6, -0.17, 4], [2.1, -0.14, -3], [1.05, 0.88, 186], [2.15, 1.02, 160]] as const)
+    // (the fifth chair is Peter's, at the head of the table, pushed back where he got up to meet her)
+    for (const [x, z, r] of [[1.05, -0.15, 0], [1.6, -0.17, 4], [2.1, -0.14, -3], [1.05, 0.88, 186], [2.72, 0.42, -104]] as const)
       this.placeProp('model.peterhome.dining_chair', [x, 0, z], { rotY: r });
     // ---- kitchen ----
     this.placeProp('model.peterhome.fridge', [3.49, 0, -1.5], { rotY: -90 });
@@ -386,6 +469,8 @@ export default class PeterHome extends BaseScene {
       if (key === 'june') this.juneBox = box;
       // lip flap on their lines (BaseScene: the jaw follows the words)
       this.registerSpeaker(key, obj, d.seed);
+      // their own fill, baked (before Peter's suit goes on its hook, so it is lit too on the step)
+      this.bakeFill(obj, RIGS[key]);
     }
     // Peter at home: suit off (it hangs by the door), his badge is on the fridge
     this.peterSuit(false);
@@ -404,9 +489,15 @@ export default class PeterHome extends BaseScene {
     // Leah's body for the third-person shots: in her coat and suit (she has come in off the
     // street), her screen down low (the model's screenGain)
     const leah = this.addModel('model.leah', [0, 0, 0], 0);
+    this.bakeFill(leah, RIGS.leah);
     leah.visible = false;
     this.leahBody = this.makePerson('peter', leah, 0, 0, 2.2, 'A_Leah_Idle', '');
     this.registerSpeaker('leah', leah, 2.2);
+  }
+
+  /** Bake a person's fill into their own copy of the model (one shared gain for the family). */
+  private bakeFill(obj: THREE.Object3D, rig: CharacterLightRig): void {
+    bakeCharacterLight(obj, rig, (m, g) => this.ownGeometry(m, g), (m) => this.own(m), this.fillGain);
   }
 
   /** Peter's suit (housings, webbing, both screens) on or off; the badge always stays on the fridge. */
@@ -418,26 +509,32 @@ export default class PeterHome extends BaseScene {
   }
 
   private makePerson(key: PersonId, obj: THREE.Object3D, yaw: number, turn: number, seed: number, base: string, talkTake: string): Person {
+    // the bones the look turns, as loaded (the model's idle pose): put back before the takes each
+    // frame. A take that keys them overwrites it; one that does not (the SitStep takes key no
+    // neck or spine_01) would otherwise let the per-frame turns pile up: on the step Peter's
+    // nudge folded him in half and the look-at wound the heads round (ART r2 #4, s14_step_*).
+    const rest: Person['rest'] = [];
+    for (const n of ['neck_01', 'head', 'spine_01']) {
+      const b = obj.getObjectByName(n);
+      if (b) rest.push({ bone: b, q: b.quaternion.clone() });
+    }
     const takes = new Takes(obj);
     takes.play(base, 0, seed * 1.3);
     const clips = (obj.userData.animations as THREE.AnimationClip[] | undefined) ?? [];
     const talkClip = talkTake ? clips.find((c) => c.name === talkTake) : undefined;
-    // bones no take keys: this file puts them back to rest each frame before turning them
-    const keyed = new Set<string>();
-    for (const c of clips) for (const tr of c.tracks) if (tr.name.endsWith('.quaternion')) keyed.add(tr.name.slice(0, -11));
-    const free: Person['free'] = [];
-    for (const n of ['neck_01', 'head', 'spine_01']) {
-      const b = obj.getObjectByName(n);
-      if (b && !keyed.has(n)) free.push({ bone: b, rest: b.quaternion.clone() });
-    }
+    const g = PEOPLE[key].gaze;
     return {
       key, obj, yaw, baseYaw: yaw, turn, seed,
       head: obj.getObjectByName('head') ?? null,
       neck: obj.getObjectByName('neck_01') ?? null,
       spine: obj.getObjectByName('spine_02') ?? null,
       headYaw: 0, headPitch: 0, talking: false, look: null, attention: 0, sit: false, baseY: obj.position.y,
-      free, spine01: obj.getObjectByName('spine_01') ?? null,
+      spine01: obj.getObjectByName('spine_01') ?? null,
       takes, base, talkTake: talkClip ? talkTake : '', talkSecs: talkClip?.duration ?? 0, talkUntil: -1,
+      yawVel: 0, engageT: 0, engaged: false, turnSign: 1,
+      gaze: g ? new THREE.Vector3(g[0], g[1], g[2]) : null,
+      glanceNext: 3 + seed, glanceUntil: -1,
+      rest,
     };
   }
 
@@ -512,6 +609,7 @@ export default class PeterHome extends BaseScene {
     ctx.fade.cut(1);
     this.opened = false;
     this.outside = false;
+    this.fillGain.value = FILL_GAIN.inside;
     this.din = this.dinTarget = 1;
     this.tallSaid = false;
     this.hushUntil = -1;
@@ -520,6 +618,12 @@ export default class PeterHome extends BaseScene {
     this.juneAway = 0;
     this.juneSeenT = this.juneUnseenT = 0;
     this.juneTo(PEOPLE.june.pos, PEOPLE.june.face);
+    this.partner = null;
+    for (const p of this.peopleList) {
+      p.yawVel = p.engageT = 0;
+      p.engaged = false;
+      p.glanceUntil = -1;
+    }
     this.frontAngle = this.frontTarget = 0;
     this.frontDoor.rotation.y = 0;
     ctx.renderer.desaturate = 0.12;
@@ -536,7 +640,7 @@ export default class PeterHome extends BaseScene {
     this.tvLoop = a.play('amb.1_4.tv', { loop: true, volume: BED.tv, position: P(-2.47, 0.8, -2.5), refDistance: 1.5, noCaption: true, occlusion: true, offset: Math.random() * 6 });
     const street = a.play('amb.1_4.street', { loop: true, volume: BED.street, position: P(-2.05, 1.4, 3.5), refDistance: 3, noCaption: true });
     const fridge = a.play('amb.1_4.fridge_hum', { loop: true, volume: BED.fridge, position: P(3.4, 0.4, -1.5), refDistance: 0.8, noCaption: true });
-    this.screenHiss = a.play('sfx.1_4.june_screen', { loop: true, volume: 0, position: P(-1.55, 0.75, 0.55), refDistance: 1, noCaption: true });
+    this.screenHiss = a.play('sfx.1_4.june_screen', { loop: true, volume: 0, position: P(PEOPLE.june.pos[0], 0.75, PEOPLE.june.pos[2]), refDistance: 1, noCaption: true });
     this.loops = [this.kitchenLoop, simmer, this.kidsLoop, this.clatterLoop, this.tvLoop, street, fridge, this.screenHiss];
     this.wind = this.siren = null;
     this.potNext = this.t + 7 + Math.random() * 5;
@@ -562,6 +666,14 @@ export default class PeterHome extends BaseScene {
         if (completed || ctx.state === 'playing' || ctx.state === 'cutscene') this.onSequenceEnd(id);
       }),
       ctx.events.on('custom', ({ event, payload }) => this.onEvent(event, payload)),
+      // the conversation partner: whoever's Talk prompt she used, until that talk is over
+      ctx.events.on('interact:use', ({ id }) => {
+        const who = id.startsWith('1_4_') ? id.slice(4) : '';
+        if (who in PEOPLE) this.partner = this.people.get(who as PersonId) ?? null;
+      }),
+      ctx.events.on('dialogue:sequenceEnd', () => {
+        this.partner = null;
+      }),
     );
   }
 
@@ -759,6 +871,9 @@ export default class PeterHome extends BaseScene {
     L.kitchen.color.set('#7c868c');
     L.kitchen.intensity = 6;
     L.kitchen.distance = 4.5;
+    this.fillGain.value = FILL_GAIN.step;
+    L.lamp.color.set(STEP_FILL.color);
+    L.lamp.distance = STEP_FILL.distance;
     L.lamp.intensity = 0;
     const bg = this.scene.background as THREE.Color;
     bg.set('#8e9497');
@@ -826,6 +941,7 @@ export default class PeterHome extends BaseScene {
       this.frontDoor.rotation.y = this.frontAngle;
     }
     this.updateSteam();
+    if (this.outside) this.updateStepFill(ctx);
     this.updateAudio(dt, ctx);
     // the TV's broadcast breathes: a slow brightness drift and a line roll now and then
     const roll = Math.sin(this.t * 0.37) * 0.5 + 0.5;
@@ -990,6 +1106,25 @@ export default class PeterHome extends BaseScene {
     obj.rotation.set(0, ctx.player.yaw, 0);
   }
 
+  /** The back step's face fill rides with the cutscene camera (STEP_FILL); off when the shot is not a cutscene's. */
+  private updateStepFill(ctx: GameContext): void {
+    const L = this.lights.lamp;
+    const cam = ctx.cutscenes.camera;
+    if (ctx.activeCamera !== cam) {
+      L.intensity = 0;
+      return;
+    }
+    cam.updateMatrixWorld();
+    const e = cam.matrixWorld.elements;
+    // the camera's right (column 0), up (1) and back (2) axes in world space
+    L.position.set(
+      e[12] + e[0] * STEP_FILL.right + e[4] * STEP_FILL.up - e[8] * STEP_FILL.fwd,
+      e[13] + e[1] * STEP_FILL.right + e[5] * STEP_FILL.up - e[9] * STEP_FILL.fwd,
+      e[14] + e[2] * STEP_FILL.right + e[6] * STEP_FILL.up - e[10] * STEP_FILL.fwd,
+    );
+    L.intensity = STEP_FILL.intensity;
+  }
+
   private updateSteam(): void {
     for (let i = 0; i < this.steam.length; i++) {
       const s = this.steam[i];
@@ -1035,47 +1170,82 @@ export default class PeterHome extends BaseScene {
   // =====================================================================
 
   override updateAnimations(dt: number): void {
-    // the takes first (they never key the jaw), then BaseScene's idles and lip flap, then the look turns on top
+    // the look bones back to rest, then the takes (they never key the jaw), then BaseScene's
+    // idles and lip flap, then the look turns on top
     for (let i = 0; i < this.peopleList.length; i++) {
       const p = this.peopleList[i];
       if (p.talkUntil >= 0 && this.t >= p.talkUntil) {
         p.talkUntil = -1;
         if (!p.sit && p.takes.currentName === p.talkTake) p.takes.play(p.base, 0.4);
       }
+      this.restBones(p);
       p.takes.update(dt);
     }
-    if (this.leahBody) this.leahBody.takes.update(dt);
+    if (this.leahBody) {
+      this.restBones(this.leahBody);
+      this.leahBody.takes.update(dt);
+    }
     super.updateAnimations(dt);
     const ctx = this.ctx;
-    const cam = ctx.activeCamera === ctx.player.camera ? ctx.player.camera : null;
+    const firstPerson = ctx.activeCamera === ctx.player.camera && ctx.state === 'playing';
     ctx.player.camera.getWorldPosition(_eye);
-    for (const p of this.peopleList) this.animatePerson(p, dt, cam !== null);
+    if (this.partner) {
+      const pp = this.partner.obj.position;
+      const dx = pp.x - _eye.x;
+      const dz = pp.z - _eye.z;
+      if (dx * dx + dz * dz > PARTNER_LEAVE * PARTNER_LEAVE) this.partner = null;
+    }
+    for (let i = 0; i < this.peopleList.length; i++) this.animatePerson(this.peopleList[i], dt, firstPerson);
     if (this.leahBody?.sit && this.leahBody.obj.visible) this.animatePerson(this.leahBody, dt, false);
+  }
+
+  private restBones(p: Person): void {
+    for (let i = 0; i < p.rest.length; i++) p.rest[i].bone.quaternion.copy(p.rest[i].q);
   }
 
   private animatePerson(p: Person, dt: number, firstPerson: boolean): void {
     const obj = p.obj;
     if (!obj.visible) return;
     const pos = obj.position;
-    // who they look at: Leah's eyes (in play, when she is near and in front), or their look point
+    // who they look at: Leah's eyes (in play, when she is near), or their look point
     let tx = _eye.x;
     let ty = _eye.y;
     let tz = _eye.z;
-    if (p.sit && p !== this.leahBody) {
+    const sx = _eye.x - pos.x;
+    const sz = _eye.z - pos.z;
+    const leahDist = Math.sqrt(sx * sx + sz * sz);
+    const isLeah = p === this.leahBody;
+    if (p.sit && !isLeah) {
       // on the step Peter looks out over the yards, or at Leah when he speaks to her
       const lb = this.leahBody!.obj.position;
-      tx = p.talking || this.t - this.nudgeAt < 3 ? lb.x : pos.x - 0.2;
-      ty = p.talking || this.t - this.nudgeAt < 3 ? 0.75 : 1.0;
-      tz = p.talking || this.t - this.nudgeAt < 3 ? lb.z : pos.z - 5;
-    } else if (p === this.leahBody) {
+      const at = p.talking || this.t - this.nudgeAt < 3;
+      tx = at ? lb.x : pos.x - 0.2;
+      ty = at ? 0.78 : 1.0;
+      tz = at ? lb.z : pos.z - 5;
+    } else if (isLeah) {
+      // Leah on the step: at Peter while he talks to her, out over the yards otherwise
       const pe = this.people.get('peter')!.obj.position;
       const at = this.speaker === this.people.get('peter') && this.speaker.talking;
       tx = at ? pe.x : pos.x + 0.3;
       ty = at ? 0.8 : 0.9;
       tz = at ? pe.z : pos.z - 5;
     }
+    // turned to Leah: talking, her partner in a conversation, or she has come up to them
+    const reach = ENGAGE_R[p.key] + (p.engaged ? ENGAGE_HYST : 0);
+    const free = firstPerson && !isLeah && !p.sit && !p.look;
+    p.engaged = free && (p.talking || p === this.partner || leahDist < reach);
+    p.engageT = p.engaged ? p.engageT + dt : 0;
     const sp = this.speaker;
-    const other = !p.sit && !p.look && sp !== null && sp !== p && sp.talking && sp.obj.visible;
+    const other = !p.engaged && !p.sit && !p.look && sp !== null && sp !== p && sp.talking && sp.obj.visible;
+    let glancing = false;
+    if (PEOPLE[p.key].glance && free && !p.engaged && !isLeah) {
+      // Dana's glances over her shoulder while Leah is about, now and then
+      if (leahDist < GLANCE.range && this.t >= p.glanceNext) {
+        p.glanceUntil = this.t + GLANCE.hold;
+        p.glanceNext = this.t + GLANCE.hold + GLANCE.every + Math.random() * GLANCE.jitter;
+      }
+      glancing = p.glanceUntil > this.t;
+    }
     if (other) {
       // someone else is talking: look round at them (if they are in the room with you)
       const ox = sp.obj.position.x - pos.x;
@@ -1085,6 +1255,11 @@ export default class PeterHome extends BaseScene {
         ty = HEAD_H[sp.key];
         tz = sp.obj.position.z;
       }
+    } else if (!p.engaged && !glancing && !p.sit && !p.look && p.gaze) {
+      // nobody needs them: what they were watching (Milo: the TV)
+      tx = p.gaze.x;
+      ty = p.gaze.y;
+      tz = p.gaze.z;
     }
     if (p.look) {
       tx = p.look.x;
@@ -1095,28 +1270,40 @@ export default class PeterHome extends BaseScene {
     const dz = tz - pos.z;
     const dist = Math.sqrt(dx * dx + dz * dz);
     const toYaw = Math.atan2(dx, dz);
-    let rel = toYaw - p.baseYaw;
-    while (rel > Math.PI) rel -= Math.PI * 2;
-    while (rel < -Math.PI) rel += Math.PI * 2;
-    // attention: near, or in conversation
-    const near = p.sit || p.look ? 1 : other ? 0.75 : firstPerson && dist < 3.2 && Math.abs(rel) < 2.2 ? 1 : 0;
-    const want = p.talking ? 1 : near * (p.key === 'dana' ? 0.7 : 1);
-    p.attention += (want - p.attention) * Math.min(1, dt * 2.5);
-    // the body turns toward Leah when they talk (Dana only half: the pot needs her)
+    // attention: how far the head goes to its target
+    const want = p.sit || p.look || p.engaged ? 1 : other ? 0.75 : glancing ? 0.85 : p.gaze && !isLeah ? 0.8 : 0;
+    p.attention += (want - p.attention) * Math.min(1, dt * 3);
     if (!p.sit) {
-      const bodyWant = p.baseYaw + (!other && (p.talking || (near && dist < 1.8)) ? rel * p.turn * 0.6 : 0);
-      p.yaw += (bodyWant - p.yaw) * Math.min(1, dt * 1.6);
+      // the body: its mark's facing, or (once the head has led for BODY_LAG s) round to Leah on a
+      // damped spring, so the turn has weight and settles instead of snapping
+      let bodyWant = p.baseYaw;
+      if ((p.engaged && p.engageT > BODY_LAG) || p.look) {
+        let rel = wrapAngle(toYaw - p.baseYaw);
+        // someone right behind: keep turning the way they started (no flip across the back)
+        if (Math.abs(rel) > 2.75) rel = Math.abs(rel) * p.turnSign;
+        else p.turnSign = rel >= 0 ? 1 : -1;
+        bodyWant = p.baseYaw + rel * (p.look ? Math.max(p.turn, 0.6) : p.turn);
+      }
+      const err = wrapAngle(bodyWant - p.yaw);
+      const k = BODY_SPRING.k;
+      p.yawVel += (k * err - 2 * Math.sqrt(k) * BODY_SPRING.damp * p.yawVel) * dt;
+      p.yawVel = THREE.MathUtils.clamp(p.yawVel, -BODY_SPRING.maxVel, BODY_SPRING.maxVel);
+      p.yaw += p.yawVel * dt;
       obj.rotation.y = p.yaw;
     }
-    let headRel = toYaw - p.yaw;
-    while (headRel > Math.PI) headRel -= Math.PI * 2;
-    while (headRel < -Math.PI) headRel += Math.PI * 2;
-    const yawT = THREE.MathUtils.clamp(headRel, -1.2, 1.2) * p.attention;
+    const headRel = wrapAngle(toYaw - p.yaw);
+    const yawT = THREE.MathUtils.clamp(headRel, -HEAD_REACH, HEAD_REACH) * p.attention;
     const headH = p.sit ? 0.85 : HEAD_H[p.key] - 0.07;
     const pitchT = THREE.MathUtils.clamp(Math.atan2(ty - headH, Math.max(0.3, dist)), -0.5, 0.6) * p.attention;
-    p.headYaw += (yawT - p.headYaw) * Math.min(1, dt * 4);
-    p.headPitch += (pitchT - p.headPitch) * Math.min(1, dt * 4);
-    for (let i = 0; i < p.free.length; i++) p.free[i].bone.quaternion.copy(p.free[i].rest);
+    p.headYaw += (yawT - p.headYaw) * Math.min(1, dt * HEAD_RATE);
+    p.headPitch += (pitchT - p.headPitch) * Math.min(1, dt * HEAD_RATE);
+    // the weight of a turn: they dip a little onto the turning foot
+    const dip = p.sit ? 0 : 0.012 * Math.min(1, Math.abs(p.yawVel) / 2);
+    if (p.key === 'june' && !isLeah) {
+      // a little hop when June wins a round
+      const h = this.t - this.hopAt;
+      obj.position.y = p.baseY - dip + (h >= 0 && h < 0.9 ? Math.abs(Math.sin(h * Math.PI * 3.3)) * 0.05 * (1 - h / 0.9) : 0);
+    } else if (!p.sit) obj.position.y = p.baseY - dip;
     obj.updateMatrixWorld(true);
     if (p.sit) this.applySit(p);
     // the turn: 40 % in the neck, the rest in the head; the pitch in the head
@@ -1125,11 +1312,6 @@ export default class PeterHome extends BaseScene {
       rotateBoneWorld(p.head, _up, p.headYaw * 0.6);
       _v.set(Math.cos(p.yaw + p.headYaw), 0, -Math.sin(p.yaw + p.headYaw));
       rotateBoneWorld(p.head, _v, -p.headPitch);
-    }
-    // a little hop when June wins a round
-    if (p.key === 'june') {
-      const h = this.t - this.hopAt;
-      obj.position.y = p.baseY + (h >= 0 && h < 0.9 ? Math.abs(Math.sin(h * Math.PI * 3.3)) * 0.05 * (1 - h / 0.9) : 0);
     }
   }
 
