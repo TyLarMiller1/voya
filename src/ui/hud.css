@@ -1055,10 +1055,16 @@ html:not(.pixel-font) #hud {
   text-wrap: balance;
 }
 
-/* ---- settings: PS1 options list ---- */
+/* ---- settings: PS1 options list ----
+ * A long list of values to scan: the backdrop (the title's lit sign, a paused frame) is pulled
+ * almost to black and grey behind it (FEEL r5 #8: the tan sign sat behind the amber values at
+ * 18 %), unlike the airy start card. Where backdrop-filter is unsupported the shade alone is
+ * 94 %. */
 #menu .screen.settings,
 #menu .screen.controls-card {
-  background: rgba(2, 3, 5, 0.82);
+  background: rgba(2, 3, 5, 0.94);
+  -webkit-backdrop-filter: saturate(0.2) brightness(0.6);
+  backdrop-filter: saturate(0.2) brightness(0.6);
   cursor: default;
 }
 #menu .settings .big,

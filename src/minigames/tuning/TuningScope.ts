@@ -16,6 +16,11 @@ const TRACE = '#8cf0a0';
 const TRACE_HOT = '#e4ffe8';
 const SNOW = '#3c7a4c';
 const LOCK = '#c8ffd4';
+/** The cap's notch on the hold bar, and the listen lamp (a small amber pilot on the tube's rim). */
+const NOTCH = '#5c8a64';
+const LAMP_DIM = '#3a2c12';
+const LAMP_ON = '#ffc860';
+const LAMP_HALF = '#d89838';
 
 /**
  * The diegetic presentation of the tuning minigame: an oscilloscope tube drawn
@@ -26,9 +31,16 @@ const LOCK = '#c8ffd4';
  *  - the green trace: the live wave at the dial's frequency, with vertical
  *    noise scaled by the layer's `noise` x (1 - match) and snow dots, so the
  *    picture clears as the wave matches;
- *  - a hold bar along the bottom (progress to lock; hidden while a scene caps
- *    the hold, TuningState.capped) and a brief bloom-free flash of the trace
- *    when a layer locks; the ghost follows the drifting target (st.target);
+ *  - a hold bar along the bottom (progress to lock) and a brief bloom-free flash
+ *    of the trace when a layer locks; the ghost follows the drifting target
+ *    (st.target). While a scene caps the hold (TuningState.capped, 1.2 under the
+ *    talk) the bar shows a notch at the cap and fills only to it, and the listen
+ *    lamp (an amber pilot left of the bar) is dim; matched at the cap
+ *    (TuningState.listening) the lamp glows, breathing slowly, the bar rests on the
+ *    notch and the trace sits still: nothing is wrong with the dial, she is
+ *    listening (FEEL r5 #6). The wander's motion shows as interference snow
+ *    (`interference(k)`, the minigame feeds it the drift's speed), so a target
+ *    sliding off reads as the radio, not as the dial slipping;
  *  - `disturb(k)`: a burst of snow (an interruption: a surge through the set).
  * Game time only (update(dt)), redrawn at SCOPE_HZ; no allocations per frame
  * (constant fill styles, fillRect per column). Unreal: a canvas render target
@@ -44,6 +56,8 @@ export class TuningScope {
   private seed = 1;
   private flash = 0;
   private snow = 0;
+  private noise = 0;
+  private lampT = 0;
   /** 0..1 brightness of the whole tube (power on/off). */
   power = 1;
 
@@ -87,6 +101,11 @@ export class TuningScope {
     this.snow = Math.max(this.snow, k);
   }
 
+  /** Interference from the wander (0..1, a level, not a burst): a little snow while the target slides. */
+  interference(k: number): void {
+    this.noise = k;
+  }
+
   /** Flash the trace (a layer locked). */
   locked(): void {
     this.flash = 1;
@@ -107,6 +126,7 @@ export class TuningScope {
     this.phase += dt * 1.3;
     this.flash = Math.max(0, this.flash - dt * 1.6);
     this.snow = Math.max(0, this.snow - dt * 0.9);
+    this.lampT += dt;
     this.acc += dt;
     if (this.acc < 1 / SCOPE_HZ) return;
     this.acc = 0;
@@ -140,8 +160,11 @@ export class TuningScope {
       if ((x & 1) === 0) this.vline(x, prev, y);
       prev = y;
     }
-    // the live trace: dial frequency, drifting phase until matched, noise until matched
-    const noise = L.noise * (1 - m) * amp + this.snow * amp * 0.6;
+    // the live trace: dial frequency, drifting phase until matched, noise until matched (the
+    // wander's interference adds a little, but never while she is listening: the trace sits still)
+    const listening = st.listening;
+    const snowK = this.snow + (listening ? 0 : this.noise * 0.35);
+    const noise = L.noise * (1 - m) * amp + snowK * amp * 0.6;
     const ph = L.phase + (1 - m) * this.phase * 2.2;
     g.fillStyle = this.flash > 0.5 ? TRACE_HOT : TRACE;
     prev = mid - waveAt(0, st.frequency, ph, L.amplitude) * amp;
@@ -151,16 +174,33 @@ export class TuningScope {
       prev = y;
     }
     // snow: dots that thin out as the wave matches
-    const dots = Math.round((1 - m) * 90 + this.snow * 500);
+    const dots = Math.round((1 - m) * 90 + this.snow * 500 + (listening ? 0 : this.noise * 60));
     g.fillStyle = SNOW;
     for (let i = 0; i < dots; i++) g.fillRect((this.rand() * W) | 0, (this.rand() * (H - 10)) | 0, 1, 1);
-    // hold bar (progress to lock) and one pip per layer; while a scene caps the hold (st.capped) the
-    // bar is not drawn at all, so nothing sits frozen part-full while the lock is held back
-    if (!st.capped) {
-      g.fillStyle = GRID_MID;
-      g.fillRect(4, H - 6, W - 8 - st.layerCount * 6, 2);
-      g.fillStyle = LOCK;
-      g.fillRect(4, H - 6, Math.round((W - 8 - st.layerCount * 6) * st.progress), 2);
+    // hold bar (progress to lock) and one pip per layer; under a cap the bar has a notch at the cap
+    // and the listen lamp sits left of it (lit while matched at the cap: st.listening)
+    const capped = st.capped;
+    const bx = capped ? 12 : 4;
+    const bw = W - 4 - bx - st.layerCount * 6;
+    g.fillStyle = GRID_MID;
+    g.fillRect(bx, H - 6, bw, 2);
+    g.fillStyle = LOCK;
+    g.fillRect(bx, H - 6, Math.round(bw * st.progress), 2);
+    if (capped) {
+      const nx = bx + Math.round(bw * Math.min(1, st.holdCap / st.def.hold));
+      g.fillStyle = NOTCH;
+      g.fillRect(nx, H - 8, 1, 6);
+      // the lamp: dim, or a slow breath (never a blink: no flashing) while she listens
+      const on = listening ? 0.5 + 0.5 * Math.sin(this.lampT * 2.4) : -1;
+      g.fillStyle = on < 0 ? LAMP_DIM : on > 0.5 ? LAMP_ON : LAMP_HALF;
+      g.fillRect(3, H - 8, 6, 6);
+      if (on >= 0) {
+        g.fillStyle = LAMP_ON;
+        g.fillRect(4, H - 7, 4, 4);
+        // the matched bar rests on the notch in the lamp's amber
+        g.fillStyle = LAMP_HALF;
+        g.fillRect(bx, H - 6, Math.round(bw * st.progress), 2);
+      }
     }
     for (let i = 0; i < st.layerCount; i++) {
       g.fillStyle = i < st.layer || st.done ? LOCK : GRID_MID;

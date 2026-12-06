@@ -3308,11 +3308,13 @@ async function sceneFeelR3(browser) {
   await frames(page, 4);
   const dusk = await page.evaluate(() => {
     const g = window.__game; const sc = g.scenes.current; const t = g.renderer.shadowTint;
-    return { tint: [t.r, t.g, t.b].map((v) => +v.toFixed(3)), grade: +g.renderer.grade.toFixed(2), lamp: +sc.streetLamp.intensity.toFixed(1), amb: sc.ambient ? [sc.ambient.color.r, sc.ambient.color.b].map((v) => +v.toFixed(2)) : null };
+    const m = sc.streetMats[0]?.color;
+    return { tint: [t.r, t.g, t.b].map((v) => +v.toFixed(3)), grade: +g.renderer.grade.toFixed(2), lamp: +sc.streetLamp.intensity.toFixed(1), street: m ? [m.r, m.b].map((v) => +v.toFixed(2)) : null };
   });
   await shot(page, 'feel-r3-1_2-dusk.png');
-  check('1.2: the time skip lands on a graded blue hour (shadows and ambient lean blue, the grade up) with the sodium lamps on',
-    dusk.tint[2] > dusk.tint[0] * 3 && dusk.grade > 1.1 && dusk.lamp > 10 && !!dusk.amb && dusk.amb[1] > dusk.amb[0] * 1.5, JSON.stringify(dusk));
+  // ART r5 #4: the blue hour is the street's (its batches tinted), the room stays warm, the post grade is the day's
+  check('1.2: the time skip lands on the blue hour outside (the street batches blue) against the warm shop, with the sodium lamps on',
+    !!dusk.street && dusk.street[1] > dusk.street[0] * 1.8 && dusk.lamp > 10, JSON.stringify(dusk));
   check('no console errors (scene feel r3, 1.2)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
@@ -4571,6 +4573,103 @@ async function characterKits(browser) {
 }
 
 /**
+ * Phase 3 fix round 5, 1.2 (SHOP): the street bin left out of the window by its sets.json row
+ * name; the shop bell's mark on SM_ShopFrontDoor's SOCKET_Bell; Mrs. Adeyemi's unit staged off
+ * to Okoye's side (his own chest screen turned down), the counter's hull up to its top board (no
+ * prompt through the lip); the dusk graded as two hues (the street's batches blue, the batten
+ * warm, the post grade left alone), two shots (a square-on wide, a long lens on the figure facing
+ * the shop) and a fade that lands on the clock with half a second of black.
+ */
+async function okoyeShopRound5(browser) {
+  const page = await newPage(browser, '1_2-r5');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await inPlay(page);
+  const data = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    const bin = g.data.sets.sets.main_street.placements.find((r) => r.name === 'street_bin_okoye');
+    const door = g.assets.getModel('model.prop.shop_front_door');
+    let sock = null;
+    door?.updateMatrixWorld(true);
+    door?.traverse((o) => { if (o.name.startsWith('SOCKET_Bell')) sock = o.getWorldPosition(o.position.clone()).toArray(); });
+    const bell = sc.bellPos.toArray();
+    const counter = g.data.scenes.scenes['1_2'].marks.suit_counter.pos;
+    const ok = sc.okoyeMark.pos;
+    const screens = [];
+    sc.okoye.traverse((o) => { if (o.isMesh && /^screen_(front|back)/.test(o.name)) screens.push(+(o.material.userData.staticGain ?? 1).toFixed(2)); });
+    // the counter's hull: the tallest collider over the counter's footprint
+    let top = 0;
+    for (const b of sc.collision.boxes) if (b.max.y < 1.3 && b.min.x < -2.5 && b.max.x > 0.8 && b.min.z < 0.2 && b.max.z > 0.5) top = Math.max(top, b.max.y);
+    return { bin: bin ? { asset: bin.asset } : null, sock, bell, apart: +Math.hypot(counter[0] - ok[0], counter[2] - ok[2]).toFixed(2), screens, top: +top.toFixed(3) };
+  });
+  const bellOk = !!data.sock && Math.hypot(data.sock[0] - data.bell[0], data.sock[1] - data.bell[1], data.sock[2] - data.bell[2]) < 0.05;
+  check("1.2 r5: the street bin is a named main_street row (street_bin_okoye), the bell's mark sits on the door's SOCKET_Bell",
+    data.bin?.asset === 'model.city.trash_can' && bellOk, JSON.stringify(data));
+  check("1.2 r5: the suit unit lies off to Okoye's side (> 0.5 m from him), his own screens turned down, the counter's hull up to its top board",
+    data.apart > 0.5 && data.screens.length > 0 && data.screens.every((g) => g < 0.6) && data.top >= 0.965, JSON.stringify(data));
+  // the dusk: straight into the cutscene (the bench is okoyeShop's)
+  await page.evaluate(() => { window.__game.dialogue.stop(); window.__game.cutscenes.play('1_2_dusk'); });
+  const tintDay = await page.evaluate(() => window.__game.renderer.shadowTint.getHex());
+  await until(page, () => window.__game.cutscenes.time >= 6.3 && window.__game.scenes.current.dusk >= 1, null, WAIT);
+  await frames(page, 4);
+  const dusk = await page.evaluate(() => {
+    const g = window.__game; const sc = g.scenes.current; const c = g.activeCamera;
+    const m = sc.streetMats[0]?.color; const bat = sc.battenLight.color;
+    const f = sc.figure.getWorldPosition(sc.figure.position.clone()); f.y += 1.3; f.project(c);
+    return { street: m ? [m.r, m.b].map((v) => +v.toFixed(2)) : null, batten: [bat.r, bat.b].map((v) => +v.toFixed(2)), tint: g.renderer.shadowTint.getHex(), lamp: +sc.streetLamp.intensity.toFixed(1), fov: +c.fov.toFixed(1), fig: [+f.x.toFixed(2), +f.y.toFixed(2)] };
+  });
+  await shot(page, 'shop-r5-dusk-figure.png');
+  check('1.2 r5 dusk: two hues (the street batches blue, the batten warm, the post grade untouched), the lamps on, the cut to a long lens on the figure',
+    !!dusk.street && dusk.street[1] > dusk.street[0] * 1.8 && dusk.batten[0] > dusk.batten[1] * 1.3 && dusk.tint === tintDay && dusk.lamp > 10 && dusk.fov < 22 && Math.abs(dusk.fig[0]) < 0.4 && Math.abs(dusk.fig[1]) < 0.6,
+    JSON.stringify({ ...dusk, tintDay }));
+  const black = await until(page, () => window.__game.cutscenes.playing === '1_2_dusk' && window.__game.fade.level >= 0.999, null, WAIT);
+  const tBlack = await page.evaluate(() => window.__game.cutscenes.time);
+  const left = await until(page, () => window.__game.flags.get('1_2_done') === true, null, WAIT);
+  check('1.2 r5 dusk: the fade lands on the clock (fully black at ~10 s) and leaves after half a second of black, not two',
+    black && left && tBlack >= 9.8 && tBlack < 10.3, JSON.stringify({ black, left, tBlack }));
+  check('no console errors (1.2 r5)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * Phase 3 fix round 5, menus (SHOP): the settings card's backdrop is all but black (the title's
+ * lit sign no longer sits behind the values), and the end card's STOP counter holds the run's
+ * play time (MenuSystem.playMs: real time while playing), not the page's time since boot.
+ */
+async function menusRound5(browser) {
+  const page = await newPage(browser, 'menus-r5');
+  await page.goto(`${BASE}?debug=1`);
+  await onTitle(page);
+  await page.evaluate(() => document.querySelector('#menu [data-action="settings"]')?.click());
+  await until(page, () => window.__game.menus.screen === 'settings');
+  await frames(page, 6);
+  const bg = await page.evaluate(() => {
+    const st = getComputedStyle(document.querySelector('#menu .screen.settings'));
+    const a = /rgba?\(([^)]+)\)/.exec(st.backgroundColor)?.[1].split(',').map(Number);
+    return { alpha: a && a.length === 4 ? a[3] : 1, filter: st.backdropFilter || st.webkitBackdropFilter || '' };
+  });
+  await shot(page, 'menus-r5-settings.png', { still: true });
+  check('settings card: the backdrop is shaded to >= 90 % and greyed (the title sign no longer reads behind the values)', bg.alpha >= 0.9, JSON.stringify(bg));
+  await page.close();
+
+  const p2 = await newPage(browser, 'end-r5');
+  await p2.goto(`${BASE}?debug=1&autostart=1&scene=test_room`);
+  await inPlay(p2);
+  const m0 = await p2.evaluate(() => window.__game.menus.playMs);
+  await frames(p2, 40);
+  const m1 = await p2.evaluate(() => window.__game.menus.playMs);
+  const tc = await p2.evaluate(() => {
+    const g = window.__game;
+    g.menus.playMs = 3723000;
+    g.menus.showEnd({ links: {}, onPlayAgain() {}, onMainMenu() {} });
+    return document.querySelector('#menu .screen.end .osd-tr')?.textContent ?? '';
+  });
+  check("end card: the STOP counter holds the run's play time (it grows while playing; 1:02:03 shown for 3723 s)", m1 > m0 && /1:02:03/.test(tc), JSON.stringify({ m0, m1, tc }));
+  check('no console errors (menus r5)', p2.errors.length === 0, p2.errors.join('\n'));
+  await p2.close();
+}
+
+/**
  * Phase 3 fix round 3, engine and UI feel: the title card holds (inert) through the load and
  * steps out once play starts; P.1's one-time hints (move keys and pad glyphs, the battery
  * rule), once per save, under the objective; tape black under cards (never RGB 0); the end
@@ -4733,7 +4832,7 @@ async function feelUiRound3(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, titleKeyArt, quitToTitle, quitConfirm };
+    const CHECKS = { robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -4778,6 +4877,8 @@ async function feelUiRound3(browser) {
       await walkToWorkR4(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
+      await okoyeShopRound5(browser);
+      await menusRound5(browser);
       await sceneFeelR3(browser);
       await fpArms(browser);
       await characterKits(browser);
