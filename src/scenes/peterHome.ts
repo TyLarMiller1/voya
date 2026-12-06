@@ -298,13 +298,13 @@ export default class PeterHome extends BaseScene {
     this.flushProps();
   }
 
-  /** Doors and hand props: hide collision helpers, light their emit parts. */
+  /** Doors and hand props: light their emit parts. */
   private dressModel(root: THREE.Object3D): void {
     root.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
-      if (m.name.startsWith('UCX_')) m.visible = false;
-      else if (m.name.startsWith('emit_')) {
+      // (UCX_ hulls come hidden from AssetManager: prepareLoadedModel)
+      if (m.name.startsWith('emit_')) {
         const src = m.material as THREE.MeshLambertMaterial;
         if (src.map && !this.skyMat.emissiveMap) this.skyMat.emissiveMap = src.map;
         m.material = this.skyMat;
@@ -333,15 +333,18 @@ export default class PeterHome extends BaseScene {
     peter.traverse((o) => {
       if (o.name === 'suit' || o.name === 'badge' || o.name === 'screen_front' || o.name === 'screen_back') o.visible = false;
     });
-    // June's dimmed screens: the game turns them up; remember where they rest
+    // June's dimmed screens: the game turns them up. Each gets a live screen of this scene's own
+    // (never the asset cache's shared material); its rest level is the gain it was authored at
+    const juneScreens: THREE.Mesh[] = [];
     this.people.get('june')!.obj.traverse((o) => {
       const m = o as THREE.Mesh;
-      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) {
-        const mat = m.material as THREE.MeshLambertMaterial;
-        this.juneScreens.push(mat);
-        this.juneScreenBase.push(mat.emissiveIntensity);
-      }
+      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) juneScreens.push(m);
     });
+    for (const m of juneScreens) {
+      const mat = this.liveScreen(m);
+      this.juneScreens.push(mat);
+      this.juneScreenBase.push(mat.userData.staticGain as number);
+    }
     // Leah's body for the third-person shots
     const leah = this.addModel('model.leah', [0, 0, 0], 0);
     leah.visible = false;
@@ -598,7 +601,7 @@ export default class PeterHome extends BaseScene {
       }
       this.giggle();
     })();
-    for (let i = 0; i < this.juneScreens.length; i++) this.juneScreens[i].emissiveIntensity = this.juneScreenBase[i];
+    for (let i = 0; i < this.juneScreens.length; i++) this.screenGain(this.juneScreens[i], this.juneScreenBase[i]);
     this.screenHiss?.setVolume(0, 0.4);
     if (g + 1 === 3) ctx.objectives.set('1_4_play_count');
     else if (g + 1 >= 5) ctx.objectives.set('1_4_plates');
@@ -767,7 +770,7 @@ export default class PeterHome extends BaseScene {
     const dz = s[2] - _eye.z;
     const k = clamp01(1 - Math.sqrt(dx * dx + dz * dz) / 5.5);
     const k2 = k * k;
-    for (let i = 0; i < this.juneScreens.length; i++) this.juneScreens[i].emissiveIntensity = this.juneScreenBase[i] * (0.7 + 2.6 * k2);
+    for (let i = 0; i < this.juneScreens.length; i++) this.screenGain(this.juneScreens[i], this.juneScreenBase[i] * (0.7 + 2.6 * k2), dt);
     this.screenHiss?.setVolume(0.012 + 0.09 * k2, 0.15);
     if (!this.screenCaptioned && k > 0.3) {
       this.screenCaptioned = true;
@@ -934,7 +937,7 @@ export default class PeterHome extends BaseScene {
     for (const s of this.loops) s.stop(0.4);
     this.loops = [];
     this.kitchenLoop = this.kidsLoop = this.tvLoop = this.screenHiss = this.wind = this.siren = null;
-    for (let i = 0; i < this.juneScreens.length; i++) this.juneScreens[i].emissiveIntensity = this.juneScreenBase[i];
+    for (let i = 0; i < this.juneScreens.length; i++) this.screenGain(this.juneScreens[i], this.juneScreenBase[i]);
     for (const p of this.peopleList) talk(p.obj, 0);
   }
 

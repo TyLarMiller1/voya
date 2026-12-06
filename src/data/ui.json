@@ -236,5 +236,11 @@
     "startTitle": "COULD NOT START",
     "startBody": "Something broke while loading.\nReload the page to try again.",
     "startHint": "Details are in the browser console (F12)"
+  },
+  "end": {
+    "osd": "STOP",
+    "tease": "What happened to Leah? Find out in the full game.",
+    "playAgain": "PLAY AGAIN",
+    "mainMenu": "MAIN MENU"
   }
 }

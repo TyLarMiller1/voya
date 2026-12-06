@@ -16,6 +16,7 @@ import { makeStateSetter } from './stateSetter';
 import { PS1Renderer } from '../rendering/Renderer';
 import { setPS1Strength } from '../rendering/ps1Material';
 import { AssetManager } from '../assets/AssetManager';
+import { setStaticCalm } from '../assets/placeholderModels';
 import { AudioSystem } from '../audio/AudioSystem';
 import { PlayerController } from '../player/PlayerController';
 import { Hud } from '../ui/Hud';
@@ -64,6 +65,14 @@ export interface GameFlow {
    * a user gesture. Resolves once play has started.
    */
   newGame(): Promise<void>;
+  /**
+   * The demo is over (the end scene): the save is cleared (SaveSystem.complete: CONTINUE
+   * must never drop a player who has seen the end back into the last scene; the title then
+   * offers PRESS START, a new game), play stops (state menu, mouse free, no pause card), and
+   * the end screen (MenuSystem.showEnd) stays up until the player picks PLAY AGAIN, MAIN
+   * MENU or a link.
+   */
+  endScreen(): void;
 }
 
 export interface GameContext {
@@ -191,6 +200,7 @@ export class Game {
     ctx.game = {
       toTitle: () => this.toTitle(),
       newGame: () => new Promise<void>((resolve) => this.begin(() => this.newGame(), resolve)),
+      endScreen: () => this.endScreen(),
     };
     this.ctx = ctx;
 
@@ -231,6 +241,8 @@ export class Game {
       setPS1Strength(s);
       renderer.brightness = settings.get('brightness');
       renderer.calm = settings.get('reduceFlashing');
+      // REDUCE FLASHING calms every screen's static too (its 15 Hz breathing, the tube surges)
+      setStaticCalm(settings.get('reduceFlashing'));
     };
     applyVisual();
     // MONO AUDIO: setMono works before the AudioContext exists (it is created on the first unlock)
@@ -393,6 +405,22 @@ export class Game {
     ctx.save.clear();
     ctx.flags.clear();
     await ctx.scenes.goTo(this.firstSceneId(), { autosave: true });
+  }
+
+  /** GameFlow.endScreen: see GameFlow. */
+  private endScreen(): void {
+    const ctx = this.ctx;
+    this.flowGen++;
+    ctx.save.complete();
+    ctx.dialogue.stop();
+    ctx.hud.hidePhone();
+    ctx.hud.setPrompt(null);
+    this.pause.toMenu();
+    ctx.menus.showEnd({
+      links: ctx.data.links,
+      onPlayAgain: () => void ctx.game.newGame(),
+      onMainMenu: () => void ctx.game.toTitle(),
+    });
   }
 
   /** In flight: a second QUIT TO TITLE while the first is fading is ignored. */

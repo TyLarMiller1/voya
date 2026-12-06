@@ -62,6 +62,7 @@
  *
  *   node scripts/smoke.cjs                 checks + screenshots
  *   SHOTS_ONLY=1 node scripts/smoke.cjs    skip movement checks
+ *   SMOKE_ONLY=endCard,gpuMemory node scripts/smoke.cjs    run only these check functions (any listed in CHECKS)
  *   PORT=4184 node scripts/smoke.cjs       use another port
  */
 const { spawn } = require('node:child_process');
@@ -1525,6 +1526,21 @@ async function gpuMemory(browser) {
   const steady = counts.slice(1).every((c) => c.textures === counts[1].textures && c.geometries === counts[1].geometries);
   const growth = { textures: counts[4].textures - counts[0].textures, geometries: counts[4].geometries - counts[0].geometries };
   check('GPU memory is stable across 4 scene reloads (no leaked geometry or bone textures)', steady && growth.textures <= 0 && growth.geometries <= 0, JSON.stringify({ counts, growth }));
+  // P.1's battery-death restart (ENG r1 #3): the scene reloads at its checkpoint with the set in
+  // young Leah's arms, a view model under the player camera; its geometry must be freed every time
+  const p1 = [];
+  for (let i = 0; i < 4; i++) {
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.flags.set('p1_closet_now', true);
+      return g.scenes.goTo('p1', { spawn: 'closet_now' });
+    });
+    await until(page, () => { const g = window.__game; return g.scenes.current?.id === 'p1' && !g.scenes.isLoading && g.state === 'playing'; });
+    await frames(page, 6);
+    p1.push(await mem());
+  }
+  const p1Steady = p1.slice(1).every((c) => c.textures === p1[1].textures && c.geometries === p1[1].geometries);
+  check('GPU memory is stable across 4 P.1 checkpoint restarts (the held set under the camera is freed)', p1Steady, JSON.stringify(p1));
   check('no console errors (GPU memory run)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -1571,19 +1587,118 @@ async function peterHome(browser) {
   await page.close();
 }
 
-/** The end card: "end" loads, shows "Thanks for playing the demo", never saves, then goes back to the title. */
+/**
+ * The end screen (FEEL r1 #1, #11; ENG r1 spec gaps): "end" loads frozen (no fall, no landing, no
+ * step), "Thanks for playing the demo" over the logo, PLAY AGAIN / MAIN MENU and one button per
+ * links.json url (none while every url is empty); it stays until a pick; reaching it clears the
+ * save, so MAIN MENU leads to a title with no CONTINUE.
+ */
 async function endCard(browser) {
   const page = await newPage(browser, 'end');
+  // a save from the last scene, as a player who just played 1.4 has
+  await page.addInitScript(() => localStorage.setItem('distortedLight.save.v1', JSON.stringify({ v: 2, scene: '1_4', flags: {}, savedAt: 1 })));
   await page.goto(`${BASE}?debug=1&autostart=1&scene=end`);
   const loaded = await until(page, () => window.__game?.scenes.current?.id === 'end' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    window.__steps = 0;
+    window.__game.events.on('player:footstep', () => window.__steps++);
+    window.__y0 = window.__game.player.position.y;
+  });
+  const shown = await until(page, () => window.__game.menus.screen === 'end' && window.__game.state === 'menu');
   const want = await page.evaluate(() => window.__game.data.ui.hud.endThanks);
-  const shown = await until(page, (t) => [...document.querySelectorAll('.card')].some((e) => e.textContent.includes(t) && getComputedStyle(e).display !== 'none'), want);
-  if (shown) await shot(page, 'end-card.png');
-  check('"end" loads and shows the end card', loaded && shown, JSON.stringify({ loaded, shown }));
-  const back = await until(page, () => window.__game.state === 'menu' && window.__game.menus.screen === 'start');
-  const saved = await page.evaluate(() => window.__game.save.load()?.scene ?? null);
-  check('the end card returns to the title and is never saved', back && saved !== 'end', JSON.stringify({ back, saved }));
+  const armed = await until(page, (t) => {
+    const s = document.querySelector('#menu.show .screen.end.s3');
+    return !!s && s.textContent.includes(t) && document.activeElement?.dataset?.action === 'again';
+  }, want);
+  if (armed) await shot(page, 'end-card.png', { still: true });
+  const body = await page.evaluate(() => ({ steps: window.__steps, dy: window.__game.player.position.y - window.__y0, frozen: window.__game.player.frozen }));
+  check('"end": the body is frozen (no fall, no footstep or landing)', loaded && body.steps === 0 && Math.abs(body.dy) < 1e-6 && body.frozen, JSON.stringify(body));
+  const ui = await page.evaluate(() => {
+    const g = window.__game;
+    const acts = [...document.querySelectorAll('#menu .screen.end button')].map((b) => b.dataset.action);
+    const filled = Object.values(g.data.links).filter((l) => l.url).length;
+    return { acts, filled, tease: document.querySelector('#menu .screen.end .tease')?.textContent === g.data.ui.end.tease, logo: !!document.querySelector('#menu .screen.end .logo') };
+  });
+  check('the end screen shows the thanks, logo, tease, PLAY AGAIN and MAIN MENU (link buttons only for filled urls)', shown && armed && ui.tease && ui.logo && ui.acts.includes('again') && ui.acts.includes('menu') && ui.acts.filter((a) => a.startsWith('link:')).length === ui.filled, JSON.stringify(ui));
+  // it stays: Esc does nothing, and no timer takes it away
+  await page.keyboard.press('Escape');
+  await frames(page, 30);
+  const stays = await page.evaluate(() => window.__game.menus.screen === 'end');
+  const saved = await page.evaluate(() => window.__game.save.load());
+  check('the end screen stays until a pick, and reaching it cleared the save', stays && saved === null, JSON.stringify({ stays, saved }));
+  // a filled link shows its button (the data, not the code, decides)
+  const linkShown = await page.evaluate(() => {
+    const g = window.__game;
+    g.menus.showEnd({ links: { steam: { label: 'Wishlist on Steam', url: 'https://example.com/' }, discord: { label: 'Join the Discord', url: '' } }, onPlayAgain() {}, onMainMenu() {} });
+    return [...document.querySelectorAll('#menu .screen.end button')].map((b) => b.dataset.action);
+  });
+  check('a links.json entry with a url gets its button; an empty one stays hidden', linkShown.includes('link:steam') && !linkShown.includes('link:discord'), JSON.stringify(linkShown));
+  await page.evaluate(() => window.__game.game.toTitle());
+  const title = await until(page, () => window.__game.state === 'menu' && window.__game.menus.screen === 'start' && !window.__game.scenes.isLoading);
+  const cont = await page.evaluate(() => !!document.querySelector('#menu .screen.start [data-action="continue"]'));
+  check('MAIN MENU after the end: the title offers no CONTINUE', title && !cont, JSON.stringify({ title, cont }));
   check('no console errors (end card)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * Engine fixes (ENG r1 #1, #2; P3 fix round 1): no `UCX_` collision hull is drawn in any scene
+ * (AssetManager hides them once), and a live screen a scene brightens keeps that level through
+ * the shared 15 Hz static refresh (June's screen strobed 2.8x at 15 Hz while seeking).
+ */
+async function engineFixes(browser) {
+  const page = await newPage(browser, 'engine-fixes');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  const hulls = {};
+  for (const id of ['p1', '1_1', '1_4']) {
+    if (id !== 'p1') await page.evaluate((id) => window.__game.scenes.goTo(id, {}), id);
+    await until(page, (id) => window.__game?.scenes.current?.id === id && !window.__game.scenes.isLoading, id);
+    await frames(page, 3);
+    hulls[id] = await page.evaluate(() => {
+      const g = window.__game;
+      const seen = [];
+      g.scenes.current.scene.traverse((o) => {
+        if (!o.name.startsWith('UCX_')) return;
+        let v = true;
+        for (let p = o; p; p = p.parent) v = v && p.visible;
+        if (v) seen.push(o.name);
+      });
+      // a view model under the camera (P.1's set in Leah's arms) counts too
+      g.player.camera.traverse((o) => o.name.startsWith('UCX_') && o.visible && seen.push(o.name));
+      return seen;
+    });
+  }
+  check('no UCX_ collision hull is drawn (P.1, 1.1, 1.4)', Object.values(hulls).every((h) => h.length === 0), JSON.stringify(hulls));
+  // 1.4: June's screens are the scene's own, and a level set through screenGain holds every frame
+  const june = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    g.cutscenes.skip?.();
+    const cached = [];
+    g.assets.getModel('model.june').traverse((o) => o.isMesh && o.name.startsWith('screen_') && cached.push(o.material));
+    const mats = [];
+    sc.scene.traverse((o) => {
+      if (!o.isMesh || !o.name.startsWith('screen_') || !o.material.userData.staticRect || cached.includes(o.material)) return;
+      o.frustumCulled = false; // drawn (and refreshed) wherever the camera looks
+      mats.push(o.material);
+    });
+    window.__juneRatios = [];
+    for (const m of mats) {
+      sc.screenGain(m, 2.4);
+      const prev = m.onBeforeRender;
+      m.onBeforeRender = function (...a) {
+        prev.apply(this, a);
+        window.__juneRatios.push(this.emissiveIntensity / this.userData.staticGain);
+      };
+    }
+    return { own: mats.length, cachedShared: cached.length };
+  });
+  await frames(page, 45);
+  const ratios = await page.evaluate(() => window.__juneRatios);
+  const lo = Math.min(...ratios);
+  const hi = Math.max(...ratios);
+  check("1.4: June's screens are the scene's own and a set level holds through the 15 Hz refresh (no strobe)", june.own >= 1 && ratios.length > 10 && lo > 0.8 && hi < 1.08, JSON.stringify({ ...june, n: ratios.length, lo, hi }));
+  check('no console errors (engine fixes)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -1854,6 +1969,52 @@ async function aim(page, p, target) {
     g.player.pitch = Math.atan2(t[1] - eye.y, Math.hypot(dx, dz));
   }, [p, target]);
   await frames(page, 6);
+}
+
+/**
+ * 1.2's bench (fix round 1): the real Main Street in the window within budget; the dial goes live
+ * during the work talk (1_2_work still playing) with the mouse in the hint; the hold is capped so
+ * the minigame cannot lock under the talk; the radio click cuts to Okoye with the dial held; the
+ * burst comes only after the talk; the dusk shot ends on a held black into the next scene.
+ */
+async function okoyeBench(browser) {
+  const page = await newPage(browser, '1_2-bench');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await inPlay(page);
+  await aim(page, [-0.6, 0, 1.3], [-1.0, 1.4, 12]);
+  const street = await page.evaluate(() => {
+    const g = window.__game; const sc = g.scenes.current; const i = g.renderer.info;
+    return { gains: sc.streetGains.length, calls: i.drawCalls, tris: i.triangles };
+  });
+  const streetOk = street.gains > 0 && street.calls < 150 && street.tris < 50000;
+  await until(page, () => window.__game.objectives.current === '1_2_take');
+  await aim(page, [-0.6, 0, 1.25], [-0.8, 0.98, 0.45]);
+  await until(page, () => window.__game.interaction.target?.id === '1_2_screen');
+  await page.keyboard.press('KeyE');
+  await until(page, () => window.__game.objectives.current === '1_2_repair');
+  await aim(page, [-1.45, 0, -2.15], [-1.45, 1.02, -2.98]);
+  await until(page, () => window.__game.interaction.target?.id === '1_2_bench');
+  await page.keyboard.press('KeyE');
+  const live = await until(page, () => window.__game.scenes.current?.tuning?.active === true, null, WAIT * 2);
+  const during = await page.evaluate(() => ({ seq: window.__game.dialogue.currentOn('main'), hint: window.__game.hud.prompt }));
+  // tune onto the target with the mouse during the talk: the hold stops at its cap
+  for (let i = 0; i < 400; i++) {
+    const s = await page.evaluate(() => { const t = window.__game.scenes.current.tuning.state; return { d: t.solution() - t.value, frozen: t.frozen }; });
+    if (Math.abs(s.d) < 0.006) break;
+    if (!s.frozen) await page.evaluate((dx) => { window.__game.input.mouseDX += dx; }, Math.sign(s.d) * Math.min(30, (Math.abs(s.d) / 0.0011) * 0.5));
+    await frames(page, 2);
+  }
+  const capped = await until(page, () => { const t = window.__game.scenes.current.tuning.state; return t.held >= t.holdCap - 1e-6 && !t.done && window.__game.dialogue.currentOn('main') === '1_2_work'; }, null, WAIT);
+  const cut = await until(page, () => { const g = window.__game; const sc = g.scenes.current; return g.dialogue.currentLine === '1_2_080_okoye' && sc.tuning.state.frozen && Math.abs(g.activeCamera.fov - 34) < 6; }, null, WAIT * 2);
+  const radioOff = await page.evaluate(() => window.__game.scenes.current.radioH === null);
+  const talkOver = await until(page, () => window.__game.dialogue.currentOn('main') === null, null, WAIT);
+  const noBurstYet = await page.evaluate(() => !window.__game.scenes.current.scared || window.__game.dialogue.currentOn('main') === null);
+  check(
+    "1.2 bench: Main Street through the window in budget, the dial live during the work talk (MOUSE in the hint), the hold capped under the talk, the radio click cuts to Okoye with the dial held",
+    streetOk && live && during.seq === '1_2_work' && /MOUSE/.test(during.hint?.key ?? '') && capped && cut && radioOff && talkOver && noBurstYet,
+    JSON.stringify({ street, live, during, capped, cut, radioOff, talkOver, noBurstYet }),
+  );
+  await page.close();
 }
 
 async function okoyeShop(browser) {
@@ -2149,7 +2310,16 @@ async function noWebGL() {
   try {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+    const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
+    const CHECKS = { gpuMemory, endCard, engineFixes, peterHome, prologueP1, prologueP2, walkToWork, okoyeShop, okoyeBench, stayBright, cutscene };
     try {
+      if (ONLY) {
+        for (const name of ONLY) {
+          if (CHECKS[name]) await CHECKS[name](browser);
+          else check(`SMOKE_ONLY: "${name}" is a check function`, false, Object.keys(CHECKS).join(', '));
+        }
+        throw Object.assign(new Error('only'), { only: true });
+      }
       await testRoomAutostart(browser);
       await menusAndSubtitles(browser);
       await robustness(browser);
@@ -2166,10 +2336,12 @@ async function noWebGL() {
       await cutscene(browser);
       await peterHome(browser);
       await endCard(browser);
+      await engineFixes(browser);
       await stayBright(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await okoyeShop(browser);
+      await okoyeBench(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {
@@ -2177,7 +2349,7 @@ async function noWebGL() {
     }
     await noWebGL();
   } catch (e) {
-    check('smoke test ran to the end', false, e.stack || String(e));
+    if (!e.only) check('smoke test ran to the end', false, e.stack || String(e));
   } finally {
     stopServer();
     // wait for the server to exit so a following run doesn't find the port or the preview lock still held

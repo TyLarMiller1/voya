@@ -481,6 +481,59 @@ html:not(.pixel-font) #hud {
 }
 
 /*
+ * End screen (MenuSystem.showEnd): on the black of the end scene, "Thanks for playing the
+ * demo" fades up alone (.s1), the logo under it (.s2), then the tease line and the buttons
+ * (.s3), like a tape titler: opacity transitions only (REDUCE FLASHING keeps them; nothing
+ * blinks in). The words are bone on black, the tease dim and small, the buttons the pause
+ * card's compact list. Same grain and scanlines as every card.
+ */
+#menu .screen.end {
+  background: #020203;
+  cursor: default;
+  animation: none;
+}
+#menu .screen.end::before {
+  content: none;
+}
+#menu .screen.end .es {
+  opacity: 0;
+  transition: opacity 1.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+#menu .screen.end.s1 .thanks,
+#menu .screen.end.s2 .es-logo,
+#menu .screen.end.s3 .es-late {
+  opacity: 1;
+}
+#menu .screen.end .thanks {
+  color: var(--bone);
+  letter-spacing: calc(var(--u) * 2);
+  padding-left: calc(var(--u) * 2);
+  margin-bottom: calc(var(--u) * 10);
+  text-transform: uppercase;
+  transition-duration: 2s;
+}
+/* the tease: one line, one HUD pixel smaller per font pixel (the notice's --un), never a widow */
+#menu .screen.end .tease {
+  --un: max(calc(var(--u) - 1px), 1px);
+  margin-top: calc(var(--u) * 10);
+  color: var(--dim);
+  font-size: calc(var(--un) * 10);
+  line-height: calc(var(--un) * 13);
+  white-space: nowrap;
+}
+#menu .screen.end .items {
+  margin-top: calc(var(--u) * 12);
+  gap: var(--u);
+}
+#menu .screen.end .es-late.items {
+  transition-delay: 0.3s;
+}
+/* hidden buttons take no clicks (MenuSystem also ignores picks before the card is armed) */
+#menu .screen.end:not(.s3) .items {
+  pointer-events: none;
+}
+
+/*
  * Photosensitive seizure warning (MenuSystem.showNotice, once per tab session):
  * a boot card in the same hand as the rest: black, the pixel type, an amber
  * heading over a hairline, two short paragraphs of bone text one HUD pixel

@@ -5,10 +5,40 @@ import { CollisionWorld } from './Collision';
 import type { Surface, Vec3Tuple } from './types';
 import type { SceneDef } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
-import { IdleAnimator, findIdleClip } from '../assets/modelAnimation';
+import { IdleAnimator, SpeechFlap, findIdleClip, talk } from '../assets/modelAnimation';
+import { createStaticMaterial, isStaticMaterial, remapUVs, setStaticGain, staticGainOf } from '../assets/placeholderModels';
+import { DialogueSystem } from '../dialogue/DialogueSystem';
+import type { DialogueData, DialogueLine } from '../data/schema';
 import { PropBatches, bakePropMesh, mirrorGeometryY, propColliders, type PlacePropOptions, type PropParts } from './props';
 
 export type { PlacePropOptions, PropParts } from './props';
+
+/** REDUCE FLASHING: the most a live screen's gain moves per second under screenGain(…, dt). */
+export const SCREEN_CALM_RATE = 0.8;
+
+/** A character whose jaw follows its lines (BaseScene.registerSpeaker). */
+interface VoiceRig {
+  speaker: string;
+  obj: THREE.Object3D;
+  seed: number;
+  flap: SpeechFlap;
+  /** Seconds into the line being spoken. */
+  t: number;
+  /** Id of the line it is speaking, or null. */
+  line: string | null;
+}
+
+/** Line id -> line, built once per dialogue data object. */
+const lineIndex = new WeakMap<DialogueData, Map<string, DialogueLine>>();
+function dialogueLine(data: DialogueData, id: string): DialogueLine | undefined {
+  let map = lineIndex.get(data);
+  if (!map) {
+    map = new Map();
+    for (const seq of Object.values(data.sequences)) for (const l of seq.lines) map.set(l.id, l);
+    lineIndex.set(data, map);
+  }
+  return map.get(id);
+}
 
 export interface GameScene {
   readonly id: string;
@@ -103,6 +133,7 @@ export abstract class BaseScene implements GameScene {
   /** GameScene.retire: SceneManager ends the scene's lifetime on exit (idempotent). */
   retire(): void {
     if (!this.lifetime.signal.aborted) this.lifetime.abort();
+    this.stopSpeakers();
   }
 
   /**
@@ -118,12 +149,6 @@ export abstract class BaseScene implements GameScene {
   }
 
   /**
-   * Scene-scoped scene change (scenes.request at the end of the frame): dropped
-   * with a warning once this scene has exited, so a late continuation can never
-   * change (or auto-save) the scene that replaced it. Resolves once the change
-   * is done or dropped.
-   */
-  /**
    * Leave for the next scene of the demo: the next one in scenes.json "order" that has a
    * file (ctx.scenes.nextInOrder), else 'end'. Autosaves on arrival (the spec's save at the
    * start of every scene); opts override (e.g. { fadeOut: 0 } after the scene faded itself).
@@ -132,6 +157,12 @@ export abstract class BaseScene implements GameScene {
     return this.requestScene(this.ctx.scenes.nextInOrder(this.id) ?? 'end', { autosave: true, ...opts });
   }
 
+  /**
+   * Scene-scoped scene change (scenes.request at the end of the frame): dropped
+   * with a warning once this scene has exited, so a late continuation can never
+   * change (or auto-save) the scene that replaced it. Resolves once the change
+   * is done or dropped.
+   */
   requestScene(id: string, opts?: GoToOptions): Promise<void> {
     if (!this.alive) {
       console.warn(`[scenes] "${this.id}" has exited: its request for "${id}" is ignored`);
@@ -189,6 +220,127 @@ export abstract class BaseScene implements GameScene {
   /** GameScene.updateAnimations: SceneManager calls it every frame after update(). */
   updateAnimations(dt: number): void {
     for (let i = 0; i < this.animators.length; i++) this.animators[i].update(dt);
+    // lip flap after the idles (they never key the jaw; talk() sets it absolutely)
+    const rigs = this.voiceRigs;
+    for (let i = 0; i < rigs.length; i++) {
+      const r = rigs[i];
+      if (r.line === null) continue;
+      r.t += dt;
+      talk(r.obj, r.flap.sample(r.t));
+    }
+  }
+
+  // ---------------- speakers (lip flap) ----------------
+
+  /** Characters whose jaw follows their lines (registerSpeaker). */
+  private voiceRigs: VoiceRig[] = [];
+  private voiceOffs: (() => void)[] | null = null;
+
+  /**
+   * Wire a character's lip flap to its lines, the one way scenes do it: while a line whose
+   * `speaker` is `speaker` (dialogue.json; else the line id's last part, `1_2_030_okoye`)
+   * plays, the model's `jaw` follows the line's words (SpeechFlap: one opening per syllable,
+   * shut through commas and full stops, over the line's time: its voice file's length, or
+   * DialogueSystem.durationFor), and it shuts on `dialogue:lineEnd`. Driven from
+   * updateAnimations(), allocation-free per frame; unhooked when the scene exits. A model
+   * without a jaw bone is ignored. Registering the same speaker again moves it to `obj`.
+   *   this.registerSpeaker('okoye', this.okoye, 1.3);
+   */
+  protected registerSpeaker(speaker: string, obj: THREE.Object3D, seed = 0): void {
+    const old = this.voiceRigs.find((r) => r.speaker === speaker);
+    if (old) {
+      if (old.line !== null) talk(old.obj, 0);
+      old.obj = obj;
+      old.seed = seed;
+      old.line = null;
+    } else this.voiceRigs.push({ speaker, obj, seed, flap: new SpeechFlap(), t: 0, line: null });
+    if (this.voiceOffs || !this.alive) return;
+    const events = this.ctx.events;
+    this.voiceOffs = [
+      events.on('dialogue:line', ({ id }) => this.onSpeakerLine(id)),
+      events.on('dialogue:lineEnd', ({ id }) => {
+        for (const r of this.voiceRigs) {
+          if (r.line !== id) continue;
+          r.line = null;
+          talk(r.obj, 0);
+        }
+      }),
+    ];
+  }
+
+  private onSpeakerLine(id: string): void {
+    const line = dialogueLine(this.ctx.data.dialogue, id);
+    if (!line || line.type === 'sound') return;
+    const who = line.speaker ?? id.slice(id.lastIndexOf('_') + 1);
+    for (const r of this.voiceRigs) {
+      if (r.speaker !== who) continue;
+      // a real recording sets the line's time; else the reading time DialogueSystem uses
+      const voiceId = DialogueSystem.voiceId(line);
+      const assets = this.ctx.assets;
+      const buf = assets.has(voiceId) && !assets.isPlaceholder(voiceId) ? assets.getAudio(voiceId) : null;
+      r.flap.start(line.text, buf ? buf.duration : DialogueSystem.durationFor(line), r.seed);
+      r.t = 0;
+      r.line = id;
+    }
+  }
+
+  /** Unhook the speakers and shut every jaw (scene exit). */
+  private stopSpeakers(): void {
+    if (this.voiceOffs) for (const off of this.voiceOffs) off();
+    this.voiceOffs = null;
+    for (const r of this.voiceRigs) {
+      if (r.line !== null) talk(r.obj, 0);
+      r.line = null;
+    }
+  }
+
+  // ---------------- scene-owned materials and live screens ----------------
+
+  /** Materials this scene made for itself (own()), freed by dispose(). */
+  private sceneMaterials: THREE.Material[] = [];
+
+  /** Mark a material as this scene's (freed by dispose()). Returns it. */
+  protected own<T extends THREE.Material>(m: T): T {
+    this.sceneMaterials.push(m);
+    return m;
+  }
+
+  /**
+   * Give a screen mesh (a suit's `screen_front`/`screen_back`, a set's `emit_screen`) the live
+   * TV static on a material and geometry of this scene's own, so the scene can dim, brighten,
+   * bend or kill it without touching the asset cache's shared material (which every clone of
+   * the model shares). Its UVs are moved onto `rect` of the static texture (default: the rect
+   * the mesh already shows, else all of it); `gain` (default: the brightness it already has,
+   * its `screenGain` extra included) and `tint` likewise. Change its brightness only with
+   * screenGain(), never `emissiveIntensity` (the shared 15 Hz static refresh owns that).
+   * Unreal: a dynamic material instance of M_Static with a Gain scalar parameter.
+   */
+  protected liveScreen(mesh: THREE.Mesh, rect?: readonly [number, number, number, number], gain?: number, tint?: THREE.ColorRepresentation): THREE.MeshLambertMaterial {
+    const src = Array.isArray(mesh.material) ? undefined : mesh.material;
+    const was = src && isStaticMaterial(src) ? src : null;
+    const r = rect ?? (was ? (was.userData.staticRect as [number, number, number, number]) : ([0, 0, 1, 1] as const));
+    const geo = this.ownGeometry(mesh, mesh.geometry.clone());
+    remapUVs(geo, r);
+    const m = this.own(createStaticMaterial(tint ?? (was ? (was.userData.staticTint as string) : '#ffffff'), gain ?? (was ? staticGainOf(was) : 1), [r[0], r[1], r[2], r[3]]));
+    mesh.material = m;
+    return m;
+  }
+
+  /**
+   * Set a live screen's brightness (a material from liveScreen() or createStaticMaterial):
+   * `userData.staticGain`, which the shared static refresh multiplies by the tube's flicker,
+   * applied at once. Called every frame with `dt` it follows `gain`; with REDUCE FLASHING on,
+   * at most SCREEN_CALM_RATE gain a second (a fast swing becomes a slow swell). `dt` 0 (the
+   * default) is a cut: the level the scene asks for, at once (pass a calm level yourself).
+   */
+  protected screenGain(m: THREE.MeshLambertMaterial, gain: number, dt = 0): void {
+    let g = gain;
+    if (dt > 0 && this.ctx.settings.get('reduceFlashing')) {
+      const cur = staticGainOf(m);
+      const step = SCREEN_CALM_RATE * dt;
+      g = g > cur + step ? cur + step : g < cur - step ? cur - step : g;
+    }
+    setStaticGain(m, g);
   }
 
   exit(_ctx: GameContext): void {}
@@ -217,11 +369,16 @@ export abstract class BaseScene implements GameScene {
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh && !m.userData.shared) m.geometry.dispose();
+      // a material made for this one model (setFigureGlow's own copies): never the cache's
+      if (m.isMesh && !Array.isArray(m.material) && m.material.userData.instanceMaterial) m.material.dispose();
       // idempotent: several SkinnedMeshes of one clone may share a skeleton
       if ((o as THREE.SkinnedMesh).isSkinnedMesh) (o as THREE.SkinnedMesh).skeleton?.dispose();
     });
     for (const mat of this.materialCache.values()) mat.dispose();
     this.materialCache.clear();
+    for (const mat of this.sceneMaterials) mat.dispose();
+    this.sceneMaterials = [];
+    this.voiceRigs = [];
     for (const a of this.animators) a.dispose();
     this.animators = [];
     this.propBatches.dispose();

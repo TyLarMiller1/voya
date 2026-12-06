@@ -3,7 +3,6 @@ import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { TuningBenchDef, TuningCueDef, TuningCueOn } from '../data/schema';
-import { lipFlap, talk } from '../assets/modelAnimation';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
 import { TuningMinigame } from '../minigames/tuning/TuningMinigame';
@@ -167,14 +166,6 @@ const LAMP_GLOW = new THREE.Color('#ffd49a');
 const GLASS_DAY = new THREE.Color('#aab2b6');
 const GLASS_DUSK = new THREE.Color('#3a3036');
 
-/** A moving SM_ prop placed with addModel: its UCX_ collision boxes are data, never drawn. */
-function hideCollision<T extends THREE.Object3D>(root: T): T {
-  root.traverse((o) => {
-    if (o.name.startsWith('UCX_')) o.visible = false;
-  });
-  return root;
-}
-
 function smooth(t: number): number {
   const x = t <= 0 ? 0 : t >= 1 ? 1 : t;
   return x * x * (3 - 2 * x);
@@ -300,8 +291,6 @@ export default class OkoyeShop extends BaseScene {
 
   // state
   private t = 0;
-  private talkT = 0;
-  private talking = false;
   private slideT = -1;
   private clockNext = 0;
   private dusk = 0;
@@ -395,14 +384,14 @@ export default class OkoyeShop extends BaseScene {
     const scope = this.placeProp('model.prop.oscilloscope', SCOPE, { emitMaterial: this.scopeMat });
     const dial = scope.sockets.get('Dial');
     if (dial) {
-      this.knob = hideCollision(this.addModel('model.prop.scope_knob', [dial.x, dial.y, dial.z], 0));
+      this.knob = this.addModel('model.prop.scope_knob', [dial.x, dial.y, dial.z], 0);
     }
   }
 
   /** Mrs. Adeyemi's suit: one object, on the counter, in Leah's hands (hidden), then on the bench. */
   private buildSuit(): void {
     this.suit = new THREE.Group();
-    this.suitBody = hideCollision(this.ctx.assets.getModel('model.prop.suit_unit'));
+    this.suitBody = this.ctx.assets.getModel('model.prop.suit_unit');
     this.suit.add(this.suitBody);
     this.scene.add(this.suit);
     // the static it bursts into: a copy of its screen with UVs over the whole static texture
@@ -545,6 +534,7 @@ export default class OkoyeShop extends BaseScene {
 
   enter(ctx: GameContext, spawnId?: string): void {
     super.enter(ctx, spawnId);
+    this.registerSpeaker('okoye', this.okoye, 1.3);
     const a = ctx.audio;
     this.t = 0;
     this.running = false;
@@ -587,10 +577,6 @@ export default class OkoyeShop extends BaseScene {
 
     this.offs.push(
       ctx.events.on('dialogue:line', ({ id }) => {
-        if (id.endsWith('_okoye')) {
-          this.talking = true;
-          this.talkT = 0;
-        }
         if (id === '1_2_030_okoye' && this.slideT < 0 && !ctx.flags.get('1_2_slid')) this.startSlide();
         if (id === '1_2_080_okoye') {
           // his quiet line: a look out at the street first, then he turns to her for "Fix the suit, Leah."
@@ -600,7 +586,6 @@ export default class OkoyeShop extends BaseScene {
         this.armCues('line', id);
       }),
       ctx.events.on('dialogue:lineEnd', ({ id }) => {
-        if (id.endsWith('_okoye')) this.talking = false;
         this.armCues('lineEnd', id);
       }),
       ctx.events.on('interact:use', ({ id }) => {
@@ -744,7 +729,7 @@ export default class OkoyeShop extends BaseScene {
     ctx.audio.play('sfx.suit.burst', { volume: MIX.burst, position: this.suitPos, refDistance: 1.2 });
     this.burstBodyH = ctx.audio.play('sfx.static.suit', { volume: MIX.burstBody, position: this.suitPos, refDistance: 1.2, noCaption: true, offset: Math.random() * 2 });
     this.armCues('burst');
-    this.suitStaticMat.emissiveIntensity = calm ? 0.7 : 1.1;
+    this.screenGain(this.suitStaticMat, calm ? 0.7 : 1.1);
     if (this.suitStatic) this.suitStatic.visible = true;
     this.flicker = 0;
     this.burstK = calm ? 0.12 : 0.32;
@@ -791,15 +776,8 @@ export default class OkoyeShop extends BaseScene {
 
   update(dt: number, ctx: GameContext): void {
     this.t += dt;
-    // Okoye: jaw on his lines; a slow turn toward Leah (at the bench: all the way round to her,
+    // Okoye (his jaw follows his lines: registerSpeaker): a slow turn toward Leah (at the bench: all the way round to her,
     // with a look out of the window on his quiet line)
-    if (this.talking) {
-      this.talkT += dt;
-      talk(this.okoye, lipFlap(this.talkT, 1.3));
-    } else if (this.talkT > 0) {
-      this.talkT = 0;
-      talk(this.okoye, 0);
-    }
     let want: number;
     if (this.running) {
       want = this.t < this.glanceUntil ? OKOYE_WINDOW_YAW : Math.atan2(BENCH_SEAT[0] - OKOYE[0], BENCH_SEAT[2] - OKOYE[2]);
@@ -902,7 +880,6 @@ export default class OkoyeShop extends BaseScene {
     this.radioH = this.radioHissH = this.humH = this.streetH = null;
     this.tuning?.stop(0.2);
     ctx.renderer.setStatic('1_2.suit', 0);
-    this.talking = false;
     this.benchCam = false;
     this.running = false;
     this.scareRunning = false;
