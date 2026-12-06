@@ -875,7 +875,13 @@ def main():
     ck.bind([body], ao)
     ck.rebind_rest(ao, [body], [('upperarm_l', (0, 1, 0), -A_POSE), ('upperarm_r', (0, 1, 0), A_POSE)])
     rest_ankles = {sd: ao.data.bones['calf_' + sd].tail_local.copy() for sd in ('l', 'r')}
-    ck.key_idle(ao, 'A_Leah_Idle', 8.0, 30, idle_pose, step=1, post=lambda a, t: ck.plant_feet(a, rest_ankles), skip=(ck.JAW_BONE,))
+    takes = [ck.key_idle(ao, 'A_Leah_Idle', 8.0, 30, idle_pose, step=1, post=lambda a, t: ck.plant_feet(a, rest_ankles), skip=(ck.JAW_BONE,))]
+    # (key any further take here, before the cull, so the cull sees what it shows)
+    ao.animation_data.action = takes[0]
+    # the faces no pose shows (the scalp under her hair, limb ends inside the coat), then
+    # the hands and feet down to the budget (charkit; peoplekit.finish does the same)
+    ck.cull_hidden_faces([body], ao, takes, keep_groups=('eyelid_upper_l', 'eyelid_upper_r'))
+    ck.decimate_to_budget([body], 2990)
     print(f'[{NAME}] triangles: {ck.tri_count(body)}')
     objs = [ao, body]
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
@@ -885,7 +891,7 @@ def main():
         bpy.context.scene.frame_set(0)
         ck.render_turnaround(1.0, 1.68, os.path.join(ROOT, 'art/previews/SK_Leah'), dist=3.3)
     img.filepath = '//../textures/T_Leah_D.png'
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'art/source/SK_Leah.blend'), relative_remap=True)
+    ck.save_blend(os.path.join(ROOT, 'art/source/SK_Leah.blend'))
     print(f'[{NAME}] done')
 
 

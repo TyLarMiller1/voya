@@ -248,19 +248,16 @@ def main():
     b = ck.Builder()
     front, back = build_body(b)
     body = b.to_object(f'SK_{NAME}', sharp_angle=55)
-    scr_f = pk.screen('screen_front', 1, S['wf'], S['hf'], S['zc_f'], front)
-    scr_b = pk.screen('screen_back', -1, S['wb'], S['hb'], S['zc_b'], back)
-    for o in (scr_f, scr_b):
-        o['screenGain'] = 0.45
+    scr_f = pk.suit_screen('screen_front', front, gain=0.45)  # dimmed indoors (glTF extras -> userData.screenGain)
+    scr_b = pk.suit_screen('screen_back', back, gain=0.45)
     img = paint(os.path.join(pk.ROOT, f'art/textures/T_{NAME}_D.png'))
     meshes = [(body, ck.make_material(f'M_{NAME}', img)),
               (scr_f, ck.make_material('M_Screen_Front', None, (0, 0, 0, 1), emission=(0.34, 0.36, 0.37, 1))),
               (scr_b, ck.make_material('M_Screen_Back', None, (0, 0, 0, 1), emission=(0.34, 0.36, 0.37, 1)))]
     pose = pk.idle(6.0, A_POSE, arm_in=4.0, breath=2.6, sway=1.6, sway_period=3.0, head_bow=-3.0, nod=1.5, neck=-2.0, head_turn=0.0,
                    elbow=8.0, clav_drop=1.0, blinks=(1.1, 3.4, 5.2), lid_open=HEAD.lid_open, extra=idle_extra, pelvis_shift=0.008)
-    pk.finish(NAME, 'june.glb', meshes, HEAD, J, A_POSE, pose, 6.0, height=1.08)
-    pk.previews(NAME, 1.08, FLAGS)
-    pk.head_previews(NAME, HEAD, FLAGS)
+    ao, _, actions = pk.finish(NAME, 'june.glb', meshes, HEAD, J, A_POSE, pose, 6.0, height=1.08)
+    pk.previews(NAME, 1.08, FLAGS, HEAD, ao, actions)
     pk.save_blend(NAME, img)
 
 

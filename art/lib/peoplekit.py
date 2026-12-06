@@ -1,26 +1,46 @@
 """
-peoplekit: the civilian cast on top of charkit (Peter, Dana, Milo, June; see art/README.md).
+peoplekit: the one people kit, on top of charkit. Every human in the demo except Leah
+(her own script, the reference) and the eater (build_suited_figure.py, which takes its
+chest CRT from here) is built with it: Peter, Dana, Milo, June (build_peter/dana/milo/
+june.py), Okoye old and young (build_okoye.py), Leah's parents (build_parents.py),
+Leah at nine (build_leah_young.py) and the street's citizens (build_citizens.py). The
+character scripts are data: proportions, clothes, palettes, takes.
 
-Leah's head (art/build_leah.py) is the reference the cast is sculpted from: the same
-16 columns (dense across the face) and 17 rings placed on the features, the same
-radial feature displacements (brow, sockets, cheekbones, nose, lips, chin, jaw angle).
-A `Head` re-proportions it per character instead of copying it:
-  - vertical: Leah's landmarks (chin, lips, nose base, eyes, brow, crown) are remapped
-    to the character's (a child's face sits low on a big cranium), the neck lengthened
-    or shortened (`neck_len`);
-  - widths: per-height multiplier curves over Leah's normalised height t (0 chin, 1
-    crown) for half-width, front and back depth, plus added squareness (a man's jaw);
-  - features: each displacement's amplitude scaled by name (a child has no brow ridge,
-    a softer nose; Peter a heavier brow and jaw); the nose profile scaled.
-Face paint works the same way: the 2x head region is painted with Leah's recipe in
-Leah's coordinates (each texel's height mapped back through the inverse remap), with
-a per-character palette (skin, lips, irises, brows, stubble, freckles, flush).
+One of everything (art/README.md "People kit"):
+  - `Head`: Leah's head (art/build_leah.py: 16 columns dense across the face, 17 rings on
+    the features, radial feature displacements) re-proportioned by ONE remap, a
+    piecewise-linear map of Leah's heights to the character's (`zmap` knots: chin, lips,
+    nose base, eyes, brow and crown marks, or a scale about the eyes with `Head.scaled`)
+    plus width curves over Leah's normalised height, feature and nose multipliers. Every
+    position the kit and the scripts give in "Leah space" (hair-card heights, the glasses,
+    a curtain of hair) goes through the same map (`Head.Z`, `Head.W`), and the face is
+    painted in Leah's coordinates through its inverse, so paint and sculpt agree.
+  - `build_head`: the loft split at the lips for the `jaw` bone with a mouth slot behind
+    (charkit.jaw_weight / mouth_slot), ears, upper eyelids on their own bones.
+  - hair: `hair_shell` (+ `strand` cards, `lock` tails) and `hair_style` (crop / short /
+    long with a curtain to the shoulders, Leah-space cards), `glasses`.
+  - bodies: one `skeleton(J, H)` (UE Mannequin names + eyelid_upper_l/r + jaw), one
+    `torso_w` weight scheme, `torso` / `panel` / `arm` / `forearm` / `leg` / `hand` /
+    `boot` lofts on the joints J; `BodySpec` turns a few landmarks into J and the ring
+    tables (the P.1/P.2 cast and the citizens describe bodies that way).
+  - the distortion suit: ONE CRT housing (`crt`, section `CITIZEN_CRT`, `suit_crt` for
+    the Halcyon chest/back units the citizens, Peter's family, Okoye and the eater wear),
+    ONE screen builder (`screen_mesh` / `suit_screen`: meshes named `screen_front` /
+    `screen_back`, UV 0..1, the runtime's static; optional `screenGain` extra), the
+    citizen harness (`suit`: webbing, buckle, cinch), stickers, housing paint.
+  - paint: `paint_face` (Leah's recipe with a palette), `paint_hair_shell`,
+    `paint_ears_lids`, cloth patterns, `paint_housing`, `paint_webbing`, stickers.
+  - takes: `idle` / `standing_idle` (breath, weight shift, blinks; the jaw left free),
+    `Take` + `finish` (AO bake, rig, A-pose rebind, every take keyed, hidden-face cull,
+    GLB + FBX with each take read back, previews, the deterministic .blend).
 
-Everything else is helpers the character scripts share: the skeleton from a handful
-of joints (UE Mannequin names + eyelids + the jaw), torso skin weights, arm/leg lofts,
-scaled hands and boots, the citizen's distortion suit (CRT housings, screen meshes
-`screen_front`/`screen_back`, webbing), the idle (breath, weight shift, blinks; the
-jaw left free) and the export (GLB + FBX with the read-back assert, 512 px previews).
+Take naming (other scripts rely on it; keep it): every take is an action named
+`A_<Anim>_<Take>` (`<Anim>` = the character's name, or the shared `Citizen` for the
+citizen variants); the idle is `A_<Anim>_Idle` and comes first. In the FBX each action
+is one take of exactly that name (`export_fbx_takes`, checked by `assert_takes`); the
+GLB carries each as an animation clip of that name (`BaseScene.playIdle(obj, name)`).
+Add a take with `finish(..., takes=[Take('SitStep', 4.0, pose_fn)])`; pose_fn(t) returns
+(rotations, translations[, scales]) like charkit.key_idle's, built from `stand_rots`.
 
 Units/axes as charkit: metres, Z up, facing -Y, the character's left is +X.
 """
@@ -40,10 +60,30 @@ smooth, sided, wsum, lerp_w = ck.smooth, ck.sided, ck.wsum, ck.lerp_w
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # ---------------------------------------------------------------------------
-# atlas layout shared by the cast (256-px units; the texture is 512 px: regions
-# marked 2x are painted at twice the density, the rest is painted at 256 and doubled)
+# atlas layout (256-px units; a cast atlas is painted at 512 px: regions marked 2x are
+# painted at twice the density, the rest at 256 and doubled; the shipped texture is
+# downsampled to 256 by charkit.Painter.save, the 512 source kept in textures/hires/)
 # ---------------------------------------------------------------------------
 
+# the kit's own regions (every character: head family, hands, boots, caps)
+R_HAIRSHELL = (0, 128, 64, 186)   # 2x (its crown cap is the top strip)
+R_HAIRCAP = (0, 180, 64, 186)
+R_HAIR_LOCK = (48, 186, 64, 192)
+R_HAIR = (64, 128, 80, 160)       # tails, buns, curtains along their length
+R_SKIN = (80, 128, 96, 160)       # hands (fingers in 4-px columns, the thumb below)
+R_BOOT = (64, 160, 96, 184)
+R_BOOT_CAP = (64, 160, 72, 168)
+R_SHAFT = (64, 184, 96, 192)
+R_SOLE = (64, 192, 96, 200)
+R_CAP = (0, 192, 32, 224)         # plain dark: caps, insides
+R_EAR = (32, 192, 64, 224)        # 2x
+R_EAR_CAP = (34, 194, 40, 200)
+R_LID = (32, 224, 48, 232)        # 2x
+R_MOUTH = (48, 232, 56, 240)
+R_HEAD = (128, 128, 256, 256)     # 2x
+R_HEAD_CAP = (128, 250, 256, 256)
+
+# garment layout A (Peter's family, the citizens)
 R_TOP = (0, 0, 128, 128)          # the main garment round the torso
 R_SLEEVE = (128, 0, 192, 96)
 R_COLLAR = (128, 96, 192, 128)
@@ -52,25 +92,22 @@ R_STRAP = (192, 64, 256, 96)      # suit webbing
 R_METAL = (192, 96, 224, 112)
 R_LANYARD = (192, 112, 224, 128)
 R_BADGE = (224, 96, 256, 128)     # 2x
-R_HAIRSHELL = (0, 128, 64, 186)   # 2x (its crown cap is the top strip)
-R_HAIRCAP = (0, 180, 64, 186)
-R_HAIR_LOCK = (48, 186, 64, 192)
 R_B = (0, 186, 48, 192)           # a thin strip (a cuff, a band)
-R_HAIR = (64, 128, 80, 160)       # tails, bun
-R_SKIN = (80, 128, 96, 160)       # hands
 R_PANTS = (96, 128, 128, 192)
-R_BOOT = (64, 160, 96, 184)
-R_SHAFT = (64, 184, 96, 192)
-R_SOLE = (64, 192, 96, 200)
-R_CAP = (0, 192, 32, 224)         # plain dark: caps, insides
-R_EAR = (32, 192, 64, 224)        # 2x
-R_LID = (32, 224, 48, 232)        # 2x
-R_MOUTH = (48, 232, 56, 240)
 R_STICKERS = (0, 224, 32, 256)    # 2x: four 16-px stickers (star, dinosaur, sun, heart)
 R_SMALL = (56, 232, 64, 256)      # bobbles, buttons
-R_HEAD = (128, 128, 256, 256)     # 2x
 R_HOUSING = (64, 200, 128, 256)   # 2x
-HI_REGIONS = (R_HEAD, R_HAIRSHELL, R_EAR, R_LID, R_STICKERS, R_HOUSING, R_BADGE)
+
+# garment layout B (the P.1/P.2 cast: Okoye, the parents, Leah at nine)
+R_TORSO = R_TOP
+R_LEG = (192, 0, 256, 96)
+R_RIG_A = (128, 96, 192, 128)     # a housing's sides / an apron
+R_RIG_B = (192, 96, 256, 128)     # a housing's front bezel
+R_RIG_BACK = (128, 96, 144, 104)  # a housing's back plate
+R_MISC = (96, 128, 128, 192)      # swatches, 8x8 each (see swatch())
+R_BELT = (64, 200, 96, 224)       # belts / webbing along their length
+R_TAPE = (64, 224, 96, 240)
+R_EXTRA = (96, 192, 128, 256)     # per-character (an apron's pocket, a label)
 
 STICKER = {  # u0, v0, u1, v1 inside R_STICKERS
     'star': (0.0, 0.5, 0.5, 1.0), 'dino': (0.5, 0.5, 1.0, 1.0),
@@ -84,7 +121,19 @@ def sub(r, u0, v0, u1, v1):
     return (x0 + (x1 - x0) * u0, y0 + (y1 - y0) * v0, x0 + (x1 - x0) * u1, y0 + (y1 - y0) * v1)
 
 
+def swatch(k):
+    """One of the 32 8x8 solid swatches in R_MISC (k = 0..31, 4 across, 8 up)."""
+    x0, y0 = R_MISC[0] + 8 * (k % 4), R_MISC[1] + 8 * (k // 4)
+    return (x0 + 2, y0 + 2, x0 + 6, y0 + 6)
+
+
+def R2(r):
+    """A 256-px region in the 512-px atlas."""
+    return tuple(2 * v for v in r)
+
+
 def _interp(x, xs, ys):
+    """Piecewise-linear, clamped at the ends."""
     if x <= xs[0]:
         return ys[0]
     for i in range(1, len(xs)):
@@ -94,14 +143,28 @@ def _interp(x, xs, ys):
     return ys[-1]
 
 
+def _interp_ext(x, xs, ys):
+    """Piecewise-linear, extended along the end segments."""
+    if x <= xs[1]:
+        i = 1
+    elif x >= xs[-2]:
+        i = len(xs) - 1
+    else:
+        i = next(k for k in range(1, len(xs)) if x <= xs[k])
+    t = (x - xs[i - 1]) / (xs[i] - xs[i - 1])
+    return ys[i - 1] + (ys[i] - ys[i - 1]) * t
+
+
+interp = _interp
+
 # ---------------------------------------------------------------------------
-# the reference head (Leah's, art/build_leah.py)
+# the reference head (Leah's, art/build_leah.py), in "Leah space"
 # ---------------------------------------------------------------------------
 
 COLS = [180, 150, 118, 88, 62, 42, 26, 12, 0, -12, -26, -42, -62, -88, -118, -150]
 NCOL = len(COLS)
 L_CY = -0.012
-L_ROWS = [
+L_ROWS = [  # z, centre y, half-width, front depth, back depth, front squareness
     (1.380, 0.004, 0.045, 0.044, 0.046, 2.0),
     (1.440, 0.000, 0.042, 0.042, 0.044, 2.0),
     (1.470, -0.004, 0.044, 0.050, 0.046, 2.0),
@@ -123,8 +186,10 @@ L_ROWS = [
 L_CHIN, L_CROWN = 1.499, 1.6825
 L_H = L_CROWN - L_CHIN
 L_LIPS, L_NOSE, L_EYE, L_BROW = 1.524, 1.546, 1.5805, 1.593
-L_MARKS = [0.0] + [(z - L_CHIN) / L_H for z in (L_LIPS, L_NOSE, L_EYE, L_BROW)] + [1.0]
-# features: name, angle, z, angle sigma, z sigma, radial metres (mirrored left/right)
+L_MARK_Z = [L_CHIN, L_LIPS, L_NOSE, L_EYE, L_BROW, L_CROWN]
+L_MARKS = [(z - L_CHIN) / L_H for z in L_MARK_Z]
+# features: name, angle, z, angle sigma, z sigma, radial metres (mirrored left/right);
+# the last three are 0 unless a character asks for them (amplitude in metres in `feat`)
 L_FEATURES = [
     ('nostrils', 12, 1.546, 5, 0.006, 0.006),
     ('bridge', 12, 1.568, 5, 0.006, 0.003),
@@ -142,7 +207,11 @@ L_FEATURES = [
     ('chin', 0, 1.499, 11, 0.007, 0.010),
     ('jawangle', 100, 1.506, 12, 0.008, 0.006),
     ('temples', 62, 1.608, 10, 0.012, -0.003),
+    ('cheeks', 42, 1.545, 14, 0.010, 0.0),      # a child's round cheeks
+    ('beard', 0, 1.505, 70, 0.020, 0.0),        # a beard's volume over chin and jaw
+    ('moustache', 0, 1.540, 16, 0.003, 0.0),
 ]
+OPTIONAL_FEATURES = ('cheeks', 'beard', 'moustache')
 L_NOSE_Z = [1.530, 1.536, 1.546, 1.556, 1.568, 1.580, 1.592, 1.604]
 L_NOSE_D = [0.0, 0.002, 0.012, 0.022, 0.014, 0.007, 0.002, 0.0]
 L_HAIRLINE_A = [0, 12, 26, 42, 62, 88, 118, 150, 180]
@@ -151,56 +220,118 @@ L_HAIRLINE_Z = [1.641, 1.642, 1.637, 1.627, 1.603, 1.588, 1.548, 1.505, 1.493]
 
 class Head:
     """
-    A head re-proportioned from Leah's. chin/crown: world z of the chin's point and the
-    skull's top; cy: the skull's centre line (y). marks: normalised heights (0 chin, 1
-    crown) of [chin, lips, nose base, eyes, brow, crown] (Leah's by default). Curves
-    are [(t, value)] over Leah's normalised height t (negative down the neck):
-    rx/rf/rb multiply half-width/front/back depth, sq adds squareness. sx scales all
-    widths. feat: {feature name: amplitude multiplier}; nose scales the nose profile,
-    eye the painted eye and lids, ear the ears.
+    A head re-proportioned from Leah's by one remap.
+
+    Vertical: `zmap` [(leah_z, world_z)] knots, piecewise linear and extended along the end
+    segments; by default built from chin/crown (world z of the chin's point and the skull's
+    top), `marks` (normalised heights, 0 chin .. 1 crown, of [chin, lips, nose base, eyes,
+    brow, crown]; Leah's by default) and `neck_len` (the slope under the chin).
+    Plan: half-width / front / back depth x `sx` x the curves rx/rf/rb ([(t, k)] over Leah's
+    normalised height t, negative down the neck); `sq` adds front squareness; the rows'
+    centre line moves by `cy_scale` (default the vertical scale) about `cy`.
+    Features: `feat` {name: amplitude multiplier} (or metres for cheeks/beard/moustache),
+    evaluated in Leah space; `nose` scales the nose profile, `nose_w` its width; `eye` the
+    eye's width (painted eye and lids), `eye_h` its height (default eye), `eye_a` its angle;
+    `ear` the ears; `hairline` Leah-space hairline heights at L_HAIRLINE_A (default Leah's).
     """
 
-    def __init__(self, chin, crown, cy=-0.012, marks=None, neck_len=1.0, sx=1.0, rx=None, rf=None, rb=None, sq=None,
-                 feat=None, nose=1.0, nose_w=1.0, eye=1.0, ear=1.0, eye_a=26.0, lid_open=0.16):
-        self.chin, self.crown, self.cy = chin, crown, cy
-        self.H = crown - chin
+    def __init__(self, chin=None, crown=None, cy=-0.012, marks=None, neck_len=1.0, sx=1.0, rx=None, rf=None, rb=None, sq=None,
+                 feat=None, nose=1.0, nose_w=1.0, eye=1.0, eye_h=None, ear=1.0, eye_a=26.0, lid_open=0.16, zmap=None,
+                 cy_scale=None, hairline=None):
+        if zmap is None:
+            H = crown - chin
+            m = list(marks or L_MARKS)
+            zmap = [(L_CHIN - 1.0, chin - neck_len)] + [(zl, chin + t * H) for zl, t in zip(L_MARK_Z, m)] + \
+                   [(L_CROWN + 1.0, crown + H / L_H)]
+        self.zmap = list(zmap)
+        self._zl = [k[0] for k in self.zmap]
+        self._zw = [k[1] for k in self.zmap]
+        self.cy = cy
+        self.chin, self.crown = self.Z(L_CHIN), self.Z(L_CROWN)
+        self.H = self.crown - self.chin
         self.vs = self.H / L_H
-        self.marks = list(marks or L_MARKS)
-        self.neck_len = neck_len
+        self.cy_scale = self.vs if cy_scale is None else cy_scale
         self.sx = sx
         self.c_rx, self.c_rf, self.c_rb, self.c_sq = rx, rf, rb, sq
         self.feat = feat or {}
+        unknown = set(self.feat) - {f[0] for f in L_FEATURES}
+        if unknown:
+            raise ValueError(f'[peoplekit] unknown head features {sorted(unknown)}')
         self.nose, self.nose_w, self.eye, self.ear = nose, nose_w, eye, ear
+        self.eye_h = eye if eye_h is None else eye_h
         self.eye_a = eye_a
         self.lid_open = lid_open
+        self.hairline_z = list(hairline or L_HAIRLINE_Z)
         self.rows = [self._row(r) for r in L_ROWS]
-        self.features = [(n, a, self.Z(z), sa, sz * self.vs, amp * self.feat.get(n, 1.0) * sx) for n, a, z, sa, sz, amp in L_FEATURES]
-        self.nose_z = [self.Z(z) for z in L_NOSE_Z]
-        self.nose_d = [d * nose for d in L_NOSE_D]
+        amps = []
+        for n, a, z, sa, sz, amp in L_FEATURES:
+            k = self.feat.get(n, 0.0) if n in OPTIONAL_FEATURES else amp * self.feat.get(n, 1.0)
+            if n == 'nostrils':
+                sa = sa * nose_w
+            if k:
+                amps.append((a, z, sa, sz, k * sx))
+        self.features = amps
         self.skull_c = Vector((0, cy, self.Z(1.58)))
-        self.crown_pt = Vector((0, cy + 0.016 * self.vs, crown))
+        self.crown_pt = Vector((0, cy + 0.016 * self.cy_scale, self.crown))
         self.eye_z = self.Z(L_EYE)
         self.lips_z = self.Z(L_LIPS)
         self.v0 = self.rows[0][0]
-        self.v1 = crown + 0.0075 * self.vs
+        self.v1 = self.crown + 0.0075 * self.vs
+
+    @classmethod
+    def scaled(cls, s=1.0, eye=L_EYE, y0=0.0, cz=1.0, fz=1.0, crown_z=1.0, jaw_w=1.0, cheek_w=1.0, neck_w=1.0, jaw_sq=0.0,
+               eye_w=11.5, eye_h=1.0, nose=1.0, **kw):
+        """
+        A head scaled about the eyes: uniform scale s, the eyes at world z `eye`, the face
+        below them `fz` and the cranium above `cz` times taller (`crown_z` more above the
+        brow: a child's taller cranium), y0 the world y of Leah's y = 0; jaw_w / cheek_w /
+        neck_w widen the jaw, cheeks and neck, jaw_sq squares the jaw; eye_w is the eye's
+        half-width in degrees (Leah 11.5), eye_h its height multiplier.
+        """
+        e0 = 0.06
+        zmap = [(L_EYE - 1.0, eye - fz * s), (L_EYE, eye), (L_EYE + e0, eye + e0 * cz * s),
+                (L_EYE + e0 + 1.0, eye + e0 * cz * s + cz * crown_z * s)]
+        c_rx, c_rf, c_sq = [], [], []
+        for z, *_ in L_ROWS:
+            jaw = 1.0 - smooth(1.50, 1.56, z)
+            chk = math.exp(-((z - 1.545) / 0.02) ** 2)
+            m = 1.0 + (jaw_w - 1.0) * jaw * smooth(1.43, 1.47, z) + (cheek_w - 1.0) * chk
+            nk = 1.0 + (neck_w - 1.0) * (1.0 - smooth(1.455, 1.49, z))
+            t = (z - L_CHIN) / L_H
+            c_rx.append((t, m * nk))
+            c_rf.append((t, nk))
+            c_sq.append((t, jaw_sq * jaw))
+        return cls(zmap=zmap, cy=y0 + L_CY * s, cy_scale=s, sx=s, rx=c_rx, rf=c_rf, rb=c_rf, sq=c_sq,
+                   nose=nose * s, eye=eye_w / 11.5, eye_h=eye_h, **kw)
 
     # -- the remap ------------------------------------------------------------
     def Z(self, zl):
         """Leah's height zl -> this head's height."""
-        if zl < L_CHIN:
-            return self.chin + (zl - L_CHIN) * self.neck_len
-        t = (zl - L_CHIN) / L_H
-        if t > 1.0:
-            return self.crown + (t - 1.0) * self.H
-        return self.chin + _interp(t, L_MARKS, self.marks) * self.H
+        return _interp_ext(zl, self._zl, self._zw)
+
+    def Zinv(self, z):
+        return _interp_ext(z, self._zw, self._zl)
 
     def Zinv_np(self, z):
         """This head's heights (numpy) -> Leah's (for painting in Leah's coordinates)."""
-        t = (z - self.chin) / self.H
-        tl = np.interp(t, self.marks, L_MARKS)
-        tl = np.where(t > 1.0, t, tl)
-        zl = L_CHIN + tl * L_H
-        return np.where(z < self.chin, L_CHIN + (z - self.chin) / self.neck_len, zl)
+        z = np.asarray(z, np.float64)
+        out = np.interp(z, self._zw, self._zl)
+        lo = z < self._zw[1]
+        hi = z > self._zw[-2]
+        s0 = (self._zl[1] - self._zl[0]) / (self._zw[1] - self._zw[0])
+        s1 = (self._zl[-1] - self._zl[-2]) / (self._zw[-1] - self._zw[-2])
+        out = np.where(lo, self._zl[1] + (z - self._zw[1]) * s0, out)
+        out = np.where(hi, self._zl[-2] + (z - self._zw[-2]) * s1, out)
+        return out.astype(np.float32)
+
+    def W(self, p):
+        """A Leah-space point -> the world (plan x by sx, the centre line by cy_scale, z by Z)."""
+        p = Vector(p)
+        return Vector((p.x * self.sx, self.cy + (p.y - L_CY) * self.cy_scale, self.Z(p.z)))
+
+    def slope(self, zl):
+        """dZ/dz at Leah's height zl (the local vertical scale)."""
+        return (self.Z(zl + 0.002) - self.Z(zl - 0.002)) / 0.004
 
     @staticmethod
     def _curve(c, t, default):
@@ -211,7 +342,7 @@ class Head:
     def _row(self, r):
         z, cy, rx, rf, rb, sq = r
         t = (z - L_CHIN) / L_H
-        return (self.Z(z), self.cy + (cy - L_CY) * self.vs,
+        return (self.Z(z), self.cy + (cy - L_CY) * self.cy_scale,
                 rx * self.sx * self._curve(self.c_rx, t, 1.0),
                 rf * self.sx * self._curve(self.c_rf, t, 1.0),
                 rb * self.sx * self._curve(self.c_rb, t, 1.0),
@@ -222,11 +353,13 @@ class Head:
         return [_interp(z, zs, [r[k] for r in self.rows]) for k in range(1, 6)]
 
     def disp(self, a, z):
+        """The features' radial displacement at angle a, world height z (evaluated in Leah space)."""
+        zl = self.Zinv(z)
         d = 0.0
         aa = abs(a)
-        for _, a0, z0, sa, sz, amp in self.features:
-            d += amp * math.exp(-((aa - a0) / sa) ** 2 - ((z - z0) / sz) ** 2)
-        d += _interp(z, self.nose_z, self.nose_d) * math.exp(-(a / (6.0 * self.nose_w)) ** 2)
+        for a0, z0, sa, sz, amp in self.features:
+            d += amp * math.exp(-((aa - a0) / sa) ** 2 - ((zl - z0) / sz) ** 2)
+        d += _interp(zl, L_NOSE_Z, L_NOSE_D) * self.nose * math.exp(-(a / (6.0 * self.nose_w)) ** 2)
         return d
 
     def xf(self, a, z, params=None):
@@ -241,6 +374,7 @@ class Head:
         return x + x / L * d, f + f / L * d
 
     def pt(self, a, z, out=0.0):
+        """The head's surface at angle a (0 = the front, + = the character's left), world z, plus `out` metres in plan."""
         cy = self.row_params(z)[0]
         x, f = self.xf(a, z)
         L = math.hypot(x, f) or 1.0
@@ -250,33 +384,36 @@ class Head:
         p = self.pt(a, z)
         return p + (p - self.skull_c).normalized() * off
 
-    def leah_hairline(self, a):
-        return self.Z(_interp(abs(a), L_HAIRLINE_A, L_HAIRLINE_Z))
+    def hairline(self, a):
+        """World z of the hairline at column angle a."""
+        return self.Z(_interp(abs(a), L_HAIRLINE_A, self.hairline_z))
+
+    leah_hairline = hairline
 
     def hv(self, z):
         return 0.94 * (z - self.v0) / (self.v1 - self.v0)
 
     # -- bones --------------------------------------------------------------
     def lid_rows(self):
-        return [self.eye_z + (zl - L_EYE) * self.vs * self.eye for zl in (1.5868, 1.5818, 1.5766)]
+        return [self.Z(L_EYE + (zl - L_EYE) * self.eye_h) for zl in (1.5868, 1.5818, 1.5766)]
 
     def lid_bone(self):
         top = self.lid_rows()[0]
         p = self.pt(self.eye_a, top, 0.004)
-        return ('eyelid_upper_l', 'head', tuple(p), tuple(p - Vector((0, 0, 0.012 * self.vs * self.eye))), 0)
+        return ('eyelid_upper_l', 'head', tuple(p), tuple(p - Vector((0, 0, 0.012 * self.vs * self.eye_h))), 0)
 
     def jaw(self):
-        hinge = (0.0, self.cy + 0.008 * self.vs, self.Z(1.556))
+        hinge = self.W((0.0, L_CY + 0.008, 1.556))
         chin = self.pt(0, self.chin) + Vector((0, 0.008, 0.004)) * self.vs
-        return ck.jaw_bone(hinge, chin)
+        return ck.jaw_bone(tuple(hinge), chin)
 
 
-def build_head(b, H, neck_bone='neck_01', head_uv=R_HEAD, cap_uv=(128, 250, 256, 256), ears=True, ear_uv=R_EAR, ear_cap=(34, 194, 40, 200)):
+def build_head(b, H, neck_bone='neck_01', head_uv=R_HEAD, cap_uv=R_HEAD_CAP, ears=True, ear_uv=R_EAR, ear_cap=R_EAR_CAP, mouth_uv=R_MOUTH):
     """The head loft (split at the lips for the jaw, with the mouth slot), ears and eyelids."""
     zN, zJ = H.Z(1.44), H.Z(1.48)
-    neck_w = lambda p: {neck_bone: 1.0}
-    jaw_w = lambda p: {neck_bone: 0.4, 'head': 0.6}
-    head_w = lambda p: {'head': 1.0}
+    neck_w = lambda p: {neck_bone: 1.0}  # noqa: E731
+    jaw_w = lambda p: {neck_bone: 0.4, 'head': 0.6}  # noqa: E731
+    head_w = lambda p: {'head': 1.0}  # noqa: E731
     u_list = [j / NCOL for j in range(NCOL + 1)]
     z_l, z_c, z_t = H.lips_z, H.chin, H.Z(1.462)
 
@@ -298,17 +435,18 @@ def build_head(b, H, neck_bone='neck_01', head_uv=R_HEAD, cap_uv=(128, 250, 256,
     low = b.loft(rings[:k + 1], head_uv, v_list=vl[:k + 1], u_list=u_list)
     up = b.loft([upper] + rings[k + 1:], head_uv, cap_end=True, cap_point=H.crown_pt, v_list=vl[k:], u_list=u_list, cap_rect=cap_uv)
     mcols = [COLS.index(a) for a in (26, 12, 0, -12, -26)]
-    H.mouth_inner = list(ck.mouth_slot(b, up[0], low[-1], mcols, Vector((0, H.cy + 0.01 * H.vs, z_l)), R_MOUTH, depth=0.011 * H.vs).values())
+    H.mouth_inner = list(ck.mouth_slot(b, up[0], low[-1], mcols, Vector((0, H.cy + 0.01 * H.vs, z_l)), mouth_uv, depth=0.011 * H.vs).values())
 
     if ears:
         m0 = b.mark()
-        e = H.ear * H.vs
+        e = H.ear * H.sx
         prof_ear = [(0.0, 0.009), (0.007, 0.006), (0.014, -0.004), (0.011, -0.011), (0.004, -0.007), (-0.003, 0.002)]
         ear = []
-        for zl, kk in ((1.547, 0.45), (1.556, 0.8), (1.571, 1.0), (1.586, 0.9), (1.597, 0.45)):
-            zc = H.Z(1.571) + (zl - 1.571) * e
+        z_mid = H.Z(1.571)
+        for zl, kk in ((1.547, 0.45), (1.562, 0.92), (1.584, 0.95), (1.597, 0.45)):
+            zc = H.Z(1.571 + (zl - 1.571) * H.ear)
             hx = H.xf(90, zc)[0]
-            tilt = (zc - H.Z(1.571)) * 0.25
+            tilt = (zc - z_mid) * 0.25
             ear.append(Ring((hx - 0.004, H.cy + 0.002 + tilt, zc), [(x * e * (0.6 + 0.4 * kk), y * e * kk) for x, y in prof_ear], head_w, X, FRONT))
         b.loft(ear, ear_uv, cap_start=True, cap_end=True, cap_rect=ear_cap)
         b.mirror_from(*m0)
@@ -330,6 +468,10 @@ def build_head(b, H, neck_bone='neck_01', head_uv=R_HEAD, cap_uv=(128, 250, 256,
             b.face(q, uv, True)
     b.mirror_from(*m0)
 
+
+# ---------------------------------------------------------------------------
+# hair
+# ---------------------------------------------------------------------------
 
 def hair_shell(b, H, hairline, top, off, s_list=(0.0, 0.12, 0.3, 0.55, 0.8, 0.96), uv=R_HAIRSHELL, cap_uv=R_HAIRCAP, crown_lift=0.0055, w=None):
     """
@@ -355,9 +497,9 @@ R_HAIR_CARD = (24, 140, 40, 170)  # inside the shell region round the front: str
 
 def strand(b, H, pts, width, thick=0.0012, uv=R_HAIR_CARD, w=None, flat=True):
     """
-    A strand card over the head: pts [(angle, z, out)]. flat: a single-sided strip facing
-    out from the skull (2 triangles a segment, UVs on the shell's own texels so it matches);
-    else a thin ribbon box.
+    A strand card over the head: pts [(angle, z, out)] (world z). flat: a single-sided strip
+    facing out from the skull (2 triangles a segment, UVs on the shell's own texels so it
+    matches); else a thin ribbon box.
     """
     path = [H.pt(a, z, o) for a, z, o in pts]
     wf = w or (lambda p: {'head': 1.0})
@@ -398,267 +540,160 @@ def lock(b, P, radii, uv=R_HAIR, w=None, sides=5, rot=0.0, flat=0.62, hint=(0, 1
     return b.loft(rs, uv, cap_end=True, cap_point=tp, v_range=v_range)
 
 
-# ---------------------------------------------------------------------------
-# face paint (the 2x head region), Leah's recipe with a palette
-# ---------------------------------------------------------------------------
+def hair_style(b, H, hair):
+    """
+    A styled head of hair from a dict (heights in Leah space, offsets in Leah's metres):
+    style 'crop' (a tight shell, receding temples), 'short' (a shell with combed locks and
+    fringe cards) or 'long' (the shell plus a curtain to the shoulders); top (Leah z of the
+    shell's top), thick, part (a column angle grooved in), locks (the combed ridges), cards
+    [[(angle, z, out)...]] strand ribbons, card_w; for 'long': span, length (see curtain()).
+    """
+    style = hair.get('style', 'short')
+    top = H.Z(hair.get('top', 1.681))
+    thick = hair.get('thick', 1.0)
+    part = hair.get('part', None)
+    S = (0.0, 0.12, 0.35, 0.68, 0.94)
 
-def hexa(h):
-    h = h.lstrip('#')
-    return np.array([int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)], np.float32)
+    def off(a, s):
+        if style == 'crop':
+            o = _interp(s, [0.0, 0.15, 0.5, 1.0], [0.0012, 0.0032, 0.0042, 0.0040]) * thick
+            if 70 < abs(a) < 130:
+                o *= 0.8
+            return o * H.sx
+        o = _interp(s, [0.0, 0.12, 0.3, 0.55, 0.8, 1.0], [0.0006, 0.0035, 0.0065, 0.0075, 0.007, 0.006]) * thick
+        if style == 'short' and 70 < abs(a) < 130:
+            o *= 1.0 - 0.35 * (1.0 - smooth(0.2, 0.5, s))
+        if style == 'long' and abs(a) > 60:
+            o *= 1.0 - 0.3 * (1.0 - smooth(0.2, 0.6, s))  # the curtain takes over lower down
+        if part is not None and a == part and 0.1 < s < 0.6:
+            o -= 0.002
+        if abs(a) >= 42 and s >= 0.12 and a in COLS:
+            o += (0.0012 if (COLS.index(a) % 2) else -0.0008) * hair.get('locks', 1.0)
+        return o * H.sx
+
+    hair_shell(b, H, H.hairline, top, off, s_list=S, crown_lift=(0.0035 + 0.002 * thick) * H.vs)
+    head_w = {'head': 1.0}
+    for pts in hair.get('cards', []):
+        path = [tuple(H.pt(a, H.Z(z), o * H.sx)) for a, z, o in pts]
+        nrm = [tuple((Vector(p) - H.skull_c).normalized()) for p in path]
+        b.ribbon(path, nrm, hair.get('card_w', 0.0055) * H.sx, 0.0012, lambda p: head_w, R_HAIR_LOCK, smooth=True)
+    if style == 'long':
+        curtain(b, H, hair)
 
 
-def gauss(x, x0, sx, y, y0, sy):
-    return np.exp(-((x - x0) / sx) ** 2 - ((y - y0) / sy) ** 2)
+def curtain(b, H, hair):
+    """
+    Loose hair hanging to the shoulders: a thick crescent (outer and inner surface, so it
+    never shows a hole from below) from round the back of the skull down past the jaw, the
+    ears covered, the ends lifted off the shoulders a little and uneven. span: degrees from
+    the front where the hair falls past the cheek; length: Leah z of the ends at the back.
+    """
+    span = hair.get('span', 104)
+    length = hair.get('length', 1.40)
+    n = 9
+    angs = [span + (360 - 2 * span) * k / (n - 1) for k in range(n)]  # +span ... round the back ... -span
+    angs = [((a + 180) % 360) - 180 for a in angs]
+    levels = [(1.612, 0.0045), (1.575, 0.008), (1.535, 0.013), (1.49, 0.019), (1.445, 0.026), (length, 0.034)]
+    rings = []
+    vl = []
+    for li, (z, out) in enumerate(levels):
+        pts = []
+        inner = []
+        for k, a in enumerate(angs):
+            zz = z
+            if li == len(levels) - 1:
+                # uneven ends, the side locks a little shorter than the back
+                zz = z + 0.010 * math.sin(k * 2.1) + 0.018 * (1 - smooth(100, 150, abs(a)))
+            zc = max(zz, 1.50)
+            p = H.pt(a, H.Z(zc))
+            rel = Vector((p.x, p.y - H.cy, 0))
+            r0 = rel.length
+            dirn = rel.normalized()
+            widen = 0.0 if zz >= 1.50 else (1.50 - zz) * 0.18
+            ro = r0 + (out + widen + 0.002 * math.sin(k * 1.7 + li)) * H.sx
+            ri = ro - (0.007 + 0.004 * li / len(levels)) * H.sx
+            zw = H.Z(zz)
+            pts.append(Vector((dirn.x * ro, H.cy + dirn.y * ro, zw)))
+            inner.append(Vector((dirn.x * ri, H.cy + dirn.y * ri, zw)))
+        ring = pts + list(reversed(inner))
+        wz = smooth(1.40, 1.52, z)
+        w = {'head': 0.5 + 0.5 * wz, 'neck_01': 0.5 - 0.5 * wz}
+        rings.append(Ring((0, 0, 0), [(q.x, -q.y, q.z) for q in ring], w))
+        vl.append(li / (len(levels) - 1))
+    m = len(rings[0].pts)
+    ul = [k / m for k in range(m + 1)]
+    f0 = len(b.faces)
+    b.loft(rings, R_HAIR, v_list=vl, u_list=ul)
+    # the first quad lies on the outer surface at the left front edge: its normal must
+    # point away from the skull's axis (the loft's own winding test is ambiguous on a crescent)
+    orient(b, f0, len(b.faces), f0, lambda c: Vector((c.x, c.y - H.cy, 0)))
 
 
-def mix(reg, mask, col, k=1.0):
-    m = (np.clip(mask, 0, 1) * k)[..., None]
-    reg[:] = reg * (1 - m) + hexa(col) * m
+def orient(b, f0, f1, test, outward):
+    """Flip faces f0..f1 of b if face `test`'s normal disagrees with outward(centre)."""
+    idx = b.faces[test][0]
+    p = [b.co[k] for k in idx]
+    n = (p[1] - p[0]).cross(p[2] - p[0])
+    c = sum(p, Vector()) / len(p)
+    if n.dot(outward(c)) < 0:
+        for i in range(f0, f1):
+            ids, uvs, sm = b.faces[i]
+            b.faces[i] = (tuple(reversed(ids)), list(reversed(uvs)), sm)
 
 
-FACE_DEFAULT = dict(
-    skin='#9c7a66', side_dark=0.46, under_eye=('#6e5258', 0.30), nose=('#a86452', 0.25), cheek=('#9c6456', 0.12),
-    lip_up='#8e564e', lip_lo='#9a6259', lip_line='#3a221e', lip_k=0.68, iris='#3d2b20', iris_ring='#241812',
-    white='#b4a698', brow='#33221a', brow_w=1.0, brow_lift=1.0, brow_z=0.0, rim=('#8e5a54', 0.55), lash='#21140e',
-    stubble=None, freckles=0.0, smile_lines=0.0, forehead_lines=0.0, hair='#312a27', eye_w=1.0, eye_h=1.0,
-    hollows=0.18, sockets=0.28, mouth_down=1.0,
-)
-
-
-def paint_face(Q, H, pal, hairline=None, seed=3):
-    """Paint the head region of the 512 atlas Q for head H with palette `pal` (FACE_DEFAULT keys)."""
-    p = dict(FACE_DEFAULT)
-    p.update(pal)
-    reg = Q.region(tuple(2 * v for v in R_HEAD))
-    Hh, W = reg.shape[:2]
-    yy, xx = np.mgrid[0:Hh, 0:W].astype(np.float32)
-    u = (xx + 0.5) / W
-    v = (yy + 0.5) / Hh
-    col_idx = np.arange(NCOL + 1, dtype=np.float32)
-    col_ang = np.array(COLS + [-180], np.float32)
-    A = np.interp(u * NCOL, col_idx, col_ang)
-    Zc = H.v0 + v / 0.94 * (H.v1 - H.v0)
-    Z = H.Zinv_np(Zc)  # Leah's heights from here on
-    aa = np.abs(A)
-    reg[:] = hexa(p['skin'])
-    nz = Q.value_noise(W, Hh, 10)
-    nz2 = Q.value_noise(W, Hh, 3)
-    reg *= (1 + 0.05 * (nz - 0.5) + 0.04 * (nz2 - 0.5))[..., None]
-    form = np.ones((Hh, W), np.float32)
-    side = np.clip((aa - 16) / 64, 0, 1)
-    form *= 1 - p['side_dark'] * side * side * (3 - 2 * side)
-    form *= 1 - 0.25 * ((Z < 1.497) & (aa < 95)) * np.clip((1.497 - Z) / 0.012, 0, 1)
-    form *= np.where(Z < 1.47, 0.86, 1.0)
-    form *= 1 - p['sockets'] * gauss(aa, 26, 12, Z, 1.582, 0.0065)
-    form *= 1 - 0.14 * gauss(aa, 60, 12, Z, 1.605, 0.012)
-    form *= 1 - p['hollows'] * gauss(aa, 40, 10, Z, 1.530, 0.007)
-    for k in range(4):
-        form *= 1 - 0.10 * gauss(aa, 14.5 + 1.2 * k, 1.6, Z, 1.546 - 0.0055 * k, 0.0022)
-    form *= 1 - 0.20 * ((aa > 25) & (aa < 100)) * gauss(Z, 1.493, 0.006, Z, 1.493, 1.0)
-    form *= 1 + 0.07 * gauss(aa, 48, 10, Z, 1.561, 0.005)
-    form *= 1 + 0.07 * ((aa < 4) & (Z > 1.553) & (Z < 1.588))
-    form *= 1 - 0.07 * (gauss(A, 11, 3.5, Z, 1.562, 0.008) + gauss(A, -11, 3.5, Z, 1.562, 0.008))
-    form *= 1 - 0.16 * gauss(aa, 0, 7, Z, 1.5452, 0.0016)
-    form *= 1 - 0.14 * gauss(aa, 0, 9, Z, 1.5152, 0.0016)
-    form *= 1 - 0.05 * gauss(aa, 0, 3, Z, 1.5395, 0.0020)
-    form *= 1 + 0.05 * gauss(aa, 0, 7, Z, 1.502, 0.004)
-    reg *= form[..., None]
-    mix(reg, gauss(aa, 24, 9, Z, 1.5735, 0.0024), p['under_eye'][0], p['under_eye'][1])
-    mix(reg, gauss(aa, 0, 6, Z, 1.556, 0.004), p['nose'][0], p['nose'][1])
-    mix(reg, gauss(aa, 46, 10, Z, 1.548, 0.008), p['cheek'][0], p['cheek'][1])
-    if p['stubble']:
-        col, k = p['stubble']
-        # jaw, chin and upper lip, sparing the lips and the cheeks above the jawline
-        sm = ((Z < 1.541) & (aa < 112)) * np.clip((1.541 - Z) / 0.004, 0, 1)
-        sm *= 1 - ((aa < 14) & (Z > 1.517) & (Z < 1.532))
-        sm = np.where((aa > 30) & (Z > 1.512), sm * np.clip((1.53 - Z) / 0.018, 0, 1), sm)
-        sm *= np.where(Z < 1.47, np.clip((Z - 1.452) / 0.018, 0, 1), 1.0)
-        grain = (Q.rng.random((Hh, W)) < 0.55) * 0.5 + 0.5
-        mix(reg, sm * grain, col, k)
-    if p['freckles'] > 0:
-        fm = (Q.rng.random((Hh, W)) < 0.05) * gauss(aa, 30, 22, Z, 1.560, 0.010)
-        mix(reg, fm, '#7a5040', p['freckles'])
-    if p['smile_lines'] > 0:
-        for s in (1, -1):
-            for k in range(5):
-                mix(reg, gauss(A, s * (17 + 1.0 * k), 1.0, Z, 1.540 - 0.0045 * k, 0.0016), '#5e4236', p['smile_lines'])
-            for k in range(3):  # crow's feet
-                mix(reg, gauss(A, s * 41, 1.6, Z, 1.579 + 0.0025 * (k - 1), 0.0005), '#5e4236', p['smile_lines'] * 0.6)
-    if p['forehead_lines'] > 0:
-        for zz in (1.605, 1.613):
-            mix(reg, (aa < 30) * gauss(aa, 0, 22, Z, zz, 0.0006), '#5e4236', p['forehead_lines'])
-    mix(reg, gauss(aa, 6.0, 1.8, Z, 1.5462, 0.0010), '#4a2e26', 0.75)
-    zl = 1.5245 - 0.0008 * p['mouth_down'] * np.clip((aa - 9) / 5, 0, 1)
-    up = (aa < 13) & (Z > zl) & (Z < 1.5312 - 0.0018 * (aa / 13) ** 2)
-    lo = (aa < 12) & (Z < zl) & (Z > 1.5178 + 0.0016 * (aa / 12) ** 2)
-    mix(reg, up, p['lip_up'], p['lip_k'])
-    mix(reg, lo, p['lip_lo'], p['lip_k'])
-    mix(reg, lo & (Z > zl - 0.0025) & (aa < 6), '#a0726a', 0.25)
-    mix(reg, (aa < 14.5) & (np.abs(Z - zl) < 0.0007), p['lip_line'], 0.85)
-    ew, eh = p['eye_w'], p['eye_h']
+def glasses(b, H, drop=0.006, cord=True, uv_frame=None, uv_cord=None):
+    """Reading glasses low on the nose: two rims, a bridge, the arms to the ears; a cord round the back of the neck (Leah space, mapped)."""
+    hw = lambda p: {'head': 1.0}  # noqa: E731
+    uv_frame = uv_frame or swatch(0)
+    uv_cord = uv_cord or swatch(1)
+    sx = H.sx
+    rims = []
     for s in (1, -1):
-        da = (A - s * H.eye_a) / (11.5 * ew)
-        inner = np.clip(-da * s, 0, 1)
-        dd = np.clip(1 - da * da, 0, 1)
-        zt = L_EYE + (0.0040 * dd ** 0.6 + 0.0004 * inner) * eh
-        zb = L_EYE - 0.0028 * dd ** 0.75 * eh
-        inside = (np.abs(da) < 1) & (Z < zt) & (Z > zb)
-        mix(reg, inside, p['white'])
-        mix(reg, inside & (np.abs(da) > 0.7), '#8c7c72', 0.6)
-        ir = ((A - s * (H.eye_a - 0.6)) / (4.6 * ew)) ** 2 + ((Z - (L_EYE + 0.0001)) / (0.0038 * eh)) ** 2
-        mix(reg, inside & (ir < 1), p['iris'])
-        mix(reg, inside & (ir < 1) & (ir > 0.6), p['iris_ring'], 0.7)
-        mix(reg, inside & (ir < 0.22), '#100b09')
-        mix(reg, inside & (Z > zt - 0.0012 * eh), '#1e140f', 0.55)
-        cl = gauss(A, s * (H.eye_a - 1.6 * ew), 0.9 * ew, Z, L_EYE + 0.0013 * eh, 0.0005 * eh)
-        mix(reg, inside & (cl > 0.5), '#d6cec4', 0.8)
-        lash = (np.abs(da) < 1.12) & (Z >= zt) & (Z < zt + 0.0012 + 0.0004 * np.clip(-inner + 0.3, 0, 1))
-        mix(reg, lash, p['lash'], 0.95)
-        lidm = (np.abs(da) < 1.05) & (Z >= zt) & (Z < 1.5878 + 0.0008 * (eh - 1))
-        reg[lidm] *= 0.86
-        crease = (np.abs(da) < 1.0) & (np.abs(Z - (1.5879 + 0.0008 * (eh - 1) + 0.0007 * dd)) < 0.0006)
-        reg[crease] *= 0.72
-        rim = (np.abs(da) < 0.95) & (Z <= zb) & (Z > zb - 0.0010)
-        mix(reg, rim, p['rim'][0], p['rim'][1])
-        mix(reg, gauss(da, -0.97 * s, 0.07, Z, L_EYE - 0.0003, 0.0011), '#9a5e58', 0.6 * p['rim'][1] / 0.55)
-        t = np.clip((A * s - 7) / 33, 0, 1)
-        zc = 1.5925 + p['brow_z'] + 0.0017 * p['brow_lift'] * np.exp(-(t / 0.2) ** 2) + 0.0010 * np.sin(np.pi * np.clip(t * 1.15, 0, 1))
-        hw = (0.0019 * (1 - t) + 0.0009) * p['brow_w']
-        brow = ((A * s) > 7) & ((A * s) < 40) & (np.abs(Z - zc) < hw)
-        mix(reg, brow * (0.85 + 0.15 * nz2), p['brow'], 0.9)
-    hl_c = np.array([hairline(a) for a in COLS] + [hairline(-180)], np.float32) if hairline else None
-    if hl_c is not None:
-        hlz = np.interp(u * NCOL, col_idx, hl_c)
-        hl = H.Zinv_np(hlz)
-    else:
-        hl = np.interp(aa, L_HAIRLINE_A, L_HAIRLINE_Z)
-    mix(reg, np.clip((Z - (hl - 0.003)) / 0.003, 0, 1) * 0.7 + (Z > hl) * 0.3, p['hair'])
-    mix(reg, v > 0.94, p['hair'])
-
-
-def paint_hair_shell(Q, base, sheen=0.32, part=None, skin='#9c7a66', short=False, dark='#1c1817', tone=None):
-    """The hair shell's region: strands running back from the hairline, a sheen, an optional parting angle."""
-    reg = Q.region(tuple(2 * v for v in R_HAIRSHELL))
-    Hh, W = reg.shape[:2]
-    yy, xx = np.mgrid[0:Hh, 0:W].astype(np.float32)
-    u = (xx + 0.5) / W
-    S = (yy + 0.5) / Hh / 0.88
-    col_idx = np.arange(NCOL + 1, dtype=np.float32)
-    A = np.interp(u * NCOL, col_idx, np.array(COLS + [-180], np.float32))
-    aa = np.abs(A)
-    reg[:] = hexa(base)
-    sn = Q.value_noise(W, Hh, 2)
-    if short:
-        # short cropped hair: tufts, not long strands
-        streak = Q.value_noise(W, Hh, 1.5)
-        reg *= (0.72 + 0.5 * streak + 0.12 * (Q.value_noise(W, Hh, 5) - 0.5))[..., None]
-    else:
-        streak = 0.5 + 0.5 * np.sin(xx * 1.7 + sn * 7 + yy * 0.08)
-        reg *= (0.74 + 0.42 * streak + 0.1 * (Q.value_noise(W, Hh, 6) - 0.5))[..., None]
-    reg *= (1 + sheen * np.exp(-((S - 0.5) / 0.16) ** 2) * (1 - np.clip((aa - 100) / 60, 0, 1)))[..., None]
-    reg *= (1 - 0.18 * ((aa > 130) & (S < 0.35)))[..., None]
-    if part is not None:
-        mix(reg, (np.abs(A - part) < 1.4) & (S > 0.03) & (S < 0.6), '#6e5c54', 0.6)
-        mix(reg, (np.abs(np.abs(A - part) - 2.2) < 0.9) & (S > 0.03) & (S < 0.6), dark, 0.5)
-    mix(reg, np.clip(1 - S / 0.07, 0, 1) * (0.35 + 0.3 * streak), skin, 0.55)
-    Q.fill(tuple(2 * v for v in R_HAIRCAP), tone or base)
-    Q.region(tuple(2 * v for v in R_HAIRCAP))[:] *= 0.85
-
-
-def paint_strands(Q, r, base, period=7, amp=0.5, lighter_tips=True):
-    r2 = tuple(2 * v for v in r)
-    Q.fill(r2, base)
-    pr = Q.region(r2)
-    for x in range(pr.shape[1]):
-        pr[:, x] *= 0.75 + amp * ((x * period) % 5) / 4
-    Q.noise(r2, 3, 0.14)
-    if lighter_tips:
-        pr[: pr.shape[0] // 5] *= 1.12
-
-
-def paint_ears_lids(Q, ear='#8e6c5c', lid='#806052', lash='#21140e', mouth='#1e1210'):
-    r = tuple(2 * v for v in R_EAR)
-    Q.fill(r, ear)
-    Q.noise(r, 5, 0.05)
-    er = Q.region(r)
-    Hh, Ww = er.shape[:2]
-    er[int(Hh * 0.2):int(Hh * 0.85), int(Ww * 0.17):int(Ww * 0.33)] *= np.array([0.62, 0.55, 0.55], np.float32)
-    er[:, int(Ww * 0.33):int(Ww * 0.5)] *= 1.07
-    er[:, int(Ww * 0.66):] *= 0.75
-    r = tuple(2 * v for v in R_LID)
-    Q.fill(r, lid)
-    lr = Q.region(r)
-    lr[: max(2, lr.shape[0] // 4)] = hexa(lash)
-    lr[lr.shape[0] // 4: lr.shape[0] // 2] *= 0.85
-    r = tuple(2 * v for v in R_MOUTH)
-    Q.fill(r, mouth)
-    mr = Q.region(r)
-    mr[mr.shape[0] // 2 - 1: mr.shape[0] // 2 + 1] *= 0.6  # the back of the mouth darker
-
-
-def paint_stickers(Q):
-    """Four kids' stickers at 2x into R_STICKERS (each 32 px at 512): a gold star, a green
-    dinosaur, a sun, a pink heart; white die-cut borders, a little scuffed."""
-    r2 = tuple(2 * v for v in R_STICKERS)
-    reg = Q.region(r2)
-    reg[:] = hexa('#d8d2c0')
-    n = reg.shape[0] // 2
-    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
-    cx = cy = (n - 1) / 2
-    dx, dy = xx - cx, yy - cy
-    ang = np.arctan2(dy, dx)
-    rr = np.hypot(dx, dy)
-
-    def tile(ix, iy, inside, col, border='#e8e2d2'):
-        t = reg[iy * n:(iy + 1) * n, ix * n:(ix + 1) * n]
-        # the die-cut white border (a dilated outline) on a transparent-looking dark backing
-        t[:] = hexa('#2a2622')
-        # a kiss-cut round sticker: a cream paper margin round the die-cut shape (the
-        # decal's octagon geometry trims the tile's dark corners away)
-        t[rr < n / 2 - 0.5] = hexa('#cfc6b0')
-        dil = np.zeros_like(inside)
-        for ox in (-2, -1, 0, 1, 2):
-            for oy in (-2, -1, 0, 1, 2):
-                if abs(ox) + abs(oy) <= 3:
-                    dil |= np.roll(np.roll(inside, ox, 1), oy, 0)
-        t[dil] = hexa(border)
-        t[inside] = hexa(col)
-        return t
-
-    # star (top left: v 0.5..1 -> rows n..2n are the top in Blender's bottom-up rows)
-    a2 = np.abs(np.mod(ang - np.pi / 2 + np.pi / 5, 2 * np.pi / 5) - np.pi / 5) / (np.pi / 5)  # 0 at a point's tip, 1 between
-    star = rr < 5.5 + 8.0 * (1 - a2) ** 1.6
-    t = tile(0, 1, star, '#d6a630')
-    t[(rr < 4) & star] *= 1.12
-    # dinosaur (top right): body, tail, head, legs, spikes
-    dino = ((dx / 8.5) ** 2 + ((dy + 1) / 5.0) ** 2 < 1)
-    dino |= ((dx - 7) / 4.0) ** 2 + ((dy - 6) / 3.2) ** 2 < 1          # head up on its neck
-    dino |= (np.abs(dx - 5) < 2) & (dy > 0) & (dy < 6)                 # neck
-    dino |= (dx < -6) & (dx > -14) & (np.abs(dy + 1 - (dx + 6) * 0.35) < 2.2 + (dx + 14) * 0.15)  # tail
-    dino |= ((np.abs(dx + 4) < 1.6) | (np.abs(dx - 3) < 1.6)) & (dy < -4) & (dy > -10)  # legs
-    spikes = (dy > 3) & (dy < 6.5) & (np.abs(dx) < 7) & (np.mod(dx + 20, 3.5) < 1.6) & (dy < 4.5 + 2 - np.abs(np.mod(dx + 20, 3.5) - 0.8) * 2)
-    t = tile(1, 1, dino | spikes, '#5d9448')
-    t[spikes & ~dino] = hexa('#c96a2e')
-    t[(np.abs(dx - 8.5) < 0.8) & (np.abs(dy - 6.5) < 0.8)] = hexa('#141210')  # eye
-    # sun (bottom left): a disc and rays
-    sun = rr < 6.5
-    rays = (rr < 13) & (rr > 8) & (np.abs(np.mod(ang, 2 * np.pi / 8) - np.pi / 8) < 0.16)
-    t = tile(0, 0, sun | rays, '#e0a032')
-    t[sun] = hexa('#e6b23a')
-    t[(np.abs(dy - 1.5) < 0.8) & (np.abs(np.abs(dx) - 2.3) < 0.8)] = hexa('#3a2a14')  # a smiling face
-    t[(np.abs(rr - 3.2) < 0.6) & (dy < -0.5)] = hexa('#3a2a14')
-    # heart (bottom right)
-    hx, hy = dx / 9.5, (dy - 1.5) / 9.5
-    heart = (hx ** 2 + hy ** 2 - 1) ** 3 - hx ** 2 * hy ** 3 < 0
-    t = tile(1, 0, heart, '#c85a78')
-    # wear: scuffed and a little grubby (they have been on for weeks)
-    reg *= (1 - 0.12 * Q.value_noise(reg.shape[1], reg.shape[0], 3))[..., None]
-    m = Q.rng.random(reg.shape[:2]) < 0.04
-    reg[m] *= 0.8
+        c = H.pt(s * (H.eye_a - 1), H.Z(L_EYE - drop), 0.0) + Vector((0, -0.013 * sx, 0))
+        hwid, hh = 0.0175 * sx, 0.0105 * H.slope(L_EYE)
+        # a flat rim facing forward: an outer and an inner ring of 8 (read from the front
+        # and three-quarter, where the face is seen)
+        o, i_ = [], []
+        for k in range(8):
+            t = 2 * math.pi * k / 8
+            e = Vector((math.cos(t) * hwid, 0.0, math.sin(t) * hh * (1.0 if math.sin(t) > 0 else 0.92)))
+            o.append(b.vert(c + e * 1.0, {'head': 1.0}))
+            i_.append(b.vert(c + e * 0.80 + Vector((0, -0.0005, 0)), {'head': 1.0}))
+        for k in range(8):
+            k1 = (k + 1) % 8
+            q = [o[k], o[k1], i_[k1], i_[k]]
+            if s < 0:
+                q.reverse()
+            p0, p1, p2 = (b.co[j] for j in q[:3])
+            if (p1 - p0).cross(p2 - p0).y > 0:
+                q.reverse()
+            b.face(q, [b.uv(uv_frame, 0, 0), b.uv(uv_frame, 1, 0), b.uv(uv_frame, 1, 1), b.uv(uv_frame, 0, 1)], False)
+        rims.append(c)
+    l, r = rims
+    b.ribbon([tuple(Vector((l.x - hwid, l.y, l.z + 0.003))), tuple(Vector((0, l.y - 0.003, l.z + 0.005))), tuple(Vector((r.x + hwid, r.y, r.z + 0.003)))],
+             [(0, 0, 1)] * 3, 0.003, 0.002, hw, uv_frame)
+    ends = []
+    for s, c in ((1, l), (-1, r)):
+        hx = H.xf(90 * s, H.Z(1.585))[0]
+        yb = H.W((0, L_CY, 0)).y
+        p0 = Vector((c.x + s * hwid, c.y, c.z + 0.004))
+        p1 = Vector((hx + s * 0.004, yb - 0.035 * sx, H.Z(1.5835)))
+        p2 = Vector((hx + s * 0.003, yb - 0.002 * sx, H.Z(1.582)))
+        p3 = Vector((hx - s * 0.002, yb + 0.012 * sx, H.Z(1.570)))
+        b.ribbon([tuple(p0), tuple(p1), tuple(p2), tuple(p3)], [(s, 0, 0)] * 4, 0.003, 0.0018, hw, uv_frame)
+        ends.append(p3)
+    if cord:
+        # the cord: from each arm's end down behind the ears and round the nape
+        el, er = ends
+        path = [el, H.W((0.045, L_CY + 0.052, 1.50)), H.W((0, L_CY + 0.066, 1.449)), H.W((-0.045, L_CY + 0.052, 1.50)), er]
+        nrm = [((p - Vector((0, H.cy, p.z))).normalized()) for p in path]
+        z50 = H.Z(1.50)
+        b.ribbon([tuple(p) for p in path], [tuple(n) for n in nrm], 0.0022, 0.0018,
+                 lambda p: {'head': 1.0} if p.z > z50 else {'head': 0.5, 'neck_01': 0.5}, uv_cord, caps=False)
 
 
 # ---------------------------------------------------------------------------
-# skeleton and skin weights
+# bodies: joints, skeleton, skin weights, lofts
 # ---------------------------------------------------------------------------
 
 def skeleton(J, H):
@@ -668,7 +703,7 @@ def skeleton(J, H):
       shoulder, elbow, wrist, hand_tip, hip, knee, ankle, ball, toe (x, y, z, left side).
     Plus eyelid_upper_l/r and the jaw from the Head.
     """
-    v = lambda k: tuple(J[k])
+    v = lambda k: tuple(J[k])  # noqa: E731
     top = H.crown
     bones = [
         ('root', None, (0, 0, 0), (0, -0.15, 0), 0),
@@ -730,7 +765,7 @@ def torso_w(J):
 
 
 def torso(b, table, uv, J, mod=None, cap_end=False, cap_start=False, cap_point=None, cap_rect=None, v_range=(1.0, 0.0), n=16, y0=0.0, v_list=None):
-    """A 16-sided loft of (z, rx, rf, rb, sq) rings, top first; mod(z) -> prof modifier; y0 or (z)->y shifts the centre."""
+    """A 16-sided loft of (z, rx, rf, rb, sq) rings; mod(z) -> prof modifier; y0 or (z)->y shifts the centre."""
     tw = torso_w(J)
     rings = []
     for z, rx, rf, rb, sq in table:
@@ -757,7 +792,7 @@ def panel(b, table, cols, uv, J, mod=None, n=16, y0=0.0, v_range=(1.0, 0.0), wei
 def arm(b, J, r, uv, sides=8, cuff_in=0.75, v_range=(1.0, 0.04), sq=2.2, fwd_el=0.0, end=1.0):
     """
     A sleeve from the shoulder to the wrist (left; the caller mirrors), Leah's ring
-    layout placed on this skeleton: r = dict(cap, sh, up, el, fa, wr) radii (ra, rf, rb).
+    layout placed on this skeleton: r = dict(cap, sh, up, [up2,] el, fa, wr) radii (ra, rf, rb).
     The sleeve's end folds back in at the wrist (cuff_in of the cuff's radius).
     """
     S, E, W = Vector(J['shoulder']), Vector(J['elbow']), Vector(J['wrist'])
@@ -839,99 +874,375 @@ def leg(b, J, table, uv, sides=10, v_range=(1.0, 0.0), hem=None):
     return b.loft(rs, uv, v_range=v_range)
 
 
-def hand(b, J, s=1.0, fat=1.0, turn=40, uv=R_SKIN, side_w='hand_l', down=(0.02, -0.10, -1.0)):
-    """Leah's bare hand (charkit.hand) scaled by s, fingers fat x thicker."""
+def hand(b, J, s=1.0, fat=1.0, turn=40, curl=1.0, spread=1.0, uv=R_SKIN, side_w='hand_l', down=(0.02, -0.10, -1.0)):
+    """Leah's bare hand (charkit.hand: palm, four curled fingers, a split thumb) scaled by s; fat thickens, curl bends, spread splays the fingers."""
     ck.hand(b, tuple(Vector(J['wrist']) + Vector((0, 0, 0.004 * s))), down, turn,
             palm=[(0.000 * s, 0.0095 * s * fat, 0.019 * s), (0.030 * s, 0.0110 * s * fat, 0.033 * s), (0.064 * s, 0.0105 * s * fat, 0.036 * s), (0.084 * s, 0.0090 * s * fat, 0.033 * s)],
-            fingers=[(-0.023 * s, 0.056 * s, 0.0082 * s * fat, 0.55), (-0.008 * s, 0.062 * s, 0.0086 * s * fat, 0.6), (0.007 * s, 0.058 * s, 0.0083 * s * fat, 0.66), (0.021 * s, 0.046 * s, 0.0072 * s * fat, 0.72)],
+            fingers=[(-0.023 * s * spread, 0.056 * s, 0.0082 * s * fat, 0.55 * curl), (-0.008 * s * spread, 0.062 * s, 0.0086 * s * fat, 0.6 * curl),
+                     (0.007 * s * spread, 0.058 * s, 0.0083 * s * fat, 0.66 * curl), (0.021 * s * spread, 0.046 * s, 0.0072 * s * fat, 0.72 * curl)],
             thumb=[(0.020 * s, 0.026 * s, 0.006 * s, 0.0105 * s * fat), (0.040 * s, 0.037 * s, 0.013 * s, 0.0088 * s * fat), (0.060 * s, 0.040 * s, 0.018 * s, 0.0072 * s * fat), (0.075 * s, 0.038 * s, 0.020 * s, 0.0055 * s * fat)],
             w={side_w: 1.0}, uv_palm=uv, uv_finger=lambda k: (uv[0] + 4 * k, uv[1], uv[0] + 3 + 4 * k, uv[1] + 14), uv_thumb=(uv[0], uv[1] + 16, uv[0] + 8, uv[1] + 24))
 
 
-def boot(b, J, s=1.0, w=1.0, shaft_h=1.0, sole=0.014, heel=0.026, splay=8, toe=1.0, shaft_w=1.0):
-    """Leah's ankle boot (charkit.boot) scaled: s length, w width, shaft_h the shaft's height (a sneaker ~0.45)."""
+def boot(b, J, s=1.0, w=1.0, shaft_h=1.0, sole=0.014, heel=0.026, splay=8, toe=1.0, shaft_w=1.0, shaft_top=None, light=False):
+    """
+    Leah's ankle boot (charkit.boot) scaled: s length, w width, shaft_h the shaft's height (a
+    sneaker ~0.45); or a low shoe: shaft_top (metres, before s) gives a three-ring shaft
+    ending there. light drops two rings off the upper (a slipper, a sock). Returns the
+    shaft's top height.
+    """
     A = J['ankle']
-    sh = [(0.035, 0.040, 0.048, 0.046), (0.072, 0.035, 0.039, 0.039), (0.110, 0.038, 0.041, 0.042), (0.160, 0.042, 0.045, 0.045)]
-    zt = 0.160 * shaft_h * s
-    shaft = []
-    for z, rx, rf, rb in sh:
-        zz = 0.035 * s + (z - 0.035) * s * shaft_h if shaft_h < 1 else z * s * shaft_h
-        shaft.append((zz, rx * w * s * shaft_w, rf * w * s * shaft_w, rb * w * s * shaft_w))
+    if shaft_top is not None:
+        sh = [(0.035, 0.040, 0.048, 0.046), (0.068, 0.036, 0.040, 0.040), (shaft_top, 0.039, 0.042, 0.043)]
+        shaft = [(z * s, rx * w * s * shaft_w, rf * w * s * shaft_w, rb * w * s * shaft_w) for z, rx, rf, rb in sh]
+        zt = shaft_top * s
+    else:
+        sh = [(0.035, 0.040, 0.048, 0.046), (0.072, 0.035, 0.039, 0.039), (0.110, 0.038, 0.041, 0.042), (0.160, 0.042, 0.045, 0.045)]
+        zt = 0.160 * shaft_h * s
+        shaft = []
+        for z, rx, rf, rb in sh:
+            zz = 0.035 * s + (z - 0.035) * s * shaft_h if shaft_h < 1 else z * s * shaft_h
+            shaft.append((zz, rx * w * s * shaft_w, rf * w * s * shaft_w, rb * w * s * shaft_w))
     up = [(-0.068, 0.029, 0.074), (-0.050, 0.036, 0.090), (0.000, 0.039, 0.084), (0.050, 0.041, 0.060), (0.092, 0.040, 0.046), (0.128, 0.033, 0.037), (0.150, 0.021, 0.027)]
+    if light:
+        up = [up[0], up[2], up[3], up[5], up[6]]
     upper = [(yf * s * (toe if yf > 0 else 1.0), hw * w * s, hh * s) for yf, hw, hh in up]
     ck.boot(b, (A[0], A[1] + 0.004 * s), splay, upper=upper, shaft=shaft,
-            uv_upper=R_BOOT, uv_shaft=R_SHAFT, uv_sole=R_SOLE, uv_cap=(64, 160, 72, 168),
+            uv_upper=R_BOOT, uv_shaft=R_SHAFT, uv_sole=R_SOLE, uv_cap=R_BOOT_CAP,
             w_foot={'foot_l': 1.0}, w_ball={'ball_l': 1.0},
             w_shaft=lambda z: {'foot_l': 0.7, 'calf_l': 0.3} if z < 0.09 * s else {'calf_l': 0.6, 'foot_l': 0.4},
             sole=sole * s, heel=heel * s, ball_from=0.06 * s, toe_spring=0.005 * s)
     return zt
 
 
+class BodySpec:
+    """
+    A body from a few landmarks (metres, world): shoulder z and half-width (sw), chest /
+    waist / hip / seat sections (z, half-width, front, back), crotch, knee, ankle; arm
+    joints from elbow_z / wrist_z and their outward offsets; limb radii; belly and stoop.
+    Adult defaults are Leah's proportions (1.68 m) scaled by k; a child overrides them.
+    `joints(H)` gives the skeleton's J, `torso_rows` the trunk's rings; body_torso / body_arm /
+    body_hand / body_leg / body_shoe build on it.
+    """
+
+    def __init__(self, **kw):
+        k = kw.get('k', 1.0)
+        self.k = k
+        self.shoulder_z = 1.37 * k
+        self.sw = 0.165               # shoulder half width (garment)
+        self.neck_r = 0.052
+        self.neck_top = 1.44 * k
+        self.chest = (1.26 * k, 0.150, 0.098, 0.090)
+        self.waist = (1.08 * k, 0.130, 0.082, 0.080)
+        self.hip = (0.93 * k, 0.150, 0.088, 0.098)
+        self.seat = (0.84 * k, 0.150, 0.088, 0.104)
+        self.crotch = 0.78 * k
+        self.hip_x = 0.085
+        self.knee_z = 0.47 * k
+        self.ankle_z = 0.085 * k
+        self.foot_x = 0.094
+        self.arm_r = 0.040            # upper arm sleeve radius
+        self.fore_r = 0.036
+        self.wrist_r = 0.029
+        self.thigh_r = 0.068
+        self.knee_r = 0.052
+        self.calf_r = 0.050
+        self.ankle_r = 0.040
+        self.elbow_z = 1.09 * k
+        self.wrist_z = 0.882 * k
+        self.hand_s = 1.0
+        self.belly = 0.0
+        self.stoop = 0.0
+        self.elbow_dx = 0.040
+        self.wrist_dx = 0.052
+        unknown = set(kw) - set(self.__dict__)
+        if unknown:
+            raise ValueError(f'[peoplekit] unknown BodySpec keys {sorted(unknown)}')
+        self.__dict__.update(kw)
+
+    # arm joints (left)
+    def shoulder_joint(self):
+        return Vector((self.sw - 0.002, 0.0, self.shoulder_z - 0.005))
+
+    def elbow(self):
+        return Vector((self.sw + self.elbow_dx, 0.004, self.elbow_z))
+
+    def wrist(self):
+        return Vector((self.sw + self.wrist_dx, -0.045 * self.k, self.wrist_z))
+
+    def joints(self, H):
+        k, sz = self.k, self.shoulder_z
+        pel = self.hip[0] - 0.03 * k
+        wr = self.wrist()
+        hand_dir = Vector((0.01, -0.06, -1.0)).normalized()
+        return dict(
+            pelvis=pel, s1=pel + 0.09 * k, s2=self.waist[0] + 0.02 * k, s3=self.chest[0] - 0.03 * k,
+            neck=sz + 0.03, head=H.Z(1.50), clav=(0.02, -0.01, sz),
+            shoulder=tuple(self.shoulder_joint()), elbow=tuple(self.elbow()), wrist=tuple(wr),
+            hand_tip=tuple(wr + hand_dir * 0.16 * self.hand_s),
+            hip=(self.hip_x, 0, self.crotch + 0.09 * k), knee=(self.hip_x + 0.003, -0.004, self.knee_z),
+            ankle=(self.foot_x, 0.012, self.ankle_z), ball=(self.foot_x + 0.004, -0.09 * k, 0.022),
+            toe=(self.foot_x + 0.006, -0.15 * k, 0.022),
+        )
+
+    def torso_rows(self, hem=None, flare=0.0, extra_rows=()):
+        """The trunk's rings (z, rx, rf, rb, sq) bottom up, crotch to collar; hem=(z, step): a garment's hem lip, flared."""
+        sz, sw = self.shoulder_z, self.sw
+        cr = self.crotch
+        rows = [
+            (cr - 0.005, self.seat[1] * 0.70, self.seat[2] * 0.65, self.seat[3] * 0.65, 2.0),
+            (cr + 0.03, self.seat[1] * 0.93, self.seat[2] * 0.95, self.seat[3] * 0.97, 2.1),
+            (self.seat[0],) + tuple(self.seat[1:]) + (2.2,),
+            (self.hip[0],) + tuple(self.hip[1:]) + (2.2,),
+        ]
+        wz = self.waist[0]
+        rows.append((wz, self.waist[1], self.waist[2] + self.belly, self.waist[3], 2.2))
+        rows.append(((wz + self.chest[0]) / 2, (self.waist[1] + self.chest[1]) / 2, (self.waist[2] + self.chest[2]) / 2 + self.belly * 0.6, (self.waist[3] + self.chest[3]) / 2, 2.2))
+        rows.append((self.chest[0], self.chest[1], self.chest[2] + self.belly * 0.15, self.chest[3], 2.2))
+        rows.append((sz - 0.048, sw * 1.0, self.chest[2] * 0.97, self.chest[3] * 1.02, 2.1))
+        rows.append((sz - 0.014, sw * 0.95, self.chest[2] * 0.93, self.chest[3] * 0.98, 2.0))
+        rows.append((sz + 0.014, sw * 0.82, self.chest[2] * 0.82, self.chest[3] * 0.88, 1.9))
+        rows.append((sz + 0.034, sw * 0.60, self.chest[2] * 0.66, self.chest[3] * 0.70, 1.9))
+        rows.append((sz + 0.050, self.neck_r * 1.12, self.neck_r * 1.05, self.neck_r * 1.12, 2.0))
+        rows += list(extra_rows)
+        rows.sort(key=lambda r: r[0])
+        if hem is not None:
+            hz, step = hem
+            rx, rf, rb = (_interp(hz, [r[0] for r in rows], [r[i] for r in rows]) for i in (1, 2, 3))
+            rows = [r for r in rows if abs(r[0] - hz) > 0.025]
+            rows.append((hz - 0.002, rx * (1 - step), rf * (1 - step), rb * (1 - step), 2.2))
+            rows.append((hz, rx * (1 + flare), rf * (1 + flare), rb * (1 + flare), 2.2))
+            rows.sort(key=lambda r: r[0])
+        return rows
+
+    def torso_mod(self, front_open=0.0):
+        sz = self.shoulder_z
+
+        def mod(z):
+            def m(j, t, x, y):
+                if front_open and j == 8 and z < sz - 0.02:
+                    y += front_open
+                if self.stoop and sz - 0.06 <= z <= sz + 0.04 and y < 0:
+                    y -= self.stoop * 0.5
+                if self.stoop and sz - 0.08 <= z <= sz + 0.05 and y > 0:
+                    y += self.stoop
+                return x, y
+            return m
+        return mod
+
+
+def body_torso(b, B, J, hem=None, flare=0.0, front_open=0.0, uv=R_TORSO, extra_rows=()):
+    """The trunk of a BodySpec body (16 sides, capped under the crotch). Returns (z0, z1)."""
+    rows = B.torso_rows(hem, flare, extra_rows)
+    z0, z1 = rows[0][0], rows[-1][0]
+    torso(b, rows, uv, J, mod=B.torso_mod(front_open), cap_start=True, cap_point=(Vector((0, 0.0, z0 + 0.02)), None),
+          cap_rect=R_CAP, v_list=[(r[0] - z0) / (z1 - z0) for r in rows])
+    return z0, z1
+
+
+def body_arm(b, B, J=None, uv=R_SLEEVE, cuff=0.006, puff=1.0):
+    """A BodySpec body's left sleeve (the caller mirrors): shoulder cap, a soft elbow, the cuff turned in at the wrist."""
+    sj, el, wr = B.shoulder_joint(), B.elbow(), B.wrist()
+    sz = B.shoulder_z
+    pts = [
+        (Vector((B.sw * 0.78, 0.0, sz - 0.015)), B.arm_r * 0.9, {'clavicle_l': 0.5, 'upperarm_l': 0.5}),
+        (Vector((sj.x + 0.002, -0.002, sz - 0.030)), B.arm_r * 1.2 * puff, {'upperarm_l': 0.85, 'clavicle_l': 0.15}),
+        (sj.lerp(el, 0.3) + Vector((0.006, 0, 0)), B.arm_r * 1.15 * puff, {'upperarm_l': 1.0}),
+        (sj.lerp(el, 0.72) + Vector((0.004, 0, 0)), B.arm_r * 1.05, {'upperarm_l': 1.0}),
+        (el, B.arm_r * 1.0, {'upperarm_l': 0.5, 'lowerarm_l': 0.5}),
+        (el.lerp(wr, 0.45), B.fore_r * 1.05, {'lowerarm_l': 1.0}),
+        (wr + Vector((0, 0, 0.008)), B.fore_r * 1.0 + cuff, {'lowerarm_l': 0.8, 'hand_l': 0.2}),
+        (wr + Vector((0, 0, 0.016)), B.wrist_r, {'lowerarm_l': 0.8, 'hand_l': 0.2}),
+    ]
+    rs = []
+    for i, (c, r, w) in enumerate(pts):
+        j0, j1 = max(i - 1, 0), min(i + 1, len(pts) - 2)
+        d = pts[j1][0] - pts[j0][0] if i < len(pts) - 1 else pts[-2][0] - pts[-3][0]
+        a, bb = frame_for(d, FRONT)
+        rs.append(Ring(c, prof(8, r, r * 1.06, r * 1.08, 2.2), w, a, bb))
+    return b.loft(rs, uv, v_range=(1.0, 0.04))
+
+
+def body_hand(b, B, J, turn=40, curl=1.0, spread=1.0, fat=1.0):
+    """A BodySpec body's left hand (hand(), sized by B.hand_s)."""
+    return hand(b, J, s=B.hand_s, fat=fat, turn=turn, curl=curl, spread=spread)
+
+
+def body_leg(b, B, J=None, uv=R_LEG, hem_bunch=1.0, flare=1.0, top=None, hem=None):
+    """A BodySpec body's left trouser leg (the caller mirrors), from inside the trunk down onto the shoe, the hem turned in."""
+    x, k = B.hip_x, B.k
+    kz, az = B.knee_z, B.ankle_z
+    top = top or B.crotch + 0.12
+    fx = B.foot_x
+    hz = az + 0.065 * k if hem is None else hem
+    p = [
+        ((x - 0.002, 0.000, top), B.thigh_r, B.thigh_r, B.thigh_r * 1.08, {'thigh_l': 1.0}),
+        ((x + 0.002, -0.006, kz), B.knee_r, B.knee_r * 1.05, B.knee_r, {'thigh_l': 0.5, 'calf_l': 0.5}),
+        ((x + 0.004, -0.001, kz - 0.065 * k), B.knee_r * 1.0, B.knee_r * 0.95, B.calf_r * 1.2, {'calf_l': 1.0}),
+        ((x + 0.005, 0.004, kz - 0.135 * k), B.calf_r, B.calf_r * 0.92, B.calf_r * 1.28, {'calf_l': 1.0}),
+        ((fx - 0.001, 0.008, (kz + az) / 2 - 0.02), B.calf_r * 0.9 * flare, B.calf_r * 0.88 * flare, B.calf_r * 1.02 * flare, {'calf_l': 1.0}),
+        ((fx, 0.010, az + 0.11 * k), B.ankle_r * 1.02 * flare, B.ankle_r * 1.03 * flare, B.ankle_r * 1.06 * flare, {'calf_l': 1.0}),
+        ((fx, 0.011, hz), B.ankle_r * 1.16 * hem_bunch * flare, B.ankle_r * 1.28 * hem_bunch * flare, B.ankle_r * 1.24 * hem_bunch * flare, {'calf_l': 0.6, 'foot_l': 0.4}),
+        ((fx, 0.011, hz + 0.007), B.ankle_r * 0.98, B.ankle_r * 1.04, B.ankle_r * 1.02, {'calf_l': 0.6, 'foot_l': 0.4}),
+    ]
+    return b.loft([Ring(c, prof(10, ra, rf, rb, 2.0), w) for c, ra, rf, rb, w in p], uv, v_range=(1.0, 0.0))
+
+
+def body_shoe(b, B, J, scale=1.0, shaft_top=0.10, heel=0.024, sole=0.014, width=1.0, light=False):
+    """A BodySpec body's left shoe: boot() as a low shoe (a three-ring shaft ending at shaft_top), `light` a slipper or a sock."""
+    return boot(b, J, s=scale, w=width, shaft_top=shaft_top, heel=heel, sole=sole, light=light)
+
+
+def collar_band(b, B, h=0.03, out=0.006, uv=None, open_front=False):
+    """A collar standing round the neck (a shirt's, a cardigan's ribbed neck)."""
+    cw = lambda p: {'spine_03': 0.6, 'neck_01': 0.4}  # noqa: E731
+    z0 = B.shoulder_z + 0.040
+    r = B.neck_r
+    pts_o = prof(12, r + out + 0.004, r + out + 0.006, r + out + 0.002, 2.0)
+    pts_i = prof(12, r + 0.002, r + 0.004, r + 0.002, 2.0)
+
+    def lift(pts, dz):
+        out_ = []
+        for j, (x, y) in enumerate(pts):
+            d = min(abs(j - 6), 12 - abs(j - 6))
+            out_.append((x, y, (dz * (0.45 + 0.55 * d / 6)) if open_front else dz))
+        return out_
+    b.loft([Ring((0, 0.004, z0), lift(pts_o, 0.0), cw), Ring((0, 0.004, z0), lift(pts_o, h), cw),
+            Ring((0, 0.004, z0), lift(pts_i, h - 0.004), cw), Ring((0, 0.004, z0 - 0.01), lift(pts_i, 0.0), cw)],
+           uv or swatch(4), v_list=[0.0, 0.7, 0.85, 1.0])
+
+
 # ---------------------------------------------------------------------------
-# the citizen's distortion suit: CRT housings (body material), screens (own meshes)
+# the distortion suit: one CRT housing, one screen, the citizen harness
 # ---------------------------------------------------------------------------
 
-def crt(b, sign, w, h, depth, zc, f0, uv=R_HOUSING, bone='spine_03', knob=True, xc=0.0):
+# The Halcyon suit unit's section (the eater's, the citizens', Peter's family's): rings from
+# the tube's tapered back to the bezel lip and the recessed glass, as fractions of the unit's
+# depth, width and height; the chamfer as a fraction of the width. UV v per ring.
+CITIZEN_CRT = [(0.000, 0.75, 0.742, 0.075), (0.39, 0.925, 0.919, 0.075), (0.943, 1.0, 1.0, 0.055),
+               (1.0, 1.0, 1.0, 0.055), (1.0, 0.8375, 0.79, 0.030), (0.929, 0.8375, 0.79, 0.030)]
+CITIZEN_CRT_V = [0.0, 0.28, 0.6, 0.65, 0.86, 0.95]
+GLASS = (0.8375, 0.79)  # the glass's share of the unit's width and height
+
+
+class CRT:
+    """Where a housing's front is: centre of the bezel's front plane, d out of the screen, a across (the glass's +u), up."""
+
+    def __init__(self, front, d, a, up, glass_w, glass_h, scale=1.0):
+        self.front, self.d, self.a, self.up = Vector(front), Vector(d), Vector(a), Vector(up)
+        self.glass_w, self.glass_h, self.scale = glass_w, glass_h, scale
+
+
+def tv_frame(zc, y_back, tilt_deg=0.0, x0=0.0):
+    """Axes of a TV worn on the chest: origin on the chest at (x0, y_back, zc), d = out of the screen (-Y, tilted)."""
+    R = Matrix.Rotation(math.radians(tilt_deg), 3, 'X')
+    d = R @ Vector((0, -1, 0))
+    up = R @ Vector((0, 0, 1))
+    a = up.cross(d).normalized()
+    return Vector((x0, y_back, zc)), d, a, up
+
+
+def crt(b, origin, d, a, up, spec, w, uv_side, uv_back, glass=None):
     """
-    A CRT housing on the chest (sign 1, facing -Y) or the back (sign -1): w x h at the
-    bezel, `depth` deep, its back plate f0 from the body's axis. The figure's section
-    (tapered back, bezel lip, a recessed glass). Returns the bezel's front (y distance).
+    A tube TV housing, the one builder for every set and suit unit: spec = [(distance from
+    the back along d, width, height, chamfer[, offset along a[, v]])] from the tube's narrow
+    back to the bezel's front face, then the screen recess. Flat-shaded, the back capped.
+    Returns a CRT at the last ring (the recessed glass plane) with glass = (w, h).
     """
-    d = Vector((0, -sign, 0))
-    a = UP.cross(d).normalized()
-    wt = {bone: 1.0}
-    kk = depth / 0.141
-    spec = [(0.000, 0.75, 0.74, 0.030), (0.39, 0.925, 0.92, 0.030), (0.943, 1.0, 1.0, 0.022), (1.0, 1.0, 1.0, 0.022), (1.0, 0.8375, 0.79, 0.012), (0.93, 0.8375, 0.79, 0.012)]
     rings = []
+    vl = []
+    for i, row in enumerate(spec):
+        df, ww, hh, c = row[:4]
+        dx = row[4] if len(row) > 4 else 0.0
+        v = row[5] if len(row) > 5 else i / (len(spec) - 1)
+        cen = origin + d * df + a * dx
+        rings.append(Ring(cen, rect(ww, hh, c), w, a, up))
+        vl.append(v)
+    b.loft(rings, uv_side, cap_start=True, smooth=False, v_list=vl, cap_rect=uv_back)
+    last = spec[-1]
+    face = origin + d * last[0] + a * (last[4] if len(last) > 4 else 0.0)
+    gw, gh = glass or (last[1], last[2])
+    return CRT(face, d, a, up, gw, gh)
+
+
+def suit_crt(b, sign, w, h, depth, zc, f0, uv=R_HOUSING, uv_back=None, bone='spine_03', knob=True, switch=False, xc=0.0, tilt=0.0,
+             weights=None, knob_uv=None):
+    """
+    A Halcyon suit unit (CITIZEN_CRT) on the chest (sign 1, facing -Y) or the back (sign -1):
+    w x h at the bezel, `depth` deep, its back plate f0 from the body's axis, tilted `tilt`
+    degrees (top out). A control knob (and the eater's power switch) on the bezel's bottom
+    rail. Returns the CRT (its `front` is the bezel's front plane; `suit_screen` puts the
+    glass in it).
+    """
+    R = Matrix.Rotation(math.radians(tilt * sign), 3, 'X')
+    d = R @ Vector((0, -sign, 0))
+    up = R @ UP
+    a = up.cross(d).normalized()
+    wt = weights or {bone: 1.0}
     s = w / 0.40
-    for df, fw, fh, c in spec:
-        cen = Vector((xc, 0, zc)) + d * (f0 + df * depth)
-        rings.append(Ring(cen, rect(w * fw, h * fh, c * s), wt, a, UP))
-    b.loft(rings, uv, cap_start=True, smooth=False, v_list=[0.0, 0.28, 0.6, 0.65, 0.86, 0.95], cap_rect=sub(uv, 0.0, 0.0, 0.25, 0.2))
-    front = f0 + depth
+    origin = Vector((xc, 0, zc)) + Vector((0, -sign, 0)) * f0
+    spec = [(df * depth, w * fw, h * fh, c * w, 0.0, v) for (df, fw, fh, c), v in zip(CITIZEN_CRT, CITIZEN_CRT_V)]
+    unit = crt(b, origin, d, a, up, spec, wt, uv, uv_back or sub(uv, 0.0, 0.0, 0.25, 0.2), glass=(w * GLASS[0], h * GLASS[1]))
+    front = origin + d * depth  # the bezel's front plane (the glass sits a little behind it)
+    unit.front = front
+    unit.scale = s
+    rot = Matrix((a, -d, up)).transposed()
     if knob:
-        b.box(Vector((xc + 0.135 * s * (1 if sign > 0 else -1), 0, zc - 0.44 * h)) + d * (front + 0.007), (0.026 * s, 0.014, 0.022 * s), wt, (200, 72, 208, 80) if uv == R_HOUSING else R_METAL)
-    return front
+        b.box(front + d * 0.007 + a * (0.135 * s) - up * (0.44 * h), (0.026 * s, 0.014, 0.022 * s), wt,
+              knob_uv or ((200, 72, 208, 80) if uv == R_HOUSING else R_METAL), rot=rot)
+    if switch:
+        b.box(front + d * 0.004 - a * (0.1 * s) - up * (0.44 * h), (0.04 * s, 0.008, 0.012 * s), wt,
+              knob_uv or ((200, 72, 208, 80) if uv == R_HOUSING else R_METAL), rot=rot)
+    return unit
 
 
-def screen(name, sign, w, h, zc, front, bone='spine_03', nx=6, ny=4, xc=0.0):
-    """The glass (its own mesh, named for the runtime's static): a domed nx x ny grid, UV 0..1."""
-    b = ck.Builder()
-    d = Vector((0, -sign, 0))
-    a = UP.cross(d).normalized()
-    W, Hh = w * 0.8375, h * 0.79
+def screen_mesh(name, centre, d, a, up, W, H, bulge, bone='spine_03', nx=4, ny=3, gain=None):
+    """
+    The glass, the one screen builder: an nx x ny grid domed `bulge` outward, UV 0..1 (u along
+    a, v along up: the runtime maps the static onto it), a white `Col` layer, its own object
+    named for the runtime (`screen_front` / `screen_back`); gain sets the `screenGain` extra
+    (dimmed static, no halo: the kids' screens indoors).
+    """
+    bb = ck.Builder()
     ids = []
-    wt = {bone: 1.0}
-    s = w / 0.40
+    w = {bone: 1.0}
     for iy in range(ny + 1):
         row = []
         for ix in range(nx + 1):
             u, v = ix / nx, iy / ny
-            x, y = (u - 0.5) * W, (v - 0.5) * Hh
-            bul = 0.008 * s * (1 - (2 * u - 1) ** 2 * 0.7) * (1 - (2 * v - 1) ** 2 * 0.7)
-            p = Vector((xc, 0, zc)) + a * x + UP * y + d * (front - 0.010 * s + bul)
-            row.append((b.vert(p, wt), (u, v)))
+            x, y = (u - 0.5) * W, (v - 0.5) * H
+            bul = bulge * (1 - (2 * u - 1) ** 2 * 0.7) * (1 - (2 * v - 1) ** 2 * 0.7)
+            p = Vector(centre) + a * x + up * y + d * bul
+            row.append((bb.vert(p, w), (u, v)))
         ids.append(row)
     for iy in range(ny):
         for ix in range(nx):
             q = [ids[iy][ix], ids[iy][ix + 1], ids[iy + 1][ix + 1], ids[iy + 1][ix]]
-            b.face([k for k, _ in q], [uv for _, uv in q], True)
-    ob = b.to_object(name)
+            bb.face([k for k, _ in q], [uv for _, uv in q], True)
+    ob = bb.to_object(name)
     me = ob.data
     if me.polygons[0].normal.dot(d) < 0:
         for p in me.polygons:
             p.flip()
-    me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
-    for dd in me.color_attributes['Col'].data:
+    ca = me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
+    for dd in ca.data:
         dd.color = (1, 1, 1, 1)
+    if gain is not None:
+        ob['screenGain'] = gain  # glTF extras -> userData.screenGain
     return ob
 
 
+def suit_screen(name, unit, inset=0.010, bulge=0.008, bone='spine_03', nx=4, ny=3, gain=None):
+    """The glass of a suit unit: in its bezel, `inset` (x the unit's scale) behind the front plane, domed `bulge`."""
+    s = unit.scale
+    return screen_mesh(name, unit.front - unit.d * (inset * s), unit.d, unit.a, unit.up, unit.glass_w, unit.glass_h, bulge * s,
+                       bone=bone, nx=nx, ny=ny, gain=gain)
+
+
 def sticker(b, centre, normal, size, kind, rot_deg=0.0, w=None, lift=0.0015):
-    """A sticker decal: a quad `size` metres square on a surface, facing `normal`, UV on the sticker sheet."""
+    """A sticker decal: an octagon `size` metres across on a surface, facing `normal`, UV on the sticker sheet."""
     n = Vector(normal).normalized()
-    a, bb = frame_for(n, UP)  # a: across, bb: up the surface
-    # frame_for(d, hint) gives (a, b) perpendicular to d with b near hint
+    a, bb = frame_for(n, UP)
     R = Matrix.Rotation(math.radians(rot_deg), 3, n)
     a, bb = R @ a, R @ bb
     c = Vector(centre) + n * lift
@@ -957,14 +1268,14 @@ def sticker(b, centre, normal, size, kind, rot_deg=0.0, w=None, lift=0.0015):
 
 def suit(b, S):
     """
-    A citizen's distortion suit sized by S (dict): chest housing zc_f, f0_f, wf, hf, df;
-    back housing zc_b, f0_b, wb, hb, db; `strap` (a left shoulder strap path, front box top
-    -> over the shoulder -> back box top; mirrored), `strap_w` its width, `side` (a left side
-    strap path, optional), `cinch` (z0, z1, rx, rf, rb) a strap round the torso. Returns the
-    two bezel fronts. Body-material parts; the screens are made separately (screen()).
+    A citizen's distortion suit sized by S (dict): chest unit zc_f, f0_f, wf, hf, df; back
+    unit zc_b, f0_b, wb, hb, db; `strap` (a left shoulder strap path, front box top -> over
+    the shoulder -> back box top; mirrored), `strap_w` its width, `side` (a left side strap
+    path, optional), `cinch` (z0, z1, rx, rf, rb) a strap round the torso; knob, tilt.
+    Body-material parts; returns the two CRTs (suit_screen() makes the glass).
     """
-    front = crt(b, 1, S['wf'], S['hf'], S['df'], S['zc_f'], S['f0_f'], knob=S.get('knob', True))
-    back = crt(b, -1, S['wb'], S['hb'], S['db'], S['zc_b'], S['f0_b'], knob=False)
+    front = suit_crt(b, 1, S['wf'], S['hf'], S['df'], S['zc_f'], S['f0_f'], knob=S.get('knob', True), tilt=S.get('tilt', 0.0))
+    back = suit_crt(b, -1, S['wb'], S['hb'], S['db'], S['zc_b'], S['f0_b'], knob=False)
     hi = S['strap'][3][2] - 0.04
 
     def strap_w(p):
@@ -982,7 +1293,7 @@ def suit(b, S):
     b.mirror_from(*m0)
     if S.get('cinch'):
         z0, z1, rx, rf, rb = S['cinch']
-        cw = lambda p: {'spine_02': 0.5, 'spine_03': 0.5}
+        cw = lambda p: {'spine_02': 0.5, 'spine_03': 0.5}  # noqa: E731
         o = prof(16, rx + 0.008, rf + 0.008, rb + 0.008, 2.3)
         i = prof(16, rx, rf, rb, 2.3)
         b.loft([Ring((0, 0, z0), o, cw), Ring((0, 0, z1), o, cw), Ring((0, 0, z1), i, cw), Ring((0, 0, z0), i, cw), Ring((0, 0, z0), o, cw)],
@@ -991,8 +1302,56 @@ def suit(b, S):
     return front, back
 
 
+def torso_surface_y(rows, x, z, side=1):
+    """The y of a BodySpec torso's surface (front side 1, back -1) at (x, z), from its ring table (superellipse rings)."""
+    zs = [r[0] for r in rows]
+    rx, rf, rb, sq = (_interp(z, zs, [r[i] for r in rows]) for i in (1, 2, 3, 4))
+    t = min(0.999, abs(x) / rx)
+    r = rf if side > 0 else rb
+    e = sq if side > 0 else 2.0
+    return -side * r * (1.0 - t ** e) ** (1.0 / e)
+
+
+def suit_spec(B, front=(0.36, 0.27, 0.125), back=(0.32, 0.24, 0.105), zc_f=None, zc_b=None, gap=0.012, strap_x=0.62, strap_w=0.042,
+              cinch=True, tilt=4.0, knob=True, rows=None):
+    """
+    The Halcyon suit sized to a BodySpec body (its garment's ring table `rows`, default
+    B.torso_rows()): the chest unit front (w, h, depth) centred zc_f (default: its top 12 mm over the
+    shoulder line, as Peter's), the back unit, `gap` off the garment, the shoulder straps at strap_x of the
+    shoulder's half-width, a cinch strap under the chest unit. Returns the dict suit() takes.
+    """
+    rows = rows or B.torso_rows()
+    zf = zc_f if zc_f is not None else B.shoulder_z + 0.012 - front[1] / 2
+    zb = zc_b if zc_b is not None else B.shoulder_z + 0.022 - back[1] / 2
+    sz = B.shoulder_z
+    f0_f = max(-torso_surface_y(rows, 0.0, z, 1) for z in (zf - front[1] / 2, zf, zf + front[1] / 2)) + gap
+    f0_b = max(-torso_surface_y(rows, 0.0, z, -1) * -1 for z in (zb - back[1] / 2, zb, zb + back[1] / 2)) + gap
+    x = strap_x * B.sw
+    top_f, top_b = zf + front[1] / 2, zb + back[1] / 2
+    over = max(r[0] for r in rows if r[1] >= x * 1.02) + 0.006
+    pts = [(x, -(f0_f + front[2] * 0.45), top_f + 0.004)]
+    for z in (top_f + 0.03, (top_f + sz) / 2 + 0.015, sz - 0.01):
+        z = min(z, over - 0.012)
+        pts.append((x + 0.002, torso_surface_y(rows, x, z, 1) - 0.007, z))
+    pts.append((x + 0.004, 0.0, over + 0.007))
+    for z in (sz - 0.005, (top_b + sz) / 2 + 0.01):
+        z = min(z, over - 0.012)
+        pts.append((x + 0.002, torso_surface_y(rows, x, z, -1) + 0.007, z))
+    pts.append((x, f0_b + back[2] * 0.45, top_b + 0.004))
+    S = dict(zc_f=zf, f0_f=f0_f, wf=front[0], hf=front[1], df=front[2], zc_b=zb, f0_b=f0_b, wb=back[0], hb=back[1], db=back[2],
+             strap=pts, strap_w=strap_w, knob=knob, tilt=tilt)
+    if cinch:
+        z0 = zf - front[1] / 2 - 0.045
+        zs = [r[0] for r in rows]
+        rx, rf, rb = (_interp(z0, zs, [r[i] for r in rows]) for i in (1, 2, 3))
+        S['cinch'] = (z0, z0 + 0.036, rx + 0.004, rf + 0.004, rb + 0.004)
+    return S
+
+
 def housing_sticker_spots(S, front, back):
-    """Places a sticker can sit on the suit: (centre, normal) by name."""
+    """Places a sticker can sit on the suit: (centre, normal) by name (front/back: the CRTs, or their bezel distances)."""
+    front = front.front.y * -1 if isinstance(front, CRT) else front
+    back = back.front.y if isinstance(back, CRT) else back
     zf, wf, hf = S['zc_f'], S['wf'], S['hf']
     zb, wb, hb = S['zc_b'], S['wb'], S['hb']
     bez = (wf - wf * 0.8375) / 4
@@ -1009,6 +1368,476 @@ def housing_sticker_spots(S, front, back):
     }
 
 
+def strap_normals(path, centre):
+    return [tuple((Vector(p) - Vector(centre)).normalized()) for p in path]
+
+
+def buckle(b, p0, p1, n, size, w, uv=R_METAL):
+    p0, p1, n = Vector(p0), Vector(p1), Vector(n).normalized()
+    t = (p1 - p0).normalized()
+    sdv = t.cross(n).normalized()
+    R = Matrix((sdv, t, n)).transposed()
+    b.box((p0 + p1) / 2 + n * size[2], size, w, uv, rot=R)
+
+
+# ---------------------------------------------------------------------------
+# paint (numpy, rows bottom-up)
+# ---------------------------------------------------------------------------
+
+def hexa(h):
+    h = h.lstrip('#')
+    return np.array([int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)], np.float32)
+
+
+def gauss(x, x0, sx, y, y0, sy):
+    return np.exp(-((x - x0) / sx) ** 2 - ((y - y0) / sy) ** 2)
+
+
+def mix(reg, mask, col, k=1.0):
+    m = (np.clip(mask, 0, 1) * k)[..., None]
+    reg[:] = reg * (1 - m) + hexa(col) * m
+
+
+def knit(P, r, col, rib=3, amp=0.12, cell=5):
+    P.fill(r, col)
+    reg = P.region(r)
+    w = reg.shape[1]
+    for x in range(w):
+        if x % rib == 0:
+            P.vline(r, x, 0.86)
+        elif x % rib == 1:
+            P.vline(r, x, 1.1)
+    P.noise(r, cell, amp)
+    P.speckle(r, 0.25, 0.16)
+
+
+def cloth(P, r, col, amp=0.1, streaks=0.15, cell=7):
+    P.fill(r, col)
+    P.noise(r, cell, amp)
+    P.noise(r, 3, amp * 0.7)
+    P.speckle(r, 0.18, 0.14)
+    if streaks:
+        P.vstreaks(r, streaks, width=2, density=0.5)
+
+
+def denim(P, r, col):
+    P.fill(r, col)
+    for y in range(r[3] - r[1]):
+        if y % 2:
+            P.hline(r, y, 0.93)
+    P.noise(r, 6, 0.12)
+    P.speckle(r, 0.3, 0.12)
+
+
+def plaid(P, r, base, a, b_, period=8, amp=0.5):
+    """Flannel: two crossing stripe sets, a thin dark line, noise."""
+    P.fill(r, base)
+    reg = P.region(r)
+    h, w = reg.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    ca, cb = hexa(a), hexa(b_)
+    mx = ((xx % period) < period // 3)
+    my = ((yy % period) < period // 3)
+    reg[mx] = reg[mx] * (1 - amp) + ca * amp
+    reg[my] = reg[my] * (1 - amp) + ca * amp
+    both = mx & my
+    reg[both] = reg[both] * 0.5 + cb * 0.5
+    thin = ((xx % period) == period - 1) | ((yy % period) == period - 1)
+    reg[thin] *= 0.8
+    P.noise(r, 5, 0.08)
+
+
+def leather(P, r, col, holes=False):
+    P.fill(r, col)
+    P.noise(r, 4, 0.16)
+    P.speckle(r, 0.25, 0.18)
+    reg = P.region(r)
+    h = reg.shape[0]
+    P.hline(r, 0, 0.6)
+    P.hline(r, h - 1, 0.6)
+    if holes:
+        for x in range(4, reg.shape[1], 6):
+            P.rect_mul(r, x, h // 2 - 1, x + 1, h // 2 + 1, 0.3)
+
+
+def duct_tape(P, r):
+    P.fill(r, '#7e7f7b')
+    reg = P.region(r)
+    w = reg.shape[1]
+    for x in range(w):
+        if x % 2:
+            P.vline(r, x, 0.93)
+    P.noise(r, 3, 0.12)
+    P.speckle(r, 0.3, 0.2)
+    P.vline(r, 0, 0.6)
+    P.vline(r, w - 1, 0.6)
+
+
+FACE_DEFAULT = dict(
+    skin='#9c7a66', side_dark=0.46, jaw_shade=0.25, neck_shade=0.86, under_jaw=0.20, sockets=0.28, temples=0.14, hollows=0.18,
+    folds=0.10, nose_shade=1.0, under_eye=('#6e5258', 0.30), nose=('#a86452', 0.25), cheek=('#9c6456', 0.12), blush=None,
+    nostril='#4a2e26', nose_w=1.0, lip_up='#8e564e', lip_lo='#9a6259', lip_hi='#a0726a', lip_line='#3a221e', lip_line_k=0.85,
+    lip_k=0.68, lip_w=1.0, lip_up_h=0.0, lip_lo_h=0.0, mouth_down=1.0,
+    iris='#3d2b20', iris_ring='#241812', iris_r=4.6, white='#b4a698', lash='#21140e', crease=0.72, rim=('#8e5a54', 0.55),
+    brow='#33221a', brow_w=1.0, brow_k=0.9, brow_lift=1.0, brow_z=0.0, eye_w=None, eye_h=None,
+    stubble=None, beard=None, freckles=0.0, smile_lines=0.0, forehead_lines=0.0, age=0.0,
+    hair='#312a27', hairline_soft=0.003,
+)
+
+
+def soft_shading(shade=1.0, hollow=1.0, fold=1.0):
+    """
+    paint_face keys for the P.1/P.2 cast's softer modelling (lit by a candle or a TV, not a
+    street): lighter side falloff and sockets, no cheek tint, `shade` scaling the form
+    shading, `hollow` the cheek hollows, `fold` the nasolabial folds. pal = dict(soft_shading(...), skin=...).
+    """
+    return dict(side_dark=0.40 * shade, jaw_shade=0.25 * shade, sockets=0.26 * shade, temples=0.12 * shade, under_jaw=0.18 * shade,
+                hollows=0.16 * shade * hollow, folds=0.10 * fold, neck_shade=0.93, cheek=None, nose=None, rim=('#8e5a54', 0.35),
+                under_eye=('#6e5258', 0.25), lip_line='#2a1714', lip_line_k=0.92)
+
+
+def paint_face(Q, H, pal, hairline=None, seed=3):
+    """
+    Paint the head region of the 512 atlas Q for head H with palette `pal` (FACE_DEFAULT
+    keys): skin shading that follows the sculpt, nose, lips and the mouth line the jaw
+    opens on, eyes, lids, brows; then marks (stubble or a beard (colour, strength), age,
+    smile lines, freckles, a blush). Painted in Leah's coordinates through H's inverse map.
+    hairline: a world-z function of the column angle (default H.hairline).
+    """
+    p = dict(FACE_DEFAULT)
+    unknown = set(pal) - set(FACE_DEFAULT)
+    if unknown:
+        raise ValueError(f'[peoplekit] unknown face palette keys {sorted(unknown)}')
+    p.update(pal)
+    ew = p['eye_w'] if p['eye_w'] is not None else H.eye
+    eh = p['eye_h'] if p['eye_h'] is not None else H.eye_h
+    reg = Q.region(R2(R_HEAD))
+    Hh, W = reg.shape[:2]
+    yy, xx = np.mgrid[0:Hh, 0:W].astype(np.float32)
+    u = (xx + 0.5) / W
+    v = (yy + 0.5) / Hh
+    col_idx = np.arange(NCOL + 1, dtype=np.float32)
+    col_ang = np.array(COLS + [-180], np.float32)
+    A = np.interp(u * NCOL, col_idx, col_ang)
+    Zc = H.v0 + v / 0.94 * (H.v1 - H.v0)
+    Z = H.Zinv_np(Zc)  # Leah's heights from here on
+    aa = np.abs(A)
+    reg[:] = hexa(p['skin'])
+    nz = Q.value_noise(W, Hh, 10)
+    nz2 = Q.value_noise(W, Hh, 3)
+    reg *= (1 + 0.05 * (nz - 0.5) + 0.04 * (nz2 - 0.5))[..., None]
+    form = np.ones((Hh, W), np.float32)
+    side = np.clip((aa - 16) / 64, 0, 1)
+    form *= 1 - p['side_dark'] * side * side * (3 - 2 * side)
+    form *= 1 - p['jaw_shade'] * ((Z < 1.497) & (aa < 95)) * np.clip((1.497 - Z) / 0.012, 0, 1)
+    form *= np.where(Z < 1.47, p['neck_shade'], 1.0)
+    form *= 1 - p['sockets'] * gauss(aa, 26, 12, Z, 1.582, 0.0065)
+    form *= 1 - p['temples'] * gauss(aa, 60, 12, Z, 1.605, 0.012)
+    form *= 1 - p['hollows'] * gauss(aa, 40, 10, Z, 1.530, 0.007)
+    for k in range(4):
+        form *= 1 - p['folds'] * gauss(aa, 14.5 + 1.2 * k, 1.6, Z, 1.546 - 0.0055 * k, 0.0022)
+    form *= 1 - p['under_jaw'] * ((aa > 25) & (aa < 100)) * gauss(Z, 1.493, 0.006, Z, 1.493, 1.0)
+    form *= 1 + 0.07 * gauss(aa, 48, 10, Z, 1.561, 0.005)
+    form *= 1 + 0.07 * ((aa < 4) & (Z > 1.553) & (Z < 1.588))
+    form *= 1 - 0.07 * (gauss(A, 11, 3.5, Z, 1.562, 0.008) + gauss(A, -11, 3.5, Z, 1.562, 0.008))
+    form *= 1 - 0.16 * p['nose_shade'] * gauss(aa, 0, 7 * p['nose_w'], Z, 1.5452, 0.0016)
+    form *= 1 - 0.14 * gauss(aa, 0, 9, Z, 1.5152, 0.0016)
+    form *= 1 - 0.05 * gauss(aa, 0, 3, Z, 1.5395, 0.0020)
+    form *= 1 + 0.05 * gauss(aa, 0, 7, Z, 1.502, 0.004)
+    reg *= form[..., None]
+    if p['under_eye']:
+        mix(reg, gauss(aa, 24, 9, Z, 1.5735, 0.0024), p['under_eye'][0], p['under_eye'][1])
+    if p['nose']:
+        mix(reg, gauss(aa, 0, 6, Z, 1.556, 0.004), p['nose'][0], p['nose'][1])
+    if p['cheek']:
+        mix(reg, gauss(aa, 46, 10, Z, 1.548, 0.008), p['cheek'][0], p['cheek'][1])
+    if p['blush']:
+        mix(reg, gauss(aa, 44, 11, Z, 1.545, 0.009), p['blush'][0], p['blush'][1])
+    age = p['age']
+    if age:
+        # forehead lines, crow's feet, the folds deeper, bags under the eyes
+        for zf in (1.612, 1.620, 1.628):
+            line = (aa < 46) & (np.abs(Z - zf - 0.0012 * np.sin(A * 0.12)) < 0.0006)
+            reg[line] *= 1 - 0.22 * age
+        for k in range(3):
+            cf = (np.abs(aa - (40 + 3 * k)) < 0.9) & (np.abs(Z - (1.578 + 0.0025 * (k - 1))) < 0.0028)
+            reg[cf] *= 1 - 0.2 * age
+        for k in range(5):
+            reg *= (1 - 0.12 * age * gauss(aa, 15.5 + 1.6 * k, 1.4, Z, 1.548 - 0.006 * k, 0.0018))[..., None]
+        reg *= (1 - 0.12 * age * gauss(aa, 22, 9, Z, 1.5705, 0.0018))[..., None]
+    if p['beard']:
+        # a full short beard: sideburns into the jaw, chin, moustache, the cheeks under the cheekbones; the lips clear
+        col, k = p['beard']
+        jaw_side = (aa > 70) & (aa < 100) & (Z > 1.50) & (Z < 1.585)
+        chin_jaw = (aa < 100) & (Z < 1.522) & (Z > 1.484 + 0.008 * np.clip(1 - aa / 30, 0, 1))
+        moust = (aa < 19) & (Z > 1.5322) & (Z < 1.5435)
+        cheek = (aa < 72) & (aa > 18) & (Z < 1.538 - 0.0004 * (aa - 18)) & (Z > 1.50)
+        bmask = (jaw_side | chin_jaw | moust | cheek).astype(np.float32)
+        bmask[(aa < 13.5) & (Z > 1.516) & (Z < 1.5325)] = 0.0
+        grain = Q.value_noise(W, Hh, 1.3)
+        mix(reg, bmask * (0.55 + 0.45 * grain), col, k)
+    if p['stubble']:
+        col, k = p['stubble']
+        # jaw, chin and upper lip, sparing the lips and the cheeks above the jawline
+        sm = ((Z < 1.541) & (aa < 112)) * np.clip((1.541 - Z) / 0.004, 0, 1)
+        sm *= 1 - ((aa < 14) & (Z > 1.517) & (Z < 1.532))
+        sm = np.where((aa > 30) & (Z > 1.512), sm * np.clip((1.53 - Z) / 0.018, 0, 1), sm)
+        sm *= np.where(Z < 1.47, np.clip((Z - 1.452) / 0.018, 0, 1), 1.0)
+        grain = (Q.rng.random((Hh, W)) < 0.55) * 0.5 + 0.5
+        mix(reg, sm * grain, col, k)
+    if p['freckles'] > 0:
+        fm = (Q.rng.random((Hh, W)) < 0.05) * gauss(aa, 30, 22, Z, 1.560, 0.010)
+        mix(reg, fm, '#7a5040', p['freckles'])
+    if p['smile_lines'] > 0:
+        for s in (1, -1):
+            for k in range(5):
+                mix(reg, gauss(A, s * (17 + 1.0 * k), 1.0, Z, 1.540 - 0.0045 * k, 0.0016), '#5e4236', p['smile_lines'])
+            for k in range(3):  # crow's feet
+                mix(reg, gauss(A, s * 41, 1.6, Z, 1.579 + 0.0025 * (k - 1), 0.0005), '#5e4236', p['smile_lines'] * 0.6)
+    if p['forehead_lines'] > 0:
+        for zz in (1.605, 1.613):
+            mix(reg, (aa < 30) * gauss(aa, 0, 22, Z, zz, 0.0006), '#5e4236', p['forehead_lines'])
+    nw = p['nose_w']
+    mix(reg, gauss(aa, 6.0 * nw, 1.8 * nw, Z, 1.5462, 0.0010), p['nostril'], 0.75)
+    # lips and the mouth line (the jaw's split rings sample it when the mouth opens)
+    lw = p['lip_w']
+    zl = 1.5245 - 0.0008 * p['mouth_down'] * np.clip((aa - 9) / 5, 0, 1)
+    up = (aa < 13 * lw) & (Z > zl) & (Z < 1.5312 + p['lip_up_h'] - 0.0018 * (aa / (13 * lw)) ** 2)
+    lo = (aa < 12 * lw) & (Z < zl) & (Z > 1.5178 - p['lip_lo_h'] + 0.0016 * (aa / (12 * lw)) ** 2)
+    mix(reg, up, p['lip_up'], p['lip_k'])
+    mix(reg, lo, p['lip_lo'], p['lip_k'])
+    mix(reg, lo & (Z > zl - 0.0025) & (aa < 6), p['lip_hi'], 0.25)
+    mix(reg, (aa < 14.5 * lw) & (np.abs(Z - zl) < 0.0007), p['lip_line'], p['lip_line_k'])
+    for s in (1, -1):
+        da = (A - s * H.eye_a) / (11.5 * ew)
+        inner = np.clip(-da * s, 0, 1)
+        dd = np.clip(1 - da * da, 0, 1)
+        zt = L_EYE + (0.0040 * dd ** 0.6 + 0.0004 * inner) * eh
+        zb = L_EYE - 0.0028 * dd ** 0.75 * eh
+        inside = (np.abs(da) < 1) & (Z < zt) & (Z > zb)
+        mix(reg, inside, p['white'])
+        mix(reg, inside & (np.abs(da) > 0.7), '#8c7c72', 0.6)
+        irw = p['iris_r'] / 4.6
+        ir = ((A - s * (H.eye_a - 0.6)) / (4.6 * ew * irw)) ** 2 + ((Z - (L_EYE + 0.0001)) / (0.0038 * eh * irw)) ** 2
+        mix(reg, inside & (ir < 1), p['iris'])
+        mix(reg, inside & (ir < 1) & (ir > 0.6), p['iris_ring'], 0.7)
+        mix(reg, inside & (ir < 0.22), '#100b09')
+        mix(reg, inside & (Z > zt - 0.0012 * eh), '#1e140f', 0.55)
+        cl = gauss(A, s * (H.eye_a - 1.6 * ew), 0.9 * ew, Z, L_EYE + 0.0013 * eh, 0.0005 * eh)
+        mix(reg, inside & (cl > 0.5), '#d6cec4', 0.8)
+        lash = (np.abs(da) < 1.12) & (Z >= zt) & (Z < zt + 0.0012 + 0.0004 * np.clip(-inner + 0.3, 0, 1))
+        mix(reg, lash, p['lash'], 0.95)
+        lidm = (np.abs(da) < 1.05) & (Z >= zt) & (Z < 1.5878 + 0.0008 * (eh - 1))
+        reg[lidm] *= 0.86
+        crease = (np.abs(da) < 1.0) & (np.abs(Z - (1.5879 + 0.0008 * (eh - 1) + 0.0007 * dd)) < 0.0006)
+        reg[crease] *= p['crease']
+        rim = (np.abs(da) < 0.95) & (Z <= zb) & (Z > zb - 0.0010)
+        mix(reg, rim, p['rim'][0], p['rim'][1])
+        mix(reg, gauss(da, -0.97 * s, 0.07, Z, L_EYE - 0.0003, 0.0011), '#9a5e58', 0.6 * p['rim'][1] / 0.55)
+        t = np.clip((A * s - 7) / 33, 0, 1)
+        zc = 1.5925 + p['brow_z'] + 0.0017 * p['brow_lift'] * np.exp(-(t / 0.2) ** 2) + 0.0010 * np.sin(np.pi * np.clip(t * 1.15, 0, 1))
+        hw = (0.0019 * (1 - t) + 0.0009) * p['brow_w']
+        brow = ((A * s) > 7) & ((A * s) < 40) & (np.abs(Z - zc) < hw)
+        mix(reg, brow * (0.85 + 0.15 * nz2), p['brow'], p['brow_k'])
+    hlf = hairline or H.hairline
+    hl_c = np.array([hlf(a) for a in COLS] + [hlf(-180)], np.float32)
+    hl = H.Zinv_np(np.interp(u * NCOL, col_idx, hl_c))
+    soft = p['hairline_soft']
+    mix(reg, np.clip((Z - (hl - soft)) / soft, 0, 1) * 0.7 + (Z > hl) * 0.3, p['hair'])
+    mix(reg, v > 0.94, p['hair'])
+
+
+def paint_hair_shell(Q, base, sheen=0.32, part=None, skin='#9c7a66', style='strands', dark='#1c1817', tone=None, grey=0.0):
+    """
+    The hair shell's region: style 'strands' (strands running back from the hairline, a
+    sheen), 'tufts' (short cropped tufts) or 'crop' (tight curls, a fine grain, the scalp
+    through it at the edge); grey: the share of grey hairs; part: a parting's column angle.
+    """
+    reg = Q.region(R2(R_HAIRSHELL))
+    Hh, W = reg.shape[:2]
+    yy, xx = np.mgrid[0:Hh, 0:W].astype(np.float32)
+    u = (xx + 0.5) / W
+    S = (yy + 0.5) / Hh / 0.88
+    col_idx = np.arange(NCOL + 1, dtype=np.float32)
+    A = np.interp(u * NCOL, col_idx, np.array(COLS + [-180], np.float32))
+    aa = np.abs(A)
+    reg[:] = hexa(base)
+    sn = Q.value_noise(W, Hh, 2)
+    if style == 'crop':
+        g = Q.value_noise(W, Hh, 1.1)
+        reg *= (0.72 + 0.5 * g)[..., None]
+        if grey:
+            m = (Q.rng.random((Hh, W)) < grey).astype(np.float32) * (0.5 + 0.5 * g)
+            mix(reg, m, '#948e86')
+        mix(reg, np.clip(1 - S / 0.12, 0, 1), skin, 0.5)
+    else:
+        if style == 'tufts':
+            streak = Q.value_noise(W, Hh, 1.5)
+            reg *= (0.72 + 0.5 * streak + 0.12 * (Q.value_noise(W, Hh, 5) - 0.5))[..., None]
+        else:
+            streak = 0.5 + 0.5 * np.sin(xx * 1.7 + sn * 7 + yy * 0.08)
+            reg *= (0.74 + 0.42 * streak + 0.1 * (Q.value_noise(W, Hh, 6) - 0.5))[..., None]
+        reg *= (1 + sheen * np.exp(-((S - 0.5) / 0.16) ** 2) * (1 - np.clip((aa - 100) / 60, 0, 1)))[..., None]
+        reg *= (1 - 0.18 * ((aa > 130) & (S < 0.35)))[..., None]
+        if grey:
+            mix(reg, (Q.rng.random((Hh, W)) < grey), '#a8a29a', 0.6)
+        if part is not None:
+            mix(reg, (np.abs(A - part) < 1.4) & (S > 0.03) & (S < 0.6), '#6e5c54', 0.6)
+            mix(reg, (np.abs(np.abs(A - part) - 2.2) < 0.9) & (S > 0.03) & (S < 0.6), dark, 0.5)
+        mix(reg, np.clip(1 - S / 0.07, 0, 1) * (0.35 + 0.3 * streak), skin, 0.55)
+    Q.fill(R2(R_HAIRCAP), tone or base)
+    Q.region(R2(R_HAIRCAP))[:] *= 0.85
+
+
+def paint_strands(Q, r, base, period=7, amp=0.5, lighter_tips=True):
+    r2 = R2(r)
+    Q.fill(r2, base)
+    pr = Q.region(r2)
+    for x in range(pr.shape[1]):
+        pr[:, x] *= 0.75 + amp * ((x * period) % 5) / 4
+    Q.noise(r2, 3, 0.14)
+    if lighter_tips:
+        pr[: pr.shape[0] // 5] *= 1.12
+
+
+def paint_ears_lids(Q, ear='#8e6c5c', lid='#806052', lash='#21140e', mouth='#1e1210'):
+    r = R2(R_EAR)
+    Q.fill(r, ear)
+    Q.noise(r, 5, 0.05)
+    er = Q.region(r)
+    Hh, Ww = er.shape[:2]
+    er[int(Hh * 0.2):int(Hh * 0.85), int(Ww * 0.17):int(Ww * 0.33)] *= np.array([0.62, 0.55, 0.55], np.float32)
+    er[:, int(Ww * 0.33):int(Ww * 0.5)] *= 1.07
+    er[:, int(Ww * 0.66):] *= 0.75
+    r = R2(R_LID)
+    Q.fill(r, lid)
+    lr = Q.region(r)
+    lr[: max(2, lr.shape[0] // 4)] = hexa(lash)
+    lr[lr.shape[0] // 4: lr.shape[0] // 2] *= 0.85
+    r = R2(R_MOUTH)
+    Q.fill(r, mouth)
+    mr = Q.region(r)
+    mr[mr.shape[0] // 2 - 1: mr.shape[0] // 2 + 1] *= 0.6  # the back of the mouth darker
+
+
+def paint_stickers(Q):
+    """Four kids' stickers at 2x into R_STICKERS (each 32 px at 512): a gold star, a green
+    dinosaur, a sun, a pink heart; white die-cut borders, a little scuffed."""
+    r2 = R2(R_STICKERS)
+    reg = Q.region(r2)
+    reg[:] = hexa('#d8d2c0')
+    n = reg.shape[0] // 2
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    cx = cy = (n - 1) / 2
+    dx, dy = xx - cx, yy - cy
+    ang = np.arctan2(dy, dx)
+    rr = np.hypot(dx, dy)
+
+    def tile(ix, iy, inside, col, border='#e8e2d2'):
+        t = reg[iy * n:(iy + 1) * n, ix * n:(ix + 1) * n]
+        t[:] = hexa('#2a2622')
+        # a kiss-cut round sticker: a cream paper margin round the die-cut shape (the
+        # decal's octagon geometry trims the tile's dark corners away)
+        t[rr < n / 2 - 0.5] = hexa('#cfc6b0')
+        dil = np.zeros_like(inside)
+        for ox in (-2, -1, 0, 1, 2):
+            for oy in (-2, -1, 0, 1, 2):
+                if abs(ox) + abs(oy) <= 3:
+                    dil |= np.roll(np.roll(inside, ox, 1), oy, 0)
+        t[dil] = hexa(border)
+        t[inside] = hexa(col)
+        return t
+
+    # star (top left: v 0.5..1 -> rows n..2n are the top in Blender's bottom-up rows)
+    a2 = np.abs(np.mod(ang - np.pi / 2 + np.pi / 5, 2 * np.pi / 5) - np.pi / 5) / (np.pi / 5)
+    star = rr < 5.5 + 8.0 * (1 - a2) ** 1.6
+    t = tile(0, 1, star, '#d6a630')
+    t[(rr < 4) & star] *= 1.12
+    # dinosaur (top right): body, tail, head, legs, spikes
+    dino = ((dx / 8.5) ** 2 + ((dy + 1) / 5.0) ** 2 < 1)
+    dino |= ((dx - 7) / 4.0) ** 2 + ((dy - 6) / 3.2) ** 2 < 1
+    dino |= (np.abs(dx - 5) < 2) & (dy > 0) & (dy < 6)
+    dino |= (dx < -6) & (dx > -14) & (np.abs(dy + 1 - (dx + 6) * 0.35) < 2.2 + (dx + 14) * 0.15)
+    dino |= ((np.abs(dx + 4) < 1.6) | (np.abs(dx - 3) < 1.6)) & (dy < -4) & (dy > -10)
+    spikes = (dy > 3) & (dy < 6.5) & (np.abs(dx) < 7) & (np.mod(dx + 20, 3.5) < 1.6) & (dy < 4.5 + 2 - np.abs(np.mod(dx + 20, 3.5) - 0.8) * 2)
+    t = tile(1, 1, dino | spikes, '#5d9448')
+    t[spikes & ~dino] = hexa('#c96a2e')
+    t[(np.abs(dx - 8.5) < 0.8) & (np.abs(dy - 6.5) < 0.8)] = hexa('#141210')
+    # sun (bottom left): a disc and rays
+    sun = rr < 6.5
+    rays = (rr < 13) & (rr > 8) & (np.abs(np.mod(ang, 2 * np.pi / 8) - np.pi / 8) < 0.16)
+    t = tile(0, 0, sun | rays, '#e0a032')
+    t[sun] = hexa('#e6b23a')
+    t[(np.abs(dy - 1.5) < 0.8) & (np.abs(np.abs(dx) - 2.3) < 0.8)] = hexa('#3a2a14')
+    t[(np.abs(rr - 3.2) < 0.6) & (dy < -0.5)] = hexa('#3a2a14')
+    # heart (bottom right)
+    hx, hy = dx / 9.5, (dy - 1.5) / 9.5
+    heart = (hx ** 2 + hy ** 2 - 1) ** 3 - hx ** 2 * hy ** 3 < 0
+    t = tile(1, 0, heart, '#c85a78')
+    # wear: scuffed and a little grubby (they have been on for weeks)
+    reg *= (1 - 0.12 * Q.value_noise(reg.shape[1], reg.shape[0], 3))[..., None]
+    m = Q.rng.random(reg.shape[:2]) < 0.04
+    reg[m] *= 0.8
+
+
+FONT3x5 = {
+    'H': ['101', '101', '111', '101', '101'], 'A': ['010', '101', '111', '101', '101'], 'L': ['100', '100', '100', '100', '111'],
+    'C': ['011', '100', '100', '100', '011'], 'Y': ['101', '101', '010', '010', '010'], 'O': ['010', '101', '101', '101', '010'],
+    'N': ['101', '111', '111', '111', '101'], 'S': ['011', '100', '010', '001', '110'], 'E': ['111', '100', '110', '100', '111'],
+    'P': ['110', '101', '110', '100', '100'], 'D': ['110', '101', '101', '101', '110'], 'T': ['111', '010', '010', '010', '010'],
+    'I': ['111', '010', '010', '010', '111'], 'R': ['110', '101', '110', '101', '101'], '9': ['111', '101', '111', '001', '111'],
+    '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '-': ['000', '000', '111', '000', '000'],
+    ' ': ['000', '000', '000', '000', '000'],
+}
+
+
+def paint_text(reg, x, y, text, col, k=1.0):
+    """A 3x5 pixel font into a numpy region (rows bottom-up: y is the text's top row from the top)."""
+    c = hexa(col)
+    H_ = reg.shape[0]
+    for i, ch in enumerate(text):
+        g = FONT3x5.get(ch.upper(), FONT3x5[' '])
+        for r, line in enumerate(g):
+            for q, bit in enumerate(line):
+                if bit == '1':
+                    yy, xx = H_ - 1 - (y + r), x + 4 * i + q
+                    if 0 <= yy < H_ and 0 <= xx < reg.shape[1]:
+                        reg[yy, xx] = reg[yy, xx] * (1 - k) + c * k
+
+
+def paint_halcyon_decals(Q, wear=0.3):
+    """
+    The suit's own decals into two sticker slots (the citizens' sheet: no kids' stickers):
+    'halcyon' (the heart slot) the maker's roundel, a teal ring round a pale sun and HALCYON
+    under it; 'label' (the dinosaur slot) a cream inspection label, a serial and a barcode.
+    Both faded, scuffed, a corner lifting.
+    """
+    sr = Q.region(R2(R_STICKERS))
+    n = sr.shape[0] // 2
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    cx = cy = (n - 1) / 2
+    rr = np.hypot(xx - cx, yy - cy)
+    t = sr[0:n, n:2 * n]  # heart slot (bottom right)
+    t[:] = hexa('#2a2622')
+    t[rr < n / 2 - 0.5] = hexa('#c8c2ae')
+    t[(rr < n / 2 - 2.5) & (rr > n / 2 - 6.5)] = hexa('#2f6466')
+    t[rr < 5.0] = hexa('#d8b860')
+    paint_text(t, 2, 22, 'HALCYON', '#1e3c3e')
+    t = sr[n:2 * n, n:2 * n]  # dinosaur slot (top right)
+    t[:] = hexa('#2a2622')
+    t[rr < n / 2 - 0.5] = hexa('#cfc6a8')
+    paint_text(t, 6, 6, 'INSP', '#3a3630')
+    paint_text(t, 4, 13, 'D-09', '#3a3630')
+    for x in range(6, n - 6):
+        if (x * 7) % 5 < 3:
+            t[6:11, x] = hexa('#26231e')
+    sr *= (1 - wear * 0.4 * Q.value_noise(sr.shape[1], sr.shape[0], 3))[..., None]
+
+
+STICKER['halcyon'] = STICKER['heart']
+STICKER['label'] = STICKER['dino']
+
+
 def paste_sticker(Q, kind, u, v, px, rot=0):
     """Paint a sticker from the sheet into the 2x housing region at (u, v) (fractions), px pixels across (its backing left out)."""
     sr = Q.region(R2(R_STICKERS))
@@ -1018,28 +1847,28 @@ def paste_sticker(Q, kind, u, v, px, rot=0):
     tile = np.rot90(tile, rot)
     back = hexa('#2a2622')
     hr = Q.region(R2(R_HOUSING))
-    H, W = hr.shape[:2]
-    x0, y0 = int(u * W - px / 2), int(v * H - px / 2)
+    Hh, W = hr.shape[:2]
+    x0, y0 = int(u * W - px / 2), int(v * Hh - px / 2)
     for yy in range(px):
         for xx in range(px):
             c = tile[int(yy * n / px), int(xx * n / px)]
             if c.mean() < 0.19 and np.abs(c - back).sum() < 0.25:
                 continue  # the sheet's dark backing
-            X, Y = x0 + xx, y0 + yy
-            if 0 <= X < W and 0 <= Y < H:
-                hr[Y, X] = c
+            X_, Y_ = x0 + xx, y0 + yy
+            if 0 <= X_ < W and 0 <= Y_ < Hh:
+                hr[Y_, X_] = c
 
 
-def paint_housing(Q, base, bezel=1.22, grime=0.35, label=True):
-    """The housing region at 2x: moulded plastic, darker flanks, a lighter bezel, the recess black."""
-    r2 = tuple(2 * v for v in R_HOUSING)
+def paint_housing(Q, base, bezel=1.22, grime=0.35, label=True, r=R_HOUSING, scale=2):
+    """A suit unit's housing region (CITIZEN_CRT_V bands): moulded plastic, darker flanks, a lighter bezel, the recess black."""
+    r2 = tuple(scale * v for v in r)
     Q.fill(r2, base)
     Q.noise(r2, 14, 0.06)
     Q.noise(r2, 4, 0.04)
     Q.speckle(r2, 0.1, 0.2)
     reg = Q.region(r2)
     HH, HW = reg.shape[:2]
-    hv = lambda v: int(v * HH)
+    hv = lambda v: int(v * HH)  # noqa: E731
     for y in range(hv(0.0), hv(0.28)):
         reg[y] *= 0.55 + 0.3 * (y / hv(0.28))
     for u0 in (0.25, 0.75):
@@ -1087,27 +1916,23 @@ def paint_webbing(P, base='#4a4836'):
     P.rect_set(R_METAL, 0, 0, 8, 16, '#141414')
 
 
-def strap_normals(path, centre):
-    return [tuple((Vector(p) - Vector(centre)).normalized()) for p in path]
-
-
-def buckle(b, p0, p1, n, size, w, uv=R_METAL):
-    p0, p1, n = Vector(p0), Vector(p1), Vector(n).normalized()
-    t = (p1 - p0).normalized()
-    sdv = t.cross(n).normalized()
-    R = Matrix((sdv, t, n)).transposed()
-    b.box((p0 + p1) / 2 + n * size[2], size, w, uv, rot=R)
+def to_512(P):
+    """The 256-px body painter doubled into a 512-px painter (nearest), for the 2x head regions."""
+    Q = ck.Painter(512, seed=int(P.rng.integers(1, 1000)))
+    Q.img = np.repeat(np.repeat(P.img, 2, axis=0), 2, axis=1).copy()
+    return Q
 
 
 # ---------------------------------------------------------------------------
-# idle
+# takes: idle, blinks, keying, the multi-take FBX
 # ---------------------------------------------------------------------------
 
-def blink_fn(times, lid_open):
+def blink_fn(times, lid_open, period=None):
+    """Lid scale over time: shut in 0.1 s, held 0.05 s, open over 0.17 s at each of `times` (repeating every `period`, if given)."""
     def blink(t):
         k = 0.0
         for t0 in times:
-            d = t - t0
+            d = (t - t0) % period if period else t - t0
             if 0.0 <= d < 0.10:
                 k = max(k, smooth(0.0, 0.10, d))
             elif 0.10 <= d < 0.15:
@@ -1118,75 +1943,172 @@ def blink_fn(times, lid_open):
     return blink
 
 
+def lids(fn, t):
+    k = fn(t)
+    return {'eyelid_upper_l': (1, k, 1), 'eyelid_upper_r': (1, k, 1)}
+
+
+def stand_rots(t, a_pose, arm_in=3.0, breath=4.0, loop=8.0, sway=1.0, sway_period=None, br_amp=1.0, neck=5.0, head_bow=2.5, nod=1.2,
+               head_turn=-2.0, head_side=0.0, elbow=3.0, clav_drop=4.0, hunch=0.0, pelvis_shift=0.014):
+    """
+    Leah's standing idle, parameterised (the one the cast shares): a breath every `breath`
+    seconds through chest and shoulders, the weight drifting foot to foot over
+    `sway_period` (default `loop`), the head settling and lifting on a third of the loop,
+    the arms back down from the A-pose rest; hunch (degrees) rounds the shoulders forward.
+    Returns (rotations, translations) for charkit.key_idle.
+    """
+    br = (0.5 - 0.5 * math.cos(2 * math.pi * t / breath)) * br_amp
+    sw = math.sin(2 * math.pi * t / (sway_period or loop)) * sway
+    nd = math.sin(2 * math.pi * t / (loop / 3.0))
+    rots = [
+        ('pelvis', (0, 1, 0), -1.4 * sw),
+        ('spine_01', (0, 1, 0), 0.8 * sw),
+        ('spine_02', (1, 0, 0), -0.7 * br),
+        ('spine_03', (0, 1, 0), 0.5 * sw),
+        ('spine_03', (1, 0, 0), -0.6 * br + hunch * 0.5),
+        ('clavicle_l', (0, 1, 0), -1.2 * br),
+        ('clavicle_r', (0, 1, 0), 1.2 * br),
+        ('clavicle_l', (0, 0, 1), -clav_drop - hunch),
+        ('clavicle_r', (0, 0, 1), clav_drop + hunch),
+        ('upperarm_l', (0, 1, 0), a_pose + arm_in + 0.6 * sw),
+        ('upperarm_r', (0, 1, 0), -a_pose - arm_in + 0.6 * sw),
+        ('upperarm_l', (1, 0, 0), 2.0),
+        ('upperarm_r', (1, 0, 0), 2.0),
+        ('lowerarm_l', (1, 0, 0), -elbow - 0.8 * br),
+        ('lowerarm_r', (1, 0, 0), -elbow - 0.8 * br),
+        ('lowerarm_l', (0, 0, 1), 4.0),
+        ('lowerarm_r', (0, 0, 1), -4.0),
+        ('neck_01', (1, 0, 0), neck + 0.4 * br),
+        ('neck_01', (0, 1, 0), -0.4 * sw + head_side),
+        ('head', (1, 0, 0), head_bow + nod * nd),
+        ('head', (0, 0, 1), head_turn + 1.0 * sw),
+    ]
+    return rots, {'pelvis': (pelvis_shift * sw, 0, 0.003 * br)}
+
+
+def standing_idle(t, a_pose, arm_in, breath=4.0, loop=8.0, sway=1.0, breath_amp=1.0, neck_fwd=5.0, head_fwd=2.5,
+                  head_turn=-2.0, nod=1.0, elbow=3.0, hunch=0.0):
+    """stand_rots under the cast's older parameter names (kept for take functions written against them)."""
+    return stand_rots(t, a_pose, arm_in, breath=breath, loop=loop, sway=sway, br_amp=breath_amp, neck=neck_fwd, head_bow=head_fwd,
+                      nod=nod, head_turn=head_turn, elbow=elbow, clav_drop=4.0, hunch=hunch)
+
+
 def idle(seconds, a_pose, arm_in=3.0, breath=4.0, br_amp=1.0, sway=1.0, sway_period=None, head_bow=2.5, nod=1.2, neck=5.0,
-         head_turn=-2.0, elbow=3.0, clav_drop=4.0, blinks=(1.6, 5.3), lid_open=0.16, extra=None, pelvis_shift=0.014, head_side=0.0, fidget=None):
+         head_turn=-2.0, elbow=3.0, clav_drop=4.0, blinks=(1.6, 5.3), lid_open=0.16, extra=None, pelvis_shift=0.014, head_side=0.0,
+         hunch=0.0, blink_period=None):
     """
-    The cast's idle: a breath every `breath` s through chest and shoulders, weight drifting
-    foot to foot over `sway_period` (default the loop), the head settling and lifting, the
-    arms back down from the A-pose rest, blinks. extra(t) -> more (bone, axis, deg).
-    Returns pose_fn for charkit.key_idle (pass post=plant_feet, skip=(jaw,)).
+    The idle take's pose function (stand_rots looped over `seconds`, plus blinks; extra(t)
+    -> more (bone, axis, deg)). Returns pose_fn for charkit.key_idle.
     """
-    sp = sway_period or seconds
-    blink = blink_fn(blinks, lid_open)
+    blink = blink_fn(blinks, lid_open, blink_period)
 
     def pose(t):
-        br = (0.5 - 0.5 * math.cos(2 * math.pi * t / breath)) * br_amp
-        sw = math.sin(2 * math.pi * t / sp) * sway
-        nd = math.sin(2 * math.pi * t / (seconds / 3.0))
-        rots = [
-            ('pelvis', (0, 1, 0), -1.4 * sw),
-            ('spine_01', (0, 1, 0), 0.8 * sw),
-            ('spine_02', (1, 0, 0), -0.7 * br),
-            ('spine_03', (0, 1, 0), 0.5 * sw),
-            ('spine_03', (1, 0, 0), -0.6 * br),
-            ('clavicle_l', (0, 1, 0), -1.2 * br),
-            ('clavicle_r', (0, 1, 0), 1.2 * br),
-            ('clavicle_l', (0, 0, 1), -clav_drop),
-            ('clavicle_r', (0, 0, 1), clav_drop),
-            ('upperarm_l', (0, 1, 0), a_pose + arm_in + 0.6 * sw),
-            ('upperarm_r', (0, 1, 0), -a_pose - arm_in + 0.6 * sw),
-            ('upperarm_l', (1, 0, 0), 2.0),
-            ('upperarm_r', (1, 0, 0), 2.0),
-            ('lowerarm_l', (1, 0, 0), -elbow - 0.8 * br),
-            ('lowerarm_r', (1, 0, 0), -elbow - 0.8 * br),
-            ('lowerarm_l', (0, 0, 1), 4.0),
-            ('lowerarm_r', (0, 0, 1), -4.0),
-            ('neck_01', (1, 0, 0), neck + 0.4 * br),
-            ('neck_01', (0, 1, 0), -0.4 * sw + head_side),
-            ('head', (1, 0, 0), head_bow + nod * nd),
-            ('head', (0, 0, 1), head_turn + 1.0 * sw),
-        ]
+        rots, locs = stand_rots(t, a_pose, arm_in, breath=breath, loop=seconds, sway=sway, sway_period=sway_period, br_amp=br_amp,
+                                neck=neck, head_bow=head_bow, nod=nod, head_turn=head_turn, head_side=head_side, elbow=elbow,
+                                clav_drop=clav_drop, hunch=hunch, pelvis_shift=pelvis_shift)
         if extra:
             rots += extra(t)
-        lid = blink(t)
-        return rots, {'pelvis': (pelvis_shift * sw, 0, 0.003 * br)}, {'eyelid_upper_l': (1, lid, 1), 'eyelid_upper_r': (1, lid, 1)}
+        return rots, locs, lids(blink, t)
     return pose
 
 
-# ---------------------------------------------------------------------------
-# texture: 256 body painter -> 512 atlas
-# ---------------------------------------------------------------------------
-
-def to_512(P):
-    Q = ck.Painter(512, seed=int(P.rng.integers(1, 1000)))
-    Q.img = np.repeat(np.repeat(P.img, 2, axis=0), 2, axis=1).copy()
-    return Q
+def key_take(ao, name, seconds, fps, pose_fn, step=1, post=None, skip=('jaw',)):
+    """charkit.key_idle for any take (the jaw left free by default: the game drives it)."""
+    return ck.key_idle(ao, name, seconds, fps, pose_fn, step=step, post=post, skip=skip)
 
 
-def R2(r):
-    return tuple(2 * v for v in r)
-
-
-# ---------------------------------------------------------------------------
-# build, bake, rig, export
-# ---------------------------------------------------------------------------
-
-def finish(name, glb, meshes, H, J, a_pose, pose_fn, seconds, extra_mats=None, ao_kw=None, preview_z=None, height=1.7, lids_tuck=True, head_view=True):
+class Take:
     """
-    meshes: [(object, material)] (the first is SK_<name>, the body); bake AO into each,
-    rig to the skeleton, rebind to the A-pose rest, key the idle (jaw free), export GLB +
-    FBX (read back), render 512 px previews, save the .blend.
+    One take for finish(): the action `A_<anim>_<name>` keyed from pose_fn over `seconds` at
+    30 fps every `step` frames; plant: the feet held where the rest pose has them (standing
+    and walking-in-place takes; a sit or kneel moves them and passes plant=False).
     """
+
+    def __init__(self, name, seconds, pose_fn, step=1, plant=True):
+        self.name, self.seconds, self.pose_fn, self.step, self.plant = name, seconds, pose_fn, step, plant
+
+
+def export_fbx_takes(path, objs, ao, takes):
+    """
+    charkit.export_fbx_unreal with several takes: each action goes on its own NLA track
+    (a strip named exactly after the action), so the FBX holds one take per action,
+    each named `A_<Name>_<Take>`; the armature's active action is restored after.
+    """
+    ad = ao.animation_data
+    active = ad.action
+    ad.action = None
+    tracks = []
+    for act in takes:
+        tr = ad.nla_tracks.new()
+        tr.name = act.name
+        st = tr.strips.new(act.name, int(act.frame_range[0]), act)
+        st.name = act.name
+        tracks.append(tr)
+    try:
+        ck.export_fbx_unreal(path, objs)
+    finally:
+        for tr in tracks:
+            ad.nla_tracks.remove(tr)
+        ad.action = active
+    return fbx_take_names(path)
+
+
+def fbx_take_names(path):
+    """The AnimStack (take) names in a written FBX."""
+    from io_scene_fbx import parse_fbx
+    root, _ = parse_fbx.parse(path)
+    objs = next(e for e in root.elems if e.id == b'Objects')
+    return [e.props[1].split(b'\x00')[0].decode() for e in objs.elems if e.id == b'AnimationStack']
+
+
+def assert_takes(path, want):
+    got = fbx_take_names(path)
+    missing = [w for w in want if w not in got]
+    extra = [g for g in got if g not in want]
+    if missing or extra:
+        raise RuntimeError(f'[peoplekit] {os.path.basename(path)} takes {got}: want exactly {want}')
+    print(f'[peoplekit] {os.path.basename(path)}: takes {got}')
+
+
+# ---------------------------------------------------------------------------
+# build plumbing: scene, materials, finish (bake, rig, takes, cull, export), previews
+# ---------------------------------------------------------------------------
+
+def new_scene():
+    """An empty metric scene for a build."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.unit_settings.system = 'METRIC'
+    sc.unit_settings.scale_length = 1.0
+    return sc
+
+
+def screen_material(name):
+    """The screens' slot material (M_Screen_Front / M_Screen_Back): black with a cold emission; the runtime replaces it with the static."""
+    return ck.make_material(name, None, (0, 0, 0, 1), emission=(0.75, 0.8, 0.82, 1))
+
+
+def screen_pair_materials(obs):
+    """[(object, material)] for screen objects, by their names."""
+    return [(o, screen_material('M_Screen_Front' if o.name == 'screen_front' else 'M_Screen_Back')) for o in obs]
+
+
+TRI_BUDGET = 2990  # every character under 3,000 triangles (screens and optional parts included)
+
+
+def finish(name, glb, meshes, H, J, a_pose, pose_fn, seconds, extra_mats=None, ao_kw=None, preview_z=None, height=1.7, lids_tuck=True,
+           head_view=True, takes=(), anim=None, idle_step=1, cull=True, budget=TRI_BUDGET):
+    """
+    meshes: [(object, material)] (the first is SK_<name>, the body; screens named
+    screen_front / screen_back skip the bake); bake AO into each, rig to skeleton(J, H),
+    rebind to the A-pose rest (arms raised a_pose degrees), key the idle `A_<anim>_Idle`
+    (pose_fn over `seconds`, feet planted) and every extra Take, cull the faces no pose can
+    show (charkit.cull_hidden_faces: the head under the hair, limb ends inside the trunk,
+    the body under a fixed housing), decimate hands, feet and limbs down to `budget`
+    triangles if still over (charkit.decimate_to_budget), export the GLB (every take a clip) and the FBX (every
+    take one AnimStack, read back). Returns (armature, {mesh: triangles}, [actions]).
+    """
+    anim = anim or name
     body = meshes[0][0]
     for ob, mat in meshes:
         if not ob.data.materials:
@@ -1196,52 +2118,144 @@ def finish(name, glb, meshes, H, J, a_pose, pose_fn, seconds, extra_mats=None, a
     for ob, _ in meshes:
         if ob.name.startswith('screen_'):
             continue
-        lids = []
-        lid_co = {}
+        tucked = []
         if lids_tuck and ob is body:
             # the eyelids (authored shut) and the mouth slot's inner fold go inside the skull
             # for the bake, or they would darken the eyes and the lips they sit against
-            lids = [v.index for v in ob.data.vertices if any(ob.vertex_groups[g.group].name.startswith('eyelid') for g in v.groups)]
-            lids += list(getattr(H, 'mouth_inner', []))
-            lid_co = {i: ob.data.vertices[i].co.copy() for i in lids}
-            for i in lids:
-                ob.data.vertices[i].co = H.skull_c
+            tucked = [v.index for v in ob.data.vertices if any(ob.vertex_groups[g.group].name.startswith('eyelid') for g in v.groups)]
+            tucked += list(getattr(H, 'mouth_inner', []))
+        co = {i: ob.data.vertices[i].co.copy() for i in tucked}
+        for i in tucked:
+            ob.data.vertices[i].co = H.skull_c
         ck.bake_ao_vertex_colors(ob, **kw)
-        for i in lids:
-            ob.data.vertices[i].co = lid_co[i]
-        ck.multiply_vertex_colors(ob, lambda co, n: 0.7 + 0.3 * min(1.0, max(0.0, co.z / (0.53 * height))) ** 0.5)
+        for i in tucked:
+            ob.data.vertices[i].co = co[i]
+        ck.multiply_vertex_colors(ob, lambda c, n: 0.7 + 0.3 * min(1.0, max(0.0, c.z / (0.53 * height))) ** 0.5)
     ao = ck.make_armature(skeleton(J, H))
     obs = [o for o, _ in meshes]
     ck.bind(obs, ao)
     ck.rebind_rest(ao, obs, [('upperarm_l', (0, 1, 0), -a_pose), ('upperarm_r', (0, 1, 0), a_pose)])
     rest_ankles = {sd: ao.data.bones['calf_' + sd].tail_local.copy() for sd in ('l', 'r')}
-    ck.key_idle(ao, f'A_{name}_Idle', seconds, 30, pose_fn, step=1, post=lambda a, t: ck.plant_feet(a, rest_ankles), skip=(ck.JAW_BONE,))
+    plant = lambda a, t: ck.plant_feet(a, rest_ankles)  # noqa: E731
+    actions = [key_take(ao, f'A_{anim}_Idle', seconds, 30, pose_fn, step=idle_step, post=plant)]
+    for tk in takes:
+        actions.append(key_take(ao, f'A_{anim}_{tk.name}', tk.seconds, 30, tk.pose_fn, step=tk.step, post=plant if tk.plant else None))
+    ao.animation_data.action = actions[0]
+    solid = [o for o in obs if not o.name.startswith('screen_')]
+    if cull and not os.environ.get('PK_NO_CULL'):  # PK_NO_CULL=1: debug a build without the cull
+        ck.cull_hidden_faces(solid, ao, actions, keep_groups=('eyelid_upper_l', 'eyelid_upper_r'), optional=solid[1:])
+    if budget:
+        screens = sum(ck.tri_count(o) for o in obs if o.name.startswith('screen_'))
+        ck.decimate_to_budget(solid, budget - screens)
     tris = {o.name: ck.tri_count(o) for o in obs}
     print(f'[{name}] triangles: {tris} total {sum(tris.values())}')
     objs = [ao] + obs
-    os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     ck.export_glb(os.path.join(ROOT, 'public/assets/models', glb), objs)
-    ck.export_fbx_unreal(os.path.join(ROOT, f'art/export/unreal/SK_{name}.fbx'), objs)
-    return ao, tris
+    fbx = os.path.join(ROOT, f'art/export/unreal/SK_{name}.fbx')
+    export_fbx_takes(fbx, objs, ao, actions)
+    assert_takes(fbx, [a.name for a in actions])
+    ao.animation_data.action = actions[0]
+    return ao, tris, actions
 
 
-def previews(name, height, flags):
+def render_previews(out_prefix, height, views=(('front', 0), ('threequarter', 35), ('side', 90), ('back', 180)), res=512, head=None, frame=0):
+    """
+    Review renders: orthographic, framed to the figure (it fills ~92 % of the frame
+    height), a key, a fill and a cold rim; plus head close-ups when `head` = (z, size).
+    """
+    sc = bpy.context.scene
+    sc.frame_set(frame)
+    sc.render.engine = 'CYCLES'
+    sc.cycles.samples = 16
+    sc.cycles.use_denoising = False
+    sc.render.resolution_x = sc.render.resolution_y = res
+    sc.render.resolution_percentage = 100
+    sc.render.image_settings.file_format = 'PNG'
+    sc.world = sc.world or bpy.data.worlds.new('World')
+    sc.world.use_nodes = True
+    bg = sc.world.node_tree.nodes.get('Background')
+    bg.inputs[0].default_value = (0.06, 0.065, 0.07, 1)
+    bg.inputs[1].default_value = 1.0
+    cd = bpy.data.cameras.new('PrevCam')
+    cd.type = 'ORTHO'
+    cam = bpy.data.objects.new('PrevCam', cd)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    lights = []
+    for nm, e, col in (('Key', 160, (1.0, 0.95, 0.88)), ('Fill', 50, (0.8, 0.85, 0.9)), ('Rim', 90, (0.7, 0.9, 0.85))):
+        ld = bpy.data.lights.new(nm, 'AREA')
+        ld.energy = e
+        ld.size = 2.0
+        ld.color = col
+        lo = bpy.data.objects.new(nm, ld)
+        sc.collection.objects.link(lo)
+        lights.append(lo)
+    out = []
+    shots = [(n, d, height / 2, height * 1.08) for n, d in views]
+    if head:
+        shots += [('head_front', 0, head[0], head[1]), ('head_threequarter', 35, head[0], head[1])]
+    for name, deg, tz, size in shots:
+        a = math.radians(deg)
+        d = Vector((math.sin(a), -math.cos(a), 0))
+        target = Vector((0, 0, tz))
+        cd.ortho_scale = size
+        cam.location = target + d * 6.0
+        cam.rotation_euler = (math.radians(90), 0, math.atan2(d.x, -d.y))
+        side = d.cross(UP)
+        k, f, r = lights
+        k.location = target + d * 3 + side * 2.0 + UP * 1.4
+        f.location = target + d * 3 - side * 2.5 + UP * 0.2
+        r.location = target - d * 2.5 + UP * 1.6 - side * 0.6
+        for lo in lights:
+            lo.rotation_euler = (target - lo.location).to_track_quat('-Z', 'Y').to_euler()
+        sc.render.filepath = f'{out_prefix}_{name}.png'
+        bpy.ops.render.render(write_still=True)
+        out.append(sc.render.filepath)
+    for o in [cam] + lights:
+        bpy.data.objects.remove(o, do_unlink=True)
+    return out
+
+
+def previews(name, height, flags, H=None, ao=None, actions=()):
+    """
+    art/previews/SK_<name>_{front,threequarter,side,back}.png (frame 0 of the idle), the
+    head close-ups SK_<name>_head_{front,threequarter}.png, and each extra take's
+    SK_<name>_<Take>_{front,threequarter,side}.png. Skipped with the `no-previews` flag.
+    """
     if 'no-previews' in flags:
         return
+    prefix = os.path.join(ROOT, f'art/previews/SK_{name}')
+    head = ((H.chin + H.crown) / 2 - 0.01, 0.36 * H.vs) if H is not None else None
+    if ao is not None and actions:
+        ao.animation_data.action = actions[0]
+    render_previews(prefix, height, head=head)
+    if ao is not None:
+        for act in actions[1:]:
+            ao.animation_data.action = act
+            render_previews(f'{prefix}_{act.name.split("_")[-1]}', height, views=(('front', 0), ('threequarter', 35), ('side', 90)))
+        if actions:
+            ao.animation_data.action = actions[0]
     bpy.context.scene.frame_set(0)
-    dist = 1.62 * height + 0.15
-    ck.render_turnaround(height * 0.5, height, os.path.join(ROOT, f'art/previews/SK_{name}'), dist=dist, res=(512, 512))
 
 
 def head_previews(name, H, flags):
-    if 'no-previews' in flags:
-        return
-    bpy.context.scene.frame_set(0)
-    zc = (H.chin + H.crown) / 2 - 0.01
-    ck.render_turnaround(zc, 0.3, os.path.join(ROOT, f'art/previews/SK_{name}_head'), dist=0.62, res=(512, 512), views=[('front', 0), ('threequarter', 35)])
+    """Kept for scripts that call it: the head close-ups are part of previews(H=...) now."""
+    return
 
 
 def save_blend(name, img):
+    """art/source/SK_<name>.blend (the texture linked relative to it), written only when it changed (charkit.save_blend)."""
     img.filepath = f'//../textures/T_{name}_D.png'
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, f'art/source/SK_{name}.blend'), relative_remap=True)
+    ck.save_blend(os.path.join(ROOT, f'art/source/SK_{name}.blend'))
     print(f'[{name}] done')
+
+
+_TALLY = [0]
+
+
+def tally(b, label):
+    """With CAST_TALLY=1 in the environment, print the triangles added since the last call (budget work)."""
+    n = sum(len(f[0]) - 2 for f in b.faces)
+    if os.environ.get('CAST_TALLY'):
+        print(f'[tally] {label}: {n - _TALLY[0]}')
+    _TALLY[0] = n

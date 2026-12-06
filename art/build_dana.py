@@ -338,9 +338,8 @@ def main():
     meshes = [(body, ck.make_material(f'M_{NAME}', img)), (apron, ck.make_material(f'M_{NAME}_Apron', img))]
     pose = pk.idle(10.0, A_POSE, arm_in=2.5, breath=5.0, sway=0.6, head_bow=1.5, nod=0.8, neck=3.5, head_turn=1.0, elbow=7.0,
                    clav_drop=3.0, blinks=(1.2, 4.4, 8.1), lid_open=HEAD.lid_open, pelvis_shift=0.012)
-    pk.finish(NAME, 'dana.glb', meshes, HEAD, J, A_POSE, pose, 10.0, height=1.65)
-    pk.previews(NAME, 1.65, FLAGS)
-    pk.head_previews(NAME, HEAD, FLAGS)
+    ao, _, actions = pk.finish(NAME, 'dana.glb', meshes, HEAD, J, A_POSE, pose, 10.0, height=1.65)
+    pk.previews(NAME, 1.65, FLAGS, HEAD, ao, actions)
     pk.save_blend(NAME, img)
 
 

@@ -199,8 +199,8 @@ ZC_B, F0_B, WB, HB, DB = 1.345, 0.104, 0.33, 0.25, 0.112
 
 def build_suit(b):
     sw = lambda p: {'spine_03': 1.0}
-    front = pk.crt(b, 1, WF, HF, DF, ZC_F, F0_F)
-    back = pk.crt(b, -1, WB, HB, DB, ZC_B, F0_B)
+    front = pk.suit_crt(b, 1, WF, HF, DF, ZC_F, F0_F)
+    back = pk.suit_crt(b, -1, WB, HB, DB, ZC_B, F0_B)
 
     def strap_w(p):
         if p.z > 1.44 and abs(p.x) > 0.07:
@@ -422,7 +422,7 @@ def paint(path):
         lip_up='#875a50', lip_lo='#8e5e54', lip_k=0.5, iris='#4a3a26', iris_ring='#2a2014', brow='#26201c', brow_w=1.3, brow_lift=0.5,
         stubble=('#5e4a3e', 0.42), smile_lines=0.16, forehead_lines=0.09, hair='#2a2320', rim=('#8a5a52', 0.4), sockets=0.33,
     ), hairline=hairline)
-    pk.paint_hair_shell(Q, '#2c2421', sheen=0.22, part=None, skin=SKIN, short=True, tone='#262020')
+    pk.paint_hair_shell(Q, '#2c2421', sheen=0.22, part=None, skin=SKIN, style='tufts', tone='#262020')
     pk.paint_strands(Q, R_HAIR_LOCK, '#3a302b', period=5, amp=0.35)
     pk.paint_ears_lids(Q, ear='#86644f', lid='#7c5c4e')
     pk.paint_housing(Q, '#5a5244')
@@ -479,14 +479,13 @@ def main():
     build_body(b)
     body = b.to_object(f'SK_{NAME}', sharp_angle=60)
     bs = ck.Builder()
-    build_suit(bs)
+    unit_f, unit_b = build_suit(bs)
     suit = bs.to_object('suit', sharp_angle=55)
     bb = ck.Builder()
     build_badge(bb)
     badge = bb.to_object('badge', sharp_angle=40)
-    front = F0_F + DF
-    scr_f = pk.screen('screen_front', 1, WF, HF, ZC_F, front)
-    scr_b = pk.screen('screen_back', -1, WB, HB, ZC_B, F0_B + DB)
+    scr_f = pk.suit_screen('screen_front', unit_f)
+    scr_b = pk.suit_screen('screen_back', unit_b)
     img = paint(os.path.join(pk.ROOT, f'art/textures/T_{NAME}_D.png'))
     meshes = [(body, ck.make_material(f'M_{NAME}', img)), (suit, ck.make_material(f'M_{NAME}_Suit', img)),
               (badge, ck.make_material(f'M_{NAME}_Badge', img)),
@@ -494,9 +493,8 @@ def main():
               (scr_b, ck.make_material('M_Screen_Back', None, (0, 0, 0, 1), emission=(0.75, 0.8, 0.82, 1)))]
     pose = pk.idle(9.0, A_POSE, arm_in=3.0, breath=4.5, sway=0.8, head_bow=3.0, nod=1.0, neck=6.0, head_turn=-1.5, elbow=5.0,
                    clav_drop=5.0, blinks=(2.1, 5.9, 6.3), lid_open=HEAD.lid_open, extra=idle_extra)
-    pk.finish(NAME, 'peter.glb', meshes, HEAD, J, A_POSE, pose, 9.0, height=1.8)
-    pk.previews(NAME, 1.8, FLAGS)
-    pk.head_previews(NAME, HEAD, FLAGS)
+    ao, _, actions = pk.finish(NAME, 'peter.glb', meshes, HEAD, J, A_POSE, pose, 9.0, height=1.8)
+    pk.previews(NAME, 1.8, FLAGS, HEAD, ao, actions)
     pk.save_blend(NAME, img)
 
 

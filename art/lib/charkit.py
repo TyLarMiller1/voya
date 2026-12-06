@@ -32,6 +32,186 @@ ATLAS = 256
 
 
 # ---------------------------------------------------------------------------
+# deterministic outputs: re-running a build on unchanged source leaves git clean
+# ---------------------------------------------------------------------------
+
+# Blender's FBX exporter makes two things differ on every run: the header's creation
+# time (datetime.now()) and every object id (fbx_utils._key_to_uuid hashes its string
+# keys with Python's hash(), which is salted per process). Both are replaced here for
+# every FBX written by a process that imports charkit (the characters and, through
+# propkit.export_fbx, the props and sets): a fixed time and a stable 63-bit hash of the
+# key. The written file is byte-identical from run to run.
+FBX_EPOCH = (2000, 1, 1, 0, 0, 0)
+
+
+def _stable_uuid(uuids, key):
+    import hashlib
+    from io_scene_fbx import fbx_utils
+    if isinstance(key, int) and 0 <= key < 2 ** 63:
+        uuid = key
+    else:
+        uuid = int.from_bytes(hashlib.blake2b(repr(key).encode('utf-8'), digest_size=8).digest(), 'little') >> 1
+    if uuid > int(1e9) and (uuid % int(1e9)) not in uuids:
+        uuid = uuid % int(1e9)
+    while uuid in uuids:
+        uuid += 1
+    return fbx_utils.UUID(uuid)
+
+
+def deterministic_fbx():
+    """Patch Blender's FBX exporter in this process (idempotent; see above)."""
+    import datetime
+    try:
+        from io_scene_fbx import export_fbx_bin, fbx_utils
+    except ImportError:
+        import addon_utils
+        addon_utils.enable('io_scene_fbx')
+        from io_scene_fbx import export_fbx_bin, fbx_utils
+    if getattr(export_fbx_bin, '_charkit_deterministic', False):
+        return
+    fbx_utils._key_to_uuid = _stable_uuid
+    header = export_fbx_bin.fbx_header_elements
+    single = export_fbx_bin.save_single
+
+    def fixed_header(root, scene_data, time=None):
+        return header(root, scene_data, datetime.datetime(*FBX_EPOCH))
+
+    def fresh_ids(*a, **kw):
+        # forget earlier exports' ids: a file's ids never depend on what this process wrote before it
+        fbx_utils._keys_to_uuids.clear()
+        fbx_utils._uuids_to_keys.clear()
+        return single(*a, **kw)
+    export_fbx_bin.fbx_header_elements = fixed_header
+    export_fbx_bin.save_single = fresh_ids
+    export_fbx_bin._charkit_deterministic = True
+
+
+deterministic_fbx()
+
+
+def _sdna_field_offsets(data, struct_name, field):
+    """Byte offset of `field` inside `struct_name` from a .blend's own SDNA (uncompressed file bytes)."""
+    import struct as st
+    i = data.rfind(b'SDNANAME')
+    p = i + 8
+
+    def align(q):  # 4-byte alignment counted from the SDNA's start
+        return i + ((q - i + 3) & ~3)
+    n, = st.unpack_from('<i', data, p)
+    p += 4
+    names = []
+    for _ in range(n):
+        e = data.index(b'\0', p)
+        names.append(data[p:e].decode())
+        p = e + 1
+    p = align(p)
+    assert data[p:p + 4] == b'TYPE'
+    p += 4
+    n, = st.unpack_from('<i', data, p)
+    p += 4
+    types = []
+    for _ in range(n):
+        e = data.index(b'\0', p)
+        types.append(data[p:e].decode())
+        p = e + 1
+    p = align(p)
+    assert data[p:p + 4] == b'TLEN'
+    p += 4
+    tlen = list(st.unpack_from('<%dh' % len(types), data, p))
+    p = align(p + 2 * len(types))
+    assert data[p:p + 4] == b'STRC'
+    p += 4
+    n, = st.unpack_from('<i', data, p)
+    p += 4
+    structs = []
+    for _ in range(n):
+        t, nf = st.unpack_from('<hh', data, p)
+        p += 4
+        fields = []
+        for _ in range(nf):
+            ft, fn = st.unpack_from('<hh', data, p)
+            p += 4
+            fields.append((ft, fn))
+        structs.append((t, fields))
+
+    def size_of(name, t):
+        if name.startswith('*') or name.startswith('(*'):
+            return 8
+        k = 1
+        for part in name.split('[')[1:]:
+            k *= int(part.split(']')[0])
+        return tlen[t] * k
+    for sdna, (t, fields) in enumerate(structs):
+        if types[t] != struct_name:
+            continue
+        off = 0
+        for ft, fn in fields:
+            nm = names[fn]
+            base = nm.lstrip('*').split('[')[0]
+            if base == field:
+                return sdna, off
+            off += size_of(nm, ft)
+    return None, None
+
+
+def _blend_blocks(data):
+    """(code, sdna index, data offset, length) of every block of an uncompressed .blend (v1 or legacy header)."""
+    import struct as st
+    large = data[7:9] == b'17'
+    o = 17 if large else 12
+    while o < len(data):
+        code = data[o:o + 4]
+        if large:
+            sdna, = st.unpack_from('<i', data, o + 4)
+            ln, = st.unpack_from('<q', data, o + 16)
+            hl = 32
+        else:
+            ln, = st.unpack_from('<i', data, o + 4)
+            sdna, = st.unpack_from('<i', data, o + 16)
+            hl = 24
+        yield code, sdna, o + hl, ln
+        if code == b'ENDB':
+            return
+        o += hl + ln
+
+
+def save_blend(path, level=19):
+    """
+    Save the open file to `path` deterministically and only if it changed: written
+    uncompressed to a temporary file, every mesh's `face_sets_color_seed` (Blender
+    seeds it from the clock when a mesh is created, and it is not exposed to Python)
+    zeroed in place, then zstd-compressed (Blender reads a plain zstd stream). The
+    target is replaced only when the bytes differ, so a rebuild of unchanged source
+    leaves git clean. Returns True if the file was written.
+    """
+    import tempfile
+    import zstandard
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(suffix='.blend')
+    os.close(fd)
+    try:
+        bpy.ops.wm.save_as_mainfile(filepath=tmp, compress=False, copy=True, relative_remap=False)
+        data = bytearray(open(tmp, 'rb').read())
+    finally:
+        for p in (tmp, tmp + '1'):
+            if os.path.exists(p):
+                os.remove(p)
+    sdna, off = _sdna_field_offsets(bytes(data), 'Mesh', 'face_sets_color_seed')
+    if sdna is not None:
+        for code, s, o, ln in _blend_blocks(bytes(data)):
+            if s == sdna and code[:2] == b'ME':
+                data[o + off:o + off + 4] = b'\0\0\0\0'
+    out = zstandard.ZstdCompressor(level=level, write_content_size=True, threads=0).compress(bytes(data))
+    if os.path.exists(path) and open(path, 'rb').read() == out:
+        print(f'[charkit] {os.path.basename(path)}: unchanged')
+        return False
+    with open(path, 'wb') as f:
+        f.write(out)
+    print(f'[charkit] {os.path.basename(path)}: written')
+    return True
+
+
+# ---------------------------------------------------------------------------
 # profiles
 # ---------------------------------------------------------------------------
 
@@ -336,6 +516,260 @@ def join(objs, name):
 
 def tri_count(ob):
     return sum(len(p.vertices) - 2 for p in ob.data.polygons)
+
+
+# Stress poses for the hidden-face cull, on top of the first take's first frame: what a
+# take written later (a sit, a kneel, arms raised, the head turned, the mouth open) can
+# uncover. (bone, armature-space axis, degrees), parents first; bones missing are skipped.
+CULL_POSES = [
+    [('upperarm_l', (0, 1, 0), -80), ('upperarm_r', (0, 1, 0), 80)],                       # arms out level
+    [('upperarm_l', (0, 1, 0), -150), ('upperarm_r', (0, 1, 0), 150)],                     # arms up
+    [('upperarm_l', (1, 0, 0), 85), ('upperarm_r', (1, 0, 0), 85), ('lowerarm_l', (1, 0, 0), 60), ('lowerarm_r', (1, 0, 0), 60)],  # reaching forward
+    [('upperarm_l', (1, 0, 0), -50), ('upperarm_r', (1, 0, 0), -50), ('lowerarm_l', (1, 0, 0), -110), ('lowerarm_r', (1, 0, 0), -110)],  # hugging / elbows bent
+    [('upperarm_l', (0, 0, 1), 60), ('upperarm_r', (0, 0, 1), -60), ('clavicle_l', (0, 1, 0), -15), ('clavicle_r', (0, 1, 0), 15)],
+    [('thigh_l', (1, 0, 0), -95), ('thigh_r', (1, 0, 0), -95), ('calf_l', (1, 0, 0), 95), ('calf_r', (1, 0, 0), 95)],   # sitting
+    [('thigh_l', (1, 0, 0), -120), ('thigh_r', (1, 0, 0), 10), ('calf_l', (1, 0, 0), 140), ('calf_r', (1, 0, 0), 100)],  # kneeling
+    [('thigh_l', (0, 1, 0), 35), ('thigh_r', (0, 1, 0), -35), ('thigh_l', (1, 0, 0), 40), ('thigh_r', (1, 0, 0), -40)],  # legs apart, a stride
+    [('spine_01', (1, 0, 0), 25), ('spine_02', (1, 0, 0), 25), ('spine_03', (1, 0, 0), 20), ('neck_01', (1, 0, 0), 30), ('head', (1, 0, 0), 25)],  # bent over, head down
+    [('spine_02', (1, 0, 0), -20), ('spine_03', (1, 0, 0), -15), ('neck_01', (1, 0, 0), -35), ('head', (1, 0, 0), -30)],  # looking up
+    [('spine_02', (0, 0, 1), 30), ('spine_03', (0, 0, 1), 25), ('neck_01', (0, 0, 1), 45), ('head', (0, 0, 1), 40), ('spine_02', (0, 1, 0), 15)],
+    [('spine_02', (0, 0, 1), -30), ('spine_03', (0, 0, 1), -25), ('neck_01', (0, 0, 1), -45), ('head', (0, 0, 1), -40), ('spine_02', (0, 1, 0), -15)],
+    [('jaw', (1, 0, 0), 22), ('head', (0, 1, 0), 30)],                                       # mouth open, head tilted
+    [('jaw', (1, 0, 0), 22), ('head', (0, 1, 0), -30)],
+]
+
+
+def _hemisphere(n=48, max_deg=82.0):
+    """Ray directions round +Z (a spiral over the cap up to max_deg from the pole)."""
+    out = []
+    zmin = math.cos(math.radians(max_deg))
+    ga = math.pi * (3.0 - math.sqrt(5.0))
+    for i in range(n):
+        z = 1.0 - (1.0 - zmin) * (i + 0.5) / n
+        r = math.sqrt(max(0.0, 1.0 - z * z))
+        out.append(Vector((math.cos(ga * i) * r, math.sin(ga * i) * r, z)))
+    return out
+
+
+def cull_hidden_faces(obs, ao, actions, keep_groups=(), optional=(), poses=None, samples_per_take=6, rays=48, report=True):
+    """
+    Delete the faces no pose can show (LOD-quality decimation without touching the
+    silhouette): the scalp under the hair shell, a limb's end inside the trunk, the body
+    under a fixed housing, the inside of a doubled hem. A face is visible in a pose if a
+    ray from it (its centre or a point near a corner, nudged off the surface) leaves the
+    character in any direction within 82 degrees of its normal. Poses: frames of every
+    take, then CULL_POSES on top of the first take's first frame. A face visible in one
+    pose is kept. `optional` meshes (a removable suit, a badge, an apron: the game can
+    hide them) never hide another mesh's faces; faces with a vertex in `keep_groups`
+    (eyelids, scaled shut by a blink) are always kept. The armature is left on the first
+    take's frame 0. Returns {object name: faces removed}.
+    """
+    from mathutils.bvhtree import BVHTree
+    sc = bpy.context.scene
+    dg = bpy.context.evaluated_depsgraph_get()
+    poses = CULL_POSES if poses is None else poses
+    optional = set(o.name for o in optional)
+    dirs = _hemisphere(rays)
+    keep = {}
+    for ob in obs:
+        gidx = {g.index for g in ob.vertex_groups if g.name in keep_groups}
+        kv = {v.index for v in ob.data.vertices if any(g.group in gidx and g.weight > 0 for g in v.groups)}
+        keep[ob.name] = {p.index for p in ob.data.polygons if any(i in kv for i in p.vertices)}
+    visible = {ob.name: set(keep[ob.name]) for ob in obs}
+    offsets = {}
+
+    def escapes(t, o, d, own):
+        # a curved quad can hide its own centre under one of its two triangles: a hit on
+        # the face itself (or within a millimetre of the start) is passed through
+        for _ in range(4):
+            loc, _n, idx, dist = t.ray_cast(o, d, 20.0)
+            if loc is None:
+                return True
+            if idx != own and dist > 0.001:
+                return False
+            o = loc + d * 0.0002
+        return False
+
+    def test_pose():
+        bpy.context.view_layer.update()
+        dgv = bpy.context.evaluated_depsgraph_get()
+        geo = {}
+        for ob in obs:
+            ev = ob.evaluated_get(dgv)
+            me = ev.to_mesh()
+            M = ev.matrix_world
+            co = [M @ v.co for v in me.vertices]
+            ev.to_mesh_clear()
+            polys = [tuple(p.vertices) for p in ob.data.polygons]
+            geo[ob.name] = (co, polys)
+
+        def tree(names):
+            verts, faces = [], []
+            for nm in names:
+                co, polys = geo[nm]
+                o = len(verts)
+                if nm == names[-1] or nm not in offsets:
+                    offsets.setdefault(nm, len(faces))
+                verts += co
+                faces += [tuple(o + i for i in p) for p in polys]
+            return BVHTree.FromPolygons(verts, faces, epsilon=0.0)
+        offsets.clear()
+        base = [o.name for o in obs if o.name not in optional]
+        t_all = tree([o.name for o in obs])
+        t_base = tree(base) if len(base) < len(obs) else t_all
+        for ob in obs:
+            nm = ob.name
+            co, polys = geo[nm]
+            # an optional part is hidden by everything; the rest only by what is always there
+            t = t_all if nm in optional else (tree(base + [nm]) if nm not in base else t_base)
+            vis = visible[nm]
+            off = offsets[nm]
+            for fi, p in enumerate(polys):
+                if fi in vis:
+                    continue
+                pts = [co[i] for i in p]
+                c = sum(pts, Vector()) / len(pts)
+                n = (pts[1] - pts[0]).cross(pts[2] - pts[0])
+                if len(pts) > 3:
+                    n = n + (pts[2] - pts[0]).cross(pts[3] - pts[0])
+                if n.length < 1e-12:
+                    vis.add(fi)
+                    continue
+                n.normalize()
+                q = n.to_track_quat('Z', 'Y').to_matrix()
+                world_dirs = [q @ d for d in dirs]
+                found = False
+                for s in [c] + [c.lerp(x, 0.7) for x in pts]:
+                    o = s + n * 0.0006
+                    for d in world_dirs:
+                        if escapes(t, o, d, off + fi):
+                            found = True
+                            break
+                    if found:
+                        break
+                if found:
+                    vis.add(fi)
+
+    ad = ao.animation_data
+    for act in actions:
+        ad.action = act
+        f0, f1 = (int(x) for x in act.frame_range)
+        for k in range(samples_per_take):
+            sc.frame_set(f0 + round((f1 - f0) * k / samples_per_take))
+            test_pose()
+    # stress poses on top of the first take's frame 0
+    ad.action = actions[0]
+    sc.frame_set(int(actions[0].frame_range[0]))
+    bpy.context.view_layer.update()
+    basis = {pb.name: pb.matrix_basis.copy() for pb in ao.pose.bones}
+    ad.action = None
+    names = set(ao.pose.bones.keys())
+    for pose in poses:
+        for pb in ao.pose.bones:
+            pb.rotation_mode = 'QUATERNION'
+            pb.matrix_basis = basis[pb.name]
+        bpy.context.view_layer.update()
+        for bone, axis, deg in pose:
+            if bone in names:
+                pose_rotate(ao, bone, axis, deg)
+        test_pose()
+    for pb in ao.pose.bones:
+        pb.matrix_basis = Matrix.Identity(4)
+    ad.action = actions[0]
+    sc.frame_set(int(actions[0].frame_range[0]))
+    removed = {}
+    for ob in obs:
+        me = ob.data
+        dead = [p.index for p in me.polygons if p.index not in visible[ob.name]]
+        removed[ob.name] = len(dead)
+        if os.environ.get('CK_CULL_DUMP'):
+            for i in dead:
+                p = me.polygons[i]
+                print('[cull]', ob.name, i, tuple(round(x, 3) for x in p.center), tuple(round(x, 2) for x in p.normal))
+        if not dead:
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in dead], context='FACES_ONLY')
+        loose = [v for v in bm.verts if not v.link_faces]
+        bmesh.ops.delete(bm, geom=loose, context='VERTS')
+        bm.to_mesh(me)
+        bm.free()
+        me.update()
+    if report:
+        print(f'[charkit] hidden faces culled: {removed}')
+    return removed
+
+
+# Where triangles go first when a character is over budget: the parts that are a few
+# pixels on a 320x240 frame (fingers, the shoe's toe), then the limbs inside sleeves and
+# trouser legs; never the head, the neck or the chest (the face and the suit's screen
+# read there). (bone prefixes, the lowest ratio allowed)
+DECIMATE_LADDER = [
+    (('hand_',), 0.5),
+    (('foot_', 'ball_'), 0.5),
+    (('calf_', 'lowerarm_'), 0.6),
+    (('thigh_', 'upperarm_', 'pelvis', 'spine_01'), 0.7),
+]
+
+
+def decimate_to_budget(obs, budget, ladder=None, report=True):
+    """
+    Collapse-decimate faces by region (a face belongs to the bone most of its vertices
+    weigh on) down the ladder until the meshes `obs` together are at or under `budget`
+    triangles, each region by no more than its ratio; symmetric in X, UVs, colours and
+    weights interpolated by the collapse. Returns the triangles after.
+    """
+    ladder = DECIMATE_LADDER if ladder is None else ladder
+    total = lambda: sum(tri_count(o) for o in obs)  # noqa: E731
+
+    def region_faces(ob, prefixes):
+        names = {g.index: g.name for g in ob.vertex_groups}
+        dom = {}
+        for v in ob.data.vertices:
+            if v.groups:
+                g = max(v.groups, key=lambda g: g.weight)
+                dom[v.index] = names[g.group]
+        out = []
+        for p in ob.data.polygons:
+            hits = sum(1 for i in p.vertices if dom.get(i, '').startswith(prefixes))
+            if hits * 2 > len(p.vertices):
+                out.append(p.index)
+        return out
+    for prefixes, min_ratio in ladder:
+        need = total() - budget
+        if need <= 0:
+            break
+        regions = [(ob, region_faces(ob, prefixes)) for ob in obs]
+        rt = sum(sum(len(ob.data.polygons[i].vertices) - 2 for i in fs) for ob, fs in regions)
+        if rt == 0:
+            continue
+        ratio = max(min_ratio, 1.0 - (need * 1.08) / rt)
+        for ob, fs in regions:
+            if not fs:
+                continue
+            bpy.context.view_layer.objects.active = ob
+            for o in bpy.context.view_layer.objects:
+                o.select_set(o is ob)
+            me = ob.data
+            for p in me.polygons:
+                p.select = False
+            for e in me.edges:
+                e.select = False
+            for v in me.vertices:
+                v.select = False
+            for i in fs:
+                me.polygons[i].select = True
+                for vi in me.polygons[i].vertices:
+                    me.vertices[vi].select = True
+            bpy.ops.object.mode_set(mode='EDIT')
+            bpy.ops.mesh.select_mode(type='FACE')
+            bpy.ops.mesh.decimate(ratio=ratio, use_symmetry=True, symmetry_axis='X')
+            bpy.ops.object.mode_set(mode='OBJECT')
+        if report:
+            print(f'[charkit] decimated {prefixes} ({rt} triangles) by {ratio:.2f}: total {total()}')
+    return total()
 
 
 # ---------------------------------------------------------------------------
@@ -793,6 +1227,10 @@ def multiply_vertex_colors(ob, fn):
 # texture painting (numpy, rows bottom-up like Blender's pixels)
 # ---------------------------------------------------------------------------
 
+# shipped textures are at most this many pixels across (Painter.save; art/README.md)
+SHIP_TEXTURE = 256
+
+
 class Painter:
     def __init__(self, size=ATLAS, seed=1):
         self.n = size
@@ -905,17 +1343,41 @@ class Painter:
     def posterize(self, levels=32):
         self.img = np.round(np.clip(self.img, 0, 1) * (levels - 1)) / (levels - 1)
 
-    def save(self, path, name):
+    def save(self, path, name, ship=SHIP_TEXTURE, levels=64):
+        """
+        Write the texture the game and Unreal use at `path` and return it as a Blender
+        image (what the material samples and the GLB embeds). Shipped textures are at
+        most `ship` px (the PSX look's 64-256 px rule): a painter at a higher resolution
+        (the cast's 512 px atlases, painted at 2x so a face can be painted finely) writes
+        that full-resolution source to `hires/<file>` next to it and ships a box-filtered
+        downsample, re-posterized to `levels` like the painted original.
+        """
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        n = self.n
-        img = bpy.data.images.new(name, n, n, alpha=False)
-        rgba = np.ones((n, n, 4), np.float32)
-        rgba[:, :, :3] = np.clip(self.img, 0, 1)
-        img.pixels.foreach_set(rgba.ravel())
-        img.filepath_raw = path
-        img.file_format = 'PNG'
-        img.save()
-        return img
+        px = np.clip(self.img, 0, 1)
+        if self.n > ship:
+            src = os.path.join(os.path.dirname(path), 'hires', os.path.basename(path))
+            _write_png(src, name + '_src', px)
+            k = self.n // ship
+            px = px.reshape(ship, k, ship, k, 3).mean(axis=(1, 3))
+            if levels:
+                px = np.round(px * (levels - 1)) / (levels - 1)
+        return _write_png(path, name, px)
+
+
+def _write_png(path, name, px):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    n = px.shape[0]
+    img = bpy.data.images.new(name, n, n, alpha=False)
+    rgba = np.ones((n, n, 4), np.float32)
+    rgba[:, :, :3] = px
+    img.pixels.foreach_set(rgba.ravel())
+    img.filepath_raw = path
+    img.file_format = 'PNG'
+    img.save()
+    if name.endswith('_src'):
+        bpy.data.images.remove(img)
+        return None
+    return img
 
 
 # ---------------------------------------------------------------------------
