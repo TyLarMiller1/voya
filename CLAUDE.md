@@ -293,6 +293,8 @@ Later phases build on these. One rule per bullet; the code comments have the det
 | Street door shuts (1.1b start) | M -22..-24, over the street bed (S ~-31) | ~-45 M (lost under the bed) | entry: M -22.7..-22.8, ~8 LU over the bed (buffer M -25, played at 0.75) | -24.2 |
 | Secondary scare (1.2 bench suit burst, after a ~2 s hush) | M -15..-16, >= 9 LU under the sting, >= 8 LU over the minigame's bed | -25.1 / -21.5 / - (+3 LU over the bed, 0.9 s hush) | -17.6 / -15.5 / -20.1, peak -5.5 dBFS; hush M -36..-40 for 2.1 s; bed M -23..-27 | -15.5 |
 | Suit burst (1.2: warned dread, not a jump scare) | M ~-18, warned first | M -15.1 from a -40 hush in < 0.3 s | hush M -41, the crackle (`sfx.suit.warn`) -39 -> -27 over 1.1 s, the burst -27 -> -18.2 M over ~0.7 s (I -20.3) | -18.2 |
+| P.1 scream (through the wall, not a sting) | M ~4 LU over the dialogue, under the sting | M -15.0 (level with a line) | M -8.6 / S -13.4, peak -2.2 dBFS (lightly compressed) | - |
+| P.1 dread cues (stairwell, father's screen bend) | ~4 LU over the silence bed | stairwell -36, bend -40 dBFS RMS (at the floor) | stairwell L -30.8 / M -26.9 over a bed of L -34.3; bend hold L -34.4 -> -31.4 | - |
 | Door accents (P.2 closet, 1.1 front door) | about a heavy step, M ~-21 | M -15.8 / -17.1 | M -20.6 / -20.9 | -20.7 / -21.0 |
 | Jump scare (sting) | M >= +6 LU over any gameplay row | -11.6 / -4.7 / -10.0, peak -1.6 dBFS (safety clipper) | alone -10.5 / -5.6 / -13.1, peak -5.0 dBFS; at 1 m -12.6 / -5.4 / -11.3 | -7.3 |
 
