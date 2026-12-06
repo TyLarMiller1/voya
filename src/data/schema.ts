@@ -211,6 +211,18 @@ export interface TuningShotDef {
   pos: Vec3Tuple;
   lookAt: Vec3Tuple;
   fov: number;
+  /** The shot's own light (a face key or fill for a close-up): on with the shot, eased with its move, off when a shot without one takes over. */
+  light?: TuningShotLightDef;
+}
+
+/** A bench shot's light: a point light (world frame, metres; decay 1.6 like the scenes' other point lights). */
+export interface TuningShotLightDef {
+  pos: Vec3Tuple;
+  /** CSS colour, e.g. "#ffbf80". */
+  color: string;
+  intensity: number;
+  /** Reach in metres (the light is gone past it). */
+  distance: number;
 }
 
 /**
@@ -218,9 +230,10 @@ export interface TuningShotDef {
  *  - "start": the player sits down at the bench (the scene starts the bench);
  *  - "line" / "lineEnd": a dialogue line (`line`) starts / ends;
  *  - "burst" / "burstEnd": the scripted interruption hits / is over;
- *  - "lock": the last layer locks.
+ *  - "lock": the last layer locks;
+ *  - "text": the text message after the repair is on screen.
  */
-export type TuningCueOn = 'start' | 'line' | 'lineEnd' | 'burst' | 'burstEnd' | 'lock';
+export type TuningCueOn = 'start' | 'line' | 'lineEnd' | 'burst' | 'burstEnd' | 'lock' | 'text';
 
 /** One cue of the bench direction: after `delay` s, ease the camera to `shot` over `move` s (0 = a cut), drive the dial, emit an event. */
 export interface TuningCueDef {

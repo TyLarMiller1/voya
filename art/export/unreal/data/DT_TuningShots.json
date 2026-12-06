@@ -21,7 +21,15 @@
       },
       "FovH": 59.0168,
       "FovV": 46
-    }
+    },
+    "LightLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "LightColor": "",
+    "LightIntensity": 0,
+    "LightRadius": 0
   },
   {
     "Name": "1_2_adeyemi_tune",
@@ -45,7 +53,15 @@
       },
       "FovH": 51.774,
       "FovV": 40
-    }
+    },
+    "LightLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "LightColor": "",
+    "LightIntensity": 0,
+    "LightRadius": 0
   },
   {
     "Name": "1_2_adeyemi_tunePush",
@@ -69,7 +85,15 @@
       },
       "FovH": 46.8471,
       "FovV": 36
-    }
+    },
+    "LightLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "LightColor": "",
+    "LightIntensity": 0,
+    "LightRadius": 0
   },
   {
     "Name": "1_2_adeyemi_okoye",
@@ -82,18 +106,26 @@
         "Z": 142
       },
       "Rotation": {
-        "Pitch": 2.4154,
+        "Pitch": -1.8121,
         "Yaw": 152.354,
         "Roll": 0
       },
       "LookAt": {
         "X": 42,
         "Y": -42,
-        "Z": 150
+        "Z": 136
       },
       "FovH": 44.3556,
       "FovV": 34
-    }
+    },
+    "LightLocation": {
+      "X": 145,
+      "Y": -147,
+      "Z": 122
+    },
+    "LightColor": "#ffc28a",
+    "LightIntensity": 4,
+    "LightRadius": 320
   },
   {
     "Name": "1_2_adeyemi_okoyePush",
@@ -106,18 +138,26 @@
         "Z": 143
       },
       "Rotation": {
-        "Pitch": 3.0472,
+        "Pitch": -1.0166,
         "Yaw": 152.5256,
         "Roll": 0
       },
       "LookAt": {
         "X": 42,
         "Y": -42,
-        "Z": 152
+        "Z": 140
       },
       "FovH": 38.0508,
       "FovV": 29
-    }
+    },
+    "LightLocation": {
+      "X": 145,
+      "Y": -147,
+      "Z": 122
+    },
+    "LightColor": "#ffc28a",
+    "LightIntensity": 4,
+    "LightRadius": 320
   },
   {
     "Name": "1_2_adeyemi_suit",
@@ -141,6 +181,46 @@
       },
       "FovH": 56.6228,
       "FovV": 44
-    }
+    },
+    "LightLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "LightColor": "",
+    "LightIntensity": 0,
+    "LightRadius": 0
+  },
+  {
+    "Name": "1_2_adeyemi_text",
+    "Puzzle": "1_2_adeyemi",
+    "Shot": "text",
+    "Camera": {
+      "Location": {
+        "X": 168,
+        "Y": -148,
+        "Z": 149
+      },
+      "Rotation": {
+        "Pitch": -17.2532,
+        "Yaw": -0.8681,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 300,
+        "Y": -150,
+        "Z": 108
+      },
+      "FovH": 57.8224,
+      "FovV": 45
+    },
+    "LightLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "LightColor": "",
+    "LightIntensity": 0,
+    "LightRadius": 0
   }
 ]

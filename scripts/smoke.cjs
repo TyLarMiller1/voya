@@ -1561,7 +1561,7 @@ async function peterHome(browser) {
   const budget = await page.evaluate(() => ({ ...window.__game.renderer.sceneInfo }));
   check('1_4 opening skips into play, within budget (<150 draw calls, <50k triangles)', played && budget.drawCalls < 150 && budget.triangles < 50000, JSON.stringify(budget));
   // June's prompt from in front of her, then E: her first line plays
-  await look(page, -1.55, 0, 1.75, 0, -30);
+  await aim(page, [-1.05, 0, 0.4], [-2.15, 0.85, -0.3]);
   const focus = await until(page, () => window.__game.interaction.target?.id === '1_4_june');
   await page.keyboard.down('KeyE');
   await frames(page, 3);
@@ -1668,6 +1668,60 @@ async function peterHomeActing(browser) {
   });
   check('1_4: on the back step Peter and Leah play A_Peter_SitStep / A_Leah_SitStep, both in suits, Peter on his mark (x 0.68)', sit.peter === 'A_Peter_SitStep' && sit.leah === 'A_Leah_SitStep' && sit.peterSuit && sit.peterScreen && sit.leahSuit && sit.x === 0.68, JSON.stringify(sit));
   check('no console errors (1_4 acting)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.4 staging and close-up light (Phase 3 fix r2): the family turns to Leah as she comes up
+ * (Peter, turn 1, ends facing her), the kitchen lino is not wood, and on the back step Peter's
+ * look bones are reset before the mixer every frame (no unkeyed-bone fold: his head stays up),
+ * with the camera-riding face fill lit in the over-the-shoulder shots.
+ */
+async function peterHomeStaging(browser) {
+  const page = await newPage(browser, 'peter-home-staging');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const bearing = (at) => page.evaluate((at) => {
+    const g = window.__game;
+    const p = g.scenes.current.people.get('peter').obj;
+    const e = at ?? [g.player.position.x, g.player.position.z];
+    const a = p.rotation.y - Math.atan2(e[0] - p.position.x, e[1] - p.position.z);
+    return +Math.abs(Math.atan2(Math.sin(a), Math.cos(a))).toFixed(2);
+  }, at);
+  const away = await bearing([2.62, 2.5]);
+  await aim(page, [2.62, 0, 2.5], [2.2, 1.45, 1.25]);
+  await frames(page, 150);
+  const toward = await bearing(null);
+  check('1_4: Peter turns from Dana to face Leah as she comes up (body yaw off her bearing: before > 1.5 rad, after < 0.35 rad)', away > 1.5 && toward < 0.35, JSON.stringify({ away, toward }));
+  const floors = await page.evaluate(() => {
+    const c = window.__game.scenes.current.collision;
+    const at = (x, z) => c.groundAt(x, z, 0.1, 0.4)?.surface ?? null;
+    return { lino: [at(1.0, -2.0), at(2.0, -1.5), at(3.2, -2.6)], boards: at(1.0, 2.2) };
+  });
+  check('1_4: the kitchen lino reads concrete underfoot, the living-room boards stay wood', floors.lino.every((s) => s === 'concrete') && floors.boards === 'wood', JSON.stringify(floors));
+  await page.evaluate(() => {
+    const g = window.__game;
+    for (const k of ['1_4_june_hi', '1_4_milo_hi', '1_4_dana_hi', '1_4_peter_hi', '1_4_plates_set', '1_4_squash_set']) g.flags.set(k, true);
+    g.flags.set('1_4_game', 5);
+    g.events.emit('custom', { event: '1_4.back_step' });
+  });
+  await until(page, () => window.__game.cutscenes.playing === '1_4_back_step');
+  const heads = [];
+  for (let i = 0; i < 4; i++) {
+    await frames(page, 60);
+    heads.push(await page.evaluate(() => {
+      const sc = window.__game.scenes.current;
+      const p = sc.people.get('peter').obj;
+      let h = null;
+      p.traverse((o) => { if (o.name === 'head' && !h) h = o; });
+      const v = h.getWorldPosition(h.position.clone());
+      return { head: +(v.y - p.position.y).toFixed(2), fill: +sc.lights.lamp.intensity.toFixed(2) };
+    }));
+  }
+  check("1_4 back step: Peter's head stays up across 240 frames (look bones reset before the mixer) and the camera fill is lit", heads.every((h) => h.head > 0.6) && heads.some((h) => h.fill > 0), JSON.stringify(heads));
+  check('no console errors (1_4 staging)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -2091,6 +2145,10 @@ async function okoyeBench(browser) {
   const capped = await until(page, () => { const t = window.__game.scenes.current.tuning.state; return t.held >= t.holdCap - 1e-6 && !t.done && window.__game.dialogue.currentOn('main') === '1_2_work'; }, null, WAIT);
   const cut = await until(page, () => { const g = window.__game; const sc = g.scenes.current; return g.dialogue.currentLine === '1_2_080_okoye' && sc.tuning.state.frozen && Math.abs(g.activeCamera.fov - 34) < 6; }, null, WAIT * 2);
   const radioOff = await page.evaluate(() => window.__game.scenes.current.radioH === null);
+  // ART r2 #4: Okoye's close-up has its motivated key (the bench lamp's throw, lent by ShotMover)
+  await frames(page, 30);
+  const key = await page.evaluate(() => { const l = window.__game.scenes.current.streetLamp; return { pos: l.position.toArray().map((v) => +v.toFixed(2)), i: +l.intensity.toFixed(2) }; });
+  check("1.2 bench: Okoye's close-up is keyed (the shot light near the bench lamp, lit)", key.i > 1 && Math.hypot(key.pos[0] + 1.47, key.pos[1] - 1.22, key.pos[2] + 1.45) < 0.05, JSON.stringify(key));
   const talkOver = await until(page, () => window.__game.dialogue.currentOn('main') === null, null, WAIT);
   const noBurstYet = await page.evaluate(() => !window.__game.scenes.current.scared || window.__game.dialogue.currentOn('main') === null);
   check(
@@ -2256,8 +2314,12 @@ async function okoyeShop(browser) {
   }
   const locked = await until(page, () => window.__game.scenes.current?.tuning?.state.done === true, null, 2000);
   const text = await until(page, () => window.__game.hud.message === "lunch tin's empty, morale low, send help." && !!document.querySelector('.ph.message .ph-msg:not([hidden])'));
+  const tText = await page.evaluate(() => window.__game.scenes.current.t);
   await shot(page, 'shop-1_2-text.png');
   const dusk = await until(page, () => window.__game.state === 'cutscene' && window.__game.cutscenes.playing === '1_2_dusk');
+  const textToDusk = +((await page.evaluate(() => window.__game.scenes.current.t)) - tText).toFixed(2);
+  // FEEL r2 #3: the next beat starts soon after the text is read (it was ~7 s of dead air)
+  check('1.2: from Peter\'s text to the dusk cutscene in under 4.5 s of game time', textToDusk < 4.5, JSON.stringify({ textToDusk }));
   const ended = await until(page, () => window.__game.state !== 'cutscene' && window.__game.flags.get('1_2_done') === true, null, WAIT * 2);
   check(
     "1.2 Okoye's Repair plays through: the greet slides the suit across, Take, Repair frames the bench (tuning:1_2), A/D solve the tuning with the suit's burst on the way, Peter's text on the panel, the dusk cutscene",
@@ -2825,7 +2887,7 @@ async function characterKits(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, cutscene };
+    const CHECKS = { characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, prologueP1, prologueP2, prologueFixes, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -2851,6 +2913,7 @@ async function characterKits(browser) {
       await cutscene(browser);
       await peterHome(browser);
       await peterHomeActing(browser);
+      await peterHomeStaging(browser);
       await endCard(browser);
       await engineFixes(browser);
       await stayBright(browser);

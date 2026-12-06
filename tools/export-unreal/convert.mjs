@@ -222,7 +222,12 @@ export function tuningTables(tuning) {
   const cues = [];
   for (const [id, p] of Object.entries(tuning?.puzzles ?? {})) {
     for (const [name, s] of Object.entries(p.bench?.shots ?? {})) {
-      shots.push({ Name: `${id}_${name}`, Puzzle: id, Shot: name, Camera: cameraKey(s) });
+      // a shot's own light (a face key for a close-up): UE location (cm), colour, intensity, attenuation radius (cm); none = intensity 0
+      const L = s.light;
+      shots.push({
+        Name: `${id}_${name}`, Puzzle: id, Shot: name, Camera: cameraKey(s),
+        LightLocation: L ? toUELocation(L.pos) : ZERO, LightColor: L ? L.color : '', LightIntensity: L ? L.intensity : 0, LightRadius: L ? toCm(L.distance) : 0,
+      });
     }
     (p.bench?.cues ?? []).forEach((c, i) => {
       cues.push({
