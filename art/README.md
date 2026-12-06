@@ -105,6 +105,19 @@ Every person but the suited figure and Leah is built on **one kit, `lib/peopleki
   Leah: frightened through the night, numb in P.2's `HuddleLook`; the mother: grief in
   `Kneel` / `KneelOffer`. Unreal: the same bone tracks in each AnimSequence (or curves to a
   pose asset if the final faces get morph targets).
+- **Expression swaps (PS1 texture faces):** `pk.save_expressions(Q, NAME, path)` (after
+  `Q.save`) repaints the face of the atlas for `sad`, `smile` and `fear`
+  (`pk.FACE_EXPRESSIONS`: brows inner/outer and knit, worry lines, lid opening/droop/rims,
+  mouth curve/width/part, cheeks, chin), from the same rng state as the neutral paint, so
+  only those strokes differ. Written to `art/textures/T_<Name>_<Expr>_D.png` (512 source in
+  `hires/`) and copied byte for byte to `public/assets/textures/faces/` (not `models/`: no
+  GLB references them); `assets.json` ids `tex.face.<key>.<expr>`. Leah, Peter, Okoye,
+  OkoyeYoung, Dana and the mother have them. Runtime: `src/scenes/shared/faceExpressions.ts`
+  (`FaceExpressions.for(model, ctx.assets).set('sad')`, `FACE_LIDS` for the eyelid cue);
+  Unreal: a FaceTexture parameter on `MI_<Name>` keyed per beat. `tests/faceExpressions.test.ts`
+  checks every variant ships and equals its source.
+- **Necks:** Leah's (`build_leah.py` ROWS 1.38-1.487) and Peter's (`rx` below the jaw) taper
+  from the shoulders to under the jaw instead of a straight column.
 - **Hands never pass through a screen:** `finish` (and `build_leah.py`) run
   `charkit.assert_hands_clear` on every take (8 frames each): no hand vertex inside the
   posed glass rectangle (+15 mm) from 0.22 m behind it to 0.12 m in front; the build fails
@@ -183,7 +196,7 @@ without touching the silhouette first:
 <blender python> art/build_parents.py -- father    # SK_Father       A_Father_Idle, A_Father_Brace, A_Father_Strap
 <blender python> art/build_parents.py -- mother    # SK_Mother       A_Mother_Idle, A_Mother_HoldTV, A_Mother_Kneel, A_Mother_KneelOffer
 <blender python> art/build_leah_young.py           # SK_LeahYoung    A_LeahYoung_Idle, A_LeahYoung_HoldTV, A_LeahYoung_Huddle, A_LeahYoung_HuddleLook
-<blender python> art/build_fp_arms.py -- rig=adult  # SK_LeahArms     A_LeahArms_Idle, _TurnLock, _PullChain, _TouchFrame, _TakeSuit, _PhoneRead, _TakeScreen (sockets SOCKET_Suit, SOCKET_Screen)
+<blender python> art/build_fp_arms.py -- rig=adult  # SK_LeahArms     A_LeahArms_Idle, _TurnLock, _PullChain, _TouchFrame, _TakeSuit, _PhoneRead, _TakeScreen, _GripPhone, _GripSuit, _GripCarry (sockets SOCKET_Suit, SOCKET_Screen)
 <blender python> art/build_fp_arms.py -- rig=young  # SK_LeahYoungArms A_LeahYoungArms_Idle, A_LeahYoungArms_HoldTV (socket SOCKET_Hold)
 <blender python> art/build_peter.py                # SK_Peter        A_Peter_Idle, A_Peter_SitStep, A_Peter_Talk, A_Peter_Talk2
 <blender python> art/build_dana.py                 # SK_Dana         A_Dana_Idle, A_Dana_Stir, A_Dana_Talk, A_Dana_StirTalk
@@ -204,7 +217,7 @@ chest unit at the centre the script prints (`HUNG_SUIT_CHEST` there: keep them i
 The first-person sleeves are 12-sided rings (`SLEEVE_SIDES`), the forearm in soft folds
 (`FOLDS_ADULT` / `FOLDS_YOUNG`: position, ring scale, amplitude, the fuller side's angle), the coat cuff a rolled
 lip; `paint_folds` paints the crests, troughs, elbow crease and worn elbow along the sleeve's
-V (`sleeve_v`). Each arms model stays under 1,000 triangles (adult 984, young 920).
+V (`sleeve_v`). Each arms model stays under 1,400 triangles (adult 1,340, young 1,276; raised from 1,000 in round 9 for hands of segmented fingers with knuckles, a thumb rooted in the palm and painted nails, about 390 triangles a hand).
 
 ### Citizens (`SK_Citizen_A/B/C`)
 

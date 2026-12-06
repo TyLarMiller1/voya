@@ -346,7 +346,10 @@ def paint(path):
     pk.paint_ears_lids(Q, '#94664f' if not FATHER else '#86644f', '#806052', '#21140e')
     Q.fill(tuple(2 * v for v in pk.R_HAIRCAP), hair)
     Q.posterize(64)
-    return Q.save(path, f'T_{NAME}_D')
+    img = Q.save(path, f'T_{NAME}_D')
+    if NAME == 'Mother':
+        pk.save_expressions(Q, NAME, path)   # T_Mother_{Sad,Smile,Fear}_D (faceExpressions.ts)
+    return img
 
 
 # ---------------------------------------------------------------------------

@@ -463,7 +463,18 @@
         "screamOcclusion": { "value": 0.45, "unit": "ratio", "note": "the scream through the wall (0..1 occlusion): M -8.6 LUFS, ~4 LU over the dialogue" },
         "ledBlinkLow": { "value": 1.2, "unit": "hz", "note": "the battery lamp blinks amber when low" },
         "ledBlinkEmpty": { "value": 2.2, "unit": "hz", "note": "and red near empty" },
-        "moveHintAfter": { "value": 30, "unit": "s", "note": "the WASD MOVE / MOUSE LOOK hint waits for the opening's family talk to end (~27 s), or at the latest this long into the opening (a safety: the talk ends first), and never shows once she has moved and looked (FEEL r8 #7)" },
+        "moveHintDelay": { "value": 1.0, "unit": "s", "note": "the WASD MOVE / MOUSE LOOK hint comes this long after the move is first hers, in the calm of the family's first lines (never over the dread or the run to the closet)" },
+        "moveHintMoved": { "value": 1.0, "unit": "m", "note": "the move hint goes once she has walked this far (and looked round)" },
+        "moveHintLooked": { "value": 20, "unit": "deg", "note": "and once the player has turned the look this much" },
+        "moveHintStuck": { "value": 10, "unit": "s", "note": "after \"Closet. Now.\": the move hint comes back if she has not walked moveHintMoved in this long (a player who does not know how to move; standing costs no battery)" },
+        "crouchHintZ": { "value": -6.7, "unit": "m", "note": "the crouch hint shows first once she is this far into her room (world z), standing" },
+        "railZ": { "value": -7.75, "unit": "m", "note": "her rail across the closet's mouth (SM_Flat_ClosetInside: world z), her clothes hanging from it to a hem at ~1 m: standing she stops against them" },
+        "railStuck": { "value": 0.35, "unit": "m", "note": "within this of where the clothes stop her, standing, she is pressed against them" },
+        "railStuckFor": { "value": 0.6, "unit": "s", "note": "pressed against them standing this long, the crouch hint comes back (every time)" },
+        "railTvMin": { "value": 0.1, "unit": "m", "note": "close to the clothes her set's light comes back to as near as this ahead of her eye, so it falls on them, never behind them" },
+        "crtUp": { "value": 2.2, "unit": "ratio", "note": "the examine p1_crt: turned up, the living room CRT's hiss x this (its picture and light a little brighter)" },
+        "crtUpGlide": { "value": 0.5, "unit": "s", "note": "the CRT's hiss swells over this" },
+        "barricadeShake": { "value": 0.5, "unit": "s", "note": "the examine p1_barricade: the upturned chair on top judders this long" },
         "handoverPull": { "value": 2.4, "unit": "s", "note": "on 'Leah, baby' her eyes are drawn to her mother's face (the soft look-at with no idle wait) for this long, from any heading; a look of the player's takes it back (ART r8 #6)" },
         "crackPullRate": { "value": 0.9, "unit": "hz", "note": "the hold: while the figure crosses, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it (FEEL r8 #6)" },
         "crackPullPitch": { "value": 2, "unit": "deg", "note": "the pitch that pull rests at (a hair up: the father's screen and the hall behind him mid-frame)" },
@@ -505,6 +516,10 @@
             }
           ]
         }
+      ],
+      "interactables": [
+        { "id": "p1_crt", "pos": [-2.53, 0.76, 1.6], "radius": 0.26, "prompt": "Turn it up", "sound": "sfx.p1.crt_knob", "if": { "all": [{ "not": { "flag": "p1_closet_now" } }, { "not": { "flag": "p1_crt_up" } }] }, "actions": [{ "do": "flag", "key": "p1_crt_up", "value": true }, { "do": "emit", "event": "p1.crt_up" }] },
+        { "id": "p1_barricade", "pos": [1.25, 1.05, 1.82], "radius": 0.3, "prompt": "Push", "sound": "sfx.p1.barricade", "if": { "all": [{ "not": { "flag": "p1_closet_now" } }, { "not": { "flag": "p1_barricade_pushed" } }] }, "actions": [{ "do": "flag", "key": "p1_barricade_pushed", "value": true }, { "do": "emit", "event": "p1.barricade" }] }
       ],
       "marks": {
         "father": {
@@ -1578,6 +1593,7 @@
           "note": "the back step: the standard lamp as the faces' fill, riding with the cutscene camera (offset: camera right, up, forward); off outside its shots"
         },
         {"id": "step_leah_key", "type": "point", "color": "#ffb878", "intensity": 2.8, "pos": [0.42, 1.16, -3.5], "range": 1.35, "variant": "step", "note": "the back step: Leah's close-up key (ART r6 #1): the standard lamp stops riding the camera and stands at her right, up, in line with the doorway behind her: the doorway's warm spill at three-quarters, the yard's cool fill on the far cheek (cutscene event 1_4.key)"},
+        {"id": "step_peter_key", "type": "point", "color": "#ffb47a", "intensity": 2.4, "pos": [0.49, 1.15, -4.23], "range": 1.4, "variant": "step", "note": "the back step: Peter's single (his shadow-side cheek and jaw went dark): the standard lamp stops riding the camera and stands between the lens and his yard-side cheek, a little above: a warm face fill (the doorway's spill bounced off the open leaf), so the far side of his face models instead of falling to black (cutscene event 1_4.key)"},
         {"id": "badge_key", "type": "point", "color": "#ffb46e", "intensity": 3.2, "pos": [2.62, 1.52, -1.02], "range": 1.5, "variant": "insert", "note": "the badge insert (ART r7 #3): the standard lamp stands in for the kitchen shade's warm spill over Leah's shoulder onto the fridge door, raking from above left so the laminate and the magnets model (cutscene event 1_4.insert_key)"}
       ],
       "environment": {
@@ -1782,11 +1798,8 @@
         },
         {
           "id": "1_4_star_a",
-          "pos": [
-            -2.62,
-            0.33,
-            -2.53
-          ],
+          "at": "star_1",
+          "offset": [0.012, 0.05, 0],
           "radius": 0.12,
           "prompt": "Found it",
           "if": {
@@ -1802,11 +1815,8 @@
         },
         {
           "id": "1_4_star_b",
-          "pos": [
-            3.75,
-            0.62,
-            1.7
-          ],
+          "at": "star_2",
+          "offset": [-0.012, 0.05, 0],
           "radius": 0.12,
           "prompt": "Found it",
           "if": {
@@ -2162,18 +2172,18 @@
         },
         "star_1": {
           "pos": [
-            -2.62,
-            0.285,
-            -2.535
+            -2.09,
+            0.75,
+            -2.7
           ],
-          "yaw": 0,
+          "yaw": 90,
           "model": "model.peterhome.star"
         },
         "star_2": {
           "pos": [
-            3.76,
-            0.575,
-            1.7
+            3.8375,
+            0.9,
+            1.2
           ],
           "yaw": -90,
           "model": "model.peterhome.star"
@@ -2296,6 +2306,9 @@
         "seekRadius": {"value": 5.5, "unit": "m", "note": "June's screens and hiss rise inside this distance from the star"},
         "lookPullFor": {"value": 1.1, "unit": "s", "note": "the reveal: how long the view is drawn to June at the window once she is in the cone"},
         "lookPullRate": {"value": 2.2, "unit": "ratio", "note": "the reveal: share of the framing error eased per second (an attention pull, never a lock)"},
+        "countHintAgain": {"value": 8, "unit": "s", "note": "a count round stuck this long (Leah not turned away from June) brings the count hint back (then after twice as long, ...)"},
+        "seekHintAgain": {"value": 22, "unit": "s", "note": "seeking this long without getting warm brings the seek hint back"},
+        "countVoice": {"value": 0.7, "unit": "ratio", "note": "Leah counting under her breath: the murmur's level per counted number (the dialogue murmur is 2.8)"},
         "engageJune": {"value": 2.5, "unit": "m", "note": "June turns to Leah within this of her eyes"},
         "engageMilo": {"value": 2.4, "unit": "m", "note": "Milo turns to Leah within this"},
         "engageDana": {"value": 2.6, "unit": "m", "note": "Dana turns (a third of the way, the pan needs her) within this"},

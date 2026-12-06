@@ -57,6 +57,8 @@ sfx.p1.warp,,SW_Sfx_P1_Warp,S_Sfx_P1_Warp,sfx,SC_SFX,True,False,0,0,sfx.p1.warp,
 sfx.p1.creak,,SW_Sfx_P1_Creak,S_Sfx_P1_Creak,sfx,SC_SFX,False,True,0.07,1.5,sfx.p1.creak,synth,creakBoard,,-19.8,-27.4,-8.7
 sfx.p1.door,,SW_Sfx_P1_Door,S_Sfx_P1_Door,sfx,SC_SFX,False,True,0.04,1,,synth,doorCloset,,-34.8,-43.6,-15.4
 sfx.p1.handover,,SW_Sfx_P1_Handover,S_Sfx_P1_Handover,sfx,SC_SFX,False,True,0.05,1,,synth,handover,,-28.9,-37.7,-10
+sfx.p1.crt_knob,,SW_Sfx_P1_Crt_Knob,S_Sfx_P1_Crt_Knob,sfx,SC_SFX,False,True,0.05,1,sfx.p1.crt_knob,synth,dialDetent,,0,0,0
+sfx.p1.barricade,,SW_Sfx_P1_Barricade,S_Sfx_P1_Barricade,sfx,SC_SFX,False,True,0.06,1,sfx.p1.barricade,synth,creakBoard,,0,0,0
 sfx.p2.steps,,SW_Sfx_P2_Steps,S_Sfx_P2_Steps,sfx,SC_SFX,False,True,0.06,1.5,sfx.p2.steps,synth,stepWood,,-37.1,-45.9,-19.3
 sfx.p2.door,,SW_Sfx_P2_Door,S_Sfx_P2_Door,sfx,SC_SFX,False,True,0.04,1,sfx.p2.door,synth,closetOpen,,-24.1,-32.6,-12.6
 amb.p2.birds,,SW_Amb_P2_Birds,S_Amb_P2_Birds,sfx,SC_SFX,True,False,0,0,amb.p2.birds,synth,birdsMorning,,-9.5,-15,-4.7
@@ -78,6 +80,7 @@ sfx.1_4.squash,,SW_Sfx_1_4_Squash,S_Sfx_1_4_Squash,sfx,SC_SFX,False,True,0.04,1.
 sfx.1_4.fridge,,SW_Sfx_1_4_Fridge,S_Sfx_1_4_Fridge,sfx,SC_SFX,False,True,0.04,1,sfx.1_4.fridge,synth,fridgeOpen,,-36.6,-45.3,-22.2
 sfx.1_4.door,,SW_Sfx_1_4_Door,S_Sfx_1_4_Door,sfx,SC_SFX,False,True,0.04,1,sfx.1_4.door,synth,doorBack,,-30.6,-39.2,-13.3
 sfx.1_4.front_door,,SW_Sfx_1_4_Front_Door,S_Sfx_1_4_Front_Door,sfx,SC_SFX,False,True,0.04,1,sfx.1_4.front_door,synth,doorFront,,-36.1,-44.9,-18.1
+sfx.1_4.count,,SW_Sfx_1_4_Count,S_Sfx_1_4_Count,voice,SC_Voice,True,False,0,0,sfx.1_4.count,synth,murmur,,0,0,0
 amb.apt.room,,SW_Amb_Apt_Room,S_Amb_Apt_Room,sfx,SC_SFX,True,False,0,0,,synth,roomApt,,-23.1,-23.7,-12.8
 amb.apt.city,,SW_Amb_Apt_City,S_Amb_Apt_City,sfx,SC_SFX,True,False,0,0,amb.apt.city,synth,cityApt,,-17.9,-19.9,-7.9
 sfx.apt.fridge,,SW_Sfx_Apt_Fridge,S_Sfx_Apt_Fridge,sfx,SC_SFX,True,False,0,0,sfx.apt.fridge,synth,fridgeApt,,-14,-14.7,-4.2

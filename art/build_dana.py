@@ -325,7 +325,9 @@ def paint(path):
     pk.paint_strands(Q, R_HAIR_LOCK, '#2a2220', period=7)
     pk.paint_ears_lids(Q, ear='#5a3c2e', lid='#5a3e30', lash='#140e0c')
     Q.posterize(64)
-    return Q.save(path, f'T_{NAME}_D')
+    img = Q.save(path, f'T_{NAME}_D')
+    pk.save_expressions(Q, NAME, path)   # T_<Name>_{Sad,Smile,Fear}_D (faceExpressions.ts)
+    return img
 
 
 def main():

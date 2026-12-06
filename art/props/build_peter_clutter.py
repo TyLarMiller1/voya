@@ -482,12 +482,25 @@ def flat(m, c, w, h, r, yaw=0.0, tilt=0.0, lift=0.0):
 
 
 def frame(m, c, w, h, d, fr, ph, yaw=0.0, stand=False, tilt=0.0):
-    """A picture frame centred at c, the photo a few mm proud of its moulding; stand: a strut behind."""
+    """A picture frame centred at c; stand: a strut behind. The front is a moulding ring round the
+    photo, both in one plane (no print laid over the frame's face: layered faces a few mm apart
+    shimmer under the vertex snap, tests/peterHomeCoplanar.test.ts)."""
     a = math.radians(yaw)
     n = Vector((math.sin(a), 0, math.cos(a)))
-    box(m, c, (w, h, d), faces(fr, fr), rot=yaw)
+    ex = Vector((math.cos(a), 0, -math.sin(a)))
+    ey = Vector((0, 1, 0))
+    box(m, c, (w, h, d), faces(fr, fr), rot=yaw, skip=('-y',))
     m_ = 0.18 * min(w, h)
-    flat(m, (Vector(c) + n * (d / 2 + 0.002)), w - m_, h - m_, ph, yaw, tilt)
+    o = Vector(c) + n * (d / 2)
+    flat(m, o, w - m_, h - m_, ph, yaw, tilt)
+    ca, sa = math.cos(tilt), math.sin(tilt)
+    du, dv = ex * ca + ey * sa, ey * ca - ex * sa
+    pw, phh = (w - m_) / 2, (h - m_) / 2
+    outer = [o - ex * w / 2 - ey * h / 2, o + ex * w / 2 - ey * h / 2, o + ex * w / 2 + ey * h / 2, o - ex * w / 2 + ey * h / 2]
+    inner = [o - du * pw - dv * phh, o + du * pw - dv * phh, o + du * pw + dv * phh, o - du * pw + dv * phh]
+    for i in range(4):
+        j = (i + 1) % 4
+        m.quad([TR(*outer[i]), TR(*outer[j]), TR(*inner[j]), TR(*inner[i])], fr)
     if stand:
         back = Vector(c) - n * (d / 2)
         cyl(m, tuple(back + Vector((0, h * 0.2, 0))), tuple(back - n * (h * 0.35) + Vector((0, -h / 2, 0))), 0.004, 3, fr)
@@ -526,10 +539,21 @@ def sideboard():
     for x in (-W / 2 + 0.06, W / 2 - 0.06):
         for z in (0.06, D - 0.06):
             cyl(m, (x, 0, z), (x, 0.06, z), 0.022, 5, S_DARK, r1=0.016)
-    boxb(m, (0, H, D / 2 + 0.005), (W + 0.02, 0.025, D + 0.02), S_VENEER, by_size=True)
+    boxb(m, (0, H, D / 2 + 0.005), (W + 0.02, 0.025, D + 0.02), S_VENEER, by_size=True, skip=('+z',))
     t = H + 0.025
-    flat_top = lambda x, z, w, d, r, rot=0.0: box(m, (x, t + 0.002, z), (w, 0.003, d), faces(r, r, top=r), rot=rot)  # noqa: E731
-    flat_top(0.0, D / 2 + 0.02, 1.0, 0.3, S_DOILY)
+    # the top's face: the doily in its plane and the veneer round it in four strips (a doily laid
+    # 2-3 mm over the top shimmered under the vertex snap)
+    tx0, tx1, tz0, tz1 = -(W + 0.02) / 2, (W + 0.02) / 2, D / 2 + 0.005 - (D + 0.02) / 2, D / 2 + 0.005 + (D + 0.02) / 2
+    dx0, dx1, dz0, dz1 = -0.5, 0.5, D / 2 + 0.02 - 0.15, D / 2 + 0.02 + 0.15
+
+    def top_quad(x0, x1, z0, z1, r, crop=True):
+        uv = [((x - tx0) / (tx1 - tx0), (tz1 - zz) / (tz1 - tz0)) for (x, zz) in ((x0, z1), (x1, z1), (x1, z0), (x0, z0))] if crop else None
+        m.quad([TR(x0, t, z1), TR(x1, t, z1), TR(x1, t, z0), TR(x0, t, z0)], r, uv)
+    top_quad(dx0, dx1, dz0, dz1, S_DOILY, crop=False)
+    top_quad(tx0, tx1, dz1, tz1, S_VENEER)
+    top_quad(tx0, tx1, tz0, dz0, S_VENEER)
+    top_quad(tx0, dx0, dz0, dz1, S_VENEER)
+    top_quad(dx1, tx1, dz0, dz1, S_VENEER)
     # the photos stood along the back, a big one leaned
     frame(m, (-0.42, t + 0.13, 0.1), 0.2, 0.25, 0.02, S_FR_GILT, sub(S_PHOTOS, 0, 32), yaw=8, stand=True)
     frame(m, (-0.17, t + 0.1, 0.13), 0.2, 0.17, 0.018, S_FR_WOOD, sub(S_PHOTOS, 1, 32), yaw=-6, stand=True)
@@ -605,7 +629,7 @@ def chair_laundry():
     # the basket: a wicker tub, a heap of washing in it, a sock over the rim
     bx, bz = 0.5, 0.05
     cyl(m, (bx, 0.0, bz), (bx, 0.3, bz), 0.2, 10, S_BASKET, r1=0.23, caps=False)
-    cyl(m, (bx, 0.0, bz), (bx, 0.005, bz), 0.2, 10, S_BASKET)
+    cyl(m, (bx, 0.0, bz), (bx, 0.03, bz), 0.2, 10, S_BASKET)
     for k, (r, dx, dz, hh) in enumerate(((S_TEE_B, -0.05, 0.03, 0.31), (S_TOWEL, 0.06, -0.04, 0.33), (S_JUMPER, 0.0, 0.07, 0.32))):
         m.cyl(TR(bx + dx, 0.2, bz + dz), TR(bx + dx, hh, bz + dz), 0.13 - 0.02 * k, 7, r, r1=0.04)
     m.tube([TR(bx + 0.2, 0.31, bz), TR(bx + 0.25, 0.28, bz + 0.02), TR(bx + 0.24, 0.16, bz + 0.03)], 0.018, 4, S_TEE_A, caps=False)
@@ -723,7 +747,7 @@ def rug_toys():
     cyl(m, (tx, 0.155, tz + 0.06), (tx, 0.17, tz + 0.06), 0.06, 6, (S_TEDFACE[0] + 6, S_TEDFACE[1], S_TEDFACE[2] - 6, S_TEDFACE[1] + 6))
     # the ball, picture books (one open, face down), the train
     cyl(m, (-0.2, 0.0, -0.8), (-0.2, 0.15, -0.8), 0.075, 8, S_BALL, r1=0.075)
-    cyl(m, (-0.2, 0.0, -0.8), (-0.2, 0.15, -0.8), 0.06, 8, S_BALL)
+    cyl(m, (-0.2, 0.015, -0.8), (-0.2, 0.165, -0.8), 0.06, 8, S_BALL)
     for k, (x, z, yaw) in enumerate(((-0.36, 0.38, 15), (-0.33, 0.36, -10), (-0.55, -0.82, 40))):
         boxb(m, (x, 0.012 * k if k < 2 else 0, z), (0.2, 0.012, 0.24), faces((S_BOOKS[0] + k * 16, S_BOOKS[1], S_BOOKS[0] + k * 16 + 1, S_BOOKS[1] + 32), S_SPARE, top=(S_BOOKS[0] + k * 16, S_BOOKS[1], S_BOOKS[0] + k * 16 + 16, S_BOOKS[3])), rot=yaw)
     for k in range(3):
@@ -784,7 +808,7 @@ def yard_clutter():
     for k, (x, z, rad, hgt, kind) in enumerate(((-3.75, -4.6, 0.16, 0.26, 'bloom'), (-3.72, -5.1, 0.12, 0.2, 'leaf'), (-3.76, -5.5, 0.19, 0.3, 'bloom'),
                                                  (-3.7, -5.95, 0.1, 0.16, 'dead'), (-3.45, -4.9, 0.09, 0.14, 'leaf'), (-3.5, -6.3, 0.13, 0.2, 'none'))):
         cyl(m, (x, YL, z), (x, YL + hgt, z), rad * 0.75, 8, S_TERRA, r1=rad)
-        cyl(m, (x, YL + hgt - 0.02, z), (x, YL + hgt, z), rad * 1.05, 8, S_TERRA)
+        cyl(m, (x, YL + hgt - 0.02, z), (x, YL + hgt + 0.008, z), rad * 1.05, 8, S_TERRA)
         cyl(m, (x, YL + hgt - 0.03, z), (x, YL + hgt - 0.025, z), rad * 0.95, 8, S_SOIL)
         if kind in ('bloom', 'leaf'):
             reg = S_BLOOM if kind == 'bloom' else S_LEAF

@@ -22,6 +22,8 @@ sfx.p1.tv.dead,[The TV dies],2.5,info,False,0
 sfx.p1.flicker,[Every TV stutters at once],2.5,threat,False,0
 sfx.p1.warp,"[The static bends, low and wrong]",3,threat,True,0
 sfx.p1.creak,[The floor creaks],2,threat,True,0
+sfx.p1.crt_knob,[She turns the set up. The static swells.],2.5,info,False,0
+sfx.p1.barricade,[The barricade creaks. It holds.],2.5,info,False,0
 sfx.p2.steps,[Slow footsteps],2.5,info,True,0
 sfx.p2.door,[The closet door opens],2,info,False,0
 amb.p2.birds,"[Birds, outside]",3,ambience,True,0
@@ -39,6 +41,7 @@ sfx.1_4.squash,[The squash bottle thunks down],2,info,False,0
 sfx.1_4.fridge,[The fridge door unsticks],2,info,False,0
 sfx.1_4.door,[The back door opens],2,info,False,0
 sfx.1_4.front_door,[The front door shuts],2,info,False,0
+sfx.1_4.count,[Leah counts under her breath],3,info,False,0
 amb.apt.city,"[Traffic, three floors down]",3,ambience,True,0
 sfx.apt.fridge,[The fridge hums],2.5,ambience,True,0
 amb.apt.tv.bed,[The broadcast drones on],3,ambience,False,0
