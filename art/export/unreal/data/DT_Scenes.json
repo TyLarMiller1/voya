@@ -44,8 +44,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": "room"
   },
   {
     "Name": "p1",
@@ -92,8 +100,16 @@
       "WalkSeconds": 13,
       "RunFactor": 4,
       "Start": 1,
-      "Low": 0.45
-    }
+      "Low": 0.45,
+      "HoldAt": {
+        "X": 42,
+        "Y": 0,
+        "Z": -20
+      },
+      "HoldPitch": -28.6479
+    },
+    "RoomTone": 0.7,
+    "Reverb": "small"
   },
   {
     "Name": "p2",
@@ -140,8 +156,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 0.35,
+    "Reverb": "small"
   },
   {
     "Name": "1_1",
@@ -188,8 +212,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": "small"
   },
   {
     "Name": "1_1b",
@@ -236,8 +268,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 0.35,
+    "Reverb": "street"
   },
   {
     "Name": "1_2",
@@ -284,8 +324,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": "small"
   },
   {
     "Name": "1_3",
@@ -332,8 +380,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": ""
   },
   {
     "Name": "1_4",
@@ -380,8 +436,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": "small"
   },
   {
     "Name": "1_5",
@@ -428,8 +492,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": ""
   },
   {
     "Name": "1_6",
@@ -476,8 +548,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": ""
   },
   {
     "Name": "1_7",
@@ -524,8 +604,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": ""
   },
   {
     "Name": "1_8",
@@ -572,8 +660,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": ""
   },
   {
     "Name": "2_1",
@@ -620,8 +716,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": ""
   },
   {
     "Name": "2_2",
@@ -668,8 +772,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": ""
   },
   {
     "Name": "2_3",
@@ -716,8 +828,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": ""
   },
   {
     "Name": "2_4",
@@ -764,8 +884,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": ""
   },
   {
     "Name": "2_5",
@@ -812,8 +940,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": ""
   },
   {
     "Name": "2_6",
@@ -860,8 +996,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": ""
   },
   {
     "Name": "2_7",
@@ -908,8 +1052,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": ""
   },
   {
     "Name": "end",
@@ -956,8 +1108,16 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 1,
+    "Reverb": ""
   },
   {
     "Name": "title_main",
@@ -1004,7 +1164,15 @@
       "WalkSeconds": 0,
       "RunFactor": 0,
       "Start": 0,
-      "Low": 0
-    }
+      "Low": 0,
+      "HoldAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "HoldPitch": 0
+    },
+    "RoomTone": 0.3,
+    "Reverb": "street"
   }
 ]

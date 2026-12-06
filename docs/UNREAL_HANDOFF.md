@@ -10,7 +10,7 @@ its full behaviour; this is the index.
 | --- | --- | --- | --- |
 | Units | metres | metres | centimetres |
 | Up | +Y | +Z | +Z |
-| Forward | -Z (Leah at yaw 0) | -Y (characters face -Y) | +X (actors), +Y (skeletal meshes, as the Mannequin) |
+| Forward | -Z (Leah at yaw 0); a model at rotY 0 faces +Z | -Y (characters and props face -Y) | +X (actors), +Y (imported meshes rest facing +Y, static and skeletal, as the Mannequin) |
 | Right | +X | +X (character's left is +X) | +Y |
 | Handedness | right | right | left |
 | Yaw | degrees, positive turns left | | degrees, positive turns right |
@@ -19,10 +19,24 @@ Data conversion (`tools/export-unreal/convert.mjs`, the one place it lives):
 
 ```
 UE.X = -z * 100     UE.Y = x * 100     UE.Z = y * 100      (determinant -1: handedness flip)
-UE yaw = -yaw
+player / camera yaw:  UE yaw = -yaw                        (DT_Spawns Yaw, payload yaw)
+model turn rotY:      mesh actor yaw = 90 - rotY           (DT_SetPlacements Rotation, DT_Marks MeshYaw)
+                      facing yaw     = 180 - rotY          (DT_Marks Yaw: a Character actor, its mesh at -90)
+model scale (x, y, z) ->  actor scale (X, Y, Z) = (x, z, y) (the mesh's own axes)
 box size (sx, sy, sz) m  ->  BoxExtent (sz, sx, sy) * 50 cm   (half size)
 vertical fov v (4:3)     ->  horizontal fov 2 * atan(tan(v / 2) * 4 / 3)
 ```
+
+Why a model turn is not simply `-rotY`: the player's yaw is a camera heading (0 = looking down
+-Z = UE +X), but a model's `rotY` turns a mesh that faces +Z at 0. An imported mesh does not rest
+facing UE +X: the FBX keeps Blender's frame (-Y front), and Unreal's importer (Convert Scene on,
+Force Front XAxis off) flips handedness by negating Y, so the mesh rests facing UE **+Y**. In
+three.js-local terms the mesh's UE local axes are (x, z, y); composing the world map (-z, x, y)
+with a three.js turn and the inverse of that local map gives the UE yaw `90 - rotY` (a proper
+rotation: nothing mirrors). `convert.mjs` derives it in `MESH_REST_YAW`'s comment, and
+`tests/exportUnreal.test.ts` ("yaw: (UE import mapping) composed with (exported yaw)") checks it
+by mapping an asymmetric probe mesh both ways for several turns, for set placements, marks
+(the mesh and a Character), 1.4's June and Leah's spawn.
 
 Characters: the FBX keeps Blender's frame and Blender's metres. Vertex positions and bone
 translations are written in metres (Leah's head top is at 1.688 in the file, the suited figure's
@@ -57,13 +71,18 @@ conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Locatio
 | `DT_DialogueSequences` | sequence id | Scene, PhoneCaller, PhoneRing, RingPattern (seconds on/off, defaults filled in), MaxRings (0 = rings until answered), Pickup, CallBack, OnAnswer, OnMissed, OnEnd (a call's hang-up actions, JSON), SequenceOnEnd (a non-call sequence's own `onEnd` actions, JSON: run when it ends, played through or cut short in play or by a cutscene, never when stopped from the pause card; 1.4's objective chain), LockInput, Progression (the scene's progress waits on it: no interactable is usable while it plays, other plays wait for it), Lines (line ids in order) |
 | `DT_Captions` | caption id | Text, Seconds, Priority (`threat` > `info` > `ambience`), OncePerScene |
 | `DT_Objectives` | objective id | Text, DisplaySeconds |
-| `DT_Scenes` | scene id | Title, Module (the scene file; in Unreal the level, '' = not built), Order (-1 = not in the demo flow), Next, Objective, FadeIn, FadeOut, HasEnvironment, FogColor, FogStartCm, FogEndCm, Background, AmbientColor, AmbientIntensity (the scene's ambient light), SuitOn, SuitStrength, IsStartScene, IsTitleBackdrop, HasTitleView, TitleView (the title key-art camera: a camera key struct as `From`/`To` below, fov 50 when not authored; HasTitleView false = the default spawn's view) |
+| `DT_Scenes` | scene id | Title, Module (the scene file; in Unreal the level, '' = not built), Order (-1 = not in the demo flow), Next, Objective, FadeIn, FadeOut, HasEnvironment, FogColor, FogStartCm, FogEndCm, Background, AmbientColor, AmbientIntensity (the scene's ambient light), SuitOn, SuitStrength, IsStartScene, IsTitleBackdrop, HasTitleView, TitleView (the title key-art camera: a camera key struct as `From`/`To` below, fov 50 when not authored; HasTitleView false = the default spawn's view), RoomTone (0..1, the engine's room-tone bed while the scene plays; 1 when not authored), Reverb (`room` / `corridor` / `small` / `street`; '' = the default room), HasTvBattery / TvBattery (P.1's held set: WalkSeconds, RunFactor, Start, Low, HoldAt = where it sits in her arms in first-person CAMERA space, converted like a location: X ahead, Y right, Z up, cm; HoldPitch degrees) |
 | `DT_Spawns` | `<scene>__<spawn>` | Scene, Spawn, Location (Leah's FEET: the floor point), Yaw, CapsuleLocation (Location + CapsuleHalfHeightCm: a Character's actor location is its capsule centre, so spawn there), CapsuleHalfHeightCm (87.5), CapsuleRadiusCm (30) |
-| `DT_Marks` | `<scene>__<mark>` (`1_4__june`) | Scene, Mark, Location (a character's feet / a prop's pivot), Yaw (the model's turn: UE yaw, from `yaw` or toward `face`), HasFace, FaceLocation (the point it faces, at its own height), Model (the asset id it is for, informative): where the cast and the scene-driven props stand (scenes.json `marks`) |
+| `DT_Marks` | `<scene>__<mark>` (`1_4__june`) | Scene, Mark, Location (a character's feet / a prop's pivot), Yaw (the direction the model faces, `180 - rotY`: a Character actor's yaw, its mesh component at the usual -90), MeshYaw (`90 - rotY`: the yaw of a SkeletalMeshActor / StaticMeshActor showing the mesh directly), both from `yaw` or toward `face`; HasFace, FaceLocation (the point it faces, at its own height), Model (the asset id it is for, informative), HasGaze / GazeLocation (where someone at the mark looks when idle: a Look At target; 1.4's Milo at the TV): where the cast and the scene-driven props stand (scenes.json `marks`) |
 | `DT_Paths` | `<scene>__<path>` (`1_1b__citizen_c`) | Scene, Path, Model, Points (array of FVector: a spline's points, walked end to end and back), SpeedCms (cm/s), StartCm (how far along it the walker starts): 1.1b's walkers (scenes.json `paths`) |
 | `DT_Beats` | `<scene>__<timeline>__<beat>` (`p1__hold_still__flicker`) | Scene, Timeline, Order, Beat, Time (s from the timeline's start), Duration (s, 0 = an instant), Note (what the beat does, in words): a scripted timeline whose beats the level script acts out (scenes.json `beats`; P.1's hold-still) |
-| `DT_SetPlacements` | `<set>_<name>` for a named row (`okoye_shop_scope`), else `<set>_<index, 3 digits>` | Set, SetFrame (whose frame the positions are in), Index, Asset, Mesh (`SM_` name from the asset's file), Location (pivot, UE axes, cm), Rotation (yaw only), Scale (UE axes), Collide, Soft (blocks but is never stood on), Surface (footstep material override), EmitSlot (which emissive material instance the `emit_` parts take; '' = none), HasWater / WaterExtent (a puddle's film-thin `water` volume, half size cm), HasMirror / MirrorZCm, Variant (`day` / `night`: placed only in that version of the set; '' = always), RowName, Tag (a group: `street_east`, `far_alleys`...), CullCellCm / Cell (`<ix>_<iz>`: the culling cell of the pivot, three.js frame floor(x / cell), floor(z / cell); main_street only): every static prop of every set (src/data/sets.json) |
+| `DT_SetPlacements` | `<set>_<name>` for a named row (`okoye_shop_scope`), else `<set>_<index, 3 digits>` | Set, SetFrame (whose frame the positions are in), Index, Asset, Mesh (`SM_` name from the asset's file), Location (pivot, UE axes, cm), Rotation (yaw only: `90 - rotY`, the mesh rests facing UE +Y), Scale (the mesh's own axes: X = x, Y = z, Z = y), Collide, Soft (blocks but is never stood on), Surface (footstep material override), EmitSlot (which emissive material instance the `emit_` parts take; '' = none), HasWater / WaterExtent (a puddle's film-thin `water` volume, half size cm, in the actor's local frame: X = the authored first value, Y = the second), HasMirror / MirrorZCm, Variant (`day` / `night`: placed only in that version of the set; '' = always), RowName, Tag (a group: `street_east`, `far_alleys`...), CullCellCm / Cell (`<ix>_<iz>`: the culling cell of the pivot, three.js frame floor(x / cell), floor(z / cell); main_street only): every static prop of every set (src/data/sets.json) |
 | `DT_LightZones` | `<scene>__<index>` | Scene, Index, Location (centre, the authored height: usually the floor), RadiusCm: the lit areas StealthSystem reads (Leah in one can be seen) |
+| `DT_Lights` | `<owner>__<id>`, `<owner>__<id>__<variant>` for a light of one variant (`apartment__lamp__night`) | OwnerKind (`scene` / `set`), Owner, Id, Variant (a set's time of day; '' = always), Type (`point` / `spot` / `directional` / `hemisphere`), Color, Intensity (the three.js value at rest: calibrate once against the demo), Location, AttenuationRadiusCm (three.js `distance`; 0 = unlimited), Decay (1.6 when absent), HasTarget / TargetLocation / Rotation (a spot's or a directional light's aim as a rotator), OuterConeAngle / InnerConeAngle (degrees; inner = outer x (1 - penumbra)), GroundColor (a hemisphere's), Socket (`<set row or asset>:<Socket>`: the light stands at that socket of the placed prop plus Offset; Location is the authored fallback), Offset, Flicker (what animates it in code: `candle`, `tv`, `beats`...: a curve or Blueprint in Unreal), Note: every real light (scenes.json / sets.json `lights`) |
+| `DT_BakeEmitters` | `<owner>__<variant>__<id or index>` | OwnerKind, Owner, Variant (`default` for one look), Id, Location, RadiusCm, Color (linear RGB, a fraction of the albedo), Wrap (0..1), HasDirection / Direction (lit only in front of it), Falloff (the exponent of `(1 - d / radius)`, 2 when absent), Note: the fake light baked into the props' vertices (`bake`); in Unreal static lights that only feed the lightmap / a vertex-colour bake |
+| `DT_SoundEmitters` | `<scene>__<id>` | Scene, Id, Sound (asset id), Location, Volume (1 when absent; some beds take their level from the scene's mix in code: the note says so), RefDistanceCm, Loop, Note: positioned sounds (scenes.json `sounds`): Ambient Sound actors / one-shot cues at a point |
+| `DT_Glows` | `<owner>__<id>[__<variant>]__<quad>` | OwnerKind, Owner, Id, Variant, Quad, Color, Opacity, Falloff (`radial` / `flat` / `streak` / `halo` / `capsule`, the glow texture), Location (quad centre), SizeCm (width, height), Normal / Up (the quad's face and top, UE axes: a decal's forward is -Normal), Brightness, Note: additive light decals (`glows`: pools on floors, light in the glass) |
+| `DT_Candles` | `<set>__<id>` | Set, Id, Location (the stub's base), HeightCm (SM_CandleStub is 10 cm, scaled in Z to it), HasPool / PoolSizeCm / PoolLocation (the warm pool a lit one lays), Note: a BP_Candle each (P.1 lights them all, P.2 finds them burnt out) |
 | `DT_Triggers` | `<scene>__<trigger>` | Scene, Id, Shape (`box`/`timer`), Location, BoxExtent, After, Once, Condition, Actions, OnExit |
 | `DT_Interactables` | `<scene>__<id>` | Scene, Id, Location, RadiusCm, Prompt, Examine, Sound (the use sound, an asset id; empty = none), Condition, Actions |
 | `DT_TextMessages` | text id (`1_2_text_peter`) | Scene, From (speaker id), FromName, Text: a text message on the phone widget (quoted word for word from the scene's stage direction in `script.md`) |
@@ -86,7 +105,7 @@ Payloads (JSON): a `pos` 3-vector becomes `Location` and an `offset` 3-vector be
 | Input (`core/Input`, Settings key data) | Enhanced Input: one Input Mapping Context, actions `Move Look Run Crouch Interact Phone Suit Pause Objective` | Owner-keyed locks (`dialogue:main`, `cutscene:<id>`): input free only when no owner holds it. Rebinding swaps on conflict; pad buttons remappable; southpaw swaps sticks; right stick at the rim ramps to ~180 deg/s in 0.3 s. |
 | PlayerController (`player/`) | Character + CharacterMovement, camera on the head | Walk 1.25 m/s, run 3.40, crouch 0.85; stamina, head bob (3.6 cm / 1 deg walk), breath following stamina (attack 2.2/s; release by effort depth, 0.8/s after an emptying run down to 0.3/s for a shallow one: `breathRelease`). |
 | ViewArms (`player/ViewArms`) | First-person arms Skeletal Mesh (`SK_LeahArms`, `SK_LeahYoungArms`) on the camera, UE5 First Person Rendering (or a depth-range material) so it never clips; one Anim Montage per take with Anim Notifies `Reach` / `Grab` / `Release` | Hidden by default; an interactable's `Arms` (`DT_Interactables.Arms`) is its use montage: the view eases to the target, she steps in if it is out of reach (input locked meanwhile), the use's sound and actions fire on `Reach`; a held prop attaches to the `hand_r` socket (`SOCKET_Hold`, `SOCKET_Suit`, `SOCKET_Screen`, transforms printed by `art/build_fp_arms.py`) at `Grab`. The rig turns and leans (motion-warp target) so the take's contact lands on the target; it lags the look slightly, counter-sways on the step and rises with the breath, scaled by the camera-motion setting. A cutscene `emit arms.play { take, pos, from, fade }` is an animation track on the arms in the Level Sequence (1_1_leave: the locks, the photo, the door). |
-| SceneManager, BaseScene (`core/`) | One level per scene id, Level Streaming; GameMode per scene | Queued/deferred scene change, fades (out 0.6 s, in 0.8 s unless the scene says otherwise), autosave on entry, scene-scoped state reset on exit. |
+| SceneManager, BaseScene (`core/`) | One level per scene id, Level Streaming; GameMode per scene | Queued/deferred scene change, fades (out 0.6 s, in 0.8 s unless the scene says otherwise), autosave on entry, scene-scoped state reset on exit (incl. room tone 1 and the default reverb; the next scene's `roomTone` / `reverb` applied before its `enter()`). A scene's subscriptions, loops and own materials end with it (`BaseScene.on`, `loop` / `track` / `playSound`, `own`: unsubscribed, stopped and freed as it exits); in Unreal they are the level actors' EndPlay. Lights, baked fill, glows and positioned sounds come from data (`addLights`, `setBake`, `glowDef`, `soundAt`). |
 | Triggers (`core/Triggers`) | Trigger Box volumes (`DT_Triggers`: Location, BoxExtent) + a timer manager | Fires on the player's chest point; `once`; `if` conditions on flags; `onExit`; actions run in order, `scene` last. |
 | Flags, SaveSystem (`core/Flags`, `save/`) | SaveGame object (SaveData v2: scene, spawn, objective, flags, fired trigger ids) | Saves only scenes in the demo order; checkpoint restores re-mark fired triggers. |
 | DialogueSystem (`dialogue/`) | Dialogue subsystem reading `DT_Dialogue` / `DT_DialogueSequences`; voice `S_<line id>` | Two channels, `main` and `phone` (a call goes on while Leah examines); a new play preempts its channel; `waitFor` trigger/event/flag; `lockInput`. Phone lines through the phone filter (Submix effect). Calls ring in `RingPattern` scheduled on the audio clock (sample-accurate, frozen by pause), `OnAnswer` on connect, `OnMissed` after `MaxRings`, `OnEnd` on hang-up; a cutscene holds the ring and hides the phone widget. |
@@ -145,8 +164,8 @@ Payloads (JSON): a `pos` 3-vector becomes `Location` and an `offset` 3-vector be
 | Title card: the backdrop's beds 6 dB down (`TITLE_BED_DB`) while the state is `menu` | A Sound Class Mix on `SFX` active on the title map/menu (-6 dB, fade 1.2 s in, 0.6 s out) |
 | Placeholder voice: a murmur (`sfx.voice.murmur`) for the line's time while its recording is missing | Leave it out once `SW_<line id>` exists (the dialogue subsystem plays the wave) |
 | Soft props (`BoxCollider.soft`: holdall, mattress): never a step, a brush plays `sfx.brush.fabric` (`player:brush`) | A collision channel the Character can't step up onto (Can Character Step Up On: No) and an overlap/hit cue |
-| Room reverb presets `room`, `corridor`, outdoors (`setReverb`) | Audio Volumes with Reverb Effects / Submix reverb per space |
-| 3D sounds: refDistance 1.5 m, rolloff 1 | Sound Attenuation (inner radius 150 cm, natural falloff) |
+| Room reverb presets `room`, `corridor`, `small`, `street` and the room tone level: per scene from scenes.json `reverb` / `roomTone` (`DT_Scenes` Reverb, RoomTone), applied before the scene's `enter()` and reset (room tone 1, the default reverb) on every exit; a scene may still change them in a scripted beat (1.1's mute drops the room tone) | Audio Volumes with Reverb Effects / Submix reverb per space; the room tone a Sound Class Mix level per level |
+| 3D sounds: refDistance 1.5 m, rolloff 1; a scene's positioned beds and one-shots are scenes.json `sounds` (`DT_SoundEmitters`) | Sound Attenuation (inner radius 150 cm, natural falloff); Ambient Sound actors at the rows' locations |
 | Phone filter | Submix `Phone` with band-pass EQ and a little distortion |
 | Voice files `public/assets/audio/voice/<line id>` | `SW_<line id>` waves, 48 kHz sources; `S_<line id>` cues |
 | Placeholder sounds: procedural synths (`src/audio/foley.ts`, `dsp.ts`, `placeholderAudio.ts`), seeded so every render is the same; `npm run audio:placeholders` renders them to `art/audio/placeholders/<asset id>.wav` (48 kHz mono 16-bit; `--all` for every synth, `--check` against `list.json`). The WAVs (~33 MB) are gitignored; `list.json` (committed) lists id, synth, loop, length, LUFS M/S and peak of each | Temporary `SW_<asset id>` waves to block out a level until the real recordings come; each is already levelled to its asset's K-weighted level, so a real file levelled to the same LUFS drops in |
@@ -184,9 +203,10 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
 - **Static props:** `SM_`, pivot at the base centre, `UCX_` collision matching the visible mesh
   (never an invisible wall).
 - **Sets** (`art/sets/build_*.py` -> `art/export/unreal/sets/<set>/SM_*.fbx`): the shells are level
-  kit in set space (place at the level origin); the props are placed from the scene's placement list
-  (`src/scenes/flat/FlatScene.ts` for P.1/P.2: positions in the game frame, rotY in degrees).
-  Doors are `SM_Flat_*Door` actors swung about their hinge (Timeline); the closet crack in P.1 is the
+  kit in set space (place at the level origin); the props are placed from sets.json (`flat`,
+  `flat_p1`, `flat_p2` for P.1/P.2: positions in the game frame, rotY in degrees; `DT_SetPlacements`).
+  The flat's candles are sets.json `flat.candles` (`DT_Candles`), the light in its windows `flat.glows`
+  (`DT_Glows`), its lights and fill scenes.json p1 / p2 `lights` and sets.json `flat.bake`. Doors are `SM_Flat_*Door` actors swung about their hinge (Timeline); the closet crack in P.1 is the
   left leaf at 15 deg. The P.1 set's battery (scenes.json `tvBattery`, `DT_Scenes` TvBattery) is a
   float on the scene's GameMode: drains `1 / WalkSeconds` per second while Leah moves (x `RunFactor`
   running), dims the held set's screen/light below `Low`, and at 0 restores the checkpoint.
@@ -194,10 +214,12 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
   (`art/export/unreal/props/SM_PH_*.fbx`, atlases `T_PeterHome_D` / `T_PeterHomeProps_D`, 256 px).
   The level pieces (`SM_PH_Shell`, `_Kitchen`, `_Yard`, `_City`, `_KidsCorner`) are in room space:
   place each at the level origin (room frame in `src/scenes/peterHome.ts`). The furniture and doors
-  have base-centre pivots; their placements (game frame, metres, yaw in degrees) are `load()` in
-  `peterHome.ts`. `emit_` parts (windows, TV, lamp shades, back-door pane) are emissive slots;
-  `SOCKET_Light` marks a shade's bulb. The scene's baked fill (`EMITTERS`, `prelight`) is a lightmap
-  in Unreal; its four point lights are real (`LIGHTS`, and the back-step rig in `stepSetup`). The
+  have base-centre pivots; their placements (game frame, metres, yaw in degrees) are sets.json
+  `peter_home` (`DT_SetPlacements`). `emit_` parts (windows, TV, lamp shades, back-door pane) are
+  emissive slots; `SOCKET_Light` marks a shade's bulb. The scene's baked fill (sets.json
+  `peter_home.bake`, scaled 0.7 by `prelight`) is a lightmap in Unreal; its four point lights are real
+  (sets.json `peter_home.lights`), and the back step's rig is scenes.json 1_4 `lights` with variant
+  `step` (`step_fill` rides 0.32 / 0.2 / 0.3 m off the camera: a light on the camera rig). The
   people's head turns toward Leah and the back-step sitting pose are additive bone offsets in the
   demo (Control Rig / Look At, a sit animation); lip flap is the `jaw` bone between a line's start
   and end. Expressions (frightened, numb, grief) are keyed in each take on the extra face bones
@@ -207,7 +229,8 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
 - The demo's prelit vertex attribute `_ps1baked` (the suited figure's screen glow and rim) is
   web-only: in Unreal light the figure with the screen's emissive and a small local light.
 - **Leah's apartment** (`art/props/build_apartment.py`, `SM_Apt_*` + `SM_StreetLamp`): one level
-  `L_Apartment` for 1.1, 1.5-1.8 and 2.4/2.5. Transforms are `src/sets/apartment.ts`
+  `L_Apartment` for 1.1, 1.5-1.8 and 2.4/2.5. The static props are sets.json `apartment`
+  (`DT_SetPlacements`); the moving pieces' transforms are `src/sets/apartment.ts`
   (`ApartmentSet.build`, room frame x east / y up / -z north in metres: convert like the data, m to
   cm, Y-up -Z-forward to Z-up X-forward). The room pieces (`SM_Apt_Floor/Walls/Ceiling/Hallway`)
   are authored in room space and go at the level origin. Moving pieces become Blueprints:
@@ -215,8 +238,11 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
   turning on their spindle, `SM_Apt_DoorChain` swinging on its frame anchor, the photo frame
   straightened on the way out) and `BP_AptTV` (`MI_TVBroadcast`: the card is a UV offset into
   `T_HalcyonBroadcast_D`, 128 x 96 px cells; the MUTE / POWER LOCKED OSD and the ticker are
-  additive quads over the glass). Baked fake light by time of day (`apartmentLight`) is the stand-in
-  for a Lightmass bake; the four movable lights per time of day are in `buildLights`.
+  additive quads over the glass). Baked fake light by time of day (`apartmentLight`, emitters sets.json
+  `apartment.bake.morning` / `.night`) is the stand-in for a Lightmass bake; the four movable lights
+  are sets.json `apartment.lights` (one row per light and time of day, the same ids: `DT_Lights`
+  `apartment__<id>__<variant>`; the desk lamp and the hood on their props' `Light` sockets); the
+  pools of light on the floor and the bench are `apartment.glows` (`DT_Glows`).
 
 ## City kit (1.1b, 1.3, 2.2, 2.7)
 
@@ -261,9 +287,9 @@ with `variant` `night` only at night), `flat_p1` / `flat_p2` (each scene's own d
 `apartment` (Leah's apartment, 1.1 and Act 1's nights), `peter_home` (1.4), `okoye_shop` (1.2,
 room frame) and `main_street` (1.1b's block, the world frame of schema.ts; also seen from 1.2's
 window and the title). In Unreal: one level (or sublevel) per set, a Static Mesh Actor per row.
-What stays in code (moving or derived pieces, not static placements): doors on hinges, P.1's lit
-candles (their count drives their placement), P.2's toppled bookcase (a non-yaw rotation), the
-apartment's moving pieces (ApartmentSet), the test room's greybox.
+What stays in code (moving or derived pieces, not static placements): doors on hinges, P.2's
+toppled bookcase (a non-yaw rotation), the apartment's moving pieces (ApartmentSet), the test room's
+greybox. The flat's candles are data (`candles`, below), placed by `FlatScene.candle`.
 - A row's `emit` names a slot: the scene hands each slot a material (the `emit_` parts take it;
   with no material for the slot they are not drawn). Unreal: the emissive MI the slot names.
 - `name` gives a row a stable id the scene reads (a socket, a fixture's light position:
@@ -275,10 +301,13 @@ apartment's moving pieces (ApartmentSet), the test room's greybox.
   see), `collide: false` (a view through a window: no colliders), `emit`, `each(row, parts)`.
 
 Marks, paths and beats are per scene in scenes.json:
-- `marks: { <name>: { pos, yaw?, face?: [x, z], model? } }`: where a character (feet) or a
+- `marks: { <name>: { pos, yaw?, face?: [x, z], model?, gaze? } }`: where a character (feet) or a
   scene-driven prop (pivot) stands, turned by `yaw` (degrees, the model's own turn as in
-  `addModel`: 0 = as authored, characters face +Z) or toward `face`. `DT_Marks`. Used by 1.1b
-  (`figure`, `citizen_bus`), 1.2 (`okoye`, `figure_day`, `figure_dusk`), 1.4 (`june`, `milo`,
+  `addModel`: 0 = as authored, characters face +Z) or toward `face`; `gaze` [x, y, z] is where
+  they look when idle (Milo's on the TV). `DT_Marks`. Used by 1.1b
+  (`figure`, `citizen_bus`), 1.2 (`okoye`, `figure_day`, `figure_dusk`, and the bench staging:
+  `suit_bench` the suit on the bench, `bench_seat` where Leah sits, `suit_counter` / `suit_mat` the
+  suit screen on the counter and where it slides to), 1.4 (`june`, `milo`,
   `dana`, `peter`, `june_window`, `step_leah`, `step_peter`, `peter_waits`, `star_1`, `star_2`),
   P.1 (the parents, the figure, the closet beats' marks), P.2 (`okoye_young`, `young_leah`) and
   the title (`figure`). In Unreal: Target Points (or the actors' placed transforms) by row name.
@@ -288,6 +317,31 @@ Marks, paths and beats are per scene in scenes.json:
 - `beats: { <timeline>: [{ t, id, duration?, note? }] }`: a scripted timeline, seconds from its
   start; the scene acts out each beat id (`note` says what it does). `DT_Beats`. In Unreal: a
   Level Sequence event track (one key per beat, the event named by the beat id).
+- `sounds: { <name>: { sound, pos, volume?, refDistance?, loop?, note? } }`: a scene's positioned
+  sounds (beds and beat one-shots at a point: P.1's rain, siren, the CRT's and the father's hiss,
+  the stairwell, the creaks and the scream; 1.1's street; 1.2's hum, street and door; 1.4's beds),
+  played with `BaseScene.playSound(name, opts)` / `soundAt(name)`. `DT_SoundEmitters`. Where the
+  level is the scene's mix in code (1.2's `OKOYE_MIX`, 1.4's `BED`), the row's note says so.
+
+## Lighting as data
+
+Every scene's lights are data, read by one module (`src/rendering/lighting.ts`):
+- `lights` (scenes.json per scene, sets.json per set; `LightDef`): real point / spot / directional /
+  hemisphere lights at rest. `BaseScene.addLights(list, { variant, socket, only })` creates them
+  (a socket light stands at its placed prop's socket plus `offset`), `lightDef(id)` reads one for a
+  scene's own animation (flicker, dusk, a shot's rig through `applyLight`). What animates a light
+  stays code, named by its `flicker`. `DT_Lights`.
+- `bake` (scenes.json: a list; sets.json: per variant): the baked fill (`bakeEmitters`, the
+  Lambert + wrap + `(1 - d / r)^pow` loop every scene shares; `setBake(set, variant)`). A scene's
+  `prelight()` adds its own bounce term in code. `DT_BakeEmitters`.
+- `glows` (scenes.json / sets.json; `GlowDef`): additive light decals, one material per entry, its
+  quads in the world frame (`glowDef`, `glowQuads`). `DT_Glows`.
+- `candles` (sets.json `flat`): candle stubs and their pools. `DT_Candles`.
+The test room's emitters and lights are scenes.json `test_room` `lights` / `bake` (no longer
+`EMITTERS` in code). Identity was checked on the move: per scene, the light list (type, colour,
+range, decay, cone, position, target), the glow quads' geometry and colours and the baked
+vertex attributes matched the build before it; the only differences were time-dependent (a
+flicker's intensity, a swinging bulb, a halo turned to the camera).
 
 ### P.1: the hold-still timeline
 
@@ -362,8 +416,9 @@ curve (steady with reduce flashing).
 Every practical light is a static mesh from `art/props/build_light_fixtures.py` (glb for the web,
 `art/export/unreal/props/SM_*.fbx` for Unreal, atlas `art/textures/T_LightFixtures_D.png`, 128 px)
 plus a real light and two runtime-only fakes (halo, pool) whose settings are listed below so they are
-rebuilt as a light, a camera-facing material and a decal. Positions in the test room are
-`src/scenes/testRoom.ts` (`buildLights`, `buildGlows`); the same fixtures are what Phase 3 scenes place.
+rebuilt as a light, a camera-facing material and a decal. The test room's lights are scenes.json
+`test_room` `lights` (`DT_Lights`; `testRoom.ts` `buildLights` places them and animates them,
+`buildGlows` its halos and pools); the same fixtures are what Phase 3 scenes place.
 
 | Mesh | Pivot | Emissive part (material slot) | Socket |
 | --- | --- | --- | --- |
@@ -402,5 +457,5 @@ of `createGlowMaterial`): bulb floor pool 2.4 x 2.4 m, #ffa452, 0.85; batten flo
 1.9 x 4.6 m along the corridor centred 0.5 m beyond the batten, #b8e0cc, 0.6 x flicker; red pool
 1.8 x 1.6 m on the floor at the door, #ff2a14, 0.3 x pulse; candle pools 1.05 m (alcove) and
 0.42 x 0.36 m on the crate top + a 2.8 m ring at 0.3 (shrine), #ffa040, 0.4. Wall and prop spill
-round the candles, the TV and the window is prelit into vertex colour (`EMITTERS` in testRoom.ts):
-bake it to vertex colour or a lightmap in Unreal.
+round the candles, the TV and the window is prelit into vertex colour (scenes.json `test_room` `bake`,
+`DT_BakeEmitters`): bake it to vertex colour or a lightmap in Unreal.

@@ -11,6 +11,14 @@ export function toUEExtent(size: Vec3): UEVector;
 export function toCm(m: number): number;
 export function wrapDeg(a: number): number;
 export function toUEYaw(yawDeg: number): number;
+/** The yaw an imported mesh rests at in Unreal (+Y = 90): Blender -Y front, FBX Z-up, Convert Scene. */
+export const MESH_REST_YAW: number;
+/** three.js model rotY -> the yaw of a StaticMeshActor / SkeletalMeshActor showing it (90 - rotY). */
+export function toUEMeshYaw(rotYDeg: number): number;
+/** three.js model rotY -> the direction it faces in Unreal (180 - rotY): a Character actor's yaw. */
+export function toUEFacingYaw(rotYDeg: number): number;
+/** three.js model scale (local x, y, z) -> UE actor scale (X, Y, Z) = (x, z, y). */
+export function toUEMeshScale(sc: Vec3): UEVector;
 export function vfovToHfov(vfovDeg: number, aspect?: number): number;
 export function lookRotation(pos: Vec3, lookAt: Vec3): UERotator;
 export function convertPayload(v: unknown): unknown;

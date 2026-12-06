@@ -8,14 +8,21 @@
       "Y": 42,
       "Z": 0
     },
-    "Yaw": -138,
+    "Yaw": 42,
+    "MeshYaw": -48,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.father"
+    "Model": "model.father",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__mother",
@@ -26,14 +33,21 @@
       "Y": -20,
       "Z": 0
     },
-    "Yaw": -163,
+    "Yaw": 17,
+    "MeshYaw": -73,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.mother"
+    "Model": "model.mother",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__figure",
@@ -44,14 +58,21 @@
       "Y": -260,
       "Z": 0
     },
-    "Yaw": -90,
+    "Yaw": 90,
+    "MeshYaw": 0,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure"
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__young_leah",
@@ -62,14 +83,21 @@
       "Y": 0,
       "Z": 0
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.leah_young"
+    "Model": "model.leah_young",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__mother_kneel",
@@ -80,14 +108,21 @@
       "Y": 4,
       "Z": 0
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.mother"
+    "Model": "model.mother",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__mother_aside",
@@ -98,14 +133,21 @@
       "Y": -72,
       "Z": 0
     },
-    "Yaw": -68,
+    "Yaw": 112,
+    "MeshYaw": 22,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.mother"
+    "Model": "model.mother",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__mother_closet",
@@ -116,14 +158,21 @@
       "Y": -20,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.mother"
+    "Model": "model.mother",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__mother_gone",
@@ -134,14 +183,21 @@
       "Y": -75,
       "Z": 0
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.mother"
+    "Model": "model.mother",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__father_guard",
@@ -152,14 +208,21 @@
       "Y": 0,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.father"
+    "Model": "model.father",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__figure_from",
@@ -170,14 +233,21 @@
       "Y": -95,
       "Z": 0
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure"
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__figure_to",
@@ -188,14 +258,21 @@
       "Y": 115,
       "Z": 0
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure"
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p2__okoye_young",
@@ -206,14 +283,21 @@
       "Y": -30,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.okoye_young"
+    "Model": "model.okoye_young",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p2__young_leah",
@@ -224,14 +308,21 @@
       "Y": 0,
       "Z": 0
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.leah_young"
+    "Model": "model.leah_young",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_1b__figure",
@@ -242,14 +333,21 @@
       "Y": 1900,
       "Z": 15
     },
-    "Yaw": 56,
+    "Yaw": -124,
+    "MeshYaw": 146,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure"
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_1b__citizen_bus",
@@ -260,14 +358,121 @@
       "Y": 1300,
       "Z": 15
     },
-    "Yaw": -8,
+    "Yaw": 172,
+    "MeshYaw": 82,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.citizen.b"
+    "Model": "model.citizen.b",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_2__suit_bench",
+    "Scene": "1_2",
+    "Mark": "suit_bench",
+    "Location": {
+      "X": 296,
+      "Y": -130,
+      "Z": 90
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.prop.suit_unit",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_2__bench_seat",
+    "Scene": "1_2",
+    "Mark": "bench_seat",
+    "Location": {
+      "X": 220,
+      "Y": -145,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_2__suit_counter",
+    "Scene": "1_2",
+    "Mark": "suit_counter",
+    "Location": {
+      "X": -10,
+      "Y": -52,
+      "Z": 95.5
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.prop.suit_unit",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_2__suit_mat",
+    "Scene": "1_2",
+    "Mark": "suit_mat",
+    "Location": {
+      "X": -44,
+      "Y": -80,
+      "Z": 95.5
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.prop.suit_unit",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_2__okoye",
@@ -278,14 +483,21 @@
       "Y": -42,
       "Z": 0
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.okoye"
+    "Model": "model.okoye",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_2__figure_day",
@@ -296,14 +508,21 @@
       "Y": -240,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure"
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_2__figure_dusk",
@@ -314,14 +533,21 @@
       "Y": -710,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure"
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__june",
@@ -332,14 +558,21 @@
       "Y": -215,
       "Z": 0
     },
-    "Yaw": -59.587,
+    "Yaw": 120.413,
+    "MeshYaw": 30.413,
     "HasFace": true,
     "FaceLocation": {
       "X": -250,
       "Y": 262,
       "Z": 0
     },
-    "Model": "model.june"
+    "Model": "model.june",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__milo",
@@ -350,14 +583,21 @@
       "Y": -145,
       "Z": 0
     },
-    "Yaw": -150.1135,
+    "Yaw": 29.8865,
+    "MeshYaw": -60.1135,
     "HasFace": true,
     "FaceLocation": {
       "X": 257,
       "Y": -95,
       "Z": 0
     },
-    "Model": "model.milo"
+    "Model": "model.milo",
+    "HasGaze": true,
+    "GazeLocation": {
+      "X": 250,
+      "Y": -247,
+      "Z": 82
+    }
   },
   {
     "Name": "1_4__dana",
@@ -368,14 +608,21 @@
       "Y": 347,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": true,
     "FaceLocation": {
       "X": 300,
       "Y": 347,
       "Z": 0
     },
-    "Model": "model.dana"
+    "Model": "model.dana",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__peter",
@@ -386,14 +633,21 @@
       "Y": 250,
       "Z": 0
     },
-    "Yaw": -151.6992,
+    "Yaw": 28.3008,
+    "MeshYaw": -61.6992,
     "HasFace": true,
     "FaceLocation": {
       "X": 160,
       "Y": 390,
       "Z": 0
     },
-    "Model": "model.peter"
+    "Model": "model.peter",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__june_window",
@@ -404,14 +658,21 @@
       "Y": -336,
       "Z": 0
     },
-    "Yaw": 90,
+    "Yaw": -90,
+    "MeshYaw": 180,
     "HasFace": true,
     "FaceLocation": {
       "X": 42,
       "Y": -380,
       "Z": 0
     },
-    "Model": "model.june"
+    "Model": "model.june",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__step_leah",
@@ -422,14 +683,21 @@
       "Y": 2,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.leah"
+    "Model": "model.leah",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__step_peter",
@@ -440,14 +708,21 @@
       "Y": 68,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.peter"
+    "Model": "model.peter",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__peter_waits",
@@ -458,14 +733,21 @@
       "Y": 55,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.peter"
+    "Model": "model.peter",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__star_1",
@@ -476,14 +758,21 @@
       "Y": -262,
       "Z": 28.5
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.peterhome.star"
+    "Model": "model.peterhome.star",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__star_2",
@@ -494,14 +783,21 @@
       "Y": 376,
       "Z": 57.5
     },
-    "Yaw": 90,
+    "Yaw": -90,
+    "MeshYaw": 180,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.peterhome.star"
+    "Model": "model.peterhome.star",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "title_main__figure",
@@ -512,13 +808,20 @@
       "Y": 3060,
       "Z": 15
     },
-    "Yaw": -58,
+    "Yaw": 122,
+    "MeshYaw": 32,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure"
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   }
 ]

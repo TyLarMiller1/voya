@@ -1,0 +1,7 @@
+Name,Set,Id,Location,HeightCm,HasPool,PoolSizeCm,PoolLocation,Note
+flat__table,flat,table,"(X=-29,Y=-165,Z=76.2)",9,True,"(X=100,Y=80)","(X=-36,Y=-172,Z=75.8)",on the dinner table
+flat__table2,flat,table2,"(X=-52,Y=-198,Z=75)",5.5,False,"(X=0,Y=0)","(X=0,Y=0,Z=0)",its smaller twin (no pool of its own)
+flat__kitchen,flat,kitchen,"(X=80,Y=-250,Z=90)",7,True,"(X=70,Y=50)","(X=72,Y=-245,Z=90.2)",
+flat__hall,flat,hall,"(X=295,Y=30,Z=0)",8,True,"(X=120,Y=120)","(X=295,Y=30,Z=0.4)",on the hall floor
+flat__dresser,flat,dresser,"(X=481,Y=-90,Z=86.2)",10,True,"(X=65,Y=40)","(X=484,Y=-100,Z=86.4)",Leah's room: the way in (P.1 moves the aux light here)
+flat__barricade,flat,barricade,"(X=-100,Y=54,Z=0)",6,True,"(X=100,Y=100)","(X=-100,Y=54,Z=0.4)",the stub on the floor by the barricade: the father works over it

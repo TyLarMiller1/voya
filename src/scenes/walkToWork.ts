@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BaseScene, cellOf } from '../core/BaseScene';
-import { MAIN_STREET_PORTALS, MAIN_STREET_ZONES, PY } from './blocks/mainStreet';
+import { MAIN_STREET_PORTALS, MAIN_STREET_ZONES, PY, placeMainStreet } from './blocks/mainStreet';
 import { ViewCuller } from './blocks/viewCull';
 import { ThreatPresence } from './shared/ThreatPresence';
 import { Takes } from './flat/cast';
@@ -106,7 +106,7 @@ const THREAT_OWNER = '1_1b.figure';
 const CITIZEN_VOL = 0.2;
 /**
  * The still figure's static over the eaters' curve: the street's short, thin reverb
- * (setReverb('street')) gives it ~2.5 dB less body than the test room's, so it is made
+ * (scenes.json 1_1b reverb 'street') gives it ~2.5 dB less body than the test room's, so it is made
  * up here to land on the loudness table (threat at 2 m: M -12..-14).
  */
 const FIG_GAIN = 1.3;
@@ -271,9 +271,6 @@ export default class WalkToWork extends BaseScene {
   /** Triangles dropped by stripHidden at load (debug). */
   stripped = 0;
   private culler!: ViewCuller;
-  private ownMats: THREE.Material[] = [];
-  private offs: (() => void)[] = [];
-  private sounds: AudioHandle[] = [];
   private t = 0;
   /** Solid boxes a walker keeps clear of (not walkable, not puddles), found once after load. */
   private solids: BoxCollider[] = [];
@@ -314,8 +311,6 @@ export default class WalkToWork extends BaseScene {
   private paOff = 0;
   /** Times the PA has started this visit (debug and smoke). */
   paCount = 0;
-  private wind: AudioHandle | null = null;
-  private traffic: AudioHandle | null = null;
   private ending = false;
   /** The scene the door asked for (debug and smoke: the walk's end condition). */
   exitRequested: string | null = null;
@@ -326,19 +321,15 @@ export default class WalkToWork extends BaseScene {
   }
 
   async load(ctx: GameContext): Promise<void> {
-    const sky = new THREE.HemisphereLight('#aab3b6', '#56504a', 1.25);
-    this.scene.add(sky);
-    const sun = new THREE.DirectionalLight('#c8cdcc', 0.7);
-    sun.position.set(-12, 30, 14);
-    sun.target.position.set(0, 0, -20);
-    this.scene.add(sun, sun.target);
+    // overcast: the sky and the sun behind it (scenes.json 1_1b lights; the lightbox's spill comes with its row)
+    this.addLights(this.def.lights, { only: ['sky', 'sun'] });
 
     const fogFar = ctx.data.scenes.scenes[this.id]?.environment?.fog?.far ?? 46;
     this.culler = new ViewCuller(MAIN_STREET_ZONES, MAIN_STREET_PORTALS, fogFar);
 
-    const signMat = createPS1Material({ color: '#000000', emissive: '#ffd2a0', noSnap: true });
+    const signMat = this.own(createPS1Material({ color: '#000000', emissive: '#ffd2a0', noSnap: true }));
     signMat.emissiveIntensity = 0.9;
-    this.ownMats.push(signMat);
+    const signLight = (this.def.lights ?? []).filter((l) => l.id === 'sign');
 
     // the block (sets.json main_street): one batch set per culling cell of pivots (the set's
     // cullCell, 6 m), so the culler can drop what is behind a corner or past the fog
@@ -352,15 +343,7 @@ export default class WalkToWork extends BaseScene {
       list.add(i);
     }
     for (const list of cells.values()) {
-      this.placeSet('main_street', {
-        filter: (_p, i) => list.has(i),
-        emit: { sign: signMat },
-        each: (p, parts) => {
-          if (p.name !== 'okoye_repair') return;
-          const s = parts.sockets.get('Sign');
-          if (s) this.addPointLight([s.x, s.y - 0.5, s.z + 1.1], '#ffb06a', 2.2, 7);
-        },
-      });
+      placeMainStreet(this, { filter: (_p, i) => list.has(i), sign: signMat, lights: signLight });
       for (const mesh of this.flushProps()) {
         mesh.geometry.computeBoundingBox();
         _box.copy(mesh.geometry.boundingBox!);
@@ -457,20 +440,16 @@ export default class WalkToWork extends BaseScene {
     this.ending = false;
     this.trafficCaptioned = false;
 
-    audio.setReverb('street');
-    // the street's air: no room hum outdoors, a breath of it under the wind
-    audio.setRoomTone(0.35, 0.5);
-    this.wind = audio.play('amb.street.wind', { loop: true, volume: 0.2, noCaption: true, fadeIn: 2, offset: Math.random() * 8 });
-    const wires = audio.play('amb.street.wires', { loop: true, volume: 0.014, noCaption: true, fadeIn: 3, offset: Math.random() * 6 });
-    this.traffic = audio.play('amb.street.traffic', { loop: true, volume: 0.16, noCaption: true, fadeIn: 3, offset: Math.random() * 10 });
+    // the street's space and air (a breath of room hum under the wind): scenes.json reverb / roomTone
+    // the beds and the citizens' static (stopped as the scene exits: BaseScene.loop)
+    this.loop('amb.street.wind', { volume: 0.2, noCaption: true, fadeIn: 2, offset: Math.random() * 8 }, 0.4);
+    this.loop('amb.street.wires', { volume: 0.014, noCaption: true, fadeIn: 3, offset: Math.random() * 6 }, 0.4);
+    this.loop('amb.street.traffic', { volume: 0.16, noCaption: true, fadeIn: 3, offset: Math.random() * 10 }, 0.4);
     this.threat.start(ctx);
-    this.sounds = [this.wind, wires, this.traffic];
     for (const w of this.walkers) {
-      w.sound = audio.play('sfx.static.citizen', { loop: true, volume: 0, position: w.pos, refDistance: 1, rolloff: 0, noCaption: true, offset: Math.random() * 6 });
-      this.sounds.push(w.sound);
+      w.sound = this.loop('sfx.static.citizen', { volume: 0, position: w.pos, refDistance: 1, rolloff: 0, noCaption: true, offset: Math.random() * 6 }, 0.4);
     }
-    this.standerSound = audio.play('sfx.static.citizen', { loop: true, volume: 0, position: this.standerPos, refDistance: 1, rolloff: 0, noCaption: true, offset: Math.random() * 6 });
-    this.sounds.push(this.standerSound);
+    this.standerSound = this.loop('sfx.static.citizen', { volume: 0, position: this.standerPos, refDistance: 1, rolloff: 0, noCaption: true, offset: Math.random() * 6 }, 0.4);
     this.pa = null;
     this.paCount = 0;
     this.paNext = 18 + Math.random() * 22;
@@ -484,15 +463,13 @@ export default class WalkToWork extends BaseScene {
     }
     audio.caption('amb.street.wind');
 
-    this.offs.push(
-      ctx.events.on('custom', ({ event, payload }) => {
-        if (event === '1_1b.spot') this.spotEnter(payload as Spot);
-        else if (event === '1_1b.spot_exit') this.spotExit((payload as { id: string }).id);
-        else if (event === '1_1b.figure_arm') this.figArmed = true;
-        else if (event === '1_1b.crossed') this.crossed = true;
-        else if (event === '1_1b.enter_shop') void this.enterShop(ctx);
-      }),
-    );
+    this.on('custom', ({ event, payload }) => {
+      if (event === '1_1b.spot') this.spotEnter(payload as Spot);
+      else if (event === '1_1b.spot_exit') this.spotExit((payload as { id: string }).id);
+      else if (event === '1_1b.figure_arm') this.figArmed = true;
+      else if (event === '1_1b.crossed') this.crossed = true;
+      else if (event === '1_1b.enter_shop') void this.enterShop(ctx);
+    });
   }
 
   private spotEnter(s: Spot): void {
@@ -899,22 +876,15 @@ export default class WalkToWork extends BaseScene {
   }
 
   exit(ctx: GameContext): void {
-    for (const off of this.offs) off();
-    this.offs = [];
-    for (const s of this.sounds) s.stop(0.4);
-    this.sounds = [];
     this.pa?.stop(0.4);
-    this.pa = this.wind = this.traffic = this.standerSound = null;
+    this.pa = this.standerSound = null;
     for (const w of this.walkers) w.sound = null;
     this.threat.stop(ctx, 0.4);
-    ctx.audio.setRoomTone(1, 0.5);
     this.spots.length = 0;
   }
 
   dispose(): void {
     super.dispose();
-    for (const m of this.ownMats) m.dispose();
-    this.ownMats = [];
     this.threat?.dispose();
     for (const w of this.walkers) w.takes?.dispose();
   }

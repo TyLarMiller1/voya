@@ -1,8 +1,10 @@
 import * as THREE from 'three';
+import { createLight } from '../rendering/lighting';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import { createGlowMaterial } from '../assets/placeholderModels';
-import { FlatScene, CANDLES } from './flat/FlatScene';
+import { FlatScene } from './flat/FlatScene';
+import { glowDef, glowQuads } from '../rendering/lighting';
 import { adopt } from './flat/bridge';
 import { Takes, findMesh } from './flat/cast';
 
@@ -51,8 +53,6 @@ import { Takes, findMesh } from './flat/cast';
 const HISS = 0.03;
 /** Her hiss handed over from P.1 (flat/bridge.ts). */
 const HISS_BRIDGE = 'flat.hiss';
-/** The set's light (her face and Okoye's from below): base, and on Okoye's singles. */
-const TV_LIGHT = 0.75;
 const OKOYE_KEY = 2.2;
 /**
  * The set in her arms (relative to the midpoint of her hands): up against her chest, screen
@@ -85,11 +85,12 @@ export default class P2Scene extends FlatScene {
   private leah!: { obj: THREE.Object3D; takes: Takes };
   private tv!: THREE.Object3D;
   private tvLight!: THREE.PointLight;
+  /** The set's light (her face and Okoye's from below), base: scenes.json p2 light 'tv'. */
+  private readonly tvPower = this.lightDef('tv').intensity;
   private hiss: AudioHandle | null = null;
   private birds: AudioHandle | null = null;
   private titleBirds: AudioHandle | null = null;
   private titleSiren: AudioHandle | null = null;
-  private offs: (() => void)[] = [];
   /** P.1's hiss, taken over in enter() (played with persist: this scene stops it). */
   private bridged: AudioHandle | null = null;
   /** The set's light on Okoye's singles (OKOYE_KEY), eased. */
@@ -121,15 +122,16 @@ export default class P2Scene extends FlatScene {
     // cord out of the wall (sets.json flat_p2)
     this.placeSet('flat_p2');
     // the candles, burnt to nothing
-    for (const id of Object.keys(CANDLES)) this.candle(id, false);
+    for (const id of Object.keys(this.candleDefs)) this.candle(id, false);
     // dawn light: the bedroom window (west) keys the closet doorway; the living room's from the
     // south; the parents' room's window through their open door lays a grey pool in the hall
-    this.addPointLight([-1.35, 1.55, -6.6], '#c0c8cc', 1.9, 5.5);
-    this.addPointLight([-0.3, 1.7, 2.4], '#b4bcc2', 1.6, 6.5);
-    this.addPointLight([-0.95, 1.5, -2.25], '#b8c0c6', 1.3, 3.2);
-    this.decals(this.own(createGlowMaterial('#c8d0d4', 0.1, false)), [{ w: 1.0, h: 0.9, pos: [-0.05, 0.004, -2.25], rx: -Math.PI / 2 }]);
-    // the window's grey falls in the doorway: a faint pool on the bedroom carpet
-    this.decals(this.own(createGlowMaterial('#c8d0d4', 0.12, false)), [{ w: 1.6, h: 1.2, pos: [-0.9, 0.004, -6.1], rx: -Math.PI / 2 }]);
+    this.addLights(this.def.lights, { only: ['closet_window', 'living_window', 'hall_door'] });
+    // and the window's grey falls in the closet doorway, a faint pool on the bedroom carpet
+    // (scenes.json p2 glows)
+    for (const id of ['hall_door', 'closet_doorway']) {
+      const g = glowDef(this.def.glows, id);
+      this.decals(this.own(createGlowMaterial(g.color, g.opacity, false, g.falloff ?? 'radial')), glowQuads(g));
+    }
   }
 
   private buildCast(): void {
@@ -145,7 +147,7 @@ export default class P2Scene extends FlatScene {
     this.tv = ctx.assets.getModel('model.prop.portable_tv');
     const scr = findMesh(this.tv, 'emit_screen');
     if (scr) this.liveScreen(scr, [0.5, 0, 1, 0.5], 0.8, '#eef6ff');
-    this.tvLight = new THREE.PointLight('#a8c8e4', TV_LIGHT, 2.6, 1.6);
+    this.tvLight = createLight(this.lightDef('tv')) as THREE.PointLight;
     const sock = this.tv.getObjectByName('SOCKET_Light');
     (sock ?? this.tv).add(this.tvLight);
     // a hand's breadth out from the glass and a little up: at the socket the light sat 25 cm
@@ -170,20 +172,16 @@ export default class P2Scene extends FlatScene {
     this.bridged = adopt(HISS_BRIDGE, this.id);
     super.enter(ctx, spawnId);
     ctx.fade.cut(1);
-    ctx.audio.setReverb('small');
-    ctx.audio.setRoomTone(0.35, 0);
     ctx.renderer.grade = Math.max(ctx.renderer.grade, 0.7);
     // "I kept it on": a child holding it together, her mouth held back (the full flap reads as a grin)
     this.softLine('p2_020_youngleah', this.leah.obj, 0.4, 0.03, 3);
     ctx.cutscenes.registerActor('okoye', this.okoye.obj);
     ctx.cutscenes.registerActor('leah', this.leah.obj, { atPlayer: true });
-    this.offs.push(ctx.events.on('custom', (e) => this.onCustom(e.event)));
+    this.on('custom', (e) => this.onCustom(e.event));
     void this.run();
   }
 
   exit(ctx: GameContext): void {
-    for (const off of this.offs) off();
-    this.offs = [];
     // P.1's hiss was played with persist: stop it here if the black never came
     this.hiss?.stop(0.3);
     this.bridged?.stop(0.3);
@@ -241,7 +239,7 @@ export default class P2Scene extends FlatScene {
     // on Okoye's singles the set is his key from below (a motivated face light, eased in)
     const on = ctx.cutscenes.playing === 'p2_morning' && this.okoye.obj.visible && this.leah.obj.visible && this.shotOnOkoye(ctx);
     this.key += ((on ? OKOYE_KEY : 1) - this.key) * Math.min(1, dt * 4);
-    this.tvLight.intensity = TV_LIGHT * this.key * (0.85 + 0.6 * (this.flicker() - 0.82));
+    this.tvLight.intensity = this.tvPower * this.key * (0.85 + 0.6 * (this.flicker() - 0.82));
   }
 
   /** The cutscene camera is looking at Okoye's face (within ~35 degrees of it). */

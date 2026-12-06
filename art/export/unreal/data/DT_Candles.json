@@ -1,0 +1,134 @@
+[
+  {
+    "Name": "flat__table",
+    "Set": "flat",
+    "Id": "table",
+    "Location": {
+      "X": -29,
+      "Y": -165,
+      "Z": 76.2
+    },
+    "HeightCm": 9,
+    "HasPool": true,
+    "PoolSizeCm": {
+      "X": 100,
+      "Y": 80
+    },
+    "PoolLocation": {
+      "X": -36,
+      "Y": -172,
+      "Z": 75.8
+    },
+    "Note": "on the dinner table"
+  },
+  {
+    "Name": "flat__table2",
+    "Set": "flat",
+    "Id": "table2",
+    "Location": {
+      "X": -52,
+      "Y": -198,
+      "Z": 75
+    },
+    "HeightCm": 5.5,
+    "HasPool": false,
+    "PoolSizeCm": {
+      "X": 0,
+      "Y": 0
+    },
+    "PoolLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "its smaller twin (no pool of its own)"
+  },
+  {
+    "Name": "flat__kitchen",
+    "Set": "flat",
+    "Id": "kitchen",
+    "Location": {
+      "X": 80,
+      "Y": -250,
+      "Z": 90
+    },
+    "HeightCm": 7,
+    "HasPool": true,
+    "PoolSizeCm": {
+      "X": 70,
+      "Y": 50
+    },
+    "PoolLocation": {
+      "X": 72,
+      "Y": -245,
+      "Z": 90.2
+    },
+    "Note": ""
+  },
+  {
+    "Name": "flat__hall",
+    "Set": "flat",
+    "Id": "hall",
+    "Location": {
+      "X": 295,
+      "Y": 30,
+      "Z": 0
+    },
+    "HeightCm": 8,
+    "HasPool": true,
+    "PoolSizeCm": {
+      "X": 120,
+      "Y": 120
+    },
+    "PoolLocation": {
+      "X": 295,
+      "Y": 30,
+      "Z": 0.4
+    },
+    "Note": "on the hall floor"
+  },
+  {
+    "Name": "flat__dresser",
+    "Set": "flat",
+    "Id": "dresser",
+    "Location": {
+      "X": 481,
+      "Y": -90,
+      "Z": 86.2
+    },
+    "HeightCm": 10,
+    "HasPool": true,
+    "PoolSizeCm": {
+      "X": 65,
+      "Y": 40
+    },
+    "PoolLocation": {
+      "X": 484,
+      "Y": -100,
+      "Z": 86.4
+    },
+    "Note": "Leah's room: the way in (P.1 moves the aux light here)"
+  },
+  {
+    "Name": "flat__barricade",
+    "Set": "flat",
+    "Id": "barricade",
+    "Location": {
+      "X": -100,
+      "Y": 54,
+      "Z": 0
+    },
+    "HeightCm": 6,
+    "HasPool": true,
+    "PoolSizeCm": {
+      "X": 100,
+      "Y": 100
+    },
+    "PoolLocation": {
+      "X": -100,
+      "Y": 54,
+      "Z": 0.4
+    },
+    "Note": "the stub on the floor by the barricade: the father works over it"
+  }
+]

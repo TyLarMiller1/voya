@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import { createPS1Material } from '../rendering/ps1Material';
+import { createLight } from '../rendering/lighting';
 import { createGlowMaterial } from '../assets/placeholderModels';
-import { FlatScene, CANDLES } from './flat/FlatScene';
+import { FlatScene } from './flat/FlatScene';
 import { Takes, findMesh } from './flat/cast';
 import { TvBattery } from './flat/tvBattery';
 import { handOver } from './flat/bridge';
@@ -52,7 +53,7 @@ import type { BeatDef } from '../data/schema';
  *     arms. The view holds on the crack, a hard cut to black, and the hiss goes on over the
  *     black into P.2 (played with `persist` and handed over: flat/bridge.ts).
  *     Mix: the scream is the loudest thing in the scene, about level with the dialogue, peaks
- *     under -5 dBFS (through the wall: occluded, SCREAM_VOL).
+ *     under -5 dBFS (through the wall: occluded, scenes.json p1 sounds.scream).
  * The battery lamp: a small strip on the set's front panel under the dials, with a soft halo
  * so it reads at 320x240 (TV_LED_*): green; amber, blinking at 1.2 Hz, once the battery is
  * low; red, blinking faster, near empty. REDUCE FLASHING: it pulses smoothly instead.
@@ -83,18 +84,13 @@ const YOUNG = {
 const SEATED_EYE = 0.72;
 /** The view through the crack: centred down the hall (+z), how far she can turn, and look up/down. */
 const CRACK_LOOK = { yaw: Math.PI, yawRange: 0.62, pitchMin: -1.05, pitchMax: 0.32, soft: 0.14 };
-/** Hiss loops (volume): her own set in her arms; the others are positional. */
+/** Hiss loop (volume): her own set in her arms (the CRT's and the father's: scenes.json p1 sounds). */
 const HISS_HELD = 0.032;
-const HISS_FATHER = 0.04;
-const HISS_CRT = 0.03;
-/** The held TV's light (cold), at full battery. */
-const TV_LIGHT = 0.55;
 /**
  * Where the set sits in her arms, camera space (m): low in the frame, hugged to her, the
  * screen turned up to her face (she watches the static: the battery shows in it).
  */
-const HOLD_AT = new THREE.Vector3(0.0, -0.2, -0.42);
-const HOLD_TILT = -0.5;
+// (its pose: scenes.json p1 tvBattery.holdAt / holdTilt, camera space)
 /**
  * The closet cutscene: Leah's set is the mother's key, from below, cold and flickering with the
  * static (TV_KEY x the held light); it falls to TV_KEY_SHUT as the door closes between them.
@@ -147,8 +143,7 @@ const HISS_BRIDGE = 'flat.hiss';
  * output (BS.1770): M -13.7 LUFS, peak -6.3 dBFS (at 2.6 a run had peaked at -3.5; keep it
  * under -5). The flicker before it: M -17.9, peak -5.5.
  */
-const SCREAM_VOL = 2.3;
-const SCREAM_REF = 6;
+// (its level 2.3 and reach 6 m: scenes.json p1 sounds.scream)
 const SCREAM_OCCLUSION = 0.45;
 /** The battery lamp: a strip on the front panel (SM_PortableTV frame: +z front, +y up, m). */
 const TV_LED_AT: [number, number, number] = [0.066, 0.056, 0.0772];
@@ -220,6 +215,11 @@ export default class P1Scene extends FlatScene {
   private tv!: THREE.Object3D;
   private tvScreen!: THREE.MeshLambertMaterial;
   private tvLight!: THREE.PointLight;
+  /** The held TV's light (cold) at full battery: scenes.json p1 light 'tv'. */
+  private readonly tvPower = this.lightDef('tv').intensity;
+  /** The set in her arms, camera space (scenes.json p1 tvBattery.holdAt / holdTilt). */
+  private readonly HOLD_AT = new THREE.Vector3(...(this.def.tvBattery?.holdAt ?? [0, -0.2, -0.42]));
+  private readonly HOLD_TILT = this.def.tvBattery?.holdTilt ?? -0.5;
   private tvLed!: THREE.MeshLambertMaterial;
   private tvLedHalo!: THREE.MeshLambertMaterial;
   /** The set rides in the mother's hands (placed between them each frame). */
@@ -248,7 +248,6 @@ export default class P1Scene extends FlatScene {
   private heldBlack = 0;
   private figureWalk: { t: number; dur: number } | null = null;
   private fatherTurn: { t: number; dur: number; from: number; to: number } | null = null;
-  private offs: (() => void)[] = [];
   /** Multiplier on the set's light (the closet cutscene's key, TV_KEY), eased toward tvKeyTo. */
   private tvKey = 1;
   private tvKeyTo = -1;
@@ -276,17 +275,15 @@ export default class P1Scene extends FlatScene {
     // the barricade: the bookcase on the front door, the sofa shoved against it, the armchair jammed
     // in, the coffee table dragged out of the way, at an angle (sets.json flat_p1)
     this.placeSet('flat_p1');
-    this.candle('table', true, { w: 1.0, h: 0.8, pos: [-1.72, 0.758, 0.36] });
-    this.candle('table2', true);
-    this.candle('kitchen', true, { w: 0.7, h: 0.5, pos: [-2.45, 0.902, -0.72] });
-    this.candle('hall', true, { w: 1.2, h: 1.2, pos: [0.3, 0.004, -2.95] });
-    this.candle('dresser', true, { w: 0.65, h: 0.4, pos: [-1.0, 0.864, -4.84] });
-    // the stub on the floor by the barricade: the father works over it (lit from below)
-    this.candle('barricade', true, { w: 1.0, h: 1.0, pos: [0.54, 0.004, 1.0] });
+    // every candle lit, each with its pool (sets.json flat candles); the stub on the floor by the
+    // barricade is the one the father works over (lit from below)
+    for (const id of Object.keys(this.candleDefs)) this.candle(id, true);
     // the real lights: the table's candles (warm), the CRT (cold); the held set's and one that moves with the beats
-    this.tableLight = this.addPointLight([-1.72, 1.08, 0.38], '#ff9a4c', 1.5, 4.6);
-    this.crtLight = this.addPointLight([-2.3, 0.74, 1.6], '#a4c6e4', 1.2, 4.2);
-    this.auxLight = this.addPointLight([0.5, 0.42, 0.92], '#ff9a4c', 0.9, 2.6);
+    // (scenes.json p1 lights: table, crt, aux; the set's own 'tv' rides on it, below)
+    const lights = this.addLights(this.def.lights, { only: ['table', 'crt', 'aux'] });
+    this.tableLight = lights.get('table') as THREE.PointLight;
+    this.crtLight = lights.get('crt') as THREE.PointLight;
+    this.auxLight = lights.get('aux') as THREE.PointLight;
   }
 
   private buildCast(): void {
@@ -316,7 +313,7 @@ export default class P1Scene extends FlatScene {
     this.tv = ctx.assets.getModel('model.prop.portable_tv');
     const scr = findMesh(this.tv, 'emit_screen');
     this.tvScreen = scr ? this.liveScreen(scr, [0.5, 0, 1, 0.5], 1.15, '#eef6ff') : this.own(createPS1Material());
-    this.tvLight = new THREE.PointLight('#a8c8e4', TV_LIGHT, 3.0, 1.6);
+    this.tvLight = createLight(this.lightDef('tv')) as THREE.PointLight;
     // the light sits just off the glass, level with the case front (which it only grazes, so the
     // case never flares) and washes what faces the screen: the mother's front, Leah's face, walls
     this.lightOnSet();
@@ -342,8 +339,8 @@ export default class P1Scene extends FlatScene {
 
     // the first-person hold: the set in the lower frame
     this.view.add(this.slot);
-    this.slot.position.copy(HOLD_AT);
-    this.slot.rotation.set(HOLD_TILT, 0, 0);
+    this.slot.position.copy(this.HOLD_AT);
+    this.slot.rotation.set(this.HOLD_TILT, 0, 0);
     this.view.visible = false;
   }
 
@@ -443,36 +440,31 @@ export default class P1Scene extends FlatScene {
     // the player camera carries the first-person hold
     this.scene.add(ctx.player.camera);
     ctx.player.camera.add(this.view);
-    ctx.audio.setReverb('small');
     ctx.renderer.grade = Math.max(ctx.renderer.grade, 0.6);
-    this.rain = ctx.audio.play('amb.rain.distant', { loop: true, volume: 0.05, fadeIn: 2, noCaption: true, position: new THREE.Vector3(-0.6, 1.6, 3.4), refDistance: 2.5 });
-    this.siren = ctx.audio.play('sfx.siren.distant', { loop: true, volume: 0.012, fadeIn: 4, noCaption: true, position: new THREE.Vector3(3, 6, 12), refDistance: 4 });
-    this.crtHiss = ctx.audio.play('sfx.p1.tv', { loop: true, volume: HISS_CRT, noCaption: true, position: new THREE.Vector3(-2.5, 0.75, 1.6), refDistance: 1.2, offset: 2.1 });
-    this.fatherHiss = ctx.audio.play('sfx.p1.tv', { loop: true, volume: HISS_FATHER, noCaption: true, position: new THREE.Vector3(0.5, 1.3, 2.2), refDistance: 1.0, offset: 4.4 });
-    ctx.audio.setRoomTone(0.7, 1);
+    // the beds (scenes.json p1 sounds: asset, position, level, reach)
+    this.rain = this.playSound('rain', { fadeIn: 2, noCaption: true });
+    this.siren = this.playSound('siren', { fadeIn: 4, noCaption: true });
+    this.crtHiss = this.playSound('crt_hiss', { noCaption: true, offset: 2.1 });
+    this.fatherHiss = this.playSound('father_hiss', { noCaption: true, offset: 4.4 });
     this.softLine(SOFT_LINE, this.mother.obj, MOUTH_SOFT, MOUTH_TREMOR, 2);
     ctx.cutscenes.registerActor('mother', this.mother.obj);
     ctx.cutscenes.registerActor('leah', this.huddle.obj, { atPlayer: true });
-    this.offs.push(
-      ctx.events.on('custom', (e) => this.onCustom(e.event)),
-      ctx.events.on('cutscene:start', () => {
-        this.view.visible = false;
-      }),
-      ctx.events.on('dialogue:line', (e) => {
-        if (e.id === 'p1_040_mother') this.kneelToHer();
-      }),
-      ctx.events.on('dialogue:lineEnd', (e) => {
-        if (e.id === 'p1_040_mother') this.startHandover();
-      }),
-    );
+    this.on('custom', (e) => this.onCustom(e.event));
+    this.on('cutscene:start', () => {
+      this.view.visible = false;
+    });
+    this.on('dialogue:line', (e) => {
+      if (e.id === 'p1_040_mother') this.kneelToHer();
+    });
+    this.on('dialogue:lineEnd', (e) => {
+      if (e.id === 'p1_040_mother') this.startHandover();
+    });
     const resumed = ctx.flags.get('p1_closet_now') === true;
     if (resumed) void this.resume();
     else void this.opening();
   }
 
   exit(ctx: GameContext): void {
-    for (const off of this.offs) off();
-    this.offs = [];
     ctx.player.camera.remove(this.view);
     this.scene.remove(ctx.player.camera);
     ctx.player.lookLimit = null;
@@ -505,7 +497,7 @@ export default class P1Scene extends FlatScene {
     ctx.audio.setRoomTone(0.25, 3);
     if (!(await this.wait(5.2))) return;
     // the stairwell, slow and wet, behind the front door
-    const st = ctx.audio.play('sfx.p1.stairwell', { position: new THREE.Vector3(2.9, 1.0, 2.4), refDistance: 2.2, occlusion: true, volume: 1.1 });
+    const st = this.playSound('stairwell', { occlusion: true });
     st.setOcclusion(0.55, 0);
     if (!(await this.wait(2.5))) return;
     this.flickerAll(0.9);
@@ -547,7 +539,7 @@ export default class P1Scene extends FlatScene {
     this.battery.reset();
     this.startHiss();
     // the moving light goes to Leah's room: the dresser candle is the way in
-    const c = CANDLES.dresser.pos;
+    const c = this.candleDefs.dresser.pos;
     this.auxLight.position.set(c[0], c[1] + 0.25, c[2] - 0.08);
     this.auxLight.color.set('#ff9a4c');
     this.auxLight.intensity = 1.0;
@@ -613,7 +605,7 @@ export default class P1Scene extends FlatScene {
     this.hiss?.stop(0.05);
     this.hiss = null;
     if (!(await this.wait(1.4))) return;
-    const st = ctx.audio.play('sfx.p1.stairwell', { position: new THREE.Vector3(2.4, 1.0, 2.0), refDistance: 2.2, occlusion: true, volume: 1.3 });
+    const st = this.playSound('stairwell_near', { occlusion: true });
     st.setOcclusion(0.25, 0);
     if (!(await this.wait(2.2))) return;
     await ctx.fade.to(1, 1.4);
@@ -682,7 +674,7 @@ export default class P1Scene extends FlatScene {
     this.tvLight.position.set(0, -0.2, -0.26);
     this.tvKey = 1;
     this.tvKeyTo = -1;
-    if (this.slot.parent === this.view) this.slot.position.set(HOLD_AT.x, HOLD_AT.y - 0.06, HOLD_AT.z + 0.04);
+    if (this.slot.parent === this.view) this.slot.position.set(this.HOLD_AT.x, this.HOLD_AT.y - 0.06, this.HOLD_AT.z + 0.04);
     this.huddle.obj.visible = false;
     // the beats (scenes.json p1 beats.hold_still), in time order, on game time
     const beats = this.def.beats?.hold_still ?? [];
@@ -705,10 +697,10 @@ export default class P1Scene extends FlatScene {
       case 'door_crack':
         // the door, not latched, eases back to its crack: the strip of hall light she watches through
         this.swingDoor(this.doors.closetL, 15, dur);
-        ctx.audio.play('sfx.p1.creak', { position: _v.set(-0.4, 1.0, -7.6), refDistance: 1.0, volume: 0.35, noCaption: true });
+        this.playSound('door_crack', { noCaption: true });
         break;
       case 'floorboard':
-        ctx.audio.play('sfx.p1.creak', { position: _v.set(0.1, 0.1, -3.2), refDistance: 1.5, volume: 0.6 });
+        this.playSound('floorboard');
         break;
       case 'screen_bends':
         // his screen bends
@@ -754,7 +746,7 @@ export default class P1Scene extends FlatScene {
         break;
       case 'scream': {
         // the living room, through the hall and Leah's door: loud, dulled by the walls
-        const scream = ctx.audio.play('sfx.p1.scream', { position: _v.set(-0.8, 1.5, -0.2), refDistance: SCREAM_REF, volume: SCREAM_VOL, occlusion: true });
+        const scream = this.playSound('scream', { occlusion: true });
         scream.setOcclusion(SCREAM_OCCLUSION, 0);
         break;
       }
@@ -853,8 +845,8 @@ export default class P1Scene extends FlatScene {
     // the set breathes with her: a slow sway, the step bob
     if (this.tv.parent === this.slot && this.slot.parent === this.view) {
       const bob = Math.sin(p.gaitPhase * Math.PI * 2) * 0.006;
-      this.slot.rotation.set(HOLD_TILT + Math.sin(t * 1.4) * 0.012, Math.sin(t * 0.9) * 0.02, Math.sin(t * 1.1) * 0.01);
-      this.slot.position.y = (this.phase === 'hold' ? HOLD_AT.y - 0.06 : HOLD_AT.y) + bob + Math.sin(t * 1.4) * 0.002;
+      this.slot.rotation.set(this.HOLD_TILT + Math.sin(t * 1.4) * 0.012, Math.sin(t * 0.9) * 0.02, Math.sin(t * 1.1) * 0.01);
+      this.slot.position.y = (this.phase === 'hold' ? this.HOLD_AT.y - 0.06 : this.HOLD_AT.y) + bob + Math.sin(t * 1.4) * 0.002;
     }
 
     // ---- screens: flicker, the battery, the warp, death
@@ -890,7 +882,7 @@ export default class P1Scene extends FlatScene {
         this.mother.obj.visible = false;
       }
     }
-    this.tvLight.intensity = TV_LIGHT * this.tvKey * b * fk * held * (0.85 + 0.6 * (k - 0.82));
+    this.tvLight.intensity = this.tvPower * this.tvKey * b * fk * held * (0.85 + 0.6 * (k - 0.82));
     if (this.hiss) this.hiss.setVolume(HISS_HELD * (b > 0.2 ? 0.6 + 0.4 * b : 0.15) * (held > 0 ? 1 : 0), 0.03);
     // the battery lamp: green; amber, blinking, once low; red, blinking faster, near empty.
     // Calm (reduce flashing): a slow smooth pulse instead of the on/off blink.

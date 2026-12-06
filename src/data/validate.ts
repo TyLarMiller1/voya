@@ -107,15 +107,22 @@ export const KNOWN_KEYS = {
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats'],
-  mark: ['pos', 'yaw', 'face', 'model'],
+  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'lights', 'bake', 'sounds', 'glows'],
+  light: ['id', 'type', 'color', 'intensity', 'pos', 'range', 'decay', 'target', 'angle', 'penumbra', 'ground', 'socket', 'offset', 'flicker', 'variant', 'note'],
+  bakeEmitter: ['id', 'pos', 'radius', 'color', 'wrap', 'dir', 'pow', 'note'],
+  sound: ['sound', 'pos', 'volume', 'refDistance', 'loop', 'note'],
+  mark: ['pos', 'yaw', 'face', 'model', 'gaze'],
   path: ['model', 'points', 'speed', 'start'],
   beat: ['t', 'id', 'duration', 'note'],
   sets: ['version', 'sets'],
-  set: ['frame', 'cullCell', 'placements'],
+  set: ['frame', 'cullCell', 'lights', 'bake', 'glows', 'candles', 'placements'],
+  glow: ['id', 'color', 'opacity', 'falloff', 'variant', 'quads', 'note'],
+  glowQuad: ['size', 'pos', 'rx', 'ry', 'c'],
+  candle: ['pos', 'h', 'pool', 'note'],
+  candlePool: ['size', 'pos'],
   setPlacement: ['asset', 'pos', 'rotY', 'scale', 'collide', 'soft', 'surface', 'emit', 'water', 'mirrorY', 'variant', 'name', 'tag'],
   titleView: ['pos', 'look', 'fov'],
-  tvBattery: ['walkSeconds', 'runFactor', 'start', 'low'],
+  tvBattery: ['walkSeconds', 'runFactor', 'start', 'low', 'holdAt', 'holdTilt'],
   environment: ['background', 'fog', 'ambient'],
   fog: ['color', 'near', 'far'],
   ambient: ['color', 'intensity'],
@@ -365,6 +372,22 @@ export function checkSets(sets: SetsData, assets: AssetManifest, err: (m: string
     unknownKeys(set, KNOWN_KEYS.set, where, err);
     if (typeof set.frame !== 'string' || !set.frame.trim()) err(`${where}: needs a "frame" (its origin and axes, in words)`);
     if (set.cullCell !== undefined && !(finite(set.cullCell) && set.cullCell > 0)) err(`${where}: "cullCell" must be metres > 0`);
+    checkLights(set.lights, where, err);
+    if (set.glows !== undefined) checkGlows(set.glows, `${where} glows`, err);
+    for (const [cid, c] of Object.entries(set.candles ?? {})) {
+      const w = `${where} candle ${cid}`;
+      unknownKeys(c, KNOWN_KEYS.candle, w, err);
+      if (!vec3(c.pos)) err(`${w}: "pos" must be [x, y, z] metres`);
+      if (!(finite(c.h) && c.h > 0)) err(`${w}: "h" must be metres > 0`);
+      if (c.pool !== undefined) {
+        unknownKeys(c.pool, KNOWN_KEYS.candlePool, `${w} pool`, err);
+        if (!vec3(c.pool.pos) || !size2(c.pool.size)) err(`${w} pool: needs "size" [w, d] > 0 and "pos" [x, y, z]`);
+      }
+    }
+    for (const [variant, list] of Object.entries(set.bake ?? {})) {
+      if (!SLOT.test(variant)) err(`${where} bake: variant names are letters, digits and _`);
+      checkBake(list, `${where} bake.${variant}`, err);
+    }
     if (!Array.isArray(set.placements) || !set.placements.length) {
       err(`${where}: needs a list of "placements"`);
       continue;
@@ -390,6 +413,84 @@ export function checkSets(sets: SetsData, assets: AssetManifest, err: (m: string
   }
 }
 
+const LIGHT_TYPES = new Set(['point', 'spot', 'directional', 'hemisphere']);
+const HEX = /^#[0-9a-fA-F]{6}$/;
+/** AudioSystem REVERB_PRESETS (scenes.json `reverb`). */
+export const REVERB_NAMES = ['room', 'corridor', 'small', 'street'] as const;
+
+/** Real lights (scenes.json / sets.json `lights`): ids unique in their list, the keys their type uses. */
+export function checkLights(list: unknown, where: string, err: (m: string) => void): void {
+  if (list === undefined) return;
+  if (!Array.isArray(list)) return err(`${where} lights: must be a list`);
+  const ids = new Set<string>();
+  list.forEach((l: Record<string, unknown>, i) => {
+    const w = `${where} light ${typeof l?.id === 'string' ? l.id : i}`;
+    unknownKeys(l, KNOWN_KEYS.light, w, err);
+    // one id per variant: a set's morning and night lights share their ids (the code asks for 'window')
+    const key = `${String(l.id)}|${String(l.variant ?? '')}`;
+    if (typeof l.id !== 'string' || !SLOT.test(l.id)) err(`${w}: "id" must be a name (letters, digits, _)`);
+    else if (ids.has(key)) err(`${w}: duplicate light id${l.variant ? ` in variant ${String(l.variant)}` : ''}`);
+    else ids.add(key);
+    const type = String(l.type);
+    if (!LIGHT_TYPES.has(type)) err(`${w}: unknown type "${type}" (use point, spot, directional or hemisphere)`);
+    if (typeof l.color !== 'string' || !HEX.test(l.color)) err(`${w}: "color" must be #rrggbb`);
+    if (!(finite(l.intensity) && (l.intensity as number) >= 0)) err(`${w}: "intensity" must be >= 0`);
+    if (type !== 'hemisphere' && !vec3(l.pos)) err(`${w}: "pos" must be [x, y, z] metres (with a "socket": where the socket is authored, the fallback)`);
+    if ((type === 'spot' || type === 'directional') && !vec3(l.target)) err(`${w}: a ${type} light needs a "target" [x, y, z]`);
+    if (type === 'spot' && !(finite(l.angle) && (l.angle as number) > 0 && (l.angle as number) <= 90)) err(`${w}: "angle" must be the cone's half angle, 0..90 degrees`);
+    if (l.penumbra !== undefined && !(finite(l.penumbra) && (l.penumbra as number) >= 0 && (l.penumbra as number) <= 1)) err(`${w}: "penumbra" must be 0..1`);
+    if (l.range !== undefined && !(finite(l.range) && (l.range as number) >= 0)) err(`${w}: "range" must be metres >= 0`);
+    if (l.decay !== undefined && !(finite(l.decay) && (l.decay as number) >= 0)) err(`${w}: "decay" must be >= 0`);
+    if (type === 'hemisphere' && (typeof l.ground !== 'string' || !HEX.test(l.ground))) err(`${w}: a hemisphere light needs a "ground" #rrggbb`);
+    if (l.socket !== undefined && !(typeof l.socket === 'string' && /^[\w.]+:\w+$/.test(l.socket))) err(`${w}: "socket" must be "<row name or asset id>:<Socket>"`);
+    if (l.offset !== undefined && !vec3(l.offset)) err(`${w}: "offset" must be [x, y, z] metres`);
+    for (const k of ['flicker', 'variant'] as const) if (l[k] !== undefined && !(typeof l[k] === 'string' && SLOT.test(l[k] as string))) err(`${w}: "${k}" must be a name`);
+  });
+}
+
+/** Baked fill emitters (scenes.json `bake`, sets.json `bake.<variant>`). */
+const size2 = (v: unknown): boolean => Array.isArray(v) && v.length === 2 && v.every((n) => finite(n) && n > 0);
+const GLOW_FALLOFFS = ['radial', 'flat', 'streak', 'halo', 'capsule'];
+
+/** Glow decals (GlowDef): ids unique per id + variant, a colour, opacity 0..1, quads with a size and a place. */
+export function checkGlows(list: unknown, where: string, err: (m: string) => void): void {
+  if (!Array.isArray(list)) return err(`${where}: must be a list of glows`);
+  const seen = new Set<string>();
+  list.forEach((g: Record<string, unknown>, i) => {
+    const w = `${where}[${i}]${typeof g?.id === 'string' ? ` (${g.id})` : ''}`;
+    unknownKeys(g, KNOWN_KEYS.glow, w, err);
+    if (typeof g.id !== 'string' || !g.id) err(`${w}: needs an "id"`);
+    const key = `${g.id}|${g.variant ?? ''}`;
+    if (seen.has(key)) err(`${w}: duplicate id "${g.id}"${g.variant ? ` for variant "${g.variant}"` : ''}`);
+    seen.add(key);
+    if (typeof g.color !== 'string' || !HEX.test(g.color)) err(`${w}: "color" must be #rrggbb`);
+    if (!(finite(g.opacity) && (g.opacity as number) >= 0 && (g.opacity as number) <= 1)) err(`${w}: "opacity" must be 0..1`);
+    if (g.falloff !== undefined && !GLOW_FALLOFFS.includes(g.falloff as string)) err(`${w}: unknown falloff "${g.falloff}"${suggest(String(g.falloff), GLOW_FALLOFFS).replace('known keys', 'use')}`);
+    if (!Array.isArray(g.quads) || !g.quads.length) return err(`${w}: needs a list of "quads"`);
+    (g.quads as Record<string, unknown>[]).forEach((q, j) => {
+      const wq = `${w} quads[${j}]`;
+      unknownKeys(q, KNOWN_KEYS.glowQuad, wq, err);
+      if (!size2(q.size)) err(`${wq}: "size" must be [w, h] metres > 0`);
+      if (!vec3(q.pos)) err(`${wq}: "pos" must be [x, y, z] metres`);
+      for (const k of ['rx', 'ry', 'c'] as const) if (q[k] !== undefined && !finite(q[k])) err(`${wq}: "${k}" must be a number`);
+    });
+  });
+}
+
+export function checkBake(list: unknown, where: string, err: (m: string) => void): void {
+  if (!Array.isArray(list)) return err(`${where}: must be a list of emitters`);
+  list.forEach((e: Record<string, unknown>, i) => {
+    const w = `${where}[${i}]${typeof e?.id === 'string' ? ` (${e.id})` : ''}`;
+    unknownKeys(e, KNOWN_KEYS.bakeEmitter, w, err);
+    if (!vec3(e.pos)) err(`${w}: "pos" must be [x, y, z] metres`);
+    if (!(finite(e.radius) && (e.radius as number) > 0)) err(`${w}: "radius" must be metres > 0`);
+    if (!(vec3(e.color) && (e.color as number[]).every((v) => v >= 0))) err(`${w}: "color" must be linear [r, g, b] >= 0`);
+    if (!(finite(e.wrap) && (e.wrap as number) >= 0 && (e.wrap as number) <= 1)) err(`${w}: "wrap" must be 0..1`);
+    if (e.dir !== undefined && !(vec3(e.dir) && Math.abs(Math.hypot(...(e.dir as number[])) - 1) < 0.02)) err(`${w}: "dir" must be a unit vector`);
+    if (e.pow !== undefined && !(finite(e.pow) && (e.pow as number) > 0)) err(`${w}: "pow" must be > 0`);
+  });
+}
+
 /** A scene's marks, walker paths and beat timelines. */
 function checkLayout(id: string, s: ScenesData['scenes'][string], d: GameData, err: (m: string) => void): void {
   for (const [name, m] of Object.entries(s.marks ?? {})) {
@@ -400,6 +501,7 @@ function checkLayout(id: string, s: ScenesData['scenes'][string], d: GameData, e
     if (m.yaw !== undefined && !finite(m.yaw)) err(`${w}: "yaw" must be degrees`);
     if (m.face !== undefined && !(Array.isArray(m.face) && m.face.length === 2 && m.face.every(finite))) err(`${w}: "face" must be a point [x, z]`);
     if (m.yaw !== undefined && m.face !== undefined) err(`${w}: give "yaw" or "face", not both`);
+    if (m.gaze !== undefined && !(Array.isArray(m.gaze) && m.gaze.length === 3 && m.gaze.every(finite))) err(`${w}: "gaze" must be a point [x, y, z]`);
     if (m.model !== undefined) modelRef(m.model, d.assets, w, err);
   }
   for (const [name, p] of Object.entries(s.paths ?? {})) {
@@ -636,9 +738,26 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       unknownKeys(b, KNOWN_KEYS.tvBattery, `scene ${id} tvBattery`, err);
       if (!(b.walkSeconds > 0) || !(b.runFactor >= 1)) err(`scene ${id} tvBattery: "walkSeconds" must be > 0 and "runFactor" >= 1`);
       if (!(b.start > 0 && b.start <= 1) || !(b.low >= 0 && b.low < b.start)) err(`scene ${id} tvBattery: need 0 < "start" <= 1 and 0 <= "low" < "start"`);
+      if (b.holdAt !== undefined && !(Array.isArray(b.holdAt) && b.holdAt.length === 3 && b.holdAt.every((n) => finite(n)))) err(`scene ${id} tvBattery: "holdAt" must be [x, y, z] (camera space, metres)`);
+      if (b.holdTilt !== undefined && !(finite(b.holdTilt) && Math.abs(b.holdTilt) <= Math.PI)) err(`scene ${id} tvBattery: "holdTilt" must be radians in -pi..pi`);
     }
     (s.lightZones ?? []).forEach((z, i) => unknownKeys(z, KNOWN_KEYS.lightZone, `scene ${id} lightZones[${i}]`, err));
     checkLayout(id, s, d, err);
+    checkLights(s.lights, `scene ${id}`, err);
+    if (s.glows !== undefined) checkGlows(s.glows, `scene ${id} glows`, err);
+    if (s.bake !== undefined) checkBake(s.bake, `scene ${id} bake`, err);
+    if (s.roomTone !== undefined && !(finite(s.roomTone) && s.roomTone >= 0 && s.roomTone <= 1)) err(`scene ${id}: "roomTone" must be 0..1`);
+    if (s.reverb !== undefined && !(REVERB_NAMES as readonly string[]).includes(s.reverb)) err(`scene ${id}: unknown reverb "${s.reverb}"${suggest(String(s.reverb), [...REVERB_NAMES]).replace('known keys', 'use')}`);
+    for (const [sid, so] of Object.entries(s.sounds ?? {})) {
+      const w = `scene ${id} sound ${sid}`;
+      unknownKeys(so, KNOWN_KEYS.sound, w, err);
+      if (!SLOT.test(sid)) err(`${w}: sound names are letters, digits and _`);
+      if (typeof so.sound !== 'string' || d.assets.assets[so.sound]?.type !== 'audio') err(`${w}: "sound" must be an audio asset id`);
+      if (!vec3(so.pos)) err(`${w}: "pos" must be [x, y, z] metres`);
+      if (so.volume !== undefined && !(finite(so.volume) && so.volume >= 0)) err(`${w}: "volume" must be >= 0`);
+      if (so.refDistance !== undefined && !(finite(so.refDistance) && so.refDistance > 0)) err(`${w}: "refDistance" must be metres > 0`);
+      if (so.loop !== undefined && typeof so.loop !== 'boolean') err(`${w}: "loop" must be true or false`);
+    }
     if (s.module && !sceneModules.includes(s.module)) err(`scene ${id}: uses "module": "${s.module}" but there is no file src/scenes/${s.module}.ts`);
     if (s.module && !s.spawns?.default) warn(`scene ${id}: has no "default" spawn`);
     if (s.objective !== undefined && s.objective !== null && (typeof s.objective !== 'string' || !objIds.has(s.objective)))

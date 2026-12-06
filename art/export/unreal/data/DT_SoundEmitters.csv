@@ -1,0 +1,21 @@
+Name,Scene,Id,Sound,Location,Volume,RefDistanceCm,Loop,Note
+p1__rain,p1,rain,amb.rain.distant,"(X=-340,Y=-60,Z=160)",0.05,250,True,rain on the living room window
+p1__siren,p1,siren,sfx.siren.distant,"(X=-1200,Y=300,Z=600)",0.012,400,True,a curfew siren far off over the estate
+p1__crt_hiss,p1,crt_hiss,sfx.p1.tv,"(X=-160,Y=-250,Z=75)",0.03,120,True,the living room CRT's static (p1 HISS_CRT)
+p1__father_hiss,p1,father_hiss,sfx.p1.tv,"(X=-220,Y=50,Z=130)",0.04,100,True,the father's chest screen (p1 HISS_FATHER)
+p1__stairwell,p1,stairwell,sfx.p1.stairwell,"(X=-240,Y=290,Z=100)",1.1,220,False,"footsteps in the stairwell behind the front door, slow and wet (occluded 0.55)"
+p1__stairwell_near,p1,stairwell_near,sfx.p1.stairwell,"(X=-200,Y=240,Z=100)",1.3,220,False,"the stairwell again, at the door (occluded 0.25)"
+p1__door_crack,p1,door_crack,sfx.p1.creak,"(X=760,Y=-40,Z=100)",0.35,100,False,beat door_crack: the closet door eases back to its crack
+p1__floorboard,p1,floorboard,sfx.p1.creak,"(X=320,Y=10,Z=10)",0.6,150,False,beat floorboard: a board in the hall
+p1__scream,p1,scream,sfx.p1.scream,"(X=20,Y=-80,Z=150)",2.3,600,False,through the wall (occluded; p1 SCREAM_VOL / SCREAM_REF)
+1_1__city,1_1,city,amb.apt.city,"(X=260,Y=-30,Z=140)",1,220,True,"the street eight metres down, through the window glass (level: stayBright BED.city)"
+1_2__hum,1_2,hum,amb.shop.hum,"(X=160,Y=-50,Z=160)",1,300,True,"the shop's fluorescent hum, from the batten (OKOYE_MIX.hum)"
+1_2__street,1_2,street,amb.shop.street,"(X=-420,Y=-90,Z=140)",1,300,True,the street through the window glass (occluded; OKOYE_MIX.street)
+1_2__door,1_2,door,sfx.shop.door,"(X=-350,Y=185,Z=100)",1,200,False,the shop door closing behind her as she comes in (OKOYE_MIX.door)
+1_4__kitchen,1_4,kitchen,amb.1_4.kitchen,"(X=275,Y=330,Z=100)",1,160,True,Dana's kitchen: pans and the extractor (occluded; level peterHome BED.kitchen)
+1_4__simmer,1_4,simmer,amb.1_4.simmer,"(X=280,Y=334,Z=100)",1,120,True,the stew pot on the cooker
+1_4__kids,1_4,kids,amb.1_4.kids,"(X=60,Y=-210,Z=80)",1,220,True,June and Milo playing in the living room
+1_4__clatter,1_4,clatter,amb.1_4.clatter,"(X=140,Y=260,Z=90)",1,200,True,plates and cutlery at the table
+1_4__tv,1_4,tv,amb.1_4.tv,"(X=250,Y=-247,Z=80)",1,150,True,the family's TV (Milo watches it)
+1_4__street,1_4,street,amb.1_4.street,"(X=-350,Y=-205,Z=140)",1,300,True,the street through the front window
+1_4__fridge,1_4,fridge,amb.1_4.fridge_hum,"(X=150,Y=340,Z=40)",1,80,True,the fridge's hum
