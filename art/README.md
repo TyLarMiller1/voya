@@ -6,22 +6,22 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 
 | Asset | Script | Web build | Unreal | Texture |
 | --- | --- | --- | --- | --- |
-| `SK_SuitedFigure` (`model.figure`) | `build_suited_figure.py` | `public/assets/models/suited_figure.glb` | `export/unreal/SK_SuitedFigure.fbx` | `textures/T_SuitedFigure_D.png` |
-| `SK_Leah` (`model.leah`) | `build_leah.py` | `public/assets/models/leah.glb` | `export/unreal/SK_Leah.fbx` | `textures/T_Leah_D.png`, `T_LeahSuit_D.png` |
-| `SK_Okoye` (`model.okoye`) | `build_okoye.py` | `public/assets/models/okoye.glb` | `export/unreal/SK_Okoye.fbx` | `textures/T_Okoye_D.png` |
-| `SK_OkoyeYoung` (`model.okoye_young`) | `build_okoye.py -- young` | `public/assets/models/okoye_young.glb` | `export/unreal/SK_OkoyeYoung.fbx` | `textures/T_OkoyeYoung_D.png` |
-| `SK_Father` (`model.father`) | `build_parents.py -- father` | `public/assets/models/father.glb` | `export/unreal/SK_Father.fbx` | `textures/T_Father_D.png` |
-| `SK_Mother` (`model.mother`) | `build_parents.py -- mother` | `public/assets/models/mother.glb` | `export/unreal/SK_Mother.fbx` | `textures/T_Mother_D.png` |
-| `SK_LeahYoung` (`model.leah_young`) | `build_leah_young.py` | `public/assets/models/leah_young.glb` | `export/unreal/SK_LeahYoung.fbx` | `textures/T_LeahYoung_D.png` |
+| `SK_SuitedFigure` (`model.figure`) | `build_suited_figure.py` | `public/assets/models/SK_SuitedFigure.glb` | `export/unreal/SK_SuitedFigure.fbx` | `textures/T_SuitedFigure_D.png` |
+| `SK_Leah` (`model.leah`) | `build_leah.py` | `public/assets/models/SK_Leah.glb` | `export/unreal/SK_Leah.fbx` | `textures/T_Leah_D.png`, `T_LeahSuit_D.png` |
+| `SK_Okoye` (`model.okoye`) | `build_okoye.py` | `public/assets/models/SK_Okoye.glb` | `export/unreal/SK_Okoye.fbx` | `textures/T_Okoye_D.png` |
+| `SK_OkoyeYoung` (`model.okoye_young`) | `build_okoye.py -- young` | `public/assets/models/SK_OkoyeYoung.glb` | `export/unreal/SK_OkoyeYoung.fbx` | `textures/T_OkoyeYoung_D.png` |
+| `SK_Father` (`model.father`) | `build_parents.py -- father` | `public/assets/models/SK_Father.glb` | `export/unreal/SK_Father.fbx` | `textures/T_Father_D.png` |
+| `SK_Mother` (`model.mother`) | `build_parents.py -- mother` | `public/assets/models/SK_Mother.glb` | `export/unreal/SK_Mother.fbx` | `textures/T_Mother_D.png` |
+| `SK_LeahYoung` (`model.leah_young`) | `build_leah_young.py` | `public/assets/models/SK_LeahYoung.glb` | `export/unreal/SK_LeahYoung.fbx` | `textures/T_LeahYoung_D.png` |
 | `SK_LeahArms` (`model.arms.leah`, first-person arms) | `build_fp_arms.py -- rig=adult` | `public/assets/models/SK_LeahArms.glb` | `export/unreal/SK_LeahArms.fbx` | `textures/T_LeahArms_D.png` |
 | `SK_LeahYoungArms` (`model.arms.leah_young`, first-person arms) | `build_fp_arms.py -- rig=young` | `public/assets/models/SK_LeahYoungArms.glb` | `export/unreal/SK_LeahYoungArms.fbx` | `textures/T_LeahYoungArms_D.png` |
-| `SK_Peter` (`model.peter`) | `build_peter.py` | `public/assets/models/peter.glb` | `export/unreal/SK_Peter.fbx` | `textures/T_Peter_D.png` |
-| `SK_Dana` (`model.dana`) | `build_dana.py` | `public/assets/models/dana.glb` | `export/unreal/SK_Dana.fbx` | `textures/T_Dana_D.png` |
-| `SK_Milo` (`model.milo`) | `build_milo.py` | `public/assets/models/milo.glb` | `export/unreal/SK_Milo.fbx` | `textures/T_Milo_D.png` |
-| `SK_June` (`model.june`) | `build_june.py` | `public/assets/models/june.glb` | `export/unreal/SK_June.fbx` | `textures/T_June_D.png` |
-| `SK_Citizen_A` (`model.citizen.a`) | `build_citizens.py -- variant=a` | `public/assets/models/citizen_a.glb` | `export/unreal/SK_Citizen_A.fbx` | `textures/T_Citizen_A_D.png` |
-| `SK_Citizen_B` (`model.citizen.b`) | `build_citizens.py -- variant=b` | `public/assets/models/citizen_b.glb` | `export/unreal/SK_Citizen_B.fbx` | `textures/T_Citizen_B_D.png` |
-| `SK_Citizen_C` (`model.citizen.c`) | `build_citizens.py -- variant=c` | `public/assets/models/citizen_c.glb` | `export/unreal/SK_Citizen_C.fbx` | `textures/T_Citizen_C_D.png` |
+| `SK_Peter` (`model.peter`) | `build_peter.py` | `public/assets/models/SK_Peter.glb` | `export/unreal/SK_Peter.fbx` | `textures/T_Peter_D.png` |
+| `SK_Dana` (`model.dana`) | `build_dana.py` | `public/assets/models/SK_Dana.glb` | `export/unreal/SK_Dana.fbx` | `textures/T_Dana_D.png` |
+| `SK_Milo` (`model.milo`) | `build_milo.py` | `public/assets/models/SK_Milo.glb` | `export/unreal/SK_Milo.fbx` | `textures/T_Milo_D.png` |
+| `SK_June` (`model.june`) | `build_june.py` | `public/assets/models/SK_June.glb` | `export/unreal/SK_June.fbx` | `textures/T_June_D.png` |
+| `SK_Citizen_A` (`model.citizen.a`) | `build_citizens.py -- variant=a` | `public/assets/models/SK_Citizen_A.glb` | `export/unreal/SK_Citizen_A.fbx` | `textures/T_Citizen_A_D.png` |
+| `SK_Citizen_B` (`model.citizen.b`) | `build_citizens.py -- variant=b` | `public/assets/models/SK_Citizen_B.glb` | `export/unreal/SK_Citizen_B.fbx` | `textures/T_Citizen_B_D.png` |
+| `SK_Citizen_C` (`model.citizen.c`) | `build_citizens.py -- variant=c` | `public/assets/models/SK_Citizen_C.glb` | `export/unreal/SK_Citizen_C.fbx` | `textures/T_Citizen_C_D.png` |
 | `SM_Shop*`, `SM_Oscilloscope`... (`model.prop.shop_*` etc., Okoye's Repair) | `props/build_okoye_shop.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_OkoyeShop_D.png` |
 
 ## Rebuilding
@@ -87,8 +87,32 @@ Every person but the suited figure and Leah is built on **one kit, `lib/peopleki
   buckles, cinch; `suit_spec(B, ...)` sizes `S` to a body), `crt` a homemade rig's set,
   `suit_screen(name, unit, gain=)` / `screen_mesh` the glass (a 4x3 grid, a white `Col`
   layer, `screenGain` extra), `sticker` the decals. Mesh names are fixed for the game:
-  `screen_front`, `screen_back`, `suit`, `badge`, `apron`; bones Mannequin plus `jaw` and
-  `eyelid_upper_l/r`.
+  `screen_front`, `screen_back`, `suit`, `badge`, `apron`; bones Mannequin plus `jaw`,
+  `eyelid_upper_l/r` and the expression bones `brow_l/r`, `lip_corner_l/r`.
+  A suit unit is a tube TV, never a board: `suit_crt` builds it at least `CRT_DEPTH`
+  (0.5) x its width deep (`crt_depth(w, d)`; a 0.36 m chest unit is 0.18 m deep), the
+  tube's bell tapering back to the body, vent slots on the flanks; the straps leave from
+  the housing's back half (no strap bridging the air), over the shoulders with their
+  buckles, and the cinch round the ribs. `suit(b, S)` takes atlas overrides
+  (`uv_housing`, `uv_housing_back`, `uv_strap`, `uv_metal`, `knob_uv`) for a character
+  whose atlas differs (Okoye).
+- **Expressions:** the inner brows (`brow_l/r`) and the mouth's corners (`lip_corner_l/r`)
+  are short bones on the face (`Head.face_bones`, weights by `Head.face_weights`), moved by
+  a take (`pk.with_expression(pose_fn, HEAD, 'grief')`, presets in `pk.EXPRESSIONS`:
+  `frightened`, `numb`, `grief`, `neutral`). Every take keys their location (rest when it
+  sets none, `charkit.FACE_BONES`), so a cross-fade blends the face with the body. Young
+  Leah: frightened through the night, numb in P.2's `HuddleLook`; the mother: grief in
+  `Kneel` / `KneelOffer`. Unreal: the same bone tracks in each AnimSequence (or curves to a
+  pose asset if the final faces get morph targets).
+- **Hands never pass through a screen:** `finish` (and `build_leah.py`) run
+  `charkit.assert_hands_clear` on every take (8 frames each): no hand vertex inside the
+  posed glass rectangle (+15 mm) from 0.22 m behind it to 0.12 m in front; the build fails
+  and names the take, frame and hand otherwise (`CK_HANDS_WARN=1` only reports, while posing).
+- **Faces in close-up:** the mouth opens only inside the painted lips (`jaw_weight`
+  corner pinch 3..14 degrees), the slot's inner fold follows its column (the corners never
+  swing out through the cheek), its colour is the lips' dark inner red, not black; the AO
+  of the head and hair is floored (`charkit.floor_vertex_colors`, 0.66), so hair hanging off
+  the cheek never bakes a black ring round the face.
 - **Painters:** `paint_face` (with `soft_shading` for the cast's softer modelling),
   `paint_hair_shell` (`style` `strands` / `tufts` / `crop`), `paint_ears_lids`,
   `paint_housing`, `paint_webbing`, `paint_stickers`, `paint_halcyon_decals` (the
@@ -409,7 +433,7 @@ LIGHT on a maker's plate. `python3 art/ui/build_logo.py`.
   retargeting leaves it alone). The head loft is split at the lips into two coincident rings
   (lower skinned to `jaw` by `charkit.jaw_weight`, upper to `head`, normals welded across the
   seam by `weld_normals`) with a folded mouth slot behind them (`charkit.mouth_slot`) that
-  shows as a dark gap when the jaw turns open (`JAW_OPEN_DEG` 9). Idles never key the jaw;
+  shows as a dark-red mouth when the jaw turns open (`JAW_OPEN_DEG` 7; the slot faces take the lips' welded normal so an overhead light never leaves it a black crescent). Idles never key the jaw;
   the runtime drives it (`talk`, `lipFlap` in `src/assets/modelAnimation.ts`); in Unreal,
   drive the bone from a curve or Control Rig.
 - **Optional parts are separate meshes with their own material slot** so a scene can hide

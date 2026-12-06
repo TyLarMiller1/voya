@@ -169,6 +169,7 @@
     "sfx.shop.radio_off": { "text": "[Okoye clicks the radio off]", "seconds": 2.5, "priority": "info" },
     "sfx.tuning.static": { "text": "[Static hisses from the scope]", "seconds": 2.5, "priority": "info" },
     "sfx.tuning.lock": { "text": "[The hum steadies]", "seconds": 2.5, "priority": "info" },
+    "sfx.suit.warn": { "text": "[Static crackles on the bench]", "seconds": 1.6, "priority": "info" },
     "sfx.suit.burst": { "text": "[The suit's screen bursts into static]", "seconds": 2.5, "priority": "threat" },
     "sfx.phone.buzz": { "text": "[Leah's phone buzzes]", "seconds": 2, "priority": "info" },
     "amb.street.wind": {"text": "[Wind in the overhead wires]", "seconds": 3, "oncePerScene": true, "priority": "ambience"},

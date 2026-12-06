@@ -402,6 +402,37 @@ class Head:
         p = self.pt(self.eye_a, top, 0.004)
         return ('eyelid_upper_l', 'head', tuple(p), tuple(p - Vector((0, 0, 0.012 * self.vs * self.eye_h))), 0)
 
+    # the expression bones (charkit.FACE_BONES): Leah-space spots and their weight falloffs
+    BROW_AT = (14.0, 1.5925)       # the inner brow (column angle, Leah z)
+    BROW_FALL = (13.0, 0.0075)     # half-widths of its weight (degrees, metres)
+    CORNER_AT = (12.5, L_LIPS)     # the mouth's corner
+    CORNER_FALL = (8.5, 0.0055)
+
+    def face_bones(self):
+        """brow_l and lip_corner_l (mirrored by skeleton()): short bones on the surface, parent head, pointing out of the face."""
+        out = []
+        for name, (a, zl) in (('brow_l', self.BROW_AT), ('lip_corner_l', self.CORNER_AT)):
+            p = self.pt(a, self.Z(zl), -0.004 * self.vs)
+            out.append((name, 'head', tuple(p), tuple(p + Vector((0, -0.012 * self.vs, 0))), 0))
+        return out
+
+    def face_weights(self, p):
+        """{bone: weight} of the expression bones at a head vertex p (world), by its column angle and Leah height."""
+        a = math.degrees(math.atan2(p.x, -(p.y - self.cy)))
+        zl = self.Zinv(p.z)
+        side = 'l' if a >= 0 else 'r'
+        aa = abs(a)
+        w = {}
+        for name, (a0, z0), (sa, sz), peak in (('brow_', self.BROW_AT, self.BROW_FALL, 1.0), ('lip_corner_', self.CORNER_AT, self.CORNER_FALL, 0.9)):
+            k = peak * math.exp(-((aa - a0) / sa) ** 2 - ((zl - z0) / sz) ** 2)
+            if aa < 3.0:  # the centre line is shared by both sides: half each
+                k *= 0.5
+                if k > 0.02:
+                    w[name + ('r' if side == 'l' else 'l')] = k
+            if k > 0.02:
+                w[name + side] = k
+        return w
+
     def jaw(self):
         hinge = self.W((0.0, L_CY + 0.008, 1.556))
         chin = self.pt(0, self.chin) + Vector((0, 0.008, 0.004)) * self.vs
@@ -434,6 +465,18 @@ def build_head(b, H, neck_bone='neck_01', head_uv=R_HEAD, cap_uv=R_HEAD_CAP, ear
     vl = [H.hv(r[0]) for r in H.rows]
     low = b.loft(rings[:k + 1], head_uv, v_list=vl[:k + 1], u_list=u_list)
     up = b.loft([upper] + rings[k + 1:], head_uv, cap_end=True, cap_point=H.crown_pt, v_list=vl[k:], u_list=u_list, cap_rect=cap_uv)
+    # the expression bones take their share of the face (both split rings at the lips get the
+    # same corner weight, so the mouth's line moves as one); the slot below stays head/jaw
+    for ring in low + up:
+        for vid in ring:
+            fw = H.face_weights(b.co[vid])
+            if fw:
+                tot = sum(fw.values())
+                keep = max(0.0, 1.0 - tot)
+                w0 = b.w[vid]
+                s0 = sum(w0.values()) or 1.0
+                b.w[vid] = {k: v / s0 * keep for k, v in w0.items()}
+                b.w[vid].update(fw)
     mcols = [COLS.index(a) for a in (26, 12, 0, -12, -26)]
     H.mouth_inner = list(ck.mouth_slot(b, up[0], low[-1], mcols, Vector((0, H.cy + 0.01 * H.vs, z_l)), mouth_uv, depth=0.011 * H.vs).values())
 
@@ -701,7 +744,8 @@ def skeleton(J, H):
     Bones (UE Mannequin names, left side mirrored) from joints:
       J: pelvis, s1, s2, s3, neck, head (z); clav (x, y, z: clavicle inner head);
       shoulder, elbow, wrist, hand_tip, hip, knee, ankle, ball, toe (x, y, z, left side).
-    Plus eyelid_upper_l/r and the jaw from the Head.
+    Plus eyelid_upper_l/r, the expression bones brow_l/r and lip_corner_l/r (charkit.FACE_BONES)
+    and the jaw from the Head.
     """
     v = lambda k: tuple(J[k])  # noqa: E731
     top = H.crown
@@ -718,6 +762,7 @@ def skeleton(J, H):
         ('lowerarm_l', 'upperarm_l', v('elbow'), v('wrist'), 0),
         ('hand_l', 'lowerarm_l', v('wrist'), v('hand_tip'), 0),
         H.lid_bone(),
+        *H.face_bones(),
         ('thigh_l', 'pelvis', v('hip'), v('knee'), 0),
         ('calf_l', 'thigh_l', v('knee'), v('ankle'), 0),
         ('foot_l', 'calf_l', v('ankle'), v('ball'), 0),
@@ -1123,6 +1168,15 @@ CITIZEN_CRT = [(0.000, 0.75, 0.742, 0.075), (0.39, 0.925, 0.919, 0.075), (0.943,
                (1.0, 1.0, 1.0, 0.055), (1.0, 0.8375, 0.79, 0.030), (0.929, 0.8375, 0.79, 0.030)]
 CITIZEN_CRT_V = [0.0, 0.28, 0.6, 0.65, 0.86, 0.95]
 GLASS = (0.8375, 0.79)  # the glass's share of the unit's width and height
+# A suit unit is a tube TV, never a plank: at least this share of its bezel width deep
+# (a 0.36 m chest unit is 0.18 m deep, its tube's bell tapering back to the chest). Every
+# suit_crt is deepened to it (crt_depth); scripts that place parts off the depth use it too.
+CRT_DEPTH = 0.5
+
+
+def crt_depth(w, depth):
+    """The depth a suit unit `w` wide is built at: `depth`, or CRT_DEPTH x w if that is deeper."""
+    return max(depth, CRT_DEPTH * w)
 
 
 class CRT:
@@ -1174,6 +1228,7 @@ def suit_crt(b, sign, w, h, depth, zc, f0, uv=R_HOUSING, uv_back=None, bone='spi
     rail. Returns the CRT (its `front` is the bezel's front plane; `suit_screen` puts the
     glass in it).
     """
+    depth = crt_depth(w, depth)
     R = Matrix.Rotation(math.radians(tilt * sign), 3, 'X')
     d = R @ Vector((0, -sign, 0))
     up = R @ UP
@@ -1271,11 +1326,17 @@ def suit(b, S):
     A citizen's distortion suit sized by S (dict): chest unit zc_f, f0_f, wf, hf, df; back
     unit zc_b, f0_b, wb, hb, db; `strap` (a left shoulder strap path, front box top -> over
     the shoulder -> back box top; mirrored), `strap_w` its width, `side` (a left side strap
-    path, optional), `cinch` (z0, z1, rx, rf, rb) a strap round the torso; knob, tilt.
-    Body-material parts; returns the two CRTs (suit_screen() makes the glass).
+    path, optional), `cinch` (z0, z1, rx, rf, rb) a strap round the torso; knob, tilt;
+    atlas overrides for a character whose layout differs: uv_housing, uv_housing_back,
+    uv_strap, uv_metal, knob_uv. Body-material parts; returns the two CRTs (suit_screen() makes the glass). S['df'] /
+    S['db'] are raised to the built depth (crt_depth), so stickers placed from S sit on it.
     """
-    front = suit_crt(b, 1, S['wf'], S['hf'], S['df'], S['zc_f'], S['f0_f'], knob=S.get('knob', True), tilt=S.get('tilt', 0.0))
-    back = suit_crt(b, -1, S['wb'], S['hb'], S['db'], S['zc_b'], S['f0_b'], knob=False)
+    S['df'], S['db'] = crt_depth(S['wf'], S['df']), crt_depth(S['wb'], S['db'])
+    uv_h, uv_hb = S.get('uv_housing', R_HOUSING), S.get('uv_housing_back')
+    uv_s, uv_m = S.get('uv_strap', R_STRAP), S.get('uv_metal', R_METAL)
+    front = suit_crt(b, 1, S['wf'], S['hf'], S['df'], S['zc_f'], S['f0_f'], uv=uv_h, uv_back=uv_hb, knob=S.get('knob', True),
+                     tilt=S.get('tilt', 0.0), knob_uv=S.get('knob_uv'))
+    back = suit_crt(b, -1, S['wb'], S['hb'], S['db'], S['zc_b'], S['f0_b'], uv=uv_h, uv_back=uv_hb, knob=False)
     hi = S['strap'][3][2] - 0.04
 
     def strap_w(p):
@@ -1285,11 +1346,11 @@ def suit(b, S):
     m0 = b.mark()
     path = S['strap']
     nrm = strap_normals(path, (0, 0, S['zc_f'] + 0.03))
-    b.ribbon(path, nrm, S.get('strap_w', 0.042), S.get('strap_t', 0.007), strap_w, R_STRAP)
+    b.ribbon(path, nrm, S.get('strap_w', 0.042), S.get('strap_t', 0.007), strap_w, uv_s)
     k = S.get('strap_w', 0.042) / 0.042
-    buckle(b, path[2], path[3], Vector(nrm[2]) + Vector(nrm[3]), (0.054 * k, 0.034 * k, 0.008), strap_w)
+    buckle(b, path[2], path[3], Vector(nrm[2]) + Vector(nrm[3]), (0.054 * k, 0.034 * k, 0.008), strap_w, uv=uv_m)
     if S.get('side'):
-        b.ribbon(S['side'], [(1, -0.4, 0.05)] * len(S['side']), 0.03 * k, 0.006, lambda p: {'spine_03': 1.0}, R_STRAP)
+        b.ribbon(S['side'], [(1, -0.4, 0.05)] * len(S['side']), 0.03 * k, 0.006, lambda p: {'spine_03': 1.0}, uv_s)
     b.mirror_from(*m0)
     if S.get('cinch'):
         z0, z1, rx, rf, rb = S['cinch']
@@ -1297,8 +1358,8 @@ def suit(b, S):
         o = prof(16, rx + 0.008, rf + 0.008, rb + 0.008, 2.3)
         i = prof(16, rx, rf, rb, 2.3)
         b.loft([Ring((0, 0, z0), o, cw), Ring((0, 0, z1), o, cw), Ring((0, 0, z1), i, cw), Ring((0, 0, z0), i, cw), Ring((0, 0, z0), o, cw)],
-               R_STRAP, v_list=[0.1, 0.9, 1.0, 1.0, 0.0], smooth=False)
-        b.box((-(rx + 0.0), -rf * 0.55, (z0 + z1) / 2), (0.012, 0.05 * k, (z1 - z0) * 1.3), cw, R_METAL, rot=Matrix.Rotation(math.radians(-38), 3, 'Z'))
+               uv_s, v_list=[0.1, 0.9, 1.0, 1.0, 0.0], smooth=False)
+        b.box((-(rx + 0.0), -rf * 0.55, (z0 + z1) / 2), (0.012, 0.05 * k, (z1 - z0) * 1.3), cw, uv_m, rot=Matrix.Rotation(math.radians(-38), 3, 'Z'))
     return front, back
 
 
@@ -1321,6 +1382,8 @@ def suit_spec(B, front=(0.36, 0.27, 0.125), back=(0.32, 0.24, 0.105), zc_f=None,
     shoulder's half-width, a cinch strap under the chest unit. Returns the dict suit() takes.
     """
     rows = rows or B.torso_rows()
+    front = (front[0], front[1], crt_depth(front[0], front[2]))
+    back = (back[0], back[1], crt_depth(back[0], back[2]))
     zf = zc_f if zc_f is not None else B.shoulder_z + 0.012 - front[1] / 2
     zb = zc_b if zc_b is not None else B.shoulder_z + 0.022 - back[1] / 2
     sz = B.shoulder_z
@@ -1329,7 +1392,7 @@ def suit_spec(B, front=(0.36, 0.27, 0.125), back=(0.32, 0.24, 0.105), zc_f=None,
     x = strap_x * B.sw
     top_f, top_b = zf + front[1] / 2, zb + back[1] / 2
     over = max(r[0] for r in rows if r[1] >= x * 1.02) + 0.006
-    pts = [(x, -(f0_f + front[2] * 0.45), top_f + 0.004)]
+    pts = [(x, -(f0_f + front[2] * 0.2), top_f + 0.004)]  # off the housing's back half: no strap bridging the air
     for z in (top_f + 0.03, (top_f + sz) / 2 + 0.015, sz - 0.01):
         z = min(z, over - 0.012)
         pts.append((x + 0.002, torso_surface_y(rows, x, z, 1) - 0.007, z))
@@ -1337,7 +1400,7 @@ def suit_spec(B, front=(0.36, 0.27, 0.125), back=(0.32, 0.24, 0.105), zc_f=None,
     for z in (sz - 0.005, (top_b + sz) / 2 + 0.01):
         z = min(z, over - 0.012)
         pts.append((x + 0.002, torso_surface_y(rows, x, z, -1) + 0.007, z))
-    pts.append((x, f0_b + back[2] * 0.45, top_b + 0.004))
+    pts.append((x, f0_b + back[2] * 0.2, top_b + 0.004))
     S = dict(zc_f=zf, f0_f=f0_f, wf=front[0], hf=front[1], df=front[2], zc_b=zb, f0_b=f0_b, wb=back[0], hb=back[1], db=back[2],
              strap=pts, strap_w=strap_w, knob=knob, tilt=tilt)
     if cinch:
@@ -1700,7 +1763,7 @@ def paint_strands(Q, r, base, period=7, amp=0.5, lighter_tips=True):
         pr[: pr.shape[0] // 5] *= 1.12
 
 
-def paint_ears_lids(Q, ear='#8e6c5c', lid='#806052', lash='#21140e', mouth='#1e1210'):
+def paint_ears_lids(Q, ear='#8e6c5c', lid='#806052', lash='#21140e', mouth='#5a2e29'):
     r = R2(R_EAR)
     Q.fill(r, ear)
     Q.noise(r, 5, 0.05)
@@ -1717,7 +1780,11 @@ def paint_ears_lids(Q, ear='#8e6c5c', lid='#806052', lash='#21140e', mouth='#1e1
     r = R2(R_MOUTH)
     Q.fill(r, mouth)
     mr = Q.region(r)
-    mr[mr.shape[0] // 2 - 1: mr.shape[0] // 2 + 1] *= 0.6  # the back of the mouth darker
+    # the lips' wet inner edge lighter, the back of the mouth darker: a sliver of open mouth
+    # under the PS1 snap reads as the lips parting, never a black dash
+    mr[: max(1, mr.shape[0] // 4)] *= 1.35
+    mr[mr.shape[0] - max(1, mr.shape[0] // 4):] *= 1.35
+    mr[mr.shape[0] // 2 - 1: mr.shape[0] // 2 + 1] *= 0.72
 
 
 def paint_stickers(Q):
@@ -2012,6 +2079,42 @@ def idle(seconds, a_pose, arm_in=3.0, breath=4.0, br_amp=1.0, sway=1.0, sway_per
     return pose
 
 
+# Expressions: offsets (metres, Leah's head scale: x the head's vs) of the expression
+# bones, in the character's frame (+X her left, -Y forward, +Z up): brow = the inner brow
+# (up, and in toward the nose when it knits), corner = the mouth's corner (down, in).
+EXPRESSIONS = {
+    'neutral': dict(brow=(0.0, 0.0, 0.0), corner=(0.0, 0.0, 0.0)),
+    'frightened': dict(brow=(-0.0004, 0.0, 0.0024), corner=(-0.0006, 0.0, -0.0010)),   # brows up and drawn, lips tight
+    'numb': dict(brow=(-0.0006, 0.0, 0.0016), corner=(-0.0004, 0.0004, -0.0024)),     # a wrecked flatness, corners down
+    'grief': dict(brow=(-0.0010, 0.0, 0.0030), corner=(-0.0002, 0.0004, -0.0030)),    # brows knit and up, mouth pulled down
+}
+
+
+def expression(H, name, k=1.0):
+    """locs entries (bone -> armature-space offset) for a take's pose_fn: expression `name` at strength k on head H."""
+    e = EXPRESSIONS[name]
+    s = H.vs * k
+    out = {}
+    for side, sx in (('l', 1.0), ('r', -1.0)):
+        bx, by, bz = e['brow']
+        cx, cy, cz = e['corner']
+        out['brow_' + side] = (bx * sx * s, by * s, bz * s)
+        out['lip_corner_' + side] = (cx * sx * s, cy * s, cz * s)
+    return out
+
+
+def with_expression(pose_fn, H, name, k=1.0):
+    """A pose_fn with expression `name` added to its translations (rotations and scales untouched)."""
+    ex = expression(H, name, k)
+
+    def f(t):
+        res = pose_fn(t)
+        locs = dict(res[1])
+        locs.update(ex)
+        return (res[0], locs) + tuple(res[2:])
+    return f
+
+
 def key_take(ao, name, seconds, fps, pose_fn, step=1, post=None, skip=('jaw',)):
     """charkit.key_idle for any take (the jaw left free by default: the game drives it)."""
     return ck.key_idle(ao, name, seconds, fps, pose_fn, step=step, post=post, skip=skip)
@@ -2136,6 +2239,8 @@ def finish(name, glb, meshes, H, J, a_pose, pose_fn, seconds, extra_mats=None, a
     ao = ck.make_armature(skeleton(J, H))
     obs = [o for o, _ in meshes]
     ck.bind(obs, ao)
+    # no baked AO ring round the face and hair (charkit.floor_vertex_colors)
+    ck.floor_vertex_colors(body, 0.66, ('head', 'jaw') + ck.FACE_BONES)
     ck.rebind_rest(ao, obs, [('upperarm_l', (0, 1, 0), -a_pose), ('upperarm_r', (0, 1, 0), a_pose)])
     rest_ankles = {sd: ao.data.bones['calf_' + sd].tail_local.copy() for sd in ('l', 'r')}
     plant = lambda a, t: ck.plant_feet(a, rest_ankles)  # noqa: E731
@@ -2147,6 +2252,8 @@ def finish(name, glb, meshes, H, J, a_pose, pose_fn, seconds, extra_mats=None, a
             actions.append(tk(ao))
     ao.animation_data.action = actions[0]
     solid = [o for o in obs if not o.name.startswith('screen_')]
+    # no take may put a hand through a suit screen (fails the build: re-pose the take)
+    ck.assert_hands_clear(ao, body, [o for o in obs if o.name.startswith('screen_')], actions)
     if cull and not os.environ.get('PK_NO_CULL'):  # PK_NO_CULL=1: debug a build without the cull
         ck.cull_hidden_faces(solid, ao, actions, keep_groups=('eyelid_upper_l', 'eyelid_upper_r'), optional=solid[1:])
     if budget:
@@ -2274,6 +2381,9 @@ def save_blend(name, img):
     """art/source/SK_<name>.blend (the texture linked relative to it), written only when it changed (charkit.save_blend)."""
     img.filepath = f'//../textures/T_{name}_D.png'
     ck.save_blend(os.path.join(ROOT, f'art/source/SK_{name}.blend'))
+    # back to the absolute path: the session's own file is never saved, so a relative path
+    # would leave the previews rendered after this without their texture (magenta)
+    img.filepath = os.path.join(ROOT, f'art/textures/T_{name}_D.png')
     print(f'[{name}] done')
 
 

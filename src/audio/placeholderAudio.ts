@@ -341,6 +341,17 @@ export function synthNamed(name: AudioSynthName | string, sr: number): Float32Ar
       return levelK(synthFootstep('wood', sr, 0x57e9), sr, SYNTH_LEVELS.stepWoodLufs, 'M', 10 ** (-14 / 20));
     case 'tvProgramme':
       return synthTvProgramme(sr, 0x7e1e);
+    // the footstep manifest entries (sfx.footstep.<surface>): the bank's first variant, exactly
+    // what makeFootstepBank renders (AudioSystem plays the bank; these cover its first frames and
+    // name what a recorded file replaces: one step, raw level, AudioSystem levels it by intensity)
+    case 'footstepConcrete':
+      return synthFootstep('concrete', sr, 1);
+    case 'footstepWood':
+      return synthFootstep('wood', sr, 1);
+    case 'footstepWater':
+      return synthFootstep('water', sr, 1);
+    case 'footstepTile':
+      return synthFootstep('tile', sr, 1);
     default:
       return synthFoley(name, sr);
   }

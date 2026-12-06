@@ -132,6 +132,7 @@ Payloads (JSON): a `pos` 3-vector becomes `Location` and an `offset` 3-vector be
 | --- | --- |
 | Buses `music`, `voice`, `sfx` -> master (`AudioSystem`) | Sound Classes `Music`, `Voice`, `SFX` under `Master`; Submixes of the same names |
 | Speech duck: effects bus -7 dB (`VOICE_DUCK_DB`), attack 0.08 s, release 0.4 s, two lines back to back never release in between | Sound Class Mix (or Submix sidechain) pushed by the dialogue subsystem while a line plays |
+| Broadcast lines (`delivery: broadcast`: a TV or radio in the room): the set's speaker chain (`tvChain`: 250 Hz-5 kHz band, +4 dB cabinet resonance at 1.1 kHz, +2.5 dB at 3 kHz, tanh saturation), 3D at the set (`broadcastSource`, ref 2 m), room send 0.32, `BROADCAST_VOLUME` (5-6 LU under the -17 LUFS anchor), no speech duck | The voice line played as a 3D sound on the TV actor, Sound Class `Voice_Broadcast` with a Submix effect chain (band-pass EQ + waveshaper), excluded from the speech-duck mix |
 | Body sounds soft clip (`STEP_KNEE_DB` -10 / `STEP_CEIL_DB` -7.2) | A Submix `Body` with a soft-knee Dynamics Processor; footsteps, breath and wading route there |
 | Threat static (`{ threat: true }`): its own copy of that soft clip, then the duck make-up (`THREAT_DUCK_DB` -3.5 net under speech) | A Submix `Threat` (same Dynamics Processor) into `SFX`, its Sound Class Mix duck 3.5 dB lighter than the rest of `SFX` |
 | Gameplay make-up +5 dB (`GAMEPLAY_MAKEUP_DB`) after the body/threat clips, then the gameplay ceiling (-7.5 knee / -4.5 dBFS) on effects + reverb return: room ~-33 LUFS, walk ~-26, run ~-19 (integrated; the loudness table below) | Submix output gain on `SFX`, then a Dynamics Processor on it |
@@ -199,7 +200,8 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
   in Unreal; its four point lights are real (`LIGHTS`, and the back-step rig in `stepSetup`). The
   people's head turns toward Leah and the back-step sitting pose are additive bone offsets in the
   demo (Control Rig / Look At, a sit animation); lip flap is the `jaw` bone between a line's start
-  and end.
+  and end. Expressions (frightened, numb, grief) are keyed in each take on the extra face bones
+  `brow_l/r` and `lip_corner_l/r` (art/README.md "Expressions"); they come in with the AnimSequences.
 - **Test room:** `src/scenes/testRoom.ts` and the `test_*` data rows are a systems test bed, not
   game content; its runtime-built props are not carried over.
 - The demo's prelit vertex attribute `_ps1baked` (the suited figure's screen glow and rim) is

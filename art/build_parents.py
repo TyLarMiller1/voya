@@ -333,7 +333,8 @@ def paint(path):
                    hair=hair, under_eye=('#6a5054', 0.3), age=0.25, stubble=('#3a2c24', 0.45), nose=('#a06454', 0.2), hairline_soft=0.003)
     else:
         pal.update(skin=skin, lip_up='#8a524c', lip_lo='#965e56', iris='#3d2b20', brow='#33221a', brow_lift=1.8,
-                   hair=hair, under_eye=('#6e5258', 0.35), age=0.3, nose=('#a86452', 0.2), blush=('#a46458', 0.1))
+                   hair=hair, under_eye=('#6e5258', 0.42), age=0.3, nose=('#a86452', 0.2), blush=('#a46458', 0.1), mouth_down=1.8,
+                   rim=('#8e5a54', 0.5))
     pk.paint_face(Q, HEAD, pal)
     pk.paint_hair_shell(Q, '#30241a' if FATHER else '#3a2819', skin=skin, part=None if FATHER else 12)
     pk.paint_ears_lids(Q, '#8e6c5c' if not FATHER else '#86644f', '#806052', '#21140e')
@@ -514,12 +515,15 @@ def main():
     img = paint(os.path.join(ROOT, f'art/textures/T_{NAME}_D.png'))
     scr = screens()
     meshes = [(body_ob, ck.make_material(f'M_{NAME}', img))] + pk.screen_pair_materials(scr)
+    # expressions by take (peoplekit.EXPRESSIONS on the brow / mouth-corner bones): the night's
+    # fear; the mother's grief at the closet (saying goodbye to her daughter)
+    ex = lambda fn, name, k=1.0: pk.with_expression(fn, HEAD, name, k)  # noqa: E731
     if FATHER:
-        takes = [pk.Take('Brace', 4.0, brace, plant=False), pk.Take('Strap', 4.0, strap, plant=False)]
+        takes = [pk.Take('Brace', 4.0, ex(brace, 'frightened'), plant=False), pk.Take('Strap', 4.0, ex(strap, 'frightened', 0.8), plant=False)]
     else:
-        takes = [pk.Take('HoldTV', 4.0, hold_tv, plant=False), pk.Take('Kneel', 6.0, kneel, step=2, plant=False),
-                 pk.Take('KneelOffer', 6.0, kneel_offer, step=2, plant=False)]
-    ao, _, actions = pk.finish(NAME, f'{NAME.lower()}.glb', meshes, HEAD, J, A_POSE, idle, 6.0, height=H, takes=takes)
+        takes = [pk.Take('HoldTV', 4.0, ex(hold_tv, 'frightened'), plant=False), pk.Take('Kneel', 6.0, ex(kneel, 'grief'), step=2, plant=False),
+                 pk.Take('KneelOffer', 6.0, ex(kneel_offer, 'grief'), step=2, plant=False)]
+    ao, _, actions = pk.finish(NAME, f'SK_{NAME}.glb', meshes, HEAD, J, A_POSE, ex(idle, 'frightened', 0.8), 6.0, height=H, takes=takes)
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
     pk.previews(NAME, H, FLAGS, HEAD, ao, actions)

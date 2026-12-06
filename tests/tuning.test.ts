@@ -388,7 +388,7 @@ describe('1.2 mix (loudness of the placeholders at the scene\'s volumes)', () =>
     expect(sum).toBeLessThan(-28);
   });
 
-  it('the minigame: ticks in the UI row, static and tone under a walk, the lock about a step, the burst 6 LU+ under the sting', async () => {
+  it('the minigame: ticks in the UI row, static and tone under a walk, the lock about a step, the burst warned and capped as dread', async () => {
     const tick = await lufs('sfx.tuning.tick', TUNING_MIX.tick);
     expect(tick).toBeLessThan(-29);
     expect(tick).toBeGreaterThan(-36);
@@ -399,18 +399,23 @@ describe('1.2 mix (loudness of the placeholders at the scene\'s volumes)', () =>
     const lock = await lufs('sfx.tuning.lock', TUNING_MIX.lock);
     expect(lock).toBeLessThan(-21);
     expect(lock).toBeGreaterThan(-27);
-    // the bench suit's burst (okoyeShop OKOYE_MIX.burst + its suit-static body) is a secondary scare,
-    // not one of the three: clearly over the minigame's bed (M ~-25), at least 9 LU under the sting
-    // (-5.6 LUFS momentary alone, CLAUDE.md loudness table). This offline estimate (no clippers) reads
-    // ~3 dB over play: measured at the output in play, M -15.6 over a bed of M ~-25 after a hush of ~-40
+    // the bench suit's burst (okoyeShop OKOYE_MIX.burst + its suit-static body) is dread, not one of
+    // the demo's three jump scares (FEEL r3 #6): warned by the crackle (sfx.suit.warn) building through
+    // the hush, it swells in and is capped near M -18 at the output (measured in play: hush M -41, warn
+    // -39 -> -27 over 1.1 s, the burst -27 -> -18.1 over ~0.7 s), 12 LU and more under the sting (-5.6).
+    // This offline estimate (no clippers, no distance) reads ~2-3 dB over play.
     const hiss = await render('sfx.suit.burst');
     const body = await render('sfx.static.suit');
     const mixed = new Float32Array(Math.max(hiss.length, Math.round(1.25 * sr)));
     for (let i = 0; i < mixed.length; i++) mixed[i] = (hiss[i] ?? 0) * OKOYE_MIX.burst + (body[i % body.length] ?? 0) * OKOYE_MIX.burstBody;
     const burst = momentaryMax(mixed, PLAY);
-    expect(burst).toBeLessThan(-5.6 - 6);
-    expect(burst).toBeGreaterThan(-16); // loud for the room
-    expect(burst - stat).toBeGreaterThan(12); // well over the scope's worst static
+    expect(burst).toBeLessThan(-5.6 - 9);
+    expect(burst).toBeGreaterThan(-19); // still well over the room
+    expect(burst - stat).toBeGreaterThan(8); // over the scope's worst static
+    // the warning stays under the burst, over the hush
+    const warn = await lufs('sfx.suit.warn', OKOYE_MIX.warn);
+    expect(warn).toBeLessThan(burst - 5);
+    expect(warn).toBeGreaterThan(burst - 16);
   });
 
   it('interactables (played at volume 1): the counter bell and the shop door bell about a walking step', async () => {

@@ -31,7 +31,7 @@ Meshes: SK_Citizen_<V> (M_Citizen_<V>; suit, hat and bag are part of the body),
 screen_front, screen_back (M_Screen_Front / M_Screen_Back, `screenGain` 0.6).
 
 Writes: art/source/SK_Citizen_<V>.blend, art/textures/T_Citizen_<V>_D.png (+ hires/),
-art/export/unreal/SK_Citizen_<V>.fbx, public/assets/models/citizen_<v>.glb,
+art/export/unreal/SK_Citizen_<V>.fbx, public/assets/models/SK_Citizen_<V>.glb,
 art/previews/SK_Citizen_<V>_*.png.
 """
 
@@ -520,7 +520,7 @@ def build_variant(key):
     iv = V['idle']
     pose = pk.idle(8.0, A_POSE, arm_in=ARM_IN, breath=iv['breath'], sway=iv['sway'], head_bow=iv['head_bow'], neck=iv['neck'], elbow=iv['elbow'],
                    clav_drop=iv['clav_drop'], blinks=iv['blinks'], lid_open=C.H.lid_open, hunch=iv.get('hunch', 0.0))
-    ao, tris, actions = pk.finish(C.NAME, f'citizen_{key}.glb', meshes, C.H, C.J, A_POSE, pose, 8.0, height=V['height'],
+    ao, tris, actions = pk.finish(C.NAME, f'SK_{C.NAME}.glb', meshes, C.H, C.J, A_POSE, pose, 8.0, height=V['height'],
                                   takes=[pk.Take('Walk', WALK_T, walk_fn(C), plant=False)], anim='Citizen')
     ys = ankle_track(ao, actions[1])
     n = len(ys) - 1

@@ -22,7 +22,7 @@ Writes (paths from the repository root):
   art/source/SK_Leah.blend
   art/textures/T_Leah_D.png, art/textures/T_LeahSuit_D.png (the suit's housings and webbing)
   art/export/unreal/SK_Leah.fbx
-  public/assets/models/leah.glb
+  public/assets/models/SK_Leah.glb
   art/previews/SK_Leah_{front,threequarter,side,back}.png, SK_Leah_SitStep_{front,threequarter,side}.png
 """
 
@@ -935,6 +935,8 @@ def main():
     # every take is keyed before the cull, so the cull sees what each one shows
     takes = [idle, at.sit_step(ao, NAME, a_pose=A_POSE, arm_in=ARM_IN, hands='clasp', lid_open=LID_OPEN, blinks=BLINKS)]
     ao.animation_data.action = takes[0]
+    # no take may put a hand through her suit's screens (fails the build)
+    ck.assert_hands_clear(ao, body, [scr_f, scr_b], takes)
     # the faces no pose shows (the scalp under her hair, limb ends inside the coat; the suit
     # can come off, so it hides nothing), then the hands, feet and limbs down to the budget
     # (charkit; peoplekit.finish does the same)
@@ -943,13 +945,17 @@ def main():
     print(f'[{NAME}] triangles: body {ck.tri_count(body)}, suit {sum(ck.tri_count(o) for o in meshes[1:])}, '
           f'total {sum(ck.tri_count(o) for o in meshes)}')
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
-    at.export_takes(NAME, os.path.join(ROOT, 'public/assets/models/leah.glb'), ao, meshes, takes)
+    at.export_takes(NAME, os.path.join(ROOT, 'public/assets/models/SK_Leah.glb'), ao, meshes, takes)
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     img.filepath = '//../textures/T_Leah_D.png'
     simg = bpy.data.images.get('T_LeahSuit_D')
     if simg:
         simg.filepath = '//../textures/T_LeahSuit_D.png'
     ck.save_blend(os.path.join(ROOT, 'art/source/SK_Leah.blend'))
+    # back to absolute paths for the previews (this session's file is never saved)
+    img.filepath = tex_path
+    if simg:
+        simg.filepath = os.path.join(ROOT, 'art/textures/T_LeahSuit_D.png')
     if 'no-previews' not in FLAGS:
         bpy.context.scene.frame_set(0)
         ck.render_turnaround(1.0, 1.68, os.path.join(ROOT, 'art/previews/SK_Leah'), dist=3.3)

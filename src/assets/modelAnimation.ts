@@ -64,11 +64,14 @@ export function poseAtIdle(root: THREE.Object3D): void {
 
 // ---------------------------------------------------------------------------
 // Lip flap: the `jaw` bone authored characters carry (art/lib/charkit.py jaw_bone;
-// Leah and the cast). The idles never key it, so it is free for this.
+// Leah and the cast). The idles never key it, so it is free for this. The face's
+// expression is not driven here: the people kit's takes key the expression bones
+// (`brow_l/r`, `lip_corner_l/r`: frightened, numb, grief; art/README.md "Expressions"),
+// so whichever take a mixer plays (IdleAnimator, cast Takes, a cutscene) brings its face.
 // ---------------------------------------------------------------------------
 
 /** How far the jaw opens at talk(obj, 1) (charkit.JAW_OPEN_DEG). */
-export const JAW_OPEN_RAD = (9 * Math.PI) / 180;
+export const JAW_OPEN_RAD = (7 * Math.PI) / 180;
 
 interface JawRig {
   bone: THREE.Bone;
