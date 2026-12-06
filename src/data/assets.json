@@ -927,6 +927,7 @@
       "loop": true,
       "placeholder": { "kind": "synth", "synth": "fridgeApt" }
     },
+    "amb.apt.tv.hum": { "type": "audio", "src": null, "bus": "sfx", "loop": true, "placeholder": { "kind": "synth", "synth": "tvHum" } },
     "amb.apt.tv.bed": { "type": "audio", "src": null, "bus": "sfx", "loop": true, "placeholder": { "kind": "synth", "synth": "murmur" } },
     "sfx.apt.floor.creak": {
       "type": "audio",

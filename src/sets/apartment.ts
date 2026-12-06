@@ -146,6 +146,43 @@ export function apartmentLight(mode: ApartmentLight, x: number, y: number, z: nu
   return out;
 }
 
+/** Where the brass looks for its highlight: the window's daylight (morning), the TV's glow (night). */
+const GLINT: Record<ApartmentLight, { p: V3; col: V3 }> = {
+  morning: { p: [-0.3, 1.6, -2.5], col: [0.95, 0.74, 0.4] },
+  night: { p: [-2.4, 0.9, -0.1], col: [0.34, 0.4, 0.5] },
+};
+
+/**
+ * The door's brass (deadbolt, knob, chain and track, the thumb turns): the room's light plus
+ * a glint, a tight highlight on every face turned toward the brightest thing in the room
+ * (the window by day, the TV by night) and a warm lift from the landing's light under the
+ * door, so the three locks read as polished metal at 320 x 240. Unreal: a metallic material
+ * (M_AptBrass) under the level's lights does this for real.
+ */
+export function brassLight(mode: ApartmentLight, x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+  apartmentLight(mode, x, y, z, nx, ny, nz, out);
+  const g = GLINT[mode];
+  const dx = g.p[0] - x;
+  const dy = g.p[1] - y;
+  const dz = g.p[2] - z;
+  const inv = 1 / Math.max(1e-3, Math.sqrt(dx * dx + dy * dy + dz * dz));
+  const lam = Math.max(0, (dx * nx + dy * ny + dz * nz) * inv);
+  const w = lam * lam * lam;
+  // faces that look down at the boards the landing's light paints
+  const up = Math.max(0, -ny) * 0.5 + 0.18;
+  out.x = out.x * 1.25 + g.col[0] * w * 0.8 + 0.18 * up;
+  out.y = out.y * 1.25 + g.col[1] * w * 0.8 + 0.12 * up;
+  out.z = out.z * 1.25 + g.col[2] * w * 0.8 + 0.05 * up;
+  return out;
+}
+
+/** The photo's print behind its glass: the daylight on the wall by the door, so its faces read. */
+export function printLight(mode: ApartmentLight, x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+  apartmentLight(mode, x, y, z, nx, ny, nz, out);
+  const k = mode === 'morning' ? 1 : 0.5;
+  return out.set(out.x * 1.2 + 0.1 * k, out.y * 1.2 + 0.09 * k, out.z * 1.2 + 0.07 * k);
+}
+
 /** The CRT's picture: broadcast cards (T_HalcyonBroadcast_D), 128 x 96 px each. */
 export const TV_CARDS = { ident: [0, 0], count: [128, 0], unity: [0, 96], anchor: [128, 96] } as const;
 export type TvCard = keyof typeof TV_CARDS;
@@ -317,14 +354,24 @@ export class ApartmentSet {
    */
   private bakeMoving(root: THREE.Object3D): void {
     root.updateMatrixWorld(true);
+    const mode = this.mode;
     const light = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 =>
-      apartmentLight(this.mode, x, y, z, nx, ny, nz, out);
+      apartmentLight(mode, x, y, z, nx, ny, nz, out);
+    const brass = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 =>
+      brassLight(mode, x, y, z, nx, ny, nz, out);
+    const print = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 =>
+      printLight(mode, x, y, z, nx, ny, nz, out);
     const mats = new Map<THREE.Material, THREE.Material>();
     root.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh || (o as THREE.SkinnedMesh).isSkinnedMesh || o.name.startsWith('emit_') || Array.isArray(mesh.material)) return;
       const src = mesh.material as THREE.MeshLambertMaterial;
-      const geo = bakePropMesh(mesh, light);
+      // the door's hardware, the thumb turns and the chain are on the props atlas (the glTF
+      // texture's name survives the PS1 conversion): polished brass, they catch the light; the
+      // photo's print (T_AptPhoto_D) sits behind glass in the daylight
+      const tex = src.map?.name ?? '';
+      const fn = tex === 'T_AptPhoto_D' ? print : root !== this.photo && tex === 'T_ApartmentProps_D' ? brass : light;
+      const geo = bakePropMesh(mesh, fn);
       geo.applyMatrix4(_inv.copy(mesh.matrixWorld).invert());
       this.ownGeos.push(geo);
       mesh.geometry = geo;

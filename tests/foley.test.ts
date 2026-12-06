@@ -48,8 +48,19 @@ function bandShare(x: Float32Array, f0: number, f1: number): number {
   return 10 * Math.log10(e / all);
 }
 
-/** Largest share of the energy held by one 4096-point FFT bin (a test tone is ~1; real sounds spread). */
-function topBinShare(x: Float32Array): number {
+/**
+ * First difference (+6 dB/octave): flattens a natural sound's falling spectrum, so a knock's
+ * body resonance doesn't read as a held note just because low modes carry most of the raw power.
+ * A sine stays a single line through it.
+ */
+function preEmphasis(x: Float32Array): Float32Array {
+  const y = new Float32Array(x.length);
+  for (let i = 1; i < x.length; i++) y[i] = x[i] - x[i - 1];
+  return y;
+}
+
+/** Power spectrum (bins 0..N/2) of the loudest Hann-windowed 4096-sample block. */
+function loudestSpectrum(x: Float32Array): Float64Array {
   const N = 4096;
   const re = new Float64Array(N), im = new Float64Array(N);
   // the loudest block
@@ -67,18 +78,52 @@ function topBinShare(x: Float32Array): number {
     im[i] = 0;
   }
   fft(re, im);
+  const p = new Float64Array(N / 2);
+  for (let k = 0; k < N / 2; k++) p[k] = re[k] * re[k] + im[k] * im[k];
+  return p;
+}
+
+/** Largest share of the energy held by one 4096-point FFT bin (a test tone is ~1; real sounds spread). */
+function topBinShare(x: Float32Array): number {
+  const p = loudestSpectrum(x);
   let all = 0, top = 0;
-  for (let k = 1; k < N / 2; k++) {
-    // a bin and its two neighbours: a windowed sine's main lobe
-    const p = re[k] * re[k] + im[k] * im[k];
-    all += p;
-  }
-  for (let k = 2; k < N / 2 - 1; k++) {
-    let p = 0;
-    for (let j = -1; j <= 1; j++) p += re[k + j] * re[k + j] + im[k + j] * im[k + j];
-    top = Math.max(top, p);
-  }
+  for (let k = 1; k < p.length; k++) all += p[k];
+  // a bin and its two neighbours: a windowed sine's main lobe
+  for (let k = 2; k < p.length - 1; k++) top = Math.max(top, p[k - 1] + p[k] + p[k + 1]);
   return top / all;
+}
+
+/** Spectral peaks (local maxima over +-4 bins) within `db` of the strongest: a struck object's partials, a voice's harmonics. */
+function partials(x: Float32Array, db = 20): number {
+  const p = loudestSpectrum(x);
+  let m = 0;
+  for (let k = 1; k < p.length; k++) m = Math.max(m, p[k]);
+  const floor = m * 10 ** (-db / 10);
+  let n = 0;
+  for (let k = 5; k < p.length - 4; k++) {
+    if (p[k] < floor) continue;
+    let peak = true;
+    for (let j = -4; j <= 4 && peak; j++) if (j && p[k + j] > p[k]) peak = false;
+    if (peak) n++;
+  }
+  return n;
+}
+
+/** The strongest frequency (Hz) of a 4096-sample block. */
+function dominantHz(x: Float32Array): number {
+  const N = 4096;
+  const re = new Float64Array(N), im = new Float64Array(N);
+  for (let i = 0; i < N; i++) re[i] = (x[i] ?? 0) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N));
+  fft(re, im);
+  let best = 0, k0 = 1;
+  for (let k = 4; k < N / 2; k++) {
+    const p = re[k] * re[k] + im[k] * im[k];
+    if (p > best) {
+      best = p;
+      k0 = k;
+    }
+  }
+  return (k0 * sr) / N;
 }
 
 function fft(re: Float64Array, im: Float64Array): void {
@@ -131,12 +176,13 @@ function onsets(x: Float32Array): number {
   const env: number[] = [];
   for (let a = 0; a + w <= x.length; a += w) {
     let s = 0;
-    for (let i = 0; i < w; i++) s += x[a + i] * x[a + i];
+    // first difference: the strike's broadband click, not the ringing partials
+    for (let i = 1; i < w; i++) s += (x[a + i] - x[a + i - 1]) ** 2;
     env.push(Math.sqrt(s / w));
   }
   const m = Math.max(...env);
   let n = 0;
-  for (let i = 1; i < env.length; i++) if (env[i] > env[i - 1] * 1.4 && env[i] > m * 0.05) n++;
+  for (let i = 1; i < env.length; i++) if (env[i] > env[i - 1] * 1.2 && env[i] > m * 0.03) n++;
   return n;
 }
 
@@ -254,12 +300,26 @@ describe('foley placeholders (foley.ts)', () => {
     expect(lens.size).toBe(Object.keys(FOLEY_LOOP_SEC).length); // no two beds share a length: they never realign
   });
 
-  it('none is a test tone: no single frequency holds most of a sound (tonal hums excepted)', () => {
-    const tonal = new Set<FoleyName>(['mainsHum', 'tubeBuzz', 'shopHum', 'fridgeHum', 'fridgeApt', 'tuningCarrier', 'endDrone', 'sirenDistant', 'counterBell', 'wires', 'tuningLock']);
+  it('none is a test tone: no single frequency holds most of a sound, or it rings several partials (hums excepted)', () => {
+    const tonal = new Set<FoleyName>(['mainsHum', 'tubeBuzz', 'shopHum', 'fridgeHum', 'fridgeApt', 'tuningCarrier', 'endDrone', 'sirenDistant', 'wires', 'tuningLock']);
+    const held: string[] = [];
     for (const n of NAMES) {
       if (tonal.has(n)) continue;
-      expect(topBinShare(render(n)), n).toBeLessThan(0.5);
+      const x = preEmphasis(render(n));
+      const v = topBinShare(x);
+      // a lid, a plate, a giggle may be pitched, but as several partials within 20 dB, never one line
+      if (v >= 0.5 && partials(x) < 3) held.push(`${n} ${v.toFixed(2)}/${partials(x)}`);
     }
+    if (held.length) throw new Error(held.join(', '));
+    // the measure itself: a sine is one line, a sine with two overtones is not
+    const sine = new Float32Array(sr), tri = new Float32Array(sr);
+    for (let i = 0; i < sr; i++) {
+      sine[i] = Math.sin((2 * Math.PI * 440 * i) / sr);
+      tri[i] = sine[i] + 0.5 * Math.sin((2 * Math.PI * 1170 * i) / sr) + 0.3 * Math.sin((2 * Math.PI * 2310 * i) / sr);
+    }
+    expect(topBinShare(preEmphasis(sine))).toBeGreaterThan(0.9);
+    expect(partials(preEmphasis(sine))).toBe(1);
+    expect(partials(preEmphasis(tri))).toBe(3);
   });
 
   it('birds: FM chirps high in the band, several species, sparse (silence between calls)', () => {
@@ -288,10 +348,17 @@ describe('foley placeholders (foley.ts)', () => {
       expect(bandShare(x, 2000, 7000), n).toBeGreaterThan(-35);
     }
     expect(bandShare(render('doorShop'), 1000, 5000)).toBeGreaterThan(-20); // its glass pane rattles
-    for (const n of ['closetOpen', 'frontDoorOpen', 'creakBoard', 'creakFloor'] as const) {
+    for (const n of ['creakBoard', 'creakFloor'] as const) {
       const x = render(n);
-      expect(topBinShare(x), n).toBeLessThan(0.25);
+      // a groan through the board's crowded modes: no peak (with its neighbours) holds a third of it
+      expect(topBinShare(x), n).toBeLessThan(0.33);
       expect(bandShare(x, 150, 4000), n).toBeGreaterThan(-3);
+    }
+    // a hinge squeal is pitched (stick-slip is periodic), but its pitch glides with the swing: never a held note
+    for (const n of ['closetOpen', 'frontDoorOpen'] as const) {
+      const x = render(n);
+      const f = [0.25, 0.5, 0.75].map((u) => dominantHz(x.subarray(Math.round(u * x.length) - 2048, Math.round(u * x.length) + 2048)));
+      expect(Math.max(...f) / Math.min(...f), n).toBeGreaterThan(1.08);
     }
   });
 

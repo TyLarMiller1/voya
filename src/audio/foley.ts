@@ -96,6 +96,7 @@ export const FOLEY_LEVELS = {
   fridgeHum: [-14.1, 'S', -4],
   fridgeApt: [-14.7, 'S', -4],
   shopHum: [-15.2, 'S', -4],
+  tvHum: [-18.3, 'S', -6],
   sizzle: [-9.1, 'S', -2],
   simmer: [-24.9, 'S', -10],
 } as const satisfies Record<string, FoleyLevel>;
@@ -127,6 +128,7 @@ export const FOLEY_LOOP_SEC: Partial<Record<FoleyName, number>> = {
   fridgeHum: 9.1,
   fridgeApt: 11.7,
   shopHum: 8.9,
+  tvHum: 8.42,
   sizzle: 7.7,
   simmer: 9.3,
   birdsMorning: 19.1,
@@ -371,7 +373,7 @@ function door(sr: number, r: () => number, o: DoorOpts): Float32Array<ArrayBuffe
       dur: c.dur,
       rate: (u) => c.rate[0] + (c.rate[1] - c.rate[0]) * u + 0.25 * c.rate[0] * sn(u * 2.7) * sn(u * 1.3 + 0.2),
       press: (u) => c.press * Math.sin(Math.PI * Math.min(1, u * 1.15)) ** 0.6 * (0.6 + 0.4 * Math.abs(sn(u * 3.1 + 0.1))),
-      jitter: 0.12,
+      jitter: 0.3,
       modes: HINGE,
       grain: 0.04,
     }, c.squeal);
@@ -381,7 +383,7 @@ function door(sr: number, r: () => number, o: DoorOpts): Float32Array<ArrayBuffe
       rate: (u) => (c.rate[0] + (c.rate[1] - c.rate[0]) * u) * 0.35,
       press: (u) => c.press * Math.sin(Math.PI * u),
       jitter: 0.4,
-      modes: WOOD_DOOR,
+      modes: WOOD_DOOR.map(([f, t, g]) => [f, t * 0.25, g] as const),
       grain: 0.08,
     }, 0.6);
   }
@@ -440,8 +442,8 @@ function boardCreak(sr: number, r: () => number, dur: number, rate: [number, num
     dur,
     rate: (u) => (rate[0] + (rate[1] - rate[0]) * u) * (1 + 0.18 * sn(wob * u)),
     press: (u) => Math.min(1, u * 6) * (1 - 0.6 * u) * (0.75 + 0.25 * sn(2.3 * u)),
-    jitter: 0.35,
-    modes: BOARDS.map(([f, t, a]) => [f * pitch, t * 0.45, a] as const),
+    jitter: 0.45,
+    modes: BOARDS.map(([f, t, a]) => [f * pitch, t * 0.35, a] as const),
     grain: 0.05,
   });
   // the nail shifting in its hole: a few tight squeaks inside the groan
@@ -464,7 +466,14 @@ const handover: Render = (sr, r) => {
   const exc = new Float32Array(out.length);
   addPulse(exc, sr, 0.01, 0.004, 1);
   addPulse(exc, sr, 0.16, 0.005, 0.6);
-  ring(out, exc, new ModeBank([[290, 0.03, 1], [520, 0.025, 0.7], [760, 0.02, 0.6], [1320, 0.012, 0.4], [2050, 0.008, 0.2]], sr), 1);
+  // hollow ABS case: heavily damped, its modes crowded, so the knock is a dull clack, never a note
+  ring(out, exc, new ModeBank([[290, 0.012, 0.6], [410, 0.01, 0.7], [520, 0.01, 0.8], [760, 0.008, 0.7], [980, 0.007, 0.6], [1320, 0.006, 0.5], [2050, 0.004, 0.3]], sr), 0.6);
+  // the case's own click on each knock: a hard plastic edge, straight to the ear
+  const click = new Float32Array(out.length);
+  addTick(click, sr, r, 0.01, 0.0003, 1);
+  addTick(click, sr, r, 0.16, 0.0003, 0.6);
+  const cbp = new Biquad('bandpass', sr, 2600, 0.9);
+  for (let i = 0; i < out.length; i++) out[i] += cbp.run(click[i]) * 4;
   const h = new Float32Array(out.length);
   addTick(h, sr, r, 0.018, 0.0002, 0.5);
   addTick(h, sr, r, 0.05, 0.0002, 0.3);
@@ -501,8 +510,9 @@ const slide: Render = (sr, r) => {
 const setDown: Render = (sr, r) => {
   const out = new Float32Array(len(sr, 0.3));
   const exc = new Float32Array(out.length);
-  addPulse(exc, sr, 0.005, 0.003, 1);
-  addPulse(exc, sr, 0.005 + rr(r, 0.035, 0.05), 0.0025, 0.35);
+  addPulse(exc, sr, 0.005, 0.0007, 1);
+  addTick(exc, sr, r, 0.005, 0.00015, 1.2);
+  addPulse(exc, sr, 0.005 + rr(r, 0.035, 0.05), 0.0006, 0.35);
   ring(out, exc, new ModeBank([[610, 0.018, 0.8], [1120, 0.012, 0.6], [1930, 0.008, 0.4], [2870, 0.005, 0.2]], sr), 1);
   ring(out, exc, new ModeBank([[176, 0.05, 1], [318, 0.035, 0.8], [562, 0.025, 0.5]], sr), 1);
   chain(out, new Biquad('highpass', sr, 90, 0.7));
@@ -513,7 +523,7 @@ const setDown: Render = (sr, r) => {
 const photoTouch: Render = (sr, r) => {
   const out = new Float32Array(len(sr, 0.3));
   const exc = new Float32Array(out.length);
-  addPulse(exc, sr, 0.004, 0.0015, 1);
+  addPulse(exc, sr, 0.004, 0.0003, 0.5);
   ring(out, exc, new ModeBank([[2130, 0.04, 0.6], [3420, 0.03, 0.5], [5010, 0.02, 0.35], [6700, 0.012, 0.2]], sr), 0.7);
   const k = new Float32Array(out.length);
   addPulse(k, sr, 0.03, 0.003, 0.6);
@@ -653,7 +663,7 @@ const tvOff: Render = (sr, r) => {
   }
   const exc = new Float32Array(out.length);
   addPulse(exc, sr, 0.1, 0.004, 1.4);
-  ring(out, exc, new ModeBank([[95, 0.06, 1], [210, 0.03, 0.4]], sr), 1);
+  ring(out, exc, new ModeBank([[95, 0.04, 1], [210, 0.025, 0.4]], sr), 0.25);
   for (let k = 0; k < 7; k++) {
     const a = Math.round(rr(r, 0.12, 0.5) * sr);
     const g = rr(r, 0.05, 0.25) * Math.exp(-(a / sr - 0.12) / 0.15);
@@ -711,7 +721,7 @@ const switchClick: Render = (sr, r) => {
   ring(out, exc, new ModeBank([[2450, 0.008, 0.8], [3900, 0.006, 0.6], [5600, 0.004, 0.4], [980, 0.012, 0.35]], sr), 1);
   const pop = new Float32Array(out.length);
   addPulse(pop, sr, 0.016, 0.006, 1);
-  ring(out, pop, new ModeBank([[85, 0.03, 1], [160, 0.02, 0.4]], sr), 0.7);
+  ring(out, pop, new ModeBank([[85, 0.03, 1], [160, 0.02, 0.4]], sr), 0.2);
   return fadeEnds(out, sr, 0.0003, 0.03) as Float32Array<ArrayBuffer>;
 };
 
@@ -862,6 +872,26 @@ const shopHum: Render = (sr, r, sec) =>
       out[i] = hum + buzz * 0.3 * (0.75 + 0.25 * d1.next()) * (0.9 + 0.1 * d2.next()) + (r() * 2 - 1) * 0.02;
     }
     chain(out, new Biquad('highpass', sr, 70, 0.7), new Biquad('lowpass', sr, 1100, 0.7));
+  });
+
+/**
+ * 1.1's set left on (amb.apt.tv.hum): the speaker's mains buzz (50 Hz harmonics heard
+ * only from 260 Hz up through the small cone), the tube's faint hiss and a slow drift
+ * in both. A presence in the room, not a tone: the harmonics wander independently.
+ */
+const tvHum: Render = (sr, r, sec) =>
+  seamless(sr, sec, LOOP_X, (out) => {
+    const d = [new Drift(r, 0.3, sr), new Drift(r, 0.45, sr), new Drift(r, 0.7, sr)];
+    const hiss = new Biquad('bandpass', sr, 900, 0.8);
+    let ph = 0;
+    for (let i = 0; i < out.length; i++) {
+      ph += 50 / sr;
+      if (ph >= 1) ph -= 1;
+      const a = d[0].next(), b = d[1].next(), c = d[2].next();
+      const buzz = sn(6 * ph + 0.1) * (0.5 + 0.5 * a) + sn(8 * ph + 0.3) * 0.7 * (0.4 + 0.6 * b) + sn(12 * ph + 0.7) * 0.5 * (0.3 + 0.7 * c) + sn(18 * ph) * 0.25 * a;
+      out[i] = buzz * 0.5 + hiss.run(r() * 2 - 1) * 0.35 * (0.8 + 0.2 * b);
+    }
+    chain(out, new Biquad('highpass', sr, 260, 0.7), new Biquad('lowpass', sr, 1300, 0.7));
   });
 
 /** Leah's flat at rest: building air (brown noise under 380 Hz), the block's plant at ~30 Hz, a faint 100 Hz hum, slow breathing drift. */
@@ -1092,10 +1122,10 @@ const potLid: Render = (sr, r) => {
 const patter: Render = (sr, r) => {
   const out = new Float32Array(len(sr, 0.12));
   const exc = new Float32Array(out.length);
-  addPulse(exc, sr, 0.003, 0.006, 1);
+  addPulse(exc, sr, 0.003, 0.003, 1);
   ring(out, exc, new ModeBank([[128, 0.012, 1], [221, 0.01, 0.7], [377, 0.008, 0.5], [610, 0.005, 0.3]], sr), 1);
   const bp = new Biquad('bandpass', sr, 900, 0.7);
-  for (let i = 0; i < len(sr, 0.03); i++) out[i + Math.round(0.004 * sr)] += bp.run(r() * 2 - 1) * 0.4 * Math.exp(-i / (sr * 0.005));
+  for (let i = 0; i < len(sr, 0.03); i++) out[i + Math.round(0.004 * sr)] += bp.run(r() * 2 - 1) * 4 * Math.exp(-i / (sr * 0.005));
   chain(out, new Biquad('highpass', sr, 160, 0.7), new Biquad('lowpass', sr, 2200, 0.7));
   return fadeEnds(out, sr, 0.0005, 0.03) as Float32Array<ArrayBuffer>;
 };
@@ -1209,7 +1239,7 @@ const fridgeOpen: Render = (sr, r) => {
   addTick(gl, sr, r, 0.16, 0.0002, 0.5);
   addTick(gl, sr, r, 0.2, 0.0002, 0.35);
   addTick(gl, sr, r, 0.27, 0.0002, 0.2);
-  ring(out, gl, new ModeBank([[2210, 0.06, 0.8], [3480, 0.04, 0.6], [5120, 0.025, 0.4], [1490, 0.05, 0.3]], sr), 0.3);
+  ring(out, gl, new ModeBank([[2210, 0.06, 0.8], [3480, 0.04, 0.6], [5120, 0.025, 0.4], [1490, 0.05, 0.3]], sr), 3);
   chain(out, new Biquad('highpass', sr, 45, 0.7));
   return fadeEnds(out, sr, 0.002, 0.08) as Float32Array<ArrayBuffer>;
 };
@@ -1288,16 +1318,19 @@ function bellBank(sr: number, f0: number, tauScale: number, detune: number): Mod
 /** The shop door's bell on its spring: two small brass bells struck by their clappers as the spring swings, slowing, the spring buzzing. */
 const shopBell: Render = (sr, r) => {
   const out = new Float32Array(len(sr, 2.1));
-  const e1 = new Float32Array(out.length), e2 = new Float32Array(out.length);
+  const e1 = new Float32Array(out.length), e2 = new Float32Array(out.length), click = new Float32Array(out.length);
   let t = 0.005, g = 1, gap = 0.09;
   for (let k = 0; k < 8; k++) {
     addPulse(k % 2 ? e2 : e1, sr, t, 0.0004, g);
+    addTick(click, sr, r, t, 0.0005, g); // the clapper's steel click, heard directly
     if (r() < 0.4) addPulse(k % 2 ? e1 : e2, sr, t + rr(r, 0.008, 0.02), 0.0004, g * 0.4);
     t += gap * rr(r, 0.85, 1.2);
     gap *= 1.12;
-    g *= rr(r, 0.6, 0.8);
+    g *= rr(r, 0.8, 0.94);
   }
   ring(out, e1, bellBank(sr, 1640, 1, 0.0017), 1);
+  const cbp = new Biquad('bandpass', sr, 5200, 1.2);
+  for (let i = 0; i < out.length; i++) out[i] += cbp.run(click[i]) * 1.4;
   ring(out, e2, bellBank(sr, 2195, 0.8, 0.0023), 0.8);
   const spring = new Float32Array(out.length);
   for (let i = 0; i < len(sr, 0.5); i++) spring[i] = (r() * 2 - 1) * 0.04 * Math.exp(-i / (sr * 0.12));
@@ -1310,7 +1343,7 @@ const shopBell: Render = (sr, r) => {
 const counterBell: Render = (sr, r) => {
   const out = new Float32Array(len(sr, 1.6));
   const exc = new Float32Array(out.length);
-  addPulse(exc, sr, 0.008, 0.00035, 1);
+  addPulse(exc, sr, 0.008, 0.00008, 1); // the steel hammer: a contact far shorter than the top partial's period
   const f0 = 1568;
   const dome: ModeSpec[] = [[f0, 1.2, 1], [f0 * 1.0011, 1.2, 0.7], [f0 * 2.71, 0.55, 0.75], [f0 * 2.716, 0.5, 0.45], [f0 * 5.17, 0.22, 0.4], [f0 * 8.3, 0.1, 0.2], [f0 * 0.502, 0.9, 0.12]];
   ring(out, exc, new ModeBank(dome, sr), 1);
@@ -1431,6 +1464,7 @@ const RENDER: Record<FoleyName, Render> = {
   fridgeHum: (sr, r, sec) => fridgeLoop(sr, r, sec, 0),
   fridgeApt: (sr, r, sec) => fridgeLoop(sr, r, sec, 0.67),
   shopHum,
+  tvHum,
   sizzle,
   simmer,
 };

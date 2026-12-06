@@ -523,8 +523,16 @@ def paint_props(path):
     p.fill(P_KNIT, '#3a3a3e')
     p.grain(P_KNIT, 0.15, run=2)
     p.stripes(P_KNIT, 2, 1, '#2e2e32', 0.5)
-    p.fill(P_BRASS, '#8a7440')
-    p.mottle(P_BRASS, 4, 0.2)
+    # polished brass, worn bright where hands go: a sheen from a hot top edge to a dark lower
+    # one on every face (the boxes map the whole swatch per face), so a lock reads as metal
+    # catching the light even at 320 x 240
+    Br = p.reg(P_BRASS)
+    top, mid, low = p.hex('#f0d488'), p.hex('#b89046'), p.hex('#5e4620')
+    for j in range(Br.shape[0]):
+        f = j / (Br.shape[0] - 1)
+        Br[j, :] = (top * (1 - f / 0.35) + mid * (f / 0.35)) if f < 0.35 else (mid * (1 - (f - 0.35) / 0.65) + low * ((f - 0.35) / 0.65))
+    Br[2:5, 6:26] = p.hex('#fff0b8')  # the hot streak
+    p.mottle(P_BRASS, 4, 0.08)
     Tp = p.reg(P_TAPES)
     p.fill(P_TAPES, '#1a1a1a')
     for x in range(0, 64, 4):
@@ -1397,14 +1405,17 @@ def front_door(mat, smat):
     h = pk.PMesh(atlas=256, density=256)
     y = -T / 2
     ux, uz = LOCK_UPPER
-    h.box((ux, y - 0.012, uz), (0.07, 0.024, 0.1), P_BRASS, by_size=False)  # deadbolt body
-    h.box((ux - 0.04, y - 0.004, uz), (0.02, 0.01, 0.03), P_METAL, by_size=False)  # the bolt's throw plate
+    # chunky hardware, sized to read from across the room: she checks these every morning
+    h.box((ux, y - 0.003, uz), (0.1, 0.006, 0.15), P_DARK, by_size=False)  # the rim plate's shadow on the paint
+    h.box((ux, y - 0.017, uz), (0.088, 0.028, 0.128), P_BRASS, by_size=False)  # deadbolt body
+    h.box((ux - 0.052, y - 0.006, uz), (0.022, 0.012, 0.04), P_METAL, by_size=False)  # the bolt's throw plate
     lx, lz = LOCK_LOWER
-    h.box((lx, y - 0.01, lz + 0.05), (0.06, 0.02, 0.09), P_BRASS, by_size=False)  # lever lock rose
-    h.cyl((lx, y - 0.02, lz), (lx, y - 0.06, lz), 0.012, 6, P_BRASS)  # knob neck
-    h.cyl((lx, y - 0.06, lz), (lx, y - 0.075, lz), 0.03, 8, P_BRASS)  # knob
+    h.box((lx, y - 0.012, lz + 0.04), (0.074, 0.024, 0.13), P_BRASS, by_size=False)  # the lock's escutcheon
+    h.cyl((lx, y - 0.024, lz), (lx, y - 0.062, lz), 0.015, 6, P_BRASS)  # knob neck
+    h.cyl((lx, y - 0.062, lz), (lx, y - 0.084, lz), 0.038, 8, P_BRASS, r1=0.032)  # knob
     # chain track on the leaf, near the latch edge
-    h.box((W - 0.12, y - 0.006, CHAIN_Z), (0.14, 0.012, 0.025), P_BRASS, by_size=False)
+    h.box((W - 0.12, y - 0.008, CHAIN_Z), (0.18, 0.016, 0.032), P_BRASS, by_size=False)
+    h.box((W - 0.12, y - 0.0165, CHAIN_Z), (0.16, 0.002, 0.01), P_DARK, by_size=False)  # the track's slot
     # peephole (a brass ring, a dark lens) and the letter slot's inside flap
     h.cyl((W / 2, y, PEEP_Z), (W / 2, y - 0.012, PEEP_Z), 0.014, 8, P_BRASS)
     h.cyl((W / 2, y - 0.012, PEEP_Z), (W / 2, y - 0.013, PEEP_Z), 0.007, 6, P_DARK)
@@ -1419,8 +1430,8 @@ def front_door(mat, smat):
 def lock_thumb(mat):
     """A deadbolt's thumb turn: pivot on the spindle, interior face -Y; the thumb stands vertical (locked)."""
     m = pk.PMesh(density=256)
-    m.cyl((0, 0, 0), (0, -0.008, 0), 0.022, 8, P_BRASS)
-    m.box((0, -0.018, 0), (0.012, 0.02, 0.045), P_BRASS, by_size=False)
+    m.cyl((0, 0, 0), (0, -0.01, 0), 0.03, 8, P_BRASS)
+    m.box((0, -0.022, 0), (0.018, 0.026, 0.066), P_BRASS, by_size=False)
     ob = m.to_object('SM_Apt_LockThumb', mat)
     return ob, []
 
@@ -1428,10 +1439,22 @@ def lock_thumb(mat):
 def door_chain(mat):
     """The chain from its anchor on the frame (pivot) to the knob seated in the leaf's track (+X)."""
     m = pk.PMesh(density=256)
-    m.box((0, 0.004, 0), (0.03, 0.008, 0.05), P_BRASS, by_size=False)  # anchor plate
+    m.box((0, 0.002, 0), (0.038, 0.012, 0.07), P_BRASS, by_size=False)  # anchor plate
     pts = [Vector((0.0, -0.008, 0.0)), Vector((0.06, -0.012, -0.03)), Vector((0.12, -0.012, -0.035)), Vector((0.17, -0.01, -0.01)), Vector((0.2, -0.008, 0.0))]
-    m.tube(pts, 0.004, 4, P_METAL, caps=False)
-    m.cyl((0.2, -0.004, 0.0), (0.2, -0.018, 0.0), 0.008, 6, P_BRASS)
+    m.tube(pts, 0.0035, 4, P_METAL, caps=False)
+    # the links: alternately flat and upright along the sag, so the chain glints in steps
+    segs = [(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+    k = 0
+    for a, b in segs:
+        n = max(1, round((b - a).length / 0.022))
+        d = (b - a).normalized()
+        ang = math.degrees(math.atan2(d.z, d.x))
+        for i in range(n):
+            c = a.lerp(b, (i + 0.5) / n)
+            size = (0.022, 0.004, 0.013) if k % 2 == 0 else (0.022, 0.013, 0.004)
+            m.box(c, size, P_BRASS, rot=pk.rot_xyz(y=-ang), by_size=False)
+            k += 1
+    m.cyl((0.2, -0.004, 0.0), (0.2, -0.022, 0.0), 0.012, 6, P_BRASS)
     ob = m.to_object('SM_Apt_DoorChain', mat)
     return ob, []
 

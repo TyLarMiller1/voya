@@ -200,11 +200,21 @@ export class ModeBank {
   }
 }
 
-/** Add a half-sine contact force pulse (Hertzian contact: harder = shorter) of `dur` s at `at` s. */
+/** Contact time at which a pulse's `amp` is taken as written (0.5 ms). */
+export const PULSE_REF_SEC = 0.0005;
+
+/**
+ * Add a half-sine contact force pulse (Hertzian contact: harder = shorter) of `dur` s at `at` s.
+ * The impulse (area) is fixed by `amp` whatever the contact time: a softer, longer contact
+ * only rolls the highs off (a mode above ~1/dur gets little), it never hits the low modes
+ * harder. (Unnormalised, a 4 ms pulse put 8x the area into the body and buried every click
+ * of the same sound 20-60 dB down.)
+ */
 export function addPulse(exc: Float32Array, sr: number, at: number, dur: number, amp: number): void {
   const a = Math.round(at * sr);
   const n = Math.max(1, Math.round(dur * sr));
-  for (let i = 0; i < n && a + i < exc.length; i++) if (a + i >= 0) exc[a + i] += amp * Math.sin((Math.PI * (i + 0.5)) / n);
+  const g = (amp * Math.max(1, Math.round(PULSE_REF_SEC * sr))) / n;
+  for (let i = 0; i < n && a + i < exc.length; i++) if (a + i >= 0) exc[a + i] += g * Math.sin((Math.PI * (i + 0.5)) / n);
 }
 
 /** Add a short noise tick (a hard click) of `dur` s, sharp attack and exponential fall. */

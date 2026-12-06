@@ -140,7 +140,7 @@
     "Prompt": "Unlock the door",
     "Examine": "",
     "Sound": "",
-    "Condition": "{\"all\":[{\"flag\":\"1_1_suit_taken\"},{\"flag\":\"1_1_locks_done\"}]}",
+    "Condition": "{\"all\":[{\"flag\":\"1_1_suit_taken\"},{\"flag\":\"1_1_locks_done\"},{\"flag\":\"1_1_tv_spoke\"}]}",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.leave\"}]"
   },
   {
