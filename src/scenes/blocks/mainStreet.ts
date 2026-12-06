@@ -32,7 +32,7 @@ import setsJson from '../../data/sets.json';
  * on the live colliders, the footways' clear width past every stoop and the shelter, and
  * walks every lane against the citizens.
  *
- * The far rows (`far_*` tags; ENG/ART r2: over every barrier the world used to stop 5-15 m
+ * The far rows (`far_*` tags; over every barrier the world used to stop 5-15 m
  * on, in a hard edge against the fog): each street runs on past its barrier, both sides
  * built, and ends in a building across it, so every sightline from where Leah can stand
  * closes on the city: her street south of the jersey barriers (z 11.6) on to z 24, closed by

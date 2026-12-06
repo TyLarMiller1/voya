@@ -68,8 +68,7 @@ export class CollisionWorld {
   /**
    * Add a collider; returns the one stored (keep that reference to move or remove it). Every
    * stored box has the same shape (all fields, one order, rotY a number): the per-frame loops
-   * over `boxes` stay monomorphic, so reading `b.rotY` or `b.min.y` never boxes a double (ENG
-   * r4 #7: the varied literal shapes made those loads megamorphic, ~0.3 KB of garbage a frame).
+   * over `boxes` stay monomorphic, so reading `b.rotY` or `b.min.y` never boxes a double (the varied literal shapes made those loads megamorphic, ~0.3 KB of garbage a frame).
    */
   addBox(c: BoxCollider): BoxCollider {
     const b: BoxCollider = { min: c.min, max: c.max, rotY: c.rotY ?? 0, surface: c.surface, name: c.name ?? '', soft: !!c.soft };

@@ -166,21 +166,21 @@ const HANGUP_VOLUME = 0.7;
 const RINGBACK_VOLUME = 0.3;
 /**
  * The ring-back heard in the earpiece while a call-back connects (a quiet 400 + 450 Hz
- * dual tone, ~-32 dBFS at the output through the phone chain; FEEL r3 #4: it was the
+ * dual tone, ~-32 dBFS at the output through the phone chain; it was the
  * room's bell at full level). Played at ring.volume, in the ring's pattern.
  */
 export const RINGBACK_SOUND = 'sfx.phone.ringback';
 /**
  * A line's stand-in voice while its recording is a placeholder: a soft murmur
  * (voice bus, the line's phone filter) for the line's time, so the speech duck has
- * a cause and the line's timing can be judged (FEEL r3 #3). Never once a real file exists.
+ * a cause and the line's timing can be judged. Never once a real file exists.
  */
 export const MURMUR_SOUND = 'sfx.voice.murmur';
 /** Every sound DialogueSystem itself plays (not a line's voice): preloaded once in init() and global (Unreal: always-loaded Sound Waves). */
 export const DIALOGUE_SOUNDS: readonly string[] = [MURMUR_SOUND, RING_SOUND, RINGBACK_SOUND, PICKUP_SOUND, LINE_SOUND];
 /**
  * Murmur level (the buffer's loudest 0.5 s is ~-24 dBFS); a phone line's murmur passes
- * the phone chain (~+10 dB). W-AUDIO4 (FEEL r4 #9): set to the dialogue anchor
+ * the phone chain (~+10 dB). Set to the dialogue anchor
  * (DIALOGUE_ANCHOR_LUFS, about -17 LUFS integrated per line at the output: CLAUDE.md's
  * target table), so a line sits clearly over a figure's static at 2 m (ducked ~-19.5)
  * now that the world has its +5 dB make-up; it was 1 (+0 dB) and ~7 LU under it.
@@ -197,7 +197,7 @@ export const DIALOGUE_ANCHOR_LUFS = -17;
  * sets it to its set's screen; 2D without one) with BROADCAST_REF_DISTANCE, a room send of
  * BROADCAST_SEND, at BROADCAST_VOLUME x the line's level, and it does not hold the speech
  * duck (it is part of the room, like its bed). Levelled 5-6 LU under the dialogue anchor
- * at the listener's usual distance (FEEL r3 #5: 1.1's anchor was mixed as loud as Leah,
+ * at the listener's usual distance (1.1's anchor was mixed as loud as Leah,
  * I -17.8 vs -15.9; now ~-22.5 from the couch). Subtitles are unchanged.
  */
 export const BROADCAST_VOLUME = 0.27;
@@ -323,8 +323,8 @@ const VOICE_TAIL = 0.25;
  * plays its lines one by one (playLine, one run each): when such a line ends
  * while the state is 'cutscene', the duck is held up to DUCK_GAP_HOLD more
  * (owner `dialogue:<channel>:gap`) and the next line on the channel takes it
- * over, so it never releases and re-grabs between two lines of a cut (FEEL
- * r2 #7); the state leaving 'cutscene', a stop or a scene exit lets it go.
+ * over, so it never releases and re-grabs between two lines of a cut; the state leaving 'cutscene', a stop or a scene
+ * exit lets it go.
  *
  * Progression lines (sequence `"progression": true`): the lines a scene's
  * progress waits on. While one plays on a channel, `progressionPlaying`
@@ -383,7 +383,7 @@ export class DialogueSystem implements System {
     // The sounds any scene's dialogue may play, made once at boot (behind LOADING) and kept for
     // the session: AssetManager never frees audio buffers. A scene need not list them; before,
     // a scene that did not (P.1, P.2) synthesised the murmur when its first line started, a
-    // 45-120 ms stall in the middle of a cutscene (ENG r7 #2).
+    // 45-120 ms stall in the middle of a cutscene.
     if (typeof ctx.assets.preload === 'function') {
       const ids = DIALOGUE_SOUNDS.filter((id) => ctx.assets.has(id));
       return ctx.assets.preload(ids).catch((e) => console.warn('[dialogue] preloading its sounds failed:', e));
@@ -616,7 +616,7 @@ export class DialogueSystem implements System {
 
   /**
    * True while a cutscene owns the frame (state 'cutscene', or its shot held
-   * after a "scene" event): the phone panel steps off screen (ENG r2 #1: an
+   * after a "scene" event): the phone panel steps off screen (an
    * INCOMING panel sat over the shot while the ring itself was held).
    */
   private cineHolds(): boolean {
@@ -725,7 +725,7 @@ export class DialogueSystem implements System {
    * Returns true on the frame a whole cycle has been heard. `earpiece`: the
    * ring-back of a call-back (quiet, through the phone filter, uncaptioned).
    *
-   * Audio clock (FEEL r2 #6): while the AudioContext runs, the steps are
+   * Audio clock: while the AudioContext runs, the steps are
    * timed by its clock and each burst is scheduled at its exact step time
    * (PlayOptions.at / until), up to RING_LOOKAHEAD s ahead, so the pattern
    * never jitters with the frame rate (at 23 fps a frame-stepped ring was
@@ -933,7 +933,7 @@ export class DialogueSystem implements System {
         run.ringLast = false;
         run.dialT = run.spec!.callBack;
         {
-          // W-AUDIO4 (FEEL r4 #8): the ring-back is captioned while it rings (held until the far end picks up)
+          // The ring-back is captioned while it rings (held until the far end picks up)
           const cap = ctx.data.subtitles?.captions?.[RINGBACK_SOUND];
           run.ringCaption?.();
           run.ringCaption = cap ? ctx.hud.showCaption(cap.text, 3600, { priority: cap.priority }) : null;
@@ -1126,7 +1126,7 @@ export class DialogueSystem implements System {
     run.voice?.stop(0.08);
     run.voice = null;
     // only a call touches the ring and its ANSWER / REDIAL hint: an examine ending on 'main' while
-    // the phone rings must leave the hint up (ENG r3 #1)
+    // the phone rings must leave the hint up
     if (run.spec) this.ringOff(run, 0.05);
     run.hiss?.stop(0.25);
     run.hiss = null;

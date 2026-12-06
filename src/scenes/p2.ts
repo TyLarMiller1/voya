@@ -23,19 +23,19 @@ import { DustMotes } from './flat/dustMotes';
  * off its cabinet, its cord out of the wall: SM_Flat_ChestTV, SM_Flat_CRTDead, sets.json
  * flat_p2), both in one cold blue-grey shaft from the south-east window (scenes.json p2 light
  * `living_window`, a spot; glows `shaft_floor` / `shaft_air`; dust in it) against a dead,
- * warm-dark room (ART r6 #5). Black. The title. The text on black. Then the next scene in order.
+ * warm-dark room. Black. The title. The text on black. Then the next scene in order.
  *
  * Two cutscenes: p2_morning (skippable) ends on the cut to black; p2_title (not skippable on a
  * first playthrough: the game's title and the eighteen-year jump are the bridge into Act 1,
  * script.md P.2) plays the cards from there, so a skip lands on the title, never past it.
  * Once the cards have been seen to their end in this browser (flat/seen.ts `p2.title`), a
  * replay (PLAY AGAIN, NEW GAME) may skip them too: the scene offers the same hold-Interact
- * skip (flat/holdSkip.ts) and calls CutsceneSystem.skip() (ENG r4 #8, FEEL r4 #6).
+ * skip (flat/holdSkip.ts) and calls CutsceneSystem.skip().
  *
  * Shots (p2_morning): the bedroom wide on the closet door out of black (fade in from 0.9 s:
  * P.1's black and the load come before it, and her hiss carries over all of it), a slow push
- * through dust turning in the window's light, the birds and the bathroom tap's drip under it
- * (FEEL r6 #3); from inside
+ * through dust turning in the window's light, the birds and the bathroom tap's drip under it;
+ * from inside
  * the closet, Leah's eyes (her body hidden: the P.1 crack again), the door opening on Okoye in
  * the grey; his single, low enough to show the rig's top edge and straps; Leah from his side,
  * looking up, the set in her arms against her chest, screen out; his close; his look past her
@@ -312,7 +312,7 @@ export default class P2Scene extends FlatScene {
     const on = ctx.cutscenes.playing === 'p2_morning' && this.okoye.obj.visible && this.leah.obj.visible && this.shotOnOkoye(ctx);
     // the door shot (okoye_in, from the back of the closet, over where she huddles): her set is out
     // of the shot with her, and its light with it, so the leaf swings open dark and Okoye is a
-    // silhouette against the grey dawn in the gap, only his suit's screen alight (ART r7 #2); the cut
+    // silhouette against the grey dawn in the gap, only his suit's screen alight; the cut
     // to his single brings her, the set and its key back together
     const doorShot = ctx.cutscenes.playing === 'p2_morning' && ctx.activeCamera === ctx.cutscenes.camera &&
       ctx.cutscenes.camera.position.z < this.closetZ && !this.leah.obj.visible;

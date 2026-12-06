@@ -12,8 +12,8 @@ export { fill, keyLabel } from '../ui/keyLabel';
 
 
 /**
- * Photosensitive seizure warning before the first title card of a session
- * (ART 1 / FEEL 6): it replaces LOADING in one cut, fully opaque, over a
+ * Photosensitive seizure warning before the first title card of a session:
+ * it replaces LOADING in one cut, fully opaque, over a
  * title card whose words stay hidden. It holds at least NOTICE_TIMING.read
  * seconds (keys, clicks and pad buttons are swallowed meanwhile), then a
  * "PRESS ANY KEY" prompt appears (the pad's prompt instead as soon as a pad is
@@ -166,7 +166,7 @@ export class MenuSystem implements System {
   private el!: HTMLElement;
   /**
    * The menus' clock (s): frame()'s wall-time steps, each capped at MENU_STEP_MAX, so it runs only
-   * while the game draws frames: a hidden tab (no rAF) or a stall adds nothing (ENG r6 #5: the notice
+   * while the game draws frames: a hidden tab (no rAF) or a stall adds nothing (the notice
    * and the counter ran on setTimeout / setInterval and timed out unseen behind a hidden tab).
    */
   private clock = 0;
@@ -226,7 +226,7 @@ export class MenuSystem implements System {
    * The run's play time (ms): real time while the state is `playing` or `cutscene` (a frame's
    * share capped at 100 ms, so a hidden tab or a stalled frame adds nothing), from the last NEW
    * GAME / PRESS START / PLAY AGAIN (CONTINUE keeps counting). The end card's STOP counter holds
-   * it (ART r5 #10: it showed the page's time since boot, 0:00:01 after a jump to the end).
+   * it (it showed the page's time since boot, 0:00:01 after a jump to the end).
    * Unreal: the game instance's play time.
    */
   playMs = 0;
@@ -391,7 +391,7 @@ export class MenuSystem implements System {
       void this.ctx.audio.unlock();
       // the notice is opaque: the backdrop's own fade-in (game time, slowed on a slow machine by
       // the dt clamp) has nothing to show under it. Finish it now, so the notice's reveal dissolves
-      // straight into the key art instead of seconds of black after it (ART r2: ~4 s).
+      // straight into the key art instead of seconds of black after it (~4 s).
       const fade = this.ctx.fade;
       if (fade && fade.level > 0) fade.cut(0);
       n.classList.add('out');
@@ -460,8 +460,8 @@ export class MenuSystem implements System {
     const ui = this.ui.pause;
     const scene = ctx.scenes.current;
     const where = scene ? (scene.def.title ?? scene.id) : '';
-    // the objective as the player has it now: none while a cutscene holds the screen or its shot (FEEL r6:
-    // a paused cutscene showed the gameplay objective it had already moved past; a hand-over sets the next one)
+    // the objective as the player has it now: none while a cutscene holds the screen or its shot
+    // (a paused cutscene showed the gameplay objective it had already moved past; a hand-over sets the next one)
     const objId = ctx.cutscenes?.holdsPlayer ? null : ctx.objectives.current;
     const obj = objId ? ctx.data.objectives.objectives[objId]?.text : null;
     this.open(
@@ -495,7 +495,7 @@ export class MenuSystem implements System {
   confirming = false;
 
   /**
-   * QUIT TO TITLE's confirm step (FEEL r4 #11: one press used to drop everything since the
+   * QUIT TO TITLE's confirm step (one press used to drop everything since the
    * last save): the pause card's look and place (same kind, so `screen` stays 'pause' and a
    * hidden tab or a lost context treat it the same), the question (ui.json pause.confirmTitle)
    * and what it costs (confirmBody), RETURN (the default: a stray Enter never quits) and QUIT.
@@ -590,7 +590,7 @@ export class MenuSystem implements System {
           this.setRange(i, o.min + Math.round((f * (o.max - o.min)) / o.step) * o.step);
         } else if (o.kind === 'range') {
           // keyboard Enter / gamepad A (or a click on its label) leaves a slider alone: only the
-          // arrows, ◀ ▶ and the bar change it (FEEL r2 #17: Enter nudged a sensitivity by surprise)
+          // arrows, ◀ ▶ and the bar change it (Enter nudged a sensitivity by surprise)
         } else this.adjust(i, 1);
       });
     }
@@ -711,7 +711,7 @@ export class MenuSystem implements System {
    * grain still crawling, while the backdrop fades to black and the next scene loads and
    * warms up, then steps out once that scene is up and play has started (ghostFrame). So
    * the screen is never a dead black between the title and the first frame of play, and
-   * the words leave on smooth frames, after the load's long ones (FEEL r3 #4).
+   * the words leave on smooth frames, after the load's long ones.
    */
   hide(): void {
     const leaving = this.kind === 'start' && this.isOpen ? (this.el.querySelector('.screen') as HTMLElement | null) : null;

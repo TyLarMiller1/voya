@@ -44,23 +44,23 @@ import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLi
  *  2. Take it (1_2_screen), take it to the bench (1_2_bench, emits 1_2.repair): own
  *     camera, input locked as `tuning:1_2`, the HUD framed (hud.setFramed: the objective
  *     line off the framed shots; the dial hint "MATCH THE TRACE" docked in the top-right
- *     corner carries it; FEEL r7 #5), the bench cue "start" glides onto the
+ *     corner carries it), the bench cue "start" glides onto the
  *     bench and the work talk (1_2_work) starts. The script has Leah "(working)"
  *     from her second line: the camera pushes slowly onto the scope while she opens the
  *     unit up ("You ever open one up..."), and the dial goes live as that line ends
- *     (FEEL r6 #6: live a line earlier, a matched dial waited 12-15 s on the talk), so
+ *     (live a line earlier, a matched dial waited 12-15 s on the talk), so
  *     the rest of the talk plays over the tuning (main channel, no lockInput; the speech
  *     duck holds the scope's hiss under it). The bench cues (tuning.json, by line event)
  *     cut it like film: the push onto the scope, then on Okoye's radio click (the sound
  *     she looks up at) a cut to him at three-quarters, turning from the radio to the
  *     window (shot okoyeWindow: 20-35 degrees off his face, the window keying it, a
- *     tungsten rim behind; never a profile, ART r6 #2), for his quiet line (the dial held);
+ *     tungsten rim behind; never a profile), for his quiet line (the dial held);
  *     on "Fix the suit, Leah" he turns to her and the cut goes with his turn (cut on
  *     action, emit 1_2.okoye_turn: shot okoye, three-quarters from her side); then the
  *     cut back to the scope.
  *  3. The hold is capped (TuningState.holdCap) at the scare's threshold until the
  *     talk is over and the burst has played, so the minigame never finishes under
- *     the talk. The scope says why (FEEL r5 #6): its hold bar has a notch at the cap
+ *     the talk. The scope says why: its hold bar has a notch at the cap
  *     and, matched there, rests on it with the listen lamp breathing (TuningState.
  *     listening): she is listening, the dial is fine. The signal wanders (tuning.json
  *     `drift`, TuningState.drifting: the amber target slides past the tolerance about
@@ -80,14 +80,14 @@ import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLi
  *     fingers round the case's edge, clear of the screen) and Peter's text is drawn on its
  *     screen (shop/phoneScreen.ts: a CanvasTexture on the rig's phone_screen, a 3x5 pixel
  *     LCD font); the legible copy is one plate in the subtitle band (hud.showMessage: sender
- *     and words, no second phone on the HUD; FEEL r7 #5: at 320x240 the in-hand LCD's letters
+ *     and words, no second phone on the HUD; at 320x240 the in-hand LCD's letters
  *     are a few game pixels tall, a message arriving rather than reliable copy).
- *     It stays up at least `textMinRead` s (she almost smiles; FEEL r6 #2: it had 3 s), then
+ *     It stays up at least `textMinRead` s (she almost smiles; it had 3 s), then
  *     until the player puts the phone away (Phone or Interact: the prompt says so, docked in
  *     the top-right corner, clear of the handset) or
  *     `textMaxRead` s; the hand held up meanwhile (the take's hold re-entered: PHONE_HOLD_*),
  *     lowered, a held beat on the bench (`textToDusk`), then the cut to dusk.
- *  5. Time skip: cutscene 1_2_dusk (ART r5 #4). A square-on wide of the window from
+ *  5. Time skip: cutscene 1_2_dusk. A square-on wide of the window from
  *     the customer side (no yaw or roll, so the frame's bars stay level and plumb at
  *     320x240) pushing in slowly while the day goes to the blue hour (emit 1_2.dusk:
  *     see WINDOW_DUSK; the sodium lamps strike); a cut on the clock's tick, landed by a
@@ -159,7 +159,7 @@ export const OKOYE_TUNE = {
   lockToBuzz: 1.2,
   /** The buzz to the text on the phone's screen (s: the phone comes up). */
   buzzToText: 0.7,
-  /** Peter's text stays up at least this long (s), whatever is pressed (FEEL r6 #2: it had 3 s). */
+  /** Peter's text stays up at least this long (s), whatever is pressed (it had 3 s). */
   textMinRead: 4.5,
   /** ...then until the player puts the phone away (Phone / Interact), or by itself after this long (s). */
   textMaxRead: 10,
@@ -193,7 +193,7 @@ export const OKOYE_MIX = {
   slide: 0.4,
   radioOff: 0.35,
   /**
-   * The suit's burst: dread, not one of the demo's three jump scares (FEEL r3 #6). In the
+   * The suit's burst: dread, not one of the demo's three jump scares. In the
    * hush the dead suit starts to crackle (warn: sfx.suit.warn, WARN_SEC, building from the
    * hush's M ~-41 to ~-27), then it bursts on: its hiss (a 90 ms entry ~8 dB down, swelling
    * over BURST_SWELL) and, fading in under it, the eaters' own suit static (the same voice).
@@ -213,7 +213,7 @@ export function okoyeMixKey(k: string): string {
 
 // ---- light ----
 /**
- * Dusk is the blue hour against the shop's warm light: two hues, never one (ART r5 #4: the
+ * Dusk is the blue hour against the shop's warm light: two hues, never one (the
  * whole frame used to go one brown-violet, because the blue was laid over everything at once:
  * a blue ambient and a blue window spot on the nicotine walls, and the post grade's blue
  * shadow tint on every dark pixel). Now the blue lives outside: the street's own batches are
@@ -415,7 +415,7 @@ export default class OkoyeShop extends BaseScene {
     this.playIdle(this.okoye);
     bakeCharacterLight(this.okoye, OKOYE_KEY, (m, g) => this.ownGeometry(m, g), (m) => this.own(m), this.okoyeKey);
     // his own suit's screens, worn low indoors (OKOYE_SCREEN): his face is the subject of the greeting, and
-    // his chest screen must not read as the unit he slides over (ART r5 #7; the unit lies off to his side,
+    // his chest screen must not read as the unit he slides over (the unit lies off to his side,
     // marks suit_counter -> suit_mat)
     this.okoye.traverse((o) => {
       const m = o as THREE.Mesh;
@@ -903,7 +903,7 @@ export default class OkoyeShop extends BaseScene {
 
   /**
    * The lock: the text, then the time skip to dusk and the next scene. Paced so the beat
-   * never goes dead (FEEL r2: 7 s of a held bench shot): the bench settles (cue "lock"),
+   * never goes dead (7 s of a held bench shot): the bench settles (cue "lock"),
    * the phone buzzes, the text is up while the camera drifts back with her (cue "text": she
    * almost smiles): at least `textMinRead` s, then until she puts the phone away (the prompt:
    * Phone / Interact) or `textMaxRead` s (update(): readText), the phone goes down, a held beat
@@ -971,7 +971,7 @@ export default class OkoyeShop extends BaseScene {
   }
 
   /**
-   * Peter's text while it is up (FEEL r6 #2): the hand held up (the take's hold re-entered), the
+   * Peter's text while it is up: the hand held up (the take's hold re-entered), the
    * put-away prompt from `textMinRead` (Phone or Interact; the bound key, or the pad button), put
    * away on a press or at `textMaxRead`: the take goes on into the lowering and the tail moves on.
    */
@@ -986,7 +986,7 @@ export default class OkoyeShop extends BaseScene {
         this.lowerHint = true;
         this.lowerHintPad = pad;
         const key = pad ? padLabel(ctx.data.ui.controls, ctx.settings.padButton('phone')) : keyLabel(ctx.settings.binding('phone'));
-        // docked top-right, clear of the phone in her hand (FEEL r7 #5: centred, it covered the handset)
+        // docked top-right, clear of the phone in her hand (centred, it covered the handset)
         ctx.hud.setPrompt(ctx.data.ui.hud.phoneLower, key, { dock: 'corner' });
       }
     }

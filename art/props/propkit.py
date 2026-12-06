@@ -602,7 +602,8 @@ def make_material(name, image):
 def export_fbx(path, objs, mesh, empties=False):
     """
     Unreal preset (see art/README.md): metres in the file with UnitScaleFactor 100
-    declared (Unreal converts to cm on import), Z up / -Y forward, nothing embedded;
+    declared (Unreal converts to cm on import), Z up / -Y forward, nothing embedded (textures
+    referenced relative to the FBX into art/textures: charkit.fbx_texture_paths);
     `empties` lets SOCKET_ empties ride along. The written file is read back with
     charkit.assert_fbx_unreal_prop (the units/axes contract the characters' FBX
     meets, plus the static mesh rules: UCX_<mesh>_NN collision, SOCKET_ and emit_
@@ -620,12 +621,13 @@ def export_fbx(path, objs, mesh, empties=False):
     plain_names(objs)
     for o in bpy.context.view_layer.objects:
         o.select_set(o in objs)
-    bpy.ops.export_scene.fbx(
-        filepath=path, use_selection=True, object_types={'MESH', 'EMPTY'} if empties else {'MESH'}, global_scale=1.0, apply_unit_scale=True,
-        apply_scale_options='FBX_SCALE_ALL', axis_forward='-Y', axis_up='Z', use_space_transform=True,
-        bake_space_transform=False, mesh_smooth_type='FACE', colors_type='SRGB', use_tspace=False,
-        use_triangles=False, use_custom_props=False, bake_anim=False, path_mode='STRIP', embed_textures=False,
-    )
+    with charkit.fbx_texture_paths(path):
+        bpy.ops.export_scene.fbx(
+            filepath=path, use_selection=True, object_types={'MESH', 'EMPTY'} if empties else {'MESH'}, global_scale=1.0, apply_unit_scale=True,
+            apply_scale_options='FBX_SCALE_ALL', axis_forward='-Y', axis_up='Z', use_space_transform=True,
+            bake_space_transform=False, mesh_smooth_type='FACE', colors_type='SRGB', use_tspace=False,
+            use_triangles=False, use_custom_props=False, bake_anim=False, path_mode='STRIP', embed_textures=False,
+        )
     return charkit.assert_fbx_unreal_prop(path, mesh)
 
 

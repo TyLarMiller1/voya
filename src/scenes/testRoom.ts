@@ -273,7 +273,7 @@ export default class TestRoom extends BaseScene {
   private swell: AudioHandle | null = null;
   private swellAt = -1;
   /**
-   * W-AUDIO4 (FEEL r4 #5): the swell's trigger (scenes.json test_room_static_caption) has fired;
+   * The swell's trigger (scenes.json test_room_static_caption) has fired;
    * it plays (and its caption shows) once the figure is in clear line of sight, in play.
    */
   private swellPending = false;
@@ -786,7 +786,7 @@ export default class TestRoom extends BaseScene {
     // someone has been sleeping out here too, near the light: a stained mattress with a
     // blanket roll for a pillow and an army blanket dragged off it, a packed holdall at
     // its foot, the papers they were reading spilt toward the middle of the room
-    // (soft: never stepped onto, a brush against them is cloth: FEEL r3 #5)
+    // (soft: never stepped onto, a brush against them is cloth)
     this.prop('model.prop.mattress', [-1.95, 0, -1.25], 97, true, true);
     this.prop('model.prop.holdall', [-0.72, 0, -1.72], -24, true, true);
     this.prop('model.prop.papers', [-0.75, 0, -0.35], 18, false);
@@ -1798,7 +1798,7 @@ export default class TestRoom extends BaseScene {
     // static: louder, higher and brighter with nearness; the picture itself
     // starts to crackle from 10 m
     // the eaters' shared distance curve (src/audio/threatCurve.ts), under the score in a cutscene
-    // (ThreatPresence: the loop's level, occlusion (W-AUDIO4, FEEL r4 #5: a wall between the
+    // (ThreatPresence: the loop's level, occlusion (a wall between the
     // listener and the chest screen takes OCCLUSION_DB and the top off its static), the near
     // caption, the step dip, the pitch, its glow, the low caption band and the snow)
     const threat = this.threat;
