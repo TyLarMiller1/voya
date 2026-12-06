@@ -261,7 +261,7 @@ Source `source/SM_PeterHome.blend`. ~7.8k triangles for the whole kit.
 
 `props/build_apartment.py` (same toolkit, ~20 s) builds Leah's apartment, the hero set of Act 1
 (1.1 by morning; 1.5-1.8 by night; 2.4/2.5): 35 `SM_Apt_*` meshes (~9.1k tris in all) on two 256 px
-atlases it paints itself, `textures/T_ApartmentShell_D.png` (boards, wallpaper, plaster, trim, the
+atlases it paints itself (plus `textures/T_ApartmentWalls_D.png`: each wall and room papered differently, damp and mould under the window, a picture's ghost, the kitchen trellis, a ceiling water mark), `textures/T_ApartmentShell_D.png` (boards, wallpaper, plaster, trim, the
 street) and `textures/T_ApartmentProps_D.png` (everything in the room): the room shell (floor,
 walls with the window and two door openings, ceiling, the landing behind the front door), the
 street three storeys down and the tenement opposite (`SM_Apt_Street`, `SM_Apt_FacadeBlock`,
@@ -310,7 +310,7 @@ nothing else) and stops the build on any break.
 `props/build_city_kit.py` (same toolkit, ~4 s; atlases painted by `props/citykit_atlas.py`, its
 lettering from the game's pixel font `src/ui/pixelFont.ts`) builds the modular day/night city of
 1.1b, 1.3, 2.2 and the 2.7 chase: 36 `SM_` pieces, ~12.5k triangles in all, on five atlases (256 px; cutout 128):
-`T_CityKit_D` (brick, render, windows, doors, shutters, stoops, trims; `M_CityKit`),
+`T_CityKit_D` (brick, render, windows, doors, shutters, stoops, trims; `M_CityKit`), `T_CityShop_D` (Okoye's display window and the shop seen through it; `M_CityShop`),
 `T_CityStreet_D` (paving, kerbs, asphalt, street furniture, cars, hoarding; `M_CityStreet`),
 `T_CitySigns_D` (the Halcyon billboard, posters: STAY BRIGHT. STAY SAFE., UNITY NIGHT IN 30 DAYS,
 CURFEW, MISSING; shop fascias, Okoye's lightbox with its dead last R; `M_CitySigns`) and

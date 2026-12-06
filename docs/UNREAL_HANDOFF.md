@@ -422,12 +422,14 @@ over 2.4 s. A player who never tries the set meets it at the door: with the suit
 standing in `1_1_door_near`, the set mutes itself behind her and speaks; the door's prompt waits
 for flag `1_1_tv_spoke`. The door (`1_1.leave`) plays `1_1_leave` (the locks, her fingers on the
 photo frame, the door opening into black; first-person arms takes as Sequencer animation tracks),
-then the next scene. In Unreal: Level Sequences `1_1_wake` / `1_1_photo` / `1_1_leave`; BP_AptTV
+then the next scene. Light: four lights (the sun through the blind, its bars on the floor and seat; the TV's cold flicker; the hood light over the hob; the window), ambient 0.2, each wall papered differently from `T_ApartmentWalls_D` (`M_ApartmentWalls`). In Unreal: Level Sequences `1_1_wake` / `1_1_photo` / `1_1_leave`; BP_AptTV
 (the card cycle on the dialogue line events, the mute, the scare's room-tone Sound Class Mix to
 0.15 and back); the lock rounds and the objective choice in the level Blueprint, flags as
 GameplayTags.
 
 ### 1.1b: the walkers and the still figure
+
+The walk ends at Okoye's storefront: a lit display window 0.85 m deep in front of a painted shop interior (`T_CityShop_D`, `M_CityShop`), a real door (glass panel, letterbox, bell, the OPEN card); using the door plays Level Sequence `1_1b_enter` (a wide of the storefront, a cut on a tone to Leah at the glass, the latch, the fade) and then 1.2. The still figure stands on the north kerb by the lamp (`DT_Marks` `1_1b__figure`), so every route to the door passes it within 4.5-8.5 m; its screens run brighter and colder than any citizen's and it turns to face Leah only while she is not looking.
 
 `src/scenes/walkToWork.ts` on the `main_street` set. Citizens: `DT_Paths` `1_1b__citizen_a/b/c`
 (a polyline walked end to end and back, standing a while at each end; `SpeedCms`, `StartCm`) and
