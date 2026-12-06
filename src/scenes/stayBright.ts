@@ -13,11 +13,21 @@ import { APT, ApartmentSet, apartmentLight, type TvCard } from '../sets/apartmen
  *  - enter() cuts to black; the `1_1_wake` timer plays the wake-up (eyes opening on the
  *    couch, the blanket thrown off, sitting up, the glide into her eyes standing).
  *  - The broadcast starts under it (`1_1_broadcast`); the CRT cycles its cards in step
- *    (ident, the count, the anchor, Unity Night). Leah's "No more fear. Sure." dips the
- *    picture: she rubs her eyes.
+ *    (ident, the count, the anchor, Unity Night). The room comes up out of sleep: the beds
+ *    fade in from silence and the anchor's voice rises from far off (the voice bus eased up,
+ *    WAKE_VOICE), so the scene never jumps out of P.2's quiet title card. Leah's "No more
+ *    fear. Sure." dips the picture: she rubs her eyes.
+ *  - When the broadcast ends the programme starts round again: the picture jolts (a tear,
+ *    the set's light spikes), its drone comes up, and the objective becomes "Turn off the
+ *    TV" (it names what is left; the TV first until the set has spoken).
  *  - The TV cannot be turned off (`1_1.tv`): POWER LOCKED, then MUTE for MUTE_SECONDS.
- *    The first time, in the silence, the muted set says "Good morning, Leah." over the
- *    anchor's card, with a tear in the picture: a quiet scare, not a jump scare.
+ *    The first time the whole room drops out with it (every bed and the engine's room tone,
+ *    ROOM_DROP), and in that silence the muted set says "Good morning, Leah." over the
+ *    anchor's card, with a tear in the picture: a quiet scare, not a jump scare. The room
+ *    creeps back after the line (ROOM_BACK). A player who never tries the set meets it at
+ *    the door: once the suit is taken and the locks are done, standing in `1_1_door_near`
+ *    (scenes.json), the set mutes itself behind her and speaks; the door's prompt waits
+ *    for it (flag `1_1_tv_spoke`), so nobody leaves without hearing it.
  *  - Suit (`1_1_suit`): the interactable sets `1_1_suit_taken` / `suit_on`; the suit
  *    leaves the hook. Locks (`1_1.lock`): each of the three is tried (a twist that holds,
  *    a rattle, the chain jingling); a round is all three; two rounds (`1_1_check_again`
@@ -31,11 +41,38 @@ import { APT, ApartmentSet, apartmentLight, type TvCard } from '../sets/apartmen
  */
 
 const MUTE_SECONDS = 5;
-/** When, into the first mute, the dead set speaks. */
-const SCARE_AT = 1.5;
+/** The first mute runs longer: the room has to come back before the set does. */
+const SCARE_MUTE_SECONDS = 7;
+/** When the OSD turns from POWER LOCKED to MUTE and the sound cuts. */
+const MUTE_AT = 1.1;
+/** When, into the first mute, the dead set speaks: a second of silence after the cut first. */
+const SCARE_AT = 2.1;
+/** The room dropping out (s): fast, but a fade, never a click. */
+const ROOM_DROP = 0.18;
+/** The room creeping back after the line (s), and the beat of silence before it starts. */
+const ROOM_BACK = 2.4;
+const ROOM_BACK_AFTER = 0.7;
+/** The set mutes itself this long after the last lock if she is already at the door. */
+const DOOR_BEAT = 1.4;
+/**
+ * The wake: the anchor's voice comes up out of sleep over the first six seconds of the
+ * broadcast: the voice bus at WAKE_VOICE_FROM at its first word, then linear legs of
+ * [level, seconds] (roughly even steps in dB), so the scene never lands with a jolt out of
+ * P.2's quiet title card (measured: M -37 at the first word, the anchor's -13 reached ~6 s in).
+ */
+const WAKE_VOICE_FROM = 0.06;
+const WAKE_VOICE: readonly (readonly [number, number])[] = [[0.18, 2.0], [0.5, 2.0], [1, 2.2]];
+/** The room's own tone while the set speaks into the silence: a breath of air, not dead digital zero. */
+const ROOM_FLOOR = 0.15;
+/**
+ * The room's beds (linear gains), levelled to the room-bed row (S -29..-33 LUFS at the
+ * output, the TV's drone on): air, the street through the glass, the fridge (its compressor
+ * carries low-mids a laptop speaker keeps), the set's own hiss under the broadcast, the
+ * programme's drone once the broadcast has ended.
+ */
+const BED = { room: 0.1, city: 0.17, fridge: 0.06, hum: 0.05, tv: 0.2 } as const;
 /** Broadcast card cycle while the anchor speaks (seconds per card). */
 const CARD_CYCLE: readonly [TvCard, number][] = [['ident', 3.2], ['count', 4.4], ['anchor', 3.6], ['unity', 4.2], ['anchor', 3.4]];
-const TV_BED = 0.16;
 const LOCKS = ['upper', 'lower', 'chain'] as const;
 type Lock = (typeof LOCKS)[number];
 
@@ -60,7 +97,7 @@ export default class StayBright extends BaseScene {
     ...ApartmentSet.ASSETS,
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.bed', 'sfx.apt.floor.creak', 'sfx.apt.lock.bolt', 'sfx.apt.lock.knob',
     'sfx.apt.lock.chain', 'sfx.apt.lock.unlock', 'sfx.apt.door.open', 'sfx.apt.suit.take', 'sfx.apt.tv.blip', 'sfx.apt.photo.touch',
-    'sfx.brush.fabric', 'sfx.voice.murmur', 'sfx.footstep.wood', 'sfx.footstep.concrete',
+    'sfx.brush.fabric', 'sfx.voice.murmur', 'sfx.footstep.wood', 'sfx.footstep.concrete', 'amb.apt.tv.hum',
   ];
 
   private set!: ApartmentSet;
@@ -68,6 +105,11 @@ export default class StayBright extends BaseScene {
   private offs: (() => void)[] = [];
   private sounds: AudioHandle[] = [];
   private tvBed: AudioHandle | null = null;
+  /** The beds the first mute takes away, with the level each returns to. */
+  private beds: [AudioHandle, number][] = [];
+  private roomBackT = -1;
+  /** True from the first mute's cut until the room starts back (read by the smoke test). */
+  roomDown = false;
   // the picture
   private cardIdx = 0;
   private cardT = 0;
@@ -77,7 +119,10 @@ export default class StayBright extends BaseScene {
   private tickerU = 0;
   // the TV mute
   private muteT = -1;
+  private muteLen = MUTE_SECONDS;
   private scared = false;
+  /** Seconds she has stood at the door with everything done and the set still unheard. */
+  private doorT = 0;
   /** The tear holds while the set speaks, then fades. */
   private scareHeld = false;
   // locks: tries this round, rounds done, per-lock animation clocks
@@ -90,6 +135,8 @@ export default class StayBright extends BaseScene {
   private photoStraightT = -1;
   private creakNext = 0;
   private captionsDue: [number, string][] = [];
+  /** Takes down the ambience caption on screen (the room dropping out takes its words with it). */
+  private dropCaption: (() => void) | null = null;
 
   constructor(ctx: GameContext) {
     super('1_1', ctx);
@@ -117,7 +164,12 @@ export default class StayBright extends BaseScene {
     this.cardOverride = null;
     this.broadcasting = false;
     this.muteT = -1;
-    this.scared = this.scareHeld = false;
+    this.muteLen = MUTE_SECONDS;
+    this.roomBackT = -1;
+    this.roomDown = false;
+    this.doorT = 0;
+    this.scared = !!ctx.flags.get('1_1_tv_spoke');
+    this.scareHeld = false;
     this.tried.clear();
     this.rounds = 0;
     for (const k of LOCKS) this.lockAnim[k] = this.unlocked[k] = -1;
@@ -136,14 +188,19 @@ export default class StayBright extends BaseScene {
     // a restore past the locks keeps them done
     if (ctx.flags.get('1_1_locks_done')) this.rounds = 2;
 
-    // the room's sound: air, the street through the glass, the fridge, the set
+    // the room's sound: air, the street through the glass, the fridge, the set's hiss; all of
+    // it rises out of silence with her eyes (the wake), and the anchor's voice comes up from far off
     const audio = ctx.audio;
     audio.setReverb('small');
-    this.sounds = [
-      audio.play('amb.apt.room', { loop: true, volume: 0.07, noCaption: true, fadeIn: 3 }),
-      audio.play('amb.apt.city', { loop: true, volume: 0.12, position: _v.set(-0.3, 1.4, -2.6), refDistance: 2.2, noCaption: true, fadeIn: 4 }),
-      audio.play('sfx.apt.fridge', { loop: true, volume: 0.045, position: _v.set(APT.fridge[0] - 0.3, 0.9, APT.fridge[2]), refDistance: 1, noCaption: true, offset: Math.random() * 2 }),
-    ];
+    audio.setRoomTone(0, 0);
+    audio.setRoomTone(1, 3.5);
+    audio.fadeBus('voice', WAKE_VOICE_FROM, 0);
+    const room = audio.play('amb.apt.room', { loop: true, volume: BED.room, noCaption: true, fadeIn: 3.5 });
+    const city = audio.play('amb.apt.city', { loop: true, volume: BED.city, position: _v.set(-0.3, 1.4, -2.6), refDistance: 2.2, noCaption: true, fadeIn: 5 });
+    const fridge = audio.play('sfx.apt.fridge', { loop: true, volume: BED.fridge, position: _v.set(APT.fridge[0] - 0.3, 0.9, APT.fridge[2]), refDistance: 1, noCaption: true, offset: Math.random() * 2, fadeIn: 4 });
+    const hum = audio.play('amb.apt.tv.hum', { loop: true, volume: BED.hum, position: _v.set(...APT.tvScreen), refDistance: 1.2, noCaption: true, fadeIn: 2.5 });
+    this.sounds = [room, city, fridge, hum];
+    this.beds = [[room, BED.room], [city, BED.city], [fridge, BED.fridge], [hum, BED.hum]];
     this.tvBed = null;
     // ambience captions once she is up, one at a time
     this.captionsDue = [[13.5, 'amb.apt.city'], [24, 'sfx.apt.fridge']];
@@ -151,17 +208,28 @@ export default class StayBright extends BaseScene {
     this.offs.push(
       ctx.events.on('custom', ({ event, payload }) => this.onCustom(ctx, event, payload as Record<string, unknown> | undefined)),
       ctx.events.on('dialogue:line', ({ id }) => {
-        if (id === '1_1_010_halcyon') this.broadcasting = true;
-        else if (id === '1_1_020_leah') this.rubEyes(ctx);
+        if (id === '1_1_010_halcyon') {
+          this.broadcasting = true;
+          void this.wakeVoice(ctx);
+        } else if (id === '1_1_020_leah') this.rubEyes(ctx);
       }),
       ctx.events.on('dialogue:sequenceEnd', ({ id }) => {
         if (id !== '1_1_broadcast') return;
         this.broadcasting = false;
         ctx.flags.set('1_1_broadcast_over', true);
-        // the programme goes round again, under everything
-        this.tvBed = ctx.audio.play('amb.apt.tv.bed', { loop: true, volume: TV_BED, position: _v.set(...APT.tvScreen), refDistance: 1.4, noCaption: true, fadeIn: 2.5 });
+        // whatever cut the wake short, the voice is all the way up now
+        ctx.audio.fadeBus('voice', 1, 0.3);
+        // the programme goes round again, under everything: the picture jolts, its drone comes up
+        // (silent if the set has just muted itself over the end of the broadcast)
+        const muted = this.muteT >= 0;
+        this.tvBed = ctx.audio.play('amb.apt.tv.bed', { loop: true, volume: muted ? 0 : BED.tv, position: _v.set(...APT.tvScreen), refDistance: 1.4, noCaption: true, fadeIn: 2.5 });
         this.sounds.push(this.tvBed);
-        this.captionsDue.push([this.t + 6, 'amb.apt.tv.bed']);
+        this.beds.push([this.tvBed, BED.tv]);
+        if (!muted) {
+          this.tear = Math.max(this.tear, 0.3);
+          this.captionsDue.push([this.t + 9, 'amb.apt.tv.bed']);
+          this.refreshObjective(ctx);
+        }
       }),
       // a skipped wake-up ends with the blanket off too
       ctx.events.on('cutscene:end', ({ id }) => {
@@ -214,6 +282,15 @@ export default class StayBright extends BaseScene {
     this.set.blanketRumpled.visible = true;
   }
 
+  /** The anchor's voice rising out of sleep (WAKE_VOICE); game time, dropped if the scene exits. */
+  private async wakeVoice(ctx: GameContext): Promise<void> {
+    for (const [level, secs] of WAKE_VOICE) {
+      if (!this.broadcasting) return; // the broadcast was cut short: sequenceEnd brought the voice up
+      ctx.audio.fadeBus('voice', level, secs);
+      if (!(await this.wait(secs))) return;
+    }
+  }
+
   /** "No more fear. Sure.": a dip of the picture while she rubs her eyes. */
   private async rubEyes(ctx: GameContext): Promise<void> {
     if (ctx.cutscenes.isPlaying) return;
@@ -222,15 +299,41 @@ export default class StayBright extends BaseScene {
     await ctx.fade.to(0, 0.7);
   }
 
-  /** The set won't turn off: POWER LOCKED, then MUTE; the first time, it speaks anyway. */
-  private mute(ctx: GameContext): void {
+  /**
+   * The set won't turn off: POWER LOCKED, then MUTE (at MUTE_AT); the first time, it speaks
+   * anyway. `self`: the set mutes itself (at the door), straight to MUTE.
+   */
+  private mute(ctx: GameContext, self = false): void {
     if (this.muteT >= 0) return;
-    this.muteT = 0;
+    this.muteT = self ? MUTE_AT : 0;
+    this.muteLen = this.scared ? MUTE_SECONDS : SCARE_MUTE_SECONDS;
     ctx.flags.set('1_1_tv_muted', true);
-    ctx.audio.play('sfx.apt.tv.blip', { volume: 0.35, position: _v.set(...APT.tvScreen), refDistance: 1.2 });
-    this.tvBed?.setVolume(0, 0.08);
     // a drone caption still waiting would contradict the silence
     for (let i = this.captionsDue.length - 1; i >= 0; i--) if (this.captionsDue[i][1] === 'amb.apt.tv.bed') this.captionsDue.splice(i, 1);
+    if (self) this.cut(ctx);
+  }
+
+  /** MUTE: the set's sound cuts; the first time, the whole room drops out with it. */
+  private cut(ctx: GameContext): void {
+    ctx.audio.play('sfx.apt.tv.blip', { volume: 0.3, position: _v.set(...APT.tvScreen), refDistance: 1.2 });
+    this.tvBed?.setVolume(0, 0.06);
+    if (this.scared) return;
+    this.roomDown = true;
+    for (let i = 0; i < this.beds.length; i++) this.beds[i][0].setVolume(0, ROOM_DROP);
+    ctx.audio.setRoomTone(ROOM_FLOOR, ROOM_DROP);
+    this.captionsDue.length = 0;
+    this.dropCaption?.();
+    this.dropCaption = null;
+  }
+
+  /** The room creeping back after the line (the set stays mute a little longer). */
+  private roomBack(ctx: GameContext): void {
+    this.roomDown = false;
+    for (let i = 0; i < this.beds.length; i++) {
+      const [h, v] = this.beds[i];
+      if (h !== this.tvBed) h.setVolume(v, ROOM_BACK);
+    }
+    ctx.audio.setRoomTone(1, ROOM_BACK);
   }
 
   private endMute(ctx: GameContext): void {
@@ -238,7 +341,7 @@ export default class StayBright extends BaseScene {
     this.cardOverride = null;
     this.set.osdMute.visible = this.set.osdPower.visible = false;
     ctx.flags.set('1_1_tv_muted', false);
-    this.tvBed?.setVolume(TV_BED, 1.2);
+    this.tvBed?.setVolume(BED.tv, 1.6);
   }
 
   private tryLock(ctx: GameContext, k: Lock): void {
@@ -255,11 +358,15 @@ export default class StayBright extends BaseScene {
     this.refreshObjective(ctx);
   }
 
-  /** The objective always names what is left (the second check wins: it is a compulsion). */
+  /**
+   * The objective always names what is left (the second check wins: it is a compulsion;
+   * then the TV, once the broadcast has ended, until the set has spoken).
+   */
   private refreshObjective(ctx: GameContext): void {
     const suit = !!ctx.flags.get('1_1_suit_taken');
     let next: string;
     if (this.rounds === 1) next = '1_1_check_again';
+    else if (!this.scared && ctx.flags.get('1_1_broadcast_over')) next = '1_1_tv_off';
     else if (!suit) next = '1_1_take_suit';
     else if (this.rounds < 2) next = '1_1_check_locks';
     else next = '1_1_leave';
@@ -302,9 +409,11 @@ export default class StayBright extends BaseScene {
 
     // ---- the mute and its scare
     if (this.muteT >= 0) {
+      const was = this.muteT;
       const m = (this.muteT += dt);
-      s.osdPower.visible = m < 1.1;
-      s.osdMute.visible = m >= 1.1;
+      s.osdPower.visible = m < MUTE_AT;
+      s.osdMute.visible = m >= MUTE_AT;
+      if (was < MUTE_AT && m >= MUTE_AT) this.cut(ctx);
       if (!this.scared && m >= SCARE_AT) {
         this.scared = true;
         this.cardOverride = 'anchor';
@@ -314,10 +423,22 @@ export default class StayBright extends BaseScene {
           if (!this.alive) return;
           this.scareHeld = false;
           this.cardOverride = null;
+          ctx.flags.set('1_1_tv_spoke', true);
+          this.roomBackT = this.t + ROOM_BACK_AFTER;
+          this.refreshObjective(ctx);
         });
       }
-      if (m >= MUTE_SECONDS) this.endMute(ctx);
+      if (m >= this.muteLen) this.endMute(ctx);
     }
+    if (this.roomBackT >= 0 && t >= this.roomBackT) {
+      this.roomBackT = -1;
+      this.roomBack(ctx);
+    }
+    // ---- nobody leaves unheard: at the door with everything done, the set mutes itself behind her
+    if (!this.scared && this.muteT < 0 && this.rounds >= 2 && ctx.flags.get('1_1_suit_taken') && ctx.triggers.isInside('1_1_door_near') && !ctx.cutscenes.isPlaying) {
+      this.doorT += dt;
+      if (this.doorT >= DOOR_BEAT) this.mute(ctx, true);
+    } else this.doorT = 0;
 
     // ---- locks: a twist that holds, a rattle, the chain jingling in its track
     const lu = this.lockAnim.upper >= 0 ? t - this.lockAnim.upper : -1;
@@ -349,7 +470,7 @@ export default class StayBright extends BaseScene {
 
     // ---- ambience captions, one at a time, once the room is quiet enough to notice
     if (this.captionsDue.length && t >= this.captionsDue[0][0] && !ctx.cutscenes.isPlaying && !ctx.dialogue.currentOn('main')) {
-      ctx.audio.caption(this.captionsDue.shift()![1], 'ambience');
+      this.dropCaption = ctx.audio.caption(this.captionsDue.shift()![1], 'ambience');
     }
   }
 
@@ -366,7 +487,9 @@ export default class StayBright extends BaseScene {
     for (const h of this.sounds) h.stop(0.4);
     this.sounds = [];
     this.tvBed = null;
+    this.beds = [];
     ctx.renderer.setStatic('1_1', 0);
+    ctx.audio.setRoomTone(1, 0.5);
   }
 
   dispose(): void {

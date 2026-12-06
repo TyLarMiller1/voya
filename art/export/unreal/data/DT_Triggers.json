@@ -315,6 +315,27 @@
     "OnExit": ""
   },
   {
+    "Name": "1_1__1_1_door_near",
+    "Scene": "1_1",
+    "Id": "1_1_door_near",
+    "Shape": "box",
+    "Location": {
+      "X": -175,
+      "Y": 145,
+      "Z": 90
+    },
+    "BoxExtent": {
+      "X": 65,
+      "Y": 70,
+      "Z": 90
+    },
+    "After": 0,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.door_near\"}]",
+    "OnExit": ""
+  },
+  {
     "Name": "1_1b__1_1b_spot_stoop",
     "Scene": "1_1b",
     "Id": "1_1b_spot_stoop",

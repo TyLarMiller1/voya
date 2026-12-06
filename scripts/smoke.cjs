@@ -2009,6 +2009,9 @@ async function stayBright(browser) {
   await frames(page, 4);
   const tv = await page.evaluate(() => { const s = window.__game.scenes.current.set; return { power: s.osdPower.visible, muted: window.__game.flags.get('1_1_tv_muted') }; });
   check('1.1 the TV will not turn off: POWER LOCKED, muted', tv.power && tv.muted === true, JSON.stringify(tv));
+  // the first mute speaks ("Good morning, Leah."); the door waits for it
+  const spoke = await until(page, () => window.__game.flags.get('1_1_tv_spoke') === true);
+  check('1.1 the muted set speaks the first time (flag 1_1_tv_spoke)', spoke, `spoke ${spoke}`);
   // suit, then two rounds of the three locks (each interactable's own actions)
   const flow = await page.evaluate(() => {
     const g = window.__game;
@@ -2024,6 +2027,7 @@ async function stayBright(browser) {
     out.doorOpen = g.flags.test(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').if);
     return out;
   });
+  await frames(page, 2);
   check('1.1 suit taken, locks checked twice: objectives step suit -> check -> again -> leave and the door opens to Interact',
     flow.afterSuit === '1_1_check_locks' && flow.afterRound1 === '1_1_check_again' && flow.afterRound2 === '1_1_leave' && flow.suitGone && flow.doorOpen, JSON.stringify(flow));
   const next = await page.evaluate(() => window.__game.scenes.nextInOrder('1_1'));
@@ -2036,6 +2040,75 @@ async function stayBright(browser) {
     : await until(page, () => !window.__game.cutscenes.isPlaying && window.__game.fade.level > 0.99);
   check(`1.1 leaves through the door: the leave cutscene, then ${next ?? 'the end of the built scenes (black)'}`, leaving && ended, `next ${next}`);
   check('no console errors (1.1 run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.1's quiet scare can't be missed and its silence lands (FEEL round 2): the anchor's voice
+ * eases in out of sleep; when the broadcast ends the objective names the TV; the first mute
+ * takes every bed and the room tone down with the set before "Good morning, Leah.", then the
+ * room comes back; and a player who never touches the set hears it at the door anyway (the
+ * set mutes itself once the suit is taken and the locks are done, and the door waits for it).
+ * The locks' brass carries its glint in the bake.
+ */
+async function stayBrightScare(browser) {
+  let page = await newPage(browser, '1_1-scare');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.scenes.current.broadcasting === true);
+  const wake = await page.evaluate(() => window.__game.audio.busLevel.voice);
+  check('1.1 the anchor rises out of sleep: the voice bus starts low under the first words', wake < 0.5, `voice bus ${wake}`);
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  // the broadcast ends (stopped here: sequenceEnd runs the same way)
+  await page.evaluate(() => window.__game.dialogue.stop('main'));
+  const asked = await until(page, () => window.__game.objectives.current === '1_1_tv_off' && window.__game.flags.get('1_1_broadcast_over') === true);
+  const voiceUp = await page.evaluate(() => window.__game.audio.busLevel.voice);
+  check('1.1 when the broadcast ends the objective is "Turn off the TV" and the voice is all the way up', asked && voiceUp === 1, `asked ${asked} voice ${voiceUp}`);
+  const brass = await page.evaluate(() => {
+    let max = 0;
+    window.__game.scenes.current.set.chain.traverse((m) => {
+      const a = m.isMesh && m.geometry.getAttribute('ps1Baked');
+      if (a) for (let i = 0; i < a.count; i++) max = Math.max(max, a.getX(i));
+    });
+    return +max.toFixed(3);
+  });
+  check('1.1 the chain\'s brass carries a glint in its bake', brass > 0.5, `max baked red ${brass}`);
+  await page.evaluate(() => { const g = window.__game; g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === '1_1_tv').actions); });
+  const cut = await until(page, () => window.__game.scenes.current.set.osdMute.visible);
+  await frames(page, 30);
+  const drop = await page.evaluate(() => {
+    const sc = window.__game.scenes.current;
+    return { room: window.__game.audio.roomLevel, down: sc.roomDown, beds: sc.beds.length, line: window.__game.dialogue.currentOn('main')?.id ?? null };
+  });
+  check('1.1 the first mute drops the whole room (every bed down, the room tone to a breath) before the set speaks',
+    cut && drop.room < 0.2 && drop.down === true && drop.beds >= 4, JSON.stringify(drop));
+  const spoke = await until(page, () => window.__game.flags.get('1_1_tv_spoke') === true);
+  const back = await until(page, () => window.__game.audio.roomLevel === 1);
+  check('1.1 "Good morning, Leah." plays in the silence, then the room comes back and the objective moves on',
+    spoke && back && (await page.evaluate(() => window.__game.objectives.current)) === '1_1_take_suit', `spoke ${spoke} back ${back}`);
+  check('no console errors (1.1 scare)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // never touch the set: at the door with everything done, it speaks anyway
+  page = await newPage(browser, '1_1-door-scare');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.cutscenes.playing === '1_1_wake');
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  const shut = await page.evaluate(() => {
+    const g = window.__game;
+    const use = (id) => g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === id).actions);
+    use('1_1_suit');
+    for (let r = 0; r < 2; r++) for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
+    return g.flags.test(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').if);
+  });
+  await page.evaluate(() => window.__game.player.teleport([1.45, 0, 1.6], 180));
+  const self = await until(page, () => window.__game.flags.get('1_1_tv_muted') === true);
+  const heard = await until(page, () => window.__game.flags.get('1_1_tv_spoke') === true);
+  const open = await page.evaluate(() => { const g = window.__game; return g.flags.test(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').if) && g.objectives.current === '1_1_leave'; });
+  check('1.1 a player who never tries the TV: the door waits, the set mutes itself behind her and speaks, then the door opens',
+    shut === false && self && heard && open, JSON.stringify({ shut, self, heard, open }));
+  check('no console errors (1.1 door scare)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -2825,7 +2898,7 @@ async function characterKits(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, cutscene };
+    const CHECKS = { characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -2854,6 +2927,7 @@ async function characterKits(browser) {
       await endCard(browser);
       await engineFixes(browser);
       await stayBright(browser);
+      await stayBrightScare(browser);
       await prologueFixes(browser);
       await testSaves(browser);
       await walkToWork(browser);
