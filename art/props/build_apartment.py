@@ -1372,7 +1372,7 @@ def blanket_legs(mat):
     # her sweater at the top of the throw
     m.grid(lambda u, v: Vector((-0.74 + u * 0.12, -0.33 + v * 0.48, SEAT + 0.04 + 0.15 * math.sin(math.pi * v) + 0.02 * u)), 2, 4, P_KNIT)
     # her right arm out over the throw: a knit sleeve from her side to the wrist on her belly, the hand slack
-    el, wr = Vector((-0.52, -0.3, SEAT + 0.2)), Vector((-0.3, -0.15, SEAT + 0.235))
+    el, wr = Vector((-0.36, -0.3, SEAT + 0.17)), Vector((-0.12, -0.16, SEAT + 0.2))
     d = (wr - el).normalized()
     m.tube([el, el.lerp(wr, 0.5) + Vector((0, 0, 0.018)), wr], 0.042, 6, P_KNIT, caps=True)
     m.cyl(wr - d * 0.025, wr + d * 0.012, 0.047, 6, P_KNIT, caps=False)  # the cuff

@@ -323,16 +323,29 @@ def blown_render(f, seed, n):
     return len(placed)
 
 
-def recess(m, x0, x1, z0, z1, depth, back, reveal=None, back_slot=KIT, reveal_slot=KIT):  # noqa: F405
-    """An opening: its back (glass, door, shutter) at y = depth, four reveals from the face."""
+def recess(m, x0, x1, z0, z1, depth, back, reveal=None, back_slot=KIT, reveal_slot=KIT, div=(1, 1)):  # noqa: F405
+    """
+    An opening: its back (glass, door, shutter) at y = depth, four reveals from the face. `div`
+    cuts the back into nu x nv cells (a door seen from a stoop at arm's length: one big quad
+    swims under the affine mapping into diagonal smears; small cells keep its panels straight).
+    """
     reveal = reveal or K_REVEAL  # noqa: F405
     m.use(back_slot)
-    m.qn([V(x0, depth, z0), V(x1, depth, z0), V(x1, depth, z1), V(x0, depth, z1)], back, (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
+    nu, nv = div
+    for i in range(nu):
+        for j in range(nv):
+            u0, u1, v0, v1 = i / nu, (i + 1) / nu, j / nv, (j + 1) / nv
+            xa, xb = x0 + (x1 - x0) * u0, x0 + (x1 - x0) * u1
+            za, zb = z0 + (z1 - z0) * v0, z0 + (z1 - z0) * v1
+            m.qn([V(xa, depth, za), V(xb, depth, za), V(xb, depth, zb), V(xa, depth, zb)], back, (0, -1, 0), [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
     m.use(reveal_slot)
     h = z1 - z0
     sub = m.sub(reveal, depth, h)
-    m.qn([V(x0, 0, z0), V(x0, depth, z0), V(x0, depth, z1), V(x0, 0, z1)], sub, (1, 0, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
-    m.qn([V(x1, depth, z0), V(x1, 0, z0), V(x1, 0, z1), V(x1, depth, z1)], sub, (-1, 0, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
+    for j in range(nv):  # the side reveals in as many rows as the back (seen edge-on from close by)
+        v0, v1 = j / nv, (j + 1) / nv
+        za, zb = z0 + h * v0, z0 + h * v1
+        m.qn([V(x0, 0, za), V(x0, depth, za), V(x0, depth, zb), V(x0, 0, zb)], sub, (1, 0, 0), [(0, v0), (1, v0), (1, v1), (0, v1)])
+        m.qn([V(x1, depth, za), V(x1, 0, za), V(x1, 0, zb), V(x1, depth, zb)], sub, (-1, 0, 0), [(0, v0), (1, v0), (1, v1), (0, v1)])
     sub2 = m.sub(reveal, x1 - x0, depth)
     m.qn([V(x0, 0, z1), V(x1, 0, z1), V(x1, depth, z1), V(x0, depth, z1)], sub2, (0, 0, -1))
     m.qn([V(x0, depth, z0), V(x1, depth, z0), V(x1, 0, z0), V(x0, 0, z0)], sub2, (0, 0, 1))
@@ -512,7 +525,7 @@ def tenement_a(mats, coll):
         recess(m, x - 0.5, x + 0.5, 0.08, 0.62, 0.1, K_GRILLE)  # noqa: F405
     # the street door, deep in its reveal, up five steps
     f.hole(-0.6, 0.6, FL, FL + 2.5)
-    recess(m, -0.6, 0.6, FL, FL + 2.5, 0.35, K_DOOR)  # noqa: F405
+    recess(m, -0.6, 0.6, FL, FL + 2.5, 0.35, K_DOOR, div=(3, 6))  # noqa: F405
     m.use(KIT)  # noqa: F405
     m.box(V(0, -0.03, FL + 2.62), (1.5, 0.12, 0.24), K_SILL, seed=1)  # noqa: F405
     # five risers of 0.18 on 0.25 treads, a 0.45 top step before the 0.35 door reveal:

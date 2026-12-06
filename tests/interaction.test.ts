@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { InteractionSystem, INTERACT_LOOK_DOT, INTERACT_RANGE, resolveInteractable } from '../src/interaction/InteractionSystem';
+import { InteractionSystem, INTERACT_HOLD_DOT, INTERACT_LOOK_DOT, INTERACT_RANGE, resolveInteractable } from '../src/interaction/InteractionSystem';
 import type { InteractableDef } from '../src/data/schema';
 import { CollisionWorld } from '../src/core/Collision';
 import { EventBus } from '../src/core/EventBus';
@@ -28,6 +28,28 @@ describe('InteractionSystem look cone', () => {
     const side = at.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(20));
     expect(side.dot(at)).toBeLessThan(INTERACT_LOOK_DOT);
     expect(InteractionSystem.pick([photo], eye, side)).toBeNull();
+  });
+
+  it('holds the focused item with hysteresis: two items side by side do not flip the prompt', () => {
+    // a photo and a deadbolt 0.12 m apart at 1 m: the gaze half-way between them, swaying a little
+    const a: InteractableDef = { id: 'photo', pos: [-0.06, 1.6, -1], radius: 0.05, prompt: 'Look' };
+    const b: InteractableDef = { id: 'bolt', pos: [0.06, 1.6, -1], radius: 0.05, prompt: 'Check' };
+    let cur: InteractableDef | null = InteractionSystem.pick([a, b], eye, look(0, 3.4)); // a little toward the photo (left)
+    expect(cur?.id).toBe('photo');
+    for (const yaw of [0.6, -0.5, 0.7, -0.6, 0.3]) {
+      cur = InteractionSystem.pick([a, b], eye, look(0, yaw), undefined, null, cur);
+      expect(cur?.id).toBe('photo');
+    }
+    // clearly onto the bolt: it takes the focus
+    cur = InteractionSystem.pick([a, b], eye, look(0, -3.4), undefined, null, cur);
+    expect(cur?.id).toBe('bolt');
+    // at the cone's edge the focused item stays (down to INTERACT_HOLD_DOT); a new one would not show
+    const edge = Math.acos((INTERACT_LOOK_DOT + INTERACT_HOLD_DOT) / 2) * (180 / Math.PI);
+    expect(InteractionSystem.pick([photo], eye, look(-24.8 + edge))).toBeNull();
+    const held = InteractionSystem.pick([photo], eye, new THREE.Vector3(0, 0.85 - 1.6, -1.5).normalize());
+    const off = new THREE.Vector3(0, 0.85 - 1.6, -1.5).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(edge));
+    expect(InteractionSystem.pick([photo], eye, off)).toBeNull();
+    expect(InteractionSystem.pick([photo], eye, off, undefined, null, held)?.id).toBe('photo');
   });
 
   it('ignores items beyond reach and respects conditions', () => {

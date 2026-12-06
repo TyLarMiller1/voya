@@ -123,7 +123,10 @@ import type { BakeEmitterDef } from '../data/schema';
  * glass over her shoulder, the fade to black, and its `scene` event to 1.2 (autosaved on
  * arrival). The bell is not rung here: it rings once, on the far side of the cut, as the
  * door swings shut behind her in 1.2 (okoyeShop.ts enter): one door, one bell.
- * Unreal: a Level Sequence (DT_CutsceneEvents) started by the door's interaction.
+ * Its shots stay clean: while it holds the screen no walker inside the cutscene camera's
+ * frustum is drawn (cull()); a walker crosses the frustum's edge off screen, so nothing pops.
+ * Unreal: a Level Sequence (DT_CutsceneEvents) started by the door's interaction; the walkers'
+ * actors hidden in the shots by the sequence's visibility track or a frustum check on its camera.
  *
  * Unreal: the placement tables are a level layout (SM_ actors on the same
  * transforms, cm, X-forward per tools/export-unreal); cells map to HLOD cells and
@@ -334,6 +337,10 @@ const _dir = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _ax = new THREE.Vector3(1, 0, 0);
 const _box = new THREE.Box3();
+/** The storefront cutscene's camera frustum (walkers inside it are held out of the shot) and its scratch. */
+const _frustum = new THREE.Frustum();
+const _projView = new THREE.Matrix4();
+const _sphere = new THREE.Sphere();
 const _pt = new THREE.Vector3();
 
 
@@ -831,12 +838,23 @@ export default class WalkToWork extends BaseScene {
     const cam = ctx.activeCamera;
     cam.getWorldPosition(_eye);
     cam.getWorldDirection(_fwd);
-    this.cull();
+    this.cull(ctx);
   }
 
   /** What is drawn this frame: batches and people the eye can see (ViewCuller). */
-  private cull(): void {
+  private cull(ctx: GameContext): void {
     const c = this.culler;
+    // the storefront cutscene's shots are kept clean: a walker inside the cutscene camera's view is not
+    // drawn while the cutscene holds the screen. It enters and leaves the frustum at the frame's
+    // edge, so nothing pops on screen; the cut into the wide covers the first frame (a citizen half
+    // behind the bin used to compete with Leah at the door)
+    const clean = ctx.cutscenes.playing === ENTER_CUTSCENE && ctx.cutscenes.holdsScreen;
+    if (clean) {
+      const cam = ctx.activeCamera;
+      cam.updateMatrixWorld();
+      _projView.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+      _frustum.setFromProjectionMatrix(_projView);
+    }
     // the boxes go to the culler as records in typed arrays (an array and an offset), never as
     // doubles: heap sampling measured ~19 kB/frame of boxed numbers when each batch passed seven
     c.setEyeFrom(_eye, _fwd);
@@ -855,6 +873,11 @@ export default class WalkToWork extends BaseScene {
       pr[o + CB_MINY] = w.f[W_Y];
       pr[o + CB_MAXY] = w.f[W_Y] + 1.9;
       w.obj.visible = c.pointVisible(pr, o);
+      if (clean && w.obj.visible) {
+        _sphere.center.set(w.f[W_X], w.f[W_Y] + 0.9, w.f[W_Z]);
+        _sphere.radius = 0.6;
+        if (_frustum.intersectsSphere(_sphere)) w.obj.visible = false;
+      }
     }
     const ns = this.standers.length;
     for (let i = 0; i < ns; i++) this.standers[i].obj.visible = c.pointVisible(pr, (n + i) * CULL_STRIDE);

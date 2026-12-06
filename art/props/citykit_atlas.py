@@ -1196,6 +1196,37 @@ def paint_signs(path):
     p.sign_text(O, (128 - p.sign_width("OKOYE'S", 2)) // 2, 1, "OKOYE'S", cream, sx=2, sy=2)
     p.sign_text(O, (128 - p.sign_width('REPAIR', 2)) // 2, 16, 'REPAIR', cream, sx=2, sy=2, dead=(5,), dead_col='#3a342c')
     p.runs(O, 2, 126, 1, 5, (1, 3), '#3a3226', 0.4)
+    # wear (ART r9 #13: the crispest thing on the street): the face lit unevenly by the three tubes
+    # behind it (bright bands, dim ends where the tubes' cathodes blacken), the second O on a dying
+    # tube (half bright, gone pink: wear, not a flicker), dead flies collected along the bottom of the
+    # box, a crack across the acrylic, a rust-brown water stain from the top corner, soot down the face
+    R = p.reg(O)
+    h, w = R.shape[:2]
+    lit = R.sum(axis=2) > 1.5
+    yy = np.arange(h, dtype=np.float32)[:, None]
+    xx = np.arange(w, dtype=np.float32)[None, :]
+    tubes = np.maximum.reduce([np.exp(-((yy - ty) / 3.5) ** 2) for ty in (6.0, 15.5, 25.0)])
+    f = (0.72 + 0.28 * tubes) * (0.7 + 0.3 * np.sin(np.pi * (xx + 6) / (w + 12)))
+    f = f * (1 + 0.06 * np.sin(xx * 0.9 + yy * 0.4))
+    R[lit] = R[lit] * f[lit][:, None]
+    ox = (128 - p.sign_width("OKOYE'S", 2)) // 2 + 2 * 14
+    seg = R[16:31, ox:ox + 12]
+    m2 = seg.sum(axis=2) > 1.0
+    seg[m2] = seg[m2] * 0.4 + p.col('#a86a5a') * 0.2
+    rng = np.random.default_rng(13)
+    for _ in range(26):  # flies along the bottom edge (rows bottom-up)
+        x = int(rng.integers(3, 125))
+        R[1 + int(rng.integers(0, 3)), x] = p.col('#141210')
+    for k in range(70):  # the crack: a jagged diagonal from the lower left
+        x = 18 + k
+        y = int(3 + k * 0.32 + 1.2 * math.sin(k * 0.7))
+        if 0 <= y < h:
+            R[y, x] = R[y, x] * 0.45
+            if k % 9 == 0 and y + 1 < h:
+                R[y + 1, x] = R[y + 1, x] * 0.6
+    st = (xx - 118) ** 2 / 90 + (yy - 28) ** 2 / 40 < 1
+    R[st] = R[st] * 0.62 + p.col('#5a3a22') * 0.25
+    p.runs(O, 6, 122, 31, 9, (3, 10), '#26201a', 0.35)
 
     # --- corner store fascia (2.6 x 0.85 m on 64 x 32: texels 1.5x wide): GROCERY / DELI,
     # sign-writer's letters flaking

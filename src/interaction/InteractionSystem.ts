@@ -9,6 +9,17 @@ import { keyLabel, padLabel } from '../ui/keyLabel';
 export const INTERACT_RANGE = 2;
 /** Minimum cosine between the view direction and the direction to the item (about 14 degrees). */
 export const INTERACT_LOOK_DOT = 0.97;
+/**
+ * Focus hysteresis: the item already focused keeps its prompt down to this cosine (about 17
+ * degrees), and another item takes the focus only when its view dot beats the focused one's by
+ * INTERACT_SWITCH_MARGIN. Two items close together (1.1's photo and deadbolt) and the head bob at
+ * the cone's edge no longer flip the prompt between them and nothing.
+ */
+export const INTERACT_HOLD_DOT = 0.955;
+/** Radians (about 1.5 degrees) a rival must be nearer the view's centre than the focused item. */
+export const INTERACT_SWITCH_MARGIN = 0.026;
+const LOOK_ANGLE = Math.acos(INTERACT_LOOK_DOT);
+const HOLD_ANGLE = Math.acos(INTERACT_HOLD_DOT);
 
 /** What can block the view of an item: CollisionWorld (scene colliders), or a fake in tests. */
 export interface SightBlocker {
@@ -46,6 +57,10 @@ const USE = { id: '' };
  * between, shows its prompt ("[E] Examine"); Interact plays its examine
  * sequence and runs its actions.
  *
+ * - Focus is held with hysteresis: the focused item keeps its prompt out to
+ *   INTERACT_HOLD_DOT and a rival must sit INTERACT_SWITCH_MARGIN nearer the
+ *   view's centre to take it (no flicker between two items side by side). No
+ *   prompt shows over a black screen (fade above 0.95: a scene's first frame).
  * - Line of sight: a ray from the eye to the item (CollisionWorld.raycast
  *   over the scene's colliders) that hits anything before `radius` short of
  *   the item's centre hides it: no examining through walls or closed doors.
@@ -113,7 +128,9 @@ export class InteractionSystem implements System {
   /**
    * The best interactable for an eye position and a unit view direction
    * (pure: used by tests too). `world` blocks the view (line of sight);
-   * `flags` tests each item's condition.
+   * `flags` tests each item's condition. `current` (the item focused last frame) is held with
+   * hysteresis: it stays in the cone down to INTERACT_HOLD_DOT, and counts INTERACT_SWITCH_MARGIN
+   * radians nearer the view's centre than it is, so a rival must clearly beat it to take the prompt.
    */
   static pick(
     items: readonly InteractableDef[],
@@ -121,20 +138,24 @@ export class InteractionSystem implements System {
     fwd: THREE.Vector3,
     flags?: { test(c: InteractableDef['if']): boolean },
     world?: SightBlocker | null,
+    current?: InteractableDef | null,
   ): InteractableDef | null {
     let best: InteractableDef | null = null;
-    let bestDot = INTERACT_LOOK_DOT;
+    // compared as angles off the view's centre (radians): a margin means the same at the centre and the edge
+    let bestAng = LOOK_ANGLE;
     for (let i = 0; i < items.length; i++) {
       const def = items[i];
       _to.set(def.pos[0] - eye.x, def.pos[1] - eye.y, def.pos[2] - eye.z);
       const d = _to.length();
       if (d > INTERACT_RANGE || d < 1e-4) continue;
-      const dot = _to.dot(fwd) / d;
-      if (dot <= bestDot || (flags && !flags.test(def.if))) continue;
+      const raw = Math.acos(Math.min(1, _to.dot(fwd) / d));
+      // the focused item counts a margin nearer, and its cone is a little wider (HOLD_ANGLE)
+      const ang = def === current ? (raw <= HOLD_ANGLE ? Math.min(raw - INTERACT_SWITCH_MARGIN, LOOK_ANGLE - 1e-6) : raw) : raw;
+      if (ang >= bestAng || (flags && !flags.test(def.if))) continue;
       // line of sight, only for a candidate that would win
       const clear = d - Math.max(0, def.radius || 0);
       if (world && clear > 0.02 && world.raycast(eye, _dir.copy(_to).divideScalar(d), clear)) continue;
-      bestDot = dot;
+      bestAng = ang;
       best = def;
     }
     return best;
@@ -144,7 +165,8 @@ export class InteractionSystem implements System {
     // a progression line (dialogue.json "progression") is held like a locked one: nothing can be used
     // while the scene's progress waits on it, so no examine or cutscene can cut it
     // a first-person arms take in progress (ViewArms: the hand on its way to a lock) holds the prompt too
-    if (ctx.state !== 'playing' || !ctx.player.controlsCamera || ctx.dialogue.inputLocked || ctx.dialogue.progressionPlaying || ctx.player.arms?.playing) {
+    // and never over a black screen (a scene's first frame before its opening cutscene takes the HUD)
+    if (ctx.state !== 'playing' || !ctx.player.controlsCamera || ctx.dialogue.inputLocked || ctx.dialogue.progressionPlaying || ctx.player.arms?.playing || (ctx.fade?.level ?? 0) > 0.95) {
       this.target = null;
       this.show(ctx, null);
       return;
@@ -152,7 +174,7 @@ export class InteractionSystem implements System {
     const cam = ctx.player.camera;
     cam.getWorldPosition(_eye);
     cam.getWorldDirection(_fwd);
-    this.target = InteractionSystem.pick(this.list, _eye, _fwd, ctx.flags, ctx.scenes.current?.collision);
+    this.target = InteractionSystem.pick(this.list, _eye, _fwd, ctx.flags, ctx.scenes.current?.collision, this.target);
     this.show(ctx, this.target);
     if (this.target && ctx.input.wasPressed('interact')) {
       const def = this.target;
