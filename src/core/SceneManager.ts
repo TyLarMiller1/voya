@@ -322,8 +322,11 @@ export class SceneManager {
     const loader = sceneLoader(ctx.data.scenes, id);
     if (!loader) {
       const why = ctx.data.scenes.scenes[id] ? `scene "${id}" has no scene file yet` : `unknown scene "${id}"`;
-      // keep playing the current scene if there is one; only an empty screen needs the fallback
-      if (this.current) {
+      // keep playing the current scene if there is one being played; an empty screen, or the
+      // title backdrop (CONTINUE / a request from the title flow: Game.begin is about to start
+      // play in it, and the title street is not a place to play: no floor, ENG r6 #1), takes
+      // the fallback (production: onMissing, back to the title)
+      if (this.current && !this.entry?.backdrop) {
         console.warn(`[scenes] ${why}; staying in "${this.current.id}"`);
         return;
       }

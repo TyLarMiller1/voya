@@ -10,6 +10,7 @@ import { SceneManager } from './SceneManager';
 import { TriggerSystem } from './Triggers';
 import { Debug } from './Debug';
 import { Fade } from './Fade';
+import { FrameStats } from './frameStats';
 import { PauseController } from './PauseController';
 import type { GameState, System } from './types';
 import { makeStateSetter } from './stateSetter';
@@ -103,6 +104,8 @@ export interface GameContext {
   save: SaveSystem;
   /** The one screen fade, on game time (see Fade): `await ctx.fade.to(1, 0.6)`. */
   fade: Fade;
+  /** Visible-frame timing since the scene's picture came up (FrameStats: load hitches; debug overlay, smoke). */
+  frameStats: FrameStats;
   /**
    * The camera the frame is rendered with. Defaults to the player's
    * first-person camera; CutsceneSystem may point it at its own third-person
@@ -191,6 +194,7 @@ export class Game {
       save: new SaveSystem(),
       // starts black: the first scene fades in
       fade: new Fade(renderer, 1),
+      frameStats: new FrameStats(),
       systems: [],
     } as unknown as GameContext;
     ctx.activeCamera = ctx.player.camera;
@@ -287,6 +291,9 @@ export class Game {
     // Title backdrop: a still key-art frame (scenes.json titleView) while the scene sits behind the
     // title card. Scene exit puts ctx.activeCamera back on the player (SceneManager.resetSceneState).
     events.on('scene:enter', () => this.showTitleView());
+    // load hitches are measured per scene, from the frame its picture comes up (FrameStats)
+    events.on('scene:enter', ({ id }) => ctx.frameStats.reset(id));
+    document.addEventListener('visibilitychange', () => ctx.frameStats.interrupt());
 
     // Losing the pointer (Esc, alt-tab) pauses, in play and in cutscenes alike.
     ctx.input.onUnlock = () => this.pause.pause();
@@ -577,6 +584,12 @@ export class Game {
         ctx.player.arms.beforeRender();
         ctx.renderer.render(scene.scene, ctx.activeCamera, time);
       }
+      // a frame counts as visible only with a live picture on screen (FrameStats: hitches after the fade-in)
+      const st = ctx.state;
+      ctx.frameStats.sample(
+        this.loop.rawDt,
+        (st === 'playing' || st === 'cutscene') && !!scene && !ctx.renderer.contextLost && ctx.fade.level < 1 && !document.hidden,
+      );
       this.debug.update(dt, this.loop.fps, this.loop.rawDt);
     } finally {
       // this frame's presses never leak into the next, whatever threw

@@ -463,7 +463,7 @@
         {"asset": "model.city.street_lamp", "pos": [-12, 0.15, -50.8], "emit": "lamp", "tag": "furniture"},
         {"asset": "model.city.street_lamp", "pos": [16, 0.15, -50.8], "emit": "lamp", "tag": "furniture"},
         {"asset": "model.city.street_lamp", "pos": [27.6, 0.15, -50.8], "emit": "lamp", "name": "lamp_title", "tag": "furniture"},
-        {"asset": "model.city.street_sign_main", "pos": [3.85, 0.15, -43.2], "rotY": -90, "tag": "furniture"},
+        {"asset": "model.city.street_sign_main", "pos": [7.2, 0.15, -43.2], "rotY": -90, "tag": "furniture"},
         {"asset": "model.city.bus_stop", "pos": [12, 0.15, -52.7], "tag": "furniture"},
         {"asset": "model.city.newsbox", "pos": [9.2, 0.15, -52.9], "tag": "furniture"},
         {"asset": "model.city.trash_can", "pos": [3.95, 0.15, -14.6], "tag": "furniture"},

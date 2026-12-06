@@ -2742,15 +2742,22 @@ async function stayBright(browser) {
     out.afterSuit = g.objectives.current;
     for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
     out.afterRound1 = g.objectives.current;
-    for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
-    out.afterRound2 = g.objectives.current;
-    out.suitGone = !g.scenes.current.set.suit.visible;
-    out.doorOpen = g.flags.test(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').if);
+    // round two (FEEL r6 #4): the three are now their 1_1_recheck_* twins; one press re-checks all
+    const it = g.scenes.current.def.interactables;
+    const avail = (id) => g.flags.test(it.find((i) => i.id === id).if ?? true);
+    out.firstGone = !avail('1_1_lock_upper') && !avail('1_1_chain');
+    out.twins = avail('1_1_recheck_upper') && avail('1_1_recheck_lower') && avail('1_1_recheck_chain');
+    use('1_1_recheck_lower');
+    out.twinsGone = !avail('1_1_recheck_upper') && !avail('1_1_recheck_chain');
     return out;
   });
-  await frames(page, 2);
-  check('1.1 suit taken, locks checked twice: objectives step suit -> check -> again -> leave and the door opens to Interact',
-    flow.afterSuit === '1_1_check_locks' && flow.afterRound1 === '1_1_check_again' && flow.afterRound2 === '1_1_leave' && flow.suitGone && flow.doorOpen, JSON.stringify(flow));
+  const settled = await until(page, () => window.__game.scenes.current.rounds === 2);
+  Object.assign(flow, await page.evaluate(() => {
+    const g = window.__game;
+    return { afterRound2: g.objectives.current, suitGone: !g.scenes.current.set.suit.visible, doorOpen: g.flags.test(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').if) };
+  }));
+  check('1.1 suit taken, locks checked, then one press re-checks all three: objectives step suit -> check -> again -> leave and the door opens to Interact',
+    settled && flow.afterSuit === '1_1_check_locks' && flow.afterRound1 === '1_1_check_again' && flow.firstGone && flow.twins && flow.twinsGone && flow.afterRound2 === '1_1_leave' && flow.suitGone && flow.doorOpen, JSON.stringify(flow));
   const next = await page.evaluate(() => window.__game.scenes.nextInOrder('1_1'));
   await page.evaluate(() => { const g = window.__game; g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').actions); });
   const leaving = await until(page, () => window.__game.cutscenes.playing === '1_1_leave');
@@ -2807,7 +2814,7 @@ async function stayBrightScare(browser) {
   const spoke = await until(page, () => window.__game.flags.get('1_1_tv_spoke') === true);
   const back = await until(page, () => window.__game.audio.roomLevel === 1);
   check('1.1 "Good morning, Leah." plays in the silence, then the room comes back and the objective moves on',
-    spoke && back && (await page.evaluate(() => window.__game.objectives.current)) === '1_1_take_suit', `spoke ${spoke} back ${back}`);
+    spoke && back && (await page.evaluate(() => window.__game.objectives.current)) === '1_1_tv_stays_suit', `spoke ${spoke} back ${back}`);
   check('no console errors (1.1 scare)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
@@ -2821,16 +2828,179 @@ async function stayBrightScare(browser) {
     const g = window.__game;
     const use = (id) => g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === id).actions);
     use('1_1_suit');
-    for (let r = 0; r < 2; r++) for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
+    for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
+    use('1_1_recheck_upper');
     return g.flags.test(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').if);
   });
+  await until(page, () => window.__game.scenes.current.rounds === 2);
   await page.evaluate(() => window.__game.player.teleport([1.45, 0, 1.6], 180));
   const self = await until(page, () => window.__game.flags.get('1_1_tv_muted') === true);
   const heard = await until(page, () => window.__game.flags.get('1_1_tv_spoke') === true);
-  const open = await page.evaluate(() => { const g = window.__game; return g.flags.test(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').if) && g.objectives.current === '1_1_leave'; });
+  const open = await page.evaluate(() => { const g = window.__game; return g.flags.test(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').if) && g.objectives.current === '1_1_tv_stays_leave'; });
   check('1.1 a player who never tries the TV: the door waits, the set mutes itself behind her and speaks, then the door opens',
     shut === false && self && heard && open, JSON.stringify({ shut, self, heard, open }));
   check('no console errors (1.1 door scare)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * CITY r6 (1.1): FEEL #1, the TV that won't turn off reads at 320x240: the prompt says what she
+ * tries ("Try the power"), the press clicks under "[Click. POWER LOCKED]" and a big opaque OSD band
+ * (>= 40x14 px of the picture from the prompt distance) says it on the set; after the set has
+ * spoken the objective says it won't go off. FEEL #4: round two of the locks is one press that
+ * runs her hands over all three, quicker than round one, under one caption of its own.
+ */
+async function stayBrightR6(browser) {
+  const page = await newPage(browser, '1_1-r6');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.cutscenes.playing === '1_1_wake');
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  await page.evaluate(() => { const g = window.__game; g.dialogue.stop('main'); });
+  await until(page, () => window.__game.flags.get('1_1_broadcast_over') === true);
+  // 1.6 m in front of the screen, looking at it (the prompt shows within 2 m)
+  await page.evaluate(() => {
+    const g = window.__game;
+    const tv = g.scenes.current.def.interactables.find((i) => i.id === '1_1_tv');
+    const [x, y, z] = tv.pos;
+    g.player.teleport([x + 1.6, 0, z], 0);
+    const dx = -1.6, dy = y - g.player.tuning.eyeStand;
+    g.player.yaw = Math.atan2(-dx, 0);
+    g.player.pitch = Math.atan2(dy, 1.6);
+  });
+  const prompted = await until(page, () => window.__game.interaction.target?.id === '1_1_tv' && !!window.__game.hud.prompt);
+  const promptText = await page.evaluate(() => window.__game.scenes.current.def.interactables.find((i) => i.id === '1_1_tv').prompt);
+  await page.evaluate(() => { const g = window.__game; g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === '1_1_tv').actions); });
+  const capUp = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /POWER LOCKED/.test(e.textContent)));
+  await frames(page, 3);
+  const band = await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current.set, cam = g.activeCamera;
+    const m = s.osdPower;
+    m.updateMatrixWorld(true);
+    m.geometry.computeBoundingBox();
+    const b = m.geometry.boundingBox;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let i = 0; i < 8; i++) {
+      const v = new cam.position.constructor(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(m.matrixWorld).project(cam);
+      const px = (v.x * 0.5 + 0.5) * 320, py = (v.y * 0.5 + 0.5) * 240;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    return { visible: m.visible, w: +(x1 - x0).toFixed(1), h: +(y1 - y0).toFixed(1), opaque: m.material.blending !== 2 };
+  });
+  await shot(page, '1_1-tv-power-locked-r6.png');
+  check('1.1 the TV: "Try the power", the press clicks under "[Click. POWER LOCKED]", a big opaque OSD band on the set (>= 40x14 px of 320x240 from the prompt)',
+    prompted && promptText === 'Try the power' && capUp && band.visible && band.opaque && band.w >= 40 && band.h >= 14, JSON.stringify({ prompted, promptText, capUp, ...band }));
+  const mute = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /MUTE/.test(e.textContent)) && window.__game.scenes.current.set.osdMute.visible);
+  const spoke = await until(page, () => window.__game.flags.get('1_1_tv_spoke') === true);
+  const ack = await page.evaluate(() => ({ id: window.__game.objectives.current, text: window.__game.objectives.text ?? null }));
+  check('1.1 then MUTE on the set and in the caption; after "Good morning, Leah." the objective says the set won\'t go off',
+    mute && spoke && /^1_1_tv_stays_/.test(ack.id ?? ''), JSON.stringify({ mute, spoke, ack }));
+
+  // the locks: round one by hand, then one press for round two
+  const r1 = await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current;
+    const use = (id) => g.triggers.run(s.def.interactables.find((i) => i.id === id).actions);
+    use('1_1_suit');
+    for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
+    return { objective: g.objectives.current, once: g.flags.get('1_1_locks_once') === true, done: !!g.flags.get('1_1_locks_done') };
+  });
+  await frames(page, 30);
+  const run = await page.evaluate(async () => {
+    const g = window.__game, s = g.scenes.current;
+    for (const k of ['upper', 'lower', 'chain']) s.lockAnim[k] = -1;
+    const t0 = s.t;
+    const caps = new Set();
+    const takes = new Set();
+    g.triggers.run(s.def.interactables.find((i) => i.id === '1_1_recheck_chain').actions);
+    const doneFlag = g.flags.get('1_1_locks_done') === true;
+    await new Promise((r) => {
+      const f = () => {
+        for (const e of document.querySelectorAll('#subtitles .sfx')) caps.add(e.textContent.trim());
+        if (g.player.arms.playing) takes.add(g.player.arms.playing);
+        if (s.rounds === 2 || s.t - t0 > 12) r();
+        else requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
+    return { secs: +(s.t - t0).toFixed(2), doneFlag, rounds: s.rounds, touched: ['upper', 'lower', 'chain'].filter((k) => s.lockAnim[k] >= 0).length, caps: [...caps], takes: [...takes], objective: g.objectives.current };
+  });
+  const lockCaps = run.caps.filter((c) => /deadbolt|rattles|chain|Still locked/i.test(c));
+  check('1.1 round two: one press re-checks all three in under 4.5 s of game time under one caption ("Still locked"), then "Leave for work"',
+    r1.objective === '1_1_check_again' && r1.once && !r1.done && run.doneFlag && run.rounds === 2 && run.touched === 3 && run.secs < 4.5 &&
+      lockCaps.length === 1 && /Still locked/.test(lockCaps[0]) && /leave/.test(run.objective), JSON.stringify({ r1, run }));
+  // the hardware: the deadbolt, the chain and the knob from the lock prompt's distance
+  await aim(page, [1.3, 0, 1.55], [1.3, 1.3, 2.35]);
+  await frames(page, 8);
+  await shot(page, '1_1-locks-r6.png');
+  // the parents' photo (re-posed: arms round each other, hands on the child's shoulders)
+  await aim(page, [0.6, 0, 1.75], [0.6, 1.47, 2.39]);
+  await frames(page, 8);
+  await shot(page, '1_1-photo-r6.png');
+  check('no console errors (1.1 r6)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * CITY r6 (1.1b): ART #13, each street memory line plays only when Leah looks at its spot (or is
+ * close with it in frame): standing in its zone with her back to it, nothing; turned to it, the
+ * line. ART #6, the billboard reads from the corner with the street sign out of its sightline.
+ * ENG #3: the view culler allocates nothing per frame (records in typed arrays).
+ */
+async function walkToWorkR6(browser) {
+  const page = await newPage(browser, 'walk-to-work-r6');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1b' && window.__game.state === 'playing');
+  await inPlay(page);
+  await frames(page, 6);
+  await page.evaluate(() => { const g = window.__game; g.dialogue.stop(); g.scenes.current.figGone = true; });
+  // [id, stand, look away at, look at]
+  const spots = [
+    ['stoop', [5.4, 0.15, -8.2], [3.0, 1.6, -8.2], [6.1, 0.35, -8.2]],
+    ['hopscotch', [5.0, 0.15, -23.9], [5.0, 1.6, -20.0], [5.0, 0.16, -25.0]],
+    ['billboard', [4.0, 0.15, -41.0], [4.0, 1.6, -30.0], [0.0, 6.35, -58.0]],
+    ['okoye', [31.0, 0.15, -44.0], [31.0, 1.6, -38.0], [31.0, 3.3, -53.7]],
+  ];
+  const res = {};
+  for (const [id, at, away, toward] of spots) {
+    await page.evaluate(() => window.__game.dialogue.stop());
+    await aim(page, at, away);
+    await frames(page, 20);
+    const backTurned = await page.evaluate((id) => window.__game.scenes.current.played.has(id), id);
+    await aim(page, at, toward);
+    const fired = await until(page, (id) => window.__game.scenes.current.played.has(id), id, 15000);
+    if (id === 'billboard') await shot(page, 'walk-to-work-billboard-r6.png');
+    res[id] = { backTurned, fired };
+  }
+  await page.evaluate(() => window.__game.dialogue.stop());
+  check('1_1b every memory line waits for Leah to look at its spot: nothing with her back to it, the line once she turns to it (stoop, hopscotch, billboard, Okoye\'s sign)',
+    Object.values(res).every((r) => !r.backTurned && r.fired), JSON.stringify(res));
+  // the street sign stands clear of every sightline from the billboard's zone to the board
+  const clear = await page.evaluate(() => {
+    const g = window.__game;
+    const row = g.data.sets.sets.main_street.placements.find((p) => p.asset === 'model.city.street_sign_main');
+    const [sx, , sz] = row.pos;
+    let near = 99;
+    for (let x = 1; x <= 7; x += 0.5) for (let z = -44.2; z <= -37.8; z += 0.5) for (const bx of [-2.9, 0, 2.9]) {
+      // the segment eye -> board, horizontal distance to the post where the line is still under 3 m
+      const ex = x, ez = z, ey = 1.6, tx = bx, tz = -58, ty = 6.35;
+      // where she can stand: not inside the post's own collider
+      if (Math.hypot(ex - sx, ez - sz) < 0.6) continue;
+      for (let k = 0; k <= 60; k++) {
+        const u = k / 60, y = ey + (ty - ey) * u;
+        if (y > 3) break;
+        near = Math.min(near, Math.hypot(ex + (tx - ex) * u - sx, ez + (tz - ez) * u - sz));
+      }
+    }
+    return { post: row.pos, near: +near.toFixed(2) };
+  });
+  check('1_1b the street sign\'s post is out of the billboard\'s sightline from its zone (>= 0.4 m off every line from where she can stand)', clear.near >= 0.4, JSON.stringify(clear));
+  // the culler: a page-side probe of its per-frame work, allocation-free (records in typed arrays)
+  const cull = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    return { rec: s.batchRec?.constructor?.name ?? null, people: s.peopleRec?.constructor?.name ?? null, batches: s.batches?.length ?? 0 };
+  });
+  check('1_1b the view culler keeps its batch and people bounds in typed records', cull.rec === 'Float64Array' && cull.people === 'Float64Array' && cull.batches > 0, JSON.stringify(cull));
+  check('no console errors (1_1b r6)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -4219,10 +4389,18 @@ async function browserBasics(browser) {
  * (every sample reports ~1 kB): a double passed across a call that is not inlined is boxed, and
  * that is most of the game's share (1.1b's cull passes seven numbers per batch to
  * ViewCuller.visible). Round 5 measured, kB per frame (total / game): test_room 47-51 / 17-18,
- * 1_2 22-24 / 10, 1_1b 43 / 31 (about 2x under budget). A failure names the top game functions.
+ * 1_2 22-24 / 10, 1_1b 43 / 31. Round 6 (ENG r6 #3) tightened ALLOC_GAME_KB from 64 to 40: the
+ * worst today is 1_1b at 32 (cull 19, updateWalkers 3.6, ViewCuller.visible 2.9), test_room
+ * 18-19 (testRoom update 9.4), 1_2 10. Next step, once 1.1b's cull keeps batch bounds in a typed
+ * array and the test room's update stops boxing: 16, the rule as written. Round 6 fixes: the test
+ * room's game share 18.8 -> 13.5 (its own code 10.6 -> ~5: the per-frame loops in small methods,
+ * the pane's vertices written straight into the array, the basin reflections and candles moved
+ * to beforeRender and skipped out of view); what is left there is the baseline tier boxing the
+ * straight-line light maths, which stays unoptimized for ~1,000 frames. A failure names the
+ * top game functions.
  */
 const ALLOC_TOTAL_KB = Number(process.env.ALLOC_TOTAL_KB) || 128;
-const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 64;
+const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 16;
 const ALLOC_FRAMES = 180;
 async function allocationRate(browser) {
   const rows = [];
@@ -4279,10 +4457,131 @@ async function allocationRate(browser) {
     rows.push(row);
     console.log(`        alloc ${scene}: ${JSON.stringify(row)}`);
     check(`steady play in ${scene} allocates under ${ALLOC_TOTAL_KB} kB per frame in all and under ${ALLOC_GAME_KB} kB in the game's own code (V8 heap sampling, ${ALLOC_FRAMES} frames walking)`, ok && row.totalKB < ALLOC_TOTAL_KB && row.gameKB < ALLOC_GAME_KB, JSON.stringify(row));
+    if (scene === '1_1b') {
+      // ENG r6 #3: the view culler (cull, boxVisible, pointVisible, seenThrough...) used to box ~19 kB of doubles a frame
+      let cullB = 0;
+      for (const [f, b] of Object.entries(gameFns)) if (/^(cull|boxVisible|pointVisible|visiblePoint|visible|seenThrough|depthAt|setEye\w*|zoneAt|homeMask) \(/.test(f)) cullB += b;
+      check('1_1b the view culler allocates under 0.5 kB per frame (typed records, no boxed doubles)', ok && kb(cullB) < 0.5, `cull ${kb(cullB)} kB/frame; ${JSON.stringify(row.topGame)}`);
+    }
     check(`no console errors (allocation rate, ${scene})`, page.errors.length === 0, page.errors.join('\n'));
     await page.close();
   }
   return rows;
+}
+
+/**
+ * The test room's view-gated decoration (allocation pass, round 6 fixes): the basin's reflections
+ * (the window's bands, the mirrored room, the bulb's smear) and the candles move in
+ * beforeRender, on the pose drawn, only while they can be seen. Facing the basin they move
+ * frame to frame; facing away they rest (the work is skipped); turning back places them on
+ * that same frame (the bands sit where the scene clock puts them, not where they were left).
+ * Halos face the camera pose drawn.
+ */
+async function testRoomViewGated(browser) {
+  const page = await newPage(browser, 'tr-gated');
+  await page.setViewportSize({ width: 640, height: 480 });
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=test_room`);
+  const ok = await inPlay(page);
+  const r = ok
+    ? await page.evaluate(async () => {
+        const g = window.__game;
+        const sc = g.scenes.current;
+        const frames = (n) => new Promise((res) => { let k = 0; const f = () => (++k >= n ? res() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        const pane = () => sc.mirrorPane.geometry.getAttribute('position').array[0];
+        const mirror = () => (sc.mirrorMeshes[0] ? sc.mirrorMeshes[0].position.x : NaN);
+        // the bands' x for the scene clock now (slidePane's formula for vertex 0, band 0)
+        const expect = () => sc.paneRest[0] * (1 - 0.06 * (0.5 + 0.5 * Math.sin(sc.t * 0.6))) + 0.028 * Math.sin(sc.t * 0.9) + 0.016 * sc.tremble * Math.sin(sc.t * 14);
+        const face = async (yaw) => { g.player.teleport([-0.8, 0, 2.6], yaw); g.player.pitch = -0.45; await frames(3); };
+        // facing the basin (west, looking down at the water)
+        await face(90);
+        const in0 = [pane(), mirror()];
+        await frames(8);
+        const in1 = [pane(), mirror()];
+        const inExpectErr = Math.abs(pane() - expect());
+        // a halo without an axis turns with the camera drawn
+        const halo = sc.halos.find((h) => !h.axis);
+        const q = g.activeCamera.getWorldQuaternion(halo.mesh.quaternion.clone());
+        const haloFacing = Math.abs(halo.mesh.quaternion.dot(q)) > 0.9999;
+        // facing away (east, level): the basin's work is skipped, the bands rest
+        g.player.teleport([-0.8, 0, 2.6], -90);
+        await frames(3);
+        const out0 = [pane(), mirror()];
+        await frames(8);
+        const out1 = [pane(), mirror()];
+        // turning back: placed on that frame, for the clock now
+        await face(90);
+        const backErr = Math.abs(pane() - expect());
+        return { inMoved: in0[0] !== in1[0] && in0[1] !== in1[1], inExpectErr, haloFacing, outRested: out0[0] === out1[0] && out0[1] === out1[1], backErr, t: sc.t };
+      })
+    : null;
+  check('test room: the basin reflections move while in view (on the pose drawn, matching the scene clock), rest out of view and are placed again on the frame they come back; halos face the camera drawn',
+    !!r && r.inMoved && r.inExpectErr < 1e-4 && r.haloFacing && r.outRested && r.backErr < 1e-4, JSON.stringify(r));
+  check('no console errors (test room view-gated decoration)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * Engine round 6 (ENG r6 #1, #7):
+ *  - a save for a scene with no file in this build (a save outliving a deploy: 1_3 before it is
+ *    built) still offers CONTINUE, and CONTINUE plays the nearest earlier built scene in "order"
+ *    from its start (flags kept), never the title street in live play (it has no floor);
+ *  - the worst-visible-frame metric (ctx.frameStats, the overlay's `vis` line) belongs to the
+ *    scene that entered and counts only frames with a live picture on both sides. Its numbers
+ *    are logged: under SwiftShader they say little, on a real GPU they are the load-hitch check.
+ */
+async function engineRound6(browser) {
+  const page = await newPage(browser, 'engine-r6');
+  await stubPointerLock(page);
+  await page.goto(`${BASE}?debug=1`);
+  await page.evaluate(() =>
+    localStorage.setItem('distortedLight.save.v1', JSON.stringify({ v: 2, scene: '1_3', spawn: 'nowhere', checkpoint: 'cp', objective: 'none_such', flags: { smokeR6: true }, savedAt: 1 })),
+  );
+  await page.goto(`${BASE}?debug=1`);
+  await onTitle(page);
+  const plan = await page.evaluate(() => {
+    const g = window.__game;
+    const order = g.data.scenes.order;
+    let want = null;
+    for (let k = order.indexOf('1_3') - 1; k >= 0 && !want; k--) if (g.scenes.has(order[k])) want = order[k];
+    return { built13: g.scenes.has('1_3'), want, items: [...document.querySelectorAll('#menu .items button')].map((b) => b.dataset.action) };
+  });
+  if (plan.built13) check('engine r6: 1_3 is built now: the stale-save check needs another unbuilt scene id', false, JSON.stringify(plan));
+  check('a save for a scene with no file still offers CONTINUE (it resolves to an earlier built scene)', !!plan.want && plan.items.join() === 'continue,new,settings', JSON.stringify(plan));
+  await page.keyboard.press('Enter'); // CONTINUE is focused
+  const playing = await inPlay(page);
+  await frames(page, 10);
+  const y0 = await page.evaluate(() => window.__game.player.position.y);
+  await frames(page, 60);
+  const r = await page.evaluate(() => {
+    const g = window.__game;
+    return { state: g.state, scene: g.scenes.current?.id, backdrop: g.scenes.entry?.backdrop, spawn: g.scenes.entry?.spawn, checkpoint: g.scenes.entry?.checkpoint, flag: g.flags.get('smokeR6'), y: g.player.position.y };
+  });
+  check(
+    `CONTINUE on a save for an unbuilt scene plays the nearest earlier built scene (${plan.want}) from its start, flags kept, on solid ground`,
+    playing && r.state === 'playing' && r.scene === plan.want && r.backdrop === false && r.spawn === 'default' && !r.checkpoint && r.flag === true && Math.abs(r.y - y0) < 0.05,
+    JSON.stringify({ y0, ...r }),
+  );
+  // the worst visible frame since this scene's fade-in
+  await frames(page, 30);
+  const fs = await page.evaluate(() => {
+    const g = window.__game;
+    const f = g.frameStats;
+    return { sceneId: f.sceneId, worstMs: +f.worstMs.toFixed(1), worstAt: +f.worstAt.toFixed(2), frames: f.frames, hitches: f.hitches, seconds: +f.seconds.toFixed(2), overlay: /vis\s+[\d.]+ms/.test(g.hud.layer('debug').textContent) };
+  });
+  console.log(`        frameStats after CONTINUE: ${JSON.stringify(fs)}`);
+  check('frameStats: the worst visible frame belongs to the scene that entered, counts visible frames and shows in the overlay (vis)', fs.sceneId === plan.want && fs.frames > 60 && fs.worstMs > 0 && Number.isFinite(fs.worstMs) && fs.overlay, JSON.stringify(fs));
+  // the pause card stops the count (no frame of it is a visible game frame)
+  const before = await page.evaluate(() => window.__game.frameStats.frames);
+  await page.keyboard.press('Escape');
+  const paused = await until(page, () => window.__game.state === 'paused');
+  await frames(page, 20);
+  const held = await page.evaluate(() => window.__game.frameStats.frames);
+  await page.keyboard.press('Escape');
+  await inPlay(page);
+  check('frameStats: frames under the pause card are not counted', paused && held - before <= 2, JSON.stringify({ paused, before, held }));
+  await page.evaluate(() => localStorage.removeItem('distortedLight.save.v1'));
+  check('no console errors (engine round 6)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
 }
 
 /**
@@ -5471,6 +5770,74 @@ async function characterFacesR5(browser) {
 }
 
 /**
+ * Phase 3 fix round 6, characters (ART r6 #2-#4): the first-person arms are lit by the room
+ * (ViewArms' light probe from the scene's baked light, the lights that reach the hands, the
+ * hands' fill) and not a black cut-out; the lock take's hand is brighter on screen than the
+ * sleeve; every cast idle breathes visibly (the chest bone moves); Leah's lids rest open
+ * (<= 0.12 of shut) and Okoye's jaw has its extra loops (more head vertices) within budget.
+ */
+async function characterR6(browser) {
+  const page = await newPage(browser, 'char-r6');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_1' && g.cutscenes.playing === '1_1_wake'; });
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  await aim(page, [1.05, 0, 1.6], [1.3, 1.42, 2.35]);
+  await until(page, () => window.__game.interaction.target?.id === '1_1_lock_upper');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  await until(page, () => window.__game.player.arms.playing === 'A_LeahArms_TurnLock' && window.__game.player.arms.t >= 0.8);
+  const lit = await page.evaluate(() => {
+    const a = window.__game.player.arms;
+    const c = a.probe.sh.coefficients[0];
+    return { probe: a.probe.intensity, l0: +((c.x + c.y + c.z) / 3).toFixed(3), fill: +a.fill.intensity.toFixed(3) };
+  });
+  await shot(page, 'char-r6-arms-lock.png');
+  check('characters r6: 1.1 the arms are lit by the room (a baked-light probe and a fill scaled to it)',
+    lit.probe === 1 && lit.l0 > 0.03 && lit.fill > 0.05, JSON.stringify(lit));
+  await until(page, () => window.__game.player.arms.playing === '');
+  check('no console errors (characters r6, 1.1)', page.errors.length === 0, page.errors.join('\n'));
+
+  const ids = ['model.leah', 'model.okoye', 'model.peter', 'model.dana', 'model.june', 'model.milo', 'model.okoye_young', 'model.leah_young', 'model.father', 'model.mother', 'model.citizen.a'];
+  const info = await page.evaluate(async (ids) => {
+    const g = window.__game;
+    await g.assets.preload(ids);
+    const out = {};
+    for (const id of ids) {
+      if (!g.assets.isLoaded(id) || g.assets.isPlaceholder(id)) { out[id] = null; continue; }
+      const m = g.assets.getModel(id);
+      const clips = m.userData.animations ?? [];
+      const idle = clips.find((c) => /_Idle$/.test(c.name));
+      let chest = 0;
+      let lid = 1;
+      for (const c of clips) for (const t of c.tracks) {
+        if (t.name.startsWith('eyelid_upper_l') && t.name.endsWith('.scale')) for (let k = 1; k < t.values.length; k += 3) lid = Math.min(lid, t.values[k]);
+      }
+      if (idle) {
+        const tr = idle.tracks.find((t) => t.name.startsWith('spine_02') && t.name.endsWith('.quaternion'));
+        if (tr) {
+          // the largest turn of spine_02 from its first key (degrees)
+          const v = tr.values;
+          for (let k = 4; k < v.length; k += 4) {
+            const dot = Math.abs(v[0] * v[k] + v[1] * v[k + 1] + v[2] * v[k + 2] + v[3] * v[k + 3]);
+            chest = Math.max(chest, (2 * Math.acos(Math.min(1, dot)) * 180) / Math.PI);
+          }
+        }
+      }
+      out[id] = { idle: idle?.name ?? null, chest: +chest.toFixed(2), lid: +lid.toFixed(3) };
+    }
+    return out;
+  }, ids);
+  const still = Object.entries(info).filter(([, v]) => v && !(v.idle && v.chest >= 1.2)).map(([k]) => k);
+  check('characters r6: every cast idle breathes (spine_02 turns >= 1.2 degrees over the loop)', still.length === 0, JSON.stringify(info));
+  check('characters r6: Leah\'s lids rest open (scale <= 0.12 of shut) so a held look reads eyes-open',
+    info['model.leah'] && info['model.leah'].lid <= 0.12, JSON.stringify(info['model.leah']));
+  check('no console errors (characters r6)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * Phase 3 fix round 3, engine and UI feel: the title card holds (inert) through the load and
  * steps out once play starts; P.1's one-time hints (move keys and pad glyphs, the battery
  * rule), once per save, under the objective; tape black under cards (never RGB 0); the end
@@ -5640,7 +6007,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, walkToWorkR5, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, menusRound6, fpPropsR5 };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, menusRound6, fpPropsR5 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -5669,6 +6036,7 @@ async function feelUiRound3(browser) {
       await staleContinuations(browser);
       await throwingSystem(browser);
       await gpuMemory(browser);
+      await engineRound6(browser);
       await cutscene(browser);
       await peterHome(browser);
       await peterHomeActing(browser);
@@ -5682,6 +6050,7 @@ async function feelUiRound3(browser) {
       await stayBrightScare(browser);
       await stayBrightR4(browser);
       await stayBrightR5(browser);
+      await stayBrightR6(browser);
       await prologueFixes(browser);
       await prologueRound2(browser);
       await prologueRound4(browser);
@@ -5692,6 +6061,7 @@ async function feelUiRound3(browser) {
       await walkToWorkEdges(browser);
       await walkToWorkR4(browser);
       await walkToWorkR5(browser);
+      await walkToWorkR6(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
       await okoyeShopRound5(browser);
@@ -5702,6 +6072,7 @@ async function feelUiRound3(browser) {
       await fpPropsR5(browser);
       await characterKits(browser);
       await characterFacesR5(browser);
+      await characterR6(browser);
       await characterArtR3(browser);
       await cityWindows(browser);
       await setLayouts(browser);
@@ -5709,6 +6080,7 @@ async function feelUiRound3(browser) {
       await engineRound2(browser);
       await engineRound4(browser);
       await allocationRate(browser);
+      await testRoomViewGated(browser);
       await feelUiRound3(browser);
       await unrealRound3(browser);
       await uiShots(browser, 1280, 960, '');

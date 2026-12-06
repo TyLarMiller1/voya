@@ -148,6 +148,41 @@ export interface FbxFacts {
   armatureScale: number[] | null;
   models: Map<string, FbxModel>;
   geometries: string[];
+  /** AnimationStack names (one per take: Unreal imports each as an Anim Sequence), in file order. */
+  animStacks: string[];
+}
+
+/** The animation names of a binary glTF (.glb): its JSON chunk's animations[].name, in file order. */
+export function glbAnimations(buf: Buffer): string[] {
+  if (buf.toString('latin1', 0, 4) !== 'glTF') throw new Error('GLB: bad magic');
+  const len = buf.readUInt32LE(12);
+  if (buf.toString('latin1', 16, 20) !== 'JSON') throw new Error('GLB: first chunk is not JSON');
+  const json = JSON.parse(buf.toString('utf8', 20, 20 + len)) as { animations?: { name?: string }[] };
+  return (json.animations ?? []).map((a, i) => a.name ?? `#${i}`);
+}
+
+/**
+ * A character's takes against the Unreal contract (charkit finish(): takes named A_<Name>_<Take>,
+ * the idle exactly A_<Name>_Idle) and against its GLB: the same set of names, so a take added to
+ * the web build and missing from the Unreal export (or the reverse) fails CI. `name` is the file's
+ * SK_ name; a variant suffix (SK_Citizen_A) shares the base's takes (A_Citizen_*).
+ */
+export function takeErrors(f: FbxFacts, glbTakes: readonly string[], name: string): string[] {
+  const errors: string[] = [];
+  const fbx = new Set(f.animStacks);
+  const glb = new Set(glbTakes);
+  if (fbx.size !== f.animStacks.length) errors.push(`duplicate AnimationStack names: ${f.animStacks.join(', ')}`);
+  for (const t of glb) if (!fbx.has(t)) errors.push(`take ${t} is in the GLB but not the FBX`);
+  for (const t of fbx) if (!glb.has(t)) errors.push(`take ${t} is in the FBX but not the GLB`);
+  const stem = name.replace(/^SK_/, '');
+  const base = stem.replace(/_[A-Z]$/, '');
+  const idle = [`A_${stem}_Idle`, `A_${base}_Idle`].find((t) => fbx.has(t));
+  if (!idle) errors.push(`no idle take A_${stem}_Idle`);
+  else {
+    const prefix = idle.slice(0, -'Idle'.length);
+    for (const t of fbx) if (!t.startsWith(prefix) || !/^[A-Z][A-Za-z0-9]*$/.test(t.slice(prefix.length))) errors.push(`take ${t} is not named ${prefix}<Take>`);
+  }
+  return errors;
 }
 
 export function fbxFacts(buf: Buffer): FbxFacts {
@@ -163,6 +198,7 @@ export function fbxFacts(buf: Buffer): FbxFacts {
   let extent = 0;
   let armatureScale: number[] | null = null;
   const geometries: string[] = [];
+  const animStacks: string[] = [];
   const byId = new Map<bigint, { name: string; type: string }>();
   for (const e of child(root, 'Objects')?.children ?? []) {
     if (e.name === 'Geometry') {
@@ -186,6 +222,8 @@ export function fbxFacts(buf: Buffer): FbxFacts {
           }
         }
       }
+    } else if (e.name === 'AnimationStack') {
+      animStacks.push(objName(e.props[1]));
     } else if (e.name === 'Model') {
       const name = objName(e.props[1]);
       byId.set(e.props[0] as bigint, { name, type: String(e.props[2]) });
@@ -215,6 +253,7 @@ export function fbxFacts(buf: Buffer): FbxFacts {
     armatureScale,
     models,
     geometries,
+    animStacks,
   };
 }
 
