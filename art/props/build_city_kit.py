@@ -260,6 +260,61 @@ class Facade:
         self.m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), a, b, c, d, r, t, t, n=(0, -1, 0), cell=2.0)
 
 
+BLOWN_Y = -0.012  # the patches' plane, a poster's distance proud of the render (never z-fights)
+BLOWN_RIM = 0.035  # the broken edge of the render round a patch (m)
+
+
+def blown_render(f, seed, n):
+    """
+    Render blown down to the brick: `n` hand-shaped patches scattered over a rendered facade's
+    wall (seeded per building, kept clear of every opening, its sill and lintel, the plinth
+    band and each other), each a brick fan (K_BRICK, mapped at the brick's own scale from a
+    random spot of the tile) inside a thin rim of the render's broken edge (K_SILL, paler).
+    Geometry, not texture: the render tile repeats every 1.6 m, and stains painted into it
+    lined up on an exact grid (ART r4 #6). Returns the number placed. Unreal: the same quads
+    in the static mesh (or DBuffer decals on M_CityKit).
+    """
+    import random
+    m, rng = f.m, random.Random(seed)
+    placed = []
+    for _ in range(600):
+        if len(placed) >= n:
+            break
+        rx = 0.16 + rng.random() * 0.36
+        rz = 0.1 + rng.random() * 0.24
+        cx = rng.uniform(-f.W / 2 + rx + 0.3, f.W / 2 - rx - 0.3)
+        cz = rng.uniform(0.75 + rz, f.top - 1.1 - rz)
+        if f.wall_at(cz)[0] != f.wall or f.wall_at(cz - rz)[0] != f.wall:
+            continue
+        if any(h[0] - 0.25 - rx < cx < h[1] + 0.25 + rx and h[2] - 0.2 - rz < cz < h[3] + 0.35 + rz for h in f.holes):
+            continue
+        if any(abs(cx - px) < rx + qx + 0.5 and abs(cz - pz) < rz + qz + 0.5 for px, pz, qx, qz in placed):
+            continue
+        placed.append((cx, cz, rx, rz))
+    m.use(KIT)  # noqa: F405
+    for cx, cz, rx, rz in placed:
+        k = 9
+        ph = rng.random() * math.tau
+        outer, inner = [], []
+        for i in range(k):
+            a = ph + math.tau * i / k + (rng.random() - 0.5) * 0.4
+            r = 0.68 + 0.32 * rng.random()
+            ox, oz = math.cos(a) * rx * r, math.sin(a) * rz * r
+            d = math.hypot(ox, oz)
+            s = max(0.25, 1 - BLOWN_RIM / max(d, 1e-3))
+            outer.append((cx + ox, cz + oz))
+            inner.append((cx + ox * s, cz + oz * s))
+        du, dv = rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25)
+        buv = lambda x, z: (0.5 + du + (x - cx) / BRICK_T, 0.5 + dv + (z - cz) / BRICK_T)  # noqa: E731
+        for i in range(k):
+            a, b = inner[i], inner[(i + 1) % k]
+            m.qn([V(cx, BLOWN_Y, cz), V(a[0], BLOWN_Y, a[1]), V(b[0], BLOWN_Y, b[1])], K_BRICK, (0, -1, 0), [buv(cx, cz), buv(*a), buv(*b)])  # noqa: F405
+            oa, ob = outer[i], outer[(i + 1) % k]
+            u0, u1 = i / k, (i + 1) / k
+            m.qn([V(oa[0], BLOWN_Y, oa[1]), V(ob[0], BLOWN_Y, ob[1]), V(b[0], BLOWN_Y, b[1]), V(a[0], BLOWN_Y, a[1])], K_SILL, (0, -1, 0), [(u0, 0), (u1, 0), (u1, 1), (u0, 1)])  # noqa: F405
+    return len(placed)
+
+
 def recess(m, x0, x1, z0, z1, depth, back, reveal=None, back_slot=KIT, reveal_slot=KIT):  # noqa: F405
     """An opening: its back (glass, door, shutter) at y = depth, four reveals from the face."""
     reveal = reveal or K_REVEAL  # noqa: F405
@@ -465,6 +520,7 @@ def tenement_b(mats, coll, name='SM_Tenement_B'):
             window(f, x, 0.3 + fl * ST + 0.8, 1.0, 1.7, wins[k])
             k += 1
     f.build()
+    blown_render(f, 61, 7)
     cornice(m, W, top - 0.5, depth=0.3, h=0.28)
     coping(m, W, top)
     downpipe(m, -W / 2 + 0.12, top)
@@ -688,6 +744,7 @@ def okoye_repair(mats, coll):
         m.qn([V(xx, -0.15, G - 0.05), V(xx, -1.0, G - 0.05), V(xx, -1.0, G + 0.88), V(xx, -0.15, G + 0.88)], G_BLADE, n, [(0, 0), (1, 0), (1, 1), (0, 1)] if n[0] > 0 else [(1, 0), (0, 0), (0, 1), (1, 1)])  # noqa: F405
     shop_upper(f, m, W, G, 2, [K_WIN_E, K_WIN_B, K_WIN_A, K_WIN_B], (-1.4, 1.4))  # noqa: F405
     f.build()
+    blown_render(f, 23, 4)
     cornice(m, W, top - 0.5, depth=0.3, h=0.28)
     coping(m, W, top)
     downpipe(m, -W / 2 + 0.1, top)

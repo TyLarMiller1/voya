@@ -73,6 +73,11 @@
       "seconds": 2.5,
       "priority": "threat"
     },
+    "sfx.static.suit.far": {
+      "text": "[Faint static, across the street]",
+      "seconds": 3,
+      "priority": "threat"
+    },
     "sfx.phone.ringback": {
       "text": "[Ringing on the line]",
       "seconds": 2.5,
@@ -161,7 +166,7 @@
     "sfx.apt.lock.unlock": { "text": "[Locks turn back]", "seconds": 1.6 },
     "sfx.apt.door.open": { "text": "[The door creaks open]", "seconds": 2 },
     "sfx.apt.suit.take": { "text": "[Suit straps buckle]", "seconds": 1.8 },
-    "sfx.apt.tv.blip": { "text": "[The TV falls silent]", "seconds": 2 },
+    "sfx.apt.tv.blip": { "text": "[The TV falls silent]", "seconds": 1.4 },
     "amb.shop.radio": { "text": "[A radio murmurs a Halcyon broadcast]", "seconds": 3, "priority": "ambience" },
     "sfx.shop.bell": { "text": "[The shop bell jangles]", "seconds": 2, "priority": "info" },
     "sfx.shop.counter_bell": { "text": "[Ding]", "seconds": 1.5, "priority": "info" },

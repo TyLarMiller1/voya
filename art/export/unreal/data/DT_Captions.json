@@ -84,6 +84,13 @@
     "OncePerScene": false
   },
   {
+    "Name": "sfx.static.suit.far",
+    "Text": "[Faint static, across the street]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false
+  },
+  {
     "Name": "sfx.phone.ringback",
     "Text": "[Ringing on the line]",
     "Seconds": 2.5,
@@ -331,7 +338,7 @@
   {
     "Name": "sfx.apt.tv.blip",
     "Text": "[The TV falls silent]",
-    "Seconds": 2,
+    "Seconds": 1.4,
     "Priority": "info",
     "OncePerScene": false
   },

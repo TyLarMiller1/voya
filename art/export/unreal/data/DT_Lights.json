@@ -1021,13 +1021,13 @@
     "Variant": "morning",
     "Type": "point",
     "Color": "#b4c0c6",
-    "Intensity": 20,
+    "Intensity": 85,
     "Location": {
-      "X": 272,
+      "X": 700,
       "Y": -30,
-      "Z": 175
+      "Z": 290
     },
-    "AttenuationRadiusCm": 580,
+    "AttenuationRadiusCm": 1300,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {
@@ -1050,7 +1050,7 @@
       "Z": 0
     },
     "Flicker": "",
-    "Note": "flat grey sky from outside the glass"
+    "Note": "flat grey sky through the glass: the source sits high and 4.5 m out, so the light falls into the room through the opening and only grazes the reveals round it (a source just behind the glass blew the jambs, the frame and the slat ends out to white)"
   },
   {
     "Name": "apartment__tv__morning",
@@ -1177,13 +1177,13 @@
     "Variant": "night",
     "Type": "point",
     "Color": "#3a5664",
-    "Intensity": 4,
+    "Intensity": 17,
     "Location": {
-      "X": 272,
+      "X": 700,
       "Y": -30,
-      "Z": 175
+      "Z": 290
     },
-    "AttenuationRadiusCm": 580,
+    "AttenuationRadiusCm": 1300,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {
@@ -1206,7 +1206,7 @@
       "Z": 0
     },
     "Flicker": "",
-    "Note": "the window by night: the street's cold glow"
+    "Note": "the window by night: the street's cold glow (far out, like the morning's, so the reveals only catch a graze)"
   },
   {
     "Name": "apartment__tv__night",

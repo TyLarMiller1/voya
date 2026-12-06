@@ -498,21 +498,15 @@ def paint_kit(path):
     p.streaks(K_BRICK2, 8, '#2e2a24', 0.25, (1, 3))
     p.grain(K_BRICK2, 0.06)
 
-    # render: tired sage paint, blown in patches down to the brick
+    # render: tired sage paint. The tile carries only what reads as surface (mottle, rain
+    # streaks, grain, one faint hairline): it repeats every 1.6 m, so any feature with a
+    # shape (the old blown patches, three cracks) stood on an exact grid down a whole front
+    # (ART r4 #6). The places blown down to the brick are geometry, scattered per facade
+    # (build_city_kit.blown_render).
     p.fill(K_RENDER, '#6f7a6e')
     p.tmottle(K_RENDER, 16, 0.12, steps=4)
     p.streaks(K_RENDER, 10, '#3a3e36', 0.22, (1, 3))
-    R = p.reg(K_RENDER)
-    yy, xx = np.mgrid[0:64, 0:64]
-    joint = (yy % 4 == 3) | (((xx + 4 * ((yy // 4) % 2)) % 8) == 7)
-    for cx, cy, rx, ry in ((18, 40, 9, 6), (46, 14, 6, 5), (52, 50, 4, 7)):
-        m = p.stain_mask(64, 64, cx, cy, rx, ry, 0.45)
-        R[m] = p.hex('#5a3c30')
-        R[m & joint] = p.hex('#3e3a34')
-        edge = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1))
-        R[edge] = p.hex('#a4ab9c')
-    for _ in range(3):
-        p.crack(K_RENDER, int(p.rng.random() * 64), int(p.rng.random() * 64), 40, 0.5)
+    p.crack(K_RENDER, int(p.rng.random() * 64), int(p.rng.random() * 64), 22, 0.3)
     p.grain(K_RENDER, 0.05)
 
     sash_window(p, K_WIN_A, variant='a')

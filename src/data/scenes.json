@@ -969,8 +969,10 @@
                   3.3,
                   -53.7
                 ],
-                "reach": 4.5,
+                "reach": 0,
                 "cone": 0.9,
+                "frame": 0.8,
+                "minDist": 4,
                 "halfWidth": 2.5
               }
             }

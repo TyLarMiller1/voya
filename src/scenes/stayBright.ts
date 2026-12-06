@@ -52,13 +52,20 @@ const MUTE_SECONDS = 5;
 const SCARE_MUTE_SECONDS = 7;
 /** When the OSD turns from POWER LOCKED to MUTE and the sound cuts. */
 const MUTE_AT = 1.1;
-/** When, into the first mute, the dead set speaks: a second of silence after the cut first. */
-const SCARE_AT = 2.1;
+/**
+ * The beat of pure silence between the cut's caption ("[The TV falls silent]", subtitles.json
+ * `sfx.apt.tv.blip`) going down and the dead set speaking: the scare's line lands only after
+ * the caption has gone (scareAt = MUTE_AT + the caption's seconds + this), so the two never
+ * share the screen (FEEL r4 #7) and the silence is read before it is broken.
+ */
+const SCARE_GAP = 0.7;
 /** The room dropping out (s): fast, but a fade, never a click. */
 const ROOM_DROP = 0.18;
 /** The room creeping back after the line (s), and the beat of silence before it starts. */
 const ROOM_BACK = 2.4;
 const ROOM_BACK_AFTER = 0.7;
+/** The front door's swing in the leave cutscene (s; the fade takes it before it ends). */
+const DOOR_SWING = 2.2;
 /** The set mutes itself this long after the last lock if she is already at the door. */
 const DOOR_BEAT = 1.4;
 /**
@@ -128,6 +135,8 @@ export default class StayBright extends BaseScene {
   // the TV mute
   private muteT = -1;
   private muteLen = MUTE_SECONDS;
+  /** When, into the first mute, the dead set speaks (after the cut's caption and SCARE_GAP). */
+  private scareAt = MUTE_AT + 1.4 + SCARE_GAP;
   private scared = false;
   /** Seconds she has stood at the door with everything done and the set still unheard. */
   private doorT = 0;
@@ -179,6 +188,7 @@ export default class StayBright extends BaseScene {
     // photo (scenes.json 1_1_photo waits out the mute, so its cutscene can't cut "Good morning, Leah")
     ctx.flags.set('1_1_tv_muted', false);
     this.muteLen = MUTE_SECONDS;
+    this.scareAt = MUTE_AT + (ctx.data.subtitles.captions['sfx.apt.tv.blip']?.seconds ?? 2) + SCARE_GAP;
     this.roomBackT = -1;
     this.roomDown = false;
     this.doorT = 0;
@@ -429,7 +439,7 @@ export default class StayBright extends BaseScene {
       s.osdPower.visible = m < MUTE_AT;
       s.osdMute.visible = m >= MUTE_AT;
       if (was < MUTE_AT && m >= MUTE_AT) this.cut(ctx);
-      if (!this.scared && m >= SCARE_AT) {
+      if (!this.scared && m >= this.scareAt) {
         this.scared = true;
         this.cardOverride = 'anchor';
         this.tear = TEAR;
@@ -465,8 +475,9 @@ export default class StayBright extends BaseScene {
     let doorY = Math.PI;
     if (ll >= 0 && ll < 0.45) doorY -= Math.sin(ll * 70) * 0.006 * (1 - ll / 0.45);
     if (this.doorOpenT >= 0) {
-      const a = Math.min(1, (t - this.doorOpenT) / 1.4);
-      doorY -= (1 - Math.pow(1 - a, 2.2)) * 1.05;
+      // a heavy leaf pulled open: the latch gives, then it swings in slowly onto the landing's light
+      const a = Math.min(1, (t - this.doorOpenT) / DOOR_SWING);
+      doorY -= (1 - (1 - a) * (1 - a)) * 1.05;
     }
     s.door.rotation.y = doorY;
     let chainZ = 0;

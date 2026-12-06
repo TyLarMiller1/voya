@@ -8,6 +8,7 @@ import type { BoxCollider } from '../core/Collision';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import { createPS1Material } from '../rendering/ps1Material';
+import { threatDb } from '../audio/threatCurve';
 
 /**
  * 1.1b Walk to work (script 1.1). Day: overcast, flat grey, wet concrete. Leah
@@ -47,8 +48,12 @@ import { createPS1Material } from '../rendering/ps1Material';
  * its line plays once she comes within `reach` m of `pos` (horizontal; 0 = never) or
  * looks at it (view-cone dot > `cone`) with a clear line of sight to its centre or to
  * either end of it (`halfWidth` m either side, across the view: a thin pole in front
- * of a 6 m billboard does not hide the billboard). Never forced: walk past without
- * looking and it stays unsaid. One at a time; each plays once per visit to the scene.
+ * of a 6 m billboard does not hide the billboard). `frame` (NDC margin) replaces the cone
+ * with "on screen", and `minDist` (m) allows the look only from that far off: Okoye's
+ * sign is remarked on from across the street with the missing R in frame, never from
+ * the step under it (ART r4 #9: `reach` 4.5 used to fire it at the door, sign out of
+ * view). Never forced: walk past without looking and it stays unsaid. One at a time;
+ * each plays once per visit to the scene.
  *
  * The still figure: hidden until Leah reaches the corner (`1_1b.figure_arm`),
  * then it is simply there, across Main Street, facing her corner, the moment
@@ -68,11 +73,12 @@ import { createPS1Material } from '../rendering/ps1Material';
  * (no threat curve) and a soft moving collider. Leah in its way: it stops dead,
  * facing her; after BLOCK_PATIENCE s it steps aside (to the side away from her, if
  * that lane is clear of colliders and of her), and if it cannot, or she blocks it
- * again, it turns back; it never moves sideways to within WALK_NEAR (0.85 m) of her,
- * and drifts back onto its line only once past her. It never stands its ground:
- * nobody can be trapped (probe: 96 stand-in-the-way cases on every path, stood still
- * at most 2.4 s, centres never nearer than 0.72 m (0.58 is touching); smoke
- * walkToWorkFixes).
+ * again, it turns back; it never moves sideways to within WALK_NEAR (1.1 m) of her,
+ * and drifts back onto its line only once past her. Before any of that it reads her from
+ * AVOID_AHEAD (4.5 m) out and eases aside while it walks, to pass at PASS_CLEAR (1.4 m
+ * centres, about a metre of air), never off the footway. It never stands its ground:
+ * nobody can be trapped (smoke walkToWorkFixes: stand in the way on every path; and
+ * walkers pass a walking or standing Leah with >= PASS_MIN between centres).
  *
  * Sound: a too-quiet day city. Wind and wires, traffic that never arrives, a
  * PA far off now and then (never twice the same: interval, rate, offset, place
@@ -112,6 +118,17 @@ const CITIZEN_VOL = 0.2;
 const FIG_GAIN = 1.3;
 /** Its screen snow at arm's length (the test room's is 0.12: daylight washes it a little). */
 const FIG_SNOW = 0.1;
+/**
+ * Its static is captioned as soon as it is heard (FEEL r4 #5: only "[Static roars]" inside
+ * ~3 m was, and the route passes 7-10 m off it): "[Faint static, across the street]"
+ * (subtitles.json `sfx.static.suit.far`, threat priority) once the eaters' curve puts it
+ * within FAR_CAPTION_DB of its 2 m level (about 9.3 m: M ~-42 LUFS, where it starts to show
+ * between her steps over the street bed after the birds have stopped) with nothing solid in
+ * between; once per approach, re-armed when it has fallen under FAR_REARM_DB (~10.6 m) or the
+ * figure has gone. The near caption stays ThreatPresence's.
+ */
+const FAR_CAPTION_DB = -30;
+const FAR_REARM_DB = -40;
 const LOCK_OWNER = 'scene:1_1b';
 /**
  * The street door shutting behind her at the start (foley.ts `doorStreet`, levelled on its
@@ -150,15 +167,35 @@ interface CitizenDef {
   start: number;
 }
 
+/**
+ * Passing room (FEEL r4 #10: walkers brushed past at shoulder distance, 0.97 m centres, and
+ * side-stepped off the kerb). A walker reads Leah from AVOID_AHEAD m out: if its line would
+ * pass her nearer than PASS_CLEAR (centres: about a metre of air between shoulders) it eases
+ * aside, away from her, while it walks on (slower), to pass at PASS_CLEAR; where the footway
+ * leaves no such lane it takes at least PASS_MIN, or stops short and gives way (BLOCK_*).
+ * It never leaves the footway (ROOM_STEP: a kerb's drop is not "room").
+ */
+const AVOID_AHEAD = 4.5;
+const PASS_CLEAR = 1.4;
+const PASS_MIN = 1.1;
+const ROOM_STEP = 0.06;
+/** The berths a walker tries, widest first (centres, m). */
+const PASS_LADDER = [PASS_CLEAR, 1.25, PASS_MIN] as const;
 /** A walker stops when Leah is this far ahead of it (centres, m) and within BLOCK_SIDE of its line. */
-const BLOCK_AHEAD = 1.6;
-const BLOCK_SIDE = 0.75;
+const BLOCK_AHEAD = 2.0;
+const BLOCK_SIDE = PASS_MIN;
+/** ...and sooner, turning back almost at once, when she is walking at it (s, m). */
+const BLOCK_AHEAD_TOWARD = 3.0;
+const BLOCK_PATIENCE_TOWARD = 0.2;
+/** How far ahead (m) a walker off its line checks its lane. */
+const LANE_LOOK = 0.7;
+/** Longest it stands off its line for a clear lane before it gives up and turns back (s). */
+const WALK_WAIT_MAX = 2.5;
 /** Seconds it stands, blocked, before it steps aside or turns back (FEEL r1 #2: "about 1.2 s"). */
 const BLOCK_PATIENCE = 1.2;
-/** A side-step: metres off its line (at most WALK_OFF_MAX), taken at WALK_SIDE_SPEED m/s. */
-const WALK_STEP = 0.95;
-const WALK_OFF_MAX = 1.1;
-const WALK_SIDE_SPEED = 0.8;
+/** A side-step: at most WALK_OFF_MAX metres off its line, taken at WALK_SIDE_SPEED m/s. */
+const WALK_OFF_MAX = 1.8;
+const WALK_SIDE_SPEED = 0.9;
 /** Its body (collider half-size) and the room it wants round it (m). */
 const WALK_R = 0.28;
 const WALK_CLEAR = 0.32;
@@ -189,6 +226,10 @@ interface Spot {
   reach: number;
   cone: number;
   halfWidth?: number;
+  /** Instead of the cone: the thing must be on screen, NDC within this margin (|x|, |y|). */
+  frame?: number;
+  /** The look check only from at least this far off (horizontal m): a sign is read from across the street, not from under it. */
+  minDist?: number;
 }
 
 /** One draw batch with its box and the view zones it belongs to. */
@@ -225,6 +266,8 @@ interface Walker {
   standT: number;
   standFor: number;
   blockT: number;
+  /** Seconds it has stood off its line waiting for a clear lane (WALK_WAIT_MAX and it turns back). */
+  waitT: number;
   /** Side-steps taken for this meeting (two and it turns back). */
   steps: number;
   /** Lateral offset off the path (m, + = its left), now and wanted. */
@@ -250,7 +293,7 @@ const GAIT_ARM = 0.1;
 /** Metres per full gait cycle (two steps). */
 const GAIT_STRIDE = 1.35;
 /** A side-step or drift back that would end nearer Leah than this (m, centre to centre) waits. */
-const WALK_NEAR = 0.85;
+const WALK_NEAR = PASS_MIN;
 /** The speed A_Citizen_Walk is authored for (m/s; an in-place 1.1 s cycle): played at speed / this. */
 const WALK_CLIP_SPEED = 0.86;
 /** Rotation sign about each bone's local X that swings a leg forward (checked on the figure rig). */
@@ -291,6 +334,8 @@ export default class WalkToWork extends BaseScene {
   private figShown = false;
   private figSeen = false;
   private figGone = false;
+  /** "[Faint static, across the street]" shown for this approach (FAR_CAPTION_DB). */
+  private farCaptioned = false;
   /** She has crossed Main Street (scenes.json trigger 1_1b_crossed): the figure may go. */
   private crossed = false;
 
@@ -312,6 +357,9 @@ export default class WalkToWork extends BaseScene {
   /** Times the PA has started this visit (debug and smoke). */
   paCount = 0;
   private ending = false;
+  /** Leah's position last frame (her motion, for the walkers). */
+  private lastPX = 0;
+  private lastPZ = 0;
   /** The scene the door asked for (debug and smoke: the walk's end condition). */
   exitRequested: string | null = null;
   private trafficCaptioned = false;
@@ -416,7 +464,7 @@ export default class WalkToWork extends BaseScene {
     const col = this.collision.addBox({ min: new THREE.Vector3(), max: new THREE.Vector3(), soft: true, name: 'citizen' });
     const w: Walker = {
       obj, takes, walkTake, idleTake, px, pz, cum, len, s: Math.min(c.start, len), dir: 1, speed: c.speed, phase: Math.random(), rate: 1, mode: 0, standT: 0, standFor: WALK_STAND,
-      blockT: 0, steps: 0, off: 0, offTo: 0, yaw: 0, x: 0, z: 0, y: c.points[0][1], bones, rest, col, sound: null, pos: new THREE.Vector3(),
+      blockT: 0, waitT: 0, steps: 0, off: 0, offTo: 0, yaw: 0, x: 0, z: 0, y: c.points[0][1], bones, rest, col, sound: null, pos: new THREE.Vector3(),
     };
     this.pathAt(w, w.s);
     w.x = _pp.x;
@@ -433,7 +481,7 @@ export default class WalkToWork extends BaseScene {
     this.t = 0;
     this.spots.length = 0;
     this.played.clear();
-    this.figArmed = this.figShown = this.figSeen = this.figGone = this.crossed = false;
+    this.figArmed = this.figShown = this.figSeen = this.figGone = this.crossed = this.farCaptioned = false;
     this.figure.visible = false;
     this.hideFigureCollider();
     this.birdsStopped = false;
@@ -559,12 +607,19 @@ export default class WalkToWork extends BaseScene {
       const [lx, ly, lz] = s.pos;
       const hx = lx - p.x;
       const hz = lz - p.z;
-      let hit = s.reach > 0 && hx * hx + hz * hz < s.reach * s.reach;
-      if (!hit) {
+      const h2 = hx * hx + hz * hz;
+      let hit = s.reach > 0 && h2 < s.reach * s.reach;
+      const far = !s.minDist || h2 >= s.minDist * s.minDist;
+      if (!hit && far) {
         _dir.set(lx - _eye.x, ly - _eye.y, lz - _eye.z);
         const d = _dir.length();
         _dir.divideScalar(d);
-        if (_dir.dot(_fwd) > s.cone) {
+        let inView: boolean;
+        if (s.frame) {
+          _v.set(lx, ly, lz).project(ctx.activeCamera);
+          inView = _v.z < 1 && Math.abs(_v.x) < s.frame && Math.abs(_v.y) < s.frame;
+        } else inView = _dir.dot(_fwd) > s.cone;
+        if (inView) {
           // its centre, or either end of it across the view
           hit = this.clearTo(lx, ly, lz);
           const hw = s.halfWidth ?? 0;
@@ -631,8 +686,18 @@ export default class WalkToWork extends BaseScene {
       this.figGone = true;
       this.hideFigureCollider();
     }
-    if (this.figShown) this.threat.update(ctx, this.t);
-    else this.threat.release(ctx);
+    if (this.figShown) {
+      this.threat.update(ctx, this.t);
+      // heard before it is near: the far caption, once per approach (FAR_CAPTION_DB)
+      const db = threatDb(this.threat.distance);
+      if (!this.farCaptioned && playing && db > FAR_CAPTION_DB && !this.threat.blocked) {
+        this.farCaptioned = true;
+        ctx.audio.caption('sfx.static.suit.far', 'threat');
+      } else if (this.farCaptioned && db < FAR_REARM_DB) this.farCaptioned = false;
+    } else {
+      this.threat.release(ctx);
+      this.farCaptioned = false;
+    }
   }
 
   // ---------------------------------------------------------------- citizens
@@ -676,7 +741,7 @@ export default class WalkToWork extends BaseScene {
     }
     if (circleHits(this.figCol, x, z, WALK_CLEAR)) return false;
     const g = this.collision.groundAt(x, z, w.y, 0.2);
-    return !!g && Math.abs(g.y - w.y) <= 0.16;
+    return !!g && Math.abs(g.y - w.y) <= ROOM_STEP;
   }
 
   private pose(w: Walker, walking: boolean): void {
@@ -708,6 +773,11 @@ export default class WalkToWork extends BaseScene {
 
   private updateWalkers(dt: number, ctx: GameContext): void {
     const p = ctx.player.position;
+    // her own motion this frame (a walker gives way sooner to someone walking at it)
+    const pvx = dt > 0 ? (p.x - this.lastPX) / dt : 0;
+    const pvz = dt > 0 ? (p.z - this.lastPZ) / dt : 0;
+    this.lastPX = p.x;
+    this.lastPZ = p.z;
     for (let wi = 0; wi < this.walkers.length; wi++) {
       const w = this.walkers[wi];
       this.pathAt(w, w.s);
@@ -723,7 +793,9 @@ export default class WalkToWork extends BaseScene {
       const rz = p.z - w.z;
       const ahead = rx * tx + rz * tz;
       const lat = rx * nx + rz * nz;
-      const inWay = w.mode !== 1 && ahead > -0.1 && ahead < BLOCK_AHEAD && Math.abs(lat) < BLOCK_SIDE;
+      // she is walking at it (along its line, toward it): it stops sooner and turns at once
+      const toward = -(pvx * tx + pvz * tz) > 0.35 && Math.abs(pvx) + Math.abs(pvz) < 8;
+      const inWay = w.mode !== 1 && ahead > -0.1 && ahead < (toward ? BLOCK_AHEAD_TOWARD : BLOCK_AHEAD) && Math.abs(lat) < BLOCK_SIDE;
 
       let walking = false;
       w.rate = 1; // idle: as authored
@@ -740,19 +812,41 @@ export default class WalkToWork extends BaseScene {
           w.blockT = 0;
         }
         w.blockT += dt;
-        if (w.blockT >= BLOCK_PATIENCE) this.giveWay(w, lat, bx, bz, nx, nz, tx, tz, p);
+        if (w.blockT >= (toward ? BLOCK_PATIENCE_TOWARD : BLOCK_PATIENCE)) this.giveWay(w, lat, bx, bz, nx, nz, tx, tz, p);
       } else {
         if (w.mode === 2) w.mode = 0;
-        // past her (or she has gone: well ahead, or 2 m off its line): drift back onto its line.
+        // she is coming up its line: ease aside early so it passes her with room (PASS_CLEAR)
+        const herLat = lat + w.off;
+        const avoiding = ahead > -0.4 && ahead < AVOID_AHEAD && Math.abs(lat) < PASS_CLEAR && this.passAside(w, herLat, bx, bz, nx, nz, tx, tz, p);
+        // past her (or she has gone: well ahead, or well off its line): drift back onto its line.
         // lat is from where it walks now; her offset from its line is lat + off
-        if (w.offTo !== 0 && (ahead < -0.8 || ahead > 3.5 || Math.abs(lat + w.off) > 2)) w.offTo = 0;
-        if (w.steps && (ahead < -0.8 || ahead > 3.5)) w.steps = 0;
+        if (!avoiding && w.offTo !== 0 && (ahead < -1.0 || ahead > AVOID_AHEAD + 0.5 || Math.abs(herLat) > PASS_CLEAR + WALK_OFF_MAX)) w.offTo = 0;
+        if (w.steps && (ahead < -1.0 || ahead > AVOID_AHEAD + 0.5)) w.steps = 0;
+        // off its line, it looks where it is going: a stoop, a post or a kerb in the lane ahead
+        // (the line itself is laid clear) and it picks another lane, or waits for room
+        let laneOk = true;
+        if (w.off !== 0 || w.offTo !== 0) {
+          const ax = bx + nx * w.off + tx * LANE_LOOK;
+          const az = bz + nz * w.off + tz * LANE_LOOK;
+          if (!this.roomAt(w, ax, az, p)) {
+            laneOk = false;
+            if (!this.passAside(w, herLat, bx, bz, nx, nz, tx, tz, p)) w.offTo = 0;
+          }
+        }
+        // no lane for long (a stoop on one side, Leah on the other): it turns back the way it came
+        w.waitT = laneOk ? 0 : w.waitT + dt;
+        if (w.waitT > WALK_WAIT_MAX) {
+          w.waitT = 0;
+          w.dir = -w.dir;
+          w.steps = 0;
+          w.offTo = 0;
+        }
         const lateral = w.off !== w.offTo;
-        const step = w.speed * dt * (lateral ? 0.55 : 1);
+        const step = laneOk ? w.speed * dt * (lateral ? 0.55 : 1) : 0;
         w.rate = (w.speed * (lateral ? 0.55 : 1)) / WALK_CLIP_SPEED;
         w.s += step * w.dir;
         w.phase = (w.phase + step / GAIT_STRIDE) % 1;
-        walking = true;
+        walking = laneOk;
         if (w.s >= w.len || w.s <= 0) {
           w.s = w.s >= w.len ? w.len : 0;
           w.mode = 1;
@@ -802,29 +896,44 @@ export default class WalkToWork extends BaseScene {
   }
 
   /**
+   * Leah ahead on its line: pick the lane that passes her at PASS_CLEAR (her other side
+   * first, then the near one), else the best one that still leaves PASS_MIN, with room for
+   * its body here and 1.5 m on and on the footway (roomAt); set it as the side-step target.
+   * False when there is none (it walks on and the block rules stop it short). No allocation.
+   */
+  private passAside(w: Walker, herLat: number, bx: number, bz: number, nx: number, nz: number, tx: number, tz: number, p: THREE.Vector3): boolean {
+    const away = herLat >= w.off ? -1 : 1;
+    // the widest berth the footway allows: PASS_CLEAR, then a little less, down to PASS_MIN
+    for (let c = 0; c < PASS_LADDER.length; c++) {
+      const clear = PASS_LADDER[c];
+      for (let k = 0; k < 2; k++) {
+        const sgn = k === 0 ? away : -away;
+        const to = herLat + sgn * clear;
+        if (to > WALK_OFF_MAX || to < -WALK_OFF_MAX) continue;
+        if (Math.abs(to - w.offTo) < 0.05) return true; // already heading there
+        const x = bx + nx * to;
+        const z = bz + nz * to;
+        if (this.roomAt(w, x, z, p) && this.roomAt(w, x + tx * 1.5, z + tz * 1.5, p)) {
+          w.offTo = to;
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
    * It has stood for her long enough: a step aside, away from her side if there is room
    * along that lane (here and 1.2 m on), else the other side; with no room either way, or
    * after two steps this meeting, it turns back the way it came.
    */
   private giveWay(w: Walker, lat: number, bx: number, bz: number, nx: number, nz: number, tx: number, tz: number, p: THREE.Vector3): void {
     w.blockT = 0;
-    if (w.steps < 2) {
-      const first = lat > 0 ? -1 : 1;
-      for (let k = 0; k < 2; k++) {
-        const sgn = k === 0 ? first : -first;
-        let to = w.off + sgn * WALK_STEP;
-        if (to > WALK_OFF_MAX) to = WALK_OFF_MAX;
-        if (to < -WALK_OFF_MAX) to = -WALK_OFF_MAX;
-        if (Math.abs(to - w.off) < 0.3) continue;
-        const x = bx + nx * to;
-        const z = bz + nz * to;
-        if (this.roomAt(w, x, z, p) && this.roomAt(w, x + tx * 1.2, z + tz * 1.2, p)) {
-          w.offTo = to;
-          w.steps++;
-          w.mode = 0;
-          return;
-        }
-      }
+    // a lane that passes her with room (passAside: PASS_CLEAR, else PASS_MIN)
+    if (w.steps < 2 && this.passAside(w, lat + w.off, bx, bz, nx, nz, tx, tz, p)) {
+      w.steps++;
+      w.mode = 0;
+      return;
     }
     // no way past: it turns back
     w.dir = -w.dir;

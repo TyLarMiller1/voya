@@ -2386,7 +2386,8 @@ async function stayBrightScare(browser) {
     });
     return +max.toFixed(3);
   });
-  check('1.1 the chain\'s brass carries a glint in its bake', brass > 0.5, `max baked red ${brass}`);
+  // toned in round 4 (ART r4 #8: at 0.8 it read emissive): a glint, never the brightest thing in the room
+  check('1.1 the chain\'s brass carries a glint in its bake', brass > 0.12, `max baked red ${brass}`);
   await page.evaluate(() => { const g = window.__game; g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === '1_1_tv').actions); });
   const cut = await until(page, () => window.__game.scenes.current.set.osdMute.visible);
   await frames(page, 30);
@@ -3379,7 +3380,7 @@ async function walkToWorkEdges(browser) {
   check('1_1b footways: at least 1.5 m clear everywhere on the route (stoops, the bus shelter, the scaffold, the furniture)', Object.values(ways).every((v) => v.w >= 1.5), JSON.stringify(ways));
   // the Okoye sign line: reached from the north footway too (the trigger used to cover the south footway only)
   await page.evaluate(() => { const g = window.__game; g.dialogue.stop(); g.scenes.current.played.delete('okoye'); });
-  await look(page, 27.0, 0.15, -52.2, -90, 0); // walking east along the north footway, under the scaffold, toward the shop
+  await look(page, 25.6, 0.15, -52.2, -90, 0); // walking east along the north footway, under the scaffold, toward the shop (the sign ahead, in frame, > 4 m off)
   await walkUntil(page, 'KeyW', 2.2);
   const okoye = await until(page, () => window.__game.dialogue.currentOn('main') === '1_1b_okoye' || window.__game.scenes.current.played?.has('okoye'));
   // the door: its latch, never the bell (1.2 rings it once as the door shuts behind her)
@@ -3531,6 +3532,155 @@ async function engineRound2(browser) {
     check('the seizure notice dissolves straight into the key art: no backdrop fade left once it has gone', after.fade === 0 && after.state === 'menu', JSON.stringify(after));
     await page.close();
   }
+}
+
+/**
+ * 1.1 fix round 4 (ART r4 #4 #7 #8, FEEL r4 #7): no light leaks round the window (the
+ * window's light sits far outside, so the reveals, the frame and the slat ends only catch a
+ * graze: no near-white pixel in the 320x240 pass over the window wall; the dust shows only in
+ * the shaft); the brass is toned (its glint at most ~2.5x the leaf's own light, never the
+ * brightest thing in the room); "[The TV falls silent]" is down before "Good morning, Leah."
+ * starts; the leave cutscene frames the door's edge opening on the landing (hand on the
+ * knob, then a step back as the leaf swings in), the leaf never sweeping into the lens.
+ */
+async function stayBrightR4(browser) {
+  const page = await newPage(browser, '1_1-r4');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.cutscenes.playing === '1_1_wake');
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  await page.evaluate(() => window.__game.dialogue.stop('main'));
+  // the window wall, from the couch end and from close by the sill
+  const leaks = [];
+  for (const [x, z, yaw, pitch] of [[-0.3, 0.4, 0, 0], [-0.6, -1.6, 0, 8], [0.6, -1.2, 30, 4]]) {
+    await look(page, x, 0, z, yaw, pitch);
+    await frames(page, 4);
+    leaks.push(await page.evaluate(() => {
+      const R = window.__game.renderer;
+      const buf = new Uint8Array(320 * 240 * 4);
+      R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+      let n = 0;
+      for (let i = 0; i < buf.length; i += 4) if (buf[i] > 225 && buf[i + 1] > 225 && buf[i + 2] > 225) n++;
+      return n;
+    }));
+  }
+  await shot(page, '1_1-window-r4.png');
+  check('1.1 window: no near-white pixel round the opening, blind or frame (no light leak, no white specks)', leaks.every((n) => n <= 2), JSON.stringify(leaks));
+  const brass = await page.evaluate(() => {
+    const s = window.__game.scenes.current.set;
+    const maxRed = (o) => { let m = 0; o.traverse((c) => { const a = c.isMesh && c.geometry.getAttribute('ps1Baked'); if (a) for (let i = 0; i < a.count; i++) m = Math.max(m, a.getX(i)); }); return m; };
+    return { chain: +maxRed(s.chain).toFixed(3), door: +maxRed(s.door).toFixed(3) };
+  });
+  check('1.1 brass: a glint in the bake, toned (the chain under 0.4 baked red, about the door\'s own lit level, not emissive)', brass.chain > 0.12 && brass.chain < 0.4, JSON.stringify(brass));
+  // the quiet scare: the cut's caption is down before the dead set speaks
+  await page.evaluate(() => { const g = window.__game; g.flags.set('1_1_broadcast_over', true); g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === '1_1_tv').actions); });
+  const capUp = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /falls silent/i.test(e.textContent)));
+  const lineAt = await until(page, () => window.__game.dialogue.currentLine === '1_1_030_halcyon' || window.__game.flags.get('1_1_tv_spoke') === true, null, WAIT);
+  const overlap = await page.evaluate(() => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /falls silent/i.test(e.textContent)));
+  check('1.1 "[The TV falls silent]" is gone before "Good morning, Leah." starts (never on screen together)', capUp && lineAt && !overlap, JSON.stringify({ capUp, lineAt, overlap }));
+  await until(page, () => window.__game.flags.get('1_1_tv_spoke') === true);
+  // the leave: the door's latch edge in frame, then the step back; the leaf never comes within 0.6 m of the lens
+  await page.evaluate(() => { const g = window.__game; g.dialogue.stop(); g.player.teleport([1.45, 0, 1.6], Math.PI); void g.cutscenes.play('1_1_leave'); });
+  const frameAt = async (t) => {
+    await until(page, (t) => window.__game.cutscenes.time >= t || !window.__game.cutscenes.isPlaying, t);
+    return page.evaluate(() => {
+      const g = window.__game;
+      const s = g.scenes.current.set;
+      const cam = g.cutscenes.camera;
+      const V = cam.position.constructor;
+      const knob = new V(1.32, 1.0, 2.33).project(cam);
+      const gap = new V(1.2, 1.3, 2.6).project(cam);
+      // the leaf's free (latch) edge, mid height
+      s.door.updateMatrixWorld(true);
+      const edge = new V(-0.86, 1.0, 0).applyMatrix4(s.door.matrixWorld);
+      return { t: +g.cutscenes.time.toFixed(2), knob: [+knob.x.toFixed(2), +knob.y.toFixed(2)], gap: [+gap.x.toFixed(2), +gap.y.toFixed(2)], leaf: +Math.hypot(edge.x - cam.position.x, edge.z - cam.position.z).toFixed(2) };
+    });
+  };
+  const atKnob = await frameAt(6.0);
+  const opening = await frameAt(6.9);
+  await shot(page, '1_1-leave-r4.png');
+  const late = await frameAt(7.5);
+  const ok = Math.abs(atKnob.knob[0]) < 0.6 && atKnob.knob[1] < -0.1 && atKnob.knob[1] > -0.9 && Math.abs(opening.gap[0]) < 0.7 && Math.abs(opening.gap[1]) < 0.7 && [atKnob, opening, late].every((f) => f.leaf > 0.6);
+  check('1.1 leave cutscene: hand on the knob in the lower frame, then the latch edge opening on the landing in frame, the leaf clear of the lens', ok, JSON.stringify({ atKnob, opening, late }));
+  check('no console errors (1.1 r4)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.1b fix round 4: the "fixed that R" line waits for the sign in frame from across the
+ * street (never at the door under it); the eater's static is captioned as soon as it is
+ * heard ("[Faint static, across the street]", threat priority, once, re-armed with distance);
+ * walkers pass Leah, standing or walking at them, with a metre of air (centres >= PASS_MIN
+ * 1.1 m) and never step off the kerb; a shot of the render facades (no grid of stains).
+ */
+async function walkToWorkR4(browser) {
+  const page = await newPage(browser, 'walk-to-work-r4');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1b');
+  await inPlay(page);
+  await frames(page, 6);
+  // the sign: at the door (sign overhead, out of frame), nothing; across the street with it in frame, the line
+  await page.evaluate(() => { const g = window.__game; g.dialogue.stop(); g.scenes.current.played.delete('okoye'); });
+  await look(page, 32.85, 0.15, -52.4, 0, 0);
+  await frames(page, 30);
+  const atDoor = await page.evaluate(() => window.__game.dialogue.currentOn('main') === '1_1b_okoye' || window.__game.scenes.current.played.has('okoye'));
+  await aim(page, [31.0, 0.15, -44.5], [31.0, 3.3, -53.7]);
+  const across = await until(page, () => window.__game.dialogue.currentOn('main') === '1_1b_okoye' || window.__game.scenes.current.played.has('okoye'));
+  check('1_1b "fixed that R": not at the door with the sign out of frame; from across the street with the sign in view, the line', !atDoor && across, JSON.stringify({ atDoor, across }));
+  await page.evaluate(() => window.__game.dialogue.stop());
+  // the far caption: the figure shown, Leah on the south footway ~9 m off, the static's caption is up (threat), once
+  await look(page, 22.0, 0.15, -15.0, 0, 0); // far off first (out of 1_1b_crossed): re-armed
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.crossed = false; s.figGone = false; s.figArmed = true; s.figShown = true; s.figSeen = true; window.__game.hud.clearSubtitles(); });
+  await frames(page, 6);
+  await look(page, 19.0, 0.15, -42.6, 0, 0);
+  const far = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /Faint static/.test(e.textContent)));
+  const farInfo = await page.evaluate(() => ({ d: +window.__game.scenes.current.threat.distance.toFixed(2), threat: !!document.querySelector('#subtitles .sfx.threat') }));
+  check('1_1b the eater\'s static is captioned where it is first heard (~9 m: "[Faint static, across the street]", threat priority)', far && farInfo.d > 8 && farInfo.threat, JSON.stringify({ far, ...farInfo }));
+  // walkers: Leah standing on, or walking up, a walker's line; it passes her with room or turns back
+  const meets = await page.evaluate(async () => {
+    const g = window.__game, s = g.scenes.current;
+    s.figShown = false;
+    const fr = () => new Promise((r) => requestAnimationFrame(r));
+    const out = [];
+    const cases = [];
+    for (let wi = 0; wi < s.walkers.length; wi++) {
+      const w = s.walkers[wi];
+      for (const k0f of [0.35, 0.65]) for (const lat of [0, 0.5, -0.5]) for (const walk of [0, 1]) cases.push([wi, k0f, lat, walk]);
+    }
+    for (const [wi, k0f, latO, walk] of cases) {
+      const w = s.walkers[wi];
+      const k0 = w.len * k0f;
+      let i = 1; while (i < w.px.length - 1 && w.cum[i] < k0) i++;
+      const seg = w.cum[i] - w.cum[i - 1] || 1, f = (k0 - w.cum[i - 1]) / seg;
+      const tx = (w.px[i] - w.px[i - 1]) / seg, tz = (w.pz[i] - w.pz[i - 1]) / seg;
+      let px = w.px[i - 1] + (w.px[i] - w.px[i - 1]) * f - tz * latO, pz = w.pz[i - 1] + (w.pz[i] - w.pz[i - 1]) * f + tx * latO;
+      const gr = s.collision.groundAt(px, pz, 0.5, 1);
+      if (!gr) continue;
+      w.s = Math.max(0, k0 - 7); w.dir = 1; w.mode = 0; w.steps = 0; w.blockT = 0; w.off = w.offTo = 0;
+      const t0 = s.t;
+      let minD = 99, res = 'stuck', last = s.t, kerb = false, y0 = w.y;
+      while (s.t - t0 < 16) {
+        await fr();
+        const dt = s.t - last; last = s.t;
+        if (walk) { px -= tx * 1.3 * dt; pz -= tz * 1.3 * dt; } // walking up its line toward it
+        g.player.teleport([px, gr.y, pz], g.player.yaw);
+        minD = Math.min(minD, Math.hypot(w.x - px, w.z - pz));
+        if (Math.abs(w.y - y0) > 0.08) kerb = true;
+        if (w.dir !== 1) { res = 'turned'; break; }
+        const along = (w.x - px) * tx + (w.z - pz) * tz;
+        if (along > 1.5) { res = 'passed'; break; }
+      }
+      out.push({ wi, k0: +k0.toFixed(1), lat: latO, walk, res, minD: +minD.toFixed(2), kerb });
+    }
+    return out;
+  });
+  const worst = meets.reduce((a, m) => (m.minD < a.minD ? m : a), { minD: 99 });
+  check('1_1b walkers keep a metre of air: standing or walking at one, it passes (centres >= 1.05 m) or turns back, never stuck, never off the kerb', meets.length >= 18 && meets.every((m) => m.res !== 'stuck' && m.minD >= 1.05 && !m.kerb), JSON.stringify({ n: meets.length, worst, bad: meets.filter((m) => m.res === 'stuck' || m.minD < 1.05 || m.kerb) }));
+  await look(page, 22.0, 0.15, -44.0, 0, 6);
+  await frames(page, 4);
+  await shot(page, 'walk-to-work-render-r4.png');
+  check('no console errors (walk to work r4)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
 }
 
 /**
@@ -4132,7 +4282,7 @@ async function feelUiRound3(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { feelUiRound3, engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3 };
+    const CHECKS = { feelUiRound3, engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -4164,12 +4314,14 @@ async function feelUiRound3(browser) {
       await engineFixes(browser);
       await stayBright(browser);
       await stayBrightScare(browser);
+      await stayBrightR4(browser);
       await prologueFixes(browser);
       await prologueRound2(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await walkToWorkFixes(browser);
       await walkToWorkEdges(browser);
+      await walkToWorkR4(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
       await sceneFeelR3(browser);

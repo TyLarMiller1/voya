@@ -11730,9 +11730,78 @@
     "Payload": ""
   },
   {
+    "Name": "1_1_leave_to_door",
+    "Cutscene": "1_1_leave",
+    "Time": 5,
+    "Do": "camera",
+    "Mode": "third",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0.9,
+    "Ease": "inOut",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": true,
+    "To": {
+      "Location": {
+        "X": -186,
+        "Y": 92,
+        "Z": 150
+      },
+      "Rotation": {
+        "Pitch": -24.4929,
+        "Yaw": 142.0013,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -250,
+        "Y": 142,
+        "Z": 113
+      },
+      "FovH": 70.6692,
+      "FovV": 56
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": ""
+  },
+  {
     "Name": "1_1_leave_arms_door",
     "Cutscene": "1_1_leave",
-    "Time": 5.18,
+    "Time": 5.3,
     "Do": "emit",
     "Mode": "",
     "Id": "",
@@ -11796,81 +11865,12 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"take\":\"A_LeahArms_TurnLock\",\"Location\":{\"X\":-236,\"Y\":150,\"Z\":125},\"fade\":0.3}"
+    "Payload": "{\"take\":\"A_LeahArms_TurnLock\",\"Location\":{\"X\":-233,\"Y\":132,\"Z\":100},\"fade\":0.3}"
   },
   {
-    "Name": "1_1_leave_to_door",
+    "Name": "1_1_leave_door_open",
     "Cutscene": "1_1_leave",
-    "Time": 5.2,
-    "Do": "camera",
-    "Mode": "third",
-    "Id": "",
-    "Asset": "",
-    "Action": "",
-    "Param": "",
-    "Key": "",
-    "Event": "",
-    "Text": "",
-    "Image": "",
-    "Color": "",
-    "Value": 0,
-    "Duration": 1,
-    "Ease": "inOut",
-    "HasFrom": false,
-    "From": {
-      "Location": {
-        "X": 0,
-        "Y": 0,
-        "Z": 0
-      },
-      "Rotation": {
-        "Pitch": 0,
-        "Yaw": 0,
-        "Roll": 0
-      },
-      "LookAt": {
-        "X": 0,
-        "Y": 0,
-        "Z": 0
-      },
-      "FovH": 0,
-      "FovV": 0
-    },
-    "HasTo": true,
-    "To": {
-      "Location": {
-        "X": -175,
-        "Y": 160,
-        "Z": 158
-      },
-      "Rotation": {
-        "Pitch": -15.141,
-        "Yaw": 180,
-        "Roll": 0
-      },
-      "LookAt": {
-        "X": -260,
-        "Y": 160,
-        "Z": 135
-      },
-      "FovH": 72.9346,
-      "FovV": 58
-    },
-    "Location": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Pose": "",
-    "Spawn": "",
-    "FadeOut": -1,
-    "FadeIn": -1,
-    "Payload": ""
-  },
-  {
-    "Name": "1_1_leave_0580_emit",
-    "Cutscene": "1_1_leave",
-    "Time": 5.8,
+    "Time": 6.1,
     "Do": "emit",
     "Mode": "",
     "Id": "",
@@ -11937,9 +11937,9 @@
     "Payload": ""
   },
   {
-    "Name": "1_1_leave_0580_sound",
+    "Name": "1_1_leave_door_sound",
     "Cutscene": "1_1_leave",
-    "Time": 5.8,
+    "Time": 6.1,
     "Do": "sound",
     "Mode": "",
     "Id": "",
@@ -12006,9 +12006,147 @@
     "Payload": ""
   },
   {
-    "Name": "1_1_leave_0640_fade",
+    "Name": "1_1_leave_step_back",
     "Cutscene": "1_1_leave",
-    "Time": 6.4,
+    "Time": 6.25,
+    "Do": "camera",
+    "Mode": "third",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 1.55,
+    "Ease": "inOut",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": true,
+    "To": {
+      "Location": {
+        "X": -138,
+        "Y": 82,
+        "Z": 154
+      },
+      "Rotation": {
+        "Pitch": -8.0019,
+        "Yaw": 158.4287,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -310,
+        "Y": 150,
+        "Z": 128
+      },
+      "FovH": 72.9346,
+      "FovV": 58
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": ""
+  },
+  {
+    "Name": "1_1_leave_step_creak",
+    "Cutscene": "1_1_leave",
+    "Time": 6.3,
+    "Do": "sound",
+    "Mode": "",
+    "Id": "",
+    "Asset": "sfx.apt.floor.creak",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0.35,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": ""
+  },
+  {
+    "Name": "1_1_leave_out",
+    "Cutscene": "1_1_leave",
+    "Time": 6.7,
     "Do": "fade",
     "Mode": "",
     "Id": "",
@@ -12021,7 +12159,7 @@
     "Image": "",
     "Color": "#000000",
     "Value": 1,
-    "Duration": 1.2,
+    "Duration": 1.1,
     "Ease": "",
     "HasFrom": false,
     "From": {

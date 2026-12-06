@@ -103,11 +103,15 @@ const GLINT: Record<ApartmentLight, { p: V3; col: V3 }> = {
 
 /**
  * The door's brass (deadbolt, knob, chain and track, the thumb turns): the room's light plus
- * a glint, a tight highlight on every face turned toward the brightest thing in the room
- * (the window by day, the TV by night) and a warm lift from the landing's light under the
- * door, so the three locks read as polished metal at 320 x 240. Unreal: a metallic material
- * (M_AptBrass) under the level's lights does this for real.
+ * a glint, a highlight on the faces turned toward the brightest thing in the room (the window
+ * by day, the TV by night) and a little warm lift from the landing's light under the door, so
+ * the three locks read as worn metal at 320 x 240. The glint is held to about two to three
+ * times the leaf's own light (BRASS_GLINT, a steep lobe: only faces squarely toward the source
+ * catch it): brass reflects the room, it never outshines it (ART r4: at 0.8 the plates read
+ * as flat emissive yellow, the brightest thing in the room). Unreal: a metallic material
+ * (M_AptBrass, roughness ~0.45) under the level's lights does this for real.
  */
+const BRASS_GLINT = 0.2;
 export function brassLight(mode: ApartmentLight, emitters: readonly BakeEmitterDef[], x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
   apartmentLight(mode, emitters, x, y, z, nx, ny, nz, out);
   const g = GLINT[mode];
@@ -116,12 +120,13 @@ export function brassLight(mode: ApartmentLight, emitters: readonly BakeEmitterD
   const dz = g.p[2] - z;
   const inv = 1 / Math.max(1e-3, Math.sqrt(dx * dx + dy * dy + dz * dz));
   const lam = Math.max(0, (dx * nx + dy * ny + dz * nz) * inv);
-  const w = lam * lam * lam;
+  const l2 = lam * lam;
+  const w = l2 * l2 * lam;
   // faces that look down at the boards the landing's light paints
-  const up = Math.max(0, -ny) * 0.5 + 0.18;
-  out.x = out.x * 1.25 + g.col[0] * w * 0.8 + 0.18 * up;
-  out.y = out.y * 1.25 + g.col[1] * w * 0.8 + 0.12 * up;
-  out.z = out.z * 1.25 + g.col[2] * w * 0.8 + 0.05 * up;
+  const up = Math.max(0, -ny) * 0.5 + 0.1;
+  out.x = out.x * 1.15 + g.col[0] * w * BRASS_GLINT + 0.05 * up;
+  out.y = out.y * 1.15 + g.col[1] * w * BRASS_GLINT + 0.035 * up;
+  out.z = out.z * 1.15 + g.col[2] * w * BRASS_GLINT + 0.015 * up;
   return out;
 }
 
@@ -137,6 +142,12 @@ export const TV_CARDS = { ident: [0, 0], count: [128, 0], unity: [0, 96], anchor
 export type TvCard = keyof typeof TV_CARDS;
 
 const DUST = 44;
+
+/** 1 inside `inner`, easing to 0 at `outer` (smoothstep, no allocation). */
+function shaft(d: number, inner: number, outer: number): number {
+  const k = clamp01((outer - d) / (outer - inner));
+  return k * k * (3 - 2 * k);
+}
 
 /**
  * The built set: the moving pieces and the materials a scene drives. Everything here is
@@ -392,7 +403,7 @@ export class ApartmentSet {
     pool('lamp');
   }
 
-  /** Dust turning in the window light: tiny crossed quads, moved in place each frame. */
+  /** Dust turning in the window light: tiny crossed quads, moved in place each frame, seen only inside the shaft. */
   private buildDust(): void {
     const pos = new Float32Array(DUST * 8 * 3);
     const idx: number[] = [];
@@ -409,7 +420,8 @@ export class ApartmentSet {
     g.setIndex(idx);
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(-0.3, 1.4, -1.4), 2.5);
     this.ownGeos.push(g);
-    const m = this.mat(createPS1Material({ color: '#000000', emissive: '#d8dcd2', transparent: true, opacity: this.mode === 'morning' ? 0.3 : 0.1, noSnap: true, side: THREE.DoubleSide }));
+    // faint: a mote is a pixel or two at 320 x 240, a grey glint in the shaft, never a white speck
+    const m = this.mat(createPS1Material({ color: '#000000', emissive: '#a8aca4', transparent: true, opacity: this.mode === 'morning' ? 0.16 : 0.06, noSnap: true, side: THREE.DoubleSide }));
     m.blending = THREE.AdditiveBlending;
     m.depthWrite = false;
     this.dust = new THREE.Mesh(g, m);
@@ -427,12 +439,18 @@ export class ApartmentSet {
       const a = this.dustSeed[i * 4];
       const b = this.dustSeed[i * 4 + 1];
       const c = this.dustSeed[i * 4 + 2];
-      const s = this.dustSeed[i * 4 + 3];
+      const sz = this.dustSeed[i * 4 + 3];
       // a slow fall and a lazy circling in the shaft (x -1.15..0.55, y 0.5..2.2, z -2.25..-0.7)
       const fall = (c + t * (0.006 + 0.01 * a)) % 1;
       const x = -1.15 + a * 1.7 + Math.sin(t * (0.11 + 0.1 * b) + c * 6.28) * 0.09;
       const y = 2.2 - fall * 1.7 + Math.sin(t * 0.3 + a * 9) * 0.04;
       const z = -2.25 + b * (1.0 + 0.6 * (1 - fall)) + Math.cos(t * (0.09 + 0.08 * a) + b * 6.28) * 0.09;
+      // only motes inside the shaft catch the light: the slab of sky falls from the opening
+      // (x -1..0.4, z -2.4 at sill height) to its patch on the boards (z -1.55 at the floor);
+      // a mote that drifts out of it shrinks away, so none reads as a speck on the dark wall
+      const zc = -2.3 + (1.5 - y) * 0.5;
+      const lit = shaft(Math.abs(x + 0.3), 0.55, 0.75) * shaft(Math.abs(z - zc), 0.35, 0.6) * shaft(Math.abs(y - 1.2), 0.75, 1.0);
+      const s = sz * lit;
       const o = i * 24;
       // quad 1 (in x-y) and quad 2 (in z-y)
       p[o] = x - s; p[o + 1] = y + s; p[o + 2] = z;

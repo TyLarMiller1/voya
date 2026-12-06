@@ -678,6 +678,7 @@
     "ui.objective": { "type": "audio", "bus": "voice", "src": null, "placeholder": { "kind": "synth", "synth": "uiObjective" } },
     "sfx.door.locked": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.05, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "doorRattle" } },
     "sfx.static.suit.near": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
+    "sfx.static.suit.far": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
     "model.city.tenement_a": { "type": "model", "src": "models/city/SM_Tenement_A.glb", "placeholder": { "shape": "box", "size": [8, 13, 9], "color": "#5e3a2e" } },
     "model.city.tenement_b": { "type": "model", "src": "models/city/SM_Tenement_B.glb", "placeholder": { "shape": "box", "size": [6, 12, 9], "color": "#5e3a2e" } },
     "model.city.shopfront_pawn": { "type": "model", "src": "models/city/SM_Shopfront_Pawn.glb", "placeholder": { "shape": "box", "size": [8, 10.8, 9], "color": "#4a3a30" } },

@@ -11,6 +11,7 @@ sfx.breath.hard,[Leah breathes hard],2.5,info,False
 sfx.phone.ring,[Phone ringing],2,info,False
 sfx.cutscene.drone,[A low drone swells],3,info,False
 sfx.static.suit.near,[Static roars],2.5,threat,False
+sfx.static.suit.far,"[Faint static, across the street]",3,threat,False
 sfx.phone.ringback,[Ringing on the line],2.5,info,False
 sfx.door.locked,[The door rattles. Locked.],2.5,info,False
 sfx.p1.stairwell,[Something on the stairwell. Slow and wet.],4,threat,False
@@ -46,7 +47,7 @@ sfx.apt.lock.chain,[The chain rattles in its track],1.6,info,False
 sfx.apt.lock.unlock,[Locks turn back],1.6,info,False
 sfx.apt.door.open,[The door creaks open],2,info,False
 sfx.apt.suit.take,[Suit straps buckle],1.8,info,False
-sfx.apt.tv.blip,[The TV falls silent],2,info,False
+sfx.apt.tv.blip,[The TV falls silent],1.4,info,False
 amb.shop.radio,[A radio murmurs a Halcyon broadcast],3,ambience,False
 sfx.shop.bell,[The shop bell jangles],2,info,False
 sfx.shop.counter_bell,[Ding],1.5,info,False

@@ -292,19 +292,29 @@
         { "t": 3.28, "name": "arms_photo", "do": "emit", "event": "arms.play", "payload": { "take": "A_LeahArms_TouchFrame", "pos": [0.6, 1.47, 2.39], "fade": 0.3 } },
         { "t": 4.0, "do": "emit", "event": "1_1.touch_photo" },
         { "t": 4.0, "do": "sound", "asset": "sfx.apt.photo.touch" },
-        { "t": 5.18, "name": "arms_door", "do": "emit", "event": "arms.play", "payload": { "take": "A_LeahArms_TurnLock", "pos": [1.5, 1.25, 2.36], "fade": 0.3 } },
         {
-          "t": 5.2,
+          "t": 5.0,
           "name": "to_door",
           "do": "camera",
           "mode": "third",
-          "to": { "pos": [1.6, 1.58, 1.75], "lookAt": [1.6, 1.35, 2.6], "fov": 58 },
-          "duration": 1.0,
+          "to": { "pos": [0.92, 1.5, 1.86], "lookAt": [1.42, 1.13, 2.5], "fov": 56 },
+          "duration": 0.9,
           "ease": "inOut"
         },
-        { "t": 5.8, "do": "emit", "event": "1_1.door_open" },
-        { "t": 5.8, "do": "sound", "asset": "sfx.apt.door.open" },
-        { "t": 6.4, "do": "fade", "color": "#000000", "duration": 1.2, "to": 1 }
+        { "t": 5.3, "name": "arms_door", "do": "emit", "event": "arms.play", "payload": { "take": "A_LeahArms_TurnLock", "pos": [1.32, 1.0, 2.33], "fade": 0.3 } },
+        { "t": 6.1, "name": "door_open", "do": "emit", "event": "1_1.door_open" },
+        { "t": 6.1, "name": "door_sound", "do": "sound", "asset": "sfx.apt.door.open" },
+        {
+          "t": 6.25,
+          "name": "step_back",
+          "do": "camera",
+          "mode": "third",
+          "to": { "pos": [0.82, 1.54, 1.38], "lookAt": [1.5, 1.28, 3.1], "fov": 58 },
+          "duration": 1.55,
+          "ease": "inOut"
+        },
+        { "t": 6.3, "name": "step_creak", "do": "sound", "asset": "sfx.apt.floor.creak", "volume": 0.35 },
+        { "t": 6.7, "name": "out", "do": "fade", "color": "#000000", "duration": 1.1, "to": 1 }
       ]
     },
     "1_2_dusk": {
