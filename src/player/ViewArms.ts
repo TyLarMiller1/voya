@@ -57,7 +57,7 @@ export type ArmsRig = 'leah' | 'young';
  * A scene's carry for the rig (show's `carry`): the whole rig (hands and what they hold) moved
  * off its authored view point, camera space (m: +x right, +y up, -z ahead), and turned (radians:
  * `pitch` + tips the top toward the eye, `yaw` + turns it left). P.1 carries the set low and a
- * little right, a bottom-of-frame presence (ART r6 #8). Unreal: an additive offset on the arms
+ * little right, a bottom-of-frame presence. Unreal: an additive offset on the arms
  * component's relative transform.
  */
 export interface ArmsCarry {
@@ -913,7 +913,7 @@ export class ViewArms {
       sn.getWorldPosition(this.sun.position);
       sn.target.getWorldPosition(this.sun.target.position);
     } else this.sun.intensity = 0;
-    // the OVERLAY_POINTS point lights that light the hands most (ART r6 #3: picking the nearest
+    // the OVERLAY_POINTS point lights that light the hands most (picking the nearest
     // mirrored a lamp whose range stops short of her and left out the one lighting the door
     // in front of her), scored at the hands' point by three's own falloff and cone
     handPoint(cam, _v);
@@ -985,7 +985,7 @@ export class ViewArms {
   }
 
   /**
-   * Light the hands with the light the world around them was baked with (ART r6 #3: the
+   * Light the hands with the light the world around them was baked with (the
    * rooms are lit mostly by baked fake light, prelight in the props' vertices, and only a few
    * real lights; the overlay had the real lights alone, so the arms came out as black
    * silhouettes against a lit door). The scene's bakedLightAt is read at the hands (PROBE_AHEAD
@@ -1052,7 +1052,7 @@ export class ViewArms {
   }
 
   /**
-   * The hands' fill (ART r6 #3): a soft key from over her left shoulder in the eye's frame
+   * The hands' fill: a soft key from over her left shoulder in the eye's frame
    * (FILL_DIR), so the hands have form (a lit back of the hand, a darker palm) wherever she
    * reaches. Its irradiance is FILL_K of the light already at the hands (the baked probe's
    * mean plus the mirrored real lights), with a FILL_MIN floor, so it never glows in a dark

@@ -199,22 +199,22 @@ const vary = (r: () => number, v: number, spread: number): number => v * (1 + (r
  *    loudest 400 ms -9.5 dBFS RMS, peaks <= -4 dBFS in the buffer, so the design (not the
  *    output's safety clipper) sets its peaks (-5 dBFS at the output, under SAFETY_KNEE_DB);
  *    at the output momentary max ~-5.5 LUFS, 6 LU and more over anything in play
- *    (W-AUDIO4: threats duck under it, AudioSystem SCARE_DUCK_DB; a small room send, SCARE_SEND).
+ *    (threats duck under it, AudioSystem SCARE_DUCK_DB; a small room send, SCARE_SEND).
  *  - phoneRing: 300 ms RMS of a ring burst -25 dBFS in the buffer; momentary max ~-16 LUFS
  *    in play after the make-up: about a walking step's loudness, under a run.
  *  - suitStatic (sfx.static.suit): -16.5 dBFS RMS, crest ~7 dB, its own crackling 60 Hz-rasp sound.
  *  - murmur (sfx.voice.murmur): loudest 0.5 s -24 dBFS; the stand-in voice under an unvoiced
  *    line (DialogueSystem MURMUR_VOLUME lifts it to the dialogue anchor).
- *  - ringBack (sfx.phone.ringback): 400 + 450 Hz, 300 ms RMS -38 dBFS (W-AUDIO4: -49 was
+ *  - ringBack (sfx.phone.ringback): 400 + 450 Hz, 300 ms RMS -38 dBFS (-49 was
  *    inaudible); through the earpiece chain ~-24..-25 LUFS momentary, ~5 LU over the room.
  *  - cineDrone (sfx.cutscene.drone): -32 dBFS RMS over the second after its 0.8 s swell
- *    (W-AUDIO4: -23; with the static trimmed under the score the cutscene sits at -20 LUFS);
+ *    (was -23; with the static trimmed under the score the cutscene sits at -20 LUFS);
  *    110/165/220 Hz partials and a 300 Hz-1.5 kHz air band so it carries on laptop speakers.
  *  - fabric (sfx.brush.fabric): peaks -20 dBFS, brushing a soft prop.
  *  - phoneClick: peaks -16 dBFS (a handset lifted near her: softer than a step).
  *  - lineHiss (amb.phone.line): -31 dBFS RMS in the buffer; DialogueSystem plays it at
  *    volume 0.07 through the phone chain (~+10 dB): ~-44 dBFS, a floor under the caller.
- *  - UI (W-AUDIO4): uiMove / uiTick / uiSelect / uiBack (menus, AudioSystem.ui on its own
+ *  - UI: uiMove / uiTick / uiSelect / uiBack (menus, AudioSystem.ui on its own
  *    context so they sound over a paused game), uiInteract and uiObjective (in play, voice
  *    bus: never ducked), doorRattle (a locked door, a step's loudness): peaks below.
  */
@@ -230,9 +230,9 @@ export const SYNTH_LEVELS = {
   /** amb.phone.line is played at volume 0.07 through the phone chain (~+10 dB): ~-44 dBFS in play. */
   clickPeak: 10 ** (-16 / 20),
   hissRms: 10 ** (-31 / 20),
-  /** amb.cine.bed (music bus, a loop under a shot): -33 dBFS RMS in the buffer (W-AUDIO4: -27), under the drone. */
+  /** amb.cine.bed (music bus, a loop under a shot): -33 dBFS RMS in the buffer (was -27), under the drone. */
   cineBedRms: 10 ** (-33 / 20),
-  /** sfx.cine.tone: its loudest 300 ms -26 dBFS RMS (W-AUDIO4: -18.5), peaks under -9 dBFS: a swell under a cut, never a hit. */
+  /** sfx.cine.tone: its loudest 300 ms -26 dBFS RMS (was -18.5), peaks under -9 dBFS: a swell under a cut, never a hit. */
   cineToneRms300: 10 ** (-26 / 20),
   uiMovePeak: 10 ** (-16 / 20),
   uiTickPeak: 10 ** (-20 / 20),
@@ -364,8 +364,8 @@ export function synthNamed(name: AudioSynthName | string, sr: number): Float32Ar
  * driven into a soft clip so the hit is dense, and an impact layer under it
  * (a 120 -> 40 Hz kick and a low thud): full for SCARE_HOLD s, then it breaks up
  * and falls ~12 dB over the next 0.5 s, tearing away over the rest of its 2 s.
- * The shock is the contrast (FEEL r3 #1: the old 1 s wall of 1-3 kHz read 33 LU
- * over the room). W-AUDIO4 (FEEL r4 #4): the body holds 0.45 s (was 0.12), so it
+ * The shock is the contrast (the old 1 s wall of 1-3 kHz read 33 LU
+ * over the room). The body holds 0.45 s (was 0.12), so it
  * wins on short-term loudness too, not only on a 400 ms transient, and it is
  * levelled by its loudest 400 ms with its peaks capped in the buffer
  * (SYNTH_LEVELS.scarePeak): the output's safety clipper no longer does the work.
@@ -423,7 +423,7 @@ function synthScare(sr: number, seed: number): Float32Array<ArrayBuffer> {
   for (let i = 0; i < len; i++) m = Math.max(m, Math.abs(out[i]));
   const drive = 2.5 / Math.max(1e-6, m);
   for (let i = 0; i < len; i++) out[i] = Math.tanh(out[i] * drive);
-  // FEEL r3 #1: the impact under the hit, added after the clip so it keeps its weight: a
+  // The impact under the hit, added after the clip so it keeps its weight: a
   // kick that drops 120 -> 40 Hz (2 ms in, ~0.28 s out) and a short low thud of noise
   // under 150 Hz, so the 40-120 Hz band carries the shock with the static, not a 1 s
   // wall of 2 kHz. A second, gentler clip: weight, not crest.
@@ -628,7 +628,7 @@ const CINE_TONE_AIR = 2.6;
  * sfx.cine.tone: a soft tonal swell that carries a cut or the glide back. An open
  * fifth (98 + 146.8 Hz, a quiet 49 Hz octave under it) breathes in over
  * CINE_TONE_CREST s (raised cosine: no edge). A mid layer carries it on laptop
- * speakers (W-AUDIO4, FEEL r4 #1: 77 % of the old tone sat under 180 Hz, so a
+ * speakers (77 % of the old tone sat under 180 Hz, so a
  * cut lost up to 7.6 LU of its punch through a 180 Hz high-pass): its 3rd / 4th
  * / 6th harmonics (294, 392, 588 Hz), a faint flat ninth and a breath of
  * band-passed air (300-900 Hz), about -6 dB under the fundamental, ringing down
@@ -894,7 +894,7 @@ function synthRingBack(sr: number): Float32Array<ArrayBuffer> {
 /** Seconds of the cutscene drone (sfx.cutscene.drone), a one-shot under the first shot. */
 export const CINE_DRONE_SEC = 6;
 /**
- * The drone's attack (s): a raised cosine. W-AUDIO4 (FEEL r4 #2): 0.12 -> 0.8,
+ * The drone's attack (s): a raised cosine. 0.12 -> 0.8,
  * so the caption's "[A low drone swells]" is what you hear (at 0.12 s the first
  * cut was a +8 dB step in 0.15 s).
  */
@@ -905,7 +905,7 @@ export const CINE_DRONE_ATTACK = 0.8;
  * still carries on laptop speakers: a sub (55 -> 44 Hz, low-passed triangle)
  * kept well under a body of partials at 110 / 165 / 220 Hz (detuned pairs that
  * beat slowly, gliding down with it) and a 300 Hz-1.5 kHz band of air
- * breathing at ~0.15 Hz (W-AUDIO4: the air +10 dB, the sub -6 dB). A
+ * breathing at ~0.15 Hz (the air +10 dB, the sub -6 dB). A
  * CINE_DRONE_ATTACK raised-cosine swell, then a slow ring-down over 6 s.
  * SYNTH_LEVELS.droneRms over the second after the swell.
  */
@@ -956,9 +956,9 @@ function synthCineDrone(sr: number, seed: number): Float32Array<ArrayBuffer> {
   for (let i = 0; i < len; i++) out[i] *= k;
   return out;
 }
-/** Share of the drone's sub (the old placeholder was all sub: now it sits well under the 110-220 Hz body; W-AUDIO4 0.3 -> 0.15). */
+/** Share of the drone's sub (the old placeholder was all sub: now it sits well under the 110-220 Hz body; 0.3 -> 0.15). */
 const DRONE_SUB = 0.15;
-/** Level of the drone's 300 Hz-1.5 kHz air (W-AUDIO4: 4 -> 12.6, +10 dB: it was ~20 dB under the low partials). */
+/** Level of the drone's 300 Hz-1.5 kHz air (4 -> 12.6, +10 dB: it was ~20 dB under the low partials). */
 const DRONE_AIR = 12.6;
 
 /**
@@ -991,7 +991,7 @@ function synthFabric(sr: number, seed: number): Float32Array<ArrayBuffer> {
 }
 
 /**
- * Menu sounds (W-AUDIO4, FEEL r4 #6), in the voice of a worn VCR and an old
+ * Menu sounds, in the voice of a worn VCR and an old
  * CRT, not a modern UI: a move is a small relay tick with a breath of tape
  * hiss; a slider tick is half of that; select is a heavier piano-key "clunk"
  * (a low-mid knock, the tick, a short 1 kHz head-switch chirp under it); back
@@ -1080,7 +1080,7 @@ function synthUiObjective(sr: number, seed: number): Float32Array<ArrayBuffer> {
 }
 
 /**
- * A locked door tried (FEEL r4 #6): the handle's latch clicks down, the door
+ * A locked door tried: the handle's latch clicks down, the door
  * shifts a few mm and knocks its latch against the strike plate three or four
  * times (metal 900 / 2300 Hz rings over a dull wooden 180 Hz thud), the handle
  * springs back up. 0.75 s; a step's loudness.
@@ -1142,7 +1142,7 @@ const WATER_DRIVE = 2.2;
 const CONCRETE_DRIVE = 2.4;
 /** Level of the concrete heel-weight layer (110-220 Hz), relative to the step's raw layers. */
 const CONCRETE_HEEL = 0.42;
-/** W-AUDIO4 (FEEL r4 #10): wood's board modes ring this fraction as long and this loud as before: a knock, not a pitched drum. */
+/** Wood's board modes ring this fraction as long and this loud as before: a knock, not a pitched drum. */
 const WOOD_MODE_TAU = 0.5;
 const WOOD_MODE_GAIN = 0.6;
 
@@ -1190,7 +1190,7 @@ export function synthFootstep(surface: Surface, sr: number, seed: number): Float
     const heelSlide = vary(r, 0.02, 0.3);
     const friction = vary(r, 0.45, 0.4);
     const tuckF = vary(r, 105, 0.2);
-    // W-AUDIO4 (FEEL r4 #10): her heel's weight, 110-220 Hz over ~25 ms, about -8 dB under the
+    // Her heel's weight, 110-220 Hz over ~25 ms, about -8 dB under the
     // clack: the walk was a thin 2.2 kHz click (40-180 Hz 11-14 dB down); a body, not a boom
     const heelF = vary(r, 150, 0.15);
     const heelBp = new Biquad('bandpass', sr, vary(r, 170, 0.15), 1.1);
@@ -2026,7 +2026,7 @@ function synthScream(sr: number, seed: number): Float32Array<ArrayBuffer> {
     out[i] = (f1.run(src) * 1.0 + f2.run(src) * 0.6 + f3.run(src) * 0.25) * a;
   }
   // a scream is a strained, saturated voice: soft-clip its formant peaks so its crest is a
-  // voice's (~9 dB), and cap the peak (FEEL r2 #8: it peaked -3.5 dBFS in play, hotter than the sting)
+  // voice's (~9 dB), and cap the peak (it peaked -3.5 dBFS in play, hotter than the sting)
   let m = 0;
   for (let i = 0; i < len; i++) m = Math.max(m, Math.abs(out[i]));
   for (let i = 0; i < len; i++) out[i] = Math.tanh((out[i] / m) * 2.2);

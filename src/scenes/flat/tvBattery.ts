@@ -12,7 +12,7 @@ import type { TvBatteryDef } from '../../data/schema';
  *    ever more frequent short blinks (deterministic in game time, so a pause freezes it);
  *  - at 0 the TV dies (the scene then plays the failure and restarts at the checkpoint),
  *    unless the scene passes a `floor` (P.1: within reach of the closet the set cannot die,
- *    it only gutters at the floor: reaching safety forgives, FEEL r5 #1);
+ *    it only gutters at the floor: reaching safety forgives);
  *  - nothing refills it: the scene gives a fresh battery on a restart (reset()).
  *
  * The indicator is diegetic: the screen's own brightness, its light on Leah's hands

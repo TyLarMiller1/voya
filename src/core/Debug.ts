@@ -8,7 +8,7 @@ const BUDGET_TRIS = 50_000;
 /**
  * Is `?debug` on in this query string? `?debug`, `?debug=1`, `?debug=true` and any other
  * value turn it on; `?debug=0`, `false`, `off` and `no` (any case) turn it off, like no
- * `debug` at all (ART r2: `?debug=0` opened the overlay). Pure (tested).
+ * `debug` at all (`?debug=0` opened the overlay). Pure (tested).
  */
 export function debugFlag(search: string): boolean {
   const v = new URLSearchParams(search).get('debug');

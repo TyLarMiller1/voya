@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { rotateBoneWorld, type Person } from './family';
 
 /**
- * 1.4's kids caught mid-action (ART r7 #12: the opening wide read stiff, two children stood
+ * 1.4's kids caught mid-action (the opening wide read stiff, two children stood
  * apart in a still room): Milo knelt on the rug among his toys, June running across the room
  * to the door when Leah comes in. Procedural layers on top of their authored takes (the kids'
  * kits have idles and talking beats, no kneel or run), allocation-free, run from the scene's

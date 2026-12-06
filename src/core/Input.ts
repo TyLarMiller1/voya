@@ -165,7 +165,7 @@ export class Input {
   /** Right-stick look multiplier (the mouse uses the `sensitivity` passed to getLook). */
   padSensitivity = 1;
   /**
-   * The two invert settings are independent (FEEL r2 #17): `invertY` (MOUSE INVERT Y)
+   * The two invert settings are independent: `invertY` (MOUSE INVERT Y)
    * flips the mouse only, `padInvertY` (PAD INVERT Y) the right stick only. PlayerController
    * flips the whole look delta by `invertY` (applyLook), so getLook pre-flips the stick's term
    * whenever `mouseInvertY` is on: the stick ends up inverted exactly when padInvertY is.
@@ -246,7 +246,7 @@ export class Input {
       this.mouseDY += e.movementY;
       // only a real move hands the prompts back to the keyboard: browsers send zero-movement
       // mousemoves of their own (pointer lock granted, layout under the cursor), and one of
-      // those flipped a pad player's prompts back to "E" (ART r2: the prompt stayed on the key)
+      // those flipped a pad player's prompts back to "E" (the prompt stayed on the key)
       if (Math.abs(e.movementX) + Math.abs(e.movementY) >= MOUSE_DEVICE_MIN) this.lastDevice = 'kbm';
     });
     // the tuning dial reads the wheel (dialInput); the page itself never scrolls

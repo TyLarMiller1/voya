@@ -38,7 +38,7 @@ import { HideAndSeek } from './peterHome/hideAndSeek';
  *  1. `1_4_opening` (cutscenes.json): over black the card "Sunday Dinner" (script.md 1.4
  *     heading); then the house, loud and warm: Dana at the cooker
  *     stirring, glancing back at the door; the wide from the living room's north-west corner
- *     (ART r7 #12): Milo knelt in the foreground, June running across the rug from mark
+ *     Milo knelt in the foreground, June running across the rug from mark
  *     `june_run_from` to her spot (`1_4.run`, tuning `juneRunSpeed`; a skip or `1_4.settle`
  *     lands her), Peter at the table looking round; Peter turns from the table to greet Leah
  *     as the front door swings shut behind her (custom events `1_4.look` {who, pos},
@@ -148,10 +148,10 @@ const BODY_BOX: Record<PersonId, [number, number]> = { june: [0.17, 1.08], milo:
 
 /**
  * Each person's own fill (shared/characterLight: baked in their vertices, turning with them),
- * so a face turned from the room's real lights to Leah still reads (ART r2 #4): the warm
+ * so a face turned from the room's real lights to Leah still reads: the warm
  * bounce of the boards and the table cloth from in front and a little above, full on the
  * face, a third of it on the body; on the kids, their dimmed chest screens' cool glow up
- * under the chin. Leah's (the back step) is as warm as Peter's (ART r6 #1: beside his warm
+ * under the chin. Leah's (the back step) is as warm as Peter's (beside his warm
  * single her close-up read grey-white): the same bounce, a touch less on the body.
  */
 const FILL_ADULT = [0.28, 0.21, 0.14] as const;
@@ -545,7 +545,7 @@ export default class PeterHome extends BaseScene {
     const leah = this.addModel('model.leah', [0, 0, 0], 0);
     this.bakeFill(leah, RIGS.leah);
     // her screens: live screens of this scene's own, turned right down and dull (LEAH_SCREEN): on
-    // the step Peter's line is about it, so it must read low beside his (FEEL r4 #9)
+    // the step Peter's line is about it, so it must read low beside his
     leah.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.liveScreen(m, undefined, LEAH_SCREEN.gain, LEAH_SCREEN.tint);
@@ -740,7 +740,7 @@ export default class PeterHome extends BaseScene {
     return null;
   }
 
-  /** A wordless hello (FEEL r4 #3): a look, a nod, a pointer on to whoever is next; no words. */
+  /** A wordless hello: a look, a nod, a pointer on to whoever is next; no words. */
   private acknowledge(who: PersonId): void {
     const p = this.family.people.get(who);
     if (!p) return;
@@ -897,7 +897,7 @@ export default class PeterHome extends BaseScene {
   }
 
   /**
-   * The table laid (FEEL r6 #8: the chores ran brisk): a held beat before the back door. The
+   * The table laid (the chores ran brisk): a held beat before the back door. The
    * room's din carries on; Dana turns from the stove to look at the laid table and nods; then
    * the objective sends Leah out to Peter.
    */
@@ -1053,7 +1053,7 @@ export default class PeterHome extends BaseScene {
     // out on the step the adults wear their suits: Peter's on and lit; Leah has hers on (turned down: LEAH_SCREEN)
     this.peterSuit(true);
     // the two-shots sit the subtitles over both chest screens: drop the band to the bottom of the
-    // view (title-safe), so the screens, Peter's bright and hers low, stay readable (FEEL r4 #9)
+    // view (title-safe), so the screens, Peter's bright and hers low, stay readable
     ctx.hud.setCaptionLow(true);
     // Dana's "I heard that!" comes from the kitchen, off screen: no jaw to move out here
     this.registerSpeaker('dana', this.offstage);
