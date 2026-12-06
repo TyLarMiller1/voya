@@ -10,8 +10,16 @@
 //   positive turns right (clockwise seen from above).
 //
 //   UE.X = -z * 100, UE.Y = x * 100, UE.Z = y * 100   (determinant -1: the handedness flip)
-//   UE yaw = -yaw
+//   UE yaw = -yaw                      (a facing: Leah, a camera, a Character actor's +X)
 //   Box size (x, y, z) -> UE box extent (half size): (z, x, y) * 50
+//
+// Meshes (characters and props) and their yaw: see MESH_REST_YAW below. In short, every
+// model is authored in Blender facing -Y, which three.js loads facing +Z (rotY 0) and
+// Unreal imports resting facing +Y (yaw 90). A model turned rotY degrees in three.js
+// faces UE yaw 180 - rotY, so:
+//   StaticMeshActor / SkeletalMeshActor / mesh component in world space: Yaw = 90 - rotY
+//   Character actor (+X forward capsule, mesh component at the usual -90):  Yaw = 180 - rotY
+//   mesh scale (three.js local x, y, z) -> UE local (X, Y, Z) = (x, z, y)
 //   Vertical fov (4:3, 320x240) -> UE horizontal fov: 2 * atan(tan(v / 2) * 4 / 3)
 //
 // Ids are kept as row names (stable keys between tables). Times stay in seconds.
@@ -57,6 +65,46 @@ export function toUEYaw(yawDeg) {
   return wrapDeg(-yawDeg);
 }
 
+/**
+ * The yaw at which an imported mesh rests in Unreal: +Y (90 degrees), for skeletal and
+ * static meshes alike. Derivation (all frames as documented in CLAUDE.md):
+ *  - Blender (Z up, right-handed): models face -Y.
+ *  - glTF / three.js (Y up, right-handed): Blender (x, y, z) -> (x, z, -y), so the model faces
+ *    +Z at rotY 0, and rotY turns it about +Y (counter-clockwise from above).
+ *  - FBX (charkit.export_fbx_unreal / propkit.export_fbx): Blender's own frame, declared Z up,
+ *    -Y forward. Unreal's importer (Convert Scene on, Force Front X Axis off) converts that to
+ *    its Z-up frame without a turn and flips handedness by negating Y: Blender (x, y, z) ->
+ *    UE local (x, -y, z). The -Y front becomes +Y: the mesh rests facing UE +Y, like the UE5
+ *    Mannequin. In three.js-local terms: UE local = (x, z, y).
+ *  - World: UE = (-z, x, y) (toUELocation). Mesh local M_l = (x, z, y); a three.js turn R(rotY)
+ *    must equal Q * M_l with Q a UE rotation: Q = M_w R M_l^-1 is the yaw 90 - rotY (and the
+ *    two maps both have determinant -1, so Q is a proper rotation: nothing is mirrored).
+ */
+export const MESH_REST_YAW = 90;
+
+/**
+ * A three.js model turn (rotY degrees about +Y; 0 = as authored, facing +Z) -> the Unreal yaw
+ * of an actor that shows the mesh directly (StaticMeshActor, SkeletalMeshActor, or a mesh
+ * component's world rotation): 90 - rotY.
+ */
+export function toUEMeshYaw(rotYDeg) {
+  return wrapDeg(MESH_REST_YAW - rotYDeg);
+}
+
+/**
+ * The same turn as the direction the model faces in Unreal (180 - rotY): the yaw of a
+ * Character actor (its +X is forward; the mesh component sits at the usual -90 relative),
+ * an AI's focal direction, a "face this way" target.
+ */
+export function toUEFacingYaw(rotYDeg) {
+  return wrapDeg(180 - rotYDeg);
+}
+
+/** A three.js model scale (local x, y, z) -> the UE actor scale (local X, Y, Z) = (x, z, y). */
+export function toUEMeshScale(sc) {
+  return { X: r4(sc[0]), Y: r4(sc[2]), Z: r4(sc[1]) };
+}
+
 /** Vertical fov (degrees) at an aspect ratio -> horizontal fov (degrees), what a CineCamera/CameraComponent takes. */
 export function vfovToHfov(vfovDeg, aspect = 4 / 3) {
   const v = (vfovDeg * Math.PI) / 180;
@@ -86,7 +134,9 @@ const isVec3 = (v) => Array.isArray(v) && v.length === 3 && v.every((n) => typeo
  *  - `offset` (a vector relative to something, axis-aligned with the world;
  *    each component keeps its own meaning, e.g. cine_rim's absolute height in
  *    y) -> `Offset` (UE axes, cm: Offset.X = -z * 100, Y = x * 100, Z = y * 100);
- *  - `yaw` -> UE `Yaw`.
+ *  - `yaw` -> UE `Yaw`: a player / camera yaw (test_room.cine_mark teleports Leah to it), so
+ *    -yaw like DT_Spawns. A payload that turns a model would name it `rotY` and convert with
+ *    toUEMeshYaw (none does yet).
  * Everything else (reach, power, follow...) is passed through unchanged, so a
  * distance in metres must not be named `pos`/`offset` and stays in metres.
  */
@@ -309,6 +359,8 @@ export const SCENE_COLUMNS = {
   'tvBattery.runFactor': 'DT_Scenes.TvBattery',
   'tvBattery.start': 'DT_Scenes.TvBattery',
   'tvBattery.low': 'DT_Scenes.TvBattery',
+  'tvBattery.holdAt': 'DT_Scenes.TvBattery.HoldAt (camera space, converted like a location: X ahead, Y right, Z up, cm)',
+  'tvBattery.holdTilt': 'DT_Scenes.TvBattery.HoldPitch (degrees; UE pitch up = three.js rotation about +x)',
   spawns: 'DT_Spawns.Spawn',
   'spawns.pos': 'DT_Spawns.Location / DT_Spawns.CapsuleLocation',
   'spawns.yaw': 'DT_Spawns.Yaw',
@@ -337,9 +389,10 @@ export const SCENE_COLUMNS = {
   'interactables.arms': 'DT_Interactables.Arms',
   marks: 'DT_Marks.Mark',
   'marks.pos': 'DT_Marks.Location',
-  'marks.yaw': 'DT_Marks.Yaw',
-  'marks.face': 'DT_Marks.HasFace / DT_Marks.FaceLocation / DT_Marks.Yaw',
+  'marks.yaw': 'DT_Marks.Yaw / DT_Marks.MeshYaw',
+  'marks.face': 'DT_Marks.HasFace / DT_Marks.FaceLocation / DT_Marks.Yaw / DT_Marks.MeshYaw',
   'marks.model': 'DT_Marks.Model',
+  'marks.gaze': 'DT_Marks.HasGaze / DT_Marks.GazeLocation',
   paths: 'DT_Paths.Path',
   'paths.model': 'DT_Paths.Model',
   'paths.points': 'DT_Paths.Points',
@@ -350,7 +403,177 @@ export const SCENE_COLUMNS = {
   'beats.id': 'DT_Beats.Beat',
   'beats.duration': 'DT_Beats.Duration',
   'beats.note': 'DT_Beats.Note',
+  roomTone: 'DT_Scenes.RoomTone',
+  reverb: 'DT_Scenes.Reverb',
+  lights: 'DT_Lights.Id',
+  ...lightColumns('lights'),
+  bake: 'DT_BakeEmitters.Index',
+  ...bakeColumns('bake'),
+  glows: 'DT_Glows.Id',
+  ...glowColumns('glows'),
+  sounds: 'DT_SoundEmitters.Id',
+  'sounds.sound': 'DT_SoundEmitters.Sound',
+  'sounds.pos': 'DT_SoundEmitters.Location',
+  'sounds.volume': 'DT_SoundEmitters.Volume',
+  'sounds.refDistance': 'DT_SoundEmitters.RefDistanceCm',
+  'sounds.loop': 'DT_SoundEmitters.Loop',
+  'sounds.note': 'DT_SoundEmitters.Note',
 };
+
+/** The DT_Lights column of every light key (scenes.json and sets.json `lights`), under `prefix`. */
+function lightColumns(prefix) {
+  const cols = {
+    id: 'DT_Lights.Id',
+    type: 'DT_Lights.Type',
+    color: 'DT_Lights.Color',
+    intensity: 'DT_Lights.Intensity',
+    pos: 'DT_Lights.Location',
+    range: 'DT_Lights.AttenuationRadiusCm',
+    decay: 'DT_Lights.Decay',
+    target: 'DT_Lights.HasTarget / DT_Lights.TargetLocation / DT_Lights.Rotation',
+    angle: 'DT_Lights.OuterConeAngle / DT_Lights.InnerConeAngle',
+    penumbra: 'DT_Lights.InnerConeAngle',
+    ground: 'DT_Lights.GroundColor',
+    socket: 'DT_Lights.Socket',
+    offset: 'DT_Lights.Offset',
+    flicker: 'DT_Lights.Flicker',
+    variant: 'DT_Lights.Variant',
+    note: 'DT_Lights.Note',
+  };
+  return Object.fromEntries(Object.entries(cols).map(([k, v]) => [`${prefix}.${k}`, v]));
+}
+
+/** The DT_Glows column of every glow key (and `quads.<key>`), under `prefix`. */
+function glowColumns(prefix) {
+  const cols = {
+    id: 'DT_Glows.Id',
+    color: 'DT_Glows.Color',
+    opacity: 'DT_Glows.Opacity',
+    falloff: 'DT_Glows.Falloff',
+    variant: 'DT_Glows.Variant',
+    quads: 'DT_Glows.Quad',
+    'quads.size': 'DT_Glows.SizeCm',
+    'quads.pos': 'DT_Glows.Location',
+    'quads.rx': 'DT_Glows.Normal / DT_Glows.Up',
+    'quads.ry': 'DT_Glows.Normal / DT_Glows.Up',
+    'quads.c': 'DT_Glows.Brightness',
+    note: 'DT_Glows.Note',
+  };
+  return Object.fromEntries(Object.entries(cols).map(([k, v]) => [`${prefix}.${k}`, v]));
+}
+
+/**
+ * DT_Glows rows of one owner: one per quad, `<owner>__<id>[__<variant>]__<quad>`. A quad faces
+ * +Z, turned rx degrees about x and then ry about +Y (three.js Euler YXZ): Normal and Up are its
+ * face and top directions in UE axes (a decal's forward is -Normal), SizeCm its width / height.
+ */
+export function glowRows(ownerKind, owner, list) {
+  const rows = [];
+  for (const g of list ?? []) {
+    g.quads.forEach((q, i) => {
+      const rx = ((q.rx ?? 0) * Math.PI) / 180;
+      const ry = ((q.ry ?? 0) * Math.PI) / 180;
+      const normal = [Math.cos(rx) * Math.sin(ry), -Math.sin(rx), Math.cos(rx) * Math.cos(ry)];
+      const up = [Math.sin(rx) * Math.sin(ry), Math.cos(rx), Math.sin(rx) * Math.cos(ry)];
+      rows.push({
+        Name: `${owner}__${g.id}${g.variant ? `__${g.variant}` : ''}__${i}`,
+        OwnerKind: ownerKind,
+        Owner: owner,
+        Id: g.id,
+        Variant: g.variant ?? '',
+        Quad: i,
+        Color: g.color,
+        Opacity: g.opacity,
+        Falloff: g.falloff ?? 'radial',
+        Location: toUELocation(q.pos),
+        SizeCm: { X: toCm(q.size[0]), Y: toCm(q.size[1]) },
+        Normal: toUEDirection(normal),
+        Up: toUEDirection(up),
+        Brightness: q.c ?? 1,
+        Note: g.note ?? '',
+      });
+    });
+  }
+  return rows;
+}
+
+/** The DT_BakeEmitters column of every bake emitter key, under `prefix`. */
+function bakeColumns(prefix) {
+  const cols = {
+    id: 'DT_BakeEmitters.Id',
+    pos: 'DT_BakeEmitters.Location',
+    radius: 'DT_BakeEmitters.RadiusCm',
+    color: 'DT_BakeEmitters.Color',
+    wrap: 'DT_BakeEmitters.Wrap',
+    dir: 'DT_BakeEmitters.HasDirection / DT_BakeEmitters.Direction',
+    pow: 'DT_BakeEmitters.Falloff',
+    note: 'DT_BakeEmitters.Note',
+  };
+  return Object.fromEntries(Object.entries(cols).map(([k, v]) => [`${prefix}.${k}`, v]));
+}
+
+/**
+ * DT_Lights rows of one owner (a scene or a set): `<owner>__<id>`, `<owner>__<id>__<variant>` for a
+ * light of one variant (a set's time of day: the same id in each). Location / TargetLocation in
+ * UE cm; Rotation the light's rotator toward its target (spot, directional; Unreal lights shine
+ * down their +X); AttenuationRadiusCm the falloff cut-off (0 = none); Decay the three.js decay
+ * exponent (1.6 in this demo; Unreal: inverse-squared falloff off, FalloffExponent ~ Decay);
+ * OuterConeAngle the spot's half angle, InnerConeAngle where the penumbra starts (angle * (1 -
+ * penumbra)); Intensity is the three.js value (unitless: calibrate once in Unreal, the ratios
+ * between lights hold). Socket "<row or asset>:<Socket>" + Offset (UE axes, cm): attach to that
+ * mesh socket instead of Location.
+ */
+function lightRows(ownerKind, owner, list) {
+  return (list ?? []).map((l) => {
+    const hasTarget = Array.isArray(l.target);
+    const angle = l.angle ?? 0;
+    return {
+      Name: l.variant ? `${owner}__${l.id}__${l.variant}` : `${owner}__${l.id}`,
+      OwnerKind: ownerKind,
+      Owner: owner,
+      Id: l.id,
+      Variant: l.variant ?? '',
+      Type: l.type,
+      Color: l.color,
+      Intensity: l.intensity,
+      Location: l.pos ? toUELocation(l.pos) : { ...ZERO_V },
+      AttenuationRadiusCm: toCm(l.range ?? 0),
+      Decay: l.decay ?? (l.type === 'point' || l.type === 'spot' ? 1.6 : 0),
+      HasTarget: hasTarget,
+      TargetLocation: hasTarget ? toUELocation(l.target) : { ...ZERO_V },
+      Rotation: hasTarget && l.pos ? lookRotation(l.pos, l.target) : { Pitch: 0, Yaw: 0, Roll: 0 },
+      OuterConeAngle: r4(angle),
+      InnerConeAngle: r4(angle * (1 - (l.penumbra ?? 0))),
+      GroundColor: l.ground ?? '',
+      Socket: l.socket ?? '',
+      Offset: l.offset ? toUELocation(l.offset) : { ...ZERO_V },
+      Flicker: l.flicker ?? '',
+      Note: l.note ?? '',
+    };
+  });
+}
+
+/** DT_BakeEmitters rows of one owner and variant: `<owner>__<variant>__<id or nn>`. Color is linear RGB (may exceed 1). */
+function bakeRows(ownerKind, owner, variant, list) {
+  return (list ?? []).map((e, i) => ({
+    Name: `${owner}__${variant}__${e.id ?? String(i).padStart(2, '0')}`,
+    OwnerKind: ownerKind,
+    Owner: owner,
+    Variant: variant,
+    Index: i,
+    Id: e.id ?? '',
+    Location: toUELocation(e.pos),
+    RadiusCm: toCm(e.radius),
+    Color: { R: r4(e.color[0]), G: r4(e.color[1]), B: r4(e.color[2]) },
+    Wrap: e.wrap,
+    HasDirection: Array.isArray(e.dir),
+    Direction: Array.isArray(e.dir) ? toUEDirection(e.dir) : { ...ZERO_V },
+    Falloff: e.pow ?? 2,
+    Note: e.note ?? '',
+  }));
+}
+
+const ZERO_V = { X: 0, Y: 0, Z: 0 };
 
 /** A mark's yaw in degrees (three.js, the model's turn about +Y): `yaw`, or turned to its `face` point (BaseScene.markYaw). */
 function markYawDeg(m) {
@@ -379,6 +602,19 @@ export const SET_COLUMNS = {
   'placements.variant': 'DT_SetPlacements.Variant',
   'placements.name': 'DT_SetPlacements.RowName',
   'placements.tag': 'DT_SetPlacements.Tag',
+  lights: 'DT_Lights.Id',
+  ...lightColumns('lights'),
+  bake: 'DT_BakeEmitters.Variant',
+  ...bakeColumns('bake'),
+  glows: 'DT_Glows.Id',
+  ...glowColumns('glows'),
+  candles: 'DT_Candles.Id',
+  'candles.pos': 'DT_Candles.Location',
+  'candles.h': 'DT_Candles.HeightCm',
+  'candles.pool': 'DT_Candles.HasPool',
+  'candles.pool.size': 'DT_Candles.PoolSizeCm',
+  'candles.pool.pos': 'DT_Candles.PoolLocation',
+  'candles.note': 'DT_Candles.Note',
 };
 
 /** The static mesh an asset id loads (assets.json src "models/SM_X.glb" -> "SM_X"), '' without a file. */
@@ -391,9 +627,11 @@ function meshName(assets, id) {
 
 /**
  * DT_SetPlacements: every static prop of every set (src/data/sets.json), one row each, in the
- * set's order. Location is the pivot (base centre) in UE axes and cm; Rotation the yaw (sign
- * flipped: UE yaw turns right); Scale in UE axes (X = three z, Y = x, Z = y); WaterExtent the
- * puddle's film collider half size (cm, UE X/Y); Cell the 6 m culling cell "<ix>_<iz>" of the
+ * set's order. Location is the pivot (base centre) in UE axes and cm; Rotation and Scale are the
+ * StaticMeshActor's (Yaw = 90 - rotY, toUEMeshYaw: the mesh rests facing UE +Y; Scale in the
+ * mesh's local axes, toUEMeshScale: X = three.js local x, Y = z, Z = y); WaterExtent the
+ * puddle's film collider half size (cm) in the actor's local frame (a box component under it:
+ * X = the authored [x], Y = [z]); Cell the 6 m culling cell "<ix>_<iz>" of the
  * pivot (three.js frame: floor(x / cell), floor(z / cell)) for a set with `cullCell`. Row names
  * are `<set>_<name>` for a named row, else `<set>_<index, 3 digits>`.
  */
@@ -411,14 +649,15 @@ export function setTables(sets, assets) {
         Asset: p.asset,
         Mesh: meshName(assets, p.asset),
         Location: toUELocation(p.pos),
-        Rotation: { Pitch: 0, Yaw: toUEYaw(p.rotY ?? 0), Roll: 0 },
-        Scale: { X: r4(sc[2]), Y: r4(sc[0]), Z: r4(sc[1]) },
+        // the StaticMeshActor's rotator and scale (the mesh rests facing UE +Y: MESH_REST_YAW)
+        Rotation: { Pitch: 0, Yaw: toUEMeshYaw(p.rotY ?? 0), Roll: 0 },
+        Scale: toUEMeshScale(sc),
         Collide: p.collide !== false,
         Soft: !!p.soft,
         Surface: p.surface ?? '',
         EmitSlot: p.emit ?? '',
         HasWater: !!p.water,
-        WaterExtent: p.water ? { X: toCm(p.water[1]), Y: toCm(p.water[0]) } : { X: 0, Y: 0 },
+        WaterExtent: p.water ? { X: toCm(p.water[0]), Y: toCm(p.water[1]) } : { X: 0, Y: 0 },
         HasMirror: p.mirrorY !== undefined,
         MirrorZCm: p.mirrorY !== undefined ? toCm(p.mirrorY) : 0,
         Variant: p.variant ?? '',
@@ -429,7 +668,29 @@ export function setTables(sets, assets) {
       });
     });
   }
-  return { DT_SetPlacements: rows };
+  const lights = [];
+  const bake = [];
+  const glows = [];
+  const candles = [];
+  for (const [setId, set] of Object.entries(sets?.sets ?? {})) {
+    lights.push(...lightRows('set', setId, set.lights));
+    for (const [variant, list] of Object.entries(set.bake ?? {})) bake.push(...bakeRows('set', setId, variant, list));
+    glows.push(...glowRows('set', setId, set.glows));
+    for (const [cid, c] of Object.entries(set.candles ?? {})) {
+      candles.push({
+        Name: `${setId}__${cid}`,
+        Set: setId,
+        Id: cid,
+        Location: toUELocation(c.pos),
+        HeightCm: toCm(c.h),
+        HasPool: !!c.pool,
+        PoolSizeCm: c.pool ? { X: toCm(c.pool.size[0]), Y: toCm(c.pool.size[1]) } : { X: 0, Y: 0 },
+        PoolLocation: c.pool ? toUELocation(c.pool.pos) : { X: 0, Y: 0, Z: 0 },
+        Note: c.note ?? '',
+      });
+    }
+  }
+  return { DT_SetPlacements: rows, DT_Lights: lights, DT_BakeEmitters: bake, DT_Glows: glows, DT_Candles: candles };
 }
 
 /**
@@ -452,7 +713,17 @@ export function sceneTables(scenes) {
   const marks = [];
   const paths = [];
   const beats = [];
+  const lights = [];
+  const bake = [];
+  const sounds = [];
+  const glows = [];
   for (const [id, s] of Object.entries(scenes.scenes)) {
+    lights.push(...lightRows('scene', id, s.lights));
+    glows.push(...glowRows('scene', id, s.glows));
+    bake.push(...bakeRows('scene', id, 'default', s.bake));
+    for (const [sid, so] of Object.entries(s.sounds ?? {})) {
+      sounds.push({ Name: `${id}__${sid}`, Scene: id, Id: sid, Sound: so.sound, Location: toUELocation(so.pos), Volume: so.volume ?? 1, RefDistanceCm: toCm(so.refDistance ?? 1), Loop: !!so.loop, Note: so.note ?? '' });
+    }
     const env = s.environment;
     const tv = s.titleView;
     sceneRows.push({
@@ -480,7 +751,17 @@ export function sceneTables(scenes) {
       TitleView: tv ? cameraKey({ pos: tv.pos, lookAt: tv.look, fov: tv.fov ?? TITLE_VIEW_DEFAULT_FOV }) : cameraKey(null),
       // P.1's battery TV (seconds and fractions: no unit conversion)
       HasTvBattery: !!s.tvBattery,
-      TvBattery: { WalkSeconds: s.tvBattery?.walkSeconds ?? 0, RunFactor: s.tvBattery?.runFactor ?? 0, Start: s.tvBattery?.start ?? 0, Low: s.tvBattery?.low ?? 0 },
+      TvBattery: {
+        WalkSeconds: s.tvBattery?.walkSeconds ?? 0,
+        RunFactor: s.tvBattery?.runFactor ?? 0,
+        Start: s.tvBattery?.start ?? 0,
+        Low: s.tvBattery?.low ?? 0,
+        HoldAt: toUELocation(s.tvBattery?.holdAt ?? [0, 0, 0]),
+        HoldPitch: r4(((s.tvBattery?.holdTilt ?? 0) * 180) / Math.PI),
+      },
+      // the room's audio: room tone level 0..1 (1 = the default bed) and the reverb space (Unreal: an Audio Volume's reverb effect)
+      RoomTone: s.roomTone ?? 1,
+      Reverb: s.reverb ?? '',
     });
     for (const [sp, v] of Object.entries(s.spawns ?? {})) {
       const feet = toUELocation(v.pos);
@@ -537,10 +818,16 @@ export function sceneTables(scenes) {
         Scene: id,
         Mark: name,
         Location: toUELocation(m.pos),
-        Yaw: toUEYaw(markYawDeg(m)),
+        // the direction the model faces (a Character actor's yaw) and the yaw of the mesh
+        // itself placed as a SkeletalMeshActor / StaticMeshActor (90 degrees less)
+        Yaw: toUEFacingYaw(markYawDeg(m)),
+        MeshYaw: toUEMeshYaw(markYawDeg(m)),
         HasFace: !!m.face,
         FaceLocation: m.face ? toUELocation([m.face[0], m.pos[1], m.face[1]]) : { X: 0, Y: 0, Z: 0 },
         Model: m.model ?? '',
+        // where they look when idle (the head's look-at target)
+        HasGaze: !!m.gaze,
+        GazeLocation: m.gaze ? toUELocation(m.gaze) : { X: 0, Y: 0, Z: 0 },
       });
     }
     // walker paths: a spline's points (ping-pong), speed and the start offset along it
@@ -562,7 +849,7 @@ export function sceneTables(scenes) {
       });
     }
   }
-  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats };
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows };
 }
 
 const ZERO = { X: 0, Y: 0, Z: 0 };
@@ -700,15 +987,20 @@ export function cutsceneTables(cutscenes) {
 
 /** Every table, keyed by DataTable name. */
 export function convertAll(data) {
-  return {
-    ...dialogueTables(data.dialogue),
-    ...subtitleTables(data.subtitles),
-    ...objectiveTables(data.objectives),
-    ...sceneTables(data.scenes),
-    ...cutsceneTables(data.cutscenes),
-    ...tuningTables(data.tuning),
-    ...setTables(data.sets, data.assets),
-  };
+  const out = {};
+  // a table two sources feed (DT_Lights, DT_BakeEmitters: scenes' then sets') concatenates
+  for (const part of [
+    dialogueTables(data.dialogue),
+    subtitleTables(data.subtitles),
+    objectiveTables(data.objectives),
+    sceneTables(data.scenes),
+    cutsceneTables(data.cutscenes),
+    tuningTables(data.tuning),
+    setTables(data.sets, data.assets),
+  ]) {
+    for (const [name, rows] of Object.entries(part)) out[name] = out[name] ? [...out[name], ...rows] : rows;
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------

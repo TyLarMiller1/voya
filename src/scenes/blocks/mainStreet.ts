@@ -1,3 +1,6 @@
+import type * as THREE from 'three';
+import type { BaseScene, PlaceSetOptions, PropParts } from '../../core/BaseScene';
+import type { LightDef, SetPlacement } from '../../data/schema';
 import type { ViewPortal, ViewZone } from './viewCull';
 
 /**
@@ -46,12 +49,54 @@ import type { ViewPortal, ViewZone } from './viewCull';
  * so a crack shows dark, never the sky (walkToWorkEdges paints the sky magenta and counts).
  *
  * Unreal: the table is a level layout, exported as DT_SetPlacements (Set main_street: an SM_
- * actor per row, m -> cm, (x, y, z) -> UE (-z, x, y), yaw sign flipped, Cell = its 6 m
+ * actor per row, m -> cm, (x, y, z) -> UE (-z, x, y), Yaw 90 - rotY (the mesh rests on UE +Y), Cell = its 6 m
  * culling cell; docs/UNREAL_HANDOFF.md "City kit").
  */
 
 /** Footway top. */
 export const PY = 0.15;
+
+/** Options of placeMainStreet: placeSet's, plus the block's lit fixtures. */
+export interface MainStreetOptions extends Omit<PlaceSetOptions, 'emit'> {
+  /** Okoye's lightbox (the `sign` slot); absent = dark. */
+  sign?: THREE.MeshLambertMaterial;
+  /** The street lamps' lenses (the `lamp` slot): one material for all, or per row (absent = that lamp is dark). */
+  lamp?: THREE.MeshLambertMaterial | ((p: SetPlacement) => THREE.MeshLambertMaterial | undefined);
+  /**
+   * The scene's lights that hang off the block (scenes.json `lights` with `socket`
+   * "<row name>:<Socket>", e.g. "okoye_repair:Sign"): each is made when its row is placed, at
+   * that socket plus its offset (BaseScene.addLights), and put in `lightsOut` by id.
+   */
+  lights?: readonly LightDef[];
+  lightsOut?: Map<string, THREE.Light>;
+}
+
+/**
+ * Lay the block down (sets.json main_street, BaseScene.placeSet) with its lit fixtures, the one
+ * way every scene in it does (1.1b per culling cell, 1.2 through the window, the title's key art):
+ * the lightbox and lamp lenses on their emit slots, and the scene's socket lights where their
+ * rows land (a lamp's pool, the lightbox's spill). Rows not placed (outside `within`, filtered)
+ * light nothing. Returns placeSet's named parts.
+ */
+export function placeMainStreet(scene: BaseScene, opts: MainStreetOptions): Map<string, PropParts> {
+  const { sign, lamp, lights, lightsOut, each, ...rest } = opts;
+  return scene.placeSet('main_street', {
+    ...rest,
+    emit: (p) => (p.emit === 'sign' ? sign : p.emit === 'lamp' ? (typeof lamp === 'function' ? lamp(p) : lamp) : undefined),
+    each: (p, parts, i) => {
+      if (p.name && lights) {
+        for (let k = 0; k < lights.length; k++) {
+          const def = lights[k];
+          const sep = def.socket ? def.socket.indexOf(':') : -1;
+          if (sep < 0 || def.socket!.slice(0, sep) !== p.name) continue;
+          const s = parts.sockets.get(def.socket!.slice(sep + 1));
+          for (const [id, l] of scene.addLights([def], { socket: () => s })) lightsOut?.set(id, l);
+        }
+      }
+      each?.(p, parts, i);
+    },
+  });
+}
 
 /**
  * The block's view zones for ViewCuller (viewCull.ts): her street (with its two alleys, to the

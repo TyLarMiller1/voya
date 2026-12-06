@@ -316,6 +316,8 @@ export class SceneManager {
         fired: opts.restored && opts.fired ? opts.fired : [],
         backdrop: !!opts.backdrop,
       };
+      // the scene's room (scenes.json roomTone / reverb) before its enter(), which may override it
+      ctx.audio?.enterSceneAudio(scene.def);
       scene.enter(ctx, spawn);
       for (const s of ctx.systems) s.onSceneEnter?.(scene, ctx);
       if (opts.objective !== undefined) ctx.objectives.restore(opts.objective);
@@ -449,9 +451,10 @@ export class SceneManager {
    * the player camera, Leah's tuning (young Leah in P.1), every owner's input
    * lock and the slow-down (scene 1.6), and the post-effect parameters a
    * scene or cutscene animated (renderer.resetPost; the player's PS1 strength
-   * and brightness are settings and never change here). Systems reset their own state in
-   * onSceneExit (objective, dialogue, interaction, triggers); AudioSystem
-   * restores its bus fades on scene:exit.
+   * and brightness are settings and never change here), and the room's audio (room tone 1,
+   * the default reverb: AudioSystem.resetSceneAudio; the next scene's own come from scenes.json
+   * as it enters). Systems reset their own state in onSceneExit (objective, dialogue,
+   * interaction, triggers); AudioSystem restores its bus fades on scene:exit.
    */
   resetSceneState(): void {
     const ctx = this.ctx;
@@ -466,6 +469,8 @@ export class SceneManager {
     ctx.input.moveScale = 1;
     ctx.input.lookScale = 1;
     ctx.renderer.resetPost();
+    // room tone 1, the default reverb (a scene that went outdoors never leaves the next one wet)
+    ctx.audio?.resetSceneAudio();
   }
 
   update(dt: number): void {

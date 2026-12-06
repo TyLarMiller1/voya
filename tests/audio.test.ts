@@ -218,12 +218,25 @@ describe('AudioSystem: reverb spaces (FEEL 4)', () => {
     expect(a.builtRooms.length).toBe(before);
   });
 
-  it('scene:exit returns to the default room and footstep send', () => {
-    const { a, events } = rig();
-    a.setReverb('corridor');
-    events.emit('scene:exit', { id: 'x' });
+  it('resetSceneAudio (SceneManager.resetSceneState) returns to the default room, footstep send and room tone (ENG r3 #5)', () => {
+    const { a } = rig();
+    a.setReverb('street');
+    a.setRoomTone(0.25);
+    a.resetSceneAudio();
     expect(a.reverb).toEqual({ rt60: 0.9, wet: 1, early: 'room' });
     expect((a as unknown as { stepSend: FakeNode }).stepSend.gain.value).toBeCloseTo(REVERB_PRESETS.room.steps, 6);
+    expect(a.roomToneLevel).toBe(1);
+  });
+
+  it("enterSceneAudio applies the scene's scenes.json roomTone / reverb (defaults: 1, the default room); scene:enter no longer overrides it", () => {
+    const { a, events } = rig();
+    a.enterSceneAudio({ roomTone: 0.35, reverb: 'street' });
+    events.emit('scene:enter', { id: 'x' });
+    expect(a.roomToneLevel).toBe(0.35);
+    expect(a.reverb).toEqual({ rt60: REVERB_PRESETS.street.rt60, wet: REVERB_PRESETS.street.wet, early: 'none' });
+    a.enterSceneAudio({});
+    expect(a.roomToneLevel).toBe(1);
+    expect(a.reverb).toEqual({ rt60: 0.9, wet: 1, early: 'room' });
   });
 });
 

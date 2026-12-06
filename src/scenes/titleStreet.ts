@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
-import type { AudioHandle } from '../audio/AudioSystem';
 import { createPS1Material } from '../rendering/ps1Material';
 import { setFigureGlow } from '../assets/placeholderModels';
+import { placeMainStreet } from './blocks/mainStreet';
 
 /**
  * "title_main": the title card's key art (scenes.json `titleBackdrop`, framed by its
@@ -31,8 +31,9 @@ import { setFigureGlow } from '../assets/placeholderModels';
  * of the right edge and of the slogan at 4:3 (the view is always letterboxed to 4:3, so
  * 16:9 windows frame it the same).
  *
- * Frame: mainStreet.ts (three.js, metres, +Y up, -Z north). Lights: the dawn sky
- * (hemisphere) over the scenes.json ambient, the lamp over the figure, the lightbox: four.
+ * Frame: mainStreet.ts (three.js, metres, +Y up, -Z north). Lights (scenes.json title_main
+ * `lights`): the dawn sky (hemisphere) over the scenes.json ambient, the lamp over the figure
+ * (at the Light socket of row lamp_title), the lightbox (at okoye_repair's Sign socket): four.
  *
  * Unreal: a small title level (or a streaming sublevel of the Main Street level) with
  * a CineCamera at titleView, a Niagara rain sheet, the lightbox's emissive driven by a
@@ -57,21 +58,20 @@ const RAIN_DRIFT = 0.9;
 
 /** The lightbox: steady glow, and the schedule of its buzzing dips (seconds between, and how long). */
 const SIGN_GLOW = 0.95;
-const SIGN_LIGHT = 2.4;
 
 export default class TitleStreet extends BaseScene {
   readonly assets = [...this.setAssets('main_street'), 'model.figure', 'amb.rain.distant', 'amb.street.wind', 'sfx.buzz.tube', 'sfx.static.suit'];
 
-  private ownMats: THREE.Material[] = [];
   private rain: THREE.Mesh[] = [];
   private rainBase = 0;
   private t = 0;
   private signMat!: THREE.MeshLambertMaterial;
-  private signLight: THREE.PointLight | null = null;
+  private signLight: THREE.Light | null = null;
+  /** The lightbox's light at rest (scenes.json title_main light 'sign'). */
+  private readonly signPower = this.lightDef('sign').intensity;
   private dipAt = 0;
   private dipLeft = 0;
   private dipDepth = 0;
-  private sounds: AudioHandle[] = [];
   /** The figure: scenes.json title_main mark `figure` (under Okoye's lightbox, on the north footway, turned to the camera down the street). */
   private readonly fig = this.mark('figure');
   private readonly figPos = new THREE.Vector3(this.fig.pos[0], 1.3, this.fig.pos[2]);
@@ -82,38 +82,30 @@ export default class TitleStreet extends BaseScene {
   }
 
   async load(_ctx: GameContext): Promise<void> {
-    // dawn: a cold blue-grey sky, the street still in the lamps' last sodium
-    const sky = new THREE.HemisphereLight('#6a7c8c', '#241f1c', 0.7);
-    this.scene.add(sky);
+    // dawn: a cold blue-grey sky, the street still in the lamps' last sodium (scenes.json light 'sky')
+    this.addLights(this.def.lights, { only: ['sky'] });
 
-    this.signMat = createPS1Material({ color: '#000000', emissive: '#ffd2a0', noSnap: true });
+    this.signMat = this.own(createPS1Material({ color: '#000000', emissive: '#ffd2a0', noSnap: true }));
     this.signMat.emissiveIntensity = SIGN_GLOW;
-    const lampMat = createPS1Material({ color: '#000000', emissive: '#ffb25a', noSnap: true });
+    const lampMat = this.own(createPS1Material({ color: '#000000', emissive: '#ffb25a', noSnap: true }));
     lampMat.emissiveIntensity = 1.0;
-    this.ownMats.push(this.signMat, lampMat);
 
     // the block's rows whose pivot the camera can see (sets.json main_street), no colliders: the
-    // lightbox and the three lit lamps' lenses glow, the others are dark
-    this.placeSet('main_street', {
+    // lightbox and the three lit lamps' lenses glow, the others are dark; the lamp over the figure
+    // throws its pool and the lightbox its spill (their socket lights), the others are only lenses
+    const lights = new Map<string, THREE.Light>();
+    const placed = placeMainStreet(this, {
       within: VIEW,
       collide: false,
-      emit: (p) => (p.emit === 'sign' ? this.signMat : p.emit === 'lamp' && LIT_LAMPS.has(`${p.pos[0]},${p.pos[2]}`) ? lampMat : undefined),
-      each: (p, parts) => {
-        if (p.emit === 'lamp') {
-          const s = parts.sockets.get('Light');
-          const [x, , z] = p.pos;
-          // the lamp over the figure throws its pool; the others are only their lenses (four lights at most)
-          if (LIT_LAMPS.has(`${x},${z}`) && s && x > 20 && z < -50) this.addPointLight([s.x, s.y - 0.4, s.z], '#ffa24a', 3.2, 11);
-        } else if (p.name === 'okoye_repair') {
-          const s = parts.sockets.get('Sign');
-          if (s) {
-            this.signPos.copy(s);
-            this.signLight = this.addPointLight([s.x, s.y - 0.6, s.z + 1.2], '#ffb06a', SIGN_LIGHT, 7);
-          }
-        }
-      },
+      sign: this.signMat,
+      lamp: (p) => (LIT_LAMPS.has(`${p.pos[0]},${p.pos[2]}`) ? lampMat : undefined),
+      lights: this.def.lights,
+      lightsOut: lights,
     });
     this.flushProps();
+    this.signLight = lights.get('sign') ?? null;
+    const sign = placed.get('okoye_repair')?.sockets.get('Sign');
+    if (sign) this.signPos.copy(sign);
 
     // the figure: no idle, ever
     this.addModel('model.figure', this.fig.pos, this.fig.yaw).name = 'figure_title';
@@ -164,7 +156,7 @@ export default class TitleStreet extends BaseScene {
     geo.computeBoundingSphere();
     const mat = createPS1Material({ color: '#000000', emissive: '#8c9aa4', transparent: true, opacity: 0.26, side: THREE.DoubleSide, noSnap: true });
     mat.depthWrite = false;
-    this.ownMats.push(mat);
+    this.own(mat);
     for (let k = 0; k < 2; k++) {
       const m = new THREE.Mesh(geo, mat);
       m.name = 'rain';
@@ -183,15 +175,11 @@ export default class TitleStreet extends BaseScene {
     this.dipAt = 2.5;
     this.dipLeft = 0;
     setFigureGlow(0.3);
-    const audio = ctx.audio;
-    audio.setReverb('street');
-    audio.setRoomTone(0.3, 0.5);
-    this.sounds = [
-      audio.play('amb.rain.distant', { loop: true, volume: 0.17, noCaption: true, fadeIn: 2.5, offset: 1.3 }),
-      audio.play('amb.street.wind', { loop: true, volume: 0.07, noCaption: true, fadeIn: 3, offset: 4.1 }),
-      audio.play('sfx.buzz.tube', { loop: true, volume: 0.025, position: this.signPos, refDistance: 2, noCaption: true, fadeIn: 2 }),
-      audio.play('sfx.static.suit', { loop: true, volume: 0.035, position: this.figPos, refDistance: 1, rolloff: 0, noCaption: true, fadeIn: 4, offset: 2.2 }),
-    ];
+    // the beds (stopped as the scene exits: BaseScene.loop)
+    this.loop('amb.rain.distant', { volume: 0.17, noCaption: true, fadeIn: 2.5, offset: 1.3 }, 0.6);
+    this.loop('amb.street.wind', { volume: 0.07, noCaption: true, fadeIn: 3, offset: 4.1 }, 0.6);
+    this.loop('sfx.buzz.tube', { volume: 0.025, position: this.signPos, refDistance: 2, noCaption: true, fadeIn: 2 }, 0.6);
+    this.loop('sfx.static.suit', { volume: 0.035, position: this.figPos, refDistance: 1, rolloff: 0, noCaption: true, fadeIn: 4, offset: 2.2 }, 0.6);
     this.place(0);
   }
 
@@ -234,20 +222,15 @@ export default class TitleStreet extends BaseScene {
       }
     }
     this.signMat.emissiveIntensity = SIGN_GLOW * k;
-    if (this.signLight) this.signLight.intensity = SIGN_LIGHT * k;
+    if (this.signLight) this.signLight.intensity = this.signPower * k;
   }
 
-  exit(ctx: GameContext): void {
-    for (const s of this.sounds) s.stop(0.6);
-    this.sounds = [];
-    ctx.audio.setRoomTone(1, 0.5);
+  exit(_ctx: GameContext): void {
     setFigureGlow(0);
   }
 
   dispose(): void {
     super.dispose();
-    for (const m of this.ownMats) m.dispose();
-    this.ownMats = [];
     this.rain = [];
   }
 }

@@ -13,7 +13,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -52,7 +52,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -91,7 +91,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -130,7 +130,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -169,7 +169,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -208,7 +208,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -247,7 +247,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -286,7 +286,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -325,7 +325,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -364,7 +364,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -8,
+      "Yaw": 82,
       "Roll": 0
     },
     "Scale": {
@@ -403,7 +403,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 84,
+      "Yaw": 174,
       "Roll": 0
     },
     "Scale": {
@@ -442,7 +442,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -481,7 +481,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -6,
+      "Yaw": 84,
       "Roll": 0
     },
     "Scale": {
@@ -520,7 +520,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -559,7 +559,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -598,7 +598,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -637,7 +637,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -676,7 +676,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -715,7 +715,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -754,7 +754,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -793,7 +793,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -832,7 +832,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -871,7 +871,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -910,7 +910,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -949,7 +949,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -988,7 +988,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -1027,7 +1027,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -1066,7 +1066,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -1105,7 +1105,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -1144,7 +1144,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 118,
+      "Yaw": -152,
       "Roll": 0
     },
     "Scale": {
@@ -1183,7 +1183,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -24,
+      "Yaw": 66,
       "Roll": 0
     },
     "Scale": {
@@ -1222,7 +1222,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 62,
+      "Yaw": 152,
       "Roll": 0
     },
     "Scale": {
@@ -1261,7 +1261,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 150,
+      "Yaw": -120,
       "Roll": 0
     },
     "Scale": {
@@ -1300,7 +1300,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -24,
+      "Yaw": 66,
       "Roll": 0
     },
     "Scale": {
@@ -1339,7 +1339,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -18,
+      "Yaw": 72,
       "Roll": 0
     },
     "Scale": {
@@ -1378,7 +1378,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -160,
+      "Yaw": -70,
       "Roll": 0
     },
     "Scale": {
@@ -1417,7 +1417,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -1456,7 +1456,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -1495,7 +1495,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -1534,7 +1534,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -1573,7 +1573,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -1612,7 +1612,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -1651,7 +1651,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -1690,7 +1690,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -1729,7 +1729,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -1768,7 +1768,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -1807,7 +1807,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -1846,7 +1846,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -1885,7 +1885,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -1924,7 +1924,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -1963,7 +1963,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -2002,7 +2002,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -2041,7 +2041,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -2080,7 +2080,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -2119,7 +2119,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -2158,7 +2158,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -2197,7 +2197,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -23,
+      "Yaw": 67,
       "Roll": 0
     },
     "Scale": {
@@ -2236,7 +2236,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -2275,7 +2275,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -2314,7 +2314,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -2353,7 +2353,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -2392,7 +2392,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -2431,7 +2431,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -2470,7 +2470,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -2509,7 +2509,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -2548,7 +2548,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -2587,7 +2587,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -2626,7 +2626,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -20,
+      "Yaw": 70,
       "Roll": 0
     },
     "Scale": {
@@ -2665,7 +2665,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -2704,7 +2704,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -2743,7 +2743,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -2782,7 +2782,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -2821,7 +2821,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -2860,7 +2860,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -2899,7 +2899,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -2938,7 +2938,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -2977,7 +2977,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -3016,7 +3016,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -125,
+      "Yaw": -35,
       "Roll": 0
     },
     "Scale": {
@@ -3055,7 +3055,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -3094,12 +3094,12 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
-      "X": 1,
-      "Y": 1.636,
+      "X": 1.636,
+      "Y": 1,
       "Z": 1
     },
     "Collide": false,
@@ -3133,12 +3133,12 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
-      "X": 1,
-      "Y": 1.364,
+      "X": 1.364,
+      "Y": 1,
       "Z": 1
     },
     "Collide": false,
@@ -3172,7 +3172,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -3211,7 +3211,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -3250,7 +3250,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -3289,7 +3289,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -4,
+      "Yaw": 86,
       "Roll": 0
     },
     "Scale": {
@@ -3328,7 +3328,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 3,
+      "Yaw": 93,
       "Roll": 0
     },
     "Scale": {
@@ -3367,7 +3367,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 174,
+      "Yaw": -96,
       "Roll": 0
     },
     "Scale": {
@@ -3406,7 +3406,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 104,
+      "Yaw": -166,
       "Roll": 0
     },
     "Scale": {
@@ -3445,7 +3445,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -3484,7 +3484,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -3523,7 +3523,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -3562,7 +3562,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -3601,7 +3601,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -3640,7 +3640,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -3679,7 +3679,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -3718,7 +3718,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -3757,7 +3757,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -3796,7 +3796,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -3835,7 +3835,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 8,
+      "Yaw": 98,
       "Roll": 0
     },
     "Scale": {
@@ -3874,7 +3874,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -3913,7 +3913,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -3952,7 +3952,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -3991,7 +3991,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -4030,7 +4030,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -17,
+      "Yaw": 73,
       "Roll": 0
     },
     "Scale": {
@@ -4069,7 +4069,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 31,
+      "Yaw": 121,
       "Roll": 0
     },
     "Scale": {
@@ -4108,7 +4108,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 18,
+      "Yaw": 108,
       "Roll": 0
     },
     "Scale": {
@@ -4147,7 +4147,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -4186,7 +4186,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -4225,7 +4225,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -4264,7 +4264,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -4303,7 +4303,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 96,
+      "Yaw": -174,
       "Roll": 0
     },
     "Scale": {
@@ -4342,7 +4342,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 81,
+      "Yaw": 171,
       "Roll": 0
     },
     "Scale": {
@@ -4381,7 +4381,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 118,
+      "Yaw": -152,
       "Roll": 0
     },
     "Scale": {
@@ -4420,7 +4420,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -40,
+      "Yaw": 50,
       "Roll": 0
     },
     "Scale": {
@@ -4459,7 +4459,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -25,
+      "Yaw": 65,
       "Roll": 0
     },
     "Scale": {
@@ -4498,7 +4498,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -4537,7 +4537,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -4576,7 +4576,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -4615,7 +4615,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -4654,7 +4654,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -4693,7 +4693,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -4732,7 +4732,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -4771,7 +4771,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -4810,7 +4810,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -4849,7 +4849,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -4888,7 +4888,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -4927,7 +4927,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -4966,7 +4966,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -5005,7 +5005,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -5044,7 +5044,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -5083,7 +5083,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -5122,7 +5122,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -5161,7 +5161,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -5200,7 +5200,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -5239,7 +5239,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -5278,7 +5278,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -5317,7 +5317,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -5356,7 +5356,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -5395,7 +5395,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -5434,7 +5434,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -5473,7 +5473,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -5512,7 +5512,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -5551,7 +5551,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -5590,7 +5590,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -5629,7 +5629,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -5668,7 +5668,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -5707,7 +5707,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -5746,7 +5746,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -5785,7 +5785,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -5824,7 +5824,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -5863,7 +5863,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -5902,7 +5902,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -5941,7 +5941,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -5980,7 +5980,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -6019,7 +6019,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -6058,7 +6058,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -6097,7 +6097,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -6136,7 +6136,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -6175,7 +6175,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -6214,7 +6214,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -6253,7 +6253,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -6292,7 +6292,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -6331,7 +6331,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -30,
+      "Yaw": 60,
       "Roll": 0
     },
     "Scale": {
@@ -6370,7 +6370,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 70,
+      "Yaw": 160,
       "Roll": 0
     },
     "Scale": {
@@ -6409,7 +6409,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -15,
+      "Yaw": 75,
       "Roll": 0
     },
     "Scale": {
@@ -6448,7 +6448,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -6487,7 +6487,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -6526,7 +6526,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -6565,7 +6565,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -6604,7 +6604,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -6643,7 +6643,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -6682,7 +6682,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -6721,7 +6721,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -6760,7 +6760,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -6799,7 +6799,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -6838,7 +6838,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -6877,7 +6877,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -6916,7 +6916,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -6955,7 +6955,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -6994,7 +6994,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -7033,7 +7033,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -7072,7 +7072,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -7111,7 +7111,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -7150,7 +7150,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -7189,7 +7189,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -7228,7 +7228,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -7267,7 +7267,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -7306,7 +7306,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -7345,7 +7345,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -7384,7 +7384,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -7423,7 +7423,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -7462,7 +7462,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -7501,7 +7501,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -7540,7 +7540,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -7579,7 +7579,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -7618,7 +7618,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -7657,7 +7657,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -7696,7 +7696,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -7735,7 +7735,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -7774,7 +7774,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -7813,7 +7813,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -7852,7 +7852,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -7891,7 +7891,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -7930,7 +7930,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -7969,7 +7969,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -8008,7 +8008,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -8047,7 +8047,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -8086,7 +8086,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -8125,7 +8125,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -8164,7 +8164,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -8203,7 +8203,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -8242,7 +8242,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8281,7 +8281,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8320,7 +8320,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8359,7 +8359,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8398,7 +8398,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8437,7 +8437,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8476,7 +8476,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8515,7 +8515,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8554,7 +8554,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8593,7 +8593,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8632,7 +8632,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8671,7 +8671,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8710,7 +8710,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8749,7 +8749,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8788,7 +8788,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8827,7 +8827,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8866,7 +8866,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -8905,7 +8905,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -8944,12 +8944,12 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
-      "X": 1.1667,
-      "Y": 1,
+      "X": 1,
+      "Y": 1.1667,
       "Z": 1
     },
     "Collide": true,
@@ -8983,7 +8983,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9022,7 +9022,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9061,7 +9061,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9100,7 +9100,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9139,7 +9139,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9178,7 +9178,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9217,7 +9217,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9256,7 +9256,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9295,7 +9295,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9334,7 +9334,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9373,7 +9373,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9412,7 +9412,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9451,7 +9451,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9490,7 +9490,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9529,7 +9529,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -9568,7 +9568,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -9607,7 +9607,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -9646,7 +9646,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -9685,7 +9685,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -9724,7 +9724,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -9763,7 +9763,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -9802,7 +9802,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -9841,7 +9841,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -9880,7 +9880,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -9919,7 +9919,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -9958,7 +9958,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -9997,7 +9997,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -10036,7 +10036,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -10075,7 +10075,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -10114,7 +10114,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -10153,7 +10153,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -10192,7 +10192,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -10231,7 +10231,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -4,
+      "Yaw": 86,
       "Roll": 0
     },
     "Scale": {
@@ -10270,7 +10270,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -4,
+      "Yaw": 86,
       "Roll": 0
     },
     "Scale": {
@@ -10309,7 +10309,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 3,
+      "Yaw": 93,
       "Roll": 0
     },
     "Scale": {
@@ -10348,7 +10348,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 3,
+      "Yaw": 93,
       "Roll": 0
     },
     "Scale": {
@@ -10387,7 +10387,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -10426,7 +10426,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -10465,7 +10465,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -10504,7 +10504,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -10543,7 +10543,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -10582,7 +10582,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -10621,7 +10621,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -10660,7 +10660,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -10699,7 +10699,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -110,
+      "Yaw": -20,
       "Roll": 0
     },
     "Scale": {
@@ -10738,12 +10738,12 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
-      "X": 1,
-      "Y": 1.1667,
+      "X": 1.1667,
+      "Y": 1,
       "Z": 1
     },
     "Collide": true,
@@ -10777,7 +10777,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -10816,7 +10816,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -10855,7 +10855,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -10894,7 +10894,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -10933,7 +10933,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -10972,7 +10972,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -11011,7 +11011,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -11050,7 +11050,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -11089,7 +11089,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -11128,7 +11128,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -11167,7 +11167,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -11206,7 +11206,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -11245,7 +11245,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -11284,7 +11284,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -11323,7 +11323,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -11362,7 +11362,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -11401,7 +11401,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -11440,7 +11440,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -11479,7 +11479,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -11518,7 +11518,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -11557,7 +11557,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -11596,7 +11596,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -11635,7 +11635,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -11674,7 +11674,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -11713,7 +11713,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -11752,7 +11752,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -11791,7 +11791,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -11830,7 +11830,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -11869,7 +11869,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -11895,7 +11895,7 @@
     "Cell": "2_-9"
   },
   {
-    "Name": "main_street_189",
+    "Name": "main_street_lamp_title",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
     "Index": 189,
@@ -11908,7 +11908,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -11928,7 +11928,7 @@
     "HasMirror": false,
     "MirrorZCm": 0,
     "Variant": "",
-    "RowName": "",
+    "RowName": "lamp_title",
     "Tag": "furniture",
     "CullCellCm": 600,
     "Cell": "4_-9"
@@ -11947,7 +11947,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -11986,7 +11986,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12025,7 +12025,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12064,7 +12064,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12103,7 +12103,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12142,7 +12142,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12181,7 +12181,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -40,
+      "Yaw": 50,
       "Roll": 0
     },
     "Scale": {
@@ -12220,7 +12220,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12259,7 +12259,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -20,
+      "Yaw": 70,
       "Roll": 0
     },
     "Scale": {
@@ -12298,7 +12298,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 10,
+      "Yaw": 100,
       "Roll": 0
     },
     "Scale": {
@@ -12337,7 +12337,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12376,7 +12376,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12415,7 +12415,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12454,7 +12454,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12493,7 +12493,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -12532,7 +12532,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -12571,7 +12571,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -12610,7 +12610,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -12649,7 +12649,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -12688,7 +12688,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -12727,7 +12727,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12766,7 +12766,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12805,7 +12805,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -12844,7 +12844,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12883,7 +12883,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12897,8 +12897,8 @@
     "EmitSlot": "",
     "HasWater": true,
     "WaterExtent": {
-      "X": 55,
-      "Y": 120
+      "X": 120,
+      "Y": 55
     },
     "HasMirror": false,
     "MirrorZCm": 0,
@@ -12922,7 +12922,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -12936,8 +12936,8 @@
     "EmitSlot": "",
     "HasWater": true,
     "WaterExtent": {
-      "X": 45,
-      "Y": 100
+      "X": 100,
+      "Y": 45
     },
     "HasMirror": false,
     "MirrorZCm": 0,
@@ -12961,7 +12961,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -12975,8 +12975,8 @@
     "EmitSlot": "",
     "HasWater": true,
     "WaterExtent": {
-      "X": 55,
-      "Y": 120
+      "X": 120,
+      "Y": 55
     },
     "HasMirror": false,
     "MirrorZCm": 0,
@@ -13000,7 +13000,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -13014,8 +13014,8 @@
     "EmitSlot": "",
     "HasWater": true,
     "WaterExtent": {
-      "X": 55,
-      "Y": 120
+      "X": 120,
+      "Y": 55
     },
     "HasMirror": false,
     "MirrorZCm": 0,
@@ -13039,7 +13039,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -10,
+      "Yaw": 80,
       "Roll": 0
     },
     "Scale": {
@@ -13053,8 +13053,8 @@
     "EmitSlot": "",
     "HasWater": true,
     "WaterExtent": {
-      "X": 45,
-      "Y": 100
+      "X": 100,
+      "Y": 45
     },
     "HasMirror": false,
     "MirrorZCm": 0,
@@ -13078,7 +13078,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -13092,8 +13092,8 @@
     "EmitSlot": "",
     "HasWater": true,
     "WaterExtent": {
-      "X": 45,
-      "Y": 100
+      "X": 100,
+      "Y": 45
     },
     "HasMirror": false,
     "MirrorZCm": 0,
@@ -13117,7 +13117,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -13156,7 +13156,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -13195,7 +13195,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -13234,7 +13234,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -13273,7 +13273,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -13312,7 +13312,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -13351,7 +13351,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -13390,7 +13390,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -13429,7 +13429,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -13468,7 +13468,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -13507,7 +13507,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -13546,7 +13546,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -13585,7 +13585,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -13624,7 +13624,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -13663,7 +13663,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -13702,7 +13702,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -13741,7 +13741,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -15,
+      "Yaw": 75,
       "Roll": 0
     },
     "Scale": {
@@ -13780,7 +13780,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 40,
+      "Yaw": 130,
       "Roll": 0
     },
     "Scale": {
@@ -13819,7 +13819,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -13858,7 +13858,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -13897,7 +13897,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -13936,7 +13936,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -13975,12 +13975,12 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
-      "X": 1.1667,
-      "Y": 1,
+      "X": 1,
+      "Y": 1.1667,
       "Z": 1
     },
     "Collide": true,
@@ -14014,7 +14014,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -14053,7 +14053,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -14092,7 +14092,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -14131,7 +14131,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -14170,7 +14170,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -14209,7 +14209,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -14248,7 +14248,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -14287,7 +14287,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -14326,7 +14326,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -90,
+      "Yaw": 0,
       "Roll": 0
     },
     "Scale": {
@@ -14365,7 +14365,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -14404,7 +14404,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -14443,7 +14443,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -14482,7 +14482,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -14521,7 +14521,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -14560,7 +14560,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -14599,7 +14599,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -14638,7 +14638,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -14677,7 +14677,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -14716,7 +14716,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -14755,7 +14755,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -14794,7 +14794,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -14833,7 +14833,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -14872,7 +14872,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -14911,7 +14911,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -14950,7 +14950,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -14989,7 +14989,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -15028,7 +15028,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -15067,7 +15067,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -15106,7 +15106,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -15145,7 +15145,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -15184,7 +15184,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -15223,7 +15223,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -15262,7 +15262,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -60,
+      "Yaw": 30,
       "Roll": 0
     },
     "Scale": {
@@ -15301,7 +15301,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -15340,7 +15340,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -15379,7 +15379,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -15418,7 +15418,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -15457,7 +15457,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -15496,7 +15496,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -15535,7 +15535,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -15574,7 +15574,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -15613,7 +15613,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -15652,7 +15652,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 90,
+      "Yaw": 180,
       "Roll": 0
     },
     "Scale": {
@@ -15691,7 +15691,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -15730,7 +15730,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -15769,7 +15769,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -15808,7 +15808,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -15847,7 +15847,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -15886,7 +15886,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -15925,7 +15925,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -15964,7 +15964,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -16003,7 +16003,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -16042,7 +16042,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -16081,7 +16081,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -16120,7 +16120,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -16159,7 +16159,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -16198,7 +16198,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -16237,7 +16237,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -16276,7 +16276,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -16315,7 +16315,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -16354,7 +16354,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -16393,7 +16393,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -16432,7 +16432,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -16471,7 +16471,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 180,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -16510,7 +16510,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -16549,7 +16549,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {
@@ -16588,7 +16588,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 20,
+      "Yaw": 110,
       "Roll": 0
     },
     "Scale": {
@@ -16627,7 +16627,7 @@
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 0,
+      "Yaw": 90,
       "Roll": 0
     },
     "Scale": {

@@ -26,6 +26,24 @@
     "test_room": {
       "title": "Test Room",
       "module": "testRoom",
+      "reverb": "room",
+      "lights": [
+        {"id": "bulb", "type": "spot", "color": "#ffa04a", "intensity": 55, "pos": [0.3, 2.4, -0.45], "range": 5, "target": [0.3, 0, -0.45], "angle": 56.14986392, "penumbra": 0.55, "flicker": "bulb", "note": "the bare bulb under its tin shade: a short cone, an island of light; swings with its pendant (the scene moves it), browns out"},
+        {"id": "window", "type": "point", "color": "#5c93a6", "intensity": 28, "pos": [-3.8, 2.1, 3.3], "range": 7, "flicker": "street", "note": "cold street light through the barred window, pooling round it"},
+        {"id": "tube", "type": "point", "color": "#bfe3d2", "intensity": 9, "pos": [0, 2.3, -7.5], "range": 8.5, "flicker": "tube", "note": "the dying fluorescent batten in the corridor, a little in front of the figure"},
+        {"id": "red", "type": "point", "color": "#ff2a1a", "intensity": 4, "pos": [0, 2.1, -17.82], "range": 2.3, "flicker": "pulse", "note": "the red emergency bulkhead over the boarded door: a short reach, a red pool"}
+      ],
+      "bake": [
+        {"id": "alcove_candle", "pos": [-5.5, 0.15, -0.85], "radius": 0.62, "color": [3.0, 1.4, 0.38], "wrap": 0.2, "pow": 1.6, "note": "the candle in the sleeper's alcove: one small, tight warm pool"},
+        {"id": "shrine_candle", "pos": [-3.59, 0.9, -2.52], "radius": 0.6, "color": [3.6, 1.6, 0.45], "wrap": 0.1, "pow": 1.5, "note": "the shrine candle on the crate: the same, and the photo frame beside it catches it"},
+        {"id": "shrine_wash", "pos": [-3.59, 0.95, -2.52], "radius": 2.3, "color": [0.62, 0.29, 0.085], "wrap": 0.35, "pow": 1.5, "note": "...and its reach: a low warm wash over the crates, the floor and the brick behind, out to a couple of metres (the chair facing the wall sits in its edge), so the shrine is a pool of light, not a dot"},
+        {"id": "tv", "pos": [3.93, 0.86, -3.12], "radius": 4.4, "color": [0.45, 0.65, 0.9], "wrap": 0.4, "dir": [-0.14, 0, 0.99], "pow": 1.3, "note": "the TV's static: a cold wash in front of the screen, over the cabinet, chair and boards"},
+        {"id": "door_sodium", "pos": [4.75, 0.02, 1.5], "radius": 1.0, "color": [0.62, 0.4, 0.17], "wrap": 0, "pow": 2, "note": "sodium street light leaking under the locked door: a low warm fan on the floor"},
+        {"id": "bulb_uplight", "pos": [0.3, 2.62, -0.45], "radius": 2.0, "color": [1.4, 0.8, 0.32], "wrap": 0, "dir": [0, 1, 0], "pow": 1.6, "note": "the bulb's shade is open at the top: warm up-light on the ceiling and beams round it"},
+        {"id": "tv_spill", "pos": [3.92, 0.6, -3.12], "radius": 0.8, "color": [0.8, 1.15, 1.5], "wrap": 0.3, "pow": 2, "note": "the screen's spill straight down over the cabinet it stands on"},
+        {"id": "bulb_bounce", "pos": [0.3, 0.25, -0.45], "radius": 4.2, "color": [0.24, 0.14, 0.065], "wrap": 1, "pow": 1.5, "note": "the bulb's floor pool bounces warm light back up: the undersides and far faces round it (the pillar, the beams, the crate) never go fully dead"},
+        {"id": "window_street", "pos": [-3.8, 2.3, 3.9], "radius": 10, "color": [0.07, 0.11, 0.13], "wrap": 0.9, "pow": 1.2, "note": "street light through the barred window, washing round edges the real light misses"}
+      ],
       "environment": {
         "background": "#0a0f12",
         "fog": {
@@ -316,6 +334,25 @@
     "p1": {
       "title": "P.1 TV Night",
       "module": "p1",
+      "roomTone": 0.7,
+      "reverb": "small",
+      "sounds": {
+        "rain": { "sound": "amb.rain.distant", "pos": [-0.6, 1.6, 3.4], "volume": 0.05, "refDistance": 2.5, "loop": true, "note": "rain on the living room window" },
+        "siren": { "sound": "sfx.siren.distant", "pos": [3, 6, 12], "volume": 0.012, "refDistance": 4, "loop": true, "note": "a curfew siren far off over the estate" },
+        "crt_hiss": { "sound": "sfx.p1.tv", "pos": [-2.5, 0.75, 1.6], "volume": 0.03, "refDistance": 1.2, "loop": true, "note": "the living room CRT's static (p1 HISS_CRT)" },
+        "father_hiss": { "sound": "sfx.p1.tv", "pos": [0.5, 1.3, 2.2], "volume": 0.04, "refDistance": 1.0, "loop": true, "note": "the father's chest screen (p1 HISS_FATHER)" },
+        "stairwell": { "sound": "sfx.p1.stairwell", "pos": [2.9, 1.0, 2.4], "volume": 1.1, "refDistance": 2.2, "note": "footsteps in the stairwell behind the front door, slow and wet (occluded 0.55)" },
+        "stairwell_near": { "sound": "sfx.p1.stairwell", "pos": [2.4, 1.0, 2.0], "volume": 1.3, "refDistance": 2.2, "note": "the stairwell again, at the door (occluded 0.25)" },
+        "door_crack": { "sound": "sfx.p1.creak", "pos": [-0.4, 1.0, -7.6], "volume": 0.35, "refDistance": 1.0, "note": "beat door_crack: the closet door eases back to its crack" },
+        "floorboard": { "sound": "sfx.p1.creak", "pos": [0.1, 0.1, -3.2], "volume": 0.6, "refDistance": 1.5, "note": "beat floorboard: a board in the hall" },
+        "scream": { "sound": "sfx.p1.scream", "pos": [-0.8, 1.5, -0.2], "volume": 2.3, "refDistance": 6, "note": "through the wall (occluded; p1 SCREAM_VOL / SCREAM_REF)" }
+      },
+      "lights": [
+        {"id": "table", "type": "point", "color": "#ff9a4c", "intensity": 1.5, "pos": [-1.72, 1.08, 0.38], "range": 4.6, "flicker": "candle", "note": "the dinner table's two candles"},
+        {"id": "crt", "type": "point", "color": "#a4c6e4", "intensity": 1.2, "pos": [-2.3, 0.74, 1.6], "range": 4.2, "flicker": "tv", "note": "the living room's CRT on the west wall"},
+        {"id": "aux", "type": "point", "color": "#ff9a4c", "intensity": 0.9, "pos": [0.5, 0.42, 0.92], "range": 2.6, "flicker": "beats", "note": "moves with the beats: the barricade stub's warm light under the father, then his chest set's cold light at the hold"},
+        {"id": "tv", "type": "point", "color": "#a8c8e4", "intensity": 0.55, "pos": [-0.03, 0.09, 0.11], "range": 3.0, "flicker": "tv", "note": "the battery set's glow, in the set's own frame (it rides on the set: on the table, in Leah's hands, in her view)"}
+      ],
       "environment": {
         "background": "#020304",
         "fog": {
@@ -349,7 +386,9 @@
         "walkSeconds": 13,
         "runFactor": 4,
         "start": 1,
-        "low": 0.45
+        "low": 0.45,
+        "holdAt": [0.0, -0.2, -0.42],
+        "holdTilt": -0.5
       },
       "triggers": [
         {
@@ -551,6 +590,18 @@
     "p2": {
       "title": "P.2 Morning",
       "module": "p2",
+      "roomTone": 0.35,
+      "reverb": "small",
+      "glows": [
+        {"id": "hall_door", "color": "#c8d0d4", "opacity": 0.1, "quads": [{"size": [1.0, 0.9], "pos": [-0.05, 0.004, -2.25], "rx": -90}], "note": "the parents' window through their open door: a grey pool in the hall"},
+        {"id": "closet_doorway", "color": "#c8d0d4", "opacity": 0.12, "quads": [{"size": [1.6, 1.2], "pos": [-0.9, 0.004, -6.1], "rx": -90}], "note": "the bedroom window's grey in the closet doorway, on the carpet"}
+      ],
+      "lights": [
+        {"id": "closet_window", "type": "point", "color": "#c0c8cc", "intensity": 1.9, "pos": [-1.35, 1.55, -6.6], "range": 5.5, "note": "dawn through the bedroom window (west): keys the closet doorway"},
+        {"id": "living_window", "type": "point", "color": "#b4bcc2", "intensity": 1.6, "pos": [-0.3, 1.7, 2.4], "range": 6.5, "note": "the living room's windows (south)"},
+        {"id": "hall_door", "type": "point", "color": "#b8c0c6", "intensity": 1.3, "pos": [-0.95, 1.5, -2.25], "range": 3.2, "note": "the parents' window through their open door: a grey pool in the hall"},
+        {"id": "tv", "type": "point", "color": "#a8c8e4", "intensity": 0.75, "pos": [0, 0, 0], "socket": "model.prop.portable_tv:Light", "range": 2.6, "flicker": "tv", "note": "the set in young Leah's arms: at its Light socket (the faces' key from below)"}
+      ],
       "environment": {
         "background": "#3a3e40",
         "fog": {
@@ -596,6 +647,11 @@
     "1_1": {
       "title": "1.1 Stay Bright",
       "module": "stayBright",
+      "roomTone": 1,
+      "reverb": "small",
+      "sounds": {
+        "city": { "sound": "amb.apt.city", "pos": [-0.3, 1.4, -2.6], "refDistance": 2.2, "loop": true, "note": "the street eight metres down, through the window glass (level: stayBright BED.city)" }
+      },
       "environment": { "background": "#7f888c", "fog": { "color": "#737c80", "near": 9.0, "far": 46.0 }, "ambient": { "color": "#4c565e", "intensity": 0.42 } },
       "suit": { "on": false, "strength": 0 },
       "spawns": { "default": { "pos": [-1.42, 0, -0.1], "yaw": 90 }, "door": { "pos": [1.62, 0, 1.6], "yaw": 180 } },
@@ -647,7 +703,7 @@
           "if": { "all": [{ "flag": "1_1_broadcast_over" }, { "not": { "flag": "1_1_tv_muted" } }] },
           "actions": [{ "do": "emit", "event": "1_1.tv" }]
         },
-        { "id": "1_1_photo", "pos": [0.6, 1.47, 2.39], "radius": 0.14, "prompt": "Look", "actions": [{ "do": "cutscene", "id": "1_1_photo" }] },
+        { "id": "1_1_photo", "pos": [0.6, 1.47, 2.39], "radius": 0.14, "prompt": "Look", "if": { "not": { "flag": "1_1_tv_muted" } }, "actions": [{ "do": "cutscene", "id": "1_1_photo" }] },
         {
           "id": "1_1_suit",
           "pos": [2.55, 1.4, 2.25],
@@ -706,6 +762,13 @@
     "1_1b": {
       "title": "1.1b Walk to Work",
       "module": "walkToWork",
+      "roomTone": 0.35,
+      "reverb": "street",
+      "lights": [
+        {"id": "sky", "type": "hemisphere", "color": "#aab3b6", "intensity": 1.25, "ground": "#56504a", "note": "flat grey overcast"},
+        {"id": "sun", "type": "directional", "color": "#c8cdcc", "intensity": 0.7, "pos": [-12, 30, 14], "target": [0, 0, -20], "note": "the sun behind the overcast: barely a direction"},
+        {"id": "sign", "type": "point", "color": "#ffb06a", "intensity": 2.2, "pos": [31, 3.295, -52.9], "socket": "okoye_repair:Sign", "offset": [0, -0.5, 1.1], "range": 7, "note": "Okoye's lightbox spilling on the footway"}
+      ],
       "fadeIn": 1.8,
       "fadeOut": 1.2,
       "environment": {
@@ -1088,6 +1151,19 @@
     "1_2": {
       "title": "1.2 Okoye's Repair",
       "module": "okoyeShop",
+      "roomTone": 1,
+      "reverb": "small",
+      "sounds": {
+        "hum": { "sound": "amb.shop.hum", "pos": [-0.5, 1.6, -1.6], "refDistance": 3, "loop": true, "note": "the shop's fluorescent hum, from the batten (OKOYE_MIX.hum)" },
+        "street": { "sound": "amb.shop.street", "pos": [-0.9, 1.4, 4.2], "refDistance": 3, "loop": true, "note": "the street through the window glass (occluded; OKOYE_MIX.street)" },
+        "door": { "sound": "sfx.shop.door", "pos": [1.85, 1.0, 3.5], "refDistance": 2, "note": "the shop door closing behind her as she comes in (OKOYE_MIX.door)" }
+      },
+      "lights": [
+        {"id": "window", "type": "spot", "color": "#c4ccd0", "intensity": 44, "pos": [-0.9, 2.6, 4.9], "range": 13, "target": [-0.6, 0.7, -2.2], "angle": 44.69070802, "penumbra": 0.85, "flicker": "dusk", "note": "the daylight: a wide spot outside the glass aimed into the shop (to 13 at dusk, warming)"},
+        {"id": "batten", "type": "point", "color": "#d8e0d0", "intensity": 5, "pos": [-1.0, 2.55, 0.15], "range": 6.5, "flicker": "dusk", "note": "the shop's fluorescent batten (x1.5 at dusk)"},
+        {"id": "lamp", "type": "point", "color": "#ffb468", "intensity": 1.8, "pos": [-2.06844, 1.3, -2.65016], "socket": "bench_lamp:Light", "range": 2.2, "flicker": "bench", "note": "the bench lamp's warm pool on the bench"},
+        {"id": "street_lamp", "type": "point", "color": "#ff9a40", "intensity": 30, "pos": [-8, 6.6, 12.3], "range": 11, "flicker": "dusk", "note": "the lamp across the road whose pool the figure stands in at dusk: off by day, comes on as dusk falls (this is its lit power)"}
+      ],
       "environment": {
         "background": "#7d8283",
         "fog": { "color": "#7d8283", "near": 7.0, "far": 30.0 },
@@ -1143,6 +1219,10 @@
         }
       ],
       "marks": {
+        "suit_bench": { "pos": [-1.3, 0.9, -2.96], "model": "model.prop.suit_unit" },
+        "bench_seat": { "pos": [-1.45, 0, -2.2] },
+        "suit_counter": { "pos": [-0.52, 0.955, 0.1], "model": "model.prop.suit_unit" },
+        "suit_mat": { "pos": [-0.8, 0.955, 0.44], "model": "model.prop.suit_unit" },
         "okoye": {
           "pos": [
             -0.42,
@@ -1179,6 +1259,23 @@
     "1_4": {
       "title": "1.4 Sunday Dinner",
       "module": "peterHome",
+      "roomTone": 1,
+      "reverb": "small",
+      "sounds": {
+        "kitchen": {"sound": "amb.1_4.kitchen", "pos": [3.3, 1.0, -2.75], "refDistance": 1.6, "loop": true, "note": "Dana's kitchen: pans and the extractor (occluded; level peterHome BED.kitchen)"},
+        "simmer": {"sound": "amb.1_4.simmer", "pos": [3.34, 1.0, -2.8], "refDistance": 1.2, "loop": true, "note": "the stew pot on the cooker"},
+        "kids": {"sound": "amb.1_4.kids", "pos": [-2.1, 0.8, -0.6], "refDistance": 2.2, "loop": true, "note": "June and Milo playing in the living room"},
+        "clatter": {"sound": "amb.1_4.clatter", "pos": [2.6, 0.9, -1.4], "refDistance": 2.0, "loop": true, "note": "plates and cutlery at the table"},
+        "tv": {"sound": "amb.1_4.tv", "pos": [-2.47, 0.8, -2.5], "refDistance": 1.5, "loop": true, "note": "the family's TV (Milo watches it)"},
+        "street": {"sound": "amb.1_4.street", "pos": [-2.05, 1.4, 3.5], "refDistance": 3, "loop": true, "note": "the street through the front window"},
+        "fridge": {"sound": "amb.1_4.fridge_hum", "pos": [3.4, 0.4, -1.5], "refDistance": 0.8, "loop": true, "note": "the fridge's hum"}
+      },
+      "lights": [
+        {"id": "step_sky", "type": "point", "color": "#a2acb2", "intensity": 40, "pos": [0.8, 5.5, -9.5], "range": 16, "variant": "step", "note": "the back step ('Later.'): the set's window light moved up over the yards, an overcast sky"},
+        {"id": "step_doorway", "type": "point", "color": "#ffb06a", "intensity": 9, "pos": [0.3, 1.55, -2.7], "range": 3.2, "variant": "step", "note": "the back step: the table light moved into the warm doorway behind them"},
+        {"id": "step_yard", "type": "point", "color": "#7c868c", "intensity": 6, "pos": [0.4, 0.9, -5.6], "range": 4.5, "variant": "step", "note": "the back step: the kitchen light moved to a low cold fill from the yard"},
+        {"id": "step_fill", "type": "point", "color": "#b8c0c4", "intensity": 2.1, "pos": [0, 0, 0], "offset": [0.32, 0.2, 0.3], "range": 3.2, "variant": "step", "note": "the back step: the standard lamp as the faces' fill, riding with the cutscene camera (offset: camera right, up, forward); off outside its shots"}
+      ],
       "environment": {
         "background": "#16120e",
         "fog": {
@@ -1609,7 +1706,8 @@
             -0.95,
             -2.57
           ],
-          "model": "model.milo"
+          "model": "model.milo",
+          "gaze": [-2.47, 0.82, -2.5]
         },
         "dana": {
           "pos": [
@@ -1746,6 +1844,13 @@
     "title_main": {
       "title": "Main Street, before dawn (title)",
       "module": "titleStreet",
+      "roomTone": 0.3,
+      "reverb": "street",
+      "lights": [
+        {"id": "sky", "type": "hemisphere", "color": "#6a7c8c", "intensity": 0.7, "ground": "#241f1c", "note": "dawn: a cold blue-grey sky"},
+        {"id": "sign", "type": "point", "color": "#ffb06a", "intensity": 2.4, "pos": [31, 3.295, -52.9], "socket": "okoye_repair:Sign", "offset": [0, -0.6, 1.2], "range": 7, "flicker": "dip", "note": "Okoye's lightbox over the figure (dips now and then)"},
+        {"id": "lamp", "type": "point", "color": "#ffa24a", "intensity": 3.2, "pos": [27.6, 7.0, -48.95], "socket": "lamp_title:Light", "offset": [0, -0.4, 0], "range": 11, "note": "the street lamp over the figure: the only lamp that throws a pool"}
+      ],
       "fadeIn": 2.0,
       "environment": {
         "background": "#2c353e",

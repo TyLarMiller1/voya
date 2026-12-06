@@ -1,0 +1,302 @@
+[
+  {
+    "Name": "p1__rain",
+    "Scene": "p1",
+    "Id": "rain",
+    "Sound": "amb.rain.distant",
+    "Location": {
+      "X": -340,
+      "Y": -60,
+      "Z": 160
+    },
+    "Volume": 0.05,
+    "RefDistanceCm": 250,
+    "Loop": true,
+    "Note": "rain on the living room window"
+  },
+  {
+    "Name": "p1__siren",
+    "Scene": "p1",
+    "Id": "siren",
+    "Sound": "sfx.siren.distant",
+    "Location": {
+      "X": -1200,
+      "Y": 300,
+      "Z": 600
+    },
+    "Volume": 0.012,
+    "RefDistanceCm": 400,
+    "Loop": true,
+    "Note": "a curfew siren far off over the estate"
+  },
+  {
+    "Name": "p1__crt_hiss",
+    "Scene": "p1",
+    "Id": "crt_hiss",
+    "Sound": "sfx.p1.tv",
+    "Location": {
+      "X": -160,
+      "Y": -250,
+      "Z": 75
+    },
+    "Volume": 0.03,
+    "RefDistanceCm": 120,
+    "Loop": true,
+    "Note": "the living room CRT's static (p1 HISS_CRT)"
+  },
+  {
+    "Name": "p1__father_hiss",
+    "Scene": "p1",
+    "Id": "father_hiss",
+    "Sound": "sfx.p1.tv",
+    "Location": {
+      "X": -220,
+      "Y": 50,
+      "Z": 130
+    },
+    "Volume": 0.04,
+    "RefDistanceCm": 100,
+    "Loop": true,
+    "Note": "the father's chest screen (p1 HISS_FATHER)"
+  },
+  {
+    "Name": "p1__stairwell",
+    "Scene": "p1",
+    "Id": "stairwell",
+    "Sound": "sfx.p1.stairwell",
+    "Location": {
+      "X": -240,
+      "Y": 290,
+      "Z": 100
+    },
+    "Volume": 1.1,
+    "RefDistanceCm": 220,
+    "Loop": false,
+    "Note": "footsteps in the stairwell behind the front door, slow and wet (occluded 0.55)"
+  },
+  {
+    "Name": "p1__stairwell_near",
+    "Scene": "p1",
+    "Id": "stairwell_near",
+    "Sound": "sfx.p1.stairwell",
+    "Location": {
+      "X": -200,
+      "Y": 240,
+      "Z": 100
+    },
+    "Volume": 1.3,
+    "RefDistanceCm": 220,
+    "Loop": false,
+    "Note": "the stairwell again, at the door (occluded 0.25)"
+  },
+  {
+    "Name": "p1__door_crack",
+    "Scene": "p1",
+    "Id": "door_crack",
+    "Sound": "sfx.p1.creak",
+    "Location": {
+      "X": 760,
+      "Y": -40,
+      "Z": 100
+    },
+    "Volume": 0.35,
+    "RefDistanceCm": 100,
+    "Loop": false,
+    "Note": "beat door_crack: the closet door eases back to its crack"
+  },
+  {
+    "Name": "p1__floorboard",
+    "Scene": "p1",
+    "Id": "floorboard",
+    "Sound": "sfx.p1.creak",
+    "Location": {
+      "X": 320,
+      "Y": 10,
+      "Z": 10
+    },
+    "Volume": 0.6,
+    "RefDistanceCm": 150,
+    "Loop": false,
+    "Note": "beat floorboard: a board in the hall"
+  },
+  {
+    "Name": "p1__scream",
+    "Scene": "p1",
+    "Id": "scream",
+    "Sound": "sfx.p1.scream",
+    "Location": {
+      "X": 20,
+      "Y": -80,
+      "Z": 150
+    },
+    "Volume": 2.3,
+    "RefDistanceCm": 600,
+    "Loop": false,
+    "Note": "through the wall (occluded; p1 SCREAM_VOL / SCREAM_REF)"
+  },
+  {
+    "Name": "1_1__city",
+    "Scene": "1_1",
+    "Id": "city",
+    "Sound": "amb.apt.city",
+    "Location": {
+      "X": 260,
+      "Y": -30,
+      "Z": 140
+    },
+    "Volume": 1,
+    "RefDistanceCm": 220,
+    "Loop": true,
+    "Note": "the street eight metres down, through the window glass (level: stayBright BED.city)"
+  },
+  {
+    "Name": "1_2__hum",
+    "Scene": "1_2",
+    "Id": "hum",
+    "Sound": "amb.shop.hum",
+    "Location": {
+      "X": 160,
+      "Y": -50,
+      "Z": 160
+    },
+    "Volume": 1,
+    "RefDistanceCm": 300,
+    "Loop": true,
+    "Note": "the shop's fluorescent hum, from the batten (OKOYE_MIX.hum)"
+  },
+  {
+    "Name": "1_2__street",
+    "Scene": "1_2",
+    "Id": "street",
+    "Sound": "amb.shop.street",
+    "Location": {
+      "X": -420,
+      "Y": -90,
+      "Z": 140
+    },
+    "Volume": 1,
+    "RefDistanceCm": 300,
+    "Loop": true,
+    "Note": "the street through the window glass (occluded; OKOYE_MIX.street)"
+  },
+  {
+    "Name": "1_2__door",
+    "Scene": "1_2",
+    "Id": "door",
+    "Sound": "sfx.shop.door",
+    "Location": {
+      "X": -350,
+      "Y": 185,
+      "Z": 100
+    },
+    "Volume": 1,
+    "RefDistanceCm": 200,
+    "Loop": false,
+    "Note": "the shop door closing behind her as she comes in (OKOYE_MIX.door)"
+  },
+  {
+    "Name": "1_4__kitchen",
+    "Scene": "1_4",
+    "Id": "kitchen",
+    "Sound": "amb.1_4.kitchen",
+    "Location": {
+      "X": 275,
+      "Y": 330,
+      "Z": 100
+    },
+    "Volume": 1,
+    "RefDistanceCm": 160,
+    "Loop": true,
+    "Note": "Dana's kitchen: pans and the extractor (occluded; level peterHome BED.kitchen)"
+  },
+  {
+    "Name": "1_4__simmer",
+    "Scene": "1_4",
+    "Id": "simmer",
+    "Sound": "amb.1_4.simmer",
+    "Location": {
+      "X": 280,
+      "Y": 334,
+      "Z": 100
+    },
+    "Volume": 1,
+    "RefDistanceCm": 120,
+    "Loop": true,
+    "Note": "the stew pot on the cooker"
+  },
+  {
+    "Name": "1_4__kids",
+    "Scene": "1_4",
+    "Id": "kids",
+    "Sound": "amb.1_4.kids",
+    "Location": {
+      "X": 60,
+      "Y": -210,
+      "Z": 80
+    },
+    "Volume": 1,
+    "RefDistanceCm": 220,
+    "Loop": true,
+    "Note": "June and Milo playing in the living room"
+  },
+  {
+    "Name": "1_4__clatter",
+    "Scene": "1_4",
+    "Id": "clatter",
+    "Sound": "amb.1_4.clatter",
+    "Location": {
+      "X": 140,
+      "Y": 260,
+      "Z": 90
+    },
+    "Volume": 1,
+    "RefDistanceCm": 200,
+    "Loop": true,
+    "Note": "plates and cutlery at the table"
+  },
+  {
+    "Name": "1_4__tv",
+    "Scene": "1_4",
+    "Id": "tv",
+    "Sound": "amb.1_4.tv",
+    "Location": {
+      "X": 250,
+      "Y": -247,
+      "Z": 80
+    },
+    "Volume": 1,
+    "RefDistanceCm": 150,
+    "Loop": true,
+    "Note": "the family's TV (Milo watches it)"
+  },
+  {
+    "Name": "1_4__street",
+    "Scene": "1_4",
+    "Id": "street",
+    "Sound": "amb.1_4.street",
+    "Location": {
+      "X": -350,
+      "Y": -205,
+      "Z": 140
+    },
+    "Volume": 1,
+    "RefDistanceCm": 300,
+    "Loop": true,
+    "Note": "the street through the front window"
+  },
+  {
+    "Name": "1_4__fridge",
+    "Scene": "1_4",
+    "Id": "fridge",
+    "Sound": "amb.1_4.fridge_hum",
+    "Location": {
+      "X": 150,
+      "Y": 340,
+      "Z": 40
+    },
+    "Volume": 1,
+    "RefDistanceCm": 80,
+    "Loop": true,
+    "Note": "the fridge's hum"
+  }
+]

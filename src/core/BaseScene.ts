@@ -3,12 +3,15 @@ import type { GameContext } from './Game';
 import type { GoToOptions } from './SceneManager';
 import { CollisionWorld } from './Collision';
 import type { Surface, Vec3Tuple } from './types';
-import type { MarkDef, SceneDef, SetPlacement } from '../data/schema';
+import type { BakeEmitterDef, LightDef, MarkDef, SceneDef, SetPlacement, SoundEmitterDef } from '../data/schema';
+import { createLight, lightTarget } from '../rendering/lighting';
 import { createPS1Material } from '../rendering/ps1Material';
 import { IdleAnimator, SpeechFlap, findIdleClip, talk } from '../assets/modelAnimation';
 import { createStaticMaterial, isStaticMaterial, remapUVs, setStaticGain, staticGainOf } from '../assets/placeholderModels';
 import { DialogueSystem } from '../dialogue/DialogueSystem';
 import type { DialogueData, DialogueLine } from '../data/schema';
+import type { GameEvents } from './events';
+import type { AudioHandle, PlayOptions } from '../audio/AudioSystem';
 import { PropBatches, bakePropMesh, mirrorGeometryY, propColliders, type PlacePropOptions, type PropParts } from './props';
 
 export type { PlacePropOptions, PropParts } from './props';
@@ -145,6 +148,49 @@ export abstract class BaseScene implements GameScene {
   retire(): void {
     if (!this.lifetime.signal.aborted) this.lifetime.abort();
     this.stopSpeakers();
+    // what on() / loop() / track() took: unsubscribed and stopped as the scene leaves
+    const offs = this.scopedOffs;
+    this.scopedOffs = [];
+    for (let i = 0; i < offs.length; i++) offs[i]();
+    const sounds = this.scopedSounds;
+    this.scopedSounds = [];
+    for (let i = 0; i < sounds.length; i++) sounds[i].h.stop(sounds[i].fade);
+  }
+
+  // ---------------- scene-scoped events and sounds ----------------
+
+  private scopedOffs: (() => void)[] = [];
+  private scopedSounds: { h: AudioHandle; fade: number }[] = [];
+
+  /**
+   * Subscribe to a game event for this scene's lifetime: unsubscribed as the scene exits
+   * (retire), so a scene never forgets an `off`. Returns the unsubscribe for an earlier stop.
+   *   this.on('interact:use', ({ id }) => { ... });
+   */
+  protected on<K extends keyof GameEvents>(event: K, fn: (payload: GameEvents[K]) => void): () => void {
+    const off = this.ctx.events.on(event, fn);
+    if (!this.alive) {
+      off();
+      return off;
+    }
+    this.scopedOffs.push(off);
+    return off;
+  }
+
+  /**
+   * Play a looping sound for this scene's lifetime (ctx.audio.play with loop: true): stopped
+   * with `stopFade` seconds of fade as the scene exits. Returns the handle (volume, position).
+   *   this.hum = this.loop('amb.shop.hum', { volume: 0.07, fadeIn: 2 });
+   */
+  protected loop(id: string, opts: PlayOptions = {}, stopFade = 0.3): AudioHandle {
+    return this.track(this.ctx.audio.play(id, { loop: true, ...opts }), stopFade);
+  }
+
+  /** Stop a sound this scene started (a loop, a long one-shot) as the scene exits. Returns it. */
+  protected track(h: AudioHandle, stopFade = 0.3): AudioHandle {
+    if (!this.alive) h.stop(stopFade);
+    else this.scopedSounds.push({ h, fade: stopFade });
+    return h;
   }
 
   /**
@@ -440,6 +486,86 @@ export abstract class BaseScene implements GameScene {
   }
 
   /**
+   * Create real lights from data (scenes.json / sets.json `lights`, rendering/lighting.ts) and
+   * add them (and a spot's or directional light's target) to the scene, in list order. A light
+   * with a `variant` is made only when `opts.variant` equals it; one with a `socket` stands at
+   * `opts.socket(ref)` plus its offset (its authored `pos` when that returns nothing). Returns
+   * them by id; the scene code drives their flicker:
+   *   const lights = this.addLights(this.def.lights);
+   *   this.tube = lights.get('tube') as THREE.PointLight;
+   */
+  addLights(list: readonly LightDef[] | undefined, opts: { variant?: string; socket?: (ref: string) => THREE.Vector3 | undefined; only?: readonly string[] } = {}): Map<string, THREE.Light> {
+    const out = new Map<string, THREE.Light>();
+    if (!list) return out;
+    for (let i = 0; i < list.length; i++) {
+      const def = list[i];
+      if (def.variant !== undefined && def.variant !== opts.variant) continue;
+      if (opts.only && !opts.only.includes(def.id)) continue;
+      const at = def.socket ? opts.socket?.(def.socket) : undefined;
+      const light = createLight(def, at);
+      this.scene.add(light);
+      const t = lightTarget(light);
+      if (t) this.scene.add(t);
+      out.set(def.id, light);
+    }
+    return out;
+  }
+
+  /**
+   * One of this scene's light defs (scenes.json `lights`) by id, for a light the scene makes or
+   * moves itself (one riding on a prop, a rig's second setting). Unknown: one warning, a dark point.
+   */
+  protected lightDef(id: string, variant?: string): LightDef {
+    const d = this.def.lights?.find((l) => l.id === id && (variant === undefined || l.variant === variant));
+    if (!d) {
+      warnOnce(`light:${this.id}:${id}`, `[scenes] scene "${this.id}" has no light "${id}"`);
+      return { id, type: 'point', color: '#000000', intensity: 0, pos: [0, 0, 0] };
+    }
+    return d;
+  }
+
+  /** A set's baked fill for a variant (sets.json `bake.<variant>`), or none. */
+  protected setBake(setId: string, variant = 'default'): readonly BakeEmitterDef[] {
+    return this.ctx.data.sets?.sets[setId]?.bake?.[variant] ?? NO_EMITTERS;
+  }
+
+  /** A set's real lights (sets.json `lights`), for addLights. */
+  setLights(setId: string): readonly LightDef[] | undefined {
+    return this.ctx.data.sets?.sets[setId]?.lights;
+  }
+
+  /**
+   * A positioned sound of this scene (scenes.json `sounds`): its asset, position, volume and
+   * rolloff distance. Unknown: one warning and a silent stand-in at the origin.
+   */
+  protected soundAt(name: string): SoundEmitterDef {
+    const s = this.def.sounds?.[name];
+    if (!s) {
+      warnOnce(`sound:${this.id}:${name}`, `[scenes] scene "${this.id}" has no sound "${name}"`);
+      return { sound: '', pos: [0, 0, 0], volume: 0 };
+    }
+    return s;
+  }
+
+  /**
+   * Play the scene's positioned sound `name` (scenes.json `sounds`): its asset at its `pos`
+   * with its `volume` and `refDistance`; `opts` adds or overrides (fadeIn, occlusion, offset,
+   * noCaption...). A `loop: true` emitter loops and is stopped as the scene exits (track).
+   * Not for per-frame use (it builds an options object); the handle carries volume/position.
+   */
+  protected playSound(name: string, opts: PlayOptions = {}, stopFade = 0.3): AudioHandle {
+    const s = this.soundAt(name);
+    const h = this.ctx.audio.play(s.sound, {
+      position: _soundAt.set(s.pos[0], s.pos[1], s.pos[2]),
+      volume: s.volume ?? 1,
+      refDistance: s.refDistance,
+      loop: s.loop,
+      ...opts,
+    });
+    return s.loop ? this.track(h, stopFade) : h;
+  }
+
+  /**
    * Light baked into placed props' vertices (placeProp: the `ps1Baked` attribute,
    * linear, a fraction of the albedo added on top of the real lights). Default
    * none: the prop is lit by the scene's real lights only. A scene with fake
@@ -686,6 +812,10 @@ export function markYaw(m: MarkDef): number {
 export function cellOf(x: number, z: number, size: number): string {
   return `${Math.floor(x / size)},${Math.floor(z / size)}`;
 }
+
+const NO_EMITTERS: readonly BakeEmitterDef[] = [];
+/** playSound's scratch position (the audio system copies it). */
+const _soundAt = new THREE.Vector3();
 
 const warned = new Set<string>();
 function warnOnce(key: string, msg: string): void {

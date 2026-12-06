@@ -1,6 +1,5 @@
 import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
-import type { AudioHandle } from '../audio/AudioSystem';
 
 /**
  * "end": the demo's last screen. The picture is black and silent (no body: the player is
@@ -20,7 +19,7 @@ import type { AudioHandle } from '../audio/AudioSystem';
  * to the cutscene bed row: END_MUSIC.volume puts it at I -22 LUFS at the output (BS.1770 at
  * outputNode, default volumes; measured I -22.0 / M -21.2 / S -21.9, -24.2 I through a 180 Hz
  * high-pass, peaks -12 dBFS). It plays until the
- * player picks: PLAY AGAIN or MAIN MENU leave this scene, and exit() fades it out over
+ * player picks: PLAY AGAIN or MAIN MENU leave this scene, and the scene's exit fades it out over
  * END_MUSIC.release while the screen fades (never cut). The black second before it stays
  * silent (the spec's hard cut).
  * Unreal: a tiny level (or the last sequence's end) with WBP_EndScreen, input mode UI only;
@@ -33,7 +32,6 @@ export const END_MUSIC = { volume: 0.54, attack: 0.12, release: 1.6 } as const;
 
 export default class EndCard extends BaseScene {
   readonly assets: string[] = ['music.endRock'];
-  private music: AudioHandle | null = null;
 
   constructor(ctx: GameContext) {
     super('end', ctx);
@@ -56,12 +54,11 @@ export default class EndCard extends BaseScene {
     if (!(await this.wait(END_BLACK))) return;
     ctx.game.endScreen();
     // the breakdown hits as the thanks line steps up; it loops until the player picks
-    this.music = ctx.audio.play('music.endRock', { loop: true, volume: END_MUSIC.volume, fadeIn: END_MUSIC.attack });
+    // scene-scoped (BaseScene.loop): faded out over END_MUSIC.release as the scene exits
+    this.loop('music.endRock', { volume: END_MUSIC.volume, fadeIn: END_MUSIC.attack }, END_MUSIC.release);
   }
 
   exit(ctx: GameContext): void {
-    this.music?.stop(END_MUSIC.release);
-    this.music = null;
     ctx.hud.setCinematic(false);
   }
 }

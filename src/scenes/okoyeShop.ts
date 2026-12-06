@@ -4,6 +4,7 @@ import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { TuningBenchDef, TuningCueDef, TuningCueOn } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
+import { applyLight } from '../rendering/lighting';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
 import { TuningMinigame } from '../minigames/tuning/TuningMinigame';
 import { ShotMover, type ShotKey } from '../cutscenes/ShotMover';
@@ -79,15 +80,12 @@ type V3 = [number, number, number];
 /**
  * The shop's static props are sets.json set `okoye_shop` (placeSet); the scene reads the named
  * rows it drives (`scope`, `bench_lamp`, `radio`, `clock`, `front_door`). Okoye's and the
- * passer-by's marks are scenes.json 1_2 `marks` (okoye, figure_day, figure_dusk).
+ * passer-by's marks are scenes.json 1_2 `marks` (okoye, figure_day, figure_dusk), and so is the
+ * staging: the suit on the bench (suit_bench), where Leah sits there (bench_seat, Okoye turns to
+ * her), the suit screen on the counter where Okoye has it (suit_counter) and where it slides to,
+ * the rubber mat (suit_mat). The room's lights are its `lights`; its positioned sounds `sounds`.
  */
 const SET = 'okoye_shop';
-const SUIT_BENCH: V3 = [-1.3, 0.9, -2.96];
-/** Where Leah sits at the bench (Okoye turns to her there). */
-const BENCH_SEAT: V3 = [-1.45, 0, -2.2];
-/** The suit screen on the counter: where Okoye has it, where it slides to (the rubber mat). */
-const SLIDE_FROM: V3 = [-0.52, 0.955, 0.1];
-const SLIDE_TO: V3 = [-0.8, 0.955, 0.44];
 const SLIDE_SECONDS = 0.85;
 /** Okoye turns toward Leah by at most this much (radians) either way while she is in the shop's front. */
 const OKOYE_TURN = 0.6;
@@ -116,8 +114,6 @@ const TEXT_TO_DUSK = 0.45;
 const STREET_WITHIN = { minX: -16, maxX: 16, minZ: 3.8, maxZ: 26 };
 /** The kerbside bin (block frame x, z) left out of the window's view. */
 const STREET_BIN: [number, number] = [29.2, -50.85];
-/** The lamp across the road whose pool the figure stands in (block lamp at x 23, south side): its head. */
-const POOL_LAMP: V3 = [-8, 6.6, 12.3];
 
 // ---- mix (linear volumes; levels in tests/tuning.test.ts and the CLAUDE.md loudness table) ----
 export const OKOYE_MIX = {
@@ -146,19 +142,17 @@ export const OKOYE_MIX = {
 const MIX = OKOYE_MIX;
 
 // ---- light ----
-const WINDOW_DAY = new THREE.Color('#c4ccd0');
 /**
  * Dusk is the blue hour (ART r3 #7: the time skip stayed grey and only dimmed): the light
  * through the window turns cold blue, the sky and fog deep blue, the street drops into blue
  * shadow (the ambient's colour, AMBIENT_DUSK, carries the cast over its dimmed daylight
  * bake), the glass holds the blue sky, the post grade leans the shadows bluer
  * (SHADOW_TINT_DUSK, GRADE_DUSK), and against it the warm lights: the room's batten goes
- * tungsten (BATTEN_DUSK) and the sodium lamps strike (a dull red glow at LAMP_STRIKE, then
+ * tungsten (BATTEN_DUSK; its day colour and the window's are scenes.json 1_2 lights) and the sodium lamps strike (a dull red glow at LAMP_STRIKE, then
  * orange at full) across the road.
  */
 const WINDOW_DUSK = new THREE.Color('#6a7cb4');
 const AMBIENT_DUSK = new THREE.Color('#4a5f9c');
-const BATTEN_DAY = new THREE.Color('#d8e0d0');
 const BATTEN_DUSK = new THREE.Color('#ffc890');
 const SHADOW_TINT_DUSK = new THREE.Color(0.012, 0.03, 0.1);
 const GRADE_DUSK = 1.3;
@@ -181,7 +175,6 @@ const SODIUM_FULL = new THREE.Color(1.0, 0.62, 0.25);
  */
 const BG_DAY = new THREE.Color('#7d8283');
 const BG_DUSK = new THREE.Color('#1a2440');
-const WINDOW_POWER = 44;
 const WINDOW_POWER_DUSK = 13;
 /**
  * The daylight: a wide spot outside the glass aimed into the shop (no shadow maps,
@@ -190,14 +183,8 @@ const WINDOW_POWER_DUSK = 13;
  * (Okoye, the counter's front, the floor) catch it, the bay's sets are backlit, and
  * the cone misses the pavement under it.
  */
-const WINDOW_LIGHT: V3 = [-0.9, 2.6, 4.9];
-const WINDOW_AIM: V3 = [-0.6, 0.7, -2.2];
-const WINDOW_CONE = 0.78;
-const BATTEN_POWER = 5;
-const LAMP_POWER = 1.8;
-const STREETLAMP_POWER = 30;
-const STREETLAMP_COLOR = '#ff9a40';
-const STREETLAMP_REACH = 11;
+// (its pose, cone and power by day: scenes.json 1_2 light 'window'; the batten's, the bench
+// lamp's and the street lamp's likewise: the dusk below scales them from those)
 /** The street's baked daylight (prelight, linear fraction of albedo) by day; its bake gain at dusk. */
 const STREET_SKY = new THREE.Color(0.5, 0.53, 0.57);
 const STREET_DUSK_GAIN = 0.16;
@@ -222,9 +209,6 @@ export default class OkoyeShop extends BaseScene {
     'sfx.phone.buzz', 'sfx.door.locked', 'sfx.voice.murmur', 'model.arms.leah',
   ];
 
-  private ownMats: THREE.Material[] = [];
-  private offs: (() => void)[] = [];
-  private sounds: AudioHandle[] = [];
   private radioH: AudioHandle | null = null;
   private radioHissH: AudioHandle | null = null;
   private humH: AudioHandle | null = null;
@@ -243,6 +227,14 @@ export default class OkoyeShop extends BaseScene {
   private sodiumMat!: THREE.MeshLambertMaterial;
   private sodiumGlow!: THREE.MeshLambertMaterial;
   private ambient: THREE.AmbientLight | null = null;
+  // the lights' rest values (scenes.json 1_2 lights), read once
+  private readonly windowDay = new THREE.Color(this.lightDef('window').color);
+  private readonly windowPower = this.lightDef('window').intensity;
+  private readonly battenPower = this.lightDef('batten').intensity;
+  private readonly battenDay = new THREE.Color(this.lightDef('batten').color);
+  private readonly streetLampPower = this.lightDef('street_lamp').intensity;
+  /** The street lamp's dusk level 0..1 (applyDusk). */
+  private lampOn = 0;
   /** The day's ambient colour, shadow tint and grade (dusk lerps away from them). */
   private readonly ambientDay = new THREE.Color();
   private readonly shadowTintDay = new THREE.Color();
@@ -272,9 +264,13 @@ export default class OkoyeShop extends BaseScene {
   private readonly okoyeMark = this.mark('okoye');
   private readonly figureDay = this.mark('figure_day');
   private readonly figureDusk = this.mark('figure_dusk');
+  private readonly SUIT_BENCH: V3 = this.mark('suit_bench').pos;
+  private readonly BENCH_SEAT: V3 = this.mark('bench_seat').pos;
+  private readonly SLIDE_FROM: V3 = this.mark('suit_counter').pos;
+  private readonly SLIDE_TO: V3 = this.mark('suit_mat').pos;
   private lampPos = new THREE.Vector3(...this.lampAt);
   private readonly scopePos = new THREE.Vector3(this.scopeAt[0] - 0.09, this.scopeAt[1] + 0.14, this.scopeAt[2] + 0.2);
-  private readonly suitPos = new THREE.Vector3(SUIT_BENCH[0], SUIT_BENCH[1] + 0.14, SUIT_BENCH[2] + 0.06);
+  private readonly suitPos = new THREE.Vector3(this.SUIT_BENCH[0], this.SUIT_BENCH[1] + 0.14, this.SUIT_BENCH[2] + 0.06);
 
   // the bench direction (tuning.json `bench`)
   private bench: TuningBenchDef | null = null;
@@ -306,8 +302,7 @@ export default class OkoyeShop extends BaseScene {
   }
 
   private mat<T extends THREE.Material>(m: T): T {
-    this.ownMats.push(m);
-    return m;
+    return this.own(m);
   }
 
   async load(ctx: GameContext): Promise<void> {
@@ -394,7 +389,7 @@ export default class OkoyeShop extends BaseScene {
       src.parent?.add(st);
       this.suitStatic = st;
     }
-    this.layFlat(SLIDE_FROM, 0.3);
+    this.layFlat(this.SLIDE_FROM, 0.3);
   }
 
   /** The suit lying screen-up on the counter at `p`, turned by `yaw`. */
@@ -409,7 +404,7 @@ export default class OkoyeShop extends BaseScene {
 
   /** The suit standing on the bench, screen to Leah. */
   private standOnBench(): void {
-    this.suit.position.set(...SUIT_BENCH);
+    this.suit.position.set(...this.SUIT_BENCH);
     this.suit.rotation.set(0, 0.12, 0);
     this.suitBody.rotation.set(-0.08, 0, 0);
     this.suitBody.position.set(0, 0, 0);
@@ -447,7 +442,8 @@ export default class OkoyeShop extends BaseScene {
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5.2), this.sodiumGlow);
     this.ownGeometry(pool, pool.geometry);
     pool.rotation.x = -Math.PI / 2;
-    pool.position.set(POOL_LAMP[0], 0.012, POOL_LAMP[2] + 0.9);
+    const head = this.lightDef('street_lamp').pos ?? [0, 0, 0];
+    pool.position.set(head[0], 0.012, head[2] + 0.9);
     this.scene.add(pool);
     // the passer-by: a suited figure standing across the street, too still
     this.figure = this.addModel('model.figure', this.figureDay.pos, this.figureDay.yaw);
@@ -456,13 +452,14 @@ export default class OkoyeShop extends BaseScene {
 
   private buildLights(): void {
     for (const c of this.scene.children) if ((c as THREE.AmbientLight).isAmbientLight) this.ambient = c as THREE.AmbientLight;
-    this.windowLight = new THREE.SpotLight(WINDOW_DAY, WINDOW_POWER, 13, WINDOW_CONE, 0.85, 1.6);
-    this.windowLight.position.set(...WINDOW_LIGHT);
-    this.windowLight.target.position.set(...WINDOW_AIM);
-    this.scene.add(this.windowLight, this.windowLight.target);
-    this.battenLight = this.addPointLight([-1.0, 2.55, 0.15], '#d8e0d0', BATTEN_POWER, 6.5);
-    this.lampLight = this.addPointLight([this.lampPos.x, this.lampPos.y, this.lampPos.z], '#ffb468', LAMP_POWER, 2.2);
-    this.streetLamp = this.addPointLight(POOL_LAMP, STREETLAMP_COLOR, 0, STREETLAMP_REACH);
+    // scenes.json 1_2 lights: the daylight's spot through the window, the batten, the bench lamp
+    // (moved onto its Light socket once the set is placed), the lamp across the road (off by day)
+    const lights = this.addLights(this.def.lights);
+    this.windowLight = lights.get('window') as THREE.SpotLight;
+    this.battenLight = lights.get('batten') as THREE.PointLight;
+    this.lampLight = lights.get('lamp') as THREE.PointLight;
+    this.streetLamp = lights.get('street_lamp') as THREE.PointLight;
+    this.streetLamp.intensity = 0;
   }
 
   /**
@@ -531,72 +528,72 @@ export default class OkoyeShop extends BaseScene {
     this.shadowTintDay.copy(ctx.renderer.shadowTint);
     this.gradeDay = ctx.renderer.grade;
     this.applyDusk(0);
-    a.setReverb('small');
-    this.humH = a.play('amb.shop.hum', { loop: true, volume: MIX.hum, position: _v.set(-0.5, 1.6, -1.6), refDistance: 3, noCaption: true });
-    this.radioH = a.play('amb.shop.radio', { loop: true, volume: MIX.radio, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.2, rate: 1.06, offset: Math.random() * 4 });
-    this.radioHissH = a.play('amb.shop.radio_hiss', { loop: true, volume: MIX.radioHiss, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.2, noCaption: true });
-    this.streetH = a.play('amb.shop.street', { loop: true, volume: MIX.street, position: _v.set(-0.9, 1.4, 4.2), refDistance: 3, noCaption: true, occlusion: true });
+    // the beds (scenes.json 1_2 sounds; the radio's at its row): stopped as the scene exits (BaseScene.loop)
+    const hum = this.soundAt('hum');
+    const street = this.soundAt('street');
+    this.humH = this.loop(hum.sound, { volume: MIX.hum, position: _v.set(...hum.pos), refDistance: hum.refDistance, noCaption: true });
+    this.radioH = this.loop('amb.shop.radio', { volume: MIX.radio, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.2, rate: 1.06, offset: Math.random() * 4 });
+    this.radioHissH = this.loop('amb.shop.radio_hiss', { volume: MIX.radioHiss, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.2, noCaption: true });
+    this.streetH = this.loop(street.sound, { volume: MIX.street, position: _v.set(...street.pos), refDistance: street.refDistance, noCaption: true, occlusion: true });
     this.streetH.setOcclusion(1, 0);
-    this.sounds = [this.humH, this.radioH, this.radioHissH, this.streetH];
     this.clockNext = 0.5;
 
     const fresh = !ctx.flags.get('1_2_slid');
     // the shop door closing behind her: the bell on its spring (not behind the title card)
     if (!ctx.scenes.entry?.backdrop) {
-      a.play('sfx.shop.door', { volume: MIX.door, position: _v.set(1.85, 1.0, 3.5), refDistance: 2, noCaption: true });
+      const door = this.soundAt('door');
+      a.play(door.sound, { volume: MIX.door, position: _v.set(...door.pos), refDistance: door.refDistance, noCaption: true });
       a.play('sfx.shop.bell', { volume: MIX.bell, position: this.bellPos, refDistance: 2 });
     }
     // restore the suit where the flags put it
     if (ctx.flags.get('1_2_taken')) this.suit.visible = false;
-    else if (!fresh) this.layFlat(SLIDE_TO, -0.15);
-    else this.layFlat(SLIDE_FROM, 0.3);
+    else if (!fresh) this.layFlat(this.SLIDE_TO, -0.15);
+    else this.layFlat(this.SLIDE_FROM, 0.3);
     this.figure.visible = true;
     this.figure.position.set(...this.figureDay.pos);
     this.okoye.visible = true;
 
-    this.offs.push(
-      ctx.events.on('dialogue:line', ({ id }) => {
-        if (id === '1_2_030_okoye' && this.slideT < 0 && !ctx.flags.get('1_2_slid')) this.startSlide();
-        if (id === '1_2_080_okoye') {
-          // his quiet line: a look out at the street first, then he turns to her for "Fix the suit, Leah."
-          const line = this.lineDef(id);
-          this.glanceUntil = this.t + (line ? DialogueSystem.durationFor(line) : 5) * OKOYE_GLANCE_SHARE;
-        }
-        this.armCues('line', id);
-      }),
-      ctx.events.on('dialogue:lineEnd', ({ id }) => {
-        this.armCues('lineEnd', id);
-      }),
-      // the greet cut short before "Mrs. Adeyemi's...": the suit still slides over (never stranded)
-      ctx.events.on('dialogue:sequenceEnd', ({ id }) => {
-        if (id === '1_2_greet' && this.alive && this.slideT < 0 && !ctx.flags.get('1_2_slid')) this.startSlide();
-      }),
-      ctx.events.on('interact:use', ({ id }) => {
-        if (id !== '1_2_screen') return;
-        // her hands take it off the counter (ViewArms A_LeahArms_TakeScreen, scenes.json "arms"); without the rig it just goes
-        if (ctx.player.arms.ready('A_LeahArms_TakeScreen')) ctx.player.arms.holdOnGrab(this.suitBody, 'SOCKET_Screen', 'hide');
-        else this.suit.visible = false;
-      }),
-      ctx.events.on('custom', ({ event, payload }) => {
-        if (event === '1_2.repair') void this.repair();
-        else if (event === '1_2.radio_off') this.radioOff();
-        else if (event === '1_2.dusk') {
-          const s = (payload as { seconds?: number } | undefined)?.seconds ?? 6;
-          this.duskRate = 1 / Math.max(0.1, s);
-          this.okoye.visible = false;
-          this.figure.position.set(...this.figureDusk.pos);
-          this.figure.rotation.y = Math.PI * 0.94;
-          this.figure.visible = true;
-        } else if (event === '1_2.end') {
-          // the room goes with the picture: the beds fade into the held black (the clock carries it)
-          const s = (payload as { seconds?: number } | undefined)?.seconds ?? 2;
-          this.humH?.setVolume(0, s);
-          this.streetH?.setVolume(0, s);
-          this.radioH?.setVolume(0, s);
-          this.radioHissH?.setVolume(0, s);
-        }
-      }),
-    );
+    this.on('dialogue:line', ({ id }) => {
+      if (id === '1_2_030_okoye' && this.slideT < 0 && !ctx.flags.get('1_2_slid')) this.startSlide();
+      if (id === '1_2_080_okoye') {
+        // his quiet line: a look out at the street first, then he turns to her for "Fix the suit, Leah."
+        const line = this.lineDef(id);
+        this.glanceUntil = this.t + (line ? DialogueSystem.durationFor(line) : 5) * OKOYE_GLANCE_SHARE;
+      }
+      this.armCues('line', id);
+    });
+    this.on('dialogue:lineEnd', ({ id }) => {
+      this.armCues('lineEnd', id);
+    });
+    // the greet cut short before "Mrs. Adeyemi's...": the suit still slides over (never stranded)
+    this.on('dialogue:sequenceEnd', ({ id }) => {
+      if (id === '1_2_greet' && this.alive && this.slideT < 0 && !ctx.flags.get('1_2_slid')) this.startSlide();
+    });
+    this.on('interact:use', ({ id }) => {
+      if (id !== '1_2_screen') return;
+      // her hands take it off the counter (ViewArms A_LeahArms_TakeScreen, scenes.json "arms"); without the rig it just goes
+      if (ctx.player.arms.ready('A_LeahArms_TakeScreen')) ctx.player.arms.holdOnGrab(this.suitBody, 'SOCKET_Screen', 'hide');
+      else this.suit.visible = false;
+    });
+    this.on('custom', ({ event, payload }) => {
+      if (event === '1_2.repair') void this.repair();
+      else if (event === '1_2.radio_off') this.radioOff();
+      else if (event === '1_2.dusk') {
+        const s = (payload as { seconds?: number } | undefined)?.seconds ?? 6;
+        this.duskRate = 1 / Math.max(0.1, s);
+        this.okoye.visible = false;
+        this.figure.position.set(...this.figureDusk.pos);
+        this.figure.rotation.y = Math.PI * 0.94;
+        this.figure.visible = true;
+      } else if (event === '1_2.end') {
+        // the room goes with the picture: the beds fade into the held black (the clock carries it)
+        const s = (payload as { seconds?: number } | undefined)?.seconds ?? 2;
+        this.humH?.setVolume(0, s);
+        this.streetH?.setVolume(0, s);
+        this.radioH?.setVolume(0, s);
+        this.radioHissH?.setVolume(0, s);
+      }
+    });
   }
 
   private lineDef(id: string) {
@@ -610,7 +607,7 @@ export default class OkoyeShop extends BaseScene {
 
   private startSlide(): void {
     this.slideT = 0;
-    this.ctx.audio.play('sfx.shop.slide', { volume: MIX.slide, position: _v.set(SLIDE_FROM[0], 1.0, SLIDE_FROM[2]), refDistance: 1.5 });
+    this.ctx.audio.play('sfx.shop.slide', { volume: MIX.slide, position: _v.set(this.SLIDE_FROM[0], 1.0, this.SLIDE_FROM[2]), refDistance: 1.5 });
   }
 
   /** Okoye clicks the radio off: the shop goes quiet for his quiet line. */
@@ -775,9 +772,9 @@ export default class OkoyeShop extends BaseScene {
   /** The bench shots give the street lamp's light back: off, at the lamp across the road. */
   private releaseShotLight(): void {
     this.move.releaseLight();
-    this.streetLamp.position.set(...POOL_LAMP);
-    this.streetLamp.color.set(STREETLAMP_COLOR);
-    this.streetLamp.distance = STREETLAMP_REACH;
+    const L = this.lightDef('street_lamp');
+    applyLight(this.streetLamp, L);
+    this.streetLamp.intensity = this.streetLampPower * this.lampOn;
   }
 
   update(dt: number, ctx: GameContext): void {
@@ -786,7 +783,7 @@ export default class OkoyeShop extends BaseScene {
     // with a look out of the window on his quiet line)
     let want: number;
     if (this.running) {
-      want = this.t < this.glanceUntil ? OKOYE_WINDOW_YAW : Math.atan2(BENCH_SEAT[0] - this.okoyeMark.pos[0], BENCH_SEAT[2] - this.okoyeMark.pos[2]);
+      want = this.t < this.glanceUntil ? OKOYE_WINDOW_YAW : Math.atan2(this.BENCH_SEAT[0] - this.okoyeMark.pos[0], this.BENCH_SEAT[2] - this.okoyeMark.pos[2]);
     } else {
       const p = ctx.player.position;
       want = THREE.MathUtils.clamp(Math.atan2(p.x - this.okoyeMark.pos[0], p.z - this.okoyeMark.pos[2]), -OKOYE_TURN, OKOYE_TURN);
@@ -799,7 +796,7 @@ export default class OkoyeShop extends BaseScene {
       this.slideT += dt;
       const k = Math.min(1, this.slideT / SLIDE_SECONDS);
       const e = 1 - (1 - k) * (1 - k) * (1 - k);
-      this.suit.position.set(SLIDE_FROM[0] + (SLIDE_TO[0] - SLIDE_FROM[0]) * e, SLIDE_FROM[1], SLIDE_FROM[2] + (SLIDE_TO[2] - SLIDE_FROM[2]) * e);
+      this.suit.position.set(this.SLIDE_FROM[0] + (this.SLIDE_TO[0] - this.SLIDE_FROM[0]) * e, this.SLIDE_FROM[1], this.SLIDE_FROM[2] + (this.SLIDE_TO[2] - this.SLIDE_FROM[2]) * e);
       this.suit.rotation.y = 0.3 - 0.45 * e;
       if (k >= 1) {
         this.slideT = -1;
@@ -844,7 +841,7 @@ export default class OkoyeShop extends BaseScene {
       else lamp = f < 1.1 ? (Math.sin(f * 41) > 0.2 ? 0.25 : 1) * (0.6 + 0.4 * Math.min(1, f / 1.1)) : 1;
       if (f > 1.4) this.flicker = -1;
     }
-    this.lampLight.intensity = LAMP_POWER * lamp;
+    this.lampLight.intensity = this.lightDef('lamp').intensity * lamp;
     this.lampMat.emissive.copy(LAMP_GLOW).multiplyScalar(lamp);
     if (this.burstK > 0) {
       this.burstK = Math.max(0, this.burstK - dt * 0.3);
@@ -863,10 +860,11 @@ export default class OkoyeShop extends BaseScene {
    * takes over warm, the street sinks into blue and the sodium lamps strike (see WINDOW_DUSK).
    */
   private applyDusk(k: number): void {
-    this.windowLight.color.copy(WINDOW_DAY).lerp(WINDOW_DUSK, k);
-    this.windowLight.intensity = WINDOW_POWER + (WINDOW_POWER_DUSK - WINDOW_POWER) * k;
-    this.battenLight.intensity = BATTEN_POWER * (1 + 0.5 * k);
-    this.battenLight.color.copy(BATTEN_DAY).lerp(BATTEN_DUSK, k);
+    const wp = this.windowPower;
+    this.windowLight.color.copy(this.windowDay).lerp(WINDOW_DUSK, k);
+    this.windowLight.intensity = wp + (WINDOW_POWER_DUSK - wp) * k;
+    this.battenLight.intensity = this.battenPower * (1 + 0.5 * k);
+    this.battenLight.color.copy(this.battenDay).lerp(BATTEN_DUSK, k);
     const bg = this.scene.background as THREE.Color | null;
     if (bg) bg.copy(BG_DAY).lerp(BG_DUSK, k);
     const fog = this.scene.fog as THREE.Fog | null;
@@ -885,17 +883,14 @@ export default class OkoyeShop extends BaseScene {
     // the sodium lamps: off, a dull red strike, then warming to full orange
     const strike = k >= LAMP_STRIKE ? Math.min(1, (k - LAMP_STRIKE) / (LAMP_FULL - LAMP_STRIKE)) : -1;
     const lampOn = strike < 0 ? 0 : 0.3 + 0.7 * strike * strike;
-    this.streetLamp.intensity = STREETLAMP_POWER * lampOn;
+    this.lampOn = lampOn;
+    this.streetLamp.intensity = this.streetLampPower * lampOn;
     if (strike < 0) this.sodiumMat.emissive.setRGB(0, 0, 0);
     else this.sodiumMat.emissive.copy(SODIUM_STRIKE).lerp(SODIUM_FULL, strike).multiplyScalar(0.55 + 0.45 * strike);
     this.sodiumGlow.opacity = 0.62 * lampOn;
   }
 
   exit(ctx: GameContext): void {
-    for (const off of this.offs) off();
-    this.offs = [];
-    for (const s of this.sounds) s.stop(0.3);
-    this.sounds = [];
     this.burstBodyH?.stop(0.1);
     this.burstBodyH = null;
     this.radioH = this.radioHissH = this.humH = this.streetH = null;
@@ -911,7 +906,5 @@ export default class OkoyeShop extends BaseScene {
     super.dispose();
     this.tuning?.dispose();
     this.tuning = null;
-    for (const m of this.ownMats) m.dispose();
-    this.ownMats = [];
   }
 }

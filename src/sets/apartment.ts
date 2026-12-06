@@ -4,6 +4,8 @@ import type { GameContext } from '../core/Game';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
 import { bakePropMesh } from '../core/props';
+import type { BakeEmitterDef } from '../data/schema';
+import { bakeEmitters, glowDef } from '../rendering/lighting';
 
 /**
  * Leah's apartment: the hero set of Act 1 (1.1 by morning; 1.5-1.8 by night; 2.4/2.5).
@@ -48,53 +50,14 @@ export const APT = {
   fridge: [2.69, 0, -2.08] as V3,
 } as const;
 
-interface Emitter {
-  p: V3;
-  radius: number;
-  col: V3;
-  wrap: number;
-  dir?: V3;
-  pow?: number;
-}
-
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 const _inv = new THREE.Matrix4();
 
-/** Fake light baked into the static pieces, by time of day. */
-const EMITTERS: Record<ApartmentLight, Emitter[]> = {
-  morning: [
-    // the window: flat grey daylight into the room, strongest on what faces it
-    { p: [-0.3, 1.5, -2.5], radius: 5.6, col: [0.34, 0.38, 0.41], wrap: 0.55, dir: [0, 0, 1], pow: 1.5 },
-    // the sill and the boards under the window catch the sky
-    { p: [-0.3, 0.3, -1.9], radius: 1.7, col: [0.2, 0.22, 0.24], wrap: 0.3, pow: 1.6 },
-    // the TV's cold spill over the rug, the table and the couch's front
-    { p: [-2.4, 0.8, -0.1], radius: 2.8, col: [0.16, 0.28, 0.5], wrap: 0.3, dir: [1, 0, 0], pow: 1.4 },
-    // the desk lamp left on all night: a small warm pool on the bench and the pegboard
-    { p: [-2.62, 1.12, -2.2], radius: 1.25, col: [1.1, 0.62, 0.26], wrap: 0.2, pow: 1.8 },
-    // the hood light over the hob
-    { p: [2.55, 1.5, -1.05], radius: 1.3, col: [0.7, 0.5, 0.26], wrap: 0.2, dir: [0, -1, 0], pow: 1.6 },
-    // the landing's bulb leaking under the front door: a thin warm line on the boards...
-    { p: [1.65, 0.0, 2.43], radius: 0.55, col: [0.55, 0.36, 0.15], wrap: 0, pow: 2 },
-    // ...thrown up the inside of the leaf and onto the locks off the boards it lights
-    { p: [1.65, 0.03, 2.12], radius: 1.75, col: [0.62, 0.42, 0.2], wrap: 0.55, pow: 1.3 },
-    // the daylight that crosses the room lands grey on the south wall, the door and the suit
-    { p: [-0.3, 1.7, -2.5], radius: 7.8, col: [0.17, 0.19, 0.2], wrap: 0.4, dir: [0, 0, 1], pow: 0.9 },
-    // the suit's standby screen: a breath of cold static light on its straps, the wall round it, the door's edge
-    { p: [2.55, 1.41, 2.1], radius: 1.15, col: [0.2, 0.24, 0.24], wrap: 0.35, pow: 1.6 },
-    // the charger's red LED low on the wall: the outlet, the cable, a smear on the boards
-    { p: [2.45, 0.34, 2.32], radius: 0.6, col: [0.5, 0.1, 0.05], wrap: 0.2, pow: 2 },
-  ],
-  night: [
-    { p: [-0.3, 1.5, -2.5], radius: 4.5, col: [0.05, 0.08, 0.1], wrap: 0.6, dir: [0, 0, 1], pow: 1.3 },
-    { p: [-2.4, 0.8, -0.1], radius: 3.2, col: [0.22, 0.36, 0.62], wrap: 0.3, dir: [1, 0, 0], pow: 1.3 },
-    { p: [-2.62, 1.12, -2.2], radius: 1.6, col: [1.4, 0.8, 0.32], wrap: 0.2, pow: 1.7 },
-    { p: [1.65, 0.0, 2.43], radius: 0.6, col: [0.7, 0.45, 0.18], wrap: 0, pow: 2 },
-    { p: [1.65, 0.03, 2.12], radius: 1.75, col: [0.6, 0.38, 0.16], wrap: 0.55, pow: 1.4 },
-    { p: [2.55, 1.41, 2.1], radius: 1.3, col: [0.26, 0.3, 0.3], wrap: 0.35, pow: 1.5 },
-    { p: [2.45, 0.34, 2.32], radius: 0.7, col: [0.6, 0.12, 0.06], wrap: 0.2, pow: 2 },
-  ],
-};
+/** The apartment's baked fill for a time of day (sets.json apartment `bake.<mode>`; none if absent). */
+export function apartmentBake(ctx: GameContext, mode: ApartmentLight): readonly BakeEmitterDef[] {
+  return ctx.data.sets?.sets.apartment?.bake?.[mode] ?? [];
+}
 
 /** The landing's bare bulb (only the hallway's own faces, behind the south wall). */
 const HALL_BULB: V3 = [1.6, 2.3, 3.25];
@@ -103,7 +66,7 @@ const HALL_BULB: V3 = [1.6, 2.3, 3.25];
  * The baked light at a vertex (BaseScene.prelight): bounce, the emitters of the time of
  * day, the street outside by daylight (or sodium by night), the landing behind the door.
  */
-export function apartmentLight(mode: ApartmentLight, x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+export function apartmentLight(mode: ApartmentLight, emitters: readonly BakeEmitterDef[], x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
   const day = mode === 'morning';
   // outside: the street and the tenement opposite, three storeys down and 15 m off
   if (z < -2.62 || y < -0.4) {
@@ -126,23 +89,9 @@ export function apartmentLight(mode: ApartmentLight, x: number, y: number, z: nu
   const win = day ? 0.6 + 0.4 * clamp01((-z + 2.4) / 4.8) : 0.5;
   const b = (day ? 1 : 0.35) * (0.45 + 0.55 * hi) * win * (ny < -0.5 ? 1.15 : ny > 0.5 ? 0.6 : 1);
   out.set(0.05 * b, 0.058 * b, 0.066 * b);
-  for (const E of EMITTERS[mode]) {
-    const dx = E.p[0] - x;
-    const dy = E.p[1] - y;
-    const dz = E.p[2] - z;
-    const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    if (d >= E.radius) continue;
-    const inv = d < 1e-3 ? 0 : 1 / d;
-    const lam = d < 1e-3 ? 1 : (dx * nx + dy * ny + dz * nz) * inv;
-    const facing = Math.max(0, (lam + E.wrap) / (1 + E.wrap));
-    if (facing <= 0) continue;
-    let front = 1;
-    if (E.dir) front = clamp01((-(dx * E.dir[0] + dy * E.dir[1] + dz * E.dir[2]) * inv + 0.15) / 0.5);
-    const w = Math.pow(1 - d / E.radius, E.pow ?? 2) * facing * front;
-    out.x += E.col[0] * w;
-    out.y += E.col[1] * w;
-    out.z += E.col[2] * w;
-  }
+  // the window, the TV, the desk lamp, the hood, the landing under the door, the suit's standby
+  // glow and the charger's LED (sets.json apartment `bake.<mode>`, DT_BakeEmitters)
+  bakeEmitters(emitters, x, y, z, nx, ny, nz, out);
   return out;
 }
 
@@ -159,8 +108,8 @@ const GLINT: Record<ApartmentLight, { p: V3; col: V3 }> = {
  * door, so the three locks read as polished metal at 320 x 240. Unreal: a metallic material
  * (M_AptBrass) under the level's lights does this for real.
  */
-export function brassLight(mode: ApartmentLight, x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
-  apartmentLight(mode, x, y, z, nx, ny, nz, out);
+export function brassLight(mode: ApartmentLight, emitters: readonly BakeEmitterDef[], x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+  apartmentLight(mode, emitters, x, y, z, nx, ny, nz, out);
   const g = GLINT[mode];
   const dx = g.p[0] - x;
   const dy = g.p[1] - y;
@@ -177,8 +126,8 @@ export function brassLight(mode: ApartmentLight, x: number, y: number, z: number
 }
 
 /** The photo's print behind its glass: the daylight on the wall by the door, so its faces read. */
-export function printLight(mode: ApartmentLight, x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
-  apartmentLight(mode, x, y, z, nx, ny, nz, out);
+export function printLight(mode: ApartmentLight, emitters: readonly BakeEmitterDef[], x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+  apartmentLight(mode, emitters, x, y, z, nx, ny, nz, out);
   const k = mode === 'morning' ? 1 : 0.5;
   return out.set(out.x * 1.2 + 0.1 * k, out.y * 1.2 + 0.09 * k, out.z * 1.2 + 0.07 * k);
 }
@@ -227,6 +176,11 @@ export class ApartmentSet {
     private readonly ctx: GameContext,
     readonly mode: ApartmentLight,
   ) {}
+
+  /** The baked fill of this time of day (sets.json apartment `bake.<mode>`). */
+  get bake(): readonly BakeEmitterDef[] {
+    return apartmentBake(this.ctx, this.mode);
+  }
 
   /** Every asset id the set uses (a scene lists them in its `assets`). */
   static readonly ASSETS = [
@@ -322,12 +276,13 @@ export class ApartmentSet {
   private bakeMoving(root: THREE.Object3D): void {
     root.updateMatrixWorld(true);
     const mode = this.mode;
+    const em = this.bake;
     const light = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 =>
-      apartmentLight(mode, x, y, z, nx, ny, nz, out);
+      apartmentLight(mode, em, x, y, z, nx, ny, nz, out);
     const brass = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 =>
-      brassLight(mode, x, y, z, nx, ny, nz, out);
+      brassLight(mode, em, x, y, z, nx, ny, nz, out);
     const print = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 =>
-      printLight(mode, x, y, z, nx, ny, nz, out);
+      printLight(mode, em, x, y, z, nx, ny, nz, out);
     const mats = new Map<THREE.Material, THREE.Material>();
     root.traverse((o) => {
       const mesh = o as THREE.Mesh;
@@ -392,21 +347,17 @@ export class ApartmentSet {
     osd(0, 240, 128, 248, 0.4, 0.024, sy - 0.137, this.tickerTex, 0.9);
   }
 
+  /**
+   * The four real lights of the time of day (sets.json apartment `lights`, variant = mode): the
+   * window, the TV (its flicker is the scene's), the desk lamp's cone (at the lamp's Light socket)
+   * and the hood light (at the kitchenette's Light socket).
+   */
   private buildLights(): void {
-    const day = this.mode === 'morning';
-    // 1. the window: flat grey sky from outside the glass (the wall it sits in stays a silhouette)
-    this.windowLight = this.host.addPointLight([-0.3, 1.75, -2.72], day ? '#b4c0c6' : '#3a5664', day ? 20 : 4, 5.8);
-    // 2. the TV: cold, flickering with the picture
-    this.tvLight = this.host.addPointLight([-2.25, 0.85, -0.1], '#7aa8e8', day ? 2.6 : 4.5, 3.4);
-    // 3. the desk lamp: a warm cone onto the bench
-    const lampAt = this.sockets.get('model.apt.desk_lamp:Light') ?? new THREE.Vector3(-2.62, 1.12, -2.2);
-    this.lampLight = new THREE.SpotLight('#ffb36a', day ? 3.2 : 5, 2.6, 0.9, 0.6, 1.6);
-    this.lampLight.position.copy(lampAt);
-    this.lampLight.target.position.set(lampAt.x + 0.2, 0.76, lampAt.z + 0.1);
-    this.host.scene.add(this.lampLight, this.lampLight.target);
-    // 4. the hood light over the hob
-    const hoodAt = this.sockets.get('model.apt.kitchenette:Light') ?? new THREE.Vector3(2.55, 1.55, -1.05);
-    this.hoodLight = this.host.addPointLight([hoodAt.x, hoodAt.y - 0.05, hoodAt.z], '#ffd29a', 1.6, 2.2);
+    const lights = this.host.addLights(this.host.setLights('apartment'), { variant: this.mode, socket: (ref) => this.sockets.get(ref) });
+    this.windowLight = lights.get('window') as THREE.PointLight;
+    this.tvLight = lights.get('tv') as THREE.PointLight;
+    this.lampLight = lights.get('lamp') as THREE.SpotLight;
+    this.hoodLight = lights.get('hood') as THREE.PointLight;
   }
 
   private glow(color: string, opacity: number, w: number, d: number, pos: V3, falloff: 'radial' | 'flat' = 'radial', rotY = 0): THREE.MeshLambertMaterial {
@@ -422,16 +373,23 @@ export class ApartmentSet {
     return m;
   }
 
+  /**
+   * The pools of light (sets.json apartment `glows`, by time of day): the TV's on the rug and
+   * boards, the window's patch of sky on the floor by day (cut by the sash bars into a soft slab),
+   * the landing's light under the front door (a thin soft line; the bake carries the rest), the
+   * desk lamp's on the bench top.
+   */
   private buildDecals(): void {
-    const day = this.mode === 'morning';
-    // the TV's pool on the rug and boards
-    this.tvGlow = this.glow('#6f9fdc', day ? 0.16 : 0.26, 1.6, 1.4, [-2.0, 0.012, -0.1]);
-    // the window's patch of sky on the floor, cut by the sash bars into a soft slab
-    if (day) this.glow('#a8b4ba', 0.12, 1.5, 1.4, [-0.3, 0.008, -1.55], 'flat');
-    // the landing's light under the front door: a thin soft line on the boards (the bake carries the rest)
-    this.glow('#d89850', day ? 0.07 : 0.12, 0.8, 0.12, [1.65, 0.006, 2.37]);
-    // the desk lamp's pool on the bench top
-    this.glow('#ffb060', day ? 0.18 : 0.28, 0.7, 0.5, [-2.55, 0.772, -2.15]);
+    const glows = this.ctx.data.sets?.sets.apartment?.glows;
+    const pool = (id: string): THREE.MeshLambertMaterial => {
+      const g = glowDef(glows, id, this.mode);
+      const q = g.quads[0];
+      return this.glow(g.color, g.opacity, q.size[0], q.size[1], q.pos, g.falloff === 'flat' ? 'flat' : 'radial', ((q.ry ?? 0) * Math.PI) / 180);
+    };
+    this.tvGlow = pool('tv');
+    if (this.mode === 'morning') pool('window');
+    pool('door');
+    pool('lamp');
   }
 
   /** Dust turning in the window light: tiny crossed quads, moved in place each frame. */

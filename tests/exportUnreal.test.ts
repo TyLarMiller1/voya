@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAPSULE_HALF_HEIGHT_CM, CAPSULE_RADIUS_CM, CUTSCENE_EVENT_COLUMNS, SCENE_COLUMNS, TITLE_VIEW_DEFAULT_FOV, FADE_SCENE_DEFAULT, FOV_KEEP, convertAll, cutsceneTables, lookRotation, toCSV, toUEExtent, toUELocation, toUEYaw, vfovToHfov, convertPayload, setTables, SET_COLUMNS, type Vec3 } from '../tools/export-unreal/convert.mjs';
+import { CAPSULE_HALF_HEIGHT_CM, CAPSULE_RADIUS_CM, CUTSCENE_EVENT_COLUMNS, SCENE_COLUMNS, TITLE_VIEW_DEFAULT_FOV, FADE_SCENE_DEFAULT, FOV_KEEP, convertAll, cutsceneTables, lookRotation, toCSV, toUEExtent, toUELocation, toUEYaw, toUEMeshYaw, toUEFacingYaw, MESH_REST_YAW, vfovToHfov, convertPayload, setTables, SET_COLUMNS, type Vec3 } from '../tools/export-unreal/convert.mjs';
 import dialogue from '../src/data/dialogue.json';
 import subtitles from '../src/data/subtitles.json';
 import objectives from '../src/data/objectives.json';
@@ -215,15 +215,21 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         spawns: { default: { pos: [0, 0, 3], yaw: 90 } },
         titleView: { pos: [0, 1.6, 0], look: [0, 1.6, -5], fov: 54 } as { pos: number[]; look: number[]; fov?: number },
         lightZones: [{ pos: [0.3, 0, -0.9], radius: 2.6 }],
-        tvBattery: { walkSeconds: 20, runFactor: 2, start: 1, low: 0.25 },
+        tvBattery: { walkSeconds: 20, runFactor: 2, start: 1, low: 0.25, holdAt: [0.1, -0.2, -0.4], holdTilt: -0.5 },
         triggers: [
           { id: 'b', shape: 'box', pos: [0, 1, -2], size: [2, 2, 1], once: true, if: { flag: 'x' }, actions: [{ do: 'flag', key: 'x', value: true }], onExit: [{ do: 'flag', key: 'y', value: true }] },
           { id: 't', shape: 'timer', after: 3, actions: [] },
         ],
         interactables: [{ id: 'i', pos: [1, 1, 1], radius: 0.4, prompt: 'Look', examine: 'seq', if: { flag: 'x' }, actions: [] }],
-        marks: { m: { pos: [1, 0, -2], yaw: 90, face: [1, -5], model: 'model.figure' } },
+        marks: { m: { pos: [1, 0, -2], yaw: 90, face: [1, -5], model: 'model.figure', gaze: [0, 1, -3] } },
         paths: { w: { model: 'model.citizen.a', points: [[0, 0.15, 0], [0, 0.15, -10]], speed: 1.2, start: 3 } },
         beats: { tl: [{ t: 0.5, id: 'a', duration: 2, note: 'n' }, { t: 3, id: 'b' }] },
+        roomTone: 0.4,
+        reverb: 'small',
+        lights: [{ id: 'lamp', type: 'spot', color: '#ffb36a', intensity: 3, pos: [0, 2, 0], range: 2.6, decay: 1.6, target: [0, 0, -1], angle: 40, penumbra: 0.5, ground: '#000000', socket: 'desk:Light', offset: [0, -0.1, 0], flicker: 'candle', variant: 'night', note: 'n' }],
+        bake: [{ id: 'pool', pos: [1, 1, -2], radius: 2, color: [1.2, 0.5, 0.1], wrap: 0.3, dir: [1, 0, 0], pow: 1.5, note: 'n' }],
+        sounds: { rain: { sound: 'amb.rain', pos: [0, 2, -3], volume: 0.3, refDistance: 2, loop: true, note: 'n' } },
+        glows: [{ id: 'pool', color: '#c8d0d4', opacity: 0.1, falloff: 'flat', variant: 'dawn', quads: [{ size: [1, 0.9], pos: [-0.05, 0.004, -2.25], rx: -90, ry: 0, c: 0.8 }], note: 'n' }],
       },
     },
   };
@@ -247,6 +253,11 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       marks: k.mark,
       paths: k.path,
       beats: k.beat,
+      lights: k.light,
+      bake: k.bakeEmitter,
+      sounds: k.sound,
+      glows: k.glow,
+      'glows.quads': k.glowQuad,
     };
     const out: string[] = [...k.scene];
     for (const [parent, keys] of Object.entries(nested)) for (const c of keys) out.push(`${parent}.${c}`);
@@ -265,6 +276,21 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
     }
   });
 
+  it('lights, baked fill, sound emitters and the room audio arrive in the UE frame', () => {
+    expect(tables.DT_Scenes[0]).toMatchObject({ RoomTone: 0.4, Reverb: 'small' });
+    expect(tables.DT_Lights[0]).toMatchObject({ Name: 's__lamp__night', OwnerKind: 'scene', Owner: 's', Type: 'spot', Location: { X: 0, Y: 0, Z: 200 }, AttenuationRadiusCm: 260, TargetLocation: { X: 100, Y: 0, Z: 0 }, OuterConeAngle: 40, InnerConeAngle: 20, Socket: 'desk:Light', Offset: { X: 0, Y: 0, Z: -10 }, Flicker: 'candle', Variant: 'night' });
+    // a spot light's rotator points down at its target: forward and 63.4 degrees down
+    expect((tables.DT_Lights[0].Rotation as { Pitch: number }).Pitch).toBeCloseTo(-63.4349, 3);
+    expect(tables.DT_BakeEmitters[0]).toMatchObject({ Name: 's__default__pool', Location: { X: 200, Y: 100, Z: 100 }, RadiusCm: 200, Color: { R: 1.2, G: 0.5, B: 0.1 }, Wrap: 0.3, HasDirection: true, Direction: { X: 0, Y: 1, Z: 0 }, Falloff: 1.5 });
+    // a floor glow (rx -90) faces up (UE +Z) with its top toward the scene's forward (UE +X)
+    expect(tables.DT_Glows[0]).toMatchObject({ Name: 's__pool__dawn__0', OwnerKind: 'scene', Id: 'pool', Variant: 'dawn', Quad: 0, Color: '#c8d0d4', Opacity: 0.1, Falloff: 'flat', Location: { X: 225, Y: -5, Z: 0.4 }, SizeCm: { X: 100, Y: 90 }, Normal: { X: 0, Y: 0, Z: 1 }, Up: { X: 1, Y: 0, Z: 0 }, Brightness: 0.8 });
+    // P.1's held set: camera space converted like a location; its tilt as a pitch in degrees
+    expect((tables.DT_Scenes[0].TvBattery as { HoldAt: unknown }).HoldAt).toEqual({ X: 40, Y: 10, Z: -20 });
+    expect((tables.DT_Scenes[0].TvBattery as { HoldPitch: number }).HoldPitch).toBeCloseTo(-28.6479, 3);
+    expect(tables.DT_Marks[0]).toMatchObject({ HasGaze: true, GazeLocation: { X: 300, Y: 0, Z: 100 } });
+    expect(tables.DT_SoundEmitters[0]).toMatchObject({ Name: 's__rain', Sound: 'amb.rain', Location: { X: 300, Y: 0, Z: 200 }, Volume: 0.3, RefDistanceCm: 200, Loop: true });
+  });
+
   it('the values arrive: titleView as a UE camera, ambient, module, light zones', () => {
     const row = tables.DT_Scenes[0];
     expect(row).toMatchObject({ Module: 'sMod', HasEnvironment: true, AmbientColor: '#182a38', AmbientIntensity: 0.2, Background: '#010203', FogStartCm: 200, FogEndCm: 1600, SuitOn: true, SuitStrength: 0.5, HasTitleView: true, FadeIn: 1.2, FadeOut: 0.4 });
@@ -276,10 +302,11 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
   });
 
   it('marks, paths and beats arrive in the UE frame', () => {
-    // face (1, -5) from (1, -2) is down -Z: the model (authored facing +Z) turns 180 degrees
+    // face (1, -5) from (1, -2) is down -Z = UE +X: the Character faces yaw 0, the mesh itself (resting on +Y) turns -90
     const m = tables.DT_Marks[0];
     expect(m).toMatchObject({ Name: 's__m', Scene: 's', Mark: 'm', Location: { X: 200, Y: 100, Z: 0 }, HasFace: true, FaceLocation: { X: 500, Y: 100, Z: 0 }, Model: 'model.figure' });
-    expect(Math.abs(m.Yaw as number)).toBeCloseTo(180, 4);
+    expect(m.Yaw).toBeCloseTo(0, 4);
+    expect(m.MeshYaw).toBeCloseTo(-90, 4);
     expect(tables.DT_Paths).toEqual([{ Name: 's__w', Scene: 's', Path: 'w', Model: 'model.citizen.a', Points: [{ X: 0, Y: 0, Z: 15 }, { X: 1000, Y: 0, Z: 15 }], SpeedCms: 120, StartCm: 300 }]);
     expect(tables.DT_Beats.map((b) => [b.Name, b.Order, b.Time, b.Duration, b.Note])).toEqual([['s__tl__a', 0, 0.5, 2, 'n'], ['s__tl__b', 1, 3, 0, '']]);
   });
@@ -302,6 +329,10 @@ describe('export-unreal sets (DT_SetPlacements): every set key reaches a column'
       k: {
         frame: 'test',
         cullCell: 6,
+        lights: [{ id: 'hood', type: 'point', color: '#ffd29a', intensity: 1.6, pos: [2.55, 1.5, -1.05], range: 2.2, variant: 'night' }],
+        bake: { night: [{ pos: [0, 1, 0], radius: 1, color: [0.1, 0.2, 0.3], wrap: 0 }] },
+        glows: [{ id: 'window', color: '#ff9a48', opacity: 0.08, falloff: 'flat', variant: 'night', quads: [{ size: [0.08, 1], pos: [0.52, 1.45, 2.9], rx: 0, ry: 180, c: 1 }], note: 'n' }],
+        candles: { table: { pos: [-1.65, 0.762, 0.29], h: 0.09, pool: { size: [1, 0.8], pos: [-1.72, 0.758, 0.36] }, note: 'n' } },
         placements: [
           { asset: 'model.city.cone', pos: [6.5, 0.15, -0.5], rotY: 30, scale: [1, 2, 3], collide: false, soft: true, surface: 'wood', emit: 'lamp', water: [1, 0.5], mirrorY: 0.2, variant: 'night', name: 'cone', tag: 'roads' },
           { asset: 'model.city.cone', pos: [0, 0, 0] },
@@ -309,17 +340,24 @@ describe('export-unreal sets (DT_SetPlacements): every set key reaches a column'
       },
     },
   };
-  const rows = setTables(full, assets).DT_SetPlacements as Record<string, unknown>[];
+  const all = setTables(full, assets);
+  const rows = all.DT_SetPlacements as Record<string, unknown>[];
+
+  it("a set's candles and glows arrive in the UE frame", () => {
+    expect(all.DT_Candles[0]).toEqual({ Name: 'k__table', Set: 'k', Id: 'table', Location: { X: -29, Y: -165, Z: 76.2 }, HeightCm: 9, HasPool: true, PoolSizeCm: { X: 100, Y: 80 }, PoolLocation: { X: -36, Y: -172, Z: 75.8 }, Note: 'n' });
+    // a window glow turned 180 about +Y faces three.js -Z (UE +X), its top up
+    expect(all.DT_Glows[0]).toMatchObject({ Name: 'k__window__night__0', OwnerKind: 'set', Owner: 'k', Normal: { X: 1, Y: 0, Z: 0 }, Up: { X: 0, Y: 0, Z: 1 } });
+  });
 
   it('SET_COLUMNS covers every set and placement key in KNOWN_KEYS, and every column it names exists', () => {
-    const paths = [...KNOWN_KEYS.set, ...KNOWN_KEYS.setPlacement.map((c) => `placements.${c}`)];
+    const paths = [...KNOWN_KEYS.set, ...KNOWN_KEYS.setPlacement.map((c) => `placements.${c}`), ...KNOWN_KEYS.light.map((c) => `lights.${c}`), ...KNOWN_KEYS.bakeEmitter.map((c) => `bake.${c}`), ...KNOWN_KEYS.glow.map((c) => `glows.${c}`), ...KNOWN_KEYS.glowQuad.map((c) => `glows.quads.${c}`), ...KNOWN_KEYS.candle.map((c) => `candles.${c}`), ...KNOWN_KEYS.candlePool.map((c) => `candles.pool.${c}`)];
     for (const path of paths) {
       const spec = (SET_COLUMNS as Record<string, string>)[path];
       expect(spec, `set key "${path}" has no export column (add it to SET_COLUMNS and setTables)`).toBeDefined();
       for (const tc of spec.split(' / ')) {
         const [table, col] = tc.split('.');
-        expect(table).toBe('DT_SetPlacements');
-        expect(Object.keys(rows[0])).toContain(col);
+        expect(all[table], `table ${table} for "${path}"`).toBeDefined();
+        expect(Object.keys(all[table][0])).toContain(col);
       }
     }
   });
@@ -331,14 +369,14 @@ describe('export-unreal sets (DT_SetPlacements): every set key reaches a column'
       SetFrame: 'test',
       Index: 0,
       Location: { X: 50, Y: 650, Z: 15 },
-      Rotation: { Pitch: 0, Yaw: -30, Roll: 0 },
-      Scale: { X: 3, Y: 1, Z: 2 },
+      Rotation: { Pitch: 0, Yaw: 60, Roll: 0 },
+      Scale: { X: 1, Y: 3, Z: 2 },
       Collide: false,
       Soft: true,
       Surface: 'wood',
       EmitSlot: 'lamp',
       HasWater: true,
-      WaterExtent: { X: 50, Y: 100 },
+      WaterExtent: { X: 100, Y: 50 },
       HasMirror: true,
       MirrorZCm: 20,
       Variant: 'night',
@@ -354,5 +392,87 @@ describe('export-unreal sets (DT_SetPlacements): every set key reaches a column'
     const count = Object.values(sets.sets).reduce((n, st) => n + st.placements.length, 0);
     expect(all.length).toBe(count);
     for (const r of all) expect(r.Mesh, String(r.Name)).toMatch(/^SM_/);
+  });
+});
+
+/**
+ * ENG r3 #1: the yaw convention, composed end to end. The import mapping is the documented one
+ * (docs/UNREAL_HANDOFF.md "Units and axes"): a mesh authored in Blender facing -Y loads in
+ * three.js facing +Z and imports into Unreal resting facing +Y, its local axes UE (X, Y, Z) =
+ * three.js local (x, z, y). A Character actor faces its +X, its mesh component at yaw -90.
+ */
+describe('export-unreal yaw: (UE import mapping) composed with (exported yaw) = the three.js pose', () => {
+  type V = [number, number, number];
+  const D = Math.PI / 180;
+  /** three.js: the model's local point p, turned rotY about +Y, scaled, at pos (metres). */
+  const threeWorld = (p: V, pos: V, rotY: number, sc: V = [1, 1, 1]): V => {
+    const [x, y, z] = [p[0] * sc[0], p[1] * sc[1], p[2] * sc[2]];
+    const c = Math.cos(rotY * D);
+    const s = Math.sin(rotY * D);
+    return [pos[0] + x * c + z * s, pos[1] + y, pos[2] - x * s + z * c];
+  };
+  /** Unreal: the imported mesh's local point (three-local p -> UE local (x, z, y), cm), scaled, yawed, at loc (cm). */
+  const ueWorld = (p: V, loc: { X: number; Y: number; Z: number }, yaw: number, sc = { X: 1, Y: 1, Z: 1 }): V => {
+    const [X, Y, Z] = [p[0] * 100 * sc.X, p[2] * 100 * sc.Y, p[1] * 100 * sc.Z];
+    const c = Math.cos(yaw * D);
+    const s = Math.sin(yaw * D);
+    // UE yaw turns +X toward +Y
+    return [loc.X + X * c - Y * s, loc.Y + X * s + Y * c, loc.Z + Z];
+  };
+  const asUE = (v: V) => { const u = toUELocation(v); return [u.X, u.Y, u.Z] as V; };
+  const yawOf = (dx: number, dy: number) => Math.atan2(dy, dx) / D;
+  const near = (a: V, b: V) => { for (let i = 0; i < 3; i++) expect(a[i]).toBeCloseTo(b[i], 3); };
+
+  it('the documented rest orientation is +Y (90 degrees)', () => {
+    expect(MESH_REST_YAW).toBe(90);
+    // a model at rotY 0 faces three.js +Z = UE -X (yaw 180); resting on +Y it needs yaw +90
+    expect(toUEMeshYaw(0)).toBe(90);
+    expect(toUEFacingYaw(0)).toBe(180);
+  });
+
+  it('a prop (StaticMeshActor): every point of an asymmetric probe lands where three.js draws it, turned and scaled', () => {
+    const probe: V[] = [[0.3, 1.1, -0.7], [-0.5, 0.2, 0.9], [1, 0, 0], [0, 0, 1]];
+    for (const rotY of [0, 30, 90, -135, 180, 271]) {
+      const pos: V = [6.5, 0.15, -0.5];
+      const sc: V = [1, 2, 3];
+      const rows = setTables({ sets: { k: { frame: 'f', placements: [{ asset: 'a', pos, rotY, scale: sc }] } } }).DT_SetPlacements as unknown as { Location: { X: number; Y: number; Z: number }; Rotation: { Yaw: number }; Scale: { X: number; Y: number; Z: number } }[];
+      const r = rows[0];
+      for (const p of probe) near(ueWorld(p, r.Location, r.Rotation.Yaw, r.Scale), asUE(threeWorld(p, pos, rotY, sc)));
+    }
+  });
+
+  it('a character mark facing a point: the mesh (SkeletalMeshActor at MeshYaw) and a Character (Yaw, mesh at -90) both look at FaceLocation', () => {
+    const face: [number, number] = [4, -6];
+    for (const pos of [[1, 0, -2], [-3, 0, 2], [2.62, 0, 2.5]] as V[]) {
+      const tbl = convertAll({ dialogue: { speakers: {}, sequences: {} }, subtitles: { captions: {} }, objectives: { objectives: {}, displaySeconds: 4 }, cutscenes: { cutscenes: {} }, scenes: { order: [], scenes: { s: { title: 'S', marks: { m: { pos, face } } } } } });
+      const m = tbl.DT_Marks[0] as unknown as { Location: { X: number; Y: number }; FaceLocation: { X: number; Y: number }; Yaw: number; MeshYaw: number };
+      const want = yawOf(m.FaceLocation.X - m.Location.X, m.FaceLocation.Y - m.Location.Y);
+      // the model's authored front (three.js local +Z) through the import mapping and MeshYaw
+      const f = ueWorld([0, 0, 1], { X: 0, Y: 0, Z: 0 }, m.MeshYaw);
+      expect(yawOf(f[0], f[1])).toBeCloseTo(want, 3);
+      // a Character: actor +X at Yaw; its mesh component at -90 relative gives the same mesh yaw
+      expect(m.Yaw).toBeCloseTo(((want + 540) % 360) - 180, 3);
+      const meshInCharacter = ueWorld([0, 0, 1], { X: 0, Y: 0, Z: 0 }, m.Yaw - 90);
+      expect(yawOf(meshInCharacter[0], meshInCharacter[1])).toBeCloseTo(want, 3);
+    }
+  });
+
+  it("the committed 1_4 June mark faces her FaceLocation in Unreal (ENG r3 #1's worked example)", () => {
+    const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning, sets, assets });
+    const june = t.DT_Marks.find((r) => r.Name === '1_4__june') as unknown as { Location: { X: number; Y: number }; FaceLocation: { X: number; Y: number }; HasFace: boolean; Yaw: number; MeshYaw: number } | undefined;
+    expect(june).toBeDefined();
+    expect(june!.HasFace).toBe(true);
+    const want = yawOf(june!.FaceLocation.X - june!.Location.X, june!.FaceLocation.Y - june!.Location.Y);
+    const f = ueWorld([0, 0, 1], { X: 0, Y: 0, Z: 0 }, june!.MeshYaw);
+    expect(yawOf(f[0], f[1])).toBeCloseTo(want, 3);
+    expect(Math.cos((june!.Yaw - want) * D)).toBeCloseTo(1, 6);
+  });
+
+  it("Leah's spawn yaw is a facing (no mesh offset): her forward lands on UE yaw -yaw", () => {
+    for (const yaw of [0, 45, 138, -90]) {
+      const fwd: V = [-Math.sin(yaw * D), 0, -Math.cos(yaw * D)];
+      const u = asUE(fwd);
+      expect(Math.cos((toUEYaw(yaw) - yawOf(u[0], u[1])) * D)).toBeCloseTo(1, 6);
+    }
   });
 });
