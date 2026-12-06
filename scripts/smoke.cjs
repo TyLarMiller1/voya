@@ -4192,7 +4192,11 @@ async function browserBasics(browser) {
  * 1_2 22-24 / 10, 1_1b 43 / 31. Round 6 (ENG r6 #3) tightened ALLOC_GAME_KB from 64 to 40: the
  * worst today is 1_1b at 32 (cull 19, updateWalkers 3.6, ViewCuller.visible 2.9), test_room
  * 18-19 (testRoom update 9.4), 1_2 10. Next step, once 1.1b's cull keeps batch bounds in a typed
- * array and the test room's update stops boxing: 16, the rule as written. A failure names the
+ * array and the test room's update stops boxing: 16, the rule as written. Round 6 fixes: the test
+ * room's game share 18.8 -> 13.5 (its own code 10.6 -> ~5: the per-frame loops in small methods,
+ * the pane's vertices written straight into the array, the basin reflections and candles moved
+ * to beforeRender and skipped out of view); what is left there is the baseline tier boxing the
+ * straight-line light maths, which stays unoptimized for ~1,000 frames. A failure names the
  * top game functions.
  */
 const ALLOC_TOTAL_KB = Number(process.env.ALLOC_TOTAL_KB) || 128;
@@ -4257,6 +4261,57 @@ async function allocationRate(browser) {
     await page.close();
   }
   return rows;
+}
+
+/**
+ * The test room's view-gated decoration (allocation pass, round 6 fixes): the basin's reflections
+ * (the window's bands, the mirrored room, the bulb's smear) and the candles move in
+ * beforeRender, on the pose drawn, only while they can be seen. Facing the basin they move
+ * frame to frame; facing away they rest (the work is skipped); turning back places them on
+ * that same frame (the bands sit where the scene clock puts them, not where they were left).
+ * Halos face the camera pose drawn.
+ */
+async function testRoomViewGated(browser) {
+  const page = await newPage(browser, 'tr-gated');
+  await page.setViewportSize({ width: 640, height: 480 });
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=test_room`);
+  const ok = await inPlay(page);
+  const r = ok
+    ? await page.evaluate(async () => {
+        const g = window.__game;
+        const sc = g.scenes.current;
+        const frames = (n) => new Promise((res) => { let k = 0; const f = () => (++k >= n ? res() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        const pane = () => sc.mirrorPane.geometry.getAttribute('position').array[0];
+        const mirror = () => (sc.mirrorMeshes[0] ? sc.mirrorMeshes[0].position.x : NaN);
+        // the bands' x for the scene clock now (slidePane's formula for vertex 0, band 0)
+        const expect = () => sc.paneRest[0] * (1 - 0.06 * (0.5 + 0.5 * Math.sin(sc.t * 0.6))) + 0.028 * Math.sin(sc.t * 0.9) + 0.016 * sc.tremble * Math.sin(sc.t * 14);
+        const face = async (yaw) => { g.player.teleport([-0.8, 0, 2.6], yaw); g.player.pitch = -0.45; await frames(3); };
+        // facing the basin (west, looking down at the water)
+        await face(90);
+        const in0 = [pane(), mirror()];
+        await frames(8);
+        const in1 = [pane(), mirror()];
+        const inExpectErr = Math.abs(pane() - expect());
+        // a halo without an axis turns with the camera drawn
+        const halo = sc.halos.find((h) => !h.axis);
+        const q = g.activeCamera.getWorldQuaternion(halo.mesh.quaternion.clone());
+        const haloFacing = Math.abs(halo.mesh.quaternion.dot(q)) > 0.9999;
+        // facing away (east, level): the basin's work is skipped, the bands rest
+        g.player.teleport([-0.8, 0, 2.6], -90);
+        await frames(3);
+        const out0 = [pane(), mirror()];
+        await frames(8);
+        const out1 = [pane(), mirror()];
+        // turning back: placed on that frame, for the clock now
+        await face(90);
+        const backErr = Math.abs(pane() - expect());
+        return { inMoved: in0[0] !== in1[0] && in0[1] !== in1[1], inExpectErr, haloFacing, outRested: out0[0] === out1[0] && out0[1] === out1[1], backErr, t: sc.t };
+      })
+    : null;
+  check('test room: the basin reflections move while in view (on the pose drawn, matching the scene clock), rest out of view and are placed again on the frame they come back; halos face the camera drawn',
+    !!r && r.inMoved && r.inExpectErr < 1e-4 && r.haloFacing && r.outRested && r.backErr < 1e-4, JSON.stringify(r));
+  check('no console errors (test room view-gated decoration)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
 }
 
 /**
@@ -5573,7 +5628,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, walkToWorkR5, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, walkToWorkR5, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -5642,6 +5697,7 @@ async function feelUiRound3(browser) {
       await engineRound2(browser);
       await engineRound4(browser);
       await allocationRate(browser);
+      await testRoomViewGated(browser);
       await feelUiRound3(browser);
       await unrealRound3(browser);
       await uiShots(browser, 1280, 960, '');

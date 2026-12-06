@@ -26,6 +26,13 @@
     "test_room": {
       "title": "Test Room",
       "module": "testRoom",
+      "tuning": {
+        "humLevel": {"value": 0.062, "unit": "ratio", "note": "the bulb's mains hum loop (volume): most of the room's bed; a crouched step must sit 5-6 dB over it"},
+        "rainLevel": {"value": 0.04, "unit": "ratio", "note": "the distant rain loop (volume), low-passed at 1.1 kHz, out of the figure's static band"},
+        "tvStaticLevel": {"value": 0.035, "unit": "ratio", "note": "the TV's static loop (volume): it sets the room's 2-7 kHz floor the figure's static climbs out of"},
+        "cineStaticDb": {"value": -9, "unit": "db", "note": "the figure's static under the score while a cutscene plays"},
+        "cineStaticGlide": {"value": 0.8, "unit": "s", "note": "how long the figure's static takes to settle under (and come back from) a cutscene"}
+      },
       "reverb": "room",
       "lights": [
         {"id": "bulb", "type": "spot", "color": "#ffa04a", "intensity": 55, "pos": [0.3, 2.4, -0.45], "range": 5, "target": [0.3, 0, -0.45], "angle": 56.14986392, "penumbra": 0.55, "flicker": "bulb", "note": "the bare bulb under its tin shade: a short cone, an island of light; swings with its pendant (the scene moves it), browns out"},

@@ -1,1 +1,6 @@
-Name
+Name,Scene,Key,Value,Unit,Note
+test_room__humLevel,test_room,humLevel,0.062,ratio,the bulb's mains hum loop (volume): most of the room's bed; a crouched step must sit 5-6 dB over it
+test_room__rainLevel,test_room,rainLevel,0.04,ratio,"the distant rain loop (volume), low-passed at 1.1 kHz, out of the figure's static band"
+test_room__tvStaticLevel,test_room,tvStaticLevel,0.035,ratio,the TV's static loop (volume): it sets the room's 2-7 kHz floor the figure's static climbs out of
+test_room__cineStaticDb,test_room,cineStaticDb,-9,dB,the figure's static under the score while a cutscene plays
+test_room__cineStaticGlide,test_room,cineStaticGlide,0.8,s,how long the figure's static takes to settle under (and come back from) a cutscene
