@@ -280,13 +280,15 @@ export class PS1Renderer {
    * landed at fade 0.97-0.3 after every load, all of it GL work: shader programs linked and
    * textures and buffers uploaded on first draw).
    *  1. compile(): every material in the graph gets its program for the scene's current lights
-   *     and fog (three traverses all objects, visible or not).
+   *     and fog.
    *  2. initTexture(): every texture a material or shader uniform holds is uploaded now, so
    *     a texture first seen when the camera turns (or a hidden prop shown later) costs nothing.
    *  3. One scene pass into the 320x240 target with frustum culling off: programs are used
-   *     (link status checked), vertex buffers and skeleton textures uploaded. Hidden objects
-   *     stay hidden (their programs and textures are done; a light count that changes later
-   *     still compiles then). The canvas is not touched: the frame on screen stays black.
+   *     (link status checked), vertex buffers and skeleton textures uploaded. Objects hidden at
+   *     load (an actor revealed on a cut) are shown for this pass and hidden again (three's
+   *     compile() and render() walk only visible objects; revealHidden keeps lights that are off
+   *     off, so the light set compiled is the real one; a light count that changes later still
+   *     compiles then). The canvas is not touched: the frame on screen stays black.
    *  4. The PS1 pass and a one-pixel read-back: the GPU work is finished here, not queued
    *     behind the first fade-in frame (measured: without it the hitch only moved one frame on).
    *     The "GL Driver Message ... GPU stall due to ReadPixels" lines headless Chrome prints
@@ -302,9 +304,11 @@ export class PS1Renderer {
     if (this.contextLost) return 0;
     const t0 = performance.now();
     const gl = this.webgl;
-    gl.compile(scene, camera);
     const textures = new Set<THREE.Texture>();
     const unculled: THREE.Object3D[] = [];
+    // three's compile() and render() both walk only visible objects: anything hidden at load
+    // (an actor revealed on a cut, a prop shown later) would link its program in full view
+    const revealed = revealHidden(scene);
     scene.traverse((o) => {
       if (o.frustumCulled) {
         o.frustumCulled = false;
@@ -315,7 +319,11 @@ export class PS1Renderer {
       if (Array.isArray(m)) for (let i = 0; i < m.length; i++) collectTextures(m[i], textures);
       else collectTextures(m, textures);
     });
+    const bg = (scene as THREE.Scene).background as THREE.Texture | null | undefined;
+    if (bg && bg.isTexture) textures.add(bg);
     try {
+      scene.updateMatrixWorld(true);
+      gl.compile(scene, camera);
       for (const t of textures) if (hasImage(t)) gl.initTexture(t);
       gl.setRenderTarget(this.target);
       gl.render(scene, camera);
@@ -327,9 +335,29 @@ export class PS1Renderer {
       gl.readRenderTargetPixels(this.ps1Target, 0, 0, 1, 1, this.warmPixel);
     } finally {
       for (let i = 0; i < unculled.length; i++) unculled[i].frustumCulled = true;
+      restoreHidden(revealed);
       gl.setRenderTarget(null);
     }
     return performance.now() - t0;
+  }
+
+  /**
+   * Upload textures a scene made after its load (a CanvasTexture built when a beat starts,
+   * a texture swapped onto a material later) before they are first drawn. Scenes that build
+   * such textures call it once they exist (BaseScene.warmTextures); it is a no-op for
+   * textures already on the GPU (three keeps its own record). Returns the count uploaded.
+   */
+  warmTextures(textures: readonly THREE.Texture[]): number {
+    if (this.contextLost) return 0;
+    let n = 0;
+    for (let i = 0; i < textures.length; i++) {
+      const t = textures[i];
+      if (t && hasImage(t)) {
+        this.webgl.initTexture(t);
+        n++;
+      }
+    }
+    return n;
   }
 
   /**
@@ -488,6 +516,53 @@ function withExertion(frag: string): string {
 }
 
 /** Every texture a material holds: its maps, and any texture in a shader material's uniforms. */
+/**
+ * Make every hidden object of `root` visible for a warm-up pass and return what was changed
+ * (restoreHidden puts it back). Lights stay as they were in effect: a light that is off now
+ * (hidden itself or under a hidden group) is kept off, so the programs compiled are the ones
+ * the scene's real light set will use. Collision hulls (`UCX_`) are never drawn and stay hidden.
+ */
+export function revealHidden(root: THREE.Object3D): THREE.Object3D[] {
+  const changed: THREE.Object3D[] = [];
+  const offLights: THREE.Object3D[] = [];
+  const walk = (o: THREE.Object3D, shown: boolean): void => {
+    if (o.name.startsWith('UCX_')) return;
+    const visible = shown && o.visible;
+    if ((o as THREE.Light).isLight) {
+      if (!visible) offLights.push(o);
+      return;
+    }
+    if (!o.visible) {
+      o.visible = true;
+      changed.push(o);
+    }
+    const kids = o.children;
+    for (let i = 0; i < kids.length; i++) walk(kids[i], visible);
+  };
+  walk(root, root.visible);
+  // a light under a hidden group would come on with it: hold it off for the pass
+  for (let i = 0; i < offLights.length; i++) {
+    const l = offLights[i];
+    if (l.visible) {
+      l.visible = false;
+      changed.push(l);
+      l.userData.__warmWasVisible = true;
+    }
+  }
+  return changed;
+}
+
+/** Undo revealHidden. */
+export function restoreHidden(changed: readonly THREE.Object3D[]): void {
+  for (let i = 0; i < changed.length; i++) {
+    const o = changed[i];
+    if (o.userData.__warmWasVisible) {
+      delete o.userData.__warmWasVisible;
+      o.visible = true;
+    } else o.visible = false;
+  }
+}
+
 function collectTextures(mat: THREE.Material, out: Set<THREE.Texture>): void {
   const rec = mat as unknown as Record<string, unknown>;
   for (const k in rec) {

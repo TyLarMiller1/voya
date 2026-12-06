@@ -84,6 +84,13 @@ export interface GameScene {
    */
   heldProps?(): readonly THREE.Object3D[];
   /**
+   * Materials the scene puts on parts of Leah's first-person rig later (1.2's phone screen on
+   * `phone_screen`): SceneManager swaps each onto the prepared rig for the load's warm-up pass and
+   * back, so the beat that shows it links no program and uploads no texture. Create them in
+   * load()/enter() for this. Optional.
+   */
+  armsMaterials?(): readonly { readonly part: string; readonly material: THREE.Material }[];
+  /**
    * End of the scene's lifetime: SceneManager calls it as the scene exits
    * (before any exit hook). BaseScene: `alive` turns false, `signal` aborts,
    * pending `wait()`s resolve false. Not for scene code to call.

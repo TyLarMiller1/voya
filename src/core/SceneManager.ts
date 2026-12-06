@@ -3,6 +3,7 @@ import type { GameContext } from './Game';
 import type { GameScene } from './BaseScene';
 import { sceneLoader } from '../scenes';
 import { DEFAULT_TUNING } from '../player/PlayerController';
+import { ARMS_RIGS, type ArmsRig } from '../player/ViewArms';
 
 /** Seconds of the fade to black before a scene change, and of the fade in after it. */
 export const SCENE_FADE = { out: 0.6, in: 0.8 };
@@ -467,12 +468,29 @@ export class SceneManager {
     // materials): the scene's heldProps(), else its whole graph, drawn once in the overlay's
     // light set too (Renderer.warmHeld)
     if (typeof r.warmHeld !== 'function') return;
+    // the rig itself (ViewArms.prepare: the model the first show() uses, so its skeleton's bone
+    // texture is uploaded now), wearing for the pass any material the scene puts on its parts later
+    const rigId = (Object.keys(ARMS_RIGS) as ArmsRig[]).find((k) => ids.includes(ARMS_RIGS[k].asset));
+    const rig = rigId && typeof arms.prepare === 'function' ? arms.prepare(rigId) : null;
+    const swapped: { mesh: THREE.Mesh; was: THREE.Material | THREE.Material[] }[] = [];
     try {
-      const roots = scene.heldProps?.() ?? [scene.scene];
+      if (rig) {
+        const extra = scene.armsMaterials?.() ?? [];
+        for (let i = 0; i < extra.length; i++) {
+          const mesh = rig.getObjectByName(extra[i].part) as THREE.Mesh | undefined;
+          if (!mesh?.isMesh) continue;
+          swapped.push({ mesh, was: mesh.material });
+          mesh.material = extra[i].material;
+        }
+      }
+      const roots = [...(scene.heldProps?.() ?? [scene.scene])];
+      if (rig) roots.push(rig);
       const ms = r.warmHeld(roots, arms.overlay, scene.scene.fog, ctx.player.camera);
       if (import.meta.env?.DEV) console.debug(`[scenes] warmed "${scene.id}" for the arms' overlay in ${ms.toFixed(0)} ms`);
     } catch (e) {
       console.error(`[scenes] held-prop warm-up of "${scene.id}" failed:`, e);
+    } finally {
+      for (let i = 0; i < swapped.length; i++) swapped[i].mesh.material = swapped[i].was;
     }
   }
 

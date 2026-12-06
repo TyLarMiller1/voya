@@ -2043,6 +2043,124 @@ async function heldPropsWarm(browser) {
   await page.close();
 }
 
+// ---------------------------------------------------------------- warm-up coverage
+/**
+ * No shader program and no texture is made after a scene's fade-in through its cutscenes and
+ * scripted beats (Renderer.warm shows hidden objects for its pass: P.2's young Okoye, revealed
+ * on the door cut, used to link 12 programs in full view). Watches renderer.webgl.info.programs
+ * (by cache key) and info.memory.textures every frame from the fade-in to the end of the beat.
+ */
+async function noCompileInCutscenes(browser) {
+  const page = await newPage(browser, 'no-compile');
+  await stubPointerLock(page);
+  const watch = () => page.evaluate(() => {
+    const g = window.__game;
+    const P = g.renderer.webgl.info.programs;
+    const mem = g.renderer.webgl.info.memory;
+    const w = { seen: new Set(P.map((p) => p.cacheKey)), programs: [], tex0: mem.textures, texMax: mem.textures, texAt: null, live: true };
+    window.__nc = w;
+    const f = () => {
+      if (!w.live) return;
+      for (let i = 0; i < P.length; i++) if (!w.seen.has(P[i].cacheKey)) { w.seen.add(P[i].cacheKey); w.programs.push({ name: P[i].name, cut: g.cutscenes.playing, t: +g.cutscenes.time.toFixed(2), fade: +g.fade.level.toFixed(2) }); }
+      if (mem.textures > w.texMax) { w.texMax = mem.textures; w.texAt = { cut: g.cutscenes.playing, t: +g.cutscenes.time.toFixed(2), fade: +g.fade.level.toFixed(2) }; }
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+  const result = () => page.evaluate(() => { const w = window.__nc; w.live = false; return { programs: w.programs, textures: w.texMax - w.tex0, texAt: w.texAt }; });
+  const open = async (id) => {
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=${id}`);
+    return until(page, (id) => { const g = window.__game; return g?.scenes.current?.id === id && !g.scenes.isLoading && g.fade.level < 0.05; }, id);
+  };
+  const report = (name, ok, r, extra = {}) => check(`no compile in cutscenes: ${name} links no program and uploads no texture after the fade-in`, ok && r.programs.length === 0 && r.textures <= 0, JSON.stringify({ ok, ...extra, ...r }));
+  const skipToPlay = async () => {
+    await page.evaluate(() => { const g = window.__game; if (g.cutscenes.playing) g.cutscenes.skip({ fade: false }); });
+    return inPlay(page);
+  };
+
+  // P.2 morning: plays from black; the door cut reveals the young Okoye (hidden at load)
+  let ok = await open('p2');
+  await watch();
+  const morning = await until(page, () => window.__game.cutscenes.playing !== 'p2_morning' || window.__game.scenes.current?.id !== 'p2', null, WAIT * 2);
+  report('P.2 morning (Okoye on the door cut)', ok && morning, await result());
+
+  // P.1 closet: walk into the closet beat
+  ok = await open('p1');
+  await watch();
+  await page.evaluate(() => window.__game.player.teleport([0, 0, -7.85], 0));
+  await frames(page, 30);
+  const closet = await until(page, () => !window.__game.cutscenes.playing && window.__game.state === 'playing', null, WAIT * 2);
+  await frames(page, 30);
+  report('P.1 closet', ok && closet, await result());
+
+  // 1.1 leave: the suit on, the door
+  ok = (await open('1_1')) && (await skipToPlay());
+  await frames(page, 30);
+  await watch();
+  await page.evaluate(() => {
+    const g = window.__game;
+    for (const k of ['1_1_suit_taken', '1_1_locks_done', '1_1_tv_spoke', '1_1_locks_once', 'suit_on']) g.flags.set(k, true);
+    g.events.emit('custom', { event: '1_1.leave' });
+  });
+  const left = await until(page, () => window.__game.state === 'cutscene', null, WAIT);
+  await until(page, () => window.__game.scenes.current?.id !== '1_1' || window.__game.scenes.isLoading || window.__game.fade.level > 0.95, null, WAIT * 2);
+  report('1.1 leave', ok && left, await result());
+
+  // 1.2 bench: take the screen, frame the bench, tune through the suit's burst to Peter's text
+  ok = await open('1_2');
+  await inPlay(page);
+  await until(page, () => window.__game.flags.get('1_2_slid') === true && window.__game.objectives.current === '1_2_take');
+  await frames(page, 30);
+  await watch();
+  await aim(page, [-0.6, 0, 1.25], [-0.8, 0.98, 0.45]);
+  await until(page, () => window.__game.interaction.target?.id === '1_2_screen');
+  await page.keyboard.press('KeyE');
+  await until(page, () => window.__game.flags.get('1_2_taken') === true);
+  await aim(page, [-1.45, 0, -2.15], [-1.45, 1.02, -2.98]);
+  await until(page, () => window.__game.interaction.target?.id === '1_2_bench');
+  await page.keyboard.press('KeyE');
+  await until(page, () => window.__game.scenes.current?.tuning?.active === true, null, WAIT * 2);
+  const t0 = Date.now();
+  for (;;) {
+    const st = await page.evaluate(() => { const t = window.__game.scenes.current?.tuning; return t ? { v: t.state.value, s: t.state.solution(), done: t.state.done, frozen: t.state.frozen } : null; });
+    if (!st || st.done || Date.now() - t0 > WAIT * 2) break;
+    const d = st.s - st.v;
+    if (st.frozen || Math.abs(d) < 0.012) { await frames(page, 3); continue; }
+    const key = d > 0 ? 'KeyD' : 'KeyA';
+    await page.keyboard.down(key);
+    await frames(page, Math.max(1, Math.min(8, Math.round((Math.abs(d) / 0.22) * 40))));
+    await page.keyboard.up(key);
+  }
+  const text = await until(page, () => !!window.__game.hud.message, null, WAIT);
+  await frames(page, 30);
+  report('1.2 bench (the scope, the burst, the text on the phone)', ok && text, await result());
+
+  // 1.4: the opening (from the fade-in), the badge, the back step
+  ok = await open('1_4');
+  await watch();
+  const opening = await until(page, () => !window.__game.cutscenes.playing, null, WAIT * 3);
+  report('1.4 opening', ok && opening, await result());
+  await skipToPlay();
+  await watch();
+  await page.evaluate(() => window.__game.triggers.run([{ do: 'cutscene', id: '1_4_badge' }]));
+  const badge = await until(page, () => !window.__game.cutscenes.playing, null, WAIT * 2);
+  report('1.4 badge', badge, await result());
+  await skipToPlay();
+  await watch();
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.dialogue.stop();
+    for (const k of ['1_4_june_hi', '1_4_milo_hi', '1_4_dana_hi', '1_4_peter_hi', '1_4_plates_set', '1_4_squash_set', '1_4_badge_seen']) g.flags.set(k, true);
+    g.flags.set('1_4_game', 5);
+    g.events.emit('custom', { event: '1_4.back_step' });
+  });
+  const step = await until(page, () => window.__game.state === 'cutscene', null, WAIT);
+  await until(page, () => window.__game.scenes.current?.id !== '1_4' || window.__game.scenes.isLoading || window.__game.fade.level > 0.95, null, WAIT * 3);
+  report('1.4 back step', step, await result());
+  check('no console errors (no compile in cutscenes)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 // ---------------------------------------------------------------- scene 1.4
 /** Peter's home (1_4): loads, the opening hands over, June's prompt starts her line, the back step ends the scene. */
 async function peterHome(browser) {
@@ -7021,7 +7139,7 @@ async function uiRound7(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7 };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, noCompileInCutscenes, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -7092,6 +7210,7 @@ async function uiRound7(browser) {
       await fpArms(browser);
       await fpPropsR5(browser);
       await heldPropsWarm(browser);
+      await noCompileInCutscenes(browser);
       await characterKits(browser);
       await characterFacesR5(browser);
       await characterR6(browser);

@@ -348,6 +348,20 @@ export class ViewArms {
     }
   }
 
+  /**
+   * Load the rig a scene will use without showing it (SceneManager, under the load's black): the
+   * model the first show() then uses is this one, so its skeleton's bone texture and its overlay
+   * programs are made by the warm-up (Renderer.warmHeld over `model`), never on the first reach.
+   * A rig already shown or loaded is left as it is. Returns the rig's root, or null (no rig file).
+   */
+  prepare(rig: ArmsRig): THREE.Object3D | null {
+    if (this.rigId !== rig || !this.model) {
+      if (this.shown) return this.model;
+      this.load(rig);
+    }
+    return this.model && this.model.visible ? this.model : null;
+  }
+
   hide(): void {
     this.shown = false;
     this.anchor.visible = false;
