@@ -26,6 +26,12 @@ export interface HintEnv {
   ui: () => UiText;
 }
 
+/** Options for hint(). */
+export interface HintOptions {
+  /** Show it again although it has been shown (its `hint_<id>` flag is set). */
+  again?: boolean;
+}
+
 /** Options for setPrompt. */
 export interface PromptOptions {
   /**
@@ -646,12 +652,18 @@ export class Hud {
       this.promptLift = 0;
       return;
     }
-    const first = this.layers.subtitles.firstElementChild as HTMLElement | null;
+    // the topmost plate on screen: not the first child, since sound captions are drawn above the
+    // line by CSS order (a caption added after the line sits over it: the prompt once landed on it)
+    const kids = this.layers.subtitles.children;
+    let top = Infinity;
+    for (let i = 0; i < kids.length; i++) {
+      const k = (kids[i] as HTMLElement).getBoundingClientRect();
+      if (k.height > 0 && k.top < top) top = k.top;
+    }
     let lift = 0;
-    if (first) {
+    if (top < Infinity) {
       const r = p.getBoundingClientRect();
       const natural = r.bottom + this.promptLift; // where it sits with no lift
-      const top = first.getBoundingClientRect().top;
       const gap = Math.round(r.height * 0.4);
       lift = Math.max(0, Math.ceil(natural + gap - top));
     }
@@ -836,9 +848,12 @@ export class Hud {
    * `seconds` of game time (frozen while paused), hidden in cutscenes and under menus.
    * Returns true if it was shown now. Cheap enough to call every frame (no allocation once
    * the flag is set): a scene can ask for it from update() when its condition holds.
+   * `{ again: true }` shows it even though its flag is set (a teaching hint re-armed because the
+   * player is stuck in that situation again); never while it is already on screen. Call it once
+   * when the stuck condition starts, not every frame (it would come back each time it runs out).
    * Unreal: a HUD widget fed from DT_Hints, the flag in the save game.
    */
-  hint(id: string): boolean {
+  hint(id: string, opts?: HintOptions): boolean {
     const env = this.hintEnv;
     if (!env) return false;
     let flag = this.hintFlags.get(id);
@@ -846,7 +861,7 @@ export class Hud {
       flag = `hint_${id}`;
       this.hintFlags.set(id, flag);
     }
-    if (env.flags.get(flag)) return false;
+    if (env.flags.get(flag) && !(opts?.again && !(this.hintLeft >= 0 && this.hintId === id))) return false;
     const def = env.ui().hints?.[id];
     if (!def) {
       if (!this.hintMissing.has(id)) console.warn(`[hud] no hint "${id}" in ui.json hints`);

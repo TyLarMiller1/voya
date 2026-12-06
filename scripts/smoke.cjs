@@ -1048,7 +1048,7 @@ async function gamepadMenus(browser) {
   const sh3 = await sHint();
   check(
     'settings hint follows the last device (pad: A / B, no Enter; a key press shows keys; the pad again shows pad)',
-    sh1.hint === sh1.ui.padHint && !/Enter/.test(sh1.hint) && sh2.hint === sh2.ui.hint && sh3.hint === sh3.ui.padHint,
+    sh1.hint === sh1.ui.padHint.replace('{a}', 'A').replace('{b}', 'B') && !/Enter/.test(sh1.hint) && sh2.hint === sh2.ui.hint && sh3.hint === sh3.ui.padHint.replace('{a}', 'A').replace('{b}', 'B'),
     JSON.stringify({ sh1: sh1.hint, sh2: sh2.hint, sh3: sh3.hint }),
   );
   await tap(13);
@@ -1435,7 +1435,7 @@ async function quitConfirm(browser) {
   const p3 = await st();
   check(
     'gamepad: A on QUIT TO TITLE asks (pad hint), B goes back to the pause card, Start on the question resumes play',
-    p1.confirming && p1.focus === 'return' && p1.hint === p1.ui.confirmPadHint && !p2.confirming && p2.screen === 'pause' && p2.focus === 'quit' && p3.state === 'playing' && p3.screen === null,
+    p1.confirming && p1.focus === 'return' && p1.hint === p1.ui.confirmPadHint.replace('{a}', 'A').replace('{b}', 'B') && !p2.confirming && p2.screen === 'pause' && p2.focus === 'quit' && p3.state === 'playing' && p3.screen === null,
     JSON.stringify({ p1: { ...p1, ui: undefined }, p2: { ...p2, ui: undefined }, p3: { ...p3, ui: undefined } }),
   );
   // and QUIT quits: Start, d-pad down twice to QUIT TO TITLE, A, d-pad down to QUIT, A
@@ -8163,6 +8163,46 @@ async function okoyeBurstFramed(browser) {
   await page.close();
 }
 
+/**
+ * The interaction prompt never lands on a caption plate (a sound caption added after the line is
+ * drawn above it by CSS order: the prompt rises over the topmost plate), and hud.hint(id,
+ * { again: true }) re-shows a once-only hint whose flag is already set.
+ */
+async function promptClearAndHintAgain(browser) {
+  const page = await newPage(browser, 'prompt-hint');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.hud.clearSubtitles();
+    g.hud.setPrompt('Push', 'E');
+    g.hud.showCaption("MOTHER: They're saying on the radio it works. The noise. They don't like the noise.", 6, { dialogue: true });
+    g.hud.showCaption('[She turns the set up. The static swells.]', 6, { priority: 'info' });
+  });
+  await frames(page, 4);
+  const geo = await page.evaluate(() => {
+    const p = document.querySelector('#prompt .p').getBoundingClientRect();
+    let top = Infinity;
+    for (const k of document.querySelectorAll('#subtitles .sub')) top = Math.min(top, k.getBoundingClientRect().top);
+    return { promptBottom: Math.round(p.bottom), platesTop: Math.round(top) };
+  });
+  check('prompt: the interaction prompt sits above every subtitle and caption plate (a caption added after the line included)', geo.promptBottom <= geo.platesTop, JSON.stringify(geo));
+  const again = await page.evaluate(() => {
+    const g = window.__game;
+    g.hud.setPrompt(null);
+    g.hud.clearSubtitles();
+    const first = g.hud.hint('crouch');
+    g.hud.hideHint();
+    const second = g.hud.hint('crouch');
+    const third = g.hud.hint('crouch', { again: true });
+    const fourth = g.hud.hint('crouch', { again: true }); // already on screen: not restarted
+    return { first, second, third, fourth, shown: g.hud.hintShown };
+  });
+  check('hints: hud.hint(id) shows once; { again: true } re-shows it (not while it is up)', again.first && !again.second && again.third && !again.fourth && again.shown === 'crouch', JSON.stringify(again));
+  check('no console errors (prompt / hint again)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 const RENAMED_CHECKS = {
   fpPropsR5: 'firstPersonHeldProps',
   peterHomeRound4: 'peterHomeGreetings',
@@ -8223,7 +8263,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, padGlyphFamilies, hudPlates, okoyeBurstFramed };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -8301,6 +8341,7 @@ const RENAMED_CHECKS = {
       await padGlyphFamilies(browser);
       await hudPlates(browser);
       await okoyeBurstFramed(browser);
+      await promptClearAndHintAgain(browser);
       await sceneFeelBroadcastAndDusk(browser);
       await fpArms(browser);
       await firstPersonHeldProps(browser);
