@@ -1610,6 +1610,31 @@ FACE_DEFAULT = dict(
 )
 
 
+# Face expressions (ART r9 #2: the emotional close-ups cut on faces that gave them nothing):
+# PS1-style texture swaps. Each is a set of paint_face offsets in Leah space (metres of
+# Leah height; strengths 0..1); `save_expressions` paints every one as a whole variant atlas,
+# T_<Name>_<Expr>_D.png (the neutral face is the character's own T_<Name>_D), and the runtime
+# (src/scenes/shared/faceExpressions.ts) swaps the head material's map. Unreal: the same PNGs
+# as a texture parameter (FaceTexture) on MI_<Name>, set by the Level Sequence per beat (or a
+# 4-frame flipbook), with the lid cue (`LIDS`) on the eyelid bones.
+#   brow_in / brow_out: the inner / outer end of each brow up (+) or down (-)
+#   knit: the inner brows drawn together (vertical lines between them, the heads closer)
+#   worry: forehead lines raised in the middle (the grief "omega")
+#   open: the painted eye's opening x (the upper edge); low: the lower lid's edge up (+) / down (-)
+#   droop: the outer upper lid hooded down over the eye (sadness)
+#   curve: the mouth's corners up (+) or down (-); wide: the mouth's width x; part: lips parted
+#   cheek: the cheeks lifted (apples lit, the nasolabial folds and crow's feet in); rims: red-rimmed eyes
+FACE_EXPRESSIONS = {
+    'neutral': {},
+    'sad': dict(brow_in=0.0044, brow_out=-0.0014, knit=0.8, worry=0.6, open=0.84, droop=0.0012, curve=-1.5, rims=0.6, chin=0.6),
+    'smile': dict(brow_in=0.0006, brow_out=0.0005, open=0.82, low=0.0010, curve=1.7, wide=1.08, cheek=1.2),
+    'fear': dict(brow_in=0.0038, brow_out=0.0016, knit=0.5, worry=0.8, open=1.2, low=-0.0012, curve=-0.4, wide=1.08, part=0.8),
+}
+EXPRESSION_KEYS = ('brow_in', 'brow_out', 'knit', 'worry', 'open', 'low', 'droop', 'curve', 'wide', 'part', 'cheek', 'rims', 'chin')
+# the eyelid cue per expression (EyeLids.hold opening: 1 = the character's rest)
+LIDS = {'neutral': 1.0, 'sad': 0.82, 'smile': 0.9, 'fear': 1.2}
+
+
 def soft_shading(shade=1.0, hollow=1.0, fold=1.0):
     """
     paint_face keys for the P.1/P.2 cast's softer modelling (lit by a candle or a TV, not a
@@ -1666,14 +1691,23 @@ def face_planes(A, Z, k):
     return m
 
 
-def paint_face(Q, H, pal, hairline=None, seed=3):
+def paint_face(Q, H, pal, hairline=None, seed=3, expr=None):
     """
     Paint the head region of the 512 atlas Q for head H with palette `pal` (FACE_DEFAULT
     keys): skin shading that follows the sculpt, nose, lips and the mouth line the jaw
     opens on, eyes, lids, brows; then marks (stubble or a beard (colour, strength), age,
     smile lines, freckles, a blush). Painted in Leah's coordinates through H's inverse map.
     hairline: a world-z function of the column angle (default H.hairline).
+    expr: a FACE_EXPRESSIONS name (None = neutral). The expression's strokes draw no random
+    numbers, so a variant painted from the same rng state differs from the neutral face only
+    where the expression moves something (save_expressions relies on it). Each call is
+    recorded for save_expressions.
     """
+    if expr is None:
+        _FACE_CALLS[id(Q)] = (H, dict(pal), hairline, seed, Q.rng.bit_generator.state)
+    E = dict.fromkeys(EXPRESSION_KEYS, 0.0)
+    E.update(open=1.0, wide=1.0)
+    E.update(FACE_EXPRESSIONS[expr or 'neutral'])
     p = dict(FACE_DEFAULT)
     unknown = set(pal) - set(FACE_DEFAULT)
     if unknown:
@@ -1801,20 +1835,49 @@ def paint_face(Q, H, pal, hairline=None, seed=3):
     nw = p['nose_w']
     mix(reg, gauss(aa, 6.0 * nw, 1.8 * nw, Z, 1.5462, 0.0010), p['nostril'], 0.75)
     # lips and the mouth line (the jaw's split rings sample it when the mouth opens)
-    lw = p['lip_w']
+    lw = p['lip_w'] * E['wide']
     zl = 1.5245 - 0.0008 * p['mouth_down'] * np.clip((aa - 9) / 5, 0, 1)
+    if E['curve']:
+        zl = zl + 0.0016 * E['curve'] * np.clip((aa - 5) / (9 * lw), 0, 1) ** 1.6
     up = (aa < 13 * lw) & (Z > zl) & (Z < 1.5312 + p['lip_up_h'] - 0.0018 * (aa / (13 * lw)) ** 2)
     lo = (aa < 12 * lw) & (Z < zl) & (Z > 1.5178 - p['lip_lo_h'] + 0.0016 * (aa / (12 * lw)) ** 2)
     mix(reg, up, p['lip_up'], p['lip_k'])
     mix(reg, lo, p['lip_lo'], p['lip_k'])
     mix(reg, lo & (Z > zl - 0.0025) & (aa < 6), p['lip_hi'], 0.25)
     mix(reg, (aa < 14.5 * lw) & (np.abs(Z - zl) < 0.0007), p['lip_line'], p['lip_line_k'])
+    if E['part']:
+        # lips parted: a dark gap along the line, the teeth's edge a dull line under the upper lip
+        gap = (aa < 11 * lw) & (np.abs(Z - zl) < 0.0007 + 0.0011 * E['part'] * np.clip(1 - (aa / (11 * lw)) ** 2, 0, 1))
+        mix(reg, gap, '#1a0d0b', 0.9)
+        mix(reg, gap & (Z > zl + 0.0002) & (aa < 7), '#8a7c70', 0.5)
+    if E['curve'] > 0:
+        # a smile: the corners tucked in (a dimple each side), the lower lip's shadow lighter
+        for s in (1, -1):
+            mix(reg, gauss(A, s * 15.0 * lw, 1.2, Z, 1.5262, 0.0011), '#4a2a22', 0.55 * E['curve'])
+    elif E['curve'] < 0:
+        # turned down: a short shadow falling from each corner toward the jaw
+        for s in (1, -1):
+            mix(reg, gauss(A, s * 14.5 * lw, 1.1, Z, 1.5195, 0.0022), '#4e3028', -0.5 * E['curve'])
+    if E['chin']:
+        # the chin's muscle pulled up (holding back tears): a dimpled pad, a crease above it
+        mix(reg, gauss(aa, 0, 9, Z, 1.5135, 0.0009), '#5a3a30', 0.35 * E['chin'])
+        reg *= (1 + 0.06 * E['chin'] * gauss(aa, 0, 7, Z, 1.506, 0.004))[..., None]
+    if E['cheek']:
+        # the cheeks lifted: the apples catch the light, the folds from the nose deepen
+        k = E['cheek']
+        reg *= (1 + 0.07 * k * gauss(aa, 36, 9, Z, 1.5545, 0.0055))[..., None]
+        for s in (1, -1):
+            for kk in range(5):
+                mix(reg, gauss(A, s * (16.5 + 1.1 * kk), 1.0, Z, 1.541 - 0.0045 * kk, 0.0016), '#5e4236', 0.35 * k)
+            for kk in range(3):
+                mix(reg, gauss(A, s * 41, 1.6, Z, 1.579 + 0.0025 * (kk - 1), 0.0005), '#5e4236', 0.22 * k)
     for s in (1, -1):
         da = (A - s * H.eye_a) / (11.5 * ew)
         inner = np.clip(-da * s, 0, 1)
         dd = np.clip(1 - da * da, 0, 1)
-        zt = L_EYE + (0.0040 * dd ** 0.6 + 0.0004 * inner) * eh
-        zb = L_EYE - 0.0028 * dd ** 0.75 * eh
+        outer = np.clip(da * s, 0, 1)
+        zt = L_EYE + (0.0040 * dd ** 0.6 + 0.0004 * inner) * eh * E['open'] - E['droop'] * outer * dd
+        zb = L_EYE - 0.0028 * dd ** 0.75 * eh + E['low'] * dd
         inside = (np.abs(da) < 1) & (Z < zt) & (Z > zb)
         mix(reg, inside, p['white'])
         mix(reg, inside & (np.abs(da) > 0.7), '#8c7c72', 0.6)
@@ -1831,16 +1894,36 @@ def paint_face(Q, H, pal, hairline=None, seed=3):
         mix(reg, lash, p['lash'], 0.95)
         lidm = (np.abs(da) < 1.05) & (Z >= zt) & (Z < 1.5878 + 0.0008 * (eh - 1))
         reg[lidm] *= 0.86
+        if E['droop']:
+            # the hooded outer lid: the fold over it in shadow
+            mix(reg, (np.abs(da) < 1.1) & (np.abs(Z - (zt + 0.0016 - 0.0004 * outer)) < 0.0007) & (da * s > 0.1), '#4a3028', 0.4)
         crease = (np.abs(da) < 1.0) & (np.abs(Z - (1.5879 + 0.0008 * (eh - 1) + 0.0007 * dd)) < 0.0006)
         reg[crease] *= p['crease']
         rim = (np.abs(da) < 0.95) & (Z <= zb) & (Z > zb - 0.0010)
         mix(reg, rim, p['rim'][0], p['rim'][1])
+        if E['rims']:
+            # red-rimmed: the lower rim wider and raw, the lids pink
+            mix(reg, (np.abs(da) < 1.05) & (Z <= zb) & (Z > zb - 0.0018), '#9a4c48', 0.45 * E['rims'])
+            mix(reg, gauss(da, 0, 0.8, Z, zt + 0.0016, 0.0012) * (np.abs(da) < 1.1), '#a05a52', 0.25 * E['rims'])
+        if E['low'] > 0:
+            # the lower lid pushed up by the cheek: its edge a soft fold under the eye
+            mix(reg, (np.abs(da) < 0.95) & (np.abs(Z - (zb - 0.0012)) < 0.0005), '#6e4c40', 0.35)
         mix(reg, gauss(da, -0.97 * s, 0.07, Z, L_EYE - 0.0003, 0.0011), '#9a5e58', 0.6 * p['rim'][1] / 0.55)
         t = np.clip((A * s - 7) / 33, 0, 1)
         zc = 1.5925 + p['brow_z'] + 0.0017 * p['brow_lift'] * np.exp(-(t / 0.2) ** 2) + 0.0010 * np.sin(np.pi * np.clip(t * 1.15, 0, 1))
+        zc = zc + E['brow_in'] * np.exp(-(t / 0.35) ** 2) + E['brow_out'] * t
         hw = (0.0019 * (1 - t) + 0.0009) * p['brow_w']
-        brow = ((A * s) > 7) & ((A * s) < 40) & (np.abs(Z - zc) < hw)
+        brow = ((A * s) > 7 - 2.5 * E['knit']) & ((A * s) < 40) & (np.abs(Z - zc) < hw)
         mix(reg, brow * (0.85 + 0.15 * nz2), p['brow'], p['brow_k'])
+    if E['knit']:
+        # two short vertical creases between the brows
+        for s in (1, -1):
+            mix(reg, gauss(A, s * 3.2, 0.7, Z, 1.5945, 0.0028), '#4e3428', 0.45 * E['knit'])
+    if E['worry']:
+        # forehead lines that rise in the middle over the lifted inner brows
+        for zz in (1.604, 1.611, 1.618):
+            zline = zz + 0.0022 * np.exp(-(A / 13.0) ** 2)
+            mix(reg, gauss(aa, 0, 20, Z, zline, 0.0006) * (aa < 32), '#5a3e32', 0.42 * E['worry'])
     hlf = hairline or H.hairline
     hl_c = np.array([hlf(a) for a in COLS] + [hlf(-180)], np.float32)
     hl = H.Zinv_np(np.interp(u, U_COLS, hl_c))
@@ -1853,6 +1936,55 @@ def paint_face(Q, H, pal, hairline=None, seed=3):
         band = np.clip(1 - (hl - Z) / fz, 0, 1) * (Z <= hl)
         mix(reg, band * band * grain * (0.6 + 0.4 * nz2), p['hair'], 0.75)
     mix(reg, v > 0.94, p['hair'])
+
+
+_FACE_CALLS = {}
+
+
+def save_expressions(Q, name, path, exprs=('sad', 'smile', 'fear')):
+    """
+    The expression variants of atlas Q (painted by paint_face, which recorded its call), each
+    written as a whole atlas T_<name>_<Expr>_D.png next to `path` (the neutral atlas's file;
+    the 512 source in hires/), and copied to public/assets/textures/faces/ for the runtime (not models/: no GLB references them)
+    (assets.json tex.face.<key>.<expr>). Each variant repaints the face from the same random
+    state with and without the expression and adds the difference to Q's head region, so
+    whatever was painted over the face after paint_face (glasses, hair) is kept. Returns the
+    shipped paths.
+    """
+    import shutil
+    H, pal, hairline, seed, state = _FACE_CALLS[id(Q)]
+    out = []
+    r = R2(R_HEAD)
+
+    def face(expr):
+        T = ck.Painter(Q.n)
+        T.rng.bit_generator.state = state
+        paint_face(T, H, pal, hairline, seed, expr=expr) if expr else _paint_neutral(T, H, pal, hairline, seed)
+        return T.region(r).copy()
+    neutral = face(None)
+    for ex in exprs:
+        V = ck.Painter(Q.n)
+        V.img = Q.img.copy()
+        V.region(r)[:] += face(ex) - neutral
+        cap = ex[0].upper() + ex[1:]
+        dest = os.path.join(os.path.dirname(path), f'T_{name}_{cap}_D.png')
+        img = V.save(dest, f'T_{name}_{cap}_D')
+        if img is not None:
+            bpy.data.images.remove(img)
+        ship = os.path.join(ROOT, 'public/assets/textures/faces', os.path.basename(dest))
+        os.makedirs(os.path.dirname(ship), exist_ok=True)
+        shutil.copyfile(dest, ship)
+        out.append(ship)
+    print(f'[{name}] expressions: {", ".join(exprs)}')
+    return out
+
+
+def _paint_neutral(T, H, pal, hairline, seed):
+    """paint_face's neutral face without recording the call (save_expressions' reference)."""
+    keep = dict(_FACE_CALLS)
+    paint_face(T, H, pal, hairline, seed)
+    _FACE_CALLS.clear()
+    _FACE_CALLS.update(keep)
 
 
 def paint_hair_shell(Q, base, sheen=0.32, part=None, skin='#9c7a66', style='strands', dark='#1c1817', tone=None, grey=0.0, clumps=0.0,

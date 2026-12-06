@@ -143,11 +143,14 @@ HCY = -0.012  # the skull's centre line (y)
 COLS = pk.COLS
 NCOL = len(COLS)
 # z, centre y, half-width, front depth, back depth, front squareness (< 2: the jaw's V)
+# ART r9 #2: the neck read as a straight tube into the jaw (the "Don't." close-up): it now
+# flares into the shoulders at its base (under the scarf), narrows under the jaw, and the jaw's
+# corner stands a little wider, so the jaw line turns under into a neck
 ROWS = [
-    (1.380, 0.004, 0.045, 0.044, 0.046, 2.0),
-    (1.440, 0.000, 0.042, 0.042, 0.044, 2.0),
-    (1.470, -0.004, 0.044, 0.050, 0.046, 2.0),
-    (1.487, -0.010, 0.046, 0.062, 0.050, 1.7),
+    (1.380, 0.006, 0.050, 0.046, 0.052, 2.0),
+    (1.440, 0.001, 0.043, 0.043, 0.046, 2.0),
+    (1.470, -0.004, 0.0405, 0.048, 0.045, 2.0),
+    (1.487, -0.010, 0.0472, 0.062, 0.050, 1.7),
     (1.499, -0.012, 0.051, 0.076, 0.058, 1.7),
     (1.512, -0.012, 0.056, 0.081, 0.066, 1.65),
     (1.524, -0.012, 0.060, 0.083, 0.075, 1.8),
@@ -441,7 +444,7 @@ def build_body(b):
     # (z, centre y, half-width, front, back, neck share at the top); the last two rings are the
     # wrap's inner lip, rolled over and tucked in against the neck (ART r7 #5: the lip stood
     # 6-18 mm off the neck and the gap read as a black ring round her throat in close-ups):
-    # 3-4 mm off the skin all round (the neck at 1.471: centre y -0.005, 0.044 / 0.051 / 0.046),
+    # 3-4 mm off the skin all round (the neck at 1.471: centre y -0.004, 0.041 / 0.048 / 0.045),
     # carried mostly by the neck so a bow or a turn never opens it, and no scarf_mod lumps on it
     scarf = [
         (1.352, 0.002, 0.104, 0.104, 0.106, 0.6),
@@ -450,8 +453,8 @@ def build_body(b):
         (1.428, 0.002, 0.090, 0.090, 0.094, 0.6),
         (1.452, 0.002, 0.084, 0.086, 0.088, 0.6),
         (1.476, -0.001, 0.068, 0.072, 0.068, 0.7),
-        (1.471, -0.004, 0.048, 0.055, 0.050, 0.9),
-        (1.440, -0.001, 0.046, 0.048, 0.048, 0.9),
+        (1.471, -0.004, 0.0445, 0.052, 0.049, 0.9),
+        (1.440, -0.001, 0.0465, 0.047, 0.050, 0.9),
     ]
     b.loft([Ring((0, cy, z), prof(12, rx, rf, rb, 2.0, scarf_mod(k) if k < 6 else None), sw(z, nk)) for k, (z, cy, rx, rf, rb, nk) in enumerate(scarf)],
            R_SCARF, v_list=[0.0, 0.16, 0.34, 0.5, 0.66, 0.84, 0.9, 1.0])
@@ -707,7 +710,9 @@ def paint_hi(P, path):
     lr[: max(2, lr.shape[0] // 4)] = _hexa('#21140e')
     lr[lr.shape[0] // 4: lr.shape[0] // 2] *= 0.85
     Q.posterize(64)
-    return Q.save(path, 'T_Leah_D')
+    img = Q.save(path, 'T_Leah_D')
+    pk.save_expressions(Q, 'Leah', path)   # T_Leah_{Sad,Smile,Fear}_D (faceExpressions.ts)
+    return img
 
 
 # ---------------------------------------------------------------------------

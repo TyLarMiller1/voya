@@ -2660,6 +2660,105 @@ async function peterHomeBackStep(browser) {
 }
 
 /**
+ * Leah's first-person hands (art/build_fp_arms.py): real fingers (three bones each, the thumb
+ * rooted in the palm), the rig under 1,400 triangles, and the posed grips (phone, suit, carry)
+ * shipped as takes; screenshots of each grip in 1.2.
+ */
+async function firstPersonHands(browser) {
+  const page = await newPage(browser, 'first-person-hands');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_2' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await page.keyboard.press('Backquote');
+  const rig = await page.evaluate(() => {
+    const g = window.__game;
+    const a = g.player.arms;
+    a.show('leah', { camera: g.player.camera });
+    let tris = 0;
+    const bones = new Set();
+    a.model?.traverse((o) => {
+      if (o.isBone) bones.add(o.name);
+      if (o.isMesh && o.geometry) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+    });
+    const fingers = ['thumb', 'index', 'middle', 'ring', 'pinky'];
+    let fingerBones = 0;
+    for (const f of fingers) for (const s of ['l', 'r']) for (const k of ['01', '02', '03']) if (bones.has(`${f}_${k}_${s}`)) fingerBones++;
+    const takes = ['A_LeahArms_GripPhone', 'A_LeahArms_GripSuit', 'A_LeahArms_GripCarry'].filter((t) => a.has(t));
+    return { tris, fingerBones, takes };
+  });
+  check('first-person hands: the rig is under 1,400 triangles', rig.tris > 600 && rig.tris < 1400, JSON.stringify(rig));
+  check('first-person hands: every finger and thumb on both hands has three bones (30)', rig.fingerBones === 30, JSON.stringify(rig));
+  check('first-person hands: the grip takes ship (GripPhone, GripSuit, GripCarry)', rig.takes.length === 3, JSON.stringify(rig));
+  for (const [take, parts] of [['A_LeahArms_GripPhone', ['phone', 'phone_screen']], ['A_LeahArms_GripSuit', []], ['A_LeahArms_GripCarry', []]]) {
+    await page.evaluate(([take, parts]) => {
+      const a = window.__game.player.arms;
+      // a grip is a held pose: its take loops on (then: itself) until the scene lets go
+      void a.play(take, { fade: 0, then: take });
+      for (const p of parts) { const m = a.part(p); if (m) m.visible = true; }
+    }, [take, parts]);
+    await frames(page, 70);
+    const st = await page.evaluate((parts) => {
+      const a = window.__game.player.arms;
+      // the loop it settles into hides the take's parts (no TAKE_MARKS row): show the phone again
+      for (const p of parts) { const m = a.part(p); if (m) m.visible = true; }
+      const act = a.current ?? a.idleAction;
+      return { take: act?.getClip().name ?? '', visible: a.visible };
+    }, parts);
+    await frames(page, 3);
+    check(`first-person hands: ${take} holds on the shown rig`, st.visible && st.take === take, JSON.stringify(st));
+    await shot(page, `fp-hands-${take.replace('A_LeahArms_', '').toLowerCase()}.png`, { still: true });
+  }
+  check('no console errors (first-person hands)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * Face expressions (src/scenes/shared/faceExpressions.ts): the people kit's expression atlases
+ * preloaded with 1.4, and the back step cutting Peter to sad on "your folks", Leah to sad on
+ * "Don't." and Peter to a smile on the nudge (cutscenes.json `1_4.face` emits); the close-ups shot.
+ */
+async function faceExpressions(browser) {
+  const page = await newPage(browser, 'face-expressions');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.keyboard.press('Backquote');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const loaded = await page.evaluate(() => {
+    const sc = window.__game.scenes.current;
+    const out = {};
+    for (const [who, f] of sc.faces) out[who] = { key: f.key, sad: f.has('sad'), smile: f.has('smile'), fear: f.has('fear') };
+    return out;
+  });
+  check('face expressions: 1.4 has Leah\'s and Peter\'s faces with every variant loaded',
+    ['leah', 'peter'].every((w) => loaded[w] && loaded[w].sad && loaded[w].smile && loaded[w].fear), JSON.stringify(loaded));
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('1_4_squash_held', false);
+    g.flags.set('1_4_squash_set', true);
+    g.events.emit('custom', { event: '1_4.back_step' });
+  });
+  await until(page, () => window.__game.cutscenes.playing === '1_4_back_step');
+  const evs = await page.evaluate(() => window.__game.data.cutscenes.cutscenes['1_4_back_step'].events);
+  const face = (who) => page.evaluate((who) => {
+    const f = window.__game.scenes.current.faces.get(who);
+    const m = f?.slots?.[0]?.mat;
+    const img = m?.map?.image;
+    const src = (img && (img.currentSrc || img.src)) || m?.map?.userData?.sharedUri || '';
+    return { current: f?.current, uri: String(src).split('/').pop().split('?')[0] };
+  }, who);
+  for (const [name, who, expr, file] of [['peter_folks', 'peter', 'sad', 'T_Peter_Sad_D.png'], ['leah_hurt', 'leah', 'sad', 'T_Leah_Sad_D.png'], ['peter_nudge', 'peter', 'smile', 'T_Peter_Smile_D.png']]) {
+    const t = evs.find((e) => e.name === name).t + 0.8;
+    await until(page, (t) => window.__game.cutscenes.time >= t, t);
+    const f = await face(who);
+    check(`face expressions: the back step's "${name}" beat shows ${who} ${expr} (${file} on the head)`, f.current === expr && f.uri === file, JSON.stringify(f));
+    await shot(page, `face-expressions-${name}.png`, { still: true });
+  }
+  check('no console errors (face expressions)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * 1.4's goals (FEEL r8 #2) and the family's per-frame cost (ENG r8 #5): four objectives in the
  * data (hellos, June's game, the table, Peter), the rules as one-time hints, June's fifth find
  * sending Leah to the table with Dana showing her the plates; no person's matrices recomputed by
@@ -7422,8 +7521,8 @@ async function castFaceShading(browser) {
     }
     return out;
   });
-  const badArms = Object.entries(arms).filter(([, r]) => r.err || r.tris > 1000 || r.sides < 12);
-  check('fp arms: the sleeves are round (>= 12 sides per forearm ring) and each arms model stays under 1,000 triangles',
+  const badArms = Object.entries(arms).filter(([, r]) => r.err || r.tris >= 1400 || r.sides < 12);
+  check('fp arms: the sleeves are round (>= 12 sides per forearm ring) and each arms model stays under 1,400 triangles (hands of real fingers)',
     badArms.length === 0, JSON.stringify(arms));
   check('no console errors (cast faces r8)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
@@ -8067,7 +8166,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, firstPersonHands, faceExpressions, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -8154,6 +8253,8 @@ const RENAMED_CHECKS = {
       await characterSuitScreens(browser);
       await characterLightAndBreath(browser);
       await castFaceShading(browser);
+      await firstPersonHands(browser);
+      await faceExpressions(browser);
       await characterNamesAndExpressions(browser);
       await cityWindows(browser);
       await setLayouts(browser);

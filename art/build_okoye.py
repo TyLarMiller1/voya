@@ -546,7 +546,9 @@ def paint(path):
     pk.paint_hair_shell(Q, '#3c3833' if not YOUNG else '#17130f', skin=skin, style='crop', grey=0.3 if not YOUNG else 0.0, edge=0.14)
     pk.paint_ears_lids(Q, '#56362a', '#4e3226', '#120a07')
     Q.posterize(64)
-    return Q.save(path, f'T_{NAME}_D')
+    img = Q.save(path, f'T_{NAME}_D')
+    pk.save_expressions(Q, NAME, path)   # T_<Name>_{Sad,Smile,Fear}_D (faceExpressions.ts)
+    return img
 
 
 # ---------------------------------------------------------------------------

@@ -12,6 +12,7 @@ import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLi
 import { Family, PEOPLE, PERSON_IDS, type Person, type PersonId } from './peterHome/family';
 import { KidStaging } from './peterHome/staging';
 import { HideAndSeek } from './peterHome/hideAndSeek';
+import { FaceExpressions, faceAssetIds, isFaceExpression } from './shared/faceExpressions';
 
 /**
  * Scene 1.4 "Sunday Dinner": Peter's home, day (script.md 1.4; returns in 2.1).
@@ -223,7 +224,11 @@ export default class PeterHome extends BaseScene {
     'sfx.1_4.pot', 'sfx.1_4.patter', 'sfx.1_4.clap', 'sfx.1_4.giggle', 'sfx.1_4.june_screen', 'sfx.1_4.plates', 'sfx.1_4.squash', 'sfx.1_4.fridge', 'sfx.1_4.door',
     'ui.interact',
     'sfx.siren.distant', 'sfx.voice.murmur', 'sfx.footstep.wood', 'sfx.footstep.concrete',
+    ...faceAssetIds('leah', 'peter'),
   ];
+
+  /** Leah's and Peter's faces (shared/faceExpressions): the back step's close-ups cut on an expression (`1_4.face`). */
+  private readonly faces = new Map<string, FaceExpressions>();
 
   /** The design numbers (scenes.json 1_4 `tuning`), read once. */
   private readonly tune = this.readTuning();
@@ -668,6 +673,12 @@ export default class PeterHome extends BaseScene {
     }
     const peter = this.family.people.get('peter')!;
     ctx.cutscenes.registerActor('peter', peter.obj, { poses: { sit: () => this.family.sit(peter, this.stepMarks.peter[0], this.stepMarks.peter[1], 'A_Peter_SitStep') } });
+    // their faces (after the fill bake: the baked copies are swapped in place)
+    this.faces.clear();
+    const lf = leahBody ? FaceExpressions.for(leahBody.obj, ctx.assets, { inPlace: true }) : null;
+    const pf = FaceExpressions.for(peter.obj, ctx.assets, { inPlace: true });
+    if (lf) this.faces.set('leah', lf);
+    if (pf) this.faces.set('peter', pf);
 
     this.on('dialogue:line', ({ id }) => this.onLine(id, true));
     this.on('dialogue:lineEnd', ({ id }) => this.onLine(id, false));
@@ -853,6 +864,12 @@ export default class PeterHome extends BaseScene {
       case '1_4.key':
         this.setStepKey((payload as { light?: string } | undefined)?.light ?? null);
         break;
+      case '1_4.face': {
+        // an expression on a cut (cutscene event { who, expr }: Peter's single, Leah's "Don't.")
+        const f = payload as { who?: string; expr?: unknown } | undefined;
+        if (f?.who && isFaceExpression(f.expr)) this.faces.get(f.who)?.set(f.expr);
+        break;
+      }
       case '1_4.insert_key': {
         // an insert's own key indoors (the badge on the fridge: scenes.json 1_4 light badge_key,
         // variant insert): the standard lamp stands there for the shot (the living room behind the

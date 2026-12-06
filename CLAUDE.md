@@ -135,7 +135,9 @@ src/sets/                   sets shared by several scenes: apartment.ts (Apartme
                             time of day, its moving pieces, baked light; used by 1_1, then 1_5-1_8, 2_4/2_5)
 src/scenes/                 one file per scene (testRoom.ts, p1.ts, p2.ts, stayBright.ts = 1_1, walkToWork.ts = 1_1b,
                             okoyeShop.ts = 1_2, peterHome.ts = 1_4, endCard.ts = end; scene code shared by a few scenes in a
-                            subfolder: flat/ for P.1/P.2, blocks/ for the city kit's placement tables); index.ts finds them
+                            subfolder: flat/ for P.1/P.2, blocks/ for the city kit's placement tables, shared/ for
+                            cast helpers: eyelids.ts, faceExpressions.ts (neutral/sad/smile/fear atlas swaps,
+                            `FaceExpressions.for(model, ctx.assets).set(expr)`, `faceAssetIds` in `assets`)); index.ts finds them
                             with import.meta.glob, scenes.json "module" names the file. No registry to edit.
 src/minigames/              tuning/ (the 1.2 scope minigame: tuningLogic, TuningScope, TuningMinigame)
 src/data/                   assets, dialogue, subtitles, scenes, objectives, cutscenes, sets (every set's static prop

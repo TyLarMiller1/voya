@@ -105,6 +105,19 @@ Every person but the suited figure and Leah is built on **one kit, `lib/peopleki
   Leah: frightened through the night, numb in P.2's `HuddleLook`; the mother: grief in
   `Kneel` / `KneelOffer`. Unreal: the same bone tracks in each AnimSequence (or curves to a
   pose asset if the final faces get morph targets).
+- **Expression swaps (PS1 texture faces):** `pk.save_expressions(Q, NAME, path)` (after
+  `Q.save`) repaints the face of the atlas for `sad`, `smile` and `fear`
+  (`pk.FACE_EXPRESSIONS`: brows inner/outer and knit, worry lines, lid opening/droop/rims,
+  mouth curve/width/part, cheeks, chin), from the same rng state as the neutral paint, so
+  only those strokes differ. Written to `art/textures/T_<Name>_<Expr>_D.png` (512 source in
+  `hires/`) and copied byte for byte to `public/assets/textures/faces/` (not `models/`: no
+  GLB references them); `assets.json` ids `tex.face.<key>.<expr>`. Leah, Peter, Okoye,
+  OkoyeYoung, Dana and the mother have them. Runtime: `src/scenes/shared/faceExpressions.ts`
+  (`FaceExpressions.for(model, ctx.assets).set('sad')`, `FACE_LIDS` for the eyelid cue);
+  Unreal: a FaceTexture parameter on `MI_<Name>` keyed per beat. `tests/faceExpressions.test.ts`
+  checks every variant ships and equals its source.
+- **Necks:** Leah's (`build_leah.py` ROWS 1.38-1.487) and Peter's (`rx` below the jaw) taper
+  from the shoulders to under the jaw instead of a straight column.
 - **Hands never pass through a screen:** `finish` (and `build_leah.py`) run
   `charkit.assert_hands_clear` on every take (8 frames each): no hand vertex inside the
   posed glass rectangle (+15 mm) from 0.22 m behind it to 0.12 m in front; the build fails
