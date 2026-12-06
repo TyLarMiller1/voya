@@ -7,6 +7,7 @@ import { makePlaceholderBuffer } from '../src/audio/placeholderAudio';
 import type { TuningData, TuningPuzzleDef } from '../src/data/schema';
 import { TUNING_MIX } from '../src/minigames/tuning/TuningMinigame';
 import { tuningTables } from '../tools/export-unreal/convert.mjs';
+import { OKOYE_MIX } from '../src/scenes/okoyeShop';
 
 const fresh = (): GameData => structuredClone(readGameData());
 
@@ -146,6 +147,26 @@ describe('tuning: hold and lock timing', () => {
     expect(s.held).toBeLessThan(0.4);
   });
 
+  it('holdCap: the match stays live but the hold stops at the cap (no lock) until it is lifted', () => {
+    const s = new TuningState(puzzle());
+    s.holdCap = 0.3;
+    s.value = s.solution();
+    for (let i = 0; i < 300; i++) s.update(1 / 60);
+    expect(s.match).toBe(1);
+    expect(s.held).toBeCloseTo(0.3, 9);
+    expect(s.done).toBe(false);
+    s.holdCap = Infinity;
+    for (let i = 0; i < 60 && !s.done; i++) s.update(1 / 60);
+    expect(s.done).toBe(true);
+    // a cap below the hold already gained never pulls it down: it only stops it growing
+    const s2 = new TuningState(puzzle());
+    s2.value = s2.solution();
+    s2.update(0.5);
+    s2.holdCap = 0.2;
+    s2.update(0.1);
+    expect(s2.held).toBeCloseTo(0.5, 9);
+  });
+
   it('knock() throws the dial away from the target and drops the hold', () => {
     const s = new TuningState(puzzle());
     s.value = s.solution() + 0.01;
@@ -216,6 +237,57 @@ describe('tuning: data', () => {
     const t4 = base();
     t4.puzzles.p.layers = [];
     expect(errs(t4).join('\n')).toMatch(/at least one layer/);
+  });
+
+  it('the bench direction: shots are camera keys, cues name a moment, a known line and shot, a dial action', () => {
+    const lines = new Set(['l1']);
+    const errsL = (t: TuningData) => {
+      const out: string[] = [];
+      checkTuning(t, new Set(['test_room']), (m) => out.push(m), lines);
+      return out.join('\n');
+    };
+    const t = base();
+    t.puzzles.p.bench = {
+      shots: { a: { pos: [0, 1, 0], lookAt: [0, 1, -1], fov: 40 }, b: { pos: [0, 1, 0], lookAt: [0, 1, 0], fov: 120 } },
+      cues: [
+        { on: 'start', shot: 'a', move: 1 },
+        { on: 'line', line: 'l1', shot: 'a', dial: 'start' },
+        { on: 'lineEnd', shot: 'a' },
+        { on: 'line', line: 'nope', shot: 'zz' },
+        { on: 'burst' },
+        { on: 'later' as 'lock', dial: 'spin' as 'hold', emit: 'x' },
+      ],
+    };
+    const e = errsL(t);
+    expect(e).toMatch(/shot b: "lookAt" equals "pos"/);
+    expect(e).toMatch(/shot b: "fov" must be 10..90/);
+    expect(e).toMatch(/cue 2: "lineEnd" needs a "line"/);
+    expect(e).toMatch(/cue 3: unknown dialogue line "nope"/);
+    expect(e).toMatch(/cue 3: unknown shot "zz"/);
+    expect(e).toMatch(/cue 4: does nothing/);
+    expect(e).toMatch(/cue 5: "on" must be one of/);
+    expect(e).toMatch(/cue 5: "dial" must be start, hold or free/);
+    expect(e).not.toMatch(/cue [01]:/);
+    // 1.2's: the dial goes live after Leah's first work line, the cut to Okoye holds it, the burst cuts to the suit
+    const bench = readGameData().tuning!.puzzles['1_2_adeyemi'].bench!;
+    expect(bench.cues.find((c) => c.dial === 'start')).toMatchObject({ on: 'lineEnd', line: '1_2_040_leah' });
+    const cut = bench.cues.find((c) => c.emit === '1_2.radio_off')!;
+    expect(cut).toMatchObject({ shot: 'okoye', dial: 'hold' });
+    expect(cut.move ?? 0).toBe(0); // a hard cut on the click
+    expect(bench.cues.find((c) => c.on === 'burst')?.shot).toBe('suit');
+  });
+
+  it('DT_TuningShots / DT_TuningCues: the bench shots as UE camera keys, the cues in order', () => {
+    const { DT_TuningShots, DT_TuningCues } = tuningTables(readGameData().tuning) as unknown as Record<string, Record<string, unknown>[]>;
+    const okoye = DT_TuningShots.find((r) => r.Name === '1_2_adeyemi_okoye') as { Camera: { Location: { X: number; Y: number; Z: number }; FovV: number } };
+    const def = readGameData().tuning!.puzzles['1_2_adeyemi'].bench!.shots.okoye;
+    // three.js (x, y, z) m -> UE (-z, x, y) cm
+    expect(okoye.Camera.Location.X).toBeCloseTo(-def.pos[2] * 100, 6);
+    expect(okoye.Camera.Location.Y).toBeCloseTo(def.pos[0] * 100, 6);
+    expect(okoye.Camera.Location.Z).toBeCloseTo(def.pos[1] * 100, 6);
+    expect(okoye.Camera.FovV).toBe(def.fov);
+    expect(DT_TuningCues[0]).toMatchObject({ Name: '1_2_adeyemi_cue00', On: 'start', Shot: '1_2_adeyemi_bench', Move: 1.5 });
+    expect(DT_TuningCues.map((r) => r.Index)).toEqual(DT_TuningCues.map((_, i) => i));
   });
 
   it('DT_Tuning: one row per puzzle, layers in order, seconds and dial units as authored', () => {
@@ -327,11 +399,18 @@ describe('1.2 mix (loudness of the placeholders at the scene\'s volumes)', () =>
     const lock = await lufs('sfx.tuning.lock', TUNING_MIX.lock);
     expect(lock).toBeLessThan(-21);
     expect(lock).toBeGreaterThan(-27);
-    // the bench suit's burst (okoyeShop MIX.burst 0.5) is not one of the three jump scares:
-    // the sting measures -5.6 LUFS momentary alone (CLAUDE.md loudness table)
-    const burst = await lufs('sfx.suit.burst', 0.5);
+    // the bench suit's burst (okoyeShop OKOYE_MIX.burst + its suit-static body) is a secondary scare,
+    // not one of the three: clearly over the minigame's bed (M ~-25), at least 9 LU under the sting
+    // (-5.6 LUFS momentary alone, CLAUDE.md loudness table). This offline estimate (no clippers) reads
+    // ~3 dB over play: measured at the output in play, M -15.6 over a bed of M ~-25 after a hush of ~-40
+    const hiss = await render('sfx.suit.burst');
+    const body = await render('sfx.static.suit');
+    const mixed = new Float32Array(Math.max(hiss.length, Math.round(1.25 * sr)));
+    for (let i = 0; i < mixed.length; i++) mixed[i] = (hiss[i] ?? 0) * OKOYE_MIX.burst + (body[i % body.length] ?? 0) * OKOYE_MIX.burstBody;
+    const burst = momentaryMax(mixed, PLAY);
     expect(burst).toBeLessThan(-5.6 - 6);
-    expect(burst).toBeGreaterThan(-24); // still a jolt over the hushed room
+    expect(burst).toBeGreaterThan(-16); // loud for the room
+    expect(burst - stat).toBeGreaterThan(12); // well over the scope's worst static
   });
 
   it('interactables (played at volume 1): the counter bell and the shop door bell about a walking step', async () => {

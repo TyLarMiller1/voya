@@ -3,7 +3,7 @@ import type { GameContext } from '../../core/Game';
 import type { AudioHandle } from '../../audio/AudioSystem';
 import { TuningState } from './tuningLogic';
 import { TuningScope } from './TuningScope';
-import { keyLabel, padLabel } from '../../ui/keyLabel';
+import { fill, keyLabel, padLabel } from '../../ui/keyLabel';
 
 /**
  * Mix (linear volumes at the scope; measured in tests/tuning.test.ts against the CLAUDE.md loudness
@@ -51,7 +51,8 @@ export interface TuningMinigameOptions {
  * as (1 - match)^2, `sfx.tuning.tone` rises with the match and wavers in pitch
  * until it is matched, `sfx.tuning.tick` on detents (rate-limited), and
  * `sfx.tuning.lock` ("[The hum steadies]") when a layer locks. The hint
- * (ui.json hud.tuneHint + the key/pad labels) sits in the prompt line.
+ * (ui.json hud.tuneHint, with hud.tuneKeys "MOUSE / A D" or hud.tunePad
+ * "R STICK / LT RT" by the last device) sits in the prompt line.
  * Game time only: pause freezes it (the scene's update stops; the AudioContext
  * is suspended). No allocations per frame.
  */
@@ -67,6 +68,7 @@ export class TuningMinigame {
   private hintPad = false;
   private hintL = '';
   private hintR = '';
+  private hintLayout = '';
   private readonly ids: Record<'static' | 'tone' | 'tick' | 'lock', string>;
   /** The knob turned with the dial (rotates about its local Z), or null. */
   knob: THREE.Object3D | null;
@@ -164,18 +166,29 @@ export class TuningMinigame {
     if (k) k.rotation.z = -(this.state.value - 0.5) * KNOB_TRAVEL;
   }
 
-  /** "TUNE" with the dial's keys (the bound left/right, A D) or the pad's triggers; rebuilt only when the device or a binding changes. */
+  /**
+   * "TUNE" with every way the dial turns on the device in use (it follows the last
+   * device): the mouse and the bound left / right keys (ui.json hud.tuneKeys,
+   * "MOUSE / A D"), or the look stick and the triggers on a pad (hud.tunePad,
+   * "R STICK / LT RT", the stick by pad layout). Rebuilt only when the device, a
+   * binding or the layout changes.
+   */
   private showHint(): void {
     const ctx = this.ctx;
     const pad = ctx.input.lastDevice === 'gamepad';
     const l = ctx.settings.binding('left');
     const r = ctx.settings.binding('right');
-    if (pad === this.hintPad && l === this.hintL && r === this.hintR && this.hintKey) return;
+    const layout = ctx.settings.get('padLayout');
+    if (pad === this.hintPad && l === this.hintL && r === this.hintR && layout === this.hintLayout && this.hintKey) return;
     this.hintPad = pad;
     this.hintL = l;
     this.hintR = r;
+    this.hintLayout = layout;
     const c = ctx.data.ui.controls;
-    this.hintKey = pad ? `${padLabel(c, 6)} ${padLabel(c, 7)}` : `${keyLabel(l)} ${keyLabel(r)}`;
+    const hud = ctx.data.ui.hud;
+    this.hintKey = pad
+      ? fill(hud.tunePad, { stick: c.sticks[layout]?.look ?? c.sticks.standard.look, lt: padLabel(c, 6), rt: padLabel(c, 7) })
+      : fill(hud.tuneKeys, { left: keyLabel(l), right: keyLabel(r) });
     ctx.hud.setPrompt(this.hint, this.hintKey);
   }
 

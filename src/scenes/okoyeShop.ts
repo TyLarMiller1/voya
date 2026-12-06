@@ -2,10 +2,14 @@ import * as THREE from 'three';
 import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
+import type { TuningBenchDef, TuningCueDef, TuningCueOn } from '../data/schema';
 import { lipFlap, talk } from '../assets/modelAnimation';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
 import { TuningMinigame } from '../minigames/tuning/TuningMinigame';
+import { ease as easeCurve, type CutsceneEase } from '../cutscenes/CutsceneSystem';
+import { DialogueSystem } from '../dialogue/DialogueSystem';
+import { CITY_ASSETS, MAIN_STREET_TO_SHOP, mainStreetLayout, placeCityBlock, type Place } from './blocks/mainStreet';
 
 /**
  * 1.2 Okoye's Repair: a cramped electronics shop on Main Street, by day.
@@ -16,32 +20,54 @@ import { TuningMinigame } from '../minigames/tuning/TuningMinigame';
  * x -2.7..0.9 (sill 0.75, head 2.35), the street door x 1.35..2.35 (2.15 high).
  * The locked workshop door is in the back wall, x 1.6..2.5. The counter (4 m,
  * x -3..1 at z 0.3) splits the customer half from Okoye's; the gap between its
- * open end and the TV stack (x 1.0..2.1) is the way through. The street seen
- * through the window is a greybox stand-in (grey pavements, a far facade and a
- * still suited passer-by) for the street kit, matched to its frame: Main Street's
- * shop fronts stand on z = 3.7.
+ * open end and the TV stack (x 1.0..2.1) is the way through.
+ *
+ * The street through the window is the real Main Street block (blocks/mainStreet.ts,
+ * the city kit) cut to what the window can see (MAIN_STREET_TO_SHOP: its north
+ * fronts stand on z 3.7, the road z 6.7..13.7, the far footway to the south fronts
+ * on z 16.7), no colliders. It is lit as daylight outside: prelight() bakes a flat
+ * sky light into it (its own batches, `ps1BakeGain` dimmed to dusk) and the scene
+ * fog eats it from 7 m. The street lamps' lenses share one sodium material that
+ * comes on at dusk; one point light under the lamp across the road makes the pool
+ * the figure stands in.
  *
  * Flow (data: scenes.json 1_2, dialogue.json 1_2_greet / 1_2_work / texts,
- * tuning.json 1_2_adeyemi, cutscenes.json 1_2_dusk):
+ * tuning.json 1_2_adeyemi (rules + `bench`: the shots and cues), cutscenes.json 1_2_dusk):
  *  1. The bell over the door; Okoye behind the counter (`A_Okoye_Idle`, his jaw on
  *     the dialogue events, his body turning a little toward Leah). The greet
  *     (timer trigger); on "Mrs. Adeyemi's..." the cracked suit screen slides
  *     across the counter (flag 1_2_slid -> objective 1_2_take).
- *  2. Take it (1_2_screen), take it to the bench (1_2_bench, emits 1_2.repair):
- *     the camera glides onto the bench (own camera, input locked as
- *     `tuning:1_2`), the work talk plays, Okoye clicks the radio off.
- *  3. Tuning (TuningMinigame, 1_2_adeyemi: one layer, generous). As the trace
- *     nearly matches: the minigame hushes, a beat of near silence (the clock),
- *     then the suit on the bench switches itself on: a static burst (sound, its
- *     screen, the lamp dipping, a touch of screen static; reduce flashing: one
- *     soft dip, no flicker, less static) on a hard cut to the suit, and the dial
- *     is knocked off. Re-tune, lock ("[The hum steadies]").
+ *  2. Take it (1_2_screen), take it to the bench (1_2_bench, emits 1_2.repair): own
+ *     camera, input locked as `tuning:1_2`, the bench cue "start" glides onto the
+ *     bench and the work talk (1_2_work) starts. The script has Leah "(working)"
+ *     from her second line, so the dial goes live after "These things are built
+ *     like toys." and the rest of the talk plays over the tuning (main channel, no
+ *     lockInput; the speech duck holds the scope's hiss under it). The bench cues
+ *     (tuning.json, by line event) cut it like film: the push onto the scope, then
+ *     on Okoye's radio click a cut to him half-turned to the window for his quiet
+ *     line (the dial held: she has looked up), his turn back to her on "Fix the
+ *     suit, Leah", and the cut back to the scope.
+ *  3. The hold is capped (TuningState.holdCap) at the scare's threshold until the
+ *     talk is over and the burst has played, so the minigame never finishes under
+ *     the talk. Once the talk is done and the trace nearly matches: the minigame
+ *     hushes (HUSH s of near silence: the clock), then the suit on the bench
+ *     switches itself on: a static burst (its own hiss layered with the eaters'
+ *     suit static: the same voice; a secondary scare, levelled in the loudness
+ *     table), its screen, the lamp dipping, a touch of screen static (reduce
+ *     flashing: one soft dip, no flicker, less static), the cue "burst" cuts to the
+ *     suit, the dial is knocked off. "burstEnd" cuts back. Re-tune, lock ("[The hum
+ *     steadies]"); "lock" eases out to the bench.
  *  4. The phone buzzes: Peter's text on the phone panel (hud.showMessage).
  *  5. Time skip: cutscene 1_2_dusk, a held shot of the window while the day goes
- *     (emit 1_2.dusk animates the light), fade to black, then the next scene in
- *     scenes.json order.
+ *     (emit 1_2.dusk animates the light; the figure stands in the lamp's pool), a
+ *     slow fade with the clock carrying it into a held black (emit 1_2.end takes the
+ *     room's beds down with it), then the next scene in scenes.json order (hard cut
+ *     under the black: the next scene fades in itself).
  * Four lights: the window's daylight (Okoye's face key), the batten over the
  * counter, the bench lamp, the street lamp across the road (dusk only).
+ *
+ * Unreal: the bench direction is DT_TuningShots / DT_TuningCues (a Sequencer of
+ * camera cuts keyed on the dialogue line events); the scare is level script.
  */
 
 type V3 = [number, number, number];
@@ -54,20 +80,42 @@ const SUIT_BENCH: V3 = [-1.3, 0.9, -2.96];
 const LAMP: V3 = [-2.38, 0.9, -3.2];
 const RADIO: V3 = [0.78, 0.95, 0.17];
 const CLOCK: V3 = [0.95, 2.3, -3.48];
+/** Where Leah sits at the bench (Okoye turns to her there). */
+const BENCH_SEAT: V3 = [-1.45, 0, -2.2];
 /** The suit screen on the counter: where Okoye has it, where it slides to (the rubber mat). */
 const SLIDE_FROM: V3 = [-0.52, 0.955, 0.1];
 const SLIDE_TO: V3 = [-0.8, 0.955, 0.44];
 const SLIDE_SECONDS = 0.85;
-/** Okoye turns toward Leah by at most this much (radians) either way. */
+/** Okoye turns toward Leah by at most this much (radians) either way while she is in the shop's front. */
 const OKOYE_TURN = 0.6;
+/** His glance out of the window (yaw, radians: he faces +Z at 0) on his quiet line. */
+const OKOYE_WINDOW_YAW = -0.15;
+/** Of his quiet line's time, the share he spends looking at the street before he turns to her. */
+const OKOYE_GLANCE_SHARE = 0.62;
 
-// ---- shots (eye, look-at, vertical fov) ----
-const SHOT_BENCH = { pos: new THREE.Vector3(-1.5, 1.52, -1.78), look: new THREE.Vector3(-1.52, 0.98, -3.0), fov: 46 };
-const SHOT_TUNE = { pos: new THREE.Vector3(-1.66, 1.25, -2.3), look: new THREE.Vector3(-1.69, 1.02, -3.0), fov: 40 };
-const SHOT_SUIT = { pos: new THREE.Vector3(-1.12, 1.2, -2.28), look: new THREE.Vector3(-1.3, 1.03, -2.92), fov: 44 };
+/** The puzzle and the scare's threshold: the hold is capped here until the burst has played. */
+const PUZZLE = '1_2_adeyemi';
+const SCARE_PROGRESS = 0.3;
+/** Seconds between the end of the talk and the earliest burst (the cut back to the scope settles). */
+const SCARE_AFTER_TALK = 1.0;
+/** The hush before the burst: the minigame and the hum drop, the clock carries it. */
+const HUSH = 2.1;
+/** How long the suit's screen stays lit. */
+const BURST_SECONDS = 1.25;
 
-// ---- mix (linear volumes; levels in tests/tuning.test.ts) ----
-const MIX = {
+// ---- the street (MAIN_STREET_TO_SHOP frame) ----
+/** What the window can see of the block (pivots in the shop's frame). */
+const STREET_WITHIN = { minX: -16, maxX: 16, minZ: 3.8, maxZ: 26 };
+/** The kerbside bin (block frame x, z) left out of the window's view. */
+const STREET_BIN: [number, number] = [29.2, -50.85];
+/** The lamp across the road whose pool the figure stands in (block lamp at x 23, south side): its head. */
+const POOL_LAMP: V3 = [-8, 6.6, 12.3];
+/** The figure: by day, a passer-by stopped on the far footway; at dusk, in the lamp's pool. */
+const FIGURE_DAY: V3 = [-2.4, 0, 14.4];
+const FIGURE_DUSK: V3 = [-7.1, 0, 13.95];
+
+// ---- mix (linear volumes; levels in tests/tuning.test.ts and the CLAUDE.md loudness table) ----
+export const OKOYE_MIX = {
   hum: 0.07,
   radio: 0.5,
   radioHiss: 0.03,
@@ -77,24 +125,40 @@ const MIX = {
   door: 0.5,
   slide: 0.4,
   radioOff: 0.35,
-  /** The suit's burst: loud for the room, well under the jump-scare sting (not one of the three). */
-  burst: 0.5,
+  /**
+   * The suit's burst: a secondary scare. Its hiss and, under it, the eaters' own suit
+   * static (the same voice): M ~-15.5 LUFS at the output (the minigame's bed sits at
+   * ~-25, the hush at ~-41), at least 9 LU under the jump-scare sting.
+   */
+  burst: 0.82,
+  burstBody: 0.36,
   buzz: 0.4,
 };
+const MIX = OKOYE_MIX;
 
 // ---- light ----
 const WINDOW_DAY = new THREE.Color('#c4ccd0');
 const WINDOW_DUSK = new THREE.Color('#d08a5a');
 const BG_DAY = new THREE.Color('#7d8283');
 const BG_DUSK = new THREE.Color('#2a2630');
-const WINDOW_POWER = 16;
-const WINDOW_POWER_DUSK = 5;
+const WINDOW_POWER = 44;
+const WINDOW_POWER_DUSK = 13;
+/**
+ * The daylight: a wide spot outside the glass aimed into the shop (no shadow maps,
+ * so a point light inside lit the display bay's backs and the wall over the window
+ * as if the sun stood in the room). From out here the faces turned to the window
+ * (Okoye, the counter's front, the floor) catch it, the bay's sets are backlit, and
+ * the cone misses the pavement under it.
+ */
+const WINDOW_LIGHT: V3 = [-0.9, 2.6, 4.9];
+const WINDOW_AIM: V3 = [-0.6, 0.7, -2.2];
+const WINDOW_CONE = 0.78;
 const BATTEN_POWER = 5;
 const LAMP_POWER = 1.8;
-const STREETLAMP_POWER = 16;
-/** The street's own light (emissive fraction of its colour) by day and at dusk. */
-const STREET_DAY = 0.55;
-const STREET_DUSK = 0.1;
+const STREETLAMP_POWER = 30;
+/** The street's baked daylight (prelight, linear fraction of albedo) by day; its bake gain at dusk. */
+const STREET_SKY = new THREE.Color(0.5, 0.53, 0.57);
+const STREET_DUSK_GAIN = 0.16;
 
 const _v = new THREE.Vector3();
 const _m = new THREE.Matrix4();
@@ -111,9 +175,16 @@ function hideCollision<T extends THREE.Object3D>(root: T): T {
   return root;
 }
 
-function ease(t: number): number {
+function smooth(t: number): number {
   const x = t <= 0 ? 0 : t >= 1 ? 1 : t;
   return x * x * (3 - 2 * x);
+}
+
+/** A bench shot from tuning.json, as vectors. */
+interface Shot {
+  pos: THREE.Vector3;
+  look: THREE.Vector3;
+  fov: number;
 }
 
 /** A camera move between two poses on game time (no allocations per frame). */
@@ -126,9 +197,10 @@ class CamMove {
   f1 = 50;
   t = 0;
   dur = 0;
+  kind: CutsceneEase = 'inOut';
 
   /** From the camera's current pose to a shot over `dur` s (0 = a cut). */
-  to(cam: THREE.PerspectiveCamera, shot: { pos: THREE.Vector3; look: THREE.Vector3; fov: number }, dur: number): void {
+  to(cam: THREE.PerspectiveCamera, shot: Shot, dur: number, kind: CutsceneEase = 'inOut'): void {
     cam.updateMatrixWorld();
     cam.getWorldPosition(this.p0);
     cam.getWorldQuaternion(this.q0);
@@ -139,13 +211,14 @@ class CamMove {
     this.f1 = shot.fov;
     this.t = 0;
     this.dur = dur;
+    this.kind = kind;
     if (dur <= 0) this.apply(cam, 1);
   }
 
   update(cam: THREE.PerspectiveCamera, dt: number): void {
     if (this.t >= this.dur) return;
     this.t = Math.min(this.dur, this.t + dt);
-    this.apply(cam, ease(this.t / this.dur));
+    this.apply(cam, easeCurve(this.kind, this.t / this.dur));
   }
 
   get done(): boolean {
@@ -170,11 +243,11 @@ export default class OkoyeShop extends BaseScene {
     'model.prop.workbench', 'model.prop.bench_lamp', 'model.prop.oscilloscope', 'model.prop.scope_knob',
     'model.prop.suit_unit', 'model.prop.suit_rack', 'model.prop.radio', 'model.prop.framed_photo',
     'model.prop.calendar', 'model.prop.wall_clock', 'model.prop.stool', 'model.fixture.batten',
-    'model.okoye', 'model.figure', 'tex.concrete', 'tex.bricks', 'tex.plaster', 'tex.metal',
+    'model.okoye', 'model.figure', ...CITY_ASSETS,
     'amb.shop.hum', 'amb.shop.street', 'amb.shop.radio', 'amb.shop.radio_hiss', 'sfx.shop.clock', 'sfx.shop.bell',
     'sfx.shop.counter_bell', 'sfx.shop.door', 'sfx.shop.slide', 'sfx.shop.set_down', 'sfx.shop.radio_off',
-    'sfx.tuning.static', 'sfx.tuning.tone', 'sfx.tuning.tick', 'sfx.tuning.lock', 'sfx.suit.burst', 'sfx.phone.buzz',
-    'sfx.door.locked', 'sfx.voice.murmur',
+    'sfx.tuning.static', 'sfx.tuning.tone', 'sfx.tuning.tick', 'sfx.tuning.lock', 'sfx.suit.burst', 'sfx.static.suit',
+    'sfx.phone.buzz', 'sfx.door.locked', 'sfx.voice.murmur',
   ];
 
   private ownMats: THREE.Material[] = [];
@@ -183,9 +256,11 @@ export default class OkoyeShop extends BaseScene {
   private radioH: AudioHandle | null = null;
   private radioHissH: AudioHandle | null = null;
   private humH: AudioHandle | null = null;
+  private streetH: AudioHandle | null = null;
+  private burstBodyH: AudioHandle | null = null;
 
   // lights and their materials
-  private windowLight!: THREE.PointLight;
+  private windowLight!: THREE.SpotLight;
   private battenLight!: THREE.PointLight;
   private lampLight!: THREE.PointLight;
   private streetLamp!: THREE.PointLight;
@@ -196,11 +271,16 @@ export default class OkoyeShop extends BaseScene {
   private sodiumMat!: THREE.MeshLambertMaterial;
   private sodiumGlow!: THREE.MeshLambertMaterial;
   private ambient: THREE.AmbientLight | null = null;
-  private streetMats: THREE.MeshLambertMaterial[] = [];
+  /** The street batches' bake gains (daylight -> dusk). */
+  private streetGains: { value: number }[] = [];
+  /** While true, prelight() bakes the street's daylight (the street's placements), else the shop's. */
+  private bakingStreet = false;
 
   // actors and moving parts
   private okoye!: THREE.Object3D;
   private okoyeYaw = 0;
+  private okoyeTurnRate = 1.2;
+  private glanceUntil = -1;
   private suit!: THREE.Group;
   private suitBody!: THREE.Object3D;
   private suitStatic: THREE.Mesh | null = null;
@@ -211,6 +291,12 @@ export default class OkoyeShop extends BaseScene {
   private lampPos = new THREE.Vector3(...LAMP);
   private readonly scopePos = new THREE.Vector3(SCOPE[0] - 0.09, SCOPE[1] + 0.14, SCOPE[2] + 0.2);
   private readonly suitPos = new THREE.Vector3(SUIT_BENCH[0], SUIT_BENCH[1] + 0.14, SUIT_BENCH[2] + 0.06);
+
+  // the bench direction (tuning.json `bench`)
+  private bench: TuningBenchDef | null = null;
+  private shots = new Map<string, Shot>();
+  /** Per cue: the scene time it fires at, or -1 (not armed). */
+  private cueAt: number[] = [];
 
   // state
   private t = 0;
@@ -227,6 +313,11 @@ export default class OkoyeShop extends BaseScene {
   private benchCam = false;
   private tuning: TuningMinigame | null = null;
   private running = false;
+  /** The repair's beats: talk over, the burst played, the tail (text, dusk) started. */
+  private tuningOn = false;
+  private talkDoneAt = -1;
+  private scared = false;
+  private tailStarted = false;
 
   constructor(ctx: GameContext) {
     super('1_2', ctx);
@@ -238,10 +329,15 @@ export default class OkoyeShop extends BaseScene {
   }
 
   async load(ctx: GameContext): Promise<void> {
-    this.tuning = new TuningMinigame(ctx, '1_2_adeyemi', { at: this.scopePos });
-    this.buildSet();
-    this.buildStreet();
+    this.tuning = new TuningMinigame(ctx, PUZZLE, { at: this.scopePos });
+    this.bench = ctx.data.tuning?.puzzles[PUZZLE]?.bench ?? null;
+    for (const [name, s] of Object.entries(this.bench?.shots ?? {})) {
+      this.shots.set(name, { pos: new THREE.Vector3(...s.pos), look: new THREE.Vector3(...s.lookAt), fov: s.fov });
+    }
+    this.cueAt = (this.bench?.cues ?? []).map(() => -1);
     this.buildLights();
+    this.buildStreet();
+    this.buildSet();
     this.okoye = this.addModel('model.okoye', OKOYE, 0, { collide: true, name: 'okoye' });
     this.playIdle(this.okoye);
     this.buildSuit();
@@ -283,11 +379,19 @@ export default class OkoyeShop extends BaseScene {
     this.placeProp('model.prop.calendar', [-2.99, 1.38, -0.45], { rotY: 90 });
     this.placeProp('model.prop.wall_clock', CLOCK);
     this.placeProp('model.fixture.batten', [-1.0, 2.9, 0.15], { rotY: 90, emitMaterial: this.tubeMat });
+    // the backlog: suits brought in and not yet looked at, stacked on the floor under the rack, screens
+    // dead (dim glass), tags on; a stool by the window bay where customers wait
+    const deadGlass = this.mat(createPS1Material({ color: '#000000', emissive: '#4a5250' }));
+    this.placeProp('model.prop.suit_unit', [2.5, 0, -1.2], { rotY: -96, emitMaterial: deadGlass });
+    this.placeProp('model.prop.suit_unit', [2.52, 0.27, -1.24], { rotY: -81, emitMaterial: deadGlass, collide: false });
+    this.placeProp('model.prop.suit_unit', [2.42, 0, -0.62], { rotY: -118, emitMaterial: deadGlass });
+    this.placeProp('model.prop.stool', [-1.95, 0, 2.25], { rotY: 40 });
 
     // the bench: scope (its tube is the minigame), the knob, the lamp
     const lamp = this.placeProp('model.prop.bench_lamp', LAMP, { rotY: 25, emitMaterial: this.lampMat });
     const lp = lamp.sockets.get('Light');
     if (lp) this.lampPos.copy(lp);
+    this.lampLight.position.copy(this.lampPos);
     const scope = this.placeProp('model.prop.oscilloscope', SCOPE, { emitMaterial: this.scopeMat });
     const dial = scope.sockets.get('Dial');
     if (dial) {
@@ -353,62 +457,67 @@ export default class OkoyeShop extends BaseScene {
     this.suit.visible = true;
   }
 
-  /** Main Street through the window: a greybox stand-in for the street kit (grey, flat daylight). */
+  /**
+   * Main Street through the window: the city block cut to the window's view (no
+   * colliders: Leah never goes out in 1.2), baked with daylight into batches of its
+   * own (flushed here, before the shop's props, so dusk can dim them alone). The
+   * lamps' lenses take the sodium material; the passer-by stands on the far footway.
+   */
   private buildStreet(): void {
-    // flat daylight outside: each surface carries its own light (emissive x its texture), dimmed at dusk
-    const add = (size: V3, pos: V3, texture: string, color: string, texScale = 2) => {
-      const map = this.ctx.assets.getTexture(texture);
-      const m = this.mat(createPS1Material({ map, color }));
-      m.emissiveMap = map;
-      const base = new THREE.Color(color);
-      m.userData.dayEmissive = base;
-      m.emissive.copy(base).multiplyScalar(STREET_DAY);
-      this.streetMats.push(m);
-      return this.addBox({ size, pos, texScale, collide: false, cell: 3, material: m });
-    };
-    add([30, 0.12, 2.6], [0, -0.12, 5.0], 'tex.concrete', '#8a8a86', 1.5); // our pavement
-    add([30, 0.1, 6.4], [0, -0.26, 9.5], 'tex.concrete', '#4e5052', 3); // the road
-    add([30, 0.12, 2.6], [0, -0.12, 14.0], 'tex.concrete', '#84847e', 1.5); // far pavement
-    add([30, 0.18, 0.2], [0, -0.16, 6.3], 'tex.concrete', '#9a9a92', 1); // kerbs
-    add([30, 0.18, 0.2], [0, -0.16, 12.7], 'tex.concrete', '#9a9a92', 1);
-    // across the street: a terrace of shuttered shop fronts, flats above
-    add([30, 9, 0.4], [0, 0, 15.5], 'tex.bricks', '#7a6e64', 2.4);
-    add([3.4, 2.6, 0.12], [-2.2, 0, 15.25], 'tex.metal', '#6c6e6a', 1.2); // a shutter
-    add([3.0, 2.6, 0.12], [2.6, 0, 15.25], 'tex.plaster', '#40403e', 2); // a dark shop window
-    add([3.6, 0.5, 0.14], [2.6, 2.75, 15.23], 'tex.plaster', '#8e8a7c', 2); // its blank fascia
-    add([2.2, 2.4, 0.12], [-7.5, 0, 15.25], 'tex.metal', '#5e605c', 1.2);
-    for (const x of [-6, -2.2, 1.6, 5.4]) add([1.1, 1.4, 0.1], [x, 4.0, 15.28], 'tex.plaster', '#2e3236', 2); // dark flat windows
-    // the street lamp on the far kerb (lit only at dusk) and a bollard on ours
-    add([0.12, 4.6, 0.12], [0.6, -0.04, 12.95], 'tex.metal', '#3c3e3c', 1);
-    add([0.9, 0.08, 0.1], [0.25, 4.5, 12.95], 'tex.metal', '#3c3e3c', 1);
     this.sodiumMat = this.mat(createPS1Material({ color: '#000000', emissive: '#000000', noSnap: true }));
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.16), this.sodiumMat);
-    head.position.set(-0.12, 4.47, 12.95);
-    this.scene.add(head);
+    const rows: Place[] = [];
+    for (const r of mainStreetLayout()) {
+      // the bin on our kerb would sit dead centre in the window: it stays out of this view
+      if (r[0] === 'trash_can' && Math.abs(r[1] - STREET_BIN[0]) < 0.5 && Math.abs(r[3] - STREET_BIN[1]) < 0.5) continue;
+      rows.push(r[0] === 'street_lamp' ? [r[0], r[1], r[2], r[3], r[4], { ...r[5], emitMaterial: this.sodiumMat }] : r);
+    }
+    this.bakingStreet = true;
+    placeCityBlock(this, rows, { ...MAIN_STREET_TO_SHOP, skip: ['okoye_repair'], within: STREET_WITHIN, collide: false });
+    const batches = this.flushProps();
+    this.bakingStreet = false;
+    for (const b of batches) {
+      const g = (b.material as THREE.Material).userData.ps1BakeGain as { value: number } | undefined;
+      if (g) this.streetGains.push(g);
+    }
+    // the sodium pool under the lamp across the road (a soft decal on the road and the footway)
     this.sodiumGlow = this.mat(createGlowMaterial('#ffb050', 0, false, 'radial'));
-    const pool = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), this.sodiumGlow);
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5.2), this.sodiumGlow);
+    this.ownGeometry(pool, pool.geometry);
     pool.rotation.x = -Math.PI / 2;
-    pool.position.set(-0.12, 0.006, 13.6);
+    pool.position.set(POOL_LAMP[0], 0.012, POOL_LAMP[2] + 0.9);
     this.scene.add(pool);
     // the passer-by: a suited figure standing across the street, too still
-    this.figure = this.addModel('model.figure', [-1.6, 0, 13.6], 180);
+    this.figure = this.addModel('model.figure', FIGURE_DAY, 180);
     this.playIdle(this.figure);
   }
 
   private buildLights(): void {
     for (const c of this.scene.children) if ((c as THREE.AmbientLight).isAmbientLight) this.ambient = c as THREE.AmbientLight;
-    this.windowLight = this.addPointLight([-0.9, 2.2, 1.9], WINDOW_DAY, WINDOW_POWER, 9);
+    this.windowLight = new THREE.SpotLight(WINDOW_DAY, WINDOW_POWER, 13, WINDOW_CONE, 0.85, 1.6);
+    this.windowLight.position.set(...WINDOW_LIGHT);
+    this.windowLight.target.position.set(...WINDOW_AIM);
+    this.scene.add(this.windowLight, this.windowLight.target);
     this.battenLight = this.addPointLight([-1.0, 2.55, 0.15], '#d8e0d0', BATTEN_POWER, 6.5);
     this.lampLight = this.addPointLight([this.lampPos.x, this.lampPos.y, this.lampPos.z], '#ffb468', LAMP_POWER, 2.2);
-    this.streetLamp = this.addPointLight([-0.12, 4.2, 12.95], '#ff9a40', 0, 9);
+    this.streetLamp = this.addPointLight(POOL_LAMP, '#ff9a40', 0, 11);
   }
 
   /**
-   * Baked light (placeProp vertices): the daylight's pool inside the window and the
-   * door, a cold bounce under the counter's lip, the bench lamp's warm pool.
+   * Baked light (placeProp vertices). The street: flat daylight from the sky (more on
+   * faces turned up, a little less on the fronts), dimmed to dusk by its bake gain.
+   * The shop: the daylight's pool inside the window and the door, the bench lamp's
+   * warm pool.
    */
   protected prelight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
     out.set(0, 0, 0);
+    if (this.bakingStreet) {
+      const sky = 0.62 + 0.38 * Math.max(0, ny) - 0.18 * Math.max(0, -ny);
+      // the underside of the scaffold and canopies, and the fronts low in the street, in a little shade
+      const low = y < 2.5 ? 0.88 + 0.12 * (y / 2.5) : 1;
+      out.set(STREET_SKY.r * sky * low, STREET_SKY.g * sky * low, STREET_SKY.b * sky * low);
+      return out;
+    }
+    void nx;
     // window light falling into the shop (floor and the faces turned to it)
     const toWin = Math.max(0, nz * 0.7 + ny * 0.5);
     const dz = 3.5 - z;
@@ -440,19 +549,26 @@ export default class OkoyeShop extends BaseScene {
     this.t = 0;
     this.running = false;
     this.benchCam = false;
+    this.tuningOn = false;
+    this.talkDoneAt = -1;
+    this.scared = false;
+    this.tailStarted = false;
+    this.glanceUntil = -1;
+    this.okoyeTurnRate = 1.2;
     this.dusk = 0;
     this.duskRate = 0;
     this.flicker = -1;
     this.burstK = 0;
     this.slideT = -1;
+    for (let i = 0; i < this.cueAt.length; i++) this.cueAt[i] = -1;
     this.applyDusk(0);
     a.setReverb('small');
     this.humH = a.play('amb.shop.hum', { loop: true, volume: MIX.hum, position: _v.set(-0.5, 1.6, -1.6), refDistance: 3, noCaption: true });
     this.radioH = a.play('amb.shop.radio', { loop: true, volume: MIX.radio, position: _v.set(RADIO[0], RADIO[1] + 0.15, RADIO[2]), refDistance: 1.2, rate: 1.06, offset: Math.random() * 4 });
     this.radioHissH = a.play('amb.shop.radio_hiss', { loop: true, volume: MIX.radioHiss, position: _v.set(RADIO[0], RADIO[1] + 0.15, RADIO[2]), refDistance: 1.2, noCaption: true });
-    const street = a.play('amb.shop.street', { loop: true, volume: MIX.street, position: _v.set(-0.9, 1.4, 4.2), refDistance: 3, noCaption: true, occlusion: true });
-    street.setOcclusion(1, 0);
-    this.sounds = [this.humH, this.radioH, this.radioHissH, street];
+    this.streetH = a.play('amb.shop.street', { loop: true, volume: MIX.street, position: _v.set(-0.9, 1.4, 4.2), refDistance: 3, noCaption: true, occlusion: true });
+    this.streetH.setOcclusion(1, 0);
+    this.sounds = [this.humH, this.radioH, this.radioHissH, this.streetH];
     this.clockNext = 0.5;
 
     const fresh = !ctx.flags.get('1_2_slid');
@@ -466,7 +582,7 @@ export default class OkoyeShop extends BaseScene {
     else if (!fresh) this.layFlat(SLIDE_TO, -0.15);
     else this.layFlat(SLIDE_FROM, 0.3);
     this.figure.visible = true;
-    this.figure.position.set(-1.6, 0, 13.6);
+    this.figure.position.set(...FIGURE_DAY);
     this.okoye.visible = true;
 
     this.offs.push(
@@ -476,24 +592,49 @@ export default class OkoyeShop extends BaseScene {
           this.talkT = 0;
         }
         if (id === '1_2_030_okoye' && this.slideT < 0 && !ctx.flags.get('1_2_slid')) this.startSlide();
+        if (id === '1_2_080_okoye') {
+          // his quiet line: a look out at the street first, then he turns to her for "Fix the suit, Leah."
+          const line = this.lineDef(id);
+          this.glanceUntil = this.t + (line ? DialogueSystem.durationFor(line) : 5) * OKOYE_GLANCE_SHARE;
+        }
+        this.armCues('line', id);
       }),
       ctx.events.on('dialogue:lineEnd', ({ id }) => {
         if (id.endsWith('_okoye')) this.talking = false;
+        this.armCues('lineEnd', id);
       }),
       ctx.events.on('interact:use', ({ id }) => {
         if (id === '1_2_screen') this.suit.visible = false;
       }),
       ctx.events.on('custom', ({ event, payload }) => {
         if (event === '1_2.repair') void this.repair();
+        else if (event === '1_2.radio_off') this.radioOff();
         else if (event === '1_2.dusk') {
           const s = (payload as { seconds?: number } | undefined)?.seconds ?? 6;
           this.duskRate = 1 / Math.max(0.1, s);
           this.okoye.visible = false;
-          this.figure.position.set(-0.3, 0, 13.3);
+          this.figure.position.set(...FIGURE_DUSK);
+          this.figure.rotation.y = Math.PI * 0.94;
           this.figure.visible = true;
+        } else if (event === '1_2.end') {
+          // the room goes with the picture: the beds fade into the held black (the clock carries it)
+          const s = (payload as { seconds?: number } | undefined)?.seconds ?? 2;
+          this.humH?.setVolume(0, s);
+          this.streetH?.setVolume(0, s);
+          this.radioH?.setVolume(0, s);
+          this.radioHissH?.setVolume(0, s);
         }
       }),
     );
+  }
+
+  private lineDef(id: string) {
+    const seqs = this.ctx.data.dialogue.sequences;
+    for (const k in seqs) {
+      const lines = seqs[k].lines;
+      for (let i = 0; i < lines.length; i++) if (lines[i].id === id) return lines[i];
+    }
+    return null;
   }
 
   private startSlide(): void {
@@ -501,14 +642,75 @@ export default class OkoyeShop extends BaseScene {
     this.ctx.audio.play('sfx.shop.slide', { volume: MIX.slide, position: _v.set(SLIDE_FROM[0], 1.0, SLIDE_FROM[2]), refDistance: 1.5 });
   }
 
-  /** The repair: bench framing, the talk, the radio off, the tuning, the scare, the text, dusk. */
+  /** Okoye clicks the radio off: the shop goes quiet for his quiet line. */
+  private radioOff(): void {
+    if (!this.radioH) return;
+    this.ctx.audio.play('sfx.shop.radio_off', { volume: MIX.radioOff, position: _v.set(RADIO[0], RADIO[1] + 0.15, RADIO[2]), refDistance: 1.5 });
+    this.radioH.stop({ fade: 0.08 });
+    this.radioHissH?.stop(0.08);
+    this.radioH = this.radioHissH = null;
+    this.radioMat.emissive.set('#000000');
+    // the cut lands on him already half-turned from the radio toward the window
+    this.okoyeYaw = OKOYE_WINDOW_YAW + 0.25;
+    this.okoyeTurnRate = 2.2;
+  }
+
+  // ---- the bench direction: cues armed by moments, fired in order on game time ----
+
+  /** Arm every cue for this moment (and line) to fire after its delay. */
+  private armCues(on: TuningCueOn, line?: string): void {
+    const cues = this.bench?.cues;
+    if (!cues || !this.running) return;
+    for (let i = 0; i < cues.length; i++) {
+      const c = cues[i];
+      if (c.on === on && (c.line ?? undefined) === line) this.cueAt[i] = this.t + (c.delay ?? 0);
+    }
+  }
+
+  private runCues(): void {
+    const cues = this.bench?.cues;
+    if (!cues) return;
+    for (let i = 0; i < cues.length; i++) {
+      if (this.cueAt[i] < 0 || this.t < this.cueAt[i]) continue;
+      this.cueAt[i] = -1;
+      this.runCue(cues[i]);
+    }
+  }
+
+  private runCue(c: TuningCueDef): void {
+    if (c.shot) {
+      const s = this.shots.get(c.shot);
+      if (s) this.move.to(this.cam, s, c.move ?? 0, c.ease ?? 'inOut');
+    }
+    const tune = this.tuning;
+    if (c.dial && tune) {
+      if (c.dial === 'start') this.startTuning();
+      else if (c.dial === 'hold') tune.state.frozen = true;
+      else if (!this.scareRunning) tune.state.frozen = false;
+    }
+    if (c.emit) this.ctx.events.emit('custom', { event: c.emit });
+  }
+
+  private scareRunning = false;
+
+  /** The dial goes live: sound, hint, objective; the hold capped until the burst has played. */
+  private startTuning(): void {
+    const tune = this.tuning;
+    if (!tune || this.tuningOn || !this.alive) return;
+    this.tuningOn = true;
+    this.ctx.objectives.set('1_2_tune');
+    tune.state.holdCap = tune.state.def.hold * SCARE_PROGRESS;
+    tune.start();
+  }
+
+  /** The repair: bench framing, the talk over the tuning, the scare, then the tail (text, dusk). */
   private async repair(): Promise<void> {
     if (this.running) return;
     this.running = true;
     const ctx = this.ctx;
     ctx.input.lock('tuning:1_2', { move: true, look: true });
     ctx.player.controlsCamera = false;
-    // glide from her eyes onto the bench
+    // from her eyes: the "start" cue glides onto the bench
     ctx.player.camera.updateMatrixWorld();
     ctx.player.camera.getWorldPosition(this.cam.position);
     ctx.player.camera.getWorldQuaternion(this.cam.quaternion);
@@ -516,38 +718,58 @@ export default class OkoyeShop extends BaseScene {
     this.cam.updateProjectionMatrix();
     ctx.activeCamera = this.cam;
     this.benchCam = true;
-    this.move.to(this.cam, SHOT_BENCH, 1.5);
+    this.armCues('start');
     this.standOnBench();
     this.figure.visible = false; // the passer-by is gone when she next looks
     if (!(await this.wait(1.4))) return;
 
-    // the work talk (Leah opening the unit up; Okoye from the counter)
-    const done = await ctx.dialogue.play('1_2_work');
-    if (!this.alive || !done) return;
-    if (!(await this.wait(0.6))) return;
-    // Okoye clicks the radio off: the shop goes quiet
-    ctx.audio.play('sfx.shop.radio_off', { volume: MIX.radioOff, position: _v.set(RADIO[0], RADIO[1] + 0.15, RADIO[2]), refDistance: 1.5 });
-    this.radioH?.stop({ fade: 0.08 });
-    this.radioHissH?.stop(0.08);
-    this.radioMat.emissive.set('#000000');
-    if (!(await this.wait(1.2))) return;
+    // the work talk: Leah opening the unit up, Okoye from the counter; the dial goes live on its cue
+    await ctx.dialogue.play('1_2_work');
+    if (!this.alive) return;
+    this.talkDoneAt = this.t;
+    this.startTuning(); // without a "dial: start" cue, the tuning starts when the talk ends
+    this.radioOff(); // without the cue that clicks it off, the radio goes when the talk ends
+  }
 
-    // tuning
+  /** The bench suit switches itself on: a hush, then the burst on a cut to it. False if the scene ended. */
+  private async scare(tune: TuningMinigame): Promise<boolean> {
+    const ctx = this.ctx;
+    this.scareRunning = true;
+    tune.state.frozen = true;
+    tune.level = 0.08;
+    this.humH?.setVolume(MIX.hum * 0.3, 0.6);
+    if (!(await this.wait(HUSH))) return false;
+    // the burst: a hard cut to the suit on the sound
+    const calm = ctx.settings.get('reduceFlashing');
+    ctx.audio.play('sfx.suit.burst', { volume: MIX.burst, position: this.suitPos, refDistance: 1.2 });
+    this.burstBodyH = ctx.audio.play('sfx.static.suit', { volume: MIX.burstBody, position: this.suitPos, refDistance: 1.2, noCaption: true, offset: Math.random() * 2 });
+    this.armCues('burst');
+    this.suitStaticMat.emissiveIntensity = calm ? 0.7 : 1.1;
+    if (this.suitStatic) this.suitStatic.visible = true;
+    this.flicker = 0;
+    this.burstK = calm ? 0.12 : 0.32;
+    tune.knock(0.2);
+    if (!(await this.wait(BURST_SECONDS))) return false;
+    // it dies; back on the scope, the trace thrown off
+    this.burstBodyH?.stop(0.12);
+    this.burstBodyH = null;
+    if (this.suitStatic) this.suitStatic.visible = false;
+    this.armCues('burstEnd');
+    this.scareRunning = false;
+    tune.state.frozen = false;
+    tune.state.holdCap = Infinity;
+    tune.level = 1;
+    this.humH?.setVolume(MIX.hum, 1.5);
+    return true;
+  }
+
+  /** The lock: the text, then the time skip to dusk and the next scene. */
+  private async tail(): Promise<void> {
+    const ctx = this.ctx;
     const tune = this.tuning!;
-    ctx.objectives.set('1_2_tune');
-    this.move.to(this.cam, SHOT_TUNE, 3.0);
-    tune.start();
-    let scared = false;
-    while (!tune.state.done) {
-      if (!(await this.wait(0.05))) return;
-      if (!scared && (tune.state.progress >= 0.3 || (tune.state.match > 0.97 && tune.state.held > 0.25))) {
-        scared = true;
-        if (!(await this.scare(tune))) return;
-      }
-    }
     tune.stop(0.8);
     ctx.objectives.clear();
-    this.humH?.setVolume(MIX.hum, 1.5);
+    this.armCues('lock');
     if (!(await this.wait(1.6))) return;
 
     // the phone buzzes: Peter
@@ -567,34 +789,10 @@ export default class OkoyeShop extends BaseScene {
     void this.advance({ fadeOut: 0 });
   }
 
-  /** The bench suit switches itself on: a hush, then the burst on a cut to it. False if the scene ended. */
-  private async scare(tune: TuningMinigame): Promise<boolean> {
-    const ctx = this.ctx;
-    tune.state.frozen = true;
-    tune.level = 0.1;
-    this.humH?.setVolume(MIX.hum * 0.35, 0.6);
-    if (!(await this.wait(1.3))) return false;
-    // the burst: a hard cut to the suit on the sound
-    const calm = ctx.settings.get('reduceFlashing');
-    ctx.audio.play('sfx.suit.burst', { volume: MIX.burst, position: this.suitPos, refDistance: 1.2 });
-    this.move.to(this.cam, SHOT_SUIT, 0);
-    this.suitStaticMat.emissiveIntensity = calm ? 0.7 : 1.1;
-    if (this.suitStatic) this.suitStatic.visible = true;
-    this.flicker = 0;
-    this.burstK = calm ? 0.12 : 0.32;
-    tune.knock(0.2);
-    if (!(await this.wait(1.25))) return false;
-    // it dies; back on the scope, the trace thrown off
-    if (this.suitStatic) this.suitStatic.visible = false;
-    this.move.to(this.cam, SHOT_TUNE, 0);
-    tune.state.frozen = false;
-    tune.level = 1;
-    return true;
-  }
-
   update(dt: number, ctx: GameContext): void {
     this.t += dt;
-    // Okoye: jaw on his lines, a slow turn toward Leah
+    // Okoye: jaw on his lines; a slow turn toward Leah (at the bench: all the way round to her,
+    // with a look out of the window on his quiet line)
     if (this.talking) {
       this.talkT += dt;
       talk(this.okoye, lipFlap(this.talkT, 1.3));
@@ -602,9 +800,14 @@ export default class OkoyeShop extends BaseScene {
       this.talkT = 0;
       talk(this.okoye, 0);
     }
-    const p = ctx.player.position;
-    const want = THREE.MathUtils.clamp(Math.atan2(p.x - OKOYE[0], p.z - OKOYE[2]), -OKOYE_TURN, OKOYE_TURN);
-    this.okoyeYaw += (want - this.okoyeYaw) * Math.min(1, dt * 1.2);
+    let want: number;
+    if (this.running) {
+      want = this.t < this.glanceUntil ? OKOYE_WINDOW_YAW : Math.atan2(BENCH_SEAT[0] - OKOYE[0], BENCH_SEAT[2] - OKOYE[2]);
+    } else {
+      const p = ctx.player.position;
+      want = THREE.MathUtils.clamp(Math.atan2(p.x - OKOYE[0], p.z - OKOYE[2]), -OKOYE_TURN, OKOYE_TURN);
+    }
+    this.okoyeYaw += (want - this.okoyeYaw) * Math.min(1, dt * this.okoyeTurnRate);
     this.okoye.rotation.y = this.okoyeYaw;
 
     // the suit sliding across the counter
@@ -620,15 +823,32 @@ export default class OkoyeShop extends BaseScene {
       }
     }
 
-    // the clock
+    // the clock (the dusk cutscene ticks it itself, louder, into the black)
     if (this.t >= this.clockNext) {
       this.clockNext += 1;
-      ctx.audio.play('sfx.shop.clock', { volume: MIX.clock, position: _v.set(CLOCK[0], CLOCK[1], CLOCK[2]), refDistance: 1.5, rate: this.t % 2 < 1 ? 1 : 0.93, noCaption: true });
+      if (this.duskRate <= 0) ctx.audio.play('sfx.shop.clock', { volume: MIX.clock, position: _v.set(CLOCK[0], CLOCK[1], CLOCK[2]), refDistance: 1.5, rate: this.t % 2 < 1 ? 1 : 0.93, noCaption: true });
     }
 
-    // bench camera and the minigame
+    // the bench: its cues, the camera, the minigame and its beats (checked every frame, no polling)
+    if (this.running) this.runCues();
     if (this.benchCam) this.move.update(this.cam, dt);
-    this.tuning?.update(dt);
+    const tune = this.tuning;
+    if (tune) {
+      tune.update(dt);
+      if (this.tuningOn && !this.tailStarted) {
+        const st = tune.state;
+        if (!this.scared) {
+          const near = st.progress >= SCARE_PROGRESS - 1e-6 || (st.match > 0.97 && st.held > 0.25);
+          if (near && !st.frozen && this.talkDoneAt >= 0 && this.t >= this.talkDoneAt + SCARE_AFTER_TALK && this.move.done) {
+            this.scared = true;
+            void this.scare(tune);
+          }
+        } else if (st.done) {
+          this.tailStarted = true;
+          void this.tail();
+        }
+      }
+    }
 
     // the burst's lamp flicker (reduce flashing: one soft dip), the screen static
     let lamp = 1;
@@ -649,11 +869,11 @@ export default class OkoyeShop extends BaseScene {
     // dusk
     if (this.duskRate > 0 && this.dusk < 1) {
       this.dusk = Math.min(1, this.dusk + dt * this.duskRate);
-      this.applyDusk(ease(this.dusk));
+      this.applyDusk(smooth(this.dusk));
     }
   }
 
-  /** Day (0) to dusk (1): the window light warms and dies, the room's batten takes over, the street lamp comes on. */
+  /** Day (0) to dusk (1): the window light warms and dies, the room's batten takes over, the street lamps come on. */
   private applyDusk(k: number): void {
     this.windowLight.color.copy(WINDOW_DAY).lerp(WINDOW_DUSK, k);
     this.windowLight.intensity = WINDOW_POWER + (WINDOW_POWER_DUSK - WINDOW_POWER) * k;
@@ -664,15 +884,12 @@ export default class OkoyeShop extends BaseScene {
     if (fog) fog.color.copy(BG_DAY).lerp(BG_DUSK, k);
     if (this.ambient) this.ambient.intensity = (this.def.environment?.ambient.intensity ?? 0.5) * (1 - 0.55 * k);
     this.glassMat.emissive.copy(GLASS_DAY).lerp(GLASS_DUSK, k);
-    const sk = STREET_DAY + (STREET_DUSK - STREET_DAY) * k;
-    for (let i = 0; i < this.streetMats.length; i++) {
-      const m = this.streetMats[i];
-      m.emissive.copy(m.userData.dayEmissive as THREE.Color).multiplyScalar(sk);
-    }
+    const g = 1 + (STREET_DUSK_GAIN - 1) * k;
+    for (let i = 0; i < this.streetGains.length; i++) this.streetGains[i].value = g;
     const lampOn = k > 0.55 ? Math.min(1, (k - 0.55) / 0.2) : 0;
     this.streetLamp.intensity = STREETLAMP_POWER * lampOn;
     this.sodiumMat.emissive.setRGB(1.0 * lampOn, 0.62 * lampOn, 0.25 * lampOn);
-    this.sodiumGlow.opacity = 0.35 * lampOn;
+    this.sodiumGlow.opacity = 0.42 * lampOn;
   }
 
   exit(ctx: GameContext): void {
@@ -680,12 +897,15 @@ export default class OkoyeShop extends BaseScene {
     this.offs = [];
     for (const s of this.sounds) s.stop(0.3);
     this.sounds = [];
-    this.radioH = this.radioHissH = this.humH = null;
+    this.burstBodyH?.stop(0.1);
+    this.burstBodyH = null;
+    this.radioH = this.radioHissH = this.humH = this.streetH = null;
     this.tuning?.stop(0.2);
     ctx.renderer.setStatic('1_2.suit', 0);
     this.talking = false;
     this.benchCam = false;
     this.running = false;
+    this.scareRunning = false;
     if (ctx.hud.message) ctx.hud.hidePhone();
   }
 
