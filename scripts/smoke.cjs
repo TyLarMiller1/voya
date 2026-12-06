@@ -331,7 +331,7 @@ async function menusAndSubtitles(browser) {
   });
   check(
     'photosensitive seizure warning replaces LOADING fully opaque (standard wording from ui.json, title words hidden under it)',
-    notice.present && notice.up && notice.opacity === '1' && /rgb\(2, 2, 3\)/.test(notice.bg) && notice.titleHidden &&
+    notice.present && notice.up && notice.opacity === '1' && /rgb\(10, 10, 11\)/.test(notice.bg) && notice.titleHidden &&
       [notice.t.noticeHead, notice.t.noticeBody, notice.t.noticeBody2, notice.t.noticeHint].every((s) => notice.text.includes(s)) &&
       /seizure/i.test(notice.t.noticeBody) && /consult a doctor/i.test(notice.t.noticeBody2) && /REDUCE FLASHING/.test(notice.t.noticeHint) && /SETTINGS/.test(notice.t.noticeHint),
     JSON.stringify({ ...notice, text: notice.text.slice(0, 80) }),
