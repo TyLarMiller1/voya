@@ -206,7 +206,7 @@ export default class OkoyeShop extends BaseScene {
     'amb.shop.hum', 'amb.shop.street', 'amb.shop.radio', 'amb.shop.radio_hiss', 'sfx.shop.clock', 'sfx.shop.clock.tock', 'sfx.shop.bell',
     'sfx.shop.counter_bell', 'sfx.shop.door', 'sfx.shop.slide', 'sfx.shop.set_down', 'sfx.shop.radio_off',
     'sfx.tuning.static', 'sfx.tuning.tone', 'sfx.tuning.tick', 'sfx.tuning.lock', 'sfx.suit.burst', 'sfx.suit.warn', 'sfx.static.suit',
-    'sfx.phone.buzz', 'sfx.door.locked', 'sfx.voice.murmur',
+    'sfx.phone.buzz', 'sfx.door.locked', 'sfx.voice.murmur', 'model.arms.leah',
   ];
 
   private radioH: AudioHandle | null = null;
@@ -408,6 +408,7 @@ export default class OkoyeShop extends BaseScene {
     this.suit.rotation.set(0, 0.12, 0);
     this.suitBody.rotation.set(-0.08, 0, 0);
     this.suitBody.position.set(0, 0, 0);
+    this.suitBody.visible = true;
     this.suit.visible = true;
   }
 
@@ -569,7 +570,10 @@ export default class OkoyeShop extends BaseScene {
       if (id === '1_2_greet' && this.alive && this.slideT < 0 && !ctx.flags.get('1_2_slid')) this.startSlide();
     });
     this.on('interact:use', ({ id }) => {
-      if (id === '1_2_screen') this.suit.visible = false;
+      if (id !== '1_2_screen') return;
+      // her hands take it off the counter (ViewArms A_LeahArms_TakeScreen, scenes.json "arms"); without the rig it just goes
+      if (ctx.player.arms.ready('A_LeahArms_TakeScreen')) ctx.player.arms.holdOnGrab(this.suitBody, 'SOCKET_Screen', 'hide');
+      else this.suit.visible = false;
     });
     this.on('custom', ({ event, payload }) => {
       if (event === '1_2.repair') void this.repair();
@@ -746,6 +750,9 @@ export default class OkoyeShop extends BaseScene {
     // the phone buzzes: Peter
     const text = ctx.data.dialogue.texts?.['1_2_text_peter'];
     ctx.audio.play('sfx.phone.buzz', { volume: MIX.buzz });
+    // her phone comes up into the bench shot (ViewArms A_LeahArms_PhoneRead: up by BUZZ_TO_TEXT, down after TEXT_READ)
+    ctx.player.arms.show('leah', { camera: this.cam });
+    void ctx.player.arms.play('A_LeahArms_PhoneRead', { then: 'hide' });
     if (!(await this.wait(BUZZ_TO_TEXT))) return;
     if (text) ctx.hud.showMessage(ctx.data.dialogue.speakers[text.from]?.name ?? text.from.toUpperCase(), text.text);
     this.armCues('text');

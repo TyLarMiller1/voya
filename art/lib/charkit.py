@@ -1557,7 +1557,7 @@ def export_glb(path, objs):
     )
 
 
-def export_fbx_unreal(path, objs):
+def export_fbx_unreal(path, objs, height_range=(1.0, 2.5)):
     """
     Unreal preset. Units: the file stays in METRES (vertex positions and bone
     translations as authored: Leah's head top is 1.688 in the file) and its
@@ -1621,7 +1621,7 @@ def export_fbx_unreal(path, objs):
     for ad, tr, act in tracks:
         ad.nla_tracks.remove(tr)
         ad.action = act
-    assert_fbx_unreal(path)
+    assert_fbx_unreal(path, height_range)
 
 
 def fbx_unreal_facts(path):
@@ -1748,17 +1748,19 @@ def assert_fbx_unreal_prop(path, mesh):
     return f
 
 
-def assert_fbx_unreal(path):
+def assert_fbx_unreal(path, height_range=(1.0, 2.5)):
     """
     The Unreal FBX contract (art/README.md, docs/UNREAL_HANDOFF.md): metres in
     the file, UnitScaleFactor 100 declared, Z up / -Y forward (fbx_frame_errors,
     shared with props: assert_fbx_unreal_prop), armature at scale 1, a
-    human-sized figure (1-2.5 file units tall). Raises otherwise.
+    human-sized figure (1-2.5 file units tall; `height_range` for a part rig such as
+    the first-person arms, whose mesh spans only the arms). Raises otherwise.
     """
     f = fbx_unreal_facts(path)
     errors = fbx_frame_errors(f)
-    if not (1.0 <= f['height'] <= 2.5):
-        errors.append(f"figure {f['height']:.3f} file units tall (want metres: 1-2.5)")
+    lo, hi = height_range
+    if not (lo <= f['height'] <= hi):
+        errors.append(f"figure {f['height']:.3f} file units tall (want metres: {lo:g}-{hi:g})")
     if f['armatureScale'] is not None and any(abs(x - 1.0) > 1e-4 for x in f['armatureScale']):
         errors.append(f"armature scale {f['armatureScale']} (want 1: the unit scale lives in UnitScaleFactor only)")
     if errors:

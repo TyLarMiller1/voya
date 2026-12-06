@@ -386,6 +386,7 @@ export const SCENE_COLUMNS = {
   'interactables.if': 'DT_Interactables.Condition',
   'interactables.actions': 'DT_Interactables.Actions',
   'interactables.sound': 'DT_Interactables.Sound',
+  'interactables.arms': 'DT_Interactables.Arms',
   marks: 'DT_Marks.Mark',
   'marks.pos': 'DT_Marks.Location',
   'marks.yaw': 'DT_Marks.Yaw / DT_Marks.MeshYaw',
@@ -802,6 +803,7 @@ export function sceneTables(scenes) {
         Prompt: it.prompt,
         Examine: it.examine ?? '',
         Sound: it.sound ?? '',
+        Arms: it.arms ?? '',
         Condition: json(it.if),
         Actions: json(convertActions(it.actions)),
       });

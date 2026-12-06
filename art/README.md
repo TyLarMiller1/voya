@@ -13,6 +13,8 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | `SK_Father` (`model.father`) | `build_parents.py -- father` | `public/assets/models/SK_Father.glb` | `export/unreal/SK_Father.fbx` | `textures/T_Father_D.png` |
 | `SK_Mother` (`model.mother`) | `build_parents.py -- mother` | `public/assets/models/SK_Mother.glb` | `export/unreal/SK_Mother.fbx` | `textures/T_Mother_D.png` |
 | `SK_LeahYoung` (`model.leah_young`) | `build_leah_young.py` | `public/assets/models/SK_LeahYoung.glb` | `export/unreal/SK_LeahYoung.fbx` | `textures/T_LeahYoung_D.png` |
+| `SK_LeahArms` (`model.arms.leah`, first-person arms) | `build_fp_arms.py -- rig=adult` | `public/assets/models/SK_LeahArms.glb` | `export/unreal/SK_LeahArms.fbx` | `textures/T_LeahArms_D.png` |
+| `SK_LeahYoungArms` (`model.arms.leah_young`, first-person arms) | `build_fp_arms.py -- rig=young` | `public/assets/models/SK_LeahYoungArms.glb` | `export/unreal/SK_LeahYoungArms.fbx` | `textures/T_LeahYoungArms_D.png` |
 | `SK_Peter` (`model.peter`) | `build_peter.py` | `public/assets/models/SK_Peter.glb` | `export/unreal/SK_Peter.fbx` | `textures/T_Peter_D.png` |
 | `SK_Dana` (`model.dana`) | `build_dana.py` | `public/assets/models/SK_Dana.glb` | `export/unreal/SK_Dana.fbx` | `textures/T_Dana_D.png` |
 | `SK_Milo` (`model.milo`) | `build_milo.py` | `public/assets/models/SK_Milo.glb` | `export/unreal/SK_Milo.fbx` | `textures/T_Milo_D.png` |
@@ -167,6 +169,8 @@ without touching the silhouette first:
 <blender python> art/build_parents.py -- father    # SK_Father       A_Father_Idle, A_Father_Brace, A_Father_Strap
 <blender python> art/build_parents.py -- mother    # SK_Mother       A_Mother_Idle, A_Mother_HoldTV, A_Mother_Kneel, A_Mother_KneelOffer
 <blender python> art/build_leah_young.py           # SK_LeahYoung    A_LeahYoung_Idle, A_LeahYoung_HoldTV, A_LeahYoung_Huddle, A_LeahYoung_HuddleLook
+<blender python> art/build_fp_arms.py -- rig=adult  # SK_LeahArms     A_LeahArms_Idle, _TurnLock, _PullChain, _TouchFrame, _TakeSuit, _PhoneRead, _TakeScreen (sockets SOCKET_Suit, SOCKET_Screen)
+<blender python> art/build_fp_arms.py -- rig=young  # SK_LeahYoungArms A_LeahYoungArms_Idle, A_LeahYoungArms_HoldTV (socket SOCKET_Hold)
 <blender python> art/build_peter.py                # SK_Peter        A_Peter_Idle, A_Peter_SitStep, A_Peter_Talk
 <blender python> art/build_dana.py                 # SK_Dana         A_Dana_Idle, A_Dana_Stir, A_Dana_Talk
 <blender python> art/build_june.py                 # SK_June         A_June_Idle, A_June_Wave, A_June_Talk

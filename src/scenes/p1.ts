@@ -178,7 +178,7 @@ export default class P1Scene extends FlatScene {
   readonly assets = [
     ...FlatScene.KIT, ...this.setAssets('flat', 'flat_p1'),
     'model.prop.chair', 'model.prop.chair_cardigan', 'model.father', 'model.mother', 'model.leah_young', 'model.figure',
-    'model.prop.portable_tv',
+    'model.prop.portable_tv', 'model.arms.leah_young',
     'sfx.p1.stairwell', 'sfx.p1.scream', 'sfx.p1.tv', 'sfx.p1.tv.dead', 'sfx.p1.flicker', 'sfx.p1.warp', 'sfx.p1.creak',
     'sfx.p1.door', 'sfx.p1.handover', 'amb.rain.distant', 'sfx.siren.distant', 'amb.cine.bed', 'sfx.cine.tone',
   ];
@@ -376,6 +376,7 @@ export default class P1Scene extends FlatScene {
 
   private tvToView(): void {
     this.tvInHands = false;
+    this.armsHold(0);
     this.slot.add(this.tv);
     this.tv.position.set(0, -0.08, 0);
     this.tv.rotation.set(0, 0, 0);
@@ -384,6 +385,21 @@ export default class P1Scene extends FlatScene {
     // the hall reads and the set's own case never flares in the lower frame
     this.view.add(this.tvLight);
     this.tvLight.position.set(0, -0.12, -0.75);
+  }
+
+  /**
+   * Her arms (ViewArms, SK_LeahYoungArms) hug the set: the slot rides SOCKET_Hold (the set's
+   * base centre in her grip) through A_LeahYoungArms_HoldTV; without the rig it stays on the camera.
+   */
+  private armsHold(raise: number): void {
+    const arms = this.ctx.player.arms;
+    if (this.slot.parent !== this.view && arms.rig === 'young') return;
+    arms.show('young', { raise });
+    void arms.play('A_LeahYoungArms_HoldTV');
+    if (arms.attach(this.slot, 'SOCKET_Hold', { blend: 0, release: 'restore' })) {
+      this.slot.position.set(0, -_pivot.elements[13], 0);
+      this.slot.rotation.set(0, 0, 0);
+    }
   }
 
   /** The set's light just off its glass (grazing its own case), in someone else's hands. */
@@ -399,6 +415,7 @@ export default class P1Scene extends FlatScene {
    */
   private tvToHuddle(): void {
     this.tvInHands = false;
+    this.ctx.player.arms.hide();
     const b = this.huddle.obj;
     b.updateMatrixWorld(true);
     const hr = b.getObjectByName('hand_r');
@@ -557,6 +574,8 @@ export default class P1Scene extends FlatScene {
     this.tv.updateMatrixWorld(true);
     this.handover = { t: 0, from: this.tv.matrixWorld.clone() };
     this.scene.attach(this.tv);
+    // her arms come up to take it
+    this.armsHold(0.6);
     this.ctx.audio.play('sfx.p1.handover', { volume: 0.5, position: this.tv.getWorldPosition(_v) });
     this.startHiss();
     // her hands stay out a beat after the set has gone, then she gets up, and steps back and
@@ -651,7 +670,7 @@ export default class P1Scene extends FlatScene {
     this.tvToView();
     this.tvKey = 1;
     this.tvKeyTo = -1;
-    this.slot.position.set(this.HOLD_AT.x, this.HOLD_AT.y - 0.06, this.HOLD_AT.z + 0.04);
+    if (this.slot.parent === this.view) this.slot.position.set(this.HOLD_AT.x, this.HOLD_AT.y - 0.06, this.HOLD_AT.z + 0.04);
     this.huddle.obj.visible = false;
     // the beats (scenes.json p1 beats.hold_still), in time order, on game time
     const beats = this.def.beats?.hold_still ?? [];
@@ -820,7 +839,7 @@ export default class P1Scene extends FlatScene {
     if (this.phase !== 'closet' && !this.handover) this.view.visible = ctx.activeCamera === p.camera && this.tv.parent === this.slot;
 
     // the set breathes with her: a slow sway, the step bob
-    if (this.tv.parent === this.slot) {
+    if (this.tv.parent === this.slot && this.slot.parent === this.view) {
       const bob = Math.sin(p.gaitPhase * Math.PI * 2) * 0.006;
       this.slot.rotation.set(this.HOLD_TILT + Math.sin(t * 1.4) * 0.012, Math.sin(t * 0.9) * 0.02, Math.sin(t * 1.1) * 0.01);
       this.slot.position.y = (this.phase === 'hold' ? this.HOLD_AT.y - 0.06 : this.HOLD_AT.y) + bob + Math.sin(t * 1.4) * 0.002;

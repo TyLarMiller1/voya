@@ -408,6 +408,12 @@ export interface InteractableDef {
    * plays the soft `ui.interact` touch.
    */
   sound?: string;
+  /**
+   * Leah's first-person arms take played when it is used (ViewArms, e.g. "A_LeahArms_TurnLock"):
+   * her view turns to `pos`, she steps in if it is out of reach, and the sound and actions wait
+   * for the hand to arrive (the take's Reach mark). Unreal: the use montage (DT_Interactables.Arms).
+   */
+  arms?: string;
   if?: Condition | null;
   actions?: TriggerAction[];
 }

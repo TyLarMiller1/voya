@@ -105,6 +105,7 @@ export default class StayBright extends BaseScene {
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.bed', 'sfx.apt.floor.creak', 'sfx.apt.lock.bolt', 'sfx.apt.lock.knob',
     'sfx.apt.lock.chain', 'sfx.apt.lock.unlock', 'sfx.apt.door.open', 'sfx.apt.suit.take', 'sfx.apt.tv.blip', 'sfx.apt.photo.touch',
     'sfx.brush.fabric', 'sfx.voice.murmur', 'sfx.footstep.wood', 'sfx.footstep.concrete', 'amb.apt.tv.hum',
+    'model.arms.leah',
   ];
 
   private set!: ApartmentSet;
@@ -259,7 +260,9 @@ export default class StayBright extends BaseScene {
         this.mute(ctx);
         break;
       case '1_1.suit':
-        this.set.suit.visible = false;
+        // her hands lift it off the hook (ViewArms A_LeahArms_TakeSuit, scenes.json "arms"); without them it just goes
+        if (ctx.player.arms.playing === 'A_LeahArms_TakeSuit') ctx.player.arms.holdOnGrab(this.set.suit, 'SOCKET_Suit', 'hide');
+        else this.set.suit.visible = false;
         this.refreshObjective(ctx);
         break;
       case '1_1.lock':
