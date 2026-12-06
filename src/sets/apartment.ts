@@ -5,7 +5,8 @@ import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
 import { bakePropMesh } from '../core/props';
 import type { BakeEmitterDef } from '../data/schema';
-import { bakeEmitters, glowDef } from '../rendering/lighting';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { bakeEmitters, glowQuads } from '../rendering/lighting';
 
 /**
  * Leah's apartment: the hero set of Act 1 (1.1 by morning; 1.5-1.8 by night; 2.4/2.5).
@@ -23,6 +24,18 @@ import { bakeEmitters, glowDef } from '../rendering/lighting';
  * pieces carry the same baked light, baked at rest (ApartmentSet.bakeMoving): the door and
  * its locks by the landing's light under it and the daylight thrown across the room, the
  * suit by its own standby glow and the charger's LED; no fifth real light.
+ *
+ * Morning light (ART r5 #2: the room used to be one even green-grey under a strong ambient):
+ * the scene's ambient is a starved floor (scenes.json 1_1 environment.ambient 0.2) and the
+ * room is lit by what is in it: the low sun through the blind (sets.json light `window`, a
+ * spot from outside onto the boards and the couch's end; the glow `blinds` draws its bars on
+ * the floor, the seat and the north arm, cut where the couch stands in the way), the TV's
+ * cold flicker (`tv`, the scene flickers it and its pool), the hood light left on over the
+ * hob (`hood`, the kitchen end's warm pool, glow `hood`); the bounce in prelight starves in
+ * the corners and low along the walls. The walls are papered per wall and room
+ * (T_ApartmentWalls_D: the living room's faded stripe, damp and mould under the window, the
+ * ghost of a picture over the TV, an older trellis paper in the kitchen, a water mark on the
+ * ceiling over the kitchen end).
  *
  * Unreal: one level (`L_Apartment`) with the static meshes at these transforms (metres
  * here, cm there; tools/export-unreal does not carry them: the transforms are this file),
@@ -53,11 +66,22 @@ export const APT = {
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 const _inv = new THREE.Matrix4();
+const _m4 = new THREE.Matrix4();
+const _eul = new THREE.Euler();
 
 /** The apartment's baked fill for a time of day (sets.json apartment `bake.<mode>`; none if absent). */
 export function apartmentBake(ctx: GameContext, mode: ApartmentLight): readonly BakeEmitterDef[] {
   return ctx.data.sets?.sets.apartment?.bake?.[mode] ?? [];
 }
+
+/** The room's walls (room frame) and how far in from them the bounce starves (m). */
+const ROOM_X0 = -3;
+const ROOM_X1 = 3;
+const ROOM_Z0 = -2.4;
+const ROOM_Z1 = 2.4;
+const CORNER = 0.9;
+/** The day's cold bounce (the night's is 0.35): low, so the window, the TV and the hood make the room. */
+const BOUNCE_DAY = 0.6;
 
 /** The landing's bare bulb (only the hallway's own faces, behind the south wall). */
 const HALL_BULB: V3 = [1.6, 2.3, 3.25];
@@ -84,10 +108,15 @@ export function apartmentLight(mode: ApartmentLight, emitters: readonly BakeEmit
     const w = Math.pow(clamp01(1 - d / 4.2), 1.5) * lam;
     return out.set(0.05 + 0.85 * w, 0.045 + 0.58 * w, 0.035 + 0.25 * w);
   }
-  // cold bounce everywhere in the room, more up high and toward the window
+  // cold bounce, more up high and toward the window, starved in the corners and low along the
+  // walls (ART r5 #2: the room used to be one even green-grey from end to end; now the light is
+  // the sources' and the shadow between them is the room's own)
   const hi = clamp01(y / 2.6);
-  const win = day ? 0.6 + 0.4 * clamp01((-z + 2.4) / 4.8) : 0.5;
-  const b = (day ? 1 : 0.35) * (0.45 + 0.55 * hi) * win * (ny < -0.5 ? 1.15 : ny > 0.5 ? 0.6 : 1);
+  const win = day ? 0.45 + 0.55 * clamp01((-z + 2.4) / 4.8) : 0.5;
+  const ex = clamp01(Math.min(x - ROOM_X0, ROOM_X1 - x) / CORNER);
+  const ez = clamp01(Math.min(z - ROOM_Z0, ROOM_Z1 - z) / CORNER);
+  const corner = 0.4 + 0.6 * Math.min(1, ex + ez) * (0.55 + 0.45 * Math.max(ex, ez));
+  const b = (day ? BOUNCE_DAY : 0.35) * (0.45 + 0.55 * hi) * win * corner * (ny < -0.5 ? 1.15 : ny > 0.5 ? 0.6 : 1);
   out.set(0.05 * b, 0.058 * b, 0.066 * b);
   // the window, the TV, the desk lamp, the hood, the landing under the door, the suit's standby
   // glow and the charger's LED (sets.json apartment `bake.<mode>`, DT_BakeEmitters)
@@ -170,8 +199,12 @@ export class ApartmentSet {
   osdPower!: THREE.Mesh;
   tickerTex!: THREE.Texture;
   tvGlow!: THREE.MeshLambertMaterial;
+  /** The TV pool's opacity at rest (its glow's `opacity`): the scene's flicker scales it. */
+  tvGlowBase = 0;
   windowLight!: THREE.PointLight;
   tvLight!: THREE.PointLight;
+  /** The TV light's intensity at rest (sets.json apartment `lights` tv): the scene's flicker scales it. */
+  tvBase = 1;
   lampLight!: THREE.SpotLight;
   hoodLight!: THREE.PointLight;
   readonly sockets = new Map<string, THREE.Vector3>();
@@ -367,40 +400,53 @@ export class ApartmentSet {
     const lights = this.host.addLights(this.host.setLights('apartment'), { variant: this.mode, socket: (ref) => this.sockets.get(ref) });
     this.windowLight = lights.get('window') as THREE.PointLight;
     this.tvLight = lights.get('tv') as THREE.PointLight;
+    this.tvBase = this.tvLight.intensity;
     this.lampLight = lights.get('lamp') as THREE.SpotLight;
     this.hoodLight = lights.get('hood') as THREE.PointLight;
   }
 
-  private glow(color: string, opacity: number, w: number, d: number, pos: V3, falloff: 'radial' | 'flat' = 'radial', rotY = 0): THREE.MeshLambertMaterial {
-    const m = this.mat(createGlowMaterial(color, opacity, false, falloff));
-    const g = new THREE.PlaneGeometry(w, d);
-    g.rotateX(-Math.PI / 2);
-    this.ownGeos.push(g);
-    const mesh = new THREE.Mesh(g, m);
-    mesh.position.set(...pos);
-    mesh.rotation.y = rotY;
-    mesh.renderOrder = 1;
-    this.host.scene.add(mesh);
-    return m;
-  }
-
   /**
-   * The pools of light (sets.json apartment `glows`, by time of day): the TV's on the rug and
-   * boards, the window's patch of sky on the floor by day (cut by the sash bars into a soft slab),
-   * the landing's light under the front door (a thin soft line; the bake carries the rest), the
-   * desk lamp's on the bench top.
+   * The light drawn as decals (sets.json apartment `glows` of this time of day, every one of
+   * them): each glow is one additive material and one merged mesh of its quads (a quad's `c`
+   * its brightness through the vertex colour), so a glow of many bars is still one draw call.
+   * By morning: the TV's pool on the rug (the scene flickers it: `tvGlow`), the sun through
+   * the blind (`blinds`: the open lower sash a solid patch on the boards, the slats' gaps hard
+   * bars on the floor, the seat and the couch's end, offset by the sun's angle and cut where the
+   * couch stands in the way; see its note in sets.json), the sky's soft patch under the window,
+   * the hood's warm pool in the kitchen, the landing's light under the front door, the desk
+   * lamp's pool on the bench. Unreal: decals / unlit additive planes (DT_Glows).
    */
   private buildDecals(): void {
-    const glows = this.ctx.data.sets?.sets.apartment?.glows;
-    const pool = (id: string): THREE.MeshLambertMaterial => {
-      const g = glowDef(glows, id, this.mode);
-      const q = g.quads[0];
-      return this.glow(g.color, g.opacity, q.size[0], q.size[1], q.pos, g.falloff === 'flat' ? 'flat' : 'radial', ((q.ry ?? 0) * Math.PI) / 180);
-    };
-    this.tvGlow = pool('tv');
-    if (this.mode === 'morning') pool('window');
-    pool('door');
-    pool('lamp');
+    const glows = this.ctx.data.sets?.sets.apartment?.glows ?? [];
+    for (let i = 0; i < glows.length; i++) {
+      const g = glows[i];
+      if (g.variant !== undefined && g.variant !== this.mode) continue;
+      const m = this.mat(createGlowMaterial(g.color, g.opacity, false, g.falloff ?? 'radial'));
+      const geos: THREE.BufferGeometry[] = [];
+      for (const q of glowQuads(g)) {
+        const pg = new THREE.PlaneGeometry(q.w, q.h);
+        pg.applyMatrix4(_m4.makeRotationFromEuler(_eul.set(q.rx ?? 0, q.ry ?? 0, 0, 'YXZ')));
+        pg.translate(q.pos[0], q.pos[1], q.pos[2]);
+        pg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pg.getAttribute('position').count * 3).fill(q.c ?? 1), 3));
+        geos.push(pg);
+      }
+      if (!geos.length) continue;
+      const geo = geos.length === 1 ? geos[0] : mergeGeometries(geos, false)!;
+      if (geo !== geos[0]) for (const pg of geos) pg.dispose();
+      this.ownGeos.push(geo);
+      m.vertexColors = true;
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.name = `glow:${g.id}`;
+      mesh.renderOrder = 1;
+      mesh.matrixAutoUpdate = false;
+      mesh.updateMatrix();
+      this.host.scene.add(mesh);
+      if (g.id === 'tv') {
+        this.tvGlow = m;
+        this.tvGlowBase = g.opacity;
+      }
+    }
+    this.tvGlow ??= this.mat(createGlowMaterial('#000000', 0, false));
   }
 
   /** Dust turning in the window light: tiny crossed quads, moved in place each frame, seen only inside the shaft. */

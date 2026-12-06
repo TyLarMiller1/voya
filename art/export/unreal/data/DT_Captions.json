@@ -341,7 +341,7 @@
     "Seconds": 1.6,
     "Priority": "ambience",
     "OncePerScene": false,
-    "CooldownSeconds": 0
+    "CooldownSeconds": 75
   },
   {
     "Name": "sfx.apt.lock.bolt",

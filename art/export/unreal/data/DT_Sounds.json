@@ -1596,6 +1596,25 @@
     "PeakDb": -14.1
   },
   {
+    "Name": "sfx.apt.floor.creak.step",
+    "Src": "",
+    "Wave": "SW_Sfx_Apt_Floor_Creak_Step",
+    "Cue": "S_Sfx_Apt_Floor_Creak_Step",
+    "Bus": "sfx",
+    "SoundClass": "SC_SFX",
+    "Loop": false,
+    "HasVary": true,
+    "VaryPitch": 0.08,
+    "VaryGainDb": 1.5,
+    "CaptionId": "",
+    "PlaceholderKind": "synth",
+    "PlaceholderSynth": "creakFloor",
+    "PlaceholderParams": "",
+    "LufsM": 0,
+    "LufsS": 0,
+    "PeakDb": 0
+  },
+  {
     "Name": "sfx.apt.lock.bolt",
     "Src": "",
     "Wave": "SW_Sfx_Apt_Lock_Bolt",

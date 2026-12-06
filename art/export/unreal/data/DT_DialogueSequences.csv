@@ -11,7 +11,7 @@ p2_lines,p2,,False,(),0,0,0,,,,,False,False,"(""p2_010_okoye"",""p2_020_younglea
 1_4_milo_straps,1_4,,False,(),0,0,0,,,,"[{""do"":""flag"",""key"":""1_4_dana_hi"",""value"":true},{""do"":""flag"",""key"":""1_4_peter_hi"",""value"":true},{""do"":""emit"",""event"":""1_4.hello""}]",False,True,"(""1_4_030_milo"",""1_4_040_dana"",""1_4_050_peter"")"
 1_4_june_tall_man,1_4,,False,(),0,0,0,,,,,False,True,"(""1_4_060_june"")"
 1_4_back_step,1_4,,False,(),0,0,0,,,,,False,False,"(""1_4_070_peter"",""1_4_080_leah"",""1_4_090_peter"",""1_4_100_peter"",""1_4_110_leah"",""1_4_120_peter"",""1_4_130_peter"",""1_4_140_dana"")"
-1_1_broadcast,1_1,,False,(),0,0,0,,,,,False,True,"(""1_1_010_halcyon"",""1_1_020_leah"")"
+1_1_broadcast,1_1,,False,(),0,0,0,,,,,False,False,"(""1_1_010_halcyon"",""1_1_020_leah"")"
 1_1_muted,1_1,,False,(),0,0,0,,,,,False,True,"(""1_1_030_halcyon"")"
 1_2_greet,1_2,,False,(),0,0,0,,,,,False,True,"(""1_2_010_okoye"",""1_2_020_leah"",""1_2_030_okoye"")"
 1_2_work,1_2,,False,(),0,0,0,,,,,False,True,"(""1_2_040_leah"",""1_2_050_leah"",""1_2_060_okoye"",""1_2_070_leah"",""1_2_080_okoye"")"

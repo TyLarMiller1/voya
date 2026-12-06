@@ -20,6 +20,10 @@ Builds, from code, a modular kit of street pieces on four atlases (one material 
                            the middle, soot plumes over the window bays), nose, tail, roof,
                            the gutted inside, seat frames, melted tyres, scorched rims, the
                            half-burned destination blind
+  T_CityShop_D     (256)  Okoye's shopfront: the lit shop painted behind the display (counter,
+                           bench lamp, shelves of sets, a cracked suit screen), the aisle seen
+                           through the door, sets' and radios' fronts, veneer, baize, pegboard,
+                           the door's oxblood timber, kick plate and letterbox, brass
 
 Pieces (SM_<Name>, metres, Z up, front faces -Y):
   facades   SM_Tenement_A (8 m, stoop, fire escape), SM_Tenement_B (6 m, rendered),
@@ -1545,3 +1549,289 @@ def paint_cutout(path):
     alpha[y0:y1, x0:x1] = A
 
     return p.save(path, 'T_CityCutout_D', alpha=alpha)
+
+
+# ---------------------------------------------------------------------------
+# T_CityShop_D: Okoye's shopfront seen from the street (256 px)
+# ---------------------------------------------------------------------------
+
+# ART r5 #5: the window and the door used to be two flat dark cards (K_OKOYEWIN, K_OKOYEDOOR,
+# 0.14 / 0.2 m recesses). Now the window is a display 0.85 m deep (felt bed, pegboard sides,
+# sets and radios on it and on a shelf) in front of a painted interior (the counter, the bench
+# lamp's pool, shelves of sets, the cracked suit screen on the counter), and the door is a
+# timber leaf (oxblood paint, brass kick plate, letterbox, a pull, a glass panel) with the
+# shop's aisle seen through its glass. Painted in the light of the shop's lamps (the warm pool
+# is in the texture); 1.1b's prelight adds the warm interior bake on top.
+SHOP = 5
+H_BACK = (0, 128, 256, 256)       # the interior behind the display (3.6 x 1.6 m): counter, lamp, shelves of sets
+H_DOORIN = (0, 0, 64, 128)        # the aisle seen through the door glass (1.0 x 2.15 m)
+H_TV1 = (64, 64, 128, 128)        # a console set's front: walnut cabinet, dark screen, knobs, speaker cloth
+H_TV2 = (128, 64, 192, 128)       # a cream portable's front, its screen holding snow
+H_RADIO = (192, 96, 256, 128)     # a Bakelite radio's front: dial, grille, two knobs
+H_VENEER = (192, 64, 256, 96)     # walnut veneer (cabinet sides and tops, the shelf)
+H_FELT = (64, 32, 128, 64)        # the display bed: faded green baize, dust, rings
+H_BOXWALL = (128, 32, 192, 64)    # pegboard (the display's sides and the vestibule's)
+H_PANEL = (192, 0, 256, 64)       # the door's bottom panel: oxblood paint, brass kick plate, letterbox
+H_STILE = (64, 0, 128, 32)        # the door's stiles and rails: oxblood paint worn to the wood
+H_BRASS = (128, 0, 160, 32)       # brass: the pull, the bell
+MAT_NAMES.append('M_CityShop')
+TEX_NAMES.append('T_CityShop_D')
+
+
+def lamp_pool(p, r, cx, cy, rx, ry, gain, warm='#ffb466', base=0.62):
+    """Light the region as its lamp lights it: `base` everywhere, up to base + gain at (cx, cy)
+    (an elliptical falloff), the lit part pushed toward `warm`."""
+    R = p.reg(r)
+    h, w = R.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
+    k = (np.clip(1 - d, 0, 1) ** 1.6)[:, :, None]
+    R[:] = R * (base + gain * k) + p.hex(warm) * (0.18 * k)
+
+
+def set_on_shelf(p, r, x, y, w, h, rng, screen=True):
+    """A small set as the back shelves show it: a body, a dark screen (or a grille), a knob."""
+    body = ['#5a3c22', '#a89c80', '#2c2a26', '#6a6a60', '#7a4e2c'][int(rng.random() * 5)]
+    p.rect(r, x, y, x + w, y + h, body)
+    p.rect(r, x, y + h - 1, x + w, y + h, '#000000', 0.25)
+    if screen:
+        p.rect(r, x + 1, y + 2, x + w - 3, y + h - 2, '#1a2224')
+        p.rect(r, x + 2, y + h - 4, x + 4, y + h - 3, '#5a6a6a')
+        p.rect(r, x + w - 2, y + 2, x + w - 1, y + 4, '#8a7a5a')
+    else:
+        for yy in range(y + 2, y + h - 2, 2):
+            p.rect(r, x + 2, yy, x + w - 2, yy + 1, '#4a4438')
+        p.rect(r, x + w - 4, y + h - 4, x + w - 2, y + h - 2, '#c8b88c')
+
+
+def paint_shop(path):
+    p = Canvas(256, seed=1718, base=(0.2, 0.18, 0.15))
+    rng = np.random.default_rng(31)
+
+    # --- the interior behind the display (rows bottom-up: the sill line at 0, the head at 127)
+    B = H_BACK
+    p.fill(B, '#5c4a34')                                   # back wall: yellowed distemper
+    p.tmottle(B, 24, 0.1, steps=4)
+    p.stain(B, 40, 118, 26, 10, '#4a3a28', 0.5, 0.85, 0.4)  # damp under the ceiling
+    p.runs(B, 20, 70, 118, 5, (8, 26), '#4a3a28', 0.35)
+    # a doorway to the workroom, a bead curtain across it
+    p.rect(B, 96, 30, 126, 120, '#1e1812')
+    for x in range(97, 126, 2):
+        for y in range(31, 119, 3):
+            p.rect(B, x, y, x + 1, y + 2, ['#6a4a2a', '#3a2a1a', '#8a5a2a'][(x // 2 + y // 3) % 3], 0.8)
+    # three long shelves of sets against the wall, either side of the doorway
+    for sy in (46, 76, 104):
+        for xa, xb in ((4, 92), (130, 252)):
+            p.rect(B, xa, sy - 2, xb, sy, '#3a2818')
+            p.rect(B, xa, sy - 3, xb, sy - 2, '#000000', 0.35)
+            x = xa + 2
+            while x < xb - 10:
+                w = int(10 + rng.random() * 9)
+                hgt = int(9 + rng.random() * 7)
+                if x + w > xb - 2:
+                    break
+                if rng.random() < 0.85:
+                    set_on_shelf(p, B, x, sy, w, min(hgt, 26 if sy < 100 else 18), rng, screen=rng.random() < 0.7)
+                x += w + 1 + int(rng.random() * 3)
+    # a calendar, a clock, the rota of jobs pinned by the doorway
+    p.rect(B, 70, 108, 88, 126, '#c4b898')
+    p.rect(B, 70, 120, 88, 126, '#8a2a22')
+    for yy in range(109, 119, 3):
+        p.rect(B, 72, yy, 86, yy + 1, '#7a7060', 0.7)
+    yy, xx = np.mgrid[0:128, 0:256]
+    clock = ((xx - 238) ** 2 + (yy - 118) ** 2) <= 36
+    p.reg(B)[clock] = p.hex('#d4ccb4')
+    p.line(B, (238, 118), (238, 122), 1.0, '#1a1612')
+    p.line(B, (238, 118), (241, 117), 1.0, '#1a1612')
+    for i, y in enumerate(range(62, 72, 3)):
+        p.rect(B, 130 + i, y, 142 + i, y + 2, '#d8d0b8', 0.9)
+    # the counter across the bottom: a dark boarded front, its worn top catching the lamp
+    p.rect(B, 0, 0, 256, 24, '#3a2616')
+    for x in range(0, 256, 14):
+        p.rect(B, x, 0, x + 1, 24, '#24180e')
+    p.rect(B, 0, 24, 256, 28, '#8a6640')
+    p.rect(B, 0, 27, 256, 28, '#b08a5a')
+    p.runs(B, 0, 256, 23, 6, (4, 14), '#22160c', 0.4)
+    # on the counter: trays of parts, the scope with its green trace, the bench lamp, and a
+    # suit's screen propped against the wall, cracked (Mrs. Adeyemi's, waiting for Leah)
+    for x0 in (12, 36, 58):
+        p.rect(B, x0, 28, x0 + 18, 33, '#4a3826')
+        p.speckle((B[0] + x0 + 1, B[1] + 31, B[0] + x0 + 17, B[1] + 33), 10, '#a89a70', 0.9)
+    p.rect(B, 118, 28, 150, 50, '#5a5c56')
+    p.rect(B, 121, 32, 139, 47, '#0c1610')
+    for x in range(122, 139):
+        y = int(39.5 + 4 * math.sin((x - 122) * 0.7))
+        p.rect(B, x, y, x + 1, y + 1, '#5ac874')
+    for y in (36, 42):
+        p.rect(B, 142, y, 146, y + 3, '#2a2824')
+    p.rect(B, 164, 28, 182, 31, '#2e2a24')                  # the lamp's base
+    p.line(B, (172, 31), (160, 56), 1.0, '#3a3a34')          # its arm
+    p.line(B, (160, 56), (178, 64), 1.0, '#3a3a34')
+    p.rect(B, 172, 58, 192, 66, '#2e3a30')                  # its shade
+    p.rect(B, 174, 57, 190, 58, '#fff0c8')                  # the bulb under it
+    p.rect(B, 206, 28, 230, 48, '#7a7a76')                  # the suit screen, propped
+    snow = rng.random((18, 22)) * 0.35 + 0.35
+    p.reg(B)[29:47, 207:229] = (snow[:, :, None] * np.array([0.86, 0.9, 0.92], np.float32))
+    p.line(B, (209, 46), (221, 33), 1.0, '#1a1a18')
+    p.line(B, (221, 33), (227, 30), 1.0, '#1a1a18')
+    # a hanging lamp over the counter's far end
+    p.line(B, (58, 127), (58, 116), 1.0, '#1a1410')
+    p.rect(B, 50, 108, 67, 116, '#3a3a2e')
+    p.rect(B, 52, 107, 65, 108, '#ffe0a0')
+    # the lamps' light: the bench lamp's pool over the counter's middle, the hanging lamp's
+    lamp_pool(p, B, 178, 40, 120, 72, 0.95)
+    lamp_pool(p, B, 58, 92, 60, 40, 0.35, base=1.0)
+    p.grain(B, 0.05)
+
+    # --- the aisle through the door glass (u across the door, v up it: the glass shows rows 56-116)
+    A = H_DOORIN
+    p.fill(A, '#5a4832')
+    p.tmottle(A, 16, 0.1, steps=4)
+    # the lino running back, checks foreshortened
+    for y in range(0, 40):
+        for x in range(0, 64):
+            if ((x // (6 + y // 8)) + (y // 5)) % 2:
+                p.reg(A)[y, x] = p.hex('#4a3c2a') if y < 39 else p.hex('#3a2e20')
+            else:
+                p.reg(A)[y, x] = p.hex('#6a5a40')
+    # shelves of sets on the left, running back
+    for sy in (44, 66, 88, 108):
+        p.rect(A, 0, sy - 2, 22, sy, '#3a2818')
+        x = 1
+        while x < 18:
+            w = int(7 + rng.random() * 5)
+            set_on_shelf(p, A, x, sy, min(w, 21 - x), int(8 + rng.random() * 6), rng, screen=rng.random() < 0.7)
+            x += w + 1
+    # the counter's end on the right, a job ticket and a soldering iron on its top
+    p.rect(A, 44, 0, 64, 52, '#3a2616')
+    p.rect(A, 42, 52, 64, 56, '#8a6640')
+    p.rect(A, 48, 56, 56, 60, '#c8bc9c')
+    p.line(A, (52, 57), (62, 62), 1.0, '#2a2824')
+    # the back: the bead curtain, the workroom's light through it
+    p.rect(A, 26, 40, 40, 104, '#2a1e14')
+    for x in range(27, 40, 2):
+        for y in range(41, 103, 3):
+            p.rect(A, x, y, x + 1, y + 2, ['#8a5a2a', '#5a3a1e', '#a6703a'][(x + y) % 3], 0.85)
+    p.rect(A, 44, 72, 62, 110, '#3a2818')
+    for y in (80, 96):
+        p.rect(A, 44, y - 1, 62, y, '#24180e')
+        set_on_shelf(p, A, 46, y, 8, 8, rng, screen=False)
+        set_on_shelf(p, A, 55, y, 6, 9, rng)
+    lamp_pool(p, A, 36, 80, 40, 60, 0.9)
+    p.rect(A, 0, 124, 64, 128, '#1c140e')
+    p.grain(A, 0.05)
+
+    # --- a console set's front
+    T = H_TV1
+    p.fill(T, '#5a3a20')
+    p.grain(T, 0.12, run=4)
+    p.rect(T, 0, 0, 64, 5, '#24180e')
+    p.rect(T, 4, 10, 46, 58, '#2e2014')
+    p.rect(T, 6, 12, 44, 56, '#141c1e')
+    for i in range(12):
+        p.rect(T, 9 + i, 52 - i, 13 + i, 53 - i, '#4e5e62', 0.5)
+    p.rect(T, 30, 14, 42, 22, '#d8ccaa')                    # a price tag on the glass
+    p.rect(T, 32, 18, 40, 19, '#8a2a22')
+    p.rect(T, 32, 16, 37, 17, '#3a3a34')
+    p.rect(T, 49, 6, 61, 32, '#4a3a26')                     # speaker cloth
+    for x in range(50, 61, 2):
+        p.rect(T, x, 7, x + 1, 31, '#6a5638')
+    for cy in (40, 50):
+        p.rect(T, 51, cy, 59, cy + 7, '#1e1a16')
+        p.rect(T, 54, cy + 2, 56, cy + 5, '#9a8a5a')
+    p.stain(T, 20, 6, 10, 3, '#6a5a44', 0.4, 0.9, 0.4)
+
+    # --- a cream portable, still holding snow
+    T = H_TV2
+    p.fill(T, '#a69a7c')
+    p.mottle(T, 8, 0.06, steps=3)
+    p.rect(T, 0, 58, 64, 64, '#3a3630')
+    p.rect(T, 4, 8, 48, 54, '#5a564a')
+    sn = rng.random((44, 42)) * 0.4 + 0.3
+    p.reg(T)[9:53, 5:47] = sn[:, :, None] * np.array([0.84, 0.88, 0.9], np.float32)
+    for y in range(9, 53, 3):
+        p.rect(T, 5, y, 47, y + 1, '#000000', 0.18)
+    p.rect(T, 52, 36, 60, 44, '#2a2622')
+    p.rect(T, 52, 22, 60, 30, '#2a2622')
+    for y in range(6, 18, 2):
+        p.rect(T, 52, y, 60, y + 1, '#5a5446')
+    p.stain(T, 56, 50, 4, 3, '#6a5e46', 0.5, 0.9, 0.4)
+
+    # --- a Bakelite radio
+    T = H_RADIO
+    p.fill(T, '#4a2c1a')
+    p.mottle(T, 6, 0.1, steps=3)
+    p.rect(T, 5, 12, 33, 27, '#c4b48a')
+    for x in range(7, 32, 3):
+        p.rect(T, x, 20, x + 1, 25, '#5a4a30')
+    p.rect(T, 18, 14, 19, 26, '#a02a1e')
+    p.rect(T, 37, 4, 60, 28, '#7a6440')
+    for x in range(38, 60, 2):
+        p.rect(T, x, 4, x + 1, 28, '#5a4a2e')
+    for cx in (9, 25):
+        p.rect(T, cx, 3, cx + 5, 8, '#24160c')
+        p.rect(T, cx + 2, 5, cx + 3, 7, '#8a7a5a')
+
+    # --- veneer, baize, pegboard
+    T = H_VENEER
+    p.fill(T, '#5c3e24')
+    R = p.reg(T)
+    for y in range(32):
+        R[y, :] *= 0.9 + 0.2 * math.sin(y * 1.7 + math.sin(y * 0.4) * 2)
+    p.grain(T, 0.1, run=6)
+    p.stain(T, 40, 16, 6, 3, '#3a2616', 0.5, 0.8, 0.4, rings=1)
+
+    T = H_FELT
+    p.fill(T, '#34402e')
+    p.tmottle(T, 12, 0.12, steps=3)
+    p.stain(T, 18, 10, 7, 5, '#5a5a48', 0.45, 0.85, 0.4, rings=1)
+    p.stain(T, 48, 24, 5, 4, '#26301f', 0.5, 0.8, 0.4)
+    p.speckle(T, 60, '#7a7a66', 0.35)
+    p.rect(T, 30, 6, 40, 12, '#d0c4a2')
+    p.rect(T, 32, 9, 38, 10, '#8a2a22')
+    p.grain(T, 0.06)
+
+    T = H_BOXWALL
+    p.fill(T, '#6a5438')
+    p.tmottle(T, 12, 0.08, steps=3)
+    for y in range(2, 32, 4):
+        for x in range(2, 64, 4):
+            p.rect(T, x, y, x + 1, y + 1, '#2a2016')
+    p.line(T, (10, 30), (14, 12), 1.0, '#1c1a18')
+    p.line(T, (14, 12), (22, 18), 1.0, '#1c1a18')
+    p.rect(T, 40, 18, 52, 26, '#c8bc9c', 0.9)
+    p.grain(T, 0.05)
+
+    # --- the door: oxblood timber worn at the edges, brass kick plate, letterbox
+    T = H_STILE
+    p.fill(T, '#5a221c')
+    p.mottle(T, 6, 0.12, steps=3)
+    p.speckle(T, 40, '#7a5a3c', 0.8)
+    p.speckle(T, 16, '#2a1410', 0.8, size=2)
+    p.grain(T, 0.08, run=3)
+
+    T = H_PANEL
+    p.fill(T, '#5a221c')
+    p.mottle(T, 8, 0.1, steps=3)
+    p.frame(T, 4, 18, 60, 60, '#3a1410', t=2)
+    p.frame(T, 6, 20, 58, 58, '#7a3a2e', t=1)
+    p.rect(T, 0, 0, 64, 16, '#8a7444')                      # the kick plate
+    p.mottle((T[0], T[1], T[2], T[1] + 16), 4, 0.12, steps=3)
+    for i in range(10):
+        x = int(rng.random() * 56)
+        p.line(T, (x, 2 + int(rng.random() * 10)), (x + 6, 4 + int(rng.random() * 10)), 0.8, '#5a4a2a')
+    p.rect(T, 0, 15, 64, 16, '#3a2e18')
+    p.rect(T, 20, 38, 44, 45, '#9a8450')                    # the letterbox
+    p.rect(T, 22, 40, 42, 43, '#141210')
+    p.speckle(T, 30, '#7a5a3c', 0.8)
+    p.stain(T, 50, 24, 6, 4, '#3a1810', 0.5, 0.8, 0.4)
+    p.grain(T, 0.06)
+
+    T = H_BRASS
+    p.fill(T, '#8c7440')
+    p.mottle(T, 4, 0.18, steps=3)
+    p.rect(T, 0, 12, 32, 15, '#c8b070')
+    p.speckle(T, 30, '#3a3020', 0.7)
+
+    p.posterize(48)
+    return p.save(path, 'T_CityShop_D')

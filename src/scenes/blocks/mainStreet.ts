@@ -116,7 +116,9 @@ export const MAIN_STREET_ZONES: ViewZone[] = [
       { minX: 6.5, maxX: 14.5, minZ: -32.5, maxZ: -29 },
     ],
   },
-  { id: 'main', rects: [{ minX: -44.5, maxX: 68.5, minZ: -53.5, maxZ: -40.5 }, { minX: -6.5, maxX: 6.5, minZ: -75, maxZ: -53.5 }] },
+  // (Main reaches 1 m behind its north building line: Okoye's display window and door are set
+  // back into the shop, and their batch, T_CityShop_D, lies wholly behind the line)
+  { id: 'main', rects: [{ minX: -44.5, maxX: 68.5, minZ: -54.5, maxZ: -40.5 }, { minX: -6.5, maxX: 6.5, minZ: -75, maxZ: -53.5 }] },
 ];
 export const MAIN_STREET_PORTALS: ViewPortal[] = [{ a: 'street', b: 'main', z: -40.5, x1: -6.5, x2: 6.5 }];
 

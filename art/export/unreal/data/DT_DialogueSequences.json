@@ -266,7 +266,7 @@
     "OnEnd": "",
     "SequenceOnEnd": "",
     "LockInput": false,
-    "Progression": true,
+    "Progression": false,
     "Lines": [
       "1_1_010_halcyon",
       "1_1_020_leah"

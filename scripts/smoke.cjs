@@ -3607,8 +3607,10 @@ async function sceneFeelR3(browser) {
     const s = g.dialogue.broadcastSource;
     return { line: g.dialogue.currentOn('main'), src: s ? s.toArray().map((v) => +v.toFixed(2)) : null, duck: g.audio.duckOwners.size, objective: g.objectives.current ?? null, held: g.dialogue.progressionPlaying };
   });
-  check("1.1: the anchor's broadcast plays from the set (broadcastSource at the screen), without the speech duck; no objective while it holds the prompts",
-    tv.line === '1_1_broadcast' && tv.src && Math.abs(tv.src[0] + 2.53) < 0.05 && tv.duck === 0 && tv.held && tv.objective === null, JSON.stringify(tv));
+  // FEEL r5 #3: control and the first objective come back on the wake's glide, the broadcast still
+  // running in the room and holding no prompt (it used to run ~11 s past the glide before any objective)
+  check("1.1: the anchor's broadcast plays from the set (broadcastSource at the screen), without the speech duck; the wake hands over with \"Take your suit\" and no prompt held",
+    tv.line === '1_1_broadcast' && tv.src && Math.abs(tv.src[0] + 2.53) < 0.05 && tv.duck === 0 && !tv.held && tv.objective === '1_1_take_suit', JSON.stringify(tv));
   await page.close();
 
   page = await newPage(browser, 'feel-r3-1_2');
@@ -3912,7 +3914,7 @@ async function walkToWorkFixes(browser) {
   await shot(page, 'walk-to-work-billboard.png');
   await page.evaluate(() => window.__game.dialogue.stop());
   // crossed Main: looking away, the figure goes
-  await page.evaluate(() => { const s = window.__game.scenes.current; s.figArmed = true; s.figShown = true; s.figSeen = true; });
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.figArmed = true; s.figShown = true; s.figSeen = true; s.figGone = false; }); // the sweep above can already have sent it (its mark is inside 1_1b_crossed since FEEL r5 #4)
   await look(page, 32, 0.15, -51.5, 0, 0); // inside 1_1b_crossed, facing north (the figure is west, out of view)
   const gone = await until(page, () => { const s = window.__game.scenes.current; return s.crossed && s.figGone && !s.figure.visible; });
   check('1_1b: the billboard line plays from the corner past the sign pole; across Main, the figure goes once she looks away', billboard && gone, JSON.stringify({ billboard, gone }));
@@ -4042,14 +4044,14 @@ async function walkToWorkEdges(browser) {
     });
     const probe = (x, z, sx, sz) => { let d = 0; while (d < 2 && !blockedAt(x + sx * d, z + sz * d)) d += 0.01; return +d.toFixed(2); };
     return {
-      // Okoye's door (x 32.35..33.35, its glass 0.2 behind the building line z -53.5) and window (over its riser, on the line)
+      // Okoye's door (x 32.35..33.35, its leaf 0.1 behind the building line z -53.5) and window (over its riser, on the line)
       okoyeDoor: probe(32.85, -53.0, 0, -1), okoyeWindow: probe(30.0, -53.0, 0, -1),
       // the north pawn's door (x 25.4..26.8, 0.9 back) and her street's pawn door (yaw -90 at x 6.5: z -17.6..-16.2)
       pawnDoor: probe(26.1, -53.0, 0, -1), pawnDoorEast: probe(6.0, -16.9, 1, 0),
     };
   });
-  check('1_1b shopfronts: the colliders follow the recesses (Okoye door 0.7 = 0.5 + its 0.2 reveal, window 0.5 to the riser; the pawn doors 1.4)',
-    Math.abs(fronts.okoyeDoor - 0.7) < 0.03 && Math.abs(fronts.okoyeWindow - 0.5) < 0.03 && Math.abs(fronts.pawnDoor - 1.4) < 0.03 && Math.abs(fronts.pawnDoorEast - 1.4) < 0.03, JSON.stringify(fronts));
+  check('1_1b shopfronts: the colliders follow the recesses (Okoye door 0.6 = 0.5 + its leaf 0.1 back in a real frame (ART r5 #5), window 0.5 to the riser; the pawn doors 1.4)',
+    Math.abs(fronts.okoyeDoor - 0.6) < 0.03 && Math.abs(fronts.okoyeWindow - 0.5) < 0.03 && Math.abs(fronts.pawnDoor - 1.4) < 0.03 && Math.abs(fronts.pawnDoorEast - 1.4) < 0.03, JSON.stringify(fronts));
   // footways: the clear width across every footway (box to box, no body margin) never under 1.5 m
   const ways = await page.evaluate(() => {
     const col = window.__game.scenes.current.collision;
@@ -4423,6 +4425,152 @@ async function engineRound2(browser) {
  * starts; the leave cutscene frames the door's edge opening on the landing (hand on the
  * knob, then a step back as the leaf swings in), the leaf never sweeping into the lens.
  */
+/**
+ * CITY r5 (1.1): ART #2, the apartment lit by its sources, not an ambient: at most four lights
+ * (the scene's ambient down to a starved floor), the blind's bars drawn on the floor (glow
+ * `blinds`), the walls on their own varied papers (T_ApartmentWalls_D), the kitchen end warm
+ * and the TV end cold on screen. FEEL #3: the floorboard's caption once per cooldown, and
+ * never for the leave cutscene's step.
+ */
+async function stayBrightR5(browser) {
+  const page = await newPage(browser, '1_1-r5');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.cutscenes.playing === '1_1_wake');
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  await page.evaluate(() => window.__game.dialogue.stop('main'));
+  const light = await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current;
+    let lights = 0, ambient = 0;
+    s.scene.traverse((o) => { if (o.isLight) { if (o.isAmbientLight) ambient += o.intensity; else lights++; } });
+    const blinds = s.scene.getObjectByName('glow:blinds');
+    const walls = s.scene.getObjectByName('batch:prop:T_ApartmentWalls_D');
+    return { lights, ambient: +ambient.toFixed(2), blindQuads: blinds ? blinds.geometry.getAttribute('position').count / 4 : 0, walls: !!walls };
+  });
+  // warm at the kitchen end, cold at the TV end (mean R / B of the 320x240 picture)
+  const tone = async (x, z, yaw, pitch) => {
+    await look(page, x, 0, z, yaw, pitch);
+    await frames(page, 4);
+    return page.evaluate(() => {
+      const R = window.__game.renderer;
+      const buf = new Uint8Array(320 * 240 * 4);
+      R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+      let r = 0, b = 0;
+      for (let i = 0; i < buf.length; i += 4) { r += buf[i]; b += buf[i + 2]; }
+      return +(r / Math.max(1, b)).toFixed(2);
+    });
+  };
+  const kitchen = await tone(-0.5, 0.6, -75, -8);
+  const tv = await tone(-0.4, -0.1, 90, -12);
+  await shot(page, '1_1-tv-end-r5.png');
+  check('1.1 lit by its sources: <= 4 lights, the ambient starved (<= 0.25), the blind\'s bars on the floor, the walls on their own papers, the kitchen end warm and the TV end cold',
+    light.lights <= 4 && light.ambient <= 0.25 && light.blindQuads >= 10 && light.walls && kitchen > 1.05 && tv < kitchen - 0.1, JSON.stringify({ ...light, kitchen, tv }));
+  // the floorboard: captioned once, then not again inside its cooldown
+  const creaks = await page.evaluate(async () => {
+    const g = window.__game, s = g.scenes.current;
+    const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+    const shown = () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /floorboard/i.test(e.textContent));
+    const out = [];
+    for (let i = 0; i < 2; i++) {
+      g.hud.clearSubtitles();
+      s.creakNext = 0;
+      g.events.emit('custom', { event: '1_1.creak', payload: { pos: [0.5, 0, 0.5] } });
+      await fr(3);
+      out.push(shown());
+    }
+    return out;
+  });
+  check('1.1 the floorboard creak is captioned once, not on every crossing (subtitles.json cooldown)', creaks[0] === true && creaks[1] === false, JSON.stringify(creaks));
+  check('no console errors (1.1 r5)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * CITY r5 (1.1b): FEEL #4, the still figure on the route (every way to the door passes within
+ * 7 m), squared to her whenever she looks back, never seen to move, its screens the brightest
+ * on the street, no citizen standing near it. ART #5: Okoye's window lit from inside (the
+ * T_CityShop_D display warmer and brighter than the facade over it), and the walk handing over
+ * to 1.2 from a framed shot of the storefront (cutscene 1_1b_enter: third person, Leah at the
+ * door, then 1.2).
+ */
+async function walkToWorkR5(browser) {
+  const page = await newPage(browser, 'walk-to-work-r5');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1b' && window.__game.state === 'playing');
+  await inPlay(page);
+  await frames(page, 6);
+  await page.evaluate(() => { const g = window.__game; g.dialogue.stop(); const s = g.scenes.current; s.played.add('okoye'); s.figArmed = true; });
+  // the figure shows while she looks away from it (from the south footway, facing south)
+  await look(page, 28.5, 0.15, -42.6, 180, 0);
+  await until(page, () => window.__game.scenes.current.figShown);
+  const route = await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current;
+    const m = s.figMark;
+    // the straight crossing from the south footway opposite the door to the door
+    let near = 99;
+    for (let k = 0; k <= 40; k++) {
+      const x = 32.0 + (32.85 - 32.0) * (k / 40), z = -42.5 + (-53.0 + 42.5) * (k / 40);
+      near = Math.min(near, Math.hypot(x - m[0], z - m[2]));
+    }
+    const gainOf = (o) => { let gmax = 0; o.traverse((c) => { if (c.isMesh && /^screen_/.test(c.name) && typeof c.material.userData.staticGain === 'number') gmax = Math.max(gmax, c.material.userData.staticGain); }); return gmax; };
+    let citizens = 0;
+    for (const w of s.walkers) citizens = Math.max(citizens, gainOf(w.obj));
+    if (s.stander) citizens = Math.max(citizens, gainOf(s.stander));
+    const st = s.stander ? Math.hypot(s.stander.position.x - m[0], s.stander.position.z - m[2]) : 99;
+    let lights = 0;
+    s.scene.traverse((o) => { if (o.isLight && !o.isAmbientLight) lights++; });
+    return { near: +near.toFixed(2), figScreen: +gainOf(s.figure).toFixed(2), citizens: +citizens.toFixed(2), stander: +st.toFixed(1), lights };
+  });
+  check('1_1b the still figure: on the route (the crossing to the door passes within 7 m), its screens brighter than any citizen\'s, no citizen standing within 6 m, <= 4 lights',
+    route.near <= 7 && route.figScreen > route.citizens && route.figScreen >= 1.3 && route.stander > 6 && route.lights <= 4, JSON.stringify(route));
+  // squared to her whenever she is not looking; never turns while she watches
+  await look(page, 31.5, 0.15, -46.0, 180, 0);
+  await frames(page, 4);
+  const away = await page.evaluate(() => { const s = window.__game.scenes.current, p = window.__game.player.position; const want = Math.atan2(p.x - s.figMark[0], p.z - s.figMark[2]); return +Math.abs(Math.atan2(Math.sin(s.figure.rotation.y - want), Math.cos(s.figure.rotation.y - want))).toFixed(3); });
+  await aim(page, [31.5, 0.15, -46.0], [27.0, 1.2, -50.95]);
+  await frames(page, 4);
+  const y0 = await page.evaluate(() => window.__game.scenes.current.figure.rotation.y);
+  await page.evaluate(() => { const p = window.__game.player; p.teleport([30.2, 0.15, -46.4], p.yaw); });
+  await frames(page, 8);
+  const watched = await page.evaluate((y0) => { const s = window.__game.scenes.current; return { seen: s.seen(window.__game, s.figPos, 0.9), turn: +Math.abs(s.figure.rotation.y - y0).toFixed(4), d: +s.threat.distance.toFixed(2) }; }, y0);
+  await shot(page, 'walk-to-work-figure-r5.png');
+  check('1_1b the figure faces her every time she looks back, and never turns while she watches (5-7 m off mid-road)', away < 0.02 && watched.seen && watched.turn < 1e-4 && watched.d < 7.5, JSON.stringify({ away, ...watched }));
+  // the storefront: the display warm and brighter than the render over it
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.figShown = false; s.figGone = true; for (const w of s.walkers) w.obj.scale.setScalar(1e-4); });
+  await aim(page, [31.0, 0.15, -44.0], [30.5, 1.6, -53.6]);
+  await frames(page, 6);
+  const front = await page.evaluate(() => {
+    const g = window.__game, R = g.renderer, cam = g.activeCamera;
+    const buf = new Uint8Array(320 * 240 * 4);
+    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    const at = (x, y, z) => {
+      const v = new cam.position.constructor(x, y, z).project(cam);
+      const px = Math.round((v.x * 0.5 + 0.5) * 319), py = Math.round((v.y * 0.5 + 0.5) * 239);
+      let r = 0, gg = 0, b = 0, n = 0;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const i = ((py + dy) * 320 + px + dx) * 4; r += buf[i]; gg += buf[i + 1]; b += buf[i + 2]; n++; }
+      return { r: r / n, g: gg / n, b: b / n, l: (r + gg + b) / (3 * n) };
+    };
+    // the display against what it used to be: the riser under it (lit by its spill), the laundry's dead glass next door
+    const win = at(30.6, 1.95, -54.3), riser = at(30.0, 0.45, -53.52), dead = at(36.5, 1.7, -53.7);
+    const shop = g.scenes.current.scene.getObjectByName('batch:prop:T_CityShop_D');
+    return { win: +win.l.toFixed(1), warm: +(win.r / Math.max(1, win.b)).toFixed(2), riser: +riser.l.toFixed(1), dead: +dead.l.toFixed(1), drawn: !!shop && shop.visible };
+  });
+  await shot(page, 'walk-to-work-storefront-r5.png');
+  check('1_1b Okoye\'s window is lit from inside: the display drawn, warm (R/B > 1.2), brighter than the riser under it and 1.5x the dead shop glass next door', front.drawn && front.warm > 1.2 && front.win > front.riser && front.win > 1.5 * front.dead, JSON.stringify(front));
+  // the door: a framed shot of the storefront with Leah at the door, then 1.2
+  await look(page, 32.85, 0.15, -52.4, 0, 0);
+  await frames(page, 4);
+  await page.keyboard.press('KeyE');
+  const shotUp = await until(page, () => { const g = window.__game; return g.cutscenes.playing === '1_1b_enter' && g.activeCamera !== g.player.camera; });
+  await frames(page, 10);
+  const inShot = await page.evaluate(() => { const g = window.__game, s = g.scenes.current; return { leah: !!s.leahBody?.visible, locked: g.input.isLocked(), state: g.state }; });
+  await shot(page, 'walk-to-work-enter-r5.png');
+  const arrived = await until(page, () => window.__game.scenes.current?.id === '1_2' && window.__game.state === 'playing');
+  check('1_1b the door hands over from a framed shot of the storefront (1_1b_enter: third person, Leah at the door, input held) into 1.2', shotUp && inShot.leah && inShot.locked && arrived, JSON.stringify({ shotUp, ...inShot, arrived }));
+  check('no console errors (walk to work r5)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function stayBrightR4(browser) {
   const page = await newPage(browser, '1_1-r4');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
@@ -4512,7 +4660,7 @@ async function walkToWorkR4(browser) {
   await look(page, 22.0, 0.15, -15.0, 0, 0); // far off first (out of 1_1b_crossed): re-armed
   await page.evaluate(() => { const s = window.__game.scenes.current; s.crossed = false; s.figGone = false; s.figArmed = true; s.figShown = true; s.figSeen = true; window.__game.hud.clearSubtitles(); });
   await frames(page, 6);
-  await look(page, 19.0, 0.15, -42.6, 0, 0);
+  await look(page, 28.5, 0.15, -42.6, 0, 0); // across from it (FEEL r5 #4: it stands by the lamp short of Okoye's)
   const far = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /Faint static/.test(e.textContent)));
   const farInfo = await page.evaluate(() => ({ d: +window.__game.scenes.current.threat.distance.toFixed(2), threat: !!document.querySelector('#subtitles .sfx.threat') }));
   check('1_1b the eater\'s static is captioned where it is first heard (~9 m: "[Faint static, across the street]", threat priority)', far && farInfo.d > 8 && farInfo.threat, JSON.stringify({ far, ...farInfo }));
@@ -5357,7 +5505,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
+    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, walkToWorkR5, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -5398,6 +5546,7 @@ async function feelUiRound3(browser) {
       await stayBright(browser);
       await stayBrightScare(browser);
       await stayBrightR4(browser);
+      await stayBrightR5(browser);
       await prologueFixes(browser);
       await prologueRound2(browser);
       await prologueRound4(browser);
@@ -5407,6 +5556,7 @@ async function feelUiRound3(browser) {
       await walkToWorkFixes(browser);
       await walkToWorkEdges(browser);
       await walkToWorkR4(browser);
+      await walkToWorkR5(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
       await okoyeShopRound5(browser);

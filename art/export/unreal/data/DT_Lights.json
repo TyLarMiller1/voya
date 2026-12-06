@@ -585,6 +585,45 @@
     "Note": "Okoye's lightbox spilling on the footway"
   },
   {
+    "Name": "1_1b__window",
+    "OwnerKind": "scene",
+    "Owner": "1_1b",
+    "Id": "window",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffb872",
+    "Intensity": 1.6,
+    "Location": {
+      "X": 5325,
+      "Y": 3060,
+      "Z": 135
+    },
+    "AttenuationRadiusCm": 420,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the shop's lamps through the window and the door: warm on the step, the footway and anyone who stands at the glass"
+  },
+  {
     "Name": "1_2__window",
     "OwnerKind": "scene",
     "Owner": "1_2",
@@ -1019,29 +1058,29 @@
     "Owner": "apartment",
     "Id": "window",
     "Variant": "morning",
-    "Type": "point",
-    "Color": "#b4c0c6",
-    "Intensity": 85,
+    "Type": "spot",
+    "Color": "#c6c2b2",
+    "Intensity": 70,
     "Location": {
-      "X": 700,
-      "Y": -30,
-      "Z": 290
+      "X": 419,
+      "Y": -70.5,
+      "Z": 313
     },
-    "AttenuationRadiusCm": 1300,
+    "AttenuationRadiusCm": 900,
     "Decay": 1.6,
-    "HasTarget": false,
+    "HasTarget": true,
     "TargetLocation": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
+      "X": 60,
+      "Y": -20,
+      "Z": 30
     },
     "Rotation": {
-      "Pitch": 0,
-      "Yaw": 0,
+      "Pitch": -37.9761,
+      "Yaw": 171.9928,
       "Roll": 0
     },
-    "OuterConeAngle": 0,
-    "InnerConeAngle": 0,
+    "OuterConeAngle": 17,
+    "InnerConeAngle": 7.65,
     "GroundColor": "",
     "Socket": "",
     "Offset": {
@@ -1050,7 +1089,7 @@
       "Z": 0
     },
     "Flicker": "",
-    "Note": "flat grey sky through the glass: the source sits high and 4.5 m out, so the light falls into the room through the opening and only grazes the reveals round it (a source just behind the glass blew the jambs, the frame and the slat ends out to white)"
+    "Note": "the low winter sun through the window (38 deg up, the blinds' glows draw its bars): a cone from outside onto the boards, the couch's end and its seat; it stands behind the window wall, so the wall's own faces never catch it (ART r5 #2: a far point light lit every wall evenly)"
   },
   {
     "Name": "apartment__tv__morning",
@@ -1059,14 +1098,14 @@
     "Id": "tv",
     "Variant": "morning",
     "Type": "point",
-    "Color": "#7aa8e8",
-    "Intensity": 2.6,
+    "Color": "#7aa4ec",
+    "Intensity": 3.6,
     "Location": {
       "X": 10,
       "Y": -225,
       "Z": 85
     },
-    "AttenuationRadiusCm": 340,
+    "AttenuationRadiusCm": 380,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {
@@ -1089,7 +1128,7 @@
       "Z": 0
     },
     "Flicker": "tv",
-    "Note": "the TV: cold, flickering with the picture"
+    "Note": "the TV: cold, flickering with the picture, the brightest thing at the living end"
   },
   {
     "Name": "apartment__lamp__morning",
@@ -1137,14 +1176,14 @@
     "Id": "hood",
     "Variant": "morning",
     "Type": "point",
-    "Color": "#ffd29a",
-    "Intensity": 1.6,
+    "Color": "#ffb46c",
+    "Intensity": 3.2,
     "Location": {
       "X": 105,
       "Y": 255,
       "Z": 155
     },
-    "AttenuationRadiusCm": 220,
+    "AttenuationRadiusCm": 300,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {
@@ -1167,7 +1206,7 @@
       "Z": -5
     },
     "Flicker": "",
-    "Note": "the hood light over the hob"
+    "Note": "the hood light over the hob, left on: the kitchen end's warm pool against the cold room"
   },
   {
     "Name": "apartment__window__night",

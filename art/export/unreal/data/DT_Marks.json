@@ -479,12 +479,12 @@
     "Scene": "1_1b",
     "Mark": "figure",
     "Location": {
-      "X": 5140,
-      "Y": 1900,
+      "X": 5095,
+      "Y": 2700,
       "Z": 15
     },
-    "Yaw": -124,
-    "MeshYaw": 146,
+    "Yaw": -112,
+    "MeshYaw": 158,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,

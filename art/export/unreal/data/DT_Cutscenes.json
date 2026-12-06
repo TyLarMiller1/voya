@@ -70,7 +70,7 @@
   },
   {
     "Name": "1_1_wake",
-    "Duration": 12.4,
+    "Duration": 11.4,
     "LockInput": true,
     "Skippable": true,
     "Actors": []
@@ -88,6 +88,15 @@
     "LockInput": true,
     "Skippable": true,
     "Actors": []
+  },
+  {
+    "Name": "1_1b_enter",
+    "Duration": 5.3,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": [
+      "leah"
+    ]
   },
   {
     "Name": "1_2_dusk",

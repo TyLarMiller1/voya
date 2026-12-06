@@ -41,7 +41,7 @@ sfx.1_4.front_door,[The front door shuts],2,info,False,0
 amb.apt.city,"[Traffic, three floors down]",3,ambience,True,0
 sfx.apt.fridge,[The fridge hums],2.5,ambience,True,0
 amb.apt.tv.bed,[The broadcast drones on],3,ambience,False,0
-sfx.apt.floor.creak,[A floorboard creaks],1.6,ambience,False,0
+sfx.apt.floor.creak,[A floorboard creaks],1.6,ambience,False,75
 sfx.apt.lock.bolt,[The deadbolt holds],1.6,info,False,0
 sfx.apt.lock.knob,[The lock rattles. Locked.],1.6,info,False,0
 sfx.apt.lock.chain,[The chain rattles in its track],1.6,info,False,0

@@ -627,21 +627,21 @@
       "Y": -30,
       "Z": 150
     },
-    "RadiusCm": 560,
+    "RadiusCm": 380,
     "Color": {
-      "R": 0.34,
-      "G": 0.38,
-      "B": 0.41
+      "R": 0.24,
+      "G": 0.27,
+      "B": 0.3
     },
-    "Wrap": 0.55,
+    "Wrap": 0.5,
     "HasDirection": true,
     "Direction": {
       "X": -1,
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.5,
-    "Note": "the window: flat grey daylight into the room, strongest on what faces it"
+    "Falloff": 1.6,
+    "Note": "the window: grey sky into the room, strongest on what faces it, gone by the middle of the room"
   },
   {
     "Name": "apartment__morning__sill",
@@ -683,11 +683,11 @@
       "Y": -240,
       "Z": 80
     },
-    "RadiusCm": 280,
+    "RadiusCm": 320,
     "Color": {
-      "R": 0.16,
-      "G": 0.28,
-      "B": 0.5
+      "R": 0.18,
+      "G": 0.31,
+      "B": 0.6
     },
     "Wrap": 0.3,
     "HasDirection": true,
@@ -739,21 +739,21 @@
       "Y": 255,
       "Z": 150
     },
-    "RadiusCm": 130,
+    "RadiusCm": 250,
     "Color": {
-      "R": 0.7,
-      "G": 0.5,
+      "R": 0.95,
+      "G": 0.6,
       "B": 0.26
     },
-    "Wrap": 0.2,
+    "Wrap": 0.3,
     "HasDirection": true,
     "Direction": {
       "X": 0,
       "Y": 0,
       "Z": -1
     },
-    "Falloff": 1.6,
-    "Note": "the hood light over the hob"
+    "Falloff": 1.5,
+    "Note": "the hood light over the hob: the counter, the tiles, the boards and the walls of the kitchen end in a warm pool"
   },
   {
     "Name": "apartment__morning__landing_line",
@@ -823,11 +823,11 @@
       "Y": -30,
       "Z": 170
     },
-    "RadiusCm": 780,
+    "RadiusCm": 700,
     "Color": {
-      "R": 0.17,
-      "G": 0.19,
-      "B": 0.2
+      "R": 0.075,
+      "G": 0.085,
+      "B": 0.09
     },
     "Wrap": 0.4,
     "HasDirection": true,
@@ -836,8 +836,8 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 0.9,
-    "Note": "the daylight that crosses the room lands grey on the south wall, the door and the suit"
+    "Falloff": 1.1,
+    "Note": "what is left of the daylight by the south wall: enough to read the door, the locks and the suit, no more"
   },
   {
     "Name": "apartment__morning__suit_screen",
@@ -1314,5 +1314,89 @@
     },
     "Falloff": 1.3,
     "Note": "the TV's teal spill on the rug, the cabinet and the wall round it"
+  },
+  {
+    "Name": "main_street__day__okoye_window",
+    "OwnerKind": "set",
+    "Owner": "main_street",
+    "Variant": "day",
+    "Index": 0,
+    "Id": "okoye_window",
+    "Location": {
+      "X": 5366,
+      "Y": 3010,
+      "Z": 195
+    },
+    "RadiusCm": 260,
+    "Color": {
+      "R": 1.3,
+      "G": 0.84,
+      "B": 0.45
+    },
+    "Wrap": 1,
+    "HasDirection": true,
+    "Direction": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 0.9,
+    "Note": "Okoye's lamps inside the display window: the baize, the sets, the pegboard and the painted shop behind them glow warm against the grey street (ART r5 #5: the window used to be a dark slab); only what is behind the glass (dir: north of the building line)"
+  },
+  {
+    "Name": "main_street__day__okoye_door",
+    "OwnerKind": "set",
+    "Owner": "main_street",
+    "Variant": "day",
+    "Index": 1,
+    "Id": "okoye_door",
+    "Location": {
+      "X": 5370,
+      "Y": 3285,
+      "Z": 175
+    },
+    "RadiusCm": 150,
+    "Color": {
+      "R": 1,
+      "G": 0.66,
+      "B": 0.34
+    },
+    "Wrap": 1,
+    "HasDirection": true,
+    "Direction": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 0.9,
+    "Note": "the same light behind the door's glass: the vestibule, the bell and the aisle"
+  },
+  {
+    "Name": "main_street__day__okoye_spill",
+    "OwnerKind": "set",
+    "Owner": "main_street",
+    "Variant": "day",
+    "Index": 2,
+    "Id": "okoye_spill",
+    "Location": {
+      "X": 5330,
+      "Y": 3100,
+      "Z": 130
+    },
+    "RadiusCm": 340,
+    "Color": {
+      "R": 0.32,
+      "G": 0.22,
+      "B": 0.12
+    },
+    "Wrap": 0.35,
+    "HasDirection": true,
+    "Direction": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "the shop's light out through the glass: a warm pool on the footway, the step and the reveals in front of the window and the door"
   }
 ]

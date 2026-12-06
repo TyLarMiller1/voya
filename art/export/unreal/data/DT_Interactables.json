@@ -64,7 +64,7 @@
     "Examine": "",
     "Sound": "",
     "Arms": "",
-    "Condition": "{\"not\":{\"flag\":\"1_1_tv_muted\"}}",
+    "Condition": "{\"all\":[{\"flag\":\"1_1_broadcast_over\"},{\"not\":{\"flag\":\"1_1_tv_muted\"}}]}",
     "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_1_photo\"}]"
   },
   {
@@ -164,7 +164,7 @@
     "RadiusCm": 75,
     "Prompt": "Go in",
     "Examine": "",
-    "Sound": "sfx.shop.latch",
+    "Sound": "",
     "Arms": "",
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.enter_shop\"}]"

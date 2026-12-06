@@ -122,7 +122,6 @@
     },
     "1_1_broadcast": {
       "scene": "1_1",
-      "progression": true,
       "lockInput": false,
       "lines": [
         {

@@ -11,14 +11,19 @@ it uses):
   M_CityStreet T_CityStreet_D  (256)  ground and street furniture
   M_CitySigns  T_CitySigns_D   (256)  print and paint: billboard, posters, fascias, Okoye's sign
   M_CityCutout T_CityCutout_D  (128, RGBA, alpha-tested) chain-link, netting, puddles, chalk
+  M_CityWreck  T_CityWreck_D   (256)  the burned-out bus
+  M_CityShop   T_CityShop_D    (256)  Okoye's shopfront: the painted shop behind the display, the
+                                      aisle through the door, the sets and radios in the window,
+                                      the door's timber, kick plate and brass
 
 Pieces (SM_<Name>; metres, Z up, the front faces -Y):
   facades   SM_Tenement_A (8 m: raised ground floor, a five-step stoop, fire escape),
             SM_Tenement_B (6 m: rendered, a side door), SM_Shopfront_Pawn, SM_Shopfront_Laundry,
             SM_Shopfront_Shuttered (8 m), SM_CornerStore (8 m, shuttered: the stoop Leah and
             Peter shared a soda on, a ghost sign on its side return), SM_OkoyeRepair (6 m: a
-            window of sets, the glazed door, the lightbox sign with its dead second R as
-            emit_sign, the TV . RADIO blade sign; SOCKET_Door, SOCKET_Sign).
+            display window 0.85 m deep of sets and radios in front of the painted shop, a timber
+            door with a glass panel and the OPEN card, the lightbox sign with its dead second R
+            as emit_sign, the TV . RADIO blade sign; SOCKET_Door, SOCKET_Sign).
             Pivot: the middle of the frontage at pavement level (the building line); the
             building runs back +Y. Street-facing shells: front, reveals, sides when asked;
             no roof or back (never seen from the street).
@@ -35,7 +40,7 @@ Pieces (SM_<Name>; metres, Z up, the front faces -Y):
 
 Every solid piece carries UCX_<name>_NN boxes that hug what is seen; baked AO in the Col
 vertex colour. Writes (paths from the repository root):
-  art/textures/T_City{Kit,Street,Signs,Cutout}_D.png
+  art/textures/T_City{Kit,Street,Signs,Cutout,Wreck,Shop}_D.png
   public/assets/models/city/SM_<Name>.glb         (web build, textures embedded)
   art/export/unreal/props/city/SM_<Name>.fbx      (Unreal: UCX_, SOCKET_, emit_; FBX read back)
   art/source/SM_CityKit.blend
@@ -57,7 +62,7 @@ from citykit_atlas import *  # noqa: E402,F401,F403
 import citykit_atlas as ca  # noqa: E402
 
 ROOT = ca.ROOT
-SLOT = {KIT: 'kit', STREET: 'street', SIGNS: 'signs', CUT: 'cut', WRECK: 'wreck'}  # noqa: F405
+SLOT = {KIT: 'kit', STREET: 'street', SIGNS: 'signs', CUT: 'cut', WRECK: 'wreck', SHOP: 'shop'}  # noqa: F405
 
 
 # ---------------------------------------------------------------------------
@@ -697,11 +702,109 @@ def corner_store(mats, coll):
     return finish(m, name, mats, cols, coll)
 
 
+OK_WIN_FRAME = 0.1    # the window's timber frame, front to the glazing bars' back
+OK_WIN_DEEP = 0.85    # the display's back (the painted shop), under BACKING_Y
+OK_LEAF_Y = 0.1       # the door leaf's face, back from the building line
+OK_LEAF_T = 0.05      # its thickness
+OK_DOOR_DEEP = 0.9    # the aisle card behind the door
+
+
+def okoye_display(m):
+    """
+    Okoye's window (x -2.7..WIN_X1, sill to head): a timber frame with a mullion and a transom
+    (the glass is the frame's back plane; no glazing is drawn), and behind it a display box
+    OK_WIN_DEEP deep: a baize bed with a console set, a portable still holding snow on top of
+    it, another set and two radios; pegboard sides, a shelf across the back with a set and a
+    radio, and the shop painted behind (H_BACK: counter, bench lamp, shelves of sets). Lit warm
+    by the scene's prelight (1.1b: sets.json main_street bake `day`, okoye_window).
+    """
+    x0, x1, z0, z1 = -2.7, WIN_X1, WIN_SILL, WIN_HEAD  # noqa: F405
+    F, Dp = OK_WIN_FRAME, OK_WIN_DEEP
+    h = z1 - z0
+    m.use(KIT)  # noqa: F405
+    m.qn([V(x0, 0, z0), V(x0, F, z0), V(x0, F, z1), V(x0, 0, z1)], m.sub(K_TRIM, F, h), (1, 0, 0))  # noqa: F405
+    m.qn([V(x1, F, z0), V(x1, 0, z0), V(x1, 0, z1), V(x1, F, z1)], m.sub(K_TRIM, F, h), (-1, 0, 0))  # noqa: F405
+    m.qn([V(x0, 0, z1), V(x1, 0, z1), V(x1, F, z1), V(x0, F, z1)], m.sub(K_TRIM, x1 - x0, F), (0, 0, -1))  # noqa: F405
+    # the sill board, proud of the front, and the glazing bars
+    m.box(V((x0 + x1) / 2, -0.02, z0 - 0.025), (x1 - x0 + 0.08, 0.16, 0.05), K_SILL, skip=('+y',), seed=31)  # noqa: F405
+    m.box(V(-0.9, F - 0.03, (z0 + z1) / 2), (0.07, 0.06, h), K_TRIM, skip=('+y',), seed=32)  # noqa: F405
+    m.box(V((x0 + x1) / 2, F - 0.03, 2.02), (x1 - x0, 0.06, 0.06), K_TRIM, skip=('+y',), seed=33)  # noqa: F405
+    # the display box
+    m.use(SHOP)  # noqa: F405
+    m.qn([V(x0, F, z0), V(x1, F, z0), V(x1, Dp, z0), V(x0, Dp, z0)], H_FELT, (0, 0, 1))  # noqa: F405
+    m.qn([V(x0, F, z0), V(x0, Dp, z0), V(x0, Dp, z1), V(x0, F, z1)], H_BOXWALL, (1, 0, 0))  # noqa: F405
+    m.qn([V(x1, Dp, z0), V(x1, F, z0), V(x1, F, z1), V(x1, Dp, z1)], H_BOXWALL, (-1, 0, 0))  # noqa: F405
+    m.qn([V(x0, Dp, z0), V(x1, Dp, z0), V(x1, Dp, z1), V(x0, Dp, z1)], H_BACK, (0, -1, 0))  # noqa: F405
+    m.use(KIT)  # noqa: F405
+    m.qn([V(x0, F, z1), V(x1, F, z1), V(x1, Dp, z1), V(x0, Dp, z1)], m.sub(K_TRIM, x1 - x0, Dp - F), (0, 0, -1))  # noqa: F405
+    m.use(SHOP)  # noqa: F405
+
+    def unit(c, size, front, turn, seed):
+        rot = Matrix.Rotation(math.radians(turn), 3, 'Z')
+        m.box(V(*c), size, {'-y': front, '+y': H_VENEER, '+x': H_VENEER, '-x': H_VENEER, '+z': H_VENEER, '-z': H_VENEER},  # noqa: F405
+              rot=rot, skip=('-z', '+y'), by_size=False, seed=seed)
+
+    shelf = 1.62
+    unit((-2.06, 0.46, z0 + 0.24), (0.58, 0.44, 0.48), H_TV1, 8, 41)  # noqa: F405
+    unit((-2.1, 0.5, z0 + 0.48 + 0.17), (0.42, 0.34, 0.34), H_TV2, -4, 42)  # noqa: F405
+    unit((-1.28, 0.48, z0 + 0.21), (0.5, 0.4, 0.42), H_TV1, -9, 43)  # noqa: F405
+    unit((-0.42, 0.4, z0 + 0.11), (0.42, 0.18, 0.22), H_RADIO, 7, 44)  # noqa: F405
+    unit((0.42, 0.52, z0 + 0.1), (0.3, 0.14, 0.2), H_RADIO, -13, 45)  # noqa: F405
+    m.box(V((x0 + x1) / 2, Dp - 0.13, shelf), (x1 - x0 - 0.02, 0.26, 0.03), H_VENEER, skip=('+y',), seed=46)  # noqa: F405
+    unit((-1.0, Dp - 0.14, shelf + 0.015 + 0.13), (0.32, 0.22, 0.26), H_TV2, 5, 47)  # noqa: F405
+    unit((0.3, Dp - 0.12, shelf + 0.015 + 0.1), (0.34, 0.18, 0.2), H_RADIO, -6, 48)  # noqa: F405
+
+
+def okoye_door(m):
+    """
+    Okoye's door (DOOR_X0..DOOR_X1, 0..DOOR_H): a timber frame to the leaf, set OK_LEAF_Y back;
+    the leaf an oxblood timber door (a bottom panel with its brass kick plate and letterbox,
+    stiles and rails round a glass panel, a brass pull on the lock stile); behind the glass a
+    short vestibule (pegboard sides, the bell on its spring) and the aisle painted at
+    OK_DOOR_DEEP (H_DOORIN). The OPEN card hangs just behind the glass (okoye_repair).
+    """
+    x0, x1, H = DOOR_X0, DOOR_X1, DOOR_H  # noqa: F405
+    L, T, Dp = OK_LEAF_Y, OK_LEAF_T, OK_DOOR_DEEP
+    m.use(KIT)  # noqa: F405
+    m.qn([V(x0, 0, 0), V(x0, L, 0), V(x0, L, H), V(x0, 0, H)], m.sub(K_TRIM, L, H), (1, 0, 0))  # noqa: F405
+    m.qn([V(x1, L, 0), V(x1, 0, 0), V(x1, 0, H), V(x1, L, H)], m.sub(K_TRIM, L, H), (-1, 0, 0))  # noqa: F405
+    m.qn([V(x0, 0, H), V(x1, 0, H), V(x1, L, H), V(x0, L, H)], m.sub(K_TRIM, x1 - x0, L), (0, 0, -1))  # noqa: F405
+    gx0, gx1, gz0, gz1 = x0 + 0.11, x1 - 0.11, 1.0, 1.94
+    mid = 0.92
+    m.use(SHOP)  # noqa: F405
+    m.qn([V(x0, L, 0.0), V(x1, L, 0.0), V(x1, L, mid), V(x0, L, mid)], H_PANEL, (0, -1, 0))  # noqa: F405
+    for a, b, c, d in ((x0, gx0, mid, H), (gx1, x1, mid, H), (gx0, gx1, mid, gz0), (gx0, gx1, gz1, H)):
+        m.qn([V(a, L, c), V(b, L, c), V(b, L, d), V(a, L, d)], m.sub(H_STILE, b - a, d - c), (0, -1, 0))  # noqa: F405
+    # the glass panel's reveal through the leaf
+    m.qn([V(gx0, L, gz0), V(gx0, L + T, gz0), V(gx0, L + T, gz1), V(gx0, L, gz1)], m.sub(H_STILE, T, gz1 - gz0), (1, 0, 0))  # noqa: F405
+    m.qn([V(gx1, L + T, gz0), V(gx1, L, gz0), V(gx1, L, gz1), V(gx1, L + T, gz1)], m.sub(H_STILE, T, gz1 - gz0), (-1, 0, 0))  # noqa: F405
+    m.qn([V(gx0, L, gz0), V(gx1, L, gz0), V(gx1, L + T, gz0), V(gx0, L + T, gz0)], m.sub(H_STILE, gx1 - gx0, T), (0, 0, 1))  # noqa: F405
+    m.qn([V(gx0, L + T, gz1), V(gx1, L + T, gz1), V(gx1, L, gz1), V(gx0, L, gz1)], m.sub(H_STILE, gx1 - gx0, T), (0, 0, -1))  # noqa: F405
+    # the vestibule behind it and the aisle beyond
+    y0 = L + T
+    m.qn([V(gx0, y0, 0), V(gx0, Dp, 0), V(gx0, Dp, H), V(gx0, y0, H)], H_BOXWALL, (1, 0, 0))  # noqa: F405
+    m.qn([V(gx1, Dp, 0), V(gx1, y0, 0), V(gx1, y0, H), V(gx1, Dp, H)], H_BOXWALL, (-1, 0, 0))  # noqa: F405
+    m.qn([V(gx0, Dp, 0), V(gx1, Dp, 0), V(gx1, Dp, H), V(gx0, Dp, H)], (H_DOORIN[0] + 7, H_DOORIN[1], H_DOORIN[2] - 7, H_DOORIN[3]), (0, -1, 0))  # noqa: F405
+    m.use(KIT)  # noqa: F405
+    m.qn([V(gx0, y0, H), V(gx1, y0, H), V(gx1, Dp, H), V(gx0, Dp, H)], K_DARK, (0, 0, -1))  # noqa: F405
+    m.use(SHOP)  # noqa: F405
+    # the brass pull on the lock stile (the window side), and the shop bell on its spring
+    px = x0 + 0.055
+    m.cyl(V(px, L - 0.06, 0.96), V(px, L - 0.06, 1.34), 0.014, 6, H_BRASS, caps=True)  # noqa: F405
+    for z in (1.0, 1.3):
+        m.cyl(V(px, L - 0.06, z), V(px, L, z), 0.008, 4, H_BRASS, caps=False)  # noqa: F405
+    bx = gx1 - 0.14
+    m.cyl(V(bx, 0.34, 1.93), V(bx, 0.34, 1.82), 0.018, 6, H_BRASS, caps=True, r1=0.055)  # noqa: F405
+
+
 def okoye_repair(mats, coll):
     """
-    Okoye's Repair: a 6 m front under two rendered storeys. A window of sets on shelves, the
-    glazed door with its OPEN card, the lightbox sign (emit_sign: OKOYE'S REPAIR, the second R
-    dead for eighteen years), a TV . RADIO blade sign on an iron bracket.
+    Okoye's Repair: a 6 m front under two rendered storeys. A display window 0.85 m deep (sets
+    and radios on a baize bed and a shelf, the lit shop painted behind them: okoye_display),
+    a real door (an oxblood timber leaf: kick plate, letterbox, brass pull, a glass panel with
+    the OPEN card hanging behind it and the aisle beyond: okoye_door), the lightbox sign
+    (emit_sign: OKOYE'S REPAIR, the second R dead for eighteen years), a TV . RADIO blade sign
+    on an iron bracket. The display and the door are on T_CityShop_D (M_CityShop).
     """
     name = 'SM_OkoyeRepair'
     m = KMesh()
@@ -730,14 +833,20 @@ def okoye_repair(mats, coll):
     m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), WIN_X1, DOOR_X0, 0, WIN_HEAD, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
     m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), DOOR_X1, 2.7, 0, WIN_HEAD, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
     m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), DOOR_X0, DOOR_X1, DOOR_H, WIN_HEAD, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
-    recess(m, -2.7, WIN_X1, WIN_SILL, WIN_HEAD, 0.14, K_OKOYEWIN, K_TRIM)  # noqa: F405
-    recess(m, DOOR_X0, DOOR_X1, 0.0, DOOR_H, 0.2, K_OKOYEDOOR, K_TRIM)  # noqa: F405
+    okoye_display(m)
+    okoye_door(m)
     # the OPEN card hanging inside the glass on its string: its own quad at the signs' density
     # (G_OPENCARD, 114 texels/m), so it reads as sharp as the fascia from the door step
     m.use(SIGNS)  # noqa: F405
     cx = (DOOR_X0 + DOOR_X1) / 2
-    m.qn([V(cx - 0.29, 0.188, 1.11), V(cx + 0.29, 0.188, 1.12), V(cx + 0.29, 0.188, 1.41), V(cx - 0.29, 0.188, 1.40)], G_OPENCARD, (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])  # noqa: F405
+    cy = OK_LEAF_Y + OK_LEAF_T + 0.03
+    m.qn([V(cx - 0.29, cy, 1.11), V(cx + 0.29, cy, 1.12), V(cx + 0.29, cy, 1.41), V(cx - 0.29, cy, 1.40)], G_OPENCARD, (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])  # noqa: F405
     m.use(KIT)  # noqa: F405
+    for sx in (-1, 1):
+        # its string, up to a hook on the top rail
+        a = V(cx + sx * 0.22, cy + 0.005, 1.4)
+        b = V(cx + sx * 0.02, cy + 0.005, 1.6)
+        m.qn([a, b, b + V(0.006, 0, 0), a + V(0.006, 0, 0)], K_DARK, (0, -1, 0))  # noqa: F405
     m.box(V((DOOR_X0 + DOOR_X1) / 2, 0.1, 0.03), (DOOR_X1 - DOOR_X0, 0.2, 0.06), K_STOOP, skip=('-z',), seed=9)  # noqa: F405
     # blade sign on its bracket, at the east end, both faces painted
     m.tube([V(2.85, -0.02, G + 0.95), V(2.85, -1.05, G + 0.95)], 0.025, 4, K_IRON, caps=True)  # noqa: F405
@@ -754,8 +863,9 @@ def okoye_repair(mats, coll):
     poster_quad(m, -2.95, 1.6, 0.36, 0.54, G_P_STAY2, y=-0.13, tilt=0.02)  # noqa: F405
     side_walls(m, W, D, top, r=K_RENDER, t=RENDER_T)  # noqa: F405
     # the mass steps back with the front: the window 0.14 back over its riser, the door 0.2
-    cols += shop_cols(W, D, top, DOOR_H, 0.2, [(-W / 2, -2.7, 0.0), (WIN_X1, DOOR_X0, 0.0), (DOOR_X1, W / 2, 0.0)],
-                      [(-2.7, WIN_X1, WIN_SILL, 0.14)])
+    # (the glass: on the glazing bars' face; the door: its leaf)
+    cols += shop_cols(W, D, top, DOOR_H, OK_LEAF_Y, [(-W / 2, -2.7, 0.0), (WIN_X1, DOOR_X0, 0.0), (DOOR_X1, W / 2, 0.0)],
+                      [(-2.7, WIN_X1, WIN_SILL, OK_WIN_FRAME - 0.04)])
     for s in (-1, 1):
         cols.append(((s * 2.85, -0.06, G / 2), (0.3, 0.12, G)))
     return finish(m, name, mats, cols, coll, socks=[('SOCKET_Door', ((DOOR_X0 + DOOR_X1) / 2, -0.05, DOOR_H / 2)), ('SOCKET_Sign', (0, -0.6, (sz0 + sz1) / 2))], emits=[emit])
@@ -1594,7 +1704,8 @@ def main():
             ca.paint_street(os.path.join(ROOT, 'art/textures/T_CityStreet_D.png')),
             ca.paint_signs(os.path.join(ROOT, 'art/textures/T_CitySigns_D.png')),
             ca.paint_cutout(os.path.join(ROOT, 'art/textures/T_CityCutout_D.png')),
-            ca.paint_wreck(os.path.join(ROOT, 'art/textures/T_CityWreck_D.png'))]
+            ca.paint_wreck(os.path.join(ROOT, 'art/textures/T_CityWreck_D.png')),
+            ca.paint_shop(os.path.join(ROOT, 'art/textures/T_CityShop_D.png'))]
     mats = materials(imgs)
     coll = bpy.context.scene.collection
     built = [b(mats, coll) for b in BUILDERS]

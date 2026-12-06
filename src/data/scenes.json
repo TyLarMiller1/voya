@@ -674,7 +674,7 @@
       "sounds": {
         "city": { "sound": "amb.apt.city", "pos": [-0.3, 1.4, -2.6], "refDistance": 2.2, "loop": true, "note": "the street eight metres down, through the window glass (level: stayBright BED.city)" }
       },
-      "environment": { "background": "#7f888c", "fog": { "color": "#737c80", "near": 9.0, "far": 46.0 }, "ambient": { "color": "#4c565e", "intensity": 0.42 } },
+      "environment": { "background": "#7f888c", "fog": { "color": "#737c80", "near": 9.0, "far": 46.0 }, "ambient": { "color": "#34404c", "intensity": 0.2 } },
       "suit": { "on": false, "strength": 0 },
       "spawns": { "default": { "pos": [-1.42, 0, -0.1], "yaw": 90 }, "door": { "pos": [1.62, 0, 1.6], "yaw": 180 } },
       "objective": null,
@@ -725,7 +725,7 @@
           "if": { "all": [{ "flag": "1_1_broadcast_over" }, { "not": { "flag": "1_1_tv_muted" } }] },
           "actions": [{ "do": "emit", "event": "1_1.tv" }]
         },
-        { "id": "1_1_photo", "pos": [0.6, 1.47, 2.39], "radius": 0.14, "prompt": "Look", "if": { "not": { "flag": "1_1_tv_muted" } }, "actions": [{ "do": "cutscene", "id": "1_1_photo" }] },
+        { "id": "1_1_photo", "pos": [0.6, 1.47, 2.39], "radius": 0.14, "prompt": "Look", "if": { "all": [{ "flag": "1_1_broadcast_over" }, { "not": { "flag": "1_1_tv_muted" } }] }, "actions": [{ "do": "cutscene", "id": "1_1_photo" }] },
         {
           "id": "1_1_suit",
           "pos": [2.55, 1.39, 2.16],
@@ -789,7 +789,8 @@
       "lights": [
         {"id": "sky", "type": "hemisphere", "color": "#aab3b6", "intensity": 1.25, "ground": "#56504a", "note": "flat grey overcast"},
         {"id": "sun", "type": "directional", "color": "#c8cdcc", "intensity": 0.7, "pos": [-12, 30, 14], "target": [0, 0, -20], "note": "the sun behind the overcast: barely a direction"},
-        {"id": "sign", "type": "point", "color": "#ffb06a", "intensity": 2.2, "pos": [31, 3.295, -52.9], "socket": "okoye_repair:Sign", "offset": [0, -0.5, 1.1], "range": 7, "note": "Okoye's lightbox spilling on the footway"}
+        {"id": "sign", "type": "point", "color": "#ffb06a", "intensity": 2.2, "pos": [31, 3.295, -52.9], "socket": "okoye_repair:Sign", "offset": [0, -0.5, 1.1], "range": 7, "note": "Okoye's lightbox spilling on the footway"},
+        {"id": "window", "type": "point", "color": "#ffb872", "intensity": 1.6, "pos": [30.6, 1.35, -53.25], "range": 4.2, "note": "the shop's lamps through the window and the door: warm on the step, the footway and anyone who stands at the glass"}
       ],
       "fadeIn": 1.8,
       "fadeOut": 1.2,
@@ -1064,7 +1065,6 @@
           ],
           "radius": 0.75,
           "prompt": "Go in",
-          "sound": "sfx.shop.latch",
           "actions": [
             {
               "do": "emit",
@@ -1076,11 +1076,11 @@
       "marks": {
         "figure": {
           "pos": [
-            19.0,
+            27.0,
             0.15,
-            -51.4
+            -50.95
           ],
-          "yaw": -56,
+          "yaw": -68,
           "model": "model.figure"
         },
         "citizen_bus": {
