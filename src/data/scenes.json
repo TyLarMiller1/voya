@@ -523,8 +523,14 @@
         "hold_backlight": {
           "pos": [-1.25, 1.75, -2.1]
         },
-        "opening_leash": {
-          "pos": [-0.15, 0, 0.1]
+        "arch_blanket": {
+          "pos": [0, 0, -0.95],
+          "yaw": 0
+        },
+        "mother_arch": {
+          "pos": [-0.62, 0, -0.42],
+          "face": [-0.2, -0.95],
+          "model": "model.mother"
         },
         "tv_rest": {
           "pos": [0, 0.35, -7.82]
@@ -644,6 +650,10 @@
         },
         "okoye_face": {
           "pos": [-0.3, 1.0, -7.22]
+        },
+        "arch_blanket": {
+          "pos": [0, 0, -0.95],
+          "yaw": 0
         },
         "young_leah": {
           "pos": [

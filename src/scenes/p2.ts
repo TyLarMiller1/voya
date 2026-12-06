@@ -80,7 +80,7 @@ export default class P2Scene extends FlatScene {
   readonly assets = [
     ...FlatScene.KIT, ...this.setAssets('flat', 'flat_p2'),
     'model.prop.chair', 'model.prop.chair_cardigan', 'model.okoye_young', 'model.leah_young', 'model.prop.portable_tv', 'ui.logo',
-    'model.flat.crt_dead', 'sfx.p1.tv', 'sfx.p2.steps', 'sfx.p2.door', 'amb.p2.birds', 'amb.cine.bed', 'sfx.cine.tone',
+    'model.flat.crt_dead', 'model.flat.arch_blanket', 'sfx.p1.tv', 'sfx.p2.steps', 'sfx.p2.door', 'amb.p2.birds', 'amb.cine.bed', 'sfx.cine.tone',
     'sfx.siren.distant',
   ];
 
@@ -128,6 +128,8 @@ export default class P2Scene extends FlatScene {
     // the parents' open door, and the living-room set pulled off its cabinet onto the boards, its
     // cord out of the wall (sets.json flat_p2)
     this.placeSet('flat_p2');
+    // the night's blackout, still dragged aside to the arch's jamb where her mother left it (P.1)
+    this.addArchBlanket('arch_blanket', 1);
     // the candles, burnt to nothing
     for (const id of Object.keys(this.candleDefs)) this.candle(id, false);
     // dawn light: the bedroom window (west) keys the closet doorway; the living room's from the

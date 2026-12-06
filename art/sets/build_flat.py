@@ -31,6 +31,7 @@ Props (base centre, front -Y = the game's +Z at rotY 0):
   SM_Flat_Calendar, SM_Flat_WallPhone, SM_Flat_Photos, SM_Flat_TVCabinet, SM_Flat_CRT
   (`emit_screen`, SOCKET_Light), SM_Flat_ChestTV (the father's rig, dropped face down
   with its belts cut: P.2), SM_Flat_Rug, SM_Flat_Curtains, SM_Flat_CoatHooks,
+  SM_Flat_ArchBlanket (P.1: a curtain nailed over the hall arch, drawn aside by the scene),
   SM_Flat_Drawings, SM_Flat_KidBed, SM_Flat_KidDesk, SM_Flat_Dresser, SM_Flat_Toys,
   SM_Flat_ClosetInside, SM_Flat_KidWall (the wall over Leah's bed: her name in painted
   letters, her crayon drawings, the shelf of small treasures, the pencil height chart up to
@@ -1297,6 +1298,44 @@ def curtains(mat, coll):
     return ob, cols, []
 
 
+def arch_blanket(mat, coll):
+    """P.1's blackout over the hall arch ("Lights off. Every one of them."): the spare curtain off a
+    window, nailed along the arch's head (five nails, a sag between each), hanging to the floor in
+    folds that deepen toward the hem, the hem slumped on the boards on the living-room side. Pivot
+    at the base centre of the arch opening (1 m wide), front -Y = the living room. The scene draws
+    it aside toward the west jamb by scaling about x = -W / 2 (p1.ts ARCH_*). Two skins 5 mm apart
+    (each one-sided) so it reads from both rooms."""
+    m = pk.PMesh(atlas=N, density=128)
+    W, H = 1.12, 2.13
+    nails = 4
+
+    def cloth(back):
+        def fn(u, v):
+            x = (u - 0.5) * W
+            # a sag between the nails at the top, gone by a hand's width down
+            sag = 0.025 * abs(math.sin(u * nails * math.pi)) * max(0.0, 1 - (1 - v) * 9)
+            # folds: shallow at the nails, deeper toward the hem
+            fold = (0.012 + 0.03 * (1 - v)) * math.sin(u * 7 * math.pi + 0.6) + 0.008 * math.sin(u * 17 * math.pi)
+            y = fold + (0.005 if back else 0)
+            z = v * H - sag
+            if v < 0.04:  # the hem slumps onto the floor toward the living room
+                k = (0.04 - v) / 0.04
+                y -= 0.07 * k
+                z = max(0.006, z)
+            return Vector((x, y, z))
+        return fn
+
+    m.grid(cloth(False), 8, 6, P_CURTAIN)
+    # the back skin: the same cloth 5 mm behind, wound the other way
+    bk = cloth(True)
+    m.grid(lambda u, v: bk(1 - u, v), 8, 6, P_CURTAIN)
+    for i in range(nails + 1):
+        m.box(((i / nails - 0.5) * (W - 0.04), -0.012, H - 0.03), (0.012, 0.016, 0.012), P_METAL)
+    ob = m.to_object('SM_Flat_ArchBlanket', mat, coll)
+    cols = pk.ucx('SM_Flat_ArchBlanket', [((0, 0.0, H / 2), (W, 0.06, H))], coll)
+    return ob, cols, []
+
+
 def coat_hooks(mat, coll):
     """A hook rail on a wall (pivot on the wall at the rail's foot line, 1.7 m up is the rail): two coats, a kid's mustard raincoat, a bundled scarf."""
     m = pk.PMesh(atlas=N, density=128)
@@ -1926,7 +1965,7 @@ def main():
     ob, cols, emits = shell_bedroom(m_shell, coll)
     built.append((ob, cols, emits, [], 'bedroom'))
     for fn in (bookcase, sofa, armchair, coffee_table, dining_table, dinner, radio, kitchen, fridge, calendar, wall_phone, photos,
-               tv_cabinet, chest_tv, rug, curtains, coat_hooks, drawings, kid_bed, kid_desk, toys,
+               tv_cabinet, chest_tv, rug, curtains, arch_blanket, coat_hooks, drawings, kid_bed, kid_desk, toys,
                kid_wall, kid_floor):
         ob, cols, emits = fn(m_props, coll)
         built.append((ob, cols, emits, [], 'prop'))

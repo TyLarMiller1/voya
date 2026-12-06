@@ -73,6 +73,24 @@ interface SoftLine {
   t: number;
 }
 
+/**
+ * The curtain nailed over the hall arch (SM_Flat_ArchBlanket, P.1's blackout): hung from a pivot
+ * at the west jamb so drawing it aside bunches it there (scale x from 1 to ARCH_DRAWN); its soft
+ * collider (cloth: never stood on, a brush is fabric) spans what still hangs across the arch.
+ */
+export interface ArchBlanket {
+  pivot: THREE.Group;
+  model: THREE.Object3D;
+  collider: BoxCollider;
+  /** 0 hanging across the arch .. 1 drawn aside to the jamb. */
+  drawn: number;
+  tween: { from: number; to: number; t: number; dur: number } | null;
+}
+
+/** SM_Flat_ArchBlanket's width (m) and how much of it is left across the arch when drawn aside. */
+export const ARCH_BLANKET_W = 1.12;
+export const ARCH_DRAWN = 0.16;
+
 interface Candle {
   wick: THREE.Vector3;
   flame: THREE.Mesh;
@@ -90,6 +108,7 @@ export abstract class FlatScene extends BaseScene {
   protected doors: Record<string, Door> = {};
   protected candles: Record<string, Candle> = {};
   protected takes: Takes[] = [];
+  protected arches: ArchBlanket[] = [];
   protected crtScreen: THREE.MeshLambertMaterial | null = null;
   protected windowGlow: THREE.MeshLambertMaterial | null = null;
   private flameMat: THREE.MeshLambertMaterial | null = null;
@@ -215,6 +234,50 @@ export abstract class FlatScene extends BaseScene {
     d.tween = { from: d.deg, to: deg, t: 0, dur };
   }
 
+  /**
+   * Hang the arch curtain at scene mark `mark` (its base centre in the arch opening, yaw as the
+   * kit's: 0 faces the living room), `drawn` 0..1. Unreal: BP_ArchBlanket (a skeletal or morph
+   * cloth with a Drawn curve) with a blocking volume that shrinks with it.
+   */
+  protected addArchBlanket(mark: string, drawn: number): ArchBlanket {
+    const m = this.mark(mark);
+    const yaw = THREE.MathUtils.degToRad(m.yaw);
+    const pivot = new THREE.Group();
+    // the west end of the cloth, in the mark's frame (it runs along the mark's local +x)
+    pivot.position.set(m.pos[0] - Math.cos(yaw) * ARCH_BLANKET_W / 2, m.pos[1], m.pos[2] + Math.sin(yaw) * ARCH_BLANKET_W / 2);
+    pivot.rotation.y = yaw;
+    const model = this.ctx.assets.getModel('model.flat.arch_blanket');
+    model.position.set(ARCH_BLANKET_W / 2, 0, 0);
+    pivot.add(model);
+    this.scene.add(pivot);
+    const collider = this.collision.addBox({ min: new THREE.Vector3(), max: new THREE.Vector3(), soft: true, name: 'arch_blanket' });
+    const a: ArchBlanket = { pivot, model, collider, drawn, tween: null };
+    this.setArch(a, drawn);
+    this.arches.push(a);
+    return a;
+  }
+
+  protected setArch(a: ArchBlanket, drawn: number): void {
+    a.drawn = drawn;
+    const k = 1 - (1 - ARCH_DRAWN) * drawn;
+    a.pivot.scale.set(k, 1, 1);
+    const w = ARCH_BLANKET_W * k;
+    const yaw = a.pivot.rotation.y;
+    const cx = a.pivot.position.x + Math.cos(yaw) * w * 0.5;
+    const cz = a.pivot.position.z - Math.sin(yaw) * w * 0.5;
+    a.collider.min.set(cx - w / 2, 0, cz - 0.04);
+    a.collider.max.set(cx + w / 2, 2.13, cz + 0.04);
+    a.collider.rotY = yaw;
+  }
+
+  /** Draw the arch curtain to `drawn` over `dur` s (eased), on game time. */
+  protected drawArch(a: ArchBlanket, drawn: number, dur: number): void {
+    if (dur <= 0) {
+      a.tween = null;
+      this.setArch(a, drawn);
+    } else a.tween = { from: a.drawn, to: drawn, t: 0, dur };
+  }
+
   // ------------------------------------------------------------------ candles
 
   /** The flat's candle stubs (sets.json flat `candles`: wick base, stub height, a lit one's pool). */
@@ -263,6 +326,15 @@ export abstract class FlatScene extends BaseScene {
       pools = this.decals(this.candlePoolMat!, [{ w: pool.w, h: pool.h, pos: pool.pos, rx: -Math.PI / 2 }]);
       pools.renderOrder = 2;
       pools.matrixAutoUpdate = true;
+    }
+    // a stub on the floor is in the way: she walks round it, never over a flame (soft: never stood on)
+    if (c.pos[1] < 0.05) {
+      this.collision.addBox({
+        min: new THREE.Vector3(c.pos[0] - 0.05, c.pos[1], c.pos[2] - 0.05),
+        max: new THREE.Vector3(c.pos[0] + 0.05, c.pos[1] + c.h + 0.05, c.pos[2] + 0.05),
+        soft: true,
+        name: `candle:${id}`,
+      });
     }
     this.candles[id] = { wick, flame, halo, pools, phase: Object.keys(this.candles).length * 2.3 + 0.7, lit };
   }
@@ -399,6 +471,15 @@ export abstract class FlatScene extends BaseScene {
       const e = u * u * (3 - 2 * u);
       this.setDoor(d, tw.from + (tw.to - tw.from) * e);
       if (u >= 1) d.tween = null;
+    }
+    for (let i = 0; i < this.arches.length; i++) {
+      const a = this.arches[i];
+      const tw = a.tween;
+      if (!tw) continue;
+      tw.t += dt;
+      const u = Math.min(1, tw.t / tw.dur);
+      this.setArch(a, tw.from + (tw.to - tw.from) * (u * u * (3 - 2 * u)));
+      if (u >= 1) a.tween = null;
     }
     const calm = ctx.settings.get('reduceFlashing');
     if (this.flameMat) {

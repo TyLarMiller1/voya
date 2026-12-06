@@ -4,7 +4,7 @@ import type { AudioHandle } from '../audio/AudioSystem';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createLight } from '../rendering/lighting';
 import { createGlowMaterial } from '../assets/placeholderModels';
-import { FlatScene } from './flat/FlatScene';
+import { FlatScene, type ArchBlanket } from './flat/FlatScene';
 import { Takes, findMesh } from './flat/cast';
 import { TvBattery } from './flat/tvBattery';
 import { handOver } from './flat/bridge';
@@ -23,19 +23,22 @@ import type { BoxCollider } from '../core/Collision';
  *  1. Opening, out of black (fadeIn 0: the scene fades itself in over FADE_IN s). Leah stands
  *     by the hall arch. The father hunches over the barricade against the front door with an
  *     old set belted to his chest, the mother holds the small portable TV. As the picture comes
- *     up the move is hers, on a soft leash (FEEL r5 #3): she can shuffle about the middle of the
- *     living room at a frightened child's pace (OPENING_PACE), never past LEASH_R from mark
- *     `opening_leash` (updateLeash: a spring back, a rustle when she leans on it; the room's
- *     own walls, furniture and her mother's body, a soft collider, do the rest). p1_opening
- *     plays wherever she stands; on "Leah, baby..." the move is held (owner `p1:opening`, a
- *     push is answered with a weight shift, updateNudge) and the mother comes to her and
- *     kneels to her eye line, the authored gap away (A_Mother_KneelOffer, the set held out in
- *     both hands); at the line's end she puts it in Leah's arms (it slides into the
- *     first-person hold), the leash comes back, and she rises (A_Mother_Idle), then steps back
- *     and aside (this.motherAside) so the father strapping his set over the barricade candle
- *     (A_Father_Strap, mark father) holds the frame.
+ *     up the move is hers (FEEL r5 #3), at a frightened child's pace (OPENING_PACE), in a living
+ *     room closed by what is in it: the blackout curtain nailed across the hall arch ("Lights
+ *     off. Every one of them.": SM_Flat_ArchBlanket at mark `arch_blanket`, a soft collider,
+ *     FlatScene.addArchBlanket), the barricade on the front door, the furniture, the stub
+ *     candle on the floor and her parents' bodies (soft colliders that follow them,
+ *     placeBodies). Every place she stops has a visible thing stopping her. p1_opening plays
+ *     wherever she stands; on "Leah, baby..." the move is held (owner `p1:opening`, a push is
+ *     answered with a weight shift, updateNudge) and the mother comes to her and kneels to her
+ *     eye line (A_Mother_KneelOffer, the set held out in both hands); at the line's end she
+ *     puts it in Leah's arms (it slides into the first-person hold), the move comes back, and
+ *     she rises (A_Mother_Idle), then steps back and aside (motherMove to mark mother_aside)
+ *     so the father strapping his set over the barricade candle (A_Father_Strap, mark father)
+ *     holds the frame.
  *  2. "A long silence outside": the rain and the far siren drop out, the room tone with them;
- *     then the wet steps on the stairwell behind the front door (occluded), every TV in the
+ *     then the wet steps on the stairwell behind the front door (occluded); her mother goes to the
+ *     arch (mark mother_arch) and drags the curtain aside to the jamb (ARCH_*); every TV in the
  *     flat flickers at once, the father turns: "Closet. Now." Objective p1_closet, flag
  *     p1_closet_now, a checkpoint save (spawn closet_now). The move is free.
  *  3. The walk: hall, Leah's room, the closet. The TV battery (scenes.json tvBattery, see
@@ -137,18 +140,21 @@ const GUARD_RANGE = 3.0;
  */
 const NUDGE = 0.022;
 const NUDGE_GAP = 1.1;
-/**
- * The opening's soft leash (FEEL r5 #3): free to move, she stays by her mother. Radius (m)
- * round mark `opening_leash` (the middle of the living room floor: the arch, the barricade
- * candle and her father lie outside it), the spring back past it (1/s: she settles ~0.1 m
- * past the edge at a walk), and her pace (Input.moveScale: a frightened nine-year-old's
- * shuffle). Unreal: a radial clamp on the pawn's movement in the opening's level sequence.
- */
-const LEASH_R = 0.8;
-const LEASH_PULL = 10;
+/** Her pace while the opening has her free in the living room (Input.moveScale: a frightened nine-year-old's shuffle). */
 const OPENING_PACE = 0.7;
-/** Her mother's body as a soft collider while she is in the living room (half extents, m). */
-const MOTHER_BODY: [number, number, number] = [0.2, 1.62, 0.2];
+/** Her parents' bodies as soft colliders while they are in the living room (half extents, m). */
+const BODY: [number, number, number] = [0.2, 1.62, 0.2];
+/**
+ * The arch curtain: her mother sets off for it ARCH_GO s after the stairwell starts, crosses in
+ * ARCH_WALK s to mark mother_arch, and drags it aside to the jamb in ARCH_DRAW s (a cloth sweep,
+ * sfx.brush.fabric at ARCH_SWEEP); it is open before "Closet. Now."
+ */
+const ARCH_GO = 0.5;
+const ARCH_WALK = 1.5;
+const ARCH_DRAW = 0.9;
+const ARCH_SWEEP = 1.2;
+/** The closest she kneels to her daughter (m): nearer than the authored gap, she kneels where she is (never on her). */
+const KNEEL_MIN = 0.75;
 /** Within this many metres of the p1_closet box the set cannot die (TvBattery floor CLOSET_FLOOR). */
 const CLOSET_FORGIVE = 1.0;
 const CLOSET_FLOOR = 0.04;
@@ -269,7 +275,7 @@ export default class P1Scene extends FlatScene {
   readonly assets = [
     ...FlatScene.KIT, ...this.setAssets('flat', 'flat_p1'),
     'model.prop.chair', 'model.prop.chair_cardigan', 'model.father', 'model.mother', 'model.leah_young', 'model.figure',
-    'model.prop.portable_tv', 'model.arms.leah_young',
+    'model.prop.portable_tv', 'model.arms.leah_young', 'model.flat.arch_blanket',
     'sfx.p1.stairwell', 'sfx.p1.scream', 'sfx.p1.tv', 'sfx.p1.tv.dead', 'sfx.p1.flicker', 'sfx.p1.warp', 'sfx.p1.creak',
     'sfx.p1.door', 'sfx.p1.handover', 'sfx.brush.fabric', 'amb.rain.distant', 'sfx.siren.distant', 'amb.cine.bed', 'sfx.cine.tone',
   ];
@@ -316,7 +322,8 @@ export default class P1Scene extends FlatScene {
   /** The set rides in the mother's hands (placed between them each frame). */
   private tvInHands = false;
   private motherStep: { t: number; from: THREE.Vector3; fromYaw: number; toYaw: number } | null = null;
-  private motherAside: { t: number; from: THREE.Vector3; fromYaw: number } | null = null;
+  /** The mother walking to a mark (aside after the hand-over; to the arch): `late` turns her only in the second half; `then` on arrival. */
+  private motherMove: { t: number; dur: number; from: THREE.Vector3; to: THREE.Vector3; fromYaw: number; toYaw: number; late: boolean; then: (() => void) | null } | null = null;
   /** First-person hold: a group following the player camera; `slot` is where the set sits. */
   private view = new THREE.Group();
   private slot = new THREE.Group();
@@ -358,11 +365,15 @@ export default class P1Scene extends FlatScene {
   private crouchTaught = false;
   /** The hold's backlight is on (the 'table' light at mark hold_backlight), until the silence. */
   private backlit = false;
-  /** The opening's move is free on the soft leash (updateLeash); false while held or once the walk starts. */
-  private leashed = false;
-  private readonly leashAt = this.markV('opening_leash');
-  /** Her mother's soft collider (follows her while she is visible in the living room). */
+  /** The opening has her free to move (false while held, and once the walk starts). */
+  private free = false;
+  /** Her parents' soft colliders (follow them while they are seen in the living room). */
   private motherBody: BoxCollider | null = null;
+  private fatherBody: BoxCollider | null = null;
+  /** The blackout curtain over the hall arch (FlatScene.addArchBlanket). */
+  private arch!: ArchBlanket;
+  private readonly motherArchAt = this.markV('mother_arch');
+  private readonly motherArchYaw = THREE.MathUtils.degToRad(this.mark('mother_arch').yaw);
   /** The p1_closet trigger's box on the floor plan (min x, min z, max x, max z), for CLOSET_FORGIVE. */
   private closetBox: [number, number, number, number] | null = null;
 
@@ -387,6 +398,9 @@ export default class P1Scene extends FlatScene {
     // the barricade: the bookcase on the front door, the sofa shoved against it, the armchair jammed
     // in, the coffee table dragged out of the way, at an angle (sets.json flat_p1)
     this.placeSet('flat_p1');
+    // the blackout: a curtain nailed across the hall arch, keeping the candles out of the hall's
+    // windows; her mother drags it aside at the stairwell (mark arch_blanket, a soft collider)
+    this.arch = this.addArchBlanket('arch_blanket', 0);
     // every candle lit, each with its pool (sets.json flat candles); the stub on the floor by the
     // barricade is the one the father works over (lit from below)
     for (const id of Object.keys(this.candleDefs)) this.candle(id, true);
@@ -404,7 +418,8 @@ export default class P1Scene extends FlatScene {
     this.mother = this.addCast('model.mother', this.motherMark.pos, this.motherMark.yaw, 'A_Mother_HoldTV', 'mother', 2);
     // her body blocks Leah in the opening (soft: a brush is cloth, never a step), placed each frame
     this.motherBody = this.collision.addBox({ min: new THREE.Vector3(), max: new THREE.Vector3(), soft: true, name: 'mother' });
-    this.placeMotherBody();
+    this.fatherBody = this.collision.addBox({ min: new THREE.Vector3(), max: new THREE.Vector3(), soft: true, name: 'father' });
+    this.placeBodies();
     // the father's chest set: its own static (so it can bend and die here), its halo/glint switchable
     const fs = findMesh(this.father.obj, 'screen_front');
     this.fatherScreenMesh = fs;
@@ -473,14 +488,17 @@ export default class P1Scene extends FlatScene {
     this.lightOnSet();
   }
 
-  /** Her soft collider round her feet while she is seen in the living room; out of the way otherwise. */
-  private placeMotherBody(): void {
-    const b = this.motherBody;
+  /** Her parents' soft colliders round their feet while they are seen in the living room; out of the way otherwise. */
+  private placeBodies(): void {
+    P1Scene.body(this.motherBody, this.mother.obj);
+    P1Scene.body(this.fatherBody, this.father.obj);
+  }
+
+  private static body(b: BoxCollider | null, m: THREE.Object3D): void {
     if (!b) return;
-    const m = this.mother.obj;
     if (m.visible && m.position.z > -1) {
-      b.min.set(m.position.x - MOTHER_BODY[0], m.position.y, m.position.z - MOTHER_BODY[2]);
-      b.max.set(m.position.x + MOTHER_BODY[0], m.position.y + MOTHER_BODY[1], m.position.z + MOTHER_BODY[2]);
+      b.min.set(m.position.x - BODY[0], m.position.y, m.position.z - BODY[2]);
+      b.max.set(m.position.x + BODY[0], m.position.y + BODY[1], m.position.z + BODY[2]);
     } else {
       b.min.set(0, -10, 0);
       b.max.set(0, -10, 0);
@@ -619,15 +637,16 @@ export default class P1Scene extends FlatScene {
     // each step stands down once the scene has gone or the opening was skipped
     const live = (ok: boolean): boolean => ok && this.alive && gen === this.openingGen;
     this.tvToMother();
-    // held while the picture comes up out of black; then the move is hers on the leash
+    // held while the picture comes up out of black; then the move is hers
     this.holdHer(true);
     ctx.fade.cut(1);
     void ctx.fade.to(0, FADE_IN);
     // a replay may skip the opening (seen once in this browser: flat/seen.ts)
     if (hasSeen('p1.opening')) this.skipper.start();
     if (!live(await this.wait(FADE_IN - 0.6))) return;
-    // the move and the look are hers (the leash keeps her by her mother): say so. The hint
-    // teaches MOVE and LOOK only: running costs the set's battery (ui.json hints.move)
+    // the move and the look are hers (the curtained arch, the barricade and the furniture keep
+    // her in the living room): say so. The hint teaches MOVE and LOOK only: running costs the
+    // set's battery (ui.json hints.move)
     if (!this.motherStep && !this.handover) this.holdHer(false);
     ctx.hud.hint('move');
     // a progression sequence: cut short, the beat goes on all the same (never stranded)
@@ -645,7 +664,10 @@ export default class P1Scene extends FlatScene {
     // the stairwell, slow and wet, behind the front door
     const st = this.playSound('stairwell', { occlusion: true });
     st.setOcclusion(0.55, 0);
-    if (!live(await this.wait(2.5))) return;
+    if (!live(await this.wait(ARCH_GO))) return;
+    // her mother goes to the arch and drags the blackout aside: the way to the closet
+    this.motherToArch();
+    if (!live(await this.wait(2.5 - ARCH_GO))) return;
     this.flickerAll(0.9);
     if (!live(await this.wait(0.9))) return;
     // the father turns from the door to her
@@ -662,12 +684,12 @@ export default class P1Scene extends FlatScene {
 
   /**
    * The opening holds her (the move locked as `p1:opening`: a push is answered by updateNudge)
-   * or frees her on the leash (updateLeash). Holding starts from where she stands now.
+   * or frees her in the living room. Holding starts from where she stands now.
    */
   private holdHer(on: boolean): void {
     const ctx = this.ctx;
     if (on) {
-      this.leashed = false;
+      this.free = false;
       this.nudge.set(0, 0, 0);
       this.nudgeBase.copy(ctx.player.position);
       ctx.input.lock('p1:opening', { move: true, look: false });
@@ -675,7 +697,7 @@ export default class P1Scene extends FlatScene {
       ctx.player.position.x = this.nudgeBase.x + this.nudge.x;
       ctx.player.position.z = this.nudgeBase.z + this.nudge.z;
       this.nudge.set(0, 0, 0);
-      this.leashed = true;
+      this.free = true;
       ctx.input.unlock('p1:opening');
     }
     ctx.input.moveScale = on ? 1 : OPENING_PACE;
@@ -708,13 +730,14 @@ export default class P1Scene extends FlatScene {
     if (!this.alive || gen !== this.openingGen || this.phase !== 'opening') return;
     this.handover = null;
     this.motherStep = null;
-    this.motherAside = null;
+    this.motherMove = null;
     this.holdHer(true);
     this.tvToView();
     this.startHiss();
     const m = this.mother.obj;
-    m.position.copy(this.motherAsideAt);
-    m.rotation.y = this.motherAsideYaw;
+    m.position.copy(this.motherArchAt);
+    m.rotation.y = this.motherArchYaw;
+    this.drawArch(this.arch, 1, 0);
     this.mother.takes.play('A_Mother_Idle', 0);
     this.turnFatherToHer(0);
     this.father.takes.play('A_Father_Idle', 0);
@@ -736,6 +759,7 @@ export default class P1Scene extends FlatScene {
     this.father.obj.rotation.y = Math.atan2(lp[0] - this.fatherMark.pos[0], lp[2] - this.fatherMark.pos[2]);
     this.father.takes.play('A_Father_Idle', 0);
     this.mother.obj.visible = false;
+    this.drawArch(this.arch, 1, 0);
     this.rain?.setVolume(0, 0);
     this.siren?.setVolume(0, 0);
     ctx.audio.setRoomTone(0.25, 0);
@@ -747,7 +771,9 @@ export default class P1Scene extends FlatScene {
   private toWalk(): void {
     const ctx = this.ctx;
     this.phase = 'walk';
-    this.leashed = false;
+    this.free = false;
+    // the way is open (it was drawn aside before "Closet. Now."; never left across her path)
+    if (this.arch.drawn < 1 && !this.arch.tween) this.drawArch(this.arch, 1, 0.6);
     ctx.input.unlock('p1:opening');
     ctx.input.moveScale = 1;
     ctx.hud.hint('move'); // once per save (a restart may not have seen it): the move and look keys or pad glyphs (ui.json hints.move)
@@ -778,7 +804,8 @@ export default class P1Scene extends FlatScene {
   /**
    * "Leah, baby": the move is held, and she comes to her daughter wherever she stands and goes
    * down on one knee, the set held out: the authored gap (mark mother_kneel to the spawn, ~1.1 m)
-   * on the line from Leah to where her mother is (closer, she steps back to kneel).
+   * on the line from Leah to where her mother is; nearer, she kneels where she stands (never
+   * closer than KNEEL_MIN).
    */
   private kneelToHer(): void {
     if (this.phase !== 'opening' || this.motherStep) return;
@@ -797,7 +824,8 @@ export default class P1Scene extends FlatScene {
       dx = 0;
       dz = 1;
     }
-    this.kneelAt.set(p.x + dx * gap, this.motherKneel.y, p.z + dz * gap);
+    const at = Math.min(gap, Math.max(KNEEL_MIN, d));
+    this.kneelAt.set(p.x + dx * at, this.motherKneel.y, p.z + dz * at);
     const toYaw = Math.atan2(p.x - this.kneelAt.x, p.z - this.kneelAt.z);
     this.motherStep = { t: 0, from: m.position.clone(), fromYaw: m.rotation.y, toYaw };
     this.mother.takes.play('A_Mother_KneelOffer', KNEEL_IN);
@@ -821,8 +849,22 @@ export default class P1Scene extends FlatScene {
     void this.wait(ASIDE_AT).then((ok) => {
       if (!ok || this.phase !== 'opening') return;
       const m = this.mother.obj;
-      this.motherAside = { t: 0, from: m.position.clone(), fromYaw: m.rotation.y };
+      this.motherMove = { t: 0, dur: ASIDE_DUR, from: m.position.clone(), to: this.motherAsideAt, fromYaw: m.rotation.y, toYaw: this.motherAsideYaw, late: true, then: null };
     });
+  }
+
+  /** The stairwell: her mother crosses to the arch and drags the curtain aside (ARCH_*). */
+  private motherToArch(): void {
+    const m = this.mother.obj;
+    this.motherStep = null;
+    this.motherMove = {
+      t: 0, dur: ARCH_WALK, from: m.position.clone(), to: this.motherArchAt, fromYaw: m.rotation.y, toYaw: this.motherArchYaw, late: false,
+      then: () => {
+        if (this.phase !== 'opening' && this.phase !== 'walk') return;
+        this.drawArch(this.arch, 1, ARCH_DRAW);
+        this.ctx.audio.play('sfx.brush.fabric', { volume: ARCH_SWEEP, position: _v.set(this.arch.pivot.position.x + 0.3, 1.2, this.arch.pivot.position.z) });
+      },
+    };
   }
 
   /** Every screen in the flat stutters at once for `dur` s (sound: sfx.p1.flicker at `volume`). */
@@ -1085,34 +1127,6 @@ export default class P1Scene extends FlatScene {
     pp.z = this.nudgeBase.z + this.nudge.z;
   }
 
-  /**
-   * The opening's soft leash: she walks freely (at OPENING_PACE), but past LEASH_R from mark
-   * `opening_leash` a spring eases her back (LEASH_PULL), so she leans against her own fear,
-   * never into a wall; leaning on it rustles her pyjamas (at most every NUDGE_GAP s). Where
-   * she stands is where her mother comes to kneel and her father turns to (nudgeBase follows).
-   */
-  private updateLeash(dt: number, ctx: GameContext): void {
-    const pp = ctx.player.position;
-    const dx = pp.x - this.leashAt.x;
-    const dz = pp.z - this.leashAt.z;
-    const d = Math.hypot(dx, dz);
-    this.nudgeGap += dt;
-    if (d > LEASH_R) {
-      const over = d - LEASH_R;
-      const k = (LEASH_R + over * Math.exp(-LEASH_PULL * dt)) / d;
-      pp.x = this.leashAt.x + dx * k;
-      pp.z = this.leashAt.z + dz * k;
-      if (over > 0.05 && this.nudgeGap >= NUDGE_GAP && ctx.input.canMove) {
-        const v = ctx.player.velocity;
-        if (v.x * dx + v.z * dz > 0) {
-          this.nudgeGap = 0;
-          ctx.audio.play('sfx.brush.fabric', { volume: 0.45, position: pp });
-        }
-      }
-    }
-    this.nudgeBase.copy(pp);
-  }
-
   /** Leah's feet (x, z) within CLOSET_FORGIVE of the p1_closet trigger's box. */
   private nearCloset(x: number, z: number): boolean {
     const b = this.closetBox;
@@ -1140,7 +1154,7 @@ export default class P1Scene extends FlatScene {
 
     if (this.phase === 'opening') {
       if (this.skipper.update(dt)) void this.skipOpening();
-      if (this.leashed) this.updateLeash(dt, ctx);
+      if (this.free) this.nudgeBase.copy(p.position);
       else this.updateNudge(dt, ctx);
     }
     // the battery: drains only while she moves (the walk), never in a cutscene; within reach
@@ -1171,21 +1185,25 @@ export default class P1Scene extends FlatScene {
       this.mother.obj.rotation.y = ms.fromYaw + dy * e;
       if (u >= 1) this.motherStep = null;
     }
-    if (this.motherAside) {
-      const ma = this.motherAside;
+    if (this.motherMove) {
+      const ma = this.motherMove;
       ma.t += dt;
-      const u = Math.min(1, ma.t / ASIDE_DUR);
+      const u = Math.min(1, ma.t / ma.dur);
       const e = u * u * (3 - 2 * u);
-      this.mother.obj.position.lerpVectors(ma.from, this.motherAsideAt, e);
-      // she backs away still facing her daughter, and only then turns to her husband
-      const w = Math.max(0, (u - 0.45) / 0.55);
-      let dy = this.motherAsideYaw - ma.fromYaw;
+      this.mother.obj.position.lerpVectors(ma.from, ma.to, e);
+      // stepping aside she backs away still facing her daughter, and only then turns (late)
+      const w = ma.late ? Math.max(0, (u - 0.45) / 0.55) : Math.min(1, u * 1.6);
+      let dy = ma.toYaw - ma.fromYaw;
       dy = Math.atan2(Math.sin(dy), Math.cos(dy));
       this.mother.obj.rotation.y = ma.fromYaw + dy * w * w * (3 - 2 * w);
-      if (u >= 1) this.motherAside = null;
+      if (u >= 1) {
+        const then = ma.then;
+        this.motherMove = null;
+        then?.();
+      }
     }
     if (this.tvInHands) this.placeInHands();
-    this.placeMotherBody();
+    this.placeBodies();
     // the mother stays behind, out of sight, once Leah heads for her room
     if (this.phase === 'walk' && this.mother.obj.visible && p.position.z < -1.4 && !this.inView(this.mother.obj, 1.05)) this.mother.obj.visible = false;
 
@@ -1205,7 +1223,7 @@ export default class P1Scene extends FlatScene {
       if (u >= 1) {
         this.handover = null;
         this.tvToView();
-        // the set is hers: the move comes back, on the leash
+        // the set is hers: the move comes back
         if (this.phase === 'opening') this.holdHer(false);
       }
     }

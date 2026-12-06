@@ -771,15 +771,15 @@ async function controlsMenu(page) {
 const budget = (page) => page.evaluate(() => ({ calls: window.__game.renderer.info.drawCalls, tris: window.__game.renderer.info.triangles }));
 
 async function prologueP1(browser) {
-  // P.1: the opening plays with Leah free on a soft leash, then the walk with the set (from its checkpoint),
+  // P.1: the opening plays with Leah free in the living room, then the walk with the set (from its checkpoint),
   // the closet cutscene (skipped), the hold-still beat with the look limit, on to P.2 by itself.
   const page = await newPage(browser, 'p1');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
   const up = await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.state === 'playing' && !window.__game.scenes.isLoading);
   await until(page, () => window.__game.dialogue.currentOn('main') !== null);
-  const opening = await page.evaluate(() => ({ line: window.__game.dialogue.currentOn('main') !== null, can: window.__game.input.canMove, leashed: window.__game.scenes.current.leashed }));
+  const opening = await page.evaluate(() => ({ line: window.__game.dialogue.currentOn('main') !== null, can: window.__game.input.canMove, free: window.__game.scenes.current.free }));
   const b0 = await budget(page);
-  check('P.1 loads and opens on the family dialogue, Leah free to move on the soft leash', up && opening.line && opening.can && opening.leashed, JSON.stringify(opening));
+  check('P.1 loads and opens on the family dialogue, Leah free to move in the living room', up && opening.line && opening.can && opening.free, JSON.stringify(opening));
   await shot(page, 'p1-opening.png');
   // the checkpoint after "Closet. Now.": the walk with the set
   await page.evaluate(() => {
@@ -3235,7 +3235,7 @@ async function prologueRound4(browser) {
   check('no console errors (prologue round 4, hold)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
-  // the opening, first run: no skip offered; the move hint (on the leash: FEEL r5 #3); while her
+  // the opening, first run: no skip offered; the move hint (free in the room: FEEL r5 #3); while her
   // mother kneels to her a push on W is answered and the move stays locked
   page = await newPage(browser, 'prologue-r4-open');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
@@ -3295,43 +3295,62 @@ async function prologueRound4(browser) {
 }
 
 /**
- * Prologue round 5 (PRO p3f5): P.1's opening on a soft leash (she moves about the living room,
- * never into the hall; held while her mother kneels to her, wherever she stands); the battery
+ * Prologue round 5 (PRO p3f5): P.1's opening frees her in a living room closed by visible things
+ * (the blackout curtain nailed over the hall arch, the barricade, the furniture, her parents'
+ * soft bodies; no spring, no invisible wall); held while her mother kneels to her, wherever she
+ * stands; at the stairwell her mother drags the curtain aside and the hall is open; the battery
  * that a careful walk never runs low and a straight run reaches faltering; the closet forgives a
  * set near empty; a set that dies on the walk never starts the closet cutscene, even carried into
  * its box, and the restart gives a fresh one.
  */
 async function prologueRound5(browser) {
-  let page = await newPage(browser, 'prologue-r5-leash');
+  let page = await newPage(browser, 'prologue-r5-room');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
-  await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.leashed === true, null, WAIT);
-  const fromAnchor = () => page.evaluate(() => {
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.free === true, null, WAIT);
+  const where = () => page.evaluate(() => {
     const g = window.__game;
     const s = g.scenes.current;
     const p = g.player.position;
-    return { d: +Math.hypot(p.x - s.leashAt.x, p.z - s.leashAt.z).toFixed(2), x: +p.x.toFixed(2), z: +p.z.toFixed(2), can: g.input.canMove, body: !!s.motherBody && s.motherBody.max.y > 1 };
+    return { x: +p.x.toFixed(2), z: +p.z.toFixed(2), can: g.input.canMove, arch: +s.arch.drawn.toFixed(2), archSeen: s.arch.model.visible, bodies: !!s.motherBody && s.motherBody.max.y > 1 && !!s.fatherBody && s.fatherBody.max.y > 1 };
   });
-  const p0 = await fromAnchor();
-  await page.keyboard.down('KeyD');
-  await page.waitForTimeout(3500);
-  await page.keyboard.up('KeyD');
-  const side = await fromAnchor();
+  const p0 = await where();
+  // backing into the arch behind her: the nailed curtain stops her (a soft collider on a visible cloth)
   await page.keyboard.down('KeyS');
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(3000);
   await page.keyboard.up('KeyS');
-  const hall = await fromAnchor();
-  await shot(page, 'p1-r5-leash.png');
-  check('P.1 opening: free to move on the soft leash (she walks, never more than ~0.15 m past its radius; her mother is a soft body)',
-    p0.can && side.can && Math.hypot(side.x - p0.x, side.z - p0.z) > 0.3 && side.d < 0.8 + 0.15 && p0.body, JSON.stringify({ p0, side }));
-  check('P.1 opening: the leash keeps her out of the hall (backing into the arch she stops at its mouth)', hall.z > -0.95 && hall.d < 0.95, JSON.stringify(hall));
+  const arch = await where();
+  await page.evaluate(() => { const g = window.__game; g.player.teleport([g.player.position.x, 0, g.player.position.z], 0); });
+  await frames(page, 10);
+  await shot(page, 'p1-r5-arch.png');
+  check('P.1 opening: free to move; backing into the hall arch, the curtain nailed across it stops her (no spring, a visible cloth)',
+    p0.can && arch.can && arch.z > -0.75 && arch.z < p0.z && arch.arch === 0 && arch.archSeen && p0.bodies, JSON.stringify({ p0, arch }));
+  await page.keyboard.down('KeyD');
+  await page.waitForTimeout(3000);
+  await page.keyboard.up('KeyD');
+  const side = await where();
+  check('P.1 opening: she walks about the living room at a child\'s pace', Math.hypot(side.x - arch.x, side.z - arch.z) > 0.3, JSON.stringify(side));
   const kneel = await until(page, () => { const s = window.__game.scenes.current; return s.motherStep === null && s.kneelAt.lengthSq() > 0 && s.handover === null && s.tv.parent === s.slot; }, null, WAIT * 2);
   const k = await page.evaluate(() => {
     const g = window.__game;
     const s = g.scenes.current;
-    return { gap: +Math.hypot(g.player.position.x - s.kneelAt.x, g.player.position.z - s.kneelAt.z).toFixed(2), can: g.input.canMove, leashed: s.leashed };
+    return { gap: +Math.hypot(g.player.position.x - s.kneelAt.x, g.player.position.z - s.kneelAt.z).toFixed(2), can: g.input.canMove, free: s.free };
   });
-  check('P.1 opening: her mother kneels to her where she stands (the authored ~1.1 m gap), and once the set is in her arms the move is hers again', kneel && Math.abs(k.gap - 1.11) < 0.08 && k.can && k.leashed, JSON.stringify(k));
-  check('no console errors (prologue round 5, leash)', page.errors.length === 0, page.errors.join('\n'));
+  check('P.1 opening: her mother kneels to her where she stands (0.75..1.12 m), and once the set is in her arms the move is hers again', kneel && k.gap >= 0.74 && k.gap <= 1.12 && k.can && k.free, JSON.stringify(k));
+  const open = await until(page, () => { const s = window.__game.scenes.current; return s.phase === 'walk'; }, null, WAIT * 2);
+  const w = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    const m = s.mother.obj.position;
+    return { arch: +s.arch.drawn.toFixed(2), mother: +Math.hypot(m.x - s.motherArchAt.x, m.z - s.motherArchAt.z).toFixed(2), collider: +(s.arch.collider.max.x - s.arch.collider.min.x).toFixed(2) };
+  });
+  await page.evaluate(() => { const g = window.__game; g.player.teleport([0.12, 0, -0.55], 0); });
+  await frames(page, 3);
+  await page.keyboard.down('KeyW');
+  const through = await until(page, () => window.__game.player.position.z < -1.6, null, WAIT);
+  await page.keyboard.up('KeyW');
+  await shot(page, 'p1-r5-arch-open.png');
+  check('P.1: at the stairwell her mother drags the curtain aside (at the arch by "Closet. Now."), and the hall is open', open && w.arch === 1 && w.mother < 0.05 && w.collider < 0.25 && through, JSON.stringify({ w, through }));
+  check('no console errors (prologue round 5, room)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
   // the walk and the run to the closet from the checkpoint, straight down the hall
@@ -5225,7 +5244,7 @@ async function feelUiRound3(browser) {
     move && /W A S D MOVE/.test(kb) && /MOUSE LOOK/.test(kb) && !/RUN/.test(kb) && /L STICK MOVE/.test(pad) && !/RUN/.test(pad) && place.bottom < 0.45 && place.flag === true && place.again === false,
     JSON.stringify({ kb, pad, place }),
   );
-  // the move hint comes with the opening's leash; the battery drains on the walk after "Closet. Now."
+  // the move hint comes with the opening's free move; the battery drains on the walk after "Closet. Now."
   await until(page, () => window.__game.scenes.current.phase === 'walk', null, WAIT * 2);
   await page.evaluate(() => { const s = window.__game.scenes.current; s.battery.level = s.battery.def.low - 0.01; });
   const bat = await until(page, () => window.__game.hud.hintShown === 'battery');

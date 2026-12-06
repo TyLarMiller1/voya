@@ -747,6 +747,7 @@
     "model.flat.chest_tv": { "type": "model", "src": "models/sets/flat/SM_Flat_ChestTV.glb", "placeholder": { "shape": "box", "size": [0.36, 0.3, 0.3], "color": "#4a4234" } },
     "model.flat.rug": { "type": "model", "src": "models/sets/flat/SM_Flat_Rug.glb", "placeholder": { "shape": "box", "size": [0.01, 0.01, 0.01], "color": "#4a4234" } },
     "model.flat.curtains": { "type": "model", "src": "models/sets/flat/SM_Flat_Curtains.glb", "placeholder": { "shape": "box", "size": [0.01, 0.01, 0.01], "color": "#4a4234" } },
+    "model.flat.arch_blanket": { "type": "model", "src": "models/sets/flat/SM_Flat_ArchBlanket.glb", "placeholder": { "shape": "box", "size": [1.12, 2.13, 0.04], "color": "#5a3a24" } },
     "model.flat.coat_hooks": { "type": "model", "src": "models/sets/flat/SM_Flat_CoatHooks.glb", "placeholder": { "shape": "box", "size": [0.01, 0.01, 0.01], "color": "#4a4234" } },
     "model.flat.drawings": { "type": "model", "src": "models/sets/flat/SM_Flat_Drawings.glb", "placeholder": { "shape": "box", "size": [0.01, 0.01, 0.01], "color": "#4a4234" } },
     "model.flat.kid_bed": { "type": "model", "src": "models/sets/flat/SM_Flat_KidBed.glb", "placeholder": { "shape": "box", "size": [0.85, 0.6, 1.7], "color": "#4a4234" } },

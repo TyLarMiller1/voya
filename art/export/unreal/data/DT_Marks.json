@@ -300,12 +300,12 @@
     }
   },
   {
-    "Name": "p1__opening_leash",
+    "Name": "p1__arch_blanket",
     "Scene": "p1",
-    "Mark": "opening_leash",
+    "Mark": "arch_blanket",
     "Location": {
-      "X": -10,
-      "Y": -15,
+      "X": 95,
+      "Y": 0,
       "Z": 0
     },
     "Yaw": 180,
@@ -317,6 +317,31 @@
       "Z": 0
     },
     "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "p1__mother_arch",
+    "Scene": "p1",
+    "Mark": "mother_arch",
+    "Location": {
+      "X": 42,
+      "Y": -62,
+      "Z": 0
+    },
+    "Yaw": 38.3952,
+    "MeshYaw": -51.6048,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 95,
+      "Y": -20,
+      "Z": 0
+    },
+    "Model": "model.mother",
     "HasGaze": false,
     "GazeLocation": {
       "X": 0,
@@ -382,6 +407,31 @@
       "X": 722,
       "Y": -30,
       "Z": 100
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "p2__arch_blanket",
+    "Scene": "p2",
+    "Mark": "arch_blanket",
+    "Location": {
+      "X": 95,
+      "Y": 0,
+      "Z": 0
     },
     "Yaw": 180,
     "MeshYaw": 90,
