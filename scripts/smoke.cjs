@@ -7941,6 +7941,67 @@ async function uiRound7(browser) {
   await ep.close();
 }
 
+/**
+ * Captions belong to their scene: a sound caption still running out when the scene changes (1.1's
+ * "[The door creaks open]" over the leave cut) is taken down on scene exit, so it never sits over
+ * the next scene's first sound (1.1b's "[The street door shuts behind her]"). Checked at the
+ * next scene's scene:enter and again a second into it.
+ */
+async function captionsClearOnSceneChange(browser) {
+  const page = await newPage(browser, 'captions-scene-change');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && !window.__game.scenes.isLoading);
+  await frames(page, 10);
+  const st = await page.evaluate(async () => {
+    const g = window.__game;
+    const door = '[The door creaks open]';
+    g.audio.play('sfx.apt.door.open');
+    g.hud.showCaption(door, 30); // held long: without the clear it would still be up in 1.1b
+    const before = g.hud.captionsShown.some((c) => c.text === door);
+    let atEnter = null;
+    const off = g.events.on('scene:enter', () => { atEnter = g.hud.captionsShown.map((c) => c.text); });
+    g.scenes.goTo('1_1b');
+    let n = 0;
+    while ((g.scenes.current?.id !== '1_1b' || g.scenes.isLoading) && n < 3000) { await new Promise((r) => requestAnimationFrame(r)); n++; }
+    const t0 = performance.now();
+    let later = false;
+    while (performance.now() - t0 < 1000) {
+      await new Promise((r) => requestAnimationFrame(r));
+      if (g.hud.captionsShown.some((c) => c.text === door)) later = true;
+    }
+    off();
+    return { before, atEnter, later, scene: g.scenes.current?.id };
+  });
+  check('captions: a sound caption of the old scene ("[The door creaks open]" in 1.1) is down when 1.1b enters and stays down',
+    st.before && st.scene === '1_1b' && Array.isArray(st.atEnter) && !st.atEnter.includes('[The door creaks open]') && !st.later, JSON.stringify(st));
+  check('no console errors (captions across a scene change)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * The data validator stays out of play builds: without ?debug the page never fetches its chunk
+ * (CutsceneSystem takes AFTER_HANDOVER_EVENTS from schema.ts), and with ?debug the game loads it
+ * and the shipped data validates clean.
+ */
+async function validatorDebugOnly(browser) {
+  const page = await newPage(browser, 'validator-debug-only');
+  const fetched = [];
+  page.on('request', (r) => { if (/\/assets\/validate-[^/]*\.js/.test(r.url())) fetched.push(r.url()); });
+  await page.goto(`${BASE}?autostart=1&scene=test_room`);
+  await until(page, () => !!document.querySelector('#game canvas, canvas'));
+  await page.waitForTimeout(3000); // a window in which the chunk must not be fetched
+  check('production play (no ?debug) never fetches the data validator chunk', fetched.length === 0, fetched.join(', '));
+  const dbg = await newPage(browser, 'validator-debug');
+  await dbg.goto(`${BASE}?debug=1&autostart=1&scene=test_room`);
+  await inPlay(dbg);
+  const problems = await dbg.evaluate(() => window.__game.validate());
+  check('?debug loads the validator: the shipped data validates with no problems', Array.isArray(problems) && problems.length === 0, JSON.stringify(problems).slice(0, 400));
+  check('no console errors (validator, debug)', dbg.errors.length === 0, dbg.errors.join('\n'));
+  check('no console errors (validator, play build)', page.errors.length === 0, page.errors.join('\n'));
+  await dbg.close();
+  await page.close();
+}
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   // Run vite's own entry with node (no npx wrapper) in its own process group,
@@ -7966,7 +8027,7 @@ async function uiRound7(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -8045,6 +8106,8 @@ async function uiRound7(browser) {
       await heldPropsWarm(browser);
       await noCompileInCutscenes(browser);
       await nextScenePrefetch(browser);
+      await captionsClearOnSceneChange(browser);
+      await validatorDebugOnly(browser);
       await characterKits(browser);
       await characterFacesR5(browser);
       await characterR6(browser);
