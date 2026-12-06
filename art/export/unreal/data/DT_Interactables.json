@@ -251,7 +251,7 @@
     "Examine": "",
     "Sound": "",
     "Arms": "",
-    "Condition": "{\"not\":{\"flag\":\"1_4_june_hi\"}}",
+    "Condition": "{\"all\":[{\"not\":{\"flag\":\"1_4_june_hi\"}},{\"not\":{\"flag\":\"1_4_june_away\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_june_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_june_star\"}]"
   },
   {
@@ -268,7 +268,7 @@
     "Examine": "",
     "Sound": "",
     "Arms": "",
-    "Condition": "{\"all\":[{\"flag\":\"1_4_june_hi\"},{\"not\":{\"flag\":\"1_4_milo_hi\"}}]}",
+    "Condition": "{\"not\":{\"flag\":\"1_4_milo_hi\"}}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_milo_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_milo_straps\"}]"
   },
   {
@@ -302,8 +302,76 @@
     "Examine": "",
     "Sound": "",
     "Arms": "",
-    "Condition": "{\"all\":[{\"flag\":\"1_4_dana_hi\"},{\"not\":{\"flag\":\"1_4_peter_hi\"}}]}",
+    "Condition": "{\"all\":[{\"flag\":\"1_4_dana_hi\"},{\"flag\":\"1_4_june_hi\"},{\"not\":{\"flag\":\"1_4_peter_hi\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_peter_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_peter_free\"}]"
+  },
+  {
+    "Name": "1_4__1_4_june_ack",
+    "Scene": "1_4",
+    "Id": "1_4_june_ack",
+    "Location": {
+      "X": 30,
+      "Y": -215,
+      "Z": 85
+    },
+    "RadiusCm": 45,
+    "Prompt": "Talk",
+    "Examine": "",
+    "Sound": "ui.interact",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_4_june_hi\"},{\"not\":{\"flag\":\"1_4_june_away\"}}]}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.ack\",\"payload\":{\"who\":\"june\"}}]"
+  },
+  {
+    "Name": "1_4__1_4_milo_ack",
+    "Scene": "1_4",
+    "Id": "1_4_milo_ack",
+    "Location": {
+      "X": 170,
+      "Y": -145,
+      "Z": 100
+    },
+    "RadiusCm": 45,
+    "Prompt": "Talk",
+    "Examine": "",
+    "Sound": "ui.interact",
+    "Arms": "",
+    "Condition": "{\"flag\":\"1_4_milo_hi\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.ack\",\"payload\":{\"who\":\"milo\"}}]"
+  },
+  {
+    "Name": "1_4__1_4_dana_ack",
+    "Scene": "1_4",
+    "Id": "1_4_dana_ack",
+    "Location": {
+      "X": 214,
+      "Y": 347,
+      "Z": 135
+    },
+    "RadiusCm": 45,
+    "Prompt": "Talk",
+    "Examine": "",
+    "Sound": "ui.interact",
+    "Arms": "",
+    "Condition": "{\"any\":[{\"not\":{\"flag\":\"1_4_milo_hi\"}},{\"flag\":\"1_4_dana_hi\"}]}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.ack\",\"payload\":{\"who\":\"dana\"}}]"
+  },
+  {
+    "Name": "1_4__1_4_peter_ack",
+    "Scene": "1_4",
+    "Id": "1_4_peter_ack",
+    "Location": {
+      "X": -100,
+      "Y": 250,
+      "Z": 145
+    },
+    "RadiusCm": 45,
+    "Prompt": "Talk",
+    "Examine": "",
+    "Sound": "ui.interact",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"any\":[{\"not\":{\"flag\":\"1_4_dana_hi\"}},{\"not\":{\"flag\":\"1_4_june_hi\"}},{\"flag\":\"1_4_peter_hi\"}]},{\"not\":{\"flag\":\"1_4_squash_held\"}},{\"not\":{\"flag\":\"1_4_squash_set\"}}]}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.ack\",\"payload\":{\"who\":\"peter\"}}]"
   },
   {
     "Name": "1_4__1_4_star_a",
@@ -419,7 +487,7 @@
     "RadiusCm": 60,
     "Prompt": "Put the squash down",
     "Examine": "",
-    "Sound": "sfx.1_4.plates",
+    "Sound": "sfx.1_4.squash",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_squash_held\"},{\"not\":{\"flag\":\"1_4_squash_set\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_set\",\"value\":true},{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":false},{\"do\":\"emit\",\"event\":\"1_4.carry\"},{\"do\":\"objective\",\"id\":\"1_4_find_peter\"}]"

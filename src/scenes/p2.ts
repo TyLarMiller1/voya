@@ -7,6 +7,8 @@ import { FlatScene } from './flat/FlatScene';
 import { glowDef, glowQuads } from '../rendering/lighting';
 import { adopt } from './flat/bridge';
 import { Takes, findMesh } from './flat/cast';
+import { HoldToSkip } from './flat/holdSkip';
+import { hasSeen, markSeen } from './flat/seen';
 
 /**
  * P.2 "Morning" (script.md P.2): the same flat at dawn, a cinematic in third person
@@ -21,9 +23,12 @@ import { Takes, findMesh } from './flat/cast';
  * floor, its cord out of the wall: SM_Flat_ChestTV, SM_Flat_CRTDead). Black. The title.
  * The text on black. Then the next scene in order.
  *
- * Two cutscenes: p2_morning (skippable) ends on the cut to black; p2_title (not skippable:
- * the game's title and the eighteen-year jump are the bridge into Act 1, script.md P.2) plays
- * the cards from there, so a skip lands on the title, never past it.
+ * Two cutscenes: p2_morning (skippable) ends on the cut to black; p2_title (not skippable on a
+ * first playthrough: the game's title and the eighteen-year jump are the bridge into Act 1,
+ * script.md P.2) plays the cards from there, so a skip lands on the title, never past it.
+ * Once the cards have been seen to their end in this browser (flat/seen.ts `p2.title`), a
+ * replay (PLAY AGAIN, NEW GAME) may skip them too: the scene offers the same hold-Interact
+ * skip (flat/holdSkip.ts) and calls CutsceneSystem.skip() (ENG r4 #8, FEEL r4 #6).
  *
  * Shots (p2_morning): the bedroom wide on the closet door out of black (fade in from 0.9 s:
  * P.1's black and the load come before it, and her hiss carries over all of it); from inside
@@ -48,7 +53,7 @@ import { Takes, findMesh } from './flat/cast';
  * Faces: Okoye's key is the cold spill of Leah's set from the closet floor, under his chin
  * (OKOYE_KEY on the set's light while the camera is on him), with the grey window light from
  * the west; Leah's is the same set, from below, and the window.
- * Unreal: the Level Sequences p2_morning and p2_title (no skip); the emits are event-track calls.
+ * Unreal: the Level Sequences p2_morning and p2_title (skippable once seen: a profile flag); the emits are event-track calls.
  */
 const HISS = 0.03;
 /** Her hiss handed over from P.1 (flat/bridge.ts). */
@@ -95,6 +100,8 @@ export default class P2Scene extends FlatScene {
   private bridged: AudioHandle | null = null;
   /** The set's light on Okoye's singles (OKOYE_KEY), eased. */
   private key = 1;
+  /** The title cards' skip, offered on a replay (flat/seen.ts). */
+  private skipper!: HoldToSkip;
 
   constructor(ctx: GameContext) {
     super('p2', ctx, 'dawn');
@@ -171,6 +178,7 @@ export default class P2Scene extends FlatScene {
   enter(ctx: GameContext, spawnId?: string): void {
     this.bridged = adopt(HISS_BRIDGE, this.id);
     super.enter(ctx, spawnId);
+    this.skipper = new HoldToSkip(ctx);
     ctx.fade.cut(1);
     ctx.renderer.grade = Math.max(ctx.renderer.grade, 0.7);
     // "I kept it on": a child holding it together, her mouth held back (the full flap reads as a grin)
@@ -189,6 +197,7 @@ export default class P2Scene extends FlatScene {
     this.titleBirds?.stop(0.3);
     this.titleSiren?.stop(0.3);
     this.titleBirds = this.titleSiren = null;
+    this.skipper.stop();
     super.exit(ctx);
   }
 
@@ -197,8 +206,13 @@ export default class P2Scene extends FlatScene {
     // the morning (skippable: a skip lands on the black before the title)...
     if (!(await ctx.cutscenes.play('p2_morning')) || !this.alive) return;
     ctx.fade.cut(1);
-    // ...then the title and the text on black (never skipped)
-    if (!(await ctx.cutscenes.play('p2_title')) || !this.alive) return;
+    // ...then the title and the text on black (skipped only on a replay, once seen to the end)
+    const title = ctx.cutscenes.play('p2_title');
+    if (hasSeen('p2.title')) this.skipper.start();
+    const done = await title;
+    this.skipper.stop();
+    if (!done || !this.alive) return;
+    markSeen('p2.title');
     ctx.fade.cut(1);
     void this.advance({ fadeOut: 0 });
   }
@@ -236,6 +250,7 @@ export default class P2Scene extends FlatScene {
 
   update(dt: number, ctx: GameContext): void {
     this.updateSet(dt, ctx);
+    if (this.skipper.update(dt) && ctx.cutscenes.playing === 'p2_title') ctx.cutscenes.skip();
     // on Okoye's singles the set is his key from below (a motivated face light, eased in)
     const on = ctx.cutscenes.playing === 'p2_morning' && this.okoye.obj.visible && this.leah.obj.visible && this.shotOnOkoye(ctx);
     this.key += ((on ? OKOYE_KEY : 1) - this.key) * Math.min(1, dt * 4);

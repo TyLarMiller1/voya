@@ -1344,6 +1344,113 @@ async function sceneFlow(browser) {
   await page.close();
 }
 
+/**
+ * QUIT TO TITLE's confirm step (FEEL r4 #11), keyboard and pad: QUIT TO TITLE opens the question
+ * on the pause card with RETURN focused (a stray Enter never quits); Esc and RETURN go back to the
+ * pause card on QUIT TO TITLE; on a pad B goes back, Start resumes play, d-pad down + A quits.
+ */
+async function quitConfirm(browser) {
+  const page = await newPage(browser, 'quit-confirm');
+  await stubPointerLock(page);
+  await page.addInitScript(() => {
+    const mk = () => ({ pressed: false, value: 0, touched: false });
+    const pad = { id: 'smoke pad (STANDARD GAMEPAD)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, mk) };
+    window.__pad = pad;
+    navigator.getGamepads = () => [pad, null, null, null];
+  });
+  const tap = async (i) => {
+    await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: true, value: 1, touched: true }), i);
+    await frames(page, 3);
+    await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: false, value: 0, touched: false }), i);
+    await frames(page, 3);
+  };
+  const st = () =>
+    page.evaluate(() => {
+      const g = window.__game;
+      return {
+        state: g.state,
+        screen: g.menus.screen,
+        confirming: g.menus.confirming,
+        focus: document.activeElement?.dataset?.action ?? null,
+        big: document.querySelector('#menu .screen.pause .big')?.textContent ?? null,
+        ask: document.querySelector('#menu .screen.pause .confirm .ask')?.textContent ?? null,
+        hint: document.querySelector('#menu .center .hint')?.textContent ?? null,
+        ui: g.data.ui.pause,
+      };
+    });
+  await page.goto(`${BASE}?debug=1`);
+  await onTitle(page);
+  await page.keyboard.press('Enter');
+  await inPlay(page);
+  await frames(page, 20);
+  await page.keyboard.press('Escape');
+  await until(page, () => window.__game.menus.screen === 'pause');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await until(page, () => window.__game.menus.confirming === true);
+  const c1 = await st();
+  check(
+    'QUIT TO TITLE asks first: the confirm step on the pause card (its question and cost line from ui.json, RETURN focused), the game still paused',
+    c1.state === 'paused' && c1.screen === 'pause' && c1.confirming && c1.focus === 'return' && c1.big === c1.ui.confirmTitle && c1.ask === c1.ui.confirmBody && c1.hint === c1.ui.confirmHint,
+    JSON.stringify({ ...c1, ui: undefined }),
+  );
+  await frames(page, 10);
+  await shot(page, 'quit-confirm.png', { still: true });
+  await page.keyboard.press('Escape');
+  await until(page, () => window.__game.menus.confirming === false);
+  const c2 = await st();
+  await page.keyboard.press('Enter'); // QUIT TO TITLE again
+  await until(page, () => window.__game.menus.confirming === true);
+  await page.keyboard.press('Enter'); // RETURN (the default)
+  await until(page, () => window.__game.menus.confirming === false);
+  const c3 = await st();
+  check(
+    'the confirm step: Esc and RETURN go back to the pause card on QUIT TO TITLE (nothing quits, still paused)',
+    c2.screen === 'pause' && !c2.confirming && c2.focus === 'quit' && c2.state === 'paused' && c3.screen === 'pause' && !c3.confirming && c3.focus === 'quit' && c3.state === 'paused',
+    JSON.stringify({ c2: { ...c2, ui: undefined }, c3: { ...c3, ui: undefined } }),
+  );
+  // the pad: A on QUIT TO TITLE asks, the hint speaks pad, B goes back
+  await tap(0);
+  await until(page, () => window.__game.menus.confirming === true);
+  const p1 = await st();
+  await tap(1);
+  await until(page, () => window.__game.menus.confirming === false);
+  const p2 = await st();
+  // Start on the question resumes play, as on the pause card
+  await tap(0);
+  await until(page, () => window.__game.menus.confirming === true);
+  await tap(9);
+  await until(page, () => window.__game.state === 'playing');
+  const p3 = await st();
+  check(
+    'gamepad: A on QUIT TO TITLE asks (pad hint), B goes back to the pause card, Start on the question resumes play',
+    p1.confirming && p1.focus === 'return' && p1.hint === p1.ui.confirmPadHint && !p2.confirming && p2.screen === 'pause' && p2.focus === 'quit' && p3.state === 'playing' && p3.screen === null,
+    JSON.stringify({ p1: { ...p1, ui: undefined }, p2: { ...p2, ui: undefined }, p3: { ...p3, ui: undefined } }),
+  );
+  // and QUIT quits: Start, d-pad down twice to QUIT TO TITLE, A, d-pad down to QUIT, A
+  await frames(page, 10);
+  await tap(9);
+  await until(page, () => window.__game.menus.screen === 'pause');
+  await frames(page, 10);
+  // d-pad down until QUIT TO TITLE / QUIT has the focus: a headless frame can outlast HoldRepeat's
+  // 0.4 s, so a tap may move twice; each tap is checked rather than counted
+  const padTo = async (want) => {
+    for (let k = 0; k < 6 && (await st()).focus !== want; k++) await tap(13);
+    return (await st()).focus;
+  };
+  await padTo('quit');
+  await tap(0);
+  await until(page, () => window.__game.menus.confirming === true);
+  await padTo('quit');
+  const p4 = await st();
+  await tap(0);
+  const title = await until(page, () => window.__game.state === 'menu' && window.__game.menus.screen === 'start' && !window.__game.scenes.isLoading);
+  check('gamepad: d-pad down to QUIT and A goes to the title card', p4.focus === 'quit' && title, JSON.stringify({ focus: p4.focus, title }));
+  check('no console errors (quit confirm)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 /** QUIT TO TITLE from the pause card: back to the title, then into play again. */
 async function quitToTitle(browser) {
   const page = await newPage(browser, 'quit');
@@ -1359,6 +1466,10 @@ async function quitToTitle(browser) {
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   const focus = await page.evaluate(() => document.activeElement?.dataset?.action);
+  await page.keyboard.press('Enter');
+  // the confirm step (quitConfirm tests it fully): RETURN is the default, QUIT under it
+  await until(page, () => window.__game.menus.confirming === true);
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__game.menus.screen === 'start' && !window.__game.scenes.isLoading, null, { timeout: WAIT }).catch(() => {});
   const t = await page.evaluate(() => {
@@ -1984,6 +2095,108 @@ async function peterHomeStaging(browser) {
   }
   check("1_4 back step: Peter's head stays up across 240 frames (look bones reset before the mixer) and the camera fill is lit", heads.every((h) => h.head > 0.6) && heads.some((h) => h.fill > 0), JSON.stringify(heads));
   check('no console errors (1_4 staging)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.4 round 4 (ART r4 #3 #6 #12, FEEL r4 #3 #7 #9): Peter's glint and halo hide with his
+ * screen (and show again with the suit on the back step); everyone has a Talk prompt from the
+ * first frame (Peter, out of turn, answers without words: a look and a nod, no line); Milo can be
+ * greeted before June; a speaker plays a talking take and the emphasis on a line; June's giggle
+ * is captioned once per cooldown; the squash goes down with its own sound; on the back step
+ * Leah's screen runs low and dull beside Peter's, with the captions in the low band.
+ */
+async function peterHomeRound4(browser) {
+  const page = await newPage(browser, 'peter-home-r4');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const glow = () => page.evaluate(() => {
+    const p = window.__game.scenes.current.people.get('peter').obj;
+    const o = {};
+    p.traverse((x) => {
+      if (['glint', 'halo', 'screen_front'].includes(x.name)) o[x.name] = x.visible;
+    });
+    return o;
+  });
+  const home = await glow();
+  check("1_4: Peter's suit is off at home and its glint and halo go with the screen", home.screen_front === false && home.glint === false && home.halo === false, JSON.stringify(home));
+  // Peter, right by the door, has a prompt from the first frame; E: a nod and a look, no line
+  await aim(page, [2.62, 0, 2.5], [2.5, 1.45, 1.0]);
+  const peterFocus = await until(page, () => window.__game.interaction.target?.id === '1_4_peter_ack');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  await frames(page, 10);
+  const ack = await page.evaluate(() => {
+    const g = window.__game;
+    const p = g.scenes.current.people.get('peter');
+    return { acked: p.ackAt > 0, point: p.ackHasPoint, main: g.dialogue.currentOn('main'), phone: g.dialogue.currentOn('phone') };
+  });
+  check('1_4: Peter has a Talk prompt at the door before his turn; E gets a wordless hello pointing Leah on (no line)', peterFocus && ack.acked && ack.point && !ack.main, JSON.stringify(ack));
+  // Milo before June: his own Talk, his line
+  await aim(page, [-0.75, 0, -1.0], [-1.45, 1.0, -1.7]);
+  const miloFocus = await until(page, () => window.__game.interaction.target?.id === '1_4_milo');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  const miloLine = await until(page, () => window.__game.dialogue.currentOn('main') === '1_4_milo_straps');
+  await until(page, () => window.__game.scenes.current.people.get('milo').talkEnv > 0.5);
+  const acting = await page.evaluate(() => {
+    const p = window.__game.scenes.current.people.get('milo');
+    return { take: p.takes.currentName, env: +p.talkEnv.toFixed(2) };
+  });
+  check('1_4: Milo can be greeted before June, and talks with his talking take and the emphasis', miloFocus && miloLine && /^A_Milo_Talk2?$/.test(acting.take) && acting.env > 0.5, JSON.stringify(acting));
+  const obj = await until(page, () => !window.__game.dialogue.currentOn('main') && window.__game.objectives.current === '1_4_say_hi_june');
+  check('1_4: after Milo the objective asks for June', obj, await page.evaluate(() => window.__game.objectives.current));
+  // June's giggle: captioned once per cooldown however often she giggles
+  const giggles = await page.evaluate(() => {
+    const g = window.__game;
+    let n = 0;
+    const show = g.hud.showCaption.bind(g.hud);
+    g.hud.showCaption = (t, s, o) => {
+      if (t === '[June giggles]') n++;
+      return show(t, s, o);
+    };
+    for (let i = 0; i < 4; i++) g.scenes.current.giggle();
+    g.hud.showCaption = show;
+    return n;
+  });
+  check('1_4: "[June giggles]" is captioned once for four giggles in a row (cooldown)', giggles === 1, String(giggles));
+  // the squash: its own sound and caption, not the plates'
+  const squash = await page.evaluate(() => {
+    const g = window.__game;
+    const it = g.data.scenes.scenes['1_4'].interactables.find((i) => i.id === '1_4_table_squash');
+    return { sound: it.sound, caption: g.data.subtitles.captions[it.sound]?.text ?? null, decoded: !!g.assets.getAudio(it.sound) };
+  });
+  check('1_4: the squash goes down with its own sound and caption', squash.sound === 'sfx.1_4.squash' && squash.caption && !/plate/i.test(squash.caption), JSON.stringify(squash));
+  // the back step: Peter's suit on (glint back), Leah's screen low and dull, captions low
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.dialogue.stop();
+    for (const k of ['1_4_june_hi', '1_4_milo_hi', '1_4_dana_hi', '1_4_peter_hi', '1_4_plates_set', '1_4_squash_set']) g.flags.set(k, true);
+    g.flags.set('1_4_game', 5);
+    g.events.emit('custom', { event: '1_4.back_step' });
+  });
+  await until(page, () => window.__game.cutscenes.playing === '1_4_back_step');
+  await frames(page, 10);
+  const step = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    const gains = (root) => {
+      const out = [];
+      root.traverse((o) => {
+        if (o.isMesh && o.name.startsWith('screen_')) out.push(+(o.material.userData.staticGain ?? 1).toFixed(2));
+      });
+      return out;
+    };
+    return { leah: gains(sc.leahBody.obj), peter: gains(sc.people.get('peter').obj), low: g.hud.captionLow };
+  });
+  const stepGlow = await glow();
+  check("1_4 back step: Leah's screens run low (<= 0.15) beside Peter's (>= 0.8), his glint back with his suit, captions in the low band",
+    step.leah.length === 2 && step.leah.every((v) => v <= 0.15) && step.peter.some((v) => v >= 0.8) && stepGlow.glint === true && step.low === true, JSON.stringify({ step, stepGlow }));
+  check('no console errors (1_4 round 4)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -2751,6 +2964,145 @@ async function prologueRound2(browser) {
 }
 
 /**
+ * Prologue round 4 (PRO p3f4): P.1's crack reads (her eye at the crack, the set out of the
+ * frame, dark leaves either side of one bright strip of hall, the backlight on while the thing
+ * crosses); a skipped closet cutscene lands the played end state (door near shut, the mother
+ * gone); the battery lamp's green is quiet; the opening answers a push on the move keys, shows
+ * the look hint, offers no skip on a first run and a hold-to-skip once seen; the crouch hint in
+ * her room; P.2's title cards skip once seen.
+ */
+async function prologueRound4(browser) {
+  let page = await newPage(browser, 'prologue-r4-hold');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await frames(page, 4);
+  const lamp = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    const hex = s.tvLed.emissive.getHex(); // sRGB
+    const r = (hex >> 16) & 255, gg = (hex >> 8) & 255, b = hex & 255;
+    return { halo: +s.tvLedHalo.opacity.toFixed(3), hex: hex.toString(16), sat: +((gg - Math.min(r, b)) / gg).toFixed(2), green: gg > r && gg > b, g: gg };
+  });
+  // round 3's lamp was #6cff5a at halo 0.55 (saturation 0.65, full green): the loudest colour in the prologue
+  check('P.1 battery lamp: green but quiet (halo <= 0.3, sRGB green <= 0xd0, saturation < 0.62)', lamp.green && lamp.halo <= 0.3 && lamp.g <= 0xd0 && lamp.sat < 0.62, JSON.stringify(lamp));
+  // her room: the crouch hint, once the move hint has gone
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.hud.hideHint();
+    g.player.teleport([0, 0, -5.4], Math.PI);
+  });
+  const crouch = await until(page, () => window.__game.hud.hintShown === 'crouch', null, WAIT);
+  check('P.1: crouch / hide is taught in her room (hud hint "crouch")', crouch);
+  // the closet cutscene, skipped: the played end state (door near shut, the mother gone from the doorway)
+  await page.evaluate(() => window.__game.player.teleport([0, 0, -7.85], 0));
+  await until(page, () => window.__game.cutscenes.playing === 'p1_closet');
+  await frames(page, 8);
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await until(page, () => window.__game.state === 'playing' && window.__game.flags.get('p1_in_closet') === true);
+  const shut = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    return { deg: +s.doors.closetL.deg.toFixed(2), mother: s.mother.obj.visible, leave: s.motherLeave };
+  });
+  check('P.1 closet skip: the door near shut (< 10 deg) and the mother gone, as the played cutscene leaves them', shut.deg < 10 && !shut.mother, JSON.stringify(shut));
+  // the hold: wait for the crack (door eased back) and the thing crossing behind him
+  await until(page, () => window.__game.scenes.current.figure.visible && window.__game.fade.level < 0.05, null, WAIT);
+  await until(page, () => window.__game.scenes.current.figureWalk && window.__game.scenes.current.figureWalk.t > 2.5, null, WAIT);
+  const crack = await page.evaluate(async () => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const R = g.renderer;
+    const buf = new Uint8Array(320 * 240 * 4);
+    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    // per column: the mean luma of the middle rows (y 60..180)
+    const col = [];
+    for (let x = 0; x < 320; x++) {
+      let sum = 0;
+      for (let y = 60; y < 180; y++) {
+        const i = (y * 320 + x) * 4;
+        sum += 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
+      }
+      col.push(sum / 120);
+    }
+    const mean = (a, b) => col.slice(a, b).reduce((p, v) => p + v, 0) / (b - a);
+    const leaves = (mean(10, 90) + mean(230, 310)) / 2;
+    let wide = 0;
+    for (let x = 0; x < 320; x++) if (col[x] > leaves * 1.8 + 3) wide++;
+    const p = g.player.position;
+    return {
+      leaves: +leaves.toFixed(1), strip: +mean(140, 180).toFixed(1), wide, z: +p.z.toFixed(2),
+      arms: g.player.arms.visible, view: s.view.visible, backlit: s.backlit, deg: +s.doors.closetL.deg.toFixed(1),
+    };
+  });
+  await shot(page, 'p1-crack-r4.png');
+  check('P.1 hold: her eye at the crack, the set and her arms out of the frame, the backlight on', crack.z > -7.8 && !crack.arms && !crack.view && crack.backlit, JSON.stringify(crack));
+  check('P.1 hold: the crack reads (dark leaves, one bright strip at least 40 px of 320 wide)', crack.leaves < 16 && crack.strip > crack.leaves * 1.8 && crack.wide >= 40, JSON.stringify(crack));
+  check('no console errors (prologue round 4, hold)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // the opening, first run: no skip offered; the look hint; a push on W is answered and the move stays locked
+  page = await newPage(browser, 'prologue-r4-open');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.phase === 'opening' && !window.__game.scenes.isLoading);
+  await until(page, () => window.__game.fade.level < 0.3, null, WAIT);
+  const first = await page.evaluate(() => ({ offer: window.__game.scenes.current.skipper.offering, chip: window.__game.hud.skipHint }));
+  const look = await until(page, () => window.__game.hud.hintShown === 'look', null, WAIT);
+  await page.evaluate(() => {
+    const g = window.__game;
+    window.__rustle = 0;
+    const play = g.audio.play.bind(g.audio);
+    g.audio.play = (id, o) => {
+      if (id === 'sfx.brush.fabric') window.__rustle++;
+      return play(id, o);
+    };
+    window.__p0 = g.player.position.clone();
+  });
+  await page.keyboard.down('KeyW');
+  await frames(page, 30);
+  const pushed = await page.evaluate(() => +window.__game.player.position.distanceTo(window.__p0).toFixed(3));
+  await page.keyboard.up('KeyW');
+  await frames(page, 90);
+  const back = await page.evaluate(() => ({ d: +window.__game.player.position.distanceTo(window.__p0).toFixed(3), rustle: window.__rustle, can: window.__game.input.canMove }));
+  check('P.1 opening (first run): no skip offered, the look hint shows', !first.offer && first.chip === null && look, JSON.stringify(first));
+  check('P.1 opening: a push on W shifts her weight a little (no walk) with a rustle, then settles back', pushed > 0.008 && pushed < 0.03 && back.d < 0.006 && back.rustle >= 1 && !back.can, JSON.stringify({ pushed, back }));
+  check('no console errors (prologue round 4, opening)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // a replay: the opening and P.2's title cards are skippable once seen
+  page = await newPage(browser, 'prologue-r4-replay');
+  await page.addInitScript(() => localStorage.setItem('distortedLight.seen.v1', JSON.stringify(['p1.opening', 'p2.title'])));
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.phase === 'opening' && !window.__game.scenes.isLoading);
+  const chip = await until(page, () => window.__game.hud.skipHint !== null, null, WAIT);
+  await page.keyboard.down('KeyE');
+  const skipped = await until(page, () => window.__game.scenes.current.phase === 'walk', null, WAIT);
+  await page.keyboard.up('KeyE');
+  await until(page, () => window.__game.fade.level < 0.05, null, WAIT);
+  const walk = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    return { can: g.input.canMove, obj: g.objectives.current, flag: g.flags.get('p1_closet_now'), held: s.tv.parent === s.slot, chip: g.hud.skipHint, line: g.dialogue.currentOn('main') };
+  });
+  check('P.1 opening (seen): HOLD TO SKIP lands on the walk (move free, the set in her arms, objective, checkpoint flag)', chip && skipped && walk.can && walk.obj === 'p1_closet' && walk.flag === true && walk.held && walk.chip === null && walk.line === null, JSON.stringify(walk));
+  await page.evaluate(() => window.__game.scenes.goTo('p2', { fadeOut: 0, fadeIn: 0 }));
+  await until(page, () => window.__game.scenes.current?.id === 'p2' && window.__game.cutscenes.playing === 'p2_morning');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await until(page, () => window.__game.cutscenes.playing === 'p2_title', null, WAIT);
+  const titleChip = await until(page, () => window.__game.hud.skipHint !== null, null, WAIT);
+  await page.keyboard.down('KeyE');
+  const titleSkip = await until(page, () => window.__game.scenes.current?.id === '1_1', null, 12000);
+  await page.keyboard.up('KeyE');
+  check("P.2 (seen): the title cards' HOLD TO SKIP goes straight on to 1.1", titleChip && titleSkip, JSON.stringify({ titleChip, titleSkip }));
+  check('no console errors (prologue round 4, replay)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * Unreal readiness round 3 (UNREAL p3f3): scene audio, lights, glows, candles and staging read
  * from data; the 1.1 photo can't cut "Good morning, Leah"; the pointer-lock stub keeps frames
  * coming after a resume from the pause card.
@@ -2891,6 +3243,13 @@ async function okoyeShop(browser) {
   const locked = await until(page, () => window.__game.scenes.current?.tuning?.state.done === true, null, 2000);
   const text = await until(page, () => window.__game.hud.message === "lunch tin's empty, morale low, send help." && !!document.querySelector('.ph.message .ph-msg:not([hidden])'));
   const tText = await page.evaluate(() => window.__game.scenes.current.t);
+  // ART r4 #5: the text is on the phone in her hand (PhoneScreen's material on the rig's phone_screen, shown)
+  const onPhone = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    const m = window.__game.player.arms.part('phone_screen');
+    return { attached: !!m && !!s.phoneScreen && m.material === s.phoneScreen.material, visible: !!m?.visible };
+  });
+  check("1.2: Peter's text is drawn on the in-hand phone's screen (its own CanvasTexture material, visible)", onPhone.attached && onPhone.visible, JSON.stringify(onPhone));
   await shot(page, 'shop-1_2-text.png');
   const dusk = await until(page, () => window.__game.state === 'cutscene' && window.__game.cutscenes.playing === '1_2_dusk');
   const textToDusk = +((await page.evaluate(() => window.__game.scenes.current.t)) - tText).toFixed(2);
@@ -2970,7 +3329,7 @@ async function sceneFeelR3(browser) {
   });
   await shot(page, 'feel-r3-1_4-first-frame.png');
   check('1.4: the first frame in her eyes keeps Peter aside (right third) with June in view: he no longer blocks "Say hello to June"',
-    frame.peter > 0.4 && Math.abs(frame.june) < 0.8 && frame.objective === '1_4_say_hi_june', JSON.stringify(frame));
+    frame.peter > 0.4 && Math.abs(frame.june) < 0.8 && frame.objective === '1_4_say_hi_kids', JSON.stringify(frame));
   check('no console errors (scene feel r3, 1.4)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -3949,6 +4308,23 @@ async function titleKeyArt(browser) {
     JSON.stringify(art),
   );
   check('title key art within budget (< 150 draw calls, < 50k triangles)', art.calls > 0 && art.calls < 150 && art.tris < 50000, JSON.stringify(art));
+  // ART r4 #10: the lightbox and the figure sit whole in the right third, inside the frame, under
+  // the slogan's line and above the tagline (projected into the 4:3 view: 0..1 across, 0..1 down)
+  const frame = await page.evaluate(() => {
+    const g = window.__game;
+    const cam = g.activeCamera;
+    const sc = g.scenes.current;
+    const P = (x, y, z) => { const q = cam.position.clone().set(x, y, z).project(cam); return [+((q.x + 1) / 2).toFixed(3), +((1 - q.y) / 2).toFixed(3)]; };
+    const s = sc.signPos;
+    const f = sc.scene.getObjectByName('figure_title');
+    return { signL: P(s.x - 1.8, s.y, s.z), signR: P(s.x + 1.8, s.y, s.z), figHead: f ? P(f.position.x, 1.8, f.position.z) : null, figFeet: f ? P(f.position.x, 0.15, f.position.z) : null };
+  });
+  const inThird = (p) => !!p && p[0] > 0.6 && p[0] < 0.95;
+  check(
+    'title key art: the whole lightbox and the figure sit inside the frame in the right third, under the slogan and above the tagline',
+    inThird(frame.signL) && inThird(frame.signR) && frame.signL[1] > 0.5 && frame.signR[1] > 0.5 && inThird(frame.figHead) && frame.figFeet && frame.figFeet[1] < 0.9,
+    JSON.stringify(frame),
+  );
   const pow2 = (n) => n > 0 && (n & (n - 1)) === 0;
   check('the title logo is a power-of-two logotype (256x64)', !!art.logo && art.logo[0] === 256 && art.logo[1] === 64 && pow2(art.logo[0]) && pow2(art.logo[1]), JSON.stringify(art.logo));
   // slow life on the card: the rain moves between frames while the state stays 'menu'
@@ -4096,10 +4472,10 @@ async function characterKits(browser) {
   const CAST = {
     'model.figure': { parts: ['screen_front', 'screen_back'], takes: ['A_SuitedFigure_Idle'] },
     'model.leah': { parts: ['suit', 'screen_front', 'screen_back'], takes: ['A_Leah_Idle', 'A_Leah_SitStep'] },
-    'model.peter': { parts: ['suit', 'badge', 'screen_front', 'screen_back'], takes: ['A_Peter_Idle', 'A_Peter_SitStep', 'A_Peter_Talk'] },
-    'model.dana': { parts: ['apron'], takes: ['A_Dana_Idle', 'A_Dana_Stir', 'A_Dana_Talk'] },
-    'model.milo': { parts: ['screen_front', 'screen_back'], takes: ['A_Milo_Idle', 'A_Milo_Talk'] },
-    'model.june': { parts: ['screen_front', 'screen_back'], takes: ['A_June_Idle', 'A_June_Wave', 'A_June_Talk'] },
+    'model.peter': { parts: ['suit', 'badge', 'screen_front', 'screen_back'], takes: ['A_Peter_Idle', 'A_Peter_SitStep', 'A_Peter_Talk', 'A_Peter_Talk2'] },
+    'model.dana': { parts: ['apron'], takes: ['A_Dana_Idle', 'A_Dana_Stir', 'A_Dana_Talk', 'A_Dana_StirTalk'] },
+    'model.milo': { parts: ['screen_front', 'screen_back'], takes: ['A_Milo_Idle', 'A_Milo_Talk', 'A_Milo_Talk2'] },
+    'model.june': { parts: ['screen_front', 'screen_back'], takes: ['A_June_Idle', 'A_June_Wave', 'A_June_Talk', 'A_June_Talk2'] },
     'model.okoye': { parts: ['screen_front', 'screen_back'], takes: ['A_Okoye_Idle'] },
     'model.okoye_young': { parts: ['screen_front'], takes: ['A_OkoyeYoung_Idle', 'A_OkoyeYoung_Kneel'] },
     'model.father': { parts: ['screen_front'], takes: ['A_Father_Idle', 'A_Father_Brace'] },
@@ -4291,16 +4667,30 @@ async function feelUiRound3(browser) {
   check('a chapter card sits on tape black (mean RGB 6-18 with grain, not digital 0); the skip hint waits under a fresh card', card && black.mean >= 6 && black.mean <= 18 && black.sd >= 2 && Number(black.skip) < 0.5, JSON.stringify(black));
   await cardPage.close();
 
-  // the end screen: its music plays; the tease at full size
+  // the end screen: its music plays; the thanks line is the headline (FEEL r4 #4): the largest
+  // words on the card, above the logo, inside the frame; the tease small, right under the logo
   const endPage = await newPage(browser, 'feelui-end');
   await endPage.goto(`${BASE}?debug=1&autostart=1&scene=end`);
   const end = await until(endPage, () => window.__game?.menus.screen === 'end' && (window.__game.scenes.current?.scopedSounds?.length ?? 0) > 0);
+  await until(endPage, () => !!document.querySelector('#menu.show .screen.end.s3'));
   const tease = await endPage.evaluate(() => {
-    const t = document.querySelector('#menu .screen.end .tease');
-    const thanks = document.querySelector('#menu .screen.end .thanks');
-    return { tease: parseFloat(getComputedStyle(t).fontSize), thanks: parseFloat(getComputedStyle(thanks).fontSize) };
+    const q = (s) => document.querySelector(`#menu .screen.end ${s}`);
+    const r = (s) => q(s).getBoundingClientRect();
+    const th = r('.thanks');
+    const lg = r('.es-logo');
+    const te = r('.tease');
+    const osd = document.querySelector('#menu .screen.end .osd');
+    return {
+      tease: parseFloat(getComputedStyle(q('.tease')).fontSize),
+      thanks: parseFloat(getComputedStyle(q('.thanks')).fontSize),
+      thanksAboveLogo: th.bottom <= lg.top + 1,
+      teaseUnderLogo: te.top >= lg.bottom - 1 && te.top - lg.bottom < 60,
+      inside: th.left >= 0 && th.right <= window.innerWidth,
+      clearOfOsd: !osd || th.top >= osd.getBoundingClientRect().bottom,
+    };
   });
-  check('the end screen plays its music (music.endRock) and the tease is as large as the thanks line', end && tease.tease >= tease.thanks, JSON.stringify(tease));
+  await shot(endPage, 'end-headline.png', { still: true });
+  check('the end screen plays its music (music.endRock); "Thanks for playing the demo" is the headline (twice the tease, above the logo, under the OSD band) and the tease sits small under the logo', end && tease.thanks >= tease.tease * 2 && tease.thanksAboveLogo && tease.teaseUnderLogo && tease.inside && tease.clearOfOsd, JSON.stringify(tease));
   await endPage.close();
 
   // 640x480: ambience captions legible; the tuning hint docks top-right
@@ -4343,7 +4733,7 @@ async function feelUiRound3(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3 };
+    const CHECKS = { robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, titleKeyArt, quitToTitle, quitConfirm };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -4363,6 +4753,7 @@ async function feelUiRound3(browser) {
       await saves(browser);
       await sceneFlow(browser);
       await quitToTitle(browser);
+      await quitConfirm(browser);
       await staleContinuations(browser);
       await throwingSystem(browser);
       await gpuMemory(browser);
@@ -4370,6 +4761,7 @@ async function feelUiRound3(browser) {
       await peterHome(browser);
       await peterHomeActing(browser);
       await peterHomeStaging(browser);
+      await peterHomeRound4(browser);
       await foleyPlaceholders(browser);
       await endCard(browser);
       await engineFixes(browser);
@@ -4378,6 +4770,7 @@ async function feelUiRound3(browser) {
       await stayBrightR4(browser);
       await prologueFixes(browser);
       await prologueRound2(browser);
+      await prologueRound4(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await walkToWorkFixes(browser);

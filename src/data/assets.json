@@ -807,6 +807,7 @@
     "sfx.1_4.giggle": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.06, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "giggle" } },
     "sfx.1_4.june_screen": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "screenHiss" } },
     "sfx.1_4.plates": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.05, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "plates" } },
+    "sfx.1_4.squash": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1.2 }, "placeholder": { "kind": "synth", "synth": "bottleDown" } },
     "sfx.1_4.fridge": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "fridgeOpen" } },
     "sfx.1_4.door": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "doorBack" } },
     "sfx.1_4.front_door": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "doorFront" } },

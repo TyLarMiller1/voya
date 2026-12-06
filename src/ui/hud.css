@@ -597,14 +597,18 @@ html:not(.pixel-font) #hud {
 }
 
 /*
- * End screen (MenuSystem.showEnd): on the black of the end scene, "Thanks for playing the
- * demo" steps up alone (.s1), the logo under it (.s2), then the tease line and the buttons
- * (.s3), like a tape titler: the cards' stepped opacity (CARD_STEP below; REDUCE FLASHING
- * keeps it; nothing blinks in). No black of its own: the end scene holds the fade at 1, so
- * the tape black under it is the post pass's (grain, scanlines, head switching), with the
- * card's DOM grain and scanlines over the words like every card. The thanks line is the
- * chapter cards' type (bone, 2-pixel tracking, capitals); the tease the notice body's bone
- * at full size; the buttons the pause card's compact list.
+ * End screen (MenuSystem.showEnd): on the black of the end scene, the headline "Thanks for
+ * playing the demo" lands on the end music's hit (.s1: a two-step cut in, the hit is the
+ * transition), then the logo under it (.s2), then the tease, small and dim right under the
+ * logo, and the buttons (.s3), like a tape titler: the cards' stepped opacity (REDUCE
+ * FLASHING keeps it; nothing blinks). Hierarchy (FEEL r4 #4): the thanks line is the
+ * largest words on the card (two font pixels per HUD pixel, 20u, the title card's .big),
+ * set on two balanced lines (27 letters do not fit 320u at that size), bone with the
+ * cards' hard shadow, under the OSD band (which stays in its corners); the logo the
+ * signature under it; the tease one line of the base size (10u) in the dim bone; the
+ * buttons the pause card's compact list. No black of its own: the end scene holds the
+ * fade at 1, so the tape black under it is the post pass's (grain, scanlines, head
+ * switching), with the card's DOM grain and scanlines over the words like every card.
  */
 #menu .screen.end {
   background: transparent;
@@ -613,6 +617,9 @@ html:not(.pixel-font) #hud {
 }
 #menu .screen.end::before {
   content: none;
+}
+#menu .screen.end .center {
+  top: calc(var(--u) * 26);
 }
 #menu .screen.end .es {
   opacity: 0;
@@ -625,22 +632,28 @@ html:not(.pixel-font) #hud {
 }
 #menu .screen.end .thanks {
   color: var(--bone);
+  font-size: calc(var(--u) * 20);
+  line-height: calc(var(--u) * 22);
   letter-spacing: calc(var(--u) * 2);
   padding-left: calc(var(--u) * 2);
-  margin-bottom: calc(var(--u) * 10);
+  max-width: calc(var(--u) * 260);
+  margin-bottom: calc(var(--u) * 12);
   text-transform: uppercase;
-  transition-duration: 1.2s;
-  transition-timing-function: steps(6);
+  text-wrap: balance;
+  text-shadow: calc(var(--u) * 2) calc(var(--u) * 2) 0 #000;
+  /* it lands on the music's hit: two steps in 0.2 s (a cut with a tape lock, not a fade) */
+  transition-duration: 0.2s;
+  transition-timing-function: steps(2);
 }
-/* the tease: one line in the notice body's bone, full size (it was a pixel smaller and dim: FEEL r3 #3) */
+/* the tease: small and dim, right under the logo (it reads after the headline, as a sign-off) */
 #menu .screen.end .tease {
-  margin-top: calc(var(--u) * 10);
-  color: #b9b1a1;
+  margin-top: calc(var(--u) * 8);
+  color: var(--dim);
   max-width: calc(var(--u) * 300);
   text-wrap: balance;
 }
 #menu .screen.end .items {
-  margin-top: calc(var(--u) * 12);
+  margin-top: calc(var(--u) * 14);
   gap: var(--u);
 }
 #menu .screen.end .es-late.items {
@@ -1028,6 +1041,18 @@ html:not(.pixel-font) #hud {
 #menu .pause .items {
   margin-top: calc(var(--u) * 10);
   gap: calc(var(--u) * 1);
+}
+/* QUIT TO TITLE's confirm step (MenuSystem.showQuitConfirm): the question in the card's title
+   type, what it costs in one bone line under it, then RETURN / QUIT in the same compact list */
+#menu .pause .confirm .big {
+  letter-spacing: calc(var(--u) * 2);
+  padding-left: calc(var(--u) * 2);
+}
+#menu .pause .confirm .ask {
+  margin-top: calc(var(--u) * 8);
+  color: #b9b1a1;
+  max-width: calc(var(--u) * 260);
+  text-wrap: balance;
 }
 
 /* ---- settings: PS1 options list ---- */

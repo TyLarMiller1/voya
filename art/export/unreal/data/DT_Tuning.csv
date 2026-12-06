@@ -1,2 +1,2 @@
-Name,Scene,Tolerance,Window,Hold,Decay,DialMin,DialMax,DialMouse,DialWheel,DialKeys,DialStick,DialTriggers,DialDetent,Layers
-1_2_adeyemi,1_2,0.22,2.4,1.4,1.5,1,7,0.0011,0.02,0.22,0.26,0.2,0.025,"((Frequency=3,Phase=0.6,Amplitude=0.62,Noise=0.55,Start=0.82))"
+Name,Scene,Tolerance,Window,Hold,Decay,DialMin,DialMax,DialMouse,DialWheel,DialKeys,DialStick,DialTriggers,DialDetent,DriftAmount,DriftPeriod,Layers
+1_2_adeyemi,1_2,0.22,2.4,1.4,1.5,1,7,0.0011,0.02,0.22,0.26,0.2,0.025,0.7,7,"((Frequency=3,Phase=0.6,Amplitude=0.62,Noise=0.55,Start=0.82))"

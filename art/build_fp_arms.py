@@ -314,26 +314,49 @@ def quad(b, pts, uv_rect, w, flip=False):
     b.face(ids, uvs, smooth=False)
 
 
+# her phone in the right hand's rest frame (build_phone and the PhoneRead take share it): the case
+# sits across the palm on a diagonal, so the fingers (along d) wrap round its left edge and the thumb
+# lies along its right edge below the screen; nothing crosses the screen (ART r4 #5)
+PHONE_W, PHONE_L, PHONE_T = 0.050, 0.112, 0.018
+PHONE_AT = (0.060, 0.064, 0.0215)       # case centre from the wrist: along the phone's left, its up, out of the palm
+PHONE_SCREEN = (0.002, 0.029, 0.0165, 0.0145)   # screen centre (right, up) from the case centre, half width, half height
+
+
+def phone_axes(d, hb):
+    """The phone's up (its screen end) and left axes in a hand frame: 45 degrees between the fingers and the thumb side."""
+    up = (d + hb).normalized()
+    left = (d - hb).normalized()
+    return up, left
+
+
 def build_phone():
-    """Her phone, a worn candybar (2 boxes: the case and the screen's glass), in the right palm at rest (weights: hand_r)."""
+    """Her phone, a worn candybar (the case and the screen's glass), held across the right palm (weights: hand_r).
+
+    The case's long axis runs halfway between the fingers and the thumb side, so a hand with the
+    fingers up-left holds it upright: the fingers hook its left edge, the thumb runs up its right
+    edge, the palm is behind it. The screen is big for the case (33 x 29 mm, a late-90s mono LCD),
+    so the runtime's message (okoyeShop's PhoneText, a CanvasTexture on `phone_screen`, whose quad
+    is mapped across the whole of R_PHONE_SCREEN) reads in the bench shot."""
     J = joints(-1)
     d, ha, hb = J['d'], J['ha'], J['hb']
     W = J['W']
     out = -ha                      # out of the palm: the screen's side
-    c = W + d * 0.068 + out * 0.0215
-    R = Matrix((hb, d, out)).transposed()
+    up, left = phone_axes(d, hb)
+    right = -left
+    c = W + left * PHONE_AT[0] + up * PHONE_AT[1] + out * PHONE_AT[2]
+    R = Matrix((right, up, out)).transposed()
     w = {'hand_r': 1.0}
     bp = ck.Builder()
-    bp.box(c, (0.046, 0.112, 0.018), w, R_PHONE, rot=R)
+    bp.box(c, (PHONE_W, PHONE_L, PHONE_T), w, R_PHONE, rot=R)
     # the face plate: keypad below, the screen window above (a quad just proud of the case)
-    f = c + out * 0.0092
-    hx, hy = 0.021, 0.052
-    quad(bp, [f + hb * -hx + d * -hy, f + hb * hx + d * -hy, f + hb * hx + d * hy, f + hb * -hx + d * hy], R_PHONE_FACE, w)
+    f = c + out * (PHONE_T / 2 + 0.0002)
+    hx, hy = PHONE_W / 2 - 0.0015, PHONE_L / 2 - 0.004
+    quad(bp, [f + right * -hx + up * -hy, f + right * hx + up * -hy, f + right * hx + up * hy, f + right * -hx + up * hy], R_PHONE_FACE, w)
     ob = bp.to_object('phone', sharp_angle=30)
     bs = ck.Builder()
-    g = c + out * 0.0098 + d * 0.026
-    sx, sy = 0.0155, 0.014
-    quad(bs, [g + hb * -sx + d * -sy, g + hb * sx + d * -sy, g + hb * sx + d * sy, g + hb * -sx + d * sy], R_PHONE_SCREEN, w)
+    g = c + out * (PHONE_T / 2 + 0.0008) + right * PHONE_SCREEN[0] + up * PHONE_SCREEN[1]
+    sx, sy = PHONE_SCREEN[2], PHONE_SCREEN[3]
+    quad(bs, [g + right * -sx + up * -sy, g + right * sx + up * -sy, g + right * sx + up * sy, g + right * -sx + up * sy], R_PHONE_SCREEN, w)
     sc = bs.to_object('phone_screen', sharp_angle=30)
     # the quads face out of the palm (fix their winding to `out`)
     for o in (ob, sc):
@@ -453,7 +476,7 @@ def paint(path):
                 x0, y0 = 4 + col * 9, 4 + row * 7
                 reg[y0:y0 + 5, x0:x0 + 7] = pk.hexa('#6c6c66')
                 reg[y0 + 4:y0 + 5, x0:x0 + 7] *= 0.6
-        P.rect_set(R_PHONE_FACE, 6, 34, 26, 60, '#1a1c1a')    # the screen's bezel
+        P.rect_set(R_PHONE_FACE, 3, 37, 29, 62, '#1a1c1a')    # the screen's bezel (round PHONE_SCREEN)
         P.rect_set(R_PHONE_FACE, 12, 31, 20, 33, '#5a5a56')   # the d-pad
         P.noise(R_PHONE_FACE, 3, 0.08)
         P.fill(R_PHONE_SCREEN, '#a8b88a')                     # LCD, backlit by the runtime
@@ -742,6 +765,34 @@ else:
 DOWN_L = DOWN.mirrored()
 
 
+# where PhoneRead holds the phone's screen centre (eye frame: x right, forward, up; metres)
+PHONE_READ_AT = (0.0, 0.165, -0.022)
+# the fingers' hook round the case's edge, the thumb along its side (flex, opposition, tip)
+PHONE_CURL = (0.4, 0.55, 0.68, 0.8)
+PHONE_THUMB = (0.2, 0.95, 0.3)
+
+
+def phone_hand(screen_at, tilt=0.0):
+    """The right hand's key that puts the phone's screen centre at `screen_at`, upright, facing the eye.
+
+    The hand frame follows build_phone: the case's up is halfway between the fingers (f) and the
+    thumb side, its left halfway between the fingers and the little-finger side; the screen faces
+    out of the palm (the back of the hand, n, faces away from her)."""
+    sp = Vector(screen_at)
+    face = (-sp).normalized()                       # the screen's normal: back toward the eye
+    z = Vector((0, 0, 1))
+    up = (z - face * z.dot(face)).normalized()
+    if tilt:
+        up = Quaternion(face, tilt) @ up
+    left = face.cross(up).normalized()
+    f = (up + left).normalized()
+    n = -face
+    sx, sy = PHONE_SCREEN[0], PHONE_SCREEN[1]
+    c = sp - (-left) * sx - up * sy - face * (PHONE_T / 2 + 0.0008)
+    w = c - left * PHONE_AT[0] - up * PHONE_AT[1] - face * PHONE_AT[2]
+    return H(tuple(w), tuple(f), tuple(n), pole=(1, -0.2, -1), curl=PHONE_CURL, thumb=PHONE_THUMB)
+
+
 def adult_takes():
     D, DL = DOWN, DOWN_L
     takes = [Take('Idle', 4.0, r=[(0, D), (2, D.moved((0, 0.004, 0.006))), (4, D)], l=[(0, DL), (2, DL.moved((0, 0.004, 0.006))), (4, DL)], loop=True)]
@@ -796,16 +847,17 @@ def adult_takes():
         clav=[(0, (0, 0)), (0.7, (8, 6)), (1.1, (8, 9)), (1.8, (4, 2)), (2.6, (0, 0))],
         marks={'Reach': 0.78, 'Grab': 0.8, 'Release': 2.15}, socket=('SOCKET_Suit', 1.0)))
 
-    # PhoneRead: the right hand brings the phone up into view, the screen to her eye; held while she
-    # reads (the hand settles, a breath), lowered
-    pf = (-0.2, 0.25, 1)
-    pn = (0.15, 0.9, -0.2)   # the back of the hand away from her: the screen (out of the palm) toward her
-    pup = H((0.04, 0.25, -0.10), pf, pn, pole=(1, -0.1, -1), curl=(0.95, 1.0, 1.05, 1.1), thumb=(0.55, 0.15, 0.3))
+    # PhoneRead: the right hand brings the phone up into view, upright, its screen square to her eye;
+    # held while she reads (the hand settles, a breath), lowered. The pose is solved from where the
+    # phone's screen must be (phone_hand): the fingers up-left behind it hooking its left edge, the
+    # thumb along its right edge under the screen, so no finger crosses the screen (ART r4 #5).
+    lowp = H((0.17, 0.14, -0.45), (0, 0.4, 1), (0.6, 0.6, -0.2), pole=(1, -0.3, -1), curl=(0.7, 0.75, 0.8, 0.85), thumb=(0.15, 0.1, 0.1))
+    pup = phone_hand(PHONE_READ_AT)
     takes.append(Take('PhoneRead', 4.4, r=[
-        (0.0, D), (0.30, H((0.17, 0.14, -0.45), (0, 0.4, 1), (0.6, 0.6, -0.2), pole=(1, -0.3, -1), curl=(0.95, 1.0, 1.05, 1.1), thumb=(0.55, 0.15, 0.3))),
-        (0.68, pup), (1.6, pup.moved((0.004, 0.006, 0.008))), (2.6, pup.moved((-0.002, 0.004, 0.004))), (3.55, pup.moved((0.002, 0.0, 0.0))),
-        (4.0, H((0.17, 0.14, -0.45), (0, 0.4, 1), (0.6, 0.6, -0.2), pole=(1, -0.3, -1), curl=(0.95, 1.0, 1.05, 1.1), thumb=(0.55, 0.15, 0.3))), (4.4, D)],
-        clav=[(0, (0, 0)), (0.7, (4, 3)), (3.6, (4, 3)), (4.3, (0, 0))], breath=0.004, breath_hz=0.3, marks={'Reach': 0.68, 'Release': 3.6}))
+        (0.0, D), (0.30, lowp),
+        (0.68, pup), (1.6, pup.moved((0.003, 0.004, 0.006))), (2.6, pup.moved((-0.002, 0.003, 0.003))), (3.55, pup.moved((0.002, 0.0, 0.0))),
+        (4.0, lowp), (4.4, D)],
+        clav=[(0, (0, 0)), (0.7, (4, 3)), (3.6, (4, 3)), (4.3, (0, 0))], breath=0.003, breath_hz=0.3, marks={'Reach': 0.68, 'Release': 3.6}))
 
     # TakeScreen: both hands take the suit unit lying on the counter (straight ahead, down where she
     # looks), lift it, turn its cracked screen to her, then down out of view (she carries it)

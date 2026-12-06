@@ -18,7 +18,7 @@ Writes: art/source/SK_Dana.blend, art/textures/T_Dana_D.png, art/export/unreal/S
 public/assets/models/SK_Dana.glb, art/previews/SK_Dana_{front,threequarter,side,back,head_*}.png
 
 Takes: A_Dana_Idle, A_Dana_Stir (1.4: stirring the pan, the left hand on the worktop), A_Dana_Talk (a talking beat, the
-left hand: the right holds the spoon).
+left hand: the right holds the spoon), A_Dana_StirTalk (the stir with the left hand lifting off the worktop on a line).
 """
 
 import math
@@ -344,7 +344,9 @@ def main():
                    clav_drop=3.0, blinks=(1.2, 4.4, 8.1), lid_open=HEAD.lid_open, pelvis_shift=0.012)
     ao, _, actions = pk.finish(NAME, 'SK_Dana.glb', meshes, HEAD, J, A_POSE, pose, 10.0, height=1.65,
                                takes=[lambda a: at.stir(a, NAME, a_pose=A_POSE, arm_in=2.5),        # the acting takes
-                                      lambda a: at.gesture(a, NAME, pose, seconds=2.6, side='l', size=0.8)])
+                                      lambda a: at.gesture(a, NAME, pose, seconds=2.6, side='l', size=0.8),
+                                      # 1.4: she talks without leaving the pan: the free left hand over the stir (one loop, 4 s)
+                                      lambda a: at.gesture(a, NAME, at.stir_pose(A_POSE, 2.5), seconds=4.0, side='l', size=0.85, take='StirTalk', lean=2.0)])
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
     pk.previews(NAME, 1.65, FLAGS, HEAD, ao, actions)

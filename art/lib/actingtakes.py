@@ -22,7 +22,9 @@ as keyers, so they are keyed before the hidden-face cull and exported with the i
     gesture(ao, ...)     A_<Name>_Talk      a talking beat: the right forearm comes up,
                                             an open hand turns out and settles; starts and
                                             ends on the idle's own pose, so the game can
-                                            cross-fade in and out of it
+                                            cross-fade in and out of it. take='Talk2',
+                                            beats=2: the other hand, a point made twice;
+                                            over stir_pose: A_Dana_StirTalk
 
 Conventions (charkit.key_idle): rotations are (bone, armature-space axis, degrees), in
 order, parents first, through each bone's head; the character faces -Y, +X is their
@@ -177,10 +179,9 @@ def sit_step(ao, name, a_pose=30.0, arm_in=3.0, seconds=8.0, seat=0.10, drop=0.1
 # stir a pan
 # ---------------------------------------------------------------------------
 
-def stir(ao, name, a_pose=30.0, arm_in=2.5, seconds=4.0, lid_open=0.2, blinks=(0.9, 3.1)):
-    """Key A_<name>_Stir: four slow circles of the right hand over a pan 0.35-0.45 m in front
-    at hob height (the loop is one circle per second), the left hand on the worktop's edge,
-    weight forward, the head bowed to the pot."""
+def stir_pose(a_pose=30.0, arm_in=2.5, lid_open=0.2, blinks=(0.9, 3.1)):
+    """The stir's pose function (t -> rots, locs, lids): stir() keys it, and gesture() can lay a
+    talking hand over it (A_Dana_StirTalk: she talks without leaving the pan)."""
     blink = blinker(blinks, lid_open)
 
     def pose(t):
@@ -204,7 +205,14 @@ def stir(ao, name, a_pose=30.0, arm_in=2.5, seconds=4.0, lid_open=0.2, blinks=(0
         ]
         return rots, {'pelvis': (0.0, -0.012, 0.002 * br)}, lids
 
-    return pk.key_take(ao, f'A_{name}_Stir', seconds, 30, pose)
+    return pose
+
+
+def stir(ao, name, a_pose=30.0, arm_in=2.5, seconds=4.0, lid_open=0.2, blinks=(0.9, 3.1)):
+    """Key A_<name>_Stir: four slow circles of the right hand over a pan 0.35-0.45 m in front
+    at hob height (the loop is one circle per second), the left hand on the worktop's edge,
+    weight forward, the head bowed to the pot."""
+    return pk.key_take(ao, f'A_{name}_Stir', seconds, 30, stir_pose(a_pose, arm_in, lid_open, blinks))
 
 
 # ---------------------------------------------------------------------------
@@ -238,16 +246,33 @@ def wave(ao, name, a_pose=30.0, arm_in=4.0, seconds=3.0, lid_open=0.14, blinks=(
 # a talking gesture
 # ---------------------------------------------------------------------------
 
-def gesture(ao, name, idle_fn, seconds=2.4, side='r', size=1.0):
-    """Key A_<name>_Talk: the idle (idle_fn, the character's own pose_fn) with one beat of
-    the `side` hand on top: the forearm lifts, the open hand turns palm up and out, holds,
-    settles back. Starts and ends exactly on the idle's t=0 pose (a clean cross-fade)."""
+def gesture(ao, name, idle_fn, seconds=2.4, side='r', size=1.0, take='Talk', beats=1, lean=0.0):
+    """Key A_<name>_<take> (default A_<name>_Talk): the idle (idle_fn, the character's own
+    pose_fn, or another take's, e.g. stir_pose) with `beats` beats of the `side` hand on top:
+    the forearm lifts, the open hand turns palm up and out, holds, settles back (a second beat
+    smaller, the hand never fully down between: a point made twice). `lean` (degrees) brings the
+    chest forward a little into each beat, toward whoever they talk to. Starts and ends exactly
+    on the idle's t=0 pose (a clean cross-fade).
+
+    Variants (1.4 r4, ART #12: the family stood stiff through their lines): A_<Name>_Talk2, the
+    other hand, two beats; A_Dana_StirTalk, her free left hand over the stir."""
     sg = 1.0 if side == 'l' else -1.0
+
+    def env(u):
+        if beats <= 1:
+            return math.sin(math.pi * min(1.0, u / 0.85)) ** 1.5 if u < 0.85 else 0.0
+        # two beats: up, half down, up again smaller, down by 0.9 of the loop
+        if u >= 0.9:
+            return 0.0
+        k = u / 0.9
+        a = math.sin(math.pi * min(1.0, k / 0.5)) ** 1.5 if k < 0.5 else 0.0
+        b = 0.8 * math.sin(math.pi * max(0.0, (k - 0.35) / 0.65)) ** 1.5 if k > 0.35 else 0.0
+        return max(a, b, 0.45 * min(1.0, k / 0.2) * min(1.0, (1 - k) / 0.2) if 0.2 < k < 0.8 else 0.0)
 
     def pose(t):
         rots, locs, *rest = idle_fn(t)
         u = t / seconds
-        e = math.sin(math.pi * min(1.0, u / 0.85)) ** 1.5 if u < 0.85 else 0.0
+        e = env(u)
         rots = list(rots) + [
             # the elbow out a little and the forearm kept off the body's centre line: the open
             # hand turns out beside the chest unit, never across its glass (assert_hands_clear)
@@ -255,10 +280,11 @@ def gesture(ao, name, idle_fn, seconds=2.4, side='r', size=1.0):
             ('lowerarm_' + side, (1, 0, 0), -58.0 * e * size), ('lowerarm_' + side, (0, 0, 1), -sg * 4.0 * e * size),
             ('hand_' + side, (0, 1, 0), sg * 55.0 * e * size), ('hand_' + side, (1, 0, 0), -10.0 * e * size),
             ('spine_03', (0, 0, 1), -sg * 3.0 * e), ('head', (1, 0, 0), -2.0 * e),
+            ('spine_02', (1, 0, 0), lean * e), ('head', (0, 1, 0), sg * 2.5 * e),
         ]
         return (rots, locs, *rest)
 
-    return pk.key_take(ao, f'A_{name}_Talk', seconds, 30, pose, post=None)
+    return pk.key_take(ao, f'A_{name}_{take}', seconds, 30, pose, post=None)
 
 
 # ---------------------------------------------------------------------------

@@ -178,7 +178,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
-    "SequenceOnEnd": "[{\"do\":\"objective\",\"id\":\"1_4_talk_milo\"}]",
+    "SequenceOnEnd": "[{\"do\":\"emit\",\"event\":\"1_4.hello\"}]",
     "LockInput": false,
     "Progression": true,
     "Lines": [
@@ -198,7 +198,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
-    "SequenceOnEnd": "[{\"do\":\"objective\",\"id\":\"1_4_see_dana\"}]",
+    "SequenceOnEnd": "[{\"do\":\"emit\",\"event\":\"1_4.hello\"}]",
     "LockInput": false,
     "Progression": true,
     "Lines": [
@@ -217,7 +217,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
-    "SequenceOnEnd": "[{\"do\":\"objective\",\"id\":\"1_4_see_peter\"}]",
+    "SequenceOnEnd": "[{\"do\":\"emit\",\"event\":\"1_4.hello\"}]",
     "LockInput": false,
     "Progression": true,
     "Lines": [

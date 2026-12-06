@@ -18,7 +18,13 @@ import type { TuningPuzzleDef } from '../../data/schema';
  *    (right trigger - left trigger) x `dial.triggers` x dt, clamped to 0..1;
  *  - `detent`: one tactile tick of the knob every `dial.detent` of travel (`ticks`);
  *  - `holdCap`: a scene may cap the hold (seconds) so a layer cannot lock before a
- *    scripted beat has played; `frozen` stops the dial and the hold's growth.
+ *    scripted beat has played; `frozen` stops the dial and the hold's growth;
+ *  - `drift` (the puzzle's optional `drift: { amount, period }`): while a scene sets
+ *    `drifting` (1.2: while the hold is capped under the talk), the signal wanders: the
+ *    target frequency moves by `driftOffset`, a slow sum of two incommensurate sines
+ *    (peak about `amount` frequency units, main period `period` s), eased in and out over
+ *    DRIFT_EASE s, so a matched trace slides out of tolerance every few seconds and the
+ *    player keeps correcting instead of waiting on a frozen bar. Game time only.
  * Game time only: update(dt) is called by the scene while playing.
  */
 export class TuningState {
@@ -42,6 +48,12 @@ export class TuningState {
    * so the layer cannot lock early; the dial and the match stay live.
    */
   holdCap = Infinity;
+  /** While true the target wanders (see `drift` in the class comment); its weight eases over DRIFT_EASE s. */
+  drifting = false;
+  /** Frequency units added to the target by the wander (0 when the puzzle has no `drift`). */
+  driftOffset = 0;
+  private driftT = 0;
+  private driftW = 0;
 
   constructor(readonly def: TuningPuzzleDef) {
     this.value = def.layers[0]?.start ?? 0.5;
@@ -59,7 +71,12 @@ export class TuningState {
 
   /** The current layer's target frequency (the last layer's once done). */
   get target(): number {
-    return this.def.layers[Math.min(this.layer, this.def.layers.length - 1)].frequency;
+    return this.def.layers[Math.min(this.layer, this.def.layers.length - 1)].frequency + this.driftOffset;
+  }
+
+  /** True while the hold is held back below a lock (a scene's cap): the hold bar is not worth showing. */
+  get capped(): boolean {
+    return this.holdCap < this.def.hold;
   }
 
   /** |live - target| in frequency units. */
@@ -102,6 +119,7 @@ export class TuningState {
   update(dt: number): void {
     this.justLocked = false;
     if (this.done) return;
+    this.updateDrift(dt);
     if (!this.frozen && this.inTolerance) this.held = Math.min(this.held + dt, Math.max(this.held, this.holdCap));
     else this.held = Math.max(0, this.held - dt * this.def.decay);
     if (this.held >= this.def.hold) {
@@ -111,6 +129,28 @@ export class TuningState {
       if (this.layer >= this.def.layers.length) this.done = true;
       else this.value = this.def.layers[this.layer].start;
     }
+  }
+
+  /** The wander: its clock runs only while it is weighted in, so it resumes where it left off. */
+  private updateDrift(dt: number): void {
+    const dr = this.def.drift;
+    if (!dr || dr.amount <= 0) {
+      this.driftOffset = 0;
+      return;
+    }
+    const w = this.drifting ? Math.min(1, this.driftW + dt / DRIFT_EASE) : Math.max(0, this.driftW - dt / DRIFT_EASE);
+    this.driftW = w;
+    if (w <= 0) {
+      this.driftOffset = 0;
+      return;
+    }
+    this.driftT += dt;
+    const ws = w * w * (3 - 2 * w);
+    this.driftOffset = ws * driftWave(this.driftT, dr.amount, dr.period);
+    // keep the wandering target on the dial
+    const d = this.def.dial;
+    const f = this.def.layers[Math.min(this.layer, this.def.layers.length - 1)].frequency;
+    this.driftOffset = Math.min(d.max - f, Math.max(d.min - f, this.driftOffset));
   }
 
   /** Knock the dial off (a surge through the set): pushes the value by `dv` away from the target and drops the hold. */
@@ -129,6 +169,18 @@ export class TuningState {
     const d = this.def.dial;
     return (this.target - d.min) / (d.max - d.min);
   }
+}
+
+/** Seconds for the wander to ease in when `drifting` goes on (and out when it goes off). */
+export const DRIFT_EASE = 1.5;
+
+/**
+ * The wander at t seconds: 0.7 of `amount` at the main period plus 0.3 at 0.43 of it
+ * (incommensurate, so it never visibly loops); starts at 0 and peaks at about `amount`.
+ */
+export function driftWave(t: number, amount: number, period: number): number {
+  const w = (2 * Math.PI) / period;
+  return amount * (0.7 * Math.sin(w * t) + 0.3 * Math.sin(w * 2.33 * t));
 }
 
 /** 1 within `tolerance`, linear to 0 at `window`. */

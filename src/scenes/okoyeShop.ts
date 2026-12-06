@@ -11,6 +11,7 @@ import { ShotMover, type ShotKey } from '../cutscenes/ShotMover';
 import { DialogueSystem } from '../dialogue/DialogueSystem';
 import { MAIN_STREET_TO_SHOP } from './blocks/mainStreet';
 import { BURST_SWELL, WARN_SEC } from '../audio/foley';
+import { PhoneScreen } from './shop/phoneScreen';
 
 /**
  * 1.2 Okoye's Repair: a cramped electronics shop on Main Street, by day.
@@ -50,7 +51,11 @@ import { BURST_SWELL, WARN_SEC } from '../audio/foley';
  *     suit, Leah", and the cut back to the scope.
  *  3. The hold is capped (TuningState.holdCap) at the scare's threshold until the
  *     talk is over and the burst has played, so the minigame never finishes under
- *     the talk. Once the talk is done and the trace nearly matches: the minigame
+ *     the talk; the scope hides its hold bar meanwhile (nothing sits frozen part-full)
+ *     and the signal wanders (tuning.json `drift`, TuningState.drifting: the amber
+ *     target slides off a matched trace every few seconds), so a quick player keeps
+ *     working the dial through the talk (FEEL r4 #2). The wander settles when the
+ *     talk ends (DRIFT_EASE). Once the talk is done and the trace nearly matches: the minigame
  *     hushes (HUSH s of near silence: the clock), the dead suit on the bench starts
  *     to crackle (its last WARN_SEC: sfx.suit.warn, building), then switches itself
  *     on: a static burst that swells in (its own hiss layered with the eaters' suit
@@ -59,7 +64,10 @@ import { BURST_SWELL, WARN_SEC } from '../audio/foley';
  *     flashing: one soft dip, no flicker, less static), the cue "burst" cuts to the
  *     suit, the dial is knocked off. "burstEnd" cuts back. Re-tune, lock ("[The hum
  *     steadies]"); "lock" eases out to the bench.
- *  4. The phone buzzes: Peter's text on the phone panel (hud.showMessage).
+ *  4. The phone buzzes: her phone comes up in her hand (ViewArms A_LeahArms_PhoneRead, the
+ *     fingers round the case's edge, clear of the screen) and Peter's text is drawn on its
+ *     screen (shop/phoneScreen.ts: a CanvasTexture on the rig's phone_screen, a 3x5 pixel
+ *     LCD font); the phone panel (hud.showMessage) carries the same words as the legible layer.
  *  5. Time skip: cutscene 1_2_dusk, a held shot of the window while the day goes
  *     to the blue hour (emit 1_2.dusk animates the light and the post grade: see
  *     WINDOW_DUSK; the sodium lamps strike; the figure stands in the lamp's pool),
@@ -290,10 +298,13 @@ export default class OkoyeShop extends BaseScene {
   private readonly move = new ShotMover(this.cam);
   private benchCam = false;
   private tuning: TuningMinigame | null = null;
+  /** Peter's text on the phone in her hand (made in the tail, freed with the scene). */
+  private phoneScreen: PhoneScreen | null = null;
   private running = false;
   /** The repair's beats: talk over, the burst played, the tail (text, dusk) started. */
   private tuningOn = false;
   private talkDoneAt = -1;
+  private talkOver = false;
   private scared = false;
   private tailStarted = false;
 
@@ -512,6 +523,7 @@ export default class OkoyeShop extends BaseScene {
     this.benchCam = false;
     this.tuningOn = false;
     this.talkDoneAt = -1;
+    this.talkOver = false;
     this.scared = false;
     this.tailStarted = false;
     this.glanceUntil = -1;
@@ -668,6 +680,9 @@ export default class OkoyeShop extends BaseScene {
     this.tuningOn = true;
     this.ctx.objectives.set('1_2_tune');
     tune.state.holdCap = tune.state.def.hold * SCARE_PROGRESS;
+    // while the talk runs the signal wanders (tuning.json drift), so a quick match never sits on a
+    // frozen trace: the player keeps correcting; it settles when the talk is over
+    tune.state.drifting = !this.talkOver;
     tune.start();
   }
 
@@ -693,6 +708,8 @@ export default class OkoyeShop extends BaseScene {
     await ctx.dialogue.play('1_2_work');
     if (!this.alive) return;
     this.talkDoneAt = this.t;
+    this.talkOver = true;
+    if (this.tuning) this.tuning.state.drifting = false; // the signal settles: now it can be held
     this.startTuning(); // without a "dial: start" cue, the tuning starts when the talk ends
     this.radioOff(); // without the cue that clicks it off, the radio goes when the talk ends
   }
@@ -752,9 +769,18 @@ export default class OkoyeShop extends BaseScene {
     ctx.audio.play('sfx.phone.buzz', { volume: MIX.buzz });
     // her phone comes up into the bench shot (ViewArms A_LeahArms_PhoneRead: up by BUZZ_TO_TEXT, down after TEXT_READ)
     ctx.player.arms.show('leah', { camera: this.cam });
-    void ctx.player.arms.play('A_LeahArms_PhoneRead', { then: 'hide' });
+    // the message is on the phone in her hand (PhoneScreen on the rig's phone_screen): the envelope as it
+    // comes up, the words once it is read; the HUD panel carries the same words as the legible layer
+    const from = text ? ctx.data.dialogue.speakers[text.from]?.name ?? text.from.toUpperCase() : '';
+    const screen = (this.phoneScreen ??= new PhoneScreen());
+    screen.attach(ctx.player.arms.part('phone_screen'));
+    screen.notify(from, ctx.data.ui.hud.phoneMessage);
+    void ctx.player.arms.play('A_LeahArms_PhoneRead', { then: 'hide' }).then(() => screen.detach());
     if (!(await this.wait(BUZZ_TO_TEXT))) return;
-    if (text) ctx.hud.showMessage(ctx.data.dialogue.speakers[text.from]?.name ?? text.from.toUpperCase(), text.text);
+    if (text) {
+      screen.open(from, text.text);
+      ctx.hud.showMessage(from, text.text);
+    }
     this.armCues('text');
     if (!(await this.wait(TEXT_READ))) return;
     ctx.hud.hidePhone();
@@ -821,7 +847,7 @@ export default class OkoyeShop extends BaseScene {
         const st = tune.state;
         if (!this.scared) {
           const near = st.progress >= SCARE_PROGRESS - 1e-6 || (st.match > 0.97 && st.held > 0.25);
-          if (near && !st.frozen && this.talkDoneAt >= 0 && this.t >= this.talkDoneAt + SCARE_AFTER_TALK && this.move.done) {
+          if (near && !st.frozen && st.driftOffset === 0 && this.talkDoneAt >= 0 && this.t >= this.talkDoneAt + SCARE_AFTER_TALK && this.move.done) {
             this.scared = true;
             void this.scare(tune);
           }
@@ -900,10 +926,13 @@ export default class OkoyeShop extends BaseScene {
     this.running = false;
     this.scareRunning = false;
     if (ctx.hud.message) ctx.hud.hidePhone();
+    this.phoneScreen?.detach();
   }
 
   dispose(): void {
     super.dispose();
+    this.phoneScreen?.dispose();
+    this.phoneScreen = null;
     this.tuning?.dispose();
     this.tuning = null;
   }

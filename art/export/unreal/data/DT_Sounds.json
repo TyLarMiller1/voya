@@ -1406,6 +1406,25 @@
     "PeakDb": -10.9
   },
   {
+    "Name": "sfx.1_4.squash",
+    "Src": "",
+    "Wave": "SW_Sfx_1_4_Squash",
+    "Cue": "S_Sfx_1_4_Squash",
+    "Bus": "sfx",
+    "SoundClass": "SC_SFX",
+    "Loop": false,
+    "HasVary": true,
+    "VaryPitch": 0.04,
+    "VaryGainDb": 1.2,
+    "CaptionId": "sfx.1_4.squash",
+    "PlaceholderKind": "synth",
+    "PlaceholderSynth": "bottleDown",
+    "PlaceholderParams": "",
+    "LufsM": 0,
+    "LufsS": 0,
+    "PeakDb": 0
+  },
+  {
     "Name": "sfx.1_4.fridge",
     "Src": "",
     "Wave": "SW_Sfx_1_4_Fridge",

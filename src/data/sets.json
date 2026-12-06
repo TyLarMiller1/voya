@@ -206,6 +206,7 @@
         {"asset": "model.peterhome.fridge", "pos": [3.49, 0, -1.5], "rotY": -90},
         {"asset": "model.peterhome.badge", "pos": [3.174, 0.99, -1.43], "rotY": -90, "collide": false},
         {"asset": "model.peterhome.coat_rack", "pos": [3.8, 0, 2.45], "rotY": -90},
+        {"asset": "model.peterhome.door_inner", "pos": [3.86, 0, 1.425], "rotY": -90, "name": "door_inner"},
         {"asset": "model.peterhome.pendant_shade", "pos": [1.55, 2.5, 0.35], "collide": false, "emit": "bulb", "name": "pendant_table"},
         {"asset": "model.peterhome.pendant_shade", "pos": [2.55, 2.5, -1.85], "collide": false, "emit": "bulb", "name": "pendant_kitchen"},
         {"asset": "model.peterhome.fridge_stickers", "pos": [3.49, 0, -1.5], "rotY": -90, "collide": false},
@@ -217,8 +218,7 @@
         {"asset": "model.peterhome.door_clutter", "pos": [1.65, 0, 3.2], "rotY": 180, "soft": true},
         {"asset": "model.peterhome.rug_toys", "pos": [-2.3, 0, -0.95], "soft": true},
         {"asset": "model.peterhome.yard_clutter", "pos": [0, 0, 0]},
-        {"asset": "model.city.decal_hopscotch", "pos": [0.6, -0.34, -5.7], "rotY": 8, "collide": false},
-        {"asset": "model.peterhome.door_inner", "pos": [3.86, 0, 1.425], "rotY": -90, "name": "door_inner"}
+        {"asset": "model.city.decal_hopscotch", "pos": [0.6, -0.34, -5.7], "rotY": 8, "collide": false}
       ]
     },
     "okoye_shop": {

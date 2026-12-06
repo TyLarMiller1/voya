@@ -776,6 +776,10 @@ export class AudioSystem implements System {
   private pending = new Set<PendingVoice>();
   private ctx_!: GameContext;
   private captionedThisScene = new Set<string>();
+  /** Captions with a `cooldown` (subtitles.json): the game time each was last shown (cleared per scene). */
+  private captionLast = new Map<string, number>();
+  /** Game time for caption cooldowns: advances in update() while the game is not paused. */
+  private captionClock = 0;
 
   // procedural layers
   private steps!: FootstepBank;
@@ -1016,6 +1020,7 @@ export class AudioSystem implements System {
     });
     ctx.events.on('scene:enter', () => {
       this.captionedThisScene.clear();
+      this.captionLast.clear();
       // the room's tone and space are the scene's (enterScene, before its enter()): nothing here
       // may override what its enter() chose for a scripted entry
       this.sceneSettled = false;
@@ -1182,7 +1187,8 @@ export class AudioSystem implements System {
     }
   }
 
-  update(_dt: number, ctx: GameContext): void {
+  update(dt: number, ctx: GameContext): void {
+    if (ctx.state !== 'paused') this.captionClock += dt;
     if (!this.ac) return;
     const l = this.c.listener;
     // the camera we are seeing through: a cutscene's third-person shot pans from there, not from Leah
@@ -2017,7 +2023,7 @@ export class AudioSystem implements System {
 
   /**
    * Show the caption for a sound id (subtitles.json "captions"), honouring
-   * oncePerScene, with its priority (subtitles.json, or `priority` to
+   * oncePerScene and cooldown, with its priority (subtitles.json, or `priority` to
    * override: a scene knows when a sound is a threat). play() calls this
    * itself unless noCaption; scenes call it directly to caption a sound on
    * demand. The HUD never stacks the same text twice (it extends it, on game
@@ -2029,6 +2035,12 @@ export class AudioSystem implements System {
     if (cap.oncePerScene) {
       if (this.captionedThisScene.has(id)) return null;
       this.captionedThisScene.add(id);
+    }
+    if (cap.cooldown) {
+      // a sound that recurs (a child's giggle): captioned once per `cooldown` s of game time, not every time
+      const last = this.captionLast.get(id);
+      if (last !== undefined && this.captionClock - last < cap.cooldown) return null;
+      this.captionLast.set(id, this.captionClock);
     }
     return this.ctx_.hud.showCaption(cap.text, cap.seconds, { priority: priority ?? cap.priority });
   }

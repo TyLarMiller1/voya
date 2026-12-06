@@ -50,13 +50,18 @@
     "DisplaySeconds": 5
   },
   {
+    "Name": "1_4_say_hi_kids",
+    "Text": "Say hello to June and Milo",
+    "DisplaySeconds": 5
+  },
+  {
     "Name": "1_4_say_hi_june",
     "Text": "Say hello to June",
     "DisplaySeconds": 5
   },
   {
     "Name": "1_4_talk_milo",
-    "Text": "Milo wants a word",
+    "Text": "Say hello to Milo",
     "DisplaySeconds": 5
   },
   {

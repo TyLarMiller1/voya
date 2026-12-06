@@ -155,7 +155,9 @@ B_CUTLERY = (0, 0, 32, 32)
 B_GLASS = (32, 0, 64, 32)
 B_LANYARD = (128, 32, 160, 48)
 B_CLIP = (160, 32, 176, 48)
-B_SPARE = (176, 0, 256, 48)
+B_FRIDGE_SIDE = (176, 0, 224, 48)  # the fridge's sides: enamel, kick scuffs, a drip, grime at the seams (48 x 48)
+B_FRIDGE_TOP = (224, 16, 256, 48)   # its top: dust, a mug ring, a strip of old tape (32 x 32)
+B_SPARE = (224, 0, 256, 16)       # dark rubber: door seals, the badge's back
 
 
 # ---------------------------------------------------------------------------
@@ -478,6 +480,15 @@ def paint_a(path):
 
     p.fill(A_ENAMEL, '#c2bca6')
     p.mottle(A_ENAMEL, 4, 0.05, steps=3)
+    # old enamel: grime gathered toward the edges, a chip gone to rust, a run of something dried
+    R = p.reg(A_ENAMEL)
+    R[0:2] *= 0.82
+    R[:, 0] *= 0.88
+    R[:, 15] *= 0.88
+    R[11:13, 4:6] = p.hex('#5a3a22')
+    R[12, 6] = p.hex('#8a6a4a')
+    p.runs(A_ENAMEL, 9, 12, 30, 1, (8, 12), '#a49c84', 0.4)
+    p.grain(A_ENAMEL, 0.03)
     p.fill(A_STEEL, '#7a7c78')
     p.mottle(A_STEEL, 4, 0.1, steps=3)
     p.fill(A_DARK, '#1e1c1a')
@@ -572,6 +583,42 @@ def paint_a(path):
     return p.save(path, 'T_PeterHome_D')
 
 
+# Fridge magnets: twelve 16 x 16 designs in B_MAGNETS, as a family collects them (fruit, a
+# letter for each kid, a seaside souvenir, a Halcyon giveaway). Magnet k reads the tile at
+# column k % 4, UV row k // 4; UV rows count up from the region's bottom while rect()/px() count
+# down from its top, so tile (col, row) is painted at top-y (2 - row) * 16 (the r3 magnets read
+# the region's unpainted bottom row: blank grey squares, ART r4 #6).
+MAGNET_ART = [
+    # (base, [(x0, y0, x1, y1, colour), ...] in the tile, top-left origin)
+    ('#b8a890', [(3, 4, 13, 14, '#b02a22'), (4, 3, 12, 15, '#b02a22'), (7, 1, 9, 4, '#4a3a22'), (9, 2, 12, 4, '#3a7a2a'), (5, 6, 7, 8, '#e07a6a')]),   # an apple
+    ('#b8a890', [(2, 6, 14, 10, '#e0c03a'), (3, 5, 12, 6, '#e0c03a'), (4, 10, 13, 11, '#c09a2a'), (13, 5, 15, 7, '#5a4a22')]),                    # a banana
+    ('#3a8a3a', [(4, 4, 7, 7, '#f0f0e0'), (9, 4, 12, 7, '#f0f0e0'), (5, 5, 6, 6, '#1a1a1a'), (10, 5, 11, 6, '#1a1a1a'), (5, 10, 11, 11, '#1a3a1a')]),  # a frog's face
+    ('#2a5aa0', [(3, 3, 5, 13, '#f0e8d0'), (11, 3, 13, 13, '#f0e8d0'), (5, 4, 7, 7, '#f0e8d0'), (9, 4, 11, 7, '#f0e8d0'), (7, 6, 9, 9, '#f0e8d0')]),  # M for Milo
+    ('#d07a2a', [(8, 3, 11, 11, '#f0e8d0'), (4, 10, 11, 13, '#f0e8d0'), (4, 8, 6, 11, '#f0e8d0'), (6, 3, 13, 5, '#f0e8d0')]),                    # J for June
+    ('#b8a890', [(6, 1, 10, 5, '#8a3aa0'), (6, 9, 10, 13, '#8a3aa0'), (2, 5, 6, 9, '#8a3aa0'), (10, 5, 14, 9, '#8a3aa0'), (6, 5, 10, 9, '#e0c03a'), (7, 13, 9, 16, '#3a7a2a')]),  # a flower
+    ('#5a8ab0', [(0, 9, 16, 16, '#d8c49a'), (0, 7, 16, 9, '#2a5a80'), (11, 2, 14, 5, '#f0d040'), (2, 11, 9, 13, '#c03a2a'), (1, 1, 10, 3, '#f0e8d0')]),  # a seaside souvenir: sun, sea, sand
+    ('#2e6e6a', [(4, 4, 12, 12, '#d8e6d4'), (5, 5, 11, 11, '#2e6e6a'), (7, 7, 9, 9, '#d8e6d4'), (2, 13, 14, 15, '#d8e6d4')]),                  # a Halcyon giveaway: the sun-disc
+    ('#e0c03a', [(4, 5, 6, 7, '#2a2a1a'), (10, 5, 12, 7, '#2a2a1a'), (4, 10, 12, 11, '#2a2a1a'), (3, 9, 4, 10, '#2a2a1a'), (12, 9, 13, 10, '#2a2a1a')]),  # a smiley
+    ('#b8a890', [(4, 5, 12, 12, '#c0302a'), (5, 12, 11, 14, '#c0302a'), (5, 3, 11, 5, '#3a7a2a'), (6, 7, 7, 8, '#f0e070'), (9, 9, 10, 10, '#f0e070')]),  # a strawberry
+    ('#b8a890', [(3, 2, 13, 4, '#c08a3a'), (4, 4, 12, 7, '#e0b04a'), (5, 7, 11, 10, '#e0b04a'), (7, 10, 9, 14, '#e0b04a'), (6, 5, 8, 7, '#b02a22'), (9, 8, 10, 9, '#b02a22')]),  # a pizza slice
+    ('#b8a890', [(3, 4, 7, 8, '#c02a3a'), (9, 4, 13, 8, '#c02a3a'), (4, 7, 12, 10, '#c02a3a'), (6, 10, 10, 12, '#c02a3a'), (7, 12, 9, 13, '#c02a3a'), (4, 5, 5, 6, '#f08a8a')]),  # a heart
+]
+
+
+def paint_magnets(p):
+    r = B_MAGNETS
+    p.fill(r, '#5a5652')
+    for k, (base, marks) in enumerate(MAGNET_ART):
+        ox, oy = (k % 4) * 16, (2 - k // 4) * 16
+        rect(p, r, ox, oy, ox + 16, oy + 16, base)
+        for (x0, y0, x1, y1, c) in marks:
+            rect(p, r, ox + x0, oy + y0, ox + x1, oy + y1, c)
+        # worn plastic: a dull rim, a highlight on the top-left
+        rect(p, r, ox, oy + 15, ox + 16, oy + 16, '#000000', 0.25)
+        rect(p, r, ox + 15, oy, ox + 16, oy + 16, '#000000', 0.2)
+        rect(p, r, ox + 1, oy + 1, ox + 4, oy + 2, '#ffffff', 0.3)
+
+
 def paint_b(path):
     p = pk.Paint(N, seed=77, base=(0.6, 0.6, 0.6))
 
@@ -591,10 +638,82 @@ def paint_b(path):
     for _ in range(9):
         x, y = 88 + int(p.rng.random() * 6), 100 + int(p.rng.random() * 25)
         R[y, x] = p.hex('#6a4a2a')
+    # what is left of things taped up and torn down: yellowed tape, a corner of paper still under it
+    for (x, y, w, h) in ((58, 18, 8, 3), (76, 31, 3, 7), (6, 94, 9, 3), (20, 104, 3, 8), (70, 112, 8, 3)):
+        rect(p, B_FRIDGE, x, y, x + w, y + h, '#c8b878', 0.8)
+        rect(p, B_FRIDGE, x, y, x + w, y + 1, '#a89858', 0.6)
+    rect(p, B_FRIDGE, 7, 97, 12, 100, '#d4d0c2', 0.9)   # a scrap of paper caught under the tape
+    # June's star stickers (the gold star of her game), one half peeled; Milo's green dinosaur
+    for (sx, sy, peel) in ((12, 40, False), (80, 74, False), (16, 120, True)):
+        for dy in range(5):
+            for dx in range(5):
+                if abs(dx - 2) + abs(dy - 2) <= (2 if dy >= 2 else 1) and not (peel and dx > 2):
+                    px(p, B_FRIDGE, sx + dx, sy + dy, '#e0b030' if (dx + dy) % 3 else '#f4d060')
+        if peel:
+            px(p, B_FRIDGE, sx + 3, sy + 2, '#a8a08a')
+    for (dx, dy) in ((0, 2), (1, 1), (2, 1), (3, 1), (4, 2), (4, 3), (1, 3), (3, 3), (5, 0), (6, 0)):
+        px(p, B_FRIDGE, 84 + dx, 52 + dy, '#3a7a3a')
+    # thumb-greasy grime round the handle, a drip down from the top seal
+    p.stain(B_FRIDGE, 88, 60, 5, 18, '#968c70', 0.35, 0.92, 0.4)
+    p.runs(B_FRIDGE, 30, 60, 126, 2, (6, 14), '#9e9478', 0.35)
     p.grain(B_FRIDGE, 0.03)
     p.fill(B_FRIDGE_LOW, '#b6ae96')
     p.mottle(B_FRIDGE_LOW, 8, 0.05, steps=3)
     p.reg(B_FRIDGE_LOW)[0:4] *= 0.7
+    # the lower door at a five-year-old's height: wax crayon loops, a scuff of shoe at the foot
+    r = B_FRIDGE_LOW
+    for i in range(18):
+        t = i / 17
+        x = int(6 + 18 * t + 3 * math.sin(t * 9))
+        y = int(14 + 6 * math.sin(t * 6.5))
+        px(p, r, x, y, '#b0402e', 0.8)
+        px(p, r, x + 1, y, '#b0402e', 0.5)
+    for i in range(10):
+        t = i / 9
+        px(p, r, int(10 + 10 * t), int(22 + 3 * math.cos(t * 7)), '#3a5a9a', 0.75)
+    p.stain(r, 16, 4, 9, 2, '#7a7262', 0.4, 0.85, 0.5)
+    p.grain(r, 0.03)
+
+    # the fridge's sides (48 x 48, u along the height): the same cream gone yellow, darker toward
+    # the floor, a scuff band where feet and the mop hit it, a drip from the worktop, grime in the seams
+    r = B_FRIDGE_SIDE
+    p.fill(r, '#b4ac94')
+    p.mottle(r, 10, 0.05, steps=3)
+    R = p.reg(r)
+    for i in range(48):
+        R[:, i] *= 0.8 + 0.2 * min(1.0, i / 20)     # u is the height: darker at the floor
+    R[:, 0:3] *= 0.82                               # the kick scuffs
+    R[0:2] *= 0.8                                   # the seams front and back
+    R[46:48] *= 0.8
+    for _ in range(14):
+        x, y = int(p.rng.random() * 8), int(p.rng.random() * 48)
+        R[y, x] = R[y, x] * 0.6
+    p.stain(r, 30, 20, 4, 3, '#8e8468', 0.3, 0.85, 0.4)
+    for k in range(2):                               # drips from the worktop's edge, run sideways (u = height)
+        y0 = 12 + 18 * k
+        for i in range(10 + 5 * k):
+            R[y0 + (i // 6), 47 - i] = R[y0 + (i // 6), 47 - i] * 0.6 + p.hex('#968c72') * 0.4
+    p.grain(r, 0.03)
+    # its top (32 x 32): a film of dust and kitchen grease, the ring a mug left, a strip of tape
+    # that once held a takeaway menu, two crumbs and a rust freckle at the corner
+    r = B_FRIDGE_TOP
+    p.fill(r, '#aca48a')
+    p.mottle(r, 8, 0.07, steps=3)
+    R = p.reg(r)
+    R[0:2] *= 0.82
+    R[30:32] *= 0.82
+    R[:, 0:2] *= 0.82
+    R[:, 30:32] *= 0.82
+    yy, xx = np.mgrid[0:32, 0:32]
+    dd = np.sqrt((xx - 20.5) ** 2 + (yy - 12.5) ** 2)
+    R[(dd > 2.0) & (dd < 3.0)] *= 0.74                # the mug ring (a 9 cm mug)
+    R[(dd <= 2.0)] *= 0.95
+    rect(p, r, 4, 6, 16, 9, '#c4b06e', 0.75)           # tape, yellowed
+    rect(p, r, 4, 6, 16, 7, '#a08c50', 0.5)
+    for (x, y) in ((24, 24), (9, 20)):
+        px(p, r, x, y, '#6a4a2a')
+    rect(p, r, 28, 27, 31, 30, '#7a4a2a', 0.6)
+    p.grain(r, 0.04)
 
     # PETER'S BADGE (64 x 40): Halcyon teal band with the sun-disc and the wordmark, his
     # photo, DEPOT 9 in big type, his name, the shift, an ID number and a barcode; worn
@@ -606,8 +725,8 @@ def paint_b(path):
     rect(p, r, 3, 3, 8, 8, '#2e6e6a', 0.35)
     px(p, r, 5, 5, '#d8e6d4')
     text(p, r, 11, 3, 'HALCYON', '#e8f0e4')
-    rect(p, r, 44, 3, 62, 8, '#245652')
-    text(p, r, 45, 3, 'STAFF', '#c8dcd4')
+    rect(p, r, 41, 2, 63, 9, '#245652')      # the STAFF tab: five 3-wide letters (19 px) inside the card
+    text(p, r, 43, 3, 'STAFF', '#c8dcd4')
     # photo: Peter, a dark-haired man's head and shoulders on pale blue
     rect(p, r, 2, 13, 17, 33, '#8a9eaa')
     rect(p, r, 6, 15, 13, 23, '#8a6a52')     # face
@@ -793,11 +912,7 @@ def paint_b(path):
     px(p, r, 12, 6, '#1a1a1a')
     px(p, r, 19, 6, '#1a1a1a')
     rect(p, r, 0, 20, 32, 32, '#a08a6a')
-    r = B_MAGNETS
-    p.fill(r, '#7a7a7a')
-    for i, c in enumerate(('#c03a2a', '#e0c03a', '#3a8a3a', '#2a5aa0', '#d07a2a', '#8a3aa0', '#e0e0d0', '#3a3a3a')):
-        rect(p, r, (i % 4) * 16, (i // 4) * 16, (i % 4) * 16 + 16, (i // 4) * 16 + 16, c)
-        rect(p, r, (i % 4) * 16 + 2, (i // 4) * 16 + 2, (i % 4) * 16 + 6, (i // 4) * 16 + 5, '#ffffff', 0.35)
+    paint_magnets(p)
     r = B_CRAYON
     p.fill(r, '#d0cab4')
     for i, c in enumerate(('#c03a2a', '#e0c03a', '#3a8a3a', '#2a5aa0', '#8a3aa0', '#1a1a1a', '#d07a2a', '#6a3a1a')):
@@ -1356,10 +1471,14 @@ def fridge(mat_a, mat_b):
     """A rounded 1960s fridge, 0.58 x 0.62 x 1.42, door hinged on its left. Front -Y."""
     m = pk.PMesh(density=120)
     w, d, h = 0.58, 0.62, 1.42
-    m.box((0, 0.02, h / 2), (w, d - 0.04, h), {'+x': A_ENAMEL, '-x': A_ENAMEL, '+y': A_ENAMEL, '-y': A_ENAMEL, '+z': A_ENAMEL, '-z': A_DARK}, skip=('-y',))
-    # the doors are on atlas B (the collage base): built in a second mesh joined below
+    # the kick plinth, set back under the body (atlas A)
+    m.box((0, 0.05, 0.03), (w - 0.06, d - 0.12, 0.06), A_DARK, skip=('-z',))
     ob = m.to_object('SM_PH_Fridge', mat_a)
+    # the body and the doors are on atlas B: its own worn sides and top (ART r4 #6: they were the
+    # flat cream A_ENAMEL tile), the collage base; built in a second mesh joined below
     mb = pk.PMesh(density=170)
+    mb.box((0, 0.02, (h + 0.06) / 2), (w, d - 0.04, h - 0.06), {'+x': B_FRIDGE_SIDE, '-x': B_FRIDGE_SIDE, '+y': B_FRIDGE_SIDE, '+z': B_FRIDGE_TOP, '-z': B_SPARE},
+           skip=('-y',), by_size=False)
     yf = -d / 2
     # upper door: the front panel (collage base), a rounded top edge band, a chrome handle
     mb.quad([Vector((-w / 2, yf, 0.6)), Vector((w / 2, yf, 0.6)), Vector((w / 2, yf, h - 0.03)), Vector((-w / 2, yf, h - 0.03))], B_FRIDGE)

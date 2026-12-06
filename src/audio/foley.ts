@@ -111,6 +111,7 @@ export const FOLEY_LEVELS = {
   // added after the rest: SEEDS follow this order, so new names go last and nothing else re-rolls
   clockTock: [-24.4, 'M', -9],
   suitWarn: [-22, 'M', -8],
+  bottleDown: [-25.5, 'M', -11],
 } as const satisfies Record<string, FoleyLevel>;
 
 export type FoleyName = keyof typeof FOLEY_LEVELS;
@@ -529,6 +530,44 @@ const setDown: Render = (sr, r) => {
   ring(out, exc, new ModeBank([[176, 0.05, 1], [318, 0.035, 0.8], [562, 0.025, 0.5]], sr), 1);
   chain(out, new Biquad('highpass', sr, 90, 0.7));
   return fadeEnds(out, sr, 0.0005, 0.05) as Float32Array<ArrayBuffer>;
+};
+
+/**
+ * A full squash bottle put down on a clothed table (1.4): the hollow plastic body knocks
+ * low and dull through the cloth (no ceramic ring: it must never read as the plates), the
+ * cap ticks, the table answers, and the squash slops once inside, a few low gulps settling.
+ */
+const bottleDown: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 0.7));
+  const exc = new Float32Array(out.length);
+  // the base meets the cloth: a soft, longish contact (the cloth takes the click off), a second
+  // smaller one as the bottle rocks onto its base
+  addPulse(exc, sr, 0.006, 0.0035, 1);
+  addPulse(exc, sr, 0.006 + rr(r, 0.05, 0.07), 0.003, 0.4);
+  ring(out, exc, new ModeBank([[240, 0.03, 1], [455, 0.022, 0.75], [780, 0.012, 0.4], [1260, 0.006, 0.18]], sr, rr(r, 0.96, 1.04)), 1);
+  // the table's boards under the cloth
+  ring(out, exc, new ModeBank([[118, 0.06, 1], [205, 0.04, 0.5]], sr), 0.6);
+  // the cap: one small plastic tick
+  const cap = new Float32Array(out.length);
+  addTick(cap, sr, r, 0.009, 0.00025, 0.35);
+  ring(out, cap, new ModeBank([[2450, 0.01, 1], [3900, 0.006, 0.5]], sr), 0.5);
+  // the squash slops: a few low gulps (damped chirps rising as each bubble closes)
+  let t = 0.07;
+  for (let k = 0; k < 4; k++) {
+    const f0 = rr(r, 210, 330) * (1 - k * 0.08);
+    const a = Math.round(t * sr);
+    const n = Math.round(sr * rr(r, 0.04, 0.07));
+    const g = 0.22 * Math.pow(0.6, k);
+    let ph = 0;
+    for (let i = 0; i < n && a + i < out.length; i++) {
+      const u = i / n;
+      ph += (2 * Math.PI * f0 * (1 + 0.6 * u)) / sr;
+      out[a + i] += g * Math.sin(ph) * Math.sin(Math.PI * u) * Math.exp(-3 * u);
+    }
+    t += rr(r, 0.06, 0.11);
+  }
+  chain(out, new Biquad('highpass', sr, 70, 0.7), new Biquad('lowpass', sr, 4200, 0.7));
+  return fadeEnds(out, sr, 0.0005, 0.12) as Float32Array<ArrayBuffer>;
 };
 
 /** Leah's fingertips on a framed photo: a soft glass tap, the frame knocking on the shelf, a tiny shift. */
@@ -1504,6 +1543,7 @@ const RENDER: Record<FoleyName, Render> = {
   clap,
   giggle,
   plates,
+  bottleDown,
   fridgeOpen,
   photoTouch,
   clockTick,

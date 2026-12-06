@@ -1457,7 +1457,55 @@ export function prepareLoadedModel(root: THREE.Object3D): void {
 /** The suit halo's size over the glass: the bezel's outline (GLASS 0.8375 x 0.79 of the housing's front). */
 export const HALO_GROW = 1.2;
 
-/** The front screen's halo and glint, on the bone the screen is skinned to (placed from the bind pose). */
+/**
+ * A screen's halo or glint quad. It rides the bone the screen is skinned to (so it follows
+ * the idle), not the screen itself, so `visible` would not cascade from the screen: its
+ * `visible` is its own flag AND its screen's. Hide the screen (a suit taken off, a part
+ * hidden) and its glow goes with it, with no scene code to keep in step (ART r4 #3: Peter
+ * wore the glint over his bare jacket all through 1.4). The screen is found by name
+ * (`userData.glowOf`, JSON-safe, so it survives every clone) in the nearest ancestor that
+ * holds it, once per instance; clones resolve their own copy. Unreal: the glow is part of
+ * the screen's material (an emissive layer), so hiding the screen component hides it.
+ */
+export class ScreenGlow extends THREE.Mesh {
+  /** The quad's own visibility (the `visible` setter writes it). */
+  ownVisible = true;
+  private screen: THREE.Object3D | null = null;
+
+  /** The screen this glow belongs to, found by name above it (null until it is in a model). */
+  screenOf(): THREE.Object3D | null {
+    if (this.screen) return this.screen;
+    const name = this.userData.glowOf as string | undefined;
+    if (!name) return null;
+    for (let a = this.parent; a; a = a.parent) {
+      const s = a.getObjectByName(name);
+      if (s) return (this.screen = s);
+    }
+    return null;
+  }
+
+  override copy(source: this, recursive?: boolean): this {
+    super.copy(source, recursive);
+    this.ownVisible = source.ownVisible;
+    this.screen = null;
+    return this;
+  }
+}
+// an accessor over Object3D's `visible` field (declared here: TypeScript will not let a
+// subclass turn a field into an accessor). Object3D's constructor writes it through the setter.
+Object.defineProperty(ScreenGlow.prototype, 'visible', {
+  configurable: true,
+  get(this: ScreenGlow): boolean {
+    if (!this.ownVisible) return false;
+    const s = this.screenOf();
+    return s ? s.visible : true;
+  },
+  set(this: ScreenGlow, v: boolean) {
+    this.ownVisible = v;
+  },
+});
+
+/** The front screen's halo and glint, on the bone the screen is skinned to (placed from the bind pose); both show only while the screen does (ScreenGlow). */
 function addScreenGlow(root: THREE.Object3D, mesh: THREE.Mesh): void {
   const geo = mesh.geometry;
   geo.computeBoundingBox();
@@ -1481,12 +1529,14 @@ function addScreenGlow(root: THREE.Object3D, mesh: THREE.Mesh): void {
   // the halo covers the glass and its bezel only (1.22 x the glass is the housing's front):
   // grown past it, it laid a smooth pale-blue bib over the wearer's collar, neck and chin
   // (art review r3). The light on the wearer is baked/lit by the scene, never this quad.
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(size.x * HALO_GROW, size.y * HALO_GROW), createGlowMaterial('#bcd0d0', 0.05, true, 'halo'));
+  const halo = new ScreenGlow(new THREE.PlaneGeometry(size.x * HALO_GROW, size.y * HALO_GROW), createGlowMaterial('#bcd0d0', 0.05, true, 'halo'));
   halo.name = 'halo';
+  halo.userData.glowOf = mesh.name;
   halo.renderOrder = 2;
   place(halo, centre.x, centre.y, front + 0.012);
-  const glint = new THREE.Mesh(new THREE.PlaneGeometry(0.035, 0.13), createGlowMaterial('#dfeee8', 0.45, false, 'streak'));
+  const glint = new ScreenGlow(new THREE.PlaneGeometry(0.035, 0.13), createGlowMaterial('#dfeee8', 0.45, false, 'streak'));
   glint.name = 'glint';
+  glint.userData.glowOf = mesh.name;
   glint.renderOrder = 3;
   place(glint, centre.x - size.x * 0.3, centre.y + size.y * 0.16, front + 0.006, -0.75);
 }

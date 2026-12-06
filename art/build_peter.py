@@ -503,7 +503,8 @@ def main():
     ao, _, actions = pk.finish(NAME, 'SK_Peter.glb', meshes, HEAD, J, A_POSE, pose, 9.0, height=1.8,
                                takes=[lambda a: at.sit_step(a, NAME, a_pose=A_POSE, arm_in=3.0, hands='lean', lid_open=HEAD.lid_open,
                                                             blinks=(2.1, 6.3)),
-                                      lambda a: at.gesture(a, NAME, pose, seconds=2.4, side='r')])
+                                      lambda a: at.gesture(a, NAME, pose, seconds=2.4, side='r'),
+                                      lambda a: at.gesture(a, NAME, pose, seconds=3.0, side='l', size=0.9, take='Talk2', beats=2, lean=3.0)])
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
     pk.previews(NAME, 1.8, FLAGS, HEAD, ao, actions)

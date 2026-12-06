@@ -275,6 +275,31 @@
     }
   },
   {
+    "Name": "p1__hold_backlight",
+    "Scene": "p1",
+    "Mark": "hold_backlight",
+    "Location": {
+      "X": 210,
+      "Y": -125,
+      "Z": 175
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
     "Name": "p2__okoye_young",
     "Scene": "p2",
     "Mark": "okoye_young",

@@ -1,67 +1,68 @@
-Name,Text,Seconds,Priority,OncePerScene
-sfx.hum.test,[A low electrical hum],3,ambience,True
-sfx.static.suit,[Static hisses],3,threat,True
-sfx.buzz.tube,[A fluorescent tube buzzes],3,ambience,True
-amb.rain.distant,"[Rain, somewhere overhead]",3,ambience,True
-sfx.siren.distant,"[A siren, far off]",3.5,ambience,False
-sfx.static.crackle,[Static crackles],2,threat,True
-sfx.drip,[Water drips],2,ambience,True
-sfx.breath.winded,[Leah gasps for breath],2.5,info,False
-sfx.breath.hard,[Leah breathes hard],2.5,info,False
-sfx.phone.ring,[Phone ringing],2,info,False
-sfx.cutscene.drone,[A low drone swells],3,info,False
-sfx.static.suit.near,[Static roars],2.5,threat,False
-sfx.static.suit.far,"[Faint static, across the street]",3,threat,False
-sfx.phone.ringback,[Ringing on the line],2.5,info,False
-sfx.door.locked,[The door rattles. Locked.],2.5,info,False
-sfx.p1.stairwell,[Something on the stairwell. Slow and wet.],4,threat,False
-sfx.p1.scream,"[Her mother screams: ""Leah!""]",3,threat,False
-sfx.p1.tv,[The little TV hisses],2.5,ambience,True
-sfx.p1.tv.dead,[The TV dies],2.5,info,False
-sfx.p1.flicker,[Every TV stutters at once],2.5,threat,False
-sfx.p1.warp,"[The static bends, low and wrong]",3,threat,True
-sfx.p1.creak,[The floor creaks],2,threat,True
-sfx.p2.steps,[Slow footsteps],2.5,info,True
-sfx.p2.door,[The closet door opens],2,info,False
-amb.p2.birds,"[Birds, outside]",3,ambience,True
-amb.1_4.kitchen,[Pans sizzle in the kitchen],3,ambience,True
-amb.1_4.kids,[The kids chatter and play],3,ambience,True
-amb.1_4.tv,[The TV murmurs low],3,ambience,True
-amb.1_4.wind,[Wind across the yards],3,ambience,True
-sfx.1_4.pot,[A pot lid rattles],2,info,True
-sfx.1_4.patter,[Small feet patter across the boards],2.5,info,False
-sfx.1_4.clap,[June claps],2,info,False
-sfx.1_4.giggle,[June giggles],2,info,False
-sfx.1_4.june_screen,[June's screen hisses louder as you get close],4,info,True
-sfx.1_4.plates,[Plates clink],2,info,False
-sfx.1_4.fridge,[The fridge door unsticks],2,info,False
-sfx.1_4.door,[The back door opens],2,info,False
-sfx.1_4.front_door,[The front door shuts],2,info,False
-amb.apt.city,"[Traffic, three floors down]",3,ambience,True
-sfx.apt.fridge,[The fridge hums],2.5,ambience,True
-amb.apt.tv.bed,[The broadcast drones on],3,ambience,False
-sfx.apt.floor.creak,[A floorboard creaks],1.6,ambience,False
-sfx.apt.lock.bolt,[The deadbolt holds],1.6,info,False
-sfx.apt.lock.knob,[The lock rattles. Locked.],1.6,info,False
-sfx.apt.lock.chain,[The chain rattles in its track],1.6,info,False
-sfx.apt.lock.unlock,[Locks turn back],1.6,info,False
-sfx.apt.door.open,[The door creaks open],2,info,False
-sfx.apt.suit.take,[Suit straps buckle],1.8,info,False
-sfx.apt.tv.blip,[The TV falls silent],1.4,info,False
-amb.shop.radio,[A radio murmurs a Halcyon broadcast],3,ambience,False
-sfx.shop.bell,[The shop bell jangles],2,info,False
-sfx.shop.counter_bell,[Ding],1.5,info,False
-sfx.shop.slide,[Plastic scrapes across the counter],2,info,False
-sfx.shop.radio_off,[Okoye clicks the radio off],2.5,info,False
-sfx.tuning.static,[Static hisses from the scope],2.5,info,False
-sfx.tuning.lock,[The hum steadies],2.5,info,False
-sfx.suit.warn,[Static crackles on the bench],1.6,info,False
-sfx.suit.burst,[The suit's screen bursts into static],2.5,threat,False
-sfx.phone.buzz,[Leah's phone buzzes],2,info,False
-amb.street.wind,[Wind in the overhead wires],3,ambience,True
-amb.street.traffic,"[Traffic, far off]",3,ambience,True
-amb.street.pa,"[A PA announcement echoes, far off]",3.5,ambience,False
-sfx.bird.chirp,[Birds on the rooftops],2.5,ambience,True
-sfx.birds.stop,[The birds stop],3,info,True
-sfx.door.shut,[The street door shuts behind her],2.5,info,False
-sfx.static.citizen,[A passing suit hisses],2.5,ambience,True
+Name,Text,Seconds,Priority,OncePerScene,CooldownSeconds
+sfx.hum.test,[A low electrical hum],3,ambience,True,0
+sfx.static.suit,[Static hisses],3,threat,True,0
+sfx.buzz.tube,[A fluorescent tube buzzes],3,ambience,True,0
+amb.rain.distant,"[Rain, somewhere overhead]",3,ambience,True,0
+sfx.siren.distant,"[A siren, far off]",3.5,ambience,False,0
+sfx.static.crackle,[Static crackles],2,threat,True,0
+sfx.drip,[Water drips],2,ambience,True,0
+sfx.breath.winded,[Leah gasps for breath],2.5,info,False,0
+sfx.breath.hard,[Leah breathes hard],2.5,info,False,0
+sfx.phone.ring,[Phone ringing],2,info,False,0
+sfx.cutscene.drone,[A low drone swells],3,info,False,0
+sfx.static.suit.near,[Static roars],2.5,threat,False,0
+sfx.static.suit.far,"[Faint static, across the street]",3,threat,False,0
+sfx.phone.ringback,[Ringing on the line],2.5,info,False,0
+sfx.door.locked,[The door rattles. Locked.],2.5,info,False,0
+sfx.p1.stairwell,[Something on the stairwell. Slow and wet.],4,threat,False,0
+sfx.p1.scream,"[Her mother screams: ""Leah!""]",3,threat,False,0
+sfx.p1.tv,[The little TV hisses],2.5,ambience,True,0
+sfx.p1.tv.dead,[The TV dies],2.5,info,False,0
+sfx.p1.flicker,[Every TV stutters at once],2.5,threat,False,0
+sfx.p1.warp,"[The static bends, low and wrong]",3,threat,True,0
+sfx.p1.creak,[The floor creaks],2,threat,True,0
+sfx.p2.steps,[Slow footsteps],2.5,info,True,0
+sfx.p2.door,[The closet door opens],2,info,False,0
+amb.p2.birds,"[Birds, outside]",3,ambience,True,0
+amb.1_4.kitchen,[Pans sizzle in the kitchen],3,ambience,True,0
+amb.1_4.kids,[The kids chatter and play],3,ambience,True,0
+amb.1_4.tv,[The TV murmurs low],3,ambience,True,0
+amb.1_4.wind,[Wind across the yards],3,ambience,True,0
+sfx.1_4.pot,[A pot lid rattles],2,info,True,0
+sfx.1_4.patter,[Small feet patter across the boards],2.5,info,False,0
+sfx.1_4.clap,[June claps],2,info,False,0
+sfx.1_4.giggle,[June giggles],2,info,False,20
+sfx.1_4.june_screen,[June's screen hisses louder as you get close],4,info,True,0
+sfx.1_4.plates,[Plates clink],2,info,False,0
+sfx.1_4.squash,[The squash bottle thunks down],2,info,False,0
+sfx.1_4.fridge,[The fridge door unsticks],2,info,False,0
+sfx.1_4.door,[The back door opens],2,info,False,0
+sfx.1_4.front_door,[The front door shuts],2,info,False,0
+amb.apt.city,"[Traffic, three floors down]",3,ambience,True,0
+sfx.apt.fridge,[The fridge hums],2.5,ambience,True,0
+amb.apt.tv.bed,[The broadcast drones on],3,ambience,False,0
+sfx.apt.floor.creak,[A floorboard creaks],1.6,ambience,False,0
+sfx.apt.lock.bolt,[The deadbolt holds],1.6,info,False,0
+sfx.apt.lock.knob,[The lock rattles. Locked.],1.6,info,False,0
+sfx.apt.lock.chain,[The chain rattles in its track],1.6,info,False,0
+sfx.apt.lock.unlock,[Locks turn back],1.6,info,False,0
+sfx.apt.door.open,[The door creaks open],2,info,False,0
+sfx.apt.suit.take,[Suit straps buckle],1.8,info,False,0
+sfx.apt.tv.blip,[The TV falls silent],1.4,info,False,0
+amb.shop.radio,[A radio murmurs a Halcyon broadcast],3,ambience,False,0
+sfx.shop.bell,[The shop bell jangles],2,info,False,0
+sfx.shop.counter_bell,[Ding],1.5,info,False,0
+sfx.shop.slide,[Plastic scrapes across the counter],2,info,False,0
+sfx.shop.radio_off,[Okoye clicks the radio off],2.5,info,False,0
+sfx.tuning.static,[Static hisses from the scope],2.5,info,False,0
+sfx.tuning.lock,[The hum steadies],2.5,info,False,0
+sfx.suit.warn,[Static crackles on the bench],1.6,info,False,0
+sfx.suit.burst,[The suit's screen bursts into static],2.5,threat,False,0
+sfx.phone.buzz,[Leah's phone buzzes],2,info,False,0
+amb.street.wind,[Wind in the overhead wires],3,ambience,True,0
+amb.street.traffic,"[Traffic, far off]",3,ambience,True,0
+amb.street.pa,"[A PA announcement echoes, far off]",3.5,ambience,False,0
+sfx.bird.chirp,[Birds on the rooftops],2.5,ambience,True,0
+sfx.birds.stop,[The birds stop],3,info,True,0
+sfx.door.shut,[The street door shuts behind her],2.5,info,False,0
+sfx.static.citizen,[A passing suit hisses],2.5,ambience,True,0

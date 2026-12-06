@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { prepareLoadedModel } from '../src/assets/placeholderModels';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { IdleAnimator, findIdleClip, poseAtIdle } from '../src/assets/modelAnimation';
 import { createPS1Material } from '../src/rendering/ps1Material';
 
@@ -45,6 +46,32 @@ describe('authored character models', () => {
     const p = spine.getObjectByName('halo')!.getWorldPosition(new THREE.Vector3());
     expect(p.z).toBeGreaterThan(0.24);
     expect(p.y).toBeCloseTo(1.35, 2);
+  });
+
+  it('the halo and glint hide with their screen, in the original and in every clone on its own (1.4 Peter: suit off)', () => {
+    const { root, screen } = fakeCharacter();
+    prepareLoadedModel(root);
+    const glint = root.getObjectByName('glint')!;
+    const halo = root.getObjectByName('halo')!;
+    expect(glint.visible).toBe(true);
+    const copy = cloneSkinned(root);
+    screen.visible = false;
+    expect(glint.visible).toBe(false);
+    expect(halo.visible).toBe(false);
+    // the clone follows its own screen, not the original's
+    expect(copy.getObjectByName('glint')!.visible).toBe(true);
+    copy.getObjectByName('screen_front')!.visible = false;
+    expect(copy.getObjectByName('glint')!.visible).toBe(false);
+    expect(copy.getObjectByName('halo')!.visible).toBe(false);
+    // a clone of a model whose screen is hidden still shows its glow once its own screen is back
+    const copy2 = cloneSkinned(copy);
+    copy2.getObjectByName('screen_front')!.visible = true;
+    expect(copy2.getObjectByName('glint')!.visible).toBe(true);
+    // the quad's own flag still works
+    screen.visible = true;
+    glint.visible = false;
+    expect(glint.visible).toBe(false);
+    expect(halo.visible).toBe(true);
   });
 
   it('a screenGain extra dims a screen (the kids\' suits) and drops its halo/glint', () => {

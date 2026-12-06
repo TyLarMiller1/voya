@@ -2553,9 +2553,9 @@
     "Payload": ""
   },
   {
-    "Name": "p1_closet_0870_sound",
+    "Name": "p1_closet_0830_sound",
     "Cutscene": "p1_closet",
-    "Time": 8.7,
+    "Time": 8.3,
     "Do": "sound",
     "Mode": "",
     "Id": "",
@@ -2622,9 +2622,9 @@
     "Payload": ""
   },
   {
-    "Name": "p1_closet_0940_objective",
+    "Name": "p1_closet_0840_objective",
     "Cutscene": "p1_closet",
-    "Time": 9.4,
+    "Time": 8.4,
     "Do": "objective",
     "Mode": "",
     "Id": "p1_still",
@@ -2691,9 +2691,9 @@
     "Payload": ""
   },
   {
-    "Name": "p1_closet_0940_flag",
+    "Name": "p1_closet_0840_flag",
     "Cutscene": "p1_closet",
-    "Time": 9.4,
+    "Time": 8.4,
     "Do": "flag",
     "Mode": "",
     "Id": "",
@@ -2760,9 +2760,9 @@
     "Payload": ""
   },
   {
-    "Name": "p1_closet_0940_emit",
+    "Name": "p1_closet_0840_emit",
     "Cutscene": "p1_closet",
-    "Time": 9.4,
+    "Time": 8.4,
     "Do": "emit",
     "Mode": "",
     "Id": "",
@@ -2829,9 +2829,9 @@
     "Payload": ""
   },
   {
-    "Name": "p1_closet_0940_camera",
+    "Name": "p1_closet_0840_camera",
     "Cutscene": "p1_closet",
-    "Time": 9.4,
+    "Time": 8.4,
     "Do": "camera",
     "Mode": "first",
     "Id": "",
@@ -2898,9 +2898,9 @@
     "Payload": ""
   },
   {
-    "Name": "p1_closet_0940_music",
+    "Name": "p1_closet_0840_music",
     "Cutscene": "p1_closet",
-    "Time": 9.4,
+    "Time": 8.4,
     "Do": "music",
     "Mode": "",
     "Id": "",
@@ -2967,9 +2967,9 @@
     "Payload": ""
   },
   {
-    "Name": "p1_closet_0940_post",
+    "Name": "p1_closet_0840_post",
     "Cutscene": "p1_closet",
-    "Time": 9.4,
+    "Time": 8.4,
     "Do": "post",
     "Mode": "",
     "Id": "",
@@ -7043,7 +7043,7 @@
     "Time": 11.8,
     "Do": "objective",
     "Mode": "",
-    "Id": "1_4_say_hi_june",
+    "Id": "1_4_say_hi_kids",
     "Asset": "",
     "Action": "",
     "Param": "",
@@ -8236,14 +8236,14 @@
         "Z": 95
       },
       "Rotation": {
-        "Pitch": -5.941,
+        "Pitch": -10.5091,
         "Yaw": -127.6476,
         "Roll": 0
       },
       "LookAt": {
         "X": 350,
         "Y": 10,
-        "Z": 72
+        "Z": 54
       },
       "FovH": 39.3201,
       "FovV": 30
@@ -8256,14 +8256,14 @@
         "Z": 94
       },
       "Rotation": {
-        "Pitch": -6.1076,
+        "Pitch": -11.0094,
         "Yaw": -127.0928,
         "Roll": 0
       },
       "LookAt": {
         "X": 350,
         "Y": 10,
-        "Z": 72
+        "Z": 54
       },
       "FovH": 36.7775,
       "FovV": 28
@@ -8374,14 +8374,14 @@
         "Z": 80
       },
       "Rotation": {
-        "Pitch": -1.9001,
+        "Pitch": -6.3105,
         "Yaw": 128.264,
         "Roll": 0
       },
       "LookAt": {
         "X": 350,
         "Y": 62,
-        "Z": 74
+        "Z": 60
       },
       "FovH": 41.8464,
       "FovV": 32
@@ -8394,14 +8394,14 @@
         "Z": 80
       },
       "Rotation": {
-        "Pitch": -1.9001,
+        "Pitch": -6.3105,
         "Yaw": 128.264,
         "Roll": 0
       },
       "LookAt": {
         "X": 350,
         "Y": 62,
-        "Z": 74
+        "Z": 60
       },
       "FovH": 36.7775,
       "FovV": 28
