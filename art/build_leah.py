@@ -174,8 +174,11 @@ LEAH_HEAD = pk.Head(chin=pk.L_CHIN, crown=pk.L_CROWN, cy=HCY)  # the kit's refer
 # beside his warm single): a warmer base, flush over the cheeks and the nose, the planes' shade
 # deeper under the cheekbones and the jaw, so the face keeps its form and colour under the
 # scenes' cool fills
+# ART r8 #5: the jaw and the cheek's side went grey under a cool fill (the "Don't." close-up):
+# the form's shadows fall warm (warm_shadow), the skin lives (mottle), the jaw's shade a touch lighter
 FACE = dict(skin='#a07962', planes=1.15, bands=0.5, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004,
-            cheek=('#a8604c', 0.2), nose=('#ac624e', 0.28), side_dark=0.5, jaw_shade=0.3,
+            warm_shadow=0.8, mottle=0.7,
+            cheek=('#a8604c', 0.2), nose=('#ac624e', 0.28), side_dark=0.5, jaw_shade=0.22,
             under_jaw=0.12, neck_shade=0.94)  # ART r7 #5: a softer throat (the black ring above the scarf)
 MOUTH_INNER = []  # the mouth slot's inner fold (tucked into the skull for the AO bake, like the lids)
 
@@ -820,6 +823,8 @@ def main():
             return None
         return out.normalized() + Vector((0, 0, 0.15)), 0.85 * smooth(1.40, 1.45, co.z) * (1 - smooth(1.488, 1.497, co.z))
     ck.bend_normals(body.data, throat)
+    # her face takes light as one rounded form (peoplekit.soften_face_normals, ART r8 #5)
+    pk.soften_face_normals(body, LEAH_HEAD)
     tex_path = os.path.join(ROOT, 'art/textures/T_Leah_D.png')
     img = paint(tex_path)
     body.data.materials.append(ck.make_material('M_Leah', img))
@@ -833,6 +838,9 @@ def main():
     for i in lids:
         body.data.vertices[i].co = lid_co[i]
     ck.multiply_vertex_colors(body, lambda co, n: 0.7 + 0.3 * min(1.0, max(0.0, co.z / 0.9)) ** 0.5)
+    # her face's own skin keeps its light: the scarf under her chin baked the lower face down to
+    # 0.4 and it read as a dark smear across the jaw in close-ups (peoplekit.FACE_AO_FLOOR, ART r8 #5)
+    ck.floor_vertex_colors(body, pk.FACE_AO_FLOOR, ('head', 'jaw') + ck.FACE_BONES, uv_min=(0.5, 0.5))
 
     # the suit over the coat: its own mesh, material and texture
     bs = ck.Builder()

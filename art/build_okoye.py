@@ -540,7 +540,8 @@ def paint(path):
         rim=('#5a3a30', 0.15), under_eye=('#3a241b', 0.3), age=0.0 if YOUNG else 0.9, crease=0.68,
         beard=('#6f6a63' if not YOUNG else '#18130f', 0.8), hairline_soft=0.002,
     )
-    pal.update(planes=1.1, bands=0.5, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.006)
+    # warm shadows on the cast's one paint (ART r8 #5): the form's shade falls to red-brown, not grey
+    pal.update(planes=1.1, bands=0.5, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.006, warm_shadow=0.6, mottle=0.5)
     pk.paint_face(Q, HEAD, pal)
     pk.paint_hair_shell(Q, '#3c3833' if not YOUNG else '#17130f', skin=skin, style='crop', grey=0.3 if not YOUNG else 0.0, edge=0.14)
     pk.paint_ears_lids(Q, '#56362a', '#4e3226', '#120a07')

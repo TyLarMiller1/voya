@@ -1606,6 +1606,7 @@ FACE_DEFAULT = dict(
     stubble=None, beard=None, freckles=0.0, smile_lines=0.0, forehead_lines=0.0, age=0.0,
     hair='#312a27', hairline_soft=0.003,
     planes=0.0, bands=0.0, catch='#d6cec4', catch_k=0.8, catch_size=1.0, hairline_fuzz=0.0,
+    warm_shadow=0.0, mottle=0.0,
 )
 
 
@@ -1720,7 +1721,15 @@ def paint_face(Q, H, pal, hairline=None, seed=3):
         dth = np.tile(bay, (Hh // 4 + 1, W // 4 + 1))[:Hh, :W]
         fq = (np.floor(form / st + dth) * st).astype(np.float32)
         form = form * (1 - p['bands']) + fq * p['bands']
-    reg *= form[..., None]
+    if p['warm_shadow']:
+        # painted warmth: the form's shadow falls off into red-brown, not grey (blood under the
+        # skin; the terminator of a painted face is warm). Each channel takes the form to its own
+        # power: red less, blue more, so a shadowed plane keeps its hue under a cool fill
+        w = p['warm_shadow']
+        fc = np.clip(form, 1e-3, None)
+        reg *= np.stack([fc ** (1 - 0.30 * w), fc ** (1 + 0.06 * w), fc ** (1 + 0.32 * w)], axis=-1)
+    else:
+        reg *= form[..., None]
     if p['under_eye']:
         mix(reg, gauss(aa, 24, 9, Z, 1.5735, 0.0024), p['under_eye'][0], p['under_eye'][1])
     if p['nose']:
@@ -1729,6 +1738,17 @@ def paint_face(Q, H, pal, hairline=None, seed=3):
         mix(reg, gauss(aa, 46, 10, Z, 1.548, 0.008), p['cheek'][0], p['cheek'][1])
     if p['blush']:
         mix(reg, gauss(aa, 44, 11, Z, 1.545, 0.009), p['blush'][0], p['blush'][1])
+    if p['mottle']:
+        # living skin, not wax: soft warm and cool patches in colour (not value), a ruddier nose
+        # tip, ears and cheeks, a faint olive under the jaw, and a fine broken grain over all of it
+        mk = p['mottle']
+        blot = Q.value_noise(W, Hh, 5)
+        mix(reg, np.clip((blot - 0.5) * 2.6, 0, 1) * (Z > 1.50), '#a8604c', 0.16 * mk)
+        mix(reg, np.clip((0.5 - blot) * 2.6, 0, 1) * (Z > 1.50), '#8a7a62', 0.10 * mk)
+        mix(reg, gauss(aa, 0, 5, Z, 1.5520, 0.0040) + gauss(aa, 44, 12, Z, 1.552, 0.010) * 0.8, '#b0584a', 0.14 * mk)
+        mix(reg, np.clip((1.512 - Z) / 0.014, 0, 1) * (aa < 110), '#6e6a52', 0.10 * mk)
+        grain = Q.rng.random((Hh, W)).astype(np.float32)
+        reg *= (1 + 0.05 * mk * (grain - 0.5))[..., None]
     age = p['age']
     if age:
         # forehead lines, crow's feet, the folds deeper, bags under the eyes
@@ -1754,13 +1774,18 @@ def paint_face(Q, H, pal, hairline=None, seed=3):
         mix(reg, bmask * (0.55 + 0.45 * grain), col, k)
     if p['stubble']:
         col, k = p['stubble']
-        # jaw, chin and upper lip, sparing the lips and the cheeks above the jawline
-        sm = ((Z < 1.541) & (aa < 112)) * np.clip((1.541 - Z) / 0.004, 0, 1)
+        # a day's growth follows the beard line, never a band across the face (ART r8 #5: a
+        # flat tint over the lower face read as a dark smear across the jaw): the upper lip,
+        # the chin and the jaw's underside full; up the jaw's side to the sideburn; the cheek
+        # clear above a line that falls from the sideburn to the mouth's corner. The edge is
+        # soft and thins out in stipple; the growth itself is a fine grain of hairs over a
+        # faint shadow, so the skin's warmth shows through it
+        zb = np.interp(aa, [0, 12, 16, 24, 40, 58, 74, 88, 104, 116], [1.541, 1.540, 1.531, 1.524, 1.519, 1.524, 1.540, 1.556, 1.552, 1.53])
+        sm = np.clip((zb - Z) / 0.007, 0, 1) * (aa < 116)
         sm *= 1 - ((aa < 14) & (Z > 1.517) & (Z < 1.532))
-        sm = np.where((aa > 30) & (Z > 1.512), sm * np.clip((1.53 - Z) / 0.018, 0, 1), sm)
         sm *= np.where(Z < 1.47, np.clip((Z - 1.452) / 0.018, 0, 1), 1.0)
-        grain = (Q.rng.random((Hh, W)) < 0.55) * 0.5 + 0.5
-        mix(reg, sm * grain, col, k)
+        dots = (Q.rng.random((Hh, W)) < 0.25 + 0.45 * sm).astype(np.float32)
+        mix(reg, sm * (0.3 + 0.7 * dots), col, k)
     if p['freckles'] > 0:
         fm = (Q.rng.random((Hh, W)) < 0.05) * gauss(aa, 30, 22, Z, 1.560, 0.010)
         mix(reg, fm, '#7a5040', p['freckles'])
@@ -2393,8 +2418,12 @@ def finish(name, glb, meshes, H, J, a_pose, pose_fn, seconds, extra_mats=None, a
     ao = ck.make_armature(skeleton(J, H))
     obs = [o for o, _ in meshes]
     ck.bind(obs, ao)
-    # no baked AO ring round the face and hair (charkit.floor_vertex_colors)
+    # no baked AO ring round the face and hair (charkit.floor_vertex_colors); the face's own skin
+    # (its atlas region) higher still: a collar, a scarf or a suit's box under the chin baked the
+    # lower face down to 0.66 and it read as a dark smear across the jaw (ART r8 #5)
     ck.floor_vertex_colors(body, 0.66, ('head', 'jaw') + ck.FACE_BONES)
+    ck.floor_vertex_colors(body, FACE_AO_FLOOR, ('head', 'jaw') + ck.FACE_BONES, uv_min=(0.5, 0.5))
+    soften_face_normals(body, H)
     ck.rebind_rest(ao, obs, [('upperarm_l', (0, 1, 0), -a_pose), ('upperarm_r', (0, 1, 0), a_pose)])
     rest_ankles = {sd: ao.data.bones['calf_' + sd].tail_local.copy() for sd in ('l', 'r')}
     plant = lambda a, t: ck.plant_feet(a, rest_ankles)  # noqa: E731
@@ -2415,6 +2444,8 @@ def finish(name, glb, meshes, H, J, a_pose, pose_fn, seconds, extra_mats=None, a
         ck.decimate_to_budget(solid, budget - screens)
     tris = {o.name: ck.tri_count(o) for o in obs}
     print(f'[{name}] triangles: {tris} total {sum(tris.values())}')
+    if budget and sum(tris.values()) > budget:
+        raise RuntimeError(f'[{name}] {sum(tris.values())} triangles after the decimation ladder: over the budget of {budget}')
     objs = [ao] + obs
     ck.export_glb(os.path.join(ROOT, 'public/assets/models', glb), objs)
     fbx = os.path.join(ROOT, f'art/export/unreal/SK_{name}.fbx')
@@ -2422,6 +2453,56 @@ def finish(name, glb, meshes, H, J, a_pose, pose_fn, seconds, extra_mats=None, a
     assert_takes(fbx, [a.name for a in actions])
     ao.animation_data.action = actions[0]
     return ao, tris, actions
+
+
+FACE_AO_FLOOR = 0.86
+FACE_SOFTEN = 0.45
+FACE_SOFTEN_UNDER = 0.75
+
+
+def soften_face_normals(body, H, k=FACE_SOFTEN, under=FACE_SOFTEN_UNDER, skull=None):
+    """
+    The face's shading normals bent toward an ellipsoid round the skull, the way a lighter
+    paints a face (ART r8 #5): the lower face and the jaw's underside face the floor 25-60
+    degrees (60 on the kids' small receding chins), and every scene's key is above the cast, so
+    a dark wedge ran from the nose across the jaw (black under a child's lip). The face goes `k`
+    of the way to the ellipsoid; under the jaw (down to the neck's top) `under` of the way, its
+    target held no steeper than 12 degrees below level, so the jaw's underside takes the light
+    a soft, bounce-lit form does. The painted planes (paint_face: the jaw's edge, under the jaw,
+    the neck) carry the form there. Only the head's skin (its atlas region: UV u, v >= 0.5); the
+    silhouette is unchanged. skull: (centre, radii) instead of the skin's bounding box.
+    Unreal: the same custom normals import with the mesh (Import Normals).
+    """
+    me = body.data
+    uvd = me.uv_layers[0].data
+    z0, z1, z2, z3 = H.Z(1.452), H.Z(1.470), H.Z(1.497), H.Z(1.520)
+    if skull is None:
+        pts = set()
+        for p in me.polygons:
+            for li in p.loop_indices:
+                u, v = uvd[li].uv
+                co = me.vertices[me.loops[li].vertex_index].co
+                if u >= 0.5 and v >= 0.5 and co.z >= z2:
+                    pts.add(tuple(co))
+        lo = Vector([min(p[i] for p in pts) for i in range(3)])
+        hi = Vector([max(p[i] for p in pts) for i in range(3)])
+        c, r = (lo + hi) / 2, (hi - lo) / 2
+    else:
+        c, r = Vector(skull[0]), Vector(skull[1])
+    floor_z = -math.sin(math.radians(12))
+
+    def fn(co, n, uv):
+        if uv[0] < 0.5 or uv[1] < 0.5 or co.z < z0:
+            return None
+        d = co - c
+        t = Vector((d.x / (r.x * r.x), d.y / (r.y * r.y), d.z / (r.z * r.z))).normalized()
+        if t.z < floor_z:
+            h = Vector((t.x, t.y, 0.0))
+            h = h.normalized() if h.length > 1e-6 else Vector((0, -1, 0))
+            t = (h * math.cos(math.radians(12)) + Vector((0, 0, floor_z)))
+        kk = under * ck.smooth(z0, z1, co.z) + (k - under) * ck.smooth(z2, z3, co.z)
+        return t, kk
+    ck.bend_normals(me, fn)
 
 
 def posed_z_range(frame=0):

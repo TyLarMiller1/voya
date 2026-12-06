@@ -338,7 +338,9 @@ def paint(path):
                    hair=hair, under_eye=('#6e5258', 0.42), age=0.3, nose=('#ac5f4c', 0.26), blush=('#a85c4c', 0.16), mouth_down=1.8,
                    rim=('#8e5a54', 0.5), cheek=('#a65e4a', 0.16))
     # her planes a little deeper (0.6 read flat): the form holds under a single low candle
-    pal.update(planes=0.9 if FATHER else 0.8, bands=0.4, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004)
+    # warm shadows on the cast's one paint (ART r8 #5): the form's shade falls to red-brown, not grey
+    pal.update(planes=0.9 if FATHER else 0.8, bands=0.4, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004,
+               warm_shadow=0.7, mottle=0.7 if FATHER else 0.5)
     pk.paint_face(Q, HEAD, pal)
     pk.paint_hair_shell(Q, '#30241a' if FATHER else '#3a2819', skin=skin, part=None if FATHER else 12, clumps=8, edge=0.08)
     pk.paint_ears_lids(Q, '#94664f' if not FATHER else '#86644f', '#806052', '#21140e')

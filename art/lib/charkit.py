@@ -727,12 +727,20 @@ DECIMATE_LADDER = [
 ]
 
 
-def decimate_to_budget(obs, budget, ladder=None, report=True):
+# the shoulder line is never collapsed: a face with any vertex weighted at least
+# DECIMATE_PROTECT_W on these bones stays (ART r8 #5: the upper arm's collapse reached up
+# into the shoulder cap and the collar's seam and crumpled them into facets in a two-shot)
+DECIMATE_PROTECT = ('clavicle_', 'neck_01', 'spine_03', 'head')
+DECIMATE_PROTECT_W = 0.2
+
+
+def decimate_to_budget(obs, budget, ladder=None, report=True, protect=DECIMATE_PROTECT):
     """
     Collapse-decimate faces by region (a face belongs to the bone most of its vertices
     weigh on) down the ladder until the meshes `obs` together are at or under `budget`
     triangles, each region by no more than its ratio; symmetric in X, UVs, colours and
-    weights interpolated by the collapse. Returns the triangles after.
+    weights interpolated by the collapse. Faces touching a `protect` bone (the shoulder
+    line, the collar, the head) are left out of every region. Returns the triangles after.
     """
     ladder = DECIMATE_LADDER if ladder is None else ladder
     total = lambda: sum(tri_count(o) for o in obs)  # noqa: E731
@@ -740,12 +748,17 @@ def decimate_to_budget(obs, budget, ladder=None, report=True):
     def region_faces(ob, prefixes):
         names = {g.index: g.name for g in ob.vertex_groups}
         dom = {}
+        guarded = set()
         for v in ob.data.vertices:
             if v.groups:
                 g = max(v.groups, key=lambda g: g.weight)
                 dom[v.index] = names[g.group]
+                if protect and any(gg.weight >= DECIMATE_PROTECT_W and names[gg.group].startswith(protect) for gg in v.groups):
+                    guarded.add(v.index)
         out = []
         for p in ob.data.polygons:
+            if any(i in guarded for i in p.vertices):
+                continue
             hits = sum(1 for i in p.vertices if dom.get(i, '').startswith(prefixes))
             if hits * 2 > len(p.vertices):
                 out.append(p.index)
@@ -1365,9 +1378,10 @@ def multiply_vertex_colors(ob, fn):
             ca.data[li].color = (c[0] * f, c[1] * f, c[2] * f, 1.0)
 
 
-def floor_vertex_colors(ob, floor, groups, min_weight=0.5):
+def floor_vertex_colors(ob, floor, groups, min_weight=0.5, uv_min=None):
     """
-    Raise the "Col" (AO) of vertices skinned >= min_weight to `groups` to at least `floor`.
+    Raise the "Col" (AO) of vertices skinned >= min_weight to `groups` to at least `floor`
+    (uv_min (u, v): only the corners whose UV is at or past it, e.g. the head's skin region).
     The head and its hair: hair hanging a few millimetres off the cheek baked a near-black
     ring round the face and the curtain's inner side, which the PS1 snap drew as a jagged
     dark outline on every silhouette in close-ups (the hair's own colour and the face's
@@ -1380,9 +1394,12 @@ def floor_vertex_colors(ob, floor, groups, min_weight=0.5):
     for v in me.vertices:
         if sum(g.weight for g in v.groups if g.group in gi) >= min_weight:
             hit.add(v.index)
+    uvd = me.uv_layers[0].data if uv_min else None
     for p in me.polygons:
         for li in p.loop_indices:
             if me.loops[li].vertex_index in hit:
+                if uvd is not None and (uvd[li].uv[0] < uv_min[0] or uvd[li].uv[1] < uv_min[1]):
+                    continue
                 c = ca.data[li].color
                 ca.data[li].color = (max(c[0], floor), max(c[1], floor), max(c[2], floor), 1.0)
     return len(hit)

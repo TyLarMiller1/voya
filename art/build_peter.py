@@ -177,10 +177,8 @@ def build_body(b):
     pk.build_head(b, HEAD)
     # --- hair: a short shell (receding a touch at the temples, a sideburn) ---
     pk.hair_shell(b, HEAD, hairline, HAIR_TOP, hair_off)
-    # a few short tufts standing off the crop at the front and crown: a broken silhouette, not a helmet
-    for a0, zl, d in ((-20, 1.660, (0.004, -0.010, 0.010)), (14, 1.668, (-0.004, -0.008, 0.012))):
-        c = HEAD.shell_pt(a0, HEAD.Z(zl), 0.006)
-        pk.lock(b, [c, c + Vector(d) * 0.6, c + Vector(d) * 1.2], [0.009, 0.006, 0.003], uv=R_HAIR_LOCK, sides=3, tip=0.004)
+    # (no separate tufts: two locks standing off the crop read as dark notches cut into his hair in
+    # close-up; the shell's own tufted offsets break the silhouette)
 
     # --- left arm (mirrored): jacket sleeve, the hoodie's cuff out past it, a bare hand ---
     m0 = b.mark()
@@ -218,11 +216,16 @@ def build_suit(b):
         return {'spine_03': 1.0}
     m0 = b.mark()
     top_f, top_b = ZC_F + HF / 2, ZC_B + HB / 2
-    path = [(0.112, -(F0_F + 0.045), top_f + 0.004), (0.114, -0.118, top_f + 0.018), (0.117, -0.090, 1.488), (0.119, -0.050, 1.516),
-            (0.120, 0.000, 1.528), (0.120, 0.050, 1.518), (0.118, 0.090, 1.494), (0.115, 0.112, top_b + 0.012), (0.113, F0_B + 0.04, top_b + 0.004)]
+    # over the shoulder outside the collar's turned-down edge and the hood's bunch (ART r8 #5: run
+    # at x 0.12 the strap passed through both and the shoulder crumpled into facets in the step's
+    # two-shot); it lies on the jacket's shoulder slope, its inner edge clear of the collar by ~2 cm
+    path = [(0.112, -(F0_F + 0.045), top_f + 0.004), (0.116, -0.118, top_f + 0.018), (0.124, -0.090, 1.487), (0.133, -0.050, 1.511),
+            (0.138, 0.000, 1.521), (0.135, 0.050, 1.511), (0.126, 0.090, 1.492), (0.117, 0.112, top_b + 0.012), (0.113, F0_B + 0.04, top_b + 0.004)]
     nrm = pk.strap_normals(path, (0, 0, 1.38))
     b.ribbon(path, nrm, 0.042, 0.007, strap_w, R_STRAP)
-    pk.buckle(b, path[2], path[3], (Vector(nrm[2]) + Vector(nrm[3])), (0.054, 0.034, 0.008), strap_w)
+    # the slide buckle, flat on the strap and barely wider than it (a tall box on the shoulder's
+    # turn caught the light as a white chip at 320 px)
+    pk.buckle(b, path[1], path[2], (Vector(nrm[1]) + Vector(nrm[2])), (0.046, 0.026, 0.005), strap_w)
     side = [(0.188, -(F0_F + 0.05), 1.205), (0.198, -0.090, 1.192), (0.188, -0.040, 1.185)]
     b.ribbon(side, [(1, -0.3, 0.1), (1, -0.5, 0.05), (1, -0.4, 0.0)], 0.03, 0.006, sw, R_STRAP)
     b.mirror_from(*m0)
@@ -294,7 +297,8 @@ def build_badge(b):
 # texture
 # ---------------------------------------------------------------------------
 
-SKIN = '#9a7663'
+# warm, a little ruddy (ART r8 #5: '#9a7663' went grey and waxy under the back step's cool fill)
+SKIN = '#a2735c'
 
 
 def paint(path):
@@ -424,6 +428,8 @@ def paint(path):
     P.rect_set(R_SOLE, 0, 6, 32, 8, '#4a3a2a')
     P.fill(R_CAP, '#141210')
     pk.paint_webbing(P)
+    # his buckles are dull, dark steel: bright metal read as a white chip on the shoulder at 320 px
+    P.rect_mul(R_METAL, 0, 0, 32, 16, 0.72)
     # the lanyard: faded red, a pale repeat print
     P.fill(R_LANYARD, '#7e2a22')
     P.noise(R_LANYARD, 3, 0.12)
@@ -433,10 +439,10 @@ def paint(path):
 
     Q = pk.to_512(P)
     pk.paint_face(Q, HEAD, dict(
-        planes=1.2, bands=0.5, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004,
-        skin=SKIN, under_eye=('#5a4250', 0.42), nose=('#a8624e', 0.18), cheek=('#a0624e', 0.16),
+        planes=1.35, bands=0.4, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004, warm_shadow=0.9, mottle=1.4,
+        skin=SKIN, under_eye=('#6a4a4e', 0.38), nose=('#ac5e4a', 0.22), cheek=('#a85e4a', 0.20),
         lip_up='#875a50', lip_lo='#8e5e54', lip_k=0.5, iris='#4a3a26', iris_ring='#2a2014', brow='#26201c', brow_w=1.3, brow_lift=0.5,
-        stubble=('#5e4a3e', 0.42), smile_lines=0.16, forehead_lines=0.09, hair='#2a2320', rim=('#8a5a52', 0.4), sockets=0.33,
+        stubble=('#4e3e34', 0.42), smile_lines=0.16, forehead_lines=0.09, hair='#2a2320', rim=('#8a5a52', 0.4), sockets=0.38,
     ), hairline=hairline)
     pk.paint_hair_shell(Q, '#2c2421', sheen=0.22, part=None, skin=SKIN, style='tufts', tone='#262020', clumps=6, edge=0.12)
     pk.paint_strands(Q, R_HAIR_LOCK, '#3a302b', period=5, amp=0.35)
@@ -464,16 +470,18 @@ def paint(path):
             card[int(ch * 0.08):int(ch * 0.28), x] = hexa('#1e1e1c')
     card *= (1 - 0.1 * Q.value_noise(Ww, ch, 4))[..., None]
     ph = reg[:hp]
-    ph[:] = hexa('#b4b8b0')
-    ph[: hp // 2] = hexa('#6e7a52')
+    # a faded print handled for months: a bleached sky, yellowed borders (paper white read as a
+    # bright speck on his strap in the step's two-shot)
+    ph[:] = hexa('#9a9a8a')
+    ph[: hp // 2] = hexa('#5e6a48')
     ph[hp // 5: hp * 4 // 5, Ww // 4: Ww // 4 + 6] = hexa('#c4782c')
     ph[hp // 5: hp * 3 // 5, Ww // 2 + 4: Ww // 2 + 9] = hexa('#c45a6e')
     ph[hp * 4 // 5 - 3: hp * 4 // 5, Ww // 4: Ww // 4 + 6] = hexa('#9c7a66')
     ph[hp * 3 // 5 - 3: hp * 3 // 5, Ww // 2 + 4: Ww // 2 + 9] = hexa('#9c7a66')
-    ph[:2] = hexa('#e0dcd0')
-    ph[-2:] = hexa('#e0dcd0')
-    ph[:, :2] = hexa('#e0dcd0')
-    ph[:, -2:] = hexa('#e0dcd0')
+    ph[:2] = hexa('#b0a88e')
+    ph[-2:] = hexa('#b0a88e')
+    ph[:, :2] = hexa('#b0a88e')
+    ph[:, -2:] = hexa('#b0a88e')
     ph *= (1 - 0.15 * Q.value_noise(Ww, hp, 3))[..., None]
     Q.posterize(64)
     return Q.save(path, f'T_{NAME}_D')

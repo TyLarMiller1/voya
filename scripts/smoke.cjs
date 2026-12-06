@@ -61,6 +61,8 @@
  *      (fpArms): P.1's set in young Leah's arms, 1.1's lock take, suit and leave cutscene, 1.2's take and phone.
  *      heldPropsWarm: no shader program compiles after the fade-in through P.1's handover, 1.1's suit
  *      and 1.2's screen grabs; the dialogue's murmur and ring are loaded at boot.
+ *      castFaceShading: every cast head's lower face shades as one rounded form (normals, face AO),
+ *      Peter's skin is warm and even, the first-person sleeves are round and in budget.
  * Every check waits on a game-state condition with a generous timeout
  * (SMOKE_WAIT ms, default 45000), never on wall-clock time alone, so a loaded
  * machine only makes it slower. Prints a PASS/FAIL line per check and a
@@ -7078,6 +7080,171 @@ async function characterR7(browser) {
 }
 
 /**
+ * Phase 3 fix round 8, characters (ART r8 #5): faces in close-up. Every cast head's lower face
+ * (lips to chin, the head's skin region) has shading normals bent toward the skull
+ * (peoplekit.soften_face_normals: none faces the floor more than ~30 degrees, so an overhead key
+ * leaves no dark wedge across the jaw) and its baked AO floored (>= 0.85, FACE_AO_FLOOR: no
+ * collar smear); Peter's painted skin is warm and even (cheek lower/upper >= 0.93, (R-B)/sum
+ * >= 0.17); the first-person sleeves are round (>= 12 sides per forearm ring) and the arms stay
+ * under 1,000 triangles. Close-ups of the cast heads and both arms.
+ */
+async function castFaceShading(browser) {
+  const page = await newPage(browser, 'cast-faces-r8');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const ids = ['model.leah', 'model.mother', 'model.father', 'model.okoye', 'model.okoye_young', 'model.peter', 'model.dana', 'model.milo', 'model.june', 'model.leah_young'];
+  const res = await page.evaluate(async (ids) => {
+    const g = window.__game;
+    await g.assets.preload(ids);
+    const out = {};
+    for (const id of ids) {
+      const m = g.assets.getModel(id);
+      let body = null;
+      m.traverse((o) => {
+        if (o.isSkinnedMesh && o.name.startsWith('SK_') && (!body || o.geometry.attributes.position.count > body.geometry.attributes.position.count)) body = o;
+      });
+      if (!body) {
+        out[id] = { err: 'no body' };
+        continue;
+      }
+      const P = body.geometry.attributes.position;
+      const N = body.geometry.attributes.normal;
+      const U = body.geometry.attributes.uv;
+      const C = body.geometry.attributes.color;
+      let top = -1e9;
+      for (let i = 0; i < P.count; i++) top = Math.max(top, P.getY(i));
+      // the lower face's front, lips to just under the chin (bind pose: +Z is the front), head skin only
+      const lo = top * (1 - 0.135);
+      const hi = top * (1 - 0.095);
+      let n = 0;
+      let minNy = 1;
+      let sumNy = 0;
+      let minAo = 1;
+      for (let i = 0; i < P.count; i++) {
+        const y = P.getY(i);
+        if (y < lo || y > hi || Math.abs(P.getX(i)) > 0.035 || P.getZ(i) < 0.03 || U.getX(i) < 0.5 || U.getY(i) > 0.5) continue;
+        n++;
+        minNy = Math.min(minNy, N.getY(i));
+        sumNy += N.getY(i);
+        if (C) minAo = Math.min(minAo, C.getX(i));
+      }
+      out[id] = { n, minNy: +minNy.toFixed(2), meanNy: +(sumNy / Math.max(1, n)).toFixed(2), minAo: +minAo.toFixed(2) };
+    }
+    // Peter's head texture (R_HEAD: the atlas's top-right quarter in glTF image space)
+    const pm = g.assets.getModel('model.peter');
+    let map = null;
+    pm.traverse((o) => { if (o.isSkinnedMesh && o.name.startsWith('SK_')) map = o.material.map; });
+    let skin = null;
+    if (map?.image) {
+      const img = map.image;
+      const W = img.width;
+      const cv = document.createElement('canvas');
+      cv.width = W;
+      cv.height = img.height;
+      const cx = cv.getContext('2d');
+      cx.drawImage(img, 0, 0);
+      const s = W / 256;
+      const box = (x0, y0, x1, y1) => {
+        const d = cx.getImageData(Math.round((128 + x0) * s), Math.round(y0 * s), Math.round((x1 - x0) * s), Math.round((y1 - y0) * s)).data;
+        let r = 0, gg = 0, b = 0;
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
+        const k = d.length / 4;
+        return { lum: (r + gg + b) / 3 / k, warm: (r - b) / (r + gg + b) };
+      };
+      const up = box(30, 60, 50, 75);
+      const low = box(30, 82, 50, 97);
+      skin = { ratio: +(low.lum / up.lum).toFixed(3), warm: +low.warm.toFixed(3) };
+    }
+    return { out, skin };
+  }, ids);
+  const faces = Object.entries(res.out).filter(([, r]) => r.err || r.n < 6 || r.minNy < -0.5 || r.minAo < 0.85);
+  check('cast faces: no lower-face shading normal faces the floor (ny >= -0.5) and the face AO is floored (>= 0.85) on every cast head',
+    faces.length === 0, JSON.stringify(res.out));
+  check("cast faces: Peter's painted skin is warm and even across the jaw (cheek lower/upper >= 0.93, (R-B)/sum >= 0.17)",
+    !!res.skin && res.skin.ratio >= 0.93 && res.skin.warm >= 0.17, JSON.stringify(res.skin));
+
+  // close-ups at a cutscene's distance (~0.6 m, 40 degrees) under the test room's light
+  for (const id of ['model.peter', 'model.milo', 'model.leah']) {
+    await page.evaluate((id) => {
+      const g = window.__game;
+      const sc = g.scenes.current.scene;
+      if (window.__face) window.__face.removeFromParent();
+      const m = g.assets.getModel(id);
+      m.position.set(0, 0, -1.2);
+      sc.add(m);
+      window.__face = m;
+      let top = 0;
+      m.traverse((o) => { if (o.isSkinnedMesh) { o.geometry.computeBoundingBox(); top = Math.max(top, o.geometry.boundingBox.max.y); } });
+      const eye = top * 0.94;
+      const cam = g.player.camera.clone();
+      cam.fov = 40;
+      cam.updateProjectionMatrix();
+      cam.position.set(0.25, eye + 0.02, -0.58);
+      cam.lookAt(0, eye - 0.04, -1.2);
+      g.activeCamera = cam;
+    }, id);
+    await frames(page, 6);
+    await shot(page, `cast-faces-r8-${id.replace('model.', '')}.png`);
+  }
+  await page.evaluate(() => {
+    window.__face?.removeFromParent();
+    window.__game.activeCamera = window.__game.player.camera;
+  });
+
+  // the first-person sleeves: round rings, under budget
+  const arms = await page.evaluate(async () => {
+    const g = window.__game;
+    const ids = ['model.arms.leah', 'model.arms.leah_young'];
+    await g.assets.preload(ids);
+    const out = {};
+    for (const id of ids) {
+      const m = g.assets.getModel(id);
+      let tris = 0;
+      let body = null;
+      m.traverse((o) => {
+        if (!o.isMesh) return;
+        tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+        if (o.isSkinnedMesh && (!body || o.geometry.attributes.position.count > body.geometry.attributes.position.count)) body = o;
+      });
+      if (!body) { out[id] = { tris, err: 'no skinned mesh' }; continue; }
+      const sk = body.skeleton;
+      const bi = sk.bones.findIndex((b) => b.name === 'lowerarm_l');
+      const hi = sk.bones.findIndex((b) => b.name === 'hand_l');
+      if (bi < 0 || hi < 0) { out[id] = { tris, err: 'no lowerarm_l / hand_l' }; continue; }
+      // bind-pose joint positions (the inverse of each bone's inverse bind matrix)
+      const e = sk.boneInverses[bi].clone().invert().elements;
+      const h = sk.boneInverses[hi].clone().invert().elements;
+      const ax = [h[12] - e[12], h[13] - e[13], h[14] - e[14]];
+      const len = Math.hypot(ax[0], ax[1], ax[2]);
+      const P = body.geometry.attributes.position;
+      const SI = body.geometry.attributes.skinIndex;
+      const SW = body.geometry.attributes.skinWeight;
+      const rings = new Map();
+      for (let i = 0; i < P.count; i++) {
+        let w = 0;
+        for (let k = 0; k < 4; k++) if (SI.getComponent(i, k) === bi) w += SW.getComponent(i, k);
+        if (w < 0.99) continue;
+        const t = ((P.getX(i) - e[12]) * ax[0] + (P.getY(i) - e[13]) * ax[1] + (P.getZ(i) - e[14]) * ax[2]) / (len * len);
+        if (t < 0.2 || t > 0.8) continue;
+        const key = Math.round(t * 400);
+        const s = rings.get(key) ?? new Set();
+        s.add(`${P.getX(i).toFixed(4)},${P.getY(i).toFixed(4)},${P.getZ(i).toFixed(4)}`);
+        rings.set(key, s);
+      }
+      let sides = 0;
+      for (const s of rings.values()) sides = Math.max(sides, s.size);
+      out[id] = { tris, sides };
+    }
+    return out;
+  });
+  const badArms = Object.entries(arms).filter(([, r]) => r.err || r.tris > 1000 || r.sides < 12);
+  check('fp arms: the sleeves are round (>= 12 sides per forearm ring) and each arms model stays under 1,000 triangles',
+    badArms.length === 0, JSON.stringify(arms));
+  check('no console errors (cast faces r8)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * Phase 3 fix round 6, characters (ART r6 #2-#4): the first-person arms are lit by the room
  * (ViewArms' light probe from the scene's baked light, the lights that reach the hands, the
  * hands' fill) and not a black cut-out; the lock take's hand is brighter on screen than the
@@ -7614,7 +7781,7 @@ async function uiRound7(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -7696,6 +7863,7 @@ async function uiRound7(browser) {
       await characterKits(browser);
       await characterFacesR5(browser);
       await characterR6(browser);
+      await castFaceShading(browser);
       await characterArtR3(browser);
       await cityWindows(browser);
       await setLayouts(browser);
