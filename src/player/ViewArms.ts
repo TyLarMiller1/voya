@@ -110,6 +110,10 @@ export const TAKE_MARKS: Record<string, TakeMarks> = {
   A_LeahArms_Idle: { loop: true },
   A_LeahYoungArms_Idle: { loop: true },
   A_LeahYoungArms_HoldTV: { loop: true },
+  /** Posed holds (loop): the phone in the hand, the suit held, a carried prop. */
+  A_LeahArms_GripPhone: { loop: true, parts: ['phone', 'phone_screen'] },
+  A_LeahArms_GripSuit: { loop: true },
+  A_LeahArms_GripCarry: { loop: true },
 };
 
 /** Optional parts of the rigs: hidden unless the playing take lists them. */
