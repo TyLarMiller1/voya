@@ -1902,7 +1902,7 @@ async function fpArms(browser) {
  * take holds up to her eye (its screen on screen, in the frame's middle band); both rigs
  * under 1,000 triangles with the sleeves' folds.
  */
-async function fpPropsR5(browser) {
+async function firstPersonHeldProps(browser) {
   const page = await newPage(browser, 'fp-props');
   const project = (expr) => page.evaluate((expr) => {
     // eslint-disable-next-line no-new-func
@@ -2423,7 +2423,7 @@ async function peterHomeStaging(browser) {
  * is captioned once per cooldown; the squash goes down with its own sound; on the back step
  * Leah's screen runs low and dull beside Peter's, with the captions in the low band.
  */
-async function peterHomeRound4(browser) {
+async function peterHomeGreetings(browser) {
   const page = await newPage(browser, 'peter-home-r4');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
   await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
@@ -2524,7 +2524,7 @@ async function peterHomeRound4(browser) {
  * doors' colliders come from their models and turn with them; the lino is SM_PH_Lino (tile); a
  * badge already examined is not pushed in on again at the fridge; the back step's shots.
  */
-async function peterHomeRound5(browser) {
+async function peterHomeExchangeAndDoors(browser) {
   const page = await newPage(browser, 'peter-home-r5');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
   await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
@@ -2798,7 +2798,7 @@ async function endCard(browser) {
  * to her spot, both on their marks at the hand-over; Milo gets up as Leah comes over.
  * Screenshots peter-home-r7-*.png.
  */
-async function peterHomeRound7(browser) {
+async function peterHomeHallAndOpening(browser) {
   const page = await newPage(browser, 'peter-home-r7');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
   await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
@@ -2891,7 +2891,7 @@ async function peterHomeRound7(browser) {
  * off the camera, at the key's mark), her lids held open through "Don't." and her eyes on the
  * upper third; and the family's per-frame acting allocates (almost) nothing.
  */
-async function peterHomeRound6(browser) {
+async function peterHomeTuningAndBackStepKey(browser) {
   const page = await newPage(browser, 'peter-home-r6');
   const warns = [];
   page.on('console', (m) => {
@@ -3449,7 +3449,7 @@ async function stayBrightScare(browser) {
  * suit on) and its positioned sounds are scenes.json `sounds`. ART #8: the morning is grey
  * daylight, not night (the window view's mean level and a neutral cast in the linear target).
  */
-async function stayBrightR7(browser) {
+async function stayBrightMarksAndDaylight(browser) {
   const page = await newPage(browser, '1_1-r7');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
   await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.scenes.current.broadcasting === true);
@@ -3559,7 +3559,7 @@ async function stayBrightR7(browser) {
  * spawn she stays on it. ART #11, her own block has people on it (a neighbour on the stoop across
  * the road, one at the laundry). ENG #4: the street door's shut is scenes.json sound `door_shut`.
  */
-async function walkToWorkR7(browser) {
+async function walkToWorkStoop(browser) {
   const page = await newPage(browser, 'walk-to-work-r7');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
   await until(page, () => window.__game?.scenes.current?.id === '1_1b' && window.__game.state === 'playing');
@@ -3815,7 +3815,7 @@ async function streetThreatCaptionsDrop(browser) {
  * never becomes an objective (r7). FEEL #4: round two of the locks is one press that
  * runs her hands over all three, quicker than round one, under one caption of its own.
  */
-async function stayBrightR6(browser) {
+async function stayBrightTvAndLockRecheck(browser) {
   const page = await newPage(browser, '1_1-r6');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
   await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.cutscenes.playing === '1_1_wake');
@@ -3911,7 +3911,7 @@ async function stayBrightR6(browser) {
  * line. ART #6, the billboard reads from the corner with the street sign out of its sightline.
  * ENG #3: the view culler allocates nothing per frame (records in typed arrays).
  */
-async function walkToWorkR6(browser) {
+async function walkToWorkLookedAtLines(browser) {
   const page = await newPage(browser, 'walk-to-work-r6');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
   await until(page, () => window.__game?.scenes.current?.id === '1_1b' && window.__game.state === 'playing');
@@ -4199,7 +4199,7 @@ async function prologueFixes(browser) {
   await page.close();
 }
 
-async function prologueRound2(browser) {
+async function prologueClosetToP2(browser) {
   // P.1's closet shots (Leah's eyes, her mother lit by the set, a held-back mouth), the scare with
   // no sting, the hiss carried over the black into P.2 with a short authored black, and a P.2 skip
   // that lands on the (unskippable) title cards.
@@ -4314,7 +4314,7 @@ async function prologueRound2(browser) {
  * the look hint, offers no skip on a first run and a hold-to-skip once seen; the crouch hint in
  * her room; P.2's title cards skip once seen.
  */
-async function prologueRound4(browser) {
+async function prologueCrackAndSkip(browser) {
   let page = await newPage(browser, 'prologue-r4-hold');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
   await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
@@ -4463,7 +4463,7 @@ async function prologueRound4(browser) {
  * set near empty; a set that dies on the walk never starts the closet cutscene, even carried into
  * its box, and the restart gives a fresh one.
  */
-async function prologueRound5(browser) {
+async function prologueOpeningRoom(browser) {
   let page = await newPage(browser, 'prologue-r5-room');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
   await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.free === true, null, WAIT);
@@ -4607,7 +4607,7 @@ async function prologueRound5(browser) {
 // player's look overrides), the barricade made of furniture, the closet's low rail that needs a crouch,
 // the set low in the frame, the door hinges and the toppled bookcase as marks, the birds as a sound,
 // and P.2's door shot pulled back into the closet with Okoye a silhouette (ART r7 #2, #4, #7; FEEL r7 #4)
-async function prologueRound7(browser) {
+async function prologueOpeningFraming(browser) {
   let page = await newPage(browser, 'prologue-r7-open');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
   await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading && window.__game.scenes.current.time > 1.5, null, WAIT);
@@ -4852,7 +4852,7 @@ async function prologueOpeningGaze(browser) {
   }
 }
 
-async function prologueRound6(browser) {
+async function prologueCandleCarryAndInserts(browser) {
   let page = await newPage(browser, 'prologue-r6-open');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
   await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.free === true && window.__game.fade.level < 0.05, null, WAIT);
@@ -4969,7 +4969,7 @@ async function prologueRound6(browser) {
   await page.close();
 }
 
-async function unrealRound3(browser) {
+async function sceneDataStaging(browser) {
   let page = await newPage(browser, 'unreal-r3');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
   await until(page, () => window.__game?.scenes.current?.id === '1_2' && !window.__game.scenes.isLoading);
@@ -5144,7 +5144,7 @@ async function okoyeShop(browser) {
  * warned (the crackle plays ~WARN_SEC before it) and the dusk is graded (blue-hour shadows, the
  * sodium lamps on); 1.4's first frame in her eyes keeps Peter off the line to June.
  */
-async function sceneFeelR3(browser) {
+async function sceneFeelBroadcastAndDusk(browser) {
   let page = await newPage(browser, 'feel-r3-1_1');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
   await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.scenes.current.broadcasting === true);
@@ -5888,7 +5888,7 @@ async function testRoomViewGated(browser) {
  *    scene that entered and counts only frames with a live picture on both sides. Its numbers
  *    are logged: under SwiftShader they say little, on a real GPU they are the load-hitch check.
  */
-async function engineRound6(browser) {
+async function staleSaveAndFrameStats(browser) {
   const page = await newPage(browser, 'engine-r6');
   await stubPointerLock(page);
   await page.goto(`${BASE}?debug=1`);
@@ -5949,7 +5949,7 @@ async function engineRound6(browser) {
  * interaction prompt follows a (fake) gamepad and never flips back to the key on its own;
  * ?debug=0 keeps the overlay shut; the seizure notice gives way to the key art at once.
  */
-async function engineRound4(browser) {
+async function chunkFailureAndSharedTextures(browser) {
   // A scene chunk that cannot be fetched (a new deploy replaced the hashed files under a player
   // mid-session, or the connection dropped): fetched once more, then the load-failure card with
   // RELOAD over black, never the developer test room (ENG r4 #1). No ?debug: the production path.
@@ -6006,7 +6006,7 @@ async function engineRound4(browser) {
   }
 }
 
-async function engineRound2(browser) {
+async function assetReleaseAndPadPrompt(browser) {
   // asset release: p1 -> 1_4 -> p1 -> 1_4 -> p1, GPU textures and geometries by visit
   {
     const page = await newPage(browser, 'asset-release');
@@ -6120,7 +6120,7 @@ async function engineRound2(browser) {
  * and the TV end cold on screen. FEEL #3: the floorboard's caption once per cooldown, and
  * never for the leave cutscene's step.
  */
-async function stayBrightR5(browser) {
+async function stayBrightSourceLighting(browser) {
   const page = await newPage(browser, '1_1-r5');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
   await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.cutscenes.playing === '1_1_wake');
@@ -6181,7 +6181,7 @@ async function stayBrightR5(browser) {
  * to 1.2 from a framed shot of the storefront (cutscene 1_1b_enter: third person, Leah at the
  * door, then 1.2).
  */
-async function walkToWorkR5(browser) {
+async function walkToWorkStillFigure(browser) {
   const page = await newPage(browser, 'walk-to-work-r5');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
   await until(page, () => window.__game?.scenes.current?.id === '1_1b' && window.__game.state === 'playing');
@@ -6259,7 +6259,7 @@ async function walkToWorkR5(browser) {
   await page.close();
 }
 
-async function stayBrightR4(browser) {
+async function stayBrightWindowAndLeave(browser) {
   const page = await newPage(browser, '1_1-r4');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
   await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.cutscenes.playing === '1_1_wake');
@@ -6329,7 +6329,7 @@ async function stayBrightR4(browser) {
  * walkers pass Leah, standing or walking at them, with a metre of air (centres >= PASS_MIN
  * 1.1 m) and never step off the kerb; a shot of the render facades (no grid of stains).
  */
-async function walkToWorkR4(browser) {
+async function walkToWorkSignLineAndWalkers(browser) {
   const page = await newPage(browser, 'walk-to-work-r4');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
   await until(page, () => window.__game?.scenes.current?.id === '1_1b');
@@ -6805,7 +6805,7 @@ async function noWebGL() {
  * of the screens are asserted by the Blender builds (peoplekit.crt_depth,
  * charkit.assert_hands_clear).
  */
-async function characterArtR3(browser) {
+async function characterNamesAndExpressions(browser) {
   const page = await newPage(browser, 'characters-r3');
   await page.goto(`${BASE}?debug=1&autostart=1`);
   await inPlay(page);
@@ -6970,7 +6970,7 @@ async function characterKits(browser) {
  * warm, the post grade left alone), two shots (a square-on wide, a long lens on the figure facing
  * the shop) and a fade that lands on the clock with half a second of black.
  */
-async function okoyeShopRound5(browser) {
+async function okoyeShopDusk(browser) {
   const page = await newPage(browser, '1_2-r5');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
   await inPlay(page);
@@ -7026,7 +7026,7 @@ async function okoyeShopRound5(browser) {
  * lit sign no longer sits behind the values), and the end card's STOP counter holds the run's
  * play time (MenuSystem.playMs: real time while playing), not the page's time since boot.
  */
-async function menusRound5(browser) {
+async function menuBackdropAndPlayTime(browser) {
   const page = await newPage(browser, 'menus-r5');
   await page.goto(`${BASE}?debug=1`);
   await onTitle(page);
@@ -7065,7 +7065,7 @@ async function menusRound5(browser) {
  * moves and the notice never arms behind the player's back (ENG r6 #5); the pause card opened in a
  * cutscene shows no objective line (the cutscene may be about to change it: FEEL r6).
  */
-async function menusRound6(browser) {
+async function menuClockAndPauseObjective(browser) {
   const page = await newPage(browser, 'menus-r6');
   await page.goto(`${BASE}?debug=1`);
   await until(page, () => window.__game?.menus.noticeUp === true, null, WAIT);
@@ -7124,7 +7124,7 @@ async function menusRound6(browser) {
  * grown-up's eye (the glass's normal rises) and run a dim but visible static (screenGain >= 0.55);
  * a close-up of the cast's heads under the test room's light for review.
  */
-async function characterFacesR5(browser) {
+async function characterSuitScreens(browser) {
   const page = await newPage(browser, 'charfaces');
   await page.goto(`${BASE}?debug=1&autostart=1`);
   await inPlay(page);
@@ -7184,7 +7184,7 @@ async function characterFacesR5(browser) {
  * coincident vertices with the same UV carry different normals (a hard edge Gouraud-shades
  * as a seam: Leah's chin on "Don't."). Shot: six heads close up (characters-r7-heads.png).
  */
-async function characterR7(browser) {
+async function characterSmoothFaces(browser) {
   const page = await newPage(browser, 'char-r7');
   await page.goto(`${BASE}?debug=1&autostart=1`);
   await inPlay(page);
@@ -7436,7 +7436,7 @@ async function castFaceShading(browser) {
  * sleeve; every cast idle breathes visibly (the chest bone moves); Leah's lids rest open
  * (<= 0.12 of shut) and Okoye's jaw has its extra loops (more head vertices) within budget.
  */
-async function characterR6(browser) {
+async function characterLightAndBreath(browser) {
   const page = await newPage(browser, 'char-r6');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
   await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_1' && g.cutscenes.playing === '1_1_wake'; });
@@ -7504,7 +7504,7 @@ async function characterR6(browser) {
  * music; the tuning hint docked top-right; ambience captions legible at 640x480; the GPU
  * warm-up runs on every scene entry.
  */
-async function feelUiRound3(browser) {
+async function titleLoadAndHints(browser) {
   const page = await newPage(browser, 'feelui');
   await page.addInitScript(() => sessionStorage.setItem('distortedLight.notice.v1', '1'));
   // headless Chrome crawls at 2-4 fps under a granted pointer lock (ENG r3): never grant it here
@@ -7768,7 +7768,7 @@ async function okoyeFaceKey(browser) {
   await page.close();
 }
 
-async function uiRound7(browser) {
+async function titleNoticeBenchAndEnd(browser) {
   // notice: the cursor glyph is not drawn while the notice swallows input
   const np = await browser.newPage({ viewport: { width: 1280, height: 960 } });
   await np.goto(`${BASE}?debug=1`);
@@ -8002,6 +8002,46 @@ async function validatorDebugOnly(browser) {
   await page.close();
 }
 
+/**
+ * Check functions used to be named after the review round that asked for them; they are named
+ * by feature now. SMOKE_ONLY still takes the old names (one round of grace for scripts and
+ * notes that use them): old name -> new name.
+ */
+const RENAMED_CHECKS = {
+  fpPropsR5: 'firstPersonHeldProps',
+  peterHomeRound4: 'peterHomeGreetings',
+  peterHomeRound5: 'peterHomeExchangeAndDoors',
+  peterHomeRound6: 'peterHomeTuningAndBackStepKey',
+  peterHomeRound7: 'peterHomeHallAndOpening',
+  stayBrightR4: 'stayBrightWindowAndLeave',
+  stayBrightR5: 'stayBrightSourceLighting',
+  stayBrightR6: 'stayBrightTvAndLockRecheck',
+  stayBrightR7: 'stayBrightMarksAndDaylight',
+  walkToWorkR4: 'walkToWorkSignLineAndWalkers',
+  walkToWorkR5: 'walkToWorkStillFigure',
+  walkToWorkR6: 'walkToWorkLookedAtLines',
+  walkToWorkR7: 'walkToWorkStoop',
+  prologueRound2: 'prologueClosetToP2',
+  prologueRound4: 'prologueCrackAndSkip',
+  prologueRound5: 'prologueOpeningRoom',
+  prologueRound6: 'prologueCandleCarryAndInserts',
+  prologueRound7: 'prologueOpeningFraming',
+  unrealRound3: 'sceneDataStaging',
+  sceneFeelR3: 'sceneFeelBroadcastAndDusk',
+  engineRound2: 'assetReleaseAndPadPrompt',
+  engineRound4: 'chunkFailureAndSharedTextures',
+  engineRound6: 'staleSaveAndFrameStats',
+  characterArtR3: 'characterNamesAndExpressions',
+  okoyeShopRound5: 'okoyeShopDusk',
+  menusRound5: 'menuBackdropAndPlayTime',
+  menusRound6: 'menuClockAndPauseObjective',
+  characterFacesR5: 'characterSuitScreens',
+  characterR6: 'characterLightAndBreath',
+  characterR7: 'characterSmoothFaces',
+  feelUiRound3: 'titleLoadAndHints',
+  uiRound7: 'titleNoticeBenchAndEnd',
+};
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   // Run vite's own entry with node (no npx wrapper) in its own process group,
@@ -8027,11 +8067,13 @@ async function validatorDebugOnly(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly };
     try {
       if (ONLY) {
         for (const name of ONLY) {
-          if (CHECKS[name]) await CHECKS[name](browser);
+          const fn = CHECKS[name] ?? CHECKS[RENAMED_CHECKS[name]];
+          if (RENAMED_CHECKS[name]) console.log(`SMOKE_ONLY: "${name}" is now "${RENAMED_CHECKS[name]}"`);
+          if (fn) await fn(browser);
           else check(`SMOKE_ONLY: "${name}" is a check function`, false, Object.keys(CHECKS).join(', '));
         }
         throw Object.assign(new Error('only'), { only: true });
@@ -8056,15 +8098,15 @@ async function validatorDebugOnly(browser) {
       await staleContinuations(browser);
       await throwingSystem(browser);
       await gpuMemory(browser);
-      await engineRound6(browser);
+      await staleSaveAndFrameStats(browser);
       await cutscene(browser);
       await peterHome(browser);
       await peterHomeActing(browser);
       await peterHomeStaging(browser);
-      await peterHomeRound4(browser);
-      await peterHomeRound5(browser);
-      await peterHomeRound6(browser);
-      await peterHomeRound7(browser);
+      await peterHomeGreetings(browser);
+      await peterHomeExchangeAndDoors(browser);
+      await peterHomeTuningAndBackStepKey(browser);
+      await peterHomeHallAndOpening(browser);
       await peterHomeBackStep(browser);
       await peterHomeGoals(browser);
       await foleyPlaceholders(browser);
@@ -8072,56 +8114,56 @@ async function validatorDebugOnly(browser) {
       await engineFixes(browser);
       await stayBright(browser);
       await stayBrightScare(browser);
-      await stayBrightR4(browser);
-      await stayBrightR5(browser);
-      await stayBrightR6(browser);
-      await stayBrightR7(browser);
+      await stayBrightWindowAndLeave(browser);
+      await stayBrightSourceLighting(browser);
+      await stayBrightTvAndLockRecheck(browser);
+      await stayBrightMarksAndDaylight(browser);
       await prologueFixes(browser);
-      await prologueRound2(browser);
-      await prologueRound4(browser);
-      await prologueRound5(browser);
-      await prologueRound6(browser);
-      await prologueRound7(browser);
+      await prologueClosetToP2(browser);
+      await prologueCrackAndSkip(browser);
+      await prologueOpeningRoom(browser);
+      await prologueCandleCarryAndInserts(browser);
+      await prologueOpeningFraming(browser);
       await prologueCrackFraming(browser);
       await prologueOpeningGaze(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await walkToWorkFixes(browser);
       await walkToWorkEdges(browser);
-      await walkToWorkR4(browser);
-      await walkToWorkR5(browser);
-      await walkToWorkR6(browser);
-      await walkToWorkR7(browser);
+      await walkToWorkSignLineAndWalkers(browser);
+      await walkToWorkStillFigure(browser);
+      await walkToWorkLookedAtLines(browser);
+      await walkToWorkStoop(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
-      await okoyeShopRound5(browser);
-      await menusRound5(browser);
-      await menusRound6(browser);
-      await uiRound7(browser);
+      await okoyeShopDusk(browser);
+      await menuBackdropAndPlayTime(browser);
+      await menuClockAndPauseObjective(browser);
+      await titleNoticeBenchAndEnd(browser);
       await pillarboxSurround(browser);
       await okoyeFaceKey(browser);
-      await sceneFeelR3(browser);
+      await sceneFeelBroadcastAndDusk(browser);
       await fpArms(browser);
-      await fpPropsR5(browser);
+      await firstPersonHeldProps(browser);
       await heldPropsWarm(browser);
       await noCompileInCutscenes(browser);
       await nextScenePrefetch(browser);
       await captionsClearOnSceneChange(browser);
       await validatorDebugOnly(browser);
       await characterKits(browser);
-      await characterFacesR5(browser);
-      await characterR6(browser);
+      await characterSuitScreens(browser);
+      await characterLightAndBreath(browser);
       await castFaceShading(browser);
-      await characterArtR3(browser);
+      await characterNamesAndExpressions(browser);
       await cityWindows(browser);
       await setLayouts(browser);
       await setDressing(browser);
-      await engineRound2(browser);
-      await engineRound4(browser);
+      await assetReleaseAndPadPrompt(browser);
+      await chunkFailureAndSharedTextures(browser);
       await allocationRate(browser);
       await testRoomViewGated(browser);
-      await feelUiRound3(browser);
-      await unrealRound3(browser);
+      await titleLoadAndHints(browser);
+      await sceneDataStaging(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {

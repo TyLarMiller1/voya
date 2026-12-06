@@ -134,7 +134,7 @@ const CRACK_LOOK = { yaw: Math.PI, yawRange: 0.62, pitchMin: -0.45, pitchMax: 0.
  * and flickering up the leaves' inner faces from the crack outward (the leaves are tessellated
  * so the Gouraud falloff shows), and a thin warm rim of the hall's candlelight catches each
  * crack lip (flat/crackLight.ts: tuning rimWarm, lickCold). Measured in the 320x240 PS1 pass
- * (mean luma, rows 60-180): see scripts/smoke.cjs prologueRound6.
+ * (mean luma, rows 60-180): see scripts/smoke.cjs prologueCandleCarryAndInserts.
  */
 /** The crack's colours: the hall's candlelight on the lips, her set's static licking up the leaves. */
 const RIM_WARM = '#ffae62';
