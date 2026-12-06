@@ -272,40 +272,6 @@
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_milo_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_milo_straps\"}]"
   },
   {
-    "Name": "1_4__1_4_dana",
-    "Scene": "1_4",
-    "Id": "1_4_dana",
-    "Location": {
-      "X": 214,
-      "Y": 347,
-      "Z": 135
-    },
-    "RadiusCm": 45,
-    "Prompt": "Talk",
-    "Examine": "",
-    "Sound": "",
-    "Arms": "",
-    "Condition": "{\"all\":[{\"flag\":\"1_4_milo_hi\"},{\"not\":{\"flag\":\"1_4_dana_hi\"}}]}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_dana_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_dana_free\"}]"
-  },
-  {
-    "Name": "1_4__1_4_peter",
-    "Scene": "1_4",
-    "Id": "1_4_peter",
-    "Location": {
-      "X": -100,
-      "Y": 250,
-      "Z": 145
-    },
-    "RadiusCm": 45,
-    "Prompt": "Talk",
-    "Examine": "",
-    "Sound": "",
-    "Arms": "",
-    "Condition": "{\"all\":[{\"flag\":\"1_4_dana_hi\"},{\"flag\":\"1_4_june_hi\"},{\"not\":{\"flag\":\"1_4_peter_hi\"}}]}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_peter_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_peter_free\"}]"
-  },
-  {
     "Name": "1_4__1_4_june_ack",
     "Scene": "1_4",
     "Id": "1_4_june_ack",
@@ -353,7 +319,7 @@
     "Examine": "",
     "Sound": "ui.interact",
     "Arms": "",
-    "Condition": "{\"any\":[{\"not\":{\"flag\":\"1_4_milo_hi\"}},{\"flag\":\"1_4_dana_hi\"}]}",
+    "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.ack\",\"payload\":{\"who\":\"dana\"}}]"
   },
   {
@@ -370,7 +336,7 @@
     "Examine": "",
     "Sound": "ui.interact",
     "Arms": "",
-    "Condition": "{\"all\":[{\"any\":[{\"not\":{\"flag\":\"1_4_dana_hi\"}},{\"not\":{\"flag\":\"1_4_june_hi\"}},{\"flag\":\"1_4_peter_hi\"}]},{\"not\":{\"flag\":\"1_4_squash_held\"}},{\"not\":{\"flag\":\"1_4_squash_set\"}}]}",
+    "Condition": "{\"all\":[{\"not\":{\"flag\":\"1_4_squash_held\"}},{\"not\":{\"flag\":\"1_4_squash_set\"}}]}",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.ack\",\"payload\":{\"who\":\"peter\"}}]"
   },
   {
@@ -472,8 +438,25 @@
     "Examine": "",
     "Sound": "sfx.1_4.fridge",
     "Arms": "",
-    "Condition": "{\"all\":[{\"flag\":\"1_4_plates_set\"},{\"not\":{\"flag\":\"1_4_squash_held\"}},{\"not\":{\"flag\":\"1_4_squash_set\"}}]}",
+    "Condition": "{\"all\":[{\"flag\":\"1_4_plates_set\"},{\"not\":{\"flag\":\"1_4_squash_held\"}},{\"not\":{\"flag\":\"1_4_squash_set\"}},{\"not\":{\"flag\":\"1_4_badge_seen\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":true},{\"do\":\"cutscene\",\"id\":\"1_4_fridge\"}]"
+  },
+  {
+    "Name": "1_4__1_4_fridge_seen",
+    "Scene": "1_4",
+    "Id": "1_4_fridge_seen",
+    "Location": {
+      "X": 150,
+      "Y": 318,
+      "Z": 100
+    },
+    "RadiusCm": 30,
+    "Prompt": "Open the fridge",
+    "Examine": "",
+    "Sound": "sfx.1_4.fridge",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_4_plates_set\"},{\"not\":{\"flag\":\"1_4_squash_held\"}},{\"not\":{\"flag\":\"1_4_squash_set\"}},{\"flag\":\"1_4_badge_seen\"}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_4.fridge_look\"},{\"do\":\"objective\",\"id\":\"1_4_set_squash\"}]"
   },
   {
     "Name": "1_4__1_4_table_squash",

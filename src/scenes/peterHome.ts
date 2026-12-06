@@ -15,7 +15,7 @@ import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLi
  * Scene 1.4 "Sunday Dinner": Peter's home, day (script.md 1.4; returns in 2.1).
  *
  * The set is the SM_PH_ kit (art/props/build_peter_home.py): level pieces in room
- * space placed at the origin, props by placeProp (static, batched per atlas, prelit
+ * space placed at the origin (the kitchen's lino its own piece, SM_PH_Lino, tile underfoot), props by placeProp (static, batched per atlas, prelit
  * here by the bake emitters of sets.json peter_home) or addModel (things that move: doors, plates, the jug, the star).
  * Room frame (three.js, metres): floor y 0, ceiling 2.5; west wall x -3.8, east 3.8,
  * back (north) wall z -3.0 with the back door and the kitchen window, front wall z 3.2
@@ -28,16 +28,17 @@ import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLi
  *     stirring, glancing back at the door; the kids on the rug turning to it; Peter turns
  *     from the table to greet Leah as the front door swings shut behind her (custom
  *     events `1_4.look` {who, pos}, `1_4.greet`, `1_4.front_door`); glide into her eyes.
- *  2. Say hello: June and Milo in either order, then Dana (her line answers Milo's), then
- *     Peter (his answers hers; once June has had hers): interactables gated by flags, each
- *     running its sequence; the objective follows whoever is left (`1_4.hello`). Everyone
- *     has a Talk prompt the whole time: out of turn, or after their line, they answer
- *     without words (ACK: a look, a nod, a pointer on to the next person). Each turns to
- *     face Leah while she is near (only their head once their line is done), the others
- *     look round at whoever is speaking, and the speaker talks with a lip flap
- *     (registerSpeaker), their talking takes (A_<Name>_Talk / _Talk2, beat after beat
- *     while the line lasts) and a procedural emphasis (TALK_EMPH). Dana never leaves the
- *     pan (A_Dana_Stir; A_Dana_StirTalk on her line).
+ *  2. Say hello: June and Milo, in either order. Milo's straps line is one exchange with its
+ *     answers (`1_4_milo_straps`, FEEL r5 #2): Milo, Dana's retort from the kitchen a beat
+ *     later, Peter's from the door, back to back as script.md has them; the listeners' heads go
+ *     to whoever speaks (their bodies stay with Leah). The objective follows whoever is left
+ *     (`1_4.hello`); both kids greeted, June's game starts. Everyone has a Talk prompt the whole
+ *     time: out of turn, or after their line (Dana and Peter have no line of their own to
+ *     prompt), they answer without words (ACK: a look, a nod, a pointer on to the next kid).
+ *     Each turns to face Leah while she is near (only their head once their line is done), and
+ *     the speaker talks with a lip flap (registerSpeaker), their talking takes
+ *     (A_<Name>_Talk / _Talk2, beat after beat while the line lasts) and a procedural emphasis
+ *     (TALK_EMPH). Dana never leaves the pan (A_Dana_Stir; A_Dana_StirTalk on her line).
  *  3. Hide-and-seek with June (flag `1_4_game`: 1 count, 2 seek, 3 count, 4 seek, 5
  *     done). Leah turns her back on June to count (small feet patter off and back);
  *     June's star is then stuck somewhere, and June's suit screen and its hiss get
@@ -49,14 +50,19 @@ import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLi
  *     her back to the room, waving a small wave at the glass (A_June_Wave); nothing is
  *     outside. Once Leah has watched her a moment she stops, turns, giggles; out of sight
  *     she is back on her spot.
- *  4. Help Dana: plates from the counter to the table, then the squash from the fridge:
- *     opening the fridge plays `1_4_fridge`, a push-in on the door: Peter's HALCYON
- *     DEPOT 9 badge on its lanyard, the night rota (flag `1_4_badge_seen`, a clue for
- *     Act 2). Meanwhile Peter steps out the back.
+ *  4. Help Dana: plates from the counter to the table (marks `plate_stack`, `place_1`..`_5`),
+ *     then the squash from the fridge: opening the fridge plays `1_4_fridge`, a push-in on the
+ *     door: Peter's HALCYON DEPOT 9 badge on its lanyard, the night rota (flag `1_4_badge_seen`,
+ *     a clue for Act 2), unless she has already looked at the badge (`1_4_fridge_seen`: the
+ *     squash straight into her hands, the badge shown once). Meanwhile Peter steps out the
+ *     back, unseen (`1_4.fridge_look`: under the shot, or once he is out of her view).
  *  5. The back door: fade, `1_4_back_step` ("Later."): Peter and Leah sit on the back
  *     step (A_Peter_SitStep, A_Leah_SitStep), both in their suits, his screen bright and
- *     hers turned down low; their talk word for word, DANA (O.S.) "I heard that!", a
- *     crane off over the yards, fade. Then the next scene in scenes.json order.
+ *     hers turned down low; their talk word for word, cut like film (ART r5 #6: an
+ *     establishing wide, a medium two-shot, over his shoulder onto her, his clean single, her
+ *     close-up on "Don't.", the two-shot again for the nudge, a pull-out up over the yard on
+ *     DANA (O.S.) "I heard that!"; every cut on a line's start and >= 30 degrees from the shot
+ *     before), fade. Then the next scene in scenes.json order.
  *  The badge on the fridge is examinable on its own (`1_4_badge` interactable: the
  *  `1_4_badge` close look, flag `1_4_badge_seen`).
  *
@@ -109,8 +115,8 @@ const STIR_CIRCLE = 1;
 /**
  * Out-of-turn hellos (FEEL r4 #3): everyone in the house has a Talk prompt the whole time.
  * The script's chain (Milo's straps, Dana's "Nothing's free" from the kitchen, Peter's
- * answer) runs in its order and June can be greeted before or after Milo; anyone pressed out
- * of turn, or again after their line, answers without words (script.md gives them none):
+ * answer) plays as one exchange when Leah talks to Milo, and June can be greeted before or
+ * after it; anyone pressed out of turn, or again after their line, answers without words:
  * they look round at Leah, nod, and point her on with a look and, for Peter, his hand toward
  * whoever she should see first; June giggles and hops; then they go back to what they were
  * doing (scenes.json 1_4 `1_4_<who>_ack` interactables emit `1_4.ack`). ACK: seconds of the
@@ -146,11 +152,13 @@ const PARTNER_LEAVE = 4;
 const TALL_MAN_LINE = '1_4_060_june';
 /** Seconds Leah must watch June waving before she stops, turns and giggles. */
 const JUNE_SEEN_SECONDS = 1.6;
-/** The front door's hinge (east jamb) and its open angle at the start of the opening's door shot. */
-const FRONT_HINGE: V3 = [3.05, 0, 3.26];
+/** The front door's open angle (radians, about its hinge) at the start of the opening's door shot; the back door's, swung in against the wall on the step. */
 const FRONT_OPEN = -1.5;
-/** The kitchen's lino in the floor (room frame): hard underfoot. */
-const LINO = { x0: 0.4, x1: 3.8, z0: -3.0, z1: -1.2 };
+const BACK_OPEN = 1.75;
+/** Everyone but Peter, who stay inside while he and Leah are on the back step. */
+const INSIDE: readonly PersonId[] = ['june', 'milo', 'dana'];
+/** A camera-relative offset of zero (a light def without one). */
+const ZERO3: Readonly<V3> = [0, 0, 0];
 /**
  * The back step's face fill (ART r2 #4): the scene's fourth light (the standard lamp, off
  * outside) rides beside the cutscene camera, a little right of and above the lens and
@@ -200,8 +208,27 @@ const BED = { kitchen: 0.27, simmer: 0.2, kids: 0.85, clatter: 0.7, tv: 0.17, st
 
 /** Seconds of counting with her back to June per round. */
 const COUNT_SECONDS = [3.2, 7.4];
-/** The table's five places (plates, round the set's `table` row) and the jug's spot. */
-const PLACES: [number, number][] = [[-0.5, 0.3], [0.0, 0.3], [0.5, 0.3], [-0.5, -0.3], [0.5, -0.3]];
+/** The table's five places (scenes.json 1_4 marks `place_1`..`place_5`, one at each chair). */
+const PLACE_MARKS = ['place_1', 'place_2', 'place_3', 'place_4', 'place_5'] as const;
+
+/**
+ * A door on its hinge (scenes.json 1_4 marks `door_front`, `door_back`: the shut slab's base
+ * centre, its yaw and model). The hinge and the collider come from the model itself: the kit's
+ * doors (build_peter_home.py `door`) hinge on their local -X edge, and the slab's extent is its
+ * UCX_ hull (else its visible bounds), so a re-exported door moves its hinge and collider with
+ * it (no hand-typed box, no invisible sliver). Unreal: the door's static mesh on a hinge scene
+ * component at its -X edge, its UCX collision rotating with it.
+ */
+interface HingedDoor {
+  pivot: THREE.Group;
+  collider: BoxCollider;
+  /** The model's yaw (radians); the slab's centre from the hinge and its half extents, in model space. */
+  yaw: number;
+  cx: number;
+  cz: number;
+  hx: number;
+  hz: number;
+}
 
 interface Person {
   key: PersonId;
@@ -312,7 +339,6 @@ export default class PeterHome extends BaseScene {
     'sfx.siren.distant', 'sfx.voice.murmur', 'sfx.footstep.wood', 'sfx.footstep.concrete',
   ];
 
-  /** The dining table (sets.json peter_home row `table`): the plates and the jug are laid round it. */
   /**
    * Marks (scenes.json 1_4 `marks`): where each of the family stands and the point they face
    * (june, milo, dana, peter); June at the living-room window for the tall-man beat
@@ -330,7 +356,6 @@ export default class PeterHome extends BaseScene {
   private readonly stepMarks = { leah: this.xzMark('step_leah'), peter: this.xzMark('step_peter') };
   private readonly starSpots = [this.mark('star_1'), this.mark('star_2')].map((m) => ({ pos: m.pos, rotY: m.yaw }));
   private readonly peterWaits = this.mark('peter_waits');
-  private readonly table: V3 = this.setEntry('peter_home', 'table')?.pos ?? [1.55, 0, 0.35];
   /** The people's baked fill gain (FILL_GAIN). */
   private readonly fillGain = { value: FILL_GAIN.inside };
   private people = new Map<PersonId, Person>();
@@ -351,9 +376,15 @@ export default class PeterHome extends BaseScene {
   private shadeMat!: THREE.MeshLambertMaterial;
   private steamMat!: THREE.MeshLambertMaterial;
   private steam: { mesh: THREE.Mesh; phase: number }[] = [];
-  private readonly potTop = new THREE.Vector3(3.34, 1.16, -2.82);
-  private backDoor!: THREE.Group;
-  private frontDoor!: THREE.Group;
+  /** The stew pot's lid (scenes.json 1_4 mark `pot`): the steam and the pot's knocks. */
+  private readonly potTop = new THREE.Vector3(...this.mark('pot').pos);
+  /** Where Peter looks as she comes in (the front door) and at Dana's "I heard that!" (the back door). */
+  private readonly lookFrontDoor = new THREE.Vector3(...this.mark('look_front_door').pos);
+  private readonly lookBackDoor = new THREE.Vector3(...this.mark('look_back_door').pos);
+  private backDoor!: HingedDoor;
+  private frontDoor!: HingedDoor;
+  /** Peter goes out to the back step as soon as Leah cannot see him go (`1_4.fridge_look`). */
+  private peterLeaving = false;
   /** The front door's swing in the opening: angle now, target, rate (rad/s). */
   private frontAngle = 0;
   private frontTarget = 0;
@@ -412,37 +443,22 @@ export default class PeterHome extends BaseScene {
     // underfoot; the yard and its step concrete), the living room, dining, kitchen, hall and the
     // lights' fixtures
     this.placeSet('peter_home', { emit: { tv: this.tvMat, shade: this.shadeMat, sky: this.skyMat, bulb: this.bulbMat } });
-    // ...except the kitchen's lino (the kit's cream and terracotta check east of x 0.4, north of
-    // z -1.2: build_peter_home.py KITCHEN_X / KITCHEN_Z): a hard floor, no boards. A collider the
-    // size of the lino, 1 mm over the boards' top so groundAt picks it there (tile footsteps)
-    this.collision.addBox({ min: new THREE.Vector3(LINO.x0, -0.05, LINO.z0), max: new THREE.Vector3(LINO.x1, 0.001, LINO.z1), surface: 'tile', name: 'floor_lino' });
+    // (the kitchen's lino is its own kit piece, SM_PH_Lino: its row's surface is tile underfoot)
 
-    // ---- things that move ----
-    // the front door on its hinge (east jamb): the opening swings it shut behind Leah
-    this.frontDoor = new THREE.Group();
-    this.frontDoor.position.set(...FRONT_HINGE);
-    const fd = ctx.assets.getModel('model.peterhome.door_front');
-    fd.position.set(-0.425, 0, 0);
-    fd.rotation.y = Math.PI;
-    this.frontDoor.add(fd);
-    this.scene.add(this.frontDoor);
-    this.collision.addBox({ min: new THREE.Vector3(2.2, 0, 3.22), max: new THREE.Vector3(3.05, 2.02, 3.3), name: 'door_front' });
-    this.dressModel(fd);
-    this.backDoor = new THREE.Group();
-    this.backDoor.position.set(-0.15, 0, -3.06); // the hinge, on the west jamb
-    const bd = ctx.assets.getModel('model.peterhome.door_back');
-    bd.position.set(0.425, 0, 0);
-    this.backDoor.add(bd);
-    this.scene.add(this.backDoor);
-    this.collision.addBox({ min: new THREE.Vector3(-0.15, 0, -3.1), max: new THREE.Vector3(0.7, 2.02, -3.02), name: 'door_back' });
-    this.dressModel(bd);
-    this.plateStack = this.addModel('model.peterhome.plate_stack', [1.55, 0.9, -2.6], 0);
-    for (const [x, z] of PLACES) {
-      const p = this.addModel('model.peterhome.plate', [this.table[0] + x, 0.742, this.table[2] + z - 0.02 * Math.sign(z)], 0);
+    // ---- things that move: the doors on their hinges (the opening swings the front door shut
+    // behind Leah; the back door stands open on the step), the plates, the jug, the star
+    this.frontDoor = this.hingedDoor('door_front');
+    this.backDoor = this.hingedDoor('door_back');
+    const stack = this.mark('plate_stack');
+    this.plateStack = this.addModel('model.peterhome.plate_stack', stack.pos, stack.yaw);
+    for (let i = 0; i < PLACE_MARKS.length; i++) {
+      const m = this.mark(PLACE_MARKS[i]);
+      const p = this.addModel('model.peterhome.plate', m.pos, m.yaw);
       p.visible = false;
       this.plates.push(p);
     }
-    this.jug = this.addModel('model.peterhome.squash_jug', [this.table[0] - 0.1, 0.742, this.table[2] + 0.02], 0);
+    const jug = this.mark('squash_jug');
+    this.jug = this.addModel('model.peterhome.squash_jug', jug.pos, jug.yaw);
     this.jug.visible = false;
     this.star = this.addModel('model.peterhome.star', this.starSpots[0].pos, this.starSpots[0].rotY);
     this.star.visible = false;
@@ -452,6 +468,51 @@ export default class PeterHome extends BaseScene {
     this.buildLights();
     this.buildSteam();
     this.flushProps();
+  }
+
+  /** A door from its mark, on a hinge at its model's -X edge, with a collider that turns with it (HingedDoor). */
+  private hingedDoor(markName: string): HingedDoor {
+    const m = this.mark(markName);
+    const model = this.ctx.assets.getModel(m.def?.model ?? '');
+    model.updateMatrixWorld(true);
+    let hull: THREE.Object3D | null = null;
+    model.traverse((o) => {
+      if (!hull && (o as THREE.Mesh).isMesh && o.name.startsWith('UCX_')) hull = o;
+    });
+    const box = new THREE.Box3().setFromObject(hull ?? model);
+    const yaw = THREE.MathUtils.degToRad(m.yaw);
+    const c = Math.cos(yaw);
+    const sn = Math.sin(yaw);
+    // the hinge (model space: the -X edge at the slab's mid-depth), in the world
+    const hx = box.min.x;
+    const hz = (box.min.z + box.max.z) / 2;
+    const pivot = new THREE.Group();
+    pivot.position.set(m.pos[0] + hx * c + hz * sn, m.pos[1], m.pos[2] - hx * sn + hz * c);
+    model.position.set(-(hx * c + hz * sn), 0, hx * sn - hz * c);
+    model.rotation.y = yaw;
+    pivot.add(model);
+    this.scene.add(pivot);
+    this.dressModel(model);
+    const collider = this.collision.addBox({ min: new THREE.Vector3(0, m.pos[1] + box.min.y, 0), max: new THREE.Vector3(0, m.pos[1] + box.max.y, 0), name: markName });
+    const d: HingedDoor = { pivot, collider, yaw, cx: (box.min.x + box.max.x) / 2 - hx, cz: 0, hx: (box.max.x - box.min.x) / 2, hz: (box.max.z - box.min.z) / 2 };
+    this.setDoor(d, 0);
+    return d;
+  }
+
+  /** Swing a hinged door to `angle` (radians about its hinge): the slab and its collider. Allocation-free (per frame in the opening). */
+  private setDoor(d: HingedDoor, angle: number): void {
+    d.pivot.rotation.y = angle;
+    const a = angle + d.yaw;
+    const c = Math.cos(a);
+    const sn = Math.sin(a);
+    const p = d.pivot.position;
+    const x = p.x + d.cx * c + d.cz * sn;
+    const z = p.z - d.cx * sn + d.cz * c;
+    d.collider.min.x = x - d.hx;
+    d.collider.max.x = x + d.hx;
+    d.collider.min.z = z - d.hz;
+    d.collider.max.z = z + d.hz;
+    d.collider.rotY = a;
   }
 
   /** Doors and hand props: light their emit parts. */
@@ -648,7 +709,8 @@ export default class PeterHome extends BaseScene {
     ctx.flags.set('1_4_june_away', false);
     this.juneTo(this.homes.june.pos, this.homes.june.face);
     this.partner = null;
-    for (const p of this.peopleList) {
+    for (let i = 0; i < this.peopleList.length; i++) {
+      const p = this.peopleList[i];
       p.yawVel = p.engageT = 0;
       p.engaged = false;
       p.glanceUntil = -1;
@@ -657,7 +719,9 @@ export default class PeterHome extends BaseScene {
       p.beatPending = false;
     }
     this.frontAngle = this.frontTarget = 0;
-    this.frontDoor.rotation.y = 0;
+    this.setDoor(this.frontDoor, 0);
+    this.setDoor(this.backDoor, 0);
+    this.peterLeaving = false;
     ctx.renderer.desaturate = 0.12;
     ctx.renderer.vignette = 1.1;
     this.applyFlags();
@@ -705,16 +769,19 @@ export default class PeterHome extends BaseScene {
     const held = !!f.get('1_4_plates_held');
     const set = !!f.get('1_4_plates_set');
     this.plateStack.visible = !set;
-    for (const p of this.plates) p.visible = set;
+    for (let i = 0; i < this.plates.length; i++) this.plates[i].visible = set;
     this.jug.visible = !!f.get('1_4_squash_set') || !!f.get('1_4_squash_held');
     if (!held && !f.get('1_4_squash_held')) this.resetHeld();
   }
 
+  /** The plate stack back on the counter and the jug on its spot (scenes.json 1_4 marks `plate_stack`, `squash_jug`). */
   private resetHeld(): void {
-    this.plateStack.position.set(1.55, 0.9, -2.6);
-    this.plateStack.rotation.set(0, 0, 0);
-    this.jug.position.set(this.table[0] - 0.1, 0.742, this.table[2] + 0.02);
-    this.jug.rotation.set(0, 0, 0);
+    const stack = this.mark('plate_stack');
+    this.plateStack.position.set(...stack.pos);
+    this.plateStack.rotation.set(0, THREE.MathUtils.degToRad(stack.yaw), 0);
+    const jug = this.mark('squash_jug');
+    this.jug.position.set(...jug.pos);
+    this.jug.rotation.set(0, THREE.MathUtils.degToRad(jug.yaw), 0);
   }
 
   /** Who speaks a line (its `speaker`, else the id's last part), if it is one of the family. */
@@ -780,13 +847,14 @@ export default class PeterHome extends BaseScene {
     p.beatN++;
   }
 
-  /** The house's chain of hellos: the next person whose line is still to come, for an out-of-turn hello (null: nobody). */
+  /**
+   * The house's hellos: the next person to talk to, for an out-of-turn hello (null: nobody). Only
+   * the kids are greeted; Dana and Peter answer Milo's straps themselves (`1_4_milo_straps`).
+   */
   private nextToGreet(not: PersonId): Person | null {
     const f = this.ctx.flags;
     if (not !== 'june' && !f.get('1_4_june_hi') && this.juneAway === 0) return this.people.get('june')!;
     if (not !== 'milo' && !f.get('1_4_milo_hi')) return this.people.get('milo')!;
-    if (not !== 'dana' && !f.get('1_4_dana_hi')) return this.people.get('dana')!;
-    if (not !== 'peter' && !f.get('1_4_peter_hi') && f.get('1_4_dana_hi') && f.get('1_4_june_hi')) return this.people.get('peter')!;
     return null;
   }
 
@@ -814,12 +882,6 @@ export default class PeterHome extends BaseScene {
       case '1_4.opening':
         this.dinTarget = 1;
         break;
-      case '1_4.game_start':
-        // Peter's line ended (dialogue.json 1_4_peter_free onEnd: flag 1_4_game 1, objective
-        // 1_4_play_count, then this): the first count starts from nothing, June giggles off
-        this.countT = 0;
-        this.giggle();
-        break;
       case '1_4.look': {
         // a cutscene beat: someone looks round at something ({ who, pos }: world metres), or back (no pos)
         const d = payload as { who?: string; pos?: V3 } | undefined;
@@ -830,8 +892,8 @@ export default class PeterHome extends BaseScene {
       case '1_4.greet': {
         // the opening's door shot: Peter turns from the table to the door, a hand out to her
         const p = this.people.get('peter')!;
-        p.look = new THREE.Vector3(2.62, 1.55, 2.5);
-        p.baseYaw = Math.atan2(2.62 - p.obj.position.x, 2.5 - p.obj.position.z);
+        p.look = this.lookFrontDoor;
+        p.baseYaw = Math.atan2(this.lookFrontDoor.x - p.obj.position.x, this.lookFrontDoor.z - p.obj.position.z);
         this.talkBeat(p);
         break;
       }
@@ -839,29 +901,32 @@ export default class PeterHome extends BaseScene {
         // the front door stands open as she steps in and swings shut behind her
         this.frontAngle = FRONT_OPEN;
         this.frontTarget = 0;
-        this.frontDoor.rotation.y = FRONT_OPEN;
+        this.setDoor(this.frontDoor, FRONT_OPEN);
         break;
       case '1_4.settle': {
         // the opening hands over: everyone back to what they were doing
-        for (const p of this.peopleList) {
+        for (let i = 0; i < this.peopleList.length; i++) {
+          const p = this.peopleList[i];
           p.look = null;
           p.baseYaw = Math.atan2(this.homes[p.key].face[0] - p.obj.position.x, this.homes[p.key].face[1] - p.obj.position.z);
         }
-        this.frontDoor.rotation.y = this.frontAngle = this.frontTarget = 0;
+        this.frontAngle = this.frontTarget = 0;
+        this.setDoor(this.frontDoor, 0);
         break;
       }
       case '1_4.star_found':
         this.starFound();
         break;
       case '1_4.hello': {
-        // a hello is over (dialogue.json onEnd of June's, Milo's and Dana's): whoever is still to greet
+        // a hello is over (dialogue.json onEnd of June's star and of Milo's straps, Dana's and
+        // Peter's answers: one exchange): whoever is still to greet, or, both done, June's game
         const f = ctx.flags;
         const june = !!f.get('1_4_june_hi');
-        const milo = !!f.get('1_4_milo_hi');
+        const milo = !!f.get('1_4_milo_hi') && !!f.get('1_4_peter_hi');
         if (!june && !milo) ctx.objectives.set('1_4_say_hi_kids');
         else if (!milo) ctx.objectives.set('1_4_talk_milo');
-        else if (!f.get('1_4_dana_hi')) ctx.objectives.set(june ? '1_4_see_dana' : '1_4_say_hi_june');
-        else ctx.objectives.set(june ? '1_4_see_peter' : '1_4_say_hi_june');
+        else if (!june) ctx.objectives.set('1_4_say_hi_june');
+        else if (!f.get('1_4_game')) this.startGame();
         break;
       }
       case '1_4.ack': {
@@ -874,19 +939,12 @@ export default class PeterHome extends BaseScene {
         if (ctx.flags.get('1_4_plates_held')) ctx.objectives.set('1_4_set_plates');
         else if (ctx.flags.get('1_4_plates_set') && !ctx.flags.get('1_4_squash_held') && !ctx.flags.get('1_4_squash_set')) ctx.objectives.set('1_4_squash');
         break;
-      case '1_4.fridge_look': {
-        // while the camera is on the fridge door Peter slips out the back: he waits on the step
-        const p = this.people.get('peter')!;
-        const w = this.peterWaits.pos;
-        p.obj.position.set(w[0], w[1], w[2]);
-        p.obj.rotation.y = p.baseYaw = p.yaw = THREE.MathUtils.degToRad(this.peterWaits.yaw);
-        p.look = null;
-        if (this.peterBox) {
-          this.peterBox.min.set(w[0] - 0.22, w[1], w[2] - 0.22);
-          this.peterBox.max.set(w[0] + 0.22, w[1] + 1.7, w[2] + 0.22);
-        }
+      case '1_4.fridge_look':
+        // at the fridge Peter slips out the back (the badge's push-in hides it; without one, the
+        // moment he is out of Leah's sight: updatePeterLeaving)
+        this.peterLeaving = true;
+        this.updatePeterLeaving();
         break;
-      }
       case '1_4.back_step':
         void this.toBackStep();
         break;
@@ -898,9 +956,37 @@ export default class PeterHome extends BaseScene {
         break;
       case '1_4.heard': {
         const p = this.people.get('peter')!;
-        p.look = _v2.set(0.28, 1.4, -2.6).clone();
+        p.look = this.lookBackDoor;
         break;
       }
+    }
+  }
+
+  /** Both kids greeted and the exchange over: June's hide-and-seek, the first count from nothing, a giggle off. */
+  private startGame(): void {
+    this.ctx.flags.set('1_4_game', 1);
+    this.ctx.objectives.set('1_4_play_count');
+    this.countT = 0;
+    this.giggle();
+  }
+
+  /** Peter out to the back step (mark `peter_waits`), once nobody sees him go: under a cutscene shot, or out of Leah's view. */
+  private updatePeterLeaving(): void {
+    if (!this.peterLeaving) return;
+    const ctx = this.ctx;
+    const p = this.people.get('peter')!;
+    const pos = p.obj.position;
+    const hidden = ctx.activeCamera !== ctx.player.camera || !this.inView(_v.set(pos.x, 1.2, pos.z), 0.35, 30);
+    if (!hidden) return;
+    this.peterLeaving = false;
+    const w = this.peterWaits.pos;
+    pos.set(w[0], w[1], w[2]);
+    p.obj.rotation.y = p.baseYaw = p.yaw = THREE.MathUtils.degToRad(this.peterWaits.yaw);
+    p.yawVel = 0;
+    p.look = null;
+    if (this.peterBox) {
+      this.peterBox.min.set(w[0] - 0.22, w[1], w[2] - 0.22);
+      this.peterBox.max.set(w[0] + 0.22, w[1] + 1.7, w[2] + 0.22);
     }
   }
 
@@ -960,10 +1046,10 @@ export default class PeterHome extends BaseScene {
     fog.color.set('#8a9094');
     fog.near = 4;
     fog.far = 24;
-    this.backDoor.rotation.y = 1.75; // open, swung in against the wall
+    this.setDoor(this.backDoor, BACK_OPEN);
     ctx.renderer.desaturate = 0.3;
     // the kids stay inside, out of the shot
-    for (const k of ['june', 'milo', 'dana'] as PersonId[]) this.people.get(k)!.obj.visible = false;
+    for (let i = 0; i < INSIDE.length; i++) this.people.get(INSIDE[i])!.obj.visible = false;
     // out on the step the adults wear their suits: Peter's on and lit; Leah has hers on (turned down: LEAH_SCREEN)
     this.peterSuit(true);
     // the two-shots sit the subtitles over both chest screens: drop the band to the bottom of the
@@ -1015,12 +1101,13 @@ export default class PeterHome extends BaseScene {
     }
     this.updateGame(dt, ctx);
     this.updateHeld(ctx);
+    if (this.peterLeaving) this.updatePeterLeaving();
     if (this.frontAngle !== this.frontTarget) {
       // the front door swings shut behind her: slow, then the last of it quick onto the latch
       const d = this.frontTarget - this.frontAngle;
       const step = Math.sign(d) * Math.min(Math.abs(d), (0.35 + 1.4 * Math.min(1, Math.abs(FRONT_OPEN - this.frontAngle))) * dt);
       this.frontAngle += step;
-      this.frontDoor.rotation.y = this.frontAngle;
+      this.setDoor(this.frontDoor, this.frontAngle);
     }
     this.updateSteam();
     if (this.outside) this.updateStepFill(ctx);
@@ -1204,7 +1291,7 @@ export default class PeterHome extends BaseScene {
     // the camera's right (column 0), up (1) and back (2) axes in world space
     // scenes.json 1_4 light step_fill: its offset is camera-relative (right, up, forward)
     const f = (this.stepFill ??= this.lightDef('step_fill'));
-    const o = f.offset ?? [0, 0, 0];
+    const o = f.offset ?? ZERO3;
     L.position.set(
       e[12] + e[0] * o[0] + e[4] * o[1] - e[8] * o[2],
       e[13] + e[1] * o[0] + e[5] * o[1] - e[9] * o[2],
@@ -1344,7 +1431,9 @@ export default class PeterHome extends BaseScene {
     p.engaged = free && (p.talking || p === this.partner || acking || leahDist < reach);
     p.engageT = p.engaged ? p.engageT + dt : 0;
     const sp = this.speaker;
-    const other = !p.engaged && !p.sit && !p.look && sp !== null && sp !== p && sp.talking && sp.obj.visible;
+    // someone else talking draws the eyes, even of the one Leah is talking with (Milo turns to
+    // Dana's answer from the kitchen, then everyone to Peter's), not of someone mid-hello
+    const other = !p.talking && !acking && !p.sit && !p.look && sp !== null && sp !== p && sp.talking && sp.obj.visible;
     let glancing = false;
     if (PEOPLE[p.key].glance && free && !p.engaged && !isLeah) {
       // Dana's glances over her shoulder while Leah is about, now and then
@@ -1392,7 +1481,8 @@ export default class PeterHome extends BaseScene {
       let bodyWant = p.baseYaw;
       if ((p.engaged && p.engageT > BODY_LAG) || p.look) {
         // (an out-of-turn hello's pointer turns the head to the next person; the body stays with Leah)
-        const bodyTo = acking && !p.look ? Math.atan2(_eye.x - pos.x, _eye.z - pos.z) : toYaw;
+        // (a listener's head goes to whoever is speaking; the body stays with Leah)
+        const bodyTo = (acking || other) && !p.look ? Math.atan2(_eye.x - pos.x, _eye.z - pos.z) : toYaw;
         let rel = wrapAngle(bodyTo - p.baseYaw);
         // someone right behind: keep turning the way they started (no flip across the back)
         if (Math.abs(rel) > 2.75) rel = Math.abs(rel) * p.turnSign;
@@ -1467,13 +1557,13 @@ export default class PeterHome extends BaseScene {
   exit(ctx: GameContext): void {
     this.kitchenLoop = this.kidsLoop = this.clatterLoop = this.tvLoop = this.screenHiss = this.wind = this.siren = null;
     for (let i = 0; i < this.juneScreens.length; i++) this.screenGain(this.juneScreens[i], this.juneScreenBase[i]);
-    for (const p of this.peopleList) p.talking = false;
+    for (let i = 0; i < this.peopleList.length; i++) this.peopleList[i].talking = false;
     this.speaker = null;
   }
 
   dispose(): void {
     super.dispose();
-    for (const p of this.peopleList) p.takes.dispose();
+    for (let i = 0; i < this.peopleList.length; i++) this.peopleList[i].takes.dispose();
     this.leahBody?.takes.dispose();
   }
 }

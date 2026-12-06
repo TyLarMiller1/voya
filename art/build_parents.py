@@ -335,8 +335,9 @@ def paint(path):
         pal.update(skin=skin, lip_up='#8a524c', lip_lo='#965e56', iris='#3d2b20', brow='#33221a', brow_lift=1.8,
                    hair=hair, under_eye=('#6e5258', 0.42), age=0.3, nose=('#a86452', 0.2), blush=('#a46458', 0.1), mouth_down=1.8,
                    rim=('#8e5a54', 0.5))
+    pal.update(planes=0.9 if FATHER else 0.6, bands=0.4, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004)
     pk.paint_face(Q, HEAD, pal)
-    pk.paint_hair_shell(Q, '#30241a' if FATHER else '#3a2819', skin=skin, part=None if FATHER else 12)
+    pk.paint_hair_shell(Q, '#30241a' if FATHER else '#3a2819', skin=skin, part=None if FATHER else 12, clumps=8, edge=0.08)
     pk.paint_ears_lids(Q, '#8e6c5c' if not FATHER else '#86644f', '#806052', '#21140e')
     Q.fill(tuple(2 * v for v in pk.R_HAIRCAP), hair)
     Q.posterize(64)

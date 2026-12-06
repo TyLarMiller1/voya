@@ -1,3 +1,4 @@
+import { SYNTH_RENDER_TIMEOUT } from './timeouts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
@@ -303,7 +304,7 @@ describe('AudioSystem: captions', () => {
   });
 });
 
-describe('placeholder synths (round 4 targets)', () => {
+describe('placeholder synths (round 4 targets)', { timeout: SYNTH_RENDER_TIMEOUT }, () => {
   const sr = 44100;
   const spectrum = (x: Float32Array) => {
     // band energy by DFT probes, 50 Hz apart up to 8 kHz
@@ -701,7 +702,7 @@ describe('AudioSystem: mono option', () => {
   });
 });
 
-describe('footstep loudness range (round 5 FEEL 2)', () => {
+describe('footstep loudness range (round 5 FEEL 2)', { timeout: SYNTH_RENDER_TIMEOUT }, () => {
   const db = (x: number) => 20 * Math.log10(x);
   it('round 8 (FEEL 5): crouch -7.5 dB (~-10.3 at 5 ms with the low-pass, ~5.4 dB over the room bed), walk 0 dB, run +7.5 dB (~+5.8 heard), the curve rises monotonically', () => {
     expect(db(stepLevel(0.62))).toBeCloseTo(0, 6);
@@ -824,7 +825,7 @@ describe('step dip while a threat is near (round 8, FEEL 3)', () => {
   });
 });
 
-describe('named placeholder sounds (round 8)', () => {
+describe('named placeholder sounds (round 8)', { timeout: SYNTH_RENDER_TIMEOUT }, () => {
   const sr = 48000;
   const db = (x: number) => 20 * Math.log10(x);
   const peak = (x: Float32Array) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
