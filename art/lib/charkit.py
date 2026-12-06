@@ -456,6 +456,13 @@ class Builder:
     def mark(self):
         return len(self.co), len(self.faces)
 
+    def keep_smooth(self, f0, f1=None):
+        """Faces f0..f1 (default: to the last one) shade as one smooth surface: to_object's
+        sharp_angle never splits an edge between two of them (a face's midline, the chin's V and
+        the nose ridge are modelled creases that must still Gouraud-shade across: split, they
+        read as a seam in close-ups)."""
+        self.__dict__.setdefault('smooth_faces', set()).update(range(f0, len(self.faces) if f1 is None else f1))
+
     # -- output ---------------------------------------------------------------
 
     def to_object(self, name, collection=None, sharp_angle=None):
@@ -481,21 +488,27 @@ class Builder:
                     groups[k] = ob.vertex_groups.new(name=k)
                 groups[k].add([i], v / tot, 'REPLACE')
         if sharp_angle is not None:
-            set_sharp_by_angle(me, sharp_angle)
+            set_sharp_by_angle(me, sharp_angle, getattr(self, 'smooth_faces', ()))
         if getattr(self, 'normal_welds', None):
             weld_normals(me, self.normal_welds, getattr(self, 'weld_skip_faces', ()))
         # merge duplicate verts at the mirror seam etc. is not needed: parts are built closed
         return ob
 
 
-def set_sharp_by_angle(me, angle_deg):
+def set_sharp_by_angle(me, angle_deg, keep_smooth=()):
+    """Mark edges sharper than angle_deg (and open/non-manifold edges) sharp, except an edge
+    between two faces of keep_smooth (Builder.keep_smooth)."""
     bm = bmesh.new()
     bm.from_mesh(me)
     lim = math.radians(angle_deg)
     sharp = []
     for e in bm.edges:
         if len(e.link_faces) == 2:
-            sharp.append(e.calc_face_angle(0) > lim)
+            f0, f1 = e.link_faces
+            if f0.index in keep_smooth and f1.index in keep_smooth:
+                sharp.append(False)
+            else:
+                sharp.append(e.calc_face_angle(0) > lim)
         else:
             sharp.append(True)
     bm.free()
@@ -1009,6 +1022,31 @@ def weld_normals(me, pairs, skip_faces=()):
             cn[li] = n
     me.normals_split_custom_set(cn)
 
+
+
+def bend_normals(me, fn):
+    """
+    Bend shading normals, the way a lighter would paint them: fn(co, normal, uv) -> (target, k)
+    or None; the corner's normal goes k of the way to `target` (a direction). Keeps every other
+    corner's normal (custom normals already set included). For a surface whose true normal
+    faces away from every light the scene has (a throat under the jaw, facing down at a 45
+    degree slope): it shades like the soft, bounce-lit form it is instead of a black band.
+    """
+    me.update()
+    cn = [Vector(c.vector) for c in me.corner_normals]
+    uvd = me.uv_layers[0].data
+    hit = False
+    for p in me.polygons:
+        for li in p.loop_indices:
+            v = me.vertices[me.loops[li].vertex_index]
+            r = fn(v.co, cn[li], tuple(uvd[li].uv))
+            if r is None:
+                continue
+            t, k = r
+            cn[li] = cn[li].lerp(Vector(t).normalized(), k).normalized()
+            hit = True
+    if hit:
+        me.normals_split_custom_set(cn)
 
 def make_armature(bones, name='Armature'):
     """

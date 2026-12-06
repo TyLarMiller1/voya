@@ -463,8 +463,8 @@
         "screamOcclusion": { "value": 0.45, "unit": "ratio", "note": "the scream through the wall (0..1 occlusion): M -8.6 LUFS, ~4 LU over the dialogue" },
         "ledBlinkLow": { "value": 1.2, "unit": "hz", "note": "the battery lamp blinks amber when low" },
         "ledBlinkEmpty": { "value": 2.2, "unit": "hz", "note": "and red near empty" },
-        "holdCarryPitch": { "value": -9, "unit": "deg", "note": "the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)" },
-        "holdCarryYaw": { "value": -9, "unit": "deg", "note": "and turned a little right: the set off the frame's centre" },
+        "holdCarryPitch": { "value": -8, "unit": "deg", "note": "the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)" },
+        "holdCarryYaw": { "value": -10, "unit": "deg", "note": "and turned a little right: the set off the frame's centre" },
         "walkTvRange": { "value": 1.9, "unit": "m", "note": "the walk: the set's light in her arms reaches this far (a pool round her; the hall beyond is left to its candles and the dark; ART r7 #7)" },
         "walkTvAhead": { "value": 0.5, "unit": "m", "note": "the walk: that light this far ahead of her eye (camera space, low)" }
       },
@@ -1560,7 +1560,8 @@
           "variant": "step",
           "note": "the back step: the standard lamp as the faces' fill, riding with the cutscene camera (offset: camera right, up, forward); off outside its shots"
         },
-        {"id": "step_leah_key", "type": "point", "color": "#ffb878", "intensity": 2.8, "pos": [0.42, 1.16, -3.5], "range": 1.35, "variant": "step", "note": "the back step: Leah's close-up key (ART r6 #1): the standard lamp stops riding the camera and stands at her right, up, in line with the doorway behind her: the doorway's warm spill at three-quarters, the yard's cool fill on the far cheek (cutscene event 1_4.key)"}
+        {"id": "step_leah_key", "type": "point", "color": "#ffb878", "intensity": 2.8, "pos": [0.42, 1.16, -3.5], "range": 1.35, "variant": "step", "note": "the back step: Leah's close-up key (ART r6 #1): the standard lamp stops riding the camera and stands at her right, up, in line with the doorway behind her: the doorway's warm spill at three-quarters, the yard's cool fill on the far cheek (cutscene event 1_4.key)"},
+        {"id": "badge_key", "type": "point", "color": "#ffb46e", "intensity": 3.2, "pos": [2.62, 1.52, -1.02], "range": 1.5, "variant": "insert", "note": "the badge insert (ART r7 #3): the standard lamp stands in for the kitchen shade's warm spill over Leah's shoulder onto the fridge door, raking from above left so the laminate and the magnets model (cutscene event 1_4.insert_key)"}
       ],
       "environment": {
         "background": "#16120e",
@@ -2113,6 +2114,7 @@
           ],
           "model": "model.peter"
         },
+        "june_run_from": {"pos": [-0.6, 0, -1.6], "face": [-2.15, -0.3], "model": "model.june"},
         "june_window": {
           "pos": [-3.47, 0.465, -0.42],
           "face": [-3.9, -0.42],
@@ -2166,7 +2168,7 @@
         "door_front": {
           "pos": [
             2.625,
-            0,
+            0.012,
             3.26
           ],
           "yaw": 180,
@@ -2301,7 +2303,9 @@
         "bedClatter": {"value": 0.7, "unit": "ratio", "note": "cutlery, plates, a chair between the table and the cooker"},
         "bedTv": {"value": 0.17, "unit": "ratio", "note": "the family's TV"},
         "bedStreet": {"value": 0.12, "unit": "ratio", "note": "the street through the front window"},
-        "bedFridge": {"value": 0.07, "unit": "ratio", "note": "the fridge's hum"}
+        "bedFridge": {"value": 0.07, "unit": "ratio", "note": "the fridge's hum"},
+        "juneRunSpeed": {"value": 1.5, "unit": "mps", "note": "June running across the rug to her spot in the opening wide (staging.ts)"},
+        "miloStandRange": {"value": 2.8, "unit": "m", "note": "Milo gets up from his toys when Leah comes this close (staging.ts)"}
       }
     },
     "1_5": {

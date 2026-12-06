@@ -59,6 +59,8 @@
  *      the tuning minigame solved with A/D, the bench suit's burst on the way,
  *      the lock, Peter's text on the phone panel, the dusk cutscene). First-person arms
  *      (fpArms): P.1's set in young Leah's arms, 1.1's lock take, suit and leave cutscene, 1.2's take and phone.
+ *      heldPropsWarm: no shader program compiles after the fade-in through P.1's handover, 1.1's suit
+ *      and 1.2's screen grabs; the dialogue's murmur and ring are loaded at boot.
  * Every check waits on a game-state condition with a generous timeout
  * (SMOKE_WAIT ms, default 45000), never on wall-clock time alone, so a loaded
  * machine only makes it slower. Prints a PASS/FAIL line per check and a
@@ -1728,7 +1730,7 @@ async function setDressing(browser) {
     }, spots);
   const notLoaded = (ids) => page.evaluate((ids) => ids.filter((id) => !window.__game.assets.isLoaded(id)), ids);
   const SHOP = ['dead_sets_a', 'dead_sets_b', 'parts_cabinet', 'manual_shelf', 'wire_spools', 'solder_station', 'ticket_line', 'ceiling_hang', 'halcyon_poster', 'shop_floor_clutter', 'suit_rack'].map((k) => `model.prop.${k}`);
-  const HOME = ['fridge_stickers', 'sideboard', 'photo_wall', 'chair_laundry', 'pot_rail', 'dish_rack', 'door_clutter', 'rug_toys', 'yard_clutter'].map((k) => `model.peterhome.${k}`);
+  const HOME = ['fridge_stickers', 'sideboard', 'photo_wall', 'chair_laundry', 'pot_rail', 'dish_rack', 'door_clutter', 'rug_toys', 'yard_clutter', 'coat_rack', 'shoe_rack', 'radiator', 'phone_table', 'hall_mirror', 'calendar', 'hall_photos', 'kids_drawings'].map((k) => `model.peterhome.${k}`);
   // 1.2: the clutter is loaded and placed; walking north into the parts cabinet stops in front of it
   if (await at('1_2')) {
     const missing = await notLoaded(SHOP);
@@ -1973,6 +1975,71 @@ async function fpPropsR5(browser) {
   check('fp props: 1.1 the suit (T_HungSuit_D) held up to her eye: its screen in the frame\'s middle band at the look, the arms rig under 1,000 triangles',
     suitTex === 'T_HungSuit_D' && held && Math.abs(held.x) < 0.3 && held.y > -0.6 && held.y < 0.35 && rigs > 0 && rigs < 1000, JSON.stringify({ suitTex, held, rigs }));
   check('no console errors (fp props, 1.1)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * ENG r7 #1/#2: nothing compiles or synthesises mid-scene on the story's grab beats.
+ *  - the props a scene hands to Leah's arms (P.1's TV at the handover, 1.1's suit, 1.2's screen)
+ *    were linked and drawn for the arms' overlay pass under the load's black (Renderer.warmHeld):
+ *    renderer.info.programs does not grow from the fade-in through the grab and the hold;
+ *  - the dialogue's own sounds (the murmur, the phone's) are made once at boot and kept: P.2,
+ *    which does not list the murmur, has it before its first line.
+ */
+async function heldPropsWarm(browser) {
+  const page = await newPage(browser, 'held-warm');
+  await stubPointerLock(page);
+  const watch = () => page.evaluate(() => {
+    const P = window.__game.renderer.webgl.info.programs;
+    window.__held = { seen: new Set(P.map((p) => p.cacheKey)), added: [] };
+    const f = () => {
+      const h = window.__held;
+      if (!h) return;
+      for (let i = 0; i < P.length; i++) if (!h.seen.has(P[i].cacheKey)) { h.seen.add(P[i].cacheKey); h.added.push(P[i].name); }
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+  const added = () => page.evaluate(() => { const a = window.__held.added.slice(); window.__held = null; return a; });
+  // P.1: the mother hands her the set (startHandover: her arms come up, the set goes into them)
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => { const g = window.__game; return g?.scenes.current?.id === 'p1' && !g.scenes.isLoading && g.fade.level < 0.05; });
+  await watch();
+  await page.evaluate(() => window.__game.scenes.current.startHandover());
+  const held = await until(page, () => window.__game.player.arms.rig === 'young' && window.__game.scenes.current.slot?.parent !== null);
+  await page.evaluate(() => window.__game.scenes.current.tvToView());
+  await frames(page, 90);
+  const p1 = await added();
+  check('held props warm: P.1 the set into her arms compiles no program after the fade-in', held && p1.length === 0, JSON.stringify({ held, p1 }));
+  // 1.1 the suit, 1.2 the screen: the arms' take with the prop handed over at its grab
+  for (const [id, use, take] of [['1_1', '1_1_suit', 'A_LeahArms_TakeSuit'], ['1_2', '1_2_screen', 'A_LeahArms_TakeScreen']]) {
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=${id}`);
+    await until(page, (id) => { const g = window.__game; return g?.scenes.current?.id === id && !g.scenes.isLoading && g.fade.level < 0.05; }, id);
+    await page.evaluate(() => { const g = window.__game; if (g.cutscenes.playing) g.cutscenes.skip({ fade: false }); });
+    await inPlay(page);
+    await watch();
+    const used = await page.evaluate((use) => {
+      const g = window.__game;
+      const def = g.interaction.list.find((d) => d.id === use);
+      if (!def) return false;
+      g.events.emit('interact:use', { id: use });
+      return g.player.arms.use(def, () => g.interaction.apply(g, def));
+    }, use);
+    const played = await until(page, (take) => window.__game.player.arms.playing === take, take);
+    await until(page, (take) => window.__game.player.arms.playing !== take, take);
+    await frames(page, 30);
+    const got = await added();
+    check(`held props warm: ${id} ${use} into her hands compiles no program after the fade-in`, used && played && got.length === 0, JSON.stringify({ used, played, got }));
+  }
+  // P.2: the murmur was made at boot, before the scene (which does not list it) speaks
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p2`);
+  await until(page, () => { const g = window.__game; return g?.scenes.current?.id === 'p2' && !g.scenes.isLoading; });
+  const murmur = await page.evaluate(() => {
+    const g = window.__game;
+    return { loaded: g.assets.isLoaded('sfx.voice.murmur'), listed: (g.scenes.current.assets ?? []).includes('sfx.voice.murmur'), ring: g.assets.isLoaded('sfx.phone.ring') };
+  });
+  check('dialogue sounds: the murmur and the ring are loaded at boot, before a scene that does not list them speaks', murmur.loaded && murmur.ring, JSON.stringify(murmur));
+  check('no console errors (held props warm)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -2441,6 +2508,101 @@ async function endCard(browser) {
   const cont = await page.evaluate(() => !!document.querySelector('#menu .screen.start [data-action="continue"]'));
   check('MAIN MENU after the end: the title offers no CONTINUE', title && !cont, JSON.stringify({ title, cont }));
   check('no console errors (end card)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+// ---------------------------------------------------------------- 1.4 round 7
+/**
+ * 1.4 art round 7: the hall and entrance dressed (ART #1: coats and suits on the rack, a shoe
+ * rack, the radiator with socks, the phone table and mirror, the calendar, photos, the kids'
+ * drawings, a height chart, switches; the wallpaper's wear variants in the shell from the hall
+ * atlas T_PeterHall_D), in budget; the badge insert lit by its own warm key (`1_4.insert_key`:
+ * the standard lamp moved to scenes.json `badge_key`, put back on the hand-over; ART #3); the
+ * opening wide caught mid-action (ART #12): Milo knelt at his toys, June running across the rug
+ * to her spot, both on their marks at the hand-over; Milo gets up as Leah comes over.
+ * Screenshots peter-home-r7-*.png.
+ */
+async function peterHomeRound7(browser) {
+  const page = await newPage(browser, 'peter-home-r7');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.keyboard.press('Backquote');
+  const HALL = ['shoe_rack', 'radiator', 'phone_table', 'hall_mirror', 'key_rack', 'calendar', 'hall_photos', 'hall_clock', 'kids_drawings', 'height_chart', 'switch_plate', 'doormat', 'coat_rack'].map((k) => `model.peterhome.${k}`);
+  const hall = await page.evaluate((ids) => {
+    const g = window.__game;
+    const rows = g.data.sets.sets.peter_home.placements;
+    const names = [];
+    g.scenes.current.scene.traverse((o) => { if (o.name && /PeterHall/.test(o.name)) names.push(o.name); });
+    return { missing: ids.filter((id) => !g.assets.isLoaded(id)), unplaced: ids.filter((id) => !rows.some((p) => p.asset === id)), hallBatches: names.length };
+  }, HALL);
+  check('1.4 hall (ART r7 #1): every hall prop is a real file, placed in sets.json, drawn from the hall atlas', hall.missing.length === 0 && hall.unplaced.length === 0 && hall.hallBatches > 0, JSON.stringify(hall));
+
+  // the opening wide: Milo knelt at his toys (knees on the rug), June on her way across it
+  const kneel = () => page.evaluate(() => {
+    const g = window.__game;
+    const m = g.scenes.current.people.get('milo').obj;
+    let head = null;
+    let calf = null;
+    m.traverse((o) => { if (o.name === 'head' && !head) head = o; if (o.name === 'calf_l' && !calf) calf = o; });
+    return { head: +head.getWorldPosition(head.position.clone()).y.toFixed(2), knee: +calf.getWorldPosition(calf.position.clone()).y.toFixed(2) };
+  });
+  const k0 = await kneel();
+  const juneAt = () => page.evaluate(() => { const p = window.__game.scenes.current.people.get('june').obj.position; return [+p.x.toFixed(2), +p.z.toFixed(2)]; });
+  await until(page, () => window.__game.cutscenes.time >= 5.6);
+  const j0 = await juneAt();
+  await until(page, () => window.__game.cutscenes.time >= 6.4);
+  const j1 = await juneAt();
+  await shot(page, 'peter-home-r7-opening-wide.png', { still: true });
+  const mark = await page.evaluate(() => window.__game.data.scenes.scenes['1_4'].marks.june.pos);
+  const from = await page.evaluate(() => window.__game.data.scenes.scenes['1_4'].marks.june_run_from.pos);
+  const moving = Math.hypot(j1[0] - from[0], j1[1] - from[2]) > 0.3 && Math.hypot(j1[0] - mark[0], j1[1] - mark[2]) > 0.2;
+  check('1.4 opening (ART r7 #12): Milo kneels at his toys (knees on the rug, head low) and June runs across the rug past him to her spot in the wide',
+    k0.knee < 0.12 && k0.head < 0.95 && Math.hypot(j0[0] - from[0], j0[1] - from[2]) < 0.15 && moving, JSON.stringify({ k0, j0, j1, from, mark }));
+  await inPlay(page);
+  const j2 = await juneAt();
+  check('1.4 opening: June on her mark at the hand-over', Math.hypot(j2[0] - mark[0], j2[1] - mark[2]) < 0.02, JSON.stringify({ j2, mark }));
+  // Milo gets up as Leah comes over
+  await page.evaluate(() => window.__game.player.teleport([-0.3, 0, -0.6], 70));
+  await frames(page, 90);
+  const k1 = await kneel();
+  check('1.4: Milo gets up from his toys when Leah comes over (head up, knees off the rug)', k1.head > k0.head + 0.2 && k1.knee > 0.2, JSON.stringify({ k0, k1 }));
+
+  // the badge insert: its own warm key on the fridge door, the lamp back where it was after
+  const lamp = () => page.evaluate(() => { const l = window.__game.scenes.current.lights.lamp; return { pos: l.position.toArray().map((v) => +v.toFixed(2)), color: l.color.getHexString(), intensity: +l.intensity.toFixed(2) }; });
+  const before = await lamp();
+  await page.evaluate(() => { void window.__game.cutscenes.play('1_4_badge'); });
+  await frames(page, 6);
+  const during = await lamp();
+  await frames(page, 40);
+  await shot(page, 'peter-home-r7-badge.png', { still: true });
+  const key = await page.evaluate(() => window.__game.data.scenes.scenes['1_4'].lights.find((l) => l.id === 'badge_key').pos);
+  await inPlay(page);
+  const after = await lamp();
+  check('1.4 badge insert (ART r7 #3): the lamp stands in as the warm key on the fridge door, back to the standard lamp at the hand-over',
+    Math.hypot(during.pos[0] - key[0], during.pos[1] - key[1], during.pos[2] - key[2]) < 0.01 && JSON.stringify(after) === JSON.stringify(before), JSON.stringify({ before, during, after, key }));
+
+  // the hall in budget
+  const b = await page.evaluate(async () => {
+    const g = window.__game;
+    const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+    let calls = 0;
+    let tris = 0;
+    for (const p of [[2.62, 0, 2.5], [3.0, 0, 1.0], [0.6, 0, 2.4], [2.9, 0, 0.2]]) {
+      for (let yaw = 0; yaw < 360; yaw += 45) {
+        g.player.teleport(p, yaw);
+        g.player.pitch = 0;
+        await fr(3);
+        calls = Math.max(calls, g.renderer.sceneInfo.drawCalls);
+        tris = Math.max(tris, g.renderer.sceneInfo.triangles);
+      }
+    }
+    return { calls, tris };
+  });
+  check('1.4 hall dressed: under budget at every heading (<150 draw calls, <50k triangles)', b.calls < 150 && b.tris < 50000, JSON.stringify(b));
+  await page.evaluate(() => { const g = window.__game; g.player.teleport([1.2, 0, 2.55], -80); g.player.pitch = -0.05; });
+  await frames(page, 20);
+  await shot(page, 'peter-home-r7-hall.png', { still: true });
+  check('no console errors (1.4 round 7)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -6163,6 +6325,92 @@ async function characterFacesR5(browser) {
 }
 
 /**
+ * Phase 3 fix round 7, characters (ART r7 #5): close-ups showed the mesh. Every cast head's
+ * skin is one smooth surface: down the face's front midline (nose, lips, chin) no two
+ * coincident vertices with the same UV carry different normals (a hard edge Gouraud-shades
+ * as a seam: Leah's chin on "Don't."). Shot: six heads close up (characters-r7-heads.png).
+ */
+async function characterR7(browser) {
+  const page = await newPage(browser, 'char-r7');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const ids = ['model.leah', 'model.mother', 'model.father', 'model.okoye', 'model.okoye_young', 'model.peter', 'model.dana', 'model.milo', 'model.june', 'model.leah_young'];
+  const res = await page.evaluate(async (ids) => {
+    const g = window.__game;
+    await g.assets.preload(ids);
+    const out = {};
+    for (const id of ids) {
+      const m = g.assets.getModel(id);
+      let body = null;
+      m.traverse((o) => {
+        if (o.isSkinnedMesh && o.name.startsWith('SK_') && (!body || o.geometry.attributes.position.count > body.geometry.attributes.position.count)) body = o;
+      });
+      if (!body) {
+        out[id] = { err: 'no body' };
+        continue;
+      }
+      const P = body.geometry.attributes.position;
+      const N = body.geometry.attributes.normal;
+      const U = body.geometry.attributes.uv;
+      let top = -1e9;
+      for (let i = 0; i < P.count; i++) top = Math.max(top, P.getY(i));
+      // the face's front midline, from under the chin to the brow (in the bind pose: +Z is her front)
+      const lo = top * (1 - 0.135);
+      const hi = top * (1 - 0.055);
+      const pts = [];
+      for (let i = 0; i < P.count; i++) {
+        const y = P.getY(i);
+        // the head's skin only (its atlas region R_HEAD: u >= 0.5, v <= 0.5 in glTF space; the mouth slot and a scarf are mapped elsewhere)
+        if (y < lo || y > hi || Math.abs(P.getX(i)) > 0.0015 || P.getZ(i) < 0.03 || U.getX(i) < 0.5 || U.getY(i) > 0.5) continue;
+        pts.push(i);
+      }
+      let hard = 0;
+      let worst = 0;
+      for (let a = 0; a < pts.length; a++) {
+        for (let b = a + 1; b < pts.length; b++) {
+          const i = pts[a];
+          const j = pts[b];
+          if (Math.abs(P.getX(i) - P.getX(j)) + Math.abs(P.getY(i) - P.getY(j)) + Math.abs(P.getZ(i) - P.getZ(j)) > 1e-5) continue;
+          if (Math.abs(U.getX(i) - U.getX(j)) + Math.abs(U.getY(i) - U.getY(j)) > 1e-4) continue;
+          const d = N.getX(i) * N.getX(j) + N.getY(i) * N.getY(j) + N.getZ(i) * N.getZ(j);
+          const ang = (Math.acos(Math.max(-1, Math.min(1, d))) * 180) / Math.PI;
+          worst = Math.max(worst, ang);
+          if (ang > 12) hard++;
+        }
+      }
+      out[id] = { n: pts.length, hard, worst: Math.round(worst) };
+    }
+    return out;
+  }, ids);
+  const bad = Object.entries(res).filter(([, r]) => r.err || r.n < 4 || r.hard > 0);
+  check("faces: no hard edge down any cast head's midline (nose, lips and chin shade as one surface)", bad.length === 0, JSON.stringify(res));
+  await page.evaluate((ids) => {
+    const g = window.__game;
+    const sc = g.scenes.current.scene;
+    window.__heads = ids.slice(0, 6).map((id, i) => {
+      const m = g.assets.getModel(id);
+      m.position.set(-1.5 + i * 0.6, 0, -1.0);
+      sc.add(m);
+      return m;
+    });
+    const cam = g.player.camera.clone();
+    cam.fov = 26;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 1.5, 2.6);
+    cam.lookAt(0, 1.42, -1.0);
+    g.activeCamera = cam;
+  }, ids);
+  await frames(page, 6);
+  await shot(page, 'characters-r7-heads.png');
+  await page.evaluate(() => {
+    window.__heads.forEach((m) => m.removeFromParent());
+    window.__game.activeCamera = window.__game.player.camera;
+  });
+  check('no console errors (character r7 run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * Phase 3 fix round 6, characters (ART r6 #2-#4): the first-person arms are lit by the room
  * (ViewArms' light probe from the scene's baked light, the lights that reach the hands, the
  * hands' fill) and not a black cut-out; the lock take's hand is brighter on screen than the
@@ -6400,7 +6648,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, prologueRound7, menusRound6 };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, prologueRound7, menusRound6, heldPropsWarm };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -6437,6 +6685,7 @@ async function feelUiRound3(browser) {
       await peterHomeRound4(browser);
       await peterHomeRound5(browser);
       await peterHomeRound6(browser);
+      await peterHomeRound7(browser);
       await foleyPlaceholders(browser);
       await endCard(browser);
       await engineFixes(browser);
@@ -6466,6 +6715,7 @@ async function feelUiRound3(browser) {
       await sceneFeelR3(browser);
       await fpArms(browser);
       await fpPropsR5(browser);
+      await heldPropsWarm(browser);
       await characterKits(browser);
       await characterFacesR5(browser);
       await characterR6(browser);

@@ -69,8 +69,8 @@ p1__silenceAir,p1,silenceAir,0.06,ratio,"the room tone in the scare's silence: a
 p1__screamOcclusion,p1,screamOcclusion,0.45,ratio,"the scream through the wall (0..1 occlusion): M -8.6 LUFS, ~4 LU over the dialogue"
 p1__ledBlinkLow,p1,ledBlinkLow,1.2,Hz,the battery lamp blinks amber when low
 p1__ledBlinkEmpty,p1,ledBlinkEmpty,2.2,Hz,and red near empty
-p1__holdCarryPitch,p1,holdCarryPitch,-9,deg,"the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)"
-p1__holdCarryYaw,p1,holdCarryYaw,-9,deg,and turned a little right: the set off the frame's centre
+p1__holdCarryPitch,p1,holdCarryPitch,-8,deg,"the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)"
+p1__holdCarryYaw,p1,holdCarryYaw,-10,deg,and turned a little right: the set off the frame's centre
 p1__walkTvRange,p1,walkTvRange,190,cm,the walk: the set's light in her arms reaches this far (a pool round her; the hall beyond is left to its candles and the dark; ART r7 #7)
 p1__walkTvAhead,p1,walkTvAhead,50,cm,"the walk: that light this far ahead of her eye (camera space, low)"
 p2__hiss,p2,hiss,0.03,ratio,"her set's hiss, carried over from P.1 (volume)"
@@ -210,3 +210,5 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_4__bedTv,1_4,bedTv,0.17,ratio,the family's TV
 1_4__bedStreet,1_4,bedStreet,0.12,ratio,the street through the front window
 1_4__bedFridge,1_4,bedFridge,0.07,ratio,the fridge's hum
+1_4__juneRunSpeed,1_4,juneRunSpeed,150,cm/s,June running across the rug to her spot in the opening wide (staging.ts)
+1_4__miloStandRange,1_4,miloStandRange,280,cm,Milo gets up from his toys when Leah comes this close (staging.ts)

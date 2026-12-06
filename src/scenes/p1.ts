@@ -346,6 +346,8 @@ export default class P1Scene extends FlatScene {
   /** First-person hold: a group following the player camera; `slot` is where the set sits. */
   private view = new THREE.Group();
   private slot = new THREE.Group();
+  /** heldProps(): the set and the slot that carries it (filled once both exist, in load()). */
+  private heldRoots: THREE.Object3D[] = [];
   private handover: { t: number; from: THREE.Matrix4 } | null = null;
   private tableLight!: THREE.PointLight;
   private crtLight!: THREE.PointLight;
@@ -513,6 +515,7 @@ export default class P1Scene extends FlatScene {
 
     // the first-person hold: the set in the lower frame
     this.view.add(this.slot);
+    this.heldRoots = [this.slot, this.tv];
     this.slot.position.copy(this.HOLD_AT);
     this.slot.rotation.set(this.HOLD_TILT, 0, 0);
     this.view.visible = false;
@@ -630,6 +633,11 @@ export default class P1Scene extends FlatScene {
     this.tvLight.position.set(this.tv.position.x - 0.08, this.tv.position.y + 0.22, this.tv.position.z + 0.2);
     this.tvLight.distance = this.tvRange;
     this.tvKey = this.tune.tvKey;
+  }
+
+  /** Only the set ever goes into her arms (armsHold: the slot on SOCKET_Hold): warm just that. */
+  heldProps(): readonly THREE.Object3D[] {
+    return this.heldRoots;
   }
 
   enter(ctx: GameContext, spawnId?: string): void {

@@ -8,7 +8,8 @@ table (middle), the kitchen (north-east), the front door and the coats (south-ea
 out of the back door the back step, a paved yard, a board fence and the grey city.
 Lived-in and loud: the one warm interior of Act 1, still grimy and real.
 
-Two atlases (256 px, nearest), two materials:
+Two atlases (256 px, nearest), two materials, and the shell's third (M_PeterHall: the wallpaper
+wear variants of build_peter_hall.py, which also builds the coat rack and the hall's dressing):
   T_PeterHome_D       M_PeterHome        architecture, furniture, kitchen, yard, city
   T_PeterHomeProps_D  M_PeterHomeProps   the fridge door (magnets, the Depot 9 badge, the
                                          work rota, the kids' drawings, the Unity Night
@@ -17,7 +18,8 @@ Two atlases (256 px, nearest), two materials:
 Level-kit pieces are authored in room space (pivot at the room's floor centre, placed at
 the origin; three.js (x, y, z) = Blender (x, -z, y), see TR):
   SM_PH_Shell          floors, walls, dado rail, skirting, ceiling (its cells turned and
-                       flipped; the leak and the bulbs' browning as decals on atlas B),
+                       flipped; the leak and the bulbs' browning as decals on atlas B; the
+                       wallpaper's wear per tile from T_PeterHall_D: wallpaper_pick),
                        window reveals, the back wall's brick outside, door frames
   SM_PH_Lino           the kitchen's lino, its own piece (placed with surface 'tile')
   SM_PH_Kitchen        the counter run, sink, wall cupboards, cooker with pots, splashback
@@ -33,8 +35,6 @@ Props (pivot at the base centre, front -Y in Blender = +Z in three.js):
   SM_PH_DiningChair    a spindle chair (placed five times)
   SM_PH_Sofa, SM_PH_Armchair
   SM_PH_TVCabinet      a cabinet with a wood-effect CRT on it; emit_screen (the broadcast)
-  SM_PH_CoatRack       a hook board: coats, a scarf, the adults' two suits hung by their
-                       straps (screens dark), wellies and shoes under it
   SM_PH_PendantShade   a fabric drum shade on a flex; emit_bulb, SOCKET_Light
   SM_PH_FloorLamp      a standard lamp, pleated shade; emit_shade, SOCKET_Light
   SM_PH_Window         sash frame, net curtain, drawn-back curtains; emit_glass (the sky)
@@ -57,6 +57,7 @@ import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 import propkit as pk  # noqa: E402
+import build_peter_hall as hall  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 N = 256
@@ -787,6 +788,29 @@ def paint_b(path):
     text(p, r, 2, 34, '0417', '#3a3a3a')
     p.stain(r, 36, 5, 6, 3, '#a49e8c', 0.3, 0.9, 0.3)  # a thumb on the laminate
     rect(p, r, 60, 36, 64, 40, '#ece8dc', 0.8)        # peeling corner catching light
+    # years in a pocket (ART r7 #3: it read as a clean UI card): the photo faded toward the
+    # laminate's yellow, the print gone warm and a little grey all over, the corners rubbed dark,
+    # scratches through the laminate, a second thumb print, the barcode worn where it is swiped
+    rect(p, r, 2, 13, 17, 33, '#c8bc98', 0.3)
+    R = p.reg(r)
+    g = R.mean(axis=2, keepdims=True)
+    R[:] = R * 0.82 + (g * 0.6 + p.hex('#8a7a58') * 0.45) * 0.18
+    for (x, y) in ((0, 0), (63, 0), (0, 39), (63, 39)):
+        px(p, r, x, y, '#5a5244', 0.85)
+    for x in range(1, 63, 3):
+        px(p, r, x, 39, '#6a6252', 0.35)
+        px(p, r, x + 1, 0, '#1e3e3c', 0.35)
+    for (x0, y0, ln, dx) in ((6, 30, 22, 1), (24, 12, 16, 1), (41, 20, 14, -1), (15, 36, 9, 1), (48, 31, 12, 1)):
+        for i in range(ln):
+            if (i * 5 + x0) % 7 != 0:
+                px(p, r, x0 + i, y0 - (i // 3) * dx, '#f0ecdc', 0.3)
+    p.stain(r, 50, 30, 5, 4, '#9a9280', 0.22, 0.92, 0.35)
+    for x in (27, 28, 41, 52, 53):
+        rect(p, r, x, 35, x + 1, 38, '#d8d4c4', 0.55)
+    # the laminate's sheen: one soft diagonal of the kitchen's light across it
+    for i in range(64):
+        for d in range(4):
+            px(p, r, i, int(i * 0.55) - 8 + d, '#fff4dc', 0.09 if d in (0, 3) else 0.14)
 
     # the work rota (64 x 96), photocopied grey, Peter's row highlighted in orange pen
     r = B_ROTA
@@ -989,6 +1013,14 @@ def paint_b(path):
 # geometry helpers
 # ---------------------------------------------------------------------------
 
+class Pick:
+    """A cell's texture when it is not a plain rect: `r` on the mesh `alt` (another atlas) if given,
+    mirrored along u when `flip` (wallpaper wear, build_peter_hall.py's variants)."""
+
+    def __init__(self, r, flip=False, alt=None):
+        self.r, self.flip, self.alt = r, flip, alt
+
+
 def tiled(m, origin, du, dv, u_cuts, v_cuts, region_fn, tile_u, tile_v, skip=None, uv_var=False):
     """
     A flat surface cut into cells at u_cuts x v_cuts (metres along du / dv, unit vectors in
@@ -996,7 +1028,8 @@ def tiled(m, origin, du, dv, u_cuts, v_cuts, region_fn, tile_u, tile_v, skip=Non
     tile_u x tile_v metres (the atlas cannot repeat: the geometry does). Cells inside an
     opening (skip(u, v) true at the cell centre) are left out. Front faces the du x dv side.
     uv_var: each whole tile is turned and flipped by a hash of its index (one of eight; square
-    tiles only), so a plain field never shows its period.
+    tiles only), so a plain field never shows its period. region_fn may return a Pick (another
+    mesh's atlas, a mirrored tile).
     """
     us = sorted(set(round(u, 4) for u in u_cuts))
     vs = sorted(set(round(v, 4) for v in v_cuts))
@@ -1020,6 +1053,9 @@ def tiled(m, origin, du, dv, u_cuts, v_cuts, region_fn, tile_u, tile_v, skip=Non
             if skip and skip(cu, cv):
                 continue
             r = region_fn(cu, cv)
+            mm, flip = m, False
+            if isinstance(r, Pick):
+                mm, flip, r = (r.alt or m), r.flip, r.r
             tu = math.floor(cu / tile_u) * tile_u
             tv = math.floor(cv / tile_v) * tile_v
             uv = [((u0 - tu) / tile_u, (v0 - tv) / tile_v), ((u1 - tu) / tile_u, (v0 - tv) / tile_v), ((u1 - tu) / tile_u, (v1 - tv) / tile_v), ((u0 - tu) / tile_u, (v1 - tv) / tile_v)]
@@ -1027,8 +1063,10 @@ def tiled(m, origin, du, dv, u_cuts, v_cuts, region_fn, tile_u, tile_v, skip=Non
                 ti, tj = int(math.floor(cu / tile_u)), int(math.floor(cv / tile_v))
                 k = ((ti * 73856093) ^ (tj * 19349663)) & 7
                 uv = [_turn_uv(a, b, k) for a, b in uv]
+            if flip:
+                uv = [(1 - a, b) for a, b in uv]
             pts = [o + du * u0 + dv * v0, o + du * u1 + dv * v0, o + du * u1 + dv * v1, o + du * u0 + dv * v1]
-            m.quad([TR(*p) for p in pts], r, uv)
+            mm.quad([TR(*p) for p in pts], r, uv)
 
 
 def _turn_uv(u, v, k):
@@ -1051,14 +1089,16 @@ def _skipmap(s):
     return {'+x': '+x', '-x': '-x', '+y': '+z', '-y': '-z', '+z': '-y', '-z': '+y'}[s]
 
 
-def join(ob, other):
-    """Join `other` into `ob` (two material slots on one static mesh)."""
+def join(ob, *others):
+    """Join `others` into `ob` (a material slot each on one static mesh)."""
+    sel = [ob, *others]
+    want = len({mat.name for o in sel for mat in o.data.materials})
     for o in bpy.context.view_layer.objects:
-        o.select_set(o in (ob, other))
+        o.select_set(o in sel)
     bpy.context.view_layer.objects.active = ob
-    with bpy.context.temp_override(active_object=ob, object=ob, selected_objects=[ob, other], selected_editable_objects=[ob, other]):
+    with bpy.context.temp_override(active_object=ob, object=ob, selected_objects=sel, selected_editable_objects=sel):
         bpy.ops.object.join()
-    assert len(ob.data.materials) == 2, f'join failed: {ob.name}'
+    assert len(ob.data.materials) == want, f'join failed: {ob.name}'
 
 
 def gucx(c, size):
@@ -1129,8 +1169,57 @@ def in_lino(x, z):
     return x > KITCHEN_X and z < KITCHEN_Z
 
 
-def shell(mat, mat_b):
+# Wallpaper wear (ART r7 #1: the paper was one tile in a perfect repeat on every wall). Each 0.6 m
+# tile above the dado picks a variant from T_PeterHall_D (build_peter_hall.py, painted from this
+# atlas's tile so they meet without a seam): sun fade beside the windows (full in the first tile,
+# stepped out in the next, toward the glass), kid-height scuffs along the 0.9-1.2 m row where the
+# family passes (the hall side, the kids' corner), the switches' grime halos (the switch plates in
+# sets.json sit on these cells: hall.GRIME_HALO), a patched corner over the coats, the ghost of
+# a picture taken down, a damp bloom in the living room's corner; every other tile is one of two
+# plain rolls, mirrored or not by a hash. Walls: 'n' u = x, 's' u = 3.8 - x, 'w' u = z + 3.0,
+# 'e' u = 3.2 - z (the u each wall's `tiled` runs along); a tile is (floor(u / 0.6), floor(v / 0.6)).
+WALL_WINDOWS = {  # (u0, u1) of each window, its sill and head
+    'n': [], 's': [(X1 - FRONT_WIN[1], X1 - FRONT_WIN[0], SILL, HEAD)], 'w': [(LIVING_WIN[0] - Z0, LIVING_WIN[1] - Z0, SILL, HEAD)], 'e': [],
+}
+WALL_SPECIAL = {  # (wall, ti, tj): variant, mirrored
+    ('e', 4, 2): ('WP_GRIME', False),   # the switch by the inner door (z 0.65)
+    ('s', 3, 2): ('WP_GRIME', False),   # the switch by the front door (x 1.85)
+    ('n', -1, 2): ('WP_GRIME', False),  # the switch by the back door (x -0.45)
+    ('e', 0, 3): ('WP_PATCH', False),   # the corner over the coat rack, patched
+    ('n', -2, 2): ('WP_GHOST', False),  # a picture taken down over the TV corner
+    ('w', 5, 2): ('WP_GHOST', True),
+    ('w', 0, 3): ('WP_STAIN', False),   # damp in the corner behind the TV
+}
+WALL_SCUFF = {'s': (0.0, 3.4, 0.4), 'e': (0.0, 4.4, 0.35), 'n': (-3.8, -0.15, 0.3), 'w': (0.0, 6.2, 0.15)}  # u range, odds
+
+
+def wallpaper_pick(wall, cu, cv, hall_mesh):
+    """The wallpaper for the cell centred at (cu, cv) on `wall` (WALL_* above): a Pick."""
+    ti, tj = math.floor(cu / 0.6), math.floor(cv / 0.6)
+    h = pk.dhash(ord(wall), ti, tj, 3.7)
+    H = lambda name, flip=False: Pick(getattr(hall, name), flip, hall_mesh)  # noqa: E731
+    sp = WALL_SPECIAL.get((wall, ti, tj))
+    if sp:
+        return H(*sp)
+    tc = ti * 0.6 + 0.3
+    for (u0, u1, lo, hi) in WALL_WINDOWS[wall]:
+        d = max(u0 - tc, tc - u1)
+        if tj >= 1 and d < 0.45:
+            return H('WP_FADE')
+        if tj >= 1 and d < 1.05:
+            return H('WP_FADE_EDGE', tc < u0)  # the strong side toward the glass
+    a, b, odds = WALL_SCUFF[wall]
+    if tj == 1 and a <= tc <= b and h < odds:
+        return H('WP_SCUFF', pk.dhash(ti, tj, 9.1) < 0.5)
+    flip = pk.dhash(ti, tj, ord(wall), 5.3) < 0.5
+    if pk.dhash(ti, tj, ord(wall), 1.9) < 0.5:
+        return H('WP_BASE2', flip)
+    return Pick(A_WALLPAPER, flip)
+
+
+def shell(mat, mat_b, mat_h):
     m = pk.PMesh(density=100)
+    mh = pk.PMesh(density=100)
     # floors: boards everywhere but the kitchen's lino (SM_PH_Lino, its own piece: tile underfoot)
     # u = x, v = -z (so the quad faces +y)
     tiled(m, (0, 0, 0), (1, 0, 0), (0, 0, -1), [X0, KITCHEN_X, X1], [-Z1, -KITCHEN_Z, -Z0], lambda u, v: A_BOARDS, 0.8, 0.8,
@@ -1140,13 +1229,13 @@ def shell(mat, mat_b):
     # ceiling (faces down): u = x, v = z
     tiled(m, (0, H, 0), (1, 0, 0), (0, 0, 1), [X0, X1], [Z0, Z1], lambda u, v: A_CEILING, 0.6, 0.6, uv_var=True)
 
-    def wall_region_fn(kitchen):
+    def wall_region_fn(kitchen, wall):
         def f(u, v):
             if kitchen(u):
                 if COUNTER_H - 0.02 < v < 1.5:
                     return A_TILES
                 return A_PAINTK if v >= 1.5 else A_CABINET
-            return A_DADO if v < DADO else A_WALLPAPER
+            return A_DADO if v < DADO else wallpaper_pick(wall, u, v, mh)
         return f
 
     def opening_skip(ops):
@@ -1160,19 +1249,19 @@ def shell(mat, mat_b):
     # north (back) wall, inner face toward +z; u = x running east, v = height
     ops_n = [(BACK_DOOR[0], BACK_DOOR[1], 0, DOOR_H), (KITCHEN_WIN[0], KITCHEN_WIN[1], SILL + 0.1, HEAD)]
     tiled(m, (0, 0, Z0), (1, 0, 0), (0, 1, 0), [X0, X1, BACK_DOOR[0], BACK_DOOR[1], KITCHEN_WIN[0], KITCHEN_WIN[1], 0.9, KITCHEN_X],
-          [0, DADO, COUNTER_H, 1.5, SILL + 0.1, HEAD, DOOR_H, H], wall_region_fn(lambda u: u > 0.9), 0.6, 0.6, opening_skip(ops_n))
+          [0, DADO, COUNTER_H, 1.5, SILL + 0.1, HEAD, DOOR_H, H], wall_region_fn(lambda u: u > 0.9, 'n'), 0.6, 0.6, opening_skip(ops_n))
     # south (front) wall, inner face toward -z; u runs west (x decreasing): origin at X1
     ops_s = [(X1 - FRONT_DOOR[1], X1 - FRONT_DOOR[0], 0, DOOR_H), (X1 - FRONT_WIN[1], X1 - FRONT_WIN[0], SILL, HEAD)]
     tiled(m, (X1, 0, Z1), (-1, 0, 0), (0, 1, 0), [0, X1 - X0, X1 - FRONT_DOOR[1], X1 - FRONT_DOOR[0], X1 - FRONT_WIN[1], X1 - FRONT_WIN[0]],
-          [0, DADO, SILL, HEAD, DOOR_H, H], wall_region_fn(lambda u: False), 0.6, 0.6, opening_skip(ops_s))
+          [0, DADO, SILL, HEAD, DOOR_H, H], wall_region_fn(lambda u: False, 's'), 0.6, 0.6, opening_skip(ops_s))
     # west wall, inner face toward +x; u runs south (z increasing) from Z0
     ops_w = [(LIVING_WIN[0] - Z0, LIVING_WIN[1] - Z0, SILL, HEAD)]
     tiled(m, (X0, 0, Z0), (0, 0, 1), (0, 1, 0), [0, Z1 - Z0, LIVING_WIN[0] - Z0, LIVING_WIN[1] - Z0], [0, DADO, SILL, HEAD, H],
-          wall_region_fn(lambda u: False), 0.6, 0.6, opening_skip(ops_w))
+          wall_region_fn(lambda u: False, 'w'), 0.6, 0.6, opening_skip(ops_w))
     # east wall, inner face toward -x; u runs north (z decreasing) from Z1
     ops_e = [(Z1 - INNER_DOOR[1], Z1 - INNER_DOOR[0], 0, DOOR_H)]
     tiled(m, (X1, 0, Z1), (0, 0, -1), (0, 1, 0), [0, Z1 - Z0, Z1 - INNER_DOOR[1], Z1 - INNER_DOOR[0], Z1 - (-2.4)],
-          [0, DADO, COUNTER_H, 1.5, DOOR_H, H], wall_region_fn(lambda u: u > Z1 - (-2.4) - 0.01 and False), 0.6, 0.6, opening_skip(ops_e))
+          [0, DADO, COUNTER_H, 1.5, DOOR_H, H], wall_region_fn(lambda u: False, 'e'), 0.6, 0.6, opening_skip(ops_e))
     # the kitchen's east wall above the counter: tiles behind the cooker
     # (the cooker covers x 3.15-3.8 on the north wall; tiles there come from the north wall)
 
@@ -1302,7 +1391,7 @@ def shell(mat, mat_b):
     for (cx, cz, w, d, r) in ((1.78, -2.42, 0.64, 0.52, B_LEAK), (1.55, 0.35, 0.56, 0.42, B_SCORCH), (2.55, -1.85, 0.5, 0.38, B_SCORCH)):
         pts = [(cx - w / 2, H - 0.003, cz - d / 2), (cx + w / 2, H - 0.003, cz - d / 2), (cx + w / 2, H - 0.003, cz + d / 2), (cx - w / 2, H - 0.003, cz + d / 2)]
         md.quad([TR(*q) for q in pts], r)
-    join(ob, md.to_object('SM_PH_Shell_Decals', mat_b))
+    join(ob, md.to_object('SM_PH_Shell_Decals', mat_b), mh.to_object('SM_PH_Shell_Wear', mat_h))
     return ob, pk.ucx('SM_PH_Shell', cols)
 
 
@@ -1544,6 +1633,66 @@ def rug(mat):
     return ob, []
 
 
+def _ring(n, rx, ry, cx=0.5, cy=0.5, wob=None):
+    return [(cx + rx * math.cos(2 * math.pi * i / n) * (wob(i) if wob else 1), cy + ry * math.sin(2 * math.pi * i / n) * (wob(i) if wob else 1)) for i in range(n)]
+
+
+def _rrect(w, h, c=0.12):
+    x0, x1, y0, y1 = 0.5 - w / 2, 0.5 + w / 2, 0.5 - h / 2, 0.5 + h / 2
+    return [(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c), (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)]
+
+
+# Each magnet's outline in its 16 x 16 tile (u right, v up, counter-clockwise; MAGNET_ART order):
+# shaped plastic, not a box (ART r7 #3: the blue magnet under the badge read as a shapeless block).
+MAGNET_SHAPES = [
+    _ring(10, 0.46, 0.46, 0.5, 0.45),                                             # apple
+    [(0.06, 0.5), (0.2, 0.36), (0.5, 0.3), (0.8, 0.36), (0.96, 0.56), (0.9, 0.66), (0.78, 0.52), (0.5, 0.48), (0.2, 0.55), (0.1, 0.62)],  # banana
+    _ring(10, 0.47, 0.44),                                                         # frog
+    _rrect(0.9, 0.9, 0.14),                                                        # M (a letter tile)
+    _rrect(0.9, 0.9, 0.14),                                                        # J
+    _ring(16, 0.48, 0.48, wob=lambda i: 1.0 if i % 2 == 0 else 0.72),             # flower
+    _rrect(0.98, 0.86, 0.1),                                                       # seaside souvenir
+    _ring(10, 0.47, 0.47),                                                         # Halcyon sun-disc
+    _ring(10, 0.48, 0.48),                                                         # smiley
+    [(0.5, 0.08), (0.78, 0.3), (0.84, 0.62), (0.66, 0.84), (0.34, 0.84), (0.16, 0.62), (0.22, 0.3)],  # strawberry
+    [(0.5, 0.06), (0.88, 0.84), (0.8, 0.92), (0.2, 0.92), (0.12, 0.84)],         # pizza slice
+    [(0.5, 0.12), (0.88, 0.5), (0.9, 0.7), (0.74, 0.84), (0.5, 0.72), (0.26, 0.84), (0.1, 0.7), (0.12, 0.5)],  # heart
+]
+
+
+def magnet_tile(k):
+    mr = B_MAGNETS
+    return (mr[0] + (k % 4) * 16, mr[1] + (k // 4) * 16, mr[0] + (k % 4) * 16 + 16, mr[1] + (k // 4) * 16 + 16)
+
+
+def magnet(mb, cx, cz, yf, k, size=0.036, depth=0.009, turn=0.0):
+    """A fridge magnet on a door whose face is the plane y = yf (front -Y): its outline
+    (MAGNET_SHAPES[k]) extruded `depth` off the door, a bevel round the face, the tile's art
+    planar-mapped on it (the sides take the art's rim colour), turned `turn` radians on the door."""
+    r = magnet_tile(k)
+    pts = MAGNET_SHAPES[k]
+    area = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
+    if area < 0:
+        pts = pts[::-1]
+    ca, sa = math.cos(turn), math.sin(turn)
+    ucx = sum(p[0] for p in pts) / len(pts)
+    vcx = sum(p[1] for p in pts) / len(pts)
+
+    def at(u, v, y):
+        x, z = (u - 0.5) * size, (v - 0.5) * size
+        return Vector((cx + x * ca - z * sa, y, cz + x * sa + z * ca))
+    inner = [(ucx + (u - ucx) * 0.8, vcx + (v - vcx) * 0.8) for u, v in pts]
+    yb, yf2, yt = yf - 0.0005, yf - depth, yf - depth - 0.0025
+    n = len(pts)
+    for i in range(n):
+        j = (i + 1) % n
+        (u0, v0), (u1, v1) = pts[i], pts[j]
+        (a0, b0), (a1, b1) = inner[i], inner[j]
+        mb.quad([at(u0, v0, yb), at(u1, v1, yb), at(u1, v1, yf2), at(u0, v0, yf2)], r, [(u0, v0), (u1, v1), (u1, v1), (u0, v0)])
+        mb.quad([at(u0, v0, yf2), at(u1, v1, yf2), at(a1, b1, yt), at(a0, b0, yt)], r, [(u0, v0), (u1, v1), (a1, b1), (a0, b0)])
+        mb.quad([at(ucx, vcx, yt - 0.0005), at(a0, b0, yt), at(a1, b1, yt)], r, [(ucx, vcx), (a0, b0), (a1, b1)])
+
+
 def fridge(mat_a, mat_b):
     """A rounded 1960s fridge, 0.58 x 0.62 x 1.42, door hinged on its left. Front -Y."""
     m = pk.PMesh(density=120)
@@ -1571,24 +1720,22 @@ def fridge(mat_a, mat_b):
         dv = Vector((-sa, 0, ca)) * ch / 2
         o = Vector((cx, yf - lift, cz))
         mb.quad([o - du - dv, o + du - dv, o + du + dv, o - du + dv], r)
-    def magnet(cx, cz, k):
-        mr = B_MAGNETS
-        sub = (mr[0] + (k % 4) * 16, mr[1] + (k // 4) * 16, mr[0] + (k % 4) * 16 + 16, mr[1] + (k // 4) * 16 + 16)
-        mb.box((cx, yf - 0.012, cz), (0.035, 0.014, 0.03), sub, seed=k)
+    def mag(cx, cz, k, size=0.036, turn=0.0):
+        magnet(mb, cx, cz, yf, k, size=size, turn=turn)
     card(-0.12, 1.16, 0.15, 0.22, B_ROTA, tilt=0.03)           # the rota (top left)
-    magnet(-0.12, 1.26, 0)
+    mag(-0.12, 1.26, 0, turn=0.2)
     card(0.12, 1.2, 0.18, 0.18, B_FLYER, tilt=-0.05)           # the Unity Night flyer
-    magnet(0.1, 1.28, 1)
+    mag(0.1, 1.28, 1, size=0.044, turn=-0.3)
     card(0.0, 0.88, 0.22, 0.165, B_DRAW_FAMILY, tilt=0.02)     # June's family drawing
-    magnet(-0.09, 0.95, 2)
-    magnet(0.09, 0.95, 3)
+    mag(-0.09, 0.95, 2, turn=0.1)
+    mag(0.085, 0.955, 4, turn=-0.12)                           # J for June, on her drawing
     card(-0.17, 0.72, 0.1, 0.1, B_PHOTO, tilt=-0.12)           # the polaroid
-    magnet(-0.17, 0.77, 4)
+    mag(-0.17, 0.77, 9, size=0.032)
     card(0.16, 0.7, 0.16, 0.12, B_DRAW_ROCKET, tilt=0.06)      # Milo's rocket kid
-    magnet(0.16, 0.75, 5)
+    mag(0.16, 0.75, 3, size=0.034, turn=0.08)                  # M for Milo, on his
     # stray magnets holding nothing
-    for k, (x, z) in enumerate(((0.22, 1.05), (-0.22, 1.0), (0.05, 0.64))):
-        magnet(x, z, 6 + k % 2)
+    for k, (x, z, t) in enumerate(((0.22, 1.05, 0.4), (-0.22, 1.0, -0.2), (0.05, 0.64, 0.1), (-0.05, 1.33, 0.0))):
+        mag(x, z, (6, 11, 10, 5)[k], size=0.034, turn=t)
     obb = mb.to_object('SM_PH_Fridge_Door', mat_b)
     # join the door mesh into the fridge (two material slots)
     join(ob, obb)
@@ -1604,15 +1751,25 @@ def badge(mat_b):
     bottom centre, the face toward -Y. Hung on the fridge door by a magnet over the lanyard."""
     m = pk.PMesh(density=700)
     w, h = BADGE_W, BADGE_H
-    # the card: a 4 x 3 grid so the hero decal never swims under affine mapping
-    m.grid(lambda u, v: Vector((-w / 2 + w * u, -0.0015, h * v)), 4, 3, B_BADGE)
-    m.quad([Vector((w / 2, 0.0, 0.0)), Vector((-w / 2, 0.0, 0.0)), Vector((-w / 2, 0.0, h)), Vector((w / 2, 0.0, h))], B_SPARE)
-    # the clip and the lanyard looping up to a magnet, coiled beside it
-    m.box((0, -0.002, h + 0.008), (0.014, 0.004, 0.016), B_CLIP)
-    pts = [Vector((0, -0.004, h + 0.016)), Vector((-0.02, -0.005, h + 0.06)), Vector((-0.012, -0.005, h + 0.11)), Vector((0.03, -0.005, h + 0.13)), Vector((0.07, -0.004, h + 0.09)), Vector((0.08, -0.004, h + 0.03)), Vector((0.06, -0.004, -0.01))]
+    # hung off true (it swung on the clip when the door shut): the card turns TILT about its clip,
+    # standing a hair off the door at its foot (the laminate curls); a 4 x 3 grid so the hero
+    # decal never swims under affine mapping
+    TILT = math.radians(-5.5)
+    ca, sa = math.cos(TILT), math.sin(TILT)
+    pivot = Vector((0, 0, h))
+
+    def card(u, v, y):
+        x, z = -w / 2 + w * u, h * v - h
+        return pivot + Vector((x * ca - z * sa, y - 0.0012 * (1 - v), x * sa + z * ca))
+    m.grid(lambda u, v: card(u, v, -0.0015), 4, 3, B_BADGE)
+    m.grid(lambda u, v: card(1 - u, v, 0.0), 1, 1, B_SPARE)
+    # the clip, bent out from the card (a thumb has levered it), and the lanyard looping up to
+    # the Halcyon magnet that holds it, the slack coiled beside the card
+    m.box((0, -0.0045, h + 0.008), (0.014, 0.004, 0.017), B_CLIP, rot=pk.rot_xyz(-28, 0, 4))
+    m.box((0, -0.0015, h + 0.002), (0.006, 0.003, 0.006), B_SPARE)
+    pts = [Vector((0, -0.007, h + 0.016)), Vector((-0.02, -0.005, h + 0.06)), Vector((-0.012, -0.005, h + 0.11)), Vector((0.03, -0.005, h + 0.13)), Vector((0.07, -0.004, h + 0.09)), Vector((0.08, -0.004, h + 0.03)), Vector((0.06, -0.004, -0.01))]
     m.tube(pts, 0.004, 3, B_LANYARD, caps=False)
-    mr = B_MAGNETS
-    m.box((0.01, -0.01, h + 0.125), (0.035, 0.014, 0.03), (mr[0] + 48, mr[1], mr[0] + 64, mr[1] + 16))
+    magnet(m, 0.01, h + 0.125, 0.0, 7, size=0.038, depth=0.011, turn=0.15)
     ob = m.to_object('SM_PH_Depot9Badge', mat_b)
     return ob, []
 
@@ -1742,49 +1899,6 @@ def tv_cabinet(mat, emat, coll):
     return ob, [es], cols
 
 
-def coat_rack(mat):
-    """A hook board 1.2 m wide at 1.7 m: coats, a scarf, the adults' two suits by their
-    straps (screens dark: they are off indoors), wellies, shoes, an umbrella. Wall at +Y
-    (Blender), front -Y."""
-    m = pk.PMesh(density=120)
-    bw = 1.2
-    gbox(m, (0, 1.72, -0.012), (bw, 0.1, 0.024), A_WOOD)
-    for k in range(6):
-        x = -0.5 + k * 0.2
-        m.cyl(TR(x, 1.72, -0.02), TR(x, 1.74, -0.09), 0.008, 4, A_CHROME)
-    # coats: hanging lofts (box stacks flaring to the hem)
-    def coat(x, r, length, wide):
-        for i in range(4):
-            y0 = 1.68 - (i + 1) * length / 4
-            ww = wide * (0.7 + 0.1 * i)
-            gbox(m, (x, y0 + length / 8, -0.1), (ww, length / 4, 0.12 + 0.015 * i), r, seed=int(x * 100) + i)
-    coat(-0.5, A_COAT1, 0.95, 0.38)
-    coat(-0.3, A_COAT2, 0.7, 0.36)
-    # Peter's and Dana's suits, hung by their shoulder straps: the box screen front and
-    # back as one slab, the straps looping over the hooks; screens dark
-    for k, x in enumerate((0.06, 0.32)):
-        y = 1.32
-        gbox(m, (x, y, -0.11), (0.3, 0.25, 0.12), A_HOUSING, seed=k)
-        gbox(m, (x, y, -0.11 + 0.061), (0.24, 0.19, 0.004), A_SCREENOFF, skip=('-z',))
-        for sx in (-1, 1):
-            m.tube([TR(x + sx * 0.11, y + 0.12, -0.1), TR(x + sx * 0.06, 1.58, -0.08), TR(x + sx * 0.02, 1.73, -0.07)], 0.012, 3, A_WEBBING, caps=False)
-        gbox(m, (x, y - 0.12, -0.16), (0.05, 0.04, 0.03), A_DARK)  # the battery pack
-    # the kids' scarves, June's tiny coat
-    gbox(m, (0.5, 1.45, -0.1), (0.1, 0.5, 0.04), A_WASHING)
-    coat(0.52, A_CURTAIN, 0.45, 0.24)
-    # under it: wellies and shoes, an umbrella leaning
-    for k, (x, r, hgt) in enumerate(((-0.45, A_RUBBER, 0.3), (-0.33, A_RUBBER, 0.3), (0.2, A_RUBBER, 0.18), (0.3, A_RUBBER, 0.18))):
-        sub = (r[0] + (0 if k < 2 else 16), r[1], r[0] + (16 if k < 2 else 32), r[1] + 16)
-        gbox(m, (x, hgt / 2, -0.15), (0.09, hgt, 0.13), sub, seed=k)
-        gbox(m, (x, 0.03, -0.2), (0.09, 0.06, 0.12), sub, seed=k + 5)
-    for k, x in enumerate((-0.05, 0.05)):
-        gbox(m, (x, 0.04, -0.22), (0.09, 0.08, 0.26), A_DARK, rot_y=8 - k * 16)
-    m.cyl(TR(0.62, 0.0, -0.1), TR(0.55, 0.9, -0.04), 0.03, 5, A_DARK, r1=0.012)
-    ob = m.to_object('SM_PH_CoatRack', mat)
-    cols = pk.ucx('SM_PH_CoatRack', [gucx((0, 0.75, -0.12), (bw, 1.5, 0.22))])
-    return ob, cols
-
-
 def pendant_shade(mat, emat, coll):
     """A fabric drum shade on a flex from a ceiling rose. Pivot at the ceiling (top centre)."""
     m = pk.PMesh(density=200)
@@ -1861,7 +1975,11 @@ def door(mat, emat, coll, name, glazed=False):
     """A panel door 0.85 x 2.02, closed, in its frame line; front -Y. Pivot at the base centre."""
     m = pk.PMesh(density=60)
     w, h, t = 0.85, 2.02, 0.045
-    m.box((0, 0, h / 2), (w, t, h), {'+x': A_GLOSS, '-x': A_GLOSS, '+y': A_DOOR, '-y': A_DOOR, '+z': A_GLOSS, '-z': A_GLOSS}, by_size=False)
+    m.box((0, 0, h / 2), (w, t, h), {'+x': A_GLOSS, '-x': A_GLOSS, '+z': A_GLOSS, '-z': A_GLOSS}, skip=('+y', '-y'), by_size=False)
+    # the two faces as 3 x 6 grids: a 2 m slab seen from a step away is one big affine quad
+    # otherwise, its panels sheared along the diagonal (ART r7: the front door at the spawn)
+    m.grid(lambda u, v: Vector((-w / 2 + w * u, -t / 2, h * v)), 3, 6, A_DOOR)
+    m.grid(lambda u, v: Vector((w / 2 - w * u, t / 2, h * v)), 3, 6, A_DOOR)
     # handle, a key in the lock, a letter plate or a kid's drawing
     m.box((w / 2 - 0.08, -t / 2 - 0.03, 1.0), (0.11, 0.02, 0.02), A_CHROME)
     m.box((w / 2 - 0.08, t / 2 + 0.03, 1.0), (0.11, 0.02, 0.02), A_CHROME)
@@ -1948,8 +2066,10 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     img_a = paint_a(os.path.join(ROOT, 'art/textures/T_PeterHome_D.png'))
     img_b = paint_b(os.path.join(ROOT, 'art/textures/T_PeterHomeProps_D.png'))
+    img_h = hall.paint_hall(hall.ATLAS_H)  # the wallpaper's wear (reads T_PeterHome_D, just saved)
     mat_a = pk.make_material('M_PeterHome', img_a)
     mat_b = pk.make_material('M_PeterHomeProps', img_b)
+    mat_h = pk.make_material('M_PeterHall', img_h)
     emat = pk.make_material('M_PeterHome_Emit', img_a)
     bsdf = emat.node_tree.nodes.get('Principled BSDF')
     tex = [n for n in emat.node_tree.nodes if n.type == 'TEX_IMAGE'][0]
@@ -1957,9 +2077,9 @@ def main():
     bsdf.inputs['Emission Strength'].default_value = 1.0
     coll = bpy.context.scene.collection
 
-    level = [shell(mat_a, mat_b), lino(mat_a), kitchen(mat_a), yard(mat_a), city(mat_a), kids_corner(mat_b)]
+    level = [shell(mat_a, mat_b, mat_h), lino(mat_a), kitchen(mat_a), yard(mat_a), city(mat_a), kids_corner(mat_b)]
     props2 = [rug(mat_a), fridge(mat_a, mat_b), badge(mat_b), dining_table(mat_a, mat_b), dining_chair(mat_a), sofa(mat_a), armchair(mat_a),
-              coat_rack(mat_a), plate_stack(mat_b), plate(mat_b), squash_jug(mat_b), star_sticker(mat_b)]
+              plate_stack(mat_b), plate(mat_b), squash_jug(mat_b), star_sticker(mat_b)]
     props3 = [tv_cabinet(mat_a, emat, coll), pendant_shade(mat_a, emat, coll), floor_lamp(mat_a, emat, coll), window(mat_a, emat, coll),
               door(mat_a, emat, coll, 'SM_PH_DoorFront'), door(mat_a, emat, coll, 'SM_PH_DoorBack', glazed=True), door(mat_a, emat, coll, 'SM_PH_DoorInner')]
     built = [(ob, [], cols) for ob, cols in level + props2] + props3
@@ -2007,6 +2127,7 @@ def main():
         c.name = f'{base[c]}_{c.parent.name}'
     img_a.filepath = '//../textures/T_PeterHome_D.png'
     img_b.filepath = '//../textures/T_PeterHomeProps_D.png'
+    img_h.filepath = '//../textures/T_PeterHall_D.png'
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'art/source/SM_PeterHome.blend'), relative_remap=True)
 

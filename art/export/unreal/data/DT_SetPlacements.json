@@ -3751,7 +3751,7 @@
     "Asset": "model.peterhome.coat_rack",
     "Mesh": "SM_PH_CoatRack",
     "Location": {
-      "X": -245,
+      "X": -250,
       "Y": 380,
       "Z": 0
     },
@@ -3783,10 +3783,556 @@
     "Cell": ""
   },
   {
-    "Name": "peter_home_door_inner",
+    "Name": "peter_home_024",
     "Set": "peter_home",
     "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
     "Index": 24,
+    "Asset": "model.peterhome.shoe_rack",
+    "Mesh": "SM_PH_ShoeRack",
+    "Location": {
+      "X": -250,
+      "Y": 380,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_025",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 25,
+    "Asset": "model.peterhome.doormat",
+    "Mesh": "SM_PH_Doormat",
+    "Location": {
+      "X": -295,
+      "Y": 262,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_026",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 26,
+    "Asset": "model.peterhome.key_rack",
+    "Mesh": "SM_PH_KeyRack",
+    "Location": {
+      "X": -320,
+      "Y": 345,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_027",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 27,
+    "Asset": "model.peterhome.hall_clock",
+    "Mesh": "SM_PH_HallClock",
+    "Location": {
+      "X": -320,
+      "Y": 160,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_028",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 28,
+    "Asset": "model.peterhome.kids_drawings",
+    "Mesh": "SM_PH_KidsDrawings",
+    "Location": {
+      "X": -320,
+      "Y": 145,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_029",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 29,
+    "Asset": "model.peterhome.phone_table",
+    "Mesh": "SM_PH_PhoneTable",
+    "Location": {
+      "X": -320,
+      "Y": 75,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_030",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 30,
+    "Asset": "model.peterhome.hall_mirror",
+    "Mesh": "SM_PH_HallMirror",
+    "Location": {
+      "X": -320,
+      "Y": 75,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_031",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 31,
+    "Asset": "model.peterhome.radiator",
+    "Mesh": "SM_PH_Radiator",
+    "Location": {
+      "X": 15,
+      "Y": 380,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_032",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 32,
+    "Asset": "model.peterhome.hall_photos",
+    "Mesh": "SM_PH_HallPhotos",
+    "Location": {
+      "X": 35,
+      "Y": 380,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_033",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 33,
+    "Asset": "model.peterhome.calendar",
+    "Mesh": "SM_PH_Calendar",
+    "Location": {
+      "X": -38,
+      "Y": 380,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_034",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 34,
+    "Asset": "model.peterhome.height_chart",
+    "Mesh": "SM_PH_HeightChart",
+    "Location": {
+      "X": -86,
+      "Y": 380,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_035",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 35,
+    "Asset": "model.peterhome.switch_plate",
+    "Mesh": "SM_PH_SwitchPlate",
+    "Location": {
+      "X": -65,
+      "Y": 380,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_036",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 36,
+    "Asset": "model.peterhome.switch_plate",
+    "Mesh": "SM_PH_SwitchPlate",
+    "Location": {
+      "X": -320,
+      "Y": 185,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_037",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 37,
+    "Asset": "model.peterhome.switch_plate",
+    "Mesh": "SM_PH_SwitchPlate",
+    "Location": {
+      "X": 300,
+      "Y": -45,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_door_inner",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 38,
     "Asset": "model.peterhome.door_inner",
     "Mesh": "SM_PH_DoorInner",
     "Location": {
@@ -3825,7 +4371,7 @@
     "Name": "peter_home_pendant_table",
     "Set": "peter_home",
     "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
-    "Index": 25,
+    "Index": 39,
     "Asset": "model.peterhome.pendant_shade",
     "Mesh": "SM_PH_PendantShade",
     "Location": {
@@ -3864,7 +4410,7 @@
     "Name": "peter_home_pendant_kitchen",
     "Set": "peter_home",
     "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
-    "Index": 26,
+    "Index": 40,
     "Asset": "model.peterhome.pendant_shade",
     "Mesh": "SM_PH_PendantShade",
     "Location": {
@@ -3900,10 +4446,10 @@
     "Cell": ""
   },
   {
-    "Name": "peter_home_027",
+    "Name": "peter_home_041",
     "Set": "peter_home",
     "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
-    "Index": 27,
+    "Index": 41,
     "Asset": "model.peterhome.fridge_stickers",
     "Mesh": "SM_PH_FridgeStickers",
     "Location": {
@@ -3939,10 +4485,10 @@
     "Cell": ""
   },
   {
-    "Name": "peter_home_028",
+    "Name": "peter_home_042",
     "Set": "peter_home",
     "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
-    "Index": 28,
+    "Index": 42,
     "Asset": "model.peterhome.sideboard",
     "Mesh": "SM_PH_Sideboard",
     "Location": {
@@ -3978,10 +4524,10 @@
     "Cell": ""
   },
   {
-    "Name": "peter_home_029",
+    "Name": "peter_home_043",
     "Set": "peter_home",
     "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
-    "Index": 29,
+    "Index": 43,
     "Asset": "model.peterhome.photo_wall",
     "Mesh": "SM_PH_PhotoWall",
     "Location": {
@@ -4017,10 +4563,10 @@
     "Cell": ""
   },
   {
-    "Name": "peter_home_030",
+    "Name": "peter_home_044",
     "Set": "peter_home",
     "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
-    "Index": 30,
+    "Index": 44,
     "Asset": "model.peterhome.chair_laundry",
     "Mesh": "SM_PH_ChairLaundry",
     "Location": {
@@ -4056,10 +4602,10 @@
     "Cell": ""
   },
   {
-    "Name": "peter_home_031",
+    "Name": "peter_home_045",
     "Set": "peter_home",
     "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
-    "Index": 31,
+    "Index": 45,
     "Asset": "model.peterhome.pot_rail",
     "Mesh": "SM_PH_PotRail",
     "Location": {
@@ -4095,10 +4641,10 @@
     "Cell": ""
   },
   {
-    "Name": "peter_home_032",
+    "Name": "peter_home_046",
     "Set": "peter_home",
     "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
-    "Index": 32,
+    "Index": 46,
     "Asset": "model.peterhome.dish_rack",
     "Mesh": "SM_PH_DishRack",
     "Location": {
@@ -4134,10 +4680,10 @@
     "Cell": ""
   },
   {
-    "Name": "peter_home_033",
+    "Name": "peter_home_047",
     "Set": "peter_home",
     "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
-    "Index": 33,
+    "Index": 47,
     "Asset": "model.peterhome.door_clutter",
     "Mesh": "SM_PH_DoorClutter",
     "Location": {
@@ -4173,10 +4719,10 @@
     "Cell": ""
   },
   {
-    "Name": "peter_home_034",
+    "Name": "peter_home_048",
     "Set": "peter_home",
     "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
-    "Index": 34,
+    "Index": 48,
     "Asset": "model.peterhome.rug_toys",
     "Mesh": "SM_PH_RugToys",
     "Location": {
@@ -4212,10 +4758,10 @@
     "Cell": ""
   },
   {
-    "Name": "peter_home_035",
+    "Name": "peter_home_049",
     "Set": "peter_home",
     "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
-    "Index": 35,
+    "Index": 49,
     "Asset": "model.peterhome.yard_clutter",
     "Mesh": "SM_PH_YardClutter",
     "Location": {
@@ -4251,10 +4797,10 @@
     "Cell": ""
   },
   {
-    "Name": "peter_home_036",
+    "Name": "peter_home_050",
     "Set": "peter_home",
     "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
-    "Index": 36,
+    "Index": 50,
     "Asset": "model.city.decal_hopscotch",
     "Mesh": "SM_Decal_Hopscotch",
     "Location": {

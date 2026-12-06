@@ -563,7 +563,7 @@
     "Name": "p1__holdCarryPitch",
     "Scene": "p1",
     "Key": "holdCarryPitch",
-    "Value": -9,
+    "Value": -8,
     "Unit": "deg",
     "Note": "the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)"
   },
@@ -571,7 +571,7 @@
     "Name": "p1__holdCarryYaw",
     "Scene": "p1",
     "Key": "holdCarryYaw",
-    "Value": -9,
+    "Value": -10,
     "Unit": "deg",
     "Note": "and turned a little right: the set off the frame's centre"
   },
@@ -1686,5 +1686,21 @@
     "Value": 0.07,
     "Unit": "ratio",
     "Note": "the fridge's hum"
+  },
+  {
+    "Name": "1_4__juneRunSpeed",
+    "Scene": "1_4",
+    "Key": "juneRunSpeed",
+    "Value": 150,
+    "Unit": "cm/s",
+    "Note": "June running across the rug to her spot in the opening wide (staging.ts)"
+  },
+  {
+    "Name": "1_4__miloStandRange",
+    "Scene": "1_4",
+    "Key": "miloStandRange",
+    "Value": 280,
+    "Unit": "cm",
+    "Note": "Milo gets up from his toys when Leah comes this close (staging.ts)"
   }
 ]

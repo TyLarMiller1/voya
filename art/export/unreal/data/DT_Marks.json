@@ -1175,6 +1175,31 @@
     }
   },
   {
+    "Name": "1_4__june_run_from",
+    "Scene": "1_4",
+    "Mark": "june_run_from",
+    "Location": {
+      "X": 160,
+      "Y": -60,
+      "Z": 0
+    },
+    "Yaw": -129.9869,
+    "MeshYaw": 140.0131,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 30,
+      "Y": -215,
+      "Z": 0
+    },
+    "Model": "model.june",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
     "Name": "1_4__june_window",
     "Scene": "1_4",
     "Mark": "june_window",
@@ -1331,7 +1356,7 @@
     "Location": {
       "X": -326,
       "Y": 262.5,
-      "Z": 0
+      "Z": 1.2
     },
     "Yaw": 0,
     "MeshYaw": -90,
