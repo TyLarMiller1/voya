@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Person } from './family';
+import { rotateBoneWorld, type Person } from './family';
 
 /**
  * 1.4's kids caught mid-action (ART r7 #12: the opening wide read stiff, two children stood
@@ -50,30 +50,31 @@ interface Layer {
   speed: number;
 }
 
-const _axis = new THREE.Vector3();
-const _q = new THREE.Quaternion();
-const _qw = new THREE.Quaternion();
 const _v = new THREE.Vector3();
 const _rot = new THREE.Vector3();
+/** This turn's rotation vector (the side axis times the angle) and this lift (y, metres). */
+const _turn = new THREE.Vector3();
+const _lift = new THREE.Vector3();
 
-/** Rotate a bone by `angle` about the world axis `axis` (unit), on top of what the mixer set. */
-function turnWorld(bone: THREE.Object3D | null, axis: THREE.Vector3, angle: number): void {
-  if (!bone || angle === 0) return;
-  bone.getWorldQuaternion(_qw);
-  _axis.copy(axis).applyQuaternion(_qw.invert());
-  _q.setFromAxisAngle(_axis, angle);
-  bone.quaternion.multiply(_q);
-  bone.updateMatrixWorld(true);
+/**
+ * Rotate a bone by `k` times the rotation vector `_rot` (the body's side axis, set per person),
+ * on top of what the mixer set: family.ts rotateBoneWorld (quaternion chain, no matrix update).
+ * The angle reaches it inside a vector, so no double crosses a call (no HeapNumber per turn).
+ */
+function turnSide(bone: THREE.Object3D | null): void {
+  if (bone) rotateBoneWorld(bone, _turn);
 }
 
-/** Move a bone by `dy` metres in world Y (its parent's frame converted). */
-function liftWorld(bone: THREE.Object3D | null, dy: number): void {
-  if (!bone || !bone.parent || dy === 0) return;
+/**
+ * Move a bone by `_lift.y` metres in world Y (its parent's frame converted). getWorldPosition
+ * updates the bone's ancestor chain (only that chain) from the values written this frame.
+ */
+function liftWorld(bone: THREE.Object3D | null): void {
+  if (!bone || !bone.parent || _lift.y === 0) return;
   bone.getWorldPosition(_v);
-  _v.y += dy;
+  _v.y += _lift.y;
   bone.parent.worldToLocal(_v);
   bone.position.copy(_v);
-  bone.updateMatrixWorld(true);
 }
 
 export class KidStaging {
@@ -191,7 +192,6 @@ export class KidStaging {
       const k = l.kneel;
       const w = l.run;
       if (k < 0.001 && w < 0.001) continue;
-      p.obj.updateMatrixWorld(true);
       const b = l.bones;
       // the body's side axis (its local +X in the world): + rotates a hanging limb backward
       const yaw = p.obj.rotation.y;
@@ -203,31 +203,48 @@ export class KidStaging {
           b.calf_l.getWorldPosition(_v);
           drop = (_v.y - p.obj.position.y - 0.05) * k;
         }
-        liftWorld(b.pelvis, -drop);
-        turnWorld(b.spine_01, _rot, 0.14 * k);
-        turnWorld(b.calf_l, _rot, 1.57 * k);
-        turnWorld(b.calf_r, _rot, 1.57 * k);
-        turnWorld(b.foot_l, _rot, 0.8 * k);
-        turnWorld(b.foot_r, _rot, 0.8 * k);
-        turnWorld(b.upperarm_l, _rot, -0.45 * k);
-        turnWorld(b.upperarm_r, _rot, -0.6 * k);
-        turnWorld(b.lowerarm_l, _rot, -0.5 * k);
-        turnWorld(b.lowerarm_r, _rot, -0.7 * k);
+        _lift.y = -drop;
+        liftWorld(b.pelvis);
+        _turn.copy(_rot).multiplyScalar(0.14 * k);
+        turnSide(b.spine_01);
+        _turn.copy(_rot).multiplyScalar(1.57 * k);
+        turnSide(b.calf_l);
+        turnSide(b.calf_r);
+        _turn.copy(_rot).multiplyScalar(0.8 * k);
+        turnSide(b.foot_l);
+        turnSide(b.foot_r);
+        _turn.copy(_rot).multiplyScalar(-0.45 * k);
+        turnSide(b.upperarm_l);
+        _turn.copy(_rot).multiplyScalar(-0.6 * k);
+        turnSide(b.upperarm_r);
+        _turn.copy(_rot).multiplyScalar(-0.5 * k);
+        turnSide(b.lowerarm_l);
+        _turn.copy(_rot).multiplyScalar(-0.7 * k);
+        turnSide(b.lowerarm_r);
       }
       if (w > 0.001) {
         const s = Math.sin(l.phase);
         const c = Math.cos(l.phase);
-        liftWorld(b.pelvis, RUN.bob * w * (Math.abs(c) - 0.5));
-        turnWorld(b.spine_01, _rot, RUN.lean * w);
-        turnWorld(b.thigh_l, _rot, -RUN.thigh * s * w);
-        turnWorld(b.thigh_r, _rot, RUN.thigh * s * w);
+        _lift.y = RUN.bob * w * (Math.abs(c) - 0.5);
+        liftWorld(b.pelvis);
+        _turn.copy(_rot).multiplyScalar(RUN.lean * w);
+        turnSide(b.spine_01);
+        _turn.copy(_rot).multiplyScalar(-RUN.thigh * s * w);
+        turnSide(b.thigh_l);
+        _turn.copy(_rot).multiplyScalar(RUN.thigh * s * w);
+        turnSide(b.thigh_r);
         const kl = Math.sin(l.phase - 0.6);
-        turnWorld(b.calf_l, _rot, (RUN.kneeRest + RUN.knee * (kl < 0 ? -kl : 0)) * w);
-        turnWorld(b.calf_r, _rot, (RUN.kneeRest + RUN.knee * (kl > 0 ? kl : 0)) * w);
-        turnWorld(b.upperarm_l, _rot, RUN.arm * s * w);
-        turnWorld(b.upperarm_r, _rot, -RUN.arm * s * w);
-        turnWorld(b.lowerarm_l, _rot, -RUN.elbow * w);
-        turnWorld(b.lowerarm_r, _rot, -RUN.elbow * w);
+        _turn.copy(_rot).multiplyScalar((RUN.kneeRest + RUN.knee * (kl < 0 ? -kl : 0)) * w);
+        turnSide(b.calf_l);
+        _turn.copy(_rot).multiplyScalar((RUN.kneeRest + RUN.knee * (kl > 0 ? kl : 0)) * w);
+        turnSide(b.calf_r);
+        _turn.copy(_rot).multiplyScalar(RUN.arm * s * w);
+        turnSide(b.upperarm_l);
+        _turn.copy(_rot).multiplyScalar(-RUN.arm * s * w);
+        turnSide(b.upperarm_r);
+        _turn.copy(_rot).multiplyScalar(-RUN.elbow * w);
+        turnSide(b.lowerarm_l);
+        turnSide(b.lowerarm_r);
       }
     }
   }

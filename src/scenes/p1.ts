@@ -34,7 +34,11 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     front door with an old set belted to his chest, the mother holds the small portable TV.
  *     The picture comes up on her mother's face; while the opening plays a soft look-at turns
  *     Leah's eyes to whoever speaks once the player has left the look alone for tuning gazeIdle
- *     (updateGaze: never against the player's own look or step; ART / FEEL r7).
+ *     (updateGaze: never against the player's own look or step; ART / FEEL r7); on "Leah,
+ *     baby" the look-at skips that wait for tuning handoverPull s, so her mother's face is in the
+ *     frame for the hand-over from any heading (ART r8 #6). The move hint (WASD MOVE / MOUSE
+ *     LOOK) waits for the family's talk to end or tuning moveHintAfter s, never once she has
+ *     moved and looked (updateMoveHint; FEEL r8 #7).
  *     As the picture comes up the move is hers (FEEL r5 #3), at a frightened child's pace
  *     (tuning openingPace), in a living
  *     room closed by what is in it: the blackout curtain nailed across the hall arch ("Lights
@@ -75,7 +79,11 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     trembles (MOUTH_*, over BaseScene's lip flap). With the door shut she gets up and goes, a
  *     shadow past the crack (tuning motherLeave*). Hand-over: objective p1_still, emit p1.hold_still.
  *  5. Hold still (scenes.json p1 beats.hold_still): the move locked (`p1:closet`), the look limited to the
- *     crack (PlayerController.lookLimit: she can look away, at the closet wall or her TV).
+ *     crack (PlayerController.lookLimit: she can look away, at the closet wall or her TV). The
+ *     emit puts her body on the closet seat facing the crack (yaw pi, pitch 0) before the
+ *     cutscene's "first" glide begins, so the glide lands on the composed crack view whatever
+ *     the eyes held before (FEEL r8 #1). While the figure crosses, a look left alone is drawn
+ *     back to the crack (updateCrackPull, tuning crackPull*; ends at the player's first look).
  *     Down the hall her father stands guard over the hall candle; a floorboard; his screen
  *     bends; something tall crosses the living room behind him; he turns to it. The scare
  *     (dread, no sting): every TV in the flat flickers at once, then everything cuts to
@@ -303,6 +311,10 @@ export default class P1Scene extends FlatScene {
     ledBlinkEmpty: this.tuningValue('ledBlinkEmpty', 2.2),
     holdCarryPitch: this.tuningValue('holdCarryPitch', -6),
     holdCarryYaw: this.tuningValue('holdCarryYaw', -4),
+    moveHintAfter: this.tuningValue('moveHintAfter', 30),
+    handoverPull: this.tuningValue('handoverPull', 2.4),
+    crackPullRate: this.tuningValue('crackPullRate', 0.9),
+    crackPullPitch: this.tuningValue('crackPullPitch', 2),
   };
   /** The set's carry in her arms (ViewArms `carry`): turned about her eye, low and a little right. */
   private readonly carry: ArmsCarry = {
@@ -407,6 +419,21 @@ export default class P1Scene extends FlatScene {
   private gazeWait = 0;
   private gazeYaw = NaN;
   private gazePitch = NaN;
+  /**
+   * The hold's attention pull (updateCrackPull): seconds left (-1 off), and the look it wrote
+   * last frame (a change since is the player's, and ends it).
+   */
+  private pullLeft = -1;
+  /** Seconds left of the hand-over's look-at with no idle wait (tuning handoverPull), or <= 0. */
+  private handoverPullLeft = 0;
+  private pullYaw = 0;
+  private pullPitch = 0;
+  /** Seconds of the opening so far, and whether its family talk (p1_opening) has ended: the move hint waits for either. */
+  private openingT = 0;
+  private openingTalkDone = false;
+  /** The player has looked / moved since the opening began (the move hint is not needed then). */
+  private lookedOnce = false;
+  private movedOnce = false;
   /** The p1_closet trigger's box on the floor plan (min x, min z, max x, max z), for this.tune.closetForgive. */
   private closetBox: [number, number, number, number] | null = null;
   /** The battery lamp's materials (scripts/smoke.cjs reads them). */
@@ -665,7 +692,13 @@ export default class P1Scene extends FlatScene {
       this.view.visible = false;
     });
     this.on('dialogue:line', (e) => {
-      if (e.id === 'p1_040_mother') this.kneelToHer();
+      if (e.id === 'p1_040_mother') {
+        this.kneelToHer();
+        // "Leah, baby": her eyes go to her mother's face at once, from any heading (the look-at
+        // without its idle wait, for tuning handoverPull s; a look of the player's still wins)
+        if (this.phase === 'opening') this.gazeWait = Math.max(this.gazeWait, this.tune.gazeIdle + GAZE_EASE_IN);
+        this.handoverPullLeft = this.tune.handoverPull;
+      }
       // the opening's look-at turns to whoever speaks (FEEL r7 #7)
       if (this.phase === 'opening') {
         if (e.id.endsWith('_mother')) this.lookAtSpeaker(this.mother.obj);
@@ -717,13 +750,15 @@ export default class P1Scene extends FlatScene {
     if (hasSeen('p1.opening')) this.skipper.start();
     if (!live(await this.wait(this.tune.fadeIn - 0.6))) return;
     // the move and the look are hers (the curtained arch, the barricade and the furniture keep
-    // her in the living room): say so. The hint teaches MOVE and LOOK only: running costs the
-    // set's battery (ui.json hints.move)
+    // her in the living room). The hint saying so (MOVE and LOOK only: running costs the set's
+    // battery; ui.json hints.move) waits for the family's talk to end, or tuning moveHintAfter
+    // s, and is never shown once she has moved and looked: it never sits over the faces during
+    // the most intimate lines (FEEL r8 #7; updateMoveHint)
     if (!this.motherStep && !this.handover) this.holdHer(false);
-    ctx.hud.hint('move');
     // a progression sequence: cut short, the beat goes on all the same (never stranded)
     await ctx.dialogue.play('p1_opening');
     if (!live(true)) return;
+    this.openingTalkDone = true;
     // cut short before "Leah, baby" ended: the kneel and the hand-over still happen
     this.kneelToHer();
     this.startHandover();
@@ -848,7 +883,9 @@ export default class P1Scene extends FlatScene {
     if (this.arch.drawn < 1 && !this.arch.tween) this.drawArch(this.arch, 1, 0.6);
     ctx.input.unlock('p1:opening');
     ctx.input.moveScale = 1;
-    ctx.hud.hint('move'); // once per save (a restart may not have seen it): the move and look keys or pad glyphs (ui.json hints.move)
+    // once per save (a restart may not have seen it), and only if she has not moved yet ("Closet.
+    // Now." brings it back for a player who only listened): the move and look keys or pad glyphs
+    if (!this.movedOnce) ctx.hud.hint('move');
     ctx.flags.set('p1_closet_now', true);
     if (ctx.objectives.current !== 'p1_closet') ctx.objectives.set('p1_closet');
     this.battery.reset();
@@ -992,6 +1029,7 @@ export default class P1Scene extends FlatScene {
     const ctx = this.ctx;
     if (name === 'p1.closet_setup') {
       this.phase = 'closet';
+      ctx.hud.hideHint();
       ctx.player.tuning.eyeStand = this.tune.seatedEye;
       ctx.player.tuning.eyeCrouch = this.tune.seatedEye;
       const sp = this.def.spawns?.closet;
@@ -1025,6 +1063,8 @@ export default class P1Scene extends FlatScene {
         this.closetShut();
         return;
       }
+      // the hall lit for the hold under the cut: the slit shows it from the first frame
+      this.hallLights();
       // she shuts it all the way but for a finger's width; it settles open to the crack later
       this.swingDoor(this.doors.closetL, this.tune.closetShutDeg, this.tune.closetShut);
       this.tvKeyTo = this.tune.tvKeyShut;
@@ -1061,7 +1101,23 @@ export default class P1Scene extends FlatScene {
     const ctx = this.ctx;
     this.phase = 'hold';
     ctx.input.lock('p1:closet', { move: true, look: false });
-    ctx.player.lookLimit = CRACK_LOOK;
+    // Her body where the hold is composed, before the cutscene's closing "first" glide starts (this
+    // emit fires ahead of it at the same t): the glide lands on the live eye pose, so it lands on
+    // the crack, centred between the leaves, whatever the eyes were left on before the cutscene
+    // (FEEL r8 #1: a look pinned at the limit's edge put the crack at the frame's right edge).
+    // The seat (closet spawn) and the crouch are kept: no teleport (it would stand her up).
+    const sp = this.def.spawns?.closet;
+    const p = ctx.player;
+    if (sp) {
+      p.position.x = sp.pos[0];
+      p.position.z = sp.pos[2];
+    }
+    p.yaw = CRACK_LOOK.yaw;
+    p.pitch = 0;
+    p.velocity.set(0, 0, 0);
+    p.lookLimit = CRACK_LOOK;
+    this.pullLeft = -1;
+    ctx.hud.hideHint();
     // the set stays in her lap where the cutscene left it (in her arms, below the frame): no
     // first-person hold here, so nothing covers the crack (ART / FEEL r4 #1)
     this.ctx.player.arms.hide();
@@ -1083,13 +1139,7 @@ export default class P1Scene extends FlatScene {
       const a = this.scene.children[i] as THREE.AmbientLight;
       if (a.isAmbientLight) a.intensity *= this.tune.holdAmbient;
     }
-    // down the hall: the candle in her parents' room behind the way the thing will come (the
-    // backlight it is seen against), and his chest set strong enough to light the walls round him
-    const bl = this.mark('hold_backlight').pos;
-    this.tableLight.position.set(bl[0], bl[1], bl[2]);
-    this.tableLight.distance = this.tune.backlightRange;
-    this.backlit = true;
-    this.auxLight.distance = this.tune.guardRange;
+    this.hallLights();
     // the beats (scenes.json p1 beats.hold_still), in time order, on game time
     const beats = this.def.beats?.hold_still ?? [];
     let t = 0;
@@ -1101,6 +1151,22 @@ export default class P1Scene extends FlatScene {
       }
       this.holdBeat(b, beats[i + 1]);
     }
+  }
+
+  /**
+   * The hall as the hold sees it: the candle in her parents' room behind the way the thing will
+   * come (the backlight it is seen against, mark hold_backlight), his chest set strong enough to
+   * light the walls round him, the warm rim on the crack's lips. Lit on the cut to the closing
+   * leaf (p1.closet_close), so the slit already holds the lit hall and his screen when the
+   * glide hands over, never black strips (ART r8 #8); again at the hold (a skip). Idempotent.
+   */
+  private hallLights(): void {
+    const bl = this.mark('hold_backlight').pos;
+    this.tableLight.position.set(bl[0], bl[1], bl[2]);
+    this.tableLight.distance = this.tune.backlightRange;
+    this.backlit = true;
+    this.auxLight.distance = this.tune.guardRange;
+    this.crack.visible = true;
   }
 
   /** One beat of the hold-still timeline (`next`: the beat after it, whose time some beats ease toward). */
@@ -1129,6 +1195,10 @@ export default class P1Scene extends FlatScene {
         this.figure.rotation.set(0, Math.atan2(this.figureTo.x - this.figureFrom.x, this.figureTo.z - this.figureFrom.z), 0);
         this.figure.visible = true;
         this.figureWalk = { t: 0, dur };
+        // and a look left alone is drawn back to the crack while it crosses (FEEL r8 #6)
+        this.pullLeft = dur;
+        this.pullYaw = ctx.player.yaw;
+        this.pullPitch = ctx.player.pitch;
         break;
       case 'father_turns':
         this.fatherTurn = { t: 0, dur, from: this.father.obj.rotation.y, to: 0.05 };
@@ -1199,6 +1269,7 @@ export default class P1Scene extends FlatScene {
     const fwd = (input.isDown(MOVE_KEYS[0]) ? 1 : 0) - (input.isDown(MOVE_KEYS[1]) ? 1 : 0);
     const side = (input.isDown(MOVE_KEYS[3]) ? 1 : 0) - (input.isDown(MOVE_KEYS[2]) ? 1 : 0);
     const pushing = fwd !== 0 || side !== 0;
+    if (pushing) this.movedOnce = true;
     const yaw = ctx.player.yaw;
     let tx = 0;
     let tz = 0;
@@ -1260,14 +1331,56 @@ export default class P1Scene extends FlatScene {
     const p = ctx.player;
     const looked = !Number.isNaN(this.gazeYaw) && (Math.abs(p.yaw - this.gazeYaw) > 1e-4 || Math.abs(p.pitch - this.gazePitch) > 1e-4);
     const v = p.velocity;
+    if (looked) this.lookedOnce = true;
+    if (v.x * v.x + v.z * v.z > 0.01) this.movedOnce = true;
     if (looked || v.x * v.x + v.z * v.z > 0.01) this.gazeWait = 0;
     else this.gazeWait += dt;
+    // on the hand-over the look-at skips its idle wait (handoverPullLeft): a player who just
+    // looked is still drawn to her face once they let go
+    if (this.handoverPullLeft > 0) {
+      this.handoverPullLeft -= dt;
+      if (!looked && this.gazeOn === this.mother.obj) this.gazeWait = Math.max(this.gazeWait, this.tune.gazeIdle);
+    }
     const w = Math.min(1, (this.gazeWait - this.tune.gazeIdle) / GAZE_EASE_IN);
     if (this.gazeOn && w > 0 && ctx.activeCamera === p.camera) this.aimGaze(w * (1 - Math.exp(-this.tune.gazeRate * dt)));
     else {
       this.gazeYaw = p.yaw;
       this.gazePitch = p.pitch;
     }
+  }
+
+  /**
+   * The opening's move hint (ui.json hints.move): once the family's talk has ended or tuning
+   * moveHintAfter s in, while the move is hers, unless she has already moved and looked (then
+   * she knows). Hud.hint shows it once per save and takes it down after its `seconds`.
+   */
+  private updateMoveHint(dt: number, ctx: GameContext): void {
+    this.openingT += dt;
+    if (!this.free || (this.movedOnce && this.lookedOnce)) return;
+    if (this.openingTalkDone || this.openingT >= this.tune.moveHintAfter) ctx.hud.hint('move');
+  }
+
+  /**
+   * The hold's attention pull while the figure crosses (FEEL r8 #6, after 1.4's lookPullFor): a
+   * look left alone eases back to the crack (CRACK_LOOK.yaw, tuning crackPullPitch) at tuning
+   * crackPullRate; the first look of the player's (the pose differs from the one written last
+   * frame) ends it for good, so it only ever nudges a player who is not looking. Allocation-free.
+   * Unreal: a camera look-at with an interp speed, cancelled by look input.
+   */
+  private updateCrackPull(dt: number, ctx: GameContext): void {
+    const p = ctx.player;
+    if (ctx.activeCamera !== p.camera || Math.abs(p.yaw - this.pullYaw) > 1e-4 || Math.abs(p.pitch - this.pullPitch) > 1e-4) {
+      this.pullLeft = -1;
+      return;
+    }
+    this.pullLeft -= dt;
+    if (this.pullLeft <= 0) this.pullLeft = -1;
+    const k = 1 - Math.exp(-this.tune.crackPullRate * dt);
+    const yaw = unwrapNear(CRACK_LOOK.yaw, p.yaw);
+    p.yaw += (yaw - p.yaw) * k;
+    p.pitch += (THREE.MathUtils.degToRad(this.tune.crackPullPitch) - p.pitch) * k;
+    this.pullYaw = p.yaw;
+    this.pullPitch = p.pitch;
   }
 
   /** Leah's feet (x, z) within this.tune.closetForgive of the p1_closet trigger's box. */
@@ -1300,7 +1413,9 @@ export default class P1Scene extends FlatScene {
       if (this.free) this.nudgeBase.copy(p.position);
       else this.updateNudge(dt, ctx);
       this.updateGaze(dt, ctx);
+      this.updateMoveHint(dt, ctx);
     }
+    if (this.phase === 'hold' && this.pullLeft > 0) this.updateCrackPull(dt, ctx);
     // the battery: drains only while she moves (the walk), never in a cutscene; within reach
     // of the closet it cannot die (this.tune.closetForgive: reaching safety forgives)
     if (this.phase === 'walk') {

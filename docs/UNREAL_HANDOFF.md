@@ -76,6 +76,7 @@ conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Locatio
 | `DT_Marks` | `<scene>__<mark>` (`1_4__june`) | Scene, Mark, Location (a character's feet / a prop's pivot), Yaw (the direction the model faces, `180 - rotY`: a Character actor's yaw, its mesh component at the usual -90), MeshYaw (`90 - rotY`: the yaw of a SkeletalMeshActor / StaticMeshActor showing the mesh directly), both from `yaw` or toward `face`; HasFace, FaceLocation (the point it faces, at its own height), Model (the asset id it is for, informative), HasGaze / GazeLocation (where someone at the mark looks when idle: a Look At target; 1.4's Milo at the TV): where the cast and the scene-driven props stand (scenes.json `marks`) |
 | `DT_Paths` | `<scene>__<path>` (`1_1b__citizen_c`) | Scene, Path, Model, Points (array of FVector: a spline's points, walked end to end and back), SpeedCms (cm/s), StartCm (how far along it the walker starts): 1.1b's walkers (scenes.json `paths`) |
 | `DT_Beats` | `<scene>__<timeline>__<beat>` (`p1__hold_still__flicker`) | Scene, Timeline, Order, Beat, Time (s from the timeline's start), Duration (s, 0 = an instant), Note (what the beat does, in words): a scripted timeline whose beats the level script acts out (scenes.json `beats`; P.1's hold-still) |
+| `DT_DustVolumes` | `<scene>__<id>` (`p2__bedroom_beam`) | Scene, Id, Location (the box centre, cm, UE frame), BoxExtent (half extents, cm, UE axes), Share (its share of the scene's motes, 0..1), Note: dust turning in a beam of light (scenes.json `dust`; flat/dustMotes.ts). In Unreal: one Niagara GPU sprite emitter per row, spawning in the box (curl-noise drift, sprite size over a sine, M_DustMote additive), its spawn count = Share x the scene's tuning `motes` |
 | `DT_SceneTuning` | `<scene>__<key>` (`1_4__countSeconds`) | Scene, Key (camelCase, stable), Value (in Unreal units: a `m` value x 100 = cm, `mps` x 100 = cm/s, everything else as authored), Unit (`cm`, `cm/s`, `s`, `dB`, `deg`, `Hz`, `ratio`, `count`; '' = a bare number), Note (the designer's note: what the number does): a scene's gameplay design numbers (scenes.json `tuning`), one row per key that is in the data. The table fills as the scenes move their constants into data (round 6 moved the built scenes' timings, distances, patience and levels; see the Scene tuning row below for how they are read and what stays in code). A key a scene reads that has no row yet is still the TypeScript fallback in that scene file and warns once in the browser console (`has no tuning "<key>"`): an empty or short table is visible, never silent |
 | `DT_SetPlacements` | `<set>_<name>` for a named row (`okoye_shop_scope`), else `<set>_<index, 3 digits>` | Set, SetFrame (whose frame the positions are in), Index, Asset, Mesh (`SM_` name from the asset's file), Location (pivot, UE axes, cm), Rotation (yaw only: `90 - rotY`, the mesh rests facing UE +Y), Scale (the mesh's own axes: X = x, Y = z, Z = y), Collide, Soft (blocks but is never stood on), Surface (footstep material override), EmitSlot (which emissive material instance the `emit_` parts take; '' = none), HasWater / WaterExtent (a puddle's film-thin `water` volume, half size cm, in the actor's local frame: X = the authored first value, Y = the second), HasMirror / MirrorZCm, Variant (`day` / `night`: placed only in that version of the set; '' = always), RowName, Tag (a group: `street_east`, `far_alleys`...), CullCellCm / Cell (`<ix>_<iz>`: the culling cell of the pivot, three.js frame floor(x / cell), floor(z / cell); main_street only): every static prop of every set (src/data/sets.json) |
 | `DT_LightZones` | `<scene>__<index>` | Scene, Index, Location (centre, the authored height: usually the floor), RadiusCm: the lit areas StealthSystem reads (Leah in one can be seen) |
@@ -400,17 +401,24 @@ the level script binding each event to its action.
 
 ### 1.4: the objective chain
 
-1.4's objectives move on in data where an event ends them: a non-call sequence's `onEnd` actions
-(dialogue.json; `DT_DialogueSequences.SequenceOnEnd`) run when the sequence ends, played through
-or cut short in play or by a cutscene (never when stopped from the pause card): `1_4_june_star` and
-`1_4_milo_straps` (Milo's line, Dana's retort from the kitchen and Peter's answer: one exchange, in
-script order) emit `1_4.hello`; the latter also sets `1_4_dana_hi` and `1_4_peter_hi`. The hello
-sets whichever kid is left (`1_4_talk_milo`, `1_4_say_hi_june`), and with both greeted starts June's
-game (flag `1_4_game` = 1, objective `1_4_play_count`, the first count and June's giggle). Two steps stay in level script because they count
-or read state, not an event: a found star (`1_4.star_found`: `1_4_game` + 1; the 3rd find sets
-`1_4_play_count`, the 5th `1_4_plates`) and carrying (`1_4.carry`: plates in hand ->
-`1_4_set_plates`; plates set and nothing else carried -> `1_4_squash`). In Unreal: the same
-actions on the dialogue subsystem's sequence-end event, and the two counters in the level blueprint.
+1.4 has four objectives, one per real goal (script.md 1.4: talk to the family, a quick game with
+June, help Dana): `1_4_say_hi_kids` (the opening cutscene), `1_4_play_june`, `1_4_help_dana`,
+`1_4_find_peter`. The steps inside a goal never change the objective (no chime churn): they are
+carried by the people, the interactables' prompts and the sounds, plus a one-time HUD hint where a
+rule is not obvious (ui.json `hints`: `june_count` with the first count, `june_seek` with the first
+star, `dana_table` with the table; Unreal: a UI subsystem's one-shot hint widget keyed by id).
+A non-call sequence's `onEnd` actions (dialogue.json; `DT_DialogueSequences.SequenceOnEnd`) run
+when the sequence ends, played through or cut short in play or by a cutscene (never when stopped
+from the pause card): `1_4_june_star` and `1_4_milo_straps` (Milo's line, Dana's retort from the
+kitchen and Peter's answer: one exchange, in script order) emit `1_4.hello`; the latter also sets
+`1_4_dana_hi` and `1_4_peter_hi`. With both kids greeted the hello starts June's game (flag
+`1_4_game` = 1, objective `1_4_play_june`, the first count and June's giggle). Two steps stay in
+level script because they count or read state, not an event: a found star (`1_4.star_found`:
+`1_4_game` + 1; the 5th ends the game: objective `1_4_help_dana`, Dana looks round at the plate
+stack) and carrying (`1_4.carry`: plates in hand -> Dana's gesture; plates set and nothing else
+carried -> Dana looks round at the fridge; the squash set -> the held beat, then `1_4_find_peter`).
+In Unreal: the same actions on the dialogue subsystem's sequence-end event, and the two counters
+in the level blueprint.
 
 ### 1.1: Stay Bright (the TV that won't turn off)
 

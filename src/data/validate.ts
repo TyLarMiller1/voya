@@ -110,7 +110,7 @@ export const KNOWN_KEYS = {
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'lights', 'bake', 'sounds', 'glows', 'tuning'],
+  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust'],
   sceneTuning: ['value', 'unit', 'note'],
   light: ['id', 'type', 'color', 'intensity', 'pos', 'range', 'decay', 'target', 'angle', 'penumbra', 'ground', 'socket', 'offset', 'flicker', 'variant', 'note'],
   bakeEmitter: ['id', 'pos', 'radius', 'color', 'wrap', 'dir', 'pow', 'note'],
@@ -118,6 +118,7 @@ export const KNOWN_KEYS = {
   mark: ['pos', 'yaw', 'face', 'model', 'gaze', 'note'],
   path: ['model', 'points', 'speed', 'start'],
   beat: ['t', 'id', 'duration', 'note'],
+  dustVolume: ['centre', 'half', 'share', 'note'],
   sets: ['version', 'sets'],
   set: ['frame', 'cullCell', 'lights', 'bake', 'glows', 'candles', 'placements'],
   glow: ['id', 'color', 'opacity', 'falloff', 'variant', 'quads', 'note'],
@@ -554,6 +555,15 @@ function checkLayout(id: string, s: ScenesData['scenes'][string], d: GameData, e
     if (!(finite(p.speed) && p.speed > 0)) err(`${w}: "speed" must be m/s > 0`);
     if (p.start !== undefined && !(finite(p.start) && p.start >= 0)) err(`${w}: "start" must be metres >= 0`);
     if (p.model !== undefined) modelRef(p.model, d.assets, w, err);
+  }
+  // dust volumes: a box (centre, positive half extents, metres) and its share of the motes
+  for (const [name, d] of Object.entries(s.dust ?? {})) {
+    const w = `scene ${id} dust ${name}`;
+    unknownKeys(d, KNOWN_KEYS.dustVolume, w, err);
+    const vec = (v: unknown): boolean => Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === 'number' && Number.isFinite(x));
+    if (!vec(d.centre)) err(`${w}: centre must be [x, y, z] (metres)`);
+    if (!vec(d.half) || !d.half.every((x) => x > 0)) err(`${w}: half must be three positive half extents (metres)`);
+    if (typeof d.share !== 'number' || !(d.share > 0 && d.share <= 1)) err(`${w}: share must be a number in (0, 1]`);
   }
   for (const [name, list] of Object.entries(s.beats ?? {})) {
     const w = `scene ${id} beats ${name}`;

@@ -826,13 +826,13 @@
     "Variant": "step",
     "Type": "point",
     "Color": "#ffb06a",
-    "Intensity": 4.5,
+    "Intensity": 3.1,
     "Location": {
-      "X": 318,
+      "X": 266,
       "Y": 30,
-      "Z": 175
+      "Z": 200
     },
-    "AttenuationRadiusCm": 260,
+    "AttenuationRadiusCm": 300,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {
@@ -855,23 +855,23 @@
       "Z": 0
     },
     "Flicker": "",
-    "Note": "the back step: the table light moved to the doorway head, just outside: a warm rim on their backs, kept off the kitchen floor behind (ART r5 #6: the lit interior pulled the eye)"
+    "Note": "the back step: the kitchen light moved under the back door's head, just inside: the house's warm spill out through the doorway onto their backs and the step (inside the wall line, so the brick faces away from it and the open leaf takes it raking, not full on: no blown slab)"
   },
   {
-    "Name": "1_4__step_yard__step",
+    "Name": "1_4__step_interior__step",
     "OwnerKind": "scene",
     "Owner": "1_4",
-    "Id": "step_yard",
+    "Id": "step_interior",
     "Variant": "step",
     "Type": "point",
-    "Color": "#7c868c",
-    "Intensity": 6,
+    "Color": "#ffb072",
+    "Intensity": 5.5,
     "Location": {
-      "X": 560,
-      "Y": 40,
-      "Z": 90
+      "X": -35,
+      "Y": 155,
+      "Z": 170
     },
-    "AttenuationRadiusCm": 450,
+    "AttenuationRadiusCm": 460,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {
@@ -894,7 +894,7 @@
       "Z": 0
     },
     "Flicker": "",
-    "Note": "the back step: the kitchen light moved to a low cold fill from the yard"
+    "Note": "the back step: the table shade stays lit inside, a little down: the lit dining room and the kitchen read as the warm house through the doorway behind them"
   },
   {
     "Name": "1_4__step_fill__step",
@@ -903,7 +903,7 @@
     "Id": "step_fill",
     "Variant": "step",
     "Type": "point",
-    "Color": "#b8c0c4",
+    "Color": "#d6c0a6",
     "Intensity": 2.1,
     "Location": {
       "X": 0,

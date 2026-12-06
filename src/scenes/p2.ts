@@ -171,11 +171,9 @@ export default class P2Scene extends FlatScene {
       this.decals(this.own(createGlowMaterial(g.color, g.opacity, false, g.falloff ?? 'radial')), glowQuads(g));
     }
     // dust turning in the light: across the bedroom between the window and the closet (the first
-    // shot's push goes through it) and in the shaft over the dead sets
-    this.motes = new DustMotes(this.tune.motes, [
-      { centre: [-0.25, 1.2, -6.55], half: [0.85, 0.6, 0.5], share: 0.55 },
-      { centre: [0.12, 0.9, 1.1], half: [0.35, 0.7, 0.75], share: 0.45 },
-    ], this.tune.moteDrift, '#d4dce4', 0.55, (m) => this.own(m));
+    // shot's push goes through it) and in the shaft over the dead sets (scenes.json p2 `dust`,
+    // DT_DustVolumes)
+    this.motes = new DustMotes(this.tune.motes, Object.values(this.def.dust ?? {}), this.tune.moteDrift, '#d4dce4', 0.55, (m) => this.own(m));
     this.ownGeometry(this.motes.mesh, this.motes.mesh.geometry);
     this.scene.add(this.motes.mesh);
   }
@@ -207,7 +205,11 @@ export default class P2Scene extends FlatScene {
     if (hr && hl) {
       const mid = hr.getWorldPosition(new THREE.Vector3()).add(hl.getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5);
       this.tv.position.set(mid.x, mid.y + TV_IN_ARMS.dy, mid.z + TV_IN_ARMS.dz);
-    } else this.tv.position.set(0, 0.36, -7.86);
+    } else {
+      // no hand bones (a placeholder body): in her lap on her mark
+      const lp = this.mark('young_leah').pos;
+      this.tv.position.set(lp[0], 0.36, lp[2] + TV_IN_ARMS.dz);
+    }
     this.tv.rotation.set(TV_IN_ARMS.tilt, 0, 0);
     this.tv.traverse((o) => {
       o.frustumCulled = false;

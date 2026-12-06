@@ -10,13 +10,16 @@ import type { Vec3Tuple } from '../../core/types';
  *
  * Blueprint spec (Unreal: a component on June's actor, state in the `1_4_game` flag):
  *  - States (flag `1_4_game`): 0 not started, 1 count, 2 seek, 3 count, 4 seek, 5 done. `start()`
- *    (both kids greeted) goes to 1 with a giggle and the count objective.
+ *    (both kids greeted) goes to 1 with a giggle and the game's one objective, "Play with June"
+ *    (`1_4_play_june`, held through both rounds: the rounds' steps are carried by June herself,
+ *    her giggles, patter and hissing screen, and two one-time HUD hints, ui.json hints
+ *    `june_count` with the first count and `june_seek` with the first star; no objective churn).
  *  - Counting (1, 3): the count runs only while Leah's back is to June's spot (the eye's forward
  *    points more than ~95 degrees away from it, within `countRange` m). On its first frame June
  *    patters off: small steps across the boards to the hiding place (star_1 / star_2), a pause
  *    there, and back to her spot (round 1) or on to the window (round 2). Round 1: a stifled
  *    giggle from the hiding place `countGiggleAt` s in. When the count reaches `countSeconds1/2`
- *    the star is put on its spot, the objective becomes "Find June's star" and she giggles.
+ *    the star is put on its spot and she giggles (the first time, the `june_seek` hint).
  *  - The tall man (round 2): once the patter has carried her to the window and the window is out
  *    of Leah's sight, June stands on the chair at the window (mark `june_window`) with her back
  *    to the room, waving a small wave at the glass (A_June_Wave). From `tallManAfter` s into the
@@ -33,7 +36,7 @@ import type { Vec3Tuple } from '../../core/types';
  *    once Leah has looked away `juneUnseenSeconds` s she is back on her spot.
  *  - Seeking (2, 4): June's suit screens brighten and their hiss rises with Leah's nearness to
  *    the star (0 at `seekRadius` m, squared), captioned once. `found()`: three claps and a
- *    giggle, the screens back to rest, the next count (round 2's objective) or the plates (5).
+ *    giggle, the screens back to rest, the next count or the end of the game (5: `host.done()`).
  */
 
 /** What the game needs from the scene. */
@@ -58,6 +61,8 @@ export interface HideAndSeekHost {
   seekLevel(k: number, dt: number): void;
   /** June's screens back to their rest level, the hiss out. */
   seekRest(): void;
+  /** The game is over (both stars found): the scene moves on to the table. */
+  done(): void;
 }
 
 /** The design numbers (scenes.json 1_4 `tuning`, read once by the scene). */
@@ -130,7 +135,8 @@ export class HideAndSeek {
   /** Both kids greeted: the first count, from nothing, a giggle off. */
   start(): void {
     this.ctx.flags.set('1_4_game', 1);
-    this.ctx.objectives.set('1_4_play_count');
+    this.ctx.objectives.set('1_4_play_june');
+    this.ctx.hud.hint('june_count');
     this.countT = 0;
     this.countGiggled = false;
     this.host.giggle();
@@ -215,7 +221,7 @@ export class HideAndSeek {
       if (this.hushUntil > 0) this.host.setDin(1);
       this.host.showStar(round);
       ctx.flags.set('1_4_game', g + 1);
-      ctx.objectives.set('1_4_play_seek');
+      ctx.hud.hint('june_seek');
       this.host.giggle();
     }
   }
@@ -296,7 +302,7 @@ export class HideAndSeek {
     player.pitch += (pitch - player.pitch) * k;
   }
 
-  /** The star picked up: claps, a giggle, the screens back to rest; the next count or the plates. */
+  /** The star picked up: claps, a giggle, the screens back to rest; the next count, or the game is over. */
   found(): void {
     const ctx = this.ctx;
     const g = this.state;
@@ -305,7 +311,6 @@ export class HideAndSeek {
     this.countT = 0;
     this.countGiggled = false;
     this.host.seekRest();
-    if (g + 1 === 3) ctx.objectives.set('1_4_play_count');
-    else if (g + 1 >= 5) ctx.objectives.set('1_4_plates');
+    if (g + 1 >= 5) this.host.done();
   }
 }

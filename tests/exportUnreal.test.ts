@@ -230,6 +230,7 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         marks: { m: { pos: [1, 0, -2], yaw: 90, face: [1, -5], model: 'model.figure', gaze: [0, 1, -3] } },
         paths: { w: { model: 'model.citizen.a', points: [[0, 0.15, 0], [0, 0.15, -10]], speed: 1.2, start: 3 } },
         beats: { tl: [{ t: 0.5, id: 'a', duration: 2, note: 'n' }, { t: 3, id: 'b' }] },
+        dust: { beam: { centre: [1, 1.2, -2], half: [0.5, 0.6, 0.25], share: 1, note: 'n' } },
         roomTone: 0.4,
         reverb: 'small',
         lights: [{ id: 'lamp', type: 'spot', color: '#ffb36a', intensity: 3, pos: [0, 2, 0], range: 2.6, decay: 1.6, target: [0, 0, -1], angle: 40, penumbra: 0.5, ground: '#000000', socket: 'desk:Light', offset: [0, -0.1, 0], flicker: 'candle', variant: 'night', note: 'n' }],
@@ -260,6 +261,7 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       marks: k.mark,
       paths: k.path,
       beats: k.beat,
+      dust: k.dustVolume,
       lights: k.light,
       bake: k.bakeEmitter,
       sounds: k.sound,
@@ -322,6 +324,10 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
     // a titleView without fov gets the runtime's 50 degrees
     const noFov = convertAll({ ...empty, scenes: { ...full, scenes: { s: { ...full.scenes.s, titleView: { pos: [0, 1, 0], look: [1, 1, 0] } } } } });
     expect((noFov.DT_Scenes[0].TitleView as { FovV: number }).FovV).toBe(TITLE_VIEW_DEFAULT_FOV);
+  });
+
+  it('dust volumes arrive as DT_DustVolumes boxes in the UE frame (centre -> Location, half -> BoxExtent, cm)', () => {
+    expect(tables.DT_DustVolumes).toEqual([{ Name: 's__beam', Scene: 's', Id: 'beam', Location: { X: 200, Y: 100, Z: 120 }, BoxExtent: { X: 25, Y: 50, Z: 60 }, Share: 1, Note: 'n' }]);
   });
 
   it('marks, paths and beats arrive in the UE frame', () => {

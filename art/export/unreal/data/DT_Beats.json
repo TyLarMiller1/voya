@@ -5,9 +5,9 @@
     "Timeline": "hold_still",
     "Order": 0,
     "Beat": "door_crack",
-    "Time": 0.9,
+    "Time": 0.3,
     "Duration": 2.4,
-    "Note": "The closet door, not latched, eases back to its crack (20 deg over the duration: p1.ts CRACK_DEG); a soft creak at the door (sfx.p1.creak, 0.35, uncaptioned)."
+    "Note": "The closet doors, not latched, ease back to their crack as the glide into her eyes begins (tuning crackDeg / crackDegRight over the duration), so the hand-over lands on a widening strip of lit hall with the father in it; a soft creak at the door (sfx.p1.door_crack, uncaptioned)."
   },
   {
     "Name": "p1__hold_still__floorboard",

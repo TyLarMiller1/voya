@@ -1,0 +1,36 @@
+[
+  {
+    "Name": "p2__bedroom_beam",
+    "Scene": "p2",
+    "Id": "bedroom_beam",
+    "Location": {
+      "X": 655,
+      "Y": -25,
+      "Z": 120
+    },
+    "BoxExtent": {
+      "X": 50,
+      "Y": 85,
+      "Z": 60
+    },
+    "Share": 0.55,
+    "Note": "across the bedroom between the window and the closet: the first shot's push goes through it"
+  },
+  {
+    "Name": "p2__dead_sets_shaft",
+    "Scene": "p2",
+    "Id": "dead_sets_shaft",
+    "Location": {
+      "X": -110,
+      "Y": 12,
+      "Z": 90
+    },
+    "BoxExtent": {
+      "X": 75,
+      "Y": 35,
+      "Z": 70
+    },
+    "Share": 0.45,
+    "Note": "in the south-east window's cold shaft over the two dead sets (glows shaft_air)"
+  }
+]
