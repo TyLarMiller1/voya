@@ -2524,7 +2524,8 @@ async function walkToWork(browser) {
 }
 
 /**
- * 1.1b fix round 1: the triangle budget over a pitch sweep (peak under 40k, headroom for 1.3);
+ * 1.1b fix round 1: the triangle budget over a pitch sweep (peak under 42k, the fix round 2 brief's
+ * cap now that the streets run on to the fog and the facades keep their recesses; was 40k);
  * no lane on the route narrower than 1.8 m (footway plus the open road beside it, from the
  * live colliders); a citizen Leah stands in front of gives way (a side-step past her or a
  * turn back) in a few seconds and never walks into her; the citizens never take the
@@ -2567,7 +2568,7 @@ async function walkToWorkFixes(browser) {
     s.walkers.forEach((w, i) => { w.speed = speeds[i]; });
     return { worst, calls, views: pts.length * 16 };
   });
-  check('1_1b budget: peak under 40k triangles and 150 draw calls over a heading/pitch sweep of the route', budget.worst.tris < 40000 && budget.calls < 150, JSON.stringify(budget));
+  check('1_1b budget: peak under 42k triangles and 150 draw calls over a heading/pitch sweep of the route', budget.worst.tris < 42000 && budget.calls < 150, JSON.stringify(budget));
   // lanes: the narrowest walkable width across her street (x -6.5..6.5) and Main (z -53.5..-40.5)
   const lanes = await page.evaluate(() => {
     const boxes = window.__game.scenes.current.collision.boxes.filter((b) => b.max.y > 0.47 && !/citizen|figure/.test(b.name ?? ''));
@@ -2805,6 +2806,43 @@ async function walkToWorkEdges(browser) {
     return { sound: d.sound, bellInAssets: window.__game.scenes.current.assets.includes('sfx.shop.bell') };
   });
   check('1_1b: the Okoye sign line plays from the north footway; the door sounds its latch, not the bell (one bell, in 1.2)', okoye && door.sound !== 'sfx.shop.bell' && !door.bellInAssets, JSON.stringify({ okoye, door }));
+  // pixel cracks: with the sky and fog painted magenta, looking down at wall feet, basement
+  // lights and the alley slab's T against the footway (all within a few metres, no fog on
+  // them), no pixel of the 320x240 target may be the sky: the facades' dark floor and the
+  // slabs' underlay close every snapped seam (ART/ENG r2: the area-well corners showed sky)
+  await page.evaluate(() => { const g = window.__game; g.dialogue.stop(); });
+  const cracks = [];
+  for (const [x, z, yaw, pitch] of [[4.5, -1, -20, -25], [4.9, 2.6, -80, -35], [-4.9, 0.9, 100, -35], [10, -42, -80, -20], [20, -52, -100, -20], [5.2, -2.5, -20, -60]]) {
+    await look(page, x, 0.15, z, yaw, pitch);
+    await frames(page, 4);
+    cracks.push(await page.evaluate(() => {
+      const g = window.__game, s = g.scenes.current, r = g.renderer;
+      // the fog pushed out of sight, so only the sky itself can be magenta
+      const bg = s.scene.background.clone(), fog = s.scene.fog.color.clone(), near = s.scene.fog.near, far = s.scene.fog.far;
+      s.scene.background.setRGB(1, 0, 1);
+      s.scene.fog.color.setRGB(1, 0, 1);
+      s.scene.fog.near = 1e4;
+      s.scene.fog.far = 2e4;
+      r.webgl.setRenderTarget(r.target);
+      r.webgl.render(s.scene, g.activeCamera);
+      r.webgl.setRenderTarget(null);
+      s.scene.background.copy(bg);
+      s.scene.fog.color.copy(fog);
+      s.scene.fog.near = near;
+      s.scene.fog.far = far;
+      const t = r.target, n = t.width * t.height * 4;
+      const half = t.texture.type !== 1009; // UnsignedByteType
+      const buf = half ? new Uint16Array(n) : new Uint8Array(n);
+      r.webgl.readRenderTargetPixels(t, 0, 0, t.width, t.height, buf);
+      const f = (h) => { if (!half) return h / 255; const e = (h >> 10) & 31, m = h & 1023; return e === 0 ? m / 16777216 : Math.pow(2, e - 15) * (1 + m / 1024); };
+      // the lower 70 % of the frame only (row 0 is the bottom; the top can hold sky over the roofs)
+      let sky = 0;
+      const lim = Math.floor(t.height * 0.7) * t.width * 4;
+      for (let i = 0; i < lim; i += 4) if (f(buf[i]) > 0.85 && f(buf[i + 1]) < 0.08 && f(buf[i + 2]) > 0.85) sky++;
+      return sky;
+    }));
+  }
+  check('1_1b seams: no sky through the wall feet, basement-light corners or slab joints (magenta sky, 0 pixels in 6 close views)', cracks.every((c) => c === 0), JSON.stringify(cracks));
   check('no console errors (walk to work edges)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }

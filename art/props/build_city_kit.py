@@ -246,8 +246,13 @@ class Facade:
         # a flat dark backing a metre inside the face, behind every recess: the snapped
         # PS1 vertices open hairline cracks at the wall runs' T-junctions, and through
         # them the eye must find the dark of the building, never the bright sky
+        # (and a dark floor under it, 5 cm under the pavement's top, from 10 cm in front of the
+        # building line back to the backing: the crack where the wall foot meets the footway,
+        # worst at the basement lights' corners, looked steeply down past the face's foot onto
+        # nothing, the sky's grey; the backing itself starts a little under the pavement)
         m.use(KIT)  # noqa: F405
-        m.qn([V(-W / 2, BACKING_Y, 0), V(W / 2, BACKING_Y, 0), V(W / 2, BACKING_Y, self.top), V(-W / 2, BACKING_Y, self.top)], K_DARK, (0, -1, 0))  # noqa: F405
+        m.qn([V(-W / 2, BACKING_Y, -0.2), V(W / 2, BACKING_Y, -0.2), V(W / 2, BACKING_Y, self.top), V(-W / 2, BACKING_Y, self.top)], K_DARK, (0, -1, 0))  # noqa: F405
+        m.qn([V(-W / 2, -0.1, -0.05), V(W / 2, -0.1, -0.05), V(W / 2, BACKING_Y, -0.05), V(-W / 2, BACKING_Y, -0.05)], K_DARK, (0, 0, 1))  # noqa: F405
 
     def _emit(self, a, b, run):
         c, d, (r, t, s) = run
@@ -695,6 +700,11 @@ def okoye_repair(mats, coll):
 # ground
 # ---------------------------------------------------------------------------
 
+# the kerb faces run this far under the road's top: where the road meets the kerb's foot the
+# snapped vertices open a crack, and through it the eye finds kerb, not the sky
+KERB_FOOT = 0.06
+
+
 def pavement(mats, coll, name='SM_Pavement_4', drain=False):
     m = KMesh(density=32)
     m.use(STREET)  # noqa: F405
@@ -707,12 +717,18 @@ def pavement(mats, coll, name='SM_Pavement_4', drain=False):
     for i in range(4):
         x0 = -L / 2 + i
         m.qn([V(x0, -Wd / 2, H), V(x0 + 1, -Wd / 2, H), V(x0 + 1, -Wd / 2 + kerb, H), V(x0, -Wd / 2 + kerb, H)], kt, (0, 0, 1), [(i / 4, 0), ((i + 1) / 4, 0), ((i + 1) / 4, 1), (i / 4, 1)])
-        m.qn([V(x0, -Wd / 2, 0), V(x0 + 1, -Wd / 2, 0), V(x0 + 1, -Wd / 2, H), V(x0, -Wd / 2, H)], kf, (0, -1, 0), [(i / 4, 0), ((i + 1) / 4, 0), ((i + 1) / 4, 1), (i / 4, 1)])
+        m.qn([V(x0, -Wd / 2, -KERB_FOOT), V(x0 + 1, -Wd / 2, -KERB_FOOT), V(x0 + 1, -Wd / 2, H), V(x0, -Wd / 2, H)], kf, (0, -1, 0), [(i / 4, 0), ((i + 1) / 4, 0), ((i + 1) / 4, 1), (i / 4, 1)])
     if drain:
         # a gully grate in the gutter, the kerb's mouth over it
         m.qn([V(-0.35, -Wd / 2 - 0.45, 0.004), V(0.35, -Wd / 2 - 0.45, 0.004), V(0.35, -Wd / 2 - 0.02, 0.004), V(-0.35, -Wd / 2 - 0.02, 0.004)], S_DRAIN, (0, 0, 1))  # noqa: F405
         m.use(KIT)  # noqa: F405
         m.qn([V(-0.3, -Wd / 2 - 0.005, 0.02), V(0.3, -Wd / 2 - 0.005, 0.02), V(0.3, -Wd / 2 - 0.005, 0.09), V(-0.3, -Wd / 2 - 0.005, 0.09)], K_DARK, (0, -1, 0))  # noqa: F405
+    # a dark underlay 5 cm under the slabs, 5 cm past every edge but the kerb's: where two
+    # pieces meet at a T (an alley slab against the footway, a footway against a facade)
+    # the snapped vertices open pixel cracks, and through them the eye finds this, not the sky
+    e = 0.05
+    m.use(STREET)  # noqa: F405
+    m.qn([V(-L / 2 - e, -Wd / 2 + kerb, H - 0.05), V(L / 2 + e, -Wd / 2 + kerb, H - 0.05), V(L / 2 + e, Wd / 2 + e, H - 0.05), V(-L / 2 - e, Wd / 2 + e, H - 0.05)], kf, (0, 0, 1))
     cols = [((0, 0, (H - 0.2) / 2), (L, Wd, H + 0.2))]
     return finish(m, name, mats, cols, coll)
 
@@ -730,10 +746,13 @@ def kerb_corner(mats, coll):
     for a in np.arange(-S / 2 + k, S / 2 - 1e-6, 0.55):
         b = min(S / 2, a + 0.55)
         m.qn([V(a, -S / 2, H), V(b, -S / 2, H), V(b, -S / 2 + k, H), V(a, -S / 2 + k, H)], m.sub(kt, b - a, k), (0, 0, 1))
-        m.qn([V(a, -S / 2, 0), V(b, -S / 2, 0), V(b, -S / 2, H), V(a, -S / 2, H)], m.sub(kf, b - a, H), (0, -1, 0))
+        m.qn([V(a, -S / 2, -KERB_FOOT), V(b, -S / 2, -KERB_FOOT), V(b, -S / 2, H), V(a, -S / 2, H)], m.sub(kf, b - a, H), (0, -1, 0))
         m.qn([V(-S / 2, a, H), V(-S / 2 + k, a, H), V(-S / 2 + k, b, H), V(-S / 2, b, H)], m.sub(kt, b - a, k), (0, 0, 1))
-        m.qn([V(-S / 2, a, 0), V(-S / 2, b, 0), V(-S / 2, b, H), V(-S / 2, a, H)], m.sub(kf, b - a, H), (-1, 0, 0))
+        m.qn([V(-S / 2, a, -KERB_FOOT), V(-S / 2, b, -KERB_FOOT), V(-S / 2, b, H), V(-S / 2, a, H)], m.sub(kf, b - a, H), (-1, 0, 0))
     m.qn([V(-S / 2, -S / 2, H), V(-S / 2 + k, -S / 2, H), V(-S / 2 + k, -S / 2 + k, H), V(-S / 2, -S / 2 + k, H)], m.sub(kt, k, k), (0, 0, 1))
+    # the slabs' dark underlay (see pavement), past the two inner edges
+    e = 0.05
+    m.qn([V(-S / 2 + k, -S / 2 + k, H - 0.05), V(S / 2 + e, -S / 2 + k, H - 0.05), V(S / 2 + e, S / 2 + e, H - 0.05), V(-S / 2 + k, S / 2 + e, H - 0.05)], kf, (0, 0, 1))
     cols = [((0, 0, (H - 0.2) / 2), (S, S, H + 0.2))]
     return finish(m, name, mats, cols, coll)
 

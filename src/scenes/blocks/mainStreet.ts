@@ -25,6 +25,12 @@ import type { ViewPortal, ViewZone } from './viewCull';
  * on the live colliders, the footways' clear width past every stoop and the shelter, and
  * walks every lane against the citizens.
  *
+ * Seams: pieces only meet edge to edge (a facade's foot on a footway's back edge, an alley
+ * slab against the footway), and the PS1 vertex snap opens pixel cracks there. The kit
+ * closes them in the art, not here: each facade has a dark floor 5 cm under the footway top
+ * reaching 10 cm in front of its face, and each slab a dark underlay 5 cm past its edges,
+ * so a crack shows dark, never the sky (walkToWorkEdges paints the sky magenta and counts).
+ *
  * Unreal: the table is a level layout (an SM_ actor per row: m -> cm, (x, y, z) ->
  * UE (-z, x, y), yaw sign flipped; docs/UNREAL_HANDOFF.md "City kit").
  */
