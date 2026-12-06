@@ -1129,12 +1129,12 @@
     "FadeIn": 2,
     "FadeOut": 0.6,
     "HasEnvironment": true,
-    "FogColor": "#2c353e",
-    "FogStartCm": 700,
-    "FogEndCm": 4000,
-    "Background": "#2c353e",
-    "AmbientColor": "#3a4856",
-    "AmbientIntensity": 0.45,
+    "FogColor": "#323c46",
+    "FogStartCm": 600,
+    "FogEndCm": 3800,
+    "Background": "#323c46",
+    "AmbientColor": "#3e4c5a",
+    "AmbientIntensity": 0.5,
     "SuitOn": false,
     "SuitStrength": 0,
     "IsStartScene": false,
@@ -1142,22 +1142,22 @@
     "HasTitleView": true,
     "TitleView": {
       "Location": {
-        "X": 4520,
-        "Y": 4150,
+        "X": 4670,
+        "Y": 3800,
         "Z": 125
       },
       "Rotation": {
-        "Pitch": 14.3319,
-        "Yaw": -75.7189,
+        "Pitch": 6.0431,
+        "Yaw": -66.2362,
         "Roll": 0
       },
       "LookAt": {
-        "X": 4940,
-        "Y": 2500,
-        "Z": 560
+        "X": 5260,
+        "Y": 2460,
+        "Z": 280
       },
-      "FovH": 68.3818,
-      "FovV": 54
+      "FovH": 57.8224,
+      "FovV": 45
     },
     "HasTvBattery": false,
     "TvBattery": {

@@ -1275,6 +1275,34 @@
           "model": "model.figure"
         },
         "shop_bell": { "pos": [1.716, 2.128, 3.314] }
+      },
+      "tuning": {
+        "slideSeconds": { "value": 0.85, "unit": "s", "note": "the suit screen sliding across the counter to Leah" },
+        "okoyeTurnDeg": { "value": 34.4, "unit": "deg", "note": "Okoye turns toward Leah by at most this either way while she is in the shop's front" },
+        "okoyeWindowYawDeg": { "value": -54.4, "unit": "deg", "note": "his look out of the window on his quiet line (yaw; he faces the window at 0)" },
+        "okoyeGlanceShare": { "value": 0.62, "unit": "ratio", "note": "without the bench's turn cue: the share of his quiet line he looks at the street" },
+        "scareProgress": { "value": 0.3, "unit": "ratio", "note": "the hold is capped here (of a lock) until the talk is over and the bench suit has burst" },
+        "scareAfterTalk": { "value": 1.0, "unit": "s", "note": "the end of the talk to the earliest burst" },
+        "hush": { "value": 2.1, "unit": "s", "note": "the near-silence before the burst (the clock carries it; its last part the suit crackles)" },
+        "burstSeconds": { "value": 1.25, "unit": "s", "note": "how long the bench suit's screen stays lit" },
+        "lockToBuzz": { "value": 1.2, "unit": "s", "note": "the lock to the phone's buzz" },
+        "buzzToText": { "value": 0.7, "unit": "s", "note": "the buzz to Peter's text on screen (the phone comes up)" },
+        "textMinRead": { "value": 4.5, "unit": "s", "note": "Peter's text stays up at least this long whatever is pressed" },
+        "textMaxRead": { "value": 10, "unit": "s", "note": "then until the player puts the phone away, or by itself after this long" },
+        "textToDusk": { "value": 1.4, "unit": "s", "note": "the phone going down to the cut to dusk (the hand lowering, then a held beat)" },
+        "mixHum": { "value": 0.07, "unit": "ratio", "note": "linear volume: the batten's hum (levels: tests/tuning.test.ts, CLAUDE.md loudness table)" },
+        "mixRadio": { "value": 0.5, "unit": "ratio", "note": "linear volume: the radio's broadcast" },
+        "mixRadioHiss": { "value": 0.03, "unit": "ratio", "note": "linear volume: the radio's hiss" },
+        "mixStreet": { "value": 0.09, "unit": "ratio", "note": "linear volume: the street through the glass" },
+        "mixClock": { "value": 0.22, "unit": "ratio", "note": "linear volume: the wall clock's tick and tock" },
+        "mixBell": { "value": 0.45, "unit": "ratio", "note": "linear volume: the shop bell as the door shuts" },
+        "mixDoor": { "value": 0.5, "unit": "ratio", "note": "linear volume: the street door shutting" },
+        "mixSlide": { "value": 0.4, "unit": "ratio", "note": "linear volume: the suit screen sliding over the counter" },
+        "mixRadioOff": { "value": 0.35, "unit": "ratio", "note": "linear volume: the radio clicked off" },
+        "mixWarn": { "value": 0.5, "unit": "ratio", "note": "linear volume: the dead suit's crackle before the burst" },
+        "mixBurst": { "value": 0.58, "unit": "ratio", "note": "linear volume: the burst's hiss (M ~-18 LUFS, 12 LU under the sting)" },
+        "mixBurstBody": { "value": 0.25, "unit": "ratio", "note": "linear volume: the eaters' suit static under the burst" },
+        "mixBuzz": { "value": 0.4, "unit": "ratio", "note": "linear volume: the phone's buzz" }
       }
     },
     "1_3": {
@@ -2132,25 +2160,27 @@
       "reverb": "street",
       "lights": [
         {"id": "sky", "type": "hemisphere", "color": "#6a7c8c", "intensity": 0.7, "ground": "#241f1c", "note": "dawn: a cold blue-grey sky"},
-        {"id": "sign", "type": "point", "color": "#ffb06a", "intensity": 2.4, "pos": [31, 3.295, -52.9], "socket": "okoye_repair:Sign", "offset": [0, -0.6, 1.2], "range": 7, "flicker": "dip", "note": "Okoye's lightbox over the figure (dips now and then)"},
-        {"id": "lamp", "type": "point", "color": "#ffa24a", "intensity": 3.2, "pos": [27.6, 7.0, -48.95], "socket": "lamp_title:Light", "offset": [0, -0.4, 0], "range": 11, "note": "the street lamp over the figure: the only lamp that throws a pool"}
+        {"id": "sign", "type": "point", "color": "#ffb06a", "intensity": 3.4, "pos": [31, 3.295, -52.9], "socket": "okoye_repair:Sign", "offset": [0, -0.6, 1.4], "range": 7.5, "flicker": "dip", "note": "Okoye's lightbox over the figure (dips now and then): the warm pool it stands in"},
+        {"id": "lamp", "type": "point", "color": "#ffa24a", "intensity": 5.5, "pos": [27.6, 7.0, -48.95], "socket": "lamp_title:Light", "offset": [0, -0.4, 0], "range": 12, "note": "the street lamp behind the figure: its sodium pool on the road, a rim on the figure's shoulder"}
+      ],
+      "glows": [
+        {"id": "sign_pool", "color": "#ffb468", "opacity": 0.5, "falloff": "radial", "quads": [{"size": [4.6, 3.2], "pos": [31.4, 0.16, -51.6], "rx": -90}], "note": "the lightbox's warm pool on the wet footway, the figure in it"},
+        {"id": "lamp_pool", "color": "#ff9a40", "opacity": 0.34, "falloff": "radial", "quads": [{"size": [6.0, 5.0], "pos": [27.4, 0.012, -48.6], "rx": -90}], "note": "the sodium pool under the lamp, on the road"},
+        {"id": "sign_wet", "color": "#ffc07a", "opacity": 0.42, "falloff": "streak", "quads": [{"size": [0.5, 3.8], "pos": [31.34, 0.165, -51.5], "rx": -90, "ry": 54.3, "c": 0.7}, {"size": [0.42, 3.8], "pos": [32.45, 0.165, -51.37], "rx": -90, "ry": 49.9}, {"size": [0.4, 3.6], "pos": [33.53, 0.165, -51.25], "rx": -90, "ry": 44.5, "c": 0.55}], "note": "the lightbox's letters smeared on the wet footway toward the camera (a reflection, as a PS1 would fake it)"},
+        {"id": "lamp_wet", "color": "#ffa850", "opacity": 0.36, "falloff": "streak", "quads": [{"size": [0.45, 5.5], "pos": [29.9, 0.014, -48.45], "rx": -90, "ry": 77.8}], "note": "the lamp's head reflected down the wet road toward the camera"}
       ],
       "fadeIn": 2.0,
       "environment": {
-        "background": "#2c353e",
-        "fog": { "color": "#2c353e", "near": 7.0, "far": 40.0 },
-        "ambient": { "color": "#3a4856", "intensity": 0.45 }
+        "background": "#323c46",
+        "fog": { "color": "#323c46", "near": 6.0, "far": 38.0 },
+        "ambient": { "color": "#3e4c5a", "intensity": 0.5 }
       },
       "spawns": { "default": { "pos": [39.5, 0.15, -46.4], "yaw": 76 } },
-      "titleView": { "pos": [41.5, 1.25, -45.2], "look": [25.0, 5.6, -49.4], "fov": 54 },
+      "titleView": { "pos": [38.0, 1.25, -46.7], "look": [24.6, 2.8, -52.6], "fov": 45 },
       "marks": {
         "figure": {
-          "pos": [
-            30.6,
-            0.15,
-            -51.25
-          ],
-          "yaw": 58,
+          "pos": [31.7, 0.15, -51.2],
+          "yaw": 54,
           "model": "model.figure"
         }
       }

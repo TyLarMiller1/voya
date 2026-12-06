@@ -1279,12 +1279,12 @@
     "Scene": "title_main",
     "Mark": "figure",
     "Location": {
-      "X": 5125,
-      "Y": 3060,
+      "X": 5120,
+      "Y": 3170,
       "Z": 15
     },
-    "Yaw": 122,
-    "MeshYaw": 32,
+    "Yaw": 126,
+    "MeshYaw": 36,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,

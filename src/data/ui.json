@@ -165,6 +165,7 @@
     "phoneConnected": "CONNECTED",
     "phoneMissed": "MISSED",
     "phoneMessage": "MESSAGE",
+    "phoneLower": "PUT AWAY",
     "tuneHint": "TUNE",
     "tuneKeys": "MOUSE / {left} {right}",
     "tunePad": "{stick} / {lt} {rt}",

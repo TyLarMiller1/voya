@@ -568,9 +568,10 @@ html:not(.pixel-font) #hud {
 #menu .screen.start {
   background:
     radial-gradient(ellipse 30% 20% at 50% 52%, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.16) 60%, rgba(0, 0, 0, 0) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 28%, rgba(0, 0, 0, 0.04) 44%, rgba(0, 0, 0, 0.02) 76%, rgba(0, 0, 0, 0.5) 100%),
-    radial-gradient(ellipse 84% 76% at 50% 50%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.55) 100%);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 28%, rgba(0, 0, 0, 0.04) 44%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.06) 86%, rgba(0, 0, 0, 0.46) 100%),
+    radial-gradient(ellipse 92% 86% at 50% 50%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.42) 100%);
 }
+/* the key art's lower right (the figure in its pool, ART r6 #9) is left lit: no shade over it */
 #menu .screen.start::before {
   background: radial-gradient(ellipse 36% 18% at 50% 24%, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 55%, rgba(0, 0, 0, 0) 100%);
 }
@@ -961,7 +962,7 @@ html:not(.pixel-font) #hud {
 }
 #menu .start button.press .pt {
   display: inline-block;
-  animation: press-start 1.1s steps(1) infinite;
+  animation: press-start 1.6s steps(1) infinite;
 }
 #menu .start button.press::after {
   content: none;
@@ -1687,9 +1688,13 @@ html:not(.pixel-font) #hud {
   83% { opacity: 1; }
 }
 /* discrete (visibility) blinks: a hard on/off like a character generator */
+/* PRESS START never goes out (ART r6 #9: the cursor pointed at nothing): it pulses between full and
+   ~45 % in stepped levels, like a character generator's dim attribute; REDUCE FLASHING holds it full */
 @keyframes press-start {
-  0% { visibility: visible; }
-  70% { visibility: hidden; }
+  0% { opacity: 1; }
+  50% { opacity: 0.72; }
+  62% { opacity: 0.45; }
+  88% { opacity: 0.72; }
 }
 @keyframes cursor-blink {
   0% { visibility: visible; }

@@ -12,6 +12,7 @@ import { DialogueSystem } from '../dialogue/DialogueSystem';
 import { MAIN_STREET_TO_SHOP } from './blocks/mainStreet';
 import { BURST_SWELL, WARN_SEC } from '../audio/foley';
 import { PhoneScreen } from './shop/phoneScreen';
+import { keyLabel, padLabel } from '../ui/keyLabel';
 
 /**
  * 1.2 Okoye's Repair: a cramped electronics shop on Main Street, by day.
@@ -42,23 +43,29 @@ import { PhoneScreen } from './shop/phoneScreen';
  *  2. Take it (1_2_screen), take it to the bench (1_2_bench, emits 1_2.repair): own
  *     camera, input locked as `tuning:1_2`, the bench cue "start" glides onto the
  *     bench and the work talk (1_2_work) starts. The script has Leah "(working)"
- *     from her second line, so the dial goes live after "These things are built
- *     like toys." and the rest of the talk plays over the tuning (main channel, no
- *     lockInput; the speech duck holds the scope's hiss under it). The bench cues
- *     (tuning.json, by line event) cut it like film: the push onto the scope, then
- *     on Okoye's radio click a cut to him half-turned to the window for his quiet
- *     line (the dial held: she has looked up), his turn back to her on "Fix the
- *     suit, Leah", and the cut back to the scope.
+ *     from her second line: the camera pushes slowly onto the scope while she opens the
+ *     unit up ("You ever open one up..."), and the dial goes live as that line ends
+ *     (FEEL r6 #6: live a line earlier, a matched dial waited 12-15 s on the talk), so
+ *     the rest of the talk plays over the tuning (main channel, no lockInput; the speech
+ *     duck holds the scope's hiss under it). The bench cues (tuning.json, by line event)
+ *     cut it like film: the push onto the scope, then on Okoye's radio click (the sound
+ *     she looks up at) a cut to him at three-quarters, turning from the radio to the
+ *     window (shot okoyeWindow: 20-35 degrees off his face, the window keying it, a
+ *     tungsten rim behind; never a profile, ART r6 #2), for his quiet line (the dial held);
+ *     on "Fix the suit, Leah" he turns to her and the cut goes with his turn (cut on
+ *     action, emit 1_2.okoye_turn: shot okoye, three-quarters from her side); then the
+ *     cut back to the scope.
  *  3. The hold is capped (TuningState.holdCap) at the scare's threshold until the
  *     talk is over and the burst has played, so the minigame never finishes under
  *     the talk. The scope says why (FEEL r5 #6): its hold bar has a notch at the cap
  *     and, matched there, rests on it with the listen lamp breathing (TuningState.
- *     listening): she is listening, the dial is fine. The signal wanders a little
- *     (tuning.json `drift`, TuningState.drifting: the amber target slides just past
- *     the tolerance now and then, with interference snow on the tube as it moves), so
- *     the dial stays alive through the talk without a fight (a handful of corrections,
- *     not dozens). The wander settles when the talk ends (DRIFT_EASE). Once the talk is done and the trace nearly matches: the minigame
- *     hushes (HUSH s of near silence: the clock), the dead suit on the bench starts
+ *     listening): she is listening, the dial is fine. The signal wanders (tuning.json
+ *     `drift`, TuningState.drifting: the amber target slides past the tolerance about
+ *     every 4 s, with interference snow on the tube as it moves), so the dial asks for a
+ *     correction in a steady rhythm through the talk, slowly enough never to be a fight.
+ *     The wander settles when the talk ends (DRIFT_EASE). Once the talk is done and the
+ *     trace nearly matches: the minigame hushes (tuning `hush` s of near silence: the
+ *     clock), the dead suit on the bench starts
  *     to crackle (its last WARN_SEC: sfx.suit.warn, building), then switches itself
  *     on: a static burst that swells in (its own hiss layered with the eaters' suit
  *     static: the same voice; dread, not one of the three jump scares, levelled in
@@ -70,6 +77,10 @@ import { PhoneScreen } from './shop/phoneScreen';
  *     fingers round the case's edge, clear of the screen) and Peter's text is drawn on its
  *     screen (shop/phoneScreen.ts: a CanvasTexture on the rig's phone_screen, a 3x5 pixel
  *     LCD font); the phone panel (hud.showMessage) carries the same words as the legible layer.
+ *     It stays up at least `textMinRead` s (she almost smiles; FEEL r6 #2: it had 3 s), then
+ *     until the player puts the phone away (Phone or Interact: the prompt says so) or
+ *     `textMaxRead` s; the hand held up meanwhile (the take's hold re-entered: PHONE_HOLD_*),
+ *     lowered, a held beat on the bench (`textToDusk`), then the cut to dusk.
  *  5. Time skip: cutscene 1_2_dusk (ART r5 #4). A square-on wide of the window from
  *     the customer side (no yaw or roll, so the frame's bars stay level and plumb at
  *     320x240) pushing in slowly while the day goes to the blue hour (emit 1_2.dusk:
@@ -101,28 +112,50 @@ type V3 = [number, number, number];
 const SET = 'okoye_shop';
 /** Okoye's own chest and back screens in his shop: on (the window), but turned well down, a little grey. */
 const OKOYE_SCREEN = { gain: 0.65, tint: '#b4b8b4' };
-const SLIDE_SECONDS = 0.85;
-/** Okoye turns toward Leah by at most this much (radians) either way while she is in the shop's front. */
-const OKOYE_TURN = 0.6;
-/** His glance out of the window (yaw, radians: he faces +Z at 0) on his quiet line. */
-const OKOYE_WINDOW_YAW = -0.95;
-/** Of his quiet line's time, the share he spends looking at the street before he turns to her. */
-const OKOYE_GLANCE_SHARE = 0.62;
 
-/** The puzzle and the scare's threshold: the hold is capped here until the burst has played. */
+/** The puzzle (tuning.json): its rules and its bench direction (shots, cues). */
 const PUZZLE = '1_2_adeyemi';
-const SCARE_PROGRESS = 0.3;
-/** Seconds between the end of the talk and the earliest burst (the cut back to the scope settles). */
-const SCARE_AFTER_TALK = 1.0;
-/** The hush before the burst: the minigame and the hum drop, the clock carries it; its last WARN_SEC the suit crackles. */
-const HUSH = 2.1;
-/** How long the suit's screen stays lit. */
-const BURST_SECONDS = 1.25;
-/** The tail's pacing (seconds): the lock to the buzz, the buzz to the text on screen, the text held to be read, the phone down to the dusk shot. */
-const LOCK_TO_BUZZ = 1.2;
-const BUZZ_TO_TEXT = 0.7;
-const TEXT_READ = 3.0;
-const TEXT_TO_DUSK = 0.45;
+
+/**
+ * The scene's design numbers: scenes.json 1_2 `tuning` (DT_SceneTuning), read once in load()
+ * through tuningValue (`this.tune`); these are the fallbacks (a missing row warns once).
+ */
+export const OKOYE_TUNE = {
+  /** The suit screen sliding across the counter (s). */
+  slideSeconds: 0.85,
+  /** Okoye turns toward Leah by at most this much either way while she is in the shop's front (deg). */
+  okoyeTurnDeg: 34.4,
+  /** His look out of the window on his quiet line (yaw, deg: he faces +Z at 0). */
+  okoyeWindowYawDeg: -54.4,
+  /** Without the bench's turn cue (emit 1_2.okoye_turn): the share of his quiet line he looks at the street (ratio). */
+  okoyeGlanceShare: 0.62,
+  /** The scare's threshold (of the hold): the hold is capped here until the burst has played (ratio). */
+  scareProgress: 0.3,
+  /** Between the end of the talk and the earliest burst (s: the cut back to the scope settles). */
+  scareAfterTalk: 1.0,
+  /** The hush before the burst (s): the minigame and the hum drop, the clock carries it; its last WARN_SEC the suit crackles. */
+  hush: 2.1,
+  /** How long the suit's screen stays lit (s). */
+  burstSeconds: 1.25,
+  /** The lock to the phone's buzz (s). */
+  lockToBuzz: 1.2,
+  /** The buzz to the text on the phone's screen (s: the phone comes up). */
+  buzzToText: 0.7,
+  /** Peter's text stays up at least this long (s), whatever is pressed (FEEL r6 #2: it had 3 s). */
+  textMinRead: 4.5,
+  /** ...then until the player puts the phone away (Phone / Interact), or by itself after this long (s). */
+  textMaxRead: 10,
+  /** From the phone going down to the cut to dusk (s): the hand lowering, then a held beat on the bench. */
+  textToDusk: 1.4,
+};
+type OkoyeTune = typeof OKOYE_TUNE;
+
+// ---- her phone in the tail (ViewArms A_LeahArms_PhoneRead: up by 0.68 s, held, lowered from 3.55, gone by 4.4) ----
+/** While she reads past the take's hold, it is re-entered at PHONE_HOLD_FROM on reaching PHONE_HOLD_LOOP (the two poses are a millimetre apart). */
+const PHONE_HOLD_LOOP = 3.3;
+const PHONE_HOLD_FROM = 1.0;
+/** Put away: the take is entered here, where the hand starts down. */
+const PHONE_LOWER_FROM = 3.45;
 
 // ---- the street (MAIN_STREET_TO_SHOP frame) ----
 /** What the window can see of the block (pivots in the shop's frame). */
@@ -154,7 +187,11 @@ export const OKOYE_MIX = {
   burstBody: 0.25,
   buzz: 0.4,
 };
-const MIX = OKOYE_MIX;
+type OkoyeMix = typeof OKOYE_MIX;
+/** The scenes.json tuning key of a mix level (`hum` -> `mixHum`, unit ratio). */
+export function okoyeMixKey(k: string): string {
+  return `mix${k[0].toUpperCase()}${k.slice(1)}`;
+}
 
 // ---- light ----
 /**
@@ -310,6 +347,20 @@ export default class OkoyeShop extends BaseScene {
   /** Peter's text on the phone in her hand (made in the tail, freed with the scene). */
   private phoneScreen: PhoneScreen | null = null;
   private running = false;
+  /** Design numbers and mix levels (scenes.json 1_2 tuning; OKOYE_TUNE / OKOYE_MIX are the fallbacks), read in load(). */
+  private tune: OkoyeTune = { ...OKOYE_TUNE };
+  private mix: OkoyeMix = { ...OKOYE_MIX };
+  private okoyeTurnMax = 0.6;
+  private okoyeWindowYaw = -0.95;
+  /** Peter's text: 0 = not up; up (seconds shown) until put away; the phone take's own clock while held up. */
+  private reading = false;
+  private readT = 0;
+  private phoneT = -1;
+  /** The prompt to put the phone away is up (for which device: it relabels on a switch). */
+  private lowerHint = false;
+  private lowerHintPad = false;
+  /** Resolves the tail's wait on the text: true once put away, false if the scene exits first. */
+  private readDone: ((put: boolean) => void) | null = null;
   /** The repair's beats: talk over, the burst played, the tail (text, dusk) started. */
   private tuningOn = false;
   private talkDoneAt = -1;
@@ -326,6 +377,10 @@ export default class OkoyeShop extends BaseScene {
   }
 
   async load(ctx: GameContext): Promise<void> {
+    for (const k of Object.keys(OKOYE_TUNE) as (keyof OkoyeTune)[]) this.tune[k] = this.tuningValue(k, OKOYE_TUNE[k]);
+    for (const k of Object.keys(OKOYE_MIX) as (keyof OkoyeMix)[]) this.mix[k] = this.tuningValue(okoyeMixKey(k), OKOYE_MIX[k]);
+    this.okoyeTurnMax = THREE.MathUtils.degToRad(this.tune.okoyeTurnDeg);
+    this.okoyeWindowYaw = THREE.MathUtils.degToRad(this.tune.okoyeWindowYawDeg);
     this.tuning = new TuningMinigame(ctx, PUZZLE, { at: this.scopePos });
     this.bench = ctx.data.tuning?.puzzles[PUZZLE]?.bench ?? null;
     for (const [name, s] of Object.entries(this.bench?.shots ?? {})) {
@@ -543,6 +598,11 @@ export default class OkoyeShop extends BaseScene {
     this.tailStarted = false;
     this.glanceUntil = -1;
     this.okoyeTurnRate = 1.2;
+    this.reading = false;
+    this.readT = 0;
+    this.phoneT = -1;
+    this.shotId = null;
+    this.lowerHint = false;
     this.dusk = 0;
     this.duskRate = 0;
     this.flicker = -1;
@@ -556,10 +616,10 @@ export default class OkoyeShop extends BaseScene {
     // the beds (scenes.json 1_2 sounds; the radio's at its row): stopped as the scene exits (BaseScene.loop)
     const hum = this.soundAt('hum');
     const street = this.soundAt('street');
-    this.humH = this.loop(hum.sound, { volume: MIX.hum, position: _v.set(...hum.pos), refDistance: hum.refDistance, noCaption: true });
-    this.radioH = this.loop('amb.shop.radio', { volume: MIX.radio, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.2, rate: 1.06, offset: Math.random() * 4 });
-    this.radioHissH = this.loop('amb.shop.radio_hiss', { volume: MIX.radioHiss, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.2, noCaption: true });
-    this.streetH = this.loop(street.sound, { volume: MIX.street, position: _v.set(...street.pos), refDistance: street.refDistance, noCaption: true, occlusion: true });
+    this.humH = this.loop(hum.sound, { volume: this.mix.hum, position: _v.set(...hum.pos), refDistance: hum.refDistance, noCaption: true });
+    this.radioH = this.loop('amb.shop.radio', { volume: this.mix.radio, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.2, rate: 1.06, offset: Math.random() * 4 });
+    this.radioHissH = this.loop('amb.shop.radio_hiss', { volume: this.mix.radioHiss, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.2, noCaption: true });
+    this.streetH = this.loop(street.sound, { volume: this.mix.street, position: _v.set(...street.pos), refDistance: street.refDistance, noCaption: true, occlusion: true });
     this.streetH.setOcclusion(1, 0);
     this.clockNext = 0.5;
 
@@ -567,8 +627,8 @@ export default class OkoyeShop extends BaseScene {
     // the shop door closing behind her: the bell on its spring (not behind the title card)
     if (!ctx.scenes.entry?.backdrop) {
       const door = this.soundAt('door');
-      a.play(door.sound, { volume: MIX.door, position: _v.set(...door.pos), refDistance: door.refDistance, noCaption: true });
-      a.play('sfx.shop.bell', { volume: MIX.bell, position: this.bellPos, refDistance: 2 });
+      a.play(door.sound, { volume: this.mix.door, position: _v.set(...door.pos), refDistance: door.refDistance, noCaption: true });
+      a.play('sfx.shop.bell', { volume: this.mix.bell, position: this.bellPos, refDistance: 2 });
     }
     // restore the suit where the flags put it
     if (ctx.flags.get('1_2_taken')) this.suit.visible = false;
@@ -580,14 +640,16 @@ export default class OkoyeShop extends BaseScene {
 
     this.on('dialogue:line', ({ id }) => {
       if (id === '1_2_030_okoye' && this.slideT < 0 && !ctx.flags.get('1_2_slid')) this.startSlide();
-      if (id === '1_2_080_okoye') {
+      if (id === '1_2_080_okoye' && this.glanceUntil < Infinity) {
         // his quiet line: a look out at the street first, then he turns to her for "Fix the suit, Leah."
+        // (the bench's turn cue times it: emit 1_2.okoye_turn; this share of the line is the fallback)
         const line = this.lineDef(id);
-        this.glanceUntil = this.t + (line ? DialogueSystem.durationFor(line) : 5) * OKOYE_GLANCE_SHARE;
+        this.glanceUntil = this.t + (line ? DialogueSystem.durationFor(line) : 5) * this.tune.okoyeGlanceShare;
       }
       this.armCues('line', id);
     });
     this.on('dialogue:lineEnd', ({ id }) => {
+      if (id === '1_2_080_okoye') this.glanceUntil = -1;
       this.armCues('lineEnd', id);
     });
     // the greet cut short before "Mrs. Adeyemi's...": the suit still slides over (never stranded)
@@ -602,7 +664,8 @@ export default class OkoyeShop extends BaseScene {
     });
     this.on('custom', ({ event, payload }) => {
       if (event === '1_2.repair') void this.repair();
-      else if (event === '1_2.radio_off') this.radioOff();
+      else if (event === '1_2.radio_off') this.radioOff(true);
+      else if (event === '1_2.okoye_turn') this.glanceUntil = -1;
       else if (event === '1_2.dusk') {
         const s = (payload as { seconds?: number } | undefined)?.seconds ?? 6;
         this.duskRate = 1 / Math.max(0.1, s);
@@ -632,19 +695,24 @@ export default class OkoyeShop extends BaseScene {
 
   private startSlide(): void {
     this.slideT = 0;
-    this.ctx.audio.play('sfx.shop.slide', { volume: MIX.slide, position: _v.set(this.SLIDE_FROM[0], 1.0, this.SLIDE_FROM[2]), refDistance: 1.5 });
+    this.ctx.audio.play('sfx.shop.slide', { volume: this.mix.slide, position: _v.set(this.SLIDE_FROM[0], 1.0, this.SLIDE_FROM[2]), refDistance: 1.5 });
   }
 
-  /** Okoye clicks the radio off: the shop goes quiet for his quiet line. */
-  private radioOff(): void {
+  /**
+   * Okoye clicks the radio off: the shop goes quiet for his quiet line. With `glance` (the bench's
+   * cut on the click) he turns from the radio to the window and holds the look until his turn to her
+   * (emit 1_2.okoye_turn, or the end of his line).
+   */
+  private radioOff(glance = false): void {
     if (!this.radioH) return;
-    this.ctx.audio.play('sfx.shop.radio_off', { volume: MIX.radioOff, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.5 });
+    if (glance) this.glanceUntil = Infinity;
+    this.ctx.audio.play('sfx.shop.radio_off', { volume: this.mix.radioOff, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.5 });
     this.radioH.stop({ fade: 0.08 });
     this.radioHissH?.stop(0.08);
     this.radioH = this.radioHissH = null;
     this.radioMat.emissive.set('#000000');
-    // the cut lands on him already half-turned from the radio toward the window
-    this.okoyeYaw = OKOYE_WINDOW_YAW + 0.25;
+    // the cut lands on him already half-turned from the radio toward the window (the turn finishes in shot)
+    if (glance) this.okoyeYaw = this.okoyeWindowYaw + 0.25;
     this.okoyeTurnRate = 2.2;
   }
 
@@ -673,7 +741,10 @@ export default class OkoyeShop extends BaseScene {
   private runCue(c: TuningCueDef): void {
     if (c.shot) {
       const s = this.shots.get(c.shot);
-      if (s) this.move.to(s, c.move ?? 0, c.ease ?? 'inOut');
+      if (s) {
+        this.move.to(s, c.move ?? 0, c.ease ?? 'inOut');
+        this.shotId = c.shot;
+      }
     }
     const tune = this.tuning;
     if (c.dial && tune) {
@@ -685,6 +756,8 @@ export default class OkoyeShop extends BaseScene {
   }
 
   private scareRunning = false;
+  /** The bench shot the camera is on or moving to (tuning.json shots; null before the bench). Read by the smoke test. */
+  shotId: string | null = null;
 
   /** The dial goes live: sound, hint, objective; the hold capped until the burst has played. */
   private startTuning(): void {
@@ -692,7 +765,7 @@ export default class OkoyeShop extends BaseScene {
     if (!tune || this.tuningOn || !this.alive) return;
     this.tuningOn = true;
     this.ctx.objectives.set('1_2_tune');
-    tune.state.holdCap = tune.state.def.hold * SCARE_PROGRESS;
+    tune.state.holdCap = tune.state.def.hold * this.tune.scareProgress;
     // while the talk runs the signal wanders (tuning.json drift), so a quick match never sits on a
     // frozen trace: the player keeps correcting; it settles when the talk is over
     tune.state.drifting = !this.talkOver;
@@ -733,22 +806,22 @@ export default class OkoyeShop extends BaseScene {
     this.scareRunning = true;
     tune.state.frozen = true;
     tune.level = 0.08;
-    this.humH?.setVolume(MIX.hum * 0.3, 0.6);
-    if (!(await this.wait(HUSH - WARN_SEC))) return false;
+    this.humH?.setVolume(this.mix.hum * 0.3, 0.6);
+    if (!(await this.wait(this.tune.hush - WARN_SEC))) return false;
     // the warning: the dead suit on the bench starts to crackle in the silence, building into the burst
-    ctx.audio.play('sfx.suit.warn', { volume: MIX.warn, position: this.suitPos, refDistance: 1.2 });
+    ctx.audio.play('sfx.suit.warn', { volume: this.mix.warn, position: this.suitPos, refDistance: 1.2 });
     if (!(await this.wait(WARN_SEC))) return false;
     // the burst: a hard cut to the suit on the sound (it swells in: dread, not a sting)
     const calm = ctx.settings.get('reduceFlashing');
-    ctx.audio.play('sfx.suit.burst', { volume: MIX.burst, position: this.suitPos, refDistance: 1.2 });
-    this.burstBodyH = ctx.audio.play('sfx.static.suit', { volume: MIX.burstBody, position: this.suitPos, refDistance: 1.2, noCaption: true, offset: Math.random() * 2, fadeIn: BURST_SWELL });
+    ctx.audio.play('sfx.suit.burst', { volume: this.mix.burst, position: this.suitPos, refDistance: 1.2 });
+    this.burstBodyH = ctx.audio.play('sfx.static.suit', { volume: this.mix.burstBody, position: this.suitPos, refDistance: 1.2, noCaption: true, offset: Math.random() * 2, fadeIn: BURST_SWELL });
     this.armCues('burst');
     this.screenGain(this.suitStaticMat, calm ? 0.7 : 1.1);
     if (this.suitStatic) this.suitStatic.visible = true;
     this.flicker = 0;
     this.burstK = calm ? 0.12 : 0.32;
     tune.knock(0.2);
-    if (!(await this.wait(BURST_SECONDS))) return false;
+    if (!(await this.wait(this.tune.burstSeconds))) return false;
     // it dies; back on the scope, the trace thrown off
     this.burstBodyH?.stop(0.12);
     this.burstBodyH = null;
@@ -758,16 +831,17 @@ export default class OkoyeShop extends BaseScene {
     tune.state.frozen = false;
     tune.state.holdCap = Infinity;
     tune.level = 1;
-    this.humH?.setVolume(MIX.hum, 1.5);
+    this.humH?.setVolume(this.mix.hum, 1.5);
     return true;
   }
 
   /**
    * The lock: the text, then the time skip to dusk and the next scene. Paced so the beat
    * never goes dead (FEEL r2: 7 s of a held bench shot): the bench settles (cue "lock"),
-   * the phone buzzes, the text is up for TEXT_READ s while the camera drifts back with her
-   * (cue "text": she almost smiles), the phone goes down and the dusk shot cuts in
-   * TEXT_TO_DUSK s later.
+   * the phone buzzes, the text is up while the camera drifts back with her (cue "text": she
+   * almost smiles): at least `textMinRead` s, then until she puts the phone away (the prompt:
+   * Phone / Interact) or `textMaxRead` s (update(): readText), the phone goes down, a held beat
+   * (`textToDusk`), and the dusk shot cuts in.
    */
   private async tail(): Promise<void> {
     const ctx = this.ctx;
@@ -775,12 +849,12 @@ export default class OkoyeShop extends BaseScene {
     tune.stop(0.8);
     ctx.objectives.clear();
     this.armCues('lock');
-    if (!(await this.wait(LOCK_TO_BUZZ))) return;
+    if (!(await this.wait(this.tune.lockToBuzz))) return;
 
     // the phone buzzes: Peter
     const text = ctx.data.dialogue.texts?.['1_2_text_peter'];
-    ctx.audio.play('sfx.phone.buzz', { volume: MIX.buzz });
-    // her phone comes up into the bench shot (ViewArms A_LeahArms_PhoneRead: up by BUZZ_TO_TEXT, down after TEXT_READ)
+    ctx.audio.play('sfx.phone.buzz', { volume: this.mix.buzz });
+    // her phone comes up into the bench shot (ViewArms A_LeahArms_PhoneRead: up by buzzToText, held while she reads)
     ctx.player.arms.show('leah', { camera: this.cam });
     // the message is on the phone in her hand (PhoneScreen on the rig's phone_screen): the envelope as it
     // comes up, the words once it is read; the HUD panel carries the same words as the legible layer
@@ -788,16 +862,20 @@ export default class OkoyeShop extends BaseScene {
     const screen = (this.phoneScreen ??= new PhoneScreen());
     screen.attach(ctx.player.arms.part('phone_screen'));
     screen.notify(from, ctx.data.ui.hud.phoneMessage);
-    void ctx.player.arms.play('A_LeahArms_PhoneRead', { then: 'hide' }).then(() => screen.detach());
-    if (!(await this.wait(BUZZ_TO_TEXT))) return;
+    this.playPhone(0);
+    if (!(await this.wait(this.tune.buzzToText))) return;
     if (text) {
       screen.open(from, text.text);
       ctx.hud.showMessage(from, text.text);
     }
     this.armCues('text');
-    if (!(await this.wait(TEXT_READ))) return;
+    // held up while she reads: at least textMinRead, then until put away (update: readText)
+    this.reading = true;
+    this.readT = 0;
+    if (!(await new Promise<boolean>((res) => (this.readDone = res)))) return;
+    if (!this.alive) return;
     ctx.hud.hidePhone();
-    if (!(await this.wait(TEXT_TO_DUSK))) return;
+    if (!(await this.wait(this.tune.textToDusk))) return;
 
     // time skip to dusk: the held shot of the window, then on. The street lamp's light goes back to its pool.
     this.releaseShotLight();
@@ -806,6 +884,53 @@ export default class OkoyeShop extends BaseScene {
     const played = await ctx.cutscenes.play('1_2_dusk');
     if (!this.alive || !played) return;
     void this.advance({ fadeOut: 0 });
+  }
+
+  /** Her phone take from `from` s in (0: it comes up); at its end the arms go and the screen comes off the rig. */
+  private playPhone(from: number): void {
+    const arms = this.ctx.player.arms;
+    if (!arms.has('A_LeahArms_PhoneRead')) {
+      this.phoneT = -1;
+      return;
+    }
+    this.phoneT = from;
+    const screen = this.phoneScreen;
+    void arms.play('A_LeahArms_PhoneRead', { then: 'hide', from }).then((done) => {
+      // re-entered (the hold, the put-away) resolves false: only the take's real end takes the screen off
+      if (!done) return;
+      this.phoneT = -1;
+      screen?.detach();
+    });
+  }
+
+  /**
+   * Peter's text while it is up (FEEL r6 #2): the hand held up (the take's hold re-entered), the
+   * put-away prompt from `textMinRead` (Phone or Interact; the bound key, or the pad button), put
+   * away on a press or at `textMaxRead`: the take goes on into the lowering and the tail moves on.
+   */
+  private readText(dt: number, ctx: GameContext): void {
+    if (this.phoneT >= 0) this.phoneT += dt;
+    if (!this.reading) return;
+    this.readT += dt;
+    const open = this.readT >= this.tune.textMinRead;
+    if (open) {
+      const pad = ctx.input.lastDevice === 'gamepad';
+      if (!this.lowerHint || pad !== this.lowerHintPad) {
+        this.lowerHint = true;
+        this.lowerHintPad = pad;
+        const key = pad ? padLabel(ctx.data.ui.controls, ctx.settings.padButton('phone')) : keyLabel(ctx.settings.binding('phone'));
+        ctx.hud.setPrompt(ctx.data.ui.hud.phoneLower, key);
+      }
+    }
+    if ((open && (ctx.input.wasPressed('phone') || ctx.input.wasPressed('interact'))) || this.readT >= this.tune.textMaxRead) {
+      this.reading = false;
+      this.lowerHint = false;
+      ctx.hud.setPrompt(null);
+      if (this.phoneT >= 0 && this.phoneT < PHONE_LOWER_FROM) this.playPhone(PHONE_LOWER_FROM);
+      const done = this.readDone;
+      this.readDone = null;
+      done?.(true);
+    } else if (this.phoneT >= PHONE_HOLD_LOOP) this.playPhone(PHONE_HOLD_FROM);
   }
 
   /** The bench shots give the street lamp's light back: off, at the lamp across the road. */
@@ -822,10 +947,10 @@ export default class OkoyeShop extends BaseScene {
     // with a look out of the window on his quiet line)
     let want: number;
     if (this.running) {
-      want = this.t < this.glanceUntil ? OKOYE_WINDOW_YAW : Math.atan2(this.BENCH_SEAT[0] - this.okoyeMark.pos[0], this.BENCH_SEAT[2] - this.okoyeMark.pos[2]);
+      want = this.t < this.glanceUntil ? this.okoyeWindowYaw : Math.atan2(this.BENCH_SEAT[0] - this.okoyeMark.pos[0], this.BENCH_SEAT[2] - this.okoyeMark.pos[2]);
     } else {
       const p = ctx.player.position;
-      want = THREE.MathUtils.clamp(Math.atan2(p.x - this.okoyeMark.pos[0], p.z - this.okoyeMark.pos[2]), -OKOYE_TURN, OKOYE_TURN);
+      want = THREE.MathUtils.clamp(Math.atan2(p.x - this.okoyeMark.pos[0], p.z - this.okoyeMark.pos[2]), -this.okoyeTurnMax, this.okoyeTurnMax);
     }
     this.okoyeYaw += (want - this.okoyeYaw) * Math.min(1, dt * this.okoyeTurnRate);
     this.okoye.rotation.y = this.okoyeYaw;
@@ -833,7 +958,7 @@ export default class OkoyeShop extends BaseScene {
     // the suit sliding across the counter
     if (this.slideT >= 0) {
       this.slideT += dt;
-      const k = Math.min(1, this.slideT / SLIDE_SECONDS);
+      const k = Math.min(1, this.slideT / this.tune.slideSeconds);
       const e = 1 - (1 - k) * (1 - k) * (1 - k);
       this.suit.position.set(this.SLIDE_FROM[0] + (this.SLIDE_TO[0] - this.SLIDE_FROM[0]) * e, this.SLIDE_FROM[1], this.SLIDE_FROM[2] + (this.SLIDE_TO[2] - this.SLIDE_FROM[2]) * e);
       this.suit.rotation.y = 0.3 - 0.45 * e;
@@ -847,11 +972,12 @@ export default class OkoyeShop extends BaseScene {
     if (this.t >= this.clockNext) {
       this.clockNext += 1;
       // tick, then tock (two takes of the escapement), each varied a little per play (assets.json "vary")
-      if (this.duskRate <= 0) ctx.audio.play(this.clockNext % 2 < 1 ? 'sfx.shop.clock' : 'sfx.shop.clock.tock', { volume: MIX.clock, position: _v.set(this.clockAt[0], this.clockAt[1], this.clockAt[2]), refDistance: 1.5, noCaption: true });
+      if (this.duskRate <= 0) ctx.audio.play(this.clockNext % 2 < 1 ? 'sfx.shop.clock' : 'sfx.shop.clock.tock', { volume: this.mix.clock, position: _v.set(this.clockAt[0], this.clockAt[1], this.clockAt[2]), refDistance: 1.5, noCaption: true });
     }
 
     // the bench: its cues, the camera, the minigame and its beats (checked every frame, no polling)
     if (this.running) this.runCues();
+    this.readText(dt, ctx);
     if (this.benchCam) this.move.update(dt);
     const tune = this.tuning;
     if (tune) {
@@ -859,8 +985,8 @@ export default class OkoyeShop extends BaseScene {
       if (this.tuningOn && !this.tailStarted) {
         const st = tune.state;
         if (!this.scared) {
-          const near = st.progress >= SCARE_PROGRESS - 1e-6 || (st.match > 0.97 && st.held > 0.25);
-          if (near && !st.frozen && st.driftOffset === 0 && this.talkDoneAt >= 0 && this.t >= this.talkDoneAt + SCARE_AFTER_TALK && this.move.done) {
+          const near = st.progress >= this.tune.scareProgress - 1e-6 || (st.match > 0.97 && st.held > 0.25);
+          if (near && !st.frozen && st.driftOffset === 0 && this.talkDoneAt >= 0 && this.t >= this.talkDoneAt + this.tune.scareAfterTalk && this.move.done) {
             this.scared = true;
             void this.scare(tune);
           }
@@ -938,6 +1064,12 @@ export default class OkoyeShop extends BaseScene {
     this.scareRunning = false;
     if (ctx.hud.message) ctx.hud.hidePhone();
     this.phoneScreen?.detach();
+    if (this.lowerHint) ctx.hud.setPrompt(null);
+    this.reading = false;
+    this.lowerHint = false;
+    const done = this.readDone;
+    this.readDone = null;
+    done?.(false);
   }
 
   dispose(): void {

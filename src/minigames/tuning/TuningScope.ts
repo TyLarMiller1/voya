@@ -24,7 +24,7 @@ const LAMP_HALF = '#d89838';
 
 /**
  * The diegetic presentation of the tuning minigame: an oscilloscope tube drawn
- * into a 128x96 CanvasTexture (nearest-filtered, so it reads as phosphor pixels
+ * into a 96x108 CanvasTexture (nearest-filtered, so it reads as phosphor pixels
  * through the 320x240 frame), shown on the scope's `emit_screen` part.
  *  - an amber ghost: the current layer's target wave (TuningLayerDef frequency,
  *    phase, amplitude);
@@ -73,18 +73,40 @@ export class TuningScope {
     // the scope's glass is UV-mapped with v = 0 at the top of the tube (glTF), like the canvas rows
     this.texture.flipY = false;
     this.texture.colorSpace = THREE.SRGBColorSpace;
-    // graticule (8 x 6 divisions, dotted, the centre line brighter): drawn once, blitted per redraw
+    // graticule, as etched on a real tube's faceplate (ART r6 #10): a solid border, 6 x 7
+    // divisions dotted inside it, the centre axes solid and brighter with five minor ticks per
+    // division; drawn once, blitted per redraw
     this.grid = document.createElement('canvas');
     this.grid.width = SCOPE_W;
     this.grid.height = SCOPE_H;
     const gg = this.grid.getContext('2d') as CanvasRenderingContext2D;
     const W = SCOPE_W;
-    const H = SCOPE_H;
+    const GH = SCOPE_H - 10; // the bottom 10 rows are the hold bar's strip
+    const DX = W / 6;
+    const DY = GH / 7;
+    const cx = W / 2;
+    const cy = Math.floor(GH / 2);
     gg.fillStyle = GRID;
-    for (let x = 0; x <= W; x += 16) for (let y = 0; y < H - 10; y += 2) gg.fillRect(x === W ? W - 1 : x, y, 1, 1);
-    for (let y = 0; y <= H - 10; y += 14) for (let x = 0; x < W; x += 2) gg.fillRect(x, Math.min(y, H - 11), 1, 1);
+    for (let i = 1; i < 6; i++) for (let y = 2; y < GH - 2; y += 2) gg.fillRect(Math.round(i * DX), y, 1, 1);
+    for (let j = 1; j < 7; j++) for (let x = 2; x < W - 2; x += 2) gg.fillRect(x, Math.round(j * DY), 1, 1);
+    gg.fillRect(0, 0, W, 1);
+    gg.fillRect(0, GH - 1, W, 1);
+    gg.fillRect(0, 0, 1, GH);
+    gg.fillRect(W - 1, 0, 1, GH);
+    // the major ticks where each division meets the border, two texels in
+    for (let i = 1; i < 6; i++) {
+      gg.fillRect(Math.round(i * DX), 1, 1, 2);
+      gg.fillRect(Math.round(i * DX), GH - 3, 1, 2);
+    }
+    for (let j = 1; j < 7; j++) {
+      gg.fillRect(1, Math.round(j * DY), 2, 1);
+      gg.fillRect(W - 3, Math.round(j * DY), 2, 1);
+    }
     gg.fillStyle = GRID_MID;
-    for (let x = 0; x < W; x += 2) gg.fillRect(x, (H - 10) / 2, 1, 1);
+    gg.fillRect(1, cy, W - 2, 1);
+    gg.fillRect(cx, 1, 1, GH - 2);
+    for (let k = 1; k < 30; k++) gg.fillRect(Math.round((k * DX) / 5), cy - 1, 1, 3);
+    for (let k = 1; k < 35; k++) gg.fillRect(cx - 1, Math.round((k * DY) / 5), 3, 1);
     this.clear();
   }
 

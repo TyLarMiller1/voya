@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { createPS1Material } from '../rendering/ps1Material';
-import { setFigureGlow } from '../assets/placeholderModels';
+import { createGlowMaterial, setFigureGlow } from '../assets/placeholderModels';
+import { glowQuads } from '../rendering/lighting';
 import { placeMainStreet } from './blocks/mainStreet';
 
 /**
@@ -25,16 +27,23 @@ import { placeMainStreet } from './blocks/mainStreet';
  * bed row: BS.1770 at outputNode under the card, I -35.2 / M -34.8 / S -35.1 LUFS
  * (the same through a 180 Hz high-pass), peaks -25 dBFS.
  *
- * Composition (titleView, ART r3 #13, r4 #10): a low camera (1.25 m) on the south kerb, a
- * step east of the lamp, tilted up so the dark upper street and the dawn sky carry the
- * logo; the road runs off into the fog left of centre; the whole lightbox (OKOYE'S REPAI,
- * about x 0.74-0.89 of the frame) sits in the right third under the slogan's line, and
- * the figure stands in its pool under it (x ~0.70, above the tagline), clear of the right
- * edge, the slogan, the menu and the tagline at 4:3 (the view is always letterboxed to
- * 4:3, so 16:9 windows frame it the same; smoke titleKeyArt projects both into the view).
+ * Composition (titleView; ART r3 #13, r4 #10, r6 #9: the key art read murky, the figure a few
+ * pixels): a low camera (1.25 m) on the south kerb about 8 m from the figure, a longer lens
+ * (45 degrees), tilted up so the dark upper street and the dawn sky carry the logo; the road
+ * runs off into the fog on the left, the street lamp's sodium pool on it; Okoye's lightbox
+ * (OKOYE'S REPAI, legible) fills the upper right between the logo and the slogan's line (clear of
+ * both texts), and under it the figure stands in the
+ * lightbox's warm pool on the wet footway, on the right third (x ~0.68, about a quarter of the
+ * frame's height, head under the slogan's line, feet above the tagline), a dark silhouette
+ * against the pool, its chest screen snowing, the lamp behind it putting a rim on its shoulder.
+ * The wet street carries the light toward the camera: the lightbox's and the lamp's reflections
+ * are streaks on the footway and the road (scenes.json `glows`: sign_pool, lamp_pool, sign_wet,
+ * lamp_wet; the sign's dip dims its pool and reflections with it). The view is always
+ * letterboxed to 4:3, so 16:9 windows frame it the same; smoke titleKeyArt projects the figure
+ * and the sign into the view.
  *
  * Frame: mainStreet.ts (three.js, metres, +Y up, -Z north). Lights (scenes.json title_main
- * `lights`): the dawn sky (hemisphere) over the scenes.json ambient, the lamp over the figure
+ * `lights`): the dawn sky (hemisphere) over the scenes.json ambient, the lamp behind the figure
  * (at the Light socket of row lamp_title), the lightbox (at okoye_repair's Sign socket): four.
  *
  * Unreal: a small title level (or a streaming sublevel of the Main Street level) with
@@ -78,6 +87,10 @@ export default class TitleStreet extends BaseScene {
   private readonly fig = this.mark('figure');
   private readonly figPos = new THREE.Vector3(this.fig.pos[0], 1.3, this.fig.pos[2]);
   private readonly signPos = new THREE.Vector3();
+  /** The figure model (its baked glow is its own: setFigureGlow(model, k)). */
+  private figure: THREE.Object3D | null = null;
+  /** The sign's pool and reflections: their materials and rest opacities (they dip with the tube). */
+  private signGlows: { mat: THREE.MeshLambertMaterial; base: number }[] = [];
 
   constructor(ctx: GameContext) {
     super('title_main', ctx);
@@ -110,9 +123,45 @@ export default class TitleStreet extends BaseScene {
     if (sign) this.signPos.copy(sign);
 
     // the figure: no idle, ever
-    this.addModel('model.figure', this.fig.pos, this.fig.yaw).name = 'figure_title';
+    this.figure = this.addModel('model.figure', this.fig.pos, this.fig.yaw);
+    this.figure.name = 'figure_title';
 
+    this.buildGlows();
     this.buildRain();
+  }
+
+  /**
+   * The light on the wet street (scenes.json title_main `glows`): the pools under the lightbox and
+   * the lamp, and their reflections smeared toward the camera. One additive decal mesh per glow.
+   */
+  private buildGlows(): void {
+    const list = this.def.glows ?? [];
+    this.signGlows = [];
+    for (let i = 0; i < list.length; i++) {
+      const g = list[i];
+      const quads = glowQuads(g);
+      if (!quads.length) continue;
+      const mat = this.own(createGlowMaterial(g.color, g.opacity, false, g.falloff ?? 'radial'));
+      mat.vertexColors = true;
+      const geos: THREE.BufferGeometry[] = [];
+      for (const q of quads) {
+        const pg = new THREE.PlaneGeometry(q.w, q.h);
+        pg.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(q.rx ?? 0, q.ry ?? 0, 0, 'YXZ')));
+        pg.translate(q.pos[0], q.pos[1], q.pos[2]);
+        pg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pg.getAttribute('position').count * 3).fill(q.c ?? 1), 3));
+        geos.push(pg);
+      }
+      const geo = geos.length === 1 ? geos[0] : mergeGeometries(geos, false)!;
+      if (geo !== geos[0]) for (const pg of geos) pg.dispose();
+      const mesh = new THREE.Mesh(geo, mat);
+      this.ownGeometry(mesh, geo);
+      mesh.name = `glow:${g.id}`;
+      mesh.renderOrder = 1;
+      mesh.matrixAutoUpdate = false;
+      mesh.updateMatrix();
+      this.scene.add(mesh);
+      if (g.id.startsWith('sign')) this.signGlows.push({ mat, base: g.opacity });
+    }
   }
 
   /** Thin vertical streaks, slightly slanted with the wind, in a box the camera looks through. */
@@ -176,7 +225,7 @@ export default class TitleStreet extends BaseScene {
     this.t = 0;
     this.dipAt = 2.5;
     this.dipLeft = 0;
-    setFigureGlow(0.3);
+    if (this.figure) setFigureGlow(this.figure, 0.45);
     // the beds (stopped as the scene exits: BaseScene.loop)
     this.loop('amb.rain.distant', { volume: 0.17, noCaption: true, fadeIn: 2.5, offset: 1.3 }, 0.6);
     this.loop('amb.street.wind', { volume: 0.07, noCaption: true, fadeIn: 3, offset: 4.1 }, 0.6);
@@ -225,10 +274,11 @@ export default class TitleStreet extends BaseScene {
     }
     this.signMat.emissiveIntensity = SIGN_GLOW * k;
     if (this.signLight) this.signLight.intensity = this.signPower * k;
+    for (let i = 0; i < this.signGlows.length; i++) this.signGlows[i].mat.opacity = this.signGlows[i].base * k;
   }
 
   exit(_ctx: GameContext): void {
-    setFigureGlow(0);
+    if (this.figure) setFigureGlow(this.figure, 0);
   }
 
   dispose(): void {

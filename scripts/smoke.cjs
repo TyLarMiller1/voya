@@ -130,9 +130,9 @@ async function newPage(browser, label) {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.label = label;
   page.errors = errors;
-  // The photosensitivity notice shows once per tab session: only the 'menus' page tests it,
+  // The photosensitivity notice shows once per tab session: only the 'menus' and 'menus-r6' pages test it,
   // every other page starts as a tab that has already seen it.
-  if (label !== 'menus') await page.addInitScript(() => sessionStorage.setItem('distortedLight.notice.v1', '1'));
+  if (label !== 'menus' && label !== 'menus-r6') await page.addInitScript(() => sessionStorage.setItem('distortedLight.notice.v1', '1'));
   return page;
 }
 
@@ -2892,8 +2892,21 @@ async function okoyeBench(browser) {
   await until(page, () => window.__game.objectives.current === '1_2_repair');
   await aim(page, [-1.45, 0, -2.15], [-1.45, 1.02, -2.98]);
   await until(page, () => window.__game.interaction.target?.id === '1_2_bench');
+  await page.evaluate(() => {
+    window.__ends = [];
+    window.__endsAtLive = null;
+    window.__game.events.on('dialogue:lineEnd', (e) => window.__ends.push(e.id));
+    const watch = () => {
+      if (window.__game.scenes.current?.tuning?.active) window.__endsAtLive = window.__ends.slice();
+      else requestAnimationFrame(watch);
+    };
+    requestAnimationFrame(watch);
+  });
   await page.keyboard.press('KeyE');
   const live = await until(page, () => window.__game.scenes.current?.tuning?.active === true, null, WAIT * 2);
+  // FEEL r6 #6: the dial goes live one line later (after Leah's 050), not over Okoye's setup
+  const endsAtLive = await page.evaluate(() => window.__endsAtLive ?? []);
+  check('1.2 bench: the dial goes live after line 1_2_050_leah has ended', endsAtLive.includes('1_2_050_leah') && endsAtLive.includes('1_2_040_leah'), JSON.stringify(endsAtLive));
   const during = await page.evaluate(() => ({ seq: window.__game.dialogue.currentOn('main'), hint: window.__game.hud.prompt }));
   // tune onto the target with the mouse during the talk: the hold stops at its cap
   for (let i = 0; i < 400; i++) {
@@ -2905,7 +2918,12 @@ async function okoyeBench(browser) {
   const capped = await until(page, () => { const t = window.__game.scenes.current.tuning.state; return t.held >= t.holdCap - 1e-6 && !t.done && window.__game.dialogue.currentOn('main') === '1_2_work'; }, null, WAIT);
   const cut = await until(page, () => { const g = window.__game; const sc = g.scenes.current; return g.dialogue.currentLine === '1_2_080_okoye' && sc.tuning.state.frozen && Math.abs(g.activeCamera.fov - 34) < 6; }, null, WAIT * 2);
   const radioOff = await page.evaluate(() => window.__game.scenes.current.radioH === null);
+  // ART r6 #1: the radio click cuts to a 3/4 on him at the window (okoyeWindow), then he turns
+  // and the cut on his action lands on the close-up at the bench
+  const windowShot = await page.evaluate(() => window.__game.scenes.current.shotId);
+  check("1.2 bench: the radio click cuts to Okoye at 3/4 by the window (okoyeWindow), not a profile", /^okoyeWindow/.test(windowShot ?? ''), JSON.stringify({ windowShot }));
   // ART r2 #4: Okoye's close-up has its motivated key (the bench lamp's throw, lent by ShotMover)
+  await until(page, () => /^okoye(Push)?$/.test(window.__game.scenes.current.shotId ?? ''), null, WAIT);
   await frames(page, 30);
   const key = await page.evaluate(() => { const l = window.__game.scenes.current.streetLamp; return { pos: l.position.toArray().map((v) => +v.toFixed(2)), i: +l.intensity.toFixed(2) }; });
   check("1.2 bench: Okoye's close-up is keyed (the shot light near the bench lamp, lit)", key.i > 1 && Math.hypot(key.pos[0] + 1.47, key.pos[1] - 1.22, key.pos[2] + 1.45) < 0.05, JSON.stringify(key));
@@ -3577,10 +3595,22 @@ async function okoyeShop(browser) {
   });
   check("1.2: Peter's text is drawn on the in-hand phone's screen (its own CanvasTexture material, visible)", onPhone.attached && onPhone.visible, JSON.stringify(onPhone));
   await shot(page, 'shop-1_2-text.png');
+  // FEEL r6 #2: the text stays up for at least textMinRead (4.5 s), then PUT AWAY (the phone key)
+  // takes it down; a short beat, then the dusk (FEEL r2 #3: never long dead air after it)
+  const minRead = await page.evaluate(() => window.__game.scenes.current.tune.textMinRead);
+  const putAway = await until(page, () => window.__game.hud.prompt?.text === window.__game.data.ui.hud.phoneLower, null, WAIT);
+  const read = await page.evaluate(() => ({ t: window.__game.scenes.current.t, msg: window.__game.hud.message, state: window.__game.state }));
+  const tRead = +(read.t - tText).toFixed(2);
+  await page.keyboard.press('KeyF');
+  const lowered = await until(page, () => window.__game.hud.prompt === null && !window.__game.scenes.current.reading, null, WAIT);
+  const tPut = await page.evaluate(() => window.__game.scenes.current.t);
   const dusk = await until(page, () => window.__game.state === 'cutscene' && window.__game.cutscenes.playing === '1_2_dusk');
-  const textToDusk = +((await page.evaluate(() => window.__game.scenes.current.t)) - tText).toFixed(2);
-  // FEEL r2 #3: the next beat starts soon after the text is read (it was ~7 s of dead air)
-  check('1.2: from Peter\'s text to the dusk cutscene in under 4.5 s of game time', textToDusk < 4.5, JSON.stringify({ textToDusk }));
+  const putToDusk = +((await page.evaluate(() => window.__game.scenes.current.t)) - tPut).toFixed(2);
+  check(
+    "1.2: Peter's text is held >= 4.5 s (still up when PUT AWAY shows), F puts the phone away, and the dusk follows in a short beat (< 2.5 s)",
+    minRead >= 4.5 && putAway && tRead >= minRead - 0.05 && read.msg === "lunch tin's empty, morale low, send help." && read.state === 'playing' && lowered && putToDusk < 2.5,
+    JSON.stringify({ minRead, putAway, tRead, read, lowered, putToDusk }),
+  );
   const ended = await until(page, () => window.__game.state !== 'cutscene' && window.__game.flags.get('1_2_done') === true, null, WAIT * 2);
   check(
     "1.2 Okoye's Repair plays through: the greet slides the suit across, Take, Repair frames the bench (tuning:1_2), A/D solve the tuning with the suit's burst on the way, Peter's text on the panel, the dusk cutscene",
@@ -4927,10 +4957,12 @@ async function titleKeyArt(browser) {
     const f = sc.scene.getObjectByName('figure_title');
     return { signL: P(s.x - 1.8, s.y, s.z), signR: P(s.x + 1.8, s.y, s.z), figHead: f ? P(f.position.x, 1.8, f.position.z) : null, figFeet: f ? P(f.position.x, 0.15, f.position.z) : null };
   });
+  // ART r6 #9: closer and legible: the lightbox above the slogan's line (clear of its text), the
+  // figure under it, its head below the slogan and right of the menu, its feet above the tagline
   const inThird = (p) => !!p && p[0] > 0.6 && p[0] < 0.95;
   check(
-    'title key art: the whole lightbox and the figure sit inside the frame in the right third, under the slogan and above the tagline',
-    inThird(frame.signL) && inThird(frame.signR) && frame.signL[1] > 0.5 && frame.signR[1] > 0.5 && inThird(frame.figHead) && frame.figFeet && frame.figFeet[1] < 0.9,
+    'title key art: the whole lightbox and the figure sit inside the frame in the right third, the sign above the slogan, the figure between it and the tagline',
+    inThird(frame.signL) && inThird(frame.signR) && frame.signL[1] < 0.43 && frame.signR[1] < 0.43 && inThird(frame.figHead) && frame.figHead[0] > 0.66 && frame.figHead[1] > 0.5 && frame.figFeet && frame.figFeet[1] < 0.9,
     JSON.stringify(frame),
   );
   const pow2 = (n) => n > 0 && (n & (n - 1)) === 0;
@@ -4968,6 +5000,50 @@ async function titleKeyArt(browser) {
   const dips = await glow(false);
   await page.evaluate(() => window.__game.settings.set('reduceFlashing', false));
   check('the lightbox dips now and then on the title, and holds steady with REDUCE FLASHING', steady.min === steady.max && dips.min < dips.max, JSON.stringify({ steady, dips }));
+  // ART r6 #9: lit: the figure stands in the lightbox's pool, the sign and the lamp streak the wet ground
+  const lit = await page.evaluate(() => {
+    const sc = window.__game.scenes.current;
+    const glows = sc.def.glows ?? [];
+    const pool = glows.find((g) => g.id === 'sign_pool');
+    const f = sc.scene.getObjectByName('figure_title');
+    const q = pool?.quads?.[0];
+    const inPool = !!q && !!f && Math.abs(f.position.x - q.pos[0]) < q.size[0] / 2 && Math.abs(f.position.z - q.pos[2]) < q.size[1] / 2;
+    return { ids: glows.map((g) => g.id), inPool };
+  });
+  check(
+    "title key art: the figure stands in the lightbox's pool, the sign and the lamp reflected on the wet ground",
+    lit.inPool && ['sign_pool', 'lamp_pool', 'sign_wet', 'lamp_wet'].every((id) => lit.ids.includes(id)),
+    JSON.stringify(lit),
+  );
+  // PRESS START pulses between two visible levels (never gone), steady at full with REDUCE FLASHING
+  const pulse = (reduce) =>
+    page.evaluate(
+      (reduce) =>
+        new Promise((r) => {
+          window.__game.settings.set('reduceFlashing', reduce);
+          const el = document.querySelector('#menu .start button.press .pt');
+          let k = 0;
+          let min = Infinity;
+          let max = -Infinity;
+          const f = () => {
+            const o = el ? parseFloat(getComputedStyle(el).opacity) : NaN;
+            min = Math.min(min, o);
+            max = Math.max(max, o);
+            if (++k >= 130) r({ min, max, el: !!el });
+            else requestAnimationFrame(f);
+          };
+          requestAnimationFrame(f);
+        }),
+      reduce,
+    );
+  const pulseOn = await pulse(false);
+  const pulseSteady = await pulse(true);
+  await page.evaluate(() => window.__game.settings.set('reduceFlashing', false));
+  check(
+    'PRESS START pulses between two visible levels (never hidden), steady at full with REDUCE FLASHING',
+    pulseOn.el && pulseOn.min >= 0.4 && pulseOn.max - pulseOn.min >= 0.2 && pulseSteady.min === 1 && pulseSteady.max === 1,
+    JSON.stringify({ pulseOn, pulseSteady }),
+  );
   await shot(page, 'title-key-art.png', { still: true });
   check('no console errors (title key art)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
@@ -5276,6 +5352,65 @@ async function menusRound5(browser) {
 }
 
 /**
+ * Phase 3 fix round 6, menus (SHOP): the title notice's beats and the tape timecode run on the
+ * menus' clock (menus.frame() dt), so with the loop stopped (a stalled or hidden page) nothing
+ * moves and the notice never arms behind the player's back (ENG r6 #5); the pause card opened in a
+ * cutscene shows no objective line (the cutscene may be about to change it: FEEL r6).
+ */
+async function menusRound6(browser) {
+  const page = await newPage(browser, 'menus-r6');
+  await page.goto(`${BASE}?debug=1`);
+  await until(page, () => window.__game?.menus.noticeUp === true, null, WAIT);
+  // no frames: requestAnimationFrame holds its callbacks (a stalled page; the loop's one chain waits in it)
+  await page.evaluate(() => {
+    window.__raf = window.requestAnimationFrame;
+    window.__held = [];
+    window.requestAnimationFrame = (cb) => { window.__held.push(cb); return 0; };
+  });
+  await page.waitForTimeout(300); // the frame already scheduled runs, then nothing
+  const snap = () => page.evaluate(() => ({ t: window.__game.menus.time, ready: window.__game.menus.noticeReady, tc: document.querySelector('#menu .osd-tr')?.textContent ?? '', held: window.__held.length }));
+  const before = await snap();
+  // a window in which nothing may happen: 6 s of wall clock with no frames (the notice arms after ~4 s of frames)
+  await page.waitForTimeout(6000);
+  const stopped = await snap();
+  await page.evaluate(() => {
+    window.requestAnimationFrame = window.__raf;
+    for (const cb of window.__held.splice(0)) window.__raf(cb);
+  });
+  const armed = await until(page, () => window.__game.menus.noticeReady === true, null, WAIT);
+  const after = await page.evaluate(() => window.__game.menus.time);
+  check(
+    "title notice and timecode run on the menus' clock: frozen while no frames are drawn, armed once frames run again",
+    !before.ready && !stopped.ready && stopped.t === before.t && stopped.tc === before.tc && armed && after > stopped.t,
+    JSON.stringify({ before, stopped, armed, after }),
+  );
+  check('no console errors (menus r6, notice)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  const p2 = await newPage(browser, 'pause-cutscene');
+  await stubPointerLock(p2);
+  await p2.goto(`${BASE}?debug=1&autostart=1&scene=test_room`);
+  await inPlay(p2);
+  await until(p2, () => !!window.__game.objectives.current);
+  await p2.keyboard.press('Escape');
+  await until(p2, () => window.__game.menus.screen === 'pause');
+  const inPlayObj = await p2.evaluate(() => !!document.querySelector('#menu .screen.pause .obj'));
+  await p2.keyboard.press('Escape');
+  await until(p2, () => window.__game.state === 'playing');
+  await p2.evaluate(() => { void window.__game.cutscenes.play('test_corridor'); });
+  await until(p2, () => window.__game.state === 'cutscene');
+  await frames(p2, 10);
+  await p2.keyboard.press('Escape');
+  await until(p2, () => window.__game.menus.screen === 'pause');
+  const inCutObj = await p2.evaluate(() => ({ obj: !!document.querySelector('#menu .screen.pause .obj'), current: window.__game.objectives.current }));
+  await p2.keyboard.press('Escape');
+  const resumed = await until(p2, () => window.__game.state === 'cutscene', null, WAIT);
+  check('pause card: the objective line shows in play, never while a cutscene holds the player (a stale objective)', inPlayObj && !inCutObj.obj && resumed, JSON.stringify({ inPlayObj, inCutObj, resumed }));
+  check('no console errors (menus r6, pause)', p2.errors.length === 0, p2.errors.join('\n'));
+  await p2.close();
+}
+
+/**
  * Phase 3 fix round 5, characters: every suit keeps its two screens (Okoye's back included,
  * near flush so the static reads glancing past him); the kids' chest sets are tipped up toward a
  * grown-up's eye (the glass's normal rises) and run a dim but visible static (screenGain >= 0.55);
@@ -5505,7 +5640,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, walkToWorkR5, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
+    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, walkToWorkR5, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, menusRound6, fpPropsR5 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -5561,6 +5696,7 @@ async function feelUiRound3(browser) {
       await okoyeBench(browser);
       await okoyeShopRound5(browser);
       await menusRound5(browser);
+      await menusRound6(browser);
       await sceneFeelR3(browser);
       await fpArms(browser);
       await fpPropsR5(browser);

@@ -982,13 +982,13 @@
     "Variant": "",
     "Type": "point",
     "Color": "#ffb06a",
-    "Intensity": 2.4,
+    "Intensity": 3.4,
     "Location": {
       "X": 5290,
       "Y": 3100,
       "Z": 329.5
     },
-    "AttenuationRadiusCm": 700,
+    "AttenuationRadiusCm": 750,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {
@@ -1006,12 +1006,12 @@
     "GroundColor": "",
     "Socket": "okoye_repair:Sign",
     "Offset": {
-      "X": -120,
+      "X": -140,
       "Y": 0,
       "Z": -60
     },
     "Flicker": "dip",
-    "Note": "Okoye's lightbox over the figure (dips now and then)"
+    "Note": "Okoye's lightbox over the figure (dips now and then): the warm pool it stands in"
   },
   {
     "Name": "title_main__lamp",
@@ -1021,13 +1021,13 @@
     "Variant": "",
     "Type": "point",
     "Color": "#ffa24a",
-    "Intensity": 3.2,
+    "Intensity": 5.5,
     "Location": {
       "X": 4895,
       "Y": 2760,
       "Z": 700
     },
-    "AttenuationRadiusCm": 1100,
+    "AttenuationRadiusCm": 1200,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {
@@ -1050,7 +1050,7 @@
       "Z": -40
     },
     "Flicker": "",
-    "Note": "the street lamp over the figure: the only lamp that throws a pool"
+    "Note": "the street lamp behind the figure: its sodium pool on the road, a rim on the figure's shoulder"
   },
   {
     "Name": "apartment__window__morning",

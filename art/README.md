@@ -22,7 +22,8 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | `SK_Citizen_A` (`model.citizen.a`) | `build_citizens.py -- variant=a` | `public/assets/models/SK_Citizen_A.glb` | `export/unreal/SK_Citizen_A.fbx` | `textures/T_Citizen_A_D.png` |
 | `SK_Citizen_B` (`model.citizen.b`) | `build_citizens.py -- variant=b` | `public/assets/models/SK_Citizen_B.glb` | `export/unreal/SK_Citizen_B.fbx` | `textures/T_Citizen_B_D.png` |
 | `SK_Citizen_C` (`model.citizen.c`) | `build_citizens.py -- variant=c` | `public/assets/models/SK_Citizen_C.glb` | `export/unreal/SK_Citizen_C.fbx` | `textures/T_Citizen_C_D.png` |
-| `SM_Shop*`, `SM_Oscilloscope`... (`model.prop.shop_*` etc., Okoye's Repair) | `props/build_okoye_shop.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_OkoyeShop_D.png` |
+| `SM_Shop*`, `SM_BenchLamp`... (`model.prop.shop_*` etc., Okoye's Repair) | `props/build_okoye_shop.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_OkoyeShop_D.png` |
+| `SM_Oscilloscope`, `SM_ScopeKnob` (`model.prop.oscilloscope`, `model.prop.scope_knob`; the 1.2 bench scope) | `props/build_scope.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_Oscilloscope_D.png` |
 
 ## Rebuilding
 
@@ -300,7 +301,14 @@ placements are `src/data/sets.json` set `okoye_shop`.
 
 ```
 <blender python> art/props/build_okoye_shop.py
+<blender python> art/props/build_scope.py        # SM_Oscilloscope + SM_ScopeKnob (T_Oscilloscope_D, 128 px)
 ```
+
+`props/build_scope.py` builds the bench scope the 1.2 minigame is framed on: a 128 x 96 px
+silkscreened front panel (KESTREL D43, INTEN / FOCUS / VOLTS / TIME with tick arcs, the FREQ
+dial's 1-7 over the knob's 288 degree travel, AC/DC/GND, IN, PWR, finger grime), knurled knobs
+on silver skirts with pointer lines, the tube's hood, `emit_screen` (UVs 0..1 for the live
+canvas; the graticule is drawn there by TuningScope), SOCKET_Light, SOCKET_Dial.
 
 Every prop script exports through `propkit.export_fbx`, which reads each written FBX back with
 `charkit.assert_fbx_unreal_prop` (the same units/axes contract as the characters, plus: collision

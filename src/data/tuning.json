@@ -10,13 +10,15 @@
       "window": 2.4,
       "hold": 1.4,
       "decay": 1.5,
-      "drift": { "amount": 0.32, "period": 10.0 },
+      "drift": { "amount": 0.4, "period": 8.0 },
       "dial": { "min": 1.0, "max": 7.0, "mouse": 0.0011, "wheel": 0.02, "keys": 0.22, "stick": 0.26, "triggers": 0.2, "detent": 0.025 },
       "bench": {
         "shots": {
           "bench": { "pos": [-1.5, 1.52, -1.78], "lookAt": [-1.52, 0.98, -3.0], "fov": 46 },
           "tune": { "pos": [-1.8, 1.26, -2.3], "lookAt": [-1.82, 0.95, -3.0], "fov": 40 },
           "tunePush": { "pos": [-1.82, 1.21, -2.44], "lookAt": [-1.83, 0.96, -3.0], "fov": 36 },
+          "okoyeWindow": { "pos": [-2.0, 1.5, -0.2], "lookAt": [-0.42, 1.42, -0.42], "fov": 30, "light": { "pos": [0.38, 1.95, -1.02], "color": "#ffb070", "intensity": 3, "distance": 2.4 } },
+          "okoyeWindowPush": { "pos": [-1.76, 1.5, -0.23], "lookAt": [-0.42, 1.43, -0.42], "fov": 28, "light": { "pos": [0.38, 1.95, -1.02], "color": "#ffb070", "intensity": 3, "distance": 2.4 } },
           "okoye": { "pos": [-2.03, 1.42, -1.42], "lookAt": [-0.42, 1.36, -0.42], "fov": 34, "light": { "pos": [-1.47, 1.22, -1.45], "color": "#ffc28a", "intensity": 4, "distance": 3.2 } },
           "okoyePush": { "pos": [-1.86, 1.43, -1.32], "lookAt": [-0.42, 1.4, -0.42], "fov": 29, "light": { "pos": [-1.47, 1.22, -1.45], "color": "#ffc28a", "intensity": 4, "distance": 3.2 } },
           "suit": { "pos": [-1.12, 1.2, -2.28], "lookAt": [-1.3, 1.03, -2.92], "fov": 44 },
@@ -24,15 +26,19 @@
         },
         "cues": [
           { "on": "start", "shot": "bench", "move": 1.5 },
-          { "on": "lineEnd", "line": "1_2_040_leah", "delay": 0.3, "shot": "tune", "move": 2.6, "dial": "start" },
+          { "on": "lineEnd", "line": "1_2_040_leah", "delay": 0.3, "shot": "tune", "move": 6.5, "ease": "inOut" },
+          { "on": "lineEnd", "line": "1_2_050_leah", "delay": 0.2, "dial": "start" },
           { "on": "line", "line": "1_2_060_okoye", "shot": "tunePush", "move": 7, "ease": "inOut" },
-          { "on": "lineEnd", "line": "1_2_070_leah", "delay": 0.45, "shot": "okoye", "dial": "hold", "emit": "1_2.radio_off" },
-          { "on": "lineEnd", "line": "1_2_070_leah", "delay": 0.45, "shot": "okoyePush", "move": 5, "ease": "out" },
+          { "on": "lineEnd", "line": "1_2_070_leah", "delay": 0.45, "shot": "okoyeWindow", "dial": "hold", "emit": "1_2.radio_off" },
+          { "on": "lineEnd", "line": "1_2_070_leah", "delay": 0.45, "shot": "okoyeWindowPush", "move": 4.5, "ease": "out" },
+          { "on": "line", "line": "1_2_080_okoye", "delay": 3.6, "emit": "1_2.okoye_turn" },
+          { "on": "line", "line": "1_2_080_okoye", "delay": 3.75, "shot": "okoye" },
+          { "on": "line", "line": "1_2_080_okoye", "delay": 3.75, "shot": "okoyePush", "move": 3, "ease": "out" },
           { "on": "lineEnd", "line": "1_2_080_okoye", "delay": 0.35, "shot": "tunePush", "dial": "free" },
           { "on": "burst", "shot": "suit" },
           { "on": "burstEnd", "shot": "tune", "dial": "free" },
           { "on": "lock", "shot": "bench", "move": 1.6 },
-          { "on": "text", "shot": "text", "move": 3.4, "ease": "out" }
+          { "on": "text", "shot": "text", "move": 5.5, "ease": "out" }
         ]
       }
     }
