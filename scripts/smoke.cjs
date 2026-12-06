@@ -57,7 +57,7 @@
  *   9. Scenes: 1.2 Okoye's Repair played through (the greet slides the suit
  *      across, Take, Repair at the bench: own camera and the tuning:1_2 lock,
  *      the tuning minigame solved with A/D, the bench suit's burst on the way,
- *      the lock, Peter's text on the phone panel, the dusk cutscene). First-person arms
+ *      the lock, Peter's text in the subtitle band as a message plate, the dusk cutscene). First-person arms
  *      (fpArms): P.1's set in young Leah's arms, 1.1's lock take, suit and leave cutscene, 1.2's take and phone.
  *      heldPropsWarm: no shader program compiles after the fade-in through P.1's handover, 1.1's suit
  *      and 1.2's screen grabs; the dialogue's murmur and ring are loaded at boot.
@@ -4383,7 +4383,7 @@ async function okoyeShop(browser) {
     await page.keyboard.up(key);
   }
   const locked = await until(page, () => window.__game.scenes.current?.tuning?.state.done === true, null, 2000);
-  const text = await until(page, () => window.__game.hud.message === "lunch tin's empty, morale low, send help." && !!document.querySelector('.ph.message .ph-msg:not([hidden])'));
+  const text = await until(page, () => window.__game.hud.message === "lunch tin's empty, morale low, send help." && !!document.querySelector('#subtitles .sub.msg'));
   const tText = await page.evaluate(() => window.__game.scenes.current.t);
   // ART r4 #5: the text is on the phone in her hand (PhoneScreen's material on the rig's phone_screen, shown)
   const onPhone = await page.evaluate(() => {
@@ -6650,8 +6650,8 @@ async function feelUiRound3(browser) {
   check('a chapter card sits on tape black (mean RGB 6-18 with grain, not digital 0); the skip hint waits under a fresh card', card && black.mean >= 6 && black.mean <= 18 && black.sd >= 2 && Number(black.skip) < 0.5, JSON.stringify(black));
   await cardPage.close();
 
-  // the end screen: its music plays; the thanks line is the headline (FEEL r4 #4): the largest
-  // words on the card, above the logo, inside the frame; the tease small, right under the logo
+  // the end screen: its music plays; ART r7 #6: the logo is the biggest element, the thanks line
+  // one line above it and smaller (no wider than the logo), the tease small under the logo inside title-safe
   const endPage = await newPage(browser, 'feelui-end');
   await endPage.goto(`${BASE}?debug=1&autostart=1&scene=end`);
   const end = await until(endPage, () => window.__game?.menus.screen === 'end' && (window.__game.scenes.current?.scopedSounds?.length ?? 0) > 0);
@@ -6666,6 +6666,11 @@ async function feelUiRound3(browser) {
     return {
       tease: parseFloat(getComputedStyle(q('.tease')).fontSize),
       thanks: parseFloat(getComputedStyle(q('.thanks')).fontSize),
+      thanksLines: Math.round(th.height / parseFloat(getComputedStyle(q('.thanks')).lineHeight || th.height)),
+      thanksW: Math.round(th.width),
+      logoH: Math.round(lg.height),
+      logoW: Math.round(lg.width),
+      teaseSafe: te.left >= window.innerWidth * 0.05 && te.right <= window.innerWidth * 0.95,
       thanksAboveLogo: th.bottom <= lg.top + 1,
       teaseUnderLogo: te.top >= lg.bottom - 1 && te.top - lg.bottom < 60,
       inside: th.left >= 0 && th.right <= window.innerWidth,
@@ -6673,7 +6678,7 @@ async function feelUiRound3(browser) {
     };
   });
   await shot(endPage, 'end-headline.png', { still: true });
-  check('the end screen plays its music (music.endRock); "Thanks for playing the demo" is the headline (twice the tease, above the logo, under the OSD band) and the tease sits small under the logo', end && tease.thanks >= tease.tease * 2 && tease.thanksAboveLogo && tease.teaseUnderLogo && tease.inside && tease.clearOfOsd, JSON.stringify(tease));
+  check('the end screen plays its music (music.endRock); the logo is the biggest element (taller than 3 thanks lines, the thanks line no wider), "Thanks for playing the demo" on one line above it, under the OSD band; the tease small under the logo, title-safe', end && tease.thanksLines === 1 && tease.logoH >= tease.thanks * 3 && tease.thanksW <= tease.logoW && tease.tease <= tease.thanks && tease.teaseSafe && tease.thanksAboveLogo && tease.teaseUnderLogo && tease.inside && tease.clearOfOsd, JSON.stringify(tease));
   await endPage.close();
 
   // 640x480: ambience captions legible; the tuning hint docks top-right
@@ -6694,6 +6699,187 @@ async function feelUiRound3(browser) {
   });
   check('640x480: an ambience caption is drawn at 2 px per font pixel (20 px), the tuning hint docks in the top-right corner', hud.amb >= 20 && hud.top < 0.12 && hud.right < 0.1, JSON.stringify(hud));
   await small.close();
+}
+
+/**
+ * Phase 3 fix round 7, UI: the title notice's cursor stays hidden until PRESS ANY KEY is armed
+ * (ART r7 #10); the title's selected row is the same bone bar as every other card (FEEL r7);
+ * 1.2's framed bench (FEEL r7 #5): no objective line in the framed shots, the hint and PUT AWAY
+ * docked top-right, Peter's text a message plate in the subtitle band with no phone panel; the
+ * tuning solved with human-style A/D holds of 100-400 ms (ART r7); the end black is silent at
+ * the output after a bedded scene and the end music sits at its lowered level (FEEL r7 #6).
+ */
+async function uiRound7(browser) {
+  // notice: the cursor glyph is not drawn while the notice swallows input
+  const np = await browser.newPage({ viewport: { width: 1280, height: 960 } });
+  await np.goto(`${BASE}?debug=1`);
+  await until(np, () => window.__game?.menus.noticeUp === true, null, WAIT);
+  const cur = await np.evaluate(() => {
+    const c = document.querySelector('#menu .notice .nt-cur');
+    const cs = c && getComputedStyle(c);
+    return { found: !!c, vis: cs?.visibility, op: cs?.opacity, ready: window.__game.menus.noticeReady };
+  });
+  check('title notice: no cursor glyph before PRESS ANY KEY (hidden and transparent while not ready)', cur.found && !cur.ready && (cur.vis === 'hidden' || cur.op === '0'), JSON.stringify(cur));
+  await np.close();
+
+  // the title's selected row = the settings card's selected row (one selection style)
+  const tp = await newPage(browser, 'ui-r7-title');
+  await tp.goto(`${BASE}?debug=1`);
+  await onTitle(tp);
+  const sel = async () =>
+    tp.evaluate(() => {
+      const b = document.activeElement;
+      const cs = b && getComputedStyle(b);
+      return cs ? { bg: cs.backgroundColor, color: cs.color, tag: b.tagName } : null;
+    });
+  await frames(tp, 4);
+  const titleSel = await sel();
+  await tp.evaluate(() => document.querySelector('#menu [data-action="settings"]')?.click());
+  await until(tp, () => window.__game.menus.screen === 'settings');
+  await frames(tp, 4);
+  const setSel = await sel();
+  check(
+    'title and settings share one selection style (the same bar colour and text colour on the focused row)',
+    !!titleSel && !!setSel && titleSel.tag === 'BUTTON' && titleSel.bg === setSel.bg && titleSel.color === setSel.color && titleSel.bg !== 'rgba(0, 0, 0, 0)',
+    JSON.stringify({ titleSel, setSel }),
+  );
+  await tp.close();
+
+  // 1.2 bench, framed
+  const page = await newPage(browser, 'ui-r7-bench');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await inPlay(page);
+  await until(page, () => window.__game.objectives.current === '1_2_take');
+  await aim(page, [-0.6, 0, 1.25], [-0.8, 0.98, 0.45]);
+  await until(page, () => window.__game.interaction.target?.id === '1_2_screen');
+  await page.keyboard.press('KeyE');
+  await until(page, () => window.__game.objectives.current === '1_2_repair');
+  await aim(page, [-1.45, 0, -2.15], [-1.45, 1.02, -2.98]);
+  await until(page, () => window.__game.interaction.target?.id === '1_2_bench');
+  await page.keyboard.press('KeyE');
+  await until(page, () => window.__game.scenes.current?.tuning?.active === true, null, WAIT * 2);
+  const hud = () =>
+    page.evaluate(() => {
+      const g = window.__game;
+      const v = document.querySelector('#hud').getBoundingClientRect();
+      const o = document.querySelector('#objective .o');
+      const ocs = o && getComputedStyle(o);
+      const p = document.querySelector('#prompt .p');
+      const pr = p && !p.hidden ? p.getBoundingClientRect() : null;
+      return {
+        framed: g.hud.isFramed,
+        objectiveVisible: !!o && o.classList.contains('show') && ocs.visibility !== 'hidden' && ocs.opacity !== '0',
+        prompt: g.hud.prompt?.text ?? null,
+        corner: pr ? { top: +((pr.top - v.top) / v.height).toFixed(3), right: +((v.right - pr.right) / v.width).toFixed(3) } : null,
+        panel: g.hud.phone,
+        msg: g.hud.message,
+        plate: !!document.querySelector('#subtitles .sub.msg'),
+      };
+    });
+  const tune = await hud();
+  const tuneHint = await page.evaluate(() => window.__game.data.ui.hud.tuneHint);
+  check(
+    '1.2 bench framed: no objective line, the tuning hint (MATCH THE TRACE) docked top-right',
+    tune.framed && !tune.objectiveVisible && tune.prompt === tuneHint && !!tune.corner && tune.corner.top < 0.12 && tune.corner.right < 0.1,
+    JSON.stringify(tune),
+  );
+  await shot(page, 'ui-r7-bench-tune.png');
+  // human-style A/D: holds of 100-400 ms by how far off the trace looks (a player reads the scope, not a number)
+  const t0 = await page.evaluate(() => window.__game.scenes.current.t);
+  let presses = 0;
+  const wall = Date.now();
+  for (;;) {
+    const st = await page.evaluate(() => {
+      const t = window.__game.scenes.current?.tuning;
+      return t ? { d: t.state.solution() - t.state.value, done: t.state.done, frozen: t.state.frozen, inTol: t.state.inTolerance, playing: window.__game.state === 'playing' } : null;
+    });
+    if (!st || st.done || Date.now() - wall > WAIT * 4) break;
+    if (st.frozen || st.inTol || !st.playing) {
+      await frames(page, 4);
+      continue;
+    }
+    const a = Math.abs(st.d);
+    const hold = a > 1.5 ? 400 : a > 0.6 ? 250 : a > 0.25 ? 150 : 100;
+    const key = st.d > 0 ? 'KeyD' : 'KeyA';
+    await page.keyboard.down(key);
+    await page.waitForTimeout(hold);
+    await page.keyboard.up(key);
+    presses++;
+    await frames(page, 2);
+  }
+  const solved = await until(page, () => window.__game.scenes.current?.tuning?.state.done === true || window.__game.hud.message !== null, null, WAIT);
+  const tSolve = +((await page.evaluate(() => window.__game.scenes.current.t)) - t0).toFixed(1);
+  check('1.2 tuning: solved with human-style A/D holds (100-400 ms each)', solved, JSON.stringify({ presses, tSolve }));
+  await until(page, () => window.__game.hud.message !== null, null, WAIT);
+  await frames(page, 6);
+  const text = await hud();
+  await shot(page, 'ui-r7-bench-text.png');
+  check(
+    "1.2 bench: Peter's text is a message plate in the subtitle band, no phone panel, no objective line",
+    text.plate && text.panel === null && text.msg === "lunch tin's empty, morale low, send help." && !text.objectiveVisible,
+    JSON.stringify(text),
+  );
+  await until(page, () => window.__game.hud.prompt?.text === window.__game.data.ui.hud.phoneLower, null, WAIT);
+  const put = await hud();
+  check('1.2 bench: PUT AWAY docks top-right, away from the phone in her hand', !!put.corner && put.corner.top < 0.12 && put.corner.right < 0.1, JSON.stringify(put));
+  await page.keyboard.press('KeyF');
+  const gone = await until(page, () => !document.querySelector('#subtitles .sub.msg') && window.__game.hud.message === null, null, WAIT);
+  check('1.2 bench: putting the phone away takes the message plate down', gone);
+  check('no console errors (ui r7, bench)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // the end: a bedded scene -> end; the black is silent at the output, then the music at its level
+  const ep = await newPage(browser, 'ui-r7-end');
+  await ep.goto(`${BASE}?debug=1&autostart=1&scene=test_room`);
+  await inPlay(ep);
+  await until(ep, () => !!window.__game.audio.ctx && window.__game.audio.ctx.state === 'running', null, WAIT);
+  await frames(ep, 30);
+  await ep.evaluate(() => {
+    const a = window.__game.audio;
+    const an = a.ctx.createAnalyser();
+    an.fftSize = 2048;
+    a.outputNode.connect(an);
+    const buf = new Float32Array(an.fftSize);
+    window.__lv = [];
+    window.__endAt = null;
+    window.__game.events.on('scene:enter', (e) => {
+      if (e.id === 'end') window.__endAt = a.ctx.currentTime;
+    });
+    const tick = () => {
+      an.getFloatTimeDomainData(buf);
+      let s = 0;
+      for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+      window.__lv.push([a.ctx.currentTime, 10 * Math.log10(s / buf.length + 1e-20), window.__game.menus.screen]);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    window.__game.scenes.goTo('end');
+  });
+  await until(ep, () => window.__game.menus.screen === 'end', null, WAIT);
+  await ep.waitForTimeout(3000); // the music plays for a while (a window to measure, nothing to wait for)
+  const end = await ep.evaluate(() => {
+    const lv = window.__lv;
+    const t0 = window.__endAt;
+    const iEnd = lv.findIndex((r) => r[2] === 'end');
+    const tEnd = iEnd >= 0 ? lv[iEnd][0] : null;
+    let blackMax = -Infinity;
+    let n = 0;
+    for (let i = 0; i < lv.length; i++)
+      if (t0 !== null && tEnd !== null && lv[i][0] > t0 + 0.35 && lv[i][0] < tEnd - 0.05) {
+        blackMax = Math.max(blackMax, lv[i][1]);
+        n++;
+      }
+    let mus = -Infinity;
+    for (let i = 0; i < lv.length; i++) if (tEnd !== null && lv[i][0] > tEnd + 0.5) mus = Math.max(mus, lv[i][1]);
+    return { black: tEnd !== null && t0 !== null ? +(tEnd - t0).toFixed(2) : null, blackMaxDb: +blackMax.toFixed(1), n, musicMaxDb: +mus.toFixed(1), vol: window.__game.data.scenes.scenes.end.tuning?.musicVolume?.value };
+  });
+  check(
+    'end: >= 1 s of black, silent at the output after the hush (RMS < -90 dBFS), then the music, lowered (volume <= 0.32, block RMS under -14 dBFS)',
+    end.black >= 1 && end.n > 3 && end.blackMaxDb < -90 && end.musicMaxDb > -60 && end.musicMaxDb < -14 && end.vol <= 0.32,
+    JSON.stringify(end),
+  );
+  check('no console errors (ui r7, end)', ep.errors.length === 0, ep.errors.join('\n'));
+  await ep.close();
 }
 
 (async () => {
@@ -6721,7 +6907,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, stayBrightR7, walkToWorkR7 };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, stayBrightR7, walkToWorkR7, uiRound7 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -6786,6 +6972,7 @@ async function feelUiRound3(browser) {
       await okoyeShopRound5(browser);
       await menusRound5(browser);
       await menusRound6(browser);
+      await uiRound7(browser);
       await sceneFeelR3(browser);
       await fpArms(browser);
       await fpPropsR5(browser);

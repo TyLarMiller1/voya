@@ -14,8 +14,11 @@ import type { TuningPuzzleDef } from '../../data/schema';
  *    `decay` x real time (never below 0). At `hold` seconds the layer LOCKS: the next
  *    layer starts (its dial at its own `start`), and after the last the puzzle is done;
  *  - input (dial units): mouse px x `dial.mouse` + wheel notches x `dial.wheel` +
- *    (keys right - left) x `dial.keys` x dt + right stick x `dial.stick` x dt +
- *    (right trigger - left trigger) x `dial.triggers` x dt, clamped to 0..1;
+ *    the keys (keyDelta: a press turns one click, `dial.tap`; held, from `dial.keysFine`
+ *    a second easing up to `dial.keys` a second over `dial.keysRamp` s) + right stick x
+ *    `dial.stick` x dt + (right trigger - left trigger) x `dial.triggers` x dt, all scaled
+ *    by `turnScale` (`dial.catch` while within tolerance: the knob drags over the match),
+ *    clamped to 0..1;
  *  - `detent`: one tactile tick of the knob every `dial.detent` of travel (`ticks`);
  *  - `holdCap`: a scene may cap the hold (seconds) so a layer cannot lock before a
  *    scripted beat has played (the hold rests at the cap: `listening` while matched there,
@@ -123,6 +126,35 @@ export class TuningState {
   static dialDelta(def: TuningPuzzleDef, mousePx: number, wheel: number, keys: number, stick: number, triggers: number, dt: number): number {
     const d = def.dial;
     return mousePx * d.mouse + wheel * d.wheel + (keys * d.keys + stick * d.stick + triggers * d.triggers) * dt;
+  }
+
+  /**
+   * Dial units the keys turn this frame (ART r7: a dial driven by 100-400 ms key presses must
+   * settle, never hunt). A press (`pressed`: the frame the key goes down, or the other key takes
+   * over) turns the knob one click at once (`dial.tap`); held, the turn starts slow
+   * (`dial.keysFine` a second) and eases up to the full `dial.keys` a second over `dial.keysRamp`
+   * seconds (`heldFor`: seconds this key has been down), so a tap is a fine correction and a
+   * hold still crosses the dial in about two seconds. `keys` is -1, 0 or 1. Without the
+   * optional keys it is the plain `keys x dial.keys x dt`.
+   */
+  static keyDelta(def: TuningPuzzleDef, keys: number, heldFor: number, pressed: boolean, dt: number): number {
+    if (!keys) return 0;
+    const d = def.dial;
+    const fine = Math.min(d.keys, d.keysFine ?? d.keys);
+    const ramp = d.keysRamp ?? 0;
+    const x = ramp > 0 ? Math.min(1, Math.max(0, heldFor / ramp)) : 1;
+    const rate = fine + (d.keys - fine) * x * x * (3 - 2 * x);
+    return keys * (rate * dt + (pressed ? (d.tap ?? 0) : 0));
+  }
+
+  /**
+   * The catch: while the live wave is within tolerance every turn is scaled by `dial.catch`
+   * (0..1, default 1), like a tuning knob that drags a little where the station is, so a sweep
+   * slows over the match instead of flying past it and a held trace stays put under a small
+   * nudge. Outside tolerance the dial turns at its full rate.
+   */
+  get turnScale(): number {
+    return this.inTolerance ? Math.min(1, Math.max(0, this.def.dial.catch ?? 1)) : 1;
   }
 
   /** Advance the hold; locks the layer (justLocked) when it has been held long enough. */

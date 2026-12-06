@@ -41,7 +41,9 @@ import { keyLabel, padLabel } from '../ui/keyLabel';
  *     (timer trigger); on "Mrs. Adeyemi's..." the cracked suit screen slides
  *     across the counter (flag 1_2_slid -> objective 1_2_take).
  *  2. Take it (1_2_screen), take it to the bench (1_2_bench, emits 1_2.repair): own
- *     camera, input locked as `tuning:1_2`, the bench cue "start" glides onto the
+ *     camera, input locked as `tuning:1_2`, the HUD framed (hud.setFramed: the objective
+ *     line off the framed shots; the dial hint "MATCH THE TRACE" docked in the top-right
+ *     corner carries it; FEEL r7 #5), the bench cue "start" glides onto the
  *     bench and the work talk (1_2_work) starts. The script has Leah "(working)"
  *     from her second line: the camera pushes slowly onto the scope while she opens the
  *     unit up ("You ever open one up..."), and the dial goes live as that line ends
@@ -76,9 +78,12 @@ import { keyLabel, padLabel } from '../ui/keyLabel';
  *  4. The phone buzzes: her phone comes up in her hand (ViewArms A_LeahArms_PhoneRead, the
  *     fingers round the case's edge, clear of the screen) and Peter's text is drawn on its
  *     screen (shop/phoneScreen.ts: a CanvasTexture on the rig's phone_screen, a 3x5 pixel
- *     LCD font); the phone panel (hud.showMessage) carries the same words as the legible layer.
+ *     LCD font); the legible copy is one plate in the subtitle band (hud.showMessage: sender
+ *     and words, no second phone on the HUD; FEEL r7 #5: at 320x240 the in-hand LCD's letters
+ *     are a few game pixels tall, a message arriving rather than reliable copy).
  *     It stays up at least `textMinRead` s (she almost smiles; FEEL r6 #2: it had 3 s), then
- *     until the player puts the phone away (Phone or Interact: the prompt says so) or
+ *     until the player puts the phone away (Phone or Interact: the prompt says so, docked in
+ *     the top-right corner, clear of the handset) or
  *     `textMaxRead` s; the hand held up meanwhile (the take's hold re-entered: PHONE_HOLD_*),
  *     lowered, a held beat on the bench (`textToDusk`), then the cut to dusk.
  *  5. Time skip: cutscene 1_2_dusk (ART r5 #4). A square-on wide of the window from
@@ -580,6 +585,15 @@ export default class OkoyeShop extends BaseScene {
     return out;
   }
 
+  /**
+   * What her hands take in this scene (SceneManager warms only these for the arms' overlay): the
+   * suit unit (holdOnGrab at the Take). The phone is the rig's own `phone_screen`, already in the
+   * overlay; its text material (PhoneScreen) is the rig's slot swapped, not a prop handed over.
+   */
+  heldProps(): readonly THREE.Object3D[] {
+    return this.suitBody ? [this.suitBody] : [this.scene];
+  }
+
   // =====================================================================
   // runtime
   // =====================================================================
@@ -785,6 +799,8 @@ export default class OkoyeShop extends BaseScene {
     this.move.useLight(this.streetLamp);
     ctx.activeCamera = this.cam;
     this.benchCam = true;
+    // the bench shots are framed close-ups: the objective line steps aside (the dial hint, docked in the corner, says what to do)
+    ctx.hud.setFramed(true);
     this.armCues('start');
     this.standOnBench();
     this.figure.visible = false; // the passer-by is gone when she next looks
@@ -857,7 +873,7 @@ export default class OkoyeShop extends BaseScene {
     // her phone comes up into the bench shot (ViewArms A_LeahArms_PhoneRead: up by buzzToText, held while she reads)
     ctx.player.arms.show('leah', { camera: this.cam });
     // the message is on the phone in her hand (PhoneScreen on the rig's phone_screen): the envelope as it
-    // comes up, the words once it is read; the HUD panel carries the same words as the legible layer
+    // comes up, the words once it is read; a message plate in the subtitle band carries the same words legibly
     const from = text ? ctx.data.dialogue.speakers[text.from]?.name ?? text.from.toUpperCase() : '';
     const screen = (this.phoneScreen ??= new PhoneScreen());
     screen.attach(ctx.player.arms.part('phone_screen'));
@@ -874,13 +890,14 @@ export default class OkoyeShop extends BaseScene {
     this.readT = 0;
     if (!(await new Promise<boolean>((res) => (this.readDone = res)))) return;
     if (!this.alive) return;
-    ctx.hud.hidePhone();
+    ctx.hud.hideMessage();
     if (!(await this.wait(this.tune.textToDusk))) return;
 
     // time skip to dusk: the held shot of the window, then on. The street lamp's light goes back to its pool.
     this.releaseShotLight();
     ctx.input.unlock('tuning:1_2');
     this.benchCam = false;
+    ctx.hud.setFramed(false);
     const played = await ctx.cutscenes.play('1_2_dusk');
     if (!this.alive || !played) return;
     void this.advance({ fadeOut: 0 });
@@ -919,7 +936,8 @@ export default class OkoyeShop extends BaseScene {
         this.lowerHint = true;
         this.lowerHintPad = pad;
         const key = pad ? padLabel(ctx.data.ui.controls, ctx.settings.padButton('phone')) : keyLabel(ctx.settings.binding('phone'));
-        ctx.hud.setPrompt(ctx.data.ui.hud.phoneLower, key);
+        // docked top-right, clear of the phone in her hand (FEEL r7 #5: centred, it covered the handset)
+        ctx.hud.setPrompt(ctx.data.ui.hud.phoneLower, key, { dock: 'corner' });
       }
     }
     if ((open && (ctx.input.wasPressed('phone') || ctx.input.wasPressed('interact'))) || this.readT >= this.tune.textMaxRead) {
@@ -1062,7 +1080,8 @@ export default class OkoyeShop extends BaseScene {
     this.benchCam = false;
     this.running = false;
     this.scareRunning = false;
-    if (ctx.hud.message) ctx.hud.hidePhone();
+    ctx.hud.hideMessage();
+    ctx.hud.setFramed(false);
     this.phoneScreen?.detach();
     if (this.lowerHint) ctx.hud.setPrompt(null);
     this.reading = false;

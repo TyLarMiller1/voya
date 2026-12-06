@@ -1502,5 +1502,45 @@
     "Value": 280,
     "Unit": "cm",
     "Note": "Milo gets up from his toys when Leah comes this close (staging.ts)"
+  },
+  {
+    "Name": "end__black",
+    "Scene": "end",
+    "Key": "black",
+    "Value": 1.15,
+    "Unit": "s",
+    "Note": "black before the end screen (the spec's hard cut): after the hush, a full second of true silence (every bus and the reverb return at 0, no room tone)"
+  },
+  {
+    "Name": "end__hush",
+    "Scene": "end",
+    "Key": "hush",
+    "Value": 0.12,
+    "Unit": "s",
+    "Note": "how fast the last scene's tails (reverb, breath, a ringing one-shot) are taken to silence as the black starts"
+  },
+  {
+    "Name": "end__musicVolume",
+    "Scene": "end",
+    "Key": "musicVolume",
+    "Value": 0.3,
+    "Unit": "ratio",
+    "Note": "music.endRock on the music bus: 5 dB under the cutscene bed row it used to sit at, so it does not arrive 15 dB over the back step"
+  },
+  {
+    "Name": "end__musicAttack",
+    "Scene": "end",
+    "Key": "musicAttack",
+    "Value": 0.12,
+    "Unit": "s",
+    "Note": "the end music's attack: it lands as a hit with the thanks line, not a swell"
+  },
+  {
+    "Name": "end__musicRelease",
+    "Scene": "end",
+    "Key": "musicRelease",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "the end music fades over this as the player picks PLAY AGAIN or MAIN MENU"
   }
 ]

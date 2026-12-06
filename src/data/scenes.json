@@ -2360,6 +2360,14 @@
     "end": {
       "title": "Thanks for Playing",
       "module": "endCard",
+      "roomTone": 0,
+      "tuning": {
+        "black": { "value": 1.15, "unit": "s", "note": "black before the end screen (the spec's hard cut): after the hush, a full second of true silence (every bus and the reverb return at 0, no room tone)" },
+        "hush": { "value": 0.12, "unit": "s", "note": "how fast the last scene's tails (reverb, breath, a ringing one-shot) are taken to silence as the black starts" },
+        "musicVolume": { "value": 0.3, "unit": "ratio", "note": "music.endRock on the music bus: 5 dB under the cutscene bed row it used to sit at, so it does not arrive 15 dB over the back step" },
+        "musicAttack": { "value": 0.12, "unit": "s", "note": "the end music's attack: it lands as a hit with the thanks line, not a swell" },
+        "musicRelease": { "value": 1.6, "unit": "s", "note": "the end music fades over this as the player picks PLAY AGAIN or MAIN MENU" }
+      },
       "spawns": { "default": { "pos": [0, 0, 0], "yaw": 0 } }
     },
     "title_main": {

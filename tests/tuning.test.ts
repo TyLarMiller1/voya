@@ -70,6 +70,49 @@ describe('tuning: match and tolerance', () => {
     expect(TuningState.dialDelta(def, 0, 0, 0, 0, 0.5, 1)).toBeCloseTo(0.1, 9);
   });
 
+  it('keyDelta: a press turns one click at once, a hold creeps then eases up to the full rate', () => {
+    const def = puzzle({ dial: { min: 1, max: 7, mouse: 0.001, wheel: 0.02, keys: 0.32, stick: 0.25, triggers: 0.2, detent: 0.025, tap: 0.025, keysFine: 0.05, keysRamp: 0.9 } });
+    expect(TuningState.keyDelta(def, 0, 0, true, 0.016)).toBe(0);
+    // the press frame: one click plus a frame of the slow creep
+    expect(TuningState.keyDelta(def, 1, 0, true, 0.016)).toBeCloseTo(0.025 + 0.05 * 0.016, 9);
+    expect(TuningState.keyDelta(def, -1, 0.2, false, 0.1)).toBeLessThan(0);
+    // full rate once held past the ramp
+    expect(TuningState.keyDelta(def, 1, 0.9, false, 0.5)).toBeCloseTo(0.16, 9);
+    // a 100 ms tap at 60 fps turns about one click (a fine correction inside the 1.2 tolerance band)
+    const run = (ms: number) => {
+      let v = 0;
+      let held = 0;
+      for (let t = 0, first = true; t < ms / 1000 - 1e-9; t += 1 / 60, first = false) {
+        held = first ? 0 : held + 1 / 60;
+        v += TuningState.keyDelta(def, 1, held, first, 1 / 60);
+      }
+      return v;
+    };
+    expect(run(100)).toBeGreaterThan(0.025);
+    expect(run(100)).toBeLessThan(0.035);
+    expect(run(400)).toBeLessThan(0.07);
+    // a long hold still crosses half the dial in about two seconds
+    expect(run(2000)).toBeGreaterThan(0.45);
+    // without the optional keys it is the plain rate
+    expect(TuningState.keyDelta(puzzle(), 1, 0, true, 0.5)).toBeCloseTo(0.1, 9);
+  });
+
+  it('turnScale: the knob drags over the match (catch) and turns freely elsewhere', () => {
+    const s = new TuningState(puzzle({ dial: { ...puzzle().dial, catch: 0.6 } }));
+    expect(s.turnScale).toBe(1);
+    s.value = s.solution();
+    expect(s.turnScale).toBe(0.6);
+    expect(new TuningState(puzzle()).turnScale).toBe(1);
+  });
+
+  it("1.2's dial: one key press lands inside the tolerance from just outside it and never jumps across the band", () => {
+    const def = readGameData().tuning!.puzzles['1_2_adeyemi'];
+    const band = (2 * def.tolerance) / (def.dial.max - def.dial.min);
+    expect(def.dial.tap ?? 0).toBeGreaterThan(0);
+    expect(def.dial.tap!).toBeLessThan(band / 2);
+    expect(def.dial.catch ?? 1).toBeLessThan(1);
+  });
+
   it('waveAt: amplitude x sin(2 pi f x + phase)', () => {
     expect(waveAt(0, 3, 0, 0.5)).toBeCloseTo(0, 9);
     expect(waveAt(1 / 12, 3, 0, 0.5)).toBeCloseTo(0.5, 9);

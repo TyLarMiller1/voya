@@ -471,14 +471,15 @@ through the junction's mouth: HLOD cells and precomputed visibility in Unreal.
 
 ## End card
 
-The `end` scene (`src/scenes/endCard.ts`) is the demo's last screen and is never saved. One second
-of black and silence with the body frozen (no steps, breath or landing), then `game.endScreen()`:
+The `end` scene (`src/scenes/endCard.ts`) is the demo's last screen and is never saved. About a second
+(1.15 s, scenes.json end `tuning.black`) of black and true silence (every Sound Class and the
+reverb return pulled to 0 over 0.12 s as it starts, room tone 0) with the body frozen (no steps, breath or landing), then `game.endScreen()`:
 `SaveSystem.complete()` clears the save (the title then offers NEW GAME, never CONTINUE back into
 the last scene), the pause controller goes to menu, and the end screen (`MenuSystem.showEnd`) fades
-up: "Thanks for playing the demo" (ui.json `hud.endThanks`) as the headline above the logo, the tease
-(`end.tease`) small under it, one button per links.json entry that has a url (opened in a new tab;
-empty = hidden), PLAY AGAIN and MAIN MENU. Its music (`music.endRock`, music bus, looping, I -22
-LUFS) starts with the headline on a short attack and fades over 1.6 s when the player picks. In
+up: the logo as the biggest element, "Thanks for playing the demo" (ui.json `hud.endThanks`) on one
+line above it and smaller, the tease (`end.tease`) small under it inside title-safe, one button per links.json entry that has a url (opened in a new tab;
+empty = hidden), PLAY AGAIN and MAIN MENU. Its music (`music.endRock`, music bus, looping, I -27
+LUFS, `tuning.musicVolume` 0.3) starts with the headline on a short attack and fades over 1.6 s when the player picks. In
 Unreal: a small level (or the last Sequence's end) with WBP_EndScreen, input mode UI only, the save
 slot deleted on BeginPlay, the music an Audio Component on `SC_Music` faded out on EndPlay.
 
