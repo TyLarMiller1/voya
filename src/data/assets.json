@@ -208,6 +208,18 @@
       "scale": 1,
       "placeholder": { "shape": "person", "height": 1.32, "color": "#6e6450" }
     },
+    "model.arms.leah": {
+      "type": "model",
+      "src": "models/SK_LeahArms.glb",
+      "scale": 1,
+      "placeholder": { "shape": "box", "size": [0.06, 0.06, 0.06], "color": "#4a4038" }
+    },
+    "model.arms.leah_young": {
+      "type": "model",
+      "src": "models/SK_LeahYoungArms.glb",
+      "scale": 1,
+      "placeholder": { "shape": "box", "size": [0.06, 0.06, 0.06], "color": "#6e6450" }
+    },
     "model.father": {
       "type": "model",
       "src": "models/father.glb",

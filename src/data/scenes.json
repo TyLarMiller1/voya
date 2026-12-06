@@ -653,6 +653,7 @@
           "pos": [2.55, 1.4, 2.25],
           "radius": 0.22,
           "prompt": "Take your suit",
+          "arms": "A_LeahArms_TakeSuit",
           "sound": "sfx.apt.suit.take",
           "if": { "not": { "flag": "1_1_suit_taken" } },
           "actions": [
@@ -666,6 +667,7 @@
           "pos": [1.3, 1.42, 2.35],
           "radius": 0.05,
           "prompt": "Check the deadbolt",
+          "arms": "A_LeahArms_TurnLock",
           "sound": "sfx.apt.lock.bolt",
           "if": { "not": { "flag": "1_1_locks_done" } },
           "actions": [{ "do": "emit", "event": "1_1.lock", "payload": { "lock": "upper" } }]
@@ -675,6 +677,7 @@
           "pos": [1.3, 1.02, 2.32],
           "radius": 0.05,
           "prompt": "Check the lock",
+          "arms": "A_LeahArms_TurnLock",
           "sound": "sfx.apt.lock.knob",
           "if": { "not": { "flag": "1_1_locks_done" } },
           "actions": [{ "do": "emit", "event": "1_1.lock", "payload": { "lock": "lower" } }]
@@ -684,6 +687,7 @@
           "pos": [1.26, 1.62, 2.35],
           "radius": 0.05,
           "prompt": "Check the chain",
+          "arms": "A_LeahArms_PullChain",
           "sound": "sfx.apt.lock.chain",
           "if": { "not": { "flag": "1_1_locks_done" } },
           "actions": [{ "do": "emit", "event": "1_1.lock", "payload": { "lock": "chain" } }]
@@ -1107,6 +1111,7 @@
           "pos": [-0.8, 0.98, 0.45],
           "radius": 0.25,
           "prompt": "Take",
+          "arms": "A_LeahArms_TakeScreen",
           "sound": "sfx.shop.set_down",
           "if": { "all": [{ "flag": "1_2_slid" }, { "not": { "flag": "1_2_taken" } }] },
           "actions": [{ "do": "flag", "key": "1_2_taken", "value": true }, { "do": "objective", "id": "1_2_repair" }]

@@ -10873,22 +10873,22 @@
     "HasTo": true,
     "To": {
       "Location": {
-        "X": -145,
-        "Y": 162,
-        "Z": 142
+        "X": -180,
+        "Y": 150,
+        "Z": 147
       },
       "Rotation": {
-        "Pitch": -6.6892,
-        "Yaw": -158.1986,
+        "Pitch": -11.4984,
+        "Yaw": -159.8637,
         "Roll": 0
       },
       "LookAt": {
         "X": -240,
-        "Y": 124,
-        "Z": 130
+        "Y": 128,
+        "Z": 134
       },
-      "FovH": 61.39,
-      "FovV": 48
+      "FovH": 77.3998,
+      "FovV": 62
     },
     "Location": {
       "X": 0,
@@ -10900,6 +10900,75 @@
     "FadeOut": -1,
     "FadeIn": -1,
     "Payload": ""
+  },
+  {
+    "Name": "1_1_leave_arms_upper",
+    "Cutscene": "1_1_leave",
+    "Time": 0.35,
+    "Do": "emit",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "arms.play",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "{\"take\":\"A_LeahArms_TurnLock\",\"Location\":{\"X\":-235,\"Y\":130,\"Z\":142},\"from\":0.07,\"fade\":0.25}"
   },
   {
     "Name": "1_1_leave_0090_emit",
@@ -11040,6 +11109,75 @@
     "Payload": ""
   },
   {
+    "Name": "1_1_leave_arms_lower",
+    "Cutscene": "1_1_leave",
+    "Time": 1.05,
+    "Do": "emit",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "arms.play",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "{\"take\":\"A_LeahArms_TurnLock\",\"Location\":{\"X\":-232,\"Y\":130,\"Z\":102},\"from\":0.17,\"fade\":0.3}"
+  },
+  {
     "Name": "1_1_leave_0150_emit",
     "Cutscene": "1_1_leave",
     "Time": 1.5,
@@ -11176,6 +11314,75 @@
     "FadeOut": -1,
     "FadeIn": -1,
     "Payload": ""
+  },
+  {
+    "Name": "1_1_leave_arms_chain",
+    "Cutscene": "1_1_leave",
+    "Time": 1.65,
+    "Do": "emit",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "arms.play",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "{\"take\":\"A_LeahArms_PullChain\",\"Location\":{\"X\":-235,\"Y\":126,\"Z\":162},\"from\":0.17,\"fade\":0.3}"
   },
   {
     "Name": "1_1_leave_0210_emit",
@@ -11370,8 +11577,8 @@
         "Y": 60,
         "Z": 147
       },
-      "FovH": 56.6228,
-      "FovV": 44
+      "FovH": 68.3818,
+      "FovV": 54
     },
     "Location": {
       "X": 0,
@@ -11383,6 +11590,75 @@
     "FadeOut": -1,
     "FadeIn": -1,
     "Payload": ""
+  },
+  {
+    "Name": "1_1_leave_arms_photo",
+    "Cutscene": "1_1_leave",
+    "Time": 3.28,
+    "Do": "emit",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "arms.play",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "{\"take\":\"A_LeahArms_TouchFrame\",\"Location\":{\"X\":-239,\"Y\":60,\"Z\":147},\"fade\":0.3}"
   },
   {
     "Name": "1_1_leave_0400_emit",
@@ -11523,6 +11799,75 @@
     "Payload": ""
   },
   {
+    "Name": "1_1_leave_arms_door",
+    "Cutscene": "1_1_leave",
+    "Time": 5.18,
+    "Do": "emit",
+    "Mode": "",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "arms.play",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "{\"take\":\"A_LeahArms_TurnLock\",\"Location\":{\"X\":-236,\"Y\":150,\"Z\":125},\"fade\":0.3}"
+  },
+  {
     "Name": "1_1_leave_to_door",
     "Cutscene": "1_1_leave",
     "Time": 5.2,
@@ -11563,22 +11908,22 @@
     "HasTo": true,
     "To": {
       "Location": {
-        "X": -160,
-        "Y": 162,
-        "Z": 160
+        "X": -175,
+        "Y": 160,
+        "Z": 158
       },
       "Rotation": {
-        "Pitch": -14.0362,
+        "Pitch": -15.141,
         "Yaw": 180,
         "Roll": 0
       },
       "LookAt": {
         "X": -260,
-        "Y": 162,
+        "Y": 160,
         "Z": 135
       },
-      "FovH": 66.0727,
-      "FovV": 52
+      "FovH": 72.9346,
+      "FovV": 58
     },
     "Location": {
       "X": 0,

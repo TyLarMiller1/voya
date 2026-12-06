@@ -40,6 +40,12 @@ export class PS1Renderer {
   /** Post uniforms, plus uExertion (see `exertion`), which this class adds to the post shader itself. */
   private uniforms = { ...createPostUniforms(), uExertion: { value: 0 } };
   private sceneInfo = { drawCalls: 0, triangles: 0 };
+  /**
+   * Drawn after the world into the same low-res target with the depth cleared (ViewArms:
+   * Leah's first-person arms and what they hold), so it never clips into the world and
+   * still goes through the PS1 pass. Counted in `info`. Null: none.
+   */
+  overlay: { scene: THREE.Scene; camera: THREE.Camera } | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.webgl = new THREE.WebGLRenderer({
@@ -251,6 +257,13 @@ export class PS1Renderer {
     info.reset();
     this.webgl.setRenderTarget(this.target);
     this.webgl.render(scene, camera);
+    const ov = this.overlay;
+    if (ov) {
+      this.webgl.autoClear = false;
+      this.webgl.clearDepth();
+      this.webgl.render(ov.scene, ov.camera);
+      this.webgl.autoClear = true;
+    }
     this.sceneInfo.drawCalls = info.render.calls;
     this.sceneInfo.triangles = info.render.triangles;
     this.webgl.setRenderTarget(this.ps1Target);

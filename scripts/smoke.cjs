@@ -57,7 +57,8 @@
  *   9. Scenes: 1.2 Okoye's Repair played through (the greet slides the suit
  *      across, Take, Repair at the bench: own camera and the tuning:1_2 lock,
  *      the tuning minigame solved with A/D, the bench suit's burst on the way,
- *      the lock, Peter's text on the phone panel, the dusk cutscene).
+ *      the lock, Peter's text on the phone panel, the dusk cutscene). First-person arms
+ *      (fpArms): P.1's set in young Leah's arms, 1.1's lock take, suit and leave cutscene, 1.2's take and phone.
  * Every check waits on a game-state condition with a generous timeout
  * (SMOKE_WAIT ms, default 45000), never on wall-clock time alone, so a loaded
  * machine only makes it slower. Prints a PASS/FAIL line per check and a
@@ -1546,6 +1547,136 @@ async function gpuMemory(browser) {
   const p1Steady = p1.slice(1).every((c) => c.textures === p1[1].textures && c.geometries === p1[1].geometries);
   check('GPU memory is stable across 4 P.1 checkpoint restarts (the held set under the camera is freed)', p1Steady, JSON.stringify(p1));
   check('no console errors (GPU memory run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+// ---------------------------------------------------------------- first-person arms
+/**
+ * Leah's first-person arms (ViewArms, Phase 3 fix r3): P.1's set held in young Leah's arms
+ * (SK_LeahYoungArms on the player camera, the set on SOCKET_Hold, drawn in the overlay pass,
+ * in budget, walking); 1.1: Interact on the deadbolt turns her view to it and plays
+ * A_LeahArms_TurnLock (input locked as `arms`, the lock's actions on the touch), the suit comes
+ * off its hook into her hand (SOCKET_Suit), the leave cutscene's point-of-view shots carry the
+ * hands to the locks; 1.2: the suit unit taken off the counter, the phone read on the bench camera.
+ * Screenshots arms-*.png.
+ */
+async function fpArms(browser) {
+  const page = await newPage(browser, 'fp-arms');
+  const armsState = () => page.evaluate(() => {
+    const g = window.__game;
+    const a = g.player.arms;
+    return { rig: a.rig, visible: a.visible, playing: a.playing, overlay: !!g.renderer.overlay, owners: g.input.lockOwners.slice(), calls: g.renderer.info.drawCalls, tris: g.renderer.info.triangles };
+  });
+  const under = (page, expr, socket) => page.evaluate(([expr, socket]) => {
+    // eslint-disable-next-line no-new-func
+    let o = new Function('g', `return ${expr}`)(window.__game);
+    while (o) {
+      if (o.name === socket) return true;
+      o = o.parent;
+    }
+    return false;
+  }, [expr, socket]);
+
+  // P.1: the checkpoint restart puts the set straight into her arms
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('p1_closet_now', true);
+    return g.scenes.goTo('p1', { spawn: 'closet_now' });
+  });
+  await until(page, () => { const g = window.__game; return g.scenes.current?.id === 'p1' && !g.scenes.isLoading && g.state === 'playing' && g.fade.level < 0.05; });
+  await frames(page, 10);
+  const p1 = await armsState();
+  const tvHeld = await under(page, 'g.scenes.current.tv', 'SOCKET_Hold');
+  check('arms: P.1 young Leah\'s arms hold the set (rig young, on screen, the set on SOCKET_Hold, overlay pass, in budget)',
+    p1.rig === 'young' && p1.visible && p1.overlay && tvHeld && p1.calls < 150 && p1.tris < 50000, JSON.stringify({ ...p1, tvHeld }));
+  await shot(page, 'arms-p1-hold.png');
+  await page.keyboard.down('KeyW');
+  await frames(page, 30);
+  await shot(page, 'arms-p1-walk.png');
+  await page.keyboard.up('KeyW');
+  check('no console errors (arms, P.1)', page.errors.length === 0, page.errors.join('\n'));
+
+  // 1.1: the deadbolt
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_1' && g.cutscenes.playing === '1_1_wake'; });
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  const hidden = await armsState();
+  check('arms: hidden by default in 1.1 (no take, nothing drawn over the room)', !hidden.visible && !hidden.overlay, JSON.stringify(hidden));
+  // off to one side and a step back: the take turns her to it and steps her in
+  await aim(page, [1.05, 0, 1.35], [1.3, 1.42, 2.35]);
+  await until(page, () => window.__game.interaction.target?.id === '1_1_lock_upper');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  const started = await until(page, () => window.__game.player.arms.playing === 'A_LeahArms_TurnLock');
+  const during = await armsState();
+  await until(page, () => window.__game.player.arms.t >= 0.66);
+  const reach = await page.evaluate(() => {
+    const g = window.__game;
+    const hand = g.player.arms.model?.getObjectByName('index_03_r') ?? null;
+    const p = hand ? hand.getWorldPosition(hand.position.clone()) : null;
+    return { d: p ? p.distanceTo({ x: 1.3, y: 1.42, z: 2.35 }) : -1, rounds: g.scenes.current.rounds, upper: g.scenes.current.checked?.upper };
+  });
+  await shot(page, 'arms-1_1-turnlock.png');
+  const done = await until(page, () => window.__game.player.arms.playing === '' && !window.__game.input.lockOwners.includes('arms'));
+  check('arms: 1.1 Interact on the deadbolt plays A_LeahArms_TurnLock on screen, input locked as "arms", the hand on the lock, then gives control back',
+    started && during.visible && during.owners.includes('arms') && reach.d >= 0 && reach.d < 0.12 && done, JSON.stringify({ during, reach, done }));
+
+  // the suit off its hook
+  await aim(page, [2.35, 0, 1.6], [2.55, 1.4, 2.25]);
+  await until(page, () => window.__game.interaction.target?.id === '1_1_suit');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  await until(page, () => window.__game.player.arms.playing === 'A_LeahArms_TakeSuit');
+  await until(page, () => window.__game.player.arms.t >= 1.2);
+  const suitHeld = await under(page, 'g.scenes.current.set.suit', 'SOCKET_Suit');
+  await shot(page, 'arms-1_1-takesuit.png');
+  const suitDone = await until(page, () => window.__game.player.arms.playing === '' && window.__game.scenes.current.set.suit.visible === false && window.__game.flags.get('1_1_suit_taken') === true);
+  check('arms: 1.1 the suit comes off its hook into her hand (SOCKET_Suit) and is gone after the take', suitHeld && suitDone, JSON.stringify({ suitHeld, suitDone }));
+
+  // the leave cutscene: the hands on the locks in its point-of-view shots
+  await page.evaluate(() => { void window.__game.cutscenes.play('1_1_leave'); });
+  await until(page, () => { const g = window.__game; return g.cutscenes.playing === '1_1_leave' && g.player.arms.playing === 'A_LeahArms_TurnLock' && g.player.arms.visible; });
+  await until(page, () => window.__game.cutscenes.time >= 0.9 || window.__game.player.arms.t >= 0.62);
+  const cut = await armsState();
+  await shot(page, 'arms-1_1-leave-locks.png');
+  await until(page, () => window.__game.player.arms.playing === 'A_LeahArms_TouchFrame' && window.__game.player.arms.t >= 0.72);
+  await shot(page, 'arms-1_1-leave-photo.png');
+  check('arms: 1.1 the leave cutscene\'s hands turn the locks on its camera (overlay on, budget)', cut.visible && cut.overlay && cut.calls < 150, JSON.stringify(cut));
+  check('no console errors (arms, 1.1)', page.errors.length === 0, page.errors.join('\n'));
+
+  // 1.2: the suit unit off the counter, then the phone on the bench camera
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await inPlay(page);
+  await until(page, () => window.__game.scenes.current?.id === '1_2' && window.__game.flags.get('1_2_slid') === true);
+  await aim(page, [-0.6, 0, 1.25], [-0.8, 0.98, 0.45]);
+  await until(page, () => window.__game.interaction.target?.id === '1_2_screen');
+  await page.keyboard.press('KeyE');
+  await until(page, () => window.__game.player.arms.playing === 'A_LeahArms_TakeScreen' && window.__game.player.arms.t >= 1.3);
+  const unitHeld = await under(page, 'g.scenes.current.suitBody', 'SOCKET_Screen');
+  await shot(page, 'arms-1_2-takescreen.png');
+  const taken = await until(page, () => window.__game.flags.get('1_2_taken') === true && window.__game.player.arms.playing === '');
+  check('arms: 1.2 the suit unit is lifted off the counter in her hands (SOCKET_Screen), the take flag set', unitHeld && taken, JSON.stringify({ unitHeld, taken }));
+  await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    s.cam.position.set(-1.48, 1.49, -1.68);
+    s.cam.fov = 45;
+    s.cam.updateProjectionMatrix();
+    s.cam.lookAt(-1.5, 1.08, -3.0);
+    g.activeCamera = s.cam;
+    g.player.arms.show('leah', { camera: s.cam });
+    void g.player.arms.play('A_LeahArms_PhoneRead', { then: 'hide' });
+  });
+  await until(page, () => window.__game.player.arms.t >= 1.6);
+  const phone = await armsState();
+  await shot(page, 'arms-1_2-phoneread.png');
+  check('arms: 1.2 the phone comes up into the bench shot (A_LeahArms_PhoneRead on the scene camera)', phone.visible && phone.playing === 'A_LeahArms_PhoneRead', JSON.stringify(phone));
+  check('no console errors (arms, 1.2)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -3538,7 +3669,7 @@ async function characterKits(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene };
+    const CHECKS = { engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, fpArms };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -3578,6 +3709,7 @@ async function characterKits(browser) {
       await walkToWorkEdges(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
+      await fpArms(browser);
       await characterKits(browser);
       await cityWindows(browser);
       await setLayouts(browser);

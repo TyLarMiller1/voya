@@ -129,7 +129,8 @@ export class InteractionSystem implements System {
   update(_dt: number, ctx: GameContext): void {
     // a progression line (dialogue.json "progression") is held like a locked one: nothing can be used
     // while the scene's progress waits on it, so no examine or cutscene can cut it (ENG r2 #1)
-    if (ctx.state !== 'playing' || !ctx.player.controlsCamera || ctx.dialogue.inputLocked || ctx.dialogue.progressionPlaying) {
+    // a first-person arms take in progress (ViewArms: the hand on its way to a lock) holds the prompt too
+    if (ctx.state !== 'playing' || !ctx.player.controlsCamera || ctx.dialogue.inputLocked || ctx.dialogue.progressionPlaying || ctx.player.arms?.playing) {
       this.target = null;
       this.show(ctx, null);
       return;
@@ -143,15 +144,22 @@ export class InteractionSystem implements System {
       const def = this.target;
       USE.id = def.id;
       ctx.events.emit('interact:use', USE);
-      // the sound of using it: its own (a locked door's rattle, captioned from subtitles.json, at the
-      // object), else the soft touch of taking hold of something to examine (voice bus: never ducked)
-      const assets = ctx.assets as GameContext['assets'] | undefined; // absent in headless tests
-      if (def.sound) {
-        if (assets?.has(def.sound)) ctx.audio.play(def.sound, { position: _snd.set(def.pos[0], def.pos[1], def.pos[2]), refDistance: 2 });
-      } else if (def.examine && assets?.has(INTERACT_SOUND)) ctx.audio.play(INTERACT_SOUND, { bus: 'voice', noCaption: true });
-      if (def.examine) void ctx.dialogue.play(def.examine, { channel: 'main' });
-      ctx.triggers.run(def.actions);
+      // an `arms` take (scenes.json): her hand goes to it first; the sound and actions land on the touch
+      if (def.arms && ctx.player.arms?.use(def, () => this.apply(ctx, def))) return;
+      this.apply(ctx, def);
     }
+  }
+
+  /** Using `def`: its sound, its examine, its actions (at once, or when Leah's hand reaches it). */
+  private apply(ctx: GameContext, def: InteractableDef): void {
+    // the sound of using it: its own (a locked door's rattle, captioned from subtitles.json, at the
+    // object), else the soft touch of taking hold of something to examine (voice bus: never ducked)
+    const assets = ctx.assets as GameContext['assets'] | undefined; // absent in headless tests
+    if (def.sound) {
+      if (assets?.has(def.sound)) ctx.audio.play(def.sound, { position: _snd.set(def.pos[0], def.pos[1], def.pos[2]), refDistance: 2 });
+    } else if (def.examine && assets?.has(INTERACT_SOUND)) ctx.audio.play(INTERACT_SOUND, { bus: 'voice', noCaption: true });
+    if (def.examine) void ctx.dialogue.play(def.examine, { channel: 'main' });
+    ctx.triggers.run(def.actions);
   }
 
   /** The label of what to press: the bound key, or the pad button when the gamepad was used last. */
