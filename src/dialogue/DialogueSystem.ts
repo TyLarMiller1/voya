@@ -3,7 +3,7 @@ import type { System } from '../core/types';
 import type { Vector3 } from 'three';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { DialogueLine, DialogueSequence, PhoneRing } from '../data/schema';
-import { keyLabel, padLabel } from '../ui/keyLabel';
+import { keyLabel, padGlyphGeneration, padLabel } from '../ui/keyLabel';
 
 /**
  * Voice files found in public/assets/audio/voice/ at build (or dev-server
@@ -95,6 +95,8 @@ interface Run {
   ringCaption: (() => void) | null;
   /** Input device the ANSWER / REDIAL hint was labelled for (null: no hint up): a device change relabels it. */
   hintDevice: 'kbm' | 'gamepad' | null;
+  /** padGlyphGeneration() the hint was labelled at (PAD BUTTONS changed: relabel). */
+  hintGen: number;
   /** The open line's hiss under a connected call. */
   hiss: AudioHandle | null;
   /** This run disabled player input (sequence lockInput). */
@@ -544,6 +546,7 @@ export class DialogueSystem implements System {
       ringHeld: false,
       ringCaption: null,
       hintDevice: null,
+      hintGen: 0,
       hiss: null,
       locked: false,
       ducking: false,
@@ -648,6 +651,7 @@ export class DialogueSystem implements System {
   /** Show the ANSWER / REDIAL hint with the Phone key of the device in use (remembered, so a device change relabels it). */
   private showHint(run: Run, kind: 'answer' | 'callBack'): void {
     run.hintDevice = this.ctx.input?.lastDevice ?? 'kbm';
+    run.hintGen = padGlyphGeneration();
     if (kind === 'answer') this.ctx.hud.setPhoneHint?.(this.answerKey());
     else this.ctx.hud.setPhoneHint?.(this.answerKey(), 'callBack');
   }
@@ -662,7 +666,7 @@ export class DialogueSystem implements System {
   private relabelHint(run: Run, kind: 'answer' | 'callBack'): void {
     if (run.hintDevice === null) return;
     const dev = this.ctx.input?.lastDevice ?? 'kbm';
-    if (dev !== run.hintDevice) this.showHint(run, kind);
+    if (dev !== run.hintDevice || run.hintGen !== padGlyphGeneration()) this.showHint(run, kind);
   }
 
   /** SUBTITLES setting changed: drop the removers of plates Game took down, or re-show what still sounds. */

@@ -4,7 +4,7 @@ import type { GameScene } from '../core/BaseScene';
 import type { System } from '../core/types';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { CameraShot, CutsceneDef, CutsceneEvent, PostParam } from '../data/schema';
-import { keyLabel, padLabel } from '../ui/keyLabel';
+import { keyLabel, padGlyphGeneration, padLabel } from '../ui/keyLabel';
 import { AFTER_HANDOVER_EVENTS } from '../data/schema';
 
 /** Seconds Interact (or the pad's interact button) must be held to skip a skippable cutscene. */
@@ -262,6 +262,8 @@ export class CutsceneSystem implements System {
   private hintShown = false;
   private hintKey = '';
   private hintPad = false;
+  /** padGlyphGeneration() the skip hint's key was labelled at. */
+  private hintGen = 0;
   private hintStep = -1;
 
   init(ctx: GameContext): void {
@@ -894,11 +896,13 @@ export class CutsceneSystem implements System {
     const pad = ctx.input.lastDevice === 'gamepad';
     // 12 steps: the bar fills a whole HUD pixel at a time
     const step = Math.min(12, Math.floor(progress * 12));
-    if (this.hintShown && pad === this.hintPad && step === this.hintStep) return;
+    const gen = padGlyphGeneration();
+    if (this.hintShown && pad === this.hintPad && step === this.hintStep && gen === this.hintGen) return;
     // the key's name is looked up only when the hint appears or the device changes (no per-frame strings)
-    if (!this.hintShown || pad !== this.hintPad) this.hintKey = pad ? padLabel(ctx.data.ui.controls, ctx.settings.padButton('interact')) : keyLabel(ctx.settings.binding('interact'));
+    if (!this.hintShown || pad !== this.hintPad || gen !== this.hintGen) this.hintKey = pad ? padLabel(ctx.data.ui.controls, ctx.settings.padButton('interact')) : keyLabel(ctx.settings.binding('interact'));
     this.hintShown = true;
     this.hintPad = pad;
+    this.hintGen = gen;
     this.hintStep = step;
     hud.setSkipHint?.(this.hintKey, step / 12);
   }

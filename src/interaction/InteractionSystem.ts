@@ -99,7 +99,7 @@ export class InteractionSystem implements System {
 
   init(ctx: GameContext): void {
     ctx.events.on('settings:changed', ({ key }) => {
-      if (key === 'keyBindings' || key === 'padBindings' || key === 'padLayout') this.keyDirty = true;
+      if (key === 'keyBindings' || key === 'padBindings' || key === 'padLayout' || key === 'padGlyphs') this.keyDirty = true;
     });
   }
 
