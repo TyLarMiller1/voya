@@ -22,7 +22,13 @@
     "settings": "SETTINGS",
     "quit": "QUIT TO TITLE",
     "hint": "Enter select · Esc resume",
-    "padHint": "A select · B / START resume"
+    "padHint": "A select · B / START resume",
+    "confirmTitle": "QUIT TO TITLE?",
+    "confirmBody": "Progress since the last save is lost.",
+    "confirmReturn": "RETURN",
+    "confirmQuit": "QUIT",
+    "confirmHint": "Enter select · Esc back",
+    "confirmPadHint": "A select · B back"
   },
   "settings": {
     "osd": "MENU",

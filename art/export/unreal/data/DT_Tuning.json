@@ -14,6 +14,8 @@
     "DialStick": 0.26,
     "DialTriggers": 0.2,
     "DialDetent": 0.025,
+    "DriftAmount": 0.7,
+    "DriftPeriod": 7,
     "Layers": [
       {
         "Frequency": 3,

@@ -25,11 +25,13 @@ import { placeMainStreet } from './blocks/mainStreet';
  * bed row: BS.1770 at outputNode under the card, I -35.2 / M -34.8 / S -35.1 LUFS
  * (the same through a 180 Hz high-pass), peaks -25 dBFS.
  *
- * Composition (titleView, ART r3 #13): a low camera (1.3 m) on the south kerb, tilted up
- * so the dawn sky carries the logo; the road runs off into the fog left of centre; the
- * whole lightbox (OKOYE'S REPAI) and the figure in its pool sit in the right third, clear
- * of the right edge and of the slogan at 4:3 (the view is always letterboxed to 4:3, so
- * 16:9 windows frame it the same).
+ * Composition (titleView, ART r3 #13, r4 #10): a low camera (1.25 m) on the south kerb, a
+ * step east of the lamp, tilted up so the dark upper street and the dawn sky carry the
+ * logo; the road runs off into the fog left of centre; the whole lightbox (OKOYE'S REPAI,
+ * about x 0.74-0.89 of the frame) sits in the right third under the slogan's line, and
+ * the figure stands in its pool under it (x ~0.70, above the tagline), clear of the right
+ * edge, the slogan, the menu and the tagline at 4:3 (the view is always letterboxed to
+ * 4:3, so 16:9 windows frame it the same; smoke titleKeyArt projects both into the view).
  *
  * Frame: mainStreet.ts (three.js, metres, +Y up, -Z north). Lights (scenes.json title_main
  * `lights`): the dawn sky (hemisphere) over the scenes.json ambient, the lamp over the figure

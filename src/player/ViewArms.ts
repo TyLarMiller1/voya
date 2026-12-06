@@ -338,6 +338,19 @@ export class ViewArms {
     return this.sockets.get(name) ?? null;
   }
 
+  /**
+   * An optional part mesh of the loaded rig (`phone`, `phone_screen`), or null. A scene may give
+   * `phone_screen` a material of its own while a take shows it (1.2 draws Peter's text on it:
+   * okoyeShop / shop/phoneScreen.ts) and must put the original back when it is done.
+   */
+  part(name: string): THREE.Mesh | null {
+    for (let i = 0; i < this.parts.length; i++) {
+      const o = this.parts[i] as THREE.Mesh;
+      if (o.name === name && o.isMesh) return o;
+    }
+    return null;
+  }
+
   play(take: string, o: ArmsPlayOptions = {}): Promise<boolean> {
     if (!this.model || !this.actions.has(take)) {
       if (this.model) console.warn(`[arms] no take "${take}" on ${this.rigId}`);

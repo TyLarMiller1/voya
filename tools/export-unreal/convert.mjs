@@ -250,6 +250,8 @@ export function dialogueTables(dialogue) {
  * src/minigames/tuning/tuningLogic.ts). Frequencies are cycles across the screen,
  * dial rates are dial units (0..1 of the knob's travel) per pixel / notch / second.
  * Layers: an array of { Frequency, Phase (radians), Amplitude, Noise, Start }.
+ * DriftAmount / DriftPeriod: the target's wander while a scene holds the lock back
+ * (frequency units, seconds; 0 = none).
  */
 export function tuningTables(tuning) {
   const rows = Object.entries(tuning?.puzzles ?? {}).map(([id, p]) => ({
@@ -267,6 +269,8 @@ export function tuningTables(tuning) {
     DialStick: p.dial.stick,
     DialTriggers: p.dial.triggers,
     DialDetent: p.dial.detent,
+    DriftAmount: p.drift?.amount ?? 0,
+    DriftPeriod: p.drift?.period ?? 0,
     Layers: p.layers.map((l) => ({ Frequency: l.frequency, Phase: l.phase, Amplitude: l.amplitude, Noise: l.noise, Start: l.start })),
   }));
   // the bench direction (tuning.json `bench`): named camera keys, and the cues that cut / ease

@@ -237,8 +237,22 @@ export interface TuningPuzzleDef {
   /** How fast the hold drains outside tolerance (x real time). */
   decay: number;
   dial: TuningDialDef;
+  /**
+   * The signal wanders while a scene sets TuningState.drifting (1.2: while Okoye talks and the
+   * lock is held back): the target moves by up to about `amount` frequency units, main period
+   * `period` seconds. Optional (none = a steady target).
+   */
+  drift?: TuningDriftDef;
   /** How the scene frames the bench while the puzzle plays (optional: a scene may frame it itself). */
   bench?: TuningBenchDef;
+}
+
+/** The target's wander (tuningLogic.ts driftWave). */
+export interface TuningDriftDef {
+  /** Peak offset of the target, frequency units (> 0). */
+  amount: number;
+  /** Main period, seconds (> 0). */
+  period: number;
 }
 
 /** A bench camera key: eye, look-at point (world frame, metres) and vertical fov (degrees). */
@@ -858,7 +872,23 @@ export interface UiText {
     noticePrompt: string;
     noticePadPrompt: string;
   };
-  pause: { osd: string; title: string; objective: string; resume: string; settings: string; quit: string; hint: string; padHint: string };
+  pause: {
+    osd: string;
+    title: string;
+    objective: string;
+    resume: string;
+    settings: string;
+    quit: string;
+    hint: string;
+    padHint: string;
+    /** QUIT TO TITLE's confirm step (MenuSystem.showQuitConfirm): the question, the line under it, its two buttons and its hints. */
+    confirmTitle: string;
+    confirmBody: string;
+    confirmReturn: string;
+    confirmQuit: string;
+    confirmHint: string;
+    confirmPadHint: string;
+  };
   settings: {
     osd: string;
     title: string;

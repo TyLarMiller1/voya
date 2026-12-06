@@ -26,8 +26,9 @@ const LOCK = '#c8ffd4';
  *  - the green trace: the live wave at the dial's frequency, with vertical
  *    noise scaled by the layer's `noise` x (1 - match) and snow dots, so the
  *    picture clears as the wave matches;
- *  - a hold bar along the bottom (progress to lock) and a brief bloom-free
- *    flash of the trace when a layer locks;
+ *  - a hold bar along the bottom (progress to lock; hidden while a scene caps
+ *    the hold, TuningState.capped) and a brief bloom-free flash of the trace
+ *    when a layer locks; the ghost follows the drifting target (st.target);
  *  - `disturb(k)`: a burst of snow (an interruption: a surge through the set).
  * Game time only (update(dt)), redrawn at SCOPE_HZ; no allocations per frame
  * (constant fill styles, fillRect per column). Unreal: a canvas render target
@@ -130,11 +131,12 @@ export class TuningScope {
 
     const L = st.def.layers[Math.min(st.layer, st.def.layers.length - 1)];
     const m = st.match;
-    // the target: an amber ghost, steady
+    // the target: an amber ghost (it wanders while the puzzle drifts: st.target carries the offset)
+    const tf = st.target;
     g.fillStyle = GHOST;
-    let prev = mid - waveAt(0, L.frequency, L.phase, L.amplitude) * amp;
+    let prev = mid - waveAt(0, tf, L.phase, L.amplitude) * amp;
     for (let x = 1; x < W; x += 1) {
-      const y = mid - waveAt(x / (W - 1), L.frequency, L.phase, L.amplitude) * amp;
+      const y = mid - waveAt(x / (W - 1), tf, L.phase, L.amplitude) * amp;
       if ((x & 1) === 0) this.vline(x, prev, y);
       prev = y;
     }
@@ -152,11 +154,14 @@ export class TuningScope {
     const dots = Math.round((1 - m) * 90 + this.snow * 500);
     g.fillStyle = SNOW;
     for (let i = 0; i < dots; i++) g.fillRect((this.rand() * W) | 0, (this.rand() * (H - 10)) | 0, 1, 1);
-    // hold bar (progress to lock) and one pip per layer
-    g.fillStyle = GRID_MID;
-    g.fillRect(4, H - 6, W - 8 - st.layerCount * 6, 2);
-    g.fillStyle = LOCK;
-    g.fillRect(4, H - 6, Math.round((W - 8 - st.layerCount * 6) * st.progress), 2);
+    // hold bar (progress to lock) and one pip per layer; while a scene caps the hold (st.capped) the
+    // bar is not drawn at all, so nothing sits frozen part-full while the lock is held back
+    if (!st.capped) {
+      g.fillStyle = GRID_MID;
+      g.fillRect(4, H - 6, W - 8 - st.layerCount * 6, 2);
+      g.fillStyle = LOCK;
+      g.fillRect(4, H - 6, Math.round((W - 8 - st.layerCount * 6) * st.progress), 2);
+    }
     for (let i = 0; i < st.layerCount; i++) {
       g.fillStyle = i < st.layer || st.done ? LOCK : GRID_MID;
       g.fillRect(W - 4 - (st.layerCount - i) * 6 + 2, H - 7, 4, 4);
