@@ -351,10 +351,17 @@ export class ApartmentSet {
     });
   }
 
-  /** MUTE / POWER LOCKED and the crawl, laid on the CRT's glass (facing +X). */
+  /**
+   * POWER LOCKED / MUTE and the crawl, laid on the CRT's glass (facing +X). The two OSD boxes
+   * are bands across the picture's whole width (0.4 x 0.15 m of a 0.42 x 0.315 screen, atlas
+   * 128 x 48 each, 17-20 px type) drawn opaque over the card (FEEL r6 #1: the old additive
+   * 8 px strips were a 2-3 pixel smear at 320 x 240 from where she presses the button; now a
+   * capital is ~8 screen pixels tall from the prompt's 1.15 m). Unreal: OSD layers of
+   * MI_TVBroadcast (a lerp to the OSD box, its alpha a material parameter).
+   */
   private buildScreenOverlays(): void {
     const [sx, sy, sz] = APT.tvScreen;
-    const osd = (u0: number, v0: number, u1: number, v1: number, w: number, h: number, y: number, tex: THREE.Texture, opacity = 1): THREE.Mesh => {
+    const osd = (u0: number, v0: number, u1: number, v1: number, w: number, h: number, y: number, tex: THREE.Texture, opacity = 1, additive = true): THREE.Mesh => {
       const g = new THREE.PlaneGeometry(w, h);
       const uv = g.getAttribute('uv') as THREE.BufferAttribute;
       // PlaneGeometry corners: (0,1) (1,1) (0,0) (1,0) in u,v; the atlas is read top-down (flipY false)
@@ -365,7 +372,7 @@ export class ApartmentSet {
       this.ownGeos.push(g);
       const m = this.mat(createPS1Material({ color: '#000000', emissive: '#ffffff', transparent: true, opacity, noSnap: true }));
       m.emissiveMap = tex;
-      m.blending = THREE.AdditiveBlending;
+      m.blending = additive ? THREE.AdditiveBlending : THREE.NormalBlending;
       m.depthWrite = false;
       const mesh = new THREE.Mesh(g, m);
       // in front of the glass's bulge (12 mm at its centre), behind the bezel's face
@@ -380,8 +387,8 @@ export class ApartmentSet {
     osdTex.offset.set(0, 0);
     osdTex.needsUpdate = true;
     this.ownTex.push(osdTex);
-    this.osdMute = osd(0, 192, 96, 208, 0.27, 0.045, sy + 0.095, osdTex);
-    this.osdPower = osd(0, 208, 128, 224, 0.33, 0.041, sy + 0.01, osdTex);
+    this.osdPower = osd(0, 192, 128, 240, 0.4, 0.15, sy - 0.02, osdTex, 0.94, false);
+    this.osdMute = osd(128, 192, 256, 240, 0.4, 0.15, sy - 0.02, osdTex, 0.94, false);
     this.osdMute.visible = this.osdPower.visible = false;
     // the crawl: its own copy of the atlas, repeating in u so the line wraps round
     this.tickerTex = osdTex.clone();

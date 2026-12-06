@@ -26,6 +26,10 @@
     "1_1_check_again": { "text": "Check them again" },
     "1_1_leave": { "text": "Leave for work" },
     "1_1_tv_off": { "text": "Turn off the TV" },
+    "1_1_tv_stays_suit": { "text": "It won't go off. Take your suit off the charger" },
+    "1_1_tv_stays_locks": { "text": "It won't go off. Check the locks" },
+    "1_1_tv_stays_again": { "text": "It won't go off. Check them again" },
+    "1_1_tv_stays_leave": { "text": "It won't go off. Leave for work" },
     "1_2_take": { "text": "Take Mrs. Adeyemi's suit" },
     "1_2_repair": { "text": "Take it to the bench" },
     "1_2_tune": { "text": "Tune the screen: match the trace" }

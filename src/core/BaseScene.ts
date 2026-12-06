@@ -74,6 +74,8 @@ export interface GameScene {
    * that will be rendered. For view-dependent work (culling, billboards); no game logic.
    */
   beforeRender?(ctx: GameContext): void;
+  /** The scene's baked (fake) light at a point for a facing (BaseScene: its prelight). Optional. */
+  bakedLightAt?(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3;
   /**
    * End of the scene's lifetime: SceneManager calls it as the scene exits
    * (before any exit hook). BaseScene: `alive` turns false, `signal` aborts,
@@ -633,6 +635,16 @@ export abstract class BaseScene implements GameScene {
   }
 
   private prelightFn = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 => this.prelight(x, y, z, nx, ny, nz, out);
+
+  /**
+   * The scene's baked light at a world point for a surface facing (nx, ny, nz): prelight(),
+   * read from outside (ViewArms' light probe lights the first-person hands with the same fake
+   * light the props around them were baked with). Pure; allocation-free.
+   * Unreal: the volumetric lightmap sample at the point.
+   */
+  bakedLightAt(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+    return this.prelight(x, y, z, nx, ny, nz, out);
+  }
 
   /**
    * Merge the props placed so far into their batches (one static mesh per

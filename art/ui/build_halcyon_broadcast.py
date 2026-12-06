@@ -16,8 +16,8 @@ image pixels, origin top-left (the runtime flips v):
   card 2  (0,  96)-(128, 192)  UNITY NIGHT / IN 30 DAYS / ONE CITY. ONE SIGNAL.
   card 3  (128,96)-(256, 192)  the presenter: a suited anchor at the desk, the chest screen
                                a square of snow, the lower third THE VOICE OF HALCYON
-  osd     (0, 192)-(96, 208)   MUTE with a struck speaker (the set's own green OSD type)
-  osd     (0, 208)-(128,224)   POWER LOCKED / PUBLIC BROADCAST
+  osd     (0, 192)-(128,240)   POWER LOCKED, two lines of 17 px type and a padlock (the set's own green OSD box)
+  osd     (128,192)-(256,240)  MUTE with a struck speaker and a dark volume bar
   ticker  (0, 240)-(256,248)   the crawl along the bottom of every card (scrolled by the scene)
 Palette: the channel is the one clean, saturated thing in the city: a too-bright sky blue,
 white and the halo's warm gold, so on a grey morning the screen is the alarm in the room.
@@ -162,19 +162,33 @@ def card_anchor(img):
 
 
 def osd(img):
+    """
+    The set's own OSD, two full-width bands (128 x 48 each, drawn across the picture's
+    width as an opaque box, FEEL r6 #1: the old 8 px type was a 2-3 pixel smear at 320 x 240
+    from where she presses the button). Phosphor green on black, the type 16-17 px (a
+    stroke of two texels), so each word reads from the prompt distance.
+    """
     d = ImageDraw.Draw(img)
-    # MUTE: the set's own OSD, phosphor green on nothing (black = transparent on an additive quad)
-    d.rectangle((0, 192, 96, 208), fill=(0, 0, 0))
-    d.polygon([(6, 198), (10, 198), (15, 194), (15, 206), (10, 202), (6, 202)], fill=OSD)
-    d.line((18, 196, 25, 204), fill=OSD, width=2)
-    d.line((25, 196, 18, 204), fill=OSD, width=2)
-    hard_text(img, (58, 200), 'MUTE', font(MONO, 11), OSD)
-    d.rectangle((0, 208, 128, 224), fill=(0, 0, 0))
-    hard_text(img, (64, 212), 'POWER LOCKED', font(MONO, 8), OSD)
-    hard_text(img, (64, 220), 'PUBLIC BROADCAST', font(MONO, 7), OSD)
-    # volume bar ticks (the OSD under MUTE: all ticks dark)
-    for i in range(12):
-        d.rectangle((100 + i * 2, 198, 100 + i * 2, 204), fill=(30, 70, 34))
+    dim = (30, 70, 34)
+    # POWER LOCKED: a padlock, the two words stacked big, a rule under them
+    d.rectangle((0, 192, 128, 240), fill=(0, 0, 0))
+    d.rectangle((2, 194, 125, 237), outline=dim)
+    d.rectangle((9, 213, 27, 229), fill=OSD)  # the lock's body
+    d.arc((11, 200, 25, 222), 180, 360, fill=OSD, width=3)  # its shackle
+    d.line((11, 211, 11, 214), fill=OSD, width=3)
+    d.line((24, 211, 24, 214), fill=OSD, width=3)
+    d.rectangle((17, 218, 19, 224), fill=(0, 0, 0))  # the keyhole
+    hard_text(img, (78, 205), 'POWER', font(MONO, 17), OSD)
+    hard_text(img, (78, 225), 'LOCKED', font(MONO, 17), OSD)
+    # MUTE: the struck speaker, the word, the volume bar with every tick dark
+    d.rectangle((128, 192, 256, 240), fill=(0, 0, 0))
+    d.rectangle((130, 194, 253, 237), outline=dim)
+    d.polygon([(137, 205), (144, 205), (153, 197), (153, 221), (144, 213), (137, 213)], fill=OSD)
+    d.line((157, 202, 167, 216), fill=OSD, width=3)
+    d.line((167, 202, 157, 216), fill=OSD, width=3)
+    hard_text(img, (212, 209), 'MUTE', font(MONO, 20), OSD)
+    for i in range(16):
+        d.rectangle((140 + i * 7, 228, 143 + i * 7, 233), fill=dim)
 
 
 def ticker(img):

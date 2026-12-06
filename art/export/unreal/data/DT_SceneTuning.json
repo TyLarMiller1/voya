@@ -542,5 +542,453 @@
     "Value": 168,
     "Unit": "deg",
     "Note": "the parents' door, swung open into the hall and back against its wall"
+  },
+  {
+    "Name": "1_1__muteSeconds",
+    "Scene": "1_1",
+    "Key": "muteSeconds",
+    "Value": 5,
+    "Unit": "s",
+    "Note": "how long the set stays mute after a press"
+  },
+  {
+    "Name": "1_1__scareMuteSeconds",
+    "Scene": "1_1",
+    "Key": "scareMuteSeconds",
+    "Value": 7,
+    "Unit": "s",
+    "Note": "the first mute runs longer: the room has to come back before the set does"
+  },
+  {
+    "Name": "1_1__muteAt",
+    "Scene": "1_1",
+    "Key": "muteAt",
+    "Value": 1.1,
+    "Unit": "s",
+    "Note": "the OSD turns from POWER LOCKED to MUTE and the sound cuts"
+  },
+  {
+    "Name": "1_1__powerClickVolume",
+    "Scene": "1_1",
+    "Key": "powerClickVolume",
+    "Value": 0.35,
+    "Unit": "ratio",
+    "Note": "the power switch's click at the set (sfx.apt.tv.power, linear)"
+  },
+  {
+    "Name": "1_1__scareGap",
+    "Scene": "1_1",
+    "Key": "scareGap",
+    "Value": 0.7,
+    "Unit": "s",
+    "Note": "silence between the MUTE caption going down and the set speaking"
+  },
+  {
+    "Name": "1_1__roomDrop",
+    "Scene": "1_1",
+    "Key": "roomDrop",
+    "Value": 0.18,
+    "Unit": "s",
+    "Note": "the room dropping out with the first mute (a fade, never a click)"
+  },
+  {
+    "Name": "1_1__roomBack",
+    "Scene": "1_1",
+    "Key": "roomBack",
+    "Value": 2.4,
+    "Unit": "s",
+    "Note": "the room creeping back after the line"
+  },
+  {
+    "Name": "1_1__roomBackAfter",
+    "Scene": "1_1",
+    "Key": "roomBackAfter",
+    "Value": 0.7,
+    "Unit": "s",
+    "Note": "the beat of silence before it starts"
+  },
+  {
+    "Name": "1_1__doorSwing",
+    "Scene": "1_1",
+    "Key": "doorSwing",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "the front door's swing in the leave cutscene"
+  },
+  {
+    "Name": "1_1__doorBeat",
+    "Scene": "1_1",
+    "Key": "doorBeat",
+    "Value": 1.4,
+    "Unit": "s",
+    "Note": "at the door with everything done, the set mutes itself this long after"
+  },
+  {
+    "Name": "1_1__wakeVoiceFrom",
+    "Scene": "1_1",
+    "Key": "wakeVoiceFrom",
+    "Value": 0.06,
+    "Unit": "ratio",
+    "Note": "the voice bus at the broadcast's first word on waking (rises over ~6 s)"
+  },
+  {
+    "Name": "1_1__roomFloor",
+    "Scene": "1_1",
+    "Key": "roomFloor",
+    "Value": 0.15,
+    "Unit": "ratio",
+    "Note": "the room tone while the set speaks into the silence"
+  },
+  {
+    "Name": "1_1__bedRoom",
+    "Scene": "1_1",
+    "Key": "bedRoom",
+    "Value": 0.1,
+    "Unit": "ratio",
+    "Note": "room air bed (linear)"
+  },
+  {
+    "Name": "1_1__bedCity",
+    "Scene": "1_1",
+    "Key": "bedCity",
+    "Value": 0.17,
+    "Unit": "ratio",
+    "Note": "the street through the glass (linear)"
+  },
+  {
+    "Name": "1_1__bedFridge",
+    "Scene": "1_1",
+    "Key": "bedFridge",
+    "Value": 0.06,
+    "Unit": "ratio",
+    "Note": "the fridge (linear)"
+  },
+  {
+    "Name": "1_1__bedHum",
+    "Scene": "1_1",
+    "Key": "bedHum",
+    "Value": 0.05,
+    "Unit": "ratio",
+    "Note": "the set's own hiss under the broadcast (linear)"
+  },
+  {
+    "Name": "1_1__bedTv",
+    "Scene": "1_1",
+    "Key": "bedTv",
+    "Value": 0.2,
+    "Unit": "ratio",
+    "Note": "the programme's drone once the broadcast has ended (linear)"
+  },
+  {
+    "Name": "1_1__tear",
+    "Scene": "1_1",
+    "Key": "tear",
+    "Value": 0.55,
+    "Unit": "ratio",
+    "Note": "the picture tear's peak when the set speaks"
+  },
+  {
+    "Name": "1_1__tearDecay",
+    "Scene": "1_1",
+    "Key": "tearDecay",
+    "Value": 1.2,
+    "Unit": "ratio",
+    "Note": "its fall per second"
+  },
+  {
+    "Name": "1_1__tearStatic",
+    "Scene": "1_1",
+    "Key": "tearStatic",
+    "Value": 0.22,
+    "Unit": "ratio",
+    "Note": "screen static at the tear's peak (halved with reduce flashing)"
+  },
+  {
+    "Name": "1_1__recheckFrom",
+    "Scene": "1_1",
+    "Key": "recheckFrom",
+    "Value": 0.3,
+    "Unit": "s",
+    "Note": "round two of the locks: each take starts this far in (quicker)"
+  },
+  {
+    "Name": "1_1__recheckStep",
+    "Scene": "1_1",
+    "Key": "recheckStep",
+    "Value": 0.72,
+    "Unit": "s",
+    "Note": "one lock to the next in round two"
+  },
+  {
+    "Name": "1_1__recheckVolume",
+    "Scene": "1_1",
+    "Key": "recheckVolume",
+    "Value": 0.55,
+    "Unit": "ratio",
+    "Note": "round two's lock sounds (linear, softer than round one)"
+  },
+  {
+    "Name": "1_1__recheckRate",
+    "Scene": "1_1",
+    "Key": "recheckRate",
+    "Value": 1.12,
+    "Unit": "ratio",
+    "Note": "their playback rate (a little higher, hurried)"
+  },
+  {
+    "Name": "1_1__recheckSettle",
+    "Scene": "1_1",
+    "Key": "recheckSettle",
+    "Value": 0.9,
+    "Unit": "s",
+    "Note": "the beat after the last touch before the objective moves"
+  },
+  {
+    "Name": "1_1__creakVolume",
+    "Scene": "1_1",
+    "Key": "creakVolume",
+    "Value": 0.32,
+    "Unit": "ratio",
+    "Note": "a floorboard creak (linear)"
+  },
+  {
+    "Name": "1_1__creakGap",
+    "Scene": "1_1",
+    "Key": "creakGap",
+    "Value": 7,
+    "Unit": "s",
+    "Note": "shortest gap between two creaks"
+  },
+  {
+    "Name": "1_1__creakSpread",
+    "Scene": "1_1",
+    "Key": "creakSpread",
+    "Value": 5,
+    "Unit": "s",
+    "Note": "plus up to this"
+  },
+  {
+    "Name": "1_1b__citizenVolume",
+    "Scene": "1_1b",
+    "Key": "citizenVolume",
+    "Value": 0.2,
+    "Unit": "ratio",
+    "Note": "a passing citizen's static at 1 m (linear volume): soft, ~8 dB under a threat there"
+  },
+  {
+    "Name": "1_1b__figureGain",
+    "Scene": "1_1b",
+    "Key": "figureGain",
+    "Value": 1.3,
+    "Unit": "ratio",
+    "Note": "the still figure's static over the eaters' curve (the street's thin reverb made up)"
+  },
+  {
+    "Name": "1_1b__figureSnow",
+    "Scene": "1_1b",
+    "Key": "figureSnow",
+    "Value": 0.1,
+    "Unit": "ratio",
+    "Note": "its screen snow at arm's length"
+  },
+  {
+    "Name": "1_1b__farCaptionDb",
+    "Scene": "1_1b",
+    "Key": "farCaptionDb",
+    "Value": -30,
+    "Unit": "dB",
+    "Note": "[Faint static, across the street] once the curve is within this of its 2 m level (~9.3 m)"
+  },
+  {
+    "Name": "1_1b__farRearmDb",
+    "Scene": "1_1b",
+    "Key": "farRearmDb",
+    "Value": -40,
+    "Unit": "dB",
+    "Note": "the far caption re-arms under this (~10.6 m)"
+  },
+  {
+    "Name": "1_1b__doorShutVolume",
+    "Scene": "1_1b",
+    "Key": "doorShutVolume",
+    "Value": 0.75,
+    "Unit": "ratio",
+    "Note": "the street door shutting behind her at the start (M ~-22.7)"
+  },
+  {
+    "Name": "1_1b__okoyeLineWait",
+    "Scene": "1_1b",
+    "Key": "okoyeLineWait",
+    "Value": 8,
+    "Unit": "s",
+    "Note": "longest the shop door waits for her sign line to finish"
+  },
+  {
+    "Name": "1_1b__peopleFogMargin",
+    "Scene": "1_1b",
+    "Key": "peopleFogMargin",
+    "Value": 250,
+    "Unit": "cm",
+    "Note": "people are culled this much view depth short of the fog's far end"
+  },
+  {
+    "Name": "1_1b__spotNearFrame",
+    "Scene": "1_1b",
+    "Key": "spotNearFrame",
+    "Value": 0.95,
+    "Unit": "ratio",
+    "Note": "a memory spot reached at its reach must be on screen within this NDC margin"
+  },
+  {
+    "Name": "1_1b__bedWind",
+    "Scene": "1_1b",
+    "Key": "bedWind",
+    "Value": 0.2,
+    "Unit": "ratio",
+    "Note": "the wind bed (linear volume)"
+  },
+  {
+    "Name": "1_1b__bedWires",
+    "Scene": "1_1b",
+    "Key": "bedWires",
+    "Value": 0.014,
+    "Unit": "ratio",
+    "Note": "the wires singing (linear volume)"
+  },
+  {
+    "Name": "1_1b__bedTraffic",
+    "Scene": "1_1b",
+    "Key": "bedTraffic",
+    "Value": 0.16,
+    "Unit": "ratio",
+    "Note": "traffic that never arrives (linear volume)"
+  },
+  {
+    "Name": "1_1b__paFirst",
+    "Scene": "1_1b",
+    "Key": "paFirst",
+    "Value": 18,
+    "Unit": "s",
+    "Note": "the first far PA, at least this far into the walk"
+  },
+  {
+    "Name": "1_1b__paFirstSpread",
+    "Scene": "1_1b",
+    "Key": "paFirstSpread",
+    "Value": 22,
+    "Unit": "s",
+    "Note": "plus up to this"
+  },
+  {
+    "Name": "1_1b__paGap",
+    "Scene": "1_1b",
+    "Key": "paGap",
+    "Value": 40,
+    "Unit": "s",
+    "Note": "then each next one at least this after the last"
+  },
+  {
+    "Name": "1_1b__paGapSpread",
+    "Scene": "1_1b",
+    "Key": "paGapSpread",
+    "Value": 80,
+    "Unit": "s",
+    "Note": "plus up to this"
+  },
+  {
+    "Name": "1_1b__walkerAvoidAhead",
+    "Scene": "1_1b",
+    "Key": "walkerAvoidAhead",
+    "Value": 450,
+    "Unit": "cm",
+    "Note": "a walker reads Leah this far up its line and eases aside"
+  },
+  {
+    "Name": "1_1b__walkerPassClear",
+    "Scene": "1_1b",
+    "Key": "walkerPassClear",
+    "Value": 140,
+    "Unit": "cm",
+    "Note": "the berth it wants passing her (centres: about a metre of air)"
+  },
+  {
+    "Name": "1_1b__walkerPassMin",
+    "Scene": "1_1b",
+    "Key": "walkerPassMin",
+    "Value": 110,
+    "Unit": "cm",
+    "Note": "the least berth it takes; it never side-steps nearer her than this"
+  },
+  {
+    "Name": "1_1b__walkerBlockAhead",
+    "Scene": "1_1b",
+    "Key": "walkerBlockAhead",
+    "Value": 200,
+    "Unit": "cm",
+    "Note": "it stops when she stands this far ahead on its line"
+  },
+  {
+    "Name": "1_1b__walkerBlockAheadToward",
+    "Scene": "1_1b",
+    "Key": "walkerBlockAheadToward",
+    "Value": 300,
+    "Unit": "cm",
+    "Note": "...this far when she walks at it"
+  },
+  {
+    "Name": "1_1b__walkerBlockPatience",
+    "Scene": "1_1b",
+    "Key": "walkerBlockPatience",
+    "Value": 1.2,
+    "Unit": "s",
+    "Note": "stopped this long, it steps aside or turns back"
+  },
+  {
+    "Name": "1_1b__walkerBlockPatienceToward",
+    "Scene": "1_1b",
+    "Key": "walkerBlockPatienceToward",
+    "Value": 0.2,
+    "Unit": "s",
+    "Note": "...this soon when she walks at it"
+  },
+  {
+    "Name": "1_1b__walkerLaneLook",
+    "Scene": "1_1b",
+    "Key": "walkerLaneLook",
+    "Value": 70,
+    "Unit": "cm",
+    "Note": "how far ahead a walker off its line checks its lane"
+  },
+  {
+    "Name": "1_1b__walkerWaitMax",
+    "Scene": "1_1b",
+    "Key": "walkerWaitMax",
+    "Value": 2.5,
+    "Unit": "s",
+    "Note": "longest it waits off its line for a clear lane before turning back"
+  },
+  {
+    "Name": "1_1b__walkerSideStepMax",
+    "Scene": "1_1b",
+    "Key": "walkerSideStepMax",
+    "Value": 180,
+    "Unit": "cm",
+    "Note": "farthest it steps off its line"
+  },
+  {
+    "Name": "1_1b__walkerSideStepSpeed",
+    "Scene": "1_1b",
+    "Key": "walkerSideStepSpeed",
+    "Value": 90,
+    "Unit": "cm/s",
+    "Note": "its side-step speed"
+  },
+  {
+    "Name": "1_1b__walkerStandAtEnd",
+    "Scene": "1_1b",
+    "Key": "walkerStandAtEnd",
+    "Value": 6,
+    "Unit": "s",
+    "Note": "it stands at an end of its path this long (plus up to 4 s), then walks back unseen"
   }
 ]
