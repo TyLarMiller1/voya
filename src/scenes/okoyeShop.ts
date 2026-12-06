@@ -119,8 +119,8 @@ const SET = 'okoye_shop';
 /** Okoye's own chest and back screens in his shop: on (the window), but turned well down, a little grey. */
 const OKOYE_SCREEN = { gain: 0.65, tint: '#b4b8b4' };
 /**
- * Okoye's face key (ART r8 #7: from the door his face was an unlit blob behind the counter, the
- * scope and the radio's dial brighter than his head): the warm spill of the radio playing on the
+ * Okoye's face key, so his face reads from the door (4 m) on 1.2's first frame rather than the
+ * scope and the radio dial outshining it: the warm spill of the radio playing on the
  * counter at his left hand (sets.json okoye_shop row `radio`), baked into his own copy of the
  * model (shared/characterLight, model frame: +Z the way he faces, +X his left), so it turns with
  * him as an eye light would. It reads at 4 m from the door without lifting the room. When he
@@ -605,8 +605,8 @@ export default class OkoyeShop extends BaseScene {
   /**
    * What her hands take in this scene (SceneManager warms only these for the arms' overlay): the
    * suit unit (holdOnGrab at the Take), and the phone's text screen: the rig's `phone_screen`
-   * wearing PhoneScreen's material (ENG r8 #1: it linked a program and uploaded its canvas when
-   * Peter's text came up). The rig itself is built by ViewArms at its first show, so the warm-up
+   * wearing PhoneScreen's material, so nothing links a program or uploads its canvas when
+   * Peter's text comes up. The rig itself is built by ViewArms at its first show, so the warm-up
    * stands in a skinned copy of the screen from the arms asset (phoneWarm: same geometry, same
    * material object, so the same program and the same texture), freed with the scene.
    */

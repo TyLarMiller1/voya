@@ -234,7 +234,7 @@ export class Hud {
   /** CSS pixels per HUD pixel (integer). */
   private scale = 1;
   /**
-   * The set around the picture (ART r8 #10): the bars a 4:3 view leaves in a wider (or taller)
+   * The set around the picture: the bars a 4:3 view leaves in a wider (or taller)
    * window are the CRT's surround, not digital black. An element behind the canvas (#surround,
    * the first child of #app) carries the tape black, the tube's faint glass halo just outside
    * the picture (.sframe at the view rect, a box-shadow that never reaches inside it) and the

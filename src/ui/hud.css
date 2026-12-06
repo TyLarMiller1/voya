@@ -48,7 +48,7 @@ body {
 }
 
 /*
- * The surround (Hud.surround, ART r8 #10): the bars a 4:3 view leaves in a 16:9 or 21:9 window
+ * The surround (Hud.surround): the bars a 4:3 view leaves in a 16:9 or 21:9 window
  * are the set the tube sits in, never flat digital black. Behind the canvas: a black a shade
  * under the tape black (so the picture's edge still reads), the glass's faint cold halo just
  * outside the picture (.sframe: box-shadow only, it never touches the picture; at most ~RGB 14

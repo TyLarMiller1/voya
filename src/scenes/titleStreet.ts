@@ -27,11 +27,9 @@ import { placeMainStreet } from './blocks/mainStreet';
  * bed row: BS.1770 at outputNode under the card, I -35.2 / M -34.8 / S -35.1 LUFS
  * (the same through a 180 Hz high-pass), peaks -25 dBFS.
  *
- * Composition (titleView; ART r3 #13, r4 #10, r6 #9, r8 #2: the key art read murky, the figure a
- * few pixels, then the sign's letters fought the logo and the slogan): a low camera (1.5 m) on the
- * south kerb about 11 m from the figure, a 43 degree lens, tilted well up so the upper two thirds
- * are the dark facades and the dawn sky: the logo and the slogan sit in calm dark with nothing
- * lettered behind them. The road runs off into the fog on the left, the street lamp's sodium pool
+ * Composition (titleView): a low camera (1.5 m) on the south kerb about 11 m from the figure, a
+ * 43 degree lens, tilted well up so the upper two thirds are the dark facades and the dawn sky:
+ * the logo and the slogan sit in calm dark with nothing lettered behind them. The road runs off into the fog on the left, the street lamp's sodium pool
  * on it; Okoye's lightbox (OKOYE'S REPAI, legible) is the one warm accent, in the lower right
  * (x ~0.73-0.89, below the slogan's line and right of the menu column, with or without CONTINUE),
  * and under it the figure stands in the lightbox's warm pool on the wet footway (x ~0.71, head at

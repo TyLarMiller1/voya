@@ -6031,7 +6031,7 @@ async function titleKeyArt(browser) {
     JSON.stringify(art),
   );
   check('title key art within budget (< 150 draw calls, < 50k triangles)', art.calls > 0 && art.calls < 150 && art.tris < 50000, JSON.stringify(art));
-  // ART r8 #2: the lightbox is an accent in the lower right, clear of the text column (the logo,
+  // the lightbox is an accent in the lower right, clear of the text column (the logo,
   // the slogan, the menu and the tagline: their DOM boxes, in the view's 0..1 frame), the figure
   // under it, right of the menu, its feet above the tagline; with a save (CONTINUE / NEW GAME /
   // SETTINGS: a page of its own) as without
@@ -6874,7 +6874,7 @@ async function feelUiRound3(browser) {
  * the output after a bedded scene and the end music sits at its lowered level (FEEL r7 #6).
  */
 /**
- * The surround (ART r8 #10): in a window wider than 4:3 the bars are the CRT's set, not flat
+ * The surround: in a window wider than 4:3 the bars are the CRT's set, not flat
  * black: #surround (behind the canvas) is shown, its halo frame sits exactly on the view rect,
  * the bars carry a little texture (grain and scanlines: not one flat value) but stay dark (never
  * pulling the eye), at 1920x1080 and 2560x1080, on the title card and in play; a 4:3 window
@@ -6941,9 +6941,9 @@ async function pillarboxSurround(browser) {
 }
 
 /**
- * 1.2's first frame (ART r8 #7): Okoye's face has a motivated warm key (the radio's spill, baked
+ * 1.2's first frame: Okoye's face has a motivated warm key (the radio's spill, baked
  * into his own copy of the model: characterLight), full while the radio plays; and the phone's
- * text screen (PhoneScreen) is warmed with the scene (ENG r8 #1): its material has a linked program
+ * text screen (PhoneScreen) is warmed with the scene: its material has a linked program
  * and its canvas texture is on the GPU before the fade-in, so Peter's text links nothing mid-scene.
  */
 async function okoyeFaceKey(browser) {
