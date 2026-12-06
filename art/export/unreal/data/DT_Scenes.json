@@ -203,7 +203,7 @@
     "HasEnvironment": true,
     "FogColor": "#8a9194",
     "FogStartCm": 1000,
-    "FogEndCm": 4600,
+    "FogEndCm": 4000,
     "Background": "#8a9194",
     "AmbientColor": "#8e989c",
     "AmbientIntensity": 0.7,

@@ -395,7 +395,7 @@
     "After": 0,
     "Once": false,
     "Condition": "",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.spot\",\"payload\":{\"id\":\"okoye\",\"sequence\":\"1_1b_okoye\",\"Location\":{\"X\":5390,\"Y\":3100,\"Z\":335},\"reach\":0,\"cone\":0.9,\"halfWidth\":2.4}}]",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.spot\",\"payload\":{\"id\":\"okoye\",\"sequence\":\"1_1b_okoye\",\"Location\":{\"X\":5370,\"Y\":3100,\"Z\":330},\"reach\":0,\"cone\":0.9,\"halfWidth\":2.5}}]",
     "OnExit": "[{\"do\":\"emit\",\"event\":\"1_1b.spot_exit\",\"payload\":{\"id\":\"okoye\"}}]"
   },
   {

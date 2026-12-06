@@ -709,12 +709,12 @@
                 "sequence": "1_1b_okoye",
                 "pos": [
                   31.0,
-                  3.35,
-                  -53.9
+                  3.3,
+                  -53.7
                 ],
                 "reach": 0.0,
                 "cone": 0.9,
-                "halfWidth": 2.4
+                "halfWidth": 2.5
               }
             }
           ],

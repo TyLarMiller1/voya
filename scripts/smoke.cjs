@@ -2343,6 +2343,123 @@ async function walkToWork(browser) {
   await page.close();
 }
 
+/**
+ * 1.1b fix round 1: the triangle budget over a pitch sweep (peak under 40k, headroom for 1.3);
+ * no lane on the route narrower than 1.8 m (footway plus the open road beside it, from the
+ * live colliders); a citizen Leah stands in front of gives way (a side-step past her or a
+ * turn back) in a few seconds and never walks into her; the citizens never take the
+ * figure's glow; the billboard line plays from the corner past the sign pole; once she has
+ * crossed Main the figure goes when she looks away.
+ */
+async function walkToWorkFixes(browser) {
+  const page = await newPage(browser, 'walk-to-work-fixes');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1b');
+  await inPlay(page);
+  await frames(page, 10);
+  // budget: her street and Main, 8 headings x 2 pitches, the figure shown
+  const budget = await page.evaluate(async () => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    s.figShown = true;
+    const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+    const pts = [];
+    for (let z = 2; z >= -40; z -= 6) pts.push([4.8, z], [-4.8, z]);
+    for (let x = -12; x <= 42; x += 6) pts.push([x, -42], [x, -47], [x, -52]);
+    let worst = { tris: 0, calls: 0 };
+    let calls = 0;
+    for (const [x, z] of pts) {
+      const gr = s.collision.groundAt(x, z, 0.5, 1);
+      g.player.teleport([x, gr ? gr.y : 0, z], 0);
+      for (let yi = 0; yi < 8; yi++) for (const pitch of [0, 0.35]) {
+        g.player.yaw = (yi * Math.PI) / 4;
+        g.player.pitch = pitch;
+        await fr(2);
+        const i = g.renderer.info;
+        if (i.triangles > worst.tris) worst = { tris: i.triangles, calls: i.drawCalls, x, z, yaw: yi * 45, pitch };
+        if (i.drawCalls > calls) calls = i.drawCalls;
+      }
+    }
+    s.figShown = false;
+    return { worst, calls, views: pts.length * 16 };
+  });
+  check('1_1b budget: peak under 40k triangles and 150 draw calls over a heading/pitch sweep of the route', budget.worst.tris < 40000 && budget.calls < 150, JSON.stringify(budget));
+  // lanes: the narrowest walkable width across her street (x -6.5..6.5) and Main (z -53.5..-40.5)
+  const lanes = await page.evaluate(() => {
+    const boxes = window.__game.scenes.current.collision.boxes.filter((b) => b.max.y > 0.47 && !/citizen|figure/.test(b.name ?? ''));
+    const blocked = (x, z) => boxes.some((b) => {
+      let lx = x, lz = z;
+      if (b.rotY) { const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, sn = Math.sin(b.rotY), c = Math.cos(b.rotY), dx = x - cx, dz = z - cz; lx = cx + dx * c - dz * sn; lz = cz + dx * sn + dz * c; }
+      return lx >= b.min.x - 0.3 && lx <= b.max.x + 0.3 && lz >= b.min.z - 0.3 && lz <= b.max.z + 0.3;
+    });
+    const widest = (alongX, a, c0, c1) => {
+      let best = 0, run = 0;
+      for (let c = c0; c <= c1 + 1e-6; c += 0.05) { run = blocked(alongX ? a : c, alongX ? c : a) ? 0 : run + 0.05; if (run > best) best = run; }
+      return best + 0.6; // her body
+    };
+    let her = { w: 99 }, main = { w: 99 };
+    for (let z = -40; z <= 8; z += 0.1) { const w = widest(false, z, -6.5, 6.5); if (w < her.w) her = { w: +w.toFixed(2), z: +z.toFixed(1) }; }
+    for (let x = 7; x <= 41.5; x += 0.1) { const w = widest(true, x, -53.5, -40.5); if (w < main.w) main = { w: +w.toFixed(2), x: +x.toFixed(1) }; }
+    return { her, main };
+  });
+  check('1_1b lanes: nowhere on her street or Main narrower than 1.8 m to walk', lanes.her.w >= 1.8 && lanes.main.w >= 1.8, JSON.stringify(lanes));
+  // a citizen meets her standing on the south footway in front of the stoop (the old soft-lock)
+  const meet = await page.evaluate(async () => {
+    const g = window.__game, s = g.scenes.current;
+    const w = s.walkers.find((x) => Math.abs(x.pz[0] + 41.9) < 0.05) ?? s.walkers[2];
+    const fr = () => new Promise((r) => requestAnimationFrame(r));
+    const out = [];
+    for (const [px, pz, dir] of [[18.5, -42.9, -1], [24, -41.9, -1], [24, -41.9, 1]]) {
+      const gr = s.collision.groundAt(px, pz, 0.5, 1);
+      g.player.teleport([px, gr.y, pz], 0);
+      // where along its path she stands
+      let k0 = 0, bd = 1e9;
+      for (let k = 0; k <= w.len; k += 0.05) {
+        let i = 1; while (i < w.px.length - 1 && w.cum[i] < k) i++;
+        const seg = w.cum[i] - w.cum[i - 1] || 1, f = Math.min(1, Math.max(0, (k - w.cum[i - 1]) / seg));
+        const d = Math.hypot(w.px[i - 1] + (w.px[i] - w.px[i - 1]) * f - px, w.pz[i - 1] + (w.pz[i] - w.pz[i - 1]) * f - pz);
+        if (d < bd) { bd = d; k0 = k; }
+      }
+      w.s = Math.max(0, Math.min(w.len, k0 - dir * 5)); w.dir = dir; w.mode = 0; w.steps = 0; w.blockT = 0; w.off = w.offTo = 0;
+      const t0 = s.t;
+      let tStop = -1, minD = 99, res = 'stuck';
+      while (s.t - t0 < 15) {
+        await fr();
+        g.player.teleport([px, gr.y, pz], g.player.yaw);
+        minD = Math.min(minD, Math.hypot(w.x - px, w.z - pz));
+        if (w.mode === 2 && tStop < 0) tStop = s.t;
+        if (w.dir !== dir) { res = 'turned'; break; }
+        if ((dir === 1 && w.s > k0 + 1.2) || (dir === -1 && w.s < k0 - 1.2)) { res = 'passed'; break; }
+      }
+      out.push({ at: [px, pz], dir, res, waited: tStop < 0 ? 0 : +(s.t - tStop).toFixed(2), minD: +minD.toFixed(2) });
+    }
+    return out;
+  });
+  check('1_1b citizens give way: one Leah stands in front of steps aside or turns back within 3 s and never walks into her', meet.every((m) => m.res !== 'stuck' && m.waited <= 3 && m.minD >= 0.55), JSON.stringify(meet));
+  // the figure's glow is its own: no citizen shares a material with it
+  const glow = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    const mats = (o) => { const m = new Set(); o?.traverse((c) => { if (c.isMesh) m.add(c.material); }); return m; };
+    const fig = mats(s.figure);
+    const shared = [...s.walkers.map((w) => w.obj), s.stander].filter((o) => [...mats(o)].some((m) => fig.has(m))).length;
+    return { figureMats: fig.size, shared };
+  });
+  check('1_1b: the citizens never share the figure\'s (glowing) materials', glow.figureMats > 0 && glow.shared === 0, JSON.stringify(glow));
+  // the billboard line from the corner, the sign pole between her and the board
+  await page.evaluate(() => window.__game.dialogue.stop());
+  await aim(page, [4.6, 0.15, -40.3], [0, 6.35, -58]);
+  const billboard = await until(page, () => window.__game.dialogue.currentOn('main') === '1_1b_billboard' || window.__game.scenes.current.played?.has('billboard'));
+  await shot(page, 'walk-to-work-billboard.png');
+  await page.evaluate(() => window.__game.dialogue.stop());
+  // crossed Main: looking away, the figure goes
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.figArmed = true; s.figShown = true; s.figSeen = true; });
+  await look(page, 32, 0.15, -51.5, 0, 0); // inside 1_1b_crossed, facing north (the figure is west, out of view)
+  const gone = await until(page, () => { const s = window.__game.scenes.current; return s.crossed && s.figGone && !s.figure.visible; });
+  check('1_1b: the billboard line plays from the corner past the sign pole; across Main, the figure goes once she looks away', billboard && gone, JSON.stringify({ billboard, gone }));
+  check('no console errors (walk to work fixes)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 // ---------------------------------------------------------------- part 5
 /** The UI at one window size: title, pause, settings, controls (glyphs + swap), captions with lift, NO SIGNAL. */
 async function uiShots(browser, w, h, suffix) {
@@ -2591,7 +2708,7 @@ async function noWebGL() {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, walkToWork, okoyeShop, okoyeBench, stayBright, cutscene };
+    const CHECKS = { gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -2623,6 +2740,7 @@ async function noWebGL() {
       await prologueFixes(browser);
       await testSaves(browser);
       await walkToWork(browser);
+      await walkToWorkFixes(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
       await uiShots(browser, 1280, 960, '');
