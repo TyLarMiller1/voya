@@ -97,10 +97,15 @@ const CRACK_LOOK = { yaw: Math.PI, yawRange: 0.62, pitchMin: -0.45, pitchMax: 0.
  * The door, not latched, eases back to CRACK_DEG. The set lies in her lap below the frame:
  * its glow is a dim cold wash on the coats behind her (HOLD_TV_KEY of its power, HOLD_TV_LIGHT
  * from the set, toward the back of the closet), never a key on the leaves' inner faces.
+ * Measured in the 320x240 PS1 pass (mean luma, rows 60-180): leaves ~11 of 255 against a
+ * strip of 30-70 (round 3: leaves 26, the same grey as the hall). The darks are steep under the
+ * grade: 0.006 already lifts the leaves ~5 levels, 0.1 doubled them.
  */
 const CRACK_DEG = 20;
-const HOLD_TV_KEY = 0.1;
-const HOLD_TV_LIGHT: [number, number, number] = [0, 0.05, -0.2];
+const HOLD_TV_KEY = 0.006;
+/** The room's ambient at the hold (x its scenes.json level): the closet's dark is near black, the hall keeps its baked light. */
+const HOLD_AMBIENT = 0.25;
+const HOLD_TV_LIGHT: [number, number, number] = [0, 0.05, -0.42];
 /**
  * The thing behind him must read as a silhouette taller than the doors: the candle in her
  * parents' room (the room it comes out of) is the hold's backlight, the 'table' light moved to
@@ -820,6 +825,10 @@ export default class P1Scene extends FlatScene {
     this.tvKey = HOLD_TV_KEY;
     this.tvKeyTo = -1;
     this.huddle.obj.visible = false;
+    for (let i = 0; i < this.scene.children.length; i++) {
+      const a = this.scene.children[i] as THREE.AmbientLight;
+      if (a.isAmbientLight) a.intensity *= HOLD_AMBIENT;
+    }
     // down the hall: the candle in her parents' room behind the way the thing will come (the
     // backlight it is seen against), and his chest set strong enough to light the walls round him
     const bl = this.mark('hold_backlight').pos;

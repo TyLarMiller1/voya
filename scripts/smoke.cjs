@@ -2770,12 +2770,12 @@ async function prologueRound4(browser) {
   await frames(page, 4);
   const lamp = await page.evaluate(() => {
     const s = window.__game.scenes.current;
-    const e = s.tvLed.emissive;
-    const max = Math.max(e.r, e.g, e.b);
-    const min = Math.min(e.r, e.g, e.b);
-    return { halo: +s.tvLedHalo.opacity.toFixed(3), sat: +((max - min) / max).toFixed(2), green: e.g > e.r };
+    const hex = s.tvLed.emissive.getHex(); // sRGB
+    const r = (hex >> 16) & 255, gg = (hex >> 8) & 255, b = hex & 255;
+    return { halo: +s.tvLedHalo.opacity.toFixed(3), hex: hex.toString(16), sat: +((gg - Math.min(r, b)) / gg).toFixed(2), green: gg > r && gg > b, g: gg };
   });
-  check('P.1 battery lamp: green but quiet (halo <= 0.3, saturation < 0.62)', lamp.green && lamp.halo <= 0.3 && lamp.sat < 0.62, JSON.stringify(lamp));
+  // round 3's lamp was #6cff5a at halo 0.55 (saturation 0.65, full green): the loudest colour in the prologue
+  check('P.1 battery lamp: green but quiet (halo <= 0.3, sRGB green <= 0xd0, saturation < 0.62)', lamp.green && lamp.halo <= 0.3 && lamp.g <= 0xd0 && lamp.sat < 0.62, JSON.stringify(lamp));
   // her room: the crouch hint, once the move hint has gone
   await page.evaluate(() => {
     const g = window.__game;
@@ -2818,7 +2818,7 @@ async function prologueRound4(browser) {
     const mean = (a, b) => col.slice(a, b).reduce((p, v) => p + v, 0) / (b - a);
     const leaves = (mean(10, 90) + mean(230, 310)) / 2;
     let wide = 0;
-    for (let x = 0; x < 320; x++) if (col[x] > leaves * 1.6 + 4) wide++;
+    for (let x = 0; x < 320; x++) if (col[x] > leaves * 1.8 + 3) wide++;
     const p = g.player.position;
     return {
       leaves: +leaves.toFixed(1), strip: +mean(140, 180).toFixed(1), wide, z: +p.z.toFixed(2),
@@ -2827,7 +2827,7 @@ async function prologueRound4(browser) {
   });
   await shot(page, 'p1-crack-r4.png');
   check('P.1 hold: her eye at the crack, the set and her arms out of the frame, the backlight on', crack.z > -7.8 && !crack.arms && !crack.view && crack.backlit, JSON.stringify(crack));
-  check('P.1 hold: the crack reads (dark leaves, one bright strip at least 40 px of 320 wide)', crack.leaves < 22 && crack.strip > crack.leaves * 1.4 && crack.wide >= 40, JSON.stringify(crack));
+  check('P.1 hold: the crack reads (dark leaves, one bright strip at least 40 px of 320 wide)', crack.leaves < 16 && crack.strip > crack.leaves * 1.8 && crack.wide >= 40, JSON.stringify(crack));
   check('no console errors (prologue round 4, hold)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 

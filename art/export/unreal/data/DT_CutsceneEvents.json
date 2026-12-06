@@ -2553,9 +2553,9 @@
     "Payload": ""
   },
   {
-    "Name": "p1_closet_0870_sound",
+    "Name": "p1_closet_0830_sound",
     "Cutscene": "p1_closet",
-    "Time": 8.7,
+    "Time": 8.3,
     "Do": "sound",
     "Mode": "",
     "Id": "",
@@ -2622,9 +2622,9 @@
     "Payload": ""
   },
   {
-    "Name": "p1_closet_0940_objective",
+    "Name": "p1_closet_0840_objective",
     "Cutscene": "p1_closet",
-    "Time": 9.4,
+    "Time": 8.4,
     "Do": "objective",
     "Mode": "",
     "Id": "p1_still",
@@ -2691,9 +2691,9 @@
     "Payload": ""
   },
   {
-    "Name": "p1_closet_0940_flag",
+    "Name": "p1_closet_0840_flag",
     "Cutscene": "p1_closet",
-    "Time": 9.4,
+    "Time": 8.4,
     "Do": "flag",
     "Mode": "",
     "Id": "",
@@ -2760,9 +2760,9 @@
     "Payload": ""
   },
   {
-    "Name": "p1_closet_0940_emit",
+    "Name": "p1_closet_0840_emit",
     "Cutscene": "p1_closet",
-    "Time": 9.4,
+    "Time": 8.4,
     "Do": "emit",
     "Mode": "",
     "Id": "",
@@ -2829,9 +2829,9 @@
     "Payload": ""
   },
   {
-    "Name": "p1_closet_0940_camera",
+    "Name": "p1_closet_0840_camera",
     "Cutscene": "p1_closet",
-    "Time": 9.4,
+    "Time": 8.4,
     "Do": "camera",
     "Mode": "first",
     "Id": "",
@@ -2898,9 +2898,9 @@
     "Payload": ""
   },
   {
-    "Name": "p1_closet_0940_music",
+    "Name": "p1_closet_0840_music",
     "Cutscene": "p1_closet",
-    "Time": 9.4,
+    "Time": 8.4,
     "Do": "music",
     "Mode": "",
     "Id": "",
@@ -2967,9 +2967,9 @@
     "Payload": ""
   },
   {
-    "Name": "p1_closet_0940_post",
+    "Name": "p1_closet_0840_post",
     "Cutscene": "p1_closet",
-    "Time": 9.4,
+    "Time": 8.4,
     "Do": "post",
     "Mode": "",
     "Id": "",
