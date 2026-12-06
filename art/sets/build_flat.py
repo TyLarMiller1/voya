@@ -262,11 +262,13 @@ def paint_props(path):
         R[:, x] *= 0.86 + 0.24 * math.sin(x * 0.7 + 1.3 * math.sin(x * 0.13)) ** 2
     p.grain(P_VENEER, 0.06, run=4)
     p.stain(P_VENEER, 40, 40, 6, 6, '#3c2416', 0.0, 0.62, 0.15)   # a mug ring
-    # sofa: mustard corduroy gone brown, the wales running down
-    p.fill(P_SOFA, '#8a6a34')
-    p.stripes(P_SOFA, 3, 1, '#6a5028', 0.6)
-    p.mottle(P_SOFA, 10, 0.1, steps=4)
-    p.stain(P_SOFA, 20, 30, 10, 7, '#5a4422', 0.35, 0.8, 0.4)
+    # sofa: mustard corduroy gone to a dirty khaki brown, the wales running down (desaturated into
+    # the palette: under the barricade candle the old mustard read as a lurid orange, ART r6 #4)
+    p.fill(P_SOFA, '#6c5e48')
+    p.stripes(P_SOFA, 3, 1, '#524636', 0.6)
+    p.mottle(P_SOFA, 10, 0.12, steps=4)
+    p.stain(P_SOFA, 20, 30, 10, 7, '#3e3428', 0.4, 0.8, 0.4)
+    p.stain(P_SOFA, 44, 12, 8, 6, '#4a4232', 0.3, 0.8, 0.5)
     # book spines
     R = p.reg(P_BOOKS)
     x = 0
@@ -1534,14 +1536,19 @@ def paint_closet(path):
         R = p.reg(r)
         for x in range(64):
             R[:, x] *= 0.97 + 0.05 * math.sin(x * 1.9 + 0.7 * math.sin(x * 0.37)) ** 2
-        p.mottle(r, 10, 0.05, steps=4)
-        p.grain(r, 0.035, run=1)
+        p.mottle(r, 10, 0.06, steps=4)
+        # the pine under the gloss shows through as grain running up the leaf (ART r6 #7: the
+        # hold looks at these faces for half a minute; they must read as wood, not a dark plane)
+        p.grain(r, 0.07 if inner else 0.045, run=1)
         for (u0, u1) in ((8, 28), (36, 56)):
             for (v0, v1) in ((13, 57), (68, 115)):
-                blk(r, u0, v0, u1, v0 + 1, '#5a5444', 0.55)       # bevel shadow under the panel
-                blk(r, u1 - 1, v0, u1, v1, '#5a5444', 0.45)
-                blk(r, u0, v1 - 1, u1, v1, '#e0d8bc', 0.35)       # catch light on the top bevel
-                blk(r, u0, v0, u0 + 1, v1, '#e0d8bc', 0.25)
+                # the moulding round each panel: a dark bevel under and beside it, a catch light
+                # over and on the other side, two texels wide so it survives the 320x240 pass
+                blk(r, u0 - 1, v0 - 1, u1 + 1, v0 + 1, '#3e3a30', 0.8)
+                blk(r, u1 - 1, v0, u1 + 1, v1, '#4a4538', 0.7)
+                blk(r, u0 - 1, v1 - 1, u1 + 1, v1 + 1, '#e8e0c4', 0.5)
+                blk(r, u0 - 1, v0, u0 + 1, v1, '#dcd4b8', 0.4)
+                blk(r, u0 + 1, v0 + 1, u1 - 1, v1 - 1, '#000000', 0.06)  # the panel's field sits back a shade
         # hands round the knob: a grey bloom, finger smears
         m = p.stain_mask(64, 128, knob_u, 63, 7, 12, rough=0.5)
         R[m] *= 0.86
@@ -1559,6 +1566,17 @@ def paint_closet(path):
             x = int(rng.integers(1, 62))
             y = int(rng.integers(2, 120))
             blk(r, x, y, x + int(rng.integers(1, 3)), y + 1, '#7a5a3a', 0.85)
+        # the free (latch) edge: fingers and years have worn the gloss through to the pine in a
+        # ragged band, chipped; inside the closet it is what the crack's light catches
+        fe = (0, 6) if knob_u < 32 else (58, 64)
+        for y in range(4, 126, 2):
+            if rng.random() < (0.7 if inner else 0.35):
+                x0 = fe[0] + int(rng.integers(0, 3)) if fe[0] == 0 else fe[1] - int(rng.integers(1, 5))
+                blk(r, x0, y, x0 + int(rng.integers(1, 3)), y + int(rng.integers(1, 3)), '#86643e', 0.75)
+        for k in range(14 if inner else 4):
+            x = int(rng.integers(fe[0], fe[1]))
+            y = int(rng.integers(20, 110))
+            blk(r, x, y, x + 1, y + 1, '#5a4028', 0.8)
     leaf(C_DOOR_OUT, '#b4aa8c', 56, False)
     leaf(C_DOOR_IN_L, '#a39a80', 7, True)
     leaf(C_DOOR_IN_R, '#a39a80', 56, True)
@@ -1796,11 +1814,20 @@ def closet_door(mat, coll, name, inner_sign, inner_region, hook=False):
         return (u, z / h)
 
     def flat_quad(x0, x1, z0, z1, y, sgn, reg):
-        pts = [Vector((x0, y, z0)), Vector((x1, y, z0)), Vector((x1, y, z1)), Vector((x0, y, z1))]
-        uvs = [face_uv(q.x, q.z, sgn) for q in pts]
-        if (pts[1] - pts[0]).cross(pts[3] - pts[0]).y * sgn < 0:
-            pts, uvs = pts[::-1], uvs[::-1]
-        m.quad(pts, reg, uvs)
+        # tessellated (~10 x 12 cm cells): the faces are Gouraud-lit by a light a hand's breadth
+        # away (P.1's hold: her set in her lap), and one quad per face would interpolate its four
+        # corners into a flat wash; the grid lets the light fall off across the leaf (ART r6 #7)
+        nx = max(1, round(abs(x1 - x0) / 0.1))
+        nz = max(1, round(abs(z1 - z0) / 0.12))
+        for i in range(nx):
+            for j in range(nz):
+                a0, a1 = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx
+                b0, b1 = z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz
+                pts = [Vector((a0, y, b0)), Vector((a1, y, b0)), Vector((a1, y, b1)), Vector((a0, y, b1))]
+                uvs = [face_uv(q.x, q.z, sgn) for q in pts]
+                if (pts[1] - pts[0]).cross(pts[3] - pts[0]).y * sgn < 0:
+                    pts, uvs = pts[::-1], uvs[::-1]
+                m.quad(pts, reg, uvs)
 
     for sgn in (-1, 1):
         reg = inner_region if sgn == inner_sign else C_DOOR_OUT

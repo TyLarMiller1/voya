@@ -76,13 +76,13 @@
     "Scene": "p1",
     "Spawn": "closet",
     "Location": {
-      "X": 770,
+      "X": 780,
       "Y": 0,
       "Z": 0
     },
     "Yaw": 180,
     "CapsuleLocation": {
-      "X": 770,
+      "X": 780,
       "Y": 0,
       "Z": 87.5
     },

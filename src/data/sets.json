@@ -6,20 +6,20 @@
       "bake": {
         "night": [
           {"id": "table_pool", "pos": [-1.72, 0.95, 0.38], "radius": 0.9, "color": [2.6, 1.2, 0.34], "wrap": 0.2, "pow": 1.6, "note": "the dinner table's two candles: a tight warm pool, then a low wash over the room's west half"},
-          {"id": "table_wash", "pos": [-1.72, 1.0, 0.38], "radius": 3.2, "color": [0.55, 0.25, 0.07], "wrap": 0.35, "pow": 1.5},
+          {"id": "table_wash", "pos": [-1.72, 1.0, 0.38], "radius": 2.3, "color": [0.24, 0.1, 0.03], "wrap": 0.35, "pow": 1.8},
           {"id": "kitchen", "pos": [-2.5, 1.02, -0.8], "radius": 1.4, "color": [1.4, 0.64, 0.18], "wrap": 0.2, "pow": 1.6, "note": "the kitchen candle against the splashback"},
-          {"id": "crt", "pos": [-2.5, 0.72, 1.6], "radius": 3.6, "color": [0.3, 0.44, 0.62], "wrap": 0.4, "dir": [1, 0, 0], "pow": 1.3, "note": "the CRT on the west wall: a cold wash in front of the screen"},
+          {"id": "crt", "pos": [-2.5, 0.72, 1.6], "radius": 2.8, "color": [0.24, 0.36, 0.52], "wrap": 0.4, "dir": [1, 0, 0], "pow": 1.5, "note": "the CRT on the west wall: a cold wash in front of the screen"},
           {"id": "hall_stub", "pos": [0.3, 0.12, -2.95], "radius": 1.5, "color": [1.5, 0.68, 0.19], "wrap": 0.3, "pow": 1.6, "note": "the candle stub on the hall floor (the father stands over it later)"},
-          {"id": "barricade_stub", "pos": [0.54, 0.14, 1.0], "radius": 1.6, "color": [1.3, 0.6, 0.16], "wrap": 0.3, "pow": 1.6, "note": "the stub on the floor by the barricade, under the father: a warm pool on the boards and the sofa's flank"},
+          {"id": "barricade_stub", "pos": [0.45, 0.56, 1.05], "radius": 2.1, "color": [1.7, 0.74, 0.18], "wrap": 0.25, "pow": 2.0, "note": "the opening's key: the stub on the coffee table dragged to the barricade, under the father; a low warm pool on the table, the boards, the barricade, falling off into the dark by ~2 m"},
           {"id": "dresser", "pos": [-0.9, 0.98, -4.86], "radius": 2.6, "color": [1.2, 0.55, 0.15], "wrap": 0.3, "pow": 1.55, "note": "the dresser candle by Leah's door: her room's only warm light, the way in"},
-          {"id": "sodium_east", "pos": [0.5, 2.0, 3.2], "radius": 2.6, "color": [0.22, 0.13, 0.05], "wrap": 0.3, "pow": 1.5, "note": "sodium street light round the south curtains: a faint warm fan on the ceiling and floor"},
-          {"id": "sodium_west", "pos": [-1.9, 2.0, 3.2], "radius": 2.6, "color": [0.22, 0.13, 0.05], "wrap": 0.3, "pow": 1.5},
+          {"id": "sodium_east", "pos": [0.5, 2.0, 3.2], "radius": 1.6, "color": [0.14, 0.08, 0.03], "wrap": 0.3, "pow": 1.8, "note": "sodium street light round the south curtains: a faint warm fan on the ceiling and floor"},
+          {"id": "sodium_west", "pos": [-1.9, 2.0, 3.2], "radius": 1.6, "color": [0.14, 0.08, 0.03], "wrap": 0.3, "pow": 1.8},
           {"id": "moon", "pos": [-1.75, 1.5, -6.1], "radius": 3.4, "color": [0.07, 0.11, 0.17], "wrap": 0.4, "dir": [1, 0, 0], "pow": 1.3, "note": "moonlight through Leah's window: cold, from the west"}
         ],
         "dawn": [
           {"id": "window_west", "pos": [-1.75, 1.45, -6.1], "radius": 5.2, "color": [0.5, 0.54, 0.58], "wrap": 0.5, "dir": [1, 0, 0], "pow": 1.2, "note": "flat grey morning through Leah's window (west) and the two south windows"},
-          {"id": "window_south_east", "pos": [0.5, 1.5, 3.05], "radius": 5.5, "color": [0.42, 0.46, 0.5], "wrap": 0.5, "dir": [0, 0, -1], "pow": 1.2},
-          {"id": "window_south_west", "pos": [-1.9, 1.5, 3.05], "radius": 5.5, "color": [0.42, 0.46, 0.5], "wrap": 0.5, "dir": [0, 0, -1], "pow": 1.2}
+          {"id": "window_south_east", "pos": [0.5, 1.5, 3.05], "radius": 4.4, "color": [0.24, 0.29, 0.36], "wrap": 0.4, "dir": [0, 0, -1], "pow": 1.5, "note": "the living room's windows low and cold: the room round them dead and warm-dark (FlatScene's dawn fill), the light a shaft on the two dead sets (scenes.json p2 living_window, ART r6 #5)"},
+          {"id": "window_south_west", "pos": [-1.9, 1.5, 3.05], "radius": 4.4, "color": [0.24, 0.29, 0.36], "wrap": 0.4, "dir": [0, 0, -1], "pow": 1.5}
         ]
       },
       "glows": [
@@ -32,7 +32,7 @@
         "kitchen": {"pos": [-2.5, 0.9, -0.8], "h": 0.07, "pool": {"size": [0.7, 0.5], "pos": [-2.45, 0.902, -0.72]}},
         "hall": {"pos": [0.3, 0.0, -2.95], "h": 0.08, "pool": {"size": [1.2, 1.2], "pos": [0.3, 0.004, -2.95]}, "note": "on the hall floor"},
         "dresser": {"pos": [-0.9, 0.862, -4.81], "h": 0.1, "pool": {"size": [0.65, 0.4], "pos": [-1.0, 0.864, -4.84]}, "note": "Leah's room: the way in (P.1 moves the aux light here)"},
-        "barricade": {"pos": [0.54, 0.0, 1.0], "h": 0.06, "pool": {"size": [1.0, 1.0], "pos": [0.54, 0.004, 1.0]}, "note": "the stub on the floor by the barricade: the father works over it"}
+        "barricade": {"pos": [0.45, 0.42, 1.05], "h": 0.06, "pool": {"size": [0.8, 0.5], "pos": [0.2, 0.423, 1.0]}, "note": "the stub on the coffee table dragged to the barricade (sets.json flat_p1): the father works over it; P.1's opening key, in frame from where Leah stands"}
       },
       "placements": [
         {"asset": "model.flat.shell_living", "pos": [0, 0, 0], "surface": "wood"},
@@ -65,21 +65,21 @@
       ]
     },
     "flat_p1": {
-      "frame": "P.1's night dressing over 'flat' (the barricade on the front door). Same frame.",
+      "frame": "P.1's night dressing over 'flat' (the barricade on the front door; the coffee table dragged to it, the father's bench, with the opening's candle on it: flat candles.barricade). Same frame.",
       "placements": [
         {"asset": "model.flat.bookcase", "pos": [1.84, 0, 2], "rotY": -90},
         {"asset": "model.flat.sofa", "pos": [1.14, 0, 2], "rotY": -90},
         {"asset": "model.flat.armchair", "pos": [1.2, 0, 0.62], "rotY": -118},
-        {"asset": "model.flat.coffee_table", "pos": [-0.95, 0, 1.95], "rotY": 24}
+        {"asset": "model.flat.coffee_table", "pos": [0.15, 0, 1.0], "rotY": 8}
       ]
     },
     "flat_p2": {
-      "frame": "P.2's dawn dressing over 'flat' (the barricade pushed in, the dead sets on the floor). Same frame; the toppled bookcase (pitched over, not a yaw) stays in p2.ts.",
+      "frame": "P.2's dawn dressing over 'flat' (the barricade pushed in, the dead sets on the floor: the father's chest set, belts cut, and the living-room set pulled off its cabinet, both in the shaft from the south-east window, scenes.json p2 light living_window and glows shaft_*). Same frame; the toppled bookcase (pitched over, not a yaw) stays in p2.ts.",
       "placements": [
         {"asset": "model.flat.sofa", "pos": [0.95, 0, 1.6], "rotY": -62},
         {"asset": "model.flat.armchair", "pos": [1.45, 0, 0.35], "rotY": -150},
         {"asset": "model.flat.coffee_table", "pos": [-0.95, 0, 1.95], "rotY": 24},
-        {"asset": "model.flat.chest_tv", "pos": [-0.04, 0, -2.2], "rotY": 18},
+        {"asset": "model.flat.chest_tv", "pos": [-0.32, 0, 0.3], "rotY": 18},
         {"asset": "model.flat.crt_dead", "pos": [0.3, 0, 0.8], "rotY": 160}
       ]
     },

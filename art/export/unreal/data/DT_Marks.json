@@ -4,12 +4,12 @@
     "Scene": "p1",
     "Mark": "father",
     "Location": {
-      "X": -140,
-      "Y": 42,
+      "X": -156,
+      "Y": 52,
       "Z": 0
     },
-    "Yaw": 42,
-    "MeshYaw": -48,
+    "Yaw": 30,
+    "MeshYaw": -60,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,

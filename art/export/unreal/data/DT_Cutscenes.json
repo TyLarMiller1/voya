@@ -20,7 +20,7 @@
   },
   {
     "Name": "p2_morning",
-    "Duration": 33.4,
+    "Duration": 34,
     "LockInput": true,
     "Skippable": true,
     "Actors": [

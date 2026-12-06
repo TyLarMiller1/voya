@@ -3,16 +3,18 @@ import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createLight } from '../rendering/lighting';
-import { createGlowMaterial } from '../assets/placeholderModels';
 import { FlatScene, type ArchBlanket } from './flat/FlatScene';
 import { Takes, findMesh } from './flat/cast';
 import { TvBattery } from './flat/tvBattery';
+import { BatteryLamp } from './flat/batteryLamp';
+import { CrackLight } from './flat/crackLight';
 import { handOver } from './flat/bridge';
 import { HoldToSkip } from './flat/holdSkip';
 import { hasSeen, markSeen } from './flat/seen';
 import type { BeatDef } from '../data/schema';
 import type { Action } from '../core/Input';
 import type { BoxCollider } from '../core/Collision';
+import type { ArmsCarry } from '../player/ViewArms';
 
 /**
  * P.1 "The TV Night" (script.md P.1): young Leah, nine, in the family flat eighteen
@@ -20,14 +22,21 @@ import type { BoxCollider } from '../core/Collision';
  * keeping a small TV on.
  *
  * Beats (game time; the numbers are the scene's own pacing, the words are dialogue.json):
- *  1. Opening, out of black (fadeIn 0: the scene fades itself in over FADE_IN s). Leah stands
- *     by the hall arch. The father hunches over the barricade against the front door with an
- *     old set belted to his chest, the mother holds the small portable TV. As the picture comes
- *     up the move is hers (FEEL r5 #3), at a frightened child's pace (OPENING_PACE), in a living
+ *  1. Opening, out of black (fadeIn 0: the scene fades itself in over tuning fadeIn s). Leah
+ *     stands by the hall arch. Candlelight (ART r6 #4): the key is one low candle on the coffee
+ *     table dragged to the barricade (sets.json flat candles.barricade, the 'aux' light, the
+ *     bake barricade_stub), in frame from where she stands (her eyes a little down on it,
+ *     tuning openingPitch): a warm pool on the table, the barricade and her father's front,
+ *     her mother's back rimmed by it, everything past ~2 m falling to blue-black (the flat's
+ *     night fill, FlatScene NIGHT_FILL); the dinner table's two candles a second, smaller pool;
+ *     the parents' sets the only cool light. The father hunches over the barricade against the
+ *     front door with an old set belted to his chest, the mother holds the small portable TV.
+ *     As the picture comes up the move is hers (FEEL r5 #3), at a frightened child's pace
+ *     (tuning openingPace), in a living
  *     room closed by what is in it: the blackout curtain nailed across the hall arch ("Lights
  *     off. Every one of them.": SM_Flat_ArchBlanket at mark `arch_blanket`, a soft collider,
- *     FlatScene.addArchBlanket), the barricade on the front door, the furniture, the stub
- *     candle on the floor and her parents' bodies (soft colliders that follow them,
+ *     FlatScene.addArchBlanket), the barricade on the front door, the furniture, the candle's
+ *     table and her parents' bodies (soft colliders that follow them,
  *     placeBodies). Every place she stops has a visible thing stopping her. p1_opening plays
  *     wherever she stands; on "Leah, baby..." the move is held (owner `p1:opening`, a push is
  *     answered with a weight shift, updateNudge) and the mother comes to her and kneels to her
@@ -38,7 +47,7 @@ import type { BoxCollider } from '../core/Collision';
  *     holds the frame.
  *  2. "A long silence outside": the rain and the far siren drop out, the room tone with them;
  *     then the wet steps on the stairwell behind the front door (occluded); her mother goes to the
- *     arch (mark mother_arch) and drags the curtain aside to the jamb (ARCH_*); every TV in the
+ *     arch (mark mother_arch) and drags the curtain aside to the jamb (tuning arch*); every TV in the
  *     flat flickers at once, the father turns: "Closet. Now." Objective p1_closet, flag
  *     p1_closet_now, a checkpoint save (spawn closet_now). The move is free.
  *  3. The walk: hall, Leah's room, the closet. The TV battery (scenes.json tvBattery, see
@@ -50,46 +59,45 @@ import type { BoxCollider } from '../core/Collision';
  *     teaches MOVE and LOOK only). If it dies: the static cuts, the stairwell again, a fade,
  *     and a gentle restart at the checkpoint with a fresh battery (save.restore; the opening
  *     is not replayed: flag p1_closet_now). Reaching the closet forgives: within
- *     CLOSET_FORGIVE of the p1_closet box the set cannot die (TvBattery floor), and a set
+ *     tuning closetForgive of the p1_closet box the set cannot die (TvBattery floor), and a set
  *     already dead cannot start the cutscene (flag p1_tv_dead guards the trigger; fail()
  *     stands down if the phase moved on).
  *  4. The trigger p1_closet plays cutscene p1_closet, three shots from inside the closet: Leah's
  *     point of view (her body hidden, the set placed where she holds it) up at her mother
  *     kneeling in the doorway, framed by the door leaves; a single on her face for "I love you";
  *     the leaf closing across her face from Leah's eyes, then a glide into them (sitting, eye
- *     0.72 m). Her key is Leah's set, from below, cold, flickering with the static (TV_KEY);
- *     it follows the closing leaf down (TV_KEY_SHUT). On that line her mouth barely moves and
+ *     0.72 m). Her key is Leah's set, from below, cold, flickering with the static (tuning tvKey);
+ *     it follows the closing leaf down (tvKeyShut). On that line her mouth barely moves and
  *     trembles (MOUTH_*, over BaseScene's lip flap). With the door shut she gets up and goes, a
- *     shadow past the crack (MOTHER_LEAVE*). Hand-over: objective p1_still, emit p1.hold_still.
+ *     shadow past the crack (tuning motherLeave*). Hand-over: objective p1_still, emit p1.hold_still.
  *  5. Hold still (scenes.json p1 beats.hold_still): the move locked (`p1:closet`), the look limited to the
  *     crack (PlayerController.lookLimit: she can look away, at the closet wall or her TV).
  *     Down the hall her father stands guard over the hall candle; a floorboard; his screen
  *     bends; something tall crosses the living room behind him; he turns to it. The scare
- *     (SCARE_*, dread, no sting): every TV in the flat flickers at once, then everything cuts to
+ *     (dread, no sting): every TV in the flat flickers at once, then everything cuts to
  *     silence, every screen black, her own set too for a breath; when it comes back his static
  *     has stopped and he is gone, the hall candle with him. One low floorboard in the silence.
  *     The mother screams "Leah!" once, off screen. Then nothing: only Leah's TV hisses in her
  *     arms. The view holds on the crack, a hard cut to black, and the hiss goes on over the
  *     black into P.2 (played with `persist` and handed over: flat/bridge.ts).
  *     Mix: the scream is the loudest thing in the scene, a few dB over the dialogue, never a
- *     sting (through the wall: occluded, scenes.json p1 sounds.scream; the measured mix at SCREAM_OCCLUSION).
- * The battery lamp: a small strip on the set's front panel under the dials, with a soft halo
- * so it reads at 320x240 (TV_LED_*): green; amber, blinking at 1.2 Hz, once the battery is
- * low; red, blinking faster, near empty. REDUCE FLASHING: it pulses smoothly instead.
+ *     sting (through the wall: occluded, scenes.json p1 sounds.scream; the measured mix at tuning screamOcclusion).
+ * The battery lamp: flat/batteryLamp.ts (green; amber, blinking, once low; red near empty).
+ * The crack's light at the hold: flat/crackLight.ts.
  * REDUCE FLASHING: the flickers dim and swell instead of strobing; no screen static spike.
  * Unreal: one Level Sequence per cutscene (p1_closet in cutscenes.json); beat 5 is the data
  * timeline beats.hold_still (DT_Beats: an event track keyed at each beat's time); beats 1-2 are
- * a Sequence driven from the level blueprint with the timings of the constants below. The
+ * a Sequence driven from the level blueprint with the timings of scenes.json p1 `tuning`. The
  * blocking is scenes.json p1 `marks` (DT_Marks); the set is sets.json flat + flat_p1.
  */
 
-/** Seconds the scene takes to come out of black at the start. */
-const FADE_IN = 3.2;
-/** Young Leah: a nine-year-old's body (PlayerController tuning). */
+/**
+ * The scene's design numbers (timings, distances, speeds, levels) are data: scenes.json p1
+ * `tuning` (DT_SceneTuning, units and notes there), read once into `this.tune` (P1Scene.tune).
+ * What stays here is rendering and animation feel.
+ */
+/** Young Leah: a nine-year-old's body (PlayerController tuning; her speeds are tuning youngWalk / youngRun / youngCrouch). */
 const YOUNG = {
-  walk: 1.0,
-  run: 2.4,
-  crouch: 0.7,
   eyeStand: 1.18,
   eyeCrouch: 0.78,
   radius: 0.22,
@@ -99,65 +107,28 @@ const YOUNG = {
   strideCrouch: 0.38,
   bobAmount: 0.026,
 };
-/** Sitting on the closet floor. */
-const SEATED_EYE = 0.72;
 /**
  * The view through the crack: centred down the hall (+z), how far she can turn, and look up/down
- * (not down into her lap: the set lies there out of the frame, see HOLD_*).
+ * (not down into her lap: the set lies there out of the frame).
  */
 const CRACK_LOOK = { yaw: Math.PI, yawRange: 0.62, pitchMin: -0.45, pitchMax: 0.32, soft: 0.14 };
 /**
- * The hold (FEEL r4 #1, ART r4 #1: the crack must read). Her face is at the crack, seated
- * (scenes.json p1 spawn `closet`: her eye 10 cm behind the leaves), so the strip of hall fills
- * about a third of the frame between two near-black leaves: the only bright vertical in view.
- * The door, not latched, eases back to CRACK_DEG. The set lies in her lap below the frame:
- * its glow is a dim cold wash on the coats behind her (HOLD_TV_KEY of its power, HOLD_TV_LIGHT
- * from the set, toward the back of the closet), never a key on the leaves' inner faces.
- * Measured in the 320x240 PS1 pass (mean luma, rows 60-180): leaves ~11 of 255 against a
- * strip of 30-70 (round 3: leaves 26, the same grey as the hall). The darks are steep under the
- * grade: 0.006 already lifts the leaves ~5 levels, 0.1 doubled them.
+ * The hold (ART r6 #7, after FEEL r4 #1 / ART r4 #1: the crack must read). Her face is at the
+ * crack, seated (scenes.json p1 spawn `closet`: her eye 20 cm behind the hinge line, far enough
+ * that the leaves' panels, grain and stickers read). The two leaves, not latched, ease back
+ * open (tuning crackDeg / crackDegRight): a strip of hall about a quarter of the frame wide
+ * between two leaves she can see are doors. The set lies in her lap below the frame; its light
+ * (holdTvKey of its power, holdTvLightY / holdTvLightZ: low, just inside the leaves) licks cold
+ * and flickering up the leaves' inner faces from the crack outward (the leaves are tessellated
+ * so the Gouraud falloff shows), and a thin warm rim of the hall's candlelight catches each
+ * crack lip (flat/crackLight.ts: tuning rimWarm, lickCold). Measured in the 320x240 PS1 pass
+ * (mean luma, rows 60-180): see scripts/smoke.cjs prologueRound6.
  */
-const CRACK_DEG = 20;
-const HOLD_TV_KEY = 0.006;
-/** The room's ambient at the hold (x its scenes.json level): the closet's dark is near black, the hall keeps its baked light. */
-const HOLD_AMBIENT = 0.25;
-const HOLD_TV_LIGHT: [number, number, number] = [0, 0.05, -0.42];
-/**
- * The thing behind him must read as a silhouette taller than the doors: the candle in her
- * parents' room (the room it comes out of) is the hold's backlight, the 'table' light moved to
- * scenes.json p1 mark `hold_backlight` (the living room is out of sight from the closet): a
- * warm pool on the far hall walls that the figure crosses in front of. It dies in the silence.
- */
-const BACKLIGHT_POWER = 2.1;
-const BACKLIGHT_RANGE = 4.2;
-/** His chest set's cold light at the hold (the aux light): strong enough that the warp moves on the hall walls. */
-const GUARD_LIGHT = 1.05;
-const GUARD_RANGE = 3.0;
-/**
- * The opening holds her still (her mother is talking to her): a push on the move keys is
- * answered, never ignored (FEEL r4 #6): a small shuffle of her weight toward it (NUDGE m,
- * eased out and back) and her pyjamas rustling, at most every NUDGE_GAP s.
- */
-const NUDGE = 0.022;
-const NUDGE_GAP = 1.1;
-/** Her pace while the opening has her free in the living room (Input.moveScale: a frightened nine-year-old's shuffle). */
-const OPENING_PACE = 0.7;
+/** The crack's colours: the hall's candlelight on the lips, her set's static licking up the leaves. */
+const RIM_WARM = '#ffae62';
+const LICK_COLD = '#9cc4e8';
 /** Her parents' bodies as soft colliders while they are in the living room (half extents, m). */
 const BODY: [number, number, number] = [0.2, 1.62, 0.2];
-/**
- * The arch curtain: her mother sets off for it ARCH_GO s after the stairwell starts, crosses in
- * ARCH_WALK s to mark mother_arch, and drags it aside to the jamb in ARCH_DRAW s (a cloth sweep,
- * sfx.brush.fabric at ARCH_SWEEP); it is open before "Closet. Now."
- */
-const ARCH_GO = 0.5;
-const ARCH_WALK = 1.5;
-const ARCH_DRAW = 0.9;
-const ARCH_SWEEP = 1.2;
-/** The closest she kneels to her daughter (m): nearer than the authored gap, she kneels where she is (never on her). */
-const KNEEL_MIN = 0.75;
-/** Within this many metres of the p1_closet box the set cannot die (TvBattery floor CLOSET_FLOOR). */
-const CLOSET_FORGIVE = 1.0;
-const CLOSET_FLOOR = 0.04;
 /**
  * The movement keys as Input tracks them (forward, back, left, right): Input.isDown reads its
  * held-key set, which holds the movement keys too (its Action type names only the buttons).
@@ -166,47 +137,20 @@ const MOVE_KEYS = ['forward', 'back', 'left', 'right'] as unknown as readonly [A
 /** The held set's static: a cool CRT blue-white (a pure white read as a lamp), and its gain at full battery. */
 const HELD_SCREEN_TINT = '#c8dcf0';
 const HELD_SCREEN_GAIN = 0.95;
-/** Hiss loop (volume): her own set in her arms (the CRT's and the father's: scenes.json p1 sounds). */
-const HISS_HELD = 0.032;
-/**
- * Where the set sits in her arms, camera space (m): low in the frame, hugged to her, the
- * screen turned up to her face (she watches the static: the battery shows in it).
- */
-// (its pose: scenes.json p1 tvBattery.holdAt / holdTilt, camera space)
-/**
- * The closet cutscene: Leah's set is the mother's key, from below, cold and flickering with the
- * static (TV_KEY x the held light); it falls to TV_KEY_SHUT as the door closes between them.
- */
-const TV_KEY = 2.8;
-const TV_KEY_SHUT = 0.35;
 /**
  * "I love you so much": the mother's mouth barely moves (her voice is breaking, she will not cry
  * in front of her): the line's syllables at MOUTH_SOFT of the full flap, a tremor under them.
  */
 const MOUTH_SOFT = 0.14;
 const MOUTH_TREMOR = 0.045;
-/** Seconds she takes to pull the closet door to (slowly: she is looking at her daughter until it shuts). */
-const CLOSET_SHUT = 1.4;
-/** How far the leaf is left open when she has pulled it to (degrees): a finger's width. */
-const CLOSET_SHUT_DEG = 4;
-/** After the door: she gets up and goes, a shadow beyond the crack (from, to; seconds). */
-const MOTHER_LEAVE_AT = 1.5;
-const MOTHER_LEAVE = 1.8;
 const SOFT_LINE = 'p1_080_mother';
 /**
  * The opening's blocking (P.1 beat 1): the father at the barricade, three-quarters to Leah, over
- * the candle on the floor (mark father; A_Father_Strap: cinching the belts, pressing
- * the tape down); after the hand-over the mother rises and steps back and aside toward the
- * window (mark mother_aside, facing the door), so the father, the barricade and the flickering sets
- * hold the frame for the stairwell beat and "Closet. Now."
- */
-/** Seconds after the set leaves her hands that she steps aside, and how long it takes. */
-const ASIDE_AT = 1.6;
-const ASIDE_DUR = 1.8;
-/** Seconds she takes to step in and go down on one knee; and to rise after the hand-over. */
-const KNEEL_IN = 1.3;
-const RISE = 1.6;
-/**
+ * the candle on the coffee table dragged to it (mark father; A_Father_Strap: cinching the belts,
+ * pressing the tape down); after the hand-over the mother rises and steps back and aside toward
+ * the window (mark mother_aside, facing the door), so the father, the barricade and the
+ * flickering sets hold the frame for the stairwell beat and "Closet. Now."
+ *
  * The hold-still timeline is data: scenes.json p1 `beats.hold_still` (seconds from the
  * hand-over, a beat id, a duration where the beat has one, a note saying what it does;
  * exported as DT_Beats). holdStill() waits for each beat's time on game time and holdBeat()
@@ -217,8 +161,6 @@ const RISE = 1.6;
  * Then `groan` (one low floorboard where he stood), `scream`, `black` (the cut to black, her
  * hiss alone) and `to_p2` (P.2 fades in out of it).
  */
-/** The room tone's level in the silence (0..1): air, never a dropout. */
-const SILENCE_AIR = 0.06;
 /** Her set's hiss, handed over to P.2 (flat/bridge.ts). */
 const HISS_BRIDGE = 'flat.hiss';
 /**
@@ -226,28 +168,13 @@ const HISS_BRIDGE = 'flat.hiss';
  * blocks; L = the mean K-weighted level over the window): the opening's lines sit at L -16.5..-18.4,
  * M -12.7..-14.5. The dread cues stand clear of the room: the stairwell (scenes.json p1
  * sounds.stairwell 2.2, stairwell_near 2.6; +6 dB) L -30.7 / M -26.9 over a silence bed of
- * L -34.3 / M -34.1; the father's screen bend (WARP_VOL, WARP_PEAK; the warp +11 dB, it sat ~10 dB
- * under the hold's hiss bed) lifts the hold from L -34.4 to about -31.4; the flicker M -17.8.
+ * L -34.3 / M -34.1; the father's screen bend (tuning warpVol, warpPeak; the warp +11 dB, it sat
+ * ~10 dB under the hold's hiss bed) lifts the hold from L -34.4 to about -31.4; the flicker M -17.8.
  * The mother's scream (from the living room through the hall and Leah's door, voice bus) is the
- * loudest thing in P.1, never a sting: sounds.scream 3.9 (was 2.3), occluded SCREAM_OCCLUSION,
- * M -8.6 LUFS and L(3 s) -13.6, ~4 LU over the dialogue, peak -2.2 dBFS (under the output
- * ceiling, -1; the jump-scare sting stays ~3 LU over it at M -5.6).
+ * loudest thing in P.1, never a sting: sounds.scream 3.9 (was 2.3), occluded tuning
+ * screamOcclusion, M -8.6 LUFS and L(3 s) -13.6, ~4 LU over the dialogue, peak -2.2 dBFS (under
+ * the output ceiling, -1; the jump-scare sting stays ~3 LU over it at M -5.6).
  */
-// (its level and reach: scenes.json p1 sounds.scream)
-const SCREAM_OCCLUSION = 0.45;
-/** The father's screen bend (sfx.p1.warp at his chest): its level when it has bent in, and at the flicker. */
-const WARP_VOL = 0.25;
-const WARP_PEAK = 0.42;
-/** The battery lamp: a strip on the front panel (SM_PortableTV frame: +z front, +y up, m). */
-const TV_LED_AT: [number, number, number] = [0.066, 0.056, 0.0772];
-const TV_LED_SIZE: [number, number] = [0.034, 0.011];
-/** The halo's opacity: faint while all is well, stronger once the lamp warns (low / empty). */
-const LED_HALO_OK = 0.24;
-const LED_HALO_WARN = 0.5;
-/** Blink rates (Hz): amber when low, red near empty (both well under 3 Hz). */
-const LED_BLINK_LOW = 1.2;
-const LED_BLINK_EMPTY = 2.2;
-
 type Phase = 'opening' | 'walk' | 'closet' | 'hold' | 'end' | 'fail';
 
 const _v = new THREE.Vector3();
@@ -258,12 +185,6 @@ const _to = new THREE.Vector3();
 const _tq = new THREE.Quaternion();
 /** The set's pivot (base centre) below the slot's centre. */
 const _pivot = new THREE.Matrix4().makeTranslation(0, -0.08, 0);
-/** The lamp's colours: muted so the green never outshouts the screens (ART r4 #11); amber and red are the alarm. */
-const LED_GREEN = new THREE.Color('#58b84e');
-const LED_AMBER = new THREE.Color('#ffb02a');
-const LED_RED = new THREE.Color('#ff2a14');
-const LED_DIM = new THREE.Color('#3a0804');
-const LED_OFF = new THREE.Color('#000000');
 const _hl = new THREE.Vector3();
 const _hr = new THREE.Vector3();
 /** `a` moved by whole turns to within half a turn of `near` (a turn the short way round). */
@@ -299,6 +220,73 @@ export default class P1Scene extends FlatScene {
   private readonly fatherGuard = this.markV('father_guard');
   private readonly figureFrom = this.markV('figure_from');
   private readonly figureTo = this.markV('figure_to');
+  /**
+   * The scene's design numbers (scenes.json p1 `tuning`, DT_SceneTuning: units and notes there),
+   * read once. The fallbacks are the values they replaced (a missing row warns once).
+   */
+  private readonly tune = {
+    fadeIn: this.tuningValue('fadeIn', 3.2),
+    openingPitch: this.tuningValue('openingPitch', -8),
+    openingPace: this.tuningValue('openingPace', 0.7),
+    youngWalk: this.tuningValue('youngWalk', 1.0),
+    youngRun: this.tuningValue('youngRun', 2.4),
+    youngCrouch: this.tuningValue('youngCrouch', 0.7),
+    nudge: this.tuningValue('nudge', 0.022),
+    nudgeGap: this.tuningValue('nudgeGap', 1.1),
+    kneelMin: this.tuningValue('kneelMin', 0.75),
+    kneelIn: this.tuningValue('kneelIn', 1.3),
+    rise: this.tuningValue('rise', 1.6),
+    asideAt: this.tuningValue('asideAt', 1.6),
+    asideDur: this.tuningValue('asideDur', 1.8),
+    handoverToHush: this.tuningValue('handoverToHush', 1.2),
+    hushToStairwell: this.tuningValue('hushToStairwell', 3.6),
+    stairwellToFlicker: this.tuningValue('stairwellToFlicker', 2.5),
+    flicker: this.tuningValue('flicker', 0.9),
+    fatherTurn: this.tuningValue('fatherTurn', 0.8),
+    turnToLine: this.tuningValue('turnToLine', 0.5),
+    lineToWalk: this.tuningValue('lineToWalk', 0.6),
+    archGo: this.tuningValue('archGo', 0.5),
+    archWalk: this.tuningValue('archWalk', 1.5),
+    archDraw: this.tuningValue('archDraw', 0.9),
+    archSweep: this.tuningValue('archSweep', 1.2),
+    hissHeld: this.tuningValue('hissHeld', 0.032),
+    closetForgive: this.tuningValue('closetForgive', 1.0),
+    closetFloor: this.tuningValue('closetFloor', 0.04),
+    seatedEye: this.tuningValue('seatedEye', 0.72),
+    tvKey: this.tuningValue('tvKey', 2.8),
+    tvKeyShut: this.tuningValue('tvKeyShut', 0.35),
+    closetShut: this.tuningValue('closetShut', 1.4),
+    closetShutDeg: this.tuningValue('closetShutDeg', 4),
+    motherLeaveAt: this.tuningValue('motherLeaveAt', 1.5),
+    motherLeave: this.tuningValue('motherLeave', 1.8),
+    crackDeg: this.tuningValue('crackDeg', 30),
+    crackDegRight: this.tuningValue('crackDegRight', 16),
+    holdTvKey: this.tuningValue('holdTvKey', 0.18),
+    holdTvLightY: this.tuningValue('holdTvLightY', 0.25),
+    holdTvLightZ: this.tuningValue('holdTvLightZ', -7.72),
+    holdTvRange: this.tuningValue('holdTvRange', 1.2),
+    holdAmbient: this.tuningValue('holdAmbient', 0.25),
+    rimWarm: this.tuningValue('rimWarm', 0.26),
+    lickCold: this.tuningValue('lickCold', 0.12),
+    backlightPower: this.tuningValue('backlightPower', 2.1),
+    backlightRange: this.tuningValue('backlightRange', 4.2),
+    guardLight: this.tuningValue('guardLight', 1.05),
+    guardRange: this.tuningValue('guardRange', 3.0),
+    warpVol: this.tuningValue('warpVol', 0.25),
+    warpPeak: this.tuningValue('warpPeak', 0.42),
+    silenceAir: this.tuningValue('silenceAir', 0.06),
+    screamOcclusion: this.tuningValue('screamOcclusion', 0.45),
+    ledBlinkLow: this.tuningValue('ledBlinkLow', 1.2),
+    ledBlinkEmpty: this.tuningValue('ledBlinkEmpty', 2.2),
+    holdCarryPitch: this.tuningValue('holdCarryPitch', -6),
+    holdCarryYaw: this.tuningValue('holdCarryYaw', -4),
+  };
+  /** The set's carry in her arms (ViewArms `carry`): turned about her eye, low and a little right. */
+  private readonly carry: ArmsCarry = {
+    offset: [0, 0, 0],
+    pitch: THREE.MathUtils.degToRad(this.tune.holdCarryPitch),
+    yaw: THREE.MathUtils.degToRad(this.tune.holdCarryYaw),
+  };
   private phase: Phase = 'opening';
   private battery!: TvBattery;
   private father!: { obj: THREE.Object3D; takes: Takes };
@@ -312,13 +300,19 @@ export default class P1Scene extends FlatScene {
   private tv!: THREE.Object3D;
   private tvScreen!: THREE.MeshLambertMaterial;
   private tvLight!: THREE.PointLight;
+  /** The dinner table's candles: scenes.json p1 light 'table'. */
+  private readonly tablePower = this.lightDef('table').intensity;
+  /** The barricade candle's light (the opening's key): scenes.json p1 light 'aux'. */
+  private readonly auxPower = this.lightDef('aux').intensity;
   /** The held TV's light (cold) at full battery: scenes.json p1 light 'tv'. */
   private readonly tvPower = this.lightDef('tv').intensity;
   /** The set in her arms, camera space (scenes.json p1 tvBattery.holdAt / holdTilt). */
   private readonly HOLD_AT = new THREE.Vector3(...(this.def.tvBattery?.holdAt ?? [0, -0.2, -0.42]));
   private readonly HOLD_TILT = this.def.tvBattery?.holdTilt ?? -0.5;
-  private tvLed!: THREE.MeshLambertMaterial;
-  private tvLedHalo!: THREE.MeshLambertMaterial;
+  /** The battery lamp on the set (flat/batteryLamp.ts). */
+  private lamp!: BatteryLamp;
+  /** The light on the closet leaves' lips at the hold (flat/crackLight.ts). */
+  private crack!: CrackLight;
   /** The set rides in the mother's hands (placed between them each frame). */
   private tvInHands = false;
   private motherStep: { t: number; from: THREE.Vector3; fromYaw: number; toYaw: number } | null = null;
@@ -346,10 +340,10 @@ export default class P1Scene extends FlatScene {
   private heldBlack = 0;
   private figureWalk: { t: number; dur: number } | null = null;
   private fatherTurn: { t: number; dur: number; from: number; to: number } | null = null;
-  /** Multiplier on the set's light (the closet cutscene's key, TV_KEY), eased toward tvKeyTo. */
+  /** Multiplier on the set's light (the closet cutscene's key, this.tune.tvKey), eased toward tvKeyTo. */
   private tvKey = 1;
   private tvKeyTo = -1;
-  /** Seconds into the mother's exit from the closet doorway (MOTHER_LEAVE), or -1. */
+  /** Seconds into the mother's exit from the closet doorway (this.tune.motherLeave), or -1. */
   private motherLeave = -1;
   /** The opening's run: a skip bumps it, so the opening's pending steps stand down. */
   private openingGen = 0;
@@ -358,7 +352,7 @@ export default class P1Scene extends FlatScene {
   /** The opening's answer to a push on the move keys: offset now (m, eased back), where she stands, seconds since the last rustle. */
   private nudge = new THREE.Vector3();
   private nudgeBase = new THREE.Vector3();
-  private nudgeGap = NUDGE_GAP;
+  private nudgeGap = this.tune.nudgeGap;
   /** Where the mother kneels to her (kneelToHer: relative to where Leah stands). */
   private kneelAt = new THREE.Vector3();
   /** The crouch hint waits until the move hint has gone (she is in her room by then). */
@@ -374,8 +368,15 @@ export default class P1Scene extends FlatScene {
   private arch!: ArchBlanket;
   private readonly motherArchAt = this.markV('mother_arch');
   private readonly motherArchYaw = THREE.MathUtils.degToRad(this.mark('mother_arch').yaw);
-  /** The p1_closet trigger's box on the floor plan (min x, min z, max x, max z), for CLOSET_FORGIVE. */
+  /** The p1_closet trigger's box on the floor plan (min x, min z, max x, max z), for this.tune.closetForgive. */
   private closetBox: [number, number, number, number] | null = null;
+  /** The battery lamp's materials (scripts/smoke.cjs reads them). */
+  get tvLed(): THREE.MeshLambertMaterial {
+    return this.lamp.led;
+  }
+  get tvLedHalo(): THREE.MeshLambertMaterial {
+    return this.lamp.halo;
+  }
 
   constructor(ctx: GameContext) {
     super('p1', ctx, 'night');
@@ -447,19 +448,8 @@ export default class P1Scene extends FlatScene {
     // the light sits just off the glass, level with the case front (which it only grazes, so the
     // case never flares) and washes what faces the screen: the mother's front, Leah's face, walls
     this.lightOnSet();
-    // the battery lamp: a strip on the front panel under the dials, facing her when she holds
-    // the set, and a soft halo round it so it reads at 320x240 (several pixels in the hold); it
-    // sits in the BATT window painted on SM_PortableTV's panel (TV_LED_AT / TV_LED_SIZE).
-    this.tvLed = this.own(createPS1Material({ color: '#000000', emissive: '#58b84e', noSnap: true }));
-    const led = new THREE.Mesh(new THREE.BoxGeometry(TV_LED_SIZE[0], TV_LED_SIZE[1], 0.003), this.tvLed);
-    led.position.set(...TV_LED_AT);
-    this.tv.add(led);
-    this.tvLedHalo = this.own(createGlowMaterial('#58b84e', LED_HALO_OK, false, 'radial'));
-    // a tight halo, a little past the strip: it reads at 320x240 without becoming a green blob
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(TV_LED_SIZE[0] * 1.8, TV_LED_SIZE[1] * 2.8), this.tvLedHalo);
-    halo.position.set(TV_LED_AT[0], TV_LED_AT[1], TV_LED_AT[2] + 0.003);
-    halo.renderOrder = 4;
-    this.tv.add(halo);
+    // the battery lamp on its front panel (flat/batteryLamp.ts)
+    this.lamp = new BatteryLamp(this.tv, (m) => this.own(m), { blinkLow: this.tune.ledBlinkLow, blinkEmpty: this.tune.ledBlinkEmpty });
     this.tv.traverse((o) => {
       o.frustumCulled = false;
     });
@@ -467,6 +457,16 @@ export default class P1Scene extends FlatScene {
     // young Leah, huddled (the cutscene's stand-in body)
     this.huddle = this.addCast('model.leah_young', this.huddleMark.pos, this.huddleMark.yaw, 'A_LeahYoung_Huddle', 'youngleah', 3);
     this.huddle.obj.visible = false;
+
+    // the hold's light on the closet leaves' lips (the left leaf's inner face is its local -z, the
+    // right one, hung turned round, its +z): shown at the hold only
+    this.crack = new CrackLight(
+      [
+        { model: this.doors.closetL.model, width: this.doors.closetL.width, inner: -1 },
+        { model: this.doors.closetR.model, width: this.doors.closetR.width, inner: 1 },
+      ],
+      (m) => this.own(m), RIM_WARM, LICK_COLD,
+    );
 
     // the first-person hold: the set in the lower frame
     this.view.add(this.slot);
@@ -538,11 +538,14 @@ export default class P1Scene extends FlatScene {
   /**
    * Her arms (ViewArms, SK_LeahYoungArms) hug the set: the slot rides SOCKET_Hold (the set's
    * base centre in her grip) through A_LeahYoungArms_HoldTV; without the rig it stays on the camera.
+   * Carried low and a little right (ViewArms `carry`, tuning holdCarryPitch / holdCarryYaw: turned
+   * about her eye, so the set keeps its look and only moves in the frame): a bottom-of-frame
+   * presence under the room, never a slab across its middle third (ART r6 #8).
    */
   private armsHold(raise: number): void {
     const arms = this.ctx.player.arms;
     if (this.slot.parent !== this.view && arms.rig === 'young') return;
-    arms.show('young', { raise });
+    arms.show('young', { raise, carry: this.carry });
     void arms.play('A_LeahYoungArms_HoldTV');
     if (arms.attach(this.slot, 'SOCKET_Hold', { blend: 0, release: 'restore' })) {
       this.slot.position.set(0, -_pivot.elements[13], 0);
@@ -559,7 +562,7 @@ export default class P1Scene extends FlatScene {
   /**
    * The set in the huddled girl's arms for the closet cutscene: placed in the scene where her
    * hands hold it (not parented to her), so the cutscene can hide her body for its point-of-view
-   * shots while the set, its static and its light stay: the light is the mother's key (TV_KEY).
+   * shots while the set, its static and its light stay: the light is the mother's key (this.tune.tvKey).
    */
   private tvToHuddle(): void {
     this.tvInHands = false;
@@ -578,11 +581,14 @@ export default class P1Scene extends FlatScene {
     // the key: just off the glass, up toward the doorway, where the mother kneels
     this.scene.add(this.tvLight);
     this.tvLight.position.set(this.tv.position.x - 0.08, this.tv.position.y + 0.22, this.tv.position.z + 0.2);
-    this.tvKey = TV_KEY;
+    this.tvKey = this.tune.tvKey;
   }
 
   enter(ctx: GameContext, spawnId?: string): void {
     Object.assign(ctx.player.tuning, YOUNG);
+    ctx.player.tuning.walk = this.tune.youngWalk;
+    ctx.player.tuning.run = this.tune.youngRun;
+    ctx.player.tuning.crouch = this.tune.youngCrouch;
     super.enter(ctx, spawnId);
     this.battery = new TvBattery(this.def.tvBattery ?? { walkSeconds: 13, runFactor: 4, start: 1, low: 0.45 });
     this.skipper = new HoldToSkip(ctx);
@@ -639,11 +645,13 @@ export default class P1Scene extends FlatScene {
     this.tvToMother();
     // held while the picture comes up out of black; then the move is hers
     this.holdHer(true);
+    // her eyes a little down, on the candle on the barricade's table: the frame's key (ART r6 #4)
+    ctx.player.pitch = THREE.MathUtils.degToRad(this.tune.openingPitch);
     ctx.fade.cut(1);
-    void ctx.fade.to(0, FADE_IN);
+    void ctx.fade.to(0, this.tune.fadeIn);
     // a replay may skip the opening (seen once in this browser: flat/seen.ts)
     if (hasSeen('p1.opening')) this.skipper.start();
-    if (!live(await this.wait(FADE_IN - 0.6))) return;
+    if (!live(await this.wait(this.tune.fadeIn - 0.6))) return;
     // the move and the look are hers (the curtained arch, the barricade and the furniture keep
     // her in the living room): say so. The hint teaches MOVE and LOOK only: running costs the
     // set's battery (ui.json hints.move)
@@ -655,27 +663,27 @@ export default class P1Scene extends FlatScene {
     // cut short before "Leah, baby" ended: the kneel and the hand-over still happen
     this.kneelToHer();
     this.startHandover();
-    if (!live(await this.wait(1.2))) return;
+    if (!live(await this.wait(this.tune.handoverToHush))) return;
     // a long silence outside
     this.rain?.setVolume(0, 3.0);
     this.siren?.setVolume(0, 2.2);
     ctx.audio.setRoomTone(0.25, 2.6);
-    if (!live(await this.wait(3.6))) return;
+    if (!live(await this.wait(this.tune.hushToStairwell))) return;
     // the stairwell, slow and wet, behind the front door
     const st = this.playSound('stairwell', { occlusion: true });
     st.setOcclusion(0.55, 0);
-    if (!live(await this.wait(ARCH_GO))) return;
+    if (!live(await this.wait(this.tune.archGo))) return;
     // her mother goes to the arch and drags the blackout aside: the way to the closet
     this.motherToArch();
-    if (!live(await this.wait(2.5 - ARCH_GO))) return;
-    this.flickerAll(0.9);
-    if (!live(await this.wait(0.9))) return;
+    if (!live(await this.wait(this.tune.stairwellToFlicker - this.tune.archGo))) return;
+    this.flickerAll(this.tune.flicker);
+    if (!live(await this.wait(this.tune.flicker))) return;
     // the father turns from the door to her
-    this.turnFatherToHer(0.8);
+    this.turnFatherToHer(this.tune.fatherTurn);
     this.father.takes.play('A_Father_Idle', 0.6);
-    if (!live(await this.wait(0.5))) return;
+    if (!live(await this.wait(this.tune.turnToLine))) return;
     void ctx.dialogue.play('p1_closet_now');
-    if (!live(await this.wait(0.6))) return;
+    if (!live(await this.wait(this.tune.lineToWalk))) return;
     this.skipper.stop();
     markSeen('p1.opening');
     this.toWalk();
@@ -700,7 +708,7 @@ export default class P1Scene extends FlatScene {
       this.free = true;
       ctx.input.unlock('p1:opening');
     }
-    ctx.input.moveScale = on ? 1 : OPENING_PACE;
+    ctx.input.moveScale = on ? 1 : this.tune.openingPace;
   }
 
   /** The father turns from the barricade to face her, over `dur` s (0: at once). */
@@ -792,7 +800,7 @@ export default class P1Scene extends FlatScene {
   private startHiss(): void {
     if (this.hiss) return;
     // persistent: it is handed over to P.2 at the end (the scene's exit stops it otherwise)
-    this.hiss = this.ctx.audio.play('sfx.p1.tv', { loop: true, volume: HISS_HELD, offset: 1.3, reverb: 0.05, persist: true });
+    this.hiss = this.ctx.audio.play('sfx.p1.tv', { loop: true, volume: this.tune.hissHeld, offset: 1.3, reverb: 0.05, persist: true });
   }
 
   /** Whether a model asset has a take (a take added in a later art pass falls back cleanly). */
@@ -805,7 +813,7 @@ export default class P1Scene extends FlatScene {
    * "Leah, baby": the move is held, and she comes to her daughter wherever she stands and goes
    * down on one knee, the set held out: the authored gap (mark mother_kneel to the spawn, ~1.1 m)
    * on the line from Leah to where her mother is; nearer, she kneels where she stands (never
-   * closer than KNEEL_MIN).
+   * closer than this.tune.kneelMin).
    */
   private kneelToHer(): void {
     if (this.phase !== 'opening' || this.motherStep) return;
@@ -824,11 +832,11 @@ export default class P1Scene extends FlatScene {
       dx = 0;
       dz = 1;
     }
-    const at = Math.min(gap, Math.max(KNEEL_MIN, d));
+    const at = Math.min(gap, Math.max(this.tune.kneelMin, d));
     this.kneelAt.set(p.x + dx * at, this.motherKneel.y, p.z + dz * at);
     const toYaw = Math.atan2(p.x - this.kneelAt.x, p.z - this.kneelAt.z);
     this.motherStep = { t: 0, from: m.position.clone(), fromYaw: m.rotation.y, toYaw };
-    this.mother.takes.play('A_Mother_KneelOffer', KNEEL_IN);
+    this.mother.takes.play('A_Mother_KneelOffer', this.tune.kneelIn);
   }
 
   private startHandover(): void {
@@ -844,12 +852,12 @@ export default class P1Scene extends FlatScene {
     // her hands stay out a beat after the set has gone, then she gets up, and steps back and
     // aside, turning to the door: the father and the barricade hold the frame from here
     void this.wait(0.7).then((ok) => {
-      if (ok && this.phase === 'opening') this.mother.takes.play('A_Mother_Idle', RISE);
+      if (ok && this.phase === 'opening') this.mother.takes.play('A_Mother_Idle', this.tune.rise);
     });
-    void this.wait(ASIDE_AT).then((ok) => {
+    void this.wait(this.tune.asideAt).then((ok) => {
       if (!ok || this.phase !== 'opening') return;
       const m = this.mother.obj;
-      this.motherMove = { t: 0, dur: ASIDE_DUR, from: m.position.clone(), to: this.motherAsideAt, fromYaw: m.rotation.y, toYaw: this.motherAsideYaw, late: true, then: null };
+      this.motherMove = { t: 0, dur: this.tune.asideDur, from: m.position.clone(), to: this.motherAsideAt, fromYaw: m.rotation.y, toYaw: this.motherAsideYaw, late: true, then: null };
     });
   }
 
@@ -858,11 +866,11 @@ export default class P1Scene extends FlatScene {
     const m = this.mother.obj;
     this.motherStep = null;
     this.motherMove = {
-      t: 0, dur: ARCH_WALK, from: m.position.clone(), to: this.motherArchAt, fromYaw: m.rotation.y, toYaw: this.motherArchYaw, late: false,
+      t: 0, dur: this.tune.archWalk, from: m.position.clone(), to: this.motherArchAt, fromYaw: m.rotation.y, toYaw: this.motherArchYaw, late: false,
       then: () => {
         if (this.phase !== 'opening' && this.phase !== 'walk') return;
-        this.drawArch(this.arch, 1, ARCH_DRAW);
-        this.ctx.audio.play('sfx.brush.fabric', { volume: ARCH_SWEEP, position: _v.set(this.arch.pivot.position.x + 0.3, 1.2, this.arch.pivot.position.z) });
+        this.drawArch(this.arch, 1, this.tune.archDraw);
+        this.ctx.audio.play('sfx.brush.fabric', { volume: this.tune.archSweep, position: _v.set(this.arch.pivot.position.x + 0.3, 1.2, this.arch.pivot.position.z) });
       },
     };
   }
@@ -903,8 +911,8 @@ export default class P1Scene extends FlatScene {
     const ctx = this.ctx;
     if (name === 'p1.closet_setup') {
       this.phase = 'closet';
-      ctx.player.tuning.eyeStand = SEATED_EYE;
-      ctx.player.tuning.eyeCrouch = SEATED_EYE;
+      ctx.player.tuning.eyeStand = this.tune.seatedEye;
+      ctx.player.tuning.eyeCrouch = this.tune.seatedEye;
       const sp = this.def.spawns?.closet;
       if (sp) ctx.player.teleport(sp.pos, sp.yaw);
       this.huddle.obj.visible = true;
@@ -927,7 +935,7 @@ export default class P1Scene extends FlatScene {
       this.auxLight.color.set('#a4c6e4');
       this.auxLight.intensity = 0.7;
       this.auxLight.distance = 2.4;
-      this.hiss?.setVolume(HISS_HELD * 0.8, 0.5);
+      this.hiss?.setVolume(this.tune.hissHeld * 0.8, 0.5);
     } else if (name === 'p1.closet_close') {
       // A skip applies this emit as end state, at full black (CutsceneSystem: the picture is
       // fully black before the end state lands): the door is already shut and she is already
@@ -937,10 +945,10 @@ export default class P1Scene extends FlatScene {
         return;
       }
       // she shuts it all the way but for a finger's width; it settles open to the crack later
-      this.swingDoor(this.doors.closetL, CLOSET_SHUT_DEG, CLOSET_SHUT);
-      this.tvKeyTo = TV_KEY_SHUT;
+      this.swingDoor(this.doors.closetL, this.tune.closetShutDeg, this.tune.closetShut);
+      this.tvKeyTo = this.tune.tvKeyShut;
       // the door shut, she gets up and goes: a dark shape leaving the crack (then hidden)
-      void this.wait(MOTHER_LEAVE_AT).then((ok) => {
+      void this.wait(this.tune.motherLeaveAt).then((ok) => {
         if (!ok || this.motherLeave === -2) return;
         this.mother.takes.play('A_Mother_Idle', 1.0);
         this.motherLeave = 0;
@@ -959,8 +967,8 @@ export default class P1Scene extends FlatScene {
    * pending exit cancelled.
    */
   private closetShut(): void {
-    this.swingDoor(this.doors.closetL, CLOSET_SHUT_DEG, 0);
-    this.tvKeyTo = TV_KEY_SHUT;
+    this.swingDoor(this.doors.closetL, this.tune.closetShutDeg, 0);
+    this.tvKeyTo = this.tune.tvKeyShut;
     this.motherLeave = -2;
     const m = this.mother.obj;
     m.position.copy(this.motherGone);
@@ -978,25 +986,29 @@ export default class P1Scene extends FlatScene {
     this.ctx.player.arms.hide();
     this.view.visible = false;
     if (this.tv.parent !== this.scene) this.scene.attach(this.tv);
-    // shut in, the set's glow stays inside with her: dim and cold, thrown back over the coats
-    // (HOLD_TV_LIGHT), so the leaves' inner faces stay at the closet's dark and the crack is
-    // the only bright thing in the frame
+    // shut in, the set's glow stays inside with her: low, just inside the leaves, it licks cold
+    // and flickering up their inner faces from the crack outward (the leaves read as painted
+    // panelled doors, grain and stickers, never two dead planes: ART r6 #7), dim enough that the
+    // strip of hall stays the brightest thing in the frame; a warm rim of the hall's candlelight
+    // on each lip (flat/crackLight.ts)
     this.scene.add(this.tvLight);
-    this.tvLight.position.set(this.tv.position.x + HOLD_TV_LIGHT[0], this.tv.position.y + HOLD_TV_LIGHT[1], this.tv.position.z + HOLD_TV_LIGHT[2]);
-    this.tvKey = HOLD_TV_KEY;
+    this.tvLight.position.set(this.tv.position.x, this.tune.holdTvLightY, this.tune.holdTvLightZ);
+    this.tvLight.distance = this.tune.holdTvRange;
+    this.crack.visible = true;
+    this.tvKey = this.tune.holdTvKey;
     this.tvKeyTo = -1;
     this.huddle.obj.visible = false;
     for (let i = 0; i < this.scene.children.length; i++) {
       const a = this.scene.children[i] as THREE.AmbientLight;
-      if (a.isAmbientLight) a.intensity *= HOLD_AMBIENT;
+      if (a.isAmbientLight) a.intensity *= this.tune.holdAmbient;
     }
     // down the hall: the candle in her parents' room behind the way the thing will come (the
     // backlight it is seen against), and his chest set strong enough to light the walls round him
     const bl = this.mark('hold_backlight').pos;
     this.tableLight.position.set(bl[0], bl[1], bl[2]);
-    this.tableLight.distance = BACKLIGHT_RANGE;
+    this.tableLight.distance = this.tune.backlightRange;
     this.backlit = true;
-    this.auxLight.distance = GUARD_RANGE;
+    this.auxLight.distance = this.tune.guardRange;
     // the beats (scenes.json p1 beats.hold_still), in time order, on game time
     const beats = this.def.beats?.hold_still ?? [];
     let t = 0;
@@ -1016,8 +1028,9 @@ export default class P1Scene extends FlatScene {
     const dur = b.duration ?? 0;
     switch (b.id) {
       case 'door_crack':
-        // the door, not latched, eases back to its crack: the strip of hall light she watches through
-        this.swingDoor(this.doors.closetL, CRACK_DEG, dur);
+        // the doors, not latched, ease back open to their crack: the strip of hall light she watches through
+        this.swingDoor(this.doors.closetL, this.tune.crackDeg, dur);
+        this.swingDoor(this.doors.closetR, this.tune.crackDegRight, dur * 1.2);
         this.playSound('door_crack', { noCaption: true });
         break;
       case 'floorboard':
@@ -1027,7 +1040,7 @@ export default class P1Scene extends FlatScene {
         // his screen bends
         this.warpK = 0.001;
         this.warp = ctx.audio.play('sfx.p1.warp', { loop: true, volume: 0.0, position: _v.set(this.fatherGuard.x, 1.3, this.fatherGuard.z - 0.15), refDistance: 1.5 });
-        this.warp.setVolume(WARP_VOL, dur);
+        this.warp.setVolume(this.tune.warpVol, dur);
         break;
       case 'figure_crosses':
         // something tall crosses the hall behind him, out of the parents' room, into the bathroom
@@ -1042,7 +1055,7 @@ export default class P1Scene extends FlatScene {
       case 'flicker':
         // the scare (dread, not a jump): every TV in the flat flickers at once, harder and harder...
         this.flickerAll(dur);
-        this.warp?.setVolume(WARP_PEAK, (next ? next.t - b.t : 1.2) * 0.8);
+        this.warp?.setVolume(this.tune.warpPeak, (next ? next.t - b.t : 1.2) * 0.8);
         break;
       case 'silence':
         // ...and cuts to silence: every screen black, every hiss gone, the room tone with them, her
@@ -1060,8 +1073,8 @@ export default class P1Scene extends FlatScene {
         this.crtLight.intensity = 0;
         this.backlit = false;
         this.tableLight.intensity = 0;
-        // not digital zero (that reads as a dropout): the room's air, barely (SILENCE_AIR)
-        ctx.audio.setRoomTone(SILENCE_AIR, 0.05);
+        // not digital zero (that reads as a dropout): the room's air, barely (this.tune.silenceAir)
+        ctx.audio.setRoomTone(this.tune.silenceAir, 0.05);
         break;
       case 'groan':
         // in the silence, one floorboard takes a weight where he stood: low, slow, far down the hall
@@ -1070,7 +1083,7 @@ export default class P1Scene extends FlatScene {
       case 'scream': {
         // the living room, through the hall and Leah's door: loud, dulled by the walls
         const scream = this.playSound('scream', { occlusion: true });
-        scream.setOcclusion(SCREAM_OCCLUSION, 0);
+        scream.setOcclusion(this.tune.screamOcclusion, 0);
         break;
       }
       case 'black':
@@ -1095,7 +1108,7 @@ export default class P1Scene extends FlatScene {
    * While the opening holds her (the fade in, her mother kneeling and handing her the set), a
    * push on the move keys gets an answer (FEEL r4 #6): her weight shifts a couple of centimetres
    * toward it, eased out and back (the view goes with it), and her pyjamas rustle on a fresh push
-   * (at most every NUDGE_GAP s). The move lock stays until the set is in her arms. Keyboard only (a locked pad stick reads as zero in Input.getMove).
+   * (at most every this.tune.nudgeGap s). The move lock stays until the set is in her arms. Keyboard only (a locked pad stick reads as zero in Input.getMove).
    * Unreal: an input action bound while the opening's move lock is held, driving a small
    * additive offset on the camera and a cue.
    */
@@ -1111,11 +1124,11 @@ export default class P1Scene extends FlatScene {
     if (pushing) {
       const len = Math.hypot(fwd, side);
       // forward is -z at yaw 0 (the camera's look), right is +x
-      tx = ((-Math.sin(yaw) * fwd + Math.cos(yaw) * side) / len) * NUDGE;
-      tz = ((-Math.cos(yaw) * fwd - Math.sin(yaw) * side) / len) * NUDGE;
+      tx = ((-Math.sin(yaw) * fwd + Math.cos(yaw) * side) / len) * this.tune.nudge;
+      tz = ((-Math.cos(yaw) * fwd - Math.sin(yaw) * side) / len) * this.tune.nudge;
     }
     this.nudgeGap += dt;
-    if (pushing && this.nudge.lengthSq() < 1e-6 && this.nudgeGap >= NUDGE_GAP) {
+    if (pushing && this.nudge.lengthSq() < 1e-6 && this.nudgeGap >= this.tune.nudgeGap) {
       this.nudgeGap = 0;
       ctx.audio.play('sfx.brush.fabric', { volume: 0.45, position: ctx.player.position });
     }
@@ -1127,13 +1140,13 @@ export default class P1Scene extends FlatScene {
     pp.z = this.nudgeBase.z + this.nudge.z;
   }
 
-  /** Leah's feet (x, z) within CLOSET_FORGIVE of the p1_closet trigger's box. */
+  /** Leah's feet (x, z) within this.tune.closetForgive of the p1_closet trigger's box. */
   private nearCloset(x: number, z: number): boolean {
     const b = this.closetBox;
     if (!b) return false;
     const ex = x < b[0] ? b[0] - x : x > b[2] ? x - b[2] : 0;
     const ez = z < b[1] ? b[1] - z : z > b[3] ? z - b[3] : 0;
-    return ex * ex + ez * ez <= CLOSET_FORGIVE * CLOSET_FORGIVE;
+    return ex * ex + ez * ez <= this.tune.closetForgive * this.tune.closetForgive;
   }
 
   private inView(obj: THREE.Object3D, margin: number): boolean {
@@ -1158,11 +1171,11 @@ export default class P1Scene extends FlatScene {
       else this.updateNudge(dt, ctx);
     }
     // the battery: drains only while she moves (the walk), never in a cutscene; within reach
-    // of the closet it cannot die (CLOSET_FORGIVE: reaching safety forgives)
+    // of the closet it cannot die (this.tune.closetForgive: reaching safety forgives)
     if (this.phase === 'walk') {
       const v = p.velocity;
       const moving = v.x * v.x + v.z * v.z > 0.04;
-      this.battery.update(dt, moving, p.state.running, this.nearCloset(p.position.x, p.position.z) ? CLOSET_FLOOR : 0);
+      this.battery.update(dt, moving, p.state.running, this.nearCloset(p.position.x, p.position.z) ? this.tune.closetFloor : 0);
       if (this.battery.dead) void this.fail();
       else if (this.battery.low) ctx.hud.hint('battery'); // once per save (ui.json hints.battery)
       // hiding is taught where it belongs: in her room, the closet ahead, once the move hint has
@@ -1172,11 +1185,11 @@ export default class P1Scene extends FlatScene {
         ctx.hud.hint('crouch');
       }
     }
-    // the mother steps in to Leah and kneels (KNEEL_IN), the set riding in her hands
+    // the mother steps in to Leah and kneels (this.tune.kneelIn), the set riding in her hands
     if (this.motherStep) {
       const ms = this.motherStep;
       ms.t += dt;
-      const u = Math.min(1, ms.t / KNEEL_IN);
+      const u = Math.min(1, ms.t / this.tune.kneelIn);
       const e = u * u * (3 - 2 * u);
       this.mother.obj.position.lerpVectors(ms.from, this.kneelAt, e);
       let dy = ms.toYaw - ms.fromYaw;
@@ -1257,11 +1270,11 @@ export default class P1Scene extends FlatScene {
     if (this.tvKeyTo >= 0) {
       // the closing door comes between the set and her face: the key follows the leaf's angle
       const d = this.doors.closetL.deg;
-      this.tvKey = this.tvKeyTo + (TV_KEY - this.tvKeyTo) * Math.min(1, Math.max(0, (d - 4) / 46));
+      this.tvKey = this.tvKeyTo + (this.tune.tvKey - this.tvKeyTo) * Math.min(1, Math.max(0, (d - 4) / 46));
     }
     if (this.motherLeave >= 0) {
       this.motherLeave += dt;
-      const u = Math.min(1, this.motherLeave / MOTHER_LEAVE);
+      const u = Math.min(1, this.motherLeave / this.tune.motherLeave);
       const e = u * u * (3 - 2 * u);
       this.mother.obj.position.lerpVectors(this.motherCloset, this.motherGone, e);
       this.mother.obj.rotation.y = Math.PI + e * 2.2;
@@ -1271,29 +1284,9 @@ export default class P1Scene extends FlatScene {
       }
     }
     this.tvLight.intensity = this.tvPower * this.tvKey * b * fk * held * (0.85 + 0.6 * (k - 0.82));
-    if (this.hiss) this.hiss.setVolume(HISS_HELD * (b > 0.2 ? 0.6 + 0.4 * b : 0.15) * (held > 0 ? 1 : 0), 0.03);
-    // the battery lamp: green; amber, blinking, once low; red, blinking faster, near empty.
-    // Calm (reduce flashing): a slow smooth pulse instead of the on/off blink.
-    const lvl = this.battery.level;
-    const led = this.tvLed;
-    let on = 1;
-    let haloK = LED_HALO_WARN;
-    if (lvl <= 0) {
-      led.emissive.copy(LED_OFF);
-      on = 0;
-    } else if (lvl < this.battery.def.low * 0.45) {
-      on = calm ? 0.55 + 0.45 * Math.sin(t * Math.PI * 2 * 0.6) : Math.floor(t * LED_BLINK_EMPTY * 2) % 2 ? 1 : 0;
-      led.emissive.copy(LED_DIM).lerp(LED_RED, on);
-    } else if (this.battery.low) {
-      on = calm ? 0.75 + 0.25 * Math.sin(t * Math.PI * 2 * 0.5) : Math.floor(t * LED_BLINK_LOW * 2) % 2 ? 1 : 0.12;
-      led.emissive.copy(LED_AMBER).multiplyScalar(on);
-    } else {
-      led.emissive.copy(LED_GREEN);
-      haloK = LED_HALO_OK;
-    }
-    this.tvLedHalo.emissive.copy(led.emissive);
-    this.tvLedHalo.opacity = haloK * on * held;
-    if (held === 0) led.emissive.setScalar(0);
+    if (this.hiss) this.hiss.setVolume(this.tune.hissHeld * (b > 0.2 ? 0.6 + 0.4 * b : 0.15) * (held > 0 ? 1 : 0), 0.03);
+    // the battery lamp (flat/batteryLamp.ts)
+    this.lamp.update(this.battery.level, this.battery.def.low, this.battery.low, t, calm, held);
 
     if (this.fatherScreen) {
       let g = this.fatherDead ? 0 : fk;
@@ -1314,11 +1307,18 @@ export default class P1Scene extends FlatScene {
     // the candles' light gutters with their flames
     const gut = 0.86 + (calm ? 0.25 : 1) * (0.08 * Math.sin(t * 9.3) * Math.sin(t * 3.7) + (calm ? 0 : 0.06 * Math.sin(t * 23.1)));
     // the opening: the barricade candle (it gutters, it does not flicker with the screens)
-    if (this.phase === 'opening' || this.phase === 'walk') this.auxLight.intensity = this.phase === 'opening' ? 0.95 * gut : 1.0;
+    if (this.phase === 'opening' || this.phase === 'walk') this.auxLight.intensity = this.phase === 'opening' ? this.auxPower * gut : 1.0;
     // at the hold his chest set lights the hall round him; its bend swells and sags on the walls
-    if (this.phase === 'hold' && !this.fatherDead) this.auxLight.intensity = GUARD_LIGHT * fk * (this.warpK > 0 ? 0.62 + 0.38 * Math.sin(t * 2.3) : 1);
-    if (this.backlit) this.tableLight.intensity = BACKLIGHT_POWER * gut;
-    else if (!this.fatherDead) this.tableLight.intensity = 1.5 * gut;
+    if (this.phase === 'hold' && !this.fatherDead) this.auxLight.intensity = this.tune.guardLight * fk * (this.warpK > 0 ? 0.62 + 0.38 * Math.sin(t * 2.3) : 1);
+    if (this.backlit) this.tableLight.intensity = this.tune.backlightPower * gut;
+    else if (!this.fatherDead) this.tableLight.intensity = this.tablePower * gut;
+    // the crack's lips at the hold: the hall's candlelight (it gutters; it goes with the hall
+    // candle in the silence) and her set's static licking up the leaves (it flickers, falters and
+    // goes black with the set: the same factors as its light)
+    if (this.phase === 'hold' || this.phase === 'end') {
+      const sk = b * fk * held * (0.85 + 0.6 * (k - 0.82));
+      this.crack.set(this.tune.rimWarm * (this.backlit ? gut : 0.18), this.tune.lickCold * sk);
+    }
 
     // ---- the figure and the father's turn
     if (this.figureWalk) {

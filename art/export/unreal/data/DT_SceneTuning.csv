@@ -1,1 +1,69 @@
-Name
+Name,Scene,Key,Value,Unit,Note
+p1__fadeIn,p1,fadeIn,3.2,s,the opening comes out of black
+p1__openingPitch,p1,openingPitch,-8,deg,"her look as the picture comes up: a little down, on the barricade candle (the frame's key)"
+p1__openingPace,p1,openingPace,0.7,ratio,her pace while the opening has her free in the living room (Input.moveScale): a frightened child's shuffle
+p1__youngWalk,p1,youngWalk,100,cm/s,young Leah's walk
+p1__youngRun,p1,youngRun,240,cm/s,young Leah's run (it costs the set's battery runFactor times faster)
+p1__youngCrouch,p1,youngCrouch,70,cm/s,young Leah's crouch
+p1__nudge,p1,nudge,2.2,cm,"held in the opening, a push on the move keys shifts her weight this far toward it (eased out and back)"
+p1__nudgeGap,p1,nudgeGap,1.1,s,at most one pyjama rustle per push this often
+p1__kneelMin,p1,kneelMin,75,cm,"the closest her mother kneels to her (nearer than the authored gap, she kneels where she is)"
+p1__kneelIn,p1,kneelIn,1.3,s,her mother steps in and goes down on one knee
+p1__rise,p1,rise,1.6,s,her mother rises after the hand-over
+p1__asideAt,p1,asideAt,1.6,s,after the set leaves her hands her mother steps aside (mark mother_aside)
+p1__asideDur,p1,asideDur,1.8,s,the step aside
+p1__handoverToHush,p1,handoverToHush,1.2,s,from the hand-over to the long silence outside (rain and siren drop out)
+p1__hushToStairwell,p1,hushToStairwell,3.6,s,the silence before the wet steps on the stairwell
+p1__stairwellToFlicker,p1,stairwellToFlicker,2.5,s,from the stairwell to every TV flickering at once
+p1__flicker,p1,flicker,0.9,s,the stairwell beat's flicker
+p1__fatherTurn,p1,fatherTurn,0.8,s,the father turns from the door to her
+p1__turnToLine,p1,turnToLine,0.5,s,"his turn to ""Closet. Now."""
+p1__lineToWalk,p1,lineToWalk,0.6,s,"the line's start to the walk (objective, checkpoint)"
+p1__archGo,p1,archGo,0.5,s,after the stairwell starts her mother sets off for the arch curtain
+p1__archWalk,p1,archWalk,1.5,s,her walk to mark mother_arch
+p1__archDraw,p1,archDraw,0.9,s,she drags the curtain aside to the jamb
+p1__archSweep,p1,archSweep,1.2,ratio,the curtain's cloth sweep (sfx.brush.fabric volume)
+p1__hissHeld,p1,hissHeld,0.032,ratio,her own set's hiss in her arms (volume)
+p1__closetForgive,p1,closetForgive,100,cm,within this of the p1_closet box the set cannot die
+p1__closetFloor,p1,closetFloor,0.04,ratio,"the battery floor there (it gutters, never dies)"
+p1__seatedEye,p1,seatedEye,72,cm,her eye sitting on the closet floor
+p1__tvKey,p1,tvKey,2.8,ratio,"the closet cutscene: her set as her mother's key, x its light"
+p1__tvKeyShut,p1,tvKeyShut,0.35,ratio,that key as the leaf closes between them
+p1__closetShut,p1,closetShut,1.4,s,her mother pulls the closet door to
+p1__closetShutDeg,p1,closetShutDeg,4,deg,how far it is left open: a finger's width
+p1__motherLeaveAt,p1,motherLeaveAt,1.5,s,"the door shut, her mother gets up and goes"
+p1__motherLeave,p1,motherLeave,1.8,s,her exit past the crack (marks mother_closet to mother_gone)
+p1__crackDeg,p1,crackDeg,30,deg,the hold: the left leaf eases back open to this
+p1__crackDegRight,p1,crackDegRight,16,deg,"the hold: the right leaf eases open to this (a strip of hall about a quarter of the frame, ART r6 #7)"
+p1__holdTvKey,p1,holdTvKey,0.18,ratio,"the hold: her set's light (x its power), low just inside the leaves, licking up their inner faces"
+p1__holdTvLightY,p1,holdTvLightY,25,cm,the hold: that light's height (her lap)
+p1__holdTvLightZ,p1,holdTvLightZ,-772,cm,"the hold: that light's z (world: 12 cm inside the leaves' hinge line, z -7.6)"
+p1__holdTvRange,p1,holdTvRange,120,cm,the hold: that light's reach
+p1__holdAmbient,p1,holdAmbient,0.25,ratio,"the hold: the room's ambient x this (the closet near black, the hall keeps its baked light)"
+p1__rimWarm,p1,rimWarm,0.26,ratio,the hold: the warm rim of hall candlelight on each crack lip (opacity; 18 % of it after the silence)
+p1__lickCold,p1,lickCold,0.12,ratio,"the hold: her set's static licking up each leaf's inner edge (opacity, x the set's flicker)"
+p1__backlightPower,p1,backlightPower,2.1,ratio,"the hold: the candle in her parents' room, the light the thing is seen against (the table light moved to mark hold_backlight)"
+p1__backlightRange,p1,backlightRange,420,cm,its reach
+p1__guardLight,p1,guardLight,1.05,ratio,the hold: his chest set's cold light on the hall walls
+p1__guardRange,p1,guardRange,300,cm,its reach
+p1__warpVol,p1,warpVol,0.25,ratio,the father's screen bend (sfx.p1.warp) once it has bent in
+p1__warpPeak,p1,warpPeak,0.42,ratio,the bend at the flicker
+p1__silenceAir,p1,silenceAir,0.06,ratio,"the room tone in the scare's silence: air, never a dropout"
+p1__screamOcclusion,p1,screamOcclusion,0.45,ratio,"the scream through the wall (0..1 occlusion): M -8.6 LUFS, ~4 LU over the dialogue"
+p1__ledBlinkLow,p1,ledBlinkLow,1.2,Hz,the battery lamp blinks amber when low
+p1__ledBlinkEmpty,p1,ledBlinkEmpty,2.2,Hz,and red near empty
+p1__holdCarryPitch,p1,holdCarryPitch,-6,deg,"the set in her arms, turned down about her eye: low in the frame (ViewArms carry)"
+p1__holdCarryYaw,p1,holdCarryYaw,-4,deg,and turned a little right: the set off the frame's centre
+p2__hiss,p2,hiss,0.03,ratio,"her set's hiss, carried over from P.1 (volume)"
+p2__okoyeKey,p2,okoyeKey,2.2,ratio,on Okoye's singles her set is his key from below: its light x this
+p2__lookUpFade,p2,lookUpFade,1.2,s,young Leah lifts her head to him (crossfade)
+p2__birds,p2,birds,0.022,ratio,the morning birds through the bedroom window (volume)
+p2__birdsIn,p2,birdsIn,2.5,s,they come up with the picture over this
+p2__dripFirst,p2,dripFirst,1.6,s,from the picture's first light to the bathroom tap's first drip (captioned once)
+p2__dripEvery,p2,dripEvery,2.7,s,then a drip about this often
+p2__dripJitter,p2,dripJitter,0.8,s,"give or take this (a fixed sequence, never metronomic)"
+p2__motes,p2,motes,36,count,dust motes in the light: the bedroom window's beam in the first shot and the shaft on the dead sets
+p2__moteDrift,p2,moteDrift,3.5,cm/s,"their drift (they rise and sink and wander, never fall)"
+p2__titleBirds,p2,titleBirds,0.016,ratio,the title sequence: the birds far off and thin (volume)
+p2__titleSiren,p2,titleSiren,0.014,ratio,and a siren a long way away
+p2__parentsDoorOpen,p2,parentsDoorOpen,168,deg,"the parents' door, swung open into the hall and back against its wall"
