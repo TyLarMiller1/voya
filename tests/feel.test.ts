@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_KEYS, FIXED_KEYS, RESERVED_KEYS, primaryKey, resolveKeyMap } from '../src/core/Settings';
 import { synthFootstep, synthReverbIR } from '../src/audio/placeholderAudio';
+import { Biquad, kLoudness } from '../src/audio/dsp';
 
 describe('resolveKeyMap (key rebinding)', () => {
   it('defaults match the Controls table, arrows move, Esc/Tab fixed', () => {
@@ -158,6 +159,35 @@ describe('footstep synth (round 3 levels)', () => {
     for (let k = 1; k <= 8; k++) c += crest(synthFootstep('concrete', sr, k)) / 8;
     expect(c).toBeLessThan(14);
     expect(synthFootstep('concrete', sr, 1).length).not.toBe(synthFootstep('wood', sr, 1).length);
+  });
+  it('tile: as loud as a concrete walk, brighter, with less heel under it, and every tile a little different', () => {
+    const meanM = (s: 'concrete' | 'tile') => {
+      let m = 0;
+      for (let k = 1; k <= 8; k++) m += kLoudness(synthFootstep(s, sr, k), sr).M / 8;
+      return m;
+    };
+    expect(Math.abs(meanM('tile') - meanM('concrete'))).toBeLessThan(0.3);
+    const bandDb = (x: Float32Array, kind: 'lowpass' | 'highpass', f: number) => {
+      const a = new Biquad(kind, sr, f, 0.7), b = new Biquad(kind, sr, f, 0.7);
+      let e = 0, all = 0;
+      for (const v of x) {
+        const y = b.run(a.run(v));
+        e += y * y;
+        all += v * v;
+      }
+      return 10 * Math.log10(e / all);
+    };
+    let hiT = 0, hiC = 0, loT = 0, loC = 0;
+    for (let k = 1; k <= 8; k++) {
+      const t = synthFootstep('tile', sr, k), c = synthFootstep('concrete', sr, k);
+      hiT += bandDb(t, 'highpass', 3000) / 8;
+      hiC += bandDb(c, 'highpass', 3000) / 8;
+      loT += bandDb(t, 'lowpass', 250) / 8;
+      loC += bandDb(c, 'lowpass', 250) / 8;
+    }
+    expect(hiT).toBeGreaterThan(hiC + 1); // a hard, bright click
+    expect(loT).toBeLessThan(loC - 3); // little heel thud
+    expect(synthFootstep('tile', sr, 1)[400]).not.toBe(synthFootstep('tile', sr, 2)[400]);
   });
   it('water variants differ in level by more than 2 dB across the bank', () => {
     const lv: number[] = [];

@@ -2,7 +2,7 @@
 // Edit the JSON freely; these types keep the code honest about its shape.
 
 export type Vec3Tuple = [number, number, number];
-export type Surface = 'concrete' | 'water' | 'wood';
+export type Surface = 'concrete' | 'water' | 'wood' | 'tile';
 export type Bus = 'music' | 'voice' | 'sfx';
 
 // ---------- assets.json ----------

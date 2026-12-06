@@ -373,7 +373,7 @@ export default class PeterHome extends BaseScene {
     // z -1.2: build_peter_home.py KITCHEN_X / KITCHEN_Z): a hard floor, no boards. A collider the
     // size of the lino, 1 mm over the boards' top so groundAt picks it there (concrete: there is
     // no tile footstep set; lino on a slab sounds like it)
-    this.collision.addBox({ min: new THREE.Vector3(LINO.x0, -0.05, LINO.z0), max: new THREE.Vector3(LINO.x1, 0.001, LINO.z1), surface: 'concrete', name: 'floor_lino' });
+    this.collision.addBox({ min: new THREE.Vector3(LINO.x0, -0.05, LINO.z0), max: new THREE.Vector3(LINO.x1, 0.001, LINO.z1), surface: 'tile', name: 'floor_lino' });
     for (const id of ['kitchen', 'yard', 'city', 'kids_corner']) this.placeProp(`model.peterhome.${id}`, [0, 0, 0]);
     // ---- the living room ----
     this.placeProp('model.peterhome.rug', [-2.3, 0, -0.95], { collide: false });

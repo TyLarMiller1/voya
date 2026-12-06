@@ -388,6 +388,7 @@ const STEP_BRIGHT: Record<Surface, { base: number; span: number; pow: number }> 
   concrete: { base: 1800, span: 12000, pow: 1.5 },
   wood: { base: 1400, span: 6500, pow: 2 },
   water: { base: 1400, span: 6500, pow: 2 },
+  tile: { base: 2600, span: 12000, pow: 1.5 }, // glaze: the brightest floor
 };
 /** Sample rate assets decode at before the real context exists (most devices run at 48 kHz). */
 const DECODE_RATE = 48000;
@@ -772,7 +773,7 @@ export class AudioSystem implements System {
   /** Low body thumps layered under running steps and landings. */
   private thumps!: AudioBuffer[];
   private lastThump = -1;
-  private lastVariant: Record<Surface, number> = { concrete: -1, wood: -1, water: -1 };
+  private lastVariant: Record<Surface, number> = { concrete: -1, wood: -1, water: -1, tile: -1 };
   private breathNoise!: AudioBuffer;
   private breathOut!: GainNode;
   private breathIn!: WaveShaperNode;
@@ -1795,7 +1796,7 @@ export class AudioSystem implements System {
     if (land) this.stepVoice(buf, t + 0.045 + this.rand() * 0.02, gain * 0.7, rate, bright, pan);
     // running and landing: her weight through the heel, a low thump you feel more than hear
     // (water has its own body: the slosh)
-    const thump = smoothstep(THUMP_FROM, THUMP_FULL, I) * (surface === 'water' ? 0 : surface === 'wood' ? 0.6 : 1);
+    const thump = smoothstep(THUMP_FROM, THUMP_FULL, I) * (surface === 'water' ? 0 : surface === 'wood' ? 0.6 : surface === 'tile' ? 0.35 : 1);
     if (thump > 0.01) {
       let k = Math.floor(this.rand() * (this.thumps.length - 1));
       if (k >= this.lastThump) k++;

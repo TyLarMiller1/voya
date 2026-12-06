@@ -1112,12 +1112,14 @@ function synthDoorRattle(sr: number, seed: number): Float32Array<ArrayBuffer> {
 // footsteps
 // ---------------------------------------------------------------------------
 
+/** Tile's peak after its soft clip: K-matched to a concrete walk (mean M over 8 variants within 0.3 LU, tests/feel.test.ts). */
+const TILE_GAIN = 0.89;
 /**
  * Relative peak level per surface, after normalisation. Concrete is soft-clipped
  * first (crest ~12 dB instead of ~18), so its lower peak carries the same energy
  * as before: walking peaks ~-16 dBFS instead of ~-10.
  */
-const SURFACE_GAIN: Record<Surface, number> = { concrete: 0.62, wood: 1, water: 1 };
+const SURFACE_GAIN: Record<Surface, number> = { concrete: 0.62, wood: 1, water: 1, tile: TILE_GAIN };
 /**
  * Round 8: water steps are soft-clipped like concrete (the slap's first milliseconds
  * made a ~9 dB crest, so a peak-normalised splash sat ~5 dB under a concrete step
@@ -1138,7 +1140,7 @@ const WOOD_MODE_GAIN = 0.6;
  * (timing of heel-to-toe roll, resonance tuning, grit, droplets, creak).
  */
 export function synthFootstep(surface: Surface, sr: number, seed: number): Float32Array<ArrayBuffer> {
-  const r = rng(seed * 7919 + (surface === 'concrete' ? 1 : surface === 'wood' ? 2 : 3));
+  const r = rng(seed * 7919 + (surface === 'concrete' ? 1 : surface === 'wood' ? 2 : surface === 'tile' ? 4 : 3));
   const noise = () => r() * 2 - 1;
   const len = Math.ceil(sr * (surface === 'water' ? 0.55 : surface === 'wood' ? 0.48 : 0.26));
   const out = new Float32Array(len);
@@ -1273,6 +1275,49 @@ export function synthFootstep(surface: Surface, sr: number, seed: number): Float
       }
       out[i] = s;
     }
+  } else if (surface === 'tile') {
+    // Glazed ceramic tile on a mortar bed: the heel's edge is a hard, bright click
+    // (3-5 kHz, ~2 ms), the tile's own plate modes ring a few ms above it (inharmonic,
+    // retuned per step: every tile is a little different), one tile in three sits
+    // hollow on its bed and answers with a short "tock", the toe clicks again, and
+    // there is only a trace of heel weight (the slab under the bed doesn't give).
+    const click = new Biquad('bandpass', sr, vary(r, 3900, 0.15), 1.4);
+    const edge = new Biquad('highpass', sr, 5200, 0.7);
+    const plate: Array<[Osc, number, number]> = [
+      [new Osc(vary(r, 1850, 0.1), sr), vary(r, 0.006, 0.3), 0.45],
+      [new Osc(vary(r, 3120, 0.1), sr), vary(r, 0.0045, 0.3), 0.4],
+      [new Osc(vary(r, 4630, 0.1), sr), vary(r, 0.0035, 0.3), 0.3],
+      [new Osc(vary(r, 6240, 0.1), sr), vary(r, 0.0025, 0.3), 0.18],
+    ];
+    const hollow = r() < 0.33;
+    const tock = new Biquad('bandpass', sr, vary(r, 1100, 0.2), 4);
+    const tockAmt = hollow ? vary(r, 1.4, 0.3) : 0;
+    const toeAmt = vary(r, 0.5, 0.3);
+    const grit = new Biquad('bandpass', sr, vary(r, 4200, 0.2), 0.9);
+    const gritAmt = vary(r, 0.35, 0.5);
+    const heelF = vary(r, 160, 0.15);
+    let phHeel = r() * Math.PI;
+    const clackAmt = vary(r, 1, 0.15);
+    for (let i = 0; i < len; i++) {
+      const t = i / sr;
+      const tt = t - roll * 0.85;
+      const n = noise();
+      let sv = click.run(n) * (env(t, 0.0002, 0.0022) * clackAmt + env(tt, 0.0002, 0.0018) * toeAmt);
+      sv += edge.run(n) * env(t, 0.0001, 0.0008) * 0.5 * clackAmt;
+      for (let m = 0; m < plate.length; m++) {
+        const [o, tau, a] = plate[m];
+        const v = o.next();
+        sv += v * (env(t, 0.0003, tau) + 0.5 * env(tt, 0.0003, tau * 0.8)) * a;
+      }
+      sv += tock.run(n) * env(t, 0.0008, 0.014) * tockAmt;
+      sv += grit.run(n) * env(t, 0.0005, 0.012) * gritAmt * (r() < 0.3 ? 1.5 : 0.3);
+      phHeel += (2 * Math.PI * heelF) / sr;
+      sv += Math.sin(phHeel) * env(t, 0.0015, 0.012) * 0.1;
+      out[i] = sv;
+    }
+    normalise(out, 1);
+    const k = 1 / Math.tanh(CONCRETE_DRIVE);
+    for (let i = 0; i < len; i++) out[i] = Math.tanh(out[i] * CONCRETE_DRIVE) * k;
   } else {
     // water: slap, splash rising in pitch, slosh, bubbles, the floor underneath
     // Every part varies widely (round 3: the old variants were within ~1 dB of each
@@ -1394,7 +1439,7 @@ export function makeBodyThump(ctx: BaseAudioContext, seed: number): AudioBuffer 
 }
 
 export type FootstepBank = Record<Surface, AudioBuffer[]>;
-export const SURFACES: readonly Surface[] = ['concrete', 'wood', 'water'];
+export const SURFACES: readonly Surface[] = ['concrete', 'wood', 'water', 'tile'];
 
 /** One footstep variant as an AudioBuffer (a few ms of CPU). */
 export function makeFootstepBuffer(ctx: BaseAudioContext, surface: Surface, seed: number): AudioBuffer {
@@ -1410,7 +1455,7 @@ export function makeFootstepBuffer(ctx: BaseAudioContext, surface: Surface, seed
  * surface has a few variants almost at once. Returns the (filling) bank.
  */
 export function makeFootstepBank(ctx: BaseAudioContext, variants = 8): FootstepBank {
-  const bank = { concrete: [], wood: [], water: [] } as FootstepBank;
+  const bank = { concrete: [], wood: [], water: [], tile: [] } as FootstepBank;
   let k = 0;
   const total = variants * SURFACES.length;
   const next = (): void => {

@@ -1592,6 +1592,43 @@ async function peterHome(browser) {
 }
 
 /**
+ * Placeholder foley (Phase 3 fix r2, E): 1.4's designed synths decode as real buffers (no
+ * tone/noise left, nothing silent), the kitchen floor is tile and Leah's steps on it come
+ * from the tile bank.
+ */
+async function foleyPlaceholders(browser) {
+  const page = await newPage(browser, 'foley');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  const opened = await until(page, () => window.__game?.scenes.current?.id === '1_4' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const ids = ['amb.1_4.kitchen', 'amb.1_4.simmer', 'amb.1_4.fridge_hum', 'sfx.1_4.pot', 'sfx.1_4.giggle', 'sfx.1_4.plates', 'sfx.1_4.door'];
+  const decoded = await until(page, (ids) => ids.every((id) => window.__game.assets.getAudio(id)), ids);
+  const info = await page.evaluate((ids) => ids.map((id) => {
+    const b = window.__game.assets.getAudio(id);
+    if (!b) return `${id}: none`;
+    const d = b.getChannelData(0);
+    let pk = 0;
+    for (let i = 0; i < d.length; i += 7) pk = Math.max(pk, Math.abs(d[i]));
+    return `${id}: ${b.duration.toFixed(2)} s peak ${pk.toFixed(3)}`;
+  }), ids);
+  const audible = info.every((l) => /peak (0\.(0[1-9]|[1-9])|1)/.test(l));
+  check('foley: 1.4\'s designed placeholders decode, none silent', opened && decoded && audible, info.join('; '));
+  await page.evaluate(() => window.__game.player.teleport([2.1, 0, -2.1], 0));
+  await page.keyboard.down('KeyW');
+  await frames(page, 30);
+  await page.keyboard.up('KeyW');
+  const st = await page.evaluate(() => {
+    const g = window.__game;
+    const lino = g.collision.boxes.find((b) => b.name === 'floor_lino');
+    return { box: lino?.surface, under: g.player.state.surface, bank: g.audio.steps?.tile?.length ?? 0 };
+  });
+  check('foley: 1.4\'s kitchen floor is tile underfoot, with a tile step bank', st.box === 'tile' && st.under === 'tile' && st.bank > 0, JSON.stringify(st));
+  check('no console errors (foley)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * 1.4 acting and feel (Phase 3 fix r1, W4): wood underfoot, the badge examinable on its own,
  * June's tall-man line played quieter (its `volume`), Peter and Leah on the back step in their
  * authored sit takes and in their suits.
@@ -3221,7 +3258,7 @@ async function characterKits(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene };
+    const CHECKS = { engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -3248,6 +3285,7 @@ async function characterKits(browser) {
       await peterHome(browser);
       await peterHomeActing(browser);
       await peterHomeStaging(browser);
+      await foleyPlaceholders(browser);
       await endCard(browser);
       await engineFixes(browser);
       await stayBright(browser);

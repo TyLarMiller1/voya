@@ -426,6 +426,28 @@ LIGHT on a maker's plate. `python3 art/ui/build_logo.py`.
   0.17 s; the elbows are authored soft, ~14 degrees, so the arms never hang dead
   straight). 30 fps keys (Leah every frame, for the blinks).
 
+## Placeholder audio
+
+Every sound without a real file is a seeded procedural synth (`src/audio/foley.ts` for the
+foley and beds, built on `src/audio/dsp.ts`: modal resonators struck by contact pulses,
+stick-slip friction for creaks and hinges, Minnaert bubbles for drops, FM chirps for
+birds, a glottal source through child formants for the giggle; seamless loops with a
+correlation-matched crossfade, every bed a different length so none realign). Each is
+levelled to the K-weighted loudness of the placeholder it replaced (`FOLEY_LEVELS`), so
+the mix did not move. One-shots carry `vary` in `assets.json` (per-play rate and gain).
+
+```
+npm run audio:placeholders            # the redesigned set -> art/audio/placeholders/<asset id>.wav
+npm run audio:placeholders -- --all   # every synth-backed asset
+npm run audio:placeholders -- --list  # only list.json (id, synth, loop, seconds, LUFS M/S, peak, sha1)
+npm run audio:placeholders -- --check # re-render and compare with list.json
+```
+
+The WAVs are 48 kHz mono 16-bit (about 33 MB for the full set, so gitignored; `list.json`
+is committed). They are stand-ins for Unreal (`SW_<asset id>`) and a reference for the
+sound designer: a real recording replaces one by setting the asset's `src`, levelled to
+the same LUFS (see the loudness table in CLAUDE.md, Audio).
+
 ## Web build
 
 `assets.json` lists the GLB as `src` and keeps the `placeholder`, so a missing file still
