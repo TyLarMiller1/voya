@@ -37,8 +37,8 @@ export interface PromptOptions {
   dock?: 'centre' | 'corner';
 }
 
-/** Phone panel state: the status word comes from ui.json hud (phoneIncoming / phoneDialing / phoneConnected / phoneMissed / phoneMessage). */
-export type PhoneState = 'incoming' | 'dialing' | 'connected' | 'missed' | 'message';
+/** Phone panel state: the status word comes from ui.json hud (phoneIncoming / phoneDialing / phoneConnected / phoneMissed). */
+export type PhoneState = 'incoming' | 'dialing' | 'connected' | 'missed';
 
 /**
  * Integer HUD scale for a 4:3 view: CSS pixels per HUD pixel, so every
@@ -67,6 +67,9 @@ export const CARD_SKIP_HOLD = 1.5;
 
 /** Title-safe margin, as a fraction of the view height (the low caption band never comes closer to the edge). */
 export const TITLE_SAFE = 0.05;
+
+/** A text message's plate stays until the scene takes it down (showMessage / hideMessage): its time never runs out first. */
+const MESSAGE_SECONDS = 1e6;
 
 type LayerName = 'subtitles' | 'prompt' | 'objective' | 'phone' | 'card' | 'fade' | 'menu' | 'debug';
 
@@ -190,8 +193,16 @@ export class Hud {
   private phoneShown = -1;
   private phoneState: PhoneState | null = null;
   /** Status words by phone state, from ui.json hud. */
-  private phoneWords: Record<PhoneState, string> = { incoming: 'INCOMING', dialing: 'CALLING', connected: 'CONNECTED', missed: 'MISSED', message: 'MESSAGE' };
-  private phoneMsg!: HTMLElement;
+  private phoneWords: Record<PhoneState, string> = { incoming: 'INCOMING', dialing: 'CALLING', connected: 'CONNECTED', missed: 'MISSED' };
+  /** ui.json hud.phoneMessage: how a text message is announced to a screen reader (showMessage). */
+  private messageWord = 'MESSAGE';
+  /** The text message's plate in the subtitle band (showMessage), its remover and its words; null when none. */
+  private msgEl: HTMLElement | null = null;
+  private msgRemove: (() => void) | null = null;
+  private msgText: string | null = null;
+  private msgFrom = '';
+  /** A framed close-up owns the frame (setFramed): the objective line steps aside. */
+  private framed = false;
   /** Subtitles and captions on screen and what gives way when the band is full (see CaptionStack). */
   private subs = new CaptionStack<HTMLElement>((e) => {
     e.payload.remove();
@@ -293,9 +304,7 @@ export class Hud {
     this.phoneEl.innerHTML =
       '<div class="ph-top"><span class="ph-sig"><i></i><i></i><i></i><i></i></span><span class="ph-bat"></span></div>' +
       '<div class="ph-name"></div><div class="ph-time"><span class="ph-status"></span><span class="ph-clock">00:00</span></div>' +
-      '<div class="ph-msg" hidden></div>' +
       '<div class="ph-hint" hidden><span class="key"></span><span class="ph-hint-t"></span></div>';
-    this.phoneMsg = this.phoneEl.querySelector('.ph-msg') as HTMLElement;
     this.phoneStatus = this.phoneEl.querySelector('.ph-status') as HTMLElement;
     this.phoneTime = this.phoneEl.querySelector('.ph-clock') as HTMLElement;
     this.layers.phone.appendChild(this.phoneEl);
@@ -348,7 +357,8 @@ export class Hud {
     this.objLabel.textContent = ui.objective;
     this.lockHint.textContent = ui.lockHint;
     this.tuneHintText = ui.tuneHint;
-    this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected, missed: ui.phoneMissed, message: ui.phoneMessage };
+    this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected, missed: ui.phoneMissed };
+    this.messageWord = ui.phoneMessage;
     this.phoneHintText = { answer: ui.phoneAnswer, callBack: ui.phoneCallBack };
     const [pre, post = ''] = ui.skipHold.split('{key}');
     this.skipPre.textContent = pre.trimEnd();
@@ -580,6 +590,8 @@ export class Hud {
     this.subs.clear();
     this.layers.subtitles.replaceChildren();
     this.promptDirty = true;
+    // a text message is the words on screen, not a voice: it stays (showMessage)
+    if (this.msgText !== null && this.msgRemove) this.showMessage(this.msgFrom, this.msgText);
   }
 
   /**
@@ -869,12 +881,7 @@ export class Hud {
     this.phoneEl.classList.toggle('connected', connected);
     this.phoneEl.classList.toggle('ringing', state === 'incoming');
     this.phoneEl.classList.toggle('missed', state === 'missed');
-    this.phoneEl.classList.toggle('message', state === 'message');
     this.phoneEl.dataset.state = state;
-    if (state !== 'message') {
-      this.phoneMsg.hidden = true;
-      this.phoneMsg.textContent = '';
-    }
     // the call clock exists only while connected (MISSED / INCOMING / CALLING show no 00:00)
     this.phoneTime.hidden = !connected;
     if (this.phoneState !== state || this.phoneSecs < 0) this.phoneSecs = Math.max(0, secondsIn);
@@ -887,22 +894,59 @@ export class Hud {
   }
 
   /**
-   * A text message on the phone panel: the sender, the status word (ui.json
-   * hud.phoneMessage) and the message under it, on the LCD. No clock. It stays
-   * until hidePhone() (or another showPhone state replaces it); the scene that
-   * shows it decides how long it is read.
+   * A text message, read on the phone in Leah's hand (the scene draws it on the phone's own
+   * screen). Its legible copy is one plate in the subtitle band, like a line said aloud: an
+   * envelope mark and the sender (in the speakers' amber) before the words. It replaces the
+   * old second phone in the corner (FEEL r7 #5: the text showed twice), because the 3D view
+   * is a fixed 320x240 picture: the in-hand LCD's letters are a few game pixels tall at every
+   * window size, so they read as a message arriving, not as reliable copy. The plate is shown
+   * whatever the SUBTITLES setting (it is the text on screen, not a voice), stays until
+   * hideMessage() / hidePhone(), and a subtitles-off sweep (clearSubtitles) puts it back. No
+   * phone panel comes up. Unreal: the message line on the subtitle widget, from DT_TextMessages.
    */
   showMessage(from: string, text: string): void {
-    this.showPhone(from, 'message');
-    this.phoneMsg.textContent = text;
-    this.phoneMsg.hidden = false;
-    this.phoneEl.setAttribute('aria-label', `${from}, ${this.phoneWords.message.toLowerCase()}: ${text}`);
-    this.rebalance();
+    this.hideMessage();
+    const el = document.createElement('div');
+    el.className = 'sub msg';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-label', `${from}, ${this.messageWord.toLowerCase()}: ${text}`);
+    el.innerHTML = `<span class="speaker"><i class="env" aria-hidden="true"></i>${escapeHtml(from)}</span><span class="line">${formatLine(text)}</span>`;
+    this.msgEl = el;
+    this.msgText = text;
+    this.msgFrom = from;
+    this.msgRemove = this.pushSub('line', text, el, MESSAGE_SECONDS);
   }
 
-  /** The message text while a message is on the panel, else null (tests and tools). */
+  /** Take the text message's plate down (the phone is put away). */
+  hideMessage(): void {
+    const remove = this.msgRemove;
+    this.msgRemove = null;
+    this.msgEl = null;
+    this.msgText = null;
+    remove?.();
+  }
+
+  /** The text message while its plate is up, else null (tests and tools). */
   get message(): string | null {
-    return this.phoneState === 'message' && this.phoneSecs >= 0 ? this.phoneMsg.textContent : null;
+    return this.msgText !== null && !!this.msgEl?.isConnected ? this.msgText : null;
+  }
+
+  /**
+   * A framed close-up owns the frame (1.2's bench shots: the scope, Okoye, the phone in her
+   * hand): the objective line and a hint under it step aside, so nothing sits on the framed
+   * subject (FEEL r7 #5: the objective lay over the scope's KESTREL plate). The objective
+   * stays set; it shows again when the framing ends. Control hints dock in the top-right
+   * corner (setPrompt dock 'corner') meanwhile. Scenes turn it off as they leave the framing
+   * (and on exit).
+   */
+  setFramed(on: boolean): void {
+    this.framed = !!on;
+    this.root.classList.toggle('framed', this.framed);
+  }
+
+  /** True while a framed close-up holds the objective line off (setFramed). */
+  get isFramed(): boolean {
+    return this.framed;
   }
 
   /** The panel is held off screen while a cutscene owns the frame (setPhoneHeld). */
@@ -943,10 +987,9 @@ export class Hud {
   hidePhone(): void {
     this.phoneSecs = -1;
     this.phoneState = null;
-    this.phoneEl.classList.remove('show', 'ringing', 'connected', 'missed', 'message', 'held');
-    this.phoneMsg.hidden = true;
-    this.phoneMsg.textContent = '';
+    this.phoneEl.classList.remove('show', 'ringing', 'connected', 'missed', 'held');
     this.phoneHeld = false;
+    this.hideMessage();
     this.setPhoneHint(null);
     this.setPhoneOn(false);
   }

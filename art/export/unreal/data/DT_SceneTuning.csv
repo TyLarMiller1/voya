@@ -189,3 +189,8 @@ p2__parentsDoorOpen,p2,parentsDoorOpen,168,deg,"the parents' door, swung open in
 1_4__bedTv,1_4,bedTv,0.17,ratio,the family's TV
 1_4__bedStreet,1_4,bedStreet,0.12,ratio,the street through the front window
 1_4__bedFridge,1_4,bedFridge,0.07,ratio,the fridge's hum
+end__black,end,black,1.15,s,"black before the end screen (the spec's hard cut): after the hush, a full second of true silence (every bus and the reverb return at 0, no room tone)"
+end__hush,end,hush,0.12,s,"how fast the last scene's tails (reverb, breath, a ringing one-shot) are taken to silence as the black starts"
+end__musicVolume,end,musicVolume,0.3,ratio,"music.endRock on the music bus: 5 dB under the cutscene bed row it used to sit at, so it does not arrive 15 dB over the back step"
+end__musicAttack,end,musicAttack,0.12,s,"the end music's attack: it lands as a hit with the thanks line, not a swell"
+end__musicRelease,end,musicRelease,1.6,s,the end music fades over this as the player picks PLAY AGAIN or MAIN MENU

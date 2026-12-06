@@ -64,6 +64,9 @@ export class TuningMinigame {
   private staticH: AudioHandle | null = null;
   private toneH: AudioHandle | null = null;
   private tickBudget = 0;
+  /** The keys last frame (-1, 0, 1) and seconds the current one has been held (keyDelta's press and ramp). */
+  private keysPrev = 0;
+  private keysHeld = 0;
   private running = false;
   private hint = '';
   private hintKey = '';
@@ -101,6 +104,7 @@ export class TuningMinigame {
     if (this.running) return;
     this.running = true;
     this.level = this.levelNow = 1;
+    this.keysPrev = this.keysHeld = 0;
     const a = this.ctx.audio;
     const m = this.state.match;
     this.staticH = a.play(this.ids.static, { loop: true, volume: TUNING_MIX.static * (1 - m) * (1 - m), position: this.opts.at, refDistance: 1.5, fadeIn: 0.4 });
@@ -133,7 +137,13 @@ export class TuningMinigame {
     const st = this.state;
     if (this.running) {
       const inp = this.ctx.input.dialInput();
-      st.turn(TuningState.dialDelta(st.def, inp.mouse, inp.wheel, inp.keys, inp.stick, inp.triggers, dt));
+      // the keys: a press is one click, a hold eases up from a slow creep (TuningState.keyDelta)
+      const k = inp.keys;
+      const pressed = k !== 0 && k !== this.keysPrev;
+      this.keysHeld = pressed || k === 0 ? 0 : this.keysHeld + dt;
+      this.keysPrev = k;
+      const dv = TuningState.dialDelta(st.def, inp.mouse, inp.wheel, 0, inp.stick, inp.triggers, dt) + TuningState.keyDelta(st.def, k, this.keysHeld, pressed, dt);
+      st.turn(dv * st.turnScale);
       this.tickBudget = Math.min(1, this.tickBudget + dt * TICK_HZ);
       if (st.ticks > 0 && this.tickBudget >= 1) {
         this.tickBudget -= 1;

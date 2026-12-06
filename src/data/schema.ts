@@ -223,6 +223,14 @@ export interface TuningDialDef {
   triggers: number;
   /** Travel between two clicks of the knob. */
   detent: number;
+  /** Optional: dial units a key press turns at once (one click; TuningState.keyDelta). Default 0. */
+  tap?: number;
+  /** Optional: per second at the start of a key hold, easing up to `keys` over `keysRamp` s. Default `keys`. */
+  keysFine?: number;
+  /** Optional: seconds a held key takes to reach the full `keys` rate. Default 0 (at once). */
+  keysRamp?: number;
+  /** Optional, 0..1: every turn is scaled by this while the wave is within tolerance (the knob drags over the match). Default 1. */
+  catch?: number;
 }
 
 export interface TuningPuzzleDef {

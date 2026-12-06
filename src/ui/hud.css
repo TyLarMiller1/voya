@@ -571,9 +571,14 @@ html:not(.pixel-font) #hud {
     linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 28%, rgba(0, 0, 0, 0.04) 44%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.06) 86%, rgba(0, 0, 0, 0.46) 100%),
     radial-gradient(ellipse 92% 86% at 50% 50%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.42) 100%);
 }
-/* the key art's lower right (the figure in its pool, ART r6 #9) is left lit: no shade over it */
+/*
+ * The key art's lower right (the figure in its pool, ART r6 #9) is left lit: no shade over it.
+ * Behind the logo the shade reaches wide (FEEL r7 #7): the lightbox's letters that sit under
+ * the wordmark's last letters drop to about half, so the logo is the brightest thing on its
+ * card while the rest of the sign, clear of it, keeps its glow.
+ */
 #menu .screen.start::before {
-  background: radial-gradient(ellipse 36% 18% at 50% 24%, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 55%, rgba(0, 0, 0, 0) 100%);
+  background: radial-gradient(ellipse 46% 17% at 50% 24%, rgba(0, 0, 0, 0.64) 0%, rgba(0, 0, 0, 0.5) 58%, rgba(0, 0, 0, 0) 100%);
 }
 #menu .screen.start .fx.vignette {
   opacity: 0.5;
@@ -598,18 +603,19 @@ html:not(.pixel-font) #hud {
 }
 
 /*
- * End screen (MenuSystem.showEnd): on the black of the end scene, the headline "Thanks for
- * playing the demo" lands on the end music's hit (.s1: a two-step cut in, the hit is the
- * transition), then the logo under it (.s2), then the tease, small and dim right under the
- * logo, and the buttons (.s3), like a tape titler: the cards' stepped opacity (REDUCE
- * FLASHING keeps it; nothing blinks). Hierarchy (FEEL r4 #4): the thanks line is the
- * largest words on the card (two font pixels per HUD pixel, 20u, the title card's .big),
- * set on two balanced lines (27 letters do not fit 320u at that size), bone with the
- * cards' hard shadow, under the OSD band (which stays in its corners); the logo the
- * signature under it; the tease one line of the base size (10u) in the dim bone; the
- * buttons the pause card's compact list. No black of its own: the end scene holds the
- * fade at 1, so the tape black under it is the post pass's (grain, scanlines, head
- * switching), with the card's DOM grain and scanlines over the words like every card.
+ * End screen (MenuSystem.showEnd): on the black of the end scene, the line "Thanks for playing
+ * the demo" lands on the end music's hit (.s1: a two-step cut in, the hit is the transition),
+ * then the logo under it (.s2), then the tease and the buttons (.s3), like a tape titler: the
+ * cards' stepped opacity (REDUCE FLASHING keeps it; nothing blinks). Hierarchy (ART r7 #6, as
+ * on the title): the logo (ui.logo, 1 image pixel per HUD pixel; the typographic fallback one
+ * font pixel bigger than the title's, 50u, still whole pixels) is the largest element; the
+ * thanks line sits above it on ONE line in the base size (10u, under a third of the logo's
+ * letter height, untracked so it never outspans the logo's letters), bone with the cards'
+ * hard shadow; the tease, the spec's
+ * "small" line, in the dim base size, wrapped in two balanced lines inside the 80 % title-safe
+ * width (256u of 320u); the buttons the pause card's compact list. No black of its own: the
+ * end scene holds the fade at 1, so the tape black under it is the post pass's (grain,
+ * scanlines, head switching), with the card's DOM grain and scanlines over the words.
  */
 #menu .screen.end {
   background: transparent;
@@ -620,7 +626,7 @@ html:not(.pixel-font) #hud {
   content: none;
 }
 #menu .screen.end .center {
-  top: calc(var(--u) * 26);
+  top: calc(var(--u) * 44);
 }
 #menu .screen.end .es {
   opacity: 0;
@@ -633,24 +639,29 @@ html:not(.pixel-font) #hud {
 }
 #menu .screen.end .thanks {
   color: var(--bone);
-  font-size: calc(var(--u) * 20);
-  line-height: calc(var(--u) * 22);
-  letter-spacing: calc(var(--u) * 2);
-  padding-left: calc(var(--u) * 2);
-  max-width: calc(var(--u) * 260);
+  letter-spacing: 0;
   margin-bottom: calc(var(--u) * 12);
+  white-space: nowrap;
   text-transform: uppercase;
-  text-wrap: balance;
-  text-shadow: calc(var(--u) * 2) calc(var(--u) * 2) 0 #000;
+  text-shadow: var(--u) var(--u) 0 #000;
   /* it lands on the music's hit: two steps in 0.2 s (a cut with a tape lock, not a fade) */
   transition-duration: 0.2s;
   transition-timing-function: steps(2);
 }
-/* the tease: small and dim, right under the logo (it reads after the headline, as a sign-off) */
+/* the logo one font pixel up from the title's: the signature, the biggest thing on the card */
+#menu .screen.end .logo .l1 {
+  font-size: calc(var(--u) * 50);
+  line-height: calc(var(--u) * 40);
+  height: calc(var(--u) * 35);
+}
+#menu .screen.end .logo .l2 i {
+  width: calc(var(--u) * 44);
+}
+/* the tease: small and dim under the logo, inside title-safe (it reads as a sign-off) */
 #menu .screen.end .tease {
-  margin-top: calc(var(--u) * 8);
+  margin-top: calc(var(--u) * 12);
   color: var(--dim);
-  max-width: calc(var(--u) * 300);
+  max-width: calc(var(--u) * 256);
   text-wrap: balance;
 }
 #menu .screen.end .items {
@@ -941,70 +952,33 @@ html:not(.pixel-font) #hud {
   visibility: visible;
   animation: hud-blink 0.8s steps(1) infinite;
 }
-/* title: "PRESS START" is text with a blinking cursor, like a VCR / PS1 boot,
-   never a filled web button */
+/*
+ * The title's list (PRESS START / SETTINGS, or CONTINUE / NEW GAME / SETTINGS) uses the one
+ * selection style every card uses (FEEL r7 #8): the compact list, the chosen item in the bone
+ * bar between its blinking markers. PRESS START keeps its VCR-boot pulse (the words breathe
+ * between two visible levels inside the bar while it is the choice; steady with REDUCE
+ * FLASHING), so the title still reads as a boot screen without a second highlight language.
+ */
 #menu .start .items {
   margin-top: calc(var(--u) * 16);
-}
-/* CONTINUE / NEW GAME: the pause card's compact list */
-#menu .start .items.menu {
   gap: var(--u);
 }
-#menu .start button.press,
-#menu .start button.press:hover,
-#menu .start button.press:focus {
-  color: var(--bone);
-  background: transparent;
-  box-shadow: none;
-  text-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 #000, var(--outline);
-  letter-spacing: calc(var(--u) * 2);
-  padding: calc(var(--u) * 2) calc(var(--u) * 14) calc(var(--u) * 1) calc(var(--u) * 16);
+/* a narrower bar than the pause card's: the key art's figure stands just right of the list */
+#menu .start .items button {
+  min-width: calc(var(--u) * 92);
+  padding-left: calc(var(--u) * 12);
+  padding-right: calc(var(--u) * 12);
+}
+#menu .start button.press {
+  letter-spacing: 0;
 }
 #menu .start button.press .pt {
   display: inline-block;
   animation: press-start 1.6s steps(1) infinite;
 }
-#menu .start button.press::after {
-  content: none;
-}
-#menu .start button.press::before {
-  visibility: hidden;
-  color: var(--amber);
-  animation: cursor-blink 0.55s steps(1) infinite;
-}
-#menu .start button.press:focus::before {
-  visibility: visible;
-}
-/* PRESS START blinks only while it is the choice; with SETTINGS chosen it waits, dim */
-#menu .start .items:has(button.alt:focus) button.press {
-  color: var(--dim);
-}
+/* PRESS START pulses only while it is the choice; with SETTINGS chosen it waits, steady */
 #menu .start .items:has(button.alt:focus) button.press .pt {
   animation: none;
-}
-/* SETTINGS under PRESS START: the same text hand, smaller voice, the amber cursor when chosen */
-#menu .start .items:not(.menu) button.alt,
-#menu .start .items:not(.menu) button.alt:hover,
-#menu .start .items:not(.menu) button.alt:focus {
-  margin-top: calc(var(--u) * 2);
-  color: var(--dim);
-  background: transparent;
-  box-shadow: none;
-  text-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 #000, var(--outline);
-  letter-spacing: calc(var(--u) * 2);
-  padding: calc(var(--u) * 2) calc(var(--u) * 14) calc(var(--u) * 1) calc(var(--u) * 16);
-}
-#menu .start .items:not(.menu) button.alt:focus {
-  color: var(--bone);
-}
-#menu .start .items:not(.menu) button.alt::after {
-  content: none;
-}
-#menu .start .items:not(.menu) button.alt::before {
-  color: var(--amber);
-}
-#menu .start .items:not(.menu) button.alt:focus::before {
-  animation: cursor-blink 0.55s steps(1) infinite;
 }
 
 #menu .hint {
@@ -1697,8 +1671,8 @@ html:not(.pixel-font) #hud {
   88% { opacity: 0.72; }
 }
 @keyframes cursor-blink {
-  0% { visibility: visible; }
-  50% { visibility: hidden; }
+  0% { opacity: 1; }
+  50% { opacity: 0; }
 }
 @keyframes band-roll {
   from { transform: translateY(0); }
@@ -1885,6 +1859,41 @@ html:not(.pixel-font) #hud {
 #hud.cine :is(#objective, #prompt) {
   visibility: hidden;
 }
+/* a framed close-up owns the frame (Hud.setFramed: 1.2's bench): the objective line and its hint step aside */
+#hud.framed #objective {
+  visibility: hidden;
+}
+/*
+ * A text message (Hud.showMessage): its legible copy is a plate in the subtitle band, like a
+ * line said aloud, the sender in the speakers' amber after a small envelope (drawn in whole HUD
+ * pixels: a 7x5 outline with its flap), the LCD's green-white ink for the words so it reads
+ * as the phone's text, not a voice.
+ */
+#subtitles .sub.msg .line {
+  color: #d4e8bc;
+}
+#subtitles .sub.msg .env {
+  display: inline-block;
+  position: relative;
+  width: calc(var(--subu, var(--u)) * 7);
+  height: calc(var(--subu, var(--u)) * 5);
+  margin-right: calc(var(--subu, var(--u)) * 3);
+  vertical-align: calc(var(--subu, var(--u)) * 1);
+  box-sizing: border-box;
+  border: var(--subu, var(--u)) solid currentColor;
+  box-shadow: var(--u) var(--u) 0 #000;
+}
+#subtitles .sub.msg .env::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--subu, var(--u)) * 2);
+  height: var(--subu, var(--u));
+  margin-left: var(--subu, var(--u));
+  background: currentColor;
+  box-shadow: var(--subu, var(--u)) var(--subu, var(--u)) 0 currentColor;
+}
 /* under a ringing phone: the key that answers it (Hud.setPhoneHint) */
 #phone .ph-hint {
   display: flex;
@@ -1898,23 +1907,6 @@ html:not(.pixel-font) #hud {
 }
 #phone .ph-hint-t {
   white-space: nowrap;
-}
-/* a text message (Hud.showMessage): the words on the LCD under the sender, wrapped */
-#phone .ph-msg {
-  padding: calc(var(--u) * 1) calc(var(--u) * 2) calc(var(--u) * 2) !important;
-  color: #c4e6a4 !important;
-  white-space: normal;
-  overflow-wrap: break-word;
-  line-height: 1.25;
-}
-#phone .ph-msg[hidden] {
-  display: none;
-}
-#phone .ph.message {
-  width: calc(var(--u) * 74);
-}
-#phone .ph.message .ph-status {
-  color: #a9cf8a;
 }
 /* a missed call: the status word holds still, in the LCD's dimmer ink */
 #phone .ph.missed .ph-status {

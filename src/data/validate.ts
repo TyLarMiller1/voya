@@ -101,7 +101,7 @@ export const KNOWN_KEYS = {
   tuningShotLight: ['pos', 'color', 'intensity', 'distance'],
   tuningCue: ['on', 'line', 'delay', 'shot', 'move', 'ease', 'dial', 'emit'],
   tuningLayer: ['frequency', 'phase', 'amplitude', 'noise', 'start'],
-  tuningDial: ['min', 'max', 'mouse', 'wheel', 'keys', 'stick', 'triggers', 'detent'],
+  tuningDial: ['min', 'max', 'mouse', 'wheel', 'keys', 'stick', 'triggers', 'detent', 'tap', 'keysFine', 'keysRamp', 'catch'],
   speaker: ['name'],
   sequence: ['scene', 'phoneCall', 'lockInput', 'progression', 'onEnd', 'lines'],
   phoneCall: ['caller', 'ring', 'onAnswer', 'onMissed', 'onEnd'],
@@ -281,6 +281,9 @@ export function checkTuning(t: TuningData, sceneIds: ReadonlySet<string>, err: (
     unknownKeys(d, KNOWN_KEYS.tuningDial, `${where} dial`, err);
     if (!d || !num(d.min) || !num(d.max) || !(d.max > d.min)) err(`${where} dial: "min" and "max" must be numbers with max > min`);
     for (const k of ['mouse', 'wheel', 'keys', 'stick', 'triggers', 'detent'] as const) if (!d || !num(d[k]) || d[k] < 0) err(`${where} dial: "${k}" must be a number >= 0`);
+    for (const k of ['tap', 'keysFine', 'keysRamp'] as const) if (d && d[k] !== undefined && (!num(d[k]) || d[k]! < 0)) err(`${where} dial: "${k}" must be a number >= 0`);
+    if (d && d.keysFine !== undefined && num(d.keysFine) && num(d.keys) && d.keysFine > d.keys) err(`${where} dial: "keysFine" must not exceed "keys" (it is where a key hold starts, easing up to "keys")`);
+    if (d && d.catch !== undefined && !(num(d.catch) && d.catch > 0 && d.catch <= 1)) err(`${where} dial: "catch" must be in (0, 1]`);
     if (!(num(p.tolerance) && p.tolerance > 0)) err(`${where}: "tolerance" must be positive`);
     if (!(num(p.window) && p.window > p.tolerance)) err(`${where}: "window" must be larger than "tolerance"`);
     if (!(num(p.hold) && p.hold > 0)) err(`${where}: "hold" must be positive seconds`);
