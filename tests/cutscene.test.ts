@@ -243,6 +243,32 @@ describe('CutsceneSystem', () => {
     expect(dialogueCalls).toEqual(['test_010_leah']);
   });
 
+  it('a sound repeated while its caption is up is captioned once (FEEL r3 #9); after the caption time it is captioned again', () => {
+    const { sys, ctx, step, played } = setup({
+      steps: {
+        duration: 6,
+        events: [
+          { t: 0.5, do: 'sound', asset: 'sfx.b' },
+          { t: 1.3, do: 'sound', asset: 'sfx.b' },
+          { t: 2.1, do: 'sound', asset: 'sfx.b' },
+          { t: 4.0, do: 'sound', asset: 'sfx.b' },
+        ],
+      } as CutscenesData['cutscenes'][string],
+    });
+    const shown: string[] = [];
+    const show = ctx.hud.showCaption;
+    ctx.hud.showCaption = (text: string) => {
+      shown.push(text);
+      return show(text);
+    };
+    void sys.play('steps');
+    step(2.5);
+    expect(played.filter((id) => id === 'sfx.b').length).toBe(3); // every step still plays
+    expect(shown.length).toBe(1); // one caption call for the three (its 3 s cover them)
+    step(2);
+    expect(shown.length).toBe(2); // 4.0 s: past the first caption's time, captioned again
+  });
+
   it('holding Interact skips: sounds, lines and captions stop at once, fade to black, end state while black, fade back in', async () => {
     const { sys, ctx, held, stoppedSounds, renderer, actor, locks, step, captions, fades } = setup();
     const ended: unknown[] = [];

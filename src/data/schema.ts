@@ -17,6 +17,7 @@ export type AudioSynthName =
   | 'scare' | 'phoneRing' | 'phoneClick' | 'lineHiss' | 'cineBed' | 'cineTone' | 'cineDrone' | 'suitStatic' | 'murmur' | 'ringBack' | 'fabric'
   | 'uiMove' | 'uiTick' | 'uiSelect' | 'uiBack' | 'uiInteract' | 'uiObjective' | 'doorRattle'
   | 'wetStairs' | 'scream' | 'kidsPlay' | 'houseClatter' | 'lockBolt' | 'lockUnlock' | 'lockChain' | 'stepWood' | 'tvProgramme'
+  | 'footstepConcrete' | 'footstepWood' | 'footstepWater' | 'footstepTile'
   // foley.ts (FOLEY_LEVELS)
   | 'dropBright' | 'dropSoft' | 'drip' | 'trickle' | 'crackle' | 'birdChirp' | 'birdsMorning'
   | 'doorStreet' | 'doorCloset' | 'doorBack' | 'doorFront' | 'doorShop' | 'closetOpen' | 'frontDoorOpen' | 'creakBoard' | 'creakFloor'
@@ -24,7 +25,7 @@ export type AudioSynthName =
   | 'clockTick' | 'shopBell' | 'counterBell' | 'slide' | 'setDown' | 'switchClick' | 'dialDetent' | 'tuningLock' | 'suitBurst' | 'phoneBuzz'
   | 'mainsHum' | 'tubeBuzz' | 'rainDistant' | 'sirenDistant' | 'tvHiss' | 'tvHissFlat' | 'screenHiss' | 'radioStatic' | 'radioHiss'
   | 'tuningCarrier' | 'tvWarp' | 'endDrone' | 'windStreet' | 'windHouse' | 'wires' | 'trafficStreet' | 'trafficHouse' | 'trafficShop'
-  | 'cityApt' | 'roomApt' | 'fridgeHum' | 'fridgeApt' | 'shopHum' | 'tvHum' | 'sizzle' | 'simmer';
+  | 'cityApt' | 'roomApt' | 'fridgeHum' | 'fridgeApt' | 'shopHum' | 'tvHum' | 'sizzle' | 'simmer' | 'clockTock' | 'suitWarn';
 /**
  * Per-play variation of a one-shot (AudioSystem.play): each play picks a playback rate
  * within 1 +- `rate` (pitch and speed; skipped when the caller passes its own rate) and a
@@ -407,6 +408,12 @@ export interface InteractableDef {
    * plays the soft `ui.interact` touch.
    */
   sound?: string;
+  /**
+   * Leah's first-person arms take played when it is used (ViewArms, e.g. "A_LeahArms_TurnLock"):
+   * her view turns to `pos`, she steps in if it is out of reach, and the sound and actions wait
+   * for the hand to arrive (the take's Reach mark). Unreal: the use montage (DT_Interactables.Arms).
+   */
+  arms?: string;
   if?: Condition | null;
   actions?: TriggerAction[];
 }

@@ -128,7 +128,7 @@ export const KNOWN_KEYS = {
     box: ['id', 'shape', 'once', 'if', 'actions', 'pos', 'size', 'onExit'],
     timer: ['id', 'shape', 'once', 'if', 'actions', 'after'],
   } as Record<string, string[]>,
-  interactable: ['id', 'pos', 'radius', 'prompt', 'examine', 'sound', 'if', 'actions'],
+  interactable: ['id', 'pos', 'radius', 'prompt', 'examine', 'sound', 'arms', 'if', 'actions'],
   action: {
     emit: ['event', 'payload'],
     flag: ['key', 'value'],
@@ -676,6 +676,9 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
         const a = d.assets.assets[it.sound];
         if (!a) err(`scene ${id} interactable ${it.id}: unknown sound "${it.sound}"`);
         else if (a.type !== 'audio') err(`scene ${id} interactable ${it.id}: sound "${it.sound}" is not audio`);
+      }
+      if (it.arms !== undefined && !/^A_LeahArms_[A-Z]\w*$/.test(it.arms)) {
+        err(`scene ${id} interactable ${it.id}: arms "${it.arms}" is not a take of SK_LeahArms (A_LeahArms_<Take>)`);
       }
       checkCondition(it.if, `scene ${id} interactable ${it.id}`, err);
       checkActions(`scene ${id} interactable ${it.id}`, it.actions, id);

@@ -1,5 +1,6 @@
 import type { GameContext } from '../core/Game';
 import type { System } from '../core/types';
+import type { Vector3 } from 'three';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { DialogueLine, DialogueSequence, PhoneRing } from '../data/schema';
 import { keyLabel, padLabel } from '../ui/keyLabel';
@@ -187,6 +188,19 @@ const MURMUR_VOLUME = 2.8;
 const MURMUR_PHONE_VOLUME = 0.6;
 /** The dialogue anchor: a voiced line's integrated loudness at the output, default volumes (LUFS). */
 export const DIALOGUE_ANCHOR_LUFS = -17;
+/**
+ * A broadcast line (`"delivery": "broadcast"`, not phone): the voice of a TV or radio in the
+ * room, not a person beside Leah. It plays through the set's speaker (AudioSystem tvChain:
+ * TV_BAND 250 Hz-5 kHz, cabinet resonance, saturation), placed at `broadcastSource` (a scene
+ * sets it to its set's screen; 2D without one) with BROADCAST_REF_DISTANCE, a room send of
+ * BROADCAST_SEND, at BROADCAST_VOLUME x the line's level, and it does not hold the speech
+ * duck (it is part of the room, like its bed). Levelled 5-6 LU under the dialogue anchor
+ * at the listener's usual distance (FEEL r3 #5: 1.1's anchor was mixed as loud as Leah,
+ * I -17.8 vs -15.9; now ~-22.5 from the couch). Subtitles are unchanged.
+ */
+export const BROADCAST_VOLUME = 0.27;
+export const BROADCAST_REF_DISTANCE = 2;
+export const BROADCAST_SEND = 0.32;
 /** Default ring: a double ring (0.4 on, 0.2 off, 0.4 on, 2 s quiet), as a UK / European handset rings. */
 export const DEFAULT_RING_PATTERN: readonly number[] = [0.4, 0.2, 0.4, 2.0];
 /** Seconds from the pickup click to the first line (the line opening: a breath before the voice). */
@@ -272,7 +286,9 @@ const VOICE_TAIL = 0.25;
  *              lacks it but public/assets/audio/voice/<line id>.ogg (or .mp3,
  *              .wav, .m4a) exists, that file is used with no JSON edit. Plays
  *              on the voice bus, through the phone filter for delivery "phone"
- *              (or phone: true, or a phoneCall sequence)
+ *              (or phone: true, or a phoneCall sequence); delivery "broadcast"
+ *              through a TV set's speaker at `broadcastSource`, under the
+ *              anchor, without the speech duck (BROADCAST_VOLUME)
  *   duration   voice length + a short tail, else line.duration, else a word-count formula
  *
  * Single lines: playLine(lineId, { channel }) plays ONE line of any sequence
@@ -334,6 +350,12 @@ export class DialogueSystem implements System {
   private ctx!: GameContext;
   private gens: Record<DialogueChannel, number> = { main: 0, phone: 0 };
   private runs: Record<DialogueChannel, Run | null> = { main: null, phone: null };
+  /**
+   * Where broadcast lines come from (a TV's screen, world metres): set by the scene in
+   * enter() (keep your own vector), null on scene exit (broadcast lines then play 2D,
+   * still through the set's speaker chain).
+   */
+  broadcastSource: Vector3 | null = null;
   /** Game time the AudioContext has existed without running while the game is not paused (see RING_AUDIO_GRACE). */
   private audioStallT = 0;
   /** Seconds the gap duck is still held after a cutscene line ended, per channel (0: not held). */
@@ -843,6 +865,7 @@ export class DialogueSystem implements System {
 
   onSceneExit(): void {
     this.stop();
+    this.broadcastSource = null;
   }
 
   // ---------------------------------------------------------------- internals
@@ -1009,9 +1032,14 @@ export class DialogueSystem implements System {
     // a line the script marks as said quietly carries its own level (DialogueLine.volume)
     const lineVol = line.volume ?? 1;
     const phone = line.delivery === 'phone' || !!line.phone || !!seq.phoneCall;
+    // a broadcast: the set's speaker, at the set, under the anchor, with the room's send (BROADCAST_VOLUME)
+    const tv = line.delivery === 'broadcast' && !phone;
+    const src = tv ? this.broadcastSource : null;
+    const where = tv ? { tv: true, position: src ?? undefined, refDistance: BROADCAST_REF_DISTANCE, reverb: BROADCAST_SEND } : null;
+    const tvVol = tv ? BROADCAST_VOLUME : 1;
     // a placeholder (silence until the file arrives) has no meaningful length: keep the reading-time formula
     if (ctx.assets.has(voiceId) && ctx.assets.getAudio(voiceId) && !ctx.assets.isPlaceholder(voiceId)) {
-      const h = ctx.audio.play(voiceId, { bus: 'voice', phone, noCaption: true, volume: lineVol });
+      const h = ctx.audio.play(voiceId, { bus: 'voice', phone, noCaption: true, volume: lineVol * tvVol, ...where });
       if (h.duration > 0) {
         run.voice = h;
         secs = h.duration + VOICE_TAIL;
@@ -1020,12 +1048,14 @@ export class DialogueSystem implements System {
       // no recording yet: a murmur for the line's time (endLine/finish fade it), pitched per speaker
       let hash = 0;
       for (const ch of line.speaker ?? '') hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-      run.voice = ctx.audio.play(MURMUR_SOUND, { bus: 'voice', phone, loop: true, noCaption: true, volume: (phone ? MURMUR_PHONE_VOLUME : MURMUR_VOLUME) * lineVol, rate: 0.82 + (hash % 7) * 0.05, offset: Math.random() * 8, fadeIn: 0.06 });
+      run.voice = ctx.audio.play(MURMUR_SOUND, { bus: 'voice', phone, loop: true, noCaption: true, volume: (phone ? MURMUR_PHONE_VOLUME : MURMUR_VOLUME) * lineVol * tvVol, rate: 0.82 + (hash % 7) * 0.05, offset: Math.random() * 8, fadeIn: 0.06, ...where });
     }
     if (line.sound && ctx.assets.has(line.sound)) ctx.audio.play(line.sound);
     // speech sits over the effects bus: duck it while the line is up (voiced or a silent
-    // placeholder alike: the state of the line decides, never the signal level)
-    if (line.type !== 'sound') this.setDuck(run, true);
+    // placeholder alike: the state of the line decides, never the signal level); a broadcast is
+    // the room's own sound and lets it go
+    if (tv) this.setDuck(run, false);
+    else if (line.type !== 'sound') this.setDuck(run, true);
 
     run.phase = 'line';
     run.t = secs;

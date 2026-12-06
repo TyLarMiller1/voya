@@ -1,3 +1,4 @@
+import type * as THREE from 'three';
 import type { GameContext } from './Game';
 import type { GameScene } from './BaseScene';
 import { sceneLoader } from '../scenes';
@@ -361,6 +362,37 @@ export class SceneManager {
       if (import.meta.env?.DEV) console.debug(`[scenes] warmed "${scene.id}" in ${ms.toFixed(0)} ms`);
     } catch (e) {
       console.error(`[scenes] warm-up of "${scene.id}" failed:`, e);
+    }
+    this.warmArms(scene);
+  }
+
+  /**
+   * The first-person arms the scene lists (`model.arms.*` in its `assets`, loaded from a real
+   * file) are drawn in the overlay pass (ViewArms), a scene of their own with its own light
+   * set: warm them there too (Renderer.warmOverlay), on throwaway clones whose skeletons are
+   * freed right after, so the first reach (P.1's TV, 1.1's locks, 1.2's phone) never hitches.
+   */
+  private warmArms(scene: GameScene): void {
+    const ctx = this.ctx;
+    const r = ctx.renderer;
+    const arms = ctx.player?.arms;
+    const assets = ctx.assets;
+    if (typeof r?.warmOverlay !== 'function' || !arms?.overlay || typeof assets?.getModel !== 'function') return;
+    const ids = (scene.assets ?? []).filter((id) => id.startsWith('model.arms.') && assets.isLoaded(id) && !assets.isPlaceholder(id));
+    if (!ids.length) return;
+    const models = ids.map((id) => assets.getModel(id));
+    try {
+      const ms = r.warmOverlay(models, arms.overlay, scene.scene.fog, ctx.player.camera);
+      if (import.meta.env?.DEV) console.debug(`[scenes] warmed the arms (${ids.join(', ')}) in ${ms.toFixed(0)} ms`);
+    } catch (e) {
+      console.error(`[scenes] arms warm-up of "${scene.id}" failed:`, e);
+    } finally {
+      for (let i = 0; i < models.length; i++) {
+        models[i].traverse((o) => {
+          const sk = o as THREE.SkinnedMesh;
+          if (sk.isSkinnedMesh) sk.skeleton?.dispose();
+        });
+      }
     }
   }
 

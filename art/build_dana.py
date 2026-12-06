@@ -15,7 +15,7 @@ apron, its neck strap and waist ties, a tea towel tucked at her right hip. Hide
 `apron` (or its Unreal material slot) when she is out of the kitchen.
 
 Writes: art/source/SK_Dana.blend, art/textures/T_Dana_D.png, art/export/unreal/SK_Dana.fbx,
-public/assets/models/dana.glb, art/previews/SK_Dana_{front,threequarter,side,back,head_*}.png
+public/assets/models/SK_Dana.glb, art/previews/SK_Dana_{front,threequarter,side,back,head_*}.png
 
 Takes: A_Dana_Idle, A_Dana_Stir (1.4: stirring the pan, the left hand on the worktop), A_Dana_Talk (a talking beat, the
 left hand: the right holds the spoon).
@@ -342,7 +342,7 @@ def main():
     meshes = [(body, ck.make_material(f'M_{NAME}', img)), (apron, ck.make_material(f'M_{NAME}_Apron', img))]
     pose = pk.idle(10.0, A_POSE, arm_in=2.5, breath=5.0, sway=0.6, head_bow=1.5, nod=0.8, neck=3.5, head_turn=1.0, elbow=7.0,
                    clav_drop=3.0, blinks=(1.2, 4.4, 8.1), lid_open=HEAD.lid_open, pelvis_shift=0.012)
-    ao, _, actions = pk.finish(NAME, 'dana.glb', meshes, HEAD, J, A_POSE, pose, 10.0, height=1.65,
+    ao, _, actions = pk.finish(NAME, 'SK_Dana.glb', meshes, HEAD, J, A_POSE, pose, 10.0, height=1.65,
                                takes=[lambda a: at.stir(a, NAME, a_pose=A_POSE, arm_in=2.5),        # the acting takes
                                       lambda a: at.gesture(a, NAME, pose, seconds=2.6, side='l', size=0.8)])
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file

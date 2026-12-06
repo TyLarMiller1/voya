@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { GameContext } from '../core/Game';
 import type { CollisionWorld } from '../core/Collision';
 import type { Surface, System, Vec3Tuple } from '../core/types';
+import type { ViewArms } from './ViewArms';
 
 /**
  * Every number that shapes how Leah moves. Scenes may adjust it, e.g.
@@ -254,6 +255,8 @@ export class PlayerController implements System {
   };
 
   tuning: PlayerTuning = { ...DEFAULT_TUNING };
+  /** Leah's first-person arms (ViewArms; Game constructs it, it rides on this camera). */
+  arms!: ViewArms;
 
   /** Reused event payloads: footsteps and stamina fire many times a second and must not allocate (listeners read, never keep, them). */
   private readonly stepEvent = { surface: 'concrete' as Surface, running: false, crouched: false };

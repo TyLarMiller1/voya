@@ -27,7 +27,7 @@ down on his right knee in a doorway, leaning in, his left hand reaching out low)
 The jaw is left unkeyed (the game drives it).
 
 Writes art/source/SK_<Name>.blend, art/textures/T_<Name>_D.png (512: the face at 2x),
-art/export/unreal/SK_<Name>.fbx, public/assets/models/okoye[_young].glb,
+art/export/unreal/SK_<Name>.fbx, public/assets/models/SK_<Name>.glb,
 art/previews/SK_<Name>_*.png.
 """
 
@@ -54,8 +54,8 @@ K = H / 1.68
 
 B = pk.BodySpec(
     k=K, sw=0.196, neck_r=0.058,
-    chest=(1.26 * K, 0.170, 0.108, 0.098), waist=(1.08 * K, 0.150 if YOUNG else 0.156, 0.094, 0.086),
-    hip=(0.93 * K, 0.158, 0.092, 0.100), seat=(0.84 * K, 0.158, 0.090, 0.106), crotch=0.78 * K,
+    chest=(1.26 * K, 0.172, 0.118, 0.110), waist=(1.08 * K, 0.152 if YOUNG else 0.158, 0.102, 0.094),
+    hip=(0.93 * K, 0.160, 0.096, 0.104), seat=(0.84 * K, 0.160, 0.094, 0.110), crotch=0.78 * K,
     hip_x=0.090, foot_x=0.100, arm_r=0.046, fore_r=0.041, wrist_r=0.031,
     thigh_r=0.074, knee_r=0.055, calf_r=0.053, ankle_r=0.043, hand_s=1.10,
     belly=0.0 if YOUNG else 0.016, stoop=0.0 if YOUNG else 0.012,
@@ -186,42 +186,26 @@ def apron(b):
 
 
 def suit(b):
-    """The Halcyon citizen suit, worn loosely: the chest box low and tilted out on slack straps, the cinch undone."""
-    w = {'spine_03': 1.0}
-    s = 0.80
-    # the same Halcyon unit as everyone's (peoplekit.suit_crt), at 0.8 scale, tilted out 11
-    # degrees on its slack straps; knob on the bezel's bottom rail
-    zc = 1.215 * K
-    unit = pk.suit_crt(b, 1, 0.40 * s, 0.31 * s, 0.141 * s, zc, B.chest[2] + B.belly + 0.007, uv=pk.R_RIG_B, uv_back=pk.R_RIG_BACK,
-                       tilt=11, knob_uv=swatch(12))
-    d, a, up = unit.d, unit.a, unit.up
-    front = unit.front - d * (0.010 * s)  # the glass plane, where the straps and the cinch are measured from
-    SUIT['front'] = unit
-    # the back box between the shoulder blades, upright
-    sb = 0.66
-    zb = 1.30 * K
-    SUIT['back'] = pk.suit_crt(b, -1, 0.40 * sb, 0.31 * sb, 0.141 * sb, zb, B.chest[3] - 0.004, uv=pk.R_RIG_B, uv_back=pk.R_RIG_BACK, knob=False)
-    # slack shoulder straps: from the chest box's top corners over the shoulders to the back box
-    top_f = front - d * 0.07 + up * (0.155 * s)
-    m0 = b.mark()
-    sz = B.shoulder_z
-    strap_w = lambda p: wsum({'spine_03': 0.6}, sided('clavicle', 0.4, p)) if p.z > sz - 0.02 and abs(p.x) > 0.06 else {'spine_03': 1.0}  # noqa: E731
-    path = [(0.11, top_f.y + 0.01, top_f.z), (0.120, -0.095, sz - 0.005), (0.126, -0.02, sz + 0.040),
-            (0.120, 0.080, sz + 0.010), (0.11, 0.108, zb + 0.08)]
-    nrm = [(Vector(p) - Vector((0, 0, sz - 0.1))).normalized() for p in path]
-    b.ribbon(path, nrm, 0.036, 0.006, strap_w, pk.R_BELT)
-    b.mirror_from(*m0)
-    # the cinch strap left undone: one end hanging from the box's left flank
-    fl = front - d * 0.09 + a * (0.2 * s) - up * 0.05
-    hang = [tuple(fl), (fl.x + 0.012, fl.y + 0.02, fl.z - 0.06), (fl.x + 0.018, fl.y + 0.03, fl.z - 0.14), (fl.x + 0.016, fl.y + 0.028, fl.z - 0.22)]
-    b.ribbon(hang, [(1, -0.4, 0)] * 4, 0.03, 0.005, lambda p: {'spine_03': 0.7, 'spine_02': 0.3}, pk.R_BELT)
-    b.box((fl.x + 0.016, fl.y + 0.027, fl.z - 0.215), (0.01, 0.04, 0.035), lambda p: {'spine_03': 0.7, 'spine_02': 0.3}, swatch(12))
-    # the battery on his left hip, clipped to the apron string; its lead up to the box
+    """
+    The Halcyon citizen suit as he wears it: the same harness as everyone's (peoplekit.suit:
+    shoulder straps over the cardigan with their buckles, the cinch round his ribs buckled
+    on his right), a size small for him so the chest unit rides a little high and tips out
+    on its straps; the back unit between his shoulder blades. Both are full tube housings
+    (peoplekit.CRT_DEPTH deep), never boards. Plus the battery on his hip and its lead.
+    """
+    S = pk.suit_spec(B, front=(0.34, 0.262, 0.18), back=(0.29, 0.225, 0.15), zc_f=1.222 * K, gap=0.010,
+                     strap_x=0.60, strap_w=0.036, tilt=7.0)
+    S.update(uv_housing=pk.R_RIG_B, uv_housing_back=pk.R_RIG_BACK, uv_strap=pk.R_BELT, uv_metal=swatch(10), knob_uv=swatch(12))
+    front, back = pk.suit(b, S)
+    SUIT['front'], SUIT['back'] = front, back
+    # the battery on his left hip, clipped to the apron string; its lead up to the chest unit's flank
     hip = lambda p: {'pelvis': 0.6, 'spine_01': 0.4}  # noqa: E731
     bx = Vector((0.175, -0.035, B.hip[0] + 0.035))
     b.box(bx, (0.046, 0.080, 0.115), hip, swatch(13), rot=Matrix.Rotation(math.radians(16), 3, 'Z'))
-    lead = [(bx.x + 0.01, bx.y - 0.02, bx.z + 0.06), (bx.x + 0.02, bx.y - 0.05, bx.z + 0.10), (bx.x - 0.01, bx.y - 0.10, bx.z + 0.14), (0.12, front.y + 0.06, front.z - 0.11)]
-    b.ribbon(lead, [(1, -0.4, 0)] * 4, 0.009, 0.008, lambda p: {'spine_01': 0.4, 'spine_02': 0.3, 'spine_03': 0.3}, swatch(14))
+    f = front.front - front.d * (S['df'] * 0.55) + front.a * (S['wf'] * 0.5) - front.up * (S['hf'] * 0.3)
+    lead = [(bx.x + 0.01, bx.y - 0.02, bx.z + 0.06), (bx.x + 0.02, bx.y - 0.05, bx.z + 0.10), (bx.x + 0.005, bx.y - 0.10, bx.z + 0.15),
+            (f.x + 0.004, f.y, f.z - 0.05), tuple(f)]
+    b.ribbon(lead, [(1, -0.4, 0)] * 5, 0.009, 0.008, lambda p: {'spine_01': 0.4, 'spine_02': 0.3, 'spine_03': 0.3}, swatch(14))
 
 
 SUIT = {}
@@ -325,8 +309,7 @@ def belt_ring(z, org, d, hw, depth):
 
 def screens():
     if not YOUNG:
-        return [pk.suit_screen('screen_front', SUIT['front'], inset=0.006 / 0.8 + 0.010, bulge=0.0065 / 0.8),
-                pk.suit_screen('screen_back', SUIT['back'], inset=0.006 / 0.66 + 0.010, bulge=0.005 / 0.66)]
+        return [pk.suit_screen('screen_front', SUIT['front']), pk.suit_screen('screen_back', SUIT['back'])]
     f, d, a, up, W, Hh = SUIT['front']
     return [pk.screen_mesh('screen_front', f - d * 0.008, d, a, up, W * 0.96, Hh * 0.96, 0.006)]
 
@@ -398,8 +381,13 @@ def paint(path):
         vv = (yy - vb) / max(1, top - vb)
         half = 0.012 + 0.07 * np.clip(vv, 0, 1) ** 1.3
         m = (np.abs(u - 0.5) < half) & (yy > vb)
-        shirt = pk.hexa('#5d6870')
-        reg[m] = shirt * (0.9 + 0.12 * P.rng.random((int(m.sum()), 1)))
+        # faded chambray gone grey-blue with age and in the cardigan's shadow: a woven grain and
+        # a darker fall under the collar, so the V never reads as a flat pale-blue bib
+        sh = ck.Painter(256, seed=9)
+        pk.cloth(sh, R, '#465058', amp=0.12, streaks=0.1, cell=3)
+        sreg = sh.region(R)
+        fall = np.clip((yy - (top - 18)) / 18.0, 0, 1)[..., None]
+        reg[m] = (sreg * (1.0 - 0.3 * fall))[m]
         # the shirt's placket, its buttons, the cardigan's button band and buttons
         P.vline(R, 64, 0.8, 1, vb, 128)
         for y in range(vb + 5, top - 2, 8):
@@ -432,8 +420,7 @@ def paint(path):
         P.vline(pk.R_LEG, 0, 0.75)
         for y in range(0, 10):
             P.hline(pk.R_LEG, y, 0.82 + 0.018 * y)
-        P.fill(swatch(4), '#5d6870')  # the shirt collar
-        P.noise(swatch(4), 2, 0.1)
+        pk.cloth(P, swatch(4), '#4a545c', amp=0.12, streaks=0.0, cell=3)  # the shirt collar
         # the apron: waxed canvas, oil and solder burns, a frayed hem, stitched edge
         A = pk.R_RIG_A
         pk.cloth(P, A, '#4b3d2c', amp=0.12, streaks=0.0)
@@ -470,6 +457,14 @@ def paint(path):
         P.rect_set(S, 8, hv(0.72), 9, hv(0.72) + 1, '#7a1a12')
         for _ in range(8):
             P.blob(S, P.rng.integers(0, 64), P.rng.integers(hv(0.3), hv(0.86)), P.rng.uniform(1, 2), P.rng.uniform(1, 2), 0.75)
+        # the flanks (u 0.25 / 0.75 round the ring) moulded with vent slots, darker; the tube's
+        # bell behind them shaded down to the back plate, so the deep housing reads in profile
+        for u0 in (0.25, 0.75):
+            x0 = int(u0 * 64) + 1
+            for kk in range(4):
+                P.rect_mul(S, x0, hv(0.32) + kk * 2, x0 + 5, hv(0.32) + kk * 2 + 1, 0.4)
+            P.rect_mul(S, int(u0 * 64), hv(0.28), int((u0 + 0.125) * 64), hv(0.65), 0.78)
+        P.rect_mul(S, 0, hv(0.28), 8, hv(0.65), 0.7)
         P.fill((128, 96, 144, 104), '#3a352c')
         pk.leather(P, pk.R_BELT, '#4a4836')
     # shared: shoes, soles, skin of the hands, swatches
@@ -542,7 +537,29 @@ def idle(t):
     rots, locs = pk.standing_idle(t, A_POSE, ARM_IN, breath=4.4 if not YOUNG else 4.0, sway=0.7 if not YOUNG else 1.0,
                                   neck_fwd=9.0 if not YOUNG else 4.0, head_fwd=-3.0 if not YOUNG else 1.5, head_turn=-1.5,
                                   hunch=3.0 if not YOUNG else 0.0, elbow=5.0)
+    if not YOUNG:
+        rots = rots + shop_arms(t)
     return rots, locs, pk.lids(BLINK, t)
+
+
+def shop_arms(t):
+    """
+    Behind his counter (1.2, the shop and the bench cues all play this take): the forearms
+    come forward and the hands meet loosely in front of the apron under the chest unit,
+    the right thumb working over the left knuckles (an old man's patience), the elbows
+    a little out. Seen in profile at the bench the arm reads against the cardigan, never
+    hidden behind the housing; the hands stay clear of the box (charkit.assert_hands_clear).
+    """
+    fid = math.sin(2 * math.pi * t / 2.2)
+    br = 0.5 - 0.5 * math.cos(2 * math.pi * t / 4.4)
+    return [
+        ('upperarm_l', (1, 0, 0), -7.0 - 0.6 * br), ('upperarm_r', (1, 0, 0), -7.0 - 0.6 * br),
+        ('upperarm_l', (0, 1, 0), -3.0), ('upperarm_r', (0, 1, 0), 3.0),
+        ('lowerarm_l', (1, 0, 0), -30.0), ('lowerarm_r', (1, 0, 0), -32.0 - 1.5 * fid),
+        ('lowerarm_l', (0, 0, 1), -38.0), ('lowerarm_r', (0, 0, 1), 40.0),
+        ('hand_l', (0, 1, 0), 24.0), ('hand_r', (0, 1, 0), -30.0 - 4.0 * fid),
+        ('hand_l', (1, 0, 0), -8.0), ('hand_r', (1, 0, 0), -12.0),
+    ]
 
 
 def kneel(t):
@@ -590,7 +607,7 @@ def main():
     scr = screens()
     meshes = [(body_ob, ck.make_material(f'M_{NAME}', img))] + pk.screen_pair_materials(scr)
     takes = [pk.Take('Kneel', 6.0, kneel, step=2, plant=False)] if YOUNG else []
-    ao, _, actions = pk.finish(NAME, 'okoye_young.glb' if YOUNG else 'okoye.glb', meshes, HEAD, J, A_POSE, idle, 8.0, height=H, takes=takes)
+    ao, _, actions = pk.finish(NAME, f'SK_{NAME}.glb', meshes, HEAD, J, A_POSE, idle, 8.0, height=H, takes=takes)
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
     pk.previews(NAME, H, FLAGS, HEAD, ao, actions)

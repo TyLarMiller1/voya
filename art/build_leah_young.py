@@ -58,8 +58,11 @@ HEAD = pk.Head.scaled(
     lid_open=0.12, eye_w=12.8, eye_h=1.2,
 )
 HAIR = dict(style='long', thick=1.5, part=12, span=100, length=1.425, card_w=0.012,
-            cards=[[(18, 1.641, 0.005), (38, 1.626, 0.009), (56, 1.598, 0.012), (68, 1.560, 0.014), (74, 1.522, 0.016)],
-                   [(-4, 1.642, 0.005), (-32, 1.628, 0.009), (-54, 1.600, 0.012), (-66, 1.562, 0.014), (-72, 1.525, 0.016)]])
+            # the two locks framing her face lie along the temples and fall past the cheekbones
+            # outside the face (they used to cross the cheek: a hard dark band over her face
+            # whenever she looked up), close to the skin so they never float
+            cards=[[(34, 1.640, 0.004), (52, 1.622, 0.006), (68, 1.594, 0.007), (80, 1.558, 0.008), (86, 1.522, 0.009)],
+                   [(-30, 1.641, 0.004), (-50, 1.624, 0.006), (-66, 1.596, 0.007), (-78, 1.560, 0.008), (-84, 1.525, 0.009)]])
 J = B.joints(HEAD)
 A_POSE = 30.0
 ARM_IN = 2.0
@@ -141,7 +144,10 @@ def paint(path):
         P.hline(pk.R_LEG, y, 0.8 + 0.03 * y)
     P.blob(pk.R_LEG, 16, 40, 7, 8, 1.15, soft=0.9)
     pk.knit(P, swatch(5), '#7a6e58', rib=2)
-    P.fill(swatch(4), '#4f6378')
+    # the pyjama collar: the flannel in shadow (navy, printed), so the TV's light on it from
+    # below reads as cloth, never a pale glowing ring round her neck
+    pk.cloth(P, swatch(4), '#34404e', amp=0.1, streaks=0.0, cell=3)
+    P.speckle(swatch(4), 0.18, 0.3)
     # grey wool socks, a felt sole
     pk.knit(P, pk.R_BOOT, '#6e6c68', rib=2, amp=0.08)
     P.rect_mul(pk.R_BOOT, 0, 16, 32, 24, 0.9)
@@ -170,7 +176,7 @@ def paint(path):
     pal = pk.soft_shading(shade=0.85, hollow=0.0, fold=0.0)
     pal.update(skin=skin, lip_up='#985a50', lip_lo='#a4665c', lip_hi='#b07a70', lip_w=0.9, iris='#3d2b20', iris_r=5.0,
                white='#bcb0a2', brow='#4a3424', brow_w=0.8, brow_k=0.75, brow_lift=1.6, hair=hair, under_eye=('#7a5a60', 0.15),
-               blush=('#b46a5c', 0.2), nose=('#b0705c', 0.2), crease=0.85, rim=('#8e5a54', 0.12))
+               blush=('#b46a5c', 0.12), nose=('#b0705c', 0.2), crease=0.85, rim=('#8e5a54', 0.22), mouth_down=2.4)
     pk.paint_face(Q, HEAD, pal)
     pk.paint_hair_shell(Q, '#3a2819', skin=skin, part=12)
     pk.paint_ears_lids(Q, '#a07a68', '#94705e', '#21140e')
@@ -253,8 +259,11 @@ def huddle_look(t):
         ('spine_02', (1, 0, 0), 6.0 - 1.4 * br),
         ('spine_03', (1, 0, 0), 2.0 - 1.2 * br),
     ] + hug_arms(br, 1.4) + [
-        ('neck_01', (1, 0, 0), -6.0),
-        ('head', (1, 0, 0), -16.0 + 1.0 * br),
+        # lifted only so far: the set in her arms is her face's key from just below, and a
+        # head thrown back (-22 deg) turned the eyes and brow away from it, a dark band
+        # across the face between the lit chin and the window-lit hair (P.2 review)
+        ('neck_01', (1, 0, 0), -1.0),
+        ('head', (1, 0, 0), -8.0 + 1.0 * br),
         ('head', (0, 0, 1), 12.0),
         ('head', (0, 1, 0), -5.0),
     ]
@@ -268,9 +277,12 @@ def main():
     body_ob = b.to_object(f'SK_{NAME}', sharp_angle=60)
     img = paint(os.path.join(ROOT, f'art/textures/T_{NAME}_D.png'))
     meshes = [(body_ob, ck.make_material(f'M_{NAME}', img))]
-    takes = [pk.Take('HoldTV', 4.0, hold_tv, plant=False), pk.Take('Huddle', 6.0, huddle, step=2, plant=False),
-             pk.Take('HuddleLook', 6.0, huddle_look, step=2, plant=False)]
-    ao, _, actions = pk.finish(NAME, 'leah_young.glb', meshes, HEAD, J, A_POSE, idle, 6.0, height=H, takes=takes)
+    # expressions by take (peoplekit.EXPRESSIONS on the brow / mouth-corner bones): frightened
+    # through the night, numb the morning after ("I kept it on": wrecked, never a smile)
+    ex = lambda fn, name, k=1.0: pk.with_expression(fn, HEAD, name, k)  # noqa: E731
+    takes = [pk.Take('HoldTV', 4.0, ex(hold_tv, 'frightened'), plant=False), pk.Take('Huddle', 6.0, ex(huddle, 'frightened'), step=2, plant=False),
+             pk.Take('HuddleLook', 6.0, ex(huddle_look, 'numb', 1.15), step=2, plant=False)]
+    ao, _, actions = pk.finish(NAME, 'SK_LeahYoung.glb', meshes, HEAD, J, A_POSE, ex(idle, 'frightened', 0.7), 6.0, height=H, takes=takes)
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
     pk.previews(NAME, H, FLAGS, HEAD, ao, actions)

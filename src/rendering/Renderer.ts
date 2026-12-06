@@ -42,6 +42,12 @@ export class PS1Renderer {
   private sceneInfo = { drawCalls: 0, triangles: 0 };
   /** warm()'s one-pixel read-back (a GPU sync point). */
   private warmPixel = new Uint8Array(4);
+  /**
+   * Drawn after the world into the same low-res target with the depth cleared (ViewArms:
+   * Leah's first-person arms and what they hold), so it never clips into the world and
+   * still goes through the PS1 pass. Counted in `info`. Null: none.
+   */
+  overlay: { scene: THREE.Scene; camera: THREE.Camera } | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.webgl = new THREE.WebGLRenderer({
@@ -253,6 +259,13 @@ export class PS1Renderer {
     info.reset();
     this.webgl.setRenderTarget(this.target);
     this.webgl.render(scene, camera);
+    const ov = this.overlay;
+    if (ov) {
+      this.webgl.autoClear = false;
+      this.webgl.clearDepth();
+      this.webgl.render(ov.scene, ov.camera);
+      this.webgl.autoClear = true;
+    }
     this.sceneInfo.drawCalls = info.render.calls;
     this.sceneInfo.triangles = info.render.triangles;
     this.webgl.setRenderTarget(this.ps1Target);
@@ -309,6 +322,51 @@ export class PS1Renderer {
       gl.readRenderTargetPixels(this.ps1Target, 0, 0, 1, 1, this.warmPixel);
     } finally {
       for (let i = 0; i < unculled.length; i++) unculled[i].frustumCulled = true;
+      gl.setRenderTarget(null);
+    }
+    return performance.now() - t0;
+  }
+
+  /**
+   * warm() for the overlay pass (ViewArms): `models` (fresh clones of the first-person arms
+   * the scene lists) are added to the overlay scene `into` for one pass, with the world's
+   * fog, so their programs are linked for the overlay's own light set (its fixed ambient /
+   * hemisphere / sun / 4 points / 2 spots) and their textures, vertex buffers and bone
+   * textures uploaded under black; the first reach after the fade-in costs nothing. Drawn
+   * into the 320x240 target with the depth cleared, like render(); a one-pixel read-back
+   * syncs it. The models are taken out again (the caller frees their skeletons).
+   * Unreal: part of the same PSO precache (the arms' first-person material permutations).
+   */
+  warmOverlay(models: readonly THREE.Object3D[], into: THREE.Scene, fog: THREE.Scene['fog'], camera: THREE.Camera): number {
+    if (this.contextLost || models.length === 0) return 0;
+    const t0 = performance.now();
+    const gl = this.webgl;
+    const fogWas = into.fog;
+    const textures = new Set<THREE.Texture>();
+    into.fog = fog;
+    for (let i = 0; i < models.length; i++) {
+      into.add(models[i]);
+      models[i].traverse((o) => {
+        o.frustumCulled = false;
+        const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+        if (!m) return;
+        if (Array.isArray(m)) for (let j = 0; j < m.length; j++) collectTextures(m[j], textures);
+        else collectTextures(m, textures);
+      });
+    }
+    try {
+      into.updateMatrixWorld(true);
+      gl.compile(into, camera);
+      for (const t of textures) if (hasImage(t)) gl.initTexture(t);
+      gl.setRenderTarget(this.target);
+      gl.autoClear = false;
+      gl.clearDepth();
+      gl.render(into, camera);
+      gl.readRenderTargetPixels(this.target, 0, 0, 1, 1, this.warmPixel);
+    } finally {
+      gl.autoClear = true;
+      for (let i = 0; i < models.length; i++) into.remove(models[i]);
+      into.fog = fogWas;
       gl.setRenderTarget(null);
     }
     return performance.now() - t0;
