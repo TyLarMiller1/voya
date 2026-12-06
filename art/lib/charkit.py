@@ -1850,7 +1850,27 @@ def assert_fbx_unreal(path, height_range=(1.0, 2.5)):
 # preview renders (320x240, flat-lit studio, for art/previews/)
 # ---------------------------------------------------------------------------
 
+def assert_textures_resolve():
+    """Every image a material samples must load from its file (or be packed / generated): a
+    preview rendered without its texture comes out magenta and is a wrong reference sheet
+    (ART r9 #12: the suited figure's previews). Raises with the images that do not."""
+    bad = []
+    for mat in bpy.data.materials:
+        if not mat.use_nodes or not mat.users:
+            continue
+        for n in mat.node_tree.nodes:
+            im = getattr(n, 'image', None)
+            if im is None or im.packed_file is not None or im.source != 'FILE':
+                continue
+            path = bpy.path.abspath(im.filepath)
+            if not path or not os.path.isfile(path):
+                bad.append(f'{im.name} ({im.filepath})')
+    if bad:
+        raise RuntimeError(f'[charkit] preview textures do not resolve (the render would be magenta): {sorted(set(bad))}')
+
+
 def render_turnaround(target_z, height, out_prefix, dist=3.4, views=None, res=(320, 240)):
+    assert_textures_resolve()
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
     sc.cycles.samples = 16

@@ -2530,6 +2530,7 @@ def render_previews(out_prefix, height, views=(('front', 0), ('threequarter', 35
     height; `zrange` (lo, hi) frames that span instead of 0..height), a key, a fill and a
     cold rim; plus head close-ups when `head` = (z, size).
     """
+    ck.assert_textures_resolve()
     sc = bpy.context.scene
     sc.frame_set(frame)
     sc.render.engine = 'CYCLES'
