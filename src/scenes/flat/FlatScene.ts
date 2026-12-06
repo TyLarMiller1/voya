@@ -5,8 +5,7 @@ import type { GameContext } from '../../core/Game';
 import type { BoxCollider } from '../../core/Collision';
 import type { Vec3Tuple } from '../../core/types';
 import { createPS1Material } from '../../rendering/ps1Material';
-import { createGlowMaterial, createStaticMaterial, staticFlicker } from '../../assets/placeholderModels';
-import { lipFlap, talk } from '../../assets/modelAnimation';
+import { createGlowMaterial, createStaticMaterial, remapUVs, staticFlicker } from '../../assets/placeholderModels';
 import { Takes } from './cast';
 
 /**
@@ -114,7 +113,6 @@ const _q = new THREE.Quaternion();
 const _to = new THREE.Vector3();
 
 export abstract class FlatScene extends BaseScene {
-  protected ownMats: THREE.Material[] = [];
   protected doors: Record<string, Door> = {};
   protected candles: Record<string, Candle> = {};
   protected takes: Takes[] = [];
@@ -124,13 +122,6 @@ export abstract class FlatScene extends BaseScene {
   private candleHaloMat: THREE.MeshLambertMaterial | null = null;
   private candlePoolMat: THREE.MeshLambertMaterial | null = null;
   private halos: { mesh: THREE.Mesh; at: THREE.Vector3 }[] = [];
-  /** Who is talking (lip flap), from dialogue:line to dialogue:lineEnd. */
-  private speakers = new Map<string, { obj: THREE.Object3D; seed: number }>();
-  private lineSpeaker = new Map<string, string>();
-  private talking: { obj: THREE.Object3D; seed: number } | null = null;
-  private talkT = 0;
-  private offLine: (() => void) | null = null;
-  private offLineEnd: (() => void) | null = null;
   protected time = 0;
 
   constructor(
@@ -150,11 +141,6 @@ export abstract class FlatScene extends BaseScene {
     'model.flat.curtains', 'model.flat.coat_hooks', 'model.flat.drawings', 'model.flat.kid_bed', 'model.flat.kid_desk', 'model.flat.dresser',
     'model.flat.toys', 'model.flat.closet_inside', 'model.flat.kid_wall', 'model.flat.kid_floor', 'model.fixture.candle',
   ] as const;
-
-  protected own<T extends THREE.Material>(m: T): T {
-    this.ownMats.push(m);
-    return m;
-  }
 
   // ------------------------------------------------------------------ prelight
 
@@ -391,66 +377,25 @@ export abstract class FlatScene extends BaseScene {
 
   // ------------------------------------------------------------------ screens and cast
 
-  /**
-   * Give a mesh the live static (its own material, so this scene can kill or bend it
-   * without touching the asset cache): its UVs are moved onto `rect` of the shared static
-   * texture on a geometry of its own. `gain` scales the brightness (material userData.staticGain).
-   */
-  protected liveScreen(mesh: THREE.Mesh, rect: [number, number, number, number], gain = 1, tint = '#ffffff'): THREE.MeshLambertMaterial {
-    const geo = this.ownGeometry(mesh, mesh.geometry.clone());
-    remapUVs(geo, rect);
-    const m = this.own(createStaticMaterial(tint, gain, rect));
-    mesh.material = m;
-    return m;
-  }
-
   /** A character with its takes (cross-faded), speaking as `speaker` (lip flap on its jaw). */
   protected addCast(asset: string, pos: Vec3Tuple, rotYDeg: number, take: string | null, speaker?: string, seed = 0): { obj: THREE.Object3D; takes: Takes } {
     const obj = this.addModel(asset, pos, rotYDeg);
     const takes = new Takes(obj);
     if (take && takes.has(take)) takes.play(take, 0, seed * 1.7);
     this.takes.push(takes);
-    if (speaker) this.speakers.set(speaker, { obj, seed });
+    if (speaker) this.registerSpeaker(speaker, obj, seed);
     return { obj, takes };
   }
 
   enter(ctx: GameContext, spawnId?: string): void {
     super.enter(ctx, spawnId);
     this.time = 0;
-    // line id -> speaker, for the lip flap
-    this.lineSpeaker.clear();
-    for (const seq of Object.values(ctx.data.dialogue.sequences)) {
-      if (seq.scene !== this.id) continue;
-      for (const l of seq.lines) if (l.speaker) this.lineSpeaker.set(l.id, l.speaker);
-    }
-    this.offLine = ctx.events.on('dialogue:line', (e) => {
-      const sp = this.lineSpeaker.get(e.id);
-      const who = sp ? this.speakers.get(sp) : undefined;
-      if (this.talking && this.talking !== who) talk(this.talking.obj, 0);
-      this.talking = who ?? null;
-      this.talkT = 0;
-    });
-    this.offLineEnd = ctx.events.on('dialogue:lineEnd', () => {
-      if (this.talking) talk(this.talking.obj, 0);
-      this.talking = null;
-    });
-  }
-
-  exit(ctx: GameContext): void {
-    this.offLine?.();
-    this.offLineEnd?.();
-    this.offLine = this.offLineEnd = null;
-    this.talking = null;
-    super.exit(ctx);
   }
 
   updateAnimations(dt: number): void {
-    super.updateAnimations(dt);
     for (let i = 0; i < this.takes.length; i++) this.takes[i].update(dt);
-    if (this.talking) {
-      this.talkT += dt;
-      talk(this.talking.obj, lipFlap(this.talkT, this.talking.seed));
-    }
+    // after the takes: BaseScene's lip flap sets the jaw over them
+    super.updateAnimations(dt);
   }
 
   /** Doors, candles, halos: call from update(). */
@@ -512,29 +457,5 @@ export abstract class FlatScene extends BaseScene {
     for (const t of this.takes) t.dispose();
     this.takes = [];
     super.dispose();
-    for (const m of this.ownMats) m.dispose();
-    this.ownMats = [];
   }
-}
-
-/** Move a geometry's UVs (whatever their range) onto `rect` (u0, v0, u1, v1). */
-export function remapUVs(geo: THREE.BufferGeometry, rect: [number, number, number, number]): void {
-  const uv = geo.getAttribute('uv') as THREE.BufferAttribute | undefined;
-  if (!uv) return;
-  let u0 = Infinity;
-  let v0 = Infinity;
-  let u1 = -Infinity;
-  let v1 = -Infinity;
-  for (let i = 0; i < uv.count; i++) {
-    u0 = Math.min(u0, uv.getX(i));
-    u1 = Math.max(u1, uv.getX(i));
-    v0 = Math.min(v0, uv.getY(i));
-    v1 = Math.max(v1, uv.getY(i));
-  }
-  const du = u1 - u0 || 1;
-  const dv = v1 - v0 || 1;
-  for (let i = 0; i < uv.count; i++) {
-    uv.setXY(i, rect[0] + ((uv.getX(i) - u0) / du) * (rect[2] - rect[0]), rect[1] + ((uv.getY(i) - v0) / dv) * (rect[3] - rect[1]));
-  }
-  uv.needsUpdate = true;
 }

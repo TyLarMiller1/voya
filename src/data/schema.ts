@@ -338,7 +338,6 @@ export interface TvBatteryDef {
 export interface SceneDef {
   title: string;
   module: string | null;
-  next: string | null;
   environment?: SceneEnvironment;
   suit?: { on: boolean; strength: number };
   spawns?: Record<string, { pos: Vec3Tuple; yaw: number }>;
@@ -594,6 +593,12 @@ export interface UiText {
     phoneCallBack: string;
   };
   /** The boot screen: LOADING, and the card shown when the game can't start (main.ts). */
+  /**
+   * The end screen (MenuSystem.showEnd): its OSD word, the tease line under the logo and
+   * the two fixed buttons. "Thanks for playing the demo" is hud.endThanks; the link buttons'
+   * labels are links.json.
+   */
+  end: { osd: string; tease: string; playAgain: string; mainMenu: string };
   boot: {
     loading: string;
     brand: string;

@@ -252,7 +252,6 @@ export const TITLE_VIEW_DEFAULT_FOV = 50;
 export const SCENE_COLUMNS = {
   title: 'DT_Scenes.Title',
   module: 'DT_Scenes.Module',
-  next: 'DT_Scenes.Next',
   objective: 'DT_Scenes.Objective',
   fadeIn: 'DT_Scenes.FadeIn',
   fadeOut: 'DT_Scenes.FadeOut',
@@ -329,7 +328,8 @@ export function sceneTables(scenes) {
       Title: s.title,
       Module: s.module ?? '',
       Order: scenes.order.indexOf(id),
-      Next: s.next ?? '',
+      // the demo flow is scenes.json "order" alone (one source): Next is the scene after this one in it
+      Next: scenes.order.includes(id) ? (scenes.order[scenes.order.indexOf(id) + 1] ?? '') : '',
       Objective: s.objective ?? '',
       FadeIn: s.fadeIn ?? 0.8,
       FadeOut: s.fadeOut ?? 0.6,

@@ -749,8 +749,16 @@ export default class P1Scene extends FlatScene {
     }
   }
 
+  /**
+   * The view model hangs off the player camera, outside this.scene, and the set may sit in it
+   * (young Leah's arms): put both back under the scene before BaseScene.dispose traverses it,
+   * so their own geometry (the LED, the screen's remapped copy) is freed. It leaked two GPU
+   * geometries per battery-death restart (ENG r1 #3; smoke: gpuMemory reloads P.1).
+   */
   dispose(): void {
     this.view.removeFromParent();
+    this.scene.add(this.view);
+    if (this.tv && !this.tv.parent) this.scene.add(this.tv);
     super.dispose();
   }
 }

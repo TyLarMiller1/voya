@@ -103,14 +103,6 @@ const LAMP_GLOW = new THREE.Color('#ffd49a');
 const GLASS_DAY = new THREE.Color('#aab2b6');
 const GLASS_DUSK = new THREE.Color('#3a3036');
 
-/** A moving SM_ prop placed with addModel: its UCX_ collision boxes are data, never drawn. */
-function hideCollision<T extends THREE.Object3D>(root: T): T {
-  root.traverse((o) => {
-    if (o.name.startsWith('UCX_')) o.visible = false;
-  });
-  return root;
-}
-
 function ease(t: number): number {
   const x = t <= 0 ? 0 : t >= 1 ? 1 : t;
   return x * x * (3 - 2 * x);
@@ -291,14 +283,14 @@ export default class OkoyeShop extends BaseScene {
     const scope = this.placeProp('model.prop.oscilloscope', SCOPE, { emitMaterial: this.scopeMat });
     const dial = scope.sockets.get('Dial');
     if (dial) {
-      this.knob = hideCollision(this.addModel('model.prop.scope_knob', [dial.x, dial.y, dial.z], 0));
+      this.knob = this.addModel('model.prop.scope_knob', [dial.x, dial.y, dial.z], 0);
     }
   }
 
   /** Mrs. Adeyemi's suit: one object, on the counter, in Leah's hands (hidden), then on the bench. */
   private buildSuit(): void {
     this.suit = new THREE.Group();
-    this.suitBody = hideCollision(this.ctx.assets.getModel('model.prop.suit_unit'));
+    this.suitBody = this.ctx.assets.getModel('model.prop.suit_unit');
     this.suit.add(this.suitBody);
     this.scene.add(this.suit);
     // the static it bursts into: a copy of its screen with UVs over the whole static texture
@@ -578,7 +570,7 @@ export default class OkoyeShop extends BaseScene {
     const calm = ctx.settings.get('reduceFlashing');
     ctx.audio.play('sfx.suit.burst', { volume: MIX.burst, position: this.suitPos, refDistance: 1.2 });
     this.move.to(this.cam, SHOT_SUIT, 0);
-    this.suitStaticMat.emissiveIntensity = calm ? 0.7 : 1.1;
+    this.screenGain(this.suitStaticMat, calm ? 0.7 : 1.1);
     if (this.suitStatic) this.suitStatic.visible = true;
     this.flicker = 0;
     this.burstK = calm ? 0.12 : 0.32;
