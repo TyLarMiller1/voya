@@ -2097,6 +2097,128 @@ async function okoyeBench(browser) {
   await page.close();
 }
 
+/**
+ * Phase 3 fix round (prologue and 1.1): P.1's battery tuning, the readable held set and its
+ * amber LED (calm with REDUCE FLASHING); P.2's look-up take and the title sequence's room
+ * sound; 1.1's moving pieces baked into the room's light (the cached door material
+ * untouched), the photo's cast-rendered print, metal lock synths.
+ */
+async function prologueFixes(browser) {
+  let page = await newPage(browser, 'p1-fixes');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await frames(page, 6);
+  const led = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    const def = s.battery.def;
+    const green = s.tvLed.emissive.g > s.tvLed.emissive.r;
+    // the lamp on the held set's front sits well inside the frame (the set used to be cut off by the bottom edge)
+    let lamp = null;
+    s.view.traverse((o) => {
+      if (o.material === s.tvLed) lamp = o;
+    });
+    const p = lamp.position.clone();
+    lamp.getWorldPosition(p);
+    p.project(g.player.camera);
+    return { def, green, sy: +p.y.toFixed(3), halo: +s.tvLedHalo.opacity.toFixed(3) };
+  });
+  check('P.1 battery: walkSeconds 13, runFactor 4, low 0.45; the held set sits in view with a green lamp and its glow',
+    led.def.walkSeconds === 13 && led.def.runFactor === 4 && led.def.low === 0.45 && led.green && led.sy > -0.95 && led.halo > 0.2, JSON.stringify(led));
+  const blink = await page.evaluate(async () => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    s.battery.level = 0.3;
+    const sample = async () => {
+      const v = [];
+      for (let i = 0; i < 60; i++) {
+        await new Promise((r) => requestAnimationFrame(r));
+        v.push(s.tvLedHalo.opacity);
+      }
+      return v;
+    };
+    const hard = await sample();
+    const amber = s.tvLed.emissive.r > s.tvLed.emissive.b * 2 || s.tvLed.emissive.r === 0;
+    g.settings.set('reduceFlashing', true);
+    const calm = await sample();
+    g.settings.set('reduceFlashing', false);
+    return { hardMin: Math.min(...hard), hardMax: Math.max(...hard), calmMin: Math.min(...calm), amber };
+  });
+  check('P.1 low battery: the lamp blinks amber; with REDUCE FLASHING it only pulses (never goes dark)',
+    blink.amber && blink.hardMax > 0.3 && blink.hardMin < 0.1 && blink.calmMin > 0.2, JSON.stringify(blink));
+  check('no console errors (P.1 fixes)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  page = await newPage(browser, 'p2-fixes');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p2`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p2' && window.__game.state === 'cutscene');
+  const p2 = await page.evaluate(async () => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    g.events.emit('custom', { event: 'p2.look_up' });
+    g.events.emit('custom', { event: 'p2.title_room' });
+    await new Promise((r) => requestAnimationFrame(r));
+    const out = { take: s.leah.takes.currentName, birds: !!s.titleBirds, siren: !!s.titleSiren };
+    g.events.emit('custom', { event: 'p2.title_end' });
+    out.cleared = !s.titleBirds && !s.titleSiren;
+    return out;
+  });
+  check('P.2: young Leah lifts her head (A_LeahYoung_HuddleLook); the title sequence has its room (far birds, a siren) and lets it go',
+    p2.take === 'A_LeahYoung_HuddleLook' && p2.birds && p2.siren && p2.cleared, JSON.stringify(p2));
+  check('no console errors (P.2 fixes)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  page = await newPage(browser, '1_1-fixes');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.cutscenes.playing === '1_1_wake');
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  await frames(page, 4);
+  const apt = await page.evaluate(() => {
+    const g = window.__game;
+    const set = g.scenes.current.set;
+    const baked = (o) => {
+      let n = 0;
+      let ok = 0;
+      o.traverse((m) => {
+        if (!m.isMesh || m.name.startsWith('emit_')) return;
+        n++;
+        if (m.geometry.getAttribute('ps1Baked') && m.material.defines && 'PS1_BAKED' in m.material.defines) ok++;
+      });
+      return n > 0 && n === ok;
+    };
+    // the baked light on the door: lit by the landing's light under it and the window's throw
+    let lit = 0;
+    set.door.traverse((m) => {
+      const a = m.isMesh && m.geometry.getAttribute('ps1Baked');
+      if (a) for (let i = 0; i < a.count; i++) lit = Math.max(lit, a.getX(i));
+    });
+    const cached = g.assets.getModel('model.apt.front_door');
+    let cachedColor = null;
+    cached.traverse((m) => {
+      if (m.isMesh && cachedColor === null) cachedColor = m.material.color.getHex();
+    });
+    const maps = [];
+    set.photo.traverse((m) => {
+      if (m.isMesh && m.material.map) maps.push([m.material.map.image?.width, m.material.map.image?.height]);
+    });
+    return { door: baked(set.door), chain: baked(set.chain), photo: baked(set.photo), suit: baked(set.suit), lit: +lit.toFixed(3), cachedColor, maps };
+  });
+  check("1.1: the door, its locks, the chain, the photo and the suit carry the room's baked light (the cached door material untouched)",
+    apt.door && apt.chain && apt.photo && apt.suit && apt.lit > 0.25 && apt.cachedColor === 0xffffff, JSON.stringify(apt));
+  check("1.1: the parents' photo is the cast-rendered print (T_AptPhoto_D, 64 x 128)", apt.maps.some((s) => s[0] === 64 && s[1] === 128), JSON.stringify(apt.maps));
+  await aim(page, [1.3, 0, 0.9], [1.5, 1.2, 2.4]);
+  await shot(page, '1_1-door-lit.png');
+  check('no console errors (1.1 fixes)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function okoyeShop(browser) {
   const page = await newPage(browser, '1_2');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
@@ -2391,7 +2513,7 @@ async function noWebGL() {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, walkToWork, okoyeShop, okoyeBench, stayBright, cutscene };
+    const CHECKS = { gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, walkToWork, okoyeShop, okoyeBench, stayBright, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -2419,6 +2541,7 @@ async function noWebGL() {
       await endCard(browser);
       await engineFixes(browser);
       await stayBright(browser);
+      await prologueFixes(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await okoyeShop(browser);
