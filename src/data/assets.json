@@ -771,6 +771,8 @@
     "sfx.p1.creak": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.07, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "creakBoard" } },
     "sfx.p1.door": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "doorCloset" } },
     "sfx.p1.handover": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.05, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "handover" } },
+    "sfx.p1.crt_knob": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.05, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "dialDetent" } },
+    "sfx.p1.barricade": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.06, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "creakBoard" } },
     "sfx.p2.steps": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.06, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "stepWood" } },
     "sfx.p2.door": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "closetOpen" } },
     "amb.p2.birds": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "birdsMorning" } },

@@ -249,6 +249,24 @@ def paint_shell(path):
         x, y = int(rng.integers(1, 63)), int(rng.integers(1, 47))
         R[y, x] *= 0.6
     p.stain(S_CLOSET_WALL, 20, 30, 12, 9, '#7a7262', 0.25, 0.92, 0.55)
+    # (at the closest view in P.1 it read as an untextured grey plane) worn emulsion:
+    # a broad nicotine-grey bloom, the hardboard's brown where the paint has chipped at the
+    # sheet joint and round the pins, a hairline crack wandering down, grubby small-finger
+    # smudges and a few pencil scratches; all inside the tile (seamless: nothing crosses its edges)
+    p.stain(S_CLOSET_WALL, 46, 14, 13, 8, '#76705e', 0.3, 0.9, 0.5)
+    for (cx, cy) in ((47, 6), (48, 21), (47, 37), (12, 9), (31, 41)):
+        p.stain(S_CLOSET_WALL, cx, cy, 1.6, 1.2, '#5e4c36', 0.75, 0.8, 0.4)
+    x = 9.0
+    for y in range(3, 44):
+        x += (rng.random() - 0.5) * 1.2
+        R[y, int(x)] *= 0.72
+        if rng.random() < 0.25:
+            R[y, int(x) + 1] *= 0.86
+    for (cx, cy) in ((26, 16), (29, 19), (33, 15), (57, 33)):
+        p.stain(S_CLOSET_WALL, cx, cy, 1.9, 2.4, '#6c6658', 0.35, 0.95, 0.5)
+    p.line(S_CLOSET_WALL, (36, 30), (43, 27), 0.82)
+    p.line(S_CLOSET_WALL, (37, 32), (41, 30), 0.86)
+    p.line(S_CLOSET_WALL, (54, 8), (58, 12), 0.85)
     p.grain(S_CLOSET_WALL, 0.05)
     p.fill(S_GLASS, '#3a4650')
     p.grain(S_GLASS, 0.05)
@@ -2013,11 +2031,15 @@ def closet_door(mat, coll, name, inner_sign, inner_region, hook=False):
     return ob, cols, []
 
 
-# her low rail in the closet (closet_inside's frame: Y back from the closet's centre, the leaves
-# at -0.375; Z up): 0.225 m in front of the centre (game z -7.75), 0.98 m up, 0.72 m long
+# her own rail across the closet's mouth (closet_inside's frame: Y back from the closet's centre,
+# the leaves at -0.375; Z up): 0.225 m in front of the centre (game z -7.75), 0.72 m long, the
+# handle LOW_RAIL_Z up; her clothes hang face-on from it to a hem at about LOW_RAIL_HEM, across a
+# standing nine-year-old's eye (1.18 m), so the way in is plainly the dark gap under them
+# (the old handle at 0.98 m sat under the frame where she stopped against it)
 LOW_RAIL_Y = -0.225
-LOW_RAIL_Z = 0.98
+LOW_RAIL_Z = 1.47
 LOW_RAIL_X = 0.36
+LOW_RAIL_HEM = 1.0
 
 
 def closet_inside(mat, coll):
@@ -2030,10 +2052,14 @@ def closet_inside(mat, coll):
     side; the toy box at the right, flaps open, a teddy's head and a doll's legs over the rim;
     on the shelf a shoe box, a board game and a folded blanket; her crayon on the left wall and
     pencil tallies by the right jamb. The colliders keep the middle 0.6 m clear (radius 0.3).
-    Across the front, just inside the leaves, her own low rail: a broom handle her dad hung on two
-    cords from the coat rail at her height (LOW_RAIL_Z, 0.98 m), her school scarf over it. A
-    nine-year-old standing (head ~1.33 m) cannot pass it; crouched (~0.93 m) she ducks under:
-    P.1's hiding needs the crouch (FEEL r7 #4). Its collider is the handle itself.
+    Across the front, just inside the leaves, her own rail: a broom handle her dad hung on two
+    cords from the coat rail at her reach (LOW_RAIL_Z), her school things on it face-on (the
+    cardigan, the green hoodie, a gingham school dress) with their hems at about LOW_RAIL_HEM,
+    her school scarf over one end. A standing nine-year-old (eye 1.18 m, head ~1.33 m) walks
+    into a curtain of her own clothes at eye height; crouched (head ~0.93 m) she ducks under
+    the hems: P.1's hiding needs the crouch, and the gap below is plainly the way
+    in. Its collider is the band of clothes (hem to handle), so she stops
+    against what she sees. Her crayon is on the back wall, low, where she sits.
     """
     m = pk.PMesh(atlas=N, density=128)
     rail = 1.62
@@ -2080,19 +2106,28 @@ def closet_inside(mat, coll):
     for lx in (0.0, 0.025):
         m.cyl((bx + 0.05 + lx, by - 0.09, 0.2), (bx + 0.06 + lx, by - 0.17, 0.32), 0.012, 5, C_DOLL)
     m.box((0.2, 0.0, 0.025), (0.12, 0.06, 0.05), C_TOYCAR, rot=pk.rot_z(-35), by_size=False)
-    # her low rail: a broom handle on two cords from the coat rail, the scarf over it
+    # her rail: a broom handle on two cords from the coat rail, her school clothes on it face-on
     ly, lz, lx = LOW_RAIL_Y, LOW_RAIL_Z, LOW_RAIL_X
     m.cyl((-lx, ly, lz), (lx, ly, lz), 0.014, 6, C_EDGE)
-    for x in (-lx + 0.05, lx - 0.05):
-        m.tube([(x, 0.0, rail - 0.01), (x, ly * 0.5, (rail + lz) * 0.5 + 0.02), (x, ly, lz + 0.016)], 0.005, 4, C_LINING, caps=False)
+    for x in (-lx + 0.04, lx - 0.04):
+        m.tube([(x, 0.0, rail - 0.01), (x, ly * 0.5, (rail + lz) * 0.5 + 0.01), (x, ly, lz + 0.016)], 0.005, 4, C_LINING, caps=False)
         m.cyl((x - 0.012, ly, lz), (x + 0.012, ly, lz), 0.02, 6, C_LINING)   # the knot round the handle
-    # the scarf: folded over the handle, the front end longer, a fringe
-    sx0, sx1 = 0.06, 0.2
-    m.quad([Vector((sx0, ly - 0.016, lz - 0.17)), Vector((sx1, ly - 0.02, lz - 0.15)), Vector((sx1, ly - 0.016, lz + 0.012)), Vector((sx0, ly - 0.014, lz + 0.012))], C_CARDI)
-    m.quad([Vector((sx1, ly + 0.016, lz - 0.11)), Vector((sx0, ly + 0.014, lz - 0.12)), Vector((sx0, ly + 0.014, lz + 0.012)), Vector((sx1, ly + 0.016, lz + 0.012))], C_CARDI)
-    m.quad([Vector((sx0, ly - 0.014, lz + 0.012)), Vector((sx1, ly - 0.016, lz + 0.012)), Vector((sx1, ly + 0.016, lz + 0.012)), Vector((sx0, ly + 0.014, lz + 0.012))], C_CARDI)
-    # her crayon on the left wall; the pencil tallies on the right, by the leaves
-    m.quad([Vector((-0.617, -0.04, 0.18)), Vector((-0.617, 0.32, 0.18)), Vector((-0.617, 0.32, 0.54)), Vector((-0.617, -0.04, 0.54))], C_DRAWING)
+    # (x, region, length, width, thick, sleeves, flare, folds, yaw jitter, lean): yaw 90 turns the
+    # broad side across X (face-on to the room); hems ~LOW_RAIL_HEM, uneven by a few cm
+    front = [(-0.2, C_CARDI, 0.36, 0.34, 0.05, True, 0.06, 0.45, 6, (0.01, -0.01)),
+             (0.03, C_HOODIE, 0.34, 0.36, 0.06, True, 0.1, 0.55, -4, (0.0, 0.015)),
+             (0.22, C_PINAFORE, 0.33, 0.3, 0.045, False, 0.28, 0.7, 9, (-0.01, -0.005))]
+    for k, (x, reg, L, W, T, slv, fl, fo, yj, lean) in enumerate(front):
+        pk.garment(m, (x, ly, lz), L, W, T, reg, seed=k + 21, yaw=90 + yj, sleeves=slv, flare=fl, folds=fo,
+                   lining=C_LINING, hanger=C_HANGER, sleeve_len=0.62, lean=lean)
+    # the scarf: folded over the handle's right end, the front end longer, a fringe
+    sx0, sx1 = 0.28, 0.35
+    m.quad([Vector((sx0, ly - 0.03, lz - 0.3)), Vector((sx1, ly - 0.034, lz - 0.28)), Vector((sx1, ly - 0.03, lz + 0.012)), Vector((sx0, ly - 0.028, lz + 0.012))], C_RAIN)
+    m.quad([Vector((sx1, ly + 0.03, lz - 0.2)), Vector((sx0, ly + 0.028, lz - 0.21)), Vector((sx0, ly + 0.028, lz + 0.012)), Vector((sx1, ly + 0.03, lz + 0.012))], C_RAIN)
+    m.quad([Vector((sx0, ly - 0.028, lz + 0.012)), Vector((sx1, ly - 0.03, lz + 0.012)), Vector((sx1, ly + 0.03, lz + 0.012)), Vector((sx0, ly + 0.028, lz + 0.012))], C_RAIN)
+    # her crayon on the back wall, low, where she sits (seen under the hems from her room); the
+    # pencil tallies on the right, by the leaves
+    m.quad([Vector((-0.34, 0.372, 0.16)), Vector((0.06, 0.372, 0.16)), Vector((0.06, 0.372, 0.56)), Vector((-0.34, 0.372, 0.56))], C_DRAWING)
     m.quad([Vector((0.617, -0.36, 0.52)), Vector((0.617, -0.36, 0.61)), Vector((0.617, -0.18, 0.61)), Vector((0.617, -0.18, 0.52))], C_TALLY,
            [(1, 0), (1, 1), (0, 1), (0, 0)])
     ob = m.to_object('SM_Flat_ClosetInside', mat, coll)
@@ -2101,7 +2136,7 @@ def closet_inside(mat, coll):
         ((0.44, 0.18, 0.13), (0.26, 0.31, 0.26)),        # the toy box
         ((-0.47, 0.0, 1.25), (0.3, 0.42, 0.74)),         # the coats bunched left
         ((0.46, 0.0, 1.22), (0.28, 0.4, 0.8)),           # and right
-        ((0.0, LOW_RAIL_Y, LOW_RAIL_Z), (2 * LOW_RAIL_X, 0.03, 0.05)),   # her low rail: duck under it
+        ((0.0, LOW_RAIL_Y, (LOW_RAIL_HEM + LOW_RAIL_Z + 0.03) / 2), (2 * LOW_RAIL_X, 0.1, LOW_RAIL_Z + 0.03 - LOW_RAIL_HEM)),   # her clothes on her rail: duck under the hems
     ], coll)
     return ob, cols, []
 

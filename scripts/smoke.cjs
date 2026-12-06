@@ -4497,8 +4497,8 @@ async function prologueCrackAndSkip(browser) {
   await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.phase === 'opening' && !window.__game.scenes.isLoading);
   await until(page, () => window.__game.fade.level < 0.3, null, WAIT);
   const first = await page.evaluate(() => ({ offer: window.__game.scenes.current.skipper.offering, chip: window.__game.hud.skipHint }));
-  // the move hint waits for the family's talk to end (FEEL r8 #7): not up while they speak
-  const quiet = await page.evaluate(() => window.__game.hud.hintShown === null);
+  // the move hint comes early, in the calm, once the move is hers (controlsHintTiming has the detail)
+  const early = await until(page, () => window.__game.hud.hintShown === 'move' && !window.__game.scenes.current.openingTalkDone, null, WAIT);
   await until(page, () => window.__game.scenes.current.motherStep !== null && !window.__game.input.canMove, null, WAIT * 2);
   const quietKneel = await page.evaluate(() => window.__game.hud.hintShown === null);
   await page.evaluate(() => {
@@ -4517,9 +4517,7 @@ async function prologueCrackAndSkip(browser) {
   await page.keyboard.up('KeyW');
   await frames(page, 90);
   const back = await page.evaluate(() => ({ d: +window.__game.player.position.distanceTo(window.__p0).toFixed(3), rustle: window.__rustle, can: window.__game.input.canMove }));
-  const look = await until(page, () => window.__game.hud.hintShown === 'move', null, WAIT * 3);
-  const talk = await page.evaluate(() => window.__game.scenes.current.openingTalkDone);
-  check('P.1 opening (first run): no skip offered; the move hint stays down through the family\'s talk and shows once it has ended', !first.offer && first.chip === null && quiet && quietKneel && look && talk, JSON.stringify({ first, quiet, quietKneel, look, talk }));
+  check('P.1 opening (first run): no skip offered; the move hint comes early while the family talks and is down by the time her mother kneels', !first.offer && first.chip === null && early && quietKneel, JSON.stringify({ first, early, quietKneel }));
   check('P.1 opening: held while her mother kneels to her, a push on W shifts her weight a little (no walk) with a rustle, then settles back', pushed > 0.008 && pushed < 0.03 && back.d < 0.006 && back.rustle >= 1 && !back.can, JSON.stringify({ pushed, back }));
   check('no console errors (prologue round 4, opening)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
@@ -4926,7 +4924,7 @@ async function prologueOpeningGaze(browser) {
           g.player.yaw = yaw;
           g.player.pitch = 0;
         }
-        if (g.hud.hintShown === 'move') window.__hint.push(g.dialogue.currentLine);
+        if (g.hud.hintShown === 'move' && g.scenes.current.dread) window.__hint.push(g.scenes.current.time);
         requestAnimationFrame(f);
       };
       requestAnimationFrame(f);
@@ -4943,12 +4941,152 @@ async function prologueOpeningGaze(browser) {
     await shot(page, `p1-handover-${heading}.png`);
     check(`P.1 hand-over (ART r8 #6): from heading ${heading} deg the look goes to her mother's face (head in frame: |x| < 0.6, -0.5 < y < 0.75)`, Math.abs(head[0]) < 0.6 && head[1] > -0.5 && head[1] < 0.75 && head[2] < 1, JSON.stringify(head));
     if (heading === 120) {
-      const talk = await page.evaluate(() => window.__hint.filter((id) => id && id < 'p1_070').length);
-      check('P.1 opening (FEEL r8 #7): the move hint is never up while the family speaks', talk === 0, String(talk));
+      const talk = await page.evaluate(() => window.__hint.length);
+      check('P.1 opening: the move hint is never up over the dread', talk === 0, String(talk));
     }
     check(`no console errors (prologue opening gaze ${heading})`, page.errors.length === 0, page.errors.join('\n'));
     await page.close();
   }
+}
+
+/**
+ * P.1's closet mouth is never an invisible wall: her clothes hang from her rail across it at a
+ * standing child's eye height (hems ~1 m), lit, so they fill the middle of the frame where she
+ * stops; standing she stops against them; pressed against them standing the crouch hint comes
+ * back every time (re-armed on the stuck condition), and crouched she ducks under the hems into
+ * the closet cutscene.
+ */
+async function closetRailVisible(browser) {
+  const page = await newPage(browser, 'closet-rail');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await page.keyboard.press('Backquote');
+  // from a metre out, level: the eye-height band of the closet's mouth is the clothes, lit
+  await look(page, 0, 0, -6.6, 0, 0);
+  const band = await page.evaluate(async () => {
+    const g = window.__game;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const R = g.renderer;
+    const buf = new Uint8Array(320 * 240 * 4);
+    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    // rows 100..140 (the eye line, GL rows bottom-up) across the middle, columns 110..210
+    let sum = 0, n = 0, sq = 0;
+    for (let y = 100; y < 140; y++) for (let x = 110; x < 210; x++) {
+      const i = (y * 320 + x) * 4;
+      const l = 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
+      sum += l; sq += l * l; n++;
+    }
+    const mean = sum / n;
+    return { mean: +mean.toFixed(1), sd: +Math.sqrt(sq / n - mean * mean).toFixed(1) };
+  });
+  await shot(page, 'p1-closet-rail.png');
+  check('P.1 closet mouth: the clothes on her rail read at eye height from a metre out (lit: mean luma >= 14, textured: sd >= 4)', band.mean >= 14 && band.sd >= 4, JSON.stringify(band));
+  // walk in standing: stopped by the clothes (no cutscene); the crouch hint, hidden, comes back while she presses on
+  await page.evaluate(() => { const g = window.__game; g.player.teleport([0, 0, -7.0], 0); g.flags.set('hint_crouch', true); g.hud.hideHint(); g.scenes.current.crouchTaught = true; });
+  await page.keyboard.down('KeyW');
+  const back = await until(page, () => window.__game.hud.hintShown === 'crouch', null, WAIT);
+  const st = await page.evaluate(() => ({ z: +window.__game.player.position.z.toFixed(3), cs: window.__game.cutscenes.playing }));
+  await page.evaluate(() => window.__game.hud.hideHint());
+  await frames(page, 10);
+  const again = await until(page, () => window.__game.hud.hintShown === 'crouch', null, WAIT);
+  await shot(page, 'p1-closet-rail-stuck.png');
+  check('P.1 closet mouth: standing she stops against the clothes (z > -7.6, no cutscene) and the crouch hint comes back each time she presses on', back && again && st.z > -7.6 && st.cs === null, JSON.stringify({ back, again, st }));
+  // crouched she ducks under the hems: the hint goes and the closet cutscene starts
+  await page.keyboard.down('KeyC');
+  const gone = await until(page, () => window.__game.hud.hintShown !== 'crouch', null, WAIT);
+  const inside = await until(page, () => window.__game.cutscenes.playing === 'p1_closet', null, WAIT * 2);
+  await page.keyboard.up('KeyC');
+  await page.keyboard.up('KeyW');
+  check('P.1 closet mouth: crouched she ducks under the hems (hint gone) into the closet cutscene', gone && inside, JSON.stringify({ gone, inside }));
+  check('no console errors (closet rail)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * P.1's controls hint: WASD MOVE / MOUSE LOOK comes in the calm a beat after the move is hers,
+ * goes once she has walked about a metre and looked round, is never up over the dread or on the
+ * run to the closet, and comes back on the walk only for a player who has not moved.
+ */
+async function controlsHintTiming(browser) {
+  const page = await newPage(browser, 'controls-hint');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    const g = window.__game;
+    window.__mh = { shownAt: -1, free: -1, dread: 0, walk: 0 };
+    const f = () => {
+      const s = g.scenes.current;
+      if (!s || s.id !== 'p1') return;
+      const up = g.hud.hintShown === 'move';
+      if (s.free && window.__mh.free < 0) window.__mh.free = s.time;
+      if (up && window.__mh.shownAt < 0) window.__mh.shownAt = s.time;
+      if (up && s.dread) window.__mh.dread++;
+      if (up && s.phase === 'walk') window.__mh.walk++;
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+  const shown = await until(page, () => window.__mh.shownAt >= 0, null, WAIT);
+  // walk about a metre and look round: it goes
+  await page.keyboard.down('KeyS');
+  await page.evaluate(() => { const p = window.__game.player; p.yaw += 0.6; });
+  await until(page, () => window.__game.scenes.current.movedM >= 1.05, null, WAIT);
+  await page.keyboard.up('KeyS');
+  const gone = await until(page, () => window.__game.hud.hintShown !== 'move', null, 8000);
+  const t = await page.evaluate(() => window.__mh);
+  check('P.1 controls hint: up within 2.5 s of the move being hers, before the talk ends; gone once she has walked ~1 m and looked', shown && gone && t.shownAt - t.free < 2.5, JSON.stringify(t));
+  // the walk: no hint on the run to the closet; standing still there brings it back
+  await until(page, () => window.__game.scenes.current.phase === 'walk', null, WAIT * 3);
+  await page.keyboard.down('KeyW');
+  await frames(page, 30);
+  await page.keyboard.up('KeyW');
+  const run = await page.evaluate(() => ({ ...window.__mh }));
+  check('P.1 controls hint: never up over the dread nor on the run to the closet', run.dread === 0 && run.walk === 0, JSON.stringify(run));
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.walkM = 0; s.walkStillT = 0; window.__game.hud.hideHint(); });
+  const stuck = await until(page, () => window.__game.hud.hintShown === 'move', null, WAIT * 2);
+  check('P.1 controls hint: comes back on the walk for a player who has not moved (re-armed)', stuck);
+  check('no console errors (controls hint)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * P.1's opening gives the free time meaning: the living room CRT ("Turn it up": its hiss swells)
+ * and the barricade ("Push": it creaks and holds, the chair on top judders) answer her, captioned,
+ * while the family talks (p1_opening holds no prompt); both are gone once "Closet. Now." starts the walk.
+ */
+async function openingExamines(browser) {
+  const page = await newPage(browser, 'opening-examines');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.free === true, null, WAIT);
+  const res = {};
+  for (const [id, at, flag] of [['p1_crt', [-1.6, 0, 1.4], 'p1_crt_up'], ['p1_barricade', [0.95, 0, 1.0], 'p1_barricade_pushed']]) {
+    const target = await page.evaluate((id) => window.__game.interaction.items.get(id).pos, id);
+    await page.evaluate(([p, t]) => {
+      const g = window.__game;
+      g.player.position.set(p[0], 0, p[2]);
+      const eye = new g.player.camera.position.constructor();
+      g.player.camera.getWorldPosition(eye);
+      const dx = t[0] - p[0], dz = t[2] - p[2];
+      g.player.yaw = Math.atan2(-dx, -dz);
+      g.player.pitch = Math.atan2(t[1] - eye.y, Math.hypot(dx, dz));
+    }, [at, target]);
+    const focus = await until(page, (id) => window.__game.interaction.target?.id === id, id, WAIT);
+    await page.keyboard.press('KeyE');
+    const used = await until(page, (f) => window.__game.flags.get(f) === true, flag, WAIT);
+    res[id] = { focus, used, line: await page.evaluate(() => window.__game.dialogue.currentOn('main') !== null) };
+    if (id === 'p1_barricade') res[id].shake = await page.evaluate(() => window.__game.scenes.current.chairShake > 0);
+    await shot(page, `p1-examine-${id}.png`);
+  }
+  const boost = await page.evaluate(() => window.__game.scenes.current.crtBoost);
+  check('P.1 opening: the CRT and the barricade answer her while the family talks (prompt, use, flag; the CRT stays turned up, the chair judders)', Object.values(res).every((r) => r.focus && r.used) && boost > 1 && res.p1_barricade.shake, JSON.stringify({ res, boost }));
+  check('no console errors (opening examines)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
 }
 
 async function prologueCandleCarryAndInserts(browser) {
@@ -7649,7 +7787,7 @@ async function titleLoadAndHints(browser) {
     return { bottom: +((h.bottom - view.top) / view.height).toFixed(3), flag: window.__game.flags.get('hint_move'), again: window.__game.hud.hint('move') };
   });
   check(
-    'P.1: the move hint shows once the opening\'s talk is done, with the bound keys, then pad glyphs on the pad; top-left, out of the subtitle band; once per save',
+    'P.1: the move hint shows early in the opening, with the bound keys, then pad glyphs on the pad; top-left, out of the subtitle band; once per save',
     move && /W A S D MOVE/.test(kb) && /MOUSE LOOK/.test(kb) && !/RUN/.test(kb) && /L STICK MOVE/.test(pad) && !/RUN/.test(pad) && place.bottom < 0.45 && place.flag === true && place.again === false,
     JSON.stringify({ kb, pad, place }),
   );
@@ -8166,7 +8304,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, firstPersonHands, faceExpressions, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -8225,6 +8363,9 @@ const RENAMED_CHECKS = {
       await prologueOpeningFraming(browser);
       await prologueCrackFraming(browser);
       await prologueOpeningGaze(browser);
+      await closetRailVisible(browser);
+      await controlsHintTiming(browser);
+      await openingExamines(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await walkToWorkFixes(browser);
@@ -8253,6 +8394,11 @@ const RENAMED_CHECKS = {
       await characterSuitScreens(browser);
       await characterLightAndBreath(browser);
       await castFaceShading(browser);
+      await characterSmoothFaces(browser);
+      await apartmentDoorSeams(browser);
+      await stayBrightObjectiveAfterBroadcast(browser);
+      await streetCaptionsPaced(browser);
+      await streetThreatCaptionsDrop(browser);
       await firstPersonHands(browser);
       await faceExpressions(browser);
       await characterNamesAndExpressions(browser);

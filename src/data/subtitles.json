@@ -127,6 +127,16 @@
       "oncePerScene": true,
       "priority": "threat"
     },
+    "sfx.p1.crt_knob": {
+      "text": "[She turns the set up. The static swells.]",
+      "seconds": 2.5,
+      "priority": "info"
+    },
+    "sfx.p1.barricade": {
+      "text": "[The barricade creaks. It holds.]",
+      "seconds": 2.5,
+      "priority": "info"
+    },
     "sfx.p2.steps": {
       "text": "[Slow footsteps]",
       "seconds": 2.5,
