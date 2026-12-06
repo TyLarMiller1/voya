@@ -185,6 +185,7 @@
       },
       "placements": [
         {"asset": "model.peterhome.shell", "pos": [0, 0, 0], "surface": "wood"},
+        {"asset": "model.peterhome.lino", "pos": [0, 0, 0], "surface": "tile"},
         {"asset": "model.peterhome.kitchen", "pos": [0, 0, 0]},
         {"asset": "model.peterhome.yard", "pos": [0, 0, 0]},
         {"asset": "model.peterhome.city", "pos": [0, 0, 0]},

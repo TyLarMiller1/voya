@@ -16,8 +16,10 @@ Two atlases (256 px, nearest), two materials:
 
 Level-kit pieces are authored in room space (pivot at the room's floor centre, placed at
 the origin; three.js (x, y, z) = Blender (x, -z, y), see TR):
-  SM_PH_Shell          floors, walls, dado rail, skirting, ceiling, window reveals, the
-                       back wall's brick outside, door frames
+  SM_PH_Shell          floors, walls, dado rail, skirting, ceiling (its cells turned and
+                       flipped; the leak and the bulbs' browning as decals on atlas B),
+                       window reveals, the back wall's brick outside, door frames
+  SM_PH_Lino           the kitchen's lino, its own piece (placed with surface 'tile')
   SM_PH_Kitchen        the counter run, sink, wall cupboards, cooker with pots, splashback
   SM_PH_Yard           back step, paving, side walls, the fence, bins, washing line (the
                        family's things in the yard: SM_PH_YardClutter, build_peter_clutter.py)
@@ -36,7 +38,8 @@ Props (pivot at the base centre, front -Y in Blender = +Z in three.js):
   SM_PH_PendantShade   a fabric drum shade on a flex; emit_bulb, SOCKET_Light
   SM_PH_FloorLamp      a standard lamp, pleated shade; emit_shade, SOCKET_Light
   SM_PH_Window         sash frame, net curtain, drawn-back curtains; emit_glass (the sky)
-  SM_PH_DoorFront, SM_PH_DoorBack (half-glazed: emit_pane), SM_PH_DoorInner
+  SM_PH_DoorFront, SM_PH_DoorBack (half-glazed: emit_pane), SM_PH_DoorInner: each hinges on
+                       its local -X edge (peterHome.ts hingedDoor reads it and the UCX)
   SM_PH_PlateStack, SM_PH_Plate, SM_PH_SquashJug, SM_PH_StarSticker
 
 Writes public/assets/models/props/SM_PH_*.glb, art/export/unreal/props/SM_PH_*.fbx (read back
@@ -158,6 +161,8 @@ B_CLIP = (160, 32, 176, 48)
 B_FRIDGE_SIDE = (176, 0, 224, 48)  # the fridge's sides: enamel, kick scuffs, a drip, grime at the seams (48 x 48)
 B_FRIDGE_TOP = (224, 16, 256, 48)   # its top: dust, a mug ring, a strip of old tape (32 x 32)
 B_SPARE = (224, 0, 256, 16)       # dark rubber: door seals, the badge's back
+B_LEAK = (128, 0, 160, 32)        # the ceiling's one leak: tide rings under the bathroom (32 x 32)
+B_SCORCH = (224, 160, 256, 184)   # a bulb's brown bloom on the ceiling round a rose (32 x 24)
 
 
 # ---------------------------------------------------------------------------
@@ -337,11 +342,21 @@ def paint_a(path):
     p.stain(A_LINO, 12, 50, 7, 5, '#3e3022', 0.4, 0.75, 0.4)
     p.grain(A_LINO, 0.05)
 
-    # ceiling: artex swirls in a nicotine cream, a brown leak ring
+    # ceiling: artex in a nicotine cream, its swirls a low stipple of arcs. No blot in the tile
+    # (it stamped a leak ring every 0.6 m, ART r5 #8): the house's one leak and the bulbs'
+    # browning are decals on atlas B (B_LEAK, B_SCORCH), and the cells turn and flip (shell)
     p.fill(A_CEILING, '#a29a80')
-    p.mottle(A_CEILING, 6, 0.1, steps=4)
-    p.stain(A_CEILING, 42, 22, 12, 9, '#7a6440', 0.3, 0.7, 0.35, rings=2)
-    p.grain(A_CEILING, 0.06)
+    p.mottle(A_CEILING, 9, 0.05, steps=4)
+    R = p.reg(A_CEILING)
+    for k in range(14):
+        cx, cy = p.rng.random() * 64, p.rng.random() * 64
+        rad = 3 + p.rng.random() * 5
+        a0 = p.rng.random() * 6.283
+        for t in range(18):
+            a = a0 + t * 0.16
+            x, y = int(cx + math.cos(a) * rad) % 64, int(cy + math.sin(a) * rad) % 64
+            R[y, x] *= 0.93 if t % 3 else 1.05
+    p.grain(A_CEILING, 0.05)
 
     # splashback tiles: 4-inch cream with a brown rose tile now and then, grout gone grey
     p.fill(A_TILES, '#b4aa8c')
@@ -617,6 +632,32 @@ def paint_magnets(p):
         rect(p, r, ox, oy + 15, ox + 16, oy + 16, '#000000', 0.25)
         rect(p, r, ox + 15, oy, ox + 16, oy + 16, '#000000', 0.2)
         rect(p, r, ox + 1, oy + 1, ox + 4, oy + 2, '#ffffff', 0.3)
+
+
+def paint_ceiling_decals(p):
+    """
+    The ceiling's history: the one leak under the bathroom (tide rings gone brown, a darker
+    heart where it still weeps) and the brown bloom a hot bulb leaves round its rose. Both on
+    the ceiling's own cream and stipple, fading to it at the edges, so the quad never shows.
+    """
+    for r, kind in ((B_LEAK, 'leak'), (B_SCORCH, 'scorch')):
+        p.fill(r, '#a29a80')
+        p.mottle(r, 9, 0.05, steps=4)
+        R = p.reg(r)
+        h, w = R.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        d = np.sqrt(((xx - w / 2 + 0.5) / (w / 2)) ** 2 + ((yy - h / 2 + 0.5) / (h / 2)) ** 2)
+        if kind == 'leak':
+            p.stain(r, 15, 17, 10, 8, '#8a7650', 0.32, 0.8, 0.4, rings=2)
+            p.stain(r, 17, 15, 5, 4, '#6e5634', 0.38, 0.75, 0.45)
+            p.stain(r, 22, 9, 3, 2, '#7a6440', 0.25, 0.7, 0.4)
+        else:
+            k = np.clip(1.0 - d, 0, 1) ** 1.6
+            R[:] = R * (1 - 0.32 * k[..., None]) + p.hex('#6a5434') * (0.32 * k[..., None])
+        # back to the plain ceiling at the rim (the quad's edge never reads)
+        edge = np.clip((d - 0.78) / 0.22, 0, 1)[..., None]
+        R[:] = R * (1 - edge) + p.hex('#a29a80') * edge
+        p.grain(r, 0.04)
 
 
 def paint_b(path):
@@ -938,6 +979,7 @@ def paint_b(path):
     p.stripes(B_LANYARD, 6, 2, '#d8e6d4', 0.8, axis=0)
     p.fill(B_CLIP, '#8a8a86')
     p.fill(B_SPARE, '#5a5a56')
+    paint_ceiling_decals(p)
 
     p.posterize(32)
     return p.save(path, 'T_PeterHomeProps_D')
@@ -947,12 +989,14 @@ def paint_b(path):
 # geometry helpers
 # ---------------------------------------------------------------------------
 
-def tiled(m, origin, du, dv, u_cuts, v_cuts, region_fn, tile_u, tile_v, skip=None):
+def tiled(m, origin, du, dv, u_cuts, v_cuts, region_fn, tile_u, tile_v, skip=None, uv_var=False):
     """
     A flat surface cut into cells at u_cuts x v_cuts (metres along du / dv, unit vectors in
     game space), each cell mapped onto its region as if the texture repeated every
     tile_u x tile_v metres (the atlas cannot repeat: the geometry does). Cells inside an
     opening (skip(u, v) true at the cell centre) are left out. Front faces the du x dv side.
+    uv_var: each whole tile is turned and flipped by a hash of its index (one of eight; square
+    tiles only), so a plain field never shows its period.
     """
     us = sorted(set(round(u, 4) for u in u_cuts))
     vs = sorted(set(round(v, 4) for v in v_cuts))
@@ -979,8 +1023,21 @@ def tiled(m, origin, du, dv, u_cuts, v_cuts, region_fn, tile_u, tile_v, skip=Non
             tu = math.floor(cu / tile_u) * tile_u
             tv = math.floor(cv / tile_v) * tile_v
             uv = [((u0 - tu) / tile_u, (v0 - tv) / tile_v), ((u1 - tu) / tile_u, (v0 - tv) / tile_v), ((u1 - tu) / tile_u, (v1 - tv) / tile_v), ((u0 - tu) / tile_u, (v1 - tv) / tile_v)]
+            if uv_var:
+                ti, tj = int(math.floor(cu / tile_u)), int(math.floor(cv / tile_v))
+                k = ((ti * 73856093) ^ (tj * 19349663)) & 7
+                uv = [_turn_uv(a, b, k) for a, b in uv]
             pts = [o + du * u0 + dv * v0, o + du * u1 + dv * v0, o + du * u1 + dv * v1, o + du * u0 + dv * v1]
             m.quad([TR(*p) for p in pts], r, uv)
+
+
+def _turn_uv(u, v, k):
+    """(u, v) in the unit tile, turned by k & 3 quarter turns and mirrored when k & 4."""
+    if k & 4:
+        u = 1 - u
+    for _ in range(k & 3):
+        u, v = 1 - v, u
+    return (u, v)
 
 
 def gbox(m, c, size, r, skip=(), seed=0, rot_y=0.0):
@@ -1068,17 +1125,20 @@ def tape(m, c, normal, ang=0.6):
 # level kit (room space)
 # ---------------------------------------------------------------------------
 
-def shell(mat):
+def in_lino(x, z):
+    return x > KITCHEN_X and z < KITCHEN_Z
+
+
+def shell(mat, mat_b):
     m = pk.PMesh(density=100)
-    # floors: boards everywhere but the kitchen's lino
-    def floor_region(u, v):
-        return A_LINO if (u > KITCHEN_X and v < KITCHEN_Z) else A_BOARDS
+    # floors: boards everywhere but the kitchen's lino (SM_PH_Lino, its own piece: tile underfoot)
     # u = x, v = -z (so the quad faces +y)
-    tiled(m, (0, 0, 0), (1, 0, 0), (0, 0, -1), [X0, KITCHEN_X, X1], [-Z1, -KITCHEN_Z, -Z0], lambda u, v: floor_region(u, -v), 0.8, 0.8)
+    tiled(m, (0, 0, 0), (1, 0, 0), (0, 0, -1), [X0, KITCHEN_X, X1], [-Z1, -KITCHEN_Z, -Z0], lambda u, v: A_BOARDS, 0.8, 0.8,
+          skip=lambda u, v: in_lino(u, -v))
     # the back step's threshold through the back door
     tiled(m, (0, 0, 0), (1, 0, 0), (0, 0, -1), [BACK_DOOR[0], BACK_DOOR[1]], [-Z0, -Z0 + T], lambda u, v: A_GLOSS, 0.8, 0.8)
     # ceiling (faces down): u = x, v = z
-    tiled(m, (0, H, 0), (1, 0, 0), (0, 0, 1), [X0, X1], [Z0, Z1], lambda u, v: A_CEILING, 0.6, 0.6)
+    tiled(m, (0, H, 0), (1, 0, 0), (0, 0, 1), [X0, X1], [Z0, Z1], lambda u, v: A_CEILING, 0.6, 0.6, uv_var=True)
 
     def wall_region_fn(kitchen):
         def f(u, v):
@@ -1236,7 +1296,24 @@ def shell(mat):
              gucx((X0 + 0.5, 0.02, (cb_z0 + cb_z1) / 2), (0.26, 0.04, 1.0))]
     # the floorboards: one slab under the whole room (its top is the floor, y 0)
     cols += [gucx((0, -0.05, (Z0 + Z1) / 2), (X1 - X0, 0.1, Z1 - Z0))]
+    # the ceiling's history on atlas B, 3 mm under it (faces down): the leak over the sink,
+    # the bulbs' browning round the two pendants' roses (sets.json peter_home pendant rows)
+    md = pk.PMesh(density=100)
+    for (cx, cz, w, d, r) in ((1.78, -2.42, 0.64, 0.52, B_LEAK), (1.55, 0.35, 0.56, 0.42, B_SCORCH), (2.55, -1.85, 0.5, 0.38, B_SCORCH)):
+        pts = [(cx - w / 2, H - 0.003, cz - d / 2), (cx + w / 2, H - 0.003, cz - d / 2), (cx + w / 2, H - 0.003, cz + d / 2), (cx - w / 2, H - 0.003, cz + d / 2)]
+        md.quad([TR(*q) for q in pts], r)
+    join(ob, md.to_object('SM_PH_Shell_Decals', mat_b))
     return ob, pk.ucx('SM_PH_Shell', cols)
+
+
+def lino(mat):
+    """The kitchen's lino (east of KITCHEN_X, north of KITCHEN_Z), at the floor; its collider
+    rises 1 mm over the boards' so the ground there is tile (sets.json row surface 'tile')."""
+    m = pk.PMesh(density=100)
+    tiled(m, (0, 0, 0), (1, 0, 0), (0, 0, -1), [KITCHEN_X, X1], [-KITCHEN_Z, -Z0], lambda u, v: A_LINO, 0.8, 0.8)
+    ob = m.to_object('SM_PH_Lino', mat)
+    cols = [gucx(((KITCHEN_X + X1) / 2, -0.0245, (Z0 + KITCHEN_Z) / 2), (X1 - KITCHEN_X, 0.051, KITCHEN_Z - Z0))]
+    return ob, pk.ucx('SM_PH_Lino', cols)
 
 
 def kitchen(mat):
@@ -1880,14 +1957,14 @@ def main():
     bsdf.inputs['Emission Strength'].default_value = 1.0
     coll = bpy.context.scene.collection
 
-    level = [shell(mat_a), kitchen(mat_a), yard(mat_a), city(mat_a), kids_corner(mat_b)]
+    level = [shell(mat_a, mat_b), lino(mat_a), kitchen(mat_a), yard(mat_a), city(mat_a), kids_corner(mat_b)]
     props2 = [rug(mat_a), fridge(mat_a, mat_b), badge(mat_b), dining_table(mat_a, mat_b), dining_chair(mat_a), sofa(mat_a), armchair(mat_a),
               coat_rack(mat_a), plate_stack(mat_b), plate(mat_b), squash_jug(mat_b), star_sticker(mat_b)]
     props3 = [tv_cabinet(mat_a, emat, coll), pendant_shade(mat_a, emat, coll), floor_lamp(mat_a, emat, coll), window(mat_a, emat, coll),
               door(mat_a, emat, coll, 'SM_PH_DoorFront'), door(mat_a, emat, coll, 'SM_PH_DoorBack', glazed=True), door(mat_a, emat, coll, 'SM_PH_DoorInner')]
     built = [(ob, [], cols) for ob, cols in level + props2] + props3
 
-    level_names = {'SM_PH_Shell', 'SM_PH_Kitchen', 'SM_PH_Yard', 'SM_PH_City', 'SM_PH_KidsCorner'}
+    level_names = {'SM_PH_Shell', 'SM_PH_Lino', 'SM_PH_Kitchen', 'SM_PH_Yard', 'SM_PH_City', 'SM_PH_KidsCorner'}
     shell_ob = built[0][0]
     for ob, emits, cols in built:
         for c in cols:

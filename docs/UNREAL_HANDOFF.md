@@ -225,7 +225,7 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
   running), dims the held set's screen/light below `Low`, and at 0 restores the checkpoint.
 - **Peter's home (1.4, again in 2.1):** the `SM_PH_*` kit from `art/props/build_peter_home.py`
   (`art/export/unreal/props/SM_PH_*.fbx`, atlases `T_PeterHome_D` / `T_PeterHomeProps_D`, 256 px).
-  The level pieces (`SM_PH_Shell`, `_Kitchen`, `_Yard`, `_City`, `_KidsCorner`) are in room space:
+  The level pieces (`SM_PH_Shell`, `_Lino` (the kitchen floor, surface tile), `_Kitchen`, `_Yard`, `_City`, `_KidsCorner`) are in room space:
   place each at the level origin (room frame in `src/scenes/peterHome.ts`). The furniture and doors
   have base-centre pivots; their placements (game frame, metres, yaw in degrees) are sets.json
   `peter_home` (`DT_SetPlacements`). `emit_` parts (windows, TV, lamp shades, back-door pane) are
@@ -382,10 +382,11 @@ the level script binding each event to its action.
 
 1.4's objectives move on in data where an event ends them: a non-call sequence's `onEnd` actions
 (dialogue.json; `DT_DialogueSequences.SequenceOnEnd`) run when the sequence ends, played through
-or cut short in play or by a cutscene (never when stopped from the pause card): `1_4_june_star` ->
-objective `1_4_talk_milo`; `1_4_milo_straps` -> `1_4_see_dana`; `1_4_dana_free` -> `1_4_see_peter`;
-`1_4_peter_free` -> flag `1_4_game` = 1, objective `1_4_play_count`, emit `1_4.game_start` (the
-scene starts the first count and June's giggle). Two steps stay in level script because they count
+or cut short in play or by a cutscene (never when stopped from the pause card): `1_4_june_star` and
+`1_4_milo_straps` (Milo's line, Dana's retort from the kitchen and Peter's answer: one exchange, in
+script order) emit `1_4.hello`; the latter also sets `1_4_dana_hi` and `1_4_peter_hi`. The hello
+sets whichever kid is left (`1_4_talk_milo`, `1_4_say_hi_june`), and with both greeted starts June's
+game (flag `1_4_game` = 1, objective `1_4_play_count`, the first count and June's giggle). Two steps stay in level script because they count
 or read state, not an event: a found star (`1_4.star_found`: `1_4_game` + 1; the 3rd find sets
 `1_4_play_count`, the 5th `1_4_plates`) and carrying (`1_4.carry`: plates in hand ->
 `1_4_set_plates`; plates set and nothing else carried -> `1_4_squash`). In Unreal: the same
