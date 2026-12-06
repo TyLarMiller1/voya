@@ -60,7 +60,7 @@
     "Prompt": "Look",
     "Examine": "",
     "Sound": "",
-    "Condition": "",
+    "Condition": "{\"not\":{\"flag\":\"1_1_tv_muted\"}}",
     "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_1_photo\"}]"
   },
   {

@@ -1675,6 +1675,7 @@ export class AudioSystem implements System {
       console.warn(`[audio] unknown reverb preset "${String(p)}"`);
       return;
     }
+    this.reverbPreset = typeof p === 'string' ? p : p === DEFAULT_REVERB ? 'default' : 'custom';
     const f = Math.max(0.02, fadeSec);
     if (q.steps !== undefined && Number.isFinite(q.steps)) this.setFootstepReverb(q.steps, f);
     const rt60 = Math.min(4, Math.max(0.1, q.rt60));
@@ -1746,6 +1747,9 @@ export class AudioSystem implements System {
    * exit and dispose): room tone back to 1, the default reverb and footstep send. So no scene
    * inherits a dead or street-wet room from the one before.
    */
+  /** The preset setReverb last applied ('default' = DEFAULT_REVERB, 'custom' = other raw params): the scene's `reverb` while it plays. */
+  reverbPreset: ReverbPreset | 'default' | 'custom' = 'default';
+
   resetSceneAudio(): void {
     this.setRoomTone(1, 0.5);
     this.setReverb(DEFAULT_REVERB, 0.3);

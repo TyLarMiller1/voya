@@ -1000,7 +1000,7 @@ export default class TestRoom extends BaseScene {
     this.candleGlowMat = this.ownMat(createGlowMaterial('#ffa040', this.candleGlow, false));
     const F = -Math.PI / 2; // lie flat
     // one small, tight pool per candle (radius about half a metre, dithered steps);
-    // the walls and props round them are prelit (EMITTERS), these carry the flicker and
+    // the walls and props round them are prelit (scenes.json test_room bake), these carry the flicker and
     // move with the flame (update). Each candle's pools are one mesh.
     const pools: Decal[][] = [
       [{ w: 1.05, h: 1.05, pos: [-5.5, 0.02, -0.85], rx: F }],
@@ -1008,7 +1008,7 @@ export default class TestRoom extends BaseScene {
         // the shrine: kept inside the crate top's edges (a decal past them floats in the air)
         { w: 0.42, h: 0.36, pos: [-3.6, 0.807, -2.56], rx: F },
         // the shrine's reach: a faint ring on the floor round the crate (the crate hides
-        // the middle; the brick behind it is prelit, EMITTERS)
+        // the middle; the brick behind it is prelit, scenes.json test_room bake)
         { w: 2.8, h: 2.8, pos: [-3.5, 0.003, -2.55], rx: F, c: 0.3 },
       ],
     ];

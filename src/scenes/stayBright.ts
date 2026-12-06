@@ -166,6 +166,9 @@ export default class StayBright extends BaseScene {
     this.cardOverride = null;
     this.broadcasting = false;
     this.muteT = -1;
+    // the set is never mute on entry: a flag restored from a save taken mid-mute would hide the
+    // photo (scenes.json 1_1_photo waits out the mute, so its cutscene can't cut "Good morning, Leah")
+    ctx.flags.set('1_1_tv_muted', false);
     this.muteLen = MUTE_SECONDS;
     this.roomBackT = -1;
     this.roomDown = false;

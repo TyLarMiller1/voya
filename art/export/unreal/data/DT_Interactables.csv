@@ -2,7 +2,7 @@ Name,Scene,Id,Location,RadiusCm,Prompt,Examine,Sound,Condition,Actions
 test_room__test_photo,test_room,test_photo,"(X=260,Y=-350,Z=85)",35,Examine,test_examine_photo,,,[]
 test_room__test_door,test_room,test_door,"(X=-150,Y=495,Z=100)",60,Locked,,sfx.door.locked,,[]
 1_1__1_1_tv,1_1,1_1_tv,"(X=10,Y=-253,Z=78)",32,Turn off,,,"{""all"":[{""flag"":""1_1_broadcast_over""},{""not"":{""flag"":""1_1_tv_muted""}}]}","[{""do"":""emit"",""event"":""1_1.tv""}]"
-1_1__1_1_photo,1_1,1_1_photo,"(X=-239,Y=60,Z=147)",14,Look,,,,"[{""do"":""cutscene"",""id"":""1_1_photo""}]"
+1_1__1_1_photo,1_1,1_1_photo,"(X=-239,Y=60,Z=147)",14,Look,,,"{""not"":{""flag"":""1_1_tv_muted""}}","[{""do"":""cutscene"",""id"":""1_1_photo""}]"
 1_1__1_1_suit,1_1,1_1_suit,"(X=-225,Y=255,Z=140)",22,Take your suit,,sfx.apt.suit.take,"{""not"":{""flag"":""1_1_suit_taken""}}","[{""do"":""flag"",""key"":""1_1_suit_taken"",""value"":true},{""do"":""flag"",""key"":""suit_on"",""value"":true},{""do"":""emit"",""event"":""1_1.suit""}]"
 1_1__1_1_lock_upper,1_1,1_1_lock_upper,"(X=-235,Y=130,Z=142)",5,Check the deadbolt,,sfx.apt.lock.bolt,"{""not"":{""flag"":""1_1_locks_done""}}","[{""do"":""emit"",""event"":""1_1.lock"",""payload"":{""lock"":""upper""}}]"
 1_1__1_1_lock_lower,1_1,1_1_lock_lower,"(X=-232,Y=130,Z=102)",5,Check the lock,,sfx.apt.lock.knob,"{""not"":{""flag"":""1_1_locks_done""}}","[{""do"":""emit"",""event"":""1_1.lock"",""payload"":{""lock"":""lower""}}]"

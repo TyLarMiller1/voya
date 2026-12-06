@@ -169,6 +169,25 @@ const frames = (page, n = 3) =>
 /** In play: the scene loaded and faded in, so input reaches the game. */
 const inPlay = (page, timeout = WAIT) =>
   until(page, () => { const g = window.__game; return !!g && g.state === 'playing' && !g.scenes.isLoading && g.fade.level < 0.05; }, null, timeout);
+/**
+ * Stub the pointer lock for a page whose checks resume from the pause card. In headless Chrome
+ * a granted pointer lock drops requestAnimationFrame to 2-4 fps (reproduced with a bare
+ * requestPointerLock, no game code: ENG r3 #10), so game time crawls after "Esc, then Esc to
+ * resume" and every wait on the game stretches. The stub never grants or refuses: the request
+ * stays pending (Input.lockMissing false, no click-to-look hint) and `window.__pointerLockAsks`
+ * counts the asks. Call it before the first goto (an init script) or on a live page (both).
+ */
+async function stubPointerLock(page) {
+  const stub = () => {
+    window.__pointerLockAsks = 0;
+    HTMLCanvasElement.prototype.requestPointerLock = function () {
+      window.__pointerLockAsks++;
+      return Promise.resolve();
+    };
+  };
+  await page.addInitScript(stub);
+  await page.evaluate(stub).catch(() => {});
+}
 /** On the title card with nothing loading: it takes keys. */
 const onTitle = (page) =>
   until(page, () => { const g = window.__game; return !!g && g.state === 'menu' && g.menus.screen === 'start' && !g.scenes.isLoading && !!document.querySelector('#menu.show .screen.start'); }).then(() => frames(page, 3));
@@ -263,6 +282,7 @@ async function testRoomAutostart(browser) {
 // ---------------------------------------------------------------- part 2
 async function menusAndSubtitles(browser) {
   const page = await newPage(browser, 'menus');
+  await stubPointerLock(page); // its checks resume from the pause card
   await page.goto(`${BASE}?debug=1`);
   // LOADING stays over everything until the first scene is up (not hidden as soon as the HUD has children).
   const bootWhileLoading = await page
@@ -961,6 +981,7 @@ async function contextLoss(browser) {
 /** Menus with a gamepad only (fake navigator.getGamepads): A on the title, Start pauses, d-pad, A, B. */
 async function gamepadMenus(browser) {
   const page = await newPage(browser, 'gamepad');
+  await stubPointerLock(page); // B / Start resume from the pause card
   await page.addInitScript(() => {
     const mk = () => ({ pressed: false, value: 0, touched: false });
     const pad = { id: 'smoke pad (STANDARD GAMEPAD)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, mk) };
@@ -1881,6 +1902,7 @@ async function engineFixes(browser) {
 /** The cutscene timeline in the test room: shots, input lock, pause, the way back, skip; the phone call after it. */
 async function cutscene(browser) {
   const page = await newPage(browser, 'cutscene');
+  await stubPointerLock(page); // Esc resumes the cutscene from the pause card
   await page.goto(`${BASE}?debug=1&autostart=1`);
   await page.waitForFunction(() => window.__game?.scenes.current?.id === 'test_room' && window.__game.state === 'playing', null, { timeout: WAIT });
   await frames(page, 10);
@@ -2514,6 +2536,113 @@ async function prologueRound2(browser) {
   const next = await until(page, () => window.__game.scenes.current?.id === '1_1', null, WAIT * 2);
   check('P.2: after the cards, Act 1 (1.1)', next);
   check('no console errors (prologue round 2)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * Unreal readiness round 3 (UNREAL p3f3): scene audio, lights, glows, candles and staging read
+ * from data; the 1.1 photo can't cut "Good morning, Leah"; the pointer-lock stub keeps frames
+ * coming after a resume from the pause card.
+ */
+async function unrealRound3(browser) {
+  let page = await newPage(browser, 'unreal-r3');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_2' && !window.__game.scenes.isLoading);
+  await frames(page, 10);
+  // room tone and reverb are the scene's data (scenes.json roomTone / reverb), set before enter()
+  const shop = await page.evaluate(() => {
+    const g = window.__game;
+    const def = g.data.scenes.scenes['1_2'];
+    return { want: [def.roomTone ?? 1, def.reverb], got: [g.audio.roomToneLevel, g.audio.reverbPreset] };
+  });
+  check('scene audio: 1.2 plays its own room tone and reverb from scenes.json', shop.got[0] === shop.want[0] && shop.got[1] === shop.want[1], JSON.stringify(shop));
+  // its lights are scenes.json 1_2 lights (the lamp on its socket, the street lamp off by day)
+  const lights = await page.evaluate(() => {
+    const g = window.__game;
+    const want = g.data.scenes.scenes['1_2'].lights;
+    const got = [];
+    g.scenes.current.scene.traverse((o) => { if (o.isLight && !o.isAmbientLight) got.push({ type: o.type, color: '#' + o.color.getHexString(), intensity: +o.intensity.toFixed(3) }); });
+    return { want: want.map((l) => ({ id: l.id, color: l.color, intensity: l.intensity })), got };
+  });
+  const byColor = (c) => lights.got.filter((l) => l.color === c).length;
+  check('lights from data: 1.2 has every scenes.json light (by colour) and nothing else', lights.got.length === lights.want.length && lights.want.every((l) => byColor(l.color) >= 1), JSON.stringify(lights));
+  // the bench staging comes from marks: the suit sits at suit_bench
+  const bench = await page.evaluate(() => {
+    const sc = window.__game.scenes.current;
+    return { mark: sc.def.marks.suit_bench.pos, field: sc.SUIT_BENCH };
+  });
+  check('staging from marks: the suit on the bench sits at scenes.json 1_2 marks.suit_bench', JSON.stringify(bench.mark) === JSON.stringify(bench.field), JSON.stringify(bench));
+  // a scene change resets the room: the next scene's data, and the default between scenes
+  await page.evaluate(() => window.__game.scenes.goTo('test_room', { fadeOut: 0, fadeIn: 0 }));
+  await until(page, () => window.__game.scenes.current?.id === 'test_room' && !window.__game.scenes.isLoading);
+  const room = await page.evaluate(() => ({ tone: window.__game.audio.roomToneLevel, reverb: window.__game.audio.reverbPreset, want: window.__game.data.scenes.scenes.test_room.reverb }));
+  check('scene audio: leaving 1.2 for the test room resets the room tone to 1 and takes the test room\'s reverb', room.tone === 1 && room.reverb === room.want, JSON.stringify(room));
+  check('no console errors (unreal r3, 1.2)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // P.1: the candles, the window glow and the beds are data (sets.json flat candles / glows, scenes.json p1 sounds)
+  page = await newPage(browser, 'unreal-r3-p1');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await frames(page, 10);
+  const flat = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    const want = Object.keys(g.data.sets.sets.flat.candles);
+    const got = Object.keys(sc.candles);
+    const pools = got.filter((id) => sc.candles[id].pools).length;
+    const withPool = want.filter((id) => g.data.sets.sets.flat.candles[id].pool).length;
+    let glows = 0;
+    sc.scene.traverse((o) => { if (o.isMesh && o.material?.blending === 2) glows++; });
+    return { want, got, pools, withPool, glows, hold: sc.slot?.position.toArray().map((v) => +v.toFixed(3)), holdAt: g.data.scenes.scenes.p1.tvBattery.holdAt };
+  });
+  check('P.1 candles from data: every sets.json flat candle stands, lit, each with its pool', flat.got.join() === flat.want.join() && flat.pools === flat.withPool, JSON.stringify(flat));
+  check('P.1 the held set rests at scenes.json p1 tvBattery.holdAt (camera space)', !!flat.hold && Math.abs(flat.hold[0] - flat.holdAt[0]) < 0.01 && Math.abs(flat.hold[2] - flat.holdAt[2]) < 0.06, JSON.stringify(flat));
+  check('no console errors (unreal r3, P.1)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // 1.1: while the set is mute (its "Good morning, Leah" beat) the photo can't be looked at, so
+  // its cutscene can't cut the line; after the mute the photo works again (no soft-lock)
+  page = await newPage(browser, 'unreal-r3-1_1');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.scenes.current.broadcasting === true);
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  await page.evaluate(() => window.__game.dialogue.stop('main'));
+  await until(page, () => window.__game.flags.get('1_1_broadcast_over') === true);
+  const photoCond = await page.evaluate(() => window.__game.scenes.current.def.interactables.find((i) => i.id === '1_1_photo').if);
+  await page.evaluate(() => { const g = window.__game; g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === '1_1_tv').actions); });
+  await until(page, () => window.__game.flags.get('1_1_tv_muted') === true);
+  const during = await page.evaluate((c) => window.__game.flags.test(c), photoCond);
+  const line = await until(page, () => window.__game.dialogue.currentLine === '1_1_030_halcyon');
+  // try to use the photo while the line plays (as a key press would): the prompt is held, nothing starts
+  const held = await page.evaluate(() => ({ prog: window.__game.dialogue.progressionPlaying, cut: window.__game.cutscenes.isPlaying }));
+  const spoke = await until(page, () => window.__game.flags.get('1_1_tv_spoke') === true);
+  const after = await until(page, () => window.__game.flags.get('1_1_tv_muted') === false);
+  const later = await page.evaluate((c) => window.__game.flags.test(c), photoCond);
+  check('1.1 the photo waits out the mute: "Good morning, Leah." plays uncut, then the photo can be looked at again',
+    !during && line && held.prog && !held.cut && spoke && after && later, JSON.stringify({ during, line, held, spoke, after, later }));
+  check('no console errors (unreal r3, 1.1)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // the pointer-lock stub: a resume from the pause card asks for the lock (counted) and frames keep coming
+  page = await newPage(browser, 'unreal-r3-lock');
+  await stubPointerLock(page);
+  await page.goto(`${BASE}?debug=1&scene=test_room`);
+  await onTitle(page);
+  await page.keyboard.press('Enter');
+  await inPlay(page);
+  await page.keyboard.press('Escape');
+  await until(page, () => window.__game.state === 'paused');
+  await page.keyboard.press('Escape');
+  await until(page, () => window.__game.state === 'playing');
+  const t0 = Date.now();
+  await frames(page, 30);
+  const dt = Date.now() - t0;
+  const asks = await page.evaluate(() => window.__pointerLockAsks);
+  check('smoke pointer-lock stub: the resume asks for the lock and 30 frames take under 6 s (no 2 fps crawl)', asks >= 1 && dt < 6000, `asks ${asks}, 30 frames in ${dt} ms`);
+  await shot(page, 'unreal-r3-resumed.png');
+  check('no console errors (unreal r3, pointer lock)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -3538,7 +3667,7 @@ async function characterKits(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene };
+    const CHECKS = { engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, unrealRound3 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -3582,6 +3711,7 @@ async function characterKits(browser) {
       await cityWindows(browser);
       await setLayouts(browser);
       await engineRound2(browser);
+      await unrealRound3(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {

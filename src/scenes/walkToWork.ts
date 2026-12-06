@@ -106,7 +106,7 @@ const THREAT_OWNER = '1_1b.figure';
 const CITIZEN_VOL = 0.2;
 /**
  * The still figure's static over the eaters' curve: the street's short, thin reverb
- * (setReverb('street')) gives it ~2.5 dB less body than the test room's, so it is made
+ * (scenes.json 1_1b reverb 'street') gives it ~2.5 dB less body than the test room's, so it is made
  * up here to land on the loudness table (threat at 2 m: M -12..-14).
  */
 const FIG_GAIN = 1.3;
