@@ -2,6 +2,8 @@ Name,Puzzle,Shot,Camera,LightLocation,LightColor,LightIntensity,LightRadius
 1_2_adeyemi_bench,1_2_adeyemi,bench,"(Location=(X=178,Y=-150,Z=152),Rotation=(Pitch=-23.8724,Yaw=-0.9392,Roll=0),LookAt=(X=300,Y=-152,Z=98),FovH=59.0168,FovV=46)","(X=0,Y=0,Z=0)",,0,0
 1_2_adeyemi_tune,1_2_adeyemi,tune,"(Location=(X=230,Y=-180,Z=126),Rotation=(Pitch=-23.8778,Yaw=-1.6366,Roll=0),LookAt=(X=300,Y=-182,Z=95),FovH=51.774,FovV=40)","(X=0,Y=0,Z=0)",,0,0
 1_2_adeyemi_tunePush,1_2_adeyemi,tunePush,"(Location=(X=244,Y=-182,Z=121),Rotation=(Pitch=-24.0539,Yaw=-1.023,Roll=0),LookAt=(X=300,Y=-183,Z=96),FovH=46.8471,FovV=36)","(X=0,Y=0,Z=0)",,0,0
+1_2_adeyemi_okoyeWindow,1_2_adeyemi,okoyeWindow,"(Location=(X=20,Y=-200,Z=150),Rotation=(Pitch=-2.8709,Yaw=82.0731,Roll=0),LookAt=(X=42,Y=-42,Z=142),FovH=39.3201,FovV=30)","(X=102,Y=38,Z=195)",#ffb070,3,240
+1_2_adeyemi_okoyeWindowPush,1_2_adeyemi,okoyeWindowPush,"(Location=(X=23,Y=-176,Z=150),Rotation=(Pitch=-2.9608,Yaw=81.9298,Roll=0),LookAt=(X=42,Y=-42,Z=143),FovH=36.7775,FovV=28)","(X=102,Y=38,Z=195)",#ffb070,3,240
 1_2_adeyemi_okoye,1_2_adeyemi,okoye,"(Location=(X=142,Y=-203,Z=142),Rotation=(Pitch=-1.8132,Yaw=121.8452,Roll=0),LookAt=(X=42,Y=-42,Z=136),FovH=44.3556,FovV=34)","(X=145,Y=-147,Z=122)",#ffc28a,4,320
 1_2_adeyemi_okoyePush,1_2_adeyemi,okoyePush,"(Location=(X=132,Y=-186,Z=143),Rotation=(Pitch=-1.0121,Yaw=122.0054,Roll=0),LookAt=(X=42,Y=-42,Z=140),FovH=38.0508,FovV=29)","(X=145,Y=-147,Z=122)",#ffc28a,4,320
 1_2_adeyemi_suit,1_2_adeyemi,suit,"(Location=(X=228,Y=-112,Z=120),Rotation=(Pitch=-14.3434,Yaw=-15.7086,Roll=0),LookAt=(X=292,Y=-130,Z=103),FovH=56.6228,FovV=44)","(X=0,Y=0,Z=0)",,0,0

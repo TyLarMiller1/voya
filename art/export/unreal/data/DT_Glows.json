@@ -128,6 +128,198 @@
     "Note": "the shaft itself in the room's dust, from the window's top to the pool (dust motes drift in it: p2.ts)"
   },
   {
+    "Name": "title_main__sign_pool__0",
+    "OwnerKind": "scene",
+    "Owner": "title_main",
+    "Id": "sign_pool",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#ffb468",
+    "Opacity": 0.5,
+    "Falloff": "radial",
+    "Location": {
+      "X": 5160,
+      "Y": 3140,
+      "Z": 16
+    },
+    "SizeCm": {
+      "X": 460,
+      "Y": 320
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the lightbox's warm pool on the wet footway, the figure in it"
+  },
+  {
+    "Name": "title_main__lamp_pool__0",
+    "OwnerKind": "scene",
+    "Owner": "title_main",
+    "Id": "lamp_pool",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#ff9a40",
+    "Opacity": 0.34,
+    "Falloff": "radial",
+    "Location": {
+      "X": 4860,
+      "Y": 2740,
+      "Z": 1.2
+    },
+    "SizeCm": {
+      "X": 600,
+      "Y": 500
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the sodium pool under the lamp, on the road"
+  },
+  {
+    "Name": "title_main__sign_wet__0",
+    "OwnerKind": "scene",
+    "Owner": "title_main",
+    "Id": "sign_wet",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#ffc07a",
+    "Opacity": 0.42,
+    "Falloff": "streak",
+    "Location": {
+      "X": 5150,
+      "Y": 3134,
+      "Z": 16.5
+    },
+    "SizeCm": {
+      "X": 50,
+      "Y": 380
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0.5835,
+      "Y": -0.8121,
+      "Z": 0
+    },
+    "Brightness": 0.7,
+    "Note": "the lightbox's letters smeared on the wet footway toward the camera (a reflection, as a PS1 would fake it)"
+  },
+  {
+    "Name": "title_main__sign_wet__1",
+    "OwnerKind": "scene",
+    "Owner": "title_main",
+    "Id": "sign_wet",
+    "Variant": "",
+    "Quad": 1,
+    "Color": "#ffc07a",
+    "Opacity": 0.42,
+    "Falloff": "streak",
+    "Location": {
+      "X": 5137,
+      "Y": 3245,
+      "Z": 16.5
+    },
+    "SizeCm": {
+      "X": 42,
+      "Y": 380
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0.6441,
+      "Y": -0.7649,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the lightbox's letters smeared on the wet footway toward the camera (a reflection, as a PS1 would fake it)"
+  },
+  {
+    "Name": "title_main__sign_wet__2",
+    "OwnerKind": "scene",
+    "Owner": "title_main",
+    "Id": "sign_wet",
+    "Variant": "",
+    "Quad": 2,
+    "Color": "#ffc07a",
+    "Opacity": 0.42,
+    "Falloff": "streak",
+    "Location": {
+      "X": 5125,
+      "Y": 3353,
+      "Z": 16.5
+    },
+    "SizeCm": {
+      "X": 40,
+      "Y": 360
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0.7133,
+      "Y": -0.7009,
+      "Z": 0
+    },
+    "Brightness": 0.55,
+    "Note": "the lightbox's letters smeared on the wet footway toward the camera (a reflection, as a PS1 would fake it)"
+  },
+  {
+    "Name": "title_main__lamp_wet__0",
+    "OwnerKind": "scene",
+    "Owner": "title_main",
+    "Id": "lamp_wet",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#ffa850",
+    "Opacity": 0.36,
+    "Falloff": "streak",
+    "Location": {
+      "X": 4845,
+      "Y": 2990,
+      "Z": 1.4
+    },
+    "SizeCm": {
+      "X": 45,
+      "Y": 550
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0.2113,
+      "Y": -0.9774,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the lamp's head reflected down the wet road toward the camera"
+  },
+  {
     "Name": "flat__window__night__0",
     "OwnerKind": "set",
     "Owner": "flat",

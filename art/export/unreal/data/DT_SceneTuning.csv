@@ -128,6 +128,32 @@ p2__parentsDoorOpen,p2,parentsDoorOpen,168,deg,"the parents' door, swung open in
 1_1b__walkerSideStepMax,1_1b,walkerSideStepMax,180,cm,farthest it steps off its line
 1_1b__walkerSideStepSpeed,1_1b,walkerSideStepSpeed,90,cm/s,its side-step speed
 1_1b__walkerStandAtEnd,1_1b,walkerStandAtEnd,6,s,"it stands at an end of its path this long (plus up to 4 s), then walks back unseen"
+1_2__slideSeconds,1_2,slideSeconds,0.85,s,the suit screen sliding across the counter to Leah
+1_2__okoyeTurnDeg,1_2,okoyeTurnDeg,34.4,deg,Okoye turns toward Leah by at most this either way while she is in the shop's front
+1_2__okoyeWindowYawDeg,1_2,okoyeWindowYawDeg,-54.4,deg,his look out of the window on his quiet line (yaw; he faces the window at 0)
+1_2__okoyeGlanceShare,1_2,okoyeGlanceShare,0.62,ratio,without the bench's turn cue: the share of his quiet line he looks at the street
+1_2__scareProgress,1_2,scareProgress,0.3,ratio,the hold is capped here (of a lock) until the talk is over and the bench suit has burst
+1_2__scareAfterTalk,1_2,scareAfterTalk,1,s,the end of the talk to the earliest burst
+1_2__hush,1_2,hush,2.1,s,the near-silence before the burst (the clock carries it; its last part the suit crackles)
+1_2__burstSeconds,1_2,burstSeconds,1.25,s,how long the bench suit's screen stays lit
+1_2__lockToBuzz,1_2,lockToBuzz,1.2,s,the lock to the phone's buzz
+1_2__buzzToText,1_2,buzzToText,0.7,s,the buzz to Peter's text on screen (the phone comes up)
+1_2__textMinRead,1_2,textMinRead,4.5,s,Peter's text stays up at least this long whatever is pressed
+1_2__textMaxRead,1_2,textMaxRead,10,s,"then until the player puts the phone away, or by itself after this long"
+1_2__textToDusk,1_2,textToDusk,1.4,s,"the phone going down to the cut to dusk (the hand lowering, then a held beat)"
+1_2__mixHum,1_2,mixHum,0.07,ratio,"linear volume: the batten's hum (levels: tests/tuning.test.ts, CLAUDE.md loudness table)"
+1_2__mixRadio,1_2,mixRadio,0.5,ratio,linear volume: the radio's broadcast
+1_2__mixRadioHiss,1_2,mixRadioHiss,0.03,ratio,linear volume: the radio's hiss
+1_2__mixStreet,1_2,mixStreet,0.09,ratio,linear volume: the street through the glass
+1_2__mixClock,1_2,mixClock,0.22,ratio,linear volume: the wall clock's tick and tock
+1_2__mixBell,1_2,mixBell,0.45,ratio,linear volume: the shop bell as the door shuts
+1_2__mixDoor,1_2,mixDoor,0.5,ratio,linear volume: the street door shutting
+1_2__mixSlide,1_2,mixSlide,0.4,ratio,linear volume: the suit screen sliding over the counter
+1_2__mixRadioOff,1_2,mixRadioOff,0.35,ratio,linear volume: the radio clicked off
+1_2__mixWarn,1_2,mixWarn,0.5,ratio,linear volume: the dead suit's crackle before the burst
+1_2__mixBurst,1_2,mixBurst,0.58,ratio,"linear volume: the burst's hiss (M ~-18 LUFS, 12 LU under the sting)"
+1_2__mixBurstBody,1_2,mixBurstBody,0.25,ratio,linear volume: the eaters' suit static under the burst
+1_2__mixBuzz,1_2,mixBuzz,0.4,ratio,linear volume: the phone's buzz
 1_4__countSeconds1,1_4,countSeconds1,5,s,"round 1: seconds Leah counts with her back to June's spot (June patters off, hides the star, patters back)"
 1_4__countSeconds2,1_4,countSeconds2,7.4,s,round 2: the count that carries the tall-man line (the star waits for its hush as well)
 1_4__countRange,1_4,countRange,700,cm,the count runs only within this of June's spot

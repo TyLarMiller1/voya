@@ -7,7 +7,8 @@ import { makePlaceholderBuffer } from '../src/audio/placeholderAudio';
 import type { TuningData, TuningPuzzleDef } from '../src/data/schema';
 import { TUNING_MIX } from '../src/minigames/tuning/TuningMinigame';
 import { tuningTables } from '../tools/export-unreal/convert.mjs';
-import { OKOYE_MIX } from '../src/scenes/okoyeShop';
+import { OKOYE_MIX, OKOYE_TUNE, okoyeMixKey } from '../src/scenes/okoyeShop';
+import { sceneTuningValue } from '../src/core/BaseScene';
 
 const fresh = (): GameData => structuredClone(readGameData());
 
@@ -188,12 +189,40 @@ describe('tuning: hold and lock timing', () => {
     expect(s.listening).toBe(false);
   });
 
-  it('1.2 drifts gently: a target that only just leaves the tolerance, slowly (a handful of corrections under the talk, FEEL r5 #6)', () => {
+  it('1.2 drifts in a rhythm, never a fight: a correction every few seconds under the talk, slow next to the dial (FEEL r5 #6, r6 #6)', () => {
     const d = readGameData().tuning!.puzzles['1_2_adeyemi'];
     expect(d.drift!.amount).toBeLessThan(d.tolerance * 2);
     let maxRate = 0;
     for (let t = 0; t < 30; t += 0.01) maxRate = Math.max(maxRate, Math.abs(driftWave(t + 0.01, d.drift!.amount, d.drift!.period) - driftWave(t, d.drift!.amount, d.drift!.period)) / 0.01);
-    expect(maxRate).toBeLessThan(0.4);
+    // the keys turn the dial ~1.3 frequency units a second: the wander is a third of that at its fastest
+    expect(maxRate).toBeLessThan(0.5);
+    expect(maxRate).toBeLessThan((d.dial.keys * (d.dial.max - d.dial.min)) / 2.5);
+    // a dial left on the authored target is out of tolerance again within ~5 s, over and over: the
+    // gaps between the excursions (a correction asked for) are 2-5 s over the first 20 s of the wander
+    let outAt = -1;
+    let last = 0;
+    const gaps: number[] = [];
+    for (let t = 0; t < 20; t += 0.01) {
+      const out = Math.abs(driftWave(t, d.drift!.amount, d.drift!.period)) > d.tolerance;
+      if (out && outAt < 0) {
+        outAt = t;
+        gaps.push(t - last);
+      } else if (!out && outAt >= 0) {
+        outAt = -1;
+        last = t;
+      }
+    }
+    expect(gaps.length).toBeGreaterThanOrEqual(4);
+    for (const g of gaps) expect(g).toBeLessThan(5);
+  });
+
+  it('1.2 scene tuning: every design number and mix level is in scenes.json (the measured mix is the data)', () => {
+    const def = readGameData().scenes.scenes['1_2'];
+    for (const k of Object.keys(OKOYE_TUNE) as (keyof typeof OKOYE_TUNE)[]) expect(sceneTuningValue(def, k), k).toBe(OKOYE_TUNE[k]);
+    for (const k of Object.keys(OKOYE_MIX) as (keyof typeof OKOYE_MIX)[]) expect(sceneTuningValue(def, okoyeMixKey(k)), k).toBe(OKOYE_MIX[k]);
+    // Peter's text: long enough to read (FEEL r6 #2), put away by the player after that
+    expect(OKOYE_TUNE.textMinRead).toBeGreaterThanOrEqual(4.5);
+    expect(OKOYE_TUNE.textMaxRead).toBeGreaterThan(OKOYE_TUNE.textMinRead);
   });
 
   it('drift: while drifting the target wanders off a held match, eases in and settles back to the authored target', () => {
@@ -342,12 +371,41 @@ describe('tuning: data', () => {
     expect(e).toMatch(/cue 5: "on" must be one of/);
     expect(e).toMatch(/cue 5: "dial" must be start, hold or free/);
     expect(e).not.toMatch(/cue [01]:/);
-    // 1.2's: the dial goes live after Leah's first work line, the cut to Okoye holds it, the burst cuts to the suit
+    // 1.2's: the dial goes live after Leah's second work line (FEEL r6 #6), the cut to Okoye (at three-quarters, on the
+    // radio's click) holds it, the burst cuts to the suit
     const bench = readGameData().tuning!.puzzles['1_2_adeyemi'].bench!;
-    expect(bench.cues.find((c) => c.dial === 'start')).toMatchObject({ on: 'lineEnd', line: '1_2_040_leah' });
+    expect(bench.cues.find((c) => c.dial === 'start')).toMatchObject({ on: 'lineEnd', line: '1_2_050_leah' });
     const cut = bench.cues.find((c) => c.emit === '1_2.radio_off')!;
-    expect(cut).toMatchObject({ shot: 'okoye', dial: 'hold' });
+    expect(cut).toMatchObject({ shot: 'okoyeWindow', dial: 'hold' });
     expect(cut.move ?? 0).toBe(0); // a hard cut on the click
+    // ART r6 #2: Okoye is shot at three-quarters, never in profile: 20-35 degrees off his face, both while he looks out
+    // of the window (okoyeWindow*) and once he has turned to Leah at the bench (okoye*, after the turn cue)
+    const sc = readGameData().scenes.scenes['1_2'];
+    const ok = sc.marks!.okoye.pos;
+    const seat = sc.marks!.bench_seat.pos;
+    const off = (shot: string, yaw: number) => {
+      const p = bench.shots[shot].pos;
+      const toCam = Math.atan2(p[0] - ok[0], p[2] - ok[2]);
+      let a = Math.abs(toCam - yaw) % (2 * Math.PI);
+      if (a > Math.PI) a = 2 * Math.PI - a;
+      return (a * 180) / Math.PI;
+    };
+    const windowYaw = (sceneTuningValue(sc, 'okoyeWindowYawDeg')! * Math.PI) / 180;
+    const seatYaw = Math.atan2(seat[0] - ok[0], seat[2] - ok[2]);
+    for (const s of ['okoyeWindow', 'okoyeWindowPush']) {
+      expect(off(s, windowYaw)).toBeGreaterThanOrEqual(20);
+      expect(off(s, windowYaw)).toBeLessThanOrEqual(35);
+    }
+    for (const s of ['okoye', 'okoyePush']) {
+      expect(off(s, seatYaw)).toBeGreaterThanOrEqual(20);
+      expect(off(s, seatYaw)).toBeLessThanOrEqual(35);
+    }
+    // the cut to her side goes with his turn (cut on action): the turn starts just before the cut
+    const turn = bench.cues.find((c) => c.emit === '1_2.okoye_turn')!;
+    const back = bench.cues.find((c) => c.shot === 'okoye' && c.on === 'line')!;
+    expect(turn.line).toBe(back.line);
+    expect(back.delay! - turn.delay!).toBeGreaterThan(0);
+    expect(back.delay! - turn.delay!).toBeLessThan(0.4);
     expect(bench.cues.find((c) => c.on === 'burst')?.shot).toBe('suit');
   });
 

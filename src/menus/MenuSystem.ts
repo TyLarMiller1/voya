@@ -9,7 +9,7 @@ import { controlKeys, fill, keyLabel, padLabel } from '../ui/keyLabel';
 
 export { fill, keyLabel } from '../ui/keyLabel';
 
-const BOOT = performance.now();
+
 
 /**
  * Photosensitive seizure warning before the first title card of a session
@@ -21,7 +21,7 @@ const BOOT = performance.now();
  * fade out on black (textOut, then a beat of black), then the black dissolves into the title
  * (reveal). No frame shows both texts, and nothing reaches the title card
  * until the notice has gone. Shown once per browser tab session
- * (sessionStorage), wall time (the title card is not gameplay; ?autostart
+ * (sessionStorage), on the menus' clock (frame(): real time while frames are drawn, so a hidden tab freezes it; ?autostart
  * never shows the title).
  */
 export const NOTICE_TIMING = { read: 4, textOut: 0.45, black: 0.12, reveal: 0.6 } as const;
@@ -84,6 +84,15 @@ const BAR_SEGMENTS = 10;
 
 type CardKind = 'start' | 'pause' | 'settings' | 'controls' | 'end';
 
+/** One pending step of a card on the menus' clock (MenuSystem.later). */
+interface MenuTimer {
+  at: number;
+  gen: number;
+  f: () => void;
+}
+/** The most one frame may add to the menus' clock (s): a stalled or long frame never skips a beat of the notice. */
+const MENU_STEP_MAX = 0.1;
+
 /** Title card actions: PRESS START, or CONTINUE / NEW GAME when a save exists. */
 export interface StartOptions {
   hasSave: boolean;
@@ -100,7 +109,7 @@ export interface EndOptions {
 }
 
 /**
- * End screen steps (seconds from the card opening; wall time, the game is in state menu):
+ * End screen steps (seconds from the card opening; the menus' clock, frame(): a hidden tab freezes it):
  * the headline "Thanks for playing the demo" lands on black with the end music's hit (the
  * music starts as the card opens, END_MUSIC.attack 0.12 s; the line cuts in over 0.2 s),
  * then the logo under it, then the tease line and the buttons, which only act from `armed`
@@ -155,9 +164,20 @@ interface CardOptions {
 export class MenuSystem implements System {
   private ctx!: GameContext;
   private el!: HTMLElement;
-  private clockTimer = 0;
-  /** Pending steps of the photosensitivity notice (cleared when the card goes). */
-  private noticeTimers: number[] = [];
+  /**
+   * The menus' clock (s): frame()'s wall-time steps, each capped at MENU_STEP_MAX, so it runs only
+   * while the game draws frames: a hidden tab (no rAF) or a stall adds nothing (ENG r6 #5: the notice
+   * and the counter ran on setTimeout / setInterval and timed out unseen behind a hidden tab).
+   */
+  private clock = 0;
+  private clockLast = 0;
+  /** The tape's counter (ms on the menus' clock since boot): the title's SP counter shows it. */
+  private tapeMs = 0;
+  /** The title's running counter element and when it next steps (menus' clock). */
+  private tc: HTMLElement | null = null;
+  private tcNext = 0;
+  /** Pending steps of the open card (the notice's beats, the end card's reveal), on the menus' clock; a card change drops them. */
+  private timers: MenuTimer[] = [];
   /** Input listeners of the notice (swallow everything until it has gone). */
   private noticeListeners: [string, (e: Event) => void][] = [];
   /** While the notice is up: the card's gamepad poll hands presses here instead (true = a press this poll). */
@@ -197,7 +217,7 @@ export class MenuSystem implements System {
   }
 
   /** Common OSD corners: label top-left, VCR counter top-right (the tape's time since boot, or `ms`). */
-  private osd(left: string, live = false, ms = performance.now() - BOOT): string {
+  private osd(left: string, live = false, ms = this.tapeMs): string {
     return `<div class="osd osd-tl">${left}</div>
        <div class="osd osd-tr">SP <span${live ? ' class="tc"' : ''}>${timecode(ms)}</span></div>`;
   }
@@ -311,7 +331,7 @@ export class MenuSystem implements System {
     const screen = this.el.querySelector<HTMLElement>('.screen.end');
     if (!screen) return;
     const gen = this.gen;
-    const later = (s: number, f: () => void) => this.noticeTimers.push(window.setTimeout(() => gen === this.gen && f(), s * 1000));
+    const later = (s: number, f: () => void) => this.later(s, gen, f);
     later(END_TIMING.thanks, () => screen.classList.add('s1'));
     later(END_TIMING.logo, () => screen.classList.add('s2'));
     later(END_TIMING.buttons, () => screen.classList.add('s3'));
@@ -357,7 +377,7 @@ export class MenuSystem implements System {
     screen.classList.add('held', 'noticed');
     const gen = this.gen;
     const T = NOTICE_TIMING;
-    const later = (s: number, f: () => void) => this.noticeTimers.push(window.setTimeout(() => gen === this.gen && f(), s * 1000));
+    const later = (s: number, f: () => void) => this.later(s, gen, f);
     const prompt = n.querySelector('.nt-pt') as HTMLElement;
     const setPrompt = () => (prompt.textContent = this.ctx.input.lastDevice === 'gamepad' ? ui.noticePadPrompt : ui.noticePrompt);
     setPrompt();
@@ -440,7 +460,9 @@ export class MenuSystem implements System {
     const ui = this.ui.pause;
     const scene = ctx.scenes.current;
     const where = scene ? (scene.def.title ?? scene.id) : '';
-    const objId = ctx.objectives.current;
+    // the objective as the player has it now: none while a cutscene holds the screen or its shot (FEEL r6:
+    // a paused cutscene showed the gameplay objective it had already moved past; a hand-over sets the next one)
+    const objId = ctx.cutscenes?.holdsPlayer ? null : ctx.objectives.current;
     const obj = objId ? ctx.data.objectives.objectives[objId]?.text : null;
     this.open(
       'pause',
@@ -647,8 +669,40 @@ export class MenuSystem implements System {
     const st = this.ctx.state;
     if (this.playLast > 0 && (st === 'playing' || st === 'cutscene')) this.playMs += Math.min(100, Math.max(0, now - this.playLast));
     this.playLast = now;
+    // the menus' clock: a frame's share, capped (a hidden tab draws no frames, so its time never counts)
+    const step = this.clockLast > 0 ? Math.min(MENU_STEP_MAX, Math.max(0, (now - this.clockLast) / 1000)) : 0;
+    this.clockLast = now;
+    this.clock += step;
+    this.tapeMs += step * 1000;
+    this.runTimers();
+    if (this.tc && this.clock >= this.tcNext) {
+      this.tcNext = this.clock + 0.5;
+      this.tc.textContent = timecode(this.tapeMs);
+    }
     this.padPoll?.();
     if (this.ghost) this.ghostFrame();
+  }
+
+  /** Run `f` `s` seconds from now on the menus' clock, unless the card (generation `gen`) has gone by then. */
+  private later(s: number, gen: number, f: () => void): void {
+    this.timers.push({ at: this.clock + s, gen, f });
+  }
+
+  /** The menus' clock in seconds (tests and tools: it stands still while no frames are drawn). */
+  get time(): number {
+    return this.clock;
+  }
+
+  private runTimers(): void {
+    const list = this.timers;
+    for (let i = 0; i < list.length; ) {
+      const t = list[i];
+      if (t.gen !== this.gen) list.splice(i, 1);
+      else if (this.clock >= t.at) {
+        list.splice(i, 1);
+        t.f();
+      } else i++;
+    }
   }
 
   /**
@@ -716,9 +770,8 @@ export class MenuSystem implements System {
     this.confirming = false;
     this.gen++;
     this.extraPad = null;
-    clearInterval(this.clockTimer);
-    for (const t of this.noticeTimers) clearTimeout(t);
-    this.noticeTimers.length = 0;
+    this.tc = null;
+    this.timers.length = 0;
     this.endNoticeInput();
     this.padPoll = null;
     if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler);
@@ -1022,15 +1075,15 @@ export class MenuSystem implements System {
     // Every action fires at most once per card; a card that replaces this one bumps gen.
     // (A link button opens its page and the card stays: it may be pressed again.)
     let done = false;
-    const armedAt = performance.now() + (opts.armAfter ?? 0) * 1000;
+    const armedAt = this.clock + (opts.armAfter ?? 0);
     const act = (action: string) => {
-      if (done || gen !== this.gen || performance.now() < armedAt) return;
+      if (done || gen !== this.gen || this.clock < armedAt) return;
       if (action !== 'reset' && !action.startsWith('link:')) done = true;
       this.ctx.audio.ui(action === 'back' || action === 'resume' ? 'back' : 'select');
       onAction(action);
     };
     const back = () => {
-      if (done || gen !== this.gen || !opts.onBack || performance.now() < armedAt) return;
+      if (done || gen !== this.gen || !opts.onBack || this.clock < armedAt) return;
       done = true;
       this.ctx.audio.ui('back');
       opts.onBack();
@@ -1058,9 +1111,9 @@ export class MenuSystem implements System {
     // a card that arms later (the end screen) focuses its default once it is armed
     if (!opts.armAfter) (first as HTMLElement | null)?.focus({ preventScroll: true });
 
-    // running VCR counter on the title card
-    const tc = this.el.querySelector('.tc');
-    if (tc) this.clockTimer = window.setInterval(() => (tc.textContent = timecode(performance.now() - BOOT)), 500);
+    // running VCR counter on the title card: frame() steps it on the menus' clock
+    this.tc = this.el.querySelector<HTMLElement>('.tc');
+    this.tcNext = this.clock + 0.5;
 
     const focusedRow = (): number => {
       const f = document.activeElement as HTMLElement | null;

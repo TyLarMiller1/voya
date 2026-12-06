@@ -96,6 +96,70 @@
     "LightRadius": 0
   },
   {
+    "Name": "1_2_adeyemi_okoyeWindow",
+    "Puzzle": "1_2_adeyemi",
+    "Shot": "okoyeWindow",
+    "Camera": {
+      "Location": {
+        "X": 20,
+        "Y": -200,
+        "Z": 150
+      },
+      "Rotation": {
+        "Pitch": -2.8709,
+        "Yaw": 82.0731,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 42,
+        "Y": -42,
+        "Z": 142
+      },
+      "FovH": 39.3201,
+      "FovV": 30
+    },
+    "LightLocation": {
+      "X": 102,
+      "Y": 38,
+      "Z": 195
+    },
+    "LightColor": "#ffb070",
+    "LightIntensity": 3,
+    "LightRadius": 240
+  },
+  {
+    "Name": "1_2_adeyemi_okoyeWindowPush",
+    "Puzzle": "1_2_adeyemi",
+    "Shot": "okoyeWindowPush",
+    "Camera": {
+      "Location": {
+        "X": 23,
+        "Y": -176,
+        "Z": 150
+      },
+      "Rotation": {
+        "Pitch": -2.9608,
+        "Yaw": 81.9298,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 42,
+        "Y": -42,
+        "Z": 143
+      },
+      "FovH": 36.7775,
+      "FovV": 28
+    },
+    "LightLocation": {
+      "X": 102,
+      "Y": 38,
+      "Z": 195
+    },
+    "LightColor": "#ffb070",
+    "LightIntensity": 3,
+    "LightRadius": 240
+  },
+  {
     "Name": "1_2_adeyemi_okoye",
     "Puzzle": "1_2_adeyemi",
     "Shot": "okoye",

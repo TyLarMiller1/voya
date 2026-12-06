@@ -1032,6 +1032,214 @@
     "Note": "it stands at an end of its path this long (plus up to 4 s), then walks back unseen"
   },
   {
+    "Name": "1_2__slideSeconds",
+    "Scene": "1_2",
+    "Key": "slideSeconds",
+    "Value": 0.85,
+    "Unit": "s",
+    "Note": "the suit screen sliding across the counter to Leah"
+  },
+  {
+    "Name": "1_2__okoyeTurnDeg",
+    "Scene": "1_2",
+    "Key": "okoyeTurnDeg",
+    "Value": 34.4,
+    "Unit": "deg",
+    "Note": "Okoye turns toward Leah by at most this either way while she is in the shop's front"
+  },
+  {
+    "Name": "1_2__okoyeWindowYawDeg",
+    "Scene": "1_2",
+    "Key": "okoyeWindowYawDeg",
+    "Value": -54.4,
+    "Unit": "deg",
+    "Note": "his look out of the window on his quiet line (yaw; he faces the window at 0)"
+  },
+  {
+    "Name": "1_2__okoyeGlanceShare",
+    "Scene": "1_2",
+    "Key": "okoyeGlanceShare",
+    "Value": 0.62,
+    "Unit": "ratio",
+    "Note": "without the bench's turn cue: the share of his quiet line he looks at the street"
+  },
+  {
+    "Name": "1_2__scareProgress",
+    "Scene": "1_2",
+    "Key": "scareProgress",
+    "Value": 0.3,
+    "Unit": "ratio",
+    "Note": "the hold is capped here (of a lock) until the talk is over and the bench suit has burst"
+  },
+  {
+    "Name": "1_2__scareAfterTalk",
+    "Scene": "1_2",
+    "Key": "scareAfterTalk",
+    "Value": 1,
+    "Unit": "s",
+    "Note": "the end of the talk to the earliest burst"
+  },
+  {
+    "Name": "1_2__hush",
+    "Scene": "1_2",
+    "Key": "hush",
+    "Value": 2.1,
+    "Unit": "s",
+    "Note": "the near-silence before the burst (the clock carries it; its last part the suit crackles)"
+  },
+  {
+    "Name": "1_2__burstSeconds",
+    "Scene": "1_2",
+    "Key": "burstSeconds",
+    "Value": 1.25,
+    "Unit": "s",
+    "Note": "how long the bench suit's screen stays lit"
+  },
+  {
+    "Name": "1_2__lockToBuzz",
+    "Scene": "1_2",
+    "Key": "lockToBuzz",
+    "Value": 1.2,
+    "Unit": "s",
+    "Note": "the lock to the phone's buzz"
+  },
+  {
+    "Name": "1_2__buzzToText",
+    "Scene": "1_2",
+    "Key": "buzzToText",
+    "Value": 0.7,
+    "Unit": "s",
+    "Note": "the buzz to Peter's text on screen (the phone comes up)"
+  },
+  {
+    "Name": "1_2__textMinRead",
+    "Scene": "1_2",
+    "Key": "textMinRead",
+    "Value": 4.5,
+    "Unit": "s",
+    "Note": "Peter's text stays up at least this long whatever is pressed"
+  },
+  {
+    "Name": "1_2__textMaxRead",
+    "Scene": "1_2",
+    "Key": "textMaxRead",
+    "Value": 10,
+    "Unit": "s",
+    "Note": "then until the player puts the phone away, or by itself after this long"
+  },
+  {
+    "Name": "1_2__textToDusk",
+    "Scene": "1_2",
+    "Key": "textToDusk",
+    "Value": 1.4,
+    "Unit": "s",
+    "Note": "the phone going down to the cut to dusk (the hand lowering, then a held beat)"
+  },
+  {
+    "Name": "1_2__mixHum",
+    "Scene": "1_2",
+    "Key": "mixHum",
+    "Value": 0.07,
+    "Unit": "ratio",
+    "Note": "linear volume: the batten's hum (levels: tests/tuning.test.ts, CLAUDE.md loudness table)"
+  },
+  {
+    "Name": "1_2__mixRadio",
+    "Scene": "1_2",
+    "Key": "mixRadio",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "linear volume: the radio's broadcast"
+  },
+  {
+    "Name": "1_2__mixRadioHiss",
+    "Scene": "1_2",
+    "Key": "mixRadioHiss",
+    "Value": 0.03,
+    "Unit": "ratio",
+    "Note": "linear volume: the radio's hiss"
+  },
+  {
+    "Name": "1_2__mixStreet",
+    "Scene": "1_2",
+    "Key": "mixStreet",
+    "Value": 0.09,
+    "Unit": "ratio",
+    "Note": "linear volume: the street through the glass"
+  },
+  {
+    "Name": "1_2__mixClock",
+    "Scene": "1_2",
+    "Key": "mixClock",
+    "Value": 0.22,
+    "Unit": "ratio",
+    "Note": "linear volume: the wall clock's tick and tock"
+  },
+  {
+    "Name": "1_2__mixBell",
+    "Scene": "1_2",
+    "Key": "mixBell",
+    "Value": 0.45,
+    "Unit": "ratio",
+    "Note": "linear volume: the shop bell as the door shuts"
+  },
+  {
+    "Name": "1_2__mixDoor",
+    "Scene": "1_2",
+    "Key": "mixDoor",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "linear volume: the street door shutting"
+  },
+  {
+    "Name": "1_2__mixSlide",
+    "Scene": "1_2",
+    "Key": "mixSlide",
+    "Value": 0.4,
+    "Unit": "ratio",
+    "Note": "linear volume: the suit screen sliding over the counter"
+  },
+  {
+    "Name": "1_2__mixRadioOff",
+    "Scene": "1_2",
+    "Key": "mixRadioOff",
+    "Value": 0.35,
+    "Unit": "ratio",
+    "Note": "linear volume: the radio clicked off"
+  },
+  {
+    "Name": "1_2__mixWarn",
+    "Scene": "1_2",
+    "Key": "mixWarn",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "linear volume: the dead suit's crackle before the burst"
+  },
+  {
+    "Name": "1_2__mixBurst",
+    "Scene": "1_2",
+    "Key": "mixBurst",
+    "Value": 0.58,
+    "Unit": "ratio",
+    "Note": "linear volume: the burst's hiss (M ~-18 LUFS, 12 LU under the sting)"
+  },
+  {
+    "Name": "1_2__mixBurstBody",
+    "Scene": "1_2",
+    "Key": "mixBurstBody",
+    "Value": 0.25,
+    "Unit": "ratio",
+    "Note": "linear volume: the eaters' suit static under the burst"
+  },
+  {
+    "Name": "1_2__mixBuzz",
+    "Scene": "1_2",
+    "Key": "mixBuzz",
+    "Value": 0.4,
+    "Unit": "ratio",
+    "Note": "linear volume: the phone's buzz"
+  },
+  {
     "Name": "1_4__countSeconds1",
     "Scene": "1_4",
     "Key": "countSeconds1",

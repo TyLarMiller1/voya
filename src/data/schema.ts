@@ -1000,6 +1000,8 @@ export interface UiText {
     endThanks: string;
     /** Status word of a text message on the phone panel (Hud.showMessage). */
     phoneMessage: string;
+    /** The prompt to put the phone away once a text has been read (1.2's tail: okoyeShop readText). */
+    phoneLower: string;
     /** Under the tuning minigame: how to turn the dial ({keys}: the bound left / right keys, or the pad's). */
     tuneHint: string;
     /** The tuning dial's controls on the keyboard and mouse: {left} {right} are the bound keys. */

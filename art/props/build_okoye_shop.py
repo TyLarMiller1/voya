@@ -30,10 +30,10 @@ UCX_ collision, AO baked into vertex colour:
                          multimeter, solder, a tray of parts (the soldering station:
                          SM_SolderStation in build_shop_clutter.py)
     SM_BenchLamp         an anglepoise clamped to the bench (`emit_bulb`, SOCKET_Light)
-    SM_Oscilloscope      a 70s scope (`emit_screen`, UVs 0..1 for the live trace,
-                         SOCKET_Light, SOCKET_Dial where SM_ScopeKnob goes)
-    SM_ScopeKnob         the scope's big tuning knob (moves: pivot on its axis at the
-                         panel, the knob turns about its local -Y / three.js +Z)
+    (SM_Oscilloscope and SM_ScopeKnob, the bench scope the minigame is framed on: their
+                         own 128 px atlas in build_scope.py; oscilloscope() and scope_knob()
+                         here are the round-1 versions, no longer exported, and R_SCOPE is
+                         left unused in this atlas)
     SM_SuitChestUnit     Mrs. Adeyemi's suit: the chest screen unit with its cracked glass
                          (`emit_screen`: dark glass in the atlas; the game swaps in the
                          static when it switches itself on), straps, a repair tag
@@ -1319,7 +1319,7 @@ def main():
                     ('radio', 1, -0.3, 0.34, 0.2, 0.16, -4, 'tag'), ('radio', 1, 0.25, 0.3, 0.18, 0.15, 6),
                     ('valves', 2, -0.25, 0.36, 0.12, 0.3, -3), ('coil', 2, 0.3, 0.26, 0.06, 0.26, 0),
                     ('tv2', 3, 0.0, 0.42, 0.34, 0.34, 4, 'tag'), ('box', 4, 0.0, 0.7, 0.26, 0.36, -3)]),
-                tv_stack, workbench, bench_lamp, oscilloscope, scope_knob, suit_unit, radio,
+                tv_stack, workbench, bench_lamp, suit_unit, radio,
                 framed_photo, calendar, wall_clock, stool]
     built = [b(mat) for b in builders]
     for ob, cols, emits, socks in built:
