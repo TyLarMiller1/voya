@@ -1,4 +1,4 @@
-import { PAD_ACTIONS, type BindableAction, type PadAction } from '../core/Settings';
+import { PAD_ACTIONS, type BindableAction, type PadAction, type PadGlyphs } from '../core/Settings';
 import type { ControlsHint, UiText } from '../data/schema';
 
 /**
@@ -53,9 +53,72 @@ export function fill(template: string, vars: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
 }
 
-/** On-screen name of a pad button (ui.json controls.buttons, by standard-mapping index). */
-export function padLabel(controls: { buttons: Record<string, string> }, button: number): string {
-  return controls.buttons[String(button)] ?? `BUTTON ${button}`;
+/**
+ * Pad glyph families (FEEL r9: an Xbox pad read "B ○ CROUCH", mixing two brands). One
+ * family is shown everywhere at a time: the prompts, the hints, the menus. ui.json
+ * controls.buttons is the generic table (standard-mapping letters, which is what an
+ * unknown XInput-style pad has printed on it); controls.glyphs.<family> overrides the
+ * buttons whose names differ (PlayStation shapes and L1/R2, Nintendo's swapped letters).
+ * Unreal: the same tables keyed by the Common Input platform (Enhanced Input key icons).
+ */
+export type PadFamily = 'xbox' | 'playstation' | 'nintendo' | 'generic';
+
+/** The family a Gamepad.id belongs to (vendor id or product name; pure, unit-tested). */
+export function padFamily(id: string): PadFamily {
+  if (/054c|dualshock|dualsense|playstation|sony|wireless controller|\bps[345]\b/i.test(id)) return 'playstation';
+  if (/057e|nintendo|switch|joy-?con|pro controller/i.test(id)) return 'nintendo';
+  if (/045e|xbox|x-box|xinput|microsoft/i.test(id)) return 'xbox';
+  return 'generic';
+}
+
+let glyphSetting: PadGlyphs = 'auto';
+let glyphGen = 0;
+
+/** The SETTINGS choice (auto, or a forced family). Bumps padGlyphGeneration() so cached prompts relabel. */
+export function setPadGlyphs(v: PadGlyphs): void {
+  if (v === glyphSetting) return;
+  glyphSetting = v;
+  glyphGen++;
+}
+
+/** Changes whenever the forced family changes: a prompt that caches its label compares it. */
+export function padGlyphGeneration(): number {
+  return glyphGen;
+}
+
+/**
+ * The family shown now: the forced one, else the most recently used connected pad's
+ * (Gamepad.timestamp), else generic. Reads navigator.getGamepads(): call it when a label
+ * is built (device change, a card opening), never per frame.
+ */
+export function activePadFamily(): PadFamily {
+  if (glyphSetting !== 'auto') return glyphSetting;
+  const pads = typeof navigator !== 'undefined' ? (navigator.getGamepads?.() ?? []) : [];
+  let best: Gamepad | null = null;
+  for (let i = 0; i < pads.length; i++) {
+    const p = pads[i];
+    if (p && p.connected && (!best || p.timestamp > best.timestamp)) best = p;
+  }
+  return best ? padFamily(best.id) : 'generic';
+}
+
+/** What padLabel reads: ui.json controls.buttons and controls.glyphs. */
+export type PadNames = { buttons: Record<string, string>; glyphs?: Partial<Record<PadFamily, Record<string, string>>> };
+
+/** On-screen name of a pad button (standard-mapping index) in the family shown now (or `family`). */
+export function padLabel(controls: PadNames, button: number, family: PadFamily = activePadFamily()): string {
+  const k = String(button);
+  return controls.glyphs?.[family]?.[k] ?? controls.buttons[k] ?? `BUTTON ${button}`;
+}
+
+/**
+ * Fill a hint's pad placeholders ({a} {b} {x} {y} = face buttons 0-3, {start} = 9) with the
+ * family shown now, so "{a} select · {b} back" reads "✕ select · ○ back" on a DualShock.
+ */
+export function padFill(text: string, controls: PadNames, vars: Record<string, string> = {}): string {
+  if (text.indexOf('{') < 0) return text;
+  const f = activePadFamily();
+  return fill(text, { a: padLabel(controls, 0, f), b: padLabel(controls, 1, f), x: padLabel(controls, 2, f), y: padLabel(controls, 3, f), start: padLabel(controls, 9, f), ...vars });
 }
 
 /** What controlKeys() reads: the player's bindings and pad layout (Settings). */
@@ -77,7 +140,7 @@ export function controlKeys(entry: ControlsHint, controls: UiText['controls'], s
   if (pad) {
     const sticks = (controls.sticks as Record<string, { move: string; look: string }>)[s.get('padLayout')] ?? controls.sticks.standard;
     const button = first && (PAD_ACTIONS as readonly string[]).includes(first) ? padLabel(controls, s.padButtons()[first as PadAction]) : '';
-    return [fill(entry.pad, { ...sticks, button })];
+    return [padFill(entry.pad, controls, { ...sticks, button })];
   }
   if (entry.actions) return entry.actions.map((a) => keyLabel(s.binding(a)));
   return [entry.key ?? ''];

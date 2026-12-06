@@ -31,6 +31,12 @@ export interface SettingsData {
   padLayout: PadLayout;
   /** Invert the look stick's vertical axis, separately from the mouse's invertY. Input reads it. */
   padInvertY: boolean;
+  /**
+   * Which button names the prompts use: 'auto' (from the connected pad's id: Xbox letters,
+   * PlayStation shapes, Nintendo letters; an unknown pad gets the standard-mapping letters),
+   * or one family forced. keyLabel.ts padLabel/padFill read it (MenuSystem sets it via setPadGlyphs).
+   */
+  padGlyphs: PadGlyphs;
   /** Opacity of the plate behind subtitles and captions, 0 (none) .. 1 (solid). Hud applies it. */
   subtitleBackground: number;
   /** Fold the mix to mono (one ear, or one speaker). AudioSystem applies it (setMono). */
@@ -38,6 +44,9 @@ export interface SettingsData {
 }
 
 export type PadLayout = 'standard' | 'southpaw';
+
+/** Pad button-name family (SettingsData.padGlyphs). */
+export type PadGlyphs = 'auto' | 'xbox' | 'playstation' | 'nintendo';
 
 /** Which stick moves and which looks, per pad preset (Input applies it; the CONTROLS card shows it). */
 export function padSticks(layout: PadLayout): { move: 'left' | 'right'; look: 'left' | 'right' } {
@@ -223,6 +232,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   reduceFlashing: false,
   padLayout: 'standard',
   padInvertY: false,
+  padGlyphs: 'auto',
   subtitleBackground: 0.75,
   monoAudio: false,
 };
@@ -245,11 +255,12 @@ export const SETTING_RANGES: Readonly<Record<NumSettingKey, { min: number; max: 
 };
 
 /** Allowed values of every string setting. */
-export const SETTING_ENUMS: { readonly [K in 'subtitleSize' | 'runMode' | 'crouchMode' | 'padLayout']: readonly SettingsData[K][] } = {
+export const SETTING_ENUMS: { readonly [K in 'subtitleSize' | 'runMode' | 'crouchMode' | 'padLayout' | 'padGlyphs']: readonly SettingsData[K][] } = {
   subtitleSize: ['s', 'm', 'l'],
   runMode: ['hold', 'toggle'],
   crouchMode: ['toggle', 'hold'],
   padLayout: ['standard', 'southpaw'],
+  padGlyphs: ['auto', 'xbox', 'playstation', 'nintendo'],
 };
 
 const KEY = 'distortedLight.settings.v1';

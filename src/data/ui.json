@@ -22,19 +22,19 @@
     "settings": "SETTINGS",
     "quit": "QUIT TO TITLE",
     "hint": "Enter select · Esc resume",
-    "padHint": "A select · B / START resume",
+    "padHint": "{a} select · {b} / {start} resume",
     "confirmTitle": "QUIT TO TITLE?",
     "confirmBody": "Progress since the last save is lost.",
     "confirmReturn": "RETURN",
     "confirmQuit": "QUIT",
     "confirmHint": "Enter select · Esc back",
-    "confirmPadHint": "A select · B back"
+    "confirmPadHint": "{a} select · {b} back"
   },
   "settings": {
     "osd": "MENU",
     "title": "SETTINGS",
     "hint": "◀ ▶ change · Enter select · Esc back",
-    "padHint": "◀ ▶ change · A select · B back",
+    "padHint": "◀ ▶ change · {a} select · {b} back",
     "back": "BACK",
     "defaults": "DEFAULTS",
     "controls": "CONTROLS",
@@ -47,6 +47,7 @@
       "invertY": "MOUSE INVERT Y",
       "padInvertY": "PAD INVERT Y",
       "padLayout": "PAD LAYOUT",
+      "padGlyphs": "PAD BUTTONS",
       "runMode": "RUN",
       "crouchMode": "CROUCH",
       "cameraMotion": "CAMERA MOTION",
@@ -66,6 +67,12 @@
       "padLayout": {
         "standard": "STANDARD",
         "southpaw": "SOUTHPAW"
+      },
+      "padGlyphs": {
+        "auto": "AUTO",
+        "xbox": "XBOX",
+        "playstation": "PLAYSTATION",
+        "nintendo": "NINTENDO"
       },
       "runMode": {
         "hold": "HOLD",
@@ -90,7 +97,7 @@
   "controls": {
     "osd": "MENU",
     "title": "CONTROLS",
-    "hint": "Enter rebind key · A rebind button · Esc/B back",
+    "hint": "Enter rebind key · {a} rebind button · Esc/{b} back",
     "back": "BACK",
     "defaults": "DEFAULTS",
     "keyHeader": "KEY",
@@ -105,7 +112,7 @@
     "and": " and ",
     "tabToo": "+TAB",
     "pressButton": "PRESS A BUTTON",
-    "padWaiting": "Press a pad button for {action} · START cancels",
+    "padWaiting": "Press a pad button for {action} · {start} cancels",
     "padReserved": "{button} is reserved · press another button",
     "padSwapped": "{button} WAS {other} — SWAPPED, NOW {old}",
     "padStick": "{action} is on the stick · Enter rebinds its key",
@@ -125,17 +132,18 @@
       "left": "{move} ◀",
       "right": "{move} ▶"
     },
-    "padNote": "A on a row remaps its button",
+    "padNote": "{a} on a row remaps its button",
     "buttons": {
-      "0": "A ✕",
-      "1": "B ○",
-      "2": "X □",
-      "3": "Y △",
+      "0": "A",
+      "1": "B",
+      "2": "X",
+      "3": "Y",
       "4": "LB",
       "5": "RB",
       "6": "LT",
       "7": "RT",
       "8": "SELECT",
+      "9": "START",
       "10": "L3",
       "11": "R3",
       "12": "D-PAD ▲",
@@ -143,6 +151,38 @@
       "14": "D-PAD ◀",
       "15": "D-PAD ▶",
       "16": "HOME"
+    },
+    "glyphs": {
+      "xbox": {
+        "8": "VIEW",
+        "9": "MENU",
+        "16": "GUIDE"
+      },
+      "playstation": {
+        "0": "✕",
+        "1": "○",
+        "2": "□",
+        "3": "△",
+        "4": "L1",
+        "5": "R1",
+        "6": "L2",
+        "7": "R2",
+        "8": "SHARE",
+        "9": "OPTIONS",
+        "16": "PS"
+      },
+      "nintendo": {
+        "0": "B",
+        "1": "A",
+        "2": "Y",
+        "3": "X",
+        "4": "L",
+        "5": "R",
+        "6": "ZL",
+        "7": "ZR",
+        "8": "-",
+        "9": "+"
+      }
     }
   },
   "hud": {
@@ -221,7 +261,7 @@
     {
       "key": "ESC",
       "label": "pause",
-      "pad": "START"
+      "pad": "{start}"
     }
   ],
   "actions": {

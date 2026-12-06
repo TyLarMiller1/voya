@@ -145,6 +145,18 @@ html:not(.pixel-font) #hud {
  * Hud caps how many there are; sound captions stack above the dialogue line.
  * --subbg (Hud, subtitleBackground setting) is the plate opacity.
  */
+/*
+ * Plates (FEEL r9 #4, #10): every line of HUD type that can land on a light prop sits on a dark
+ * plate. --hintbg (the prompt, the dial hint, the one-time hints) never goes under 0.72; sound
+ * captions keep their dimmer type but their plate has a floor of 0.88 once any plate is on
+ * (--subbg > 0), so a caption over a white wall still clears 4.2:1 (ambience) / 5.4:1 (info)
+ * (tests/hudContrast.test.ts). SUBTITLE BACKGROUND 0 still means no caption plates.
+ */
+#hud {
+  --subbg: 0.75;
+  --hintbg: max(var(--subbg), 0.72);
+  --capbg: max(calc(var(--subbg) * 0.85), min(calc(var(--subbg) * 4), 0.88));
+}
 #hud #subtitles {
   --subbg: 0.75;
   inset: auto 0 0 0;
@@ -197,13 +209,14 @@ html:not(.pixel-font) #hud {
 }
 /* non-voice sounds: cooler, bracketed by the data, no speaker */
 #subtitles .caption {
+  --capbg: max(calc(var(--subbg) * 0.85), min(calc(var(--subbg) * 4), 0.88));
   color: var(--bruise);
-  background: rgba(3, 6, 10, calc(var(--subbg) * 0.85));
+  background: rgba(3, 6, 10, var(--capbg));
 }
 /* sound-effect captions: above the dialogue line, a little quieter */
 #subtitles .sfx {
   order: -1;
-  color: #7d8e9c;
+  color: #8a9aa8;
 }
 /* something is near: the one caption that reads a touch brighter */
 #subtitles .sfx.threat {
@@ -214,8 +227,9 @@ html:not(.pixel-font) #hud {
   order: -2;
   font-size: calc(var(--ambu, var(--u)) * 10);
   line-height: calc(var(--ambu, var(--u)) * 11);
-  color: #5e6b76;
-  background: rgba(3, 6, 10, calc(var(--subbg) * 0.58));
+  /* dimmer and smaller than an info caption, but on the same plate floor: legible on a light prop */
+  color: #7a8792;
+  background: rgba(3, 6, 10, var(--capbg));
   padding: var(--u) calc(var(--u) * 4) 0;
 }
 /* with no plate the 1-pixel outline carries the text alone: make it a full ring */
@@ -260,18 +274,30 @@ html:not(.pixel-font) #hud {
   align-items: center;
   gap: calc(var(--u) * 4);
   color: var(--bone);
+  /* the HUD plate (the subtitle plate's ink): the words read on any prop */
+  background: rgba(4, 4, 6, var(--hintbg));
+  padding: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 1) calc(var(--u) * 2);
+  box-shadow: 0 0 0 calc(var(--u) * 1) rgba(0, 0, 0, 0.5);
 }
 #prompt .p[hidden] {
   display: none;
 }
-/* a control hint over a framed close-up (Hud.setPrompt dock 'corner': the tuning dial): top-right, title-safe */
+/*
+ * A control hint over a framed close-up (Hud.setPrompt dock 'corner': the tuning dial, PUT AWAY):
+ * top-left, title-safe, the objective line's place (a framed shot clears it), the key box over
+ * its words so it stays narrow (<= 100 HUD px wide: the bench shots keep x < 112 free, ART/FEEL r9).
+ */
 #prompt .p.dock {
   position: absolute;
   top: calc(var(--u) * 10);
-  right: calc(var(--u) * 10);
+  left: calc(var(--u) * 10);
   margin-top: 0;
-  color: var(--dim);
-  letter-spacing: var(--u);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--u) * 3);
+  padding: calc(var(--u) * 3) calc(var(--u) * 4) calc(var(--u) * 2);
+  max-width: calc(var(--u) * 100);
+  color: var(--bone);
 }
 #prompt .key {
   min-width: calc(var(--u) * 7);
@@ -345,7 +371,11 @@ html:not(.pixel-font) #hud {
   display: flex;
   flex-direction: column;
   gap: calc(var(--u) * 4);
-  padding-left: calc(var(--u) * 8);
+  /* on the prompt's plate (FEEL r9 #4): keys and words read over a light wall */
+  margin-left: calc(var(--u) * 6);
+  padding: calc(var(--u) * 3) calc(var(--u) * 4) calc(var(--u) * 2) calc(var(--u) * 3);
+  background: rgba(4, 4, 6, var(--hintbg));
+  box-shadow: 0 0 0 calc(var(--u) * 1) rgba(0, 0, 0, 0.5);
   max-width: calc(var(--u) * 260);
   color: var(--dim);
   letter-spacing: var(--u);

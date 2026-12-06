@@ -452,6 +452,41 @@ describe('tuning: data', () => {
     expect(bench.cues.find((c) => c.on === 'burst')?.shot).toBe('suit');
   });
 
+  it('ART r9 #9: the burst is framed: the crackle turns the look into a two-shot (scope left, suit right third), the burst pushes in, no cut', () => {
+    const bench = readGameData().tuning!.puzzles['1_2_adeyemi'].bench!;
+    const sc = readGameData().scenes.scenes['1_2'];
+    const warn = bench.cues.find((c) => c.on === 'warn')!;
+    const burst = bench.cues.find((c) => c.on === 'burst')!;
+    const end = bench.cues.find((c) => c.on === 'burstEnd')!;
+    // the look moves with the sound, landing about when the suit bursts (WARN_SEC 1.1 s later)
+    expect(warn.shot).toBe('suitWarn');
+    expect(warn.move!).toBeGreaterThanOrEqual(0.9);
+    expect(warn.move!).toBeLessThanOrEqual(1.4);
+    // never a cut on the hit (dread, not a sting), and an eased return to the scope
+    expect(burst.move!).toBeGreaterThan(0.5);
+    expect(end.move!).toBeGreaterThan(0.5);
+    // where the suit (mark suit_bench, its screen ~0.15 m up) and the scope (sets.json row scope) fall in suitWarn
+    const ndcX = (shot: string, p: number[]) => {
+      const s = bench.shots[shot];
+      const f = [s.lookAt[0] - s.pos[0], s.lookAt[1] - s.pos[1], s.lookAt[2] - s.pos[2]];
+      const fl = Math.hypot(...f);
+      const fw = f.map((v) => v / fl);
+      const r = [-fw[2], 0, fw[0]].map((v) => v / Math.hypot(fw[0], fw[2])); // right = forward x up
+      const d = [p[0] - s.pos[0], p[1] - s.pos[1], p[2] - s.pos[2]];
+      const z = d[0] * fw[0] + d[1] * fw[1] + d[2] * fw[2];
+      const x = d[0] * r[0] + d[2] * r[2];
+      const halfW = Math.tan(((s.fov / 2) * Math.PI) / 180) * (4 / 3);
+      return x / z / halfW;
+    };
+    const suit = sc.marks!.suit_bench.pos;
+    const suitScreen = [suit[0], suit[1] + 0.15, suit[2]];
+    const scope = (readGameData().sets!.sets.okoye_shop.placements.find((r) => r.name === 'scope')!).pos;
+    expect(ndcX('suitWarn', suitScreen)).toBeGreaterThan(0.2); // right third
+    expect(ndcX('suitWarn', suitScreen)).toBeLessThan(0.7); // whole in frame
+    expect(ndcX('suitWarn', [scope[0], scope[1] + 0.15, scope[2]])).toBeLessThan(-0.1); // the scope to its left
+    expect(ndcX('suit', suitScreen)).toBeGreaterThan(-0.2); // the push keeps it central-right
+  });
+
   it('DT_TuningShots / DT_TuningCues: the bench shots as UE camera keys, the cues in order', () => {
     const { DT_TuningShots, DT_TuningCues } = tuningTables(readGameData().tuning) as unknown as Record<string, Record<string, unknown>[]>;
     const okoye = DT_TuningShots.find((r) => r.Name === '1_2_adeyemi_okoye') as { Camera: { Location: { X: number; Y: number; Z: number }; FovV: number } };

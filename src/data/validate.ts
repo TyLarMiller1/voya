@@ -191,14 +191,16 @@ export const KNOWN_KEYS = {
  * use. settings.rows / settings.values / controls.sticks / controls.pad /
  * strip / actions are checked on their own.
  */
+/** Pad placeholders a hint may use (keyLabel.ts padFill: face buttons and START in the pad's glyph family). */
+const PAD_FILL = ['a', 'b', 'x', 'y', 'start'];
 const UI_STRINGS: Record<string, Record<string, string[]>> = {
   title: { osd: [], slogan: [], press: [], continue: [], newGame: [], tone: [], settings: [], noticeHead: [], noticeBody: [], noticeBody2: [], noticeHint: [], noticePrompt: [], noticePadPrompt: [] },
-  pause: { osd: [], title: [], objective: [], resume: [], settings: [], quit: [], hint: [], padHint: [], confirmTitle: [], confirmBody: [], confirmReturn: [], confirmQuit: [], confirmHint: [], confirmPadHint: [] },
-  settings: { osd: [], title: [], hint: [], padHint: [], back: [], defaults: [], controls: [], controlsValue: [], on: [], off: [] },
+  pause: { osd: [], title: [], objective: [], resume: [], settings: [], quit: [], hint: [], padHint: PAD_FILL, confirmTitle: [], confirmBody: [], confirmReturn: [], confirmQuit: [], confirmHint: [], confirmPadHint: PAD_FILL },
+  settings: { osd: [], title: [], hint: [], padHint: PAD_FILL, back: [], defaults: [], controls: [], controlsValue: [], on: [], off: [] },
   controls: {
     osd: [],
     title: [],
-    hint: [],
+    hint: PAD_FILL,
     back: [],
     defaults: [],
     keyHeader: [],
@@ -213,24 +215,26 @@ const UI_STRINGS: Record<string, Record<string, string[]>> = {
     and: [],
     tabToo: [],
     pressButton: [],
-    padWaiting: ['action'],
+    padWaiting: ['action', ...PAD_FILL],
     padReserved: ['button'],
     padSwapped: ['button', 'other', 'old'],
     padStick: ['action'],
-    padNote: [],
+    padNote: PAD_FILL,
   },
   hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], loadFailOsd: [], loadFail: [], loadFailBody: [], loadFailReload: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], phoneMessage: [], phoneLower: [], tuneHint: [], tuneKeys: ['left', 'right'], tunePad: ['stick', 'lt', 'rt'], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [], endThanks: [] },
   end: { osd: [], tease: [], playAgain: [], mainMenu: [] },
   boot: { loading: [], brand: [], webglOsd: [], webglTitle: [], webglBody: [], webglHint: [], startOsd: [], startTitle: [], startBody: [], startHint: [] },
 };
-const UI_EXTRA: Record<string, string[]> = { settings: ['rows', 'values'], controls: ['sticks', 'pad', 'buttons'] };
+const UI_EXTRA: Record<string, string[]> = { settings: ['rows', 'values'], controls: ['sticks', 'pad', 'buttons', 'glyphs'] };
 /** Movement rows: on the stick (controls.pad glyphs). */
 const STICK_ACTIONS = ['forward', 'back', 'left', 'right'];
 /** Remappable pad actions (Settings PAD_ACTIONS) and the buttons they may take (PAD_BINDABLE_BUTTONS), as ui.json keys. */
 const PAD_ACTION_IDS = ['run', 'crouch', 'interact', 'phone', 'suit', 'objective'];
 /** Every button a pad card may name: the bindable ones, then the reserved d-pad and home (named in "is reserved"). */
-const PAD_BUTTON_KEYS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '10', '11', '12', '13', '14', '15', '16'];
+const PAD_BUTTON_KEYS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16'];
 const PAD_LAYOUTS = ['standard', 'southpaw'];
+/** Pad glyph families with their own names (keyLabel.ts PadFamily; 'generic' is controls.buttons itself). */
+const PAD_FAMILIES = ['xbox', 'playstation', 'nintendo'];
 
 /**
  * Old names of a "do" (trigger action or cutscene event) and what they are
@@ -320,7 +324,7 @@ export function checkTuning(t: TuningData, sceneIds: ReadonlySet<string>, err: (
   }
 }
 
-const TUNING_CUE_ON = new Set(['start', 'line', 'lineEnd', 'burst', 'burstEnd', 'lock', 'text']);
+const TUNING_CUE_ON = new Set(['start', 'line', 'lineEnd', 'warn', 'burst', 'burstEnd', 'lock', 'text']);
 const TUNING_CUE_DIAL = new Set(['start', 'hold', 'free']);
 const TUNING_EASE = new Set(['linear', 'in', 'out', 'inOut']);
 
@@ -851,6 +855,9 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       unknownKeys(s.environment.ambient, KNOWN_KEYS.ambient, `scene ${id} environment.ambient`, err);
     }
     unknownKeys(s.suit, KNOWN_KEYS.suit, `scene ${id} suit`, err);
+    // the pause card shows the title to the player (ART r9 #11): the chapter's name, never a build id
+    if (typeof s.title !== 'string' || !s.title.trim()) err(`scene ${id}: "title" must be a non-empty string`);
+    else if (/^\s*(?:P\.\d|\d+\.\d+[a-z]?)\b/i.test(s.title)) err(`scene ${id}: "title" "${s.title}" starts with a build id: the pause card shows it, use the player-facing name only`);
     for (const [sp, v] of Object.entries(s.spawns ?? {})) unknownKeys(v, KNOWN_KEYS.spawn, `scene ${id} spawn ${sp}`, err);
     if (s.titleView !== undefined) {
       const tv = s.titleView;
@@ -1175,6 +1182,13 @@ function checkUi(ui: UiText | undefined, err: (m: string) => void): void {
   const buttons = (c?.buttons ?? {}) as Record<string, string>;
   unknownKeys(buttons, PAD_BUTTON_KEYS, 'ui controls.buttons', err);
   for (const b of PAD_BUTTON_KEYS) str(buttons[b], `ui controls.buttons.${b}`, []);
+  // per-family overrides of the generic names (keyLabel.ts padLabel): only known families and buttons
+  const glyphs = (c?.glyphs ?? {}) as Record<string, Record<string, string>>;
+  unknownKeys(glyphs, PAD_FAMILIES, 'ui controls.glyphs', err);
+  for (const [f, t] of Object.entries(glyphs)) {
+    unknownKeys(t, PAD_BUTTON_KEYS, `ui controls.glyphs.${f}`, err);
+    for (const [b, v] of Object.entries(t ?? {})) str(v, `ui controls.glyphs.${f}.${b}`, []);
+  }
 
   // controls strip (pause card) and action names (CONTROLS card)
   const bindable = new Set<string>(BINDABLE_ACTIONS);
@@ -1182,7 +1196,7 @@ function checkUi(ui: UiText | undefined, err: (m: string) => void): void {
   const controlsEntry = (c: ControlsHint, where: string) => {
     unknownKeys(c, ['label', 'actions', 'key', 'pad'], where, err);
     if (!c.label?.trim()) err(`${where}: empty label`);
-    str(c.pad, `${where}.pad`, ['move', 'look', 'button']);
+    str(c.pad, `${where}.pad`, ['move', 'look', 'button', ...PAD_FILL]);
     if (c.pad?.includes('{button}') && !(c.actions?.length === 1 && PAD_ACTION_IDS.includes(c.actions[0])))
       err(`${where}.pad: {button} needs exactly one remappable action (${PAD_ACTION_IDS.join(', ')})`);
     const hasKey = typeof c.key === 'string' && c.key.trim() !== '';

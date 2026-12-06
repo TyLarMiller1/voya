@@ -286,11 +286,12 @@ export interface TuningShotLightDef {
  * When a bench cue fires:
  *  - "start": the player sits down at the bench (the scene starts the bench);
  *  - "line" / "lineEnd": a dialogue line (`line`) starts / ends;
+ *  - "warn": the scripted interruption announces itself (1.2: the dead suit starts to crackle, WARN_SEC before it bursts);
  *  - "burst" / "burstEnd": the scripted interruption hits / is over;
  *  - "lock": the last layer locks;
  *  - "text": the text message after the repair is on screen.
  */
-export type TuningCueOn = 'start' | 'line' | 'lineEnd' | 'burst' | 'burstEnd' | 'lock' | 'text';
+export type TuningCueOn = 'start' | 'line' | 'lineEnd' | 'warn' | 'burst' | 'burstEnd' | 'lock' | 'text';
 
 /** One cue of the bench direction: after `delay` s, ease the camera to `shot` over `move` s (0 = a cut), drive the dial, emit an event. */
 export interface TuningCueDef {
@@ -485,6 +486,7 @@ export interface TvBatteryDef {
 }
 
 export interface SceneDef {
+  /** The player-facing chapter name (the pause card shows it): never the build id ("1.1b"), which is the scene id. */
   title: string;
   module: string | null;
   environment?: SceneEnvironment;
@@ -1075,6 +1077,8 @@ export interface UiText {
     pad: Record<'forward' | 'back' | 'left' | 'right', string>;
     /** Name per remappable pad button (standard mapping index as a string: "0" = A / Cross ... "11" = R3). */
     buttons: Record<string, string>;
+    /** Per pad family (keyLabel.ts padFamily: xbox, playstation, nintendo), the button names that differ from `buttons`. */
+    glyphs?: Partial<Record<'xbox' | 'playstation' | 'nintendo', Record<string, string>>>;
     /** Under the list: how to remap a pad button. */
     padNote: string;
   };

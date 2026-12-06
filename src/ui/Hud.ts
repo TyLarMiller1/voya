@@ -30,9 +30,11 @@ export interface HintEnv {
 export interface PromptOptions {
   /**
    * Where the prompt sits: 'centre' (under the reticle, the interaction prompt) or 'corner'
-   * (top-right, title-safe: a control hint over a framed close-up, e.g. the tuning dial,
-   * so it never covers the thing it is about). Default: 'corner' for ui.json hud.tuneHint,
-   * else 'centre'.
+   * (top-left, title-safe, where the objective line lives during play, which a framed close-up
+   * clears: a control hint over a framed shot, e.g. the tuning dial, so it never covers the thing
+   * it is about; the key box over its words, so it stays narrow). Either way on the HUD's plate
+   * (FEEL r9 #4: bare words over the scope's cream KESTREL label could not be read).
+   * Default: 'corner' for ui.json hud.tuneHint, else 'centre'.
    */
   dock?: 'centre' | 'corner';
 }
@@ -467,7 +469,10 @@ export class Hud {
 
   /** The subtitleBackground setting: opacity of the plate behind subtitles and captions (--subbg). */
   applySubtitleBackground(): void {
-    this.layers.subtitles.style.setProperty('--subbg', String(this.settings.get('subtitleBackground')));
+    const v = String(this.settings.get('subtitleBackground'));
+    this.layers.subtitles.style.setProperty('--subbg', v);
+    // the prompt's and the hints' plates read it too (hud.css --hintbg: never thinner than PLATE_FLOOR)
+    this.root.style.setProperty('--subbg', v);
   }
 
   layer(name: LayerName): HTMLElement {
@@ -710,7 +715,8 @@ export class Hud {
     this.promptKey.hidden = !key;
     this.promptText.textContent = text;
     // a control hint for a framed close-up (the tuning dial: ui.json hud.tuneHint) docks in the
-    // top-right corner, where nothing else lives during play, so the scope it names stays clear
+    // top-left corner (the objective line's place, which the framing clears: setFramed), so the
+    // scope it names stays clear; the shots keep that corner free (tuning.json shots)
     const dock = opts.dock ?? (text === this.tuneHintText ? 'corner' : 'centre');
     this.promptEl.classList.toggle('dock', dock === 'corner');
     this.promptEl.hidden = false;
@@ -967,7 +973,7 @@ export class Hud {
    * A framed close-up owns the frame (1.2's bench shots: the scope, Okoye, the phone in her
    * hand): the objective line and a hint under it step aside, so nothing sits on the framed
    * subject (FEEL r7 #5: the objective lay over the scope's KESTREL plate). The objective
-   * stays set; it shows again when the framing ends. Control hints dock in the top-right
+   * stays set; it shows again when the framing ends. Control hints dock in its top-left
    * corner (setPrompt dock 'corner') meanwhile. Scenes turn it off as they leave the framing
    * (and on exit).
    */

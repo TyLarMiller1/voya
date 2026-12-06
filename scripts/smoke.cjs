@@ -701,7 +701,7 @@ async function controlsMenu(page) {
   const pads = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#menu button.bind')].map((b) => [b.dataset.bind, b.querySelector('.pad')?.innerText ?? ''])));
   check(
     'CONTROLS shows the gamepad button of every action (CLAUDE.md Controls)',
-    /L STICK/.test(pads.forward) && pads.run === 'L3' && /B ○/.test(pads.crouch) && /A ✕/.test(pads.interact) && /Y △/.test(pads.phone) && /X □/.test(pads.suit) && pads.objective === 'SELECT',
+    /L STICK/.test(pads.forward) && pads.run === 'L3' && pads.crouch === 'B' && pads.interact === 'A' && pads.phone === 'Y' && pads.suit === 'X' && pads.objective === 'SELECT',
     JSON.stringify(pads),
   );
   await page.waitForTimeout(700);

@@ -73,8 +73,10 @@ import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLi
  *     on: a static burst that swells in (its own hiss layered with the eaters' suit
  *     static: the same voice; dread, not one of the three jump scares, levelled in
  *     the loudness table), its screen, the lamp dipping, a touch of screen static (reduce
- *     flashing: one soft dip, no flicker, less static), the cue "burst" cuts to the
- *     suit, the dial is knocked off. "burstEnd" cuts back. Re-tune, lock ("[The hum
+ *     flashing: one soft dip, no flicker, less static). The camera goes with the sound
+ *     (ART r9 #9): on the crackle the cue "warn" turns off the scope into a two-shot with the
+ *     suit in the right third, landing as it bursts; "burst" pushes slowly in on it (no cut
+ *     on the hit), the dial is knocked off; "burstEnd" eases back to the scope. Re-tune, lock ("[The hum
  *     steadies]"); "lock" eases out to the bench.
  *  4. The phone buzzes: her phone comes up in her hand (ViewArms A_LeahArms_PhoneRead, the
  *     fingers round the case's edge, clear of the screen) and Peter's text is drawn on its
@@ -154,7 +156,7 @@ export const OKOYE_TUNE = {
   /** The hush before the burst (s): the minigame and the hum drop, the clock carries it; its last WARN_SEC the suit crackles. */
   hush: 2.1,
   /** How long the suit's screen stays lit (s). */
-  burstSeconds: 1.25,
+  burstSeconds: 1.5,
   /** The lock to the phone's buzz (s). */
   lockToBuzz: 1.2,
   /** The buzz to the text on the phone's screen (s: the phone comes up). */
@@ -874,10 +876,13 @@ export default class OkoyeShop extends BaseScene {
     tune.level = 0.08;
     this.humH?.setVolume(this.mix.hum * 0.3, 0.6);
     if (!(await this.wait(this.tune.hush - WARN_SEC))) return false;
-    // the warning: the dead suit on the bench starts to crackle in the silence, building into the burst
+    // the warning: the dead suit on the bench starts to crackle in the silence, building into the burst;
+    // her look goes with the sound (cue "warn": the camera turns off the scope into a two-shot, the
+    // suit in the right third, landing as it bursts: ART r9 #9, the burst is seen, not only captioned)
     ctx.audio.play('sfx.suit.warn', { volume: this.mix.warn, position: this.suitPos, refDistance: 1.2 });
+    this.armCues('warn');
     if (!(await this.wait(WARN_SEC))) return false;
-    // the burst: a hard cut to the suit on the sound (it swells in: dread, not a sting)
+    // the burst: in frame already (no cut on the sound: it swells in, dread, not a sting); cue "burst" pushes in on it
     const calm = ctx.settings.get('reduceFlashing');
     ctx.audio.play('sfx.suit.burst', { volume: this.mix.burst, position: this.suitPos, refDistance: 1.2 });
     this.burstBodyH = ctx.audio.play('sfx.static.suit', { volume: this.mix.burstBody, position: this.suitPos, refDistance: 1.2, noCaption: true, offset: Math.random() * 2, fadeIn: BURST_SWELL });
@@ -888,7 +893,7 @@ export default class OkoyeShop extends BaseScene {
     this.burstK = calm ? 0.12 : 0.32;
     tune.knock(0.2);
     if (!(await this.wait(this.tune.burstSeconds))) return false;
-    // it dies; back on the scope, the trace thrown off
+    // it dies; the look eases back to the scope (cue "burstEnd"), the trace thrown off
     this.burstBodyH?.stop(0.12);
     this.burstBodyH = null;
     if (this.suitStatic) this.suitStatic.visible = false;

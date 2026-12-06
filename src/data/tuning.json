@@ -15,13 +15,14 @@
       "bench": {
         "shots": {
           "bench": { "pos": [-1.5, 1.52, -1.78], "lookAt": [-1.52, 0.98, -3.0], "fov": 46 },
-          "tune": { "pos": [-1.8, 1.26, -2.3], "lookAt": [-1.82, 0.95, -3.0], "fov": 40 },
-          "tunePush": { "pos": [-1.82, 1.21, -2.44], "lookAt": [-1.83, 0.96, -3.0], "fov": 36 },
+          "tune": { "pos": [-1.81, 1.26, -2.3], "lookAt": [-1.83, 0.95, -3.0], "fov": 40 },
+          "tunePush": { "pos": [-1.842, 1.21, -2.44], "lookAt": [-1.852, 0.96, -3.0], "fov": 36 },
           "okoyeWindow": { "pos": [-2.0, 1.5, -0.2], "lookAt": [-0.42, 1.42, -0.42], "fov": 30, "light": { "pos": [0.38, 1.95, -1.02], "color": "#ffb070", "intensity": 3, "distance": 2.4 } },
           "okoyeWindowPush": { "pos": [-1.76, 1.5, -0.23], "lookAt": [-0.42, 1.43, -0.42], "fov": 28, "light": { "pos": [0.38, 1.95, -1.02], "color": "#ffb070", "intensity": 3, "distance": 2.4 } },
           "okoye": { "pos": [-2.03, 1.42, -1.42], "lookAt": [-0.42, 1.36, -0.42], "fov": 34, "light": { "pos": [-1.47, 1.22, -1.45], "color": "#ffc28a", "intensity": 4, "distance": 3.2 } },
           "okoyePush": { "pos": [-1.86, 1.43, -1.32], "lookAt": [-0.42, 1.4, -0.42], "fov": 29, "light": { "pos": [-1.47, 1.22, -1.45], "color": "#ffc28a", "intensity": 4, "distance": 3.2 } },
-          "suit": { "pos": [-1.12, 1.2, -2.28], "lookAt": [-1.3, 1.03, -2.92], "fov": 44 },
+          "suitWarn": { "pos": [-1.7, 1.28, -2.1], "lookAt": [-1.55, 1.0, -3.0], "fov": 48 },
+          "suit": { "pos": [-1.6, 1.22, -2.24], "lookAt": [-1.42, 1.02, -3.0], "fov": 44 },
           "text": { "pos": [-1.48, 1.49, -1.68], "lookAt": [-1.5, 1.08, -3.0], "fov": 45 }
         },
         "cues": [
@@ -35,8 +36,9 @@
           { "on": "line", "line": "1_2_080_okoye", "delay": 3.75, "shot": "okoye" },
           { "on": "line", "line": "1_2_080_okoye", "delay": 3.75, "shot": "okoyePush", "move": 3, "ease": "out" },
           { "on": "lineEnd", "line": "1_2_080_okoye", "delay": 0.35, "shot": "tunePush", "dial": "free" },
-          { "on": "burst", "shot": "suit" },
-          { "on": "burstEnd", "shot": "tune", "dial": "free" },
+          { "on": "warn", "shot": "suitWarn", "move": 1.1, "ease": "inOut" },
+          { "on": "burst", "shot": "suit", "move": 1.5, "ease": "out" },
+          { "on": "burstEnd", "shot": "tune", "move": 1.1, "ease": "inOut", "dial": "free" },
           { "on": "lock", "shot": "bench", "move": 1.6 },
           { "on": "text", "shot": "text", "move": 5.5, "ease": "out" }
         ]

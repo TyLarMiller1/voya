@@ -13,7 +13,7 @@ export type SettingRow =
   | { kind: 'choice'; key: ChoiceSettingKey; values: readonly (string | number)[] };
 
 /** Settings shown as a list of named values (their names: ui.json settings.values[key][String(value)]). */
-export type ChoiceSettingKey = 'padLayout' | 'runMode' | 'crouchMode' | 'cameraMotion' | 'subtitleSize';
+export type ChoiceSettingKey = 'padLayout' | 'padGlyphs' | 'runMode' | 'crouchMode' | 'cameraMotion' | 'subtitleSize';
 
 const range = (key: NumSettingKey, fmt?: 'times'): SettingRow => ({ kind: 'range', key, ...SETTING_RANGES[key], fmt });
 const toggle = (key: BoolSettingKey): SettingRow => ({ kind: 'toggle', key });
@@ -25,6 +25,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
   toggle('invertY'),
   toggle('padInvertY'),
   choice('padLayout', SETTING_ENUMS.padLayout),
+  choice('padGlyphs', SETTING_ENUMS.padGlyphs),
   choice('runMode', SETTING_ENUMS.runMode),
   choice('crouchMode', SETTING_ENUMS.crouchMode),
   choice('cameraMotion', [0, 0.5, 1]),

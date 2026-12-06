@@ -5,7 +5,7 @@ import type { UiText } from '../data/schema';
 import { SETTING_ROWS, type SettingRow } from './settingRows';
 import { PadPresence } from './padPresence';
 import { HoldRepeat } from './holdRepeat';
-import { controlKeys, fill, keyLabel, padLabel } from '../ui/keyLabel';
+import { controlKeys, fill, keyLabel, padFill, padLabel, setPadGlyphs } from '../ui/keyLabel';
 
 export { fill, keyLabel } from '../ui/keyLabel';
 
@@ -210,6 +210,11 @@ export class MenuSystem implements System {
     // the HUD's one-time hints (Hud.hint) read the flags, the device used last, the bindings
     // and ui.json: the menus own that same picture of the controls (the strip, the CONTROLS card)
     ctx.hud.attachHints({ flags: ctx.flags, input: ctx.input, settings: ctx.settings, ui: () => ctx.data.ui });
+    // one pad glyph family everywhere (keyLabel.ts): the SETTINGS choice, live
+    setPadGlyphs(ctx.settings.get('padGlyphs'));
+    ctx.events.on('settings:changed', ({ key }) => {
+      if (key === 'padGlyphs') setPadGlyphs(ctx.settings.get('padGlyphs'));
+    });
   }
 
   private get ui(): UiText {
@@ -531,7 +536,7 @@ export class MenuSystem implements System {
   }
 
   private confirmHint(): string {
-    return this.ctx.input.lastDevice === 'gamepad' ? this.ui.pause.confirmPadHint : this.ui.pause.confirmHint;
+    return this.ctx.input.lastDevice === 'gamepad' ? padFill(this.ui.pause.confirmPadHint, this.ui.controls) : this.ui.pause.confirmHint;
   }
 
   /** Settings list. Changes apply and persist immediately; Back (Esc / B) calls onBack. */
@@ -622,14 +627,14 @@ export class MenuSystem implements System {
            <div class="head" aria-hidden="true"><span class="ol"></span><span class="ov"><span class="val">${esc(ui.keyHeader)}</span><span class="pad">${esc(ui.padHeader)}</span></span></div>
            <div class="list">${rows}</div>
            <div class="layout">${esc(fill(ui.layout, { layout: layoutName }))}</div>
-           <div class="padnote">${esc(ui.padNote)}</div>
+           <div class="padnote">${esc(padFill(ui.padNote, ui))}</div>
            <div class="status" aria-live="polite"></div>
            <div class="acts">
              <button type="button" class="back" data-action="back">${esc(ui.back)}</button>
              <button type="button" data-action="reset">${esc(ui.defaults)}</button>
            </div>
          </div>
-         <div class="hint">${esc(ui.hint)}</div>
+         <div class="hint">${esc(padFill(ui.hint, ui))}</div>
        </div>`,
       (action) => {
         if (action === 'back') onBack();
@@ -854,7 +859,7 @@ export class MenuSystem implements System {
     let bad = false;
     if (message !== undefined) status.textContent = message;
     else if (this.capture) status.textContent = fill(ui.waiting, { action: names[this.capture.action] });
-    else if (this.padCapture) status.textContent = fill(ui.padWaiting, { action: names[this.padCapture.action] });
+    else if (this.padCapture) status.textContent = padFill(ui.padWaiting, ui, { action: names[this.padCapture.action] });
     else if (conflicts.size) {
       // only possible with keys stored before swapping existed: name it until the player fixes it
       const first = [...conflicts][0];
@@ -1000,12 +1005,12 @@ export class MenuSystem implements System {
 
   /** The pause card's hint line, for the device used last. */
   private pauseHint(): string {
-    return this.ctx.input.lastDevice === 'gamepad' ? this.ui.pause.padHint : this.ui.pause.hint;
+    return this.ctx.input.lastDevice === 'gamepad' ? padFill(this.ui.pause.padHint, this.ui.controls) : this.ui.pause.hint;
   }
 
   /** The settings card's hint line, for the device used last (no "Enter" on a pad). */
   private settingsHint(): string {
-    return this.ctx.input.lastDevice === 'gamepad' ? this.ui.settings.padHint : this.ui.settings.hint;
+    return this.ctx.input.lastDevice === 'gamepad' ? padFill(this.ui.settings.padHint, this.ui.controls) : this.ui.settings.hint;
   }
 
   /** The device changed while the pause or settings card is up: redraw its strip and hint. */
