@@ -82,7 +82,8 @@ import { HideAndSeek } from './peterHome/hideAndSeek';
  * Unreal: the kit's FBX + the placement list (sets.json peter_home) make the level; its `bake`
  * emitters are baked vertex light (lightmap, DT_BakeEmitters); its four `lights` are the real ones
  * (DT_Lights), moved for the back step by scenes.json 1_4's `step` lights (and the standard lamp
- * re-aimed as Leah's close-up key, `step_leah_key`, on the cutscene's `1_4.key` events). The
+ * re-aimed on the cutscene's `1_4.key` events: a warm fill on Peter's shadow-side cheek and jaw
+ * for his single, `step_peter_key`, then Leah's close-up key, `step_leah_key`). The
  * people play their authored takes (SK_*.fbx AnimStacks); see family.ts and hideAndSeek.ts.
  */
 
@@ -187,6 +188,18 @@ const FILL_GAIN_INSIDE = 1;
  * `stepFogNear` / `stepFogFar`: far enough that the lit house through the doorway behind them
  * reads warm and clear, not as a grey wash. Unreal: the step shots' exponential height fog.
  */
+/**
+ * June's star (SM_PH_StarSticker: a 7 cm foil star on a paper rosette): its foil (`emit_glint`)
+ * catches the light now and then: every STAR_GLINT_PERIOD s a soft rise and fall over
+ * STAR_GLINT_LEN s from STAR_GLINT_BASE to STAR_GLINT_BASE + STAR_GLINT_PEAK. Under REDUCE
+ * FLASHING it only breathes (STAR_CALM, +-STAR_CALM_SWAY over ~6 s), never a glint.
+ */
+const STAR_GLINT_PERIOD = 3.4;
+const STAR_GLINT_LEN = 0.7;
+const STAR_GLINT_BASE = 0.55;
+const STAR_GLINT_PEAK = 0.8;
+const STAR_CALM = 0.68;
+const STAR_CALM_SWAY = 0.06;
 const STEP_SKY = '#8e9497';
 const STEP_FOG = '#8a8e8e';
 
@@ -305,6 +318,9 @@ export default class PeterHome extends BaseScene {
   private plates: THREE.Object3D[] = [];
   private jug!: THREE.Object3D;
   private star!: THREE.Object3D;
+  /** The star's foil (its own material: the glint must not touch the window sky's). */
+  private starMat!: THREE.MeshLambertMaterial;
+  private glintT = 0;
   private juneScreens: THREE.MeshLambertMaterial[] = [];
   private juneScreenBase: number[] = [];
   private kitchenLoop: AudioHandle | null = null;
@@ -404,6 +420,8 @@ export default class PeterHome extends BaseScene {
     this.bulbMat = own(createPS1Material({ color: '#000000', emissive: '#ffd8a0', noSnap: true }));
     this.shadeMat = own(createPS1Material({ color: '#000000', emissive: '#f0b070', noSnap: true }));
     this.tvMat = own(createPS1Material({ color: '#000000', emissive: '#ffffff' }));
+    this.starMat = own(createPS1Material({ color: '#000000', emissive: '#fff0cc' }));
+    this.starMat.emissiveIntensity = STAR_GLINT_BASE;
 
     // ---- the set (sets.json peter_home): the level kit in room space (the house's boards are wood
     // underfoot; the yard and its step concrete), the living room (June's chair at the window),
@@ -427,7 +445,8 @@ export default class PeterHome extends BaseScene {
     this.jug.visible = false;
     this.star = this.addModel('model.peterhome.star', this.starSpots[0].pos, this.starSpots[0].rotY);
     this.star.visible = false;
-    for (const o of [this.plateStack, ...this.plates, this.jug, this.star]) this.dressModel(o);
+    for (const o of [this.plateStack, ...this.plates, this.jug]) this.dressModel(o);
+    this.dressModel(this.star, this.starMat);
 
     this.buildPeople();
     this.buildLights();
@@ -480,18 +499,31 @@ export default class PeterHome extends BaseScene {
     d.collider.rotY = a;
   }
 
-  /** Doors and hand props: light their emit parts. */
-  private dressModel(root: THREE.Object3D): void {
+  /** Doors and hand props: light their emit parts (with `mat`, by default the window sky's). */
+  private dressModel(root: THREE.Object3D, mat: THREE.MeshLambertMaterial = this.skyMat): void {
     root.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       // (UCX_ hulls come hidden from AssetManager: prepareLoadedModel)
       if (m.name.startsWith('emit_')) {
         const src = m.material as THREE.MeshLambertMaterial;
-        if (src.map && !this.skyMat.emissiveMap) this.skyMat.emissiveMap = src.map;
-        m.material = this.skyMat;
+        if (src.map && !mat.emissiveMap) mat.emissiveMap = src.map;
+        m.material = mat;
       }
     });
+  }
+
+  /** The star's foil glint (STAR_GLINT_*), calm under REDUCE FLASHING. */
+  private updateStar(dt: number, ctx: GameContext): void {
+    if (!this.star.visible) return;
+    this.glintT += dt;
+    if (ctx.settings.get('reduceFlashing')) {
+      this.starMat.emissiveIntensity = STAR_CALM + STAR_CALM_SWAY * Math.sin(this.glintT * 1.05);
+      return;
+    }
+    const ph = this.glintT % STAR_GLINT_PERIOD;
+    const g = ph < STAR_GLINT_LEN ? Math.sin((ph / STAR_GLINT_LEN) * Math.PI) : 0;
+    this.starMat.emissiveIntensity = STAR_GLINT_BASE + STAR_GLINT_PEAK * g * g;
   }
 
   /** A mark with a point to face (scenes.json 1_4). */
@@ -1125,6 +1157,7 @@ export default class PeterHome extends BaseScene {
       this.setDoor(this.frontDoor, this.frontAngle);
     }
     this.updateSteam();
+    this.updateStar(dt, ctx);
     if (this.outside) this.updateStepFill(ctx);
     this.updateAudio(dt, ctx);
     // the TV's broadcast breathes: a slow brightness drift and a line roll now and then

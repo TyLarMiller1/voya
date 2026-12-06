@@ -1501,6 +1501,25 @@
     "PeakDb": -18.1
   },
   {
+    "Name": "sfx.1_4.count",
+    "Src": "",
+    "Wave": "SW_Sfx_1_4_Count",
+    "Cue": "S_Sfx_1_4_Count",
+    "Bus": "voice",
+    "SoundClass": "SC_Voice",
+    "Loop": true,
+    "HasVary": false,
+    "VaryPitch": 0,
+    "VaryGainDb": 0,
+    "CaptionId": "sfx.1_4.count",
+    "PlaceholderKind": "synth",
+    "PlaceholderSynth": "murmur",
+    "PlaceholderParams": "",
+    "LufsM": 0,
+    "LufsS": 0,
+    "PeakDb": 0
+  },
+  {
     "Name": "amb.apt.room",
     "Src": "",
     "Wave": "SW_Amb_Apt_Room",

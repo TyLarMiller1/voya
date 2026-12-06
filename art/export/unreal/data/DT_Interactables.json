@@ -463,11 +463,11 @@
     "Name": "1_4__1_4_star_a",
     "Scene": "1_4",
     "Id": "1_4_star_a",
-    "Mark": "",
+    "Mark": "star_1",
     "Location": {
-      "X": 253,
-      "Y": -262,
-      "Z": 33
+      "X": 270,
+      "Y": -207.8,
+      "Z": 80
     },
     "RadiusCm": 12,
     "Prompt": "Found it",
@@ -483,11 +483,11 @@
     "Name": "1_4__1_4_star_b",
     "Scene": "1_4",
     "Id": "1_4_star_b",
-    "Mark": "",
+    "Mark": "star_2",
     "Location": {
-      "X": -170,
-      "Y": 375,
-      "Z": 62
+      "X": -120,
+      "Y": 382.55,
+      "Z": 95
     },
     "RadiusCm": 12,
     "Prompt": "Found it",

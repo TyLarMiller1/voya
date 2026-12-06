@@ -320,6 +320,14 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.1_4.count",
+    "Text": "[Leah counts under her breath]",
+    "Seconds": 3,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "amb.apt.city",
     "Text": "[Traffic, three floors down]",
     "Seconds": 3,

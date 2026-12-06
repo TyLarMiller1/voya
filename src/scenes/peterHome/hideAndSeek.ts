@@ -15,14 +15,14 @@ import type { Vec3Tuple } from '../../core/types';
  *    her giggles, patter and hissing screen, and the HUD hints, ui.json hints `june_count` with
  *    the first count, `june_count_again` as round 2 starts and `june_seek` with the first star;
  *    no objective churn).
- *  - Teaching hints come back when the player is stuck (FEEL r9 #2): in a count state, after
+ *  - Teaching hints come back when the player is stuck: in a count state, after
  *    `countHintAgain` s without counting (facing June, or anywhere but away from her), the
  *    round's count hint shows again (then after twice as long, three times, ...); seeking, after
  *    `seekHintAgain` s without getting warm, `june_seek` again. A hint shown again first clears
  *    its once-per-save flag (`hint_<id>`, Hud.hint). Unreal: the same timers on the component.
  *  - Counting (1, 3): the count runs only while Leah's back is to June's spot: her horizontal
  *    facing (the player's yaw, never the pitch: covering your eyes or looking at the floor is the
- *    natural way to count, FEEL r9 #3) points more than ~95 degrees away from it, within
+ *    natural way to count) points more than ~95 degrees away from it, within
  *    `countRange` m on the floor. While it runs Leah counts under her breath: a murmur on the
  *    voice bus, one soft burst per counted second (host `countVoice`, scene tuning
  *    `countVoice`), captioned "[Leah counts under her breath]" once a round. On its first frame June
@@ -403,7 +403,7 @@ export class HideAndSeek {
       this.host.done();
       return;
     }
-    // round 2: nothing else says "count again" (FEEL r9 #2): its hint comes up a beat after
+    // round 2: nothing else says "count again": its hint comes up a beat after
     // June's claps and giggle (the stuck clock wound to ROUND2_HINT_IN s short of countHintAgain)
     this.stuckT = Math.max(0, this.tune.countHintAgain - ROUND2_HINT_IN);
   }

@@ -1,11 +1,12 @@
 import type { Tri } from './glbTris';
 
 /**
- * Near-coplanar face pairs: two triangles facing the same way (normals within ~2.5 degrees),
- * their planes under `gap` m apart, whose outlines overlap by more than `minArea` m^2 seen
- * along the normal. Such a pair z-fights under the PS1 vertex snap and the depth buffer at room
- * scale (FEEL r9 #1: the 1.4 tablecloth 2 mm over the table top). Faces facing opposite ways
- * never fight (every material is front-sided), so they are not reported.
+ * Near-coplanar face pairs: two parallel triangles (normals within ~2.5 degrees either way
+ * round), their planes under `gap` m apart, whose outlines overlap by more than `minArea` m^2
+ * seen along the normal. Such a pair z-fights under the PS1 vertex snap and the depth buffer at
+ * room scale (the 1.4 tablecloth 2 mm over the table top). The GLB materials are double-sided,
+ * so back-to-back faces count too; only two faces pressed face to face (a contact, each hiding
+ * the other's front) are not reported.
  */
 export interface CoplanarHit {
   a: string;

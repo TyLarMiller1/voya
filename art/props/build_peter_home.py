@@ -1112,9 +1112,9 @@ def grime_decals(mat_g):
     m = pk.PMesh(atlas=NG, density=100)
     zd = Z0 - T - 0.006
 
-    def decal(xa, xb, y0, y1, r, u0=0.0, u1=1.0):
+    def decal(xa, xb, y0, y1, r, u0=0.0, u1=1.0, z=zd):
         """A quad on the wall's outside from x xa (east) to xb (west), y0..y1; u0..u1 of region r."""
-        m.quad([TR(xa, y0, zd), TR(xb, y0, zd), TR(xb, y1, zd), TR(xa, y1, zd)], r, [(u0, 0), (u1, 0), (u1, 1), (u0, 1)])
+        m.quad([TR(xa, y0, z), TR(xb, y0, z), TR(xb, y1, z), TR(xa, y1, z)], r, [(u0, 0), (u1, 0), (u1, 1), (u0, 1)])
 
     # rising damp: the yard is 0.34 below the floor; 0.36 m of it, in runs of up to 1.28 m
     cuts = (0.0, 0.37, 0.71, 0.18, 0.55)
@@ -1136,8 +1136,9 @@ def grime_decals(mat_g):
     # soot over the door head (above the lintel: DOOR_H + 0.14), under the window's lintel too
     decal(BACK_DOOR[1] + 0.2, BACK_DOOR[0] - 0.2, DOOR_H + 0.14, DOOR_H + 0.14 + 0.42, G_SOOT)
     # algae: the corners where the side walls meet the house, at the foot
-    decal(X1 + T, X1 + T - 0.6, -0.345, -0.345 + 0.6, G_GREEN)
-    decal(X0 - T + 0.6, X0 - T, -0.345, -0.345 + 0.6, G_GREEN, 1.0, 0.0)
+    # (8 mm out over the damp they overlap: one plane for both shimmered)
+    decal(X1 + T, X1 + T - 0.6, -0.345, -0.345 + 0.6, G_GREEN, z=zd - 0.008)
+    decal(X0 - T + 0.6, X0 - T, -0.345, -0.345 + 0.6, G_GREEN, 1.0, 0.0, z=zd - 0.008)
     return m.to_object('SM_PH_Shell_Grime', mat_g)
 
 
@@ -1290,7 +1291,7 @@ def decal(m, c, w, h, r, normal='+z', lift=0.0, tilt=0.0):
 
 def tape(m, c, normal, ang=0.6):
     """A strip of yellowed tape over a corner."""
-    decal(m, c, 0.05, 0.016, B_TAPE, normal, lift=0.0015, tilt=ang)
+    decal(m, c, 0.05, 0.016, B_TAPE, normal, lift=0.007, tilt=ang)
 
 
 # ---------------------------------------------------------------------------
@@ -1471,22 +1472,23 @@ def shell(mat, mat_b, mat_h, mat_g):
         if z1 - z0 > 0.02:
             gbox(m, (x + sgn * dep / 2, y + hgt / 2, (z0 + z1) / 2), (dep, hgt, z1 - z0), r, skip=('-y',))
     # north: living part only (the kitchen has its counters)
-    run_x(Z0, X0, BACK_DOOR[0], 0, sk, 0.02, 1)
-    run_x(Z0, BACK_DOOR[1], 0.9, 0, sk, 0.02, 1)
-    run_x(Z0, X0, BACK_DOOR[0], DADO - 0.02, 0.04, 0.025, 1)
-    run_x(Z0, BACK_DOOR[1], 0.9, DADO - 0.02, 0.04, 0.025, 1)
-    run_x(Z1, X0, FRONT_DOOR[0], 0, sk, 0.02, -1)
-    run_x(Z1, FRONT_DOOR[1], X1, 0, sk, 0.02, -1)
+    ar = 0.07  # an architrave's width: the runs stop at its outer edge, never behind it
+    run_x(Z0, X0, BACK_DOOR[0] - ar, 0, sk, 0.02, 1)
+    run_x(Z0, BACK_DOOR[1] + ar, 0.9, 0, sk, 0.02, 1)
+    run_x(Z0, X0, BACK_DOOR[0] - ar, DADO - 0.02, 0.04, 0.025, 1)
+    run_x(Z0, BACK_DOOR[1] + ar, 0.9, DADO - 0.02, 0.04, 0.025, 1)
+    run_x(Z1, X0, FRONT_DOOR[0] - ar, 0, sk, 0.02, -1)
+    run_x(Z1, FRONT_DOOR[1] + ar, X1, 0, sk, 0.02, -1)
     run_x(Z1, X0, FRONT_WIN[0], DADO - 0.02, 0.04, 0.025, -1)
-    run_x(Z1, FRONT_WIN[1], FRONT_DOOR[0], DADO - 0.02, 0.04, 0.025, -1)
-    run_x(Z1, FRONT_DOOR[1], X1, DADO - 0.02, 0.04, 0.025, -1)
+    run_x(Z1, FRONT_WIN[1], FRONT_DOOR[0] - ar, DADO - 0.02, 0.04, 0.025, -1)
+    run_x(Z1, FRONT_DOOR[1] + ar, X1, DADO - 0.02, 0.04, 0.025, -1)
     run_z(X0, Z0, Z1, 0, sk, 0.02, 1)
     run_z(X0, Z0, LIVING_WIN[0], DADO - 0.02, 0.04, 0.025, 1)
     run_z(X0, LIVING_WIN[1], Z1, DADO - 0.02, 0.04, 0.025, 1)
-    run_z(X1, -1.2, INNER_DOOR[0], 0, sk, 0.02, -1)
-    run_z(X1, INNER_DOOR[1], Z1, 0, sk, 0.02, -1)
-    run_z(X1, -1.2, INNER_DOOR[0], DADO - 0.02, 0.04, 0.025, -1)
-    run_z(X1, INNER_DOOR[1], Z1, DADO - 0.02, 0.04, 0.025, -1)
+    run_z(X1, -1.2, INNER_DOOR[0] - ar, 0, sk, 0.02, -1)
+    run_z(X1, INNER_DOOR[1] + ar, Z1, 0, sk, 0.02, -1)
+    run_z(X1, -1.2, INNER_DOOR[0] - ar, DADO - 0.02, 0.04, 0.025, -1)
+    run_z(X1, INNER_DOOR[1] + ar, Z1, DADO - 0.02, 0.04, 0.025, -1)
     # door architraves (inside)
     for (a, b, z, sgn) in ((BACK_DOOR[0], BACK_DOOR[1], Z0, 1), (FRONT_DOOR[0], FRONT_DOOR[1], Z1, -1)):
         for x in (a - 0.035, b + 0.035):
@@ -1525,11 +1527,11 @@ def shell(mat, mat_b, mat_h, mat_g):
              gucx((X0 + 0.5, 0.02, (cb_z0 + cb_z1) / 2), (0.26, 0.04, 1.0))]
     # the floorboards: one slab under the whole room (its top is the floor, y 0)
     cols += [gucx((0, -0.05, (Z0 + Z1) / 2), (X1 - X0, 0.1, Z1 - Z0))]
-    # the ceiling's history on atlas B, 3 mm under it (faces down): the leak over the sink,
+    # the ceiling's history on atlas B, 8 mm under it (faces down; 3 mm shimmered): the leak over the sink,
     # the bulbs' browning round the two pendants' roses (sets.json peter_home pendant rows)
     md = pk.PMesh(density=100)
     for (cx, cz, w, d, r) in ((1.78, -2.42, 0.64, 0.52, B_LEAK), (1.55, 0.35, 0.56, 0.42, B_SCORCH), (2.55, -1.85, 0.5, 0.38, B_SCORCH)):
-        pts = [(cx - w / 2, H - 0.003, cz - d / 2), (cx + w / 2, H - 0.003, cz - d / 2), (cx + w / 2, H - 0.003, cz + d / 2), (cx - w / 2, H - 0.003, cz + d / 2)]
+        pts = [(cx - w / 2, H - 0.008, cz - d / 2), (cx + w / 2, H - 0.008, cz - d / 2), (cx + w / 2, H - 0.008, cz + d / 2), (cx - w / 2, H - 0.008, cz + d / 2)]
         md.quad([TR(*q) for q in pts], r)
     join(ob, md.to_object('SM_PH_Shell_Decals', mat_b), mh.to_object('SM_PH_Shell_Wear', mat_h), grime_decals(mat_g))
     return ob, pk.ucx('SM_PH_Shell', cols)
@@ -1747,17 +1749,18 @@ def kids_corner(mat):
         m.cyl(TR(-1.9 + dx, 0.0, -0.49), TR(-1.9 + dx, 0.0, -0.47), 0.03, 6, B_TRUCK)
     # the rag doll face down, arms out
     gbox(m, (-2.75, 0.02, -0.4), (0.1, 0.04, 0.24), B_DOLL, rot_y=35)
-    gbox(m, (-2.75, 0.02, -0.4), (0.26, 0.03, 0.05), B_DOLL, rot_y=35)
+    gbox(m, (-2.75, 0.018, -0.4), (0.26, 0.024, 0.05), B_DOLL, rot_y=35)
     # crayons spilled out of their tin, a drawing in progress
-    gbox(m, (-2.1, 0.004, -1.3), (0.3, 0.004, 0.22), B_PAPER)
-    decal(m, (-2.1, 0.008, -1.3), 0.28, 0.21, B_DRAW_HOUSE, '+z', 0)
+    # (one card lying 8 mm over the boards: the drawing is the paper; a sheet with a drawing laid
+    # over it shimmered)
+    m.quad([TR(-2.25, 0.008, -1.19), TR(-1.95, 0.008, -1.19), TR(-1.95, 0.008, -1.41), TR(-2.25, 0.008, -1.41)], B_DRAW_HOUSE)
     m.cyl(TR(-1.8, 0.0, -1.45), TR(-1.8, 0.08, -1.45), 0.04, 6, B_MAGNETS)
     for k in range(6):
         a = 0.5 + k * 0.9
         x, z = -1.95 + math.cos(a) * 0.12, -1.25 + math.sin(a) * 0.12
         m.cyl(TR(x, 0.006, z), TR(x + math.cos(a + 1) * 0.09, 0.006, z + math.sin(a + 1) * 0.09), 0.006, 4, (B_CRAYON[0] + k * 8, B_CRAYON[1], B_CRAYON[0] + k * 8 + 6, B_CRAYON[3]))
     # drawings taped to the north wall round the TV, and one on the inner door (east)
-    zf = Z0 + 0.003
+    zf = Z0 + 0.007
     for (x, y, w, h, r, t) in ((-3.3, 1.45, 0.3, 0.22, B_DRAW_FAMILY, 0.05), (-1.75, 1.55, 0.3, 0.22, B_DRAW_ROCKET, -0.04), (-1.4, 1.2, 0.26, 0.2, B_DRAW_HOUSE, 0.08)):
         decal(m, (x, y, zf), w, h, r, '+z', 0.0, t)
         tape(m, (x - w / 2 + 0.02, y + h / 2 - 0.01, zf), '+z', 0.6)
@@ -1927,7 +1930,7 @@ def badge(mat_b):
 def dining_table(mat_a, mat_b):
     m = pk.PMesh(density=120)
     w, d, h = 1.5, 0.86, 0.74
-    # the top's own +y face is left out: the oilcloth is the table's top surface (FEEL r9 #1: a
+    # the top's own +y face is left out: the oilcloth is the table's top surface (a
     # cloth 2 mm over a kept top face z-fought in sweeping wedges under the vertex snap)
     gbox(m, (0, h - 0.025, 0), (w, 0.05, d), A_WOOD, skip=('+y',))
     for sx in (-1, 1):
@@ -1994,7 +1997,7 @@ def sofa(mat):
     for k in range(3):
         gbox(m, (-0.58 + k * 0.58, 0.74, -0.18), (0.54, 0.36, 0.12), A_SOFA, seed=k + 5)
     for sx in (-1, 1):
-        gbox(m, (sx * (w / 2 - 0.095), 0.48, 0.03), (0.21, 0.3, d - 0.02), A_SOFA, seed=sx + 10)  # arms (1 cm proud: no shared faces)
+        gbox(m, (sx * (w / 2 - 0.095), 0.48, 0.03), (0.21, 0.3, d - 0.03), A_SOFA, seed=sx + 10)  # arms (1 cm proud: no shared faces)
     # a crocheted throw over one arm, a cushion with a dent
     gbox(m, (-(w / 2 - 0.1), 0.65, 0.0), (0.24, 0.03, 0.6), A_CURTAIN)
     gbox(m, (0.66, 0.62, -0.08), (0.36, 0.3, 0.12), A_CURTAIN, rot_y=-12)
@@ -2010,7 +2013,7 @@ def armchair(mat):
     gbox(m, (0, 0.46, 0.08), (0.5, 0.13, 0.6), A_SOFA)
     gbox(m, (0, 0.64, -0.31), (w - 0.02, 0.66, 0.2), A_SOFA)
     for sx in (-1, 1):
-        gbox(m, (sx * (w / 2 - 0.085), 0.48, 0.03), (0.19, 0.3, d - 0.02), A_SOFA, seed=sx)
+        gbox(m, (sx * (w / 2 - 0.085), 0.48, 0.03), (0.19, 0.3, d - 0.03), A_SOFA, seed=sx)
     # a newspaper folded on the seat
     gbox(m, (0.05, 0.532, 0.1), (0.3, 0.012, 0.22), A_NET, rot_y=14)
     ob = m.to_object('SM_PH_Armchair', mat)
@@ -2105,9 +2108,10 @@ def window(mat, emat, coll):
         m.box((x, yb, h / 2), (t, 0.08, h), A_GLOSS)
     for z in (t / 2, h - t / 2, h / 2):
         m.box((0, yb, z), (w - 2 * t, 0.08 if z != h / 2 else 0.1, t), A_GLOSS)
-    m.box((0, yb - 0.01, h * 0.75), (0.02, 0.06, h / 2 - t), A_GLOSS)  # the glazing bar
+    m.box((0, yb - 0.01, h * 0.75), (0.02, 0.05, h / 2 - t), A_GLOSS)  # the glazing bar (inside the rails' faces)
     # the net: a half-height veil over the lower sash, sagging on its wire
-    m.grid(lambda u, v: Vector((-w / 2 + t + (w - 2 * t) * u, yb - 0.05, t + (h / 2 - t) * v + 0.01 * math.sin(math.pi * u))), 3, 1, A_NET)
+    # (its wire under the meeting rail: the veil never runs up behind the rail's face)
+    m.grid(lambda u, v: Vector((-w / 2 + t + (w - 2 * t) * u, yb - 0.05, t + (h / 2 - 1.5 * t - 0.012) * v + 0.01 * math.sin(math.pi * u))), 3, 1, A_NET)
     # curtains drawn back to each side, a pole over the top
     for sx in (-1, 1):
         for k in range(3):
@@ -2181,7 +2185,7 @@ def squash_jug(mat_b):
 
 
 def star_sticker(mat_b, emat_b, coll):
-    """June's gold star (ART r9 #6): a 7 cm foil star (emit_glint: the scene glints it, slowly) set
+    """June's gold star: a 7 cm foil star (emit_glint: the scene glints it, slowly) set
     in a 10 cm paper rosette, the card 8 mm thick so it stands off whatever it is stuck on (a
     sticker flat on a door z-fights it under the vertex snap). Pivot: the card's foot on the
     surface; the face toward -Y; the star's centre 5 cm up."""

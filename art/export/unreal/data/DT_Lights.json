@@ -1050,6 +1050,48 @@
     "Note": "the back step: Leah's close-up key (ART r6 #1): the standard lamp stops riding the camera and stands at her right, up, in line with the doorway behind her: the doorway's warm spill at three-quarters, the yard's cool fill on the far cheek (cutscene event 1_4.key)"
   },
   {
+    "Name": "1_4__step_peter_key__step",
+    "OwnerKind": "scene",
+    "Owner": "1_4",
+    "Id": "step_peter_key",
+    "Variant": "step",
+    "Type": "point",
+    "Color": "#ffb47a",
+    "Intensity": 2.4,
+    "IntensityUE": 2.0809,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 70,
+    "Location": {
+      "X": 423,
+      "Y": 49,
+      "Z": 115
+    },
+    "AttenuationRadiusCm": 140,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the back step: Peter's single (his shadow-side cheek and jaw went dark): the standard lamp stops riding the camera and stands between the lens and his yard-side cheek, a little above: a warm face fill (the doorway's spill bounced off the open leaf), so the far side of his face models instead of falling to black (cutscene event 1_4.key)"
+  },
+  {
     "Name": "1_4__badge_key__insert",
     "OwnerKind": "scene",
     "Owner": "1_4",

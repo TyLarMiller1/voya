@@ -39,6 +39,7 @@ sfx.1_4.squash,[The squash bottle thunks down],2,info,False,0
 sfx.1_4.fridge,[The fridge door unsticks],2,info,False,0
 sfx.1_4.door,[The back door opens],2,info,False,0
 sfx.1_4.front_door,[The front door shuts],2,info,False,0
+sfx.1_4.count,[Leah counts under her breath],3,info,False,0
 amb.apt.city,"[Traffic, three floors down]",3,ambience,True,0
 sfx.apt.fridge,[The fridge hums],2.5,ambience,True,0
 amb.apt.tv.bed,[The broadcast drones on],3,ambience,False,0
