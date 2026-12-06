@@ -1,6 +1,6 @@
 {
   "startScene": "test_room",
-  "titleBackdrop": "test_room",
+  "titleBackdrop": "title_main",
   "order": [
     "p1",
     "p2",
@@ -346,10 +346,10 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "tvBattery": {
-        "walkSeconds": 26,
-        "runFactor": 2.4,
+        "walkSeconds": 13,
+        "runFactor": 4,
         "start": 1,
-        "low": 0.3
+        "low": 0.45
       },
       "triggers": [
         {
@@ -949,9 +949,9 @@
         {
           "id": "1_4_dana",
           "pos": [
-            3.42,
+            3.47,
             1.35,
-            -2.0
+            -2.14
           ],
           "radius": 0.45,
           "prompt": "Talk",
@@ -1132,6 +1132,36 @@
           "sound": "sfx.1_4.plates"
         },
         {
+          "id": "1_4_badge",
+          "pos": [
+            3.17,
+            1.0,
+            -1.43
+          ],
+          "radius": 0.1,
+          "prompt": "Look at the badge",
+          "if": {
+            "all": [
+              {
+                "not": {
+                  "flag": "1_4_badge_seen"
+                }
+              },
+              {
+                "not": {
+                  "flag": "1_4_plates_set"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "cutscene",
+              "id": "1_4_badge"
+            }
+          ]
+        },
+        {
           "id": "1_4_fridge",
           "pos": [
             3.18,
@@ -1283,6 +1313,18 @@
       "title": "Thanks for Playing",
       "module": "endCard",
       "spawns": { "default": { "pos": [0, 0, 0], "yaw": 0 } }
+    },
+    "title_main": {
+      "title": "Main Street, before dawn (title)",
+      "module": "titleStreet",
+      "fadeIn": 2.0,
+      "environment": {
+        "background": "#2c353e",
+        "fog": { "color": "#2c353e", "near": 7.0, "far": 40.0 },
+        "ambient": { "color": "#3a4856", "intensity": 0.45 }
+      },
+      "spawns": { "default": { "pos": [39.5, 0.15, -46.4], "yaw": 76 } },
+      "titleView": { "pos": [39.5, 1.55, -46.4], "look": [25.0, 2.45, -49.9], "fov": 40 }
     }
   }
 }

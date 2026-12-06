@@ -15,6 +15,9 @@
  *      the player); walking into the corridor-end trigger plays dialogue and
  *      the subtitles must appear; sound captions are capped and stay in the
  *      bottom band; HUD screenshots over the bright bulb and the black corridor.
+ *      Then the title's key art (titleKeyArt): Main Street before dawn behind the
+ *      card, framed by titleView, in budget, rain falling in state menu, the
+ *      lightbox dipping (steady with REDUCE FLASHING), the 256x64 logo.
  *   3. Robustness: ?scene=2_7 (no scene file yet) and ?scene=<unknown> fall
  *      back to the test room; dialogue stop() + play() preempts; the debug
  *      overlay stays shut without ?debug; with WebGL disabled the boot screen
@@ -1334,9 +1337,10 @@ async function quitToTitle(browser) {
   await page.waitForFunction(() => window.__game.menus.screen === 'start' && !window.__game.scenes.isLoading, null, { timeout: WAIT }).catch(() => {});
   const t = await page.evaluate(() => {
     const g = window.__game;
-    return { state: g.state, screen: g.menus.screen, scene: g.scenes.current?.id, dialogue: g.dialogue.isPlaying, objective: g.objectives.current, hold: g.audio && true };
+    const bd = g.data.scenes.titleBackdrop;
+    return { state: g.state, screen: g.menus.screen, scene: g.scenes.current?.id, want: bd && g.scenes.has(bd) ? bd : g.data.scenes.startScene, dialogue: g.dialogue.isPlaying, objective: g.objectives.current, hold: g.audio && true };
   });
-  check('QUIT TO TITLE: pause card -> title card (state menu, dialogue stopped, start scene behind)', focus === 'quit' && t.state === 'menu' && t.screen === 'start' && t.scene === 'test_room' && !t.dialogue, JSON.stringify({ focus, ...t }));
+  check('QUIT TO TITLE: pause card -> title card (state menu, dialogue stopped, the title backdrop behind)', focus === 'quit' && t.state === 'menu' && t.screen === 'start' && t.scene === t.want && !t.dialogue, JSON.stringify({ focus, ...t }));
   await onTitle(page); // the title card is up and takes keys
   await page.keyboard.press('Enter');
   await inPlay(page);
@@ -1584,6 +1588,86 @@ async function peterHome(browser) {
   const ended = await until(page, (id) => window.__requested === id, expected);
   check(`1_4: the back step plays and the scene ends toward "${expected}"`, step && ended);
   check('no console errors (1_4)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.4 acting and feel (Phase 3 fix r1, W4): wood underfoot, the badge examinable on its own,
+ * June's tall-man line played quieter (its `volume`), Peter and Leah on the back step in their
+ * authored sit takes and in their suits.
+ */
+async function peterHomeActing(browser) {
+  const page = await newPage(browser, 'peter-home-acting');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  // a few steps across the living room: the boards are wood
+  await page.evaluate(() => {
+    window.__steps = [];
+    window.__game.events.on('player:footstep', (e) => window.__steps.push(e.surface));
+  });
+  await look(page, 1.0, 0, 2.2, 90, 0);
+  await page.keyboard.down('KeyW');
+  const stepped = await until(page, () => window.__steps.length >= 2);
+  await page.keyboard.up('KeyW');
+  const surfaces = await page.evaluate(() => window.__steps.slice());
+  check('1_4: footsteps in the house are on wood', stepped && surfaces.every((s) => s === 'wood'), JSON.stringify(surfaces));
+  // the badge on the fridge: its own prompt, a close look, the clue flag
+  await look(page, 2.4, 0, -1.43, -90, -37);
+  const badgeFocus = await until(page, () => window.__game.interaction.target?.id === '1_4_badge');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  const badgeShot = await until(page, () => window.__game.cutscenes.playing === '1_4_badge');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  const seen = await until(page, () => window.__game.flags.get('1_4_badge_seen') === true && !window.__game.cutscenes.playing);
+  check('1_4: the badge is examinable (prompt, close look, 1_4_badge_seen)', badgeFocus && badgeShot && seen);
+  // June's tall-man line plays at its line volume: its voice (placeholder murmur) 0.4x her other lines'
+  const vols = await page.evaluate(async () => {
+    const g = window.__game;
+    const out = {};
+    const play = g.audio.play.bind(g.audio);
+    let cur = null;
+    g.audio.play = (id, opts) => {
+      if (cur && opts && typeof opts.volume === 'number' && (id === 'sfx.voice.murmur' || id.startsWith('voice.'))) out[cur] = opts.volume;
+      return play(id, opts);
+    };
+    for (const id of ['1_4_010_june', '1_4_060_june']) {
+      cur = id;
+      const p = g.dialogue.playLine(id);
+      await new Promise((r) => setTimeout(r, 300));
+      g.dialogue.stop();
+      await p;
+    }
+    g.audio.play = play;
+    return out;
+  });
+  const ratio = vols['1_4_060_june'] / vols['1_4_010_june'];
+  check("1_4: June's tall-man line plays quieter (its line volume 0.4)", Math.abs(ratio - 0.4) < 0.01, JSON.stringify(vols));
+  // the back step: both sat in their authored takes, both suited
+  await page.evaluate(() => {
+    const g = window.__game;
+    for (const k of ['1_4_june_hi', '1_4_milo_hi', '1_4_dana_hi', '1_4_peter_hi', '1_4_plates_set', '1_4_squash_set']) g.flags.set(k, true);
+    g.flags.set('1_4_game', 5);
+    g.events.emit('custom', { event: '1_4.back_step' });
+  });
+  await until(page, () => window.__game.cutscenes.playing === '1_4_back_step');
+  await frames(page, 10);
+  const sit = await page.evaluate(() => {
+    const sc = window.__game.scenes.current;
+    const peter = sc.people.get('peter');
+    const vis = (root, name) => {
+      let v = null;
+      root.traverse((o) => {
+        if (o.name === name && v === null) v = o.visible;
+      });
+      return v;
+    };
+    return { peter: peter.takes.currentName, leah: sc.leahBody.takes.currentName, peterSuit: vis(peter.obj, 'suit'), peterScreen: vis(peter.obj, 'screen_front'), leahSuit: vis(sc.leahBody.obj, 'suit'), x: +peter.obj.position.x.toFixed(2) };
+  });
+  check('1_4: on the back step Peter and Leah play A_Peter_SitStep / A_Leah_SitStep, both in suits, Peter on his mark (x 0.68)', sit.peter === 'A_Peter_SitStep' && sit.leah === 'A_Leah_SitStep' && sit.peterSuit && sit.peterScreen && sit.leahSuit && sit.x === 0.68, JSON.stringify(sit));
+  check('no console errors (1_4 acting)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -1971,6 +2055,174 @@ async function aim(page, p, target) {
   await frames(page, 6);
 }
 
+/**
+ * 1.2's bench (fix round 1): the real Main Street in the window within budget; the dial goes live
+ * during the work talk (1_2_work still playing) with the mouse in the hint; the hold is capped so
+ * the minigame cannot lock under the talk; the radio click cuts to Okoye with the dial held; the
+ * burst comes only after the talk; the dusk shot ends on a held black into the next scene.
+ */
+async function okoyeBench(browser) {
+  const page = await newPage(browser, '1_2-bench');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await inPlay(page);
+  await aim(page, [-0.6, 0, 1.3], [-1.0, 1.4, 12]);
+  const street = await page.evaluate(() => {
+    const g = window.__game; const sc = g.scenes.current; const i = g.renderer.info;
+    return { gains: sc.streetGains.length, calls: i.drawCalls, tris: i.triangles };
+  });
+  const streetOk = street.gains > 0 && street.calls < 150 && street.tris < 50000;
+  await until(page, () => window.__game.objectives.current === '1_2_take');
+  await aim(page, [-0.6, 0, 1.25], [-0.8, 0.98, 0.45]);
+  await until(page, () => window.__game.interaction.target?.id === '1_2_screen');
+  await page.keyboard.press('KeyE');
+  await until(page, () => window.__game.objectives.current === '1_2_repair');
+  await aim(page, [-1.45, 0, -2.15], [-1.45, 1.02, -2.98]);
+  await until(page, () => window.__game.interaction.target?.id === '1_2_bench');
+  await page.keyboard.press('KeyE');
+  const live = await until(page, () => window.__game.scenes.current?.tuning?.active === true, null, WAIT * 2);
+  const during = await page.evaluate(() => ({ seq: window.__game.dialogue.currentOn('main'), hint: window.__game.hud.prompt }));
+  // tune onto the target with the mouse during the talk: the hold stops at its cap
+  for (let i = 0; i < 400; i++) {
+    const s = await page.evaluate(() => { const t = window.__game.scenes.current.tuning.state; return { d: t.solution() - t.value, frozen: t.frozen }; });
+    if (Math.abs(s.d) < 0.006) break;
+    if (!s.frozen) await page.evaluate((dx) => { window.__game.input.mouseDX += dx; }, Math.sign(s.d) * Math.min(30, (Math.abs(s.d) / 0.0011) * 0.5));
+    await frames(page, 2);
+  }
+  const capped = await until(page, () => { const t = window.__game.scenes.current.tuning.state; return t.held >= t.holdCap - 1e-6 && !t.done && window.__game.dialogue.currentOn('main') === '1_2_work'; }, null, WAIT);
+  const cut = await until(page, () => { const g = window.__game; const sc = g.scenes.current; return g.dialogue.currentLine === '1_2_080_okoye' && sc.tuning.state.frozen && Math.abs(g.activeCamera.fov - 34) < 6; }, null, WAIT * 2);
+  const radioOff = await page.evaluate(() => window.__game.scenes.current.radioH === null);
+  const talkOver = await until(page, () => window.__game.dialogue.currentOn('main') === null, null, WAIT);
+  const noBurstYet = await page.evaluate(() => !window.__game.scenes.current.scared || window.__game.dialogue.currentOn('main') === null);
+  check(
+    "1.2 bench: Main Street through the window in budget, the dial live during the work talk (MOUSE in the hint), the hold capped under the talk, the radio click cuts to Okoye with the dial held",
+    streetOk && live && during.seq === '1_2_work' && /MOUSE/.test(during.hint?.key ?? '') && capped && cut && radioOff && talkOver && noBurstYet,
+    JSON.stringify({ street, live, during, capped, cut, radioOff, talkOver, noBurstYet }),
+  );
+  await page.close();
+}
+
+/**
+ * Phase 3 fix round (prologue and 1.1): P.1's battery tuning, the readable held set and its
+ * amber LED (calm with REDUCE FLASHING); P.2's look-up take and the title sequence's room
+ * sound; 1.1's moving pieces baked into the room's light (the cached door material
+ * untouched), the photo's cast-rendered print, metal lock synths.
+ */
+async function prologueFixes(browser) {
+  let page = await newPage(browser, 'p1-fixes');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await frames(page, 6);
+  const led = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    const def = s.battery.def;
+    const green = s.tvLed.emissive.g > s.tvLed.emissive.r;
+    // the lamp on the held set's front sits well inside the frame (the set used to be cut off by the bottom edge)
+    let lamp = null;
+    s.view.traverse((o) => {
+      if (o.material === s.tvLed) lamp = o;
+    });
+    const p = lamp.position.clone();
+    lamp.getWorldPosition(p);
+    p.project(g.player.camera);
+    return { def, green, sy: +p.y.toFixed(3), halo: +s.tvLedHalo.opacity.toFixed(3) };
+  });
+  check('P.1 battery: walkSeconds 13, runFactor 4, low 0.45; the held set sits in view with a green lamp and its glow',
+    led.def.walkSeconds === 13 && led.def.runFactor === 4 && led.def.low === 0.45 && led.green && led.sy > -0.95 && led.halo > 0.2, JSON.stringify(led));
+  const blink = await page.evaluate(async () => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    s.battery.level = 0.3;
+    const sample = async () => {
+      const v = [];
+      for (let i = 0; i < 60; i++) {
+        await new Promise((r) => requestAnimationFrame(r));
+        v.push(s.tvLedHalo.opacity);
+      }
+      return v;
+    };
+    const hard = await sample();
+    const amber = s.tvLed.emissive.r > s.tvLed.emissive.b * 2 || s.tvLed.emissive.r === 0;
+    g.settings.set('reduceFlashing', true);
+    const calm = await sample();
+    g.settings.set('reduceFlashing', false);
+    return { hardMin: Math.min(...hard), hardMax: Math.max(...hard), calmMin: Math.min(...calm), amber };
+  });
+  check('P.1 low battery: the lamp blinks amber; with REDUCE FLASHING it only pulses (never goes dark)',
+    blink.amber && blink.hardMax > 0.3 && blink.hardMin < 0.1 && blink.calmMin > 0.2, JSON.stringify(blink));
+  check('no console errors (P.1 fixes)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  page = await newPage(browser, 'p2-fixes');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p2`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p2' && window.__game.state === 'cutscene');
+  const p2 = await page.evaluate(async () => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    g.events.emit('custom', { event: 'p2.look_up' });
+    g.events.emit('custom', { event: 'p2.title_room' });
+    await new Promise((r) => requestAnimationFrame(r));
+    const out = { take: s.leah.takes.currentName, birds: !!s.titleBirds, siren: !!s.titleSiren };
+    g.events.emit('custom', { event: 'p2.title_end' });
+    out.cleared = !s.titleBirds && !s.titleSiren;
+    return out;
+  });
+  check('P.2: young Leah lifts her head (A_LeahYoung_HuddleLook); the title sequence has its room (far birds, a siren) and lets it go',
+    p2.take === 'A_LeahYoung_HuddleLook' && p2.birds && p2.siren && p2.cleared, JSON.stringify(p2));
+  check('no console errors (P.2 fixes)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  page = await newPage(browser, '1_1-fixes');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.cutscenes.playing === '1_1_wake');
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  await frames(page, 4);
+  const apt = await page.evaluate(() => {
+    const g = window.__game;
+    const set = g.scenes.current.set;
+    const baked = (o) => {
+      let n = 0;
+      let ok = 0;
+      o.traverse((m) => {
+        if (!m.isMesh || m.name.startsWith('emit_')) return;
+        n++;
+        if (m.geometry.getAttribute('ps1Baked') && m.material.defines && 'PS1_BAKED' in m.material.defines) ok++;
+      });
+      return n > 0 && n === ok;
+    };
+    // the baked light on the door: lit by the landing's light under it and the window's throw
+    let lit = 0;
+    set.door.traverse((m) => {
+      const a = m.isMesh && m.geometry.getAttribute('ps1Baked');
+      if (a) for (let i = 0; i < a.count; i++) lit = Math.max(lit, a.getX(i));
+    });
+    const cached = g.assets.getModel('model.apt.front_door');
+    let cachedColor = null;
+    cached.traverse((m) => {
+      if (m.isMesh && cachedColor === null) cachedColor = m.material.color.getHex();
+    });
+    const maps = [];
+    set.photo.traverse((m) => {
+      if (m.isMesh && m.material.map) maps.push([m.material.map.image?.width, m.material.map.image?.height]);
+    });
+    return { door: baked(set.door), chain: baked(set.chain), photo: baked(set.photo), suit: baked(set.suit), lit: +lit.toFixed(3), cachedColor, maps };
+  });
+  check("1.1: the door, its locks, the chain, the photo and the suit carry the room's baked light (the cached door material untouched)",
+    apt.door && apt.chain && apt.photo && apt.suit && apt.lit > 0.25 && apt.cachedColor === 0xffffff, JSON.stringify(apt));
+  check("1.1: the parents' photo is the cast-rendered print (T_AptPhoto_D, 64 x 128)", apt.maps.some((s) => s[0] === 64 && s[1] === 128), JSON.stringify(apt.maps));
+  await aim(page, [1.3, 0, 0.9], [1.5, 1.2, 2.4]);
+  await shot(page, '1_1-door-lit.png');
+  check('no console errors (1.1 fixes)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function okoyeShop(browser) {
   const page = await newPage(browser, '1_2');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
@@ -2212,6 +2464,80 @@ async function uiShots(browser, w, h, suffix) {
   await page.close();
 }
 
+/**
+ * The title's key art (scenes.json titleBackdrop "title_main", titleStreet.ts): Main Street
+ * before dawn framed by its titleView, a suited figure standing too still. Behind the card
+ * it keeps a little life (Game runs the backdrop scene's updateBackdrop in state 'menu'): the
+ * rain falls, the lightbox's tube dips now and then, steady with REDUCE FLASHING. Within the
+ * budget, no errors, and the logo is the 256x64 power-of-two logotype.
+ */
+async function titleKeyArt(browser) {
+  const page = await newPage(browser, 'title-art');
+  await page.goto(`${BASE}?debug=1`);
+  await onTitle(page);
+  await page.keyboard.press('Backquote'); // the debug overlay off, for the shot
+  const art = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    const v = sc?.def.titleView;
+    const logo = document.querySelector('#menu .screen.start img');
+    return {
+      want: g.data.scenes.titleBackdrop,
+      id: sc?.id,
+      backdrop: g.scenes.entry?.backdrop,
+      view: !!v && g.activeCamera !== g.player.camera && g.activeCamera.position.distanceTo({ x: v.pos[0], y: v.pos[1], z: v.pos[2] }) < 1e-6,
+      figure: !!sc?.scene.getObjectByName('figure_title'),
+      calls: g.renderer.info.drawCalls,
+      tris: g.renderer.info.triangles,
+      logo: logo ? [logo.naturalWidth, logo.naturalHeight] : null,
+    };
+  });
+  check(
+    'title key art: the titleBackdrop scene (Main Street) behind the card as a backdrop, framed by its titleView, the suited figure in it',
+    art.want === 'title_main' && art.id === art.want && art.backdrop === true && art.view && art.figure,
+    JSON.stringify(art),
+  );
+  check('title key art within budget (< 150 draw calls, < 50k triangles)', art.calls > 0 && art.calls < 150 && art.tris < 50000, JSON.stringify(art));
+  const pow2 = (n) => n > 0 && (n & (n - 1)) === 0;
+  check('the title logo is a power-of-two logotype (256x64)', !!art.logo && art.logo[0] === 256 && art.logo[1] === 64 && pow2(art.logo[0]) && pow2(art.logo[1]), JSON.stringify(art.logo));
+  // slow life on the card: the rain moves between frames while the state stays 'menu'
+  const rain0 = await page.evaluate(() => window.__game.scenes.current.rain?.[0]?.position.y ?? null);
+  await frames(page, 12);
+  const rain1 = await page.evaluate(() => ({ y: window.__game.scenes.current.rain?.[0]?.position.y ?? null, state: window.__game.state }));
+  check('the title backdrop keeps a little life behind the card (the rain falls in state menu)', rain0 !== null && rain1.y !== rain0 && rain1.state === 'menu', JSON.stringify({ rain0, rain1 }));
+  // the tube's dip: forced due now; with REDUCE FLASHING the lightbox stays steady, without it it dips
+  const glow = (reduce) =>
+    page.evaluate(
+      (reduce) =>
+        new Promise((r) => {
+          const g = window.__game;
+          const sc = g.scenes.current;
+          g.settings.set('reduceFlashing', reduce);
+          sc.dipLeft = 0;
+          sc.dipAt = sc.t;
+          let k = 0;
+          let min = Infinity;
+          let max = -Infinity;
+          const f = () => {
+            const e = sc.signMat.emissiveIntensity;
+            min = Math.min(min, e);
+            max = Math.max(max, e);
+            if (++k >= 20) r({ min, max });
+            else requestAnimationFrame(f);
+          };
+          requestAnimationFrame(f);
+        }),
+      reduce,
+    );
+  const steady = await glow(true);
+  const dips = await glow(false);
+  await page.evaluate(() => window.__game.settings.set('reduceFlashing', false));
+  check('the lightbox dips now and then on the title, and holds steady with REDUCE FLASHING', steady.min === steady.max && dips.min < dips.max, JSON.stringify({ steady, dips }));
+  await shot(page, 'title-key-art.png', { still: true });
+  check('no console errors (title key art)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function noWebGL() {
   // A browser with WebGL switched off: the boot screen must say so, not hang on LOADING.
   const browser = await chromium.launch({ args: ['--disable-3d-apis', '--disable-webgl', '--disable-gpu'] });
@@ -2265,7 +2591,7 @@ async function noWebGL() {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { gpuMemory, endCard, engineFixes, peterHome, prologueP1, prologueP2, walkToWork, okoyeShop, stayBright, cutscene };
+    const CHECKS = { gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, walkToWork, okoyeShop, okoyeBench, stayBright, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -2276,6 +2602,7 @@ async function noWebGL() {
       }
       await testRoomAutostart(browser);
       await menusAndSubtitles(browser);
+      await titleKeyArt(browser);
       await robustness(browser);
       await prologueP1(browser);
       await prologueP2(browser);
@@ -2289,12 +2616,15 @@ async function noWebGL() {
       await gpuMemory(browser);
       await cutscene(browser);
       await peterHome(browser);
+      await peterHomeActing(browser);
       await endCard(browser);
       await engineFixes(browser);
       await stayBright(browser);
+      await prologueFixes(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await okoyeShop(browser);
+      await okoyeBench(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {

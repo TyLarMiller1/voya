@@ -164,13 +164,17 @@ nothing else) and stops the build on any break.
 
 `props/build_city_kit.py` (same toolkit, ~4 s; atlases painted by `props/citykit_atlas.py`, its
 lettering from the game's pixel font `src/ui/pixelFont.ts`) builds the modular day/night city of
-1.1b, 1.3, 2.2 and the 2.7 chase: 35 `SM_` pieces, ~11.3k triangles in all, on four 256 px atlases:
+1.1b, 1.3, 2.2 and the 2.7 chase: 36 `SM_` pieces, ~12.5k triangles in all, on five atlases (256 px; cutout 128):
 `T_CityKit_D` (brick, render, windows, doors, shutters, stoops, trims; `M_CityKit`),
 `T_CityStreet_D` (paving, kerbs, asphalt, street furniture, cars, hoarding; `M_CityStreet`),
 `T_CitySigns_D` (the Halcyon billboard, posters: STAY BRIGHT. STAY SAFE., UNITY NIGHT IN 30 DAYS,
 CURFEW, MISSING; shop fascias, Okoye's lightbox with its dead last R; `M_CitySigns`) and
 `T_CityCutout_D` (RGBA: chain-link, scaffold netting, puddles, chalk hopscotch, tags, a stencil;
-alpha-tested, glTF alphaMode MASK, `M_CityCutout` Masked in Unreal).
+alpha-tested, glTF alphaMode MASK, `M_CityCutout` Masked in Unreal) and `T_CityWreck_D` (the
+burned-out bus; `M_CityWreck`). Signage is the game's pixel font made bold (`Canvas.sign_text`), sized
+on its quad to stay readable at 320x240 from where the script points at it (two-texel stems, letters
+at least 5 screen pixels tall): the billboard from the corner of Main, Okoye's 5 x 1.25 m lightbox
+(square texels, the dead last R a dark tube) from across the road.
 - Facades (pivot: middle of the frontage at footway level, the building runs back along +Y, one
   `UCX_` for its volume plus stoops/pilasters): `SM_Tenement_A` (8 m, five-step stoop, fire escape),
   `SM_Tenement_B` (6 m), `SM_Shopfront_Pawn`, `SM_Shopfront_Laundry`, `SM_Shopfront_Shuttered`
@@ -188,6 +192,11 @@ alpha-tested, glTF alphaMode MASK, `M_CityCutout` Masked in Unreal).
   `SM_Fence_ChainLink` (3 m panel), `SM_Barrier_Jersey`, `SM_Barrier_Crowd`, `SM_RoadWorks`,
   `SM_Cone`, `SM_Scaffold_Bay` (2.6 x 1.3 m, walk-through: poles only collide), `SM_Hoarding`,
   `SM_Hydrant`, `SM_TrashCan`, `SM_BinBags`, `SM_Newsbox`, `SM_Tree_Bare`, `SM_StreetSign_Main`,
+  `SM_Bus_Burned` (11 x 2.5 x 3 m, ~1.2k tris, front +X, doors on the kerb side -Y: the shell of a
+  city-line bus burned where it stopped, windows blown out, gutted to seat frames and ash, the roof
+  fallen in over the middle, tyres melted flat so it sits nose-down; `SOCKET_Door`, `SOCKET_Scuff`
+  (2.2's scuff marks by the rear wheel), `SOCKET_Roof` (the hole); two `UCX_`; for 1.3, 2.2, 2.7;
+  preview `previews/SM_Bus_Burned_v*.png`),
   decals `SM_Decal_Hopscotch`, `SM_Decal_Puddle_A`, `_B` (no collision; a scene puts a film-thin
   `water` collider under a puddle).
 Placing: `placeProp('model.city.<snake_name>', [x, y, z], { rotY })`; yaw -90 turns a facade's
@@ -198,6 +207,7 @@ window with `MAIN_STREET_TO_SHOP`.
 
 ```
 <blender python> art/props/build_city_kit.py [-- only=SM_A,SM_B]
+<blender python> art/props/render_prop_preview.py -- glb=public/assets/models/city/SM_Bus_Burned.glb out=art/previews/SM_Bus_Burned z=1.3 dist=21 res=640x480 views=35,90,150,215,300
 ```
 
 ### Sets (Phase 3)

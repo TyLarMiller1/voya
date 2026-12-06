@@ -1046,10 +1046,11 @@ def shell(mat):
     reveal_we(X0, -1, LIVING_WIN[0], LIVING_WIN[1], SILL, HEAD, A_DADO)
     reveal_we(X1, 1, INNER_DOOR[0], INNER_DOOR[1], 0, DOOR_H, A_GLOSS)
 
-    # back wall outside: brick, facing north (-z), from the yard
+    # back wall outside: brick, facing north (-z), from the yard; down past the yard's slabs (0.34
+    # below the floor) so no sky shows through under it (the white strip along the wall's foot)
     zo = Z0 - T
     tiled(m, (X1 + T, 0, zo), (-1, 0, 0), (0, 1, 0), [0, X1 - X0 + 2 * T, X1 + T - BACK_DOOR[1], X1 + T - BACK_DOOR[0], X1 + T - KITCHEN_WIN[1], X1 + T - KITCHEN_WIN[0]],
-          [-0.15, SILL + 0.1, HEAD, DOOR_H, 2.8], lambda u, v: A_BRICK, 0.64, 0.64,
+          [-0.36, SILL + 0.1, HEAD, DOOR_H, 2.8], lambda u, v: A_BRICK, 0.64, 0.64,
           opening_skip([(X1 + T - BACK_DOOR[1], X1 + T - BACK_DOOR[0], -1, DOOR_H), (X1 + T - KITCHEN_WIN[1], X1 + T - KITCHEN_WIN[0], SILL + 0.1, HEAD)]))
     # a gutter line and a stone lintel over the back door and the window outside
     gbox(m, ((BACK_DOOR[0] + BACK_DOOR[1]) / 2, DOOR_H + 0.07, zo - 0.03), (BACK_DOOR[1] - BACK_DOOR[0] + 0.24, 0.14, 0.06), A_PAVING, skip=('-y',))
@@ -1247,7 +1248,12 @@ def yard(mat):
     for dx in (-0.3, 0.3):
         m.cyl(TR(1.6 + dx, yl + 0.02, zf + 0.6 + dx * 0.36), TR(1.6 + dx, yl + 0.06, zf + 0.6 + dx * 0.36), 0.2, 8, A_DARK)
     m.cyl(TR(-0.4, yl, zf + 1.4), TR(-0.4, yl + 0.18, zf + 1.4), 0.1, 6, A_WASHING)
-    gbox(m, (-2.2, yl + 0.22, zs - 1.0), (0.44, 0.44, 0.44), A_ENAMEL, skip=('-y',))
+    # a galvanised mop bucket by the wall (was a bare enamel cube: it read as a white box) and two
+    # old pots stacked upside down beside it
+    m.cyl(TR(-2.2, yl, zs - 1.0), TR(-2.2, yl + 0.3, zs - 1.0), 0.13, 9, A_GALV, r1=0.16)
+    m.cyl(TR(-2.2, yl + 0.29, zs - 1.0), TR(-2.2, yl + 0.31, zs - 1.0), 0.165, 9, A_DARK, caps=False)
+    for k in range(2):
+        m.cyl(TR(-1.86, yl + 0.06 * k, zs - 0.9), TR(-1.86, yl + 0.06 * k + 0.14, zs - 0.9), 0.1, 7, A_POT, r1=0.075)
     # moss along the foot of the walls
     gbox(m, (0, yl + 0.005, zf + 0.15), (X1 - X0, 0.01, 0.3), A_MOSS)
     ob = m.to_object('SM_PH_Yard', mat)

@@ -20,7 +20,7 @@
   },
   {
     "Name": "p2_morning",
-    "Duration": 54,
+    "Duration": 51.4,
     "LockInput": true,
     "Skippable": true,
     "Actors": [
@@ -30,7 +30,7 @@
   },
   {
     "Name": "1_4_opening",
-    "Duration": 11,
+    "Duration": 13.2,
     "LockInput": true,
     "Skippable": true,
     "Actors": [
@@ -40,6 +40,13 @@
   {
     "Name": "1_4_fridge",
     "Duration": 6.2,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": []
+  },
+  {
+    "Name": "1_4_badge",
+    "Duration": 5,
     "LockInput": true,
     "Skippable": true,
     "Actors": []
@@ -77,7 +84,7 @@
   },
   {
     "Name": "1_2_dusk",
-    "Duration": 9,
+    "Duration": 11.6,
     "LockInput": true,
     "Skippable": true,
     "Actors": []

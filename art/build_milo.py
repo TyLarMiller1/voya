@@ -18,6 +18,8 @@ kids never take theirs off), screen_front, screen_back.
 
 Writes: art/source/SK_Milo.blend, art/textures/T_Milo_D.png, art/export/unreal/SK_Milo.fbx,
 public/assets/models/milo.glb, art/previews/SK_Milo_{front,threequarter,side,back,head_*}.png
+
+Takes: A_Milo_Idle, A_Milo_Talk (a talking beat that starts and ends on the idle).
 """
 
 import math
@@ -30,6 +32,7 @@ import bpy  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 import charkit as ck  # noqa: E402
 import peoplekit as pk  # noqa: E402
+import actingtakes as at  # noqa: E402
 from charkit import Ring, prof, frame_for, FRONT, UP  # noqa: E402
 from peoplekit import (R_TOP, R_SLEEVE, R_A, R_B, R_STRAP, R_HAIR_LOCK, R_SKIN, R_PANTS, R_BOOT, R_SOLE, R_CAP, R2, hexa)  # noqa: E402
 
@@ -241,7 +244,11 @@ def main():
               (scr_b, ck.make_material('M_Screen_Back', None, (0, 0, 0, 1), emission=(0.34, 0.36, 0.37, 1)))]
     pose = pk.idle(7.0, A_POSE, arm_in=3.0, breath=3.0, sway=1.4, sway_period=3.5, head_bow=-1.5, nod=1.5, neck=-1.0, head_turn=0.0,
                    elbow=6.0, clav_drop=2.0, blinks=(0.9, 3.8, 6.0), lid_open=HEAD.lid_open, extra=idle_extra, pelvis_shift=0.010)
-    pk.finish(NAME, 'milo.glb', meshes, HEAD, J, A_POSE, pose, 7.0, height=1.28)
+    ao, _ = pk.finish(NAME, 'milo.glb', meshes, HEAD, J, A_POSE, pose, 7.0, height=1.28)
+    # the acting takes (art/lib/actingtakes.py)
+    takes = [bpy.data.actions[f'A_{NAME}_Idle'],
+             at.gesture(ao, NAME, pose, seconds=2.2, side='r', size=1.1)]
+    at.export_takes(NAME, os.path.join(pk.ROOT, 'public/assets/models/milo.glb'), ao, [o for o, _ in meshes], takes)
     pk.previews(NAME, 1.28, FLAGS)
     pk.head_previews(NAME, HEAD, FLAGS)
     pk.save_blend(NAME, img)

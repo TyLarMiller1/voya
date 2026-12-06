@@ -6,17 +6,23 @@ The title logotype, DISTORTED LIGHT, built from code like every other asset (no 
 Writes art/textures/T_Logo_DistortedLight.png (the source; Unreal: a UMG texture, filter
 Nearest, no mips) and public/assets/ui/T_Logo_DistortedLight.png (assets.json `ui.logo`).
 
-240 x 64 px at the game's own pixel (the title card shows it one image pixel per HUD
-pixel: 320 x 240 view, so it is drawn on the same grid as everything else):
-  - DISTORTED: hand-built letterforms, not a typeface. Heavy condensed capitals drawn as
-    polygons and rasterised to the pixel grid: stems of uneven weight (the left stems
-    heavier than the right, the bars heavier at the top than the bottom), clipped
-    corners, an irregular width per letter, the cream of an old CRT caption darkening
-    toward the foot in four dithered steps, grime eating the lower edges. TV static
-    lives in the counters only (D, O, R, D). A tracking tear slips one band of rows
-    through T and O two pixels sideways, with a red/cyan chroma split at its ends.
-  - LIGHT: stamped into a small worn nicotine-yellow label plate with two rivets, like the
-    maker's plate on a distortion suit's screen housing, between two amber rules.
+256 x 64 px (power of two), drawn at the game's own pixel: the title card and P.2's logo card
+show it one image pixel per HUD pixel (320 x 240 view), on the same grid as the monospace UI.
+
+The look is a title burned into a worn tape, not a game's box art: restrained, cold, a little
+broken.
+  - DISTORTED: a thin, condensed capital drawn as polygons and rasterised to the pixel grid
+    (stems 3 px, bars 2-3 px, 30 px cap height, wide tracking). Every vertex is nudged by a
+    fraction of a pixel and every letter sits a pixel up or down, so the edges step unevenly,
+    like a character generator's caption copied down three generations. Dirty off-white (the
+    UI's bone), flat: no gradient, no bevel, no chrome. A CRT's scanline darkens every other
+    row of the ink; grime bites the lower edges. TV static fills the counters (D, O, R, D).
+    One tracking tear: a band of two rows through T-O-R slips 3 px right, a red fringe
+    where it leaves, a cyan fringe where it lands.
+  - LIGHT: small, tracked out, in a dim sodium amber, broken by the scanlines (one row dropped
+    out, one row slipped a pixel), between two hairline rules.
+  - A 1 px near-black outline for legibility over any backdrop; no drop shadow (the menu
+    CSS adds its own chroma fringe).
 Every random mark is seeded: the script reproduces the file exactly.
 """
 
@@ -27,7 +33,7 @@ import zlib
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-W, H = 240, 64
+W, H = 256, 64
 rng = np.random.default_rng(1998)
 
 
@@ -36,13 +42,13 @@ def hexc(h):
     return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
 
 
-def poly_mask(polys, ox, oy, s, w, h):
-    """Union of polygons (glyph units, y down) scaled by s and offset, sampled at pixel centres."""
+def poly_mask(polys, ox, oy, w=W, h=H):
+    """Union of polygons (pixels, y down) offset by (ox, oy), sampled at pixel centres (even-odd per polygon)."""
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32) + 0.5
     union = np.zeros((h, w), bool)
     for poly in polys:
         inside = np.zeros((h, w), bool)
-        p = [(ox + x * s, oy + y * s) for x, y in poly]
+        p = [(ox + x, oy + y) for x, y in poly]
         n = len(p)
         for i in range(n):
             x0, y0 = p[i]
@@ -60,161 +66,171 @@ def R(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
-# Glyphs: (width, [solid polygons], [cut polygons]) in units of a 22-unit cap height.
-# Hand-set: left stems 5, right stems 4, top bars 4, bottom bars 3-4, corners clipped.
-GLYPHS = {
-    'D': (18, [[(0, 0), (12, 0), (18, 6), (18, 16), (12, 22), (0, 22)]],
-          [[(5, 4), (11, 4), (14, 7), (14, 15), (11, 18.5), (5, 18.5)]]),
-    'I': (6, [[(0, 0), (6, 0), (6, 22), (0.5, 22)]], []),
-    'S': (16, [R(2, 0, 16, 4), R(0, 2, 5, 11.5), R(1.5, 9, 14, 13), R(11, 11, 16, 20), R(0, 18.5, 14, 22), R(11.5, 3, 16, 7), R(0, 15, 5, 19)],
-          [[(0, 0), (3, 0), (0, 3)], [(16, 22), (13, 22), (16, 19)], [(5, 4), (6.5, 4), (5, 5.5)]]),
-    'T': (16, [R(0, 0, 16, 5), R(5, 5, 10.5, 22)], [[(0, 5), (0, 3.5), (1.5, 5)]]),
-    'O': (18, [[(4, 0), (14, 0), (18, 4), (18, 18), (14, 22), (4, 22), (0, 18), (0, 4)]],
-          [[(6.5, 4), (11.5, 4), (14, 6.5), (14, 15.5), (11.5, 18.5), (6.5, 18.5), (5, 16), (5, 6.5)]]),
-    'R': (17, [R(0, 0, 5, 22), [(0, 0), (12, 0), (17, 4), (17, 9.5), (13, 13.5), (0, 13.5)], [(7.5, 12.5), (12.5, 12.5), (17, 22), (11.5, 22)]],
-          [[(5, 4), (11, 4), (12.5, 5.5), (12.5, 8.5), (11, 10), (5, 10)]]),
-    'E': (14, [R(0, 0, 5, 22), R(0, 0, 14, 4), R(0, 9, 11, 12.5), R(0, 18.5, 14.5, 22)], []),
+def jitter(polys, amt):
+    """Nudge every vertex by up to `amt` px (seeded): a hand-cut edge, not a font's."""
+    return [[(x + (rng.random() - 0.5) * 2 * amt, y + (rng.random() - 0.5) * 2 * amt) for x, y in poly] for poly in polys]
+
+
+# DISTORTED: (width, solids, counters) in pixels, cap height 30, y down. Stems 3, bars 2.5.
+CAP = 30
+BIG = {
+    'D': (15, [[(0, 0), (10, 0), (15, 5), (15, 25), (10, 30), (0, 30)]],
+          [[(3, 2.5), (9, 2.5), (12, 5.5), (12, 24.5), (9, 27.5), (3, 27.5)]]),
+    'I': (3, [R(0, 0, 3, 30)], []),
+    'S': (14, [R(1, 0, 14, 2.5), R(0, 1, 3, 15), R(1, 13.5, 13, 16), R(11, 15, 14, 29), R(0, 27.5, 13, 30), R(11, 1, 14, 6), R(0, 24, 3, 29)],
+          []),
+    'T': (15, [R(0, 0, 15, 2.5), R(6, 2.5, 9, 30)], []),
+    'O': (15, [[(3, 0), (12, 0), (15, 3), (15, 27), (12, 30), (3, 30), (0, 27), (0, 3)]],
+          [[(4, 2.5), (11, 2.5), (12, 3.5), (12, 26.5), (11, 27.5), (4, 27.5), (3, 26.5), (3, 3.5)]]),
+    'R': (15, [R(0, 0, 3, 30), [(0, 0), (11, 0), (15, 4), (15, 12), (11, 16), (0, 16)], [(6, 15), (9.5, 15), (15, 30), (11.5, 30)]],
+          [[(3, 2.5), (10, 2.5), (12, 4.5), (12, 11.5), (10, 13.5), (3, 13.5)]]),
+    'E': (12, [R(0, 0, 3, 30), R(0, 0, 12, 2.5), R(0, 13.5, 10, 16), R(0, 27.5, 12, 30)], []),
 }
 WORD = 'DISTORTED'
-S = 1.27           # unit -> pixels (cap height 28 px)
-GAP = 3.2          # units between letters
-KERN = {('T', 'O'): -1.2, ('O', 'R'): -0.4, ('R', 'T'): -0.8}
-LIFT = [0, -1, 0, 0, 1, 0, -1, 0, 1]  # a pixel up or down per letter: set by hand, not by a font
+TRACK = 6
+LIFT = [0, 1, 0, -1, 0, 0, 1, 0, -1]
+
+# LIGHT: cap height 11, stems 2, tracked out.
+SMALL = {
+    'L': (7, [R(0, 0, 2, 11), R(0, 9, 7, 11)]),
+    'I': (2, [R(0, 0, 2, 11)]),
+    'G': (8, [R(1, 0, 8, 2), R(0, 1, 2, 10), R(1, 9, 8, 11), R(6, 5, 8, 10), R(4, 5, 8, 7)]),
+    'H': (8, [R(0, 0, 2, 11), R(6, 0, 8, 11), R(0, 4.5, 8, 6.5)]),
+    'T': (8, [R(0, 0, 8, 2), R(3, 0, 5, 11)]),
+}
+SMALL_TRACK = 8
+
+BONE = hexc('#d8d0bc')
+BONE_LO = hexc('#b4ab95')
+AMBER = hexc('#c29a56')
+RULE = hexc('#6e5634')
 
 
 def build():
-    img = np.zeros((H, W, 3), np.float32)
+    rgb = np.zeros((H, W, 3), np.float32)
     alpha = np.zeros((H, W), np.float32)
+
     # ---- DISTORTED
-    widths = [GLYPHS[c][0] for c in WORD]
-    total = sum(widths) + GAP * (len(WORD) - 1) + sum(KERN.get((a, b), 0) for a, b in zip(WORD, WORD[1:]))
-    x = (W - total * S) / 2
-    top = 4
+    total = sum(BIG[c][0] for c in WORD) + TRACK * (len(WORD) - 1)
+    x0 = (W - total) // 2
+    top = 5
     ink = np.zeros((H, W), bool)
     counters = np.zeros((H, W), bool)
     letter_of = np.full((H, W), -1, np.int32)
+    x = x0
     for i, c in enumerate(WORD):
-        w, solids, cuts = GLYPHS[c]
+        w, solids, cuts = BIG[c]
         oy = top + LIFT[i]
-        m = poly_mask(solids, x, oy, S, W, H)
+        m = poly_mask(jitter(solids, 0.35), x, oy)
         if cuts:
-            m &= ~poly_mask(cuts, x, oy, S, W, H)
-        # counters: inside the glyph's outer hull but not ink (D, O, R)
-        if c in 'DOR':
-            hull = poly_mask([solids[0] if c != 'R' else solids[1]], x, oy, S, W, H)
-            counters |= hull & ~m
+            cm = poly_mask(jitter(cuts, 0.3), x, oy)
+            m &= ~cm
+            counters |= cm & ~m
         ink |= m
         letter_of[m] = i
-        x += (w + GAP + (KERN.get((c, WORD[i + 1]), 0) if i + 1 < len(WORD) else 0)) * S
-    # grime: bites out of the lower edges and a few pocks (a worn caption card, not a clean font)
+        x += w + TRACK
+    word_x1 = x - TRACK
+
+    # grime: bites out of the lower edges, pocks, a dry-brush thinning on the left of two letters
     edge_lo = ink & ~np.roll(ink, -1, 0)
-    bite = edge_lo & (rng.random((H, W)) < 0.18)
-    ink &= ~bite
-    pock = ink & (rng.random((H, W)) < 0.012)
-    # the tracking tear: rows 14-16 of the word through T and O slip 2 px right (less, and the O's
-    # left stroke would break and the O read as a 3)
+    ink &= ~(edge_lo & (rng.random((H, W)) < 0.22))
+    pock = ink & (rng.random((H, W)) < 0.015)
+
+    # the tracking tear through T-O-R: three rows slip 3 px right
     band = np.zeros((H, W), bool)
-    t_cols = np.where((letter_of == 3) | (letter_of == 4))[1]
-    bx0, bx1 = t_cols.min() - 1, t_cols.max() + 4
-    band[top + 14:top + 17, bx0:bx1] = True
-    moved_ink = np.zeros_like(ink)
-    moved_cnt = np.zeros_like(counters)
-    moved_ink[:, 2:] = (ink & band)[:, :-2]
-    moved_cnt[:, 2:] = (counters & band)[:, :-2]
-    ink = (ink & ~band) | moved_ink
-    counters = (counters & ~band) | (moved_cnt & ~ink)
+    cols = np.where((letter_of == 3) | (letter_of == 4) | (letter_of == 5))[1]
+    bx0, bx1 = cols.min() - 2, cols.max() + 5
+    ty = top + 18
+    band[ty:ty + 2, bx0:bx1] = True
+    SHIFT = 3
+    moved = np.zeros_like(ink)
+    moved_c = np.zeros_like(counters)
+    moved[:, SHIFT:] = (ink & band)[:, :-SHIFT]
+    moved_c[:, SHIFT:] = (counters & band)[:, :-SHIFT]
+    ink = (ink & ~band) | moved
+    counters = (counters & ~band) | (moved_c & ~ink)
     red = np.zeros_like(ink)
     cyan = np.zeros_like(ink)
-    red[:, :-1] = moved_ink[:, 1:]
-    cyan[:, 1:] = moved_ink[:, :-1]
-    red &= ~ink
-    cyan &= ~ink & ~red
-    # ---- colours: cream, four dithered steps darker toward the foot, a hot top edge
-    bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) / 16
-    steps = [hexc('#f4ead4'), hexc('#ded2b8'), hexc('#c4b698'), hexc('#a6977a')]
+    red[:, :-1] = moved[:, 1:]          # where the slipped ink came from (its left edges)
+    cyan[:, 1:] = moved[:, :-1]         # where it landed (its right edges)
+    red &= ~ink & band
+    cyan &= ~ink & ~red & band
+
+    # colour: flat bone, a CRT scanline darkening every other row, the foot of each stroke a
+    # step dimmer only where grime has eaten it (no gradient)
     yy, xx = np.mgrid[0:H, 0:W]
-    f = np.clip((yy - top) / 28.0, 0, 0.999) * 3
-    lv = np.floor(f + bayer[yy % 4, xx % 4]).astype(int).clip(0, 3)
-    cream = np.stack(steps)[lv]
-    img[ink] = cream[ink]
-    edge_hi = ink & ~np.roll(ink, 1, 0)
-    img[edge_hi] = hexc('#fff8ea')
-    img[pock] = hexc('#7c705c')
-    img[ink & np.roll(edge_lo, 0, 0) & ~edge_hi] *= 0.82
+    col = np.zeros((H, W, 3), np.float32) + BONE
+    col[(yy % 2) == 1] *= 0.86
+    worn = ink & ~np.roll(ink, -1, 0)
+    col[worn] = BONE_LO
+    col[pock] = hexc('#6c6556')
+    rgb[ink] = col[ink]
     alpha[ink] = 1
-    # static in the counters: phosphor-grey snow, dim, never brighter than the letters
+
+    # static in the counters: sparse grey snow on the dark, never as bright as the ink (the
+    # counter stays a hole you see the scene through; the snow sits in it)
     snow = rng.random((H, W)).astype(np.float32)
-    snow = np.where(snow < 0.5, snow * 0.35, 0.18 + snow * 0.5)
-    img[counters] = (snow[counters, None] * hexc('#c8d4dc'))
-    alpha[counters] = 1
-    img[red] = hexc('#d8281e') * 0.85
-    alpha[red] = 0.85
-    img[cyan] = hexc('#28b4d8') * 0.8
-    alpha[cyan] = 0.75
-    # ---- LIGHT on a maker's plate
-    py0, ph, pw = 40, 17, 72
-    px0 = (W - pw) // 2
-    plate = np.zeros((H, W), bool)
-    plate[py0:py0 + ph, px0:px0 + pw] = True
-    for cy, cx in ((py0, px0), (py0, px0 + pw - 1), (py0 + ph - 1, px0), (py0 + ph - 1, px0 + pw - 1), (py0 + ph - 1, px0 + pw - 2)):
-        plate[cy, cx] = False  # worn corners
-    pcol = np.zeros((H, W, 3), np.float32) + hexc('#bd8732')
-    mott = rng.random((H, W)).astype(np.float32)
-    pcol *= (0.9 + 0.14 * mott)[:, :, None]
-    pcol[py0, :] = hexc('#d9a95a')
-    pcol[py0 + ph - 1, :] = hexc('#7a5226')
-    pcol[:, px0] = hexc('#8a5e2c')
-    pcol[:, px0 + pw - 1] = hexc('#704a22')
-    for k in range(5):  # scratches
-        sy = py0 + 2 + int(rng.random() * (ph - 4))
-        sx = px0 + 3 + int(rng.random() * (pw - 16))
-        ln = 4 + int(rng.random() * 9)
-        pcol[sy, sx:sx + ln] *= 0.78
-    for rx in (px0 + 4, px0 + pw - 6):  # rivets
-        ry = py0 + ph // 2 - 1
-        pcol[ry:ry + 2, rx:rx + 2] = hexc('#3c2a14')
-        pcol[ry, rx] = hexc('#e8c47e')
-    L = {
-        'L': ['##....', '##....', '##....', '##....', '##....', '##....', '##....', '######', '######'],
-        'I': ['##', '##', '##', '##', '##', '##', '##', '##', '##'],
-        'G': ['.####.', '##..##', '##....', '##....', '##.###', '##..##', '##..##', '##..##', '.####.'],
-        'H': ['##..##', '##..##', '##..##', '##..##', '######', '######', '##..##', '##..##', '##..##'],
-        'T': ['######', '######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..'],
-    }
-    word = 'LIGHT'
-    tw = sum(len(L[c][0]) for c in word) + 3 * (len(word) - 1)
-    tx = px0 + (pw - tw) // 2
-    ty = py0 + (ph - 9) // 2
-    stamp = np.zeros((H, W), bool)
-    for c in word:
-        for r, row in enumerate(L[c]):
-            for k, ch in enumerate(row):
-                if ch == '#':
-                    stamp[ty + r, tx + k] = True
-        tx += len(L[c][0]) + 3
-    stamp &= ~(rng.random((H, W)) < 0.07)  # the stamp's ink rubbed off in places
-    pcol[stamp] = hexc('#1e140a')
-    img[plate] = pcol[plate]
-    alpha[plate] = 1
-    # amber rules either side of the plate
-    for a, b in ((44, px0 - 7), (px0 + pw + 7, W - 44)):
-        img[py0 + 8:py0 + 10, a:b] = hexc('#7a5226')
-        alpha[py0 + 8:py0 + 10, a:b] = 1
-    # ---- a hard 1-px black outline and a 2-px drop shadow under everything
+    grain = counters & (rng.random((H, W)) < 0.42)
+    lvl = 0.22 + 0.4 * snow
+    lvl[(yy % 2) == 1] *= 0.7
+    rgb[grain] = lvl[grain, None] * hexc('#c4ccd0')
+    alpha[grain] = 0.85
+    dark = counters & ~grain
+    rgb[dark] = hexc('#0c0d0e')
+    alpha[dark] = 0.55
+
+    rgb[red] = hexc('#c8281e') * 0.9
+    alpha[red] = 0.9
+    rgb[cyan] = hexc('#2aa8c8') * 0.85
+    alpha[cyan] = 0.8
+
+    # ---- LIGHT
+    st = sum(SMALL[c][0] for c in 'LIGHT') + SMALL_TRACK * 4
+    lx0 = (W - st) // 2
+    ly = top + CAP + 8
+    small = np.zeros((H, W), bool)
+    x = lx0
+    for c in 'LIGHT':
+        w, solids = SMALL[c]
+        small |= poly_mask(jitter(solids, 0.2), x, ly)
+        x += w + SMALL_TRACK
+    lx1 = x - SMALL_TRACK
+    # broken by the scanlines: one row dropped out, the row under it slipped a pixel right
+    small[ly + 3] = False
+    row = ly + 7
+    slipped = np.zeros_like(small)
+    slipped[row, 1:] = small[row, :-1]
+    small[row] = slipped[row]
+    lc = np.zeros((H, W, 3), np.float32) + AMBER
+    lc[(yy % 2) == 1] *= 0.86
+    rgb[small] = lc[small]
+    alpha[small] = 1
+    # hairline rules out to the word's width, each broken once
+    ry = ly + 5
+    for a, b in ((x0 + 1, lx0 - 8), (lx1 + 8, word_x1 - 1)):
+        seg = np.zeros(W, bool)
+        seg[a:b] = True
+        gap = a + int(rng.random() * max(1, b - a - 6))
+        seg[gap:gap + 2] = False
+        rgb[ry, seg] = RULE
+        alpha[ry, seg] = 1
+
+    # ---- a 1 px near-black outline around everything (legible over any backdrop)
     solid = alpha > 0
     out = np.zeros_like(solid)
     for dy in (-1, 0, 1):
         for dx in (-1, 0, 1):
-            out |= np.roll(np.roll(solid, dy, 0), dx, 1)
-    shadow = np.zeros_like(solid)
-    shadow[2:, 2:] = (solid | out)[:-2, :-2]
+            if dy or dx:
+                out |= np.roll(np.roll(solid, dy, 0), dx, 1)
+    out &= ~solid
     rgba = np.zeros((H, W, 4), np.float32)
-    rgba[shadow, 3] = 0.75
-    rgba[out, 3] = 1.0
-    rgba[out, :3] = hexc('#040404')
-    rgba[solid, :3] = img[solid]
+    rgba[out, :3] = hexc('#060607')
+    rgba[out, 3] = 0.9
+    rgba[solid, :3] = rgb[solid]
     rgba[solid, 3] = alpha[solid]
-    return np.clip(np.round(rgba[:, :, [0, 1, 2]].clip(0, 255)), 0, 255).astype(np.uint8), np.round(rgba[:, :, 3] * 255).astype(np.uint8)
+    rgb8 = np.clip(np.round(rgba[:, :, :3]), 0, 255).astype(np.uint8)
+    a8 = np.round(rgba[:, :, 3] * 255).astype(np.uint8)
+    return rgb8, a8
 
 
 def write_png(path, rgb, a):

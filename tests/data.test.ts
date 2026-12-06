@@ -313,4 +313,16 @@ describe('checkData', () => {
     expect(errors).toMatch(/zz_named event at t=2: "name" must start with a letter/);
     expect(errors).not.toMatch(/ok_name/);
   });
+
+  it("checks a line's volume (a quiet line: over 0 up to 1) and the 1.4 tall-man line uses it", () => {
+    const d = fresh();
+    const tall = d.dialogue.sequences['1_4_june_tall_man'].lines[0];
+    expect(tall.volume).toBeGreaterThan(0);
+    expect(tall.volume).toBeLessThan(1);
+    tall.volume = 1.5;
+    d.dialogue.sequences['1_4_june_star'].lines[0].volume = 0;
+    const errors = checkData(d, sceneModuleFiles()).errors.join('\n');
+    expect(errors).toMatch(/1_4_060_june[^\n]*"volume" is a linear gain/);
+    expect(errors).toMatch(/1_4_010_june[^\n]*"volume" is a linear gain/);
+  });
 });

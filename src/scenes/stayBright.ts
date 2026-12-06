@@ -40,6 +40,20 @@ const LOCKS = ['upper', 'lower', 'chain'] as const;
 type Lock = (typeof LOCKS)[number];
 
 const _v = new THREE.Vector3();
+/**
+ * "Good morning, Leah." is a quiet scare: it unsettles through the processing (the muted
+ * set's voice comes through the phone-band filter at the broadcast's level, dialogue.json
+ * `phone`) and a slow tear in the picture, never a loud hit. TEAR is the tear's peak, TEAR_DECAY
+ * its fall per second, TEAR_STATIC the screen static at the peak (halved with reduce flashing).
+ */
+const TEAR = 0.55;
+const TEAR_DECAY = 1.2;
+const TEAR_STATIC = 0.22;
+
+/** A thumb turn tried: a twist that holds and springs back (a = seconds since the try). */
+function twist(a: number): number {
+  return a < 0 || a > 0.5 ? 0 : Math.sin((a / 0.5) * Math.PI) * 0.32 * (1 - a);
+}
 
 export default class StayBright extends BaseScene {
   readonly assets = [
@@ -64,6 +78,8 @@ export default class StayBright extends BaseScene {
   // the TV mute
   private muteT = -1;
   private scared = false;
+  /** The tear holds while the set speaks, then fades. */
+  private scareHeld = false;
   // locks: tries this round, rounds done, per-lock animation clocks
   private tried = new Set<Lock>();
   private rounds = 0;
@@ -101,7 +117,7 @@ export default class StayBright extends BaseScene {
     this.cardOverride = null;
     this.broadcasting = false;
     this.muteT = -1;
-    this.scared = false;
+    this.scared = this.scareHeld = false;
     this.tried.clear();
     this.rounds = 0;
     for (const k of LOCKS) this.lockAnim[k] = this.unlocked[k] = -1;
@@ -277,11 +293,12 @@ export default class StayBright extends BaseScene {
     s.tickerTex.offset.x = this.tickerU;
     // the set's light breathes with the picture; a tear spikes it
     const flick = 0.92 + 0.05 * Math.sin(t * 13.1) + 0.03 * Math.sin(t * 31.7) + (this.cardT < 0.12 ? -0.25 : 0);
-    this.tear = Math.max(0, this.tear - dt * 3);
-    s.tvLight.intensity = 2.6 * (flick + this.tear * 0.6);
-    s.tvMat.emissiveIntensity = 0.92 * (flick + this.tear * 0.4);
-    s.tvGlow.opacity = 0.16 * (flick + this.tear * 0.5);
-    ctx.renderer.setStatic('1_1', this.tear * 0.35);
+    this.tear = Math.max(0, this.tear - dt * (this.scareHeld ? 0 : TEAR_DECAY));
+    const calm = ctx.settings.get('reduceFlashing') ? 0.5 : 1;
+    s.tvLight.intensity = 2.6 * (flick + this.tear * 0.5 * calm);
+    s.tvMat.emissiveIntensity = 0.92 * (flick + this.tear * 0.3 * calm);
+    s.tvGlow.opacity = 0.16 * (flick + this.tear * 0.4 * calm);
+    ctx.renderer.setStatic('1_1', this.tear * TEAR_STATIC * calm);
 
     // ---- the mute and its scare
     if (this.muteT >= 0) {
@@ -291,10 +308,11 @@ export default class StayBright extends BaseScene {
       if (!this.scared && m >= SCARE_AT) {
         this.scared = true;
         this.cardOverride = 'anchor';
-        this.tear = 1;
+        this.tear = TEAR;
+        this.scareHeld = true;
         void ctx.dialogue.playLine('1_1_030_halcyon').then(() => {
           if (!this.alive) return;
-          this.tear = 0.8;
+          this.scareHeld = false;
           this.cardOverride = null;
         });
       }
@@ -305,7 +323,6 @@ export default class StayBright extends BaseScene {
     const lu = this.lockAnim.upper >= 0 ? t - this.lockAnim.upper : -1;
     const ll = this.lockAnim.lower >= 0 ? t - this.lockAnim.lower : -1;
     const lc = this.lockAnim.chain >= 0 ? t - this.lockAnim.chain : -1;
-    const twist = (a: number): number => (a < 0 || a > 0.5 ? 0 : Math.sin((a / 0.5) * Math.PI) * 0.32 * (1 - a));
     s.thumbUpper.rotation.z = this.turned('upper', 1.3) + twist(lu);
     s.thumbLower.rotation.z = this.turned('lower', -1.3) + twist(ll) * 0.5;
     // the knob lock: the leaf rattles in its frame against the bolt

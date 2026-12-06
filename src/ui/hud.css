@@ -446,20 +446,26 @@ html:not(.pixel-font) #hud {
   background: radial-gradient(ellipse 50% 34% at 50% 34%, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.62) 50%, rgba(0, 0, 0, 0) 100%);
 }
 /*
- * Title: a key-art frame (scenes.json titleView): the suited figure stands in
- * the corridor mouth under its tube, right of the centred words. The shade
- * sits only where the words are (the top for the logo, a soft column behind
- * the slogan and PRESS START) and at the frame's edges; the figure and its
- * pool of tube light come through at nearly full strength.
+ * Title: a key-art frame (scenes.json titleView, scene title_main): Main Street
+ * before dawn, the road running off into the fog left of centre, and on the
+ * right third, in the lamp's pool under Okoye's lightbox, the suited figure
+ * standing too still. The shade sits only where the words are (the top for
+ * the logo over the dark facades and sky, a soft column behind the slogan and
+ * PRESS START) and at the frame's bottom; the right third (the figure, its
+ * pool, the lightbox) comes through at nearly full strength, and the card's
+ * own vignette is halved so the fog keeps its grey.
  */
 #menu .screen.start {
   background:
-    radial-gradient(ellipse 30% 22% at 50% 50%, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.2) 60%, rgba(0, 0, 0, 0) 100%),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.42) 30%, rgba(0, 0, 0, 0.08) 46%, rgba(0, 0, 0, 0.06) 78%, rgba(0, 0, 0, 0.62) 100%),
-    radial-gradient(ellipse 80% 72% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.7) 100%);
+    radial-gradient(ellipse 30% 20% at 50% 52%, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.16) 60%, rgba(0, 0, 0, 0) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.3) 28%, rgba(0, 0, 0, 0.04) 44%, rgba(0, 0, 0, 0.02) 76%, rgba(0, 0, 0, 0.5) 100%),
+    radial-gradient(ellipse 84% 76% at 50% 50%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.55) 100%);
 }
 #menu .screen.start::before {
-  background: radial-gradient(ellipse 40% 20% at 50% 24%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.3) 55%, rgba(0, 0, 0, 0) 100%);
+  background: radial-gradient(ellipse 36% 18% at 50% 24%, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.26) 55%, rgba(0, 0, 0, 0) 100%);
+}
+#menu .screen.start .fx.vignette {
+  opacity: 0.5;
 }
 /*
  * Pause: a tape on PAUSE. The game stops behind the card but keeps rendering (the
@@ -749,9 +755,9 @@ html:not(.pixel-font) #hud {
   box-shadow: calc(var(--u) * 1) calc(var(--u) * 1) 0 #000;
 }
 #menu .logo img {
-  width: calc(var(--u) * 240);
+  width: calc(var(--u) * 256);
   image-rendering: pixelated;
-  filter: drop-shadow(calc(var(--u) * 1) 0 0 rgba(215, 40, 30, 0.5)) drop-shadow(calc(var(--u) * -1) 0 0 rgba(40, 170, 210, 0.35));
+  filter: drop-shadow(calc(var(--u) * 1) 0 0 rgba(215, 40, 30, 0.38)) drop-shadow(calc(var(--u) * -1) 0 0 rgba(40, 170, 210, 0.28));
   animation: letter-jitter 6s steps(1) infinite;
 }
 
@@ -1635,9 +1641,13 @@ html:not(.pixel-font) #hud {
   line-height: 0;
 }
 #card .card .card-img {
-  width: calc(var(--u) * 240);
+  width: calc(var(--u) * 256);
   image-rendering: pixelated;
-  filter: drop-shadow(calc(var(--u) * 1) 0 0 rgba(215, 40, 30, 0.5)) drop-shadow(calc(var(--u) * -1) 0 0 rgba(40, 170, 210, 0.35));
+  filter: drop-shadow(calc(var(--u) * 1) 0 0 rgba(215, 40, 30, 0.38)) drop-shadow(calc(var(--u) * -1) 0 0 rgba(40, 170, 210, 0.28));
+}
+/* the logotype carries its own broken hairlines either side of LIGHT: no card rules over and under it */
+#card .card.logo .rule {
+  display: none;
 }
 #card .card .rule {
   width: calc(var(--u) * 96);

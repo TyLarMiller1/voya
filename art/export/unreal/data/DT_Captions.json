@@ -252,6 +252,13 @@
     "OncePerScene": false
   },
   {
+    "Name": "sfx.1_4.front_door",
+    "Text": "[The front door shuts]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
     "Name": "amb.apt.city",
     "Text": "[Traffic, three floors down]",
     "Seconds": 3,

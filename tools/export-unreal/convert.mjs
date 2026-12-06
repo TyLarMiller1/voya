@@ -171,6 +171,7 @@ export function dialogueTables(dialogue) {
         Sound: l.sound ?? '',
         Delay: l.delay ?? 0,
         Duration: l.duration ?? 0,
+        Volume: l.volume ?? 1,
         WaitTrigger: l.waitFor?.trigger ?? '',
         WaitEvent: l.waitFor?.event ?? '',
         WaitFlag: l.waitFor?.flag ?? '',
@@ -215,7 +216,31 @@ export function tuningTables(tuning) {
     DialDetent: p.dial.detent,
     Layers: p.layers.map((l) => ({ Frequency: l.frequency, Phase: l.phase, Amplitude: l.amplitude, Noise: l.noise, Start: l.start })),
   }));
-  return { DT_Tuning: rows };
+  // the bench direction (tuning.json `bench`): named camera keys, and the cues that cut / ease
+  // between them on the dialogue's line events (a Sequencer of camera cuts in Unreal)
+  const shots = [];
+  const cues = [];
+  for (const [id, p] of Object.entries(tuning?.puzzles ?? {})) {
+    for (const [name, s] of Object.entries(p.bench?.shots ?? {})) {
+      shots.push({ Name: `${id}_${name}`, Puzzle: id, Shot: name, Camera: cameraKey(s) });
+    }
+    (p.bench?.cues ?? []).forEach((c, i) => {
+      cues.push({
+        Name: `${id}_cue${String(i).padStart(2, '0')}`,
+        Puzzle: id,
+        Index: i,
+        On: c.on,
+        Line: c.line ?? '',
+        Delay: c.delay ?? 0,
+        Shot: c.shot ? `${id}_${c.shot}` : '',
+        Move: c.move ?? 0,
+        Ease: c.ease ?? 'inOut',
+        Dial: c.dial ?? '',
+        Emit: c.emit ?? '',
+      });
+    });
+  }
+  return { DT_Tuning: rows, DT_TuningShots: shots, DT_TuningCues: cues };
 }
 
 /** DT_Captions (sound captions) and the subtitle display settings. */

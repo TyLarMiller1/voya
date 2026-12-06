@@ -798,6 +798,7 @@
     "model.city.decal_hopscotch": { "type": "model", "src": "models/city/SM_Decal_Hopscotch.glb", "placeholder": { "shape": "box", "size": [1.15, 0.01, 2.3], "color": "#6e7a82" } },
     "model.city.decal_puddle_a": { "type": "model", "src": "models/city/SM_Decal_Puddle_A.glb", "placeholder": { "shape": "box", "size": [2.6, 0.01, 1.3], "color": "#6e7a82" } },
     "model.city.decal_puddle_b": { "type": "model", "src": "models/city/SM_Decal_Puddle_B.glb", "placeholder": { "shape": "box", "size": [2.2, 0.01, 1.1], "color": "#6e7a82" } },
+    "model.city.bus_burned": { "type": "model", "src": "models/city/SM_Bus_Burned.glb", "placeholder": { "shape": "box", "size": [11.0, 3.0, 2.5], "color": "#2a2622" } },
     "amb.street.wind": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "noise", "duration": 9, "highpass": 140, "lowpass": 620, "lfoRate": 0.11, "lfoDepth": 0.7 } },
     "amb.street.wires": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "tone", "wave": "sine", "freq": 820, "freqEnd": 860, "duration": 7, "lowpass": 1600, "lfoRate": 0.29, "lfoDepth": 0.9 } },
     "amb.street.traffic": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "noise", "duration": 12, "highpass": 45, "lowpass": 280, "lfoRate": 0.084, "lfoDepth": 0.8 } },
@@ -836,6 +837,9 @@
     "model.flat.dresser": { "type": "model", "src": "models/sets/flat/SM_Flat_Dresser.glb", "placeholder": { "shape": "box", "size": [0.7, 0.85, 0.42], "color": "#4a4234" } },
     "model.flat.toys": { "type": "model", "src": "models/sets/flat/SM_Flat_Toys.glb", "placeholder": { "shape": "box", "size": [0.01, 0.01, 0.01], "color": "#4a4234" } },
     "model.flat.closet_inside": { "type": "model", "src": "models/sets/flat/SM_Flat_ClosetInside.glb", "placeholder": { "shape": "box", "size": [0.01, 0.01, 0.01], "color": "#4a4234" } },
+    "model.flat.kid_wall": { "type": "model", "src": "models/sets/flat/SM_Flat_KidWall.glb", "placeholder": { "shape": "box", "size": [0.01, 0.01, 0.01], "color": "#4a4234" } },
+    "model.flat.kid_floor": { "type": "model", "src": "models/sets/flat/SM_Flat_KidFloor.glb", "placeholder": { "shape": "box", "size": [0.01, 0.01, 0.01], "color": "#4a4234" } },
+    "model.flat.crt_dead": { "type": "model", "src": "models/sets/flat/SM_Flat_CRTDead.glb", "placeholder": { "shape": "box", "size": [0.52, 0.44, 0.46], "color": "#3a342c" } },
     "sfx.p1.stairwell": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "wetStairs" } },
     "sfx.p1.scream": { "type": "audio", "bus": "voice", "src": null, "placeholder": { "kind": "synth", "synth": "scream" } },
     "sfx.p1.tv": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "noise", "duration": 7, "lowpass": 6500, "highpass": 1100 } },
@@ -874,7 +878,8 @@
     "model.peterhome.star": { "type": "model", "src": "models/props/SM_PH_StarSticker.glb", "placeholder": { "shape": "box", "size": [0.09, 0.09, 0.005], "color": "#6a5a44" } },
     "amb.1_4.kitchen": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "noise", "duration": 6, "highpass": 2600, "lowpass": 8000, "lfoRate": 7, "lfoDepth": 0.45 } },
     "amb.1_4.simmer": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "noise", "duration": 5, "highpass": 140, "lowpass": 650, "lfoRate": 5, "lfoDepth": 0.8 } },
-    "amb.1_4.kids": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "murmur" } },
+    "amb.1_4.kids": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "kidsPlay" } },
+    "amb.1_4.clatter": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "houseClatter" } },
     "amb.1_4.tv": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "noise", "duration": 7, "highpass": 320, "lowpass": 2600, "lfoRate": 3, "lfoDepth": 0.7 } },
     "amb.1_4.street": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "noise", "duration": 9, "highpass": 40, "lowpass": 380, "lfoRate": 0.25, "lfoDepth": 0.35 } },
     "amb.1_4.fridge_hum": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "tone", "wave": "sawtooth", "freq": 50, "duration": 2, "lowpass": 260, "highpass": 45 } },
@@ -887,6 +892,7 @@
     "sfx.1_4.plates": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "tone", "wave": "sine", "freq": 2300, "freqEnd": 2200, "duration": 0.3, "decay": 0.07, "highpass": 900 } },
     "sfx.1_4.fridge": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "noise", "duration": 0.35, "lowpass": 420, "decay": 0.12 } },
     "sfx.1_4.door": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "noise", "duration": 0.5, "lowpass": 900, "highpass": 80, "decay": 0.2 } },
+    "sfx.1_4.front_door": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "noise", "duration": 0.35, "lowpass": 600, "highpass": 60, "decay": 0.08 } },
     "model.apt.floor": { "type": "model", "src": "models/props/SM_Apt_Floor.glb", "placeholder": { "shape": "box", "size": [6, 0.02, 4.8], "color": "#6e5440" } },
     "model.apt.walls": { "type": "model", "src": "models/props/SM_Apt_Walls.glb", "placeholder": { "shape": "box", "size": [6, 2.55, 4.8], "color": "#8c8a6c" } },
     "model.apt.ceiling": { "type": "model", "src": "models/props/SM_Apt_Ceiling.glb", "placeholder": { "shape": "box", "size": [6, 0.02, 4.8], "color": "#6a6458" } },
@@ -1010,20 +1016,20 @@
       "type": "audio",
       "src": null,
       "bus": "sfx",
-      "placeholder": { "kind": "tone", "wave": "square", "freq": 150, "freqEnd": 70, "duration": 0.2, "decay": 0.06, "lowpass": 1700, "highpass": 90 }
+      "placeholder": { "kind": "synth", "synth": "lockBolt" }
     },
     "sfx.apt.lock.knob": { "type": "audio", "src": null, "bus": "sfx", "placeholder": { "kind": "synth", "synth": "doorRattle" } },
     "sfx.apt.lock.chain": {
       "type": "audio",
       "src": null,
       "bus": "sfx",
-      "placeholder": { "kind": "noise", "duration": 0.4, "decay": 0.14, "lowpass": 7000, "highpass": 2200, "lfoRate": 22, "lfoDepth": 0.8 }
+      "placeholder": { "kind": "synth", "synth": "lockChain" }
     },
     "sfx.apt.lock.unlock": {
       "type": "audio",
       "src": null,
       "bus": "sfx",
-      "placeholder": { "kind": "tone", "wave": "square", "freq": 260, "freqEnd": 140, "duration": 0.14, "decay": 0.04, "lowpass": 2200 }
+      "placeholder": { "kind": "synth", "synth": "lockUnlock" }
     },
     "sfx.apt.door.open": {
       "type": "audio",

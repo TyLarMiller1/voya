@@ -63,6 +63,8 @@ conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Locatio
 | `DT_Interactables` | `<scene>__<id>` | Scene, Id, Location, RadiusCm, Prompt, Examine, Sound (the use sound, an asset id; empty = none), Condition, Actions |
 | `DT_TextMessages` | text id (`1_2_text_peter`) | Scene, From (speaker id), FromName, Text: a text message on the phone widget (quoted word for word from the scene's stage direction in `script.md`) |
 | `DT_Tuning` | puzzle id (`1_2_adeyemi`) | Scene, Tolerance, Window, Hold, Decay (seconds and frequency units as authored), Dial* (min/max frequency, mouse/wheel/keys/stick/triggers rates, detent), Layers (array of `{ Frequency, Phase, Amplitude, Noise, Start }`, in order): the tuning minigame's rules are in `src/minigames/tuning/tuningLogic.ts` |
+| `DT_TuningShots` | `<puzzle>_<shot>` (`1_2_adeyemi_okoye`) | Puzzle, Shot, Camera (a camera key: Location, Rotation, LookAt, FovH, FovV, converted): the named bench shots of tuning.json `bench.shots` |
+| `DT_TuningCues` | `<puzzle>_cue<nn>` | Puzzle, Index, On (`start` the player sits down, `line` / `lineEnd` a dialogue line, `burst` / `burstEnd` the scripted interruption, `lock`), Line, Delay (s), Shot (a `DT_TuningShots` row, '' = none), Move (s to ease there, 0 = a cut), Ease, Dial (`start` / `hold` / `free`), Emit (a custom event for the level): the bench direction, a Sequencer of camera cuts driven by the dialogue events |
 | `DT_Cutscenes` | cutscene id | Duration, LockInput, Skippable, Actors |
 | `DT_CutsceneEvents` | `<cutscene>_<name>` (the event's optional `name`), else `<cutscene>_<t in centiseconds, 4 digits>_<do>` with `_2`, `_3`... for a repeat at the same time: stable when events are inserted elsewhere. Rows are in time order | Cutscene, Time, Do, Mode, Id, Asset, Action, Param, Key, Event, Text, Color, Value (post `to`; fade `to`, 1 = black when absent; flag value; sound `volume`, a linear gain, 1 when absent), Duration, Ease, HasFrom, From, HasTo, To, Location, Pose, Spawn, FadeOut, FadeIn (a `scene` event's fades in seconds; -1 = the target scene's own), Payload |
 
@@ -207,11 +209,11 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
 
 ## City kit (1.1b, 1.3, 2.2, 2.7)
 
-`art/props/build_city_kit.py` writes 35 `SM_` pieces to `art/export/unreal/props/city/` (list and
+`art/props/build_city_kit.py` writes 36 `SM_` pieces to `art/export/unreal/props/city/` (list and
 pivots: art/README.md "Static props"). Import as the fixtures below: Static Mesh, Combine Meshes on,
-Import Collision on (`UCX_`), sockets from `SOCKET_` empties, Uniform Scale 1.0. Four materials, one
-per atlas: `M_CityKit`, `M_CityStreet`, `M_CitySigns` (opaque, BaseColor = texture x vertex colour
-AO) and `M_CityCutout` (**Masked**, opacity mask = the texture's alpha, clip 0.5, two-sided: the
+Import Collision on (`UCX_`), sockets from `SOCKET_` empties, Uniform Scale 1.0. Five materials, one
+per atlas: `M_CityKit`, `M_CityStreet`, `M_CitySigns`, `M_CityWreck` (the burned bus `SM_Bus_Burned`;
+opaque, BaseColor = texture x vertex colour AO) and `M_CityCutout` (**Masked**, opacity mask = the texture's alpha, clip 0.5, two-sided: the
 chain-link, scaffold netting, chalk and puddle decals; the web build alpha-tests at 0.5 and batches
 it apart). Okoye's `emit_sign` and the lamp's `emit_lamp` take `MI_CitySigns_Emit` /
 `MI_CityStreet_Emit` (unlit; the sign glows by day at ~0.9, the dead last R is painted dark in the
