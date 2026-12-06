@@ -14,6 +14,7 @@ import { BURST_SWELL, WARN_SEC } from '../audio/foley';
 import { PhoneScreen } from './shop/phoneScreen';
 import { keyLabel, padGlyphGeneration, padLabel } from '../ui/keyLabel';
 import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLight';
+import { FaceExpressions, faceAssetIds, type FaceExpression } from './shared/faceExpressions';
 
 /**
  * 1.2 Okoye's Repair: a cramped electronics shop on Main Street, by day.
@@ -170,6 +171,16 @@ export const OKOYE_TUNE = {
 };
 type OkoyeTune = typeof OKOYE_TUNE;
 
+// ---- Okoye's face per line (FaceExpressions: set as the line starts, held until the next entry) ----
+// a dry fondness on the greeting that holds through her comeback, back to work for the suit; the two
+// warnings (Halcyon, the window) sad, then neutral again once she is at the bench
+const OKOYE_FACE: Readonly<Record<string, FaceExpression>> = {
+  '1_2_010_okoye': 'smile',
+  '1_2_030_okoye': 'neutral',
+  '1_2_060_okoye': 'sad',
+  '1_2_080_okoye': 'sad',
+};
+
 // ---- her phone in the tail (ViewArms A_LeahArms_PhoneRead: up by 0.68 s, held, lowered from 3.55, gone by 4.4) ----
 /** While she reads past the take's hold, it is re-entered at PHONE_HOLD_FROM on reaching PHONE_HOLD_LOOP (the two poses are a millimetre apart). */
 const PHONE_HOLD_LOOP = 3.3;
@@ -281,6 +292,7 @@ export default class OkoyeShop extends BaseScene {
     'sfx.shop.counter_bell', 'sfx.shop.door', 'sfx.shop.slide', 'sfx.shop.set_down', 'sfx.shop.radio_off',
     'sfx.tuning.static', 'sfx.tuning.tone', 'sfx.tuning.tick', 'sfx.tuning.lock', 'sfx.suit.burst', 'sfx.suit.warn', 'sfx.static.suit',
     'sfx.phone.buzz', 'sfx.door.locked', 'sfx.voice.murmur', 'sfx.cine.tone', 'model.arms.leah',
+    ...faceAssetIds('okoye'),
   ];
 
   private radioH: AudioHandle | null = null;
@@ -319,6 +331,8 @@ export default class OkoyeShop extends BaseScene {
 
   // actors and moving parts
   private okoye!: THREE.Object3D;
+  /** His face (texture-swap expressions on his baked head material; null without variants). */
+  private okoyeFace: FaceExpressions | null = null;
   private okoyeYaw = 0;
   private okoyeTurnRate = 1.2;
   /** Okoye's baked face key (OKOYE_KEY): its gain, full while the radio plays. */
@@ -417,6 +431,7 @@ export default class OkoyeShop extends BaseScene {
     this.okoye = this.addModel('model.okoye', this.okoyeMark.pos, this.okoyeMark.yaw, { collide: true, name: 'okoye' });
     this.playIdle(this.okoye);
     bakeCharacterLight(this.okoye, OKOYE_KEY, (m, g) => this.ownGeometry(m, g), (m) => this.own(m), this.okoyeKey);
+    this.okoyeFace = FaceExpressions.for(this.okoye, this.ctx.assets, { inPlace: true });
     // his own suit's screens, worn low indoors (OKOYE_SCREEN): his face is the subject of the greeting, and
     // his chest screen must not read as the unit he slides over (the unit lies off to his side,
     // marks suit_counter -> suit_mat)
@@ -672,6 +687,7 @@ export default class OkoyeShop extends BaseScene {
     super.enter(ctx, spawnId);
     this.okoyeKey.value = 1;
     this.registerSpeaker('okoye', this.okoye, 1.3);
+    this.okoyeFace?.set('neutral');
     const a = ctx.audio;
     this.t = 0;
     this.running = false;
@@ -724,6 +740,8 @@ export default class OkoyeShop extends BaseScene {
     this.okoye.visible = true;
 
     this.on('dialogue:line', ({ id }) => {
+      const face = OKOYE_FACE[id];
+      if (face) this.okoyeFace?.set(face);
       if (id === '1_2_030_okoye' && this.slideT < 0 && !ctx.flags.get('1_2_slid')) this.startSlide();
       if (id === '1_2_080_okoye' && this.glanceUntil < Infinity) {
         // his quiet line: a look out at the street first, then he turns to her for "Fix the suit, Leah."
@@ -734,7 +752,10 @@ export default class OkoyeShop extends BaseScene {
       this.armCues('line', id);
     });
     this.on('dialogue:lineEnd', ({ id }) => {
-      if (id === '1_2_080_okoye') this.glanceUntil = -1;
+      if (id === '1_2_080_okoye') {
+        this.glanceUntil = -1;
+        this.okoyeFace?.set('neutral');
+      }
       this.armCues('lineEnd', id);
     });
     // the greet cut short before "Mrs. Adeyemi's...": the suit still slides over (never stranded)
