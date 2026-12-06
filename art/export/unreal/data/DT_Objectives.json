@@ -51,62 +51,52 @@
   },
   {
     "Name": "1_4_say_hi_kids",
-    "Text": "Say hello to June and Milo",
+    "Text": "Say hi to the kids",
     "DisplaySeconds": 5
   },
   {
     "Name": "1_4_say_hi_june",
-    "Text": "Say hello to June",
+    "Text": "Say hi to June",
     "DisplaySeconds": 5
   },
   {
     "Name": "1_4_talk_milo",
-    "Text": "Say hello to Milo",
-    "DisplaySeconds": 5
-  },
-  {
-    "Name": "1_4_see_dana",
-    "Text": "Say hello to Dana in the kitchen",
-    "DisplaySeconds": 5
-  },
-  {
-    "Name": "1_4_see_peter",
-    "Text": "Say hello to Peter",
+    "Text": "Say hi to Milo",
     "DisplaySeconds": 5
   },
   {
     "Name": "1_4_play_count",
-    "Text": "Turn your back on June and count",
+    "Text": "Play along: turn away and count for June",
     "DisplaySeconds": 5
   },
   {
     "Name": "1_4_play_seek",
-    "Text": "Find June's star: her screen hisses when close",
+    "Text": "Find June's star",
     "DisplaySeconds": 5
   },
   {
     "Name": "1_4_plates",
-    "Text": "Help Dana: take the plates to the table",
+    "Text": "Give Dana a hand with the plates",
     "DisplaySeconds": 5
   },
   {
     "Name": "1_4_set_plates",
-    "Text": "Set the plates on the table",
+    "Text": "Lay the table",
     "DisplaySeconds": 5
   },
   {
     "Name": "1_4_squash",
-    "Text": "Get the squash from the fridge",
+    "Text": "Fetch the squash from the fridge",
     "DisplaySeconds": 5
   },
   {
     "Name": "1_4_set_squash",
-    "Text": "Put the squash on the table",
+    "Text": "Take the squash to the table",
     "DisplaySeconds": 5
   },
   {
     "Name": "1_4_find_peter",
-    "Text": "Find Peter on the back step",
+    "Text": "Go and sit with Peter out back",
     "DisplaySeconds": 5
   },
   {

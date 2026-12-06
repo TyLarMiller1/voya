@@ -392,9 +392,10 @@ def paint(C, path):
     Q = pk.to_512(P)
     pal = dict(skin=skin, hair=V['hair_col'])
     pal.update(V['face'])
+    pal.update(planes=1.0, bands=0.5, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004)
     pk.paint_face(Q, C.H, pal)
     pk.paint_hair_shell(Q, V['hair_col'], skin=skin, style=('crop' if V['hair']['style'] == 'crop' else 'strands'), part=V['hair'].get('part'),
-                        grey=V.get('grey', 0.0), sheen=0.2)
+                        grey=V.get('grey', 0.0), sheen=0.2, clumps=(0 if V['hair']['style'] == 'crop' else 8), edge=0.1)
     pk.paint_ears_lids(Q, ear=skin, lid=skin)
     Q.region(R2(pk.R_EAR))[:] *= 0.9
     Q.region(R2(pk.R_LID))[:] *= 0.88

@@ -90,11 +90,12 @@ SHIRT = [
     (0.712, 0.122, 0.083, 0.078, 2.2),
     (0.672, 0.124, 0.081, 0.080, 2.2),
 ]
-S = dict(zc_f=0.888, f0_f=0.078, wf=0.24, hf=0.19, df=0.088, zc_b=0.905, f0_b=0.070, wb=0.21, hb=0.165, db=0.072,
+S = dict(zc_f=0.888, f0_f=0.094, wf=0.24, hf=0.19, df=0.088, zc_b=0.905, f0_b=0.070, wb=0.21, hb=0.165, db=0.072,
          strap=[(0.072, -0.110, 0.986), (0.074, -0.082, 0.995), (0.076, -0.058, 1.004), (0.077, -0.030, 1.016), (0.078, 0.000, 1.021),
                 (0.078, 0.030, 1.016), (0.077, 0.055, 1.004), (0.075, 0.072, 0.994), (0.073, 0.094, 0.988)],
          strap_w=0.032, strap_t=0.006, side=[(0.121, -0.110, 0.80), (0.128, -0.070, 0.790), (0.124, -0.030, 0.786)],
-         cinch=(0.770, 0.796, 0.119, 0.086, 0.074), knob=True)
+         cinch=(0.770, 0.796, 0.119, 0.086, 0.074), knob=True,
+         tilt=-14.0)  # the chest set tipped up on his belly: from a grown-up's eye height the screen faces you
 
 
 def build_body(b):
@@ -128,13 +129,14 @@ def build_body(b):
 
     front, back = pk.suit(b, S)
     spots = pk.housing_sticker_spots(S, front, back)
-    for spot, kind, size, rot in (('f_tl', 'dino', 0.046, -12), ('f_br', 'star', 0.036, 18), ('top', 'sun', 0.040, 30),
-                                  ('flank_l', 'dino', 0.044, 8), ('b_tl', 'star', 0.038, -20), ('b_br', 'sun', 0.036, 10)):
+    # big, bright stickers on the bezel corners, the top and the flank: they must read across a room
+    for spot, kind, size, rot in (('f_tl', 'dino', 0.060, -12), ('f_br', 'star', 0.050, 18), ('top', 'sun', 0.058, 30),
+                                  ('flank_l', 'dino', 0.060, 8), ('b_tl', 'star', 0.052, -20), ('b_br', 'sun', 0.048, 10)):
         c, n = spots[spot]
         pk.sticker(b, c, n, size, kind, rot)
     # one on the left strap's front run, one on his sleeve
     p = Vector(S['strap'][2])
-    pk.sticker(b, p, pk.strap_normals([p], (0, 0, 0.92))[0], 0.026, 'star', 25, w={'spine_03': 0.6, 'clavicle_l': 0.4}, lift=0.0075)
+    pk.sticker(b, p, pk.strap_normals([p], (0, 0, 0.92))[0], 0.034, 'star', 25, w={'spine_03': 0.6, 'clavicle_l': 0.4}, lift=0.0075)
     return front, back
 
 
@@ -200,16 +202,17 @@ def paint(path):
     Q = pk.to_512(P)
     pk.paint_stickers(Q)
     pk.paint_face(Q, HEAD, dict(
+        planes=1.0, bands=0.5, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004,
         skin=SKIN, side_dark=0.38, under_eye=('#7a5a54', 0.10), nose=('#a8624e', 0.12), cheek=('#a8604c', 0.24),
         lip_up='#8a5248', lip_lo='#94584c', lip_k=0.55, iris='#3a2a1c', iris_ring='#221810', white='#c0b4a6',
         brow='#2a201a', brow_w=0.75, brow_lift=0.3, rim=('#a07068', 0.15), hair='#2a2220', freckles=0.35,
         eye_w=HEAD.eye, eye_h=HEAD.eye, sockets=0.14, hollows=0.0, mouth_down=0.0,
     ), hairline=hairline)
-    pk.paint_hair_shell(Q, '#2e2622', sheen=0.3, part=None, skin=SKIN, style='tufts', tone='#2a2220')
+    pk.paint_hair_shell(Q, '#2e2622', sheen=0.3, part=None, skin=SKIN, style='tufts', tone='#2a2220', clumps=7, edge=0.1)
     pk.paint_strands(Q, R_HAIR_LOCK, '#332a26', period=5, amp=0.4)
     pk.paint_ears_lids(Q, ear='#74523f', lid='#7a5a48')
     # his suit: teal moulded plastic (the one bright thing on him), stickers everywhere
-    pk.paint_housing(Q, '#3a7276', bezel=1.18, grime=0.5, label=False)
+    pk.paint_housing(Q, '#3f8a8c', bezel=1.18, grime=0.5, label=False)
     for kind, u, v, px, rot in (('dino', 0.31, 0.45, 18, 0), ('star', 0.82, 0.38, 14, 1), ('sun', 0.56, 0.42, 16, 0),
                                 ('heart', 0.06, 0.5, 12, 0), ('star', 0.70, 0.76, 12, 2), ('dino', 0.93, 0.74, 14, 0), ('star', 0.2, 0.76, 10, 1)):
         pk.paste_sticker(Q, kind, u, v, px, rot)
@@ -234,8 +237,8 @@ def main():
     b = ck.Builder()
     front, back = build_body(b)
     body = b.to_object(f'SK_{NAME}', sharp_angle=55)
-    scr_f = pk.suit_screen('screen_front', front, gain=0.45)  # dimmed indoors (glTF extras -> userData.screenGain)
-    scr_b = pk.suit_screen('screen_back', back, gain=0.45)
+    scr_f = pk.suit_screen('screen_front', front, gain=0.6)  # dimmed indoors (glTF extras -> userData.screenGain)
+    scr_b = pk.suit_screen('screen_back', back, gain=0.6)
     img = paint(os.path.join(pk.ROOT, f'art/textures/T_{NAME}_D.png'))
     meshes = [(body, ck.make_material(f'M_{NAME}', img)),
               (scr_f, ck.make_material('M_Screen_Front', None, (0, 0, 0, 1), emission=(0.34, 0.36, 0.37, 1))),

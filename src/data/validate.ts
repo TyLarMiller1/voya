@@ -110,7 +110,8 @@ export const KNOWN_KEYS = {
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'lights', 'bake', 'sounds', 'glows'],
+  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'lights', 'bake', 'sounds', 'glows', 'tuning'],
+  sceneTuning: ['value', 'unit', 'note'],
   light: ['id', 'type', 'color', 'intensity', 'pos', 'range', 'decay', 'target', 'angle', 'penumbra', 'ground', 'socket', 'offset', 'flicker', 'variant', 'note'],
   bakeEmitter: ['id', 'pos', 'radius', 'color', 'wrap', 'dir', 'pow', 'note'],
   sound: ['sound', 'pos', 'volume', 'refDistance', 'loop', 'note'],
@@ -499,8 +500,38 @@ export function checkBake(list: unknown, where: string, err: (m: string) => void
   });
 }
 
+/** scenes.json `tuning` units (schema.ts SceneTuningUnit). */
+export const SCENE_TUNING_UNITS = ['m', 'mps', 's', 'db', 'deg', 'hz', 'ratio', 'count'] as const;
+
+/** A scene's design numbers (scenes.json `tuning`): camelCase keys, finite values, known units. */
+function checkSceneTuning(id: string, s: ScenesData['scenes'][string], err: (m: string) => void): void {
+  if (s.tuning === undefined) return;
+  if (!s.tuning || typeof s.tuning !== 'object' || Array.isArray(s.tuning)) {
+    err(`scene ${id}: "tuning" must be an object of key -> number or { value, unit?, note? }`);
+    return;
+  }
+  for (const [key, v] of Object.entries(s.tuning)) {
+    const w = `scene ${id} tuning ${key}`;
+    if (!/^[a-z][A-Za-z0-9]*$/.test(key)) err(`${w}: tuning keys are camelCase (letters and digits, a lower-case first letter)`);
+    if (typeof v === 'number') {
+      if (!finite(v)) err(`${w}: must be a finite number`);
+      continue;
+    }
+    if (!v || typeof v !== 'object') {
+      err(`${w}: must be a number or { value, unit?, note? }`);
+      continue;
+    }
+    unknownKeys(v, KNOWN_KEYS.sceneTuning, w, err);
+    if (!finite(v.value)) err(`${w}: "value" must be a finite number`);
+    if (v.unit !== undefined && !(SCENE_TUNING_UNITS as readonly string[]).includes(v.unit)) err(`${w}: "unit" must be one of ${SCENE_TUNING_UNITS.join(', ')}`);
+    if (v.unit === 'count' && finite(v.value) && !Number.isInteger(v.value)) err(`${w}: a "count" is a whole number`);
+    if (v.note !== undefined && typeof v.note !== 'string') err(`${w}: "note" must be text`);
+  }
+}
+
 /** A scene's marks, walker paths and beat timelines. */
 function checkLayout(id: string, s: ScenesData['scenes'][string], d: GameData, err: (m: string) => void): void {
+  checkSceneTuning(id, s, err);
   for (const [name, m] of Object.entries(s.marks ?? {})) {
     const w = `scene ${id} mark ${name}`;
     unknownKeys(m, KNOWN_KEYS.mark, w, err);

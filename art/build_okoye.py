@@ -63,16 +63,16 @@ B = pk.BodySpec(
 )
 
 FEAT_OLD = dict(brow=1.7, glabella=1.6, sockets=1.2, undereye=1.7, cheekbones=1.1, hollows=1.35, chin=1.15, jawangle=1.5,
-                upperlip=1.8, lowerlip=2.0, nostrils=1.6, bridge=0.75, temples=1.3, mouthline=1.3,
+                upperlip=1.8, lowerlip=2.0, nostrils=1.25, bridge=1.0, temples=1.3, mouthline=1.3,
                 beard=0.0024, moustache=0.0016)
 FEAT_YOUNG = dict(FEAT_OLD, hollows=1.05, undereye=1.0, temples=1.0, beard=0.0028, moustache=0.0018)
 HEAD = pk.Head.scaled(
     s=1.07, eye=H - 0.109 - 0.003 - 0.008, y0=-0.004 if YOUNG else -0.016,
-    feat=FEAT_YOUNG if YOUNG else FEAT_OLD, nose=1.0, nose_w=1.4, jaw_w=1.10, cheek_w=1.03, ear=1.0, neck_w=1.25,
+    feat=FEAT_YOUNG if YOUNG else FEAT_OLD, nose=0.8, nose_w=1.45, jaw_w=1.10, cheek_w=1.03, ear=1.0, neck_w=1.25,
     lid_open=0.24 if YOUNG else 0.30, eye_w=11.0,
     hairline=[1.643, 1.645, 1.643, 1.636, 1.612, 1.592, 1.55, 1.50, 1.488] if YOUNG else [1.650, 1.652, 1.653, 1.648, 1.626, 1.596, 1.552, 1.50, 1.486],
 )
-HAIR = dict(style='crop', thick=1.15 if YOUNG else 0.9)
+HAIR = dict(style='crop', thick=1.15 if YOUNG else 0.62)  # close-cropped: a few millimetres of coils, never a cap
 
 J = B.joints(HEAD)
 A_POSE = 30.0
@@ -309,7 +309,9 @@ def belt_ring(z, org, d, hw, depth):
 
 def screens():
     if not YOUNG:
-        return [pk.suit_screen('screen_front', SUIT['front']), pk.suit_screen('screen_back', SUIT['back'])]
+        # the glass sits nearly flush and domed, so the static still reads glancing past him at the bench
+        return [pk.suit_screen('screen_front', SUIT['front'], inset=0.004, bulge=0.012),
+                pk.suit_screen('screen_back', SUIT['back'], inset=0.004, bulge=0.012)]
     f, d, a, up, W, Hh = SUIT['front']
     return [pk.screen_mesh('screen_front', f - d * 0.008, d, a, up, W * 0.96, Hh * 0.96, 0.006)]
 
@@ -445,7 +447,7 @@ def paint(path):
         P.blob(E, 16, 40, 8, 10, 0.75)
         # suit housing (as the figure's Halcyon box: warm grey plastic, the bezel lighter)
         S = pk.R_RIG_B
-        P.fill(S, '#5a5244')
+        P.fill(S, '#45423c')  # dark moulded plastic, the Halcyon grey gone brown with shop dust (not crate cardboard)
         P.noise(S, 6, 0.07)
         P.speckle(S, 0.12, 0.25)
         hv = lambda v: int(v * 32)  # noqa: E731
@@ -462,7 +464,7 @@ def paint(path):
         for u0 in (0.25, 0.75):
             x0 = int(u0 * 64) + 1
             for kk in range(4):
-                P.rect_mul(S, x0, hv(0.32) + kk * 2, x0 + 5, hv(0.32) + kk * 2 + 1, 0.4)
+                P.rect_mul(S, x0 + 1, hv(0.36) + kk * 2, x0 + 4, hv(0.36) + kk * 2 + 1, 0.7)
             P.rect_mul(S, int(u0 * 64), hv(0.28), int((u0 + 0.125) * 64), hv(0.65), 0.78)
         P.rect_mul(S, 0, hv(0.28), 8, hv(0.65), 0.7)
         P.fill((128, 96, 144, 104), '#3a352c')
@@ -519,8 +521,9 @@ def paint(path):
         rim=('#5a3a30', 0.15), under_eye=('#3a241b', 0.3), age=0.0 if YOUNG else 0.9, crease=0.68,
         beard=('#6f6a63' if not YOUNG else '#18130f', 0.8), hairline_soft=0.002,
     )
+    pal.update(planes=1.1, bands=0.5, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.006)
     pk.paint_face(Q, HEAD, pal)
-    pk.paint_hair_shell(Q, '#3c3833' if not YOUNG else '#17130f', skin=skin, style='crop', grey=0.42 if not YOUNG else 0.0)
+    pk.paint_hair_shell(Q, '#3c3833' if not YOUNG else '#17130f', skin=skin, style='crop', grey=0.3 if not YOUNG else 0.0, edge=0.14)
     pk.paint_ears_lids(Q, '#56362a', '#4e3226', '#120a07')
     Q.posterize(64)
     return Q.save(path, f'T_{NAME}_D')

@@ -101,13 +101,13 @@
     "Shot": "okoye",
     "Camera": {
       "Location": {
-        "X": 210,
-        "Y": -130,
+        "X": 142,
+        "Y": -203,
         "Z": 142
       },
       "Rotation": {
-        "Pitch": -1.8121,
-        "Yaw": 152.354,
+        "Pitch": -1.8132,
+        "Yaw": 121.8452,
         "Roll": 0
       },
       "LookAt": {
@@ -133,13 +133,13 @@
     "Shot": "okoyePush",
     "Camera": {
       "Location": {
-        "X": 192,
-        "Y": -120,
+        "X": 132,
+        "Y": -186,
         "Z": 143
       },
       "Rotation": {
-        "Pitch": -1.0166,
-        "Yaw": 152.5256,
+        "Pitch": -1.0121,
+        "Yaw": 122.0054,
         "Roll": 0
       },
       "LookAt": {

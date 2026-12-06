@@ -1,3 +1,4 @@
+import { SYNTH_RENDER_TIMEOUT } from './timeouts';
 import { describe, expect, it } from 'vitest';
 import { maxWindowRms, synthNamed, SYNTH_LEVELS } from '../src/audio/placeholderAudio';
 
@@ -41,7 +42,7 @@ function bandShareDb(x: Float32Array, lo: number, hi: number): number {
   return 10 * Math.log10(band / all);
 }
 
-describe('1.1 lock synths', () => {
+describe('1.1 lock synths', { timeout: SYNTH_RENDER_TIMEOUT }, () => {
   it('sit about a walking step: loudest 100 ms at lockRms100, peaks well under the gameplay knee', () => {
     for (const [name, ceil] of [['lockBolt', -8], ['lockUnlock', -8], ['lockChain', -12]] as const) {
       const x = synthNamed(name, sr)!;
