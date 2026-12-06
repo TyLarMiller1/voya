@@ -209,6 +209,12 @@ export default class P2Scene extends FlatScene {
       this.tv.position.set(mid.x, mid.y + TV_IN_ARMS.dy, mid.z + TV_IN_ARMS.dz);
     } else this.tv.position.set(0, 0.36, -7.86);
     this.tv.rotation.set(TV_IN_ARMS.tilt, 0, 0);
+    // the light goes into the scene where the socket put it (the set never moves): the door shot
+    // hides the set, and a light hidden with it would leave the render list, change the light
+    // count and recompile every lit program on the cut (12 links in full view); its intensity
+    // goes to zero there instead (update)
+    this.tv.updateMatrixWorld(true);
+    this.scene.attach(this.tvLight);
     this.tv.traverse((o) => {
       o.frustumCulled = false;
     });
@@ -310,7 +316,7 @@ export default class P2Scene extends FlatScene {
       ctx.cutscenes.camera.position.z < this.closetZ && !this.leah.obj.visible;
     this.tv.visible = !doorShot;
     this.key += ((on ? this.tune.okoyeKey : 1) - this.key) * Math.min(1, dt * 4);
-    this.tvLight.intensity = this.tvPower * this.key * (0.85 + 0.6 * (this.flicker() - 0.82));
+    this.tvLight.intensity = doorShot ? 0 : this.tvPower * this.key * (0.85 + 0.6 * (this.flicker() - 0.82));
   }
 
   /** The cutscene camera is looking at Okoye's face (within ~35 degrees of it). */

@@ -594,6 +594,12 @@ export default class OkoyeShop extends BaseScene {
     return this.suitBody ? [this.suitBody] : [this.scene];
   }
 
+  /** The text's screen on the rig (made here, before the warm-up: its program and canvas are ready under the load's black). */
+  armsMaterials(): readonly { part: string; material: THREE.Material }[] {
+    const screen = (this.phoneScreen ??= new PhoneScreen());
+    return [{ part: 'phone_screen', material: screen.material }];
+  }
+
   // =====================================================================
   // runtime
   // =====================================================================
