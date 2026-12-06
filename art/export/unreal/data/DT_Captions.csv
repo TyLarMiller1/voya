@@ -48,7 +48,9 @@ sfx.apt.lock.chain,[The chain rattles in its track],1.6,info,False,0
 sfx.apt.lock.unlock,[Locks turn back],1.6,info,False,0
 sfx.apt.door.open,[The door creaks open],2,info,False,0
 sfx.apt.suit.take,[Suit straps buckle],1.8,info,False,0
-sfx.apt.tv.blip,[The TV falls silent],1.4,info,False,0
+sfx.apt.tv.blip,[MUTE. The TV falls silent],1.4,info,False,0
+sfx.apt.tv.power,[Click. POWER LOCKED],1.1,info,False,0
+sfx.apt.locks.recheck,"[Bolt, lock, chain. Still locked.]",2.4,info,False,0
 amb.shop.radio,[A radio murmurs a Halcyon broadcast],3,ambience,False,0
 sfx.shop.bell,[The shop bell jangles],2,info,False,0
 sfx.shop.counter_bell,[Ding],1.5,info,False,0

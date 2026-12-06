@@ -71,19 +71,25 @@ const _fwd = new THREE.Vector3();
 const _to = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _m4 = new THREE.Matrix4();
+const _frustum = new THREE.Frustum();
 /**
- * In a cutscene the figure's static sits under the score (a film mix: the drone and the cut
- * tones carry the shot, the static is its texture): CINE_STATIC_DB, eased over CINE_STATIC_GLIDE s.
- * The rest of the figure's presence (curve, occlusion within 12 m, "[Static roars]" inside 3 m
- * re-armed past 6 m, the low caption band, snow, its own glow) is ThreatPresence's defaults.
+ * The basin's opening, with a margin: the reflection slivers and the bulb's smear lie on its
+ * water, the mirrored room and the window's bands below it, seen only through it.
  */
-const CINE_STATIC_DB = -9;
-const CINE_STATIC_GLIDE = 0.8;
-/**
- * The TV's static loop (volume). Round 8: 0.05 -> 0.035 (-3 dB): it set the room's
- * 2-7 kHz floor, the band the figure's static must climb out of from 8 m in.
+const BASIN_VIEW = new THREE.Box3(new THREE.Vector3(-5.0, -0.1, 1.0), new THREE.Vector3(-2.0, 0.25, 4.1));
+/** Everything a candle moves (flame, floor pools, the alcove's wall glow, its halo) lies within this many metres of its wick (the shrine's floor ring is the widest). */
+const CANDLE_VIEW_RADIUS = 2.3;
+const _sphere = new THREE.Sphere(new THREE.Vector3(), CANDLE_VIEW_RADIUS);
+/*
+ * The scene's mix levels are data (scenes.json test_room `tuning`, read once into fields):
+ *  - cineStaticDb / cineStaticGlide: in a cutscene the figure's static sits under the score (a
+ *    film mix: the drone and the cut tones carry the shot, the static is its texture), eased over
+ *    the glide. The rest of the figure's presence (curve, occlusion within 12 m, "[Static roars]"
+ *    inside 3 m re-armed past 6 m, the low caption band, snow, its own glow) is ThreatPresence's defaults.
+ *  - tvStaticLevel: the TV's static loop. Round 8: 0.05 -> 0.035 (-3 dB): it set the room's
+ *    2-7 kHz floor, the band the figure's static must climb out of from 8 m in.
+ *  - humLevel, rainLevel: the room's bed (see the fields).
  */
-const TV_STATIC = 0.035;
 /** This scene's figure, as AudioSystem.setThreatDistance's owner. */
 const THREAT_OWNER = 'test_room.figure';
 /**
@@ -195,6 +201,10 @@ export default class TestRoom extends BaseScene {
   private ringMats: THREE.MeshLambertMaterial[] = [];
   /** Game time the last drop landed (the rings are timed from it). */
   private dropLandedAt = -10;
+  /** This frame's ripple stir (0..1 after a drop lands), its tremble (0 with REDUCE FLASHING) and the car sweep (0..1): beforeRender reads them. */
+  private stir = 0;
+  private tremble = 0;
+  private car = 0;
   private figureHead: THREE.Object3D | null = null;
   private headRest = new THREE.Euler();
   private t = 0;
@@ -295,9 +305,11 @@ export default class TestRoom extends BaseScene {
    * Round 8: -> 0.062 (-7.4 dB): the run's headroom came out of Leah's walk (-2.5 dB), and a crouched
    * step must still sit 5-6 dB over the room's bed (the hum is most of it): a quieter room, not a clipped run.
    */
-  private readonly humLevel = 0.062;
+  private readonly humLevel = this.tuningValue('humLevel', 0.062);
   /** The distant rain loop (P2 round 2: 0.03 -> 0.04 with its new 1.1 kHz low-pass: the same weight, out of the static's band). */
-  private readonly rainLevel = 0.04;
+  private readonly rainLevel = this.tuningValue('rainLevel', 0.04);
+  /** The TV's static loop (volume; see the module comment). */
+  private readonly tvStaticLevel = this.tuningValue('tvStaticLevel', 0.035);
   private duck = 1;
   private lastTone = 1;
   private inCorridor = false;
@@ -737,7 +749,7 @@ export default class TestRoom extends BaseScene {
     // backlit silhouette with a green rim and a glowing chest, facing you
     const fig = this.addModel('model.figure', [this.figurePos.x, 0, this.figurePos.z], -6, { collide: true, name: 'figure' });
     this.threat = new ThreatPresence({
-      owner: THREAT_OWNER, pos: this.figurePos, collision: this.collision, cineDb: CINE_STATIC_DB, cineGlide: CINE_STATIC_GLIDE,
+      owner: THREAT_OWNER, pos: this.figurePos, collision: this.collision, cineDb: this.tuningValue('cineStaticDb', -9), cineGlide: this.tuningValue('cineStaticGlide', 0.8),
       pitch: { base: 0.92, rise: 0.2 },
       // a threat caption never waits behind the scene's ambient queue
       onNear: (c) => void this.captionThreat(c, 'sfx.static.suit.near'),
@@ -1505,7 +1517,7 @@ export default class TestRoom extends BaseScene {
     // own random point in the buffer, so the two never hiss in lockstep.
     this.figureStatic = this.threat.start(ctx);
     this.tubeBuzz = audio.play('sfx.buzz.tube', { loop: true, volume: 0.12, position: this.tube.position, noCaption: true });
-    this.tvStatic = audio.play('sfx.static.tv', { loop: true, volume: TV_STATIC, position: new THREE.Vector3(3.95, 0.8, -3.5), noCaption: true, offset: Math.random() * 6 });
+    this.tvStatic = audio.play('sfx.static.tv', { loop: true, volume: this.tvStaticLevel, position: new THREE.Vector3(3.95, 0.8, -3.5), noCaption: true, offset: Math.random() * 6 });
     // stopped as the scene exits (BaseScene.track)
     for (const h of [this.hum, this.tubeBuzz, this.figureStatic, this.tvStatic]) if (h) this.track(h);
     this.rain = null;
@@ -1810,7 +1822,7 @@ export default class TestRoom extends BaseScene {
         this.swell.setVolume(1.2 * base * env * quiet, 0.08);
       }
     }
-    this.tvStatic?.setVolume(TV_STATIC * quiet, 0.2);
+    this.tvStatic?.setVolume(this.tvStaticLevel * quiet, 0.2);
 
     // the tube's buzz gets its caption once Leah is under it and the hiss caption has gone
     const bx = p.x - this.tubeBuzzPos.x;
@@ -1873,6 +1885,114 @@ export default class TestRoom extends BaseScene {
     return dist < 14 && _to.dot(_fwd) > 0.86 * dist;
   }
 
+  /*
+   * The per-frame loops live in small methods of their own (allocation pass): a loop body
+   * that runs several times a frame reaches V8's optimizing tier within a few dozen frames,
+   * where its doubles stay unboxed, while one long update() stays in the baseline tier for
+   * many seconds and boxes every intermediate double (a heap number each).
+   */
+
+  /** The reflected slivers drift sideways against each other, with a quicker shiver after each drop lands. */
+  private driftRefls(t: number, stir: number): void {
+    const refls = this.refls;
+    for (let i = 0; i < refls.length; i++) {
+      const m = refls[i];
+      m.position.x = 0.035 * Math.sin(t * 0.6 + i * 2.1) + 0.012 * stir * Math.sin(t * 13 + i * 1.7);
+      m.updateMatrix();
+    }
+  }
+
+  /** The mirrored room shivers with the ripples: a centimetre or two of slow sway, a quicker tremble after each drop. */
+  private shiverMirror(t: number, tremble: number): void {
+    const meshes = this.mirrorMeshes;
+    for (let i = 0; i < meshes.length; i++) {
+      const m = meshes[i];
+      m.position.set(0.012 * Math.sin(t * 0.7 + i * 1.3) + 0.008 * tremble * Math.sin(t * 15 + i), 0, 0.01 * Math.sin(t * 0.53 + i * 0.7) + 0.006 * tremble * Math.sin(t * 13 + i * 2));
+      m.updateMatrix();
+    }
+  }
+
+  /** The window's reflected bands slide against each other, each on its own swell (every vertex's x, in place). */
+  private slidePane(t: number, tremble: number): void {
+    const pp = this.mirrorPane.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const xyz = pp.array as Float32Array;
+    const rest = this.paneRest;
+    const per = pp.count / this.paneBands;
+    for (let k = 0; k < this.paneBands; k++) {
+      const dx = 0.028 * Math.sin(t * (0.9 + 0.13 * k) + k * 1.9) + 0.016 * tremble * Math.sin(t * 14 + k * 2.3);
+      const sq = 1 - 0.06 * (0.5 + 0.5 * Math.sin(t * 0.6 + k));
+      const end = (k + 1) * per * 3;
+      for (let j = k * per * 3; j < end; j += 3) xyz[j] = rest[j] * sq + dx;
+    }
+    pp.needsUpdate = true;
+  }
+
+  /** The drop's rings spread from where it landed, one after another, and fade. */
+  private spreadRings(t: number): void {
+    for (let k = 0; k < this.rings.length; k++) {
+      const age = t - this.dropLandedAt - k * 0.24;
+      const ring = this.rings[k];
+      if (age >= 0 && age < 1.1) {
+        const sc = 0.025 + age * (0.15 + 0.03 * k);
+        ring.scale.set(sc, sc, sc);
+        this.ringMats[k].opacity = 0.42 * (1 - age / 1.1) * (1 - 0.28 * k);
+        ring.visible = true;
+      } else ring.visible = false;
+    }
+  }
+
+  /**
+   * Each flame leans and stretches on its own draught; its pools slide with it (calm: a slow,
+   * small drift only). From beforeRender, after _frustum is set: a candle out of view is skipped.
+   */
+  private swayCandles(t: number, calm: boolean): void {
+    const sway = calm ? 0.0015 : 0.005;
+    for (let c = 0; c < this.candles.length; c++) {
+      const cd = this.candles[c];
+      // out of view (flame, pools, wall glow and halo all lie within CANDLE_VIEW_RADIUS of the wick): nothing to place
+      _sphere.center.copy(cd.wick);
+      if (!_frustum.intersectsSphere(_sphere)) continue;
+      const ph = cd.phase;
+      const lx = sway * (Math.sin(t * 1.3 + ph) * 0.6 + Math.sin(t * 3.1 + ph * 2) * 0.3 + (calm ? 0 : Math.sin(t * 8.7 + ph) * 0.15));
+      const lz = sway * (Math.sin(t * 1.1 + ph * 3) * 0.5 + (calm ? 0 : Math.sin(t * 5.3 + ph) * 0.25));
+      const stretch = 1 + (calm ? 0.03 : 0.14) * Math.sin(t * (calm ? 1.7 : 6.1) + ph) * Math.sin(t * (calm ? 0.9 : 2.3) + ph * 2);
+      if (cd.flame) {
+        cd.flame.position.set(cd.wick.x + lx * 0.5, cd.wick.y, cd.wick.z + lz * 0.5);
+        cd.flame.rotation.set(lz * 18, 0, -lx * 18);
+        cd.flame.scale.set(1, stretch, 1);
+      }
+      cd.tip.set(cd.wick.x + lx * 2, cd.wick.y + 0.03 * stretch, cd.wick.z + lz * 2);
+      // the light comes from the flame: its pools slide with it, magnified by the distance
+      for (let k = 0; k < cd.pools.length; k++) cd.pools[k].position.set(lx * 4, 0, lz * 4);
+    }
+  }
+
+  /**
+   * View-dependent work on the camera pose this frame draws (after the player and any
+   * cutscene camera moved): the halos turn to the eye, and the basin's reflections (the
+   * slivers, the mirrored room, the window's bands, the bulb's smear) move only while the
+   * basin can be seen. Everything there is a function of the scene clock and the eye, so a
+   * basin that comes back into view is placed on that same frame, exactly as if it had
+   * been animated all along. Unreal: the material's world-position offset / a tick gated
+   * by WasRecentlyRendered.
+   */
+  beforeRender(ctx: GameContext): void {
+    const cam = ctx.activeCamera;
+    cam.updateWorldMatrix(true, false); // also refreshes matrixWorldInverse
+    _m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    _frustum.setFromProjectionMatrix(_m4);
+    const t = this.t;
+    // the candles first: a candle's halo rides its flame's tip
+    this.swayCandles(t, this.calm);
+    this.placeHalos(ctx);
+    // the basin's opening (everything mirrored lies behind it)
+    if (!_frustum.intersectsBox(BASIN_VIEW)) return;
+    this.driftRefls(t, this.stir);
+    this.shiverMirror(t, this.tremble);
+    this.slidePane(t, this.tremble);
+    this.placeBulbReflection(ctx, this.car);
+  }
+
   update(dt: number, ctx: GameContext): void {
     const t = (this.t += dt);
     // reduce flashing: every flicker, dip and sweep below becomes a gentle change
@@ -1913,30 +2033,12 @@ export default class TestRoom extends BaseScene {
     this.reflMat.opacity = this.reflBase * (0.9 + 0.1 * Math.sin(t * 1.7) * Math.sin(t * 0.9)) * (1 + 0.9 * car);
     // the reflected slivers drift sideways against each other (about a low-res pixel
     // every 0.3 s), with a quicker shiver for a moment after each drop lands
+    // (placed in beforeRender, on the pose drawn, and only while the basin is in view)
     const stir = Math.max(0, 1 - (t - this.dropLandedAt) / 1.2);
-    for (let i = 0; i < this.refls.length; i++) {
-      const m = this.refls[i];
-      m.position.x = 0.035 * Math.sin(t * 0.6 + i * 2.1) + 0.012 * stir * Math.sin(t * 13 + i * 1.7);
-      m.updateMatrix();
-    }
-    this.placeBulbReflection(ctx, car);
-    // the reflection shivers with the ripples: a centimetre or two of slow sway, a quicker
-    // tremble for a moment after each drop lands (calm: the slow sway only)
-    const tremble = calm ? 0 : stir;
-    for (let i = 0; i < this.mirrorMeshes.length; i++) {
-      const m = this.mirrorMeshes[i];
-      m.position.set(0.012 * Math.sin(t * 0.7 + i * 1.3) + 0.008 * tremble * Math.sin(t * 15 + i), 0, 0.01 * Math.sin(t * 0.53 + i * 0.7) + 0.006 * tremble * Math.sin(t * 13 + i * 2));
-      m.updateMatrix();
-    }
-    // the window's bands slide against each other, each on its own swell
-    const pp = this.mirrorPane.geometry.getAttribute('position') as THREE.BufferAttribute;
-    const per = pp.count / this.paneBands;
-    for (let k = 0; k < this.paneBands; k++) {
-      const dx = 0.028 * Math.sin(t * (0.9 + 0.13 * k) + k * 1.9) + 0.016 * tremble * Math.sin(t * 14 + k * 2.3);
-      const sq = 1 - 0.06 * (0.5 + 0.5 * Math.sin(t * 0.6 + k));
-      for (let i = k * per; i < (k + 1) * per; i++) pp.setX(i, this.paneRest[i * 3] * sq + dx);
-    }
-    pp.needsUpdate = true;
+    this.stir = stir;
+    this.car = car;
+    // the reflection shivers with the ripples (calm: the slow sway only)
+    this.tremble = calm ? 0 : stir;
     // 3. tube: 100 Hz shimmer, a stutter every 5-14 s, a rarer longer brownout (12-26 s)
     let lv = 0.93 + 0.07 * Math.sin(t * 91) * Math.sin(t * 17);
     if (t >= this.stutterNext) {
@@ -2002,41 +2104,16 @@ export default class TestRoom extends BaseScene {
       this.drop.position.y = this.dripTop - (this.dripTop - 0.06) * k * k;
     } else this.drop.visible = false;
     if (dripLanded) this.dropLandedAt = t;
-    for (let k = 0; k < this.rings.length; k++) {
-      const age = t - this.dropLandedAt - k * 0.24;
-      const ring = this.rings[k];
-      if (age >= 0 && age < 1.1) {
-        const sc = 0.025 + age * (0.15 + 0.03 * k);
-        ring.scale.set(sc, sc, sc);
-        this.ringMats[k].opacity = 0.42 * (1 - age / 1.1) * (1 - 0.28 * k);
-        ring.visible = true;
-      } else ring.visible = false;
-    }
+    this.spreadRings(t);
 
-    // candle light gutters: each flame leans and stretches on its own draught, and its pools
-    // slide with it (a few centimetres) and breathe. REDUCE FLASHING keeps only a slow,
-    // small drift: no quick brightness changes at all
+    // candle light gutters: its pools breathe (each flame leans and stretches on its own
+    // draught, its pools sliding with it: swayCandles, from beforeRender). REDUCE FLASHING
+    // keeps only a slow, small drift: no quick brightness changes at all
     const gut = 0.86 + (calm ? 0.25 : 1) * (0.08 * Math.sin(t * 9.3) * Math.sin(t * 3.7) + (calm ? 0 : 0.06 * Math.sin(t * 23.1)));
     this.candleGlowMat.opacity = this.candleGlow * gut;
     this.candleWallMat.opacity = this.candleWall * gut;
     this.flameMat.emissiveIntensity = 0.9 + 0.3 * (gut - 0.86) * 5;
     this.candleHaloMat.opacity = 0.5 * (0.75 + 1.5 * (gut - 0.86));
-    const sway = calm ? 0.0015 : 0.005;
-    for (let c = 0; c < this.candles.length; c++) {
-      const cd = this.candles[c];
-      const ph = cd.phase;
-      const lx = sway * (Math.sin(t * 1.3 + ph) * 0.6 + Math.sin(t * 3.1 + ph * 2) * 0.3 + (calm ? 0 : Math.sin(t * 8.7 + ph) * 0.15));
-      const lz = sway * (Math.sin(t * 1.1 + ph * 3) * 0.5 + (calm ? 0 : Math.sin(t * 5.3 + ph) * 0.25));
-      const stretch = 1 + (calm ? 0.03 : 0.14) * Math.sin(t * (calm ? 1.7 : 6.1) + ph) * Math.sin(t * (calm ? 0.9 : 2.3) + ph * 2);
-      if (cd.flame) {
-        cd.flame.position.set(cd.wick.x + lx * 0.5, cd.wick.y, cd.wick.z + lz * 0.5);
-        cd.flame.rotation.set(lz * 18, 0, -lx * 18);
-        cd.flame.scale.set(1, stretch, 1);
-      }
-      cd.tip.set(cd.wick.x + lx * 2, cd.wick.y + 0.03 * stretch, cd.wick.z + lz * 2);
-      // the light comes from the flame: its pools slide with it, magnified by the distance
-      for (let k = 0; k < cd.pools.length; k++) cd.pools[k].position.set(lx * 4, 0, lz * 4);
-    }
     const k = staticFlicker();
     this.tvGlowMat.opacity = this.tvGlow * (0.45 + 2.2 * (k - 0.82));
 
@@ -2059,7 +2136,6 @@ export default class TestRoom extends BaseScene {
     // halos ride their lights (the bulb's swings; the candles' lean) and dim with them
     this.bulbHaloMat.opacity = 0.34 * (0.25 + 0.75 * dip * brown);
     this.tubeHaloMat.opacity = 0.26 * lv;
-    this.placeHalos(ctx);
 
     this.updateAudio(ctx, dripLanded, headTurnStarted);
   }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BaseScene, cellOf } from '../core/BaseScene';
 import { MAIN_STREET_PORTALS, MAIN_STREET_ZONES, PY, placeMainStreet } from './blocks/mainStreet';
-import { ViewCuller } from './blocks/viewCull';
+import { CB_MAXX, CB_MAXY, CB_MAXZ, CB_MINX, CB_MINY, CB_MINZ, CULL_STRIDE, ViewCuller, personRecord } from './blocks/viewCull';
 import { ThreatPresence } from './shared/ThreatPresence';
 import { Takes } from './flat/cast';
 import type { BoxCollider } from '../core/Collision';
@@ -47,7 +47,9 @@ import type { BakeEmitterDef } from '../data/schema';
  * Memory spots (scenes.json triggers `1_1b_spot_*` emit `1_1b.spot` with
  * `{ id, sequence, pos, reach, cone, halfWidth? }` on entry and `1_1b.spot_exit` on
  * exit; `pos` is the thing's world position, metres): while Leah is inside a zone,
- * its line plays once she comes within `reach` m of `pos` (horizontal; 0 = never) or
+ * its line plays once she comes within `reach` m of `pos` (horizontal; 0 = never) with
+ * it in frame (on screen within NEAR_FRAME of the edges: ART r6 #13, "that step" was said
+ * while the step was out of frame, walked past at reach), or
  * looks at it (view-cone dot > `cone`) with a clear line of sight to its centre or to
  * either end of it (`halfWidth` m either side, across the view: a thin pole in front
  * of a 6 m billboard does not hide the billboard). `frame` (NDC margin) replaces the cone
@@ -133,15 +135,15 @@ const THREAT_OWNER = '1_1b.figure';
  * A passing citizen's static at 1 m (linear volume): soft, ~8 dB under a threat at that
  * distance. Measured at the output: M -27 at 1.5 m over the street bed (S -31).
  */
-const CITIZEN_VOL = 0.2;
+let CITIZEN_VOL = 0.2;
 /**
  * The still figure's static over the eaters' curve: the street's short, thin reverb
  * (scenes.json 1_1b reverb 'street') gives it ~2.5 dB less body than the test room's, so it is made
  * up here to land on the loudness table (threat at 2 m: M -12..-14).
  */
-const FIG_GAIN = 1.3;
+let FIG_GAIN = 1.3;
 /** Its screen snow at arm's length (the test room's is 0.12: daylight washes it a little). */
-const FIG_SNOW = 0.1;
+let FIG_SNOW = 0.1;
 /**
  * Its two screens (liveScreen, a material of the scene's own): brighter and colder than a
  * citizen's (theirs are dimmed in the model, screenGain extras ~0.5), so in the flat day it
@@ -158,8 +160,8 @@ const FIG_SCREEN_TINT = '#dce8ff';
  * between; once per approach, re-armed when it has fallen under FAR_REARM_DB (~10.6 m) or the
  * figure has gone. The near caption stays ThreatPresence's.
  */
-const FAR_CAPTION_DB = -30;
-const FAR_REARM_DB = -40;
+let FAR_CAPTION_DB = -30;
+let FAR_REARM_DB = -40;
 const LOCK_OWNER = 'scene:1_1b';
 /**
  * The street door shutting behind her at the start (foley.ts `doorStreet`, levelled on its
@@ -169,7 +171,7 @@ const LOCK_OWNER = 'scene:1_1b';
  * heavy step (target M -22..-24). Entering, the scene's reverb is still the default room's,
  * which carries ~2 dB more than a replay in the settled street (about M -25 at this volume).
  */
-const DOOR_SHUT_VOL = 0.75;
+let DOOR_SHUT_VOL = 0.75;
 /** The storefront shot that hands the walk over to 1.2 (cutscenes.json). */
 const ENTER_CUTSCENE = '1_1b_enter';
 /** Leah's suit by day: worn, switched off (its screens dark glass; 1.4's value). */
@@ -177,7 +179,7 @@ const LEAH_SCREEN = { gain: 0.12, tint: '#7c8284' };
 /** The sequence the Okoye sign spot plays: the door waits for it (enterShop). */
 const OKOYE_LINE = '1_1b_okoye';
 /** The longest the door waits for that line before it goes in anyway (s). */
-const OKOYE_LINE_WAIT = 8;
+let OKOYE_LINE_WAIT = 8;
 /**
  * Budget (smoke walkToWorkFixes sweeps it: the route and every reachable edge, 8 yaws x 2
  * pitches, the figure shown, the walkers held): peak under 42k triangles and 130 draw calls.
@@ -186,7 +188,56 @@ const OKOYE_LINE_WAIT = 8;
  * People are culled this much (m of view depth) short of the fog's far end, where the fog
  * leaves ~7 % of them (fog near 10, far 40): an unnoticeable step for ~3k triangles each.
  */
-const PEOPLE_FOG_MARGIN = 2.5;
+let PEOPLE_FOG_MARGIN = 2.5;
+/** A memory spot reached at `reach` must be on screen within this NDC margin (ART r6 #13). */
+let NEAR_FRAME = 0.95;
+/** The street's beds (linear volumes): wind, the wires, the traffic that never arrives. */
+const BED = { wind: 0.2, wires: 0.014, traffic: 0.16 };
+/** The PA far off: the first one after PA_FIRST + up to PA_FIRST_SPREAD s, then every PA_GAP + up to PA_GAP_SPREAD s. */
+let PA_FIRST = 18;
+let PA_FIRST_SPREAD = 22;
+let PA_GAP = 40;
+let PA_GAP_SPREAD = 80;
+
+/**
+ * The scene's design numbers live in scenes.json 1_1b `tuning` (DT_SceneTuning, with units and
+ * notes); the module values above are their fallbacks. WalkToWork.load() reads every one once
+ * (BaseScene.tuningValue) before anything uses them; per-frame code reads the module bindings.
+ */
+function applyTuning(v: (key: string, fallback: number) => number): void {
+  CITIZEN_VOL = v('citizenVolume', CITIZEN_VOL);
+  FIG_GAIN = v('figureGain', FIG_GAIN);
+  FIG_SNOW = v('figureSnow', FIG_SNOW);
+  FAR_CAPTION_DB = v('farCaptionDb', FAR_CAPTION_DB);
+  FAR_REARM_DB = v('farRearmDb', FAR_REARM_DB);
+  DOOR_SHUT_VOL = v('doorShutVolume', DOOR_SHUT_VOL);
+  OKOYE_LINE_WAIT = v('okoyeLineWait', OKOYE_LINE_WAIT);
+  PEOPLE_FOG_MARGIN = v('peopleFogMargin', PEOPLE_FOG_MARGIN);
+  NEAR_FRAME = v('spotNearFrame', NEAR_FRAME);
+  BED.wind = v('bedWind', BED.wind);
+  BED.wires = v('bedWires', BED.wires);
+  BED.traffic = v('bedTraffic', BED.traffic);
+  PA_FIRST = v('paFirst', PA_FIRST);
+  PA_FIRST_SPREAD = v('paFirstSpread', PA_FIRST_SPREAD);
+  PA_GAP = v('paGap', PA_GAP);
+  PA_GAP_SPREAD = v('paGapSpread', PA_GAP_SPREAD);
+  AVOID_AHEAD = v('walkerAvoidAhead', AVOID_AHEAD);
+  PASS_CLEAR = v('walkerPassClear', PASS_CLEAR);
+  PASS_MIN = v('walkerPassMin', PASS_MIN);
+  PASS_LADDER[0] = PASS_CLEAR;
+  PASS_LADDER[1] = (PASS_CLEAR + PASS_MIN) / 2;
+  PASS_LADDER[2] = PASS_MIN;
+  BLOCK_SIDE = WALK_NEAR = PASS_MIN;
+  BLOCK_AHEAD = v('walkerBlockAhead', BLOCK_AHEAD);
+  BLOCK_AHEAD_TOWARD = v('walkerBlockAheadToward', BLOCK_AHEAD_TOWARD);
+  BLOCK_PATIENCE = v('walkerBlockPatience', BLOCK_PATIENCE);
+  BLOCK_PATIENCE_TOWARD = v('walkerBlockPatienceToward', BLOCK_PATIENCE_TOWARD);
+  LANE_LOOK = v('walkerLaneLook', LANE_LOOK);
+  WALK_WAIT_MAX = v('walkerWaitMax', WALK_WAIT_MAX);
+  WALK_OFF_MAX = v('walkerSideStepMax', WALK_OFF_MAX);
+  WALK_SIDE_SPEED = v('walkerSideStepSpeed', WALK_SIDE_SPEED);
+  WALK_STAND = v('walkerStandAtEnd', WALK_STAND);
+}
 
 /**
  * The people of the day street (scenes.json 1_1b): three walkers on `paths` (citizen_a/b/c:
@@ -210,32 +261,32 @@ interface CitizenDef {
  * leaves no such lane it takes at least PASS_MIN, or stops short and gives way (BLOCK_*).
  * It never leaves the footway (ROOM_STEP: a kerb's drop is not "room").
  */
-const AVOID_AHEAD = 4.5;
-const PASS_CLEAR = 1.4;
-const PASS_MIN = 1.1;
+let AVOID_AHEAD = 4.5;
+let PASS_CLEAR = 1.4;
+let PASS_MIN = 1.1;
 const ROOM_STEP = 0.06;
 /** The berths a walker tries, widest first (centres, m). */
-const PASS_LADDER = [PASS_CLEAR, 1.25, PASS_MIN] as const;
+const PASS_LADDER = new Float64Array([PASS_CLEAR, 1.25, PASS_MIN]);
 /** A walker stops when Leah is this far ahead of it (centres, m) and within BLOCK_SIDE of its line. */
-const BLOCK_AHEAD = 2.0;
-const BLOCK_SIDE = PASS_MIN;
+let BLOCK_AHEAD = 2.0;
+let BLOCK_SIDE = PASS_MIN;
 /** ...and sooner, turning back almost at once, when she is walking at it (s, m). */
-const BLOCK_AHEAD_TOWARD = 3.0;
-const BLOCK_PATIENCE_TOWARD = 0.2;
+let BLOCK_AHEAD_TOWARD = 3.0;
+let BLOCK_PATIENCE_TOWARD = 0.2;
 /** How far ahead (m) a walker off its line checks its lane. */
-const LANE_LOOK = 0.7;
+let LANE_LOOK = 0.7;
 /** Longest it stands off its line for a clear lane before it gives up and turns back (s). */
-const WALK_WAIT_MAX = 2.5;
+let WALK_WAIT_MAX = 2.5;
 /** Seconds it stands, blocked, before it steps aside or turns back (FEEL r1 #2: "about 1.2 s"). */
-const BLOCK_PATIENCE = 1.2;
+let BLOCK_PATIENCE = 1.2;
 /** A side-step: at most WALK_OFF_MAX metres off its line, taken at WALK_SIDE_SPEED m/s. */
-const WALK_OFF_MAX = 1.8;
-const WALK_SIDE_SPEED = 0.9;
+let WALK_OFF_MAX = 1.8;
+let WALK_SIDE_SPEED = 0.9;
 /** Its body (collider half-size) and the room it wants round it (m). */
 const WALK_R = 0.28;
 const WALK_CLEAR = 0.32;
 /** Seconds it stands at an end of its path (plus up to 4 s) before it walks back, unseen. */
-const WALK_STAND = 6;
+let WALK_STAND = 6;
 /** Turning (rad/s). */
 const WALK_TURN = 4;
 
@@ -367,7 +418,7 @@ const GAIT_ARM = 0.1;
 /** Metres per full gait cycle (two steps). */
 const GAIT_STRIDE = 1.35;
 /** A side-step or drift back that would end nearer Leah than this (m, centre to centre) waits. */
-const WALK_NEAR = PASS_MIN;
+let WALK_NEAR = PASS_MIN;
 /** The speed A_Citizen_Walk is authored for (m/s; an in-place 1.1 s cycle): played at speed / this. */
 const WALK_CLIP_SPEED = 0.86;
 /** Rotation sign about each bone's local X that swings a leg forward (checked on the figure rig). */
@@ -392,6 +443,10 @@ export default class WalkToWork extends BaseScene {
   ];
 
   private batches: Batch[] = [];
+  /** The batches' cull records (ViewCuller CB_* slots, CULL_STRIDE apart, in batch order). */
+  private batchRec = new Float64Array(0);
+  /** The people's cull records: the walkers in order, then the bus-stop citizen, then the figure. */
+  private peopleRec = new Float64Array(0);
   /** Triangles dropped by stripHidden at load (debug). */
   stripped = 0;
   private culler!: ViewCuller;
@@ -459,6 +514,7 @@ export default class WalkToWork extends BaseScene {
     // overcast: the sky and the sun behind it, the shop's lamps through its window (scenes.json
     // 1_1b lights; the lightbox's spill comes with its row)
     this.addLights(this.def.lights, { only: ['sky', 'sun', 'window'] });
+    applyTuning((k, f) => this.tuningValue(k, f));
 
     const fogFar = ctx.data.scenes.scenes[this.id]?.environment?.fog?.far ?? 46;
     this.culler = new ViewCuller(MAIN_STREET_ZONES, MAIN_STREET_PORTALS, fogFar);
@@ -487,6 +543,12 @@ export default class WalkToWork extends BaseScene {
         b.home = this.culler.homeMask(b);
         this.batches.push(b);
       }
+    }
+    // the cull records (ViewCuller CB_* slots): one Float64Array for every batch, tested per frame
+    this.batchRec = new Float64Array(this.batches.length * CULL_STRIDE);
+    for (let i = 0; i < this.batches.length; i++) {
+      const b = this.batches[i];
+      this.culler.writeRecord(this.batchRec, i * CULL_STRIDE, b, b.minY, b.maxY);
     }
 
     // faces nobody can see (party walls, backs and sides pressed into a neighbour's mass)
@@ -535,6 +597,15 @@ export default class WalkToWork extends BaseScene {
     this.playIdle(this.stander, undefined, 1.3);
     this.standerPos.set(sp[0], 1.1, sp[2]);
     this.solids.push(this.collision.addBox({ min: new THREE.Vector3(sp[0] - 0.3, sp[1], sp[2] - 0.3), max: new THREE.Vector3(sp[0] + 0.3, sp[1] + 1.85, sp[2] + 0.3), soft: true, name: 'citizen_bus' }));
+
+    // the people's cull records: the walkers' are rewritten each frame (cull), the two that never
+    // move (the bus stop's, the figure on its mark) once here; all culled PEOPLE_FOG_MARGIN sooner
+    const n = this.walkers.length;
+    this.peopleRec = new Float64Array((n + 2) * CULL_STRIDE);
+    const pf = this.culler.far - PEOPLE_FOG_MARGIN;
+    for (let i = 0; i < n; i++) personRecord(this.peopleRec, i * CULL_STRIDE, 0, 0, 0.4, PY, pf);
+    personRecord(this.peopleRec, n * CULL_STRIDE, this.standerPos.x, this.standerPos.z, 0.4, PY, pf);
+    personRecord(this.peopleRec, (n + 1) * CULL_STRIDE, this.figMark[0], this.figMark[2], 0.4, PY, pf);
   }
 
   /** The block's baked light (sets.json main_street `bake.day`): Okoye's lamps and their spill; nothing else. */
@@ -602,9 +673,9 @@ export default class WalkToWork extends BaseScene {
 
     // the street's space and air (a breath of room hum under the wind): scenes.json reverb / roomTone
     // the beds and the citizens' static (stopped as the scene exits: BaseScene.loop)
-    this.loop('amb.street.wind', { volume: 0.2, noCaption: true, fadeIn: 2, offset: Math.random() * 8 }, 0.4);
-    this.loop('amb.street.wires', { volume: 0.014, noCaption: true, fadeIn: 3, offset: Math.random() * 6 }, 0.4);
-    this.loop('amb.street.traffic', { volume: 0.16, noCaption: true, fadeIn: 3, offset: Math.random() * 10 }, 0.4);
+    this.loop('amb.street.wind', { volume: BED.wind, noCaption: true, fadeIn: 2, offset: Math.random() * 8 }, 0.4);
+    this.loop('amb.street.wires', { volume: BED.wires, noCaption: true, fadeIn: 3, offset: Math.random() * 6 }, 0.4);
+    this.loop('amb.street.traffic', { volume: BED.traffic, noCaption: true, fadeIn: 3, offset: Math.random() * 10 }, 0.4);
     this.threat.start(ctx);
     for (const w of this.walkers) {
       w.sound = this.loop('sfx.static.citizen', { volume: 0, position: w.pos, refDistance: 1, rolloff: 0, noCaption: true, offset: Math.random() * 6 }, 0.4);
@@ -613,7 +684,7 @@ export default class WalkToWork extends BaseScene {
     this.standerSound = this.loop('sfx.static.citizen', { volume: 0, position: this.standerPos, refDistance: 1, rolloff: 0, noCaption: true, offset: Math.random() * 6 }, 0.4);
     this.pa = null;
     this.paCount = 0;
-    this.paNext = 18 + Math.random() * 22;
+    this.paNext = PA_FIRST + Math.random() * PA_FIRST_SPREAD;
     this.birdNext = 2.5;
     this.birdBurst = 0;
 
@@ -693,19 +764,27 @@ export default class WalkToWork extends BaseScene {
   /** What is drawn this frame: batches and people the eye can see (ViewCuller). */
   private cull(): void {
     const c = this.culler;
-    c.setEye(_eye.x, _eye.y, _eye.z, _fwd.x, _fwd.y, _fwd.z);
-    for (let i = 0; i < this.batches.length; i++) {
-      const b = this.batches[i];
-      b.mesh.visible = c.visible(b.minX, b.maxX, b.minZ, b.maxZ, b.home, b.minY, b.maxY);
-    }
-    // people a little nearer (PEOPLE_FOG_MARGIN): there a figure is ~93 % fog colour
-    const pf = c.far - PEOPLE_FOG_MARGIN;
-    for (let i = 0; i < this.walkers.length; i++) {
+    // the boxes go to the culler as records in typed arrays (an array and an offset), never as
+    // doubles: ENG r6 #3 measured ~19 kB/frame of boxed numbers when each batch passed seven
+    c.setEyeFrom(_eye, _fwd);
+    const br = this.batchRec;
+    for (let i = 0; i < this.batches.length; i++) this.batches[i].mesh.visible = c.boxVisible(br, i * CULL_STRIDE);
+    // people a little nearer (their records' far: PEOPLE_FOG_MARGIN): there a figure is ~93 % fog colour
+    const pr = this.peopleRec;
+    const n = this.walkers.length;
+    for (let i = 0; i < n; i++) {
       const w = this.walkers[i];
-      w.obj.visible = c.visiblePoint(w.f[W_X], w.f[W_Z], 0.4, w.f[W_Y], pf);
+      const o = i * CULL_STRIDE;
+      pr[o + CB_MINX] = w.f[W_X] - 0.4;
+      pr[o + CB_MAXX] = w.f[W_X] + 0.4;
+      pr[o + CB_MINZ] = w.f[W_Z] - 0.4;
+      pr[o + CB_MAXZ] = w.f[W_Z] + 0.4;
+      pr[o + CB_MINY] = w.f[W_Y];
+      pr[o + CB_MAXY] = w.f[W_Y] + 1.9;
+      w.obj.visible = c.pointVisible(pr, o);
     }
-    if (this.stander) this.stander.visible = c.visiblePoint(this.standerPos.x, this.standerPos.z, 0.4, PY, pf);
-    this.figure.visible = this.figShown && c.visiblePoint(this.figMark[0], this.figMark[2], 0.4, PY, pf);
+    if (this.stander) this.stander.visible = c.pointVisible(pr, n * CULL_STRIDE);
+    this.figure.visible = this.figShown && c.pointVisible(pr, (n + 1) * CULL_STRIDE);
   }
 
   /** Takes (the citizens' walk/idle) on game time, after update (SceneManager). */
@@ -728,7 +807,8 @@ export default class WalkToWork extends BaseScene {
       const hx = lx - p.x;
       const hz = lz - p.z;
       const h2 = hx * hx + hz * hz;
-      let hit = s.reach > 0 && h2 < s.reach * s.reach;
+      // close by, and in frame (its centre, or an end of it): never remarked on behind her back
+      let hit = s.reach > 0 && h2 < s.reach * s.reach && this.inFrame(ctx, s, lx, ly, lz);
       const far = !s.minDist || h2 >= s.minDist * s.minDist;
       if (!hit && far) {
         _dir.set(lx - _eye.x, ly - _eye.y, lz - _eye.z);
@@ -758,6 +838,23 @@ export default class WalkToWork extends BaseScene {
         return;
       }
     }
+  }
+
+  /** A spot's centre, or either end of it (halfWidth across the view), is on screen within NEAR_FRAME. */
+  private inFrame(ctx: GameContext, s: Spot, x: number, y: number, z: number): boolean {
+    const cam = ctx.activeCamera;
+    _v.set(x, y, z).project(cam);
+    if (_v.z < 1 && Math.abs(_v.x) < NEAR_FRAME && Math.abs(_v.y) < NEAR_FRAME) return true;
+    const hw = s.halfWidth ?? 0;
+    if (hw <= 0) return false;
+    const dx = x - _eye.x;
+    const dz = z - _eye.z;
+    const k = Math.hypot(dx, dz) || 1;
+    for (let sg = -1; sg <= 1; sg += 2) {
+      _v.set(x + (-dz / k) * hw * sg, y, z + (dx / k) * hw * sg).project(cam);
+      if (_v.z < 1 && Math.abs(_v.x) < NEAR_FRAME && Math.abs(_v.y) < NEAR_FRAME) return true;
+    }
+    return false;
   }
 
   /** Nothing solid between the eye and (x, y, z), stopping 0.6 m short (the thing's own collider). */
@@ -1147,7 +1244,7 @@ export default class WalkToWork extends BaseScene {
     } else if (this.pa && t >= this.paOff) {
       this.pa.stop(1.6 + Math.random() * 1.4);
       this.pa = null;
-      this.paNext = t + 40 + Math.random() * 80;
+      this.paNext = t + PA_GAP + Math.random() * PA_GAP_SPREAD;
     }
     if (!this.trafficCaptioned && t > 9) {
       this.trafficCaptioned = true;

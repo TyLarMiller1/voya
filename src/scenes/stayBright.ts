@@ -34,18 +34,25 @@ import type { BakeEmitterDef } from '../data/schema';
  *    every crossing (at most every 7-12 s), the caption once per `cooldown` (subtitles.json)
  *    and never inside a cutscene (the leave cutscene's step is `sfx.apt.floor.creak.step`,
  *    uncaptioned: the cut carries it).
- *  - The TV cannot be turned off (`1_1.tv`): POWER LOCKED, then MUTE for MUTE_SECONDS.
+ *  - The TV cannot be turned off (`1_1.tv`, prompt "Try the power"): the switch clicks
+ *    ("[Click. POWER LOCKED]", sfx.apt.tv.power) and a big opaque OSD band fills the bottom
+ *    of the picture (a padlock and POWER LOCKED, legible at 320x240 from the prompt: FEEL r6
+ *    #1), then MUTE (the struck speaker band, "[MUTE. The TV falls silent]") for MUTE_SECONDS.
  *    The first time the whole room drops out with it (every bed and the engine's room tone,
  *    ROOM_DROP), and in that silence the muted set says "Good morning, Leah." over the
  *    anchor's card, with a tear in the picture: a quiet scare, not a jump scare. The room
  *    creeps back after the line (ROOM_BACK). A player who never tries the set meets it at
  *    the door: once the suit is taken and the locks are done, standing in `1_1_door_near`
  *    (scenes.json), the set mutes itself behind her and speaks; the door's prompt waits
- *    for it (flag `1_1_tv_spoke`), so nobody leaves without hearing it.
+ *    for it (flag `1_1_tv_spoke`), so nobody leaves without hearing it. The objective after
+ *    the line says the set won't go off ("It won't go off. ...", TV_ACK) before naming
+ *    what is left.
  *  - Suit (`1_1_suit`): the interactable sets `1_1_suit_taken` / `suit_on`; the suit
  *    leaves the hook. Locks (`1_1.lock`): each of the three is tried (a twist that holds,
- *    a rattle, the chain jingling); a round is all three; two rounds (`1_1_check_again`
- *    in between) set `1_1_locks_done`. The objective always names what is left.
+ *    a rattle, the chain jingling); a round is all three and sets `1_1_locks_once`, which
+ *    swaps the three for their `1_1_recheck_*` twins ("Check them again"): one press runs
+ *    her hands over all three in quick clipped takes under one caption (recheck(), FEEL r6
+ *    #4), then `1_1_locks_done`. The objective always names what is left.
  *  - The door (`1_1.leave`, needs both): `1_1_leave` plays (unlocking, her fingers on the
  *    photo frame, the door opening into black), then the next scene in order.
  *
@@ -54,48 +61,98 @@ import type { BakeEmitterDef } from '../data/schema';
  * Blueprint (flags as GameplayTags).
  */
 
-const MUTE_SECONDS = 5;
+/*
+ * Design numbers: scenes.json 1_1 `tuning` (DT_SceneTuning, units and notes there); the values
+ * here are the fallbacks. StayBright.load() reads each one once (applyTuning); per-frame code
+ * reads the module bindings. The wake's voice curve and the card cycle stay in code (they are
+ * the broadcast's edit, not gameplay).
+ */
+let MUTE_SECONDS = 5;
 /** The first mute runs longer: the room has to come back before the set does. */
-const SCARE_MUTE_SECONDS = 7;
+let SCARE_MUTE_SECONDS = 7;
 /** When the OSD turns from POWER LOCKED to MUTE and the sound cuts. */
-const MUTE_AT = 1.1;
+let MUTE_AT = 1.1;
+/** The power button's click (sfx.apt.tv.power, "[Click. POWER LOCKED]") at the set (linear). */
+let POWER_VOL = 0.35;
+/**
+ * The locks' second round (FEEL r6 #4: six identical presses read as busywork): one press on any
+ * lock and her hands run over all three on their own, top down from the one she touched, each a
+ * quicker take (A_LeahArms_* started RECHECK_FROM s in), RECHECK_STEP s apart, softer and a
+ * little higher (RECHECK_VOL, RECHECK_RATE) than the first round's deliberate tries, under one
+ * caption ("[Bolt, lock, chain. Still locked.]", sfx.apt.locks.recheck). Her compulsion, not
+ * the player's chore. RECHECK_SETTLE: the beat after the last touch before the objective moves.
+ */
+let RECHECK_FROM = 0.3;
+let RECHECK_STEP = 0.72;
+let RECHECK_VOL = 0.55;
+let RECHECK_RATE = 1.12;
+let RECHECK_SETTLE = 0.9;
+/** The floorboards' creak (linear volume) and the shortest gap between two (s, plus up to CREAK_SPREAD). */
+let CREAK_VOL = 0.32;
+let CREAK_GAP = 7;
+let CREAK_SPREAD = 5;
 /**
  * The beat of pure silence between the cut's caption ("[The TV falls silent]", subtitles.json
  * `sfx.apt.tv.blip`) going down and the dead set speaking: the scare's line lands only after
  * the caption has gone (scareAt = MUTE_AT + the caption's seconds + this), so the two never
  * share the screen (FEEL r4 #7) and the silence is read before it is broken.
  */
-const SCARE_GAP = 0.7;
+let SCARE_GAP = 0.7;
 /** The room dropping out (s): fast, but a fade, never a click. */
-const ROOM_DROP = 0.18;
+let ROOM_DROP = 0.18;
 /** The room creeping back after the line (s), and the beat of silence before it starts. */
-const ROOM_BACK = 2.4;
-const ROOM_BACK_AFTER = 0.7;
+let ROOM_BACK = 2.4;
+let ROOM_BACK_AFTER = 0.7;
 /** The front door's swing in the leave cutscene (s; the fade takes it before it ends). */
-const DOOR_SWING = 2.2;
+let DOOR_SWING = 2.2;
 /** The set mutes itself this long after the last lock if she is already at the door. */
-const DOOR_BEAT = 1.4;
+let DOOR_BEAT = 1.4;
 /**
  * The wake: the anchor's voice comes up out of sleep over the first six seconds of the
  * broadcast: the voice bus at WAKE_VOICE_FROM at its first word, then linear legs of
  * [level, seconds] (roughly even steps in dB), so the scene never lands with a jolt out of
  * P.2's quiet title card (measured: M -37 at the first word, the anchor's -13 reached ~6 s in).
  */
-const WAKE_VOICE_FROM = 0.06;
+let WAKE_VOICE_FROM = 0.06;
 const WAKE_VOICE: readonly (readonly [number, number])[] = [[0.18, 2.0], [0.5, 2.0], [1, 2.2]];
 /** The room's own tone while the set speaks into the silence: a breath of air, not dead digital zero. */
-const ROOM_FLOOR = 0.15;
+let ROOM_FLOOR = 0.15;
 /**
  * The room's beds (linear gains), levelled to the room-bed row (S -29..-33 LUFS at the
  * output, the TV's drone on): air, the street through the glass, the fridge (its compressor
  * carries low-mids a laptop speaker keeps), the set's own hiss under the broadcast, the
  * programme's drone once the broadcast has ended.
  */
-const BED = { room: 0.1, city: 0.17, fridge: 0.06, hum: 0.05, tv: 0.2 } as const;
+const BED = { room: 0.1, city: 0.17, fridge: 0.06, hum: 0.05, tv: 0.2 };
 /** Broadcast card cycle while the anchor speaks (seconds per card). */
 const CARD_CYCLE: readonly [TvCard, number][] = [['ident', 3.2], ['count', 4.4], ['anchor', 3.6], ['unity', 4.2], ['anchor', 3.4]];
 const LOCKS = ['upper', 'lower', 'chain'] as const;
 type Lock = (typeof LOCKS)[number];
+/**
+ * Round two's order: the lock she touched, then the chain between the two turn locks where it
+ * can be (so the same take rarely plays twice running), then the last.
+ */
+function recheckOrder(first: Lock, out: Lock[]): Lock[] {
+  out.length = 0;
+  out.push(first);
+  if (first !== 'chain') out.push('chain', first === 'upper' ? 'lower' : 'upper');
+  else out.push('upper', 'lower');
+  return out;
+}
+const _order: Lock[] = [];
+/** Each lock's first-round interactable (scenes.json 1_1: its pos is where the hand goes), its take and its sound. */
+const LOCK_USE: Record<Lock, { id: string; take: string; sound: string }> = {
+  upper: { id: '1_1_lock_upper', take: 'A_LeahArms_TurnLock', sound: 'sfx.apt.lock.bolt' },
+  lower: { id: '1_1_lock_lower', take: 'A_LeahArms_TurnLock', sound: 'sfx.apt.lock.knob' },
+  chain: { id: '1_1_chain', take: 'A_LeahArms_PullChain', sound: 'sfx.apt.lock.chain' },
+};
+/** What the objective says once the set has refused her (FEEL r6 #1: it used to switch back without a word). */
+const TV_ACK: Record<string, string> = {
+  '1_1_take_suit': '1_1_tv_stays_suit',
+  '1_1_check_locks': '1_1_tv_stays_locks',
+  '1_1_check_again': '1_1_tv_stays_again',
+  '1_1_leave': '1_1_tv_stays_leave',
+};
 
 const _v = new THREE.Vector3();
 /**
@@ -104,9 +161,41 @@ const _v = new THREE.Vector3();
  * `phone`) and a slow tear in the picture, never a loud hit. TEAR is the tear's peak, TEAR_DECAY
  * its fall per second, TEAR_STATIC the screen static at the peak (halved with reduce flashing).
  */
-const TEAR = 0.55;
-const TEAR_DECAY = 1.2;
-const TEAR_STATIC = 0.22;
+let TEAR = 0.55;
+let TEAR_DECAY = 1.2;
+let TEAR_STATIC = 0.22;
+
+/** Read scenes.json 1_1 `tuning` into the module's design numbers (once, at load). */
+function applyTuning(v: (key: string, fallback: number) => number): void {
+  MUTE_SECONDS = v('muteSeconds', MUTE_SECONDS);
+  SCARE_MUTE_SECONDS = v('scareMuteSeconds', SCARE_MUTE_SECONDS);
+  MUTE_AT = v('muteAt', MUTE_AT);
+  POWER_VOL = v('powerClickVolume', POWER_VOL);
+  SCARE_GAP = v('scareGap', SCARE_GAP);
+  ROOM_DROP = v('roomDrop', ROOM_DROP);
+  ROOM_BACK = v('roomBack', ROOM_BACK);
+  ROOM_BACK_AFTER = v('roomBackAfter', ROOM_BACK_AFTER);
+  DOOR_SWING = v('doorSwing', DOOR_SWING);
+  DOOR_BEAT = v('doorBeat', DOOR_BEAT);
+  WAKE_VOICE_FROM = v('wakeVoiceFrom', WAKE_VOICE_FROM);
+  ROOM_FLOOR = v('roomFloor', ROOM_FLOOR);
+  BED.room = v('bedRoom', BED.room);
+  BED.city = v('bedCity', BED.city);
+  BED.fridge = v('bedFridge', BED.fridge);
+  BED.hum = v('bedHum', BED.hum);
+  BED.tv = v('bedTv', BED.tv);
+  TEAR = v('tear', TEAR);
+  TEAR_DECAY = v('tearDecay', TEAR_DECAY);
+  TEAR_STATIC = v('tearStatic', TEAR_STATIC);
+  RECHECK_FROM = v('recheckFrom', RECHECK_FROM);
+  RECHECK_STEP = v('recheckStep', RECHECK_STEP);
+  RECHECK_VOL = v('recheckVolume', RECHECK_VOL);
+  RECHECK_RATE = v('recheckRate', RECHECK_RATE);
+  RECHECK_SETTLE = v('recheckSettle', RECHECK_SETTLE);
+  CREAK_VOL = v('creakVolume', CREAK_VOL);
+  CREAK_GAP = v('creakGap', CREAK_GAP);
+  CREAK_SPREAD = v('creakSpread', CREAK_SPREAD);
+}
 
 /** A thumb turn tried: a twist that holds and springs back (a = seconds since the try). */
 function twist(a: number): number {
@@ -117,7 +206,7 @@ export default class StayBright extends BaseScene {
   readonly assets = [
     ...ApartmentSet.ASSETS,
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.bed', 'sfx.apt.floor.creak', 'sfx.apt.floor.creak.step', 'sfx.apt.lock.bolt', 'sfx.apt.lock.knob',
-    'sfx.apt.lock.chain', 'sfx.apt.lock.unlock', 'sfx.apt.door.open', 'sfx.apt.suit.take', 'sfx.apt.tv.blip', 'sfx.apt.photo.touch',
+    'sfx.apt.lock.chain', 'sfx.apt.lock.unlock', 'sfx.apt.door.open', 'sfx.apt.suit.take', 'sfx.apt.tv.blip', 'sfx.apt.tv.power', 'sfx.apt.locks.recheck', 'sfx.apt.photo.touch',
     'sfx.brush.fabric', 'sfx.voice.murmur', 'sfx.footstep.wood', 'sfx.footstep.concrete', 'amb.apt.tv.hum',
     'model.arms.leah',
   ];
@@ -149,6 +238,10 @@ export default class StayBright extends BaseScene {
   private doorT = 0;
   /** The tear holds while the set speaks, then fades. */
   private scareHeld = false;
+  /** Round two is running (one press re-checks all three: recheck()). */
+  private rechecking = false;
+  /** The set has just refused her: the next objective says so once (TV_ACK). */
+  private tvAck = false;
   // locks: tries this round, rounds done, per-lock animation clocks
   private tried = new Set<Lock>();
   private rounds = 0;
@@ -174,6 +267,7 @@ export default class StayBright extends BaseScene {
   }
 
   async load(ctx: GameContext): Promise<void> {
+    applyTuning((k, f) => this.tuningValue(k, f));
     this.set = new ApartmentSet(this, ctx, 'morning');
     this.set.build();
     this.flushProps();
@@ -202,6 +296,8 @@ export default class StayBright extends BaseScene {
     this.doorT = 0;
     this.scared = !!ctx.flags.get('1_1_tv_spoke');
     this.scareHeld = false;
+    this.rechecking = false;
+    this.tvAck = false;
     this.tried.clear();
     this.rounds = 0;
     for (const k of LOCKS) this.lockAnim[k] = this.unlocked[k] = -1;
@@ -219,6 +315,7 @@ export default class StayBright extends BaseScene {
     s.suit.visible = !ctx.flags.get('1_1_suit_taken');
     // a restore past the locks keeps them done
     if (ctx.flags.get('1_1_locks_done')) this.rounds = 2;
+    else if (ctx.flags.get('1_1_locks_once')) this.rounds = 1;
 
     // the room's sound: air, the street through the glass, the fridge, the set's hiss; all of
     // it rises out of silence with her eyes (the wake), and the anchor's voice comes up from far off
@@ -286,13 +383,16 @@ export default class StayBright extends BaseScene {
       case '1_1.lock':
         this.tryLock(ctx, payload?.lock as Lock);
         break;
+      case '1_1.recheck':
+        void this.recheck(ctx, payload?.lock as Lock);
+        break;
       case '1_1.creak':
         if (this.t >= this.creakNext && Array.isArray(payload?.pos)) {
-          this.creakNext = this.t + 7 + Math.random() * 5;
+          this.creakNext = this.t + CREAK_GAP + Math.random() * CREAK_SPREAD;
           const p = payload.pos as number[];
           // the sound every time; its caption at most once per `cooldown` (subtitles.json, FEEL r5 #7)
           // and never while a cutscene holds the camera
-          ctx.audio.play('sfx.apt.floor.creak', { volume: 0.32, position: _v.set(p[0], p[1], p[2]), rate: 0.9 + Math.random() * 0.2, refDistance: 1.2, noCaption: ctx.cutscenes.isPlaying });
+          ctx.audio.play('sfx.apt.floor.creak', { volume: CREAK_VOL, position: _v.set(p[0], p[1], p[2]), rate: 0.9 + Math.random() * 0.2, refDistance: 1.2, noCaption: ctx.cutscenes.isPlaying });
         }
         break;
       case '1_1.leave':
@@ -346,6 +446,8 @@ export default class StayBright extends BaseScene {
     // a drone caption still waiting would contradict the silence
     for (let i = this.captionsDue.length - 1; i >= 0; i--) if (this.captionsDue[i][1] === 'amb.apt.tv.bed') this.captionsDue.splice(i, 1);
     if (self) this.cut(ctx);
+    // her press: the switch clicks and does nothing ("[Click. POWER LOCKED]", the OSD band says it too)
+    else ctx.audio.play('sfx.apt.tv.power', { volume: POWER_VOL, position: _v.set(...APT.tvScreen), refDistance: 1.2 });
   }
 
   /** MUTE: the set's sound cuts; the first time, the whole room drops out with it. */
@@ -389,7 +491,61 @@ export default class StayBright extends BaseScene {
     }
     this.tried.clear();
     this.rounds++;
+    // round one done: the three locks hand over to their 1_1_recheck_* twins (scenes.json)
+    ctx.flags.set('1_1_locks_once', true);
     if (this.rounds >= 2) ctx.flags.set('1_1_locks_done', true);
+    this.refreshObjective(ctx);
+  }
+
+  /**
+   * Round two (FEEL r6 #4): one press re-checks all three, from the one she touched, in quick
+   * clipped takes (RECHECK_FROM s in, RECHECK_STEP apart), each lock's own sound softer and a
+   * little higher, under one caption ("[Bolt, lock, chain. Still locked.]"). The compulsion
+   * reads in the rhythm, not in three more chores.
+   */
+  private async recheck(ctx: GameContext, first: Lock): Promise<void> {
+    if (this.rechecking || this.rounds !== 1 || !LOCKS.includes(first)) return;
+    this.rechecking = true;
+    // the twins go at once (no second press mid-run); a restore past here keeps the round done
+    ctx.flags.set('1_1_locks_done', true);
+    const inter = this.def.interactables ?? [];
+    let captioned = false;
+    // the arms take the first press (ready: nothing else playing, the rig up); each next take cuts
+    // the last short. A take never restarts on itself (it would snap back): the same take twice
+    // in a row waits for the first to end.
+    let armed = false;
+    let prevTake = '';
+    let prevRun: Promise<boolean> | null = null;
+    const order = recheckOrder(first, _order);
+    for (let i = 0; i < order.length; i++) {
+      const k = order[i];
+      const use = LOCK_USE[k];
+      const def = inter.find((d) => d.id === use.id);
+      if (!def) continue;
+      const pos = def.pos;
+      const reach = (): void => {
+        if (!this.alive) return;
+        this.lockAnim[k] = this.t;
+        ctx.audio.play(use.sound, { volume: RECHECK_VOL, rate: RECHECK_RATE, position: _v.set(pos[0], pos[1], pos[2]), refDistance: 2, noCaption: true });
+        if (!captioned) {
+          captioned = true;
+          ctx.audio.caption('sfx.apt.locks.recheck');
+        }
+      };
+      if (i === 0) armed = ctx.player.arms.ready(use.take);
+      if (armed && prevRun && use.take === prevTake) {
+        await prevRun;
+        if (!this.alive) return;
+      }
+      if (armed) {
+        prevRun = ctx.player.arms.play(use.take, { target: pos, align: true, from: RECHECK_FROM, onReach: reach });
+        prevTake = use.take;
+      } else reach();
+      if (!(await this.wait(RECHECK_STEP))) return;
+    }
+    if (!(await this.wait(RECHECK_SETTLE))) return;
+    this.rechecking = false;
+    this.rounds = 2;
     this.refreshObjective(ctx);
   }
 
@@ -405,6 +561,11 @@ export default class StayBright extends BaseScene {
     else if (!suit) next = '1_1_take_suit';
     else if (this.rounds < 2) next = '1_1_check_locks';
     else next = '1_1_leave';
+    // the first objective after the set refused her says so (FEEL r6 #1)
+    if (this.tvAck && this.scared) {
+      this.tvAck = false;
+      next = TV_ACK[next] ?? next;
+    }
     if (ctx.objectives.current !== next) ctx.objectives.set(next);
   }
 
@@ -460,6 +621,7 @@ export default class StayBright extends BaseScene {
           this.cardOverride = null;
           ctx.flags.set('1_1_tv_spoke', true);
           this.roomBackT = this.t + ROOM_BACK_AFTER;
+          this.tvAck = true;
           this.refreshObjective(ctx);
         });
       }

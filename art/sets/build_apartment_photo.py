@@ -9,9 +9,10 @@ SK_Mother and SK_LeahYoung (art/source/*.blend) on a shingle beach on a bright s
 afternoon, the summer before the first attack. A snapshot, not a line-up: the cast's idle
 takes give the breathing stance, then each body is posed for the picture (charkit
 pose_rotate for the lean, the heads and a squint into the sun; two-bone IK constraints for
-the arms): his arm round her shoulders, her arm round his back, her other hand on the
-girl's shoulder, the girl in front of them shading her eyes and grinning, his free hand in
-her hair. The father's chest set (the night-of-the-attack rig built into his mesh) is cut
+the arms, a damped track laying a hand over a shoulder): each parent's near arm round the
+other's waist (behind them: only the sleeves show), each free hand resting on one of the
+girl's shoulders, the girl in front between them with her hands together round a shell, her
+face clear. The father's chest set (the night-of-the-attack rig built into his mesh) is cut
 away, since the picture was taken before anyone strapped a screen on.
 
 Cycles, CPU, a small render: the source is 256 x 512 with a 1.38 pixel aspect (power of
@@ -199,18 +200,35 @@ def pose_family(fa, mo, le):
     lids(le, 0.62)
     R(le, 'jaw', (1, 0, 0), -7)  # mid-laugh
     bpy.context.view_layer.update()
-    # his left arm round her shoulders: the wrist on her far shoulder, the elbow behind her neck
-    reach(fa, 'l', (0.4, 0.1, 1.31), (0.05, 0.7, 1.5))
-    # her right arm round his back, the hand lost behind him
-    reach(mo, 'r', (-0.3, 0.24, 0.98), (0.0, 0.7, 0.85))
-    # her left hand on the girl's shoulder
-    reach(mo, 'l', (0.1, -0.3, 1.0), (0.6, 0.2, 1.0))
-    # his right hand on the girl's head, in her hair
-    reach(fa, 'r', (-0.07, -0.3, 1.33), (-0.6, 0.3, 0.9))
-    # the girl's right hand up, shading her eyes from the sun; the left hanging, a shell in it
-    reach(le, 'r', (-0.08, -0.5, 1.26), (-0.9, -0.6, 1.3))
-    reach(le, 'l', (0.17, -0.42, 0.74), (0.5, 0.3, 0.8))
+    # Every wrist target is inside the arm's reach (upper + lower arm; the round-6 pose asked
+    # for more and the solver left arms stuck out straight: ART/FEEL r6, "a stiff rest pose"),
+    # and every arm that goes round someone goes BEHIND them (the elbow's pole behind the pair),
+    # so no forearm crosses a body or a face. Shoulders, for reference (world, after the idle):
+    # father l (-0.08, 0.03, 1.47), r (-0.44, 0.1, 1.47), reach 0.53; mother l (0.36, 0.0, 1.35),
+    # r (0.06, -0.08, 1.35), reach 0.48; the girl's shoulders at z 1.04, reach 0.40.
+    # his left arm round her waist, the hand lost behind her (only the sleeve shows)
+    reach(fa, 'l', (0.2, 0.14, 1.04), (-0.05, 0.6, 1.2))
+    # her right arm round his waist, the same
+    reach(mo, 'r', (-0.24, 0.22, 1.0), (0.0, 0.6, 1.1))
+    # her left hand resting on the girl's shoulder, the elbow out at her side
+    reach(mo, 'l', (0.16, -0.3, 1.14), (0.75, 0.05, 1.0))
+    # his right hand on the girl's other shoulder, his arm angled down past her
+    reach(fa, 'r', (-0.21, -0.31, 1.15), (-0.8, 0.1, 1.05))
+    # the girl's hands together in front of her, a shell held in both (her elbows at her sides)
+    reach(le, 'r', (-0.06, -0.5, 0.8), (-0.45, -0.25, 0.85))
+    reach(le, 'l', (-0.01, -0.5, 0.79), (0.4, -0.25, 0.85))
     bpy.context.view_layer.update()
+    # the hands on her shoulders lie over them, fingers toward her neck (not hanging past them)
+    point(fa, 'hand_r', (-0.09, -0.37, 1.03))
+    point(mo, 'hand_l', (0.03, -0.37, 1.03))
+    bpy.context.view_layer.update()
+
+
+def point(arm, bone, at):
+    """Turn a hand so its fingers point at `at` (world): a damped track after the arm's IK."""
+    c = arm.pose.bones[bone].constraints.new('DAMPED_TRACK')
+    c.target = empty(f'{arm.name}_{bone}_aim', at)
+    c.track_axis = 'TRACK_Y'
 
 
 def build_scene(preview=False):
