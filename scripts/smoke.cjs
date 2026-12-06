@@ -8154,6 +8154,11 @@ const RENAMED_CHECKS = {
       await characterSuitScreens(browser);
       await characterLightAndBreath(browser);
       await castFaceShading(browser);
+      await characterSmoothFaces(browser);
+      await apartmentDoorSeams(browser);
+      await stayBrightObjectiveAfterBroadcast(browser);
+      await streetCaptionsPaced(browser);
+      await streetThreatCaptionsDrop(browser);
       await characterNamesAndExpressions(browser);
       await cityWindows(browser);
       await setLayouts(browser);
