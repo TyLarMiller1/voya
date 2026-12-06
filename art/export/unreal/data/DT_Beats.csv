@@ -1,12 +1,12 @@
 Name,Scene,Timeline,Order,Beat,Time,Duration,Note
 p1__hold_still__door_crack,p1,hold_still,0,door_crack,0.9,2.4,"The closet door, not latched, eases back to its crack (20 deg over the duration: p1.ts CRACK_DEG); a soft creak at the door (sfx.p1.creak, 0.35, uncaptioned)."
 p1__hold_still__floorboard,p1,hold_still,1,floorboard,3.6,0,"A floorboard down the hall (sfx.p1.creak, 0.6, at (0.1, 0.1, -3.2), captioned)."
-p1__hold_still__screen_bends,p1,hold_still,2,screen_bends,5.8,2.5,"The father's screen bends: sfx.p1.warp loops at his chest (father_guard, 1.3 m up), 0 to 0.07 over the duration; his static warps."
+p1__hold_still__screen_bends,p1,hold_still,2,screen_bends,5.8,2.5,"The father's screen bends: sfx.p1.warp loops at his chest (father_guard, 1.3 m up), 0 to 0.25 over the duration (p1 WARP_VOL); his static warps."
 p1__hold_still__figure_crosses,p1,hold_still,3,figure_crosses,8.2,7,"Something tall crosses the hall behind him: figure_from to figure_to over the duration (eased), out of the parents’ room into the bathroom."
 p1__hold_still__father_turns,p1,hold_still,4,father_turns,14,2.2,The father turns to it (to yaw 0.05 rad over the duration).
-p1__hold_still__flicker,p1,hold_still,5,flicker,16.6,1.5,"The scare, dread not a sting: every TV in the flat flickers at once, harder and harder (dims and swells with REDUCE FLASHING); the warp rises to 0.12 over 80 % of the time to the next beat."
+p1__hold_still__flicker,p1,hold_still,5,flicker,16.6,1.5,"The scare, dread not a sting: every TV in the flat flickers at once, harder and harder (dims and swells with REDUCE FLASHING); the warp rises to 0.42 (p1 WARP_PEAK) over 80 % of the time to the next beat."
 p1__hold_still__silence,p1,hold_still,6,silence,17.8,1.9,"Cut to silence: every screen black, every hiss gone (the father's, the CRT's, the warp), the room tone down to air (0.06), her own set black for the duration; he and the figure are gone, the hall candle snuffed."
 p1__hold_still__groan,p1,hold_still,7,groan,19.2,0,"In the silence one floorboard takes a weight where he stood (sfx.p1.creak, 0.5, rate 0.5, uncaptioned)."
-p1__hold_still__scream,p1,hold_still,8,scream,20.8,0,"The mother screams through the wall (sfx.p1.scream, volume 2.3, ref 6 m, occluded 0.45): the loudest thing in the scene."
+p1__hold_still__scream,p1,hold_still,8,scream,20.8,0,"The mother screams through the wall (sfx.p1.scream, volume 3.9, ref 6 m, occluded 0.45): the loudest thing in the scene, ~4 LU over the dialogue, never a sting."
 p1__hold_still__black,p1,hold_still,9,black,27.3,0,Hard cut to black; only her TV hisses in her arms.
 p1__hold_still__to_p2,p1,hold_still,10,to_p2,28.9,0,The hiss is handed over to P.2 (it plays on over the load) and the scene advances with no fade.

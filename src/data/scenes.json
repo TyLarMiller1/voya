@@ -341,11 +341,11 @@
         "siren": { "sound": "sfx.siren.distant", "pos": [3, 6, 12], "volume": 0.012, "refDistance": 4, "loop": true, "note": "a curfew siren far off over the estate" },
         "crt_hiss": { "sound": "sfx.p1.tv", "pos": [-2.5, 0.75, 1.6], "volume": 0.03, "refDistance": 1.2, "loop": true, "note": "the living room CRT's static (p1 HISS_CRT)" },
         "father_hiss": { "sound": "sfx.p1.tv", "pos": [0.5, 1.3, 2.2], "volume": 0.04, "refDistance": 1.0, "loop": true, "note": "the father's chest screen (p1 HISS_FATHER)" },
-        "stairwell": { "sound": "sfx.p1.stairwell", "pos": [2.9, 1.0, 2.4], "volume": 1.1, "refDistance": 2.2, "note": "footsteps in the stairwell behind the front door, slow and wet (occluded 0.55)" },
-        "stairwell_near": { "sound": "sfx.p1.stairwell", "pos": [2.4, 1.0, 2.0], "volume": 1.3, "refDistance": 2.2, "note": "the stairwell again, at the door (occluded 0.25)" },
+        "stairwell": { "sound": "sfx.p1.stairwell", "pos": [2.9, 1.0, 2.4], "volume": 2.2, "refDistance": 2.2, "note": "footsteps in the stairwell behind the front door, slow and wet (occluded 0.55)" },
+        "stairwell_near": { "sound": "sfx.p1.stairwell", "pos": [2.4, 1.0, 2.0], "volume": 2.6, "refDistance": 2.2, "note": "the stairwell again, at the door (occluded 0.25)" },
         "door_crack": { "sound": "sfx.p1.creak", "pos": [-0.4, 1.0, -7.6], "volume": 0.35, "refDistance": 1.0, "note": "beat door_crack: the closet door eases back to its crack" },
         "floorboard": { "sound": "sfx.p1.creak", "pos": [0.1, 0.1, -3.2], "volume": 0.6, "refDistance": 1.5, "note": "beat floorboard: a board in the hall" },
-        "scream": { "sound": "sfx.p1.scream", "pos": [-0.8, 1.5, -0.2], "volume": 2.3, "refDistance": 6, "note": "through the wall (occluded; p1 SCREAM_VOL / SCREAM_REF)" }
+        "scream": { "sound": "sfx.p1.scream", "pos": [-0.8, 1.5, -0.2], "volume": 3.9, "refDistance": 6, "note": "through the wall (occluded p1 SCREAM_OCCLUSION 0.45): M -8.6 LUFS, ~4 LU over the dialogue, peak -2.2 dBFS" }
       },
       "lights": [
         {"id": "table", "type": "point", "color": "#ff9a4c", "intensity": 1.5, "pos": [-1.72, 1.08, 0.38], "range": 4.6, "flicker": "candle", "note": "the dinner table's two candles"},
@@ -383,11 +383,11 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "tvBattery": {
-        "walkSeconds": 13,
-        "runFactor": 4,
+        "walkSeconds": 22,
+        "runFactor": 5.5,
         "start": 1,
-        "low": 0.45,
-        "holdAt": [0.0, -0.2, -0.42],
+        "low": 0.4,
+        "holdAt": [0.0, -0.24, -0.42],
         "holdTilt": -0.5
       },
       "triggers": [
@@ -398,7 +398,7 @@
           "size": [1.1, 2, 0.7],
           "once": true,
           "if": {
-            "flag": "p1_closet_now"
+            "all": [{ "flag": "p1_closet_now" }, { "not": { "flag": "p1_tv_dead" } }]
           },
           "actions": [
             {
@@ -522,6 +522,12 @@
         },
         "hold_backlight": {
           "pos": [-1.25, 1.75, -2.1]
+        },
+        "opening_leash": {
+          "pos": [-0.15, 0, 0.1]
+        },
+        "tv_rest": {
+          "pos": [0, 0.35, -7.82]
         }
       },
       "beats": {
@@ -541,7 +547,7 @@
             "t": 5.8,
             "id": "screen_bends",
             "duration": 2.5,
-            "note": "The father's screen bends: sfx.p1.warp loops at his chest (father_guard, 1.3 m up), 0 to 0.07 over the duration; his static warps."
+            "note": "The father's screen bends: sfx.p1.warp loops at his chest (father_guard, 1.3 m up), 0 to 0.25 over the duration (p1 WARP_VOL); his static warps."
           },
           {
             "t": 8.2,
@@ -559,7 +565,7 @@
             "t": 16.6,
             "id": "flicker",
             "duration": 1.5,
-            "note": "The scare, dread not a sting: every TV in the flat flickers at once, harder and harder (dims and swells with REDUCE FLASHING); the warp rises to 0.12 over 80 % of the time to the next beat."
+            "note": "The scare, dread not a sting: every TV in the flat flickers at once, harder and harder (dims and swells with REDUCE FLASHING); the warp rises to 0.42 (p1 WARP_PEAK) over 80 % of the time to the next beat."
           },
           {
             "t": 17.8,
@@ -575,7 +581,7 @@
           {
             "t": 20.8,
             "id": "scream",
-            "note": "The mother screams through the wall (sfx.p1.scream, volume 2.3, ref 6 m, occluded 0.45): the loudest thing in the scene."
+            "note": "The mother screams through the wall (sfx.p1.scream, volume 3.9, ref 6 m, occluded 0.45): the loudest thing in the scene, ~4 LU over the dialogue, never a sting."
           },
           {
             "t": 27.3,
@@ -635,6 +641,9 @@
           ],
           "yaw": 180,
           "model": "model.okoye_young"
+        },
+        "okoye_face": {
+          "pos": [-0.3, 1.0, -7.22]
         },
         "young_leah": {
           "pos": [
@@ -709,7 +718,7 @@
         { "id": "1_1_photo", "pos": [0.6, 1.47, 2.39], "radius": 0.14, "prompt": "Look", "if": { "all": [{ "flag": "1_1_broadcast_over" }, { "not": { "flag": "1_1_tv_muted" } }] }, "actions": [{ "do": "cutscene", "id": "1_1_photo" }] },
         {
           "id": "1_1_suit",
-          "pos": [2.55, 1.4, 2.25],
+          "pos": [2.55, 1.39, 2.16],
           "radius": 0.22,
           "prompt": "Take your suit",
           "arms": "A_LeahArms_TakeSuit",
@@ -1189,8 +1198,8 @@
       "interactables": [
         {
           "id": "1_2_screen",
-          "pos": [-0.8, 0.98, 0.45],
-          "radius": 0.25,
+          "pos": [-0.8, 1.015, 0.45],
+          "radius": 0.17,
           "prompt": "Take",
           "arms": "A_LeahArms_TakeScreen",
           "sound": "sfx.shop.set_down",
@@ -1226,7 +1235,7 @@
       "marks": {
         "suit_bench": { "pos": [-1.3, 0.9, -2.96], "model": "model.prop.suit_unit" },
         "bench_seat": { "pos": [-1.45, 0, -2.2] },
-        "suit_counter": { "pos": [-0.52, 0.955, 0.1], "model": "model.prop.suit_unit" },
+        "suit_counter": { "pos": [-1.08, 0.955, 0.13], "model": "model.prop.suit_unit" },
         "suit_mat": { "pos": [-0.8, 0.955, 0.44], "model": "model.prop.suit_unit" },
         "okoye": {
           "pos": [
@@ -1248,13 +1257,14 @@
         },
         "figure_dusk": {
           "pos": [
-            -7.1,
+            -7.4,
             0,
             13.95
           ],
-          "yaw": 180,
+          "face": [-1.9, 3.3],
           "model": "model.figure"
-        }
+        },
+        "shop_bell": { "pos": [1.716, 2.128, 3.314] }
       }
     },
     "1_3": {
@@ -1276,10 +1286,67 @@
         "fridge": {"sound": "amb.1_4.fridge_hum", "pos": [3.4, 0.4, -1.5], "refDistance": 0.8, "loop": true, "note": "the fridge's hum"}
       },
       "lights": [
-        {"id": "step_sky", "type": "point", "color": "#a2acb2", "intensity": 40, "pos": [0.8, 5.5, -9.5], "range": 16, "variant": "step", "note": "the back step ('Later.'): the set's window light moved up over the yards, an overcast sky"},
-        {"id": "step_doorway", "type": "point", "color": "#ffb06a", "intensity": 9, "pos": [0.3, 1.55, -2.7], "range": 3.2, "variant": "step", "note": "the back step: the table light moved into the warm doorway behind them"},
-        {"id": "step_yard", "type": "point", "color": "#7c868c", "intensity": 6, "pos": [0.4, 0.9, -5.6], "range": 4.5, "variant": "step", "note": "the back step: the kitchen light moved to a low cold fill from the yard"},
-        {"id": "step_fill", "type": "point", "color": "#b8c0c4", "intensity": 2.1, "pos": [0, 0, 0], "offset": [0.32, 0.2, 0.3], "range": 3.2, "variant": "step", "note": "the back step: the standard lamp as the faces' fill, riding with the cutscene camera (offset: camera right, up, forward); off outside its shots"}
+        {
+          "id": "step_sky",
+          "type": "point",
+          "color": "#a2acb2",
+          "intensity": 40,
+          "pos": [
+            0.8,
+            5.5,
+            -9.5
+          ],
+          "range": 16,
+          "variant": "step",
+          "note": "the back step ('Later.'): the set's window light moved up over the yards, an overcast sky"
+        },
+        {
+          "id": "step_doorway",
+          "type": "point",
+          "color": "#ffb06a",
+          "intensity": 4.5,
+          "pos": [
+            0.3,
+            1.75,
+            -3.18
+          ],
+          "range": 2.6,
+          "variant": "step",
+          "note": "the back step: the table light moved to the doorway head, just outside: a warm rim on their backs, kept off the kitchen floor behind (ART r5 #6: the lit interior pulled the eye)"
+        },
+        {
+          "id": "step_yard",
+          "type": "point",
+          "color": "#7c868c",
+          "intensity": 6,
+          "pos": [
+            0.4,
+            0.9,
+            -5.6
+          ],
+          "range": 4.5,
+          "variant": "step",
+          "note": "the back step: the kitchen light moved to a low cold fill from the yard"
+        },
+        {
+          "id": "step_fill",
+          "type": "point",
+          "color": "#b8c0c4",
+          "intensity": 2.1,
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "offset": [
+            0.32,
+            0.2,
+            0.3
+          ],
+          "range": 3.2,
+          "variant": "step",
+          "note": "the back step: the standard lamp as the faces' fill, riding with the cutscene camera (offset: camera right, up, forward); off outside its shots"
+        }
       ],
       "environment": {
         "background": "#16120e",
@@ -1350,7 +1417,7 @@
           "id": "1_4_milo",
           "pos": [
             -1.45,
-            1.0,
+            1,
             -1.7
           ],
           "radius": 0.45,
@@ -1369,75 +1436,6 @@
             {
               "do": "dialogue",
               "sequence": "1_4_milo_straps"
-            }
-          ]
-        },
-        {
-          "id": "1_4_dana",
-          "pos": [
-            3.47,
-            1.35,
-            -2.14
-          ],
-          "radius": 0.45,
-          "prompt": "Talk",
-          "if": {
-            "all": [
-              {
-                "flag": "1_4_milo_hi"
-              },
-              {
-                "not": {
-                  "flag": "1_4_dana_hi"
-                }
-              }
-            ]
-          },
-          "actions": [
-            {
-              "do": "flag",
-              "key": "1_4_dana_hi",
-              "value": true
-            },
-            {
-              "do": "dialogue",
-              "sequence": "1_4_dana_free"
-            }
-          ]
-        },
-        {
-          "id": "1_4_peter",
-          "pos": [
-            2.5,
-            1.45,
-            1.0
-          ],
-          "radius": 0.45,
-          "prompt": "Talk",
-          "if": {
-            "all": [
-              {
-                "flag": "1_4_dana_hi"
-              },
-              {
-                "flag": "1_4_june_hi"
-              },
-              {
-                "not": {
-                  "flag": "1_4_peter_hi"
-                }
-              }
-            ]
-          },
-          "actions": [
-            {
-              "do": "flag",
-              "key": "1_4_peter_hi",
-              "value": true
-            },
-            {
-              "do": "dialogue",
-              "sequence": "1_4_peter_free"
             }
           ]
         },
@@ -1477,7 +1475,7 @@
           "id": "1_4_milo_ack",
           "pos": [
             -1.45,
-            1.0,
+            1,
             -1.7
           ],
           "radius": 0.45,
@@ -1505,18 +1503,6 @@
           ],
           "radius": 0.45,
           "prompt": "Talk",
-          "if": {
-            "any": [
-              {
-                "not": {
-                  "flag": "1_4_milo_hi"
-                }
-              },
-              {
-                "flag": "1_4_dana_hi"
-              }
-            ]
-          },
           "actions": [
             {
               "do": "emit",
@@ -1533,29 +1519,12 @@
           "pos": [
             2.5,
             1.45,
-            1.0
+            1
           ],
           "radius": 0.45,
           "prompt": "Talk",
           "if": {
             "all": [
-              {
-                "any": [
-                  {
-                    "not": {
-                      "flag": "1_4_dana_hi"
-                    }
-                  },
-                  {
-                    "not": {
-                      "flag": "1_4_june_hi"
-                    }
-                  },
-                  {
-                    "flag": "1_4_peter_hi"
-                  }
-                ]
-              },
               {
                 "not": {
                   "flag": "1_4_squash_held"
@@ -1702,7 +1671,7 @@
           "id": "1_4_badge",
           "pos": [
             3.17,
-            1.0,
+            1,
             -1.43
           ],
           "radius": 0.1,
@@ -1732,7 +1701,7 @@
           "id": "1_4_fridge",
           "pos": [
             3.18,
-            1.0,
+            1,
             -1.5
           ],
           "radius": 0.3,
@@ -1751,6 +1720,11 @@
                 "not": {
                   "flag": "1_4_squash_set"
                 }
+              },
+              {
+                "not": {
+                  "flag": "1_4_badge_seen"
+                }
               }
             ]
           },
@@ -1763,6 +1737,52 @@
             {
               "do": "cutscene",
               "id": "1_4_fridge"
+            }
+          ],
+          "sound": "sfx.1_4.fridge"
+        },
+        {
+          "id": "1_4_fridge_seen",
+          "pos": [
+            3.18,
+            1,
+            -1.5
+          ],
+          "radius": 0.3,
+          "prompt": "Open the fridge",
+          "if": {
+            "all": [
+              {
+                "flag": "1_4_plates_set"
+              },
+              {
+                "not": {
+                  "flag": "1_4_squash_held"
+                }
+              },
+              {
+                "not": {
+                  "flag": "1_4_squash_set"
+                }
+              },
+              {
+                "flag": "1_4_badge_seen"
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "1_4_squash_held",
+              "value": true
+            },
+            {
+              "do": "emit",
+              "event": "1_4.fridge_look"
+            },
+            {
+              "do": "objective",
+              "id": "1_4_set_squash"
             }
           ],
           "sound": "sfx.1_4.fridge"
@@ -1855,7 +1875,11 @@
             -2.57
           ],
           "model": "model.milo",
-          "gaze": [-2.47, 0.82, -2.5]
+          "gaze": [
+            -2.47,
+            0.82,
+            -2.5
+          ]
         },
         "dana": {
           "pos": [
@@ -1865,7 +1889,7 @@
           ],
           "face": [
             3.47,
-            -3.0
+            -3
           ],
           "model": "model.dana"
         },
@@ -1873,7 +1897,7 @@
           "pos": [
             2.5,
             0,
-            1.0
+            1
           ],
           "face": [
             3.9,
@@ -1937,6 +1961,108 @@
           ],
           "yaw": -90,
           "model": "model.peterhome.star"
+        },
+        "door_front": {
+          "pos": [
+            2.625,
+            0,
+            3.26
+          ],
+          "yaw": 180,
+          "model": "model.peterhome.door_front"
+        },
+        "door_back": {
+          "pos": [
+            0.275,
+            0,
+            -3.06
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.door_back"
+        },
+        "plate_stack": {
+          "pos": [
+            1.55,
+            0.9,
+            -2.6
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.plate_stack"
+        },
+        "place_1": {
+          "pos": [
+            1.05,
+            0.742,
+            0.07
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.plate"
+        },
+        "place_2": {
+          "pos": [
+            1.6,
+            0.742,
+            0.07
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.plate"
+        },
+        "place_3": {
+          "pos": [
+            2.06,
+            0.742,
+            0.07
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.plate"
+        },
+        "place_4": {
+          "pos": [
+            1.05,
+            0.742,
+            0.63
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.plate"
+        },
+        "place_5": {
+          "pos": [
+            2.13,
+            0.742,
+            0.4
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.plate"
+        },
+        "squash_jug": {
+          "pos": [
+            1.5,
+            0.742,
+            0.37
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.squash_jug"
+        },
+        "pot": {
+          "pos": [
+            3.34,
+            1.16,
+            -2.82
+          ]
+        },
+        "look_front_door": {
+          "pos": [
+            2.62,
+            1.55,
+            2.5
+          ]
+        },
+        "look_back_door": {
+          "pos": [
+            0.28,
+            1.4,
+            -2.6
+          ]
         }
       }
     },

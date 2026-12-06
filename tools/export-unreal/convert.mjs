@@ -503,6 +503,10 @@ export const SCENE_COLUMNS = {
   'sounds.refDistance': 'DT_SoundEmitters.RefDistanceCm',
   'sounds.loop': 'DT_SoundEmitters.Loop',
   'sounds.note': 'DT_SoundEmitters.Note',
+  tuning: 'DT_SceneTuning.Key / DT_SceneTuning.Value',
+  'tuning.value': 'DT_SceneTuning.Value',
+  'tuning.unit': 'DT_SceneTuning.Unit',
+  'tuning.note': 'DT_SceneTuning.Note',
 };
 
 /** The DT_Lights column of every light key (scenes.json and sets.json `lights`), under `prefix`. */
@@ -779,6 +783,22 @@ export function setTables(sets, assets) {
 }
 
 /**
+ * scenes.json `tuning` unit -> [Unreal unit, factor]: lengths and speeds to cm, the rest as
+ * written (schema.ts SceneTuningUnit; a bare number has no unit).
+ */
+export const SCENE_TUNING_UNITS = { m: ['cm', 100], mps: ['cm/s', 100], s: ['s', 1], db: ['dB', 1], deg: ['deg', 1], hz: ['Hz', 1], ratio: ['ratio', 1], count: ['count', 1] };
+
+/**
+ * One DT_SceneTuning row (`<scene>__<key>`): a scene's design number (BaseScene.tuningValue) with
+ * Value in Unreal units (metres -> cm), Unit, Note.
+ */
+export function sceneTuningRow(scene, key, v) {
+  const e = typeof v === 'number' ? { value: v } : v;
+  const [unit, k] = e.unit ? SCENE_TUNING_UNITS[e.unit] : ['', 1];
+  return { Name: `${scene}__${key}`, Scene: scene, Key: key, Value: r4(e.value * k), Unit: unit, Note: e.note ?? '' };
+}
+
+/**
  * DT_Scenes, DT_Spawns, DT_Triggers, DT_Interactables, DT_LightZones (positions converted).
  *  - Module: the scene file (src/scenes/<Module>.ts); in Unreal, the level that
  *    holds the scene ('' = not built yet).
@@ -802,6 +822,7 @@ export function sceneTables(scenes) {
   const bake = [];
   const sounds = [];
   const glows = [];
+  const tuning = [];
   for (const [id, s] of Object.entries(scenes.scenes)) {
     lights.push(...lightRows('scene', id, s.lights));
     glows.push(...glowRows('scene', id, s.glows));
@@ -927,6 +948,8 @@ export function sceneTables(scenes) {
         StartCm: toCm(pa.start ?? 0),
       });
     }
+    // the scene's design numbers, in Unreal units
+    for (const [key, v] of Object.entries(s.tuning ?? {})) tuning.push(sceneTuningRow(id, key, v));
     // scripted beat timelines (P.1's hold-still): an event track, one key per beat
     for (const [timeline, list] of Object.entries(s.beats ?? {})) {
       list.forEach((b, i) => {
@@ -934,7 +957,7 @@ export function sceneTables(scenes) {
       });
     }
   }
-  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows };
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning };
 }
 
 const ZERO = { X: 0, Y: 0, Z: 0 };

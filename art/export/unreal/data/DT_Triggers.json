@@ -184,7 +184,7 @@
     },
     "After": 0,
     "Once": true,
-    "Condition": "{\"flag\":\"p1_closet_now\"}",
+    "Condition": "{\"all\":[{\"flag\":\"p1_closet_now\"},{\"not\":{\"flag\":\"p1_tv_dead\"}}]}",
     "Actions": "[{\"do\":\"cutscene\",\"id\":\"p1_closet\"}]",
     "OnExit": ""
   },

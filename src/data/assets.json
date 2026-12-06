@@ -770,6 +770,7 @@
     "sfx.p2.door": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "closetOpen" } },
     "amb.p2.birds": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "birdsMorning" } },
     "model.peterhome.shell": { "type": "model", "src": "models/props/SM_PH_Shell.glb", "placeholder": { "shape": "box", "size": [0.01, 0.01, 0.01], "color": "#6a5a44" } },
+    "model.peterhome.lino": { "type": "model", "src": "models/props/SM_PH_Lino.glb", "placeholder": { "shape": "box", "size": [0.01, 0.01, 0.01], "color": "#6a5a44" } },
     "model.peterhome.kitchen": { "type": "model", "src": "models/props/SM_PH_Kitchen.glb", "placeholder": { "shape": "box", "size": [0.01, 0.01, 0.01], "color": "#6a5a44" } },
     "model.peterhome.yard": { "type": "model", "src": "models/props/SM_PH_Yard.glb", "placeholder": { "shape": "box", "size": [0.01, 0.01, 0.01], "color": "#6a5a44" } },
     "model.peterhome.city": { "type": "model", "src": "models/props/SM_PH_City.glb", "placeholder": { "shape": "box", "size": [0.01, 0.01, 0.01], "color": "#6a5a44" } },

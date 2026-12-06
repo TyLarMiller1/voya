@@ -72,7 +72,13 @@
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { chromium, firefox } = require('playwright');
+/**
+ * SMOKE_BROWSER=firefox: launch Playwright's Firefox and run only the parts written for every
+ * browser (browserBasics; SMOKE_ONLY still picks among CHECKS). Unset or "chromium": the full run
+ * in headless Chrome, unchanged.
+ */
+const SMOKE_BROWSER = (process.env.SMOKE_BROWSER || 'chromium').toLowerCase();
 
 const PORT = Number(process.env.PORT) || 4173;
 const BASE = `http://localhost:${PORT}/`;
@@ -765,15 +771,15 @@ async function controlsMenu(page) {
 const budget = (page) => page.evaluate(() => ({ calls: window.__game.renderer.info.drawCalls, tris: window.__game.renderer.info.triangles }));
 
 async function prologueP1(browser) {
-  // P.1: the opening plays with Leah held still, then the walk with the set (from its checkpoint),
+  // P.1: the opening plays with Leah free on a soft leash, then the walk with the set (from its checkpoint),
   // the closet cutscene (skipped), the hold-still beat with the look limit, on to P.2 by itself.
   const page = await newPage(browser, 'p1');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
   const up = await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.state === 'playing' && !window.__game.scenes.isLoading);
   await until(page, () => window.__game.dialogue.currentOn('main') !== null);
-  const opening = await page.evaluate(() => ({ line: window.__game.dialogue.currentOn('main') !== null, locked: !window.__game.input.canMove }));
+  const opening = await page.evaluate(() => ({ line: window.__game.dialogue.currentOn('main') !== null, can: window.__game.input.canMove, leashed: window.__game.scenes.current.leashed }));
   const b0 = await budget(page);
-  check('P.1 loads and opens on the family dialogue with Leah held still', up && opening.line && opening.locked, JSON.stringify(opening));
+  check('P.1 loads and opens on the family dialogue, Leah free to move on the soft leash', up && opening.line && opening.can && opening.leashed, JSON.stringify(opening));
   await shot(page, 'p1-opening.png');
   // the checkpoint after "Closet. Now.": the walk with the set
   await page.evaluate(() => {
@@ -1831,7 +1837,7 @@ async function fpArms(browser) {
     started && during.visible && during.owners.includes('arms') && reach.d >= 0 && reach.d < 0.12 && done, JSON.stringify({ during, reach, done }));
 
   // the suit off its hook
-  await aim(page, [2.35, 0, 1.6], [2.55, 1.4, 2.25]);
+  await aim(page, [2.35, 0, 1.6], [2.55, 1.39, 2.16]);
   await until(page, () => window.__game.interaction.target?.id === '1_1_suit');
   await page.keyboard.down('KeyE');
   await frames(page, 3);
@@ -1882,6 +1888,91 @@ async function fpArms(browser) {
   await shot(page, 'arms-1_2-phoneread.png');
   check('arms: 1.2 the phone comes up into the bench shot (A_LeahArms_PhoneRead on the scene camera)', phone.visible && phone.playing === 'A_LeahArms_PhoneRead', JSON.stringify(phone));
   check('no console errors (arms, 1.2)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * First-person props (ART r5 #3): P.1's set is the modelled SOLARTEC (a recessed, domed CRT,
+ * knobs, grille, handle; its own glass lit by the live static) held low in the frame; 1.1's
+ * suit is her suit (T_HungSuit_D, the people kit's housing and webbing) whose chest unit the
+ * take holds up to her eye (its screen on screen, in the frame's middle band); both rigs
+ * under 1,000 triangles with the sleeves' folds.
+ */
+async function fpPropsR5(browser) {
+  const page = await newPage(browser, 'fp-props');
+  const project = (expr) => page.evaluate((expr) => {
+    // eslint-disable-next-line no-new-func
+    const o = new Function('g', `return ${expr}`)(window.__game);
+    const g = window.__game;
+    if (!o) return null;
+    o.updateWorldMatrix(true, false);
+    // the glass's own centre (a prop mesh's pivot is the prop's, e.g. the suit's hook)
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    const p = o.geometry.boundingBox.getCenter(o.position.clone()).applyMatrix4(o.matrixWorld);
+    p.project(g.activeCamera);
+    return { x: +p.x.toFixed(3), y: +p.y.toFixed(3) };
+  }, expr);
+  // P.1: the held set
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('p1_closet_now', true);
+    return g.scenes.goTo('p1', { spawn: 'closet_now' });
+  });
+  await until(page, () => { const g = window.__game; return g.scenes.current?.id === 'p1' && !g.scenes.isLoading && g.state === 'playing' && g.fade.level < 0.05; });
+  await page.evaluate(() => { window.__game.player.pitch = 0; });
+  await frames(page, 12);
+  const tv = await page.evaluate(() => {
+    const t = window.__game.scenes.current.tv;
+    const names = [];
+    let tris = 0;
+    t.traverse((o) => {
+      names.push(o.name);
+      if (o.isMesh && o.visible && o.name !== '' && !o.name.startsWith('UCX_')) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.getAttribute('position').count) / 3;
+    });
+    const scr = t.getObjectByName('emit_screen');
+    return { names: names.filter((n) => n.startsWith('SOCKET_')), tris, live: !!scr && scr.material === window.__game.scenes.current.tvScreen };
+  });
+  const scr = await project('g.scenes.current.tv.getObjectByName("emit_screen")');
+  check('fp props: P.1 the held set is the modelled portable (its own glass live, grip socket, > 300 tris) and sits low in the frame, level gaze',
+    tv.live && tv.tris > 300 && tv.names.includes('SOCKET_Grip') && scr && scr.y < -0.2 && scr.y > -0.95 && Math.abs(scr.x) < 0.4,
+    JSON.stringify({ tv, scr }));
+  await shot(page, 'fp-props-p1-hold.png');
+  check('no console errors (fp props, P.1)', page.errors.length === 0, page.errors.join('\n'));
+
+  // 1.1: the suit held up to her eye
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_1' && g.cutscenes.playing === '1_1_wake'; });
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  const suitTex = await page.evaluate(() => {
+    let tex = '';
+    window.__game.scenes.current.set.suit.traverse((o) => {
+      const m = o.isMesh ? o.material : null;
+      const src = m?.map ? `${m.map.name} ${m.map.source?.data?.src ?? ''} ${m.map.userData?.src ?? ''}` : '';
+      if (/HungSuit/.test(src)) tex = 'T_HungSuit_D';
+      else if (!tex && m?.map) tex = src;
+    });
+    return tex;
+  });
+  await aim(page, [2.35, 0, 1.6], [2.55, 1.39, 2.16]);
+  await until(page, () => window.__game.interaction.target?.id === '1_1_suit');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  await until(page, () => window.__game.player.arms.playing === 'A_LeahArms_TakeSuit');
+  await until(page, () => window.__game.player.arms.t >= 2.0);
+  const held = await project('g.scenes.current.set.suit.getObjectByName("emit_screen")');
+  const rigs = await page.evaluate(() => {
+    let tris = 0;
+    window.__game.player.arms.model?.traverse((o) => { if (o.isMesh && o.name.startsWith('SK_')) tris += o.geometry.index.count / 3; });
+    return tris;
+  });
+  await shot(page, 'fp-props-1_1-suit-look.png');
+  check('fp props: 1.1 the suit (T_HungSuit_D) held up to her eye: its screen in the frame\'s middle band at the look, the arms rig under 1,000 triangles',
+    suitTex === 'T_HungSuit_D' && held && Math.abs(held.x) < 0.3 && held.y > -0.6 && held.y < 0.35 && rigs > 0 && rigs < 1000, JSON.stringify({ suitTex, held, rigs }));
+  check('no console errors (fp props, 1.1)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -1956,7 +2047,7 @@ async function foleyPlaceholders(browser) {
   await page.keyboard.up('KeyW');
   const st = await page.evaluate(() => {
     const g = window.__game;
-    const lino = g.scenes.current.collision.boxes.find((b) => b.name === 'floor_lino');
+    const lino = g.scenes.current.collision.boxes.find((b) => b.name === 'UCX_SM_PH_Lino_00');
     return { box: lino?.surface, under: g.player.state.surface, bank: g.audio.steps?.tile?.length ?? 0 };
   });
   check('foley: 1.4\'s kitchen floor is tile underfoot, with a tile step bank', st.box === 'tile' && st.under === 'tile' && st.bank > 0, JSON.stringify(st));
@@ -2197,6 +2288,105 @@ async function peterHomeRound4(browser) {
   check("1_4 back step: Leah's screens run low (<= 0.15) beside Peter's (>= 0.8), his glint back with his suit, captions in the low band",
     step.leah.length === 2 && step.leah.every((v) => v <= 0.15) && step.peter.some((v) => v >= 0.8) && stepGlow.glint === true && step.low === true, JSON.stringify({ step, stepGlow }));
   check('no console errors (1_4 round 4)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.4 round 5 (FEEL r5 #2 #10 #11, ART r5 #6 #8, ENG r5): talking to Milo plays his line, Dana's
+ * retort from the kitchen and Peter's answer as one exchange (in script order, back to back, the
+ * listeners' heads going to the speaker); Dana and Peter have no line prompt of their own; the
+ * doors' colliders come from their models and turn with them; the lino is SM_PH_Lino (tile); a
+ * badge already examined is not pushed in on again at the fridge; the back step's shots.
+ */
+async function peterHomeRound5(browser) {
+  const page = await newPage(browser, 'peter-home-r5');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const doors = await page.evaluate(() => {
+    const c = window.__game.scenes.current.collision.boxes;
+    const d = (n) => {
+      const b = c.find((x) => x.name === n);
+      return b ? { w: +(b.max.x - b.min.x).toFixed(3), d: +(b.max.z - b.min.z).toFixed(3), cx: +((b.min.x + b.max.x) / 2).toFixed(3), cz: +((b.min.z + b.max.z) / 2).toFixed(3), rot: +b.rotY.toFixed(3) } : null;
+    };
+    const ids = window.__game.data.scenes.scenes['1_4'].interactables.map((i) => i.id);
+    return { front: d('door_front'), back: d('door_back'), lino: c.find((x) => x.name === 'UCX_SM_PH_Lino_00')?.surface ?? null, ids };
+  });
+  check('1_4: both doors have colliders the size of their models (0.85 m slab), centred on the shut slab; the lino is its own tile piece; no Dana/Peter line prompts',
+    doors.front && doors.back && Math.abs(doors.front.w - 0.85) < 0.01 && Math.abs(doors.front.cx - 2.625) < 0.01 && Math.abs(doors.back.cx - 0.275) < 0.01 && doors.lino === 'tile' && !doors.ids.includes('1_4_dana') && !doors.ids.includes('1_4_peter'),
+    JSON.stringify(doors));
+  // the ceiling (ART r5 #8: no stamped blot every 0.6 m): from the dining end, looking up toward the kitchen
+  await look(page, -0.8, 0, 1.6, -60, 32);
+  await frames(page, 6);
+  await shot(page, 'peter-home-r5-ceiling.png', { still: true });
+  // Milo: one exchange, Milo -> Dana -> Peter, back to back
+  await page.evaluate(() => {
+    window.__lines = [];
+    const g = window.__game;
+    g.events.on('dialogue:line', ({ id }) => window.__lines.push([id, g.scenes.current.t, g.scenes.current.people.get('milo').headYaw]));
+  });
+  await aim(page, [-0.75, 0, -1.0], [-1.45, 1.0, -1.7]);
+  await until(page, () => window.__game.interaction.target?.id === '1_4_milo');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  const chained = await until(page, () => window.__lines.some((l) => l[0] === '1_4_050_peter'));
+  await frames(page, 20);
+  const heads = await page.evaluate(() => {
+    const sc = window.__game.scenes.current;
+    return { milo: +sc.people.get('milo').headYaw.toFixed(2), june: +sc.people.get('june').headYaw.toFixed(2) };
+  });
+  const lines = await page.evaluate(() => window.__lines.map((l) => [l[0], +l[1].toFixed(2)]));
+  const order = lines.map((l) => l[0]).join(',');
+  const gaps = [lines[1][1] - lines[0][1], lines[2][1] - lines[1][1]];
+  check('1_4: Milo, Dana (from the kitchen) and Peter play as one exchange, in script order, with no walk or press between them',
+    chained && order === '1_4_030_milo,1_4_040_dana,1_4_050_peter' && gaps.every((g) => g < 8), JSON.stringify({ lines, heads }));
+  const obj = await until(page, () => !window.__game.dialogue.currentOn('main') && window.__game.objectives.current === '1_4_say_hi_june');
+  // June next: the game starts from her hello
+  await aim(page, [-1.05, 0, 0.4], [-2.15, 0.85, -0.3]);
+  await until(page, () => window.__game.interaction.target?.id === '1_4_june');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  const game = await until(page, () => window.__game.flags.get('1_4_game') === 1 && window.__game.objectives.current === '1_4_play_count');
+  const words = await page.evaluate(() => window.__game.data.objectives.objectives['1_4_play_seek'].text);
+  check("1_4: after the exchange the objective asks for June, and her hello starts the game; the seek objective reads as Leah's, not a rule",
+    obj && game && !/hiss|screen|when close/i.test(words), words);
+  // the badge already examined: the fridge hands the squash over without a second push-in
+  const fridge = await page.evaluate(async () => {
+    const g = window.__game;
+    for (const k of ['1_4_plates_set', '1_4_badge_seen']) g.flags.set(k, true);
+    g.flags.set('1_4_game', 5);
+    let cut = null;
+    const off = g.events.on('cutscene:start', (e) => { cut = e?.id ?? 'some'; });
+    return { cut };
+  });
+  await aim(page, [2.5, 0, -1.5], [3.18, 1.0, -1.5]);
+  await frames(page, 4);
+  const fridgeFocus = await until(page, () => window.__game.interaction.target?.id === '1_4_fridge_seen');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  await frames(page, 30);
+  const after = await page.evaluate(() => ({ playing: window.__game.cutscenes.playing, held: window.__game.flags.get('1_4_squash_held'), obj: window.__game.objectives.current }));
+  check('1_4: with the badge already seen, the fridge gives the squash with no second badge push-in', fridgeFocus && !after.playing && after.held === true && after.obj === '1_4_set_squash', JSON.stringify({ fridge, after }));
+  // the back step: the cut points land on line starts and the set-ups differ
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('1_4_squash_held', false);
+    g.flags.set('1_4_squash_set', true);
+    g.events.emit('custom', { event: '1_4.back_step' });
+  });
+  await until(page, () => window.__game.cutscenes.playing === '1_4_back_step');
+  const shots = ['wide', 'two_shot', 'leah_ots', 'peter_single', 'leah_close', 'two_shot_nudge', 'pull_out'];
+  const evs = await page.evaluate(() => window.__game.data.cutscenes.cutscenes['1_4_back_step'].events);
+  for (const name of shots) {
+    const t = evs.find((e) => e.name === name).t + 0.9;
+    await until(page, (t) => window.__game.cutscenes.time >= t, t);
+    await shot(page, `peter-home-r5-step-${name}.png`, { still: true });
+  }
+  check('no console errors (1_4 round 5)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -2766,8 +2956,8 @@ async function prologueFixes(browser) {
     p.project(g.player.camera);
     return { def, green, sy: +p.y.toFixed(3), halo: +s.tvLedHalo.opacity.toFixed(3) };
   });
-  check('P.1 battery: walkSeconds 13, runFactor 4, low 0.45; the held set sits in view with a green lamp and its glow',
-    led.def.walkSeconds === 13 && led.def.runFactor === 4 && led.def.low === 0.45 && led.green && led.sy > -0.95 && led.halo > 0.2, JSON.stringify(led));
+  check('P.1 battery: walkSeconds 22, runFactor 5.5, low 0.4 (FEEL r5 #1); the held set sits in view with a green lamp and its glow',
+    led.def.walkSeconds === 22 && led.def.runFactor === 5.5 && led.def.low === 0.4 && led.green && led.sy > -0.95 && led.halo > 0.2, JSON.stringify(led));
   const blink = await page.evaluate(async () => {
     const g = window.__game;
     const s = g.scenes.current;
@@ -3045,13 +3235,15 @@ async function prologueRound4(browser) {
   check('no console errors (prologue round 4, hold)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
-  // the opening, first run: no skip offered; the look hint; a push on W is answered and the move stays locked
+  // the opening, first run: no skip offered; the move hint (on the leash: FEEL r5 #3); while her
+  // mother kneels to her a push on W is answered and the move stays locked
   page = await newPage(browser, 'prologue-r4-open');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
   await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.phase === 'opening' && !window.__game.scenes.isLoading);
   await until(page, () => window.__game.fade.level < 0.3, null, WAIT);
   const first = await page.evaluate(() => ({ offer: window.__game.scenes.current.skipper.offering, chip: window.__game.hud.skipHint }));
-  const look = await until(page, () => window.__game.hud.hintShown === 'look', null, WAIT);
+  const look = await until(page, () => window.__game.hud.hintShown === 'move', null, WAIT);
+  await until(page, () => window.__game.scenes.current.motherStep !== null && !window.__game.input.canMove, null, WAIT * 2);
   await page.evaluate(() => {
     const g = window.__game;
     window.__rustle = 0;
@@ -3068,8 +3260,8 @@ async function prologueRound4(browser) {
   await page.keyboard.up('KeyW');
   await frames(page, 90);
   const back = await page.evaluate(() => ({ d: +window.__game.player.position.distanceTo(window.__p0).toFixed(3), rustle: window.__rustle, can: window.__game.input.canMove }));
-  check('P.1 opening (first run): no skip offered, the look hint shows', !first.offer && first.chip === null && look, JSON.stringify(first));
-  check('P.1 opening: a push on W shifts her weight a little (no walk) with a rustle, then settles back', pushed > 0.008 && pushed < 0.03 && back.d < 0.006 && back.rustle >= 1 && !back.can, JSON.stringify({ pushed, back }));
+  check('P.1 opening (first run): no skip offered, the move hint shows', !first.offer && first.chip === null && look, JSON.stringify(first));
+  check('P.1 opening: held while her mother kneels to her, a push on W shifts her weight a little (no walk) with a rustle, then settles back', pushed > 0.008 && pushed < 0.03 && back.d < 0.006 && back.rustle >= 1 && !back.can, JSON.stringify({ pushed, back }));
   check('no console errors (prologue round 4, opening)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
@@ -3099,6 +3291,121 @@ async function prologueRound4(browser) {
   await page.keyboard.up('KeyE');
   check("P.2 (seen): the title cards' HOLD TO SKIP goes straight on to 1.1", titleChip && titleSkip, JSON.stringify({ titleChip, titleSkip }));
   check('no console errors (prologue round 4, replay)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * Prologue round 5 (PRO p3f5): P.1's opening on a soft leash (she moves about the living room,
+ * never into the hall; held while her mother kneels to her, wherever she stands); the battery
+ * that a careful walk never runs low and a straight run reaches faltering; the closet forgives a
+ * set near empty; a set that dies on the walk never starts the closet cutscene, even carried into
+ * its box, and the restart gives a fresh one.
+ */
+async function prologueRound5(browser) {
+  let page = await newPage(browser, 'prologue-r5-leash');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.leashed === true, null, WAIT);
+  const fromAnchor = () => page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    const p = g.player.position;
+    return { d: +Math.hypot(p.x - s.leashAt.x, p.z - s.leashAt.z).toFixed(2), x: +p.x.toFixed(2), z: +p.z.toFixed(2), can: g.input.canMove, body: !!s.motherBody && s.motherBody.max.y > 1 };
+  });
+  const p0 = await fromAnchor();
+  await page.keyboard.down('KeyD');
+  await page.waitForTimeout(3500);
+  await page.keyboard.up('KeyD');
+  const side = await fromAnchor();
+  await page.keyboard.down('KeyS');
+  await page.waitForTimeout(3500);
+  await page.keyboard.up('KeyS');
+  const hall = await fromAnchor();
+  await shot(page, 'p1-r5-leash.png');
+  check('P.1 opening: free to move on the soft leash (she walks, never more than ~0.15 m past its radius; her mother is a soft body)',
+    p0.can && side.can && Math.hypot(side.x - p0.x, side.z - p0.z) > 0.3 && side.d < 0.8 + 0.15 && p0.body, JSON.stringify({ p0, side }));
+  check('P.1 opening: the leash keeps her out of the hall (backing into the arch she stops at its mouth)', hall.z > -0.95 && hall.d < 0.95, JSON.stringify(hall));
+  const kneel = await until(page, () => { const s = window.__game.scenes.current; return s.motherStep === null && s.kneelAt.lengthSq() > 0 && s.handover === null && s.tv.parent === s.slot; }, null, WAIT * 2);
+  const k = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    return { gap: +Math.hypot(g.player.position.x - s.kneelAt.x, g.player.position.z - s.kneelAt.z).toFixed(2), can: g.input.canMove, leashed: s.leashed };
+  });
+  check('P.1 opening: her mother kneels to her where she stands (the authored ~1.1 m gap), and once the set is in her arms the move is hers again', kneel && Math.abs(k.gap - 1.11) < 0.08 && k.can && k.leashed, JSON.stringify(k));
+  check('no console errors (prologue round 5, leash)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // the walk and the run to the closet from the checkpoint, straight down the hall
+  const toCloset = async (run) => {
+    const pg = await newPage(browser, run ? 'prologue-r5-run' : 'prologue-r5-walk');
+    await pg.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+    await until(pg, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+    await pg.evaluate(() => {
+      window.__game.flags.set('p1_closet_now', true);
+      return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+    });
+    await until(pg, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+    await inPlay(pg);
+    await pg.evaluate(() => { const g = window.__game; g.player.teleport([g.player.position.x, 0, g.player.position.z], 0); });
+    await frames(pg, 3);
+    if (run) await pg.keyboard.down('ShiftLeft');
+    await pg.keyboard.down('KeyW');
+    const ok = await until(pg, () => window.__game.cutscenes.playing === 'p1_closet' || window.__game.scenes.current.phase === 'fail', null, WAIT);
+    await pg.keyboard.up('KeyW');
+    if (run) await pg.keyboard.up('ShiftLeft');
+    const r = await pg.evaluate(() => { const s = window.__game.scenes.current; return { cs: window.__game.cutscenes.playing, phase: s.phase, level: +s.battery.level.toFixed(3), low: s.battery.def.low }; });
+    const errs = pg.errors.slice();
+    await pg.close();
+    return { ok, ...r, errs };
+  };
+  const walk = await toCloset(false);
+  const run = await toCloset(true);
+  check('P.1 battery: a careful walk to the closet arrives far above low (>= low + 0.15)', walk.ok && walk.cs === 'p1_closet' && walk.level >= walk.low + 0.15, JSON.stringify(walk));
+  check('P.1 battery: a straight run arrives alive but faltering (a real, fair risk)', run.ok && run.cs === 'p1_closet' && run.level > 0 && run.level < run.low, JSON.stringify(run));
+  check('no console errors (prologue round 5, walk and run)', walk.errs.length === 0 && run.errs.length === 0, [...walk.errs, ...run.errs].join('\n'));
+
+  // near the closet a set near empty cannot die; a set dead in the hall never opens the closet
+  page = await newPage(browser, 'prologue-r5-forgive');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await page.evaluate(() => { const g = window.__game; g.player.teleport([0, 0, -6.9], 0); g.scenes.current.battery.level = 0.03; });
+  await frames(page, 2);
+  await page.keyboard.down('ShiftLeft');
+  await page.keyboard.down('KeyW');
+  const forgive = await until(page, () => window.__game.cutscenes.playing === 'p1_closet' || window.__game.scenes.current.phase === 'fail', null, WAIT);
+  await page.keyboard.up('KeyW');
+  await page.keyboard.up('ShiftLeft');
+  const fg = await page.evaluate(() => { const s = window.__game.scenes.current; return { cs: window.__game.cutscenes.playing, phase: s.phase, level: +s.battery.level.toFixed(3) }; });
+  check('P.1 closet forgives: a set near empty within reach of the closet gutters but never dies; the cutscene plays', forgive && fg.cs === 'p1_closet' && fg.level > 0, JSON.stringify(fg));
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('p1_closet_now', true);
+    return g.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.current?.phase === 'walk' && !window.__game.scenes.isLoading && window.__game.state === 'playing');
+  await page.evaluate(() => {
+    const g = window.__game;
+    window.__r5cs = 0;
+    g.events.on('cutscene:start', () => window.__r5cs++);
+    g.player.teleport([0, 0, -3.0], 0);
+    g.scenes.current.battery.level = 0.01;
+  });
+  await page.keyboard.down('KeyW');
+  const died = await until(page, () => window.__game.scenes.current.phase === 'fail', null, WAIT);
+  await page.keyboard.up('KeyW');
+  await page.evaluate(() => window.__game.player.teleport([0, 0, -7.95], 0));
+  await page.waitForTimeout(1000);
+  const dead = await page.evaluate(() => ({ cs: window.__r5cs, flag: window.__game.flags.get('p1_tv_dead'), phase: window.__game.scenes.current.phase }));
+  const back = await until(page, () => { const g = window.__game; return g.scenes.current?.phase === 'walk' && !g.scenes.isLoading && g.fade.level < 0.05; }, null, WAIT);
+  const fresh = await page.evaluate(() => ({ cs: window.__r5cs, level: window.__game.scenes.current.battery.level, flag: window.__game.flags.get('p1_tv_dead') }));
+  check('P.1: a set dead on the walk never starts the closet cutscene, even carried into its box', died && dead.cs === 0 && dead.flag === true && dead.phase === 'fail', JSON.stringify(dead));
+  check('P.1: then the checkpoint restart with a fresh set (and the closet open to her again)', back && fresh.cs === 0 && fresh.level === 1 && fresh.flag === false, JSON.stringify(fresh));
+  check('no console errors (prologue round 5, closet)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -3310,11 +3617,13 @@ async function sceneFeelR3(browser) {
   await frames(page, 4);
   const dusk = await page.evaluate(() => {
     const g = window.__game; const sc = g.scenes.current; const t = g.renderer.shadowTint;
-    return { tint: [t.r, t.g, t.b].map((v) => +v.toFixed(3)), grade: +g.renderer.grade.toFixed(2), lamp: +sc.streetLamp.intensity.toFixed(1), amb: sc.ambient ? [sc.ambient.color.r, sc.ambient.color.b].map((v) => +v.toFixed(2)) : null };
+    const m = sc.streetMats[0]?.color;
+    return { tint: [t.r, t.g, t.b].map((v) => +v.toFixed(3)), grade: +g.renderer.grade.toFixed(2), lamp: +sc.streetLamp.intensity.toFixed(1), street: m ? [m.r, m.b].map((v) => +v.toFixed(2)) : null };
   });
   await shot(page, 'feel-r3-1_2-dusk.png');
-  check('1.2: the time skip lands on a graded blue hour (shadows and ambient lean blue, the grade up) with the sodium lamps on',
-    dusk.tint[2] > dusk.tint[0] * 3 && dusk.grade > 1.1 && dusk.lamp > 10 && !!dusk.amb && dusk.amb[1] > dusk.amb[0] * 1.5, JSON.stringify(dusk));
+  // ART r5 #4: the blue hour is the street's (its batches tinted), the room stays warm, the post grade is the day's
+  check('1.2: the time skip lands on the blue hour outside (the street batches blue) against the warm shop, with the sodium lamps on',
+    !!dusk.street && dusk.street[1] > dusk.street[0] * 1.8 && dusk.lamp > 10, JSON.stringify(dusk));
   check('no console errors (scene feel r3, 1.2)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
@@ -3793,6 +4102,138 @@ async function walkToWorkEdges(browser) {
   check('1_1b seams: no sky through the wall feet, basement-light corners or slab joints (magenta sky, 0 pixels in 6 close views)', cracks.every((c) => c === 0), JSON.stringify(cracks));
   check('no console errors (walk to work edges)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
+}
+
+/**
+ * The parts that must work in every target browser (ENG r5 #4: the spec names Chrome, Firefox and
+ * Edge), written to run in Firefox too (no CDP, no Chromium flags): `SMOKE_BROWSER=firefox npm run
+ * smoke` runs only this (the CI job "firefox-smoke"). Boot to play with WebGL up and the data valid,
+ * the 320x240 target, W walks, the title card and PRESS START, Esc pauses and resumes, the audio
+ * context running after the gesture, one real scene (1.2) loaded and drawn, no console errors.
+ */
+async function browserBasics(browser) {
+  const tag = SMOKE_BROWSER;
+  const page = await newPage(browser, `basics-${tag}`);
+  await stubPointerLock(page);
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  const booted = await inPlay(page);
+  const info = booted
+    ? await page.evaluate(() => {
+        const g = window.__game;
+        const gl = g.renderer.webgl.getContext();
+        return { problems: g.validate().length, size: g.renderer.internalSize, webgl2: typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext, ua: navigator.userAgent };
+      })
+    : { boot: await page.evaluate(() => document.getElementById('boot')?.innerText ?? '') };
+  check(`[${tag}] boots into the test room: WebGL up, data valid, 320x240 target`, booted && info.problems === 0 && info.size.w === 320 && info.size.h === 240, JSON.stringify(info));
+  if (booted) {
+    const z0 = await page.evaluate(() => window.__game.player.position.z);
+    await walkUntil(page, 'KeyW', 0.4);
+    const z1 = await page.evaluate(() => window.__game.player.position.z);
+    check(`[${tag}] W walks the player forward`, z1 < z0 - 0.3, `z ${z0} -> ${z1}`);
+    await page.keyboard.press('Escape');
+    const paused = await until(page, () => window.__game.state === 'paused' && !!document.querySelector('#menu.show .screen.pause'));
+    await page.keyboard.press('Escape');
+    const resumed = await until(page, () => window.__game.state === 'playing' && !document.querySelector('#menu.show'));
+    check(`[${tag}] Esc pauses (the pause card) and Esc resumes`, paused && resumed, JSON.stringify({ paused, resumed }));
+    await page.evaluate(() => window.__game.scenes.goTo('1_2'));
+    const scene = await until(page, () => { const g = window.__game; return g.scenes.current?.id === '1_2' && !g.scenes.isLoading && g.fade.level < 0.05; });
+    await frames(page, 10);
+    const drawn = await page.evaluate(() => ({ draws: window.__game.renderer.info.drawCalls, tris: window.__game.renderer.info.triangles }));
+    check(`[${tag}] a real scene loads and draws (1.2 Okoye's Repair)`, scene && drawn.draws > 5 && drawn.draws < 150, JSON.stringify(drawn));
+    await shot(page, `${tag}-okoye-shop.png`);
+  }
+  check(`[${tag}] no console errors (boot, walk, pause, scene load)`, page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // the title card and PRESS START (a real key: the audio gesture)
+  const title = await newPage(browser, `title-${tag}`);
+  await stubPointerLock(title);
+  await title.goto(`${BASE}?debug=1`);
+  const onCard = await until(title, () => window.__game?.state === 'menu' && !!document.querySelector('#menu.show .screen.start'));
+  if (onCard) await onTitle(title);
+  await shot(title, `${tag}-title.png`, { still: true });
+  await title.keyboard.press('Enter');
+  const started = await inPlay(title);
+  const audio = await title.evaluate(() => window.__game?.audio?.ctx?.state ?? 'none');
+  check(`[${tag}] the title card shows, PRESS START plays, the audio context runs`, onCard && started && audio === 'running', JSON.stringify({ onCard, started, audio }));
+  check(`[${tag}] no console errors (title)`, title.errors.length === 0, title.errors.join('\n'));
+  await title.close();
+}
+
+/**
+ * The no-per-frame-allocation rule, measured (ENG r5 #8): V8's sampling heap profiler (CDP
+ * HeapProfiler.startSampling, garbage included) over 180 frames of steady play (W held, the
+ * debug overlay toggled off) in three scenes. Every sampled byte is bucketed by the script frame
+ * that allocated it: `game` (the game's chunks), `three` (the three chunk: uniform uploads) and
+ * `engine` (no script frame). Budgets per frame, generous: ALLOC_TOTAL_KB everything,
+ * ALLOC_GAME_KB the game's own code. The profiler cannot tell an object from a boxed double
+ * (every sample reports ~1 kB): a double passed across a call that is not inlined is boxed, and
+ * that is most of the game's share (1.1b's cull passes seven numbers per batch to
+ * ViewCuller.visible). Round 5 measured, kB per frame (total / game): test_room 47-51 / 17-18,
+ * 1_2 22-24 / 10, 1_1b 43 / 31 (about 2x under budget). A failure names the top game functions.
+ */
+const ALLOC_TOTAL_KB = Number(process.env.ALLOC_TOTAL_KB) || 128;
+const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 64;
+const ALLOC_FRAMES = 180;
+async function allocationRate(browser) {
+  const rows = [];
+  for (const scene of ['test_room', '1_2', '1_1b']) {
+    const page = await newPage(browser, `alloc-${scene}`);
+    await page.setViewportSize({ width: 640, height: 480 });
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=${scene}`);
+    const ok = await inPlay(page);
+    // the overlay rebuilds its text every frame: off (Backquote), so only the game is measured
+    await page.keyboard.press('Backquote');
+    await frames(page, 30);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('HeapProfiler.enable');
+    await cdp.send('HeapProfiler.collectGarbage');
+    await page.keyboard.down('KeyW');
+    await frames(page, 10);
+    await cdp.send('HeapProfiler.startSampling', { samplingInterval: 1024, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
+    const n = await page.evaluate(
+      (want) =>
+        new Promise((r) => {
+          let k = 0;
+          const f = () => (++k >= want ? r(k) : requestAnimationFrame(f));
+          requestAnimationFrame(f);
+        }),
+      ALLOC_FRAMES,
+    );
+    const { profile } = await cdp.send('HeapProfiler.stopSampling');
+    await page.keyboard.up('KeyW');
+    await cdp.detach();
+    // the innermost script frame owns a node's bytes (a three call made from game code is three's);
+    // selfSize is V8's own estimate of the bytes allocated there (samples scaled by their odds)
+    const bucket = { game: 0, three: 0, engine: 0 };
+    const gameFns = {};
+    const walk = (node, owner) => {
+      const url = node.callFrame.url || '';
+      const fn = node.callFrame.functionName || '(anonymous)';
+      let own = owner;
+      if (/\/three-[^/]*\.js/.test(url)) own = { kind: 'three' };
+      else if (/\/assets\/[^/]*\.js/.test(url)) own = { kind: 'game', fn: `${fn} (${url.split('/').pop().replace(/-[\w-]{8}\.js$/, '')})` };
+      if (node.selfSize) {
+        const k = own ? own.kind : 'engine';
+        bucket[k] += node.selfSize;
+        if (k === 'game') gameFns[own.fn] = (gameFns[own.fn] || 0) + node.selfSize;
+      }
+      for (const c of node.children) walk(c, own);
+    };
+    walk(profile.head, null);
+    const kb = (b) => +(b / 1024 / n).toFixed(1);
+    const top = Object.entries(gameFns)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([f, b]) => `${f} ${kb(b)} kB`);
+    const row = { scene, ok, frames: n, totalKB: kb(bucket.game + bucket.three + bucket.engine), gameKB: kb(bucket.game), threeKB: kb(bucket.three), engineKB: kb(bucket.engine), topGame: top };
+    rows.push(row);
+    console.log(`        alloc ${scene}: ${JSON.stringify(row)}`);
+    check(`steady play in ${scene} allocates under ${ALLOC_TOTAL_KB} kB per frame in all and under ${ALLOC_GAME_KB} kB in the game's own code (V8 heap sampling, ${ALLOC_FRAMES} frames walking)`, ok && row.totalKB < ALLOC_TOTAL_KB && row.gameKB < ALLOC_GAME_KB, JSON.stringify(row));
+    check(`no console errors (allocation rate, ${scene})`, page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
+  return rows;
 }
 
 /**
@@ -4719,6 +5160,163 @@ async function characterKits(browser) {
 }
 
 /**
+ * Phase 3 fix round 5, 1.2 (SHOP): the street bin left out of the window by its sets.json row
+ * name; the shop bell's mark on SM_ShopFrontDoor's SOCKET_Bell; Mrs. Adeyemi's unit staged off
+ * to Okoye's side (his own chest screen turned down), the counter's hull up to its top board (no
+ * prompt through the lip); the dusk graded as two hues (the street's batches blue, the batten
+ * warm, the post grade left alone), two shots (a square-on wide, a long lens on the figure facing
+ * the shop) and a fade that lands on the clock with half a second of black.
+ */
+async function okoyeShopRound5(browser) {
+  const page = await newPage(browser, '1_2-r5');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await inPlay(page);
+  const data = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    const bin = g.data.sets.sets.main_street.placements.find((r) => r.name === 'street_bin_okoye');
+    const door = g.assets.getModel('model.prop.shop_front_door');
+    let sock = null;
+    door?.updateMatrixWorld(true);
+    door?.traverse((o) => { if (o.name.startsWith('SOCKET_Bell')) sock = o.getWorldPosition(o.position.clone()).toArray(); });
+    const bell = sc.bellPos.toArray();
+    const counter = g.data.scenes.scenes['1_2'].marks.suit_counter.pos;
+    const ok = sc.okoyeMark.pos;
+    const screens = [];
+    sc.okoye.traverse((o) => { if (o.isMesh && /^screen_(front|back)/.test(o.name)) screens.push(+(o.material.userData.staticGain ?? 1).toFixed(2)); });
+    // the counter's hull: the tallest collider over the counter's footprint
+    let top = 0;
+    for (const b of sc.collision.boxes) if (b.max.y < 1.3 && b.min.x < -2.5 && b.max.x > 0.8 && b.min.z < 0.2 && b.max.z > 0.5) top = Math.max(top, b.max.y);
+    return { bin: bin ? { asset: bin.asset } : null, sock, bell, apart: +Math.hypot(counter[0] - ok[0], counter[2] - ok[2]).toFixed(2), screens, top: +top.toFixed(3) };
+  });
+  const bellOk = !!data.sock && Math.hypot(data.sock[0] - data.bell[0], data.sock[1] - data.bell[1], data.sock[2] - data.bell[2]) < 0.05;
+  check("1.2 r5: the street bin is a named main_street row (street_bin_okoye), the bell's mark sits on the door's SOCKET_Bell",
+    data.bin?.asset === 'model.city.trash_can' && bellOk, JSON.stringify(data));
+  check("1.2 r5: the suit unit lies off to Okoye's side (> 0.5 m from him), his own screens turned down, the counter's hull up to its top board",
+    data.apart > 0.5 && data.screens.length > 0 && data.screens.every((g) => g < 0.8) && data.top >= 0.965, JSON.stringify(data));
+  // the dusk: straight into the cutscene (the bench is okoyeShop's)
+  await page.evaluate(() => { window.__game.dialogue.stop(); window.__game.cutscenes.play('1_2_dusk'); });
+  const tintDay = await page.evaluate(() => window.__game.renderer.shadowTint.getHex());
+  await until(page, () => window.__game.cutscenes.time >= 6.3 && window.__game.scenes.current.dusk >= 1, null, WAIT);
+  await frames(page, 4);
+  const dusk = await page.evaluate(() => {
+    const g = window.__game; const sc = g.scenes.current; const c = g.activeCamera;
+    const m = sc.streetMats[0]?.color; const bat = sc.battenLight.color;
+    const f = sc.figure.getWorldPosition(sc.figure.position.clone()); f.y += 1.3; f.project(c);
+    return { street: m ? [m.r, m.b].map((v) => +v.toFixed(2)) : null, batten: [bat.r, bat.b].map((v) => +v.toFixed(2)), tint: g.renderer.shadowTint.getHex(), lamp: +sc.streetLamp.intensity.toFixed(1), fov: +c.fov.toFixed(1), fig: [+f.x.toFixed(2), +f.y.toFixed(2)] };
+  });
+  await shot(page, 'shop-r5-dusk-figure.png');
+  check('1.2 r5 dusk: two hues (the street batches blue, the batten warm, the post grade untouched), the lamps on, the cut to a long lens on the figure',
+    !!dusk.street && dusk.street[1] > dusk.street[0] * 1.8 && dusk.batten[0] > dusk.batten[1] * 1.3 && dusk.tint === tintDay && dusk.lamp > 10 && dusk.fov < 22 && Math.abs(dusk.fig[0]) < 0.4 && Math.abs(dusk.fig[1]) < 0.6,
+    JSON.stringify({ ...dusk, tintDay }));
+  const black = await until(page, () => window.__game.cutscenes.playing === '1_2_dusk' && window.__game.fade.level >= 0.999, null, WAIT);
+  const tBlack = await page.evaluate(() => window.__game.cutscenes.time);
+  const left = await until(page, () => window.__game.flags.get('1_2_done') === true, null, WAIT);
+  check('1.2 r5 dusk: the fade lands on the clock (fully black at ~10 s) and leaves after half a second of black, not two',
+    black && left && tBlack >= 9.8 && tBlack < 10.3, JSON.stringify({ black, left, tBlack }));
+  check('no console errors (1.2 r5)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * Phase 3 fix round 5, menus (SHOP): the settings card's backdrop is all but black (the title's
+ * lit sign no longer sits behind the values), and the end card's STOP counter holds the run's
+ * play time (MenuSystem.playMs: real time while playing), not the page's time since boot.
+ */
+async function menusRound5(browser) {
+  const page = await newPage(browser, 'menus-r5');
+  await page.goto(`${BASE}?debug=1`);
+  await onTitle(page);
+  await page.evaluate(() => document.querySelector('#menu [data-action="settings"]')?.click());
+  await until(page, () => window.__game.menus.screen === 'settings');
+  await frames(page, 6);
+  const bg = await page.evaluate(() => {
+    const st = getComputedStyle(document.querySelector('#menu .screen.settings'));
+    const a = /rgba?\(([^)]+)\)/.exec(st.backgroundColor)?.[1].split(',').map(Number);
+    return { alpha: a && a.length === 4 ? a[3] : 1, filter: st.backdropFilter || st.webkitBackdropFilter || '' };
+  });
+  await shot(page, 'menus-r5-settings.png', { still: true });
+  check('settings card: the backdrop is shaded to >= 90 % and greyed (the title sign no longer reads behind the values)', bg.alpha >= 0.9, JSON.stringify(bg));
+  await page.close();
+
+  const p2 = await newPage(browser, 'end-r5');
+  await p2.goto(`${BASE}?debug=1&autostart=1&scene=test_room`);
+  await inPlay(p2);
+  const m0 = await p2.evaluate(() => window.__game.menus.playMs);
+  await frames(p2, 40);
+  const m1 = await p2.evaluate(() => window.__game.menus.playMs);
+  const tc = await p2.evaluate(() => {
+    const g = window.__game;
+    g.menus.playMs = 3723000;
+    g.menus.showEnd({ links: {}, onPlayAgain() {}, onMainMenu() {} });
+    return document.querySelector('#menu .screen.end .osd-tr')?.textContent ?? '';
+  });
+  check("end card: the STOP counter holds the run's play time (it grows while playing; 1:02:03 shown for 3723 s)", m1 > m0 && /1:02:03/.test(tc), JSON.stringify({ m0, m1, tc }));
+  check('no console errors (menus r5)', p2.errors.length === 0, p2.errors.join('\n'));
+  await p2.close();
+}
+
+/**
+ * Phase 3 fix round 5, characters: every suit keeps its two screens (Okoye's back included,
+ * near flush so the static reads glancing past him); the kids' chest sets are tipped up toward a
+ * grown-up's eye (the glass's normal rises) and run a dim but visible static (screenGain >= 0.55);
+ * a close-up of the cast's heads under the test room's light for review.
+ */
+async function characterFacesR5(browser) {
+  const page = await newPage(browser, 'charfaces');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const ids = ['model.peter', 'model.okoye', 'model.milo', 'model.june', 'model.leah', 'model.dana'];
+  const info = await page.evaluate(async (ids) => {
+    const g = window.__game;
+    await g.assets.preload(ids);
+    const out = {};
+    for (const id of ids) {
+      const m = g.assets.getModel(id);
+      m.updateMatrixWorld(true);
+      const scr = {};
+      m.traverse((o) => {
+        if (!o.isMesh || !o.name.startsWith('screen_')) return;
+        const n = o.geometry.attributes.normal;
+        let ny = 0;
+        for (let i = 0; i < n.count; i++) ny += n.getY(i);
+        scr[o.name] = { ny: ny / n.count, gain: o.userData.screenGain ?? 1 };
+      });
+      out[id] = scr;
+    }
+    return out;
+  }, ids);
+  const bad = [];
+  for (const id of ['model.peter', 'model.okoye', 'model.milo', 'model.june']) {
+    if (!info[id].screen_front || !info[id].screen_back) bad.push(`${id}: missing a screen`);
+  }
+  for (const id of ['model.milo', 'model.june']) {
+    const f = info[id].screen_front;
+    if (!f || !(f.ny > 0.15) || !(f.gain >= 0.55)) bad.push(`${id}: chest screen ${JSON.stringify(f)}`);
+  }
+  check('suits: every suited cast member has both screens; the kids\' chest screens tip up and run visible static', bad.length === 0, bad.length ? bad.join(' | ') : JSON.stringify(info));
+  await page.evaluate((ids) => {
+    const g = window.__game;
+    const sc = g.scenes.current.scene;
+    window.__heads = ids.map((id, i) => {
+      const m = g.assets.getModel(id);
+      m.position.set(-1.25 + i * 0.5, 0, -1.2);
+      sc.add(m);
+      return m;
+    });
+    const cam = g.player.camera.clone();
+    cam.fov = 40; cam.updateProjectionMatrix();
+    cam.position.set(0, 1.45, 0.9); cam.lookAt(0, 1.3, -1.2);
+    g.activeCamera = cam;
+  }, ids);
+  await frames(page, 6);
+  await shot(page, 'characters-faces.png');
+  await page.evaluate(() => { window.__heads.forEach((m) => m.removeFromParent()); window.__game.activeCamera = window.__game.player.camera; });
+  check('no console errors (character faces run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * Phase 3 fix round 3, engine and UI feel: the title card holds (inert) through the load and
  * steps out once play starts; P.1's one-time hints (move keys and pad glyphs, the battery
  * rule), once per save, under the objective; tape black under cards (never RGB 0); the end
@@ -4772,9 +5370,11 @@ async function feelUiRound3(browser) {
   });
   check(
     'P.1: the move hint shows when the move unlocks, with the bound keys, then pad glyphs on the pad; top-left, out of the subtitle band; once per save',
-    move && /W A S D MOVE/.test(kb) && /MOUSE LOOK/.test(kb) && /SHIFT RUN/.test(kb) && /L STICK MOVE/.test(pad) && /L3 RUN/.test(pad) && place.bottom < 0.45 && place.flag === true && place.again === false,
+    move && /W A S D MOVE/.test(kb) && /MOUSE LOOK/.test(kb) && !/RUN/.test(kb) && /L STICK MOVE/.test(pad) && !/RUN/.test(pad) && place.bottom < 0.45 && place.flag === true && place.again === false,
     JSON.stringify({ kb, pad, place }),
   );
+  // the move hint comes with the opening's leash; the battery drains on the walk after "Closet. Now."
+  await until(page, () => window.__game.scenes.current.phase === 'walk', null, WAIT * 2);
   await page.evaluate(() => { const s = window.__game.scenes.current; s.battery.level = s.battery.def.low - 0.01; });
   const bat = await until(page, () => window.__game.hud.hintShown === 'battery');
   const batText = await page.evaluate(() => document.querySelector('#objective .hint')?.innerText.trim());
@@ -4879,9 +5479,14 @@ async function feelUiRound3(browser) {
   process.on('exit', stopServer);
   try {
     await waitForServer(server);
-    const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+    if (SMOKE_BROWSER !== 'chromium' && SMOKE_BROWSER !== 'firefox') throw new Error(`SMOKE_BROWSER "${SMOKE_BROWSER}": chromium or firefox`);
+    const browser =
+      SMOKE_BROWSER === 'firefox'
+        ? // headless Firefox: WebGL on its software rasteriser (forced on: headless may block the GPU)
+          await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
+        : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, walkToWorkR5, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, titleKeyArt, quitToTitle, quitConfirm };
+    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, walkToWorkR5, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -4890,7 +5495,12 @@ async function feelUiRound3(browser) {
         }
         throw Object.assign(new Error('only'), { only: true });
       }
+      if (SMOKE_BROWSER === 'firefox') {
+        await browserBasics(browser);
+        throw Object.assign(new Error('only'), { only: true });
+      }
       await testRoomAutostart(browser);
+      await browserBasics(browser);
       await menusAndSubtitles(browser);
       await titleKeyArt(browser);
       await robustness(browser);
@@ -4910,6 +5520,7 @@ async function feelUiRound3(browser) {
       await peterHomeActing(browser);
       await peterHomeStaging(browser);
       await peterHomeRound4(browser);
+      await peterHomeRound5(browser);
       await foleyPlaceholders(browser);
       await endCard(browser);
       await engineFixes(browser);
@@ -4920,6 +5531,7 @@ async function feelUiRound3(browser) {
       await prologueFixes(browser);
       await prologueRound2(browser);
       await prologueRound4(browser);
+      await prologueRound5(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await walkToWorkFixes(browser);
@@ -4928,15 +5540,20 @@ async function feelUiRound3(browser) {
       await walkToWorkR5(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
+      await okoyeShopRound5(browser);
+      await menusRound5(browser);
       await sceneFeelR3(browser);
       await fpArms(browser);
+      await fpPropsR5(browser);
       await characterKits(browser);
+      await characterFacesR5(browser);
       await characterArtR3(browser);
       await cityWindows(browser);
       await setLayouts(browser);
       await setDressing(browser);
       await engineRound2(browser);
       await engineRound4(browser);
+      await allocationRate(browser);
       await feelUiRound3(browser);
       await unrealRound3(browser);
       await uiShots(browser, 1280, 960, '');

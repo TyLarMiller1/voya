@@ -10,7 +10,9 @@ import type { TvBatteryDef } from '../../data/schema';
  *    standing still (or crouching without moving) drains nothing: "standing still saves it";
  *  - from `low` down the static falters: the picture dims toward 55 % and drops out in
  *    ever more frequent short blinks (deterministic in game time, so a pause freezes it);
- *  - at 0 the TV dies (the scene then plays the failure and restarts at the checkpoint);
+ *  - at 0 the TV dies (the scene then plays the failure and restarts at the checkpoint),
+ *    unless the scene passes a `floor` (P.1: within reach of the closet the set cannot die,
+ *    it only gutters at the floor: reaching safety forgives, FEEL r5 #1);
  *  - nothing refills it: the scene gives a fresh battery on a restart (reset()).
  *
  * The indicator is diegetic: the screen's own brightness, its light on Leah's hands
@@ -31,11 +33,14 @@ export class TvBattery {
     this.level = this.def.start;
   }
 
-  /** Drain for `dt` seconds of game time. Returns the level. */
-  update(dt: number, moving: boolean, running: boolean): number {
-    if (moving && this.level > 0) {
+  /**
+   * Drain for `dt` seconds of game time. Returns the level. `floor` (0..1, default 0): the
+   * drain stops there (a level already under it is left alone, never raised).
+   */
+  update(dt: number, moving: boolean, running: boolean, floor = 0): number {
+    if (moving && this.level > floor) {
       const rate = (running ? this.def.runFactor : 1) / this.def.walkSeconds;
-      this.level = Math.max(0, this.level - rate * dt);
+      this.level = Math.max(floor, this.level - rate * dt);
     }
     return this.level;
   }

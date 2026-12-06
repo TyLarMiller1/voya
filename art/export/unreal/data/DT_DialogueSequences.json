@@ -198,48 +198,12 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
-    "SequenceOnEnd": "[{\"do\":\"emit\",\"event\":\"1_4.hello\"}]",
+    "SequenceOnEnd": "[{\"do\":\"flag\",\"key\":\"1_4_dana_hi\",\"value\":true},{\"do\":\"flag\",\"key\":\"1_4_peter_hi\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_4.hello\"}]",
     "LockInput": false,
     "Progression": true,
     "Lines": [
-      "1_4_030_milo"
-    ]
-  },
-  {
-    "Name": "1_4_dana_free",
-    "Scene": "1_4",
-    "PhoneCaller": "",
-    "PhoneRing": false,
-    "RingPattern": [],
-    "MaxRings": 0,
-    "Pickup": 0,
-    "CallBack": 0,
-    "OnAnswer": "",
-    "OnMissed": "",
-    "OnEnd": "",
-    "SequenceOnEnd": "[{\"do\":\"emit\",\"event\":\"1_4.hello\"}]",
-    "LockInput": false,
-    "Progression": true,
-    "Lines": [
-      "1_4_040_dana"
-    ]
-  },
-  {
-    "Name": "1_4_peter_free",
-    "Scene": "1_4",
-    "PhoneCaller": "",
-    "PhoneRing": false,
-    "RingPattern": [],
-    "MaxRings": 0,
-    "Pickup": 0,
-    "CallBack": 0,
-    "OnAnswer": "",
-    "OnMissed": "",
-    "OnEnd": "",
-    "SequenceOnEnd": "[{\"do\":\"flag\",\"key\":\"1_4_game\",\"value\":1},{\"do\":\"objective\",\"id\":\"1_4_play_count\"},{\"do\":\"emit\",\"event\":\"1_4.game_start\"}]",
-    "LockInput": false,
-    "Progression": true,
-    "Lines": [
+      "1_4_030_milo",
+      "1_4_040_dana",
       "1_4_050_peter"
     ]
   },

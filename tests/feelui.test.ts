@@ -14,9 +14,9 @@ const source = (over: Partial<Record<string, string>> = {}): ControlSource => ({
 });
 
 describe('one-time hints (ui.json hints, Hud.hint)', () => {
-  it('ships the P.1 move and battery hints, valid', () => {
+  it('ships the P.1 move and battery hints, valid (P.1 never teaches RUN: running drains the set)', () => {
     const d = readGameData();
-    expect(d.ui.hints.move.keys?.map((k) => k.label)).toEqual(['MOVE', 'LOOK', 'RUN']);
+    expect(d.ui.hints.move.keys?.map((k) => k.label)).toEqual(['MOVE', 'LOOK']);
     expect(d.ui.hints.battery.text).toMatch(/battery/i);
     expect(checkData(d, sceneModuleFiles()).errors).toEqual([]);
   });
@@ -37,7 +37,8 @@ describe('one-time hints (ui.json hints, Hud.hint)', () => {
 
   it('labels keys from the bindings, and pad glyphs for the device used last', () => {
     const ui = readGameData().ui;
-    const [move, look, run] = ui.hints.move.keys!;
+    const [move, look] = ui.hints.move.keys!;
+    const run = { actions: ['run'], label: 'RUN', pad: '{button}' } as typeof move;
     expect(controlKeys(move, ui.controls, source(), false)).toEqual(['W', 'A', 'S', 'D']);
     expect(controlKeys(move, ui.controls, source({ forward: 'ArrowUp' }), false)[0]).toBe('UP');
     expect(controlKeys(look, ui.controls, source(), false)).toEqual(['MOUSE']);

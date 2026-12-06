@@ -25,6 +25,16 @@ describe('TvBattery (P.1: the small TV young Leah carries)', () => {
     expect(b.dead).toBe(false);
   });
 
+  it('a floor stops the drain there (never raises a level already under it)', () => {
+    const b = new TvBattery(def);
+    b.update(100, true, true, 0.04);
+    expect(b.level).toBeCloseTo(0.04);
+    expect(b.dead).toBe(false);
+    b.level = 0.02;
+    b.update(1, true, false, 0.04);
+    expect(b.level).toBeCloseTo(0.02);
+  });
+
   it('the static is steady above low, falters below it, and reduce flashing keeps only the dim', () => {
     const b = new TvBattery(def);
     expect(b.brightness(3)).toBe(1);

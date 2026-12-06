@@ -316,11 +316,12 @@ def paint(path):
 
     Q = pk.to_512(P)
     pk.paint_face(Q, HEAD, dict(
+        planes=0.6, bands=0.3, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004,
         skin=SKIN, side_dark=0.40, under_eye=('#3e2a2a', 0.32), nose=('#6a3e32', 0.10), cheek=('#7a4436', 0.10),
         lip_up='#5a362e', lip_lo='#6a4036', lip_line='#2a1814', lip_k=0.7, iris='#2e2016', iris_ring='#1a120c', white='#a49484',
         brow='#1a1412', brow_w=1.1, brow_lift=0.4, rim=('#5e3a32', 0.3), hair='#1c1716', smile_lines=0.07, lash='#140e0c',
     ), hairline=hairline)
-    pk.paint_hair_shell(Q, '#221c1a', sheen=0.3, part=-12, skin=SKIN, tone='#1e1918')
+    pk.paint_hair_shell(Q, '#221c1a', sheen=0.3, part=-12, skin=SKIN, tone='#1e1918', clumps=8, edge=0.08)
     pk.paint_strands(Q, R_HAIR_LOCK, '#2a2220', period=7)
     pk.paint_ears_lids(Q, ear='#5a3c2e', lid='#5a3e30', lash='#140e0c')
     Q.posterize(64)

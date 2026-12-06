@@ -826,13 +826,13 @@
     "Variant": "step",
     "Type": "point",
     "Color": "#ffb06a",
-    "Intensity": 9,
+    "Intensity": 4.5,
     "Location": {
-      "X": 270,
+      "X": 318,
       "Y": 30,
-      "Z": 155
+      "Z": 175
     },
-    "AttenuationRadiusCm": 320,
+    "AttenuationRadiusCm": 260,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {
@@ -855,7 +855,7 @@
       "Z": 0
     },
     "Flicker": "",
-    "Note": "the back step: the table light moved into the warm doorway behind them"
+    "Note": "the back step: the table light moved to the doorway head, just outside: a warm rim on their backs, kept off the kitchen floor behind (ART r5 #6: the lit interior pulled the eye)"
   },
   {
     "Name": "1_4__step_yard__step",
