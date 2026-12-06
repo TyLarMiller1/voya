@@ -721,6 +721,9 @@ def main():
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     img.filepath = '//../textures/T_SuitedFigure_D.png'
     ck.save_blend(os.path.join(ROOT, 'art/source/SK_SuitedFigure.blend'))
+    # back to the absolute path: this session's file is never saved, so the relative path
+    # resolves to nothing and the previews rendered magenta (ART r9 #12)
+    img.filepath = os.path.join(ROOT, 'art/textures/T_SuitedFigure_D.png')
     if 'no-previews' not in FLAGS:
         sc.frame_set(0)
         ck.render_turnaround(1.15, 1.9, os.path.join(ROOT, 'art/previews/SK_SuitedFigure'), dist=3.6)

@@ -53,7 +53,9 @@ smooth, sided, wsum = ck.smooth, ck.sided, ck.wsum
 
 HEAD = pk.Head(
     chin=1.578, crown=1.778, cy=-0.010, sx=1.06,
-    rx=[(-0.7, 1.16), (-0.1, 1.12), (0.0, 1.09), (0.15, 1.04), (0.45, 1.0), (1.0, 0.99)],
+    # ART r9 #2: the neck tapers (it was one width from the collar to the jaw: a tube): broad
+    # where it meets the shoulders, narrow under the jaw, the jaw's corner standing out over it
+    rx=[(-0.7, 1.24), (-0.32, 1.08), (-0.16, 1.01), (-0.06, 1.07), (0.0, 1.10), (0.15, 1.04), (0.45, 1.0), (1.0, 0.99)],
     rf=[(-0.7, 1.04), (0.0, 1.0), (1.0, 1.0)],
     rb=[(-0.7, 1.08), (0.0, 1.02), (1.0, 1.0)],
     sq=[(-0.15, 0.0), (0.0, 0.45), (0.14, 0.32), (0.3, 0.1), (0.5, 0.0)],
@@ -484,7 +486,9 @@ def paint(path):
     ph[:, -2:] = hexa('#b0a88e')
     ph *= (1 - 0.15 * Q.value_noise(Ww, hp, 3))[..., None]
     Q.posterize(64)
-    return Q.save(path, f'T_{NAME}_D')
+    img = Q.save(path, f'T_{NAME}_D')
+    pk.save_expressions(Q, NAME, path)   # T_<Name>_{Sad,Smile,Fear}_D (faceExpressions.ts)
+    return img
 
 
 def idle_extra(t):

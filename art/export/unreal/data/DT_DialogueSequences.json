@@ -97,7 +97,7 @@
     "OnEnd": "",
     "SequenceOnEnd": "",
     "LockInput": false,
-    "Progression": true,
+    "Progression": false,
     "Lines": [
       "p1_010_father",
       "p1_020_mother",

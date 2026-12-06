@@ -670,7 +670,7 @@ def coat_rack():
         flat(m, (x, y, dz + 0.0605), 0.24, 0.2, H_SCREENOFF, tilt=math.radians(0), lift=0.001)
         for sx in (-1, 1):
             m.tube([TR(x + sx * 0.11, y + 0.13, dz - 0.01), TR(x + sx * 0.06, 1.6, dz - 0.03), TR(0.09 if k == 0 else 0.27, 1.76, 0.075)], 0.011, 3, H_WEBBING, caps=False)
-        box(m, (x + 0.08, y - 0.15, dz + 0.04), (0.06, 0.05, 0.03), H_BATT)
+        box(m, (x + 0.08, y - 0.16, dz + 0.04), (0.06, 0.07, 0.03), H_BATT)
     # front layer: the kids' coats on the low end, hoods up the wall
     garment(m, 0.3, 1.75, 0.2, 0.5, 0.3, 0.09, H_PINK, 7, hood=True, lean=0.03)
     garment(m, 0.45, 1.75, 0.16, 0.6, 0.34, 0.1, H_RED, 9, hood=True, lean=0.05)
@@ -687,7 +687,7 @@ def shoe_rack():
     m = mesh(140)
     W, H, D = 0.8, 0.34, 0.27
     for x in (-W / 2 + 0.01, W / 2 - 0.01):
-        boxb(m, (x, 0, D / 2), (0.02, H, D), H_VENEER)
+        boxb(m, (x, 0, D / 2), (0.02, H - 0.02, D), H_VENEER)
     for y in (0.06, 0.22):
         for k in range(3):
             box(m, (0, y, 0.04 + k * 0.095), (W - 0.04, 0.018, 0.06), H_VENEER, seed=k)
@@ -768,10 +768,10 @@ def phone_table():
     m.tube([TR(-0.07, t + 0.02, 0.05), TR(-0.1, t - 0.05, 0.01), TR(-0.12, 0.35, 0.008), TR(-0.12, 0.27, 0.008)], 0.004, 3, H_DARK, caps=False)
     box(m, (-0.12, 0.25, 0.01), (0.07, 0.07, 0.02), H_SWITCH)                       # the wall socket
     # the notepad and its pen, the key bowl with the car keys
-    box(m, (0.13, t + 0.004, 0.17), (0.1, 0.008, 0.14), faces(H_PAPER, H_PAPER, top=H_PAPER), rot=12)
-    cyl(m, (0.09, t + 0.011, 0.12), (0.18, t + 0.011, 0.2), 0.005, 4, H_DARK)
+    box(m, (0.13, t + 0.009, 0.17), (0.1, 0.018, 0.14), faces(H_PAPER, H_PAPER, top=H_PAPER), rot=12)
+    cyl(m, (0.09, t + 0.023, 0.12), (0.18, t + 0.023, 0.2), 0.005, 4, H_DARK)
     cyl(m, (0.17, t, 0.07), (0.17, t + 0.035, 0.07), 0.04, 8, H_BRASS, r1=0.065, caps=False)
-    cyl(m, (0.17, t, 0.07), (0.17, t + 0.004, 0.07), 0.04, 8, H_BRASS)
+    cyl(m, (0.17, t, 0.07), (0.17, t + 0.008, 0.07), 0.04, 8, H_BRASS)
     box(m, (0.16, t + 0.02, 0.07), (0.05, 0.012, 0.022), H_METAL, rot=30)
     box(m, (0.19, t + 0.022, 0.08), (0.03, 0.01, 0.03), H_DARK, rot=-20)
     ob = m.to_object('SM_PH_PhoneTable', MAT)
@@ -784,9 +784,10 @@ def hall_mirror():
     m = mesh(140)
     c = (0, 1.52, 0.02)
     frame(m, c, 0.44, 0.6, 0.03, frame_rgn(0), H_MIRROR, tilt=0.012)
-    flat(m, (0.15, 1.28, 0.04), 0.075, 0.1, sub(H_PHOTOS, 2, 32), tilt=0.2, lift=0.001)
-    flat(m, (0.18, 1.33, 0.039), 0.07, 0.09, sub(H_PHOTOS, 0, 32), tilt=-0.12, lift=0.0)
-    flat(m, (-0.17, 1.77, 0.04), 0.08, 0.06, (H_CALENDAR[0], H_CALENDAR[3] - 12, H_CALENDAR[2], H_CALENDAR[3]), tilt=-0.15)
+    # (each 8 mm clear of the moulding's face and of the one under it: layers closer than that shimmer)
+    flat(m, (0.15, 1.28, 0.043), 0.075, 0.1, sub(H_PHOTOS, 2, 32), tilt=0.2)
+    flat(m, (0.18, 1.33, 0.051), 0.07, 0.09, sub(H_PHOTOS, 0, 32), tilt=-0.12)
+    flat(m, (-0.17, 1.77, 0.043), 0.08, 0.06, (H_CALENDAR[0], H_CALENDAR[3] - 12, H_CALENDAR[2], H_CALENDAR[3]), tilt=-0.15)
     ob = m.to_object('SM_PH_HallMirror', MAT)
     return ob, []
 
@@ -839,10 +840,10 @@ def kids_drawings():
     m = mesh(140)
     specs = [(-0.24, 1.1, 0.24, 0.24, 0, 0.06), (0.04, 1.14, 0.22, 0.2, 3, -0.08), (0.27, 1.08, 0.2, 0.2, 2, 0.12)]
     for (x, y, w, h, k, tilt) in specs:
-        flat(m, (x, y, 0.004), w, h, sub(H_DRAWINGS, k, 32), tilt=tilt, nu=2, nv=2)
+        flat(m, (x, y, 0.007), w, h, sub(H_DRAWINGS, k, 32), tilt=tilt, nu=2, nv=2)
         ca, sa = math.cos(tilt), math.sin(tilt)
         for (ox, oy) in ((-w / 2 + 0.02, h / 2 - 0.01), (w / 2 - 0.02, h / 2 - 0.01)):
-            flat(m, (x + ox * ca - oy * sa, y + ox * sa + oy * ca, 0.006), 0.05, 0.018, H_TAPE, tilt=tilt + (0.5 if ox < 0 else -0.5))
+            flat(m, (x + ox * ca - oy * sa, y + ox * sa + oy * ca, 0.014), 0.05, 0.018, H_TAPE, tilt=tilt + (0.5 if ox < 0 else -0.5))
     ob = m.to_object('SM_PH_KidsDrawings', MAT)
     return ob, []
 
@@ -850,9 +851,9 @@ def kids_drawings():
 def height_chart():
     """A paper growth chart taped up beside the inner door (0.3-1.45 m), pencil marks on it."""
     m = mesh(140)
-    flat(m, (0, 0.875, 0.004), 0.09, 1.15, H_CHART, nv=4)
+    flat(m, (0, 0.875, 0.007), 0.09, 1.15, H_CHART, nv=4)
     for y in (0.32, 1.43):
-        flat(m, (0, y, 0.006), 0.07, 0.02, H_TAPE)
+        flat(m, (0, y, 0.014), 0.07, 0.02, H_TAPE)
     ob = m.to_object('SM_PH_HeightChart', MAT)
     return ob, []
 

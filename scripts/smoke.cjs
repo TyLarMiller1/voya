@@ -1974,8 +1974,8 @@ async function firstPersonHeldProps(browser) {
     return tris;
   });
   await shot(page, 'fp-props-1_1-suit-look.png');
-  check('fp props: 1.1 the suit (T_HungSuit_D) held up to her eye: its screen in the frame\'s middle band at the look, the arms rig under 1,000 triangles',
-    suitTex === 'T_HungSuit_D' && held && Math.abs(held.x) < 0.3 && held.y > -0.6 && held.y < 0.35 && rigs > 0 && rigs < 1000, JSON.stringify({ suitTex, held, rigs }));
+  check('fp props: 1.1 the suit (T_HungSuit_D) held up to her eye: its screen in the frame\'s middle band at the look, the arms rig under 1,400 triangles (hands of real fingers)',
+    suitTex === 'T_HungSuit_D' && held && Math.abs(held.x) < 0.3 && held.y > -0.6 && held.y < 0.35 && rigs > 0 && rigs < 1400, JSON.stringify({ suitTex, held, rigs }));
   check('no console errors (fp props, 1.1)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -2660,6 +2660,105 @@ async function peterHomeBackStep(browser) {
 }
 
 /**
+ * Leah's first-person hands (art/build_fp_arms.py): real fingers (three bones each, the thumb
+ * rooted in the palm), the rig under 1,400 triangles, and the posed grips (phone, suit, carry)
+ * shipped as takes; screenshots of each grip in 1.2.
+ */
+async function firstPersonHands(browser) {
+  const page = await newPage(browser, 'first-person-hands');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_2' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await page.keyboard.press('Backquote');
+  const rig = await page.evaluate(() => {
+    const g = window.__game;
+    const a = g.player.arms;
+    a.show('leah', { camera: g.player.camera });
+    let tris = 0;
+    const bones = new Set();
+    a.model?.traverse((o) => {
+      if (o.isBone) bones.add(o.name);
+      if (o.isMesh && o.geometry) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+    });
+    const fingers = ['thumb', 'index', 'middle', 'ring', 'pinky'];
+    let fingerBones = 0;
+    for (const f of fingers) for (const s of ['l', 'r']) for (const k of ['01', '02', '03']) if (bones.has(`${f}_${k}_${s}`)) fingerBones++;
+    const takes = ['A_LeahArms_GripPhone', 'A_LeahArms_GripSuit', 'A_LeahArms_GripCarry'].filter((t) => a.has(t));
+    return { tris, fingerBones, takes };
+  });
+  check('first-person hands: the rig is under 1,400 triangles', rig.tris > 600 && rig.tris < 1400, JSON.stringify(rig));
+  check('first-person hands: every finger and thumb on both hands has three bones (30)', rig.fingerBones === 30, JSON.stringify(rig));
+  check('first-person hands: the grip takes ship (GripPhone, GripSuit, GripCarry)', rig.takes.length === 3, JSON.stringify(rig));
+  for (const [take, parts] of [['A_LeahArms_GripPhone', ['phone', 'phone_screen']], ['A_LeahArms_GripSuit', []], ['A_LeahArms_GripCarry', []]]) {
+    await page.evaluate(([take, parts]) => {
+      const a = window.__game.player.arms;
+      // a grip is a held pose: its take loops on (then: itself) until the scene lets go
+      void a.play(take, { fade: 0, then: take });
+      for (const p of parts) { const m = a.part(p); if (m) m.visible = true; }
+    }, [take, parts]);
+    await frames(page, 70);
+    const st = await page.evaluate((parts) => {
+      const a = window.__game.player.arms;
+      // the loop it settles into hides the take's parts (no TAKE_MARKS row): show the phone again
+      for (const p of parts) { const m = a.part(p); if (m) m.visible = true; }
+      const act = a.current ?? a.idleAction;
+      return { take: act?.getClip().name ?? '', visible: a.visible };
+    }, parts);
+    await frames(page, 3);
+    check(`first-person hands: ${take} holds on the shown rig`, st.visible && st.take === take, JSON.stringify(st));
+    await shot(page, `fp-hands-${take.replace('A_LeahArms_', '').toLowerCase()}.png`, { still: true });
+  }
+  check('no console errors (first-person hands)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * Face expressions (src/scenes/shared/faceExpressions.ts): the people kit's expression atlases
+ * preloaded with 1.4, and the back step cutting Peter to sad on "your folks", Leah to sad on
+ * "Don't." and Peter to a smile on the nudge (cutscenes.json `1_4.face` emits); the close-ups shot.
+ */
+async function faceExpressions(browser) {
+  const page = await newPage(browser, 'face-expressions');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.keyboard.press('Backquote');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const loaded = await page.evaluate(() => {
+    const sc = window.__game.scenes.current;
+    const out = {};
+    for (const [who, f] of sc.faces) out[who] = { key: f.key, sad: f.has('sad'), smile: f.has('smile'), fear: f.has('fear') };
+    return out;
+  });
+  check('face expressions: 1.4 has Leah\'s and Peter\'s faces with every variant loaded',
+    ['leah', 'peter'].every((w) => loaded[w] && loaded[w].sad && loaded[w].smile && loaded[w].fear), JSON.stringify(loaded));
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('1_4_squash_held', false);
+    g.flags.set('1_4_squash_set', true);
+    g.events.emit('custom', { event: '1_4.back_step' });
+  });
+  await until(page, () => window.__game.cutscenes.playing === '1_4_back_step');
+  const evs = await page.evaluate(() => window.__game.data.cutscenes.cutscenes['1_4_back_step'].events);
+  const face = (who) => page.evaluate((who) => {
+    const f = window.__game.scenes.current.faces.get(who);
+    const m = f?.slots?.[0]?.mat;
+    const img = m?.map?.image;
+    const src = (img && (img.currentSrc || img.src)) || m?.map?.userData?.sharedUri || '';
+    return { current: f?.current, uri: String(src).split('/').pop().split('?')[0] };
+  }, who);
+  for (const [name, who, expr, file] of [['peter_folks', 'peter', 'sad', 'T_Peter_Sad_D.png'], ['leah_hurt', 'leah', 'sad', 'T_Leah_Sad_D.png'], ['peter_nudge', 'peter', 'smile', 'T_Peter_Smile_D.png']]) {
+    const t = evs.find((e) => e.name === name).t + 0.8;
+    await until(page, (t) => window.__game.cutscenes.time >= t, t);
+    const f = await face(who);
+    check(`face expressions: the back step's "${name}" beat shows ${who} ${expr} (${file} on the head)`, f.current === expr && f.uri === file, JSON.stringify(f));
+    await shot(page, `face-expressions-${name}.png`, { still: true });
+  }
+  check('no console errors (face expressions)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * 1.4's goals (FEEL r8 #2) and the family's per-frame cost (ENG r8 #5): four objectives in the
  * data (hellos, June's game, the table, Peter), the rules as one-time hints, June's fifth find
  * sending Leah to the table with Dana showing her the plates; no person's matrices recomputed by
@@ -2730,6 +2829,220 @@ async function peterHomeGoals(browser) {
   });
   check("1.4 family (ENG r8 #5): a person's matrices update once a frame (the renderer's pass), not again in pose or staging", calls.perPersonFrame <= 1.1, JSON.stringify(calls));
   check('no console errors (1_4 goals)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.4 June's count: the count reads the horizontal heading only (Leah looking at the floor with
+ * her back to June still counts), it is heard (the "[Leah counts under her breath]" caption once,
+ * a murmur for each counted second) and its teaching hints come back when the player is stuck:
+ * facing June past `countHintAgain` s brings `june_count` again; round 2 says "count again"
+ * (`june_count_again`) a beat after the first star is found.
+ */
+async function peterHomeCountByHeading(browser) {
+  const page = await newPage(browser, 'peter-home-count');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.keyboard.press('Backquote');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  // the first count, Leah 1.2 m from June's spot, her back to it, looking down at the boards
+  await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    g.dialogue.stop();
+    sc.game.start();
+    const home = sc.mark('june').pos;
+    g.player.teleport([home[0] + 1.2, 0, home[2]], -90);
+    g.player.pitch = -1.25;
+    window.__voice = 0;
+    const orig = sc.game.host.countVoice;
+    sc.game.host.countVoice = (k) => { if (k > 0) window.__voice++; orig(k); };
+  });
+  const counted = await until(page, () => window.__game.scenes.current.game.countT > 2.2);
+  const count = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    return { countT: +sc.game.countT.toFixed(2), pitch: +g.player.pitch.toFixed(2), voiceOn: window.__voice, shown: document.body.innerText.includes('[Leah counts under her breath]') };
+  });
+  check('1.4 count by heading: looking down at the boards with her back to June, the count runs (horizontal facing only)', counted && count.countT > 2.2 && count.pitch < -1, JSON.stringify(count));
+  check('1.4 count by heading: the count is heard: a murmur for each counted second and the "[Leah counts under her breath]" caption', count.voiceOn >= 2 && count.shown, JSON.stringify(count));
+  // stuck: turned round to face June (not counting); past countHintAgain the count hint comes back
+  await page.evaluate(() => {
+    const g = window.__game;
+    const home = g.scenes.current.mark('june').pos;
+    g.player.teleport([home[0] + 1.2, 0, home[2]], 90);
+    g.player.pitch = 0;
+    g.hud.hideHint();
+    window.__t0 = g.scenes.current.t;
+  });
+  const again = await until(page, () => window.__game.scenes.current.game.hintAgain >= 1 && window.__game.hud.hintShown === 'june_count');
+  const rearm = await page.evaluate(() => ({ after: +(window.__game.scenes.current.t - window.__t0).toFixed(2), want: window.__game.data.scenes.scenes['1_4'].tuning.countHintAgain.value }));
+  check('1.4 count hint re-arms: facing June past countHintAgain s, "Turn your back on June and count." shows again', again && rearm.after >= rearm.want - 0.2 && rearm.after <= rearm.want + 2, JSON.stringify(rearm));
+  // round 2: the first star found; "count again" a beat after, while Leah stands facing June
+  await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    g.hud.hideHint();
+    g.flags.set('1_4_game', 2);
+    sc.game.found();
+    window.__t0 = sc.t;
+  });
+  const r2 = await until(page, () => window.__game.hud.hintShown === 'june_count_again');
+  const r2t = await page.evaluate(() => ({ after: +(window.__game.scenes.current.t - window.__t0).toFixed(2), game: window.__game.flags.get('1_4_game'), text: window.__game.data.ui.hints.june_count_again.text }));
+  check('1.4 round-2 hint: a beat after the first star is found, "Again. Turn your back on June and count." shows', r2 && r2t.game === 3 && r2t.after <= 3.5, JSON.stringify(r2t));
+  await shot(page, 'peter-home-count-again.png');
+  check('no console errors (1_4 count)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.4 June's star and the dining table: the star is a 6-8 cm foil star on a paper card, stuck
+ * 0.8-1 m up (the side of the TV set, then the inner door's leaf), its foil glinting slowly on a
+ * material of its own (a slow sweep; under REDUCE FLASHING only a gentle breath); the tablecloth
+ * lies on a table with no top face 2 mm under it (no two up-facing layers within 6 mm).
+ */
+async function peterHomeStarStickerAndCloth(browser) {
+  const page = await newPage(browser, 'peter-home-star');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.keyboard.press('Backquote');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const stars = [];
+  for (const round of [0, 1]) {
+    stars.push(await page.evaluate((round) => {
+      const g = window.__game;
+      const sc = g.scenes.current;
+      sc.showStar(round);
+      sc.star.updateMatrixWorld(true);
+      let glint = null;
+      sc.star.traverse((o) => { if (o.isMesh && o.name.startsWith('emit_')) glint = o; });
+      const box = { min: [9, 9, 9], max: [-9, -9, -9] };
+      const v = [0, 0, 0];
+      const pos = glint.geometry.attributes.position;
+      const m = glint.matrixWorld.elements;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        v[0] = m[0] * x + m[4] * y + m[8] * z + m[12];
+        v[1] = m[1] * x + m[5] * y + m[9] * z + m[13];
+        v[2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+        for (let k = 0; k < 3; k++) { box.min[k] = Math.min(box.min[k], v[k]); box.max[k] = Math.max(box.max[k], v[k]); }
+      }
+      const size = Math.max(box.max[0] - box.min[0], box.max[2] - box.min[2]);
+      const tall = box.max[1] - box.min[1];
+      return { round, size: +Math.max(size, tall).toFixed(3), centreY: +((box.min[1] + box.max[1]) / 2).toFixed(3), ownMat: glint.material !== sc.skyMat && glint.material === sc.starMat };
+    }, round));
+    await frames(page, 4);
+    await page.evaluate((round) => {
+      const g = window.__game;
+      const sc = g.scenes.current;
+      const s = sc.starSpots[round].pos;
+      const yaw = round === 0 ? 90 : -90;
+      // stand 0.9 m in front of the card, at its height
+      const dx = round === 0 ? 0.9 : -0.9;
+      g.player.teleport([s[0] + dx, 0, s[2]], yaw);
+      g.player.pitch = -0.35;
+    }, round);
+    await frames(page, 20);
+    await shot(page, `peter-home-star-${round + 1}.png`, { still: true });
+  }
+  check('1.4 star sticker: a 6-8 cm foil star, its centre 0.8-1.0 m up, on both spots, on its own material',
+    stars.every((s) => s.size >= 0.06 && s.size <= 0.08 && s.centreY >= 0.8 && s.centreY <= 1.0 && s.ownMat), JSON.stringify(stars));
+  const sample = (calm) => page.evaluate(async (calm) => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    g.settings.set('reduceFlashing', calm);
+    const vals = [];
+    const t0 = sc.glintT;
+    // a little over one glint period (3.4 s) of game time
+    await new Promise((r) => {
+      const f = () => {
+        vals.push(sc.starMat.emissiveIntensity);
+        if (sc.glintT - t0 > 4) r();
+        else requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
+    let step = 0;
+    for (let i = 1; i < vals.length; i++) step = Math.max(step, Math.abs(vals[i] - vals[i - 1]));
+    return { calm, min: +Math.min(...vals).toFixed(2), max: +Math.max(...vals).toFixed(2), step: +step.toFixed(3), n: vals.length };
+  }, calm);
+  const lively = await sample(false);
+  const calm = await sample(true);
+  await page.evaluate(() => window.__game.settings.set('reduceFlashing', false));
+  check('1.4 star glint: the foil catches the light now and then (a slow sweep, never a strobe: < 0.2 a frame)', lively.max - lively.min > 0.4 && lively.step < 0.2, JSON.stringify(lively));
+  check('1.4 star glint: calm under REDUCE FLASHING (a gentle breath, no glint)', calm.max - calm.min < 0.15 && calm.step < 0.02, JSON.stringify(calm));
+  // the tablecloth: no top face under it (up-facing layers of the table within 6 mm of each other)
+  const cloth = await page.evaluate(() => {
+    const g = window.__game;
+    const model = g.assets.getModel('model.peterhome.dining_table');
+    const levels = new Map();
+    model.updateMatrixWorld(true);
+    model.traverse((o) => {
+      if (!o.isMesh || o.name.startsWith('UCX_')) return;
+      const pos = o.geometry.attributes.position;
+      const idx = o.geometry.index;
+      const n = idx ? idx.count : pos.count;
+      for (let i = 0; i < n; i += 3) {
+        const a = idx ? idx.getX(i) : i, b = idx ? idx.getX(i + 1) : i + 1, c = idx ? idx.getX(i + 2) : i + 2;
+        const ya = pos.getY(a), yb = pos.getY(b), yc = pos.getY(c);
+        if (Math.abs(ya - yb) > 1e-4 || Math.abs(ya - yc) > 1e-4 || ya < 0.6) continue;
+        const ux = pos.getX(b) - pos.getX(a), uz = pos.getZ(b) - pos.getZ(a), vx = pos.getX(c) - pos.getX(a), vz = pos.getZ(c) - pos.getZ(a);
+        const area = Math.abs(ux * vz - uz * vx) / 2;
+        const key = ya.toFixed(4);
+        levels.set(key, (levels.get(key) ?? 0) + area);
+      }
+    });
+    // the cloth is the biggest flat level; nothing broad (> 0.1 m^2: the old top was 1.29) within 6 mm of it
+    // (cutlery and the pot stand are small pieces on it)
+    const all = [...levels].map(([y, a]) => [+y, +a.toFixed(3)]);
+    const top = all.reduce((p, q) => (q[1] > p[1] ? q : p), [0, 0]);
+    const close = all.filter(([y, a]) => y !== top[0] && Math.abs(y - top[0]) < 0.006 && a > 0.1);
+    return { top, close, levels: all };
+  });
+  check('1.4 tablecloth: the table has no top face under the cloth (no broad flat layer within 6 mm of it)', cloth.top[1] > 1 && cloth.close.length === 0, JSON.stringify(cloth));
+  check('no console errors (1_4 star)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.4 back step, Peter's single: the standard lamp stands at scenes.json `step_peter_key` (a warm
+ * fill on his shadow-side cheek and jaw) for the shot, then moves on to Leah's key; the scene's
+ * light count never changes (no recompile on the cut).
+ */
+async function peterHomeBackStepFaceFill(browser) {
+  const page = await newPage(browser, 'peter-home-face-fill');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.keyboard.press('Backquote');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const before = await page.evaluate(() => { let n = 0; window.__game.scenes.current.scene.traverse((o) => { if (o.isLight) n++; }); return n; });
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('1_4_squash_held', false);
+    g.flags.set('1_4_squash_set', true);
+    g.events.emit('custom', { event: '1_4.back_step' });
+  });
+  await until(page, () => window.__game.cutscenes.playing === '1_4_back_step');
+  const t = await page.evaluate(() => window.__game.data.cutscenes.cutscenes['1_4_back_step'].events.find((e) => e.name === 'peter_single').t + 0.9);
+  await until(page, (t) => window.__game.cutscenes.time >= t, t);
+  const rig = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    const def = (g.data.scenes.scenes['1_4'].lights ?? []).find((l) => l.id === 'step_peter_key');
+    const lamp = sc.lights.lamp;
+    let n = 0;
+    sc.scene.traverse((o) => { if (o.isLight) n++; });
+    const p = lamp.getWorldPosition(lamp.position.clone());
+    return { def: def && { pos: def.pos, i: def.intensity }, at: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], i: +lamp.intensity.toFixed(2), hex: lamp.color.getHexString(), lights: n };
+  });
+  await shot(page, 'peter-home-back-step-peter-fill.png', { still: true });
+  const near = rig.def && Math.hypot(rig.at[0] - rig.def.pos[0], rig.at[1] - rig.def.pos[1], rig.at[2] - rig.def.pos[2]) < 0.05;
+  check("1.4 back step face fill: in Peter's single the standard lamp stands at step_peter_key (a warm fill on his shadow side), no light added",
+    near && Math.abs(rig.i - rig.def.i) < 0.05 && parseInt(rig.hex.slice(0, 2), 16) > parseInt(rig.hex.slice(4, 6), 16) + 40 && rig.lights === before, JSON.stringify({ ...rig, before }));
+  check('no console errors (1_4 face fill)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -4398,8 +4711,8 @@ async function prologueCrackAndSkip(browser) {
   await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.phase === 'opening' && !window.__game.scenes.isLoading);
   await until(page, () => window.__game.fade.level < 0.3, null, WAIT);
   const first = await page.evaluate(() => ({ offer: window.__game.scenes.current.skipper.offering, chip: window.__game.hud.skipHint }));
-  // the move hint waits for the family's talk to end (FEEL r8 #7): not up while they speak
-  const quiet = await page.evaluate(() => window.__game.hud.hintShown === null);
+  // the move hint comes early, in the calm, once the move is hers (controlsHintTiming has the detail)
+  const early = await until(page, () => window.__game.hud.hintShown === 'move' && !window.__game.scenes.current.openingTalkDone, null, WAIT);
   await until(page, () => window.__game.scenes.current.motherStep !== null && !window.__game.input.canMove, null, WAIT * 2);
   const quietKneel = await page.evaluate(() => window.__game.hud.hintShown === null);
   await page.evaluate(() => {
@@ -4418,9 +4731,7 @@ async function prologueCrackAndSkip(browser) {
   await page.keyboard.up('KeyW');
   await frames(page, 90);
   const back = await page.evaluate(() => ({ d: +window.__game.player.position.distanceTo(window.__p0).toFixed(3), rustle: window.__rustle, can: window.__game.input.canMove }));
-  const look = await until(page, () => window.__game.hud.hintShown === 'move', null, WAIT * 3);
-  const talk = await page.evaluate(() => window.__game.scenes.current.openingTalkDone);
-  check('P.1 opening (first run): no skip offered; the move hint stays down through the family\'s talk and shows once it has ended', !first.offer && first.chip === null && quiet && quietKneel && look && talk, JSON.stringify({ first, quiet, quietKneel, look, talk }));
+  check('P.1 opening (first run): no skip offered; the move hint comes early while the family talks and is down by the time her mother kneels', !first.offer && first.chip === null && early && quietKneel, JSON.stringify({ first, early, quietKneel }));
   check('P.1 opening: held while her mother kneels to her, a push on W shifts her weight a little (no walk) with a rustle, then settles back', pushed > 0.008 && pushed < 0.03 && back.d < 0.006 && back.rustle >= 1 && !back.can, JSON.stringify({ pushed, back }));
   check('no console errors (prologue round 4, opening)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
@@ -4827,7 +5138,7 @@ async function prologueOpeningGaze(browser) {
           g.player.yaw = yaw;
           g.player.pitch = 0;
         }
-        if (g.hud.hintShown === 'move') window.__hint.push(g.dialogue.currentLine);
+        if (g.hud.hintShown === 'move' && g.scenes.current.dread) window.__hint.push(g.scenes.current.time);
         requestAnimationFrame(f);
       };
       requestAnimationFrame(f);
@@ -4844,12 +5155,152 @@ async function prologueOpeningGaze(browser) {
     await shot(page, `p1-handover-${heading}.png`);
     check(`P.1 hand-over (ART r8 #6): from heading ${heading} deg the look goes to her mother's face (head in frame: |x| < 0.6, -0.5 < y < 0.75)`, Math.abs(head[0]) < 0.6 && head[1] > -0.5 && head[1] < 0.75 && head[2] < 1, JSON.stringify(head));
     if (heading === 120) {
-      const talk = await page.evaluate(() => window.__hint.filter((id) => id && id < 'p1_070').length);
-      check('P.1 opening (FEEL r8 #7): the move hint is never up while the family speaks', talk === 0, String(talk));
+      const talk = await page.evaluate(() => window.__hint.length);
+      check('P.1 opening: the move hint is never up over the dread', talk === 0, String(talk));
     }
     check(`no console errors (prologue opening gaze ${heading})`, page.errors.length === 0, page.errors.join('\n'));
     await page.close();
   }
+}
+
+/**
+ * P.1's closet mouth is never an invisible wall: her clothes hang from her rail across it at a
+ * standing child's eye height (hems ~1 m), lit, so they fill the middle of the frame where she
+ * stops; standing she stops against them; pressed against them standing the crouch hint comes
+ * back every time (re-armed on the stuck condition), and crouched she ducks under the hems into
+ * the closet cutscene.
+ */
+async function closetRailVisible(browser) {
+  const page = await newPage(browser, 'closet-rail');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await page.keyboard.press('Backquote');
+  // from a metre out, level: the eye-height band of the closet's mouth is the clothes, lit
+  await look(page, 0, 0, -6.6, 0, 0);
+  const band = await page.evaluate(async () => {
+    const g = window.__game;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const R = g.renderer;
+    const buf = new Uint8Array(320 * 240 * 4);
+    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    // rows 100..140 (the eye line, GL rows bottom-up) across the middle, columns 110..210
+    let sum = 0, n = 0, sq = 0;
+    for (let y = 100; y < 140; y++) for (let x = 110; x < 210; x++) {
+      const i = (y * 320 + x) * 4;
+      const l = 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
+      sum += l; sq += l * l; n++;
+    }
+    const mean = sum / n;
+    return { mean: +mean.toFixed(1), sd: +Math.sqrt(sq / n - mean * mean).toFixed(1) };
+  });
+  await shot(page, 'p1-closet-rail.png');
+  check('P.1 closet mouth: the clothes on her rail read at eye height from a metre out (lit: mean luma >= 14, textured: sd >= 4)', band.mean >= 14 && band.sd >= 4, JSON.stringify(band));
+  // walk in standing: stopped by the clothes (no cutscene); the crouch hint, hidden, comes back while she presses on
+  await page.evaluate(() => { const g = window.__game; g.player.teleport([0, 0, -7.0], 0); g.flags.set('hint_crouch', true); g.hud.hideHint(); g.scenes.current.crouchTaught = true; });
+  await page.keyboard.down('KeyW');
+  const back = await until(page, () => window.__game.hud.hintShown === 'crouch', null, WAIT);
+  const st = await page.evaluate(() => ({ z: +window.__game.player.position.z.toFixed(3), cs: window.__game.cutscenes.playing }));
+  await page.evaluate(() => window.__game.hud.hideHint());
+  await frames(page, 10);
+  const again = await until(page, () => window.__game.hud.hintShown === 'crouch', null, WAIT);
+  await shot(page, 'p1-closet-rail-stuck.png');
+  check('P.1 closet mouth: standing she stops against the clothes (z > -7.6, no cutscene) and the crouch hint comes back each time she presses on', back && again && st.z > -7.6 && st.cs === null, JSON.stringify({ back, again, st }));
+  // crouched she ducks under the hems: the hint goes and the closet cutscene starts
+  await page.keyboard.down('KeyC');
+  const gone = await until(page, () => window.__game.hud.hintShown !== 'crouch', null, WAIT);
+  const inside = await until(page, () => window.__game.cutscenes.playing === 'p1_closet', null, WAIT * 2);
+  await page.keyboard.up('KeyC');
+  await page.keyboard.up('KeyW');
+  check('P.1 closet mouth: crouched she ducks under the hems (hint gone) into the closet cutscene', gone && inside, JSON.stringify({ gone, inside }));
+  check('no console errors (closet rail)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * P.1's controls hint: WASD MOVE / MOUSE LOOK comes in the calm a beat after the move is hers,
+ * goes once she has walked about a metre and looked round, is never up over the dread or on the
+ * run to the closet, and comes back on the walk only for a player who has not moved.
+ */
+async function controlsHintTiming(browser) {
+  const page = await newPage(browser, 'controls-hint');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    const g = window.__game;
+    window.__mh = { shownAt: -1, free: -1, dread: 0, walk: 0 };
+    const f = () => {
+      const s = g.scenes.current;
+      if (!s || s.id !== 'p1') return;
+      const up = g.hud.hintShown === 'move';
+      if (s.free && window.__mh.free < 0) window.__mh.free = s.time;
+      if (up && window.__mh.shownAt < 0) window.__mh.shownAt = s.time;
+      if (up && s.dread) window.__mh.dread++;
+      if (up && s.phase === 'walk') window.__mh.walk++;
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+  const shown = await until(page, () => window.__mh.shownAt >= 0, null, WAIT);
+  // walk about a metre and look round: it goes
+  await page.keyboard.down('KeyS');
+  await page.evaluate(() => { const p = window.__game.player; p.yaw += 0.6; });
+  await until(page, () => window.__game.scenes.current.movedM >= 1.05, null, WAIT);
+  await page.keyboard.up('KeyS');
+  const gone = await until(page, () => window.__game.hud.hintShown !== 'move', null, 8000);
+  const t = await page.evaluate(() => window.__mh);
+  check('P.1 controls hint: up within 2.5 s of the move being hers, before the talk ends; gone once she has walked ~1 m and looked', shown && gone && t.shownAt - t.free < 2.5, JSON.stringify(t));
+  // the walk: no hint on the run to the closet; standing still there brings it back
+  await until(page, () => window.__game.scenes.current.phase === 'walk', null, WAIT * 3);
+  await page.keyboard.down('KeyW');
+  await frames(page, 30);
+  await page.keyboard.up('KeyW');
+  const run = await page.evaluate(() => ({ ...window.__mh }));
+  check('P.1 controls hint: never up over the dread nor on the run to the closet', run.dread === 0 && run.walk === 0, JSON.stringify(run));
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.walkM = 0; s.walkStillT = 0; window.__game.hud.hideHint(); });
+  const stuck = await until(page, () => window.__game.hud.hintShown === 'move', null, WAIT * 2);
+  check('P.1 controls hint: comes back on the walk for a player who has not moved (re-armed)', stuck);
+  check('no console errors (controls hint)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * P.1's opening gives the free time meaning: the living room CRT ("Turn it up": its hiss swells)
+ * and the barricade ("Push": it creaks and holds, the chair on top judders) answer her, captioned,
+ * while the family talks (p1_opening holds no prompt); both are gone once "Closet. Now." starts the walk.
+ */
+async function openingExamines(browser) {
+  const page = await newPage(browser, 'opening-examines');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.free === true, null, WAIT);
+  const res = {};
+  for (const [id, at, flag] of [['p1_crt', [-1.6, 0, 1.4], 'p1_crt_up'], ['p1_barricade', [0.95, 0, 1.0], 'p1_barricade_pushed']]) {
+    const target = await page.evaluate((id) => window.__game.interaction.items.get(id).pos, id);
+    await page.evaluate(([p, t]) => {
+      const g = window.__game;
+      g.player.position.set(p[0], 0, p[2]);
+      const eye = new g.player.camera.position.constructor();
+      g.player.camera.getWorldPosition(eye);
+      const dx = t[0] - p[0], dz = t[2] - p[2];
+      g.player.yaw = Math.atan2(-dx, -dz);
+      g.player.pitch = Math.atan2(t[1] - eye.y, Math.hypot(dx, dz));
+    }, [at, target]);
+    const focus = await until(page, (id) => window.__game.interaction.target?.id === id, id, WAIT);
+    await page.keyboard.press('KeyE');
+    const used = await until(page, (f) => window.__game.flags.get(f) === true, flag, WAIT);
+    res[id] = { focus, used, line: await page.evaluate(() => window.__game.dialogue.currentOn('main') !== null) };
+    if (id === 'p1_barricade') res[id].shake = await page.evaluate(() => window.__game.scenes.current.chairShake > 0);
+    await shot(page, `p1-examine-${id}.png`);
+  }
+  const boost = await page.evaluate(() => window.__game.scenes.current.crtBoost);
+  check('P.1 opening: the CRT and the barricade answer her while the family talks (prompt, use, flag; the CRT stays turned up, the chair judders)', Object.values(res).every((r) => r.focus && r.used) && boost > 1 && res.p1_barricade.shake, JSON.stringify({ res, boost }));
+  check('no console errors (opening examines)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
 }
 
 async function prologueCandleCarryAndInserts(browser) {
@@ -7422,8 +7873,8 @@ async function castFaceShading(browser) {
     }
     return out;
   });
-  const badArms = Object.entries(arms).filter(([, r]) => r.err || r.tris > 1000 || r.sides < 12);
-  check('fp arms: the sleeves are round (>= 12 sides per forearm ring) and each arms model stays under 1,000 triangles',
+  const badArms = Object.entries(arms).filter(([, r]) => r.err || r.tris >= 1400 || r.sides < 12);
+  check('fp arms: the sleeves are round (>= 12 sides per forearm ring) and each arms model stays under 1,400 triangles (hands of real fingers)',
     badArms.length === 0, JSON.stringify(arms));
   check('no console errors (cast faces r8)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
@@ -7550,7 +8001,7 @@ async function titleLoadAndHints(browser) {
     return { bottom: +((h.bottom - view.top) / view.height).toFixed(3), flag: window.__game.flags.get('hint_move'), again: window.__game.hud.hint('move') };
   });
   check(
-    'P.1: the move hint shows once the opening\'s talk is done, with the bound keys, then pad glyphs on the pad; top-left, out of the subtitle band; once per save',
+    'P.1: the move hint shows early in the opening, with the bound keys, then pad glyphs on the pad; top-left, out of the subtitle band; once per save',
     move && /W A S D MOVE/.test(kb) && /MOUSE LOOK/.test(kb) && !/RUN/.test(kb) && /L STICK MOVE/.test(pad) && !/RUN/.test(pad) && place.bottom < 0.45 && place.flag === true && place.again === false,
     JSON.stringify({ kb, pad, place }),
   );
@@ -8269,7 +8720,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -8311,6 +8762,9 @@ const RENAMED_CHECKS = {
       await peterHomeHallAndOpening(browser);
       await peterHomeBackStep(browser);
       await peterHomeGoals(browser);
+      await peterHomeCountByHeading(browser);
+      await peterHomeStarStickerAndCloth(browser);
+      await peterHomeBackStepFaceFill(browser);
       await foleyPlaceholders(browser);
       await endCard(browser);
       await engineFixes(browser);
@@ -8328,6 +8782,9 @@ const RENAMED_CHECKS = {
       await prologueOpeningFraming(browser);
       await prologueCrackFraming(browser);
       await prologueOpeningGaze(browser);
+      await closetRailVisible(browser);
+      await controlsHintTiming(browser);
+      await openingExamines(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await walkToWorkFixes(browser);
@@ -8361,6 +8818,13 @@ const RENAMED_CHECKS = {
       await characterSuitScreens(browser);
       await characterLightAndBreath(browser);
       await castFaceShading(browser);
+      await characterSmoothFaces(browser);
+      await apartmentDoorSeams(browser);
+      await stayBrightObjectiveAfterBroadcast(browser);
+      await streetCaptionsPaced(browser);
+      await streetThreatCaptionsDrop(browser);
+      await firstPersonHands(browser);
+      await faceExpressions(browser);
       await characterNamesAndExpressions(browser);
       await cityWindows(browser);
       await setLayouts(browser);

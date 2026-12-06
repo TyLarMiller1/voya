@@ -532,6 +532,34 @@
     "Note": "moonlight through Leah's window: cold, from the west"
   },
   {
+    "Name": "flat__night__closet_moon",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Variant": "night",
+    "Index": 10,
+    "Id": "closet_moon",
+    "Location": {
+      "X": 695,
+      "Y": -70,
+      "Z": 135
+    },
+    "RadiusCm": 160,
+    "Color": {
+      "R": 0.5,
+      "G": 0.66,
+      "B": 0.95
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.6,
+    "Note": "the moon's slant from her window across the closet's mouth: the clothes on her rail read from the room, cold against the dresser candle"
+  },
+  {
     "Name": "flat__dawn__window_west",
     "OwnerKind": "set",
     "Owner": "flat",
