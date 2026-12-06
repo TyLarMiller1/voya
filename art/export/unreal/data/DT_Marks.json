@@ -900,6 +900,306 @@
     }
   },
   {
+    "Name": "1_4__door_front",
+    "Scene": "1_4",
+    "Mark": "door_front",
+    "Location": {
+      "X": -326,
+      "Y": 262.5,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.peterhome.door_front",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_4__door_back",
+    "Scene": "1_4",
+    "Mark": "door_back",
+    "Location": {
+      "X": 306,
+      "Y": 27.5,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.peterhome.door_back",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_4__plate_stack",
+    "Scene": "1_4",
+    "Mark": "plate_stack",
+    "Location": {
+      "X": 260,
+      "Y": 155,
+      "Z": 90
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.peterhome.plate_stack",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_4__place_1",
+    "Scene": "1_4",
+    "Mark": "place_1",
+    "Location": {
+      "X": -7,
+      "Y": 105,
+      "Z": 74.2
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.peterhome.plate",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_4__place_2",
+    "Scene": "1_4",
+    "Mark": "place_2",
+    "Location": {
+      "X": -7,
+      "Y": 160,
+      "Z": 74.2
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.peterhome.plate",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_4__place_3",
+    "Scene": "1_4",
+    "Mark": "place_3",
+    "Location": {
+      "X": -7,
+      "Y": 206,
+      "Z": 74.2
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.peterhome.plate",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_4__place_4",
+    "Scene": "1_4",
+    "Mark": "place_4",
+    "Location": {
+      "X": -63,
+      "Y": 105,
+      "Z": 74.2
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.peterhome.plate",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_4__place_5",
+    "Scene": "1_4",
+    "Mark": "place_5",
+    "Location": {
+      "X": -40,
+      "Y": 213,
+      "Z": 74.2
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.peterhome.plate",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_4__squash_jug",
+    "Scene": "1_4",
+    "Mark": "squash_jug",
+    "Location": {
+      "X": -37,
+      "Y": 150,
+      "Z": 74.2
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.peterhome.squash_jug",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_4__pot",
+    "Scene": "1_4",
+    "Mark": "pot",
+    "Location": {
+      "X": 282,
+      "Y": 334,
+      "Z": 116
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_4__look_front_door",
+    "Scene": "1_4",
+    "Mark": "look_front_door",
+    "Location": {
+      "X": -250,
+      "Y": 262,
+      "Z": 155
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_4__look_back_door",
+    "Scene": "1_4",
+    "Mark": "look_back_door",
+    "Location": {
+      "X": 260,
+      "Y": 28,
+      "Z": 140
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
     "Name": "title_main__figure",
     "Scene": "title_main",
     "Mark": "figure",

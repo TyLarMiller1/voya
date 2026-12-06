@@ -741,6 +741,22 @@ export abstract class BaseScene implements GameScene {
   }
 
   /**
+   * A design number of this scene (scenes.json `tuning[key]`: a bare number or `{ value }`),
+   * in the units it is written in (metres, seconds, dB...; the Unreal export converts). Absent:
+   * one warning and `fallback`, so a scene keeps working while a key moves into data, and the
+   * missing row shows in the console. Read it once (a field set in load()/enter()), never per
+   * frame. Unreal: a DT_SceneTuning row (`<scene>__<key>`), read by the level's Blueprint.
+   */
+  protected tuningValue(key: string, fallback: number): number {
+    const v = sceneTuningValue(this.def, key);
+    if (v === undefined) {
+      warnOnce(`tuning:${this.id}:${key}`, `[scenes] scene "${this.id}" has no tuning "${key}" in scenes.json: using ${fallback}`);
+      return fallback;
+    }
+    return v;
+  }
+
+  /**
    * Place a model from assets.json. With `collide`, the collider is computed from
    * the model's own bounding box (measured in its unrotated local frame, then
    * registered with the same Y rotation), so swapping in a real GLB of a
@@ -806,6 +822,15 @@ export interface PlaceSetOptions {
 export function markYaw(m: MarkDef): number {
   if (m.face) return THREE.MathUtils.radToDeg(Math.atan2(m.face[0] - m.pos[0], m.face[1] - m.pos[2]));
   return m.yaw ?? 0;
+}
+
+/** A scene's tuning value (scenes.json `tuning[key]`, bare or `{ value }`), undefined when absent or not a finite number. */
+export function sceneTuningValue(def: Pick<SceneDef, 'tuning'>, key: string): number | undefined {
+  const t = def.tuning;
+  if (!t || !Object.prototype.hasOwnProperty.call(t, key)) return undefined;
+  const e = t[key];
+  const v = typeof e === 'number' ? e : e?.value;
+  return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
 }
 
 /** The culling cell of a pivot (sets.json `cullCell` m squares): "<ix>,<iz>". */

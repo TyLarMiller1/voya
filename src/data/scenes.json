@@ -1285,10 +1285,67 @@
         "fridge": {"sound": "amb.1_4.fridge_hum", "pos": [3.4, 0.4, -1.5], "refDistance": 0.8, "loop": true, "note": "the fridge's hum"}
       },
       "lights": [
-        {"id": "step_sky", "type": "point", "color": "#a2acb2", "intensity": 40, "pos": [0.8, 5.5, -9.5], "range": 16, "variant": "step", "note": "the back step ('Later.'): the set's window light moved up over the yards, an overcast sky"},
-        {"id": "step_doorway", "type": "point", "color": "#ffb06a", "intensity": 9, "pos": [0.3, 1.55, -2.7], "range": 3.2, "variant": "step", "note": "the back step: the table light moved into the warm doorway behind them"},
-        {"id": "step_yard", "type": "point", "color": "#7c868c", "intensity": 6, "pos": [0.4, 0.9, -5.6], "range": 4.5, "variant": "step", "note": "the back step: the kitchen light moved to a low cold fill from the yard"},
-        {"id": "step_fill", "type": "point", "color": "#b8c0c4", "intensity": 2.1, "pos": [0, 0, 0], "offset": [0.32, 0.2, 0.3], "range": 3.2, "variant": "step", "note": "the back step: the standard lamp as the faces' fill, riding with the cutscene camera (offset: camera right, up, forward); off outside its shots"}
+        {
+          "id": "step_sky",
+          "type": "point",
+          "color": "#a2acb2",
+          "intensity": 40,
+          "pos": [
+            0.8,
+            5.5,
+            -9.5
+          ],
+          "range": 16,
+          "variant": "step",
+          "note": "the back step ('Later.'): the set's window light moved up over the yards, an overcast sky"
+        },
+        {
+          "id": "step_doorway",
+          "type": "point",
+          "color": "#ffb06a",
+          "intensity": 4.5,
+          "pos": [
+            0.3,
+            1.75,
+            -3.18
+          ],
+          "range": 2.6,
+          "variant": "step",
+          "note": "the back step: the table light moved to the doorway head, just outside: a warm rim on their backs, kept off the kitchen floor behind (ART r5 #6: the lit interior pulled the eye)"
+        },
+        {
+          "id": "step_yard",
+          "type": "point",
+          "color": "#7c868c",
+          "intensity": 6,
+          "pos": [
+            0.4,
+            0.9,
+            -5.6
+          ],
+          "range": 4.5,
+          "variant": "step",
+          "note": "the back step: the kitchen light moved to a low cold fill from the yard"
+        },
+        {
+          "id": "step_fill",
+          "type": "point",
+          "color": "#b8c0c4",
+          "intensity": 2.1,
+          "pos": [
+            0,
+            0,
+            0
+          ],
+          "offset": [
+            0.32,
+            0.2,
+            0.3
+          ],
+          "range": 3.2,
+          "variant": "step",
+          "note": "the back step: the standard lamp as the faces' fill, riding with the cutscene camera (offset: camera right, up, forward); off outside its shots"
+        }
       ],
       "environment": {
         "background": "#16120e",
@@ -1359,7 +1416,7 @@
           "id": "1_4_milo",
           "pos": [
             -1.45,
-            1.0,
+            1,
             -1.7
           ],
           "radius": 0.45,
@@ -1378,75 +1435,6 @@
             {
               "do": "dialogue",
               "sequence": "1_4_milo_straps"
-            }
-          ]
-        },
-        {
-          "id": "1_4_dana",
-          "pos": [
-            3.47,
-            1.35,
-            -2.14
-          ],
-          "radius": 0.45,
-          "prompt": "Talk",
-          "if": {
-            "all": [
-              {
-                "flag": "1_4_milo_hi"
-              },
-              {
-                "not": {
-                  "flag": "1_4_dana_hi"
-                }
-              }
-            ]
-          },
-          "actions": [
-            {
-              "do": "flag",
-              "key": "1_4_dana_hi",
-              "value": true
-            },
-            {
-              "do": "dialogue",
-              "sequence": "1_4_dana_free"
-            }
-          ]
-        },
-        {
-          "id": "1_4_peter",
-          "pos": [
-            2.5,
-            1.45,
-            1.0
-          ],
-          "radius": 0.45,
-          "prompt": "Talk",
-          "if": {
-            "all": [
-              {
-                "flag": "1_4_dana_hi"
-              },
-              {
-                "flag": "1_4_june_hi"
-              },
-              {
-                "not": {
-                  "flag": "1_4_peter_hi"
-                }
-              }
-            ]
-          },
-          "actions": [
-            {
-              "do": "flag",
-              "key": "1_4_peter_hi",
-              "value": true
-            },
-            {
-              "do": "dialogue",
-              "sequence": "1_4_peter_free"
             }
           ]
         },
@@ -1486,7 +1474,7 @@
           "id": "1_4_milo_ack",
           "pos": [
             -1.45,
-            1.0,
+            1,
             -1.7
           ],
           "radius": 0.45,
@@ -1514,18 +1502,6 @@
           ],
           "radius": 0.45,
           "prompt": "Talk",
-          "if": {
-            "any": [
-              {
-                "not": {
-                  "flag": "1_4_milo_hi"
-                }
-              },
-              {
-                "flag": "1_4_dana_hi"
-              }
-            ]
-          },
           "actions": [
             {
               "do": "emit",
@@ -1542,29 +1518,12 @@
           "pos": [
             2.5,
             1.45,
-            1.0
+            1
           ],
           "radius": 0.45,
           "prompt": "Talk",
           "if": {
             "all": [
-              {
-                "any": [
-                  {
-                    "not": {
-                      "flag": "1_4_dana_hi"
-                    }
-                  },
-                  {
-                    "not": {
-                      "flag": "1_4_june_hi"
-                    }
-                  },
-                  {
-                    "flag": "1_4_peter_hi"
-                  }
-                ]
-              },
               {
                 "not": {
                   "flag": "1_4_squash_held"
@@ -1711,7 +1670,7 @@
           "id": "1_4_badge",
           "pos": [
             3.17,
-            1.0,
+            1,
             -1.43
           ],
           "radius": 0.1,
@@ -1741,7 +1700,7 @@
           "id": "1_4_fridge",
           "pos": [
             3.18,
-            1.0,
+            1,
             -1.5
           ],
           "radius": 0.3,
@@ -1760,6 +1719,11 @@
                 "not": {
                   "flag": "1_4_squash_set"
                 }
+              },
+              {
+                "not": {
+                  "flag": "1_4_badge_seen"
+                }
               }
             ]
           },
@@ -1772,6 +1736,52 @@
             {
               "do": "cutscene",
               "id": "1_4_fridge"
+            }
+          ],
+          "sound": "sfx.1_4.fridge"
+        },
+        {
+          "id": "1_4_fridge_seen",
+          "pos": [
+            3.18,
+            1,
+            -1.5
+          ],
+          "radius": 0.3,
+          "prompt": "Open the fridge",
+          "if": {
+            "all": [
+              {
+                "flag": "1_4_plates_set"
+              },
+              {
+                "not": {
+                  "flag": "1_4_squash_held"
+                }
+              },
+              {
+                "not": {
+                  "flag": "1_4_squash_set"
+                }
+              },
+              {
+                "flag": "1_4_badge_seen"
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "1_4_squash_held",
+              "value": true
+            },
+            {
+              "do": "emit",
+              "event": "1_4.fridge_look"
+            },
+            {
+              "do": "objective",
+              "id": "1_4_set_squash"
             }
           ],
           "sound": "sfx.1_4.fridge"
@@ -1864,7 +1874,11 @@
             -2.57
           ],
           "model": "model.milo",
-          "gaze": [-2.47, 0.82, -2.5]
+          "gaze": [
+            -2.47,
+            0.82,
+            -2.5
+          ]
         },
         "dana": {
           "pos": [
@@ -1874,7 +1888,7 @@
           ],
           "face": [
             3.47,
-            -3.0
+            -3
           ],
           "model": "model.dana"
         },
@@ -1882,7 +1896,7 @@
           "pos": [
             2.5,
             0,
-            1.0
+            1
           ],
           "face": [
             3.9,
@@ -1946,6 +1960,108 @@
           ],
           "yaw": -90,
           "model": "model.peterhome.star"
+        },
+        "door_front": {
+          "pos": [
+            2.625,
+            0,
+            3.26
+          ],
+          "yaw": 180,
+          "model": "model.peterhome.door_front"
+        },
+        "door_back": {
+          "pos": [
+            0.275,
+            0,
+            -3.06
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.door_back"
+        },
+        "plate_stack": {
+          "pos": [
+            1.55,
+            0.9,
+            -2.6
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.plate_stack"
+        },
+        "place_1": {
+          "pos": [
+            1.05,
+            0.742,
+            0.07
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.plate"
+        },
+        "place_2": {
+          "pos": [
+            1.6,
+            0.742,
+            0.07
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.plate"
+        },
+        "place_3": {
+          "pos": [
+            2.06,
+            0.742,
+            0.07
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.plate"
+        },
+        "place_4": {
+          "pos": [
+            1.05,
+            0.742,
+            0.63
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.plate"
+        },
+        "place_5": {
+          "pos": [
+            2.13,
+            0.742,
+            0.4
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.plate"
+        },
+        "squash_jug": {
+          "pos": [
+            1.5,
+            0.742,
+            0.37
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.squash_jug"
+        },
+        "pot": {
+          "pos": [
+            3.34,
+            1.16,
+            -2.82
+          ]
+        },
+        "look_front_door": {
+          "pos": [
+            2.62,
+            1.55,
+            2.5
+          ]
+        },
+        "look_back_door": {
+          "pos": [
+            0.28,
+            1.4,
+            -2.6
+          ]
         }
       }
     },

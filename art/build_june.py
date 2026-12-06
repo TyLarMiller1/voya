@@ -94,10 +94,11 @@ PINNY = [
     (0.445, 0.153, 0.102, 0.102, 2.2),
     (0.418, 0.157, 0.104, 0.104, 2.2),
 ]
-S = dict(zc_f=0.742, f0_f=0.078, wf=0.20, hf=0.158, df=0.075, zc_b=0.755, f0_b=0.068, wb=0.18, hb=0.14, db=0.06,
+S = dict(zc_f=0.742, f0_f=0.092, wf=0.20, hf=0.158, df=0.075, zc_b=0.755, f0_b=0.068, wb=0.18, hb=0.14, db=0.06,
          strap=[(0.064, -0.112, 0.823), (0.066, -0.080, 0.832), (0.068, -0.055, 0.842), (0.069, -0.026, 0.851), (0.069, 0.000, 0.855),
                 (0.069, 0.026, 0.851), (0.068, 0.050, 0.842), (0.066, 0.068, 0.832), (0.064, 0.088, 0.826)],
-         strap_w=0.026, strap_t=0.005, side=None, cinch=(0.628, 0.650, 0.113, 0.083, 0.073), knob=False)
+         strap_w=0.026, strap_t=0.005, side=None, cinch=(0.628, 0.650, 0.113, 0.083, 0.073), knob=False,
+         tilt=-14.0)  # tipped up on her tummy: the screen faces a grown-up looking down
 
 
 def build_body(b):
@@ -147,12 +148,12 @@ def build_body(b):
 
     front, back = pk.suit(b, S)
     spots = pk.housing_sticker_spots(S, front, back)
-    for spot, kind, size, rot in (('f_tl', 'star', 0.044, -8), ('f_tr', 'heart', 0.034, 14), ('f_bl', 'sun', 0.032, -20),
-                                  ('top', 'star', 0.030, 40), ('flank_r', 'heart', 0.034, -6), ('b_tl', 'star', 0.032, 12), ('b_br', 'heart', 0.030, -15)):
+    for spot, kind, size, rot in (('f_tl', 'star', 0.056, -8), ('f_tr', 'heart', 0.046, 14), ('f_bl', 'sun', 0.044, -20),
+                                  ('top', 'star', 0.044, 40), ('flank_r', 'heart', 0.048, -6), ('b_tl', 'star', 0.044, 12), ('b_br', 'heart', 0.042, -15)):
         c, n = spots[spot]
         pk.sticker(b, c, n, size, kind, rot)
     p = Vector(S['strap'][2])
-    pk.sticker(b, p, pk.strap_normals([p], (0, 0, 0.76))[0], 0.022, 'heart', -15, w={'spine_03': 0.6, 'clavicle_l': 0.4}, lift=0.006)
+    pk.sticker(b, p, pk.strap_normals([p], (0, 0, 0.76))[0], 0.030, 'heart', -15, w={'spine_03': 0.6, 'clavicle_l': 0.4}, lift=0.006)
     return front, back
 
 
@@ -219,12 +220,13 @@ def paint(path):
     Q = pk.to_512(P)
     pk.paint_stickers(Q)
     pk.paint_face(Q, HEAD, dict(
+        planes=0.8, bands=0.4, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004,
         skin=SKIN, side_dark=0.36, under_eye=('#7a5a54', 0.06), nose=('#ac6250', 0.14), cheek=('#b0604c', 0.30),
         lip_up='#94544a', lip_lo='#9c5a4e', lip_k=0.6, iris='#4a3622', iris_ring='#2a1e12', white='#c4b8aa',
         brow='#2e241e', brow_w=0.6, brow_lift=0.2, rim=('#a07068', 0.12), hair='#2a2220',
         eye_w=HEAD.eye, eye_h=HEAD.eye, sockets=0.1, hollows=0.0, mouth_down=-0.6,
     ), hairline=hairline)
-    pk.paint_hair_shell(Q, '#2c2422', sheen=0.34, part=0, skin=SKIN, tone='#28201e')
+    pk.paint_hair_shell(Q, '#2c2422', sheen=0.34, part=0, skin=SKIN, tone='#28201e', clumps=8, edge=0.08)
     pk.paint_ears_lids(Q, ear='#7a5642', lid='#7e5a46')
     pk.paint_housing(Q, '#b08a30', bezel=1.14, grime=0.45, label=False)
     for kind, u, v, px, rot in (('star', 0.30, 0.44, 16, 0), ('heart', 0.80, 0.40, 14, 0), ('star', 0.55, 0.42, 12, 1),
@@ -251,8 +253,8 @@ def main():
     b = ck.Builder()
     front, back = build_body(b)
     body = b.to_object(f'SK_{NAME}', sharp_angle=55)
-    scr_f = pk.suit_screen('screen_front', front, gain=0.45)  # dimmed indoors (glTF extras -> userData.screenGain)
-    scr_b = pk.suit_screen('screen_back', back, gain=0.45)
+    scr_f = pk.suit_screen('screen_front', front, gain=0.6)  # dimmed indoors (glTF extras -> userData.screenGain)
+    scr_b = pk.suit_screen('screen_back', back, gain=0.6)
     img = paint(os.path.join(pk.ROOT, f'art/textures/T_{NAME}_D.png'))
     meshes = [(body, ck.make_material(f'M_{NAME}', img)),
               (scr_f, ck.make_material('M_Screen_Front', None, (0, 0, 0, 1), emission=(0.34, 0.36, 0.37, 1))),

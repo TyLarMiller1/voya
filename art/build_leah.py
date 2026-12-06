@@ -138,7 +138,9 @@ def loft_path(b, pts, uv, cap_end=True, n=6, sq=2.0, weights=None, cap_point=Non
 HCY = -0.012  # the skull's centre line (y)
 # column angles from the front (degrees, + = her left, +X), in ring order: back
 # centre first, then round her left side, the face, her right side
-COLS = [180, 150, 118, 88, 62, 42, 26, 12, 0, -12, -26, -42, -62, -88, -118, -150]
+# (the people kit's columns and UV layout: peoplekit.COLS / U_COLS / head_v; the face is
+# painted by peoplekit.paint_face on LEAH_HEAD, the kit's reference head, which is this one)
+COLS = pk.COLS
 NCOL = len(COLS)
 # z, centre y, half-width, front depth, back depth, front squareness (< 2: the jaw's V)
 ROWS = [
@@ -161,11 +163,14 @@ ROWS = [
     (1.674, -0.005, 0.047, 0.045, 0.070, 2.0),
 ]
 CROWN = Vector((0, 0.004, 1.6825))
-HEAD_V0, HEAD_V1 = 1.38, 1.69
 SKULL_C = Vector((0, HCY, 1.58))
 EYE_A, EYE_Z = 26.0, 1.5805  # eye centre (column angle, height)
 Z_LIPS = 1.524  # the lips' line: the head loft splits here, the jaw carries the row below
 JAW_HINGE = (0.0, HCY + 0.008, 1.556)  # in front of the ears, on the midline
+LEAH_HEAD = pk.Head(chin=pk.L_CHIN, crown=pk.L_CROWN, cy=HCY)  # the kit's reference head is hers (same rows, features, hairline)
+# her face: the kit's default palette (pale, tired, red-rimmed eyes, a nose raw from crying)
+# with the face's planes painted in (peoplekit.face_planes) and a clear catchlight
+FACE = dict(skin='#9c7a66', planes=1.0, bands=0.5, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004)
 MOUTH_INNER = []  # the mouth slot's inner fold (tucked into the skull for the AO bake, like the lids)
 
 # features: (angle, z, angle sigma, z sigma, radial metres); mirrored left/right
@@ -241,7 +246,7 @@ def hairline(a):
     return _interp(abs(a), [0, 12, 26, 42, 62, 88, 118, 150, 180], [1.641, 1.642, 1.637, 1.627, 1.603, 1.588, 1.548, 1.505, 1.493])
 
 
-HAIR_S = [0.0, 0.12, 0.3, 0.55, 0.8, 0.96]
+HAIR_S = [0.0, 0.12, 0.35, 0.68, 0.94]  # (the kit's hair_style rings)
 HAIR_TOP = 1.681
 
 
@@ -272,8 +277,8 @@ def build_head(b):
     neck_w = lambda p: {'neck_01': 1.0}
     jaw_w = lambda p: {'neck_01': 0.4, 'head': 0.6}
     head_w = lambda p: {'head': 1.0}
-    hv = lambda z: 0.94 * (z - HEAD_V0) / (HEAD_V1 - HEAD_V0)
-    u_list = [j / NCOL for j in range(NCOL + 1)]
+    hv = pk.head_v
+    u_list = pk.U_COLS
 
     def with_jaw(base, z, lower):
         # the jaw bone carries the lower lip, chin and jaw (charkit.jaw_weight); the
@@ -295,7 +300,7 @@ def build_head(b):
     low_ids = b.loft(rings[:k + 1], R_HEAD, v_list=vl[:k + 1], u_list=u_list)
     up_ids = b.loft([upper] + rings[k + 1:], R_HEAD, cap_end=True, cap_point=CROWN, v_list=vl[k:], u_list=u_list, cap_rect=(128, 250, 256, 256))
     # the mouth: a slot between the split rings across the lips (columns +-26 degrees)
-    mcols = [COLS.index(a) for a in (26, 12, 0, -12, -26)]
+    mcols = [COLS.index(a) for a in (26, 12, 6, 0, -6, -12, -26)]
     MOUTH_INNER[:] = ck.mouth_slot(b, up_ids[0], low_ids[-1], mcols, Vector((0, HCY + 0.01, Z_LIPS)), R_TIE, depth=0.011).values()
 
     # --- hair shell: from the hairline up over the crown ---
@@ -312,15 +317,14 @@ def build_head(b):
     for pts in ([(-30, 1.637, 0.003), (-40, 1.612, 0.006), (-47, 1.586, 0.008), (-52, 1.560, 0.007)],
                 [(-44, 1.628, 0.003), (-55, 1.603, 0.006), (-62, 1.575, 0.007), (-66, 1.552, 0.006)],
                 [(36, 1.634, 0.003), (46, 1.611, 0.006), (52, 1.590, 0.007)]):
-        path = [tuple(head_pt(a, z, o)) for a, z, o in pts]
-        nrm = [tuple((Vector(p) - SKULL_C).normalized()) for p in path]
-        b.ribbon(path, nrm, 0.0055, 0.0012, head_w, R_HAIR_LOCK, smooth=True)
+        # flat cards facing out from the skull (peoplekit.strand): two triangles a segment
+        pk.strand(b, LEAH_HEAD, pts, 0.0060, uv=R_HAIR_LOCK)
 
     # --- ears (left; mirrored): a rim flaring back from the cheek, a lobe; top tucked under the hair ---
     m0 = b.mark()
     ear = []
     prof_ear = [(0.0, 0.009), (0.007, 0.006), (0.014, -0.004), (0.011, -0.011), (0.004, -0.007), (-0.003, 0.002)]
-    for z, k in ((1.547, 0.45), (1.556, 0.8), (1.571, 1.0), (1.586, 0.9), (1.597, 0.45)):
+    for z, k in ((1.547, 0.45), (1.562, 0.92), (1.584, 0.95), (1.597, 0.45)):  # (the kit's four rings)
         hx = head_xf(90, z)[0]
         tilt = (z - 1.571) * 0.25
         ear.append(Ring((hx - 0.004, HCY + 0.002 + tilt, z), [(x * (0.6 + 0.4 * k), y * k) for x, y in prof_ear], head_w, ck.X, FRONT))
@@ -647,120 +651,11 @@ def paint_hi(P, path):
     def R2(r):
         return tuple(2 * v for v in r)
 
-    def gauss(x, x0, sx, y, y0, sy):
-        return np.exp(-((x - x0) / sx) ** 2 - ((y - y0) / sy) ** 2)
-
-    def mix(reg, mask, col, k=1.0):
-        m = (np.clip(mask, 0, 1) * k)[..., None]
-        reg[:] = reg * (1 - m) + _hexa(col) * m
-
-    col_idx = np.arange(NCOL + 1, dtype=np.float32)
-    col_ang = np.array(COLS + [-180], np.float32)
-
-    # ---- head: (angle, z) per texel ----
-    reg = Q.region(R2(R_HEAD))
-    H, W = reg.shape[:2]
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    u = (xx + 0.5) / W
-    v = (yy + 0.5) / H
-    A = np.interp(u * NCOL, col_idx, col_ang)
-    Z = HEAD_V0 + v / 0.94 * (HEAD_V1 - HEAD_V0)
-    aa = np.abs(A)
-    skin = '#9c7a66'
-    reg[:] = _hexa(skin)
-    nz = Q.value_noise(W, H, 10)
-    nz2 = Q.value_noise(W, H, 3)
-    reg *= (1 + 0.05 * (nz - 0.5) + 0.04 * (nz2 - 0.5))[..., None]
-    form = np.ones((H, W), np.float32)
-    side = np.clip((aa - 16) / 64, 0, 1)
-    form *= 1 - 0.46 * side * side * (3 - 2 * side)
-    form *= 1 - 0.25 * ((Z < 1.497) & (aa < 95)) * np.clip((1.497 - Z) / 0.012, 0, 1)   # under the jaw
-    form *= np.where(Z < 1.47, 0.86, 1.0)
-    form *= 1 - 0.28 * gauss(aa, 26, 12, Z, 1.582, 0.0065)       # eye sockets
-    form *= 1 - 0.14 * gauss(aa, 60, 12, Z, 1.605, 0.012)        # temples
-    form *= 1 - 0.18 * gauss(aa, 40, 10, Z, 1.530, 0.007)        # cheek hollows
-    for k in range(4):                                             # the fold from the nose's wing to the mouth
-        form *= 1 - 0.10 * gauss(aa, 14.5 + 1.2 * k, 1.6, Z, 1.546 - 0.0055 * k, 0.0022)
-    form *= 1 - 0.20 * ((aa > 25) & (aa < 100)) * gauss(Z, 1.493, 0.006, Z, 1.493, 1.0)  # under the jawline
-    form *= 1 + 0.07 * gauss(aa, 48, 10, Z, 1.561, 0.005)        # cheekbones
-    form *= 1 + 0.07 * ((aa < 4) & (Z > 1.553) & (Z < 1.588))    # the bridge of the nose
-    form *= 1 - 0.07 * (gauss(A, 11, 3.5, Z, 1.562, 0.008) + gauss(A, -11, 3.5, Z, 1.562, 0.008))
-    form *= 1 - 0.16 * gauss(aa, 0, 7, Z, 1.5452, 0.0016)        # under the nose
-    form *= 1 - 0.14 * gauss(aa, 0, 9, Z, 1.5152, 0.0016)        # under the lower lip
-    form *= 1 - 0.05 * gauss(aa, 0, 3, Z, 1.5395, 0.0020)        # the groove over the lip
-    form *= 1 + 0.05 * gauss(aa, 0, 7, Z, 1.502, 0.004)          # the point of the chin
-    reg *= form[..., None]
-    mix(reg, gauss(aa, 24, 9, Z, 1.5735, 0.0024), '#6e5258', 0.30)  # tired, bruised under the eyes
-    mix(reg, gauss(aa, 0, 6, Z, 1.556, 0.004), '#a86452', 0.25)     # nose raw from crying
-    mix(reg, gauss(aa, 46, 10, Z, 1.548, 0.008), '#9c6456', 0.12)
-    mix(reg, gauss(aa, 6.0, 1.8, Z, 1.5462, 0.0010), '#4a2e26', 0.75)  # nostrils
-    # lips: muted, a thin upper, the lower fuller; the line between them dark, the
-    # corners pulled down a hair
-    zl = 1.5245 - 0.0008 * np.clip((aa - 9) / 5, 0, 1)
-    up = (aa < 13) & (Z > zl) & (Z < 1.5312 - 0.0018 * (aa / 13) ** 2)
-    lo = (aa < 12) & (Z < zl) & (Z > 1.5178 + 0.0016 * (aa / 12) ** 2)
-    mix(reg, up, '#8e564e', 0.68)
-    mix(reg, lo, '#9a6259', 0.68)
-    mix(reg, lo & (Z > zl - 0.0025) & (aa < 6), '#a0726a', 0.25)   # light on the lower lip
-    mix(reg, (aa < 14.5) & (np.abs(Z - zl) < 0.0007), '#3a221e', 0.85)
-    # eyes: almond, heavy-lidded; dim whites, dark brown irises, a catchlight
-    for s in (1, -1):
-        da = (A - s * EYE_A) / 11.5
-        inner = np.clip(-da * s, 0, 1)      # 1 toward the nose
-        dd = np.clip(1 - da * da, 0, 1)
-        zt = EYE_Z + 0.0040 * dd ** 0.6 + 0.0004 * inner
-        zb = EYE_Z - 0.0028 * dd ** 0.75
-        inside = (np.abs(da) < 1) & (Z < zt) & (Z > zb)
-        mix(reg, inside, '#b4a698')
-        mix(reg, inside & (np.abs(da) > 0.7), '#8c7c72', 0.6)           # whites shaded at the corners
-        ir = ((A - s * (EYE_A - 0.6)) / 4.6) ** 2 + ((Z - (EYE_Z + 0.0001)) / 0.0038) ** 2
-        mix(reg, inside & (ir < 1), '#3d2b20')
-        mix(reg, inside & (ir < 1) & (ir > 0.6), '#241812', 0.7)
-        mix(reg, inside & (ir < 0.22), '#100b09')
-        mix(reg, inside & (Z > zt - 0.0012), '#1e140f', 0.55)           # the lid's shadow on the eye
-        cl = gauss(A, s * (EYE_A - 1.6), 0.9, Z, EYE_Z + 0.0013, 0.0005)
-        mix(reg, inside & (cl > 0.5), '#d6cec4', 0.8)
-        lash = (np.abs(da) < 1.12) & (Z >= zt) & (Z < zt + 0.0012 + 0.0004 * np.clip(-inner + 0.3, 0, 1))
-        mix(reg, lash, '#21140e', 0.95)
-        lid = (np.abs(da) < 1.05) & (Z >= zt) & (Z < 1.5878)
-        reg[lid] *= 0.86
-        crease = (np.abs(da) < 1.0) & (np.abs(Z - (1.5879 + 0.0007 * dd)) < 0.0006)
-        reg[crease] *= 0.72
-        rim = (np.abs(da) < 0.95) & (Z <= zb) & (Z > zb - 0.0010)
-        mix(reg, rim, '#8e5a54', 0.55)                                   # red-rimmed
-        mix(reg, gauss(da, -0.97 * s, 0.07, Z, EYE_Z - 0.0003, 0.0011), '#9a5e58', 0.6)  # inner corner
-        # brows: thin, brown, the inner ends lifted (worry), tapering out
-        t = np.clip((A * s - 7) / 33, 0, 1)
-        zc = 1.5925 + 0.0017 * np.exp(-(t / 0.2) ** 2) + 0.0010 * np.sin(np.pi * np.clip(t * 1.15, 0, 1))
-        hw = 0.0019 * (1 - t) + 0.0009
-        brow = ((A * s) > 7) & ((A * s) < 40) & (np.abs(Z - zc) < hw)
-        mix(reg, brow * (0.85 + 0.15 * nz2), '#33221a', 0.9)
-    # hair above the hairline (under the shell): dark, a softened edge of fine hair
-    hl = np.interp(aa, [0, 12, 26, 42, 62, 88, 118, 150, 180], [1.641, 1.642, 1.637, 1.627, 1.603, 1.588, 1.548, 1.505, 1.493])
-    hairc = '#312a27'
-    mix(reg, np.clip((Z - (hl - 0.003)) / 0.003, 0, 1) * 0.7 + (Z > hl) * 0.3, hairc)
-    mix(reg, v > 0.94, hairc)
-
-    # ---- hair shell: strands running back from the hairline, a sheen over the crown,
-    # the parting, sparse fine hair at the very edge ----
-    reg = Q.region(R2(R_HAIRSHELL))
-    H, W = reg.shape[:2]
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    u = (xx + 0.5) / W
-    S = (yy + 0.5) / H / 0.88
-    A = np.interp(u * NCOL, col_idx, col_ang)
-    aa = np.abs(A)
-    reg[:] = _hexa('#332c29')
-    sn = Q.value_noise(W, H, 2)
-    streak = 0.5 + 0.5 * np.sin(xx * 1.7 + sn * 7 + yy * 0.08)
-    reg *= (0.74 + 0.42 * streak + 0.1 * (Q.value_noise(W, H, 6) - 0.5))[..., None]
-    reg *= (1 + 0.32 * np.exp(-((S - 0.5) / 0.16) ** 2) * (1 - np.clip((aa - 100) / 60, 0, 1)))[..., None]  # sheen
-    reg *= (1 - 0.18 * ((aa > 130) & (S < 0.35)))[..., None]
-    part = (np.abs(A - 12) < 1.4) & (S > 0.03) & (S < 0.6)
-    mix(reg, part, '#6e5c54', 0.7)
-    mix(reg, (np.abs(np.abs(A - 12) - 2.2) < 0.9) & (S > 0.03) & (S < 0.6), '#1c1817', 0.5)
-    mix(reg, np.clip(1 - S / 0.07, 0, 1) * (0.35 + 0.3 * streak), skin, 0.55)
-    Q.fill(R2((0, 180, 64, 186)), '#2a2422')
+    # ---- head and hair shell: the kit's painter on her head (peoplekit.FACE_DEFAULT is her
+    # palette), with the painted planes of the face; the shell's strands parted at 12 degrees ----
+    skin = FACE['skin']
+    pk.paint_face(Q, LEAH_HEAD, FACE)
+    pk.paint_hair_shell(Q, '#332c29', sheen=0.32, part=12, skin=skin, dark='#1c1817', tone='#2a2422', clumps=9, edge=0.1)
     # swept locks and loose strands: a touch lighter than the shell so they read on it
     r = R2(R_HAIR_LOCK)
     Q.fill(r, '#3d3532')

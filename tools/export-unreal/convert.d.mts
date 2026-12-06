@@ -56,3 +56,7 @@ export const CAPSULE_HALF_HEIGHT_CM: number;
 export const SCENE_COLUMNS: Record<string, string>;
 /** Vertical fov of a titleView that gives none (Game.showTitleView). */
 export const TITLE_VIEW_DEFAULT_FOV: number;
+/** scenes.json `tuning` unit -> [Unreal unit, factor] (m -> cm, m/s -> cm/s, the rest as written). */
+export const SCENE_TUNING_UNITS: Record<string, [string, number]>;
+/** One DT_SceneTuning row: Name `<scene>__<key>`, Scene, Key, Value (Unreal units), Unit, Note. */
+export function sceneTuningRow(scene: string, key: string, v: number | { value: number; unit?: string; note?: string }): Row;
