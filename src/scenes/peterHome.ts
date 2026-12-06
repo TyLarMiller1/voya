@@ -109,6 +109,9 @@ const TUNE_DEFAULTS = {
   seekRadius: 5.5,
   lookPullFor: 1.1,
   lookPullRate: 2.2,
+  countHintAgain: 8,
+  seekHintAgain: 22,
+  countVoice: 0.7,
   engageJune: 2.5,
   engageMilo: 2.4,
   engageDana: 2.6,
@@ -220,7 +223,7 @@ export default class PeterHome extends BaseScene {
     'model.peterhome.plate_stack', 'model.peterhome.plate', 'model.peterhome.squash_jug', 'model.peterhome.star',
     'model.peter', 'model.dana', 'model.milo', 'model.june', 'model.leah',
     'amb.1_4.kitchen', 'amb.1_4.simmer', 'amb.1_4.kids', 'amb.1_4.clatter', 'amb.1_4.tv', 'amb.1_4.street', 'amb.1_4.fridge_hum', 'amb.1_4.wind',
-    'sfx.1_4.pot', 'sfx.1_4.patter', 'sfx.1_4.clap', 'sfx.1_4.giggle', 'sfx.1_4.june_screen', 'sfx.1_4.plates', 'sfx.1_4.squash', 'sfx.1_4.fridge', 'sfx.1_4.door',
+    'sfx.1_4.pot', 'sfx.1_4.patter', 'sfx.1_4.clap', 'sfx.1_4.giggle', 'sfx.1_4.june_screen', 'sfx.1_4.plates', 'sfx.1_4.squash', 'sfx.1_4.fridge', 'sfx.1_4.door', 'sfx.1_4.count',
     'ui.interact',
     'sfx.siren.distant', 'sfx.voice.murmur', 'sfx.footstep.wood', 'sfx.footstep.concrete',
   ];
@@ -309,6 +312,8 @@ export default class PeterHome extends BaseScene {
   private clatterLoop: AudioHandle | null = null;
   private tvLoop: AudioHandle | null = null;
   private screenHiss: AudioHandle | null = null;
+  /** Leah counting under her breath in the hide-and-seek (2D, the voice bus; silent until she counts). */
+  private countMurmur: AudioHandle | null = null;
   private wind: AudioHandle | null = null;
   private siren: AudioHandle | null = null;
   /** Scene time (s, game time since load). */
@@ -347,6 +352,7 @@ export default class PeterHome extends BaseScene {
         showStar: (round) => this.showStar(round),
         seekLevel: (k, dt) => this.seekLevel(k, dt),
         seekRest: () => this.seekRest(),
+        countVoice: (level) => this.countMurmur?.setVolume(level * this.tune.countVoice, level > 0 ? 0.05 : 0.14),
         done: () => this.toTable(),
       },
       {
@@ -363,6 +369,8 @@ export default class PeterHome extends BaseScene {
         seekRadius: this.tune.seekRadius,
         lookPullFor: this.tune.lookPullFor,
         lookPullRate: this.tune.lookPullRate,
+        countHintAgain: this.tune.countHintAgain,
+        seekHintAgain: this.tune.seekHintAgain,
       },
       this.homes.june,
       this.juneWindow,
@@ -655,6 +663,8 @@ export default class PeterHome extends BaseScene {
     this.playSound('fridge', { volume: T.bedFridge, noCaption: true }, 0.4);
     // June's screen hiss rides on her (her mark), silent until she is near the set
     this.screenHiss = this.loop('sfx.1_4.june_screen', { volume: 0, position: _v.set(this.homes.june.pos[0], 0.75, this.homes.june.pos[2]), refDistance: 1, noCaption: true }, 0.4);
+    // Leah's count, under her breath (HideAndSeek gates it a number at a time; captioned there)
+    this.countMurmur = this.loop('sfx.1_4.count', { volume: 0, noCaption: true, rate: 1.06 }, 0);
     this.wind = this.siren = null;
     this.potNext = this.t + 7 + Math.random() * 5;
 

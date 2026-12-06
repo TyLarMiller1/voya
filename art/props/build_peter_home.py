@@ -1560,7 +1560,7 @@ def kitchen(mat):
     gbox(m, (2.02, COUNTER_H - 0.02, Z0 + d / 2 + 0.01), (2.28, 0.04, d + 0.02), A_WOOD, skip=('-y',))
     # the sink: a stainless bowl set in, a drainer, a mixer tap, a washing-up bottle and a sponge
     sx = 2.0
-    gbox(m, (sx, COUNTER_H - 0.005, Z0 + 0.32), (0.5, 0.012, 0.4), A_STEEL)
+    gbox(m, (sx, COUNTER_H + 0.006, Z0 + 0.32), (0.5, 0.012, 0.4), A_STEEL)
     gbox(m, (sx, COUNTER_H - 0.1, Z0 + 0.32), (0.4, 0.02, 0.32), A_DARK)
     gbox(m, (sx + 0.45, COUNTER_H + 0.005, Z0 + 0.32), (0.36, 0.01, 0.4), A_STEEL)
     m.cyl(TR(sx, COUNTER_H, Z0 + 0.08), TR(sx, COUNTER_H + 0.24, Z0 + 0.08), 0.014, 6, A_CHROME)
@@ -1574,7 +1574,7 @@ def kitchen(mat):
     gbox(m, (1.2, COUNTER_H + 0.11, Z0 + 0.2), (0.34, 0.22, 0.22), A_ENAMEL)
     m.cyl(TR(2.82, COUNTER_H, Z0 + 0.3), TR(2.82, COUNTER_H + 0.2, Z0 + 0.3), 0.09, 8, A_CHROME, r1=0.07)
     gbox(m, (2.66, COUNTER_H + 0.08, Z0 + 0.13), (0.26, 0.16, 0.1), A_TVCASE)
-    gbox(m, (2.62, COUNTER_H + 0.09, Z0 + 0.18), (0.1, 0.06, 0.005), A_DARK)
+    gbox(m, (2.62, COUNTER_H + 0.09, Z0 + 0.1835), (0.1, 0.06, 0.007), A_DARK)
     m.cyl(TR(1.62, COUNTER_H, Z0 + 0.14), TR(1.62, COUNTER_H + 0.14, Z0 + 0.14), 0.05, 6, A_POT)
     # wall cupboards: left of the window and right of it over the cooker hood
     for (a, b) in ((0.9, 1.4), (2.6, 3.15)):
@@ -1595,7 +1595,7 @@ def kitchen(mat):
     for k in range(4):
         gbox(m, (cx0 + 0.08 + k * 0.15, 0.83, Z0 + 0.61), (0.04, 0.04, 0.03), A_DARK)  # knobs
     gbox(m, (cxc, 1.55, Z0 + 0.12), (cx1 - cx0, 0.2, 0.24), A_ENAMEL)  # eye-level grill
-    gbox(m, (cxc, 1.44, Z0 + 0.13), (cx1 - cx0 - 0.04, 0.03, 0.22), A_DARK)
+    gbox(m, (cxc, 1.44, Z0 + 0.125), (cx1 - cx0 - 0.04, 0.03, 0.21), A_DARK)
     for k in range(3):  # its back panel
         gbox(m, (cxc, 1.05 + k * 0.15, Z0 + 0.02), (cx1 - cx0, 0.15, 0.03), A_ENAMEL, skip=('-z',), seed=k)
     # pots: the big stew pot (back left, lid ajar), a saucepan (front right), a frying pan
@@ -1608,7 +1608,7 @@ def kitchen(mat):
     gbox(m, (sp_x + 0.18, 1.0, sp_z), (0.2, 0.025, 0.03), A_DARK)        # its handle
     m.cyl(TR(sp_x + 0.02, 1.02, sp_z), TR(sp_x - 0.02, 1.13, sp_z - 0.1), 0.008, 4, A_WOOD)  # a wooden spoon in it
     m.cyl(TR(cx0 + 0.17, 0.905, Z0 + 0.45), TR(cx0 + 0.17, 0.95, Z0 + 0.45), 0.12, 10, A_DARK)
-    gbox(m, (cx0 + 0.02, 0.94, Z0 + 0.5), (0.2, 0.02, 0.03), A_DARK, rot_y=20)
+    gbox(m, (cx0 + 0.02, 0.93, Z0 + 0.5), (0.2, 0.02, 0.03), A_DARK, rot_y=20)
     # an extractor hood over it, greasy
     gbox(m, (cxc, 1.98, Z0 + 0.22), (cx1 - cx0, 0.16, 0.44), {'+z': A_STEEL, '-z': A_STEEL, '+x': A_STEEL, '-x': A_STEEL, '-y': A_DARK, '+y': A_STEEL})
     # end of the run: a tall broom cupboard against the east wall south of the cooker? no: the
@@ -1864,7 +1864,7 @@ def fridge(mat_a, mat_b):
     mb.quad([Vector((-w / 2, yf + 0.02, 0.0)), Vector((w / 2, yf + 0.02, 0.0)), Vector((w / 2, yf, 0.08)), Vector((-w / 2, yf, 0.08))], B_SPARE)
     mb.box((w / 2 - 0.05, yf - 0.025, 0.95), (0.03, 0.03, 0.3), B_CUTLERY)
     # the collage: items as flat cards a few mm proud, held by magnets
-    def card(cx, cz, cw, ch, r, lift=0.003, tilt=0.0):
+    def card(cx, cz, cw, ch, r, lift=0.0065, tilt=0.0):
         ca, sa = math.cos(tilt), math.sin(tilt)
         du = Vector((ca, 0, sa)) * cw / 2
         dv = Vector((-sa, 0, ca)) * ch / 2
@@ -1927,7 +1927,9 @@ def badge(mat_b):
 def dining_table(mat_a, mat_b):
     m = pk.PMesh(density=120)
     w, d, h = 1.5, 0.86, 0.74
-    gbox(m, (0, h - 0.025, 0), (w, 0.05, d), A_WOOD)
+    # the top's own +y face is left out: the oilcloth is the table's top surface (FEEL r9 #1: a
+    # cloth 2 mm over a kept top face z-fought in sweeping wedges under the vertex snap)
+    gbox(m, (0, h - 0.025, 0), (w, 0.05, d), A_WOOD, skip=('+y',))
     for sx in (-1, 1):
         for sz in (-1, 1):
             gbox(m, (sx * (w / 2 - 0.06), (h - 0.05) / 2, sz * (d / 2 - 0.06)), (0.05, h - 0.05, 0.05), A_WOOD, skip=('-y',), seed=sx + sz * 3)
@@ -1937,7 +1939,7 @@ def dining_table(mat_a, mat_b):
     # the oilcloth over the top, hanging a little over the edges
     tiled_b = lambda: None  # noqa: E731
     cw, cd = w + 0.08, d + 0.08
-    yy = h + 0.002
+    yy = h
     mb.grid(lambda u, v: TR(-cw / 2 + cw * u, yy, cd / 2 - cd * v), 4, 2, B_CLOTH)
     for sz in (-1, 1):
         q = [TR(-cw / 2, yy, sz * cd / 2), TR(cw / 2, yy, sz * cd / 2), TR(cw / 2, yy - 0.09, sz * (cd / 2 + 0.005)), TR(-cw / 2, yy - 0.09, sz * (cd / 2 + 0.005))]
@@ -1966,14 +1968,15 @@ def dining_chair(mat):
     gbox(m, (0, s - 0.02, 0), (0.42, 0.035, 0.4), A_WOOD)
     for sx in (-1, 1):
         for sz in (-1, 1):
-            gbox(m, (sx * 0.18, (s - 0.035) / 2, sz * 0.17), (0.035, s - 0.035, 0.035), A_WOOD, skip=('-y',), seed=sx + 2 * sz)
-    # the back (toward -z in game = +y in Blender, behind the sitter), spindles, a rail
+            gbox(m, (sx * 0.18, (s - 0.02) / 2, sz * 0.17), (0.035, s - 0.02, 0.035), A_WOOD, skip=('-y',), seed=sx + 2 * sz)
+    # the back (toward -z in game = +y in Blender, behind the sitter), spindles, a rail; the
+    # posts stop inside the rail, the rail stands a centimetre proud of them all round
     for sx in (-1, 1):
-        gbox(m, (sx * 0.18, s + 0.24, -0.18), (0.035, 0.48, 0.035), A_WOOD, seed=sx)
-    gbox(m, (0, s + 0.45, -0.18), (0.4, 0.07, 0.03), A_WOOD)
+        gbox(m, (sx * 0.18, s + 0.225, -0.18), (0.035, 0.45, 0.035), A_WOOD, seed=sx)
+    gbox(m, (0, s + 0.45, -0.18), (0.42, 0.07, 0.05), A_WOOD)
     for k in range(3):
         gbox(m, (-0.08 + k * 0.08, s + 0.22, -0.18), (0.018, 0.38, 0.018), A_WOOD, seed=k)
-    gbox(m, (0, s + 0.005, 0.02), (0.36, 0.02, 0.34), A_SOFA)  # a flat cushion
+    gbox(m, (0, s + 0.005, 0.02), (0.36, 0.03, 0.34), A_SOFA)  # a flat cushion (its underside sunk into the seat)
     ob = m.to_object('SM_PH_DiningChair', mat)
     cols = pk.ucx('SM_PH_DiningChair', [gucx((0, s / 2, 0), (0.42, s, 0.4)), gucx((0, s + 0.25, -0.18), (0.42, 0.5, 0.05))])
     return ob, cols
@@ -1987,13 +1990,13 @@ def sofa(mat):
     for k in range(3):  # seat cushions, sagging in the middle one (Peter's seat)
         sag = 0.03 if k == 1 else 0.0
         gbox(m, (-0.58 + k * 0.58, 0.46 - sag, 0.08), (0.56, 0.14, 0.62), A_SOFA, seed=k)
-    gbox(m, (0, 0.62, -0.32), (w, 0.62, 0.22), A_SOFA)                         # back
+    gbox(m, (0, 0.62, -0.32), (w - 0.02, 0.62, 0.22), A_SOFA)                  # back (between the arms)
     for k in range(3):
         gbox(m, (-0.58 + k * 0.58, 0.74, -0.18), (0.54, 0.36, 0.12), A_SOFA, seed=k + 5)
     for sx in (-1, 1):
-        gbox(m, (sx * (w / 2 - 0.1), 0.48, 0.02), (0.2, 0.3, d - 0.04), A_SOFA, seed=sx + 10)  # arms
+        gbox(m, (sx * (w / 2 - 0.095), 0.48, 0.03), (0.21, 0.3, d - 0.02), A_SOFA, seed=sx + 10)  # arms (1 cm proud: no shared faces)
     # a crocheted throw over one arm, a cushion with a dent
-    gbox(m, (-(w / 2 - 0.1), 0.64, 0.0), (0.24, 0.03, 0.6), A_CURTAIN)
+    gbox(m, (-(w / 2 - 0.1), 0.65, 0.0), (0.24, 0.03, 0.6), A_CURTAIN)
     gbox(m, (0.66, 0.62, -0.08), (0.36, 0.3, 0.12), A_CURTAIN, rot_y=-12)
     ob = m.to_object('SM_PH_Sofa', mat)
     cols = pk.ucx('SM_PH_Sofa', [gucx((0, 0.27, 0.02), (w, 0.54, d - 0.04)), gucx((0, 0.62, -0.32), (w, 0.62, 0.22))])
@@ -2004,12 +2007,12 @@ def armchair(mat):
     m = pk.PMesh(density=60)
     w, d = 0.86, 0.84
     gbox(m, (0, 0.24, 0.02), (w, 0.3, d - 0.04), A_SOFA)
-    gbox(m, (0, 0.45, 0.08), (0.5, 0.13, 0.6), A_SOFA)
-    gbox(m, (0, 0.64, -0.31), (w, 0.66, 0.2), A_SOFA)
+    gbox(m, (0, 0.46, 0.08), (0.5, 0.13, 0.6), A_SOFA)
+    gbox(m, (0, 0.64, -0.31), (w - 0.02, 0.66, 0.2), A_SOFA)
     for sx in (-1, 1):
-        gbox(m, (sx * (w / 2 - 0.09), 0.48, 0.02), (0.18, 0.3, d - 0.04), A_SOFA, seed=sx)
+        gbox(m, (sx * (w / 2 - 0.085), 0.48, 0.03), (0.19, 0.3, d - 0.02), A_SOFA, seed=sx)
     # a newspaper folded on the seat
-    gbox(m, (0.05, 0.52, 0.1), (0.3, 0.012, 0.22), A_NET, rot_y=14)
+    gbox(m, (0.05, 0.532, 0.1), (0.3, 0.012, 0.22), A_NET, rot_y=14)
     ob = m.to_object('SM_PH_Armchair', mat)
     cols = pk.ucx('SM_PH_Armchair', [gucx((0, 0.3, 0.0), (w, 0.6, d))])
     return ob, cols
@@ -2040,7 +2043,7 @@ def tv_cabinet(mat, emat, coll):
     e = pk.PMesh(density=200)
     sw, sh = 0.4, 0.31
     cx = -0.07
-    zc = -0.02 + td / 2 + 0.008
+    zc = -0.02 + td / 2 + 0.0125
     e.grid(lambda u, v: TR(cx - sw / 2 + sw * u, ty + 0.07 + sh * v, zc + 0.012 * (1 - (2 * u - 1) ** 2) * (1 - (2 * v - 1) ** 2)), 4, 3, A_TVSCREEN)
     es = e.to_object('emit_screen', emat, coll)
     es.parent = ob
@@ -2057,7 +2060,6 @@ def pendant_shade(mat, emat, coll):
     m.box((0, 0, -0.025 - (drop - 0.08) / 2), (0.007, 0.007, drop - 0.08), A_FLEX, by_size=False)
     m.cyl((0, 0, -drop + 0.06), (0, 0, -drop + 0.02), 0.018, 6, A_DARK)
     lathe(m, [(0.17, -drop + 0.1), (0.2, -drop - 0.12)], 12, A_SHADE)
-    lathe(m, [(0.165, -drop + 0.1), (0.195, -drop - 0.12)], 12, A_SHADE, inside=True)
     ob = m.to_object('SM_PH_PendantShade', mat, coll)
     e = pk.PMesh(density=200)
     c = -drop - 0.02
@@ -2102,7 +2104,7 @@ def window(mat, emat, coll):
     for x in (-w / 2 + t / 2, w / 2 - t / 2):
         m.box((x, yb, h / 2), (t, 0.08, h), A_GLOSS)
     for z in (t / 2, h - t / 2, h / 2):
-        m.box((0, yb, z), (w, 0.08 if z != h / 2 else 0.1, t), A_GLOSS)
+        m.box((0, yb, z), (w - 2 * t, 0.08 if z != h / 2 else 0.1, t), A_GLOSS)
     m.box((0, yb - 0.01, h * 0.75), (0.02, 0.06, h / 2 - t), A_GLOSS)  # the glazing bar
     # the net: a half-height veil over the lower sash, sagging on its wire
     m.grid(lambda u, v: Vector((-w / 2 + t + (w - 2 * t) * u, yb - 0.05, t + (h / 2 - t) * v + 0.01 * math.sin(math.pi * u))), 3, 1, A_NET)
@@ -2178,23 +2180,44 @@ def squash_jug(mat_b):
     return ob, []
 
 
-def star_sticker(mat_b):
-    """June's gold star sticker, 9 cm point to point, a hair proud of what it is stuck on; faces -Y."""
+def star_sticker(mat_b, emat_b, coll):
+    """June's gold star (ART r9 #6): a 7 cm foil star (emit_glint: the scene glints it, slowly) set
+    in a 10 cm paper rosette, the card 8 mm thick so it stands off whatever it is stuck on (a
+    sticker flat on a door z-fights it under the vertex snap). Pivot: the card's foot on the
+    surface; the face toward -Y; the star's centre 5 cm up."""
     m = pk.PMesh(density=300)
-    R0, R1 = 0.045, 0.019
-    c = Vector((0, -0.002, 0.045))
-    pts = []
+    R0, R1, RC, T = 0.035, 0.015, 0.05, 0.008
+    c = Vector((0, -T, RC))
+    star, ring = [], []
     for k in range(10):
         a = math.pi / 2 + k * math.pi / 5
         r = R0 if k % 2 == 0 else R1
-        pts.append(c + Vector((math.cos(a) * r, 0, math.sin(a) * r)))
+        star.append(c + Vector((math.cos(a) * r, 0, math.sin(a) * r)))
+        ring.append(c + Vector((math.cos(a) * RC, 0, math.sin(a) * RC)))
+    pr = B_PAPER
+
+    def uv(p):
+        return (0.5 + (p.x - c.x) / (2 * RC), 0.5 + (p.z - c.z) / (2 * RC))
+    # the card's face: a quad from each star edge out to the rosette's rim (coplanar with the
+    # foil, never under it)
     for k in range(10):
-        a, b = pts[k], pts[(k + 1) % 10]
+        j = (k + 1) % 10
+        m.quad([star[k], ring[k], ring[j], star[j]], pr, [uv(star[k]), uv(ring[k]), uv(ring[j]), uv(star[j])])
+    # its edge back to the surface
+    for k in range(10):
+        j = (k + 1) % 10
+        a, b = ring[k], ring[j]
+        m.quad([a, a + Vector((0, T, 0)), b + Vector((0, T, 0)), b], pr, [(0, 0), (0, 0.15), (1, 0.15), (1, 0)])
+    ob = m.to_object('SM_PH_StarSticker', mat_b, coll)
+    e = pk.PMesh(density=300)
+    for k in range(10):
+        a, b = star[k], star[(k + 1) % 10]
         ua = (0.5 + (a.x - c.x) / (2 * R0), 0.5 + (a.z - c.z) / (2 * R0))
         ub = (0.5 + (b.x - c.x) / (2 * R0), 0.5 + (b.z - c.z) / (2 * R0))
-        m.quad([c, b, a], B_STAR, [(0.5, 0.5), ub, ua])
-    ob = m.to_object('SM_PH_StarSticker', mat_b)
-    return ob, []
+        e.quad([c, a, b], B_STAR, [(0.5, 0.5), ua, ub])
+    eg = e.to_object('emit_glint', emat_b, coll)
+    eg.parent = ob
+    return ob, [eg], []
 
 
 # ---------------------------------------------------------------------------
@@ -2237,12 +2260,19 @@ def main():
     emat.node_tree.links.new(tex.outputs['Color'], bsdf.inputs['Emission Color'])
     bsdf.inputs['Emission Strength'].default_value = 1.0
     coll = bpy.context.scene.collection
+    # an emissive twin of the props atlas (June's star foil: emit_glint)
+    emat_b = pk.make_material('M_PeterHomeProps_Emit', img_b)
+    bsdf_b = emat_b.node_tree.nodes.get('Principled BSDF')
+    tex_b = [n for n in emat_b.node_tree.nodes if n.type == 'TEX_IMAGE'][0]
+    emat_b.node_tree.links.new(tex_b.outputs['Color'], bsdf_b.inputs['Emission Color'])
+    bsdf_b.inputs['Emission Strength'].default_value = 1.0
 
     level = [shell(mat_a, mat_b, mat_h, mat_g), lino(mat_a), kitchen(mat_a), yard(mat_a), city(mat_a), kids_corner(mat_b)]
     props2 = [rug(mat_a), fridge(mat_a, mat_b), badge(mat_b), dining_table(mat_a, mat_b), dining_chair(mat_a), sofa(mat_a), armchair(mat_a),
-              plate_stack(mat_b), plate(mat_b), squash_jug(mat_b), star_sticker(mat_b)]
+              plate_stack(mat_b), plate(mat_b), squash_jug(mat_b)]
     props3 = [tv_cabinet(mat_a, emat, coll), pendant_shade(mat_a, emat, coll), floor_lamp(mat_a, emat, coll), window(mat_a, emat, coll),
-              door(mat_a, emat, coll, 'SM_PH_DoorFront'), door(mat_a, emat, coll, 'SM_PH_DoorBack', glazed=True), door(mat_a, emat, coll, 'SM_PH_DoorInner')]
+              door(mat_a, emat, coll, 'SM_PH_DoorFront'), door(mat_a, emat, coll, 'SM_PH_DoorBack', glazed=True), door(mat_a, emat, coll, 'SM_PH_DoorInner'),
+              star_sticker(mat_b, emat_b, coll)]
     built = [(ob, [], cols) for ob, cols in level + props2] + props3
 
     level_names = {'SM_PH_Shell', 'SM_PH_Lino', 'SM_PH_Kitchen', 'SM_PH_Yard', 'SM_PH_City', 'SM_PH_KidsCorner'}

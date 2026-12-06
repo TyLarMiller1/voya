@@ -179,6 +179,7 @@
         {"t": 10.0, "do": "camera", "mode": "third", "from": {"pos": [1.5, 1.02, -4.6], "lookAt": [0.02, 0.86, -3.55], "fov": 30}, "to": {"pos": [1.44, 1.01, -4.52], "fov": 28}, "duration": 4.5, "ease": "linear", "name": "leah_ots"},
         {"t": 10.1, "do": "line", "id": "1_4_080_leah"},
         {"t": 14.5, "do": "camera", "mode": "third", "from": {"pos": [-0.47, 0.98, -4.35], "lookAt": [0.68, 0.9, -3.55], "fov": 30}, "to": {"pos": [-0.4, 0.97, -4.28], "fov": 26}, "duration": 11.1, "ease": "inOut", "name": "peter_single"},
+        {"t": 14.5, "do": "emit", "event": "1_4.key", "payload": {"light": "step_peter_key"}, "name": "peter_key"},
         {"t": 14.6, "do": "line", "id": "1_4_090_peter"},
         {"t": 18.7, "do": "line", "id": "1_4_100_peter"},
         {"t": 25.6, "do": "camera", "mode": "third", "from": {"pos": [0.4, 0.83, -4.18], "lookAt": [0.045, 0.746, -3.577], "fov": 30}, "to": {"pos": [0.385, 0.83, -4.14], "lookAt": [0.037, 0.756, -3.58], "fov": 27}, "duration": 3.1, "ease": "linear", "name": "leah_close"},

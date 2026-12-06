@@ -1578,6 +1578,7 @@
           "note": "the back step: the standard lamp as the faces' fill, riding with the cutscene camera (offset: camera right, up, forward); off outside its shots"
         },
         {"id": "step_leah_key", "type": "point", "color": "#ffb878", "intensity": 2.8, "pos": [0.42, 1.16, -3.5], "range": 1.35, "variant": "step", "note": "the back step: Leah's close-up key (ART r6 #1): the standard lamp stops riding the camera and stands at her right, up, in line with the doorway behind her: the doorway's warm spill at three-quarters, the yard's cool fill on the far cheek (cutscene event 1_4.key)"},
+        {"id": "step_peter_key", "type": "point", "color": "#ffb47a", "intensity": 2.4, "pos": [0.49, 1.15, -4.23], "range": 1.4, "variant": "step", "note": "the back step: Peter's single (CHAR r8: his shadow-side cheek and jaw went dark): the standard lamp stops riding the camera and stands between the lens and his yard-side cheek, a little above: a warm face fill (the doorway's spill bounced off the open leaf), so the far side of his face models instead of falling to black (cutscene event 1_4.key)"},
         {"id": "badge_key", "type": "point", "color": "#ffb46e", "intensity": 3.2, "pos": [2.62, 1.52, -1.02], "range": 1.5, "variant": "insert", "note": "the badge insert (ART r7 #3): the standard lamp stands in for the kitchen shade's warm spill over Leah's shoulder onto the fridge door, raking from above left so the laminate and the magnets model (cutscene event 1_4.insert_key)"}
       ],
       "environment": {
@@ -1782,11 +1783,8 @@
         },
         {
           "id": "1_4_star_a",
-          "pos": [
-            -2.62,
-            0.33,
-            -2.53
-          ],
+          "at": "star_1",
+          "offset": [0.012, 0.05, 0],
           "radius": 0.12,
           "prompt": "Found it",
           "if": {
@@ -1802,11 +1800,8 @@
         },
         {
           "id": "1_4_star_b",
-          "pos": [
-            3.75,
-            0.62,
-            1.7
-          ],
+          "at": "star_2",
+          "offset": [-0.012, 0.05, 0],
           "radius": 0.12,
           "prompt": "Found it",
           "if": {
@@ -2162,18 +2157,18 @@
         },
         "star_1": {
           "pos": [
-            -2.62,
-            0.285,
-            -2.535
+            -2.09,
+            0.75,
+            -2.7
           ],
-          "yaw": 0,
+          "yaw": 90,
           "model": "model.peterhome.star"
         },
         "star_2": {
           "pos": [
-            3.76,
-            0.575,
-            1.7
+            3.8375,
+            0.9,
+            1.2
           ],
           "yaw": -90,
           "model": "model.peterhome.star"
@@ -2296,6 +2291,9 @@
         "seekRadius": {"value": 5.5, "unit": "m", "note": "June's screens and hiss rise inside this distance from the star"},
         "lookPullFor": {"value": 1.1, "unit": "s", "note": "the reveal: how long the view is drawn to June at the window once she is in the cone"},
         "lookPullRate": {"value": 2.2, "unit": "ratio", "note": "the reveal: share of the framing error eased per second (an attention pull, never a lock)"},
+        "countHintAgain": {"value": 8, "unit": "s", "note": "a count round stuck this long (Leah not turned away from June) brings the count hint back (then after twice as long, ...)"},
+        "seekHintAgain": {"value": 22, "unit": "s", "note": "seeking this long without getting warm brings the seek hint back"},
+        "countVoice": {"value": 0.7, "unit": "ratio", "note": "Leah counting under her breath: the murmur's level per counted number (the dialogue murmur is 2.8)"},
         "engageJune": {"value": 2.5, "unit": "m", "note": "June turns to Leah within this of her eyes"},
         "engageMilo": {"value": 2.4, "unit": "m", "note": "Milo turns to Leah within this"},
         "engageDana": {"value": 2.6, "unit": "m", "note": "Dana turns (a third of the way, the pan needs her) within this"},
