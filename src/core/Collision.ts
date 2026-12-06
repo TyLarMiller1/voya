@@ -36,7 +36,6 @@ const _local = new THREE.Vector3();
 const _ray = new THREE.Ray();
 const _box = new THREE.Box3();
 const _hit = new THREE.Vector3();
-const _wd = { x: 0, z: 0 };
 /** Below this many boxes every query scans them all (the grid would not pay for itself). */
 export const GRID_MIN = 48;
 /** Grid cell size (m). */
@@ -47,6 +46,8 @@ const GRID_BIG_CELLS = 64;
 const GRID_RAY_CELLS = 256;
 /** Floats per box in the snapshot: min xyz, max xyz, rotY. */
 const SNAP = 7;
+/** resolveCircle's push axis inside a box (kept as doubles: see there). */
+const _axis = new Float64Array(2);
 /** A soft box blocks anything whose feet are less than this (m) above its top. */
 const SOFT_CLEAR = 0.02;
 
@@ -105,13 +106,17 @@ export class CollisionWorld {
   private cand = new Int32Array(0);
   private candLen = 0;
 
-  /** Cell range of an XZ rectangle, clamped to the grid (into _cr). */
-  private cellRange(x0: number, z0: number, x1: number, z1: number): boolean {
+  /**
+   * Cell range of the XZ rectangle in _bb, clamped to the grid (into _cr). The rectangle goes
+   * through a module scratch object, not arguments: doubles passed to a call that is not inlined
+   * are boxed (a heap number each), and the queries run every substep.
+   */
+  private cellRange(): boolean {
     const inv = 1 / GRID_CELL;
-    let i0 = Math.floor((x0 - this.gx0) * inv);
-    let i1 = Math.floor((x1 - this.gx0) * inv);
-    let k0 = Math.floor((z0 - this.gz0) * inv);
-    let k1 = Math.floor((z1 - this.gz0) * inv);
+    let i0 = Math.floor((_bb.x0 - this.gx0) * inv);
+    let i1 = Math.floor((_bb.x1 - this.gx0) * inv);
+    let k0 = Math.floor((_bb.z0 - this.gz0) * inv);
+    let k1 = Math.floor((_bb.z1 - this.gz0) * inv);
     if (i1 < 0 || k1 < 0 || i0 >= this.gnx || k0 >= this.gnz) {
       _cr.i0 = 0;
       _cr.i1 = -1;
@@ -193,7 +198,7 @@ export class CollisionWorld {
       const b = boxes[i];
       this.snapshot(i, b);
       CollisionWorld.worldBounds(b);
-      this.cellRange(_bb.x0, _bb.z0, _bb.x1, _bb.z1);
+      this.cellRange();
       if ((_cr.i1 - _cr.i0 + 1) * (_cr.k1 - _cr.k0 + 1) > GRID_BIG_CELLS) {
         big[i] = 1;
         this.always[this.alwaysLen++] = i;
@@ -207,7 +212,7 @@ export class CollisionWorld {
     for (let i = 0; i < n; i++) {
       if (big[i]) continue;
       CollisionWorld.worldBounds(boxes[i]);
-      this.cellRange(_bb.x0, _bb.z0, _bb.x1, _bb.z1);
+      this.cellRange();
       for (let k = _cr.k0; k <= _cr.k1; k++) for (let j = _cr.i0; j <= _cr.i1; j++) items[fill[k * this.gnx + j]++] = i;
     }
     this.cellStart = start;
@@ -253,8 +258,8 @@ export class CollisionWorld {
     if (added) sortInts(this.always, this.alwaysLen);
   }
 
-  /** Candidate boxes (ascending index) whose cells meet the XZ rectangle, into cand / candLen. */
-  private gather(x0: number, z0: number, x1: number, z1: number): void {
+  /** Candidate boxes (ascending index) whose cells meet the XZ rectangle in _bb, into cand / candLen. */
+  private gather(): void {
     const st = ++this.stamp;
     if (st === 0xffffffff) {
       this.mark.fill(0);
@@ -270,7 +275,7 @@ export class CollisionWorld {
         cand[n++] = i;
       }
     }
-    if (this.cellRange(x0, z0, x1, z1)) {
+    if (this.cellRange()) {
       const start = this.cellStart;
       const items = this.cellItems;
       for (let k = _cr.k0; k <= _cr.k1; k++)
@@ -305,20 +310,6 @@ export class CollisionWorld {
     return out.set(cx + dx * c - dz * s, 0, cz + dx * s + dz * c);
   }
 
-  /** Rotate a local-frame XZ direction back into world space (into _wd). */
-  private toWorldDelta(b: BoxCollider, dx: number, dz: number): { x: number; z: number } {
-    if (!b.rotY) {
-      _wd.x = dx;
-      _wd.z = dz;
-      return _wd;
-    }
-    const s = Math.sin(b.rotY);
-    const c = Math.cos(b.rotY);
-    _wd.x = dx * c + dz * s;
-    _wd.z = -dx * s + dz * c;
-    return _wd;
-  }
-
   /**
    * Push a vertical cylinder (pos = feet) out of every box that overlaps its
    * Y span [feetY + stepHeight, headY]. Boxes below the step height are walked onto,
@@ -344,42 +335,66 @@ export class CollisionWorld {
       // the pass's boxes: those near the circle (a push moves it at most ~radius per box; the
       // margin keeps every box the brute-force pass could reach after earlier pushes)
       const reach = radius * 3 + 0.25;
-      if (grid) this.gather(pos.x - reach, pos.z - reach, pos.x + reach, pos.z + reach);
+      if (grid) {
+        setRect(pos.x - reach, pos.z - reach, pos.x + reach, pos.z + reach);
+        this.gather();
+      }
       const count = grid ? this.candLen : this.boxes.length;
       for (let ci = 0; ci < count; ci++) {
         const b = this.boxes[grid ? this.cand[ci] : ci];
         if (b.max.y <= feetY + (b.soft ? SOFT_CLEAR : stepHeight) || b.min.y >= headY) continue;
-        const p = this.toLocal(b, pos.x, pos.z, _local);
-        const qx = Math.max(b.min.x, Math.min(p.x, b.max.x));
-        const qz = Math.max(b.min.z, Math.min(p.z, b.max.z));
-        let dx = p.x - qx;
-        let dz = p.z - qz;
+        // the circle's centre in the box's local frame (toLocal, written out: this loop runs for
+        // every candidate box, and doubles passed to a call that is not inlined are boxed)
+        const rot = b.rotY ?? 0;
+        let px = pos.x;
+        let pz = pos.z;
+        let sn = 0.0;
+        let cs = 1.0;
+        if (rot !== 0) {
+          const cx = (b.min.x + b.max.x) * 0.5;
+          const cz = (b.min.z + b.max.z) * 0.5;
+          sn = Math.sin(rot);
+          cs = Math.cos(rot);
+          const ox = px - cx;
+          const oz = pz - cz;
+          px = cx + ox * cs - oz * sn;
+          pz = cz + ox * sn + oz * cs;
+        }
+        const qx = Math.max(b.min.x, Math.min(px, b.max.x));
+        const qz = Math.max(b.min.z, Math.min(pz, b.max.z));
+        let dx = px - qx;
+        let dz = pz - qz;
         const d2 = dx * dx + dz * dz;
         if (d2 >= radius * radius) continue;
-        let push: number;
+        let push = 0.0;
         if (d2 > 1e-8) {
           const d = Math.sqrt(d2);
           push = radius - d;
           dx /= d;
           dz /= d;
         } else {
-          // Centre is inside the box: push out along the shortest axis.
-          const left = p.x - b.min.x;
-          const right = b.max.x - p.x;
-          const back = p.z - b.min.z;
-          const front = b.max.z - p.z;
+          // Centre is inside the box: push out along the shortest axis. The axis goes through a
+          // Float64Array so dx / dz stay doubles (a phi of small-integer constants and doubles boxes).
+          const left = px - b.min.x;
+          const right = b.max.x - px;
+          const back = pz - b.min.z;
+          const front = b.max.z - pz;
           const m = Math.min(left, right, back, front);
-          dx = m === left ? -1 : m === right ? 1 : 0;
-          dz = m === back ? -1 : m === front ? 1 : 0;
-          if (dx && dz) dz = 0;
+          _axis[0] = m === left ? -1 : m === right ? 1 : 0;
+          _axis[1] = m === back ? -1 : m === front ? 1 : 0;
+          if (_axis[0] !== 0 && _axis[1] !== 0) _axis[1] = 0;
+          dx = _axis[0];
+          dz = _axis[1];
           push = m + radius;
         }
-        const w = this.toWorldDelta(b, dx, dz);
-        pos.x += w.x * push;
-        pos.z += w.z * push;
+        // back to world axes
+        const wx = dx * cs + dz * sn;
+        const wz = -dx * sn + dz * cs;
+        pos.x += wx * push;
+        pos.z += wz * push;
         if (normal) {
-          normal.x += w.x;
-          normal.z += w.z;
+          normal.x += wx;
+          normal.z += wz;
         }
         moved = true;
         any = true;
@@ -408,7 +423,10 @@ export class CollisionWorld {
     const r = radius * 0.5;
     this.ensureGrid();
     const grid = this.gridOn;
-    if (grid) this.gather(x - r, z - r, x + r, z + r);
+    if (grid) {
+      setRect(x - r, z - r, x + r, z + r);
+      this.gather();
+    }
     const count = grid ? this.candLen : this.boxes.length;
     for (let ci = 0; ci < count; ci++) {
       const b = this.boxes[grid ? this.cand[ci] : ci];
@@ -432,7 +450,10 @@ export class CollisionWorld {
     let best = Infinity;
     this.ensureGrid();
     const grid = this.gridOn;
-    if (grid) this.gather(x - radius, z - radius, x + radius, z + radius);
+    if (grid) {
+      setRect(x - radius, z - radius, x + radius, z + radius);
+      this.gather();
+    }
     const count = grid ? this.candLen : this.boxes.length;
     for (let ci = 0; ci < count; ci++) {
       const b = this.boxes[grid ? this.cand[ci] : ci];
@@ -463,7 +484,10 @@ export class CollisionWorld {
       const z1 = Math.max(origin.z, ez);
       const span = (Math.floor(x1 / GRID_CELL) - Math.floor(x0 / GRID_CELL) + 1) * (Math.floor(z1 / GRID_CELL) - Math.floor(z0 / GRID_CELL) + 1);
       if (span > GRID_RAY_CELLS) grid = false;
-      else this.gather(x0, z0, x1, z1);
+      else {
+        setRect(x0, z0, x1, z1);
+        this.gather();
+      }
     }
     const count = grid ? this.candLen : this.boxes.length;
     for (let ci = 0; ci < count; ci++) {
@@ -497,8 +521,16 @@ export class CollisionWorld {
 
 /** Cell range scratch (CollisionWorld.cellRange). */
 const _cr = { i0: 0, i1: -1, k0: 0, k1: -1 };
-/** World XZ bounds scratch (CollisionWorld.worldBounds). */
-const _bb = { x0: 0, x1: 0, z0: 0, z1: 0 };
+/** The XZ rectangle of a grid lookup (CollisionWorld.worldBounds, setRect; read by cellRange). */
+const _bb = { x0: 0.5, x1: 0.5, z0: 0.5, z1: 0.5 };
+
+/** Put a query rectangle in _bb (small enough to inline: its doubles never cross a real call). */
+function setRect(x0: number, z0: number, x1: number, z1: number): void {
+  _bb.x0 = x0;
+  _bb.z0 = z0;
+  _bb.x1 = x1;
+  _bb.z1 = z1;
+}
 
 /** Insertion sort of a[0..n) ascending (candidate lists are short and mostly sorted already). */
 function sortInts(a: Int32Array, n: number): void {

@@ -359,7 +359,17 @@ export class ViewArms {
       if (this.shown) return this.model;
       this.load(rig);
     }
-    return this.model && this.model.visible ? this.model : null;
+    const model = this.model && this.model.visible ? this.model : null;
+    // every skinned part has a skeleton of its own (the arms, the phone, its screen): each one's
+    // bone texture made and uploaded now, whether or not a warm-up pass ever draws that part
+    const gl = this.renderer()?.webgl;
+    model?.traverse((o) => {
+      const sk = (o as THREE.SkinnedMesh).skeleton;
+      if (!(o as THREE.SkinnedMesh).isSkinnedMesh || !sk) return;
+      if (!sk.boneTexture) sk.computeBoneTexture();
+      if (gl && sk.boneTexture) gl.initTexture(sk.boneTexture);
+    });
+    return model;
   }
 
   hide(): void {

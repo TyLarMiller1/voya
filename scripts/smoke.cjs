@@ -5281,7 +5281,8 @@ async function browserBasics(browser) {
 /**
  * The no-per-frame-allocation rule, measured (ENG r5 #8): V8's sampling heap profiler (CDP
  * HeapProfiler.startSampling, garbage included) over 180 frames of steady play (W held, the
- * debug overlay toggled off) in three scenes. Every sampled byte is bucketed by the script frame
+ * debug overlay toggled off, any opening cutscene skipped and the next-scene prefetch finished) in
+ * five scenes (test_room, 1_2, 1_1b, 1_4, p1). Every sampled byte is bucketed by the script frame
  * that allocated it: `game` (the game's chunks), `three` (the three chunk: uniform uploads) and
  * `engine` (no script frame). Budgets per frame, generous: ALLOC_TOTAL_KB everything,
  * ALLOC_GAME_KB the game's own code. The profiler cannot tell an object from a boxed double
@@ -5303,11 +5304,21 @@ const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 16;
 const ALLOC_FRAMES = 180;
 async function allocationRate(browser) {
   const rows = [];
-  for (const scene of ['test_room', '1_2', '1_1b']) {
+  for (const scene of ['test_room', '1_2', '1_1b', '1_4', 'p1']) {
     const page = await newPage(browser, `alloc-${scene}`);
     await page.setViewportSize({ width: 640, height: 480 });
     await page.goto(`${BASE}?debug=1&autostart=1&scene=${scene}`);
+    // in play, not in an opening cutscene (1.4 opens on one): skipped, then the measure is of play
+    await until(page, (id) => { const g = window.__game; return g?.scenes.current?.id === id && !g.scenes.isLoading; }, scene);
+    await page.evaluate(() => { const g = window.__game; if (g.cutscenes.playing) g.cutscenes.skip({ fade: false }); });
     const ok = await inPlay(page);
+    // the next-scene prefetch (one-off work, SceneManager.idle) done first: the steady state is measured
+    await until(page, () => {
+      const s = window.__game.scenes;
+      const next = s.current && s.nextInOrder(s.current.id);
+      const p = s.prefetchState;
+      return !next || (!!p && p.scene === next && p.idle);
+    }, null, WAIT);
     // the overlay rebuilds its text every frame: off (Backquote), so only the game is measured
     await page.keyboard.press('Backquote');
     await frames(page, 30);
