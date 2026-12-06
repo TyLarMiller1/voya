@@ -12,6 +12,7 @@ import { HoldToSkip } from './flat/holdSkip';
 import { hasSeen, markSeen } from './flat/seen';
 import type { BeatDef } from '../data/schema';
 import type { Action } from '../core/Input';
+import type { BoxCollider } from '../core/Collision';
 
 /**
  * P.1 "The TV Night" (script.md P.1): young Leah, nine, in the family flat eighteen
@@ -20,23 +21,35 @@ import type { Action } from '../core/Input';
  *
  * Beats (game time; the numbers are the scene's own pacing, the words are dialogue.json):
  *  1. Opening, out of black (fadeIn 0: the scene fades itself in over FADE_IN s). Leah stands
- *     by the hall arch, the move locked (owner `p1:opening`), the look free. The father hunches
- *     over the barricade against the front door with an old set belted to his chest, the
- *     mother holds the small portable TV. p1_opening plays; on "Leah, baby..." the mother
- *     steps in and kneels to her daughter's eye line (A_Mother_KneelOffer, the set held out
- *     in both hands); at the line's end she puts it in Leah's arms (it slides into the
- *     first-person hold) and rises (A_Mother_Idle), then steps back and aside (this.motherAside)
- *     so the father strapping his set over the barricade candle (A_Father_Strap, mark father)
- *     holds the frame.
+ *     by the hall arch. The father hunches over the barricade against the front door with an
+ *     old set belted to his chest, the mother holds the small portable TV. As the picture comes
+ *     up the move is hers, on a soft leash (FEEL r5 #3): she can shuffle about the middle of the
+ *     living room at a frightened child's pace (OPENING_PACE), never past LEASH_R from mark
+ *     `opening_leash` (updateLeash: a spring back, a rustle when she leans on it; the room's
+ *     own walls, furniture and her mother's body, a soft collider, do the rest). p1_opening
+ *     plays wherever she stands; on "Leah, baby..." the move is held (owner `p1:opening`, a
+ *     push is answered with a weight shift, updateNudge) and the mother comes to her and
+ *     kneels to her eye line, the authored gap away (A_Mother_KneelOffer, the set held out in
+ *     both hands); at the line's end she puts it in Leah's arms (it slides into the
+ *     first-person hold), the leash comes back, and she rises (A_Mother_Idle), then steps back
+ *     and aside (this.motherAside) so the father strapping his set over the barricade candle
+ *     (A_Father_Strap, mark father) holds the frame.
  *  2. "A long silence outside": the rain and the far siren drop out, the room tone with them;
  *     then the wet steps on the stairwell behind the front door (occluded), every TV in the
  *     flat flickers at once, the father turns: "Closet. Now." Objective p1_closet, flag
  *     p1_closet_now, a checkpoint save (spawn closet_now). The move is free.
  *  3. The walk: hall, Leah's room, the closet. The TV battery (scenes.json tvBattery, see
  *     flat/tvBattery.ts) drains while she moves, never while she stands still; low, the
- *     static falters (screen, its light, the hiss, the battery lamp). If it dies: the static
- *     cuts, the stairwell again, a fade, and a gentle restart at the checkpoint with a fresh
- *     battery (save.restore; the opening is not replayed: flag p1_closet_now).
+ *     static falters (screen, its light, the hiss, the battery lamp). Tuned (FEEL r5 #1) so a
+ *     careful walk on the shortest route (~7.2 s) ends at ~0.67, far above `low` 0.4, with
+ *     ~6 s of looking round before the falter; a straight run (runFactor 5.5) arrives
+ *     faltering at ~0.25 and a run with a detour kills it: a real, fair risk (the move hint
+ *     teaches MOVE and LOOK only). If it dies: the static cuts, the stairwell again, a fade,
+ *     and a gentle restart at the checkpoint with a fresh battery (save.restore; the opening
+ *     is not replayed: flag p1_closet_now). Reaching the closet forgives: within
+ *     CLOSET_FORGIVE of the p1_closet box the set cannot die (TvBattery floor), and a set
+ *     already dead cannot start the cutscene (flag p1_tv_dead guards the trigger; fail()
+ *     stands down if the phase moved on).
  *  4. The trigger p1_closet plays cutscene p1_closet, three shots from inside the closet: Leah's
  *     point of view (her body hidden, the set placed where she holds it) up at her mother
  *     kneeling in the doorway, framed by the door leaves; a single on her face for "I love you";
@@ -55,8 +68,8 @@ import type { Action } from '../core/Input';
  *     The mother screams "Leah!" once, off screen. Then nothing: only Leah's TV hisses in her
  *     arms. The view holds on the crack, a hard cut to black, and the hiss goes on over the
  *     black into P.2 (played with `persist` and handed over: flat/bridge.ts).
- *     Mix: the scream is the loudest thing in the scene, about level with the dialogue, peaks
- *     under -5 dBFS (through the wall: occluded, scenes.json p1 sounds.scream).
+ *     Mix: the scream is the loudest thing in the scene, a few dB over the dialogue, never a
+ *     sting (through the wall: occluded, scenes.json p1 sounds.scream; the measured mix at SCREAM_OCCLUSION).
  * The battery lamp: a small strip on the set's front panel under the dials, with a soft halo
  * so it reads at 320x240 (TV_LED_*): green; amber, blinking at 1.2 Hz, once the battery is
  * low; red, blinking faster, near empty. REDUCE FLASHING: it pulses smoothly instead.
@@ -125,6 +138,21 @@ const GUARD_RANGE = 3.0;
 const NUDGE = 0.022;
 const NUDGE_GAP = 1.1;
 /**
+ * The opening's soft leash (FEEL r5 #3): free to move, she stays by her mother. Radius (m)
+ * round mark `opening_leash` (the middle of the living room floor: the arch, the barricade
+ * candle and her father lie outside it), the spring back past it (1/s: she settles ~0.1 m
+ * past the edge at a walk), and her pace (Input.moveScale: a frightened nine-year-old's
+ * shuffle). Unreal: a radial clamp on the pawn's movement in the opening's level sequence.
+ */
+const LEASH_R = 0.8;
+const LEASH_PULL = 10;
+const OPENING_PACE = 0.7;
+/** Her mother's body as a soft collider while she is in the living room (half extents, m). */
+const MOTHER_BODY: [number, number, number] = [0.2, 1.62, 0.2];
+/** Within this many metres of the p1_closet box the set cannot die (TvBattery floor CLOSET_FLOOR). */
+const CLOSET_FORGIVE = 1.0;
+const CLOSET_FLOOR = 0.04;
+/**
  * The movement keys as Input tracks them (forward, back, left, right): Input.isDown reads its
  * held-key set, which holds the movement keys too (its Action type names only the buttons).
  */
@@ -185,13 +213,22 @@ const SILENCE_AIR = 0.06;
 /** Her set's hiss, handed over to P.2 (flat/bridge.ts). */
 const HISS_BRIDGE = 'flat.hiss';
 /**
- * The mother's scream (from the living room through the hall and Leah's door, voice bus): the
- * loudest thing in P.1 now the sting is gone, about level with the dialogue. Measured at the
- * output (BS.1770): M -13.7 LUFS, peak -6.3 dBFS (at 2.6 a run had peaked at -3.5; keep it
- * under -5). The flicker before it: M -17.9, peak -5.5.
+ * P.1's mix (FEEL r5 #5), BS.1770 at AudioSystem.outputNode, default volumes (headless run, 100 ms
+ * blocks; L = the mean K-weighted level over the window): the opening's lines sit at L -16.5..-18.4,
+ * M -12.7..-14.5. The dread cues stand clear of the room: the stairwell (scenes.json p1
+ * sounds.stairwell 2.2, stairwell_near 2.6; +6 dB) L -30.7 / M -26.9 over a silence bed of
+ * L -34.3 / M -34.1; the father's screen bend (WARP_VOL, WARP_PEAK; the warp +11 dB, it sat ~10 dB
+ * under the hold's hiss bed) lifts the hold from L -34.4 to about -31.4; the flicker M -17.8.
+ * The mother's scream (from the living room through the hall and Leah's door, voice bus) is the
+ * loudest thing in P.1, never a sting: sounds.scream 3.9 (was 2.3), occluded SCREAM_OCCLUSION,
+ * M -8.6 LUFS and L(3 s) -13.6, ~4 LU over the dialogue, peak -2.2 dBFS (under the output
+ * ceiling, -1; the jump-scare sting stays ~3 LU over it at M -5.6).
  */
-// (its level 2.3 and reach 6 m: scenes.json p1 sounds.scream)
+// (its level and reach: scenes.json p1 sounds.scream)
 const SCREAM_OCCLUSION = 0.45;
+/** The father's screen bend (sfx.p1.warp at his chest): its level when it has bent in, and at the flicker. */
+const WARP_VOL = 0.25;
+const WARP_PEAK = 0.42;
 /** The battery lamp: a strip on the front panel (SM_PortableTV frame: +z front, +y up, m). */
 const TV_LED_AT: [number, number, number] = [0.066, 0.056, 0.0772];
 const TV_LED_SIZE: [number, number] = [0.034, 0.011];
@@ -312,10 +349,19 @@ export default class P1Scene extends FlatScene {
   private nudge = new THREE.Vector3();
   private nudgeBase = new THREE.Vector3();
   private nudgeGap = NUDGE_GAP;
+  /** Where the mother kneels to her (kneelToHer: relative to where Leah stands). */
+  private kneelAt = new THREE.Vector3();
   /** The crouch hint waits until the move hint has gone (she is in her room by then). */
   private crouchTaught = false;
   /** The hold's backlight is on (the 'table' light at mark hold_backlight), until the silence. */
   private backlit = false;
+  /** The opening's move is free on the soft leash (updateLeash); false while held or once the walk starts. */
+  private leashed = false;
+  private readonly leashAt = this.markV('opening_leash');
+  /** Her mother's soft collider (follows her while she is visible in the living room). */
+  private motherBody: BoxCollider | null = null;
+  /** The p1_closet trigger's box on the floor plan (min x, min z, max x, max z), for CLOSET_FORGIVE. */
+  private closetBox: [number, number, number, number] | null = null;
 
   constructor(ctx: GameContext) {
     super('p1', ctx, 'night');
@@ -353,6 +399,9 @@ export default class P1Scene extends FlatScene {
     const ctx = this.ctx;
     this.father = this.addCast('model.father', this.fatherMark.pos, this.fatherMark.yaw, this.hasTake('model.father', 'A_Father_Strap') ? 'A_Father_Strap' : 'A_Father_Brace', 'father', 1);
     this.mother = this.addCast('model.mother', this.motherMark.pos, this.motherMark.yaw, 'A_Mother_HoldTV', 'mother', 2);
+    // her body blocks Leah in the opening (soft: a brush is cloth, never a step), placed each frame
+    this.motherBody = this.collision.addBox({ min: new THREE.Vector3(), max: new THREE.Vector3(), soft: true, name: 'mother' });
+    this.placeMotherBody();
     // the father's chest set: its own static (so it can bend and die here), its halo/glint switchable
     const fs = findMesh(this.father.obj, 'screen_front');
     this.fatherScreenMesh = fs;
@@ -419,6 +468,20 @@ export default class P1Scene extends FlatScene {
     this.mother.obj.updateMatrixWorld(true);
     this.placeInHands();
     this.lightOnSet();
+  }
+
+  /** Her soft collider round her feet while she is seen in the living room; out of the way otherwise. */
+  private placeMotherBody(): void {
+    const b = this.motherBody;
+    if (!b) return;
+    const m = this.mother.obj;
+    if (m.visible && m.position.z > -1) {
+      b.min.set(m.position.x - MOTHER_BODY[0], m.position.y, m.position.z - MOTHER_BODY[2]);
+      b.max.set(m.position.x + MOTHER_BODY[0], m.position.y + MOTHER_BODY[1], m.position.z + MOTHER_BODY[2]);
+    } else {
+      b.min.set(0, -10, 0);
+      b.max.set(0, -10, 0);
+    }
   }
 
   /** Between the mother's hands (no allocation): the base a little under the grip. */
@@ -489,7 +552,7 @@ export default class P1Scene extends FlatScene {
       hr.getWorldPosition(_hr);
       hl.getWorldPosition(_hl);
       this.tv.position.set((_hr.x + _hl.x) * 0.5, (_hr.y + _hl.y) * 0.5 - 0.07, (_hr.z + _hl.z) * 0.5 + 0.02);
-    } else this.tv.position.set(0, 0.35, -7.82);
+    } else this.tv.position.set(...this.mark('tv_rest').pos);
     this.tv.rotation.set(-0.25, b.rotation.y, 0);
     // the key: just off the glass, up toward the doorway, where the mother kneels
     this.scene.add(this.tvLight);
@@ -524,6 +587,10 @@ export default class P1Scene extends FlatScene {
     this.on('dialogue:lineEnd', (e) => {
       if (e.id === 'p1_040_mother') this.startHandover();
     });
+    // a set that died on an earlier visit is a fresh one now (the flag guards the closet trigger)
+    ctx.flags.set('p1_tv_dead', false);
+    const ct = this.def.triggers?.find((tr) => tr.id === 'p1_closet');
+    if (ct && ct.shape === 'box') this.closetBox = [ct.pos[0] - ct.size[0] / 2, ct.pos[2] - ct.size[2] / 2, ct.pos[0] + ct.size[0] / 2, ct.pos[2] + ct.size[2] / 2];
     const resumed = ctx.flags.get('p1_closet_now') === true;
     if (resumed) void this.resume();
     else void this.opening();
@@ -549,49 +616,72 @@ export default class P1Scene extends FlatScene {
     // each step stands down once the scene has gone or the opening was skipped
     const live = (ok: boolean): boolean => ok && this.alive && gen === this.openingGen;
     this.tvToMother();
-    ctx.input.lock('p1:opening', { move: true, look: false });
-    this.nudgeBase.copy(ctx.player.position);
+    // held while the picture comes up out of black; then the move is hers on the leash
+    this.holdHer(true);
     ctx.fade.cut(1);
     void ctx.fade.to(0, FADE_IN);
     // a replay may skip the opening (seen once in this browser: flat/seen.ts)
     if (hasSeen('p1.opening')) this.skipper.start();
     if (!live(await this.wait(FADE_IN - 0.6))) return;
-    // the look is hers from the first frame: say so (the move comes with "Closet. Now.")
-    ctx.hud.hint('look');
+    // the move and the look are hers (the leash keeps her by her mother): say so. The hint
+    // teaches MOVE and LOOK only: running costs the set's battery (ui.json hints.move)
+    if (!this.motherStep && !this.handover) this.holdHer(false);
+    ctx.hud.hint('move');
     // a progression sequence: cut short, the beat goes on all the same (never stranded)
     await ctx.dialogue.play('p1_opening');
     if (!live(true)) return;
     // cut short before "Leah, baby" ended: the kneel and the hand-over still happen
     this.kneelToHer();
     this.startHandover();
-    if (!live(await this.wait(1.6))) return;
+    if (!live(await this.wait(1.2))) return;
     // a long silence outside
-    this.rain?.setVolume(0, 3.5);
-    this.siren?.setVolume(0, 2.5);
-    ctx.audio.setRoomTone(0.25, 3);
-    if (!live(await this.wait(4.4))) return;
+    this.rain?.setVolume(0, 3.0);
+    this.siren?.setVolume(0, 2.2);
+    ctx.audio.setRoomTone(0.25, 2.6);
+    if (!live(await this.wait(3.6))) return;
     // the stairwell, slow and wet, behind the front door
     const st = this.playSound('stairwell', { occlusion: true });
     st.setOcclusion(0.55, 0);
     if (!live(await this.wait(2.5))) return;
     this.flickerAll(0.9);
-    if (!live(await this.wait(1.1))) return;
+    if (!live(await this.wait(0.9))) return;
     // the father turns from the door to her
     this.turnFatherToHer(0.8);
     this.father.takes.play('A_Father_Idle', 0.6);
     if (!live(await this.wait(0.5))) return;
     void ctx.dialogue.play('p1_closet_now');
-    if (!live(await this.wait(0.9))) return;
+    if (!live(await this.wait(0.6))) return;
     this.skipper.stop();
     markSeen('p1.opening');
     this.toWalk();
     ctx.save.write({ scene: this.id, spawn: 'closet_now', checkpoint: 'p1_closet_now' });
   }
 
+  /**
+   * The opening holds her (the move locked as `p1:opening`: a push is answered by updateNudge)
+   * or frees her on the leash (updateLeash). Holding starts from where she stands now.
+   */
+  private holdHer(on: boolean): void {
+    const ctx = this.ctx;
+    if (on) {
+      this.leashed = false;
+      this.nudge.set(0, 0, 0);
+      this.nudgeBase.copy(ctx.player.position);
+      ctx.input.lock('p1:opening', { move: true, look: false });
+    } else {
+      ctx.player.position.x = this.nudgeBase.x + this.nudge.x;
+      ctx.player.position.z = this.nudgeBase.z + this.nudge.z;
+      this.nudge.set(0, 0, 0);
+      this.leashed = true;
+      ctx.input.unlock('p1:opening');
+    }
+    ctx.input.moveScale = on ? 1 : OPENING_PACE;
+  }
+
   /** The father turns from the barricade to face her, over `dur` s (0: at once). */
   private turnFatherToHer(dur: number): void {
     const f = this.father.obj.position;
-    const lp = this.nudgeBase;
+    const lp = this.ctx.player.position;
     const to = unwrapNear(Math.atan2(lp.x - f.x, lp.z - f.z), this.father.obj.rotation.y);
     if (dur <= 0) {
       this.fatherTurn = null;
@@ -616,8 +706,7 @@ export default class P1Scene extends FlatScene {
     this.handover = null;
     this.motherStep = null;
     this.motherAside = null;
-    this.nudge.set(0, 0, 0);
-    ctx.player.position.copy(this.nudgeBase);
+    this.holdHer(true);
     this.tvToView();
     this.startHiss();
     const m = this.mother.obj;
@@ -655,8 +744,10 @@ export default class P1Scene extends FlatScene {
   private toWalk(): void {
     const ctx = this.ctx;
     this.phase = 'walk';
+    this.leashed = false;
     ctx.input.unlock('p1:opening');
-    ctx.hud.hint('move'); // once per save: the move / look / run keys or pad glyphs (ui.json hints.move)
+    ctx.input.moveScale = 1;
+    ctx.hud.hint('move'); // once per save (a restart may not have seen it): the move and look keys or pad glyphs (ui.json hints.move)
     ctx.flags.set('p1_closet_now', true);
     if (ctx.objectives.current !== 'p1_closet') ctx.objectives.set('p1_closet');
     this.battery.reset();
@@ -681,12 +772,30 @@ export default class P1Scene extends FlatScene {
     return !!clips?.some((c) => c.name === take);
   }
 
-  /** "Leah, baby": she steps in to her daughter and goes down on one knee, the set held out. */
+  /**
+   * "Leah, baby": the move is held, and she comes to her daughter wherever she stands and goes
+   * down on one knee, the set held out: the authored gap (mark mother_kneel to the spawn, ~1.1 m)
+   * on the line from Leah to where her mother is (closer, she steps back to kneel).
+   */
   private kneelToHer(): void {
     if (this.phase !== 'opening' || this.motherStep) return;
+    this.holdHer(true);
     const m = this.mother.obj;
     const p = this.ctx.player.position;
-    const toYaw = Math.atan2(p.x - this.motherKneel.x, p.z - this.motherKneel.z);
+    const sp = this.def.spawns?.default?.pos ?? [0.12, 0, -0.55];
+    const gap = Math.hypot(this.motherKneel.x - sp[0], this.motherKneel.z - sp[2]);
+    let dx = m.position.x - p.x;
+    let dz = m.position.z - p.z;
+    const d = Math.hypot(dx, dz);
+    if (d > 1e-3) {
+      dx /= d;
+      dz /= d;
+    } else {
+      dx = 0;
+      dz = 1;
+    }
+    this.kneelAt.set(p.x + dx * gap, this.motherKneel.y, p.z + dz * gap);
+    const toYaw = Math.atan2(p.x - this.kneelAt.x, p.z - this.kneelAt.z);
     this.motherStep = { t: 0, from: m.position.clone(), fromYaw: m.rotation.y, toYaw };
     this.mother.takes.play('A_Mother_KneelOffer', KNEEL_IN);
   }
@@ -719,21 +828,28 @@ export default class P1Scene extends FlatScene {
     this.ctx.audio.play('sfx.p1.flicker', { volume });
   }
 
+  /**
+   * The set died on the walk: the static cuts, the stairwell comes to the door, a fade, and the
+   * checkpoint again with a fresh set. A dead set never reaches the closet (flag p1_tv_dead
+   * guards its trigger, so momentum into the box after the lock starts nothing), and every
+   * step stands down if the phase has moved on.
+   */
   private async fail(): Promise<void> {
     const ctx = this.ctx;
     if (this.phase !== 'walk') return;
     this.phase = 'fail';
+    ctx.flags.set('p1_tv_dead', true);
     ctx.input.lock('p1:fail', { move: true, look: false });
     ctx.audio.play('sfx.p1.tv.dead', { volume: 0.7 });
     this.hiss?.stop(0.05);
     this.hiss = null;
-    if (!(await this.wait(1.4))) return;
+    const failing = (ok: boolean): boolean => ok && this.alive && this.phase === 'fail';
+    if (!failing(await this.wait(1.4))) return;
     const st = this.playSound('stairwell_near', { occlusion: true });
     st.setOcclusion(0.25, 0);
-    if (!(await this.wait(2.2))) return;
-    await ctx.fade.to(1, 1.4);
-    if (!this.alive) return;
-    if (!(await this.wait(0.6))) return;
+    if (!failing(await this.wait(2.2))) return;
+    if (!failing(await ctx.fade.to(1, 1.4))) return;
+    if (!failing(await this.wait(0.6))) return;
     const ok = await ctx.save.restore();
     if (!ok && this.alive) void this.requestScene(this.id, { spawn: 'closet_now', fadeOut: 0 });
   }
@@ -866,7 +982,7 @@ export default class P1Scene extends FlatScene {
         // his screen bends
         this.warpK = 0.001;
         this.warp = ctx.audio.play('sfx.p1.warp', { loop: true, volume: 0.0, position: _v.set(this.fatherGuard.x, 1.3, this.fatherGuard.z - 0.15), refDistance: 1.5 });
-        this.warp.setVolume(0.07, dur);
+        this.warp.setVolume(WARP_VOL, dur);
         break;
       case 'figure_crosses':
         // something tall crosses the hall behind him, out of the parents' room, into the bathroom
@@ -881,7 +997,7 @@ export default class P1Scene extends FlatScene {
       case 'flicker':
         // the scare (dread, not a jump): every TV in the flat flickers at once, harder and harder...
         this.flickerAll(dur);
-        this.warp?.setVolume(0.12, (next ? next.t - b.t : 1.2) * 0.8);
+        this.warp?.setVolume(WARP_PEAK, (next ? next.t - b.t : 1.2) * 0.8);
         break;
       case 'silence':
         // ...and cuts to silence: every screen black, every hiss gone, the room tone with them, her
@@ -931,10 +1047,10 @@ export default class P1Scene extends FlatScene {
   }
 
   /**
-   * The opening holds her still; a push on the move keys gets an answer (FEEL r4 #6): her weight
-   * shifts a couple of centimetres toward it, eased out and back (the view goes with it), and her
-   * pyjamas rustle on a fresh push (at most every NUDGE_GAP s). The move lock stays: she does not
-   * walk away from her mother. Keyboard only (a locked pad stick reads as zero in Input.getMove).
+   * While the opening holds her (the fade in, her mother kneeling and handing her the set), a
+   * push on the move keys gets an answer (FEEL r4 #6): her weight shifts a couple of centimetres
+   * toward it, eased out and back (the view goes with it), and her pyjamas rustle on a fresh push
+   * (at most every NUDGE_GAP s). The move lock stays until the set is in her arms. Keyboard only (a locked pad stick reads as zero in Input.getMove).
    * Unreal: an input action bound while the opening's move lock is held, driving a small
    * additive offset on the camera and a cue.
    */
@@ -966,6 +1082,43 @@ export default class P1Scene extends FlatScene {
     pp.z = this.nudgeBase.z + this.nudge.z;
   }
 
+  /**
+   * The opening's soft leash: she walks freely (at OPENING_PACE), but past LEASH_R from mark
+   * `opening_leash` a spring eases her back (LEASH_PULL), so she leans against her own fear,
+   * never into a wall; leaning on it rustles her pyjamas (at most every NUDGE_GAP s). Where
+   * she stands is where her mother comes to kneel and her father turns to (nudgeBase follows).
+   */
+  private updateLeash(dt: number, ctx: GameContext): void {
+    const pp = ctx.player.position;
+    const dx = pp.x - this.leashAt.x;
+    const dz = pp.z - this.leashAt.z;
+    const d = Math.hypot(dx, dz);
+    this.nudgeGap += dt;
+    if (d > LEASH_R) {
+      const over = d - LEASH_R;
+      const k = (LEASH_R + over * Math.exp(-LEASH_PULL * dt)) / d;
+      pp.x = this.leashAt.x + dx * k;
+      pp.z = this.leashAt.z + dz * k;
+      if (over > 0.05 && this.nudgeGap >= NUDGE_GAP && ctx.input.canMove) {
+        const v = ctx.player.velocity;
+        if (v.x * dx + v.z * dz > 0) {
+          this.nudgeGap = 0;
+          ctx.audio.play('sfx.brush.fabric', { volume: 0.45, position: pp });
+        }
+      }
+    }
+    this.nudgeBase.copy(pp);
+  }
+
+  /** Leah's feet (x, z) within CLOSET_FORGIVE of the p1_closet trigger's box. */
+  private nearCloset(x: number, z: number): boolean {
+    const b = this.closetBox;
+    if (!b) return false;
+    const ex = x < b[0] ? b[0] - x : x > b[2] ? x - b[2] : 0;
+    const ez = z < b[1] ? b[1] - z : z > b[3] ? z - b[3] : 0;
+    return ex * ex + ez * ez <= CLOSET_FORGIVE * CLOSET_FORGIVE;
+  }
+
   private inView(obj: THREE.Object3D, margin: number): boolean {
     const cam = this.ctx.player.camera;
     obj.getWorldPosition(_v);
@@ -984,13 +1137,15 @@ export default class P1Scene extends FlatScene {
 
     if (this.phase === 'opening') {
       if (this.skipper.update(dt)) void this.skipOpening();
-      this.updateNudge(dt, ctx);
+      if (this.leashed) this.updateLeash(dt, ctx);
+      else this.updateNudge(dt, ctx);
     }
-    // the battery: drains only while she moves (the walk), never in a cutscene
+    // the battery: drains only while she moves (the walk), never in a cutscene; within reach
+    // of the closet it cannot die (CLOSET_FORGIVE: reaching safety forgives)
     if (this.phase === 'walk') {
       const v = p.velocity;
       const moving = v.x * v.x + v.z * v.z > 0.04;
-      this.battery.update(dt, moving, p.state.running);
+      this.battery.update(dt, moving, p.state.running, this.nearCloset(p.position.x, p.position.z) ? CLOSET_FLOOR : 0);
       if (this.battery.dead) void this.fail();
       else if (this.battery.low) ctx.hud.hint('battery'); // once per save (ui.json hints.battery)
       // hiding is taught where it belongs: in her room, the closet ahead, once the move hint has
@@ -1006,7 +1161,7 @@ export default class P1Scene extends FlatScene {
       ms.t += dt;
       const u = Math.min(1, ms.t / KNEEL_IN);
       const e = u * u * (3 - 2 * u);
-      this.mother.obj.position.lerpVectors(ms.from, this.motherKneel, e);
+      this.mother.obj.position.lerpVectors(ms.from, this.kneelAt, e);
       let dy = ms.toYaw - ms.fromYaw;
       if (dy > Math.PI) dy -= Math.PI * 2;
       else if (dy < -Math.PI) dy += Math.PI * 2;
@@ -1027,6 +1182,7 @@ export default class P1Scene extends FlatScene {
       if (u >= 1) this.motherAside = null;
     }
     if (this.tvInHands) this.placeInHands();
+    this.placeMotherBody();
     // the mother stays behind, out of sight, once Leah heads for her room
     if (this.phase === 'walk' && this.mother.obj.visible && p.position.z < -1.4 && !this.inView(this.mother.obj, 1.05)) this.mother.obj.visible = false;
 
@@ -1046,6 +1202,8 @@ export default class P1Scene extends FlatScene {
       if (u >= 1) {
         this.handover = null;
         this.tvToView();
+        // the set is hers: the move comes back, on the leash
+        if (this.phase === 'opening') this.holdHer(false);
       }
     }
     // the view model shows in first person only

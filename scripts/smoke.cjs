@@ -765,15 +765,15 @@ async function controlsMenu(page) {
 const budget = (page) => page.evaluate(() => ({ calls: window.__game.renderer.info.drawCalls, tris: window.__game.renderer.info.triangles }));
 
 async function prologueP1(browser) {
-  // P.1: the opening plays with Leah held still, then the walk with the set (from its checkpoint),
+  // P.1: the opening plays with Leah free on a soft leash, then the walk with the set (from its checkpoint),
   // the closet cutscene (skipped), the hold-still beat with the look limit, on to P.2 by itself.
   const page = await newPage(browser, 'p1');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
   const up = await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.state === 'playing' && !window.__game.scenes.isLoading);
   await until(page, () => window.__game.dialogue.currentOn('main') !== null);
-  const opening = await page.evaluate(() => ({ line: window.__game.dialogue.currentOn('main') !== null, locked: !window.__game.input.canMove }));
+  const opening = await page.evaluate(() => ({ line: window.__game.dialogue.currentOn('main') !== null, can: window.__game.input.canMove, leashed: window.__game.scenes.current.leashed }));
   const b0 = await budget(page);
-  check('P.1 loads and opens on the family dialogue with Leah held still', up && opening.line && opening.locked, JSON.stringify(opening));
+  check('P.1 loads and opens on the family dialogue, Leah free to move on the soft leash', up && opening.line && opening.can && opening.leashed, JSON.stringify(opening));
   await shot(page, 'p1-opening.png');
   // the checkpoint after "Closet. Now.": the walk with the set
   await page.evaluate(() => {
@@ -2766,8 +2766,8 @@ async function prologueFixes(browser) {
     p.project(g.player.camera);
     return { def, green, sy: +p.y.toFixed(3), halo: +s.tvLedHalo.opacity.toFixed(3) };
   });
-  check('P.1 battery: walkSeconds 13, runFactor 4, low 0.45; the held set sits in view with a green lamp and its glow',
-    led.def.walkSeconds === 13 && led.def.runFactor === 4 && led.def.low === 0.45 && led.green && led.sy > -0.95 && led.halo > 0.2, JSON.stringify(led));
+  check('P.1 battery: walkSeconds 22, runFactor 5.5, low 0.4 (FEEL r5 #1); the held set sits in view with a green lamp and its glow',
+    led.def.walkSeconds === 22 && led.def.runFactor === 5.5 && led.def.low === 0.4 && led.green && led.sy > -0.95 && led.halo > 0.2, JSON.stringify(led));
   const blink = await page.evaluate(async () => {
     const g = window.__game;
     const s = g.scenes.current;
@@ -3045,13 +3045,15 @@ async function prologueRound4(browser) {
   check('no console errors (prologue round 4, hold)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
-  // the opening, first run: no skip offered; the look hint; a push on W is answered and the move stays locked
+  // the opening, first run: no skip offered; the move hint (on the leash: FEEL r5 #3); while her
+  // mother kneels to her a push on W is answered and the move stays locked
   page = await newPage(browser, 'prologue-r4-open');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
   await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.phase === 'opening' && !window.__game.scenes.isLoading);
   await until(page, () => window.__game.fade.level < 0.3, null, WAIT);
   const first = await page.evaluate(() => ({ offer: window.__game.scenes.current.skipper.offering, chip: window.__game.hud.skipHint }));
-  const look = await until(page, () => window.__game.hud.hintShown === 'look', null, WAIT);
+  const look = await until(page, () => window.__game.hud.hintShown === 'move', null, WAIT);
+  await until(page, () => window.__game.scenes.current.motherStep !== null && !window.__game.input.canMove, null, WAIT * 2);
   await page.evaluate(() => {
     const g = window.__game;
     window.__rustle = 0;
@@ -3068,8 +3070,8 @@ async function prologueRound4(browser) {
   await page.keyboard.up('KeyW');
   await frames(page, 90);
   const back = await page.evaluate(() => ({ d: +window.__game.player.position.distanceTo(window.__p0).toFixed(3), rustle: window.__rustle, can: window.__game.input.canMove }));
-  check('P.1 opening (first run): no skip offered, the look hint shows', !first.offer && first.chip === null && look, JSON.stringify(first));
-  check('P.1 opening: a push on W shifts her weight a little (no walk) with a rustle, then settles back', pushed > 0.008 && pushed < 0.03 && back.d < 0.006 && back.rustle >= 1 && !back.can, JSON.stringify({ pushed, back }));
+  check('P.1 opening (first run): no skip offered, the move hint shows', !first.offer && first.chip === null && look, JSON.stringify(first));
+  check('P.1 opening: held while her mother kneels to her, a push on W shifts her weight a little (no walk) with a rustle, then settles back', pushed > 0.008 && pushed < 0.03 && back.d < 0.006 && back.rustle >= 1 && !back.can, JSON.stringify({ pushed, back }));
   check('no console errors (prologue round 4, opening)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
@@ -3099,6 +3101,121 @@ async function prologueRound4(browser) {
   await page.keyboard.up('KeyE');
   check("P.2 (seen): the title cards' HOLD TO SKIP goes straight on to 1.1", titleChip && titleSkip, JSON.stringify({ titleChip, titleSkip }));
   check('no console errors (prologue round 4, replay)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * Prologue round 5 (PRO p3f5): P.1's opening on a soft leash (she moves about the living room,
+ * never into the hall; held while her mother kneels to her, wherever she stands); the battery
+ * that a careful walk never runs low and a straight run reaches faltering; the closet forgives a
+ * set near empty; a set that dies on the walk never starts the closet cutscene, even carried into
+ * its box, and the restart gives a fresh one.
+ */
+async function prologueRound5(browser) {
+  let page = await newPage(browser, 'prologue-r5-leash');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.leashed === true, null, WAIT);
+  const fromAnchor = () => page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    const p = g.player.position;
+    return { d: +Math.hypot(p.x - s.leashAt.x, p.z - s.leashAt.z).toFixed(2), x: +p.x.toFixed(2), z: +p.z.toFixed(2), can: g.input.canMove, body: !!s.motherBody && s.motherBody.max.y > 1 };
+  });
+  const p0 = await fromAnchor();
+  await page.keyboard.down('KeyD');
+  await page.waitForTimeout(3500);
+  await page.keyboard.up('KeyD');
+  const side = await fromAnchor();
+  await page.keyboard.down('KeyS');
+  await page.waitForTimeout(3500);
+  await page.keyboard.up('KeyS');
+  const hall = await fromAnchor();
+  await shot(page, 'p1-r5-leash.png');
+  check('P.1 opening: free to move on the soft leash (she walks, never more than ~0.15 m past its radius; her mother is a soft body)',
+    p0.can && side.can && Math.hypot(side.x - p0.x, side.z - p0.z) > 0.3 && side.d < 0.8 + 0.15 && p0.body, JSON.stringify({ p0, side }));
+  check('P.1 opening: the leash keeps her out of the hall (backing into the arch she stops at its mouth)', hall.z > -0.95 && hall.d < 0.95, JSON.stringify(hall));
+  const kneel = await until(page, () => { const s = window.__game.scenes.current; return s.motherStep === null && s.kneelAt.lengthSq() > 0 && s.handover === null && s.tv.parent === s.slot; }, null, WAIT * 2);
+  const k = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    return { gap: +Math.hypot(g.player.position.x - s.kneelAt.x, g.player.position.z - s.kneelAt.z).toFixed(2), can: g.input.canMove, leashed: s.leashed };
+  });
+  check('P.1 opening: her mother kneels to her where she stands (the authored ~1.1 m gap), and once the set is in her arms the move is hers again', kneel && Math.abs(k.gap - 1.11) < 0.08 && k.can && k.leashed, JSON.stringify(k));
+  check('no console errors (prologue round 5, leash)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // the walk and the run to the closet from the checkpoint, straight down the hall
+  const toCloset = async (run) => {
+    const pg = await newPage(browser, run ? 'prologue-r5-run' : 'prologue-r5-walk');
+    await pg.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+    await until(pg, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+    await pg.evaluate(() => {
+      window.__game.flags.set('p1_closet_now', true);
+      return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+    });
+    await until(pg, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+    await inPlay(pg);
+    await pg.evaluate(() => { const g = window.__game; g.player.teleport([g.player.position.x, 0, g.player.position.z], 0); });
+    await frames(pg, 3);
+    if (run) await pg.keyboard.down('ShiftLeft');
+    await pg.keyboard.down('KeyW');
+    const ok = await until(pg, () => window.__game.cutscenes.playing === 'p1_closet' || window.__game.scenes.current.phase === 'fail', null, WAIT);
+    await pg.keyboard.up('KeyW');
+    if (run) await pg.keyboard.up('ShiftLeft');
+    const r = await pg.evaluate(() => { const s = window.__game.scenes.current; return { cs: window.__game.cutscenes.playing, phase: s.phase, level: +s.battery.level.toFixed(3), low: s.battery.def.low }; });
+    const errs = pg.errors.slice();
+    await pg.close();
+    return { ok, ...r, errs };
+  };
+  const walk = await toCloset(false);
+  const run = await toCloset(true);
+  check('P.1 battery: a careful walk to the closet arrives far above low (>= low + 0.15)', walk.ok && walk.cs === 'p1_closet' && walk.level >= walk.low + 0.15, JSON.stringify(walk));
+  check('P.1 battery: a straight run arrives alive but faltering (a real, fair risk)', run.ok && run.cs === 'p1_closet' && run.level > 0 && run.level < run.low, JSON.stringify(run));
+  check('no console errors (prologue round 5, walk and run)', walk.errs.length === 0 && run.errs.length === 0, [...walk.errs, ...run.errs].join('\n'));
+
+  // near the closet a set near empty cannot die; a set dead in the hall never opens the closet
+  page = await newPage(browser, 'prologue-r5-forgive');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await page.evaluate(() => { const g = window.__game; g.player.teleport([0, 0, -6.9], 0); g.scenes.current.battery.level = 0.03; });
+  await frames(page, 2);
+  await page.keyboard.down('ShiftLeft');
+  await page.keyboard.down('KeyW');
+  const forgive = await until(page, () => window.__game.cutscenes.playing === 'p1_closet' || window.__game.scenes.current.phase === 'fail', null, WAIT);
+  await page.keyboard.up('KeyW');
+  await page.keyboard.up('ShiftLeft');
+  const fg = await page.evaluate(() => { const s = window.__game.scenes.current; return { cs: window.__game.cutscenes.playing, phase: s.phase, level: +s.battery.level.toFixed(3) }; });
+  check('P.1 closet forgives: a set near empty within reach of the closet gutters but never dies; the cutscene plays', forgive && fg.cs === 'p1_closet' && fg.level > 0, JSON.stringify(fg));
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('p1_closet_now', true);
+    return g.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.current?.phase === 'walk' && !window.__game.scenes.isLoading && window.__game.state === 'playing');
+  await page.evaluate(() => {
+    const g = window.__game;
+    window.__r5cs = 0;
+    g.events.on('cutscene:start', () => window.__r5cs++);
+    g.player.teleport([0, 0, -3.0], 0);
+    g.scenes.current.battery.level = 0.01;
+  });
+  await page.keyboard.down('KeyW');
+  const died = await until(page, () => window.__game.scenes.current.phase === 'fail', null, WAIT);
+  await page.keyboard.up('KeyW');
+  await page.evaluate(() => window.__game.player.teleport([0, 0, -7.95], 0));
+  await page.waitForTimeout(1000);
+  const dead = await page.evaluate(() => ({ cs: window.__r5cs, flag: window.__game.flags.get('p1_tv_dead'), phase: window.__game.scenes.current.phase }));
+  const back = await until(page, () => { const g = window.__game; return g.scenes.current?.phase === 'walk' && !g.scenes.isLoading && g.fade.level < 0.05; }, null, WAIT);
+  const fresh = await page.evaluate(() => ({ cs: window.__r5cs, level: window.__game.scenes.current.battery.level, flag: window.__game.flags.get('p1_tv_dead') }));
+  check('P.1: a set dead on the walk never starts the closet cutscene, even carried into its box', died && dead.cs === 0 && dead.flag === true && dead.phase === 'fail', JSON.stringify(dead));
+  check('P.1: then the checkpoint restart with a fresh set (and the closet open to her again)', back && fresh.cs === 0 && fresh.level === 1 && fresh.flag === false, JSON.stringify(fresh));
+  check('no console errors (prologue round 5, closet)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -4624,9 +4741,11 @@ async function feelUiRound3(browser) {
   });
   check(
     'P.1: the move hint shows when the move unlocks, with the bound keys, then pad glyphs on the pad; top-left, out of the subtitle band; once per save',
-    move && /W A S D MOVE/.test(kb) && /MOUSE LOOK/.test(kb) && /SHIFT RUN/.test(kb) && /L STICK MOVE/.test(pad) && /L3 RUN/.test(pad) && place.bottom < 0.45 && place.flag === true && place.again === false,
+    move && /W A S D MOVE/.test(kb) && /MOUSE LOOK/.test(kb) && !/RUN/.test(kb) && /L STICK MOVE/.test(pad) && !/RUN/.test(pad) && place.bottom < 0.45 && place.flag === true && place.again === false,
     JSON.stringify({ kb, pad, place }),
   );
+  // the move hint comes with the opening's leash; the battery drains on the walk after "Closet. Now."
+  await until(page, () => window.__game.scenes.current.phase === 'walk', null, WAIT * 2);
   await page.evaluate(() => { const s = window.__game.scenes.current; s.battery.level = s.battery.def.low - 0.01; });
   const bat = await until(page, () => window.__game.hud.hintShown === 'battery');
   const batText = await page.evaluate(() => document.querySelector('#objective .hint')?.innerText.trim());
@@ -4733,7 +4852,7 @@ async function feelUiRound3(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, titleKeyArt, quitToTitle, quitConfirm };
+    const CHECKS = { robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -4771,6 +4890,7 @@ async function feelUiRound3(browser) {
       await prologueFixes(browser);
       await prologueRound2(browser);
       await prologueRound4(browser);
+      await prologueRound5(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await walkToWorkFixes(browser);

@@ -69,7 +69,7 @@
       "Y": 290,
       "Z": 100
     },
-    "Volume": 1.1,
+    "Volume": 2.2,
     "RefDistanceCm": 220,
     "Loop": false,
     "Note": "footsteps in the stairwell behind the front door, slow and wet (occluded 0.55)"
@@ -84,7 +84,7 @@
       "Y": 240,
       "Z": 100
     },
-    "Volume": 1.3,
+    "Volume": 2.6,
     "RefDistanceCm": 220,
     "Loop": false,
     "Note": "the stairwell again, at the door (occluded 0.25)"
@@ -129,10 +129,10 @@
       "Y": -80,
       "Z": 150
     },
-    "Volume": 2.3,
+    "Volume": 3.9,
     "RefDistanceCm": 600,
     "Loop": false,
-    "Note": "through the wall (occluded; p1 SCREAM_VOL / SCREAM_REF)"
+    "Note": "through the wall (occluded p1 SCREAM_OCCLUSION 0.45): M -8.6 LUFS, ~4 LU over the dialogue, peak -2.2 dBFS"
   },
   {
     "Name": "1_1__city",

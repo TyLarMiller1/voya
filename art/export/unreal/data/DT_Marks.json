@@ -300,6 +300,56 @@
     }
   },
   {
+    "Name": "p1__opening_leash",
+    "Scene": "p1",
+    "Mark": "opening_leash",
+    "Location": {
+      "X": -10,
+      "Y": -15,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "p1__tv_rest",
+    "Scene": "p1",
+    "Mark": "tv_rest",
+    "Location": {
+      "X": 782,
+      "Y": 0,
+      "Z": 35
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
     "Name": "p2__okoye_young",
     "Scene": "p2",
     "Mark": "okoye_young",
@@ -317,6 +367,31 @@
       "Z": 0
     },
     "Model": "model.okoye_young",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "p2__okoye_face",
+    "Scene": "p2",
+    "Mark": "okoye_face",
+    "Location": {
+      "X": 722,
+      "Y": -30,
+      "Z": 100
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
     "HasGaze": false,
     "GazeLocation": {
       "X": 0,

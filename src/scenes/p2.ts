@@ -73,8 +73,6 @@ const TITLE_BIRDS = 0.016;
 const TITLE_SIREN = 0.014;
 /** The parents' door, swung open into the hall and back against its wall (degrees): their grey falls on the dead set. */
 const PARENTS_DOOR_OPEN = 168;
-/** Okoye's face when he kneels in the closet doorway (world, m). */
-const OKOYE_FACE: [number, number, number] = [-0.3, 1.0, -7.22];
 const _dir = new THREE.Vector3();
 const _to = new THREE.Vector3();
 
@@ -92,6 +90,8 @@ export default class P2Scene extends FlatScene {
   private tvLight!: THREE.PointLight;
   /** The set's light (her face and Okoye's from below), base: scenes.json p2 light 'tv'. */
   private readonly tvPower = this.lightDef('tv').intensity;
+  /** Okoye's face when he kneels in the closet doorway (world, m): scenes.json p2 mark `okoye_face` (the shot test's look-at point). */
+  private readonly okoyeFace = this.mark('okoye_face').pos;
   private hiss: AudioHandle | null = null;
   private birds: AudioHandle | null = null;
   private titleBirds: AudioHandle | null = null;
@@ -262,7 +262,8 @@ export default class P2Scene extends FlatScene {
     const cam = ctx.cutscenes.camera;
     if (ctx.activeCamera !== cam) return false;
     cam.getWorldDirection(_dir);
-    _to.set(OKOYE_FACE[0] - cam.position.x, OKOYE_FACE[1] - cam.position.y, OKOYE_FACE[2] - cam.position.z).normalize();
+    const f = this.okoyeFace;
+    _to.set(f[0] - cam.position.x, f[1] - cam.position.y, f[2] - cam.position.z).normalize();
     return _dir.dot(_to) > 0.82;
   }
 }
