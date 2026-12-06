@@ -10,6 +10,7 @@ import type { LightDef } from '../data/schema';
 import { createGlowMaterial } from '../assets/placeholderModels';
 import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLight';
 import { Family, PEOPLE, PERSON_IDS, type Person, type PersonId } from './peterHome/family';
+import { KidStaging } from './peterHome/staging';
 import { HideAndSeek } from './peterHome/hideAndSeek';
 
 /**
@@ -27,6 +28,8 @@ import { HideAndSeek } from './peterHome/hideAndSeek';
  *  - peterHome/family.ts: the family's acting: attention and body turns, talking beats and
  *    emphasis, wordless hellos, the sit on the step, scene-driven eyelids.
  *  - peterHome/hideAndSeek.ts: June's game and the tall-man beat.
+ *  - peterHome/staging.ts: the kids mid-action: Milo knelt at his toys (up when Leah comes within
+ *    tuning `miloStandRange`, talks to him or has said hello), June's run in the opening.
  * This file builds the set, stages the flow and owns the mix and the light.
  * Design numbers (counts, radii, patience, beats, levels) are scenes.json 1_4 `tuning`, read
  * once here (TUNE_DEFAULTS are the fallbacks the rows were written from).
@@ -34,9 +37,12 @@ import { HideAndSeek } from './peterHome/hideAndSeek';
  * Flow (all lines, objectives and interactables in src/data; this file stages them):
  *  1. `1_4_opening` (cutscenes.json): over black the card "Sunday Dinner" (script.md 1.4
  *     heading); then the house, loud and warm: Dana at the cooker
- *     stirring, glancing back at the door; the kids on the rug turning to it; Peter turns
- *     from the table to greet Leah as the front door swings shut behind her (custom
- *     events `1_4.look` {who, pos}, `1_4.greet`, `1_4.front_door`); glide into her eyes.
+ *     stirring, glancing back at the door; the wide from the living room's north-west corner
+ *     (ART r7 #12): Milo knelt in the foreground, June running across the rug from mark
+ *     `june_run_from` to her spot (`1_4.run`, tuning `juneRunSpeed`; a skip or `1_4.settle`
+ *     lands her), Peter at the table looking round; Peter turns from the table to greet Leah
+ *     as the front door swings shut behind her (custom events `1_4.look` {who, pos},
+ *     `1_4.greet`, `1_4.front_door`); glide into her eyes.
  *  2. Say hello: June and Milo, in either order. Milo's straps line is one exchange with its
  *     answers (`1_4_milo_straps`): Milo, Dana's retort from the kitchen a beat later, Peter's
  *     from the door, back to back as script.md has them; the listeners' heads go to whoever
@@ -62,7 +68,10 @@ import { HideAndSeek } from './peterHome/hideAndSeek';
  *     band; her lids held open on the line), the two-shot again for the nudge, a pull-out up over
  *     the yard on DANA (O.S.) "I heard that!"), fade. Then the next scene in scenes.json order.
  *  The badge on the fridge is examinable on its own (`1_4_badge` interactable: the
- *  `1_4_badge` close look, flag `1_4_badge_seen`).
+ *  `1_4_badge` close look, flag `1_4_badge_seen`). Both badge shots are framed wide enough to
+ *  hold part of the fridge door and its clutter (the rota, the Unity Night flyer, June's
+ *  drawing, the magnets), lit by their own warm key (`1_4.insert_key`: the standard lamp moved
+ *  to scenes.json light badge_key for the shot, back to its place at the hand-over).
  *
  * Unreal: the kit's FBX + the placement list (sets.json peter_home) make the level; its `bake`
  * emitters are baked vertex light (lightmap, DT_BakeEmitters); its four `lights` are the real ones
@@ -115,6 +124,8 @@ const TUNE_DEFAULTS = {
   bedTv: 0.17,
   bedStreet: 0.12,
   bedFridge: 0.07,
+  juneRunSpeed: 1.5,
+  miloStandRange: 2.8,
 };
 type TuneKey = keyof typeof TUNE_DEFAULTS;
 
@@ -223,6 +234,12 @@ export default class PeterHome extends BaseScene {
     partnerLeave: this.tune.partnerLeave,
     glance: { every: this.tune.glanceEvery, jitter: this.tune.glanceJitter, hold: this.tune.glanceHold, range: this.tune.glanceRange },
   });
+  /** The kids caught mid-action: Milo knelt at his toys, June's run in the opening (peterHome/staging.ts). */
+  private readonly staging = new KidStaging();
+  /** Where June starts the opening, by the living-room window (scenes.json 1_4 mark `june_run_from`). */
+  private readonly juneRunFrom = this.mark('june_run_from');
+  /** June was on her way last frame (her arrival puts her on her mark). */
+  private juneWasRunning = false;
   /** June's game (peterHome/hideAndSeek.ts). */
   private readonly game: HideAndSeek;
   private lineSpeakers: Map<string, string> | null = null;
@@ -232,6 +249,8 @@ export default class PeterHome extends BaseScene {
   private stepFill: LightDef | null = null;
   /** The back step's key on the shot in progress (`1_4.key`): the lamp stands there instead of riding the camera. */
   private stepKey: LightDef | null = null;
+  /** The standard lamp's own def (sets.json peter_home), put back after an insert's key (`1_4.insert_key`). */
+  private lampDef: LightDef | null = null;
   private lights: Record<'window' | 'table' | 'kitchen' | 'lamp', THREE.PointLight> = {} as Record<'window' | 'table' | 'kitchen' | 'lamp', THREE.PointLight>;
   private tvMat!: THREE.MeshLambertMaterial;
   private skyMat!: THREE.MeshLambertMaterial;
@@ -470,6 +489,8 @@ export default class PeterHome extends BaseScene {
       // their own fill, baked (before Peter's suit goes on its hook, so it is lit too on the step)
       this.bakeFill(obj, RIGS[key]);
     }
+    this.staging.add(family.people.get('june')!);
+    this.staging.add(family.people.get('milo')!);
     // Peter at home: suit off (it hangs by the door), his badge is on the fridge
     this.peterSuit(false);
     // June's dimmed screens: the game turns them up. Each gets a live screen of this scene's own
@@ -513,7 +534,9 @@ export default class PeterHome extends BaseScene {
   }
 
   private buildLights(): void {
-    const made = this.addLights(this.setLights('peter_home'));
+    const defs = this.setLights('peter_home');
+    this.lampDef = defs?.find((d) => d.id === 'lamp') ?? null;
+    const made = this.addLights(defs);
     for (const k of ['window', 'table', 'kitchen', 'lamp'] as const) this.lights[k] = (made.get(k) as THREE.PointLight) ?? this.addPointLight([0, 2, 0], '#000000', 0, 1);
   }
 
@@ -574,6 +597,9 @@ export default class PeterHome extends BaseScene {
     this.tableBeatStarted = !!ctx.flags.get('1_4_squash_set');
     this.game.reset();
     this.family.reset();
+    this.staging.finish();
+    this.juneWasRunning = false;
+    this.staging.kneel(this.family.people.get('milo')!, !ctx.flags.get('1_4_milo_hi'), true);
     this.frontAngle = this.frontTarget = 0;
     this.setDoor(this.frontDoor, 0);
     this.setDoor(this.backDoor, 0);
@@ -698,9 +724,20 @@ export default class PeterHome extends BaseScene {
     const ctx = this.ctx;
     const people = this.family.people;
     switch (event) {
-      case '1_4.opening':
+      case '1_4.opening': {
         this.dinTarget = 1;
+        // June starts by the window; `1_4.run` sends her across the rug to her spot as Leah comes in
+        const m = this.juneRunFrom;
+        const f = m.def?.face ?? this.homes.june.face;
+        this.juneTo(m.pos, f);
         break;
+      }
+      case '1_4.run': {
+        const at = this.homes.june.pos;
+        this.staging.run(people.get('june')!, at[0], at[2], this.tune.juneRunSpeed);
+        this.juneWasRunning = true;
+        break;
+      }
       case '1_4.look': {
         // a cutscene beat: someone looks round at something ({ who, pos }: world metres), or back (no pos)
         const d = payload as { who?: string; pos?: V3 } | undefined;
@@ -724,7 +761,13 @@ export default class PeterHome extends BaseScene {
         break;
       }
       case '1_4.settle': {
-        // the opening hands over: everyone back to what they were doing
+        // the opening hands over: everyone back to what they were doing (June on her spot if the
+        // run was cut short by a skip)
+        if (this.juneWasRunning) {
+          this.staging.finish();
+          this.juneWasRunning = false;
+          this.juneTo(this.homes.june.pos, this.homes.june.face);
+        }
         for (let i = 0; i < this.family.list.length; i++) {
           const p = this.family.list[i];
           p.look = null;
@@ -778,6 +821,16 @@ export default class PeterHome extends BaseScene {
       case '1_4.key':
         this.setStepKey((payload as { light?: string } | undefined)?.light ?? null);
         break;
+      case '1_4.insert_key': {
+        // an insert's own key indoors (the badge on the fridge: scenes.json 1_4 light badge_key,
+        // variant insert): the standard lamp stands there for the shot (the living room behind the
+        // camera loses it for a few seconds) and goes back to its own place after; no light is
+        // added (a light count change recompiles every material: a hitch on the cut)
+        const id = (payload as { light?: string } | undefined)?.light;
+        const def = id ? this.lightDef(id, 'insert') : this.lampDef;
+        if (def) applyLight(this.lights.lamp, def);
+        break;
+      }
       case '1_4.nudge':
         this.family.nudgeAt = this.t;
         break;
@@ -993,6 +1046,7 @@ export default class PeterHome extends BaseScene {
       ctx.audio.caption('amb.1_4.kitchen');
     }
     this.game.update(dt);
+    this.updateMilo(ctx);
     this.updateHeld(ctx);
     if (this.peterLeaving) this.updatePeterLeaving();
     if (this.frontAngle !== this.frontTarget) {
@@ -1135,9 +1189,33 @@ export default class PeterHome extends BaseScene {
   override updateAnimations(dt: number): void {
     // the look bones back to rest and the takes; then BaseScene's idles and lip flap; then the
     // look turns, the body springs, the emphasis and the lids on top
+    // the kids' kneel and run layers (staging.ts) go on last
     this.family.beforeTakes(dt);
+    this.staging.before();
     super.updateAnimations(dt);
     this.family.afterTakes(dt);
+    this.staging.after(dt);
+    if (this.juneWasRunning) this.updateJuneRun();
+  }
+
+  /** June's run in the opening: on arrival she is on her mark, looking at the door if the shot still runs. */
+  private updateJuneRun(): void {
+    const june = this.family.people.get('june')!;
+    if (this.staging.isRunning(june)) return;
+    this.juneWasRunning = false;
+    this.juneTo(this.homes.june.pos, this.homes.june.face);
+    if (this.ctx.state === 'cutscene') june.look = this.lookFrontDoor;
+  }
+
+  /** Milo gets up from his toys when Leah comes over, talks to him or he speaks (staging.ts). */
+  private updateMilo(ctx: GameContext): void {
+    const milo = this.family.people.get('milo')!;
+    if (!this.staging.kneeling(milo) || ctx.state !== 'playing') return;
+    ctx.player.camera.getWorldPosition(_eye);
+    const dx = _eye.x - milo.obj.position.x;
+    const dz = _eye.z - milo.obj.position.z;
+    const r = this.tune.miloStandRange;
+    if (dx * dx + dz * dz < r * r || milo.talking || ctx.flags.get('1_4_milo_hi')) this.staging.kneel(milo, false);
   }
 
   exit(ctx: GameContext): void {

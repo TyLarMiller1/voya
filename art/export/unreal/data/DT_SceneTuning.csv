@@ -189,3 +189,5 @@ p2__parentsDoorOpen,p2,parentsDoorOpen,168,deg,"the parents' door, swung open in
 1_4__bedTv,1_4,bedTv,0.17,ratio,the family's TV
 1_4__bedStreet,1_4,bedStreet,0.12,ratio,the street through the front window
 1_4__bedFridge,1_4,bedFridge,0.07,ratio,the fridge's hum
+1_4__juneRunSpeed,1_4,juneRunSpeed,150,cm/s,June running across the rug to her spot in the opening wide (staging.ts)
+1_4__miloStandRange,1_4,miloStandRange,280,cm,Milo gets up from his toys when Leah comes this close (staging.ts)
