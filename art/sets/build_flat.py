@@ -38,7 +38,9 @@ Props (base centre, front -Y = the game's +Z at rotY 0):
   nine, glow stars on the ceiling, the socket with the night light pulled out of it and
   dropped: "Lights off"), SM_Flat_KidFloor (her school bag slumped by the desk, the lunch
   tin, her shoes kicked off by the bed), SM_Flat_CRTDead (P.2: the living-room set after
-  the night, dark dead glass catching the window, its cord pulled out of the wall)
+  the night, dark dead glass catching the window, its cord pulled out of the wall),
+  SM_Flat_Chest (the parents' tallboy) and SM_Flat_Mattress / SM_Flat_MattressDown (their
+  mattress on its end against the front door; slid down flat by morning): the barricade
 
 Each: UCX_<name>_NN collision boxes hugging what is seen, baked AO (and the shells'
 grime) in the Col vertex colour. Writes public/assets/models/sets/flat/<SM>.glb,
@@ -142,6 +144,9 @@ P_SHOES = (120, 32, 136, 48)          # little navy canvas shoes, white toe caps
 P_NIGHT = (104, 48, 120, 64)          # the night light's moon: cream plastic
 P_SOCKET = (120, 48, 136, 64)         # a wall socket plate, yellowed
 P_STARS = (136, 48, 152, 64)          # glow stars: pale green-white plastic
+# the barricade (P.1's front door; P.2 shoved in): the parents' things dragged out of their room
+P_TICKING = (160, 0, 224, 48)         # mattress ticking: slate stripes on old cream, a tide mark, the tufts
+P_CHEST = (224, 0, 256, 48)           # the parents' tallboy: walnut-effect veneer, scuffed through at the edges
 
 
 def paint_shell(path):
@@ -459,8 +464,45 @@ def paint_props(path):
     p.fill(P_CHEST_FACE, '#2a2a2a')
     p.fill((196, 68, 216, 92), '#0e0f10')
     paint_kid_room(p)
+    paint_barricade(p)
     p.posterize(40)
     return p.save(path, 'T_FlatProps_D')
+
+
+def paint_barricade(p):
+    """The mattress's ticking and the tallboy's veneer (the barricade's two new pieces, ART r7 #4)."""
+    # ticking: slate-blue herringbone stripes on a cream gone to nicotine, the tufts' dimples, an old
+    # tide mark and a rust bloom from the springs (u across the width, v along the length)
+    p.fill(P_TICKING, '#b4aa92')
+    p.stripes(P_TICKING, 6, 2, '#56606c', 0.72)
+    p.stripes(P_TICKING, 6, 1, '#7a8088', 0.35, offset=3)
+    p.mottle(P_TICKING, 8, 0.1, steps=4)
+    p.stain(P_TICKING, 42, 16, 15, 10, '#7e6440', 0.42, 0.7, 0.45, rings=2)
+    p.stain(P_TICKING, 12, 36, 6, 5, '#6e4a30', 0.4, 0.72, 0.5)
+    R = p.reg(P_TICKING)
+    for y in (8, 24, 40):
+        for x in (10, 32, 54):
+            R[y - 2:y + 3, x - 2:x + 3] *= 0.82
+            R[y - 1:y + 2, x - 1:x + 2] *= 0.7
+            R[y, x] = p.hex('#2e2e30')
+    # the piping round the border, grubby
+    R[0:2, :] *= 0.62
+    R[46:48, :] *= 0.62
+    p.grain(P_TICKING, 0.06)
+    # the tallboy: dark walnut-effect veneer, its grain long, scuffed pale at the edges, a ring mark
+    p.fill(P_CHEST, '#4a2e1e')
+    R = p.reg(P_CHEST)
+    for x in range(32):
+        R[:, x] *= 0.88 + 0.22 * math.sin(x * 0.9 + 1.1 * math.sin(x * 0.21)) ** 2
+    p.grain(P_CHEST, 0.08, run=5)
+    R[:, 0:1] = R[:, 0:1] * 0.4 + p.hex('#8a6a4a') * 0.6
+    R[:, 31:32] = R[:, 31:32] * 0.4 + p.hex('#8a6a4a') * 0.6
+    R[0:2, :] = R[0:2, :] * 0.5 + p.hex('#7a5a3e') * 0.5
+    p.stain(P_CHEST, 20, 34, 5, 4, '#2a1a12', 0.0, 0.55, 0.15)
+    for k in range(5):
+        y = int(p.rng.integers(4, 44))
+        x = int(p.rng.integers(2, 24))
+        R[y, x:x + int(p.rng.integers(3, 8))] = R[y, x:x + 1] * 0.5 + p.hex('#9a7a58') * 0.5
 
 
 # a 3 x 5 pixel hand: Leah's name, the height chart's ages
@@ -1445,6 +1487,112 @@ def dresser(mat, coll):
     return ob, cols, []
 
 
+def mattress(mat, coll, name='SM_Flat_Mattress', down=False):
+    """
+    The parents' single mattress (0.9 x 1.9 m, 0.17 thick): ticking, piped edges, the middle
+    bowed where it has been slept on. Standing (P.1's barricade): on its foot end against the
+    front door, its top leaning back LEAN m (toward +Y: into the door); pivot at the base's
+    centre, the face to -Y. `down` (P.2, SM_Flat_MattressDown): slid off the door in the night,
+    flat on the boards with its far end rucked up against the wall (+Y).
+    """
+    m = pk.PMesh(atlas=N, density=64)
+    W, L, T = 0.9, 1.9, 0.17
+    LEAN, BOW = 0.26, 0.035
+
+    def mid(u, v):
+        x = (u - 0.5) * W
+        if not down:
+            return Vector((x, LEAN * v - BOW * math.sin(math.pi * v), v * L))
+        # flat on the floor along +Y, the last quarter rucked up: rising and folding back
+        y = (v - 0.5) * L
+        z = T / 2 + 0.02 * math.sin(math.pi * v)
+        if v > 0.72:
+            k = (v - 0.72) / 0.28
+            z += 0.34 * math.sin(k * math.pi * 0.5) ** 1.5
+            y -= 0.18 * k * k
+        return Vector((x, y, z))
+
+    def half(u, v):
+        # thinner at the piped edges: a pillowy, slept-in edge, never a box
+        return T / 2 * (0.7 + 0.3 * math.sin(math.pi * u) ** 0.5) * (0.85 + 0.15 * math.sin(math.pi * v) ** 0.5)
+
+    def normal_side(v):
+        # the side the grids call the front (their winding faces it): -Y standing, the top lying
+        if not down:
+            return Vector((0, -1, 0))
+        return Vector((0, 0, 1))
+
+    def face(u, v, s):
+        return mid(u, v) + normal_side(v) * (half(u, v) * s)
+
+    nu, nv = 5, 6
+    for v0, v1 in ((0.0, 0.5), (0.5, 1.0)):
+        # front (-Y standing / underside lying) and back, each half mapping the whole ticking
+        m.grid(lambda u, v, a=v0, b=v1: face(u, a + (b - a) * v, 1.0), nu, nv, P_TICKING)
+        m.grid(lambda u, v, a=v0, b=v1: face(1 - u, a + (b - a) * v, -1.0), nu, nv, P_TICKING)
+    # the four edges: strips from one face to the other, bulged a little outward (the piping)
+    edge = (P_TICKING[0], P_TICKING[1], P_TICKING[2], P_TICKING[1] + 6)
+    for side in (0.0, 1.0):
+        sx = -1 if side == 0.0 else 1
+
+        def fn(sv, v, side=side, sx=sx):
+            a = face(side, v, 1.0)
+            b = face(side, v, -1.0)
+            p = a.lerp(b, sv)
+            p.x += sx * 0.012 * math.sin(math.pi * sv)
+            return p
+        if side == 0.0:
+            m.grid(lambda sv, v, f=fn: f(1 - sv, v), 2, 10, edge)
+        else:
+            m.grid(fn, 2, 10, edge)
+    for end in (0.0, 1.0):
+        def fe(u, sv, end=end):
+            a = face(u, end, 1.0)
+            b = face(u, end, -1.0)
+            return a.lerp(b, sv)
+        if end == 0.0:
+            m.grid(fe, 5, 2, edge)
+        else:
+            m.grid(lambda u, sv, f=fe: f(1 - u, sv), 5, 2, edge)
+    ob = m.to_object(name, mat, coll)
+    if not down:
+        cols = pk.ucx(name, [((0, LEAN / 2, L / 2), (W, T + LEAN, L))], coll)
+    else:
+        cols = pk.ucx(name, [((0, -0.1, T / 2), (W, L - 0.3, T + 0.02))], coll)
+    return ob, cols, []
+
+
+def chest(mat, coll):
+    """
+    The parents' tallboy, dragged out of their room for the barricade: walnut-effect veneer on a
+    plinth, four drawers (the top one pulled out and crooked, a handle gone from the third: two
+    screw holes), the top's edge chipped; front -Y, pivot at the base centre.
+    """
+    m = pk.PMesh(atlas=N, density=128)
+    W, D, Hh = 0.8, 0.45, 1.1
+    m.box((0, 0, 0.05), (W - 0.04, D - 0.05, 0.1), P_DARK)
+    m.box((0, 0.01, 0.1 + (Hh - 0.13) / 2), (W, D - 0.02, Hh - 0.13), P_CHEST)
+    m.box((0, 0.0, Hh - 0.015), (W + 0.03, D + 0.02, 0.03), P_CHEST, rot=pk.rot_z(0.6))
+    rows = [0.14, 0.38, 0.62, 0.86]
+    for k, z in enumerate(rows):
+        out = 0.07 if k == 3 else 0.0
+        tilt = pk.rot_z(-2.5) if k == 3 else None
+        y = -D / 2 - 0.008 - out
+        m.box((0.0, y + (out / 2 if out else 0), z + 0.1), (W - 0.05, 0.016 + out, 0.21), P_CHEST, rot=tilt)
+        for hx in (-0.2, 0.2):
+            if k == 1 and hx > 0:
+                for sx in (-0.03, 0.03):
+                    m.box((hx + sx, y - 0.009, z + 0.12), (0.008, 0.004, 0.008), P_DARK, by_size=False)
+                continue
+            # a brass bow handle: two posts and the grip
+            for sx in (-0.035, 0.035):
+                m.box((hx + sx, y - 0.016, z + 0.12), (0.008, 0.024, 0.008), P_BRASS, by_size=False)
+            m.box((hx, y - 0.03, z + 0.12), (0.085, 0.01, 0.012), P_BRASS, by_size=False)
+    ob = m.to_object('SM_Flat_Chest', mat, coll)
+    cols = pk.ucx('SM_Flat_Chest', [((0, 0, Hh / 2), (W + 0.03, D + 0.02, Hh))], coll)
+    return ob, cols, []
+
+
 def toys(mat, coll):
     """A scatter on the floor: blocks, a toppled tower, a doll face down, a picture book open."""
     m = pk.PMesh(atlas=N, density=200)
@@ -1865,6 +2013,13 @@ def closet_door(mat, coll, name, inner_sign, inner_region, hook=False):
     return ob, cols, []
 
 
+# her low rail in the closet (closet_inside's frame: Y back from the closet's centre, the leaves
+# at -0.375; Z up): 0.225 m in front of the centre (game z -7.75), 0.98 m up, 0.72 m long
+LOW_RAIL_Y = -0.225
+LOW_RAIL_Z = 0.98
+LOW_RAIL_X = 0.36
+
+
 def closet_inside(mat, coll):
     """
     What a kid's closet holds (pivot at the closet floor's centre, 1.24 x 0.75 m; the leaves at
@@ -1875,6 +2030,10 @@ def closet_inside(mat, coll):
     side; the toy box at the right, flaps open, a teddy's head and a doll's legs over the rim;
     on the shelf a shoe box, a board game and a folded blanket; her crayon on the left wall and
     pencil tallies by the right jamb. The colliders keep the middle 0.6 m clear (radius 0.3).
+    Across the front, just inside the leaves, her own low rail: a broom handle her dad hung on two
+    cords from the coat rail at her height (LOW_RAIL_Z, 0.98 m), her school scarf over it. A
+    nine-year-old standing (head ~1.33 m) cannot pass it; crouched (~0.93 m) she ducks under:
+    P.1's hiding needs the crouch (FEEL r7 #4). Its collider is the handle itself.
     """
     m = pk.PMesh(atlas=N, density=128)
     rail = 1.62
@@ -1921,6 +2080,17 @@ def closet_inside(mat, coll):
     for lx in (0.0, 0.025):
         m.cyl((bx + 0.05 + lx, by - 0.09, 0.2), (bx + 0.06 + lx, by - 0.17, 0.32), 0.012, 5, C_DOLL)
     m.box((0.2, 0.0, 0.025), (0.12, 0.06, 0.05), C_TOYCAR, rot=pk.rot_z(-35), by_size=False)
+    # her low rail: a broom handle on two cords from the coat rail, the scarf over it
+    ly, lz, lx = LOW_RAIL_Y, LOW_RAIL_Z, LOW_RAIL_X
+    m.cyl((-lx, ly, lz), (lx, ly, lz), 0.014, 6, C_EDGE)
+    for x in (-lx + 0.05, lx - 0.05):
+        m.tube([(x, 0.0, rail - 0.01), (x, ly * 0.5, (rail + lz) * 0.5 + 0.02), (x, ly, lz + 0.016)], 0.005, 4, C_LINING, caps=False)
+        m.cyl((x - 0.012, ly, lz), (x + 0.012, ly, lz), 0.02, 6, C_LINING)   # the knot round the handle
+    # the scarf: folded over the handle, the front end longer, a fringe
+    sx0, sx1 = 0.06, 0.2
+    m.quad([Vector((sx0, ly - 0.016, lz - 0.17)), Vector((sx1, ly - 0.02, lz - 0.15)), Vector((sx1, ly - 0.016, lz + 0.012)), Vector((sx0, ly - 0.014, lz + 0.012))], C_CARDI)
+    m.quad([Vector((sx1, ly + 0.016, lz - 0.11)), Vector((sx0, ly + 0.014, lz - 0.12)), Vector((sx0, ly + 0.014, lz + 0.012)), Vector((sx1, ly + 0.016, lz + 0.012))], C_CARDI)
+    m.quad([Vector((sx0, ly - 0.014, lz + 0.012)), Vector((sx1, ly - 0.016, lz + 0.012)), Vector((sx1, ly + 0.016, lz + 0.012)), Vector((sx0, ly + 0.014, lz + 0.012))], C_CARDI)
     # her crayon on the left wall; the pencil tallies on the right, by the leaves
     m.quad([Vector((-0.617, -0.04, 0.18)), Vector((-0.617, 0.32, 0.18)), Vector((-0.617, 0.32, 0.54)), Vector((-0.617, -0.04, 0.54))], C_DRAWING)
     m.quad([Vector((0.617, -0.36, 0.52)), Vector((0.617, -0.36, 0.61)), Vector((0.617, -0.18, 0.61)), Vector((0.617, -0.18, 0.52))], C_TALLY,
@@ -1931,6 +2101,7 @@ def closet_inside(mat, coll):
         ((0.44, 0.18, 0.13), (0.26, 0.31, 0.26)),        # the toy box
         ((-0.47, 0.0, 1.25), (0.3, 0.42, 0.74)),         # the coats bunched left
         ((0.46, 0.0, 1.22), (0.28, 0.4, 0.8)),           # and right
+        ((0.0, LOW_RAIL_Y, LOW_RAIL_Z), (2 * LOW_RAIL_X, 0.03, 0.05)),   # her low rail: duck under it
     ], coll)
     return ob, cols, []
 
@@ -1993,13 +2164,16 @@ def main():
     built.append((ob, cols, emits, [], 'bedroom'))
     for fn in (bookcase, sofa, armchair, coffee_table, dining_table, dinner, radio, kitchen, fridge, calendar, wall_phone, photos,
                tv_cabinet, chest_tv, rug, curtains, arch_blanket, coat_hooks, drawings, kid_bed, kid_desk, toys,
-               kid_wall, kid_floor):
+               kid_wall, kid_floor, chest):
         ob, cols, emits = fn(m_props, coll)
         built.append((ob, cols, emits, [], 'prop'))
     ob, cols, emits, socks = crt(m_props, coll)
     built.append((ob, cols, emits, socks, 'prop'))
     ob, cols, emits, socks = crt_dead(m_props, coll)
     built.append((ob, cols, emits, socks, 'prop'))
+    for nm, dn in (('SM_Flat_Mattress', False), ('SM_Flat_MattressDown', True)):
+        ob, cols, emits = mattress(m_props, coll, nm, dn)
+        built.append((ob, cols, emits, [], 'prop'))
     ob, cols, emits = dresser(m_props, coll)
     built.append((ob, cols, emits, [c for c in ob.children if c.name.startswith('SOCKET_')], 'prop'))
     for name, w, h, reg, side, chain in (('SM_Flat_Door', 0.8, 2.03, P_PAINT, 1, False), ('SM_Flat_FrontDoor', 0.9, 2.03, P_FRONT, 1, True)):

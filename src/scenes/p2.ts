@@ -59,8 +59,9 @@ import { DustMotes } from './flat/dustMotes';
  * Faces: Okoye's key is the cold spill of Leah's set from the closet floor, under his chin
  * (tuning okoyeKey on the set's light while the camera is on him), with the grey window light from
  * the west; Leah's is the same set, from below, and the window.
- * Tuning (scenes.json p2 `tuning`, DT_SceneTuning): hiss, okoyeKey, lookUpFade, birds, birdsIn,
- * drip*, motes, moteDrift, titleBirds, titleSiren, parentsDoorOpen.
+ * Tuning (scenes.json p2 `tuning`, DT_SceneTuning): hiss, okoyeKey, lookUpFade, birdsIn, drip*, motes,
+ * moteDrift, titleBirds, titleSiren, door*Open / closet*Open (the doors at their marks door_*,
+ * FlatScene), closetCrack / closetOpen / closetOpenTime. The birds are scenes.json p2 sounds.birds.
  * Unreal: the Level Sequences p2_morning and p2_title (skippable once seen: a profile flag); the emits are event-track calls.
  */
 /** Her hiss handed over from P.1 (flat/bridge.ts). */
@@ -93,11 +94,12 @@ export default class P2Scene extends FlatScene {
   private readonly tvPower = this.lightDef('tv').intensity;
   /** Okoye's face when he kneels in the closet doorway (world, m): scenes.json p2 mark `okoye_face` (the shot test's look-at point). */
   private readonly okoyeFace = this.mark('okoye_face').pos;
+  /** The closet's hinge line (z of mark door_closet_l): a cutscene camera behind it is inside. */
+  private readonly closetZ = this.mark('door_closet_l').pos[2];
   private readonly tune = {
     hiss: this.tuningValue('hiss', 0.03),
     okoyeKey: this.tuningValue('okoyeKey', 2.2),
     lookUpFade: this.tuningValue('lookUpFade', 1.2),
-    birds: this.tuningValue('birds', 0.022),
     birdsIn: this.tuningValue('birdsIn', 2.5),
     dripFirst: this.tuningValue('dripFirst', 1.6),
     dripEvery: this.tuningValue('dripEvery', 2.7),
@@ -106,7 +108,9 @@ export default class P2Scene extends FlatScene {
     moteDrift: this.tuningValue('moteDrift', 0.035),
     titleBirds: this.tuningValue('titleBirds', 0.016),
     titleSiren: this.tuningValue('titleSiren', 0.014),
-    parentsDoorOpen: this.tuningValue('parentsDoorOpen', 168),
+    closetCrack: this.tuningValue('closetCrack', 15),
+    closetOpen: this.tuningValue('closetOpen', 96),
+    closetOpenTime: this.tuningValue('closetOpenTime', 1.3),
   };
   /** Seconds to the next drip (< 0: not dripping); drips so far. */
   private dripIn = -1;
@@ -140,10 +144,12 @@ export default class P2Scene extends FlatScene {
    * pool of the grey light, so the eye finds them), burnt-out candles.
    */
   private dress(): void {
-    // the bookcase toppled forward off the door (books under it), the sofa shoved round
-    const bc = this.addModel('model.flat.bookcase', [1.05, 0, 2.25], 0);
-    bc.rotation.set(-Math.PI / 2, -Math.PI / 2 + 0.18, 0, 'YXZ');
-    bc.position.set(1.05, 0.3, 2.2);
+    // the bookcase toppled forward off the door, on its face over its books (scenes.json p2 mark
+    // bookcase_toppled: where it lies and its yaw; pitched 90 deg forward about its own X, which a
+    // set row's yaw cannot say, so it is placed here)
+    const bm = this.mark('bookcase_toppled');
+    const bc = this.addModel('model.flat.bookcase', bm.pos, bm.yaw);
+    bc.rotation.set(-Math.PI / 2, THREE.MathUtils.degToRad(bm.yaw), 0, 'YXZ');
     // the sofa and the armchair shoved round, the coffee table; the two dead TVs on the floor: the
     // father's set fallen on its back in the hall, belts cut, the dead glass up in the grey from
     // the parents' open door, and the living-room set pulled off its cabinet onto the boards, its
@@ -179,8 +185,8 @@ export default class P2Scene extends FlatScene {
     this.okoye = this.addCast('model.okoye_young', this.mark('okoye_young').pos, this.mark('okoye_young').yaw, 'A_OkoyeYoung_Kneel', 'okoye', 1);
     this.okoye.obj.visible = false;
     this.leah = this.addCast('model.leah_young', this.mark('young_leah').pos, this.mark('young_leah').yaw, 'A_LeahYoung_Huddle', 'youngleah', 3);
-    // the door of her parents' room stands open (the way the thing went): its grey falls in the hall
-    this.swingDoor(this.doors.parents, this.tune.parentsDoorOpen, 0);
+    // (the door of her parents' room stands open, the way the thing went: tuning doorParentsOpen;
+    // its grey falls in the hall)
     // her set, still on, in her arms against her chest. Placed in the scene (not parented to
     // her): the door-open shot is from her eyes with her body hidden, and the set and its light
     // (the faces' key from below) stay.
@@ -257,13 +263,13 @@ export default class P2Scene extends FlatScene {
       this.hiss = this.bridged ?? ctx.audio.play('sfx.p1.tv', { loop: true, volume: this.tune.hiss, offset: 2.7, noCaption: true });
       this.bridged = null;
       this.hiss.setVolume(this.tune.hiss, 1.5);
-      this.birds = ctx.audio.play('amb.p2.birds', { loop: true, volume: 0.0, position: new THREE.Vector3(-2.6, 2.0, -6.1), refDistance: 3 });
-      this.birds.setVolume(this.tune.birds, this.tune.birdsIn);
-      this.swingDoor(this.doors.closetL, 15, 0);
+      // the birds outside her window (scenes.json p2 sounds.birds), up with the picture
+      this.birds = this.playSound('birds', { fadeIn: this.tune.birdsIn });
+      this.swingDoor(this.doors.closetL, this.tune.closetCrack, 0);
       this.dripIn = this.tune.dripFirst;
       this.drips = 0;
     } else if (name === 'p2.door_open') {
-      this.swingDoor(this.doors.closetL, 96, 1.3);
+      this.swingDoor(this.doors.closetL, this.tune.closetOpen, this.tune.closetOpenTime);
     } else if (name === 'p2.look_up') {
       this.leah.takes.play('A_LeahYoung_HuddleLook', this.tune.lookUpFade);
     } else if (name === 'p2.black') {
@@ -296,6 +302,13 @@ export default class P2Scene extends FlatScene {
     }
     // on Okoye's singles the set is his key from below (a motivated face light, eased in)
     const on = ctx.cutscenes.playing === 'p2_morning' && this.okoye.obj.visible && this.leah.obj.visible && this.shotOnOkoye(ctx);
+    // the door shot (okoye_in, from the back of the closet, over where she huddles): her set is out
+    // of the shot with her, and its light with it, so the leaf swings open dark and Okoye is a
+    // silhouette against the grey dawn in the gap, only his suit's screen alight (ART r7 #2); the cut
+    // to his single brings her, the set and its key back together
+    const doorShot = ctx.cutscenes.playing === 'p2_morning' && ctx.activeCamera === ctx.cutscenes.camera &&
+      ctx.cutscenes.camera.position.z < this.closetZ && !this.leah.obj.visible;
+    this.tv.visible = !doorShot;
     this.key += ((on ? this.tune.okoyeKey : 1) - this.key) * Math.min(1, dt * 4);
     this.tvLight.intensity = this.tvPower * this.key * (0.85 + 0.6 * (this.flicker() - 0.82));
   }

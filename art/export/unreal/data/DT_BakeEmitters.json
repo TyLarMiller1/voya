@@ -375,11 +375,11 @@
       "Y": 30,
       "Z": 12
     },
-    "RadiusCm": 150,
+    "RadiusCm": 110,
     "Color": {
-      "R": 1.5,
-      "G": 0.68,
-      "B": 0.19
+      "R": 1.9,
+      "G": 0.86,
+      "B": 0.24
     },
     "Wrap": 0.3,
     "HasDirection": false,
@@ -388,8 +388,8 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.6,
-    "Note": "the candle stub on the hall floor (the father stands over it later)"
+    "Falloff": 2,
+    "Note": "the candle stub on the hall floor (the father stands over it later): a tight pool, the hall dark either side of it"
   },
   {
     "Name": "flat__night__barricade_stub",
@@ -399,8 +399,8 @@
     "Index": 5,
     "Id": "barricade_stub",
     "Location": {
-      "X": -105,
-      "Y": 45,
+      "X": -60,
+      "Y": -8,
       "Z": 56
     },
     "RadiusCm": 210,
@@ -417,7 +417,7 @@
       "Z": 0
     },
     "Falloff": 2,
-    "Note": "the opening's key: the stub on the coffee table dragged to the barricade, under the father; a low warm pool on the table, the boards, the barricade, falling off into the dark by ~2 m"
+    "Note": "the opening's key: the stub on the coffee table dragged out between Leah and her mother; a low warm pool on the table, the boards, the barricade's front, falling off into the dark by ~2 m"
   },
   {
     "Name": "flat__night__dresser",
@@ -431,11 +431,11 @@
       "Y": -90,
       "Z": 98
     },
-    "RadiusCm": 260,
+    "RadiusCm": 190,
     "Color": {
-      "R": 1.2,
-      "G": 0.55,
-      "B": 0.15
+      "R": 1.4,
+      "G": 0.64,
+      "B": 0.17
     },
     "Wrap": 0.3,
     "HasDirection": false,
@@ -444,7 +444,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.55,
+    "Falloff": 1.9,
     "Note": "the dresser candle by Leah's door: her room's only warm light, the way in"
   },
   {

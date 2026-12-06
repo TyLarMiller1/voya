@@ -38,7 +38,7 @@ import { DialogueSystem } from '../../dialogue/DialogueSystem';
  * Unreal: the shells and props are SM_ meshes placed at the same coordinates (cm, see
  * schema.ts); prelight -> baked lighting (or a lightmass-free vertex-colour bake);
  * the candles -> BP_Candle (point light + flame card + flicker curve); doors ->
- * a BP_Door with its hinge at SOCKET_Hinge.
+ * a BP_Door with its hinge at SOCKET_Hinge, placed at the scene's door_* marks (FLAT_DOORS).
  */
 
 export type AptMode = 'night' | 'dawn';
@@ -103,6 +103,22 @@ interface Candle {
   phase: number;
   lit: boolean;
 }
+
+/**
+ * The flat's six doors: the scene mark that places each (scenes.json p1 / p2 `marks`, DT_Marks:
+ * the shut slab's base centre and yaw), its kit model, the way it swings open (+1 / -1 about +Y),
+ * whether it blocks Leah (the leaves of the closet and the front door never stand in her way),
+ * and the tuning key (deg) of how far open it stands when the scene starts. Unreal: BP_Door
+ * actors at those marks, the swing sign and start angle as instance properties.
+ */
+const FLAT_DOORS = [
+  { id: 'leah', mark: 'door_leah', asset: 'model.flat.door', sign: -1, collide: true, open: 'doorLeahOpen' },
+  { id: 'parents', mark: 'door_parents', asset: 'model.flat.door', sign: -1, collide: true, open: 'doorParentsOpen' },
+  { id: 'bath', mark: 'door_bath', asset: 'model.flat.door', sign: 1, collide: true, open: 'doorBathOpen' },
+  { id: 'front', mark: 'door_front', asset: 'model.flat.front_door', sign: -1, collide: false, open: 'doorFrontOpen' },
+  { id: 'closetL', mark: 'door_closet_l', asset: 'model.flat.closet_door', sign: -1, collide: false, open: 'closetLeftOpen' },
+  { id: 'closetR', mark: 'door_closet_r', asset: 'model.flat.closet_door_r', sign: 1, collide: false, open: 'closetRightOpen' },
+] as const;
 
 const _eye = new THREE.Vector3();
 const _q = new THREE.Quaternion();
@@ -182,13 +198,12 @@ export abstract class FlatScene extends BaseScene {
     const placed = this.placeSet('flat', { variant: this.mode, emit: { glass, crt: this.crtScreen ?? undefined } });
     for (const e of placed.get('crt')?.emits ?? []) remapUVs(e.geometry, [0, 0.5, 0.5, 1]);
 
-    // ---- doors on their hinges
-    this.doors.leah = this.addDoor('model.flat.door', 0.8, [0.4, 0, -4.6], Math.PI, -1, night ? 92 : 100, true);
-    this.doors.parents = this.addDoor('model.flat.door', 0.8, [-0.5, 0, -1.85], Math.PI / 2, -1, 0, true);
-    this.doors.bath = this.addDoor('model.flat.door', 0.8, [0.5, 0, -3.95], -Math.PI / 2, 1, 34, true);
-    this.doors.front = this.addDoor('model.flat.front_door', 0.9, [2.0, 0, 1.55], -Math.PI / 2, -1, night ? 0 : 22, false);
-    this.doors.closetL = this.addDoor('model.flat.closet_door', 0.6, [-0.62, 0, -7.6], 0, -1, night ? 82 : 14, false);
-    this.doors.closetR = this.addDoor('model.flat.closet_door_r', 0.6, [0.62, 0, -7.6], Math.PI, 1, night ? 78 : 0, false);
+    // ---- doors on their hinges (scenes.json marks door_*: the shut slab's base centre and yaw;
+    // how far each starts open is the scene's tuning door*Open)
+    for (let i = 0; i < FLAT_DOORS.length; i++) {
+      const d = FLAT_DOORS[i];
+      this.doors[d.id] = this.addDoor(d.asset, d.mark, d.sign, this.tuningValue(d.open, 0), d.collide);
+    }
 
     // window glow: the light itself in the glass (sodium round the curtains at night, grey at
     // dawn): sets.json flat glows 'window', by time of day
@@ -198,14 +213,20 @@ export abstract class FlatScene extends BaseScene {
   }
 
   /**
-   * A door on its hinge. `closed`: the yaw of the shut slab (it runs from the hinge along
-   * (cos, 0, -sin)); `sign`: the way it opens; `deg`: how far open it starts. With
-   * `collide` its slab gets a collider that follows it (setDoor).
+   * A door on its hinge, at scene mark `mark` (the shut slab's base centre and its yaw, as a
+   * placed mesh: the slab runs from its hinge along (cos, 0, -sin) of the yaw). The kit's doors
+   * hinge on their local -X edge (SOCKET_Hinge), so the width and the hinge come from the model:
+   * a re-exported door moves its hinge with it. `sign`: the way it swings open; `deg`: how far
+   * open it starts. With `collide` its slab gets a collider that follows it (setDoor).
    */
-  protected addDoor(asset: string, width: number, hinge: Vec3Tuple, closed: number, sign: number, deg: number, collide: boolean): Door {
-    const pivot = new THREE.Group();
-    pivot.position.set(...hinge);
+  protected addDoor(asset: string, mark: string, sign: number, deg: number, collide: boolean): Door {
+    const m = this.mark(mark);
+    const closed = THREE.MathUtils.degToRad(m.yaw);
     const model = this.ctx.assets.getModel(asset);
+    const sock = model.getObjectByName('SOCKET_Hinge');
+    const width = sock ? Math.abs(sock.position.x) * 2 : 0.8;
+    const pivot = new THREE.Group();
+    pivot.position.set(m.pos[0] - Math.cos(closed) * width / 2, m.pos[1], m.pos[2] + Math.sin(closed) * width / 2);
     // the slab spans local x -w/2..w/2 with its hinge at -w/2; the kit models face -Y in Blender (+Z here)
     model.position.set(width / 2, 0, 0);
     pivot.add(model);

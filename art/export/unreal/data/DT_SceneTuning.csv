@@ -5,7 +5,18 @@ test_room__tvStaticLevel,test_room,tvStaticLevel,0.035,ratio,the TV's static loo
 test_room__cineStaticDb,test_room,cineStaticDb,-9,dB,the figure's static under the score while a cutscene plays
 test_room__cineStaticGlide,test_room,cineStaticGlide,0.8,s,how long the figure's static takes to settle under (and come back from) a cutscene
 p1__fadeIn,p1,fadeIn,3.2,s,the opening comes out of black
-p1__openingPitch,p1,openingPitch,-8,deg,"her look as the picture comes up: a little down, on the barricade candle (the frame's key)"
+p1__gazeLift,p1,gazeLift,18,deg,"the opening's look rests this far below a speaker's face (the face in the frame's upper half, the candle on the table still in the lower frame); the picture comes up on her mother's face"
+p1__gazeRate,p1,gazeRate,1.1,Hz,the opening's soft look-at: how fast her eyes drift to whoever speaks (1 - exp(-rate dt) a frame)
+p1__gazeIdle,p1,gazeIdle,1.6,s,the look-at waits this long after the player last looked or moved: the player always overrides it
+p1__handsTvKey,p1,handsTvKey,0.3,ratio,"the set's cold light (x its power) while it is in her mother's hands: the barricade candle keys her face, warm from below"
+p1__doorLeahOpen,p1,doorLeahOpen,92,deg,Leah's door (mark door_leah) stands open this far
+p1__doorParentsOpen,p1,doorParentsOpen,0,deg,the parents' door (mark door_parents): shut
+p1__doorBathOpen,p1,doorBathOpen,34,deg,the bathroom door (mark door_bath): ajar
+p1__doorFrontOpen,p1,doorFrontOpen,0,deg,the front door (mark door_front): shut behind the barricade
+p1__closetLeftOpen,p1,closetLeftOpen,82,deg,"the closet's left leaf (mark door_closet_l), open for her (and as the closet cutscene starts)"
+p1__closetRightOpen,p1,closetRightOpen,78,deg,"the closet's right leaf (mark door_closet_r), open"
+p1__holdParentsOpen,p1,holdParentsOpen,40,deg,the hold: the parents' door left ajar behind the father (the way the thing comes)
+p1__holdBathOpen,p1,holdBathOpen,80,deg,the hold: the bathroom door open (the way the thing goes)
 p1__openingPace,p1,openingPace,0.7,ratio,her pace while the opening has her free in the living room (Input.moveScale): a frightened child's shuffle
 p1__youngWalk,p1,youngWalk,100,cm/s,young Leah's walk
 p1__youngRun,p1,youngRun,240,cm/s,young Leah's run (it costs the set's battery runFactor times faster)
@@ -14,6 +25,7 @@ p1__nudge,p1,nudge,2.2,cm,"held in the opening, a push on the move keys shifts h
 p1__nudgeGap,p1,nudgeGap,1.1,s,at most one pyjama rustle per push this often
 p1__kneelMin,p1,kneelMin,75,cm,"the closest her mother kneels to her (nearer than the authored gap, she kneels where she is)"
 p1__kneelIn,p1,kneelIn,1.3,s,her mother steps in and goes down on one knee
+p1__approachSpeed,p1,approachSpeed,90,cm/s,"from her opening mark (behind the barricade candle, ~2 m off) her mother crosses to Leah at this pace before she kneels"
 p1__rise,p1,rise,1.6,s,her mother rises after the hand-over
 p1__asideAt,p1,asideAt,1.6,s,after the set leaves her hands her mother steps aside (mark mother_aside)
 p1__asideDur,p1,asideDur,1.8,s,the step aside
@@ -57,12 +69,13 @@ p1__silenceAir,p1,silenceAir,0.06,ratio,"the room tone in the scare's silence: a
 p1__screamOcclusion,p1,screamOcclusion,0.45,ratio,"the scream through the wall (0..1 occlusion): M -8.6 LUFS, ~4 LU over the dialogue"
 p1__ledBlinkLow,p1,ledBlinkLow,1.2,Hz,the battery lamp blinks amber when low
 p1__ledBlinkEmpty,p1,ledBlinkEmpty,2.2,Hz,and red near empty
-p1__holdCarryPitch,p1,holdCarryPitch,-6,deg,"the set in her arms, turned down about her eye: low in the frame (ViewArms carry)"
-p1__holdCarryYaw,p1,holdCarryYaw,-4,deg,and turned a little right: the set off the frame's centre
+p1__holdCarryPitch,p1,holdCarryPitch,-9,deg,"the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)"
+p1__holdCarryYaw,p1,holdCarryYaw,-9,deg,and turned a little right: the set off the frame's centre
+p1__walkTvRange,p1,walkTvRange,190,cm,the walk: the set's light in her arms reaches this far (a pool round her; the hall beyond is left to its candles and the dark; ART r7 #7)
+p1__walkTvAhead,p1,walkTvAhead,50,cm,"the walk: that light this far ahead of her eye (camera space, low)"
 p2__hiss,p2,hiss,0.03,ratio,"her set's hiss, carried over from P.1 (volume)"
 p2__okoyeKey,p2,okoyeKey,2.2,ratio,on Okoye's singles her set is his key from below: its light x this
 p2__lookUpFade,p2,lookUpFade,1.2,s,young Leah lifts her head to him (crossfade)
-p2__birds,p2,birds,0.022,ratio,the morning birds through the bedroom window (volume)
 p2__birdsIn,p2,birdsIn,2.5,s,they come up with the picture over this
 p2__dripFirst,p2,dripFirst,1.6,s,from the picture's first light to the bathroom tap's first drip (captioned once)
 p2__dripEvery,p2,dripEvery,2.7,s,then a drip about this often
@@ -71,7 +84,15 @@ p2__motes,p2,motes,36,count,dust motes in the light: the bedroom window's beam i
 p2__moteDrift,p2,moteDrift,3.5,cm/s,"their drift (they rise and sink and wander, never fall)"
 p2__titleBirds,p2,titleBirds,0.016,ratio,the title sequence: the birds far off and thin (volume)
 p2__titleSiren,p2,titleSiren,0.014,ratio,and a siren a long way away
-p2__parentsDoorOpen,p2,parentsDoorOpen,168,deg,"the parents' door, swung open into the hall and back against its wall"
+p2__doorLeahOpen,p2,doorLeahOpen,100,deg,Leah's door (mark door_leah) stands open this far
+p2__doorParentsOpen,p2,doorParentsOpen,168,deg,"the parents' door (mark door_parents), swung open into the hall and back against its wall: the way the thing went"
+p2__doorBathOpen,p2,doorBathOpen,34,deg,"the bathroom door (mark door_bath), ajar: the tap drips behind it"
+p2__doorFrontOpen,p2,doorFrontOpen,22,deg,"the front door (mark door_front), ajar on the landing: the barricade pushed in"
+p2__closetLeftOpen,p2,closetLeftOpen,14,deg,the closet's left leaf (mark door_closet_l) at its crack
+p2__closetRightOpen,p2,closetRightOpen,0,deg,"the closet's right leaf (mark door_closet_r), shut"
+p2__closetCrack,p2,closetCrack,15,deg,p2.setup: the left leaf as the picture comes up
+p2__closetOpen,p2,closetOpen,96,deg,p2.door_open: Okoye opens the left leaf this far
+p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_1__muteSeconds,1_1,muteSeconds,5,s,how long the set stays mute after a press
 1_1__scareMuteSeconds,1_1,scareMuteSeconds,7,s,the first mute runs longer: the room has to come back before the set does
 1_1__muteAt,1_1,muteAt,1.1,s,the OSD turns from POWER LOCKED to MUTE and the sound cuts

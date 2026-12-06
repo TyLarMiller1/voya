@@ -4,4 +4,4 @@ flat__table2,flat,table2,"(X=-52,Y=-198,Z=75)",5.5,False,"(X=0,Y=0)","(X=0,Y=0,Z
 flat__kitchen,flat,kitchen,"(X=80,Y=-250,Z=90)",7,True,"(X=70,Y=50)","(X=72,Y=-245,Z=90.2)",
 flat__hall,flat,hall,"(X=295,Y=30,Z=0)",8,True,"(X=120,Y=120)","(X=295,Y=30,Z=0.4)",on the hall floor
 flat__dresser,flat,dresser,"(X=481,Y=-90,Z=86.2)",10,True,"(X=65,Y=40)","(X=484,Y=-100,Z=86.4)",Leah's room: the way in (P.1 moves the aux light here)
-flat__barricade,flat,barricade,"(X=-105,Y=45,Z=42)",6,True,"(X=80,Y=50)","(X=-100,Y=20,Z=42.3)","the stub on the coffee table dragged to the barricade (sets.json flat_p1): the father works over it; P.1's opening key, in frame from where Leah stands"
+flat__barricade,flat,barricade,"(X=-60,Y=-8,Z=42)",6,True,"(X=80,Y=50)","(X=-60,Y=17,Z=42.3)","the stub on the coffee table dragged out (sets.json flat_p1): P.1's opening key, between Leah and her mother, lighting her face from below; the father works in its spill at the barricade"

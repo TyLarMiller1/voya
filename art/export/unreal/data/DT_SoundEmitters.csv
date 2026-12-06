@@ -9,6 +9,7 @@ p1__door_crack,p1,door_crack,sfx.p1.creak,"(X=760,Y=-40,Z=100)",0.35,100,False,b
 p1__floorboard,p1,floorboard,sfx.p1.creak,"(X=320,Y=10,Z=10)",0.6,150,False,beat floorboard: a board in the hall
 p1__scream,p1,scream,sfx.p1.scream,"(X=20,Y=-80,Z=150)",3.9,600,False,"through the wall (occluded p1 SCREAM_OCCLUSION 0.45): M -8.6 LUFS, ~4 LU over the dialogue, peak -2.2 dBFS"
 p2__tap,p2,tap,sfx.drip,"(X=345,Y=105,Z=85)",0.3,120,False,"the bathroom tap through its open door: a drip on game time (p2.ts, tuning drip*), the first one captioned"
+p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morning birds outside Leah's window (west): up with the picture over tuning birdsIn, cut with the black (p2.black)"
 1_1__city,1_1,city,amb.apt.city,"(X=260,Y=-30,Z=140)",1,220,True,"the street eight metres down, through the window glass (level: stayBright BED.city)"
 1_2__hum,1_2,hum,amb.shop.hum,"(X=160,Y=-50,Z=160)",1,300,True,"the shop's fluorescent hum, from the batten (OKOYE_MIX.hum)"
 1_2__street,1_2,street,amb.shop.street,"(X=-420,Y=-90,Z=140)",1,300,True,the street through the window glass (occluded; OKOYE_MIX.street)

@@ -150,6 +150,21 @@
     "Note": "the bathroom tap through its open door: a drip on game time (p2.ts, tuning drip*), the first one captioned"
   },
   {
+    "Name": "p2__birds",
+    "Scene": "p2",
+    "Id": "birds",
+    "Sound": "amb.p2.birds",
+    "Location": {
+      "X": 610,
+      "Y": -260,
+      "Z": 200
+    },
+    "Volume": 0.022,
+    "RefDistanceCm": 300,
+    "Loop": true,
+    "Note": "the morning birds outside Leah's window (west): up with the picture over tuning birdsIn, cut with the black (p2.black)"
+  },
+  {
     "Name": "1_1__city",
     "Scene": "1_1",
     "Id": "city",

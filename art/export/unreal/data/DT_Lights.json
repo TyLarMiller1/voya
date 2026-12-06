@@ -243,8 +243,8 @@
     "Color": "#ff9a4c",
     "Intensity": 1.7,
     "Location": {
-      "X": -105,
-      "Y": 45,
+      "X": -60,
+      "Y": -8,
       "Z": 62
     },
     "AttenuationRadiusCm": 240,
@@ -270,7 +270,7 @@
       "Z": 0
     },
     "Flicker": "beats",
-    "Note": "moves with the beats: the opening's key, the barricade candle on the coffee table (warm, low, under the father and behind the mother), then the dresser candle on the walk, then his chest set's cold light at the hold"
+    "Note": "moves with the beats: the opening's key, the barricade candle on the coffee table (warm, low, under the mother's face and in front of the father), then the dresser candle on the walk, then his chest set's cold light at the hold"
   },
   {
     "Name": "p1__tv",
