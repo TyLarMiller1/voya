@@ -33,7 +33,10 @@ export type FoleyLevel = readonly [number, 'M' | 'S', number];
  * measured in play are unchanged), except where the FEEL review asked for a change:
  * doorStreet -5 dB (1.1b's door shutting sat at a line's loudness), clockTick +2 dB
  * (the dusk time skip was carried by an inaudible beep), shopHum +1.5 dB and with
- * 300 Hz-1 kHz content (the 1.2 bed vanished on laptop speakers).
+ * 300 Hz-1 kHz content (the 1.2 bed vanished on laptop speakers). The gusting/variable
+ * beds (winds, traffic, wires, the flat's city and room, the siren) are matched by their
+ * integrated loudness in play, measured at the output against the old placeholders: a
+ * short-term-max match had left them 1.2-3.9 LU quieter.
  */
 export const FOLEY_LEVELS = {
   dropBright: [-25.1, 'M', -8],
@@ -76,7 +79,7 @@ export const FOLEY_LEVELS = {
   mainsHum: [-15.7, 'S', -4],
   tubeBuzz: [-16.1, 'S', -5],
   rainDistant: [-18.4, 'S', -6],
-  sirenDistant: [-11.7, 'S', -8],
+  sirenDistant: [-9.2, 'S', -5.5],
   tvHiss: [-7.9, 'S', -2],
   tvHissFlat: [-8.2, 'S', -2],
   screenHiss: [-8.1, 'S', -2],
@@ -85,14 +88,14 @@ export const FOLEY_LEVELS = {
   tuningCarrier: [-12.6, 'S', -7],
   tvWarp: [-17.5, 'S', -6],
   endDrone: [-13.8, 'S', -4],
-  windStreet: [-24.8, 'S', -10],
-  windHouse: [-22.4, 'S', -9],
-  wires: [-13.4, 'S', -5],
-  trafficStreet: [-29.3, 'S', -14],
-  trafficHouse: [-25.9, 'S', -12],
-  trafficShop: [-23.2, 'S', -10],
-  cityApt: [-21.8, 'S', -9],
-  roomApt: [-25.3, 'S', -13],
+  windStreet: [-20.9, 'S', -6.1],
+  windHouse: [-19.9, 'S', -6.5],
+  wires: [-11.2, 'S', -2.8],
+  trafficStreet: [-28.1, 'S', -12.8],
+  trafficHouse: [-24.4, 'S', -10.5],
+  trafficShop: [-20.2, 'S', -7],
+  cityApt: [-19.9, 'S', -7.1],
+  roomApt: [-23.7, 'S', -11.4],
   fridgeHum: [-14.1, 'S', -4],
   fridgeApt: [-14.7, 'S', -4],
   shopHum: [-15.2, 'S', -4],

@@ -58,10 +58,10 @@
    "synth": "sirenDistant",
    "loop": true,
    "seconds": 9.4,
-   "lufsM": -9.3,
-   "lufsS": -11.7,
-   "peakDb": -8,
-   "sha1": "9ac84fa2d168f1f46df0c6330b4eadc1cd57b215"
+   "lufsM": -6.8,
+   "lufsS": -9.2,
+   "peakDb": -5.5,
+   "sha1": "c7d2c300ee9645f56ce8457babb8d418548cbf4b"
   },
   {
    "id": "sfx.drip",
@@ -118,30 +118,30 @@
    "synth": "windStreet",
    "loop": true,
    "seconds": 17.3,
-   "lufsM": -23.9,
-   "lufsS": -24.8,
-   "peakDb": -14.2,
-   "sha1": "8d78564d4a28aa5497a223bbcdf0176866926694"
+   "lufsM": -20,
+   "lufsS": -20.9,
+   "peakDb": -10.3,
+   "sha1": "49d724d9205e75f124f34bf91678366df3c972c6"
   },
   {
    "id": "amb.street.wires",
    "synth": "wires",
    "loop": true,
    "seconds": 13.7,
-   "lufsM": -12.7,
-   "lufsS": -13.4,
-   "peakDb": -6.2,
-   "sha1": "1af72b25d47f8cf33345cde7413a27b9f2fc3001"
+   "lufsM": -10.5,
+   "lufsS": -11.2,
+   "peakDb": -4,
+   "sha1": "3a67806d98b2a8cca0aa9fd3a9503a9819bf83ae"
   },
   {
    "id": "amb.street.traffic",
    "synth": "trafficStreet",
    "loop": true,
    "seconds": 23.9,
-   "lufsM": -27.5,
-   "lufsS": -29.3,
-   "peakDb": -17.1,
-   "sha1": "4dd5591c83c20838d091e568e9c204c406a38d87"
+   "lufsM": -26.3,
+   "lufsS": -28.1,
+   "peakDb": -15.9,
+   "sha1": "97f5ec804f71c840d6705740a4cd741375497cda"
   },
   {
    "id": "sfx.bird.chirp",
@@ -308,10 +308,10 @@
    "synth": "trafficHouse",
    "loop": true,
    "seconds": 19.7,
-   "lufsM": -23.2,
-   "lufsS": -25.9,
-   "peakDb": -12.7,
-   "sha1": "5e5827f3f786c0abe8326e77ec32cc7e24380aa8"
+   "lufsM": -21.7,
+   "lufsS": -24.4,
+   "peakDb": -11.2,
+   "sha1": "5db5d7d7905be9bd9897e3ba1fe2a103a516090f"
   },
   {
    "id": "amb.1_4.fridge_hum",
@@ -328,10 +328,10 @@
    "synth": "windHouse",
    "loop": true,
    "seconds": 15.1,
-   "lufsM": -21.5,
-   "lufsS": -22.4,
-   "peakDb": -12.1,
-   "sha1": "6dd078a2cc1c894aa46868e0fe2d94de77d98d50"
+   "lufsM": -19,
+   "lufsS": -19.9,
+   "peakDb": -9.6,
+   "sha1": "b589d4956df3711757aeec303b28927ad8d7b5d4"
   },
   {
    "id": "sfx.1_4.pot",
@@ -428,20 +428,20 @@
    "synth": "roomApt",
    "loop": true,
    "seconds": 10.9,
-   "lufsM": -24.7,
-   "lufsS": -25.3,
-   "peakDb": -14.4,
-   "sha1": "982baf7dcc3fdb8e189cf3bc137f92ce22b758d1"
+   "lufsM": -23.1,
+   "lufsS": -23.7,
+   "peakDb": -12.8,
+   "sha1": "5d2a07b3714071365f16a40fce7c20923662f445"
   },
   {
    "id": "amb.apt.city",
    "synth": "cityApt",
    "loop": true,
    "seconds": 22.3,
-   "lufsM": -19.8,
-   "lufsS": -21.8,
-   "peakDb": -9.8,
-   "sha1": "e30fff4157b783e1c366185147ddb341f8543188"
+   "lufsM": -17.9,
+   "lufsS": -19.9,
+   "peakDb": -7.9,
+   "sha1": "f75df20aa156292ebdbdeaf7f59ecc4486e65427"
   },
   {
    "id": "sfx.apt.fridge",
@@ -518,10 +518,10 @@
    "synth": "trafficShop",
    "loop": true,
    "seconds": 21.1,
-   "lufsM": -21.1,
-   "lufsS": -23.2,
-   "peakDb": -12,
-   "sha1": "14cef1095d2cb0132d8092caf45fb0463d3b68bf"
+   "lufsM": -18.1,
+   "lufsS": -20.2,
+   "peakDb": -9,
+   "sha1": "6a4bb59883d12c16198fe84391786456dcd4eeb9"
   },
   {
    "id": "amb.shop.radio_hiss",

@@ -1620,7 +1620,7 @@ async function foleyPlaceholders(browser) {
   await page.keyboard.up('KeyW');
   const st = await page.evaluate(() => {
     const g = window.__game;
-    const lino = g.collision.boxes.find((b) => b.name === 'floor_lino');
+    const lino = g.scenes.current.collision.boxes.find((b) => b.name === 'floor_lino');
     return { box: lino?.surface, under: g.player.state.surface, bank: g.audio.steps?.tile?.length ?? 0 };
   });
   check('foley: 1.4\'s kitchen floor is tile underfoot, with a tile step bank', st.box === 'tile' && st.under === 'tile' && st.bank > 0, JSON.stringify(st));
