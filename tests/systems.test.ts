@@ -23,11 +23,16 @@ vi.mock('../src/assets/placeholderModels', () => {
   return { makePlaceholderModel: () => model('placeholder'), makeMissingModel: () => model('missing'), prepareLoadedModel: () => {} };
 });
 vi.mock('../src/audio/placeholderAudio', () => ({ makePlaceholderBuffer: async () => null }));
-const gltfLoad = vi.fn<(url: string) => Promise<{ scene: THREE.Object3D; animations: unknown[] }>>();
+const gltfLoad = vi.fn<(url: string, loader?: { plugins: ((parser: unknown) => unknown)[] }) => Promise<{ scene: THREE.Object3D; animations: unknown[] }>>();
 vi.mock('three/examples/jsm/loaders/GLTFLoader.js', () => ({
   GLTFLoader: class {
+    plugins: ((parser: unknown) => unknown)[] = [];
+    register(p: (parser: unknown) => unknown) {
+      this.plugins.push(p);
+      return this;
+    }
     loadAsync(url: string) {
-      return gltfLoad(url);
+      return gltfLoad(url, this);
     }
   },
 }));
@@ -217,6 +222,7 @@ describe('AssetManager', () => {
         'tex.none': { type: 'texture', placeholder: { pattern: 'noise', colors: ['#000'] } },
         'model.real': { type: 'model', src: 'models/real.glb', placeholder: { shape: 'box' } },
         'model.none': { type: 'model', placeholder: { shape: 'box' } },
+        'model.b': { type: 'model', src: 'models/b.glb', placeholder: { shape: 'box' } },
       },
     }) as unknown as AssetManifest;
 
@@ -287,6 +293,49 @@ describe('AssetManager', () => {
     await am.load('model.real');
     expect(am.getModel('model.real').name).toBe('glb');
     expect(gltfLoad).toHaveBeenCalledTimes(1);
+  });
+
+  it('GLB atlases by uri: one texture shared by every model, freed only when no model or live scene uses it (ENG r4 #4)', async () => {
+    const decoded: string[] = [];
+    // a GLB with one material whose map is the shared atlas at ../textures/T_A_D.png
+    gltfLoad.mockImplementation(async (url, loader) => {
+      const parser = {
+        json: { textures: [{ source: 0 }], images: [{ uri: '../textures/T_A_D.png' }] },
+        options: { path: url.replace(/[^/]*$/, '') },
+        textureLoader: {},
+        loadTextureImage: async () => {
+          decoded.push(url);
+          return new THREE.Texture();
+        },
+      };
+      const plugin = loader?.plugins[0](parser) as { loadTexture(i: number): Promise<THREE.Texture> };
+      const map = await plugin.loadTexture(0);
+      const scene = new THREE.Group();
+      scene.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshLambertMaterial({ map })));
+      return { scene, animations: [] };
+    });
+    const am = new AssetManager(manifest(), '/');
+    await am.preload(['model.real', 'model.b']);
+    const mapOf = (o: THREE.Object3D) => ((o.children[0] as THREE.Mesh).material as THREE.MeshLambertMaterial).map;
+    const a = am.getModel('model.real');
+    const b = am.getModel('model.b');
+    expect(mapOf(a)).toBeTruthy();
+    expect(mapOf(a)).toBe(mapOf(b)); // one texture for the atlas
+    expect(decoded.length).toBe(1); // fetched and decoded once
+    expect(am.sharedTextureUrls.length).toBe(1);
+    const tex = mapOf(a) as THREE.Texture;
+    const disposed = vi.fn();
+    tex.addEventListener('dispose', disposed);
+    // the next scene keeps model.b: model.real goes, the atlas stays (model.b still uses it)
+    expect(am.release(new Set(['model.b']), null)).toEqual(['model.real']);
+    expect(disposed).not.toHaveBeenCalled();
+    // a live scene still drawing the atlas (a baked prop batch) keeps it, not model.b
+    const live = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshLambertMaterial({ map: tex }));
+    expect(am.release(new Set(), live)).toEqual(['model.b']);
+    expect(disposed).not.toHaveBeenCalled();
+    am.release(new Set(), null);
+    expect(disposed).toHaveBeenCalledTimes(1);
+    expect(am.sharedTextureUrls.length).toBe(0);
   });
 
   it('model clones share geometry with the cache and are marked userData.shared', () => {

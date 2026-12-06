@@ -13,6 +13,8 @@ const loaded: string[] = [];
 const spawns: string[] = [];
 /** Called from every fake scene's enter() (a test sets it to act like scene code). */
 const hooks: { onEnter: ((ctx: GameContext, id: string) => void) | null } = { onEnter: null };
+/** Fetch failures left for the 'flaky' chunk (each call of its loader spends one); 'gone' always fails. */
+const fetches = { flakyFails: 0, calls: 0 };
 vi.mock('../src/scenes', () => {
   const make = (id: string, fail = false) =>
     class {
@@ -42,6 +44,15 @@ vi.mock('../src/scenes', () => {
     other: async () => ({ default: make('other') }),
     slow: async () => ({ default: make('slow') }),
     broken: async () => ({ default: make('broken', true) }),
+    flaky: async () => {
+      fetches.calls++;
+      if (fetches.flakyFails-- > 0) throw new TypeError('Failed to fetch dynamically imported module');
+      return { default: make('flaky') };
+    },
+    gone: async () => {
+      fetches.calls++;
+      throw new TypeError('Failed to fetch dynamically imported module');
+    },
     // a real BaseScene (scene lifetime: alive, signal, wait, requestScene)
     based: async () => {
       const { BaseScene } = await import('../src/core/BaseScene');
@@ -121,7 +132,7 @@ function setup() {
     startScene: 'start',
     order: [],
     scenes: Object.fromEntries(
-      ['start', 'good', 'other', 'broken', 'p1', 'slow', 'based'].map((id) => [id, { title: id, module: id === 'p1' ? null : id }]),
+      ['start', 'good', 'other', 'broken', 'p1', 'slow', 'based', 'flaky', 'gone'].map((id) => [id, { title: id, module: id === 'p1' ? null : id }]),
     ),
   };
   // 'slow' (scenes.json fades): fades in over 3 s and leaves with a hard cut
@@ -202,6 +213,72 @@ describe('SceneManager', () => {
     expect(sm.current?.id).toBe('start');
     expect(sm.has('p1')).toBe(false);
     warn.mockRestore();
+  });
+
+  describe('production (no devFallback): never the test room (ENG r4 #1)', () => {
+    const quiet = () => {
+      const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      return () => {
+        err.mockRestore();
+        warn.mockRestore();
+      };
+    };
+    const prod = () => {
+      const t = setup();
+      t.sm.devFallback = false;
+      const missing = vi.fn();
+      const failed = vi.fn();
+      t.sm.onMissing = missing;
+      t.sm.onLoadFailed = failed;
+      fetches.calls = 0;
+      fetches.flakyFails = 0;
+      return { ...t, missing, failed };
+    };
+
+    it('a chunk that fails to fetch once is fetched again and the scene enters', async () => {
+      const restore = quiet();
+      const { sm, failed } = prod();
+      fetches.flakyFails = 1;
+      await sm.goTo('flaky');
+      expect(fetches.calls).toBe(2);
+      expect(sm.current?.id).toBe('flaky');
+      expect(failed).not.toHaveBeenCalled();
+      restore();
+    });
+
+    it('a chunk that fails twice shows the load-failure card over black and saves where the player was going', async () => {
+      const restore = quiet();
+      const { sm, failed, ctx, fade } = prod();
+      await sm.goTo('gone', { autosave: true, spawn: 'door' });
+      expect(fetches.calls).toBe(2);
+      expect(sm.current).toBeNull();
+      expect(loaded).not.toContain('start');
+      expect(fade.level).toBe(1);
+      expect(failed).toHaveBeenCalledWith('gone', expect.objectContaining({ fetchFailed: true }));
+      expect(ctx.save.write).toHaveBeenCalledWith({ scene: 'gone', spawn: 'door' });
+      restore();
+    });
+
+    it('a scene that throws while it is built shows the card but writes no save', async () => {
+      const restore = quiet();
+      const { sm, failed, ctx } = prod();
+      await sm.goTo('broken', { autosave: true });
+      expect(sm.current).toBeNull();
+      expect(failed).toHaveBeenCalledWith('broken', expect.objectContaining({ fetchFailed: false }));
+      expect(ctx.save.write).not.toHaveBeenCalled();
+      restore();
+    });
+
+    it('an unknown scene or one with no file goes to the title (onMissing), not the start scene', async () => {
+      const restore = quiet();
+      const { sm, missing } = prod();
+      await sm.goTo('p1');
+      await sm.goTo('no_such_scene');
+      expect(missing).toHaveBeenCalledTimes(2);
+      expect(loaded).not.toContain('start');
+      restore();
+    });
   });
 
   it('nextInOrder skips scenes with no file yet and ends with null', () => {

@@ -1,0 +1,175 @@
+"""
+glbkit: post-export work on a written .glb, pure Python (no Blender needed).
+
+Every exporter (charkit.export_glb for characters, each prop/set script's export_glb
+through propkit.finish_glb) calls `finish_glb(path)` right after Blender writes the file:
+
+  - externalize_textures: the embedded PNG atlases move out of the GLB into one shared file
+    each, `public/assets/textures/models/<image name>.png` (the image's Blender name, which
+    is the T_<Name>_D source name), and the glTF image points at it by a relative `uri`.
+    One atlas used by 28 props was embedded 28 times (11.4 MB of PNGs in the GLBs, 1.76 MB
+    unique) and decoded once per GLB; now the browser fetches it once and AssetManager
+    shares one texture per URI (SharedTextures plugin). Unreal keeps its own T_*_D.png
+    sources under art/textures (the FBX never embeds them).
+  - assert_plain_names: no node or mesh name ends in a Blender name-collision suffix
+    (`.001`); the web code and Unreal look sockets and emit parts up by their plain names.
+
+Idempotent: a GLB whose images already have a uri is left as it is.
+Command line (after a rebuild that skipped it, or over the whole tree):
+    python3 art/lib/glbkit.py public/assets/models
+"""
+import hashlib
+import json
+import os
+import re
+import struct
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+TEXTURE_DIR = os.path.join(ROOT, 'public', 'assets', 'textures', 'models')
+SUFFIX = re.compile(r'\.\d{3}$')
+
+_GLB_MAGIC = 0x46546C67
+_JSON = 0x4E4F534A
+_BIN = 0x004E4942
+
+
+def read_glb(path):
+    with open(path, 'rb') as fh:
+        data = fh.read()
+    magic, version, _length = struct.unpack_from('<III', data, 0)
+    if magic != _GLB_MAGIC or version != 2:
+        raise ValueError(f'{path}: not a glTF 2 binary')
+    off = 12
+    doc, binary = None, b''
+    while off < len(data):
+        clen, ctype = struct.unpack_from('<II', data, off)
+        chunk = data[off + 8: off + 8 + clen]
+        if ctype == _JSON:
+            doc = json.loads(chunk.decode('utf-8'))
+        elif ctype == _BIN:
+            binary = chunk
+        off += 8 + clen
+    return doc, binary
+
+
+def write_glb(path, doc, binary):
+    js = json.dumps(doc, separators=(',', ':'), sort_keys=False).encode('utf-8')
+    js += b' ' * ((4 - len(js) % 4) % 4)
+    binary = binary + b'\0' * ((4 - len(binary) % 4) % 4)
+    total = 12 + 8 + len(js) + (8 + len(binary) if binary else 0)
+    out = struct.pack('<III', _GLB_MAGIC, 2, total) + struct.pack('<II', len(js), _JSON) + js
+    if binary:
+        out += struct.pack('<II', len(binary), _BIN) + binary
+    with open(path, 'wb') as fh:
+        fh.write(out)
+
+
+def _compact(doc, binary, drop):
+    """Remove the bufferViews in `drop` and their bytes; re-index the rest (accessors, images)."""
+    views = doc.get('bufferViews', [])
+    keep = [i for i in range(len(views)) if i not in drop]
+    remap = {}
+    out = bytearray()
+    new_views = []
+    for i in keep:
+        v = dict(views[i])
+        start = v.get('byteOffset', 0)
+        chunk = binary[start:start + v['byteLength']]
+        while len(out) % 4:
+            out.append(0)
+        v['byteOffset'] = len(out)
+        out += chunk
+        remap[i] = len(new_views)
+        new_views.append(v)
+    doc['bufferViews'] = new_views
+    for a in doc.get('accessors', []):
+        if 'bufferView' in a:
+            a['bufferView'] = remap[a['bufferView']]
+        sp = a.get('sparse')
+        if sp:
+            sp['indices']['bufferView'] = remap[sp['indices']['bufferView']]
+            sp['values']['bufferView'] = remap[sp['values']['bufferView']]
+    for im in doc.get('images', []):
+        if 'bufferView' in im:
+            im['bufferView'] = remap[im['bufferView']]
+    if doc.get('buffers'):
+        doc['buffers'][0]['byteLength'] = len(out)
+    return bytes(out)
+
+
+def externalize_textures(path, texture_dir=TEXTURE_DIR):
+    """Move every embedded image of the GLB at `path` to texture_dir/<name>.png (shared); returns the files used."""
+    doc, binary = read_glb(path)
+    images = doc.get('images', [])
+    drop = set()
+    used = []
+    for k, im in enumerate(images):
+        if 'bufferView' not in im:
+            continue
+        v = doc['bufferViews'][im['bufferView']]
+        start = v.get('byteOffset', 0)
+        png = binary[start:start + v['byteLength']]
+        mime = im.get('mimeType', 'image/png')
+        ext = '.jpg' if mime == 'image/jpeg' else '.png'
+        name = re.sub(r'[^A-Za-z0-9_\-]', '_', im.get('name') or f'image{k}')
+        os.makedirs(texture_dir, exist_ok=True)
+        dest = os.path.join(texture_dir, name + ext)
+        if os.path.exists(dest):
+            with open(dest, 'rb') as fh:
+                old = fh.read()
+            if old != png:
+                # one name, two pictures: the first keeps the plain name only if it is the same
+                # picture; a different one is written under its content hash (stable across runs)
+                h = hashlib.sha1(png).hexdigest()[:8]
+                dest = os.path.join(texture_dir, f'{name}_{h}{ext}')
+                if not os.path.exists(dest):
+                    with open(dest, 'wb') as fh:
+                        fh.write(png)
+        else:
+            with open(dest, 'wb') as fh:
+                fh.write(png)
+        drop.add(im['bufferView'])
+        uri = os.path.relpath(dest, os.path.dirname(os.path.abspath(path))).replace(os.sep, '/')
+        images[k] = {'name': im.get('name', name), 'uri': uri, 'mimeType': mime}
+        used.append(dest)
+    if drop:
+        binary = _compact(doc, binary, drop)
+        write_glb(path, doc, binary)
+    return used
+
+
+def suffixed_names(path):
+    """Node and mesh names of the GLB that end in a Blender `.NNN` suffix."""
+    doc, _ = read_glb(path)
+    bad = [n['name'] for n in doc.get('nodes', []) if SUFFIX.search(n.get('name', ''))]
+    bad += [m['name'] for m in doc.get('meshes', []) if SUFFIX.search(m.get('name', ''))]
+    return bad
+
+
+def assert_plain_names(path):
+    bad = suffixed_names(path)
+    if bad:
+        raise RuntimeError(f'[glbkit] {os.path.basename(path)}: Blender name-collision suffixes {bad} (export under plain names: propkit.plain_names)')
+
+
+def finish_glb(path):
+    """The exporters' last step: shared external textures, then the name check."""
+    externalize_textures(path)
+    assert_plain_names(path)
+
+
+if __name__ == '__main__':
+    roots = sys.argv[1:] or [os.path.join(ROOT, 'public', 'assets', 'models')]
+    n = 0
+    for r in roots:
+        for d, _, files in os.walk(r):
+            for f in sorted(files):
+                if f.endswith('.glb'):
+                    p = os.path.join(d, f)
+                    externalize_textures(p)
+                    bad = suffixed_names(p)
+                    if bad:
+                        print(f'[glbkit] {os.path.relpath(p, ROOT)}: suffixed names {bad}')
+                    n += 1
+    print(f'[glbkit] {n} GLB files: textures shared under {os.path.relpath(TEXTURE_DIR, ROOT)}')
