@@ -9,7 +9,13 @@ p1__door_crack,p1,door_crack,sfx.p1.creak,"(X=760,Y=-40,Z=100)",0.35,100,False,b
 p1__floorboard,p1,floorboard,sfx.p1.creak,"(X=320,Y=10,Z=10)",0.6,150,False,beat floorboard: a board in the hall
 p1__scream,p1,scream,sfx.p1.scream,"(X=20,Y=-80,Z=150)",3.9,600,False,"through the wall (occluded p1 SCREAM_OCCLUSION 0.45): M -8.6 LUFS, ~4 LU over the dialogue, peak -2.2 dBFS"
 p2__tap,p2,tap,sfx.drip,"(X=345,Y=105,Z=85)",0.3,120,False,"the bathroom tap through its open door: a drip on game time (p2.ts, tuning drip*), the first one captioned"
-1_1__city,1_1,city,amb.apt.city,"(X=260,Y=-30,Z=140)",1,220,True,"the street eight metres down, through the window glass (level: stayBright BED.city)"
+1_1__city,1_1,city,amb.apt.city,"(X=260,Y=-30,Z=140)",0.17,220,True,"the street eight metres down, through the window glass"
+1_1__fridge,1_1,fridge,sfx.apt.fridge,"(X=208,Y=239,Z=90)",0.06,100,True,"the fridge's compressor (its front, 0.3 m in from the fridge's pivot)"
+1_1__tv_hum,1_1,tv_hum,amb.apt.tv.hum,"(X=10,Y=-252.6,Z=78.2)",0.05,120,True,"the set's own hiss under the broadcast, at its screen (mark apt_tv_screen)"
+1_1__tv_bed,1_1,tv_bed,amb.apt.tv.bed,"(X=10,Y=-252.6,Z=78.2)",0.2,140,True,the programme's drone once the broadcast has ended (started by the scene at the broadcast's end; the first mute takes it down)
+1_1__tv_power,1_1,tv_power,sfx.apt.tv.power,"(X=10,Y=-252.6,Z=78.2)",0.35,120,False,"her press on the power button: a click that does nothing (""[Click. POWER LOCKED]"")"
+1_1__tv_blip,1_1,tv_blip,sfx.apt.tv.blip,"(X=10,Y=-252.6,Z=78.2)",0.3,120,False,"MUTE: the set's sound cuts (""[MUTE. The TV falls silent]"")"
+1_1b__door_shut,1_1b,door_shut,sfx.door.shut,"(X=0,Y=690,Z=160)",0.75,200,False,"her street door shutting behind her as the walk opens (only on the walk's own start): about a heavy step over the street bed, M ~-22.7"
 1_2__hum,1_2,hum,amb.shop.hum,"(X=160,Y=-50,Z=160)",1,300,True,"the shop's fluorescent hum, from the batten (OKOYE_MIX.hum)"
 1_2__street,1_2,street,amb.shop.street,"(X=-420,Y=-90,Z=140)",1,300,True,the street through the window glass (occluded; OKOYE_MIX.street)
 1_2__door,1_2,door,sfx.shop.door,"(X=-350,Y=185,Z=100)",1,200,False,the shop door closing behind her as she comes in (OKOYE_MIX.door)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { InteractionSystem, INTERACT_LOOK_DOT, INTERACT_RANGE } from '../src/interaction/InteractionSystem';
+import { InteractionSystem, INTERACT_LOOK_DOT, INTERACT_RANGE, resolveInteractable } from '../src/interaction/InteractionSystem';
 import type { InteractableDef } from '../src/data/schema';
 import { CollisionWorld } from '../src/core/Collision';
 import { EventBus } from '../src/core/EventBus';
@@ -146,5 +146,18 @@ describe('InteractionSystem prompt and events', () => {
     expect(focus).toEqual(['photo', null]);
     expect(prompts.at(-1)).toEqual([null, '']);
     expect(use).toEqual(['photo']);
+  });
+});
+
+describe('resolveInteractable (scenes.json `at`: an interactable on a scene mark)', () => {
+  const marks = { apt_photo: { pos: [0.6, 1.62, 2.395] as [number, number, number] } };
+  it('puts an `at` interactable on its mark plus its offset', () => {
+    const r = resolveInteractable({ id: 'p', at: 'apt_photo', offset: [0, -0.15, 0], radius: 0.3, prompt: 'Look' }, marks);
+    expect(r.pos?.[0]).toBeCloseTo(0.6);
+    expect(r.pos?.[1]).toBeCloseTo(1.47);
+    expect(r.pos?.[2]).toBeCloseTo(2.395);
+  });
+  it('leaves a `pos` interactable as written', () => {
+    expect(resolveInteractable(photo, marks)).toBe(photo);
   });
 });

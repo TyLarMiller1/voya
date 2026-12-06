@@ -75,7 +75,7 @@ p2__parentsDoorOpen,p2,parentsDoorOpen,168,deg,"the parents' door, swung open in
 1_1__muteSeconds,1_1,muteSeconds,5,s,how long the set stays mute after a press
 1_1__scareMuteSeconds,1_1,scareMuteSeconds,7,s,the first mute runs longer: the room has to come back before the set does
 1_1__muteAt,1_1,muteAt,1.1,s,the OSD turns from POWER LOCKED to MUTE and the sound cuts
-1_1__powerClickVolume,1_1,powerClickVolume,0.35,ratio,"the power switch's click at the set (sfx.apt.tv.power, linear)"
+1_1__lockedOsdSeconds,1_1,lockedOsdSeconds,1.8,s,"a press during the broadcast: POWER LOCKED holds this long over the anchor, who talks on"
 1_1__scareGap,1_1,scareGap,0.7,s,silence between the MUTE caption going down and the set speaking
 1_1__roomDrop,1_1,roomDrop,0.18,s,"the room dropping out with the first mute (a fade, never a click)"
 1_1__roomBack,1_1,roomBack,2.4,s,the room creeping back after the line
@@ -85,10 +85,6 @@ p2__parentsDoorOpen,p2,parentsDoorOpen,168,deg,"the parents' door, swung open in
 1_1__wakeVoiceFrom,1_1,wakeVoiceFrom,0.06,ratio,the voice bus at the broadcast's first word on waking (rises over ~6 s)
 1_1__roomFloor,1_1,roomFloor,0.15,ratio,the room tone while the set speaks into the silence
 1_1__bedRoom,1_1,bedRoom,0.1,ratio,room air bed (linear)
-1_1__bedCity,1_1,bedCity,0.17,ratio,the street through the glass (linear)
-1_1__bedFridge,1_1,bedFridge,0.06,ratio,the fridge (linear)
-1_1__bedHum,1_1,bedHum,0.05,ratio,the set's own hiss under the broadcast (linear)
-1_1__bedTv,1_1,bedTv,0.2,ratio,the programme's drone once the broadcast has ended (linear)
 1_1__tear,1_1,tear,0.55,ratio,the picture tear's peak when the set speaks
 1_1__tearDecay,1_1,tearDecay,1.2,ratio,its fall per second
 1_1__tearStatic,1_1,tearStatic,0.22,ratio,screen static at the tear's peak (halved with reduce flashing)
@@ -105,7 +101,6 @@ p2__parentsDoorOpen,p2,parentsDoorOpen,168,deg,"the parents' door, swung open in
 1_1b__figureSnow,1_1b,figureSnow,0.1,ratio,its screen snow at arm's length
 1_1b__farCaptionDb,1_1b,farCaptionDb,-30,dB,"[Faint static, across the street] once the curve is within this of its 2 m level (~9.3 m)"
 1_1b__farRearmDb,1_1b,farRearmDb,-40,dB,the far caption re-arms under this (~10.6 m)
-1_1b__doorShutVolume,1_1b,doorShutVolume,0.75,ratio,the street door shutting behind her at the start (M ~-22.7)
 1_1b__okoyeLineWait,1_1b,okoyeLineWait,8,s,longest the shop door waits for her sign line to finish
 1_1b__peopleFogMargin,1_1b,peopleFogMargin,250,cm,people are culled this much view depth short of the fog's far end
 1_1b__spotNearFrame,1_1b,spotNearFrame,0.95,ratio,a memory spot reached at its reach must be on screen within this NDC margin

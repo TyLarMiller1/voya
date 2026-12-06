@@ -257,9 +257,12 @@ import them into separate folders, or rename one at the source.
   web-only: in Unreal light the figure with the screen's emissive and a small local light.
 - **Leah's apartment** (`art/props/build_apartment.py`, `SM_Apt_*` + `SM_StreetLamp`): one level
   `L_Apartment` for 1.1, 1.5-1.8 and 2.4/2.5. The static props are sets.json `apartment`
-  (`DT_SetPlacements`); the moving pieces' transforms are `src/sets/apartment.ts`
-  (`ApartmentSet.build`, room frame x east / y up / -z north in metres: convert like the data, m to
-  cm, Y-up -Z-forward to Z-up X-forward). The room pieces (`SM_Apt_Floor/Walls/Ceiling/Hallway`)
+  (`DT_SetPlacements`); the moving pieces stand on the scene's marks (scenes.json `1_1` marks
+  `apt_door`, `apt_lock_upper`, `apt_lock_lower`, `apt_chain`, `apt_photo`, `apt_tv_screen`,
+  `apt_couch`, `apt_suit`: `DT_Marks`, converted like the rest of the data; `src/sets/apartment.ts`
+  `APT_MARKS` reads them), and 1.1's interactables sit on the same marks (`at` + `offset`,
+  `DT_Interactables` Mark / Location): a scene that reuses the set (1.5-1.8, 2.4/2.5) copies the
+  `apt_*` marks. The room pieces (`SM_Apt_Floor/Walls/Ceiling/Hallway`)
   are authored in room space and go at the level origin. Moving pieces become Blueprints:
   `BP_AptFrontDoor` (leaf hinged at its pivot, opens inward to 60 degrees; `SM_Apt_LockThumb` x2
   turning on their spindle, `SM_Apt_DoorChain` swinging on its frame anchor, the photo frame
@@ -413,10 +416,12 @@ the timer trigger plays `1_1_wake` (eyes opening on the couch, the blanket, sitt
 into her eyes). The broadcast (`1_1_broadcast`, a progression sequence: no prompt is usable until
 it ends) plays through the set's speaker (`delivery: broadcast`), its voice rising out of sleep
 over ~6 s (`WAKE_VOICE` legs); the CRT cycles its cards on the line events (ident, the count, the
-anchor, Unity Night). At its end the programme jolts round again and the first objective appears.
-The objectives always name what is left: the TV, the suit (`1_1_suit`: flags `1_1_suit_taken`,
+anchor, Unity Night). At its end the programme jolts round again. The objectives are the morning's
+routine only, never the TV (FEEL r7: the TV is a diegetic beat): the suit (`1_1_suit`: flags `1_1_suit_taken`,
 `suit_on`), the locks (`1_1.lock`: three locks a round, two rounds with `1_1_check_again` between,
-then `1_1_locks_done`), the door. The TV (`1_1.tv`) cannot be turned off: POWER LOCKED, then MUTE
+then `1_1_locks_done`), the door. The TV (`1_1.tv`) cannot be turned off: during the broadcast a
+press clicks (`sfx.apt.tv.power`) and shows POWER LOCKED for `lockedOsdSeconds` (1.8 s) over the
+anchor, who talks on (flag `1_1_tv_osd` holds the prompt meanwhile); after it, POWER LOCKED, then MUTE
 for 5 s (7 s the first time); the first mute drops the whole room out (every bed and the room
 tone, 0.18 s), and after a 0.7 s beat of silence the dead set says "Good morning, Leah." over the
 anchor's card (`1_1_muted`: a quiet scare, not one of the three jump scares); the room creeps back
@@ -424,7 +429,9 @@ over 2.4 s. A player who never tries the set meets it at the door: with the suit
 standing in `1_1_door_near`, the set mutes itself behind her and speaks; the door's prompt waits
 for flag `1_1_tv_spoke`. The door (`1_1.leave`) plays `1_1_leave` (the locks, her fingers on the
 photo frame, the door opening into black; first-person arms takes as Sequencer animation tracks),
-then the next scene. Light: four lights (the sun through the blind, its bars on the floor and seat; the TV's cold flicker; the hood light over the hob; the window), ambient 0.2, each wall papered differently from `T_ApartmentWalls_D` (`M_ApartmentWalls`). In Unreal: Level Sequences `1_1_wake` / `1_1_photo` / `1_1_leave`; BP_AptTV
+then the next scene. The beds and the set's sounds are scenes.json `sounds` (`DT_SoundEmitters`:
+`city`, `fridge`, `tv_hum`, `tv_bed`, `tv_power`, `tv_blip`). Light: a grey overcast morning
+(ART r7: it read as night): four lights (the daylight through the blind, its bars on the floor and seat; the TV's cold flicker, an accent; the hood light over the hob; the window), ambient #7a7e80 at 0.34, the window's bake the key, each wall papered differently from `T_ApartmentWalls_D` (`M_ApartmentWalls`). In Unreal: Level Sequences `1_1_wake` / `1_1_photo` / `1_1_leave`; BP_AptTV
 (the card cycle on the dialogue line events, the mute, the scare's room-tone Sound Class Mix to
 0.15 and back); the lock rounds and the objective choice in the level Blueprint, flags as
 GameplayTags.
@@ -435,7 +442,11 @@ The walk ends at Okoye's storefront: a lit display window 0.85 m deep in front o
 
 `src/scenes/walkToWork.ts` on the `main_street` set. Citizens: `DT_Paths` `1_1b__citizen_a/b/c`
 (a polyline walked end to end and back, standing a while at each end; `SpeedCms`, `StartCm`) and
-`DT_Marks` `1_1b__citizen_bus` (one standing at the bus stop on its idle). A walker plays
+`DT_Marks` `1_1b__citizen_bus` / `citizen_stoop` / `citizen_laundry` (standing on their idles: the bus
+stop, and on Leah's own block a neighbour on the stoop across the road and one at the laundry; every
+mark named `citizen_*` is a stander). Her stoop's sides are closed by its railings (`SM_Tenement_A`:
+handrail, mid rail, balusters, a `UCX_` box per side). The street door's shut is `DT_SoundEmitters`
+`1_1b__door_shut`. A walker plays
 `A_Citizen_Walk` (an in-place cycle authored for 0.86 m/s: play rate = speed / 0.86) while it
 moves and `A_Citizen_Idle` while it stands, cross-faded; each carries a soft static loop (~8 dB
 under a threat at 1 m, no threat curve) and a soft moving collider. Avoidance, so nobody can be

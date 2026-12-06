@@ -3,6 +3,7 @@
     "Name": "test_room__test_photo",
     "Scene": "test_room",
     "Id": "test_photo",
+    "Mark": "",
     "Location": {
       "X": 260,
       "Y": -350,
@@ -20,6 +21,7 @@
     "Name": "test_room__test_door",
     "Scene": "test_room",
     "Id": "test_door",
+    "Mark": "",
     "Location": {
       "X": -150,
       "Y": 495,
@@ -37,25 +39,27 @@
     "Name": "1_1__1_1_tv",
     "Scene": "1_1",
     "Id": "1_1_tv",
+    "Mark": "apt_tv_screen",
     "Location": {
       "X": 10,
-      "Y": -253,
-      "Z": 78
+      "Y": -252.6,
+      "Z": 78.2
     },
     "RadiusCm": 32,
     "Prompt": "Try the power",
     "Examine": "",
     "Sound": "",
     "Arms": "",
-    "Condition": "{\"all\":[{\"flag\":\"1_1_broadcast_over\"},{\"not\":{\"flag\":\"1_1_tv_muted\"}}]}",
+    "Condition": "{\"all\":[{\"not\":{\"flag\":\"1_1_tv_muted\"}},{\"not\":{\"flag\":\"1_1_tv_osd\"}}]}",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.tv\"}]"
   },
   {
     "Name": "1_1__1_1_photo",
     "Scene": "1_1",
     "Id": "1_1_photo",
+    "Mark": "apt_photo",
     "Location": {
-      "X": -239,
+      "X": -239.5,
       "Y": 60,
       "Z": 147
     },
@@ -71,6 +75,7 @@
     "Name": "1_1__1_1_suit",
     "Scene": "1_1",
     "Id": "1_1_suit",
+    "Mark": "apt_suit",
     "Location": {
       "X": -216,
       "Y": 255,
@@ -88,6 +93,7 @@
     "Name": "1_1__1_1_lock_upper",
     "Scene": "1_1",
     "Id": "1_1_lock_upper",
+    "Mark": "apt_lock_upper",
     "Location": {
       "X": -235,
       "Y": 130,
@@ -105,6 +111,7 @@
     "Name": "1_1__1_1_lock_lower",
     "Scene": "1_1",
     "Id": "1_1_lock_lower",
+    "Mark": "apt_lock_lower",
     "Location": {
       "X": -232,
       "Y": 130,
@@ -122,6 +129,7 @@
     "Name": "1_1__1_1_chain",
     "Scene": "1_1",
     "Id": "1_1_chain",
+    "Mark": "apt_chain",
     "Location": {
       "X": -235,
       "Y": 126,
@@ -139,6 +147,7 @@
     "Name": "1_1__1_1_recheck_upper",
     "Scene": "1_1",
     "Id": "1_1_recheck_upper",
+    "Mark": "apt_lock_upper",
     "Location": {
       "X": -235,
       "Y": 130,
@@ -156,6 +165,7 @@
     "Name": "1_1__1_1_recheck_lower",
     "Scene": "1_1",
     "Id": "1_1_recheck_lower",
+    "Mark": "apt_lock_lower",
     "Location": {
       "X": -232,
       "Y": 130,
@@ -173,6 +183,7 @@
     "Name": "1_1__1_1_recheck_chain",
     "Scene": "1_1",
     "Id": "1_1_recheck_chain",
+    "Mark": "apt_chain",
     "Location": {
       "X": -235,
       "Y": 126,
@@ -190,6 +201,7 @@
     "Name": "1_1__1_1_door",
     "Scene": "1_1",
     "Id": "1_1_door",
+    "Mark": "apt_door",
     "Location": {
       "X": -236,
       "Y": 150,
@@ -207,6 +219,7 @@
     "Name": "1_1b__1_1b_okoye_door",
     "Scene": "1_1b",
     "Id": "1_1b_okoye_door",
+    "Mark": "",
     "Location": {
       "X": 5380,
       "Y": 3285,
@@ -224,6 +237,7 @@
     "Name": "1_2__1_2_screen",
     "Scene": "1_2",
     "Id": "1_2_screen",
+    "Mark": "",
     "Location": {
       "X": -45,
       "Y": -80,
@@ -241,6 +255,7 @@
     "Name": "1_2__1_2_bench",
     "Scene": "1_2",
     "Id": "1_2_bench",
+    "Mark": "",
     "Location": {
       "X": 298,
       "Y": -145,
@@ -258,6 +273,7 @@
     "Name": "1_2__1_2_bell",
     "Scene": "1_2",
     "Id": "1_2_bell",
+    "Mark": "",
     "Location": {
       "X": -42,
       "Y": 35,
@@ -275,6 +291,7 @@
     "Name": "1_2__1_2_back_door",
     "Scene": "1_2",
     "Id": "1_2_back_door",
+    "Mark": "",
     "Location": {
       "X": 342,
       "Y": 205,
@@ -292,6 +309,7 @@
     "Name": "1_4__1_4_june",
     "Scene": "1_4",
     "Id": "1_4_june",
+    "Mark": "",
     "Location": {
       "X": 30,
       "Y": -215,
@@ -309,6 +327,7 @@
     "Name": "1_4__1_4_milo",
     "Scene": "1_4",
     "Id": "1_4_milo",
+    "Mark": "",
     "Location": {
       "X": 170,
       "Y": -145,
@@ -326,6 +345,7 @@
     "Name": "1_4__1_4_june_ack",
     "Scene": "1_4",
     "Id": "1_4_june_ack",
+    "Mark": "",
     "Location": {
       "X": 30,
       "Y": -215,
@@ -343,6 +363,7 @@
     "Name": "1_4__1_4_milo_ack",
     "Scene": "1_4",
     "Id": "1_4_milo_ack",
+    "Mark": "",
     "Location": {
       "X": 170,
       "Y": -145,
@@ -360,6 +381,7 @@
     "Name": "1_4__1_4_dana_ack",
     "Scene": "1_4",
     "Id": "1_4_dana_ack",
+    "Mark": "",
     "Location": {
       "X": 214,
       "Y": 347,
@@ -377,6 +399,7 @@
     "Name": "1_4__1_4_peter_ack",
     "Scene": "1_4",
     "Id": "1_4_peter_ack",
+    "Mark": "",
     "Location": {
       "X": -100,
       "Y": 250,
@@ -394,6 +417,7 @@
     "Name": "1_4__1_4_star_a",
     "Scene": "1_4",
     "Id": "1_4_star_a",
+    "Mark": "",
     "Location": {
       "X": 253,
       "Y": -262,
@@ -411,6 +435,7 @@
     "Name": "1_4__1_4_star_b",
     "Scene": "1_4",
     "Id": "1_4_star_b",
+    "Mark": "",
     "Location": {
       "X": -170,
       "Y": 375,
@@ -428,6 +453,7 @@
     "Name": "1_4__1_4_plates",
     "Scene": "1_4",
     "Id": "1_4_plates",
+    "Mark": "",
     "Location": {
       "X": 260,
       "Y": 155,
@@ -445,6 +471,7 @@
     "Name": "1_4__1_4_table_plates",
     "Scene": "1_4",
     "Id": "1_4_table_plates",
+    "Mark": "",
     "Location": {
       "X": -35,
       "Y": 155,
@@ -462,6 +489,7 @@
     "Name": "1_4__1_4_badge",
     "Scene": "1_4",
     "Id": "1_4_badge",
+    "Mark": "",
     "Location": {
       "X": 143,
       "Y": 317,
@@ -479,6 +507,7 @@
     "Name": "1_4__1_4_fridge",
     "Scene": "1_4",
     "Id": "1_4_fridge",
+    "Mark": "",
     "Location": {
       "X": 150,
       "Y": 318,
@@ -496,6 +525,7 @@
     "Name": "1_4__1_4_fridge_seen",
     "Scene": "1_4",
     "Id": "1_4_fridge_seen",
+    "Mark": "",
     "Location": {
       "X": 150,
       "Y": 318,
@@ -513,6 +543,7 @@
     "Name": "1_4__1_4_table_squash",
     "Scene": "1_4",
     "Id": "1_4_table_squash",
+    "Mark": "",
     "Location": {
       "X": -35,
       "Y": 155,
@@ -530,6 +561,7 @@
     "Name": "1_4__1_4_back_door",
     "Scene": "1_4",
     "Id": "1_4_back_door",
+    "Mark": "",
     "Location": {
       "X": 305,
       "Y": 27.5,

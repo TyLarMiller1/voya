@@ -408,8 +408,21 @@ export type TriggerDef = BoxTriggerDef | TimerTriggerDef;
 
 export interface InteractableDef {
   id: string;
-  /** Centre of the object. The prompt shows when Leah looks at it (view cone) within 2 m of her eye. */
+  /**
+   * Centre of the object. The prompt shows when Leah looks at it (view cone) within 2 m of her eye.
+   * In scenes.json it may be left out for `at`: the system fills it in at scene entry
+   * (InteractionSystem `resolveInteractable`), so code always reads a `pos`.
+   */
   pos: Vec3Tuple;
+  /**
+   * A mark of the scene (scenes.json `marks`) this object is on: its `pos` is the mark's plus
+   * `offset` (world frame, metres), so a moving fixture's anchor (a lock, the TV's screen) and
+   * the point Leah uses it by are one number, never two hand-copied ones. Unreal:
+   * DT_Interactables.Mark (Location is already mark + offset).
+   */
+  at?: string;
+  /** With `at`: metres from the mark to the object's centre (world frame; default none). */
+  offset?: Vec3Tuple;
   /**
    * Rough size of the object (metres). The line-of-sight ray stops this far
    * short of `pos`, so the object's own collider (or the crate it sits on)
@@ -628,7 +641,8 @@ export interface MarkDef {
   face?: [number, number];
   model?: string;
   /** Where someone at this mark looks when idle (a head look-at point, world frame): Milo at the TV. */
-  gaze?: Vec3Tuple;
+  gaze?: Vec3Tuple;  /** What the mark is for, for the rebuild (not read by the game; DT_Marks.Note). */
+  note?: string;
 }
 
 /** A walker path (scenes.json `paths`): points in the world frame, walked at `speed` m/s, starting `start` m along it. */

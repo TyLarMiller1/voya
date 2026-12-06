@@ -627,13 +627,13 @@
       "Y": -30,
       "Z": 150
     },
-    "RadiusCm": 380,
+    "RadiusCm": 440,
     "Color": {
-      "R": 0.24,
-      "G": 0.27,
-      "B": 0.3
+      "R": 0.4,
+      "G": 0.41,
+      "B": 0.41
     },
-    "Wrap": 0.5,
+    "Wrap": 0.55,
     "HasDirection": true,
     "Direction": {
       "X": -1,
@@ -641,7 +641,7 @@
       "Z": 0
     },
     "Falloff": 1.6,
-    "Note": "the window: grey sky into the room, strongest on what faces it, gone by the middle of the room"
+    "Note": "the window: flat grey daylight into the room (ART r7 #8: the morning read as night), strongest on what faces it, still there by the middle of the room"
   },
   {
     "Name": "apartment__morning__sill",
@@ -657,9 +657,9 @@
     },
     "RadiusCm": 170,
     "Color": {
-      "R": 0.2,
-      "G": 0.22,
-      "B": 0.24
+      "R": 0.28,
+      "G": 0.29,
+      "B": 0.29
     },
     "Wrap": 0.3,
     "HasDirection": false,
@@ -683,11 +683,11 @@
       "Y": -240,
       "Z": 80
     },
-    "RadiusCm": 320,
+    "RadiusCm": 260,
     "Color": {
-      "R": 0.18,
-      "G": 0.31,
-      "B": 0.6
+      "R": 0.12,
+      "G": 0.2,
+      "B": 0.4
     },
     "Wrap": 0.3,
     "HasDirection": true,
@@ -697,7 +697,7 @@
       "Z": 0
     },
     "Falloff": 1.4,
-    "Note": "the TV's cold spill over the rug, the table and the couch's front"
+    "Note": "the TV's cold spill over the rug, the table and the couch's front: by day an accent, the window is the key"
   },
   {
     "Name": "apartment__morning__desk_lamp",
@@ -825,9 +825,9 @@
     },
     "RadiusCm": 700,
     "Color": {
-      "R": 0.075,
-      "G": 0.085,
-      "B": 0.09
+      "R": 0.15,
+      "G": 0.152,
+      "B": 0.152
     },
     "Wrap": 0.4,
     "HasDirection": true,
@@ -837,7 +837,7 @@
       "Z": 0
     },
     "Falloff": 1.1,
-    "Note": "what is left of the daylight by the south wall: enough to read the door, the locks and the suit, no more"
+    "Note": "the overcast filling the room as far as the south wall: grey, flat, enough to read the door, the locks and the suit"
   },
   {
     "Name": "apartment__morning__suit_screen",

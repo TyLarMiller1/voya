@@ -1098,7 +1098,7 @@
     "Id": "window",
     "Variant": "morning",
     "Type": "spot",
-    "Color": "#c6c2b2",
+    "Color": "#c4c6c0",
     "Intensity": 70,
     "Location": {
       "X": 419,
@@ -1138,13 +1138,13 @@
     "Variant": "morning",
     "Type": "point",
     "Color": "#7aa4ec",
-    "Intensity": 3.6,
+    "Intensity": 2.4,
     "Location": {
       "X": 10,
       "Y": -225,
       "Z": 85
     },
-    "AttenuationRadiusCm": 380,
+    "AttenuationRadiusCm": 320,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {
@@ -1167,7 +1167,7 @@
       "Z": 0
     },
     "Flicker": "tv",
-    "Note": "the TV: cold, flickering with the picture, the brightest thing at the living end"
+    "Note": "the TV: cold, flickering with the picture; by day an accent under the window's grey"
   },
   {
     "Name": "apartment__lamp__morning",

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
-import { APT, ApartmentSet, apartmentBake, apartmentLight, type TvCard } from '../sets/apartment';
+import { ApartmentSet, aptAnchor, apartmentBake, apartmentLight, type TvCard } from '../sets/apartment';
 import type { BakeEmitterDef } from '../data/schema';
 
 /**
@@ -28,25 +28,30 @@ import type { BakeEmitterDef } from '../data/schema';
  *    a held prompt refused the suit for ~8 s); the photo, the one interactable that would
  *    cut it (its cutscene stops the main channel), waits for its end. When the broadcast
  *    ends the programme starts round again: the picture jolts (a tear, the set's light
- *    spikes), its drone comes up, and the objective names the TV: "Turn off the TV" (it
- *    names what is left; the TV until the set has spoken, then the suit, the locks, the door).
+ *    spikes), its drone comes up ("[The TV drones on]" a little later).
+ *  - Objectives are the morning's real goals only (FEEL r7 #3: the TV used to be an objective
+ *    that broke into the lock routine the moment the broadcast ended, then came back prefixed
+ *    "It won't go off. ..." on every step: six changes in ~40 s): the suit, the locks, the
+ *    second check, the door. The TV is a diegetic beat: its prompt, its OSD and its captions.
  *  - The floorboards creak where they always have (scenes.json `1_1_creak_*`): the sound on
  *    every crossing (at most every 7-12 s), the caption once per `cooldown` (subtitles.json)
  *    and never inside a cutscene (the leave cutscene's step is `sfx.apt.floor.creak.step`,
  *    uncaptioned: the cut carries it).
- *  - The TV cannot be turned off (`1_1.tv`, prompt "Try the power"): the switch clicks
- *    ("[Click. POWER LOCKED]", sfx.apt.tv.power) and a big opaque OSD band fills the bottom
- *    of the picture (a padlock and POWER LOCKED, legible at 320x240 from the prompt: FEEL r6
- *    #1), then MUTE (the struck speaker band, "[MUTE. The TV falls silent]") for MUTE_SECONDS.
+ *  - The TV cannot be turned off (`1_1.tv`, prompt "Try the power", from the moment she is up):
+ *    the switch clicks ("[Click. POWER LOCKED]", scenes.json sound `tv_power`) and a big opaque
+ *    OSD band fills the bottom of the picture (a padlock and POWER LOCKED, legible at 320x240
+ *    from the prompt: FEEL r6 #1). While the broadcast runs that is all (FEEL r7: the set used to
+ *    give no answer at all for its 16.5 s): the band holds LOCKED_OSD_SECONDS over the anchor,
+ *    who talks on. After the broadcast the press goes on to MUTE (the struck speaker band, "[MUTE.
+ *    The TV falls silent]") for MUTE_SECONDS.
  *    The first time the whole room drops out with it (every bed and the engine's room tone,
  *    ROOM_DROP), and in that silence the muted set says "Good morning, Leah." over the
  *    anchor's card, with a tear in the picture: a quiet scare, not a jump scare. The room
  *    creeps back after the line (ROOM_BACK). A player who never tries the set meets it at
  *    the door: once the suit is taken and the locks are done, standing in `1_1_door_near`
  *    (scenes.json), the set mutes itself behind her and speaks; the door's prompt waits
- *    for it (flag `1_1_tv_spoke`), so nobody leaves without hearing it. The objective after
- *    the line says the set won't go off ("It won't go off. ...", TV_ACK) before naming
- *    what is left.
+ *    for it (flag `1_1_tv_spoke`), so nobody leaves without hearing it. The objective does
+ *    not change for it: the silence and the line say it.
  *  - Suit (`1_1_suit`): the interactable sets `1_1_suit_taken` / `suit_on`; the suit
  *    leaves the hook. Locks (`1_1.lock`): each of the three is tried (a twist that holds,
  *    a rattle, the chain jingling); a round is all three and sets `1_1_locks_once`, which
@@ -72,8 +77,8 @@ let MUTE_SECONDS = 5;
 let SCARE_MUTE_SECONDS = 7;
 /** When the OSD turns from POWER LOCKED to MUTE and the sound cuts. */
 let MUTE_AT = 1.1;
-/** The power button's click (sfx.apt.tv.power, "[Click. POWER LOCKED]") at the set (linear). */
-let POWER_VOL = 0.35;
+/** A press during the broadcast: POWER LOCKED holds this long over the picture, then goes (s). */
+let LOCKED_OSD_SECONDS = 1.8;
 /**
  * The locks' second round (FEEL r6 #4: six identical presses read as busywork): one press on any
  * lock and her hands run over all three on their own, top down from the one she touched, each a
@@ -123,7 +128,7 @@ let ROOM_FLOOR = 0.15;
  * carries low-mids a laptop speaker keeps), the set's own hiss under the broadcast, the
  * programme's drone once the broadcast has ended.
  */
-const BED = { room: 0.1, city: 0.17, fridge: 0.06, hum: 0.05, tv: 0.2 };
+const BED = { room: 0.1 };
 /** Broadcast card cycle while the anchor speaks (seconds per card). */
 const CARD_CYCLE: readonly [TvCard, number][] = [['ident', 3.2], ['count', 4.4], ['anchor', 3.6], ['unity', 4.2], ['anchor', 3.4]];
 const LOCKS = ['upper', 'lower', 'chain'] as const;
@@ -146,13 +151,6 @@ const LOCK_USE: Record<Lock, { id: string; take: string; sound: string }> = {
   lower: { id: '1_1_lock_lower', take: 'A_LeahArms_TurnLock', sound: 'sfx.apt.lock.knob' },
   chain: { id: '1_1_chain', take: 'A_LeahArms_PullChain', sound: 'sfx.apt.lock.chain' },
 };
-/** What the objective says once the set has refused her (FEEL r6 #1: it used to switch back without a word). */
-const TV_ACK: Record<string, string> = {
-  '1_1_take_suit': '1_1_tv_stays_suit',
-  '1_1_check_locks': '1_1_tv_stays_locks',
-  '1_1_check_again': '1_1_tv_stays_again',
-  '1_1_leave': '1_1_tv_stays_leave',
-};
 
 const _v = new THREE.Vector3();
 /**
@@ -170,7 +168,7 @@ function applyTuning(v: (key: string, fallback: number) => number): void {
   MUTE_SECONDS = v('muteSeconds', MUTE_SECONDS);
   SCARE_MUTE_SECONDS = v('scareMuteSeconds', SCARE_MUTE_SECONDS);
   MUTE_AT = v('muteAt', MUTE_AT);
-  POWER_VOL = v('powerClickVolume', POWER_VOL);
+  LOCKED_OSD_SECONDS = v('lockedOsdSeconds', LOCKED_OSD_SECONDS);
   SCARE_GAP = v('scareGap', SCARE_GAP);
   ROOM_DROP = v('roomDrop', ROOM_DROP);
   ROOM_BACK = v('roomBack', ROOM_BACK);
@@ -180,10 +178,6 @@ function applyTuning(v: (key: string, fallback: number) => number): void {
   WAKE_VOICE_FROM = v('wakeVoiceFrom', WAKE_VOICE_FROM);
   ROOM_FLOOR = v('roomFloor', ROOM_FLOOR);
   BED.room = v('bedRoom', BED.room);
-  BED.city = v('bedCity', BED.city);
-  BED.fridge = v('bedFridge', BED.fridge);
-  BED.hum = v('bedHum', BED.hum);
-  BED.tv = v('bedTv', BED.tv);
   TEAR = v('tear', TEAR);
   TEAR_DECAY = v('tearDecay', TEAR_DECAY);
   TEAR_STATIC = v('tearStatic', TEAR_STATIC);
@@ -240,8 +234,10 @@ export default class StayBright extends BaseScene {
   private scareHeld = false;
   /** Round two is running (one press re-checks all three: recheck()). */
   private rechecking = false;
-  /** The set has just refused her: the next objective says so once (TV_ACK). */
-  private tvAck = false;
+  /** A press during the broadcast: POWER LOCKED on the picture, seconds left (-1 = none). */
+  private lockedT = -1;
+  /** The TV drone's level (scenes.json sounds.tv_bed volume). */
+  private tvBedVol = 0;
   // locks: tries this round, rounds done, per-lock animation clocks
   private tried = new Set<Lock>();
   private rounds = 0;
@@ -297,7 +293,8 @@ export default class StayBright extends BaseScene {
     this.scared = !!ctx.flags.get('1_1_tv_spoke');
     this.scareHeld = false;
     this.rechecking = false;
-    this.tvAck = false;
+    this.lockedT = -1;
+    ctx.flags.set('1_1_tv_osd', false);
     this.tried.clear();
     this.rounds = 0;
     for (const k of LOCKS) this.lockAnim[k] = this.unlocked[k] = -1;
@@ -306,7 +303,7 @@ export default class StayBright extends BaseScene {
     this.photoStraightT = -1;
     this.creakNext = 0;
     s.setCard('ident');
-    s.door.rotation.y = Math.PI;
+    s.door.rotation.y = s.doorYaw;
     s.thumbUpper.rotation.z = s.thumbLower.rotation.z = 0;
     s.chain.rotation.z = 0;
     s.photo.rotation.z = this.photoTilt;
@@ -323,16 +320,18 @@ export default class StayBright extends BaseScene {
     audio.setRoomTone(0, 0);
     audio.setRoomTone(1, 3.5);
     audio.fadeBus('voice', WAKE_VOICE_FROM, 0);
-    // (the beds stop as the scene exits: BaseScene.loop; the street's position is scenes.json 1_1 sounds.city)
-    const cityAt = this.soundAt('city');
+    // (the beds stop as the scene exits: BaseScene.loop / playSound; the positioned ones, their
+    // levels and places, are scenes.json 1_1 `sounds`: the street through the glass, the fridge,
+    // the set's hiss; DT_SoundEmitters)
     const room = this.loop('amb.apt.room', { volume: BED.room, noCaption: true, fadeIn: 3.5 }, 0.4);
-    const city = this.loop(cityAt.sound, { volume: BED.city, position: _v.set(...cityAt.pos), refDistance: cityAt.refDistance, noCaption: true, fadeIn: 5 }, 0.4);
-    const fridge = this.loop('sfx.apt.fridge', { volume: BED.fridge, position: _v.set(APT.fridge[0] - 0.3, 0.9, APT.fridge[2]), refDistance: 1, noCaption: true, offset: Math.random() * 2, fadeIn: 4 }, 0.4);
-    const hum = this.loop('amb.apt.tv.hum', { volume: BED.hum, position: _v.set(...APT.tvScreen), refDistance: 1.2, noCaption: true, fadeIn: 2.5 }, 0.4);
-    this.beds = [[room, BED.room], [city, BED.city], [fridge, BED.fridge], [hum, BED.hum]];
+    const city = this.playSound('city', { noCaption: true, fadeIn: 5 });
+    const fridge = this.playSound('fridge', { noCaption: true, offset: Math.random() * 2, fadeIn: 4 });
+    const hum = this.playSound('tv_hum', { noCaption: true, fadeIn: 2.5 });
+    this.beds = [[room, BED.room], [city, this.soundAt('city').volume ?? 1], [fridge, this.soundAt('fridge').volume ?? 1], [hum, this.soundAt('tv_hum').volume ?? 1]];
     this.tvBed = null;
+    this.tvBedVol = this.soundAt('tv_bed').volume ?? 1;
     // the anchor speaks from the set (broadcast lines: the TV's speaker, at the screen)
-    ctx.dialogue.broadcastSource = this.tvAt.set(...APT.tvScreen);
+    ctx.dialogue.broadcastSource = this.tvAt.set(...aptAnchor(this, 'tvScreen').pos);
     // ambience captions once she is up, one at a time
     this.captionsDue = [[13.5, 'amb.apt.city'], [24, 'sfx.apt.fridge']];
 
@@ -352,12 +351,11 @@ export default class StayBright extends BaseScene {
       // the programme goes round again, under everything: the picture jolts, its drone comes up
       // (silent if the set has just muted itself over the end of the broadcast)
       const muted = this.muteT >= 0;
-      this.tvBed = this.loop('amb.apt.tv.bed', { volume: muted ? 0 : BED.tv, position: _v.set(...APT.tvScreen), refDistance: 1.4, noCaption: true, fadeIn: 2.5 }, 0.4);
-      this.beds.push([this.tvBed, BED.tv]);
+      this.tvBed = this.playSound('tv_bed', { volume: muted ? 0 : this.tvBedVol, noCaption: true, fadeIn: 2.5 });
+      this.beds.push([this.tvBed, this.tvBedVol]);
       if (!muted) {
         this.tear = Math.max(this.tear, 0.3);
         this.captionsDue.push([this.t + 9, 'amb.apt.tv.bed']);
-        this.refreshObjective(ctx);
       }
     });
     // a skipped wake-up ends with the blanket off too
@@ -372,7 +370,9 @@ export default class StayBright extends BaseScene {
         this.blanketOff();
         break;
       case '1_1.tv':
-        this.mute(ctx);
+        // until the broadcast is over the set only answers POWER LOCKED (the anchor talks on); after it, MUTE
+        if (!ctx.flags.get('1_1_broadcast_over')) this.powerLocked(ctx);
+        else this.mute(ctx);
         break;
       case '1_1.suit':
         // her hands lift it off the hook (ViewArms A_LeahArms_TakeSuit, scenes.json "arms"); without them it just goes
@@ -435,6 +435,20 @@ export default class StayBright extends BaseScene {
   }
 
   /**
+   * A press while the morning broadcast runs: the switch clicks, POWER LOCKED holds over the
+   * picture for LOCKED_OSD_SECONDS, and the anchor talks on (the broadcast is not to be missed).
+   * The prompt is held meanwhile (flag `1_1_tv_osd`).
+   */
+  private powerLocked(ctx: GameContext): void {
+    if (this.lockedT >= 0 || this.muteT >= 0) return;
+    this.lockedT = LOCKED_OSD_SECONDS;
+    ctx.flags.set('1_1_tv_osd', true);
+    this.set.osdPower.visible = true;
+    this.tear = Math.max(this.tear, 0.12);
+    this.playSound('tv_power');
+  }
+
+  /**
    * The set won't turn off: POWER LOCKED, then MUTE (at MUTE_AT); the first time, it speaks
    * anyway. `self`: the set mutes itself (at the door), straight to MUTE.
    */
@@ -447,12 +461,12 @@ export default class StayBright extends BaseScene {
     for (let i = this.captionsDue.length - 1; i >= 0; i--) if (this.captionsDue[i][1] === 'amb.apt.tv.bed') this.captionsDue.splice(i, 1);
     if (self) this.cut(ctx);
     // her press: the switch clicks and does nothing ("[Click. POWER LOCKED]", the OSD band says it too)
-    else ctx.audio.play('sfx.apt.tv.power', { volume: POWER_VOL, position: _v.set(...APT.tvScreen), refDistance: 1.2 });
+    else this.playSound('tv_power');
   }
 
   /** MUTE: the set's sound cuts; the first time, the whole room drops out with it. */
   private cut(ctx: GameContext): void {
-    ctx.audio.play('sfx.apt.tv.blip', { volume: 0.3, position: _v.set(...APT.tvScreen), refDistance: 1.2 });
+    this.playSound('tv_blip');
     this.tvBed?.setVolume(0, 0.06);
     if (this.scared) return;
     this.roomDown = true;
@@ -478,7 +492,7 @@ export default class StayBright extends BaseScene {
     this.cardOverride = null;
     this.set.osdMute.visible = this.set.osdPower.visible = false;
     ctx.flags.set('1_1_tv_muted', false);
-    this.tvBed?.setVolume(BED.tv, 1.6);
+    this.tvBed?.setVolume(this.tvBedVol, 1.6);
   }
 
   private tryLock(ctx: GameContext, k: Lock): void {
@@ -508,7 +522,6 @@ export default class StayBright extends BaseScene {
     this.rechecking = true;
     // the twins go at once (no second press mid-run); a restore past here keeps the round done
     ctx.flags.set('1_1_locks_done', true);
-    const inter = this.def.interactables ?? [];
     let captioned = false;
     // the arms take the first press (ready: nothing else playing, the rig up); each next take cuts
     // the last short. A take never restarts on itself (it would snap back): the same take twice
@@ -520,7 +533,8 @@ export default class StayBright extends BaseScene {
     for (let i = 0; i < order.length; i++) {
       const k = order[i];
       const use = LOCK_USE[k];
-      const def = inter.find((d) => d.id === use.id);
+      // the interactable as registered (its pos resolved from its mark: scenes.json `at`)
+      const def = ctx.interaction.items.get(use.id);
       if (!def) continue;
       const pos = def.pos;
       const reach = (): void => {
@@ -550,22 +564,16 @@ export default class StayBright extends BaseScene {
   }
 
   /**
-   * The objective always names what is left (the second check wins: it is a compulsion;
-   * then the TV, once the broadcast has ended, until the set has spoken).
+   * The objective always names what is left of the morning's routine (the second check wins: it
+   * is a compulsion): the suit, the locks, the door. The TV is never one (FEEL r7 #3).
    */
   private refreshObjective(ctx: GameContext): void {
     const suit = !!ctx.flags.get('1_1_suit_taken');
     let next: string;
     if (this.rounds === 1) next = '1_1_check_again';
-    else if (!this.scared && ctx.flags.get('1_1_broadcast_over')) next = '1_1_tv_off';
     else if (!suit) next = '1_1_take_suit';
     else if (this.rounds < 2) next = '1_1_check_locks';
     else next = '1_1_leave';
-    // the first objective after the set refused her says so (FEEL r6 #1)
-    if (this.tvAck && this.scared) {
-      this.tvAck = false;
-      next = TV_ACK[next] ?? next;
-    }
     if (ctx.objectives.current !== next) ctx.objectives.set(next);
   }
 
@@ -603,6 +611,14 @@ export default class StayBright extends BaseScene {
     s.tvGlow.opacity = s.tvGlowBase * (flick + this.tear * 0.4 * calm);
     ctx.renderer.setStatic('1_1', this.tear * TEAR_STATIC * calm);
 
+    // ---- a press during the broadcast: POWER LOCKED holds, then the picture is the anchor's again
+    if (this.lockedT >= 0) {
+      this.lockedT -= dt;
+      if (this.lockedT < 0) {
+        if (this.muteT < 0) s.osdPower.visible = false;
+        ctx.flags.set('1_1_tv_osd', false);
+      }
+    }
     // ---- the mute and its scare
     if (this.muteT >= 0) {
       const was = this.muteT;
@@ -621,8 +637,6 @@ export default class StayBright extends BaseScene {
           this.cardOverride = null;
           ctx.flags.set('1_1_tv_spoke', true);
           this.roomBackT = this.t + ROOM_BACK_AFTER;
-          this.tvAck = true;
-          this.refreshObjective(ctx);
         });
       }
       if (m >= this.muteLen) this.endMute(ctx);
@@ -644,7 +658,7 @@ export default class StayBright extends BaseScene {
     s.thumbUpper.rotation.z = this.turned('upper', 1.3) + twist(lu);
     s.thumbLower.rotation.z = this.turned('lower', -1.3) + twist(ll) * 0.5;
     // the knob lock: the leaf rattles in its frame against the bolt
-    let doorY = Math.PI;
+    let doorY = s.doorYaw;
     if (ll >= 0 && ll < 0.45) doorY -= Math.sin(ll * 70) * 0.006 * (1 - ll / 0.45);
     if (this.doorOpenT >= 0) {
       // a heavy leaf pulled open: the latch gives, then it swings in slowly onto the landing's light

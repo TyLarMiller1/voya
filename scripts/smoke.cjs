@@ -2928,7 +2928,8 @@ async function stayBright(browser) {
 
 /**
  * 1.1's quiet scare can't be missed and its silence lands (FEEL round 2): the anchor's voice
- * eases in out of sleep; when the broadcast ends the objective names the TV; the first mute
+ * eases in out of sleep; when the broadcast ends the objective stays the routine's (FEEL r7 #3:
+ * the TV is a diegetic beat, never an objective); the first mute
  * takes every bed and the room tone down with the set before "Good morning, Leah.", then the
  * room comes back; and a player who never touches the set hears it at the door anyway (the
  * set mutes itself once the suit is taken and the locks are done, and the door waits for it).
@@ -2944,9 +2945,11 @@ async function stayBrightScare(browser) {
   await inPlay(page);
   // the broadcast ends (stopped here: sequenceEnd runs the same way)
   await page.evaluate(() => window.__game.dialogue.stop('main'));
-  const asked = await until(page, () => window.__game.objectives.current === '1_1_tv_off' && window.__game.flags.get('1_1_broadcast_over') === true);
-  const voiceUp = await page.evaluate(() => window.__game.audio.busLevel.voice);
-  check('1.1 when the broadcast ends the objective is "Turn off the TV" and the voice is all the way up', asked && voiceUp === 1, `asked ${asked} voice ${voiceUp}`);
+  const over = await until(page, () => window.__game.flags.get('1_1_broadcast_over') === true);
+  await frames(page, 6);
+  const after = await page.evaluate(() => ({ voice: window.__game.audio.busLevel.voice, objective: window.__game.objectives.current }));
+  check('1.1 when the broadcast ends the voice is all the way up and the objective stays the routine\'s (no "Turn off the TV")',
+    over && after.voice === 1 && after.objective === '1_1_take_suit', JSON.stringify({ over, ...after }));
   const brass = await page.evaluate(() => {
     let max = 0;
     window.__game.scenes.current.set.chain.traverse((m) => {
@@ -2968,8 +2971,9 @@ async function stayBrightScare(browser) {
     cut && drop.room < 0.2 && drop.down === true && drop.beds >= 4, JSON.stringify(drop));
   const spoke = await until(page, () => window.__game.flags.get('1_1_tv_spoke') === true);
   const back = await until(page, () => window.__game.audio.roomLevel === 1);
-  check('1.1 "Good morning, Leah." plays in the silence, then the room comes back and the objective moves on',
-    spoke && back && (await page.evaluate(() => window.__game.objectives.current)) === '1_1_tv_stays_suit', `spoke ${spoke} back ${back}`);
+  const objAfter = await page.evaluate(() => window.__game.objectives.current);
+  check('1.1 "Good morning, Leah." plays in the silence, then the room comes back; the objective is still the routine\'s',
+    spoke && back && objAfter === '1_1_take_suit', `spoke ${spoke} back ${back} objective ${objAfter}`);
   check('no console errors (1.1 scare)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
@@ -2991,7 +2995,7 @@ async function stayBrightScare(browser) {
   await page.evaluate(() => window.__game.player.teleport([1.45, 0, 1.6], 180));
   const self = await until(page, () => window.__game.flags.get('1_1_tv_muted') === true);
   const heard = await until(page, () => window.__game.flags.get('1_1_tv_spoke') === true);
-  const open = await page.evaluate(() => { const g = window.__game; return g.flags.test(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').if) && g.objectives.current === '1_1_tv_stays_leave'; });
+  const open = await page.evaluate(() => { const g = window.__game; return g.flags.test(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').if) && g.objectives.current === '1_1_leave'; });
   check('1.1 a player who never tries the TV: the door waits, the set mutes itself behind her and speaks, then the door opens',
     shut === false && self && heard && open, JSON.stringify({ shut, self, heard, open }));
   check('no console errors (1.1 door scare)', page.errors.length === 0, page.errors.join('\n'));
@@ -2999,10 +3003,193 @@ async function stayBrightScare(browser) {
 }
 
 /**
+ * CITY r7 (1.1): FEEL #3, objectives are the morning's real goals only (suit, locks, again,
+ * door) and the TV is a diegetic beat: during the broadcast the set answers a press (the click,
+ * "[Click. POWER LOCKED]", the OSD band over the anchor, who talks on) and the objective never
+ * moves for it. ENG #3/#4: 1.1's interactables sit on the apartment's marks (scenes.json `at`:
+ * the same anchors ApartmentSet places the door, the locks, the chain, the photo, the TV and the
+ * suit on) and its positioned sounds are scenes.json `sounds`. ART #8: the morning is grey
+ * daylight, not night (the window view's mean level and a neutral cast in the linear target).
+ */
+async function stayBrightR7(browser) {
+  const page = await newPage(browser, '1_1-r7');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.scenes.current.broadcasting === true);
+  await page.evaluate(() => {
+    window.__objs = [];
+    window.__game.events.on('objective:set', (e) => window.__objs.push(e?.id ?? null));
+    window.__game.cutscenes.skip({ fade: false });
+  });
+  await inPlay(page);
+  // the anchors: every `at` interactable is its mark plus its offset; the moving pieces stand on their marks
+  const anchors = await page.evaluate(() => {
+    const g = window.__game, sc = g.scenes.current, d = sc.def;
+    let worst = 0;
+    const bad = [];
+    for (const it of d.interactables) {
+      if (!it.at) continue;
+      const m = d.marks[it.at].pos, o = it.offset ?? [0, 0, 0], r = g.interaction.items.get(it.id)?.pos;
+      const e = r ? Math.hypot(r[0] - m[0] - o[0], r[1] - m[1] - o[1], r[2] - m[2] - o[2]) : 99;
+      worst = Math.max(worst, e);
+      if (e > 1e-6) bad.push(it.id);
+    }
+    const on = (obj, name) => { const p = new obj.position.constructor(); obj.getWorldPosition(p); const m = d.marks[name].pos; return +Math.hypot(p.x - m[0], p.y - m[1], p.z - m[2]).toFixed(4); };
+    const s = sc.set;
+    const pieces = { door: on(s.door, 'apt_door'), upper: on(s.thumbUpper, 'apt_lock_upper'), lower: on(s.thumbLower, 'apt_lock_lower'), chain: on(s.chain, 'apt_chain'), photo: on(s.photo, 'apt_photo'), suit: on(s.suit, 'apt_suit') };
+    const sounds = ['city', 'fridge', 'tv_hum', 'tv_bed', 'tv_power', 'tv_blip'].filter((k) => !d.sounds?.[k]);
+    const atCount = d.interactables.filter((i) => i.at).length;
+    return { worst, bad, pieces, missingSounds: sounds, atCount, src: g.dialogue.broadcastSource?.toArray?.() ?? null, screen: d.marks.apt_tv_screen.pos };
+  });
+  check('1.1 the apartment\'s anchors are scenes.json marks: every interactable on one (`at` + offset), the door, locks, chain, photo and suit placed on theirs, the broadcast from the screen\'s, the positioned sounds in `sounds`',
+    anchors.atCount >= 10 && anchors.bad.length === 0 && Object.values(anchors.pieces).every((v) => v < 0.001) && anchors.missingSounds.length === 0 &&
+      anchors.src && Math.hypot(anchors.src[0] - anchors.screen[0], anchors.src[2] - anchors.screen[2]) < 1e-6, JSON.stringify(anchors));
+
+  // the TV during the broadcast: a press answers, the anchor talks on, nothing in the objective moves
+  await page.evaluate(() => {
+    const g = window.__game;
+    const [x, y, z] = g.interaction.items.get('1_1_tv').pos;
+    g.player.teleport([x + 1.5, 0, z], 0);
+    g.player.yaw = Math.atan2(1.5, 0);
+    g.player.pitch = Math.atan2(y - g.player.tuning.eyeStand, 1.5);
+  });
+  const prompted = await until(page, () => window.__game.interaction.target?.id === '1_1_tv' && !!window.__game.hud.prompt && window.__game.dialogue.currentOn('main') === '1_1_broadcast');
+  await page.evaluate(() => { const g = window.__game; g.triggers.run(g.interaction.items.get('1_1_tv').actions); });
+  const capUp = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /POWER LOCKED/.test(e.textContent)));
+  const during = await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current.set;
+    return { osd: s.osdPower.visible, mute: s.osdMute.visible, muted: !!g.flags.get('1_1_tv_muted'), held: !!g.flags.get('1_1_tv_osd'), line: g.dialogue.currentOn('main') ?? null, promptGone: g.interaction.target?.id !== '1_1_tv' };
+  });
+  await shot(page, '1_1-tv-broadcast-locked-r7.png');
+  const cleared = await until(page, () => !window.__game.flags.get('1_1_tv_osd') && !window.__game.scenes.current.set.osdPower.visible);
+  check('1.1 the TV answers during the broadcast: "[Click. POWER LOCKED]", the OSD band over the anchor (who talks on, no MUTE), the prompt held, then the picture back',
+    prompted && capUp && during.osd && !during.mute && !during.muted && during.held && during.line === '1_1_broadcast' && during.promptGone && cleared, JSON.stringify({ prompted, capUp, ...during, cleared }));
+
+  // the morning (ART #8): grey daylight from the window, the room readable, no blue-black cast
+  await aim(page, [0.6, 0, 0.6], [-0.3, 1.2, -2.4]);
+  await frames(page, 6);
+  const light = await page.evaluate(async () => {
+    const g = window.__game;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const R = g.renderer;
+    const buf = new Uint8Array(320 * 240 * 4);
+    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    let r = 0, gr = 0, b = 0, dark = 0;
+    const n = 320 * 240;
+    for (let i = 0; i < n; i++) {
+      r += buf[i * 4]; gr += buf[i * 4 + 1]; b += buf[i * 4 + 2];
+      if (0.299 * buf[i * 4] + 0.587 * buf[i * 4 + 1] + 0.114 * buf[i * 4 + 2] < 16) dark++;
+    }
+    return { mean: +((0.299 * r + 0.587 * gr + 0.114 * b) / n).toFixed(1), blueOverRed: +(b / Math.max(1, r)).toFixed(2), black: +(dark / n).toFixed(3) };
+  });
+  await shot(page, '1_1-morning-window-r7.png');
+  await aim(page, [-0.5, 0, -0.6], [1.6, 1.2, 2.4]);
+  await shot(page, '1_1-morning-door-r7.png');
+  check('1.1 morning reads as day (ART r7 #8): the window view\'s mean level >= 34 of 255 in the linear target, a neutral grey cast (blue/red <= 1.15), under 25 % near-black',
+    light.mean >= 34 && light.blueOverRed <= 1.15 && light.black < 0.25, JSON.stringify(light));
+
+  // objectives over the whole morning: suit, locks, again, leave; never the TV
+  await page.evaluate(() => { const g = window.__game; g.dialogue.stop('main'); });
+  await until(page, () => window.__game.flags.get('1_1_broadcast_over') === true);
+  await page.evaluate(() => { const g = window.__game; g.triggers.run(g.interaction.items.get('1_1_tv').actions); });
+  await until(page, () => window.__game.flags.get('1_1_tv_spoke') === true);
+  const before = await page.evaluate(() => window.__game.objectives.current);
+  await page.evaluate(() => {
+    const g = window.__game;
+    const use = (id) => g.triggers.run(g.interaction.items.get(id).actions);
+    use('1_1_suit');
+    for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
+    use('1_1_recheck_upper');
+  });
+  await until(page, () => window.__game.scenes.current.rounds === 2);
+  const objs = await page.evaluate(() => {
+    const all = window.__game.data.objectives.objectives;
+    const ids = window.__objs.filter((id, i, a) => id && a.indexOf(id) === i);
+    return { ids, texts: ids.map((id) => all[id]?.text ?? ''), tvObjectives: Object.keys(all).filter((k) => /^1_1_tv/.test(k)) };
+  });
+  const routine = ['1_1_check_locks', '1_1_check_again', '1_1_leave'];
+  if (objs.ids[0] === '1_1_take_suit') { objs.ids.shift(); objs.texts.shift(); }
+  check('1.1 objectives are the routine only (FEEL r7 #3): take suit (through the broadcast and the set\'s refusal) -> check locks -> again -> leave, never the TV, each one short line (<= 24 characters)',
+    before === '1_1_take_suit' && JSON.stringify(objs.ids) === JSON.stringify(routine) && objs.tvObjectives.length === 0 && objs.texts.every((t) => t.length > 0 && t.length <= 24), JSON.stringify({ before, ...objs }));
+  check('no console errors (1.1 r7)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * CITY r7 (1.1b): FEEL #1, the stoop line that first names Peter plays on a natural walk up the
+ * footway (level eye, walking north at x 5.4 by the buildings and at x 4.2 by the kerb). FEEL
+ * #2, her own stoop's railings close its sides: walking off the landing north or south from the
+ * spawn she stays on it. ART #11, her own block has people on it (a neighbour on the stoop across
+ * the road, one at the laundry). ENG #4: the street door's shut is scenes.json sound `door_shut`.
+ */
+async function walkToWorkR7(browser) {
+  const page = await newPage(browser, 'walk-to-work-r7');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1b' && window.__game.state === 'playing');
+  await inPlay(page);
+  await page.evaluate(() => { window.__lines = []; window.__game.events.on('dialogue:line', (e) => window.__lines.push(e.id)); });
+  // the railings: from the spawn on the landing, walk off it north, then south
+  const rails = {};
+  for (const [side, yaw] of [['north', 0], ['south', Math.PI]]) {
+    await page.evaluate((yaw) => { const g = window.__game; g.player.teleport([6.2, 1.05, 0], 0); g.player.yaw = yaw; g.player.pitch = 0; }, yaw);
+    await frames(page, 4);
+    await page.keyboard.down('KeyW');
+    await page.waitForTimeout(2500);
+    await page.keyboard.up('KeyW');
+    await frames(page, 6);
+    rails[side] = await page.evaluate(() => { const p = window.__game.player.position; return { y: +p.y.toFixed(2), z: +p.z.toFixed(2) }; });
+  }
+  await aim(page, [5.2, 0.15, -2.8], [6.0, 1.0, 0]);
+  await shot(page, 'walk-to-work-stoop-rails-r7.png');
+  const door = await page.evaluate(() => window.__game.scenes.current.def.sounds?.door_shut ?? null);
+  check('1_1b her stoop\'s railings close its sides (FEEL r7 #2): walking off the landing north or south she stays on it (y >= 1.0, |z| < 0.9); the door\'s shut is sounds.door_shut',
+    rails.north.y >= 1.0 && rails.south.y >= 1.0 && Math.abs(rails.north.z) < 0.9 && Math.abs(rails.south.z) < 0.9 && door?.sound === 'sfx.door.shut', JSON.stringify({ rails, door }));
+  // the stoop line on a natural walk: level eye, straight up the footway
+  const walks = {};
+  for (const x of [5.4, 4.2]) {
+    await page.evaluate((x) => {
+      const g = window.__game, s = g.scenes.current;
+      g.dialogue.stop();
+      s.played.clear();
+      s.spots.length = 0;
+      window.__lines.length = 0;
+      g.player.teleport([x, 0.15, -1.5], 0);
+      g.player.yaw = 0;
+      g.player.pitch = 0;
+    }, x);
+    await frames(page, 4);
+    await page.keyboard.down('KeyW');
+    const heard = await until(page, () => window.__lines.includes('1_1b_010_leah') || window.__game.player.position.z < -12);
+    await page.keyboard.up('KeyW');
+    walks[x] = await page.evaluate(() => ({ line: window.__lines.includes('1_1b_010_leah'), z: +window.__game.player.position.z.toFixed(2) }));
+    walks[x].heard = heard;
+  }
+  await page.evaluate(() => window.__game.dialogue.stop());
+  check('1_1b the stoop line that first names Peter plays on a natural walk up the footway (level eye, x 5.4 and 4.2), before she is past the step (FEEL r7 #1)',
+    Object.values(walks).every((w) => w.line && w.z > -9.4), JSON.stringify(walks));
+  // her block has people on it: the neighbour on the stoop across the road and the one at the laundry
+  await aim(page, [5.0, 0.15, -4], [-6, 1.6, -16]);
+  await frames(page, 6);
+  const people = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    const marks = Object.keys(s.def.marks).filter((k) => k.startsWith('citizen_') && k !== 'citizen_bus');
+    const shown = s.standers.filter((t) => t.obj.position.z > -38 && t.obj.visible).length;
+    const info = window.__game.renderer.info;
+    return { marks, shown, calls: info.drawCalls, tris: info.triangles };
+  });
+  await shot(page, 'walk-to-work-block-people-r7.png');
+  await aim(page, [4.6, 0.15, -14], [6.5, 1.5, -19.5]);
+  await shot(page, 'walk-to-work-closed-r7.png');
+  check('1_1b her own block has people (ART r7 #11): standing citizens on her street, in view from her footway, under budget',
+    people.marks.length >= 2 && people.shown >= 2 && people.calls < 150 && people.tris < 50000, JSON.stringify(people));
+  check('no console errors (1_1b r7)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * CITY r6 (1.1): FEEL #1, the TV that won't turn off reads at 320x240: the prompt says what she
  * tries ("Try the power"), the press clicks under "[Click. POWER LOCKED]" and a big opaque OSD band
- * (>= 40x14 px of the picture from the prompt distance) says it on the set; after the set has
- * spoken the objective says it won't go off. FEEL #4: round two of the locks is one press that
+ * (>= 40x14 px of the picture from the prompt distance) says it on the set; the set's refusal
+ * never becomes an objective (r7). FEEL #4: round two of the locks is one press that
  * runs her hands over all three, quicker than round one, under one caption of its own.
  */
 async function stayBrightR6(browser) {
@@ -3016,7 +3203,7 @@ async function stayBrightR6(browser) {
   // 1.6 m in front of the screen, looking at it (the prompt shows within 2 m)
   await page.evaluate(() => {
     const g = window.__game;
-    const tv = g.scenes.current.def.interactables.find((i) => i.id === '1_1_tv');
+    const tv = g.interaction.items.get('1_1_tv');
     const [x, y, z] = tv.pos;
     g.player.teleport([x + 1.6, 0, z], 0);
     const dx = -1.6, dy = y - g.player.tuning.eyeStand;
@@ -3048,8 +3235,8 @@ async function stayBrightR6(browser) {
   const mute = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /MUTE/.test(e.textContent)) && window.__game.scenes.current.set.osdMute.visible);
   const spoke = await until(page, () => window.__game.flags.get('1_1_tv_spoke') === true);
   const ack = await page.evaluate(() => ({ id: window.__game.objectives.current, text: window.__game.objectives.text ?? null }));
-  check('1.1 then MUTE on the set and in the caption; after "Good morning, Leah." the objective says the set won\'t go off',
-    mute && spoke && /^1_1_tv_stays_/.test(ack.id ?? ''), JSON.stringify({ mute, spoke, ack }));
+  check('1.1 then MUTE on the set and in the caption; after "Good morning, Leah." the objective is still the routine\'s',
+    mute && spoke && ack.id === '1_1_take_suit', JSON.stringify({ mute, spoke, ack }));
 
   // the locks: round one by hand, then one press for round two
   const r1 = await page.evaluate(() => {
@@ -6286,7 +6473,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6 };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, stayBrightR7, walkToWorkR7, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -6331,6 +6518,7 @@ async function feelUiRound3(browser) {
       await stayBrightR4(browser);
       await stayBrightR5(browser);
       await stayBrightR6(browser);
+      await stayBrightR7(browser);
       await prologueFixes(browser);
       await prologueRound2(browser);
       await prologueRound4(browser);
@@ -6343,6 +6531,7 @@ async function feelUiRound3(browser) {
       await walkToWorkR4(browser);
       await walkToWorkR5(browser);
       await walkToWorkR6(browser);
+      await walkToWorkR7(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
       await okoyeShopRound5(browser);

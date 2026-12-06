@@ -578,10 +578,13 @@ def paint_kit(path):
             if 0 <= x < 64 and 0 <= y < 64:
                 R[y, x] *= 0.82
     p.tmottle(K_SHOPWIN, 16, 0.08)
-    p.stain(K_SHOPWIN, 44, 30, 6, 4, '#1a1e20', 0.9, 1.0, 0.4)
+    # the wiped peephole low and right, clear of the card (ART r7 #11: its rim touched the D's
+    # foot and the card read "CLOSEQ" at 320 x 240)
+    p.stain(K_SHOPWIN, 55, 14, 5, 4, '#1a1e20', 0.9, 1.0, 0.4)
     p.rect(K_SHOPWIN, 0, 0, 64, 2, '#2a2824')
-    p.rect(K_SHOPWIN, 8, 36, 46, 48, '#c4bca4')
-    p.text(K_SHOPWIN, 10, 18, 'CLOSED', '#6a2a20')
+    # the card with a clear margin round the word (the swirls ran up to the D)
+    p.rect(K_SHOPWIN, 5, 35, 51, 49, '#c4bca4')
+    p.text(K_SHOPWIN, 11, 18, 'CLOSED', '#6a2a20')
     p.grain(K_SHOPWIN, 0.04)
 
     # Okoye's window: a dark shop, shelves of sets, one screen still holding snow

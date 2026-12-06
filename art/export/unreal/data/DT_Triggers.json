@@ -353,7 +353,7 @@
     "After": 0,
     "Once": false,
     "Condition": "",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.spot\",\"payload\":{\"id\":\"stoop\",\"sequence\":\"1_1b_stoop\",\"Location\":{\"X\":820,\"Y\":610,\"Z\":35},\"reach\":1.7,\"cone\":0.9}}]",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.spot\",\"payload\":{\"id\":\"stoop\",\"sequence\":\"1_1b_stoop\",\"Location\":{\"X\":820,\"Y\":610,\"Z\":15},\"height\":0.34,\"reach\":3.2,\"cone\":0.9,\"halfWidth\":0.5}}]",
     "OnExit": "[{\"do\":\"emit\",\"event\":\"1_1b.spot_exit\",\"payload\":{\"id\":\"stoop\"}}]"
   },
   {

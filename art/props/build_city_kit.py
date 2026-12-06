@@ -462,6 +462,41 @@ def finish(m, name, mats, cols, coll, socks=(), emits=()):
     return ob, cobs, list(emits), out_socks
 
 
+def stoop_railings(m, cols):
+    """
+    SM_Tenement_A's stoop railings, both sides: the handrail down the rake from the landing to a
+    newel at the bottom step, a mid rail under it, square balusters every ~0.2 m standing on the
+    treads, and a UCX box per side that hugs the railing from the newel to the wall (FEEL r7 #2:
+    the rails were a handrail and a newel with no collider, so Leah could walk off the side of
+    her own landing, a 0.9 m drop, as 1.1b opened). Closed sides, so the stoop leads only down
+    its steps; a railing she can see stops her, never an invisible wall.
+    """
+    m.use(KIT)  # noqa: F405
+    ry = -STOOP_A_DEPTH + 0.05
+    rake_top = -0.42
+
+    def tread_h(y):
+        # the top of the step under depth y (y < 0 out from the building line)
+        i = int(math.floor((y + STOOP_A_DEPTH) / STOOP_A_TREAD))
+        return 0.18 * (min(4, max(0, i)) + 1)
+
+    for s in (-1, 1):
+        x = s * 0.88
+        m.tube([V(x, ry, 0.0), V(x, ry, 0.95), V(x, rake_top, 1.82), V(x, -0.02, 1.82)], 0.022, 5, K_IRON, caps=True)  # noqa: F405
+        m.box(V(x, ry, 0.47), (0.04, 0.04, 0.94), K_IRON, seed=s)  # noqa: F405
+        # the mid rail, 0.45 under the handrail
+        m.tube([V(x, ry + 0.02, 0.5), V(x, rake_top, 1.37), V(x, -0.02, 1.37)], 0.013, 4, K_IRON, caps=False)  # noqa: F405
+        # balusters: under the rake on the treads, then under the landing's level run
+        for k, t in enumerate(np.linspace(0.14, 0.9, 5)):
+            yy = ry + (rake_top - ry) * t
+            top = 0.95 + (1.82 - 0.95) * t
+            base = tread_h(yy)
+            m.box(V(x, yy, (base + top) / 2), (0.022, 0.022, top - base), K_IRON, skip=('+z', '-z'), seed=k + 3 * s)  # noqa: F405
+        for k, yy in enumerate((-0.28, -0.14)):
+            m.box(V(x, yy, (0.9 + 1.82) / 2), (0.022, 0.022, 0.92), K_IRON, skip=('+z', '-z'), seed=k + 9 + 3 * s)  # noqa: F405
+        cols.append(((x, (ry - 0.02) / 2, 0.93), (0.07, -0.02 - ry, 1.86)))
+
+
 def tenement_a(mats, coll):
     """Leah's building and its neighbours: four storeys of brick over a raised ground floor."""
     name = 'SM_Tenement_A'
@@ -483,10 +518,7 @@ def tenement_a(mats, coll):
     # five risers of 0.18 on 0.25 treads, a 0.45 top step before the 0.35 door reveal:
     # 1.45 m out from the building line, so a 3 m footway keeps a 1.55 m lane past it
     stoop(m, 0, 1.9, 5, 0.18, STOOP_A_TREAD, STOOP_A_LANDING, cols, name)
-    ry = -STOOP_A_DEPTH + 0.05
-    for s in (-1, 1):
-        m.tube([V(s * 0.88, ry, 0.0), V(s * 0.88, ry, 0.95), V(s * 0.88, -0.42, 1.82), V(s * 0.88, -0.02, 1.82)], 0.022, 5, K_IRON, caps=True)  # noqa: F405
-        m.box(V(s * 0.88, ry, 0.47), (0.04, 0.04, 0.94), K_IRON, seed=s)  # noqa: F405
+    stoop_railings(m, cols)
     wins = [K_WIN_A, K_WIN_B, K_WIN_D, K_WIN_A, K_WIN_E, K_WIN_C]  # noqa: F405
     k = 0
     for fl in range(4):

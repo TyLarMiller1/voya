@@ -223,7 +223,10 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
           { id: 'b', shape: 'box', pos: [0, 1, -2], size: [2, 2, 1], once: true, if: { flag: 'x' }, actions: [{ do: 'flag', key: 'x', value: true }], onExit: [{ do: 'flag', key: 'y', value: true }] },
           { id: 't', shape: 'timer', after: 3, actions: [] },
         ],
-        interactables: [{ id: 'i', pos: [1, 1, 1], radius: 0.4, prompt: 'Look', examine: 'seq', if: { flag: 'x' }, actions: [] }],
+        interactables: [
+          { id: 'i', pos: [1, 1, 1], radius: 0.4, prompt: 'Look', examine: 'seq', if: { flag: 'x' }, actions: [] },
+          { id: 'j', at: 'm', offset: [0, 1.2, 0.1], radius: 0.1, prompt: 'Use', actions: [] } as unknown as { id: string; pos: number[]; radius: number; prompt: string; actions: [] },
+        ],
         marks: { m: { pos: [1, 0, -2], yaw: 90, face: [1, -5], model: 'model.figure', gaze: [0, 1, -3] } },
         paths: { w: { model: 'model.citizen.a', points: [[0, 0.15, 0], [0, 0.15, -10]], speed: 1.2, start: 3 } },
         beats: { tl: [{ t: 0.5, id: 'a', duration: 2, note: 'n' }, { t: 3, id: 'b' }] },
@@ -279,6 +282,12 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         expect(Object.keys(tables[table][0]), `column ${tc} for "${path}"`).toContain(col);
       }
     }
+  });
+
+  it('an interactable on a mark (`at`) exports the mark and Location = mark + offset', () => {
+    expect(tables.DT_Interactables[0]).toMatchObject({ Id: 'i', Mark: '', Location: { X: -100, Y: 100, Z: 100 } });
+    // mark m at [1, 0, -2] + offset [0, 1.2, 0.1] = [1, 1.2, -1.9] -> UE (X = -z, Y = x, Z = y) cm
+    expect(tables.DT_Interactables[1]).toMatchObject({ Id: 'j', Mark: 'm', Location: { X: 190, Y: 100, Z: 120 } });
   });
 
   it('scene tuning arrives as DT_SceneTuning rows in Unreal units (m -> cm), one unit table on both sides', () => {

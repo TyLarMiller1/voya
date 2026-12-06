@@ -608,12 +608,12 @@
     "Note": "the OSD turns from POWER LOCKED to MUTE and the sound cuts"
   },
   {
-    "Name": "1_1__powerClickVolume",
+    "Name": "1_1__lockedOsdSeconds",
     "Scene": "1_1",
-    "Key": "powerClickVolume",
-    "Value": 0.35,
-    "Unit": "ratio",
-    "Note": "the power switch's click at the set (sfx.apt.tv.power, linear)"
+    "Key": "lockedOsdSeconds",
+    "Value": 1.8,
+    "Unit": "s",
+    "Note": "a press during the broadcast: POWER LOCKED holds this long over the anchor, who talks on"
   },
   {
     "Name": "1_1__scareGap",
@@ -686,38 +686,6 @@
     "Value": 0.1,
     "Unit": "ratio",
     "Note": "room air bed (linear)"
-  },
-  {
-    "Name": "1_1__bedCity",
-    "Scene": "1_1",
-    "Key": "bedCity",
-    "Value": 0.17,
-    "Unit": "ratio",
-    "Note": "the street through the glass (linear)"
-  },
-  {
-    "Name": "1_1__bedFridge",
-    "Scene": "1_1",
-    "Key": "bedFridge",
-    "Value": 0.06,
-    "Unit": "ratio",
-    "Note": "the fridge (linear)"
-  },
-  {
-    "Name": "1_1__bedHum",
-    "Scene": "1_1",
-    "Key": "bedHum",
-    "Value": 0.05,
-    "Unit": "ratio",
-    "Note": "the set's own hiss under the broadcast (linear)"
-  },
-  {
-    "Name": "1_1__bedTv",
-    "Scene": "1_1",
-    "Key": "bedTv",
-    "Value": 0.2,
-    "Unit": "ratio",
-    "Note": "the programme's drone once the broadcast has ended (linear)"
   },
   {
     "Name": "1_1__tear",
@@ -846,14 +814,6 @@
     "Value": -40,
     "Unit": "dB",
     "Note": "the far caption re-arms under this (~10.6 m)"
-  },
-  {
-    "Name": "1_1b__doorShutVolume",
-    "Scene": "1_1b",
-    "Key": "doorShutVolume",
-    "Value": 0.75,
-    "Unit": "ratio",
-    "Note": "the street door shutting behind her at the start (M ~-22.7)"
   },
   {
     "Name": "1_1b__okoyeLineWait",

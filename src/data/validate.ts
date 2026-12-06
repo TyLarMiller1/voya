@@ -115,7 +115,7 @@ export const KNOWN_KEYS = {
   light: ['id', 'type', 'color', 'intensity', 'pos', 'range', 'decay', 'target', 'angle', 'penumbra', 'ground', 'socket', 'offset', 'flicker', 'variant', 'note'],
   bakeEmitter: ['id', 'pos', 'radius', 'color', 'wrap', 'dir', 'pow', 'note'],
   sound: ['sound', 'pos', 'volume', 'refDistance', 'loop', 'note'],
-  mark: ['pos', 'yaw', 'face', 'model', 'gaze'],
+  mark: ['pos', 'yaw', 'face', 'model', 'gaze', 'note'],
   path: ['model', 'points', 'speed', 'start'],
   beat: ['t', 'id', 'duration', 'note'],
   sets: ['version', 'sets'],
@@ -137,7 +137,7 @@ export const KNOWN_KEYS = {
     box: ['id', 'shape', 'once', 'if', 'actions', 'pos', 'size', 'onExit'],
     timer: ['id', 'shape', 'once', 'if', 'actions', 'after'],
   } as Record<string, string[]>,
-  interactable: ['id', 'pos', 'radius', 'prompt', 'examine', 'sound', 'arms', 'if', 'actions'],
+  interactable: ['id', 'pos', 'at', 'offset', 'radius', 'prompt', 'examine', 'sound', 'arms', 'if', 'actions'],
   action: {
     emit: ['event', 'payload'],
     flag: ['key', 'value'],
@@ -826,6 +826,15 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       dupe('interactable', it.id);
       unknownKeys(it, KNOWN_KEYS.interactable, `scene ${id} interactable ${it.id}`, err);
       if (!(it.radius > 0)) err(`scene ${id} interactable ${it.id}: radius must be positive`);
+      // where it is: its own pos, or a mark of the scene (`at`) plus `offset`
+      if (it.at !== undefined) {
+        if (!s.marks?.[it.at]) err(`scene ${id} interactable ${it.id}: "at" names no mark of the scene ("${it.at}"; marks: ${Object.keys(s.marks ?? {}).join(', ') || 'none'})`);
+        if (it.pos !== undefined) err(`scene ${id} interactable ${it.id}: "pos" and "at" both given: the mark (plus "offset") is its position`);
+        if (it.offset !== undefined && !vec3(it.offset)) err(`scene ${id} interactable ${it.id}: "offset" must be [x, y, z] (metres)`);
+      } else {
+        if (!vec3(it.pos)) err(`scene ${id} interactable ${it.id}: needs "pos": [x, y, z] or "at": a mark`);
+        if (it.offset !== undefined) err(`scene ${id} interactable ${it.id}: "offset" without "at"`);
+      }
       if (!it.prompt?.trim()) err(`scene ${id} interactable ${it.id}: empty prompt`);
       if (it.examine && !seqIds.has(it.examine)) err(`scene ${id} interactable ${it.id}: unknown examine sequence "${it.examine}"`);
       if (it.sound !== undefined) {

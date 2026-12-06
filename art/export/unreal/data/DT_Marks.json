@@ -22,7 +22,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p1__mother",
@@ -47,7 +48,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p1__figure",
@@ -72,7 +74,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p1__young_leah",
@@ -97,7 +100,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p1__mother_kneel",
@@ -122,7 +126,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p1__mother_aside",
@@ -147,7 +152,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p1__mother_closet",
@@ -172,7 +178,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p1__mother_gone",
@@ -197,7 +204,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p1__father_guard",
@@ -222,7 +230,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p1__figure_from",
@@ -247,7 +256,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p1__figure_to",
@@ -272,7 +282,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p1__hold_backlight",
@@ -297,7 +308,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p1__arch_blanket",
@@ -322,7 +334,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p1__mother_arch",
@@ -347,7 +360,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p1__tv_rest",
@@ -372,7 +386,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p2__okoye_young",
@@ -397,7 +412,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p2__okoye_face",
@@ -422,7 +438,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p2__arch_blanket",
@@ -447,7 +464,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "p2__young_leah",
@@ -472,7 +490,216 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
+  },
+  {
+    "Name": "1_1__apt_door",
+    "Scene": "1_1",
+    "Mark": "apt_door",
+    "Location": {
+      "X": -244,
+      "Y": 209,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.front_door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"
+  },
+  {
+    "Name": "1_1__apt_lock_upper",
+    "Scene": "1_1",
+    "Mark": "apt_lock_upper",
+    "Location": {
+      "X": -239.3,
+      "Y": 130,
+      "Z": 142
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.lock_thumb",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the deadbolt's thumb turn on the leaf"
+  },
+  {
+    "Name": "1_1__apt_lock_lower",
+    "Scene": "1_1",
+    "Mark": "apt_lock_lower",
+    "Location": {
+      "X": -239.7,
+      "Y": 130,
+      "Z": 105
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.lock_thumb",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the knob lock's thumb turn"
+  },
+  {
+    "Name": "1_1__apt_chain",
+    "Scene": "1_1",
+    "Mark": "apt_chain",
+    "Location": {
+      "X": -237.6,
+      "Y": 114,
+      "Z": 162
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.door_chain",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the chain's anchor on the frame (the kit's chain runs +X: placed mirrored)"
+  },
+  {
+    "Name": "1_1__apt_photo",
+    "Scene": "1_1",
+    "Mark": "apt_photo",
+    "Location": {
+      "X": -239.5,
+      "Y": 60,
+      "Z": 162
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.photo",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the parents' photo on its nail (crooked until she straightens it)"
+  },
+  {
+    "Name": "1_1__apt_tv_screen",
+    "Scene": "1_1",
+    "Mark": "apt_tv_screen",
+    "Location": {
+      "X": 10,
+      "Y": -252.6,
+      "Z": 78.2
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the CRT's glass (faces +X): the broadcast speaks from here; its OSD sits on it"
+  },
+  {
+    "Name": "1_1__apt_couch",
+    "Scene": "1_1",
+    "Mark": "apt_couch",
+    "Location": {
+      "X": 10,
+      "Y": -65,
+      "Z": 0
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.blanket_legs",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the blankets on the couch (the wake-up throws one off)"
+  },
+  {
+    "Name": "1_1__apt_suit",
+    "Scene": "1_1",
+    "Mark": "apt_suit",
+    "Location": {
+      "X": -232,
+      "Y": 255,
+      "Z": 179
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.hung_suit",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the suit's hanger on its hook by the door, on the charger"
   },
   {
     "Name": "1_1b__figure",
@@ -497,7 +724,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_1b__citizen_bus",
@@ -522,7 +750,60 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
+  },
+  {
+    "Name": "1_1b__citizen_stoop",
+    "Scene": "1_1b",
+    "Mark": "citizen_stoop",
+    "Location": {
+      "X": 1900,
+      "Y": -624,
+      "Z": 105
+    },
+    "Yaw": 111.8331,
+    "MeshYaw": 21.8331,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 1650,
+      "Y": 0,
+      "Z": 105
+    },
+    "Model": "model.citizen.c",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Leah's block, across the road: a neighbour on the top of the stoop (SM_Tenement_A's landing, 0.9 m up), squared to the street, too still"
+  },
+  {
+    "Name": "1_1b__citizen_laundry",
+    "Scene": "1_1b",
+    "Mark": "citizen_laundry",
+    "Location": {
+      "X": 930,
+      "Y": -550,
+      "Z": 15
+    },
+    "Yaw": 133.698,
+    "MeshYaw": 43.698,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 500,
+      "Y": -100,
+      "Z": 15
+    },
+    "Model": "model.citizen.a",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Leah's block, across the road: one by the laundry's door, facing up the street toward her stoop"
   },
   {
     "Name": "1_2__suit_bench",
@@ -547,7 +828,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_2__bench_seat",
@@ -572,7 +854,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_2__suit_counter",
@@ -597,7 +880,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_2__suit_mat",
@@ -622,7 +906,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_2__okoye",
@@ -647,7 +932,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_2__figure_day",
@@ -672,7 +958,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_2__figure_dusk",
@@ -697,7 +984,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_2__shop_bell",
@@ -722,7 +1010,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__june",
@@ -747,7 +1036,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__milo",
@@ -772,7 +1062,8 @@
       "X": 250,
       "Y": -247,
       "Z": 82
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__dana",
@@ -797,7 +1088,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__peter",
@@ -822,7 +1114,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__june_window",
@@ -847,7 +1140,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__step_leah",
@@ -872,7 +1166,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__step_peter",
@@ -897,7 +1192,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__peter_waits",
@@ -922,7 +1218,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__star_1",
@@ -947,7 +1244,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__star_2",
@@ -972,7 +1270,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__door_front",
@@ -997,7 +1296,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__door_back",
@@ -1022,7 +1322,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__plate_stack",
@@ -1047,7 +1348,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__place_1",
@@ -1072,7 +1374,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__place_2",
@@ -1097,7 +1400,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__place_3",
@@ -1122,7 +1426,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__place_4",
@@ -1147,7 +1452,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__place_5",
@@ -1172,7 +1478,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__squash_jug",
@@ -1197,7 +1504,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__pot",
@@ -1222,7 +1530,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__look_front_door",
@@ -1247,7 +1556,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "1_4__look_back_door",
@@ -1272,7 +1582,8 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   },
   {
     "Name": "title_main__figure",
@@ -1297,6 +1608,7 @@
       "X": 0,
       "Y": 0,
       "Z": 0
-    }
+    },
+    "Note": ""
   }
 ]

@@ -45,11 +45,16 @@ import type { BakeEmitterDef } from '../data/schema';
  * Every footway keeps a lane >= 1.8 m (blocks/mainStreet.ts "Clearance").
  *
  * Memory spots (scenes.json triggers `1_1b_spot_*` emit `1_1b.spot` with
- * `{ id, sequence, pos, reach, cone, halfWidth? }` on entry and `1_1b.spot_exit` on
- * exit; `pos` is the thing's world position, metres): while Leah is inside a zone,
- * its line plays once she comes within `reach` m of `pos` (horizontal; 0 = never) with
- * it in frame (on screen within NEAR_FRAME of the edges: ART r6 #13, "that step" was said
- * while the step was out of frame, walked past at reach), or
+ * `{ id, sequence, pos, reach, cone, halfWidth?, height? }` on entry and `1_1b.spot_exit` on
+ * exit; `pos` is the thing's world position, metres, its base for a low thing with `height`):
+ * while Leah is inside a zone, its line plays once she comes within `reach` m of `pos`
+ * (horizontal; 0 = never) with it in frame (on screen within NEAR_FRAME of the edges: ART r6
+ * #13, "that step" was said while the step was out of frame, walked past at reach). A low
+ * thing tests its whole height (`height` m up from `pos`: its base or its top in frame; FEEL r7
+ * #1: the corner store's step, 0.34 m high, sat ~40 degrees under a level eye line inside the
+ * old 1.7 m reach, so a natural walk up the footway never framed it and the line that first
+ * names Peter went unsaid; with its top tested and a 3.2 m reach it is framed, ahead and low,
+ * as she comes up to it looking where she walks), or
  * looks at it (view-cone dot > `cone`) with a clear line of sight to its centre or to
  * either end of it (`halfWidth` m either side, across the view: a thin pole in front
  * of a 6 m billboard does not hide the billboard). `frame` (NDC margin) replaces the cone
@@ -78,7 +83,7 @@ import type { BakeEmitterDef } from '../data/schema';
  * Main Street (`1_1b.crossed`, scenes.json trigger `1_1b_crossed`) and is not
  * looking, it is gone; the footway where it stood is empty when she glances back.
  *
- * Citizens (scenes.json 1_1b `paths` citizen_a/b/c, mark citizen_bus; model.citizen.*): three walk a footway path (a polyline,
+ * Citizens (scenes.json 1_1b `paths` citizen_a/b/c, marks citizen_*; model.citizen.*): three walk a footway path (a polyline,
  * ping-pong: at an end they stand a while, then walk back), one stands at the bus
  * stop on its idle. A walker plays its model's walk take (`A_Citizen_Walk`, an
  * in-place cycle authored for WALK_CLIP_SPEED 0.86 m/s, played at speed / 0.86 while
@@ -163,15 +168,15 @@ const FIG_SCREEN_TINT = '#dce8ff';
 let FAR_CAPTION_DB = -30;
 let FAR_REARM_DB = -40;
 const LOCK_OWNER = 'scene:1_1b';
-/**
- * The street door shutting behind her at the start (foley.ts `doorStreet`, levelled on its
- * buffer to M -25). L r2 measured it at audio.outputNode: at its old buffer level (M -43.7)
- * and 0.5 it landed about M -45, lost under the street bed (S about -31). Now, played at 0.75 on the walk's entry: M -22.7..-22.8 (hp180
- * -24.2), peak -6.1 dBFS, about 8 LU over the bed (S -30.7..-30.9) over three runs: about a
- * heavy step (target M -22..-24). Entering, the scene's reverb is still the default room's,
+/*
+ * The street door shutting behind her at the start is scenes.json 1_1b sound `door_shut`
+ * (DT_SoundEmitters: foley.ts `doorStreet`, levelled on its buffer to M -25). L r2 measured it
+ * at audio.outputNode: at its old buffer level (M -43.7) and 0.5 it landed about M -45, lost
+ * under the street bed (S about -31). Played at its 0.75 on the walk's entry: M -22.7..-22.8
+ * (hp180 -24.2), peak -6.1 dBFS, about 8 LU over the bed (S -30.7..-30.9) over three runs: about
+ * a heavy step (target M -22..-24). Entering, the scene's reverb is still the default room's,
  * which carries ~2 dB more than a replay in the settled street (about M -25 at this volume).
  */
-let DOOR_SHUT_VOL = 0.75;
 /** The storefront shot that hands the walk over to 1.2 (cutscenes.json). */
 const ENTER_CUTSCENE = '1_1b_enter';
 /** Leah's suit by day: worn, switched off (its screens dark glass; 1.4's value). */
@@ -210,7 +215,6 @@ function applyTuning(v: (key: string, fallback: number) => number): void {
   FIG_SNOW = v('figureSnow', FIG_SNOW);
   FAR_CAPTION_DB = v('farCaptionDb', FAR_CAPTION_DB);
   FAR_REARM_DB = v('farRearmDb', FAR_REARM_DB);
-  DOOR_SHUT_VOL = v('doorShutVolume', DOOR_SHUT_VOL);
   OKOYE_LINE_WAIT = v('okoyeLineWait', OKOYE_LINE_WAIT);
   PEOPLE_FOG_MARGIN = v('peopleFogMargin', PEOPLE_FOG_MARGIN);
   NEAR_FRAME = v('spotNearFrame', NEAR_FRAME);
@@ -243,8 +247,11 @@ function applyTuning(v: (key: string, fallback: number) => number): void {
  * The people of the day street (scenes.json 1_1b): three walkers on `paths` (citizen_a/b/c:
  * a footway polyline in the block's frame, kept >= 0.3 m off every collider, their body is
  * 0.28 m round; `start` m along it at the scene's start; `speed` m/s; `model`) and the
- * bus-stop citizen standing at mark `citizen_bus` (in the shelter, between the bench and its
- * end panel, out of the footway's lane).
+ * citizens who stand, each on a mark named `citizen_*`: the bus stop's (`citizen_bus`, in the
+ * shelter, between the bench and its end panel, out of the footway's lane) and, on Leah's own
+ * block (ART r7 #11: the first street of the game had nobody on it), a neighbour on the top of
+ * the stoop across the road and one at the laundry's door, far side, too still in the grey.
+ * They stand on their idle, their screens dimmed in their models, each with a soft static loop.
  */
 interface CitizenDef {
   model: string;
@@ -311,6 +318,8 @@ interface Spot {
   frame?: number;
   /** The look check only from at least this far off (horizontal m): a sign is read from across the street, not from under it. */
   minDist?: number;
+  /** Its height (m) above `pos`: the in-frame test at reach takes its base or its top (a step, a kerb). */
+  height?: number;
 }
 
 /** One draw batch with its box and the view zones it belongs to. */
@@ -477,11 +486,14 @@ export default class WalkToWork extends BaseScene {
 
   // walkers and the one at the bus stop
   private walkers: Walker[] = [];
-  private stander: THREE.Object3D | null = null;
-  private standerSound: AudioHandle | null = null;
-  private standerPos = new THREE.Vector3();
-  /** The stander's static level last sent (sent only when it moves). */
-  private readonly standerVol = new Float64Array([-1]);
+  /** The citizens who stand (marks `citizen_*`; the first is the bus stop's). */
+  private standers: { obj: THREE.Object3D; pos: THREE.Vector3; sound: AudioHandle | null }[] = [];
+  /** Each stander's static level last sent (sent only when it moves). */
+  private standerVol = new Float64Array(0);
+  /** The bus stop's citizen (debug and smoke). */
+  get stander(): THREE.Object3D | null {
+    return this.standers[0]?.obj ?? null;
+  }
 
   /** Leah's body for the storefront shot (cutscene actor `leah`). */
   private leahBody!: THREE.Object3D;
@@ -591,21 +603,29 @@ export default class WalkToWork extends BaseScene {
 
     // citizens
     for (const c of this.citizens()) this.walkers.push(this.makeWalker(c));
-    const st = this.mark('citizen_bus');
-    const sp = st.pos;
-    this.stander = this.addModel(st.def?.model ?? 'model.citizen.b', sp, st.yaw, { name: 'citizen_bus' });
-    this.playIdle(this.stander, undefined, 1.3);
-    this.standerPos.set(sp[0], 1.1, sp[2]);
-    this.solids.push(this.collision.addBox({ min: new THREE.Vector3(sp[0] - 0.3, sp[1], sp[2] - 0.3), max: new THREE.Vector3(sp[0] + 0.3, sp[1] + 1.85, sp[2] + 0.3), soft: true, name: 'citizen_bus' }));
+    for (const name of this.standerMarks()) {
+      const st = this.mark(name);
+      const sp = st.pos;
+      const obj = this.addModel(st.def?.model ?? 'model.citizen.b', sp, st.yaw, { name });
+      // each at its own point in the breath, never two in step
+      this.playIdle(obj, undefined, 1.3 + 0.83 * this.standers.length);
+      this.standers.push({ obj, pos: new THREE.Vector3(sp[0], sp[1] + 0.95, sp[2]), sound: null });
+      this.solids.push(this.collision.addBox({ min: new THREE.Vector3(sp[0] - 0.3, sp[1], sp[2] - 0.3), max: new THREE.Vector3(sp[0] + 0.3, sp[1] + 1.85, sp[2] + 0.3), soft: true, name }));
+    }
+    this.standerVol = new Float64Array(this.standers.length).fill(-1);
 
-    // the people's cull records: the walkers' are rewritten each frame (cull), the two that never
-    // move (the bus stop's, the figure on its mark) once here; all culled PEOPLE_FOG_MARGIN sooner
+    // the people's cull records: the walkers' are rewritten each frame (cull), the ones that never
+    // move (the standers, the figure on its mark) once here; all culled PEOPLE_FOG_MARGIN sooner
     const n = this.walkers.length;
-    this.peopleRec = new Float64Array((n + 2) * CULL_STRIDE);
+    const ns = this.standers.length;
+    this.peopleRec = new Float64Array((n + ns + 1) * CULL_STRIDE);
     const pf = this.culler.far - PEOPLE_FOG_MARGIN;
     for (let i = 0; i < n; i++) personRecord(this.peopleRec, i * CULL_STRIDE, 0, 0, 0.4, PY, pf);
-    personRecord(this.peopleRec, n * CULL_STRIDE, this.standerPos.x, this.standerPos.z, 0.4, PY, pf);
-    personRecord(this.peopleRec, (n + 1) * CULL_STRIDE, this.figMark[0], this.figMark[2], 0.4, PY, pf);
+    for (let i = 0; i < ns; i++) {
+      const sp = this.standers[i].obj.position;
+      personRecord(this.peopleRec, (n + i) * CULL_STRIDE, sp.x, sp.z, 0.4, sp.y, pf);
+    }
+    personRecord(this.peopleRec, (n + ns) * CULL_STRIDE, this.figMark[0], this.figMark[2], 0.4, PY, pf);
   }
 
   /** The block's baked light (sets.json main_street `bake.day`): Okoye's lamps and their spill; nothing else. */
@@ -619,10 +639,15 @@ export default class WalkToWork extends BaseScene {
     return Object.values(this.def.paths ?? {}).map((p) => ({ model: p.model ?? 'model.citizen.a', points: p.points, speed: p.speed, start: p.start ?? 0 }));
   }
 
-  /** Every citizen model the scene shows (its paths' and the bus stop's). */
+  /** The marks of the citizens who stand (scenes.json 1_1b marks `citizen_*`), in data order. */
+  private standerMarks(): string[] {
+    return Object.keys(this.def.marks ?? {}).filter((k) => k.startsWith('citizen_'));
+  }
+
+  /** Every citizen model the scene shows (its paths' and the standers'). */
   private citizenModels(): string[] {
     const out = new Set(this.citizens().map((c) => c.model));
-    out.add(this.def.marks?.citizen_bus?.model ?? 'model.citizen.b');
+    for (const k of this.standerMarks()) out.add(this.def.marks?.[k]?.model ?? 'model.citizen.b');
     return [...out];
   }
 
@@ -680,8 +705,10 @@ export default class WalkToWork extends BaseScene {
     for (const w of this.walkers) {
       w.sound = this.loop('sfx.static.citizen', { volume: 0, position: w.pos, refDistance: 1, rolloff: 0, noCaption: true, offset: Math.random() * 6 }, 0.4);
     }
-    this.standerVol[0] = -1;
-    this.standerSound = this.loop('sfx.static.citizen', { volume: 0, position: this.standerPos, refDistance: 1, rolloff: 0, noCaption: true, offset: Math.random() * 6 }, 0.4);
+    this.standerVol.fill(-1);
+    for (const st of this.standers) {
+      st.sound = this.loop('sfx.static.citizen', { volume: 0, position: st.pos, refDistance: 1, rolloff: 0, noCaption: true, offset: Math.random() * 6 }, 0.4);
+    }
     this.pa = null;
     this.paCount = 0;
     this.paNext = PA_FIRST + Math.random() * PA_FIRST_SPREAD;
@@ -691,7 +718,7 @@ export default class WalkToWork extends BaseScene {
     // she has just come out: the street door shuts behind her (only on the walk's own start)
     const entry = ctx.scenes.entry;
     if (!entry?.restored && !entry?.backdrop && (spawnId ?? 'default') === 'default') {
-      audio.play('sfx.door.shut', { volume: DOOR_SHUT_VOL, position: _v.set(6.9, 1.6, 0), refDistance: 2 });
+      this.playSound('door_shut');
     }
     audio.caption('amb.street.wind');
     this.leahBody.visible = false;
@@ -783,8 +810,9 @@ export default class WalkToWork extends BaseScene {
       pr[o + CB_MAXY] = w.f[W_Y] + 1.9;
       w.obj.visible = c.pointVisible(pr, o);
     }
-    if (this.stander) this.stander.visible = c.pointVisible(pr, n * CULL_STRIDE);
-    this.figure.visible = this.figShown && c.pointVisible(pr, (n + 1) * CULL_STRIDE);
+    const ns = this.standers.length;
+    for (let i = 0; i < ns; i++) this.standers[i].obj.visible = c.pointVisible(pr, (n + i) * CULL_STRIDE);
+    this.figure.visible = this.figShown && c.pointVisible(pr, (n + ns) * CULL_STRIDE);
   }
 
   /** Takes (the citizens' walk/idle) on game time, after update (SceneManager). */
@@ -803,14 +831,16 @@ export default class WalkToWork extends BaseScene {
     const p = ctx.player.position;
     for (let i = 0; i < this.spots.length; i++) {
       const s = this.spots[i];
-      const [lx, ly, lz] = s.pos;
+      const [lx, ly0, lz] = s.pos;
       const hx = lx - p.x;
       const hz = lz - p.z;
       const h2 = hx * hx + hz * hz;
       // close by, and in frame (its centre, or an end of it): never remarked on behind her back
-      let hit = s.reach > 0 && h2 < s.reach * s.reach && this.inFrame(ctx, s, lx, ly, lz);
+      let hit = s.reach > 0 && h2 < s.reach * s.reach && this.inFrame(ctx, s, lx, ly0, lz);
       const far = !s.minDist || h2 >= s.minDist * s.minDist;
       if (!hit && far) {
+        // looked at: its middle (a low thing with `height`: half way up it)
+        const ly = s.pos[1] + (s.height ?? 0) * 0.5;
         _dir.set(lx - _eye.x, ly - _eye.y, lz - _eye.z);
         const d = _dir.length();
         _dir.divideScalar(d);
@@ -840,8 +870,17 @@ export default class WalkToWork extends BaseScene {
     }
   }
 
-  /** A spot's centre, or either end of it (halfWidth across the view), is on screen within NEAR_FRAME. */
+  /**
+   * A spot's centre, or either end of it (halfWidth across the view), is on screen within
+   * NEAR_FRAME; for a thing with a `height`, at its base or its top.
+   */
   private inFrame(ctx: GameContext, s: Spot, x: number, y: number, z: number): boolean {
+    const h = s.height ?? 0;
+    if (this.inFrameAt(ctx, s, x, y, z)) return true;
+    return h > 0 && this.inFrameAt(ctx, s, x, y + h, z);
+  }
+
+  private inFrameAt(ctx: GameContext, s: Spot, x: number, y: number, z: number): boolean {
     const cam = ctx.activeCamera;
     _v.set(x, y, z).project(cam);
     if (_v.z < 1 && Math.abs(_v.x) < NEAR_FRAME && Math.abs(_v.y) < NEAR_FRAME) return true;
@@ -1139,14 +1178,16 @@ export default class WalkToWork extends BaseScene {
         w.sound.setVolume(vol, 0.15);
       }
     }
-    if (this.standerSound) {
-      const dx = p.x - this.standerPos.x;
-      const dz = p.z - this.standerPos.z;
+    for (let i = 0; i < this.standers.length; i++) {
+      const st = this.standers[i];
+      if (!st.sound) continue;
+      const dx = p.x - st.pos.x;
+      const dz = p.z - st.pos.z;
       const vt = Math.min(1, Math.max(0, (8 - Math.sqrt(dx * dx + dz * dz)) / 7));
       const vol = CITIZEN_VOL * vt * vt * (3 - 2 * vt);
-      if (Math.abs(vol - this.standerVol[0]) > 0.002) {
-        this.standerVol[0] = vol;
-        this.standerSound.setVolume(vol, 0.15);
+      if (Math.abs(vol - this.standerVol[i]) > 0.002) {
+        this.standerVol[i] = vol;
+        st.sound.setVolume(vol, 0.15);
       }
     }
   }
@@ -1254,7 +1295,8 @@ export default class WalkToWork extends BaseScene {
 
   exit(ctx: GameContext): void {
     this.pa?.stop(0.4);
-    this.pa = this.standerSound = null;
+    this.pa = null;
+    for (const st of this.standers) st.sound = null;
     for (const w of this.walkers) w.sound = null;
     this.threat.stop(ctx, 0.4);
     this.spots.length = 0;

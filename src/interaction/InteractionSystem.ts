@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { GameContext } from '../core/Game';
 import type { GameScene } from '../core/BaseScene';
 import type { System } from '../core/types';
-import type { InteractableDef } from '../data/schema';
+import type { InteractableDef, MarkDef } from '../data/schema';
 import { keyLabel, padLabel } from '../ui/keyLabel';
 
 /** Farthest an interactable can be (metres, eye to its centre) and still offer a prompt. */
@@ -22,6 +22,19 @@ const _dir = new THREE.Vector3();
 const _snd = new THREE.Vector3();
 /** Played when an examine is used and the interactable has no `sound` of its own. */
 export const INTERACT_SOUND = 'ui.interact';
+
+/**
+ * An interactable as the scene uses it: its own `pos`, or, with `at`, its mark's position plus
+ * `offset` (scenes.json; a lock on the door, the TV's screen: the fixture's anchor and the point
+ * Leah uses it by are one number). A new object only when `at` resolves (once, at scene entry).
+ * Unknown mark: its own `pos` if any, else the origin (validation rejects both cases).
+ */
+export function resolveInteractable(def: InteractableDef, marks?: Record<string, MarkDef>): InteractableDef {
+  if (def.at === undefined) return def;
+  const p = marks?.[def.at]?.pos ?? def.pos ?? [0, 0, 0];
+  const o = def.offset ?? [0, 0, 0];
+  return { ...def, pos: [p[0] + o[0], p[1] + o[1], p[2] + o[2]] };
+}
 
 /** Reused event payloads: focus changes and uses are rare, but nothing here allocates per frame. */
 const FOCUS = { id: null as string | null };
@@ -77,7 +90,8 @@ export class InteractionSystem implements System {
 
   onSceneEnter(scene: GameScene): void {
     this.clear();
-    for (const def of scene.def.interactables ?? []) this.register(def);
+    const marks = scene.def.marks;
+    for (const def of scene.def.interactables ?? []) this.register(resolveInteractable(def, marks));
   }
 
   onSceneExit(_scene: GameScene, ctx: GameContext): void {

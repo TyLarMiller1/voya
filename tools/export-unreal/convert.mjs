@@ -465,6 +465,8 @@ export const SCENE_COLUMNS = {
   interactables: 'DT_Interactables.Id',
   'interactables.id': 'DT_Interactables.Id',
   'interactables.pos': 'DT_Interactables.Location',
+  'interactables.at': 'DT_Interactables.Mark / DT_Interactables.Location',
+  'interactables.offset': 'DT_Interactables.Location',
   'interactables.radius': 'DT_Interactables.RadiusCm',
   'interactables.prompt': 'DT_Interactables.Prompt',
   'interactables.examine': 'DT_Interactables.Examine',
@@ -478,6 +480,7 @@ export const SCENE_COLUMNS = {
   'marks.face': 'DT_Marks.HasFace / DT_Marks.FaceLocation / DT_Marks.Yaw / DT_Marks.MeshYaw',
   'marks.model': 'DT_Marks.Model',
   'marks.gaze': 'DT_Marks.HasGaze / DT_Marks.GazeLocation',
+  'marks.note': 'DT_Marks.Note',
   paths: 'DT_Paths.Path',
   'paths.model': 'DT_Paths.Model',
   'paths.points': 'DT_Paths.Points',
@@ -900,11 +903,17 @@ export function sceneTables(scenes) {
       });
     }
     for (const it of s.interactables ?? []) {
+      // on a mark (`at`): the mark's position plus `offset` (InteractionSystem resolveInteractable)
+      const mp = it.at !== undefined ? s.marks?.[it.at]?.pos : undefined;
+      const off = it.offset ?? [0, 0, 0];
+      const pos = mp ? [mp[0] + off[0], mp[1] + off[1], mp[2] + off[2]] : it.pos;
       interactables.push({
         Name: `${id}__${it.id}`,
         Scene: id,
         Id: it.id,
-        Location: toUELocation(it.pos),
+        // the scene mark it sits on ('' = placed by Location alone); Location is already mark + offset
+        Mark: it.at ?? '',
+        Location: toUELocation(pos),
         RadiusCm: toCm(it.radius),
         Prompt: it.prompt,
         Examine: it.examine ?? '',
@@ -934,6 +943,7 @@ export function sceneTables(scenes) {
         // where they look when idle (the head's look-at target)
         HasGaze: !!m.gaze,
         GazeLocation: m.gaze ? toUELocation(m.gaze) : { X: 0, Y: 0, Z: 0 },
+        Note: m.note ?? '',
       });
     }
     // walker paths: a spline's points (ping-pong), speed and the start offset along it

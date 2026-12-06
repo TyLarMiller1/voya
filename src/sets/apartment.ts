@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { BaseScene } from '../core/BaseScene';
+import { markYaw, type BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
@@ -37,31 +37,53 @@ import { bakeEmitters, glowQuads } from '../rendering/lighting';
  * ghost of a picture over the TV, an older trellis paper in the kitchen, a water mark on the
  * ceiling over the kitchen end).
  *
- * Unreal: one level (`L_Apartment`) with the static meshes at these transforms (metres
- * here, cm there; tools/export-unreal does not carry them: the transforms are this file),
- * the moving pieces as Blueprint actors (BP_AptFrontDoor with its lock components,
- * BP_AptTV with the broadcast material's card index, OSD and ticker as material params).
- * Lights: four movable lights per time of day (window, TV, desk lamp, hood), the baked
- * fake light below as the Lightmass bake's stand-in.
+ * Where the moving pieces go is data: the scene's marks (scenes.json, `apt_door`, `apt_lock_upper`,
+ * `apt_lock_lower`, `apt_chain`, `apt_photo`, `apt_tv_screen`, `apt_couch`, `apt_suit`: APT_MARKS),
+ * read by ApartmentSet through `anchor()`; the scene's interactables sit on the same marks (`at`)
+ * and its positioned sounds (the TV's hum and drone, the fridge) are its scenes.json `sounds`. Every
+ * scene that builds this set carries those marks (1.1 now; 1.5-1.8 and 2.4/2.5 copy them).
+ *
+ * Unreal: one level (`L_Apartment`). The static meshes are sets.json `apartment` (DT_SetPlacements,
+ * one row per placement, metres here, cm there); the moving pieces are Blueprint actors on the
+ * DT_Marks rows above (BP_AptFrontDoor with its lock components, BP_AptTV with the broadcast
+ * material's card index, OSD and ticker as material params, BP_AptSuit on its charger).
+ * Lights: four movable lights per time of day (window, TV, desk lamp, hood: DT_Lights), the baked
+ * fake light below (DT_BakeEmitters) as the Lightmass bake's stand-in.
  */
 
 export type V3 = [number, number, number];
 export type ApartmentLight = 'morning' | 'night';
 
-/** Where things are (room frame, metres): scenes and their data share these. */
-export const APT = {
-  door: { hinge: [2.09, 0, 2.44] as V3, width: 0.88 },
-  lockUpper: [1.3, 1.42, 2.393] as V3,
-  lockLower: [1.3, 1.05, 2.397] as V3,
-  chainAnchor: [1.14, 1.62, 2.376] as V3,
-  photoNail: [0.6, 1.62, 2.395] as V3,
-  tvScreen: [-2.526, 0.782, -0.1] as V3,
-  couch: [-0.65, 0, -0.1] as V3,
-  hook: [2.55, 0, 2.4] as V3,
-  suit: [2.55, 1.79, 2.32] as V3,
-  window: [-0.3, 0.85, -2.475] as V3,
-  fridge: [2.69, 0, -2.08] as V3,
+/**
+ * The moving pieces' anchors: scene marks (scenes.json `marks`, DT_Marks), room frame, metres.
+ * The hook, the window and the fridge are static placements (sets.json apartment).
+ */
+export const APT_MARKS = {
+  door: 'apt_door',
+  lockUpper: 'apt_lock_upper',
+  lockLower: 'apt_lock_lower',
+  chain: 'apt_chain',
+  photo: 'apt_photo',
+  tvScreen: 'apt_tv_screen',
+  couch: 'apt_couch',
+  suit: 'apt_suit',
 } as const;
+export type AptAnchor = keyof typeof APT_MARKS;
+
+/** A mark of the scene that builds the set (position and addModel yaw in degrees). Missing: one warning, the origin. */
+export function aptAnchor(host: BaseScene, key: AptAnchor): { pos: V3; yaw: number } {
+  const name = APT_MARKS[key];
+  const m = host.def.marks?.[name];
+  if (!m) {
+    if (!warnedMarks.has(name)) {
+      warnedMarks.add(name);
+      console.warn(`[apartment] scene "${host.id}" has no mark "${name}" (scenes.json marks)`);
+    }
+    return { pos: [0, 0, 0], yaw: 0 };
+  }
+  return { pos: m.pos as V3, yaw: markYaw(m) };
+}
+const warnedMarks = new Set<string>();
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -80,8 +102,11 @@ const ROOM_X1 = 3;
 const ROOM_Z0 = -2.4;
 const ROOM_Z1 = 2.4;
 const CORNER = 0.9;
-/** The day's cold bounce (the night's is 0.35): low, so the window, the TV and the hood make the room. */
-const BOUNCE_DAY = 0.6;
+/**
+ * The day's bounce (the night's is 0.35): the overcast's flat grey fill (ART r7 #8: at 0.6 and
+ * blue the morning read as night, the TV its key light); the window is the key, the TV an accent.
+ */
+const BOUNCE_DAY = 1.05;
 
 /** The landing's bare bulb (only the hallway's own faces, behind the south wall). */
 const HALL_BULB: V3 = [1.6, 2.3, 3.25];
@@ -117,7 +142,9 @@ export function apartmentLight(mode: ApartmentLight, emitters: readonly BakeEmit
   const ez = clamp01(Math.min(z - ROOM_Z0, ROOM_Z1 - z) / CORNER);
   const corner = 0.4 + 0.6 * Math.min(1, ex + ez) * (0.55 + 0.45 * Math.max(ex, ez));
   const b = (day ? BOUNCE_DAY : 0.35) * (0.45 + 0.55 * hi) * win * corner * (ny < -0.5 ? 1.15 : ny > 0.5 ? 0.6 : 1);
-  out.set(0.05 * b, 0.058 * b, 0.066 * b);
+  // grey by day (a breath cold), blue-black by night
+  if (day) out.set(0.058 * b, 0.06 * b, 0.062 * b);
+  else out.set(0.05 * b, 0.058 * b, 0.066 * b);
   // the window, the TV, the desk lamp, the hood, the landing under the door, the suit's standby
   // glow and the charger's LED (sets.json apartment `bake.<mode>`, DT_BakeEmitters)
   bakeEmitters(emitters, x, y, z, nx, ny, nz, out);
@@ -184,6 +211,8 @@ function shaft(d: number, inner: number, outer: number): number {
  */
 export class ApartmentSet {
   door!: THREE.Object3D;
+  /** The door's rest yaw (radians, its mark's): the scene swings it from here. */
+  doorYaw = Math.PI;
   thumbUpper!: THREE.Object3D;
   thumbLower!: THREE.Object3D;
   chain!: THREE.Object3D;
@@ -265,7 +294,8 @@ export class ApartmentSet {
     this.tvMat.emissiveMap = this.tvTex;
     this.tvMat.emissiveIntensity = day ? 0.92 : 1;
     const bulbMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffcf8a', noSnap: true }));
-    const glass = this.mat(createPS1Material({ color: '#000000', emissive: day ? '#8c989e' : '#1c2830', transparent: true, opacity: day ? 0.2 : 0.35 }));
+    // the glass: by day a pale grey film of sky over the street (ART r7 #8: the window was the room's only daylight cue)
+    const glass = this.mat(createPS1Material({ color: '#000000', emissive: day ? '#b8c0c2' : '#1c2830', transparent: true, opacity: day ? 0.3 : 0.35 }));
     glass.emissiveMap = this.ctx.assets.getTexture('tex.tv.halcyon'); // set so placeProp leaves it; cleared below
     const hoodMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffe0b0', noSnap: true }));
     const ledMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ff5030', noSnap: true }));
@@ -279,25 +309,30 @@ export class ApartmentSet {
     glass.depthWrite = false;
     glass.needsUpdate = true;
 
-    // ---- the moving pieces
-    this.door = this.model('model.apt.front_door', APT.door.hinge as V3, 180, true);
-    this.thumbUpper = this.model('model.apt.lock_thumb', APT.lockUpper as V3, 180);
-    this.thumbLower = this.model('model.apt.lock_thumb', APT.lockLower as V3, 180);
+    // ---- the moving pieces, each on its mark (APT_MARKS)
+    const at = (k: AptAnchor, id: string, collide = false): THREE.Object3D => {
+      const a = aptAnchor(this.host, k);
+      return this.model(id, a.pos, a.yaw, collide);
+    };
+    this.door = at('door', 'model.apt.front_door', true);
+    this.doorYaw = THREE.MathUtils.degToRad(aptAnchor(this.host, 'door').yaw);
+    this.thumbUpper = at('lockUpper', 'model.apt.lock_thumb');
+    this.thumbLower = at('lockLower', 'model.apt.lock_thumb');
     this.door.updateMatrixWorld(true);
     this.door.attach(this.thumbUpper);
     this.door.attach(this.thumbLower);
     // the chain's anchor is on the frame, the knob seated in the leaf's track (mirrored: the kit's chain runs +X)
-    this.chain = this.model('model.apt.door_chain', APT.chainAnchor as V3, 180);
+    this.chain = at('chain', 'model.apt.door_chain');
     this.chain.scale.set(-1, 1, 1);
-    this.photo = this.model('model.apt.photo', APT.photoNail as V3, 180);
-    this.suit = this.model('model.apt.hung_suit', APT.suit as V3, 180);
+    this.photo = at('photo', 'model.apt.photo');
+    this.suit = at('suit', 'model.apt.hung_suit');
     // on its charger the suit's chest screen idles: faint static in the dark by the door
     const standby = this.mat(createStaticMaterial('#b8c4bc', day ? 0.3 : 0.45));
     this.suit.traverse((o) => {
       if ((o as THREE.Mesh).isMesh && o.name.startsWith('emit_screen')) (o as THREE.Mesh).material = standby;
     });
-    this.blanketLegs = this.model('model.apt.blanket_legs', APT.couch as V3, -90);
-    this.blanketRumpled = this.model('model.apt.blanket_rumpled', APT.couch as V3, -90);
+    this.blanketLegs = at('couch', 'model.apt.blanket_legs');
+    this.blanketRumpled = at('couch', 'model.apt.blanket_rumpled');
     this.blanketRumpled.visible = false;
     // the moving pieces carry the room's baked light like the static ones (bake at rest)
     for (const o of [this.door, this.chain, this.photo, this.suit, this.blanketLegs, this.blanketRumpled]) this.bakeMoving(o);
@@ -360,7 +395,7 @@ export class ApartmentSet {
    * MI_TVBroadcast (a lerp to the OSD box, its alpha a material parameter).
    */
   private buildScreenOverlays(): void {
-    const [sx, sy, sz] = APT.tvScreen;
+    const [sx, sy, sz] = aptAnchor(this.host, 'tvScreen').pos;
     const osd = (u0: number, v0: number, u1: number, v1: number, w: number, h: number, y: number, tex: THREE.Texture, opacity = 1, additive = true): THREE.Mesh => {
       const g = new THREE.PlaneGeometry(w, h);
       const uv = g.getAttribute('uv') as THREE.BufferAttribute;
