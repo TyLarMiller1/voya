@@ -356,6 +356,16 @@ describe('export-unreal sets (DT_SetPlacements): every set key reaches a column'
         bake: { night: [{ pos: [0, 1, 0], radius: 1, color: [0.1, 0.2, 0.3], wrap: 0 }] },
         glows: [{ id: 'window', color: '#ff9a48', opacity: 0.08, falloff: 'flat', variant: 'night', quads: [{ size: [0.08, 1], pos: [0.52, 1.45, 2.9], rx: 0, ry: 180, c: 1 }], note: 'n' }],
         candles: { table: { pos: [-1.65, 0.762, 0.29], h: 0.09, pool: { size: [1, 0.8], pos: [-1.72, 0.758, 0.36] }, note: 'n' } },
+        bakeModel: {
+          night: {
+            room: { min: [-3, 0, -2.4], max: [3, 2.6, 2.4] }, corner: 0.9, bounce: 0.35, bounceColor: [0.05, 0.058, 0.066], height: [0.45, 0.55], window: [0.5, 0], faces: [0.6, 1, 1.15],
+            glint: { pos: [-2.4, 0.9, -0.1], color: [0.34, 0.4, 0.5], note: 'g' },
+            volumes: [{ id: 'landing', min: [-10, -10, 2.5], max: [10, 10, 10], mode: 'bulb', color: [0.85, 0.58, 0.25], faces: [1, 1, 1], base: [0.05, 0.045, 0.035], pos: [1.6, 2.3, 3.25], radius: 4.2, wrap: 0.4, pow: 1.5, note: 'v' }],
+            note: 'n',
+          },
+        },
+        cull: { zones: [{ id: 'a', rects: [{ minX: -6.5, maxX: 6.5, minZ: -40.5, maxZ: 24 }], note: 'z' }, { id: 'b', rects: [{ minX: -1, maxX: 1, minZ: -50, maxZ: -40.5 }] }], portals: [{ a: 'a', b: 'b', z: -40.5, x1: -6.5, x2: 6.5, note: 'p' }] },
+        frames: { shop: { offset: [-31, -0.15, 57.2], rotY: 0, note: 'f' } },
         placements: [
           { asset: 'model.city.cone', pos: [6.5, 0.15, -0.5], rotY: 30, scale: [1, 2, 3], collide: false, soft: true, surface: 'wood', emit: 'lamp', water: [1, 0.5], mirrorY: 0.2, variant: 'night', name: 'cone', tag: 'roads' },
           { asset: 'model.city.cone', pos: [0, 0, 0] },
@@ -373,7 +383,7 @@ describe('export-unreal sets (DT_SetPlacements): every set key reaches a column'
   });
 
   it('SET_COLUMNS covers every set and placement key in KNOWN_KEYS, and every column it names exists', () => {
-    const paths = [...KNOWN_KEYS.set, ...KNOWN_KEYS.setPlacement.map((c) => `placements.${c}`), ...KNOWN_KEYS.light.map((c) => `lights.${c}`), ...KNOWN_KEYS.bakeEmitter.map((c) => `bake.${c}`), ...KNOWN_KEYS.glow.map((c) => `glows.${c}`), ...KNOWN_KEYS.glowQuad.map((c) => `glows.quads.${c}`), ...KNOWN_KEYS.candle.map((c) => `candles.${c}`), ...KNOWN_KEYS.candlePool.map((c) => `candles.pool.${c}`)];
+    const paths = [...KNOWN_KEYS.set, ...KNOWN_KEYS.setPlacement.map((c) => `placements.${c}`), ...KNOWN_KEYS.bakeModel.map((c) => `bakeModel.${c}`), ...KNOWN_KEYS.bakeRoom.map((c) => `bakeModel.room.${c}`), ...KNOWN_KEYS.bakeGlint.map((c) => `bakeModel.glint.${c}`), ...KNOWN_KEYS.bakeVolume.map((c) => `bakeModel.volumes.${c}`), ...KNOWN_KEYS.cull.map((c) => `cull.${c}`), ...KNOWN_KEYS.cullZone.map((c) => `cull.zones.${c}`), ...KNOWN_KEYS.cullRect.map((c) => `cull.zones.rects.${c}`), ...KNOWN_KEYS.cullPortal.map((c) => `cull.portals.${c}`), ...KNOWN_KEYS.setFrame.map((c) => `frames.${c}`), ...KNOWN_KEYS.light.map((c) => `lights.${c}`), ...KNOWN_KEYS.bakeEmitter.map((c) => `bake.${c}`), ...KNOWN_KEYS.glow.map((c) => `glows.${c}`), ...KNOWN_KEYS.glowQuad.map((c) => `glows.quads.${c}`), ...KNOWN_KEYS.candle.map((c) => `candles.${c}`), ...KNOWN_KEYS.candlePool.map((c) => `candles.pool.${c}`)];
     for (const path of paths) {
       const spec = (SET_COLUMNS as Record<string, string>)[path];
       expect(spec, `set key "${path}" has no export column (add it to SET_COLUMNS and setTables)`).toBeDefined();
@@ -383,6 +393,15 @@ describe('export-unreal sets (DT_SetPlacements): every set key reaches a column'
         expect(Object.keys(all[table][0])).toContain(col);
       }
     }
+  });
+
+  it("a set's bake model, cull zones and frames arrive in UE axes and cm", () => {
+    // three.js z 2.5..10 -> UE X -1000..-250 (X = -z): min and max stay ordered
+    expect(all.DT_BakeVolumes[0]).toMatchObject({ Name: 'k__night__landing', Mode: 'bulb', Min: { X: -1000, Y: -1000, Z: -1000 }, Max: { X: -250, Y: 1000, Z: 1000 }, BulbLocation: { X: -325, Y: 160, Z: 230 }, RadiusCm: 420 });
+    expect(all.DT_BakeModels[0]).toMatchObject({ Name: 'k__night', RoomMin: { X: -240, Y: -300, Z: 0 }, RoomMax: { X: 240, Y: 300, Z: 260 }, CornerCm: 90, WindowBase: 0.5, FaceDown: 1.15, HasGlint: true, GlintLocation: { X: 10, Y: -240, Z: 90 } });
+    expect(all.DT_CullZones[0]).toMatchObject({ Name: 'k__a__0', Zone: 'a', Min: { X: -2400, Y: -650 }, Max: { X: 4050, Y: 650 } });
+    expect(all.DT_CullPortals[0]).toMatchObject({ Name: 'k__a__b', XCm: 4050, YMinCm: -650, YMaxCm: 650 });
+    expect(all.DT_SetFrames[0]).toMatchObject({ Name: 'k__shop', Offset: { X: -5720, Y: -3100, Z: -15 }, Yaw: 0 });
   });
 
   it('converts pivots, yaw, scale, water and the culling cell', () => {

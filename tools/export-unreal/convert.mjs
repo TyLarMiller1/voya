@@ -704,6 +704,54 @@ export const SET_COLUMNS = {
   ...bakeColumns('bake'),
   glows: 'DT_Glows.Id',
   ...glowColumns('glows'),
+  bakeModel: 'DT_BakeModels.Variant',
+  'bakeModel.room': 'DT_BakeModels.RoomMin / DT_BakeModels.RoomMax',
+  'bakeModel.room.min': 'DT_BakeModels.RoomMin',
+  'bakeModel.room.max': 'DT_BakeModels.RoomMax',
+  'bakeModel.corner': 'DT_BakeModels.CornerCm',
+  'bakeModel.bounce': 'DT_BakeModels.Bounce',
+  'bakeModel.bounceColor': 'DT_BakeModels.BounceColor',
+  'bakeModel.height': 'DT_BakeModels.HeightBase / DT_BakeModels.HeightGain',
+  'bakeModel.window': 'DT_BakeModels.WindowBase / DT_BakeModels.WindowGain',
+  'bakeModel.faces': 'DT_BakeModels.FaceUp / DT_BakeModels.FaceSide / DT_BakeModels.FaceDown',
+  'bakeModel.glint': 'DT_BakeModels.HasGlint',
+  'bakeModel.glint.pos': 'DT_BakeModels.GlintLocation',
+  'bakeModel.glint.color': 'DT_BakeModels.GlintColor',
+  'bakeModel.glint.note': 'DT_BakeModels.GlintNote',
+  'bakeModel.note': 'DT_BakeModels.Note',
+  'bakeModel.volumes': 'DT_BakeVolumes.Index',
+  'bakeModel.volumes.id': 'DT_BakeVolumes.Id',
+  'bakeModel.volumes.min': 'DT_BakeVolumes.Min / DT_BakeVolumes.Max',
+  'bakeModel.volumes.max': 'DT_BakeVolumes.Min / DT_BakeVolumes.Max',
+  'bakeModel.volumes.mode': 'DT_BakeVolumes.Mode',
+  'bakeModel.volumes.color': 'DT_BakeVolumes.Color',
+  'bakeModel.volumes.faces': 'DT_BakeVolumes.FaceUp / DT_BakeVolumes.FaceSide / DT_BakeVolumes.FaceDown',
+  'bakeModel.volumes.base': 'DT_BakeVolumes.Base',
+  'bakeModel.volumes.pos': 'DT_BakeVolumes.BulbLocation',
+  'bakeModel.volumes.radius': 'DT_BakeVolumes.RadiusCm',
+  'bakeModel.volumes.wrap': 'DT_BakeVolumes.Wrap',
+  'bakeModel.volumes.pow': 'DT_BakeVolumes.Falloff',
+  'bakeModel.volumes.note': 'DT_BakeVolumes.Note',
+  cull: 'DT_CullZones.Set / DT_CullPortals.Set',
+  'cull.zones': 'DT_CullZones.Zone',
+  'cull.zones.id': 'DT_CullZones.Zone',
+  'cull.zones.rects': 'DT_CullZones.Index',
+  'cull.zones.rects.minX': 'DT_CullZones.Min / DT_CullZones.Max',
+  'cull.zones.rects.maxX': 'DT_CullZones.Min / DT_CullZones.Max',
+  'cull.zones.rects.minZ': 'DT_CullZones.Min / DT_CullZones.Max',
+  'cull.zones.rects.maxZ': 'DT_CullZones.Min / DT_CullZones.Max',
+  'cull.zones.note': 'DT_CullZones.Note',
+  'cull.portals': 'DT_CullPortals.Index',
+  'cull.portals.a': 'DT_CullPortals.A',
+  'cull.portals.b': 'DT_CullPortals.B',
+  'cull.portals.z': 'DT_CullPortals.XCm',
+  'cull.portals.x1': 'DT_CullPortals.YMinCm',
+  'cull.portals.x2': 'DT_CullPortals.YMaxCm',
+  'cull.portals.note': 'DT_CullPortals.Note',
+  frames: 'DT_SetFrames.Frame',
+  'frames.offset': 'DT_SetFrames.Offset',
+  'frames.rotY': 'DT_SetFrames.Yaw',
+  'frames.note': 'DT_SetFrames.Note',
   candles: 'DT_Candles.Id',
   'candles.pos': 'DT_Candles.Location',
   'candles.h': 'DT_Candles.HeightCm',
@@ -786,7 +834,109 @@ export function setTables(sets, assets) {
       });
     }
   }
-  return { DT_SetPlacements: rows, DT_Lights: lights, DT_BakeEmitters: bake, DT_Glows: glows, DT_Candles: candles };
+  const models = [];
+  const volumes = [];
+  const zones = [];
+  const portals = [];
+  const frames = [];
+  for (const [setId, set] of Object.entries(sets?.sets ?? {})) {
+    for (const [variant, bm] of Object.entries(set.bakeModel ?? {})) {
+      const room = toUEBox(bm.room.min, bm.room.max);
+      models.push({
+        Name: `${setId}__${variant}`,
+        Set: setId,
+        Variant: variant,
+        RoomMin: room.Min,
+        RoomMax: room.Max,
+        CornerCm: toCm(bm.corner),
+        Bounce: bm.bounce,
+        BounceColor: rgb(bm.bounceColor),
+        HeightBase: bm.height[0],
+        HeightGain: bm.height[1],
+        WindowBase: bm.window[0],
+        WindowGain: bm.window[1],
+        FaceUp: bm.faces[0],
+        FaceSide: bm.faces[1],
+        FaceDown: bm.faces[2],
+        HasGlint: !!bm.glint,
+        GlintLocation: bm.glint ? toUELocation(bm.glint.pos) : { ...ZERO_V },
+        GlintColor: rgb(bm.glint?.color ?? [0, 0, 0]),
+        GlintNote: bm.glint?.note ?? '',
+        Note: bm.note ?? '',
+      });
+      (bm.volumes ?? []).forEach((v, i) => {
+        const box = toUEBox(v.min, v.max);
+        const faces = v.faces ?? [1, 1, 1];
+        volumes.push({
+          Name: `${setId}__${variant}__${v.id}`,
+          Set: setId,
+          Variant: variant,
+          Index: i,
+          Id: v.id,
+          Min: box.Min,
+          Max: box.Max,
+          Mode: v.mode,
+          Color: rgb(v.color),
+          FaceUp: faces[0],
+          FaceSide: faces[1],
+          FaceDown: faces[2],
+          Base: rgb(v.base ?? [0, 0, 0]),
+          BulbLocation: v.pos ? toUELocation(v.pos) : { ...ZERO_V },
+          RadiusCm: toCm(v.radius ?? 0),
+          Wrap: v.wrap ?? 0,
+          Falloff: v.pow ?? 0,
+          Note: v.note ?? '',
+        });
+      });
+    }
+    if (set.cull) {
+      for (const z of set.cull.zones) {
+        z.rects.forEach((r, i) => {
+          // three.js x/z rect -> UE X (= -z) / Y (= x), cm
+          zones.push({
+            Name: `${setId}__${z.id}__${i}`,
+            Set: setId,
+            Zone: z.id,
+            Index: i,
+            Min: { X: toCm(-r.maxZ), Y: toCm(r.minX) },
+            Max: { X: toCm(-r.minZ), Y: toCm(r.maxX) },
+            Note: i === 0 ? (z.note ?? '') : '',
+          });
+        });
+      }
+      (set.cull.portals ?? []).forEach((p, i) => {
+        portals.push({ Name: `${setId}__${p.a}__${p.b}`, Set: setId, Index: i, A: p.a, B: p.b, XCm: toCm(-p.z), YMinCm: toCm(p.x1), YMaxCm: toCm(p.x2), Note: p.note ?? '' });
+      });
+    }
+    for (const [fid, f] of Object.entries(set.frames ?? {})) {
+      frames.push({ Name: `${setId}__${fid}`, Set: setId, Frame: fid, Offset: toUELocation(f.offset), Yaw: toUEYaw(f.rotY) || 0, Note: f.note ?? '' });
+    }
+  }
+  return {
+    DT_SetPlacements: rows,
+    DT_Lights: lights,
+    DT_BakeEmitters: bake,
+    DT_Glows: glows,
+    DT_Candles: candles,
+    DT_BakeModels: models,
+    DT_BakeVolumes: volumes,
+    DT_CullZones: zones,
+    DT_CullPortals: portals,
+    DT_SetFrames: frames,
+  };
+}
+
+/** Linear RGB -> a UE colour struct (4 decimals). */
+function rgb(c) {
+  return { R: r4(c[0]), G: r4(c[1]), B: r4(c[2]) };
+}
+
+/**
+ * A three.js axis-aligned box (min, max; metres) -> the same box in UE axes and cm: X = -z, Y = x,
+ * Z = y, so the UE min takes three's max z (Min/Max stay ordered).
+ */
+export function toUEBox(min, max) {
+  return { Min: { X: toCm(-max[2]), Y: toCm(min[0]), Z: toCm(min[1]) }, Max: { X: toCm(-min[2]), Y: toCm(max[0]), Z: toCm(max[1]) } };
 }
 
 /**

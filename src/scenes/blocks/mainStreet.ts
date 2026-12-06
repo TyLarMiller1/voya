@@ -1,7 +1,8 @@
 import type * as THREE from 'three';
 import type { BaseScene, PlaceSetOptions, PropParts } from '../../core/BaseScene';
-import type { LightDef, SetPlacement } from '../../data/schema';
+import type { LightDef, SetPlacement, SetsData } from '../../data/schema';
 import type { ViewPortal, ViewZone } from './viewCull';
+import setsJson from '../../data/sets.json';
 
 /**
  * Main Street and Leah's street, by day or night: the city kit's reference block
@@ -12,8 +13,8 @@ import type { ViewPortal, ViewZone } from './viewCull';
  * as is (one batch set per 6 m cell: the set's `cullCell`); 1.2 sees it through Okoye's
  * window (placeSet with MAIN_STREET_TO_SHOP, `within`, no colliders); the title card's key
  * art is its near half of Main (titleStreet.ts); 1.3, 2.2 and the 2.7 chase can re-dress
- * it (add or drop rows, swap barriers). This file keeps the frame, the view zones and the
- * window offset: what code needs about the block.
+ * it (add or drop rows, swap barriers). Its view zones and portals (sets.json main_street `cull`)
+ * and the shop's frame (`frames.shop`) are data too; this file reads them for code.
  *
  * Frame (three.js, metres, +Y up, -Z north): Leah's street runs north-south, road
  * x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main
@@ -98,34 +99,25 @@ export function placeMainStreet(scene: BaseScene, opts: MainStreetOptions): Map<
   });
 }
 
+const block = (setsJson as unknown as SetsData).sets.main_street;
+
 /**
- * The block's view zones for ViewCuller (viewCull.ts): her street (with its two alleys, to the
- * backs across their ends, and on south to the depot across its end) and Main Street (from end
- * building to end building, with the vacant lot behind the chain-link north of the junction)
- * see each other only through the junction's mouth, z -40.5, between the corner fronts
- * x -6.5..6.5. A batch drawn from a zone must touch one of its rects: a piece only seen down
- * an alley needs the alley in the zone.
+ * The block's view zones for ViewCuller (viewCull.ts), sets.json main_street `cull` (DT_CullZones,
+ * DT_CullPortals): her street (with its two alleys, to the backs across their ends, and on south
+ * to the depot across its end) and Main Street (from end building to end building, with the
+ * vacant lot behind the chain-link north of the junction) see each other only through the
+ * junction's mouth, z -40.5, between the corner fronts x -6.5..6.5. A batch drawn from a zone
+ * must touch one of its rects: a piece only seen down an alley needs the alley in the zone.
  */
-export const MAIN_STREET_ZONES: ViewZone[] = [
-  {
-    id: 'street',
-    rects: [
-      { minX: -6.5, maxX: 6.5, minZ: -40.5, maxZ: 24 },
-      // the two alleys off her east side, to the backs that close them
-      { minX: 6.5, maxX: 14.5, minZ: -7, maxZ: -4 },
-      { minX: 6.5, maxX: 14.5, minZ: -32.5, maxZ: -29 },
-    ],
-  },
-  // (Main reaches 1 m behind its north building line: Okoye's display window and door are set
-  // back into the shop, and their batch, T_CityShop_D, lies wholly behind the line)
-  { id: 'main', rects: [{ minX: -44.5, maxX: 68.5, minZ: -54.5, maxZ: -40.5 }, { minX: -6.5, maxX: 6.5, minZ: -75, maxZ: -53.5 }] },
-];
-export const MAIN_STREET_PORTALS: ViewPortal[] = [{ a: 'street', b: 'main', z: -40.5, x1: -6.5, x2: 6.5 }];
+export const MAIN_STREET_ZONES: ViewZone[] = (block.cull?.zones ?? []).map((z) => ({ id: z.id, rects: z.rects.map((r) => ({ minX: r.minX, maxX: r.maxX, minZ: r.minZ, maxZ: r.maxZ })) }));
+export const MAIN_STREET_PORTALS: ViewPortal[] = (block.cull?.portals ?? []).map((p) => ({ a: p.a, b: p.b, z: p.z, x1: p.x1, x2: p.x2 }));
 
 /**
  * Okoye's Repair interior frame (scene 1_2: shop x -3..3, z -3.5..3.5, floor y 0, the
  * storefront's outer face on z 3.7, the street door x 1.35..2.35) from this block's frame:
- * p' = p + offset (no turn). The shop's floor is the footway's level. For 1.2's window:
+ * p' = p + offset, turned rotY (sets.json main_street `frames.shop`, DT_SetFrames). The shop's
+ * floor is the footway's level. For 1.2's window:
  *   this.placeSet('main_street', { ...MAIN_STREET_TO_SHOP, within, collide: false, ... });
  */
-export const MAIN_STREET_TO_SHOP = { offset: [-31, -PY, 57.2] as [number, number, number], rotY: 0 };
+const shopFrame = block.frames?.shop;
+export const MAIN_STREET_TO_SHOP = { offset: (shopFrame?.offset ?? [0, 0, 0]).slice() as [number, number, number], rotY: shopFrame?.rotY ?? 0 };

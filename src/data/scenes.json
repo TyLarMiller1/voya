@@ -959,6 +959,8 @@
         "paFirstSpread": { "value": 22, "unit": "s", "note": "plus up to this" },
         "paGap": { "value": 40, "unit": "s", "note": "then each next one at least this after the last" },
         "paGapSpread": { "value": 80, "unit": "s", "note": "plus up to this" },
+        "ambCaptionFirst": { "value": 3.5, "unit": "s", "note": "the first bed caption waits this long (the street door's caption has gone)" },
+        "ambCaptionGap": { "value": 14, "unit": "s", "note": "bed captions come one at a time, each once per visit, this far apart" },
         "walkerAvoidAhead": { "value": 4.5, "unit": "m", "note": "a walker reads Leah this far up its line and eases aside" },
         "walkerPassClear": { "value": 1.4, "unit": "m", "note": "the berth it wants passing her (centres: about a metre of air)" },
         "walkerPassMin": { "value": 1.1, "unit": "m", "note": "the least berth it takes; it never side-steps nearer her than this" },

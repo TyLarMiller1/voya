@@ -39,6 +39,7 @@ ui.objective,,SW_Ui_Objective,S_Ui_Objective,voice,SC_Voice,False,False,0,0,,syn
 sfx.door.locked,,SW_Sfx_Door_Locked,S_Sfx_Door_Locked,sfx,SC_SFX,False,True,0.05,1.5,sfx.door.locked,synth,doorRattle,,0,0,0
 sfx.static.suit.near,,SW_Sfx_Static_Suit_Near,S_Sfx_Static_Suit_Near,sfx,SC_SFX,False,False,0,0,sfx.static.suit.near,silence,,,0,0,0
 sfx.static.suit.far,,SW_Sfx_Static_Suit_Far,S_Sfx_Static_Suit_Far,sfx,SC_SFX,False,False,0,0,sfx.static.suit.far,silence,,,0,0,0
+sfx.static.suit.stop,,SW_Sfx_Static_Suit_Stop,S_Sfx_Static_Suit_Stop,sfx,SC_SFX,False,False,0,0,sfx.static.suit.stop,silence,,,0,0,0
 amb.street.wind,,SW_Amb_Street_Wind,S_Amb_Street_Wind,sfx,SC_SFX,True,False,0,0,amb.street.wind,synth,windStreet,,-20,-20.9,-10.3
 amb.street.wires,,SW_Amb_Street_Wires,S_Amb_Street_Wires,sfx,SC_SFX,True,False,0,0,,synth,wires,,-10.5,-11.2,-4
 amb.street.traffic,,SW_Amb_Street_Traffic,S_Amb_Street_Traffic,sfx,SC_SFX,True,False,0,0,amb.street.traffic,synth,trafficStreet,,-26.3,-28.1,-15.9

@@ -4,7 +4,7 @@ import type { GameContext } from '../core/Game';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
 import { bakePropMesh } from '../core/props';
-import type { BakeEmitterDef } from '../data/schema';
+import type { BakeEmitterDef, BakeModelDef } from '../data/schema';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bakeEmitters, glowQuads } from '../rendering/lighting';
 
@@ -91,105 +91,129 @@ const _inv = new THREE.Matrix4();
 const _m4 = new THREE.Matrix4();
 const _eul = new THREE.Euler();
 
-/** The apartment's baked fill for a time of day (sets.json apartment `bake.<mode>`; none if absent). */
-export function apartmentBake(ctx: GameContext, mode: ApartmentLight): readonly BakeEmitterDef[] {
-  return ctx.data.sets?.sets.apartment?.bake?.[mode] ?? [];
+/**
+ * The apartment's baked light for a time of day, all data (sets.json apartment `bakeModel.<mode>`,
+ * DT_BakeModels / DT_BakeVolumes, and `bake.<mode>`, DT_BakeEmitters): the room's bounce model,
+ * the volumes that replace it (the street outside, the landing behind the south wall), the brass
+ * glint's source, and the emitters added on top. Resolve once per scene (apartmentBake).
+ */
+export interface AptBake {
+  mode: ApartmentLight;
+  emitters: readonly BakeEmitterDef[];
+  model: BakeModelDef | null;
 }
 
-/** The room's walls (room frame) and how far in from them the bounce starves (m). */
-const ROOM_X0 = -3;
-const ROOM_X1 = 3;
-const ROOM_Z0 = -2.4;
-const ROOM_Z1 = 2.4;
-const CORNER = 0.9;
-/**
- * The day's bounce (the night's is 0.35): the overcast's flat grey fill (ART r7 #8: at 0.6 and
- * blue the morning read as night, the TV its key light); the window is the key, the TV an accent.
- */
-const BOUNCE_DAY = 1.05;
-
-/** The landing's bare bulb (only the hallway's own faces, behind the south wall). */
-const HALL_BULB: V3 = [1.6, 2.3, 3.25];
+/** The apartment's baked light for a time of day (none of it if absent: one warning). */
+export function apartmentBake(ctx: GameContext, mode: ApartmentLight): AptBake {
+  const set = ctx.data.sets?.sets.apartment;
+  const model = set?.bakeModel?.[mode] ?? null;
+  if (!model && !warnedMarks.has(`bakeModel.${mode}`)) {
+    warnedMarks.add(`bakeModel.${mode}`);
+    console.warn(`[apartment] sets.json apartment has no bakeModel.${mode}: the room bakes from its emitters only`);
+  }
+  return { mode, emitters: set?.bake?.[mode] ?? [], model };
+}
 
 /**
- * The baked light at a vertex (BaseScene.prelight): bounce, the emitters of the time of
- * day, the street outside by daylight (or sodium by night), the landing behind the door.
+ * The baked light at a vertex (BaseScene.prelight), from the model (schema BakeModelDef):
+ *  - a volume holding the point (first match; open box) replaces the room's light: `flat` is
+ *    its colour times its face factor [up, side, down]; `bulb` is its base plus a bare bulb's
+ *    wrapped Lambert falloff (the landing behind the door lit by its own bulb only);
+ *  - else the room's bounce: more up high (`height`), toward the window's -z wall (`window`),
+ *    starved within `corner` m of the walls and low along them (ART r5 #2: the room used to be
+ *    one even green-grey; the light is the sources' and the shadow between them the room's),
+ *    by the face (`faces`: ceilings catch the bounce, floors less); then the emitters (the
+ *    window, the TV, the desk lamp, the hood, the landing under the door, the suit's standby
+ *    glow, the charger's LED).
+ * The shape of the corner starve (0.4 floor, the 0.55/0.45 blend of the two walls' distances)
+ * is the falloff's form, kept here.
  */
-export function apartmentLight(mode: ApartmentLight, emitters: readonly BakeEmitterDef[], x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
-  const day = mode === 'morning';
-  // outside: the street and the tenement opposite, three storeys down and 15 m off
-  if (z < -2.62 || y < -0.4) {
-    const k = day ? 1 : 0.12;
-    const up = ny > 0.5 ? 1.05 : ny < -0.5 ? 0.45 : 0.82;
-    return out.set(0.62 * k * up, 0.66 * k * up, 0.7 * k * up);
+export function apartmentLight(bake: AptBake, x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+  const m = bake.model;
+  if (!m) return bakeEmitters(bake.emitters, x, y, z, nx, ny, nz, out.set(0, 0, 0));
+  const vols = m.volumes;
+  if (vols) {
+    for (let i = 0; i < vols.length; i++) {
+      const v = vols[i];
+      const a = v.min;
+      const b = v.max;
+      if (!(x > a[0] && x < b[0] && y > a[1] && y < b[1] && z > a[2] && z < b[2])) continue;
+      const c = v.color;
+      if (v.mode === 'flat') {
+        const f = v.faces!;
+        const k = ny > 0.5 ? f[0] : ny < -0.5 ? f[2] : f[1];
+        return out.set(c[0] * k, c[1] * k, c[2] * k);
+      }
+      const p = v.pos!;
+      const dx = p[0] - x;
+      const dy = p[1] - y;
+      const dz = p[2] - z;
+      const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      const wrap = v.wrap!;
+      const lam = d < 1e-3 ? 1 : Math.max(0, ((dx * nx + dy * ny + dz * nz) / d + wrap) / (1 + wrap));
+      const w = Math.pow(clamp01(1 - d / v.radius!), v.pow!) * lam;
+      const o = v.base!;
+      return out.set(o[0] + c[0] * w, o[1] + c[1] * w, o[2] + c[2] * w);
+    }
   }
-  // the landing behind the south wall: its own bulb only
-  if (z > 2.5) {
-    const dx = HALL_BULB[0] - x;
-    const dy = HALL_BULB[1] - y;
-    const dz = HALL_BULB[2] - z;
-    const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    const lam = d < 1e-3 ? 1 : Math.max(0, ((dx * nx + dy * ny + dz * nz) / d + 0.4) / 1.4);
-    const w = Math.pow(clamp01(1 - d / 4.2), 1.5) * lam;
-    return out.set(0.05 + 0.85 * w, 0.045 + 0.58 * w, 0.035 + 0.25 * w);
-  }
-  // cold bounce, more up high and toward the window, starved in the corners and low along the
-  // walls (ART r5 #2: the room used to be one even green-grey from end to end; now the light is
-  // the sources' and the shadow between them is the room's own)
-  const hi = clamp01(y / 2.6);
-  const win = day ? 0.45 + 0.55 * clamp01((-z + 2.4) / 4.8) : 0.5;
-  const ex = clamp01(Math.min(x - ROOM_X0, ROOM_X1 - x) / CORNER);
-  const ez = clamp01(Math.min(z - ROOM_Z0, ROOM_Z1 - z) / CORNER);
+  const r0 = m.room.min;
+  const r1 = m.room.max;
+  const hi = clamp01((y - r0[1]) / (r1[1] - r0[1]));
+  const win = m.window[0] + m.window[1] * clamp01((r1[2] - z) / (r1[2] - r0[2]));
+  const ex = clamp01(Math.min(x - r0[0], r1[0] - x) / m.corner);
+  const ez = clamp01(Math.min(z - r0[2], r1[2] - z) / m.corner);
   const corner = 0.4 + 0.6 * Math.min(1, ex + ez) * (0.55 + 0.45 * Math.max(ex, ez));
-  const b = (day ? BOUNCE_DAY : 0.35) * (0.45 + 0.55 * hi) * win * corner * (ny < -0.5 ? 1.15 : ny > 0.5 ? 0.6 : 1);
-  // grey by day (a breath cold), blue-black by night
-  if (day) out.set(0.058 * b, 0.06 * b, 0.062 * b);
-  else out.set(0.05 * b, 0.058 * b, 0.066 * b);
-  // the window, the TV, the desk lamp, the hood, the landing under the door, the suit's standby
-  // glow and the charger's LED (sets.json apartment `bake.<mode>`, DT_BakeEmitters)
-  bakeEmitters(emitters, x, y, z, nx, ny, nz, out);
+  const f = m.faces;
+  const b = m.bounce * (m.height[0] + m.height[1] * hi) * win * corner * (ny < -0.5 ? f[2] : ny > 0.5 ? f[0] : f[1]);
+  const c = m.bounceColor;
+  out.set(c[0] * b, c[1] * b, c[2] * b);
+  bakeEmitters(bake.emitters, x, y, z, nx, ny, nz, out);
   return out;
 }
 
-/** Where the brass looks for its highlight: the window's daylight (morning), the TV's glow (night). */
-const GLINT: Record<ApartmentLight, { p: V3; col: V3 }> = {
-  morning: { p: [-0.3, 1.6, -2.5], col: [0.95, 0.74, 0.4] },
-  night: { p: [-2.4, 0.9, -0.1], col: [0.34, 0.4, 0.5] },
-};
-
 /**
  * The door's brass (deadbolt, knob, chain and track, the thumb turns): the room's light plus
- * a glint, a highlight on the faces turned toward the brightest thing in the room (the window
- * by day, the TV by night) and a little warm lift from the landing's light under the door, so
- * the three locks read as worn metal at 320 x 240. The glint is held to about two to three
- * times the leaf's own light (BRASS_GLINT, a steep lobe: only faces squarely toward the source
- * catch it): brass reflects the room, it never outshines it (ART r4: at 0.8 the plates read
- * as flat emissive yellow, the brightest thing in the room). Unreal: a metallic material
- * (M_AptBrass, roughness ~0.45) under the level's lights does this for real.
+ * a glint, a highlight on the faces turned toward the model's `glint` (the window by day, the
+ * TV by night: data) and a little warm lift from the landing's light under the door, so the
+ * three locks read as worn metal at 320 x 240. The glint is held to about two to three times
+ * the leaf's own light (BRASS_GLINT, a steep lobe: only faces squarely toward the source catch
+ * it): brass reflects the room, it never outshines it (ART r4: at 0.8 the plates read as flat
+ * emissive yellow, the brightest thing in the room). BRASS_GLINT and the lobe are the metal's
+ * response (a material constant, not a placement). Unreal: a metallic material (M_AptBrass,
+ * roughness ~0.45) under the level's lights does this for real.
  */
 const BRASS_GLINT = 0.2;
-export function brassLight(mode: ApartmentLight, emitters: readonly BakeEmitterDef[], x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
-  apartmentLight(mode, emitters, x, y, z, nx, ny, nz, out);
-  const g = GLINT[mode];
-  const dx = g.p[0] - x;
-  const dy = g.p[1] - y;
-  const dz = g.p[2] - z;
-  const inv = 1 / Math.max(1e-3, Math.sqrt(dx * dx + dy * dy + dz * dz));
-  const lam = Math.max(0, (dx * nx + dy * ny + dz * nz) * inv);
-  const l2 = lam * lam;
-  const w = l2 * l2 * lam;
+export function brassLight(bake: AptBake, x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+  apartmentLight(bake, x, y, z, nx, ny, nz, out);
+  const g = bake.model?.glint;
+  let w = 0;
+  let gr = 0;
+  let gg = 0;
+  let gb = 0;
+  if (g) {
+    const dx = g.pos[0] - x;
+    const dy = g.pos[1] - y;
+    const dz = g.pos[2] - z;
+    const inv = 1 / Math.max(1e-3, Math.sqrt(dx * dx + dy * dy + dz * dz));
+    const lam = Math.max(0, (dx * nx + dy * ny + dz * nz) * inv);
+    const l2 = lam * lam;
+    w = l2 * l2 * lam;
+    gr = g.color[0];
+    gg = g.color[1];
+    gb = g.color[2];
+  }
   // faces that look down at the boards the landing's light paints
   const up = Math.max(0, -ny) * 0.5 + 0.1;
-  out.x = out.x * 1.15 + g.col[0] * w * BRASS_GLINT + 0.05 * up;
-  out.y = out.y * 1.15 + g.col[1] * w * BRASS_GLINT + 0.035 * up;
-  out.z = out.z * 1.15 + g.col[2] * w * BRASS_GLINT + 0.015 * up;
+  out.x = out.x * 1.15 + gr * w * BRASS_GLINT + 0.05 * up;
+  out.y = out.y * 1.15 + gg * w * BRASS_GLINT + 0.035 * up;
+  out.z = out.z * 1.15 + gb * w * BRASS_GLINT + 0.015 * up;
   return out;
 }
 
 /** The photo's print behind its glass: the daylight on the wall by the door, so its faces read. */
-export function printLight(mode: ApartmentLight, emitters: readonly BakeEmitterDef[], x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
-  apartmentLight(mode, emitters, x, y, z, nx, ny, nz, out);
-  const k = mode === 'morning' ? 1 : 0.5;
+export function printLight(bake: AptBake, x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+  apartmentLight(bake, x, y, z, nx, ny, nz, out);
+  const k = bake.mode === 'morning' ? 1 : 0.5;
   return out.set(out.x * 1.2 + 0.1 * k, out.y * 1.2 + 0.09 * k, out.z * 1.2 + 0.07 * k);
 }
 
@@ -250,9 +274,10 @@ export class ApartmentSet {
     readonly mode: ApartmentLight,
   ) {}
 
-  /** The baked fill of this time of day (sets.json apartment `bake.<mode>`). */
-  get bake(): readonly BakeEmitterDef[] {
-    return apartmentBake(this.ctx, this.mode);
+  private bakeData: AptBake | null = null;
+  /** The baked light of this time of day (sets.json apartment `bakeModel.<mode>` and `bake.<mode>`), resolved once. */
+  get bake(): AptBake {
+    return (this.bakeData ??= apartmentBake(this.ctx, this.mode));
   }
 
   /** Every asset id the set uses (a scene lists them in its `assets`). */
@@ -354,14 +379,13 @@ export class ApartmentSet {
    */
   private bakeMoving(root: THREE.Object3D): void {
     root.updateMatrixWorld(true);
-    const mode = this.mode;
     const em = this.bake;
     const light = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 =>
-      apartmentLight(mode, em, x, y, z, nx, ny, nz, out);
+      apartmentLight(em, x, y, z, nx, ny, nz, out);
     const brass = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 =>
-      brassLight(mode, em, x, y, z, nx, ny, nz, out);
+      brassLight(em, x, y, z, nx, ny, nz, out);
     const print = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 =>
-      printLight(mode, em, x, y, z, nx, ny, nz, out);
+      printLight(em, x, y, z, nx, ny, nz, out);
     const mats = new Map<THREE.Material, THREE.Material>();
     root.traverse((o) => {
       const mesh = o as THREE.Mesh;

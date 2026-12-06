@@ -1,0 +1,14 @@
+[
+  {
+    "Name": "main_street__shop",
+    "Set": "main_street",
+    "Frame": "shop",
+    "Offset": {
+      "X": -5720,
+      "Y": -3100,
+      "Z": -15
+    },
+    "Yaw": 0,
+    "Note": "Okoye's Repair interior (1.2: shop x -3..3, z -3.5..3.5, floor y 0, the storefront's outer face on z 3.7): p_shop = p_block + offset (no turn); the shop's floor is the footway's level"
+  }
+]

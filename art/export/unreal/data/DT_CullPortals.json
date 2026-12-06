@@ -1,0 +1,13 @@
+[
+  {
+    "Name": "main_street__street__main",
+    "Set": "main_street",
+    "Index": 0,
+    "A": "street",
+    "B": "main",
+    "XCm": 4050,
+    "YMinCm": -650,
+    "YMaxCm": 650,
+    "Note": "the junction's mouth between the corner fronts"
+  }
+]

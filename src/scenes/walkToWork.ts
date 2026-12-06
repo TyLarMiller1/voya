@@ -164,10 +164,14 @@ const FIG_SCREEN_TINT = '#dce8ff';
  * within FAR_CAPTION_DB of its 2 m level (about 9.3 m: M ~-42 LUFS, where it starts to show
  * between her steps over the street bed after the birds have stopped) with nothing solid in
  * between; once per approach, re-armed when it has fallen under FAR_REARM_DB (~10.6 m) or the
- * figure has gone. The near caption stays ThreatPresence's.
+ * figure has gone. The near caption is ThreatPresence's, shown through `onNear` so the scene
+ * keeps its remover: when the figure goes (its static falls ~20 dB in under a second) both
+ * threat captions come down with it (dropThreatCaptions), never claiming a roar over silence.
  */
 let FAR_CAPTION_DB = -30;
 let FAR_REARM_DB = -40;
+/** How long the far caption waits after "[The birds stop]" (its caption's time, subtitles.json: 3 s). */
+const BIRDS_STOP_HOLD = 3;
 const LOCK_OWNER = 'scene:1_1b';
 /*
  * The street door shutting behind her at the start is scenes.json 1_1b sound `door_shut`
@@ -210,6 +214,22 @@ let PA_FIRST = 18;
 let PA_FIRST_SPREAD = 22;
 let PA_GAP = 40;
 let PA_GAP_SPREAD = 80;
+/**
+ * The beds' captions are paced (FEEL r8 #5: seven in the first 45 s, often two at once): each
+ * bed is captioned once per scene (subtitles.json oncePerScene, the PA too), the first not
+ * before AMB_CAPTION_FIRST s (the street door's own caption has gone by then), each one
+ * AMB_CAPTION_GAP s after the last, and never while another sound caption is up. A bed that is
+ * due waits its turn (wind, then birds, traffic, the PA when it first sounds). "[The birds
+ * stop]" is the one that matters: threat priority, and it takes down any bed caption on screen.
+ */
+let AMB_CAPTION_FIRST = 3.5;
+const AMB_WIND = 1;
+const AMB_BIRDS = 2;
+const AMB_TRAFFIC = 4;
+const AMB_PA = 8;
+/** Caption ids by bit (AMB_WIND = bit 0 ...). */
+const AMB_IDS = ['amb.street.wind', 'sfx.bird.chirp', 'amb.street.traffic', 'amb.street.pa'];
+let AMB_CAPTION_GAP = 14;
 
 /**
  * The scene's design numbers live in scenes.json 1_1b `tuning` (DT_SceneTuning, with units and
@@ -233,6 +253,8 @@ function applyTuning(v: (key: string, fallback: number) => number): void {
   PA_FIRST_SPREAD = v('paFirstSpread', PA_FIRST_SPREAD);
   PA_GAP = v('paGap', PA_GAP);
   PA_GAP_SPREAD = v('paGapSpread', PA_GAP_SPREAD);
+  AMB_CAPTION_FIRST = v('ambCaptionFirst', AMB_CAPTION_FIRST);
+  AMB_CAPTION_GAP = v('ambCaptionGap', AMB_CAPTION_GAP);
   AVOID_AHEAD = v('walkerAvoidAhead', AVOID_AHEAD);
   PASS_CLEAR = v('walkerPassClear', PASS_CLEAR);
   PASS_MIN = v('walkerPassMin', PASS_MIN);
@@ -489,6 +511,11 @@ export default class WalkToWork extends BaseScene {
   private figGone = false;
   /** "[Faint static, across the street]" shown for this approach (FAR_CAPTION_DB). */
   private farCaptioned = false;
+  /** Removers of the threat captions on screen (far, near): taken down when the figure goes. */
+  private farCaptionOff: (() => void) | null = null;
+  private nearCaptionOff: (() => void) | null = null;
+  /** Scene time before which the far caption waits ([The birds stop] has the band first). */
+  private farHold = 0;
   /** She has crossed Main Street (scenes.json trigger 1_1b_crossed): the figure may go. */
   private crossed = false;
 
@@ -524,7 +551,11 @@ export default class WalkToWork extends BaseScene {
   private readonly lastP = new Float64Array(2);
   /** The scene the door asked for (debug and smoke: the walk's end condition). */
   exitRequested: string | null = null;
-  private trafficCaptioned = false;
+  /** Bed captions (AMB_*): due and shown this visit (bit masks), the next turn (scene time), the one on screen. */
+  private ambDue = 0;
+  private ambShown = 0;
+  private ambNext = 0;
+  private ambOff: (() => void) | null = null;
 
   constructor(ctx: GameContext) {
     super('1_1b', ctx);
@@ -594,7 +625,11 @@ export default class WalkToWork extends BaseScene {
       if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.liveScreen(m, undefined, FIG_SCREEN_GAIN, FIG_SCREEN_TINT);
     });
     this.figCol = this.collision.addBox({ min: new THREE.Vector3(0, -60, 0), max: new THREE.Vector3(0, -59, 0), name: 'figure_still' });
-    this.threat = new ThreatPresence({ owner: THREAT_OWNER, pos: this.figPos, collision: this.collision, gain: FIG_GAIN, snowMax: FIG_SNOW });
+    this.threat = new ThreatPresence({ owner: THREAT_OWNER, pos: this.figPos, collision: this.collision, gain: FIG_GAIN, snowMax: FIG_SNOW,
+      onNear: (c) => {
+        this.nearCaptionOff = c.audio.caption('sfx.static.suit.near', 'threat');
+      },
+    });
     this.threat.attach(this.figure);
 
     // what a walker keeps clear of: anything Leah could not step onto
@@ -693,16 +728,20 @@ export default class WalkToWork extends BaseScene {
 
   enter(ctx: GameContext, spawnId?: string): void {
     super.enter(ctx, spawnId);
-    const audio = ctx.audio;
     this.t = 0;
     this.spots.length = 0;
     this.played.clear();
     this.figArmed = this.figShown = this.figSeen = this.figGone = this.crossed = this.farCaptioned = false;
+    this.farCaptionOff = this.nearCaptionOff = null;
+    this.farHold = 0;
     this.figure.visible = false;
     this.hideFigureCollider();
     this.birdsStopped = false;
     this.ending = false;
-    this.trafficCaptioned = false;
+    this.ambDue = AMB_WIND;
+    this.ambShown = 0;
+    this.ambNext = AMB_CAPTION_FIRST;
+    this.ambOff = null;
 
     // the street's space and air (a breath of room hum under the wind): scenes.json reverb / roomTone
     // the beds and the citizens' static (stopped as the scene exits: BaseScene.loop)
@@ -728,7 +767,6 @@ export default class WalkToWork extends BaseScene {
     if (!entry?.restored && !entry?.backdrop && (spawnId ?? 'default') === 'default') {
       this.playSound('door_shut');
     }
-    audio.caption('amb.street.wind');
     this.leahBody.visible = false;
     ctx.cutscenes.registerActor('leah', this.leahBody);
 
@@ -942,7 +980,13 @@ export default class WalkToWork extends BaseScene {
       this.figSeen = true;
       if (!this.birdsStopped) {
         this.birdsStopped = true;
+        // the one bed caption that matters: any other bed's comes down for it
+        this.ambOff?.();
+        this.ambOff = null;
+        this.ambDue &= ~AMB_BIRDS;
         ctx.audio.caption('sfx.birds.stop');
+        // the birds' silence is the beat: the static's far caption waits for it (one sound caption beside a line)
+        this.farHold = this.t + BIRDS_STOP_HOLD;
       }
     }
     if (this.figShown && this.figSeen && this.crossed && unseen) {
@@ -950,6 +994,7 @@ export default class WalkToWork extends BaseScene {
       this.figShown = false;
       this.figGone = true;
       this.hideFigureCollider();
+      this.dropThreatCaptions(ctx);
     }
     if (this.figShown && unseen) {
       // never seen to move: while she is not looking it has turned to face her
@@ -960,14 +1005,24 @@ export default class WalkToWork extends BaseScene {
       this.threat.update(ctx, this.t);
       // heard before it is near: the far caption, once per approach (FAR_CAPTION_DB)
       const db = threatDb(this.threat.distance);
-      if (!this.farCaptioned && playing && db > FAR_CAPTION_DB && !this.threat.blocked) {
+      if (!this.farCaptioned && playing && db > FAR_CAPTION_DB && !this.threat.blocked && this.t >= this.farHold) {
         this.farCaptioned = true;
-        ctx.audio.caption('sfx.static.suit.far', 'threat');
+        this.farCaptionOff = ctx.audio.caption('sfx.static.suit.far', 'threat');
       } else if (this.farCaptioned && db < FAR_REARM_DB) this.farCaptioned = false;
     } else {
       this.threat.release(ctx);
       this.farCaptioned = false;
     }
+  }
+
+  /** The figure's static has cut out: its captions go with it (the cut to silence is the beat). */
+  private dropThreatCaptions(ctx: GameContext): void {
+    // heard when it went (within the far caption's re-arm level): the cut itself is captioned
+    const heard = threatDb(this.threat.distance) > FAR_REARM_DB;
+    this.farCaptionOff?.();
+    this.nearCaptionOff?.();
+    this.farCaptionOff = this.nearCaptionOff = null;
+    if (heard) ctx.audio.caption('sfx.static.suit.stop');
   }
 
   // ---------------------------------------------------------------- citizens
@@ -1269,7 +1324,7 @@ export default class WalkToWork extends BaseScene {
       audio.play('sfx.bird.chirp', { volume: 0.05 + Math.random() * 0.04, position: this.birdPos, refDistance: 6, rate: 0.85 + Math.random() * 0.35, noCaption: true });
       this.birdBurst--;
       this.birdNext = t + (this.birdBurst > 0 ? 0.11 + Math.random() * 0.16 : 2.5 + Math.random() * 5);
-      if (t > 4) audio.caption('sfx.bird.chirp');
+      if (t > 4) this.ambDue |= AMB_BIRDS;
     }
     // a PA far off, now and then: words the wind takes before they arrive. Never the same
     // twice: 40-120 s apart, from somewhere else over the roofs each time, its own pitch,
@@ -1284,15 +1339,25 @@ export default class WalkToWork extends BaseScene {
       });
       this.paOff = t + 6 + Math.random() * 7;
       this.paCount++;
-      audio.caption('amb.street.pa');
+      this.ambDue |= AMB_PA;
     } else if (this.pa && t >= this.paOff) {
       this.pa.stop(1.6 + Math.random() * 1.4);
       this.pa = null;
+      this.ambDue &= ~AMB_PA; // gone before its turn: not captioned after the fact
       this.paNext = t + PA_GAP + Math.random() * PA_GAP_SPREAD;
     }
-    if (!this.trafficCaptioned && t > 9) {
-      this.trafficCaptioned = true;
-      audio.caption('amb.street.traffic');
+    if (t > 9) this.ambDue |= AMB_TRAFFIC;
+    // one bed caption at a time, each once, AMB_CAPTION_GAP apart, never beside another sound caption
+    const due = this.ambDue & ~this.ambShown;
+    if (due !== 0 && t >= this.ambNext) {
+      if (ctx.hud.subtitleCount.sfx > 0) this.ambNext = t + 0.5;
+      else {
+        let i = 0;
+        while (!(due & (1 << i))) i++;
+        this.ambShown |= 1 << i;
+        this.ambNext = t + AMB_CAPTION_GAP;
+        this.ambOff = audio.caption(AMB_IDS[i]);
+      }
     }
   }
 

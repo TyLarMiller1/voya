@@ -1064,6 +1064,22 @@
     "Note": "plus up to this"
   },
   {
+    "Name": "1_1b__ambCaptionFirst",
+    "Scene": "1_1b",
+    "Key": "ambCaptionFirst",
+    "Value": 3.5,
+    "Unit": "s",
+    "Note": "the first bed caption waits this long (the street door's caption has gone)"
+  },
+  {
+    "Name": "1_1b__ambCaptionGap",
+    "Scene": "1_1b",
+    "Key": "ambCaptionGap",
+    "Value": 14,
+    "Unit": "s",
+    "Note": "bed captions come one at a time, each once per visit, this far apart"
+  },
+  {
     "Name": "1_1b__walkerAvoidAhead",
     "Scene": "1_1b",
     "Key": "walkerAvoidAhead",

@@ -2,8 +2,7 @@ import * as THREE from 'three';
 import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
-import { ApartmentSet, aptAnchor, apartmentBake, apartmentLight, type TvCard } from '../sets/apartment';
-import type { BakeEmitterDef } from '../data/schema';
+import { ApartmentSet, aptAnchor, apartmentBake, apartmentLight, type AptBake, type TvCard } from '../sets/apartment';
 
 /**
  * 1.1 "Stay Bright": Leah wakes on the couch to the Halcyon morning broadcast, takes her
@@ -21,9 +20,11 @@ import type { BakeEmitterDef } from '../data/schema';
  *    The anchor is a voice in the room, not beside her: broadcast lines play through the
  *    set's speaker at the screen (DialogueSystem.broadcastSource, AudioSystem tvChain),
  *    5-6 LU under the dialogue anchor.
- *  - Control comes back on the wake's glide: its hand-over sets "Take your suit off the
- *    charger" (cutscenes.json `1_1_wake`), with the broadcast still running in the room
- *    (FEEL r5 #3: the player used to wait ~11 s past the glide for the first objective).
+ *  - Control comes back on the wake's glide, with the broadcast still running in the room.
+ *    The first objective ("Take your suit", and its chime) waits for the broadcast to end, after
+ *    Leah's "No more fear. Sure." (FEEL r8 #4: it used to land on the glide, under the anchor's
+ *    line that sets up the world), unless she reaches for the routine first (the suit, a lock):
+ *    then it comes with her hand.
  *    The broadcast is not a progression sequence, so no prompt waits for it (FEEL r3 #2:
  *    a held prompt refused the suit for ~8 s); the photo, the one interactable that would
  *    cut it (its cutscene stops the main channel), waits for its end. When the broadcast
@@ -251,15 +252,15 @@ export default class StayBright extends BaseScene {
   /** Takes down the ambience caption on screen (the room dropping out takes its words with it). */
   private dropCaption: (() => void) | null = null;
 
-  /** The apartment's morning fill (sets.json apartment `bake.morning`). */
-  private aptBake: readonly BakeEmitterDef[] | null = null;
+  /** The apartment's morning light (sets.json apartment `bakeModel.morning` and `bake.morning`). */
+  private aptBake: AptBake | null = null;
 
   constructor(ctx: GameContext) {
     super('1_1', ctx);
   }
 
   protected override prelight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
-    return apartmentLight('morning', (this.aptBake ??= apartmentBake(this.ctx, 'morning')), x, y, z, nx, ny, nz, out);
+    return apartmentLight((this.aptBake ??= apartmentBake(this.ctx, 'morning')), x, y, z, nx, ny, nz, out);
   }
 
   async load(ctx: GameContext): Promise<void> {
@@ -343,9 +344,11 @@ export default class StayBright extends BaseScene {
       } else if (id === '1_1_020_leah') this.rubEyes(ctx);
     });
     this.on('dialogue:sequenceEnd', ({ id }) => {
-      if (id !== '1_1_broadcast') return;
+      if (id !== '1_1_broadcast' || !this.alive) return;
       this.broadcasting = false;
       ctx.flags.set('1_1_broadcast_over', true);
+      // the morning's first goal, once the anchor and Leah's answer have had the room
+      this.refreshObjective(ctx);
       // whatever cut the wake short, the voice is all the way up now
       ctx.audio.fadeBus('voice', 1, 0.3);
       // the programme goes round again, under everything: the picture jolts, its drone comes up
@@ -657,9 +660,10 @@ export default class StayBright extends BaseScene {
     const lc = this.lockAnim.chain >= 0 ? t - this.lockAnim.chain : -1;
     s.thumbUpper.rotation.z = this.turned('upper', 1.3) + twist(lu);
     s.thumbLower.rotation.z = this.turned('lower', -1.3) + twist(ll) * 0.5;
-    // the knob lock: the leaf rattles in its frame against the bolt
+    // the knob lock: the leaf rattles in its frame against the bolt, knocking back onto its stop
+    // (only ever into the room: the stop sits right behind the closed leaf)
     let doorY = s.doorYaw;
-    if (ll >= 0 && ll < 0.45) doorY -= Math.sin(ll * 70) * 0.006 * (1 - ll / 0.45);
+    if (ll >= 0 && ll < 0.45) doorY -= Math.abs(Math.sin(ll * 70)) * 0.006 * (1 - ll / 0.45);
     if (this.doorOpenT >= 0) {
       // a heavy leaf pulled open: the latch gives, then it swings in slowly onto the landing's light
       const a = Math.min(1, (t - this.doorOpenT) / DOOR_SWING);
