@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { TuningState, tuningMatch, waveAt } from '../src/minigames/tuning/tuningLogic';
+import { DRIFT_EASE, TuningState, driftWave, tuningMatch, waveAt } from '../src/minigames/tuning/tuningLogic';
 import { checkData, checkScript, checkTuning, type GameData } from '../src/data/validate';
 import { readGameData, sceneModuleFiles } from '../vite.config';
 import { makePlaceholderBuffer } from '../src/audio/placeholderAudio';
@@ -165,6 +165,51 @@ describe('tuning: hold and lock timing', () => {
     s2.holdCap = 0.2;
     s2.update(0.1);
     expect(s2.held).toBeCloseTo(0.5, 9);
+  });
+
+  it('drift: while drifting the target wanders off a held match, eases in and settles back to the authored target', () => {
+    const s = new TuningState(puzzle({ drift: { amount: 0.7, period: 7 } }));
+    const f0 = s.target;
+    s.value = s.solution();
+    s.drifting = true;
+    s.holdCap = 0.3;
+    let maxOff = 0;
+    let outOfTol = 0;
+    for (let i = 0; i < 60 * 20; i++) {
+      s.update(1 / 60);
+      maxOff = Math.max(maxOff, Math.abs(s.target - f0));
+      if (!s.inTolerance) outOfTol++;
+    }
+    // it wanders well past the tolerance (the untouched dial loses the match) but stays near the match's window
+    expect(maxOff).toBeGreaterThan(0.5);
+    expect(maxOff).toBeLessThan(0.75);
+    expect(outOfTol).toBeGreaterThan(60 * 5);
+    expect(s.match).toBeGreaterThan(0.6);
+    expect(s.capped).toBe(true);
+    // the wander's speed stays trackable on keys: dial keys x range per second
+    let maxRate = 0;
+    for (let t = 0; t < 30; t += 0.01) maxRate = Math.max(maxRate, Math.abs(driftWave(t + 0.01, 0.7, 7) - driftWave(t, 0.7, 7)) / 0.01);
+    expect(maxRate).toBeLessThan(0.22 * 6 * 0.75);
+    // off: eased out over DRIFT_EASE, then exactly the authored target
+    s.drifting = false;
+    for (let i = 0; i < Math.ceil(DRIFT_EASE * 60) + 2; i++) s.update(1 / 60);
+    expect(s.driftOffset).toBe(0);
+    expect(s.target).toBe(f0);
+    // a puzzle without drift never moves
+    const s2 = new TuningState(puzzle());
+    s2.drifting = true;
+    for (let i = 0; i < 120; i++) s2.update(1 / 60);
+    expect(s2.driftOffset).toBe(0);
+  });
+
+  it('1.2 drifts under the talk (tuning.json drift) and validation checks a drift', () => {
+    const d = fresh();
+    expect(d.tuning!.puzzles['1_2_adeyemi'].drift?.amount).toBeGreaterThan(d.tuning!.puzzles['1_2_adeyemi'].tolerance);
+    d.tuning!.puzzles['1_2_adeyemi'].drift = { amount: 0, period: 7, speed: 1 } as never;
+    const errs: string[] = [];
+    checkTuning(d.tuning!, new Set(['1_2']), (m) => errs.push(m));
+    expect(errs.some((e) => e.includes('unknown key "speed"'))).toBe(true);
+    expect(errs.some((e) => e.includes('"amount" must be positive'))).toBe(true);
   });
 
   it('knock() throws the dial away from the target and drops the hold', () => {

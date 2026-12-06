@@ -94,7 +94,8 @@ export const KNOWN_KEYS = {
   dialogue: ['version', 'speakers', 'sequences', 'texts'],
   textMessage: ['scene', 'from', 'text'],
   tuning: ['version', 'puzzles'],
-  tuningPuzzle: ['scene', 'layers', 'tolerance', 'window', 'hold', 'decay', 'dial', 'bench'],
+  tuningPuzzle: ['scene', 'layers', 'tolerance', 'window', 'hold', 'decay', 'dial', 'drift', 'bench'],
+  tuningDrift: ['amount', 'period'],
   tuningBench: ['shots', 'cues'],
   tuningShot: ['pos', 'lookAt', 'fov', 'light'],
   tuningShotLight: ['pos', 'color', 'intensity', 'distance'],
@@ -179,7 +180,7 @@ export const KNOWN_KEYS = {
  */
 const UI_STRINGS: Record<string, Record<string, string[]>> = {
   title: { osd: [], slogan: [], press: [], continue: [], newGame: [], tone: [], settings: [], noticeHead: [], noticeBody: [], noticeBody2: [], noticeHint: [], noticePrompt: [], noticePadPrompt: [] },
-  pause: { osd: [], title: [], objective: [], resume: [], settings: [], quit: [], hint: [], padHint: [] },
+  pause: { osd: [], title: [], objective: [], resume: [], settings: [], quit: [], hint: [], padHint: [], confirmTitle: [], confirmBody: [], confirmReturn: [], confirmQuit: [], confirmHint: [], confirmPadHint: [] },
   settings: { osd: [], title: [], hint: [], padHint: [], back: [], defaults: [], controls: [], controlsValue: [], on: [], off: [] },
   controls: {
     osd: [],
@@ -294,6 +295,11 @@ export function checkTuning(t: TuningData, sceneIds: ReadonlySet<string>, err: (
         if (Math.abs(startF - l.frequency) <= p.tolerance) err(`${w}: "start" is already within tolerance of the target (nothing to tune)`);
       }
     });
+    if (p.drift !== undefined) {
+      unknownKeys(p.drift, KNOWN_KEYS.tuningDrift, `${where} drift`, err);
+      if (!(num(p.drift?.amount) && p.drift.amount > 0)) err(`${where} drift: "amount" must be positive (frequency units)`);
+      if (!(num(p.drift?.period) && p.drift.period > 0)) err(`${where} drift: "period" must be positive seconds`);
+    }
     if (p.bench !== undefined) checkTuningBench(p.bench, where, err, lineIds);
   }
 }

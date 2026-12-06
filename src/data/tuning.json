@@ -10,6 +10,7 @@
       "window": 2.4,
       "hold": 1.4,
       "decay": 1.5,
+      "drift": { "amount": 0.7, "period": 7.0 },
       "dial": { "min": 1.0, "max": 7.0, "mouse": 0.0011, "wheel": 0.02, "keys": 0.22, "stick": 0.26, "triggers": 0.2, "detent": 0.025 },
       "bench": {
         "shots": {

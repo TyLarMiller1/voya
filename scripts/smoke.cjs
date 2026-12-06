@@ -1340,6 +1340,113 @@ async function sceneFlow(browser) {
   await page.close();
 }
 
+/**
+ * QUIT TO TITLE's confirm step (FEEL r4 #11), keyboard and pad: QUIT TO TITLE opens the question
+ * on the pause card with RETURN focused (a stray Enter never quits); Esc and RETURN go back to the
+ * pause card on QUIT TO TITLE; on a pad B goes back, Start resumes play, d-pad down + A quits.
+ */
+async function quitConfirm(browser) {
+  const page = await newPage(browser, 'quit-confirm');
+  await stubPointerLock(page);
+  await page.addInitScript(() => {
+    const mk = () => ({ pressed: false, value: 0, touched: false });
+    const pad = { id: 'smoke pad (STANDARD GAMEPAD)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, mk) };
+    window.__pad = pad;
+    navigator.getGamepads = () => [pad, null, null, null];
+  });
+  const tap = async (i) => {
+    await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: true, value: 1, touched: true }), i);
+    await frames(page, 3);
+    await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: false, value: 0, touched: false }), i);
+    await frames(page, 3);
+  };
+  const st = () =>
+    page.evaluate(() => {
+      const g = window.__game;
+      return {
+        state: g.state,
+        screen: g.menus.screen,
+        confirming: g.menus.confirming,
+        focus: document.activeElement?.dataset?.action ?? null,
+        big: document.querySelector('#menu .screen.pause .big')?.textContent ?? null,
+        ask: document.querySelector('#menu .screen.pause .confirm .ask')?.textContent ?? null,
+        hint: document.querySelector('#menu .center .hint')?.textContent ?? null,
+        ui: g.data.ui.pause,
+      };
+    });
+  await page.goto(`${BASE}?debug=1`);
+  await onTitle(page);
+  await page.keyboard.press('Enter');
+  await inPlay(page);
+  await frames(page, 20);
+  await page.keyboard.press('Escape');
+  await until(page, () => window.__game.menus.screen === 'pause');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await until(page, () => window.__game.menus.confirming === true);
+  const c1 = await st();
+  check(
+    'QUIT TO TITLE asks first: the confirm step on the pause card (its question and cost line from ui.json, RETURN focused), the game still paused',
+    c1.state === 'paused' && c1.screen === 'pause' && c1.confirming && c1.focus === 'return' && c1.big === c1.ui.confirmTitle && c1.ask === c1.ui.confirmBody && c1.hint === c1.ui.confirmHint,
+    JSON.stringify({ ...c1, ui: undefined }),
+  );
+  await frames(page, 10);
+  await shot(page, 'quit-confirm.png', { still: true });
+  await page.keyboard.press('Escape');
+  await until(page, () => window.__game.menus.confirming === false);
+  const c2 = await st();
+  await page.keyboard.press('Enter'); // QUIT TO TITLE again
+  await until(page, () => window.__game.menus.confirming === true);
+  await page.keyboard.press('Enter'); // RETURN (the default)
+  await until(page, () => window.__game.menus.confirming === false);
+  const c3 = await st();
+  check(
+    'the confirm step: Esc and RETURN go back to the pause card on QUIT TO TITLE (nothing quits, still paused)',
+    c2.screen === 'pause' && !c2.confirming && c2.focus === 'quit' && c2.state === 'paused' && c3.screen === 'pause' && !c3.confirming && c3.focus === 'quit' && c3.state === 'paused',
+    JSON.stringify({ c2: { ...c2, ui: undefined }, c3: { ...c3, ui: undefined } }),
+  );
+  // the pad: A on QUIT TO TITLE asks, the hint speaks pad, B goes back
+  await tap(0);
+  await until(page, () => window.__game.menus.confirming === true);
+  const p1 = await st();
+  await tap(1);
+  await until(page, () => window.__game.menus.confirming === false);
+  const p2 = await st();
+  // Start on the question resumes play, as on the pause card
+  await tap(0);
+  await until(page, () => window.__game.menus.confirming === true);
+  await tap(9);
+  await until(page, () => window.__game.state === 'playing');
+  const p3 = await st();
+  check(
+    'gamepad: A on QUIT TO TITLE asks (pad hint), B goes back to the pause card, Start on the question resumes play',
+    p1.confirming && p1.focus === 'return' && p1.hint === p1.ui.confirmPadHint && !p2.confirming && p2.screen === 'pause' && p2.focus === 'quit' && p3.state === 'playing' && p3.screen === null,
+    JSON.stringify({ p1: { ...p1, ui: undefined }, p2: { ...p2, ui: undefined }, p3: { ...p3, ui: undefined } }),
+  );
+  // and QUIT quits: Start, d-pad down twice to QUIT TO TITLE, A, d-pad down to QUIT, A
+  await frames(page, 10);
+  await tap(9);
+  await until(page, () => window.__game.menus.screen === 'pause');
+  await frames(page, 10);
+  // d-pad down until QUIT TO TITLE / QUIT has the focus: a headless frame can outlast HoldRepeat's
+  // 0.4 s, so a tap may move twice; each tap is checked rather than counted
+  const padTo = async (want) => {
+    for (let k = 0; k < 6 && (await st()).focus !== want; k++) await tap(13);
+    return (await st()).focus;
+  };
+  await padTo('quit');
+  await tap(0);
+  await until(page, () => window.__game.menus.confirming === true);
+  await padTo('quit');
+  const p4 = await st();
+  await tap(0);
+  const title = await until(page, () => window.__game.state === 'menu' && window.__game.menus.screen === 'start' && !window.__game.scenes.isLoading);
+  check('gamepad: d-pad down to QUIT and A goes to the title card', p4.focus === 'quit' && title, JSON.stringify({ focus: p4.focus, title }));
+  check('no console errors (quit confirm)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 /** QUIT TO TITLE from the pause card: back to the title, then into play again. */
 async function quitToTitle(browser) {
   const page = await newPage(browser, 'quit');
@@ -1355,6 +1462,10 @@ async function quitToTitle(browser) {
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   const focus = await page.evaluate(() => document.activeElement?.dataset?.action);
+  await page.keyboard.press('Enter');
+  // the confirm step (quitConfirm tests it fully): RETURN is the default, QUIT under it
+  await until(page, () => window.__game.menus.confirming === true);
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__game.menus.screen === 'start' && !window.__game.scenes.isLoading, null, { timeout: WAIT }).catch(() => {});
   const t = await page.evaluate(() => {
@@ -3738,6 +3849,23 @@ async function titleKeyArt(browser) {
     JSON.stringify(art),
   );
   check('title key art within budget (< 150 draw calls, < 50k triangles)', art.calls > 0 && art.calls < 150 && art.tris < 50000, JSON.stringify(art));
+  // ART r4 #10: the lightbox and the figure sit whole in the right third, inside the frame, under
+  // the slogan's line and above the tagline (projected into the 4:3 view: 0..1 across, 0..1 down)
+  const frame = await page.evaluate(() => {
+    const g = window.__game;
+    const cam = g.activeCamera;
+    const sc = g.scenes.current;
+    const P = (x, y, z) => { const q = cam.position.clone().set(x, y, z).project(cam); return [+((q.x + 1) / 2).toFixed(3), +((1 - q.y) / 2).toFixed(3)]; };
+    const s = sc.signPos;
+    const f = sc.scene.getObjectByName('figure_title');
+    return { signL: P(s.x - 1.8, s.y, s.z), signR: P(s.x + 1.8, s.y, s.z), figHead: f ? P(f.position.x, 1.8, f.position.z) : null, figFeet: f ? P(f.position.x, 0.15, f.position.z) : null };
+  });
+  const inThird = (p) => !!p && p[0] > 0.6 && p[0] < 0.95;
+  check(
+    'title key art: the whole lightbox and the figure sit inside the frame in the right third, under the slogan and above the tagline',
+    inThird(frame.signL) && inThird(frame.signR) && frame.signL[1] > 0.5 && frame.signR[1] > 0.5 && inThird(frame.figHead) && frame.figFeet && frame.figFeet[1] < 0.9,
+    JSON.stringify(frame),
+  );
   const pow2 = (n) => n > 0 && (n & (n - 1)) === 0;
   check('the title logo is a power-of-two logotype (256x64)', !!art.logo && art.logo[0] === 256 && art.logo[1] === 64 && pow2(art.logo[0]) && pow2(art.logo[1]), JSON.stringify(art.logo));
   // slow life on the card: the rain moves between frames while the state stays 'menu'
@@ -4080,16 +4208,30 @@ async function feelUiRound3(browser) {
   check('a chapter card sits on tape black (mean RGB 6-18 with grain, not digital 0); the skip hint waits under a fresh card', card && black.mean >= 6 && black.mean <= 18 && black.sd >= 2 && Number(black.skip) < 0.5, JSON.stringify(black));
   await cardPage.close();
 
-  // the end screen: its music plays; the tease at full size
+  // the end screen: its music plays; the thanks line is the headline (FEEL r4 #4): the largest
+  // words on the card, above the logo, inside the frame; the tease small, right under the logo
   const endPage = await newPage(browser, 'feelui-end');
   await endPage.goto(`${BASE}?debug=1&autostart=1&scene=end`);
   const end = await until(endPage, () => window.__game?.menus.screen === 'end' && (window.__game.scenes.current?.scopedSounds?.length ?? 0) > 0);
+  await until(endPage, () => !!document.querySelector('#menu.show .screen.end.s3'));
   const tease = await endPage.evaluate(() => {
-    const t = document.querySelector('#menu .screen.end .tease');
-    const thanks = document.querySelector('#menu .screen.end .thanks');
-    return { tease: parseFloat(getComputedStyle(t).fontSize), thanks: parseFloat(getComputedStyle(thanks).fontSize) };
+    const q = (s) => document.querySelector(`#menu .screen.end ${s}`);
+    const r = (s) => q(s).getBoundingClientRect();
+    const th = r('.thanks');
+    const lg = r('.es-logo');
+    const te = r('.tease');
+    const osd = document.querySelector('#menu .screen.end .osd');
+    return {
+      tease: parseFloat(getComputedStyle(q('.tease')).fontSize),
+      thanks: parseFloat(getComputedStyle(q('.thanks')).fontSize),
+      thanksAboveLogo: th.bottom <= lg.top + 1,
+      teaseUnderLogo: te.top >= lg.bottom - 1 && te.top - lg.bottom < 60,
+      inside: th.left >= 0 && th.right <= window.innerWidth,
+      clearOfOsd: !osd || th.top >= osd.getBoundingClientRect().bottom,
+    };
   });
-  check('the end screen plays its music (music.endRock) and the tease is as large as the thanks line', end && tease.tease >= tease.thanks, JSON.stringify(tease));
+  await shot(endPage, 'end-headline.png', { still: true });
+  check('the end screen plays its music (music.endRock); "Thanks for playing the demo" is the headline (twice the tease, above the logo, under the OSD band) and the tease sits small under the logo', end && tease.thanks >= tease.tease * 2 && tease.thanksAboveLogo && tease.teaseUnderLogo && tease.inside && tease.clearOfOsd, JSON.stringify(tease));
   await endPage.close();
 
   // 640x480: ambience captions legible; the tuning hint docks top-right
@@ -4132,7 +4274,7 @@ async function feelUiRound3(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { feelUiRound3, engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3 };
+    const CHECKS = { titleKeyArt, quitToTitle, quitConfirm, feelUiRound3, engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -4152,6 +4294,7 @@ async function feelUiRound3(browser) {
       await saves(browser);
       await sceneFlow(browser);
       await quitToTitle(browser);
+      await quitConfirm(browser);
       await staleContinuations(browser);
       await throwingSystem(browser);
       await gpuMemory(browser);

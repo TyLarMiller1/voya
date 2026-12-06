@@ -101,12 +101,13 @@ export interface EndOptions {
 
 /**
  * End screen steps (seconds from the card opening; wall time, the game is in state menu):
- * "Thanks for playing the demo" fades up on black, then the logo under it, then the tease
- * line and the buttons, which only act from `armed` on (a key still held from play, or one
- * mashed through the black, never picks for the player). Opacity transitions: REDUCE
- * FLASHING keeps them.
+ * the headline "Thanks for playing the demo" lands on black with the end music's hit (the
+ * music starts as the card opens, END_MUSIC.attack 0.12 s; the line cuts in over 0.2 s),
+ * then the logo under it, then the tease line and the buttons, which only act from `armed`
+ * on (a key still held from play, or one mashed through the black, never picks for the
+ * player). Opacity transitions: REDUCE FLASHING keeps them.
  */
-export const END_TIMING = { thanks: 0.15, logo: 3.2, buttons: 4.4, armed: 4.6 } as const;
+export const END_TIMING = { thanks: 0.06, logo: 1.7, buttons: 2.9, armed: 3.1 } as const;
 
 /** Seconds the title card's copy takes to step out once play has started (MenuSystem.hide), and the longest it may stay. */
 export const GHOST_OUT = 0.6;
@@ -440,13 +441,57 @@ export class MenuSystem implements System {
        <div class="foot">${this.controls()}</div>`,
       (action) => {
         if (action === 'settings') this.showSettings(() => this.showPause(onResume, 'settings'));
-        else if (action === 'quit') void ctx.game.toTitle();
+        else if (action === 'quit') this.showQuitConfirm(onResume);
         else onResume();
       },
       // Esc / Backspace / B resume, like Start: the card is one press away from play.
       { padKeys: [PAD_A], focus, onBack: onResume },
     );
+    this.confirming = false;
     this.extraPad = (pressed) => pressed(PAD_START) && onResume();
+  }
+
+  /** True while QUIT TO TITLE's confirm step is on the pause card. */
+  confirming = false;
+
+  /**
+   * QUIT TO TITLE's confirm step (FEEL r4 #11: one press used to drop everything since the
+   * last save): the pause card's look and place (same kind, so `screen` stays 'pause' and a
+   * hidden tab or a lost context treat it the same), the question (ui.json pause.confirmTitle)
+   * and what it costs (confirmBody), RETURN (the default: a stray Enter never quits) and QUIT.
+   * RETURN, Esc / Backspace / B go back to the pause card on QUIT TO TITLE; Start resumes play
+   * as it does on the pause card; only QUIT calls game.toTitle(). Keyboard, mouse and pad alike.
+   * Unreal: a confirm widget pushed over WBP_Pause (CommonUI's confirmation dialog).
+   */
+  showQuitConfirm(onResume: () => void): void {
+    const ctx = this.ctx;
+    const ui = this.ui.pause;
+    const back = () => this.showPause(onResume, 'quit');
+    this.open(
+      'pause',
+      `${this.osd(`<span class="blink">&#x2016;</span> ${esc(ui.osd)}`)}
+       <div class="center confirm">
+         <div class="big">${esc(ui.confirmTitle)}</div>
+         <div class="ask">${esc(ui.confirmBody)}</div>
+         <div class="items">
+           <button type="button" data-action="return" data-default>${esc(ui.confirmReturn)}</button>
+           <button type="button" data-action="quit">${esc(ui.confirmQuit)}</button>
+         </div>
+         <div class="hint">${esc(this.confirmHint())}</div>
+       </div>
+       <div class="foot">${this.controls()}</div>`,
+      (action) => {
+        if (action === 'quit') void ctx.game.toTitle();
+        else back();
+      },
+      { padKeys: [PAD_A], onBack: back },
+    );
+    this.confirming = true;
+    this.extraPad = (pressed) => pressed(PAD_START) && onResume();
+  }
+
+  private confirmHint(): string {
+    return this.ctx.input.lastDevice === 'gamepad' ? this.ui.pause.confirmPadHint : this.ui.pause.confirmHint;
   }
 
   /** Settings list. Changes apply and persist immediately; Back (Esc / B) calls onBack. */
@@ -646,6 +691,7 @@ export class MenuSystem implements System {
     this.el.classList.remove('show');
     this.el.innerHTML = '';
     this.kind = null;
+    this.confirming = false;
     this.gen++;
     this.extraPad = null;
     clearInterval(this.clockTimer);
@@ -900,7 +946,7 @@ export class MenuSystem implements System {
     }
     const foot = this.el.querySelector('.foot');
     if (foot) foot.innerHTML = this.controls();
-    if (hint) hint.textContent = this.pauseHint();
+    if (hint) hint.textContent = this.confirming ? this.confirmHint() : this.pauseHint();
   }
 
   /**
