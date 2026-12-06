@@ -585,6 +585,15 @@ export default class OkoyeShop extends BaseScene {
     return out;
   }
 
+  /**
+   * What her hands take in this scene (SceneManager warms only these for the arms' overlay): the
+   * suit unit (holdOnGrab at the Take). The phone is the rig's own `phone_screen`, already in the
+   * overlay; its text material (PhoneScreen) is the rig's slot swapped, not a prop handed over.
+   */
+  heldProps(): readonly THREE.Object3D[] {
+    return this.suitBody ? [this.suitBody] : [this.scene];
+  }
+
   // =====================================================================
   // runtime
   // =====================================================================
@@ -864,7 +873,7 @@ export default class OkoyeShop extends BaseScene {
     // her phone comes up into the bench shot (ViewArms A_LeahArms_PhoneRead: up by buzzToText, held while she reads)
     ctx.player.arms.show('leah', { camera: this.cam });
     // the message is on the phone in her hand (PhoneScreen on the rig's phone_screen): the envelope as it
-    // comes up, the words once it is read; the HUD panel carries the same words as the legible layer
+    // comes up, the words once it is read; a message plate in the subtitle band carries the same words legibly
     const from = text ? ctx.data.dialogue.speakers[text.from]?.name ?? text.from.toUpperCase() : '';
     const screen = (this.phoneScreen ??= new PhoneScreen());
     screen.attach(ctx.player.arms.part('phone_screen'));

@@ -178,7 +178,7 @@ export interface DialogueData {
   speakers: Record<string, { name: string }>;
   sequences: Record<string, DialogueSequence>;
   /**
-   * Text messages that arrive on Leah's phone (shown on the phone panel, Hud.showMessage),
+   * Text messages that arrive on Leah's phone (a message plate in the subtitle band, Hud.showMessage; the in-hand phone shows it too),
    * by id (`<scene>_text_<speaker>`). The text is quoted in script.md's stage directions
    * of that scene and checked word for word there (checkTexts).
    */
@@ -187,7 +187,7 @@ export interface DialogueData {
 
 export interface TextMessage {
   scene: string;
-  /** Speaker id (the sender shown on the panel). */
+  /** Speaker id (the sender shown on the message plate). */
   from: string;
   text: string;
 }
@@ -1006,7 +1006,7 @@ export interface UiText {
     phoneMissed: string;
     /** The end scene's card (src/scenes/endCard.ts). */
     endThanks: string;
-    /** Status word of a text message on the phone panel (Hud.showMessage). */
+    /** The new-message word: the in-hand phone's notify page (okoyeShop) and the message plate's spoken label (Hud.showMessage). */
     phoneMessage: string;
     /** The prompt to put the phone away once a text has been read (1.2's tail: okoyeShop readText). */
     phoneLower: string;
