@@ -591,8 +591,9 @@ def main():
     meshes = [(body_ob, ck.make_material(f'M_{NAME}', img))] + pk.screen_pair_materials(scr)
     takes = [pk.Take('Kneel', 6.0, kneel, step=2, plant=False)] if YOUNG else []
     ao, _, actions = pk.finish(NAME, 'okoye_young.glb' if YOUNG else 'okoye.glb', meshes, HEAD, J, A_POSE, idle, 8.0, height=H, takes=takes)
-    pk.previews(NAME, H, FLAGS, HEAD, ao, actions)
+    # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
+    pk.previews(NAME, H, FLAGS, HEAD, ao, actions)
 
 
 main()

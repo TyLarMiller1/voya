@@ -718,11 +718,12 @@ def main():
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     ck.export_glb(os.path.join(ROOT, 'public/assets/models/suited_figure.glb'), objs)
     ck.export_fbx_unreal(os.path.join(ROOT, 'art/export/unreal/SK_SuitedFigure.fbx'), objs)
+    # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
+    img.filepath = '//../textures/T_SuitedFigure_D.png'
+    ck.save_blend(os.path.join(ROOT, 'art/source/SK_SuitedFigure.blend'))
     if 'no-previews' not in FLAGS:
         sc.frame_set(0)
         ck.render_turnaround(1.15, 1.9, os.path.join(ROOT, 'art/previews/SK_SuitedFigure'), dist=3.6)
-    img.filepath = '//../textures/T_SuitedFigure_D.png'
-    ck.save_blend(os.path.join(ROOT, 'art/source/SK_SuitedFigure.blend'))
     print(f'[{NAME}] done')
 
 

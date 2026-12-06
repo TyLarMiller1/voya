@@ -944,6 +944,12 @@ def main():
           f'total {sum(ck.tri_count(o) for o in meshes)}')
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     at.export_takes(NAME, os.path.join(ROOT, 'public/assets/models/leah.glb'), ao, meshes, takes)
+    # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
+    img.filepath = '//../textures/T_Leah_D.png'
+    simg = bpy.data.images.get('T_LeahSuit_D')
+    if simg:
+        simg.filepath = '//../textures/T_LeahSuit_D.png'
+    ck.save_blend(os.path.join(ROOT, 'art/source/SK_Leah.blend'))
     if 'no-previews' not in FLAGS:
         bpy.context.scene.frame_set(0)
         ck.render_turnaround(1.0, 1.68, os.path.join(ROOT, 'art/previews/SK_Leah'), dist=3.3)
@@ -952,11 +958,6 @@ def main():
         ck.render_turnaround(0.3, 1.1, os.path.join(ROOT, 'art/previews/SK_Leah_SitStep'), dist=2.6, views=[('front', 0), ('threequarter', 35), ('side', 90)])
         ao.animation_data.action = takes[0]
         bpy.context.scene.frame_set(0)
-    img.filepath = '//../textures/T_Leah_D.png'
-    simg = bpy.data.images.get('T_LeahSuit_D')
-    if simg:
-        simg.filepath = '//../textures/T_LeahSuit_D.png'
-    ck.save_blend(os.path.join(ROOT, 'art/source/SK_Leah.blend'))
     print(f'[{NAME}] done')
 
 

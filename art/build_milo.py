@@ -244,8 +244,9 @@ def main():
                    elbow=6.0, clav_drop=2.0, blinks=(0.9, 3.8, 6.0), lid_open=HEAD.lid_open, extra=idle_extra, pelvis_shift=0.010)
     ao, _, actions = pk.finish(NAME, 'milo.glb', meshes, HEAD, J, A_POSE, pose, 7.0, height=1.28,
                                takes=[lambda a: at.gesture(a, NAME, pose, seconds=2.2, side='r', size=1.1)])  # the acting take
-    pk.previews(NAME, 1.28, FLAGS, HEAD, ao, actions)
+    # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
+    pk.previews(NAME, 1.28, FLAGS, HEAD, ao, actions)
 
 
 main()

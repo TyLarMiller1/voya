@@ -461,8 +461,9 @@ def main():
         takes = [pk.Take('HoldTV', 4.0, hold_tv, plant=False), pk.Take('Kneel', 6.0, kneel, step=2, plant=False),
                  pk.Take('KneelOffer', 6.0, kneel_offer, step=2, plant=False)]
     ao, _, actions = pk.finish(NAME, f'{NAME.lower()}.glb', meshes, HEAD, J, A_POSE, idle, 6.0, height=H, takes=takes)
-    pk.previews(NAME, H, FLAGS, HEAD, ao, actions)
+    # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
+    pk.previews(NAME, H, FLAGS, HEAD, ao, actions)
 
 
 main()

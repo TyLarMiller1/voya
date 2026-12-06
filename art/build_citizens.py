@@ -527,8 +527,9 @@ def build_variant(key):
     stance = int(round(WALK_STANCE * n))
     v = (max(ys[:stance + 1]) - min(ys[:stance + 1])) / (stance / 30.0)
     print(f'[{C.NAME}] walk: stance travel {max(ys[:stance + 1]) - min(ys[:stance + 1]):.3f} m, {v:.3f} m/s (WALK_SPEED {WALK_SPEED:.3f})')
-    pk.previews(C.NAME, V['height'], FLAGS, C.H, ao, actions)
+    # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(C.NAME, img)
+    pk.previews(C.NAME, V['height'], FLAGS, C.H, ao, actions)
     return tris
 
 

@@ -504,8 +504,9 @@ def main():
                                takes=[lambda a: at.sit_step(a, NAME, a_pose=A_POSE, arm_in=3.0, hands='lean', lid_open=HEAD.lid_open,
                                                             blinks=(2.1, 6.3)),
                                       lambda a: at.gesture(a, NAME, pose, seconds=2.4, side='r')])
-    pk.previews(NAME, 1.8, FLAGS, HEAD, ao, actions)
+    # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
+    pk.previews(NAME, 1.8, FLAGS, HEAD, ao, actions)
 
 
 main()

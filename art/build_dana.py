@@ -345,8 +345,9 @@ def main():
     ao, _, actions = pk.finish(NAME, 'dana.glb', meshes, HEAD, J, A_POSE, pose, 10.0, height=1.65,
                                takes=[lambda a: at.stir(a, NAME, a_pose=A_POSE, arm_in=2.5),        # the acting takes
                                       lambda a: at.gesture(a, NAME, pose, seconds=2.6, side='l', size=0.8)])
-    pk.previews(NAME, 1.65, FLAGS, HEAD, ao, actions)
+    # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
+    pk.previews(NAME, 1.65, FLAGS, HEAD, ao, actions)
 
 
 main()
