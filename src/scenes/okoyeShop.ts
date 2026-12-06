@@ -6,7 +6,7 @@ import type { TuningBenchDef, TuningCueDef, TuningCueOn } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
 import { TuningMinigame } from '../minigames/tuning/TuningMinigame';
-import { ease as easeCurve, type CutsceneEase } from '../cutscenes/CutsceneSystem';
+import { ShotMover, type ShotKey } from '../cutscenes/ShotMover';
 import { DialogueSystem } from '../dialogue/DialogueSystem';
 import { CITY_ASSETS, MAIN_STREET_TO_SHOP, mainStreetLayout, placeCityBlock, type Place } from './blocks/mainStreet';
 
@@ -88,7 +88,7 @@ const SLIDE_SECONDS = 0.85;
 /** Okoye turns toward Leah by at most this much (radians) either way while she is in the shop's front. */
 const OKOYE_TURN = 0.6;
 /** His glance out of the window (yaw, radians: he faces +Z at 0) on his quiet line. */
-const OKOYE_WINDOW_YAW = -0.15;
+const OKOYE_WINDOW_YAW = -0.95;
 /** Of his quiet line's time, the share he spends looking at the street before he turns to her. */
 const OKOYE_GLANCE_SHARE = 0.62;
 
@@ -101,6 +101,11 @@ const SCARE_AFTER_TALK = 1.0;
 const HUSH = 2.1;
 /** How long the suit's screen stays lit. */
 const BURST_SECONDS = 1.25;
+/** The tail's pacing (seconds): the lock to the buzz, the buzz to the text on screen, the text held to be read, the phone down to the dusk shot. */
+const LOCK_TO_BUZZ = 1.2;
+const BUZZ_TO_TEXT = 0.7;
+const TEXT_READ = 3.0;
+const TEXT_TO_DUSK = 0.45;
 
 // ---- the street (MAIN_STREET_TO_SHOP frame) ----
 /** What the window can see of the block (pivots in the shop's frame). */
@@ -155,13 +160,13 @@ const WINDOW_CONE = 0.78;
 const BATTEN_POWER = 5;
 const LAMP_POWER = 1.8;
 const STREETLAMP_POWER = 30;
+const STREETLAMP_COLOR = '#ff9a40';
+const STREETLAMP_REACH = 11;
 /** The street's baked daylight (prelight, linear fraction of albedo) by day; its bake gain at dusk. */
 const STREET_SKY = new THREE.Color(0.5, 0.53, 0.57);
 const STREET_DUSK_GAIN = 0.16;
 
 const _v = new THREE.Vector3();
-const _m = new THREE.Matrix4();
-const _up = new THREE.Vector3(0, 1, 0);
 const LAMP_GLOW = new THREE.Color('#ffd49a');
 const GLASS_DAY = new THREE.Color('#aab2b6');
 const GLASS_DUSK = new THREE.Color('#3a3036');
@@ -169,62 +174,6 @@ const GLASS_DUSK = new THREE.Color('#3a3036');
 function smooth(t: number): number {
   const x = t <= 0 ? 0 : t >= 1 ? 1 : t;
   return x * x * (3 - 2 * x);
-}
-
-/** A bench shot from tuning.json, as vectors. */
-interface Shot {
-  pos: THREE.Vector3;
-  look: THREE.Vector3;
-  fov: number;
-}
-
-/** A camera move between two poses on game time (no allocations per frame). */
-class CamMove {
-  readonly p0 = new THREE.Vector3();
-  readonly p1 = new THREE.Vector3();
-  readonly q0 = new THREE.Quaternion();
-  readonly q1 = new THREE.Quaternion();
-  f0 = 50;
-  f1 = 50;
-  t = 0;
-  dur = 0;
-  kind: CutsceneEase = 'inOut';
-
-  /** From the camera's current pose to a shot over `dur` s (0 = a cut). */
-  to(cam: THREE.PerspectiveCamera, shot: Shot, dur: number, kind: CutsceneEase = 'inOut'): void {
-    cam.updateMatrixWorld();
-    cam.getWorldPosition(this.p0);
-    cam.getWorldQuaternion(this.q0);
-    this.f0 = cam.fov;
-    this.p1.copy(shot.pos);
-    _m.lookAt(shot.pos, shot.look, _up);
-    this.q1.setFromRotationMatrix(_m);
-    this.f1 = shot.fov;
-    this.t = 0;
-    this.dur = dur;
-    this.kind = kind;
-    if (dur <= 0) this.apply(cam, 1);
-  }
-
-  update(cam: THREE.PerspectiveCamera, dt: number): void {
-    if (this.t >= this.dur) return;
-    this.t = Math.min(this.dur, this.t + dt);
-    this.apply(cam, easeCurve(this.kind, this.t / this.dur));
-  }
-
-  get done(): boolean {
-    return this.t >= this.dur;
-  }
-
-  private apply(cam: THREE.PerspectiveCamera, k: number): void {
-    cam.position.lerpVectors(this.p0, this.p1, k);
-    cam.quaternion.slerpQuaternions(this.q0, this.q1, k);
-    const f = this.f0 + (this.f1 - this.f0) * k;
-    if (f !== cam.fov) {
-      cam.fov = f;
-      cam.updateProjectionMatrix();
-    }
-  }
 }
 
 export default class OkoyeShop extends BaseScene {
@@ -285,7 +234,7 @@ export default class OkoyeShop extends BaseScene {
 
   // the bench direction (tuning.json `bench`)
   private bench: TuningBenchDef | null = null;
-  private shots = new Map<string, Shot>();
+  private shots = new Map<string, ShotKey>();
   /** Per cue: the scene time it fires at, or -1 (not armed). */
   private cueAt: number[] = [];
 
@@ -298,7 +247,7 @@ export default class OkoyeShop extends BaseScene {
   private flicker = -1;
   private burstK = 0;
   private readonly cam = new THREE.PerspectiveCamera(50, 4 / 3, 0.05, 60);
-  private readonly move = new CamMove();
+  private readonly move = new ShotMover(this.cam);
   private benchCam = false;
   private tuning: TuningMinigame | null = null;
   private running = false;
@@ -321,7 +270,8 @@ export default class OkoyeShop extends BaseScene {
     this.tuning = new TuningMinigame(ctx, PUZZLE, { at: this.scopePos });
     this.bench = ctx.data.tuning?.puzzles[PUZZLE]?.bench ?? null;
     for (const [name, s] of Object.entries(this.bench?.shots ?? {})) {
-      this.shots.set(name, { pos: new THREE.Vector3(...s.pos), look: new THREE.Vector3(...s.lookAt), fov: s.fov });
+      const light = s.light ? { pos: new THREE.Vector3(...s.light.pos), color: new THREE.Color(s.light.color), intensity: s.light.intensity, distance: s.light.distance } : null;
+      this.shots.set(name, { pos: new THREE.Vector3(...s.pos), look: new THREE.Vector3(...s.lookAt), fov: s.fov, light });
     }
     this.cueAt = (this.bench?.cues ?? []).map(() => -1);
     this.buildLights();
@@ -488,7 +438,7 @@ export default class OkoyeShop extends BaseScene {
     this.scene.add(this.windowLight, this.windowLight.target);
     this.battenLight = this.addPointLight([-1.0, 2.55, 0.15], '#d8e0d0', BATTEN_POWER, 6.5);
     this.lampLight = this.addPointLight([this.lampPos.x, this.lampPos.y, this.lampPos.z], '#ffb468', LAMP_POWER, 2.2);
-    this.streetLamp = this.addPointLight(POOL_LAMP, '#ff9a40', 0, 11);
+    this.streetLamp = this.addPointLight(POOL_LAMP, STREETLAMP_COLOR, 0, STREETLAMP_REACH);
   }
 
   /**
@@ -551,6 +501,7 @@ export default class OkoyeShop extends BaseScene {
     this.burstK = 0;
     this.slideT = -1;
     for (let i = 0; i < this.cueAt.length; i++) this.cueAt[i] = -1;
+    this.releaseShotLight();
     this.applyDusk(0);
     a.setReverb('small');
     this.humH = a.play('amb.shop.hum', { loop: true, volume: MIX.hum, position: _v.set(-0.5, 1.6, -1.6), refDistance: 3, noCaption: true });
@@ -669,7 +620,7 @@ export default class OkoyeShop extends BaseScene {
   private runCue(c: TuningCueDef): void {
     if (c.shot) {
       const s = this.shots.get(c.shot);
-      if (s) this.move.to(this.cam, s, c.move ?? 0, c.ease ?? 'inOut');
+      if (s) this.move.to(s, c.move ?? 0, c.ease ?? 'inOut');
     }
     const tune = this.tuning;
     if (c.dial && tune) {
@@ -700,11 +651,9 @@ export default class OkoyeShop extends BaseScene {
     ctx.input.lock('tuning:1_2', { move: true, look: true });
     ctx.player.controlsCamera = false;
     // from her eyes: the "start" cue glides onto the bench
-    ctx.player.camera.updateMatrixWorld();
-    ctx.player.camera.getWorldPosition(this.cam.position);
-    ctx.player.camera.getWorldQuaternion(this.cam.quaternion);
-    this.cam.fov = ctx.player.camera.fov;
-    this.cam.updateProjectionMatrix();
+    this.move.from(ctx.player.camera, ctx.player.camera.fov);
+    // the bench shots' face light: the street lamp's light, idle by day (it is the lamp's pool at dusk)
+    this.move.useLight(this.streetLamp);
     ctx.activeCamera = this.cam;
     this.benchCam = true;
     this.armCues('start');
@@ -752,30 +701,46 @@ export default class OkoyeShop extends BaseScene {
     return true;
   }
 
-  /** The lock: the text, then the time skip to dusk and the next scene. */
+  /**
+   * The lock: the text, then the time skip to dusk and the next scene. Paced so the beat
+   * never goes dead (FEEL r2: 7 s of a held bench shot): the bench settles (cue "lock"),
+   * the phone buzzes, the text is up for TEXT_READ s while the camera drifts back with her
+   * (cue "text": she almost smiles), the phone goes down and the dusk shot cuts in
+   * TEXT_TO_DUSK s later.
+   */
   private async tail(): Promise<void> {
     const ctx = this.ctx;
     const tune = this.tuning!;
     tune.stop(0.8);
     ctx.objectives.clear();
     this.armCues('lock');
-    if (!(await this.wait(1.6))) return;
+    if (!(await this.wait(LOCK_TO_BUZZ))) return;
 
     // the phone buzzes: Peter
     const text = ctx.data.dialogue.texts?.['1_2_text_peter'];
     ctx.audio.play('sfx.phone.buzz', { volume: MIX.buzz });
-    if (!(await this.wait(0.9))) return;
+    if (!(await this.wait(BUZZ_TO_TEXT))) return;
     if (text) ctx.hud.showMessage(ctx.data.dialogue.speakers[text.from]?.name ?? text.from.toUpperCase(), text.text);
-    if (!(await this.wait(5.5))) return;
+    this.armCues('text');
+    if (!(await this.wait(TEXT_READ))) return;
     ctx.hud.hidePhone();
-    if (!(await this.wait(0.8))) return;
+    if (!(await this.wait(TEXT_TO_DUSK))) return;
 
-    // time skip to dusk: the held shot of the window, then on
+    // time skip to dusk: the held shot of the window, then on. The street lamp's light goes back to its pool.
+    this.releaseShotLight();
     ctx.input.unlock('tuning:1_2');
     this.benchCam = false;
     const played = await ctx.cutscenes.play('1_2_dusk');
     if (!this.alive || !played) return;
     void this.advance({ fadeOut: 0 });
+  }
+
+  /** The bench shots give the street lamp's light back: off, at the lamp across the road. */
+  private releaseShotLight(): void {
+    this.move.releaseLight();
+    this.streetLamp.position.set(...POOL_LAMP);
+    this.streetLamp.color.set(STREETLAMP_COLOR);
+    this.streetLamp.distance = STREETLAMP_REACH;
   }
 
   update(dt: number, ctx: GameContext): void {
@@ -813,7 +778,7 @@ export default class OkoyeShop extends BaseScene {
 
     // the bench: its cues, the camera, the minigame and its beats (checked every frame, no polling)
     if (this.running) this.runCues();
-    if (this.benchCam) this.move.update(this.cam, dt);
+    if (this.benchCam) this.move.update(dt);
     const tune = this.tuning;
     if (tune) {
       tune.update(dt);
