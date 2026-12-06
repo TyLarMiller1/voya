@@ -1737,7 +1737,7 @@ async function peterHomeStaging(browser) {
     const at = (x, z) => c.groundAt(x, z, 0.1, 0.4)?.surface ?? null;
     return { lino: [at(1.0, -2.0), at(2.0, -1.5), at(3.2, -2.6)], boards: at(1.0, 2.2) };
   });
-  check('1_4: the kitchen lino reads concrete underfoot, the living-room boards stay wood', floors.lino.every((s) => s === 'concrete') && floors.boards === 'wood', JSON.stringify(floors));
+  check('1_4: the kitchen lino reads tile underfoot, the living-room boards stay wood', floors.lino.every((s) => s === 'tile') && floors.boards === 'wood', JSON.stringify(floors));
   await page.evaluate(() => {
     const g = window.__game;
     for (const k of ['1_4_june_hi', '1_4_milo_hi', '1_4_dana_hi', '1_4_peter_hi', '1_4_plates_set', '1_4_squash_set']) g.flags.set(k, true);
