@@ -5,7 +5,7 @@ import type { System } from '../core/types';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { CameraShot, CutsceneDef, CutsceneEvent, PostParam } from '../data/schema';
 import { keyLabel, padLabel } from '../ui/keyLabel';
-import { AFTER_HANDOVER_EVENTS } from '../data/validate';
+import { AFTER_HANDOVER_EVENTS } from '../data/schema';
 
 /** Seconds Interact (or the pad's interact button) must be held to skip a skippable cutscene. */
 export const SKIP_HOLD = 1;
@@ -111,7 +111,7 @@ interface Run {
   capUntil: Map<string, number>;
   /**
    * The first-person hand-over happened: the lock, the cinematic HUD and the
-   * state 'cutscene' were given back; only state events (validate.ts AFTER_HANDOVER_EVENTS)
+   * state 'cutscene' were given back; only state events (schema.ts AFTER_HANDOVER_EVENTS)
    * remain on the timeline, and it can no longer be skipped.
    */
   released: boolean;
@@ -141,7 +141,7 @@ interface Run {
  *   first-person hand-over (a "first" cut, or the frame a "first" glide
  *   lands), or at the end if there is none. The hand-over also gives back
  *   the HUD (setCinematic) and the state 'playing'; only state events
- *   (flag, objective, emit, post, music: validate.ts AFTER_HANDOVER_EVENTS)
+ *   (flag, objective, emit, post, music: schema.ts AFTER_HANDOVER_EVENTS)
  *   may follow it, and they all fire AT the hand-over, before the HUD comes
  *   back (so the objective line returns already changed); a post tween or a
  *   music fade then runs its duration from there while Leah walks off. The

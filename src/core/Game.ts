@@ -30,7 +30,7 @@ import { StealthSystem } from '../stealth/StealthSystem';
 import { ChaseSystem } from '../chase/ChaseSystem';
 import { MenuSystem } from '../menus/MenuSystem';
 import { SaveSystem } from '../save/SaveSystem';
-import { validateData, type GameData } from '../data/validate';
+import type { GameData } from '../data/validate';
 import { sceneLoader, sceneModuleNames } from '../scenes';
 
 import assetsJson from '../data/assets.json';
@@ -205,7 +205,9 @@ export class Game {
     ctx.systems = [ctx.triggers, ctx.interaction, ctx.dialogue, ctx.objectives, ctx.cutscenes, ctx.stealth, ctx.chase, ctx.menus, ctx.save];
     // a game:state handler's own setState is queued until every listener has heard this one
     ctx.setState = makeStateSetter(ctx, events);
-    ctx.validate = () => validateData(data, sceneModuleNames());
+    // the data validator is loaded only under DEV or ?debug (start()): the production bundle
+    // never carries it (vite.config.ts validates the data at build time)
+    ctx.validate = () => ['[data] validator not loaded (DEV or ?debug only)'];
     ctx.game = {
       toTitle: () => this.toTitle(),
       newGame: () => new Promise<void>((resolve) => this.begin(() => this.newGame(), resolve)),
@@ -279,10 +281,14 @@ export class Game {
       // SUBTITLES off takes every plate down now (DialogueSystem re-shows what still sounds when it comes back on)
       if (key === 'subtitles' && !settings.get('subtitles')) hud.clearSubtitles();
     });
-    // A scene never leaves its compact caption band or prompt behind in the next one. Its post
-    // state (static, grade, ...) is reset by SceneManager.resetSceneState (renderer.resetPost);
-    // the player's PS1 strength and brightness are re-applied here, whatever touched them.
+    // A scene never leaves its compact caption band, its captions or its prompt behind in the next
+    // one: a sound caption still running out at the cut (1.1's "[The door creaks open]") would
+    // otherwise sit over the next scene's first sound. Lines are already down (DialogueSystem
+    // stops both channels in onSceneExit); a text message on the phone stays (clearSubtitles).
+    // Its post state (static, grade, ...) is reset by SceneManager.resetSceneState
+    // (renderer.resetPost); the player's PS1 strength and brightness are re-applied here.
     events.on('scene:exit', () => {
+      hud.clearSubtitles();
       hud.setCaptionLow(false);
       hud.setPrompt(null);
       applyVisual();
@@ -336,6 +342,13 @@ export class Game {
     for (const s of ctx.systems) await s.init?.(ctx);
 
     if (import.meta.env.DEV || this.debug.enabled) {
+      try {
+        const { validateData } = await import('../data/validate');
+        const data = ctx.data;
+        ctx.validate = () => validateData(data, sceneModuleNames());
+      } catch (e) {
+        console.warn('[data] the validator failed to load', e);
+      }
       const problems = ctx.validate();
       if (problems.length) console.warn('[data] problems found:\n' + problems.join('\n'));
     }

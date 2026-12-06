@@ -6,9 +6,12 @@ import { dirname, join, relative, resolve } from 'node:path';
  * The web build's GLB files (public/assets/models), as the exporters write them
  * (art/lib/glbkit.py finish_glb, after every Blender export):
  *  - no node or mesh name carries a Blender name-collision suffix (`.001`): the game looks
- *    up SOCKET_Hinge / emit_screen by name, and Unreal's FBX twin must match (ENG r4 #2);
+ *    up SOCKET_Hinge / emit_screen by name, and Unreal's FBX twin must match;
  *  - no image is embedded: every atlas is one shared file under public/assets/textures,
- *    referenced by a relative uri that exists (ENG r4 #4; AssetManager shares it by URL).
+ *    referenced by a relative uri that exists (AssetManager shares it by URL);
+ *  - one name is one picture: every shared atlas is named T_<Name>_D.png (no content-hash fork),
+ *    equals its source art/textures/<same name> byte for byte (glbkit.check_source), and is
+ *    referenced by some GLB (no stale copy ships).
  * A GLB rebuilt by a script that skipped finish_glb fails here: run
  * `python3 art/lib/glbkit.py public/assets/models`.
  */
@@ -72,5 +75,23 @@ describe('web GLB exports', () => {
     expect(bad).toEqual([]);
     // one file per atlas: far fewer files than GLBs that use them
     expect(used.size).toBeLessThan(files.length / 2);
+  });
+
+  it('every shared atlas is T_<Name>_D.png, equals its art/textures source and is used by a GLB', () => {
+    const dir = join(TEXTURES, 'models');
+    const used = new Set<string>();
+    for (const f of files) for (const im of gltfJson(f).images ?? []) if (im.uri) used.add(resolve(dirname(f), im.uri));
+    const bad: string[] = [];
+    const shipped = readdirSync(dir).filter((n) => !statSync(join(dir, n)).isDirectory());
+    for (const n of shipped) {
+      const p = join(dir, n);
+      if (!/^T_[A-Za-z0-9]+(?:_[A-Z])?_D\.png$/.test(n) || /_[0-9a-f]{8}\./.test(n)) bad.push(`${n}: not named T_<Name>_D.png`);
+      const src = join(ROOT, 'art/textures', n);
+      if (!existsSync(src)) bad.push(`${n}: no source art/textures/${n}`);
+      else if (!readFileSync(src).equals(readFileSync(p))) bad.push(`${n}: differs from art/textures/${n} (re-export the GLBs that use it)`);
+      if (!used.has(p)) bad.push(`${n}: no GLB references it (a stale copy)`);
+    }
+    expect(bad).toEqual([]);
+    expect(shipped.length).toBeGreaterThan(20);
   });
 });
