@@ -4189,10 +4189,14 @@ async function browserBasics(browser) {
  * (every sample reports ~1 kB): a double passed across a call that is not inlined is boxed, and
  * that is most of the game's share (1.1b's cull passes seven numbers per batch to
  * ViewCuller.visible). Round 5 measured, kB per frame (total / game): test_room 47-51 / 17-18,
- * 1_2 22-24 / 10, 1_1b 43 / 31 (about 2x under budget). A failure names the top game functions.
+ * 1_2 22-24 / 10, 1_1b 43 / 31. Round 6 (ENG r6 #3) tightened ALLOC_GAME_KB from 64 to 40: the
+ * worst today is 1_1b at 32 (cull 19, updateWalkers 3.6, ViewCuller.visible 2.9), test_room
+ * 18-19 (testRoom update 9.4), 1_2 10. Next step, once 1.1b's cull keeps batch bounds in a typed
+ * array and the test room's update stops boxing: 16, the rule as written. A failure names the
+ * top game functions.
  */
 const ALLOC_TOTAL_KB = Number(process.env.ALLOC_TOTAL_KB) || 128;
-const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 64;
+const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 40;
 const ALLOC_FRAMES = 180;
 async function allocationRate(browser) {
   const rows = [];
@@ -4253,6 +4257,70 @@ async function allocationRate(browser) {
     await page.close();
   }
   return rows;
+}
+
+/**
+ * Engine round 6 (ENG r6 #1, #7):
+ *  - a save for a scene with no file in this build (a save outliving a deploy: 1_3 before it is
+ *    built) still offers CONTINUE, and CONTINUE plays the nearest earlier built scene in "order"
+ *    from its start (flags kept), never the title street in live play (it has no floor);
+ *  - the worst-visible-frame metric (ctx.frameStats, the overlay's `vis` line) belongs to the
+ *    scene that entered and counts only frames with a live picture on both sides. Its numbers
+ *    are logged: under SwiftShader they say little, on a real GPU they are the load-hitch check.
+ */
+async function engineRound6(browser) {
+  const page = await newPage(browser, 'engine-r6');
+  await stubPointerLock(page);
+  await page.goto(`${BASE}?debug=1`);
+  await page.evaluate(() =>
+    localStorage.setItem('distortedLight.save.v1', JSON.stringify({ v: 2, scene: '1_3', spawn: 'nowhere', checkpoint: 'cp', objective: 'none_such', flags: { smokeR6: true }, savedAt: 1 })),
+  );
+  await page.goto(`${BASE}?debug=1`);
+  await onTitle(page);
+  const plan = await page.evaluate(() => {
+    const g = window.__game;
+    const order = g.data.scenes.order;
+    let want = null;
+    for (let k = order.indexOf('1_3') - 1; k >= 0 && !want; k--) if (g.scenes.has(order[k])) want = order[k];
+    return { built13: g.scenes.has('1_3'), want, items: [...document.querySelectorAll('#menu .items button')].map((b) => b.dataset.action) };
+  });
+  if (plan.built13) check('engine r6: 1_3 is built now: the stale-save check needs another unbuilt scene id', false, JSON.stringify(plan));
+  check('a save for a scene with no file still offers CONTINUE (it resolves to an earlier built scene)', !!plan.want && plan.items.join() === 'continue,new,settings', JSON.stringify(plan));
+  await page.keyboard.press('Enter'); // CONTINUE is focused
+  const playing = await inPlay(page);
+  await frames(page, 10);
+  const y0 = await page.evaluate(() => window.__game.player.position.y);
+  await frames(page, 60);
+  const r = await page.evaluate(() => {
+    const g = window.__game;
+    return { state: g.state, scene: g.scenes.current?.id, backdrop: g.scenes.entry?.backdrop, spawn: g.scenes.entry?.spawn, checkpoint: g.scenes.entry?.checkpoint, flag: g.flags.get('smokeR6'), y: g.player.position.y };
+  });
+  check(
+    `CONTINUE on a save for an unbuilt scene plays the nearest earlier built scene (${plan.want}) from its start, flags kept, on solid ground`,
+    playing && r.state === 'playing' && r.scene === plan.want && r.backdrop === false && r.spawn === 'default' && !r.checkpoint && r.flag === true && Math.abs(r.y - y0) < 0.05,
+    JSON.stringify({ y0, ...r }),
+  );
+  // the worst visible frame since this scene's fade-in
+  await frames(page, 30);
+  const fs = await page.evaluate(() => {
+    const g = window.__game;
+    const f = g.frameStats;
+    return { sceneId: f.sceneId, worstMs: +f.worstMs.toFixed(1), worstAt: +f.worstAt.toFixed(2), frames: f.frames, hitches: f.hitches, seconds: +f.seconds.toFixed(2), overlay: /vis\s+[\d.]+ms/.test(g.hud.layer('debug').textContent) };
+  });
+  console.log(`        frameStats after CONTINUE: ${JSON.stringify(fs)}`);
+  check('frameStats: the worst visible frame belongs to the scene that entered, counts visible frames and shows in the overlay (vis)', fs.sceneId === plan.want && fs.frames > 60 && fs.worstMs > 0 && Number.isFinite(fs.worstMs) && fs.overlay, JSON.stringify(fs));
+  // the pause card stops the count (no frame of it is a visible game frame)
+  const before = await page.evaluate(() => window.__game.frameStats.frames);
+  await page.keyboard.press('Escape');
+  const paused = await until(page, () => window.__game.state === 'paused');
+  await frames(page, 20);
+  const held = await page.evaluate(() => window.__game.frameStats.frames);
+  await page.keyboard.press('Escape');
+  await inPlay(page);
+  check('frameStats: frames under the pause card are not counted', paused && held - before <= 2, JSON.stringify({ paused, before, held }));
+  await page.evaluate(() => localStorage.removeItem('distortedLight.save.v1'));
+  check('no console errors (engine round 6)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
 }
 
 /**
@@ -5573,7 +5641,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, walkToWorkR5, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
+    const CHECKS = { browserBasics, allocationRate, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, walkToWorkR5, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -5602,6 +5670,7 @@ async function feelUiRound3(browser) {
       await staleContinuations(browser);
       await throwingSystem(browser);
       await gpuMemory(browser);
+      await engineRound6(browser);
       await cutscene(browser);
       await peterHome(browser);
       await peterHomeActing(browser);
