@@ -5960,6 +5960,50 @@ async function uiShots(browser, w, h, suffix) {
  * rain falls, the lightbox's tube dips now and then, steady with REDUCE FLASHING. Within the
  * budget, no errors, and the logo is the 256x64 power-of-two logotype.
  */
+/**
+ * The title key art's composition, projected into the 4:3 view (0..1 across, 0..1 down): the
+ * lightbox's face corners (3.6 m wide, ~1 m tall around its socket), the figure's head and feet,
+ * and the DOM boxes of the card's words (logo, slogan, menu buttons, tagline).
+ */
+const titleArtFrame = (page) =>
+  page.evaluate(() => {
+    const g = window.__game;
+    const cam = g.activeCamera;
+    const sc = g.scenes.current;
+    const P = (x, y, z) => { const q = cam.position.clone().set(x, y, z).project(cam); return [+((q.x + 1) / 2).toFixed(3), +((1 - q.y) / 2).toFixed(3)]; };
+    const s = sc.signPos;
+    const f = sc.scene.getObjectByName('figure_title');
+    const vr = document.getElementById('game').getBoundingClientRect();
+    const box = (el) => { const r = el.getBoundingClientRect(); return [(r.left - vr.left) / vr.width, (r.top - vr.top) / vr.height, (r.right - vr.left) / vr.width, (r.bottom - vr.top) / vr.height].map((v) => +v.toFixed(3)); };
+    const start = document.querySelector('#menu .screen.start');
+    const els = start ? [...start.querySelectorAll('img, .slogan, .items button, .tone')] : [];
+    const texts = els.filter((e) => e.getBoundingClientRect().width > 0).map((e) => ({ k: e.className || e.tagName, b: box(e) }));
+    const sign = [P(s.x - 1.8, s.y - 0.5, s.z), P(s.x + 1.8, s.y - 0.5, s.z), P(s.x - 1.8, s.y + 0.5, s.z), P(s.x + 1.8, s.y + 0.5, s.z)];
+    return { sign, figHead: f ? P(f.position.x, 1.8, f.position.z) : null, figFeet: f ? P(f.position.x, 0.15, f.position.z) : null, texts, buttons: start ? start.querySelectorAll('.items button').length : 0 };
+  });
+/** The lightbox clear of every word and inside the lower right; the figure under it, right of the menu, feet above the tagline. */
+function titleArtClear(fr) {
+  const xs = fr.sign.map((p) => p[0]);
+  const ys = fr.sign.map((p) => p[1]);
+  const sb = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  // the sign's face is a slanted quad (seen at an angle): sample it (bilinear over its corners: bl, br, tl, tr), not its bounding box
+  const [bl, br, tl, tr] = fr.sign;
+  const pts = [];
+  for (let i = 0; i <= 12; i++) {
+    for (let j = 0; j <= 6; j++) {
+      const u = i / 12;
+      const v = j / 6;
+      pts.push([(bl[0] * (1 - u) + br[0] * u) * (1 - v) + (tl[0] * (1 - u) + tr[0] * u) * v, (bl[1] * (1 - u) + br[1] * u) * (1 - v) + (tl[1] * (1 - u) + tr[1] * u) * v]);
+    }
+  }
+  const hit = fr.texts.filter((t) => pts.some((q) => q[0] > t.b[0] && q[0] < t.b[2] && q[1] > t.b[1] && q[1] < t.b[3])).map((t) => t.k);
+  const inside = sb[0] > 0.6 && sb[2] < 0.98 && sb[1] > 0.45 && sb[3] < 0.75;
+  const tone = fr.texts.find((t) => t.k === 'tone');
+  const menuRight = Math.max(...fr.texts.filter((t) => /BUTTON|press|alt/.test(t.k) || t.k === '').map((t) => t.b[2]), 0);
+  const fig = !!fr.figHead && !!fr.figFeet && fr.figHead[0] > menuRight && fr.figHead[1] > sb[3] - 0.08 && (!tone || fr.figFeet[1] < tone.b[1]);
+  return { ok: hit.length === 0 && inside && fig, sign: sb, hit, inside, fig, menuRight, figHead: fr.figHead, figFeet: fr.figFeet, tone: tone?.b ?? null };
+}
+
 async function titleKeyArt(browser) {
   const page = await newPage(browser, 'title-art');
   await page.goto(`${BASE}?debug=1`);
@@ -5987,25 +6031,31 @@ async function titleKeyArt(browser) {
     JSON.stringify(art),
   );
   check('title key art within budget (< 150 draw calls, < 50k triangles)', art.calls > 0 && art.calls < 150 && art.tris < 50000, JSON.stringify(art));
-  // ART r4 #10: the lightbox and the figure sit whole in the right third, inside the frame, under
-  // the slogan's line and above the tagline (projected into the 4:3 view: 0..1 across, 0..1 down)
-  const frame = await page.evaluate(() => {
-    const g = window.__game;
-    const cam = g.activeCamera;
-    const sc = g.scenes.current;
-    const P = (x, y, z) => { const q = cam.position.clone().set(x, y, z).project(cam); return [+((q.x + 1) / 2).toFixed(3), +((1 - q.y) / 2).toFixed(3)]; };
-    const s = sc.signPos;
-    const f = sc.scene.getObjectByName('figure_title');
-    return { signL: P(s.x - 1.8, s.y, s.z), signR: P(s.x + 1.8, s.y, s.z), figHead: f ? P(f.position.x, 1.8, f.position.z) : null, figFeet: f ? P(f.position.x, 0.15, f.position.z) : null };
-  });
-  // ART r6 #9: closer and legible: the lightbox above the slogan's line (clear of its text), the
-  // figure under it, its head below the slogan and right of the menu, its feet above the tagline
-  const inThird = (p) => !!p && p[0] > 0.6 && p[0] < 0.95;
+  // ART r8 #2: the lightbox is an accent in the lower right, clear of the text column (the logo,
+  // the slogan, the menu and the tagline: their DOM boxes, in the view's 0..1 frame), the figure
+  // under it, right of the menu, its feet above the tagline; with a save (CONTINUE / NEW GAME /
+  // SETTINGS: a page of its own) as without
+  const noSave = titleArtClear(await titleArtFrame(page));
   check(
-    'title key art: the whole lightbox and the figure sit inside the frame in the right third, the sign above the slogan, the figure between it and the tagline',
-    inThird(frame.signL) && inThird(frame.signR) && frame.signL[1] < 0.43 && frame.signR[1] < 0.43 && inThird(frame.figHead) && frame.figHead[0] > 0.66 && frame.figHead[1] > 0.5 && frame.figFeet && frame.figFeet[1] < 0.9,
-    JSON.stringify(frame),
+    'title key art: the lightbox sits whole in the lower right, clear of the logo, the slogan, the menu and the tagline, the figure under it right of the menu, its feet above the tagline (no save)',
+    noSave.ok,
+    JSON.stringify(noSave),
   );
+  {
+    const sp = await newPage(browser, 'title-art-save');
+    await sp.addInitScript(() => localStorage.setItem('distortedLight.save.v1', JSON.stringify({ v: 2, scene: '1_2', objective: null, flags: {}, savedAt: 1 })));
+    await sp.goto(`${BASE}?debug=1`);
+    await onTitle(sp);
+    await sp.keyboard.press('Backquote');
+    const fr = await titleArtFrame(sp);
+    const saved = titleArtClear(fr);
+    check(
+      'title key art: with a save (CONTINUE / NEW GAME / SETTINGS) the lightbox and the figure stay clear of the longer menu column',
+      fr.buttons === 3 && saved.ok,
+      JSON.stringify({ buttons: fr.buttons, ...saved }),
+    );
+    await sp.close();
+  }
   const pow2 = (n) => n > 0 && (n & (n - 1)) === 0;
   check('the title logo is a power-of-two logotype (256x64)', !!art.logo && art.logo[0] === 256 && art.logo[1] === 64 && pow2(art.logo[0]) && pow2(art.logo[1]), JSON.stringify(art.logo));
   // slow life on the card: the rain moves between frames while the state stays 'menu'
@@ -6823,6 +6873,119 @@ async function feelUiRound3(browser) {
  * tuning solved with human-style A/D holds of 100-400 ms (ART r7); the end black is silent at
  * the output after a bedded scene and the end music sits at its lowered level (FEEL r7 #6).
  */
+/**
+ * The surround (ART r8 #10): in a window wider than 4:3 the bars are the CRT's set, not flat
+ * black: #surround (behind the canvas) is shown, its halo frame sits exactly on the view rect,
+ * the bars carry a little texture (grain and scanlines: not one flat value) but stay dark (never
+ * pulling the eye), at 1920x1080 and 2560x1080, on the title card and in play; a 4:3 window
+ * shows no surround.
+ */
+async function pillarboxSurround(browser) {
+  for (const [w, h] of [[1920, 1080], [2560, 1080], [1280, 960]]) {
+    const page = await newPage(browser, `surround-${w}`);
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto(`${BASE}?debug=1`);
+    await onTitle(page);
+    await page.keyboard.press('Backquote');
+    await frames(page, 4);
+    const st = await page.evaluate(() => {
+      const s = document.getElementById('surround');
+      const f = s?.querySelector('.sframe');
+      const c = document.getElementById('game').getBoundingClientRect();
+      const fr = f?.getBoundingClientRect();
+      const below = !!s && s.compareDocumentPosition(document.getElementById('game')) & Node.DOCUMENT_POSITION_FOLLOWING;
+      return {
+        shown: !!s && getComputedStyle(s).display !== 'none',
+        below: !!below,
+        frame: fr ? [fr.left, fr.top, fr.width, fr.height].map(Math.round) : null,
+        canvas: [c.left, c.top, c.width, c.height].map(Math.round),
+      };
+    });
+    const boxed = w * 3 !== h * 4;
+    if (!boxed) {
+      check(`surround: a 4:3 window (${w}x${h}) shows no surround`, !st.shown, JSON.stringify(st));
+      await page.close();
+      continue;
+    }
+    const png = await page.screenshot({ clip: { x: 0, y: Math.round(h * 0.2), width: Math.max(8, st.canvas[0] - 4), height: Math.round(h * 0.6) } });
+    const bars = await page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const cv = document.createElement('canvas');
+      cv.width = img.width;
+      cv.height = img.height;
+      const g = cv.getContext('2d');
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, cv.width, cv.height).data;
+      let sum = 0;
+      let max = 0;
+      const seen = new Set();
+      for (let i = 0; i < d.length; i += 4) {
+        const l = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+        sum += l;
+        if (l > max) max = l;
+        seen.add(Math.round(l));
+      }
+      return { mean: +(sum / (d.length / 4)).toFixed(2), max: Math.round(max), levels: seen.size };
+    }, png.toString('base64'));
+    check(
+      `surround: at ${w}x${h} the bars beside the 4:3 view are the CRT's surround (shown under the canvas, the halo frame on the view rect), textured but dark (mean < 12, max < 60)`,
+      st.shown && st.below && JSON.stringify(st.frame) === JSON.stringify(st.canvas) && bars.levels >= 4 && bars.mean > 1 && bars.mean < 12 && bars.max < 60,
+      JSON.stringify({ st, bars }),
+    );
+    if (w === 1920) await shot(page, 'surround-title-1920.png');
+    check(`no console errors (surround ${w}x${h})`, page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
+}
+
+/**
+ * 1.2's first frame (ART r8 #7): Okoye's face has a motivated warm key (the radio's spill, baked
+ * into his own copy of the model: characterLight), full while the radio plays; and the phone's
+ * text screen (PhoneScreen) is warmed with the scene (ENG r8 #1): its material has a linked program
+ * and its canvas texture is on the GPU before the fade-in, so Peter's text links nothing mid-scene.
+ */
+async function okoyeFaceKey(browser) {
+  const page = await newPage(browser, 'okoye-key');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await inPlay(page);
+  const st = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    let baked = 0;
+    let meshes = 0;
+    sc.okoye.traverse((o) => {
+      // the lit body (screens, the halo and the glint are emissive cut-outs: characterLight skips them)
+      if (!o.isMesh || o.name.startsWith('screen_') || o.material.emissiveMap || o.material.transparent) return;
+      meshes++;
+      if (o.geometry.getAttribute('ps1Baked')) baked++;
+    });
+    const props = g.renderer.webgl.properties;
+    const mat = sc.phoneScreen?.material;
+    const tex = sc.phoneScreen?.texture;
+    const held = sc.heldProps();
+    let inHeld = false;
+    for (const r of held) r.traverse((o) => { if (o.material === mat) inHeld = true; });
+    return {
+      baked,
+      meshes,
+      gain: sc.okoyeKey?.value,
+      program: !!mat && !!props.get(mat).currentProgram,
+      texture: !!tex && !!props.get(tex).__webglTexture,
+      inHeld,
+    };
+  });
+  check("1.2: Okoye's face carries its warm key (the radio's spill baked into his own model, full while the radio plays)", st.meshes > 0 && st.baked === st.meshes && st.gain === 1, JSON.stringify(st));
+  check("1.2: the phone's text screen is warmed with the scene (in heldProps, its program linked and its canvas texture uploaded before the fade-in)", st.inHeld && st.program && st.texture, JSON.stringify(st));
+  // the radio clicks off: his key drops with it
+  const off = await page.evaluate(() => { const sc = window.__game.scenes.current; sc.radioOff(false); return sc.okoyeKey.value; });
+  check("1.2: when the radio clicks off, Okoye's warm key drops with it", off < 1 && off > 0, String(off));
+  await shot(page, 'okoye-key-first-frame.png');
+  check('no console errors (1.2 face key)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function uiRound7(browser) {
   // notice: the cursor glyph is not drawn while the notice swallows input
   const np = await browser.newPage({ viewport: { width: 1280, height: 960 } });
@@ -7021,7 +7184,7 @@ async function uiRound7(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7 };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7, pillarboxSurround, okoyeFaceKey };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -7088,6 +7251,8 @@ async function uiRound7(browser) {
       await menusRound5(browser);
       await menusRound6(browser);
       await uiRound7(browser);
+      await pillarboxSurround(browser);
+      await okoyeFaceKey(browser);
       await sceneFeelR3(browser);
       await fpArms(browser);
       await fpPropsR5(browser);

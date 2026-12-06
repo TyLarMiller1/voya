@@ -233,6 +233,18 @@ export class Hud {
   private onReload: (() => void) | null = null;
   /** CSS pixels per HUD pixel (integer). */
   private scale = 1;
+  /**
+   * The set around the picture (ART r8 #10): the bars a 4:3 view leaves in a wider (or taller)
+   * window are the CRT's surround, not digital black. An element behind the canvas (#surround,
+   * the first child of #app) carries the tape black, the tube's faint glass halo just outside
+   * the picture (.sframe at the view rect, a box-shadow that never reaches inside it) and the
+   * menus' grain continuing very dimly over the bars (.sgrain, moved by transform so the
+   * compositor scrolls it without repainting). Shown only when the view is boxed; the picture
+   * and every HUD layer sit on top, so menus get the same surround. Unreal: the viewport's
+   * letterbox colour plus a UMG border image with the same halo and grain.
+   */
+  private surround: HTMLElement | null = null;
+  private surroundFrame: HTMLElement | null = null;
   /** Compact low caption band (setCaptionLow). */
   private low = false;
   /** True between setCinematic(true) and setCinematic(false): no ambience captions (quietAmbience). */
@@ -257,8 +269,24 @@ export class Hud {
       root.appendChild(el);
       this.layers[name] = el;
     }
-    root.style.setProperty('--grain', `url(${noiseTile(96, 'grain')})`);
+    const grain = `url(${noiseTile(96, 'grain')})`;
+    root.style.setProperty('--grain', grain);
     root.style.setProperty('--static', `url(${noiseTile(64, 'static')})`);
+    const app = root.parentElement;
+    if (app) {
+      const sur = document.createElement('div');
+      sur.id = 'surround';
+      sur.setAttribute('aria-hidden', 'true');
+      sur.style.setProperty('--grain', grain);
+      const g = document.createElement('div');
+      g.className = 'sgrain';
+      const f = document.createElement('div');
+      f.className = 'sframe';
+      sur.append(g, f);
+      app.insertBefore(sur, app.firstChild);
+      this.surround = sur;
+      this.surroundFrame = f;
+    }
     this.fontReady = loadPixelFont();
     // plates balanced in the fallback font are re-measured in the pixel font
     void this.fontReady.then(() => this.rebalance());
@@ -435,8 +463,7 @@ export class Hud {
 
   /** Settings the HUD itself honours: reduce flashing stops every blink and flicker-in. */
   applyAccessibility(): void {
-    this.root.classList.toggle('reduce-flashing', this.settings.get('reduceFlashing'));
-  }
+    this.root.classList.toggle('reduce-flashing', this.settings.get('reduceFlashing'));  }
 
   /** The subtitleBackground setting: opacity of the plate behind subtitles and captions (--subbg). */
   applySubtitleBackground(): void {
@@ -453,6 +480,11 @@ export class Hud {
     Object.assign(this.root.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
     this.scale = hudScale(r.w, r.h);
     this.root.style.setProperty('--u', `${this.scale}px`);
+    if (this.surround && this.surroundFrame) {
+      this.surround.style.setProperty('--u', `${this.scale}px`);
+      this.surround.classList.toggle('boxed', r.x > 0 || r.y > 0 || r.w < window.innerWidth - 1 || r.h < window.innerHeight - 1);
+      Object.assign(this.surroundFrame.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+    }
     // title-safe bottom margin (the low caption band): 5 % of the view, in whole HUD pixels
     this.root.style.setProperty('--safeb', `${Math.ceil((r.h * TITLE_SAFE) / this.scale - 1e-6) * this.scale}px`);
     this.promptDirty = true;

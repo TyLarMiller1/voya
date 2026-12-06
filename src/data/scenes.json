@@ -2409,10 +2409,10 @@
         {"id": "lamp", "type": "point", "color": "#ffa24a", "intensity": 5.5, "pos": [27.6, 7.0, -48.95], "socket": "lamp_title:Light", "offset": [0, -0.4, 0], "range": 12, "note": "the street lamp behind the figure: its sodium pool on the road, a rim on the figure's shoulder"}
       ],
       "glows": [
-        {"id": "sign_pool", "color": "#ffb468", "opacity": 0.5, "falloff": "radial", "quads": [{"size": [4.6, 3.2], "pos": [31.4, 0.16, -51.6], "rx": -90}], "note": "the lightbox's warm pool on the wet footway, the figure in it"},
+        {"id": "sign_pool", "color": "#ffb468", "opacity": 0.5, "falloff": "radial", "quads": [{"size": [4.6, 3.2], "pos": [31.9, 0.16, -51.1], "rx": -90}], "note": "the lightbox's warm pool on the wet footway, the figure in it"},
         {"id": "lamp_pool", "color": "#ff9a40", "opacity": 0.34, "falloff": "radial", "quads": [{"size": [6.0, 5.0], "pos": [27.4, 0.012, -48.6], "rx": -90}], "note": "the sodium pool under the lamp, on the road"},
-        {"id": "sign_wet", "color": "#ffc07a", "opacity": 0.42, "falloff": "streak", "quads": [{"size": [0.5, 3.8], "pos": [31.34, 0.165, -51.5], "rx": -90, "ry": 54.3, "c": 0.7}, {"size": [0.42, 3.8], "pos": [32.45, 0.165, -51.37], "rx": -90, "ry": 49.9}, {"size": [0.4, 3.6], "pos": [33.53, 0.165, -51.25], "rx": -90, "ry": 44.5, "c": 0.55}], "note": "the lightbox's letters smeared on the wet footway toward the camera (a reflection, as a PS1 would fake it)"},
-        {"id": "lamp_wet", "color": "#ffa850", "opacity": 0.36, "falloff": "streak", "quads": [{"size": [0.45, 5.5], "pos": [29.9, 0.014, -48.45], "rx": -90, "ry": 77.8}], "note": "the lamp's head reflected down the wet road toward the camera"}
+        {"id": "sign_wet", "color": "#ffc07a", "opacity": 0.42, "falloff": "streak", "quads": [{"size": [0.5, 3.8], "pos": [31.34, 0.165, -51.5], "rx": -90, "ry": 59.8, "c": 0.7}, {"size": [0.42, 3.8], "pos": [32.45, 0.165, -51.37], "rx": -90, "ry": 57.6}, {"size": [0.4, 3.6], "pos": [33.53, 0.165, -51.25], "rx": -90, "ry": 55.1, "c": 0.55}], "note": "the lightbox's letters smeared on the wet footway toward the camera (a reflection, as a PS1 would fake it)"},
+        {"id": "lamp_wet", "color": "#ffa850", "opacity": 0.36, "falloff": "streak", "quads": [{"size": [0.45, 5.5], "pos": [29.9, 0.014, -48.45], "rx": -90, "ry": 74.7}], "note": "the lamp's head reflected down the wet road toward the camera"}
       ],
       "fadeIn": 2.0,
       "environment": {
@@ -2421,11 +2421,11 @@
         "ambient": { "color": "#3e4c5a", "intensity": 0.5 }
       },
       "spawns": { "default": { "pos": [39.5, 0.15, -46.4], "yaw": 76 } },
-      "titleView": { "pos": [38.0, 1.25, -46.7], "look": [24.6, 2.8, -52.6], "fov": 45 },
+      "titleView": { "pos": [42.5, 1.5, -45.0], "look": [24.0, 4.9, -50.6], "fov": 43 },
       "marks": {
         "figure": {
-          "pos": [31.7, 0.15, -51.2],
-          "yaw": 54,
+          "pos": [32.4, 0.15, -50.6],
+          "yaw": 62,
           "model": "model.figure"
         }
       }

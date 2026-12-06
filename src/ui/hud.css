@@ -47,6 +47,67 @@ body {
   image-rendering: crisp-edges;
 }
 
+/*
+ * The surround (Hud.surround, ART r8 #10): the bars a 4:3 view leaves in a 16:9 or 21:9 window
+ * are the set the tube sits in, never flat digital black. Behind the canvas: a black a shade
+ * under the tape black (so the picture's edge still reads), the glass's faint cold halo just
+ * outside the picture (.sframe: box-shadow only, it never touches the picture; at most ~RGB 14
+ * next to the edge, gone a few HUD pixels out), the menus' grain crawling at 24 Hz at a third
+ * of its strength (.sgrain, moved by transform: composited, no repaint), and the scanline rows
+ * over both, so the bars carry the tape without ever pulling the eye. Off (plain black) when the
+ * window is exactly 4:3.
+ */
+#surround {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #000;
+  display: none;
+}
+#surround.boxed {
+  display: block;
+  background: radial-gradient(ellipse 70% 90% at 50% 50%, #08080a 40%, #040405 100%);
+}
+#surround .sgrain {
+  position: absolute;
+  inset: calc(var(--u) * -96);
+  background-image: var(--grain);
+  background-size: calc(var(--u) * 96) calc(var(--u) * 96);
+  image-rendering: pixelated;
+  opacity: 0.33;
+  will-change: transform;
+  animation: surround-grain 0.333s steps(8) infinite; /* 24 Hz, like the menus' grain */
+}
+#surround .sframe {
+  position: absolute;
+  box-shadow:
+    0 0 0 var(--u) #020203,
+    0 0 calc(var(--u) * 6) calc(var(--u) * 2) rgba(96, 108, 120, 0.09),
+    0 0 calc(var(--u) * 28) calc(var(--u) * 4) rgba(60, 66, 74, 0.08);
+}
+#surround::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--u) * 1),
+    rgba(0, 0, 0, 0.45) calc(var(--u) * 1),
+    rgba(0, 0, 0, 0.45) calc(var(--u) * 2)
+  );
+}
+@keyframes surround-grain {
+  from { transform: translate(0, 0); }
+  to { transform: translate(calc(var(--u) * 61), calc(var(--u) * 37)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #surround .sgrain {
+    animation: none;
+  }
+}
+
 #hud {
   --u: 1px; /* set from JS */
   /* hard 1-game-pixel outline: legible over the bulb and over black */
