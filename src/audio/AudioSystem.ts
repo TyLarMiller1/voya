@@ -20,6 +20,15 @@ export interface PlayOptions {
   rolloff?: number;
   /** Run through the phone-speaker filter. */
   phone?: boolean;
+  /**
+   * Heard through a TV or radio set's own small speaker (tvChain): band-limited
+   * TV_BAND (~250 Hz-5 kHz), a cabinet resonance and a little saturation, applied
+   * to the source before its volume and 3D position (so the saturation follows the
+   * recording, never the distance). Dialogue lines with `"delivery": "broadcast"`
+   * play through it, placed at the scene's set (DialogueSystem.broadcastSource).
+   * Ignored with `phone` (the earpiece is its own chain).
+   */
+  tv?: boolean;
   /** Skip the caption from subtitles.json. */
   noCaption?: boolean;
   /** Fade in over this many seconds. */
@@ -623,7 +632,7 @@ interface Voice {
 /**
  * WebAudio graph:
  *
- *   source -> (air lowpass -> HRTF panner) -> (phone chain) -> voice gain
+ *   source -> (TV set chain) -> (air lowpass -> HRTF panner) -> (phone chain) -> voice gain
  *          -> bus fade (ducks, stopBus) -> bus volume (settings) -> master
  *          -> stereo | mono downmix (setMono) -> pause -> limiter (compressor)
  *          -> safety clipper (SAFETY_CEIL_DB, the brickwall) -> out
@@ -1404,6 +1413,8 @@ export class AudioSystem implements System {
     } else gain.gain.value = vol;
 
     let node: AudioNode = src;
+    // a TV / radio set's speaker colours the signal at its source, before distance and panning
+    if (o.tv && !o.phone) node = this.tvChain(node);
     let panner: PannerNode | null = null;
     let air: BiquadFilterNode | null = null;
     let occ: BiquadFilterNode | null = null;
@@ -1551,6 +1562,41 @@ export class AudioSystem implements System {
     lp.connect(peak);
     peak.connect(shaper);
     shaper.connect(makeup);
+    return makeup;
+  }
+
+  /**
+   * A TV or radio set's speaker (PlayOptions.tv): a small cone in a plastic cabinet.
+   * Two high-passes at TV_BAND.low (the cone gives nothing under it), a low-pass at
+   * TV_BAND.high, the cabinet's box resonance (+4 dB at 1.1 kHz) and a presence lift
+   * (+2.5 dB at 3 kHz), then a gentle saturation (TV_CURVE: unity for quiet signals,
+   * rounding the peaks of a loud one, as an overdriven set amplifier does). Unreal: a
+   * Sound Class "Diegetic_TV" with a submix effect chain (band-pass, EQ, waveshaper).
+   */
+  private tvChain(input: AudioNode): AudioNode {
+    const c = this.c;
+    const biquad = (type: BiquadFilterType, f: number, q: number, gain = 0): BiquadFilterNode => {
+      const b = c.createBiquadFilter();
+      b.type = type;
+      b.frequency.value = f;
+      b.Q.value = q;
+      b.gain.value = gain;
+      return b;
+    };
+    const shaper = c.createWaveShaper();
+    shaper.curve = TV_CURVE;
+    shaper.oversample = '2x';
+    const makeup = c.createGain();
+    makeup.gain.value = TV_MAKEUP;
+    let n: AudioNode = input;
+    for (const b of [
+      biquad('highpass', TV_BAND.low, 0.6),
+      biquad('highpass', TV_BAND.low, 0.9),
+      biquad('lowpass', TV_BAND.high, 0.8),
+      biquad('peaking', 1100, 1.6, 4),
+      biquad('peaking', 3000, 1, 2.5),
+    ]) n = n.connect(b);
+    n.connect(shaper).connect(makeup);
     return makeup;
   }
 
@@ -2030,6 +2076,21 @@ const BREATH_CLIP_CURVE = (() => {
   for (let i = 0; i < n; i++) {
     const x = (i / (n - 1)) * 2 - 1;
     c[i] = T * Math.tanh(x / T);
+  }
+  return c;
+})();
+
+/** A TV / radio set speaker's band (Hz): what a small cabinet speaker reproduces (tvChain). */
+export const TV_BAND = { low: 250, high: 5000 } as const;
+/** The set amplifier's saturation: tanh at TV_DRIVE, normalised; TV_MAKEUP brings a quiet signal back to unity. */
+const TV_DRIVE = 1.6;
+const TV_MAKEUP = Math.tanh(TV_DRIVE) / TV_DRIVE;
+const TV_CURVE = (() => {
+  const n = 1024;
+  const c = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1;
+    c[i] = Math.tanh(x * TV_DRIVE) / Math.tanh(TV_DRIVE);
   }
   return c;
 })();

@@ -59,6 +59,8 @@ const OKOYE_KEY = 2.2;
  * out and tilted up to whoever kneels in front of her, so it covers her pyjama front.
  */
 const TV_IN_ARMS = { dy: 0.065, dz: -0.08, tilt: -0.22 };
+/** The set's light off its SOCKET_Light, in the set's frame (m): out from the screen, up. */
+const TV_LIGHT_OUT = { out: 0.2, up: 0.05 };
 /** Young Leah lifts her head to Okoye (crossfade, s). */
 const LOOK_UP_FADE = 1.2;
 /** The title sequence's room (linear volumes, the birds and a far siren, see the module comment). */
@@ -148,6 +150,9 @@ export default class P2Scene extends FlatScene {
     this.tvLight = createLight(this.lightDef('tv')) as THREE.PointLight;
     const sock = this.tv.getObjectByName('SOCKET_Light');
     (sock ?? this.tv).add(this.tvLight);
+    // a hand's breadth out from the glass and a little up: at the socket the light sat 25 cm
+    // under her eyes and lit only the chin and the hair, a dark band across the face between
+    this.tvLight.position.set(0, TV_LIGHT_OUT.up, TV_LIGHT_OUT.out);
     const b = this.leah.obj;
     b.updateMatrixWorld(true);
     const hr = b.getObjectByName('hand_r');

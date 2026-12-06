@@ -10,6 +10,7 @@ import { TuningMinigame } from '../minigames/tuning/TuningMinigame';
 import { ShotMover, type ShotKey } from '../cutscenes/ShotMover';
 import { DialogueSystem } from '../dialogue/DialogueSystem';
 import { MAIN_STREET_TO_SHOP } from './blocks/mainStreet';
+import { BURST_SWELL, WARN_SEC } from '../audio/foley';
 
 /**
  * 1.2 Okoye's Repair: a cramped electronics shop on Main Street, by day.
@@ -50,16 +51,19 @@ import { MAIN_STREET_TO_SHOP } from './blocks/mainStreet';
  *  3. The hold is capped (TuningState.holdCap) at the scare's threshold until the
  *     talk is over and the burst has played, so the minigame never finishes under
  *     the talk. Once the talk is done and the trace nearly matches: the minigame
- *     hushes (HUSH s of near silence: the clock), then the suit on the bench
- *     switches itself on: a static burst (its own hiss layered with the eaters'
- *     suit static: the same voice; a secondary scare, levelled in the loudness
- *     table), its screen, the lamp dipping, a touch of screen static (reduce
+ *     hushes (HUSH s of near silence: the clock), the dead suit on the bench starts
+ *     to crackle (its last WARN_SEC: sfx.suit.warn, building), then switches itself
+ *     on: a static burst that swells in (its own hiss layered with the eaters' suit
+ *     static: the same voice; dread, not one of the three jump scares, levelled in
+ *     the loudness table), its screen, the lamp dipping, a touch of screen static (reduce
  *     flashing: one soft dip, no flicker, less static), the cue "burst" cuts to the
  *     suit, the dial is knocked off. "burstEnd" cuts back. Re-tune, lock ("[The hum
  *     steadies]"); "lock" eases out to the bench.
  *  4. The phone buzzes: Peter's text on the phone panel (hud.showMessage).
  *  5. Time skip: cutscene 1_2_dusk, a held shot of the window while the day goes
- *     (emit 1_2.dusk animates the light; the figure stands in the lamp's pool), a
+ *     to the blue hour (emit 1_2.dusk animates the light and the post grade: see
+ *     WINDOW_DUSK; the sodium lamps strike; the figure stands in the lamp's pool),
+ *     a held beat at dusk, a
  *     slow fade with the clock carrying it into a held black (emit 1_2.end takes the
  *     room's beds down with it), then the next scene in scenes.json order (hard cut
  *     under the black: the next scene fades in itself).
@@ -95,7 +99,7 @@ const PUZZLE = '1_2_adeyemi';
 const SCARE_PROGRESS = 0.3;
 /** Seconds between the end of the talk and the earliest burst (the cut back to the scope settles). */
 const SCARE_AFTER_TALK = 1.0;
-/** The hush before the burst: the minigame and the hum drop, the clock carries it. */
+/** The hush before the burst: the minigame and the hum drop, the clock carries it; its last WARN_SEC the suit crackles. */
 const HUSH = 2.1;
 /** How long the suit's screen stays lit. */
 const BURST_SECONDS = 1.25;
@@ -123,18 +127,40 @@ export const OKOYE_MIX = {
   slide: 0.4,
   radioOff: 0.35,
   /**
-   * The suit's burst: a secondary scare. Its hiss and, under it, the eaters' own suit
-   * static (the same voice): M ~-15.5 LUFS at the output (the minigame's bed sits at
-   * ~-25, the hush at ~-41), at least 9 LU under the jump-scare sting.
+   * The suit's burst: dread, not one of the demo's three jump scares (FEEL r3 #6). In the
+   * hush the dead suit starts to crackle (warn: sfx.suit.warn, WARN_SEC, building from the
+   * hush's M ~-41 to ~-27), then it bursts on: its hiss (a 90 ms entry ~8 dB down, swelling
+   * over BURST_SWELL) and, fading in under it, the eaters' own suit static (the same voice).
+   * Capped at M ~-18 LUFS at the output, over the minigame's bed (~-25), 12 LU and more
+   * under the jump-scare sting.
    */
-  burst: 0.82,
-  burstBody: 0.36,
+  warn: 0.5,
+  burst: 0.58,
+  burstBody: 0.25,
   buzz: 0.4,
 };
 const MIX = OKOYE_MIX;
 
 // ---- light ----
-const WINDOW_DUSK = new THREE.Color('#d08a5a');
+/**
+ * Dusk is the blue hour (ART r3 #7: the time skip stayed grey and only dimmed): the light
+ * through the window turns cold blue, the sky and fog deep blue, the street drops into blue
+ * shadow (the ambient's colour, AMBIENT_DUSK, carries the cast over its dimmed daylight
+ * bake), the glass holds the blue sky, the post grade leans the shadows bluer
+ * (SHADOW_TINT_DUSK, GRADE_DUSK), and against it the warm lights: the room's batten goes
+ * tungsten (BATTEN_DUSK; its day colour and the window's are scenes.json 1_2 lights) and the sodium lamps strike (a dull red glow at LAMP_STRIKE, then
+ * orange at full) across the road.
+ */
+const WINDOW_DUSK = new THREE.Color('#6a7cb4');
+const AMBIENT_DUSK = new THREE.Color('#4a5f9c');
+const BATTEN_DUSK = new THREE.Color('#ffc890');
+const SHADOW_TINT_DUSK = new THREE.Color(0.012, 0.03, 0.1);
+const GRADE_DUSK = 1.3;
+/** Dusk k where the sodium lamps strike, and where they reach full orange. */
+const LAMP_STRIKE = 0.5;
+const LAMP_FULL = 0.85;
+const SODIUM_STRIKE = new THREE.Color(0.55, 0.12, 0.08);
+const SODIUM_FULL = new THREE.Color(1.0, 0.62, 0.25);
 /*
  * The shell's joins (r2: magenta light leaks at the back wall/ceiling join and the door frames):
  * SM_ShopShell is built face by face, so under the PS1 vertex snap a join could open by a
@@ -148,7 +174,7 @@ const WINDOW_DUSK = new THREE.Color('#d08a5a');
  * mesh); a 288-view magenta sweep finds no more than the backer let through (L round 2).
  */
 const BG_DAY = new THREE.Color('#7d8283');
-const BG_DUSK = new THREE.Color('#2a2630');
+const BG_DUSK = new THREE.Color('#1a2440');
 const WINDOW_POWER_DUSK = 13;
 /**
  * The daylight: a wide spot outside the glass aimed into the shop (no shadow maps,
@@ -166,7 +192,7 @@ const STREET_DUSK_GAIN = 0.16;
 const _v = new THREE.Vector3();
 const LAMP_GLOW = new THREE.Color('#ffd49a');
 const GLASS_DAY = new THREE.Color('#aab2b6');
-const GLASS_DUSK = new THREE.Color('#3a3036');
+const GLASS_DUSK = new THREE.Color('#26324e');
 
 function smooth(t: number): number {
   const x = t <= 0 ? 0 : t >= 1 ? 1 : t;
@@ -177,9 +203,9 @@ export default class OkoyeShop extends BaseScene {
   readonly assets = [
     ...this.setAssets(SET, 'main_street'), 'model.prop.scope_knob', 'model.prop.suit_unit',
     'model.okoye', 'model.figure',
-    'amb.shop.hum', 'amb.shop.street', 'amb.shop.radio', 'amb.shop.radio_hiss', 'sfx.shop.clock', 'sfx.shop.bell',
+    'amb.shop.hum', 'amb.shop.street', 'amb.shop.radio', 'amb.shop.radio_hiss', 'sfx.shop.clock', 'sfx.shop.clock.tock', 'sfx.shop.bell',
     'sfx.shop.counter_bell', 'sfx.shop.door', 'sfx.shop.slide', 'sfx.shop.set_down', 'sfx.shop.radio_off',
-    'sfx.tuning.static', 'sfx.tuning.tone', 'sfx.tuning.tick', 'sfx.tuning.lock', 'sfx.suit.burst', 'sfx.static.suit',
+    'sfx.tuning.static', 'sfx.tuning.tone', 'sfx.tuning.tick', 'sfx.tuning.lock', 'sfx.suit.burst', 'sfx.suit.warn', 'sfx.static.suit',
     'sfx.phone.buzz', 'sfx.door.locked', 'sfx.voice.murmur',
   ];
 
@@ -205,9 +231,14 @@ export default class OkoyeShop extends BaseScene {
   private readonly windowDay = new THREE.Color(this.lightDef('window').color);
   private readonly windowPower = this.lightDef('window').intensity;
   private readonly battenPower = this.lightDef('batten').intensity;
+  private readonly battenDay = new THREE.Color(this.lightDef('batten').color);
   private readonly streetLampPower = this.lightDef('street_lamp').intensity;
   /** The street lamp's dusk level 0..1 (applyDusk). */
   private lampOn = 0;
+  /** The day's ambient colour, shadow tint and grade (dusk lerps away from them). */
+  private readonly ambientDay = new THREE.Color();
+  private readonly shadowTintDay = new THREE.Color();
+  private gradeDay = 1;
   /** The street batches' bake gains (daylight -> dusk). */
   private streetGains: { value: number }[] = [];
   /** While true, prelight() bakes the street's daylight (the street's placements), else the shop's. */
@@ -491,6 +522,10 @@ export default class OkoyeShop extends BaseScene {
     this.slideT = -1;
     for (let i = 0; i < this.cueAt.length; i++) this.cueAt[i] = -1;
     this.releaseShotLight();
+    // the day's look, which dusk lerps away from (the post is scene-owned: reset on scene exit)
+    this.ambientDay.set(this.def.environment?.ambient.color ?? '#5c646c');
+    this.shadowTintDay.copy(ctx.renderer.shadowTint);
+    this.gradeDay = ctx.renderer.grade;
     this.applyDusk(0);
     // the beds (scenes.json 1_2 sounds; the radio's at its row): stopped as the scene exits (BaseScene.loop)
     const hum = this.soundAt('hum');
@@ -665,11 +700,14 @@ export default class OkoyeShop extends BaseScene {
     tune.state.frozen = true;
     tune.level = 0.08;
     this.humH?.setVolume(MIX.hum * 0.3, 0.6);
-    if (!(await this.wait(HUSH))) return false;
-    // the burst: a hard cut to the suit on the sound
+    if (!(await this.wait(HUSH - WARN_SEC))) return false;
+    // the warning: the dead suit on the bench starts to crackle in the silence, building into the burst
+    ctx.audio.play('sfx.suit.warn', { volume: MIX.warn, position: this.suitPos, refDistance: 1.2 });
+    if (!(await this.wait(WARN_SEC))) return false;
+    // the burst: a hard cut to the suit on the sound (it swells in: dread, not a sting)
     const calm = ctx.settings.get('reduceFlashing');
     ctx.audio.play('sfx.suit.burst', { volume: MIX.burst, position: this.suitPos, refDistance: 1.2 });
-    this.burstBodyH = ctx.audio.play('sfx.static.suit', { volume: MIX.burstBody, position: this.suitPos, refDistance: 1.2, noCaption: true, offset: Math.random() * 2 });
+    this.burstBodyH = ctx.audio.play('sfx.static.suit', { volume: MIX.burstBody, position: this.suitPos, refDistance: 1.2, noCaption: true, offset: Math.random() * 2, fadeIn: BURST_SWELL });
     this.armCues('burst');
     this.screenGain(this.suitStaticMat, calm ? 0.7 : 1.1);
     if (this.suitStatic) this.suitStatic.visible = true;
@@ -762,7 +800,8 @@ export default class OkoyeShop extends BaseScene {
     // the clock (the dusk cutscene ticks it itself, louder, into the black)
     if (this.t >= this.clockNext) {
       this.clockNext += 1;
-      if (this.duskRate <= 0) ctx.audio.play('sfx.shop.clock', { volume: MIX.clock, position: _v.set(this.clockAt[0], this.clockAt[1], this.clockAt[2]), refDistance: 1.5, rate: this.t % 2 < 1 ? 1 : 0.93, noCaption: true });
+      // tick, then tock (two takes of the escapement), each varied a little per play (assets.json "vary")
+      if (this.duskRate <= 0) ctx.audio.play(this.clockNext % 2 < 1 ? 'sfx.shop.clock' : 'sfx.shop.clock.tock', { volume: MIX.clock, position: _v.set(this.clockAt[0], this.clockAt[1], this.clockAt[2]), refDistance: 1.5, noCaption: true });
     }
 
     // the bench: its cues, the camera, the minigame and its beats (checked every frame, no polling)
@@ -809,25 +848,39 @@ export default class OkoyeShop extends BaseScene {
     }
   }
 
-  /** Day (0) to dusk (1): the window light warms and dies, the room's batten takes over, the street lamps come on. */
+  /**
+   * Day (0) to dusk (1), the blue hour: the window light cools and dies, the room's batten
+   * takes over warm, the street sinks into blue and the sodium lamps strike (see WINDOW_DUSK).
+   */
   private applyDusk(k: number): void {
     const wp = this.windowPower;
     this.windowLight.color.copy(this.windowDay).lerp(WINDOW_DUSK, k);
     this.windowLight.intensity = wp + (WINDOW_POWER_DUSK - wp) * k;
     this.battenLight.intensity = this.battenPower * (1 + 0.5 * k);
+    this.battenLight.color.copy(this.battenDay).lerp(BATTEN_DUSK, k);
     const bg = this.scene.background as THREE.Color | null;
     if (bg) bg.copy(BG_DAY).lerp(BG_DUSK, k);
     const fog = this.scene.fog as THREE.Fog | null;
     if (fog) fog.color.copy(BG_DAY).lerp(BG_DUSK, k);
-    if (this.ambient) this.ambient.intensity = (this.def.environment?.ambient.intensity ?? 0.5) * (1 - 0.55 * k);
+    if (this.ambient) {
+      this.ambient.intensity = (this.def.environment?.ambient.intensity ?? 0.5) * (1 - 0.45 * k);
+      this.ambient.color.copy(this.ambientDay).lerp(AMBIENT_DUSK, k);
+    }
     this.glassMat.emissive.copy(GLASS_DAY).lerp(GLASS_DUSK, k);
     const g = 1 + (STREET_DUSK_GAIN - 1) * k;
     for (let i = 0; i < this.streetGains.length; i++) this.streetGains[i].value = g;
-    const lampOn = k > 0.55 ? Math.min(1, (k - 0.55) / 0.2) : 0;
+    // the grade: shadows lean blue-hour (scene-owned post: reset on scene exit)
+    const r = this.ctx.renderer;
+    r.shadowTint.copy(this.shadowTintDay).lerp(SHADOW_TINT_DUSK, k);
+    r.grade = this.gradeDay + (GRADE_DUSK - this.gradeDay) * k;
+    // the sodium lamps: off, a dull red strike, then warming to full orange
+    const strike = k >= LAMP_STRIKE ? Math.min(1, (k - LAMP_STRIKE) / (LAMP_FULL - LAMP_STRIKE)) : -1;
+    const lampOn = strike < 0 ? 0 : 0.3 + 0.7 * strike * strike;
     this.lampOn = lampOn;
     this.streetLamp.intensity = this.streetLampPower * lampOn;
-    this.sodiumMat.emissive.setRGB(1.0 * lampOn, 0.62 * lampOn, 0.25 * lampOn);
-    this.sodiumGlow.opacity = 0.42 * lampOn;
+    if (strike < 0) this.sodiumMat.emissive.setRGB(0, 0, 0);
+    else this.sodiumMat.emissive.copy(SODIUM_STRIKE).lerp(SODIUM_FULL, strike).multiplyScalar(0.55 + 0.45 * strike);
+    this.sodiumGlow.opacity = 0.62 * lampOn;
   }
 
   exit(ctx: GameContext): void {

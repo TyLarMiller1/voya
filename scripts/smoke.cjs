@@ -1749,7 +1749,7 @@ async function peterHomeStaging(browser) {
     return +Math.abs(Math.atan2(Math.sin(a), Math.cos(a))).toFixed(2);
   }, at);
   const away = await bearing([2.62, 2.5]);
-  await aim(page, [2.62, 0, 2.5], [2.2, 1.45, 1.25]);
+  await aim(page, [2.62, 0, 2.5], [2.5, 1.45, 1.0]);
   await frames(page, 150);
   const toward = await bearing(null);
   check('1_4: Peter turns from Dana to face Leah as she comes up (body yaw off her bearing: before > 1.5 rad, after < 0.35 rad)', away > 1.5 && toward < 0.35, JSON.stringify({ away, toward }));
@@ -2109,10 +2109,11 @@ async function stayBright(browser) {
   const start = await page.evaluate(() => {
     const g = window.__game;
     const i = g.renderer.info;
-    return { objective: g.objectives.current, calls: i.drawCalls, tris: i.triangles, blanketOff: g.scenes.current.set.blanketRumpled.visible };
+    return { objective: g.objectives.current ?? null, held: g.dialogue.progressionPlaying, calls: i.drawCalls, tris: i.triangles, blanketOff: g.scenes.current.set.blanketRumpled.visible };
   });
-  check('1.1 hands over to play: objective "take your suit", blanket thrown off, under budget (< 150 calls, < 50k tris)',
-    played && start.objective === '1_1_take_suit' && start.blanketOff && start.calls < 150 && start.tris < 50000, JSON.stringify(start));
+  // FEEL r3 #2: no objective while the broadcast holds every prompt (it used to say "take your suit" and refuse it)
+  check('1.1 hands over to play: no objective while the broadcast holds the prompts, blanket thrown off, under budget (< 150 calls, < 50k tris)',
+    played && (start.objective === null || !start.held) && start.blanketOff && start.calls < 150 && start.tris < 50000, JSON.stringify(start));
   // the TV: once the broadcast is over it only mutes (POWER LOCKED, then MUTE)
   await page.evaluate(() => {
     const g = window.__game;
@@ -2691,6 +2692,76 @@ async function okoyeShop(browser) {
     slid && takeP && taken && benchP && framed && tuning && sawBurst && locked && text && dusk && ended,
     JSON.stringify({ slid, takeP, taken, benchP, framed, tuning, sawBurst, locked, text, dusk, ended }),
   );
+  await page.close();
+}
+
+/**
+ * Phase 3 fix round 3, scene feel: 1.1's anchor speaks from the set (the TV chain, no speech
+ * duck) and no objective asks for the suit while the broadcast holds the prompts; 1.2's burst is
+ * warned (the crackle plays ~WARN_SEC before it) and the dusk is graded (blue-hour shadows, the
+ * sodium lamps on); 1.4's first frame in her eyes keeps Peter off the line to June.
+ */
+async function sceneFeelR3(browser) {
+  let page = await newPage(browser, 'feel-r3-1_1');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.scenes.current.broadcasting === true);
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  const tv = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.dialogue.broadcastSource;
+    return { line: g.dialogue.currentOn('main'), src: s ? s.toArray().map((v) => +v.toFixed(2)) : null, duck: g.audio.duckOwners.size, objective: g.objectives.current ?? null, held: g.dialogue.progressionPlaying };
+  });
+  check("1.1: the anchor's broadcast plays from the set (broadcastSource at the screen), without the speech duck; no objective while it holds the prompts",
+    tv.line === '1_1_broadcast' && tv.src && Math.abs(tv.src[0] + 2.53) < 0.05 && tv.duck === 0 && tv.held && tv.objective === null, JSON.stringify(tv));
+  await page.close();
+
+  page = await newPage(browser, 'feel-r3-1_2');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await inPlay(page);
+  // the burst, straight from the scene's own scare beat, with the audio calls logged on game time
+  const burst = await page.evaluate(async () => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    const log = [];
+    const play = g.audio.play.bind(g.audio);
+    g.audio.play = (id, o) => { log.push([id, +sc.t.toFixed(2)]); return play(id, o); };
+    const tune = { state: { frozen: false, holdCap: 0 }, level: 1, knock() {} };
+    const ok = await sc.scare(tune);
+    g.audio.play = play;
+    const at = (id) => log.find((e) => e[0] === id)?.[1] ?? null;
+    return { ok, warn: at('sfx.suit.warn'), burst: at('sfx.suit.burst') };
+  });
+  check('1.2: the suit crackles on the bench (sfx.suit.warn) about a second before it bursts: dread, not a jump scare',
+    burst.ok && burst.warn !== null && burst.burst !== null && burst.burst - burst.warn >= 0.9 && burst.burst - burst.warn < 1.5, JSON.stringify(burst));
+  await page.evaluate(() => { window.__game.dialogue.stop(); window.__game.cutscenes.play('1_2_dusk'); });
+  await until(page, () => window.__game.scenes.current.dusk >= 1, null, WAIT);
+  await frames(page, 4);
+  const dusk = await page.evaluate(() => {
+    const g = window.__game; const sc = g.scenes.current; const t = g.renderer.shadowTint;
+    return { tint: [t.r, t.g, t.b].map((v) => +v.toFixed(3)), grade: +g.renderer.grade.toFixed(2), lamp: +sc.streetLamp.intensity.toFixed(1), amb: sc.ambient ? [sc.ambient.color.r, sc.ambient.color.b].map((v) => +v.toFixed(2)) : null };
+  });
+  await shot(page, 'feel-r3-1_2-dusk.png');
+  check('1.2: the time skip lands on a graded blue hour (shadows and ambient lean blue, the grade up) with the sodium lamps on',
+    dusk.tint[2] > dusk.tint[0] * 3 && dusk.grade > 1.1 && dusk.lamp > 10 && !!dusk.amb && dusk.amb[1] > dusk.amb[0] * 1.5, JSON.stringify(dusk));
+  check('no console errors (scene feel r3, 1.2)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  page = await newPage(browser, 'feel-r3-1_4');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await until(page, () => window.__game.state === 'playing' && !window.__game.cutscenes.playing, null, WAIT * 2);
+  await frames(page, 2);
+  const frame = await page.evaluate(() => {
+    const g = window.__game; const sc = g.scenes.current; const cam = g.player.camera;
+    const ndc = (o, y) => { const v = o.position.clone(); v.y = y; return v.project(cam); };
+    const p = ndc(sc.people.get('peter').obj, 1.3); const j = ndc(sc.people.get('june').obj, 0.8);
+    return { peter: +p.x.toFixed(2), june: +j.x.toFixed(2), objective: g.objectives.current };
+  });
+  await shot(page, 'feel-r3-1_4-first-frame.png');
+  check('1.4: the first frame in her eyes keeps Peter aside (right third) with June in view: he no longer blocks "Say hello to June"',
+    frame.peter > 0.4 && Math.abs(frame.june) < 0.8 && frame.objective === '1_4_say_hi_june', JSON.stringify(frame));
+  check('no console errors (scene feel r3, 1.4)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -3542,6 +3613,66 @@ async function noWebGL() {
  * citizens are shorter than the suited figure, carry dimmed screens and the shared
  * A_Citizen_Idle / A_Citizen_Walk. A lineup screenshot (characters-lineup.png).
  */
+/**
+ * Character art r3: one name per asset across builds (the web GLBs are SK_<Name>.glb like
+ * the FBX), the front halo stays on the glass and bezel (no glow bib on the collar), and
+ * the cast's takes carry expressions on the brow / mouth-corner bones (P.2's "I kept it
+ * on" is numb, the mother's goodbye is grief). The housings' depth and the hands' clearance
+ * of the screens are asserted by the Blender builds (peoplekit.crt_depth,
+ * charkit.assert_hands_clear).
+ */
+async function characterArtR3(browser) {
+  const page = await newPage(browser, 'characters-r3');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const res = await page.evaluate(async () => {
+    const g = window.__game;
+    const ids = Object.keys(g.assets.manifest.assets).filter((id) => /^model\.(figure|leah|leah_young|peter|dana|milo|june|okoye|okoye_young|father|mother|citizen\.[abc])$/.test(id));
+    await g.assets.preload(ids);
+    const names = {};
+    const halo = {};
+    for (const id of ids) {
+      names[id] = g.assets.manifest.assets[id].src;
+      const m = g.assets.getModel(id);
+      const scr = m.getObjectByName('screen_front');
+      const h = m.getObjectByName('halo');
+      if (scr && h) {
+        scr.geometry.computeBoundingBox();
+        h.geometry.computeBoundingBox();
+        const w = scr.geometry.boundingBox.max.x - scr.geometry.boundingBox.min.x;
+        halo[id] = +((h.geometry.boundingBox.max.x - h.geometry.boundingBox.min.x) / w).toFixed(2);
+      }
+    }
+    const exprs = {};
+    for (const [id, clip] of [['model.leah_young', 'A_LeahYoung_HuddleLook'], ['model.mother', 'A_Mother_KneelOffer'], ['model.mother', 'A_Mother_Kneel']]) {
+      const m = g.assets.getModel(id);
+      const c = (m.userData.animations ?? []).find((a) => a.name === clip);
+      const tr = c && c.tracks.find((t) => t.name.startsWith('lip_corner_l') && t.name.endsWith('.position'));
+      const bone = m.getObjectByName('lip_corner_l');
+      if (!tr || !bone) {
+        exprs[clip] = null;
+        continue;
+      }
+      // the corner's key against its rest, in the model's frame (mm): down is -y
+      const rest = bone.getWorldPosition(new bone.position.constructor());
+      const saved = bone.position.clone();
+      bone.position.fromArray(tr.values, 0);
+      bone.updateMatrixWorld(true);
+      const keyed = bone.getWorldPosition(new bone.position.constructor());
+      bone.position.copy(saved);
+      bone.updateMatrixWorld(true);
+      exprs[clip] = +((keyed.y - rest.y) * 1000).toFixed(2);
+    }
+    return { names, halo, exprs };
+  });
+  const badNames = Object.entries(res.names).filter(([, src]) => !/(^|\/)SK_[A-Za-z_]+\.glb$/.test(src));
+  check('character GLBs are named SK_<Name>.glb, like their FBX', badNames.length === 0, JSON.stringify(badNames.length ? badNames : res.names));
+  check("the front screen's halo covers the glass and bezel only (<= 1.25 x the glass)", Object.values(res.halo).length > 0 && Object.values(res.halo).every((k) => k <= 1.25), JSON.stringify(res.halo));
+  check('takes carry expressions: the mouth corners drawn down (numb / grief) by the lip-corner bones', Object.values(res.exprs).every((v) => v !== null && v < -1), JSON.stringify(res.exprs));
+  check('no console errors (characters r3)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function characterKits(browser) {
   const page = await newPage(browser, 'characters');
   await page.goto(`${BASE}?debug=1&autostart=1`);
@@ -3667,7 +3798,7 @@ async function characterKits(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, unrealRound3 };
+    const CHECKS = { engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, unrealRound3 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -3707,7 +3838,9 @@ async function characterKits(browser) {
       await walkToWorkEdges(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
+      await sceneFeelR3(browser);
       await characterKits(browser);
+      await characterArtR3(browser);
       await cityWindows(browser);
       await setLayouts(browser);
       await engineRound2(browser);

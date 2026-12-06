@@ -107,6 +107,8 @@ interface Run {
   sounds: AudioHandle[];
   /** Removers of the captions this run's sounds put up (taken down with the sounds on a skip / stop). */
   captions: (() => void)[];
+  /** Per sound id, the run time its caption is up until: the same sound again inside it adds no caption call. */
+  capUntil: Map<string, number>;
   /**
    * The first-person hand-over happened: the lock, the cinematic HUD and the
    * state 'cutscene' were given back; only state events (validate.ts AFTER_HANDOVER_EVENTS)
@@ -337,7 +339,7 @@ export class CutsceneSystem implements System {
     this.fadeInPending = false;
     let resolve!: (b: boolean) => void;
     const done = new Promise<boolean>((r) => (resolve = r));
-    const run: Run = { id, gen: ++this.gen, def, events: sortedEvents(def), next: 0, t: 0, owner: CUTSCENE_LOCK_PREFIX + id, line: null, seq: null, sounds: [], captions: [], released: false, skipT: -1, resolve };
+    const run: Run = { id, gen: ++this.gen, def, events: sortedEvents(def), next: 0, t: 0, owner: CUTSCENE_LOCK_PREFIX + id, line: null, seq: null, sounds: [], captions: [], capUntil: new Map(), released: false, skipT: -1, resolve };
     this.run = run;
     this.playing = id;
     this.moving = false;
@@ -506,7 +508,7 @@ export class CutsceneSystem implements System {
         if (skipping) break;
         // captioned here, not by AudioSystem, so a skip / stop takes the caption down with the sound
         run.sounds.push(ctx.audio.play(e.asset, { noCaption: true, volume: e.volume }));
-        this.caption(run, e.asset);
+        this.caption(run, e.asset, e.t);
         break;
       case 'music':
         this.musicEvent(e.action, e.asset, skipping ? 0.3 : e.duration);
@@ -635,10 +637,18 @@ export class CutsceneSystem implements System {
     this.ctx.hud.hideCard?.();
   }
 
-  /** Caption a cutscene sound (subtitles.json "captions"), keeping the remover on the run. */
-  private caption(run: Run, id: string): void {
+  /**
+   * Caption a cutscene sound (subtitles.json "captions"), keeping the remover on the run. A
+   * sound repeated while its caption is still up (footsteps, a second lock, clock ticks) is
+   * captioned once, at its first play (FEEL r3 #9: "[Slow footsteps]" was asked for three
+   * times in 1.6 s, each call re-extending it).
+   */
+  private caption(run: Run, id: string, t: number): void {
     const cap = this.ctx.data.subtitles?.captions?.[id];
     if (!cap || !this.ctx.hud.showCaption) return;
+    const until = run.capUntil.get(id);
+    if (until !== undefined && t < until) return;
+    run.capUntil.set(id, t + cap.seconds);
     run.captions.push(this.ctx.hud.showCaption(cap.text, cap.seconds, { priority: cap.priority }));
   }
 

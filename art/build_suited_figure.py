@@ -17,7 +17,7 @@ Writes (paths from the repository root):
   art/source/SK_SuitedFigure.blend
   art/textures/T_SuitedFigure_D.png
   art/export/unreal/SK_SuitedFigure.fbx
-  public/assets/models/suited_figure.glb
+  public/assets/models/SK_SuitedFigure.glb
   art/previews/SK_SuitedFigure_{front,threequarter,side,back}.png
 Mesh names the game relies on: screen_front, screen_back (the runtime puts the
 animated static on them); the body carries a "_ps1baked" vertex attribute (the chest
@@ -716,7 +716,7 @@ def main():
 
     objs = [ao, body, scr_f, scr_b]
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
-    ck.export_glb(os.path.join(ROOT, 'public/assets/models/suited_figure.glb'), objs)
+    ck.export_glb(os.path.join(ROOT, 'public/assets/models/SK_SuitedFigure.glb'), objs)
     ck.export_fbx_unreal(os.path.join(ROOT, 'art/export/unreal/SK_SuitedFigure.fbx'), objs)
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     img.filepath = '//../textures/T_SuitedFigure_D.png'
