@@ -788,6 +788,7 @@
     "model.city.decal_hopscotch": { "type": "model", "src": "models/city/SM_Decal_Hopscotch.glb", "placeholder": { "shape": "box", "size": [1.15, 0.01, 2.3], "color": "#6e7a82" } },
     "model.city.decal_puddle_a": { "type": "model", "src": "models/city/SM_Decal_Puddle_A.glb", "placeholder": { "shape": "box", "size": [2.6, 0.01, 1.3], "color": "#6e7a82" } },
     "model.city.decal_puddle_b": { "type": "model", "src": "models/city/SM_Decal_Puddle_B.glb", "placeholder": { "shape": "box", "size": [2.2, 0.01, 1.1], "color": "#6e7a82" } },
+    "model.city.bus_burned": { "type": "model", "src": "models/city/SM_Bus_Burned.glb", "placeholder": { "shape": "box", "size": [11.0, 3.0, 2.5], "color": "#2a2622" } },
     "amb.street.wind": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "noise", "duration": 9, "highpass": 140, "lowpass": 620, "lfoRate": 0.11, "lfoDepth": 0.7 } },
     "amb.street.wires": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "tone", "wave": "sine", "freq": 820, "freqEnd": 860, "duration": 7, "lowpass": 1600, "lfoRate": 0.29, "lfoDepth": 0.9 } },
     "amb.street.traffic": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "noise", "duration": 12, "highpass": 45, "lowpass": 280, "lfoRate": 0.084, "lfoDepth": 0.8 } },

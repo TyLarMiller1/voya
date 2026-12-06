@@ -15,6 +15,11 @@ Builds, from code, a modular kit of street pieces on four atlases (one material 
                            dead), the ghost sign on the corner store's side wall, street names
   T_CityCutout_D   (128, RGBA, alpha-tested) chain-link, scaffold netting, puddles,
                            the chalk hopscotch grid, a tag, the Halcyon stencil
+  T_CityWreck_D    (256)  the burned-out bus: its side as one painted elevation (the city
+                           line's cream and teal at the ends, blistered black over rust in
+                           the middle, soot plumes over the window bays), nose, tail, roof,
+                           the gutted inside, seat frames, melted tyres, scorched rims, the
+                           half-burned destination blind
 
 Pieces (SM_<Name>, metres, Z up, front faces -Y):
   facades   SM_Tenement_A (8 m, stoop, fire escape), SM_Tenement_B (6 m, rendered),
@@ -61,9 +66,9 @@ import propkit as pk  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # material slots (one per atlas)
-KIT, STREET, SIGNS, CUT = 0, 1, 2, 3
-MAT_NAMES = ['M_CityKit', 'M_CityStreet', 'M_CitySigns', 'M_CityCutout']
-TEX_NAMES = ['T_CityKit_D', 'T_CityStreet_D', 'T_CitySigns_D', 'T_CityCutout_D']
+KIT, STREET, SIGNS, CUT = 0, 1, 2, 3   # WRECK = 4 (T_CityWreck_D, defined with its painter)
+MAT_NAMES = ['M_CityKit', 'M_CityStreet', 'M_CitySigns', 'M_CityCutout', 'M_CityWreck']
+TEX_NAMES = ['T_CityKit_D', 'T_CityStreet_D', 'T_CitySigns_D', 'T_CityCutout_D', 'T_CityWreck_D']
 
 
 # ---------------------------------------------------------------------------
@@ -164,6 +169,83 @@ class Canvas(pk.Paint):
                                 if shadow is not None and 0 <= Y - 1 < h and X + 1 < w:
                                     R[Y - 1, X + 1] = R[Y - 1, X + 1] * 0.4 + self.col(shadow) * 0.6
                                 R[Y, X] = R[Y, X] * (1 - k) + cc * k
+
+    @staticmethod
+    def sign_glyph(ch, bold=True):
+        """A glyph of the game's pixel font as a 0/1 array (rows down); `bold` thickens every
+        vertical stroke one font pixel to the right (6 x 7): the sign-writer's face."""
+        rows = FONT.get(ch) or FONT.get(ch.upper()) or []
+        g = np.zeros((7, 6 if bold else 5), np.uint8)
+        for ry, row in enumerate(rows[:7]):
+            for rx, px in enumerate(row[:5]):
+                if px == '#':
+                    g[ry, rx] = 1
+                    if bold:
+                        g[ry, rx + 1] = 1
+        return g
+
+    @staticmethod
+    def sign_width(s, sx=1, bold=True, gap=1):
+        """Width in texels of sign_text(s) (no trailing gap)."""
+        adv = (6 if bold else 5) + gap
+        return (len(s) * adv - gap) * sx
+
+    def sign_text(self, r, x, y, s, col, sx=1, sy=1, bold=True, gap=1, k=1.0, dead=(), dead_col=None, shadow=None):
+        """
+        Signage lettering, sized to be read at 320x240 from across a street: the pixel font
+        made bold (two-texel stems at sx 1), scaled sx by sy texels per font pixel (a fascia
+        painted on a stretched quad uses sx != sy so the letters land square on the wall),
+        `gap` font pixels between letters. (x, y) is the top-left from the region's TOP.
+        `dead` letters (indices) are drawn as their unlit tube: the plain (not bold) glyph's
+        outline only, in dead_col: a dark tube and a missing letter. `shadow`: a one-texel
+        drop shadow (down-right) under each lit letter.
+        """
+        R = self.reg(r)
+        h, w = R.shape[:2]
+        c = self.col(col)
+        adv = ((6 if bold else 5) + gap) * sx
+        mask = np.zeros((h, w), bool)
+        for i, ch in enumerate(s):
+            ox = x + i * adv
+            if i in dead:
+                g = self.sign_glyph(ch, bold=False)
+                cc = self.col(dead_col if dead_col is not None else '#2a2622')
+                # the tube: one texel wide along the middle of each stroke
+                for ry in range(7):
+                    for rx in range(5):
+                        if not g[ry, rx]:
+                            continue
+                        X = ox + rx * sx + sx // 2 + (sx // 2 if bold else 0)
+                        for yy in range(sy):
+                            Y = h - 1 - (y + ry * sy + yy)
+                            if 0 <= X < w and 0 <= Y < h:
+                                R[Y, X] = R[Y, X] * 0.3 + cc * 0.7
+                        if rx + 1 < 5 and g[ry, rx + 1]:
+                            for xx in range(sx):
+                                Y = h - 1 - (y + ry * sy + sy // 2)
+                                if 0 <= X + xx < w and 0 <= Y < h:
+                                    R[Y, X + xx] = R[Y, X + xx] * 0.3 + cc * 0.7
+                continue
+            g = self.sign_glyph(ch, bold)
+            gh, gw = g.shape
+            for ry in range(gh):
+                for rx in range(gw):
+                    if not g[ry, rx]:
+                        continue
+                    X0 = ox + rx * sx
+                    Ytop = h - 1 - (y + ry * sy)
+                    for yy in range(sy):
+                        Y = Ytop - yy
+                        if 0 <= Y < h:
+                            a, b = max(0, X0), min(w, X0 + sx)
+                            if a < b:
+                                mask[Y, a:b] = True
+        if shadow is not None:
+            sh = np.zeros_like(mask)
+            sh[:-1, 1:] = mask[1:, :-1]
+            sh &= ~mask
+            R[sh] = R[sh] * 0.35 + self.col(shadow) * 0.65
+        R[mask] = R[mask] * (1 - k) + c * k
 
     def rect(self, r, x0, y0, x1, y1, col, k=1.0):
         """Fill [x0,x1) x [y0,y1) inside a region (rows bottom-up)."""
@@ -948,55 +1030,89 @@ def poster(p, r, bg, lines, ink, sun=None, fade=0.0, tear=None):
 
 
 def paint_signs(path):
+    """
+    Print and paint, sized for the PSX frame: every word the player is meant to read is the
+    pixel font made bold (Canvas.sign_text), big enough on its quad to keep two-texel stems
+    and at least 5 screen pixels of letter height from where the script points at it (the
+    billboard from the corner of Main, Okoye's lightbox from across the road at 1.1b's spot).
+    Fascias painted on quads wider than their region use sx/sy so letters land square.
+    """
     p = Canvas(256, seed=55, base=(0.4, 0.4, 0.4))
+    ST = '#141c26'   # Halcyon navy-black ink
 
-    # --- the billboard: STAY BRIGHT. STAY SAFE. A family of suits, their screens snowing,
-    # under Halcyon's sun. Rain has washed it; a strip of the bottom-left corner has torn
-    # away and the cereal ad it was pasted over shows through: the one bright thing.
+    # --- the billboard (6.4 x 3.2 m, 2:1 like its region): one slogan in two bold lines,
+    # the faceless family under Halcyon's sun on the right, the brand on a navy foot. Rain
+    # has washed it; the bottom-left corner has torn away and the cereal ad it was pasted
+    # over shows through: a big white bowl and a spoon on sunshine yellow, the one bright thing.
     B = G_BILLBOARD
-    p.fill(B, '#b8bab4')
+    p.fill(B, '#bfc0b8')
     R = p.reg(B)
     for y in range(128):
-        R[y] *= 0.86 + 0.14 * (y / 127)
-    halcyon_sun(p, B, 210, 96, 14, '#c8a050', 0.85)
-    p.rect(B, 0, 0, 256, 18, '#2c3a4c')
-    p.text(B, 10, 6, 'STAY BRIGHT.', '#1e2a3a', scale=2)
-    p.text(B, 10, 28, 'STAY SAFE.', '#1e2a3a', scale=2)
-    p.text(B, 140, 114, 'HALCYON', '#c8c4b4', scale=1)
-    p.text(B, 12, 52, 'ONE CITY. ONE SIGNAL.', '#4a5462', scale=1)
-    for k, (x, s) in enumerate(((150, 5.0), (176, 6.2), (204, 5.2), (226, 3.4), (240, 3.0))):
-        suit_figure(p, B, x, 18, s, body=['#2a2e34', '#30343a', '#262a30', '#363a3e', '#2e3236'][k])
+        R[y] *= 0.84 + 0.16 * (y / 127)
+    p.tmottle(B, 24, 0.05, steps=3)
+    # navy foot band with the brand
+    p.rect(B, 0, 0, 256, 20, '#26344a')
+    p.sign_text(B, 256 - p.sign_width('HALCYON', 2) - 10, 128 - 20 + 3, 'HALCYON', '#d4cfbc', sx=2, sy=2)
+    # the slogan: 21 texels tall (three per font pixel), two wide: ~6 px tall from the corner
+    p.sign_text(B, 8, 8, 'STAY BRIGHT.', ST, sx=2, sy=3, shadow='#7c7e78')
+    p.sign_text(B, 8, 36, 'STAY SAFE.', ST, sx=2, sy=3, shadow='#7c7e78')
+    p.sign_text(B, 10, 66, 'ONE CITY. ONE SIGNAL.', '#46526a', bold=False)
+    # the family: big, flat, faceless, their chest screens snowing, under the sun
+    halcyon_sun(p, B, 241, 106, 7, '#c09440', 0.9)
+    for k, (x, sc) in enumerate(((190, 6.2), (213, 7.0), (234, 4.8), (249, 3.4))):
+        suit_figure(p, B, x, 20, sc, body=['#20252c', '#1c2128', '#232830', '#262b32'][k])
     # vertical paper seams, the sheets lifting at their edges
     for x in range(32, 256, 32):
-        R[:, x] *= 0.75
-        R[:, x + 1] *= 1.06
-    p.streaks(B, 22, '#6a6c6a', 0.18, (1, 3))
-    p.runs(B, 0, 256, 126, 14, (20, 80), '#585a5c', 0.3)
-    # the tear: a ragged strip off the bottom-left; under it, the cereal ad
-    edge = [int(34 + 10 * math.sin(x * 0.21) + 6 * math.sin(x * 0.53) - x * 0.25) for x in range(110)]
-    for x in range(110):
+        R[20:, x] *= 0.78
+        R[20:, x + 1] *= 1.05
+    p.streaks(B, 18, '#6a6c6a', 0.16, (1, 3))
+    p.runs(B, 0, 256, 126, 12, (16, 60), '#5a5c5c', 0.28)
+    # the tear: a ragged diagonal off the bottom-left corner; under it, the cereal ad
+    TW = 120
+    edge = [int(56 + 6 * math.sin(x * 0.23) + 3 * math.sin(x * 0.61) - x * 0.45) for x in range(TW)]
+    yel = p.hex('#d0a02c')
+    for x in range(TW):
         top = max(0, edge[x])
         for y in range(top):
-            # sunshine yellow box, a red bowl, CRUNCH in white over flakes
-            col = p.hex('#c89a2a')
-            if (x - 40) ** 2 / 900 + (y - 10) ** 2 / 120 < 1 and y < 14:
-                col = p.hex('#a8322a')
-            if (x * 7 + y * 13) % 11 == 0:
-                col = col * 0.85
+            col = yel * (0.9 if (x * 7 + y * 13) % 11 == 0 else 1.0)
+            # the bowl: a red body under a white rim, flakes heaped in it
+            bx, by = (x - 36) / 28.0, (y - 20) / 13.0
+            if bx * bx + by * by < 1 and y < 20:
+                col = p.hex('#b8362a')
+            if bx * bx + ((y - 20) / 3.5) ** 2 < 1:
+                col = p.hex('#efe8d6')
+            if bx * bx * 1.1 + ((y - 23) / 5.0) ** 2 < 0.8 and y >= 20:
+                col = p.hex('#e29a2e') if (x * 5 + y * 11) % 7 > 1 else p.hex('#9a5a1c')
+            # the spoon: its bowl in the heap, the handle rising up and left out of it
+            if 10 <= x <= 32 and abs(y - (25 + (32 - x) * 0.85)) < 1.6:
+                col = p.hex('#dcdfdc')
+            if (x - 34) ** 2 / 14 + (y - 25) ** 2 / 5 < 1:
+                col = p.hex('#c8ccc8')
             R[y, x] = col
         if top > 0:
-            R[top - 1:top + 1, x] = p.hex('#e4e0d4')  # the torn paper's white core
+            R[max(0, top - 1):top + 1, x] = p.hex('#e8e4d8')  # the torn paper's white core
             if top + 1 < 128:
-                R[top + 1, x] *= 0.6
-    p.text(B, 8, 104, 'CRUNCH', '#f0ead8', scale=2)
+                R[top + 1, x] *= 0.62
     p.reg(B)[:] = np.clip(p.reg(B), 0, 1)
-    p.grain(B, 0.04)
+    p.grain(B, 0.035)
 
-    # --- posters
-    poster(p, G_P_STAY, '#a8aaa4', [('STAY', 4, 2, '#1e2a3a'), ('BRIGHT', 20, 1, '#1e2a3a'), ('WEAR IT', 38, 1, '#4a5462')], '#1e2a3a', sun=(24, 14, 6, '#b08a40', 0.9), fade=0.1)
-    poster(p, G_P_UNITY, '#2c3a4c', [('UNITY', 3, 1, '#d8c890'), ('NIGHT', 12, 1, '#d8c890'), ('IN 30', 26, 1, '#c8ccd0'), ('DAYS', 35, 1, '#c8ccd0')], '#d8c890', sun=(24, 23, 3, '#d8c890', 0.7), fade=0.05)
-    poster(p, G_P_CURFEW, '#9c968a', [('CURFEW', 3, 1, '#5a1e1a'), ('DUSK TO', 14, 1, '#1e1e1e'), ('DAWN', 23, 1, '#1e1e1e'), ('HALCYON', 38, 1, '#3a4452')], '#1e1e1e', fade=0.12, tear=7)
-    poster(p, G_P_MISSING, '#b0aa98', [('MISSING', 2, 1, '#1e1e1e'), ('HAVE YOU', 32, 1, '#3a3a36'), ('SEEN HER', 40, 1, '#3a3a36')], '#1e1e1e', fade=0.08)
+    # --- posters (0.5 x 0.75 m on a 48 px square: texels 1.5x tall); headlines bold
+    poster(p, G_P_STAY, '#a8aaa4', [], ST, sun=(24, 13, 6, '#b08a40', 0.9), fade=0.1)
+    p.sign_text(G_P_STAY, (48 - p.sign_width('STAY')) // 2, 2, 'STAY', ST, sy=2)
+    p.sign_text(G_P_STAY, (48 - p.sign_width('BRIGHT')) // 2, 19, 'BRIGHT', ST)
+    p.sign_text(G_P_STAY, (48 - p.sign_width('WEAR IT', bold=False)) // 2, 38, 'WEAR IT', '#4a5462', bold=False)
+    poster(p, G_P_UNITY, '#2c3a4c', [], '#d8c890', sun=(24, 22, 4, '#d8c890', 0.7), fade=0.05)
+    p.sign_text(G_P_UNITY, (48 - p.sign_width('UNITY')) // 2, 3, 'UNITY', '#e0d098')
+    p.sign_text(G_P_UNITY, (48 - p.sign_width('NIGHT')) // 2, 11, 'NIGHT', '#e0d098')
+    p.sign_text(G_P_UNITY, (48 - p.sign_width('30', 2)) // 2, 30, '30', '#c8ccd0', sx=2, sy=2)
+    poster(p, G_P_CURFEW, '#9c968a', [], '#1e1e1e', fade=0.12, tear=7)
+    p.sign_text(G_P_CURFEW, (48 - p.sign_width('CURFEW')) // 2, 3, 'CURFEW', '#6a1e1a')
+    p.sign_text(G_P_CURFEW, (48 - p.sign_width('DUSK')) // 2, 14, 'DUSK', '#1e1e1e', sy=2)
+    p.sign_text(G_P_CURFEW, (48 - p.sign_width('HALCYON', bold=False)) // 2, 38, 'HALCYON', '#3a4452', bold=False)
+    poster(p, G_P_MISSING, '#b0aa98', [], '#1e1e1e', fade=0.08)
+    p.sign_text(G_P_MISSING, 0, 3, 'MISSING', '#1e1e1e')
+    p.sign_text(G_P_MISSING, (48 - p.sign_width('HAVE YOU', bold=False)) // 2, 32, 'HAVE YOU', '#3a3a36', bold=False)
+    p.sign_text(G_P_MISSING, (48 - p.sign_width('SEEN HER', bold=False)) // 2, 40, 'SEEN HER', '#3a3a36', bold=False)
     # the photo on the MISSING sheet: a photocopied face, grey on grey
     p.rect(G_P_MISSING, 14, 18, 34, 37, '#6a6a64')
     p.rect(G_P_MISSING, 19, 22, 29, 33, '#8a8880')
@@ -1006,78 +1122,319 @@ def paint_signs(path):
     for x in range(4, 46, 6):
         p.rect(G_P_MISSING, x, 0, x + 1, 5, '#5a5850')
 
-    # --- bus shelter ad: UNITY NIGHT, suits hand in hand under the sun
+    # --- bus shelter ad (1.1 x 1.8 m on 64 px: texels 1.6x tall): UNITY over the sun, NIGHT
+    # over the suits hand in hand, 30 DAYS at the foot
     A = G_BUSAD
     p.fill(A, '#22303e')
     for y in range(64):
         p.reg(A)[y] *= 0.8 + 0.4 * (y / 63)
-    halcyon_sun(p, A, 32, 44, 7, '#d8c070', 0.9)
-    p.text(A, 2, 2, 'UNITY', '#e0d4a0', scale=2)
-    p.text(A, 2, 46, 'NIGHT', '#e0d4a0', scale=2)
-    for k, x in enumerate(range(6, 64, 10)):
-        suit_figure(p, A, x, 4, 2.4, body='#12161c')
-    p.rect(A, 0, 0, 64, 4, '#12161c')
-    p.text(A, 19, 36, '30 DAYS', '#c8ccd0', scale=1)
+    p.sign_text(A, (64 - p.sign_width('UNITY')) // 2, 3, 'UNITY', '#e4d8a4', shadow='#0c1016')
+    halcyon_sun(p, A, 32, 46, 5, '#d8c070', 0.9)
+    p.sign_text(A, (64 - p.sign_width('NIGHT')) // 2, 24, 'NIGHT', '#e4d8a4', shadow='#0c1016')
+    for x in range(7, 64, 10):
+        suit_figure(p, A, x, 9, 1.9, body='#10141a')
+    p.rect(A, 0, 0, 64, 9, '#10141a')
+    p.sign_text(A, (64 - p.sign_width('30 DAYS', bold=False)) // 2, 56, '30 DAYS', '#c8ccd0', bold=False)
     p.streaks(A, 6, '#3a4654', 0.2, (1, 2))
     p.frame(A, 0, 0, 64, 64, '#101418', 1)
 
-    # --- Okoye's sign: a dark lightbox, cream letters; the last R's tube dead for years
+    # --- Okoye's lightbox (5.2 x 1.3 m on 128 x 32: square texels): OKOYE'S over REPAIR in
+    # cream, bold, two texels to a font pixel; the last R's tube dead for eighteen years: a
+    # dark tube where the letter was, nothing lit
     O = G_OKOYE
-    p.fill(O, '#1c1a18')
+    p.fill(O, '#1a1816')
     p.mottle(O, 6, 0.1, steps=3)
-    p.frame(O, 0, 0, 128, 32, '#4a4438', 2)
-    p.text(O, (128 - text_width("OKOYE'S", 2)) // 2, 3, "OKOYE'S", '#f0d8a0', scale=2)
-    p.text(O, (128 - text_width('REPAIR', 2)) // 2, 18, 'REPAIR', '#f0d8a0', scale=2, dead=(5,), dead_col='#3c3630')
-    p.runs(O, 2, 126, 2, 6, (2, 4), '#3a3226', 0.5)
+    p.frame(O, 0, 0, 128, 32, '#3e3a30', 1)
+    cream = '#f2dca4'
+    p.sign_text(O, (128 - p.sign_width("OKOYE'S", 2)) // 2, 1, "OKOYE'S", cream, sx=2, sy=2)
+    p.sign_text(O, (128 - p.sign_width('REPAIR', 2)) // 2, 16, 'REPAIR', cream, sx=2, sy=2, dead=(5,), dead_col='#3a342c')
+    p.runs(O, 2, 126, 1, 5, (1, 3), '#3a3226', 0.4)
 
-    # --- corner store fascia: GROCERY / DELI, sign-writer's letters flaking
+    # --- corner store fascia (2.6 x 0.85 m on 64 x 32: texels 1.5x wide): GROCERY / DELI,
+    # sign-writer's letters flaking
     S = G_STORESIGN
     p.fill(S, '#2c4a3a')
     p.mottle(S, 8, 0.14, steps=3)
     p.frame(S, 0, 0, 64, 32, '#8a7a4a', 1)
-    p.text(S, (64 - text_width('GROCERY')) // 2, 6, 'GROCERY', '#c8b880')
-    p.text(S, (64 - text_width('DELI')) // 2, 18, 'DELI', '#c8b880')
-    for _ in range(14):
+    p.sign_text(S, (64 - p.sign_width('GROCERY')) // 2, 2, 'GROCERY', '#d8c88c', sy=2)
+    p.sign_text(S, (64 - p.sign_width('DELI', 2)) // 2, 17, 'DELI', '#d8c88c', sx=2, sy=2)
+    for _ in range(10):
         x, y = int(p.rng.random() * 60), int(p.rng.random() * 28)
-        p.rect(S, x, y, x + 3, y + 2, '#4a4a3a', 0.8)
-    p.runs(S, 0, 64, 30, 5, (6, 20), '#1a2a22', 0.5)
+        p.rect(S, x, y, x + 2, y + 1, '#4a4a3a', 0.7)
+    p.runs(S, 0, 64, 30, 5, (6, 20), '#1a2a22', 0.4)
 
-    for r, word, bg, ink in ((G_PAWN, 'PAWN & LOAN', '#3a2a22', '#b8a070'), (G_LAUNDRY, 'LAUNDRY', '#384650', '#c8ccd0')):
+    # --- shop fascias (5.6 x 0.7 m on 64 x 16: texels 2x wide): the name, two texels a font pixel tall
+    for r, word, bg, ink in ((G_PAWN, 'PAWN SHOP', '#3a2a22', '#d0b478'), (G_LAUNDRY, 'LAUNDRY', '#384650', '#d4d8dc')):
         p.fill(r, bg)
         p.mottle(r, 6, 0.14, steps=3)
         p.frame(r, 0, 0, 64, 16, '#1a1816', 1)
-        p.text(r, max(1, (64 - text_width(word)) // 2), 4, word, ink)
-        p.runs(r, 0, 64, 14, 4, (4, 10), '#1a1816', 0.5)
+        p.sign_text(r, (64 - p.sign_width(word)) // 2, 1, word, ink, sy=2)
+        p.runs(r, 0, 64, 1, 4, (1, 3), '#1a1816', 0.4)
 
     # --- ghost sign: COLD DRINKS sign-written on the brick long ago, all but gone
     Gh = G_GHOST
     bricks(p, Gh, '#5e3a2e', '#6a6456', 8, 4, 0.14, seed=3)
     p.rect(Gh, 4, 4, 92, 28, '#7a6e5a', 0.35)
-    p.text(Gh, (96 - text_width('COLD', 2)) // 2, 4, 'COLD', '#b8ac8c', scale=2, k=0.4)
-    p.text(Gh, (96 - text_width('DRINKS')) // 2, 20, 'DRINKS', '#b8ac8c', k=0.35)
+    p.sign_text(Gh, (96 - p.sign_width('COLD', 2)) // 2, 3, 'COLD', '#b8ac8c', sx=2, sy=2, k=0.42)
+    p.sign_text(Gh, (96 - p.sign_width('DRINKS')) // 2, 19, 'DRINKS', '#b8ac8c', k=0.36)
     p.streaks(Gh, 10, '#2a2622', 0.2, (1, 3))
     p.grain(Gh, 0.06)
 
+    # street name blade (0.9 x 0.18 m on 32 x 8)
     p.fill(G_MAINST, '#24463a')
-    p.text(G_MAINST, 2, 1, 'MAIN', '#d0d4c8')
+    p.sign_text(G_MAINST, (32 - p.sign_width('MAIN')) // 2, 0, 'MAIN', '#e4e8dc')
     p.fill(G_TIMETABLE, '#c0bcae')
     for y in range(2, 14, 2):
         p.rect(G_TIMETABLE, 2, y, 14, y + 1, '#4a4a44')
     p.fill(G_DARKSIGN, '#2a2824')
 
-    poster(p, G_P_STAY2, '#a8aaa4', [('STAY', 6, 1, '#1e2a3a'), ('LIT', 15, 1, '#1e2a3a'), ('STAY', 28, 1, '#1e2a3a'), ('SAFE', 37, 1, '#1e2a3a')], '#1e2a3a', fade=0.2, tear=6)
-    poster(p, G_NOTICE, '#c0bcae', [('DUSK', 4, 1, '#5a1e1a'), ('SUITS', 16, 1, '#1e1e1e'), ('ON', 25, 1, '#1e1e1e'), ('STAY', 37, 1, '#3a4452')], '#1e1e1e', fade=0.05)
+    poster(p, G_P_STAY2, '#a8aaa4', [], ST, fade=0.2, tear=6)
+    for t, ty in (('STAY', 4), ('LIT', 13), ('STAY', 26), ('SAFE', 35)):
+        p.sign_text(G_P_STAY2, (32 - p.sign_width(t)) // 2, ty, t, ST)
+    poster(p, G_NOTICE, '#c0bcae', [], '#1e1e1e', fade=0.05)
+    p.sign_text(G_NOTICE, (32 - p.sign_width('DUSK')) // 2, 3, 'DUSK', '#6a1e1a')
+    for t, ty in (('SUITS', 15), ('ON', 24)):
+        p.sign_text(G_NOTICE, (32 - p.sign_width(t, bold=False)) // 2, ty, t, '#1e1e1e', bold=False)
+    p.sign_text(G_NOTICE, (32 - p.sign_width('STAY', bold=False)) // 2, 37, 'STAY', '#3a4452', bold=False)
 
-    # Okoye's blade sign: TV . RADIO, the same cream on black, both sides painted
+    # Okoye's blade sign (0.85 x 0.93 m on 64 x 32: texels 2.2x tall): TV . RADIO, cream on black
     Bl = G_BLADE
-    p.fill(Bl, '#1c1a18')
-    p.frame(Bl, 0, 0, 64, 32, '#4a4438', 1)
-    p.text(Bl, (64 - text_width('TV', 2)) // 2, 2, 'TV', '#d8c490', scale=2)
-    p.text(Bl, (64 - text_width('RADIO')) // 2, 20, 'RADIO', '#d8c490')
-    p.runs(Bl, 1, 63, 2, 4, (2, 4), '#3a3226', 0.5)
+    p.fill(Bl, '#1a1816')
+    p.frame(Bl, 0, 0, 64, 32, '#3e3a30', 1)
+    p.sign_text(Bl, (64 - p.sign_width('TV', 3)) // 2, 2, 'TV', '#e4cc94', sx=3, sy=2)
+    p.sign_text(Bl, (64 - p.sign_width('RADIO')) // 2, 21, 'RADIO', '#e4cc94')
+    p.runs(Bl, 1, 63, 1, 4, (1, 3), '#3a3226', 0.4)
 
     p.posterize(48)
     return p.save(path, 'T_CitySigns_D')
+
+
+# ---------------------------------------------------------------------------
+# T_CityWreck_D: the burned-out bus (and later wrecks), 256 px
+# ---------------------------------------------------------------------------
+
+# The side is one painted elevation (u along the 11 m body, front at u 1; v up the 3 m
+# side): the city line's cream and teal survive at the ends, the middle where the fire
+# took hold is blistered black over rust, a soot plume climbs from every window bay.
+W_SIDE = (0, 160, 256, 256)
+W_FRONT = (0, 96, 64, 160)       # the nose: windscreen hole, destination box, grille, lamps
+W_BACK = (64, 96, 128, 160)      # the tail: engine louvres, the rear window gone
+W_ROOF = (128, 96, 256, 160)     # roof skin: blistered, rust, soot, a hole's ragged edge
+W_INSIDE = (0, 32, 64, 96)       # gutted inside: charred walls, ash
+W_SEAT = (64, 64, 96, 96)        # seat frames, springs
+W_TYRE = (96, 64, 128, 96)       # melted rubber
+W_RIM = (128, 64, 160, 96)       # a scorched steel wheel
+W_GLASS = (160, 64, 192, 96)     # what glass is left: sooted, crazed
+W_METAL = (192, 64, 256, 96)     # bare scorched steel, rust (bumpers, ribs, doors)
+W_ASH = (64, 32, 128, 64)        # ash and melted debris on the road under it
+W_DEST = (128, 32, 192, 64)      # the destination blind, half burned: NOT IN SER...
+W_PLATE = (192, 32, 256, 64)     # the HALCYON LINE plate at the tail
+W_NUM = (0, 0, 32, 16)           # the fleet number, 417, on each side by the nose (its own quad: reads right both sides)
+
+WRECK = 4
+
+
+def scorch(p, r, cx, cy, rx, ry, k=0.9, rust=0.35):
+    """A burn: black at the heart, a rusted ring, a blistered brown rim (rows bottom-up)."""
+    R = p.reg(r)
+    h, w = R.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    nz = p.fbm(w, h, max(2.0, min(rx, ry) * 0.5), 3)
+    d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) + (nz - 0.5) * 0.7
+    black = p.hex('#121110')
+    rustc = p.hex('#5a2e1a')
+    brown = p.hex('#3e3226')
+    m1 = d < 0.65
+    m2 = (d >= 0.65) & (d < 0.85)
+    m3 = (d >= 0.85) & (d < 1.0)
+    R[m3] = R[m3] * (1 - k * 0.6) + brown * k * 0.6
+    R[m2] = R[m2] * (1 - k) + (rustc * rust + black * (1 - rust)) * k
+    R[m1] = R[m1] * (1 - k) + black * k
+    # flecks of rust through the black
+    fl = m1 & (p.rng.random((h, w)) < 0.06)
+    R[fl] = rustc
+
+
+def soot_plume(p, r, x0, x1, y0, height, k=0.75):
+    """Soot licked up from an opening: a dark tongue widening and fading as it climbs (rows bottom-up)."""
+    R = p.reg(r)
+    h, w = R.shape[:2]
+    c = p.hex('#0e0d0c')
+    for y in range(y0, min(h, y0 + height)):
+        t = (y - y0) / max(1, height)
+        spread = int((x1 - x0) * (0.15 + 0.5 * t))
+        wob = int(2 * math.sin(y * 0.7 + x0))
+        a, b = max(0, x0 - spread + wob), min(w, x1 + spread + wob)
+        kk = k * (1 - t) ** 1.4
+        R[y, a:b] = R[y, a:b] * (1 - kk) + c * kk
+
+
+def paint_wreck(path):
+    p = Canvas(256, seed=417, base=(0.2, 0.2, 0.2))
+
+    # --- the side elevation (u: rear 0 -> front 1 over 11 m; v: 0 at the sill line 0.3 m ->
+    # 1 at the roof edge 2.95 m). Window band v 0.32..0.74 (holes in the mesh: painted dark
+    # so a jitter crack never shows paint), skirt below, cant rail above.
+    S = W_SIDE
+    p.fill(S, '#8e8a78')                      # the cream of the city line
+    R = p.reg(S)
+    h, w = R.shape[:2]
+    p.rect(S, 0, 22, 256, 30, '#2e5a56')       # the teal waist stripe
+    p.rect(S, 0, 0, 256, 6, '#3a3a36')         # rubbing strip / skirt foot
+    p.tmottle(S, 10, 0.12, steps=4)
+    # window band: dark (the mesh cuts it open; behind it the inside)
+    p.rect(S, 0, 31, 256, 71, '#0c0c0c')
+    # the fire: hottest from mid-body to the rear door, the engine end blistered too
+    scorch(p, S, 120, 50, 95, 60, k=0.95, rust=0.4)
+    scorch(p, S, 28, 40, 40, 44, k=0.85, rust=0.55)
+    scorch(p, S, 205, 70, 30, 26, k=0.7, rust=0.6)
+    # soot plumes from each window bay over the cant rail
+    for x in range(8, 256, 24):
+        soot_plume(p, S, x, x + 14, 70, 26, k=0.8 if 40 < x < 200 else 0.5)
+    # blistered paint: pale flakes at the edge of the burn
+    for _ in range(140):
+        x, y = int(p.rng.random() * w), int(p.rng.random() * h)
+        if R[y, x].mean() > 0.25:
+            continue
+        if p.rng.random() < 0.3:
+            R[y, x] = p.hex('#6a5e4c')
+    # panel seams and rivet lines
+    for x in range(0, 256, 32):
+        R[0:31, x] *= 0.6
+        R[71:, x] *= 0.6
+    for x in range(2, 256, 4):
+        R[20, x] *= 0.7
+        R[86, x] *= 0.7
+    # rust runs from every rivet line down the skirt
+    p.runs(S, 0, 256, 30, 30, (4, 18), '#5a2e1a', 0.45)
+    p.grain(S, 0.07)
+
+    # --- the nose: windscreen opening (dark), the destination box above it, lamps, grille
+    F = W_FRONT
+    p.fill(F, '#8a8674')
+    p.rect(F, 0, 24, 64, 53, '#0c0c0c')        # windscreen hole (the mesh cuts it: z 1.3..2.45)
+    p.rect(F, 0, 16, 64, 22, '#2e5a56')
+    p.rect(F, 6, 6, 18, 12, '#1a1a18')         # headlamp sockets, empty
+    p.rect(F, 46, 6, 58, 12, '#1a1a18')
+    for y in range(2, 16, 2):
+        p.rect(F, 22, y, 42, y + 1, '#1e1e1c')  # the grille
+    scorch(p, F, 30, 40, 40, 30, k=0.85, rust=0.5)
+    soot_plume(p, F, 6, 58, 56, 8, k=0.8)
+    p.grain(F, 0.07)
+
+    # --- the tail: louvres over the engine bay, the rear window gone
+    Bk = W_BACK
+    p.fill(Bk, '#86826e')
+    p.rect(Bk, 4, 34, 60, 56, '#0c0c0c')
+    for y in range(6, 26, 3):
+        p.rect(Bk, 8, y, 56, y + 1, '#161614')
+    scorch(p, Bk, 32, 20, 34, 26, k=0.95, rust=0.45)
+    soot_plume(p, Bk, 4, 60, 56, 8, k=0.85)
+    p.rect(Bk, 18, 28, 46, 32, '#2a2622')      # number plate, unreadable
+    p.grain(Bk, 0.07)
+
+    # --- roof: blistered, rust blooms, soot, the hole's ragged edge charred
+    Rf = W_ROOF
+    p.fill(Rf, '#6c685a')
+    p.tmottle(Rf, 12, 0.15, steps=4)
+    scorch(p, Rf, 60, 32, 50, 30, k=0.95, rust=0.5)
+    for _ in range(10):
+        p.stain(Rf, p.rng.random() * 128, p.rng.random() * 64, 5, 3, '#5a2e1a', 0.6, 0.8, 0.5)
+    p.grain(Rf, 0.08)
+
+    # --- inside: charred to the frame, ash heaped against the walls
+    I = W_INSIDE
+    p.fill(I, '#141312')
+    p.mottle(I, 6, 0.3, steps=3)
+    for _ in range(12):
+        p.stain(I, p.rng.random() * 64, p.rng.random() * 64, 4, 3, '#2a2420', 0.6, 0.8, 0.5)
+    p.rect(I, 0, 0, 64, 6, '#3a3632')          # ash along the floor line
+    p.grain(I, 0.1)
+
+    # --- seat frames: black tube with rust, springs
+    Se = W_SEAT
+    p.fill(Se, '#181716')
+    for x in range(0, 32, 4):
+        p.rect(Se, x, 0, x + 1, 32, '#3a2416')
+    for y in range(3, 32, 5):
+        p.rect(Se, 0, y, 32, y + 1, '#2c2a28')
+    p.grain(Se, 0.1)
+
+    # --- melted tyre: slumped rubber, a bead of wire showing
+    T = W_TYRE
+    p.fill(T, '#151515')
+    p.mottle(T, 4, 0.3, steps=3)
+    for y in range(4, 32, 7):
+        p.rect(T, 0, y, 32, y + 1, '#2a2826')
+    p.stain(T, 16, 10, 10, 4, '#262422', 0.6, 0.7, 0.5)
+    p.grain(T, 0.08)
+
+    # --- wheel rim: scorched steel, bolt ring, rust
+    Wh = W_RIM
+    p.fill(Wh, '#3a3632')
+    yy, xx = np.mgrid[0:32, 0:32]
+    d = np.sqrt((xx - 15.5) ** 2 + (yy - 15.5) ** 2)
+    Rw = p.reg(Wh)
+    Rw[(d > 13)] = p.hex('#1a1918')
+    Rw[(d > 6) & (d < 7.5)] = p.hex('#24221f')
+    Rw[d < 3] = p.hex('#121110')
+    scorch(p, Wh, 18, 12, 14, 12, k=0.6, rust=0.7)
+    p.grain(Wh, 0.08)
+
+    # --- what is left of the glass: soot film, crazing
+    Gl = W_GLASS
+    p.fill(Gl, '#2a2e2e')
+    p.mottle(Gl, 6, 0.25, steps=3)
+    for _ in range(4):
+        p.crack(Gl, int(p.rng.random() * 32), int(p.rng.random() * 32), 30, f=1.8, wrap=False)
+    soot_plume(p, Gl, 0, 32, 0, 32, k=0.5)
+    p.grain(Gl, 0.06)
+
+    # --- bare scorched steel
+    M = W_METAL
+    p.fill(M, '#2c2a27')
+    p.tmottle(M, 8, 0.25, steps=4)
+    for _ in range(8):
+        p.stain(M, p.rng.random() * 64, p.rng.random() * 32, 6, 3, '#5a2e1a', 0.55, 0.8, 0.5)
+    p.runs(M, 0, 64, 30, 6, (6, 20), '#4a2618', 0.5)
+    p.grain(M, 0.08)
+
+    # --- ash and melted debris pooled on the road
+    As = W_ASH
+    p.fill(As, '#2a2826')
+    p.mottle(As, 6, 0.3, steps=4)
+    p.speckle(As, 120, '#4a4642', 0.8)
+    p.speckle(As, 60, '#0e0d0c', 0.9)
+    for _ in range(5):
+        p.stain(As, p.rng.random() * 64, p.rng.random() * 32, 7, 4, '#141312', 0.8, 0.6, 0.5)
+    p.grain(As, 0.1)
+
+    # --- the destination blind, scorched from the left: "...T IN SER..." survives
+    D = W_DEST
+    p.fill(D, '#0c0c0c')
+    p.sign_text(D, 2, 4, 'NOT IN', '#d8b44c', k=0.9)
+    p.sign_text(D, 2, 13, 'SERVICE', '#d8b44c', k=0.9)
+    scorch(p, D, 4, 18, 18, 22, k=1.0, rust=0.2)
+    scorch(p, D, 62, 6, 14, 10, k=1.0, rust=0.2)
+    p.rect(D, 0, 0, 64, 2, '#1e1d1b')
+    p.rect(D, 0, 22, 64, 32, '#1e1d1b')
+
+    # --- the tail plate: HALCYON LINE, a sun, the fleet number
+    Pl = W_PLATE
+    p.fill(Pl, '#26344a')
+    p.sign_text(Pl, (64 - p.sign_width('HALCYON')) // 2, 3, 'HALCYON', '#d4cfbc')
+    p.sign_text(Pl, (64 - p.sign_width('LINE', bold=False)) // 2, 12, 'LINE', '#a8a490', bold=False)
+    halcyon_sun(p, Pl, 32, 7, 3, '#c09440', 0.9)
+    scorch(p, Pl, 52, 8, 18, 14, k=0.9, rust=0.4)
+    p.grain(Pl, 0.06)
+
+    p.reg((0, 0, 256, 32))[:] = p.hex('#1a1918')   # spare row (future wrecks)
+    p.fill(W_NUM, '#8a8674')
+    p.sign_text(W_NUM, (32 - p.sign_width('417')) // 2, 4, '417', '#1c2a2c')
+    scorch(p, W_NUM, 28, 4, 8, 6, k=0.8, rust=0.5)
+    p.reg((0, 32, 256, 256))[:] = np.clip(p.reg((0, 32, 256, 256)), 0, 1)
+    p.posterize(40)
+    return p.save(path, 'T_CityWreck_D')
 
 
 # ---------------------------------------------------------------------------

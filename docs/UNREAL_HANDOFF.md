@@ -209,11 +209,11 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
 
 ## City kit (1.1b, 1.3, 2.2, 2.7)
 
-`art/props/build_city_kit.py` writes 35 `SM_` pieces to `art/export/unreal/props/city/` (list and
+`art/props/build_city_kit.py` writes 36 `SM_` pieces to `art/export/unreal/props/city/` (list and
 pivots: art/README.md "Static props"). Import as the fixtures below: Static Mesh, Combine Meshes on,
-Import Collision on (`UCX_`), sockets from `SOCKET_` empties, Uniform Scale 1.0. Four materials, one
-per atlas: `M_CityKit`, `M_CityStreet`, `M_CitySigns` (opaque, BaseColor = texture x vertex colour
-AO) and `M_CityCutout` (**Masked**, opacity mask = the texture's alpha, clip 0.5, two-sided: the
+Import Collision on (`UCX_`), sockets from `SOCKET_` empties, Uniform Scale 1.0. Five materials, one
+per atlas: `M_CityKit`, `M_CityStreet`, `M_CitySigns`, `M_CityWreck` (the burned bus `SM_Bus_Burned`;
+opaque, BaseColor = texture x vertex colour AO) and `M_CityCutout` (**Masked**, opacity mask = the texture's alpha, clip 0.5, two-sided: the
 chain-link, scaffold netting, chalk and puddle decals; the web build alpha-tests at 0.5 and batches
 it apart). Okoye's `emit_sign` and the lamp's `emit_lamp` take `MI_CitySigns_Emit` /
 `MI_CityStreet_Emit` (unlit; the sign glows by day at ~0.9, the dead last R is painted dark in the

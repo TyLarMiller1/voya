@@ -268,5 +268,23 @@
     },
     "CapsuleHalfHeightCm": 87.5,
     "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "title_main__default",
+    "Scene": "title_main",
+    "Spawn": "default",
+    "Location": {
+      "X": 4640,
+      "Y": 3950,
+      "Z": 15
+    },
+    "Yaw": -76,
+    "CapsuleLocation": {
+      "X": 4640,
+      "Y": 3950,
+      "Z": 102.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
   }
 ]

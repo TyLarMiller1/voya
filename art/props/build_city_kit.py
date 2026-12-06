@@ -57,7 +57,7 @@ from citykit_atlas import *  # noqa: E402,F401,F403
 import citykit_atlas as ca  # noqa: E402
 
 ROOT = ca.ROOT
-SLOT = {KIT: 'kit', STREET: 'street', SIGNS: 'signs', CUT: 'cut'}  # noqa: F405
+SLOT = {KIT: 'kit', STREET: 'street', SIGNS: 'signs', CUT: 'cut', WRECK: 'wreck'}  # noqa: F405
 
 
 # ---------------------------------------------------------------------------
@@ -618,12 +618,13 @@ def okoye_repair(mats, coll):
     m.use(KIT)  # noqa: F405
     for s in (-1, 1):
         m.box(V(s * 2.85, -0.06, G / 2), (0.3, 0.12, G), {'-y': K_TRIM, '+x': K_TRIM, '-x': K_TRIM, '+z': K_SILL, '-z': K_CONCRETE, '+y': K_TRIM}, skip=('+y', '-z'), seed=s)  # noqa: F405
-    # the lightbox: a deep box; its face is the emit_ part
-    sz0, sz1 = G - 1.0, G - 0.12
+    # the lightbox: a deep box; its face (5.0 x 1.25 m, the 4:1 of its 128 x 32 region, so
+    # the letters land square and big enough to read across the road) is the emit_ part
+    sz0, sz1 = G - 1.43, G - 0.08
     m.box(V(0, -0.16, (sz0 + sz1) / 2), (5.4, 0.32, sz1 - sz0), {'-y': K_DARK, '+y': K_TRIM, '+x': K_TRIM, '-x': K_TRIM, '+z': K_TARROOF, '-z': K_TRIM}, skip=('+y',), seed=2)  # noqa: F405
     e = KMesh()
     e.use(SIGNS)  # noqa: F405
-    e.qn([V(-2.6, -0.36, sz0 + 0.05), V(2.6, -0.36, sz0 + 0.05), V(2.6, -0.36, sz1 - 0.05), V(-2.6, -0.36, sz1 - 0.05)], G_OKOYE, (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])  # noqa: F405
+    e.qn([V(-2.5, -0.36, sz0 + 0.05), V(2.5, -0.36, sz0 + 0.05), V(2.5, -0.36, sz1 - 0.05), V(-2.5, -0.36, sz1 - 0.05)], G_OKOYE, (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])  # noqa: F405
     emit = e.to_object('emit_sign', mats, coll)
     m.use(KIT)  # noqa: F405
     # the shopfront matches the 1_2 interior (shop x -3..3; the storefront wall 0.2 thick):
@@ -1168,6 +1169,211 @@ def decal(mats, coll, name, r, L, Wd):
     return finish(m, name, mats, [], coll)
 
 
+def bus_burned(mats, coll):
+    """
+    SM_Bus_Burned: a city-line bus that burned where it stopped and was never towed. The shell
+    is all that is left: the windows blown out (a few sooted shards still in their frames),
+    the inside gutted to seat frames and ash, a hole where the roof gave over the middle, the
+    tyres melted flat so it sits nose-down and leans to the kerb, the cream and teal livery
+    surviving only at the ends, soot climbing from every window bay. 1.3 (curfew walk) and
+    2.2 (Peter's route by day) pass it; in the 2.7 chase a barricade closes it off.
+
+    11 m x 2.5 m x 3 m, pivot at the base centre, front (+X) to the nose, the doors on the kerb
+    side (-Y). Its own atlas, T_CityWreck_D (M_CityWreck). Sockets: SOCKET_Door (the front
+    doorway at road level, outside), SOCKET_Scuff (road level by the rear wheel on the kerb
+    side: 2.2's scuff marks), SOCKET_Roof (the hole in the roof: a smoke wisp or rain drip).
+    UCX: the lower body and the upper shell (the roof hole is not a way in).
+    """
+    name = 'SM_Bus_Burned'
+    m = KMesh(density=24)
+    m.use(WRECK)  # noqa: F405
+    L, Wd = 11.0, 2.5
+    X0, X1 = -L / 2, L / 2
+    Y = Wd / 2
+    ZS, ZW0, ZW1, ZT = 0.3, 1.15, 2.25, 2.95     # sill, window band, roof edge
+    FLOOR = 0.62
+
+    def ev(x, z):
+        """Side elevation UV on W_SIDE: u along the body (rear 0, nose 1), v sill 0 .. roof edge 1."""
+        return ((x - X0) / L, (z - ZS) / (ZT - ZS))
+
+    def side(x0, x1, z0, z1, s, inner=True):
+        """A panel of the side wall at y = s*Y, painted from the elevation, its inside charred."""
+        pts = [V(x0, s * Y, z0), V(x1, s * Y, z0), V(x1, s * Y, z1), V(x0, s * Y, z1)]
+        m.qn(pts, W_SIDE, (0, s, 0), [ev(x0, z0), ev(x1, z0), ev(x1, z1), ev(x0, z1)])  # noqa: F405
+        if inner:
+            yi = s * (Y - 0.04)
+            m.qn([V(x0, yi, z0), V(x1, yi, z0), V(x1, yi, z1), V(x0, yi, z1)], m.sub(W_INSIDE, x1 - x0, z1 - z0), (0, -s, 0))  # noqa: F405
+
+    # window bays: pillars at these x; the bays between are open
+    pillars = [X0 + 0.25] + [X0 + 0.95 + 1.12 * k for k in range(8)] + [X1 - 1.55, X1 - 0.12]
+    PW = 0.12
+    DOOR0, DOOR1 = X1 - 1.5, X1 - 0.55       # the front doorway, kerb side
+    ARCH = ((3.75, 0.62), (-2.55, 0.75))     # wheel arches: centre x, half width
+    for s in (-1, 1):
+        # skirt with the arches cut out (the arch top stays) and the doorway on the kerb side
+        cuts = [(a - hw, a + hw) for a, hw in ARCH]
+        if s < 0:
+            cuts.append((DOOR0, DOOR1))
+        cuts.sort()
+        x = X0
+        for a, b in cuts:
+            if a > x:
+                side(x, a, ZS, ZW0, s)
+            x = b
+        side(x, X1, ZS, ZW0, s)
+        for a, hw in ARCH:
+            side(a - hw, a + hw, 0.98, ZW0, s)
+            # the arch's dark inner wall
+            yi = s * (Y - 0.36)
+            m.qn([V(a - hw, yi, ZS - 0.05), V(a + hw, yi, ZS - 0.05), V(a + hw, yi, 0.98), V(a - hw, yi, 0.98)], m.sub(W_INSIDE, 2 * hw, 0.7), (0, s, 0))  # noqa: F405
+        # cant rail above the windows
+        for k in range(4):
+            a, b = X0 + k * L / 4, X0 + (k + 1) * L / 4
+            side(a, b, ZW1, ZT, s)
+        # pillars between the open bays (the doorway is open full height)
+        for px in pillars:
+            if s < 0 and px > DOOR0 - 0.06:
+                continue
+            side(px - PW / 2, px + PW / 2, ZW0, ZW1, s)
+        if s < 0:
+            side(DOOR1, X1, ZW0, ZW1, s)
+            side(DOOR0 - 0.1, DOOR0, ZW0, ZW1, s)
+        # sooted shards still in the frames: a jagged row along the foot of some bays
+        for k, px in enumerate(pillars[:-1]):
+            nx = pillars[k + 1]
+            if (k + (s > 0)) % 3 != 0 or (s < 0 and DOOR0 - 0.3 < nx and px < DOOR1):
+                continue
+            ys = s * (Y - 0.02)
+            a, b = px + PW / 2, nx - PW / 2
+            n = 3
+            for i in range(n):
+                xa = a + (b - a) * i / n
+                xb = a + (b - a) * (i + 1) / n
+                hgt = 0.18 + 0.22 * ((k * 7 + i * 3) % 5) / 4
+                m.qn([V(xa, ys, ZW0), V(xb, ys, ZW0), V((xa + xb) / 2 + 0.05 * (i - 1), ys, ZW0 + hgt)], W_GLASS, (0, s, 0), [(0, 0), (1, 0), (0.5, 1)])  # noqa: F405
+    # number plates on the sides near the nose, each written the right way round
+    for s in (-1, 1):
+        ys = s * (Y + 0.006)
+        xa, xb = X1 - 1.4, X1 - 0.85
+        uv = [(0, 0), (1, 0), (1, 1), (0, 1)] if s < 0 else [(1, 0), (0, 0), (0, 1), (1, 1)]
+        m.qn([V(xa, ys, 0.55), V(xb, ys, 0.55), V(xb, ys, 0.8), V(xa, ys, 0.8)], W_NUM, (0, s, 0), uv)  # noqa: F405
+
+    # --- the nose (x = X1): below and above the windscreen, its pillars; the destination box
+    def end(x, s, r, z_hole0, z_hole1):
+        def uv(y, z):
+            return ((y * s) / Wd + 0.5, (z - ZS) / (ZT - ZS))
+        for (y0, y1, z0, z1) in ((-Y, Y, ZS, z_hole0), (-Y, Y, z_hole1, ZT), (-Y, -Y + 0.14, z_hole0, z_hole1), (Y - 0.14, Y, z_hole0, z_hole1), (-0.05, 0.05, z_hole0, z_hole1)):
+            pts = [V(x, y0, z0), V(x, y1, z0), V(x, y1, z1), V(x, y0, z1)]
+            m.qn(pts, r, (s, 0, 0), [uv(y0, z0), uv(y1, z0), uv(y1, z1), uv(y0, z1)])
+            xi = x - s * 0.04
+            m.qn([V(xi, y0, z0), V(xi, y1, z0), V(xi, y1, z1), V(xi, y0, z1)], m.sub(W_INSIDE, y1 - y0, z1 - z0), (-s, 0, 0))  # noqa: F405
+    end(X1, 1, W_FRONT, 1.3, 2.45)  # noqa: F405
+    end(X0, -1, W_BACK, 1.5, 2.5)  # noqa: F405
+    # destination box over the windscreen, proud of the nose; a cracked shard left low in the screen
+    m.qn([V(X1 + 0.03, -0.75, 2.52), V(X1 + 0.03, 0.75, 2.52), V(X1 + 0.03, 0.75, 2.86), V(X1 + 0.03, -0.75, 2.86)], W_DEST, (1, 0, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])  # noqa: F405
+    m.qn([V(X1 - 0.01, 0.1, 1.3), V(X1 - 0.01, 0.9, 1.3), V(X1 - 0.01, 0.35, 1.72)], W_GLASS, (1, 0, 0), [(0, 0), (1, 0), (0.4, 1)])  # noqa: F405
+    m.qn([V(X0 - 0.03, -0.45, 0.9), V(X0 - 0.03, 0.45, 0.9), V(X0 - 0.03, 0.45, 1.2), V(X0 - 0.03, -0.45, 1.2)], W_PLATE, (-1, 0, 0), [(1, 0), (0, 0), (0, 1), (1, 1)])  # noqa: F405
+    # bumpers (bare steel), a mirror arm bent back on the kerb side
+    m.box(V(X1 + 0.08, 0, 0.5), (0.16, Wd + 0.04, 0.22), W_METAL, seed=1)  # noqa: F405
+    m.box(V(X0 - 0.08, 0, 0.5), (0.16, Wd + 0.04, 0.22), W_METAL, seed=2)  # noqa: F405
+    m.tube([V(X1 - 0.1, -Y, 2.2), V(X1 + 0.15, -Y - 0.3, 2.3), V(X1 + 0.05, -Y - 0.38, 1.95)], 0.02, 4, W_METAL, caps=False)  # noqa: F405
+    m.box(V(X1 + 0.05, -Y - 0.38, 1.82), (0.06, 0.18, 0.28), W_METAL, rot=pk.rot_z(25), seed=3)  # noqa: F405
+
+    # --- the floor inside, and ash heaped on it
+    for (xa, xb, ya, yb) in ((X0, DOOR0, -Y, Y), (DOOR0, X1, -Y + 0.35, Y), (DOOR1, X1, -Y, -Y + 0.35)):
+        m.qn([V(xa, ya, FLOOR), V(xb, ya, FLOOR), V(xb, yb, FLOOR), V(xa, yb, FLOOR)], m.sub(W_INSIDE, xb - xa, yb - ya), (0, 0, 1))  # noqa: F405
+    # the underside (seen past the skirt from across the road): dark steel
+    m.qn([V(X0, -Y, ZS), V(X1, -Y, ZS), V(X1, Y, ZS), V(X0, Y, ZS)], W_METAL, (0, 0, -1))  # noqa: F405
+    for k, (x, y, sx, sy) in enumerate(((-1.2, 0.3, 1.6, 1.0), (1.8, -0.4, 1.2, 0.8), (-3.6, -0.2, 1.0, 1.1))):
+        pts = [V(x + sx / 2 * math.cos(a), y + sy / 2 * math.sin(a), FLOOR + 0.01 + (0.08 if j % 2 else 0.0)) for j, a in enumerate(np.linspace(0, 2 * math.pi, 7)[:-1])]
+        m.quad(pts, m.sub(W_ASH, sx, sy), [(0.5 + 0.5 * math.cos(a), 0.5 + 0.5 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 7)[:-1]])  # noqa: F405
+    # seat frames, both sides, some gone: a pan and a back of black tube each
+    for s in (-1, 1):
+        for k in range(9):
+            if (k * 5 + (s > 0) * 3) % 7 == 0:
+                continue
+            x = X0 + 1.1 + 0.95 * k
+            if s < 0 and x > DOOR0 - 0.6:
+                continue
+            yc = s * (Y - 0.5)
+            m.box(V(x, yc, FLOOR + 0.42), (0.42, 0.82, 0.05), W_SEAT, seed=k * 2 + (s > 0), skip=('-z',))  # noqa: F405
+            m.box(V(x - 0.2, yc, FLOOR + 0.75), (0.05, 0.82, 0.6), W_SEAT, rot=Matrix.Rotation(math.radians(-8 * s if k % 2 else 4), 3, 'Y'), seed=k + 20)  # noqa: F405
+            m.box(V(x, yc, FLOOR + 0.2), (0.05, 0.05, 0.4), W_SEAT, seed=k + 40, skip=('+z', '-z'))  # noqa: F405
+
+    # --- the roof: a grid of panels (top and the charred underside), the middle bays fallen
+    # in; the ribs that held them sag into the cabin
+    NU, NV = 11, 3
+    HOLE = {(4, 1), (5, 1), (5, 2), (6, 1)}
+
+    CH = 0.16   # the roof's rounded shoulder: in this far from each side, up this much
+    YR = Y - CH
+
+    def rz(u, v):
+        y = -YR + 2 * YR * v / NV
+        return ZT + 0.1 + 0.06 * (1 - (y / YR) ** 2)
+
+    for s in (-1, 1):
+        for k in range(4):
+            a, b = X0 + k * L / 4, X0 + (k + 1) * L / 4
+            m.qn([V(a, s * Y, ZT), V(b, s * Y, ZT), V(b, s * YR, ZT + 0.1), V(a, s * YR, ZT + 0.1)], m.sub(W_ROOF, b - a, 0.2), (0, s, 1))  # noqa: F405
+    for x, s in ((X1, 1), (X0, -1)):
+        m.qn([V(x, -Y, ZT), V(x, Y, ZT), V(x, YR, ZT + 0.1), V(x, -YR, ZT + 0.1)], m.sub(W_METAL, Wd, 0.1), (s, 0, 0))  # noqa: F405
+
+    for i in range(NU):
+        for j in range(NV):
+            if (i, j) in HOLE:
+                continue
+            xa, xb = X0 + L * i / NU, X0 + L * (i + 1) / NU
+            ya, yb = -YR + 2 * YR * j / NV, -YR + 2 * YR * (j + 1) / NV
+            pts = [V(xa, ya, rz(i, j)), V(xb, ya, rz(i, j)), V(xb, yb, rz(i, j + 1)), V(xa, yb, rz(i, j + 1))]
+            m.qn(pts, W_ROOF, (0, 0, 1), [(i / NU, j / NV), ((i + 1) / NU, j / NV), ((i + 1) / NU, (j + 1) / NV), (i / NU, (j + 1) / NV)])  # noqa: F405
+            m.qn([p - V(0, 0, 0.05) for p in pts], m.sub(W_INSIDE, xb - xa, yb - ya), (0, 0, -1))  # noqa: F405
+    # the hole's ribs: bent hoops dropping into the cabin
+    for x in (X0 + L * 4.5 / NU, X0 + L * 5.5 / NU, X0 + L * 6.4 / NU):
+        sag = 0.55 if abs(x - (X0 + L * 5.5 / NU)) < 0.1 else 0.3
+        m.tube([V(x, -Y, ZT), V(x, -0.3, ZT - sag * 0.6), V(x + 0.1, 0.4, ZT - sag), V(x, Y, ZT)], 0.03, 4, W_METAL, caps=False)  # noqa: F405
+    # a slab of roof skin hanging in through the hole
+    hx = X0 + L * 5 / NU
+    m.qn([V(hx, -0.35, ZT), V(hx + 0.9, -0.35, ZT), V(hx + 0.8, 0.2, ZT - 0.9), V(hx + 0.1, 0.25, ZT - 1.0)], m.sub(W_ROOF, 0.9, 1.0), (0, -0.7, 0.7))  # noqa: F405
+    m.qn([V(hx + 0.1, 0.25, ZT - 1.0), V(hx + 0.8, 0.2, ZT - 0.9), V(hx + 0.9, -0.35, ZT), V(hx, -0.35, ZT)], m.sub(W_INSIDE, 0.9, 1.0), (0, 0.7, -0.7))  # noqa: F405
+
+    # --- the doors: two folding leaves hanging open in the doorway, one off its top hinge
+    m.box(V(DOOR0 + 0.2, -Y - 0.1, 1.3), (0.4, 0.03, 1.75), W_METAL, rot=pk.rot_z(-35), seed=5)  # noqa: F405
+    m.box(V(DOOR1 - 0.18, -Y - 0.12, 1.2), (0.4, 0.03, 1.65), W_METAL, rot=pk.rot_xyz(6, 0, 40), seed=6)  # noqa: F405
+    # the step well
+    m.qn([V(DOOR0, -Y, ZS + 0.05), V(DOOR1, -Y, ZS + 0.05), V(DOOR1, -Y + 0.35, ZS + 0.05), V(DOOR0, -Y + 0.35, ZS + 0.05)], m.sub(W_INSIDE, 0.95, 0.35), (0, 0, 1))  # noqa: F405
+    m.qn([V(DOOR0, -Y + 0.35, ZS + 0.05), V(DOOR1, -Y + 0.35, ZS + 0.05), V(DOOR1, -Y + 0.35, FLOOR), V(DOOR0, -Y + 0.35, FLOOR)], m.sub(W_INSIDE, 0.95, 0.3), (0, -1, 0))  # noqa: F405
+
+    # --- wheels: melted flat, the rims sitting on what is left (front single, rear dual)
+    for a, dual in ((3.75, False), (-2.55, True)):
+        for s in (-1, 1):
+            yw = s * (Y - 0.2)
+            c = V(a, yw, 0.4)
+            m.cyl(c - V(0, 0.15, 0), c + V(0, 0.15, 0), 0.47, 10, W_TYRE, caps=True, cap_r=W_TYRE)  # noqa: F405
+            # the rim disc on the outside face, proud of the slumped rubber
+            ro = c + V(0, s * 0.16, 0.04)
+            ring = [ro + V(0.33 * math.cos(2 * math.pi * k / 8), 0, 0.33 * math.sin(2 * math.pi * k / 8)) for k in range(8)]
+            ids = [m.vert(q) for q in (ring if s < 0 else ring[::-1])]
+            uvs = [m._uv(W_RIM, 0.5 + 0.5 * math.cos(2 * math.pi * k / 8), 0.5 + 0.5 * math.sin(2 * math.pi * k / 8)) for k in range(8)]  # noqa: F405
+            m.f.append((ids, uvs if s < 0 else uvs[::-1]))
+            # the melted rubber pooled on the road around it
+            m.qn([V(a - 0.6, yw - 0.3, 0.012), V(a + 0.6, yw - 0.3, 0.012), V(a + 0.6, yw + 0.3, 0.012), V(a - 0.6, yw + 0.3, 0.012)], m.sub(W_TYRE, 1.2, 0.6), (0, 0, 1))  # noqa: F405
+    # ash and debris spilled from the doorway onto the road
+    dx = (DOOR0 + DOOR1) / 2
+    pts = [V(dx + 0.9 * math.cos(a), -Y - 0.45 + 0.42 * math.sin(a) * (1.4 if math.sin(a) < 0 else 0.6), 0.014) for a in np.linspace(0, 2 * math.pi, 9)[:-1]]
+    m.quad(pts, m.sub(W_ASH, 1.8, 0.9), [(0.5 + 0.5 * math.cos(a), 0.5 + 0.5 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 9)[:-1]])  # noqa: F405
+
+    # nose down on the melted front tyres, leaning to the kerb
+    Rt = Matrix.Rotation(math.radians(1.1), 3, 'Y') @ Matrix.Rotation(math.radians(1.6), 3, 'X')
+    for i, v in enumerate(m.v):
+        if v.z > 0.02:
+            m.v[i] = Rt @ v + V(0, 0, 0.02)
+    cols = [((0, 0, (ZS + ZW0) / 2), (L + 0.3, Wd + 0.05, ZW0 - ZS + 0.6)), ((0, 0, (ZW0 + ZT) / 2 + 0.05), (L, Wd, ZT - ZW0 + 0.1))]
+    socks = [('SOCKET_Door', (dx, -Y - 0.5, 0.0)), ('SOCKET_Scuff', (-2.55 - 1.2, -Y - 0.7, 0.0)), ('SOCKET_Roof', (X0 + L * 5.5 / NU, 0.2, ZT))]
+    return finish(m, name, mats, cols, coll, socks=socks)
+
+
 # ---------------------------------------------------------------------------
 
 def materials(imgs):
@@ -1225,6 +1431,7 @@ BUILDERS = [
     lambda M, C: decal(M, C, 'SM_Decal_Hopscotch', C_HOPSCOTCH, 1.15, 2.3),  # noqa: F405
     lambda M, C: decal(M, C, 'SM_Decal_Puddle_A', C_PUDDLE_A, 2.6, 1.3),  # noqa: F405
     lambda M, C: decal(M, C, 'SM_Decal_Puddle_B', C_PUDDLE_B, 2.2, 1.1),  # noqa: F405
+    lambda M, C: bus_burned(M, C),
 ]
 
 # AO bake settings by piece: (distance, strength, lift)
@@ -1263,7 +1470,8 @@ def main():
     imgs = [ca.paint_kit(os.path.join(ROOT, 'art/textures/T_CityKit_D.png')),
             ca.paint_street(os.path.join(ROOT, 'art/textures/T_CityStreet_D.png')),
             ca.paint_signs(os.path.join(ROOT, 'art/textures/T_CitySigns_D.png')),
-            ca.paint_cutout(os.path.join(ROOT, 'art/textures/T_CityCutout_D.png'))]
+            ca.paint_cutout(os.path.join(ROOT, 'art/textures/T_CityCutout_D.png')),
+            ca.paint_wreck(os.path.join(ROOT, 'art/textures/T_CityWreck_D.png'))]
     mats = materials(imgs)
     coll = bpy.context.scene.collection
     built = [b(mats, coll) for b in BUILDERS]
