@@ -1962,7 +1962,7 @@ async function foleyPlaceholders(browser) {
   await page.keyboard.up('KeyW');
   const st = await page.evaluate(() => {
     const g = window.__game;
-    const lino = g.scenes.current.collision.boxes.find((b) => b.name === 'floor_lino');
+    const lino = g.scenes.current.collision.boxes.find((b) => b.name === 'UCX_SM_PH_Lino_00');
     return { box: lino?.surface, under: g.player.state.surface, bank: g.audio.steps?.tile?.length ?? 0 };
   });
   check('foley: 1.4\'s kitchen floor is tile underfoot, with a tile step bank', st.box === 'tile' && st.under === 'tile' && st.bank > 0, JSON.stringify(st));
@@ -2203,6 +2203,105 @@ async function peterHomeRound4(browser) {
   check("1_4 back step: Leah's screens run low (<= 0.15) beside Peter's (>= 0.8), his glint back with his suit, captions in the low band",
     step.leah.length === 2 && step.leah.every((v) => v <= 0.15) && step.peter.some((v) => v >= 0.8) && stepGlow.glint === true && step.low === true, JSON.stringify({ step, stepGlow }));
   check('no console errors (1_4 round 4)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.4 round 5 (FEEL r5 #2 #10 #11, ART r5 #6 #8, ENG r5): talking to Milo plays his line, Dana's
+ * retort from the kitchen and Peter's answer as one exchange (in script order, back to back, the
+ * listeners' heads going to the speaker); Dana and Peter have no line prompt of their own; the
+ * doors' colliders come from their models and turn with them; the lino is SM_PH_Lino (tile); a
+ * badge already examined is not pushed in on again at the fridge; the back step's shots.
+ */
+async function peterHomeRound5(browser) {
+  const page = await newPage(browser, 'peter-home-r5');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const doors = await page.evaluate(() => {
+    const c = window.__game.scenes.current.collision.boxes;
+    const d = (n) => {
+      const b = c.find((x) => x.name === n);
+      return b ? { w: +(b.max.x - b.min.x).toFixed(3), d: +(b.max.z - b.min.z).toFixed(3), cx: +((b.min.x + b.max.x) / 2).toFixed(3), cz: +((b.min.z + b.max.z) / 2).toFixed(3), rot: +b.rotY.toFixed(3) } : null;
+    };
+    const ids = window.__game.data.scenes.scenes['1_4'].interactables.map((i) => i.id);
+    return { front: d('door_front'), back: d('door_back'), lino: c.find((x) => x.name === 'UCX_SM_PH_Lino_00')?.surface ?? null, ids };
+  });
+  check('1_4: both doors have colliders the size of their models (0.85 m slab), centred on the shut slab; the lino is its own tile piece; no Dana/Peter line prompts',
+    doors.front && doors.back && Math.abs(doors.front.w - 0.85) < 0.01 && Math.abs(doors.front.cx - 2.625) < 0.01 && Math.abs(doors.back.cx - 0.275) < 0.01 && doors.lino === 'tile' && !doors.ids.includes('1_4_dana') && !doors.ids.includes('1_4_peter'),
+    JSON.stringify(doors));
+  // the ceiling (ART r5 #8: no stamped blot every 0.6 m): from the dining end, looking up toward the kitchen
+  await look(page, -0.8, 0, 1.6, -60, 32);
+  await frames(page, 6);
+  await shot(page, 'peter-home-r5-ceiling.png', { still: true });
+  // Milo: one exchange, Milo -> Dana -> Peter, back to back
+  await page.evaluate(() => {
+    window.__lines = [];
+    const g = window.__game;
+    g.events.on('dialogue:line', ({ id }) => window.__lines.push([id, g.scenes.current.t, g.scenes.current.people.get('milo').headYaw]));
+  });
+  await aim(page, [-0.75, 0, -1.0], [-1.45, 1.0, -1.7]);
+  await until(page, () => window.__game.interaction.target?.id === '1_4_milo');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  const chained = await until(page, () => window.__lines.some((l) => l[0] === '1_4_050_peter'));
+  await frames(page, 20);
+  const heads = await page.evaluate(() => {
+    const sc = window.__game.scenes.current;
+    return { milo: +sc.people.get('milo').headYaw.toFixed(2), june: +sc.people.get('june').headYaw.toFixed(2) };
+  });
+  const lines = await page.evaluate(() => window.__lines.map((l) => [l[0], +l[1].toFixed(2)]));
+  const order = lines.map((l) => l[0]).join(',');
+  const gaps = [lines[1][1] - lines[0][1], lines[2][1] - lines[1][1]];
+  check('1_4: Milo, Dana (from the kitchen) and Peter play as one exchange, in script order, with no walk or press between them',
+    chained && order === '1_4_030_milo,1_4_040_dana,1_4_050_peter' && gaps.every((g) => g < 8), JSON.stringify({ lines, heads }));
+  const obj = await until(page, () => !window.__game.dialogue.currentOn('main') && window.__game.objectives.current === '1_4_say_hi_june');
+  // June next: the game starts from her hello
+  await aim(page, [-1.05, 0, 0.4], [-2.15, 0.85, -0.3]);
+  await until(page, () => window.__game.interaction.target?.id === '1_4_june');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  const game = await until(page, () => window.__game.flags.get('1_4_game') === 1 && window.__game.objectives.current === '1_4_play_count');
+  const words = await page.evaluate(() => window.__game.data.objectives.objectives['1_4_play_seek'].text);
+  check("1_4: after the exchange the objective asks for June, and her hello starts the game; the seek objective reads as Leah's, not a rule",
+    obj && game && !/hiss|screen|when close/i.test(words), words);
+  // the badge already examined: the fridge hands the squash over without a second push-in
+  const fridge = await page.evaluate(async () => {
+    const g = window.__game;
+    for (const k of ['1_4_plates_set', '1_4_badge_seen']) g.flags.set(k, true);
+    g.flags.set('1_4_game', 5);
+    let cut = null;
+    const off = g.events.on('cutscene:start', (e) => { cut = e?.id ?? 'some'; });
+    return { cut };
+  });
+  await aim(page, [2.5, 0, -1.5], [3.18, 1.0, -1.5]);
+  await frames(page, 4);
+  const fridgeFocus = await until(page, () => window.__game.interaction.target?.id === '1_4_fridge_seen');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  await frames(page, 30);
+  const after = await page.evaluate(() => ({ playing: window.__game.cutscenes.playing, held: window.__game.flags.get('1_4_squash_held'), obj: window.__game.objectives.current }));
+  check('1_4: with the badge already seen, the fridge gives the squash with no second badge push-in', fridgeFocus && !after.playing && after.held === true && after.obj === '1_4_set_squash', JSON.stringify({ fridge, after }));
+  // the back step: the cut points land on line starts and the set-ups differ
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('1_4_squash_held', false);
+    g.flags.set('1_4_squash_set', true);
+    g.events.emit('custom', { event: '1_4.back_step' });
+  });
+  await until(page, () => window.__game.cutscenes.playing === '1_4_back_step');
+  const shots = ['wide', 'two_shot', 'leah_ots', 'peter_single', 'leah_close', 'two_shot_nudge', 'pull_out'];
+  const evs = await page.evaluate(() => window.__game.data.cutscenes.cutscenes['1_4_back_step'].events);
+  for (const name of shots) {
+    const t = evs.find((e) => e.name === name).t + 0.9;
+    await until(page, (t) => window.__game.cutscenes.time >= t, t);
+    await shot(page, `peter-home-r5-step-${name}.png`, { still: true });
+  }
+  check('no console errors (1_4 round 5)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -4876,7 +4975,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, titleKeyArt, quitToTitle, quitConfirm };
+    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, titleKeyArt, quitToTitle, quitConfirm };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -4910,6 +5009,7 @@ async function feelUiRound3(browser) {
       await peterHomeActing(browser);
       await peterHomeStaging(browser);
       await peterHomeRound4(browser);
+      await peterHomeRound5(browser);
       await foleyPlaceholders(browser);
       await endCard(browser);
       await engineFixes(browser);
