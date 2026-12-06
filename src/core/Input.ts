@@ -84,6 +84,8 @@ export const STICK = {
 const MOUSE_RAD = 0.0013;
 /** Single-event mouse deltas larger than this are glitches, not hand motion. */
 const MOUSE_SPIKE = 350;
+/** Pixels of mouse movement in one event that count as using the mouse (lastDevice 'kbm'). */
+const MOUSE_DEVICE_MIN = 2;
 
 /** Radial deadzone + rescale into out[0..1]. Writes the result to v. */
 function radial(v: { x: number; y: number }, x: number, y: number, inner: number, outer: number): number {
@@ -162,8 +164,16 @@ export class Input {
   runMode: 'hold' | 'toggle' = 'hold';
   /** Right-stick look multiplier (the mouse uses the `sensitivity` passed to getLook). */
   padSensitivity = 1;
-  /** Flip the right stick's vertical axis only (settings.padInvertY), on top of the global invertY. */
+  /**
+   * The two invert settings are independent (FEEL r2 #17): `invertY` (MOUSE INVERT Y)
+   * flips the mouse only, `padInvertY` (PAD INVERT Y) the right stick only. PlayerController
+   * flips the whole look delta by `invertY` (applyLook), so getLook pre-flips the stick's term
+   * whenever `mouseInvertY` is on: the stick ends up inverted exactly when padInvertY is.
+   * Unreal: two Enhanced Input modifiers (Negate Y) on the mouse and the stick mappings.
+   */
   padInvertY = false;
+  /** settings.invertY (see padInvertY). */
+  mouseInvertY = false;
   /** Pad preset: 'southpaw' swaps the sticks (left looks, right moves); buttons are unchanged. */
   get padLayout(): PadLayout {
     return this._padLayout;
@@ -234,7 +244,10 @@ export class Input {
       if (Math.abs(e.movementX) > MOUSE_SPIKE || Math.abs(e.movementY) > MOUSE_SPIKE) return;
       this.mouseDX += e.movementX;
       this.mouseDY += e.movementY;
-      this.lastDevice = 'kbm';
+      // only a real move hands the prompts back to the keyboard: browsers send zero-movement
+      // mousemoves of their own (pointer lock granted, layout under the cursor), and one of
+      // those flipped a pad player's prompts back to "E" (ART r2: the prompt stayed on the key)
+      if (Math.abs(e.movementX) + Math.abs(e.movementY) >= MOUSE_DEVICE_MIN) this.lastDevice = 'kbm';
     });
     // the tuning dial reads the wheel (dialInput); the page itself never scrolls
     window.addEventListener(
@@ -297,10 +310,11 @@ export class Input {
       this.padSensitivity = Number.isFinite(ps) && ps > 0 ? ps : 1;
       this.padLayout = settings.get('padLayout');
       this.padInvertY = settings.get('padInvertY') === true;
+      this.mouseInvertY = settings.get('invertY') === true;
     };
     apply();
     events.on('settings:changed', ({ key }) => {
-      if (key === 'keyBindings' || key === 'padBindings' || key === 'runMode' || key === 'padSensitivity' || key === 'padLayout' || key === 'padInvertY') apply();
+      if (key === 'keyBindings' || key === 'padBindings' || key === 'runMode' || key === 'padSensitivity' || key === 'padLayout' || key === 'padInvertY' || key === 'invertY') apply();
     });
   }
 
@@ -458,7 +472,10 @@ export class Input {
       if (pad.buttons[13]?.pressed) this.padMove.y = -1;
       if (pad.buttons[14]?.pressed) this.padMove.x = -1;
       if (pad.buttons[15]?.pressed) this.padMove.x = 1;
-      if (mm || lm || this.padDown.size) this.lastDevice = 'gamepad';
+      // any button counts (the d-pad, a button nothing is bound to), not only a bound action
+      let anyButton = this.padDown.size > 0;
+      for (let b = 0; !anyButton && b < pad.buttons.length; b++) anyButton = !!pad.buttons[b]?.pressed;
+      if (mm || lm || anyButton) this.lastDevice = 'gamepad';
     }
     const padMoveLen = Math.hypot(this.padMove.x, this.padMove.y);
     if (padMoveLen > this.padMoveMag) this.padMoveMag = Math.min(1, padMoveLen);
@@ -533,7 +550,8 @@ export class Input {
   }
 
   /**
-   * Look delta in radians for this frame (before invert-Y). dx = yaw right, dy = pitch down. Reused object.
+   * Look delta in radians for this frame, before PlayerController's invert-Y (the stick's
+   * term already carries its own: see padInvertY). dx = yaw right, dy = pitch down. Reused object.
    * `sensitivity` scales the mouse; the right stick uses padSensitivity.
    */
   getLook(dt: number, sensitivity: number): { readonly dx: number; readonly dy: number } {
@@ -548,7 +566,9 @@ export class Input {
     const yawRad = STICK.yawRate * boost * padSens * dt;
     const pitchRad = STICK.pitchRate * padSens * dt;
     out.dx = (this.mouseDX * mouseRad + this.padLook.x * yawRad) * this.lookScale;
-    out.dy = (this.mouseDY * mouseRad + this.padLook.y * (this.padInvertY ? -pitchRad : pitchRad)) * this.lookScale;
+    // the stick's sign: its own invert only (the global invertY PlayerController applies is undone here)
+    const padPitch = this.padInvertY !== this.mouseInvertY ? -pitchRad : pitchRad;
+    out.dy = (this.mouseDY * mouseRad + this.padLook.y * padPitch) * this.lookScale;
     return out;
   }
 

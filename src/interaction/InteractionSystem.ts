@@ -50,7 +50,11 @@ const USE = { id: '' };
  *   touch, voice bus). Unreal: the interactable's Use Sound.
  * - Examine lines play on the 'main' dialogue channel, so a phone call
  *   ('phone' channel) carries on underneath. While a lockInput sequence
- *   plays (dialogue.inputLocked), nothing can be used.
+ *   plays (dialogue.inputLocked), or a progression sequence plays on 'main'
+ *   (dialogue.progressionPlaying: a line the scene's progress waits on), the
+ *   prompt is held and nothing can be used: no examine or interactable
+ *   cutscene can cut a line a scene waits on. Unreal: the interaction
+ *   subsystem refuses uses while the dialogue subsystem reports either.
  */
 export class InteractionSystem implements System {
   readonly items = new Map<string, InteractableDef>();
@@ -123,7 +127,9 @@ export class InteractionSystem implements System {
   }
 
   update(_dt: number, ctx: GameContext): void {
-    if (ctx.state !== 'playing' || !ctx.player.controlsCamera || ctx.dialogue.inputLocked) {
+    // a progression line (dialogue.json "progression") is held like a locked one: nothing can be used
+    // while the scene's progress waits on it, so no examine or cutscene can cut it (ENG r2 #1)
+    if (ctx.state !== 'playing' || !ctx.player.controlsCamera || ctx.dialogue.inputLocked || ctx.dialogue.progressionPlaying) {
       this.target = null;
       this.show(ctx, null);
       return;

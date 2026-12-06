@@ -469,7 +469,12 @@ export default class P1Scene extends FlatScene {
     ctx.fade.cut(1);
     void ctx.fade.to(0, FADE_IN);
     if (!(await this.wait(FADE_IN - 0.6))) return;
-    if (!(await ctx.dialogue.play('p1_opening')) || !this.alive) return;
+    // a progression sequence: cut short, the beat goes on all the same (never stranded)
+    await ctx.dialogue.play('p1_opening');
+    if (!this.alive) return;
+    // cut short before "Leah, baby" ended: the kneel and the hand-over still happen
+    this.kneelToHer();
+    this.startHandover();
     if (!(await this.wait(1.6))) return;
     // a long silence outside
     this.rain?.setVolume(0, 3.5);
@@ -854,7 +859,8 @@ export default class P1Scene extends FlatScene {
         if (fsm) fsm.scale.set(1 + 0.05 * w * Math.sin(t * 5.1), 1 - 0.07 * w * Math.sin(t * 3.3 + 1), 1);
       }
       this.fatherScreen.userData.staticGain = g;
-      for (const o of this.fatherGlow) o.visible = !this.fatherDead && g > 0.3;
+      const glow = !this.fatherDead && g > 0.3;
+      for (let i = 0; i < this.fatherGlow.length; i++) this.fatherGlow[i].visible = glow;
     }
     if (this.crtScreen) this.crtScreen.userData.staticGain = this.crtDead ? 0 : fk;
     if (!this.crtDead) this.crtLight.intensity = 1.2 * fk * (0.8 + 0.8 * (k - 0.82));

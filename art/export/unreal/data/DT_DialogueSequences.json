@@ -12,6 +12,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": false,
     "Lines": [
       "test_010_leah",
       "test_020_sound"
@@ -30,6 +31,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": false,
     "Lines": [
       "test_030_leah"
     ]
@@ -47,6 +49,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": false,
     "Lines": [
       "test_040_leah"
     ]
@@ -69,6 +72,7 @@
     "OnMissed": "[{\"do\":\"objective\",\"id\":\"test_call_back\"}]",
     "OnEnd": "[{\"do\":\"objective\",\"id\":\"test_done\"}]",
     "LockInput": false,
+    "Progression": false,
     "Lines": [
       "test_050_peter",
       "test_060_leah",
@@ -88,6 +92,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": true,
     "Lines": [
       "p1_010_father",
       "p1_020_mother",
@@ -110,6 +115,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": true,
     "Lines": [
       "p1_070_father"
     ]
@@ -127,6 +133,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": false,
     "Lines": [
       "p1_080_mother"
     ]
@@ -144,6 +151,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": false,
     "Lines": [
       "p2_010_okoye",
       "p2_020_youngleah",
@@ -163,6 +171,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": true,
     "Lines": [
       "1_4_010_june",
       "1_4_020_leah"
@@ -181,6 +190,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": true,
     "Lines": [
       "1_4_030_milo"
     ]
@@ -198,6 +208,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": true,
     "Lines": [
       "1_4_040_dana"
     ]
@@ -215,6 +226,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": true,
     "Lines": [
       "1_4_050_peter"
     ]
@@ -232,6 +244,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": true,
     "Lines": [
       "1_4_060_june"
     ]
@@ -249,6 +262,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": false,
     "Lines": [
       "1_4_070_peter",
       "1_4_080_leah",
@@ -273,6 +287,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": true,
     "Lines": [
       "1_1_010_halcyon",
       "1_1_020_leah"
@@ -291,6 +306,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": true,
     "Lines": [
       "1_1_030_halcyon"
     ]
@@ -308,6 +324,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": true,
     "Lines": [
       "1_2_010_okoye",
       "1_2_020_leah",
@@ -327,6 +344,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": true,
     "Lines": [
       "1_2_040_leah",
       "1_2_050_leah",
@@ -348,6 +366,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": false,
     "Lines": [
       "1_1b_010_leah"
     ]
@@ -365,6 +384,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": false,
     "Lines": [
       "1_1b_020_leah"
     ]
@@ -382,6 +402,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": false,
     "Lines": [
       "1_1b_030_leah"
     ]
@@ -399,6 +420,7 @@
     "OnMissed": "",
     "OnEnd": "",
     "LockInput": false,
+    "Progression": false,
     "Lines": [
       "1_1b_040_leah"
     ]

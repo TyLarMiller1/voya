@@ -19,12 +19,14 @@ import { createPS1Material } from '../rendering/ps1Material';
  * Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 (south)
  * and -53.5..-50.5 (north); the T-junction is at (0, -47). Footway top 0.15.
  * Everything is the city kit (art/props/build_city_kit.py, SM_*), placed with
- * placeProp and batched one draw call per texture per 8 m cell (GROUP_CELL).
+ * placeProp and batched one draw call per texture per 6 m cell (GROUP_CELL).
  *
  * Drawing (the 1.1b budget, with room for 1.3's night re-dress of this block): each
  * batch and each person is drawn only if ViewCuller (blocks/viewCull.ts) passes it:
- * within the fog's far distance (scenes.json environment.fog.far) and either in the
- * eye's own street or seen through the junction's mouth (MAIN_STREET_ZONES/PORTALS).
+ * within the fog's far distance (scenes.json environment.fog.far, 40 m; people
+ * PEOPLE_FOG_MARGIN 2.5 m sooner) and either in the eye's own street or seen through
+ * the junction's mouth (MAIN_STREET_ZONES/PORTALS). It is tested in beforeRender, on
+ * the camera pose the frame draws (after the player and any cutscene camera moved).
  * Faces pressed into a neighbouring mass are stripped from the batches at load
  * (stripHidden). Peak 39.8k triangles / 110 calls over 3,264 views (route x 8 yaws x 4
  * pitches, the figure shown, the SK_Citizen kit at ~2.9k each), was 58.9k; in that view
@@ -500,6 +502,13 @@ export default class WalkToWork extends BaseScene {
     this.updateFigure(ctx, playing);
     this.updateWalkers(dt, ctx);
     this.updateAmbience(ctx);
+  }
+
+  /** Cull on the pose this frame draws (after the player and any cutscene camera moved; ENG r2 #10). */
+  beforeRender(ctx: GameContext): void {
+    const cam = ctx.activeCamera;
+    cam.getWorldPosition(_eye);
+    cam.getWorldDirection(_fwd);
     this.cull();
   }
 
@@ -917,8 +926,18 @@ function circleHits(b: BoxCollider, x: number, z: number, r: number): boolean {
  * walls between neighbours, a side wall against the next front, faces inside overlapping
  * corner blocks): never seen from anywhere Leah can stand. Non-indexed batches (props.ts);
  * returns the input when nothing is dropped. Load time only.
+ *
+ * A face set into a building's OWN front (a window's recess back, a shop's glass behind
+ * its pilasters) lies just inside that building's box too, facing the street: it is kept.
+ * A face is dropped only if the box also holds the point just behind it (the face is
+ * inside the mass) and it lies deeper than RECESS_KEEP from every side of the box, or if
+ * the point behind it is outside the box (the face is pressed against the box from
+ * outside: a party wall). ART r2 #1: every window and shop window rendered as a hole to
+ * the sky because the recess backs (0.14 m in) were stripped as "inside the building".
  */
 const HIDDEN_PROBE = 0.1;
+/** Faces this close inside a building box's side are its facade's recesses (sash windows 0.14 m, shop glass and doorways behind pilasters up to ~1.2 m): never stripped (m). */
+const RECESS_KEEP = 1.5;
 function stripHidden(geo: THREE.BufferGeometry, volumes: BoxCollider[]): THREE.BufferGeometry {
   if (geo.index) return geo;
   const pos = geo.getAttribute('position');
@@ -945,7 +964,9 @@ function stripHidden(geo: THREE.BufferGeometry, volumes: BoxCollider[]): THREE.B
     for (let i = 0; i < volumes.length && !hidden; i++) {
       const b = volumes[i];
       if (qy <= b.min.y || qy >= b.max.y) continue;
-      hidden = insideBox(b, qx, qz);
+      if (!insideBox(b, qx, qz)) continue;
+      // pressed against the box from outside (behind it is outside), or deep inside the mass
+      hidden = !insideBox(b, cx - nx * HIDDEN_PROBE, cz - nz * HIDDEN_PROBE) || depthInBox(b, qx, qz) > RECESS_KEEP;
     }
     if (!hidden) {
       keep[t] = 1;
@@ -968,6 +989,21 @@ function stripHidden(geo: THREE.BufferGeometry, volumes: BoxCollider[]): THREE.B
   out.computeBoundingBox();
   out.computeBoundingSphere();
   return out;
+}
+
+/** How far (x, z) lies inside a collider's XZ footprint: the distance to its nearest side (negative outside). */
+function depthInBox(b: BoxCollider, x: number, z: number): number {
+  let lx = x;
+  let lz = z;
+  if (b.rotY) {
+    const cx = (b.min.x + b.max.x) / 2;
+    const cz = (b.min.z + b.max.z) / 2;
+    const s = Math.sin(b.rotY);
+    const c = Math.cos(b.rotY);
+    lx = cx + (x - cx) * c - (z - cz) * s;
+    lz = cz + (x - cx) * s + (z - cz) * c;
+  }
+  return Math.min(lx - b.min.x, b.max.x - lx, lz - b.min.z, b.max.z - lz);
 }
 
 /** Is (x, z) strictly inside a collider's XZ footprint (rotated about its centre)? */

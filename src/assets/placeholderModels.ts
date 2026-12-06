@@ -172,6 +172,7 @@ export function glowTexture(): THREE.DataTexture {
     glowTex.magFilter = THREE.NearestFilter;
     glowTex.minFilter = THREE.NearestFilter;
     glowTex.generateMipmaps = false;
+    glowTex.userData.global = true; // shared by every glow: AssetManager.release never disposes it
     glowTex.needsUpdate = true;
   }
   return glowTex;
@@ -288,6 +289,7 @@ function staticTexture(): THREE.DataTexture {
     staticTex.minFilter = THREE.NearestFilter;
     staticTex.generateMipmaps = false;
     staticTex.colorSpace = THREE.SRGBColorSpace;
+    staticTex.userData.global = true; // every screen shows it: AssetManager.release never disposes it
     staticTex.needsUpdate = true;
   }
   return staticTex;
@@ -977,6 +979,7 @@ function stockingTexture(): THREE.DataTexture {
     stockingTex.wrapS = stockingTex.wrapT = THREE.RepeatWrapping;
     stockingTex.generateMipmaps = false;
     stockingTex.colorSpace = THREE.SRGBColorSpace;
+    stockingTex.userData.global = true; // module-level, shared: never released with a model
     stockingTex.needsUpdate = true;
   }
   return stockingTex;
@@ -1015,6 +1018,7 @@ function clothTexture(): THREE.DataTexture {
     clothTex.wrapS = clothTex.wrapT = THREE.RepeatWrapping;
     clothTex.generateMipmaps = false;
     clothTex.colorSpace = THREE.SRGBColorSpace;
+    clothTex.userData.global = true; // module-level, shared: never released with a model
     clothTex.needsUpdate = true;
   }
   return clothTex;
@@ -1338,6 +1342,7 @@ function printTexture(): THREE.DataTexture {
     printTex.minFilter = THREE.NearestFilter;
     printTex.generateMipmaps = false;
     printTex.colorSpace = THREE.SRGBColorSpace;
+    printTex.userData.global = true; // module-level, shared: never released with a model
     printTex.needsUpdate = true;
   }
   return printTex;

@@ -554,8 +554,12 @@ export default class PeterHome extends BaseScene {
     this.offs.push(
       ctx.events.on('dialogue:line', ({ id }) => this.onLine(id, true)),
       ctx.events.on('dialogue:lineEnd', ({ id }) => this.onLine(id, false)),
+      // a progression sequence advances the chain whether it played through or was cut short (an
+      // examine, a cutscene): a stopped line must never strand the scene (ENG r2 #1). Not on the
+      // way out: QUIT TO TITLE stops dialogue from the pause card (state 'paused').
       ctx.events.on('dialogue:sequenceEnd', ({ id, completed }) => {
-        if (completed) this.onSequenceEnd(id);
+        if (!this.alive) return;
+        if (completed || ctx.state === 'playing' || ctx.state === 'cutscene') this.onSequenceEnd(id);
       }),
       ctx.events.on('custom', ({ event, payload }) => this.onEvent(event, payload)),
     );
@@ -880,8 +884,9 @@ export default class PeterHome extends BaseScene {
       if (round === 1 && (this.juneAway === 1 || this.countT > 4.6) && this.countT > 2.0 && !this.tallSaid) {
         this.tallSaid = true;
         this.dinTarget = 0.45;
-        void ctx.dialogue.play('1_4_june_tall_man').then((ok) => {
-          if (!ok || !this.alive) return;
+        // cut short (stopped by a cutscene or a QUIT) it ends the round all the same: never stranded
+        void ctx.dialogue.play('1_4_june_tall_man').then(() => {
+          if (!this.alive) return;
           this.hushUntil = this.t + 2.6;
           this.dinTarget = 0.12;
         });
@@ -986,7 +991,8 @@ export default class PeterHome extends BaseScene {
   }
 
   private updateSteam(): void {
-    for (const s of this.steam) {
+    for (let i = 0; i < this.steam.length; i++) {
+      const s = this.steam[i];
       const k = (this.t * 0.32 + s.phase) % 1;
       s.mesh.position.set(this.potTop.x + Math.sin(k * 5 + s.phase * 9) * 0.05, this.potTop.y + 0.08 + k * 0.6, this.potTop.z + 0.04 + k * 0.08);
       s.mesh.scale.setScalar(0.6 + k * 0.9);
