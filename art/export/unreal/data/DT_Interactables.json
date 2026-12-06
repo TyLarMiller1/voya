@@ -72,9 +72,9 @@
     "Scene": "1_1",
     "Id": "1_1_suit",
     "Location": {
-      "X": -225,
+      "X": -216,
       "Y": 255,
-      "Z": 140
+      "Z": 139
     },
     "RadiusCm": 22,
     "Prompt": "Take your suit",

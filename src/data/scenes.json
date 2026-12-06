@@ -387,7 +387,7 @@
         "runFactor": 4,
         "start": 1,
         "low": 0.45,
-        "holdAt": [0.0, -0.2, -0.42],
+        "holdAt": [0.0, -0.24, -0.42],
         "holdTilt": -0.5
       },
       "triggers": [
@@ -709,7 +709,7 @@
         { "id": "1_1_photo", "pos": [0.6, 1.47, 2.39], "radius": 0.14, "prompt": "Look", "if": { "not": { "flag": "1_1_tv_muted" } }, "actions": [{ "do": "cutscene", "id": "1_1_photo" }] },
         {
           "id": "1_1_suit",
-          "pos": [2.55, 1.4, 2.25],
+          "pos": [2.55, 1.39, 2.16],
           "radius": 0.22,
           "prompt": "Take your suit",
           "arms": "A_LeahArms_TakeSuit",

@@ -30,9 +30,9 @@ One kit on two atlases, all built from code (propkit), each piece an Unreal stat
     emit_glass), SM_Apt_Radiator, SM_Apt_FrontDoor (three locks, peephole, letter
     slot; pivot at the hinge, bottom), SM_Apt_LockThumb (a deadbolt's thumb turn, pivot
     on its spindle), SM_Apt_DoorChain (pivot at its frame anchor), SM_Apt_DoorFrame,
-    SM_Apt_BathroomDoor, SM_Apt_SuitHook (hooks, the charger and its outlet: emit_led),
-    SM_Apt_HungSuit (her suit on its hook: chest and back screens, emit_screen, charging
-    cable), SM_Apt_PhotoFrame (her parents; pivot at the nail), SM_Apt_ConsoleTable,
+    SM_Apt_BathroomDoor, SM_Apt_SuitHook (hooks, the charger and its outlet: emit_led; the suit that
+    hangs on it, SM_Apt_HungSuit, is built by art/props/build_hung_suit.py),
+    SM_Apt_PhotoFrame (her parents; pivot at the nail), SM_Apt_ConsoleTable,
     SM_Apt_MailPile, SM_Apt_Bookshelf, SM_Apt_CeilingLight, SM_Apt_Calendar
 
 Atlases: T_ApartmentShell_D (256 px: floor, wallpaper, plaster, trim, the street) and
@@ -1511,42 +1511,6 @@ def suit_hook(mat, emat, coll):
     return ob, [el], cols, socks
 
 
-def hung_suit(mat, smat_off, coll):
-    """Her suit on the hook: chest screen out front, back screen against the wall, straps over the hook; pivot at the hook tip."""
-    m = pk.PMesh(density=200)
-    BW, BH, BD = 0.32, 0.26, 0.13
-    # straps: two loops from the hook down to the boxes' top corners
-    for s in (-1, 1):
-        top = Vector((s * 0.02, 0.0, 0.0))
-        m.tube([top, Vector((s * 0.09, -0.02, -0.12)), Vector((s * 0.12, -0.06, -0.24))], 0.012, 4, P_STRAP, caps=False)
-        m.tube([top, Vector((s * 0.09, 0.03, -0.12)), Vector((s * 0.12, 0.05, -0.24))], 0.012, 4, P_STRAP, caps=False)
-    # the chest unit hangs in front, a little turned; the back unit behind, against the wall
-    cf = Vector((0.0, -0.11, -0.38))
-    cb = Vector((0.0, 0.07, -0.38))
-    m.box(cf, (BW, BD, BH), {'-y': P_SUITBOX, '+y': P_SUITBOX, '+z': P_SUITBOX, '-z': P_SUITBOX, '+x': P_SUITBOX, '-x': P_SUITBOX}, rot=pk.rot_z(-6), by_size=False)
-    m.box(cb, (BW, 0.1, BH), P_SUITBOX, rot=pk.rot_z(3), by_size=False)
-    # side vents and the charge cable from the chest unit's side down to the charger
-    for k in range(3):
-        m.box(cf + Vector((BW / 2 + 0.001, 0, -0.06 + k * 0.03)), (0.002, 0.08, 0.012), P_DARK, rot=pk.rot_z(-6), by_size=False)
-    m.tube([cf + Vector((BW / 2, 0.0, -0.08)), cf + Vector((0.22, -0.03, -0.25)), Vector((0.2, -0.05, -1.22)), Vector((0.13, 0.0, -1.38)), Vector((0.08, 0.03, -1.46))], 0.005, 4, P_CABLE, caps=False)
-    # waist strap hanging slack under the boxes
-    m.tube([cf + Vector((-0.15, 0.03, -0.13)), Vector((-0.12, -0.03, -0.68)), Vector((0.0, -0.02, -0.78)), Vector((0.12, -0.03, -0.66)), cf + Vector((0.15, 0.03, -0.13))], 0.01, 4, P_STRAP, caps=False)
-    ob = m.to_object('SM_Apt_HungSuit', mat, coll)
-    # the chest screen's glass: 4 x 3 (it flicks on by itself in 1.7)
-    g = pk.PMesh(density=200)
-    R = pk.rot_z(-6)
-    sw, sh = 0.25, 0.19
-
-    def fn(u, v):
-        return cf + R @ Vector((-sw / 2 + sw * u, -BD / 2 - 0.002, -sh / 2 + sh * v))
-    g.grid(fn, 4, 3, P_SCREENOFF)
-    em = g.to_object('emit_screen', smat_off, coll)
-    em.parent = ob
-    face_dir(em, 1, -1)
-    socks = [socket('SOCKET_Light', cf + Vector((0, -0.3, 0)), ob, coll)]
-    return ob, [em], [], socks
-
-
 def photo_frame(mat, photo_mat):
     """
     Her parents, by the door: pivot at the nail (top centre), the frame hanging below it,
@@ -1724,7 +1688,6 @@ def main():
     add(door_frame(smat, DOOR[1] - DOOR[0], DOOR[2], 'SM_Apt_DoorFrame'), 'flat')
     add(bathroom_door(smat, pmat), 'flat')
     add(suit_hook(pmat, emat, coll))
-    add(hung_suit(pmat, emat, coll), 'flat')
     add(photo_frame(pmat, phmat), None)
     add(console_table(pmat))
     add(mail_pile(pmat), 'flat')
