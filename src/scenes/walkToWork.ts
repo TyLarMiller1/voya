@@ -26,8 +26,10 @@ import { createPS1Material } from '../rendering/ps1Material';
  * within the fog's far distance (scenes.json environment.fog.far) and either in the
  * eye's own street or seen through the junction's mouth (MAIN_STREET_ZONES/PORTALS).
  * Faces pressed into a neighbouring mass are stripped from the batches at load
- * (stripHidden). Peak 36.4k triangles / 108 calls over 3,264 views (route x 8 yaws x 4
- * pitches, the figure shown), was 58.9k; the smoke test sweeps it (walkToWorkBudget).
+ * (stripHidden). Peak 39.8k triangles / 110 calls over 3,264 views (route x 8 yaws x 4
+ * pitches, the figure shown, the SK_Citizen kit at ~2.9k each), was 58.9k; in that view
+ * the five people are ~14.5k of it, the street the rest. The smoke test sweeps
+ * it (walkToWorkFixes).
  *
  * Route: barriers that read as the city's own (jersey barriers and a site
  * hoarding south of her door, crowd barriers and road works west on Main, the
@@ -55,12 +57,18 @@ import { createPS1Material } from '../rendering/ps1Material';
  *
  * Citizens (CITIZENS, model.citizen.*): three walk a footway path (a polyline,
  * ping-pong: at an end they stand a while, then walk back), one stands at the bus
- * stop on its idle. A walker uses its model's walk take if it has one (`*_Walk`),
- * else a stiff procedural gait from the rest pose. Each carries a soft static loop
+ * stop on its idle. A walker plays its model's walk take (`A_Citizen_Walk`, an
+ * in-place cycle authored for WALK_CLIP_SPEED 0.86 m/s, played at speed / 0.86 while
+ * it moves) and its idle (`A_Citizen_Idle`) while it stands, cross-faded; a model
+ * without a walk take gets a stiff procedural gait from the rest pose. Each carries a soft static loop
  * (no threat curve) and a soft moving collider. Leah in its way: it stops dead,
  * facing her; after BLOCK_PATIENCE s it steps aside (to the side away from her, if
  * that lane is clear of colliders and of her), and if it cannot, or she blocks it
- * again, it turns back. It never stands its ground: nobody can be trapped.
+ * again, it turns back; it never moves sideways to within WALK_NEAR (0.85 m) of her,
+ * and drifts back onto its line only once past her. It never stands its ground:
+ * nobody can be trapped (probe: 96 stand-in-the-way cases on every path, stood still
+ * at most 2.4 s, centres never nearer than 0.72 m (0.58 is touching); smoke
+ * walkToWorkFixes).
  *
  * Sound: a too-quiet day city. Wind and wires, traffic that never arrives, a
  * PA far off now and then (never twice the same: interval, rate, offset, place
@@ -125,8 +133,8 @@ const CITIZENS: CitizenDef[] = [
   // Main, south footway, toward her corner: swings out round the Tenement A stoop
   { model: 'model.citizen.c', path: [[38.3, -41.9], [28.9, -41.9], [21.2, -41.9], [20.0, -42.9], [17.0, -42.9], [15.9, -41.9], [9.2, -41.9]], speed: 0.95, start: 0 },
 ];
-const STANDER = { model: 'model.citizen.a', pos: [14.4, PY, -51.75] as V3, yaw: 8 };
-/** The citizens' models: W6's SK_Citizen kit, until then the suited figure's file (assets.json). */
+const STANDER = { model: 'model.citizen.b', pos: [14.4, PY, -51.75] as V3, yaw: 8 };
+/** The citizens' models: the SK_Citizen kit (art/build_citizens.py; assets.json, a humanoid placeholder without the file). */
 const CITIZEN_MODELS = ['model.citizen.a', 'model.citizen.b', 'model.citizen.c'];
 
 /** A walker stops when Leah is this far ahead of it (centres, m) and within BLOCK_SIDE of its line. */
@@ -197,6 +205,8 @@ interface Walker {
   dir: number;
   speed: number;
   phase: number;
+  /** Playback rate of its takes this frame: the walk cycle matched to how fast it moves. */
+  rate: number;
   /** 0 walking, 1 standing at an end, 2 stopped for Leah. */
   mode: number;
   standT: number;
@@ -226,6 +236,10 @@ const GAIT_KNEE = 0.42;
 const GAIT_ARM = 0.1;
 /** Metres per full gait cycle (two steps). */
 const GAIT_STRIDE = 1.35;
+/** A side-step or drift back that would end nearer Leah than this (m, centre to centre) waits. */
+const WALK_NEAR = 0.85;
+/** The speed A_Citizen_Walk is authored for (m/s; an in-place 1.1 s cycle): played at speed / this. */
+const WALK_CLIP_SPEED = 0.86;
 /** Rotation sign about each bone's local X that swings a leg forward (checked on the figure rig). */
 const GAIT_SIGN = -1;
 
@@ -387,7 +401,7 @@ export default class WalkToWork extends BaseScene {
     const len = cum[cum.length - 1];
     const col = this.collision.addBox({ min: new THREE.Vector3(), max: new THREE.Vector3(), soft: true, name: 'citizen' });
     const w: Walker = {
-      obj, takes, walkTake, idleTake, px, pz, cum, len, s: Math.min(c.start, len), dir: 1, speed: c.speed, phase: Math.random(), mode: 0, standT: 0, standFor: WALK_STAND,
+      obj, takes, walkTake, idleTake, px, pz, cum, len, s: Math.min(c.start, len), dir: 1, speed: c.speed, phase: Math.random(), rate: 1, mode: 0, standT: 0, standFor: WALK_STAND,
       blockT: 0, steps: 0, off: 0, offTo: 0, yaw: 0, x: 0, z: 0, y: PY, bones, rest, col, sound: null, pos: new THREE.Vector3(),
     };
     this.pathAt(w, w.s);
@@ -510,7 +524,10 @@ export default class WalkToWork extends BaseScene {
   /** Takes (the citizens' walk/idle) on game time, after update (SceneManager). */
   updateAnimations(dt: number): void {
     super.updateAnimations(dt);
-    for (let i = 0; i < this.walkers.length; i++) this.walkers[i].takes?.update(dt);
+    for (let i = 0; i < this.walkers.length; i++) {
+      const w = this.walkers[i];
+      w.takes?.update(dt * w.rate);
+    }
   }
 
   // ---------------------------------------------------------------- memory spots
@@ -690,6 +707,7 @@ export default class WalkToWork extends BaseScene {
       const inWay = w.mode !== 1 && ahead > -0.1 && ahead < BLOCK_AHEAD && Math.abs(lat) < BLOCK_SIDE;
 
       let walking = false;
+      w.rate = 1; // idle: as authored
       if (w.mode === 1) {
         // at an end: stand, then walk back once nobody is looking at it
         w.standT += dt;
@@ -706,11 +724,13 @@ export default class WalkToWork extends BaseScene {
         if (w.blockT >= BLOCK_PATIENCE) this.giveWay(w, lat, bx, bz, nx, nz, tx, tz, p);
       } else {
         if (w.mode === 2) w.mode = 0;
-        // past her (or she has gone): drift back onto its line
-        if (w.offTo !== 0 && (ahead < -0.8 || ahead > 3.5 || Math.abs(lat - w.off) > 2)) w.offTo = 0;
+        // past her (or she has gone: well ahead, or 2 m off its line): drift back onto its line.
+        // lat is from where it walks now; her offset from its line is lat + off
+        if (w.offTo !== 0 && (ahead < -0.8 || ahead > 3.5 || Math.abs(lat + w.off) > 2)) w.offTo = 0;
         if (w.steps && (ahead < -0.8 || ahead > 3.5)) w.steps = 0;
         const lateral = w.off !== w.offTo;
         const step = w.speed * dt * (lateral ? 0.55 : 1);
+        w.rate = (w.speed * (lateral ? 0.55 : 1)) / WALK_CLIP_SPEED;
         w.s += step * w.dir;
         w.phase = (w.phase + step / GAIT_STRIDE) % 1;
         walking = true;
@@ -725,8 +745,16 @@ export default class WalkToWork extends BaseScene {
       if (w.off !== w.offTo) {
         const d = w.offTo - w.off;
         const m = WALK_SIDE_SPEED * dt;
-        w.off = Math.abs(d) <= m ? w.offTo : w.off + Math.sign(d) * m;
-        walking = true;
+        const to = Math.abs(d) <= m ? w.offTo : w.off + Math.sign(d) * m;
+        // never sideways into her: a lateral move that ends nearer than WALK_NEAR waits
+        const qx = p.x - (bx + nx * to);
+        const qz = p.z - (bz + nz * to);
+        const q2 = qx * qx + qz * qz;
+        if (q2 >= WALK_NEAR * WALK_NEAR || q2 >= rx * rx + rz * rz) {
+          w.off = to;
+          if (!walking) w.rate = WALK_SIDE_SPEED / WALK_CLIP_SPEED;
+          walking = true;
+        }
       }
       // where it is now
       this.pathAt(w, w.s);

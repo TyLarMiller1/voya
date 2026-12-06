@@ -2362,6 +2362,9 @@ async function walkToWorkFixes(browser) {
     const g = window.__game;
     const s = g.scenes.current;
     s.figShown = true;
+    // the walkers held where they are (near their starts), so the sweep is the same every run
+    const speeds = s.walkers.map((w) => w.speed);
+    for (const w of s.walkers) w.speed = 0;
     const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
     const pts = [];
     for (let z = 2; z >= -40; z -= 6) pts.push([4.8, z], [-4.8, z]);
@@ -2381,6 +2384,7 @@ async function walkToWorkFixes(browser) {
       }
     }
     s.figShown = false;
+    s.walkers.forEach((w, i) => { w.speed = speeds[i]; });
     return { worst, calls, views: pts.length * 16 };
   });
   check('1_1b budget: peak under 40k triangles and 150 draw calls over a heading/pitch sweep of the route', budget.worst.tris < 40000 && budget.calls < 150, JSON.stringify(budget));
@@ -2422,20 +2426,21 @@ async function walkToWorkFixes(browser) {
       }
       w.s = Math.max(0, Math.min(w.len, k0 - dir * 5)); w.dir = dir; w.mode = 0; w.steps = 0; w.blockT = 0; w.off = w.offTo = 0;
       const t0 = s.t;
-      let tStop = -1, minD = 99, res = 'stuck';
+      let held = 0, last = s.t, minD = 99, res = 'stuck';
       while (s.t - t0 < 15) {
         await fr();
         g.player.teleport([px, gr.y, pz], g.player.yaw);
         minD = Math.min(minD, Math.hypot(w.x - px, w.z - pz));
-        if (w.mode === 2 && tStop < 0) tStop = s.t;
+        if (w.mode === 2) held += s.t - last; // stood still for her
+        last = s.t;
         if (w.dir !== dir) { res = 'turned'; break; }
         if ((dir === 1 && w.s > k0 + 1.2) || (dir === -1 && w.s < k0 - 1.2)) { res = 'passed'; break; }
       }
-      out.push({ at: [px, pz], dir, res, waited: tStop < 0 ? 0 : +(s.t - tStop).toFixed(2), minD: +minD.toFixed(2) });
+      out.push({ at: [px, pz], dir, res, held: +held.toFixed(2), minD: +minD.toFixed(2) });
     }
     return out;
   });
-  check('1_1b citizens give way: one Leah stands in front of steps aside or turns back within 3 s and never walks into her', meet.every((m) => m.res !== 'stuck' && m.waited <= 3 && m.minD >= 0.55), JSON.stringify(meet));
+  check('1_1b citizens give way: one Leah stands in front of stands still at most ~2.6 s, steps past or turns back, and never touches her (centres >= 0.65 m)', meet.every((m) => m.res !== 'stuck' && m.held <= 2.6 && m.minD >= 0.65), JSON.stringify(meet));
   // the figure's glow is its own: no citizen shares a material with it
   const glow = await page.evaluate(() => {
     const s = window.__game.scenes.current;
@@ -2688,6 +2693,118 @@ async function noWebGL() {
   }
 }
 
+/**
+ * Character kits (art/lib/peoplekit.py, W6): every authored character loads from its GLB (not
+ * the placeholder), stays under 3,000 triangles with its screens and optional parts, keeps the
+ * part names and bones the game relies on and the takes scenes play by name; the three
+ * citizens are shorter than the suited figure, carry dimmed screens and the shared
+ * A_Citizen_Idle / A_Citizen_Walk. A lineup screenshot (characters-lineup.png).
+ */
+async function characterKits(browser) {
+  const page = await newPage(browser, 'characters');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const CAST = {
+    'model.figure': { parts: ['screen_front', 'screen_back'], takes: ['A_SuitedFigure_Idle'] },
+    'model.leah': { parts: ['suit', 'screen_front', 'screen_back'], takes: ['A_Leah_Idle', 'A_Leah_SitStep'] },
+    'model.peter': { parts: ['suit', 'badge', 'screen_front', 'screen_back'], takes: ['A_Peter_Idle', 'A_Peter_SitStep', 'A_Peter_Talk'] },
+    'model.dana': { parts: ['apron'], takes: ['A_Dana_Idle', 'A_Dana_Stir', 'A_Dana_Talk'] },
+    'model.milo': { parts: ['screen_front', 'screen_back'], takes: ['A_Milo_Idle', 'A_Milo_Talk'] },
+    'model.june': { parts: ['screen_front', 'screen_back'], takes: ['A_June_Idle', 'A_June_Wave', 'A_June_Talk'] },
+    'model.okoye': { parts: ['screen_front', 'screen_back'], takes: ['A_Okoye_Idle'] },
+    'model.okoye_young': { parts: ['screen_front'], takes: ['A_OkoyeYoung_Idle', 'A_OkoyeYoung_Kneel'] },
+    'model.father': { parts: ['screen_front'], takes: ['A_Father_Idle', 'A_Father_Brace'] },
+    'model.mother': { parts: [], takes: ['A_Mother_Idle', 'A_Mother_HoldTV', 'A_Mother_Kneel', 'A_Mother_KneelOffer'] },
+    'model.leah_young': { parts: [], takes: ['A_LeahYoung_Idle', 'A_LeahYoung_HoldTV', 'A_LeahYoung_Huddle', 'A_LeahYoung_HuddleLook'] },
+    'model.citizen.a': { parts: ['screen_front', 'screen_back'], takes: ['A_Citizen_Idle', 'A_Citizen_Walk'] },
+    'model.citizen.b': { parts: ['screen_front', 'screen_back'], takes: ['A_Citizen_Idle', 'A_Citizen_Walk'] },
+    'model.citizen.c': { parts: ['screen_front', 'screen_back'], takes: ['A_Citizen_Idle', 'A_Citizen_Walk'] },
+  };
+  const info = await page.evaluate(async (ids) => {
+    const g = window.__game;
+    await g.assets.preload(ids);
+    const out = {};
+    for (const id of ids) {
+      const m = g.assets.getModel(id);
+      let tris = 0;
+      const names = [];
+      const bones = new Set();
+      const gains = [];
+      m.updateMatrixWorld(true);
+      m.traverse((o) => {
+        names.push(o.name);
+        if (o.isBone) bones.add(o.name);
+        if (!o.isMesh) return;
+        const geo = o.geometry;
+        tris += (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
+        if (o.name.startsWith('screen_') && o.userData.screenGain !== undefined) gains.push(o.userData.screenGain);
+      });
+      // world-space height from the bind-pose bounding boxes
+      let ymin = Infinity;
+      let ymax = -Infinity;
+      m.traverse((o) => {
+        if (!o.isMesh) return;
+        o.geometry.computeBoundingBox();
+        const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+        ymin = Math.min(ymin, bb.min.y);
+        ymax = Math.max(ymax, bb.max.y);
+      });
+      out[id] = {
+        placeholder: !m.userData.animations,
+        tris,
+        names,
+        jaw: bones.has('jaw'),
+        lids: bones.has('eyelid_upper_l') && bones.has('eyelid_upper_r'),
+        takes: (m.userData.animations ?? []).map((c) => c.name),
+        gains,
+        height: ymax - ymin,
+      };
+    }
+    return out;
+  }, Object.keys(CAST));
+  const bad = [];
+  for (const [id, want] of Object.entries(CAST)) {
+    const got = info[id];
+    const why = [];
+    if (got.placeholder) why.push('placeholder');
+    if (!(got.tris < 3000)) why.push(`${got.tris} tris`);
+    const missing = want.parts.filter((p) => !got.names.includes(p));
+    if (missing.length) why.push(`missing ${missing.join(',')}`);
+    if (id !== 'model.figure' && !got.jaw) why.push('no jaw');
+    const takes = want.takes.filter((t) => !got.takes.includes(t));
+    if (takes.length) why.push(`missing takes ${takes.join(',')}`);
+    if (why.length) bad.push(`${id}: ${why.join('; ')}`);
+  }
+  const tris = Object.fromEntries(Object.entries(info).map(([id, v]) => [id.replace('model.', ''), v.tris]));
+  check('every character GLB loads under 3,000 triangles with its parts, jaw and takes', bad.length === 0, bad.length ? bad.join(' | ') : JSON.stringify(tris));
+  const fig = info['model.figure'].height;
+  const cit = ['a', 'b', 'c'].map((k) => info[`model.citizen.${k}`]);
+  check(
+    'citizens: three variants shorter than the suited figure, dimmed screens (screenGain < 1)',
+    cit.every((c) => c.height < fig - 0.1 && c.gains.length === 2 && c.gains.every((x) => x > 0 && x < 1)) && new Set(cit.map((c) => c.height.toFixed(2))).size === 3,
+    JSON.stringify({ figure: fig.toFixed(2), citizens: cit.map((c) => c.height.toFixed(2)), gains: cit.map((c) => c.gains) }),
+  );
+  // a lineup in front of the camera: the figure, the three citizens, Leah, Peter
+  await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current.scene;
+    const ids = ['model.figure', 'model.citizen.a', 'model.citizen.b', 'model.citizen.c', 'model.leah', 'model.peter'];
+    window.__lineup = ids.map((id, i) => {
+      const m = g.assets.getModel(id);
+      m.position.set(-2.1 + i * 0.84, 0, -2.4);
+      m.rotation.y = 0;
+      sc.add(m);
+      return m;
+    });
+    g.player.teleport([0, 0, 1.6], 0);
+  });
+  await frames(page, 6);
+  await shot(page, 'characters-lineup.png');
+  await page.evaluate(() => window.__lineup.forEach((m) => m.removeFromParent()));
+  check('no console errors (characters run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   // Run vite's own entry with node (no npx wrapper) in its own process group,
@@ -2708,7 +2825,7 @@ async function noWebGL() {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, cutscene };
+    const CHECKS = { characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -2743,6 +2860,7 @@ async function noWebGL() {
       await walkToWorkFixes(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
+      await characterKits(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {

@@ -1,8 +1,13 @@
 """
 Acting takes for the cast: the authored business that scenes play over (or instead of)
-a character's idle, so the people of a scene do something with intent. Additive to the
-kits (charkit / peoplekit / castkit are not changed): a build script keys these after
-its idle and re-exports with `export_takes`.
+a character's idle, so the people of a scene do something with intent. Built on the
+people kit's take API (peoplekit.key_take): a build script passes them to peoplekit.finish
+as keyers, so they are keyed before the hidden-face cull and exported with the idle:
+
+    pk.finish(NAME, ..., takes=[lambda ao: at.stir(ao, NAME, a_pose=A_POSE)])
+
+(build_leah.py, which has no finish(), keys them itself before its cull and exports with
+`export_takes`).
 
     sit_step(ao, ...)    A_<Name>_SitStep   sat on a back step: thighs over the edge,
                                             feet on the step below, forearms on the
@@ -26,8 +31,8 @@ jaw (the game drives the jaw: talk()). The sit take is authored in place: the or
 stays under the hips at the tread's height (the runtime places the character there),
 the pelvis dropped so the hips sit `seat` m above it and the feet rest `drop` m lower.
 
-Unreal: each take exports as its own AnimStack in SK_<Name>.fbx (castkit.export_fbx_takes,
-read back by castkit.assert_takes); in Sequencer they are animation tracks on the actor.
+Unreal: each take exports as its own AnimStack in SK_<Name>.fbx (peoplekit.export_fbx_takes,
+read back by peoplekit.assert_takes); in Sequencer they are animation tracks on the actor.
 """
 
 import math
@@ -35,7 +40,7 @@ import os
 
 import bpy  # noqa: F401
 import charkit as ck
-import castkit
+import peoplekit as pk
 
 UP = (0, 0, 1)
 
@@ -160,7 +165,7 @@ def sit_step(ao, name, a_pose=30.0, arm_in=3.0, seconds=8.0, seat=0.10, drop=0.1
         ]
         return rots, {'pelvis': (0, 0, -drop_z + 0.002 * br)}, lids
 
-    return castkit.key_take(ao, f'A_{name}_SitStep', seconds, 30, pose)
+    return pk.key_take(ao, f'A_{name}_SitStep', seconds, 30, pose)
 
 
 # ---------------------------------------------------------------------------
@@ -194,7 +199,7 @@ def stir(ao, name, a_pose=30.0, arm_in=2.5, seconds=4.0, lid_open=0.2, blinks=(0
         ]
         return rots, {'pelvis': (0.0, -0.012, 0.002 * br)}, lids
 
-    return castkit.key_take(ao, f'A_{name}_Stir', seconds, 30, pose)
+    return pk.key_take(ao, f'A_{name}_Stir', seconds, 30, pose)
 
 
 # ---------------------------------------------------------------------------
@@ -221,7 +226,7 @@ def wave(ao, name, a_pose=30.0, arm_in=4.0, seconds=3.0, lid_open=0.14, blinks=(
         ]
         return rots, {'pelvis': (0.0, 0.0, 0.002 * br)}, lids
 
-    return castkit.key_take(ao, f'A_{name}_Wave', seconds, 30, pose)
+    return pk.key_take(ao, f'A_{name}_Wave', seconds, 30, pose)
 
 
 # ---------------------------------------------------------------------------
@@ -246,7 +251,7 @@ def gesture(ao, name, idle_fn, seconds=2.4, side='r', size=1.0):
         ]
         return (rots, locs, *rest)
 
-    return castkit.key_take(ao, f'A_{name}_Talk', seconds, 30, pose, post=None)
+    return pk.key_take(ao, f'A_{name}_Talk', seconds, 30, pose, post=None)
 
 
 # ---------------------------------------------------------------------------
@@ -261,6 +266,6 @@ def export_takes(name, glb_path, ao, meshes, takes):
     objs = [ao] + list(meshes)
     ck.export_glb(glb_path, objs)
     fbx = os.path.join(root, f'art/export/unreal/SK_{name}.fbx')
-    castkit.export_fbx_takes(fbx, objs, ao, takes)
-    castkit.assert_takes(fbx, [t.name for t in takes])
+    pk.export_fbx_takes(fbx, objs, ao, takes)
+    pk.assert_takes(fbx, [t.name for t in takes])
     return fbx

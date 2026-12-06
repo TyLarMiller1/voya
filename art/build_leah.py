@@ -917,10 +917,9 @@ def main():
     suit = bs.to_object('suit', sharp_angle=55)
     suit.data.materials.append(ck.make_material('M_Leah_Suit', paint_suit(os.path.join(ROOT, 'art/textures/T_LeahSuit_D.png'))))
     ck.bake_ao_vertex_colors(suit, others=(body,), samples=32, distance=0.2, strength=0.7, lift=0.2)
-    scr_f = pk.screen('screen_front', 1, SUIT['wf'], SUIT['hf'], SUIT['zc_f'], front)
-    scr_b = pk.screen('screen_back', -1, SUIT['wb'], SUIT['hb'], SUIT['zc_b'], back)
+    scr_f = pk.suit_screen('screen_front', front, gain=SUIT_SCREEN_GAIN)
+    scr_b = pk.suit_screen('screen_back', back, gain=SUIT_SCREEN_GAIN)
     for o, nm in ((scr_f, 'M_Screen_Front'), (scr_b, 'M_Screen_Back')):
-        o['screenGain'] = SUIT_SCREEN_GAIN
         o.data.materials.append(ck.make_material(nm, None, (0, 0, 0, 1), emission=(0.22, 0.24, 0.25, 1)))
     meshes = [body, suit, scr_f, scr_b]
 
@@ -933,10 +932,24 @@ def main():
     ck.rebind_rest(ao, meshes, [('upperarm_l', (0, 1, 0), -A_POSE), ('upperarm_r', (0, 1, 0), A_POSE)])
     rest_ankles = {sd: ao.data.bones['calf_' + sd].tail_local.copy() for sd in ('l', 'r')}
     idle = ck.key_idle(ao, 'A_Leah_Idle', 8.0, 30, idle_pose, step=1, post=lambda a, t: ck.plant_feet(a, rest_ankles), skip=(ck.JAW_BONE,))
+    # every take is keyed before the cull, so the cull sees what each one shows
     takes = [idle, at.sit_step(ao, NAME, a_pose=A_POSE, arm_in=ARM_IN, hands='clasp', lid_open=LID_OPEN, blinks=BLINKS)]
-    print(f'[{NAME}] triangles: body {ck.tri_count(body)}, suit {sum(ck.tri_count(o) for o in meshes[1:])}')
+    ao.animation_data.action = takes[0]
+    # the faces no pose shows (the scalp under her hair, limb ends inside the coat; the suit
+    # can come off, so it hides nothing), then the hands, feet and limbs down to the budget
+    # (charkit; peoplekit.finish does the same)
+    ck.cull_hidden_faces([body, suit], ao, takes, keep_groups=('eyelid_upper_l', 'eyelid_upper_r'), optional=[suit])
+    ck.decimate_to_budget([body, suit], pk.TRI_BUDGET - ck.tri_count(scr_f) - ck.tri_count(scr_b))
+    print(f'[{NAME}] triangles: body {ck.tri_count(body)}, suit {sum(ck.tri_count(o) for o in meshes[1:])}, '
+          f'total {sum(ck.tri_count(o) for o in meshes)}')
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     at.export_takes(NAME, os.path.join(ROOT, 'public/assets/models/leah.glb'), ao, meshes, takes)
+    # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
+    img.filepath = '//../textures/T_Leah_D.png'
+    simg = bpy.data.images.get('T_LeahSuit_D')
+    if simg:
+        simg.filepath = '//../textures/T_LeahSuit_D.png'
+    ck.save_blend(os.path.join(ROOT, 'art/source/SK_Leah.blend'))
     if 'no-previews' not in FLAGS:
         bpy.context.scene.frame_set(0)
         ck.render_turnaround(1.0, 1.68, os.path.join(ROOT, 'art/previews/SK_Leah'), dist=3.3)
@@ -945,11 +958,6 @@ def main():
         ck.render_turnaround(0.3, 1.1, os.path.join(ROOT, 'art/previews/SK_Leah_SitStep'), dist=2.6, views=[('front', 0), ('threequarter', 35), ('side', 90)])
         ao.animation_data.action = takes[0]
         bpy.context.scene.frame_set(0)
-    img.filepath = '//../textures/T_Leah_D.png'
-    simg = bpy.data.images.get('T_LeahSuit_D')
-    if simg:
-        simg.filepath = '//../textures/T_LeahSuit_D.png'
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'art/source/SK_Leah.blend'), relative_remap=True)
     print(f'[{NAME}] done')
 
 

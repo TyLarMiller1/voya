@@ -41,9 +41,9 @@ import bpy  # noqa: E402,F401
 import numpy as np  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 import charkit as ck  # noqa: E402
-import castkit as cs  # noqa: E402
+import peoplekit as pk  # noqa: E402
 from charkit import Ring, prof, frame_for, FRONT, UP  # noqa: E402,F401
-from castkit import swatch, smooth, sided, wsum  # noqa: E402,F401
+from peoplekit import swatch, smooth, sided, wsum  # noqa: E402,F401
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FLAGS, KV = ck.parse_args(sys.argv)
@@ -52,7 +52,7 @@ NAME = 'OkoyeYoung' if YOUNG else 'Okoye'
 H = 1.77 if YOUNG else 1.755
 K = H / 1.68
 
-B = cs.BodySpec(
+B = pk.BodySpec(
     k=K, sw=0.196, neck_r=0.058,
     chest=(1.26 * K, 0.170, 0.108, 0.098), waist=(1.08 * K, 0.150 if YOUNG else 0.156, 0.094, 0.086),
     hip=(0.93 * K, 0.158, 0.092, 0.100), seat=(0.84 * K, 0.158, 0.090, 0.106), crotch=0.78 * K,
@@ -63,10 +63,10 @@ B = cs.BodySpec(
 )
 
 FEAT_OLD = dict(brow=1.7, glabella=1.6, sockets=1.2, undereye=1.7, cheekbones=1.1, hollows=1.35, chin=1.15, jawangle=1.5,
-                lip_up=1.8, lip_lo=2.0, nostrils=1.6, bridge=0.75, temples=1.3, mouthline=1.3,
+                upperlip=1.8, lowerlip=2.0, nostrils=1.6, bridge=0.75, temples=1.3, mouthline=1.3,
                 beard=0.0024, moustache=0.0016)
 FEAT_YOUNG = dict(FEAT_OLD, hollows=1.05, undereye=1.0, temples=1.0, beard=0.0028, moustache=0.0018)
-HEAD = cs.HeadSpec(
+HEAD = pk.Head.scaled(
     s=1.07, eye=H - 0.109 - 0.003 - 0.008, y0=-0.004 if YOUNG else -0.016,
     feat=FEAT_YOUNG if YOUNG else FEAT_OLD, nose=1.0, nose_w=1.4, jaw_w=1.10, cheek_w=1.03, ear=1.0, neck_w=1.25,
     lid_open=0.24 if YOUNG else 0.30, eye_w=11.0,
@@ -74,6 +74,7 @@ HEAD = cs.HeadSpec(
 )
 HAIR = dict(style='crop', thick=1.15 if YOUNG else 0.9)
 
+J = B.joints(HEAD)
 A_POSE = 30.0
 ARM_IN = 3.0
 
@@ -84,34 +85,35 @@ ARM_IN = 3.0
 
 def body(b):
     hem = B.hip[0] - (0.02 if YOUNG else 0.03)
-    cs.torso(b, B, hem=(hem, 0.05), flare=0.025)
-    cs.tally(b, 'torso')
-    cs.collar_band(b, B, h=0.034 if YOUNG else 0.028, out=0.008 if YOUNG else 0.004, open_front=True, uv=swatch(4))
+    pk.body_torso(b, B, J, hem=(hem, 0.05), flare=0.025)
+    pk.tally(b, 'torso')
+    pk.collar_band(b, B, h=0.034 if YOUNG else 0.028, out=0.008 if YOUNG else 0.004, open_front=True, uv=swatch(4))
     m0 = b.mark()
-    cs.tally(b, 'collar')
-    cs.arm(b, B, puff=1.04)
-    cs.tally(b, 'arm')
-    cs.hand(b, B, turn=40)
-    cs.tally(b, 'hand')
-    cs.leg(b, B, flare=1.08 if YOUNG else 1.04, hem_bunch=1.0, hem=None if YOUNG else 0.092)
-    cs.shoe(b, B, scale=1.07, shaft_top=0.15 if YOUNG else 0.075, heel=0.028 if YOUNG else 0.022, sole=0.017 if YOUNG else 0.013)
-    cs.tally(b, 'leg+shoe')
+    pk.tally(b, 'collar')
+    pk.body_arm(b, B, J, puff=1.04)
+    pk.tally(b, 'arm')
+    pk.body_hand(b, B, J, turn=40)
+    pk.tally(b, 'hand')
+    pk.body_leg(b, B, J, flare=1.08 if YOUNG else 1.04, hem_bunch=1.0, hem=None if YOUNG else 0.092)
+    pk.body_shoe(b, B, J, scale=1.07, shaft_top=0.15 if YOUNG else 0.075, heel=0.028 if YOUNG else 0.022, sole=0.017 if YOUNG else 0.013)
+    pk.tally(b, 'leg+shoe')
     b.mirror_from(*m0)
-    cs.tally(b, 'mirror')
+    pk.tally(b, 'mirror')
     if YOUNG:
         lapels(b)
         tv_rig(b)
     else:
         apron(b)
-        cs.tally(b, 'apron')
+        pk.tally(b, 'apron')
         suit(b)
-    cs.tally(b, 'rig')
+    pk.tally(b, 'rig')
     v0 = len(b.co)
-    cs.build_head(b, HEAD, HAIR)
-    cs.tally(b, 'head')
+    pk.build_head(b, HEAD)
+    pk.hair_style(b, HEAD, HAIR)
+    pk.tally(b, 'head')
     if not YOUNG:
-        cs.glasses(b, HEAD, drop=0.0065)
-        cs.tally(b, 'glasses')
+        pk.glasses(b, HEAD, drop=0.0065)
+        pk.tally(b, 'glasses')
     return (v0, len(b.co))
 
 
@@ -154,8 +156,8 @@ def apron(b):
         rings.append(Ring((0, 0, 0), [(q.x, -q.y, q.z) for q in ring], wfn))
         vl.append(1 - t)
     f0 = len(b.faces)
-    b.loft(rings, cs.R_RIG_A, v_list=vl, u_list=[kk / (2 * n) for kk in range(2 * n + 1)])
-    cs.orient(b, f0, len(b.faces), f0 + 2, lambda c: Vector((c.x, c.y, 0)))
+    b.loft(rings, pk.R_RIG_A, v_list=vl, u_list=[kk / (2 * n) for kk in range(2 * n + 1)])
+    pk.orient(b, f0, len(b.faces), f0 + 2, lambda c: Vector((c.x, c.y, 0)))
     # the waist string's tied ends hanging at the back (the string itself runs under the cardigan's hem)
     b.ribbon([(-0.02, 0.095, zt), (-0.03, 0.102, zt - 0.06), (-0.025, 0.100, zt - 0.13)], [(0, 1, 0)] * 3, 0.012, 0.003, lambda p: {'pelvis': 1.0}, swatch(6))
     b.ribbon([(0.02, 0.095, zt), (0.04, 0.100, zt - 0.05), (0.045, 0.098, zt - 0.11)], [(0, 1, 0)] * 3, 0.012, 0.003, lambda p: {'pelvis': 1.0}, swatch(6))
@@ -164,7 +166,7 @@ def apron(b):
     px = -0.075
     py = -(B.seat[2] + 0.022) * 0.92 - 0.004
     pw = lambda p: wsum({'pelvis': 0.5}, sided('thigh', 0.5, p, 0.06))  # noqa: E731
-    b.box((px, py, pz), (0.15, 0.010, 0.13), pw, cs.R_EXTRA)
+    b.box((px, py, pz), (0.15, 0.010, 0.13), pw, pk.R_EXTRA)
     top = pz + 0.065
     # screwdriver: a dulled yellow handle out of the pocket, leaning out
     sd = [Vector((px - 0.035, py - 0.002, top - 0.03)), Vector((px - 0.040, py - 0.006, top + 0.025)), Vector((px - 0.043, py - 0.009, top + 0.055))]
@@ -187,24 +189,18 @@ def suit(b):
     """The Halcyon citizen suit, worn loosely: the chest box low and tilted out on slack straps, the cinch undone."""
     w = {'spine_03': 1.0}
     s = 0.80
-    spec = [(0.000, 0.30, 0.23, 0.030), (0.055, 0.37, 0.285, 0.030), (0.133, 0.40, 0.310, 0.022), (0.141, 0.40, 0.310, 0.022),
-            (0.141, 0.335, 0.245, 0.012), (0.131, 0.335, 0.245, 0.012)]
-    vls = [0.0, 0.28, 0.6, 0.65, 0.86, 0.95]
+    # the same Halcyon unit as everyone's (peoplekit.suit_crt), at 0.8 scale, tilted out 11
+    # degrees on its slack straps; knob on the bezel's bottom rail
     zc = 1.215 * K
-    org, d, a, up = cs.tv_frame(zc, -(B.chest[2] + B.belly) + 0.005, tilt_deg=11)
-    org = org + Vector((0, -0.012, 0))
-    front = cs.crt_box(b, org, d, a, up, [(df * s, ww * s, hh * s, c * s, 0.0, v) for (df, ww, hh, c), v in zip(spec, vls)], w, cs.R_RIG_B, cs.R_RIG_B, (128, 96, 144, 104))
-    SUIT['front'] = (front, d, a, up, 0.335 * s, 0.245 * s)
-    # knob and switch on the bezel's bottom rail
-    b.box(front + d * 0.006 + a * 0.11 - up * 0.108, (0.022, 0.012, 0.018), w, swatch(12))
-    # the back box between the shoulder blades
+    unit = pk.suit_crt(b, 1, 0.40 * s, 0.31 * s, 0.141 * s, zc, B.chest[2] + B.belly + 0.007, uv=pk.R_RIG_B, uv_back=pk.R_RIG_BACK,
+                       tilt=11, knob_uv=swatch(12))
+    d, a, up = unit.d, unit.a, unit.up
+    front = unit.front - d * (0.010 * s)  # the glass plane, where the straps and the cinch are measured from
+    SUIT['front'] = unit
+    # the back box between the shoulder blades, upright
     sb = 0.66
     zb = 1.30 * K
-    orgb, db, ab, upb = cs.tv_frame(zb, B.chest[3] - 0.004, tilt_deg=-3)
-    db = Vector((0, 1, 0))
-    ab = UP.cross(db).normalized()
-    backf = cs.crt_box(b, orgb, db, ab, UP, [(df * sb, ww * sb, hh * sb, c * sb, 0.0, v) for (df, ww, hh, c), v in zip(spec, vls)], w, cs.R_RIG_B, cs.R_RIG_B, (128, 96, 144, 104))
-    SUIT['back'] = (backf, db, ab, UP, 0.335 * sb, 0.245 * sb)
+    SUIT['back'] = pk.suit_crt(b, -1, 0.40 * sb, 0.31 * sb, 0.141 * sb, zb, B.chest[3] - 0.004, uv=pk.R_RIG_B, uv_back=pk.R_RIG_BACK, knob=False)
     # slack shoulder straps: from the chest box's top corners over the shoulders to the back box
     top_f = front - d * 0.07 + up * (0.155 * s)
     m0 = b.mark()
@@ -213,12 +209,12 @@ def suit(b):
     path = [(0.11, top_f.y + 0.01, top_f.z), (0.120, -0.095, sz - 0.005), (0.126, -0.02, sz + 0.040),
             (0.120, 0.080, sz + 0.010), (0.11, 0.108, zb + 0.08)]
     nrm = [(Vector(p) - Vector((0, 0, sz - 0.1))).normalized() for p in path]
-    b.ribbon(path, nrm, 0.036, 0.006, strap_w, cs.R_STRAP)
+    b.ribbon(path, nrm, 0.036, 0.006, strap_w, pk.R_BELT)
     b.mirror_from(*m0)
     # the cinch strap left undone: one end hanging from the box's left flank
     fl = front - d * 0.09 + a * (0.2 * s) - up * 0.05
     hang = [tuple(fl), (fl.x + 0.012, fl.y + 0.02, fl.z - 0.06), (fl.x + 0.018, fl.y + 0.03, fl.z - 0.14), (fl.x + 0.016, fl.y + 0.028, fl.z - 0.22)]
-    b.ribbon(hang, [(1, -0.4, 0)] * 4, 0.03, 0.005, lambda p: {'spine_03': 0.7, 'spine_02': 0.3}, cs.R_STRAP)
+    b.ribbon(hang, [(1, -0.4, 0)] * 4, 0.03, 0.005, lambda p: {'spine_03': 0.7, 'spine_02': 0.3}, pk.R_BELT)
     b.box((fl.x + 0.016, fl.y + 0.027, fl.z - 0.215), (0.01, 0.04, 0.035), lambda p: {'spine_03': 0.7, 'spine_02': 0.3}, swatch(12))
     # the battery on his left hip, clipped to the apron string; its lead up to the box
     hip = lambda p: {'pelvis': 0.6, 'spine_01': 0.4}  # noqa: E731
@@ -241,7 +237,7 @@ def tv_rig(b):
     w = {'spine_03': 1.0}
     zc = 1.255 * K
     y0 = -(B.chest[2]) + 0.012
-    org, d, a, up = cs.tv_frame(zc, y0, tilt_deg=4)
+    org, d, a, up = pk.tv_frame(zc, y0, tilt_deg=4)
     # back -> front: the tube's bell, the cabinet, the bezel face, the screen recess (off to
     # his right: the knob panel is on his left of the screen)
     spec = [
@@ -253,7 +249,7 @@ def tv_rig(b):
         (0.176, 0.150, 0.120, 0.012, -0.030, 0.84),
         (0.166, 0.150, 0.120, 0.012, -0.030, 0.92),
     ]
-    front = cs.crt_box(b, org, d, a, up, spec, w, cs.R_RIG_A, cs.R_RIG_A, (128, 96, 144, 104))
+    front = pk.crt(b, org, d, a, up, spec, w, pk.R_RIG_A, pk.R_RIG_BACK).front
     SUIT['front'] = (front, d, a, up, 0.142, 0.112)
     face = org + d * 0.176
     # the knob panel: two knobs and a slide, a speaker grille under them
@@ -278,21 +274,21 @@ def tv_rig(b):
         ring = belt_ring(zz, org, d, hw, 0.14)
         nrm = [((p - Vector((0, -0.02, zz))) * Vector((1, 1, 0))).normalized() for p in ring]
         b.ribbon([tuple(p) for p in ring], [tuple(n) for n in nrm], ww, 0.004,
-                 lambda p: {'spine_03': 1.0} if p.z > B.chest[0] - 0.03 else {'spine_03': 0.6, 'spine_02': 0.4}, cs.R_STRAP, caps=False)
+                 lambda p: {'spine_03': 1.0} if p.z > B.chest[0] - 0.03 else {'spine_03': 0.6, 'spine_02': 0.4}, pk.R_BELT, caps=False)
     m0 = b.mark()
     strap_w = lambda p: wsum({'spine_03': 0.6}, sided('clavicle', 0.4, p)) if p.z > sz - 0.02 and abs(p.x) > 0.06 else {'spine_03': 1.0}  # noqa: E731
     path = [(0.095, -0.17, zc + 0.10), (0.11, -0.12, sz - 0.02), (0.118, -0.07, sz + 0.02), (0.124, -0.01, sz + 0.045), (0.12, 0.05, sz + 0.03),
             (0.112, B.chest[3] + 0.005, sz - 0.03), (0.105, B.chest[3] + 0.012, zc + 0.05)]
     nrm = [(Vector(p) - Vector((0, 0, sz - 0.1))).normalized() for p in path]
-    b.ribbon(path, nrm, 0.032, 0.004, strap_w, cs.R_STRAP)
+    b.ribbon(path, nrm, 0.032, 0.004, strap_w, pk.R_BELT)
     b.mirror_from(*m0)
     # duct tape: over the top corners onto the webbing, and a wrap round the right strap
     for s in (1, -1):
         c0 = org + d * 0.150 + a * (s * 0.118) + up * 0.097
         path = [c0 + up * 0.0 + d * 0.03, c0 + a * (s * 0.006) + d * 0.0, c0 + a * (s * 0.008) - up * 0.06 - d * 0.01]
-        b.ribbon([tuple(p) for p in path], [tuple((up + a * s).normalized()), tuple((up + a * s).normalized()), tuple(a * s)], 0.045, 0.0018, lambda p: w, cs.R_TAPE, caps=False)
+        b.ribbon([tuple(p) for p in path], [tuple((up + a * s).normalized()), tuple((up + a * s).normalized()), tuple(a * s)], 0.045, 0.0018, lambda p: w, pk.R_TAPE, caps=False)
     tb = org + d * 0.04 + up * 0.11
-    b.ribbon([tuple(tb - a * 0.07), tuple(tb + up * 0.004), tuple(tb + a * 0.07)], [tuple(up)] * 3, 0.05, 0.0018, lambda p: w, cs.R_TAPE, caps=False)
+    b.ribbon([tuple(tb - a * 0.07), tuple(tb + up * 0.004), tuple(tb + a * 0.07)], [tuple(up)] * 3, 0.05, 0.0018, lambda p: w, pk.R_TAPE, caps=False)
     # the battery brick on his belt (right hip) and the coiled lead up to the set
     hip = lambda p: {'pelvis': 0.6, 'spine_01': 0.4}  # noqa: E731
     bx = Vector((-0.178, -0.040, B.hip[0] + 0.03))
@@ -328,13 +324,11 @@ def belt_ring(z, org, d, hw, depth):
 
 
 def screens():
-    out = []
+    if not YOUNG:
+        return [pk.suit_screen('screen_front', SUIT['front'], inset=0.006 / 0.8 + 0.010, bulge=0.0065 / 0.8),
+                pk.suit_screen('screen_back', SUIT['back'], inset=0.006 / 0.66 + 0.010, bulge=0.005 / 0.66)]
     f, d, a, up, W, Hh = SUIT['front']
-    out.append(lambda: cs.screen_mesh('screen_front', f - d * (0.008 if YOUNG else 0.006), d, a, up, W * 0.96, Hh * 0.96, 0.006 if YOUNG else 0.0065))
-    if 'back' in SUIT:
-        f2, d2, a2, up2, W2, H2 = SUIT['back']
-        out.append(lambda: cs.screen_mesh('screen_back', f2 - d2 * 0.006, d2, a2, up2, W2 * 0.96, H2 * 0.96, 0.005, nx=4, ny=3))
-    return out
+    return [pk.screen_mesh('screen_front', f - d * 0.008, d, a, up, W * 0.96, Hh * 0.96, 0.006)]
 
 
 # ---------------------------------------------------------------------------
@@ -348,13 +342,13 @@ def zrow(z, rows=128):
 
 def paint(path):
     P = ck.Painter(256, seed=41 if YOUNG else 37)
-    R = cs.R_TORSO
+    R = pk.R_TORSO
     hem = zrow(B.hip[0] - (0.02 if YOUNG else 0.03))
     if YOUNG:
         # olive canvas work jacket open over a flannel shirt
-        cs.cloth(P, R, '#4a4836', amp=0.1, streaks=0.12)
+        pk.cloth(P, R, '#4a4836', amp=0.1, streaks=0.12)
         shirt = ck.Painter(256, seed=3)
-        cs.plaid(shirt, R, '#4b2e2a', '#6e5a3e', '#1e1a1a', period=7, amp=0.45)
+        pk.plaid(shirt, R, '#4b2e2a', '#6e5a3e', '#1e1a1a', period=7, amp=0.45)
         reg, sreg = P.region(R), shirt.region(R)
         yy, xx = np.mgrid[0:128, 0:128]
         u = (xx + 0.5) / 128
@@ -376,26 +370,26 @@ def paint(path):
             P.rect_mul(R, cx - 7, zrow(1.20 * K), cx + 7, zrow(1.30 * K), 0.92)
         # hem band and the jeans below
         P.rect_mul(R, 0, hem, 128, hem + 4, 0.82)
-        cs.denim(P, (0, 0, 128, hem), '#2c3644')
+        pk.denim(P, (0, 0, 128, hem), '#2c3644')
         P.rect_mul(R, 0, hem - 6, 128, hem - 3, 0.6)  # belt
         P.rect_set(R, 60, hem - 6, 68, hem - 3, '#6a604a')
         for _ in range(24):
             P.blob(R, P.rng.integers(0, 128), P.rng.integers(hem, 128), P.rng.uniform(1, 3), P.rng.uniform(1, 4), P.rng.uniform(0.75, 0.95))
-        cs.cloth(P, cs.R_SLEEVE, '#4a4836', amp=0.1, streaks=0.1)
+        pk.cloth(P, pk.R_SLEEVE, '#4a4836', amp=0.1, streaks=0.1)
         for y in range(0, 7):
-            P.hline(cs.R_SLEEVE, y, 0.8 + 0.02 * y)
-        P.rect_mul(cs.R_SLEEVE, 20, 40, 44, 54, 0.85)  # the elbows worn dark
-        cs.denim(P, cs.R_LEG, '#2c3644')
-        P.blob(cs.R_LEG, 16, 50, 9, 10, 1.3, soft=0.9)
-        P.vline(cs.R_LEG, 0, 0.7)
-        P.vline(cs.R_LEG, 32, 1.12)
+            P.hline(pk.R_SLEEVE, y, 0.8 + 0.02 * y)
+        P.rect_mul(pk.R_SLEEVE, 20, 40, 44, 54, 0.85)  # the elbows worn dark
+        pk.denim(P, pk.R_LEG, '#2c3644')
+        P.blob(pk.R_LEG, 16, 50, 9, 10, 1.3, soft=0.9)
+        P.vline(pk.R_LEG, 0, 0.7)
+        P.vline(pk.R_LEG, 32, 1.12)
         for y in range(0, 8):
-            P.hline(cs.R_LEG, y, 0.8 + 0.025 * y)
+            P.hline(pk.R_LEG, y, 0.8 + 0.025 * y)
         P.fill(swatch(5), '#3e3c2e')  # lapel underside
         P.fill(swatch(4), '#44422f')  # collar
     else:
         # moss knit cardigan over a faded chambray shirt
-        cs.knit(P, R, '#55502f', rib=3, amp=0.1)
+        pk.knit(P, R, '#55502f', rib=3, amp=0.1)
         reg = P.region(R)
         yy, xx = np.mgrid[0:128, 0:128]
         u = (xx + 0.5) / 128
@@ -404,7 +398,7 @@ def paint(path):
         vv = (yy - vb) / max(1, top - vb)
         half = 0.012 + 0.07 * np.clip(vv, 0, 1) ** 1.3
         m = (np.abs(u - 0.5) < half) & (yy > vb)
-        shirt = cs.hexa('#5d6870')
+        shirt = pk.hexa('#5d6870')
         reg[m] = shirt * (0.9 + 0.12 * P.rng.random((int(m.sum()), 1)))
         # the shirt's placket, its buttons, the cardigan's button band and buttons
         P.vline(R, 64, 0.8, 1, vb, 128)
@@ -424,25 +418,25 @@ def paint(path):
             P.hline(R, y0 + 14, 1.2, 1, cx - 8, cx + 8)
         P.speckle(R, 0.12, 0.3)
         # trousers below the hem
-        cs.cloth(P, (0, 0, 128, hem), '#35332e', amp=0.08, streaks=0.08)
+        pk.cloth(P, (0, 0, 128, hem), '#35332e', amp=0.08, streaks=0.08)
         for _ in range(20):
             P.blob(R, P.rng.integers(0, 128), P.rng.integers(hem + 4, 128), P.rng.uniform(1, 3), P.rng.uniform(1, 3), P.rng.uniform(0.8, 0.95))
-        cs.knit(P, cs.R_SLEEVE, '#55502f', rib=3, amp=0.1)
+        pk.knit(P, pk.R_SLEEVE, '#55502f', rib=3, amp=0.1)
         for y in range(0, 8):
-            P.hline(cs.R_SLEEVE, y, 0.86 if y % 2 else 1.05)   # ribbed cuffs
-        P.blob(cs.R_SLEEVE, 32, 46, 9, 7, 0.0, col='#4a3a28', soft=0.4)  # leather elbow patches
-        P.blob(cs.R_SLEEVE, 32, 46, 9, 7, 0.8, soft=0.2)
-        P.blob(cs.R_SLEEVE, 12, 30, 3, 2, 0.7)  # a darn
-        cs.cloth(P, cs.R_LEG, '#35332e', amp=0.08, streaks=0.1)
-        P.vline(cs.R_LEG, 32, 0.7)  # pressed crease
-        P.vline(cs.R_LEG, 0, 0.75)
+            P.hline(pk.R_SLEEVE, y, 0.86 if y % 2 else 1.05)   # ribbed cuffs
+        P.blob(pk.R_SLEEVE, 32, 46, 9, 7, 0.0, col='#4a3a28', soft=0.4)  # leather elbow patches
+        P.blob(pk.R_SLEEVE, 32, 46, 9, 7, 0.8, soft=0.2)
+        P.blob(pk.R_SLEEVE, 12, 30, 3, 2, 0.7)  # a darn
+        pk.cloth(P, pk.R_LEG, '#35332e', amp=0.08, streaks=0.1)
+        P.vline(pk.R_LEG, 32, 0.7)  # pressed crease
+        P.vline(pk.R_LEG, 0, 0.75)
         for y in range(0, 10):
-            P.hline(cs.R_LEG, y, 0.82 + 0.018 * y)
+            P.hline(pk.R_LEG, y, 0.82 + 0.018 * y)
         P.fill(swatch(4), '#5d6870')  # the shirt collar
         P.noise(swatch(4), 2, 0.1)
         # the apron: waxed canvas, oil and solder burns, a frayed hem, stitched edge
-        A = cs.R_RIG_A
-        cs.cloth(P, A, '#4b3d2c', amp=0.12, streaks=0.0)
+        A = pk.R_RIG_A
+        pk.cloth(P, A, '#4b3d2c', amp=0.12, streaks=0.0)
         P.noise(A, 2, 0.08)
         for _ in range(14):
             P.blob(A, P.rng.integers(4, 60), P.rng.integers(4, 30), P.rng.uniform(1.5, 4), P.rng.uniform(1, 3), P.rng.uniform(0.6, 0.8))
@@ -455,15 +449,15 @@ def paint(path):
         for x in (2, 61):
             P.vline(A, x, 0.75)
         P.rect_mul(A, 0, 29, 64, 32, 0.8)  # the waist hem
-        E = cs.R_EXTRA
-        cs.cloth(P, E, '#433526', amp=0.12, streaks=0.0)
+        E = pk.R_EXTRA
+        pk.cloth(P, E, '#433526', amp=0.12, streaks=0.0)
         P.rect_mul(E, 0, 0, 32, 2, 0.6)
         P.rect_mul(E, 0, 62, 32, 64, 0.6)
         P.vline(E, 1, 0.7)
         P.vline(E, 30, 0.7)
         P.blob(E, 16, 40, 8, 10, 0.75)
         # suit housing (as the figure's Halcyon box: warm grey plastic, the bezel lighter)
-        S = cs.R_RIG_B
+        S = pk.R_RIG_B
         P.fill(S, '#5a5244')
         P.noise(S, 6, 0.07)
         P.speckle(S, 0.12, 0.25)
@@ -477,33 +471,33 @@ def paint(path):
         for _ in range(8):
             P.blob(S, P.rng.integers(0, 64), P.rng.integers(hv(0.3), hv(0.86)), P.rng.uniform(1, 2), P.rng.uniform(1, 2), 0.75)
         P.fill((128, 96, 144, 104), '#3a352c')
-        cs.leather(P, cs.R_STRAP, '#4a4836')
+        pk.leather(P, pk.R_BELT, '#4a4836')
     # shared: shoes, soles, skin of the hands, swatches
-    cs.leather(P, cs.R_SHOE, '#2e2219' if not YOUNG else '#3a2a1c')
-    P.rect_mul(cs.R_SHOE, 0, 16, 32, 24, 1.2)
-    P.blob(cs.R_SHOE, 16, 21, 7, 3, 1.25)
+    pk.leather(P, pk.R_BOOT, '#2e2219' if not YOUNG else '#3a2a1c')
+    P.rect_mul(pk.R_BOOT, 0, 16, 32, 24, 1.2)
+    P.blob(pk.R_BOOT, 16, 21, 7, 3, 1.25)
     for y in (6, 9):
-        P.hline(cs.R_SHOE, y, 0.72, 1, 4, 28)
-    cs.leather(P, cs.R_SHAFT, '#2a1e16' if not YOUNG else '#35261a')
+        P.hline(pk.R_BOOT, y, 0.72, 1, 4, 28)
+    pk.leather(P, pk.R_SHAFT, '#2a1e16' if not YOUNG else '#35261a')
     if YOUNG:
         for x in range(2, 32, 5):
-            P.rect_set(cs.R_SHAFT, x, 3, x + 1, 5, '#8a7a5a')  # boot hooks / laces
-    P.fill(cs.R_SOLE, '#15120f')
-    P.noise(cs.R_SOLE, 3, 0.2)
-    P.rect_set(cs.R_SOLE, 0, 6, 32, 8, '#3b2f25')
-    P.fill(cs.R_CAP, '#141210')
+            P.rect_set(pk.R_SHAFT, x, 3, x + 1, 5, '#8a7a5a')  # boot hooks / laces
+    P.fill(pk.R_SOLE, '#15120f')
+    P.noise(pk.R_SOLE, 3, 0.2)
+    P.rect_set(pk.R_SOLE, 0, 6, 32, 8, '#3b2f25')
+    P.fill(pk.R_CAP, '#141210')
     skin = '#5a3a2a' if not YOUNG else '#5c3b2a'
-    P.fill(cs.R_SKIN, skin)
-    P.noise(cs.R_SKIN, 4, 0.06)
-    P.rect_mul(cs.R_SKIN, 0, 0, 16, 6, 1.35)   # paler palms toward the fingertips
-    P.hline(cs.R_SKIN, 14, 0.85)
+    P.fill(pk.R_SKIN, skin)
+    P.noise(pk.R_SKIN, 4, 0.06)
+    P.rect_mul(pk.R_SKIN, 0, 0, 16, 6, 1.35)   # paler palms toward the fingertips
+    P.hline(pk.R_SKIN, 14, 0.85)
     for k, col in {0: '#2a1f18', 1: '#6a5a44', 6: '#3a2e22', 8: '#8a6a2a', 9: '#6e2a22', 10: '#7a7a74', 11: '#8a6a3a', 12: '#26231e',
                    13: '#1e1d1b', 14: '#121212', 15: '#2c2b29', 16: '#8a8a86'}.items():
         P.fill(swatch(k), col)
         P.noise(swatch(k), 2, 0.08)
     if YOUNG:
         # the set: an orange-brown plastic cabinet gone dull, a black bezel, the recess dark
-        A = cs.R_RIG_A
+        A = pk.R_RIG_A
         P.fill(A, '#6a4a2e')
         P.noise(A, 6, 0.08)
         P.speckle(A, 0.15, 0.2)
@@ -516,23 +510,23 @@ def paint(path):
         P.rect_mul(A, 0, hv(0.84), 64, 32, 0.3)
         P.rect_set(A, 49, hv(0.38), 55, hv(0.44), '#c8c0a8')  # a sticker on the side
         P.fill((128, 96, 144, 104), '#2a2018')
-        cs.leather(P, cs.R_STRAP, '#2e3236')   # black nylon webbing
+        pk.leather(P, pk.R_BELT, '#2e3236')   # black nylon webbing
         for x in range(0, 32, 3):
-            P.vline(cs.R_STRAP, x, 0.88)
-        cs.duct_tape(P, cs.R_TAPE)
+            P.vline(pk.R_BELT, x, 0.88)
+        pk.duct_tape(P, pk.R_TAPE)
     P.posterize(64)
-    Q = cs.to_512(P)
-    look = dict(
+    Q = pk.to_512(P)
+    pal = pk.soft_shading(shade=1.0, hollow=1.2, fold=1.4)
+    pal.update(
         skin=skin, lip_up='#4a2a24', lip_lo='#5c352e', lip_hi='#77503f', lip_k=0.7, lip_w=1.12, lip_lo_h=0.0012,
         white='#a79d88', iris='#24170f', brow='#5f5a53' if not YOUNG else '#1c1612', brow_w=1.3, brow_k=0.75, brow_lift=0.4,
-        hair='#2b2622' if not YOUNG else '#151210', nose_w=1.35, nostril='#1e110c', mouth='#1a0e0b', lash='#100907',
-        rim='#5a3a30', rim_k=0.15, under_eye='#3a241b', tired=0.3, age=0.0 if YOUNG else 0.9, crease=0.68,
-        beard=0.8, beard_col='#6f6a63' if not YOUNG else '#18130f', stubble=0.0, shade=1.0, hollow=1.2, fold=1.4,
-        hairline_soft=0.002,
+        hair='#2b2622' if not YOUNG else '#151210', nose_w=1.35, nostril='#1e110c', lip_line='#1a0e0b', lash='#100907',
+        rim=('#5a3a30', 0.15), under_eye=('#3a241b', 0.3), age=0.0 if YOUNG else 0.9, crease=0.68,
+        beard=('#6f6a63' if not YOUNG else '#18130f', 0.8), hairline_soft=0.002,
     )
-    cs.paint_head_hi(Q, HEAD, look)
-    cs.paint_hair_shell(Q, HEAD, '#3c3833' if not YOUNG else '#17130f', skin, style='crop', grey=0.42 if not YOUNG else 0.0)
-    cs.paint_ears_lids(Q, '#56362a', '#4e3226', '#120a07')
+    pk.paint_face(Q, HEAD, pal)
+    pk.paint_hair_shell(Q, '#3c3833' if not YOUNG else '#17130f', skin=skin, style='crop', grey=0.42 if not YOUNG else 0.0)
+    pk.paint_ears_lids(Q, '#56362a', '#4e3226', '#120a07')
     Q.posterize(64)
     return Q.save(path, f'T_{NAME}_D')
 
@@ -541,14 +535,14 @@ def paint(path):
 # takes
 # ---------------------------------------------------------------------------
 
-BLINK = cs.blink_fn((1.9, 5.6), HEAD.lid_open, 8.0)
+BLINK = pk.blink_fn((1.9, 5.6), HEAD.lid_open, 8.0)
 
 
 def idle(t):
-    rots, locs = cs.standing_idle(t, A_POSE, ARM_IN, breath=4.4 if not YOUNG else 4.0, sway=0.7 if not YOUNG else 1.0,
+    rots, locs = pk.standing_idle(t, A_POSE, ARM_IN, breath=4.4 if not YOUNG else 4.0, sway=0.7 if not YOUNG else 1.0,
                                   neck_fwd=9.0 if not YOUNG else 4.0, head_fwd=-3.0 if not YOUNG else 1.5, head_turn=-1.5,
                                   hunch=3.0 if not YOUNG else 0.0, elbow=5.0)
-    return rots, locs, cs.lids(BLINK, t)
+    return rots, locs, pk.lids(BLINK, t)
 
 
 def kneel(t):
@@ -584,24 +578,22 @@ def kneel(t):
         ('head', (1, 0, 0), 2.0 + 1.5 * drift),
         ('head', (0, 0, 1), -6.0),
     ]
-    return rots, {'pelvis': (0.0, -0.02, -drop)}, cs.lids(BLINK, t * 8.0 / 6.0)
-
-
-def takes(ao, rest_ankles):
-    out = []
-    if YOUNG:
-        out.append(cs.key_take(ao, f'A_{NAME}_Kneel', 6.0, 30, kneel, step=2))
-    idle_act = cs.key_take(ao, f'A_{NAME}_Idle', 8.0, 30, idle, step=1, post=lambda a, t: ck.plant_feet(a, rest_ankles))
-    return [idle_act] + out
+    return rots, {'pelvis': (0.0, -0.02, -drop)}, pk.lids(BLINK, t * 8.0 / 6.0)
 
 
 def main():
-    body_ob, scr, img = cs.build_mesh(NAME, body, paint, HEAD, root=ROOT)
-    scr = [mk() for mk in screens()]
-    for o in scr:
-        cs.screen_material(o, 'M_Screen_Front' if o.name == 'screen_front' else 'M_Screen_Back')
-    cs.rig_and_export(NAME, body_ob, scr, img, B, HEAD, takes, f'public/assets/models/{"okoye_young" if YOUNG else "okoye"}.glb',
-                      H, (H - 0.11, 0.36), flags=FLAGS, root=ROOT, a_pose=A_POSE)
+    pk.new_scene()
+    b = ck.Builder()
+    body(b)
+    body_ob = b.to_object(f'SK_{NAME}', sharp_angle=60)
+    img = paint(os.path.join(ROOT, f'art/textures/T_{NAME}_D.png'))
+    scr = screens()
+    meshes = [(body_ob, ck.make_material(f'M_{NAME}', img))] + pk.screen_pair_materials(scr)
+    takes = [pk.Take('Kneel', 6.0, kneel, step=2, plant=False)] if YOUNG else []
+    ao, _, actions = pk.finish(NAME, 'okoye_young.glb' if YOUNG else 'okoye.glb', meshes, HEAD, J, A_POSE, idle, 8.0, height=H, takes=takes)
+    # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
+    pk.save_blend(NAME, img)
+    pk.previews(NAME, H, FLAGS, HEAD, ao, actions)
 
 
 main()

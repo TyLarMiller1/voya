@@ -184,41 +184,11 @@
     },
     "model.citizen": {
       "type": "model",
-      "src": "models/suited_figure.glb",
+      "src": "models/citizen_a.glb",
       "scale": 1,
       "placeholder": {
         "shape": "humanoid",
-        "height": 1.85,
-        "color": "#121416"
-      }
-    },
-    "model.citizen.a": {
-      "type": "model",
-      "src": "models/suited_figure.glb",
-      "scale": 1,
-      "placeholder": {
-        "shape": "humanoid",
-        "height": 1.85,
-        "color": "#121416"
-      }
-    },
-    "model.citizen.b": {
-      "type": "model",
-      "src": "models/suited_figure.glb",
-      "scale": 1,
-      "placeholder": {
-        "shape": "humanoid",
-        "height": 1.85,
-        "color": "#121416"
-      }
-    },
-    "model.citizen.c": {
-      "type": "model",
-      "src": "models/suited_figure.glb",
-      "scale": 1,
-      "placeholder": {
-        "shape": "humanoid",
-        "height": 1.85,
+        "height": 1.74,
         "color": "#121416"
       }
     },
@@ -305,6 +275,36 @@
         "shape": "person",
         "height": 1.08,
         "color": "#8a6a3a"
+      }
+    },
+    "model.citizen.a": {
+      "type": "model",
+      "src": "models/citizen_a.glb",
+      "scale": 1,
+      "placeholder": {
+        "shape": "humanoid",
+        "height": 1.74,
+        "color": "#121416"
+      }
+    },
+    "model.citizen.b": {
+      "type": "model",
+      "src": "models/citizen_b.glb",
+      "scale": 1,
+      "placeholder": {
+        "shape": "humanoid",
+        "height": 1.63,
+        "color": "#121416"
+      }
+    },
+    "model.citizen.c": {
+      "type": "model",
+      "src": "models/citizen_c.glb",
+      "scale": 1,
+      "placeholder": {
+        "shape": "humanoid",
+        "height": 1.7,
+        "color": "#121416"
       }
     },
     "model.tv": {

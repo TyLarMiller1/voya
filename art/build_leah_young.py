@@ -6,7 +6,7 @@ P.2; asset id model.leah_young).
 
 A child, 1.32 m, with a child's proportions (not a scaled adult): a big head on a short
 neck (about seven of Leah's heads tall against her nine), narrow shoulders, a high
-waist, short limbs, small hands and feet. The same face as adult Leah (castkit's head
+waist, short limbs, small hands and feet. The same face as adult Leah (the people kit's head
 is her design: the same eye, brow, nose and mouth placement) made young: a short lower
 face under a fuller cranium, round cheeks, a small nose and chin, bigger eyes. Her
 dark-brown hair loose to the shoulders with two locks framing her face. Faded blue
@@ -33,8 +33,8 @@ import bpy  # noqa: E402,F401
 import numpy as np  # noqa: E402
 from mathutils import Vector  # noqa: E402
 import charkit as ck  # noqa: E402
-import castkit as cs  # noqa: E402
-from castkit import swatch  # noqa: E402
+import peoplekit as pk  # noqa: E402
+from peoplekit import swatch  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FLAGS, KV = ck.parse_args(sys.argv)
@@ -42,7 +42,7 @@ NAME = 'LeahYoung'
 H = 1.32
 K = H / 1.68
 
-B = cs.BodySpec(
+B = pk.BodySpec(
     k=K, shoulder_z=1.040, sw=0.132, neck_r=0.040,
     chest=(0.945, 0.122, 0.088, 0.080), waist=(0.820, 0.118, 0.086, 0.076),
     hip=(0.705, 0.124, 0.080, 0.084), seat=(0.645, 0.126, 0.080, 0.088), crotch=0.590,
@@ -50,31 +50,32 @@ B = cs.BodySpec(
     arm_r=0.035, fore_r=0.032, wrist_r=0.022, thigh_r=0.059, knee_r=0.043, calf_r=0.042, ankle_r=0.031,
     hand_s=0.70, elbow_z=0.818, wrist_z=0.640, elbow_dx=0.028, wrist_dx=0.036,
 )
-HEAD = cs.HeadSpec(
+HEAD = pk.Head.scaled(
     s=1.07, cz=1.03, fz=0.74, crown_z=1.06, eye=H - 0.118 - 0.008, y0=-0.004,
     feat=dict(brow=0.35, glabella=0.4, sockets=0.75, undereye=0.5, cheekbones=0.45, hollows=0.0, chin=0.65, jawangle=0.35,
-              temples=0.5, nostrils=0.7, bridge=0.5, lip_up=1.1, lip_lo=1.2, cheeks=0.0062),
+              temples=0.5, nostrils=0.7, bridge=0.5, upperlip=1.1, lowerlip=1.2, cheeks=0.0062),
     nose=0.55, nose_w=0.9, jaw_w=0.95, jaw_sq=0.45, cheek_w=1.07, ear=0.88, neck_w=0.90,
     lid_open=0.12, eye_w=12.8, eye_h=1.2,
 )
 HAIR = dict(style='long', thick=1.5, part=12, span=100, length=1.425, card_w=0.012,
             cards=[[(18, 1.641, 0.005), (38, 1.626, 0.009), (56, 1.598, 0.012), (68, 1.560, 0.014), (74, 1.522, 0.016)],
                    [(-4, 1.642, 0.005), (-32, 1.628, 0.009), (-54, 1.600, 0.012), (-66, 1.562, 0.014), (-72, 1.525, 0.016)]])
+J = B.joints(HEAD)
 A_POSE = 30.0
 ARM_IN = 2.0
 
 
 def body(b):
-    cs.torso(b, B, hem=(B.seat[0] - 0.005, 0.06), flare=0.05)
-    cs.collar_band(b, B, h=0.016, out=0.007, open_front=True, uv=swatch(4))
-    cs.tally(b, 'torso')
+    pk.body_torso(b, B, J, hem=(B.seat[0] - 0.005, 0.06), flare=0.05)
+    pk.collar_band(b, B, h=0.016, out=0.007, open_front=True, uv=swatch(4))
+    pk.tally(b, 'torso')
     m0 = b.mark()
-    cs.arm(b, B, puff=1.12, cuff=0.006)
-    cs.hand(b, B, turn=34, curl=1.1)
-    cs.leg(b, B, flare=1.12, hem=0.075, hem_bunch=1.15)
-    cs.shoe(b, B, scale=0.66, shaft_top=0.10, heel=0.010, sole=0.010, width=1.12, light=True)
+    pk.body_arm(b, B, J, puff=1.12, cuff=0.006)
+    pk.body_hand(b, B, J, turn=34, curl=1.1)
+    pk.body_leg(b, B, J, flare=1.12, hem=0.075, hem_bunch=1.15)
+    pk.body_shoe(b, B, J, scale=0.66, shaft_top=0.10, heel=0.010, sole=0.010, width=1.12, light=True)
     b.mirror_from(*m0)
-    cs.tally(b, 'limbs')
+    pk.tally(b, 'limbs')
     # the cardigan's open fronts, hanging a little off her
     sz = B.shoulder_z
     for s in (1, -1):
@@ -83,10 +84,11 @@ def body(b):
         nrm = [(s * 0.3, -1, 0.1)] * len(path)
         w = lambda p: {'spine_03': 1.0} if p.z > B.chest[0] - 0.04 else ({'spine_02': 0.6, 'spine_03': 0.4} if p.z > B.waist[0] - 0.03 else {'spine_01': 0.5, 'pelvis': 0.5})  # noqa: E731
         b.ribbon(path, nrm, 0.028, 0.007, w, swatch(5))
-    cs.tally(b, 'fronts')
+    pk.tally(b, 'fronts')
     v0 = len(b.co)
-    cs.build_head(b, HEAD, HAIR)
-    cs.tally(b, 'head')
+    pk.build_head(b, HEAD)
+    pk.hair_style(b, HEAD, HAIR)
+    pk.tally(b, 'head')
     return (v0, len(b.co))
 
 
@@ -97,21 +99,21 @@ def zrow(z, rows=128):
 
 def pyjama(P, r):
     """Faded blue flannel with a small pale print (stars worn to dots), soft fold streaks."""
-    cs.cloth(P, r, '#4f6378', amp=0.08, streaks=0.08, cell=6)
+    pk.cloth(P, r, '#4f6378', amp=0.08, streaks=0.08, cell=6)
     reg = P.region(r)
     h, w = reg.shape[:2]
     for y in range(2, h, 6):
         for x in range((y // 6) % 2 * 3 + 1, w, 6):
-            reg[y, x] = reg[y, x] * 0.4 + cs.hexa('#b8b4a0') * 0.6
+            reg[y, x] = reg[y, x] * 0.4 + pk.hexa('#b8b4a0') * 0.6
     for y in range(0, h, 12):
         P.hline(r, y, 0.94)
 
 
 def paint(path):
     P = ck.Painter(256, seed=61)
-    R = cs.R_TORSO
+    R = pk.R_TORSO
     hem = zrow(B.seat[0] - 0.005)
-    cs.knit(P, R, '#7a6e58', rib=2, amp=0.1)
+    pk.knit(P, R, '#7a6e58', rib=2, amp=0.1)
     reg = P.region(R)
     pj = ck.Painter(256, seed=7)
     pyjama(pj, R)
@@ -131,58 +133,59 @@ def paint(path):
         P.hline(R, hem + 17, 1.18, 1, cx - 6, cx + 6)
     P.speckle(R, 0.14, 0.22)
     P.blob(R, 30, 90, 4, 3, 0.85)
-    cs.knit(P, cs.R_SLEEVE, '#7a6e58', rib=2, amp=0.1)
+    pk.knit(P, pk.R_SLEEVE, '#7a6e58', rib=2, amp=0.1)
     for y in range(0, 12):
-        P.hline(cs.R_SLEEVE, y, 0.86 if y % 2 else 1.06)   # long ribbed cuffs past her wrists
-    pyjama(P, cs.R_LEG)
+        P.hline(pk.R_SLEEVE, y, 0.86 if y % 2 else 1.06)   # long ribbed cuffs past her wrists
+    pyjama(P, pk.R_LEG)
     for y in range(0, 6):
-        P.hline(cs.R_LEG, y, 0.8 + 0.03 * y)
-    P.blob(cs.R_LEG, 16, 40, 7, 8, 1.15, soft=0.9)
-    cs.knit(P, swatch(5), '#7a6e58', rib=2)
+        P.hline(pk.R_LEG, y, 0.8 + 0.03 * y)
+    P.blob(pk.R_LEG, 16, 40, 7, 8, 1.15, soft=0.9)
+    pk.knit(P, swatch(5), '#7a6e58', rib=2)
     P.fill(swatch(4), '#4f6378')
     # grey wool socks, a felt sole
-    cs.knit(P, cs.R_SHOE, '#6e6c68', rib=2, amp=0.08)
-    P.rect_mul(cs.R_SHOE, 0, 16, 32, 24, 0.9)
-    cs.knit(P, cs.R_SHAFT, '#6e6c68', rib=2, amp=0.08)
-    P.fill(cs.R_SOLE, '#3c3834')
-    P.noise(cs.R_SOLE, 3, 0.1)
-    P.fill(cs.R_CAP, '#141210')
+    pk.knit(P, pk.R_BOOT, '#6e6c68', rib=2, amp=0.08)
+    P.rect_mul(pk.R_BOOT, 0, 16, 32, 24, 0.9)
+    pk.knit(P, pk.R_SHAFT, '#6e6c68', rib=2, amp=0.08)
+    P.fill(pk.R_SOLE, '#3c3834')
+    P.noise(pk.R_SOLE, 3, 0.1)
+    P.fill(pk.R_CAP, '#141210')
     skin = '#a8846e'
-    P.fill(cs.R_SKIN, skin)
-    P.noise(cs.R_SKIN, 4, 0.05)
-    P.hline(cs.R_SKIN, 14, 0.88)
+    P.fill(pk.R_SKIN, skin)
+    P.noise(pk.R_SKIN, 4, 0.05)
+    P.hline(pk.R_SKIN, 14, 0.88)
     hair = '#3a2819'
-    P.fill(cs.R_HAIR, hair)
+    P.fill(pk.R_HAIR, hair)
     for x in range(16):
-        P.vline(cs.R_HAIR, x, 0.72 + 0.56 * ((x * 7) % 5) / 4)
-    P.noise(cs.R_HAIR, 3, 0.15)
-    P.rect_mul(cs.R_HAIR, 0, 0, 16, 4, 0.8)
+        P.vline(pk.R_HAIR, x, 0.72 + 0.56 * ((x * 7) % 5) / 4)
+    P.noise(pk.R_HAIR, 3, 0.15)
+    P.rect_mul(pk.R_HAIR, 0, 0, 16, 4, 0.8)
     P.posterize(64)
-    Q = cs.to_512(P)
-    r = tuple(2 * v for v in cs.R_HAIR_LOCK)
+    Q = pk.to_512(P)
+    r = tuple(2 * v for v in pk.R_HAIR_LOCK)
     Q.fill(r, '#46301f')
     lr = Q.region(r)
     for x in range(lr.shape[1]):
         lr[:, x] *= 0.75 + 0.5 * ((x * 5) % 7) / 6
     Q.noise(r, 3, 0.12)
-    look = dict(skin=skin, lip_up='#985a50', lip_lo='#a4665c', lip_hi='#b07a70', lip_w=0.9, iris='#3d2b20', iris_r=5.6,
-                white='#bcb0a2', brow='#4a3424', brow_w=0.8, brow_k=0.75, brow_lift=1.6, hair=hair, under_eye='#7a5a60', tired=0.15,
-                blush='#b46a5c', blush_k=0.2, nose_tint='#b0705c', shade=0.85, hollow=0.0, fold=0.0, crease=0.85, rim_k=0.12)
-    cs.paint_head_hi(Q, HEAD, look)
-    cs.paint_hair_shell(Q, HEAD, '#3a2819', skin, part=12, style='short')
-    cs.paint_ears_lids(Q, '#a07a68', '#94705e', '#21140e')
-    Q.fill(tuple(2 * v for v in cs.R_HAIRSHELL_CAP), hair)
+    pal = pk.soft_shading(shade=0.85, hollow=0.0, fold=0.0)
+    pal.update(skin=skin, lip_up='#985a50', lip_lo='#a4665c', lip_hi='#b07a70', lip_w=0.9, iris='#3d2b20', iris_r=5.0,
+               white='#bcb0a2', brow='#4a3424', brow_w=0.8, brow_k=0.75, brow_lift=1.6, hair=hair, under_eye=('#7a5a60', 0.15),
+               blush=('#b46a5c', 0.2), nose=('#b0705c', 0.2), crease=0.85, rim=('#8e5a54', 0.12))
+    pk.paint_face(Q, HEAD, pal)
+    pk.paint_hair_shell(Q, '#3a2819', skin=skin, part=12)
+    pk.paint_ears_lids(Q, '#a07a68', '#94705e', '#21140e')
+    Q.fill(tuple(2 * v for v in pk.R_HAIRCAP), hair)
     Q.posterize(64)
     return Q.save(path, f'T_{NAME}_D')
 
 
-BLINK = cs.blink_fn((0.9, 3.4, 4.1), HEAD.lid_open, 6.0)
+BLINK = pk.blink_fn((0.9, 3.4, 4.1), HEAD.lid_open, 6.0)
 
 
 def idle(t):
-    rots, locs = cs.standing_idle(t, A_POSE, ARM_IN, breath=2.6, loop=6.0, sway=0.6, breath_amp=1.5,
+    rots, locs = pk.standing_idle(t, A_POSE, ARM_IN, breath=2.6, loop=6.0, sway=0.6, breath_amp=1.5,
                                   neck_fwd=3.0, head_fwd=4.0, head_turn=-3.0, hunch=4.0, elbow=10.0)
-    return rots, locs, cs.lids(BLINK, t)
+    return rots, locs, pk.lids(BLINK, t)
 
 
 def hug_arms(br, k=1.0):
@@ -209,7 +212,7 @@ def hold_tv(t):
         ('neck_01', (1, 0, 0), 6.0),
         ('head', (1, 0, 0), 6.0 + 1.0 * sw),
     ]
-    return rots, {'pelvis': (0.004 * sw, 0, 0.002 * br)}, cs.lids(BLINK, t * 1.5)
+    return rots, {'pelvis': (0.004 * sw, 0, 0.002 * br)}, pk.lids(BLINK, t * 1.5)
 
 
 def huddle(t):
@@ -229,7 +232,7 @@ def huddle(t):
         ('head', (1, 0, 0), 10.0),
         ('head', (0, 0, 1), -8.0),
     ]
-    return rots, {'pelvis': (0.0, 0.03, -0.47)}, cs.lids(BLINK, t)
+    return rots, {'pelvis': (0.0, 0.03, -0.47)}, pk.lids(BLINK, t)
 
 
 def huddle_look(t):
@@ -255,21 +258,22 @@ def huddle_look(t):
         ('head', (0, 0, 1), 12.0),
         ('head', (0, 1, 0), -5.0),
     ]
-    return rots, {'pelvis': (0.0, 0.03, -0.47)}, cs.lids(BLINK, t * 1.3)
-
-
-def takes(ao, rest_ankles):
-    extra = [cs.key_take(ao, 'A_LeahYoung_HoldTV', 4.0, 30, hold_tv, step=1),
-             cs.key_take(ao, 'A_LeahYoung_Huddle', 6.0, 30, huddle, step=2),
-             cs.key_take(ao, 'A_LeahYoung_HuddleLook', 6.0, 30, huddle_look, step=2)]
-    idle_act = cs.key_take(ao, 'A_LeahYoung_Idle', 6.0, 30, idle, step=1, post=lambda a, t: ck.plant_feet(a, rest_ankles))
-    return [idle_act] + extra
+    return rots, {'pelvis': (0.0, 0.03, -0.47)}, pk.lids(BLINK, t * 1.3)
 
 
 def main():
-    body_ob, _, img = cs.build_mesh(NAME, body, paint, HEAD, root=ROOT)
-    cs.rig_and_export(NAME, body_ob, [], img, B, HEAD, takes, 'public/assets/models/leah_young.glb',
-                      H, (H - 0.10, 0.32), flags=FLAGS, root=ROOT, a_pose=A_POSE)
+    pk.new_scene()
+    b = ck.Builder()
+    body(b)
+    body_ob = b.to_object(f'SK_{NAME}', sharp_angle=60)
+    img = paint(os.path.join(ROOT, f'art/textures/T_{NAME}_D.png'))
+    meshes = [(body_ob, ck.make_material(f'M_{NAME}', img))]
+    takes = [pk.Take('HoldTV', 4.0, hold_tv, plant=False), pk.Take('Huddle', 6.0, huddle, step=2, plant=False),
+             pk.Take('HuddleLook', 6.0, huddle_look, step=2, plant=False)]
+    ao, _, actions = pk.finish(NAME, 'leah_young.glb', meshes, HEAD, J, A_POSE, idle, 6.0, height=H, takes=takes)
+    # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
+    pk.save_blend(NAME, img)
+    pk.previews(NAME, H, FLAGS, HEAD, ao, actions)
 
 
 main()

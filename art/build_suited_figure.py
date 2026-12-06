@@ -33,6 +33,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib
 import bpy  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 import charkit as ck  # noqa: E402
+import peoplekit as pk  # noqa: E402
 from charkit import Ring, prof, rect, frame_for, FRONT, UP, X  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -306,62 +307,20 @@ def build_body(b):
 # the rig: CRT housings, straps, buckles, battery
 # ---------------------------------------------------------------------------
 
+UNITS = {}
+
+
 def crt(b, sign, scale, zc, f0):
-    """A CRT housing on the chest (sign 1, facing -Y) or the back (sign -1, facing +Y)."""
-    d = Vector((0, -sign, 0))
-    a = UP.cross(d).normalized()
-    w = {'spine_03': 1.0}
-    s = scale
-    spec = [
-        (0.000, 0.30, 0.23, 0.030),
-        (0.055, 0.37, 0.285, 0.030),
-        (0.133, 0.40, 0.310, 0.022),
-        (0.141, 0.40, 0.310, 0.022),
-        (0.141, 0.335, 0.245, 0.012),
-        (0.131, 0.335, 0.245, 0.012),
-    ]
-    rings = []
-    for df, ww, hh, c in spec:
-        cen = Vector((0, 0, zc)) + d * (f0 + df * s)
-        rings.append(Ring(cen, rect(ww * s, hh * s, c * s), w, a, UP))
-    b.loft(rings, R_HOUSING, cap_start=True, smooth=False, v_list=[0.0, 0.28, 0.6, 0.65, 0.86, 0.95], cap_rect=(128, 128, 160, 152))
-    # knob and a power switch on the bottom rail of the bezel
-    front = f0 + 0.141 * s
-    kx = 0.135 * s
-    b.box(Vector((kx * (1 if sign > 0 else -1), 0, zc - 0.135 * s)) + d * (front + 0.008), (0.026 * s, 0.016, 0.022 * s), w, (200, 72, 208, 80))
-    b.box(Vector((-0.1 * s * (1 if sign > 0 else -1), 0, zc - 0.137 * s)) + d * (front + 0.004), (0.04 * s, 0.008, 0.012 * s), w, (200, 72, 208, 80))
-    return front
-
-
-def screen(name, sign, scale, zc, front, gain_note):
-    """The glass: a 6x4 grid domed outward, UV 0..1 (the runtime maps it onto its share of the static)."""
-    b = ck.Builder()
-    d = Vector((0, -sign, 0))
-    a = UP.cross(d).normalized()
-    W, H = 0.335 * scale, 0.245 * scale
-    NX, NY = 6, 4
-    ids = []
-    w = {'spine_03': 1.0}
-    for iy in range(NY + 1):
-        row = []
-        for ix in range(NX + 1):
-            u, v = ix / NX, iy / NY
-            x, y = (u - 0.5) * W, (v - 0.5) * H
-            bul = 0.008 * scale * (1 - (2 * u - 1) ** 2 * 0.7) * (1 - (2 * v - 1) ** 2 * 0.7)
-            p = Vector((0, 0, zc)) + a * x + UP * y + d * (front - 0.010 * scale + bul)
-            row.append((b.vert(p, w), (u, v)))
-        ids.append(row)
-    for iy in range(NY):
-        for ix in range(NX):
-            q = [ids[iy][ix], ids[iy][ix + 1], ids[iy + 1][ix + 1], ids[iy + 1][ix]]
-            b.face([k for k, _ in q], [uv for _, uv in q], True)
-    ob = b.to_object(name)
-    # face the right way: the normal of the first face must point along d
-    me = ob.data
-    if me.polygons[0].normal.dot(d) < 0:
-        for p in me.polygons:
-            p.flip()
-    return ob
+    """
+    A Halcyon unit on the chest (sign 1, facing -Y) or the back (sign -1, facing +Y): the
+    people kit's suit_crt (the same housing every citizen wears) at `scale`, its back
+    plate f0 from the body's axis, the knob and the power switch on the bezel's bottom
+    rail. Returns the bezel's front distance from the axis.
+    """
+    unit = pk.suit_crt(b, sign, 0.40 * scale, 0.31 * scale, 0.141 * scale, zc, f0, uv=R_HOUSING, uv_back=(128, 128, 160, 152),
+                       switch=True, knob_uv=(200, 72, 208, 80))
+    UNITS['front' if sign > 0 else 'back'] = unit
+    return f0 + 0.141 * scale
 
 
 def build_rig(b):
@@ -731,18 +690,15 @@ def main():
     zc_f = zc_b = 0
     front, back, zc_f, zc_b = build_rig(b)
     body = b.to_object('SK_SuitedFigure', sharp_angle=55)
-    scr_f = screen('screen_front', 1, 1.0, zc_f, front, 1.0)
-    scr_b = screen('screen_back', -1, 0.86, zc_b, back, 0.85)
+    scr_f = pk.suit_screen('screen_front', UNITS['front'])
+    scr_b = pk.suit_screen('screen_back', UNITS['back'])
 
     tex_path = os.path.join(ROOT, 'art/textures/T_SuitedFigure_D.png')
     img = paint(tex_path)
     mat = ck.make_material('M_SuitedFigure', img)
     body.data.materials.append(mat)
     for o, nm in ((scr_f, 'M_Screen_Front'), (scr_b, 'M_Screen_Back')):
-        o.data.materials.append(ck.make_material(nm, None, (0, 0, 0, 1), emission=(0.75, 0.8, 0.82, 1)))
-        o.data.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
-        for dd in o.data.color_attributes['Col'].data:
-            dd.color = (1, 1, 1, 1)
+        o.data.materials.append(pk.screen_material(nm))
 
     # baked AO in vertex colour, then a little extra darkness low on the coat
     ck.bake_ao_vertex_colors(body, samples=48, distance=0.3, strength=0.85, lift=0.1)
@@ -762,11 +718,12 @@ def main():
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     ck.export_glb(os.path.join(ROOT, 'public/assets/models/suited_figure.glb'), objs)
     ck.export_fbx_unreal(os.path.join(ROOT, 'art/export/unreal/SK_SuitedFigure.fbx'), objs)
+    # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
+    img.filepath = '//../textures/T_SuitedFigure_D.png'
+    ck.save_blend(os.path.join(ROOT, 'art/source/SK_SuitedFigure.blend'))
     if 'no-previews' not in FLAGS:
         sc.frame_set(0)
         ck.render_turnaround(1.15, 1.9, os.path.join(ROOT, 'art/previews/SK_SuitedFigure'), dist=3.6)
-    img.filepath = '//../textures/T_SuitedFigure_D.png'
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'art/source/SK_SuitedFigure.blend'), relative_remap=True)
     print(f'[{NAME}] done')
 
 

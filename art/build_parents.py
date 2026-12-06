@@ -4,7 +4,7 @@ before the story (P.1; asset ids model.father, model.mother).
 
     <blender python> art/build_parents.py -- father|mother [no-previews]
 
-Ordinary late-2000s home clothes, the family's face (castkit's head, Leah's design:
+Ordinary late-2000s home clothes, the family's face (the people kit's head, Leah's design:
 the mother's is Leah's own feature set, older; the father's heavier in brow and jaw).
 
 Father (1.80 m): a grey-green crew sweater over a t-shirt, jeans, worn canvas sneakers,
@@ -38,9 +38,9 @@ import bpy  # noqa: E402,F401
 import numpy as np  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 import charkit as ck  # noqa: E402
-import castkit as cs  # noqa: E402
+import peoplekit as pk  # noqa: E402
 from charkit import Ring, prof, frame_for, FRONT, UP  # noqa: E402,F401
-from castkit import swatch, smooth, sided, wsum  # noqa: E402,F401
+from peoplekit import swatch, smooth, sided, wsum  # noqa: E402,F401
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FLAGS, KV = ck.parse_args(sys.argv)
@@ -50,14 +50,14 @@ H = 1.80 if FATHER else 1.65
 K = H / 1.68
 
 if FATHER:
-    B = cs.BodySpec(k=K, sw=0.190, neck_r=0.056,
+    B = pk.BodySpec(k=K, sw=0.190, neck_r=0.056,
                     chest=(1.26 * K, 0.165, 0.104, 0.096), waist=(1.08 * K, 0.142, 0.088, 0.082),
                     hip=(0.93 * K, 0.150, 0.088, 0.098), seat=(0.84 * K, 0.152, 0.086, 0.104), crotch=0.78 * K,
                     hip_x=0.090, foot_x=0.100, arm_r=0.044, fore_r=0.039, wrist_r=0.030,
                     thigh_r=0.071, knee_r=0.054, calf_r=0.052, ankle_r=0.042, hand_s=1.07,
                     elbow_z=1.09 * K, wrist_z=0.882 * K)
-    HEAD = cs.HeadSpec(s=1.06, eye=H - 0.108 - 0.006 - 0.012, y0=-0.006,
-                       feat=dict(brow=1.45, glabella=1.4, sockets=1.15, cheekbones=1.0, chin=1.25, jawangle=1.6, lip_up=1.1, lip_lo=1.2,
+    HEAD = pk.Head.scaled(s=1.06, eye=H - 0.108 - 0.006 - 0.012, y0=-0.006,
+                       feat=dict(brow=1.45, glabella=1.4, sockets=1.15, cheekbones=1.0, chin=1.25, jawangle=1.6, upperlip=1.1, lowerlip=1.2,
                                  nostrils=1.2, temples=1.1),
                        nose=1.2, nose_w=1.1, jaw_w=1.12, ear=1.05, neck_w=1.25, lid_open=0.20, eye_w=11.0,
                        hairline=[1.644, 1.645, 1.641, 1.632, 1.611, 1.594, 1.552, 1.502, 1.490])
@@ -67,13 +67,13 @@ if FATHER:
                        [(2, 1.652, 0.006), (12, 1.638, 0.009), (20, 1.629, 0.009)],
                        [(-30, 1.646, 0.005), (-26, 1.630, 0.008)]])
 else:
-    B = cs.BodySpec(k=K, sw=0.160, neck_r=0.046,
+    B = pk.BodySpec(k=K, sw=0.160, neck_r=0.046,
                     chest=(1.26 * K, 0.140, 0.102, 0.086), waist=(1.08 * K, 0.120, 0.080, 0.076),
                     hip=(0.93 * K, 0.150, 0.088, 0.098), seat=(0.84 * K, 0.152, 0.088, 0.106), crotch=0.78 * K,
                     hip_x=0.085, foot_x=0.090, arm_r=0.038, fore_r=0.034, wrist_r=0.026,
                     thigh_r=0.066, knee_r=0.048, calf_r=0.047, ankle_r=0.036, hand_s=0.93,
                     elbow_z=1.09 * K, wrist_z=0.882 * K)
-    HEAD = cs.HeadSpec(s=0.99, eye=H - 0.101 - 0.005 - 0.010, y0=-0.008,
+    HEAD = pk.Head.scaled(s=0.99, eye=H - 0.101 - 0.005 - 0.010, y0=-0.008,
                        feat=dict(hollows=1.2, undereye=1.4),
                        nose=1.0, ear=0.95, neck_w=1.06, lid_open=0.22)
     HAIR = dict(style='long', thick=1.2, part=12, span=104, length=1.405, card_w=0.012,
@@ -81,6 +81,7 @@ else:
                 cards=[[(30, 1.636, 0.006), (50, 1.618, 0.010), (66, 1.590, 0.013), (76, 1.550, 0.015), (80, 1.505, 0.017)],
                        [(-28, 1.637, 0.006), (-48, 1.620, 0.010), (-64, 1.592, 0.013), (-74, 1.552, 0.015), (-78, 1.508, 0.017)]])
 
+J = B.joints(HEAD)
 A_POSE = 30.0
 ARM_IN = 3.0
 RIG = {}
@@ -92,31 +93,32 @@ RIG = {}
 
 def body(b):
     if FATHER:
-        cs.torso(b, B, hem=(B.hip[0] - 0.035, 0.05), flare=0.02)
-        cs.collar_band(b, B, h=0.018, out=0.003, uv=swatch(4))
+        pk.body_torso(b, B, J, hem=(B.hip[0] - 0.035, 0.05), flare=0.02)
+        pk.collar_band(b, B, h=0.018, out=0.003, uv=swatch(4))
     else:
-        cs.torso(b, B, hem=(B.seat[0] - 0.02, 0.05), flare=0.03)
-        cs.collar_band(b, B, h=0.02, out=0.008, open_front=True, uv=swatch(4))
-    cs.tally(b, 'torso')
+        pk.body_torso(b, B, J, hem=(B.seat[0] - 0.02, 0.05), flare=0.03)
+        pk.collar_band(b, B, h=0.02, out=0.008, open_front=True, uv=swatch(4))
+    pk.tally(b, 'torso')
     m0 = b.mark()
-    cs.arm(b, B, puff=1.04 if FATHER else 1.08)
-    cs.hand(b, B, turn=40)
+    pk.body_arm(b, B, J, puff=1.04 if FATHER else 1.08)
+    pk.body_hand(b, B, J, turn=40)
     if FATHER:
-        cs.leg(b, B, flare=1.08, hem=0.105)
-        cs.shoe(b, B, scale=1.07, shaft_top=0.085, heel=0.022, sole=0.020, width=1.05)
+        pk.body_leg(b, B, J, flare=1.08, hem=0.105)
+        pk.body_shoe(b, B, J, scale=1.07, shaft_top=0.085, heel=0.022, sole=0.020, width=1.05)
     else:
-        cs.leg(b, B, flare=1.12, hem=0.085, hem_bunch=1.1)
-        cs.shoe(b, B, scale=0.94, shaft_top=0.065, heel=0.012, sole=0.013, width=1.08)
+        pk.body_leg(b, B, J, flare=1.12, hem=0.085, hem_bunch=1.1)
+        pk.body_shoe(b, B, J, scale=0.94, shaft_top=0.065, heel=0.012, sole=0.013, width=1.08)
     b.mirror_from(*m0)
-    cs.tally(b, 'limbs')
+    pk.tally(b, 'limbs')
     if FATHER:
         tv_rig(b)
     else:
         cardigan_fronts(b)
-    cs.tally(b, 'rig')
+    pk.tally(b, 'rig')
     v0 = len(b.co)
-    cs.build_head(b, HEAD, HAIR)
-    cs.tally(b, 'head')
+    pk.build_head(b, HEAD)
+    pk.hair_style(b, HEAD, HAIR)
+    pk.tally(b, 'head')
     return (v0, len(b.co))
 
 
@@ -158,7 +160,7 @@ def tv_rig(b):
     wf = lambda p: w  # noqa: E731
     zc = 1.235 * K
     y0 = -(B.chest[2]) + 0.010
-    org, d, a, up = cs.tv_frame(zc, y0, tilt_deg=6)
+    org, d, a, up = pk.tv_frame(zc, y0, tilt_deg=6)
     spec = [
         (0.000, 0.170, 0.150, 0.025, 0.0, 0.00),
         (0.070, 0.250, 0.215, 0.025, 0.0, 0.20),
@@ -168,7 +170,7 @@ def tv_rig(b):
         (0.247, 0.232, 0.190, 0.016, -0.034, 0.84),
         (0.235, 0.232, 0.190, 0.016, -0.034, 0.92),
     ]
-    front = cs.crt_box(b, org, d, a, up, spec, w, cs.R_RIG_A, cs.R_RIG_A, (128, 96, 144, 104))
+    front = pk.crt(b, org, d, a, up, spec, w, pk.R_RIG_A, pk.R_RIG_BACK).front
     RIG['front'] = (front, d, a, up, 0.222, 0.180)
     face = org + d * 0.247
     for zz in (0.075, 0.035):
@@ -183,16 +185,16 @@ def tv_rig(b):
         ring = belt_ring(zz, org, hw, 0.20)
         nrm = [((p - Vector((0, -0.03, zz))) * Vector((1, 1, 0))).normalized() for p in ring]
         bw = (lambda z_: (lambda p: {'spine_03': 1.0} if z_ > B.chest[0] - 0.03 else {'spine_03': 0.6, 'spine_02': 0.4}))(zz)
-        b.ribbon([tuple(p) for p in ring], [tuple(n) for n in nrm], 0.034, 0.005, bw, cs.R_STRAP, caps=False)
+        b.ribbon([tuple(p) for p in ring], [tuple(n) for n in nrm], 0.034, 0.005, bw, pk.R_BELT, caps=False)
         bk = ring[len(ring) - 4]
         b.box(bk + Vector((0.008, -0.004, 0)), (0.012, 0.05, 0.046), bw, swatch(16))
     # duct tape: an X over each top corner onto his chest, a band down over the belts on his right
     for s in (1, -1):
         c0 = org + d * 0.215 + a * (s * 0.168) + up * 0.138
         path = [c0 - d * 0.20 + up * 0.03, c0 - d * 0.10 + up * 0.004, c0 + d * 0.02 + a * (s * 0.004), c0 + d * 0.03 + a * (s * 0.008) - up * 0.06]
-        b.ribbon([tuple(p) for p in path], [tuple((up * 1.0 + d * 0.2).normalized())] * 2 + [tuple((up + a * s).normalized()), tuple(a * s)], 0.048, 0.002, wf, cs.R_TAPE, caps=False)
+        b.ribbon([tuple(p) for p in path], [tuple((up * 1.0 + d * 0.2).normalized())] * 2 + [tuple((up + a * s).normalized()), tuple(a * s)], 0.048, 0.002, wf, pk.R_TAPE, caps=False)
     side = org + d * 0.12 - a * 0.172
-    b.ribbon([tuple(side + up * 0.12), tuple(side - a * 0.004), tuple(side - up * 0.12)], [tuple(-a)] * 3, 0.05, 0.002, wf, cs.R_TAPE, caps=False)
+    b.ribbon([tuple(side + up * 0.12), tuple(side - a * 0.004), tuple(side - up * 0.12)], [tuple(-a)] * 3, 0.05, 0.002, wf, pk.R_TAPE, caps=False)
     # the mains cord, cut and taped, hanging from the back corner down past his hip
     c0 = org + d * 0.05 - a * 0.10 - up * 0.10
     cord = [c0, c0 + Vector((-0.03, -0.02, -0.08)), c0 + Vector((-0.05, -0.03, -0.20)), c0 + Vector((-0.045, -0.025, -0.34)), c0 + Vector((-0.03, -0.035, -0.44))]
@@ -205,7 +207,7 @@ def screens():
     f, d, a, up, W, Hh = RIG.get('front', (None,) * 6)
     if f is None:
         return []
-    return [lambda: cs.screen_mesh('screen_front', f - d * 0.009, d, a, up, W, Hh, 0.008)]
+    return [pk.screen_mesh('screen_front', f - d * 0.009, d, a, up, W, Hh, 0.008)]
 
 
 # ---------------------------------------------------------------------------
@@ -219,29 +221,29 @@ def zrow(z, rows=128):
 
 def paint(path):
     P = ck.Painter(256, seed=51 if FATHER else 53)
-    R = cs.R_TORSO
+    R = pk.R_TORSO
     if FATHER:
         hem = zrow(B.hip[0] - 0.035)
-        cs.knit(P, R, '#4b5148', rib=2, amp=0.08, cell=6)
+        pk.knit(P, R, '#4b5148', rib=2, amp=0.08, cell=6)
         for y in range(hem, hem + 6):
             P.hline(R, y, 0.88 if y % 2 else 1.04)
         P.blob(R, 40, 70, 6, 5, 0.82)  # a wet mark where he wiped his hands
         P.speckle(R, 0.15, 0.25)
-        cs.denim(P, (0, 0, 128, hem), '#2f3a4a')
+        pk.denim(P, (0, 0, 128, hem), '#2f3a4a')
         P.rect_mul(R, 0, hem - 5, 128, hem - 2, 0.55)
-        cs.knit(P, cs.R_SLEEVE, '#4b5148', rib=2, amp=0.08, cell=6)
+        pk.knit(P, pk.R_SLEEVE, '#4b5148', rib=2, amp=0.08, cell=6)
         for y in range(0, 8):
-            P.hline(cs.R_SLEEVE, y, 0.86 if y % 2 else 1.04)
-        P.rect_mul(cs.R_SLEEVE, 0, 8, 64, 20, 0.88)   # sleeves shoved up, bunched
-        cs.denim(P, cs.R_LEG, '#2f3a4a')
-        P.blob(cs.R_LEG, 16, 50, 9, 10, 1.3, soft=0.9)
-        P.vline(cs.R_LEG, 0, 0.7)
-        P.vline(cs.R_LEG, 32, 1.12)
+            P.hline(pk.R_SLEEVE, y, 0.86 if y % 2 else 1.04)
+        P.rect_mul(pk.R_SLEEVE, 0, 8, 64, 20, 0.88)   # sleeves shoved up, bunched
+        pk.denim(P, pk.R_LEG, '#2f3a4a')
+        P.blob(pk.R_LEG, 16, 50, 9, 10, 1.3, soft=0.9)
+        P.vline(pk.R_LEG, 0, 0.7)
+        P.vline(pk.R_LEG, 32, 1.12)
         for y in range(0, 8):
-            P.hline(cs.R_LEG, y, 0.8 + 0.025 * y)
+            P.hline(pk.R_LEG, y, 0.8 + 0.025 * y)
         P.fill(swatch(4), '#8a8478')  # the t-shirt's neck under the sweater
         # the set: a beige cabinet yellowed and grubby, a black bezel, the recess dark
-        A = cs.R_RIG_A
+        A = pk.R_RIG_A
         P.fill(A, '#8a7e66')
         P.noise(A, 6, 0.07)
         P.speckle(A, 0.15, 0.2)
@@ -256,85 +258,85 @@ def paint(path):
             P.blob(A, P.rng.integers(0, 64), P.rng.integers(hv(0.2), hv(0.66)), P.rng.uniform(1, 3), P.rng.uniform(1, 2), 0.8)
         P.rect_set(A, 20, hv(0.30), 30, hv(0.40), '#b8ae90')  # a rating plate
         P.fill((128, 96, 144, 104), '#3a3428')
-        cs.leather(P, cs.R_STRAP, '#3e2a1c', holes=True)
-        cs.duct_tape(P, cs.R_TAPE)
+        pk.leather(P, pk.R_BELT, '#3e2a1c', holes=True)
+        pk.duct_tape(P, pk.R_TAPE)
         # canvas sneakers: dark grey uppers, off-white rubber
-        P.fill(cs.R_SHOE, '#3a3c3e')
-        P.noise(cs.R_SHOE, 3, 0.12)
-        P.rect_set(cs.R_SHOE, 0, 0, 32, 3, '#a8a496')
-        P.rect_set(cs.R_SHOE, 0, 18, 32, 24, '#9c988a')   # toe cap
+        P.fill(pk.R_BOOT, '#3a3c3e')
+        P.noise(pk.R_BOOT, 3, 0.12)
+        P.rect_set(pk.R_BOOT, 0, 0, 32, 3, '#a8a496')
+        P.rect_set(pk.R_BOOT, 0, 18, 32, 24, '#9c988a')   # toe cap
         for x in range(8, 24, 3):
-            P.rect_set(cs.R_SHOE, x, 8, x + 2, 9, '#c8c4b4')   # laces
-        P.fill(cs.R_SHAFT, '#3a3c3e')
-        P.noise(cs.R_SHAFT, 3, 0.12)
-        P.fill(cs.R_SOLE, '#a8a496')
-        P.noise(cs.R_SOLE, 3, 0.1)
-        P.rect_mul(cs.R_SOLE, 0, 0, 32, 3, 0.5)
+            P.rect_set(pk.R_BOOT, x, 8, x + 2, 9, '#c8c4b4')   # laces
+        P.fill(pk.R_SHAFT, '#3a3c3e')
+        P.noise(pk.R_SHAFT, 3, 0.12)
+        P.fill(pk.R_SOLE, '#a8a496')
+        P.noise(pk.R_SOLE, 3, 0.1)
+        P.rect_mul(pk.R_SOLE, 0, 0, 32, 3, 0.5)
         skin = '#94705c'
     else:
         hem = zrow(B.seat[0] - 0.02)
-        cs.knit(P, R, '#4f3f4a', rib=3, amp=0.1)
+        pk.knit(P, R, '#4f3f4a', rib=3, amp=0.1)
         reg = P.region(R)
         yy, xx = np.mgrid[0:128, 0:128]
         u = (xx + 0.5) / 128
         half = 0.045 + 0.02 * np.clip((yy - hem) / 80, 0, 1)
         m = (np.abs(u - 0.5) < half) & (yy > hem - 2)
-        reg[m] = cs.hexa('#8c8474') * (0.92 + 0.1 * P.rng.random((int(m.sum()), 1)))
+        reg[m] = pk.hexa('#8c8474') * (0.92 + 0.1 * P.rng.random((int(m.sum()), 1)))
         for y in range(hem, hem + 5):
             P.hline(R, y, 0.88 if y % 2 else 1.05)
         for cx in (int(0.39 * 128), int(0.61 * 128)):
             P.rect_mul(R, cx - 7, hem + 7, cx + 7, hem + 20, 0.88)
             P.hline(R, hem + 20, 1.18, 1, cx - 7, cx + 7)
         P.speckle(R, 0.14, 0.25)
-        cs.cloth(P, (0, 0, 128, hem), '#4a4a4c', amp=0.08, streaks=0.1)
-        cs.knit(P, cs.R_SLEEVE, '#4f3f4a', rib=3, amp=0.1)
+        pk.cloth(P, (0, 0, 128, hem), '#4a4a4c', amp=0.08, streaks=0.1)
+        pk.knit(P, pk.R_SLEEVE, '#4f3f4a', rib=3, amp=0.1)
         for y in range(0, 10):
-            P.hline(cs.R_SLEEVE, y, 0.86 if y % 2 else 1.05)
-        cs.cloth(P, cs.R_LEG, '#4a4a4c', amp=0.08, streaks=0.12)
+            P.hline(pk.R_SLEEVE, y, 0.86 if y % 2 else 1.05)
+        pk.cloth(P, pk.R_LEG, '#4a4a4c', amp=0.08, streaks=0.12)
         for y in range(0, 6):
-            P.hline(cs.R_LEG, y, 0.78 + 0.03 * y)
+            P.hline(pk.R_LEG, y, 0.78 + 0.03 * y)
         knitc = '#4f3f4a'
-        cs.knit(P, swatch(5), knitc, rib=2)
+        pk.knit(P, swatch(5), knitc, rib=2)
         P.fill(swatch(4), '#8c8474')
         # felt slippers
-        cs.cloth(P, cs.R_SHOE, '#5a6068', amp=0.1, streaks=0.0)
-        cs.cloth(P, cs.R_SHAFT, '#4e545c', amp=0.1, streaks=0.0)
-        P.fill(cs.R_SOLE, '#2a2624')
-        P.noise(cs.R_SOLE, 3, 0.1)
+        pk.cloth(P, pk.R_BOOT, '#5a6068', amp=0.1, streaks=0.0)
+        pk.cloth(P, pk.R_SHAFT, '#4e545c', amp=0.1, streaks=0.0)
+        P.fill(pk.R_SOLE, '#2a2624')
+        P.noise(pk.R_SOLE, 3, 0.1)
         skin = '#a07c68'
-    P.fill(cs.R_CAP, '#141210')
-    P.fill(cs.R_SKIN, skin)
-    P.noise(cs.R_SKIN, 4, 0.06)
-    P.hline(cs.R_SKIN, 14, 0.85)
-    P.hline(cs.R_SKIN, 4, 1.08)
+    P.fill(pk.R_CAP, '#141210')
+    P.fill(pk.R_SKIN, skin)
+    P.noise(pk.R_SKIN, 4, 0.06)
+    P.hline(pk.R_SKIN, 14, 0.85)
+    P.hline(pk.R_SKIN, 4, 1.08)
     for k, col in {1: '#2a2a28', 12: '#1e1c1a', 13: '#5e5646', 14: '#151515', 15: '#2c2b29', 16: '#8c867a'}.items():
         P.fill(swatch(k), col)
         P.noise(swatch(k), 2, 0.08)
     hair = '#2c2118' if FATHER else '#3a2819'
-    P.fill(cs.R_HAIR, hair)
+    P.fill(pk.R_HAIR, hair)
     for x in range(16):
-        P.vline(cs.R_HAIR, x, 0.72 + 0.56 * ((x * 7) % 5) / 4)
-    P.noise(cs.R_HAIR, 3, 0.15)
-    P.rect_mul(cs.R_HAIR, 0, 0, 16, 4, 0.8)
+        P.vline(pk.R_HAIR, x, 0.72 + 0.56 * ((x * 7) % 5) / 4)
+    P.noise(pk.R_HAIR, 3, 0.15)
+    P.rect_mul(pk.R_HAIR, 0, 0, 16, 4, 0.8)
     P.posterize(64)
-    Q = cs.to_512(P)
-    r = tuple(2 * v for v in cs.R_HAIR_LOCK)
+    Q = pk.to_512(P)
+    r = tuple(2 * v for v in pk.R_HAIR_LOCK)
     Q.fill(r, '#3a2a1c' if FATHER else '#46301f')
     lr = Q.region(r)
     for x in range(lr.shape[1]):
         lr[:, x] *= 0.75 + 0.5 * ((x * 5) % 7) / 6
     Q.noise(r, 3, 0.12)
+    pal = pk.soft_shading()
     if FATHER:
-        look = dict(skin=skin, lip_up='#7e4c44', lip_lo='#8a5a50', lip_k=0.55, iris='#3a2a1e', brow='#2a1e16', brow_w=1.35, brow_lift=1.6,
-                    hair=hair, under_eye='#6a5054', tired=0.3, age=0.25, stubble=0.45, stubble_col='#3a2c24', nose_tint='#a06454',
-                    hairline_soft=0.003)
+        pal.update(skin=skin, lip_up='#7e4c44', lip_lo='#8a5a50', lip_k=0.55, iris='#3a2a1e', brow='#2a1e16', brow_w=1.35, brow_lift=1.6,
+                   hair=hair, under_eye=('#6a5054', 0.3), age=0.25, stubble=('#3a2c24', 0.45), nose=('#a06454', 0.2), hairline_soft=0.003)
     else:
-        look = dict(skin=skin, lip_up='#8a524c', lip_lo='#965e56', iris='#3d2b20', brow='#33221a', brow_lift=1.8,
-                    hair=hair, under_eye='#6e5258', tired=0.35, age=0.3, nose_tint='#a86452', blush='#a46458', blush_k=0.1)
-    cs.paint_head_hi(Q, HEAD, look)
-    cs.paint_hair_shell(Q, HEAD, '#30241a' if FATHER else '#3a2819', skin, part=None if FATHER else 12, style='short')
-    cs.paint_ears_lids(Q, '#8e6c5c' if not FATHER else '#86644f', '#806052', '#21140e')
-    Q.fill(tuple(2 * v for v in cs.R_HAIRSHELL_CAP), hair)
+        pal.update(skin=skin, lip_up='#8a524c', lip_lo='#965e56', iris='#3d2b20', brow='#33221a', brow_lift=1.8,
+                   hair=hair, under_eye=('#6e5258', 0.35), age=0.3, nose=('#a86452', 0.2), blush=('#a46458', 0.1))
+    pk.paint_face(Q, HEAD, pal)
+    pk.paint_hair_shell(Q, '#30241a' if FATHER else '#3a2819', skin=skin, part=None if FATHER else 12)
+    pk.paint_ears_lids(Q, '#8e6c5c' if not FATHER else '#86644f', '#806052', '#21140e')
+    Q.fill(tuple(2 * v for v in pk.R_HAIRCAP), hair)
     Q.posterize(64)
     return Q.save(path, f'T_{NAME}_D')
 
@@ -343,15 +345,15 @@ def paint(path):
 # takes
 # ---------------------------------------------------------------------------
 
-BLINK = cs.blink_fn((1.1, 3.9), HEAD.lid_open, 6.0)
+BLINK = pk.blink_fn((1.1, 3.9), HEAD.lid_open, 6.0)
 
 
 def idle(t):
     # frightened stillness: a held, shallow breath, little sway, the head lifted, listening
-    rots, locs = cs.standing_idle(t, A_POSE, ARM_IN, breath=3.0, loop=6.0, sway=0.5, breath_amp=1.4,
+    rots, locs = pk.standing_idle(t, A_POSE, ARM_IN, breath=3.0, loop=6.0, sway=0.5, breath_amp=1.4,
                                   neck_fwd=2.0, head_fwd=-1.0, head_turn=4.0 if FATHER else -3.0, nod=0.4,
                                   hunch=2.0, elbow=6.0)
-    return rots, locs, cs.lids(BLINK, t)
+    return rots, locs, pk.lids(BLINK, t)
 
 
 def brace(t):
@@ -376,7 +378,7 @@ def brace(t):
         ('head', (0, 0, 1), -24.0 + 2.0 * tr),     # toward the door, on his right
         ('head', (1, 0, 0), -4.0),
     ]
-    return rots, {'pelvis': (0.0, 0.01, -0.022)}, cs.lids(BLINK, t * 1.5)
+    return rots, {'pelvis': (0.0, 0.01, -0.022)}, pk.lids(BLINK, t * 1.5)
 
 
 def hold_tv(t):
@@ -396,7 +398,7 @@ def hold_tv(t):
         ('neck_01', (1, 0, 0), 8.0),
         ('head', (1, 0, 0), 10.0 + 1.0 * sw),      # looking down at the set
     ]
-    return rots, {'pelvis': (0.004 * sw, 0, 0.002 * br)}, cs.lids(BLINK, t * 1.5)
+    return rots, {'pelvis': (0.004 * sw, 0, 0.002 * br)}, pk.lids(BLINK, t * 1.5)
 
 
 def kneel(t):
@@ -415,7 +417,7 @@ def kneel(t):
         ('lowerarm_r', (1, 0, 0), -15.0), ('hand_r', (1, 0, 0), 30.0),
         ('neck_01', (1, 0, 0), -2.0), ('head', (1, 0, 0), -4.0 + 1.0 * drift), ('head', (0, 0, 1), 4.0),
     ]
-    return rots, {'pelvis': (0.0, -0.02, -(B.knee_z + 0.03))}, cs.lids(BLINK, t)
+    return rots, {'pelvis': (0.0, -0.02, -(B.knee_z + 0.03))}, pk.lids(BLINK, t)
 
 
 def kneel_offer(t):
@@ -442,28 +444,26 @@ def kneel_offer(t):
         ('neck_01', (1, 0, 0), -2.0),
         ('head', (1, 0, 0), -6.0 + 0.8 * br), ('head', (0, 1, 0), 6.0),
     ]
-    return rots, {'pelvis': (0.0, -0.03, -(B.knee_z + 0.03))}, cs.lids(BLINK, t * 0.8)
-
-
-def takes(ao, rest_ankles):
-    extra = []
-    if FATHER:
-        extra.append(cs.key_take(ao, 'A_Father_Brace', 4.0, 30, brace, step=1))
-    else:
-        extra.append(cs.key_take(ao, 'A_Mother_HoldTV', 4.0, 30, hold_tv, step=1))
-        extra.append(cs.key_take(ao, 'A_Mother_Kneel', 6.0, 30, kneel, step=2))
-        extra.append(cs.key_take(ao, 'A_Mother_KneelOffer', 6.0, 30, kneel_offer, step=2))
-    idle_act = cs.key_take(ao, f'A_{NAME}_Idle', 6.0, 30, idle, step=1, post=lambda a, t: ck.plant_feet(a, rest_ankles))
-    return [idle_act] + extra
+    return rots, {'pelvis': (0.0, -0.03, -(B.knee_z + 0.03))}, pk.lids(BLINK, t * 0.8)
 
 
 def main():
-    body_ob, _, img = cs.build_mesh(NAME, body, paint, HEAD, root=ROOT)
-    scr = [mk() for mk in screens()]
-    for o in scr:
-        cs.screen_material(o, 'M_Screen_Front')
-    cs.rig_and_export(NAME, body_ob, scr, img, B, HEAD, takes, f'public/assets/models/{NAME.lower()}.glb',
-                      H, (H - 0.11, 0.36), flags=FLAGS, root=ROOT, a_pose=A_POSE)
+    pk.new_scene()
+    b = ck.Builder()
+    body(b)
+    body_ob = b.to_object(f'SK_{NAME}', sharp_angle=60)
+    img = paint(os.path.join(ROOT, f'art/textures/T_{NAME}_D.png'))
+    scr = screens()
+    meshes = [(body_ob, ck.make_material(f'M_{NAME}', img))] + pk.screen_pair_materials(scr)
+    if FATHER:
+        takes = [pk.Take('Brace', 4.0, brace, plant=False)]
+    else:
+        takes = [pk.Take('HoldTV', 4.0, hold_tv, plant=False), pk.Take('Kneel', 6.0, kneel, step=2, plant=False),
+                 pk.Take('KneelOffer', 6.0, kneel_offer, step=2, plant=False)]
+    ao, _, actions = pk.finish(NAME, f'{NAME.lower()}.glb', meshes, HEAD, J, A_POSE, idle, 6.0, height=H, takes=takes)
+    # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
+    pk.save_blend(NAME, img)
+    pk.previews(NAME, H, FLAGS, HEAD, ao, actions)
 
 
 main()

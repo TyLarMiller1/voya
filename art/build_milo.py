@@ -205,7 +205,7 @@ def paint(path):
         brow='#2a201a', brow_w=0.75, brow_lift=0.3, rim=('#a07068', 0.15), hair='#2a2220', freckles=0.35,
         eye_w=HEAD.eye, eye_h=HEAD.eye, sockets=0.14, hollows=0.0, mouth_down=0.0,
     ), hairline=hairline)
-    pk.paint_hair_shell(Q, '#2e2622', sheen=0.3, part=None, skin=SKIN, short=True, tone='#2a2220')
+    pk.paint_hair_shell(Q, '#2e2622', sheen=0.3, part=None, skin=SKIN, style='tufts', tone='#2a2220')
     pk.paint_strands(Q, R_HAIR_LOCK, '#332a26', period=5, amp=0.4)
     pk.paint_ears_lids(Q, ear='#74523f', lid='#7a5a48')
     # his suit: teal moulded plastic (the one bright thing on him), stickers everywhere
@@ -234,24 +234,19 @@ def main():
     b = ck.Builder()
     front, back = build_body(b)
     body = b.to_object(f'SK_{NAME}', sharp_angle=55)
-    scr_f = pk.screen('screen_front', 1, S['wf'], S['hf'], S['zc_f'], front)
-    scr_b = pk.screen('screen_back', -1, S['wb'], S['hb'], S['zc_b'], back)
-    for o in (scr_f, scr_b):
-        o['screenGain'] = 0.45  # dimmed indoors (glTF extras -> userData.screenGain)
+    scr_f = pk.suit_screen('screen_front', front, gain=0.45)  # dimmed indoors (glTF extras -> userData.screenGain)
+    scr_b = pk.suit_screen('screen_back', back, gain=0.45)
     img = paint(os.path.join(pk.ROOT, f'art/textures/T_{NAME}_D.png'))
     meshes = [(body, ck.make_material(f'M_{NAME}', img)),
               (scr_f, ck.make_material('M_Screen_Front', None, (0, 0, 0, 1), emission=(0.34, 0.36, 0.37, 1))),
               (scr_b, ck.make_material('M_Screen_Back', None, (0, 0, 0, 1), emission=(0.34, 0.36, 0.37, 1)))]
     pose = pk.idle(7.0, A_POSE, arm_in=3.0, breath=3.0, sway=1.4, sway_period=3.5, head_bow=-1.5, nod=1.5, neck=-1.0, head_turn=0.0,
                    elbow=6.0, clav_drop=2.0, blinks=(0.9, 3.8, 6.0), lid_open=HEAD.lid_open, extra=idle_extra, pelvis_shift=0.010)
-    ao, _ = pk.finish(NAME, 'milo.glb', meshes, HEAD, J, A_POSE, pose, 7.0, height=1.28)
-    # the acting takes (art/lib/actingtakes.py)
-    takes = [bpy.data.actions[f'A_{NAME}_Idle'],
-             at.gesture(ao, NAME, pose, seconds=2.2, side='r', size=1.1)]
-    at.export_takes(NAME, os.path.join(pk.ROOT, 'public/assets/models/milo.glb'), ao, [o for o, _ in meshes], takes)
-    pk.previews(NAME, 1.28, FLAGS)
-    pk.head_previews(NAME, HEAD, FLAGS)
+    ao, _, actions = pk.finish(NAME, 'milo.glb', meshes, HEAD, J, A_POSE, pose, 7.0, height=1.28,
+                               takes=[lambda a: at.gesture(a, NAME, pose, seconds=2.2, side='r', size=1.1)])  # the acting take
+    # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
+    pk.previews(NAME, 1.28, FLAGS, HEAD, ao, actions)
 
 
 main()
