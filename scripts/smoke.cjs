@@ -4370,7 +4370,7 @@ async function browserBasics(browser) {
  * top game functions.
  */
 const ALLOC_TOTAL_KB = Number(process.env.ALLOC_TOTAL_KB) || 128;
-const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 40;
+const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 16;
 const ALLOC_FRAMES = 180;
 async function allocationRate(browser) {
   const rows = [];
