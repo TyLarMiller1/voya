@@ -176,6 +176,8 @@ export const RINGBACK_SOUND = 'sfx.phone.ringback';
  * a cause and the line's timing can be judged (FEEL r3 #3). Never once a real file exists.
  */
 export const MURMUR_SOUND = 'sfx.voice.murmur';
+/** Every sound DialogueSystem itself plays (not a line's voice): preloaded once in init() and global (Unreal: always-loaded Sound Waves). */
+export const DIALOGUE_SOUNDS: readonly string[] = [MURMUR_SOUND, RING_SOUND, RINGBACK_SOUND, PICKUP_SOUND, LINE_SOUND];
 /**
  * Murmur level (the buffer's loudest 0.5 s is ~-24 dBFS); a phone line's murmur passes
  * the phone chain (~+10 dB). W-AUDIO4 (FEEL r4 #9): set to the dialogue anchor
@@ -363,7 +365,7 @@ export class DialogueSystem implements System {
   /** A non-progression play waiting for the progression run on its channel to end. */
   private waiting: Record<DialogueChannel, { id: string; seq: DialogueSequence; resolve: (b: boolean) => void } | null> = { main: null, phone: null };
 
-  init(ctx: GameContext): void {
+  init(ctx: GameContext): void | Promise<void> {
     this.ctx = ctx;
     // SUBTITLES toggled: off takes every plate down at once (Game clears the HUD), on brings back
     // what is still sounding: the line being spoken and a ringing call's "[Phone ringing]".
@@ -377,6 +379,14 @@ export class DialogueSystem implements System {
     for (const [lineId, src] of Object.entries(found)) {
       const id = `voice.${lineId}`;
       if (!manifest[id]) manifest[id] = { type: 'audio', src, bus: 'voice', placeholder: { kind: 'silence' } };
+    }
+    // The sounds any scene's dialogue may play, made once at boot (behind LOADING) and kept for
+    // the session: AssetManager never frees audio buffers. A scene need not list them; before,
+    // a scene that did not (P.1, P.2) synthesised the murmur when its first line started, a
+    // 45-120 ms stall in the middle of a cutscene (ENG r7 #2).
+    if (typeof ctx.assets.preload === 'function') {
+      const ids = DIALOGUE_SOUNDS.filter((id) => ctx.assets.has(id));
+      return ctx.assets.preload(ids).catch((e) => console.warn('[dialogue] preloading its sounds failed:', e));
     }
   }
 
