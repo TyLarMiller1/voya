@@ -1974,8 +1974,8 @@ async function fpPropsR5(browser) {
     return tris;
   });
   await shot(page, 'fp-props-1_1-suit-look.png');
-  check('fp props: 1.1 the suit (T_HungSuit_D) held up to her eye: its screen in the frame\'s middle band at the look, the arms rig under 1,000 triangles',
-    suitTex === 'T_HungSuit_D' && held && Math.abs(held.x) < 0.3 && held.y > -0.6 && held.y < 0.35 && rigs > 0 && rigs < 1000, JSON.stringify({ suitTex, held, rigs }));
+  check('fp props: 1.1 the suit (T_HungSuit_D) held up to her eye: its screen in the frame\'s middle band at the look, the arms rig under 1,400 triangles (hands of real fingers)',
+    suitTex === 'T_HungSuit_D' && held && Math.abs(held.x) < 0.3 && held.y > -0.6 && held.y < 0.35 && rigs > 0 && rigs < 1400, JSON.stringify({ suitTex, held, rigs }));
   check('no console errors (fp props, 1.1)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }

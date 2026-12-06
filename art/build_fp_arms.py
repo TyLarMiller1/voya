@@ -5,7 +5,8 @@ model.arms.leah_young), the hands the player sees in her own view.
     <blender python> art/build_fp_arms.py -- [rig=adult|young] [no-previews]
 
 Two rigs, one script, built only from the shoulders down (a first-person arms mesh, as
-UE5's SK_Mannequin_Arms): sleeves, cuffs and hands, low poly (under 1,000 triangles a rig),
+UE5's SK_Mannequin_Arms): sleeves, cuffs and hands, low poly (under 1,400 triangles a rig: the
+hands are about 390 each, segmented fingers with knuckles, the thumb rooted in the palm, nails),
 on the people's Mannequin skeleton (root, pelvis, spine_01-03, neck_01, head, clavicle /
 upperarm / lowerarm / hand, and the Mannequin's fingers: thumb_01-03, index_01-03,
 middle_01-03, ring_01-03, pinky_01-03, each side), so the takes retarget to the UE5
@@ -33,7 +34,9 @@ Takes (30 fps, `A_<Name>_<Take>`; the idle first):
          A_LeahArms_TouchFrame (two fingers lift the photo frame's corner and tilt it straight),
          A_LeahArms_TakeSuit (both hands lift the suit off its charger hook, down to her chest),
          A_LeahArms_PhoneRead (the phone up to read a text, held, lowered),
-         A_LeahArms_TakeScreen (both hands take Mrs. Adeyemi's suit off the counter, a look, lowered).
+         A_LeahArms_TakeScreen (both hands take Mrs. Adeyemi's suit off the counter, a look, lowered),
+         A_LeahArms_GripPhone, A_LeahArms_GripSuit, A_LeahArms_GripCarry (the three grips held: 2 s
+         loops, the hand poses for a layered blend in Unreal).
   young: A_LeahYoungArms_Idle (arms down), A_LeahYoungArms_HoldTV (4 s loop: the small TV hugged
          in both arms, held out a little so she can see its screen; quick, shallow breaths, a
          clutch that tightens; the walk sway is the runtime's, on the footstep phase).
@@ -72,7 +75,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FLAGS, KV = ck.parse_args(sys.argv)
 FPS = 30
 A_POSE = 40.0
-TRI_BUDGET = 1000
+TRI_BUDGET = 1400   # ART r9 #1: hands of real fingers (was 1,000)
 
 # atlas regions (256 px, y up)
 R_SLEEVE = (0, 0, 128, 128)
@@ -87,6 +90,11 @@ R_PHONE_SCREEN = (224, 128, 256, 160)
 
 def R_FINGER(k):
     return (192 + 12 * k, 0, 192 + 12 * k + 12, 64)
+
+
+def R_FINGER_TIP(k):
+    """The finger's tip cap: the top rows of its strip (the nail's free edge and the pad)."""
+    return (192 + 12 * k, 58, 192 + 12 * k + 12, 64)
 
 
 # ---------------------------------------------------------------------------
@@ -305,44 +313,95 @@ def build_arm(b):
     ]
     b.loft(krs, R_KNIT, v_range=(0.0, 1.0))
 
-    # the hand: the wrist inside the cuff, the palm to the knuckles (a = across, b = the back)
+    build_hand(b, J)
+
+
+# ART r9 #1: the hands read as programmer art (sausage fingers of four-sided tubes, a thumb
+# floating off the wrist, blunt ends). Each hand now: a palm loft with a thenar pad the thumb
+# grows out of, a padded heel and a knuckle ridge; fingers of six sides with a ring at every
+# joint (wider there, the back raised into a knuckle) and a narrower ring between them, a
+# rounded tip pulled toward the pad; the thumb rooted inside the palm (its metacarpal is the
+# thenar's mass, as in a hand). About 390 triangles a hand. The bones are unchanged (names and
+# rest positions), so the takes, contacts and sockets keep their meaning.
+#
+# The rings' lengthwise v (shared with the painter: the creases and the nail sit on the joints)
+FINGER_V = [0.0, 0.10, 0.30, 0.50, 0.74, 0.95]     # base, knuckle, mid, PIP, DIP, tip ring
+THUMB_V = [0.0, 0.26, 0.52, 0.76, 0.95]            # root, thenar, MCP, IP, tip ring
+FINGER_SIDES = 6
+
+
+def _bump(k_back, k_side=1.0):
+    """A ring profile mod: the back's vertex (j = n/2) raised by k_back, the sides scaled by k_side."""
+    n = FINGER_SIDES
+
+    def m(j, t, x, y):
+        if j == n // 2:
+            return x, y * k_back
+        return x * k_side, y
+    return m
+
+
+def build_hand(b, J):
+    d, ha, hb = J['d'], J['ha'], J['hb']
+    W = J['W']
+    # the palm: (t from the wrist, thickness, half width, thenar fullness, weights). The thenar
+    # (index side, palm side: +a, -b) swells from the heel to mid-palm, where the thumb leaves it
     palm = [
-        (-0.020, 0.0175, 0.022, {'lowerarm_l': 0.5, 'hand_l': 0.5}),
-        (0.004, 0.0150, 0.0215, {'hand_l': 0.75, 'lowerarm_l': 0.25}),
-        (0.032, 0.0132, 0.0335, {'hand_l': 1.0}),
-        (0.066, 0.0118, 0.0370, {'hand_l': 1.0}),
-        (0.088, 0.0098, 0.0345, {'hand_l': 1.0}),
+        (-0.020, 0.0172, 0.0215, 0.0, {'lowerarm_l': 0.5, 'hand_l': 0.5}),
+        (0.006, 0.0158, 0.0232, 0.35, {'hand_l': 0.75, 'lowerarm_l': 0.25}),
+        (0.030, 0.0142, 0.0330, 0.45, {'hand_l': 1.0}),
+        (0.060, 0.0124, 0.0365, 0.12, {'hand_l': 1.0}),
+        (0.086, 0.0104, 0.0350, 0.0, {'hand_l': 1.0}),
     ]
+
+    def palm_mod(th_k, last):
+        def m(j, t, x, y):
+            # j = 0 is the palm's centre, 4 the back; the index side is +x
+            if y < 0 and x > 0:
+                y *= 1.0 + th_k
+                x *= 1.0 + 0.25 * th_k
+            if last and y > 0:
+                y *= 1.12          # the knuckle ridge across the back
+            return x, y
+        return m
     prs = []
-    for t, th, wd, w in palm:
+    for k, (t, th, wd, th_k, w) in enumerate(palm):
         c = W + d * t * HS - ha * 0.0015
-        prs.append(Ring(c, prof(8, wd * HS, th * HT * 0.88, th * HT, 2.6), w, hb, ha))
+        prs.append(Ring(c, prof(8, wd * HS, th * HT * 0.86, th * HT, 2.5, mod=palm_mod(th_k, k == len(palm) - 1)), w, hb, ha))
     b.loft(prs, R_PALM, cap_end=True, cap_rect=R_CAP, v_range=(0.0, 1.0))
 
-    # fingers: three segments each, a ring at every joint (weights split there)
-    radii = [0.0086, 0.0089, 0.0084, 0.0073]
+    # fingers: base (inside the palm), knuckle, mid, PIP, DIP, tip ring, a rounded tip
+    radii = [0.0084, 0.0087, 0.0082, 0.0071]
     for i, (K, ln) in enumerate(J['fingers']):
         r = radii[i] * HT
         nm = FINGER_NAMES[i]
-        cs = [K - d * 0.006, K + d * ln * SEG[0], K + d * ln * (SEG[0] + SEG[1]), K + d * ln]
-        ws = [{'hand_l': 0.5, f'{nm}_01_l': 0.5}, {f'{nm}_01_l': 0.5, f'{nm}_02_l': 0.5}, {f'{nm}_02_l': 0.5, f'{nm}_03_l': 0.5}, {f'{nm}_03_l': 1.0}]
-        rr = [r, r * 0.94, r * 0.86, r * 0.74]
-        frs = [Ring(cs[k], prof(4, rr[k], rr[k] * 1.04, rr[k], 2.0, rot=math.pi / 4), ws[k], hb, ha) for k in range(4)]
-        b.loft(frs, R_FINGER(i), cap_end=True, cap_rect=R_FINGER(i), v_range=(0.0, 1.0))
-    # the thumb, split off the palm toward the front
+        f1, f2 = SEG[0], SEG[0] + SEG[1]
+        cs = [K - d * 0.009, K + d * 0.002, K + d * ln * f1 * 0.55, K + d * ln * f1, K + d * ln * f2, K + d * ln * 0.90]
+        ws = [{'hand_l': 1.0}, {'hand_l': 0.5, f'{nm}_01_l': 0.5}, {f'{nm}_01_l': 1.0}, {f'{nm}_01_l': 0.5, f'{nm}_02_l': 0.5},
+              {f'{nm}_02_l': 0.5, f'{nm}_03_l': 0.5}, {f'{nm}_03_l': 1.0}]
+        rr = [r * 1.10, r * 1.06, r * 0.90, r * 0.93, r * 0.83, r * 0.74]
+        mods = [None, _bump(1.22, 1.04), None, _bump(1.16), _bump(1.10), None]
+        frs = [Ring(cs[k], prof(FINGER_SIDES, rr[k] * 1.08, rr[k] * 0.92, rr[k] * 0.98, 2.2, mod=mods[k]), ws[k], hb, ha) for k in range(6)]
+        tip = K + d * ln * 1.0 - ha * r * 0.25    # the pad's fullness: the tip curls a little toward the palm
+        b.loft(frs, R_FINGER(i), cap_end=True, cap_point=tip, cap_rect=R_FINGER_TIP(i), v_list=FINGER_V)
+
+    # the thumb: rooted inside the thenar (its first ring well inside the palm), the metacarpal's
+    # mass, the MCP and IP joints, a broad flat tip
     td = J['td']
     tz = (hb * 0.55 + ha * 0.65).normalized()
     tx = td.cross(tz).normalized()
     tz = tx.cross(td).normalized()
-    p = J['T0']
-    cs = [p]
-    for k in range(3):
-        p = p + td * J['tl'][k]
-        cs.append(p)
-    ws = [{'hand_l': 0.65, 'thumb_01_l': 0.35}, {'thumb_01_l': 0.5, 'thumb_02_l': 0.5}, {'thumb_02_l': 0.5, 'thumb_03_l': 0.5}, {'thumb_03_l': 1.0}]
-    rr = [0.0125, 0.0106, 0.0092, 0.0074]
-    trs = [Ring(cs[k], prof(4, rr[k] * HT, rr[k] * HT * 1.05, rr[k] * HT, 2.0, rot=math.pi / 4), ws[k], tx, tz) for k in range(4)]
-    b.loft(trs, R_FINGER(4), cap_end=True, cap_rect=R_FINGER(4), v_range=(0.0, 1.0))
+    T0, tl = J['T0'], J['tl']
+    h2 = T0 + td * tl[0]
+    h3 = h2 + td * tl[1]
+    cs = [T0 - td * 0.016 * HS + ha * 0.004, T0 + td * 0.014 * HS, h2, h3, h3 + td * tl[2] * 0.82]
+    ws = [{'hand_l': 1.0}, {'hand_l': 0.45, 'thumb_01_l': 0.55}, {'thumb_01_l': 0.5, 'thumb_02_l': 0.5},
+          {'thumb_02_l': 0.5, 'thumb_03_l': 0.5}, {'thumb_03_l': 1.0}]
+    rr = [(0.0165, 0.0115), (0.0140, 0.0112), (0.0110, 0.0098), (0.0102, 0.0088), (0.0090, 0.0072)]
+    mods = [None, None, _bump(1.15), _bump(1.12), None]
+    trs = [Ring(cs[k], prof(FINGER_SIDES, rr[k][0] * HT, rr[k][1] * HT, rr[k][1] * HT * 1.05, 2.2, mod=mods[k]), ws[k], tx, tz) for k in range(5)]
+    tip = h3 + td * tl[2] * 1.0 - tz * 0.002
+    b.loft(trs, R_FINGER(4), cap_end=True, cap_point=tip, cap_rect=R_FINGER_TIP(4), v_list=THUMB_V)
 
 
 def quad(b, pts, uv_rect, w, flip=False):
@@ -356,9 +415,9 @@ def quad(b, pts, uv_rect, w, flip=False):
 
 # her phone in the right hand's rest frame (build_phone and the PhoneRead take share it): the case
 # sits across the palm on a diagonal, so the fingers (along d) wrap round its left edge and the thumb
-# lies along its right edge below the screen; nothing crosses the screen (ART r4 #5)
+# lies across the keypad below the screen (ART r9 #1: thumb on the keys); nothing crosses the screen (ART r4 #5)
 PHONE_W, PHONE_L, PHONE_T = 0.050, 0.112, 0.018
-PHONE_AT = (0.060, 0.064, 0.0215)       # case centre from the wrist: along the phone's left, its up, out of the palm
+PHONE_AT = (0.060, 0.050, 0.0215)      # case centre from the wrist: along the phone's left, its up, out of the palm
 PHONE_SCREEN = (0.002, 0.029, 0.0165, 0.0145)   # screen centre (right, up) from the case centre, half width, half height
 
 
@@ -448,6 +507,121 @@ def paint_folds(P):
     reg *= shade[..., None]
 
 
+def paint_hands(P, skin):
+    """
+    ART r9 #1: the hands' skin, matched to SK_Leah's face (the same base, FACE['skin'], the
+    shadows falling warm as paint_face's warm_shadow does) and painted to the mesh's rings
+    (FINGER_V / THUMB_V): the palm a touch paler and yellower, the sides of every finger in
+    shade, the joints' creases on the palm side, wrinkles over the knuckles on the back, a
+    nail on each tip (cuticle, lunula, a pale free edge that carries onto the tip cap), the
+    gaps between the fingers in occlusion, and the cold in the knuckles. u runs round each ring
+    from the palm side (0, 1) through the index side (0.25) to the back (0.5); v from the wrist
+    (or the finger's base) to the tip.
+    """
+    adult = RIG is ADULT
+    base = pk.hexa(skin) * 0.95
+    palm_c = pk.hexa('#b48d74' if adult else '#b8937a')
+    cold = pk.hexa('#a86a60')
+    nail = pk.hexa('#b89a8e' if adult else '#c0a092')
+    edge = pk.hexa('#d4c6b6')
+    wk = 1.0 if adult else 0.45   # a child's hands: few lines
+
+    def warm_form(reg, form):
+        fc = np.clip(form, 1e-3, None)[..., None]
+        reg *= np.concatenate([fc ** 0.78, fc ** 1.04, fc ** 1.22], axis=-1)
+
+    def ring_form(u):
+        """Shade round a ring: the back lit, the sides in shade, the palm side a little lighter."""
+        back = np.cos(2 * np.pi * (u - 0.5))           # 1 at the back, -1 at the palm
+        side = np.abs(np.sin(2 * np.pi * u))           # 1 at the sides
+        return 1.0 + 0.05 * np.clip(back, 0, 1) - 0.16 * side ** 2, np.clip(-back, 0, 1)
+
+    # --- the palm and the back of the hand (R_PALM, 64 x 64) ---
+    reg = P.region(R_PALM)
+    h, w = reg.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    u, v = (xx + 0.5) / w, (yy + 0.5) / h
+    reg[:] = base
+    form, palm_side = ring_form(u)
+    reg[:] = reg * (1 - 0.45 * palm_side[..., None]) + palm_c * (0.45 * palm_side[..., None])
+    nz = P.value_noise(w, h, 6)
+    form = form * (1 + 0.05 * (nz - 0.5))
+    form *= 1 - 0.10 * np.clip((0.12 - v) / 0.12, 0, 1)                      # into the cuff
+    # knuckles across the back (v ~0.95): four bumps lit, the valleys between them in shade
+    for kx in (0.34, 0.45, 0.56, 0.66):
+        form *= 1 + 0.07 * np.exp(-((u - kx) / 0.035) ** 2 - ((v - 0.93) / 0.05) ** 2)
+    for kx in (0.395, 0.505, 0.61):
+        form *= 1 - 0.08 * np.exp(-((u - kx) / 0.02) ** 2 - ((v - 0.97) / 0.06) ** 2)
+    # tendons fanning from the wrist to the knuckles, faint
+    for kx in (0.34, 0.45, 0.56, 0.66):
+        x_at = 0.5 + (kx - 0.5) * np.clip(v / 0.9, 0.3, 1)
+        form *= 1 + 0.035 * np.exp(-((u - x_at) / 0.012) ** 2) * (v > 0.25) * (v < 0.85)
+    # the thenar's crease round the thumb's root and the palm's two lines (palm side: u ~0, 1)
+    pu = np.where(u > 0.5, u - 1.0, u)                                        # -0.5..0.5, 0 = the palm's centre
+    form *= 1 - 0.16 * wk * np.exp(-((pu - (0.13 - 0.35 * (v - 0.1) ** 2)) / 0.012) ** 2) * (v > 0.1) * (v < 0.7)
+    form *= 1 - 0.12 * wk * np.exp(-((v - 0.66 - 0.15 * pu) / 0.012) ** 2) * (np.abs(pu) < 0.2)
+    form *= 1 - 0.10 * wk * np.exp(-((v - 0.80 + 0.10 * pu) / 0.012) ** 2) * (np.abs(pu) < 0.2)
+    # wrist creases (palm side)
+    for vc in (0.10, 0.14):
+        form *= 1 - 0.14 * wk * np.exp(-((v - vc) / 0.008) ** 2) * (np.abs(pu) < 0.22)
+    warm_form(reg, form)
+    # a vein over the back, the cold in the knuckles
+    vein = np.exp(-((u - (0.47 + 0.05 * np.sin(v * 7))) / 0.012) ** 2) * (v > 0.2) * (v < 0.75)
+    reg[:] = reg * (1 - 0.10 * wk * vein[..., None]) + pk.hexa('#6e6a78') * (0.10 * wk * vein[..., None])
+    ck_ = np.exp(-((v - 0.95) / 0.06) ** 2) * np.clip(np.cos(2 * np.pi * (u - 0.5)), 0, 1)
+    reg[:] = reg * (1 - 0.18 * ck_[..., None]) + cold * (0.18 * ck_[..., None])
+    P.speckle(R_PALM, 0.12, 0.03)
+    P.fill(R_CAP, skin)
+    P.region(R_CAP)[:] *= 0.86          # the palm's end under the fingers' roots (never seen)
+
+    # --- fingers and the thumb (12 x 64 strips) ---
+    for k in range(5):
+        r = R_FINGER(k)
+        reg = P.region(r)
+        h, w = reg.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        u, v = (xx + 0.5) / w, (yy + 0.5) / h
+        thumb = k == 4
+        V = THUMB_V if thumb else FINGER_V
+        reg[:] = base
+        form, palm_side = ring_form(u)
+        reg[:] = reg * (1 - 0.4 * palm_side[..., None]) + palm_c * (0.4 * palm_side[..., None])
+        form *= 1 + 0.04 * (P.value_noise(w, h, 3) - 0.5)
+        if not thumb:
+            form *= 1 - 0.28 * np.clip((V[1] + 0.02 - v) / (V[1] + 0.02), 0, 1)   # the gap between the fingers
+        else:
+            form *= 1 - 0.12 * np.clip((V[1] - v) / V[1], 0, 1)
+        back = np.clip(np.cos(2 * np.pi * (u - 0.5)), 0, 1)
+        palm = np.clip(-np.cos(2 * np.pi * (u - 0.5)), 0, 1)
+        joints = V[1:5] if not thumb else V[2:4]
+        for jv in joints:
+            # the palm side's crease, a dark line exactly on the joint
+            form *= 1 - 0.30 * wk * palm * np.exp(-((v - jv) / 0.012) ** 2)
+            # the back: short wrinkles over the joint, the joint a little proud and colder
+            for dv in (-0.025, 0.0, 0.025):
+                form *= 1 - 0.13 * wk * (back > 0.55) * np.exp(-((v - jv - dv) / 0.006) ** 2)
+            c = np.exp(-((v - jv) / 0.05) ** 2) * back
+            reg[:] = reg * (1 - 0.14 * c[..., None]) + cold * (0.14 * c[..., None])
+        warm_form(reg, form)
+        # the nail: on the back of the last segment, from past the last joint to the tip ring
+        n0 = V[-2] + (0.05 if not thumb else 0.04)
+        nm = (np.abs(u - 0.5) < 0.17) & (v > n0) & (v < 0.97)
+        reg[nm] = reg[nm] * 0.25 + nail * 0.75
+        cut = (np.abs(u - 0.5) < 0.19) & (np.abs(v - n0) < 0.012)
+        reg[cut] *= 0.72                                                        # the cuticle
+        lun = (np.abs(u - 0.5) < 0.09) & (v > n0) & (v < n0 + 0.035)
+        reg[lun] = reg[lun] * 0.6 + edge * 0.4                                   # the lunula
+        sides = (np.abs(np.abs(u - 0.5) - 0.18) < 0.03) & (v > n0) & (v < 0.97)
+        reg[sides] *= 0.82                                                      # the nail's side walls
+    # the tip caps (top rows: the nail's free edge on the back half, the pad below)
+    for k in range(5):
+        reg = P.region(R_FINGER_TIP(k))
+        h, w = reg.shape[:2]
+        reg[:] = base * 0.98
+        reg[h // 2:, 3:w - 3] = reg[h // 2:, 3:w - 3] * 0.4 + edge * 0.6
+        reg[h // 2:h // 2 + 1, 3:w - 3] *= 0.85
+
+
 def paint(path):
     P = ck.Painter(256, seed=23 if RIG is ADULT else 29)
     skin = SP.skin
@@ -511,40 +685,7 @@ def paint(path):
 
     paint_folds(P)
 
-    # skin: the palm/back of the hand (u round the ring: the back is the middle half), knuckles,
-    # tendons, the creases at the wrist; colder at the knuckles
-    P.fill(R_PALM, skin)
-    P.noise(R_PALM, 5, 0.05)
-    P.speckle(R_PALM, 0.15, 0.04)
-    reg = P.region(R_PALM)
-    h, w_ = reg.shape[:2]
-    yy, xx = np.mgrid[0:h, 0:w_].astype(np.float32)
-    # the back of the hand: u 0.25-0.75 (x 16-48); knuckles at v ~0.95 (top)
-    for kx in (20, 27, 36, 43):
-        k = np.exp(-(((xx - kx) / 2.6) ** 2 + ((yy - 58) / 3.0) ** 2))
-        reg[:] = reg * (1 - 0.18 * k[:, :, None]) + pk.hexa('#b07868') * (0.18 * k[:, :, None])
-        P.vline(R_PALM, kx, 1.05, 1, 30, 54)   # tendons
-    P.hline(R_PALM, 6, 0.86)                     # wrist creases
-    P.hline(R_PALM, 9, 0.92)
-    P.blob(R_PALM, 4, 38, 4, 14, 0.9, soft=0.9)  # the palm's lines (palm side: the seam)
-    P.blob(R_PALM, 60, 38, 4, 14, 0.9, soft=0.9)
-    P.fill(R_CAP, skin)
-    P.noise(R_CAP, 3, 0.06)
-    # fingers: skin, the knuckle creases, the nail on the back face (u 0.25-0.5) near the tip
-    for k in range(5):
-        r = R_FINGER(k)
-        P.fill(r, skin)
-        P.noise(r, 3, 0.05)
-        reg = P.region(r)
-        for y in (22, 23, 42, 43):
-            if y < reg.shape[0]:
-                reg[y, :] *= 0.86
-        reg[0:6, :] *= 0.94
-        nail = '#c4a094' if RIG is ADULT else '#c8a290'
-        x0, x1 = 3, 6
-        reg[52:62, x0:x1] = reg[52:62, x0:x1] * 0.3 + pk.hexa(nail) * 0.7
-        reg[61:64, x0:x1] = reg[61:64, x0:x1] * 0.5 + pk.hexa('#d8c4b4') * 0.5
-        reg[46:52, :] = reg[46:52, :] * 0.85 + pk.hexa('#b07466') * 0.15   # cold at the joints
+    paint_hands(P, skin)
     if SP.parts:
         # the phone: a scuffed dark-grey plastic case; the face: a keypad under a small green LCD
         P.fill(R_PHONE, '#2c2e30')
@@ -850,9 +991,9 @@ DOWN_L = DOWN.mirrored()
 
 # where PhoneRead holds the phone's screen centre (eye frame: x right, forward, up; metres)
 PHONE_READ_AT = (0.0, 0.165, -0.022)
-# the fingers' hook round the case's edge, the thumb along its side (flex, opposition, tip)
+# the fingers hook round the case's left edge, the thumb lies across the keypad (flex, opposition, tip)
 PHONE_CURL = (0.4, 0.55, 0.68, 0.8)
-PHONE_THUMB = (0.2, 0.95, 0.3)
+PHONE_THUMB = (0.9, 0.75, 0.5)
 
 
 def phone_hand(screen_at, tilt=0.0):
@@ -964,10 +1105,12 @@ def adult_takes():
     s_down = suit_at((0, 0.22, -0.46), (0, -0.6, 0.8), (0, 0.8, 0.6))
     # grips in the hook's frame (x its side, y up, z its front): the palms on the flanks' front half,
     # fingers forward along them, the thumbs hooked over the bezel's top rail
-    g_r = H(suit_grip(0.185, -0.05, 0.10), suit_dir((-0.1, -0.35, -1)), suit_dir((1, -0.15, 0.1)), pole=(1, -0.8, 0.1),
-            curl=(0.6, 0.7, 0.8, 0.9), thumb=(0.5, 1.1, 0.4))
-    g_l = H(suit_grip(-0.185, -0.05, 0.10), suit_dir((0.1, -0.35, -1)), suit_dir((-1, -0.15, 0.1)), pole=(-1, -0.8, 0.1),
-            curl=(0.6, 0.7, 0.8, 0.9), thumb=(0.5, 1.1, 0.4))
+    # ART r9 #1: the hands hold the unit's lower flanks with the thumbs over the front bezel (they
+    # were round the flanks behind it: from her eye the forearms ended in stumps at its edges)
+    def suit_hand(sx):
+        return H(suit_grip(sx * 0.19, -0.10, 0.14), suit_dir((sx * -0.3, 0.2, -1)), suit_dir((sx * 1, -0.3, 0.3)), pole=(sx, -0.8, 0.1),
+                 curl=(0.6, 0.7, 0.8, 0.9), thumb=(1.0, 1.3, 0.5))
+    g_r, g_l = suit_hand(1), suit_hand(-1)
     open_r = H((0.25, 0.30, -0.06), (-0.1, 1, -0.15), (1, 0.05, 0.1), pole=(1, -0.6, -0.4), curl=(0.15, 0.2, 0.25, 0.3), thumb=(0.05, 0.4, 0.1))
     tk = Take('TakeSuit', 3.3, obj=[(0, s_grab), (0.78, s_grab), (1.05, s_lift), (1.55, s_draw), (1.85, s_look), (2.5, s_look2), (3.05, s_down), (3.3, s_down)],
         r=[(0.0, D), (0.5, open_r), (0.78, ('obj', g_r)), (2.95, ('obj', g_r)), (3.3, D)],
@@ -995,7 +1138,9 @@ def adult_takes():
     c_lift = Frame((0, 0.34, -0.05), (0, -0.4, 0.92), (0, 1, 0.4))
     c_look = Frame((0, 0.31, -0.11), (0, -0.85, 0.53), (0, 0.53, 0.85))
     c_low = Frame((0, 0.24, -0.45), (0, -0.7, 0.7), (0, 0.7, 0.7))
-    t_r = H((0.17, 0.0, 0.03), (-0.2, 0.9, -0.3), (0.8, 0.0, 0.6), pole=(1, -0.5, -0.6), curl=(0.85, 0.95, 1.05, 1.15), thumb=(0.45, 0.9, 0.35))
+    # the cracked unit's lower corners in each hand, the thumbs over its bezel (ART r9 #1: the hands
+    # were under it, out of sight)
+    t_r = H((0.175, -0.02, 0.06), (-0.3, 0.2, -1), (1, -0.3, 0.3), pole=(1, -0.5, -0.6), curl=(0.75, 0.85, 0.95, 1.05), thumb=(1.0, 1.3, 0.5))
     t_l = t_r.mirrored()
     open_t = H((0.19, 0.26, -0.22), (-0.15, 0.8, -0.55), (0.85, 0, 0.5), pole=(1, -0.3, -0.5), curl=(0.2, 0.25, 0.3, 0.35), thumb=(0.05, 0.4, 0.1))
     takes.append(Take('TakeScreen', 2.8, obj=[(0, c_grab), (0.72, c_grab), (1.05, c_lift), (1.45, c_look), (1.95, c_look), (2.45, c_low), (2.8, c_low)],
@@ -1003,6 +1148,19 @@ def adult_takes():
         l=[(0.0, DL), (0.5, open_t.mirrored()), (0.74, ('obj', t_l)), (2.45, ('obj', t_l)), (2.8, DL)],
         clav=[(0, (0, 0)), (0.65, (9, 2)), (1.5, (5, 4)), (2.4, (3, 1)), (2.8, (0, 0))],
         marks={'Reach': 0.72, 'Grab': 0.74, 'Release': 2.45}, socket=('SOCKET_Screen', 1.0)))
+
+    # ART r9 #1: the three grips held still, each a 2 s loop with a breath (Unreal: hand pose
+    # assets for a layered "hands" blend, or a held montage section): GripPhone (the phone read:
+    # fingers round its left edge, the thumb on the keys), GripSuit (the chest unit by its lower
+    # flanks, thumbs over the bezel, held at the look), GripCarry (the cracked unit by its corners)
+    takes.append(Take('GripPhone', 2.0, r=[(0.0, pup), (1.0, pup.moved((0.002, 0.003, 0.004))), (2.0, pup)],
+                      clav=[(0, (4, 3)), (2.0, (4, 3))], loop=True))
+    takes.append(Take('GripSuit', 2.0, obj=[(0.0, s_look), (1.0, s_look2), (2.0, s_look)],
+                      r=[(0.0, ('obj', g_r)), (2.0, ('obj', g_r))], l=[(0.0, ('obj', g_l)), (2.0, ('obj', g_l))],
+                      clav=[(0, (5, 3)), (2.0, (5, 3))], loop=True))
+    takes.append(Take('GripCarry', 2.0, obj=[(0.0, c_look), (1.0, c_look), (2.0, c_look)],
+                      r=[(0.0, ('obj', t_r)), (2.0, ('obj', t_r))], l=[(0.0, ('obj', t_l)), (2.0, ('obj', t_l))],
+                      clav=[(0, (5, 4)), (2.0, (5, 4))], breath=0.003, breath_hz=0.5, loop=True))
     return takes
 
 
@@ -1141,10 +1299,13 @@ def render_previews(ao, actions, takes, out_dir, sockets=()):
         for o in new:
             o.hide_render = True
     parts = [o for o in bpy.data.objects if o.name in ('phone', 'phone_screen')]
+    only = os.environ.get('ARMS_PREVIEW_TAKES')   # scratch: preview only these takes (comma list)
     for act, take in zip(actions, takes):
+        if only and take.name not in only.split(','):
+            continue
         ao.animation_data.action = act
         for o in parts:
-            o.hide_render = take.name != 'PhoneRead'
+            o.hide_render = take.name not in ('PhoneRead', 'GripPhone')
         for t in preview_frames(take):
             f = int(round(t * FPS))
             sc.frame_set(f)
