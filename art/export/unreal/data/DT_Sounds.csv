@@ -91,6 +91,8 @@ sfx.apt.lock.unlock,,SW_Sfx_Apt_Lock_Unlock,S_Sfx_Apt_Lock_Unlock,sfx,SC_SFX,Fal
 sfx.apt.door.open,,SW_Sfx_Apt_Door_Open,S_Sfx_Apt_Door_Open,sfx,SC_SFX,False,True,0.04,1,sfx.apt.door.open,synth,frontDoorOpen,,-24.4,-33,-11.6
 sfx.apt.suit.take,,SW_Sfx_Apt_Suit_Take,S_Sfx_Apt_Suit_Take,sfx,SC_SFX,False,True,0.06,1.5,sfx.apt.suit.take,synth,fabric,,0,0,0
 sfx.apt.tv.blip,,SW_Sfx_Apt_Tv_Blip,S_Sfx_Apt_Tv_Blip,sfx,SC_SFX,False,True,0.03,1,sfx.apt.tv.blip,synth,tvRelay,,-27.8,-36.6,-11.1
+sfx.apt.tv.power,,SW_Sfx_Apt_Tv_Power,S_Sfx_Apt_Tv_Power,sfx,SC_SFX,False,True,0.04,1,sfx.apt.tv.power,synth,switchClick,,0,0,0
+sfx.apt.locks.recheck,,SW_Sfx_Apt_Locks_Recheck,S_Sfx_Apt_Locks_Recheck,sfx,SC_SFX,False,False,0,0,sfx.apt.locks.recheck,silence,,,0,0,0
 sfx.apt.photo.touch,,SW_Sfx_Apt_Photo_Touch,S_Sfx_Apt_Photo_Touch,sfx,SC_SFX,False,True,0.05,1.5,,synth,photoTouch,,-30.7,-39.5,-14.6
 amb.shop.hum,,SW_Amb_Shop_Hum,S_Amb_Shop_Hum,sfx,SC_SFX,True,False,0,0,,synth,shopHum,,-14.7,-15.2,-4.5
 amb.shop.street,,SW_Amb_Shop_Street,S_Amb_Shop_Street,sfx,SC_SFX,True,False,0,0,,synth,trafficShop,,-18.1,-20.2,-9

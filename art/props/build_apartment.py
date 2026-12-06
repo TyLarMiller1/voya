@@ -1610,17 +1610,42 @@ def front_door(mat, smat):
     h = pk.PMesh(atlas=256, density=256)
     y = -T / 2
     ux, uz = LOCK_UPPER
-    # chunky hardware, sized to read from across the room: she checks these every morning
+    # chunky hardware, sized to read from across the room: she checks these every morning.
+    # ART r6 #11 (the locks read as flat beige blobs): each piece is now modelled as the
+    # hardware it is, with bevels and screws whose faces turn to the light at different
+    # angles, so the baked brass glint (brassLight) breaks into highlights and shade.
+    # The deadbolt: a rim lock's case (a bevelled cover proud of a back plate, four slotted
+    # screws), the keeper's bolt throw plate toward the latch edge, a worn ring round the spindle.
     h.box((ux, y - 0.003, uz), (0.1, 0.006, 0.15), P_DARK, by_size=False)  # the rim plate's shadow on the paint
-    h.box((ux, y - 0.017, uz), (0.088, 0.028, 0.128), P_BRASS, by_size=False)  # deadbolt body
-    h.box((ux - 0.052, y - 0.006, uz), (0.022, 0.012, 0.04), P_METAL, by_size=False)  # the bolt's throw plate
+    h.box((ux, y - 0.008, uz), (0.092, 0.01, 0.132), P_BRASS, by_size=False)  # back plate
+    bevel_box(h, (ux, y - 0.022, uz), (0.084, 0.022, 0.122), 0.006, P_BRASS)  # the case's cover
+    for sx, sz in ((-0.034, -0.05), (0.034, -0.05), (-0.034, 0.05), (0.034, 0.05)):
+        screw(h, (ux + sx, y - 0.033, uz + sz), 0.0045)
+    lathe(h, (ux, y - 0.033, uz), (0, -1, 0), [(0.033, 0), (0.033, 0.002), (0.029, 0.004)], 12, P_METAL)  # the spindle's worn ring
+    h.box((ux - 0.054, y - 0.006, uz), (0.024, 0.012, 0.044), P_METAL, by_size=False)  # the bolt's throw plate
     lx, lz = LOCK_LOWER
-    h.box((lx, y - 0.012, lz + 0.04), (0.074, 0.024, 0.13), P_BRASS, by_size=False)  # the lock's escutcheon
-    h.cyl((lx, y - 0.024, lz), (lx, y - 0.062, lz), 0.015, 6, P_BRASS)  # knob neck
-    h.cyl((lx, y - 0.062, lz), (lx, y - 0.084, lz), 0.038, 8, P_BRASS, r1=0.032)  # knob
-    # chain track on the leaf, near the latch edge
-    h.box((W - 0.12, y - 0.008, CHAIN_Z), (0.18, 0.016, 0.032), P_BRASS, by_size=False)
-    h.box((W - 0.12, y - 0.0165, CHAIN_Z), (0.16, 0.002, 0.01), P_DARK, by_size=False)  # the track's slot
+    # the knob lock: a rounded escutcheon with its keyhole, the knob turned on a lathe (rose,
+    # neck, a flared collar, a ball with a flattened face), so its silhouette is a knob, not a can
+    h.box((lx, y - 0.003, lz + 0.03), (0.084, 0.006, 0.16), P_DARK, by_size=False)  # its shadow on the paint
+    bevel_box(h, (lx, y - 0.01, lz + 0.03), (0.07, 0.014, 0.142), 0.005, P_BRASS)  # escutcheon
+    for sz in (-0.033, 0.089):
+        screw(h, (lx, y - 0.017, lz + sz), 0.004)
+    # the keyhole above the knob: a slot and its round top
+    h.box((lx, y - 0.0175, lz + 0.052), (0.006, 0.002, 0.014), P_DARK, by_size=False)
+    lathe(h, (lx, y - 0.0168, lz + 0.061), (0, -1, 0), [(0.0055, 0), (0.0055, 0.0012)], 8, P_DARK)
+    lathe(h, (lx, y - 0.017, lz), (0, -1, 0), [
+        (0.028, 0.0), (0.027, 0.004), (0.02, 0.008),       # the rose
+        (0.011, 0.01), (0.01, 0.028),                       # the neck
+        (0.018, 0.034), (0.03, 0.042), (0.037, 0.052),      # the collar into the ball
+        (0.038, 0.06), (0.034, 0.068), (0.024, 0.073), (0.0, 0.075),  # the ball, its flattened face
+    ], 12, P_BRASS)
+    # chain track on the leaf, near the latch edge: a channel with rounded stops and two screws
+    cx = W - 0.12
+    bevel_box(h, (cx, y - 0.006, CHAIN_Z), (0.19, 0.012, 0.036), 0.004, P_BRASS)
+    h.box((cx + 0.01, y - 0.0125, CHAIN_Z), (0.15, 0.002, 0.012), P_DARK, by_size=False)  # the track's slot
+    for sx in (-0.085, 0.085):
+        screw(h, (cx + sx, y - 0.012, CHAIN_Z), 0.004)
+    lathe(h, (cx + 0.066, y - 0.012, CHAIN_Z), (0, -1, 0), [(0.009, 0), (0.009, 0.004), (0.006, 0.006)], 8, P_BRASS)  # the slot's open end
     # peephole (a brass ring, a dark lens) and the letter slot's inside flap
     h.cyl((W / 2, y, PEEP_Z), (W / 2, y - 0.012, PEEP_Z), 0.014, 8, P_BRASS)
     h.cyl((W / 2, y - 0.012, PEEP_Z), (W / 2, y - 0.013, PEEP_Z), 0.007, 6, P_DARK)
@@ -1632,34 +1657,98 @@ def front_door(mat, smat):
     return ob, cols
 
 
+def lathe(m, base, axis, profile, sides, r):
+    """
+    A turned part: `profile` [(radius, distance along axis)] from `base` along the unit
+    `axis`, revolved in `sides` steps (a zero radius closes it to a point). The rect wraps
+    once round; its v runs along the profile, so the brass swatch's hot-to-dark sheen falls
+    across the curve the way a polished knob catches a light.
+    """
+    base, ax = Vector(base), Vector(axis).normalized()
+    a = ax.orthogonal().normalized()
+    b = ax.cross(a).normalized()
+    rings = []
+    for rad, d in profile:
+        c = base + ax * d
+        rings.append([c + (a * math.cos(2 * math.pi * k / sides) + b * math.sin(2 * math.pi * k / sides)) * max(rad, 1e-5) for k in range(sides)])
+    pk.loft_rings(m, rings, r, cap0=r if profile[0][0] > 1e-4 else None, cap1=r if profile[-1][0] > 1e-4 else None)
+
+
+def bevel_box(m, c, size, bev, r):
+    """A box whose room-facing (-Y) edges are chamfered by `bev`: a lofted cover, its face and four sloped sides."""
+    cx, cy, cz = c
+    hx, hy, hz = size[0] / 2, size[1] / 2, size[2] / 2
+    ring = lambda y, ix, iz: [Vector((cx - ix, y, cz - iz)), Vector((cx + ix, y, cz - iz)), Vector((cx + ix, y, cz + iz)), Vector((cx - ix, y, cz + iz))]  # noqa: E731
+    pk.loft_rings(m, [ring(cy + hy, hx, hz), ring(cy - hy + bev, hx, hz), ring(cy - hy, hx - bev, hz - bev)], r, cap1=r)
+
+
+def screw(m, at, rad):
+    """A slotted screw head proud of a plate (facing -Y): a domed head and its dark slot."""
+    lathe(m, at, (0, -1, 0), [(rad, 0), (rad * 0.85, rad * 0.5), (rad * 0.45, rad * 0.8)], 6, P_METAL)
+    x, y, z = at
+    m.box((x, y - rad * 0.82, z), (rad * 1.6, 0.0008, rad * 0.35), P_DARK, by_size=False)
+
+
 def lock_thumb(mat):
-    """A deadbolt's thumb turn: pivot on the spindle, interior face -Y; the thumb stands vertical (locked)."""
+    """
+    A deadbolt's thumb turn: pivot on the spindle, interior face -Y; the thumb stands vertical
+    (locked). A bevelled rose turned on a lathe and a wing that flares to its ends (a bow-tie
+    grip, thinner at the waist), so the turn reads as a part a thumb and finger take.
+    """
     m = pk.PMesh(density=256)
-    m.cyl((0, 0, 0), (0, -0.01, 0), 0.03, 8, P_BRASS)
-    m.box((0, -0.022, 0), (0.018, 0.026, 0.066), P_BRASS, by_size=False)
+    lathe(m, (0, 0, 0), (0, -1, 0), [(0.027, 0.0), (0.027, 0.004), (0.024, 0.008), (0.016, 0.011)], 12, P_BRASS)
+    lathe(m, (0, -0.011, 0), (0, -1, 0), [(0.01, 0.0), (0.009, 0.006)], 8, P_BRASS)  # the spindle's boss
+    # the wing: rings across its length (z), each a rectangle in x (width) by y (depth)
+    rings = []
+    for z, w, d in ((-0.034, 0.02, 0.016), (-0.026, 0.022, 0.02), (-0.008, 0.012, 0.022), (0.008, 0.012, 0.022), (0.026, 0.022, 0.02), (0.034, 0.02, 0.016)):
+        y0, y1 = -0.009, -0.009 - d
+        rings.append([Vector((-w / 2, y0, z)), Vector((w / 2, y0, z)), Vector((w / 2 * 0.8, y1, z)), Vector((-w / 2 * 0.8, y1, z))])
+    pk.loft_rings(m, rings, P_BRASS, cap0=P_BRASS, cap1=P_BRASS)
     ob = m.to_object('SM_Apt_LockThumb', mat)
     return ob, []
 
 
+def chain_link(m, c, d, upright, r):
+    """One oval link centred at c, its long axis along the unit vector d (in the x-z plane), flat or upright."""
+    L, Wd, wire = 0.012, 0.0062, 0.0021
+    side = Vector((0, 1, 0)) if upright else Vector((-d.z, 0, d.x))
+    pts = []
+    for k in range(9):
+        a = 2 * math.pi * k / 8
+        pts.append(c + d * (math.cos(a) * L / 2) + side * (math.sin(a) * Wd / 2))
+    m.tube(pts, wire, 4, r, caps=False)
+
+
 def door_chain(mat):
-    """The chain from its anchor on the frame (pivot) to the knob seated in the leaf's track (+X)."""
+    """
+    The chain from its anchor on the frame (pivot) to the knob seated in the leaf's track (+X).
+    ART r6 #11 (the chain read as a single pale line): real interlocked oval links of wire,
+    alternately flat and upright along the sag (each turned 90 degrees to the last, the way a
+    chain hangs), so it reads as links and glints in steps; a bevelled anchor plate with its
+    screws and a turned slide knob.
+    """
     m = pk.PMesh(density=256)
-    m.box((0, 0.002, 0), (0.038, 0.012, 0.07), P_BRASS, by_size=False)  # anchor plate
-    pts = [Vector((0.0, -0.008, 0.0)), Vector((0.06, -0.012, -0.03)), Vector((0.12, -0.012, -0.035)), Vector((0.17, -0.01, -0.01)), Vector((0.2, -0.008, 0.0))]
-    m.tube(pts, 0.0035, 4, P_METAL, caps=False)
-    # the links: alternately flat and upright along the sag, so the chain glints in steps
-    segs = [(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
-    k = 0
-    for a, b in segs:
-        n = max(1, round((b - a).length / 0.022))
+    bevel_box(m, (0, 0.002, 0), (0.036, 0.012, 0.07), 0.004, P_BRASS)  # anchor plate
+    for sz in (-0.024, 0.024):
+        screw(m, (0, -0.004, sz), 0.004)
+    lathe(m, (0, -0.004, 0.0), (0, -1, 0), [(0.006, 0), (0.005, 0.005)], 6, P_BRASS)  # the eye the chain hangs from
+    # the sag: a smooth curve from the anchor's eye to the slide knob, links laid along it at their pitch
+    pts = [Vector((0.0, -0.01, 0.0)), Vector((0.05, -0.012, -0.026)), Vector((0.1, -0.012, -0.036)), Vector((0.15, -0.011, -0.024)), Vector((0.196, -0.01, 0.0))]
+    lens = [(pts[i + 1] - pts[i]).length for i in range(len(pts) - 1)]
+    total = sum(lens)
+    pitch = 0.0098  # a link's inside length: each sits halfway into the last
+    n = int(total / pitch)
+    for k in range(n):
+        s = (k + 0.5) * total / n
+        i = 0
+        while i < len(lens) - 1 and s > lens[i]:
+            s -= lens[i]
+            i += 1
+        a, b = pts[i], pts[i + 1]
         d = (b - a).normalized()
-        ang = math.degrees(math.atan2(d.z, d.x))
-        for i in range(n):
-            c = a.lerp(b, (i + 0.5) / n)
-            size = (0.022, 0.004, 0.013) if k % 2 == 0 else (0.022, 0.013, 0.004)
-            m.box(c, size, P_BRASS, rot=pk.rot_xyz(y=-ang), by_size=False)
-            k += 1
-    m.cyl((0.2, -0.004, 0.0), (0.2, -0.022, 0.0), 0.012, 6, P_BRASS)
+        chain_link(m, a.lerp(b, s / lens[i]), Vector((d.x, 0, d.z)).normalized(), k % 2 == 1, P_BRASS)
+    # the slide knob: a stem through the last link, a domed head that rides in the track
+    lathe(m, (0.2, -0.004, 0.0), (0, -1, 0), [(0.004, 0), (0.004, 0.012), (0.011, 0.014), (0.012, 0.018), (0.009, 0.022), (0.0, 0.023)], 10, P_BRASS)
     ob = m.to_object('SM_Apt_DoorChain', mat)
     return ob, []
 

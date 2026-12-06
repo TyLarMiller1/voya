@@ -125,6 +125,26 @@
     "DisplaySeconds": 5
   },
   {
+    "Name": "1_1_tv_stays_suit",
+    "Text": "It won't go off. Take your suit off the charger",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_1_tv_stays_locks",
+    "Text": "It won't go off. Check the locks",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_1_tv_stays_again",
+    "Text": "It won't go off. Check them again",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_1_tv_stays_leave",
+    "Text": "It won't go off. Leave for work",
+    "DisplaySeconds": 5
+  },
+  {
     "Name": "1_2_take",
     "Text": "Take Mrs. Adeyemi's suit",
     "DisplaySeconds": 5

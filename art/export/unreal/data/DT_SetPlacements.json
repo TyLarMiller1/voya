@@ -12800,7 +12800,7 @@
     "Mesh": "SM_StreetSign_Main",
     "Location": {
       "X": 4320,
-      "Y": 385,
+      "Y": 720,
       "Z": 15
     },
     "Rotation": {
@@ -12828,7 +12828,7 @@
     "RowName": "",
     "Tag": "furniture",
     "CullCellCm": 600,
-    "Cell": "0_-8"
+    "Cell": "1_-8"
   },
   {
     "Name": "main_street_191",
