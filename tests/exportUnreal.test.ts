@@ -215,13 +215,13 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         spawns: { default: { pos: [0, 0, 3], yaw: 90 } },
         titleView: { pos: [0, 1.6, 0], look: [0, 1.6, -5], fov: 54 } as { pos: number[]; look: number[]; fov?: number },
         lightZones: [{ pos: [0.3, 0, -0.9], radius: 2.6 }],
-        tvBattery: { walkSeconds: 20, runFactor: 2, start: 1, low: 0.25 },
+        tvBattery: { walkSeconds: 20, runFactor: 2, start: 1, low: 0.25, holdAt: [0.1, -0.2, -0.4], holdTilt: -0.5 },
         triggers: [
           { id: 'b', shape: 'box', pos: [0, 1, -2], size: [2, 2, 1], once: true, if: { flag: 'x' }, actions: [{ do: 'flag', key: 'x', value: true }], onExit: [{ do: 'flag', key: 'y', value: true }] },
           { id: 't', shape: 'timer', after: 3, actions: [] },
         ],
         interactables: [{ id: 'i', pos: [1, 1, 1], radius: 0.4, prompt: 'Look', examine: 'seq', if: { flag: 'x' }, actions: [] }],
-        marks: { m: { pos: [1, 0, -2], yaw: 90, face: [1, -5], model: 'model.figure' } },
+        marks: { m: { pos: [1, 0, -2], yaw: 90, face: [1, -5], model: 'model.figure', gaze: [0, 1, -3] } },
         paths: { w: { model: 'model.citizen.a', points: [[0, 0.15, 0], [0, 0.15, -10]], speed: 1.2, start: 3 } },
         beats: { tl: [{ t: 0.5, id: 'a', duration: 2, note: 'n' }, { t: 3, id: 'b' }] },
         roomTone: 0.4,
@@ -229,6 +229,7 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         lights: [{ id: 'lamp', type: 'spot', color: '#ffb36a', intensity: 3, pos: [0, 2, 0], range: 2.6, decay: 1.6, target: [0, 0, -1], angle: 40, penumbra: 0.5, ground: '#000000', socket: 'desk:Light', offset: [0, -0.1, 0], flicker: 'candle', variant: 'night', note: 'n' }],
         bake: [{ id: 'pool', pos: [1, 1, -2], radius: 2, color: [1.2, 0.5, 0.1], wrap: 0.3, dir: [1, 0, 0], pow: 1.5, note: 'n' }],
         sounds: { rain: { sound: 'amb.rain', pos: [0, 2, -3], volume: 0.3, refDistance: 2, loop: true, note: 'n' } },
+        glows: [{ id: 'pool', color: '#c8d0d4', opacity: 0.1, falloff: 'flat', variant: 'dawn', quads: [{ size: [1, 0.9], pos: [-0.05, 0.004, -2.25], rx: -90, ry: 0, c: 0.8 }], note: 'n' }],
       },
     },
   };
@@ -255,6 +256,8 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       lights: k.light,
       bake: k.bakeEmitter,
       sounds: k.sound,
+      glows: k.glow,
+      'glows.quads': k.glowQuad,
     };
     const out: string[] = [...k.scene];
     for (const [parent, keys] of Object.entries(nested)) for (const c of keys) out.push(`${parent}.${c}`);
@@ -275,10 +278,16 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
 
   it('lights, baked fill, sound emitters and the room audio arrive in the UE frame', () => {
     expect(tables.DT_Scenes[0]).toMatchObject({ RoomTone: 0.4, Reverb: 'small' });
-    expect(tables.DT_Lights[0]).toMatchObject({ Name: 's__lamp', OwnerKind: 'scene', Owner: 's', Type: 'spot', Location: { X: 0, Y: 0, Z: 200 }, AttenuationRadiusCm: 260, TargetLocation: { X: 100, Y: 0, Z: 0 }, OuterConeAngle: 40, InnerConeAngle: 20, Socket: 'desk:Light', Offset: { X: 0, Y: 0, Z: -10 }, Flicker: 'candle', Variant: 'night' });
+    expect(tables.DT_Lights[0]).toMatchObject({ Name: 's__lamp__night', OwnerKind: 'scene', Owner: 's', Type: 'spot', Location: { X: 0, Y: 0, Z: 200 }, AttenuationRadiusCm: 260, TargetLocation: { X: 100, Y: 0, Z: 0 }, OuterConeAngle: 40, InnerConeAngle: 20, Socket: 'desk:Light', Offset: { X: 0, Y: 0, Z: -10 }, Flicker: 'candle', Variant: 'night' });
     // a spot light's rotator points down at its target: forward and 63.4 degrees down
     expect((tables.DT_Lights[0].Rotation as { Pitch: number }).Pitch).toBeCloseTo(-63.4349, 3);
     expect(tables.DT_BakeEmitters[0]).toMatchObject({ Name: 's__default__pool', Location: { X: 200, Y: 100, Z: 100 }, RadiusCm: 200, Color: { R: 1.2, G: 0.5, B: 0.1 }, Wrap: 0.3, HasDirection: true, Direction: { X: 0, Y: 1, Z: 0 }, Falloff: 1.5 });
+    // a floor glow (rx -90) faces up (UE +Z) with its top toward the scene's forward (UE +X)
+    expect(tables.DT_Glows[0]).toMatchObject({ Name: 's__pool__dawn__0', OwnerKind: 'scene', Id: 'pool', Variant: 'dawn', Quad: 0, Color: '#c8d0d4', Opacity: 0.1, Falloff: 'flat', Location: { X: 225, Y: -5, Z: 0.4 }, SizeCm: { X: 100, Y: 90 }, Normal: { X: 0, Y: 0, Z: 1 }, Up: { X: 1, Y: 0, Z: 0 }, Brightness: 0.8 });
+    // P.1's held set: camera space converted like a location; its tilt as a pitch in degrees
+    expect((tables.DT_Scenes[0].TvBattery as { HoldAt: unknown }).HoldAt).toEqual({ X: 40, Y: 10, Z: -20 });
+    expect((tables.DT_Scenes[0].TvBattery as { HoldPitch: number }).HoldPitch).toBeCloseTo(-28.6479, 3);
+    expect(tables.DT_Marks[0]).toMatchObject({ HasGaze: true, GazeLocation: { X: 300, Y: 0, Z: 100 } });
     expect(tables.DT_SoundEmitters[0]).toMatchObject({ Name: 's__rain', Sound: 'amb.rain', Location: { X: 300, Y: 0, Z: 200 }, Volume: 0.3, RefDistanceCm: 200, Loop: true });
   });
 
@@ -322,6 +331,8 @@ describe('export-unreal sets (DT_SetPlacements): every set key reaches a column'
         cullCell: 6,
         lights: [{ id: 'hood', type: 'point', color: '#ffd29a', intensity: 1.6, pos: [2.55, 1.5, -1.05], range: 2.2, variant: 'night' }],
         bake: { night: [{ pos: [0, 1, 0], radius: 1, color: [0.1, 0.2, 0.3], wrap: 0 }] },
+        glows: [{ id: 'window', color: '#ff9a48', opacity: 0.08, falloff: 'flat', variant: 'night', quads: [{ size: [0.08, 1], pos: [0.52, 1.45, 2.9], rx: 0, ry: 180, c: 1 }], note: 'n' }],
+        candles: { table: { pos: [-1.65, 0.762, 0.29], h: 0.09, pool: { size: [1, 0.8], pos: [-1.72, 0.758, 0.36] }, note: 'n' } },
         placements: [
           { asset: 'model.city.cone', pos: [6.5, 0.15, -0.5], rotY: 30, scale: [1, 2, 3], collide: false, soft: true, surface: 'wood', emit: 'lamp', water: [1, 0.5], mirrorY: 0.2, variant: 'night', name: 'cone', tag: 'roads' },
           { asset: 'model.city.cone', pos: [0, 0, 0] },
@@ -332,8 +343,14 @@ describe('export-unreal sets (DT_SetPlacements): every set key reaches a column'
   const all = setTables(full, assets);
   const rows = all.DT_SetPlacements as Record<string, unknown>[];
 
+  it("a set's candles and glows arrive in the UE frame", () => {
+    expect(all.DT_Candles[0]).toEqual({ Name: 'k__table', Set: 'k', Id: 'table', Location: { X: -29, Y: -165, Z: 76.2 }, HeightCm: 9, HasPool: true, PoolSizeCm: { X: 100, Y: 80 }, PoolLocation: { X: -36, Y: -172, Z: 75.8 }, Note: 'n' });
+    // a window glow turned 180 about +Y faces three.js -Z (UE +X), its top up
+    expect(all.DT_Glows[0]).toMatchObject({ Name: 'k__window__night__0', OwnerKind: 'set', Owner: 'k', Normal: { X: 1, Y: 0, Z: 0 }, Up: { X: 0, Y: 0, Z: 1 } });
+  });
+
   it('SET_COLUMNS covers every set and placement key in KNOWN_KEYS, and every column it names exists', () => {
-    const paths = [...KNOWN_KEYS.set, ...KNOWN_KEYS.setPlacement.map((c) => `placements.${c}`), ...KNOWN_KEYS.light.map((c) => `lights.${c}`), ...KNOWN_KEYS.bakeEmitter.map((c) => `bake.${c}`)];
+    const paths = [...KNOWN_KEYS.set, ...KNOWN_KEYS.setPlacement.map((c) => `placements.${c}`), ...KNOWN_KEYS.light.map((c) => `lights.${c}`), ...KNOWN_KEYS.bakeEmitter.map((c) => `bake.${c}`), ...KNOWN_KEYS.glow.map((c) => `glows.${c}`), ...KNOWN_KEYS.glowQuad.map((c) => `glows.quads.${c}`), ...KNOWN_KEYS.candle.map((c) => `candles.${c}`), ...KNOWN_KEYS.candlePool.map((c) => `candles.pool.${c}`)];
     for (const path of paths) {
       const spec = (SET_COLUMNS as Record<string, string>)[path];
       expect(spec, `set key "${path}" has no export column (add it to SET_COLUMNS and setTables)`).toBeDefined();

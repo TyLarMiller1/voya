@@ -11895,7 +11895,7 @@
     "Cell": "2_-9"
   },
   {
-    "Name": "main_street_189",
+    "Name": "main_street_lamp_title",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
     "Index": 189,
@@ -11928,7 +11928,7 @@
     "HasMirror": false,
     "MirrorZCm": 0,
     "Variant": "",
-    "RowName": "",
+    "RowName": "lamp_title",
     "Tag": "furniture",
     "CullCellCm": 600,
     "Cell": "4_-9"

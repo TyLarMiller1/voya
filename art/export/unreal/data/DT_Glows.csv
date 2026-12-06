@@ -1,0 +1,15 @@
+Name,OwnerKind,Owner,Id,Variant,Quad,Color,Opacity,Falloff,Location,SizeCm,Normal,Up,Brightness,Note
+p2__hall_door__0,scene,p2,hall_door,,0,#c8d0d4,0.1,radial,"(X=225,Y=-5,Z=0.4)","(X=100,Y=90)","(X=0,Y=0,Z=1)","(X=1,Y=0,Z=0)",1,the parents' window through their open door: a grey pool in the hall
+p2__closet_doorway__0,scene,p2,closet_doorway,,0,#c8d0d4,0.12,radial,"(X=610,Y=-90,Z=0.4)","(X=160,Y=120)","(X=0,Y=0,Z=1)","(X=1,Y=0,Z=0)",1,"the bedroom window's grey in the closet doorway, on the carpet"
+flat__window__night__0,set,flat,window,night,0,#ff9a48,0.08,flat,"(X=-290,Y=52,Z=145)","(X=8,Y=100)","(X=1,Y=0,Z=0)","(X=0,Y=0,Z=1)",1,"sodium in the glass: a sliver where the curtains do not meet, and the gap above the rail"
+flat__window__night__1,set,flat,window,night,1,#ff9a48,0.08,flat,"(X=-290,Y=-188,Z=145)","(X=8,Y=100)","(X=1,Y=0,Z=0)","(X=0,Y=0,Z=1)",1,"sodium in the glass: a sliver where the curtains do not meet, and the gap above the rail"
+flat__window__dawn__0,set,flat,window,dawn,0,#c8d2d8,0.32,flat,"(X=-310,Y=50,Z=147.5)","(X=100,Y=115)","(X=1,Y=0,Z=0)","(X=0,Y=0,Z=1)",1,grey day in the glass: the living room's two windows and Leah's
+flat__window__dawn__1,set,flat,window,dawn,1,#c8d2d8,0.32,flat,"(X=-310,Y=-190,Z=147.5)","(X=100,Y=115)","(X=1,Y=0,Z=0)","(X=0,Y=0,Z=1)",1,grey day in the glass: the living room's two windows and Leah's
+flat__window__dawn__2,set,flat,window,dawn,2,#c8d2d8,0.32,flat,"(X=610,Y=-170,Z=142.5)","(X=98,Y=106)","(X=0,Y=1,Z=0)","(X=0,Y=0,Z=1)",1,grey day in the glass: the living room's two windows and Leah's
+apartment__tv__morning__0,set,apartment,tv,morning,0,#6f9fdc,0.16,radial,"(X=10,Y=-200,Z=1.2)","(X=160,Y=140)","(X=0,Y=0,Z=1)","(X=1,Y=0,Z=0)",1,the TV's pool on the rug and boards (stayBright flickers it)
+apartment__tv__night__0,set,apartment,tv,night,0,#6f9fdc,0.26,radial,"(X=10,Y=-200,Z=1.2)","(X=160,Y=140)","(X=0,Y=0,Z=1)","(X=1,Y=0,Z=0)",1,
+apartment__window__morning__0,set,apartment,window,morning,0,#a8b4ba,0.12,flat,"(X=155,Y=-30,Z=0.8)","(X=150,Y=140)","(X=0,Y=0,Z=1)","(X=1,Y=0,Z=0)",1,the window's patch of sky on the floor
+apartment__door__morning__0,set,apartment,door,morning,0,#d89850,0.07,radial,"(X=-237,Y=165,Z=0.6)","(X=80,Y=12)","(X=0,Y=0,Z=1)","(X=1,Y=0,Z=0)",1,the landing's light under the front door
+apartment__door__night__0,set,apartment,door,night,0,#d89850,0.12,radial,"(X=-237,Y=165,Z=0.6)","(X=80,Y=12)","(X=0,Y=0,Z=1)","(X=1,Y=0,Z=0)",1,
+apartment__lamp__morning__0,set,apartment,lamp,morning,0,#ffb060,0.18,radial,"(X=215,Y=-255,Z=77.2)","(X=70,Y=50)","(X=0,Y=0,Z=1)","(X=1,Y=0,Z=0)",1,the desk lamp's pool on the bench top
+apartment__lamp__night__0,set,apartment,lamp,night,0,#ffb060,0.28,radial,"(X=215,Y=-255,Z=77.2)","(X=70,Y=50)","(X=0,Y=0,Z=1)","(X=1,Y=0,Z=0)",1,

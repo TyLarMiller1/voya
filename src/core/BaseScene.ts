@@ -511,6 +511,19 @@ export abstract class BaseScene implements GameScene {
     return out;
   }
 
+  /**
+   * One of this scene's light defs (scenes.json `lights`) by id, for a light the scene makes or
+   * moves itself (one riding on a prop, a rig's second setting). Unknown: one warning, a dark point.
+   */
+  protected lightDef(id: string, variant?: string): LightDef {
+    const d = this.def.lights?.find((l) => l.id === id && (variant === undefined || l.variant === variant));
+    if (!d) {
+      warnOnce(`light:${this.id}:${id}`, `[scenes] scene "${this.id}" has no light "${id}"`);
+      return { id, type: 'point', color: '#000000', intensity: 0, pos: [0, 0, 0] };
+    }
+    return d;
+  }
+
   /** A set's baked fill for a variant (sets.json `bake.<variant>`), or none. */
   protected setBake(setId: string, variant = 'default'): readonly BakeEmitterDef[] {
     return this.ctx.data.sets?.sets[setId]?.bake?.[variant] ?? NO_EMITTERS;
@@ -532,6 +545,24 @@ export abstract class BaseScene implements GameScene {
       return { sound: '', pos: [0, 0, 0], volume: 0 };
     }
     return s;
+  }
+
+  /**
+   * Play the scene's positioned sound `name` (scenes.json `sounds`): its asset at its `pos`
+   * with its `volume` and `refDistance`; `opts` adds or overrides (fadeIn, occlusion, offset,
+   * noCaption...). A `loop: true` emitter loops and is stopped as the scene exits (track).
+   * Not for per-frame use (it builds an options object); the handle carries volume/position.
+   */
+  protected playSound(name: string, opts: PlayOptions = {}, stopFade = 0.3): AudioHandle {
+    const s = this.soundAt(name);
+    const h = this.ctx.audio.play(s.sound, {
+      position: _soundAt.set(s.pos[0], s.pos[1], s.pos[2]),
+      volume: s.volume ?? 1,
+      refDistance: s.refDistance,
+      loop: s.loop,
+      ...opts,
+    });
+    return s.loop ? this.track(h, stopFade) : h;
   }
 
   /**
@@ -783,6 +814,8 @@ export function cellOf(x: number, z: number, size: number): string {
 }
 
 const NO_EMITTERS: readonly BakeEmitterDef[] = [];
+/** playSound's scratch position (the audio system copies it). */
+const _soundAt = new THREE.Vector3();
 
 const warned = new Set<string>();
 function warnOnce(key: string, msg: string): void {

@@ -5,6 +5,8 @@ import type { Vec3Tuple } from '../core/types';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { BoxCollider } from '../core/Collision';
 import { createPS1Material } from '../rendering/ps1Material';
+import { applyLight, bakeEmitters } from '../rendering/lighting';
+import type { LightDef } from '../data/schema';
 import { createGlowMaterial } from '../assets/placeholderModels';
 import { Takes } from './flat/cast';
 import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLight';
@@ -14,7 +16,7 @@ import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLi
  *
  * The set is the SM_PH_ kit (art/props/build_peter_home.py): level pieces in room
  * space placed at the origin, props by placeProp (static, batched per atlas, prelit
- * here by EMITTERS) or addModel (things that move: doors, plates, the jug, the star).
+ * here by the bake emitters of sets.json peter_home) or addModel (things that move: doors, plates, the jug, the star).
  * Room frame (three.js, metres): floor y 0, ceiling 2.5; west wall x -3.8, east 3.8,
  * back (north) wall z -3.0 with the back door and the kitchen window, front wall z 3.2
  * with the front door. The back step and the yard lie north of the back door, 0.34 m
@@ -53,8 +55,9 @@ import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLi
  *  The badge on the fridge is examinable on its own (`1_4_badge` interactable: the
  *  `1_4_badge` close look, flag `1_4_badge_seen`).
  *
- * Unreal: the kit's FBX + this placement list make the level; EMITTERS are baked
- * vertex light (lightmap); the four lights are the real ones. The people play their
+ * Unreal: the kit's FBX + the placement list (sets.json peter_home) make the level; its `bake`
+ * emitters are baked vertex light (lightmap, DT_BakeEmitters); its four `lights` are the real ones
+ * (DT_Lights), moved for the back step by scenes.json 1_4's `step` lights. The people play their
  * authored takes (SK_*.fbx AnimStacks: Idle, Talk, Stir, Wave, SitStep: an Anim
  * Blueprint state per take, or Sequencer animation tracks in the cutscenes); the head
  * turns toward Leah or the speaker are additive (a Control Rig look-at).
@@ -64,58 +67,21 @@ type V3 = Vec3Tuple;
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-interface Emitter {
-  p: V3;
-  radius: number;
-  col: V3;
-  wrap: number;
-  dir?: V3;
-  pow?: number;
-}
-
-/** Fake light baked into the placed props' vertices (BaseScene.prelight). */
-const EMITTERS: Emitter[] = [
-  // daylight through the living-room window (west): a cool grey wash over the sofa side
-  { p: [-3.55, 1.5, -0.4], radius: 5.2, col: [0.3, 0.34, 0.38], wrap: 0.35, dir: [1, 0, 0], pow: 1.4 },
-  // through the kitchen window over the sink (north)
-  { p: [2.0, 1.55, -2.85], radius: 3.6, col: [0.28, 0.31, 0.34], wrap: 0.3, dir: [0, 0, 1], pow: 1.4 },
-  // the front window's net curtain (south): dimmer, the street side
-  { p: [-2.05, 1.45, 3.05], radius: 3.4, col: [0.2, 0.22, 0.25], wrap: 0.3, dir: [0, 0, -1], pow: 1.5 },
-  // the drum shade over the table: a warm pool on the cloth, the chairs, the floor
-  { p: [1.55, 1.85, 0.35], radius: 3.3, col: [0.62, 0.38, 0.17], wrap: 0.2, pow: 1.5 },
-  // ...and its up-light on the ceiling through the open top
-  { p: [1.55, 1.95, 0.35], radius: 1.3, col: [0.6, 0.36, 0.14], wrap: 0, dir: [0, 1, 0], pow: 1.4 },
-  // the standard lamp by the sofa
-  { p: [-3.4, 1.45, 0.78], radius: 2.8, col: [0.66, 0.38, 0.15], wrap: 0.25, pow: 1.5 },
-  // the kitchen shade
-  { p: [2.55, 1.95, -1.85], radius: 3.0, col: [0.5, 0.33, 0.16], wrap: 0.2, pow: 1.5 },
-  // the TV's teal spill on the rug, the cabinet and the wall round it
-  { p: [-2.47, 0.82, -2.35], radius: 2.4, col: [0.1, 0.3, 0.28], wrap: 0.3, dir: [0, 0, 1], pow: 1.3 },
-];
-
-/** The scene's four real lights, interior and back-step settings. */
-const LIGHTS = {
-  window: { pos: [-3.1, 1.75, -0.4] as V3, color: '#a6b2ba', power: 9, reach: 6.5 },
-  table: { pos: [1.55, 1.7, 0.35] as V3, color: '#ffb072', power: 8, reach: 4.6 },
-  kitchen: { pos: [2.9, 1.85, -1.75] as V3, color: '#ffc488', power: 6, reach: 4 },
-  lamp: { pos: [-3.3, 1.42, 0.78] as V3, color: '#ff9a54', power: 5, reach: 3.6 },
-};
-
 /**
  * The family: marks, facing, how far the body turns to Leah, and their takes (base: what
  * they do when nobody talks to them; talk: the beat played on each of their lines).
  * Staged so the family reads as a family from the front door (ART r2 #5): June on the
  * rug facing the room (the doorway), Milo half-turned from the TV (his body open to the
- * room, his eyes on the set: `gaze`), Peter a step from the door, turned to Dana in the
+ * room, his eyes on the set: his mark's `gaze`, scenes.json 1_4), Peter a step from the door, turned to Dana in the
  * kitchen (he turns to meet Leah as she comes in), Dana at the cooker's front right (the
  * kit's SM_PH_Kitchen) glancing over her shoulder now and then (`glance`): the pan needs
  * her, so her body turns only a little (`turn`).
  */
 const PEOPLE = {
-  june: { id: 'model.june', turn: 1, seed: 0.0, base: 'A_June_Idle', talk: 'A_June_Talk', gaze: null, glance: false },
-  milo: { id: 'model.milo', turn: 1, seed: 1.7, base: 'A_Milo_Idle', talk: 'A_Milo_Talk', gaze: [-2.47, 0.82, -2.5] as V3, glance: false },
-  dana: { id: 'model.dana', turn: 0.32, seed: 3.1, base: 'A_Dana_Stir', talk: '', gaze: null, glance: true },
-  peter: { id: 'model.peter', turn: 1, seed: 4.6, base: 'A_Peter_Idle', talk: 'A_Peter_Talk', gaze: null, glance: false },
+  june: { id: 'model.june', turn: 1, seed: 0.0, base: 'A_June_Idle', talk: 'A_June_Talk', gaze: false, glance: false },
+  milo: { id: 'model.milo', turn: 1, seed: 1.7, base: 'A_Milo_Idle', talk: 'A_Milo_Talk', gaze: true, glance: false },
+  dana: { id: 'model.dana', turn: 0.32, seed: 3.1, base: 'A_Dana_Stir', talk: '', gaze: false, glance: true },
+  peter: { id: 'model.peter', turn: 1, seed: 4.6, base: 'A_Peter_Idle', talk: 'A_Peter_Talk', gaze: false, glance: false },
 } as const;
 type PersonId = keyof typeof PEOPLE;
 
@@ -154,7 +120,7 @@ const LINO = { x0: 0.4, x1: 3.8, z0: -3.0, z1: -1.2 };
  * yard (cool, soft) against the warm doorway behind them. Unreal: a point light attached to
  * the CineCamera in the back-step Level Sequence.
  */
-const STEP_FILL = { color: '#b8c0c4', intensity: 2.1, distance: 3.2, right: 0.32, up: 0.2, fwd: 0.3 };
+
 /**
  * Each person's own fill (shared/characterLight: baked in their vertices, turning with them),
  * so a face turned from the room's real lights to Leah still reads (ART r2 #4): the warm
@@ -272,7 +238,6 @@ export default class PeterHome extends BaseScene {
     'sfx.siren.distant', 'sfx.voice.murmur', 'sfx.footstep.wood', 'sfx.footstep.concrete',
   ];
 
-  private ownMaterials: THREE.Material[] = [];
   /** The dining table (sets.json peter_home row `table`): the plates and the jug are laid round it. */
   /**
    * Marks (scenes.json 1_4 `marks`): where each of the family stands and the point they face
@@ -303,7 +268,9 @@ export default class PeterHome extends BaseScene {
   private lineSpeakers: Map<string, string> | null = null;
   /** A jawless stand-in: Dana's lines from off screen flap nothing (registerSpeaker). */
   private readonly offstage = new THREE.Object3D();
-  private lights: Record<keyof typeof LIGHTS, THREE.PointLight> = {} as Record<keyof typeof LIGHTS, THREE.PointLight>;
+  /** The set's four real lights (sets.json peter_home `lights`): the window, the table's shade, the kitchen's, the standard lamp. */
+  private stepFill: LightDef | null = null;
+  private lights: Record<'window' | 'table' | 'kitchen' | 'lamp', THREE.PointLight> = {} as Record<'window' | 'table' | 'kitchen' | 'lamp', THREE.PointLight>;
   private tvMat!: THREE.MeshLambertMaterial;
   private skyMat!: THREE.MeshLambertMaterial;
   private bulbMat!: THREE.MeshLambertMaterial;
@@ -322,8 +289,6 @@ export default class PeterHome extends BaseScene {
   private star!: THREE.Object3D;
   private juneScreens: THREE.MeshLambertMaterial[] = [];
   private juneScreenBase: number[] = [];
-  private offs: (() => void)[] = [];
-  private loops: AudioHandle[] = [];
   private kitchenLoop: AudioHandle | null = null;
   private kidsLoop: AudioHandle | null = null;
   private clatterLoop: AudioHandle | null = null;
@@ -363,10 +328,7 @@ export default class PeterHome extends BaseScene {
   // =====================================================================
 
   async load(ctx: GameContext): Promise<void> {
-    const own = <T extends THREE.Material>(m: T): T => {
-      this.ownMaterials.push(m);
-      return m;
-    };
+    const own = <T extends THREE.Material>(m: T): T => this.own(m);
     this.skyMat = own(createPS1Material({ color: '#000000', emissive: '#b8c0c4' }));
     this.bulbMat = own(createPS1Material({ color: '#000000', emissive: '#ffd8a0', noSnap: true }));
     this.shadeMat = own(createPS1Material({ color: '#000000', emissive: '#f0b070', noSnap: true }));
@@ -516,7 +478,8 @@ export default class PeterHome extends BaseScene {
     takes.play(base, 0, seed * 1.3);
     const clips = (obj.userData.animations as THREE.AnimationClip[] | undefined) ?? [];
     const talkClip = talkTake ? clips.find((c) => c.name === talkTake) : undefined;
-    const g = PEOPLE[key].gaze;
+    // the idle look-at point: the mark's `gaze` (scenes.json 1_4 marks: Milo's is the TV)
+    const g = PEOPLE[key].gaze ? this.mark(key).def?.gaze : undefined;
     return {
       key, obj, yaw, baseYaw: yaw, turn, seed,
       head: obj.getObjectByName('head') ?? null,
@@ -533,16 +496,14 @@ export default class PeterHome extends BaseScene {
   }
 
   private buildLights(): void {
-    for (const k of Object.keys(LIGHTS) as (keyof typeof LIGHTS)[]) {
-      const L = LIGHTS[k];
-      this.lights[k] = this.addPointLight(L.pos, L.color, L.power, L.reach);
-    }
+    const made = this.addLights(this.setLights('peter_home'));
+    for (const k of ['window', 'table', 'kitchen', 'lamp'] as const) this.lights[k] = (made.get(k) as THREE.PointLight) ?? this.addPointLight([0, 2, 0], '#000000', 0, 1);
   }
 
   /** Steam off the stew pot: a few dithered glow cards rising and thinning out. */
   private buildSteam(): void {
     this.steamMat = createGlowMaterial('#d8d2c8', 0.16, false);
-    this.ownMaterials.push(this.steamMat);
+    this.own(this.steamMat);
     const g = new THREE.PlaneGeometry(0.28, 0.36);
     for (let i = 0; i < 4; i++) {
       const m = new THREE.Mesh(i === 0 ? g : g, this.steamMat);
@@ -573,23 +534,8 @@ export default class PeterHome extends BaseScene {
     // indoors: a faint warm bounce everywhere (nothing goes dead), more up high
     const hi = clamp01(y / 2.5);
     out.set(0.03 + 0.02 * hi, 0.025 + 0.014 * hi, 0.02 + 0.01 * hi);
-    for (const E of EMITTERS) {
-      const dx = E.p[0] - x;
-      const dy = E.p[1] - y;
-      const dz = E.p[2] - z;
-      const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      if (d >= E.radius) continue;
-      const inv = d < 1e-3 ? 0 : 1 / d;
-      const lam = d < 1e-3 ? 1 : (dx * nx + dy * ny + dz * nz) * inv;
-      const facing = Math.max(0, (lam + E.wrap) / (1 + E.wrap));
-      if (facing <= 0) continue;
-      let front = 1;
-      if (E.dir) front = clamp01((-(dx * E.dir[0] + dy * E.dir[1] + dz * E.dir[2]) * inv + 0.15) / 0.5);
-      const w = Math.pow(1 - d / E.radius, E.pow ?? 2) * facing * front;
-      out.x += E.col[0] * w * 0.7;
-      out.y += E.col[1] * w * 0.7;
-      out.z += E.col[2] * w * 0.7;
-    }
+    // the windows, the shades, the standard lamp, the TV's spill (sets.json peter_home bake), at 0.7
+    bakeEmitters(this.setBake('peter_home'), x, y, z, nx, ny, nz, out, 0.7);
     return out;
   }
 
@@ -624,17 +570,17 @@ export default class PeterHome extends BaseScene {
     ctx.renderer.vignette = 1.1;
     this.applyFlags();
 
-    const a = ctx.audio;
-    const P = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-    this.kitchenLoop = a.play('amb.1_4.kitchen', { loop: true, volume: BED.kitchen, position: P(3.3, 1.0, -2.75), refDistance: 1.6, noCaption: true, occlusion: true, offset: Math.random() * 5 });
-    const simmer = a.play('amb.1_4.simmer', { loop: true, volume: BED.simmer, position: P(3.34, 1.0, -2.8), refDistance: 1.2, noCaption: true, occlusion: true });
-    this.kidsLoop = a.play('amb.1_4.kids', { loop: true, volume: BED.kids, position: P(-2.1, 0.8, -0.6), refDistance: 2.2, noCaption: true, occlusion: true, offset: Math.random() * 12 });
-    this.clatterLoop = a.play('amb.1_4.clatter', { loop: true, volume: BED.clatter, position: P(2.6, 0.9, -1.4), refDistance: 2.0, noCaption: true, occlusion: true, offset: Math.random() * 10 });
-    this.tvLoop = a.play('amb.1_4.tv', { loop: true, volume: BED.tv, position: P(-2.47, 0.8, -2.5), refDistance: 1.5, noCaption: true, occlusion: true, offset: Math.random() * 6 });
-    const street = a.play('amb.1_4.street', { loop: true, volume: BED.street, position: P(-2.05, 1.4, 3.5), refDistance: 3, noCaption: true });
-    const fridge = a.play('amb.1_4.fridge_hum', { loop: true, volume: BED.fridge, position: P(3.4, 0.4, -1.5), refDistance: 0.8, noCaption: true });
-    this.screenHiss = a.play('sfx.1_4.june_screen', { loop: true, volume: 0, position: P(this.homes.june.pos[0], 0.75, this.homes.june.pos[2]), refDistance: 1, noCaption: true });
-    this.loops = [this.kitchenLoop, simmer, this.kidsLoop, this.clatterLoop, this.tvLoop, street, fridge, this.screenHiss];
+    // the beds: asset, position and reach are scenes.json 1_4 sounds, the levels BED (the mix);
+    // looping emitters stop as the scene exits (BaseScene.playSound / track)
+    this.kitchenLoop = this.playSound('kitchen', { volume: BED.kitchen, noCaption: true, occlusion: true, offset: Math.random() * 5 }, 0.4);
+    this.playSound('simmer', { volume: BED.simmer, noCaption: true, occlusion: true }, 0.4);
+    this.kidsLoop = this.playSound('kids', { volume: BED.kids, noCaption: true, occlusion: true, offset: Math.random() * 12 }, 0.4);
+    this.clatterLoop = this.playSound('clatter', { volume: BED.clatter, noCaption: true, occlusion: true, offset: Math.random() * 10 }, 0.4);
+    this.tvLoop = this.playSound('tv', { volume: BED.tv, noCaption: true, occlusion: true, offset: Math.random() * 6 }, 0.4);
+    this.playSound('street', { volume: BED.street, noCaption: true }, 0.4);
+    this.playSound('fridge', { volume: BED.fridge, noCaption: true }, 0.4);
+    // June's screen hiss rides on her (her mark), silent until she is near the set
+    this.screenHiss = this.loop('sfx.1_4.june_screen', { volume: 0, position: _v.set(this.homes.june.pos[0], 0.75, this.homes.june.pos[2]), refDistance: 1, noCaption: true }, 0.4);
     this.wind = this.siren = null;
     this.potNext = this.t + 7 + Math.random() * 5;
 
@@ -648,19 +594,17 @@ export default class PeterHome extends BaseScene {
     const peter = this.people.get('peter')!;
     ctx.cutscenes.registerActor('peter', peter.obj, { poses: { sit: () => this.sitOnStep(peter, this.stepMarks.peter) } });
 
-    this.offs.push(
-      ctx.events.on('dialogue:line', ({ id }) => this.onLine(id, true)),
-      ctx.events.on('dialogue:lineEnd', ({ id }) => this.onLine(id, false)),
-      ctx.events.on('custom', ({ event, payload }) => this.onEvent(event, payload)),
-      // the conversation partner: whoever's Talk prompt she used, until that talk is over
-      ctx.events.on('interact:use', ({ id }) => {
-        const who = id.startsWith('1_4_') ? id.slice(4) : '';
-        if (who in PEOPLE) this.partner = this.people.get(who as PersonId) ?? null;
-      }),
-      ctx.events.on('dialogue:sequenceEnd', () => {
-        this.partner = null;
-      }),
-    );
+    this.on('dialogue:line', ({ id }) => this.onLine(id, true));
+    this.on('dialogue:lineEnd', ({ id }) => this.onLine(id, false));
+    this.on('custom', ({ event, payload }) => this.onEvent(event, payload));
+    // the conversation partner: whoever's Talk prompt she used, until that talk is over
+    this.on('interact:use', ({ id }) => {
+      const who = id.startsWith('1_4_') ? id.slice(4) : '';
+      if (who in PEOPLE) this.partner = this.people.get(who as PersonId) ?? null;
+    });
+    this.on('dialogue:sequenceEnd', () => {
+      this.partner = null;
+    });
   }
 
   /** Visible state from the flags (a restore or the end state of a skipped cutscene). */
@@ -838,22 +782,13 @@ export default class PeterHome extends BaseScene {
     const ctx = this.ctx;
     this.outside = true;
     // light: an overcast sky over the yards, the warm doorway behind them, a low cold fill from the yard
+    // the set's four lights become the step's rig (scenes.json 1_4 lights, variant 'step')
     const L = this.lights;
-    L.window.position.set(0.8, 5.5, -9.5);
-    L.window.color.set('#a2acb2');
-    L.window.intensity = 40;
-    L.window.distance = 16;
-    L.table.position.set(0.3, 1.55, -2.7);
-    L.table.color.set('#ffb06a');
-    L.table.intensity = 9;
-    L.table.distance = 3.2;
-    L.kitchen.position.set(0.4, 0.9, -5.6);
-    L.kitchen.color.set('#7c868c');
-    L.kitchen.intensity = 6;
-    L.kitchen.distance = 4.5;
+    applyLight(L.window, this.lightDef('step_sky'));
+    applyLight(L.table, this.lightDef('step_doorway'));
+    applyLight(L.kitchen, this.lightDef('step_yard'));
     this.fillGain.value = FILL_GAIN.step;
-    L.lamp.color.set(STEP_FILL.color);
-    L.lamp.distance = STEP_FILL.distance;
+    applyLight(L.lamp, this.lightDef('step_fill'));
     L.lamp.intensity = 0;
     const bg = this.scene.background as THREE.Color;
     bg.set('#8e9497');
@@ -879,7 +814,7 @@ export default class PeterHome extends BaseScene {
     this.kitchenLoop?.setVolume(BED.kitchen * 0.4, 1);
     ctx.audio.setReverb('street');
     this.wind = ctx.audio.play('amb.1_4.wind', { loop: true, volume: 0.1, fadeIn: 2, noCaption: true });
-    this.loops.push(this.wind);
+    this.track(this.wind, 0.4);
     ctx.audio.caption('amb.1_4.wind');
     this.sirenNext = this.t + 6;
   }
@@ -1086,7 +1021,7 @@ export default class PeterHome extends BaseScene {
     obj.rotation.set(0, ctx.player.yaw, 0);
   }
 
-  /** The back step's face fill rides with the cutscene camera (STEP_FILL); off when the shot is not a cutscene's. */
+  /** The back step's face fill rides with the cutscene camera (scenes.json 1_4 light step_fill); off when the shot is not a cutscene's. */
   private updateStepFill(ctx: GameContext): void {
     const L = this.lights.lamp;
     const cam = ctx.cutscenes.camera;
@@ -1097,12 +1032,15 @@ export default class PeterHome extends BaseScene {
     cam.updateMatrixWorld();
     const e = cam.matrixWorld.elements;
     // the camera's right (column 0), up (1) and back (2) axes in world space
+    // scenes.json 1_4 light step_fill: its offset is camera-relative (right, up, forward)
+    const f = (this.stepFill ??= this.lightDef('step_fill'));
+    const o = f.offset ?? [0, 0, 0];
     L.position.set(
-      e[12] + e[0] * STEP_FILL.right + e[4] * STEP_FILL.up - e[8] * STEP_FILL.fwd,
-      e[13] + e[1] * STEP_FILL.right + e[5] * STEP_FILL.up - e[9] * STEP_FILL.fwd,
-      e[14] + e[2] * STEP_FILL.right + e[6] * STEP_FILL.up - e[10] * STEP_FILL.fwd,
+      e[12] + e[0] * o[0] + e[4] * o[1] - e[8] * o[2],
+      e[13] + e[1] * o[0] + e[5] * o[1] - e[9] * o[2],
+      e[14] + e[2] * o[0] + e[6] * o[1] - e[10] * o[2],
     );
-    L.intensity = STEP_FILL.intensity;
+    L.intensity = f.intensity;
   }
 
   private updateSteam(): void {
@@ -1134,7 +1072,7 @@ export default class PeterHome extends BaseScene {
     if (this.outside && this.t >= this.sirenNext) {
       this.siren?.stop(0.5);
       this.siren = ctx.audio.play('sfx.siren.distant', { loop: true, volume: 0, rate: 0.82, noCaption: true });
-      this.loops.push(this.siren);
+      this.track(this.siren, 0.4);
       this.siren.setVolume(0.022, 3);
       ctx.audio.caption('sfx.siren.distant');
       const s = this.siren;
@@ -1308,10 +1246,6 @@ export default class PeterHome extends BaseScene {
   }
 
   exit(ctx: GameContext): void {
-    for (const off of this.offs) off();
-    this.offs = [];
-    for (const s of this.loops) s.stop(0.4);
-    this.loops = [];
     this.kitchenLoop = this.kidsLoop = this.clatterLoop = this.tvLoop = this.screenHiss = this.wind = this.siren = null;
     for (let i = 0; i < this.juneScreens.length; i++) this.screenGain(this.juneScreens[i], this.juneScreenBase[i]);
     for (const p of this.peopleList) p.talking = false;
@@ -1322,7 +1256,5 @@ export default class PeterHome extends BaseScene {
     super.dispose();
     for (const p of this.peopleList) p.takes.dispose();
     this.leahBody?.takes.dispose();
-    for (const m of this.ownMaterials) m.dispose();
-    this.ownMaterials = [];
   }
 }

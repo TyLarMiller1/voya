@@ -16,7 +16,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.father"
+    "Model": "model.father",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__mother",
@@ -35,7 +41,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.mother"
+    "Model": "model.mother",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__figure",
@@ -54,7 +66,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure"
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__young_leah",
@@ -73,7 +91,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.leah_young"
+    "Model": "model.leah_young",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__mother_kneel",
@@ -92,7 +116,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.mother"
+    "Model": "model.mother",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__mother_aside",
@@ -111,7 +141,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.mother"
+    "Model": "model.mother",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__mother_closet",
@@ -130,7 +166,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.mother"
+    "Model": "model.mother",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__mother_gone",
@@ -149,7 +191,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.mother"
+    "Model": "model.mother",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__father_guard",
@@ -168,7 +216,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.father"
+    "Model": "model.father",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__figure_from",
@@ -187,7 +241,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure"
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p1__figure_to",
@@ -206,7 +266,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure"
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p2__okoye_young",
@@ -225,7 +291,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.okoye_young"
+    "Model": "model.okoye_young",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "p2__young_leah",
@@ -244,7 +316,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.leah_young"
+    "Model": "model.leah_young",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_1b__figure",
@@ -263,7 +341,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure"
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_1b__citizen_bus",
@@ -282,7 +366,113 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.citizen.b"
+    "Model": "model.citizen.b",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_2__suit_bench",
+    "Scene": "1_2",
+    "Mark": "suit_bench",
+    "Location": {
+      "X": 296,
+      "Y": -130,
+      "Z": 90
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.prop.suit_unit",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_2__bench_seat",
+    "Scene": "1_2",
+    "Mark": "bench_seat",
+    "Location": {
+      "X": 220,
+      "Y": -145,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_2__suit_counter",
+    "Scene": "1_2",
+    "Mark": "suit_counter",
+    "Location": {
+      "X": -10,
+      "Y": -52,
+      "Z": 95.5
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.prop.suit_unit",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_2__suit_mat",
+    "Scene": "1_2",
+    "Mark": "suit_mat",
+    "Location": {
+      "X": -44,
+      "Y": -80,
+      "Z": 95.5
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.prop.suit_unit",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_2__okoye",
@@ -301,7 +491,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.okoye"
+    "Model": "model.okoye",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_2__figure_day",
@@ -320,7 +516,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure"
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_2__figure_dusk",
@@ -339,7 +541,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure"
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__june",
@@ -358,7 +566,13 @@
       "Y": 262,
       "Z": 0
     },
-    "Model": "model.june"
+    "Model": "model.june",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__milo",
@@ -377,7 +591,13 @@
       "Y": -95,
       "Z": 0
     },
-    "Model": "model.milo"
+    "Model": "model.milo",
+    "HasGaze": true,
+    "GazeLocation": {
+      "X": 250,
+      "Y": -247,
+      "Z": 82
+    }
   },
   {
     "Name": "1_4__dana",
@@ -396,7 +616,13 @@
       "Y": 347,
       "Z": 0
     },
-    "Model": "model.dana"
+    "Model": "model.dana",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__peter",
@@ -415,7 +641,13 @@
       "Y": 330,
       "Z": 0
     },
-    "Model": "model.peter"
+    "Model": "model.peter",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__june_window",
@@ -434,7 +666,13 @@
       "Y": -380,
       "Z": 0
     },
-    "Model": "model.june"
+    "Model": "model.june",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__step_leah",
@@ -453,7 +691,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.leah"
+    "Model": "model.leah",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__step_peter",
@@ -472,7 +716,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.peter"
+    "Model": "model.peter",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__peter_waits",
@@ -491,7 +741,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.peter"
+    "Model": "model.peter",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__star_1",
@@ -510,7 +766,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.peterhome.star"
+    "Model": "model.peterhome.star",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "1_4__star_2",
@@ -529,7 +791,13 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.peterhome.star"
+    "Model": "model.peterhome.star",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   },
   {
     "Name": "title_main__figure",
@@ -548,6 +816,12 @@
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure"
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
   }
 ]

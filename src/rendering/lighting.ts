@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { BakeEmitterDef, LightDef } from '../data/schema';
+import type { BakeEmitterDef, GlowDef, LightDef } from '../data/schema';
 
 /**
  * Scene lighting from data: the real lights (scenes.json / sets.json `lights`) and the baked
@@ -21,6 +21,10 @@ import type { BakeEmitterDef, LightDef } from '../data/schema';
  * starts from its own bounce term (code: a few lines of zone logic per room) and adds its
  * emitters with this. Unreal: DT_BakeEmitters rows -> static point lights that only feed the
  * lightmap (or a vertex-colour bake) with the same falloff.
+ *
+ * Glow decals (glowDef / glowQuads): additive quads that draw light where the real lights
+ * cannot reach cheaply (a pool on the floor, the light in a window); `glows` in scenes.json /
+ * sets.json. Unreal: DT_Glows rows -> decals or unlit additive planes.
  */
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -92,9 +96,11 @@ export function createLight(def: LightDef, at?: THREE.Vector3 | null): THREE.Lig
   }
   light.name = def.id;
   if (def.type !== 'hemisphere') {
+    // the socket's position (or the authored `pos`, where the socket is authored) plus the offset
     const o = def.offset;
+    const p = def.pos;
     if (at) light.position.set(at.x + (o ? o[0] : 0), at.y + (o ? o[1] : 0), at.z + (o ? o[2] : 0));
-    else if (def.pos) light.position.set(def.pos[0], def.pos[1], def.pos[2]);
+    else if (p) light.position.set(p[0] + (o ? o[0] : 0), p[1] + (o ? o[1] : 0), p[2] + (o ? o[2] : 0));
   }
   return light;
 }
@@ -103,4 +109,54 @@ export function createLight(def: LightDef, at?: THREE.Vector3 | null): THREE.Lig
 export function lightTarget(light: THREE.Light): THREE.Object3D | null {
   const l = light as THREE.SpotLight;
   return (l.isSpotLight || (light as THREE.DirectionalLight).isDirectionalLight) && l.target ? l.target : null;
+}
+
+/**
+ * Give an existing light a def's values (a rig that moves its lights for another shot, 1.4's back
+ * step): colour, intensity, range, decay and position (`pos` plus `offset`). The type is the light's.
+ */
+export function applyLight(light: THREE.Light, def: LightDef): void {
+  light.color.set(def.color);
+  light.intensity = def.intensity;
+  const l = light as THREE.PointLight;
+  if (l.isPointLight || (light as THREE.SpotLight).isSpotLight) {
+    if (def.range !== undefined) l.distance = def.range;
+    if (def.decay !== undefined) l.decay = def.decay;
+  }
+  const p = def.pos;
+  const o = def.offset;
+  if (p) light.position.set(p[0] + (o ? o[0] : 0), p[1] + (o ? o[1] : 0), p[2] + (o ? o[2] : 0));
+}
+
+// ---------------- glow decals (scenes.json / sets.json `glows`)
+
+/** A glow quad as the scenes' decal builders take it: size, centre, turns in radians, brightness. */
+export interface GlowQuad {
+  w: number;
+  h: number;
+  pos: [number, number, number];
+  rx?: number;
+  ry?: number;
+  c?: number;
+}
+
+
+/**
+ * The glow `id` for `variant` (an entry without a variant serves every variant). Missing: a dark
+ * stand-in (opacity 0, no quads) and one console warning, so a renamed id never crashes a scene.
+ */
+export function glowDef(list: readonly GlowDef[] | undefined, id: string, variant?: string): GlowDef {
+  if (list) {
+    for (let i = 0; i < list.length; i++) {
+      const g = list[i];
+      if (g.id === id && (g.variant === undefined || g.variant === variant)) return g;
+    }
+  }
+  console.warn(`[lighting] no glow "${id}"${variant ? ` for variant "${variant}"` : ''}`);
+  return { id, color: '#000000', opacity: 0, quads: [] };
+}
+
+/** A glow's quads with their turns in radians (GlowDef rx / ry are degrees). Load time only. */
+export function glowQuads(def: GlowDef): GlowQuad[] {
+  return def.quads.map((q) => ({ w: q.size[0], h: q.size[1], pos: q.pos, rx: q.rx === undefined ? undefined : q.rx * DEG, ry: q.ry === undefined ? undefined : q.ry * DEG, c: q.c }));
 }

@@ -3,6 +3,37 @@
   "sets": {
     "flat": {
       "frame": "The childhood flat (P.1, P.2), room space: living room x -3..2, z -1..3; the hall north to z -4.6; Leah's room x -1.6..1.6, z -4.6..-8; floor y 0. Both times of day: rows with variant 'night' are P.1's only.",
+      "bake": {
+        "night": [
+          {"id": "table_pool", "pos": [-1.72, 0.95, 0.38], "radius": 0.9, "color": [2.6, 1.2, 0.34], "wrap": 0.2, "pow": 1.6, "note": "the dinner table's two candles: a tight warm pool, then a low wash over the room's west half"},
+          {"id": "table_wash", "pos": [-1.72, 1.0, 0.38], "radius": 3.2, "color": [0.55, 0.25, 0.07], "wrap": 0.35, "pow": 1.5},
+          {"id": "kitchen", "pos": [-2.5, 1.02, -0.8], "radius": 1.4, "color": [1.4, 0.64, 0.18], "wrap": 0.2, "pow": 1.6, "note": "the kitchen candle against the splashback"},
+          {"id": "crt", "pos": [-2.5, 0.72, 1.6], "radius": 3.6, "color": [0.3, 0.44, 0.62], "wrap": 0.4, "dir": [1, 0, 0], "pow": 1.3, "note": "the CRT on the west wall: a cold wash in front of the screen"},
+          {"id": "hall_stub", "pos": [0.3, 0.12, -2.95], "radius": 1.5, "color": [1.5, 0.68, 0.19], "wrap": 0.3, "pow": 1.6, "note": "the candle stub on the hall floor (the father stands over it later)"},
+          {"id": "barricade_stub", "pos": [0.54, 0.14, 1.0], "radius": 1.6, "color": [1.3, 0.6, 0.16], "wrap": 0.3, "pow": 1.6, "note": "the stub on the floor by the barricade, under the father: a warm pool on the boards and the sofa's flank"},
+          {"id": "dresser", "pos": [-0.9, 0.98, -4.86], "radius": 2.6, "color": [1.2, 0.55, 0.15], "wrap": 0.3, "pow": 1.55, "note": "the dresser candle by Leah's door: her room's only warm light, the way in"},
+          {"id": "sodium_east", "pos": [0.5, 2.0, 3.2], "radius": 2.6, "color": [0.22, 0.13, 0.05], "wrap": 0.3, "pow": 1.5, "note": "sodium street light round the south curtains: a faint warm fan on the ceiling and floor"},
+          {"id": "sodium_west", "pos": [-1.9, 2.0, 3.2], "radius": 2.6, "color": [0.22, 0.13, 0.05], "wrap": 0.3, "pow": 1.5},
+          {"id": "moon", "pos": [-1.75, 1.5, -6.1], "radius": 3.4, "color": [0.07, 0.11, 0.17], "wrap": 0.4, "dir": [1, 0, 0], "pow": 1.3, "note": "moonlight through Leah's window: cold, from the west"}
+        ],
+        "dawn": [
+          {"id": "window_west", "pos": [-1.75, 1.45, -6.1], "radius": 5.2, "color": [0.5, 0.54, 0.58], "wrap": 0.5, "dir": [1, 0, 0], "pow": 1.2, "note": "flat grey morning through Leah's window (west) and the two south windows"},
+          {"id": "window_south_east", "pos": [0.5, 1.5, 3.05], "radius": 5.5, "color": [0.42, 0.46, 0.5], "wrap": 0.5, "dir": [0, 0, -1], "pow": 1.2},
+          {"id": "window_south_west", "pos": [-1.9, 1.5, 3.05], "radius": 5.5, "color": [0.42, 0.46, 0.5], "wrap": 0.5, "dir": [0, 0, -1], "pow": 1.2}
+        ]
+      },
+      "glows": [
+        {"id": "window", "color": "#ff9a48", "opacity": 0.08, "falloff": "flat", "variant": "night", "quads": [{"size": [0.08, 1.0], "pos": [0.52, 1.45, 2.9], "ry": 180}, {"size": [0.08, 1.0], "pos": [-1.88, 1.45, 2.9], "ry": 180}], "note": "sodium in the glass: a sliver where the curtains do not meet, and the gap above the rail"},
+        {"id": "window", "color": "#c8d2d8", "opacity": 0.32, "falloff": "flat", "variant": "dawn", "quads": [{"size": [1.0, 1.15], "pos": [0.5, 1.475, 3.1], "ry": 180}, {"size": [1.0, 1.15], "pos": [-1.9, 1.475, 3.1], "ry": 180}, {"size": [0.98, 1.06], "pos": [-1.7, 1.425, -6.1], "ry": 90}], "note": "grey day in the glass: the living room's two windows and Leah's"}
+      ],
+      "candles": {
+        "table": {"pos": [-1.65, 0.762, 0.29], "h": 0.09, "pool": {"size": [1.0, 0.8], "pos": [-1.72, 0.758, 0.36]}, "note": "on the dinner table"},
+        "table2": {"pos": [-1.98, 0.75, 0.52], "h": 0.055, "note": "its smaller twin (no pool of its own)"},
+        "kitchen": {"pos": [-2.5, 0.9, -0.8], "h": 0.07, "pool": {"size": [0.7, 0.5], "pos": [-2.45, 0.902, -0.72]}},
+        "hall": {"pos": [0.3, 0.0, -2.95], "h": 0.08, "pool": {"size": [1.2, 1.2], "pos": [0.3, 0.004, -2.95]}, "note": "on the hall floor"},
+        "dresser": {"pos": [-0.9, 0.862, -4.81], "h": 0.1, "pool": {"size": [0.65, 0.4], "pos": [-1.0, 0.864, -4.84]}, "note": "Leah's room: the way in (P.1 moves the aux light here)"},
+        "barricade": {"pos": [0.54, 0.0, 1.0], "h": 0.06, "pool": {"size": [1.0, 1.0], "pos": [0.54, 0.004, 1.0]}, "note": "the stub on the floor by the barricade: the father works over it"}
+      },
       "placements": [
         {"asset": "model.flat.shell_living", "pos": [0, 0, 0], "surface": "wood"},
         {"asset": "model.flat.shell_hall", "pos": [0, 0, 0], "surface": "wood"},
@@ -54,6 +85,48 @@
     },
     "apartment": {
       "frame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
+      "lights": [
+        {"id": "window", "type": "point", "color": "#b4c0c6", "intensity": 20, "pos": [-0.3, 1.75, -2.72], "range": 5.8, "variant": "morning", "note": "flat grey sky from outside the glass"},
+        {"id": "tv", "type": "point", "color": "#7aa8e8", "intensity": 2.6, "pos": [-2.25, 0.85, -0.1], "range": 3.4, "flicker": "tv", "variant": "morning", "note": "the TV: cold, flickering with the picture"},
+        {"id": "lamp", "type": "spot", "color": "#ffb36a", "intensity": 3.2, "pos": [-2.38333, 0.99133, -2.15733], "socket": "model.apt.desk_lamp:Light", "range": 2.6, "target": [-2.18333, 0.76, -2.05733], "angle": 51.56620156, "penumbra": 0.6, "variant": "morning", "note": "the desk lamp left on all night: a warm cone onto the bench"},
+        {"id": "hood", "type": "point", "color": "#ffd29a", "intensity": 1.6, "pos": [2.55, 1.55, -1.05], "socket": "model.apt.kitchenette:Light", "offset": [0, -0.05, 0], "range": 2.2, "variant": "morning", "note": "the hood light over the hob"},
+        {"id": "window", "type": "point", "color": "#3a5664", "intensity": 4, "pos": [-0.3, 1.75, -2.72], "range": 5.8, "variant": "night", "note": "the window by night: the street's cold glow"},
+        {"id": "tv", "type": "point", "color": "#7aa8e8", "intensity": 4.5, "pos": [-2.25, 0.85, -0.1], "range": 3.4, "flicker": "tv", "variant": "night", "note": "the TV by night"},
+        {"id": "lamp", "type": "spot", "color": "#ffb36a", "intensity": 5, "pos": [-2.38333, 0.99133, -2.15733], "socket": "model.apt.desk_lamp:Light", "range": 2.6, "target": [-2.18333, 0.76, -2.05733], "angle": 51.56620156, "penumbra": 0.6, "variant": "night", "note": "the desk lamp by night"},
+        {"id": "hood", "type": "point", "color": "#ffd29a", "intensity": 1.6, "pos": [2.55, 1.55, -1.05], "socket": "model.apt.kitchenette:Light", "offset": [0, -0.05, 0], "range": 2.2, "variant": "night", "note": "the hood light by night"}
+      ],
+      "bake": {
+        "morning": [
+          {"id": "window", "pos": [-0.3, 1.5, -2.5], "radius": 5.6, "color": [0.34, 0.38, 0.41], "wrap": 0.55, "dir": [0, 0, 1], "pow": 1.5, "note": "the window: flat grey daylight into the room, strongest on what faces it"},
+          {"id": "sill", "pos": [-0.3, 0.3, -1.9], "radius": 1.7, "color": [0.2, 0.22, 0.24], "wrap": 0.3, "pow": 1.6, "note": "the sill and the boards under the window catch the sky"},
+          {"id": "tv", "pos": [-2.4, 0.8, -0.1], "radius": 2.8, "color": [0.16, 0.28, 0.5], "wrap": 0.3, "dir": [1, 0, 0], "pow": 1.4, "note": "the TV's cold spill over the rug, the table and the couch's front"},
+          {"id": "desk_lamp", "pos": [-2.62, 1.12, -2.2], "radius": 1.25, "color": [1.1, 0.62, 0.26], "wrap": 0.2, "pow": 1.8, "note": "the desk lamp left on all night: a small warm pool on the bench and the pegboard"},
+          {"id": "hood", "pos": [2.55, 1.5, -1.05], "radius": 1.3, "color": [0.7, 0.5, 0.26], "wrap": 0.2, "dir": [0, -1, 0], "pow": 1.6, "note": "the hood light over the hob"},
+          {"id": "landing_line", "pos": [1.65, 0.0, 2.43], "radius": 0.55, "color": [0.55, 0.36, 0.15], "wrap": 0, "pow": 2, "note": "the landing's bulb leaking under the front door: a thin warm line on the boards..."},
+          {"id": "landing_throw", "pos": [1.65, 0.03, 2.12], "radius": 1.75, "color": [0.62, 0.42, 0.2], "wrap": 0.55, "pow": 1.3, "note": "...thrown up the inside of the leaf and onto the locks off the boards it lights"},
+          {"id": "daylight_cross", "pos": [-0.3, 1.7, -2.5], "radius": 7.8, "color": [0.17, 0.19, 0.2], "wrap": 0.4, "dir": [0, 0, 1], "pow": 0.9, "note": "the daylight that crosses the room lands grey on the south wall, the door and the suit"},
+          {"id": "suit_screen", "pos": [2.55, 1.41, 2.1], "radius": 1.15, "color": [0.2, 0.24, 0.24], "wrap": 0.35, "pow": 1.6, "note": "the suit's standby screen: a breath of cold static light on its straps, the wall round it, the door's edge"},
+          {"id": "charger_led", "pos": [2.45, 0.34, 2.32], "radius": 0.6, "color": [0.5, 0.1, 0.05], "wrap": 0.2, "pow": 2, "note": "the charger's red LED low on the wall: the outlet, the cable, a smear on the boards"}
+        ],
+        "night": [
+          {"id": "window", "pos": [-0.3, 1.5, -2.5], "radius": 4.5, "color": [0.05, 0.08, 0.1], "wrap": 0.6, "dir": [0, 0, 1], "pow": 1.3},
+          {"id": "tv", "pos": [-2.4, 0.8, -0.1], "radius": 3.2, "color": [0.22, 0.36, 0.62], "wrap": 0.3, "dir": [1, 0, 0], "pow": 1.3},
+          {"id": "desk_lamp", "pos": [-2.62, 1.12, -2.2], "radius": 1.6, "color": [1.4, 0.8, 0.32], "wrap": 0.2, "pow": 1.7},
+          {"id": "landing_line", "pos": [1.65, 0.0, 2.43], "radius": 0.6, "color": [0.7, 0.45, 0.18], "wrap": 0, "pow": 2},
+          {"id": "landing_throw", "pos": [1.65, 0.03, 2.12], "radius": 1.75, "color": [0.6, 0.38, 0.16], "wrap": 0.55, "pow": 1.4},
+          {"id": "suit_screen", "pos": [2.55, 1.41, 2.1], "radius": 1.3, "color": [0.26, 0.3, 0.3], "wrap": 0.35, "pow": 1.5},
+          {"id": "charger_led", "pos": [2.45, 0.34, 2.32], "radius": 0.7, "color": [0.6, 0.12, 0.06], "wrap": 0.2, "pow": 2}
+        ]
+      },
+      "glows": [
+        {"id": "tv", "color": "#6f9fdc", "opacity": 0.16, "variant": "morning", "quads": [{"size": [1.6, 1.4], "pos": [-2.0, 0.012, -0.1], "rx": -90}], "note": "the TV's pool on the rug and boards (stayBright flickers it)"},
+        {"id": "tv", "color": "#6f9fdc", "opacity": 0.26, "variant": "night", "quads": [{"size": [1.6, 1.4], "pos": [-2.0, 0.012, -0.1], "rx": -90}]},
+        {"id": "window", "color": "#a8b4ba", "opacity": 0.12, "falloff": "flat", "variant": "morning", "quads": [{"size": [1.5, 1.4], "pos": [-0.3, 0.008, -1.55], "rx": -90}], "note": "the window's patch of sky on the floor"},
+        {"id": "door", "color": "#d89850", "opacity": 0.07, "variant": "morning", "quads": [{"size": [0.8, 0.12], "pos": [1.65, 0.006, 2.37], "rx": -90}], "note": "the landing's light under the front door"},
+        {"id": "door", "color": "#d89850", "opacity": 0.12, "variant": "night", "quads": [{"size": [0.8, 0.12], "pos": [1.65, 0.006, 2.37], "rx": -90}]},
+        {"id": "lamp", "color": "#ffb060", "opacity": 0.18, "variant": "morning", "quads": [{"size": [0.7, 0.5], "pos": [-2.55, 0.772, -2.15], "rx": -90}], "note": "the desk lamp's pool on the bench top"},
+        {"id": "lamp", "color": "#ffb060", "opacity": 0.28, "variant": "night", "quads": [{"size": [0.7, 0.5], "pos": [-2.55, 0.772, -2.15], "rx": -90}]}
+      ],
       "placements": [
         {"asset": "model.apt.floor", "pos": [0, 0, 0], "surface": "wood"},
         {"asset": "model.apt.walls", "pos": [0, 0, 0]},
@@ -92,6 +165,24 @@
     },
     "peter_home": {
       "frame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+      "lights": [
+        {"id": "window", "type": "point", "color": "#a6b2ba", "intensity": 9, "pos": [-3.1, 1.75, -0.4], "range": 6.5, "note": "daylight through the living-room window (west)"},
+        {"id": "table", "type": "point", "color": "#ffb072", "intensity": 8, "pos": [1.55, 1.7, 0.35], "range": 4.6, "note": "the drum shade over the table"},
+        {"id": "kitchen", "type": "point", "color": "#ffc488", "intensity": 6, "pos": [2.9, 1.85, -1.75], "range": 4, "note": "the kitchen shade"},
+        {"id": "lamp", "type": "point", "color": "#ff9a54", "intensity": 5, "pos": [-3.3, 1.42, 0.78], "range": 3.6, "note": "the standard lamp by the sofa"}
+      ],
+      "bake": {
+        "default": [
+          {"id": "window_living", "pos": [-3.55, 1.5, -0.4], "radius": 5.2, "color": [0.3, 0.34, 0.38], "wrap": 0.35, "dir": [1, 0, 0], "pow": 1.4, "note": "daylight through the living-room window (west): a cool grey wash over the sofa side"},
+          {"id": "window_kitchen", "pos": [2.0, 1.55, -2.85], "radius": 3.6, "color": [0.28, 0.31, 0.34], "wrap": 0.3, "dir": [0, 0, 1], "pow": 1.4, "note": "through the kitchen window over the sink (north)"},
+          {"id": "window_front", "pos": [-2.05, 1.45, 3.05], "radius": 3.4, "color": [0.2, 0.22, 0.25], "wrap": 0.3, "dir": [0, 0, -1], "pow": 1.5, "note": "the front window's net curtain (south): dimmer, the street side"},
+          {"id": "table_shade", "pos": [1.55, 1.85, 0.35], "radius": 3.3, "color": [0.62, 0.38, 0.17], "wrap": 0.2, "pow": 1.5, "note": "the drum shade over the table: a warm pool on the cloth, the chairs, the floor"},
+          {"id": "table_uplight", "pos": [1.55, 1.95, 0.35], "radius": 1.3, "color": [0.6, 0.36, 0.14], "wrap": 0, "dir": [0, 1, 0], "pow": 1.4, "note": "...and its up-light on the ceiling through the open top"},
+          {"id": "standard_lamp", "pos": [-3.4, 1.45, 0.78], "radius": 2.8, "color": [0.66, 0.38, 0.15], "wrap": 0.25, "pow": 1.5, "note": "the standard lamp by the sofa"},
+          {"id": "kitchen_shade", "pos": [2.55, 1.95, -1.85], "radius": 3.0, "color": [0.5, 0.33, 0.16], "wrap": 0.2, "pow": 1.5, "note": "the kitchen shade"},
+          {"id": "tv", "pos": [-2.47, 0.82, -2.35], "radius": 2.4, "color": [0.1, 0.3, 0.28], "wrap": 0.3, "dir": [0, 0, 1], "pow": 1.3, "note": "the TV's teal spill on the rug, the cabinet and the wall round it"}
+        ]
+      },
       "placements": [
         {"asset": "model.peterhome.shell", "pos": [0, 0, 0], "surface": "wood"},
         {"asset": "model.peterhome.kitchen", "pos": [0, 0, 0]},
@@ -340,7 +431,7 @@
         {"asset": "model.city.street_lamp", "pos": [37, 0.15, -43.2], "rotY": 180, "emit": "lamp", "tag": "furniture"},
         {"asset": "model.city.street_lamp", "pos": [-12, 0.15, -50.8], "emit": "lamp", "tag": "furniture"},
         {"asset": "model.city.street_lamp", "pos": [16, 0.15, -50.8], "emit": "lamp", "tag": "furniture"},
-        {"asset": "model.city.street_lamp", "pos": [27.6, 0.15, -50.8], "emit": "lamp", "tag": "furniture"},
+        {"asset": "model.city.street_lamp", "pos": [27.6, 0.15, -50.8], "emit": "lamp", "name": "lamp_title", "tag": "furniture"},
         {"asset": "model.city.street_sign_main", "pos": [3.85, 0.15, -43.2], "rotY": -90, "tag": "furniture"},
         {"asset": "model.city.bus_stop", "pos": [12, 0.15, -52.7], "tag": "furniture"},
         {"asset": "model.city.newsbox", "pos": [9.2, 0.15, -52.9], "tag": "furniture"},

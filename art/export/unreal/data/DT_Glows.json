@@ -1,0 +1,450 @@
+[
+  {
+    "Name": "p2__hall_door__0",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "hall_door",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#c8d0d4",
+    "Opacity": 0.1,
+    "Falloff": "radial",
+    "Location": {
+      "X": 225,
+      "Y": -5,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 100,
+      "Y": 90
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the parents' window through their open door: a grey pool in the hall"
+  },
+  {
+    "Name": "p2__closet_doorway__0",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "closet_doorway",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#c8d0d4",
+    "Opacity": 0.12,
+    "Falloff": "radial",
+    "Location": {
+      "X": 610,
+      "Y": -90,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 160,
+      "Y": 120
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the bedroom window's grey in the closet doorway, on the carpet"
+  },
+  {
+    "Name": "flat__window__night__0",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Id": "window",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ff9a48",
+    "Opacity": 0.08,
+    "Falloff": "flat",
+    "Location": {
+      "X": -290,
+      "Y": 52,
+      "Z": 145
+    },
+    "SizeCm": {
+      "X": 8,
+      "Y": 100
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Note": "sodium in the glass: a sliver where the curtains do not meet, and the gap above the rail"
+  },
+  {
+    "Name": "flat__window__night__1",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Id": "window",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#ff9a48",
+    "Opacity": 0.08,
+    "Falloff": "flat",
+    "Location": {
+      "X": -290,
+      "Y": -188,
+      "Z": 145
+    },
+    "SizeCm": {
+      "X": 8,
+      "Y": 100
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Note": "sodium in the glass: a sliver where the curtains do not meet, and the gap above the rail"
+  },
+  {
+    "Name": "flat__window__dawn__0",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Id": "window",
+    "Variant": "dawn",
+    "Quad": 0,
+    "Color": "#c8d2d8",
+    "Opacity": 0.32,
+    "Falloff": "flat",
+    "Location": {
+      "X": -310,
+      "Y": 50,
+      "Z": 147.5
+    },
+    "SizeCm": {
+      "X": 100,
+      "Y": 115
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Note": "grey day in the glass: the living room's two windows and Leah's"
+  },
+  {
+    "Name": "flat__window__dawn__1",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Id": "window",
+    "Variant": "dawn",
+    "Quad": 1,
+    "Color": "#c8d2d8",
+    "Opacity": 0.32,
+    "Falloff": "flat",
+    "Location": {
+      "X": -310,
+      "Y": -190,
+      "Z": 147.5
+    },
+    "SizeCm": {
+      "X": 100,
+      "Y": 115
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Note": "grey day in the glass: the living room's two windows and Leah's"
+  },
+  {
+    "Name": "flat__window__dawn__2",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Id": "window",
+    "Variant": "dawn",
+    "Quad": 2,
+    "Color": "#c8d2d8",
+    "Opacity": 0.32,
+    "Falloff": "flat",
+    "Location": {
+      "X": 610,
+      "Y": -170,
+      "Z": 142.5
+    },
+    "SizeCm": {
+      "X": 98,
+      "Y": 106
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Note": "grey day in the glass: the living room's two windows and Leah's"
+  },
+  {
+    "Name": "apartment__tv__morning__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "tv",
+    "Variant": "morning",
+    "Quad": 0,
+    "Color": "#6f9fdc",
+    "Opacity": 0.16,
+    "Falloff": "radial",
+    "Location": {
+      "X": 10,
+      "Y": -200,
+      "Z": 1.2
+    },
+    "SizeCm": {
+      "X": 160,
+      "Y": 140
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the TV's pool on the rug and boards (stayBright flickers it)"
+  },
+  {
+    "Name": "apartment__tv__night__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "tv",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#6f9fdc",
+    "Opacity": 0.26,
+    "Falloff": "radial",
+    "Location": {
+      "X": 10,
+      "Y": -200,
+      "Z": 1.2
+    },
+    "SizeCm": {
+      "X": 160,
+      "Y": 140
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__window__morning__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "window",
+    "Variant": "morning",
+    "Quad": 0,
+    "Color": "#a8b4ba",
+    "Opacity": 0.12,
+    "Falloff": "flat",
+    "Location": {
+      "X": 155,
+      "Y": -30,
+      "Z": 0.8
+    },
+    "SizeCm": {
+      "X": 150,
+      "Y": 140
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the window's patch of sky on the floor"
+  },
+  {
+    "Name": "apartment__door__morning__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "door",
+    "Variant": "morning",
+    "Quad": 0,
+    "Color": "#d89850",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": -237,
+      "Y": 165,
+      "Z": 0.6
+    },
+    "SizeCm": {
+      "X": 80,
+      "Y": 12
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the landing's light under the front door"
+  },
+  {
+    "Name": "apartment__door__night__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "door",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#d89850",
+    "Opacity": 0.12,
+    "Falloff": "radial",
+    "Location": {
+      "X": -237,
+      "Y": 165,
+      "Z": 0.6
+    },
+    "SizeCm": {
+      "X": 80,
+      "Y": 12
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__lamp__morning__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "lamp",
+    "Variant": "morning",
+    "Quad": 0,
+    "Color": "#ffb060",
+    "Opacity": 0.18,
+    "Falloff": "radial",
+    "Location": {
+      "X": 215,
+      "Y": -255,
+      "Z": 77.2
+    },
+    "SizeCm": {
+      "X": 70,
+      "Y": 50
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the desk lamp's pool on the bench top"
+  },
+  {
+    "Name": "apartment__lamp__night__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "lamp",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ffb060",
+    "Opacity": 0.28,
+    "Falloff": "radial",
+    "Location": {
+      "X": 215,
+      "Y": -255,
+      "Z": 77.2
+    },
+    "SizeCm": {
+      "X": 70,
+      "Y": 50
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": ""
+  }
+]

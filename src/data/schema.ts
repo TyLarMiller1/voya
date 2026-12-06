@@ -430,6 +430,14 @@ export interface TvBatteryDef {
   start: number;
   /** Below this charge the picture and the hiss falter (dropouts, a shrinking raster). */
   low: number;
+  /**
+   * Where the set sits in her arms, in CAMERA space (metres: +x right, +y up, -z ahead of the
+   * eye): low in the frame, hugged to her. Unreal: the held item's offset from the first-person
+   * camera (exported converted like a world position: X ahead, Y right, Z up, cm).
+   */
+  holdAt?: Vec3Tuple;
+  /** The set's pitch in her arms (radians about the camera's x; negative turns the screen up to her face). */
+  holdTilt?: number;
 }
 
 export interface SceneDef {
@@ -490,6 +498,8 @@ export interface SceneDef {
   bake?: BakeEmitterDef[];
   /** Positioned sound sources the scene plays (ambient loops and one-shot beats), by id: exported as DT_SoundEmitters. */
   sounds?: Record<string, SoundEmitterDef>;
+  /** Glow decals of the scene's own (GlowDef; a set's are its `glows`). */
+  glows?: GlowDef[];
 }
 
 /** AudioSystem reverb presets (REVERB_PRESETS keys). */
@@ -571,6 +581,8 @@ export interface MarkDef {
   yaw?: number;
   face?: [number, number];
   model?: string;
+  /** Where someone at this mark looks when idle (a head look-at point, world frame): Milo at the TV. */
+  gaze?: Vec3Tuple;
 }
 
 /** A walker path (scenes.json `paths`): points in the world frame, walked at `speed` m/s, starting `start` m along it. */
@@ -644,6 +656,37 @@ export interface SetPlacement {
   tag?: string;
 }
 
+/**
+ * A glow decal (scenes.json / sets.json `glows`): light drawn as additive quads, a pool on a
+ * floor or the light itself in a window (createGlowMaterial: `color`, `opacity`, `falloff`).
+ * One entry is one material; its `quads` share it. A quad is a plane of `size` [w, h] metres
+ * centred at `pos` (world frame), facing +Z before it turns `rx` degrees about x (-90 = lying
+ * on the floor, facing up) and then `ry` degrees about +Y; `c` scales its brightness (vertex
+ * colour, default 1). `variant` picks a time of day like a light's. Unreal: a decal or an
+ * unlit additive plane per quad (DT_Glows: Normal / Up give its orientation).
+ */
+export interface GlowDef {
+  id: string;
+  color: string;
+  opacity: number;
+  falloff?: 'radial' | 'flat' | 'streak' | 'halo' | 'capsule';
+  variant?: string;
+  quads: { size: [number, number]; pos: Vec3Tuple; rx?: number; ry?: number; c?: number }[];
+  note?: string;
+}
+
+/**
+ * A candle stub (sets.json `candles`): the wick base `pos` (world frame, metres) and the stub's
+ * height `h` (SM_CandleStub is 0.1 m tall, squashed to it); `pool`: the warm pool a lit one
+ * lays round it (a floor quad of `size` [w, d] at `pos`). Unreal: DT_Candles (a BP_Candle).
+ */
+export interface CandleDef {
+  pos: Vec3Tuple;
+  h: number;
+  pool?: { size: [number, number]; pos: Vec3Tuple };
+  note?: string;
+}
+
 export interface SetDef {
   /** The set's frame in words: origin, axes, extents. */
   frame: string;
@@ -653,6 +696,10 @@ export interface SetDef {
   lights?: LightDef[];
   /** Baked fill per variant (time of day; 'default' for a set with one look). */
   bake?: Record<string, BakeEmitterDef[]>;
+  /** Glow decals (pools, light in the glass), filtered by `variant` like the lights. */
+  glows?: GlowDef[];
+  /** Candle stubs by id (the flat: P.1 lights them, P.2 finds them burnt out). */
+  candles?: Record<string, CandleDef>;
   placements: SetPlacement[];
 }
 

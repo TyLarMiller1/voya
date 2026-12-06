@@ -359,6 +359,8 @@ export const SCENE_COLUMNS = {
   'tvBattery.runFactor': 'DT_Scenes.TvBattery',
   'tvBattery.start': 'DT_Scenes.TvBattery',
   'tvBattery.low': 'DT_Scenes.TvBattery',
+  'tvBattery.holdAt': 'DT_Scenes.TvBattery.HoldAt (camera space, converted like a location: X ahead, Y right, Z up, cm)',
+  'tvBattery.holdTilt': 'DT_Scenes.TvBattery.HoldPitch (degrees; UE pitch up = three.js rotation about +x)',
   spawns: 'DT_Spawns.Spawn',
   'spawns.pos': 'DT_Spawns.Location / DT_Spawns.CapsuleLocation',
   'spawns.yaw': 'DT_Spawns.Yaw',
@@ -389,6 +391,7 @@ export const SCENE_COLUMNS = {
   'marks.yaw': 'DT_Marks.Yaw / DT_Marks.MeshYaw',
   'marks.face': 'DT_Marks.HasFace / DT_Marks.FaceLocation / DT_Marks.Yaw / DT_Marks.MeshYaw',
   'marks.model': 'DT_Marks.Model',
+  'marks.gaze': 'DT_Marks.HasGaze / DT_Marks.GazeLocation',
   paths: 'DT_Paths.Path',
   'paths.model': 'DT_Paths.Model',
   'paths.points': 'DT_Paths.Points',
@@ -405,6 +408,8 @@ export const SCENE_COLUMNS = {
   ...lightColumns('lights'),
   bake: 'DT_BakeEmitters.Index',
   ...bakeColumns('bake'),
+  glows: 'DT_Glows.Id',
+  ...glowColumns('glows'),
   sounds: 'DT_SoundEmitters.Id',
   'sounds.sound': 'DT_SoundEmitters.Sound',
   'sounds.pos': 'DT_SoundEmitters.Location',
@@ -437,6 +442,60 @@ function lightColumns(prefix) {
   return Object.fromEntries(Object.entries(cols).map(([k, v]) => [`${prefix}.${k}`, v]));
 }
 
+/** The DT_Glows column of every glow key (and `quads.<key>`), under `prefix`. */
+function glowColumns(prefix) {
+  const cols = {
+    id: 'DT_Glows.Id',
+    color: 'DT_Glows.Color',
+    opacity: 'DT_Glows.Opacity',
+    falloff: 'DT_Glows.Falloff',
+    variant: 'DT_Glows.Variant',
+    quads: 'DT_Glows.Quad',
+    'quads.size': 'DT_Glows.SizeCm',
+    'quads.pos': 'DT_Glows.Location',
+    'quads.rx': 'DT_Glows.Normal / DT_Glows.Up',
+    'quads.ry': 'DT_Glows.Normal / DT_Glows.Up',
+    'quads.c': 'DT_Glows.Brightness',
+    note: 'DT_Glows.Note',
+  };
+  return Object.fromEntries(Object.entries(cols).map(([k, v]) => [`${prefix}.${k}`, v]));
+}
+
+/**
+ * DT_Glows rows of one owner: one per quad, `<owner>__<id>[__<variant>]__<quad>`. A quad faces
+ * +Z, turned rx degrees about x and then ry about +Y (three.js Euler YXZ): Normal and Up are its
+ * face and top directions in UE axes (a decal's forward is -Normal), SizeCm its width / height.
+ */
+export function glowRows(ownerKind, owner, list) {
+  const rows = [];
+  for (const g of list ?? []) {
+    g.quads.forEach((q, i) => {
+      const rx = ((q.rx ?? 0) * Math.PI) / 180;
+      const ry = ((q.ry ?? 0) * Math.PI) / 180;
+      const normal = [Math.cos(rx) * Math.sin(ry), -Math.sin(rx), Math.cos(rx) * Math.cos(ry)];
+      const up = [Math.sin(rx) * Math.sin(ry), Math.cos(rx), Math.sin(rx) * Math.cos(ry)];
+      rows.push({
+        Name: `${owner}__${g.id}${g.variant ? `__${g.variant}` : ''}__${i}`,
+        OwnerKind: ownerKind,
+        Owner: owner,
+        Id: g.id,
+        Variant: g.variant ?? '',
+        Quad: i,
+        Color: g.color,
+        Opacity: g.opacity,
+        Falloff: g.falloff ?? 'radial',
+        Location: toUELocation(q.pos),
+        SizeCm: { X: toCm(q.size[0]), Y: toCm(q.size[1]) },
+        Normal: toUEDirection(normal),
+        Up: toUEDirection(up),
+        Brightness: q.c ?? 1,
+        Note: g.note ?? '',
+      });
+    });
+  }
+  return rows;
+}
+
 /** The DT_BakeEmitters column of every bake emitter key, under `prefix`. */
 function bakeColumns(prefix) {
   const cols = {
@@ -453,7 +512,8 @@ function bakeColumns(prefix) {
 }
 
 /**
- * DT_Lights rows of one owner (a scene or a set): `<owner>__<id>`. Location / TargetLocation in
+ * DT_Lights rows of one owner (a scene or a set): `<owner>__<id>`, `<owner>__<id>__<variant>` for a
+ * light of one variant (a set's time of day: the same id in each). Location / TargetLocation in
  * UE cm; Rotation the light's rotator toward its target (spot, directional; Unreal lights shine
  * down their +X); AttenuationRadiusCm the falloff cut-off (0 = none); Decay the three.js decay
  * exponent (1.6 in this demo; Unreal: inverse-squared falloff off, FalloffExponent ~ Decay);
@@ -467,7 +527,7 @@ function lightRows(ownerKind, owner, list) {
     const hasTarget = Array.isArray(l.target);
     const angle = l.angle ?? 0;
     return {
-      Name: `${owner}__${l.id}`,
+      Name: l.variant ? `${owner}__${l.id}__${l.variant}` : `${owner}__${l.id}`,
       OwnerKind: ownerKind,
       Owner: owner,
       Id: l.id,
@@ -545,6 +605,15 @@ export const SET_COLUMNS = {
   ...lightColumns('lights'),
   bake: 'DT_BakeEmitters.Variant',
   ...bakeColumns('bake'),
+  glows: 'DT_Glows.Id',
+  ...glowColumns('glows'),
+  candles: 'DT_Candles.Id',
+  'candles.pos': 'DT_Candles.Location',
+  'candles.h': 'DT_Candles.HeightCm',
+  'candles.pool': 'DT_Candles.HasPool',
+  'candles.pool.size': 'DT_Candles.PoolSizeCm',
+  'candles.pool.pos': 'DT_Candles.PoolLocation',
+  'candles.note': 'DT_Candles.Note',
 };
 
 /** The static mesh an asset id loads (assets.json src "models/SM_X.glb" -> "SM_X"), '' without a file. */
@@ -600,11 +669,27 @@ export function setTables(sets, assets) {
   }
   const lights = [];
   const bake = [];
+  const glows = [];
+  const candles = [];
   for (const [setId, set] of Object.entries(sets?.sets ?? {})) {
     lights.push(...lightRows('set', setId, set.lights));
     for (const [variant, list] of Object.entries(set.bake ?? {})) bake.push(...bakeRows('set', setId, variant, list));
+    glows.push(...glowRows('set', setId, set.glows));
+    for (const [cid, c] of Object.entries(set.candles ?? {})) {
+      candles.push({
+        Name: `${setId}__${cid}`,
+        Set: setId,
+        Id: cid,
+        Location: toUELocation(c.pos),
+        HeightCm: toCm(c.h),
+        HasPool: !!c.pool,
+        PoolSizeCm: c.pool ? { X: toCm(c.pool.size[0]), Y: toCm(c.pool.size[1]) } : { X: 0, Y: 0 },
+        PoolLocation: c.pool ? toUELocation(c.pool.pos) : { X: 0, Y: 0, Z: 0 },
+        Note: c.note ?? '',
+      });
+    }
   }
-  return { DT_SetPlacements: rows, DT_Lights: lights, DT_BakeEmitters: bake };
+  return { DT_SetPlacements: rows, DT_Lights: lights, DT_BakeEmitters: bake, DT_Glows: glows, DT_Candles: candles };
 }
 
 /**
@@ -630,8 +715,10 @@ export function sceneTables(scenes) {
   const lights = [];
   const bake = [];
   const sounds = [];
+  const glows = [];
   for (const [id, s] of Object.entries(scenes.scenes)) {
     lights.push(...lightRows('scene', id, s.lights));
+    glows.push(...glowRows('scene', id, s.glows));
     bake.push(...bakeRows('scene', id, 'default', s.bake));
     for (const [sid, so] of Object.entries(s.sounds ?? {})) {
       sounds.push({ Name: `${id}__${sid}`, Scene: id, Id: sid, Sound: so.sound, Location: toUELocation(so.pos), Volume: so.volume ?? 1, RefDistanceCm: toCm(so.refDistance ?? 1), Loop: !!so.loop, Note: so.note ?? '' });
@@ -663,7 +750,14 @@ export function sceneTables(scenes) {
       TitleView: tv ? cameraKey({ pos: tv.pos, lookAt: tv.look, fov: tv.fov ?? TITLE_VIEW_DEFAULT_FOV }) : cameraKey(null),
       // P.1's battery TV (seconds and fractions: no unit conversion)
       HasTvBattery: !!s.tvBattery,
-      TvBattery: { WalkSeconds: s.tvBattery?.walkSeconds ?? 0, RunFactor: s.tvBattery?.runFactor ?? 0, Start: s.tvBattery?.start ?? 0, Low: s.tvBattery?.low ?? 0 },
+      TvBattery: {
+        WalkSeconds: s.tvBattery?.walkSeconds ?? 0,
+        RunFactor: s.tvBattery?.runFactor ?? 0,
+        Start: s.tvBattery?.start ?? 0,
+        Low: s.tvBattery?.low ?? 0,
+        HoldAt: toUELocation(s.tvBattery?.holdAt ?? [0, 0, 0]),
+        HoldPitch: r4(((s.tvBattery?.holdTilt ?? 0) * 180) / Math.PI),
+      },
       // the room's audio: room tone level 0..1 (1 = the default bed) and the reverb space (Unreal: an Audio Volume's reverb effect)
       RoomTone: s.roomTone ?? 1,
       Reverb: s.reverb ?? '',
@@ -729,6 +823,9 @@ export function sceneTables(scenes) {
         HasFace: !!m.face,
         FaceLocation: m.face ? toUELocation([m.face[0], m.pos[1], m.face[1]]) : { X: 0, Y: 0, Z: 0 },
         Model: m.model ?? '',
+        // where they look when idle (the head's look-at target)
+        HasGaze: !!m.gaze,
+        GazeLocation: m.gaze ? toUELocation(m.gaze) : { X: 0, Y: 0, Z: 0 },
       });
     }
     // walker paths: a spline's points (ping-pong), speed and the start offset along it
@@ -750,7 +847,7 @@ export function sceneTables(scenes) {
       });
     }
   }
-  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds };
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows };
 }
 
 const ZERO = { X: 0, Y: 0, Z: 0 };

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
-import { APT, ApartmentSet, apartmentLight, type TvCard } from '../sets/apartment';
+import { APT, ApartmentSet, apartmentBake, apartmentLight, type TvCard } from '../sets/apartment';
+import type { BakeEmitterDef } from '../data/schema';
 
 /**
  * 1.1 "Stay Bright": Leah wakes on the couch to the Halcyon morning broadcast, takes her
@@ -102,8 +103,6 @@ export default class StayBright extends BaseScene {
 
   private set!: ApartmentSet;
   private t = 0;
-  private offs: (() => void)[] = [];
-  private sounds: AudioHandle[] = [];
   private tvBed: AudioHandle | null = null;
   /** The beds the first mute takes away, with the level each returns to. */
   private beds: [AudioHandle, number][] = [];
@@ -138,12 +137,15 @@ export default class StayBright extends BaseScene {
   /** Takes down the ambience caption on screen (the room dropping out takes its words with it). */
   private dropCaption: (() => void) | null = null;
 
+  /** The apartment's morning fill (sets.json apartment `bake.morning`). */
+  private aptBake: readonly BakeEmitterDef[] | null = null;
+
   constructor(ctx: GameContext) {
     super('1_1', ctx);
   }
 
   protected override prelight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
-    return apartmentLight('morning', x, y, z, nx, ny, nz, out);
+    return apartmentLight('morning', (this.aptBake ??= apartmentBake(this.ctx, 'morning')), x, y, z, nx, ny, nz, out);
   }
 
   async load(ctx: GameContext): Promise<void> {
@@ -194,47 +196,45 @@ export default class StayBright extends BaseScene {
     audio.setRoomTone(0, 0);
     audio.setRoomTone(1, 3.5);
     audio.fadeBus('voice', WAKE_VOICE_FROM, 0);
-    const room = audio.play('amb.apt.room', { loop: true, volume: BED.room, noCaption: true, fadeIn: 3.5 });
-    const city = audio.play('amb.apt.city', { loop: true, volume: BED.city, position: _v.set(-0.3, 1.4, -2.6), refDistance: 2.2, noCaption: true, fadeIn: 5 });
-    const fridge = audio.play('sfx.apt.fridge', { loop: true, volume: BED.fridge, position: _v.set(APT.fridge[0] - 0.3, 0.9, APT.fridge[2]), refDistance: 1, noCaption: true, offset: Math.random() * 2, fadeIn: 4 });
-    const hum = audio.play('amb.apt.tv.hum', { loop: true, volume: BED.hum, position: _v.set(...APT.tvScreen), refDistance: 1.2, noCaption: true, fadeIn: 2.5 });
-    this.sounds = [room, city, fridge, hum];
+    // (the beds stop as the scene exits: BaseScene.loop; the street's position is scenes.json 1_1 sounds.city)
+    const cityAt = this.soundAt('city');
+    const room = this.loop('amb.apt.room', { volume: BED.room, noCaption: true, fadeIn: 3.5 }, 0.4);
+    const city = this.loop(cityAt.sound, { volume: BED.city, position: _v.set(...cityAt.pos), refDistance: cityAt.refDistance, noCaption: true, fadeIn: 5 }, 0.4);
+    const fridge = this.loop('sfx.apt.fridge', { volume: BED.fridge, position: _v.set(APT.fridge[0] - 0.3, 0.9, APT.fridge[2]), refDistance: 1, noCaption: true, offset: Math.random() * 2, fadeIn: 4 }, 0.4);
+    const hum = this.loop('amb.apt.tv.hum', { volume: BED.hum, position: _v.set(...APT.tvScreen), refDistance: 1.2, noCaption: true, fadeIn: 2.5 }, 0.4);
     this.beds = [[room, BED.room], [city, BED.city], [fridge, BED.fridge], [hum, BED.hum]];
     this.tvBed = null;
     // ambience captions once she is up, one at a time
     this.captionsDue = [[13.5, 'amb.apt.city'], [24, 'sfx.apt.fridge']];
 
-    this.offs.push(
-      ctx.events.on('custom', ({ event, payload }) => this.onCustom(ctx, event, payload as Record<string, unknown> | undefined)),
-      ctx.events.on('dialogue:line', ({ id }) => {
-        if (id === '1_1_010_halcyon') {
-          this.broadcasting = true;
-          void this.wakeVoice(ctx);
-        } else if (id === '1_1_020_leah') this.rubEyes(ctx);
-      }),
-      ctx.events.on('dialogue:sequenceEnd', ({ id }) => {
-        if (id !== '1_1_broadcast') return;
-        this.broadcasting = false;
-        ctx.flags.set('1_1_broadcast_over', true);
-        // whatever cut the wake short, the voice is all the way up now
-        ctx.audio.fadeBus('voice', 1, 0.3);
-        // the programme goes round again, under everything: the picture jolts, its drone comes up
-        // (silent if the set has just muted itself over the end of the broadcast)
-        const muted = this.muteT >= 0;
-        this.tvBed = ctx.audio.play('amb.apt.tv.bed', { loop: true, volume: muted ? 0 : BED.tv, position: _v.set(...APT.tvScreen), refDistance: 1.4, noCaption: true, fadeIn: 2.5 });
-        this.sounds.push(this.tvBed);
-        this.beds.push([this.tvBed, BED.tv]);
-        if (!muted) {
-          this.tear = Math.max(this.tear, 0.3);
-          this.captionsDue.push([this.t + 9, 'amb.apt.tv.bed']);
-          this.refreshObjective(ctx);
-        }
-      }),
-      // a skipped wake-up ends with the blanket off too
-      ctx.events.on('cutscene:end', ({ id }) => {
-        if (id === '1_1_wake') this.blanketOff();
-      }),
-    );
+    this.on('custom', ({ event, payload }) => this.onCustom(ctx, event, payload as Record<string, unknown> | undefined));
+    this.on('dialogue:line', ({ id }) => {
+      if (id === '1_1_010_halcyon') {
+        this.broadcasting = true;
+        void this.wakeVoice(ctx);
+      } else if (id === '1_1_020_leah') this.rubEyes(ctx);
+    });
+    this.on('dialogue:sequenceEnd', ({ id }) => {
+      if (id !== '1_1_broadcast') return;
+      this.broadcasting = false;
+      ctx.flags.set('1_1_broadcast_over', true);
+      // whatever cut the wake short, the voice is all the way up now
+      ctx.audio.fadeBus('voice', 1, 0.3);
+      // the programme goes round again, under everything: the picture jolts, its drone comes up
+      // (silent if the set has just muted itself over the end of the broadcast)
+      const muted = this.muteT >= 0;
+      this.tvBed = this.loop('amb.apt.tv.bed', { volume: muted ? 0 : BED.tv, position: _v.set(...APT.tvScreen), refDistance: 1.4, noCaption: true, fadeIn: 2.5 }, 0.4);
+      this.beds.push([this.tvBed, BED.tv]);
+      if (!muted) {
+        this.tear = Math.max(this.tear, 0.3);
+        this.captionsDue.push([this.t + 9, 'amb.apt.tv.bed']);
+        this.refreshObjective(ctx);
+      }
+    });
+    // a skipped wake-up ends with the blanket off too
+    this.on('cutscene:end', ({ id }) => {
+      if (id === '1_1_wake') this.blanketOff();
+    });
   }
 
   private onCustom(ctx: GameContext, event: string, payload: Record<string, unknown> | undefined): void {
@@ -481,10 +481,6 @@ export default class StayBright extends BaseScene {
   }
 
   exit(ctx: GameContext): void {
-    for (const off of this.offs) off();
-    this.offs = [];
-    for (const h of this.sounds) h.stop(0.4);
-    this.sounds = [];
     this.tvBed = null;
     this.beds = [];
     ctx.renderer.setStatic('1_1', 0);

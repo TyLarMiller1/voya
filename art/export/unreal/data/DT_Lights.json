@@ -1,1 +1,1484 @@
-[]
+[
+  {
+    "Name": "test_room__bulb",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Id": "bulb",
+    "Variant": "",
+    "Type": "spot",
+    "Color": "#ffa04a",
+    "Intensity": 55,
+    "Location": {
+      "X": 45,
+      "Y": 30,
+      "Z": 240
+    },
+    "AttenuationRadiusCm": 500,
+    "Decay": 1.6,
+    "HasTarget": true,
+    "TargetLocation": {
+      "X": 45,
+      "Y": 30,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": -90,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 56.1499,
+    "InnerConeAngle": 25.2674,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "bulb",
+    "Note": "the bare bulb under its tin shade: a short cone, an island of light; swings with its pendant (the scene moves it), browns out"
+  },
+  {
+    "Name": "test_room__window",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Id": "window",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#5c93a6",
+    "Intensity": 28,
+    "Location": {
+      "X": -330,
+      "Y": -380,
+      "Z": 210
+    },
+    "AttenuationRadiusCm": 700,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "street",
+    "Note": "cold street light through the barred window, pooling round it"
+  },
+  {
+    "Name": "test_room__tube",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Id": "tube",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#bfe3d2",
+    "Intensity": 9,
+    "Location": {
+      "X": 750,
+      "Y": 0,
+      "Z": 230
+    },
+    "AttenuationRadiusCm": 850,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "tube",
+    "Note": "the dying fluorescent batten in the corridor, a little in front of the figure"
+  },
+  {
+    "Name": "test_room__red",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Id": "red",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ff2a1a",
+    "Intensity": 4,
+    "Location": {
+      "X": 1782,
+      "Y": 0,
+      "Z": 210
+    },
+    "AttenuationRadiusCm": 230,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "pulse",
+    "Note": "the red emergency bulkhead over the boarded door: a short reach, a red pool"
+  },
+  {
+    "Name": "p1__table",
+    "OwnerKind": "scene",
+    "Owner": "p1",
+    "Id": "table",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ff9a4c",
+    "Intensity": 1.5,
+    "Location": {
+      "X": -38,
+      "Y": -172,
+      "Z": 108
+    },
+    "AttenuationRadiusCm": 460,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "candle",
+    "Note": "the dinner table's two candles"
+  },
+  {
+    "Name": "p1__crt",
+    "OwnerKind": "scene",
+    "Owner": "p1",
+    "Id": "crt",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#a4c6e4",
+    "Intensity": 1.2,
+    "Location": {
+      "X": -160,
+      "Y": -230,
+      "Z": 74
+    },
+    "AttenuationRadiusCm": 420,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "tv",
+    "Note": "the living room's CRT on the west wall"
+  },
+  {
+    "Name": "p1__aux",
+    "OwnerKind": "scene",
+    "Owner": "p1",
+    "Id": "aux",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ff9a4c",
+    "Intensity": 0.9,
+    "Location": {
+      "X": -92,
+      "Y": 50,
+      "Z": 42
+    },
+    "AttenuationRadiusCm": 260,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "beats",
+    "Note": "moves with the beats: the barricade stub's warm light under the father, then his chest set's cold light at the hold"
+  },
+  {
+    "Name": "p1__tv",
+    "OwnerKind": "scene",
+    "Owner": "p1",
+    "Id": "tv",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#a8c8e4",
+    "Intensity": 0.55,
+    "Location": {
+      "X": -11,
+      "Y": -3,
+      "Z": 9
+    },
+    "AttenuationRadiusCm": 300,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "tv",
+    "Note": "the battery set's glow, in the set's own frame (it rides on the set: on the table, in Leah's hands, in her view)"
+  },
+  {
+    "Name": "p2__closet_window",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "closet_window",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#c0c8cc",
+    "Intensity": 1.9,
+    "Location": {
+      "X": 660,
+      "Y": -135,
+      "Z": 155
+    },
+    "AttenuationRadiusCm": 550,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "dawn through the bedroom window (west): keys the closet doorway"
+  },
+  {
+    "Name": "p2__living_window",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "living_window",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#b4bcc2",
+    "Intensity": 1.6,
+    "Location": {
+      "X": -240,
+      "Y": -30,
+      "Z": 170
+    },
+    "AttenuationRadiusCm": 650,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the living room's windows (south)"
+  },
+  {
+    "Name": "p2__hall_door",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "hall_door",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#b8c0c6",
+    "Intensity": 1.3,
+    "Location": {
+      "X": 225,
+      "Y": -95,
+      "Z": 150
+    },
+    "AttenuationRadiusCm": 320,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the parents' window through their open door: a grey pool in the hall"
+  },
+  {
+    "Name": "p2__tv",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "tv",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#a8c8e4",
+    "Intensity": 0.75,
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "AttenuationRadiusCm": 260,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "model.prop.portable_tv:Light",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "tv",
+    "Note": "the set in young Leah's arms: at its Light socket (the faces' key from below)"
+  },
+  {
+    "Name": "1_1b__sky",
+    "OwnerKind": "scene",
+    "Owner": "1_1b",
+    "Id": "sky",
+    "Variant": "",
+    "Type": "hemisphere",
+    "Color": "#aab3b6",
+    "Intensity": 1.25,
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "AttenuationRadiusCm": 0,
+    "Decay": 0,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "#56504a",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "flat grey overcast"
+  },
+  {
+    "Name": "1_1b__sun",
+    "OwnerKind": "scene",
+    "Owner": "1_1b",
+    "Id": "sun",
+    "Variant": "",
+    "Type": "directional",
+    "Color": "#c8cdcc",
+    "Intensity": 0.7,
+    "Location": {
+      "X": -1400,
+      "Y": -1200,
+      "Z": 3000
+    },
+    "AttenuationRadiusCm": 0,
+    "Decay": 0,
+    "HasTarget": true,
+    "TargetLocation": {
+      "X": 2000,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": -39.7622,
+      "Yaw": 19.44,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the sun behind the overcast: barely a direction"
+  },
+  {
+    "Name": "1_1b__sign",
+    "OwnerKind": "scene",
+    "Owner": "1_1b",
+    "Id": "sign",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffb06a",
+    "Intensity": 2.2,
+    "Location": {
+      "X": 5290,
+      "Y": 3100,
+      "Z": 329.5
+    },
+    "AttenuationRadiusCm": 700,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "okoye_repair:Sign",
+    "Offset": {
+      "X": -110,
+      "Y": 0,
+      "Z": -50
+    },
+    "Flicker": "",
+    "Note": "Okoye's lightbox spilling on the footway"
+  },
+  {
+    "Name": "1_2__window",
+    "OwnerKind": "scene",
+    "Owner": "1_2",
+    "Id": "window",
+    "Variant": "",
+    "Type": "spot",
+    "Color": "#c4ccd0",
+    "Intensity": 44,
+    "Location": {
+      "X": -490,
+      "Y": -90,
+      "Z": 260
+    },
+    "AttenuationRadiusCm": 1300,
+    "Decay": 1.6,
+    "HasTarget": true,
+    "TargetLocation": {
+      "X": 220,
+      "Y": -60,
+      "Z": 70
+    },
+    "Rotation": {
+      "Pitch": -14.9689,
+      "Yaw": 2.4195,
+      "Roll": 0
+    },
+    "OuterConeAngle": 44.6907,
+    "InnerConeAngle": 6.7036,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "dusk",
+    "Note": "the daylight: a wide spot outside the glass aimed into the shop (to 13 at dusk, warming)"
+  },
+  {
+    "Name": "1_2__batten",
+    "OwnerKind": "scene",
+    "Owner": "1_2",
+    "Id": "batten",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#d8e0d0",
+    "Intensity": 5,
+    "Location": {
+      "X": -15,
+      "Y": -100,
+      "Z": 255
+    },
+    "AttenuationRadiusCm": 650,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "dusk",
+    "Note": "the shop's fluorescent batten (x1.5 at dusk)"
+  },
+  {
+    "Name": "1_2__lamp",
+    "OwnerKind": "scene",
+    "Owner": "1_2",
+    "Id": "lamp",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffb468",
+    "Intensity": 1.8,
+    "Location": {
+      "X": 265.016,
+      "Y": -206.844,
+      "Z": 130
+    },
+    "AttenuationRadiusCm": 220,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "bench_lamp:Light",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "bench",
+    "Note": "the bench lamp's warm pool on the bench"
+  },
+  {
+    "Name": "1_2__street_lamp",
+    "OwnerKind": "scene",
+    "Owner": "1_2",
+    "Id": "street_lamp",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ff9a40",
+    "Intensity": 30,
+    "Location": {
+      "X": -1230,
+      "Y": -800,
+      "Z": 660
+    },
+    "AttenuationRadiusCm": 1100,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "dusk",
+    "Note": "the lamp across the road whose pool the figure stands in at dusk: off by day, comes on as dusk falls (this is its lit power)"
+  },
+  {
+    "Name": "1_4__step_sky__step",
+    "OwnerKind": "scene",
+    "Owner": "1_4",
+    "Id": "step_sky",
+    "Variant": "step",
+    "Type": "point",
+    "Color": "#a2acb2",
+    "Intensity": 40,
+    "Location": {
+      "X": 950,
+      "Y": 80,
+      "Z": 550
+    },
+    "AttenuationRadiusCm": 1600,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the back step ('Later.'): the set's window light moved up over the yards, an overcast sky"
+  },
+  {
+    "Name": "1_4__step_doorway__step",
+    "OwnerKind": "scene",
+    "Owner": "1_4",
+    "Id": "step_doorway",
+    "Variant": "step",
+    "Type": "point",
+    "Color": "#ffb06a",
+    "Intensity": 9,
+    "Location": {
+      "X": 270,
+      "Y": 30,
+      "Z": 155
+    },
+    "AttenuationRadiusCm": 320,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the back step: the table light moved into the warm doorway behind them"
+  },
+  {
+    "Name": "1_4__step_yard__step",
+    "OwnerKind": "scene",
+    "Owner": "1_4",
+    "Id": "step_yard",
+    "Variant": "step",
+    "Type": "point",
+    "Color": "#7c868c",
+    "Intensity": 6,
+    "Location": {
+      "X": 560,
+      "Y": 40,
+      "Z": 90
+    },
+    "AttenuationRadiusCm": 450,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the back step: the kitchen light moved to a low cold fill from the yard"
+  },
+  {
+    "Name": "1_4__step_fill__step",
+    "OwnerKind": "scene",
+    "Owner": "1_4",
+    "Id": "step_fill",
+    "Variant": "step",
+    "Type": "point",
+    "Color": "#b8c0c4",
+    "Intensity": 2.1,
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "AttenuationRadiusCm": 320,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": -30,
+      "Y": 32,
+      "Z": 20
+    },
+    "Flicker": "",
+    "Note": "the back step: the standard lamp as the faces' fill, riding with the cutscene camera (offset: camera right, up, forward); off outside its shots"
+  },
+  {
+    "Name": "title_main__sky",
+    "OwnerKind": "scene",
+    "Owner": "title_main",
+    "Id": "sky",
+    "Variant": "",
+    "Type": "hemisphere",
+    "Color": "#6a7c8c",
+    "Intensity": 0.7,
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "AttenuationRadiusCm": 0,
+    "Decay": 0,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "#241f1c",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "dawn: a cold blue-grey sky"
+  },
+  {
+    "Name": "title_main__sign",
+    "OwnerKind": "scene",
+    "Owner": "title_main",
+    "Id": "sign",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffb06a",
+    "Intensity": 2.4,
+    "Location": {
+      "X": 5290,
+      "Y": 3100,
+      "Z": 329.5
+    },
+    "AttenuationRadiusCm": 700,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "okoye_repair:Sign",
+    "Offset": {
+      "X": -120,
+      "Y": 0,
+      "Z": -60
+    },
+    "Flicker": "dip",
+    "Note": "Okoye's lightbox over the figure (dips now and then)"
+  },
+  {
+    "Name": "title_main__lamp",
+    "OwnerKind": "scene",
+    "Owner": "title_main",
+    "Id": "lamp",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffa24a",
+    "Intensity": 3.2,
+    "Location": {
+      "X": 4895,
+      "Y": 2760,
+      "Z": 700
+    },
+    "AttenuationRadiusCm": 1100,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "lamp_title:Light",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": -40
+    },
+    "Flicker": "",
+    "Note": "the street lamp over the figure: the only lamp that throws a pool"
+  },
+  {
+    "Name": "apartment__window__morning",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "window",
+    "Variant": "morning",
+    "Type": "point",
+    "Color": "#b4c0c6",
+    "Intensity": 20,
+    "Location": {
+      "X": 272,
+      "Y": -30,
+      "Z": 175
+    },
+    "AttenuationRadiusCm": 580,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "flat grey sky from outside the glass"
+  },
+  {
+    "Name": "apartment__tv__morning",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "tv",
+    "Variant": "morning",
+    "Type": "point",
+    "Color": "#7aa8e8",
+    "Intensity": 2.6,
+    "Location": {
+      "X": 10,
+      "Y": -225,
+      "Z": 85
+    },
+    "AttenuationRadiusCm": 340,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "tv",
+    "Note": "the TV: cold, flickering with the picture"
+  },
+  {
+    "Name": "apartment__lamp__morning",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "lamp",
+    "Variant": "morning",
+    "Type": "spot",
+    "Color": "#ffb36a",
+    "Intensity": 3.2,
+    "Location": {
+      "X": 215.733,
+      "Y": -238.333,
+      "Z": 99.133
+    },
+    "AttenuationRadiusCm": 260,
+    "Decay": 1.6,
+    "HasTarget": true,
+    "TargetLocation": {
+      "X": 205.733,
+      "Y": -218.333,
+      "Z": 76
+    },
+    "Rotation": {
+      "Pitch": -45.9726,
+      "Yaw": 116.5651,
+      "Roll": 0
+    },
+    "OuterConeAngle": 51.5662,
+    "InnerConeAngle": 20.6265,
+    "GroundColor": "",
+    "Socket": "model.apt.desk_lamp:Light",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the desk lamp left on all night: a warm cone onto the bench"
+  },
+  {
+    "Name": "apartment__hood__morning",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "hood",
+    "Variant": "morning",
+    "Type": "point",
+    "Color": "#ffd29a",
+    "Intensity": 1.6,
+    "Location": {
+      "X": 105,
+      "Y": 255,
+      "Z": 155
+    },
+    "AttenuationRadiusCm": 220,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "model.apt.kitchenette:Light",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": -5
+    },
+    "Flicker": "",
+    "Note": "the hood light over the hob"
+  },
+  {
+    "Name": "apartment__window__night",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "window",
+    "Variant": "night",
+    "Type": "point",
+    "Color": "#3a5664",
+    "Intensity": 4,
+    "Location": {
+      "X": 272,
+      "Y": -30,
+      "Z": 175
+    },
+    "AttenuationRadiusCm": 580,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the window by night: the street's cold glow"
+  },
+  {
+    "Name": "apartment__tv__night",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "tv",
+    "Variant": "night",
+    "Type": "point",
+    "Color": "#7aa8e8",
+    "Intensity": 4.5,
+    "Location": {
+      "X": 10,
+      "Y": -225,
+      "Z": 85
+    },
+    "AttenuationRadiusCm": 340,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "tv",
+    "Note": "the TV by night"
+  },
+  {
+    "Name": "apartment__lamp__night",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "lamp",
+    "Variant": "night",
+    "Type": "spot",
+    "Color": "#ffb36a",
+    "Intensity": 5,
+    "Location": {
+      "X": 215.733,
+      "Y": -238.333,
+      "Z": 99.133
+    },
+    "AttenuationRadiusCm": 260,
+    "Decay": 1.6,
+    "HasTarget": true,
+    "TargetLocation": {
+      "X": 205.733,
+      "Y": -218.333,
+      "Z": 76
+    },
+    "Rotation": {
+      "Pitch": -45.9726,
+      "Yaw": 116.5651,
+      "Roll": 0
+    },
+    "OuterConeAngle": 51.5662,
+    "InnerConeAngle": 20.6265,
+    "GroundColor": "",
+    "Socket": "model.apt.desk_lamp:Light",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the desk lamp by night"
+  },
+  {
+    "Name": "apartment__hood__night",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "hood",
+    "Variant": "night",
+    "Type": "point",
+    "Color": "#ffd29a",
+    "Intensity": 1.6,
+    "Location": {
+      "X": 105,
+      "Y": 255,
+      "Z": 155
+    },
+    "AttenuationRadiusCm": 220,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "model.apt.kitchenette:Light",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": -5
+    },
+    "Flicker": "",
+    "Note": "the hood light by night"
+  },
+  {
+    "Name": "peter_home__window",
+    "OwnerKind": "set",
+    "Owner": "peter_home",
+    "Id": "window",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#a6b2ba",
+    "Intensity": 9,
+    "Location": {
+      "X": 40,
+      "Y": -310,
+      "Z": 175
+    },
+    "AttenuationRadiusCm": 650,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "daylight through the living-room window (west)"
+  },
+  {
+    "Name": "peter_home__table",
+    "OwnerKind": "set",
+    "Owner": "peter_home",
+    "Id": "table",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffb072",
+    "Intensity": 8,
+    "Location": {
+      "X": -35,
+      "Y": 155,
+      "Z": 170
+    },
+    "AttenuationRadiusCm": 460,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the drum shade over the table"
+  },
+  {
+    "Name": "peter_home__kitchen",
+    "OwnerKind": "set",
+    "Owner": "peter_home",
+    "Id": "kitchen",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffc488",
+    "Intensity": 6,
+    "Location": {
+      "X": 175,
+      "Y": 290,
+      "Z": 185
+    },
+    "AttenuationRadiusCm": 400,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the kitchen shade"
+  },
+  {
+    "Name": "peter_home__lamp",
+    "OwnerKind": "set",
+    "Owner": "peter_home",
+    "Id": "lamp",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ff9a54",
+    "Intensity": 5,
+    "Location": {
+      "X": -78,
+      "Y": -330,
+      "Z": 142
+    },
+    "AttenuationRadiusCm": 360,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the standard lamp by the sofa"
+  }
+]

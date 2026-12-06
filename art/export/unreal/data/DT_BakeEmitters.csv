@@ -1,1 +1,48 @@
-Name
+Name,OwnerKind,Owner,Variant,Index,Id,Location,RadiusCm,Color,Wrap,HasDirection,Direction,Falloff,Note
+test_room__default__alcove_candle,scene,test_room,default,0,alcove_candle,"(X=85,Y=-550,Z=15)",62,"(R=3,G=1.4,B=0.38)",0.2,False,"(X=0,Y=0,Z=0)",1.6,"the candle in the sleeper's alcove: one small, tight warm pool"
+test_room__default__shrine_candle,scene,test_room,default,1,shrine_candle,"(X=252,Y=-359,Z=90)",60,"(R=3.6,G=1.6,B=0.45)",0.1,False,"(X=0,Y=0,Z=0)",1.5,"the shrine candle on the crate: the same, and the photo frame beside it catches it"
+test_room__default__shrine_wash,scene,test_room,default,2,shrine_wash,"(X=252,Y=-359,Z=95)",230,"(R=0.62,G=0.29,B=0.085)",0.35,False,"(X=0,Y=0,Z=0)",1.5,"...and its reach: a low warm wash over the crates, the floor and the brick behind, out to a couple of metres (the chair facing the wall sits in its edge), so the shrine is a pool of light, not a dot"
+test_room__default__tv,scene,test_room,default,3,tv,"(X=312,Y=393,Z=86)",440,"(R=0.45,G=0.65,B=0.9)",0.4,True,"(X=-0.99,Y=-0.14,Z=0)",1.3,"the TV's static: a cold wash in front of the screen, over the cabinet, chair and boards"
+test_room__default__door_sodium,scene,test_room,default,4,door_sodium,"(X=-150,Y=475,Z=2)",100,"(R=0.62,G=0.4,B=0.17)",0,False,"(X=0,Y=0,Z=0)",2,sodium street light leaking under the locked door: a low warm fan on the floor
+test_room__default__bulb_uplight,scene,test_room,default,5,bulb_uplight,"(X=45,Y=30,Z=262)",200,"(R=1.4,G=0.8,B=0.32)",0,True,"(X=0,Y=0,Z=1)",1.6,the bulb's shade is open at the top: warm up-light on the ceiling and beams round it
+test_room__default__tv_spill,scene,test_room,default,6,tv_spill,"(X=312,Y=392,Z=60)",80,"(R=0.8,G=1.15,B=1.5)",0.3,False,"(X=0,Y=0,Z=0)",2,the screen's spill straight down over the cabinet it stands on
+test_room__default__bulb_bounce,scene,test_room,default,7,bulb_bounce,"(X=45,Y=30,Z=25)",420,"(R=0.24,G=0.14,B=0.065)",1,False,"(X=0,Y=0,Z=0)",1.5,"the bulb's floor pool bounces warm light back up: the undersides and far faces round it (the pillar, the beams, the crate) never go fully dead"
+test_room__default__window_street,scene,test_room,default,8,window_street,"(X=-390,Y=-380,Z=230)",1000,"(R=0.07,G=0.11,B=0.13)",0.9,False,"(X=0,Y=0,Z=0)",1.2,"street light through the barred window, washing round edges the real light misses"
+flat__night__table_pool,set,flat,night,0,table_pool,"(X=-38,Y=-172,Z=95)",90,"(R=2.6,G=1.2,B=0.34)",0.2,False,"(X=0,Y=0,Z=0)",1.6,"the dinner table's two candles: a tight warm pool, then a low wash over the room's west half"
+flat__night__table_wash,set,flat,night,1,table_wash,"(X=-38,Y=-172,Z=100)",320,"(R=0.55,G=0.25,B=0.07)",0.35,False,"(X=0,Y=0,Z=0)",1.5,
+flat__night__kitchen,set,flat,night,2,kitchen,"(X=80,Y=-250,Z=102)",140,"(R=1.4,G=0.64,B=0.18)",0.2,False,"(X=0,Y=0,Z=0)",1.6,the kitchen candle against the splashback
+flat__night__crt,set,flat,night,3,crt,"(X=-160,Y=-250,Z=72)",360,"(R=0.3,G=0.44,B=0.62)",0.4,True,"(X=0,Y=1,Z=0)",1.3,the CRT on the west wall: a cold wash in front of the screen
+flat__night__hall_stub,set,flat,night,4,hall_stub,"(X=295,Y=30,Z=12)",150,"(R=1.5,G=0.68,B=0.19)",0.3,False,"(X=0,Y=0,Z=0)",1.6,the candle stub on the hall floor (the father stands over it later)
+flat__night__barricade_stub,set,flat,night,5,barricade_stub,"(X=-100,Y=54,Z=14)",160,"(R=1.3,G=0.6,B=0.16)",0.3,False,"(X=0,Y=0,Z=0)",1.6,"the stub on the floor by the barricade, under the father: a warm pool on the boards and the sofa's flank"
+flat__night__dresser,set,flat,night,6,dresser,"(X=486,Y=-90,Z=98)",260,"(R=1.2,G=0.55,B=0.15)",0.3,False,"(X=0,Y=0,Z=0)",1.55,"the dresser candle by Leah's door: her room's only warm light, the way in"
+flat__night__sodium_east,set,flat,night,7,sodium_east,"(X=-320,Y=50,Z=200)",260,"(R=0.22,G=0.13,B=0.05)",0.3,False,"(X=0,Y=0,Z=0)",1.5,sodium street light round the south curtains: a faint warm fan on the ceiling and floor
+flat__night__sodium_west,set,flat,night,8,sodium_west,"(X=-320,Y=-190,Z=200)",260,"(R=0.22,G=0.13,B=0.05)",0.3,False,"(X=0,Y=0,Z=0)",1.5,
+flat__night__moon,set,flat,night,9,moon,"(X=610,Y=-175,Z=150)",340,"(R=0.07,G=0.11,B=0.17)",0.4,True,"(X=0,Y=1,Z=0)",1.3,"moonlight through Leah's window: cold, from the west"
+flat__dawn__window_west,set,flat,dawn,0,window_west,"(X=610,Y=-175,Z=145)",520,"(R=0.5,G=0.54,B=0.58)",0.5,True,"(X=0,Y=1,Z=0)",1.2,flat grey morning through Leah's window (west) and the two south windows
+flat__dawn__window_south_east,set,flat,dawn,1,window_south_east,"(X=-305,Y=50,Z=150)",550,"(R=0.42,G=0.46,B=0.5)",0.5,True,"(X=1,Y=0,Z=0)",1.2,
+flat__dawn__window_south_west,set,flat,dawn,2,window_south_west,"(X=-305,Y=-190,Z=150)",550,"(R=0.42,G=0.46,B=0.5)",0.5,True,"(X=1,Y=0,Z=0)",1.2,
+apartment__morning__window,set,apartment,morning,0,window,"(X=250,Y=-30,Z=150)",560,"(R=0.34,G=0.38,B=0.41)",0.55,True,"(X=-1,Y=0,Z=0)",1.5,"the window: flat grey daylight into the room, strongest on what faces it"
+apartment__morning__sill,set,apartment,morning,1,sill,"(X=190,Y=-30,Z=30)",170,"(R=0.2,G=0.22,B=0.24)",0.3,False,"(X=0,Y=0,Z=0)",1.6,the sill and the boards under the window catch the sky
+apartment__morning__tv,set,apartment,morning,2,tv,"(X=10,Y=-240,Z=80)",280,"(R=0.16,G=0.28,B=0.5)",0.3,True,"(X=0,Y=1,Z=0)",1.4,"the TV's cold spill over the rug, the table and the couch's front"
+apartment__morning__desk_lamp,set,apartment,morning,3,desk_lamp,"(X=220,Y=-262,Z=112)",125,"(R=1.1,G=0.62,B=0.26)",0.2,False,"(X=0,Y=0,Z=0)",1.8,the desk lamp left on all night: a small warm pool on the bench and the pegboard
+apartment__morning__hood,set,apartment,morning,4,hood,"(X=105,Y=255,Z=150)",130,"(R=0.7,G=0.5,B=0.26)",0.2,True,"(X=0,Y=0,Z=-1)",1.6,the hood light over the hob
+apartment__morning__landing_line,set,apartment,morning,5,landing_line,"(X=-243,Y=165,Z=0)",55,"(R=0.55,G=0.36,B=0.15)",0,False,"(X=0,Y=0,Z=0)",2,the landing's bulb leaking under the front door: a thin warm line on the boards...
+apartment__morning__landing_throw,set,apartment,morning,6,landing_throw,"(X=-212,Y=165,Z=3)",175,"(R=0.62,G=0.42,B=0.2)",0.55,False,"(X=0,Y=0,Z=0)",1.3,...thrown up the inside of the leaf and onto the locks off the boards it lights
+apartment__morning__daylight_cross,set,apartment,morning,7,daylight_cross,"(X=250,Y=-30,Z=170)",780,"(R=0.17,G=0.19,B=0.2)",0.4,True,"(X=-1,Y=0,Z=0)",0.9,"the daylight that crosses the room lands grey on the south wall, the door and the suit"
+apartment__morning__suit_screen,set,apartment,morning,8,suit_screen,"(X=-210,Y=255,Z=141)",115,"(R=0.2,G=0.24,B=0.24)",0.35,False,"(X=0,Y=0,Z=0)",1.6,"the suit's standby screen: a breath of cold static light on its straps, the wall round it, the door's edge"
+apartment__morning__charger_led,set,apartment,morning,9,charger_led,"(X=-232,Y=245,Z=34)",60,"(R=0.5,G=0.1,B=0.05)",0.2,False,"(X=0,Y=0,Z=0)",2,"the charger's red LED low on the wall: the outlet, the cable, a smear on the boards"
+apartment__night__window,set,apartment,night,0,window,"(X=250,Y=-30,Z=150)",450,"(R=0.05,G=0.08,B=0.1)",0.6,True,"(X=-1,Y=0,Z=0)",1.3,
+apartment__night__tv,set,apartment,night,1,tv,"(X=10,Y=-240,Z=80)",320,"(R=0.22,G=0.36,B=0.62)",0.3,True,"(X=0,Y=1,Z=0)",1.3,
+apartment__night__desk_lamp,set,apartment,night,2,desk_lamp,"(X=220,Y=-262,Z=112)",160,"(R=1.4,G=0.8,B=0.32)",0.2,False,"(X=0,Y=0,Z=0)",1.7,
+apartment__night__landing_line,set,apartment,night,3,landing_line,"(X=-243,Y=165,Z=0)",60,"(R=0.7,G=0.45,B=0.18)",0,False,"(X=0,Y=0,Z=0)",2,
+apartment__night__landing_throw,set,apartment,night,4,landing_throw,"(X=-212,Y=165,Z=3)",175,"(R=0.6,G=0.38,B=0.16)",0.55,False,"(X=0,Y=0,Z=0)",1.4,
+apartment__night__suit_screen,set,apartment,night,5,suit_screen,"(X=-210,Y=255,Z=141)",130,"(R=0.26,G=0.3,B=0.3)",0.35,False,"(X=0,Y=0,Z=0)",1.5,
+apartment__night__charger_led,set,apartment,night,6,charger_led,"(X=-232,Y=245,Z=34)",70,"(R=0.6,G=0.12,B=0.06)",0.2,False,"(X=0,Y=0,Z=0)",2,
+peter_home__default__window_living,set,peter_home,default,0,window_living,"(X=40,Y=-355,Z=150)",520,"(R=0.3,G=0.34,B=0.38)",0.35,True,"(X=0,Y=1,Z=0)",1.4,daylight through the living-room window (west): a cool grey wash over the sofa side
+peter_home__default__window_kitchen,set,peter_home,default,1,window_kitchen,"(X=285,Y=200,Z=155)",360,"(R=0.28,G=0.31,B=0.34)",0.3,True,"(X=-1,Y=0,Z=0)",1.4,through the kitchen window over the sink (north)
+peter_home__default__window_front,set,peter_home,default,2,window_front,"(X=-305,Y=-205,Z=145)",340,"(R=0.2,G=0.22,B=0.25)",0.3,True,"(X=1,Y=0,Z=0)",1.5,"the front window's net curtain (south): dimmer, the street side"
+peter_home__default__table_shade,set,peter_home,default,3,table_shade,"(X=-35,Y=155,Z=185)",330,"(R=0.62,G=0.38,B=0.17)",0.2,False,"(X=0,Y=0,Z=0)",1.5,"the drum shade over the table: a warm pool on the cloth, the chairs, the floor"
+peter_home__default__table_uplight,set,peter_home,default,4,table_uplight,"(X=-35,Y=155,Z=195)",130,"(R=0.6,G=0.36,B=0.14)",0,True,"(X=0,Y=0,Z=1)",1.4,...and its up-light on the ceiling through the open top
+peter_home__default__standard_lamp,set,peter_home,default,5,standard_lamp,"(X=-78,Y=-340,Z=145)",280,"(R=0.66,G=0.38,B=0.15)",0.25,False,"(X=0,Y=0,Z=0)",1.5,the standard lamp by the sofa
+peter_home__default__kitchen_shade,set,peter_home,default,6,kitchen_shade,"(X=185,Y=255,Z=195)",300,"(R=0.5,G=0.33,B=0.16)",0.2,False,"(X=0,Y=0,Z=0)",1.5,the kitchen shade
+peter_home__default__tv,set,peter_home,default,7,tv,"(X=235,Y=-247,Z=82)",240,"(R=0.1,G=0.3,B=0.28)",0.3,True,"(X=-1,Y=0,Z=0)",1.3,"the TV's teal spill on the rug, the cabinet and the wall round it"

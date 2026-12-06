@@ -1,1 +1,1318 @@
-[]
+[
+  {
+    "Name": "test_room__default__alcove_candle",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Variant": "default",
+    "Index": 0,
+    "Id": "alcove_candle",
+    "Location": {
+      "X": 85,
+      "Y": -550,
+      "Z": 15
+    },
+    "RadiusCm": 62,
+    "Color": {
+      "R": 3,
+      "G": 1.4,
+      "B": 0.38
+    },
+    "Wrap": 0.2,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.6,
+    "Note": "the candle in the sleeper's alcove: one small, tight warm pool"
+  },
+  {
+    "Name": "test_room__default__shrine_candle",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Variant": "default",
+    "Index": 1,
+    "Id": "shrine_candle",
+    "Location": {
+      "X": 252,
+      "Y": -359,
+      "Z": 90
+    },
+    "RadiusCm": 60,
+    "Color": {
+      "R": 3.6,
+      "G": 1.6,
+      "B": 0.45
+    },
+    "Wrap": 0.1,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "the shrine candle on the crate: the same, and the photo frame beside it catches it"
+  },
+  {
+    "Name": "test_room__default__shrine_wash",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Variant": "default",
+    "Index": 2,
+    "Id": "shrine_wash",
+    "Location": {
+      "X": 252,
+      "Y": -359,
+      "Z": 95
+    },
+    "RadiusCm": 230,
+    "Color": {
+      "R": 0.62,
+      "G": 0.29,
+      "B": 0.085
+    },
+    "Wrap": 0.35,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "...and its reach: a low warm wash over the crates, the floor and the brick behind, out to a couple of metres (the chair facing the wall sits in its edge), so the shrine is a pool of light, not a dot"
+  },
+  {
+    "Name": "test_room__default__tv",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Variant": "default",
+    "Index": 3,
+    "Id": "tv",
+    "Location": {
+      "X": 312,
+      "Y": 393,
+      "Z": 86
+    },
+    "RadiusCm": 440,
+    "Color": {
+      "R": 0.45,
+      "G": 0.65,
+      "B": 0.9
+    },
+    "Wrap": 0.4,
+    "HasDirection": true,
+    "Direction": {
+      "X": -0.99,
+      "Y": -0.14,
+      "Z": 0
+    },
+    "Falloff": 1.3,
+    "Note": "the TV's static: a cold wash in front of the screen, over the cabinet, chair and boards"
+  },
+  {
+    "Name": "test_room__default__door_sodium",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Variant": "default",
+    "Index": 4,
+    "Id": "door_sodium",
+    "Location": {
+      "X": -150,
+      "Y": 475,
+      "Z": 2
+    },
+    "RadiusCm": 100,
+    "Color": {
+      "R": 0.62,
+      "G": 0.4,
+      "B": 0.17
+    },
+    "Wrap": 0,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": "sodium street light leaking under the locked door: a low warm fan on the floor"
+  },
+  {
+    "Name": "test_room__default__bulb_uplight",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Variant": "default",
+    "Index": 5,
+    "Id": "bulb_uplight",
+    "Location": {
+      "X": 45,
+      "Y": 30,
+      "Z": 262
+    },
+    "RadiusCm": 200,
+    "Color": {
+      "R": 1.4,
+      "G": 0.8,
+      "B": 0.32
+    },
+    "Wrap": 0,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Falloff": 1.6,
+    "Note": "the bulb's shade is open at the top: warm up-light on the ceiling and beams round it"
+  },
+  {
+    "Name": "test_room__default__tv_spill",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Variant": "default",
+    "Index": 6,
+    "Id": "tv_spill",
+    "Location": {
+      "X": 312,
+      "Y": 392,
+      "Z": 60
+    },
+    "RadiusCm": 80,
+    "Color": {
+      "R": 0.8,
+      "G": 1.15,
+      "B": 1.5
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": "the screen's spill straight down over the cabinet it stands on"
+  },
+  {
+    "Name": "test_room__default__bulb_bounce",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Variant": "default",
+    "Index": 7,
+    "Id": "bulb_bounce",
+    "Location": {
+      "X": 45,
+      "Y": 30,
+      "Z": 25
+    },
+    "RadiusCm": 420,
+    "Color": {
+      "R": 0.24,
+      "G": 0.14,
+      "B": 0.065
+    },
+    "Wrap": 1,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "the bulb's floor pool bounces warm light back up: the undersides and far faces round it (the pillar, the beams, the crate) never go fully dead"
+  },
+  {
+    "Name": "test_room__default__window_street",
+    "OwnerKind": "scene",
+    "Owner": "test_room",
+    "Variant": "default",
+    "Index": 8,
+    "Id": "window_street",
+    "Location": {
+      "X": -390,
+      "Y": -380,
+      "Z": 230
+    },
+    "RadiusCm": 1000,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.13
+    },
+    "Wrap": 0.9,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.2,
+    "Note": "street light through the barred window, washing round edges the real light misses"
+  },
+  {
+    "Name": "flat__night__table_pool",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Variant": "night",
+    "Index": 0,
+    "Id": "table_pool",
+    "Location": {
+      "X": -38,
+      "Y": -172,
+      "Z": 95
+    },
+    "RadiusCm": 90,
+    "Color": {
+      "R": 2.6,
+      "G": 1.2,
+      "B": 0.34
+    },
+    "Wrap": 0.2,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.6,
+    "Note": "the dinner table's two candles: a tight warm pool, then a low wash over the room's west half"
+  },
+  {
+    "Name": "flat__night__table_wash",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Variant": "night",
+    "Index": 1,
+    "Id": "table_wash",
+    "Location": {
+      "X": -38,
+      "Y": -172,
+      "Z": 100
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.55,
+      "G": 0.25,
+      "B": 0.07
+    },
+    "Wrap": 0.35,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": ""
+  },
+  {
+    "Name": "flat__night__kitchen",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Variant": "night",
+    "Index": 2,
+    "Id": "kitchen",
+    "Location": {
+      "X": 80,
+      "Y": -250,
+      "Z": 102
+    },
+    "RadiusCm": 140,
+    "Color": {
+      "R": 1.4,
+      "G": 0.64,
+      "B": 0.18
+    },
+    "Wrap": 0.2,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.6,
+    "Note": "the kitchen candle against the splashback"
+  },
+  {
+    "Name": "flat__night__crt",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Variant": "night",
+    "Index": 3,
+    "Id": "crt",
+    "Location": {
+      "X": -160,
+      "Y": -250,
+      "Z": 72
+    },
+    "RadiusCm": 360,
+    "Color": {
+      "R": 0.3,
+      "G": 0.44,
+      "B": 0.62
+    },
+    "Wrap": 0.4,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Falloff": 1.3,
+    "Note": "the CRT on the west wall: a cold wash in front of the screen"
+  },
+  {
+    "Name": "flat__night__hall_stub",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Variant": "night",
+    "Index": 4,
+    "Id": "hall_stub",
+    "Location": {
+      "X": 295,
+      "Y": 30,
+      "Z": 12
+    },
+    "RadiusCm": 150,
+    "Color": {
+      "R": 1.5,
+      "G": 0.68,
+      "B": 0.19
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.6,
+    "Note": "the candle stub on the hall floor (the father stands over it later)"
+  },
+  {
+    "Name": "flat__night__barricade_stub",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Variant": "night",
+    "Index": 5,
+    "Id": "barricade_stub",
+    "Location": {
+      "X": -100,
+      "Y": 54,
+      "Z": 14
+    },
+    "RadiusCm": 160,
+    "Color": {
+      "R": 1.3,
+      "G": 0.6,
+      "B": 0.16
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.6,
+    "Note": "the stub on the floor by the barricade, under the father: a warm pool on the boards and the sofa's flank"
+  },
+  {
+    "Name": "flat__night__dresser",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Variant": "night",
+    "Index": 6,
+    "Id": "dresser",
+    "Location": {
+      "X": 486,
+      "Y": -90,
+      "Z": 98
+    },
+    "RadiusCm": 260,
+    "Color": {
+      "R": 1.2,
+      "G": 0.55,
+      "B": 0.15
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.55,
+    "Note": "the dresser candle by Leah's door: her room's only warm light, the way in"
+  },
+  {
+    "Name": "flat__night__sodium_east",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Variant": "night",
+    "Index": 7,
+    "Id": "sodium_east",
+    "Location": {
+      "X": -320,
+      "Y": 50,
+      "Z": 200
+    },
+    "RadiusCm": 260,
+    "Color": {
+      "R": 0.22,
+      "G": 0.13,
+      "B": 0.05
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "sodium street light round the south curtains: a faint warm fan on the ceiling and floor"
+  },
+  {
+    "Name": "flat__night__sodium_west",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Variant": "night",
+    "Index": 8,
+    "Id": "sodium_west",
+    "Location": {
+      "X": -320,
+      "Y": -190,
+      "Z": 200
+    },
+    "RadiusCm": 260,
+    "Color": {
+      "R": 0.22,
+      "G": 0.13,
+      "B": 0.05
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": ""
+  },
+  {
+    "Name": "flat__night__moon",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Variant": "night",
+    "Index": 9,
+    "Id": "moon",
+    "Location": {
+      "X": 610,
+      "Y": -175,
+      "Z": 150
+    },
+    "RadiusCm": 340,
+    "Color": {
+      "R": 0.07,
+      "G": 0.11,
+      "B": 0.17
+    },
+    "Wrap": 0.4,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Falloff": 1.3,
+    "Note": "moonlight through Leah's window: cold, from the west"
+  },
+  {
+    "Name": "flat__dawn__window_west",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Variant": "dawn",
+    "Index": 0,
+    "Id": "window_west",
+    "Location": {
+      "X": 610,
+      "Y": -175,
+      "Z": 145
+    },
+    "RadiusCm": 520,
+    "Color": {
+      "R": 0.5,
+      "G": 0.54,
+      "B": 0.58
+    },
+    "Wrap": 0.5,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Falloff": 1.2,
+    "Note": "flat grey morning through Leah's window (west) and the two south windows"
+  },
+  {
+    "Name": "flat__dawn__window_south_east",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Variant": "dawn",
+    "Index": 1,
+    "Id": "window_south_east",
+    "Location": {
+      "X": -305,
+      "Y": 50,
+      "Z": 150
+    },
+    "RadiusCm": 550,
+    "Color": {
+      "R": 0.42,
+      "G": 0.46,
+      "B": 0.5
+    },
+    "Wrap": 0.5,
+    "HasDirection": true,
+    "Direction": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.2,
+    "Note": ""
+  },
+  {
+    "Name": "flat__dawn__window_south_west",
+    "OwnerKind": "set",
+    "Owner": "flat",
+    "Variant": "dawn",
+    "Index": 2,
+    "Id": "window_south_west",
+    "Location": {
+      "X": -305,
+      "Y": -190,
+      "Z": 150
+    },
+    "RadiusCm": 550,
+    "Color": {
+      "R": 0.42,
+      "G": 0.46,
+      "B": 0.5
+    },
+    "Wrap": 0.5,
+    "HasDirection": true,
+    "Direction": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.2,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__morning__window",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "morning",
+    "Index": 0,
+    "Id": "window",
+    "Location": {
+      "X": 250,
+      "Y": -30,
+      "Z": 150
+    },
+    "RadiusCm": 560,
+    "Color": {
+      "R": 0.34,
+      "G": 0.38,
+      "B": 0.41
+    },
+    "Wrap": 0.55,
+    "HasDirection": true,
+    "Direction": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "the window: flat grey daylight into the room, strongest on what faces it"
+  },
+  {
+    "Name": "apartment__morning__sill",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "morning",
+    "Index": 1,
+    "Id": "sill",
+    "Location": {
+      "X": 190,
+      "Y": -30,
+      "Z": 30
+    },
+    "RadiusCm": 170,
+    "Color": {
+      "R": 0.2,
+      "G": 0.22,
+      "B": 0.24
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.6,
+    "Note": "the sill and the boards under the window catch the sky"
+  },
+  {
+    "Name": "apartment__morning__tv",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "morning",
+    "Index": 2,
+    "Id": "tv",
+    "Location": {
+      "X": 10,
+      "Y": -240,
+      "Z": 80
+    },
+    "RadiusCm": 280,
+    "Color": {
+      "R": 0.16,
+      "G": 0.28,
+      "B": 0.5
+    },
+    "Wrap": 0.3,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Falloff": 1.4,
+    "Note": "the TV's cold spill over the rug, the table and the couch's front"
+  },
+  {
+    "Name": "apartment__morning__desk_lamp",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "morning",
+    "Index": 3,
+    "Id": "desk_lamp",
+    "Location": {
+      "X": 220,
+      "Y": -262,
+      "Z": 112
+    },
+    "RadiusCm": 125,
+    "Color": {
+      "R": 1.1,
+      "G": 0.62,
+      "B": 0.26
+    },
+    "Wrap": 0.2,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.8,
+    "Note": "the desk lamp left on all night: a small warm pool on the bench and the pegboard"
+  },
+  {
+    "Name": "apartment__morning__hood",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "morning",
+    "Index": 4,
+    "Id": "hood",
+    "Location": {
+      "X": 105,
+      "Y": 255,
+      "Z": 150
+    },
+    "RadiusCm": 130,
+    "Color": {
+      "R": 0.7,
+      "G": 0.5,
+      "B": 0.26
+    },
+    "Wrap": 0.2,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": -1
+    },
+    "Falloff": 1.6,
+    "Note": "the hood light over the hob"
+  },
+  {
+    "Name": "apartment__morning__landing_line",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "morning",
+    "Index": 5,
+    "Id": "landing_line",
+    "Location": {
+      "X": -243,
+      "Y": 165,
+      "Z": 0
+    },
+    "RadiusCm": 55,
+    "Color": {
+      "R": 0.55,
+      "G": 0.36,
+      "B": 0.15
+    },
+    "Wrap": 0,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": "the landing's bulb leaking under the front door: a thin warm line on the boards..."
+  },
+  {
+    "Name": "apartment__morning__landing_throw",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "morning",
+    "Index": 6,
+    "Id": "landing_throw",
+    "Location": {
+      "X": -212,
+      "Y": 165,
+      "Z": 3
+    },
+    "RadiusCm": 175,
+    "Color": {
+      "R": 0.62,
+      "G": 0.42,
+      "B": 0.2
+    },
+    "Wrap": 0.55,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.3,
+    "Note": "...thrown up the inside of the leaf and onto the locks off the boards it lights"
+  },
+  {
+    "Name": "apartment__morning__daylight_cross",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "morning",
+    "Index": 7,
+    "Id": "daylight_cross",
+    "Location": {
+      "X": 250,
+      "Y": -30,
+      "Z": 170
+    },
+    "RadiusCm": 780,
+    "Color": {
+      "R": 0.17,
+      "G": 0.19,
+      "B": 0.2
+    },
+    "Wrap": 0.4,
+    "HasDirection": true,
+    "Direction": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 0.9,
+    "Note": "the daylight that crosses the room lands grey on the south wall, the door and the suit"
+  },
+  {
+    "Name": "apartment__morning__suit_screen",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "morning",
+    "Index": 8,
+    "Id": "suit_screen",
+    "Location": {
+      "X": -210,
+      "Y": 255,
+      "Z": 141
+    },
+    "RadiusCm": 115,
+    "Color": {
+      "R": 0.2,
+      "G": 0.24,
+      "B": 0.24
+    },
+    "Wrap": 0.35,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.6,
+    "Note": "the suit's standby screen: a breath of cold static light on its straps, the wall round it, the door's edge"
+  },
+  {
+    "Name": "apartment__morning__charger_led",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "morning",
+    "Index": 9,
+    "Id": "charger_led",
+    "Location": {
+      "X": -232,
+      "Y": 245,
+      "Z": 34
+    },
+    "RadiusCm": 60,
+    "Color": {
+      "R": 0.5,
+      "G": 0.1,
+      "B": 0.05
+    },
+    "Wrap": 0.2,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": "the charger's red LED low on the wall: the outlet, the cable, a smear on the boards"
+  },
+  {
+    "Name": "apartment__night__window",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "night",
+    "Index": 0,
+    "Id": "window",
+    "Location": {
+      "X": 250,
+      "Y": -30,
+      "Z": 150
+    },
+    "RadiusCm": 450,
+    "Color": {
+      "R": 0.05,
+      "G": 0.08,
+      "B": 0.1
+    },
+    "Wrap": 0.6,
+    "HasDirection": true,
+    "Direction": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.3,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__night__tv",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "night",
+    "Index": 1,
+    "Id": "tv",
+    "Location": {
+      "X": 10,
+      "Y": -240,
+      "Z": 80
+    },
+    "RadiusCm": 320,
+    "Color": {
+      "R": 0.22,
+      "G": 0.36,
+      "B": 0.62
+    },
+    "Wrap": 0.3,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Falloff": 1.3,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__night__desk_lamp",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "night",
+    "Index": 2,
+    "Id": "desk_lamp",
+    "Location": {
+      "X": 220,
+      "Y": -262,
+      "Z": 112
+    },
+    "RadiusCm": 160,
+    "Color": {
+      "R": 1.4,
+      "G": 0.8,
+      "B": 0.32
+    },
+    "Wrap": 0.2,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__night__landing_line",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "night",
+    "Index": 3,
+    "Id": "landing_line",
+    "Location": {
+      "X": -243,
+      "Y": 165,
+      "Z": 0
+    },
+    "RadiusCm": 60,
+    "Color": {
+      "R": 0.7,
+      "G": 0.45,
+      "B": 0.18
+    },
+    "Wrap": 0,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__night__landing_throw",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "night",
+    "Index": 4,
+    "Id": "landing_throw",
+    "Location": {
+      "X": -212,
+      "Y": 165,
+      "Z": 3
+    },
+    "RadiusCm": 175,
+    "Color": {
+      "R": 0.6,
+      "G": 0.38,
+      "B": 0.16
+    },
+    "Wrap": 0.55,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.4,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__night__suit_screen",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "night",
+    "Index": 5,
+    "Id": "suit_screen",
+    "Location": {
+      "X": -210,
+      "Y": 255,
+      "Z": 141
+    },
+    "RadiusCm": 130,
+    "Color": {
+      "R": 0.26,
+      "G": 0.3,
+      "B": 0.3
+    },
+    "Wrap": 0.35,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__night__charger_led",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "night",
+    "Index": 6,
+    "Id": "charger_led",
+    "Location": {
+      "X": -232,
+      "Y": 245,
+      "Z": 34
+    },
+    "RadiusCm": 70,
+    "Color": {
+      "R": 0.6,
+      "G": 0.12,
+      "B": 0.06
+    },
+    "Wrap": 0.2,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "peter_home__default__window_living",
+    "OwnerKind": "set",
+    "Owner": "peter_home",
+    "Variant": "default",
+    "Index": 0,
+    "Id": "window_living",
+    "Location": {
+      "X": 40,
+      "Y": -355,
+      "Z": 150
+    },
+    "RadiusCm": 520,
+    "Color": {
+      "R": 0.3,
+      "G": 0.34,
+      "B": 0.38
+    },
+    "Wrap": 0.35,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Falloff": 1.4,
+    "Note": "daylight through the living-room window (west): a cool grey wash over the sofa side"
+  },
+  {
+    "Name": "peter_home__default__window_kitchen",
+    "OwnerKind": "set",
+    "Owner": "peter_home",
+    "Variant": "default",
+    "Index": 1,
+    "Id": "window_kitchen",
+    "Location": {
+      "X": 285,
+      "Y": 200,
+      "Z": 155
+    },
+    "RadiusCm": 360,
+    "Color": {
+      "R": 0.28,
+      "G": 0.31,
+      "B": 0.34
+    },
+    "Wrap": 0.3,
+    "HasDirection": true,
+    "Direction": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.4,
+    "Note": "through the kitchen window over the sink (north)"
+  },
+  {
+    "Name": "peter_home__default__window_front",
+    "OwnerKind": "set",
+    "Owner": "peter_home",
+    "Variant": "default",
+    "Index": 2,
+    "Id": "window_front",
+    "Location": {
+      "X": -305,
+      "Y": -205,
+      "Z": 145
+    },
+    "RadiusCm": 340,
+    "Color": {
+      "R": 0.2,
+      "G": 0.22,
+      "B": 0.25
+    },
+    "Wrap": 0.3,
+    "HasDirection": true,
+    "Direction": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "the front window's net curtain (south): dimmer, the street side"
+  },
+  {
+    "Name": "peter_home__default__table_shade",
+    "OwnerKind": "set",
+    "Owner": "peter_home",
+    "Variant": "default",
+    "Index": 3,
+    "Id": "table_shade",
+    "Location": {
+      "X": -35,
+      "Y": 155,
+      "Z": 185
+    },
+    "RadiusCm": 330,
+    "Color": {
+      "R": 0.62,
+      "G": 0.38,
+      "B": 0.17
+    },
+    "Wrap": 0.2,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "the drum shade over the table: a warm pool on the cloth, the chairs, the floor"
+  },
+  {
+    "Name": "peter_home__default__table_uplight",
+    "OwnerKind": "set",
+    "Owner": "peter_home",
+    "Variant": "default",
+    "Index": 4,
+    "Id": "table_uplight",
+    "Location": {
+      "X": -35,
+      "Y": 155,
+      "Z": 195
+    },
+    "RadiusCm": 130,
+    "Color": {
+      "R": 0.6,
+      "G": 0.36,
+      "B": 0.14
+    },
+    "Wrap": 0,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Falloff": 1.4,
+    "Note": "...and its up-light on the ceiling through the open top"
+  },
+  {
+    "Name": "peter_home__default__standard_lamp",
+    "OwnerKind": "set",
+    "Owner": "peter_home",
+    "Variant": "default",
+    "Index": 5,
+    "Id": "standard_lamp",
+    "Location": {
+      "X": -78,
+      "Y": -340,
+      "Z": 145
+    },
+    "RadiusCm": 280,
+    "Color": {
+      "R": 0.66,
+      "G": 0.38,
+      "B": 0.15
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "the standard lamp by the sofa"
+  },
+  {
+    "Name": "peter_home__default__kitchen_shade",
+    "OwnerKind": "set",
+    "Owner": "peter_home",
+    "Variant": "default",
+    "Index": 6,
+    "Id": "kitchen_shade",
+    "Location": {
+      "X": 185,
+      "Y": 255,
+      "Z": 195
+    },
+    "RadiusCm": 300,
+    "Color": {
+      "R": 0.5,
+      "G": 0.33,
+      "B": 0.16
+    },
+    "Wrap": 0.2,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "the kitchen shade"
+  },
+  {
+    "Name": "peter_home__default__tv",
+    "OwnerKind": "set",
+    "Owner": "peter_home",
+    "Variant": "default",
+    "Index": 7,
+    "Id": "tv",
+    "Location": {
+      "X": 235,
+      "Y": -247,
+      "Z": 82
+    },
+    "RadiusCm": 240,
+    "Color": {
+      "R": 0.1,
+      "G": 0.3,
+      "B": 0.28
+    },
+    "Wrap": 0.3,
+    "HasDirection": true,
+    "Direction": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.3,
+    "Note": "the TV's teal spill on the rug, the cabinet and the wall round it"
+  }
+]

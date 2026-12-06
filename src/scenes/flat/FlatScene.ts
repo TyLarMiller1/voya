@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import { glowDef, glowQuads } from '../../rendering/lighting';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BaseScene } from '../../core/BaseScene';
 import type { GameContext } from '../../core/Game';
 import type { BoxCollider } from '../../core/Collision';
 import type { Vec3Tuple } from '../../core/types';
-import type { DialogueLine } from '../../data/schema';
+import type { BakeEmitterDef, DialogueLine, CandleDef } from '../../data/schema';
+import { bakeEmitters } from '../../rendering/lighting';
 import { createPS1Material } from '../../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial, remapUVs, staticFlicker } from '../../assets/placeholderModels';
 import { Takes } from './cast';
@@ -31,6 +33,8 @@ import { DialogueSystem } from '../../dialogue/DialogueSystem';
  *   dresser by Leah's door), the CRT's static on the west wall, sodium street light
  *   leaking round the south curtains, cold moonlight through Leah's window;
  *   dawn: flat grey window light from the west (Leah's room) and the south (living room).
+ * The baked fill's sources are data (sets.json flat `bake.night` / `bake.dawn`, DT_BakeEmitters);
+ * prelight() adds them to its bounce term (rendering/lighting.ts bakeEmitters).
  * Unreal: the shells and props are SM_ meshes placed at the same coordinates (cm, see
  * schema.ts); prelight -> baked lighting (or a lightmass-free vertex-colour bake);
  * the candles -> BP_Candle (point light + flame card + flicker curve); doors ->
@@ -39,54 +43,6 @@ import { DialogueSystem } from '../../dialogue/DialogueSystem';
 
 export type AptMode = 'night' | 'dawn';
 
-interface Emitter {
-  p: Vec3Tuple;
-  radius: number;
-  col: Vec3Tuple;
-  /** 0 = Lambert facing only, 1 = faces turned away get some too. */
-  wrap: number;
-  /** Facing direction of the source: only what is in front of it is lit. */
-  dir?: Vec3Tuple;
-  pow?: number;
-}
-
-/** Where the night candles stand (the wick base; heights of the stubs). */
-export const CANDLES: Record<string, { pos: Vec3Tuple; h: number }> = {
-  table: { pos: [-1.65, 0.762, 0.29], h: 0.09 },
-  table2: { pos: [-1.98, 0.75, 0.52], h: 0.055 },
-  kitchen: { pos: [-2.5, 0.9, -0.8], h: 0.07 },
-  hall: { pos: [0.3, 0.0, -2.95], h: 0.08 },
-  dresser: { pos: [-0.9, 0.862, -4.81], h: 0.1 },
-  barricade: { pos: [0.54, 0.0, 1.0], h: 0.06 },
-};
-
-const NIGHT: Emitter[] = [
-  // the dinner table's two candles: a tight warm pool, then a low wash over the room's west half
-  { p: [-1.72, 0.95, 0.38], radius: 0.9, col: [2.6, 1.2, 0.34], wrap: 0.2, pow: 1.6 },
-  { p: [-1.72, 1.0, 0.38], radius: 3.2, col: [0.55, 0.25, 0.07], wrap: 0.35, pow: 1.5 },
-  // the kitchen candle against the splashback
-  { p: [-2.5, 1.02, -0.8], radius: 1.4, col: [1.4, 0.64, 0.18], wrap: 0.2, pow: 1.6 },
-  // the CRT on the west wall: a cold wash in front of the screen
-  { p: [-2.5, 0.72, 1.6], radius: 3.6, col: [0.3, 0.44, 0.62], wrap: 0.4, dir: [1, 0, 0], pow: 1.3 },
-  // the candle stub on the hall floor (the father stands over it later)
-  { p: [0.3, 0.12, -2.95], radius: 1.5, col: [1.5, 0.68, 0.19], wrap: 0.3, pow: 1.6 },
-  // the stub on the floor by the barricade, under the father: a warm pool on the boards and the sofa's flank
-  { p: [0.54, 0.14, 1.0], radius: 1.6, col: [1.3, 0.6, 0.16], wrap: 0.3, pow: 1.6 },
-  // the dresser candle by Leah's door: her room's only warm light, the way in
-  { p: [-0.9, 0.98, -4.86], radius: 2.6, col: [1.2, 0.55, 0.15], wrap: 0.3, pow: 1.55 },
-  // sodium street light round the south curtains: a faint warm fan on the ceiling and floor
-  { p: [0.5, 2.0, 3.2], radius: 2.6, col: [0.22, 0.13, 0.05], wrap: 0.3, pow: 1.5 },
-  { p: [-1.9, 2.0, 3.2], radius: 2.6, col: [0.22, 0.13, 0.05], wrap: 0.3, pow: 1.5 },
-  // moonlight through Leah's window: cold, from the west
-  { p: [-1.75, 1.5, -6.1], radius: 3.4, col: [0.07, 0.11, 0.17], wrap: 0.4, dir: [1, 0, 0], pow: 1.3 },
-];
-
-const DAWN: Emitter[] = [
-  // flat grey morning through Leah's window (west) and the two south windows
-  { p: [-1.75, 1.45, -6.1], radius: 5.2, col: [0.5, 0.54, 0.58], wrap: 0.5, dir: [1, 0, 0], pow: 1.2 },
-  { p: [0.5, 1.5, 3.05], radius: 5.5, col: [0.42, 0.46, 0.5], wrap: 0.5, dir: [0, 0, -1], pow: 1.2 },
-  { p: [-1.9, 1.5, 3.05], radius: 5.5, col: [0.42, 0.46, 0.5], wrap: 0.5, dir: [0, 0, -1], pow: 1.2 },
-];
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -141,8 +97,11 @@ export abstract class FlatScene extends BaseScene {
   private candlePoolMat: THREE.MeshLambertMaterial | null = null;
   private halos: { mesh: THREE.Mesh; at: THREE.Vector3 }[] = [];
   protected time = 0;
+  /** The set's baked fill for this time of day (sets.json flat `bake.night` / `bake.dawn`). */
+  private bakeList: readonly BakeEmitterDef[] | null = null;
   private softLines: SoftLine[] = [];
-  private softOffs: (() => void)[] = [];
+  /** softLine's two listeners are on (BaseScene.on: they go as the scene exits). */
+  private softListening = false;
 
   constructor(
     id: string,
@@ -173,23 +132,8 @@ export abstract class FlatScene extends BaseScene {
     const b = (0.45 + 0.55 * hi) * (ny < -0.5 ? 1.1 : ny > 0.5 ? 0.6 : 1) * hall;
     if (night) out.set(0.018 * b, 0.026 * b, 0.04 * b);
     else out.set(0.1 * b, 0.108 * b, 0.115 * b);
-    for (const E of night ? NIGHT : DAWN) {
-      const dx = E.p[0] - x;
-      const dy = E.p[1] - y;
-      const dz = E.p[2] - z;
-      const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      if (d >= E.radius) continue;
-      const inv = d < 1e-3 ? 0 : 1 / d;
-      const lam = d < 1e-3 ? 1 : (dx * nx + dy * ny + dz * nz) * inv;
-      const facing = Math.max(0, (lam + E.wrap) / (1 + E.wrap));
-      if (facing <= 0) continue;
-      let front = 1;
-      if (E.dir) front = clamp01((-(dx * E.dir[0] + dy * E.dir[1] + dz * E.dir[2]) * inv + 0.15) / 0.5);
-      const w = Math.pow(1 - d / E.radius, E.pow ?? 2) * facing * front;
-      out.x += E.col[0] * w;
-      out.y += E.col[1] * w;
-      out.z += E.col[2] * w;
-    }
+    // the candles, the CRT, the street and the moon by night; the windows by dawn (sets.json flat bake)
+    bakeEmitters((this.bakeList ??= this.setBake('flat', this.mode)), x, y, z, nx, ny, nz, out);
     return out;
   }
 
@@ -220,20 +164,11 @@ export abstract class FlatScene extends BaseScene {
     this.doors.closetL = this.addDoor('model.flat.closet_door', 0.6, [-0.62, 0, -7.6], 0, -1, night ? 82 : 14, false);
     this.doors.closetR = this.addDoor('model.flat.closet_door', 0.6, [0.62, 0, -7.6], Math.PI, 1, night ? 78 : 0, false);
 
-    // window glow: the light itself in the glass (sodium round the curtains at night, grey at dawn)
-    this.windowGlow = this.own(createGlowMaterial(night ? '#ff9a48' : '#c8d2d8', night ? 0.08 : 0.32, false, 'flat'));
-    const q: { w: number; h: number; pos: Vec3Tuple; ry: number }[] = night
-      ? [
-          // a sliver where the curtains do not meet, and the gap above the rail
-          { w: 0.08, h: 1.0, pos: [0.52, 1.45, 2.9], ry: Math.PI },
-          { w: 0.08, h: 1.0, pos: [-1.88, 1.45, 2.9], ry: Math.PI },
-        ]
-      : [
-          { w: 1.0, h: 1.15, pos: [0.5, 1.475, 3.1], ry: Math.PI },
-          { w: 1.0, h: 1.15, pos: [-1.9, 1.475, 3.1], ry: Math.PI },
-          { w: 0.98, h: 1.06, pos: [-1.7, 1.425, -6.1], ry: Math.PI / 2 },
-        ];
-    this.decals(this.windowGlow, q);
+    // window glow: the light itself in the glass (sodium round the curtains at night, grey at
+    // dawn): sets.json flat glows 'window', by time of day
+    const wg = glowDef(this.ctx.data.sets?.sets.flat?.glows, 'window', this.mode);
+    this.windowGlow = this.own(createGlowMaterial(wg.color, wg.opacity, false, wg.falloff ?? 'radial'));
+    this.decals(this.windowGlow, glowQuads(wg));
   }
 
   /**
@@ -282,9 +217,22 @@ export abstract class FlatScene extends BaseScene {
 
   // ------------------------------------------------------------------ candles
 
-  /** A candle stub (SM_CandleStub squashed to `h`) with its flame, halo and (lit) a pool decal. */
-  protected candle(id: string, lit: boolean, pool?: { w: number; h: number; pos: Vec3Tuple }): void {
-    const c = CANDLES[id];
+  /** The flat's candle stubs (sets.json flat `candles`: wick base, stub height, a lit one's pool). */
+  protected get candleDefs(): Record<string, CandleDef> {
+    return this.ctx.data.sets?.sets.flat?.candles ?? {};
+  }
+
+  /**
+   * A candle stub (SM_CandleStub squashed to `h`) with its flame, halo and, lit, the pool decal
+   * its data gives (sets.json flat `candles.<id>`).
+   */
+  protected candle(id: string, lit: boolean): void {
+    const c = this.candleDefs[id];
+    if (!c) {
+      console.warn(`[flat] no candle "${id}" in sets.json flat candles`);
+      return;
+    }
+    const pool = c.pool ? { w: c.pool.size[0], h: c.pool.size[1], pos: c.pool.pos } : undefined;
     const k = c.h / 0.1;
     const parts = this.placeProp('model.fixture.candle', c.pos, { rotY: (Object.keys(this.candles).length * 137) % 360, scale: [1, k, 1], collide: false });
     const wick = parts.sockets.get('Flame') ?? new THREE.Vector3(c.pos[0], c.pos[1] + c.h, c.pos[2]);
@@ -384,26 +332,24 @@ export abstract class FlatScene extends BaseScene {
    */
   protected softLine(id: string, obj: THREE.Object3D, soft: number, tremor: number, seed = 0): void {
     this.softLines.push({ id, obj, soft, tremor, seed, flap: new SpeechFlap(), t: -1 });
-    if (this.softOffs.length) return;
-    const ev = this.ctx.events;
-    this.softOffs.push(
-      ev.on('dialogue:line', ({ id: lineId }) => {
-        for (const s of this.softLines) {
-          if (s.id !== lineId) continue;
-          const line = this.findLine(lineId);
-          if (!line) continue;
-          s.flap.start(line.text, DialogueSystem.durationFor(line), s.seed);
-          s.t = 0;
-        }
-      }),
-      ev.on('dialogue:lineEnd', ({ id: lineId }) => {
-        for (const s of this.softLines) {
-          if (s.id !== lineId || s.t < 0) continue;
-          s.t = -1;
-          talk(s.obj, 0);
-        }
-      }),
-    );
+    if (this.softListening) return;
+    this.softListening = true;
+    this.on('dialogue:line', ({ id: lineId }) => {
+      for (const s of this.softLines) {
+        if (s.id !== lineId) continue;
+        const line = this.findLine(lineId);
+        if (!line) continue;
+        s.flap.start(line.text, DialogueSystem.durationFor(line), s.seed);
+        s.t = 0;
+      }
+    });
+    this.on('dialogue:lineEnd', ({ id: lineId }) => {
+      for (const s of this.softLines) {
+        if (s.id !== lineId || s.t < 0) continue;
+        s.t = -1;
+        talk(s.obj, 0);
+      }
+    });
   }
 
   private findLine(id: string): DialogueLine | undefined {
@@ -420,8 +366,7 @@ export abstract class FlatScene extends BaseScene {
   }
 
   exit(ctx: GameContext): void {
-    for (const off of this.softOffs) off();
-    this.softOffs = [];
+    this.softListening = false;
     for (const s of this.softLines) s.t = -1;
     this.softLines = [];
     super.exit(ctx);

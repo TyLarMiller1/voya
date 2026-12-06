@@ -7,6 +7,8 @@ import type { Surface } from '../core/types';
 import type { AudioHandle } from '../audio/AudioSystem';
 import { ThreatPresence } from './shared/ThreatPresence';
 import { createPS1Material } from '../rendering/ps1Material';
+import { bakeEmitters } from '../rendering/lighting';
+import type { BakeEmitterDef } from '../data/schema';
 import { createGlowMaterial, setStaticCalm, staticFlicker } from '../assets/placeholderModels';
 
 /**
@@ -136,39 +138,6 @@ const smoothstep = (e0: number, e1: number, x: number) => {
  * spill, the bulb's up-light on the ceiling round its shade, street light washing
  * round the pillar and pipes, and a faint cold bounce so no wall is a dead field.
  */
-interface Emitter {
-  p: V3;
-  radius: number;
-  col: V3;
-  /** 0 = Lambert facing, 1 = lights faces turned away too (half-Lambert-ish wrap). */
-  wrap: number;
-  /** Optional facing direction of the source: only what is in front of it is lit. */
-  dir?: V3;
-  /** Falloff exponent on (1 - d / radius). */
-  pow?: number;
-}
-const EMITTERS: Emitter[] = [
-  // the candle in the sleeper's alcove: one small, tight warm pool
-  { p: [-5.5, 0.15, -0.85], radius: 0.62, col: [3.0, 1.4, 0.38], wrap: 0.2, pow: 1.6 },
-  // the shrine candle on the crate: the same, and the photo frame beside it catches it
-  { p: [-3.59, 0.9, -2.52], radius: 0.6, col: [3.6, 1.6, 0.45], wrap: 0.1, pow: 1.5 },
-  // ...and its reach: a low warm wash over the crates, the floor and the brick behind,
-  // out to a couple of metres (the chair facing the wall sits in its edge), so the shrine is a pool of light, not a dot
-  { p: [-3.59, 0.95, -2.52], radius: 2.3, col: [0.62, 0.29, 0.085], wrap: 0.35, pow: 1.5 },
-  // the TV's static: a cold wash in front of the screen, over the cabinet, chair and boards
-  { p: [3.93, 0.86, -3.12], radius: 4.4, col: [0.45, 0.65, 0.9], wrap: 0.4, dir: [-0.14, 0, 0.99], pow: 1.3 },
-  // sodium street light leaking under the locked door: a low warm fan on the floor
-  { p: [4.75, 0.02, 1.5], radius: 1.0, col: [0.62, 0.4, 0.17], wrap: 0, pow: 2 },
-  // the bulb's shade is open at the top: warm up-light on the ceiling and beams round it
-  { p: [0.3, 2.62, -0.45], radius: 2.0, col: [1.4, 0.8, 0.32], wrap: 0, dir: [0, 1, 0], pow: 1.6 },
-  // the screen's spill straight down over the cabinet it stands on
-  { p: [3.92, 0.6, -3.12], radius: 0.8, col: [0.8, 1.15, 1.5], wrap: 0.3, pow: 2 },
-  // the bulb's floor pool bounces warm light back up: the undersides and far faces
-  // round it (the pillar, the beams, the crate) never go fully dead
-  { p: [0.3, 0.25, -0.45], radius: 4.2, col: [0.24, 0.14, 0.065], wrap: 1, pow: 1.5 },
-  // street light through the barred window, washing round edges the real light misses
-  { p: [-3.8, 2.3, 3.9], radius: 10, col: [0.07, 0.11, 0.13], wrap: 0.9, pow: 1.2 },
-];
 const _pl = new THREE.Vector3();
 /**
  * Brick is the darkest albedo in the room: in shadow it takes this much more of the cold
@@ -178,7 +147,7 @@ const BRICK_FILL = 28;
 /** Metres per repeat of tex.bricks (16 courses of ~9 cm). */
 const BRICK_REPEAT = 1.5;
 
-function bakedLight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3, fill = 1): THREE.Vector3 {
+function bakedLight(bakeList: readonly BakeEmitterDef[], x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3, fill = 1): THREE.Vector3 {
   // faint cold bounce everywhere, more toward the ceiling and on the window's side
   const hi = clamp01(y / 3);
   // the corridor takes less, and its last four metres almost none: the boarded door is
@@ -193,29 +162,13 @@ function bakedLight(x: number, y: number, z: number, nx: number, ny: number, nz:
     fill = 1 + (fill - 1) * smoothstep(2.2, 6, Math.sqrt(wx * wx + wy * wy + wz * wz));
   }
   out.set(0.026 * bounce * fill, 0.042 * bounce * fill, 0.055 * bounce * fill);
-  for (const E of EMITTERS) {
-    const dx = E.p[0] - x;
-    const dy = E.p[1] - y;
-    const dz = E.p[2] - z;
-    const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    if (d >= E.radius) continue;
-    const inv = d < 1e-3 ? 0 : 1 / d;
-    const lam = d < 1e-3 ? 1 : (dx * nx + dy * ny + dz * nz) * inv;
-    const facing = Math.max(0, (lam + E.wrap) / (1 + E.wrap));
-    if (facing <= 0) continue;
-    let front = 1;
-    if (E.dir) front = clamp01((-(dx * E.dir[0] + dy * E.dir[1] + dz * E.dir[2]) * inv + 0.15) / 0.5);
-    const w = Math.pow(1 - d / E.radius, E.pow ?? 2) * facing * front;
-    out.x += E.col[0] * w;
-    out.y += E.col[1] * w;
-    out.z += E.col[2] * w;
-  }
+  // the candles, the TV, the door's sodium, the bulb's up-light and bounce, the window (scenes.json test_room bake)
+  bakeEmitters(bakeList, x, y, z, nx, ny, nz, out);
   return out;
 }
 
 export default class TestRoom extends BaseScene {
   private batches = new Map<string, { mat: THREE.Material; geos: THREE.BufferGeometry[] }>();
-  private ownMaterials: THREE.Material[] = [];
   private ownTextures: THREE.Texture[] = [];
 
   private bulb!: THREE.SpotLight;
@@ -224,9 +177,11 @@ export default class TestRoom extends BaseScene {
   /** Under the round junction box screwed to the joist (model.prop.ceiling_services). */
   private readonly bulbPivot = new THREE.Vector3(0.3, 2.74, -0.45);
   private readonly bulbDrop = 0.29;
-  private readonly bulbPower = 55;
-  private readonly bulbReach = 5;
-  private readonly windowPower = 28;
+  // the four real lights' rest values (scenes.json test_room lights; their flicker is this file's)
+  private readonly bulbPower = this.lightDef('bulb').intensity;
+  private readonly windowPower = this.lightDef('window').intensity;
+  /** The room's baked fill (scenes.json test_room bake). */
+  private readonly bakeList: readonly BakeEmitterDef[] = this.def.bake ?? [];
   private tube!: THREE.PointLight;
   private tubeMat!: THREE.MeshLambertMaterial;
   private windowLight!: THREE.PointLight;
@@ -242,7 +197,6 @@ export default class TestRoom extends BaseScene {
   private dropLandedAt = -10;
   private figureHead: THREE.Object3D | null = null;
   private headRest = new THREE.Euler();
-  private sounds: AudioHandle[] = [];
   private t = 0;
 
   // fake light: candle flames and additive pools (see buildGlows)
@@ -301,8 +255,7 @@ export default class TestRoom extends BaseScene {
   /** The emergency lamp's lens (SOCKET_Light). */
   private readonly redAt = new THREE.Vector3();
   /** Red lamp: power and reach (a pool on the door and the floor under it, not a 6 m flood). */
-  private readonly redPower = 4;
-  private readonly redReach = 2.3;
+  private readonly redPower = this.lightDef('red').intensity;
   private figureStatic: AudioHandle | null = null;
   /** The figure's presence (static by distance, occlusion, step dip, captions, snow, glow). */
   private threat!: ThreatPresence;
@@ -334,7 +287,6 @@ export default class TestRoom extends BaseScene {
   private capQueue: string[] = [];
   private capBusyUntil = 0;
   /** Event subscriptions made in enter(), released in exit(). */
-  private offs: (() => void)[] = [];
   private calm = false;
   private tubeBuzz: AudioHandle | null = null;
   private tvStatic: AudioHandle | null = null;
@@ -845,7 +797,7 @@ export default class TestRoom extends BaseScene {
 
   /** The room's fake light baked into placed props (BaseScene.placeProp). */
   protected override prelight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
-    return bakedLight(x, y, z, nx, ny, nz, out);
+    return bakedLight(this.bakeList, x, y, z, nx, ny, nz, out);
   }
 
   /**
@@ -901,10 +853,13 @@ export default class TestRoom extends BaseScene {
     // the tin shade throws it all down: a cone (a spot, still one light) with a
     // short reach, an island under the bulb and the rest of the room, ceiling
     // included, left to the cold dark (the floor pool itself is a decal: buildGlows)
-    this.bulb = new THREE.SpotLight('#ffa04a', this.bulbPower, this.bulbReach, 0.98, 0.55, 1.6);
-    this.bulb.position.set(this.bulbPivot.x, this.bulbPivot.y - this.bulbDrop - 0.05, this.bulbPivot.z);
-    this.bulb.target.position.set(this.bulbPivot.x, 0, this.bulbPivot.z);
-    this.scene.add(this.bulb, this.bulb.target);
+    // The four real lights (the bulb, the window, the tube, the red lamp) are scenes.json
+    // test_room `lights`, made here in that order; the comments below say what each does.
+    const lights = this.addLights(this.def.lights);
+    this.bulb = lights.get('bulb') as THREE.SpotLight;
+    this.windowLight = lights.get('window') as THREE.PointLight;
+    this.tube = lights.get('tube') as THREE.PointLight;
+    this.red = lights.get('red') as THREE.PointLight;
 
     // 2. sodium-less street light through the barred window: cold blue-green
     // eight panes between the bars, none alike: grimed, one half-blind with paint,
@@ -916,8 +871,7 @@ export default class TestRoom extends BaseScene {
     pane.rotation.y = Math.PI;
     this.scene.add(pane);
     // the cold wash: brighter but shorter than before, so it pools round the window,
-    // the wall below it and the kerb, and leaves the middle of the room to the dark
-    this.windowLight = this.addPointLight([-3.8, 2.1, 3.3], '#5c93a6', this.windowPower, 7);
+    // the wall below it and the kerb, and leaves the middle of the room to the dark (light 'window')
 
     // 3. the dying fluorescent batten in the corridor (SM_FluorescentBatten), hung a little
     // in FRONT of the figure: its light falls on the crown of the hood and the shoulders
@@ -927,7 +881,6 @@ export default class TestRoom extends BaseScene {
     this.tubeMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#d8f0e4', noSnap: true }));
     const batten = this.prop('model.fixture.batten', [0, 2.6, this.tubeZ], 0, false, false, undefined, this.tubeMat);
     this.tubeAt.copy(batten.sockets.get('Light') ?? new THREE.Vector3(0, 2.45, this.tubeZ));
-    this.tube = this.addPointLight([0, 2.3, this.tubeZ], '#bfe3d2', 9, 8.5);
 
     // 4. red emergency bulkhead over the boarded door (SM_EmergencyLamp): a short reach,
     // so the door and the floor under it are a red pool and the walls fall to black
@@ -935,7 +888,6 @@ export default class TestRoom extends BaseScene {
     this.redMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#ff2a18', noSnap: true }));
     const lamp = this.prop('model.fixture.emergency', [0, 2.28, -18.0], 0, false, false, undefined, this.redMat);
     this.redAt.copy(lamp.sockets.get('Light') ?? new THREE.Vector3(0, 2.28, -17.92));
-    this.red = this.addPointLight([0, 2.1, -17.82], '#ff2a1a', this.redPower, this.redReach);
 
     // a red LED on the fuse box, blinking (emissive only)
     this.ledMat = this.ownMat(createPS1Material({ color: '#000000', emissive: '#ff3020' }));
@@ -1476,7 +1428,7 @@ export default class TestRoom extends BaseScene {
       for (let i = 0; i < pos.count; i++) {
         _v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
         _n.fromBufferAttribute(nrm, i).applyMatrix3(nm).normalize();
-        bakedLight(_v.x, _v.y, _v.z, _n.x, _n.y, _n.z, _pl);
+        bakedLight(this.bakeList, _v.x, _v.y, _v.z, _n.x, _n.y, _n.z, _pl);
         out[i * 3] = _pl.x * scale;
         out[i * 3 + 1] = _pl.y * scale;
         out[i * 3 + 2] = _pl.z * scale;
@@ -1554,7 +1506,8 @@ export default class TestRoom extends BaseScene {
     this.figureStatic = this.threat.start(ctx);
     this.tubeBuzz = audio.play('sfx.buzz.tube', { loop: true, volume: 0.12, position: this.tube.position, noCaption: true });
     this.tvStatic = audio.play('sfx.static.tv', { loop: true, volume: TV_STATIC, position: new THREE.Vector3(3.95, 0.8, -3.5), noCaption: true, offset: Math.random() * 6 });
-    this.sounds = [this.hum, this.tubeBuzz, this.figureStatic, this.tvStatic];
+    // stopped as the scene exits (BaseScene.track)
+    for (const h of [this.hum, this.tubeBuzz, this.figureStatic, this.tvStatic]) if (h) this.track(h);
     this.rain = null;
     this.sirenNext = this.t + 18 + Math.random() * 14;
     this.dropNext = this.t + 3 + Math.random() * 3;
@@ -1584,25 +1537,23 @@ export default class TestRoom extends BaseScene {
     }
 
     // gameplay zones live in scenes.json as box triggers; the scene only listens
-    this.offs.push(
-      ctx.events.on('custom', ({ event, payload }) => {
-        if (event === 'test_room.silence') this.startSilence();
-        else if (event === 'test_room.static_caption') this.swellPending = !this.staticCaptioned;
-        else if (event === 'test_room.corridor') this.setCorridor(ctx, true);
-        else if (event === 'test_room.corridor_exit') this.setCorridor(ctx, false);
-        else if (event === 'test_room.cine_rim') this.keyCineRim(payload);
-        else if (event === 'test_room.cine_mark') this.toMark(ctx, payload);
-        else if (event === 'test_room.cine_rim_off') {
-          this.cineRimOn = false;
-          this.tubeCheat = 1;
-        }
-      }),
-      // a cutscene brings its own captions: the gameplay hiss caption does not carry into its first shot
-      ctx.events.on('cutscene:start', () => {
-        this.swellCaption?.();
-        this.swellCaption = null;
-      }),
-    );
+    this.on('custom', ({ event, payload }) => {
+      if (event === 'test_room.silence') this.startSilence();
+      else if (event === 'test_room.static_caption') this.swellPending = !this.staticCaptioned;
+      else if (event === 'test_room.corridor') this.setCorridor(ctx, true);
+      else if (event === 'test_room.corridor_exit') this.setCorridor(ctx, false);
+      else if (event === 'test_room.cine_rim') this.keyCineRim(payload);
+      else if (event === 'test_room.cine_mark') this.toMark(ctx, payload);
+      else if (event === 'test_room.cine_rim_off') {
+        this.cineRimOn = false;
+        this.tubeCheat = 1;
+      }
+    });
+    // a cutscene brings its own captions: the gameplay hiss caption does not carry into its first shot
+    this.on('cutscene:start', () => {
+      this.swellCaption?.();
+      this.swellCaption = null;
+    });
   }
 
   /**
@@ -1616,8 +1567,9 @@ export default class TestRoom extends BaseScene {
    */
   private cineRimOn = false;
   private cineRim = 0;
-  private readonly windowHome = new THREE.Vector3(-3.8, 2.1, 3.3);
-  private readonly windowColor = new THREE.Color('#5c93a6');
+  private readonly windowHome = new THREE.Vector3(...(this.lightDef('window').pos ?? [-3.8, 2.1, 3.3]));
+  private readonly windowColor = new THREE.Color(this.lightDef('window').color);
+  private readonly windowReach = this.lightDef('window').range ?? 7;
   private readonly rimColor = new THREE.Color(RIM_COLOR);
   private readonly rimOffset = new THREE.Vector3(...RIM_OFFSET);
   private rimReach = RIM_REACH;
@@ -1668,10 +1620,10 @@ export default class TestRoom extends BaseScene {
       l.color.copy(this.rimColor);
       l.distance = this.rimReach;
       l.intensity = this.rimPower * (1 - this.rimFollow + this.rimFollow * tubeLevel) * this.cineRim;
-    } else if (l.distance !== 7) {
+    } else if (l.distance !== this.windowReach) {
       l.position.copy(this.windowHome);
       l.color.copy(this.windowColor);
-      l.distance = 7;
+      l.distance = this.windowReach;
     }
   }
 
@@ -1701,7 +1653,7 @@ export default class TestRoom extends BaseScene {
     this.swell?.stop(0.1);
     this.swell = ctx.audio.play('sfx.static.suit', { loop: false, volume: 0, position: this.figurePos, refDistance: 1, rolloff: 0, noCaption: true, threat: true, occlusion: true, offset: Math.random() * 0.8 });
     this.swell.setOcclusion(this.threat.occ, 0);
-    this.sounds.push(this.swell);
+    this.track(this.swell);
     this.swellAt = this.t;
     this.swellCaption = this.captionThreat(ctx, 'sfx.static.suit');
   }
@@ -1758,7 +1710,7 @@ export default class TestRoom extends BaseScene {
     // building (P2 round 2: low-passed at 1.1 kHz, it no longer fills the 1.5-7 kHz band the static lives in)
     if (!this.rain && t > 2.5) {
       this.rain = audio.play('amb.rain.distant', { loop: true, volume: this.rainLevel, fadeIn: 4, noCaption: true });
-      this.sounds.push(this.rain);
+      this.track(this.rain);
       this.captionAmbient('amb.rain.distant');
     }
 
@@ -2113,10 +2065,6 @@ export default class TestRoom extends BaseScene {
   }
 
   exit(ctx: GameContext): void {
-    for (const off of this.offs) off();
-    this.offs = [];
-    for (const s of this.sounds) s.stop(0.3);
-    this.sounds = [];
     this.sirenHi?.stop(0.3);
     this.sirenLo?.stop(0.3);
     this.sirenHi = this.sirenLo = this.figureStatic = this.hum = this.rain = this.tubeBuzz = this.tvStatic = this.swell = null;
@@ -2133,8 +2081,6 @@ export default class TestRoom extends BaseScene {
 
   dispose(): void {
     super.dispose();
-    for (const m of this.ownMaterials) m.dispose();
-    this.ownMaterials = [];
     this.threat?.dispose();
     for (const t of this.ownTextures) t.dispose();
     this.ownTextures = [];
@@ -2146,7 +2092,7 @@ export default class TestRoom extends BaseScene {
   // =====================================================================
 
   private ownMat<T extends THREE.Material>(m: T, batchKey?: string): T {
-    this.ownMaterials.push(m);
+    this.own(m);
     if (batchKey) this.batches.set(batchKey, { mat: m, geos: [] });
     return m;
   }
@@ -2175,7 +2121,7 @@ export default class TestRoom extends BaseScene {
       } else {
         mat = createPS1Material({ map: this.ctx.assets.getTexture(tex), vertexColors: true, baked: true });
       }
-      this.ownMaterials.push(mat);
+      this.own(mat);
       bt = { mat, geos: [] };
       this.batches.set(tex, bt);
     }
@@ -2360,7 +2306,7 @@ export default class TestRoom extends BaseScene {
       col[i * 3] = _c.r * f * ra;
       col[i * 3 + 1] = _c.g * f * ga;
       col[i * 3 + 2] = _c.b * f * ba;
-      bakedLight(x, y, z, nx, ny, nz, _pl, fill);
+      bakedLight(this.bakeList, x, y, z, nx, ny, nz, _pl, fill);
       lit[i * 3] = _pl.x * light;
       lit[i * 3 + 1] = _pl.y * light;
       lit[i * 3 + 2] = _pl.z * light;
