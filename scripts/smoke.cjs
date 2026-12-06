@@ -2535,9 +2535,14 @@ async function prologueFixes(browser) {
     const green = s.tvLed.emissive.g > s.tvLed.emissive.r;
     // the lamp on the held set's front sits well inside the frame (the set used to be cut off by the bottom edge)
     let lamp = null;
-    s.view.traverse((o) => {
-      if (o.material === s.tvLed) lamp = o;
+    // the set rides the view or, once her arms hold it, the arms' SOCKET_Hold (in the arms' overlay scene)
+    const find = (root) => root?.traverse((o) => {
+      if (!lamp && o.material === s.tvLed) lamp = o;
     });
+    find(s.view);
+    find(g.player.camera);
+    find(g.player.arms?.overlay);
+    find(s.scene);
     const p = lamp.position.clone();
     lamp.getWorldPosition(p);
     p.project(g.player.camera);
