@@ -1555,6 +1555,10 @@ def export_glb(path, objs):
         export_morph=False,
         export_tangents=False,
     )
+    # the atlas moves to a shared file by URI, names checked (glbkit.finish_glb)
+    import glbkit
+
+    glbkit.finish_glb(path)
 
 
 def export_fbx_unreal(path, objs, height_range=(1.0, 2.5)):
@@ -1646,8 +1650,10 @@ def fbx_unreal_facts(path):
     extent = 0.0
     arm_scale = None
     uid_model = {}
+    geometries = []
     for e in child(root, b'Objects').elems:
         if e.id == b'Geometry':
+            geometries.append(e.props[1].split(b'\x00')[0].decode())
             v = child(e, b'Vertices')
             if v is not None:
                 zs = v.props[0][2::3]
@@ -1684,6 +1690,8 @@ def fbx_unreal_facts(path):
         'armatureScale': arm_scale,
         # every node: name -> {'type': 'Mesh' | 'Null' | ..., 'parent': parent node name or None}
         'models': models,
+        # every Geometry (mesh data) name
+        'geometries': geometries,
     }
 
 
@@ -1708,10 +1716,17 @@ def assert_fbx_unreal_prop(path, mesh):
         (Unreal pairs them with `mesh` by name; the web build makes them colliders);
       - `SOCKET_<Name>` empties (Null) parented to `mesh` (static mesh sockets);
       - `emit_<part>` Meshes parented to `mesh` (Combine Meshes gives each its slot);
-      - nothing else.
+      - nothing else;
+      - no Blender name-collision suffix (`.001`) on any node or mesh data: Unreal would
+        import a socket `Hinge.001` that a Blueprint looking up `Hinge` never finds
+        (SOCKET_ names are `SOCKET_[A-Za-z][A-Za-z0-9]*`, emit_ names `emit_[a-z][a-z0-9_]*`).
     Raises otherwise; returns the facts.
     """
     import re
+
+    socket_name = re.compile(r'^SOCKET_[A-Za-z][A-Za-z0-9]*$')
+    emit_name = re.compile(r'^emit_[a-z][a-z0-9_]*$')
+    suffix = re.compile(r'\.\d{3}$')
 
     f = fbx_unreal_facts(path)
     errors = fbx_frame_errors(f)
@@ -1723,6 +1738,9 @@ def assert_fbx_unreal_prop(path, mesh):
         errors.append(f'no root Mesh named {mesh} (found {top})')
     ucx_name = re.compile(r'^UCX_' + re.escape(mesh) + r'_\d\d$')
     counts = {'UCX': 0, 'SOCKET': 0, 'emit': 0}
+    for name in [*models, *f.get('geometries', [])]:
+        if suffix.search(name):
+            errors.append(f'{name} carries a Blender name-collision suffix (export it under its plain name: propkit.plain_names)')
     for name, m in models.items():
         if name == mesh:
             continue
@@ -1736,10 +1754,14 @@ def assert_fbx_unreal_prop(path, mesh):
             counts['SOCKET'] += 1
             if m['type'] != 'Null' or m['parent'] != mesh:
                 errors.append(f"socket {name}: {m['type']} under {m['parent']} (want an empty parented to {mesh})")
+            if not socket_name.match(name):
+                errors.append(f'socket {name} is not named SOCKET_<Name> (letters and digits)')
         elif name.startswith('emit_'):
             counts['emit'] += 1
             if m['type'] != 'Mesh' or m['parent'] != mesh:
                 errors.append(f"emissive part {name}: {m['type']} under {m['parent']} (want a Mesh parented to {mesh})")
+            if not emit_name.match(name):
+                errors.append(f'emissive part {name} is not named emit_<part> (lower case, digits, _)')
         else:
             errors.append(f"unexpected node {name} ({m['type']}): a prop holds only {mesh}, UCX_, SOCKET_ and emit_ nodes")
     if errors:

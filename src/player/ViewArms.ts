@@ -29,7 +29,8 @@ import type { PS1Renderer } from '../rendering/Renderer';
  * world into the same 320x240 target with the depth cleared, so the arms and what they hold
  * never clip into a wall or a door and still go through the PS1 pass (snap, dither, 15-bit).
  * The overlay copies the world's lights each frame (its ambient, hemisphere and directional
- * light, the four nearest point lights, two spots) and its fog, so the hands sit in the
+ * light, the OVERLAY_POINTS (3) nearest point lights and the nearest spot: at most four
+ * positional lights, the scenes' own budget) and its fog, so the hands sit in the
  * room's light. Hidden whenever the frame is not drawn from the camera they ride on (every
  * third-person cutscene shot). PS1 materials (AssetManager converts the GLB), vertex snap.
  *
@@ -237,19 +238,19 @@ export class ViewArms {
   private worldSun: THREE.DirectionalLight | null = null;
   private scanned: THREE.Scene | null = null;
   private scanIn = 0;
-  private readonly near = [-1, -1, -1, -1];
-  private readonly nearD = [0, 0, 0, 0];
+  private readonly near: number[] = new Array<number>(OVERLAY_POINTS).fill(-1);
+  private readonly nearD: number[] = new Array<number>(OVERLAY_POINTS).fill(0.5);
 
   constructor(private readonly ctx: GameContext) {
     this.anchor.matrixAutoUpdate = false;
     this.overlay.add(this.anchor);
     this.overlay.add(this.ambient, this.hemi, this.sun, this.sun.target);
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < OVERLAY_POINTS; i++) {
       const p = new THREE.PointLight('#000000', 0, 1, 1.6);
       this.points.push(p);
       this.overlay.add(p);
     }
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < OVERLAY_SPOTS; i++) {
       const s = new THREE.SpotLight('#000000', 0, 1, 0.5, 0.5, 1.6);
       this.spots.push(s);
       this.overlay.add(s, s.target);
@@ -504,7 +505,9 @@ export class ViewArms {
     const ctx = this.ctx;
     const scene = ctx.scenes?.current?.scene ?? null;
     const cam = this.camera ?? ctx.player.camera;
-    const on = this.shown && !!this.model && !!scene && ctx.activeCamera === cam;
+    // no pass at all unless the rig is drawn: shown, a real model (a missing GLB's stand-in is
+    // hidden), and the frame drawn from the camera it rides on
+    const on = this.shown && !!this.model && this.model.visible && !!scene && ctx.activeCamera === cam;
     this.anchor.visible = on;
     if (!on || !scene) {
       r.overlay = null;
@@ -813,7 +816,7 @@ export class ViewArms {
     return 1 - smooth01(rel, Math.max(rel + 0.05, this.duration - 0.05), this.t);
   }
 
-  /** Copy the world's lights into the overlay: ambient (summed), hemisphere, sun, the 4 nearest points, 2 spots. */
+  /** Copy the world's lights into the overlay: ambient (summed), hemisphere, sun, the nearest points and spot. */
   private mirrorLights(scene: THREE.Scene, cam: THREE.Camera): void {
     this.scanIn -= 1;
     if (this.scanned !== scene || this.scanIn <= 0) this.scan(scene);
@@ -843,32 +846,34 @@ export class ViewArms {
       sn.getWorldPosition(this.sun.position);
       sn.target.getWorldPosition(this.sun.target.position);
     } else this.sun.intensity = 0;
-    // the four nearest point lights to the camera
+    // the OVERLAY_POINTS nearest point lights to the camera
     cam.getWorldPosition(_v);
-    for (let k = 0; k < 4; k++) {
-      this.near[k] = -1;
-      this.nearD[k] = Infinity;
+    const near = this.near;
+    const nearD = this.nearD;
+    for (let k = 0; k < OVERLAY_POINTS; k++) {
+      near[k] = -1;
+      nearD[k] = Infinity;
     }
     for (let i = 0; i < this.worldPoints.length; i++) {
       const l = this.worldPoints[i];
       if (!l.parent || l.intensity <= 0 || !visibleUp(l)) continue;
       l.getWorldPosition(_v2);
       const d = _v2.distanceToSquared(_v);
-      for (let k = 0; k < 4; k++) {
-        if (d < this.nearD[k]) {
-          for (let j = 3; j > k; j--) {
-            this.near[j] = this.near[j - 1];
-            this.nearD[j] = this.nearD[j - 1];
+      for (let k = 0; k < OVERLAY_POINTS; k++) {
+        if (d < nearD[k]) {
+          for (let j = OVERLAY_POINTS - 1; j > k; j--) {
+            near[j] = near[j - 1];
+            nearD[j] = nearD[j - 1];
           }
-          this.near[k] = i;
-          this.nearD[k] = d;
+          near[k] = i;
+          nearD[k] = d;
           break;
         }
       }
     }
-    for (let k = 0; k < 4; k++) {
+    for (let k = 0; k < OVERLAY_POINTS; k++) {
       const dst = this.points[k];
-      const i = this.near[k];
+      const i = near[k];
       if (i < 0) {
         dst.intensity = 0;
         continue;
@@ -880,21 +885,30 @@ export class ViewArms {
       dst.distance = l.distance;
       dst.decay = l.decay;
     }
-    for (let k = 0; k < 2; k++) {
-      const dst = this.spots[k];
-      const l = k < this.worldSpots.length ? this.worldSpots[k] : null;
-      if (!l || !l.parent || !visibleUp(l)) {
-        dst.intensity = 0;
-        continue;
+    // the nearest lit spot (OVERLAY_SPOTS is 1)
+    let best: THREE.SpotLight | null = null;
+    let bestD = Infinity;
+    for (let i = 0; i < this.worldSpots.length; i++) {
+      const l = this.worldSpots[i];
+      if (!l.parent || l.intensity <= 0 || !visibleUp(l)) continue;
+      l.getWorldPosition(_v2);
+      const d = _v2.distanceToSquared(_v);
+      if (d < bestD) {
+        bestD = d;
+        best = l;
       }
-      l.getWorldPosition(dst.position);
-      l.target.getWorldPosition(dst.target.position);
-      dst.color.copy(l.color);
-      dst.intensity = l.intensity;
-      dst.distance = l.distance;
-      dst.decay = l.decay;
-      dst.angle = l.angle;
-      dst.penumbra = l.penumbra;
+    }
+    const dst = this.spots[0];
+    if (!best) dst.intensity = 0;
+    else {
+      best.getWorldPosition(dst.position);
+      best.target.getWorldPosition(dst.target.position);
+      dst.color.copy(best.color);
+      dst.intensity = best.intensity;
+      dst.distance = best.distance;
+      dst.decay = best.decay;
+      dst.angle = best.angle;
+      dst.penumbra = best.penumbra;
     }
   }
 
@@ -934,6 +948,14 @@ export class ViewArms {
     this.overlay.fog = null;
   }
 }
+
+/**
+ * The overlay's positional lights: the nearest point lights and spot mirrored from the world
+ * (CLAUDE.md: at most ~4 lights a scene; the arms' shader permutation counts them all, lit or
+ * not, so the counts are fixed). Ambient, hemisphere and sun are cheap and always mirrored.
+ */
+const OVERLAY_POINTS = 3;
+const OVERLAY_SPOTS = 1;
 
 /** A light counts only if it and every parent are visible (an invisible group's light is off). */
 function visibleUp(o: THREE.Object3D): boolean {

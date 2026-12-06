@@ -216,6 +216,10 @@ export class Hud {
   private noSig: HTMLElement;
   /** The fault card (Loop: frames keep throwing): the NO SIGNAL card's look, its own words. */
   private faultCard: HTMLElement;
+  /** The load-failure card (SceneManager could not fetch or build a scene): NO SIGNAL's look and a RELOAD button. */
+  private loadFailCard: HTMLElement;
+  private loadFailButton: HTMLButtonElement | null = null;
+  private onReload: (() => void) | null = null;
   /** CSS pixels per HUD pixel (integer). */
   private scale = 1;
   /** Compact low caption band (setCaptionLow). */
@@ -328,6 +332,11 @@ export class Hud {
     this.faultCard.hidden = true;
     this.faultCard.setAttribute('role', 'alert');
     this.layers.fade.appendChild(this.faultCard);
+    this.loadFailCard = document.createElement('div');
+    this.loadFailCard.className = 'nosig fault loadfail';
+    this.loadFailCard.hidden = true;
+    this.loadFailCard.setAttribute('role', 'alert');
+    this.layers.fade.appendChild(this.loadFailCard);
 
     this.setSubtitleConfig(this.subCfg);
     this.applyAccessibility();
@@ -363,18 +372,47 @@ export class Hud {
     ];
     this.noSig.replaceChildren(...card(ui.noSignalOsd, ui.noSignal, ui.noSignalBody, ui.noSignalHint));
     this.faultCard.replaceChildren(...card(ui.faultOsd, ui.fault, ui.faultBody, ui.faultHint));
+    const lf: HTMLElement[] = card(ui.loadFailOsd, ui.loadFail, ui.loadFailBody, ui.faultHint);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'reload';
+    btn.textContent = ui.loadFailReload;
+    btn.addEventListener('click', () => this.onReload?.());
+    this.loadFailButton = btn;
+    lf.splice(4, 0, btn); // under the body, above the hint
+    this.loadFailCard.replaceChildren(...lf);
   }
 
   /** The NO SIGNAL card (lost WebGL context) on the fade layer, over the frozen picture. */
   setNoSignal(on: boolean): void {
     this.noSig.hidden = !on;
-    this.layers.fade.classList.toggle('on', on || !this.faultCard.hidden);
+    this.syncFadeLayer();
   }
 
   /** The fault card (Game: the loop's frames keep throwing), on the fade layer like NO SIGNAL. */
   setFault(on: boolean): void {
     this.faultCard.hidden = !on;
-    this.layers.fade.classList.toggle('on', on || !this.noSig.hidden);
+    this.syncFadeLayer();
+  }
+
+  /**
+   * The load-failure card (Game, from SceneManager.onLoadFailed): on the fade layer like NO
+   * SIGNAL, with a RELOAD button (focused, so Enter / Space press it; Game maps the pad's A /
+   * Start to `onReload` too). Off: hidden, the callback dropped.
+   */
+  setLoadFailed(on: boolean, onReload?: () => void): void {
+    this.loadFailCard.hidden = !on;
+    this.onReload = on ? (onReload ?? null) : null;
+    this.syncFadeLayer();
+    if (on) this.loadFailButton?.focus({ preventScroll: true });
+  }
+
+  get loadFailed(): boolean {
+    return !this.loadFailCard.hidden;
+  }
+
+  private syncFadeLayer(): void {
+    this.layers.fade.classList.toggle('on', !this.noSig.hidden || !this.faultCard.hidden || !this.loadFailCard.hidden);
   }
 
   get fault(): boolean {

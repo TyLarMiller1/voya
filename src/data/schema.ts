@@ -957,6 +957,15 @@ export interface UiText {
     fault: string;
     faultBody: string;
     faultHint: string;
+    /**
+     * The load-failure card (SceneManager could not fetch a scene's chunk twice, e.g. a new
+     * deploy replaced the hashed files, or a scene failed to build in a production build):
+     * the NO SIGNAL look, with one RELOAD button. The hint line reuses faultHint.
+     */
+    loadFailOsd: string;
+    loadFail: string;
+    loadFailBody: string;
+    loadFailReload: string;
     /** Phone panel status words (Hud.showPhone state 'incoming' | 'dialing' | 'connected' | 'missed'). */
     phoneIncoming: string;
     phoneDialing: string;

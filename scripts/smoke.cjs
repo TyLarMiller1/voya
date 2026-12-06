@@ -116,6 +116,9 @@ async function newPage(browser, label) {
   const errors = [];
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
+    // a GL call the driver refused is reported as a warning ("WebGL: INVALID_OPERATION: readPixels: ...",
+    // "GL_INVALID_..."): count it as an error, every check's "no console errors" catches it (ENG r4 #3)
+    else if (/WebGL: INVALID_|GL_INVALID_/.test(m.text())) errors.push(m.text());
     if (m.type() === 'warning' && m.text().startsWith('[data] warning')) warnings.push(m.text());
   });
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -863,11 +866,12 @@ async function robustness(browser) {
   const warns2 = [];
   page.on('console', (m) => m.type() === 'warning' && warns2.push(m.text()));
   await page.goto(`${BASE}?autostart=1&scene=no_such_scene`);
+  // a production build (no ?debug) never opens the test room by accident: the title card instead (ENG r4 #1)
   const fell2 = await page
-    .waitForFunction(() => document.getElementById('boot')?.hidden && !document.querySelector('[data-error]'), null, { timeout: WAIT })
+    .waitForFunction(() => document.getElementById('boot')?.hidden && !document.querySelector('[data-error]') && document.querySelector('#menu.show'), null, { timeout: WAIT })
     .then(() => true)
     .catch(() => false);
-  check('?scene=<unknown id> falls back to the start scene (warning, no error)', fell2 && warns2.some((w) => /no_such_scene.*not in scenes\.json/.test(w)) && page.errors.length === 0, warns2.concat(page.errors).join('\n'));
+  check('?scene=<unknown id> without ?debug shows the title, not the test room (warning, no error)', fell2 && warns2.some((w) => /no_such_scene.*not in scenes\.json.*title/.test(w)) && page.errors.length === 0, warns2.concat(page.errors).join('\n'));
   await page.close();
 
   // Without ?debug the overlay never opens, even with the backtick key.
@@ -2997,6 +3001,13 @@ async function okoyeShop(browser) {
   const locked = await until(page, () => window.__game.scenes.current?.tuning?.state.done === true, null, 2000);
   const text = await until(page, () => window.__game.hud.message === "lunch tin's empty, morale low, send help." && !!document.querySelector('.ph.message .ph-msg:not([hidden])'));
   const tText = await page.evaluate(() => window.__game.scenes.current.t);
+  // ART r4 #5: the text is on the phone in her hand (PhoneScreen's material on the rig's phone_screen, shown)
+  const onPhone = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    const m = window.__game.player.arms.part('phone_screen');
+    return { attached: !!m && !!s.phoneScreen && m.material === s.phoneScreen.material, visible: !!m?.visible };
+  });
+  check("1.2: Peter's text is drawn on the in-hand phone's screen (its own CanvasTexture material, visible)", onPhone.attached && onPhone.visible, JSON.stringify(onPhone));
   await shot(page, 'shop-1_2-text.png');
   const dusk = await until(page, () => window.__game.state === 'cutscene' && window.__game.cutscenes.playing === '1_2_dusk');
   const textToDusk = +((await page.evaluate(() => window.__game.scenes.current.t)) - tText).toFixed(2);
@@ -3546,6 +3557,63 @@ async function walkToWorkEdges(browser) {
  * interaction prompt follows a (fake) gamepad and never flips back to the key on its own;
  * ?debug=0 keeps the overlay shut; the seizure notice gives way to the key art at once.
  */
+async function engineRound4(browser) {
+  // A scene chunk that cannot be fetched (a new deploy replaced the hashed files under a player
+  // mid-session, or the connection dropped): fetched once more, then the load-failure card with
+  // RELOAD over black, never the developer test room (ENG r4 #1). No ?debug: the production path.
+  {
+    const page = await newPage(browser, 'chunk-fail');
+    let hits = 0;
+    const chunk = /\/assets\/p1-[^/]*\.js(\?|$)/;
+    await page.route(chunk, (r) => {
+      hits++;
+      return r.abort();
+    });
+    await page.goto(`${BASE}?scene=p1`);
+    const card = await page
+      .waitForFunction(() => { const c = document.querySelector('#fade .loadfail'); return c && !c.hidden && getComputedStyle(document.getElementById('fade')).display !== 'none'; }, null, { timeout: WAIT })
+      .then(() => true)
+      .catch(() => false);
+    const ui = await page.evaluate(() => ({
+      title: document.querySelector('#fade .loadfail .title')?.textContent ?? '',
+      button: document.querySelector('#fade .loadfail .reload')?.textContent ?? '',
+      focused: document.activeElement?.classList.contains('reload') ?? false,
+      boot: document.getElementById('boot')?.hidden,
+      menu: !!document.querySelector('#menu.show'),
+    }));
+    await shot(page, 'load-failure-card.png', { still: true });
+    check('a scene chunk that fails twice shows the load-failure card with RELOAD (fetched twice, never the test room)', card && hits === 2 && ui.button.length > 0 && ui.focused && ui.boot && !ui.menu, JSON.stringify({ hits, ...ui }));
+    // RELOAD: the page loads again; with the chunk back, the scene loads and the card is gone
+    await page.unroute(chunk);
+    await Promise.all([page.waitForNavigation({ timeout: WAIT }).catch(() => null), page.click('#fade .loadfail .reload')]);
+    const back = await page
+      .waitForFunction(() => document.getElementById('boot')?.hidden && document.querySelector('#menu.show') && document.querySelector('#fade .loadfail')?.hidden, null, { timeout: WAIT })
+      .then(() => true)
+      .catch(() => false);
+    check('RELOAD reloads the page and play can go on (the title card, the failure card gone)', back);
+    const errs = page.errors.filter((e) => !/Failed to fetch dynamically imported module|could not load "p1"|ERR_FAILED|net::/.test(e));
+    check('no other console errors (chunk failure)', errs.length === 0, errs.join('\n'));
+    await page.close();
+  }
+  // Shared GLB textures: each atlas is fetched once however many props use it (ENG r4 #4)
+  {
+    const page = await newPage(browser, 'shared-textures');
+    const fetched = {};
+    page.on('request', (r) => {
+      const m = /\/textures\/models\/([^/?]+\.png)/.exec(r.url());
+      if (m) fetched[m[1]] = (fetched[m[1]] ?? 0) + 1;
+    });
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+    await until(page, () => { const g = window.__game; return g?.scenes.current?.id === 'p1' && !g.scenes.isLoading; });
+    await frames(page, 6);
+    const shared = await page.evaluate(() => window.__game.assets.sharedTextureUrls.length);
+    const twice = Object.entries(fetched).filter(([, n]) => n > 1);
+    check('P.1: every GLB atlas is one shared file, fetched once (no texture embedded in a GLB)', Object.keys(fetched).length > 0 && twice.length === 0 && shared === Object.keys(fetched).length, JSON.stringify({ fetched, shared }));
+    check('no console errors (shared textures, P.1 with the arms: no WebGL warnings)', page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
+}
+
 async function engineRound2(browser) {
   // asset release: p1 -> 1_4 -> p1 -> 1_4 -> p1, GPU textures and geometries by visit
   {
@@ -4274,7 +4342,7 @@ async function feelUiRound3(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { titleKeyArt, quitToTitle, quitConfirm, feelUiRound3, engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3 };
+    const CHECKS = { titleKeyArt, quitToTitle, quitConfirm, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -4323,6 +4391,7 @@ async function feelUiRound3(browser) {
       await setLayouts(browser);
       await setDressing(browser);
       await engineRound2(browser);
+      await engineRound4(browser);
       await feelUiRound3(browser);
       await unrealRound3(browser);
       await uiShots(browser, 1280, 960, '');

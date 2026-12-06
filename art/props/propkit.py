@@ -617,6 +617,7 @@ def export_fbx(path, objs, mesh, empties=False):
     import charkit
 
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    plain_names(objs)
     for o in bpy.context.view_layer.objects:
         o.select_set(o in objs)
     bpy.ops.export_scene.fbx(
@@ -626,3 +627,53 @@ def export_fbx(path, objs, mesh, empties=False):
         use_triangles=False, use_custom_props=False, bake_anim=False, path_mode='STRIP', embed_textures=False,
     )
     return charkit.assert_fbx_unreal_prop(path, mesh)
+
+
+# ---------------------------------------------------------------------------
+# export names and the web file's last step
+# ---------------------------------------------------------------------------
+
+def plain_names(objs):
+    """
+    Blender keeps object and mesh names unique per file, so the fourth door built in one
+    scene gets `SOCKET_Hinge.003` and a second screen's mesh `emit_screen.001`. Call this
+    on the objects about to be exported (every export_glb does, export_fbx too): each
+    one whose name ends in `.NNN` takes its plain name for its files, and whatever held
+    that name is parked under `<name>__parked_<n>`; every exported mesh's data takes its
+    object's name. charkit.assert_fbx_unreal_prop and glbkit.assert_plain_names reject a
+    suffix that gets through. Idempotent.
+    """
+    import re
+
+    suffix = re.compile(r'\.\d{3}$')
+    for o in objs:
+        if suffix.search(o.name):
+            want = suffix.sub('', o.name)
+            other = bpy.data.objects.get(want)
+            if other is not None and other is not o:
+                n = 0
+                while bpy.data.objects.get(f'{want}__parked_{n}') is not None:
+                    n += 1
+                other.name = f'{want}__parked_{n}'
+            o.name = want
+    for o in objs:
+        if o.type == 'MESH' and o.data.name != o.name:
+            other = bpy.data.meshes.get(o.name)
+            if other is not None and other is not o.data:
+                n = 0
+                while bpy.data.meshes.get(f'{o.name}__parked_{n}') is not None:
+                    n += 1
+                other.name = f'{o.name}__parked_{n}'
+            o.data.name = o.name
+
+
+def finish_glb(path):
+    """After a prop/set GLB is written: its atlases moved to shared files, names checked (art/lib/glbkit.py)."""
+    import sys
+
+    lib = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib')
+    if lib not in sys.path:
+        sys.path.insert(0, lib)
+    import glbkit
+
+    glbkit.finish_glb(path)

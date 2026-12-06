@@ -217,7 +217,8 @@
         {"asset": "model.peterhome.door_clutter", "pos": [1.65, 0, 3.2], "rotY": 180, "soft": true},
         {"asset": "model.peterhome.rug_toys", "pos": [-2.3, 0, -0.95], "soft": true},
         {"asset": "model.peterhome.yard_clutter", "pos": [0, 0, 0]},
-        {"asset": "model.city.decal_hopscotch", "pos": [0.6, -0.34, -5.7], "rotY": 8, "collide": false}
+        {"asset": "model.city.decal_hopscotch", "pos": [0.6, -0.34, -5.7], "rotY": 8, "collide": false},
+        {"asset": "model.peterhome.door_inner", "pos": [3.86, 0, 1.425], "rotY": -90, "name": "door_inner"}
       ]
     },
     "okoye_shop": {
