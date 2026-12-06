@@ -136,6 +136,8 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_1b__paFirstSpread,1_1b,paFirstSpread,22,s,plus up to this
 1_1b__paGap,1_1b,paGap,40,s,then each next one at least this after the last
 1_1b__paGapSpread,1_1b,paGapSpread,80,s,plus up to this
+1_1b__ambCaptionFirst,1_1b,ambCaptionFirst,3.5,s,the first bed caption waits this long (the street door's caption has gone)
+1_1b__ambCaptionGap,1_1b,ambCaptionGap,14,s,"bed captions come one at a time, each once per visit, this far apart"
 1_1b__walkerAvoidAhead,1_1b,walkerAvoidAhead,450,cm,a walker reads Leah this far up its line and eases aside
 1_1b__walkerPassClear,1_1b,walkerPassClear,140,cm,the berth it wants passing her (centres: about a metre of air)
 1_1b__walkerPassMin,1_1b,walkerPassMin,110,cm,the least berth it takes; it never side-steps nearer her than this

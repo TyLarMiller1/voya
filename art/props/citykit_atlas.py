@@ -1529,52 +1529,6 @@ def paint_cutout(path):
     alpha[y0:y1, x0:x1][m] = 0
     p.streaks(C_NET, 8, '#1a2a22', 0.3)
 
-    # puddles: the grey sky laid flat, a dark tide edge, grit; hard-edged shapes
-    for r, seed, blobs in ((C_PUDDLE_A, 1, ((32, 16, 26, 12), (18, 20, 10, 7), (48, 12, 10, 6))), (C_PUDDLE_B, 2, ((24, 16, 18, 11), (44, 18, 14, 9)))):
-        x0, y0, x1, y1 = r
-        w, h = x1 - x0, y1 - y0
-        m = np.zeros((h, w), bool)
-        for cx, cy, rx, ry in blobs:
-            m |= p.stain_mask(w, h, cx, cy, rx, ry, 0.35)
-        R = p.reg(r)
-        sky = np.linspace(0.85, 1.05, w)[None, :, None] * p.hex('#6e7a82')
-        R[:] = sky
-        R *= (1 + 0.08 * (p.fbm(w, h, 6) - 0.5))[:, :, None]
-        edge = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1))
-        R[edge] = p.hex('#2a2c2e')
-        for _ in range(8):
-            x, y = int(p.rng.random() * w), int(p.rng.random() * h)
-            R[y, x] = p.hex('#3a3c3e')
-        alpha[y0:y1, x0:x1] = m.astype(np.float32)
-
-    # hopscotch: chalk, half washed away by the night's rain
-    x0, y0, x1, y1 = C_HOPSCOTCH
-    R = p.reg(C_HOPSCOTCH)
-    R[:] = p.hex('#c8c4b8')
-    A = np.zeros((64, 32), np.float32)
-    boxes = [(8, 24, 2, 14), (8, 24, 14, 26), (2, 16, 26, 38), (16, 30, 26, 38), (8, 24, 38, 50), (2, 16, 50, 60), (16, 30, 50, 60)]
-    for a, b, c, d in boxes:
-        A[c, a:b + 1] = 1
-        A[d, a:b + 1] = 1
-        A[c:d + 1, a] = 1
-        A[c:d + 1, b] = 1
-    for k, (a, b, c, d) in enumerate(boxes):
-        ch = str(k + 1)
-        rows = FONT[ch]
-        for ry, row in enumerate(rows):
-            for rx, px in enumerate(row):
-                if px == '#':
-                    X = (a + b) // 2 - 2 + rx
-                    Y = (c + d) // 2 + 3 - ry
-                    if 0 <= X < 32 and 0 <= Y < 64:
-                        A[Y, X] = 1
-    wash = p.fbm(32, 64, 6)
-    A[wash < 0.42] = 0
-    A[(wash < 0.5) & (p.rng.random((64, 32)) < 0.5)] = 0
-    pink = p.rng.random((64, 32)) < 0.18
-    R[pink] = p.hex('#c8a4a8')
-    alpha[y0:y1, x0:x1] = A
-
     # a spray tag (black) and the Halcyon stencil (a sun, dull white)
     x0, y0, x1, y1 = C_TAG
     R = p.reg(C_TAG)
@@ -1594,7 +1548,176 @@ def paint_cutout(path):
     A[(p.rng.random((32, 32)) < 0.25)] = 0
     alpha[y0:y1, x0:x1] = A
 
-    return p.save(path, 'T_CityCutout_D', alpha=alpha)
+    # ART r8 #4: the atlas is 256 px now. The 128 px marks above are doubled texel for texel (the
+    # chain-link, the netting, the tag and the stencil look exactly as they did); the puddles and
+    # the hopscotch are painted at the full 256 (their regions are 128 x 64 and 64 x 128 texels).
+    q = Canvas(256, seed=78, base=(0.3, 0.3, 0.3))
+    q.img = np.repeat(np.repeat(p.img, 2, 0), 2, 1)
+    alpha = np.repeat(np.repeat(alpha, 2, 0), 2, 1)
+    paint_puddles(q, alpha)
+    paint_hopscotch(q, alpha)
+    return q.save(path, 'T_CityCutout_D', alpha=alpha)
+
+
+# 4 x 4 ordered-dither thresholds (0..15): the same Bayer matrix as the post pass's dither, so the
+# painted transitions and the screen's own dither read as one grain
+BAYER4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) / 16.0 + 1 / 32.0
+
+
+def _erode(m):
+    return m & np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)
+
+
+def _depth(m, n):
+    """Texels' depth inside mask m (0 at the edge), counted up to n."""
+    d = np.zeros(m.shape, np.int32)
+    cur = m.copy()
+    for k in range(n):
+        cur = _erode(cur)
+        d[cur] = k + 1
+    return d
+
+
+def paint_puddles(q, alpha):
+    """
+    Rain water lying in the footway's low spots (ART r8 #4: they read as stickers: a hard, jagged,
+    near-white rim brighter than the sky). Now each puddle is a dark wet halo that soaks into the
+    flags (its outer two texels an ordered-dither stipple, so the alpha-cut edge breaks into the
+    concrete instead of drawing an outline) round a film of water a little darker than the
+    overcast it mirrors, a darker tide line where the water meets the wet ground (dithered into
+    it), a faint smear of sky across the film and grit. Unlit, everything sits under the flags'
+    own grey (#6a6862): the puddle is the darkest thing on the footway, never the brightest.
+    """
+    wet = q.hex('#4a4a46')
+    tide = q.hex('#383a3b')
+    film = q.hex('#525b60')
+    sky = q.hex('#6a7378')
+    for r, seed, blobs in ((C_PUDDLE_A, 1, ((32, 16, 26, 12), (18, 20, 10, 7), (48, 12, 10, 6))), (C_PUDDLE_B, 2, ((24, 16, 18, 11), (44, 18, 14, 9)))):
+        x0, y0, x1, y1 = cut(r)
+        w, h = x1 - x0, y1 - y0
+        water = np.zeros((h, w), bool)
+        halo = np.zeros((h, w), bool)
+        for cx, cy, rx, ry in blobs:
+            # the water, and the wet ground round it 5-7 texels (9-13 cm) wider; nothing touches the region's edge
+            water |= q.stain_mask(w, h, cx * 2, cy * 2, rx * 2 - 4, ry * 2 - 4, 0.3)
+            halo |= q.stain_mask(w, h, cx * 2, cy * 2, rx * 2 + 3, ry * 2 + 3, 0.22)
+        halo[:2, :] = halo[-2:, :] = False
+        halo[:, :2] = halo[:, -2:] = False
+        water &= _erode(_erode(halo))
+        R = q.img[y0:y1, x0:x1]
+        yy, xx = np.mgrid[0:h, 0:w]
+        bay = BAYER4[yy % 4, xx % 4]
+        # the wet ground: darker toward the water, mottled
+        dh = _depth(halo, 6)
+        k = np.clip(dh / 6.0, 0, 1)[:, :, None]
+        nz = q.fbm(w, h, 6)[:, :, None]
+        R[:] = (q.hex('#56564f') * (1 - k) + wet * k) * (0.92 + 0.16 * nz)
+        # the film: the sky's grey a little darkened, a soft lighter smear where it catches the sky
+        dw = _depth(water, 4)
+        streak = q.fbm(w, h, 14)
+        f = film * (0.94 + 0.1 * np.linspace(0, 1, w)[None, :, None]) * (0.96 + 0.08 * q.fbm(w, h, 4)[:, :, None])
+        f = np.where((streak > 0.58)[:, :, None] & (dw >= 3)[:, :, None], f * 0.55 + sky * 0.45, f)
+        R[water] = f[water]
+        # the tide line: dithered half and half between the wet ground and the water's edge
+        edge_w = water & (dw == 0)
+        R[edge_w] = tide
+        ring = halo & ~water & (dh >= 4) & (bay < 0.5)
+        R[ring & _erode(_erode(halo))] = tide * 0.5 + wet * 0.5
+        # grit on the bottom and on the wet ground
+        for _ in range(26):
+            x, y = int(q.rng.random() * w), int(q.rng.random() * h)
+            if halo[y, x]:
+                R[y, x] = R[y, x] * 0.72
+        # alpha: solid, but the halo's outer two texels stipple out on the Bayer pattern (75 %, then 40 %)
+        A = halo.astype(np.float32)
+        A[(dh == 0) & halo & (bay >= 0.4)] = 0
+        A[(dh == 1) & halo & (bay >= 0.75)] = 0
+        alpha[y0:y1, x0:x1] = A
+
+
+def paint_hopscotch(q, alpha):
+    """
+    The faded hopscotch on the footway (1.1b's memory spot; ART r8 #4: at 32 x 64 texels, washed
+    out per texel, it read as scattered white specks). 64 x 128 texels over 1.15 x 2.3 m: three-
+    texel (5 cm) strokes laid as continuous lines with a hand's wobble, the numbers 1-7 in the
+    game's pixel font at double size, a HOME arc at the top. Half washed away by the night's rain
+    the way chalk goes: the strokes fade in long soft stretches and break in a few long gaps (low-
+    frequency noise along the stroke), never per texel, so at 320 x 240 from standing height it is
+    still a grid. One box was gone over again in pink.
+    """
+    x0, y0, x1, y1 = cut(C_HOPSCOTCH)
+    w, h = x1 - x0, y1 - y0
+    A = np.zeros((h, w), np.float32)
+    box_id = np.full((h, w), -1, np.int32)
+    rng = np.random.default_rng(11)
+    # boxes in the 128 px plan (x0 x1 y0 y1), doubled: 1 | 2 | 3 4 | 5 | 6 7 | 8, from the bottom
+    plan = [(8, 24, 2, 14), (8, 24, 14, 26), (2, 16, 26, 38), (16, 30, 26, 38), (8, 24, 38, 50), (2, 16, 50, 60), (16, 30, 50, 60)]
+    plan = [(a * 2, b * 2, c * 2, d * 2) for a, b, c, d in plan]
+    T = 3
+
+    def stroke(xa, ya, xb, yb, k):
+        n = int(max(abs(xb - xa), abs(yb - ya))) + 1
+        wob = rng.random() * 6.28
+        for i in range(n):
+            t = i / max(1, n - 1)
+            x = xa + (xb - xa) * t
+            y = ya + (yb - ya) * t
+            # a hand's line: half a texel of wander, slow
+            o = 0.6 * math.sin(t * 5.0 + wob)
+            if xa == xb:
+                x += o
+            else:
+                y += o
+            for dy in range(-1, T - 1):
+                for dx in range(-1, T - 1):
+                    X, Y = int(round(x)) + dx, int(round(y)) + dy
+                    if 0 <= X < w and 0 <= Y < h:
+                        A[Y, X] = 1
+                        box_id[Y, X] = k
+
+    for k, (a, b, c, d) in enumerate(plan):
+        stroke(a, c, b, c, k)
+        stroke(a, d, b, d, k)
+        stroke(a, c, a, d, k)
+        stroke(b, c, b, d, k)
+    # HOME: a half-round over the top pair
+    for i in range(80):
+        t = math.pi * i / 79
+        X, Y = 32 + 26 * math.cos(t), 120 + 6 * math.sin(t)
+        for dy in range(-1, 2):
+            for dx in range(-1, 2):
+                Xi, Yi = int(round(X)) + dx, int(round(Y)) + dy
+                if 0 <= Xi < w and 0 <= Yi < h:
+                    A[Yi, Xi] = 1
+                    box_id[Yi, Xi] = 9
+    # the numbers, double size, upright to someone standing at box 1 (rows are bottom-up)
+    labels = ['1', '2', '3', '4', '5', '6', '7']
+    for k, (a, b, c, d) in enumerate(plan):
+        rows = FONT[labels[k]]
+        gw = max(len(r) for r in rows) * 2
+        for ry, row in enumerate(rows):
+            for rx, px in enumerate(row):
+                if px == '#':
+                    for sy in range(2):
+                        for sx in range(2):
+                            X = (a + b) // 2 - gw // 2 + rx * 2 + sx
+                            Y = (c + d) // 2 + len(rows) - 1 - ry * 2 - sy
+                            if 0 <= X < w and 0 <= Y < h:
+                                A[Y, X] = 1
+                                box_id[Y, X] = k
+    # washed: long soft fades (colour) and a few long breaks (alpha), never texel by texel
+    fade = q.fbm(w, h, 18)
+    lumps = q.fbm(w, h, 7)
+    A[(fade < 0.3) & (lumps < 0.5)] = 0
+    A[(fade < 0.4) & (lumps < 0.3)] = 0
+    R = q.img[y0:y1, x0:x1]
+    chalk = q.hex('#c4c0b4')
+    pink = q.hex('#c49ea2')
+    base = np.where((box_id == 4)[:, :, None], pink, chalk)
+    k = np.clip(0.62 + 0.5 * (fade - 0.4), 0.55, 0.95)[:, :, None]
+    # faded chalk is the flags' grey showing through the dust
+    R[:] = base * k + q.hex('#6a6862') * (1 - k)
+    alpha[y0:y1, x0:x1] = A
 
 
 # ---------------------------------------------------------------------------

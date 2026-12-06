@@ -9,6 +9,8 @@ export function toUELocation(p: Vec3): UEVector;
 export function toUEDirection(d: Vec3): UEVector;
 export function toUEExtent(size: Vec3): UEVector;
 export function toCm(m: number): number;
+/** A three.js axis-aligned box (min, max; metres) -> the same box in UE axes and cm (Min/Max stay ordered). */
+export function toUEBox(min: Vec3, max: Vec3): { Min: UEVector; Max: UEVector };
 export function wrapDeg(a: number): number;
 export function toUEYaw(yawDeg: number): number;
 /** The yaw an imported mesh rests at in Unreal (+Y = 90): Blender -Y front, FBX Z-up, Convert Scene. */

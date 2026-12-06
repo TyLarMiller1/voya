@@ -122,6 +122,28 @@
           {"id": "charger_led", "pos": [2.45, 0.34, 2.32], "radius": 0.7, "color": [0.6, 0.12, 0.06], "wrap": 0.2, "pow": 2}
         ]
       },
+      "bakeModel": {
+        "morning": {
+          "room": {"min": [-3, 0, -2.4], "max": [3, 2.6, 2.4]}, "corner": 0.9, "bounce": 1.05, "bounceColor": [0.058, 0.06, 0.062], "height": [0.45, 0.55], "window": [0.45, 0.55], "faces": [0.6, 1, 1.15],
+          "glint": {"pos": [-0.3, 1.6, -2.5], "color": [0.95, 0.74, 0.4], "note": "the brass catches the window's daylight"},
+          "volumes": [
+            {"id": "street", "min": [-1000, -1000, -1000], "max": [1000, 1000, -2.62], "mode": "flat", "color": [0.62, 0.66, 0.7], "faces": [1.05, 0.82, 0.45], "note": "outside the window: the street and the tenement opposite, three storeys down and 15 m off, in flat daylight"},
+            {"id": "below", "min": [-1000, -1000, -1000], "max": [1000, -0.4, 1000], "mode": "flat", "color": [0.62, 0.66, 0.7], "faces": [1.05, 0.82, 0.45], "note": "anything below the floor is the street too"},
+            {"id": "landing", "min": [-1000, -1000, 2.5], "max": [1000, 1000, 1000], "mode": "bulb", "base": [0.05, 0.045, 0.035], "color": [0.85, 0.58, 0.25], "pos": [1.6, 2.3, 3.25], "radius": 4.2, "wrap": 0.4, "pow": 1.5, "note": "the landing behind the south wall: its own bare bulb only (the room's light stops at the door's stop)"}
+          ],
+          "note": "the room's bounce: the overcast's flat grey fill, more up high and toward the window, starved in the corners and low along the walls; then the volumes (first match replaces the room's light), then bake.morning"
+        },
+        "night": {
+          "room": {"min": [-3, 0, -2.4], "max": [3, 2.6, 2.4]}, "corner": 0.9, "bounce": 0.35, "bounceColor": [0.05, 0.058, 0.066], "height": [0.45, 0.55], "window": [0.5, 0], "faces": [0.6, 1, 1.15],
+          "glint": {"pos": [-2.4, 0.9, -0.1], "color": [0.34, 0.4, 0.5], "note": "the brass catches the TV's glow"},
+          "volumes": [
+            {"id": "street", "min": [-1000, -1000, -1000], "max": [1000, 1000, -2.62], "mode": "flat", "color": [0.0744, 0.0792, 0.084], "faces": [1.05, 0.82, 0.45], "note": "outside the window by night: the sodium-dark street"},
+            {"id": "below", "min": [-1000, -1000, -1000], "max": [1000, -0.4, 1000], "mode": "flat", "color": [0.0744, 0.0792, 0.084], "faces": [1.05, 0.82, 0.45]},
+            {"id": "landing", "min": [-1000, -1000, 2.5], "max": [1000, 1000, 1000], "mode": "bulb", "base": [0.05, 0.045, 0.035], "color": [0.85, 0.58, 0.25], "pos": [1.6, 2.3, 3.25], "radius": 4.2, "wrap": 0.4, "pow": 1.5}
+          ],
+          "note": "blue-black bounce, flat across the room (no daylight gradient)"
+        }
+      },
       "glows": [
         {"id": "tv", "color": "#6f9fdc", "opacity": 0.13, "variant": "morning", "quads": [{"size": [1.9, 1.7], "pos": [-1.95, 0.012, -0.1], "rx": -90}], "note": "the TV's pool on the rug and boards (stayBright flickers it)"},
         {"id": "tv", "color": "#6f9fdc", "opacity": 0.26, "variant": "night", "quads": [{"size": [1.6, 1.4], "pos": [-2.0, 0.012, -0.1], "rx": -90}]},
@@ -284,6 +306,18 @@
     "main_street": {
       "frame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
       "cullCell": 6,
+      "cull": {
+        "zones": [
+          {"id": "street", "rects": [{"minX": -6.5, "maxX": 6.5, "minZ": -40.5, "maxZ": 24}, {"minX": 6.5, "maxX": 14.5, "minZ": -7, "maxZ": -4}, {"minX": 6.5, "maxX": 14.5, "minZ": -32.5, "maxZ": -29}], "note": "her street, on south to the depot across its end, and the two alleys off its east side to the backs that close them"},
+          {"id": "main", "rects": [{"minX": -44.5, "maxX": 68.5, "minZ": -54.5, "maxZ": -40.5}, {"minX": -6.5, "maxX": 6.5, "minZ": -75, "maxZ": -53.5}], "note": "Main Street end building to end building (1 m behind its north building line: Okoye's display and door are set back into the shop), and the vacant lot behind the chain-link north of the junction"}
+        ],
+        "portals": [
+          {"a": "street", "b": "main", "z": -40.5, "x1": -6.5, "x2": 6.5, "note": "the junction's mouth between the corner fronts"}
+        ]
+      },
+      "frames": {
+        "shop": {"offset": [-31, -0.15, 57.2], "rotY": 0, "note": "Okoye's Repair interior (1.2: shop x -3..3, z -3.5..3.5, floor y 0, the storefront's outer face on z 3.7): p_shop = p_block + offset (no turn); the shop's floor is the footway's level"}
+      },
       "bake": {
         "day": [
           {"id": "okoye_window", "pos": [30.1, 1.95, -53.66], "radius": 2.6, "color": [1.3, 0.84, 0.45], "wrap": 1.0, "dir": [0, 0, -1], "pow": 0.9, "note": "Okoye's lamps inside the display window: the baize, the sets, the pegboard and the painted shop behind them glow warm against the grey street (ART r5 #5: the window used to be a dark slab); only what is behind the glass (dir: north of the building line)"},

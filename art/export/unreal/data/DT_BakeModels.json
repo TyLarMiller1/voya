@@ -1,0 +1,86 @@
+[
+  {
+    "Name": "apartment__morning",
+    "Set": "apartment",
+    "Variant": "morning",
+    "RoomMin": {
+      "X": -240,
+      "Y": -300,
+      "Z": 0
+    },
+    "RoomMax": {
+      "X": 240,
+      "Y": 300,
+      "Z": 260
+    },
+    "CornerCm": 90,
+    "Bounce": 1.05,
+    "BounceColor": {
+      "R": 0.058,
+      "G": 0.06,
+      "B": 0.062
+    },
+    "HeightBase": 0.45,
+    "HeightGain": 0.55,
+    "WindowBase": 0.45,
+    "WindowGain": 0.55,
+    "FaceUp": 0.6,
+    "FaceSide": 1,
+    "FaceDown": 1.15,
+    "HasGlint": true,
+    "GlintLocation": {
+      "X": 250,
+      "Y": -30,
+      "Z": 160
+    },
+    "GlintColor": {
+      "R": 0.95,
+      "G": 0.74,
+      "B": 0.4
+    },
+    "GlintNote": "the brass catches the window's daylight",
+    "Note": "the room's bounce: the overcast's flat grey fill, more up high and toward the window, starved in the corners and low along the walls; then the volumes (first match replaces the room's light), then bake.morning"
+  },
+  {
+    "Name": "apartment__night",
+    "Set": "apartment",
+    "Variant": "night",
+    "RoomMin": {
+      "X": -240,
+      "Y": -300,
+      "Z": 0
+    },
+    "RoomMax": {
+      "X": 240,
+      "Y": 300,
+      "Z": 260
+    },
+    "CornerCm": 90,
+    "Bounce": 0.35,
+    "BounceColor": {
+      "R": 0.05,
+      "G": 0.058,
+      "B": 0.066
+    },
+    "HeightBase": 0.45,
+    "HeightGain": 0.55,
+    "WindowBase": 0.5,
+    "WindowGain": 0,
+    "FaceUp": 0.6,
+    "FaceSide": 1,
+    "FaceDown": 1.15,
+    "HasGlint": true,
+    "GlintLocation": {
+      "X": 10,
+      "Y": -240,
+      "Z": 90
+    },
+    "GlintColor": {
+      "R": 0.34,
+      "G": 0.4,
+      "B": 0.5
+    },
+    "GlintNote": "the brass catches the TV's glow",
+    "Note": "blue-black bounce, flat across the room (no daylight gradient)"
+  }
+]

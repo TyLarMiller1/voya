@@ -66,6 +66,9 @@ DOOR = (1.2, 2.1, 2.05)  # front door: x0 x1 height (south wall; hinge on the ea
 BATH = (-2.4, -1.6, 2.0)  # bathroom door: x0 x1 height (south wall)
 STREET_Y = -8.0
 HALL_Z = 3.95  # the landing's far wall
+DOOR_STOP = 0.03  # door stop moulding, square section (m)
+DOOR_STOP_Z = 2.465  # the front door's stop starts here: just behind its leaf (2.4625)
+BATH_STOP_Z = 2.492  # the bathroom door's: behind its leaf (2.49)
 
 
 def TR(x, y, z):
@@ -823,8 +826,18 @@ def shell_floor(mat):
     m = pk.PMesh()
     # boards along x; 2 m per atlas tile (64 px/m), cells of 0.5 m; P(u, v) = (u, 0, -v): normal +y
     panel(m, lambda u, v: (u, 0.0, -v), X0, X1, -Z1, -Z0, S_FLOOR, 2.0, 2.0, 0.5, 0.4)
-    # the threshold under the front door: a hardwood strip
-    rbox(m, ((DOOR[0] + DOOR[1]) / 2, 0.006, Z1 + WALL_T / 2), (DOOR[1] - DOOR[0], 0.012, WALL_T), S_TRIM, by_size=False)
+    # the threshold under the front door: a hardwood strip, in two pieces split under the door
+    # stop (ART r8 #3): the room's half is baked by the room alone, the landing's by its bulb, so
+    # no landing light creeps along the strip under a closed leaf
+    # The bathroom's doorway has its own (it used to have none: the boards stopped at the wall line
+    # and the gap under its leaf looked down past the building to the street's daylight).
+    for (x0, x1, zs) in ((DOOR[0], DOOR[1], DOOR_STOP_Z), (BATH[0], BATH[1], BATH_STOP_Z)):
+        zc = zs + DOOR_STOP
+        for (za, zb) in ((Z1, zc), (zc, Z1 + WALL_T)):
+            rbox(m, ((x0 + x1) / 2, 0.006, (za + zb) / 2), (x1 - x0, 0.012, zb - za), S_TRIM, by_size=False)
+    # a dark underlay 2 cm under the boards, out under the walls: a snapped crack where the boards
+    # meet a threshold or a wall shows dark, never the street three storeys down
+    panel(m, lambda u, v: (u, -0.02, -v), X0 - 0.2, X1 + 0.2, -(Z1 + 0.2), -(Z0 - 0.18), S_DARK, 1, 1, 1.6, 1.3)
     ob = m.to_object('SM_Apt_Floor', mat)
     cols = pk.ucx('SM_Apt_Floor', [(TR(0, -0.1, 0), (X1 - X0 + 0.4, Z1 - Z0 + 0.4, 0.2))])
     return ob, cols
@@ -916,6 +929,48 @@ def shell_walls(mat, wmat):
         panel(m, lambda u, v, a0=a0: (a0, v, Z1 + u), 0, d, 0, hh, S_TRIM, 1, 1, d, 0.7)
         panel(m, lambda u, v, a1=a1: (a1, v, Z1 + d - u), 0, d, 0, hh, S_TRIM, 1, 1, d, 0.7)
         panel(m, lambda u, v, a0=a0, a1=a1, hh=hh: (u, hh, Z1 + v), a0, a1, 0, d, S_TRIM, 1, 1, 0.45, d)
+    # door stops (ART r8 #3: a 1 cm leaf-to-jamb gap let the reveal's landing-lit far half and,
+    # at the bathroom, the void behind sparkle through as a dashed bright seam under vertex snap):
+    # a 3 x 3 cm stop round each opening just behind its leaf, lapping the leaf's edge by 2 cm,
+    # so there is no line of sight past a closed leaf, only the stop's own dark face. The front
+    # leaf's back face is at z 2.4625 (mark apt_door 2.44 + DOOR_T / 2), the bathroom's at 2.49;
+    # both open into the room, away from their stops.
+    # Each stop runs 1 cm into the reveal's plaster, so no snapped sliver opens where it meets it.
+    for (a0, a1, hh, zs) in ((dx0, dx1, dh, DOOR_STOP_Z), (bx0, bx1, bh, BATH_STOP_Z)):
+        st, emb = DOOR_STOP, 0.01
+        w = st + emb
+        rbox(m, (a0 + st - w / 2, (hh + emb) / 2, zs + st / 2), (w, hh + emb, st), S_TRIM, by_size=False)
+        rbox(m, (a1 - st + w / 2, (hh + emb) / 2, zs + st / 2), (w, hh + emb, st), S_TRIM, by_size=False)
+        rbox(m, ((a0 + a1) / 2, hh - st + w / 2, zs + st / 2), (a1 - a0 - 2 * st, w, st), S_TRIM, by_size=False)
+    # Dark liners inside the wall round every opening (the doors' jambs and heads, the window's
+    # reveal): the shell is single faces, and under the PS1 vertex snap the T-junctions where a
+    # reveal meets the paper, the casing or a stop open one-pixel cracks. Behind them was the wall's
+    # void, and through it the landing's lit far wall (or the street): a dashed bright seam. Now a
+    # crack shows this dark liner, 2 cm behind the plaster. They stop short of z 2.5 (the room's
+    # bake; past it the landing's bulb lights a vertex) and inside the wall's faces.
+    lz0, lz1, lin = Z1 + 0.002, Z1 + 0.095, 0.02
+    for (a0, a1, hh) in ((dx0, dx1, dh), (bx0, bx1, bh)):
+        panel(m, lambda u, v, a0=a0: (a0 - lin, v, -u), -lz1, -lz0, 0, hh + lin, S_DARK, 1, 1, 0.1, 0.7)  # faces +x
+        panel(m, lambda u, v, a1=a1: (a1 + lin, v, u), lz0, lz1, 0, hh + lin, S_DARK, 1, 1, 0.1, 0.7)  # faces -x
+        panel(m, lambda u, v, hh=hh: (u, hh + lin, v), a0 - lin, a1 + lin, lz0, lz1, S_DARK, 1, 1, 0.45, 0.1)  # faces -y
+    # and a dark core in the south and north walls, 9 cm behind the paper (in front of the landing's
+    # z 2.5 bake line), round the openings: a crack anywhere in those walls (a corner of a casing,
+    # the picture rail) shows it, not the landing's lit far wall or the street
+    zb = Z1 + 0.09
+    for (x0, x1, y0, y1) in ((X0, bx0 - lin, 0, top), (bx1 + lin, dx0 - lin, 0, top), (dx1 + lin, X1, 0, top),
+                             (bx0 - lin, bx1 + lin, bh + lin, top), (dx0 - lin, dx1 + lin, dh + lin, top)):
+        panel(m, lambda u, v: (-u, v, zb), -x1, -x0, y0, y1, S_DARK, 1, 1, 1.5, 1.3)
+    zn = Z0 - 0.09
+    for (x0, x1, y0, y1) in ((X0, wx0 - lin, 0, top), (wx1 + lin, X1, 0, top), (wx0 - lin, wx1 + lin, 0, wy0 - lin), (wx0 - lin, wx1 + lin, wy1 + lin, top)):
+        panel(m, lambda u, v: (u, v, zn), x0, x1, y0, y1, S_DARK, 1, 1, 1.5, 1.3)
+    wz0, wz1 = Z0 - 0.002, Z0 - d + 0.002
+    panel(m, lambda u, v: (wx0 - lin, v, -u), -wz0, -wz1, wy0 - lin, wy1 + lin, S_DARK, 1, 1, 0.15, 0.65)  # faces +x
+    panel(m, lambda u, v: (wx1 + lin, v, u), wz1, wz0, wy0 - lin, wy1 + lin, S_DARK, 1, 1, 0.15, 0.65)  # faces -x
+    panel(m, lambda u, v: (u, wy1 + lin, v), wx0 - lin, wx1 + lin, wz1, wz0, S_DARK, 1, 1, 0.35, 0.15)  # faces -y
+    panel(m, lambda u, v: (u, wy0 - lin, -v), wx0 - lin, wx1 + lin, -wz0, -wz1, S_DARK, 1, 1, 0.35, 0.15)  # faces +y
+    # behind the bathroom door there is no room (it is never opened): a dark backing across the
+    # opening at the wall's far face, so no crack can ever show the void
+    panel(m, lambda u, v: (-u, v, Z1 + d - 0.004), -bx1, -bx0, 0, bh, S_DARK, 1, 1, 0.4, 0.5)
     # skirting: a 12 cm board round the room (gaps at the doors)
     sk = 0.12
     for (c, s) in (((0, 0, Z0 + 0.012), (X1 - X0, sk, 0.024)), ((X0 + 0.012, 0, 0), (0.024, sk, Z1 - Z0)),
@@ -1521,8 +1576,12 @@ def window(mat, gmat, coll):
     fr = 0.06
     # frame: four members round the opening, set at the outer half of the wall
     yf = 0.02
-    for (c, s) in (((0, yf, fr / 2), (W, 0.06, fr)), ((0, yf, Hh - fr / 2), (W, 0.06, fr)),
-                   ((-W / 2 + fr / 2, yf, Hh / 2), (fr, 0.06, Hh)), ((W / 2 - fr / 2, yf, Hh / 2), (fr, 0.06, Hh))):
+    # the frame runs 1.5 cm into the reveal all round (ART r8 #3: a frame cut to the opening's
+    # exact size butts the plaster, and the joint cracks to the street's light under vertex snap)
+    e = 0.015
+    fe = fr + e
+    for (c, s) in (((0, yf, fr / 2 - e / 2), (W + 2 * e, 0.06, fe)), ((0, yf, Hh - fr / 2 + e / 2), (W + 2 * e, 0.06, fe)),
+                   ((-W / 2 + fr / 2 - e / 2, yf, Hh / 2), (fe, 0.06, Hh)), ((W / 2 - fr / 2 + e / 2, yf, Hh / 2), (fe, 0.06, Hh))):
         m.box(c, s, P_CREAM)
     # two sashes: the meeting rail, glazing bars (2 x 2 panes each)
     m.box((0, yf - 0.02, Hh / 2), (W - 2 * fr, 0.05, 0.05), P_CREAM)
@@ -1757,9 +1816,15 @@ def door_frame(mat, w, hgt, name):
     """Architrave round a door opening, room side (front -Y), pivot at the opening's bottom centre."""
     m = pk.PMesh(atlas=256, density=128)
     a = 0.07
-    m.box((-w / 2 - a / 2, -0.012, hgt / 2 + a / 2), (a, 0.024, hgt + a), S_TRIM)
-    m.box((w / 2 + a / 2, -0.012, hgt / 2 + a / 2), (a, 0.024, hgt + a), S_TRIM)
-    m.box((0, -0.012, hgt + a / 2), (w + 2 * a, 0.024, a), S_TRIM)
+    # ART r8 #3: the casing laps 5 mm into the opening and runs 1 cm back into the wall, so the
+    # corner where it meets the reveal is covered, never a butt joint that cracks under snap
+    e, back = 0.005, 0.01
+    a2 = a + e
+    y = (-0.024 + back) / 2
+    dep = 0.024 + back
+    m.box((-w / 2 - a / 2 + e / 2, y, (hgt - e) / 2 + a / 2), (a2, dep, hgt - e + a), S_TRIM)
+    m.box((w / 2 + a / 2 - e / 2, y, (hgt - e) / 2 + a / 2), (a2, dep, hgt - e + a), S_TRIM)
+    m.box((0, y, hgt - e + a2 / 2), (w + 2 * a, dep, a2), S_TRIM)
     ob = m.to_object(name, mat)
     return ob, []
 

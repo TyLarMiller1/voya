@@ -9,6 +9,8 @@ import type {
   SubtitleConfig,
   TuningData,
   SetsData,
+  SetDef,
+  BakeModelDef,
   TuningBenchDef,
   ScareId,
   PostParam,
@@ -120,7 +122,16 @@ export const KNOWN_KEYS = {
   beat: ['t', 'id', 'duration', 'note'],
   dustVolume: ['centre', 'half', 'share', 'note'],
   sets: ['version', 'sets'],
-  set: ['frame', 'cullCell', 'lights', 'bake', 'glows', 'candles', 'placements'],
+  set: ['frame', 'cullCell', 'lights', 'bake', 'bakeModel', 'cull', 'frames', 'glows', 'candles', 'placements'],
+  bakeModel: ['room', 'corner', 'bounce', 'bounceColor', 'height', 'window', 'faces', 'glint', 'volumes', 'note'],
+  bakeRoom: ['min', 'max'],
+  bakeGlint: ['pos', 'color', 'note'],
+  bakeVolume: ['id', 'min', 'max', 'mode', 'color', 'faces', 'base', 'pos', 'radius', 'wrap', 'pow', 'note'],
+  cull: ['zones', 'portals'],
+  cullZone: ['id', 'rects', 'note'],
+  cullRect: ['minX', 'maxX', 'minZ', 'maxZ'],
+  cullPortal: ['a', 'b', 'z', 'x1', 'x2', 'note'],
+  setFrame: ['offset', 'rotY', 'note'],
   glow: ['id', 'color', 'opacity', 'falloff', 'variant', 'quads', 'note'],
   glowQuad: ['size', 'pos', 'rx', 'ry', 'c'],
   candle: ['pos', 'h', 'pool', 'note'],
@@ -401,6 +412,14 @@ export function checkSets(sets: SetsData, assets: AssetManifest, err: (m: string
       if (!SLOT.test(variant)) err(`${where} bake: variant names are letters, digits and _`);
       checkBake(list, `${where} bake.${variant}`, err);
     }
+    for (const [variant, bm] of Object.entries(set.bakeModel ?? {})) checkBakeModel(bm, `${where} bakeModel.${variant}`, err);
+    if (set.cull !== undefined) checkCull(set.cull, `${where} cull`, err);
+    for (const [fid, f] of Object.entries(set.frames ?? {})) {
+      const w = `${where} frame ${fid}`;
+      if (!SLOT.test(fid)) err(`${w}: frame names are letters, digits and _`);
+      unknownKeys(f, KNOWN_KEYS.setFrame, w, err);
+      if (!vec3(f.offset) || !finite(f.rotY)) err(`${w}: needs "offset" [x, y, z] metres and "rotY" degrees`);
+    }
     if (!Array.isArray(set.placements) || !set.placements.length) {
       err(`${where}: needs a list of "placements"`);
       continue;
@@ -423,6 +442,61 @@ export function checkSets(sets: SetsData, assets: AssetManifest, err: (m: string
         names.add(p.name);
       }
     });
+  }
+}
+
+/** A set's baked-light model (sets.json `bakeModel.<variant>`, schema BakeModelDef). */
+function checkBakeModel(bm: BakeModelDef, w: string, err: (m: string) => void): void {
+  unknownKeys(bm, KNOWN_KEYS.bakeModel, w, err);
+  const pair = (v: unknown) => Array.isArray(v) && v.length === 2 && v.every(finite);
+  if (!bm.room || !vec3(bm.room.min) || !vec3(bm.room.max) || bm.room.min.some((v, i) => !(v < bm.room.max[i]))) err(`${w}: "room" needs "min" < "max" ([x, y, z] metres)`);
+  else unknownKeys(bm.room, KNOWN_KEYS.bakeRoom, `${w} room`, err);
+  if (!(finite(bm.corner) && bm.corner > 0)) err(`${w}: "corner" must be metres > 0`);
+  if (!(finite(bm.bounce) && bm.bounce >= 0)) err(`${w}: "bounce" must be >= 0`);
+  for (const k of ['bounceColor', 'faces'] as const) if (!vec3(bm[k])) err(`${w}: "${k}" must be [r, g, b] / [up, side, down]`);
+  for (const k of ['height', 'window'] as const) if (!pair(bm[k])) err(`${w}: "${k}" must be [base, gain]`);
+  if (bm.glint !== undefined) {
+    unknownKeys(bm.glint, KNOWN_KEYS.bakeGlint, `${w} glint`, err);
+    if (!vec3(bm.glint.pos) || !vec3(bm.glint.color)) err(`${w} glint: needs "pos" and "color"`);
+  }
+  const ids = new Set<string>();
+  (bm.volumes ?? []).forEach((v, i) => {
+    const vw = `${w} volume ${typeof v?.id === 'string' ? v.id : i}`;
+    unknownKeys(v, KNOWN_KEYS.bakeVolume, vw, err);
+    if (typeof v.id !== 'string' || !SLOT.test(v.id)) err(`${vw}: needs an "id" (letters, digits, _)`);
+    else if (ids.has(v.id)) err(`${vw}: duplicate id`);
+    else ids.add(v.id);
+    if (!vec3(v.min) || !vec3(v.max) || v.min.some((x, k) => !(x < v.max[k]))) err(`${vw}: needs "min" < "max" ([x, y, z] metres)`);
+    if (!vec3(v.color)) err(`${vw}: "color" must be [r, g, b]`);
+    if (v.mode === 'flat') {
+      if (!vec3(v.faces)) err(`${vw}: a flat volume needs "faces" [up, side, down]`);
+    } else if (v.mode === 'bulb') {
+      if (!vec3(v.base) || !vec3(v.pos) || !(finite(v.radius) && v.radius! > 0) || !finite(v.wrap) || !(finite(v.pow) && v.pow! > 0)) err(`${vw}: a bulb volume needs "base", "pos", "radius" > 0, "wrap" and "pow" > 0`);
+    } else err(`${vw}: "mode" must be "flat" or "bulb"`);
+  });
+}
+
+/** A set's view culling (sets.json `cull`): zones of x/z rects, portals naming two zones on a line of z. */
+function checkCull(c: NonNullable<SetDef['cull']>, w: string, err: (m: string) => void): void {
+  unknownKeys(c, KNOWN_KEYS.cull, w, err);
+  const ids = new Set<string>();
+  if (!Array.isArray(c.zones) || !c.zones.length) err(`${w}: needs "zones"`);
+  for (const z of c.zones ?? []) {
+    const zw = `${w} zone ${z?.id}`;
+    unknownKeys(z, KNOWN_KEYS.cullZone, zw, err);
+    if (typeof z.id !== 'string' || !SLOT.test(z.id) || ids.has(z.id)) err(`${zw}: needs a unique "id"`);
+    ids.add(z.id);
+    if (!Array.isArray(z.rects) || !z.rects.length) err(`${zw}: needs "rects"`);
+    for (const r of z.rects ?? []) {
+      unknownKeys(r, KNOWN_KEYS.cullRect, `${zw} rect`, err);
+      if (![r.minX, r.maxX, r.minZ, r.maxZ].every(finite) || !(r.minX < r.maxX && r.minZ < r.maxZ)) err(`${zw}: a rect needs minX < maxX and minZ < maxZ (metres)`);
+    }
+  }
+  for (const p of c.portals ?? []) {
+    const pw = `${w} portal ${p?.a}-${p?.b}`;
+    unknownKeys(p, KNOWN_KEYS.cullPortal, pw, err);
+    if (!ids.has(p.a) || !ids.has(p.b)) err(`${pw}: "a" and "b" must name zones`);
+    if (![p.z, p.x1, p.x2].every(finite) || !(p.x1 < p.x2)) err(`${pw}: needs "z" and "x1" < "x2" (metres)`);
   }
 }
 

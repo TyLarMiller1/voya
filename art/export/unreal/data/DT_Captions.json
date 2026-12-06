@@ -96,6 +96,14 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.static.suit.stop",
+    "Text": "[The static stops]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.static.suit.far",
     "Text": "[Faint static, across the street]",
     "Seconds": 3,
@@ -516,7 +524,7 @@
     "Text": "[A PA announcement echoes, far off]",
     "Seconds": 3.5,
     "Priority": "ambience",
-    "OncePerScene": false,
+    "OncePerScene": true,
     "CooldownSeconds": 0
   },
   {
@@ -531,7 +539,7 @@
     "Name": "sfx.birds.stop",
     "Text": "[The birds stop]",
     "Seconds": 3,
-    "Priority": "info",
+    "Priority": "threat",
     "OncePerScene": true,
     "CooldownSeconds": 0
   },

@@ -246,8 +246,7 @@
         { "t": 6.75, "do": "sound", "asset": "sfx.brush.fabric", "volume": 0.8 },
         { "t": 6.8, "do": "emit", "event": "1_1.blanket_off" },
         { "t": 6.9, "do": "fade", "color": "#000000", "duration": 0.35, "to": 0 },
-        { "t": 9.6, "name": "stand", "do": "camera", "mode": "first", "duration": 1.6, "ease": "inOut" },
-        { "t": 9.65, "name": "first_objective", "do": "objective", "id": "1_1_take_suit" }
+        { "t": 9.6, "name": "stand", "do": "camera", "mode": "first", "duration": 1.6, "ease": "inOut" }
       ]
     },
     "1_1_photo": {

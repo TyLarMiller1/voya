@@ -1,0 +1,77 @@
+[
+  {
+    "Name": "main_street__street__0",
+    "Set": "main_street",
+    "Zone": "street",
+    "Index": 0,
+    "Min": {
+      "X": -2400,
+      "Y": -650
+    },
+    "Max": {
+      "X": 4050,
+      "Y": 650
+    },
+    "Note": "her street, on south to the depot across its end, and the two alleys off its east side to the backs that close them"
+  },
+  {
+    "Name": "main_street__street__1",
+    "Set": "main_street",
+    "Zone": "street",
+    "Index": 1,
+    "Min": {
+      "X": 400,
+      "Y": 650
+    },
+    "Max": {
+      "X": 700,
+      "Y": 1450
+    },
+    "Note": ""
+  },
+  {
+    "Name": "main_street__street__2",
+    "Set": "main_street",
+    "Zone": "street",
+    "Index": 2,
+    "Min": {
+      "X": 2900,
+      "Y": 650
+    },
+    "Max": {
+      "X": 3250,
+      "Y": 1450
+    },
+    "Note": ""
+  },
+  {
+    "Name": "main_street__main__0",
+    "Set": "main_street",
+    "Zone": "main",
+    "Index": 0,
+    "Min": {
+      "X": 4050,
+      "Y": -4450
+    },
+    "Max": {
+      "X": 5450,
+      "Y": 6850
+    },
+    "Note": "Main Street end building to end building (1 m behind its north building line: Okoye's display and door are set back into the shop), and the vacant lot behind the chain-link north of the junction"
+  },
+  {
+    "Name": "main_street__main__1",
+    "Set": "main_street",
+    "Zone": "main",
+    "Index": 1,
+    "Min": {
+      "X": 5350,
+      "Y": -650
+    },
+    "Max": {
+      "X": 7500,
+      "Y": 650
+    },
+    "Note": ""
+  }
+]

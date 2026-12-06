@@ -340,7 +340,7 @@ nothing else) and stops the build on any break.
 
 `props/build_city_kit.py` (same toolkit, ~4 s; atlases painted by `props/citykit_atlas.py`, its
 lettering from the game's pixel font `src/ui/pixelFont.ts`) builds the modular day/night city of
-1.1b, 1.3, 2.2 and the 2.7 chase: 36 `SM_` pieces, ~12.5k triangles in all, on five atlases (256 px; cutout 128):
+1.1b, 1.3, 2.2 and the 2.7 chase: 36 `SM_` pieces, ~12.5k triangles in all, on five atlases (256 px; the cutout painted at 256 so the puddles' dithered wet rims and the chalk's strokes hold):
 `T_CityKit_D` (brick, render, windows, doors, shutters, stoops, trims; `M_CityKit`), `T_CityShop_D` (Okoye's display window and the shop seen through it; `M_CityShop`),
 `T_CityStreet_D` (paving, kerbs, asphalt, street furniture, cars, hoarding; `M_CityStreet`),
 `T_CitySigns_D` (the Halcyon billboard, posters: STAY BRIGHT. STAY SAFE., UNITY NIGHT IN 30 DAYS,

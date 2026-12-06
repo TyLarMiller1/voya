@@ -73,6 +73,7 @@
       "seconds": 2.5,
       "priority": "threat"
     },
+    "sfx.static.suit.stop": { "text": "[The static stops]", "seconds": 2, "oncePerScene": true, "priority": "info" },
     "sfx.static.suit.far": {
       "text": "[Faint static, across the street]",
       "seconds": 3,
@@ -182,9 +183,9 @@
     "sfx.phone.buzz": { "text": "[Leah's phone buzzes]", "seconds": 2, "priority": "info" },
     "amb.street.wind": {"text": "[Wind in the overhead wires]", "seconds": 3, "oncePerScene": true, "priority": "ambience"},
     "amb.street.traffic": {"text": "[Traffic, far off]", "seconds": 3, "oncePerScene": true, "priority": "ambience"},
-    "amb.street.pa": {"text": "[A PA announcement echoes, far off]", "seconds": 3.5, "priority": "ambience"},
+    "amb.street.pa": {"text": "[A PA announcement echoes, far off]", "seconds": 3.5, "oncePerScene": true, "priority": "ambience"},
     "sfx.bird.chirp": {"text": "[Birds on the rooftops]", "seconds": 2.5, "oncePerScene": true, "priority": "ambience"},
-    "sfx.birds.stop": {"text": "[The birds stop]", "seconds": 3, "oncePerScene": true, "priority": "info"},
+    "sfx.birds.stop": {"text": "[The birds stop]", "seconds": 3, "oncePerScene": true, "priority": "threat"},
     "sfx.door.shut": {"text": "[The street door shuts behind her]", "seconds": 2.5, "priority": "info"},
     "sfx.static.citizen": {"text": "[A passing suit hisses]", "seconds": 2.5, "oncePerScene": true, "priority": "ambience"}
   }

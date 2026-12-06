@@ -760,6 +760,25 @@
     "PeakDb": 0
   },
   {
+    "Name": "sfx.static.suit.stop",
+    "Src": "",
+    "Wave": "SW_Sfx_Static_Suit_Stop",
+    "Cue": "S_Sfx_Static_Suit_Stop",
+    "Bus": "sfx",
+    "SoundClass": "SC_SFX",
+    "Loop": false,
+    "HasVary": false,
+    "VaryPitch": 0,
+    "VaryGainDb": 0,
+    "CaptionId": "sfx.static.suit.stop",
+    "PlaceholderKind": "silence",
+    "PlaceholderSynth": "",
+    "PlaceholderParams": "",
+    "LufsM": 0,
+    "LufsS": 0,
+    "PeakDb": 0
+  },
+  {
     "Name": "amb.street.wind",
     "Src": "",
     "Wave": "SW_Amb_Street_Wind",

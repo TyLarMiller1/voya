@@ -3624,6 +3624,191 @@ async function walkToWorkR7(browser) {
 }
 
 /**
+ * 1.1 front door and bathroom door seams (ART r8 #3): past the room's bake line (z 2.5) the
+ * landing's bulb lights the far half of each door reveal; a crack between leaf and jamb that
+ * lets the eye reach it is the sparkling dashed seam. Every shell vertex past z 2.5 is tinted
+ * magenta and the door is looked at from four places on the floor with sub-degree turns (the
+ * vertex snap moves the cracks): no magenta pixel may reach the 320x240 picture (the old shell
+ * showed 57 across these 16 views). Then the bake-as-data check: the morning bake from sets.json
+ * `bakeModel` lights the room (a lit vertex near the window, a starved corner).
+ */
+async function apartmentDoorSeams(browser) {
+  const page = await newPage(browser, '1_1-door-seams');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.state === 'cutscene');
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  await shot(page, '1_1-door-seams-r8.png');
+  const res = await page.evaluate(async () => {
+    const g = window.__game, s = g.scenes.current;
+    const V = g.player.camera.position.constructor;
+    s.scene.updateMatrixWorld(true);
+    let tinted = 0;
+    const v = new V();
+    s.scene.traverse((o) => {
+      if (!o.isMesh || !/T_ApartmentShell_D/.test(o.name)) return;
+      const pos = o.geometry.attributes.position, col = o.geometry.attributes.color;
+      if (!col) return;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        if (v.z > 2.5) { col.setXYZ(i, 1, 0, 1); tinted++; }
+      }
+      col.needsUpdate = true;
+    });
+    const views = [];
+    const buf = new Uint8Array(320 * 240 * 4);
+    for (const [x, z] of [[-1.42, -0.1], [0.0, 0.6], [0.9, 0.9], [-0.5, 1.2]]) {
+      g.player.teleport([x, 0, z], Math.PI);
+      for (const dy of [-0.006, 0, 0.004, 0.011]) {
+        const c = g.player.camera;
+        g.player.yaw = Math.atan2(-(1.65 - x), -(2.4 - z)) + dy;
+        g.player.pitch = Math.atan2(1.1 - c.position.y, Math.hypot(1.65 - x, 2.4 - z));
+        await new Promise((r) => { let k = 0; const f = () => (++k >= 5 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        g.renderer.webgl.readRenderTargetPixels(g.renderer.ps1Target, 0, 0, 320, 240, buf);
+        let m = 0;
+        for (let i = 0; i < buf.length; i += 4) if (buf[i + 1] < 12 && buf[i] > 30 && buf[i + 2] > 30) m++;
+        views.push(m);
+      }
+    }
+    return { tinted, views, total: views.reduce((a, b) => a + b, 0) };
+  });
+  check('1.1 the door seams are shut (ART r8 #3): no line of sight past a closed leaf to the landing-lit reveal (shell past z 2.5 tinted magenta, 16 views of the front door: 0 pixels)',
+    res.tinted > 0 && res.total === 0, JSON.stringify(res));
+  check('no console errors (1.1 door seams)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.1 the first objective waits for the anchor (FEEL r8 #4): after the wake, "Take your suit"
+ * and its two-note chime land only once the broadcast's last line ("No more fear. Sure.") has
+ * ended, never under it.
+ */
+async function stayBrightObjectiveAfterBroadcast(browser) {
+  const page = await newPage(browser, '1_1-objective-after-broadcast');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.scenes.current.broadcasting === true);
+  await page.evaluate(() => {
+    const g = window.__game, sc = g.scenes.current;
+    window.__ev = [];
+    g.events.on('objective:set', (e) => window.__ev.push(['objective', e?.id ?? null, sc.t]));
+    g.events.on('dialogue:line', (e) => window.__ev.push(['line', e.id, sc.t]));
+    g.events.on('dialogue:sequenceEnd', (e) => window.__ev.push(['end', e.id, sc.t]));
+    const play = g.audio.play.bind(g.audio);
+    g.audio.play = (id, o) => { if (id === 'ui.objective') window.__ev.push(['chime', id, sc.t]); return play(id, o); };
+    g.cutscenes.skip({ fade: false });
+  });
+  await inPlay(page);
+  const during = await page.evaluate(() => ({ line: window.__game.dialogue.currentOn('main'), objective: window.__game.objectives.current ?? null }));
+  const ended = await until(page, () => window.__ev.some((e) => e[0] === 'end' && e[1] === '1_1_broadcast'), null, Math.max(WAIT, 90000));
+  await frames(page, 10);
+  const r = await page.evaluate(() => {
+    const ev = window.__ev;
+    const end = ev.find((e) => e[0] === 'end' && e[1] === '1_1_broadcast');
+    const obj = ev.find((e) => e[0] === 'objective' && e[1] === '1_1_take_suit');
+    const chime = ev.find((e) => e[0] === 'chime');
+    return { end: end?.[2] ?? null, objective: obj?.[2] ?? null, chime: chime?.[2] ?? null, current: window.__game.objectives.current };
+  });
+  check('1.1 "Take your suit" and its chime wait for the broadcast\'s end (FEEL r8 #4): none while the anchor speaks, both within 0.2 s after its last line',
+    during.line === '1_1_broadcast' && during.objective === null && ended && r.objective !== null && r.objective >= r.end && r.objective - r.end < 0.2 &&
+      r.chime !== null && r.chime >= r.end && r.current === '1_1_take_suit', JSON.stringify({ during, ended, ...r }));
+  check('no console errors (1.1 objective after the broadcast)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.1b ambience captions are paced (FEEL r8 #5): standing at the start, each bed is captioned at
+ * most once, never two ambience captions at once, and the turns at least ambCaptionGap apart;
+ * the birds stopping is captioned at threat priority (it is the beat, not a bed).
+ */
+async function streetCaptionsPaced(browser) {
+  const page = await newPage(browser, '1_1b-captions-paced');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1b' && window.__game.state === 'playing');
+  await inPlay(page);
+  const r = await page.evaluate(async () => {
+    const g = window.__game, sc = g.scenes.current;
+    const AMB = ['[Wind in the overhead wires]', '[Birds on the rooftops]', '[Traffic, far off]', '[A PA announcement echoes, far off]'];
+    const first = {};
+    const rises = {};
+    let prev = new Set();
+    let maxAt = 0;
+    const t0 = sc.t;
+    while (sc.t - t0 < 36) {
+      await new Promise((res) => requestAnimationFrame(res));
+      const shown = g.hud.captionsShown.filter((c) => c.kind === 'ambience').map((c) => c.text);
+      maxAt = Math.max(maxAt, shown.length);
+      for (const t of shown) {
+        if (!prev.has(t)) { rises[t] = (rises[t] ?? 0) + 1; if (first[t] === undefined) first[t] = +sc.t.toFixed(2); }
+      }
+      prev = new Set(shown);
+    }
+    const times = Object.values(first).sort((a, b) => a - b);
+    let gap = 99;
+    for (let i = 1; i < times.length; i++) gap = Math.min(gap, times[i] - times[i - 1]);
+    const tune = sc.def.tuning?.ambCaptionGap;
+    return { first, rises, maxAt, gap: +gap.toFixed(2), need: typeof tune === 'object' ? tune.value : tune, onlyBeds: Object.keys(first).every((t) => AMB.includes(t)) };
+  });
+  check('1_1b ambience captions are paced (FEEL r8 #5): at most one bed caption at a time, each bed once, turns >= ambCaptionGap apart (36 s at the start)',
+    r.maxAt <= 1 && Object.values(r.rises).every((n) => n === 1) && Object.keys(r.first).length >= 2 && r.gap >= r.need - 0.6 && r.onlyBeds, JSON.stringify(r));
+  // the birds stop: the figure seen for the first time
+  await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current;
+    g.dialogue.stop();
+    g.hud.clearSubtitles();
+    s.birdsStopped = false;
+    s.figArmed = true; s.figShown = true; s.figSeen = false; s.figGone = false; s.crossed = false;
+  });
+  const fm = await page.evaluate(() => window.__game.scenes.current.figMark);
+  await aim(page, [fm[0], 0.15, fm[2] + 6], [fm[0], 1.2, fm[2]]);
+  const birds = await until(page, () => window.__game.hud.captionsShown.some((c) => c.text === '[The birds stop]' && c.kind === 'threat'));
+  check('1_1b "[The birds stop]" is captioned at threat priority when the figure is first seen', birds, JSON.stringify(await page.evaluate(() => window.__game.hud.captionsShown)));
+  check('no console errors (1_1b captions paced)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.1b the figure's captions go with it (FEEL r8 #3): "[Static roars]" up close; once she has
+ * crossed and looks away the figure is gone and its static cuts out: the roar (and the far
+ * caption) come down on that frame and "[The static stops]" says so, no roar over silence.
+ */
+async function streetThreatCaptionsDrop(browser) {
+  const page = await newPage(browser, '1_1b-threat-captions');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1b' && window.__game.state === 'playing');
+  await inPlay(page);
+  const fm = await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current;
+    g.dialogue.stop();
+    g.hud.clearSubtitles();
+    s.birdsStopped = true;
+    s.figArmed = true; s.figShown = true; s.figSeen = true; s.figGone = false; s.crossed = false;
+    return s.figMark;
+  });
+  await aim(page, [fm[0], 0.15, fm[2] + 2.4], [fm[0], 1.3, fm[2]]);
+  const roar = await until(page, () => window.__game.hud.captionsShown.some((c) => c.text === '[Static roars]'));
+  await shot(page, '1_1b-threat-captions-near-r8.png');
+  const gone = await page.evaluate(async () => {
+    const g = window.__game, s = g.scenes.current;
+    s.crossed = true;
+    g.player.yaw += Math.PI; // look away: it goes
+    const roarUp = () => g.hud.captionsShown.some((c) => /Static roars|Faint static/.test(c.text));
+    let n = 0;
+    while (!s.figGone && n < 120) { await new Promise((r) => requestAnimationFrame(r)); n++; }
+    const goneAt = s.t;
+    await new Promise((r) => requestAnimationFrame(r));
+    const after = { roar: roarUp(), stops: g.hud.captionsShown.some((c) => c.text === '[The static stops]'), figGone: s.figGone, frames: n };
+    let m = 0;
+    while (s.t - goneAt < 1 && m < 200) { await new Promise((r) => requestAnimationFrame(r)); m++; if (roarUp()) after.roar = true; }
+    return after;
+  });
+  await shot(page, '1_1b-threat-captions-gone-r8.png');
+  check('1_1b "[Static roars]" comes down with the figure (FEEL r8 #3): up close it shows; the frame after it goes no threat caption of it is left (checked for 1 s) and "[The static stops]" shows',
+    roar && gone.figGone && !gone.roar && gone.stops, JSON.stringify({ roar, ...gone }));
+  check('no console errors (1_1b threat captions)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * CITY r6 (1.1): FEEL #1, the TV that won't turn off reads at 320x240: the prompt says what she
  * tries ("Try the power"), the press clicks under "[Click. POWER LOCKED]" and a big opaque OSD band
  * (>= 40x14 px of the picture from the prompt distance) says it on the set; the set's refusal
@@ -4970,10 +5155,10 @@ async function sceneFeelR3(browser) {
     const s = g.dialogue.broadcastSource;
     return { line: g.dialogue.currentOn('main'), src: s ? s.toArray().map((v) => +v.toFixed(2)) : null, duck: g.audio.duckOwners.size, objective: g.objectives.current ?? null, held: g.dialogue.progressionPlaying };
   });
-  // FEEL r5 #3: control and the first objective come back on the wake's glide, the broadcast still
-  // running in the room and holding no prompt (it used to run ~11 s past the glide before any objective)
-  check("1.1: the anchor's broadcast plays from the set (broadcastSource at the screen), without the speech duck; the wake hands over with \"Take your suit\" and no prompt held",
-    tv.line === '1_1_broadcast' && tv.src && Math.abs(tv.src[0] + 2.53) < 0.05 && tv.duck === 0 && !tv.held && tv.objective === '1_1_take_suit', JSON.stringify(tv));
+  // control comes back on the wake's glide, the broadcast still running in the room and holding no
+  // prompt; the first objective waits for the broadcast's end (stayBrightObjectiveAfterBroadcast)
+  check("1.1: the anchor's broadcast plays from the set (broadcastSource at the screen), without the speech duck; the wake hands over with no objective over the anchor and no prompt held",
+    tv.line === '1_1_broadcast' && tv.src && Math.abs(tv.src[0] + 2.53) < 0.05 && tv.duck === 0 && !tv.held && tv.objective === null, JSON.stringify(tv));
   await page.close();
 
   page = await newPage(browser, 'feel-r3-1_2');
@@ -7781,7 +7966,7 @@ async function uiRound7(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop };
     try {
       if (ONLY) {
         for (const name of ONLY) {

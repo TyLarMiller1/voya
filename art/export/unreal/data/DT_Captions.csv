@@ -11,6 +11,7 @@ sfx.breath.hard,[Leah breathes hard],2.5,info,False,0
 sfx.phone.ring,[Phone ringing],2,info,False,0
 sfx.cutscene.drone,[A low drone swells],3,info,False,0
 sfx.static.suit.near,[Static roars],2.5,threat,False,0
+sfx.static.suit.stop,[The static stops],2,info,True,0
 sfx.static.suit.far,"[Faint static, across the street]",3,threat,False,0
 sfx.phone.ringback,[Ringing on the line],2.5,info,False,0
 sfx.door.locked,[The door rattles. Locked.],2.5,info,False,0
@@ -63,8 +64,8 @@ sfx.suit.burst,[The suit's screen bursts into static],2.5,threat,False,0
 sfx.phone.buzz,[Leah's phone buzzes],2,info,False,0
 amb.street.wind,[Wind in the overhead wires],3,ambience,True,0
 amb.street.traffic,"[Traffic, far off]",3,ambience,True,0
-amb.street.pa,"[A PA announcement echoes, far off]",3.5,ambience,False,0
+amb.street.pa,"[A PA announcement echoes, far off]",3.5,ambience,True,0
 sfx.bird.chirp,[Birds on the rooftops],2.5,ambience,True,0
-sfx.birds.stop,[The birds stop],3,info,True,0
+sfx.birds.stop,[The birds stop],3,threat,True,0
 sfx.door.shut,[The street door shuts behind her],2.5,info,False,0
 sfx.static.citizen,[A passing suit hisses],2.5,ambience,True,0

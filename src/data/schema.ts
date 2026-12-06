@@ -629,6 +629,72 @@ export interface BakeEmitterDef {
 }
 
 /**
+ * A region of a set's baked light that replaces the room's own (sets.json `bakeModel.<variant>.volumes`,
+ * first match wins; DT_BakeVolumes): the open box min < p < max (world frame, metres). `flat`: `color`
+ * times `faces` [up, side, down] by the face's normal (ny > 0.5 up, < -0.5 down); `bulb`: `base` plus
+ * `color` from a bare bulb at `pos` (falloff (1 - d / radius) ^ pow, wrapped Lambert `wrap`).
+ */
+export interface BakeVolumeDef {
+  id: string;
+  min: Vec3Tuple;
+  max: Vec3Tuple;
+  mode: 'flat' | 'bulb';
+  color: Vec3Tuple;
+  faces?: Vec3Tuple;
+  base?: Vec3Tuple;
+  pos?: Vec3Tuple;
+  radius?: number;
+  wrap?: number;
+  pow?: number;
+  note?: string;
+}
+
+/**
+ * A set's baked-light model for one variant (sets.json `bakeModel.<variant>`; DT_BakeModels), the
+ * stand-in for a Lightmass bake (src/sets/apartment.ts apartmentLight): a bounce inside `room`
+ * (`bounceColor` x `bounce` x the height shape `height` [base, gain] over the room's height x the
+ * window gradient `window` [base, gain] from its +z wall (0) to its -z wall (1) x a starve within
+ * `corner` m of the walls x `faces` [up, side, down]), the `volumes` that replace it, then the
+ * variant's `bake` emitters added on top. `glint`: where polished metal looks for its highlight.
+ */
+export interface BakeModelDef {
+  room: { min: Vec3Tuple; max: Vec3Tuple };
+  corner: number;
+  bounce: number;
+  bounceColor: Vec3Tuple;
+  height: [number, number];
+  window: [number, number];
+  faces: Vec3Tuple;
+  glint?: { pos: Vec3Tuple; color: Vec3Tuple; note?: string };
+  volumes?: BakeVolumeDef[];
+  note?: string;
+}
+
+/** A view-culling zone of a set (sets.json `cull.zones`; DT_CullZones): rectangles one can stand in or see along (x/z, metres). */
+export interface CullZoneDef {
+  id: string;
+  rects: { minX: number; maxX: number; minZ: number; maxZ: number }[];
+  note?: string;
+}
+
+/** A gap between two cull zones on a line of constant z, x1 < x2 (sets.json `cull.portals`; DT_CullPortals). */
+export interface CullPortalDef {
+  a: string;
+  b: string;
+  z: number;
+  x1: number;
+  x2: number;
+  note?: string;
+}
+
+/** Another scene's frame in this set's frame: p' = p + offset, turned rotY degrees (sets.json `frames`; DT_SetFrames). */
+export interface SetFrameDef {
+  offset: Vec3Tuple;
+  rotY: number;
+  note?: string;
+}
+
+/**
  * A positioned sound (scenes.json `sounds`): the audio asset, where it plays (world frame,
  * metres), its linear volume and the distance its rolloff starts at (m). The scene decides when
  * it plays (a loop from entry, a beat's one-shot). Unreal: an Ambient Sound actor / a SpawnSoundAtLocation.
@@ -778,6 +844,12 @@ export interface SetDef {
   lights?: LightDef[];
   /** Baked fill per variant (time of day; 'default' for a set with one look). */
   bake?: Record<string, BakeEmitterDef[]>;
+  /** The baked light's room model per variant (bounce, volumes, glint): BakeModelDef. */
+  bakeModel?: Record<string, BakeModelDef>;
+  /** View culling (1.1b's ViewCuller): zones and the portals between them. */
+  cull?: { zones: CullZoneDef[]; portals: CullPortalDef[] };
+  /** Other scenes' frames in this set's (e.g. 1.2's shop: `shop`). */
+  frames?: Record<string, SetFrameDef>;
   /** Glow decals (pools, light in the glass), filtered by `variant` like the lights. */
   glows?: GlowDef[];
   /** Candle stubs by id (the flat: P.1 lights them, P.2 finds them burnt out). */

@@ -1,0 +1,242 @@
+[
+  {
+    "Name": "apartment__morning__street",
+    "Set": "apartment",
+    "Variant": "morning",
+    "Index": 0,
+    "Id": "street",
+    "Min": {
+      "X": 262,
+      "Y": -100000,
+      "Z": -100000
+    },
+    "Max": {
+      "X": 100000,
+      "Y": 100000,
+      "Z": 100000
+    },
+    "Mode": "flat",
+    "Color": {
+      "R": 0.62,
+      "G": 0.66,
+      "B": 0.7
+    },
+    "FaceUp": 1.05,
+    "FaceSide": 0.82,
+    "FaceDown": 0.45,
+    "Base": {
+      "R": 0,
+      "G": 0,
+      "B": 0
+    },
+    "BulbLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "RadiusCm": 0,
+    "Wrap": 0,
+    "Falloff": 0,
+    "Note": "outside the window: the street and the tenement opposite, three storeys down and 15 m off, in flat daylight"
+  },
+  {
+    "Name": "apartment__morning__below",
+    "Set": "apartment",
+    "Variant": "morning",
+    "Index": 1,
+    "Id": "below",
+    "Min": {
+      "X": -100000,
+      "Y": -100000,
+      "Z": -100000
+    },
+    "Max": {
+      "X": 100000,
+      "Y": 100000,
+      "Z": -40
+    },
+    "Mode": "flat",
+    "Color": {
+      "R": 0.62,
+      "G": 0.66,
+      "B": 0.7
+    },
+    "FaceUp": 1.05,
+    "FaceSide": 0.82,
+    "FaceDown": 0.45,
+    "Base": {
+      "R": 0,
+      "G": 0,
+      "B": 0
+    },
+    "BulbLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "RadiusCm": 0,
+    "Wrap": 0,
+    "Falloff": 0,
+    "Note": "anything below the floor is the street too"
+  },
+  {
+    "Name": "apartment__morning__landing",
+    "Set": "apartment",
+    "Variant": "morning",
+    "Index": 2,
+    "Id": "landing",
+    "Min": {
+      "X": -100000,
+      "Y": -100000,
+      "Z": -100000
+    },
+    "Max": {
+      "X": -250,
+      "Y": 100000,
+      "Z": 100000
+    },
+    "Mode": "bulb",
+    "Color": {
+      "R": 0.85,
+      "G": 0.58,
+      "B": 0.25
+    },
+    "FaceUp": 1,
+    "FaceSide": 1,
+    "FaceDown": 1,
+    "Base": {
+      "R": 0.05,
+      "G": 0.045,
+      "B": 0.035
+    },
+    "BulbLocation": {
+      "X": -325,
+      "Y": 160,
+      "Z": 230
+    },
+    "RadiusCm": 420,
+    "Wrap": 0.4,
+    "Falloff": 1.5,
+    "Note": "the landing behind the south wall: its own bare bulb only (the room's light stops at the door's stop)"
+  },
+  {
+    "Name": "apartment__night__street",
+    "Set": "apartment",
+    "Variant": "night",
+    "Index": 0,
+    "Id": "street",
+    "Min": {
+      "X": 262,
+      "Y": -100000,
+      "Z": -100000
+    },
+    "Max": {
+      "X": 100000,
+      "Y": 100000,
+      "Z": 100000
+    },
+    "Mode": "flat",
+    "Color": {
+      "R": 0.0744,
+      "G": 0.0792,
+      "B": 0.084
+    },
+    "FaceUp": 1.05,
+    "FaceSide": 0.82,
+    "FaceDown": 0.45,
+    "Base": {
+      "R": 0,
+      "G": 0,
+      "B": 0
+    },
+    "BulbLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "RadiusCm": 0,
+    "Wrap": 0,
+    "Falloff": 0,
+    "Note": "outside the window by night: the sodium-dark street"
+  },
+  {
+    "Name": "apartment__night__below",
+    "Set": "apartment",
+    "Variant": "night",
+    "Index": 1,
+    "Id": "below",
+    "Min": {
+      "X": -100000,
+      "Y": -100000,
+      "Z": -100000
+    },
+    "Max": {
+      "X": 100000,
+      "Y": 100000,
+      "Z": -40
+    },
+    "Mode": "flat",
+    "Color": {
+      "R": 0.0744,
+      "G": 0.0792,
+      "B": 0.084
+    },
+    "FaceUp": 1.05,
+    "FaceSide": 0.82,
+    "FaceDown": 0.45,
+    "Base": {
+      "R": 0,
+      "G": 0,
+      "B": 0
+    },
+    "BulbLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "RadiusCm": 0,
+    "Wrap": 0,
+    "Falloff": 0,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__night__landing",
+    "Set": "apartment",
+    "Variant": "night",
+    "Index": 2,
+    "Id": "landing",
+    "Min": {
+      "X": -100000,
+      "Y": -100000,
+      "Z": -100000
+    },
+    "Max": {
+      "X": -250,
+      "Y": 100000,
+      "Z": 100000
+    },
+    "Mode": "bulb",
+    "Color": {
+      "R": 0.85,
+      "G": 0.58,
+      "B": 0.25
+    },
+    "FaceUp": 1,
+    "FaceSide": 1,
+    "FaceDown": 1,
+    "Base": {
+      "R": 0.05,
+      "G": 0.045,
+      "B": 0.035
+    },
+    "BulbLocation": {
+      "X": -325,
+      "Y": 160,
+      "Z": 230
+    },
+    "RadiusCm": 420,
+    "Wrap": 0.4,
+    "Falloff": 1.5,
+    "Note": ""
+  }
+]
