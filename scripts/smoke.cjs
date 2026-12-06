@@ -2235,6 +2235,13 @@ async function okoyeBench(browser) {
     return { gains: sc.streetGains.length, calls: i.drawCalls, tris: i.triangles };
   });
   const streetOk = street.gains > 0 && street.calls < 150 && street.tris < 50000;
+  // r2 light leaks: the dark backing outside the shell's joins is in, drawn, and stops nobody
+  const backer = await page.evaluate(() => {
+    const sc = window.__game.scenes.current;
+    const m = sc.scene.getObjectByName('shell_backer');
+    return { found: !!m, visible: !!m?.visible, colliders: sc.collision.boxes.filter((b) => b.name === 'shell_backer').length };
+  });
+  check("1.2: the shell's backing is in (cracks at the joins show wall, not sky), with no collider", backer.found && backer.visible && backer.colliders === 0, JSON.stringify(backer));
   await until(page, () => window.__game.objectives.current === '1_2_take');
   await aim(page, [-0.6, 0, 1.25], [-0.8, 0.98, 0.45]);
   await until(page, () => window.__game.interaction.target?.id === '1_2_screen');
