@@ -157,6 +157,9 @@ const CLOSET_FLOOR = 0.04;
  * held-key set, which holds the movement keys too (its Action type names only the buttons).
  */
 const MOVE_KEYS = ['forward', 'back', 'left', 'right'] as unknown as readonly [Action, Action, Action, Action];
+/** The held set's static: a cool CRT blue-white (a pure white read as a lamp), and its gain at full battery. */
+const HELD_SCREEN_TINT = '#c8dcf0';
+const HELD_SCREEN_GAIN = 0.95;
 /** Hiss loop (volume): her own set in her arms (the CRT's and the father's: scenes.json p1 sounds). */
 const HISS_HELD = 0.032;
 /**
@@ -424,14 +427,14 @@ export default class P1Scene extends FlatScene {
     // the small set
     this.tv = ctx.assets.getModel('model.prop.portable_tv');
     const scr = findMesh(this.tv, 'emit_screen');
-    this.tvScreen = scr ? this.liveScreen(scr, [0.5, 0, 1, 0.5], 1.15, '#eef6ff') : this.own(createPS1Material());
+    this.tvScreen = scr ? this.liveScreen(scr, [0.5, 0, 1, 0.5], HELD_SCREEN_GAIN, HELD_SCREEN_TINT) : this.own(createPS1Material());
     this.tvLight = createLight(this.lightDef('tv')) as THREE.PointLight;
     // the light sits just off the glass, level with the case front (which it only grazes, so the
     // case never flares) and washes what faces the screen: the mother's front, Leah's face, walls
     this.lightOnSet();
     // the battery lamp: a strip on the front panel under the dials, facing her when she holds
-    // the set, and a soft halo round it so it reads at 320x240 (several pixels in the hold).
-    // The diegetic indicator (an emit_led slot on SM_PortableTV in the next art pass).
+    // the set, and a soft halo round it so it reads at 320x240 (several pixels in the hold); it
+    // sits in the BATT window painted on SM_PortableTV's panel (TV_LED_AT / TV_LED_SIZE).
     this.tvLed = this.own(createPS1Material({ color: '#000000', emissive: '#58b84e', noSnap: true }));
     const led = new THREE.Mesh(new THREE.BoxGeometry(TV_LED_SIZE[0], TV_LED_SIZE[1], 0.003), this.tvLed);
     led.position.set(...TV_LED_AT);
@@ -1232,7 +1235,7 @@ export default class P1Scene extends FlatScene {
     }
     const b = this.phase === 'walk' || this.phase === 'fail' ? this.battery.brightness(t, calm) : 1;
     const k = this.flicker();
-    this.tvScreen.userData.staticGain = 1.15 * b * fk * held;
+    this.tvScreen.userData.staticGain = HELD_SCREEN_GAIN * b * fk * held;
     if (this.tvKeyTo >= 0) {
       // the closing door comes between the set and her face: the key follows the leaf's angle
       const d = this.doors.closetL.deg;

@@ -178,11 +178,15 @@ without touching the silhouette first:
 <blender python> art/build_leah.py                 # SK_Leah         A_Leah_Idle, A_Leah_SitStep
 <blender python> art/build_citizens.py             # SK_Citizen_A/B/C  A_Citizen_Idle, A_Citizen_Walk
 <blender python> art/props/build_cast_props.py     # SM_PortableTV (emit_screen, SOCKET_Light, SOCKET_Grip, UCX)
+<blender python> art/props/build_hung_suit.py      # SM_Apt_HungSuit (Leah's suit on its hook: emit_screen, SOCKET_Light)
 ```
 
 Extra takes are loops/holds for cutscenes; their previews are `SK_<Name>_<Take>_*.png`.
-`SM_PortableTV`'s `emit_screen` carries a painted snow frame; a scene that wants live
-static applies the static material to it itself.
+`SM_PortableTV`'s `emit_screen` (UV 0..1 over the domed glass) carries a painted snow frame;
+a scene that wants live static applies the static material to it itself (P.1: `liveScreen`).
+`SM_Apt_HungSuit` is her suit built and painted like SK_Leah's (peoplekit `suit_crt`,
+`paint_housing`, `paint_webbing`, the Halcyon decals); `build_fp_arms.py`'s TakeSuit grips its
+chest unit at the centre the script prints (`HUNG_SUIT_CHEST` there: keep them in step).
 
 ### Citizens (`SK_Citizen_A/B/C`)
 

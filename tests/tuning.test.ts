@@ -167,6 +167,35 @@ describe('tuning: hold and lock timing', () => {
     expect(s2.held).toBeCloseTo(0.5, 9);
   });
 
+  it('listening: matched and resting on a cap (the scope lights its listen lamp), never without a cap, frozen or off target', () => {
+    const s = new TuningState(puzzle());
+    s.value = s.solution();
+    s.update(0.2);
+    expect(s.listening).toBe(false); // no cap: the hold just grows
+    s.held = 0;
+    s.holdCap = 0.3;
+    s.update(0.1);
+    expect(s.listening).toBe(false); // under the cap, still filling
+    for (let i = 0; i < 30; i++) s.update(1 / 60);
+    expect(s.listening).toBe(true);
+    s.frozen = true;
+    expect(s.listening).toBe(false);
+    s.frozen = false;
+    s.value = 1;
+    expect(s.listening).toBe(false); // off target
+    s.value = s.solution();
+    s.holdCap = Infinity;
+    expect(s.listening).toBe(false);
+  });
+
+  it('1.2 drifts gently: a target that only just leaves the tolerance, slowly (a handful of corrections under the talk, FEEL r5 #6)', () => {
+    const d = readGameData().tuning!.puzzles['1_2_adeyemi'];
+    expect(d.drift!.amount).toBeLessThan(d.tolerance * 2);
+    let maxRate = 0;
+    for (let t = 0; t < 30; t += 0.01) maxRate = Math.max(maxRate, Math.abs(driftWave(t + 0.01, d.drift!.amount, d.drift!.period) - driftWave(t, d.drift!.amount, d.drift!.period)) / 0.01);
+    expect(maxRate).toBeLessThan(0.4);
+  });
+
   it('drift: while drifting the target wanders off a held match, eases in and settles back to the authored target', () => {
     const s = new TuningState(puzzle({ drift: { amount: 0.7, period: 7 } }));
     const f0 = s.target;

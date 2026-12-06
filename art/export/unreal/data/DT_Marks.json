@@ -529,8 +529,8 @@
     "Scene": "1_2",
     "Mark": "suit_counter",
     "Location": {
-      "X": -10,
-      "Y": -52,
+      "X": -13,
+      "Y": -108,
       "Z": 95.5
     },
     "Yaw": 180,
@@ -630,18 +630,43 @@
     "Mark": "figure_dusk",
     "Location": {
       "X": -1395,
-      "Y": -710,
+      "Y": -740,
       "Z": 0
     },
-    "Yaw": 0,
-    "MeshYaw": -90,
+    "Yaw": 27.3133,
+    "MeshYaw": -62.6867,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -330,
+      "Y": -190,
+      "Z": 0
+    },
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    }
+  },
+  {
+    "Name": "1_2__shop_bell",
+    "Scene": "1_2",
+    "Mark": "shop_bell",
+    "Location": {
+      "X": -331.4,
+      "Y": 171.6,
+      "Z": 212.8
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Model": "model.figure",
+    "Model": "",
     "HasGaze": false,
     "GazeLocation": {
       "X": 0,

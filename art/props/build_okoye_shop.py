@@ -71,6 +71,8 @@ N = 256
 # room
 RX, RZ, H = 3.0, 3.5, 2.9
 WIN = (-2.7, 0.9, 0.75, 2.35)      # x0, x1, sill, head
+WIN_TRANSOM = 2.02                 # the transom's centre line
+WIN_PIECE = 0.6                    # the window's bars are cut into pieces no longer than this
 FDOOR = (1.35, 2.35, 2.15)         # x0, x1, head
 BDOOR = (1.6, 2.5, 2.1)
 FRONT_T = 0.2
@@ -756,13 +758,18 @@ def shop_window(mat):
     m = mesh()
     x0, x1, y0, y1 = WIN
     z = RZ + 0.06
-    fw = 0.07
-    # frame round the opening, two mullions, a transom
-    box3(m, ((x0 + x1) / 2, y1 - fw / 2, z), (x1 - x0, fw, 0.09), R_FRAME)
-    box3(m, ((x0 + x1) / 2, y0 + fw / 2, z), (x1 - x0, fw, 0.09), R_FRAME)
-    for x in (x0 + fw / 2, x1 - fw / 2, x0 + (x1 - x0) / 3, x0 + 2 * (x1 - x0) / 3):
-        box3(m, (x, (y0 + y1) / 2, z), (fw if x in (x0 + fw / 2, x1 - fw / 2) else 0.05, y1 - y0, 0.09), R_FRAME)
-    box3(m, ((x0 + x1) / 2, 2.02, z), (x1 - x0, 0.05, 0.08), R_FRAME)
+    # frame round the opening, two mullions, a transom. ART r5 #4: the bars were 5 cm (1-2 px at
+    # 320x240 from inside the shop), so the vertex snap stepped and doubled them along their length;
+    # now 8-9 cm, and every bar is cut into pieces of at most WIN_PIECE (slab), so the snap moves
+    # short spans, not one 3.6 m quad, and the atlas's affine swim stays small
+    fw, mw, tw = 0.09, 0.08, 0.08
+    slab(m, ((x0 + x1) / 2, y1 - fw / 2, z), (x1 - x0, fw, 0.1), R_FRAME, piece=WIN_PIECE)
+    slab(m, ((x0 + x1) / 2, y0 + fw / 2, z), (x1 - x0, fw, 0.1), R_FRAME, piece=WIN_PIECE)
+    for x, w in ((x0 + fw / 2, fw), (x1 - fw / 2, fw), (x0 + (x1 - x0) / 3, mw), (x0 + 2 * (x1 - x0) / 3, mw)):
+        n = int(math.ceil((y1 - y0) / WIN_PIECE - 1e-6))
+        for i in range(n):
+            box3(m, (x, y0 + (y1 - y0) * (i + 0.5) / n, z), (w, (y1 - y0) / n, 0.1), R_FRAME, seed=i)
+    slab(m, ((x0 + x1) / 2, WIN_TRANSOM, z), (x1 - x0, tw, 0.09), R_FRAME, piece=WIN_PIECE)
     # the display bay: a low stage under the glass, felt on top, its front boarded
     bz0, bz1 = RZ - 0.55, RZ
     by = 0.62
@@ -784,11 +791,12 @@ def shop_window(mat):
     ob = m.to_object('SM_ShopWindow', mat)
     # the glass: three lights below the transom, one above, slightly inside the frame
     glass = []
-    lights = [(x0 + 0.07, x0 + (x1 - x0) / 3 - 0.025), (x0 + (x1 - x0) / 3 + 0.025, x0 + 2 * (x1 - x0) / 3 - 0.025), (x0 + 2 * (x1 - x0) / 3 + 0.025, x1 - 0.07)]
+    m3, h3 = (x1 - x0) / 3, 0.035
+    lights = [(x0 + 0.08, x0 + m3 - h3), (x0 + m3 + h3, x0 + 2 * m3 - h3), (x0 + 2 * m3 + h3, x1 - 0.08)]
     gz = RZ + 0.05
     g = mesh()
     for a, b in lights:
-        for lo, hi in ((y0 + 0.07, 1.995), (2.045, y1 - 0.07)):
+        for lo, hi in ((y0 + 0.08, WIN_TRANSOM - h3), (WIN_TRANSOM + h3, y1 - 0.08)):
             g.grid(lambda u, v, a=a, b=b, lo=lo, hi=hi: TR(a + (b - a) * u, lo + (hi - lo) * v, gz), 2, 2, R_GLASS)
     gob = g.to_object('emit_glass', mat)
     gob.parent = ob
@@ -945,7 +953,10 @@ def counter(mat):
     for k, (dx, dz) in enumerate(((0.01, 0.0), (-0.015, 0.01), (0.0, -0.015))):
         cyl3(m, (-1.55 + dx, t + 0.05, -0.12 + dz), (-1.55 + dx * 3, t + 0.2, -0.12 + dz * 3), 0.006, 4, R_RED if k == 1 else R_DARKM)
     ob = m.to_object('SM_ShopCounter', mat)
-    cols = ucx_game('SM_ShopCounter', [((0, Ht / 2, 0.0), (L + 0.04, Ht, D + 0.06))])
+    # the hull reaches the top board's upper face (Ht + 0.02), not just Ht: a crouched eye level with
+    # the counter must not see over a collider that sits under the visible lip (FEEL r5 #9)
+    top = Ht + 0.02
+    cols = ucx_game('SM_ShopCounter', [((0, top / 2, 0.03), (L + 0.04, top, D + 0.06))])
     return ob, cols, [], []
 
 

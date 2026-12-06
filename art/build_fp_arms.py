@@ -5,7 +5,7 @@ model.arms.leah_young), the hands the player sees in her own view.
     <blender python> art/build_fp_arms.py -- [rig=adult|young] [no-previews]
 
 Two rigs, one script, built only from the shoulders down (a first-person arms mesh, as
-UE5's SK_Mannequin_Arms): sleeves, cuffs and hands, low poly (under 1,200 triangles),
+UE5's SK_Mannequin_Arms): sleeves, cuffs and hands, low poly (under 1,000 triangles a rig),
 on the people's Mannequin skeleton (root, pelvis, spine_01-03, neck_01, head, clavicle /
 upperarm / lowerarm / hand, and the Mannequin's fingers: thumb_01-03, index_01-03,
 middle_01-03, ring_01-03, pinky_01-03, each side), so the takes retarget to the UE5
@@ -72,7 +72,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FLAGS, KV = ck.parse_args(sys.argv)
 FPS = 30
 A_POSE = 40.0
-TRI_BUDGET = 1200
+TRI_BUDGET = 1000
 
 # atlas regions (256 px, y up)
 R_SLEEVE = (0, 0, 128, 128)
@@ -232,13 +232,25 @@ def build_arm(b):
     a_, b_ = frame_for(d, FRONT)  # a_ = ha (out), b_ = front
     ce = L1 + L2 + SP.cuff_end
     cr = SP.cuff_r
+    # the sleeve's rows: shoulder, upper arm, the elbow, then the forearm in folds (ART r5 #3: the
+    # forearm read as a stick): the cloth bunches over the elbow's crease and again where the cuff
+    # sits on the wrist, each fold a ring a little fuller on one side, the troughs pulled in
+    def fa(k, f):
+        return (SP.r_fa[0] * f, SP.r_fa[1] * f, SP.r_fa[2] * f)
     rows = [
         (-0.012, (SP.r_sh[0] * 0.88, SP.r_sh[1] * 0.92, SP.r_sh[2] * 0.92), {'clavicle_l': 0.45, 'upperarm_l': 0.55}),
         (0.045, SP.r_sh, {'upperarm_l': 0.9, 'clavicle_l': 0.1}),
         (L1 * 0.5, SP.r_up, {'upperarm_l': 1.0}),
+        (L1 * 0.86, (SP.r_el[0] * 1.03, SP.r_el[1] * 1.04, SP.r_el[2] * 1.02), {'upperarm_l': 0.85, 'lowerarm_l': 0.15}),
         (L1, SP.r_el, {'upperarm_l': 0.5, 'lowerarm_l': 0.5}),
-        (L1 + L2 * 0.5, SP.r_fa, {'lowerarm_l': 1.0}),
+        (L1 + L2 * 0.17, fa(0, 1.08), {'lowerarm_l': 0.85, 'upperarm_l': 0.15}),
+        (L1 + L2 * 0.33, fa(1, 0.96), {'lowerarm_l': 1.0}),
+        (L1 + L2 * 0.52, fa(2, 1.05), {'lowerarm_l': 1.0}),
+        (L1 + L2 * 0.70, fa(3, 0.95), {'lowerarm_l': 1.0}),
     ]
+    # the folds' fuller side turns round the arm from fold to fold (radians), troughs stay round
+    FOLD = {L1 + L2 * 0.17: (0.10, 2.6), L1 + L2 * 0.33: (0.05, 0.4), L1 + L2 * 0.52: (0.08, 4.2), L1 + L2 * 0.70: (0.05, 1.5), L1 * 0.86: (0.06, 3.1)}
+    SIDES = 10
     if SP.sleeve == 'cardigan':
         # her mother's cardigan: the rib cuff (a band, wider) down over her wrist and the base of her hand
         rows += [
@@ -251,7 +263,17 @@ def build_arm(b):
             (ce, cr, {'lowerarm_l': 1.0}),
             (ce - 0.008, (cr[0] * 0.80, cr[1] * 0.82, cr[2] * 0.81), {'lowerarm_l': 1.0}),
         ]
-    rs = [Ring(S + d * t, prof(8, r[0], r[1], r[2], 2.2), w, a_, b_) for t, r, w in rows]
+    def ring_pts(t, r):
+        pts = prof(SIDES, r[0], r[1], r[2], 2.2)
+        if t not in FOLD:
+            return pts
+        amp, ph = FOLD[t]
+        out = []
+        for j, (x, y) in enumerate(pts):
+            k = 1.0 + amp * max(0.0, math.cos(2 * math.pi * j / SIDES - ph)) ** 2 - amp * 0.35
+            out.append((x * k, y * k))
+        return out
+    rs = [Ring(S + d * t, ring_pts(t, r), w, a_, b_) for t, r, w in rows]
     vl = [1.0 - (t - rows[0][0]) / (rows[-2][0] - rows[0][0]) * 0.94 for t, _, _ in rows]
     vl[-1] = vl[-2] + 0.03
     b.loft(rs, R_SLEEVE, v_list=vl)
@@ -575,12 +597,14 @@ def resolve(v, frame):
 
 
 class Take:
-    def __init__(self, name, seconds, r=None, l=None, obj=None, clav=None, breath=0.0, breath_hz=0.25, loop=False, marks=None, socket=None):
+    def __init__(self, name, seconds, r=None, l=None, obj=None, clav=None, breath=0.0, breath_hz=0.25, loop=False, marks=None, socket=None,
+                 contact_at=None):
         self.name, self.seconds = name, seconds
         self.r, self.l, self.obj, self.clav = r, l, obj, clav
         self.breath, self.breath_hz, self.loop = breath, breath_hz, loop
         self.marks = marks or {}
         self.socket = socket   # (socket name, grab time): the prop's frame relative to hand_r at that time
+        self.contact_at = contact_at   # the contact in the held object's frame (x side, y up, z front), else its pivot
 
     def pose_at(self, t):
         frame = None
@@ -793,6 +817,32 @@ def phone_hand(screen_at, tilt=0.0):
     return H(tuple(w), tuple(f), tuple(n), pole=(1, -0.2, -1), curl=PHONE_CURL, thumb=PHONE_THUMB)
 
 
+# SM_Apt_HungSuit (art/props/build_hung_suit.py: keep in step), in its hook's frame (x its side, y up,
+# z its front): the chest unit's centre, its turn on the hook (degrees about the vertical), and
+# the hook seen from the chest unit's centre
+HUNG_SUIT_CHEST_FRAME = (0.0, -0.40, 0.1675)
+HUNG_SUIT_TURN = -5.0
+HUNG_SUIT_HOOK = (0.0, 0.40, -0.1675)
+
+
+def _suit_turn(v):
+    """A vector in the chest unit's own frame -> the hook's frame (the unit hangs turned HUNG_SUIT_TURN)."""
+    a = math.radians(HUNG_SUIT_TURN)
+    x, y, z = v
+    return (x * math.cos(a) + z * math.sin(a), y, -x * math.sin(a) + z * math.cos(a))
+
+
+def suit_grip(x, y, z):
+    """A point (x side, y up, z front) from the chest unit's centre -> the hook's frame."""
+    dx, dy, dz = _suit_turn((x, y, z))
+    c = HUNG_SUIT_CHEST_FRAME
+    return (c[0] + dx, c[1] + dy, c[2] + dz)
+
+
+def suit_dir(v):
+    return _suit_turn(v)
+
+
 def adult_takes():
     D, DL = DOWN, DOWN_L
     takes = [Take('Idle', 4.0, r=[(0, D), (2, D.moved((0, 0.004, 0.006))), (4, D)], l=[(0, DL), (2, DL.moved((0, 0.004, 0.006))), (4, DL)], loop=True)]
@@ -831,21 +881,35 @@ def adult_takes():
         (1.95, fpre.moved((0, 0.01, 0.0))), (2.6, D)],
         clav=[(0, (0, 0)), (0.6, (6, 2)), (1.7, (6, 2)), (2.5, (0, 0))], marks={'Reach': 0.72, 'Release': 1.7}))
 
-    # TakeSuit: both hands to the boxes' top corners under the hook (the hook straight ahead), grip,
-    # lift it off, draw it down to her chest and on, out of view
-    s_grab = Frame((0, 0.40, 0.17), (0, -1, 0), (0, 0, 1))      # the hook: its front (the chest screen) toward her eye
-    s_lift = Frame((0, 0.39, 0.23), (0, -1, 0.05), (0, 0.03, 1))
-    s_draw = Frame((0, 0.33, 0.0), (0, -1, 0.35), (0, 0.3, 1))
-    s_on = Frame((0, 0.20, -0.30), (0, -1, 0.6), (0, 0.55, 1))
-    # grips in the hook's frame (x its side, y up, z its front): the hands on the chest box's top corners
-    g_r = H((0.13, -0.20, 0.10), (-0.3, 0.3, -0.9), (0.5, 0.8, 0.2), pole=(1, -0.6, 0.3), curl=(0.9, 1.0, 1.05, 1.1), thumb=(0.4, 0.3, 0.4))
-    g_l = g_r.mirrored()
-    open_r = H((0.17, 0.28, -0.20), (-0.2, 0.75, 0.6), (0.9, -0.1, -0.3), pole=(1, -0.3, -0.6), curl=(0.2, 0.25, 0.3, 0.35), thumb=(0.05, 0.4, 0.1))
-    takes.append(Take('TakeSuit', 2.7, obj=[(0, s_grab), (0.78, s_grab), (1.08, s_lift), (1.6, s_draw), (2.15, s_on), (2.7, s_on)],
-        r=[(0.0, D), (0.5, open_r), (0.78, ('obj', g_r)), (2.15, ('obj', g_r)), (2.7, D)],
-        l=[(0.0, DL), (0.55, open_r.mirrored()), (0.82, ('obj', g_l)), (2.15, ('obj', g_l)), (2.7, DL)],
-        clav=[(0, (0, 0)), (0.7, (8, 6)), (1.1, (8, 9)), (1.8, (4, 2)), (2.6, (0, 0))],
-        marks={'Reach': 0.78, 'Grab': 0.8, 'Release': 2.15}, socket=('SOCKET_Suit', 1.0)))
+    # TakeSuit (ART r5 #3): both hands round the chest unit's flanks (the interactable marks the
+    # chest unit: the take's contact is its centre, so the aim never tips the view up to the hook),
+    # lift it off the hook, draw it in to her, a held look at its standby static (the screen square
+    # to her eye, low in the frame), then down out of view: she puts it on. The aim on the world
+    # target eases out while she draws it in (AimOut), so the held look is in the eye's frame.
+    def suit_at(chest, front, up):
+        """The hook's frame (the prop's pivot) for the chest unit's centre at `chest`, its screen toward `front`."""
+        f = Frame(chest, front, up)
+        return Frame(f.to_view(HUNG_SUIT_HOOK), front, up)
+    s_grab = suit_at((0, 0.40, -0.06), (0, -1, 0), (0, 0, 1))
+    s_lift = suit_at((0, 0.39, 0.0), (0, -1, 0.04), (0, 0.04, 1))
+    s_draw = suit_at((0, 0.43, -0.02), (0, -0.99, 0.1), (0, 0.1, 1))
+    s_look = suit_at((0, 0.42, -0.04), (0, -0.99, 0.13), (0, 0.13, 0.99))
+    s_look2 = suit_at((0.004, 0.415, -0.048), (0.03, -0.99, 0.15), (0, 0.15, 0.99))
+    s_down = suit_at((0, 0.22, -0.46), (0, -0.6, 0.8), (0, 0.8, 0.6))
+    # grips in the hook's frame (x its side, y up, z its front): the palms on the flanks' front half,
+    # fingers forward along them, the thumbs hooked over the bezel's top rail
+    g_r = H(suit_grip(0.185, -0.05, 0.10), suit_dir((-0.1, -0.35, -1)), suit_dir((1, -0.15, 0.1)), pole=(1, -0.8, 0.1),
+            curl=(0.45, 0.55, 0.62, 0.7), thumb=(0.5, 1.1, 0.4))
+    g_l = H(suit_grip(-0.185, -0.05, 0.10), suit_dir((0.1, -0.35, -1)), suit_dir((-1, -0.15, 0.1)), pole=(-1, -0.8, 0.1),
+            curl=(0.45, 0.55, 0.62, 0.7), thumb=(0.5, 1.1, 0.4))
+    open_r = H((0.25, 0.30, -0.06), (-0.1, 1, -0.15), (1, 0.05, 0.1), pole=(1, -0.6, -0.4), curl=(0.15, 0.2, 0.25, 0.3), thumb=(0.05, 0.4, 0.1))
+    tk = Take('TakeSuit', 3.3, obj=[(0, s_grab), (0.78, s_grab), (1.05, s_lift), (1.55, s_draw), (1.85, s_look), (2.5, s_look2), (3.05, s_down), (3.3, s_down)],
+        r=[(0.0, D), (0.5, open_r), (0.78, ('obj', g_r)), (2.95, ('obj', g_r)), (3.3, D)],
+        l=[(0.0, DL), (0.55, open_r.mirrored()), (0.81, ('obj', g_l)), (2.95, ('obj', g_l)), (3.3, DL)],
+        clav=[(0, (0, 0)), (0.7, (9, 4)), (1.1, (9, 7)), (1.8, (5, 3)), (2.6, (5, 3)), (3.2, (0, 0))],
+        breath=0.003, breath_hz=0.3,
+        marks={'Reach': 0.78, 'Grab': 0.8, 'AimOut': 1.0, 'AimOutEnd': 1.7, 'Release': 2.75}, socket=('SOCKET_Suit', 1.0), contact_at=HUNG_SUIT_CHEST_FRAME)
+    takes.append(tk)
 
     # PhoneRead: the right hand brings the phone up into view, upright, its screen square to her eye;
     # held while she reads (the hand settles, a breath), lowered. The pose is solved from where the
@@ -880,10 +944,12 @@ def young_takes():
     D, DL = DOWN, DOWN_L
     takes = [Take('Idle', 4.0, r=[(0, D), (2, D.moved((0, 0.004, 0.006))), (4, D)], l=[(0, DL), (2, DL.moved((0, 0.004, 0.006))), (4, DL)], loop=True)]
     # the TV: base centre, screen toward her eye, tilted back so she looks down into it
-    tilt = 0.48
+    # (ART r5 #3: held about 10 % of the frame lower than it was, so it sits in the lower third
+    # and the room shows over it; tilted back a little more, she looks down into the glass)
+    tilt = 0.52
     up = (0, math.sin(tilt), math.cos(tilt))
     front = (0, -math.cos(tilt), math.sin(tilt))
-    tv = lambda dz, dp=0.0: Frame((0, 0.29 + dp * 0.3, -0.175 + dz), front, (up[0], up[1] + dp, up[2]))  # noqa: E731
+    tv = lambda dz, dp=0.0: Frame((0, 0.285 + dp * 0.3, -0.205 + dz), front, (up[0], up[1] + dp, up[2]))  # noqa: E731
     # her arms round its sides from her side, hands at the back corners, fingers curled round the back
     g_r = H((0.142, -0.03, 0.085), (-0.15, 0.62, -0.77), (0.8, -0.2, 0.55), pole=(1, -0.6, 0.6), curl=(0.6, 0.65, 0.72, 0.8), thumb=(0.45, 0.9, 0.4))
     g_l = g_r.mirrored().moved((0.03, 0, 0))   # the case is off-centre: its left side is nearer the base's centre
@@ -934,13 +1000,14 @@ def make_socket(ao, take, name, t):
 
 def contact(ao, take):
     """Where the take touches its target at Reach, in the eye frame (x right, forward, up): the held
-    object's pivot for a two-handed take, else the right index fingertip. The runtime aims the take so
+    object's pivot for a two-handed take (or its `contact_at` point: the part the interactable marks,
+    e.g. the hung suit's chest unit), else the right index fingertip. The runtime aims the take so
     this point lands on the world target."""
     t = take.marks['Reach']
     apply_pose(ao, take, t)
     _, _, frame = take.pose_at(t)
     if frame is not None:
-        p = frame.pos
+        p = frame.to_view(take.contact_at) if take.contact_at else frame.pos
     else:
         w = ao.pose.bones['index_03_r'].tail - SP.eye
         p = Vector((-w.x, -w.y, w.z))

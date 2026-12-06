@@ -196,11 +196,21 @@ export class MenuSystem implements System {
     return this.ctx.data.ui;
   }
 
-  /** Common OSD corners: label top-left, VCR counter top-right. */
-  private osd(left: string, live = false): string {
+  /** Common OSD corners: label top-left, VCR counter top-right (the tape's time since boot, or `ms`). */
+  private osd(left: string, live = false, ms = performance.now() - BOOT): string {
     return `<div class="osd osd-tl">${left}</div>
-       <div class="osd osd-tr">SP <span${live ? ' class="tc"' : ''}>${timecode(performance.now() - BOOT)}</span></div>`;
+       <div class="osd osd-tr">SP <span${live ? ' class="tc"' : ''}>${timecode(ms)}</span></div>`;
   }
+
+  /**
+   * The run's play time (ms): real time while the state is `playing` or `cutscene` (a frame's
+   * share capped at 100 ms, so a hidden tab or a stalled frame adds nothing), from the last NEW
+   * GAME / PRESS START / PLAY AGAIN (CONTINUE keeps counting). The end card's STOP counter holds
+   * it (ART r5 #10: it showed the page's time since boot, 0:00:01 after a jump to the end).
+   * Unreal: the game instance's play time.
+   */
+  playMs = 0;
+  private playLast = 0;
 
   get isOpen(): boolean {
     return this.el.classList.contains('show');
@@ -243,9 +253,14 @@ export class MenuSystem implements System {
        <div class="foot"><div class="tone">${esc(ui.tone)}</div></div>`,
       (action) => {
         if (action === 'continue') opts.onContinue();
-        else if (action === 'new') opts.onNewGame();
-        else if (action === 'settings') this.showSettings(() => this.showStart(opts, 'settings'));
-        else opts.onStart();
+        else if (action === 'new') {
+          this.playMs = 0;
+          opts.onNewGame();
+        } else if (action === 'settings') this.showSettings(() => this.showStart(opts, 'settings'));
+        else {
+          this.playMs = 0;
+          opts.onStart();
+        }
       },
       // with a save, a stray click must not pick for the player
       { clickAnywhere: !opts.hasSave, focus },
@@ -270,7 +285,7 @@ export class MenuSystem implements System {
     const linkItems = links.map(([id, l]) => `<button type="button" class="link" data-action="link:${esc(id)}">${esc(l.label.toUpperCase())}</button>`).join('');
     this.open(
       'end',
-      `${this.osd(`&#x25A0; ${esc(ui.osd)}`)}
+      `${this.osd(`&#x25A0; ${esc(ui.osd)}`, false, this.playMs)}
        <div class="center">
          <div class="thanks es">${esc(this.ui.hud.endThanks)}</div>
          <div class="es es-logo">${this.logo()}</div>
@@ -285,7 +300,10 @@ export class MenuSystem implements System {
         if (action.startsWith('link:')) {
           const l = opts.links[action.slice(5)];
           if (l?.url) window.open(l.url, '_blank', 'noopener');
-        } else if (action === 'again') opts.onPlayAgain();
+        } else if (action === 'again') {
+          this.playMs = 0;
+          opts.onPlayAgain();
+        }
         else if (action === 'menu') opts.onMainMenu();
       },
       { armAfter: END_TIMING.armed, padKeys: [PAD_A] },
@@ -625,6 +643,10 @@ export class MenuSystem implements System {
 
   /** Once per frame from Game.tick (any state): polls the gamepad for the open card. */
   frame(): void {
+    const now = performance.now();
+    const st = this.ctx.state;
+    if (this.playLast > 0 && (st === 'playing' || st === 'cutscene')) this.playMs += Math.min(100, Math.max(0, now - this.playLast));
+    this.playLast = now;
     this.padPoll?.();
     if (this.ghost) this.ghostFrame();
   }

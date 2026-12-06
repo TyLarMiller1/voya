@@ -1837,7 +1837,7 @@ async function fpArms(browser) {
     started && during.visible && during.owners.includes('arms') && reach.d >= 0 && reach.d < 0.12 && done, JSON.stringify({ during, reach, done }));
 
   // the suit off its hook
-  await aim(page, [2.35, 0, 1.6], [2.55, 1.4, 2.25]);
+  await aim(page, [2.35, 0, 1.6], [2.55, 1.39, 2.16]);
   await until(page, () => window.__game.interaction.target?.id === '1_1_suit');
   await page.keyboard.down('KeyE');
   await frames(page, 3);
@@ -1888,6 +1888,91 @@ async function fpArms(browser) {
   await shot(page, 'arms-1_2-phoneread.png');
   check('arms: 1.2 the phone comes up into the bench shot (A_LeahArms_PhoneRead on the scene camera)', phone.visible && phone.playing === 'A_LeahArms_PhoneRead', JSON.stringify(phone));
   check('no console errors (arms, 1.2)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * First-person props (ART r5 #3): P.1's set is the modelled SOLARTEC (a recessed, domed CRT,
+ * knobs, grille, handle; its own glass lit by the live static) held low in the frame; 1.1's
+ * suit is her suit (T_HungSuit_D, the people kit's housing and webbing) whose chest unit the
+ * take holds up to her eye (its screen on screen, in the frame's middle band); both rigs
+ * under 1,000 triangles with the sleeves' folds.
+ */
+async function fpPropsR5(browser) {
+  const page = await newPage(browser, 'fp-props');
+  const project = (expr) => page.evaluate((expr) => {
+    // eslint-disable-next-line no-new-func
+    const o = new Function('g', `return ${expr}`)(window.__game);
+    const g = window.__game;
+    if (!o) return null;
+    o.updateWorldMatrix(true, false);
+    // the glass's own centre (a prop mesh's pivot is the prop's, e.g. the suit's hook)
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    const p = o.geometry.boundingBox.getCenter(o.position.clone()).applyMatrix4(o.matrixWorld);
+    p.project(g.activeCamera);
+    return { x: +p.x.toFixed(3), y: +p.y.toFixed(3) };
+  }, expr);
+  // P.1: the held set
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('p1_closet_now', true);
+    return g.scenes.goTo('p1', { spawn: 'closet_now' });
+  });
+  await until(page, () => { const g = window.__game; return g.scenes.current?.id === 'p1' && !g.scenes.isLoading && g.state === 'playing' && g.fade.level < 0.05; });
+  await page.evaluate(() => { window.__game.player.pitch = 0; });
+  await frames(page, 12);
+  const tv = await page.evaluate(() => {
+    const t = window.__game.scenes.current.tv;
+    const names = [];
+    let tris = 0;
+    t.traverse((o) => {
+      names.push(o.name);
+      if (o.isMesh && o.visible && o.name !== '' && !o.name.startsWith('UCX_')) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.getAttribute('position').count) / 3;
+    });
+    const scr = t.getObjectByName('emit_screen');
+    return { names: names.filter((n) => n.startsWith('SOCKET_')), tris, live: !!scr && scr.material === window.__game.scenes.current.tvScreen };
+  });
+  const scr = await project('g.scenes.current.tv.getObjectByName("emit_screen")');
+  check('fp props: P.1 the held set is the modelled portable (its own glass live, grip socket, > 300 tris) and sits low in the frame, level gaze',
+    tv.live && tv.tris > 300 && tv.names.includes('SOCKET_Grip') && scr && scr.y < -0.2 && scr.y > -0.95 && Math.abs(scr.x) < 0.4,
+    JSON.stringify({ tv, scr }));
+  await shot(page, 'fp-props-p1-hold.png');
+  check('no console errors (fp props, P.1)', page.errors.length === 0, page.errors.join('\n'));
+
+  // 1.1: the suit held up to her eye
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_1' && g.cutscenes.playing === '1_1_wake'; });
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  const suitTex = await page.evaluate(() => {
+    let tex = '';
+    window.__game.scenes.current.set.suit.traverse((o) => {
+      const m = o.isMesh ? o.material : null;
+      const src = m?.map ? `${m.map.name} ${m.map.source?.data?.src ?? ''} ${m.map.userData?.src ?? ''}` : '';
+      if (/HungSuit/.test(src)) tex = 'T_HungSuit_D';
+      else if (!tex && m?.map) tex = src;
+    });
+    return tex;
+  });
+  await aim(page, [2.35, 0, 1.6], [2.55, 1.39, 2.16]);
+  await until(page, () => window.__game.interaction.target?.id === '1_1_suit');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  await until(page, () => window.__game.player.arms.playing === 'A_LeahArms_TakeSuit');
+  await until(page, () => window.__game.player.arms.t >= 2.0);
+  const held = await project('g.scenes.current.set.suit.getObjectByName("emit_screen")');
+  const rigs = await page.evaluate(() => {
+    let tris = 0;
+    window.__game.player.arms.model?.traverse((o) => { if (o.isMesh && o.name.startsWith('SK_')) tris += o.geometry.index.count / 3; });
+    return tris;
+  });
+  await shot(page, 'fp-props-1_1-suit-look.png');
+  check('fp props: 1.1 the suit (T_HungSuit_D) held up to her eye: its screen in the frame\'s middle band at the look, the arms rig under 1,000 triangles',
+    suitTex === 'T_HungSuit_D' && held && Math.abs(held.x) < 0.3 && held.y > -0.6 && held.y < 0.35 && rigs > 0 && rigs < 1000, JSON.stringify({ suitTex, held, rigs }));
+  check('no console errors (fp props, 1.1)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -3530,11 +3615,13 @@ async function sceneFeelR3(browser) {
   await frames(page, 4);
   const dusk = await page.evaluate(() => {
     const g = window.__game; const sc = g.scenes.current; const t = g.renderer.shadowTint;
-    return { tint: [t.r, t.g, t.b].map((v) => +v.toFixed(3)), grade: +g.renderer.grade.toFixed(2), lamp: +sc.streetLamp.intensity.toFixed(1), amb: sc.ambient ? [sc.ambient.color.r, sc.ambient.color.b].map((v) => +v.toFixed(2)) : null };
+    const m = sc.streetMats[0]?.color;
+    return { tint: [t.r, t.g, t.b].map((v) => +v.toFixed(3)), grade: +g.renderer.grade.toFixed(2), lamp: +sc.streetLamp.intensity.toFixed(1), street: m ? [m.r, m.b].map((v) => +v.toFixed(2)) : null };
   });
   await shot(page, 'feel-r3-1_2-dusk.png');
-  check('1.2: the time skip lands on a graded blue hour (shadows and ambient lean blue, the grade up) with the sodium lamps on',
-    dusk.tint[2] > dusk.tint[0] * 3 && dusk.grade > 1.1 && dusk.lamp > 10 && !!dusk.amb && dusk.amb[1] > dusk.amb[0] * 1.5, JSON.stringify(dusk));
+  // ART r5 #4: the blue hour is the street's (its batches tinted), the room stays warm, the post grade is the day's
+  check('1.2: the time skip lands on the blue hour outside (the street batches blue) against the warm shop, with the sodium lamps on',
+    !!dusk.street && dusk.street[1] > dusk.street[0] * 1.8 && dusk.lamp > 10, JSON.stringify(dusk));
   check('no console errors (scene feel r3, 1.2)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
@@ -4925,6 +5012,103 @@ async function characterKits(browser) {
 }
 
 /**
+ * Phase 3 fix round 5, 1.2 (SHOP): the street bin left out of the window by its sets.json row
+ * name; the shop bell's mark on SM_ShopFrontDoor's SOCKET_Bell; Mrs. Adeyemi's unit staged off
+ * to Okoye's side (his own chest screen turned down), the counter's hull up to its top board (no
+ * prompt through the lip); the dusk graded as two hues (the street's batches blue, the batten
+ * warm, the post grade left alone), two shots (a square-on wide, a long lens on the figure facing
+ * the shop) and a fade that lands on the clock with half a second of black.
+ */
+async function okoyeShopRound5(browser) {
+  const page = await newPage(browser, '1_2-r5');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await inPlay(page);
+  const data = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    const bin = g.data.sets.sets.main_street.placements.find((r) => r.name === 'street_bin_okoye');
+    const door = g.assets.getModel('model.prop.shop_front_door');
+    let sock = null;
+    door?.updateMatrixWorld(true);
+    door?.traverse((o) => { if (o.name.startsWith('SOCKET_Bell')) sock = o.getWorldPosition(o.position.clone()).toArray(); });
+    const bell = sc.bellPos.toArray();
+    const counter = g.data.scenes.scenes['1_2'].marks.suit_counter.pos;
+    const ok = sc.okoyeMark.pos;
+    const screens = [];
+    sc.okoye.traverse((o) => { if (o.isMesh && /^screen_(front|back)/.test(o.name)) screens.push(+(o.material.userData.staticGain ?? 1).toFixed(2)); });
+    // the counter's hull: the tallest collider over the counter's footprint
+    let top = 0;
+    for (const b of sc.collision.boxes) if (b.max.y < 1.3 && b.min.x < -2.5 && b.max.x > 0.8 && b.min.z < 0.2 && b.max.z > 0.5) top = Math.max(top, b.max.y);
+    return { bin: bin ? { asset: bin.asset } : null, sock, bell, apart: +Math.hypot(counter[0] - ok[0], counter[2] - ok[2]).toFixed(2), screens, top: +top.toFixed(3) };
+  });
+  const bellOk = !!data.sock && Math.hypot(data.sock[0] - data.bell[0], data.sock[1] - data.bell[1], data.sock[2] - data.bell[2]) < 0.05;
+  check("1.2 r5: the street bin is a named main_street row (street_bin_okoye), the bell's mark sits on the door's SOCKET_Bell",
+    data.bin?.asset === 'model.city.trash_can' && bellOk, JSON.stringify(data));
+  check("1.2 r5: the suit unit lies off to Okoye's side (> 0.5 m from him), his own screens turned down, the counter's hull up to its top board",
+    data.apart > 0.5 && data.screens.length > 0 && data.screens.every((g) => g < 0.8) && data.top >= 0.965, JSON.stringify(data));
+  // the dusk: straight into the cutscene (the bench is okoyeShop's)
+  await page.evaluate(() => { window.__game.dialogue.stop(); window.__game.cutscenes.play('1_2_dusk'); });
+  const tintDay = await page.evaluate(() => window.__game.renderer.shadowTint.getHex());
+  await until(page, () => window.__game.cutscenes.time >= 6.3 && window.__game.scenes.current.dusk >= 1, null, WAIT);
+  await frames(page, 4);
+  const dusk = await page.evaluate(() => {
+    const g = window.__game; const sc = g.scenes.current; const c = g.activeCamera;
+    const m = sc.streetMats[0]?.color; const bat = sc.battenLight.color;
+    const f = sc.figure.getWorldPosition(sc.figure.position.clone()); f.y += 1.3; f.project(c);
+    return { street: m ? [m.r, m.b].map((v) => +v.toFixed(2)) : null, batten: [bat.r, bat.b].map((v) => +v.toFixed(2)), tint: g.renderer.shadowTint.getHex(), lamp: +sc.streetLamp.intensity.toFixed(1), fov: +c.fov.toFixed(1), fig: [+f.x.toFixed(2), +f.y.toFixed(2)] };
+  });
+  await shot(page, 'shop-r5-dusk-figure.png');
+  check('1.2 r5 dusk: two hues (the street batches blue, the batten warm, the post grade untouched), the lamps on, the cut to a long lens on the figure',
+    !!dusk.street && dusk.street[1] > dusk.street[0] * 1.8 && dusk.batten[0] > dusk.batten[1] * 1.3 && dusk.tint === tintDay && dusk.lamp > 10 && dusk.fov < 22 && Math.abs(dusk.fig[0]) < 0.4 && Math.abs(dusk.fig[1]) < 0.6,
+    JSON.stringify({ ...dusk, tintDay }));
+  const black = await until(page, () => window.__game.cutscenes.playing === '1_2_dusk' && window.__game.fade.level >= 0.999, null, WAIT);
+  const tBlack = await page.evaluate(() => window.__game.cutscenes.time);
+  const left = await until(page, () => window.__game.flags.get('1_2_done') === true, null, WAIT);
+  check('1.2 r5 dusk: the fade lands on the clock (fully black at ~10 s) and leaves after half a second of black, not two',
+    black && left && tBlack >= 9.8 && tBlack < 10.3, JSON.stringify({ black, left, tBlack }));
+  check('no console errors (1.2 r5)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * Phase 3 fix round 5, menus (SHOP): the settings card's backdrop is all but black (the title's
+ * lit sign no longer sits behind the values), and the end card's STOP counter holds the run's
+ * play time (MenuSystem.playMs: real time while playing), not the page's time since boot.
+ */
+async function menusRound5(browser) {
+  const page = await newPage(browser, 'menus-r5');
+  await page.goto(`${BASE}?debug=1`);
+  await onTitle(page);
+  await page.evaluate(() => document.querySelector('#menu [data-action="settings"]')?.click());
+  await until(page, () => window.__game.menus.screen === 'settings');
+  await frames(page, 6);
+  const bg = await page.evaluate(() => {
+    const st = getComputedStyle(document.querySelector('#menu .screen.settings'));
+    const a = /rgba?\(([^)]+)\)/.exec(st.backgroundColor)?.[1].split(',').map(Number);
+    return { alpha: a && a.length === 4 ? a[3] : 1, filter: st.backdropFilter || st.webkitBackdropFilter || '' };
+  });
+  await shot(page, 'menus-r5-settings.png', { still: true });
+  check('settings card: the backdrop is shaded to >= 90 % and greyed (the title sign no longer reads behind the values)', bg.alpha >= 0.9, JSON.stringify(bg));
+  await page.close();
+
+  const p2 = await newPage(browser, 'end-r5');
+  await p2.goto(`${BASE}?debug=1&autostart=1&scene=test_room`);
+  await inPlay(p2);
+  const m0 = await p2.evaluate(() => window.__game.menus.playMs);
+  await frames(p2, 40);
+  const m1 = await p2.evaluate(() => window.__game.menus.playMs);
+  const tc = await p2.evaluate(() => {
+    const g = window.__game;
+    g.menus.playMs = 3723000;
+    g.menus.showEnd({ links: {}, onPlayAgain() {}, onMainMenu() {} });
+    return document.querySelector('#menu .screen.end .osd-tr')?.textContent ?? '';
+  });
+  check("end card: the STOP counter holds the run's play time (it grows while playing; 1:02:03 shown for 3723 s)", m1 > m0 && /1:02:03/.test(tc), JSON.stringify({ m0, m1, tc }));
+  check('no console errors (menus r5)', p2.errors.length === 0, p2.errors.join('\n'));
+  await p2.close();
+}
+
+/**
  * Phase 3 fix round 5, characters: every suit keeps its two screens (Okoye's back included,
  * near flush so the static reads glancing past him); the kids' chest sets are tipped up toward a
  * grown-up's eye (the glass's normal rises) and run a dim but visible static (screenGain >= 0.55);
@@ -5154,7 +5338,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm };
+    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -5206,8 +5390,11 @@ async function feelUiRound3(browser) {
       await walkToWorkR4(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
+      await okoyeShopRound5(browser);
+      await menusRound5(browser);
       await sceneFeelR3(browser);
       await fpArms(browser);
+      await fpPropsR5(browser);
       await characterKits(browser);
       await characterFacesR5(browser);
       await characterArtR3(browser);

@@ -24,6 +24,8 @@ export const TUNING_MIX = {
 const TONE_RATE_OFF = 0.84;
 /** Knob turns (radians) for the full dial travel 0..1. */
 const KNOB_TRAVEL = Math.PI * 1.6;
+/** Interference on the tube per unit of the wander's speed (frequency units a second): the peak speed of 1.2's drift reads as a light snow. */
+const INTERFERENCE_PER_RATE = 3;
 /** At most this many detent clicks a second (a fast spin is a purr, not a buzz). */
 const TICK_HZ = 24;
 
@@ -138,7 +140,10 @@ export class TuningMinigame {
         this.ctx.audio.play(this.ids.tick, { volume: TUNING_MIX.tick, position: this.opts.at, refDistance: 1.5, rate: 0.9 + st.value * 0.25, noCaption: true });
       }
       const layer = st.layer;
+      const drift0 = st.driftOffset;
       st.update(dt);
+      // the wander shows as interference on the tube (its speed, frequency units a second)
+      this.scope.interference(dt > 0 ? Math.min(1, (Math.abs(st.driftOffset - drift0) / dt) * INTERFERENCE_PER_RATE) : 0);
       if (st.justLocked) {
         this.scope.locked();
         this.ctx.audio.play(this.ids.lock, { volume: TUNING_MIX.lock, position: this.opts.at, refDistance: 1.5 });

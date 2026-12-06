@@ -464,7 +464,7 @@
         {"asset": "model.city.tree_bare", "pos": [11.5, 0.15, -43.1], "tag": "furniture"},
         {"asset": "model.city.bin_bags", "pos": [-5.9, 0.15, -13.5], "rotY": 20, "tag": "furniture"},
         {"asset": "model.city.bin_bags", "pos": [36.3, 0.15, -50.95], "rotY": -10, "tag": "furniture"},
-        {"asset": "model.city.trash_can", "pos": [29.2, 0.15, -50.85], "tag": "furniture"},
+        {"asset": "model.city.trash_can", "pos": [29.2, 0.15, -50.85], "tag": "furniture", "name": "street_bin_okoye"},
         {"asset": "model.city.scaffold_bay", "pos": [21.4, 0.15, -52.85], "tag": "furniture"},
         {"asset": "model.city.scaffold_bay", "pos": [24, 0.15, -52.85], "tag": "furniture"},
         {"asset": "model.city.scaffold_bay", "pos": [26.6, 0.15, -52.85], "tag": "furniture"},

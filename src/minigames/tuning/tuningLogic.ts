@@ -18,7 +18,8 @@ import type { TuningPuzzleDef } from '../../data/schema';
  *    (right trigger - left trigger) x `dial.triggers` x dt, clamped to 0..1;
  *  - `detent`: one tactile tick of the knob every `dial.detent` of travel (`ticks`);
  *  - `holdCap`: a scene may cap the hold (seconds) so a layer cannot lock before a
- *    scripted beat has played; `frozen` stops the dial and the hold's growth;
+ *    scripted beat has played (the hold rests at the cap: `listening` while matched there,
+ *    shown on the scope); `frozen` stops the dial and the hold's growth;
  *  - `drift` (the puzzle's optional `drift: { amount, period }`): while a scene sets
  *    `drifting` (1.2: while the hold is capped under the talk), the signal wanders: the
  *    target frequency moves by `driftOffset`, a slow sum of two incommensurate sines
@@ -74,9 +75,18 @@ export class TuningState {
     return this.def.layers[Math.min(this.layer, this.def.layers.length - 1)].frequency + this.driftOffset;
   }
 
-  /** True while the hold is held back below a lock (a scene's cap): the hold bar is not worth showing. */
+  /** True while the hold is held back below a lock (a scene's cap). */
   get capped(): boolean {
     return this.holdCap < this.def.hold;
+  }
+
+  /**
+   * "Listening": the hold is capped and the player has filled it to the cap on a matched trace
+   * (FEEL r5 #6). Nothing is wrong with the dial: Leah is listening; the scope says so (its
+   * listen lamp lit, the bar resting on the cap's notch) and the lock comes once the cap lifts.
+   */
+  get listening(): boolean {
+    return this.capped && !this.frozen && !this.done && this.inTolerance && this.held >= this.holdCap - 1e-6;
   }
 
   /** |live - target| in frequency units. */
