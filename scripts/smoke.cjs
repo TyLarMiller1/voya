@@ -2223,6 +2223,113 @@ async function prologueFixes(browser) {
   await page.close();
 }
 
+async function prologueRound2(browser) {
+  // P.1's closet shots (Leah's eyes, her mother lit by the set, a held-back mouth), the scare with
+  // no sting, the hiss carried over the black into P.2 with a short authored black, and a P.2 skip
+  // that lands on the (unskippable) title cards.
+  const page = await newPage(browser, 'prologue-r2');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await page.evaluate(() => {
+    const g = window.__game;
+    // every sound P.1 plays from here on, and whether it is a jump-scare play
+    window.__played = [];
+    const play = g.audio.play.bind(g.audio);
+    g.audio.play = (id, o) => {
+      window.__played.push([id, !!(o && o.scare)]);
+      return play(id, o);
+    };
+    g.player.teleport([0, 0, -7.95], 180);
+  });
+  await until(page, () => window.__game.cutscenes.playing === 'p1_closet' && window.__game.cutscenes.time > 1.6);
+  const pov = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    const head = s.mother.obj.getObjectByName('head').getWorldPosition(s.tv.position.clone());
+    head.project(g.cutscenes.camera);
+    return { huddle: s.huddle.obj.visible, tvLight: +s.tvLight.intensity.toFixed(2), face: [+head.x.toFixed(2), +head.y.toFixed(2)], cam: g.activeCamera === g.cutscenes.camera };
+  });
+  await shot(page, 'p1-closet-pov.png');
+  check("P.1 closet: Leah's point of view (her body hidden), her mother's face in frame above the subtitles, lit by the set (key > 1)",
+    pov.cam && !pov.huddle && pov.tvLight > 1 && Math.abs(pov.face[0]) < 0.7 && pov.face[1] > -0.3 && pov.face[1] < 0.9, JSON.stringify(pov));
+  // "I love you so much": the jaw never opens past a third of the full flap
+  const mouth = await page.evaluate(async () => {
+    const g = window.__game;
+    const jaw = g.scenes.current.mother.obj.getObjectByName('jaw');
+    if (!jaw) return { none: true };
+    const rest = jaw.quaternion.clone();
+    let max = 0;
+    while (g.cutscenes.playing === 'p1_closet' && g.cutscenes.time < 6.2) {
+      await new Promise((r) => requestAnimationFrame(r));
+      max = Math.max(max, jaw.quaternion.angleTo(rest));
+    }
+    return { maxDeg: +((max * 180) / Math.PI).toFixed(2) };
+  });
+  await shot(page, 'p1-closet-single.png');
+  check('P.1 closet: the mother says "I love you so much" with a held-back, trembling mouth (jaw < 3 deg; full flap 9)', mouth.none || (mouth.maxDeg > 0 && mouth.maxDeg < 3), JSON.stringify(mouth));
+  // the hold, the scare, the black, P.2
+  await until(page, () => window.__game.scenes.current?.phase === 'hold', null, WAIT);
+  await page.evaluate(() => {
+    const g = window.__game;
+    window.__p1hiss = g.scenes.current.hiss;
+    // authored black: game seconds at full black (load frames excluded), until P.2's picture comes up
+    window.__black = 0;
+    let last = performance.now();
+    const f = () => {
+      const now = performance.now();
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (g.fade.level >= 0.99 && !g.scenes.isLoading && g.state !== 'paused') window.__black += dt;
+      if (!(g.scenes.current?.id === 'p2' && g.fade.level < 0.99)) requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+  const toP2 = await until(page, () => window.__game.scenes.current?.id === 'p2' && window.__game.fade.level < 0.99, null, WAIT * 3);
+  const seam = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    return {
+      sameHiss: !!window.__p1hiss && s.hiss === window.__p1hiss,
+      black: +window.__black.toFixed(2),
+      sting: window.__played.some(([id, scare]) => id === 'sfx.scare.sting' || scare),
+      flicker: window.__played.some(([id]) => id === 'sfx.p1.flicker'),
+      scream: window.__played.some(([id]) => id === 'sfx.p1.scream'),
+    };
+  });
+  check("P.1's scare is the flicker and a cut to silence: no jump-scare sting (the demo's three are 1.3, 1.7, 2.7)", toP2 && !seam.sting && seam.flicker && seam.scream, JSON.stringify(seam));
+  check('P.1 -> P.2: her hiss is one sound across the scene change (never a hole while P.2 loads); the black is authored short (< 6 s)', toP2 && seam.sameHiss && seam.black > 1 && seam.black < 6, JSON.stringify(seam));
+  // P.2: the close-up's set in her arms, against her chest
+  const arms = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    const V = s.tv.position.constructor;
+    const hl = s.leah.obj.getObjectByName('hand_l').getWorldPosition(new V());
+    const tv = s.tv.getWorldPosition(new V());
+    return { parent: s.tv.parent === s.scene, above: +(tv.y - hl.y).toFixed(3) };
+  });
+  check("P.2: her set rides in the scene (not on her spine) against her chest, its base at her hands", arms.parent && arms.above > 0 && arms.above < 0.12, JSON.stringify(arms));
+  // skip the morning: it lands on the title, which cannot be skipped
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  const title = await until(page, () => window.__game.cutscenes.playing === 'p2_title', null, WAIT);
+  const logo = await until(page, () => !!document.querySelector('.card-img[alt="DISTORTED LIGHT"]'), null, WAIT);
+  await page.keyboard.down('KeyE');
+  await page.waitForTimeout(1600);
+  await page.keyboard.up('KeyE');
+  const still = await page.evaluate(() => window.__game.cutscenes.playing);
+  const later = await until(page, () => document.body.innerText.includes('Eighteen years later.'), null, WAIT);
+  await shot(page, 'p2-title-after-skip.png');
+  check('P.2: a skip lands on the title card and "Eighteen years later." (not skippable: holding Interact does nothing)', title && logo && still === 'p2_title' && later, JSON.stringify({ title, logo, still, later }));
+  const next = await until(page, () => window.__game.scenes.current?.id === '1_1', null, WAIT * 2);
+  check('P.2: after the cards, Act 1 (1.1)', next);
+  check('no console errors (prologue round 2)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function okoyeShop(browser) {
   const page = await newPage(browser, '1_2');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
@@ -2825,7 +2932,7 @@ async function characterKits(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, cutscene };
+    const CHECKS = { characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -2855,6 +2962,7 @@ async function characterKits(browser) {
       await engineFixes(browser);
       await stayBright(browser);
       await prologueFixes(browser);
+      await prologueRound2(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await walkToWorkFixes(browser);

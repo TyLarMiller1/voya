@@ -4,9 +4,12 @@ import { BaseScene } from '../../core/BaseScene';
 import type { GameContext } from '../../core/Game';
 import type { BoxCollider } from '../../core/Collision';
 import type { Vec3Tuple } from '../../core/types';
+import type { DialogueLine } from '../../data/schema';
 import { createPS1Material } from '../../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial, remapUVs, staticFlicker } from '../../assets/placeholderModels';
 import { Takes } from './cast';
+import { SpeechFlap, talk } from '../../assets/modelAnimation';
+import { DialogueSystem } from '../../dialogue/DialogueSystem';
 
 /**
  * Leah's childhood apartment (P.1 "The TV Night" at night, P.2 "Morning" at dawn):
@@ -47,13 +50,14 @@ interface Emitter {
   pow?: number;
 }
 
-/** Where the four night candles stand (the wick base; heights of the stubs). */
+/** Where the night candles stand (the wick base; heights of the stubs). */
 export const CANDLES: Record<string, { pos: Vec3Tuple; h: number }> = {
   table: { pos: [-1.65, 0.762, 0.29], h: 0.09 },
   table2: { pos: [-1.98, 0.75, 0.52], h: 0.055 },
   kitchen: { pos: [-2.5, 0.9, -0.8], h: 0.07 },
   hall: { pos: [0.3, 0.0, -2.95], h: 0.08 },
   dresser: { pos: [-0.9, 0.862, -4.81], h: 0.1 },
+  barricade: { pos: [0.54, 0.0, 1.0], h: 0.06 },
 };
 
 const NIGHT: Emitter[] = [
@@ -66,6 +70,8 @@ const NIGHT: Emitter[] = [
   { p: [-2.5, 0.72, 1.6], radius: 3.6, col: [0.3, 0.44, 0.62], wrap: 0.4, dir: [1, 0, 0], pow: 1.3 },
   // the candle stub on the hall floor (the father stands over it later)
   { p: [0.3, 0.12, -2.95], radius: 1.5, col: [1.5, 0.68, 0.19], wrap: 0.3, pow: 1.6 },
+  // the stub on the floor by the barricade, under the father: a warm pool on the boards and the sofa's flank
+  { p: [0.54, 0.14, 1.0], radius: 1.6, col: [1.3, 0.6, 0.16], wrap: 0.3, pow: 1.6 },
   // the dresser candle by Leah's door: her room's only warm light, the way in
   { p: [-0.9, 0.98, -4.86], radius: 2.6, col: [1.2, 0.55, 0.15], wrap: 0.3, pow: 1.55 },
   // sodium street light round the south curtains: a faint warm fan on the ceiling and floor
@@ -99,6 +105,18 @@ export interface Door {
   tween: { from: number; to: number; t: number; dur: number } | null;
 }
 
+/** A line spoken with a held-back mouth (FlatScene.softLine). */
+interface SoftLine {
+  id: string;
+  obj: THREE.Object3D;
+  soft: number;
+  tremor: number;
+  seed: number;
+  flap: SpeechFlap;
+  /** Seconds into the line, or -1 while it is not being spoken. */
+  t: number;
+}
+
 interface Candle {
   wick: THREE.Vector3;
   flame: THREE.Mesh;
@@ -123,6 +141,8 @@ export abstract class FlatScene extends BaseScene {
   private candlePoolMat: THREE.MeshLambertMaterial | null = null;
   private halos: { mesh: THREE.Mesh; at: THREE.Vector3 }[] = [];
   protected time = 0;
+  private softLines: SoftLine[] = [];
+  private softOffs: (() => void)[] = [];
 
   constructor(
     id: string,
@@ -387,15 +407,70 @@ export abstract class FlatScene extends BaseScene {
     return { obj, takes };
   }
 
+  /**
+   * Speak line `id` with a held-back mouth: its syllables at `soft` of BaseScene's full lip
+   * flap and a small tremor (`tremor`, jaw 0..1) under them, for a line said through tears
+   * ("I love you so much"; a child's "I kept it on"): the full flap reads as a grin on those
+   * faces. Set over BaseScene's flap each frame while the line plays (allocation-free); call
+   * in enter(). Unreal: a per-line jaw-curve scale on the dialogue row (a facial pose asset).
+   */
+  protected softLine(id: string, obj: THREE.Object3D, soft: number, tremor: number, seed = 0): void {
+    this.softLines.push({ id, obj, soft, tremor, seed, flap: new SpeechFlap(), t: -1 });
+    if (this.softOffs.length) return;
+    const ev = this.ctx.events;
+    this.softOffs.push(
+      ev.on('dialogue:line', ({ id: lineId }) => {
+        for (const s of this.softLines) {
+          if (s.id !== lineId) continue;
+          const line = this.findLine(lineId);
+          if (!line) continue;
+          s.flap.start(line.text, DialogueSystem.durationFor(line), s.seed);
+          s.t = 0;
+        }
+      }),
+      ev.on('dialogue:lineEnd', ({ id: lineId }) => {
+        for (const s of this.softLines) {
+          if (s.id !== lineId || s.t < 0) continue;
+          s.t = -1;
+          talk(s.obj, 0);
+        }
+      }),
+    );
+  }
+
+  private findLine(id: string): DialogueLine | undefined {
+    for (const seq of Object.values(this.ctx.data.dialogue.sequences)) {
+      const l = seq.lines.find((x) => x.id === id);
+      if (l) return l;
+    }
+    return undefined;
+  }
+
   enter(ctx: GameContext, spawnId?: string): void {
     super.enter(ctx, spawnId);
     this.time = 0;
+  }
+
+  exit(ctx: GameContext): void {
+    for (const off of this.softOffs) off();
+    this.softOffs = [];
+    for (const s of this.softLines) s.t = -1;
+    this.softLines = [];
+    super.exit(ctx);
   }
 
   updateAnimations(dt: number): void {
     for (let i = 0; i < this.takes.length; i++) this.takes[i].update(dt);
     // after the takes: BaseScene's lip flap sets the jaw over them
     super.updateAnimations(dt);
+    // then the held-back mouths (softLine) over the flap
+    for (let i = 0; i < this.softLines.length; i++) {
+      const s = this.softLines[i];
+      if (s.t < 0) continue;
+      s.t += dt;
+      const tr = s.tremor * (0.55 + 0.45 * Math.sin(s.t * 13.7) * Math.sin(s.t * 3.1 + 0.6));
+      talk(s.obj, s.flap.sample(s.t) * s.soft + tr);
+    }
   }
 
   /** Doors, candles, halos: call from update(). */
