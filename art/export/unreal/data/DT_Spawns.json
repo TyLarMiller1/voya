@@ -149,14 +149,14 @@
     "Spawn": "default",
     "Location": {
       "X": 0,
-      "Y": 620,
-      "Z": 105
+      "Y": 560,
+      "Z": 69
     },
     "Yaw": -62,
     "CapsuleLocation": {
       "X": 0,
-      "Y": 620,
-      "Z": 192.5
+      "Y": 560,
+      "Z": 156.5
     },
     "CapsuleHalfHeightCm": 87.5,
     "CapsuleRadiusCm": 30

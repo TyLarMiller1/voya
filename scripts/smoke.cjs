@@ -8459,6 +8459,208 @@ async function validatorDebugOnly(browser) {
  * notes that use them): old name -> new name.
  */
 /**
+ * Every spawn of 1.1 and 1.1b survives a 360 degree look: at each of 8 headings (level eye) a 5 x 5
+ * fan of rays across the view (the scene's colliders, which all come from visible meshes) must not
+ * find one surface filling the near field (>= 20 of 25 rays on the same box within 0.75 m). The
+ * 1.1b stoop spawn used to put the eye 0.3 m from the door surround: the first look back as the
+ * street door shut was a magnified smear. Screenshots of the look back from each spawn.
+ */
+async function spawnLookAround(browser) {
+  const page = await newPage(browser, 'spawn-look-around');
+  const bad = [];
+  const seen = [];
+  for (const id of ['1_1', '1_1b']) {
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=${id}`);
+    await until(page, (id) => window.__game?.scenes.current?.id === id && !window.__game.scenes.isLoading, id);
+    await page.evaluate(() => { const g = window.__game; if (g.cutscenes.isPlaying) g.cutscenes.skip({ fade: false }); });
+    await inPlay(page);
+    const spawns = await page.evaluate(() => window.__game.scenes.current.def.spawns);
+    for (const [name, sp] of Object.entries(spawns)) {
+      for (let k = 0; k < 8; k++) {
+        const yaw = sp.yaw + k * 45;
+        await page.evaluate(([p, yaw]) => { const g = window.__game; g.player.teleport(p, yaw); g.player.pitch = 0; }, [sp.pos, yaw]);
+        await frames(page, 4);
+        const r = await page.evaluate(() => {
+          const g = window.__game, cam = g.player.camera;
+          cam.updateMatrixWorld();
+          const o = cam.getWorldPosition(cam.position.clone());
+          const f = cam.getWorldDirection(cam.position.clone());
+          const q = cam.getWorldQuaternion(cam.quaternion.clone());
+          const right = cam.position.clone().set(1, 0, 0).applyQuaternion(q);
+          const up = cam.position.clone().set(0, 1, 0).applyQuaternion(q);
+          const d = f.clone();
+          const hits = new Map();
+          let near = 0;
+          for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
+            d.copy(f).addScaledVector(right, Math.tan((i / 4 - 0.5) * 0.9)).addScaledVector(up, Math.tan((j / 4 - 0.5) * 0.65)).normalize();
+            const h = g.scenes.current.collision.raycast(o, d, 0.75);
+            if (h) { near++; hits.set(h.box, (hits.get(h.box) ?? 0) + 1); }
+          }
+          return { near, same: Math.max(0, ...hits.values()) };
+        });
+        if (r.same >= 20) bad.push({ id, name, yaw, ...r });
+        if (k === 4) await shot(page, `spawn-look-back-${id}-${name}.png`);
+      }
+      seen.push(`${id}:${name}`);
+    }
+  }
+  check(`spawns look around clean: no heading at any spawn of 1.1 / 1.1b has one surface filling the near field (${seen.join(', ')})`, seen.length >= 5 && bad.length === 0, JSON.stringify(bad));
+  check('no console errors (spawn look around)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.1's opening never flashes a prompt: from the first frame of the scene until the player has
+ * control (the wake cutscene handed back), the prompt layer stays empty and the interaction
+ * system focuses nothing ("E Try the power" used to show for a frame over black before the wake
+ * took the HUD). Recorded every frame from page start, on both a fresh load and a reload.
+ */
+async function stayBrightNoPromptBeforeControl(browser) {
+  const page = await newPage(browser, '1_1-no-early-prompt');
+  await page.addInitScript(() => {
+    window.__early = [];
+    const tick = () => {
+      const g = window.__game;
+      if (g && g.scenes.current?.id === '1_1' && !window.__handedBack) {
+        // the interaction prompt only (the prompt layer also carries the pointer-lock hint)
+        const text = g.interaction.shown ? g.interaction.shown.prompt : '';
+        if (g.cutscenes.playing === '1_1_wake') window.__wakeSeen = true;
+        if (window.__wakeSeen && !g.cutscenes.isPlaying && g.state === 'playing') window.__handedBack = true;
+        else if (text || g.interaction.target) window.__early.push({ text, target: g.interaction.target?.id ?? null, state: g.state, fade: +g.fade.level.toFixed(2) });
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  const runs = [];
+  for (let n = 0; n < 2; n++) {
+    if (n === 0) await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+    else await page.reload();
+    const woke = await until(page, () => window.__wakeSeen === true);
+    await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+    const back = await until(page, () => window.__handedBack === true);
+    runs.push({ woke, back, early: await page.evaluate(() => window.__early.slice(0, 5)) });
+  }
+  check('1.1 shows no prompt before the player has control: nothing focused or on screen from the first frame through the wake (fresh load and reload)',
+    runs.every((r) => r.woke && r.back && r.early.length === 0), JSON.stringify(runs));
+  check('no console errors (1.1 early prompt)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * Focus hysteresis (1.1's photo and deadbolt): standing between them and swaying the view a
+ * degree either way the prompt holds on one target (it used to flip between "Check the
+ * deadbolt", "Look" and nothing); a clear turn to the other still moves it.
+ */
+async function interactFocusHysteresis(browser) {
+  const page = await newPage(browser, '1_1-focus-hysteresis');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.cutscenes.playing === '1_1_wake');
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  await page.evaluate(() => { const g = window.__game; g.dialogue.stop(); g.flags.set('1_1_broadcast_over', true); g.flags.set('1_1_tv_muted', false); });
+  // eye ~1 m from the door wall; the photo (0.6, 1.47) and the deadbolt (1.3, 1.42) both within the cone's reach
+  const r = await page.evaluate(async () => {
+    const g = window.__game, p = g.player;
+    const it = g.interaction;
+    const eye = [0.95, 0, 0.6];
+    const yawTo = (x, z) => (Math.atan2(-(x - eye[0]), -(z - eye[2])) * 180) / Math.PI;
+    const pitchTo = (x, y, z) => Math.atan2(y - 1.6, Math.hypot(x - eye[0], z - eye[2]));
+    const frame = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+    // aim between them (each ~11 degrees off the centre), then sway a little either way
+    const mid = [0.95, 1.445, 2.37];
+    const y0 = yawTo(mid[0], mid[2]);
+    const pitch = pitchTo(...mid);
+    p.teleport(eye, y0);
+    p.pitch = pitch;
+    await frame();
+    const seq = [];
+    for (let i = 0; i < 24; i++) {
+      p.yaw = ((y0 + 0.6 * Math.sin(i * 1.3)) * Math.PI) / 180;
+      p.pitch = pitch + 0.01 * Math.sin(i * 2.1);
+      await frame();
+      seq.push(it.target?.id ?? null);
+    }
+    let flips = 0;
+    for (let i = 1; i < seq.length; i++) if (seq[i] !== seq[i - 1]) flips++;
+    return { first: seq[0], flips, seq: [...new Set(seq)] };
+  });
+  check('1.1 the prompt holds one target while the view sways between the deadbolt and the photo (focus hysteresis)', r.first !== null && r.flips === 0, JSON.stringify(r));
+  check('no console errors (focus hysteresis)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.1b's storefront cutscene keeps its shots clean: no citizen is drawn inside the cutscene
+ * camera's view while it holds the screen (one used to stand half behind the bin in the hero
+ * wide, competing with Leah at the door). Every walker is put on the footway in front of the
+ * shop first, so the shot would have them.
+ */
+async function walkToWorkEnterShotClean(browser) {
+  const page = await newPage(browser, '1_1b-enter-clean');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1b' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await page.evaluate(() => { const g = window.__game; g.player.teleport([32.85, 0.15, -52.4], 0); g.scenes.current.enterShop(g); });
+  await until(page, () => window.__game.cutscenes.playing === '1_1b_enter');
+  const samples = [];
+  for (let n = 0; n < 6; n++) {
+    await frames(page, 3);
+    samples.push(await page.evaluate(() => {
+      const g = window.__game, s = g.scenes.current, cam = g.activeCamera;
+      if (!g.cutscenes.holdsScreen) return null;
+      cam.updateMatrixWorld();
+      const v = cam.position.clone();
+      let inView = 0, drawn = 0;
+      for (const w of s.walkers) {
+        v.set(w.f[12], w.f[14] + 0.9, w.f[13]).project(cam);
+        const front = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+        if (front) { inView++; if (w.obj.visible) drawn++; }
+      }
+      return { t: +g.cutscenes.time.toFixed(2), inView, drawn };
+    }));
+  }
+  await shot(page, 'walk-to-work-enter-wide-clean.png');
+  const live = samples.filter(Boolean);
+  check('1_1b the storefront cutscene draws no citizen inside its shots', live.length > 0 && live.every((x) => x.drawn === 0), JSON.stringify(samples));
+  check('no console errors (1_1b enter clean)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.1's dressing has form (ART: a black slab on the hook, a boxy couch, an illegible throw): the
+ * hung coat is a volume (deeper than 10 cm, > 300 triangles), the couch is modelled (rolled back
+ * and arms: > 700 triangles, a back higher than its arms), the throw on her has folds and her hand
+ * (> 400 triangles).
+ */
+async function apartmentDressingForm(browser) {
+  const page = await newPage(browser, '1_1-dressing-form');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.cutscenes.playing === '1_1_wake');
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  const r = await page.evaluate(() => {
+    const g = window.__game;
+    const stat = (id, name) => {
+      const root = g.assets.getModel(id);
+      let tris = 0;
+      const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+      root.traverse((o) => {
+        if (!o.isMesh || (name && o.name !== name) || /^UCX_|^emit_/.test(o.name)) return;
+        const pos = o.geometry.attributes.position;
+        tris += (o.geometry.index ? o.geometry.index.count : pos.count) / 3;
+        for (let i = 0; i < pos.count; i++) for (let k = 0; k < 3; k++) { const v = pos.array[i * 3 + k]; lo[k] = Math.min(lo[k], v); hi[k] = Math.max(hi[k], v); }
+      });
+      return { tris, size: hi.map((h, k) => +(h - lo[k]).toFixed(3)) };
+    };
+    return { hook: stat('model.apt.suit_hook'), couch: stat('model.apt.couch'), throw: stat('model.apt.blanket_legs') };
+  });
+  check('1.1 dressing has form: the coat on the hook a volume, the couch modelled, the throw folded with her hand',
+    r.hook.size[2] > 0.1 && r.hook.tris > 300 && r.couch.tris > 700 && r.throw.tris > 400, JSON.stringify(r));
+  await page.close();
+}
+
+/**
  * Pad glyphs follow the connected pad: a DualSense shows shapes everywhere (the pause card's strip
  * and hint, the in-game prompt), never a mixed "A ✕"; an Xbox pad shows letters; SETTINGS PAD
  * BUTTONS forces a family, live.
@@ -8714,7 +8916,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -8787,6 +8989,11 @@ const RENAMED_CHECKS = {
       await walkToWorkStillFigure(browser);
       await walkToWorkLookedAtLines(browser);
       await walkToWorkStoop(browser);
+      await spawnLookAround(browser);
+      await stayBrightNoPromptBeforeControl(browser);
+      await interactFocusHysteresis(browser);
+      await walkToWorkEnterShotClean(browser);
+      await apartmentDressingForm(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
       await okoyeShopDusk(browser);

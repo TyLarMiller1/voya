@@ -319,8 +319,9 @@ export class ApartmentSet {
     this.tvMat.emissiveMap = this.tvTex;
     this.tvMat.emissiveIntensity = day ? 0.92 : 1;
     const bulbMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffcf8a', noSnap: true }));
-    // the glass: by day a pale grey film of sky over the street (the window was the room's only daylight cue)
-    const glass = this.mat(createPS1Material({ color: '#000000', emissive: day ? '#b8c0c2' : '#1c2830', transparent: true, opacity: day ? 0.3 : 0.35 }));
+    // the glass: by day a thin grey film (13 %) over the street, so the tenement opposite reads through it with
+    // its brick, sashes and shops (at 30 % it washed the view into a pale card)
+    const glass = this.mat(createPS1Material({ color: '#000000', emissive: day ? '#a4acae' : '#1c2830', transparent: true, opacity: day ? 0.13 : 0.35 }));
     glass.emissiveMap = this.ctx.assets.getTexture('tex.tv.halcyon'); // set so placeProp leaves it; cleared below
     const hoodMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffe0b0', noSnap: true }));
     const ledMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ff5030', noSnap: true }));

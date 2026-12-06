@@ -254,7 +254,7 @@
       "Y": 0,
       "Z": 0
     },
-    "After": 0.02,
+    "After": 0,
     "Once": true,
     "Condition": "",
     "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_1_wake\"}]",

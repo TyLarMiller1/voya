@@ -857,7 +857,7 @@
       "fadeIn": 0,
       "fadeOut": 0.8,
       "triggers": [
-        { "id": "1_1_wake", "shape": "timer", "after": 0.02, "once": true, "actions": [{ "do": "cutscene", "id": "1_1_wake" }] },
+        { "id": "1_1_wake", "shape": "timer", "after": 0, "once": true, "actions": [{ "do": "cutscene", "id": "1_1_wake" }] },
         { "id": "1_1_broadcast", "shape": "timer", "after": 1.4, "once": true, "actions": [{ "do": "dialogue", "sequence": "1_1_broadcast" }] },
         {
           "id": "1_1_creak_couch",
@@ -1032,8 +1032,8 @@
       "spawns": {
         "default": {
           "pos": [
-            6.2,
-            1.05,
+            5.6,
+            0.69,
             0.0
           ],
           "yaw": 62

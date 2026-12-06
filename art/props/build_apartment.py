@@ -147,6 +147,8 @@ P_CABLE = (32, 0, 64, 32)
 P_COPPER = (64, 0, 96, 32)
 P_LEDR = (96, 0, 112, 16)
 P_SCREENOFF = (112, 0, 144, 32)
+P_SKIN = (96, 16, 112, 32)
+P_COAT = (144, 0, 208, 32)  # the rain mac on the hook (64 x 32: u round the coat, v down it)
 
 
 def paint_shell(path):
@@ -457,18 +459,28 @@ def paint_props(path):
     C[m] = C[m] * 0.8 + p.hex('#7a7258') * 0.2
     p.stain(P_COUCH, 48, 50, 6, 5, '#3a3424', 0.4, 0.8, 0.4)
     p.grain(P_COUCH, 0.05)
-    # the throw: mustard and rust crochet squares with dark borders
-    p.fill(P_THROW, '#7a6230')
-    for i in range(4):
-        for j in range(4):
-            r = (64 + i * 16, 192 + j * 16, 64 + i * 16 + 16, 192 + j * 16 + 16)
-            col = ['#8a6a2c', '#7a3e28', '#5c5a3a', '#8a7c58'][(i + j * 3) % 4]
-            p.fill(r, col)
+    # the throw: granny squares, 8 x 8 of them (ART r9 #8: four big squares a side stretched to
+    # 30 cm tiles read as a geometric mass in the wake shot; at ~14 cm each, with rings of colour
+    # round a cream centre and a dark joining round, it reads as crochet), mustard, rust, moss
+    # and oatmeal, a few faded; the top row (v 0.9..1) is the reverse for the turned-back edge
+    p.fill(P_THROW, '#6a5430')
+    ring = ['#8a6a2c', '#7a3e28', '#5c5a3a', '#8a7c58', '#6e4a2a']
+    for i in range(8):
+        for j in range(8):
+            x0, y0 = 64 + i * 8, 192 + j * 8
+            r = (x0, y0, x0 + 8, y0 + 8)
             R = p.reg(r)
+            a, b = ring[(i * 3 + j * 5) % 5], ring[(i + j * 2 + 2) % 5]
+            R[:, :] = p.hex(a)
+            R[2:6, 2:6] = p.hex(b)
+            R[3:5, 3:5] = p.hex('#c8b890')
             R[0, :] = p.hex('#2a2420')
             R[:, 0] = p.hex('#2a2420')
-            R[5:11, 5:11] = p.hex('#c8b890') if (i + j) % 2 else p.hex('#3a3024')
-    p.grain(P_THROW, 0.12, run=2)
+            if (i * 7 + j * 3) % 9 == 0:
+                R[:, :] = R * 0.82 + p.hex('#9a9078') * 0.18  # sun-faded
+    Rv = p.reg((64, 249, 128, 256))
+    Rv[:, :] = Rv * 0.6 + p.hex('#3a3024') * 0.4  # the reverse: the same colours seen through the stitches, darker
+    p.grain(P_THROW, 0.1, run=1)
     # wood veneer: teak laminate with grain, a ring, a scorch, edge chips
     p.fill(P_WOOD, '#6a4630')
     Wd = p.reg(P_WOOD)
@@ -697,6 +709,31 @@ def paint_props(path):
     p.fill(P_COPPER, '#8a5a3a')
     p.stripes(P_COPPER, 2, 1, '#6a4028', 0.6, axis=1)
     p.fill(P_LEDR, '#40ff60')
+    # her hand (warm, a little grey in the morning light; a knuckle line)
+    p.fill(P_SKIN, '#a07962')
+    p.mottle(P_SKIN, 4, 0.06)
+    p.reg(P_SKIN)[6:8, :] = p.reg(P_SKIN)[6:8, :] * 0.85
+    # the rain mac on the hook: tea-coloured gabardine gone dull, a seam down each side and the
+    # back, the belt loops, a darker damp tide-mark round the hem, the collar's grease line,
+    # pocket flaps, a missing button's threads; u runs round the coat, v down it (top = collar)
+    Ct = p.reg(P_COAT)
+    p.fill(P_COAT, '#6e6248')
+    p.mottle(P_COAT, 6, 0.1, steps=4)
+    p.stripes(P_COAT, 2, 1, '#62573f', 0.4, axis=1)  # the gabardine's twill
+    for x in (0, 16, 32, 48):  # side and back seams, the front edge
+        Ct[:, x] = Ct[:, x] * 0.7
+    Ct[0:5, :] = Ct[0:5, :] * 0.72 + p.hex('#3e3628') * 0.28  # damp at the hem
+    Ct[5, :] = p.hex('#4a4232')
+    Ct[28:32, :] = Ct[28:32, :] * 0.78  # the collar's underside and its grease
+    for x in (6, 22, 38, 54):  # belt loops at the waist
+        Ct[17:20, x:x + 2] = p.hex('#4e4634')
+    for x in (4, 40):  # pocket flaps
+        Ct[11:13, x:x + 8] = p.hex('#564c38')
+        Ct[10, x:x + 8] = p.hex('#3e3628')
+    for y in (24, 19, 14):  # buttons down the front edge; the middle one gone, its threads left
+        Ct[y:y + 2, 61:63] = p.hex('#2a2620') if y != 19 else p.hex('#8a7a5a')
+    p.stain(P_COAT, 44, 22, 5, 4, '#4a4030', 0.35, 0.8, 0.4)
+    p.grain(P_COAT, 0.06)
     p.fill(P_SCREENOFF, '#232a2e')
     p.reg(P_SCREENOFF)[18:24, 4:14] = p.hex('#3a464c')
     p.posterize(32)
@@ -1134,82 +1171,221 @@ COUCH_W, COUCH_D = 1.86, 0.88
 SEAT = 0.44
 
 
+def extrude(m, prof, a, b, r, nu=6, warp=None):
+    """
+    A profile swept straight from `a` to `b` (Vectors): prof is a list of 3D offsets (the
+    profile's plane holds the sweep's start at the origin). The rect runs u along the sweep,
+    v along the profile's length, so the cloth's wales follow the form. warp(point, k, j) may
+    push a point (a sag, a stuffed bay) before it is laid down (k 0..1 along the sweep, j the
+    profile index). Returns the vertex rows (one per sweep step).
+    """
+    lens = [0.0]
+    for i in range(1, len(prof)):
+        lens.append(lens[-1] + (prof[i] - prof[i - 1]).length)
+    total = lens[-1] or 1.0
+    rows = []
+    for i in range(nu + 1):
+        k = i / nu
+        row = []
+        for j, q in enumerate(prof):
+            pt = a.lerp(b, k) + q
+            if warp:
+                pt = warp(pt, k, j)
+            row.append(m.vert(pt))
+        rows.append(row)
+    for i in range(nu):
+        for j in range(len(prof) - 1):
+            ids = [rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]]
+            uvs = [(i / nu, lens[j] / total), ((i + 1) / nu, lens[j] / total), ((i + 1) / nu, lens[j + 1] / total), (i / nu, lens[j + 1] / total)]
+            m.f.append((ids, [m._uv(r, u, v) for u, v in uvs]))
+    return rows
+
+
+def cap(m, pts, r, normal):
+    """A flat-ish end cap (a fan round its centroid) over pts, wound to face `normal`."""
+    normal = Vector(normal)
+    c = sum(pts, Vector()) / len(pts)
+    n = Vector()
+    for i in range(len(pts)):
+        n += (pts[i] - c).cross(pts[(i + 1) % len(pts)] - c)
+    if n.dot(normal) < 0:
+        pts = pts[::-1]
+    lo = [min(p[i] for p in pts) for i in range(3)]
+    hi = [max(p[i] for p in pts) for i in range(3)]
+    ax = [i for i in range(3) if abs(normal[i]) < 0.5][:2]
+
+    def uv(p):
+        return tuple((p[i] - lo[i]) / max(1e-6, hi[i] - lo[i]) for i in ax)
+    for i in range(len(pts)):
+        p0, p1 = pts[i], pts[(i + 1) % len(pts)]
+        ids = [m.vert(c), m.vert(p0), m.vert(p1)]
+        m.f.append((ids, [m._uv(r, *uv(q)) for q in (c, p0, p1)]))
+
+
+def arc(cy, cz, rad, a0, a1, n):
+    """Points on a circle in the (y, z) plane, from angle a0 to a1 (degrees), n segments."""
+    return [Vector((0, cy + rad * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cz + rad * math.sin(math.radians(a0 + (a1 - a0) * i / n)))) for i in range(n + 1)]
+
+
 def couch(mat):
+    """
+    A tired three-seater in olive corduroy (ART r9 #8: it was a box with a box for a back): a
+    stuffed back with a rolled top, swept along its width and sunk where she sleeps, rolled
+    arms with scrolled fronts, two seat cushions with a gap between them (hers, the left, sunk
+    and shiny), two back cushions leaning on the frame, a pleated skirt and turned feet.
+    """
     m = pk.PMesh(density=110)
     W, D = COUCH_W, COUCH_D
     hw, hd = W / 2, D / 2
-    arm = 0.17
-    # plinth and feet
-    m.box((0, 0.02, 0.1), (W - 0.04, D - 0.06, 0.12), P_COUCH)
+    arm = 0.19
+    # plinth under the cushions, and the skirt across the front (pleated, a hand's depth)
+    m.box((0, 0.03, 0.2), (W - 0.06, D - 0.12, 0.2), P_COUCH, skip=('-z',))
+
+    def skirt_front(u, v):
+        x = -hw + 0.02 + u * (W - 0.04)
+        return Vector((x, -hd + 0.035 + 0.008 * math.sin(u * math.pi * 26), 0.07 + v * 0.23))
+    m.grid(skirt_front, 26, 1, P_COUCH)
     for x in (-hw + 0.08, hw - 0.08):
-        for y in (-hd + 0.08, hd - 0.1):
-            m.box((x, y, 0.02), (0.05, 0.05, 0.04), P_DARK, by_size=False)
-    # seat deck and two seat cushions, the left one (her end) sagged and shiny
-    for k, x in enumerate((-0.38, 0.38)):
-        sag = 0.035 if k == 0 else 0.015
-        def top(u, v, x=x, sag=sag):
-            b = 0.02 * math.sin(math.pi * u) * math.sin(math.pi * v) - sag * math.sin(math.pi * u) * math.sin(math.pi * min(1, v * 1.2))
-            return Vector((x - 0.37 + u * 0.74, -hd + 0.02 + v * 0.62, SEAT + b))
-        m.grid(top, 4, 3, P_COUCH)
-        m.grid(lambda u, v, x=x: Vector((x - 0.37 + u * 0.74, -hd + 0.02, SEAT - 0.16 + v * 0.16 + 0.01 * math.sin(math.pi * u))), 4, 1, P_COUCH)
-    # back: a frame and two back cushions leaning back
-    m.box((0, hd - 0.09, 0.5), (W - 0.02, 0.18, 0.72), P_COUCH)
-    for x in (-0.38, 0.38):
-        lean = Matrix.Rotation(math.radians(-12), 3, 'X')
-        def back(u, v, x=x):
-            b = 0.05 * math.sin(math.pi * u) * math.sin(math.pi * v)
-            p = Vector((x - 0.37 + u * 0.74, -b, v * 0.42))
-            return Vector((0, hd - 0.24, SEAT)) + lean @ p
-        m.grid(back, 4, 3, P_COUCH)
-        def btop(u, v, x=x):
-            p0 = Vector((x - 0.37 + u * 0.74, 0, 0.42))
-            p1 = Vector((x - 0.37 + u * 0.74, 0.16, 0.38))
-            return Vector((0, hd - 0.24, SEAT)) + lean @ p0.lerp(p1, v)
-        m.grid(btop, 4, 1, P_COUCH)
-    # arms: a box with a rolled top
+        for y in (-hd + 0.1, hd - 0.1):
+            m.cyl((x, y, 0.0), (x, y, 0.08), 0.022, 6, P_WOOD, r1=0.03)
+    # seat cushions: a pillowed top (hers sunk), a rounded front, the sides showing the gap between them
+    cw = 0.78
+    for k, x in enumerate((-0.4, 0.4)):
+        sag = 0.045 if k == 0 else 0.016
+        x0 = x - cw / 2 + 0.006
+
+        def top(u, v, x0=x0, sag=sag):
+            bulge = 0.025 * math.sin(math.pi * u) * math.sin(math.pi * v)
+            dip = sag * math.sin(math.pi * u) ** 1.5 * math.sin(math.pi * min(1.0, v * 1.15))
+            return Vector((x0 + u * (cw - 0.012), -hd + 0.06 + v * 0.6, SEAT + bulge - dip))
+        m.grid(top, 5, 4, P_COUCH)
+
+        def front(u, v, x0=x0):
+            a = math.radians(90 - 90 * v)  # the front roll, from the top edge round and down to the plinth
+            return Vector((x0 + u * (cw - 0.012), -hd + 0.06 - 0.05 * math.cos(a) + 0.008 * math.sin(math.pi * u), SEAT - 0.07 + 0.07 * math.sin(a) - 0.075 * v))
+        m.grid(front, 5, 3, P_COUCH)
+        for sx, sgn in ((x0, -1), (x0 + cw - 0.012, 1)):
+            pts = [Vector((sx, -hd + 0.01, 0.3)), Vector((sx, hd - 0.2, 0.3)), Vector((sx, hd - 0.2, SEAT)), Vector((sx, -hd + 0.06, SEAT))]
+            cap(m, pts, P_COUCH, (sgn, 0, 0))
+    # the back: a stuffed frame swept the full width, its top a roll, sunk at her end
+    by = hd - 0.21
+    prof = [Vector((0, by - 0.02, SEAT - 0.02)), Vector((0, by + 0.02, 0.62)), Vector((0, by + 0.05, 0.74))]
+    prof += arc(hd - 0.11, 0.76, 0.105, 180, 0, 6)[1:]
+    prof += [Vector((0, hd + 0.005, 0.58)), Vector((0, hd - 0.005, 0.3)), Vector((0, hd - 0.03, 0.1))]
+
+    def back_warp(pt, k, j):
+        x = pt.x
+        # sunk where her head goes (the -X end), and stuffed proud in each of the three bays
+        sink = 0.03 * math.exp(-((x + 0.45) / 0.35) ** 2)
+        bay = 0.012 * abs(math.sin(math.pi * (x + hw) / (W / 3)))
+        if 1 <= j <= 9:
+            pt = pt + Vector((0, -bay, -sink if j >= 3 else 0))
+        return pt
+    rows = extrude(m, prof, Vector((-hw + 0.01, 0, 0)), Vector((hw - 0.01, 0, 0)), P_COUCH, nu=12, warp=back_warp)
+    for i, sx in ((0, -1), (12, 1)):
+        pts = [Vector(m.v[idx]) for idx in rows[i]]
+        cap(m, pts + [Vector((pts[0].x, pts[-1].y, pts[0].z - 0.3))], P_COUCH, (sx, 0, 0))
+    # back cushions: two pillows leaning on the frame, the left one creased where her head goes
+    lean = Matrix.Rotation(math.radians(-13), 3, 'X')
+    for k, x in enumerate((-0.4, 0.4)):
+        crease = 0.02 if k == 0 else 0.0
+        org = Vector((0, by - 0.05, SEAT + 0.01))
+
+        def back(u, v, x=x, crease=crease, org=org):
+            b = 0.06 * math.sin(math.pi * u) * math.sin(math.pi * v) - crease * math.exp(-((v - 0.35) / 0.1) ** 2) * math.sin(math.pi * u)
+            return org + lean @ Vector((x - 0.37 + u * 0.74, -b, v * 0.4))
+        m.grid(back, 5, 4, P_COUCH)
+
+        def btop(u, v, x=x, org=org):
+            p0 = Vector((x - 0.37 + u * 0.74, -0.01 * math.sin(math.pi * u), 0.4))
+            p1 = Vector((x - 0.37 + u * 0.74, 0.12, 0.36))
+            return org + lean @ p0.lerp(p1, v)
+        m.grid(btop, 5, 1, P_COUCH)
+        for sx, sgn in ((x - 0.37, -1), (x + 0.37, 1)):
+            q = [org + lean @ Vector((sx, yy, zz)) for yy, zz in ((0, 0.0), (0.12, 0.0), (0.12, 0.36), (0, 0.4))]
+            cap(m, q, P_COUCH, (sgn, 0, 0))
+    # arms: a rolled top swept front to back, a scrolled front panel piped in a darker cord
     for s in (-1, 1):
-        x = s * (hw - arm / 2)
-        m.box((x, 0, 0.32), (arm, D, 0.5), P_COUCH)
-        m.cyl((x, -hd, 0.6), (x, hd, 0.6), arm / 2 + 0.01, 7, P_COUCH, caps=True)
+        xo, xi = s * hw, s * (hw - arm)
+        prof = [Vector((xo, 0, 0.07)), Vector((xo + s * 0.006, 0, 0.36)), Vector((xo - s * 0.004, 0, 0.5))]
+        prof += [Vector((s * (hw - arm / 2) + s * (arm / 2 + 0.012) * math.cos(math.radians(a)), 0, 0.53 + 0.09 * math.sin(math.radians(a)))) for a in (30, 70, 110, 150)]
+        prof += [Vector((xi + s * 0.012, 0, 0.49)), Vector((xi, 0, SEAT + 0.02))]
+        a, b = (Vector((0, -hd + 0.02, 0)), Vector((0, hd - 0.06, 0))) if s > 0 else (Vector((0, hd - 0.06, 0)), Vector((0, -hd + 0.02, 0)))
+        rows = extrude(m, prof, a, b, P_COUCH, nu=4)
+        fr = rows[0] if s > 0 else rows[-1]
+        pts = [Vector(m.v[idx]) for idx in fr]
+        cap(m, pts + [Vector((xi, pts[0].y, 0.07))], P_COUCH, (0, -1, 0))
+        m.tube([p + Vector((0, -0.012, 0)) for p in pts[2:-1]], 0.012, 4, P_DARK, caps=False)
     ob = m.to_object('SM_Apt_Couch', mat)
     cols = pk.ucx('SM_Apt_Couch', [((0, 0, SEAT / 2), (W, D, SEAT)), ((0, hd - 0.12, 0.55), (W, 0.24, 0.6))])
     return ob, cols
 
 
 def blanket_legs(mat):
-    """Couch-local (same pivot): Leah lying on her back, head at the -X arm, the throw over her to the shins, boots up on the +X arm."""
+    """
+    Couch-local (same pivot): Leah lying on her back, head at the -X arm, the crocheted throw
+    over her to the shins, boots up on the +X arm, her right hand out on top of the throw
+    (ART r9 #8: the wake shot opened on an illegible mass; it now reads as cloth over a body:
+    folds pulled from the knees and the hip, the edge turned back at her chest, a rippled hem,
+    her sleeve and slack hand in front of the lens).
+    """
     m = pk.PMesh(density=110)
     hd = COUCH_D / 2
     leg_y = (-0.17, -0.01)  # her two legs across the seat (front -Y)
 
     def body_h(x, y):
-        """Height of her body under the cloth: chest, waist, thighs, knees a little raised, shins."""
+        """Height of her body under the cloth: chest, belly, hips, two legs, knees a little raised, shins."""
         h = SEAT + 0.02
         if x < -0.25:  # chest and belly
             k = math.exp(-((y + 0.09) / 0.2) ** 2)
             h += (0.19 - 0.05 * max(0, x + 0.6)) * k
         else:
             for ly in leg_y:
-                k = math.exp(-((y - ly) / 0.075) ** 2)
-                knee = 0.06 * math.exp(-((x - 0.25) / 0.18) ** 2)
+                k = math.exp(-((y - ly) / 0.07) ** 2)
+                knee = 0.07 * math.exp(-((x - 0.25) / 0.16) ** 2)
                 rise = 0.12 * max(0, (x - 0.35) / 0.45)  # up toward the arm
-                h = max(h, SEAT + 0.08 + knee + rise * k - (1 - k) * 0.08)
+                h = max(h, SEAT + 0.07 + knee + rise * k - (1 - k) * 0.09)
+            hip = math.exp(-((x + 0.2) / 0.14) ** 2) * math.exp(-((y + 0.09) / 0.2) ** 2)
+            h = max(h, SEAT + 0.02 + 0.15 * hip)  # the hip's swell into the thighs
         return h
 
     def cloth(u, v):
-        x = -0.62 + u * 1.2
-        y = -hd - 0.05 + v * 0.78
+        x = -0.56 + u * 1.14
+        y = -hd - 0.06 + v * 0.8
         h = body_h(x, y)
-        if y < -hd + 0.03:  # hangs over the front edge of the seat
-            h = min(h, SEAT + 0.02 - (-hd + 0.03 - y) * 2.6)
-        h += 0.008 * math.sin(u * 17 + v * 5)
+        # folds pulled diagonally from the knees toward the front edge, a slack ripple over the shins
+        h += 0.016 * math.sin(x * 15 - y * 9) * math.exp(-((x - 0.2) / 0.3) ** 2)
+        h += 0.01 * math.sin(y * 30 + x * 3) * max(0.0, x - 0.3)
+        if y < -hd + 0.03:  # hangs over the front edge of the seat, rippling as it falls
+            drop = -hd + 0.03 - y
+            h = min(h, SEAT + 0.02 - drop * 2.8)
+            y += 0.12 * math.sin(x * 22) * drop
         return Vector((x, y, h))
-    m.grid(cloth, 12, 7, P_THROW)
-    # her sweater at the top of the throw, and the collar of her jacket
-    m.grid(lambda u, v: Vector((-0.72 + u * 0.12, -0.33 + v * 0.48, SEAT + 0.04 + 0.15 * math.sin(math.pi * v) + 0.02 * u)), 2, 4, P_KNIT)
+    m.grid(cloth, 22, 10, P_THROW)
+
+    # the top edge turned back at her chest: a band of the crochet's reverse, a little lifted
+    def turn(u, v):
+        x = -0.56 - 0.07 * v
+        y = -hd - 0.02 + u * 0.72
+        return Vector((x, y, body_h(-0.56, y) + 0.012 + 0.02 * math.sin(math.pi * v) + 0.006 * math.sin(u * 19)))
+    m.grid(turn, 10, 2, P_THROW, uv_fn=lambda u, v: (u, 0.9 + 0.1 * v))
+    # her sweater at the top of the throw
+    m.grid(lambda u, v: Vector((-0.74 + u * 0.12, -0.33 + v * 0.48, SEAT + 0.04 + 0.15 * math.sin(math.pi * v) + 0.02 * u)), 2, 4, P_KNIT)
+    # her right arm out over the throw: a knit sleeve from her side to the wrist on her belly, the hand slack
+    el, wr = Vector((-0.36, -0.3, SEAT + 0.17)), Vector((-0.12, -0.16, SEAT + 0.2))
+    d = (wr - el).normalized()
+    m.tube([el, el.lerp(wr, 0.5) + Vector((0, 0, 0.018)), wr], 0.042, 6, P_KNIT, caps=True)
+    m.cyl(wr - d * 0.025, wr + d * 0.012, 0.047, 6, P_KNIT, caps=False)  # the cuff
+    hand = Matrix.Rotation(math.atan2(d.y, d.x), 3, 'Z') @ Matrix.Rotation(math.radians(-12), 3, 'X')
+    m.box(wr + hand @ Vector((0.05, 0, -0.008)), (0.085, 0.075, 0.026), P_SKIN, rot=hand, by_size=False)  # palm and back of the hand
+    for i, (dy, ln) in enumerate(((-0.026, 0.05), (-0.009, 0.06), (0.008, 0.058), (0.024, 0.046))):
+        base = wr + hand @ Vector((0.09, dy, -0.012))
+        tip = base + hand @ Vector((ln, 0.004 * i, -0.024 - 0.004 * i))  # curled slack over the cloth
+        m.cyl(base, tip, 0.0085, 4, P_SKIN, caps=True)
+    m.cyl(wr + hand @ Vector((0.04, 0.04, -0.006)), wr + hand @ Vector((0.085, 0.052, -0.02)), 0.01, 4, P_SKIN, caps=True)  # thumb
     # shins out of the throw and up onto the arm, then the boots, toes up
     for ly in leg_y:
-        a = Vector((0.58, ly, SEAT + 0.17))
+        a = Vector((0.56, ly, SEAT + 0.17))
         b = Vector((0.8, ly, 0.66))
         m.cyl(a, b, 0.055, 6, P_JEANS, caps=False)
         heel = Vector((0.86, ly, 0.67))
@@ -1229,10 +1405,11 @@ def blanket_rumpled(mat):
         x = 0.25 + u * 0.55
         y = -hd - 0.05 + v * 0.75
         h = SEAT + 0.03 + 0.12 * math.sin(math.pi * u) * math.sin(math.pi * v) ** 0.7 + 0.03 * math.sin(u * 9 + v * 6)
+        h += 0.022 * math.sin(u * 17 - v * 11) * math.sin(math.pi * u)  # the folds of a kicked-off throw
         if y < -hd + 0.02:
             h = SEAT - (-hd + 0.02 - y) * 4.5
         return Vector((x, y, max(0.01, h)))
-    m.grid(heap, 6, 5, P_THROW)
+    m.grid(heap, 10, 8, P_THROW)
     # the corner dragged to the floor
     m.grid(lambda u, v: Vector((0.3 + u * 0.38, -hd - 0.06 - v * 0.32, max(0.008, 0.33 * (1 - v) ** 2 + 0.01 * math.sin(u * 7)))), 3, 3, P_THROW)
     ob = m.to_object('SM_Apt_Blanket_Rumpled', mat)
@@ -1847,6 +2024,55 @@ def bathroom_door(mat, smat):
     return ob, cols
 
 
+def coat(m, hook):
+    """
+    A rain mac hung by its collar loop from `hook`: a closed body (u round it, v up it from the
+    hem) whose section pinches to the loop at the top and widens to slumped shoulders, flattened
+    against the wall behind, with folds that deepen toward the hem; two hanging sleeves, the
+    collar turned over round the loop, the hem's lining (P_COAT rect: u round, v up).
+    """
+    top, hem = hook.z - 0.02, hook.z - 0.92
+    cx, cy = hook.x - 0.025, hook.y - 0.005
+
+    def section(v):
+        """Half-width, front depth, back depth at height fraction v (0 hem, 1 the loop)."""
+        if v > 0.86:  # the collar pinched up to the loop
+            f = (v - 0.86) / 0.14
+            return 0.125 * (1 - f) + 0.025 * f, 0.065 * (1 - f) + 0.02 * f, 0.04 * (1 - f) + 0.015 * f
+        if v > 0.74:  # the shoulders, slumped
+            return 0.135, 0.075, 0.045
+        return 0.125 + 0.04 * (0.74 - v), 0.07 + 0.02 * (0.74 - v), 0.045
+
+    def body(u, v):
+        a = 2 * math.pi * u
+        w, df, db = section(v)
+        fold = (0.012 + 0.03 * (1 - v) ** 2) * math.sin(a * 7 + 1.3 * v) * (1 if math.sin(a) < 0 else 0.3)
+        x = cx + (w + fold * 0.6) * math.cos(a) + 0.012 * math.sin(v * 9) * (1 - v)
+        y = cy + (df if math.sin(a) < 0 else db) * math.sin(a) + fold * math.sin(a)
+        y = min(y, -0.012)  # never into the wall
+        z = hem + (top - hem) * v + 0.015 * math.sin(a * 2) * (1 - v)
+        return Vector((x, y, z))
+    m.grid(body, 16, 9, P_COAT, uv_fn=lambda u, v: (u, 0.12 + 0.88 * v))
+    # the hem from below: the dark lining, a fan to its centre
+    ring = [body(i / 16, 0) for i in range(16)]
+    c = sum(ring, Vector()) / 16 + Vector((0, 0, 0.12))
+    for i in range(16):
+        p0, p1 = ring[i], ring[(i + 1) % 16]
+        ids = [m.vert(c), m.vert(p1), m.vert(p0)]
+        m.f.append((ids, [m._uv(P_COAT, 0.2 + 0.6 * k, 0.04) for k in (0.5, 0, 1)]))
+    # sleeves: from the slumped shoulder down the side, a little forward, the cuffs turned
+    for sgn in (-1, 1):
+        sh = Vector((cx + sgn * 0.12, cy - 0.03, hem + (top - hem) * 0.78))
+        el = Vector((cx + sgn * 0.145, cy - 0.05, hem + 0.42))
+        cu = Vector((cx + sgn * 0.13, cy - 0.07, hem + 0.2))
+        m.tube([sh, el, cu], 0.045, 6, P_COAT, caps=True)
+    # the collar turned over round the loop, and the loop itself over the hook
+    m.cyl(Vector((cx - 0.06, cy - 0.035, top - 0.11)), Vector((cx + 0.06, cy - 0.035, top - 0.11)), 0.03, 6, P_COAT, caps=True)
+    m.tube([Vector((cx - 0.01, cy - 0.02, top - 0.06)), Vector((hook.x, hook.y, hook.z + 0.012)), Vector((cx + 0.01, cy - 0.02, top - 0.06))], 0.005, 3, P_COAT, caps=False)
+    # a belt hanging from one loop, its end trailing down the front
+    m.tube([Vector((cx + 0.08, cy - 0.075, hem + 0.5)), Vector((cx + 0.09, cy - 0.085, hem + 0.3)), Vector((cx + 0.07, cy - 0.08, hem + 0.12))], 0.012, 4, P_COAT, caps=True)
+
+
 def suit_hook(mat, emat, coll):
     """Wall-mounted: a three-hook rail at 1.7 m, the outlet and the charger brick below; pivot at the floor under the rail, front -Y."""
     m = pk.PMesh(density=200)
@@ -1854,8 +2080,10 @@ def suit_hook(mat, emat, coll):
     for x in (-0.16, 0.0, 0.16):
         m.cyl((x, -0.01, 1.72), (x, -0.07, 1.74), 0.007, 5, P_METAL, caps=False)
         m.cyl((x, -0.07, 1.74), (x, -0.08, 1.79), 0.007, 5, P_METAL)
-    # her coat on the left hook (she slept in her clothes: the coat is the only thing hung up)
-    m.grid(lambda u, v: Vector((-0.28 + u * 0.24, -0.05 - 0.07 * math.sin(math.pi * u) * (1 - v * 0.5), 1.78 - v * 0.9 + 0.02 * math.sin(u * 7))), 3, 4, P_KNIT)
+    # an old rain mac on the left hook (she slept in her clothes; ART r9 #8: it was one dark sheet,
+    # a black slab from the side): hung by its loop, so the collar pinches up to the hook, the
+    # shoulders slump either side and the body falls in folds to the hem; sleeves hang at its sides
+    coat(m, Vector((-0.16, -0.08, 1.775)))
     # outlet low on the wall, the charger plugged in, its cable stub hanging
     m.box((0.08, -0.006, 0.32), (0.08, 0.012, 0.08), P_CREAM, by_size=False)
     m.box((0.08, -0.03, 0.31), (0.06, 0.04, 0.08), P_SUITBOX, by_size=False)
@@ -1866,7 +2094,7 @@ def suit_hook(mat, emat, coll):
     el = e.to_object('emit_led', emat, coll)
     el.parent = ob
     socks = [socket('SOCKET_Light', (0.1, -0.08, 0.34), ob, coll)]
-    cols = pk.ucx('SM_Apt_SuitHook', [((-0.16, -0.06, 1.35), (0.26, 0.12, 0.85))], coll)
+    cols = pk.ucx('SM_Apt_SuitHook', [((-0.185, -0.07, 1.32), (0.34, 0.13, 0.92))], coll)
     return ob, [el], cols, socks
 
 

@@ -11,7 +11,9 @@ import { ApartmentSet, aptAnchor, apartmentBake, apartmentLight, type AptBake, t
  * Flow (content in data: scenes.json `1_1`, dialogue `1_1_broadcast` / `1_1_muted`,
  * cutscenes `1_1_wake` / `1_1_photo` / `1_1_leave`, objectives `1_1_*`):
  *  - enter() cuts to black; the `1_1_wake` timer plays the wake-up (eyes opening on the
- *    couch, the blanket thrown off, sitting up, the glide into her eyes standing).
+ *    couch, the blanket thrown off, sitting up, the glide into her eyes standing). The timer is
+ *    "after": 0, so it fires on the scene's first update, before the interaction system runs:
+ *    no prompt ("Try the power") is ever up before she has control.
  *  - The broadcast starts under it (`1_1_broadcast`); the CRT cycles its cards in step
  *    (ident, the count, the anchor, Unity Night). The room comes up out of sleep: the beds
  *    fade in from silence and the anchor's voice rises from far off (the voice bus eased up,
