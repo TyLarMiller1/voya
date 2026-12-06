@@ -3,7 +3,9 @@
  * hand-made zones): the city is a few corridors (her street, Main Street) that see
  * each other only through a junction mouth. A batch (one culling cell's draw calls)
  * or a person is drawn when
- *   - it is within `far` m of the eye (XZ, to its box: past the fog's end nothing shows), and
+ *   - some part of it is nearer than `far` in view depth (three.js fog is by depth along
+ *     the view direction, so past `far` in depth a thing is pure fog colour; culling by
+ *     depth, never by plain distance, means nothing pops at the edges of the screen), and
  *   - its box touches the eye's zone, or it lies in another zone and some part of it
  *     is seen through a portal between the two (a 2D central projection of the box,
  *     clipped to the portal's far side, onto the portal's line overlaps the portal).
@@ -49,7 +51,11 @@ export class ViewCuller {
   /** The zone of the eye at the last setEye (-1 = none: draw everything in range). */
   private eyeZone = -1;
   private ex = 0;
+  private ey = 0;
   private ez = 0;
+  private fx = 0;
+  private fy = 0;
+  private fz = -1;
 
   constructor(readonly zones: ViewZone[], readonly portals: ViewPortal[], public far: number) {
     zones.forEach((z, i) => this.zoneIdx.set(z.id, i));
@@ -88,20 +94,30 @@ export class ViewCuller {
     return m;
   }
 
-  /** Where the eye is this frame. */
-  setEye(x: number, z: number): void {
+  /** Where the eye is this frame and where it looks (unit vector). */
+  setEye(x: number, y: number, z: number, fx: number, fy: number, fz: number): void {
     this.ex = x;
+    this.ey = y;
     this.ez = z;
+    this.fx = fx;
+    this.fy = fy;
+    this.fz = fz;
     this.eyeZone = this.zoneAt(x, z);
   }
 
-  /** Is a box (with its home mask) drawn from the eye set last? */
-  visible(minX: number, maxX: number, minZ: number, maxZ: number, home: number): boolean {
+  /** Nearest view depth of a box (a linear function: its minimum is at a corner). */
+  depthOf(minX: number, maxX: number, minY: number, maxY: number, minZ: number, maxZ: number): number {
+    const dx = (this.fx >= 0 ? minX : maxX) - this.ex;
+    const dy = (this.fy >= 0 ? minY : maxY) - this.ey;
+    const dz = (this.fz >= 0 ? minZ : maxZ) - this.ez;
+    return dx * this.fx + dy * this.fy + dz * this.fz;
+  }
+
+  /** Is a box (its home mask, its height span) drawn from the eye set last? */
+  visible(minX: number, maxX: number, minZ: number, maxZ: number, home: number, minY = 0, maxY = 14, far = this.far): boolean {
+    if (this.depthOf(minX, maxX, minY, maxY, minZ, maxZ) > far) return false;
     const ex = this.ex;
     const ez = this.ez;
-    const dx = ex < minX ? minX - ex : ex > maxX ? ex - maxX : 0;
-    const dz = ez < minZ ? minZ - ez : ez > maxZ ? ez - maxZ : 0;
-    if (dx * dx + dz * dz > this.far * this.far) return false;
     const zi = this.eyeZone;
     if (zi < 0 || home & (1 << zi)) return true;
     for (let i = 0; i < this.portals.length; i++) {
@@ -117,8 +133,8 @@ export class ViewCuller {
     return false;
   }
 
-  /** A point-ish thing (a person: a box of half-size `r` round x, z), home zones found now. */
-  visiblePoint(x: number, z: number, r: number): boolean {
+  /** A person (a box of half-size `r` round x, z, 1.9 m tall from y), home zones found now; `far` overrides. */
+  visiblePoint(x: number, z: number, r: number, y = 0, far = this.far): boolean {
     let home = 0;
     for (let i = 0; i < this.zones.length; i++) {
       const rs = this.zones[i].rects;
@@ -128,7 +144,7 @@ export class ViewCuller {
       }
     }
     if (!home) home = ~0; // somewhere no zone covers: never culled by zones, only by distance
-    return this.visible(x - r, x + r, z - r, z + r, home);
+    return this.visible(x - r, x + r, z - r, z + r, home, y, y + 1.9, far);
   }
 }
 

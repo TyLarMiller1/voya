@@ -91,48 +91,6 @@ def text_width(s, scale=1, adv=6):
 
 
 # ---------------------------------------------------------------------------
-# the sign-writer's display face: 4x5 capitals (the period, apostrophe and space
-# narrower), drawn in blocks of sx x sy texels so a stroke is at least one screen
-# pixel where the sign is read (ART r1 #11): letters >= 5 px tall at 320x240 from
-# the spot where Leah talks about the sign. One face for every street sign that
-# has to be read; the 5x7 UI font stays for small print nobody needs to read.
-# ---------------------------------------------------------------------------
-
-DISPLAY = {
-    'A': ['.##.', '#..#', '####', '#..#', '#..#'],
-    'B': ['###.', '#..#', '###.', '#..#', '###.'],
-    'C': ['.###', '#...', '#...', '#...', '.###'],
-    'D': ['###.', '#..#', '#..#', '#..#', '###.'],
-    'E': ['####', '#...', '###.', '#...', '####'],
-    'F': ['####', '#...', '###.', '#...', '#...'],
-    'G': ['.###', '#...', '#.##', '#..#', '.###'],
-    'H': ['#..#', '#..#', '####', '#..#', '#..#'],
-    'I': ['###', '.#.', '.#.', '.#.', '###'],
-    'K': ['#..#', '#.#.', '##..', '#.#.', '#..#'],
-    'L': ['#...', '#...', '#...', '#...', '####'],
-    'M': ['#...#', '##.##', '#.#.#', '#...#', '#...#'],
-    'N': ['#..#', '##.#', '#.##', '#..#', '#..#'],
-    'O': ['.##.', '#..#', '#..#', '#..#', '.##.'],
-    'P': ['###.', '#..#', '###.', '#...', '#...'],
-    'R': ['###.', '#..#', '###.', '#.#.', '#..#'],
-    'S': ['.###', '#...', '.##.', '...#', '###.'],
-    'T': ['###', '.#.', '.#.', '.#.', '.#.'],
-    'U': ['#..#', '#..#', '#..#', '#..#', '.##.'],
-    'W': ['#...#', '#...#', '#.#.#', '##.##', '#...#'],
-    'Y': ['#.#', '#.#', '.#.', '.#.', '.#.'],
-    '&': ['.#..', '#.#.', '.#.#', '#.#.', '.#.#'],
-    '.': ['.', '.', '.', '.', '#'],
-    "'": ['#', '#', '.', '.', '.'],
-    ' ': ['..', '..', '..', '..', '..'],
-}
-
-
-def display_width(s, sx, gap=1):
-    """Width in texels of `s` in the display face (blocks sx wide, `gap` blocks between letters)."""
-    return sum((len(DISPLAY[ch][0]) + gap) * sx for ch in s) - gap * sx
-
-
-# ---------------------------------------------------------------------------
 # painting helpers on top of propkit.Paint (rows bottom-up)
 # ---------------------------------------------------------------------------
 
@@ -206,29 +164,6 @@ class Canvas(pk.Paint):
                                 if shadow is not None and 0 <= Y - 1 < h and X + 1 < w:
                                     R[Y - 1, X + 1] = R[Y - 1, X + 1] * 0.4 + self.col(shadow) * 0.6
                                 R[Y, X] = R[Y, X] * (1 - k) + cc * k
-
-    def dtext(self, r, x, y, s, col, sx, sy, gap=1, dead=(), dead_col=None, k=1.0):
-        """Display-face text (DISPLAY) with its top-left at (x, y), y from the region's TOP.
-        Letters at the indices in `dead` are drawn in `dead_col`: an unlit tube."""
-        R = self.reg(r)
-        h, w = R.shape[:2]
-        c = self.col(col)
-        dc = self.col(dead_col) if dead_col is not None else None
-        cx = x
-        for i, ch in enumerate(s):
-            rows = DISPLAY[ch]
-            cc = dc if (i in dead and dc is not None) else c
-            for ry, row in enumerate(rows):
-                for rx, px in enumerate(row):
-                    if px != '#':
-                        continue
-                    X0 = cx + rx * sx
-                    Y1 = h - (y + ry * sy)
-                    X0c, X1c = max(0, X0), min(w, X0 + sx)
-                    Y0c, Y1c = max(0, Y1 - sy), min(h, Y1)
-                    if X0c < X1c and Y0c < Y1c:
-                        R[Y0c:Y1c, X0c:X1c] = R[Y0c:Y1c, X0c:X1c] * (1 - k) + cc * k
-            cx += (len(rows[0]) + gap) * sx
 
     def rect(self, r, x0, y0, x1, y1, col, k=1.0):
         """Fill [x0,x1) x [y0,y1) inside a region (rows bottom-up)."""
@@ -1015,66 +950,47 @@ def poster(p, r, bg, lines, ink, sun=None, fade=0.0, tear=None):
 def paint_signs(path):
     p = Canvas(256, seed=55, base=(0.4, 0.4, 0.4))
 
-    # --- the billboard: STAY BRIGHT. STAY SAFE. in the display face, big enough to read
-    # from her corner 18 m off (ART r1 #11: 4-texel strokes, letters 20 texels tall: >= 5 px
-    # at 320x240 there), a faceless family of suits under Halcyon's sun, their screens
-    # snowing. Rain has washed it; the bottom-left corner has torn away and the cereal ad it
-    # was pasted over shows through, a big bowl and a spoon: the one bright thing on the
-    # street, and what she remembers it selling.
+    # --- the billboard: STAY BRIGHT. STAY SAFE. A family of suits, their screens snowing,
+    # under Halcyon's sun. Rain has washed it; a strip of the bottom-left corner has torn
+    # away and the cereal ad it was pasted over shows through: the one bright thing.
     B = G_BILLBOARD
-    p.fill(B, '#b4b6b0')
+    p.fill(B, '#b8bab4')
     R = p.reg(B)
     for y in range(128):
-        R[y] *= 0.88 + 0.12 * (y / 127)
-    p.mottle(B, 16, 0.05, steps=3)
-    p.dtext(B, (256 - display_width('STAY BRIGHT.', 4)) // 2, 6, 'STAY BRIGHT.', '#1a2434', 4, 4)
-    p.dtext(B, (256 - display_width('STAY SAFE.', 4)) // 2, 32, 'STAY SAFE.', '#1a2434', 4, 4)
-    # the family, bottom right: two parents and two children, the same faceless suit
-    halcyon_sun(p, B, 226, 62, 9, '#b8924a', 0.8)
-    for k, (x, s_) in enumerate(((150, 5.4), (176, 6.0), (204, 4.2), (226, 3.6))):
-        suit_figure(p, B, x, 6, s_, body=['#262a30', '#2c3036', '#22262c', '#30343a'][k])
-    p.rect(B, 128, 0, 256, 6, '#3a3e40')  # the ground line under them
-    p.text(B, 132, 118, 'HALCYON', '#5a6068', scale=1)
+        R[y] *= 0.86 + 0.14 * (y / 127)
+    halcyon_sun(p, B, 210, 96, 14, '#c8a050', 0.85)
+    p.rect(B, 0, 0, 256, 18, '#2c3a4c')
+    p.text(B, 10, 6, 'STAY BRIGHT.', '#1e2a3a', scale=2)
+    p.text(B, 10, 28, 'STAY SAFE.', '#1e2a3a', scale=2)
+    p.text(B, 140, 114, 'HALCYON', '#c8c4b4', scale=1)
+    p.text(B, 12, 52, 'ONE CITY. ONE SIGNAL.', '#4a5462', scale=1)
+    for k, (x, s) in enumerate(((150, 5.0), (176, 6.2), (204, 5.2), (226, 3.4), (240, 3.0))):
+        suit_figure(p, B, x, 18, s, body=['#2a2e34', '#30343a', '#262a30', '#363a3e', '#2e3236'][k])
     # vertical paper seams, the sheets lifting at their edges
     for x in range(32, 256, 32):
-        R[:, x] *= 0.8
-        R[:, x + 1] *= 1.05
-    p.streaks(B, 22, '#6a6c6a', 0.14, (1, 3))
-    p.runs(B, 0, 256, 126, 14, (20, 70), '#585a5c', 0.25)
-    # the tear: a ragged edge from the left side down to the bottom; under it the cereal ad,
-    # a sunshine box with a white bowl heaped with flakes and a spoon standing in it
-    tear_w, tear_h = 112, 62
-    edge = [int(tear_h * (1 - (x / tear_w) ** 1.6) + 5 * math.sin(x * 0.37) + 3 * math.sin(x * 1.1)) for x in range(tear_w)]
-    bowl = p.hex('#e2dccc')
-    bowl_dark = p.hex('#9a9282')
-    rim = p.hex('#8a3a2a')
-    flake = p.hex('#c88a2e')
-    flake_dark = p.hex('#9a6420')
-    ad = p.hex('#c09a36')
-    spoon = p.hex('#b8bcbc')
-    for x in range(tear_w):
-        top = max(0, min(128, edge[x]))
+        R[:, x] *= 0.75
+        R[:, x + 1] *= 1.06
+    p.streaks(B, 22, '#6a6c6a', 0.18, (1, 3))
+    p.runs(B, 0, 256, 126, 14, (20, 80), '#585a5c', 0.3)
+    # the tear: a ragged strip off the bottom-left; under it, the cereal ad
+    edge = [int(34 + 10 * math.sin(x * 0.21) + 6 * math.sin(x * 0.53) - x * 0.25) for x in range(110)]
+    for x in range(110):
+        top = max(0, edge[x])
         for y in range(top):
-            col = ad * (0.9 + 0.1 * ((x // 6 + y // 6) % 2))
-            # the bowl: a half ellipse, rim stripe at its top, flakes heaped above
-            bx, by = (x - 50) / 34.0, (y - 8) / 20.0
-            if by >= 0 and bx * bx + by * by < 1 and y < 28:
-                col = bowl if bx < 0.55 else bowl_dark
-                if 24 <= y < 28:
-                    col = rim
-            fx, fy = (x - 50) / 32.0, (y - 30) / 10.0
-            if y >= 28 and fx * fx + fy * fy < 1:
-                col = flake if (x * 5 + y * 3) % 7 else flake_dark
-            # the spoon: a handle rising out of the flakes to the right, its bowl buried
-            if 34 <= y <= 56 and abs((x - 64) - (y - 34) * 0.7) < 2.2:
-                col = spoon if (x + y) % 5 else spoon * 0.8
+            # sunshine yellow box, a red bowl, CRUNCH in white over flakes
+            col = p.hex('#c89a2a')
+            if (x - 40) ** 2 / 900 + (y - 10) ** 2 / 120 < 1 and y < 14:
+                col = p.hex('#a8322a')
+            if (x * 7 + y * 13) % 11 == 0:
+                col = col * 0.85
             R[y, x] = col
         if top > 0:
-            R[max(0, top - 2):top, x] = p.hex('#e6e2d6')  # the torn paper's white core
-            if top < 128:
-                R[top, x] *= 0.55
+            R[top - 1:top + 1, x] = p.hex('#e4e0d4')  # the torn paper's white core
+            if top + 1 < 128:
+                R[top + 1, x] *= 0.6
+    p.text(B, 8, 104, 'CRUNCH', '#f0ead8', scale=2)
     p.reg(B)[:] = np.clip(p.reg(B), 0, 1)
-    p.grain(B, 0.035)
+    p.grain(B, 0.04)
 
     # --- posters
     poster(p, G_P_STAY, '#a8aaa4', [('STAY', 4, 2, '#1e2a3a'), ('BRIGHT', 20, 1, '#1e2a3a'), ('WEAR IT', 38, 1, '#4a5462')], '#1e2a3a', sun=(24, 14, 6, '#b08a40', 0.9), fade=0.1)
@@ -1105,18 +1021,14 @@ def paint_signs(path):
     p.streaks(A, 6, '#3a4654', 0.2, (1, 2))
     p.frame(A, 0, 0, 64, 64, '#101418', 1)
 
-    # --- Okoye's sign: a dark lightbox, cream tube letters in the display face (the face is
-    # 5.2 x 0.78 m, the region 128 x 32: 3-texel blocks keep every stroke >= 1 px from across
-    # the street, ART r1 #11); the second R's tube dead for eighteen years: a dark tube, the
-    # letter missing, nothing else.
+    # --- Okoye's sign: a dark lightbox, cream letters; the last R's tube dead for years
     O = G_OKOYE
-    p.fill(O, '#181614')
-    p.mottle(O, 6, 0.08, steps=3)
-    p.rect(O, 0, 0, 128, 1, '#3a342a')
-    p.rect(O, 0, 31, 128, 32, '#3a342a')
-    p.dtext(O, (128 - display_width("OKOYE'S", 3)) // 2, 0, "OKOYE'S", '#f2dca4', 3, 3)
-    p.dtext(O, (128 - display_width('REPAIR', 3)) // 2, 16, 'REPAIR', '#f2dca4', 3, 3, dead=(5,), dead_col='#34302a')
-    p.runs(O, 2, 126, 2, 4, (2, 3), '#2e281e', 0.4)
+    p.fill(O, '#1c1a18')
+    p.mottle(O, 6, 0.1, steps=3)
+    p.frame(O, 0, 0, 128, 32, '#4a4438', 2)
+    p.text(O, (128 - text_width("OKOYE'S", 2)) // 2, 3, "OKOYE'S", '#f0d8a0', scale=2)
+    p.text(O, (128 - text_width('REPAIR', 2)) // 2, 18, 'REPAIR', '#f0d8a0', scale=2, dead=(5,), dead_col='#3c3630')
+    p.runs(O, 2, 126, 2, 6, (2, 4), '#3a3226', 0.5)
 
     # --- corner store fascia: GROCERY / DELI, sign-writer's letters flaking
     S = G_STORESIGN
@@ -1130,14 +1042,12 @@ def paint_signs(path):
         p.rect(S, x, y, x + 3, y + 2, '#4a4a3a', 0.8)
     p.runs(S, 0, 64, 30, 5, (6, 20), '#1a2a22', 0.5)
 
-    # shop fascias: the display face, rows 3 texels (the 5.6 x 0.7 m board halves the
-    # region's height on screen), as wide as the word allows
-    for r, word, bg, ink, sx in ((G_PAWN, 'PAWN & LOAN', '#3a2a22', '#b8a070', 1), (G_LAUNDRY, 'LAUNDRY', '#384650', '#c8ccd0', 2)):
+    for r, word, bg, ink in ((G_PAWN, 'PAWN & LOAN', '#3a2a22', '#b8a070'), (G_LAUNDRY, 'LAUNDRY', '#384650', '#c8ccd0')):
         p.fill(r, bg)
         p.mottle(r, 6, 0.14, steps=3)
-        p.dtext(r, max(1, (64 - display_width(word, sx)) // 2), 1, word, ink, sx, 3)
-        p.frame(r, 0, 0, 64, 16, '#1a1816', 1, 0.6)
-        p.runs(r, 0, 64, 14, 4, (4, 10), '#1a1816', 0.4)
+        p.frame(r, 0, 0, 64, 16, '#1a1816', 1)
+        p.text(r, max(1, (64 - text_width(word)) // 2), 4, word, ink)
+        p.runs(r, 0, 64, 14, 4, (4, 10), '#1a1816', 0.5)
 
     # --- ghost sign: COLD DRINKS sign-written on the brick long ago, all but gone
     Gh = G_GHOST

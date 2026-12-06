@@ -19,13 +19,15 @@ import { createPS1Material } from '../rendering/ps1Material';
  * Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 (south)
  * and -53.5..-50.5 (north); the T-junction is at (0, -47). Footway top 0.15.
  * Everything is the city kit (art/props/build_city_kit.py, SM_*), placed with
- * placeProp and batched one draw call per texture per 12 m cell (GROUP_CELL).
+ * placeProp and batched one draw call per texture per 8 m cell (GROUP_CELL).
  *
  * Drawing (the 1.1b budget, with room for 1.3's night re-dress of this block): each
  * batch and each person is drawn only if ViewCuller (blocks/viewCull.ts) passes it:
  * within the fog's far distance (scenes.json environment.fog.far) and either in the
  * eye's own street or seen through the junction's mouth (MAIN_STREET_ZONES/PORTALS).
- * Peak ~33k triangles (was 59k), measured by the smoke test's sweep.
+ * Faces pressed into a neighbouring mass are stripped from the batches at load
+ * (stripHidden). Peak 36.4k triangles / 108 calls over 3,264 views (route x 8 yaws x 4
+ * pitches, the figure shown), was 58.9k; the smoke test sweeps it (walkToWorkBudget).
  *
  * Route: barriers that read as the city's own (jersey barriers and a site
  * hoarding south of her door, crowd barriers and road works west on Main, the
@@ -98,6 +100,11 @@ const FIG_GAIN = 1.3;
 /** Its screen snow at arm's length (the test room's is 0.12: daylight washes it a little). */
 const FIG_SNOW = 0.1;
 const LOCK_OWNER = 'scene:1_1b';
+/**
+ * People are culled this much (m of view depth) short of the fog's far end, where the fog
+ * leaves ~7 % of them (fog near 10, far 40): an unnoticeable step for ~3k triangles each.
+ */
+const PEOPLE_FOG_MARGIN = 2.5;
 
 /**
  * The people of the day street. `path`: footway polyline [x, z] (metres, the block's
@@ -170,6 +177,8 @@ interface Batch {
   maxX: number;
   minZ: number;
   maxZ: number;
+  minY: number;
+  maxY: number;
   home: number;
 }
 
@@ -232,6 +241,8 @@ export default class WalkToWork extends BaseScene {
   ];
 
   private batches: Batch[] = [];
+  /** Triangles dropped by stripHidden at load (debug). */
+  stripped = 0;
   private culler!: ViewCuller;
   private ownMats: THREE.Material[] = [];
   private offs: (() => void)[] = [];
@@ -293,7 +304,7 @@ export default class WalkToWork extends BaseScene {
     this.scene.add(sun, sun.target);
 
     const fogFar = ctx.data.scenes.scenes[this.id]?.environment?.fog?.far ?? 46;
-    this.culler = new ViewCuller(MAIN_STREET_ZONES, MAIN_STREET_PORTALS, fogFar + 1);
+    this.culler = new ViewCuller(MAIN_STREET_ZONES, MAIN_STREET_PORTALS, fogFar);
 
     const signMat = createPS1Material({ color: '#000000', emissive: '#ffd2a0', noSnap: true });
     signMat.emissiveIntensity = 0.9;
@@ -319,10 +330,23 @@ export default class WalkToWork extends BaseScene {
       for (const mesh of this.flushProps()) {
         mesh.geometry.computeBoundingBox();
         _box.copy(mesh.geometry.boundingBox!);
-        const b: Batch = { mesh, minX: _box.min.x, maxX: _box.max.x, minZ: _box.min.z, maxZ: _box.max.z, home: 0 };
+        const b: Batch = { mesh, minX: _box.min.x, maxX: _box.max.x, minZ: _box.min.z, maxZ: _box.max.z, minY: _box.min.y, maxY: _box.max.y, home: 0 };
         b.home = this.culler.homeMask(b);
         this.batches.push(b);
       }
+    }
+
+    // faces nobody can see (party walls, backs and sides pressed into a neighbour's mass)
+    // are dropped from the batches: about a fifth of the block's triangles
+    const volumes = this.collision.boxes.filter((b) => b.max.y - b.min.y > 8 && (b.max.x - b.min.x) * (b.max.z - b.min.z) > 20);
+    for (const b of this.batches) {
+      const before = b.mesh.geometry.getAttribute('position').count / 3;
+      const geo = stripHidden(b.mesh.geometry, volumes);
+      if (geo !== b.mesh.geometry) {
+        b.mesh.geometry.dispose();
+        b.mesh.geometry = geo;
+      }
+      this.stripped += before - geo.getAttribute('position').count / 3;
     }
 
     // puddles are water underfoot: a film-thin collider exactly under each visible puddle
@@ -468,17 +492,19 @@ export default class WalkToWork extends BaseScene {
   /** What is drawn this frame: batches and people the eye can see (ViewCuller). */
   private cull(): void {
     const c = this.culler;
-    c.setEye(_eye.x, _eye.z);
+    c.setEye(_eye.x, _eye.y, _eye.z, _fwd.x, _fwd.y, _fwd.z);
     for (let i = 0; i < this.batches.length; i++) {
       const b = this.batches[i];
-      b.mesh.visible = c.visible(b.minX, b.maxX, b.minZ, b.maxZ, b.home);
+      b.mesh.visible = c.visible(b.minX, b.maxX, b.minZ, b.maxZ, b.home, b.minY, b.maxY);
     }
+    // people a little nearer (PEOPLE_FOG_MARGIN): there a figure is ~93 % fog colour
+    const pf = c.far - PEOPLE_FOG_MARGIN;
     for (let i = 0; i < this.walkers.length; i++) {
       const w = this.walkers[i];
-      w.obj.visible = c.visiblePoint(w.x, w.z, 0.4);
+      w.obj.visible = c.visiblePoint(w.x, w.z, 0.4, w.y, pf);
     }
-    if (this.stander) this.stander.visible = c.visiblePoint(this.standerPos.x, this.standerPos.z, 0.4);
-    this.figure.visible = this.figShown && c.visiblePoint(FIG_MARK[0], FIG_MARK[2], 0.4);
+    if (this.stander) this.stander.visible = c.visiblePoint(this.standerPos.x, this.standerPos.z, 0.4, PY, pf);
+    this.figure.visible = this.figShown && c.visiblePoint(FIG_MARK[0], FIG_MARK[2], 0.4, PY, pf);
   }
 
   /** Takes (the citizens' walk/idle) on game time, after update (SceneManager). */
@@ -857,11 +883,88 @@ function circleHits(b: BoxCollider, x: number, z: number, r: number): boolean {
 }
 
 /**
+ * A batch's geometry without the triangles that face into a building's mass: a point just
+ * off the triangle's centre along its normal (HIDDEN_PROBE m) inside a building volume (a
+ * UCX box over 8 m tall) means the face is pressed against or inside that building (party
+ * walls between neighbours, a side wall against the next front, faces inside overlapping
+ * corner blocks): never seen from anywhere Leah can stand. Non-indexed batches (props.ts);
+ * returns the input when nothing is dropped. Load time only.
+ */
+const HIDDEN_PROBE = 0.1;
+function stripHidden(geo: THREE.BufferGeometry, volumes: BoxCollider[]): THREE.BufferGeometry {
+  if (geo.index) return geo;
+  const pos = geo.getAttribute('position');
+  const nrm = geo.getAttribute('normal');
+  const tris = pos.count / 3;
+  const keep = new Uint8Array(tris);
+  let kept = 0;
+  for (let t = 0; t < tris; t++) {
+    const a = t * 3;
+    const cx = (pos.getX(a) + pos.getX(a + 1) + pos.getX(a + 2)) / 3;
+    const cy = (pos.getY(a) + pos.getY(a + 1) + pos.getY(a + 2)) / 3;
+    const cz = (pos.getZ(a) + pos.getZ(a + 1) + pos.getZ(a + 2)) / 3;
+    let nx = nrm.getX(a) + nrm.getX(a + 1) + nrm.getX(a + 2);
+    let ny = nrm.getY(a) + nrm.getY(a + 1) + nrm.getY(a + 2);
+    let nz = nrm.getZ(a) + nrm.getZ(a + 1) + nrm.getZ(a + 2);
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl;
+    ny /= nl;
+    nz /= nl;
+    const qx = cx + nx * HIDDEN_PROBE;
+    const qy = cy + ny * HIDDEN_PROBE;
+    const qz = cz + nz * HIDDEN_PROBE;
+    let hidden = false;
+    for (let i = 0; i < volumes.length && !hidden; i++) {
+      const b = volumes[i];
+      if (qy <= b.min.y || qy >= b.max.y) continue;
+      hidden = insideBox(b, qx, qz);
+    }
+    if (!hidden) {
+      keep[t] = 1;
+      kept++;
+    }
+  }
+  if (kept === tris) return geo;
+  const out = new THREE.BufferGeometry();
+  for (const name of Object.keys(geo.attributes)) {
+    const src = geo.getAttribute(name) as THREE.BufferAttribute;
+    const n = src.itemSize;
+    const arr = new Float32Array(kept * 3 * n);
+    let o = 0;
+    for (let t = 0; t < tris; t++) {
+      if (!keep[t]) continue;
+      for (let k = 0; k < 3 * n; k++) arr[o++] = src.array[t * 3 * n + k] as number;
+    }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, n));
+  }
+  out.computeBoundingBox();
+  out.computeBoundingSphere();
+  return out;
+}
+
+/** Is (x, z) strictly inside a collider's XZ footprint (rotated about its centre)? */
+function insideBox(b: BoxCollider, x: number, z: number): boolean {
+  let lx = x;
+  let lz = z;
+  if (b.rotY) {
+    const cx = (b.min.x + b.max.x) / 2;
+    const cz = (b.min.z + b.max.z) / 2;
+    const s = Math.sin(b.rotY);
+    const c = Math.cos(b.rotY);
+    const dx = x - cx;
+    const dz = z - cz;
+    lx = cx + dx * c - dz * s;
+    lz = cz + dx * s + dz * c;
+  }
+  return lx > b.min.x && lx < b.max.x && lz > b.min.z && lz < b.max.z;
+}
+
+/**
  * Culling cell of a placement (by its pivot): GROUP_CELL m squares. Each cell is its own
  * set of batches (one draw call per texture), so the frustum, the fog distance and the
  * view zones drop whole cells: what is drawn is what is ahead and near.
  */
-const GROUP_CELL = 12;
+const GROUP_CELL = 6;
 function groupOf(x: number, z: number): string {
   return `${Math.floor(x / GROUP_CELL)},${Math.floor(z / GROUP_CELL)}`;
 }

@@ -519,7 +519,7 @@
         "fog": {
           "color": "#8a9194",
           "near": 10.0,
-          "far": 46.0
+          "far": 40.0
         },
         "ambient": {
           "color": "#8e989c",
