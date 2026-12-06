@@ -293,12 +293,14 @@ def blown_render(f, seed, n):
         placed.append((cx, cz, rx, rz))
     m.use(KIT)  # noqa: F405
     for cx, cz, rx, rz in placed:
-        k = 9
+        # two layered fans, 10 tris a patch: Tenement_B stands 25 times down Main Street, ~11 in
+        # one view (the 1.1b budget sweep); the brick sits 4 mm proud of the rim, no z-fight
+        k = 5
         ph = rng.random() * math.tau
         outer, inner = [], []
         for i in range(k):
-            a = ph + math.tau * i / k + (rng.random() - 0.5) * 0.4
-            r = 0.68 + 0.32 * rng.random()
+            a = ph + math.tau * i / k + (rng.random() - 0.5) * 0.5
+            r = 0.72 + 0.28 * rng.random()
             ox, oz = math.cos(a) * rx * r, math.sin(a) * rz * r
             d = math.hypot(ox, oz)
             s = max(0.25, 1 - BLOWN_RIM / max(d, 1e-3))
@@ -306,12 +308,13 @@ def blown_render(f, seed, n):
             inner.append((cx + ox * s, cz + oz * s))
         du, dv = rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25)
         buv = lambda x, z: (0.5 + du + (x - cx) / BRICK_T, 0.5 + dv + (z - cz) / BRICK_T)  # noqa: E731
+        ruv = lambda x, z: (0.5 + (x - cx) / (2 * rx), 0.5 + (z - cz) / (2 * rz))  # noqa: E731
+        yb = BLOWN_Y - 0.004
         for i in range(k):
-            a, b = inner[i], inner[(i + 1) % k]
-            m.qn([V(cx, BLOWN_Y, cz), V(a[0], BLOWN_Y, a[1]), V(b[0], BLOWN_Y, b[1])], K_BRICK, (0, -1, 0), [buv(cx, cz), buv(*a), buv(*b)])  # noqa: F405
             oa, ob = outer[i], outer[(i + 1) % k]
-            u0, u1 = i / k, (i + 1) / k
-            m.qn([V(oa[0], BLOWN_Y, oa[1]), V(ob[0], BLOWN_Y, ob[1]), V(b[0], BLOWN_Y, b[1]), V(a[0], BLOWN_Y, a[1])], K_SILL, (0, -1, 0), [(u0, 0), (u1, 0), (u1, 1), (u0, 1)])  # noqa: F405
+            m.qn([V(cx, BLOWN_Y, cz), V(oa[0], BLOWN_Y, oa[1]), V(ob[0], BLOWN_Y, ob[1])], K_SILL, (0, -1, 0), [ruv(cx, cz), ruv(*oa), ruv(*ob)])  # noqa: F405
+            a, b = inner[i], inner[(i + 1) % k]
+            m.qn([V(cx, yb, cz), V(a[0], yb, a[1]), V(b[0], yb, b[1])], K_BRICK, (0, -1, 0), [buv(cx, cz), buv(*a), buv(*b)])  # noqa: F405
     return len(placed)
 
 
@@ -520,7 +523,7 @@ def tenement_b(mats, coll, name='SM_Tenement_B'):
             window(f, x, 0.3 + fl * ST + 0.8, 1.0, 1.7, wins[k])
             k += 1
     f.build()
-    blown_render(f, 61, 7)
+    blown_render(f, 61, 4)
     cornice(m, W, top - 0.5, depth=0.3, h=0.28)
     coping(m, W, top)
     downpipe(m, -W / 2 + 0.12, top)
@@ -1568,6 +1571,7 @@ def kind(name):
 
 def export_glb(path, objs):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    pk.plain_names(objs)  # no Blender .001 suffix on a socket or emit part
     for o in bpy.context.view_layer.objects:
         o.select_set(o in objs)
     bpy.ops.export_scene.gltf(
@@ -1576,6 +1580,7 @@ def export_glb(path, objs):
         export_extras=False, export_skins=False, export_animations=False, export_image_format='AUTO',
         export_materials='EXPORT', export_morph=False, export_tangents=False,
     )
+    pk.finish_glb(path)  # atlases shared by URI, names checked (art/lib/glbkit.py)
 
 
 def main():

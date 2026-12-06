@@ -354,7 +354,6 @@ export default class PeterHome extends BaseScene {
     this.scene.add(this.frontDoor);
     this.collision.addBox({ min: new THREE.Vector3(2.2, 0, 3.22), max: new THREE.Vector3(3.05, 2.02, 3.3), name: 'door_front' });
     this.dressModel(fd);
-    this.dressModel(this.addModel('model.peterhome.door_inner', [3.86, 0, 1.425], -90, { collide: true }));
     this.backDoor = new THREE.Group();
     this.backDoor.position.set(-0.15, 0, -3.06); // the hinge, on the west jamb
     const bd = ctx.assets.getModel('model.peterhome.door_back');

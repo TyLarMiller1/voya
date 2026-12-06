@@ -62,6 +62,8 @@ export interface SceneEntry {
   backdrop: boolean;
 }
 
+type SceneModuleLike = { default: new (ctx: GameContext) => GameScene };
+
 interface SceneRequest {
   id: string;
   opts: GoToOptions;
@@ -83,9 +85,20 @@ interface SceneRequest {
  *
  * - A goTo() that arrives while a scene is loading is not dropped: the latest
  *   one is kept and runs as soon as the current load finishes.
+ * - A scene's chunk that fails to fetch is fetched once more (a network blip)
+ *   before anything else happens (loadModule).
  * - A scene that is unknown, has no module yet, or fails to load never leaves
- *   a black screen: the error is logged, the fade is lifted, and the game
- *   falls back to scenes.json `startScene`.
+ *   a silent black screen. With `devFallback` (dev server or `?debug`) the
+ *   error is logged, the fade is lifted and the game falls back to
+ *   scenes.json `startScene` (the test room). In a production build the
+ *   player never lands in the test room: an unknown scene / one without a
+ *   file calls `onMissing` (Game: back to the title), a scene that fails to
+ *   fetch or build calls `onLoadFailed` (Game: the load-failure card with
+ *   RELOAD, over black). The usual cause is a new deploy replacing the hashed
+ *   chunks under a player mid-session, so a failed fetch of a player-started
+ *   entry (`autosave`) writes the save for the scene it was going to first:
+ *   RELOAD, then CONTINUE, lands exactly there. A scene that loaded but threw
+ *   while building is not saved (CONTINUE would only fail again).
  *
  * Fades: out over `fadeOut` (option > old scene's scenes.json `fadeOut` >
  * SCENE_FADE.out), in over `fadeIn` (option > new scene's `fadeIn` >
@@ -125,6 +138,20 @@ export class SceneManager {
   private busy: Promise<void> = Promise.resolve();
   /** Bumped by cancel(): a load started under an older value stops before it enters its scene. */
   private cancelGen = 0;
+  /**
+   * True: a scene that can't be shown falls back to scenes.json `startScene` (the dev server,
+   * `?debug`, unit tests). False (Game, production build): `onMissing` / `onLoadFailed`.
+   */
+  devFallback = true;
+  /** Production: the scene asked for is unknown or has no file, and nothing is on screen. Fire-and-forget. */
+  onMissing: ((id: string, why: string) => void) | null = null;
+  /**
+   * Production: the scene could not be fetched (twice: `fetchFailed`) or threw while it was
+   * built. The screen is black and no scene is current. Fire-and-forget.
+   */
+  onLoadFailed: ((id: string, info: { fetchFailed: boolean; error: unknown }) => void) | null = null;
+  /** Seconds between the failed fetch of a scene's chunk and the one retry. */
+  static readonly RETRY_DELAY = 0.4;
 
   constructor(private ctx: GameContext) {}
 
@@ -265,10 +292,28 @@ export class SceneManager {
   private async load(id: string, opts: GoToOptions, allowFallback: boolean): Promise<void> {
     const ctx = this.ctx;
     const start = ctx.data.scenes.startScene;
-    const fallback = async (why: string): Promise<void> => {
-      if (allowFallback && id !== start) {
-        console.warn(`[scenes] ${why}; going to "${start}" instead`);
-        return this.load(start, {}, false);
+    const fallback = async (why: string, failure?: { fetchFailed: boolean; error: unknown }): Promise<void> => {
+      if (this.devFallback) {
+        if (allowFallback && id !== start) {
+          console.warn(`[scenes] ${why}; going to "${start}" instead`);
+          return this.load(start, {}, false);
+        }
+        console.warn(`[scenes] ${why}`);
+        ctx.fade.cut(0);
+        return;
+      }
+      // production: never the test room
+      if (failure && this.onLoadFailed) {
+        console.warn(`[scenes] ${why}; showing the load-failure card`);
+        if (failure.fetchFailed && opts.autosave) ctx.save.write({ scene: id, spawn: opts.spawn });
+        ctx.fade.cut(1);
+        this.onLoadFailed(id, failure);
+        return;
+      }
+      if (!failure && this.onMissing) {
+        console.warn(`[scenes] ${why}; back to the title`);
+        this.onMissing(id, why);
+        return;
       }
       console.warn(`[scenes] ${why}`);
       ctx.fade.cut(0);
@@ -295,8 +340,10 @@ export class SceneManager {
     if (ctx.fade.level !== 1) ctx.fade.cut(1);
     const fadeMark = ctx.fade.changes;
     let scene: GameScene | null = null;
+    let fetched = false;
     try {
-      const mod = await loader();
+      const mod = await this.loadModule(id, loader);
+      fetched = true;
       scene = new mod.default(ctx);
       this.declared.set(id, scene.assets ?? []);
       if (scene.assets?.length) await ctx.assets.preload([...scene.assets]);
@@ -342,7 +389,22 @@ export class SceneManager {
       }
       this.current = null;
       this.entry = null;
-      return fallback(`scene "${id}" failed to load`);
+      return fallback(`scene "${id}" failed to load`, { fetchFailed: !fetched, error: e });
+    }
+  }
+
+  /**
+   * The scene's chunk, fetched once more after a failure (RETRY_DELAY later; a dropped
+   * connection or a CDN hiccup). A second failure throws: the caller shows the failure. The
+   * delay is real time on purpose: the screen is black and nothing plays while a scene loads.
+   */
+  private async loadModule(id: string, loader: () => Promise<SceneModuleLike>): Promise<SceneModuleLike> {
+    try {
+      return await loader();
+    } catch (e) {
+      console.warn(`[scenes] fetching "${id}" failed; trying once more:`, e);
+      await new Promise((r) => setTimeout(r, SceneManager.RETRY_DELAY * 1000));
+      return loader();
     }
   }
 

@@ -213,11 +213,6 @@ const _ax = new THREE.Vector3(1, 0, 0);
 const _box = new THREE.Box3();
 const _pt = new THREE.Vector3();
 
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const smoothstep = (e0: number, e1: number, x: number) => {
-  const k = clamp01((x - e0) / (e1 - e0));
-  return k * k * (3 - 2 * k);
-};
 
 interface Spot {
   id: string;
@@ -244,44 +239,88 @@ interface Batch {
   home: number;
 }
 
-interface Walker {
-  obj: THREE.Object3D;
-  takes: Takes | null;
-  walkTake: string;
-  idleTake: string;
-  /** Path vertices and cumulative lengths. */
-  px: number[];
-  pz: number[];
-  cum: number[];
-  len: number;
-  /** Metres along the path, and the way it walks it (1 toward the last point, -1 back). */
-  s: number;
-  dir: number;
-  speed: number;
-  phase: number;
-  /** Playback rate of its takes this frame: the walk cycle matched to how fast it moves. */
-  rate: number;
-  /** 0 walking, 1 standing at an end, 2 stopped for Leah. */
-  mode: number;
-  standT: number;
-  standFor: number;
-  blockT: number;
-  /** Seconds it has stood off its line waiting for a clear lane (WALK_WAIT_MAX and it turns back). */
-  waitT: number;
-  /** Side-steps taken for this meeting (two and it turns back). */
-  steps: number;
-  /** Lateral offset off the path (m, + = its left), now and wanted. */
-  off: number;
-  offTo: number;
-  yaw: number;
-  x: number;
-  z: number;
-  y: number;
-  bones: (THREE.Object3D | null)[];
-  rest: THREE.Quaternion[];
-  col: BoxCollider;
-  sound: AudioHandle | null;
-  pos: THREE.Vector3;
+/**
+ * One walker. Its per-frame numbers live in a Float64Array `f` (slots W_*), which the per-frame
+ * code indexes directly; the accessors of the same names are for setup and tests. On a plain
+ * object V8 boxed the doubles written and passed every frame (ENG r4: heap sampling measured
+ * 536 KB in 8 s of updateWalkers, ~1.1 KB a frame; now ~90 KB, what is left being the double
+ * arguments of Collision.groundAt). dir, mode and steps are small integers. Fields:
+ * px/pz/cum/len: path vertices, cumulative lengths, total; s: metres along it; dir: 1 toward
+ * the last point, -1 back; speed (m/s); phase: gait cycle (0..1); rate: its takes' playback
+ * rate this frame; mode: 0 walking, 1 standing at an end, 2 stopped for Leah; standT/standFor
+ * at an end; blockT: stopped for her; waitT: off its line waiting for a clear lane (WALK_WAIT_MAX
+ * and it turns back); steps: side-steps this meeting (two and it turns back); off/offTo:
+ * lateral offset off the path (m, + = its left), now and wanted; yaw, x, z, y: its pose;
+ * vol: the citizen static's last volume (sent only when it moves).
+ */
+/** Slots of Walker.f (its per-frame numbers; the accessors of the same names read them). */
+const W_LEN = 0;
+const W_S = 1;
+const W_SPEED = 2;
+const W_PHASE = 3;
+const W_RATE = 4;
+const W_STANDT = 5;
+const W_STANDFOR = 6;
+const W_BLOCKT = 7;
+const W_WAITT = 8;
+const W_OFF = 9;
+const W_OFFTO = 10;
+const W_YAW = 11;
+const W_X = 12;
+const W_Z = 13;
+const W_Y = 14;
+const W_VOL = 15;
+class Walker {
+  readonly f = new Float64Array(16);
+  dir = 1;
+  mode = 0;
+  steps = 0;
+  sound: AudioHandle | null = null;
+  readonly pos = new THREE.Vector3();
+  constructor(
+    readonly obj: THREE.Object3D,
+    readonly takes: Takes | null,
+    readonly walkTake: string,
+    readonly idleTake: string,
+    readonly px: number[],
+    readonly pz: number[],
+    readonly cum: number[],
+    readonly bones: (THREE.Object3D | null)[],
+    readonly rest: THREE.Quaternion[],
+    readonly col: BoxCollider,
+  ) {}
+  get len(): number { return this.f[0]; }
+  set len(v: number) { this.f[0] = v; }
+  get s(): number { return this.f[1]; }
+  set s(v: number) { this.f[1] = v; }
+  get speed(): number { return this.f[2]; }
+  set speed(v: number) { this.f[2] = v; }
+  get phase(): number { return this.f[3]; }
+  set phase(v: number) { this.f[3] = v; }
+  get rate(): number { return this.f[4]; }
+  set rate(v: number) { this.f[4] = v; }
+  get standT(): number { return this.f[5]; }
+  set standT(v: number) { this.f[5] = v; }
+  get standFor(): number { return this.f[6]; }
+  set standFor(v: number) { this.f[6] = v; }
+  get blockT(): number { return this.f[7]; }
+  set blockT(v: number) { this.f[7] = v; }
+  get waitT(): number { return this.f[8]; }
+  set waitT(v: number) { this.f[8] = v; }
+  get off(): number { return this.f[9]; }
+  set off(v: number) { this.f[9] = v; }
+  get offTo(): number { return this.f[10]; }
+  set offTo(v: number) { this.f[10] = v; }
+  get yaw(): number { return this.f[11]; }
+  set yaw(v: number) { this.f[11] = v; }
+  get x(): number { return this.f[12]; }
+  set x(v: number) { this.f[12] = v; }
+  get z(): number { return this.f[13]; }
+  set z(v: number) { this.f[13] = v; }
+  get y(): number { return this.f[14]; }
+  set y(v: number) { this.f[14] = v; }
+  get vol(): number { return this.f[15]; }
+  set vol(v: number) { this.f[15] = v; }
 }
 
 /** Walker bones: thigh_l, thigh_r, calf_l, calf_r, upperarm_l, upperarm_r. */
@@ -299,8 +338,15 @@ const WALK_CLIP_SPEED = 0.86;
 /** Rotation sign about each bone's local X that swings a leg forward (checked on the figure rig). */
 const GAIT_SIGN = -1;
 
-/** Where a walker's path puts it (scratch, read at once). */
-const _pp = { x: 0, z: 0, tx: 0, tz: 0 };
+/** Where a walker's path puts it (scratch, read at once): x, z, tx, tz. */
+const _ppf = new Float64Array(4);
+/**
+ * A walker's lane this frame, for passAside / giveWay / roomAt (passed here, not as double
+ * arguments, which V8 boxes on every call): herLat, bx, bz, nx, nz, tx, tz, then the point
+ * roomAt tests (x, z).
+ */
+const _lane = new Float64Array(9);
+const L_HER = 0, L_BX = 1, L_BZ = 2, L_NX = 3, L_NZ = 4, L_TX = 5, L_TZ = 6, L_X = 7, L_Z = 8;
 
 export default class WalkToWork extends BaseScene {
   readonly assets = [
@@ -344,6 +390,8 @@ export default class WalkToWork extends BaseScene {
   private stander: THREE.Object3D | null = null;
   private standerSound: AudioHandle | null = null;
   private standerPos = new THREE.Vector3();
+  /** The stander's static level last sent (sent only when it moves). */
+  private readonly standerVol = new Float64Array([-1]);
 
   // ambience
   private birdNext = 0;
@@ -358,8 +406,7 @@ export default class WalkToWork extends BaseScene {
   paCount = 0;
   private ending = false;
   /** Leah's position last frame (her motion, for the walkers). */
-  private lastPX = 0;
-  private lastPZ = 0;
+  private readonly lastP = new Float64Array(2);
   /** The scene the door asked for (debug and smoke: the walk's end condition). */
   exitRequested: string | null = null;
   private trafficCaptioned = false;
@@ -462,14 +509,19 @@ export default class WalkToWork extends BaseScene {
     for (let i = 1; i < px.length; i++) cum.push(cum[i - 1] + Math.hypot(px[i] - px[i - 1], pz[i] - pz[i - 1]));
     const len = cum[cum.length - 1];
     const col = this.collision.addBox({ min: new THREE.Vector3(), max: new THREE.Vector3(), soft: true, name: 'citizen' });
-    const w: Walker = {
-      obj, takes, walkTake, idleTake, px, pz, cum, len, s: Math.min(c.start, len), dir: 1, speed: c.speed, phase: Math.random(), rate: 1, mode: 0, standT: 0, standFor: WALK_STAND,
-      blockT: 0, waitT: 0, steps: 0, off: 0, offTo: 0, yaw: 0, x: 0, z: 0, y: c.points[0][1], bones, rest, col, sound: null, pos: new THREE.Vector3(),
-    };
-    this.pathAt(w, w.s);
-    w.x = _pp.x;
-    w.z = _pp.z;
-    w.yaw = Math.atan2(_pp.tx, _pp.tz);
+    const w = new Walker(obj, takes, walkTake, idleTake, px, pz, cum, bones, rest, col);
+    w.f[W_LEN] = len;
+    w.f[W_S] = Math.min(c.start, len);
+    w.f[W_SPEED] = c.speed;
+    w.f[W_PHASE] = Math.random();
+    w.f[W_RATE] = 1;
+    w.f[W_STANDFOR] = WALK_STAND;
+    w.f[W_Y] = c.points[0][1];
+    w.f[W_VOL] = -1;
+    this.pathAt(w);
+    w.f[W_X] = _ppf[0];
+    w.f[W_Z] = _ppf[1];
+    w.f[W_YAW] = Math.atan2(_ppf[2], _ppf[3]);
     this.placeWalker(w);
     if (takes) takes.play(walkTake, 0, Math.random());
     return w;
@@ -497,6 +549,7 @@ export default class WalkToWork extends BaseScene {
     for (const w of this.walkers) {
       w.sound = this.loop('sfx.static.citizen', { volume: 0, position: w.pos, refDistance: 1, rolloff: 0, noCaption: true, offset: Math.random() * 6 }, 0.4);
     }
+    this.standerVol[0] = -1;
     this.standerSound = this.loop('sfx.static.citizen', { volume: 0, position: this.standerPos, refDistance: 1, rolloff: 0, noCaption: true, offset: Math.random() * 6 }, 0.4);
     this.pa = null;
     this.paCount = 0;
@@ -582,7 +635,7 @@ export default class WalkToWork extends BaseScene {
     const pf = c.far - PEOPLE_FOG_MARGIN;
     for (let i = 0; i < this.walkers.length; i++) {
       const w = this.walkers[i];
-      w.obj.visible = c.visiblePoint(w.x, w.z, 0.4, w.y, pf);
+      w.obj.visible = c.visiblePoint(w.f[W_X], w.f[W_Z], 0.4, w.f[W_Y], pf);
     }
     if (this.stander) this.stander.visible = c.visiblePoint(this.standerPos.x, this.standerPos.z, 0.4, PY, pf);
     this.figure.visible = this.figShown && c.visiblePoint(this.figMark[0], this.figMark[2], 0.4, PY, pf);
@@ -593,7 +646,7 @@ export default class WalkToWork extends BaseScene {
     super.updateAnimations(dt);
     for (let i = 0; i < this.walkers.length; i++) {
       const w = this.walkers[i];
-      w.takes?.update(dt * w.rate);
+      w.takes?.update(dt * w.f[W_RATE]);
     }
   }
 
@@ -702,8 +755,9 @@ export default class WalkToWork extends BaseScene {
 
   // ---------------------------------------------------------------- citizens
 
-  /** Path point and unit tangent (along the path's own order) at s metres: into _pp. */
-  private pathAt(w: Walker, s: number): void {
+  /** Path point and unit tangent (along the path's own order) where it is (w.s): into _ppf. */
+  private pathAt(w: Walker): void {
+    const s = w.f[W_S];
     const n = w.px.length;
     let i = 1;
     while (i < n - 1 && w.cum[i] < s) i++;
@@ -711,25 +765,28 @@ export default class WalkToWork extends BaseScene {
     const k = Math.min(1, Math.max(0, (s - w.cum[i - 1]) / seg));
     const ax = w.px[i - 1];
     const az = w.pz[i - 1];
-    _pp.tx = (w.px[i] - ax) / seg;
-    _pp.tz = (w.pz[i] - az) / seg;
-    _pp.x = ax + (w.px[i] - ax) * k;
-    _pp.z = az + (w.pz[i] - az) * k;
+    _ppf[2] = (w.px[i] - ax) / seg;
+    _ppf[3] = (w.pz[i] - az) / seg;
+    _ppf[0] = ax + (w.px[i] - ax) * k;
+    _ppf[1] = az + (w.pz[i] - az) * k;
   }
 
   private placeWalker(w: Walker): void {
-    w.obj.position.set(w.x, w.y, w.z);
-    w.obj.rotation.y = w.yaw;
-    w.pos.set(w.x, w.y + 0.95, w.z);
-    w.col.min.set(w.x - WALK_R, w.y, w.z - WALK_R);
-    w.col.max.set(w.x + WALK_R, w.y + 1.85, w.z + WALK_R);
+    w.obj.position.set(w.f[W_X], w.f[W_Y], w.f[W_Z]);
+    w.obj.rotation.y = w.f[W_YAW];
+    w.pos.set(w.f[W_X], w.f[W_Y] + 0.95, w.f[W_Z]);
+    w.col.min.set(w.f[W_X] - WALK_R, w.f[W_Y], w.f[W_Z] - WALK_R);
+    w.col.max.set(w.f[W_X] + WALK_R, w.f[W_Y] + 1.85, w.f[W_Z] + WALK_R);
   }
 
   /**
    * Room for a walker at (x, z): no solid collider (nor another person) within
-   * WALK_CLEAR m, ground within a kerb's height, and not on top of Leah. Allocation-free.
+   * WALK_CLEAR m, ground within a kerb's height, and not on top of Leah. The point is
+   * _lane[L_X], _lane[L_Z]. Allocation-free.
    */
-  private roomAt(w: Walker, x: number, z: number, p: THREE.Vector3): boolean {
+  private roomAt(w: Walker, p: THREE.Vector3): boolean {
+    const x = _lane[L_X];
+    const z = _lane[L_Z];
     const lx = p.x - x;
     const lz = p.z - z;
     if (lx * lx + lz * lz < 0.8 * 0.8) return false;
@@ -737,11 +794,11 @@ export default class WalkToWork extends BaseScene {
     for (let i = 0; i < solids.length; i++) if (circleHits(solids[i], x, z, WALK_CLEAR)) return false;
     for (let i = 0; i < this.walkers.length; i++) {
       const o = this.walkers[i];
-      if (o !== w && Math.abs(o.x - x) < 0.7 && Math.abs(o.z - z) < 0.7) return false;
+      if (o !== w && Math.abs(o.f[W_X] - x) < 0.7 && Math.abs(o.f[W_Z] - z) < 0.7) return false;
     }
     if (circleHits(this.figCol, x, z, WALK_CLEAR)) return false;
-    const g = this.collision.groundAt(x, z, w.y, 0.2);
-    return !!g && Math.abs(g.y - w.y) <= ROOM_STEP;
+    const g = this.collision.groundAt(x, z, w.f[W_Y], 0.2);
+    return !!g && Math.abs(g.y - w.f[W_Y]) <= ROOM_STEP;
   }
 
   private pose(w: Walker, walking: boolean): void {
@@ -750,7 +807,7 @@ export default class WalkToWork extends BaseScene {
       w.takes.play(take, 0.35);
       return;
     }
-    const th = w.phase * Math.PI * 2;
+    const th = w.f[W_PHASE] * Math.PI * 2;
     const sw = walking ? Math.sin(th) : 0;
     const a = GAIT_SIGN * GAIT_THIGH * sw;
     const kneeL = walking ? GAIT_KNEE * Math.max(0, Math.cos(th)) : 0;
@@ -768,29 +825,36 @@ export default class WalkToWork extends BaseScene {
       _q.setFromAxisAngle(_ax, angles[i]);
       b.quaternion.copy(w.rest[i]).multiply(_q);
     }
-    w.obj.position.y = w.y + (walking ? 0.018 * Math.abs(Math.cos(th)) : 0);
+    w.obj.position.y = w.f[W_Y] + (walking ? 0.018 * Math.abs(Math.cos(th)) : 0);
   }
 
   private updateWalkers(dt: number, ctx: GameContext): void {
     const p = ctx.player.position;
     // her own motion this frame (a walker gives way sooner to someone walking at it)
-    const pvx = dt > 0 ? (p.x - this.lastPX) / dt : 0;
-    const pvz = dt > 0 ? (p.z - this.lastPZ) / dt : 0;
-    this.lastPX = p.x;
-    this.lastPZ = p.z;
+    const lastP = this.lastP;
+    const pvx = dt > 0 ? (p.x - lastP[0]) / dt : 0;
+    const pvz = dt > 0 ? (p.z - lastP[1]) / dt : 0;
+    lastP[0] = p.x;
+    lastP[1] = p.z;
     for (let wi = 0; wi < this.walkers.length; wi++) {
       const w = this.walkers[wi];
-      this.pathAt(w, w.s);
+      this.pathAt(w);
       // heading along the way it walks, and its left
-      const tx = _pp.tx * w.dir;
-      const tz = _pp.tz * w.dir;
+      const tx = _ppf[2] * w.dir;
+      const tz = _ppf[3] * w.dir;
       const nx = -tz;
       const nz = tx;
-      const bx = _pp.x;
-      const bz = _pp.z;
+      const bx = _ppf[0];
+      const bz = _ppf[1];
+      _lane[L_BX] = bx;
+      _lane[L_BZ] = bz;
+      _lane[L_NX] = nx;
+      _lane[L_NZ] = nz;
+      _lane[L_TX] = tx;
+      _lane[L_TZ] = tz;
       // Leah, relative to it
-      const rx = p.x - w.x;
-      const rz = p.z - w.z;
+      const rx = p.x - w.f[W_X];
+      const rz = p.z - w.f[W_Z];
       const ahead = rx * tx + rz * tz;
       const lat = rx * nx + rz * nz;
       // she is walking at it (along its line, toward it): it stops sooner and turns at once
@@ -798,100 +862,122 @@ export default class WalkToWork extends BaseScene {
       const inWay = w.mode !== 1 && ahead > -0.1 && ahead < (toward ? BLOCK_AHEAD_TOWARD : BLOCK_AHEAD) && Math.abs(lat) < BLOCK_SIDE;
 
       let walking = false;
-      w.rate = 1; // idle: as authored
+      w.f[W_RATE] = 1; // idle: as authored
       if (w.mode === 1) {
         // at an end: stand, then walk back once nobody is looking at it
-        w.standT += dt;
-        if (w.standT > w.standFor && !this.seen(ctx, w.pos, 1.3)) {
+        w.f[W_STANDT] += dt;
+        if (w.f[W_STANDT] > w.f[W_STANDFOR] && !this.seen(ctx, w.pos, 1.3)) {
           w.dir = -w.dir;
           w.mode = 0;
         }
       } else if (inWay) {
         if (w.mode !== 2) {
           w.mode = 2;
-          w.blockT = 0;
+          w.f[W_BLOCKT] = 0;
         }
-        w.blockT += dt;
-        if (w.blockT >= (toward ? BLOCK_PATIENCE_TOWARD : BLOCK_PATIENCE)) this.giveWay(w, lat, bx, bz, nx, nz, tx, tz, p);
+        w.f[W_BLOCKT] += dt;
+        if (w.f[W_BLOCKT] >= (toward ? BLOCK_PATIENCE_TOWARD : BLOCK_PATIENCE)) {
+          _lane[L_HER] = lat + w.f[W_OFF];
+          this.giveWay(w, p);
+        }
       } else {
         if (w.mode === 2) w.mode = 0;
         // she is coming up its line: ease aside early so it passes her with room (PASS_CLEAR)
-        const herLat = lat + w.off;
-        const avoiding = ahead > -0.4 && ahead < AVOID_AHEAD && Math.abs(lat) < PASS_CLEAR && this.passAside(w, herLat, bx, bz, nx, nz, tx, tz, p);
+        const herLat = lat + w.f[W_OFF];
+        _lane[L_HER] = herLat;
+        const avoiding = ahead > -0.4 && ahead < AVOID_AHEAD && Math.abs(lat) < PASS_CLEAR && this.passAside(w, p);
         // past her (or she has gone: well ahead, or well off its line): drift back onto its line.
         // lat is from where it walks now; her offset from its line is lat + off
-        if (!avoiding && w.offTo !== 0 && (ahead < -1.0 || ahead > AVOID_AHEAD + 0.5 || Math.abs(herLat) > PASS_CLEAR + WALK_OFF_MAX)) w.offTo = 0;
+        if (!avoiding && w.f[W_OFFTO] !== 0 && (ahead < -1.0 || ahead > AVOID_AHEAD + 0.5 || Math.abs(herLat) > PASS_CLEAR + WALK_OFF_MAX)) w.f[W_OFFTO] = 0;
         if (w.steps && (ahead < -1.0 || ahead > AVOID_AHEAD + 0.5)) w.steps = 0;
         // off its line, it looks where it is going: a stoop, a post or a kerb in the lane ahead
         // (the line itself is laid clear) and it picks another lane, or waits for room
         let laneOk = true;
-        if (w.off !== 0 || w.offTo !== 0) {
-          const ax = bx + nx * w.off + tx * LANE_LOOK;
-          const az = bz + nz * w.off + tz * LANE_LOOK;
-          if (!this.roomAt(w, ax, az, p)) {
+        if (w.f[W_OFF] !== 0 || w.f[W_OFFTO] !== 0) {
+          _lane[L_X] = bx + nx * w.f[W_OFF] + tx * LANE_LOOK;
+          _lane[L_Z] = bz + nz * w.f[W_OFF] + tz * LANE_LOOK;
+          if (!this.roomAt(w, p)) {
             laneOk = false;
-            if (!this.passAside(w, herLat, bx, bz, nx, nz, tx, tz, p)) w.offTo = 0;
+            if (!this.passAside(w, p)) w.f[W_OFFTO] = 0;
           }
         }
         // no lane for long (a stoop on one side, Leah on the other): it turns back the way it came
-        w.waitT = laneOk ? 0 : w.waitT + dt;
-        if (w.waitT > WALK_WAIT_MAX) {
-          w.waitT = 0;
+        w.f[W_WAITT] = laneOk ? 0 : w.f[W_WAITT] + dt;
+        if (w.f[W_WAITT] > WALK_WAIT_MAX) {
+          w.f[W_WAITT] = 0;
           w.dir = -w.dir;
           w.steps = 0;
-          w.offTo = 0;
+          w.f[W_OFFTO] = 0;
         }
-        const lateral = w.off !== w.offTo;
-        const step = laneOk ? w.speed * dt * (lateral ? 0.55 : 1) : 0;
-        w.rate = (w.speed * (lateral ? 0.55 : 1)) / WALK_CLIP_SPEED;
-        w.s += step * w.dir;
-        w.phase = (w.phase + step / GAIT_STRIDE) % 1;
+        const lateral = w.f[W_OFF] !== w.f[W_OFFTO];
+        const step = laneOk ? w.f[W_SPEED] * dt * (lateral ? 0.55 : 1) : 0;
+        w.f[W_RATE] = (w.f[W_SPEED] * (lateral ? 0.55 : 1)) / WALK_CLIP_SPEED;
+        w.f[W_S] += step * w.dir;
+        w.f[W_PHASE] = (w.f[W_PHASE] + step / GAIT_STRIDE) % 1;
         walking = laneOk;
-        if (w.s >= w.len || w.s <= 0) {
-          w.s = w.s >= w.len ? w.len : 0;
+        if (w.f[W_S] >= w.f[W_LEN] || w.f[W_S] <= 0) {
+          w.f[W_S] = w.f[W_S] >= w.f[W_LEN] ? w.f[W_LEN] : 0;
           w.mode = 1;
-          w.standT = 0;
-          w.standFor = WALK_STAND + Math.random() * 4;
+          w.f[W_STANDT] = 0;
+          w.f[W_STANDFOR] = WALK_STAND + Math.random() * 4;
         }
       }
       // side-step easing
-      if (w.off !== w.offTo) {
-        const d = w.offTo - w.off;
+      if (w.f[W_OFF] !== w.f[W_OFFTO]) {
+        const d = w.f[W_OFFTO] - w.f[W_OFF];
         const m = WALK_SIDE_SPEED * dt;
-        const to = Math.abs(d) <= m ? w.offTo : w.off + Math.sign(d) * m;
+        const to = Math.abs(d) <= m ? w.f[W_OFFTO] : w.f[W_OFF] + Math.sign(d) * m;
         // never sideways into her: a lateral move that ends nearer than WALK_NEAR waits
         const qx = p.x - (bx + nx * to);
         const qz = p.z - (bz + nz * to);
         const q2 = qx * qx + qz * qz;
         if (q2 >= WALK_NEAR * WALK_NEAR || q2 >= rx * rx + rz * rz) {
-          w.off = to;
-          if (!walking) w.rate = WALK_SIDE_SPEED / WALK_CLIP_SPEED;
+          w.f[W_OFF] = to;
+          if (!walking) w.f[W_RATE] = WALK_SIDE_SPEED / WALK_CLIP_SPEED;
           walking = true;
         }
       }
       // where it is now
-      this.pathAt(w, w.s);
-      w.x = _pp.x + nx * w.off;
-      w.z = _pp.z + nz * w.off;
-      const g = this.collision.groundAt(w.x, w.z, w.y, 0.2);
-      if (g) w.y += (g.y - w.y) * Math.min(1, dt * 10);
+      this.pathAt(w);
+      w.f[W_X] = _ppf[0] + nx * w.f[W_OFF];
+      w.f[W_Z] = _ppf[1] + nz * w.f[W_OFF];
+      const g = this.collision.groundAt(w.f[W_X], w.f[W_Z], w.f[W_Y], 0.2);
+      if (g) w.f[W_Y] += (g.y - w.f[W_Y]) * Math.min(1, dt * 10);
       // facing: where it goes (stopped for her: still toward her, along its line)
       if (walking) {
-        const vx = tx * (w.mode === 0 ? w.speed : 0) + nx * (w.offTo - w.off !== 0 ? Math.sign(w.offTo - w.off) * WALK_SIDE_SPEED : 0);
-        const vz = tz * (w.mode === 0 ? w.speed : 0) + nz * (w.offTo - w.off !== 0 ? Math.sign(w.offTo - w.off) * WALK_SIDE_SPEED : 0);
-        if (vx * vx + vz * vz > 1e-4) turnToward(w, Math.atan2(vx, vz), dt);
+        const vx = tx * (w.mode === 0 ? w.f[W_SPEED] : 0) + nx * (w.f[W_OFFTO] - w.f[W_OFF] !== 0 ? Math.sign(w.f[W_OFFTO] - w.f[W_OFF]) * WALK_SIDE_SPEED : 0);
+        const vz = tz * (w.mode === 0 ? w.f[W_SPEED] : 0) + nz * (w.f[W_OFFTO] - w.f[W_OFF] !== 0 ? Math.sign(w.f[W_OFFTO] - w.f[W_OFF]) * WALK_SIDE_SPEED : 0);
+        if (vx * vx + vz * vz > 1e-4) {
+          // ease its yaw toward the way it goes (shortest way) at WALK_TURN rad/s
+          let d = Math.atan2(vx, vz) - w.f[W_YAW];
+          while (d > Math.PI) d -= Math.PI * 2;
+          while (d < -Math.PI) d += Math.PI * 2;
+          const m = WALK_TURN * dt;
+          w.f[W_YAW] += Math.abs(d) <= m ? d : Math.sign(d) * m;
+        }
       }
       this.placeWalker(w);
       this.pose(w, walking);
       w.sound?.setPosition(w.pos);
-      const dx = p.x - w.x;
-      const dz = p.z - w.z;
-      w.sound?.setVolume(CITIZEN_VOL * smoothstep(8, 1, Math.sqrt(dx * dx + dz * dz)), 0.15);
+      const dx = p.x - w.f[W_X];
+      const dz = p.z - w.f[W_Z];
+      // the static's level, sent only when it moves (a number argument is boxed on every call)
+      const vt = Math.min(1, Math.max(0, (8 - Math.sqrt(dx * dx + dz * dz)) / 7)); // smoothstep(8, 1, d)
+      const vol = CITIZEN_VOL * vt * vt * (3 - 2 * vt);
+      if (w.sound && Math.abs(vol - w.f[W_VOL]) > 0.002) {
+        w.f[W_VOL] = vol;
+        w.sound.setVolume(vol, 0.15);
+      }
     }
     if (this.standerSound) {
       const dx = p.x - this.standerPos.x;
       const dz = p.z - this.standerPos.z;
-      this.standerSound.setVolume(CITIZEN_VOL * smoothstep(8, 1, Math.sqrt(dx * dx + dz * dz)), 0.15);
+      const vt = Math.min(1, Math.max(0, (8 - Math.sqrt(dx * dx + dz * dz)) / 7));
+      const vol = CITIZEN_VOL * vt * vt * (3 - 2 * vt);
+      if (Math.abs(vol - this.standerVol[0]) > 0.002) {
+        this.standerVol[0] = vol;
+        this.standerSound.setVolume(vol, 0.15);
+      }
     }
   }
 
@@ -901,8 +987,15 @@ export default class WalkToWork extends BaseScene {
    * its body here and 1.5 m on and on the footway (roomAt); set it as the side-step target.
    * False when there is none (it walks on and the block rules stop it short). No allocation.
    */
-  private passAside(w: Walker, herLat: number, bx: number, bz: number, nx: number, nz: number, tx: number, tz: number, p: THREE.Vector3): boolean {
-    const away = herLat >= w.off ? -1 : 1;
+  private passAside(w: Walker, p: THREE.Vector3): boolean {
+    const herLat = _lane[L_HER];
+    const bx = _lane[L_BX];
+    const bz = _lane[L_BZ];
+    const nx = _lane[L_NX];
+    const nz = _lane[L_NZ];
+    const tx = _lane[L_TX];
+    const tz = _lane[L_TZ];
+    const away = herLat >= w.f[W_OFF] ? -1 : 1;
     // the widest berth the footway allows: PASS_CLEAR, then a little less, down to PASS_MIN
     for (let c = 0; c < PASS_LADDER.length; c++) {
       const clear = PASS_LADDER[c];
@@ -910,11 +1003,16 @@ export default class WalkToWork extends BaseScene {
         const sgn = k === 0 ? away : -away;
         const to = herLat + sgn * clear;
         if (to > WALK_OFF_MAX || to < -WALK_OFF_MAX) continue;
-        if (Math.abs(to - w.offTo) < 0.05) return true; // already heading there
+        if (Math.abs(to - w.f[W_OFFTO]) < 0.05) return true; // already heading there
         const x = bx + nx * to;
         const z = bz + nz * to;
-        if (this.roomAt(w, x, z, p) && this.roomAt(w, x + tx * 1.5, z + tz * 1.5, p)) {
-          w.offTo = to;
+        _lane[L_X] = x;
+        _lane[L_Z] = z;
+        if (!this.roomAt(w, p)) continue;
+        _lane[L_X] = x + tx * 1.5;
+        _lane[L_Z] = z + tz * 1.5;
+        if (this.roomAt(w, p)) {
+          w.f[W_OFFTO] = to;
           return true;
         }
       }
@@ -927,10 +1025,10 @@ export default class WalkToWork extends BaseScene {
    * along that lane (here and 1.2 m on), else the other side; with no room either way, or
    * after two steps this meeting, it turns back the way it came.
    */
-  private giveWay(w: Walker, lat: number, bx: number, bz: number, nx: number, nz: number, tx: number, tz: number, p: THREE.Vector3): void {
-    w.blockT = 0;
+  private giveWay(w: Walker, p: THREE.Vector3): void {
+    w.f[W_BLOCKT] = 0;
     // a lane that passes her with room (passAside: PASS_CLEAR, else PASS_MIN)
-    if (w.steps < 2 && this.passAside(w, lat + w.off, bx, bz, nx, nz, tx, tz, p)) {
+    if (w.steps < 2 && this.passAside(w, p)) {
       w.steps++;
       w.mode = 0;
       return;
@@ -1000,15 +1098,6 @@ export default class WalkToWork extends BaseScene {
 }
 
 const _angles = [0, 0, 0, 0, 0, 0];
-
-/** Ease a walker's yaw toward `to` (shortest way) at WALK_TURN rad/s. */
-function turnToward(w: Walker, to: number, dt: number): void {
-  let d = to - w.yaw;
-  while (d > Math.PI) d -= Math.PI * 2;
-  while (d < -Math.PI) d += Math.PI * 2;
-  const m = WALK_TURN * dt;
-  w.yaw += Math.abs(d) <= m ? d : Math.sign(d) * m;
-}
 
 /** Does a circle (x, z, r) overlap a collider's XZ footprint (rotated about its centre)? */
 function circleHits(b: BoxCollider, x: number, z: number, r: number): boolean {

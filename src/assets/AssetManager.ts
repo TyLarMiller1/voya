@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import type { GLTFLoaderPlugin } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { AssetEntry, AssetManifest } from '../data/schema';
 import { makePlaceholderImage, makePlaceholderTexture } from '../rendering/proceduralTextures';
 import { convertObjectToPS1, preparePS1Texture } from '../rendering/ps1Material';
@@ -24,7 +25,18 @@ import { makePlaceholderBuffer } from '../audio/placeholderAudio';
  * again. Placeholders (procedural, cheap, sometimes sharing module-level
  * resources) and audio buffers (not GPU memory) stay. Global textures (the
  * shared TV static, the glow falloff: userData.global) are never disposed.
- * Unreal: the streaming level's assets unload with it (soft references).
+ *
+ * Shared GLB textures (ENG r4 #4): the exporters write every atlas once, as
+ * public/assets/textures/models/T_<Name>_D.png, and the GLBs point at it by a
+ * relative glTF `uri` (art/lib/glbkit.py). A GLTFLoader plugin (SharedTextures)
+ * resolves each uri to an absolute URL and hands every GLB the same THREE.Texture
+ * for it: one fetch, one decode, one GPU upload, however many props use the
+ * atlas (it was embedded in up to 28 GLBs and decoded once per GLB). Such a
+ * texture carries `userData.sharedUri`; release() frees it only once no cached
+ * model and nothing in the live scene uses it, and a model is no longer kept
+ * alive just because the live scene shares its atlas.
+ * Unreal: the streaming level's assets unload with it (soft references); the
+ * T_*_D textures are separate assets there already.
  */
 export class AssetManager {
   private models = new Map<string, THREE.Object3D>();
@@ -36,6 +48,9 @@ export class AssetManager {
   /** Loads in flight, so two load(id) calls share one request. */
   private inflight = new Map<string, Promise<void>>();
   private audioCtx: BaseAudioContext | null = null;
+  /** GLB textures by absolute URL (SharedTextures): one texture per atlas file, shared by every model. */
+  private shared = new Map<string, Promise<THREE.Texture | null>>();
+  private sharedLoaded = new Map<string, THREE.Texture>();
 
   constructor(
     readonly manifest: AssetManifest,
@@ -135,7 +150,10 @@ export class AssetManager {
     if (e.src) {
       try {
         const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-        const gltf = await new GLTFLoader().loadAsync(this.url(e.src));
+        const loader = new GLTFLoader();
+        // GLTFLoader resolves a failed image to null itself; its plugin type just does not say so
+        loader.register((parser) => new SharedTextures(parser as unknown as GLTFParserLike, this.sharedTexture) as unknown as GLTFLoaderPlugin);
+        const gltf = await loader.loadAsync(this.url(e.src));
         const root = gltf.scene;
         if (e.scale) root.scale.setScalar(e.scale);
         convertObjectToPS1(root);
@@ -271,6 +289,34 @@ export class AssetManager {
     return this.images.get(id) ?? makePlaceholderImage(id);
   }
 
+  /**
+   * The one texture for a GLB image's absolute URL (SharedTextures): loaded by the first GLB
+   * that asks, then handed to every other. A failed load is not cached (the next GLB tries
+   * again; GLTFLoader leaves that material without its map).
+   */
+  private readonly sharedTexture = (url: string, load: () => Promise<THREE.Texture | null>): Promise<THREE.Texture | null> => {
+    let p = this.shared.get(url);
+    if (!p) {
+      p = load().then((t) => {
+        if (!t) {
+          this.shared.delete(url);
+          return null;
+        }
+        t.userData.sharedUri = url;
+        preparePS1Texture(t);
+        this.sharedLoaded.set(url, t);
+        return t;
+      });
+      this.shared.set(url, p);
+    }
+    return p;
+  };
+
+  /** Shared GLB textures in the cache (absolute URLs; tests and tools). */
+  get sharedTextureUrls(): string[] {
+    return [...this.sharedLoaded.keys()];
+  }
+
   /** Ids of the models and textures in the cache (tests and tools). */
   get cachedIds(): string[] {
     return [...this.models.keys(), ...this.textures.keys()];
@@ -294,13 +340,25 @@ export class AssetManager {
     for (const [id, root] of this.models) {
       if (!releasable(id)) continue;
       const own = collectResources(root);
-      if (intersects(own.geometries, inUse.geometries) || intersects(own.materials, inUse.materials) || intersects(own.textures, inUse.textures)) continue;
+      // a shared atlas the live scene uses keeps only the atlas, not the model (below)
+      if (intersects(own.geometries, inUse.geometries) || intersects(own.materials, inUse.materials) || intersectsOwned(own.textures, inUse.textures)) continue;
       for (const g of own.geometries) g.dispose();
       for (const m of own.materials) m.dispose();
-      for (const t of own.textures) t.dispose();
+      for (const t of own.textures) if (!t.userData.sharedUri) t.dispose();
       for (const s of own.skeletons) s.dispose();
       this.models.delete(id);
       out.push(id);
+    }
+    // shared GLB textures: freed once no cached model and nothing live uses them
+    if (this.sharedLoaded.size) {
+      const held = new Set<THREE.Texture>(inUse.textures);
+      for (const root of this.models.values()) for (const t of collectResources(root).textures) held.add(t);
+      for (const [url, tex] of this.sharedLoaded) {
+        if (held.has(tex)) continue;
+        tex.dispose();
+        this.sharedLoaded.delete(url);
+        this.shared.delete(url);
+      }
     }
     for (const [id, tex] of this.textures) {
       if (!releasable(id) || inUse.textures.has(tex) || tex.userData.global) continue;
@@ -347,6 +405,47 @@ function collectResources(root: THREE.Object3D | null): Resources {
 function intersects<T>(a: Set<T>, b: Set<T>): boolean {
   for (const x of a) if (b.has(x)) return true;
   return false;
+}
+
+/** intersects() over a model's own textures only (a shared GLB atlas is the cache's, not the model's). */
+function intersectsOwned(a: Set<THREE.Texture>, b: Set<THREE.Texture>): boolean {
+  for (const x of a) if (!x.userData.sharedUri && b.has(x)) return true;
+  return false;
+}
+
+/** The slice of GLTFLoader's parser SharedTextures uses. */
+interface GLTFParserLike {
+  json: { textures?: { source?: number }[]; images?: { uri?: string }[] };
+  options: { path: string };
+  textureLoader: unknown;
+  loadTextureImage(textureIndex: number, sourceIndex: number, loader: unknown): Promise<THREE.Texture | null>;
+}
+
+/**
+ * GLTFLoader plugin: a texture whose image is an external file (glTF `uri`, not embedded,
+ * not a data: URI) comes from AssetManager's one-per-URL cache, so every GLB that uses an
+ * atlas shares one THREE.Texture (one decode, one upload). Embedded images load as before.
+ * The texture's sampler is not part of the key: preparePS1Texture sets nearest filtering and
+ * repeat wrapping on every model texture anyway.
+ */
+class SharedTextures {
+  readonly name = 'DL_shared_textures';
+
+  constructor(
+    private parser: GLTFParserLike,
+    private cache: (url: string, load: () => Promise<THREE.Texture | null>) => Promise<THREE.Texture | null>,
+  ) {}
+
+  loadTexture(textureIndex: number): Promise<THREE.Texture | null> | null {
+    const json = this.parser.json;
+    const source = json.textures?.[textureIndex]?.source;
+    const uri = source === undefined ? undefined : json.images?.[source]?.uri;
+    if (!uri || uri.startsWith('data:')) return null; // embedded: GLTFLoader's own path
+    const url = THREE.LoaderUtils.resolveURL(uri, this.parser.options.path);
+    const parser = this.parser;
+    const abs = typeof location === 'undefined' ? url : new URL(url, location.href).href;
+    return this.cache(abs, () => parser.loadTextureImage(textureIndex, source as number, parser.textureLoader));
+  }
 }
 
 /**

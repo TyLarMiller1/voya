@@ -4017,6 +4017,45 @@
     "Cell": ""
   },
   {
+    "Name": "peter_home_door_inner",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 34,
+    "Asset": "model.peterhome.door_inner",
+    "Mesh": "SM_PH_DoorInner",
+    "Location": {
+      "X": -142.5,
+      "Y": 386,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "door_inner",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
     "Name": "okoye_shop_000",
     "Set": "okoye_shop",
     "SetFrame": "Okoye's Repair, inside (1.2), room space: x -3..3, z -3.5..3.5, floor y 0, the storefront's outer face on z 3.7 (south, +Z), the street door x 1.35..2.35. The street outside is 'main_street' moved by MAIN_STREET_TO_SHOP.",

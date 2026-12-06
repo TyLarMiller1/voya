@@ -431,7 +431,8 @@ export class Input {
     const prev = this.padPrev;
     this.padPrev = this.padDown;
     this.padDown = prev;
-    this.padDown.clear();
+    // Set.clear() allocates a fresh table in V8 even when empty: clear only what holds something
+    if (this.padDown.size) this.padDown.clear();
 
     const pads = navigator.getGamepads?.() ?? [];
     let lookMag = 0;
@@ -501,8 +502,9 @@ export class Input {
 
   /** Call once at the end of each frame. */
   endFrame(): void {
-    this.pressed.clear();
-    this.rawPressed.clear();
+    // (Set.clear() allocates a new table even on an empty set: skip the empty ones, every frame)
+    if (this.pressed.size) this.pressed.clear();
+    if (this.rawPressed.size) this.rawPressed.clear();
     this.mouseDX = 0;
     this.mouseDY = 0;
     this.wheel = 0;

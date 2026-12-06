@@ -487,6 +487,24 @@ html:not(.pixel-font) #hud {
   animation: hud-blink 1s steps(1) infinite;
   display: inline-block;
 }
+/* the load-failure card's one button (Hud.setLoadFailed): the menus' highlight bar, not a web button */
+#fade .nosig .reload {
+  pointer-events: auto;
+  font: inherit;
+  color: #eef0f2;
+  background: transparent;
+  border: 0;
+  padding: calc(var(--u) * 2) calc(var(--u) * 10);
+  letter-spacing: calc(var(--u) * 2);
+  text-shadow: var(--outline);
+  cursor: pointer;
+}
+#fade .nosig .reload:focus,
+#fade .nosig .reload:hover {
+  outline: none;
+  background: #8a1e18;
+  color: #fff;
+}
 
 /* ===================================================================== MENUS */
 #menu {
