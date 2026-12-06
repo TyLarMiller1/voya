@@ -386,6 +386,19 @@ describe('CaptionStack (subtitle band priorities)', () => {
     expect(texts()).toEqual(['[A siren, far off]', '[Leah breathes hard]']);
   });
 
+  it('ambience stands alone: refused beside an info caption, taken down by one (FEEL r8 #5)', () => {
+    const { st, texts, removed } = make();
+    st.push('info', '[The street door shuts behind her]', 3, 'a');
+    expect(st.push('ambience', '[Wind in the overhead wires]', 4, 'b').entry).toBeNull();
+    expect(texts()).toEqual(['[The street door shuts behind her]']);
+    st.update(3.1);
+    st.push('ambience', '[Birds on the rooftops]', 4, 'c');
+    expect(texts()).toEqual(['[Birds on the rooftops]']);
+    st.push('threat', '[Static hisses]', 3, 'd');
+    expect(texts()).toEqual(['[Static hisses]']);
+    expect(removed).toContain('[Birds on the rooftops]');
+  });
+
   it('equal priority: the newest replaces the oldest; lines cap at two', () => {
     const { st, texts } = make();
     st.push('threat', 'A', 3, '');

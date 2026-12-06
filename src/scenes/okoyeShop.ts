@@ -13,6 +13,7 @@ import { MAIN_STREET_TO_SHOP } from './blocks/mainStreet';
 import { BURST_SWELL, WARN_SEC } from '../audio/foley';
 import { PhoneScreen } from './shop/phoneScreen';
 import { keyLabel, padLabel } from '../ui/keyLabel';
+import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLight';
 
 /**
  * 1.2 Okoye's Repair: a cramped electronics shop on Main Street, by day.
@@ -117,6 +118,18 @@ type V3 = [number, number, number];
 const SET = 'okoye_shop';
 /** Okoye's own chest and back screens in his shop: on (the window), but turned well down, a little grey. */
 const OKOYE_SCREEN = { gain: 0.65, tint: '#b4b8b4' };
+/**
+ * Okoye's face key, so his face reads from the door (4 m) on 1.2's first frame rather than the
+ * scope and the radio dial outshining it: the warm spill of the radio playing on the
+ * counter at his left hand (sets.json okoye_shop row `radio`), baked into his own copy of the
+ * model (shared/characterLight, model frame: +Z the way he faces, +X his left), so it turns with
+ * him as an eye light would. It reads at 4 m from the door without lifting the room. When he
+ * clicks the radio off (1.2's bench beat) its share drops to OKOYE_KEY_RADIO_OFF: the bench shots
+ * carry their own face light. Unreal: a small warm point light on the radio's socket, lighting
+ * channel 2 (characters only), dimmed by the same event.
+ */
+const OKOYE_KEY: CharacterLightRig = { fill: [0.5, 0.33, 0.16], dir: [0.7, 0.1, 1], wrap: 0.6, body: 0.3, faceFrom: 1.42, faceFull: 1.54 };
+const OKOYE_KEY_RADIO_OFF = 0.45;
 
 /** The puzzle (tuning.json): its rules and its bench direction (shots, cues). */
 const PUZZLE = '1_2_adeyemi';
@@ -306,6 +319,8 @@ export default class OkoyeShop extends BaseScene {
   private okoye!: THREE.Object3D;
   private okoyeYaw = 0;
   private okoyeTurnRate = 1.2;
+  /** Okoye's baked face key (OKOYE_KEY): its gain, full while the radio plays. */
+  private readonly okoyeKey = { value: 1 };
   private glanceUntil = -1;
   private suit!: THREE.Group;
   private suitBody!: THREE.Object3D;
@@ -398,6 +413,7 @@ export default class OkoyeShop extends BaseScene {
     this.buildSet();
     this.okoye = this.addModel('model.okoye', this.okoyeMark.pos, this.okoyeMark.yaw, { collide: true, name: 'okoye' });
     this.playIdle(this.okoye);
+    bakeCharacterLight(this.okoye, OKOYE_KEY, (m, g) => this.ownGeometry(m, g), (m) => this.own(m), this.okoyeKey);
     // his own suit's screens, worn low indoors (OKOYE_SCREEN): his face is the subject of the greeting, and
     // his chest screen must not read as the unit he slides over (ART r5 #7; the unit lies off to his side,
     // marks suit_counter -> suit_mat)
@@ -406,6 +422,7 @@ export default class OkoyeShop extends BaseScene {
       if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.liveScreen(m, undefined, OKOYE_SCREEN.gain, OKOYE_SCREEN.tint);
     });
     this.buildSuit();
+    this.buildPhoneWarm();
     this.tuning!.knob = this.knob;
     this.flushProps();
   }
@@ -587,11 +604,36 @@ export default class OkoyeShop extends BaseScene {
 
   /**
    * What her hands take in this scene (SceneManager warms only these for the arms' overlay): the
-   * suit unit (holdOnGrab at the Take). The phone is the rig's own `phone_screen`, already in the
-   * overlay; its text material (PhoneScreen) is the rig's slot swapped, not a prop handed over.
+   * suit unit (holdOnGrab at the Take), and the phone's text screen: the rig's `phone_screen`
+   * wearing PhoneScreen's material, so nothing links a program or uploads its canvas when
+   * Peter's text comes up. The rig itself is built by ViewArms at its first show, so the warm-up
+   * stands in a skinned copy of the screen from the arms asset (phoneWarm: same geometry, same
+   * material object, so the same program and the same texture), freed with the scene.
    */
   heldProps(): readonly THREE.Object3D[] {
-    return this.suitBody ? [this.suitBody] : [this.scene];
+    if (!this.suitBody) return [this.scene];
+    return this.phoneWarm ? [this.suitBody, this.phoneWarm] : [this.suitBody];
+  }
+
+  /** The arms asset's `phone_screen` (a fresh clone's) dressed in the PhoneScreen material, for heldProps() only: never in the scene. */
+  private phoneWarm: THREE.Object3D | null = null;
+
+  private buildPhoneWarm(): void {
+    const screen = (this.phoneScreen ??= new PhoneScreen());
+    if (!this.ctx.assets.isLoaded('model.arms.leah') || this.ctx.assets.isPlaceholder('model.arms.leah')) return;
+    const rig = this.ctx.assets.getModel('model.arms.leah');
+    let mesh: THREE.Mesh | null = null;
+    rig.traverse((o) => {
+      if (!mesh && (o as THREE.Mesh).isMesh && o.name === 'phone_screen') mesh = o as THREE.Mesh;
+    });
+    if (!mesh) return;
+    (mesh as THREE.Mesh).material = screen.material;
+    rig.updateMatrixWorld(true);
+    this.phoneWarm = rig;
+    // the clone's other meshes keep the cache's shared materials (already warmed with the arms); only the screen is drawn
+    rig.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh && o !== mesh) o.visible = false;
+    });
   }
 
   // =====================================================================
@@ -600,6 +642,7 @@ export default class OkoyeShop extends BaseScene {
 
   enter(ctx: GameContext, spawnId?: string): void {
     super.enter(ctx, spawnId);
+    this.okoyeKey.value = 1;
     this.registerSpeaker('okoye', this.okoye, 1.3);
     const a = ctx.audio;
     this.t = 0;
@@ -725,6 +768,7 @@ export default class OkoyeShop extends BaseScene {
     this.radioHissH?.stop(0.08);
     this.radioH = this.radioHissH = null;
     this.radioMat.emissive.set('#000000');
+    this.okoyeKey.value = OKOYE_KEY_RADIO_OFF;
     // the cut lands on him already half-turned from the radio toward the window (the turn finishes in shot)
     if (glance) this.okoyeYaw = this.okoyeWindowYaw + 0.25;
     this.okoyeTurnRate = 2.2;
@@ -1093,6 +1137,11 @@ export default class OkoyeShop extends BaseScene {
 
   dispose(): void {
     super.dispose();
+    this.phoneWarm?.traverse((o) => {
+      const sk = o as THREE.SkinnedMesh;
+      if (sk.isSkinnedMesh) sk.skeleton?.dispose();
+    });
+    this.phoneWarm = null;
     this.phoneScreen?.dispose();
     this.phoneScreen = null;
     this.tuning?.dispose();

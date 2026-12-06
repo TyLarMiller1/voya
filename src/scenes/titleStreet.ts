@@ -27,15 +27,14 @@ import { placeMainStreet } from './blocks/mainStreet';
  * bed row: BS.1770 at outputNode under the card, I -35.2 / M -34.8 / S -35.1 LUFS
  * (the same through a 180 Hz high-pass), peaks -25 dBFS.
  *
- * Composition (titleView; ART r3 #13, r4 #10, r6 #9: the key art read murky, the figure a few
- * pixels): a low camera (1.25 m) on the south kerb about 8 m from the figure, a longer lens
- * (45 degrees), tilted up so the dark upper street and the dawn sky carry the logo; the road
- * runs off into the fog on the left, the street lamp's sodium pool on it; Okoye's lightbox
- * (OKOYE'S REPAI, legible) fills the upper right between the logo and the slogan's line (clear of
- * both texts), and under it the figure stands in the
- * lightbox's warm pool on the wet footway, on the right third (x ~0.68, about a quarter of the
- * frame's height, head under the slogan's line, feet above the tagline), a dark silhouette
- * against the pool, its chest screen snowing, the lamp behind it putting a rim on its shoulder.
+ * Composition (titleView): a low camera (1.5 m) on the south kerb about 11 m from the figure, a
+ * 43 degree lens, tilted well up so the upper two thirds are the dark facades and the dawn sky:
+ * the logo and the slogan sit in calm dark with nothing lettered behind them. The road runs off into the fog on the left, the street lamp's sodium pool
+ * on it; Okoye's lightbox (OKOYE'S REPAI, legible) is the one warm accent, in the lower right
+ * (x ~0.73-0.89, below the slogan's line and right of the menu column, with or without CONTINUE),
+ * and under it the figure stands in the lightbox's warm pool on the wet footway (x ~0.71, head at
+ * y ~0.69, feet above the tagline), a dark silhouette against the pool, its chest screen snowing,
+ * the lamp behind it putting a rim on its shoulder.
  * The wet street carries the light toward the camera: the lightbox's and the lamp's reflections
  * are streaks on the footway and the road (scenes.json `glows`: sign_pool, lamp_pool, sign_wet,
  * lamp_wet; the sign's dip dims its pool and reflections with it). The view is always
