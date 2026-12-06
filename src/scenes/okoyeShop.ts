@@ -495,7 +495,6 @@ export default class OkoyeShop extends BaseScene {
     for (let i = 0; i < this.cueAt.length; i++) this.cueAt[i] = -1;
     this.releaseShotLight();
     this.applyDusk(0);
-    a.setReverb('small');
     this.humH = a.play('amb.shop.hum', { loop: true, volume: MIX.hum, position: _v.set(-0.5, 1.6, -1.6), refDistance: 3, noCaption: true });
     this.radioH = a.play('amb.shop.radio', { loop: true, volume: MIX.radio, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.2, rate: 1.06, offset: Math.random() * 4 });
     this.radioHissH = a.play('amb.shop.radio_hiss', { loop: true, volume: MIX.radioHiss, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.2, noCaption: true });

@@ -1576,7 +1576,6 @@ export default class TestRoom extends BaseScene {
     this.capQueue.length = 0;
     this.capBusyUntil = this.t;
     this.captionAmbient('sfx.hum.test');
-    audio.setReverb('room');
 
     // cutscenes.json "actors": her body for the third-person shots, placed where she stands
     if (this.leah) {
@@ -2124,7 +2123,6 @@ export default class TestRoom extends BaseScene {
     this.swellAt = -1;
     this.swellPending = false;
     this.swellCaption = null;
-    if (this.silenceAt >= 0 || this.lastTone !== 1) ctx.audio.setRoomTone(1, 0.5);
     this.silenceAt = -1;
     this.lastTone = 1;
     this.capQueue.length = 0;

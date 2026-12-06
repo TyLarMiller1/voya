@@ -473,6 +473,90 @@ export interface SceneDef {
    * `note`). Exported as DT_Beats (Unreal: a Level Sequence's event track or a timeline).
    */
   beats?: Record<string, BeatDef[]>;
+  /**
+   * The scene's room tone level 0..1 (AudioSystem.setRoomTone), applied as it enters, before
+   * its enter() (which may still override it for a scripted entry). Absent = 1. Every scene
+   * exit resets it to 1 (SceneManager.resetSceneState). DT_Scenes RoomTone.
+   */
+  roomTone?: number;
+  /** The scene's reverb space (AudioSystem REVERB_PRESETS), applied likewise. Absent = the default room. DT_Scenes Reverb. */
+  reverb?: ReverbName;
+  /**
+   * The scene's own real lights (beyond its set's): created by BaseScene.addLights. World frame
+   * metres; exported as DT_Lights. At most ~4 lights per scene in total (CLAUDE.md).
+   */
+  lights?: LightDef[];
+  /** Fake light baked into the scene's placed props (rendering/lighting.ts bakeEmitters), exported as DT_BakeEmitters. */
+  bake?: BakeEmitterDef[];
+  /** Positioned sound sources the scene plays (ambient loops and one-shot beats), by id: exported as DT_SoundEmitters. */
+  sounds?: Record<string, SoundEmitterDef>;
+}
+
+/** AudioSystem reverb presets (REVERB_PRESETS keys). */
+export type ReverbName = 'room' | 'corridor' | 'small' | 'street';
+
+/**
+ * A real light (scenes.json / sets.json `lights`), world (or set) frame, metres, +Y up.
+ *  - point: `pos`, `range` (m, the falloff's cut-off; three.js `distance`), `decay` (default 1.6).
+ *  - spot: the same plus `target` (a point it aims at), `angle` (the cone's half angle,
+ *    degrees) and `penumbra` (0..1).
+ *  - directional: `pos` and `target` give its direction; no range.
+ *  - hemisphere: sky `color`, `ground` colour; no position.
+ * `socket` "<set row name>:<Socket>" (or "<asset id>:<Socket>") puts it at that socket of a placed
+ * prop plus `offset` (the scene resolves it; Unreal: a light component attached to the socket);
+ * `pos` is then where the socket is authored (documentation and the fallback). `intensity` is the
+ * light at rest: `flicker` names the curve the scene code drives it with (candle, tube, tv, ...),
+ * `variant` limits it to one set variant (time of day). Exported as DT_Lights.
+ */
+export interface LightDef {
+  id: string;
+  type: 'point' | 'spot' | 'directional' | 'hemisphere';
+  color: string;
+  intensity: number;
+  pos?: Vec3Tuple;
+  range?: number;
+  decay?: number;
+  target?: Vec3Tuple;
+  angle?: number;
+  penumbra?: number;
+  ground?: string;
+  socket?: string;
+  offset?: Vec3Tuple;
+  flicker?: string;
+  variant?: string;
+  note?: string;
+}
+
+/**
+ * One source of baked fill (the vertex light placeProp bakes; Unreal: a lightmap / static
+ * light's contribution). Lambert from `pos` within `radius` m, (1 - d / radius)^`pow` (default
+ * 2) falloff, `wrap` 0..1 lets faces turned away catch some, `dir` (a unit vector) limits it to
+ * what is in front of the source; `color` is linear RGB and may exceed 1 (it is a fraction of
+ * the albedo added on top of the real lights).
+ */
+export interface BakeEmitterDef {
+  id?: string;
+  pos: Vec3Tuple;
+  radius: number;
+  color: Vec3Tuple;
+  wrap: number;
+  dir?: Vec3Tuple;
+  pow?: number;
+  note?: string;
+}
+
+/**
+ * A positioned sound (scenes.json `sounds`): the audio asset, where it plays (world frame,
+ * metres), its linear volume and the distance its rolloff starts at (m). The scene decides when
+ * it plays (a loop from entry, a beat's one-shot). Unreal: an Ambient Sound actor / a SpawnSoundAtLocation.
+ */
+export interface SoundEmitterDef {
+  sound: string;
+  pos: Vec3Tuple;
+  volume?: number;
+  refDistance?: number;
+  loop?: boolean;
+  note?: string;
 }
 
 /**
@@ -565,6 +649,10 @@ export interface SetDef {
   frame: string;
   /** Culling cell size in metres (1.1b: each cell of pivots is its own batch set; DT_SetPlacements `Cell`). */
   cullCell?: number;
+  /** The set's real lights (all its scenes share them), filtered by `variant` (time of day). */
+  lights?: LightDef[];
+  /** Baked fill per variant (time of day; 'default' for a set with one look). */
+  bake?: Record<string, BakeEmitterDef[]>;
   placements: SetPlacement[];
 }
 

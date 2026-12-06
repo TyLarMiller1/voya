@@ -457,9 +457,7 @@ export default class WalkToWork extends BaseScene {
     this.ending = false;
     this.trafficCaptioned = false;
 
-    audio.setReverb('street');
-    // the street's air: no room hum outdoors, a breath of it under the wind
-    audio.setRoomTone(0.35, 0.5);
+    // the street's space and air (a breath of room hum under the wind): scenes.json reverb / roomTone
     this.wind = audio.play('amb.street.wind', { loop: true, volume: 0.2, noCaption: true, fadeIn: 2, offset: Math.random() * 8 });
     const wires = audio.play('amb.street.wires', { loop: true, volume: 0.014, noCaption: true, fadeIn: 3, offset: Math.random() * 6 });
     this.traffic = audio.play('amb.street.traffic', { loop: true, volume: 0.16, noCaption: true, fadeIn: 3, offset: Math.random() * 10 });
@@ -907,7 +905,6 @@ export default class WalkToWork extends BaseScene {
     this.pa = this.wind = this.traffic = this.standerSound = null;
     for (const w of this.walkers) w.sound = null;
     this.threat.stop(ctx, 0.4);
-    ctx.audio.setRoomTone(1, 0.5);
     this.spots.length = 0;
   }
 

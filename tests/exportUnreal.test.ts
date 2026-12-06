@@ -224,6 +224,11 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         marks: { m: { pos: [1, 0, -2], yaw: 90, face: [1, -5], model: 'model.figure' } },
         paths: { w: { model: 'model.citizen.a', points: [[0, 0.15, 0], [0, 0.15, -10]], speed: 1.2, start: 3 } },
         beats: { tl: [{ t: 0.5, id: 'a', duration: 2, note: 'n' }, { t: 3, id: 'b' }] },
+        roomTone: 0.4,
+        reverb: 'small',
+        lights: [{ id: 'lamp', type: 'spot', color: '#ffb36a', intensity: 3, pos: [0, 2, 0], range: 2.6, decay: 1.6, target: [0, 0, -1], angle: 40, penumbra: 0.5, ground: '#000000', socket: 'desk:Light', offset: [0, -0.1, 0], flicker: 'candle', variant: 'night', note: 'n' }],
+        bake: [{ id: 'pool', pos: [1, 1, -2], radius: 2, color: [1.2, 0.5, 0.1], wrap: 0.3, dir: [1, 0, 0], pow: 1.5, note: 'n' }],
+        sounds: { rain: { sound: 'amb.rain', pos: [0, 2, -3], volume: 0.3, refDistance: 2, loop: true, note: 'n' } },
       },
     },
   };
@@ -247,6 +252,9 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       marks: k.mark,
       paths: k.path,
       beats: k.beat,
+      lights: k.light,
+      bake: k.bakeEmitter,
+      sounds: k.sound,
     };
     const out: string[] = [...k.scene];
     for (const [parent, keys] of Object.entries(nested)) for (const c of keys) out.push(`${parent}.${c}`);
@@ -263,6 +271,15 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         expect(Object.keys(tables[table][0]), `column ${tc} for "${path}"`).toContain(col);
       }
     }
+  });
+
+  it('lights, baked fill, sound emitters and the room audio arrive in the UE frame', () => {
+    expect(tables.DT_Scenes[0]).toMatchObject({ RoomTone: 0.4, Reverb: 'small' });
+    expect(tables.DT_Lights[0]).toMatchObject({ Name: 's__lamp', OwnerKind: 'scene', Owner: 's', Type: 'spot', Location: { X: 0, Y: 0, Z: 200 }, AttenuationRadiusCm: 260, TargetLocation: { X: 100, Y: 0, Z: 0 }, OuterConeAngle: 40, InnerConeAngle: 20, Socket: 'desk:Light', Offset: { X: 0, Y: 0, Z: -10 }, Flicker: 'candle', Variant: 'night' });
+    // a spot light's rotator points down at its target: forward and 63.4 degrees down
+    expect((tables.DT_Lights[0].Rotation as { Pitch: number }).Pitch).toBeCloseTo(-63.4349, 3);
+    expect(tables.DT_BakeEmitters[0]).toMatchObject({ Name: 's__default__pool', Location: { X: 200, Y: 100, Z: 100 }, RadiusCm: 200, Color: { R: 1.2, G: 0.5, B: 0.1 }, Wrap: 0.3, HasDirection: true, Direction: { X: 0, Y: 1, Z: 0 }, Falloff: 1.5 });
+    expect(tables.DT_SoundEmitters[0]).toMatchObject({ Name: 's__rain', Sound: 'amb.rain', Location: { X: 300, Y: 0, Z: 200 }, Volume: 0.3, RefDistanceCm: 200, Loop: true });
   });
 
   it('the values arrive: titleView as a UE camera, ambient, module, light zones', () => {
@@ -303,6 +320,8 @@ describe('export-unreal sets (DT_SetPlacements): every set key reaches a column'
       k: {
         frame: 'test',
         cullCell: 6,
+        lights: [{ id: 'hood', type: 'point', color: '#ffd29a', intensity: 1.6, pos: [2.55, 1.5, -1.05], range: 2.2, variant: 'night' }],
+        bake: { night: [{ pos: [0, 1, 0], radius: 1, color: [0.1, 0.2, 0.3], wrap: 0 }] },
         placements: [
           { asset: 'model.city.cone', pos: [6.5, 0.15, -0.5], rotY: 30, scale: [1, 2, 3], collide: false, soft: true, surface: 'wood', emit: 'lamp', water: [1, 0.5], mirrorY: 0.2, variant: 'night', name: 'cone', tag: 'roads' },
           { asset: 'model.city.cone', pos: [0, 0, 0] },
@@ -310,17 +329,18 @@ describe('export-unreal sets (DT_SetPlacements): every set key reaches a column'
       },
     },
   };
-  const rows = setTables(full, assets).DT_SetPlacements as Record<string, unknown>[];
+  const all = setTables(full, assets);
+  const rows = all.DT_SetPlacements as Record<string, unknown>[];
 
   it('SET_COLUMNS covers every set and placement key in KNOWN_KEYS, and every column it names exists', () => {
-    const paths = [...KNOWN_KEYS.set, ...KNOWN_KEYS.setPlacement.map((c) => `placements.${c}`)];
+    const paths = [...KNOWN_KEYS.set, ...KNOWN_KEYS.setPlacement.map((c) => `placements.${c}`), ...KNOWN_KEYS.light.map((c) => `lights.${c}`), ...KNOWN_KEYS.bakeEmitter.map((c) => `bake.${c}`)];
     for (const path of paths) {
       const spec = (SET_COLUMNS as Record<string, string>)[path];
       expect(spec, `set key "${path}" has no export column (add it to SET_COLUMNS and setTables)`).toBeDefined();
       for (const tc of spec.split(' / ')) {
         const [table, col] = tc.split('.');
-        expect(table).toBe('DT_SetPlacements');
-        expect(Object.keys(rows[0])).toContain(col);
+        expect(all[table], `table ${table} for "${path}"`).toBeDefined();
+        expect(Object.keys(all[table][0])).toContain(col);
       }
     }
   });

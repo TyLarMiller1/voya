@@ -1007,7 +1007,8 @@ export class AudioSystem implements System {
     });
     ctx.events.on('scene:enter', () => {
       this.captionedThisScene.clear();
-      this.setRoomTone(1, 2.5);
+      // the room's tone and space are the scene's (enterScene, before its enter()): nothing here
+      // may override what its enter() chose for a scripted entry
       this.sceneSettled = false;
     });
     // A scene's loops leave with it (after its own exit(), so its own fades win), and
@@ -1021,8 +1022,6 @@ export class AudioSystem implements System {
       // threats belong to their scene too
       this.threatDist.clear();
       this.applyStepDip();
-      this.setReverb(DEFAULT_REVERB, 0.3);
-      this.setFootstepReverb(STEP_SEND, 0.3);
     });
     // Optional real files: load them if the manifest lists them (missing ids are fine).
     const optional: string[] = [AUDIO_IDS.breathIn, AUDIO_IDS.breathOut, AUDIO_IDS.roomTone, AUDIO_IDS.brush, AUDIO_IDS.uiMove, AUDIO_IDS.uiTick, AUDIO_IDS.uiSelect, AUDIO_IDS.uiBack, AUDIO_IDS.uiObjective, AUDIO_IDS.uiInteract];
@@ -1742,7 +1741,28 @@ export class AudioSystem implements System {
 
   // ------------------------------------------------------------------ room tone
 
-  /** Room tone level 0..1 (default 1 on every scene enter). 0 = truly dead air. */
+  /**
+   * The room a scene leaves behind goes with it (SceneManager.resetSceneState, after the scene's
+   * exit and dispose): room tone back to 1, the default reverb and footstep send. So no scene
+   * inherits a dead or street-wet room from the one before.
+   */
+  resetSceneAudio(): void {
+    this.setRoomTone(1, 0.5);
+    this.setReverb(DEFAULT_REVERB, 0.3);
+    this.setFootstepReverb(STEP_SEND, 0.3);
+  }
+
+  /**
+   * A scene's own room as it enters (SceneManager, before the scene's enter(), which may still
+   * override it for a scripted entry): scenes.json `roomTone` (absent = 1) and `reverb` (absent =
+   * the default room). The tone glides in over `fadeSec` while the picture fades up.
+   */
+  enterSceneAudio(def: { roomTone?: number; reverb?: ReverbPreset }, fadeSec = 0.8): void {
+    this.setRoomTone(def.roomTone ?? 1, fadeSec);
+    this.setReverb(def.reverb ?? DEFAULT_REVERB, 0.3);
+  }
+
+  /** Room tone level 0..1 (scenes.json `roomTone` on enter, 1 after every exit). 0 = truly dead air. */
   setRoomTone(level: number, fadeSec = 1): void {
     this.roomLevel = level;
     if (!this.ac) return;

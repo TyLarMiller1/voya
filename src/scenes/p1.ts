@@ -426,13 +426,11 @@ export default class P1Scene extends FlatScene {
     // the player camera carries the first-person hold
     this.scene.add(ctx.player.camera);
     ctx.player.camera.add(this.view);
-    ctx.audio.setReverb('small');
     ctx.renderer.grade = Math.max(ctx.renderer.grade, 0.6);
     this.rain = ctx.audio.play('amb.rain.distant', { loop: true, volume: 0.05, fadeIn: 2, noCaption: true, position: new THREE.Vector3(-0.6, 1.6, 3.4), refDistance: 2.5 });
     this.siren = ctx.audio.play('sfx.siren.distant', { loop: true, volume: 0.012, fadeIn: 4, noCaption: true, position: new THREE.Vector3(3, 6, 12), refDistance: 4 });
     this.crtHiss = ctx.audio.play('sfx.p1.tv', { loop: true, volume: HISS_CRT, noCaption: true, position: new THREE.Vector3(-2.5, 0.75, 1.6), refDistance: 1.2, offset: 2.1 });
     this.fatherHiss = ctx.audio.play('sfx.p1.tv', { loop: true, volume: HISS_FATHER, noCaption: true, position: new THREE.Vector3(0.5, 1.3, 2.2), refDistance: 1.0, offset: 4.4 });
-    ctx.audio.setRoomTone(0.7, 1);
     this.softLine(SOFT_LINE, this.mother.obj, MOUTH_SOFT, MOUTH_TREMOR, 2);
     ctx.cutscenes.registerActor('mother', this.mother.obj);
     ctx.cutscenes.registerActor('leah', this.huddle.obj, { atPlayer: true });

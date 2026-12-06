@@ -191,7 +191,6 @@ export default class StayBright extends BaseScene {
     // the room's sound: air, the street through the glass, the fridge, the set's hiss; all of
     // it rises out of silence with her eyes (the wake), and the anchor's voice comes up from far off
     const audio = ctx.audio;
-    audio.setReverb('small');
     audio.setRoomTone(0, 0);
     audio.setRoomTone(1, 3.5);
     audio.fadeBus('voice', WAKE_VOICE_FROM, 0);
@@ -489,7 +488,6 @@ export default class StayBright extends BaseScene {
     this.tvBed = null;
     this.beds = [];
     ctx.renderer.setStatic('1_1', 0);
-    ctx.audio.setRoomTone(1, 0.5);
   }
 
   dispose(): void {

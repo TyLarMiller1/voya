@@ -399,7 +399,120 @@ export const SCENE_COLUMNS = {
   'beats.id': 'DT_Beats.Beat',
   'beats.duration': 'DT_Beats.Duration',
   'beats.note': 'DT_Beats.Note',
+  roomTone: 'DT_Scenes.RoomTone',
+  reverb: 'DT_Scenes.Reverb',
+  lights: 'DT_Lights.Id',
+  ...lightColumns('lights'),
+  bake: 'DT_BakeEmitters.Index',
+  ...bakeColumns('bake'),
+  sounds: 'DT_SoundEmitters.Id',
+  'sounds.sound': 'DT_SoundEmitters.Sound',
+  'sounds.pos': 'DT_SoundEmitters.Location',
+  'sounds.volume': 'DT_SoundEmitters.Volume',
+  'sounds.refDistance': 'DT_SoundEmitters.RefDistanceCm',
+  'sounds.loop': 'DT_SoundEmitters.Loop',
+  'sounds.note': 'DT_SoundEmitters.Note',
 };
+
+/** The DT_Lights column of every light key (scenes.json and sets.json `lights`), under `prefix`. */
+function lightColumns(prefix) {
+  const cols = {
+    id: 'DT_Lights.Id',
+    type: 'DT_Lights.Type',
+    color: 'DT_Lights.Color',
+    intensity: 'DT_Lights.Intensity',
+    pos: 'DT_Lights.Location',
+    range: 'DT_Lights.AttenuationRadiusCm',
+    decay: 'DT_Lights.Decay',
+    target: 'DT_Lights.HasTarget / DT_Lights.TargetLocation / DT_Lights.Rotation',
+    angle: 'DT_Lights.OuterConeAngle / DT_Lights.InnerConeAngle',
+    penumbra: 'DT_Lights.InnerConeAngle',
+    ground: 'DT_Lights.GroundColor',
+    socket: 'DT_Lights.Socket',
+    offset: 'DT_Lights.Offset',
+    flicker: 'DT_Lights.Flicker',
+    variant: 'DT_Lights.Variant',
+    note: 'DT_Lights.Note',
+  };
+  return Object.fromEntries(Object.entries(cols).map(([k, v]) => [`${prefix}.${k}`, v]));
+}
+
+/** The DT_BakeEmitters column of every bake emitter key, under `prefix`. */
+function bakeColumns(prefix) {
+  const cols = {
+    id: 'DT_BakeEmitters.Id',
+    pos: 'DT_BakeEmitters.Location',
+    radius: 'DT_BakeEmitters.RadiusCm',
+    color: 'DT_BakeEmitters.Color',
+    wrap: 'DT_BakeEmitters.Wrap',
+    dir: 'DT_BakeEmitters.HasDirection / DT_BakeEmitters.Direction',
+    pow: 'DT_BakeEmitters.Falloff',
+    note: 'DT_BakeEmitters.Note',
+  };
+  return Object.fromEntries(Object.entries(cols).map(([k, v]) => [`${prefix}.${k}`, v]));
+}
+
+/**
+ * DT_Lights rows of one owner (a scene or a set): `<owner>__<id>`. Location / TargetLocation in
+ * UE cm; Rotation the light's rotator toward its target (spot, directional; Unreal lights shine
+ * down their +X); AttenuationRadiusCm the falloff cut-off (0 = none); Decay the three.js decay
+ * exponent (1.6 in this demo; Unreal: inverse-squared falloff off, FalloffExponent ~ Decay);
+ * OuterConeAngle the spot's half angle, InnerConeAngle where the penumbra starts (angle * (1 -
+ * penumbra)); Intensity is the three.js value (unitless: calibrate once in Unreal, the ratios
+ * between lights hold). Socket "<row or asset>:<Socket>" + Offset (UE axes, cm): attach to that
+ * mesh socket instead of Location.
+ */
+function lightRows(ownerKind, owner, list) {
+  return (list ?? []).map((l) => {
+    const hasTarget = Array.isArray(l.target);
+    const angle = l.angle ?? 0;
+    return {
+      Name: `${owner}__${l.id}`,
+      OwnerKind: ownerKind,
+      Owner: owner,
+      Id: l.id,
+      Variant: l.variant ?? '',
+      Type: l.type,
+      Color: l.color,
+      Intensity: l.intensity,
+      Location: l.pos ? toUELocation(l.pos) : { ...ZERO_V },
+      AttenuationRadiusCm: toCm(l.range ?? 0),
+      Decay: l.decay ?? (l.type === 'point' || l.type === 'spot' ? 1.6 : 0),
+      HasTarget: hasTarget,
+      TargetLocation: hasTarget ? toUELocation(l.target) : { ...ZERO_V },
+      Rotation: hasTarget && l.pos ? lookRotation(l.pos, l.target) : { Pitch: 0, Yaw: 0, Roll: 0 },
+      OuterConeAngle: r4(angle),
+      InnerConeAngle: r4(angle * (1 - (l.penumbra ?? 0))),
+      GroundColor: l.ground ?? '',
+      Socket: l.socket ?? '',
+      Offset: l.offset ? toUELocation(l.offset) : { ...ZERO_V },
+      Flicker: l.flicker ?? '',
+      Note: l.note ?? '',
+    };
+  });
+}
+
+/** DT_BakeEmitters rows of one owner and variant: `<owner>__<variant>__<id or nn>`. Color is linear RGB (may exceed 1). */
+function bakeRows(ownerKind, owner, variant, list) {
+  return (list ?? []).map((e, i) => ({
+    Name: `${owner}__${variant}__${e.id ?? String(i).padStart(2, '0')}`,
+    OwnerKind: ownerKind,
+    Owner: owner,
+    Variant: variant,
+    Index: i,
+    Id: e.id ?? '',
+    Location: toUELocation(e.pos),
+    RadiusCm: toCm(e.radius),
+    Color: { R: r4(e.color[0]), G: r4(e.color[1]), B: r4(e.color[2]) },
+    Wrap: e.wrap,
+    HasDirection: Array.isArray(e.dir),
+    Direction: Array.isArray(e.dir) ? toUEDirection(e.dir) : { ...ZERO_V },
+    Falloff: e.pow ?? 2,
+    Note: e.note ?? '',
+  }));
+}
+
+const ZERO_V = { X: 0, Y: 0, Z: 0 };
 
 /** A mark's yaw in degrees (three.js, the model's turn about +Y): `yaw`, or turned to its `face` point (BaseScene.markYaw). */
 function markYawDeg(m) {
@@ -428,6 +541,10 @@ export const SET_COLUMNS = {
   'placements.variant': 'DT_SetPlacements.Variant',
   'placements.name': 'DT_SetPlacements.RowName',
   'placements.tag': 'DT_SetPlacements.Tag',
+  lights: 'DT_Lights.Id',
+  ...lightColumns('lights'),
+  bake: 'DT_BakeEmitters.Variant',
+  ...bakeColumns('bake'),
 };
 
 /** The static mesh an asset id loads (assets.json src "models/SM_X.glb" -> "SM_X"), '' without a file. */
@@ -481,7 +598,13 @@ export function setTables(sets, assets) {
       });
     });
   }
-  return { DT_SetPlacements: rows };
+  const lights = [];
+  const bake = [];
+  for (const [setId, set] of Object.entries(sets?.sets ?? {})) {
+    lights.push(...lightRows('set', setId, set.lights));
+    for (const [variant, list] of Object.entries(set.bake ?? {})) bake.push(...bakeRows('set', setId, variant, list));
+  }
+  return { DT_SetPlacements: rows, DT_Lights: lights, DT_BakeEmitters: bake };
 }
 
 /**
@@ -504,7 +627,15 @@ export function sceneTables(scenes) {
   const marks = [];
   const paths = [];
   const beats = [];
+  const lights = [];
+  const bake = [];
+  const sounds = [];
   for (const [id, s] of Object.entries(scenes.scenes)) {
+    lights.push(...lightRows('scene', id, s.lights));
+    bake.push(...bakeRows('scene', id, 'default', s.bake));
+    for (const [sid, so] of Object.entries(s.sounds ?? {})) {
+      sounds.push({ Name: `${id}__${sid}`, Scene: id, Id: sid, Sound: so.sound, Location: toUELocation(so.pos), Volume: so.volume ?? 1, RefDistanceCm: toCm(so.refDistance ?? 1), Loop: !!so.loop, Note: so.note ?? '' });
+    }
     const env = s.environment;
     const tv = s.titleView;
     sceneRows.push({
@@ -533,6 +664,9 @@ export function sceneTables(scenes) {
       // P.1's battery TV (seconds and fractions: no unit conversion)
       HasTvBattery: !!s.tvBattery,
       TvBattery: { WalkSeconds: s.tvBattery?.walkSeconds ?? 0, RunFactor: s.tvBattery?.runFactor ?? 0, Start: s.tvBattery?.start ?? 0, Low: s.tvBattery?.low ?? 0 },
+      // the room's audio: room tone level 0..1 (1 = the default bed) and the reverb space (Unreal: an Audio Volume's reverb effect)
+      RoomTone: s.roomTone ?? 1,
+      Reverb: s.reverb ?? '',
     });
     for (const [sp, v] of Object.entries(s.spawns ?? {})) {
       const feet = toUELocation(v.pos);
@@ -616,7 +750,7 @@ export function sceneTables(scenes) {
       });
     }
   }
-  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats };
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds };
 }
 
 const ZERO = { X: 0, Y: 0, Z: 0 };
@@ -754,15 +888,20 @@ export function cutsceneTables(cutscenes) {
 
 /** Every table, keyed by DataTable name. */
 export function convertAll(data) {
-  return {
-    ...dialogueTables(data.dialogue),
-    ...subtitleTables(data.subtitles),
-    ...objectiveTables(data.objectives),
-    ...sceneTables(data.scenes),
-    ...cutsceneTables(data.cutscenes),
-    ...tuningTables(data.tuning),
-    ...setTables(data.sets, data.assets),
-  };
+  const out = {};
+  // a table two sources feed (DT_Lights, DT_BakeEmitters: scenes' then sets') concatenates
+  for (const part of [
+    dialogueTables(data.dialogue),
+    subtitleTables(data.subtitles),
+    objectiveTables(data.objectives),
+    sceneTables(data.scenes),
+    cutsceneTables(data.cutscenes),
+    tuningTables(data.tuning),
+    setTables(data.sets, data.assets),
+  ]) {
+    for (const [name, rows] of Object.entries(part)) out[name] = out[name] ? [...out[name], ...rows] : rows;
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------

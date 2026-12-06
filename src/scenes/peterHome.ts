@@ -625,7 +625,6 @@ export default class PeterHome extends BaseScene {
     this.applyFlags();
 
     const a = ctx.audio;
-    a.setReverb('small');
     const P = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
     this.kitchenLoop = a.play('amb.1_4.kitchen', { loop: true, volume: BED.kitchen, position: P(3.3, 1.0, -2.75), refDistance: 1.6, noCaption: true, occlusion: true, offset: Math.random() * 5 });
     const simmer = a.play('amb.1_4.simmer', { loop: true, volume: BED.simmer, position: P(3.34, 1.0, -2.8), refDistance: 1.2, noCaption: true, occlusion: true });

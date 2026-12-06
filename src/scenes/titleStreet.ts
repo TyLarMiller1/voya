@@ -178,8 +178,6 @@ export default class TitleStreet extends BaseScene {
     this.dipLeft = 0;
     setFigureGlow(0.3);
     const audio = ctx.audio;
-    audio.setReverb('street');
-    audio.setRoomTone(0.3, 0.5);
     this.sounds = [
       audio.play('amb.rain.distant', { loop: true, volume: 0.17, noCaption: true, fadeIn: 2.5, offset: 1.3 }),
       audio.play('amb.street.wind', { loop: true, volume: 0.07, noCaption: true, fadeIn: 3, offset: 4.1 }),
@@ -234,7 +232,6 @@ export default class TitleStreet extends BaseScene {
   exit(ctx: GameContext): void {
     for (const s of this.sounds) s.stop(0.6);
     this.sounds = [];
-    ctx.audio.setRoomTone(1, 0.5);
     setFigureGlow(0);
   }
 

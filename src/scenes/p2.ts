@@ -165,8 +165,6 @@ export default class P2Scene extends FlatScene {
     this.bridged = adopt(HISS_BRIDGE, this.id);
     super.enter(ctx, spawnId);
     ctx.fade.cut(1);
-    ctx.audio.setReverb('small');
-    ctx.audio.setRoomTone(0.35, 0);
     ctx.renderer.grade = Math.max(ctx.renderer.grade, 0.7);
     // "I kept it on": a child holding it together, her mouth held back (the full flap reads as a grin)
     this.softLine('p2_020_youngleah', this.leah.obj, 0.4, 0.03, 3);

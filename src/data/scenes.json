@@ -26,6 +26,7 @@
     "test_room": {
       "title": "Test Room",
       "module": "testRoom",
+      "reverb": "room",
       "environment": {
         "background": "#0a0f12",
         "fog": {
@@ -316,6 +317,8 @@
     "p1": {
       "title": "P.1 TV Night",
       "module": "p1",
+      "roomTone": 0.7,
+      "reverb": "small",
       "environment": {
         "background": "#020304",
         "fog": {
@@ -551,6 +554,8 @@
     "p2": {
       "title": "P.2 Morning",
       "module": "p2",
+      "roomTone": 0.35,
+      "reverb": "small",
       "environment": {
         "background": "#3a3e40",
         "fog": {
@@ -596,6 +601,8 @@
     "1_1": {
       "title": "1.1 Stay Bright",
       "module": "stayBright",
+      "roomTone": 1,
+      "reverb": "small",
       "environment": { "background": "#7f888c", "fog": { "color": "#737c80", "near": 9.0, "far": 46.0 }, "ambient": { "color": "#4c565e", "intensity": 0.42 } },
       "suit": { "on": false, "strength": 0 },
       "spawns": { "default": { "pos": [-1.42, 0, -0.1], "yaw": 90 }, "door": { "pos": [1.62, 0, 1.6], "yaw": 180 } },
@@ -702,6 +709,8 @@
     "1_1b": {
       "title": "1.1b Walk to Work",
       "module": "walkToWork",
+      "roomTone": 0.35,
+      "reverb": "street",
       "fadeIn": 1.8,
       "fadeOut": 1.2,
       "environment": {
@@ -1084,6 +1093,8 @@
     "1_2": {
       "title": "1.2 Okoye's Repair",
       "module": "okoyeShop",
+      "roomTone": 1,
+      "reverb": "small",
       "environment": {
         "background": "#7d8283",
         "fog": { "color": "#7d8283", "near": 7.0, "far": 30.0 },
@@ -1174,6 +1185,8 @@
     "1_4": {
       "title": "1.4 Sunday Dinner",
       "module": "peterHome",
+      "roomTone": 1,
+      "reverb": "small",
       "environment": {
         "background": "#16120e",
         "fog": {
@@ -1741,6 +1754,8 @@
     "title_main": {
       "title": "Main Street, before dawn (title)",
       "module": "titleStreet",
+      "roomTone": 0.3,
+      "reverb": "street",
       "fadeIn": 2.0,
       "environment": {
         "background": "#2c353e",

@@ -456,3 +456,23 @@ describe('scene change from a trigger (review repro: exit door overlapping a dia
     expect(ctx.save.write).toHaveBeenCalledWith({ scene: 'good', spawn: undefined }); // walked through a door: auto-save
   });
 });
+
+describe("SceneManager: the room's audio is the scene's (ENG r3 #5)", () => {
+  it("applies scenes.json roomTone / reverb before the scene's enter() and resets the room after every exit", async () => {
+    const { sm, ctx } = setup();
+    const log: string[] = [];
+    Object.assign(ctx.data.scenes.scenes.good, { roomTone: 0.35, reverb: 'street' });
+    (ctx as unknown as { audio: unknown }).audio = {
+      enterSceneAudio: (def: { roomTone?: number; reverb?: string }) => log.push(`enter ${def.roomTone ?? 1} ${def.reverb ?? 'default'}`),
+      resetSceneAudio: () => log.push('reset'),
+    };
+    hooks.onEnter = (_c, id) => log.push(`scene.enter ${id}`);
+    try {
+      await sm.goTo('good');
+      await sm.goTo('other');
+    } finally {
+      hooks.onEnter = null;
+    }
+    expect(log).toEqual(['enter 0.35 street', 'scene.enter good', 'reset', 'enter 1 default', 'scene.enter other']);
+  });
+});
