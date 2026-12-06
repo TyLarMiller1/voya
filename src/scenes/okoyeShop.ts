@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
@@ -6,7 +7,7 @@ import type { TuningBenchDef, TuningCueDef, TuningCueOn } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
 import { TuningMinigame } from '../minigames/tuning/TuningMinigame';
-import { ease as easeCurve, type CutsceneEase } from '../cutscenes/CutsceneSystem';
+import { ShotMover, type ShotKey } from '../cutscenes/ShotMover';
 import { DialogueSystem } from '../dialogue/DialogueSystem';
 import { CITY_ASSETS, MAIN_STREET_TO_SHOP, mainStreetLayout, placeCityBlock, type Place } from './blocks/mainStreet';
 
@@ -88,7 +89,7 @@ const SLIDE_SECONDS = 0.85;
 /** Okoye turns toward Leah by at most this much (radians) either way while she is in the shop's front. */
 const OKOYE_TURN = 0.6;
 /** His glance out of the window (yaw, radians: he faces +Z at 0) on his quiet line. */
-const OKOYE_WINDOW_YAW = -0.15;
+const OKOYE_WINDOW_YAW = -0.95;
 /** Of his quiet line's time, the share he spends looking at the street before he turns to her. */
 const OKOYE_GLANCE_SHARE = 0.62;
 
@@ -101,6 +102,11 @@ const SCARE_AFTER_TALK = 1.0;
 const HUSH = 2.1;
 /** How long the suit's screen stays lit. */
 const BURST_SECONDS = 1.25;
+/** The tail's pacing (seconds): the lock to the buzz, the buzz to the text on screen, the text held to be read, the phone down to the dusk shot. */
+const LOCK_TO_BUZZ = 1.2;
+const BUZZ_TO_TEXT = 0.7;
+const TEXT_READ = 3.0;
+const TEXT_TO_DUSK = 0.45;
 
 // ---- the street (MAIN_STREET_TO_SHOP frame) ----
 /** What the window can see of the block (pivots in the shop's frame). */
@@ -138,6 +144,38 @@ const MIX = OKOYE_MIX;
 // ---- light ----
 const WINDOW_DAY = new THREE.Color('#c4ccd0');
 const WINDOW_DUSK = new THREE.Color('#d08a5a');
+/**
+ * The shell's backing (r2: magenta light leaks at the back wall/ceiling join and the door frames).
+ * SM_ShopShell is built face by face (walls, ceiling, reveals meet edge to edge, no shared
+ * vertices), so under the PS1 vertex snap a join can open by a sub-pixel crack and show the sky
+ * colour behind the set (purple at dusk). These dark slabs sit just outside every join (above the
+ * ceiling, behind the walls, inside the front wall's thickness round the window and the door,
+ * under the floor) so a crack shows the inside of the wall, never the sky. One merged mesh, no
+ * collider (the walls' own UCX boxes stop Leah), never seen except through a crack.
+ * Boxes: [x0, y0, z0, x1, y1, z1], room frame (three.js, metres): interior x -3..3, z -3.5..3.5,
+ * ceiling 2.9; front wall 3.5..3.7 with the window x -2.7..0.9 (sill 0.75, head 2.35) and the door
+ * x 1.35..2.35 (head 2.15); back wall 0.12 thick with its door x 1.6..2.5.
+ * Unreal: not needed (no vertex snap); the source fix is to overlap the shell's faces at the joins
+ * in build_okoye_shop.py (walls up past the ceiling, reveals into the wall faces).
+ */
+const SHELL_BACKER: readonly (readonly [number, number, number, number, number, number])[] = [
+  [-3.3, 2.94, -3.8, 3.3, 3.0, 3.68], // over the ceiling
+  [-3.3, -0.1, -3.8, 3.3, -0.04, 3.68], // under the floor
+  [-3.3, -0.06, -3.68, 3.3, 2.96, -3.63], // behind the back wall
+  [-3.25, -0.06, -3.8, -3.2, 2.96, 3.68], // behind the west wall
+  [3.2, -0.06, -3.8, 3.25, 2.96, 3.68], // behind the east wall
+  [-3.3, 2.37, 3.58, 3.3, 2.96, 3.62], // front wall: over the window head
+  [-3.3, -0.06, 3.58, 0.92, 0.73, 3.62], // under the sill
+  [-3.3, 0.73, 3.58, -2.72, 2.37, 3.62], // west of the window
+  [0.92, -0.06, 3.58, 1.33, 2.37, 3.62], // between the window and the door
+  [1.33, 2.17, 3.58, 2.37, 2.37, 3.62], // over the door
+  [2.37, -0.06, 3.58, 3.3, 2.37, 3.62], // east of the door
+  [1.25, -0.1, 3.4, 2.45, -0.03, 3.95], // under the street door's threshold (floor to footway)
+];
+const SHELL_BACKER_COLOR = '#1e1b17';
+/** Backer cell size (m): big quads that run behind the camera tear under the vertex snap, so the slabs are tiled like the set. */
+const BACKER_CELL = 0.6;
+
 const BG_DAY = new THREE.Color('#7d8283');
 const BG_DUSK = new THREE.Color('#2a2630');
 const WINDOW_POWER = 44;
@@ -155,13 +193,13 @@ const WINDOW_CONE = 0.78;
 const BATTEN_POWER = 5;
 const LAMP_POWER = 1.8;
 const STREETLAMP_POWER = 30;
+const STREETLAMP_COLOR = '#ff9a40';
+const STREETLAMP_REACH = 11;
 /** The street's baked daylight (prelight, linear fraction of albedo) by day; its bake gain at dusk. */
 const STREET_SKY = new THREE.Color(0.5, 0.53, 0.57);
 const STREET_DUSK_GAIN = 0.16;
 
 const _v = new THREE.Vector3();
-const _m = new THREE.Matrix4();
-const _up = new THREE.Vector3(0, 1, 0);
 const LAMP_GLOW = new THREE.Color('#ffd49a');
 const GLASS_DAY = new THREE.Color('#aab2b6');
 const GLASS_DUSK = new THREE.Color('#3a3036');
@@ -169,62 +207,6 @@ const GLASS_DUSK = new THREE.Color('#3a3036');
 function smooth(t: number): number {
   const x = t <= 0 ? 0 : t >= 1 ? 1 : t;
   return x * x * (3 - 2 * x);
-}
-
-/** A bench shot from tuning.json, as vectors. */
-interface Shot {
-  pos: THREE.Vector3;
-  look: THREE.Vector3;
-  fov: number;
-}
-
-/** A camera move between two poses on game time (no allocations per frame). */
-class CamMove {
-  readonly p0 = new THREE.Vector3();
-  readonly p1 = new THREE.Vector3();
-  readonly q0 = new THREE.Quaternion();
-  readonly q1 = new THREE.Quaternion();
-  f0 = 50;
-  f1 = 50;
-  t = 0;
-  dur = 0;
-  kind: CutsceneEase = 'inOut';
-
-  /** From the camera's current pose to a shot over `dur` s (0 = a cut). */
-  to(cam: THREE.PerspectiveCamera, shot: Shot, dur: number, kind: CutsceneEase = 'inOut'): void {
-    cam.updateMatrixWorld();
-    cam.getWorldPosition(this.p0);
-    cam.getWorldQuaternion(this.q0);
-    this.f0 = cam.fov;
-    this.p1.copy(shot.pos);
-    _m.lookAt(shot.pos, shot.look, _up);
-    this.q1.setFromRotationMatrix(_m);
-    this.f1 = shot.fov;
-    this.t = 0;
-    this.dur = dur;
-    this.kind = kind;
-    if (dur <= 0) this.apply(cam, 1);
-  }
-
-  update(cam: THREE.PerspectiveCamera, dt: number): void {
-    if (this.t >= this.dur) return;
-    this.t = Math.min(this.dur, this.t + dt);
-    this.apply(cam, easeCurve(this.kind, this.t / this.dur));
-  }
-
-  get done(): boolean {
-    return this.t >= this.dur;
-  }
-
-  private apply(cam: THREE.PerspectiveCamera, k: number): void {
-    cam.position.lerpVectors(this.p0, this.p1, k);
-    cam.quaternion.slerpQuaternions(this.q0, this.q1, k);
-    const f = this.f0 + (this.f1 - this.f0) * k;
-    if (f !== cam.fov) {
-      cam.fov = f;
-      cam.updateProjectionMatrix();
-    }
-  }
 }
 
 export default class OkoyeShop extends BaseScene {
@@ -285,7 +267,7 @@ export default class OkoyeShop extends BaseScene {
 
   // the bench direction (tuning.json `bench`)
   private bench: TuningBenchDef | null = null;
-  private shots = new Map<string, Shot>();
+  private shots = new Map<string, ShotKey>();
   /** Per cue: the scene time it fires at, or -1 (not armed). */
   private cueAt: number[] = [];
 
@@ -298,7 +280,7 @@ export default class OkoyeShop extends BaseScene {
   private flicker = -1;
   private burstK = 0;
   private readonly cam = new THREE.PerspectiveCamera(50, 4 / 3, 0.05, 60);
-  private readonly move = new CamMove();
+  private readonly move = new ShotMover(this.cam);
   private benchCam = false;
   private tuning: TuningMinigame | null = null;
   private running = false;
@@ -321,7 +303,8 @@ export default class OkoyeShop extends BaseScene {
     this.tuning = new TuningMinigame(ctx, PUZZLE, { at: this.scopePos });
     this.bench = ctx.data.tuning?.puzzles[PUZZLE]?.bench ?? null;
     for (const [name, s] of Object.entries(this.bench?.shots ?? {})) {
-      this.shots.set(name, { pos: new THREE.Vector3(...s.pos), look: new THREE.Vector3(...s.lookAt), fov: s.fov });
+      const light = s.light ? { pos: new THREE.Vector3(...s.light.pos), color: new THREE.Color(s.light.color), intensity: s.light.intensity, distance: s.light.distance } : null;
+      this.shots.set(name, { pos: new THREE.Vector3(...s.pos), look: new THREE.Vector3(...s.lookAt), fov: s.fov, light });
     }
     this.cueAt = (this.bench?.cues ?? []).map(() => -1);
     this.buildLights();
@@ -347,6 +330,7 @@ export default class OkoyeShop extends BaseScene {
 
     // level kit, room space
     this.placeProp('model.prop.shop_shell', [0, 0, 0], { surface: 'wood' });
+    this.buildShellBacker();
     this.placeProp('model.prop.shop_window', [0, 0, 0], { emitMaterial: this.glassMat });
     const door = this.placeProp('model.prop.shop_front_door', [0, 0, 0], { emitMaterial: this.glassMat });
     const bell = door.sockets.get('Bell');
@@ -488,7 +472,7 @@ export default class OkoyeShop extends BaseScene {
     this.scene.add(this.windowLight, this.windowLight.target);
     this.battenLight = this.addPointLight([-1.0, 2.55, 0.15], '#d8e0d0', BATTEN_POWER, 6.5);
     this.lampLight = this.addPointLight([this.lampPos.x, this.lampPos.y, this.lampPos.z], '#ffb468', LAMP_POWER, 2.2);
-    this.streetLamp = this.addPointLight(POOL_LAMP, '#ff9a40', 0, 11);
+    this.streetLamp = this.addPointLight(POOL_LAMP, STREETLAMP_COLOR, 0, STREETLAMP_REACH);
   }
 
   /**
@@ -551,6 +535,7 @@ export default class OkoyeShop extends BaseScene {
     this.burstK = 0;
     this.slideT = -1;
     for (let i = 0; i < this.cueAt.length; i++) this.cueAt[i] = -1;
+    this.releaseShotLight();
     this.applyDusk(0);
     a.setReverb('small');
     this.humH = a.play('amb.shop.hum', { loop: true, volume: MIX.hum, position: _v.set(-0.5, 1.6, -1.6), refDistance: 3, noCaption: true });
@@ -669,7 +654,7 @@ export default class OkoyeShop extends BaseScene {
   private runCue(c: TuningCueDef): void {
     if (c.shot) {
       const s = this.shots.get(c.shot);
-      if (s) this.move.to(this.cam, s, c.move ?? 0, c.ease ?? 'inOut');
+      if (s) this.move.to(s, c.move ?? 0, c.ease ?? 'inOut');
     }
     const tune = this.tuning;
     if (c.dial && tune) {
@@ -700,11 +685,9 @@ export default class OkoyeShop extends BaseScene {
     ctx.input.lock('tuning:1_2', { move: true, look: true });
     ctx.player.controlsCamera = false;
     // from her eyes: the "start" cue glides onto the bench
-    ctx.player.camera.updateMatrixWorld();
-    ctx.player.camera.getWorldPosition(this.cam.position);
-    ctx.player.camera.getWorldQuaternion(this.cam.quaternion);
-    this.cam.fov = ctx.player.camera.fov;
-    this.cam.updateProjectionMatrix();
+    this.move.from(ctx.player.camera, ctx.player.camera.fov);
+    // the bench shots' face light: the street lamp's light, idle by day (it is the lamp's pool at dusk)
+    this.move.useLight(this.streetLamp);
     ctx.activeCamera = this.cam;
     this.benchCam = true;
     this.armCues('start');
@@ -752,30 +735,46 @@ export default class OkoyeShop extends BaseScene {
     return true;
   }
 
-  /** The lock: the text, then the time skip to dusk and the next scene. */
+  /**
+   * The lock: the text, then the time skip to dusk and the next scene. Paced so the beat
+   * never goes dead (FEEL r2: 7 s of a held bench shot): the bench settles (cue "lock"),
+   * the phone buzzes, the text is up for TEXT_READ s while the camera drifts back with her
+   * (cue "text": she almost smiles), the phone goes down and the dusk shot cuts in
+   * TEXT_TO_DUSK s later.
+   */
   private async tail(): Promise<void> {
     const ctx = this.ctx;
     const tune = this.tuning!;
     tune.stop(0.8);
     ctx.objectives.clear();
     this.armCues('lock');
-    if (!(await this.wait(1.6))) return;
+    if (!(await this.wait(LOCK_TO_BUZZ))) return;
 
     // the phone buzzes: Peter
     const text = ctx.data.dialogue.texts?.['1_2_text_peter'];
     ctx.audio.play('sfx.phone.buzz', { volume: MIX.buzz });
-    if (!(await this.wait(0.9))) return;
+    if (!(await this.wait(BUZZ_TO_TEXT))) return;
     if (text) ctx.hud.showMessage(ctx.data.dialogue.speakers[text.from]?.name ?? text.from.toUpperCase(), text.text);
-    if (!(await this.wait(5.5))) return;
+    this.armCues('text');
+    if (!(await this.wait(TEXT_READ))) return;
     ctx.hud.hidePhone();
-    if (!(await this.wait(0.8))) return;
+    if (!(await this.wait(TEXT_TO_DUSK))) return;
 
-    // time skip to dusk: the held shot of the window, then on
+    // time skip to dusk: the held shot of the window, then on. The street lamp's light goes back to its pool.
+    this.releaseShotLight();
     ctx.input.unlock('tuning:1_2');
     this.benchCam = false;
     const played = await ctx.cutscenes.play('1_2_dusk');
     if (!this.alive || !played) return;
     void this.advance({ fadeOut: 0 });
+  }
+
+  /** The bench shots give the street lamp's light back: off, at the lamp across the road. */
+  private releaseShotLight(): void {
+    this.move.releaseLight();
+    this.streetLamp.position.set(...POOL_LAMP);
+    this.streetLamp.color.set(STREETLAMP_COLOR);
+    this.streetLamp.distance = STREETLAMP_REACH;
   }
 
   update(dt: number, ctx: GameContext): void {
@@ -813,7 +812,7 @@ export default class OkoyeShop extends BaseScene {
 
     // the bench: its cues, the camera, the minigame and its beats (checked every frame, no polling)
     if (this.running) this.runCues();
-    if (this.benchCam) this.move.update(this.cam, dt);
+    if (this.benchCam) this.move.update(dt);
     const tune = this.tuning;
     if (tune) {
       tune.update(dt);
@@ -853,6 +852,23 @@ export default class OkoyeShop extends BaseScene {
       this.dusk = Math.min(1, this.dusk + dt * this.duskRate);
       this.applyDusk(smooth(this.dusk));
     }
+  }
+
+  /** The dark backing outside the shell's joins (see SHELL_BACKER): one mesh, no collider. */
+  private buildShellBacker(): void {
+    const parts: THREE.BufferGeometry[] = [];
+    for (let i = 0; i < SHELL_BACKER.length; i++) {
+      const [x0, y0, z0, x1, y1, z1] = SHELL_BACKER[i];
+      const seg = (d: number): number => Math.max(1, Math.ceil(d / BACKER_CELL));
+      const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0, seg(x1 - x0), seg(y1 - y0), seg(z1 - z0));
+      g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+      parts.push(g);
+    }
+    const geo = mergeGeometries(parts, false)!;
+    for (let i = 0; i < parts.length; i++) parts[i].dispose();
+    const mesh = new THREE.Mesh(geo, this.mat(createPS1Material({ color: SHELL_BACKER_COLOR, side: THREE.DoubleSide })));
+    mesh.name = 'shell_backer';
+    this.scene.add(mesh);
   }
 
   /** Day (0) to dusk (1): the window light warms and dies, the room's batten takes over, the street lamps come on. */

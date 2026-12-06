@@ -1,0 +1,667 @@
+{
+ "sampleRate": 48000,
+ "format": "mono 16-bit PCM WAV",
+ "note": "Regenerate with npm run audio:placeholders; levels are K-weighted on the buffer (M 400 ms, S 3 s max).",
+ "sounds": [
+  {
+   "id": "sfx.hum.test",
+   "synth": "mainsHum",
+   "loop": true,
+   "seconds": 7.3,
+   "lufsM": -14.8,
+   "lufsS": -15.7,
+   "peakDb": -8.3,
+   "sha1": "b3a7d41a222866438c5a608605798a199171a86e"
+  },
+  {
+   "id": "amb.rain.distant",
+   "synth": "rainDistant",
+   "loop": true,
+   "seconds": 11.3,
+   "lufsM": -17.6,
+   "lufsS": -18.4,
+   "peakDb": -8.3,
+   "sha1": "708529884fd57909d04993c1c497fdac3cb87835"
+  },
+  {
+   "id": "sfx.droplet",
+   "synth": "dropBright",
+   "loop": false,
+   "seconds": 0.22,
+   "lufsM": -25.1,
+   "lufsS": -33.9,
+   "peakDb": -8.4,
+   "sha1": "fcb3cc0f88d6c31f08c71aa90aef5f97478dc4a6"
+  },
+  {
+   "id": "sfx.droplet.soft",
+   "synth": "dropSoft",
+   "loop": false,
+   "seconds": 0.22,
+   "lufsM": -24.3,
+   "lufsS": -33.1,
+   "peakDb": -8.1,
+   "sha1": "f9678be45c03ee8a8ee4dc94982d18180ba5a514"
+  },
+  {
+   "id": "amb.gutter.trickle",
+   "synth": "trickle",
+   "loop": false,
+   "seconds": 2.6,
+   "lufsM": -22,
+   "lufsS": -26.6,
+   "peakDb": -11.7,
+   "sha1": "f735afdfbea0a4dfa4f39319c2836bae3fbb9e8e"
+  },
+  {
+   "id": "sfx.siren.distant",
+   "synth": "sirenDistant",
+   "loop": true,
+   "seconds": 9.4,
+   "lufsM": -6.8,
+   "lufsS": -9.2,
+   "peakDb": -5.5,
+   "sha1": "c7d2c300ee9645f56ce8457babb8d418548cbf4b"
+  },
+  {
+   "id": "sfx.drip",
+   "synth": "drip",
+   "loop": false,
+   "seconds": 0.22,
+   "lufsM": -25.5,
+   "lufsS": -34.3,
+   "peakDb": -10.3,
+   "sha1": "bb847646890fd1533fcbb9fdabe8236a5d7fef7a"
+  },
+  {
+   "id": "sfx.static.crackle",
+   "synth": "crackle",
+   "loop": false,
+   "seconds": 0.5,
+   "lufsM": -19.4,
+   "lufsS": -28.1,
+   "peakDb": -4.7,
+   "sha1": "219994f3c70dbb0f915a28a91b8b5abc4dca7297"
+  },
+  {
+   "id": "sfx.buzz.tube",
+   "synth": "tubeBuzz",
+   "loop": true,
+   "seconds": 6.7,
+   "lufsM": -15.6,
+   "lufsS": -16.1,
+   "peakDb": -12,
+   "sha1": "289cea61590ddf61d533075a87cecc13c23972ab"
+  },
+  {
+   "id": "sfx.static.tv",
+   "synth": "tvHiss",
+   "loop": true,
+   "seconds": 7.9,
+   "lufsM": -7.7,
+   "lufsS": -7.9,
+   "peakDb": -3.7,
+   "sha1": "73183a3efdb46d1c6eb9f11b2719d5631fdf6ef3"
+  },
+  {
+   "id": "music.endRock",
+   "synth": "endDrone",
+   "loop": true,
+   "seconds": 8,
+   "lufsM": -13.2,
+   "lufsS": -13.8,
+   "peakDb": -4.2,
+   "sha1": "ecece22d995caa7b387218f070ec0baf0092792d"
+  },
+  {
+   "id": "amb.street.wind",
+   "synth": "windStreet",
+   "loop": true,
+   "seconds": 17.3,
+   "lufsM": -20,
+   "lufsS": -20.9,
+   "peakDb": -10.3,
+   "sha1": "49d724d9205e75f124f34bf91678366df3c972c6"
+  },
+  {
+   "id": "amb.street.wires",
+   "synth": "wires",
+   "loop": true,
+   "seconds": 13.7,
+   "lufsM": -10.5,
+   "lufsS": -11.2,
+   "peakDb": -4,
+   "sha1": "3a67806d98b2a8cca0aa9fd3a9503a9819bf83ae"
+  },
+  {
+   "id": "amb.street.traffic",
+   "synth": "trafficStreet",
+   "loop": true,
+   "seconds": 23.9,
+   "lufsM": -26.3,
+   "lufsS": -28.1,
+   "peakDb": -15.9,
+   "sha1": "97f5ec804f71c840d6705740a4cd741375497cda"
+  },
+  {
+   "id": "sfx.bird.chirp",
+   "synth": "birdChirp",
+   "loop": false,
+   "seconds": 0.877,
+   "lufsM": -23.7,
+   "lufsS": -30.9,
+   "peakDb": -18,
+   "sha1": "4192582b1196b9ddbe6fef6e2cd6d8ea1e2bb4db"
+  },
+  {
+   "id": "sfx.door.shut",
+   "synth": "doorStreet",
+   "loop": false,
+   "seconds": 0.9,
+   "lufsM": -43.7,
+   "lufsS": -52.5,
+   "peakDb": -25.6,
+   "sha1": "b2d755d02be1230c50ac4c86827a00f275657792"
+  },
+  {
+   "id": "sfx.p1.scream",
+   "synth": "scream",
+   "loop": false,
+   "seconds": 1.6,
+   "lufsM": -13.2,
+   "lufsS": -17.6,
+   "peakDb": -12.2,
+   "sha1": "42aadeab404c0da414fcf6750414383fc5fbc7d1"
+  },
+  {
+   "id": "sfx.p1.tv",
+   "synth": "tvHissFlat",
+   "loop": true,
+   "seconds": 8.6,
+   "lufsM": -8,
+   "lufsS": -8.2,
+   "peakDb": -3.7,
+   "sha1": "200d23639dbafafd586693ff9713dd5a5ec57a68"
+  },
+  {
+   "id": "sfx.p1.tv.dead",
+   "synth": "tvOff",
+   "loop": false,
+   "seconds": 0.55,
+   "lufsM": -22.1,
+   "lufsS": -30.9,
+   "peakDb": -7.6,
+   "sha1": "712a25920bdbeb7d7692de1c0db8fdf1b3cc4767"
+  },
+  {
+   "id": "sfx.p1.flicker",
+   "synth": "tvFlicker",
+   "loop": false,
+   "seconds": 0.95,
+   "lufsM": -18.8,
+   "lufsS": -26.1,
+   "peakDb": -8.3,
+   "sha1": "49df8184919f5d3db89db8a48ab9e261133b0942"
+  },
+  {
+   "id": "sfx.p1.warp",
+   "synth": "tvWarp",
+   "loop": true,
+   "seconds": 7.1,
+   "lufsM": -16.4,
+   "lufsS": -17.5,
+   "peakDb": -6.8,
+   "sha1": "d1f8771031923fd7b1397d684c3de6e59013b635"
+  },
+  {
+   "id": "sfx.p1.creak",
+   "synth": "creakBoard",
+   "loop": false,
+   "seconds": 0.8,
+   "lufsM": -19.8,
+   "lufsS": -27.4,
+   "peakDb": -8.7,
+   "sha1": "b2779fab94c51dfa9d7b905cf7b2e2ceaf082751"
+  },
+  {
+   "id": "sfx.p1.door",
+   "synth": "doorCloset",
+   "loop": false,
+   "seconds": 0.7,
+   "lufsM": -34.8,
+   "lufsS": -43.6,
+   "peakDb": -15.4,
+   "sha1": "f42d9928a55f4042cfbeb7d0611394151253f2ec"
+  },
+  {
+   "id": "sfx.p1.handover",
+   "synth": "handover",
+   "loop": false,
+   "seconds": 0.45,
+   "lufsM": -28.9,
+   "lufsS": -37.7,
+   "peakDb": -10,
+   "sha1": "0f5f25e2f5e0a1115f86183cb51b6103f07a97b2"
+  },
+  {
+   "id": "sfx.p2.steps",
+   "synth": "stepWood",
+   "loop": false,
+   "seconds": 0.48,
+   "lufsM": -37.1,
+   "lufsS": -45.9,
+   "peakDb": -19.3,
+   "sha1": "92145960e1d90b6732af1d854b2272a5d5438d81"
+  },
+  {
+   "id": "sfx.p2.door",
+   "synth": "closetOpen",
+   "loop": false,
+   "seconds": 1.05,
+   "lufsM": -18.9,
+   "lufsS": -27.4,
+   "peakDb": -8.1,
+   "sha1": "ed7a6335bc4f6c7b790c4337c34144e0183e340e"
+  },
+  {
+   "id": "amb.p2.birds",
+   "synth": "birdsMorning",
+   "loop": true,
+   "seconds": 19.1,
+   "lufsM": -9.5,
+   "lufsS": -15,
+   "peakDb": -4.7,
+   "sha1": "7aa74cf027a14e3d2942e67bc3ca11e1273ebd97"
+  },
+  {
+   "id": "amb.1_4.kitchen",
+   "synth": "sizzle",
+   "loop": true,
+   "seconds": 7.7,
+   "lufsM": -8.9,
+   "lufsS": -9.1,
+   "peakDb": -3.9,
+   "sha1": "f90705b5fa4a7677aa7f78841a5e21743f2cfaa0"
+  },
+  {
+   "id": "amb.1_4.simmer",
+   "synth": "simmer",
+   "loop": true,
+   "seconds": 9.3,
+   "lufsM": -21.6,
+   "lufsS": -24.9,
+   "peakDb": -10.4,
+   "sha1": "c58d25f6ecbf8b33894beb1d423c5f1ca5d1862b"
+  },
+  {
+   "id": "amb.1_4.tv",
+   "synth": "tvProgramme",
+   "loop": true,
+   "seconds": 8,
+   "lufsM": -13.4,
+   "lufsS": -16.2,
+   "peakDb": -4.5,
+   "sha1": "5957122317355b45524d5139ee0898a7a85a0cf6"
+  },
+  {
+   "id": "amb.1_4.street",
+   "synth": "trafficHouse",
+   "loop": true,
+   "seconds": 19.7,
+   "lufsM": -21.7,
+   "lufsS": -24.4,
+   "peakDb": -11.2,
+   "sha1": "5db5d7d7905be9bd9897e3ba1fe2a103a516090f"
+  },
+  {
+   "id": "amb.1_4.fridge_hum",
+   "synth": "fridgeHum",
+   "loop": true,
+   "seconds": 9.1,
+   "lufsM": -14,
+   "lufsS": -14.1,
+   "peakDb": -5.4,
+   "sha1": "f2ab3f3ae648b8fc392673d26064e339337a2438"
+  },
+  {
+   "id": "amb.1_4.wind",
+   "synth": "windHouse",
+   "loop": true,
+   "seconds": 15.1,
+   "lufsM": -19,
+   "lufsS": -19.9,
+   "peakDb": -9.6,
+   "sha1": "b589d4956df3711757aeec303b28927ad8d7b5d4"
+  },
+  {
+   "id": "sfx.1_4.pot",
+   "synth": "potLid",
+   "loop": false,
+   "seconds": 0.6,
+   "lufsM": -23.3,
+   "lufsS": -31.9,
+   "peakDb": -14,
+   "sha1": "c92fbc96d4beaabdeb699d10f1d41b55ac823196"
+  },
+  {
+   "id": "sfx.1_4.patter",
+   "synth": "patter",
+   "loop": false,
+   "seconds": 0.12,
+   "lufsM": -34.2,
+   "lufsS": -43,
+   "peakDb": -16.2,
+   "sha1": "2b29997906a8ff44ad489af4bffcde38ede19ae0"
+  },
+  {
+   "id": "sfx.1_4.clap",
+   "synth": "clap",
+   "loop": false,
+   "seconds": 0.12,
+   "lufsM": -27.1,
+   "lufsS": -35.9,
+   "peakDb": -8.1,
+   "sha1": "6dcadd3144e2c56f21c4deb2f883bcc7a383f129"
+  },
+  {
+   "id": "sfx.1_4.giggle",
+   "synth": "giggle",
+   "loop": false,
+   "seconds": 0.95,
+   "lufsM": -22,
+   "lufsS": -28.6,
+   "peakDb": -13.7,
+   "sha1": "08ed2c32fba493aadeeb2e578779f13613674fa4"
+  },
+  {
+   "id": "sfx.1_4.june_screen",
+   "synth": "screenHiss",
+   "loop": true,
+   "seconds": 6.9,
+   "lufsM": -7.9,
+   "lufsS": -8.1,
+   "peakDb": -3.6,
+   "sha1": "36819074073cf5acfff5eae30a638ab74cc0cf7e"
+  },
+  {
+   "id": "sfx.1_4.plates",
+   "synth": "plates",
+   "loop": false,
+   "seconds": 0.5,
+   "lufsM": -21.7,
+   "lufsS": -30.4,
+   "peakDb": -10.9,
+   "sha1": "b56faf7fc2a18b95d1be97b0570c470f0bf48903"
+  },
+  {
+   "id": "sfx.1_4.fridge",
+   "synth": "fridgeOpen",
+   "loop": false,
+   "seconds": 0.65,
+   "lufsM": -36.6,
+   "lufsS": -45.3,
+   "peakDb": -22.2,
+   "sha1": "217f0435ad2bf1ef3c8b661cb339351da7b64d97"
+  },
+  {
+   "id": "sfx.1_4.door",
+   "synth": "doorBack",
+   "loop": false,
+   "seconds": 1,
+   "lufsM": -30.6,
+   "lufsS": -39.2,
+   "peakDb": -13.3,
+   "sha1": "2ef554eb8fe992b06ba3c942301753db5c8932d6"
+  },
+  {
+   "id": "sfx.1_4.front_door",
+   "synth": "doorFront",
+   "loop": false,
+   "seconds": 0.85,
+   "lufsM": -36.1,
+   "lufsS": -44.9,
+   "peakDb": -18.1,
+   "sha1": "3752c361733d3ec202c90bbc8966006badb799e3"
+  },
+  {
+   "id": "amb.apt.room",
+   "synth": "roomApt",
+   "loop": true,
+   "seconds": 10.9,
+   "lufsM": -23.1,
+   "lufsS": -23.7,
+   "peakDb": -12.8,
+   "sha1": "5d2a07b3714071365f16a40fce7c20923662f445"
+  },
+  {
+   "id": "amb.apt.city",
+   "synth": "cityApt",
+   "loop": true,
+   "seconds": 22.3,
+   "lufsM": -17.9,
+   "lufsS": -19.9,
+   "peakDb": -7.9,
+   "sha1": "f75df20aa156292ebdbdeaf7f59ecc4486e65427"
+  },
+  {
+   "id": "sfx.apt.fridge",
+   "synth": "fridgeApt",
+   "loop": true,
+   "seconds": 11.7,
+   "lufsM": -14,
+   "lufsS": -14.7,
+   "peakDb": -4.2,
+   "sha1": "569143e3e085f6454177e12695f3a3270c7d12fe"
+  },
+  {
+   "id": "amb.apt.tv.hum",
+   "synth": "tvHum",
+   "loop": true,
+   "seconds": 8.42,
+   "lufsM": -17.8,
+   "lufsS": -18.3,
+   "peakDb": -12.1,
+   "sha1": "76fd96656739351b9963fbffaeace9edfe085f72"
+  },
+  {
+   "id": "sfx.apt.floor.creak",
+   "synth": "creakFloor",
+   "loop": false,
+   "seconds": 0.6,
+   "lufsM": -24,
+   "lufsS": -32.6,
+   "peakDb": -14.1,
+   "sha1": "65dc8d3e1a6343c1ae3bf705e5a7571618f005c9"
+  },
+  {
+   "id": "sfx.apt.door.open",
+   "synth": "frontDoorOpen",
+   "loop": false,
+   "seconds": 1.45,
+   "lufsM": -20.4,
+   "lufsS": -29,
+   "peakDb": -7.6,
+   "sha1": "3d4dad7c15984b516e3f5366246d18cd47b067e7"
+  },
+  {
+   "id": "sfx.apt.tv.blip",
+   "synth": "tvRelay",
+   "loop": false,
+   "seconds": 0.16,
+   "lufsM": -27.8,
+   "lufsS": -36.6,
+   "peakDb": -11.1,
+   "sha1": "80f636277ca721164f2cb6a6484aa776be63fa36"
+  },
+  {
+   "id": "sfx.apt.photo.touch",
+   "synth": "photoTouch",
+   "loop": false,
+   "seconds": 0.3,
+   "lufsM": -30.7,
+   "lufsS": -39.5,
+   "peakDb": -14.6,
+   "sha1": "a48777b1d1b5a333355bdca5eb37284dc4b9a60f"
+  },
+  {
+   "id": "amb.shop.hum",
+   "synth": "shopHum",
+   "loop": true,
+   "seconds": 8.9,
+   "lufsM": -14.7,
+   "lufsS": -15.2,
+   "peakDb": -4.5,
+   "sha1": "a0a0e402cc48d62bb3de4a321c885aa959d55aaf"
+  },
+  {
+   "id": "amb.shop.street",
+   "synth": "trafficShop",
+   "loop": true,
+   "seconds": 21.1,
+   "lufsM": -18.1,
+   "lufsS": -20.2,
+   "peakDb": -9,
+   "sha1": "6a4bb59883d12c16198fe84391786456dcd4eeb9"
+  },
+  {
+   "id": "amb.shop.radio_hiss",
+   "synth": "radioHiss",
+   "loop": true,
+   "seconds": 9.7,
+   "lufsM": -16.5,
+   "lufsS": -16.8,
+   "peakDb": -6.6,
+   "sha1": "8ade344865a3334fa337b8d34e0d8c630e22b134"
+  },
+  {
+   "id": "sfx.shop.clock",
+   "synth": "clockTick",
+   "loop": false,
+   "seconds": 0.28,
+   "lufsM": -24.9,
+   "lufsS": -33.7,
+   "peakDb": -3.3,
+   "sha1": "0e55720a6a4121260d8d06568df2bc32a98c7e5e"
+  },
+  {
+   "id": "sfx.shop.bell",
+   "synth": "shopBell",
+   "loop": false,
+   "seconds": 2.1,
+   "lufsM": -17.6,
+   "lufsS": -21.6,
+   "peakDb": -11.9,
+   "sha1": "778e40772c37172ab2b104702164aaf76513896a"
+  },
+  {
+   "id": "sfx.shop.counter_bell",
+   "synth": "counterBell",
+   "loop": false,
+   "seconds": 1.6,
+   "lufsM": -23.3,
+   "lufsS": -29.4,
+   "peakDb": -16.9,
+   "sha1": "cf8fbc192eb74c96db8f1425ba09546e30412f45"
+  },
+  {
+   "id": "sfx.shop.door",
+   "synth": "doorShop",
+   "loop": false,
+   "seconds": 0.9,
+   "lufsM": -38.4,
+   "lufsS": -47.2,
+   "peakDb": -22.2,
+   "sha1": "c1a4ab92885bfdd105268a622a438c81cef3a928"
+  },
+  {
+   "id": "sfx.shop.slide",
+   "synth": "slide",
+   "loop": false,
+   "seconds": 0.85,
+   "lufsM": -26.5,
+   "lufsS": -33.9,
+   "peakDb": -17.2,
+   "sha1": "81b23ac5800d220ba7cef90b3c4919fb6e8b7f06"
+  },
+  {
+   "id": "sfx.shop.set_down",
+   "synth": "setDown",
+   "loop": false,
+   "seconds": 0.3,
+   "lufsM": -37.7,
+   "lufsS": -46.5,
+   "peakDb": -22.6,
+   "sha1": "5ea3b0bec7c0e97fb6855894147302b7b0710c79"
+  },
+  {
+   "id": "sfx.shop.radio_off",
+   "synth": "switchClick",
+   "loop": false,
+   "seconds": 0.14,
+   "lufsM": -30.1,
+   "lufsS": -38.9,
+   "peakDb": -12.6,
+   "sha1": "86f8835f2e38e56f21904d80a809620067bf0213"
+  },
+  {
+   "id": "sfx.tuning.static",
+   "synth": "radioStatic",
+   "loop": true,
+   "seconds": 8.3,
+   "lufsM": -8,
+   "lufsS": -8.9,
+   "peakDb": -2,
+   "sha1": "65cc8935ebd615853c8c16ee0253afea71645f77"
+  },
+  {
+   "id": "sfx.tuning.tone",
+   "synth": "tuningCarrier",
+   "loop": true,
+   "seconds": 6.1,
+   "lufsM": -12,
+   "lufsS": -12.6,
+   "peakDb": -7.7,
+   "sha1": "7f26bf10f4bf6d694b3fc086d0e150ac8ca67874"
+  },
+  {
+   "id": "sfx.tuning.tick",
+   "synth": "dialDetent",
+   "loop": false,
+   "seconds": 0.06,
+   "lufsM": -24,
+   "lufsS": -32.8,
+   "peakDb": -3.4,
+   "sha1": "248046ef77629b3b4577569e2a9200c1d7c5b87a"
+  },
+  {
+   "id": "sfx.tuning.lock",
+   "synth": "tuningLock",
+   "loop": false,
+   "seconds": 1.3,
+   "lufsM": -17.8,
+   "lufsS": -26,
+   "peakDb": -9.9,
+   "sha1": "07b3c9f78f6875a478b8afdaf9fb411e1089dbf6"
+  },
+  {
+   "id": "sfx.suit.burst",
+   "synth": "suitBurst",
+   "loop": false,
+   "seconds": 1.35,
+   "lufsM": -15,
+   "lufsS": -22.9,
+   "peakDb": -5.5,
+   "sha1": "41b4ca315070897ccddcf92fabfac46987635134"
+  },
+  {
+   "id": "sfx.phone.buzz",
+   "synth": "phoneBuzz",
+   "loop": false,
+   "seconds": 0.95,
+   "lufsM": -16.2,
+   "lufsS": -22,
+   "peakDb": -12.5,
+   "sha1": "6cffc55c4167e6282d269542fc7d76056dd6023f"
+  }
+ ]
+}

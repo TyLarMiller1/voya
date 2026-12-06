@@ -2,7 +2,7 @@
 // Edit the JSON freely; these types keep the code honest about its shape.
 
 export type Vec3Tuple = [number, number, number];
-export type Surface = 'concrete' | 'water' | 'wood';
+export type Surface = 'concrete' | 'water' | 'wood' | 'tile';
 export type Bus = 'music' | 'voice' | 'sfx';
 
 // ---------- assets.json ----------
@@ -16,7 +16,22 @@ export interface ModelPlaceholder { shape: ModelShape; size?: Vec3Tuple; height?
 export type AudioSynthName =
   | 'scare' | 'phoneRing' | 'phoneClick' | 'lineHiss' | 'cineBed' | 'cineTone' | 'cineDrone' | 'suitStatic' | 'murmur' | 'ringBack' | 'fabric'
   | 'uiMove' | 'uiTick' | 'uiSelect' | 'uiBack' | 'uiInteract' | 'uiObjective' | 'doorRattle'
-  | 'wetStairs' | 'scream' | 'kidsPlay' | 'houseClatter' | 'lockBolt' | 'lockUnlock' | 'lockChain';
+  | 'wetStairs' | 'scream' | 'kidsPlay' | 'houseClatter' | 'lockBolt' | 'lockUnlock' | 'lockChain' | 'stepWood' | 'tvProgramme'
+  // foley.ts (FOLEY_LEVELS)
+  | 'dropBright' | 'dropSoft' | 'drip' | 'trickle' | 'crackle' | 'birdChirp' | 'birdsMorning'
+  | 'doorStreet' | 'doorCloset' | 'doorBack' | 'doorFront' | 'doorShop' | 'closetOpen' | 'frontDoorOpen' | 'creakBoard' | 'creakFloor'
+  | 'handover' | 'tvOff' | 'tvFlicker' | 'tvRelay' | 'potLid' | 'patter' | 'clap' | 'giggle' | 'plates' | 'fridgeOpen' | 'photoTouch'
+  | 'clockTick' | 'shopBell' | 'counterBell' | 'slide' | 'setDown' | 'switchClick' | 'dialDetent' | 'tuningLock' | 'suitBurst' | 'phoneBuzz'
+  | 'mainsHum' | 'tubeBuzz' | 'rainDistant' | 'sirenDistant' | 'tvHiss' | 'tvHissFlat' | 'screenHiss' | 'radioStatic' | 'radioHiss'
+  | 'tuningCarrier' | 'tvWarp' | 'endDrone' | 'windStreet' | 'windHouse' | 'wires' | 'trafficStreet' | 'trafficHouse' | 'trafficShop'
+  | 'cityApt' | 'roomApt' | 'fridgeHum' | 'fridgeApt' | 'shopHum' | 'tvHum' | 'sizzle' | 'simmer';
+/**
+ * Per-play variation of a one-shot (AudioSystem.play): each play picks a playback rate
+ * within 1 +- `rate` (pitch and speed; skipped when the caller passes its own rate) and a
+ * level within +- `gain` dB, so a sound heard twice never repeats exactly. Loops ignore it.
+ * Unreal: the Sound Cue's Modulator node (pitch/volume min-max).
+ */
+export interface AudioVary { rate?: number; gain?: number }
 export interface AudioPlaceholder {
   kind: 'tone' | 'noise' | 'silence' | 'synth';
   /** kind "synth": which named generator (duration and the rest are ignored). */
@@ -39,7 +54,7 @@ export interface ImagePlaceholder { text: string }
 export type AssetEntry =
   | { type: 'texture'; src: string | null; placeholder: TexturePlaceholder }
   | { type: 'model'; src: string | null; scale?: number; placeholder: ModelPlaceholder }
-  | { type: 'audio'; src: string | null; bus?: Bus; loop?: boolean; placeholder?: AudioPlaceholder }
+  | { type: 'audio'; src: string | null; bus?: Bus; loop?: boolean; vary?: AudioVary; placeholder?: AudioPlaceholder }
   | { type: 'image'; src: string | null; placeholder: ImagePlaceholder };
 
 export interface AssetManifest {
@@ -221,6 +236,18 @@ export interface TuningShotDef {
   pos: Vec3Tuple;
   lookAt: Vec3Tuple;
   fov: number;
+  /** The shot's own light (a face key or fill for a close-up): on with the shot, eased with its move, off when a shot without one takes over. */
+  light?: TuningShotLightDef;
+}
+
+/** A bench shot's light: a point light (world frame, metres; decay 1.6 like the scenes' other point lights). */
+export interface TuningShotLightDef {
+  pos: Vec3Tuple;
+  /** CSS colour, e.g. "#ffbf80". */
+  color: string;
+  intensity: number;
+  /** Reach in metres (the light is gone past it). */
+  distance: number;
 }
 
 /**
@@ -228,9 +255,10 @@ export interface TuningShotDef {
  *  - "start": the player sits down at the bench (the scene starts the bench);
  *  - "line" / "lineEnd": a dialogue line (`line`) starts / ends;
  *  - "burst" / "burstEnd": the scripted interruption hits / is over;
- *  - "lock": the last layer locks.
+ *  - "lock": the last layer locks;
+ *  - "text": the text message after the repair is on screen.
  */
-export type TuningCueOn = 'start' | 'line' | 'lineEnd' | 'burst' | 'burstEnd' | 'lock';
+export type TuningCueOn = 'start' | 'line' | 'lineEnd' | 'burst' | 'burstEnd' | 'lock' | 'text';
 
 /** One cue of the bench direction: after `delay` s, ease the camera to `shot` over `move` s (0 = a cut), drive the dial, emit an event. */
 export interface TuningCueDef {

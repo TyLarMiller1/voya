@@ -78,7 +78,8 @@ const PRIORITIES = new Set(['threat', 'info', 'ambience']);
  */
 export const KNOWN_KEYS = {
   manifest: ['version', 'basePath', 'assets'],
-  asset: ['type', 'src', 'bus', 'loop', 'scale', 'placeholder'],
+  asset: ['type', 'src', 'bus', 'loop', 'scale', 'vary', 'placeholder'],
+  assetVary: ['rate', 'gain'],
   placeholder: {
     texture: ['pattern', 'size', 'colors'],
     model: ['shape', 'size', 'height', 'color'],
@@ -90,7 +91,8 @@ export const KNOWN_KEYS = {
   tuning: ['version', 'puzzles'],
   tuningPuzzle: ['scene', 'layers', 'tolerance', 'window', 'hold', 'decay', 'dial', 'bench'],
   tuningBench: ['shots', 'cues'],
-  tuningShot: ['pos', 'lookAt', 'fov'],
+  tuningShot: ['pos', 'lookAt', 'fov', 'light'],
+  tuningShotLight: ['pos', 'color', 'intensity', 'distance'],
   tuningCue: ['on', 'line', 'delay', 'shot', 'move', 'ease', 'dial', 'emit'],
   tuningLayer: ['frequency', 'phase', 'amplitude', 'noise', 'start'],
   tuningDial: ['min', 'max', 'mouse', 'wheel', 'keys', 'stick', 'triggers', 'detent'],
@@ -278,7 +280,7 @@ export function checkTuning(t: TuningData, sceneIds: ReadonlySet<string>, err: (
   }
 }
 
-const TUNING_CUE_ON = new Set(['start', 'line', 'lineEnd', 'burst', 'burstEnd', 'lock']);
+const TUNING_CUE_ON = new Set(['start', 'line', 'lineEnd', 'burst', 'burstEnd', 'lock', 'text']);
 const TUNING_CUE_DIAL = new Set(['start', 'hold', 'free']);
 const TUNING_EASE = new Set(['linear', 'in', 'out', 'inOut']);
 
@@ -293,6 +295,14 @@ function checkTuningBench(b: TuningBenchDef, where: string, err: (m: string) => 
     if (!v3(sh.pos) || !v3(sh.lookAt)) err(`${w}: "pos" and "lookAt" must be [x, y, z]`);
     else if (sh.pos.every((n, i) => n === sh.lookAt[i])) err(`${w}: "lookAt" equals "pos" (no direction)`);
     if (!(typeof sh.fov === 'number' && sh.fov >= 10 && sh.fov <= 90)) err(`${w}: "fov" must be 10..90 degrees`);
+    if (sh.light !== undefined) {
+      const L = sh.light;
+      unknownKeys(L, KNOWN_KEYS.tuningShotLight, `${w} light`, err);
+      if (!v3(L?.pos)) err(`${w} light: "pos" must be [x, y, z]`);
+      if (!(typeof L?.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(L.color))) err(`${w} light: "color" must be "#rrggbb"`);
+      if (!(typeof L?.intensity === 'number' && L.intensity >= 0 && L.intensity <= 50)) err(`${w} light: "intensity" must be 0..50`);
+      if (!(typeof L?.distance === 'number' && L.distance > 0 && L.distance <= 20)) err(`${w} light: "distance" must be 0..20 metres`);
+    }
   }
   if (!Array.isArray(b?.cues)) {
     err(`${where} bench: "cues" must be a list`);
@@ -359,6 +369,13 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     unknownKeys(a, KNOWN_KEYS.asset, `assets ${id}`, err);
     // placeholder parameters grow with the generators: a stray key is a warning, not a build failure
     if ('placeholder' in a && a.placeholder) unknownKeys(a.placeholder, KNOWN_KEYS.placeholder[a.type], `assets ${id} placeholder`, warn);
+    if ('vary' in a && a.vary !== undefined) {
+      const v = a.vary as Record<string, unknown>;
+      unknownKeys(v, KNOWN_KEYS.assetVary, `assets ${id} vary`, err);
+      if (a.type !== 'audio') err(`assets ${id}: "vary" is for audio assets`);
+      if (v.rate !== undefined && !(typeof v.rate === 'number' && v.rate >= 0 && v.rate <= 0.5)) err(`assets ${id} vary.rate: a fraction 0..0.5 (0.05 = +-5 %)`);
+      if (v.gain !== undefined && !(typeof v.gain === 'number' && v.gain >= 0 && v.gain <= 12)) err(`assets ${id} vary.gain: dB 0..12`);
+    }
     if (!ASSET_TYPES.has(a.type)) {
       err(`assets ${id}: unknown type "${a.type}" (use texture, model, audio or image)`);
       continue;

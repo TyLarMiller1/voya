@@ -116,13 +116,11 @@ const FIG_GAIN = 1.3;
 const FIG_SNOW = 0.1;
 const LOCK_OWNER = 'scene:1_1b';
 /**
- * The street door shutting behind her at the start: about a heavy step. Measured alone at the
- * output (BS.1770, the street's beds off, from her stoop): the old 0.32 s thud at 0.5 was
- * M -41 (lost under the street bed's ~-31: the FEEL r2 #13 figure of -12.6 did not
- * reproduce); the heavier 0.5 s thud (assets.json) at 2.4 lands about M -24, a walking step
- * (M -23.8), peaks ~-8 dBFS, as a walking step's.
+ * The street door shutting behind her at the start. The level is in the sound itself
+ * (foley.ts `doorStreet`, levelled by the sound redesign: -5 dB from a line's loudness to
+ * about a heavy step); played at 0.5 as the redesign measured it.
  */
-const DOOR_SHUT_VOL = 2.4;
+const DOOR_SHUT_VOL = 0.5;
 /** The sequence the Okoye sign spot plays: the door waits for it (enterShop). */
 const OKOYE_LINE = '1_1b_okoye';
 /** The longest the door waits for that line before it goes in anyway (s). */

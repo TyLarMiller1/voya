@@ -142,6 +142,9 @@ Payloads (JSON): a `pos` 3-vector becomes `Location` and an `offset` 3-vector be
 | 3D sounds: refDistance 1.5 m, rolloff 1 | Sound Attenuation (inner radius 150 cm, natural falloff) |
 | Phone filter | Submix `Phone` with band-pass EQ and a little distortion |
 | Voice files `public/assets/audio/voice/<line id>` | `SW_<line id>` waves, 48 kHz sources; `S_<line id>` cues |
+| Placeholder sounds: procedural synths (`src/audio/foley.ts`, `dsp.ts`, `placeholderAudio.ts`), seeded so every render is the same; `npm run audio:placeholders` renders them to `art/audio/placeholders/<asset id>.wav` (48 kHz mono 16-bit; `--all` for every synth, `--check` against `list.json`). The WAVs (~33 MB) are gitignored; `list.json` (committed) lists id, synth, loop, length, LUFS M/S and peak of each | Temporary `SW_<asset id>` waves to block out a level until the real recordings come; each is already levelled to its asset's K-weighted level, so a real file levelled to the same LUFS drops in |
+| An asset's `vary { rate, gain }` (one-shots only: a random playback rate within +-rate and gain within +-gain dB per play, `varyPlay`) | Sound Cue Modulator node (Pitch Min/Max = 1 -+ rate, Volume Min/Max = 10^(-+gain/20)); with several real takes, a Random node in front of it |
+| Footstep surfaces `concrete wood water tile` (a collider's `surface`) | Physical Materials (Surface Types) on the floors; the footstep cue switches on the hit's Surface Type |
 
 Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after measurements are in CLAUDE.md, Audio). Level a real `SW_` file to its row before import, then check it in a PIE capture (Submix recording of `Master`) against the same numbers:
 
