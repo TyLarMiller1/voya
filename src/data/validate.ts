@@ -94,7 +94,7 @@ export const KNOWN_KEYS = {
   sequence: ['scene', 'phoneCall', 'lockInput', 'lines'],
   phoneCall: ['caller', 'ring', 'onAnswer', 'onMissed', 'onEnd'],
   phoneRing: ['pattern', 'maxRings', 'pickup', 'callBack', 'volume'],
-  line: ['id', 'type', 'speaker', 'text', 'direction', 'voice', 'sound', 'delivery', 'phone', 'waitFor', 'delay', 'duration', 'if', 'choices'],
+  line: ['id', 'type', 'speaker', 'text', 'direction', 'voice', 'sound', 'delivery', 'phone', 'waitFor', 'delay', 'duration', 'volume', 'if', 'choices'],
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
@@ -378,6 +378,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       if (line.voice && !assetIds.has(line.voice)) err(`${where}: voice "${line.voice}" not in assets.json`);
       else if (line.voice && !assetOfType(line.voice, 'audio')) err(`${where}: voice "${line.voice}" is not an audio asset`);
       if (line.sound && !assetIds.has(line.sound)) err(`${where}: sound "${line.sound}" not in assets.json`);
+      if (line.volume !== undefined && !(typeof line.volume === 'number' && line.volume > 0 && line.volume <= 1)) err(`${where}: "volume" is a linear gain over 0 up to 1 (a quiet line), got ${line.volume}`);
       if (!line.text?.trim()) err(`${where}: empty text`);
       // a "sound" line is a caption for a stage direction, never speech: "[Curfew sirens]" (a spoken
       // line typed as a sound would skip the word-for-word check and the speech duck)

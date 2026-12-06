@@ -22,6 +22,9 @@ and the badge is on the fridge: hide suit, badge and both screens).
 Writes: art/source/SK_Peter.blend, art/textures/T_Peter_D.png,
 art/export/unreal/SK_Peter.fbx, public/assets/models/peter.glb,
 art/previews/SK_Peter_{front,threequarter,side,back}.png, SK_Peter_head_{front,threequarter}.png
+
+Takes: A_Peter_Idle, A_Peter_SitStep (1.4's back step, leaning in on his left elbow),
+A_Peter_Talk (a talking beat that starts and ends on the idle).
 """
 
 import math
@@ -35,6 +38,7 @@ import numpy as np  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 import charkit as ck  # noqa: E402
 import peoplekit as pk  # noqa: E402
+import actingtakes as at  # noqa: E402
 from charkit import Ring, prof, frame_for, FRONT, UP  # noqa: E402
 from peoplekit import (R_TOP, R_SLEEVE, R_COLLAR, R_A, R_B, R_STRAP, R_METAL, R_LANYARD, R_BADGE,  # noqa: E402
                        R_HAIR_LOCK, R_SKIN, R_PANTS, R_BOOT, R_SOLE, R_CAP, R_HOUSING, R2, hexa, mix)
@@ -305,10 +309,12 @@ def paint(path):
     P.vline(R_TOP, W // 2 + 1, 0.7, 1, 0, 120)
     for x in (W // 4, 3 * W // 4):
         P.vline(R_TOP, x, 0.65)  # side seams
-    # reflective band (z ~ 1.0): dull, cracked, grey-green
+    # reflective band (z ~ 1.0): dull, cracked, grey-green; years of grime have taken the
+    # shine off it (kept well under the canvas's highlights: under the back step's doorway
+    # light a brighter tape clipped to a white streak)
     for y in (22, 23, 24, 25):
         P.hline(R_TOP, y, 1.0)
-        P.rect_set(R_TOP, 0, y, W, y + 1, '#7c7e72')
+        P.rect_set(R_TOP, 0, y, W, y + 1, '#585a50')
     P.noise((0, 22, 128, 26), 2, 0.25)
     for x in range(0, W, 5):
         P.rect_mul(R_TOP, x, 22, x + 1, 26, 0.75)
@@ -343,7 +349,7 @@ def paint(path):
     for y in range(0, 5):
         P.hline(R_SLEEVE, y, 0.7 + 0.03 * y)
     P.hline(R_SLEEVE, 5, 1.15)
-    P.rect_set(R_SLEEVE, 0, 72, 64, 75, '#767868')
+    P.rect_set(R_SLEEVE, 0, 72, 64, 75, '#55574c')
     P.noise((128, 72, 192, 75), 2, 0.25)
     P.blob(R_SLEEVE, 32, 46, 9, 5, 1.12, soft=0.9)   # elbows rubbed pale
     P.vline(R_SLEEVE, 0, 0.6)
@@ -494,7 +500,12 @@ def main():
               (scr_b, ck.make_material('M_Screen_Back', None, (0, 0, 0, 1), emission=(0.75, 0.8, 0.82, 1)))]
     pose = pk.idle(9.0, A_POSE, arm_in=3.0, breath=4.5, sway=0.8, head_bow=3.0, nod=1.0, neck=6.0, head_turn=-1.5, elbow=5.0,
                    clav_drop=5.0, blinks=(2.1, 5.9, 6.3), lid_open=HEAD.lid_open, extra=idle_extra)
-    pk.finish(NAME, 'peter.glb', meshes, HEAD, J, A_POSE, pose, 9.0, height=1.8)
+    ao, _ = pk.finish(NAME, 'peter.glb', meshes, HEAD, J, A_POSE, pose, 9.0, height=1.8)
+    # the acting takes (art/lib/actingtakes.py): 1.4's back step, a talking beat
+    takes = [bpy.data.actions[f'A_{NAME}_Idle'],
+             at.sit_step(ao, NAME, a_pose=A_POSE, arm_in=3.0, hands='lean', lid_open=HEAD.lid_open, blinks=(2.1, 6.3)),
+             at.gesture(ao, NAME, pose, seconds=2.4, side='r')]
+    at.export_takes(NAME, os.path.join(pk.ROOT, 'public/assets/models/peter.glb'), ao, [o for o, _ in meshes], takes)
     pk.previews(NAME, 1.8, FLAGS)
     pk.head_previews(NAME, HEAD, FLAGS)
     pk.save_blend(NAME, img)

@@ -171,6 +171,7 @@ export function dialogueTables(dialogue) {
         Sound: l.sound ?? '',
         Delay: l.delay ?? 0,
         Duration: l.duration ?? 0,
+        Volume: l.volume ?? 1,
         WaitTrigger: l.waitFor?.trigger ?? '',
         WaitEvent: l.waitFor?.event ?? '',
         WaitFlag: l.waitFor?.flag ?? '',

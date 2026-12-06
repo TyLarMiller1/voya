@@ -946,10 +946,12 @@ export class DialogueSystem implements System {
     let secs = DialogueSystem.durationFor(line);
 
     const voiceId = DialogueSystem.voiceId(line);
+    // a line the script marks as said quietly carries its own level (DialogueLine.volume)
+    const lineVol = line.volume ?? 1;
     const phone = line.delivery === 'phone' || !!line.phone || !!seq.phoneCall;
     // a placeholder (silence until the file arrives) has no meaningful length: keep the reading-time formula
     if (ctx.assets.has(voiceId) && ctx.assets.getAudio(voiceId) && !ctx.assets.isPlaceholder(voiceId)) {
-      const h = ctx.audio.play(voiceId, { bus: 'voice', phone, noCaption: true });
+      const h = ctx.audio.play(voiceId, { bus: 'voice', phone, noCaption: true, volume: lineVol });
       if (h.duration > 0) {
         run.voice = h;
         secs = h.duration + VOICE_TAIL;
@@ -958,7 +960,7 @@ export class DialogueSystem implements System {
       // no recording yet: a murmur for the line's time (endLine/finish fade it), pitched per speaker
       let hash = 0;
       for (const ch of line.speaker ?? '') hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-      run.voice = ctx.audio.play(MURMUR_SOUND, { bus: 'voice', phone, loop: true, noCaption: true, volume: phone ? MURMUR_PHONE_VOLUME : MURMUR_VOLUME, rate: 0.82 + (hash % 7) * 0.05, offset: Math.random() * 8, fadeIn: 0.06 });
+      run.voice = ctx.audio.play(MURMUR_SOUND, { bus: 'voice', phone, loop: true, noCaption: true, volume: (phone ? MURMUR_PHONE_VOLUME : MURMUR_VOLUME) * lineVol, rate: 0.82 + (hash % 7) * 0.05, offset: Math.random() * 8, fadeIn: 0.06 });
     }
     if (line.sound && ctx.assets.has(line.sound)) ctx.audio.play(line.sound);
     // speech sits over the effects bus: duck it while the line is up (voiced or a silent

@@ -16,7 +16,7 @@ export interface ModelPlaceholder { shape: ModelShape; size?: Vec3Tuple; height?
 export type AudioSynthName =
   | 'scare' | 'phoneRing' | 'phoneClick' | 'lineHiss' | 'cineBed' | 'cineTone' | 'cineDrone' | 'suitStatic' | 'murmur' | 'ringBack' | 'fabric'
   | 'uiMove' | 'uiTick' | 'uiSelect' | 'uiBack' | 'uiInteract' | 'uiObjective' | 'doorRattle'
-  | 'wetStairs' | 'scream';
+  | 'wetStairs' | 'scream' | 'kidsPlay' | 'houseClatter';
 export interface AudioPlaceholder {
   kind: 'tone' | 'noise' | 'silence' | 'synth';
   /** kind "synth": which named generator (duration and the rest are ignored). */
@@ -80,6 +80,13 @@ export interface DialogueLine {
   waitFor?: WaitFor;
   delay?: number;
   duration?: number;
+  /**
+   * The line's level, a linear gain on its voice (or its placeholder murmur), 0..1,
+   * default 1 (the dialogue anchor). For a line the script marks as said quietly, e.g.
+   * June's "to no one in particular, quietly" (0.4). The speech duck is unchanged.
+   * Unreal: DT_Dialogue.Volume, the dialogue wave's volume multiplier.
+   */
+  volume?: number;
   if?: Condition;
   choices?: DialogueChoice[];
 }
