@@ -2852,6 +2852,145 @@ async function prologueRound2(browser) {
 }
 
 /**
+ * Prologue round 4 (PRO p3f4): P.1's crack reads (her eye at the crack, the set out of the
+ * frame, dark leaves either side of one bright strip of hall, the backlight on while the thing
+ * crosses); a skipped closet cutscene lands the played end state (door near shut, the mother
+ * gone); the battery lamp's green is quiet; the opening answers a push on the move keys, shows
+ * the look hint, offers no skip on a first run and a hold-to-skip once seen; the crouch hint in
+ * her room; P.2's title cards skip once seen.
+ */
+async function prologueRound4(browser) {
+  let page = await newPage(browser, 'prologue-r4-hold');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await frames(page, 4);
+  const lamp = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    const hex = s.tvLed.emissive.getHex(); // sRGB
+    const r = (hex >> 16) & 255, gg = (hex >> 8) & 255, b = hex & 255;
+    return { halo: +s.tvLedHalo.opacity.toFixed(3), hex: hex.toString(16), sat: +((gg - Math.min(r, b)) / gg).toFixed(2), green: gg > r && gg > b, g: gg };
+  });
+  // round 3's lamp was #6cff5a at halo 0.55 (saturation 0.65, full green): the loudest colour in the prologue
+  check('P.1 battery lamp: green but quiet (halo <= 0.3, sRGB green <= 0xd0, saturation < 0.62)', lamp.green && lamp.halo <= 0.3 && lamp.g <= 0xd0 && lamp.sat < 0.62, JSON.stringify(lamp));
+  // her room: the crouch hint, once the move hint has gone
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.hud.hideHint();
+    g.player.teleport([0, 0, -5.4], Math.PI);
+  });
+  const crouch = await until(page, () => window.__game.hud.hintShown === 'crouch', null, WAIT);
+  check('P.1: crouch / hide is taught in her room (hud hint "crouch")', crouch);
+  // the closet cutscene, skipped: the played end state (door near shut, the mother gone from the doorway)
+  await page.evaluate(() => window.__game.player.teleport([0, 0, -7.85], 0));
+  await until(page, () => window.__game.cutscenes.playing === 'p1_closet');
+  await frames(page, 8);
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await until(page, () => window.__game.state === 'playing' && window.__game.flags.get('p1_in_closet') === true);
+  const shut = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    return { deg: +s.doors.closetL.deg.toFixed(2), mother: s.mother.obj.visible, leave: s.motherLeave };
+  });
+  check('P.1 closet skip: the door near shut (< 10 deg) and the mother gone, as the played cutscene leaves them', shut.deg < 10 && !shut.mother, JSON.stringify(shut));
+  // the hold: wait for the crack (door eased back) and the thing crossing behind him
+  await until(page, () => window.__game.scenes.current.figure.visible && window.__game.fade.level < 0.05, null, WAIT);
+  await until(page, () => window.__game.scenes.current.figureWalk && window.__game.scenes.current.figureWalk.t > 2.5, null, WAIT);
+  const crack = await page.evaluate(async () => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const R = g.renderer;
+    const buf = new Uint8Array(320 * 240 * 4);
+    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    // per column: the mean luma of the middle rows (y 60..180)
+    const col = [];
+    for (let x = 0; x < 320; x++) {
+      let sum = 0;
+      for (let y = 60; y < 180; y++) {
+        const i = (y * 320 + x) * 4;
+        sum += 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
+      }
+      col.push(sum / 120);
+    }
+    const mean = (a, b) => col.slice(a, b).reduce((p, v) => p + v, 0) / (b - a);
+    const leaves = (mean(10, 90) + mean(230, 310)) / 2;
+    let wide = 0;
+    for (let x = 0; x < 320; x++) if (col[x] > leaves * 1.8 + 3) wide++;
+    const p = g.player.position;
+    return {
+      leaves: +leaves.toFixed(1), strip: +mean(140, 180).toFixed(1), wide, z: +p.z.toFixed(2),
+      arms: g.player.arms.visible, view: s.view.visible, backlit: s.backlit, deg: +s.doors.closetL.deg.toFixed(1),
+    };
+  });
+  await shot(page, 'p1-crack-r4.png');
+  check('P.1 hold: her eye at the crack, the set and her arms out of the frame, the backlight on', crack.z > -7.8 && !crack.arms && !crack.view && crack.backlit, JSON.stringify(crack));
+  check('P.1 hold: the crack reads (dark leaves, one bright strip at least 40 px of 320 wide)', crack.leaves < 16 && crack.strip > crack.leaves * 1.8 && crack.wide >= 40, JSON.stringify(crack));
+  check('no console errors (prologue round 4, hold)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // the opening, first run: no skip offered; the look hint; a push on W is answered and the move stays locked
+  page = await newPage(browser, 'prologue-r4-open');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.phase === 'opening' && !window.__game.scenes.isLoading);
+  await until(page, () => window.__game.fade.level < 0.3, null, WAIT);
+  const first = await page.evaluate(() => ({ offer: window.__game.scenes.current.skipper.offering, chip: window.__game.hud.skipHint }));
+  const look = await until(page, () => window.__game.hud.hintShown === 'look', null, WAIT);
+  await page.evaluate(() => {
+    const g = window.__game;
+    window.__rustle = 0;
+    const play = g.audio.play.bind(g.audio);
+    g.audio.play = (id, o) => {
+      if (id === 'sfx.brush.fabric') window.__rustle++;
+      return play(id, o);
+    };
+    window.__p0 = g.player.position.clone();
+  });
+  await page.keyboard.down('KeyW');
+  await frames(page, 30);
+  const pushed = await page.evaluate(() => +window.__game.player.position.distanceTo(window.__p0).toFixed(3));
+  await page.keyboard.up('KeyW');
+  await frames(page, 90);
+  const back = await page.evaluate(() => ({ d: +window.__game.player.position.distanceTo(window.__p0).toFixed(3), rustle: window.__rustle, can: window.__game.input.canMove }));
+  check('P.1 opening (first run): no skip offered, the look hint shows', !first.offer && first.chip === null && look, JSON.stringify(first));
+  check('P.1 opening: a push on W shifts her weight a little (no walk) with a rustle, then settles back', pushed > 0.008 && pushed < 0.03 && back.d < 0.006 && back.rustle >= 1 && !back.can, JSON.stringify({ pushed, back }));
+  check('no console errors (prologue round 4, opening)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // a replay: the opening and P.2's title cards are skippable once seen
+  page = await newPage(browser, 'prologue-r4-replay');
+  await page.addInitScript(() => localStorage.setItem('distortedLight.seen.v1', JSON.stringify(['p1.opening', 'p2.title'])));
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.phase === 'opening' && !window.__game.scenes.isLoading);
+  const chip = await until(page, () => window.__game.hud.skipHint !== null, null, WAIT);
+  await page.keyboard.down('KeyE');
+  const skipped = await until(page, () => window.__game.scenes.current.phase === 'walk', null, WAIT);
+  await page.keyboard.up('KeyE');
+  await until(page, () => window.__game.fade.level < 0.05, null, WAIT);
+  const walk = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    return { can: g.input.canMove, obj: g.objectives.current, flag: g.flags.get('p1_closet_now'), held: s.tv.parent === s.slot, chip: g.hud.skipHint, line: g.dialogue.currentOn('main') };
+  });
+  check('P.1 opening (seen): HOLD TO SKIP lands on the walk (move free, the set in her arms, objective, checkpoint flag)', chip && skipped && walk.can && walk.obj === 'p1_closet' && walk.flag === true && walk.held && walk.chip === null && walk.line === null, JSON.stringify(walk));
+  await page.evaluate(() => window.__game.scenes.goTo('p2', { fadeOut: 0, fadeIn: 0 }));
+  await until(page, () => window.__game.scenes.current?.id === 'p2' && window.__game.cutscenes.playing === 'p2_morning');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await until(page, () => window.__game.cutscenes.playing === 'p2_title', null, WAIT);
+  const titleChip = await until(page, () => window.__game.hud.skipHint !== null, null, WAIT);
+  await page.keyboard.down('KeyE');
+  const titleSkip = await until(page, () => window.__game.scenes.current?.id === '1_1', null, 12000);
+  await page.keyboard.up('KeyE');
+  check("P.2 (seen): the title cards' HOLD TO SKIP goes straight on to 1.1", titleChip && titleSkip, JSON.stringify({ titleChip, titleSkip }));
+  check('no console errors (prologue round 4, replay)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * Unreal readiness round 3 (UNREAL p3f3): scene audio, lights, glows, candles and staging read
  * from data; the 1.1 photo can't cut "Good morning, Leah"; the pointer-lock stub keeps frames
  * coming after a resume from the pause card.
@@ -4295,7 +4434,7 @@ async function feelUiRound3(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3 };
+    const CHECKS = { robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -4330,6 +4469,7 @@ async function feelUiRound3(browser) {
       await stayBrightScare(browser);
       await prologueFixes(browser);
       await prologueRound2(browser);
+      await prologueRound4(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await walkToWorkFixes(browser);

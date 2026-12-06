@@ -7,7 +7,7 @@
     "Beat": "door_crack",
     "Time": 0.9,
     "Duration": 2.4,
-    "Note": "The closet door, not latched, eases back to its crack (15 deg over the duration); a soft creak at the door (sfx.p1.creak, 0.35, uncaptioned)."
+    "Note": "The closet door, not latched, eases back to its crack (20 deg over the duration: p1.ts CRACK_DEG); a soft creak at the door (sfx.p1.creak, 0.35, uncaptioned)."
   },
   {
     "Name": "p1__hold_still__floorboard",
