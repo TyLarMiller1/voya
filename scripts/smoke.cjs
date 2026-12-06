@@ -8007,6 +8007,162 @@ async function validatorDebugOnly(browser) {
  * by feature now. SMOKE_ONLY still takes the old names (one round of grace for scripts and
  * notes that use them): old name -> new name.
  */
+/**
+ * Pad glyphs follow the connected pad: a DualSense shows shapes everywhere (the pause card's strip
+ * and hint, the in-game prompt), never a mixed "A ✕"; an Xbox pad shows letters; SETTINGS PAD
+ * BUTTONS forces a family, live.
+ */
+async function padGlyphFamilies(browser) {
+  const page = await newPage(browser, 'pad-glyphs');
+  await stubPointerLock(page);
+  await page.addInitScript(() => {
+    const mk = () => ({ pressed: false, value: 0, touched: false });
+    const pad = { id: 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)', index: 0, connected: true, mapping: 'standard', timestamp: 1, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, mk) };
+    window.__pad = pad;
+    navigator.getGamepads = () => [pad, null, null, null];
+  });
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const tap = async (i) => {
+    await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: true, value: 1, touched: true }), i);
+    await frames(page, 3);
+    await page.evaluate((i) => (window.__pad.buttons[i] = { pressed: false, value: 0, touched: false }), i);
+    await frames(page, 3);
+  };
+  await frames(page, 20);
+  await tap(9); // Start (OPTIONS on a DualSense)
+  await until(page, () => window.__game.menus.screen === 'pause');
+  const ps = await page.evaluate(() => ({ strip: document.querySelector('#menu .controls')?.innerText.replace(/\s+/g, ' ') ?? '', hint: document.querySelector('#menu .center .hint')?.innerText ?? '' }));
+  check(
+    'pad glyphs: a DualSense shows one family on the pause card (✕ / ○ / OPTIONS, no A / B letters, no mixed "A ✕")',
+    /✕/.test(ps.hint) && /○/.test(ps.hint) && /OPTIONS/.test(ps.hint) && /OPTIONS\s*pause/.test(ps.strip) && !/\bA\b|\bB\b|A ✕|B ○/.test(ps.hint + ' ' + ps.strip),
+    JSON.stringify(ps),
+  );
+  await shot(page, 'pad-glyphs-dualsense.png', { still: true });
+  // the setting forces Xbox letters, live (the CONTROLS card and hints relabel)
+  await page.evaluate(() => window.__game.settings.set('padGlyphs', 'xbox'));
+  const xb = await page.evaluate(() => {
+    const g = window.__game;
+    g.menus.showPause(() => {});
+    return document.querySelector('#menu .center .hint')?.innerText ?? '';
+  });
+  check('pad glyphs: SETTINGS PAD BUTTONS = XBOX forces letters (A select, B / MENU resume)', /^A select/.test(xb) && /MENU/.test(xb) && !/[✕○□△]/.test(xb), xb);
+  await page.evaluate(() => window.__game.settings.set('padGlyphs', 'auto'));
+  await tap(1); // ○ resumes
+  await until(page, () => window.__game.state === 'playing');
+  // the in-game prompt: an interactable in the test room, looked at with the pad last used
+  const prompt = await page.evaluate(() => window.__game.interaction.promptKey(window.__game));
+  check('pad glyphs: the interaction prompt names the DualSense button (✕), not "A ✕"', prompt === '✕', String(prompt));
+  check('no console errors (pad glyphs)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * Plates: the prompt, the docked dial hint and every caption carry a dark plate (the prompt >= 0.72,
+ * captions incl. ambience >= 0.85 at the default SUBTITLE BACKGROUND), so they read on light props;
+ * the pause card names the chapter (scenes.json title), never a build id like "1.1B".
+ */
+async function hudPlates(browser) {
+  const page = await newPage(browser, 'hud-plates');
+  await stubPointerLock(page);
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
+  await inPlay(page);
+  const alpha = (bg) => {
+    const m = /rgba?\(([^)]+)\)/.exec(bg);
+    if (!m) return 0;
+    const p = m[1].split(',').map((s) => parseFloat(s));
+    return p.length > 3 ? p[3] : 1;
+  };
+  const plates = await page.evaluate(() => {
+    const g = window.__game;
+    g.hud.setPrompt('Examine', 'E');
+    const bg = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e).backgroundColor : ''; };
+    g.hud.setCaptionLow(false);
+    g.hud.clearSubtitles();
+    g.hud.showCaption('[Traffic, three floors down]', 4, { priority: 'ambience' });
+    const amb = bg('#subtitles .sfx.ambience');
+    g.hud.showCaption('[A door shuts]', 4, { priority: 'info' });
+    const out = { prompt: bg('#prompt .p'), amb, info: bg('#subtitles .sfx:not(.ambience)') };
+    g.hud.setPrompt(g.data.ui.hud.tuneHint, 'MOUSE / A D', { dock: 'corner' });
+    const r = document.querySelector('#prompt .p').getBoundingClientRect();
+    const view = document.getElementById('hud').getBoundingClientRect();
+    out.dock = { bg: getComputedStyle(document.querySelector('#prompt .p')).backgroundColor, left: (r.left - view.left) / view.width, right: (r.right - view.left) / view.width, top: (r.top - view.top) / view.height };
+    g.hud.setPrompt(null);
+    return out;
+  });
+  check(
+    'plates: the prompt (>= 0.72) and the sound captions, ambience included (>= 0.85), sit on a dark plate',
+    alpha(plates.prompt) >= 0.72 && alpha(plates.amb) >= 0.85 && alpha(plates.info) >= 0.85,
+    JSON.stringify(plates),
+  );
+  check(
+    "plates: the framed hint docks top-left on its plate, inside the left 35 % of the view (the bench shots keep that corner clear of the scope's label)",
+    alpha(plates.dock.bg) >= 0.72 && plates.dock.left > 0 && plates.dock.right < 0.35 && plates.dock.top < 0.1,
+    JSON.stringify(plates.dock),
+  );
+  await page.keyboard.press('Escape');
+  await until(page, () => window.__game.menus.screen === 'pause');
+  const where = await page.evaluate(() => document.querySelector('#menu .where')?.innerText ?? '');
+  check('pause card: the chapter name only (WALK TO WORK), no build id', where === 'WALK TO WORK' && !/\b(P\.\d|\d\.\d)/i.test(where), where);
+  check('no console errors (hud plates)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.2's bench burst is framed: on the crackle the camera turns into the two-shot (suitWarn) and the
+ * burst pushes in on the suit (suit) without a cut; the suit's screen is inside the frame when it
+ * bursts. The door from inside: glass with its grime map, the card and lettering in the kit.
+ */
+async function okoyeBurstFramed(browser) {
+  const page = await newPage(browser, 'okoye-burst');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
+  await inPlay(page);
+  await until(page, () => window.__game.flags.get('1_2_slid') === true && window.__game.objectives.current === '1_2_take', null, WAIT * 2);
+  const glass = await page.evaluate(() => ({ map: !!window.__game.scenes.current.glassMat.emissiveMap, opacity: window.__game.scenes.current.glassMat.opacity }));
+  check('1.2 door from inside: the shop glass has its grime map (the kit atlas) and reads as glass (opacity >= 0.25)', glass.map && glass.opacity >= 0.25, JSON.stringify(glass));
+  await aim(page, [-0.6, 0, 1.25], [-0.8, 0.98, 0.45]);
+  await until(page, () => window.__game.interaction.target?.id === '1_2_screen');
+  await page.keyboard.press('KeyE');
+  await until(page, () => window.__game.objectives.current === '1_2_repair');
+  await aim(page, [-1.45, 0, -2.15], [-1.45, 1.02, -2.98]);
+  await until(page, () => window.__game.interaction.target?.id === '1_2_bench');
+  await page.keyboard.press('KeyE');
+  await until(page, () => window.__game.scenes.current?.tuning?.active === true, null, WAIT * 3);
+  const res = await page.evaluate(async () => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    g.dialogue.stop();
+    const seen = [];
+    let inFrame = null;
+    const tune = { state: { frozen: false, holdCap: 0 }, level: 1, knock() {} };
+    const p = sc.scare(tune);
+    await new Promise((r) => {
+      const f = () => {
+        if (seen[seen.length - 1] !== sc.shotId) seen.push(sc.shotId);
+        if (inFrame === null && sc.suitStatic?.visible) {
+          // where the suit's screen is in the drawn frame as it bursts
+          const v = sc.suitPos.clone().project(sc.cam);
+          inFrame = { x: +v.x.toFixed(2), y: +v.y.toFixed(2) };
+        }
+        if (!sc.scareRunning) r();
+        else requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
+    await p;
+    return { seen, inFrame };
+  });
+  const iw = res.seen.indexOf('suitWarn');
+  const ib = res.seen.indexOf('suit');
+  check(
+    "1.2 bench burst: the crackle turns the look into the two-shot (suitWarn), the burst pushes in (suit), the suit's screen inside the frame as it bursts",
+    iw >= 0 && ib > iw && res.inFrame && Math.abs(res.inFrame.x) < 0.9 && Math.abs(res.inFrame.y) < 0.9,
+    JSON.stringify(res),
+  );
+  check('no console errors (1.2 burst)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 const RENAMED_CHECKS = {
   fpPropsR5: 'firstPersonHeldProps',
   peterHomeRound4: 'peterHomeGreetings',
@@ -8067,7 +8223,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, padGlyphFamilies, hudPlates, okoyeBurstFramed };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -8142,6 +8298,9 @@ const RENAMED_CHECKS = {
       await titleNoticeBenchAndEnd(browser);
       await pillarboxSurround(browser);
       await okoyeFaceKey(browser);
+      await padGlyphFamilies(browser);
+      await hudPlates(browser);
+      await okoyeBurstFramed(browser);
       await sceneFeelBroadcastAndDusk(browser);
       await fpArms(browser);
       await firstPersonHeldProps(browser);

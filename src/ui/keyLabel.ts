@@ -65,9 +65,11 @@ export type PadFamily = 'xbox' | 'playstation' | 'nintendo' | 'generic';
 
 /** The family a Gamepad.id belongs to (vendor id or product name; pure, unit-tested). */
 export function padFamily(id: string): PadFamily {
-  if (/054c|dualshock|dualsense|playstation|sony|wireless controller|\bps[345]\b/i.test(id)) return 'playstation';
+  if (/054c|dualshock|dualsense|playstation|sony|\bps[345]\b/i.test(id)) return 'playstation';
   if (/057e|nintendo|switch|joy-?con|pro controller/i.test(id)) return 'nintendo';
   if (/045e|xbox|x-box|xinput|microsoft/i.test(id)) return 'xbox';
+  // a DualShock 4 names itself only "Wireless Controller" in some browsers (no vendor id)
+  if (/^wireless controller\b/i.test(id)) return 'playstation';
   return 'generic';
 }
 

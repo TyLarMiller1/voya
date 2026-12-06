@@ -12,7 +12,7 @@ import { DialogueSystem } from '../dialogue/DialogueSystem';
 import { MAIN_STREET_TO_SHOP } from './blocks/mainStreet';
 import { BURST_SWELL, WARN_SEC } from '../audio/foley';
 import { PhoneScreen } from './shop/phoneScreen';
-import { keyLabel, padLabel } from '../ui/keyLabel';
+import { keyLabel, padGlyphGeneration, padLabel } from '../ui/keyLabel';
 import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLight';
 
 /**
@@ -43,7 +43,7 @@ import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLi
  *     across the counter (flag 1_2_slid -> objective 1_2_take).
  *  2. Take it (1_2_screen), take it to the bench (1_2_bench, emits 1_2.repair): own
  *     camera, input locked as `tuning:1_2`, the HUD framed (hud.setFramed: the objective
- *     line off the framed shots; the dial hint "MATCH THE TRACE" docked in the top-right
+ *     line off the framed shots; the dial hint "MATCH THE TRACE" docked in the top-left
  *     corner carries it), the bench cue "start" glides onto the
  *     bench and the work talk (1_2_work) starts. The script has Leah "(working)"
  *     from her second line: the camera pushes slowly onto the scope while she opens the
@@ -86,7 +86,7 @@ import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLi
  *     are a few game pixels tall, a message arriving rather than reliable copy).
  *     It stays up at least `textMinRead` s (she almost smiles; it had 3 s), then
  *     until the player puts the phone away (Phone or Interact: the prompt says so, docked in
- *     the top-right corner, clear of the handset) or
+ *     the top-left corner, clear of the handset) or
  *     `textMaxRead` s; the hand held up meanwhile (the take's hold re-entered: PHONE_HOLD_*),
  *     lowered, a held beat on the bench (`textToDusk`), then the cut to dusk.
  *  5. Time skip: cutscene 1_2_dusk. A square-on wide of the window from
@@ -381,6 +381,7 @@ export default class OkoyeShop extends BaseScene {
   /** The prompt to put the phone away is up (for which device: it relabels on a switch). */
   private lowerHint = false;
   private lowerHintPad = false;
+  private lowerHintGen = -1;
   /** Resolves the tail's wait on the text: true once put away, false if the scene exits first. */
   private readDone: ((put: boolean) => void) | null = null;
   /** The repair's beats: talk over, the burst played, the tail (text, dusk) started. */
@@ -431,8 +432,27 @@ export default class OkoyeShop extends BaseScene {
 
   private scopeMat!: THREE.MeshLambertMaterial;
 
+  /** The shop kit's atlas (T_OkoyeShop_D), from the door's cached model (null with a placeholder). */
+  private kitAtlas(): THREE.Texture | null {
+    let atlas: THREE.Texture | null = null;
+    this.ctx.assets.getModel('model.prop.shop_front_door').traverse((o) => {
+      const m = (o as THREE.Mesh).isMesh ? ((o as THREE.Mesh).material as THREE.MeshLambertMaterial) : null;
+      if (!atlas && m && !Array.isArray(m) && m.map && !o.name.startsWith('emit_')) atlas = m.map;
+    });
+    return atlas;
+  }
+
   private buildSet(): void {
-    this.glassMat = this.mat(createPS1Material({ color: '#000000', emissive: '#aab2b6', transparent: true, opacity: 0.2 }));
+    this.glassMat = this.mat(createPS1Material({ color: '#000000', emissive: '#aab2b6', transparent: true, opacity: 0.3 }));
+    // the panes read the kit's atlas as their emissive map (its R_PANE: a wiped middle, street grime
+    // thick along the bottom rail and in the corners, rain runs, a palm print by the door's handle),
+    // so the glass is there to see, the street through it (Unreal: M_ShopGlass, T_OkoyeShop_D as the
+    // emissive mask). The texture is the asset cache's shared one: never disposed here.
+    const atlas = this.kitAtlas();
+    if (atlas) {
+      this.glassMat.emissiveMap = atlas;
+      this.glassMat.needsUpdate = true;
+    }
     this.tubeMat = this.mat(createPS1Material({ color: '#000000', emissive: '#d4e0d4', noSnap: true }));
     this.lampMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffd49a', noSnap: true }));
     this.radioMat = this.mat(createPS1Material({ color: '#000000', emissive: '#e8a050' }));
@@ -987,11 +1007,12 @@ export default class OkoyeShop extends BaseScene {
     const open = this.readT >= this.tune.textMinRead;
     if (open) {
       const pad = ctx.input.lastDevice === 'gamepad';
-      if (!this.lowerHint || pad !== this.lowerHintPad) {
+      if (!this.lowerHint || pad !== this.lowerHintPad || padGlyphGeneration() !== this.lowerHintGen) {
         this.lowerHint = true;
         this.lowerHintPad = pad;
+        this.lowerHintGen = padGlyphGeneration();
         const key = pad ? padLabel(ctx.data.ui.controls, ctx.settings.padButton('phone')) : keyLabel(ctx.settings.binding('phone'));
-        // docked top-right, clear of the phone in her hand (centred, it covered the handset)
+        // docked top-left, clear of the phone in her hand (centred, it covered the handset)
         ctx.hud.setPrompt(ctx.data.ui.hud.phoneLower, key, { dock: 'corner' });
       }
     }

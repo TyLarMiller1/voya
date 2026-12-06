@@ -3,7 +3,7 @@ import type { GameContext } from '../../core/Game';
 import type { AudioHandle } from '../../audio/AudioSystem';
 import { TuningState } from './tuningLogic';
 import { TuningScope } from './TuningScope';
-import { fill, keyLabel, padLabel } from '../../ui/keyLabel';
+import { fill, keyLabel, padGlyphGeneration, padLabel } from '../../ui/keyLabel';
 
 /**
  * Mix (linear volumes at the scope; measured in tests/tuning.test.ts against the CLAUDE.md loudness
@@ -74,6 +74,7 @@ export class TuningMinigame {
   private hintL = '';
   private hintR = '';
   private hintLayout = '';
+  private hintGen = -1;
   private readonly ids: Record<'static' | 'tone' | 'tick' | 'lock', string>;
   /** The knob turned with the dial (rotates about its local Z), or null. */
   knob: THREE.Object3D | null;
@@ -194,7 +195,9 @@ export class TuningMinigame {
     const l = ctx.settings.binding('left');
     const r = ctx.settings.binding('right');
     const layout = ctx.settings.get('padLayout');
-    if (pad === this.hintPad && l === this.hintL && r === this.hintR && layout === this.hintLayout && this.hintKey) return;
+    const gen = padGlyphGeneration();
+    if (pad === this.hintPad && l === this.hintL && r === this.hintR && layout === this.hintLayout && gen === this.hintGen && this.hintKey) return;
+    this.hintGen = gen;
     this.hintPad = pad;
     this.hintL = l;
     this.hintR = r;

@@ -16,8 +16,10 @@ UCX_ collision, AO baked into vertex colour:
     SM_ShopWindow        the shop window (three lights under a transom) and the display
                          bay behind it: felt, radios and a TV with their backs to the
                          shop, the sun-bleached REPAIRS card. `emit_glass`: the panes
-    SM_ShopFrontDoor     the street door, closed: glazed top (`emit_glass`), letterbox,
-                         the CLOSED/OPEN card, the shop bell on its coiled spring bracket
+    SM_ShopFrontDoor     the street door, closed: glazed top (`emit_glass`, a grimy pane:
+                         R_PANE), OKOYE'S REPAIRS in gold leaf on the street side (backwards
+                         from in here), letterbox, the hanging card (SORRY, CLOSED to the
+                         shop), the shop bell on its coiled spring bracket
     SM_ShopBackDoor      the door to the back workshop (used in 2.3): panelled, frosted
                          WORKSHOP glass, a hasp and padlock, Okoye's coat on a hook
   props, pivot at the base centre, front -Y (three.js +Z):
@@ -108,7 +110,9 @@ R_CEIL_STAIN = (192, 128, 256, 192)
 R_TV1 = (0, 96, 32, 128)
 R_TV2 = (32, 96, 64, 128)
 R_RADIO = (64, 96, 96, 128)
-R_SCOPE = (96, 96, 144, 128)
+R_SCOPE = (96, 96, 144, 128)     # round-1 scope face (unused): its space now holds the two below
+R_PANE = (96, 96, 120, 128)       # window and door glass: a grimy pane (the game's glass material reads it)
+R_CARD = (120, 114, 144, 128)     # the door's hanging card, the side that faces the shop: SORRY, CLOSED
 R_DRAWERS = (144, 96, 192, 128)
 R_PEG = (192, 96, 224, 128)
 R_PCB = (224, 96, 256, 128)
@@ -518,6 +522,38 @@ def paint(path):
     P.fill(R_WEB, '#262624')
     P.stripes(R_WEB, 2, 1, '#1a1a18', k=0.8, axis=1)
     P.fill(R_GLASS, '#2a3432')
+    # the shop's glass, as the emissive map of its glass material (sky light x this): clean in the
+    # middle where a sleeve has wiped it, a film of street grime thickening to the bottom rail and
+    # into the corners, rain runs down from the head, a hand smear at handle height
+    gx0, gy0, gx1, gy1 = R_PANE
+    pw, ph = gx1 - gx0, gy1 - gy0
+    yy, xx = np.mgrid[0:ph, 0:pw]
+    u, v = (xx + 0.5) / pw, (yy + 0.5) / ph   # v: 0 bottom .. 1 top
+    edge = np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v))
+    clean = 0.62 + 0.38 * np.clip(edge * 4.0, 0, 1)                 # corners and rails darker
+    clean *= 0.72 + 0.28 * np.clip(v * 2.2, 0, 1)                    # the street's film along the bottom
+    pane = np.zeros((ph, pw, 3))
+    base = P.hex('#c6ccc6')
+    for c in range(3):
+        pane[..., c] = base[c] * clean
+    for _ in range(9):                                               # rain runs from the head down
+        x = int(rng.integers(1, pw - 1))
+        top = ph - 1 - int(rng.integers(0, 4))
+        ln = int(rng.integers(6, ph - 4))
+        pane[max(0, top - ln):top, x] *= 0.8
+    for _ in range(14):                                              # specks
+        x, y = int(rng.integers(0, pw)), int(rng.integers(0, ph))
+        pane[y, x] *= 0.65
+    pane[9:14, 3:9] *= 0.82                                          # a palm print by the handle
+    P.img[gy0:gy1, gx0:gx1] = pane
+    # the hanging card, shop side: a printed CLOSED in red on cream, SORRY over it in black, a red rule
+    P.fill(R_CARD, '#d8cfb4')
+    cx0, cy0, cx1, cy1 = R_CARD
+    rect(P, cx0, cy0, cx1, cy0 + 1, '#7a2a20')
+    rect(P, cx0, cy1 - 1, cx1, cy1, '#7a2a20')
+    narrow(P, cx0 + 3, cy1 - 3, 'SORRY', '#2a2420')
+    text(P, cx0 + 1, cy1 - 8, 'CLOSED', '#9a2e22')
+    P.mottle(R_CARD, 4, 0.05)
     P.fill(R_FRAME, '#bab096')
     P.mottle(R_FRAME, 6, 0.08)
     for _ in range(18):
@@ -797,7 +833,7 @@ def shop_window(mat):
     g = mesh()
     for a, b in lights:
         for lo, hi in ((y0 + 0.08, WIN_TRANSOM - h3), (WIN_TRANSOM + h3, y1 - 0.08)):
-            g.grid(lambda u, v, a=a, b=b, lo=lo, hi=hi: TR(a + (b - a) * u, lo + (hi - lo) * v, gz), 2, 2, R_GLASS)
+            g.grid(lambda u, v, a=a, b=b, lo=lo, hi=hi: TR(a + (b - a) * u, lo + (hi - lo) * v, gz), 2, 2, R_PANE)
     gob = g.to_object('emit_glass', mat)
     gob.parent = ob
     glass.append(gob)
@@ -830,12 +866,30 @@ def front_door(mat):
     box3(m, ((lx0 + lx1) / 2, 0.92, z - 0.03), (0.26, 0.05, 0.012), R_BRASS)
     cyl3(m, (lx0 + 0.06, 1.02, z - 0.025), (lx0 + 0.06, 1.02, z - 0.07), 0.028, 8, R_BRASS)
     box3(m, ((lx0 + lx1) / 2, 0.1, z - 0.028), (lx1 - lx0 - 0.04, 0.18, 0.006), R_METAL)
-    # the hanging card in the glass: CLOSED to us, OPEN to the street (a card, both faces)
+    # the hanging card in the glass: SORRY, CLOSED to us (the printed side that faces the shop
+    # while OPEN faces the street), a card with an edge, on a cord from a hook in the top rail
     cz = z - 0.03
+    cw0, cw1, ch0, ch1 = lx0 + 0.25, lx1 - 0.25, 1.56, 1.76
     cyl3(m, ((lx0 + lx1) / 2, 1.88, cz), ((lx0 + lx1) / 2, 1.9, cz), 0.006, 4, R_BRASS)
-    m.quad([TR(lx0 + 0.26, 1.6, cz), TR(lx1 - 0.26, 1.6, cz), TR(lx1 - 0.26, 1.74, cz), TR(lx0 + 0.26, 1.74, cz)][::-1], R_NOTICE)
-    for sx in (lx0 + 0.27, lx1 - 0.27):
-        m.tube([TR(sx, 1.74, cz), TR((lx0 + lx1) / 2, 1.885, cz)], 0.002, 3, R_CABLE, caps=False)
+    # corners from the shop side's bottom-left (the region's x0, y0), so it reads upright from in here
+    m.quad([TR(cw1, ch0, cz), TR(cw0, ch0, cz), TR(cw0, ch1, cz), TR(cw1, ch1, cz)], R_CARD)
+    box3(m, ((cw0 + cw1) / 2, (ch0 + ch1) / 2, cz + 0.002), (cw1 - cw0, ch1 - ch0, 0.003), R_NOTICE)
+    for sx in (cw0 + 0.01, cw1 - 0.01):
+        m.tube([TR(sx, ch1, cz), TR((lx0 + lx1) / 2, 1.885, cz)], 0.002, 3, R_CABLE, caps=False)
+    # gold-leaf lettering on the street side of the glass, read from the pavement: from inside it
+    # is backwards, through the grime (each glyph pixel a small quad of brass, just outside the pane)
+    lz = z + 0.004
+    px = 0.017
+    for word, top in (("OKOYE'S", 1.43), ('REPAIRS', 1.3)):
+        cols = len(word) * 4 - 1
+        x = (lx0 + lx1) / 2 - cols * px / 2
+        for ch in word:
+            for r, row in enumerate(FONT.get(ch, FONT[' '])):
+                for c, bit in enumerate(row):
+                    if bit == '1':
+                        a, b = x + c * px, top - r * px
+                        m.quad([TR(a, b - px, lz), TR(a + px, b - px, lz), TR(a + px, b, lz), TR(a, b, lz)][::-1], R_BRASS)
+            x += 4 * px
     # the bell: a curled spring bracket from the head of the frame, the bell on its end
     bx = x0 + 0.35
     path = [TR(bx, hd + 0.05, RZ - 0.01)]
@@ -850,7 +904,7 @@ def front_door(mat):
     g = mesh()
     gy0, gy1 = 0.98, hd - 0.07 - 0.12
     gx0, gx1 = lx0 + st, lx1 - st
-    g.grid(lambda u, v: TR(gx0 + (gx1 - gx0) * u, gy0 + (gy1 - gy0) * v, z), 2, 3, R_GLASS)
+    g.grid(lambda u, v: TR(gx0 + (gx1 - gx0) * u, gy0 + (gy1 - gy0) * v, z), 2, 3, R_PANE)
     gob = g.to_object('emit_glass', mat)
     gob.parent = ob
     sock = socket('SOCKET_Bell', bc + Vector((0, 0, -0.06)), ob)

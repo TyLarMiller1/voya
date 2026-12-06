@@ -1275,9 +1275,9 @@
     "Name": "1_2__burstSeconds",
     "Scene": "1_2",
     "Key": "burstSeconds",
-    "Value": 1.25,
+    "Value": 1.5,
     "Unit": "s",
-    "Note": "how long the bench suit's screen stays lit"
+    "Note": "how long the bench suit's screen stays lit (the camera pushes in on it meanwhile: tuning.json cue burst)"
   },
   {
     "Name": "1_2__lockToBuzz",

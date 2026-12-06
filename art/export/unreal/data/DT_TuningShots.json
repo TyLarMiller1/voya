@@ -38,7 +38,7 @@
     "Camera": {
       "Location": {
         "X": 230,
-        "Y": -180,
+        "Y": -181,
         "Z": 126
       },
       "Rotation": {
@@ -48,7 +48,7 @@
       },
       "LookAt": {
         "X": 300,
-        "Y": -182,
+        "Y": -183,
         "Z": 95
       },
       "FovH": 51.774,
@@ -70,7 +70,7 @@
     "Camera": {
       "Location": {
         "X": 244,
-        "Y": -182,
+        "Y": -184.2,
         "Z": 121
       },
       "Rotation": {
@@ -80,7 +80,7 @@
       },
       "LookAt": {
         "X": 300,
-        "Y": -183,
+        "Y": -185.2,
         "Z": 96
       },
       "FovH": 46.8471,
@@ -224,24 +224,56 @@
     "LightRadius": 320
   },
   {
+    "Name": "1_2_adeyemi_suitWarn",
+    "Puzzle": "1_2_adeyemi",
+    "Shot": "suitWarn",
+    "Camera": {
+      "Location": {
+        "X": 210,
+        "Y": -170,
+        "Z": 128
+      },
+      "Rotation": {
+        "Pitch": -17.0601,
+        "Yaw": 9.4623,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 300,
+        "Y": -155,
+        "Z": 100
+      },
+      "FovH": 61.39,
+      "FovV": 48
+    },
+    "LightLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "LightColor": "",
+    "LightIntensity": 0,
+    "LightRadius": 0
+  },
+  {
     "Name": "1_2_adeyemi_suit",
     "Puzzle": "1_2_adeyemi",
     "Shot": "suit",
     "Camera": {
       "Location": {
-        "X": 228,
-        "Y": -112,
-        "Z": 120
+        "X": 224,
+        "Y": -160,
+        "Z": 122
       },
       "Rotation": {
-        "Pitch": -14.3434,
-        "Yaw": -15.7086,
+        "Pitch": -14.3633,
+        "Yaw": 13.3245,
         "Roll": 0
       },
       "LookAt": {
-        "X": 292,
-        "Y": -130,
-        "Z": 103
+        "X": 300,
+        "Y": -142,
+        "Z": 102
       },
       "FovH": 56.6228,
       "FovV": 44

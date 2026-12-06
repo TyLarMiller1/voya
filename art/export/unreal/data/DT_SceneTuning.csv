@@ -158,7 +158,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_2__scareProgress,1_2,scareProgress,0.3,ratio,the hold is capped here (of a lock) until the talk is over and the bench suit has burst
 1_2__scareAfterTalk,1_2,scareAfterTalk,1,s,the end of the talk to the earliest burst
 1_2__hush,1_2,hush,2.1,s,the near-silence before the burst (the clock carries it; its last part the suit crackles)
-1_2__burstSeconds,1_2,burstSeconds,1.25,s,how long the bench suit's screen stays lit
+1_2__burstSeconds,1_2,burstSeconds,1.5,s,how long the bench suit's screen stays lit (the camera pushes in on it meanwhile: tuning.json cue burst)
 1_2__lockToBuzz,1_2,lockToBuzz,1.2,s,the lock to the phone's buzz
 1_2__buzzToText,1_2,buzzToText,0.7,s,the buzz to Peter's text on screen (the phone comes up)
 1_2__textMinRead,1_2,textMinRead,4.5,s,Peter's text stays up at least this long whatever is pressed
