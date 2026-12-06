@@ -29,9 +29,10 @@ import type { PS1Renderer } from '../rendering/Renderer';
  * world into the same 320x240 target with the depth cleared, so the arms and what they hold
  * never clip into a wall or a door and still go through the PS1 pass (snap, dither, 15-bit).
  * The overlay copies the world's lights each frame (its ambient, hemisphere and directional
- * light, the OVERLAY_POINTS (3) nearest point lights and the nearest spot: at most four
- * positional lights, the scenes' own budget) and its fog, so the hands sit in the
- * room's light. Hidden whenever the frame is not drawn from the camera they ride on (every
+ * light, the OVERLAY_POINTS (3) point lights and the spot that light the hands most: at most four
+ * positional lights, the scenes' own budget) and its fog, and lights them with the scene's
+ * baked light at the hands (sampleBake: BaseScene.bakedLightAt fitted to an L1 light probe),
+ * so the hands sit in the room's light as the props around them do. Hidden whenever the frame is not drawn from the camera they ride on (every
  * third-person cutscene shot). PS1 materials (AssetManager converts the GLB), vertex snap.
  *
  * Feel: the rig sits on the camera at the rig's view point (VIEW: the eye, a few cm in
@@ -87,9 +88,9 @@ interface TakeMarks {
 
 /** Per take (art/build_fp_arms.py prints them: marks and contacts). Unreal: the montages' Anim Notifies. */
 export const TAKE_MARKS: Record<string, TakeMarks> = {
-  A_LeahArms_TurnLock: { reach: 0.62, release: 1.4, contact: [-0.041, 0.437, -0.007] },
-  A_LeahArms_PullChain: { reach: 0.62, release: 1.5, contact: [-0.024, 0.414, -0.004] },
-  A_LeahArms_TouchFrame: { reach: 0.72, release: 1.7, contact: [0.038, 0.457, -0.038] },
+  A_LeahArms_TurnLock: { reach: 0.62, release: 1.4, contact: [-0.052, 0.396, -0.02] },
+  A_LeahArms_PullChain: { reach: 0.62, release: 1.5, contact: [-0.047, 0.374, 0.016] },
+  A_LeahArms_TouchFrame: { reach: 0.72, release: 1.7, contact: [0.038, 0.419, -0.005] },
   A_LeahArms_TakeSuit: { reach: 0.78, grab: 0.8, aimOut: 1.0, aimOutEnd: 1.7, release: 2.75, contact: [0, 0.4, -0.06] },
   A_LeahArms_PhoneRead: { reach: 0.68, release: 3.6, parts: ['phone', 'phone_screen'] },
   A_LeahArms_TakeScreen: { reach: 0.72, grab: 0.74, release: 2.45, contact: [0, 0.36, -0.13] },
@@ -245,13 +246,21 @@ export class ViewArms {
   private worldSun: THREE.DirectionalLight | null = null;
   private scanned: THREE.Scene | null = null;
   private scanIn = 0;
+  /** The scene's baked light around the hands (BaseScene.bakedLightAt), as an L1 irradiance probe. */
+  private readonly probe = new THREE.LightProbe();
+  /** The hands' own soft fill (an eye light from over her shoulder), scaled to the light around them. */
+  private readonly fill = new THREE.DirectionalLight('#000000', 0);
+  /** The real lights' irradiance at the hands this frame (mirrorLights), for the fill. */
+  private direct = 0;
+  private readonly probeSh = new Float32Array(12);
+  private probeFresh = true;
   private readonly near: number[] = new Array<number>(OVERLAY_POINTS).fill(-1);
   private readonly nearD: number[] = new Array<number>(OVERLAY_POINTS).fill(0.5);
 
   constructor(private readonly ctx: GameContext) {
     this.anchor.matrixAutoUpdate = false;
     this.overlay.add(this.anchor);
-    this.overlay.add(this.ambient, this.hemi, this.sun, this.sun.target);
+    this.overlay.add(this.ambient, this.hemi, this.sun, this.sun.target, this.probe, this.fill, this.fill.target);
     for (let i = 0; i < OVERLAY_POINTS; i++) {
       const p = new THREE.PointLight('#000000', 0, 1, 1.6);
       this.points.push(p);
@@ -522,6 +531,7 @@ export class ViewArms {
     }
     this.place(cam);
     this.mirrorLights(scene, cam);
+    this.sampleBake(cam);
     this.overlay.fog = scene.fog;
     this.pass.camera = cam;
     r.overlay = this.pass;
@@ -824,7 +834,7 @@ export class ViewArms {
     return 1 - smooth01(rel, Math.max(rel + 0.05, this.duration - 0.05), this.t);
   }
 
-  /** Copy the world's lights into the overlay: ambient (summed), hemisphere, sun, the nearest points and spot. */
+  /** Copy the world's lights into the overlay: ambient (summed), hemisphere, sun, the points and spot that light the hands most. */
   private mirrorLights(scene: THREE.Scene, cam: THREE.Camera): void {
     this.scanIn -= 1;
     if (this.scanned !== scene || this.scanIn <= 0) this.scan(scene);
@@ -841,6 +851,7 @@ export class ViewArms {
     }
     this.ambient.color.setRGB(r, g, b);
     this.ambient.intensity = 1;
+    this.direct = (r + g + b) / 3;
     const hm = this.worldHemi;
     if (hm && hm.visible) {
       this.hemi.color.copy(hm.color);
@@ -854,8 +865,10 @@ export class ViewArms {
       sn.getWorldPosition(this.sun.position);
       sn.target.getWorldPosition(this.sun.target.position);
     } else this.sun.intensity = 0;
-    // the OVERLAY_POINTS nearest point lights to the camera
-    cam.getWorldPosition(_v);
+    // the OVERLAY_POINTS point lights that light the hands most (ART r6 #3: picking the nearest
+    // mirrored a lamp whose range stops short of her and left out the one lighting the door
+    // in front of her), scored at the hands' point by three's own falloff and cone
+    handPoint(cam, _v);
     const near = this.near;
     const nearD = this.nearD;
     for (let k = 0; k < OVERLAY_POINTS; k++) {
@@ -866,7 +879,8 @@ export class ViewArms {
       const l = this.worldPoints[i];
       if (!l.parent || l.intensity <= 0 || !visibleUp(l)) continue;
       l.getWorldPosition(_v2);
-      const d = _v2.distanceToSquared(_v);
+      const d = -lightAt(l, _v2, _v);
+      if (d >= 0) continue;
       for (let k = 0; k < OVERLAY_POINTS; k++) {
         if (d < nearD[k]) {
           for (let j = OVERLAY_POINTS - 1; j > k; j--) {
@@ -890,18 +904,19 @@ export class ViewArms {
       l.getWorldPosition(dst.position);
       dst.color.copy(l.color);
       dst.intensity = l.intensity;
+      this.direct -= nearD[k] * (l.color.r + l.color.g + l.color.b) / 3;
       dst.distance = l.distance;
       dst.decay = l.decay;
     }
-    // the nearest lit spot (OVERLAY_SPOTS is 1)
+    // the spot that lights the hands most (OVERLAY_SPOTS is 1)
     let best: THREE.SpotLight | null = null;
     let bestD = Infinity;
     for (let i = 0; i < this.worldSpots.length; i++) {
       const l = this.worldSpots[i];
       if (!l.parent || l.intensity <= 0 || !visibleUp(l)) continue;
       l.getWorldPosition(_v2);
-      const d = _v2.distanceToSquared(_v);
-      if (d < bestD) {
+      const d = -lightAt(l, _v2, _v);
+      if (d < 0 && d < bestD) {
         bestD = d;
         best = l;
       }
@@ -913,12 +928,118 @@ export class ViewArms {
       best.target.getWorldPosition(dst.target.position);
       dst.color.copy(best.color);
       dst.intensity = best.intensity;
+      this.direct -= bestD * (best.color.r + best.color.g + best.color.b) / 3;
       dst.distance = best.distance;
       dst.decay = best.decay;
       dst.angle = best.angle;
       dst.penumbra = best.penumbra;
     }
   }
+
+  /**
+   * Light the hands with the light the world around them was baked with (ART r6 #3: the
+   * rooms are lit mostly by baked fake light, prelight in the props' vertices, and only a few
+   * real lights; the overlay had the real lights alone, so the arms came out as black
+   * silhouettes against a lit door). The scene's bakedLightAt is read at the hands (PROBE_AHEAD
+   * in front of the eye, PROBE_DOWN below it) for the six axis facings and fitted to an L1
+   * spherical-harmonic irradiance probe (the shader's getLightProbeIrradiance, in world space),
+   * so a hand turned to the landing's light is lit by it and its far side falls off as the
+   * props' do. Baked light is outgoing = albedo x baked (ps1Material); a probe's irradiance E
+   * gives albedo x E / pi, so E = pi x baked. Eased (PROBE_RATE) so a hard edge in a scene's
+   * bake (indoors / outdoors) never pops on the hands. Allocation-free.
+   * Unreal: the volumetric lightmap (indirect lighting cache) lights the first-person mesh.
+   */
+  private sampleBake(cam: THREE.Camera): void {
+    const sc = this.ctx.scenes?.current;
+    const sh = this.probeSh;
+    const dt = Math.min(0.1, Math.max(0, this.time - this.probeTime));
+    this.probeTime = this.time;
+    if (!sc || !sc.bakedLightAt) {
+      this.probe.intensity = 0;
+      sh.fill(0);
+      this.placeFill(cam);
+      return;
+    }
+    handPoint(cam, _c);
+    const px = _c.x;
+    const py = _c.y;
+    const pz = _c.z;
+    const s = _probeS;
+    for (let a = 0; a < 6; a++) {
+      const ax = a >> 1;
+      const sign = (a & 1) === 0 ? 1 : -1;
+      sc.bakedLightAt(px, py, pz, ax === 0 ? sign : 0, ax === 1 ? sign : 0, ax === 2 ? sign : 0, _v2);
+      s[a * 3] = _v2.x;
+      s[a * 3 + 1] = _v2.y;
+      s[a * 3 + 2] = _v2.z;
+    }
+    const k = this.probeFresh ? 1 : 1 - Math.exp(-PROBE_RATE * dt);
+    this.probeFresh = false;
+    for (let c = 0; c < 3; c++) {
+      let mean = 0;
+      for (let a = 0; a < 6; a++) mean += s[a * 3 + c];
+      mean /= 6;
+      // L0 from the mean, L1 from the opposite pairs (clamped: a probe never goes negative)
+      let bx = (s[c] - s[3 + c]) * 0.5;
+      let by = (s[6 + c] - s[9 + c]) * 0.5;
+      let bz = (s[12 + c] - s[15 + c]) * 0.5;
+      const bl = Math.sqrt(bx * bx + by * by + bz * bz);
+      if (bl > mean && bl > 0) {
+        const f = mean / bl;
+        bx *= f;
+        by *= f;
+        bz *= f;
+      }
+      const tgt0 = (Math.PI * mean) / 0.886227;
+      const l1 = Math.PI / (2 * 0.511664);
+      sh[c] += (tgt0 - sh[c]) * k;
+      sh[3 + c] += (by * l1 - sh[3 + c]) * k;
+      sh[6 + c] += (bz * l1 - sh[6 + c]) * k;
+      sh[9 + c] += (bx * l1 - sh[9 + c]) * k;
+    }
+    const co = this.probe.sh.coefficients;
+    for (let i = 0; i < 4; i++) co[i].set(sh[i * 3], sh[i * 3 + 1], sh[i * 3 + 2]);
+    this.probe.intensity = 1;
+    this.placeFill(cam);
+  }
+
+  /**
+   * The hands' fill (ART r6 #3): a soft key from over her left shoulder in the eye's frame
+   * (FILL_DIR), so the hands have form (a lit back of the hand, a darker palm) wherever she
+   * reaches. Its irradiance is FILL_K of the light already at the hands (the baked probe's
+   * mean plus the mirrored real lights), with a FILL_MIN floor, so it never glows in a dark
+   * room: it only does what a film crew's eye light does on a close-up. Its colour is the
+   * room's light (the probe's) 60 % of the way to a warm skin-friendly white (FILL_WARM).
+   * Unreal: a directional light on the first-person lighting channel, its intensity driven
+   * from the indirect lighting cache's sample.
+   */
+  private placeFill(cam: THREE.Camera): void {
+    const sh = this.probeSh;
+    const r0 = Math.max(0, sh[0] * 0.886227);
+    const g0 = Math.max(0, sh[1] * 0.886227);
+    const b0 = Math.max(0, sh[2] * 0.886227);
+    const lum = (r0 + g0 + b0) / 3;
+    const e = FILL_K * (lum + Math.max(0, this.direct)) + FILL_MIN;
+    const inv = lum > 1e-5 ? 1 / lum : 0;
+    const w = FILL_WARM;
+    this.fill.color.setRGB(
+      (lum > 1e-5 ? r0 * inv * 0.4 : 0.4) + w[0] * 0.6,
+      (lum > 1e-5 ? g0 * inv * 0.4 : 0.4) + w[1] * 0.6,
+      (lum > 1e-5 ? b0 * inv * 0.4 : 0.4) + w[2] * 0.6,
+    );
+    this.fill.intensity = e;
+    // from over her left shoulder, a little above the eye: camera frame -> world
+    const m = cam.matrixWorld.elements;
+    const fx = FILL_DIR[0];
+    const fy = FILL_DIR[1];
+    const fz = FILL_DIR[2];
+    this.fill.position.set(m[12] + m[0] * fx + m[4] * fy + m[8] * fz, m[13] + m[1] * fx + m[5] * fy + m[9] * fz, m[14] + m[2] * fx + m[6] * fy + m[10] * fz);
+    handPoint(cam, this.fill.target.position);
+    this.fill.updateMatrixWorld();
+    this.fill.target.updateMatrixWorld();
+  }
+
+  private probeTime = 0;
 
   /** The world's lights (rescanned every 30 frames: lights are added, moved between parents, removed). */
   private scan(scene: THREE.Scene): void {
@@ -954,6 +1075,8 @@ export class ViewArms {
     this.worldHemi = null;
     this.worldSun = null;
     this.overlay.fog = null;
+    this.probeFresh = true;
+    this.probeSh.fill(0);
   }
 }
 
@@ -964,6 +1087,55 @@ export class ViewArms {
  */
 const OVERLAY_POINTS = 3;
 const OVERLAY_SPOTS = 1;
+/** The light probe's point: this far ahead of the eye and below it (m), where the hands work. */
+const PROBE_AHEAD = 0.35;
+const PROBE_DOWN = 0.12;
+/** The probe eases toward a new sample at this rate (1/s). */
+const PROBE_RATE = 8;
+const _probeS = new Float32Array(18);
+/** The hands' fill: its share of the light already at the hands, its floor (irradiance), its warm half, its direction (eye frame: x right, y up, z back). */
+const FILL_K = 2.0;
+const FILL_MIN = 0.06;
+const FILL_WARM: readonly [number, number, number] = [1.0, 0.86, 0.72];
+const FILL_DIR: readonly [number, number, number] = [-0.5, 0.45, 0.35];
+
+/** The hands' point (world): PROBE_AHEAD along the view (-Z column), PROBE_DOWN along its down. */
+function handPoint(cam: THREE.Camera, out: THREE.Vector3): THREE.Vector3 {
+  const e = cam.matrixWorld.elements;
+  return out.set(e[12] - e[8] * PROBE_AHEAD - e[4] * PROBE_DOWN, e[13] - e[9] * PROBE_AHEAD - e[5] * PROBE_DOWN, e[14] - e[10] * PROBE_AHEAD - e[6] * PROBE_DOWN);
+}
+
+/**
+ * How much a point or spot light (at world `lp`) lights a surface facing it at `p`: three's
+ * getDistanceAttenuation (1 / d^decay, the range cut-off's smooth window) and, for a spot, its
+ * cone with the penumbra. Used to pick which of the world's lights the overlay mirrors.
+ */
+function lightAt(l: THREE.PointLight | THREE.SpotLight, lp: THREE.Vector3, p: THREE.Vector3): number {
+  const dx = p.x - lp.x;
+  const dy = p.y - lp.y;
+  const dz = p.z - lp.z;
+  const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+  let a = l.intensity / Math.max(Math.pow(d, l.decay), 0.01);
+  if (l.distance > 0) {
+    const r = d / l.distance;
+    const q = Math.max(0, 1 - r * r * r * r);
+    a *= q * q;
+  }
+  const sp = l as THREE.SpotLight;
+  if (sp.isSpotLight && d > 1e-4) {
+    sp.target.getWorldPosition(_lt);
+    const tx = _lt.x - lp.x;
+    const ty = _lt.y - lp.y;
+    const tz = _lt.z - lp.z;
+    const tl = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1;
+    const cos = (dx * tx + dy * ty + dz * tz) / (d * tl);
+    const coneCos = Math.cos(sp.angle);
+    const penCos = Math.cos(sp.angle * (1 - sp.penumbra));
+    a *= smooth01(coneCos, penCos, cos);
+  }
+  return a;
+}
+const _lt = new THREE.Vector3();
 
 /** A light counts only if it and every parent are visible (an invisible group's light is off). */
 function visibleUp(o: THREE.Object3D): boolean {

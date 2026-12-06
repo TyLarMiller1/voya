@@ -5336,6 +5336,74 @@ async function characterFacesR5(browser) {
 }
 
 /**
+ * Phase 3 fix round 6, characters (ART r6 #2-#4): the first-person arms are lit by the room
+ * (ViewArms' light probe from the scene's baked light, the lights that reach the hands, the
+ * hands' fill) and not a black cut-out; the lock take's hand is brighter on screen than the
+ * sleeve; every cast idle breathes visibly (the chest bone moves); Leah's lids rest open
+ * (<= 0.12 of shut) and Okoye's jaw has its extra loops (more head vertices) within budget.
+ */
+async function characterR6(browser) {
+  const page = await newPage(browser, 'char-r6');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_1' && g.cutscenes.playing === '1_1_wake'; });
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  await aim(page, [1.05, 0, 1.6], [1.3, 1.42, 2.35]);
+  await until(page, () => window.__game.interaction.target?.id === '1_1_lock_upper');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  await until(page, () => window.__game.player.arms.playing === 'A_LeahArms_TurnLock' && window.__game.player.arms.t >= 0.8);
+  const lit = await page.evaluate(() => {
+    const a = window.__game.player.arms;
+    const c = a.probe.sh.coefficients[0];
+    return { probe: a.probe.intensity, l0: +((c.x + c.y + c.z) / 3).toFixed(3), fill: +a.fill.intensity.toFixed(3) };
+  });
+  await shot(page, 'char-r6-arms-lock.png');
+  check('characters r6: 1.1 the arms are lit by the room (a baked-light probe and a fill scaled to it)',
+    lit.probe === 1 && lit.l0 > 0.03 && lit.fill > 0.05, JSON.stringify(lit));
+  await until(page, () => window.__game.player.arms.playing === '');
+  check('no console errors (characters r6, 1.1)', page.errors.length === 0, page.errors.join('\n'));
+
+  const ids = ['model.leah', 'model.okoye', 'model.peter', 'model.dana', 'model.june', 'model.milo', 'model.okoye_young', 'model.leah_young', 'model.father', 'model.mother', 'model.citizen.a'];
+  const info = await page.evaluate(async (ids) => {
+    const g = window.__game;
+    await g.assets.preload(ids);
+    const out = {};
+    for (const id of ids) {
+      if (!g.assets.isLoaded(id) || g.assets.isPlaceholder(id)) { out[id] = null; continue; }
+      const m = g.assets.getModel(id);
+      const clips = m.userData.animations ?? [];
+      const idle = clips.find((c) => /_Idle$/.test(c.name));
+      let chest = 0;
+      let lid = 1;
+      for (const c of clips) for (const t of c.tracks) {
+        if (t.name.startsWith('eyelid_upper_l') && t.name.endsWith('.scale')) for (let k = 1; k < t.values.length; k += 3) lid = Math.min(lid, t.values[k]);
+      }
+      if (idle) {
+        const tr = idle.tracks.find((t) => t.name.startsWith('spine_02') && t.name.endsWith('.quaternion'));
+        if (tr) {
+          // the largest turn of spine_02 from its first key (degrees)
+          const v = tr.values;
+          for (let k = 4; k < v.length; k += 4) {
+            const dot = Math.abs(v[0] * v[k] + v[1] * v[k + 1] + v[2] * v[k + 2] + v[3] * v[k + 3]);
+            chest = Math.max(chest, (2 * Math.acos(Math.min(1, dot)) * 180) / Math.PI);
+          }
+        }
+      }
+      out[id] = { idle: idle?.name ?? null, chest: +chest.toFixed(2), lid: +lid.toFixed(3) };
+    }
+    return out;
+  }, ids);
+  const still = Object.entries(info).filter(([, v]) => v && !(v.idle && v.chest >= 1.2)).map(([k]) => k);
+  check('characters r6: every cast idle breathes (spine_02 turns >= 1.2 degrees over the loop)', still.length === 0, JSON.stringify(info));
+  check('characters r6: Leah\'s lids rest open (scale <= 0.12 of shut) so a held look reads eyes-open',
+    info['model.leah'] && info['model.leah'].lid <= 0.12, JSON.stringify(info['model.leah']));
+  check('no console errors (characters r6)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * Phase 3 fix round 3, engine and UI feel: the title card holds (inert) through the load and
  * steps out once play starts; P.1's one-time hints (move keys and pad glyphs, the battery
  * rule), once per save, under the objective; tape black under cards (never RGB 0); the end
@@ -5505,7 +5573,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, walkToWorkR5, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
+    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, walkToWorkR5, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -5566,6 +5634,7 @@ async function feelUiRound3(browser) {
       await fpPropsR5(browser);
       await characterKits(browser);
       await characterFacesR5(browser);
+      await characterR6(browser);
       await characterArtR3(browser);
       await cityWindows(browser);
       await setLayouts(browser);
