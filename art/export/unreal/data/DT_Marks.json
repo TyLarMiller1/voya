@@ -8,7 +8,8 @@
       "Y": 42,
       "Z": 0
     },
-    "Yaw": -138,
+    "Yaw": 42,
+    "MeshYaw": -48,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -26,7 +27,8 @@
       "Y": -20,
       "Z": 0
     },
-    "Yaw": -163,
+    "Yaw": 17,
+    "MeshYaw": -73,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -44,7 +46,8 @@
       "Y": -260,
       "Z": 0
     },
-    "Yaw": -90,
+    "Yaw": 90,
+    "MeshYaw": 0,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -62,7 +65,8 @@
       "Y": 0,
       "Z": 0
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -80,7 +84,8 @@
       "Y": 4,
       "Z": 0
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -98,7 +103,8 @@
       "Y": -72,
       "Z": 0
     },
-    "Yaw": -68,
+    "Yaw": 112,
+    "MeshYaw": 22,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -116,7 +122,8 @@
       "Y": -20,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -134,7 +141,8 @@
       "Y": -75,
       "Z": 0
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -152,7 +160,8 @@
       "Y": 0,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -170,7 +179,8 @@
       "Y": -95,
       "Z": 0
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -188,7 +198,8 @@
       "Y": 115,
       "Z": 0
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -206,7 +217,8 @@
       "Y": -30,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -224,7 +236,8 @@
       "Y": 0,
       "Z": 0
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -242,7 +255,8 @@
       "Y": 1900,
       "Z": 15
     },
-    "Yaw": 56,
+    "Yaw": -124,
+    "MeshYaw": 146,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -260,7 +274,8 @@
       "Y": 1300,
       "Z": 15
     },
-    "Yaw": -8,
+    "Yaw": 172,
+    "MeshYaw": 82,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -278,7 +293,8 @@
       "Y": -42,
       "Z": 0
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -296,7 +312,8 @@
       "Y": -240,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -314,7 +331,8 @@
       "Y": -710,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -332,7 +350,8 @@
       "Y": -215,
       "Z": 0
     },
-    "Yaw": -59.587,
+    "Yaw": 120.413,
+    "MeshYaw": 30.413,
     "HasFace": true,
     "FaceLocation": {
       "X": -250,
@@ -350,7 +369,8 @@
       "Y": -145,
       "Z": 0
     },
-    "Yaw": -150.1135,
+    "Yaw": 29.8865,
+    "MeshYaw": -60.1135,
     "HasFace": true,
     "FaceLocation": {
       "X": 257,
@@ -368,7 +388,8 @@
       "Y": 347,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": true,
     "FaceLocation": {
       "X": 300,
@@ -386,7 +407,8 @@
       "Y": 220,
       "Z": 0
     },
-    "Yaw": -160.7505,
+    "Yaw": 19.2495,
+    "MeshYaw": -70.7505,
     "HasFace": true,
     "FaceLocation": {
       "X": 190,
@@ -404,7 +426,8 @@
       "Y": -336,
       "Z": 0
     },
-    "Yaw": 90,
+    "Yaw": -90,
+    "MeshYaw": 180,
     "HasFace": true,
     "FaceLocation": {
       "X": 42,
@@ -422,7 +445,8 @@
       "Y": 2,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -440,7 +464,8 @@
       "Y": 68,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -458,7 +483,8 @@
       "Y": 55,
       "Z": 0
     },
-    "Yaw": 180,
+    "Yaw": 0,
+    "MeshYaw": -90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -476,7 +502,8 @@
       "Y": -262,
       "Z": 28.5
     },
-    "Yaw": 0,
+    "Yaw": 180,
+    "MeshYaw": 90,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -494,7 +521,8 @@
       "Y": 376,
       "Z": 57.5
     },
-    "Yaw": 90,
+    "Yaw": -90,
+    "MeshYaw": 180,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -512,7 +540,8 @@
       "Y": 3060,
       "Z": 15
     },
-    "Yaw": -58,
+    "Yaw": 122,
+    "MeshYaw": 32,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,

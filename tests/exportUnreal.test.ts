@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAPSULE_HALF_HEIGHT_CM, CAPSULE_RADIUS_CM, CUTSCENE_EVENT_COLUMNS, SCENE_COLUMNS, TITLE_VIEW_DEFAULT_FOV, FADE_SCENE_DEFAULT, FOV_KEEP, convertAll, cutsceneTables, lookRotation, toCSV, toUEExtent, toUELocation, toUEYaw, vfovToHfov, convertPayload, setTables, SET_COLUMNS, type Vec3 } from '../tools/export-unreal/convert.mjs';
+import { CAPSULE_HALF_HEIGHT_CM, CAPSULE_RADIUS_CM, CUTSCENE_EVENT_COLUMNS, SCENE_COLUMNS, TITLE_VIEW_DEFAULT_FOV, FADE_SCENE_DEFAULT, FOV_KEEP, convertAll, cutsceneTables, lookRotation, toCSV, toUEExtent, toUELocation, toUEYaw, toUEMeshYaw, toUEFacingYaw, MESH_REST_YAW, vfovToHfov, convertPayload, setTables, SET_COLUMNS, type Vec3 } from '../tools/export-unreal/convert.mjs';
 import dialogue from '../src/data/dialogue.json';
 import subtitles from '../src/data/subtitles.json';
 import objectives from '../src/data/objectives.json';
@@ -276,10 +276,11 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
   });
 
   it('marks, paths and beats arrive in the UE frame', () => {
-    // face (1, -5) from (1, -2) is down -Z: the model (authored facing +Z) turns 180 degrees
+    // face (1, -5) from (1, -2) is down -Z = UE +X: the Character faces yaw 0, the mesh itself (resting on +Y) turns -90
     const m = tables.DT_Marks[0];
     expect(m).toMatchObject({ Name: 's__m', Scene: 's', Mark: 'm', Location: { X: 200, Y: 100, Z: 0 }, HasFace: true, FaceLocation: { X: 500, Y: 100, Z: 0 }, Model: 'model.figure' });
-    expect(Math.abs(m.Yaw as number)).toBeCloseTo(180, 4);
+    expect(m.Yaw).toBeCloseTo(0, 4);
+    expect(m.MeshYaw).toBeCloseTo(-90, 4);
     expect(tables.DT_Paths).toEqual([{ Name: 's__w', Scene: 's', Path: 'w', Model: 'model.citizen.a', Points: [{ X: 0, Y: 0, Z: 15 }, { X: 1000, Y: 0, Z: 15 }], SpeedCms: 120, StartCm: 300 }]);
     expect(tables.DT_Beats.map((b) => [b.Name, b.Order, b.Time, b.Duration, b.Note])).toEqual([['s__tl__a', 0, 0.5, 2, 'n'], ['s__tl__b', 1, 3, 0, '']]);
   });
@@ -331,14 +332,14 @@ describe('export-unreal sets (DT_SetPlacements): every set key reaches a column'
       SetFrame: 'test',
       Index: 0,
       Location: { X: 50, Y: 650, Z: 15 },
-      Rotation: { Pitch: 0, Yaw: -30, Roll: 0 },
-      Scale: { X: 3, Y: 1, Z: 2 },
+      Rotation: { Pitch: 0, Yaw: 60, Roll: 0 },
+      Scale: { X: 1, Y: 3, Z: 2 },
       Collide: false,
       Soft: true,
       Surface: 'wood',
       EmitSlot: 'lamp',
       HasWater: true,
-      WaterExtent: { X: 50, Y: 100 },
+      WaterExtent: { X: 100, Y: 50 },
       HasMirror: true,
       MirrorZCm: 20,
       Variant: 'night',
@@ -354,5 +355,87 @@ describe('export-unreal sets (DT_SetPlacements): every set key reaches a column'
     const count = Object.values(sets.sets).reduce((n, st) => n + st.placements.length, 0);
     expect(all.length).toBe(count);
     for (const r of all) expect(r.Mesh, String(r.Name)).toMatch(/^SM_/);
+  });
+});
+
+/**
+ * ENG r3 #1: the yaw convention, composed end to end. The import mapping is the documented one
+ * (docs/UNREAL_HANDOFF.md "Units and axes"): a mesh authored in Blender facing -Y loads in
+ * three.js facing +Z and imports into Unreal resting facing +Y, its local axes UE (X, Y, Z) =
+ * three.js local (x, z, y). A Character actor faces its +X, its mesh component at yaw -90.
+ */
+describe('export-unreal yaw: (UE import mapping) composed with (exported yaw) = the three.js pose', () => {
+  type V = [number, number, number];
+  const D = Math.PI / 180;
+  /** three.js: the model's local point p, turned rotY about +Y, scaled, at pos (metres). */
+  const threeWorld = (p: V, pos: V, rotY: number, sc: V = [1, 1, 1]): V => {
+    const [x, y, z] = [p[0] * sc[0], p[1] * sc[1], p[2] * sc[2]];
+    const c = Math.cos(rotY * D);
+    const s = Math.sin(rotY * D);
+    return [pos[0] + x * c + z * s, pos[1] + y, pos[2] - x * s + z * c];
+  };
+  /** Unreal: the imported mesh's local point (three-local p -> UE local (x, z, y), cm), scaled, yawed, at loc (cm). */
+  const ueWorld = (p: V, loc: { X: number; Y: number; Z: number }, yaw: number, sc = { X: 1, Y: 1, Z: 1 }): V => {
+    const [X, Y, Z] = [p[0] * 100 * sc.X, p[2] * 100 * sc.Y, p[1] * 100 * sc.Z];
+    const c = Math.cos(yaw * D);
+    const s = Math.sin(yaw * D);
+    // UE yaw turns +X toward +Y
+    return [loc.X + X * c - Y * s, loc.Y + X * s + Y * c, loc.Z + Z];
+  };
+  const asUE = (v: V) => { const u = toUELocation(v); return [u.X, u.Y, u.Z] as V; };
+  const yawOf = (dx: number, dy: number) => Math.atan2(dy, dx) / D;
+  const near = (a: V, b: V) => { for (let i = 0; i < 3; i++) expect(a[i]).toBeCloseTo(b[i], 3); };
+
+  it('the documented rest orientation is +Y (90 degrees)', () => {
+    expect(MESH_REST_YAW).toBe(90);
+    // a model at rotY 0 faces three.js +Z = UE -X (yaw 180); resting on +Y it needs yaw +90
+    expect(toUEMeshYaw(0)).toBe(90);
+    expect(toUEFacingYaw(0)).toBe(180);
+  });
+
+  it('a prop (StaticMeshActor): every point of an asymmetric probe lands where three.js draws it, turned and scaled', () => {
+    const probe: V[] = [[0.3, 1.1, -0.7], [-0.5, 0.2, 0.9], [1, 0, 0], [0, 0, 1]];
+    for (const rotY of [0, 30, 90, -135, 180, 271]) {
+      const pos: V = [6.5, 0.15, -0.5];
+      const sc: V = [1, 2, 3];
+      const rows = setTables({ sets: { k: { frame: 'f', placements: [{ asset: 'a', pos, rotY, scale: sc }] } } }).DT_SetPlacements as unknown as { Location: { X: number; Y: number; Z: number }; Rotation: { Yaw: number }; Scale: { X: number; Y: number; Z: number } }[];
+      const r = rows[0];
+      for (const p of probe) near(ueWorld(p, r.Location, r.Rotation.Yaw, r.Scale), asUE(threeWorld(p, pos, rotY, sc)));
+    }
+  });
+
+  it('a character mark facing a point: the mesh (SkeletalMeshActor at MeshYaw) and a Character (Yaw, mesh at -90) both look at FaceLocation', () => {
+    const face: [number, number] = [4, -6];
+    for (const pos of [[1, 0, -2], [-3, 0, 2], [2.62, 0, 2.5]] as V[]) {
+      const tbl = convertAll({ dialogue: { speakers: {}, sequences: {} }, subtitles: { captions: {} }, objectives: { objectives: {}, displaySeconds: 4 }, cutscenes: { cutscenes: {} }, scenes: { order: [], scenes: { s: { title: 'S', marks: { m: { pos, face } } } } } });
+      const m = tbl.DT_Marks[0] as unknown as { Location: { X: number; Y: number }; FaceLocation: { X: number; Y: number }; Yaw: number; MeshYaw: number };
+      const want = yawOf(m.FaceLocation.X - m.Location.X, m.FaceLocation.Y - m.Location.Y);
+      // the model's authored front (three.js local +Z) through the import mapping and MeshYaw
+      const f = ueWorld([0, 0, 1], { X: 0, Y: 0, Z: 0 }, m.MeshYaw);
+      expect(yawOf(f[0], f[1])).toBeCloseTo(want, 3);
+      // a Character: actor +X at Yaw; its mesh component at -90 relative gives the same mesh yaw
+      expect(m.Yaw).toBeCloseTo(((want + 540) % 360) - 180, 3);
+      const meshInCharacter = ueWorld([0, 0, 1], { X: 0, Y: 0, Z: 0 }, m.Yaw - 90);
+      expect(yawOf(meshInCharacter[0], meshInCharacter[1])).toBeCloseTo(want, 3);
+    }
+  });
+
+  it("the committed 1_4 June mark faces her FaceLocation in Unreal (ENG r3 #1's worked example)", () => {
+    const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning, sets, assets });
+    const june = t.DT_Marks.find((r) => r.Name === '1_4__june') as unknown as { Location: { X: number; Y: number }; FaceLocation: { X: number; Y: number }; HasFace: boolean; Yaw: number; MeshYaw: number } | undefined;
+    expect(june).toBeDefined();
+    expect(june!.HasFace).toBe(true);
+    const want = yawOf(june!.FaceLocation.X - june!.Location.X, june!.FaceLocation.Y - june!.Location.Y);
+    const f = ueWorld([0, 0, 1], { X: 0, Y: 0, Z: 0 }, june!.MeshYaw);
+    expect(yawOf(f[0], f[1])).toBeCloseTo(want, 3);
+    expect(Math.cos((june!.Yaw - want) * D)).toBeCloseTo(1, 6);
+  });
+
+  it("Leah's spawn yaw is a facing (no mesh offset): her forward lands on UE yaw -yaw", () => {
+    for (const yaw of [0, 45, 138, -90]) {
+      const fwd: V = [-Math.sin(yaw * D), 0, -Math.cos(yaw * D)];
+      const u = asUE(fwd);
+      expect(Math.cos((toUEYaw(yaw) - yawOf(u[0], u[1])) * D)).toBeCloseTo(1, 6);
+    }
   });
 });

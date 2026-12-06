@@ -10,8 +10,16 @@
 //   positive turns right (clockwise seen from above).
 //
 //   UE.X = -z * 100, UE.Y = x * 100, UE.Z = y * 100   (determinant -1: the handedness flip)
-//   UE yaw = -yaw
+//   UE yaw = -yaw                      (a facing: Leah, a camera, a Character actor's +X)
 //   Box size (x, y, z) -> UE box extent (half size): (z, x, y) * 50
+//
+// Meshes (characters and props) and their yaw: see MESH_REST_YAW below. In short, every
+// model is authored in Blender facing -Y, which three.js loads facing +Z (rotY 0) and
+// Unreal imports resting facing +Y (yaw 90). A model turned rotY degrees in three.js
+// faces UE yaw 180 - rotY, so:
+//   StaticMeshActor / SkeletalMeshActor / mesh component in world space: Yaw = 90 - rotY
+//   Character actor (+X forward capsule, mesh component at the usual -90):  Yaw = 180 - rotY
+//   mesh scale (three.js local x, y, z) -> UE local (X, Y, Z) = (x, z, y)
 //   Vertical fov (4:3, 320x240) -> UE horizontal fov: 2 * atan(tan(v / 2) * 4 / 3)
 //
 // Ids are kept as row names (stable keys between tables). Times stay in seconds.
@@ -57,6 +65,46 @@ export function toUEYaw(yawDeg) {
   return wrapDeg(-yawDeg);
 }
 
+/**
+ * The yaw at which an imported mesh rests in Unreal: +Y (90 degrees), for skeletal and
+ * static meshes alike. Derivation (all frames as documented in CLAUDE.md):
+ *  - Blender (Z up, right-handed): models face -Y.
+ *  - glTF / three.js (Y up, right-handed): Blender (x, y, z) -> (x, z, -y), so the model faces
+ *    +Z at rotY 0, and rotY turns it about +Y (counter-clockwise from above).
+ *  - FBX (charkit.export_fbx_unreal / propkit.export_fbx): Blender's own frame, declared Z up,
+ *    -Y forward. Unreal's importer (Convert Scene on, Force Front X Axis off) converts that to
+ *    its Z-up frame without a turn and flips handedness by negating Y: Blender (x, y, z) ->
+ *    UE local (x, -y, z). The -Y front becomes +Y: the mesh rests facing UE +Y, like the UE5
+ *    Mannequin. In three.js-local terms: UE local = (x, z, y).
+ *  - World: UE = (-z, x, y) (toUELocation). Mesh local M_l = (x, z, y); a three.js turn R(rotY)
+ *    must equal Q * M_l with Q a UE rotation: Q = M_w R M_l^-1 is the yaw 90 - rotY (and the
+ *    two maps both have determinant -1, so Q is a proper rotation: nothing is mirrored).
+ */
+export const MESH_REST_YAW = 90;
+
+/**
+ * A three.js model turn (rotY degrees about +Y; 0 = as authored, facing +Z) -> the Unreal yaw
+ * of an actor that shows the mesh directly (StaticMeshActor, SkeletalMeshActor, or a mesh
+ * component's world rotation): 90 - rotY.
+ */
+export function toUEMeshYaw(rotYDeg) {
+  return wrapDeg(MESH_REST_YAW - rotYDeg);
+}
+
+/**
+ * The same turn as the direction the model faces in Unreal (180 - rotY): the yaw of a
+ * Character actor (its +X is forward; the mesh component sits at the usual -90 relative),
+ * an AI's focal direction, a "face this way" target.
+ */
+export function toUEFacingYaw(rotYDeg) {
+  return wrapDeg(180 - rotYDeg);
+}
+
+/** A three.js model scale (local x, y, z) -> the UE actor scale (local X, Y, Z) = (x, z, y). */
+export function toUEMeshScale(sc) {
+  return { X: r4(sc[0]), Y: r4(sc[2]), Z: r4(sc[1]) };
+}
+
 /** Vertical fov (degrees) at an aspect ratio -> horizontal fov (degrees), what a CineCamera/CameraComponent takes. */
 export function vfovToHfov(vfovDeg, aspect = 4 / 3) {
   const v = (vfovDeg * Math.PI) / 180;
@@ -86,7 +134,9 @@ const isVec3 = (v) => Array.isArray(v) && v.length === 3 && v.every((n) => typeo
  *  - `offset` (a vector relative to something, axis-aligned with the world;
  *    each component keeps its own meaning, e.g. cine_rim's absolute height in
  *    y) -> `Offset` (UE axes, cm: Offset.X = -z * 100, Y = x * 100, Z = y * 100);
- *  - `yaw` -> UE `Yaw`.
+ *  - `yaw` -> UE `Yaw`: a player / camera yaw (test_room.cine_mark teleports Leah to it), so
+ *    -yaw like DT_Spawns. A payload that turns a model would name it `rotY` and convert with
+ *    toUEMeshYaw (none does yet).
  * Everything else (reach, power, follow...) is passed through unchanged, so a
  * distance in metres must not be named `pos`/`offset` and stays in metres.
  */
@@ -336,8 +386,8 @@ export const SCENE_COLUMNS = {
   'interactables.sound': 'DT_Interactables.Sound',
   marks: 'DT_Marks.Mark',
   'marks.pos': 'DT_Marks.Location',
-  'marks.yaw': 'DT_Marks.Yaw',
-  'marks.face': 'DT_Marks.HasFace / DT_Marks.FaceLocation / DT_Marks.Yaw',
+  'marks.yaw': 'DT_Marks.Yaw / DT_Marks.MeshYaw',
+  'marks.face': 'DT_Marks.HasFace / DT_Marks.FaceLocation / DT_Marks.Yaw / DT_Marks.MeshYaw',
   'marks.model': 'DT_Marks.Model',
   paths: 'DT_Paths.Path',
   'paths.model': 'DT_Paths.Model',
@@ -390,9 +440,11 @@ function meshName(assets, id) {
 
 /**
  * DT_SetPlacements: every static prop of every set (src/data/sets.json), one row each, in the
- * set's order. Location is the pivot (base centre) in UE axes and cm; Rotation the yaw (sign
- * flipped: UE yaw turns right); Scale in UE axes (X = three z, Y = x, Z = y); WaterExtent the
- * puddle's film collider half size (cm, UE X/Y); Cell the 6 m culling cell "<ix>_<iz>" of the
+ * set's order. Location is the pivot (base centre) in UE axes and cm; Rotation and Scale are the
+ * StaticMeshActor's (Yaw = 90 - rotY, toUEMeshYaw: the mesh rests facing UE +Y; Scale in the
+ * mesh's local axes, toUEMeshScale: X = three.js local x, Y = z, Z = y); WaterExtent the
+ * puddle's film collider half size (cm) in the actor's local frame (a box component under it:
+ * X = the authored [x], Y = [z]); Cell the 6 m culling cell "<ix>_<iz>" of the
  * pivot (three.js frame: floor(x / cell), floor(z / cell)) for a set with `cullCell`. Row names
  * are `<set>_<name>` for a named row, else `<set>_<index, 3 digits>`.
  */
@@ -410,14 +462,15 @@ export function setTables(sets, assets) {
         Asset: p.asset,
         Mesh: meshName(assets, p.asset),
         Location: toUELocation(p.pos),
-        Rotation: { Pitch: 0, Yaw: toUEYaw(p.rotY ?? 0), Roll: 0 },
-        Scale: { X: r4(sc[2]), Y: r4(sc[0]), Z: r4(sc[1]) },
+        // the StaticMeshActor's rotator and scale (the mesh rests facing UE +Y: MESH_REST_YAW)
+        Rotation: { Pitch: 0, Yaw: toUEMeshYaw(p.rotY ?? 0), Roll: 0 },
+        Scale: toUEMeshScale(sc),
         Collide: p.collide !== false,
         Soft: !!p.soft,
         Surface: p.surface ?? '',
         EmitSlot: p.emit ?? '',
         HasWater: !!p.water,
-        WaterExtent: p.water ? { X: toCm(p.water[1]), Y: toCm(p.water[0]) } : { X: 0, Y: 0 },
+        WaterExtent: p.water ? { X: toCm(p.water[0]), Y: toCm(p.water[1]) } : { X: 0, Y: 0 },
         HasMirror: p.mirrorY !== undefined,
         MirrorZCm: p.mirrorY !== undefined ? toCm(p.mirrorY) : 0,
         Variant: p.variant ?? '',
@@ -535,7 +588,10 @@ export function sceneTables(scenes) {
         Scene: id,
         Mark: name,
         Location: toUELocation(m.pos),
-        Yaw: toUEYaw(markYawDeg(m)),
+        // the direction the model faces (a Character actor's yaw) and the yaw of the mesh
+        // itself placed as a SkeletalMeshActor / StaticMeshActor (90 degrees less)
+        Yaw: toUEFacingYaw(markYawDeg(m)),
+        MeshYaw: toUEMeshYaw(markYawDeg(m)),
         HasFace: !!m.face,
         FaceLocation: m.face ? toUELocation([m.face[0], m.pos[1], m.face[1]]) : { X: 0, Y: 0, Z: 0 },
         Model: m.model ?? '',
