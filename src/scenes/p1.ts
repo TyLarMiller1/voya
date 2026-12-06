@@ -37,8 +37,15 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     (updateGaze: never against the player's own look or step; ART / FEEL r7); on "Leah,
  *     baby" the look-at skips that wait for tuning handoverPull s, so her mother's face is in the
  *     frame for the hand-over from any heading (ART r8 #6). The move hint (WASD MOVE / MOUSE
- *     LOOK) waits for the family's talk to end or tuning moveHintAfter s, never once she has
- *     moved and looked (updateMoveHint; FEEL r8 #7).
+ *     LOOK) comes in the calm a beat after the move is hers (tuning moveHintDelay) and goes once
+ *     she has walked ~1 m and looked round, after 6 s, or at once when the dread begins; never
+ *     over a scare or the run to the closet (updateMoveHint; ART r9 #5).
+ *     Her free time means something (FEEL r9 #9): two things in the room answer her, in the
+ *     script's stage directions and with no words of hers (scenes.json p1 interactables, sound
+ *     and caption only): the living room's CRT, turned up ("They don't like the noise": its hiss
+ *     and picture swell and stay up), and the barricade ("Furniture pushed against the door":
+ *     pushed, it creaks and holds, the chair on top judders). p1_opening is not a progression
+ *     sequence, so their prompts are not held while the family talks (neither plays a line).
  *     As the picture comes up the move is hers (FEEL r5 #3), at a frightened child's pace
  *     (tuning openingPace), in a living
  *     room closed by what is in it: the blackout curtain nailed across the hall arch ("Lights
@@ -58,7 +65,9 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     arch (mark mother_arch) and drags the curtain aside to the jamb (tuning arch*); every TV in the
  *     flat flickers at once, the father turns: "Closet. Now." Objective p1_closet, flag
  *     p1_closet_now, a checkpoint save (spawn closet_now). The move is free.
- *  3. The walk: hall, Leah's room, the closet. The TV battery (scenes.json tvBattery, see
+ *  3. The walk: hall, Leah's room, the closet (her clothes hang across its mouth from her own rail
+ *     at eye height: she stops against them standing and crawls in under the hems; the crouch
+ *     hint comes back whenever she stands pressed against them, updateWalkHints). The TV battery (scenes.json tvBattery, see
  *     flat/tvBattery.ts) drains while she moves, never while she stands still; low, the
  *     static falters (screen, its light, the hiss, the battery lamp). Tuned (FEEL r5 #1) so a
  *     careful walk on the shortest route (~7.2 s) ends at ~0.67, far above `low` 0.4, with
@@ -181,10 +190,14 @@ const GAZE_EASE_IN = 1.0;
 /** The kneel's own last step (m): she walks to this short of her kneeling place, then steps down into it. */
 const KNEEL_LAST_STEP = 0.18;
 /**
- * The closet's low rail (SM_Flat_ClosetInside, game z -7.75, 0.98 m up) stops her standing in the
- * doorway; the crouch hint shows once she is this close to it (world z, m), standing.
+ * The teaching hints (ui.json hints `move`, `crouch`) are one-shot per save in Hud.hint (a story
+ * flag `hint_<id>`); a hint that must come back when she is stuck again clears that flag first
+ * (P1Scene.hintAgain). The closet's mouth: her own rail across it (SM_Flat_ClosetInside, tuning
+ * railZ), her clothes hanging from it to a hem at ~1 m, so standing she stops against a curtain
+ * of clothes at eye height and the gap under the hems is the way in; pressed against it standing
+ * for tuning railStuckFor s (within tuning railStuck of where the clothes stop her), the crouch
+ * hint comes back, every time (FEEL r9 #2, ART r9 #4).
  */
-const CROUCH_HINT_Z = -6.7;
 /**
  * P.1's mix (FEEL r5 #5), BS.1770 at AudioSystem.outputNode, default volumes (headless run, 100 ms
  * blocks; L = the mean K-weighted level over the window): the opening's lines sit at L -16.5..-18.4,
@@ -311,7 +324,18 @@ export default class P1Scene extends FlatScene {
     ledBlinkEmpty: this.tuningValue('ledBlinkEmpty', 2.2),
     holdCarryPitch: this.tuningValue('holdCarryPitch', -6),
     holdCarryYaw: this.tuningValue('holdCarryYaw', -4),
-    moveHintAfter: this.tuningValue('moveHintAfter', 30),
+    moveHintDelay: this.tuningValue('moveHintDelay', 1.0),
+    moveHintMoved: this.tuningValue('moveHintMoved', 1.0),
+    moveHintLooked: this.tuningValue('moveHintLooked', 20),
+    moveHintStuck: this.tuningValue('moveHintStuck', 10),
+    crouchHintZ: this.tuningValue('crouchHintZ', -6.7),
+    railZ: this.tuningValue('railZ', -7.75),
+    railStuck: this.tuningValue('railStuck', 0.35),
+    railStuckFor: this.tuningValue('railStuckFor', 0.6),
+    railTvMin: this.tuningValue('railTvMin', 0.1),
+    crtUp: this.tuningValue('crtUp', 2.2),
+    crtUpGlide: this.tuningValue('crtUpGlide', 0.5),
+    barricadeShake: this.tuningValue('barricadeShake', 0.5),
     handoverPull: this.tuningValue('handoverPull', 2.4),
     crackPullRate: this.tuningValue('crackPullRate', 0.9),
     crackPullPitch: this.tuningValue('crackPullPitch', 2),
@@ -428,12 +452,25 @@ export default class P1Scene extends FlatScene {
   private handoverPullLeft = 0;
   private pullYaw = 0;
   private pullPitch = 0;
-  /** Seconds of the opening so far, and whether its family talk (p1_opening) has ended: the move hint waits for either. */
-  private openingT = 0;
-  private openingTalkDone = false;
-  /** The player has looked / moved since the opening began (the move hint is not needed then). */
-  private lookedOnce = false;
-  private movedOnce = false;
+  /** Seconds she has been free to move in the opening (the move hint comes tuning moveHintDelay s in). */
+  private freeT = 0;
+  /** The opening's family talk (p1_opening) has ended (scripts/smoke.cjs reads it). */
+  openingTalkDone = false;
+  /** How far (m) she has walked in the opening, and how much (rad) the player has turned the look. */
+  private movedM = 0;
+  private lookedRad = 0;
+  /** The dread has begun (the long silence outside): no teaching hint from here until the walk. */
+  private dread = false;
+  /** Seconds of the walk without her having moved tuning moveHintMoved (the move hint comes back after moveHintStuck), and her walk so far (m). */
+  private walkStillT = 0;
+  private walkM = 0;
+  /** Seconds she has stood pressed against the clothes on her rail (the crouch hint comes back after railStuckFor). */
+  private railT = 0;
+  /** The kitchen chair upturned on the barricade (it judders when she pushes the barricade), its rest yaw, and seconds left of the judder. */
+  private barricadeChair: THREE.Object3D | null = null;
+  private chairShake = 0;
+  /** The living room CRT turned up (the examine p1_crt): its hiss and picture x this. */
+  private crtBoost = 1;
   /** The p1_closet trigger's box on the floor plan (min x, min z, max x, max z), for this.tune.closetForgive. */
   private closetBox: [number, number, number, number] | null = null;
   /** The battery lamp's materials (scripts/smoke.cjs reads them). */
@@ -471,6 +508,7 @@ export default class P1Scene extends FlatScene {
     const cm = this.mark('barricade_chair');
     const chair = this.addModel('model.prop.chair', cm.pos, cm.yaw);
     chair.rotation.set(Math.PI, THREE.MathUtils.degToRad(cm.yaw), 0, 'YXZ');
+    this.barricadeChair = chair;
     // the blackout: a curtain nailed across the hall arch, keeping the candles out of the hall's
     // windows; her mother drags it aside at the stairwell (mark arch_blanket, a soft collider)
     this.arch = this.addArchBlanket('arch_blanket', 0);
@@ -751,9 +789,9 @@ export default class P1Scene extends FlatScene {
     if (!live(await this.wait(this.tune.fadeIn - 0.6))) return;
     // the move and the look are hers (the curtained arch, the barricade and the furniture keep
     // her in the living room). The hint saying so (MOVE and LOOK only: running costs the set's
-    // battery; ui.json hints.move) waits for the family's talk to end, or tuning moveHintAfter
-    // s, and is never shown once she has moved and looked: it never sits over the faces during
-    // the most intimate lines (FEEL r8 #7; updateMoveHint)
+    // battery; ui.json hints.move) comes a beat after the move is hers, in the calm before
+    // anything happens, and goes once she has walked about a metre and looked round (or after
+    // its seconds); never over the dread (updateMoveHint; ART r9 #5)
     if (!this.motherStep && !this.handover) this.holdHer(false);
     // a progression sequence: cut short, the beat goes on all the same (never stranded)
     await ctx.dialogue.play('p1_opening');
@@ -763,7 +801,9 @@ export default class P1Scene extends FlatScene {
     this.kneelToHer();
     this.startHandover();
     if (!live(await this.wait(this.tune.handoverToHush))) return;
-    // a long silence outside
+    // a long silence outside: the dread begins, and no teaching hint sits over it
+    this.dread = true;
+    if (ctx.hud.hintShown === 'move') ctx.hud.hideHint();
     this.rain?.setVolume(0, 3.0);
     this.siren?.setVolume(0, 2.2);
     ctx.audio.setRoomTone(0.25, 2.6);
@@ -883,9 +923,12 @@ export default class P1Scene extends FlatScene {
     if (this.arch.drawn < 1 && !this.arch.tween) this.drawArch(this.arch, 1, 0.6);
     ctx.input.unlock('p1:opening');
     ctx.input.moveScale = 1;
-    // once per save (a restart may not have seen it), and only if she has not moved yet ("Closet.
-    // Now." brings it back for a player who only listened): the move and look keys or pad glyphs
-    if (!this.movedOnce) ctx.hud.hint('move');
+    // no hint on the run to the closet: the move hint comes back only if she stands there,
+    // not moving, for tuning moveHintStuck s (updateWalkHints)
+    this.dread = false;
+    this.walkStillT = 0;
+    this.walkM = 0;
+    this.railT = 0;
     ctx.flags.set('p1_closet_now', true);
     if (ctx.objectives.current !== 'p1_closet') ctx.objectives.set('p1_closet');
     this.battery.reset();
@@ -1076,6 +1119,14 @@ export default class P1Scene extends FlatScene {
       });
     } else if (name === 'p1.hold_still') {
       void this.holdStill();
+    } else if (name === 'p1.crt_up') {
+      // the examine p1_crt (scenes.json): she turns the living room set up. "They don't like the
+      // noise": its hiss and picture swell (tuning crtUp, over crtUpGlide s) and stay up
+      this.crtBoost = this.tune.crtUp;
+      this.crtHiss?.setVolume((this.def.sounds?.crt_hiss?.volume ?? 0.03) * this.tune.crtUp, this.tune.crtUpGlide);
+    } else if (name === 'p1.barricade') {
+      // the examine p1_barricade: she pushes the barricade; it creaks and holds, the chair on top judders
+      this.chairShake = this.tune.barricadeShake;
     } else if (name === 'p1.hall') {
       // she has gone on ahead of her mother: the mother is next seen at the closet
       if (!this.inView(this.mother.obj, 1.0)) this.mother.obj.visible = false;
@@ -1269,7 +1320,6 @@ export default class P1Scene extends FlatScene {
     const fwd = (input.isDown(MOVE_KEYS[0]) ? 1 : 0) - (input.isDown(MOVE_KEYS[1]) ? 1 : 0);
     const side = (input.isDown(MOVE_KEYS[3]) ? 1 : 0) - (input.isDown(MOVE_KEYS[2]) ? 1 : 0);
     const pushing = fwd !== 0 || side !== 0;
-    if (pushing) this.movedOnce = true;
     const yaw = ctx.player.yaw;
     let tx = 0;
     let tz = 0;
@@ -1331,8 +1381,10 @@ export default class P1Scene extends FlatScene {
     const p = ctx.player;
     const looked = !Number.isNaN(this.gazeYaw) && (Math.abs(p.yaw - this.gazeYaw) > 1e-4 || Math.abs(p.pitch - this.gazePitch) > 1e-4);
     const v = p.velocity;
-    if (looked) this.lookedOnce = true;
-    if (v.x * v.x + v.z * v.z > 0.01) this.movedOnce = true;
+    if (looked) {
+      this.lookedRad += Math.abs(p.yaw - this.gazeYaw) + Math.abs(p.pitch - this.gazePitch);
+    }
+    if (this.free) this.movedM += Math.sqrt(v.x * v.x + v.z * v.z) * dt;
     if (looked || v.x * v.x + v.z * v.z > 0.01) this.gazeWait = 0;
     else this.gazeWait += dt;
     // on the hand-over the look-at skips its idle wait (handoverPullLeft): a player who just
@@ -1350,14 +1402,69 @@ export default class P1Scene extends FlatScene {
   }
 
   /**
-   * The opening's move hint (ui.json hints.move): once the family's talk has ended or tuning
-   * moveHintAfter s in, while the move is hers, unless she has already moved and looked (then
-   * she knows). Hud.hint shows it once per save and takes it down after its `seconds`.
+   * The opening's move hint (ui.json hints.move, WASD MOVE / MOUSE LOOK or the pad's sticks): it
+   * comes tuning moveHintDelay s after the move is first hers, in the calm of the family's first
+   * lines, unless she has already walked and looked; it goes once she has walked tuning
+   * moveHintMoved m and turned the look tuning moveHintLooked degrees (or after its ui.json
+   * seconds, 6), and at once when the dread begins (opening(): the long silence outside). Never
+   * over a scare or the run to the closet (ART r9 #5; FEEL r9). Hud.hint shows it once per save.
    */
   private updateMoveHint(dt: number, ctx: GameContext): void {
-    this.openingT += dt;
-    if (!this.free || (this.movedOnce && this.lookedOnce)) return;
-    if (this.openingTalkDone || this.openingT >= this.tune.moveHintAfter) ctx.hud.hint('move');
+    if (this.free) this.freeT += dt;
+    const learnt = this.movedM >= this.tune.moveHintMoved && this.lookedRad >= THREE.MathUtils.degToRad(this.tune.moveHintLooked);
+    if (ctx.hud.hintShown === 'move') {
+      if (learnt || this.dread) ctx.hud.hideHint();
+      return;
+    }
+    if (!this.free || this.dread || learnt || this.freeT < this.tune.moveHintDelay) return;
+    ctx.hud.hint('move');
+  }
+
+  /**
+   * The walk's teaching hints, re-armed on the stuck condition (FEEL r9 #2: a hint a player
+   * missed must come back when they are stuck in that situation, never just once):
+   *  - move: she has not walked tuning moveHintMoved m since "Closet. Now." for moveHintStuck s
+   *    (standing still costs nothing: this is a player who does not know how to move);
+   *  - crouch: first on the way in (past tuning crouchHintZ, standing, nothing else up), then
+   *    every time she stands pressed against the clothes on her rail (within railStuck of where
+   *    they stop her, standing) for railStuckFor s; crouched, it goes (she is doing it).
+   * Allocation-free. Unreal: the same conditions on the HUD's hint widget (DT_Hints).
+   */
+  private updateWalkHints(dt: number, ctx: GameContext): void {
+    const p = ctx.player;
+    const v = p.velocity;
+    const shown = ctx.hud.hintShown;
+    this.walkM += Math.sqrt(v.x * v.x + v.z * v.z) * dt;
+    if (this.walkM < this.tune.moveHintMoved) {
+      this.walkStillT += dt;
+      if (this.walkStillT >= this.tune.moveHintStuck && shown === null) {
+        this.walkStillT = 0;
+        this.hintAgain('move');
+      }
+    } else if (shown === 'move') ctx.hud.hideHint();
+    if (p.state.crouched) {
+      this.railT = 0;
+      if (shown === 'crouch') ctx.hud.hideHint(); // done: it goes
+      return;
+    }
+    // pressed against her clothes, standing: the radius stops her about railZ + radius + 0.05
+    const stop = this.tune.railZ + p.tuning.radius + 0.05;
+    const atRail = Math.abs(p.position.x) < 0.5 && p.position.z < stop + this.tune.railStuck && p.position.z > this.tune.railZ;
+    this.railT = atRail ? this.railT + dt : 0;
+    if (!this.crouchTaught && p.position.z < this.tune.crouchHintZ && shown === null) {
+      this.crouchTaught = true;
+      ctx.hud.hint('crouch');
+    } else if (this.railT >= this.tune.railStuckFor && shown !== 'crouch') {
+      this.crouchTaught = true;
+      this.railT = 0;
+      this.hintAgain('crouch');
+    }
+  }
+
+  /** Show a one-shot hint again (Hud.hint shows each once per save: its `hint_<id>` flag is cleared first). */
+  private hintAgain(id: string): void {
+    this.ctx.flags.set(`hint_${id}`, false);
+    this.ctx.hud.hint(id);
   }
 
   /**
@@ -1424,13 +1531,14 @@ export default class P1Scene extends FlatScene {
       this.battery.update(dt, moving, p.state.running, this.nearCloset(p.position.x, p.position.z) ? this.tune.closetFloor : 0);
       if (this.battery.dead) void this.fail();
       else if (this.battery.low) ctx.hud.hint('battery'); // once per save (ui.json hints.battery)
-      // hiding is taught where it is needed: at the closet, where her low rail stops her standing
-      // (SM_Flat_ClosetInside: she ducks under it; FEEL r7 #4), once the move hint has gone
-      // (ui.json hints.crouch: the crouch key, "Get down. Crawl in.")
-      else if (!this.crouchTaught && !p.state.crouched && p.position.z < CROUCH_HINT_Z && ctx.hud.hintShown === null) {
-        this.crouchTaught = true;
-        ctx.hud.hint('crouch');
-      } else if (p.state.crouched && ctx.hud.hintShown === 'crouch') ctx.hud.hideHint(); // done: it goes
+      // hiding is taught where it is needed: at the closet, where the clothes on her rail stop
+      // her standing (SM_Flat_ClosetInside: she ducks under the hems; FEEL r7 #4), and again
+      // whenever she stands pressed against them (ui.json hints.crouch: "Get down. Crawl in.")
+      if (!this.battery.dead) this.updateWalkHints(dt, ctx);
+      // pressed close to the clothes, the set's light comes back toward her so it falls on them,
+      // never behind them (tuning railTvMin: the nearest it comes, m ahead of her eye)
+      const ahead = Math.min(this.tune.walkTvAhead, Math.max(this.tune.railTvMin, p.position.z - this.tune.railZ - 0.12));
+      if (this.tvLight.parent === this.view) this.tvLight.position.z = -ahead;
     }
     // the mother steps in to Leah and kneels (this.tune.kneelIn), the set riding in her hands
     if (this.motherStep) {
@@ -1550,8 +1658,14 @@ export default class P1Scene extends FlatScene {
       const glow = !this.fatherDead && g > 0.3;
       for (let i = 0; i < this.fatherGlow.length; i++) this.fatherGlow[i].visible = glow;
     }
-    if (this.crtScreen) this.crtScreen.userData.staticGain = this.crtDead ? 0 : fk;
-    if (!this.crtDead) this.crtLight.intensity = 1.2 * fk * (0.8 + 0.8 * (k - 0.82));
+    if (this.crtScreen) this.crtScreen.userData.staticGain = this.crtDead ? 0 : fk * (this.crtBoost > 1 ? 1.25 : 1);
+    if (!this.crtDead) this.crtLight.intensity = 1.2 * fk * (0.8 + 0.8 * (k - 0.82)) * (this.crtBoost > 1 ? 1.3 : 1);
+    // the barricade pushed: the upturned chair on top judders and settles (examine p1_barricade)
+    if (this.chairShake > 0 && this.barricadeChair) {
+      this.chairShake = Math.max(0, this.chairShake - dt);
+      const a = this.chairShake / this.tune.barricadeShake;
+      this.barricadeChair.rotation.z = (calm ? 0.4 : 1) * 0.035 * a * a * Math.sin(this.chairShake * 47);
+    }
     // the candles' light gutters with their flames
     const gut = 0.86 + (calm ? 0.25 : 1) * (0.08 * Math.sin(t * 9.3) * Math.sin(t * 3.7) + (calm ? 0 : 0.06 * Math.sin(t * 23.1)));
     // the opening: the barricade candle (it gutters, it does not flicker with the screens)

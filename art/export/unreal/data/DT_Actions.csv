@@ -12,6 +12,10 @@ test_room__test_call_rings__Actions__1,DT_Triggers,test_room__test_call_rings,Ac
 test_room__test_checkpoint_corridor__Actions__0,DT_Triggers,test_room__test_checkpoint_corridor,Actions,0,checkpoint,test_corridor,,False,False,0,,,,corridor,-1,-1,
 p1__p1_closet__Actions__0,DT_Triggers,p1__p1_closet,Actions,0,cutscene,p1_closet,,False,False,0,,,,,-1,-1,
 p1__p1_hall__Actions__0,DT_Triggers,p1__p1_hall,Actions,0,emit,,,False,False,0,p1.hall,,,,-1,-1,
+p1__p1_crt__Actions__0,DT_Interactables,p1__p1_crt,Actions,0,flag,,p1_crt_up,False,True,0,,,,,-1,-1,
+p1__p1_crt__Actions__1,DT_Interactables,p1__p1_crt,Actions,1,emit,,,False,False,0,p1.crt_up,,,,-1,-1,
+p1__p1_barricade__Actions__0,DT_Interactables,p1__p1_barricade,Actions,0,flag,,p1_barricade_pushed,False,True,0,,,,,-1,-1,
+p1__p1_barricade__Actions__1,DT_Interactables,p1__p1_barricade,Actions,1,emit,,,False,False,0,p1.barricade,,,,-1,-1,
 1_1__1_1_wake__Actions__0,DT_Triggers,1_1__1_1_wake,Actions,0,cutscene,1_1_wake,,False,False,0,,,,,-1,-1,
 1_1__1_1_broadcast__Actions__0,DT_Triggers,1_1__1_1_broadcast,Actions,0,dialogue,,,False,False,0,,1_1_broadcast,,,-1,-1,
 1_1__1_1_creak_couch__Actions__0,DT_Triggers,1_1__1_1_creak_couch,Actions,0,emit,,,False,False,0,1_1.creak,,,,-1,-1,"{""Location"":{""X"":-115,""Y"":-130,""Z"":2}}"
