@@ -73,6 +73,15 @@ FDOOR = (1.35, 2.35, 2.15)         # x0, x1, head
 BDOOR = (1.6, 2.5, 2.1)
 FRONT_T = 0.2
 DADO = 1.0
+# shell overlap (m): every face of the shell runs this far past each join (walls below the
+# floor, above the ceiling and past the corners; floor and ceiling under/over the walls;
+# reveals into the wall), so a seam opened by the vertex snap shows the shell, never the sky
+OVER = 0.1
+# the backing faces inside the front (0.2) and back (0.12) walls, this deep behind the room face:
+# a crack along a reveal shows the inside of the wall
+BACKING = (0.08, 0.06)
+BACK_IN = 0.02
+BEHIND = 0.05
 
 
 def TR(x, y, z):
@@ -595,6 +604,24 @@ def wall(m, o, u, v, U, holes, pick=None):
                 tiles(m, oo, u, v, b - a, hi - lo, reg, 1.0, 1.0)
 
 
+def wall_overlap(m, o, u, v, U, e=OVER):
+    """A wall face's overlap strips: below the floor, above the ceiling, past both ends (hidden by the joins)."""
+    tiles(m, o - u * e - v * e, u, v, U + 2 * e, e, R_WAINS, 1.0, 1.0)
+    tiles(m, o - u * e + v * H, u, v, U + 2 * e, e, R_WALL, 1.0, 1.0)
+    for a in (-e, U):
+        lo = o + u * a
+        tiles(m, lo, u, v, e, DADO, R_WAINS, 1.0, 1.0)
+        tiles(m, lo + v * DADO, u, v, e, H - DADO, R_WALL, 1.0, 1.0)
+
+
+def plane_ring(m, o, u, v, U, V, reg, e=OVER):
+    """The ring of a floor or ceiling face past its edges (o, u, v, U, V as for tiles): under/over the walls."""
+    tiles(m, o - u * e - v * e, u, v, U + 2 * e, e, reg, 1.0, 1.0)
+    tiles(m, o - u * e + v * V, u, v, U + 2 * e, e, reg, 1.0, 1.0)
+    tiles(m, o - u * e, u, v, e, V, reg, 1.0, 1.0)
+    tiles(m, o + u * U, u, v, e, V, reg, 1.0, 1.0)
+
+
 def socket(name, at, parent):
     e = bpy.data.objects.new(name, None)
     e.empty_display_type = 'PLAIN_AXES'
@@ -639,6 +666,11 @@ def shell(mat):
             return R_FLOOR_WORN    # in front of the bench: decades of standing
         return None
     tiles(m, TR(-RX, 0, RZ), Vector((1, 0, 0)), Vector((0, 1, 0)), 2 * RX, 2 * RZ, R_FLOOR, 1.0, 1.0, floor_pick)
+    plane_ring(m, TR(-RX, 0, RZ), Vector((1, 0, 0)), Vector((0, 1, 0)), 2 * RX, 2 * RZ, R_FLOOR)
+    # the street door's threshold: the floor runs out through the wall to the footway's edge (z RZ +
+    # FRONT_T), with a dark sill under it down to the footway so the seam between them shows no sky
+    tiles(m, TR(FDOOR[0] - OVER, 0, RZ + FRONT_T), Vector((1, 0, 0)), Vector((0, 1, 0)), FDOOR[1] - FDOOR[0] + 2 * OVER, FRONT_T - OVER, R_FLOOR_WORN, 1.0, 1.0)
+    tiles(m, TR(FDOOR[0] - OVER, -0.06, RZ + FRONT_T + 0.25), Vector((1, 0, 0)), Vector((0, 1, 0)), FDOOR[1] - FDOOR[0] + 2 * OVER, FRONT_T + 0.15, R_WAINS, 1.0, 1.0)
 
     # ceiling (faces down): a leak's stain over the suit rack
     def ceil_pick(i, j):
@@ -646,19 +678,43 @@ def shell(mat):
         z = -RZ + j + 0.5
         return R_CEIL_STAIN if (x > 1.4 and -2.6 < z < -1.4) or (x < -2.0 and 2.5 < z < 3.5) else None
     tiles(m, TR(-RX, H, -RZ), Vector((1, 0, 0)), Vector((0, -1, 0)), 2 * RX, 2 * RZ, R_CEIL, 1.0, 1.0, ceil_pick)
+    plane_ring(m, TR(-RX, H, -RZ), Vector((1, 0, 0)), Vector((0, -1, 0)), 2 * RX, 2 * RZ, R_CEIL)
     # west, east, back, front walls (front: window and door holes)
     wall(m, TR(-RX, 0, RZ), Vector((0, 1, 0)), Vector((0, 0, 1)), 2 * RZ, [])
     wall(m, TR(RX, 0, -RZ), Vector((0, -1, 0)), Vector((0, 0, 1)), 2 * RZ, [])
     wall(m, TR(-RX, 0, -RZ), Vector((1, 0, 0)), Vector((0, 0, 1)), 2 * RX, [(BDOOR[0] + RX, BDOOR[1] + RX, 0, BDOOR[2])])
-    wall(m, TR(RX, 0, RZ), Vector((-1, 0, 0)), Vector((0, 0, 1)), 2 * RX,
-         [(RX - WIN[1], RX - WIN[0], WIN[2], WIN[3]), (RX - FDOOR[1], RX - FDOOR[0], 0, FDOOR[2])])
+    front_holes = [(RX - WIN[1], RX - WIN[0], WIN[2], WIN[3]), (RX - FDOOR[1], RX - FDOOR[0], 0, FDOOR[2])]
+    wall(m, TR(RX, 0, RZ), Vector((-1, 0, 0)), Vector((0, 0, 1)), 2 * RX, front_holes)
+    for o, u in ((TR(-RX, 0, RZ), Vector((0, 1, 0))), (TR(RX, 0, -RZ), Vector((0, -1, 0))),
+                 (TR(-RX, 0, -RZ), Vector((1, 0, 0))), (TR(RX, 0, RZ), Vector((-1, 0, 0)))):
+        wall_overlap(m, o, u, Vector((0, 0, 1)), 2 * RZ if abs(u.y) > 0 else 2 * RX)
+    # backing inside the front and back walls: what a crack along a reveal or a frame shows. Its
+    # holes are BACK_IN smaller than the openings, so it runs in behind the frames (they cover
+    # more than that), never into the clear opening
+    def shrink(h):
+        return (h[0] + BACK_IN, h[1] - BACK_IN, h[2] + BACK_IN if h[2] > 0 else h[2], h[3] - BACK_IN)
+    wall(m, TR(RX, 0, RZ + BACKING[0]), Vector((-1, 0, 0)), Vector((0, 0, 1)), 2 * RX, [shrink(h) for h in front_holes])
+    wall(m, TR(-RX, 0, -RZ - BACKING[1]), Vector((1, 0, 0)), Vector((0, 0, 1)), 2 * RX, [shrink((BDOOR[0] + RX, BDOOR[1] + RX, 0, BDOOR[2]))])
+    # and a closed backing box round the rest (the floor, the walls and the ceiling are tiled quad by
+    # quad, so a seam between two tiles can open too): the same surface BEHIND (m) behind each, so a
+    # crack anywhere shows the room's own wall, floor or ceiling a few centimetres deeper
+    e, d = OVER, BEHIND
+    tiles(m, TR(-RX - e, -d, RZ), Vector((1, 0, 0)), Vector((0, 1, 0)), 2 * RX + 2 * e, 2 * RZ + e, R_FLOOR, 1.0, 1.0)
+    tiles(m, TR(-RX - e, H + d, -RZ - e), Vector((1, 0, 0)), Vector((0, -1, 0)), 2 * RX + 2 * e, 2 * RZ + 2 * e, R_CEIL, 1.0, 1.0)
+    for o, u in ((TR(-RX - d, -e, RZ + e), Vector((0, 1, 0))), (TR(RX + d, -e, -RZ - e), Vector((0, -1, 0)))):
+        tiles(m, o, u, Vector((0, 0, 1)), 2 * RZ + 2 * e, H + 2 * e, R_WALL, 1.0, 1.0)
+    # the back (workshop) door is a closed set piece: the void behind its leaf is shut at the wall's
+    # outer face, so a seam between its stiles and panels shows a dark board, never the sky
+    tiles(m, TR(BDOOR[0] - e, -e, -RZ - 0.13), Vector((1, 0, 0)), Vector((0, 0, 1)), BDOOR[1] - BDOOR[0] + 2 * e, BDOOR[2] + 2 * e, R_PANEL, 1.0, 1.0)
     # reveals (front wall 0.2 thick, back 0.12): sides, heads, the window's sill board
     def reveal(x0, x1, y0, y1, z, t, sill=False):
         zz = z
-        # head (faces down)
-        m.quad([TR(x0, y1, zz), TR(x1, y1, zz), TR(x1, y1, zz + t), TR(x0, y1, zz + t)], R_WALL)
+        e = OVER
+        # head (faces down), run past the sides into the wall; the sides run past the head and the
+        # sill (or under the floor) the same way
+        m.quad([TR(x0 - e, y1, zz), TR(x1 + e, y1, zz), TR(x1 + e, y1, zz + t), TR(x0 - e, y1, zz + t)], R_WALL)
         for x, sgn in ((x0, 1), (x1, -1)):
-            pts = [TR(x, y0, zz), TR(x, y0, zz + t), TR(x, y1, zz + t), TR(x, y1, zz)]
+            pts = [TR(x, y0 - e, zz), TR(x, y0 - e, zz + t), TR(x, y1 + e, zz + t), TR(x, y1 + e, zz)]
             m.quad(pts[::-1] if sgn > 0 else pts, R_WALL)
         if sill:
             box3(m, (0.5 * (x0 + x1), y0 + 0.015, zz + t * 0.5 - 0.03), (x1 - x0 + 0.1, 0.03, t + 0.08), R_FRAME)

@@ -126,6 +126,15 @@ export interface DialogueSequence {
    * the interaction subsystem refuses uses while one plays.
    */
   progression?: boolean;
+  /**
+   * Trigger actions run when the sequence ends (not a phone call: those have
+   * phoneCall.onEnd): played through, or cut short while the game is playing or
+   * in a cutscene (a cutscene stops a progression line: the chain must still
+   * move on), never on the way out (QUIT TO TITLE stops it from the pause card).
+   * A scene's objective chain lives here (1.4: each talk sets the next
+   * objective). Unreal: the row's OnEnd actions, run by the dialogue subsystem.
+   */
+  onEnd?: TriggerAction[];
   lines: DialogueLine[];
 }
 
@@ -449,6 +458,55 @@ export interface SceneDef {
   titleView?: { pos: Vec3Tuple; look: Vec3Tuple; fov?: number };
   /** A scene where Leah carries the battery TV (P.1). */
   tvBattery?: TvBatteryDef;
+  /**
+   * Character and prop marks: where someone stands (or something is put) and which way
+   * they face, by a stable name the scene code reads (`BaseScene.mark(name)`). World frame
+   * below (metres, +Y up, -Z forward); exported as DT_Marks.
+   */
+  marks?: Record<string, MarkDef>;
+  /** Walker paths (a polyline someone walks, ping-pong): exported as DT_Paths. */
+  paths?: Record<string, PathDef>;
+  /**
+   * Scripted beat timelines a scene runs on game time (P.1's hold-still): each beat is a
+   * time in seconds from the timeline's start and an id the scene acts on. The timings and
+   * order live here; what each beat does is the scene's (its module comment and the beat's
+   * `note`). Exported as DT_Beats (Unreal: a Level Sequence's event track or a timeline).
+   */
+  beats?: Record<string, BeatDef[]>;
+}
+
+/**
+ * A mark (scenes.json `marks`), world frame: metres, +Y up, -Z forward, the floor y 0.
+ * Facing is either `yaw`, the model's turn about +Y in degrees as addModel / placeProp take it
+ * (0 = as authored: characters face +Z; positive turns left), or `face`, a point [x, z] the
+ * model turns to; neither = yaw 0. `model`: who or what stands there (documentation for the
+ * rebuild: the scene code picks the model).
+ */
+export interface MarkDef {
+  pos: Vec3Tuple;
+  yaw?: number;
+  face?: [number, number];
+  model?: string;
+}
+
+/** A walker path (scenes.json `paths`): points in the world frame, walked at `speed` m/s, starting `start` m along it. */
+export interface PathDef {
+  model?: string;
+  points: Vec3Tuple[];
+  speed: number;
+  start?: number;
+}
+
+/** One beat of a scene timeline (scenes.json `beats`). */
+export interface BeatDef {
+  /** Seconds from the timeline's start (beats run in this order). */
+  t: number;
+  /** What happens, by a name the scene's code handles. */
+  id: string;
+  /** Seconds the beat's own action takes (a walk, a turn, a flicker), when it has one. */
+  duration?: number;
+  /** What the beat does, for the rebuild (not read by the game). */
+  note?: string;
 }
 
 export interface ScenesData {
@@ -462,6 +520,57 @@ export interface ScenesData {
   titleBackdrop?: string;
   order: string[];
   scenes: Record<string, SceneDef>;
+}
+
+// ---------- sets.json ----------
+/*
+ * Level layouts: the static prop placements of every set (the flat, the apartment, Peter's
+ * home, Okoye's shop, the Main Street block), engine-agnostic. BaseScene.placeSet(setId, opts)
+ * lays a set down through placeProp. Frame: metres in the set's own frame, which is the
+ * world frame of the scenes that use it as is (three.js: right-handed, +Y up, -Z forward,
+ * the floor y 0); a scene may move a whole set (placeSet `offset` / `rotY`: 1.2's street).
+ * Exported as DT_SetPlacements (tools/export-unreal: cm, Z up, X forward, yaw sign flipped).
+ */
+export interface SetPlacement {
+  /** An assets.json model (an art/props SM_ static mesh). */
+  asset: string;
+  /** Pivot (the prop's base centre), metres. */
+  pos: Vec3Tuple;
+  /** Yaw in degrees about +Y (positive turns left; default 0). */
+  rotY?: number;
+  /** Scale about the pivot (colliders scale with it). */
+  scale?: Vec3Tuple;
+  /** false: its UCX_ hulls make no colliders (a decal, a rug, a thing on a shelf). Default true. */
+  collide?: boolean;
+  /** Soft colliders: walked round and brushed, never stood on (a holdall, a mattress). */
+  soft?: boolean;
+  /** Footstep surface of its colliders. */
+  surface?: Surface;
+  /** Material slot for its `emit_*` parts: the scene hands a material by this name (absent there = not drawn). */
+  emit?: string;
+  /** Water underfoot: a film-thin water collider of this half size [x, z] (m) under it, turned with it (a puddle decal). Added whenever the set is placed with colliders. */
+  water?: [number, number];
+  /** Mirrored in the plane y = mirrorY (a PS1 reflection under water): geometry only. */
+  mirrorY?: number;
+  /** Placed only when the scene asks for this variant (placeSet `variant`): the flat's night-only CRT. */
+  variant?: string;
+  /** A stable handle: placeSet hands this row's sockets / emits / colliders back under it; the scene can read its position. */
+  name?: string;
+  /** A section label (Unreal: the outliner folder): `far_*` rows are the streets past 1.1b's barriers. */
+  tag?: string;
+}
+
+export interface SetDef {
+  /** The set's frame in words: origin, axes, extents. */
+  frame: string;
+  /** Culling cell size in metres (1.1b: each cell of pivots is its own batch set; DT_SetPlacements `Cell`). */
+  cullCell?: number;
+  placements: SetPlacement[];
+}
+
+export interface SetsData {
+  version: number;
+  sets: Record<string, SetDef>;
 }
 
 // ---------- objectives.json ----------

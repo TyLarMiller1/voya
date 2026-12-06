@@ -3,7 +3,7 @@ import type { GameContext } from './Game';
 import type { GoToOptions } from './SceneManager';
 import { CollisionWorld } from './Collision';
 import type { Surface, Vec3Tuple } from './types';
-import type { SceneDef } from '../data/schema';
+import type { MarkDef, SceneDef, SetPlacement } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
 import { IdleAnimator, SpeechFlap, findIdleClip, talk } from '../assets/modelAnimation';
 import { createStaticMaterial, isStaticMaterial, remapUVs, setStaticGain, staticGainOf } from '../assets/placeholderModels';
@@ -517,6 +517,103 @@ export abstract class BaseScene implements GameScene {
     return this.propBatches.flush(this.scene);
   }
 
+  // ---------------- level layouts (src/data/sets.json) and marks ----------------
+
+  /** A set's rows (sets.json), or none (one warning) for an unknown set. */
+  protected setPlacements(setId: string): readonly SetPlacement[] {
+    const set = this.ctx.data.sets?.sets[setId];
+    if (!set) {
+      warnOnce(`set:${setId}`, `[sets] no set "${setId}" in sets.json`);
+      return [];
+    }
+    return set.placements;
+  }
+
+  /** A set's named row (its `name`), e.g. where 1.2's radio stands; undefined (one warning) if none. */
+  protected setEntry(setId: string, name: string): SetPlacement | undefined {
+    const p = this.setPlacements(setId).find((r) => r.name === name);
+    if (!p) warnOnce(`set:${setId}:${name}`, `[sets] set "${setId}" has no row named "${name}"`);
+    return p;
+  }
+
+  /** Every model the given sets place (unique), for a scene's `assets`. */
+  protected setAssets(...setIds: string[]): string[] {
+    const out = new Set<string>();
+    for (const id of setIds) for (const p of this.ctx.data.sets?.sets[id]?.placements ?? []) out.add(p.asset);
+    return [...out];
+  }
+
+  /**
+   * Lay a level layout from sets.json down with placeProp, in order (the set's frame is
+   * the scene's world frame, unless moved by `offset` / `rotY`):
+   *   const placed = this.placeSet('okoye_shop', { emit: { glass: this.glassMat, scope: this.scopeMat } });
+   *   placed.get('scope')?.sockets.get('Dial');
+   * A row's `emit` slot takes the material of that name from `opts.emit` (absent = its
+   * emit_ parts are not drawn); `variant` rows only with the same `opts.variant`; `water`
+   * adds a film-thin water collider under it (named 'puddle') unless `opts.collide` is
+   * false. Returns the parts of the named rows by name. Call flushProps() afterwards (the
+   * end of load(), or per group of placements: each flush makes its own batches).
+   */
+  placeSet(setId: string, opts: PlaceSetOptions = {}): Map<string, PropParts> {
+    const named = new Map<string, PropParts>();
+    const rows = this.setPlacements(setId);
+    const [ox, oy, oz] = opts.offset ?? [0, 0, 0];
+    const turn = opts.rotY ?? 0;
+    const r = THREE.MathUtils.degToRad(turn);
+    const c = Math.cos(r);
+    const s = Math.sin(r);
+    const moved = !!opts.offset || turn !== 0;
+    for (let i = 0; i < rows.length; i++) {
+      const p = rows[i];
+      if (p.variant !== undefined && p.variant !== opts.variant) continue;
+      if (opts.filter && !opts.filter(p, i)) continue;
+      const [x, y, z] = p.pos;
+      const wx = moved ? x * c + z * s + ox : x;
+      const wy = moved ? y + oy : y;
+      const wz = moved ? -x * s + z * c + oz : z;
+      const w = opts.within;
+      if (w && (wx < w.minX || wx > w.maxX || wz < w.minZ || wz > w.maxZ)) continue;
+      const emit = p.emit === undefined ? undefined : typeof opts.emit === 'function' ? opts.emit(p) : opts.emit?.[p.emit];
+      const collide = opts.collide === false ? false : p.collide;
+      const parts = this.placeProp(p.asset, moved ? [wx, wy, wz] : p.pos, {
+        rotY: moved ? (p.rotY ?? 0) + turn : p.rotY,
+        scale: p.scale,
+        collide,
+        soft: p.soft,
+        surface: p.surface,
+        emitMaterial: emit,
+        mirrorY: p.mirrorY === undefined ? undefined : p.mirrorY + (moved ? oy : 0),
+      });
+      if (p.water && opts.collide !== false) {
+        const [hx, hz] = p.water;
+        this.collision.addBox({
+          min: new THREE.Vector3(wx - hx, wy, wz - hz),
+          max: new THREE.Vector3(wx + hx, wy + 0.012, wz + hz),
+          rotY: THREE.MathUtils.degToRad((p.rotY ?? 0) + turn) || undefined,
+          surface: 'water',
+          name: 'puddle',
+        });
+      }
+      if (p.name) named.set(p.name, parts);
+      opts.each?.(p, parts, i);
+    }
+    return named;
+  }
+
+  /**
+   * A mark of this scene (scenes.json `marks`): where someone stands and their yaw in
+   * degrees (as addModel's rotYDeg: `yaw`, or turned to the mark's `face` point). Unknown:
+   * one warning, the origin.
+   */
+  protected mark(name: string): { pos: Vec3Tuple; yaw: number; def: MarkDef | null } {
+    const m = this.def.marks?.[name];
+    if (!m) {
+      warnOnce(`mark:${this.id}:${name}`, `[scenes] scene "${this.id}" has no mark "${name}"`);
+      return { pos: [0, 0, 0], yaw: 0, def: null };
+    }
+    return { pos: m.pos, yaw: markYaw(m), def: m };
+  }
+
   /**
    * Place a model from assets.json. With `collide`, the collider is computed from
    * the model's own bounding box (measured in its unrotated local frame, then
@@ -558,6 +655,43 @@ export abstract class BaseScene implements GameScene {
     this.scene.add(m);
     return m;
   }
+}
+
+/** Options of BaseScene.placeSet. */
+export interface PlaceSetOptions {
+  /** Rows with a `variant` are placed only when it equals this (the flat's night-only CRT). */
+  variant?: string;
+  /** Materials for the rows' `emit` slots, by slot name (or a function of the row). */
+  emit?: Record<string, THREE.MeshLambertMaterial | undefined> | ((p: SetPlacement) => THREE.MeshLambertMaterial | undefined);
+  /** Turn of the whole set about the origin, degrees (as placeProp rotY), then `offset` (metres). */
+  rotY?: number;
+  offset?: Vec3Tuple;
+  /** Only rows whose pivot (after the move) falls in this XZ box: what a window can see. */
+  within?: { minX: number; maxX: number; minZ: number; maxZ: number };
+  /** Only rows this accepts (index = the row's index in the set). */
+  filter?: (p: SetPlacement, index: number) => boolean;
+  /** false: no colliders at all (a view through a window, the title's key art). */
+  collide?: boolean;
+  /** Called after each row is placed (sockets, emits, colliders in `parts`). */
+  each?: (p: SetPlacement, parts: PropParts, index: number) => void;
+}
+
+/** A mark's yaw in degrees (addModel rotYDeg: 0 = as authored, characters facing +Z): its `yaw`, or turned to `face`. */
+export function markYaw(m: MarkDef): number {
+  if (m.face) return THREE.MathUtils.radToDeg(Math.atan2(m.face[0] - m.pos[0], m.face[1] - m.pos[2]));
+  return m.yaw ?? 0;
+}
+
+/** The culling cell of a pivot (sets.json `cullCell` m squares): "<ix>,<iz>". */
+export function cellOf(x: number, z: number, size: number): string {
+  return `${Math.floor(x / size)},${Math.floor(z / size)}`;
+}
+
+const warned = new Set<string>();
+function warnOnce(key: string, msg: string): void {
+  if (warned.has(key)) return;
+  warned.add(key);
+  console.warn(msg);
 }
 
 /** Planar UVs in metres per face, so textures tile at a constant world size. */

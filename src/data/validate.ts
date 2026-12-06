@@ -8,6 +8,7 @@ import type {
   ScenesData,
   SubtitleConfig,
   TuningData,
+  SetsData,
   TuningBenchDef,
   ScareId,
   PostParam,
@@ -44,6 +45,8 @@ export interface GameData {
   ui: UiText;
   /** The tuning minigame's puzzles (src/data/tuning.json); optional so older fixtures still validate. */
   tuning?: TuningData;
+  /** Level layouts (src/data/sets.json); optional so older fixtures still validate. */
+  sets?: SetsData;
 }
 
 export interface ValidationReport {
@@ -97,14 +100,20 @@ export const KNOWN_KEYS = {
   tuningLayer: ['frequency', 'phase', 'amplitude', 'noise', 'start'],
   tuningDial: ['min', 'max', 'mouse', 'wheel', 'keys', 'stick', 'triggers', 'detent'],
   speaker: ['name'],
-  sequence: ['scene', 'phoneCall', 'lockInput', 'progression', 'lines'],
+  sequence: ['scene', 'phoneCall', 'lockInput', 'progression', 'onEnd', 'lines'],
   phoneCall: ['caller', 'ring', 'onAnswer', 'onMissed', 'onEnd'],
   phoneRing: ['pattern', 'maxRings', 'pickup', 'callBack', 'volume'],
   line: ['id', 'type', 'speaker', 'text', 'direction', 'voice', 'sound', 'delivery', 'phone', 'waitFor', 'delay', 'duration', 'volume', 'if', 'choices'],
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery'],
+  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats'],
+  mark: ['pos', 'yaw', 'face', 'model'],
+  path: ['model', 'points', 'speed', 'start'],
+  beat: ['t', 'id', 'duration', 'note'],
+  sets: ['version', 'sets'],
+  set: ['frame', 'cullCell', 'placements'],
+  setPlacement: ['asset', 'pos', 'rotY', 'scale', 'collide', 'soft', 'surface', 'emit', 'water', 'mirrorY', 'variant', 'name', 'tag'],
   titleView: ['pos', 'look', 'fov'],
   tvBattery: ['walkSeconds', 'runFactor', 'start', 'low'],
   environment: ['background', 'fog', 'ambient'],
@@ -327,6 +336,104 @@ function checkTuningBench(b: TuningBenchDef, where: string, err: (m: string) => 
   });
 }
 
+const SURFACES = new Set(['concrete', 'water', 'wood', 'tile']);
+const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
+const vec3 = (v: unknown): boolean => Array.isArray(v) && v.length === 3 && v.every(finite);
+/** A slot / handle / tag name: letters, digits, _ (starting with a letter). */
+const SLOT = /^[A-Za-z][A-Za-z0-9_]*$/;
+
+/** " (did you mean ...)" for an unknown asset id: the closest of that type. */
+function modelRef(id: unknown, assets: AssetManifest, where: string, err: (m: string) => void): void {
+  if (typeof id !== 'string' || !id) {
+    err(`${where}: needs an asset id`);
+    return;
+  }
+  const a = assets.assets[id];
+  if (!a) err(`${where}: unknown asset "${id}"${suggest(id, Object.keys(assets.assets).filter((k) => assets.assets[k].type === 'model')).replace('known keys', 'models')}`);
+  else if (a.type !== 'model') err(`${where}: asset "${id}" is a ${a.type}, not a model`);
+}
+
+/**
+ * sets.json: every row a placed static mesh (an assets.json model) with a finite pivot,
+ * yaw and positive scale; names unique in their set (placeSet hands their parts back by it).
+ */
+export function checkSets(sets: SetsData, assets: AssetManifest, err: (m: string) => void): void {
+  unknownKeys(sets, KNOWN_KEYS.sets, 'sets', err);
+  for (const [sid, set] of Object.entries(sets.sets ?? {})) {
+    const where = `set ${sid}`;
+    if (!SLOT.test(sid)) err(`${where}: set ids are letters, digits and _`);
+    unknownKeys(set, KNOWN_KEYS.set, where, err);
+    if (typeof set.frame !== 'string' || !set.frame.trim()) err(`${where}: needs a "frame" (its origin and axes, in words)`);
+    if (set.cullCell !== undefined && !(finite(set.cullCell) && set.cullCell > 0)) err(`${where}: "cullCell" must be metres > 0`);
+    if (!Array.isArray(set.placements) || !set.placements.length) {
+      err(`${where}: needs a list of "placements"`);
+      continue;
+    }
+    const names = new Set<string>();
+    set.placements.forEach((p, i) => {
+      const w = `${where} placement ${i}${p && typeof p.asset === 'string' ? ` (${p.asset})` : ''}`;
+      unknownKeys(p, KNOWN_KEYS.setPlacement, w, err);
+      modelRef(p.asset, assets, w, err);
+      if (!vec3(p.pos)) err(`${w}: "pos" must be [x, y, z] metres`);
+      if (p.rotY !== undefined && !finite(p.rotY)) err(`${w}: "rotY" must be degrees`);
+      if (p.scale !== undefined && !(vec3(p.scale) && p.scale.every((v) => v > 0))) err(`${w}: "scale" must be [x, y, z], all > 0`);
+      for (const k of ['collide', 'soft'] as const) if (p[k] !== undefined && typeof p[k] !== 'boolean') err(`${w}: "${k}" must be true or false`);
+      if (p.surface !== undefined && !SURFACES.has(p.surface)) err(`${w}: unknown surface "${p.surface}"${suggest(String(p.surface), [...SURFACES]).replace('known keys', 'use')}`);
+      for (const k of ['emit', 'variant', 'name', 'tag'] as const) if (p[k] !== undefined && !(typeof p[k] === 'string' && SLOT.test(p[k]!))) err(`${w}: "${k}" must be a name (letters, digits, _)`);
+      if (p.water !== undefined && !(Array.isArray(p.water) && p.water.length === 2 && p.water.every((v) => finite(v) && v > 0))) err(`${w}: "water" must be [half x, half z] metres > 0`);
+      if (p.mirrorY !== undefined && !finite(p.mirrorY)) err(`${w}: "mirrorY" must be a height in metres`);
+      if (p.name !== undefined) {
+        if (names.has(p.name)) err(`${w}: duplicate name "${p.name}" in set ${sid}`);
+        names.add(p.name);
+      }
+    });
+  }
+}
+
+/** A scene's marks, walker paths and beat timelines. */
+function checkLayout(id: string, s: ScenesData['scenes'][string], d: GameData, err: (m: string) => void): void {
+  for (const [name, m] of Object.entries(s.marks ?? {})) {
+    const w = `scene ${id} mark ${name}`;
+    unknownKeys(m, KNOWN_KEYS.mark, w, err);
+    if (!SLOT.test(name)) err(`${w}: mark names are letters, digits and _`);
+    if (!vec3(m.pos)) err(`${w}: "pos" must be [x, y, z] metres`);
+    if (m.yaw !== undefined && !finite(m.yaw)) err(`${w}: "yaw" must be degrees`);
+    if (m.face !== undefined && !(Array.isArray(m.face) && m.face.length === 2 && m.face.every(finite))) err(`${w}: "face" must be a point [x, z]`);
+    if (m.yaw !== undefined && m.face !== undefined) err(`${w}: give "yaw" or "face", not both`);
+    if (m.model !== undefined) modelRef(m.model, d.assets, w, err);
+  }
+  for (const [name, p] of Object.entries(s.paths ?? {})) {
+    const w = `scene ${id} path ${name}`;
+    unknownKeys(p, KNOWN_KEYS.path, w, err);
+    if (!SLOT.test(name)) err(`${w}: path names are letters, digits and _`);
+    if (!Array.isArray(p.points) || p.points.length < 2 || !p.points.every(vec3)) err(`${w}: "points" must be two or more [x, y, z]`);
+    if (!(finite(p.speed) && p.speed > 0)) err(`${w}: "speed" must be m/s > 0`);
+    if (p.start !== undefined && !(finite(p.start) && p.start >= 0)) err(`${w}: "start" must be metres >= 0`);
+    if (p.model !== undefined) modelRef(p.model, d.assets, w, err);
+  }
+  for (const [name, list] of Object.entries(s.beats ?? {})) {
+    const w = `scene ${id} beats ${name}`;
+    if (!SLOT.test(name)) err(`${w}: timeline names are letters, digits and _`);
+    if (!Array.isArray(list) || !list.length) {
+      err(`${w}: must be a list of beats`);
+      continue;
+    }
+    const ids = new Set<string>();
+    let last = -Infinity;
+    list.forEach((b, i) => {
+      unknownKeys(b, KNOWN_KEYS.beat, `${w}[${i}]`, err);
+      if (!(finite(b.t) && b.t >= 0)) err(`${w}[${i}]: "t" must be seconds >= 0`);
+      else if (b.t < last) err(`${w}[${i}]: beats must be in time order (t ${b.t} after ${last})`);
+      else last = b.t;
+      if (!(typeof b.id === 'string' && SLOT.test(b.id))) err(`${w}[${i}]: "id" must be a name (letters, digits, _)`);
+      else if (ids.has(b.id)) err(`${w}[${i}]: duplicate beat "${b.id}"`);
+      else ids.add(b.id);
+      if (b.duration !== undefined && !(finite(b.duration) && b.duration >= 0)) err(`${w}[${i}]: "duration" must be seconds >= 0`);
+      if (b.note !== undefined && typeof b.note !== 'string') err(`${w}[${i}]: "note" must be text`);
+    });
+  }
+}
+
 function unknownKeys(obj: unknown, allowed: readonly string[] | undefined, where: string, report: (m: string) => void): void {
   if (!allowed || !obj || typeof obj !== 'object' || Array.isArray(obj)) return;
   for (const k of Object.keys(obj)) if (!allowed.includes(k)) report(`${where}: unknown key "${k}"${suggest(k, allowed)}`);
@@ -531,6 +638,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       if (!(b.start > 0 && b.start <= 1) || !(b.low >= 0 && b.low < b.start)) err(`scene ${id} tvBattery: need 0 < "start" <= 1 and 0 <= "low" < "start"`);
     }
     (s.lightZones ?? []).forEach((z, i) => unknownKeys(z, KNOWN_KEYS.lightZone, `scene ${id} lightZones[${i}]`, err));
+    checkLayout(id, s, d, err);
     if (s.module && !sceneModules.includes(s.module)) err(`scene ${id}: uses "module": "${s.module}" but there is no file src/scenes/${s.module}.ts`);
     if (s.module && !s.spawns?.default) warn(`scene ${id}: has no "default" spawn`);
     if (s.objective !== undefined && s.objective !== null && (typeof s.objective !== 'string' || !objIds.has(s.objective)))
@@ -572,8 +680,13 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     }
   }
 
-  // phone calls run trigger actions when they connect / ring out / hang up
+  // phone calls run trigger actions when they connect / ring out / hang up; any other sequence when it ends
   for (const [sid, seq] of Object.entries(d.dialogue.sequences)) {
+    if (seq.onEnd !== undefined) {
+      if (seq.phoneCall) err(`dialogue ${sid}: "onEnd" on a phone call: use phoneCall.onEnd (run when Leah hangs up)`);
+      else if (!Array.isArray(seq.onEnd)) err(`dialogue ${sid} onEnd: must be a list of actions`);
+      else checkActions(`dialogue ${sid} onEnd`, seq.onEnd, seq.scene);
+    }
     for (const k of ['onAnswer', 'onMissed', 'onEnd'] as const) {
       const list = seq.phoneCall?.[k];
       if (list === undefined) continue;
@@ -595,6 +708,9 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
 
   // ---------------------------------------------------------------- tuning
   if (d.tuning) checkTuning(d.tuning, sceneIds, err, lineIds);
+
+  // ------------------------------------------------------------------ sets
+  if (d.sets) checkSets(d.sets, d.assets, err);
 
   // ------------------------------------------------------------ objectives
   unknownKeys(d.objectives, KNOWN_KEYS.objectives, 'objectives', err);

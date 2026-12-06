@@ -318,6 +318,14 @@ const VOICE_TAIL = 0.25;
  * cutscene still stops 'main' (it owns the frame) and QUIT TO TITLE stops
  * everything, so scene code that awaits one must advance on `false` too.
  *
+ * A sequence's `onEnd` (dialogue.json, not a phone call: those have
+ * phoneCall.onEnd) runs its trigger actions when it ends: played through, or
+ * cut short while the state is 'playing' or 'cutscene' (a stopped progression
+ * line must never strand a scene's chain: 1.4's objectives), never when it is
+ * stopped on the way out (QUIT TO TITLE, state 'paused'/'menu'). A playLine
+ * run is one line, not the sequence: it runs none. Unreal: the row's OnEnd
+ * actions, run by the dialogue subsystem on the sequence-end delegate.
+ *
  * Not read yet (the schema and the validator know it, nothing plays it):
  * `line.choices` (Phase 5 adds a 'choice' phase that waits like 'wait' does
  * and emits dialogue:choice). Lines that carry them play as ordinary lines.
@@ -1097,6 +1105,11 @@ export class DialogueSystem implements System {
       this.ctx.input?.unlock(lockOwner(run.channel));
     }
     if (wasLine && run.line) this.ctx.events.emit('dialogue:lineEnd', { id: run.line.id });
+    // a sequence's onEnd (dialogue.json; not a call's): played through, or cut short in play or
+    // by a cutscene (a progression chain must still move on), never on the way out (QUIT TO
+    // TITLE stops it from the pause card). A playLine run is one line, not the sequence: none.
+    const onEnd = call ? undefined : run.seq.onEnd;
+    if (onEnd?.length && (completed || this.ctx.state === 'playing' || this.ctx.state === 'cutscene')) this.ctx.triggers?.run?.(onEnd);
     this.ctx.events.emit('dialogue:sequenceEnd', { id: run.id, completed });
     run.resolve(completed);
     // a play that waited for this progression run starts now (unless something else took the channel)

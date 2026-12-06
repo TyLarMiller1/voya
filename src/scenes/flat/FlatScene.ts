@@ -203,46 +203,14 @@ export abstract class FlatScene extends BaseScene {
   protected buildSet(): void {
     const night = this.mode === 'night';
     const glass = this.own(createPS1Material({ color: '#000000', emissive: night ? '#1a2a3c' : '#9aa3a8' }));
-    // board floors throughout: wood footsteps (the colliders' surface)
-    this.placeProp('model.flat.shell_living', [0, 0, 0], { surface: 'wood' });
-    this.placeProp('model.flat.shell_hall', [0, 0, 0], { surface: 'wood' });
-    this.placeProp('model.flat.shell_bedroom', [0, 0, 0], { emitMaterial: glass, surface: 'wood' });
-
-    // ---- living room: the TV corner on the west wall, dinner at the table, the kitchen run
-    this.placeProp('model.flat.tv_cabinet', [-2.75, 0, 1.6], { rotY: 90 });
-    // the set on its cabinet (night: live static); by dawn it has been pulled off onto the
-    // floor (P.2 places SM_Flat_CRTDead), so the cabinet stands empty
-    if (night) {
-      this.crtScreen = this.own(createStaticMaterial('#e8f2f8', 1.0, [0, 0.5, 0.5, 1]));
-      const crt = this.placeProp('model.flat.crt', [-2.74, 0.5, 1.6], { rotY: 90, emitMaterial: this.crtScreen });
-      for (const e of crt.emits) remapUVs(e.geometry, [0, 0.5, 0.5, 1]);
-    }
-    this.placeProp('model.flat.photos', [-2.985, 1.62, 1.6], { rotY: 90 });
-    this.placeProp('model.flat.rug', [-0.9, 0, 1.55], { collide: false });
-    this.placeProp('model.flat.dining_table', [-1.75, 0, 0.35]);
-    this.placeProp('model.flat.dinner', [-1.75, 0.75, 0.35], { collide: false });
-    this.placeProp('model.prop.chair', [-1.75, 0, -0.2], { rotY: 8 });
-    this.placeProp('model.prop.chair_cardigan', [-2.5, 0, 0.42], { rotY: -84 });
-    this.placeProp('model.flat.kitchen', [-2.15, 0, -0.7]);
-    this.placeProp('model.flat.radio', [-1.62, 0.9, -0.82], { rotY: 6, collide: false });
-    this.placeProp('model.flat.fridge', [-1.04, 0, -0.68]);
-    this.placeProp('model.flat.calendar', [1.25, 1.48, -0.985]);
-    this.placeProp('model.flat.wall_phone', [0.85, 1.42, -0.98]);
-    this.placeProp('model.flat.curtains', [0.5, 0, 2.93], { rotY: 180 });
-    this.placeProp('model.flat.curtains', [-1.9, 0, 2.93], { rotY: 180 });
-    // ---- hall: coats on the hooks, Leah's drawings taped up
-    this.placeProp('model.flat.coat_hooks', [0.5, 0, -1.55], { rotY: -90 });
-    this.placeProp('model.flat.drawings', [-0.5, 0, -3.45], { rotY: 90 });
-    // ---- Leah's room
-    this.placeProp('model.flat.kid_bed', [1.15, 0, -6.55]);
-    this.placeProp('model.flat.kid_desk', [-1.25, 0, -7.15], { rotY: 90 });
-    this.placeProp('model.flat.dresser', [-1.1, 0, -4.81], { rotY: 180 });
-    this.placeProp('model.flat.toys', [0.45, 0, -6.15], { collide: false });
-    this.placeProp('model.flat.closet_inside', [0, 0, -7.975]);
-    // her things: the wall over the bed (name, drawings, shelf, height chart, glow stars, the
-    // night light pulled out and dropped), the bag slumped by the dresser, shoes kicked off
-    this.placeProp('model.flat.kid_wall', [1.595, 0, -6.55], { rotY: -90 });
-    this.placeProp('model.flat.kid_floor', [-0.95, 0, -5.4], { soft: true });
+    // the rooms and the furniture (sets.json flat; board floors throughout: wood footsteps): the
+    // living room's TV corner on the west wall, dinner at the table, the kitchen run; the hall's
+    // coats and Leah's drawings; Leah's room and her things. The set on its cabinet is a night
+    // row (live static); by dawn it has been pulled off onto the floor (P.2 places
+    // SM_Flat_CRTDead), so the cabinet stands empty
+    if (night) this.crtScreen = this.own(createStaticMaterial('#e8f2f8', 1.0, [0, 0.5, 0.5, 1]));
+    const placed = this.placeSet('flat', { variant: this.mode, emit: { glass, crt: this.crtScreen ?? undefined } });
+    for (const e of placed.get('crt')?.emits ?? []) remapUVs(e.geometry, [0, 0.5, 0.5, 1]);
 
     // ---- doors on their hinges
     this.doors.leah = this.addDoor('model.flat.door', 0.8, [0.4, 0, -4.6], Math.PI, -1, night ? 92 : 100, true);

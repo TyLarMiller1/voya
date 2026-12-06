@@ -40,6 +40,7 @@ import cutscenesJson from '../data/cutscenes.json';
 import linksJson from '../data/links.json';
 import uiJson from '../data/ui.json';
 import tuningJson from '../data/tuning.json';
+import setsJson from '../data/sets.json';
 import type { LinksData } from '../data/schema';
 
 /**
@@ -156,6 +157,7 @@ export class Game {
       links: linksJson,
       ui: uiJson,
       tuning: tuningJson,
+      sets: setsJson,
     } as unknown as GameContext['data'];
 
     const renderer = new PS1Renderer(canvas);

@@ -84,6 +84,7 @@
     "1_4_june_star": {
       "scene": "1_4",
       "progression": true,
+      "onEnd": [{ "do": "objective", "id": "1_4_talk_milo" }],
       "lines": [
         { "id": "1_4_010_june", "speaker": "june", "text": "Leah! Look! I got a new star." },
         { "id": "1_4_020_leah", "speaker": "leah", "text": "That's a good star. Very sparkly.", "delay": 0.3 }
@@ -92,6 +93,7 @@
     "1_4_milo_straps": {
       "scene": "1_4",
       "progression": true,
+      "onEnd": [{ "do": "objective", "id": "1_4_see_dana" }],
       "lines": [
         { "id": "1_4_030_milo", "speaker": "milo", "text": "Dad says on Unity Night they're giving every kid the light-up straps. For free." }
       ]
@@ -99,6 +101,7 @@
     "1_4_dana_free": {
       "scene": "1_4",
       "progression": true,
+      "onEnd": [{ "do": "objective", "id": "1_4_see_peter" }],
       "lines": [
         { "id": "1_4_040_dana", "speaker": "dana", "direction": "from the kitchen", "text": "For free, he says. Nothing's free." }
       ]
@@ -106,6 +109,7 @@
     "1_4_peter_free": {
       "scene": "1_4",
       "progression": true,
+      "onEnd": [{ "do": "flag", "key": "1_4_game", "value": 1 }, { "do": "objective", "id": "1_4_play_count" }, { "do": "emit", "event": "1_4.game_start" }],
       "lines": [
         { "id": "1_4_050_peter", "speaker": "peter", "text": "Halcyon's free! Well. The straps are." }
       ]

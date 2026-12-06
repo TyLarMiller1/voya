@@ -2235,13 +2235,25 @@ async function okoyeBench(browser) {
     return { gains: sc.streetGains.length, calls: i.drawCalls, tris: i.triangles };
   });
   const streetOk = street.gains > 0 && street.calls < 150 && street.tris < 50000;
-  // r2 light leaks: the dark backing outside the shell's joins is in, drawn, and stops nobody
+  // r2 light leaks, fixed in the source (L round 2): SM_ShopShell's faces overlap at every join
+  // (walls below the floor and above the ceiling, floor and ceiling past the walls), so no
+  // runtime backer mesh is needed
   const backer = await page.evaluate(() => {
-    const sc = window.__game.scenes.current;
-    const m = sc.scene.getObjectByName('shell_backer');
-    return { found: !!m, visible: !!m?.visible, colliders: sc.collision.boxes.filter((b) => b.name === 'shell_backer').length };
+    const g = window.__game;
+    const sc = g.scenes.current;
+    const shell = g.assets.getModel('model.prop.shop_shell');
+    const b = { minX: 1e9, maxX: -1e9, minY: 1e9, maxY: -1e9 };
+    shell?.traverse((o) => {
+      if (!o.isMesh || /^UCX_/.test(o.name) || !o.visible) return;
+      o.geometry.computeBoundingBox();
+      const bb = o.geometry.boundingBox;
+      b.minX = Math.min(b.minX, bb.min.x); b.maxX = Math.max(b.maxX, bb.max.x);
+      b.minY = Math.min(b.minY, bb.min.y); b.maxY = Math.max(b.maxY, bb.max.y);
+    });
+    return { runtimeBacker: !!sc.scene.getObjectByName('shell_backer'), b: Object.fromEntries(Object.entries(b).map(([k, v]) => [k, +v.toFixed(3)])) };
   });
-  check("1.2: the shell's backing is in (cracks at the joins show wall, not sky), with no collider", backer.found && backer.visible && backer.colliders === 0, JSON.stringify(backer));
+  check("1.2: the shell's faces overlap at the joins (walls past floor and ceiling, floor past the walls), no runtime backer",
+    !backer.runtimeBacker && backer.b.minY <= -0.09 && backer.b.maxY >= 2.99 && backer.b.minX <= -3.09 && backer.b.maxX >= 3.09, JSON.stringify(backer));
   await until(page, () => window.__game.objectives.current === '1_2_take');
   await aim(page, [-0.6, 0, 1.25], [-0.8, 0.98, 0.45]);
   await until(page, () => window.__game.interaction.target?.id === '1_2_screen');
@@ -2598,6 +2610,65 @@ async function testSaves(browser) {
  * asks for the next one in order; in a build without that scene's file it stays and hands
  * the street back).
  */
+/**
+ * L round 2 (Unreal layout readiness): the sets are data. Every set in sets.json is laid down by
+ * placeSet (one row per placeProp call), 1.1b's block is batched per 6 m culling cell, and the
+ * people stand on their scenes.json marks (1.1b's figure, 1.2's Okoye, 1.4's family).
+ */
+async function setLayouts(browser) {
+  const page = await newPage(browser, 'set-layouts');
+  const at = async (scene) => {
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=${scene}`);
+    return until(page, (id) => window.__game?.scenes.current?.id === id && !window.__game.scenes.isLoading && window.__game.state === 'playing', scene);
+  };
+  // 1.1b: the block's cells and the still figure's mark
+  const walk = (await at('1_1b')) && (await page.evaluate(() => {
+    const g = window.__game;
+    const set = g.data.sets.sets.main_street;
+    const cells = new Set(set.placements.map((p) => `${Math.floor(p.pos[0] / set.cullCell)},${Math.floor(p.pos[2] / set.cullCell)}`));
+    const sc = g.scenes.current;
+    const mk = g.data.scenes.scenes['1_1b'].marks.figure;
+    const f = sc.figure.position;
+    return {
+      sets: Object.keys(g.data.sets.sets).sort().join(','),
+      cullCell: set.cullCell,
+      cells: cells.size,
+      batches: sc.batches.length,
+      figure: +Math.hypot(f.x - mk.pos[0], f.z - mk.pos[2]).toFixed(3),
+      yaw: +Math.abs(sc.figure.rotation.y - (mk.yaw * Math.PI) / 180).toFixed(3),
+      paths: Object.keys(g.data.scenes.scenes['1_1b'].paths).length,
+    };
+  }));
+  // 1.2: Okoye on his mark
+  const shop = (await at('1_2')) && (await page.evaluate(() => {
+    const g = window.__game;
+    const mk = g.data.scenes.scenes['1_2'].marks.okoye;
+    const o = g.scenes.current.okoye.position;
+    return { okoye: +Math.hypot(o.x - mk.pos[0], o.z - mk.pos[2]).toFixed(3) };
+  }));
+  // 1.4: the family where the marks put them, as the scene starts
+  const home = (await at('1_4')) && (await page.evaluate(() => {
+    const g = window.__game;
+    const marks = g.data.scenes.scenes['1_4'].marks;
+    const sc = g.scenes.current;
+    const out = {};
+    for (const k of ['june', 'milo', 'dana', 'peter']) {
+      const o = sc.people.get(k)?.obj.position;
+      out[k] = o ? +Math.hypot(o.x - marks[k].pos[0], o.z - marks[k].pos[2]).toFixed(3) : -1;
+    }
+    return out;
+  }));
+  check(
+    'sets as data: seven sets in sets.json, 1.1b batched per 6 m cell, the figure, Okoye and the 1.4 family on their scenes.json marks',
+    !!walk && walk.sets === 'apartment,flat,flat_p1,flat_p2,main_street,okoye_shop,peter_home' && walk.cullCell === 6 && walk.batches >= walk.cells && walk.cells > 30 &&
+      walk.figure < 0.01 && walk.yaw < 0.01 && walk.paths === 3 && !!shop && shop.okoye < 0.01 &&
+      !!home && Object.values(home).every((d) => d >= 0 && d < 0.01),
+    JSON.stringify({ walk, shop, home }),
+  );
+  check('no console errors (set layouts)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function walkToWork(browser) {
   const page = await newPage(browser, 'walk-to-work');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
@@ -3467,7 +3538,7 @@ async function characterKits(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene };
+    const CHECKS = { engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -3509,6 +3580,7 @@ async function characterKits(browser) {
       await okoyeBench(browser);
       await characterKits(browser);
       await cityWindows(browser);
+      await setLayouts(browser);
       await engineRound2(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');

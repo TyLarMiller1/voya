@@ -1,0 +1,112 @@
+[
+  {
+    "Name": "p1__hold_still__door_crack",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 0,
+    "Beat": "door_crack",
+    "Time": 0.9,
+    "Duration": 2.4,
+    "Note": "The closet door, not latched, eases back to its crack (15 deg over the duration); a soft creak at the door (sfx.p1.creak, 0.35, uncaptioned)."
+  },
+  {
+    "Name": "p1__hold_still__floorboard",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 1,
+    "Beat": "floorboard",
+    "Time": 3.6,
+    "Duration": 0,
+    "Note": "A floorboard down the hall (sfx.p1.creak, 0.6, at (0.1, 0.1, -3.2), captioned)."
+  },
+  {
+    "Name": "p1__hold_still__screen_bends",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 2,
+    "Beat": "screen_bends",
+    "Time": 5.8,
+    "Duration": 2.5,
+    "Note": "The father's screen bends: sfx.p1.warp loops at his chest (father_guard, 1.3 m up), 0 to 0.07 over the duration; his static warps."
+  },
+  {
+    "Name": "p1__hold_still__figure_crosses",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 3,
+    "Beat": "figure_crosses",
+    "Time": 8.2,
+    "Duration": 7,
+    "Note": "Something tall crosses the hall behind him: figure_from to figure_to over the duration (eased), out of the parents’ room into the bathroom."
+  },
+  {
+    "Name": "p1__hold_still__father_turns",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 4,
+    "Beat": "father_turns",
+    "Time": 14,
+    "Duration": 2.2,
+    "Note": "The father turns to it (to yaw 0.05 rad over the duration)."
+  },
+  {
+    "Name": "p1__hold_still__flicker",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 5,
+    "Beat": "flicker",
+    "Time": 16.6,
+    "Duration": 1.5,
+    "Note": "The scare, dread not a sting: every TV in the flat flickers at once, harder and harder (dims and swells with REDUCE FLASHING); the warp rises to 0.12 over 80 % of the time to the next beat."
+  },
+  {
+    "Name": "p1__hold_still__silence",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 6,
+    "Beat": "silence",
+    "Time": 17.8,
+    "Duration": 1.9,
+    "Note": "Cut to silence: every screen black, every hiss gone (the father's, the CRT's, the warp), the room tone down to air (0.06), her own set black for the duration; he and the figure are gone, the hall candle snuffed."
+  },
+  {
+    "Name": "p1__hold_still__groan",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 7,
+    "Beat": "groan",
+    "Time": 19.2,
+    "Duration": 0,
+    "Note": "In the silence one floorboard takes a weight where he stood (sfx.p1.creak, 0.5, rate 0.5, uncaptioned)."
+  },
+  {
+    "Name": "p1__hold_still__scream",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 8,
+    "Beat": "scream",
+    "Time": 20.8,
+    "Duration": 0,
+    "Note": "The mother screams through the wall (sfx.p1.scream, volume 2.3, ref 6 m, occluded 0.45): the loudest thing in the scene."
+  },
+  {
+    "Name": "p1__hold_still__black",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 9,
+    "Beat": "black",
+    "Time": 27.3,
+    "Duration": 0,
+    "Note": "Hard cut to black; only her TV hisses in her arms."
+  },
+  {
+    "Name": "p1__hold_still__to_p2",
+    "Scene": "p1",
+    "Timeline": "hold_still",
+    "Order": 10,
+    "Beat": "to_p2",
+    "Time": 28.9,
+    "Duration": 0,
+    "Note": "The hiss is handed over to P.2 (it plays on over the load) and the scene advances with no fade."
+  }
+]

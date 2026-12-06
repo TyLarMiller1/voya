@@ -11,6 +11,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": false,
     "Lines": [
@@ -30,6 +31,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": false,
     "Lines": [
@@ -48,6 +50,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": false,
     "Lines": [
@@ -71,6 +74,7 @@
     "OnAnswer": "[{\"do\":\"objective\",\"id\":\"test_listen\"}]",
     "OnMissed": "[{\"do\":\"objective\",\"id\":\"test_call_back\"}]",
     "OnEnd": "[{\"do\":\"objective\",\"id\":\"test_done\"}]",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": false,
     "Lines": [
@@ -91,6 +95,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": true,
     "Lines": [
@@ -114,6 +119,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": true,
     "Lines": [
@@ -132,6 +138,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": false,
     "Lines": [
@@ -150,6 +157,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": false,
     "Lines": [
@@ -170,6 +178,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "[{\"do\":\"objective\",\"id\":\"1_4_talk_milo\"}]",
     "LockInput": false,
     "Progression": true,
     "Lines": [
@@ -189,6 +198,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "[{\"do\":\"objective\",\"id\":\"1_4_see_dana\"}]",
     "LockInput": false,
     "Progression": true,
     "Lines": [
@@ -207,6 +217,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "[{\"do\":\"objective\",\"id\":\"1_4_see_peter\"}]",
     "LockInput": false,
     "Progression": true,
     "Lines": [
@@ -225,6 +236,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "[{\"do\":\"flag\",\"key\":\"1_4_game\",\"value\":1},{\"do\":\"objective\",\"id\":\"1_4_play_count\"},{\"do\":\"emit\",\"event\":\"1_4.game_start\"}]",
     "LockInput": false,
     "Progression": true,
     "Lines": [
@@ -243,6 +255,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": true,
     "Lines": [
@@ -261,6 +274,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": false,
     "Lines": [
@@ -286,6 +300,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": true,
     "Lines": [
@@ -305,6 +320,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": true,
     "Lines": [
@@ -323,6 +339,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": true,
     "Lines": [
@@ -343,6 +360,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": true,
     "Lines": [
@@ -365,6 +383,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": false,
     "Lines": [
@@ -383,6 +402,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": false,
     "Lines": [
@@ -401,6 +421,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": false,
     "Lines": [
@@ -419,6 +440,7 @@
     "OnAnswer": "",
     "OnMissed": "",
     "OnEnd": "",
+    "SequenceOnEnd": "",
     "LockInput": false,
     "Progression": false,
     "Lines": [

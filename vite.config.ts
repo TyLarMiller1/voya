@@ -30,6 +30,7 @@ export function readGameData(): GameData {
     links: read('links'),
     ui: read('ui'),
     tuning: read('tuning'),
+    sets: read('sets'),
   };
 }
 

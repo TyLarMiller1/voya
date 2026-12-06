@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { BaseScene } from '../core/BaseScene';
-import { CITY_ASSETS, MAIN_STREET_PORTALS, MAIN_STREET_ZONES, PUDDLES, PY, mainStreetLayout, type Place } from './blocks/mainStreet';
+import { BaseScene, cellOf } from '../core/BaseScene';
+import { MAIN_STREET_PORTALS, MAIN_STREET_ZONES, PY } from './blocks/mainStreet';
 import { ViewCuller } from './blocks/viewCull';
 import { ThreatPresence } from './shared/ThreatPresence';
 import { Takes } from './flat/cast';
@@ -19,9 +19,10 @@ import { createPS1Material } from '../rendering/ps1Material';
  * Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 (south)
  * and -53.5..-50.5 (north); the T-junction is at (0, -47). Footway top 0.15.
  * Everything is the city kit (art/props/build_city_kit.py, SM_*), placed with
- * placeProp and batched one draw call per texture per 6 m cell (GROUP_CELL). Every
- * street runs on past its barriers and ends in a building across it (mainStreet.ts
- * farRows): from anywhere Leah can stand, every sightline closes on the city.
+ * placeSet('main_street') (src/data/sets.json) and batched one draw call per texture per
+ * 6 m cell of pivots (the set's `cullCell`). Every street runs on past its barriers and
+ * ends in a building across it (the set's `far_*` rows): from anywhere Leah can stand,
+ * every sightline closes on the city.
  *
  * Drawing (the 1.1b budget, with room for 1.3's night re-dress of this block): each
  * batch and each person is drawn only if ViewCuller (blocks/viewCull.ts) passes it:
@@ -58,7 +59,7 @@ import { createPS1Material } from '../rendering/ps1Material';
  * Main Street (`1_1b.crossed`, scenes.json trigger `1_1b_crossed`) and is not
  * looking, it is gone; the footway where it stood is empty when she glances back.
  *
- * Citizens (CITIZENS, model.citizen.*): three walk a footway path (a polyline,
+ * Citizens (scenes.json 1_1b `paths` citizen_a/b/c, mark citizen_bus; model.citizen.*): three walk a footway path (a polyline,
  * ping-pong: at an end they stand a while, then walk back), one stands at the bus
  * stop on its idle. A walker plays its model's walk take (`A_Citizen_Walk`, an
  * in-place cycle authored for WALK_CLIP_SPEED 0.86 m/s, played at speed / 0.86 while
@@ -97,10 +98,7 @@ import { createPS1Material } from '../rendering/ps1Material';
 type V3 = [number, number, number];
 
 const THREAT_OWNER = '1_1b.figure';
-/** Where the still figure stands (north footway, across from the Laundry). */
-const FIG_MARK: V3 = [19.0, PY, -51.4];
-/** It faces Leah's corner. */
-const FIG_YAW = -56;
+/** The still figure: scenes.json 1_1b mark `figure` (north footway, across from the Laundry, facing Leah's corner). */
 /**
  * A passing citizen's static at 1 m (linear volume): soft, ~8 dB under a threat at that
  * distance. Measured at the output: M -27 at 1.5 m over the street bed (S -31).
@@ -116,11 +114,14 @@ const FIG_GAIN = 1.3;
 const FIG_SNOW = 0.1;
 const LOCK_OWNER = 'scene:1_1b';
 /**
- * The street door shutting behind her at the start. The level is in the sound itself
- * (foley.ts `doorStreet`, levelled by the sound redesign: -5 dB from a line's loudness to
- * about a heavy step); played at 0.5 as the redesign measured it.
+ * The street door shutting behind her at the start (foley.ts `doorStreet`, levelled on its
+ * buffer to M -25). L r2 measured it at audio.outputNode: at its old buffer level (M -43.7)
+ * and 0.5 it landed about M -45, lost under the street bed (S about -31). Now, played at 0.75 on the walk's entry: M -22.7..-22.8 (hp180
+ * -24.2), peak -6.1 dBFS, about 8 LU over the bed (S -30.7..-30.9) over three runs: about a
+ * heavy step (target M -22..-24). Entering, the scene's reverb is still the default room's,
+ * which carries ~2 dB more than a replay in the settled street (about M -25 at this volume).
  */
-const DOOR_SHUT_VOL = 0.5;
+const DOOR_SHUT_VOL = 0.75;
 /** The sequence the Okoye sign spot plays: the door waits for it (enterShop). */
 const OKOYE_LINE = '1_1b_okoye';
 /** The longest the door waits for that line before it goes in anyway (s). */
@@ -136,28 +137,18 @@ const OKOYE_LINE_WAIT = 8;
 const PEOPLE_FOG_MARGIN = 2.5;
 
 /**
- * The people of the day street. `path`: footway polyline [x, z] (metres, the block's
- * frame), kept >= 0.3 m off every collider (their body is 0.28 m round); `start`: metres
- * along it at the scene's start; `speed` m/s. The bus-stop citizen stands (STANDER).
+ * The people of the day street (scenes.json 1_1b): three walkers on `paths` (citizen_a/b/c:
+ * a footway polyline in the block's frame, kept >= 0.3 m off every collider, their body is
+ * 0.28 m round; `start` m along it at the scene's start; `speed` m/s; `model`) and the
+ * bus-stop citizen standing at mark `citizen_bus` (in the shelter, between the bench and its
+ * end panel, out of the footway's lane).
  */
 interface CitizenDef {
   model: string;
-  path: [number, number][];
+  points: [number, number, number][];
   speed: number;
   start: number;
 }
-const CITIZENS: CitizenDef[] = [
-  // Main, north footway: under the scaffold (between its post rows), past Okoye's door
-  { model: 'model.citizen.a', path: [[41.4, -52.85], [14.9, -52.85]], speed: 1.0, start: 3 },
-  // her street, west footway
-  { model: 'model.citizen.b', path: [[-4.2, -38], [-4.2, 9.0]], speed: 1.05, start: 18 },
-  // Main, south footway, toward her corner: swings out round the Tenement A stoop
-  { model: 'model.citizen.c', path: [[38.3, -41.9], [28.9, -41.9], [21.2, -41.9], [20.0, -42.9], [17.0, -42.9], [15.9, -41.9], [9.2, -41.9]], speed: 0.95, start: 0 },
-];
-/** In the bus shelter, between the bench and its end panel, out of the footway's lane. */
-const STANDER = { model: 'model.citizen.b', pos: [13.0, PY, -52.45] as V3, yaw: 8 };
-/** The citizens' models: the SK_Citizen kit (art/build_citizens.py; assets.json, a humanoid placeholder without the file). */
-const CITIZEN_MODELS = ['model.citizen.a', 'model.citizen.b', 'model.citizen.c'];
 
 /** A walker stops when Leah is this far ahead of it (centres, m) and within BLOCK_SIDE of its line. */
 const BLOCK_AHEAD = 1.6;
@@ -270,8 +261,8 @@ const _pp = { x: 0, z: 0, tx: 0, tz: 0 };
 
 export default class WalkToWork extends BaseScene {
   readonly assets = [
-    ...CITY_ASSETS,
-    'model.figure', ...CITIZEN_MODELS,
+    ...this.setAssets('main_street'),
+    'model.figure', ...this.citizenModels(),
     'amb.street.wind', 'amb.street.wires', 'amb.street.traffic', 'amb.street.pa', 'sfx.bird.chirp', 'sfx.door.shut', 'sfx.shop.latch',
     'sfx.static.citizen', 'sfx.static.suit', 'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.voice.murmur',
   ];
@@ -293,7 +284,10 @@ export default class WalkToWork extends BaseScene {
 
   // the still figure
   private figure!: THREE.Object3D;
-  private figPos = new THREE.Vector3(FIG_MARK[0], 1.1, FIG_MARK[2]);
+  /** The figure's mark (scenes.json 1_1b `marks.figure`) and yaw. */
+  private readonly figMark = this.mark('figure').pos;
+  private readonly figYaw = this.mark('figure').yaw;
+  private figPos = new THREE.Vector3(this.figMark[0], 1.1, this.figMark[2]);
   private figCol!: BoxCollider;
   private threat!: ThreatPresence;
   private figArmed = false;
@@ -346,23 +340,27 @@ export default class WalkToWork extends BaseScene {
     signMat.emissiveIntensity = 0.9;
     this.ownMats.push(signMat);
 
-    const places = mainStreetLayout();
-    // one batch set per cell, so the culler can drop what is behind a corner or past the fog
-    const bucket = new Map<string, Place[]>();
-    for (const p of places) {
-      const key = groupOf(p[1], p[3]);
-      let list = bucket.get(key);
-      if (!list) bucket.set(key, (list = []));
-      list.push(p);
+    // the block (sets.json main_street): one batch set per culling cell of pivots (the set's
+    // cullCell, 6 m), so the culler can drop what is behind a corner or past the fog
+    const rows = this.setPlacements('main_street');
+    const cell = ctx.data.sets?.sets.main_street?.cullCell ?? 6;
+    const cells = new Map<string, Set<number>>();
+    for (let i = 0; i < rows.length; i++) {
+      const key = cellOf(rows[i].pos[0], rows[i].pos[2], cell);
+      let list = cells.get(key);
+      if (!list) cells.set(key, (list = new Set()));
+      list.add(i);
     }
-    for (const list of bucket.values()) {
-      for (const [id, x, y, z, rot, opts] of list) {
-        const parts = this.placeProp(`model.city.${id}`, [x, y, z], { rotY: rot, ...(id === 'okoye_repair' ? { emitMaterial: signMat } : {}), ...opts });
-        if (id === 'okoye_repair') {
+    for (const list of cells.values()) {
+      this.placeSet('main_street', {
+        filter: (_p, i) => list.has(i),
+        emit: { sign: signMat },
+        each: (p, parts) => {
+          if (p.name !== 'okoye_repair') return;
           const s = parts.sockets.get('Sign');
           if (s) this.addPointLight([s.x, s.y - 0.5, s.z + 1.1], '#ffb06a', 2.2, 7);
-        }
-      }
+        },
+      });
       for (const mesh of this.flushProps()) {
         mesh.geometry.computeBoundingBox();
         _box.copy(mesh.geometry.boundingBox!);
@@ -385,13 +383,10 @@ export default class WalkToWork extends BaseScene {
       this.stripped += before - geo.getAttribute('position').count / 3;
     }
 
-    // puddles are water underfoot: a film-thin collider exactly under each visible puddle
-    for (const [x, y, z, rot, hx, hz] of PUDDLES) {
-      this.collision.addBox({ min: new THREE.Vector3(x - hx, y, z - hz), max: new THREE.Vector3(x + hx, y + 0.012, z + hz), rotY: THREE.MathUtils.degToRad(rot) || undefined, surface: 'water', name: 'puddle' });
-    }
+    // (puddles are water underfoot: each puddle row's `water` put a film-thin collider exactly under it)
 
     // the still figure: no idle clip, ever; its glow is its own (citizens never light up with it)
-    this.figure = this.addModel('model.figure', FIG_MARK, FIG_YAW, { name: 'figure_still' });
+    this.figure = this.addModel('model.figure', this.figMark, this.figYaw, { name: 'figure_still' });
     this.figure.visible = false;
     this.figCol = this.collision.addBox({ min: new THREE.Vector3(0, -60, 0), max: new THREE.Vector3(0, -59, 0), name: 'figure_still' });
     this.threat = new ThreatPresence({ owner: THREAT_OWNER, pos: this.figPos, collision: this.collision, gain: FIG_GAIN, snowMax: FIG_SNOW });
@@ -401,30 +396,44 @@ export default class WalkToWork extends BaseScene {
     for (const b of this.collision.boxes) if (b.max.y > PY + 0.34 && b.name !== 'puddle') this.solids.push(b);
 
     // citizens
-    for (const c of CITIZENS) this.walkers.push(this.makeWalker(c));
-    this.stander = this.addModel(STANDER.model, STANDER.pos, STANDER.yaw, { name: 'citizen_bus' });
+    for (const c of this.citizens()) this.walkers.push(this.makeWalker(c));
+    const st = this.mark('citizen_bus');
+    const sp = st.pos;
+    this.stander = this.addModel(st.def?.model ?? 'model.citizen.b', sp, st.yaw, { name: 'citizen_bus' });
     this.playIdle(this.stander, undefined, 1.3);
-    this.standerPos.set(STANDER.pos[0], 1.1, STANDER.pos[2]);
-    this.solids.push(this.collision.addBox({ min: new THREE.Vector3(STANDER.pos[0] - 0.3, PY, STANDER.pos[2] - 0.3), max: new THREE.Vector3(STANDER.pos[0] + 0.3, PY + 1.85, STANDER.pos[2] + 0.3), soft: true, name: 'citizen_bus' }));
+    this.standerPos.set(sp[0], 1.1, sp[2]);
+    this.solids.push(this.collision.addBox({ min: new THREE.Vector3(sp[0] - 0.3, sp[1], sp[2] - 0.3), max: new THREE.Vector3(sp[0] + 0.3, sp[1] + 1.85, sp[2] + 0.3), soft: true, name: 'citizen_bus' }));
+  }
+
+  /** The walkers' paths (scenes.json 1_1b `paths`). */
+  private citizens(): CitizenDef[] {
+    return Object.values(this.def.paths ?? {}).map((p) => ({ model: p.model ?? 'model.citizen.a', points: p.points, speed: p.speed, start: p.start ?? 0 }));
+  }
+
+  /** Every citizen model the scene shows (its paths' and the bus stop's). */
+  private citizenModels(): string[] {
+    const out = new Set(this.citizens().map((c) => c.model));
+    out.add(this.def.marks?.citizen_bus?.model ?? 'model.citizen.b');
+    return [...out];
   }
 
   private makeWalker(c: CitizenDef): Walker {
-    const obj = this.addModel(c.model, [c.path[0][0], PY, c.path[0][1]], 0, { name: 'citizen' });
+    const obj = this.addModel(c.model, [c.points[0][0], c.points[0][1], c.points[0][2]], 0, { name: 'citizen' });
     const bones = WALK_BONES.map((n) => obj.getObjectByName(n) ?? null);
     const rest = bones.map((b) => (b ? b.quaternion.clone() : new THREE.Quaternion()));
     const clips = (obj.userData.animations as THREE.AnimationClip[] | undefined) ?? [];
     const walkTake = clips.find((k) => /_Walk$/.test(k.name))?.name ?? '';
     const idleTake = clips.find((k) => /_Idle$/.test(k.name))?.name ?? '';
     const takes = walkTake ? new Takes(obj) : null;
-    const px = c.path.map((p) => p[0]);
-    const pz = c.path.map((p) => p[1]);
+    const px = c.points.map((p) => p[0]);
+    const pz = c.points.map((p) => p[2]);
     const cum = [0];
     for (let i = 1; i < px.length; i++) cum.push(cum[i - 1] + Math.hypot(px[i] - px[i - 1], pz[i] - pz[i - 1]));
     const len = cum[cum.length - 1];
     const col = this.collision.addBox({ min: new THREE.Vector3(), max: new THREE.Vector3(), soft: true, name: 'citizen' });
     const w: Walker = {
       obj, takes, walkTake, idleTake, px, pz, cum, len, s: Math.min(c.start, len), dir: 1, speed: c.speed, phase: Math.random(), rate: 1, mode: 0, standT: 0, standFor: WALK_STAND,
-      blockT: 0, steps: 0, off: 0, offTo: 0, yaw: 0, x: 0, z: 0, y: PY, bones, rest, col, sound: null, pos: new THREE.Vector3(),
+      blockT: 0, steps: 0, off: 0, offTo: 0, yaw: 0, x: 0, z: 0, y: c.points[0][1], bones, rest, col, sound: null, pos: new THREE.Vector3(),
     };
     this.pathAt(w, w.s);
     w.x = _pp.x;
@@ -551,7 +560,7 @@ export default class WalkToWork extends BaseScene {
       w.obj.visible = c.visiblePoint(w.x, w.z, 0.4, w.y, pf);
     }
     if (this.stander) this.stander.visible = c.visiblePoint(this.standerPos.x, this.standerPos.z, 0.4, PY, pf);
-    this.figure.visible = this.figShown && c.visiblePoint(FIG_MARK[0], FIG_MARK[2], 0.4, PY, pf);
+    this.figure.visible = this.figShown && c.visiblePoint(this.figMark[0], this.figMark[2], 0.4, PY, pf);
   }
 
   /** Takes (the citizens' walk/idle) on game time, after update (SceneManager). */
@@ -629,8 +638,8 @@ export default class WalkToWork extends BaseScene {
     if (this.figArmed && !this.figShown && !this.figGone && !this.seen(ctx, this.figPos, 1.3)) {
       // simply there, the moment she is not looking
       this.figShown = true;
-      this.figCol.min.set(FIG_MARK[0] - 0.3, PY, FIG_MARK[2] - 0.3);
-      this.figCol.max.set(FIG_MARK[0] + 0.3, PY + 1.85, FIG_MARK[2] + 0.3);
+      this.figCol.min.set(this.figMark[0] - 0.3, PY, this.figMark[2] - 0.3);
+      this.figCol.max.set(this.figMark[0] + 0.3, PY + 1.85, this.figMark[2] + 0.3);
     }
     if (this.figShown && !this.figSeen && playing && this.seen(ctx, this.figPos, 0.9)) {
       this.figSeen = true;
@@ -1045,14 +1054,4 @@ function insideBox(b: BoxCollider, x: number, z: number): boolean {
     lz = cz + dx * s + dz * c;
   }
   return lx > b.min.x && lx < b.max.x && lz > b.min.z && lz < b.max.z;
-}
-
-/**
- * Culling cell of a placement (by its pivot): GROUP_CELL m squares. Each cell is its own
- * set of batches (one draw call per texture), so the frustum, the fog distance and the
- * view zones drop whole cells: what is drawn is what is ahead and near.
- */
-const GROUP_CELL = 6;
-function groupOf(x: number, z: number): string {
-  return `${Math.floor(x / GROUP_CELL)},${Math.floor(z / GROUP_CELL)}`;
 }

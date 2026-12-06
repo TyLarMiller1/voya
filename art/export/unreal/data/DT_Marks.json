@@ -1,0 +1,524 @@
+[
+  {
+    "Name": "p1__father",
+    "Scene": "p1",
+    "Mark": "father",
+    "Location": {
+      "X": -140,
+      "Y": 42,
+      "Z": 0
+    },
+    "Yaw": -138,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.father"
+  },
+  {
+    "Name": "p1__mother",
+    "Scene": "p1",
+    "Mark": "mother",
+    "Location": {
+      "X": -50,
+      "Y": -20,
+      "Z": 0
+    },
+    "Yaw": -163,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.mother"
+  },
+  {
+    "Name": "p1__figure",
+    "Scene": "p1",
+    "Mark": "figure",
+    "Location": {
+      "X": -95,
+      "Y": -260,
+      "Z": 0
+    },
+    "Yaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.figure"
+  },
+  {
+    "Name": "p1__young_leah",
+    "Scene": "p1",
+    "Mark": "young_leah",
+    "Location": {
+      "X": 800,
+      "Y": 0,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.leah_young"
+  },
+  {
+    "Name": "p1__mother_kneel",
+    "Scene": "p1",
+    "Mark": "mother_kneel",
+    "Location": {
+      "X": -56,
+      "Y": 4,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.mother"
+  },
+  {
+    "Name": "p1__mother_aside",
+    "Scene": "p1",
+    "Mark": "mother_aside",
+    "Location": {
+      "X": -92,
+      "Y": -72,
+      "Z": 0
+    },
+    "Yaw": -68,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.mother"
+  },
+  {
+    "Name": "p1__mother_closet",
+    "Scene": "p1",
+    "Mark": "mother_closet",
+    "Location": {
+      "X": 706,
+      "Y": -20,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.mother"
+  },
+  {
+    "Name": "p1__mother_gone",
+    "Scene": "p1",
+    "Mark": "mother_gone",
+    "Location": {
+      "X": 635,
+      "Y": -75,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.mother"
+  },
+  {
+    "Name": "p1__father_guard",
+    "Scene": "p1",
+    "Mark": "father_guard",
+    "Location": {
+      "X": 420,
+      "Y": 0,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.father"
+  },
+  {
+    "Name": "p1__figure_from",
+    "Scene": "p1",
+    "Mark": "figure_from",
+    "Location": {
+      "X": 250,
+      "Y": -95,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.figure"
+  },
+  {
+    "Name": "p1__figure_to",
+    "Scene": "p1",
+    "Mark": "figure_to",
+    "Location": {
+      "X": 380,
+      "Y": 115,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.figure"
+  },
+  {
+    "Name": "p2__okoye_young",
+    "Scene": "p2",
+    "Mark": "okoye_young",
+    "Location": {
+      "X": 702,
+      "Y": -30,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.okoye_young"
+  },
+  {
+    "Name": "p2__young_leah",
+    "Scene": "p2",
+    "Mark": "young_leah",
+    "Location": {
+      "X": 800,
+      "Y": 0,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.leah_young"
+  },
+  {
+    "Name": "1_1b__figure",
+    "Scene": "1_1b",
+    "Mark": "figure",
+    "Location": {
+      "X": 5140,
+      "Y": 1900,
+      "Z": 15
+    },
+    "Yaw": 56,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.figure"
+  },
+  {
+    "Name": "1_1b__citizen_bus",
+    "Scene": "1_1b",
+    "Mark": "citizen_bus",
+    "Location": {
+      "X": 5245,
+      "Y": 1300,
+      "Z": 15
+    },
+    "Yaw": -8,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.citizen.b"
+  },
+  {
+    "Name": "1_2__okoye",
+    "Scene": "1_2",
+    "Mark": "okoye",
+    "Location": {
+      "X": 42,
+      "Y": -42,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.okoye"
+  },
+  {
+    "Name": "1_2__figure_day",
+    "Scene": "1_2",
+    "Mark": "figure_day",
+    "Location": {
+      "X": -1440,
+      "Y": -240,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.figure"
+  },
+  {
+    "Name": "1_2__figure_dusk",
+    "Scene": "1_2",
+    "Mark": "figure_dusk",
+    "Location": {
+      "X": -1395,
+      "Y": -710,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.figure"
+  },
+  {
+    "Name": "1_4__june",
+    "Scene": "1_4",
+    "Mark": "june",
+    "Location": {
+      "X": 30,
+      "Y": -215,
+      "Z": 0
+    },
+    "Yaw": -59.587,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -250,
+      "Y": 262,
+      "Z": 0
+    },
+    "Model": "model.june"
+  },
+  {
+    "Name": "1_4__milo",
+    "Scene": "1_4",
+    "Mark": "milo",
+    "Location": {
+      "X": 170,
+      "Y": -145,
+      "Z": 0
+    },
+    "Yaw": -150.1135,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 257,
+      "Y": -95,
+      "Z": 0
+    },
+    "Model": "model.milo"
+  },
+  {
+    "Name": "1_4__dana",
+    "Scene": "1_4",
+    "Mark": "dana",
+    "Location": {
+      "X": 214,
+      "Y": 347,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 300,
+      "Y": 347,
+      "Z": 0
+    },
+    "Model": "model.dana"
+  },
+  {
+    "Name": "1_4__peter",
+    "Scene": "1_4",
+    "Mark": "peter",
+    "Location": {
+      "X": -125,
+      "Y": 220,
+      "Z": 0
+    },
+    "Yaw": -160.7505,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 190,
+      "Y": 330,
+      "Z": 0
+    },
+    "Model": "model.peter"
+  },
+  {
+    "Name": "1_4__june_window",
+    "Scene": "1_4",
+    "Mark": "june_window",
+    "Location": {
+      "X": 42,
+      "Y": -336,
+      "Z": 0
+    },
+    "Yaw": 90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 42,
+      "Y": -380,
+      "Z": 0
+    },
+    "Model": "model.june"
+  },
+  {
+    "Name": "1_4__step_leah",
+    "Scene": "1_4",
+    "Mark": "step_leah",
+    "Location": {
+      "X": 350,
+      "Y": 2,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.leah"
+  },
+  {
+    "Name": "1_4__step_peter",
+    "Scene": "1_4",
+    "Mark": "step_peter",
+    "Location": {
+      "X": 350,
+      "Y": 68,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.peter"
+  },
+  {
+    "Name": "1_4__peter_waits",
+    "Scene": "1_4",
+    "Mark": "peter_waits",
+    "Location": {
+      "X": 355,
+      "Y": 55,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.peter"
+  },
+  {
+    "Name": "1_4__star_1",
+    "Scene": "1_4",
+    "Mark": "star_1",
+    "Location": {
+      "X": 253.5,
+      "Y": -262,
+      "Z": 28.5
+    },
+    "Yaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.peterhome.star"
+  },
+  {
+    "Name": "1_4__star_2",
+    "Scene": "1_4",
+    "Mark": "star_2",
+    "Location": {
+      "X": -170,
+      "Y": 376,
+      "Z": 57.5
+    },
+    "Yaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.peterhome.star"
+  },
+  {
+    "Name": "title_main__figure",
+    "Scene": "title_main",
+    "Mark": "figure",
+    "Location": {
+      "X": 5125,
+      "Y": 3060,
+      "Z": 15
+    },
+    "Yaw": -58,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.figure"
+  }
+]

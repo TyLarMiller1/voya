@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { BaseScene } from '../core/BaseScene';
-import { CITY_ASSETS, PY, mainStreetLayout } from './blocks/mainStreet';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import { createPS1Material } from '../rendering/ps1Material';
@@ -9,7 +8,7 @@ import { setFigureGlow } from '../assets/placeholderModels';
 /**
  * "title_main": the title card's key art (scenes.json `titleBackdrop`, framed by its
  * `titleView`). Main Street before dawn, in the block the demo walks by day (1.1b's
- * placement table, mainStreetLayout, the part a camera low at the south kerb looking
+ * placement table, sets.json main_street, the part a camera low at the south kerb looking
  * west down the street can see): the road running off into the fog, rain coming down
  * through the last of the street lamps' sodium, and on the right third Okoye's lightbox
  * still on with its dead R and, under it in the lamp's pool, a suited figure standing
@@ -35,11 +34,7 @@ import { setFigureGlow } from '../assets/placeholderModels';
  * animation; the beds as ambient sounds through the UI-title mix (TITLE_BED_DB).
  */
 
-type V3 = [number, number, number];
 
-/** Where the figure stands: under Okoye's lightbox, on the north footway, turned to the camera down the street. */
-const FIG: V3 = [30.6, PY, -51.25];
-const FIG_YAW = 58;
 /**
  * What the camera can see (rows of the block whose pivot falls inside): the near half of Main.
  * East of x 46 is behind the camera (the block's far rows run on to x 68.5 for 1.1b).
@@ -59,7 +54,7 @@ const SIGN_GLOW = 0.95;
 const SIGN_LIGHT = 2.4;
 
 export default class TitleStreet extends BaseScene {
-  readonly assets = [...CITY_ASSETS, 'model.figure', 'amb.rain.distant', 'amb.street.wind', 'sfx.buzz.tube', 'sfx.static.suit'];
+  readonly assets = [...this.setAssets('main_street'), 'model.figure', 'amb.rain.distant', 'amb.street.wind', 'sfx.buzz.tube', 'sfx.static.suit'];
 
   private ownMats: THREE.Material[] = [];
   private rain: THREE.Mesh[] = [];
@@ -71,7 +66,9 @@ export default class TitleStreet extends BaseScene {
   private dipLeft = 0;
   private dipDepth = 0;
   private sounds: AudioHandle[] = [];
-  private readonly figPos = new THREE.Vector3(FIG[0], 1.3, FIG[2]);
+  /** The figure: scenes.json title_main mark `figure` (under Okoye's lightbox, on the north footway, turned to the camera down the street). */
+  private readonly fig = this.mark('figure');
+  private readonly figPos = new THREE.Vector3(this.fig.pos[0], 1.3, this.fig.pos[2]);
   private readonly signPos = new THREE.Vector3();
 
   constructor(ctx: GameContext) {
@@ -89,34 +86,31 @@ export default class TitleStreet extends BaseScene {
     lampMat.emissiveIntensity = 1.0;
     this.ownMats.push(this.signMat, lampMat);
 
-    for (const [id, x, y, z, rot, opts] of mainStreetLayout()) {
-      if (x < VIEW.minX || x > VIEW.maxX || z < VIEW.minZ || z > VIEW.maxZ) continue;
-      if (id === 'street_lamp') {
-        const lit = LIT_LAMPS.has(`${x},${z}`);
-        const parts = this.placeProp('model.city.street_lamp', [x, y, z], { ...opts, rotY: rot, collide: false, ...(lit ? { emitMaterial: lampMat } : {}) });
-        const s = parts.sockets.get('Light');
-        // the lamp over the figure throws its pool; the others are only their lenses (four lights at most)
-        if (lit && s && x > 20 && z < -50) this.addPointLight([s.x, s.y - 0.4, s.z], '#ffa24a', 3.2, 11);
-        continue;
-      }
-      const parts = this.placeProp(`model.city.${id}`, [x, y, z], {
-        ...opts,
-        rotY: rot,
-        collide: false,
-        ...(id === 'okoye_repair' ? { emitMaterial: this.signMat } : {}),
-      });
-      if (id === 'okoye_repair') {
-        const s = parts.sockets.get('Sign');
-        if (s) {
-          this.signPos.copy(s);
-          this.signLight = this.addPointLight([s.x, s.y - 0.6, s.z + 1.2], '#ffb06a', SIGN_LIGHT, 7);
+    // the block's rows whose pivot the camera can see (sets.json main_street), no colliders: the
+    // lightbox and the three lit lamps' lenses glow, the others are dark
+    this.placeSet('main_street', {
+      within: VIEW,
+      collide: false,
+      emit: (p) => (p.emit === 'sign' ? this.signMat : p.emit === 'lamp' && LIT_LAMPS.has(`${p.pos[0]},${p.pos[2]}`) ? lampMat : undefined),
+      each: (p, parts) => {
+        if (p.emit === 'lamp') {
+          const s = parts.sockets.get('Light');
+          const [x, , z] = p.pos;
+          // the lamp over the figure throws its pool; the others are only their lenses (four lights at most)
+          if (LIT_LAMPS.has(`${x},${z}`) && s && x > 20 && z < -50) this.addPointLight([s.x, s.y - 0.4, s.z], '#ffa24a', 3.2, 11);
+        } else if (p.name === 'okoye_repair') {
+          const s = parts.sockets.get('Sign');
+          if (s) {
+            this.signPos.copy(s);
+            this.signLight = this.addPointLight([s.x, s.y - 0.6, s.z + 1.2], '#ffb06a', SIGN_LIGHT, 7);
+          }
         }
-      }
-    }
+      },
+    });
     this.flushProps();
 
     // the figure: no idle, ever
-    this.addModel('model.figure', FIG, FIG_YAW).name = 'figure_title';
+    this.addModel('model.figure', this.fig.pos, this.fig.yaw).name = 'figure_title';
 
     this.buildRain();
   }

@@ -2,7 +2,8 @@
 // npm run export:unreal
 //
 // Converts the content database in src/data (dialogue, subtitles, objectives, scenes
-// with their spawns / triggers / interactables, cutscenes) into Unreal Engine 5
+// with their spawns / triggers / interactables / marks / paths / beats, cutscenes, the
+// tuning puzzles, the level layouts of sets.json) into Unreal Engine 5
 // DataTable sources: one JSON file (DataTable JSON import: an array of rows with a
 // "Name" key) and one CSV file per table, in art/export/unreal/data/. Positions are
 // converted to Unreal's frame (cm, Z up, X forward, left-handed): see convert.mjs.
@@ -25,6 +26,8 @@ const data = {
   scenes: read('scenes'),
   cutscenes: read('cutscenes'),
   tuning: read('tuning'),
+  sets: read('sets'),
+  assets: read('assets'),
 };
 
 const tables = convertAll(data);

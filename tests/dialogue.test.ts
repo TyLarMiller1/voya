@@ -42,6 +42,7 @@ const dialogue: DialogueData = {
         { id: 't_110_peter', speaker: 'peter', text: 'Almost there.', duration: 2 },
       ],
     },
+    chained: { scene: 't', onEnd: [{ do: 'objective', id: 'next' }], lines: [{ id: 't_115_leah', speaker: 'leah', text: 'Moving on.', duration: 1 }] },
     locked: { scene: 't', lockInput: true, lines: [{ id: 't_120_leah', speaker: 'leah', text: 'Hold still.', duration: 1 }] },
     ringing: { scene: 't', phoneCall: { caller: 'peter', ring: true }, lines: [{ id: 't_130_peter', speaker: 'peter', text: 'You picked up.', duration: 1 }] },
     ringsOut: {
@@ -234,6 +235,35 @@ describe('DialogueSystem', () => {
     // Leah hangs up: the handset clack, then onEnd (the call's objective is done)
     expect(actions.at(-1)).toEqual({ do: 'objective', id: 'done' });
     expect(played.filter((p) => p.id === PICKUP_SOUND).length).toBe(2);
+  });
+
+  it("a sequence's onEnd (1.4's chain) runs when it plays through or is cut short in play, never on the way out, never for playLine", async () => {
+    const { d, ctx, run, actions } = setup();
+    const c = ctx as unknown as { state: string };
+    c.state = 'playing';
+    const done = d.play('chained');
+    run(1.2);
+    await expect(done).resolves.toBe(true);
+    expect(actions).toEqual([{ do: 'objective', id: 'next' }]);
+    // stopped during play (preempted by an examine, a cutscene): the chain still moves on
+    actions.length = 0;
+    void d.play('chained');
+    run(0.3);
+    d.stop('main');
+    expect(actions).toEqual([{ do: 'objective', id: 'next' }]);
+    // stopped from the pause card (QUIT TO TITLE): nothing runs
+    actions.length = 0;
+    void d.play('chained');
+    run(0.3);
+    c.state = 'paused';
+    d.stop();
+    expect(actions).toEqual([]);
+    // one line of it on its own is not the sequence
+    c.state = 'playing';
+    const one = d.playLine('t_115_leah');
+    run(1.2);
+    await expect(one).resolves.toBe(true);
+    expect(actions).toEqual([]);
   });
 
   it('onEnd runs only when the call is heard to its end: a call stopped mid-way (scene exit, another call) runs none', async () => {

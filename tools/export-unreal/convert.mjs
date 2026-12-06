@@ -152,6 +152,8 @@ export function dialogueTables(dialogue) {
       OnAnswer: json(seq.phoneCall?.onAnswer ? convertActions(seq.phoneCall.onAnswer) : undefined),
       OnMissed: json(seq.phoneCall?.onMissed ? convertActions(seq.phoneCall.onMissed) : undefined),
       OnEnd: json(seq.phoneCall?.onEnd ? convertActions(seq.phoneCall.onEnd) : undefined),
+      // a non-call sequence's own onEnd (1.4's objective chain): run when it ends in play
+      SequenceOnEnd: json(seq.onEnd ? convertActions(seq.onEnd) : undefined),
       LockInput: !!seq.lockInput,
       Progression: !!seq.progression,
       Lines: seq.lines.map((l) => l.id),
@@ -332,7 +334,102 @@ export const SCENE_COLUMNS = {
   'interactables.if': 'DT_Interactables.Condition',
   'interactables.actions': 'DT_Interactables.Actions',
   'interactables.sound': 'DT_Interactables.Sound',
+  marks: 'DT_Marks.Mark',
+  'marks.pos': 'DT_Marks.Location',
+  'marks.yaw': 'DT_Marks.Yaw',
+  'marks.face': 'DT_Marks.HasFace / DT_Marks.FaceLocation / DT_Marks.Yaw',
+  'marks.model': 'DT_Marks.Model',
+  paths: 'DT_Paths.Path',
+  'paths.model': 'DT_Paths.Model',
+  'paths.points': 'DT_Paths.Points',
+  'paths.speed': 'DT_Paths.SpeedCms',
+  'paths.start': 'DT_Paths.StartCm',
+  beats: 'DT_Beats.Timeline',
+  'beats.t': 'DT_Beats.Time',
+  'beats.id': 'DT_Beats.Beat',
+  'beats.duration': 'DT_Beats.Duration',
+  'beats.note': 'DT_Beats.Note',
 };
+
+/** A mark's yaw in degrees (three.js, the model's turn about +Y): `yaw`, or turned to its `face` point (BaseScene.markYaw). */
+function markYawDeg(m) {
+  if (m.face) return (Math.atan2(m.face[0] - m.pos[0], m.face[1] - m.pos[2]) * 180) / Math.PI;
+  return m.yaw ?? 0;
+}
+
+/**
+ * Every sets.json key (set keys, then `placements.<key>` for a row's) -> the DT_SetPlacements
+ * column(s) that carry it: a new key needs its column or npm test fails (nothing is dropped).
+ */
+export const SET_COLUMNS = {
+  frame: 'DT_SetPlacements.SetFrame',
+  cullCell: 'DT_SetPlacements.CullCellCm / DT_SetPlacements.Cell',
+  placements: 'DT_SetPlacements.Index',
+  'placements.asset': 'DT_SetPlacements.Asset / DT_SetPlacements.Mesh',
+  'placements.pos': 'DT_SetPlacements.Location',
+  'placements.rotY': 'DT_SetPlacements.Rotation',
+  'placements.scale': 'DT_SetPlacements.Scale',
+  'placements.collide': 'DT_SetPlacements.Collide',
+  'placements.soft': 'DT_SetPlacements.Soft',
+  'placements.surface': 'DT_SetPlacements.Surface',
+  'placements.emit': 'DT_SetPlacements.EmitSlot',
+  'placements.water': 'DT_SetPlacements.HasWater / DT_SetPlacements.WaterExtent',
+  'placements.mirrorY': 'DT_SetPlacements.HasMirror / DT_SetPlacements.MirrorZCm',
+  'placements.variant': 'DT_SetPlacements.Variant',
+  'placements.name': 'DT_SetPlacements.RowName',
+  'placements.tag': 'DT_SetPlacements.Tag',
+};
+
+/** The static mesh an asset id loads (assets.json src "models/SM_X.glb" -> "SM_X"), '' without a file. */
+function meshName(assets, id) {
+  const src = assets?.assets?.[id]?.src;
+  if (!src) return '';
+  const base = src.split('/').pop();
+  return base.replace(/\.[^.]+$/, '');
+}
+
+/**
+ * DT_SetPlacements: every static prop of every set (src/data/sets.json), one row each, in the
+ * set's order. Location is the pivot (base centre) in UE axes and cm; Rotation the yaw (sign
+ * flipped: UE yaw turns right); Scale in UE axes (X = three z, Y = x, Z = y); WaterExtent the
+ * puddle's film collider half size (cm, UE X/Y); Cell the 6 m culling cell "<ix>_<iz>" of the
+ * pivot (three.js frame: floor(x / cell), floor(z / cell)) for a set with `cullCell`. Row names
+ * are `<set>_<name>` for a named row, else `<set>_<index, 3 digits>`.
+ */
+export function setTables(sets, assets) {
+  const rows = [];
+  for (const [setId, set] of Object.entries(sets?.sets ?? {})) {
+    const cell = set.cullCell ?? 0;
+    set.placements.forEach((p, i) => {
+      const sc = p.scale ?? [1, 1, 1];
+      rows.push({
+        Name: p.name ? `${setId}_${p.name}` : `${setId}_${String(i).padStart(3, '0')}`,
+        Set: setId,
+        SetFrame: set.frame,
+        Index: i,
+        Asset: p.asset,
+        Mesh: meshName(assets, p.asset),
+        Location: toUELocation(p.pos),
+        Rotation: { Pitch: 0, Yaw: toUEYaw(p.rotY ?? 0), Roll: 0 },
+        Scale: { X: r4(sc[2]), Y: r4(sc[0]), Z: r4(sc[1]) },
+        Collide: p.collide !== false,
+        Soft: !!p.soft,
+        Surface: p.surface ?? '',
+        EmitSlot: p.emit ?? '',
+        HasWater: !!p.water,
+        WaterExtent: p.water ? { X: toCm(p.water[1]), Y: toCm(p.water[0]) } : { X: 0, Y: 0 },
+        HasMirror: p.mirrorY !== undefined,
+        MirrorZCm: p.mirrorY !== undefined ? toCm(p.mirrorY) : 0,
+        Variant: p.variant ?? '',
+        RowName: p.name ?? '',
+        Tag: p.tag ?? '',
+        CullCellCm: toCm(cell),
+        Cell: cell ? `${Math.floor(p.pos[0] / cell)}_${Math.floor(p.pos[2] / cell)}` : '',
+      });
+    });
+  }
+  return { DT_SetPlacements: rows };
+}
 
 /**
  * DT_Scenes, DT_Spawns, DT_Triggers, DT_Interactables, DT_LightZones (positions converted).
@@ -351,6 +448,9 @@ export function sceneTables(scenes) {
   const triggers = [];
   const interactables = [];
   const lightZones = [];
+  const marks = [];
+  const paths = [];
+  const beats = [];
   for (const [id, s] of Object.entries(scenes.scenes)) {
     const env = s.environment;
     const tv = s.titleView;
@@ -428,8 +528,39 @@ export function sceneTables(scenes) {
     (s.lightZones ?? []).forEach((z, i) => {
       lightZones.push({ Name: `${id}__${i}`, Scene: id, Index: i, Location: toUELocation(z.pos), RadiusCm: toCm(z.radius) });
     });
+    // character and prop marks: an actor's location (feet / pivot) and yaw
+    for (const [name, m] of Object.entries(s.marks ?? {})) {
+      marks.push({
+        Name: `${id}__${name}`,
+        Scene: id,
+        Mark: name,
+        Location: toUELocation(m.pos),
+        Yaw: toUEYaw(markYawDeg(m)),
+        HasFace: !!m.face,
+        FaceLocation: m.face ? toUELocation([m.face[0], m.pos[1], m.face[1]]) : { X: 0, Y: 0, Z: 0 },
+        Model: m.model ?? '',
+      });
+    }
+    // walker paths: a spline's points (ping-pong), speed and the start offset along it
+    for (const [name, pa] of Object.entries(s.paths ?? {})) {
+      paths.push({
+        Name: `${id}__${name}`,
+        Scene: id,
+        Path: name,
+        Model: pa.model ?? '',
+        Points: pa.points.map((pt) => toUELocation(pt)),
+        SpeedCms: toCm(pa.speed),
+        StartCm: toCm(pa.start ?? 0),
+      });
+    }
+    // scripted beat timelines (P.1's hold-still): an event track, one key per beat
+    for (const [timeline, list] of Object.entries(s.beats ?? {})) {
+      list.forEach((b, i) => {
+        beats.push({ Name: `${id}__${timeline}__${b.id}`, Scene: id, Timeline: timeline, Order: i, Beat: b.id, Time: b.t, Duration: b.duration ?? 0, Note: b.note ?? '' });
+      });
+    }
   }
-  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones };
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats };
 }
 
 const ZERO = { X: 0, Y: 0, Z: 0 };
@@ -574,6 +705,7 @@ export function convertAll(data) {
     ...sceneTables(data.scenes),
     ...cutsceneTables(data.cutscenes),
     ...tuningTables(data.tuning),
+    ...setTables(data.sets, data.assets),
   };
 }
 

@@ -73,7 +73,7 @@ const _to = new THREE.Vector3();
 
 export default class P2Scene extends FlatScene {
   readonly assets = [
-    ...FlatScene.KIT,
+    ...FlatScene.KIT, ...this.setAssets('flat', 'flat_p2'),
     'model.prop.chair', 'model.prop.chair_cardigan', 'model.okoye_young', 'model.leah_young', 'model.prop.portable_tv', 'ui.logo',
     'model.flat.crt_dead', 'sfx.p1.tv', 'sfx.p2.steps', 'sfx.p2.door', 'amb.p2.birds', 'amb.cine.bed', 'sfx.cine.tone',
     'sfx.siren.distant',
@@ -113,14 +113,11 @@ export default class P2Scene extends FlatScene {
     const bc = this.addModel('model.flat.bookcase', [1.05, 0, 2.25], 0);
     bc.rotation.set(-Math.PI / 2, -Math.PI / 2 + 0.18, 0, 'YXZ');
     bc.position.set(1.05, 0.3, 2.2);
-    this.placeProp('model.flat.sofa', [0.95, 0, 1.6], { rotY: -62 });
-    this.placeProp('model.flat.armchair', [1.45, 0, 0.35], { rotY: -150 });
-    this.placeProp('model.flat.coffee_table', [-0.95, 0, 1.95], { rotY: 24 });
-    // the two dead TVs on the floor: the father's set fallen on its back in the hall, belts
-    // cut, the dead glass up in the grey from the parents' open door...
-    this.placeProp('model.flat.chest_tv', [-0.04, 0, -2.2], { rotY: 18 });
-    // ...and the living-room set pulled off its cabinet onto the boards, its cord out of the wall
-    this.placeProp('model.flat.crt_dead', [0.3, 0, 0.8], { rotY: 160 });
+    // the sofa and the armchair shoved round, the coffee table; the two dead TVs on the floor: the
+    // father's set fallen on its back in the hall, belts cut, the dead glass up in the grey from
+    // the parents' open door, and the living-room set pulled off its cabinet onto the boards, its
+    // cord out of the wall (sets.json flat_p2)
+    this.placeSet('flat_p2');
     // the candles, burnt to nothing
     for (const id of Object.keys(CANDLES)) this.candle(id, false);
     // dawn light: the bedroom window (west) keys the closet doorway; the living room's from the
@@ -135,9 +132,9 @@ export default class P2Scene extends FlatScene {
 
   private buildCast(): void {
     const ctx = this.ctx;
-    this.okoye = this.addCast('model.okoye_young', [-0.3, 0, -7.02], 180, 'A_OkoyeYoung_Kneel', 'okoye', 1);
+    this.okoye = this.addCast('model.okoye_young', this.mark('okoye_young').pos, this.mark('okoye_young').yaw, 'A_OkoyeYoung_Kneel', 'okoye', 1);
     this.okoye.obj.visible = false;
-    this.leah = this.addCast('model.leah_young', [0, 0, -8.0], 0, 'A_LeahYoung_Huddle', 'youngleah', 3);
+    this.leah = this.addCast('model.leah_young', this.mark('young_leah').pos, this.mark('young_leah').yaw, 'A_LeahYoung_Huddle', 'youngleah', 3);
     // the door of her parents' room stands open (the way the thing went): its grey falls in the hall
     this.swingDoor(this.doors.parents, PARENTS_DOOR_OPEN, 0);
     // her set, still on, in her arms against her chest. Placed in the scene (not parented to

@@ -384,7 +384,169 @@
             }
           ]
         }
-      ]
+      ],
+      "marks": {
+        "father": {
+          "pos": [
+            0.42,
+            0,
+            1.4
+          ],
+          "yaw": 138,
+          "model": "model.father"
+        },
+        "mother": {
+          "pos": [
+            -0.2,
+            0,
+            0.5
+          ],
+          "yaw": 163,
+          "model": "model.mother"
+        },
+        "figure": {
+          "pos": [
+            -2.6,
+            0,
+            0.95
+          ],
+          "yaw": 90,
+          "model": "model.figure"
+        },
+        "young_leah": {
+          "pos": [
+            0,
+            0,
+            -8.0
+          ],
+          "yaw": 0,
+          "model": "model.leah_young"
+        },
+        "mother_kneel": {
+          "pos": [
+            0.04,
+            0,
+            0.56
+          ],
+          "model": "model.mother"
+        },
+        "mother_aside": {
+          "pos": [
+            -0.72,
+            0,
+            0.92
+          ],
+          "yaw": 68,
+          "model": "model.mother"
+        },
+        "mother_closet": {
+          "pos": [
+            -0.2,
+            0,
+            -7.06
+          ],
+          "yaw": 180,
+          "model": "model.mother"
+        },
+        "mother_gone": {
+          "pos": [
+            -0.75,
+            0,
+            -6.35
+          ],
+          "model": "model.mother"
+        },
+        "father_guard": {
+          "pos": [
+            0.0,
+            0,
+            -4.2
+          ],
+          "yaw": 180,
+          "model": "model.father"
+        },
+        "figure_from": {
+          "pos": [
+            -0.95,
+            0,
+            -2.5
+          ],
+          "model": "model.figure"
+        },
+        "figure_to": {
+          "pos": [
+            1.15,
+            0,
+            -3.8
+          ],
+          "model": "model.figure"
+        }
+      },
+      "beats": {
+        "hold_still": [
+          {
+            "t": 0.9,
+            "id": "door_crack",
+            "duration": 2.4,
+            "note": "The closet door, not latched, eases back to its crack (15 deg over the duration); a soft creak at the door (sfx.p1.creak, 0.35, uncaptioned)."
+          },
+          {
+            "t": 3.6,
+            "id": "floorboard",
+            "note": "A floorboard down the hall (sfx.p1.creak, 0.6, at (0.1, 0.1, -3.2), captioned)."
+          },
+          {
+            "t": 5.8,
+            "id": "screen_bends",
+            "duration": 2.5,
+            "note": "The father's screen bends: sfx.p1.warp loops at his chest (father_guard, 1.3 m up), 0 to 0.07 over the duration; his static warps."
+          },
+          {
+            "t": 8.2,
+            "id": "figure_crosses",
+            "duration": 7.0,
+            "note": "Something tall crosses the hall behind him: figure_from to figure_to over the duration (eased), out of the parents’ room into the bathroom."
+          },
+          {
+            "t": 14.0,
+            "id": "father_turns",
+            "duration": 2.2,
+            "note": "The father turns to it (to yaw 0.05 rad over the duration)."
+          },
+          {
+            "t": 16.6,
+            "id": "flicker",
+            "duration": 1.5,
+            "note": "The scare, dread not a sting: every TV in the flat flickers at once, harder and harder (dims and swells with REDUCE FLASHING); the warp rises to 0.12 over 80 % of the time to the next beat."
+          },
+          {
+            "t": 17.8,
+            "id": "silence",
+            "duration": 1.9,
+            "note": "Cut to silence: every screen black, every hiss gone (the father's, the CRT's, the warp), the room tone down to air (0.06), her own set black for the duration; he and the figure are gone, the hall candle snuffed."
+          },
+          {
+            "t": 19.2,
+            "id": "groan",
+            "note": "In the silence one floorboard takes a weight where he stood (sfx.p1.creak, 0.5, rate 0.5, uncaptioned)."
+          },
+          {
+            "t": 20.8,
+            "id": "scream",
+            "note": "The mother screams through the wall (sfx.p1.scream, volume 2.3, ref 6 m, occluded 0.45): the loudest thing in the scene."
+          },
+          {
+            "t": 27.3,
+            "id": "black",
+            "note": "Hard cut to black; only her TV hisses in her arms."
+          },
+          {
+            "t": 28.9,
+            "id": "to_p2",
+            "note": "The hiss is handed over to P.2 (it plays on over the load) and the scene advances with no fade."
+          }
+        ]
+      }
     },
     "p2": {
       "title": "P.2 Morning",
@@ -409,7 +571,27 @@
       },
       "objective": null,
       "fadeIn": 0,
-      "fadeOut": 0
+      "fadeOut": 0,
+      "marks": {
+        "okoye_young": {
+          "pos": [
+            -0.3,
+            0,
+            -7.02
+          ],
+          "yaw": 180,
+          "model": "model.okoye_young"
+        },
+        "young_leah": {
+          "pos": [
+            0,
+            0,
+            -8.0
+          ],
+          "yaw": 0,
+          "model": "model.leah_young"
+        }
+      }
     },
     "1_1": {
       "title": "1.1 Stay Bright",
@@ -799,7 +981,105 @@
             }
           ]
         }
-      ]
+      ],
+      "marks": {
+        "figure": {
+          "pos": [
+            19.0,
+            0.15,
+            -51.4
+          ],
+          "yaw": -56,
+          "model": "model.figure"
+        },
+        "citizen_bus": {
+          "pos": [
+            13.0,
+            0.15,
+            -52.45
+          ],
+          "yaw": 8,
+          "model": "model.citizen.b"
+        }
+      },
+      "paths": {
+        "citizen_a": {
+          "model": "model.citizen.a",
+          "points": [
+            [
+              41.4,
+              0.15,
+              -52.85
+            ],
+            [
+              14.9,
+              0.15,
+              -52.85
+            ]
+          ],
+          "speed": 1.0,
+          "start": 3
+        },
+        "citizen_b": {
+          "model": "model.citizen.b",
+          "points": [
+            [
+              -4.2,
+              0.15,
+              -38
+            ],
+            [
+              -4.2,
+              0.15,
+              9.0
+            ]
+          ],
+          "speed": 1.05,
+          "start": 18
+        },
+        "citizen_c": {
+          "model": "model.citizen.c",
+          "points": [
+            [
+              38.3,
+              0.15,
+              -41.9
+            ],
+            [
+              28.9,
+              0.15,
+              -41.9
+            ],
+            [
+              21.2,
+              0.15,
+              -41.9
+            ],
+            [
+              20.0,
+              0.15,
+              -42.9
+            ],
+            [
+              17.0,
+              0.15,
+              -42.9
+            ],
+            [
+              15.9,
+              0.15,
+              -41.9
+            ],
+            [
+              9.2,
+              0.15,
+              -41.9
+            ]
+          ],
+          "speed": 0.95,
+          "start": 0
+        }
+      }
     },
     "1_2": {
       "title": "1.2 Okoye's Repair",
@@ -856,7 +1136,36 @@
           "sound": "sfx.door.locked",
           "if": { "not": { "flag": "1_2_repairing" } }
         }
-      ]
+      ],
+      "marks": {
+        "okoye": {
+          "pos": [
+            -0.42,
+            0,
+            -0.42
+          ],
+          "yaw": 0,
+          "model": "model.okoye"
+        },
+        "figure_day": {
+          "pos": [
+            -2.4,
+            0,
+            14.4
+          ],
+          "yaw": 180,
+          "model": "model.figure"
+        },
+        "figure_dusk": {
+          "pos": [
+            -7.1,
+            0,
+            13.95
+          ],
+          "yaw": 180,
+          "model": "model.figure"
+        }
+      }
     },
     "1_3": {
       "title": "1.3 Curfew Walk",
@@ -1271,7 +1580,114 @@
           ],
           "sound": "sfx.1_4.door"
         }
-      ]
+      ],
+      "marks": {
+        "june": {
+          "pos": [
+            -2.15,
+            0,
+            -0.3
+          ],
+          "face": [
+            2.62,
+            2.5
+          ],
+          "model": "model.june"
+        },
+        "milo": {
+          "pos": [
+            -1.45,
+            0,
+            -1.7
+          ],
+          "face": [
+            -0.95,
+            -2.57
+          ],
+          "model": "model.milo"
+        },
+        "dana": {
+          "pos": [
+            3.47,
+            0,
+            -2.14
+          ],
+          "face": [
+            3.47,
+            -3.0
+          ],
+          "model": "model.dana"
+        },
+        "peter": {
+          "pos": [
+            2.2,
+            0,
+            1.25
+          ],
+          "face": [
+            3.3,
+            -1.9
+          ],
+          "model": "model.peter"
+        },
+        "june_window": {
+          "pos": [
+            -3.36,
+            0,
+            -0.42
+          ],
+          "face": [
+            -3.8,
+            -0.42
+          ],
+          "model": "model.june"
+        },
+        "step_leah": {
+          "pos": [
+            0.02,
+            0,
+            -3.5
+          ],
+          "yaw": 180,
+          "model": "model.leah"
+        },
+        "step_peter": {
+          "pos": [
+            0.68,
+            0,
+            -3.5
+          ],
+          "yaw": 180,
+          "model": "model.peter"
+        },
+        "peter_waits": {
+          "pos": [
+            0.55,
+            0,
+            -3.55
+          ],
+          "yaw": 180,
+          "model": "model.peter"
+        },
+        "star_1": {
+          "pos": [
+            -2.62,
+            0.285,
+            -2.535
+          ],
+          "yaw": 0,
+          "model": "model.peterhome.star"
+        },
+        "star_2": {
+          "pos": [
+            3.76,
+            0.575,
+            1.7
+          ],
+          "yaw": -90,
+          "model": "model.peterhome.star"
+        }
+      }
     },
     "1_5": {
       "title": "1.5 Two A.M. Call",
@@ -1332,7 +1748,18 @@
         "ambient": { "color": "#3a4856", "intensity": 0.45 }
       },
       "spawns": { "default": { "pos": [39.5, 0.15, -46.4], "yaw": 76 } },
-      "titleView": { "pos": [39.5, 1.55, -46.4], "look": [25.0, 2.45, -49.9], "fov": 40 }
+      "titleView": { "pos": [39.5, 1.55, -46.4], "look": [25.0, 2.45, -49.9], "fov": 40 },
+      "marks": {
+        "figure": {
+          "pos": [
+            30.6,
+            0.15,
+            -51.25
+          ],
+          "yaw": 58,
+          "model": "model.figure"
+        }
+      }
     }
   }
 }

@@ -158,10 +158,10 @@
    "synth": "doorStreet",
    "loop": false,
    "seconds": 0.9,
-   "lufsM": -43.7,
-   "lufsS": -52.5,
-   "peakDb": -25.6,
-   "sha1": "b2d755d02be1230c50ac4c86827a00f275657792"
+   "lufsM": -25,
+   "lufsS": -33.8,
+   "peakDb": -6.9,
+   "sha1": "1d1b553a8132d41602ddd1e99d11db82aec4ce99"
   },
   {
    "id": "sfx.p1.scream",
@@ -572,6 +572,16 @@
    "lufsS": -47.2,
    "peakDb": -22.2,
    "sha1": "c1a4ab92885bfdd105268a622a438c81cef3a928"
+  },
+  {
+   "id": "sfx.shop.latch",
+   "synth": "switchClick",
+   "loop": false,
+   "seconds": 0.14,
+   "lufsM": -30.1,
+   "lufsS": -38.9,
+   "peakDb": -12.6,
+   "sha1": "86f8835f2e38e56f21904d80a809620067bf0213"
   },
   {
    "id": "sfx.shop.slide",

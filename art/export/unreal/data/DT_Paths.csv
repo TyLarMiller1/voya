@@ -1,0 +1,4 @@
+Name,Scene,Path,Model,Points,SpeedCms,StartCm
+1_1b__citizen_a,1_1b,citizen_a,model.citizen.a,"((X=5285,Y=4140,Z=15),(X=5285,Y=1490,Z=15))",100,300
+1_1b__citizen_b,1_1b,citizen_b,model.citizen.b,"((X=3800,Y=-420,Z=15),(X=-900,Y=-420,Z=15))",105,1800
+1_1b__citizen_c,1_1b,citizen_c,model.citizen.c,"((X=4190,Y=3830,Z=15),(X=4190,Y=2890,Z=15),(X=4190,Y=2120,Z=15),(X=4290,Y=2000,Z=15),(X=4290,Y=1700,Z=15),(X=4190,Y=1590,Z=15),(X=4190,Y=920,Z=15))",95,0

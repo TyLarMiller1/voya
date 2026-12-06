@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CAPSULE_HALF_HEIGHT_CM, CAPSULE_RADIUS_CM, CUTSCENE_EVENT_COLUMNS, SCENE_COLUMNS, TITLE_VIEW_DEFAULT_FOV, FADE_SCENE_DEFAULT, FOV_KEEP, convertAll, cutsceneTables, lookRotation, toCSV, toUEExtent, toUELocation, toUEYaw, vfovToHfov, convertPayload, type Vec3 } from '../tools/export-unreal/convert.mjs';
+import { CAPSULE_HALF_HEIGHT_CM, CAPSULE_RADIUS_CM, CUTSCENE_EVENT_COLUMNS, SCENE_COLUMNS, TITLE_VIEW_DEFAULT_FOV, FADE_SCENE_DEFAULT, FOV_KEEP, convertAll, cutsceneTables, lookRotation, toCSV, toUEExtent, toUELocation, toUEYaw, vfovToHfov, convertPayload, setTables, SET_COLUMNS, type Vec3 } from '../tools/export-unreal/convert.mjs';
 import dialogue from '../src/data/dialogue.json';
 import subtitles from '../src/data/subtitles.json';
 import objectives from '../src/data/objectives.json';
 import scenes from '../src/data/scenes.json';
 import cutscenes from '../src/data/cutscenes.json';
 import tuning from '../src/data/tuning.json';
+import sets from '../src/data/sets.json';
+import assets from '../src/data/assets.json';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_TUNING } from '../src/player/PlayerController';
@@ -63,7 +65,7 @@ describe('export-unreal frame conversion (three.js Y-up m, -Z forward -> UE Z-up
 });
 
 describe('export-unreal tables from src/data', () => {
-  const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning });
+  const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning, sets, assets });
 
   it('has one row per dialogue line, caption, objective, trigger and cutscene event, with unique row names', () => {
     const lineCount = Object.values(dialogue.sequences).reduce((n, s) => n + s.lines.length, 0);
@@ -219,6 +221,9 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
           { id: 't', shape: 'timer', after: 3, actions: [] },
         ],
         interactables: [{ id: 'i', pos: [1, 1, 1], radius: 0.4, prompt: 'Look', examine: 'seq', if: { flag: 'x' }, actions: [] }],
+        marks: { m: { pos: [1, 0, -2], yaw: 90, face: [1, -5], model: 'model.figure' } },
+        paths: { w: { model: 'model.citizen.a', points: [[0, 0.15, 0], [0, 0.15, -10]], speed: 1.2, start: 3 } },
+        beats: { tl: [{ t: 0.5, id: 'a', duration: 2, note: 'n' }, { t: 3, id: 'b' }] },
       },
     },
   };
@@ -239,6 +244,9 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       lightZones: k.lightZone,
       triggers: [...new Set(Object.values(k.trigger).flat())],
       interactables: k.interactable,
+      marks: k.mark,
+      paths: k.path,
+      beats: k.beat,
     };
     const out: string[] = [...k.scene];
     for (const [parent, keys] of Object.entries(nested)) for (const c of keys) out.push(`${parent}.${c}`);
@@ -267,13 +275,84 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
     expect((noFov.DT_Scenes[0].TitleView as { FovV: number }).FovV).toBe(TITLE_VIEW_DEFAULT_FOV);
   });
 
+  it('marks, paths and beats arrive in the UE frame', () => {
+    // face (1, -5) from (1, -2) is down -Z: the model (authored facing +Z) turns 180 degrees
+    const m = tables.DT_Marks[0];
+    expect(m).toMatchObject({ Name: 's__m', Scene: 's', Mark: 'm', Location: { X: 200, Y: 100, Z: 0 }, HasFace: true, FaceLocation: { X: 500, Y: 100, Z: 0 }, Model: 'model.figure' });
+    expect(Math.abs(m.Yaw as number)).toBeCloseTo(180, 4);
+    expect(tables.DT_Paths).toEqual([{ Name: 's__w', Scene: 's', Path: 'w', Model: 'model.citizen.a', Points: [{ X: 0, Y: 0, Z: 15 }, { X: 1000, Y: 0, Z: 15 }], SpeedCms: 120, StartCm: 300 }]);
+    expect(tables.DT_Beats.map((b) => [b.Name, b.Order, b.Time, b.Duration, b.Note])).toEqual([['s__tl__a', 0, 0.5, 2, 'n'], ['s__tl__b', 1, 3, 0, '']]);
+  });
+
   it('the committed test_room row carries its title camera, ambient and light zones', () => {
-    const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning });
+    const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning, sets, assets });
     const tr = t.DT_Scenes.find((r) => r.Name === 'test_room')!;
     expect(tr.HasTitleView).toBe(true);
     expect((tr.TitleView as { Location: unknown }).Location).toEqual(toUELocation(scenes.scenes.test_room.titleView!.pos as Vec3));
     expect(tr.AmbientIntensity).toBe(scenes.scenes.test_room.environment!.ambient.intensity);
     expect(t.DT_LightZones.filter((r) => r.Scene === 'test_room').length).toBe(scenes.scenes.test_room.lightZones!.length);
     expect(t.DT_Scenes.find((r) => r.Name === '2_7')).toMatchObject({ HasTitleView: false, HasEnvironment: false, Module: '' });
+  });
+});
+
+describe('export-unreal sets (DT_SetPlacements): every set key reaches a column', () => {
+  const full = {
+    version: 1,
+    sets: {
+      k: {
+        frame: 'test',
+        cullCell: 6,
+        placements: [
+          { asset: 'model.city.cone', pos: [6.5, 0.15, -0.5], rotY: 30, scale: [1, 2, 3], collide: false, soft: true, surface: 'wood', emit: 'lamp', water: [1, 0.5], mirrorY: 0.2, variant: 'night', name: 'cone', tag: 'roads' },
+          { asset: 'model.city.cone', pos: [0, 0, 0] },
+        ],
+      },
+    },
+  };
+  const rows = setTables(full, assets).DT_SetPlacements as Record<string, unknown>[];
+
+  it('SET_COLUMNS covers every set and placement key in KNOWN_KEYS, and every column it names exists', () => {
+    const paths = [...KNOWN_KEYS.set, ...KNOWN_KEYS.setPlacement.map((c) => `placements.${c}`)];
+    for (const path of paths) {
+      const spec = (SET_COLUMNS as Record<string, string>)[path];
+      expect(spec, `set key "${path}" has no export column (add it to SET_COLUMNS and setTables)`).toBeDefined();
+      for (const tc of spec.split(' / ')) {
+        const [table, col] = tc.split('.');
+        expect(table).toBe('DT_SetPlacements');
+        expect(Object.keys(rows[0])).toContain(col);
+      }
+    }
+  });
+
+  it('converts pivots, yaw, scale, water and the culling cell', () => {
+    expect(rows[0]).toMatchObject({
+      Name: 'k_cone',
+      Set: 'k',
+      SetFrame: 'test',
+      Index: 0,
+      Location: { X: 50, Y: 650, Z: 15 },
+      Rotation: { Pitch: 0, Yaw: -30, Roll: 0 },
+      Scale: { X: 3, Y: 1, Z: 2 },
+      Collide: false,
+      Soft: true,
+      Surface: 'wood',
+      EmitSlot: 'lamp',
+      HasWater: true,
+      WaterExtent: { X: 50, Y: 100 },
+      HasMirror: true,
+      MirrorZCm: 20,
+      Variant: 'night',
+      Tag: 'roads',
+      CullCellCm: 600,
+      Cell: '1_-1',
+    });
+    expect(rows[1]).toMatchObject({ Name: 'k_001', Collide: true, Scale: { X: 1, Y: 1, Z: 1 }, HasWater: false, Cell: '0_0' });
+  });
+
+  it('the committed sets export one row per placement, with a mesh name for every authored prop', () => {
+    const all = setTables(sets, assets).DT_SetPlacements as Record<string, unknown>[];
+    const count = Object.values(sets.sets).reduce((n, st) => n + st.placements.length, 0);
+    expect(all.length).toBe(count);
+    for (const r of all) expect(r.Mesh, String(r.Name)).toMatch(/^SM_/);
   });
 });

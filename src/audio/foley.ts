@@ -31,7 +31,8 @@ export type FoleyLevel = readonly [number, 'M' | 'S', number];
  * Level of every foley synth on its rendered buffer. Each target is the K-weighted
  * level of the tone/noise placeholder it replaced (so scene volumes and the mix
  * measured in play are unchanged), except where the FEEL review asked for a change:
- * doorStreet -5 dB (1.1b's door shutting sat at a line's loudness), clockTick +2 dB
+ * doorStreet -25 M (L r2: measured at the output, 1.1b's door shutting was lost under the
+ * street bed; now M ~-23 there, about a heavy step), clockTick +2 dB
  * (the dusk time skip was carried by an inaudible beep), shopHum +1.5 dB and with
  * 300 Hz-1 kHz content (the 1.2 bed vanished on laptop speakers). The gusting/variable
  * beds (winds, traffic, wires, the flat's city and room, the siren) are matched by their
@@ -46,7 +47,7 @@ export const FOLEY_LEVELS = {
   crackle: [-19.4, 'M', -4],
   birdChirp: [-23.7, 'M', -8],
   birdsMorning: [-9.5, 'M', -3],
-  doorStreet: [-43.7, 'M', -20],
+  doorStreet: [-25, 'M', -6],
   doorCloset: [-34.8, 'M', -14],
   doorBack: [-30.6, 'M', -12],
   doorFront: [-36.1, 'M', -14],

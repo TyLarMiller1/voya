@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
@@ -9,7 +8,7 @@ import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderM
 import { TuningMinigame } from '../minigames/tuning/TuningMinigame';
 import { ShotMover, type ShotKey } from '../cutscenes/ShotMover';
 import { DialogueSystem } from '../dialogue/DialogueSystem';
-import { CITY_ASSETS, MAIN_STREET_TO_SHOP, mainStreetLayout, placeCityBlock, type Place } from './blocks/mainStreet';
+import { MAIN_STREET_TO_SHOP } from './blocks/mainStreet';
 
 /**
  * 1.2 Okoye's Repair: a cramped electronics shop on Main Street, by day.
@@ -73,13 +72,13 @@ import { CITY_ASSETS, MAIN_STREET_TO_SHOP, mainStreetLayout, placeCityBlock, typ
 type V3 = [number, number, number];
 
 // ---- layout (three.js frame) ----
-const COUNTER: V3 = [-1.0, 0, 0.3];
-const OKOYE: V3 = [-0.42, 0, -0.42];
-const SCOPE: V3 = [-1.72, 0.9, -3.05];
+/**
+ * The shop's static props are sets.json set `okoye_shop` (placeSet); the scene reads the named
+ * rows it drives (`scope`, `bench_lamp`, `radio`, `clock`, `front_door`). Okoye's and the
+ * passer-by's marks are scenes.json 1_2 `marks` (okoye, figure_day, figure_dusk).
+ */
+const SET = 'okoye_shop';
 const SUIT_BENCH: V3 = [-1.3, 0.9, -2.96];
-const LAMP: V3 = [-2.38, 0.9, -3.2];
-const RADIO: V3 = [0.78, 0.95, 0.17];
-const CLOCK: V3 = [0.95, 2.3, -3.48];
 /** Where Leah sits at the bench (Okoye turns to her there). */
 const BENCH_SEAT: V3 = [-1.45, 0, -2.2];
 /** The suit screen on the counter: where Okoye has it, where it slides to (the rubber mat). */
@@ -115,9 +114,6 @@ const STREET_WITHIN = { minX: -16, maxX: 16, minZ: 3.8, maxZ: 26 };
 const STREET_BIN: [number, number] = [29.2, -50.85];
 /** The lamp across the road whose pool the figure stands in (block lamp at x 23, south side): its head. */
 const POOL_LAMP: V3 = [-8, 6.6, 12.3];
-/** The figure: by day, a passer-by stopped on the far footway; at dusk, in the lamp's pool. */
-const FIGURE_DAY: V3 = [-2.4, 0, 14.4];
-const FIGURE_DUSK: V3 = [-7.1, 0, 13.95];
 
 // ---- mix (linear volumes; levels in tests/tuning.test.ts and the CLAUDE.md loudness table) ----
 export const OKOYE_MIX = {
@@ -144,38 +140,18 @@ const MIX = OKOYE_MIX;
 // ---- light ----
 const WINDOW_DAY = new THREE.Color('#c4ccd0');
 const WINDOW_DUSK = new THREE.Color('#d08a5a');
-/**
- * The shell's backing (r2: magenta light leaks at the back wall/ceiling join and the door frames).
- * SM_ShopShell is built face by face (walls, ceiling, reveals meet edge to edge, no shared
- * vertices), so under the PS1 vertex snap a join can open by a sub-pixel crack and show the sky
- * colour behind the set (purple at dusk). These dark slabs sit just outside every join (above the
- * ceiling, behind the walls, inside the front wall's thickness round the window and the door,
- * under the floor) so a crack shows the inside of the wall, never the sky. One merged mesh, no
- * collider (the walls' own UCX boxes stop Leah), never seen except through a crack.
- * Boxes: [x0, y0, z0, x1, y1, z1], room frame (three.js, metres): interior x -3..3, z -3.5..3.5,
- * ceiling 2.9; front wall 3.5..3.7 with the window x -2.7..0.9 (sill 0.75, head 2.35) and the door
- * x 1.35..2.35 (head 2.15); back wall 0.12 thick with its door x 1.6..2.5.
- * Unreal: not needed (no vertex snap); the source fix is to overlap the shell's faces at the joins
- * in build_okoye_shop.py (walls up past the ceiling, reveals into the wall faces).
+/*
+ * The shell's joins (r2: magenta light leaks at the back wall/ceiling join and the door frames):
+ * SM_ShopShell is built face by face, so under the PS1 vertex snap a join could open by a
+ * sub-pixel crack and show the sky colour behind the set. The fix is in the source
+ * (art/props/build_okoye_shop.py, OVER / BACKING / BEHIND): every face runs 0.1 m past its joins
+ * (walls below the floor, above the ceiling and past the corners, floor and ceiling under and over
+ * the walls, reveals into the wall), backing faces sit inside the front and back walls (running
+ * 2 cm in behind the frames), a closed box of the same surfaces 5 cm behind the floor, ceiling and
+ * side walls catches a seam between two tiles, and a board shuts the void behind the (closed)
+ * workshop door. A crack shows the shell itself. Nothing in code (it used to be a runtime backer
+ * mesh); a 288-view magenta sweep finds no more than the backer let through (L round 2).
  */
-const SHELL_BACKER: readonly (readonly [number, number, number, number, number, number])[] = [
-  [-3.3, 2.94, -3.8, 3.3, 3.0, 3.68], // over the ceiling
-  [-3.3, -0.1, -3.8, 3.3, -0.04, 3.68], // under the floor
-  [-3.3, -0.06, -3.68, 3.3, 2.96, -3.63], // behind the back wall
-  [-3.25, -0.06, -3.8, -3.2, 2.96, 3.68], // behind the west wall
-  [3.2, -0.06, -3.8, 3.25, 2.96, 3.68], // behind the east wall
-  [-3.3, 2.37, 3.58, 3.3, 2.96, 3.62], // front wall: over the window head
-  [-3.3, -0.06, 3.58, 0.92, 0.73, 3.62], // under the sill
-  [-3.3, 0.73, 3.58, -2.72, 2.37, 3.62], // west of the window
-  [0.92, -0.06, 3.58, 1.33, 2.37, 3.62], // between the window and the door
-  [1.33, 2.17, 3.58, 2.37, 2.37, 3.62], // over the door
-  [2.37, -0.06, 3.58, 3.3, 2.37, 3.62], // east of the door
-  [1.25, -0.1, 3.4, 2.45, -0.03, 3.95], // under the street door's threshold (floor to footway)
-];
-const SHELL_BACKER_COLOR = '#1e1b17';
-/** Backer cell size (m): big quads that run behind the camera tear under the vertex snap, so the slabs are tiled like the set. */
-const BACKER_CELL = 0.6;
-
 const BG_DAY = new THREE.Color('#7d8283');
 const BG_DUSK = new THREE.Color('#2a2630');
 const WINDOW_POWER = 44;
@@ -211,12 +187,8 @@ function smooth(t: number): number {
 
 export default class OkoyeShop extends BaseScene {
   readonly assets = [
-    'model.prop.shop_shell', 'model.prop.shop_window', 'model.prop.shop_front_door', 'model.prop.shop_back_door',
-    'model.prop.shop_counter', 'model.prop.shelf_tvs', 'model.prop.shelf_radios', 'model.prop.tv_stack',
-    'model.prop.workbench', 'model.prop.bench_lamp', 'model.prop.oscilloscope', 'model.prop.scope_knob',
-    'model.prop.suit_unit', 'model.prop.suit_rack', 'model.prop.radio', 'model.prop.framed_photo',
-    'model.prop.calendar', 'model.prop.wall_clock', 'model.prop.stool', 'model.fixture.batten',
-    'model.okoye', 'model.figure', ...CITY_ASSETS,
+    ...this.setAssets(SET, 'main_street'), 'model.prop.scope_knob', 'model.prop.suit_unit',
+    'model.okoye', 'model.figure',
     'amb.shop.hum', 'amb.shop.street', 'amb.shop.radio', 'amb.shop.radio_hiss', 'sfx.shop.clock', 'sfx.shop.bell',
     'sfx.shop.counter_bell', 'sfx.shop.door', 'sfx.shop.slide', 'sfx.shop.set_down', 'sfx.shop.radio_off',
     'sfx.tuning.static', 'sfx.tuning.tone', 'sfx.tuning.tick', 'sfx.tuning.lock', 'sfx.suit.burst', 'sfx.static.suit',
@@ -261,8 +233,16 @@ export default class OkoyeShop extends BaseScene {
   private figure!: THREE.Object3D;
   private knob: THREE.Object3D | null = null;
   private bellPos = new THREE.Vector3(1.6, 2.1, 3.4);
-  private lampPos = new THREE.Vector3(...LAMP);
-  private readonly scopePos = new THREE.Vector3(SCOPE[0] - 0.09, SCOPE[1] + 0.14, SCOPE[2] + 0.2);
+  /** The named rows of the set the scene drives (sets.json okoye_shop) and the marks (scenes.json 1_2). */
+  private readonly lampAt: V3 = this.setEntry(SET, 'bench_lamp')?.pos ?? [-2.38, 0.9, -3.2];
+  private readonly scopeAt: V3 = this.setEntry(SET, 'scope')?.pos ?? [-1.72, 0.9, -3.05];
+  private readonly radioAt: V3 = this.setEntry(SET, 'radio')?.pos ?? [0.78, 0.95, 0.17];
+  private readonly clockAt: V3 = this.setEntry(SET, 'clock')?.pos ?? [0.95, 2.3, -3.48];
+  private readonly okoyeMark = this.mark('okoye');
+  private readonly figureDay = this.mark('figure_day');
+  private readonly figureDusk = this.mark('figure_dusk');
+  private lampPos = new THREE.Vector3(...this.lampAt);
+  private readonly scopePos = new THREE.Vector3(this.scopeAt[0] - 0.09, this.scopeAt[1] + 0.14, this.scopeAt[2] + 0.2);
   private readonly suitPos = new THREE.Vector3(SUIT_BENCH[0], SUIT_BENCH[1] + 0.14, SUIT_BENCH[2] + 0.06);
 
   // the bench direction (tuning.json `bench`)
@@ -310,7 +290,7 @@ export default class OkoyeShop extends BaseScene {
     this.buildLights();
     this.buildStreet();
     this.buildSet();
-    this.okoye = this.addModel('model.okoye', OKOYE, 0, { collide: true, name: 'okoye' });
+    this.okoye = this.addModel('model.okoye', this.okoyeMark.pos, this.okoyeMark.yaw, { collide: true, name: 'okoye' });
     this.playIdle(this.okoye);
     this.buildSuit();
     this.tuning!.knob = this.knob;
@@ -328,45 +308,20 @@ export default class OkoyeShop extends BaseScene {
     // the scope's tube shows its own canvas (TuningScope), not the atlas: set before placeProp so it is kept
     this.scopeMat.emissiveMap = this.tuning!.scope.texture;
 
-    // level kit, room space
-    this.placeProp('model.prop.shop_shell', [0, 0, 0], { surface: 'wood' });
-    this.buildShellBacker();
-    this.placeProp('model.prop.shop_window', [0, 0, 0], { emitMaterial: this.glassMat });
-    const door = this.placeProp('model.prop.shop_front_door', [0, 0, 0], { emitMaterial: this.glassMat });
-    const bell = door.sockets.get('Bell');
-    if (bell) this.bellPos.copy(bell);
-    this.placeProp('model.prop.shop_back_door', [0, 0, 0]);
-
-    // furniture
-    this.placeProp('model.prop.shop_counter', COUNTER);
-    this.placeProp('model.prop.tv_stack', [2.45, 0, 0.3], { rotY: -8 });
-    this.placeProp('model.prop.shelf_tvs', [-2.76, 0, 1.55], { rotY: 90 });
-    this.placeProp('model.prop.shelf_radios', [2.76, 0, 2.15], { rotY: -90 });
-    this.placeProp('model.prop.suit_rack', [2.8, 0, -1.9], { rotY: -90 });
-    this.placeProp('model.prop.workbench', [-1.3, 0, -3.1]);
-    this.placeProp('model.prop.stool', [0.35, 0, -0.62], { rotY: 17 });
-    this.placeProp('model.prop.stool', [-0.55, 0, -2.25], { rotY: -31 });
-    this.placeProp('model.prop.radio', RADIO, { rotY: -18, emitMaterial: this.radioMat });
-    // Okoye's history on the wall behind him: the rig-days photo, the calendar, the clock
-    this.placeProp('model.prop.framed_photo', [-2.985, 1.5, -1.05], { rotY: 90 });
-    this.placeProp('model.prop.calendar', [-2.99, 1.38, -0.45], { rotY: 90 });
-    this.placeProp('model.prop.wall_clock', CLOCK);
-    this.placeProp('model.fixture.batten', [-1.0, 2.9, 0.15], { rotY: 90, emitMaterial: this.tubeMat });
-    // the backlog: suits brought in and not yet looked at, stacked on the floor under the rack, screens
-    // dead (dim glass), tags on; a stool by the window bay where customers wait
+    // the set (sets.json okoye_shop): the level kit in room space, the furniture, Okoye's history on
+    // the wall behind him (the rig-days photo, the calendar, the clock), the backlog of suits brought
+    // in and not yet looked at (screens dead: dim glass), the bench with its scope (the tube is the
+    // minigame) and lamp
     const deadGlass = this.mat(createPS1Material({ color: '#000000', emissive: '#4a5250' }));
-    this.placeProp('model.prop.suit_unit', [2.5, 0, -1.2], { rotY: -96, emitMaterial: deadGlass });
-    this.placeProp('model.prop.suit_unit', [2.52, 0.27, -1.24], { rotY: -81, emitMaterial: deadGlass, collide: false });
-    this.placeProp('model.prop.suit_unit', [2.42, 0, -0.62], { rotY: -118, emitMaterial: deadGlass });
-    this.placeProp('model.prop.stool', [-1.95, 0, 2.25], { rotY: 40 });
-
-    // the bench: scope (its tube is the minigame), the knob, the lamp
-    const lamp = this.placeProp('model.prop.bench_lamp', LAMP, { rotY: 25, emitMaterial: this.lampMat });
-    const lp = lamp.sockets.get('Light');
+    const placed = this.placeSet(SET, {
+      emit: { glass: this.glassMat, tube: this.tubeMat, radio: this.radioMat, dead_glass: deadGlass, lamp: this.lampMat, scope: this.scopeMat },
+    });
+    const bell = placed.get('front_door')?.sockets.get('Bell');
+    if (bell) this.bellPos.copy(bell);
+    const lp = placed.get('bench_lamp')?.sockets.get('Light');
     if (lp) this.lampPos.copy(lp);
     this.lampLight.position.copy(this.lampPos);
-    const scope = this.placeProp('model.prop.oscilloscope', SCOPE, { emitMaterial: this.scopeMat });
-    const dial = scope.sockets.get('Dial');
+    const dial = placed.get('scope')?.sockets.get('Dial');
     if (dial) {
       this.knob = this.addModel('model.prop.scope_knob', [dial.x, dial.y, dial.z], 0);
     }
@@ -438,14 +393,17 @@ export default class OkoyeShop extends BaseScene {
    */
   private buildStreet(): void {
     this.sodiumMat = this.mat(createPS1Material({ color: '#000000', emissive: '#000000', noSnap: true }));
-    const rows: Place[] = [];
-    for (const r of mainStreetLayout()) {
-      // the bin on our kerb would sit dead centre in the window: it stays out of this view
-      if (r[0] === 'trash_can' && Math.abs(r[1] - STREET_BIN[0]) < 0.5 && Math.abs(r[3] - STREET_BIN[1]) < 0.5) continue;
-      rows.push(r[0] === 'street_lamp' ? [r[0], r[1], r[2], r[3], r[4], { ...r[5], emitMaterial: this.sodiumMat }] : r);
-    }
     this.bakingStreet = true;
-    placeCityBlock(this, rows, { ...MAIN_STREET_TO_SHOP, skip: ['okoye_repair'], within: STREET_WITHIN, collide: false });
+    // the block (sets.json main_street) moved into the shop's frame, cut to the window's view, no
+    // colliders; Okoye's own storefront is the shop, and the bin on our kerb would sit dead centre
+    // in the window: both stay out of this view
+    this.placeSet('main_street', {
+      ...MAIN_STREET_TO_SHOP,
+      within: STREET_WITHIN,
+      collide: false,
+      filter: (p) => p.name !== 'okoye_repair' && !(p.asset === 'model.city.trash_can' && Math.abs(p.pos[0] - STREET_BIN[0]) < 0.5 && Math.abs(p.pos[2] - STREET_BIN[1]) < 0.5),
+      emit: { lamp: this.sodiumMat },
+    });
     const batches = this.flushProps();
     this.bakingStreet = false;
     for (const b of batches) {
@@ -460,7 +418,7 @@ export default class OkoyeShop extends BaseScene {
     pool.position.set(POOL_LAMP[0], 0.012, POOL_LAMP[2] + 0.9);
     this.scene.add(pool);
     // the passer-by: a suited figure standing across the street, too still
-    this.figure = this.addModel('model.figure', FIGURE_DAY, 180);
+    this.figure = this.addModel('model.figure', this.figureDay.pos, this.figureDay.yaw);
     this.playIdle(this.figure);
   }
 
@@ -499,9 +457,9 @@ export default class OkoyeShop extends BaseScene {
       out.set(0.08 * fall, 0.09 * fall, 0.1 * fall);
     }
     // the bench lamp's pool on the bench top and the pegboard
-    const lx = x - LAMP[0] - 0.25;
+    const lx = x - this.lampAt[0] - 0.25;
     const ly = y - 0.95;
-    const lz = z - LAMP[2];
+    const lz = z - this.lampAt[2];
     const d2 = lx * lx + ly * ly * 2 + lz * lz;
     if (d2 < 0.9) {
       const k = (1 - d2 / 0.9) * 0.1 * Math.max(0.2, ny);
@@ -539,8 +497,8 @@ export default class OkoyeShop extends BaseScene {
     this.applyDusk(0);
     a.setReverb('small');
     this.humH = a.play('amb.shop.hum', { loop: true, volume: MIX.hum, position: _v.set(-0.5, 1.6, -1.6), refDistance: 3, noCaption: true });
-    this.radioH = a.play('amb.shop.radio', { loop: true, volume: MIX.radio, position: _v.set(RADIO[0], RADIO[1] + 0.15, RADIO[2]), refDistance: 1.2, rate: 1.06, offset: Math.random() * 4 });
-    this.radioHissH = a.play('amb.shop.radio_hiss', { loop: true, volume: MIX.radioHiss, position: _v.set(RADIO[0], RADIO[1] + 0.15, RADIO[2]), refDistance: 1.2, noCaption: true });
+    this.radioH = a.play('amb.shop.radio', { loop: true, volume: MIX.radio, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.2, rate: 1.06, offset: Math.random() * 4 });
+    this.radioHissH = a.play('amb.shop.radio_hiss', { loop: true, volume: MIX.radioHiss, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.2, noCaption: true });
     this.streetH = a.play('amb.shop.street', { loop: true, volume: MIX.street, position: _v.set(-0.9, 1.4, 4.2), refDistance: 3, noCaption: true, occlusion: true });
     this.streetH.setOcclusion(1, 0);
     this.sounds = [this.humH, this.radioH, this.radioHissH, this.streetH];
@@ -557,7 +515,7 @@ export default class OkoyeShop extends BaseScene {
     else if (!fresh) this.layFlat(SLIDE_TO, -0.15);
     else this.layFlat(SLIDE_FROM, 0.3);
     this.figure.visible = true;
-    this.figure.position.set(...FIGURE_DAY);
+    this.figure.position.set(...this.figureDay.pos);
     this.okoye.visible = true;
 
     this.offs.push(
@@ -587,7 +545,7 @@ export default class OkoyeShop extends BaseScene {
           const s = (payload as { seconds?: number } | undefined)?.seconds ?? 6;
           this.duskRate = 1 / Math.max(0.1, s);
           this.okoye.visible = false;
-          this.figure.position.set(...FIGURE_DUSK);
+          this.figure.position.set(...this.figureDusk.pos);
           this.figure.rotation.y = Math.PI * 0.94;
           this.figure.visible = true;
         } else if (event === '1_2.end') {
@@ -619,7 +577,7 @@ export default class OkoyeShop extends BaseScene {
   /** Okoye clicks the radio off: the shop goes quiet for his quiet line. */
   private radioOff(): void {
     if (!this.radioH) return;
-    this.ctx.audio.play('sfx.shop.radio_off', { volume: MIX.radioOff, position: _v.set(RADIO[0], RADIO[1] + 0.15, RADIO[2]), refDistance: 1.5 });
+    this.ctx.audio.play('sfx.shop.radio_off', { volume: MIX.radioOff, position: _v.set(this.radioAt[0], this.radioAt[1] + 0.15, this.radioAt[2]), refDistance: 1.5 });
     this.radioH.stop({ fade: 0.08 });
     this.radioHissH?.stop(0.08);
     this.radioH = this.radioHissH = null;
@@ -783,10 +741,10 @@ export default class OkoyeShop extends BaseScene {
     // with a look out of the window on his quiet line)
     let want: number;
     if (this.running) {
-      want = this.t < this.glanceUntil ? OKOYE_WINDOW_YAW : Math.atan2(BENCH_SEAT[0] - OKOYE[0], BENCH_SEAT[2] - OKOYE[2]);
+      want = this.t < this.glanceUntil ? OKOYE_WINDOW_YAW : Math.atan2(BENCH_SEAT[0] - this.okoyeMark.pos[0], BENCH_SEAT[2] - this.okoyeMark.pos[2]);
     } else {
       const p = ctx.player.position;
-      want = THREE.MathUtils.clamp(Math.atan2(p.x - OKOYE[0], p.z - OKOYE[2]), -OKOYE_TURN, OKOYE_TURN);
+      want = THREE.MathUtils.clamp(Math.atan2(p.x - this.okoyeMark.pos[0], p.z - this.okoyeMark.pos[2]), -OKOYE_TURN, OKOYE_TURN);
     }
     this.okoyeYaw += (want - this.okoyeYaw) * Math.min(1, dt * this.okoyeTurnRate);
     this.okoye.rotation.y = this.okoyeYaw;
@@ -807,7 +765,7 @@ export default class OkoyeShop extends BaseScene {
     // the clock (the dusk cutscene ticks it itself, louder, into the black)
     if (this.t >= this.clockNext) {
       this.clockNext += 1;
-      if (this.duskRate <= 0) ctx.audio.play('sfx.shop.clock', { volume: MIX.clock, position: _v.set(CLOCK[0], CLOCK[1], CLOCK[2]), refDistance: 1.5, rate: this.t % 2 < 1 ? 1 : 0.93, noCaption: true });
+      if (this.duskRate <= 0) ctx.audio.play('sfx.shop.clock', { volume: MIX.clock, position: _v.set(this.clockAt[0], this.clockAt[1], this.clockAt[2]), refDistance: 1.5, rate: this.t % 2 < 1 ? 1 : 0.93, noCaption: true });
     }
 
     // the bench: its cues, the camera, the minigame and its beats (checked every frame, no polling)
@@ -852,23 +810,6 @@ export default class OkoyeShop extends BaseScene {
       this.dusk = Math.min(1, this.dusk + dt * this.duskRate);
       this.applyDusk(smooth(this.dusk));
     }
-  }
-
-  /** The dark backing outside the shell's joins (see SHELL_BACKER): one mesh, no collider. */
-  private buildShellBacker(): void {
-    const parts: THREE.BufferGeometry[] = [];
-    for (let i = 0; i < SHELL_BACKER.length; i++) {
-      const [x0, y0, z0, x1, y1, z1] = SHELL_BACKER[i];
-      const seg = (d: number): number => Math.max(1, Math.ceil(d / BACKER_CELL));
-      const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0, seg(x1 - x0), seg(y1 - y0), seg(z1 - z0));
-      g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-      parts.push(g);
-    }
-    const geo = mergeGeometries(parts, false)!;
-    for (let i = 0; i < parts.length; i++) parts[i].dispose();
-    const mesh = new THREE.Mesh(geo, this.mat(createPS1Material({ color: SHELL_BACKER_COLOR, side: THREE.DoubleSide })));
-    mesh.name = 'shell_backer';
-    this.scene.add(mesh);
   }
 
   /** Day (0) to dusk (1): the window light warms and dies, the room's batten takes over, the street lamps come on. */

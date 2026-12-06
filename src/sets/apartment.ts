@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { BaseScene, PropParts } from '../core/BaseScene';
+import type { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
@@ -244,12 +244,6 @@ export class ApartmentSet {
     return m;
   }
 
-  private prop(id: string, pos: V3, rotY = 0, o: { soft?: boolean; collide?: boolean; scale?: V3; emit?: THREE.MeshLambertMaterial; wood?: boolean } = {}): PropParts {
-    const parts = this.host.placeProp(id, pos, { rotY, soft: o.soft, collide: o.collide, scale: o.scale, emitMaterial: o.emit, surface: o.wood ? 'wood' : undefined });
-    for (const [k, v] of parts.sockets) this.sockets.set(`${id}:${k}`, v);
-    return parts;
-  }
-
   private model(id: string, pos: V3, rotY = 0, collide = false): THREE.Object3D {
     const m = this.host.addModel(id, pos, rotY, { collide });
     return m;
@@ -258,24 +252,12 @@ export class ApartmentSet {
   /** Place the whole room, the street and the lights. Call from the scene's load(). */
   build(): void {
     const day = this.mode === 'morning';
-    // ---- shell (room space, placed at the origin)
-    this.prop('model.apt.floor', [0, 0, 0], 0, { wood: true });
-    this.prop('model.apt.walls', [0, 0, 0]);
-    this.prop('model.apt.ceiling', [0, 0, 0]);
-    this.prop('model.apt.hallway', [0, 0, 0]);
-    // ---- outside: three blocks of street and the tenement opposite (fog takes the ends)
-    for (const x of [-18, 0, 18]) {
-      this.prop('model.apt.street', [x, -8, -10.05], 0, { collide: false });
-      this.prop('model.apt.facade', [x, -8, -17.55], 0, { collide: false, scale: x === 0 ? undefined : [1, 0.86, 1] });
-    }
+    // ---- the static set (sets.json apartment): the shell in room space, the street and the
+    // tenement opposite (three blocks; fog takes the ends), the living end (couch facing the TV
+    // across the rug), the repair corner (bench, stool, the lamp left on all night), the window
+    // (glass a grey film over the street, blinds half down), the kitchen end, the south wall
+    // (doors, the hook, the mail). The scene's materials go to the rows' emit slots.
     const lampMat = this.mat(createPS1Material({ color: '#000000', emissive: day ? '#4a4038' : '#ffb460' }));
-    this.prop('model.fixture.streetlamp', [1.5, -7.85, -16.6], 0, { collide: false, emit: lampMat });
-    // ---- the living end (west): couch facing the TV across the rug
-    this.prop('model.apt.rug', [-1.85, 0, -0.1], 90, { collide: false });
-    this.prop('model.apt.couch', APT.couch as V3, -90, { soft: true });
-    this.prop('model.apt.coffee_table', [-2.0, 0, -0.1], 90);
-    this.prop('model.apt.table_clutter', [-2.0, 0.42, -0.1], 90, { collide: false });
-    this.prop('model.apt.tv_cabinet', [-2.79, 0, -0.1], 90);
     // the CRT's screen: the broadcast atlas, its own copy of the texture (the card is its offset)
     this.tvTex = this.ctx.assets.getTexture('tex.tv.halcyon').clone();
     this.tvTex.flipY = false;
@@ -284,35 +266,20 @@ export class ApartmentSet {
     this.tvMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffffff', noSnap: true }));
     this.tvMat.emissiveMap = this.tvTex;
     this.tvMat.emissiveIntensity = day ? 0.92 : 1;
-    this.prop('model.apt.crt', [-2.76, 0.5, -0.1], 90, { emit: this.tvMat });
-    this.prop('model.apt.bookshelf', [-2.85, 0, 1.4], 90);
-    // the repair corner (north-west): bench, stool, the lamp left on all night
-    this.prop('model.apt.workbench', [-2.25, 0, -2.1], 0);
     const bulbMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffcf8a', noSnap: true }));
-    this.prop('model.apt.desk_lamp', [-2.8, 0.76, -2.2], 0, { collide: false, emit: bulbMat });
-    this.prop('model.apt.stool', [-2.0, 0, -1.5], 23);
-    // the window: glass a grey film over the street, blinds half down
     const glass = this.mat(createPS1Material({ color: '#000000', emissive: day ? '#8c989e' : '#1c2830', transparent: true, opacity: day ? 0.2 : 0.35 }));
     glass.emissiveMap = this.ctx.assets.getTexture('tex.tv.halcyon'); // set so placeProp leaves it; cleared below
-    this.prop('model.apt.window', APT.window as V3, 0, { emit: glass });
+    const hoodMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffe0b0', noSnap: true }));
+    const ledMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ff5030', noSnap: true }));
+    this.host.placeSet('apartment', {
+      emit: { lamp: lampMat, tv: this.tvMat, bulb: bulbMat, glass, hood: hoodMat, led: ledMat },
+      each: (p, parts) => {
+        for (const [k, v] of parts.sockets) this.sockets.set(`${p.asset}:${k}`, v);
+      },
+    });
     glass.emissiveMap = null;
     glass.depthWrite = false;
     glass.needsUpdate = true;
-    this.prop('model.apt.radiator', [-0.3, 0, -2.29], 0);
-    // the kitchen end (east)
-    const hoodMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffe0b0', noSnap: true }));
-    this.prop('model.apt.kitchenette', [2.7, 0, -1.05], -90, { emit: hoodMat });
-    this.prop('model.apt.fridge', APT.fridge as V3, -90);
-    this.prop('model.apt.calendar', [2.995, 1.45, 0.25], -90, { collide: false });
-    // the south wall: front door, bathroom door, the hook, the photo, the mail
-    this.prop('model.apt.door_frame', [1.65, 0, 2.4], 180, { collide: false });
-    this.prop('model.apt.door_frame', [-2.0, 0, 2.4], 180, { collide: false });
-    this.prop('model.apt.bathroom_door', [-2.0, 0, 2.47], 180);
-    const ledMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ff5030', noSnap: true }));
-    this.prop('model.apt.suit_hook', APT.hook as V3, 180, { emit: ledMat });
-    this.prop('model.apt.console_table', [0.55, 0, 2.27], 180);
-    this.prop('model.apt.mail_pile', [1.6, 0, 2.05], 20, { collide: false });
-    this.prop('model.apt.ceiling_light', [0.2, 2.55, 0], 0, { collide: false });
 
     // ---- the moving pieces
     this.door = this.model('model.apt.front_door', APT.door.hinge as V3, 180, true);
