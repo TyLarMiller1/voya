@@ -69,6 +69,10 @@ p1__silenceAir,p1,silenceAir,0.06,ratio,"the room tone in the scare's silence: a
 p1__screamOcclusion,p1,screamOcclusion,0.45,ratio,"the scream through the wall (0..1 occlusion): M -8.6 LUFS, ~4 LU over the dialogue"
 p1__ledBlinkLow,p1,ledBlinkLow,1.2,Hz,the battery lamp blinks amber when low
 p1__ledBlinkEmpty,p1,ledBlinkEmpty,2.2,Hz,and red near empty
+p1__moveHintAfter,p1,moveHintAfter,30,s,"the WASD MOVE / MOUSE LOOK hint waits for the opening's family talk to end (~27 s), or at the latest this long into the opening (a safety: the talk ends first), and never shows once she has moved and looked (FEEL r8 #7)"
+p1__handoverPull,p1,handoverPull,2.4,s,"on 'Leah, baby' her eyes are drawn to her mother's face (the soft look-at with no idle wait) for this long, from any heading; a look of the player's takes it back (ART r8 #6)"
+p1__crackPullRate,p1,crackPullRate,0.9,Hz,"the hold: while the figure crosses, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it (FEEL r8 #6)"
+p1__crackPullPitch,p1,crackPullPitch,2,deg,the pitch that pull rests at (a hair up: the father's screen and the hall behind him mid-frame)
 p1__holdCarryPitch,p1,holdCarryPitch,-8,deg,"the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)"
 p1__holdCarryYaw,p1,holdCarryYaw,-10,deg,and turned a little right: the set off the frame's centre
 p1__walkTvRange,p1,walkTvRange,190,cm,the walk: the set's light in her arms reaches this far (a pool round her; the hall beyond is left to its candles and the dark; ART r7 #7)

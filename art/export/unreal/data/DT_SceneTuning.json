@@ -560,6 +560,38 @@
     "Note": "and red near empty"
   },
   {
+    "Name": "p1__moveHintAfter",
+    "Scene": "p1",
+    "Key": "moveHintAfter",
+    "Value": 30,
+    "Unit": "s",
+    "Note": "the WASD MOVE / MOUSE LOOK hint waits for the opening's family talk to end (~27 s), or at the latest this long into the opening (a safety: the talk ends first), and never shows once she has moved and looked (FEEL r8 #7)"
+  },
+  {
+    "Name": "p1__handoverPull",
+    "Scene": "p1",
+    "Key": "handoverPull",
+    "Value": 2.4,
+    "Unit": "s",
+    "Note": "on 'Leah, baby' her eyes are drawn to her mother's face (the soft look-at with no idle wait) for this long, from any heading; a look of the player's takes it back (ART r8 #6)"
+  },
+  {
+    "Name": "p1__crackPullRate",
+    "Scene": "p1",
+    "Key": "crackPullRate",
+    "Value": 0.9,
+    "Unit": "Hz",
+    "Note": "the hold: while the figure crosses, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it (FEEL r8 #6)"
+  },
+  {
+    "Name": "p1__crackPullPitch",
+    "Scene": "p1",
+    "Key": "crackPullPitch",
+    "Value": 2,
+    "Unit": "deg",
+    "Note": "the pitch that pull rests at (a hair up: the father's screen and the hall behind him mid-frame)"
+  },
+  {
     "Name": "p1__holdCarryPitch",
     "Scene": "p1",
     "Key": "holdCarryPitch",

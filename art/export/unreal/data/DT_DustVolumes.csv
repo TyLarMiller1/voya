@@ -1,0 +1,3 @@
+Name,Scene,Id,Location,BoxExtent,Share,Note
+p2__bedroom_beam,p2,bedroom_beam,"(X=655,Y=-25,Z=120)","(X=50,Y=85,Z=60)",0.55,across the bedroom between the window and the closet: the first shot's push goes through it
+p2__dead_sets_shaft,p2,dead_sets_shaft,"(X=-110,Y=12,Z=90)","(X=75,Y=35,Z=70)",0.45,in the south-east window's cold shaft over the two dead sets (glows shaft_air)
