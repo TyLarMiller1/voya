@@ -6049,6 +6049,92 @@ async function characterFacesR5(browser) {
 }
 
 /**
+ * Phase 3 fix round 7, characters (ART r7 #5): close-ups showed the mesh. Every cast head's
+ * skin is one smooth surface: down the face's front midline (nose, lips, chin) no two
+ * coincident vertices with the same UV carry different normals (a hard edge Gouraud-shades
+ * as a seam: Leah's chin on "Don't."). Shot: six heads close up (characters-r7-heads.png).
+ */
+async function characterR7(browser) {
+  const page = await newPage(browser, 'char-r7');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const ids = ['model.leah', 'model.mother', 'model.father', 'model.okoye', 'model.okoye_young', 'model.peter', 'model.dana', 'model.milo', 'model.june', 'model.leah_young'];
+  const res = await page.evaluate(async (ids) => {
+    const g = window.__game;
+    await g.assets.preload(ids);
+    const out = {};
+    for (const id of ids) {
+      const m = g.assets.getModel(id);
+      let body = null;
+      m.traverse((o) => {
+        if (o.isSkinnedMesh && o.name.startsWith('SK_') && (!body || o.geometry.attributes.position.count > body.geometry.attributes.position.count)) body = o;
+      });
+      if (!body) {
+        out[id] = { err: 'no body' };
+        continue;
+      }
+      const P = body.geometry.attributes.position;
+      const N = body.geometry.attributes.normal;
+      const U = body.geometry.attributes.uv;
+      let top = -1e9;
+      for (let i = 0; i < P.count; i++) top = Math.max(top, P.getY(i));
+      // the face's front midline, from under the chin to the brow (in the bind pose: +Z is her front)
+      const lo = top * (1 - 0.135);
+      const hi = top * (1 - 0.055);
+      const pts = [];
+      for (let i = 0; i < P.count; i++) {
+        const y = P.getY(i);
+        // the head's skin only (its atlas region R_HEAD: u >= 0.5, v <= 0.5 in glTF space; the mouth slot and a scarf are mapped elsewhere)
+        if (y < lo || y > hi || Math.abs(P.getX(i)) > 0.0015 || P.getZ(i) < 0.03 || U.getX(i) < 0.5 || U.getY(i) > 0.5) continue;
+        pts.push(i);
+      }
+      let hard = 0;
+      let worst = 0;
+      for (let a = 0; a < pts.length; a++) {
+        for (let b = a + 1; b < pts.length; b++) {
+          const i = pts[a];
+          const j = pts[b];
+          if (Math.abs(P.getX(i) - P.getX(j)) + Math.abs(P.getY(i) - P.getY(j)) + Math.abs(P.getZ(i) - P.getZ(j)) > 1e-5) continue;
+          if (Math.abs(U.getX(i) - U.getX(j)) + Math.abs(U.getY(i) - U.getY(j)) > 1e-4) continue;
+          const d = N.getX(i) * N.getX(j) + N.getY(i) * N.getY(j) + N.getZ(i) * N.getZ(j);
+          const ang = (Math.acos(Math.max(-1, Math.min(1, d))) * 180) / Math.PI;
+          worst = Math.max(worst, ang);
+          if (ang > 12) hard++;
+        }
+      }
+      out[id] = { n: pts.length, hard, worst: Math.round(worst) };
+    }
+    return out;
+  }, ids);
+  const bad = Object.entries(res).filter(([, r]) => r.err || r.n < 4 || r.hard > 0);
+  check("faces: no hard edge down any cast head's midline (nose, lips and chin shade as one surface)", bad.length === 0, JSON.stringify(res));
+  await page.evaluate((ids) => {
+    const g = window.__game;
+    const sc = g.scenes.current.scene;
+    window.__heads = ids.slice(0, 6).map((id, i) => {
+      const m = g.assets.getModel(id);
+      m.position.set(-1.5 + i * 0.6, 0, -1.0);
+      sc.add(m);
+      return m;
+    });
+    const cam = g.player.camera.clone();
+    cam.fov = 26;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 1.5, 2.6);
+    cam.lookAt(0, 1.42, -1.0);
+    g.activeCamera = cam;
+  }, ids);
+  await frames(page, 6);
+  await shot(page, 'characters-r7-heads.png');
+  await page.evaluate(() => {
+    window.__heads.forEach((m) => m.removeFromParent());
+    window.__game.activeCamera = window.__game.player.camera;
+  });
+  check('no console errors (character r7 run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * Phase 3 fix round 6, characters (ART r6 #2-#4): the first-person arms are lit by the room
  * (ViewArms' light probe from the scene's baked light, the lights that reach the hands, the
  * hands' fill) and not a black cut-out; the lock take's hand is brighter on screen than the
@@ -6286,7 +6372,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6 };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6 };
     try {
       if (ONLY) {
         for (const name of ONLY) {

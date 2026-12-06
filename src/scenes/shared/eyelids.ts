@@ -12,8 +12,12 @@ import * as THREE from 'three';
  *  - `hold(open)`: hold the eyes at `open` (1 = the character's rest opening, 0 = shut,
  *    above 1 = wider, to 1.2); the take's own blinks are suppressed. `hold(null)` hands the
  *    lids back to the take (eased over EASE_S).
+ *    `hold(open, { snap: true })` lands on `open` this frame: no ease, and any blink of
+ *    blink()'s in progress is cut (the eyes open at once: a cut to a close-up on a line).
  *  - `blink()`: one blink now (shut in 0.1 s, held 0.05 s, open over 0.17 s, as the takes'),
  *    also while held: the way to place a blink BEFORE a line, never during it.
+ *  - `cancelBlink()`: drop blink()'s blink in progress; the lids are back on the hold (or
+ *    the take) on the next apply(). A take's own blinks are covered by a hold, not by this.
  *  - `restScale` is read from the model's takes (the widest the lid opens in any clip).
  * Allocation-free per frame. A model without lid bones gives `EyeLids.for(...) === null`.
  *
@@ -60,8 +64,22 @@ export class EyeLids {
   }
 
   /** Hold the eyes at `open` (1 = rest opening, 0 = shut, up to 1.2 = wide), or hand them back to the take (null). */
-  hold(open: number | null): void {
+  hold(open: number | null, opts?: { snap?: boolean }): void {
     this.target = open === null ? null : Math.max(0, Math.min(1.2, open));
+    if (opts?.snap) {
+      this.weight = open === null ? 0 : 1;
+      this.blinkT = -1;
+    }
+  }
+
+  /** Cut a blink() in progress: the eyes are open (on the hold or the take) at the next apply(). */
+  cancelBlink(): void {
+    this.blinkT = -1;
+  }
+
+  /** True while a blink() is under way. */
+  get blinking(): boolean {
+    return this.blinkT >= 0;
   }
 
   /** One blink now (also while held). */
