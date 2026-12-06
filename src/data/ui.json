@@ -270,7 +270,7 @@
       "keys": [
         { "actions": ["crouch"], "label": "CROUCH", "pad": "{button}" }
       ],
-      "text": "Stay low to hide.",
+      "text": "Get down. Crawl in.",
       "seconds": 7
     }
   }

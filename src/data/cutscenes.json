@@ -82,7 +82,7 @@
         { "t": 9.0, "do": "actor", "id": "leah", "action": "hide" },
         { "t": 9.0, "do": "sound", "asset": "sfx.p2.door" },
         { "t": 9.0, "do": "emit", "event": "p2.door_open" },
-        { "t": 9.0, "name": "okoye_in", "do": "camera", "mode": "third", "from": { "pos": [0.04, 0.68, -7.95], "lookAt": [-0.24, 0.98, -7.15], "fov": 50 }, "to": { "pos": [0.03, 0.69, -7.89], "lookAt": [-0.26, 0.98, -7.15], "fov": 45 }, "duration": 3.6, "ease": "out" },
+        { "t": 9.0, "name": "okoye_in", "do": "camera", "mode": "third", "from": { "pos": [0.1, 0.62, -8.22], "lookAt": [-0.2, 0.9, -7.1], "fov": 56 }, "to": { "pos": [0.08, 0.64, -8.12], "lookAt": [-0.24, 0.94, -7.12], "fov": 50 }, "duration": 3.6, "ease": "out" },
         { "t": 12.4, "do": "emit", "event": "p2.look_up" },
         { "t": 12.6, "do": "actor", "id": "leah", "action": "show" },
         { "t": 12.6, "name": "okoye_single", "do": "camera", "mode": "third", "from": { "pos": [-0.1, 0.74, -7.84], "lookAt": [-0.3, 0.96, -7.15], "fov": 44 }, "to": { "pos": [-0.11, 0.75, -7.79], "lookAt": [-0.3, 0.97, -7.15], "fov": 41 }, "duration": 4.6, "ease": "inOut" },

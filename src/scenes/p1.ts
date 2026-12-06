@@ -25,12 +25,16 @@ import type { ArmsCarry } from '../player/ViewArms';
  *  1. Opening, out of black (fadeIn 0: the scene fades itself in over tuning fadeIn s). Leah
  *     stands by the hall arch. Candlelight (ART r6 #4): the key is one low candle on the coffee
  *     table dragged to the barricade (sets.json flat candles.barricade, the 'aux' light, the
- *     bake barricade_stub), in frame from where she stands (her eyes a little down on it,
- *     tuning openingPitch): a warm pool on the table, the barricade and her father's front,
- *     her mother's back rimmed by it, everything past ~2 m falling to blue-black (the flat's
+ *     bake barricade_stub), in frame from where she stands: a warm pool on the table, the
+ *     barricade and her father's front; her mother stands behind it (mark mother, ~2 m off), so
+ *     its light falls on her face from below and her far cheek falls off into blue-black (the
+ *     set in her hands kept low, tuning handsTvKey: ART r7 #4); everything past ~2 m falling to blue-black (the flat's
  *     night fill, FlatScene NIGHT_FILL); the dinner table's two candles a second, smaller pool;
  *     the parents' sets the only cool light. The father hunches over the barricade against the
  *     front door with an old set belted to his chest, the mother holds the small portable TV.
+ *     The picture comes up on her mother's face; while the opening plays a soft look-at turns
+ *     Leah's eyes to whoever speaks once the player has left the look alone for tuning gazeIdle
+ *     (updateGaze: never against the player's own look or step; ART / FEEL r7).
  *     As the picture comes up the move is hers (FEEL r5 #3), at a frightened child's pace
  *     (tuning openingPace), in a living
  *     room closed by what is in it: the blackout curtain nailed across the hall arch ("Lights
@@ -39,7 +43,7 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     table and her parents' bodies (soft colliders that follow them,
  *     placeBodies). Every place she stops has a visible thing stopping her. p1_opening plays
  *     wherever she stands; on "Leah, baby..." the move is held (owner `p1:opening`, a push is
- *     answered with a weight shift, updateNudge) and the mother comes to her and kneels to her
+ *     answered with a weight shift, updateNudge) and the mother crosses to her and kneels to her
  *     eye line (A_Mother_KneelOffer, the set held out in both hands); at the line's end she
  *     puts it in Leah's arms (it slides into the first-person hold), the move comes back, and
  *     she rises (A_Mother_Idle), then steps back and aside (motherMove to mark mother_aside)
@@ -163,6 +167,16 @@ const SOFT_LINE = 'p1_080_mother';
  */
 /** Her set's hiss, handed over to P.2 (flat/bridge.ts). */
 const HISS_BRIDGE = 'flat.hiss';
+/** The opening's look-at: the face sits this far (m) over the head bone; the look eases in over this many seconds. */
+const GAZE_FACE_UP = 0.07;
+const GAZE_EASE_IN = 1.0;
+/** The kneel's own last step (m): she walks to this short of her kneeling place, then steps down into it. */
+const KNEEL_LAST_STEP = 0.18;
+/**
+ * The closet's low rail (SM_Flat_ClosetInside, game z -7.75, 0.98 m up) stops her standing in the
+ * doorway; the crouch hint shows once she is this close to it (world z, m), standing.
+ */
+const CROUCH_HINT_Z = -6.7;
 /**
  * P.1's mix (FEEL r5 #5), BS.1770 at AudioSystem.outputNode, default volumes (headless run, 100 ms
  * blocks; L = the mean K-weighted level over the window): the opening's lines sit at L -16.5..-18.4,
@@ -226,7 +240,15 @@ export default class P1Scene extends FlatScene {
    */
   private readonly tune = {
     fadeIn: this.tuningValue('fadeIn', 3.2),
-    openingPitch: this.tuningValue('openingPitch', -8),
+    gazeLift: this.tuningValue('gazeLift', 7),
+    gazeRate: this.tuningValue('gazeRate', 1.1),
+    gazeIdle: this.tuningValue('gazeIdle', 1.6),
+    handsTvKey: this.tuningValue('handsTvKey', 0.3),
+    walkTvRange: this.tuningValue('walkTvRange', 3),
+    walkTvAhead: this.tuningValue('walkTvAhead', 0.75),
+    closetLeftOpen: this.tuningValue('closetLeftOpen', 82),
+    holdParentsOpen: this.tuningValue('holdParentsOpen', 40),
+    holdBathOpen: this.tuningValue('holdBathOpen', 80),
     openingPace: this.tuningValue('openingPace', 0.7),
     youngWalk: this.tuningValue('youngWalk', 1.0),
     youngRun: this.tuningValue('youngRun', 2.4),
@@ -235,6 +257,7 @@ export default class P1Scene extends FlatScene {
     nudgeGap: this.tuningValue('nudgeGap', 1.1),
     kneelMin: this.tuningValue('kneelMin', 0.75),
     kneelIn: this.tuningValue('kneelIn', 1.3),
+    approachSpeed: this.tuningValue('approachSpeed', 0.9),
     rise: this.tuningValue('rise', 1.6),
     asideAt: this.tuningValue('asideAt', 1.6),
     asideDur: this.tuningValue('asideDur', 1.8),
@@ -306,6 +329,8 @@ export default class P1Scene extends FlatScene {
   private readonly auxPower = this.lightDef('aux').intensity;
   /** The held TV's light (cold) at full battery: scenes.json p1 light 'tv'. */
   private readonly tvPower = this.lightDef('tv').intensity;
+  /** The set's own reach (scenes.json p1 lights.tv range), restored when it leaves her arms. */
+  private readonly tvRange = this.lightDef('tv').range ?? 3;
   /** The set in her arms, camera space (scenes.json p1 tvBattery.holdAt / holdTilt). */
   private readonly HOLD_AT = new THREE.Vector3(...(this.def.tvBattery?.holdAt ?? [0, -0.2, -0.42]));
   private readonly HOLD_TILT = this.def.tvBattery?.holdTilt ?? -0.5;
@@ -321,6 +346,8 @@ export default class P1Scene extends FlatScene {
   /** First-person hold: a group following the player camera; `slot` is where the set sits. */
   private view = new THREE.Group();
   private slot = new THREE.Group();
+  /** heldProps(): the set and the slot that carries it (filled once both exist, in load()). */
+  private heldRoots: THREE.Object3D[] = [];
   private handover: { t: number; from: THREE.Matrix4 } | null = null;
   private tableLight!: THREE.PointLight;
   private crtLight!: THREE.PointLight;
@@ -355,6 +382,8 @@ export default class P1Scene extends FlatScene {
   private nudgeGap = this.tune.nudgeGap;
   /** Where the mother kneels to her (kneelToHer: relative to where Leah stands). */
   private kneelAt = new THREE.Vector3();
+  /** The kneel has begun (her approach or the kneel itself): once per opening. */
+  private kneeling = false;
   /** The crouch hint waits until the move hint has gone (she is in her room by then). */
   private crouchTaught = false;
   /** The hold's backlight is on (the 'table' light at mark hold_backlight), until the silence. */
@@ -368,6 +397,16 @@ export default class P1Scene extends FlatScene {
   private arch!: ArchBlanket;
   private readonly motherArchAt = this.markV('mother_arch');
   private readonly motherArchYaw = THREE.MathUtils.degToRad(this.mark('mother_arch').yaw);
+  /**
+   * The opening's soft look-at (ART / FEEL r7): her eyes drift to whoever speaks (the mother or the
+   * father, their head bone), unless the player has looked or moved in the last tuning gazeIdle s.
+   * `gazeYaw` / `gazePitch`: the look this wrote last frame (a change since is the player's).
+   */
+  private gazeOn: THREE.Object3D | null = null;
+  private gazeHead: THREE.Object3D | null = null;
+  private gazeWait = 0;
+  private gazeYaw = NaN;
+  private gazePitch = NaN;
   /** The p1_closet trigger's box on the floor plan (min x, min z, max x, max z), for this.tune.closetForgive. */
   private closetBox: [number, number, number, number] | null = null;
   /** The battery lamp's materials (scripts/smoke.cjs reads them). */
@@ -396,9 +435,15 @@ export default class P1Scene extends FlatScene {
 
   /** Night only: the barricade, the candles, dinner left. */
   private dress(): void {
-    // the barricade: the bookcase on the front door, the sofa shoved against it, the armchair jammed
-    // in, the coffee table dragged out of the way, at an angle (sets.json flat_p1)
+    // the barricade: the bookcase on the front door, the parents' mattress on its end against it,
+    // their tallboy hard against the mattress; the coffee table dragged out with the candle on it
+    // (sets.json flat_p1; ART r7 #4: furniture, never boxes)
     this.placeSet('flat_p1');
+    // and a kitchen chair upturned on the tallboy, seat down, legs up (mark barricade_chair: its
+    // pivot and yaw; flipped over, which a set row's yaw cannot say)
+    const cm = this.mark('barricade_chair');
+    const chair = this.addModel('model.prop.chair', cm.pos, cm.yaw);
+    chair.rotation.set(Math.PI, THREE.MathUtils.degToRad(cm.yaw), 0, 'YXZ');
     // the blackout: a curtain nailed across the hall arch, keeping the candles out of the hall's
     // windows; her mother drags it aside at the stairwell (mark arch_blanket, a soft collider)
     this.arch = this.addArchBlanket('arch_blanket', 0);
@@ -470,6 +515,7 @@ export default class P1Scene extends FlatScene {
 
     // the first-person hold: the set in the lower frame
     this.view.add(this.slot);
+    this.heldRoots = [this.slot, this.tv];
     this.slot.position.copy(this.HOLD_AT);
     this.slot.rotation.set(this.HOLD_TILT, 0, 0);
     this.view.visible = false;
@@ -531,8 +577,11 @@ export default class P1Scene extends FlatScene {
     this.tv.scale.set(1, 1, 1);
     // in her arms the glass faces her: its light goes out ahead of her, where she looks, so
     // the hall reads and the set's own case never flares in the lower frame
+    // short-reach and close (tuning walkTvRange / walkTvAhead): a cold pool round her feet and the
+    // next metre of wall, the hall past it left to its candle pools and the dark (ART r7 #7)
     this.view.add(this.tvLight);
-    this.tvLight.position.set(0, -0.12, -0.75);
+    this.tvLight.position.set(0, -0.12, -this.tune.walkTvAhead);
+    this.tvLight.distance = this.tune.walkTvRange;
   }
 
   /**
@@ -557,6 +606,7 @@ export default class P1Scene extends FlatScene {
   private lightOnSet(): void {
     this.tv.add(this.tvLight);
     this.tvLight.position.set(-0.03, 0.09, 0.11);
+    this.tvLight.distance = this.tvRange;
   }
 
   /**
@@ -581,7 +631,13 @@ export default class P1Scene extends FlatScene {
     // the key: just off the glass, up toward the doorway, where the mother kneels
     this.scene.add(this.tvLight);
     this.tvLight.position.set(this.tv.position.x - 0.08, this.tv.position.y + 0.22, this.tv.position.z + 0.2);
+    this.tvLight.distance = this.tvRange;
     this.tvKey = this.tune.tvKey;
+  }
+
+  /** Only the set ever goes into her arms (armsHold: the slot on SOCKET_Hold): warm just that. */
+  heldProps(): readonly THREE.Object3D[] {
+    return this.heldRoots;
   }
 
   enter(ctx: GameContext, spawnId?: string): void {
@@ -610,6 +666,11 @@ export default class P1Scene extends FlatScene {
     });
     this.on('dialogue:line', (e) => {
       if (e.id === 'p1_040_mother') this.kneelToHer();
+      // the opening's look-at turns to whoever speaks (FEEL r7 #7)
+      if (this.phase === 'opening') {
+        if (e.id.endsWith('_mother')) this.lookAtSpeaker(this.mother.obj);
+        else if (e.id.endsWith('_father')) this.lookAtSpeaker(this.father.obj);
+      }
     });
     this.on('dialogue:lineEnd', (e) => {
       if (e.id === 'p1_040_mother') this.startHandover();
@@ -645,8 +706,11 @@ export default class P1Scene extends FlatScene {
     this.tvToMother();
     // held while the picture comes up out of black; then the move is hers
     this.holdHer(true);
-    // her eyes a little down, on the candle on the barricade's table: the frame's key (ART r6 #4)
-    ctx.player.pitch = THREE.MathUtils.degToRad(this.tune.openingPitch);
+    // the picture comes up on her mother's face, the barricade candle under it (ART / FEEL r7:
+    // the first lines of the game are spoken by people with faces); the look-at follows the voices
+    this.lookAtSpeaker(this.mother.obj);
+    this.aimGaze(1);
+    this.gazeWait = 0;
     ctx.fade.cut(1);
     void ctx.fade.to(0, this.tune.fadeIn);
     // a replay may skip the opening (seen once in this browser: flat/seen.ts)
@@ -813,10 +877,12 @@ export default class P1Scene extends FlatScene {
    * "Leah, baby": the move is held, and she comes to her daughter wherever she stands and goes
    * down on one knee, the set held out: the authored gap (mark mother_kneel to the spawn, ~1.1 m)
    * on the line from Leah to where her mother is; nearer, she kneels where she stands (never
-   * closer than this.tune.kneelMin).
+   * closer than this.tune.kneelMin). From further off (her opening mark, behind the barricade
+   * candle, is ~2 m away) she first crosses to her (tuning approachSpeed), then kneels.
    */
   private kneelToHer(): void {
-    if (this.phase !== 'opening' || this.motherStep) return;
+    if (this.phase !== 'opening' || this.kneeling) return;
+    this.kneeling = true;
     this.holdHer(true);
     const m = this.mother.obj;
     const p = this.ctx.player.position;
@@ -835,6 +901,21 @@ export default class P1Scene extends FlatScene {
     const at = Math.min(gap, Math.max(this.tune.kneelMin, d));
     this.kneelAt.set(p.x + dx * at, this.motherKneel.y, p.z + dz * at);
     const toYaw = Math.atan2(p.x - this.kneelAt.x, p.z - this.kneelAt.z);
+    const walk = d - at - KNEEL_LAST_STEP;
+    if (walk > 0.05) {
+      // a few steps to her first, the set at her waist, turning to her as she comes
+      this.motherMove = {
+        t: 0, dur: Math.max(0.6, walk / this.tune.approachSpeed), from: m.position.clone(),
+        to: new THREE.Vector3(p.x + dx * (at + KNEEL_LAST_STEP), m.position.y, p.z + dz * (at + KNEEL_LAST_STEP)),
+        fromYaw: m.rotation.y, toYaw, late: false, then: () => this.kneelDown(toYaw),
+      };
+    } else this.kneelDown(toYaw);
+  }
+
+  /** She goes down on one knee where kneelToHer put her (the last step into the kneel, this.tune.kneelIn). */
+  private kneelDown(toYaw: number): void {
+    if (this.phase !== 'opening' || this.handover) return;
+    const m = this.mother.obj;
     this.motherStep = { t: 0, from: m.position.clone(), fromYaw: m.rotation.y, toYaw };
     this.mother.takes.play('A_Mother_KneelOffer', this.tune.kneelIn);
   }
@@ -922,7 +1003,7 @@ export default class P1Scene extends FlatScene {
       this.mother.obj.rotation.set(0, Math.PI, 0);
       this.mother.takes.play('A_Mother_Kneel', 0);
       this.swingDoor(this.doors.closetR, 0, 0);
-      this.swingDoor(this.doors.closetL, 82, 0);
+      this.swingDoor(this.doors.closetL, this.tune.closetLeftOpen, 0);
       // the father takes his place at the end of the hall, his screen toward Leah's door;
       // behind him the parents' door left ajar, the bathroom's open (the way the thing goes)
       this.father.obj.position.copy(this.fatherGuard);
@@ -930,8 +1011,8 @@ export default class P1Scene extends FlatScene {
       this.father.takes.play('A_Father_Idle', 0);
       this.fatherHiss?.setPosition(_v.set(this.fatherGuard.x, 1.3, this.fatherGuard.z - 0.15));
       this.auxLight.position.set(this.fatherGuard.x, 1.15, this.fatherGuard.z - 0.32);
-      this.swingDoor(this.doors.parents, 40, 0);
-      this.swingDoor(this.doors.bath, 80, 0);
+      this.swingDoor(this.doors.parents, this.tune.holdParentsOpen, 0);
+      this.swingDoor(this.doors.bath, this.tune.holdBathOpen, 0);
       this.auxLight.color.set('#a4c6e4');
       this.auxLight.intensity = 0.7;
       this.auxLight.distance = 2.4;
@@ -1140,6 +1221,55 @@ export default class P1Scene extends FlatScene {
     pp.z = this.nudgeBase.z + this.nudge.z;
   }
 
+  /** The opening's look-at turns to `obj` (a cast member: its head bone, else its body at 1.55 m). */
+  private lookAtSpeaker(obj: THREE.Object3D): void {
+    this.gazeOn = obj;
+    this.gazeHead = obj.getObjectByName('head') ?? null;
+  }
+
+  /**
+   * Turn her look `k` (0..1) of the way to the speaker's face, resting tuning gazeLift below it
+   * (the face in the frame's upper half, the subtitles clear), and remember the look written.
+   * Allocation-free. Unreal: a camera look-at with an interp speed on the level's opening.
+   */
+  private aimGaze(k: number): void {
+    const p = this.ctx.player;
+    const o = this.gazeOn;
+    if (!o) return;
+    o.updateMatrixWorld(true);
+    if (this.gazeHead) this.gazeHead.getWorldPosition(_to);
+    else _to.set(o.position.x, 1.55, o.position.z);
+    _to.y += GAZE_FACE_UP;
+    p.camera.getWorldPosition(_v);
+    const dx = _to.x - _v.x;
+    const dz = _to.z - _v.z;
+    const yaw = unwrapNear(Math.atan2(-dx, -dz), p.yaw);
+    const pitch = Math.atan2(_to.y - _v.y, Math.hypot(dx, dz)) - THREE.MathUtils.degToRad(this.tune.gazeLift);
+    p.yaw += (yaw - p.yaw) * k;
+    p.pitch += (pitch - p.pitch) * k;
+    this.gazeYaw = p.yaw;
+    this.gazePitch = p.pitch;
+  }
+
+  /**
+   * The opening's soft look-at, each frame of the opening: once the player has neither looked nor
+   * moved for tuning gazeIdle s, her eyes drift (tuning gazeRate, eased in over a second) to the
+   * one speaking; any look or step of the player's takes it back at once.
+   */
+  private updateGaze(dt: number, ctx: GameContext): void {
+    const p = ctx.player;
+    const looked = !Number.isNaN(this.gazeYaw) && (Math.abs(p.yaw - this.gazeYaw) > 1e-4 || Math.abs(p.pitch - this.gazePitch) > 1e-4);
+    const v = p.velocity;
+    if (looked || v.x * v.x + v.z * v.z > 0.01) this.gazeWait = 0;
+    else this.gazeWait += dt;
+    const w = Math.min(1, (this.gazeWait - this.tune.gazeIdle) / GAZE_EASE_IN);
+    if (this.gazeOn && w > 0 && ctx.activeCamera === p.camera) this.aimGaze(w * (1 - Math.exp(-this.tune.gazeRate * dt)));
+    else {
+      this.gazeYaw = p.yaw;
+      this.gazePitch = p.pitch;
+    }
+  }
+
   /** Leah's feet (x, z) within this.tune.closetForgive of the p1_closet trigger's box. */
   private nearCloset(x: number, z: number): boolean {
     const b = this.closetBox;
@@ -1169,6 +1299,7 @@ export default class P1Scene extends FlatScene {
       if (this.skipper.update(dt)) void this.skipOpening();
       if (this.free) this.nudgeBase.copy(p.position);
       else this.updateNudge(dt, ctx);
+      this.updateGaze(dt, ctx);
     }
     // the battery: drains only while she moves (the walk), never in a cutscene; within reach
     // of the closet it cannot die (this.tune.closetForgive: reaching safety forgives)
@@ -1178,12 +1309,13 @@ export default class P1Scene extends FlatScene {
       this.battery.update(dt, moving, p.state.running, this.nearCloset(p.position.x, p.position.z) ? this.tune.closetFloor : 0);
       if (this.battery.dead) void this.fail();
       else if (this.battery.low) ctx.hud.hint('battery'); // once per save (ui.json hints.battery)
-      // hiding is taught where it belongs: in her room, the closet ahead, once the move hint has
-      // gone (ui.json hints.crouch: the crouch key, "Crouch to hide.")
-      else if (!this.crouchTaught && p.position.z < -4.8 && ctx.hud.hintShown === null) {
+      // hiding is taught where it is needed: at the closet, where her low rail stops her standing
+      // (SM_Flat_ClosetInside: she ducks under it; FEEL r7 #4), once the move hint has gone
+      // (ui.json hints.crouch: the crouch key, "Get down. Crawl in.")
+      else if (!this.crouchTaught && !p.state.crouched && p.position.z < CROUCH_HINT_Z && ctx.hud.hintShown === null) {
         this.crouchTaught = true;
         ctx.hud.hint('crouch');
-      }
+      } else if (p.state.crouched && ctx.hud.hintShown === 'crouch') ctx.hud.hideHint(); // done: it goes
     }
     // the mother steps in to Leah and kneels (this.tune.kneelIn), the set riding in her hands
     if (this.motherStep) {
@@ -1283,7 +1415,8 @@ export default class P1Scene extends FlatScene {
         this.mother.obj.visible = false;
       }
     }
-    this.tvLight.intensity = this.tvPower * this.tvKey * b * fk * held * (0.85 + 0.6 * (k - 0.82));
+    // in her mother's hands the set's cold light stays low: the barricade candle keys her face (ART r7 #4)
+    this.tvLight.intensity = this.tvPower * this.tvKey * b * fk * held * (0.85 + 0.6 * (k - 0.82)) * (this.tvInHands ? this.tune.handsTvKey : 1);
     if (this.hiss) this.hiss.setVolume(this.tune.hissHeld * (b > 0.2 ? 0.6 + 0.4 * b : 0.15) * (held > 0 ? 1 : 0), 0.03);
     // the battery lamp (flat/batteryLamp.ts)
     this.lamp.update(this.battery.level, this.battery.def.low, this.battery.low, t, calm, held);

@@ -1055,7 +1055,7 @@
   {
     "Name": "flat_p1_000",
     "Set": "flat_p1",
-    "SetFrame": "P.1's night dressing over 'flat' (the barricade on the front door; the coffee table dragged to it, the father's bench, with the opening's candle on it: flat candles.barricade). Same frame.",
+    "SetFrame": "P.1's night dressing over 'flat': the barricade on the front door, the parents' room emptied into it (the bookcase against the door, their mattress on its end against that, their tallboy pushed hard against the mattress; a kitchen chair upturned on top is p1 mark barricade_chair: flipped, which a row's yaw cannot say); the sofa and the armchair where they live, by the windows and the TV; the coffee table dragged out between Leah and her mother with the opening's candle on it (flat candles.barricade). Same frame.",
     "Index": 0,
     "Asset": "model.flat.bookcase",
     "Mesh": "SM_Flat_Bookcase",
@@ -1094,13 +1094,13 @@
   {
     "Name": "flat_p1_001",
     "Set": "flat_p1",
-    "SetFrame": "P.1's night dressing over 'flat' (the barricade on the front door; the coffee table dragged to it, the father's bench, with the opening's candle on it: flat candles.barricade). Same frame.",
+    "SetFrame": "P.1's night dressing over 'flat': the barricade on the front door, the parents' room emptied into it (the bookcase against the door, their mattress on its end against that, their tallboy pushed hard against the mattress; a kitchen chair upturned on top is p1 mark barricade_chair: flipped, which a row's yaw cannot say); the sofa and the armchair where they live, by the windows and the TV; the coffee table dragged out between Leah and her mother with the opening's candle on it (flat candles.barricade). Same frame.",
     "Index": 1,
-    "Asset": "model.flat.sofa",
-    "Mesh": "SM_Flat_Sofa",
+    "Asset": "model.flat.mattress",
+    "Mesh": "SM_Flat_Mattress",
     "Location": {
       "X": -200,
-      "Y": 114,
+      "Y": 134.5,
       "Z": 0
     },
     "Rotation": {
@@ -1114,7 +1114,7 @@
       "Z": 1
     },
     "Collide": true,
-    "Soft": false,
+    "Soft": true,
     "Surface": "",
     "EmitSlot": "",
     "HasWater": false,
@@ -1133,18 +1133,18 @@
   {
     "Name": "flat_p1_002",
     "Set": "flat_p1",
-    "SetFrame": "P.1's night dressing over 'flat' (the barricade on the front door; the coffee table dragged to it, the father's bench, with the opening's candle on it: flat candles.barricade). Same frame.",
+    "SetFrame": "P.1's night dressing over 'flat': the barricade on the front door, the parents' room emptied into it (the bookcase against the door, their mattress on its end against that, their tallboy pushed hard against the mattress; a kitchen chair upturned on top is p1 mark barricade_chair: flipped, which a row's yaw cannot say); the sofa and the armchair where they live, by the windows and the TV; the coffee table dragged out between Leah and her mother with the opening's candle on it (flat candles.barricade). Same frame.",
     "Index": 2,
-    "Asset": "model.flat.armchair",
-    "Mesh": "SM_Flat_Armchair",
+    "Asset": "model.flat.chest",
+    "Mesh": "SM_Flat_Chest",
     "Location": {
-      "X": -62,
-      "Y": 120,
+      "X": -200,
+      "Y": 103,
       "Z": 0
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -152,
+      "Yaw": 177,
       "Roll": 0
     },
     "Scale": {
@@ -1172,13 +1172,91 @@
   {
     "Name": "flat_p1_003",
     "Set": "flat_p1",
-    "SetFrame": "P.1's night dressing over 'flat' (the barricade on the front door; the coffee table dragged to it, the father's bench, with the opening's candle on it: flat candles.barricade). Same frame.",
+    "SetFrame": "P.1's night dressing over 'flat': the barricade on the front door, the parents' room emptied into it (the bookcase against the door, their mattress on its end against that, their tallboy pushed hard against the mattress; a kitchen chair upturned on top is p1 mark barricade_chair: flipped, which a row's yaw cannot say); the sofa and the armchair where they live, by the windows and the TV; the coffee table dragged out between Leah and her mother with the opening's candle on it (flat candles.barricade). Same frame.",
     "Index": 3,
+    "Asset": "model.flat.sofa",
+    "Mesh": "SM_Flat_Sofa",
+    "Location": {
+      "X": -248,
+      "Y": -60,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "flat_p1_004",
+    "Set": "flat_p1",
+    "SetFrame": "P.1's night dressing over 'flat': the barricade on the front door, the parents' room emptied into it (the bookcase against the door, their mattress on its end against that, their tallboy pushed hard against the mattress; a kitchen chair upturned on top is p1 mark barricade_chair: flipped, which a row's yaw cannot say); the sofa and the armchair where they live, by the windows and the TV; the coffee table dragged out between Leah and her mother with the opening's candle on it (flat candles.barricade). Same frame.",
+    "Index": 4,
+    "Asset": "model.flat.armchair",
+    "Mesh": "SM_Flat_Armchair",
+    "Location": {
+      "X": -245,
+      "Y": -215,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -121,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "flat_p1_005",
+    "Set": "flat_p1",
+    "SetFrame": "P.1's night dressing over 'flat': the barricade on the front door, the parents' room emptied into it (the bookcase against the door, their mattress on its end against that, their tallboy pushed hard against the mattress; a kitchen chair upturned on top is p1 mark barricade_chair: flipped, which a row's yaw cannot say); the sofa and the armchair where they live, by the windows and the TV; the coffee table dragged out between Leah and her mother with the opening's candle on it (flat candles.barricade). Same frame.",
+    "Index": 5,
     "Asset": "model.flat.coffee_table",
     "Mesh": "SM_Flat_CoffeeTable",
     "Location": {
-      "X": -100,
-      "Y": 15,
+      "X": -60,
+      "Y": 25,
       "Z": 0
     },
     "Rotation": {
@@ -1211,18 +1289,18 @@
   {
     "Name": "flat_p2_000",
     "Set": "flat_p2",
-    "SetFrame": "P.2's dawn dressing over 'flat' (the barricade pushed in, the dead sets on the floor: the father's chest set, belts cut, and the living-room set pulled off its cabinet, both in the shaft from the south-east window, scenes.json p2 light living_window and glows shaft_*). Same frame; the toppled bookcase (pitched over, not a yaw) stays in p2.ts.",
+    "SetFrame": "P.2's dawn dressing over 'flat' (the barricade pushed in, the dead sets on the floor: the father's chest set, belts cut, and the living-room set pulled off its cabinet, both in the shaft from the south-east window, scenes.json p2 light living_window and glows shaft_*). The mattress slid down off the door in the night, flat on the boards and rucked up against the fallen bookcase; the tallboy shoved askew into the corner; the coffee table kicked onto the rug. Same frame; the toppled bookcase (pitched over, not a yaw) is p2 mark bookcase_toppled.",
     "Index": 0,
     "Asset": "model.flat.sofa",
     "Mesh": "SM_Flat_Sofa",
     "Location": {
-      "X": -160,
-      "Y": 95,
+      "X": -248,
+      "Y": -60,
       "Z": 0
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 152,
+      "Yaw": -90,
       "Roll": 0
     },
     "Scale": {
@@ -1250,18 +1328,18 @@
   {
     "Name": "flat_p2_001",
     "Set": "flat_p2",
-    "SetFrame": "P.2's dawn dressing over 'flat' (the barricade pushed in, the dead sets on the floor: the father's chest set, belts cut, and the living-room set pulled off its cabinet, both in the shaft from the south-east window, scenes.json p2 light living_window and glows shaft_*). Same frame; the toppled bookcase (pitched over, not a yaw) stays in p2.ts.",
+    "SetFrame": "P.2's dawn dressing over 'flat' (the barricade pushed in, the dead sets on the floor: the father's chest set, belts cut, and the living-room set pulled off its cabinet, both in the shaft from the south-east window, scenes.json p2 light living_window and glows shaft_*). The mattress slid down off the door in the night, flat on the boards and rucked up against the fallen bookcase; the tallboy shoved askew into the corner; the coffee table kicked onto the rug. Same frame; the toppled bookcase (pitched over, not a yaw) is p2 mark bookcase_toppled.",
     "Index": 1,
     "Asset": "model.flat.armchair",
     "Mesh": "SM_Flat_Armchair",
     "Location": {
-      "X": -35,
-      "Y": 145,
+      "X": -245,
+      "Y": -215,
       "Z": 0
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": -120,
+      "Yaw": -121,
       "Roll": 0
     },
     "Scale": {
@@ -1289,13 +1367,91 @@
   {
     "Name": "flat_p2_002",
     "Set": "flat_p2",
-    "SetFrame": "P.2's dawn dressing over 'flat' (the barricade pushed in, the dead sets on the floor: the father's chest set, belts cut, and the living-room set pulled off its cabinet, both in the shaft from the south-east window, scenes.json p2 light living_window and glows shaft_*). Same frame; the toppled bookcase (pitched over, not a yaw) stays in p2.ts.",
+    "SetFrame": "P.2's dawn dressing over 'flat' (the barricade pushed in, the dead sets on the floor: the father's chest set, belts cut, and the living-room set pulled off its cabinet, both in the shaft from the south-east window, scenes.json p2 light living_window and glows shaft_*). The mattress slid down off the door in the night, flat on the boards and rucked up against the fallen bookcase; the tallboy shoved askew into the corner; the coffee table kicked onto the rug. Same frame; the toppled bookcase (pitched over, not a yaw) is p2 mark bookcase_toppled.",
     "Index": 2,
+    "Asset": "model.flat.mattress_down",
+    "Mesh": "SM_Flat_MattressDown",
+    "Location": {
+      "X": -115,
+      "Y": 145,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": true,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "flat_p2_003",
+    "Set": "flat_p2",
+    "SetFrame": "P.2's dawn dressing over 'flat' (the barricade pushed in, the dead sets on the floor: the father's chest set, belts cut, and the living-room set pulled off its cabinet, both in the shaft from the south-east window, scenes.json p2 light living_window and glows shaft_*). The mattress slid down off the door in the night, flat on the boards and rucked up against the fallen bookcase; the tallboy shoved askew into the corner; the coffee table kicked onto the rug. Same frame; the toppled bookcase (pitched over, not a yaw) is p2 mark bookcase_toppled.",
+    "Index": 3,
+    "Asset": "model.flat.chest",
+    "Mesh": "SM_Flat_Chest",
+    "Location": {
+      "X": 45,
+      "Y": 145,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -166,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "flat_p2_004",
+    "Set": "flat_p2",
+    "SetFrame": "P.2's dawn dressing over 'flat' (the barricade pushed in, the dead sets on the floor: the father's chest set, belts cut, and the living-room set pulled off its cabinet, both in the shaft from the south-east window, scenes.json p2 light living_window and glows shaft_*). The mattress slid down off the door in the night, flat on the boards and rucked up against the fallen bookcase; the tallboy shoved askew into the corner; the coffee table kicked onto the rug. Same frame; the toppled bookcase (pitched over, not a yaw) is p2 mark bookcase_toppled.",
+    "Index": 4,
     "Asset": "model.flat.coffee_table",
     "Mesh": "SM_Flat_CoffeeTable",
     "Location": {
-      "X": -195,
-      "Y": -95,
+      "X": -150,
+      "Y": -100,
       "Z": 0
     },
     "Rotation": {
@@ -1326,10 +1482,10 @@
     "Cell": ""
   },
   {
-    "Name": "flat_p2_003",
+    "Name": "flat_p2_005",
     "Set": "flat_p2",
-    "SetFrame": "P.2's dawn dressing over 'flat' (the barricade pushed in, the dead sets on the floor: the father's chest set, belts cut, and the living-room set pulled off its cabinet, both in the shaft from the south-east window, scenes.json p2 light living_window and glows shaft_*). Same frame; the toppled bookcase (pitched over, not a yaw) stays in p2.ts.",
-    "Index": 3,
+    "SetFrame": "P.2's dawn dressing over 'flat' (the barricade pushed in, the dead sets on the floor: the father's chest set, belts cut, and the living-room set pulled off its cabinet, both in the shaft from the south-east window, scenes.json p2 light living_window and glows shaft_*). The mattress slid down off the door in the night, flat on the boards and rucked up against the fallen bookcase; the tallboy shoved askew into the corner; the coffee table kicked onto the rug. Same frame; the toppled bookcase (pitched over, not a yaw) is p2 mark bookcase_toppled.",
+    "Index": 5,
     "Asset": "model.flat.chest_tv",
     "Mesh": "SM_Flat_ChestTV",
     "Location": {
@@ -1365,10 +1521,10 @@
     "Cell": ""
   },
   {
-    "Name": "flat_p2_004",
+    "Name": "flat_p2_006",
     "Set": "flat_p2",
-    "SetFrame": "P.2's dawn dressing over 'flat' (the barricade pushed in, the dead sets on the floor: the father's chest set, belts cut, and the living-room set pulled off its cabinet, both in the shaft from the south-east window, scenes.json p2 light living_window and glows shaft_*). Same frame; the toppled bookcase (pitched over, not a yaw) stays in p2.ts.",
-    "Index": 4,
+    "SetFrame": "P.2's dawn dressing over 'flat' (the barricade pushed in, the dead sets on the floor: the father's chest set, belts cut, and the living-room set pulled off its cabinet, both in the shaft from the south-east window, scenes.json p2 light living_window and glows shaft_*). The mattress slid down off the door in the night, flat on the boards and rucked up against the fallen bookcase; the tallboy shoved askew into the corner; the coffee table kicked onto the rug. Same frame; the toppled bookcase (pitched over, not a yaw) is p2 mark bookcase_toppled.",
+    "Index": 6,
     "Asset": "model.flat.crt_dead",
     "Mesh": "SM_Flat_CRTDead",
     "Location": {

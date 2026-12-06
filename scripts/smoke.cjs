@@ -3872,14 +3872,14 @@ async function prologueRound4(browser) {
   });
   // round 3's lamp was #6cff5a at halo 0.55 (saturation 0.65, full green): the loudest colour in the prologue
   check('P.1 battery lamp: green but quiet (halo <= 0.3, sRGB green <= 0xd0, saturation < 0.62)', lamp.green && lamp.halo <= 0.3 && lamp.g <= 0xd0 && lamp.sat < 0.62, JSON.stringify(lamp));
-  // her room: the crouch hint, once the move hint has gone
+  // at the closet: the crouch hint, once the move hint has gone (her low rail needs it: FEEL r7 #4)
   await page.evaluate(() => {
     const g = window.__game;
     g.hud.hideHint();
-    g.player.teleport([0, 0, -5.4], Math.PI);
+    g.player.teleport([0, 0, -6.9], 0);
   });
   const crouch = await until(page, () => window.__game.hud.hintShown === 'crouch', null, WAIT);
-  check('P.1: crouch / hide is taught in her room (hud hint "crouch")', crouch);
+  check('P.1: crouch / hide is taught at the closet (hud hint "crouch")', crouch);
   // the closet cutscene, skipped: the played end state (door near shut, the mother gone from the doorway)
   await page.evaluate(() => window.__game.player.teleport([0, 0, -7.85], 0));
   await until(page, () => window.__game.cutscenes.playing === 'p1_closet');
@@ -4063,9 +4063,12 @@ async function prologueRound5(browser) {
     await frames(pg, 3);
     if (run) await pg.keyboard.down('ShiftLeft');
     await pg.keyboard.down('KeyW');
+    // round 7: at the closet's low rail she has to duck (C) to get in (FEEL r7 #4)
+    await until(pg, () => window.__game.player.position.z < -7.4 || window.__game.cutscenes.playing === 'p1_closet' || window.__game.scenes.current.phase === 'fail', null, WAIT);
+    if (run) await pg.keyboard.up('ShiftLeft');
+    await pg.keyboard.press('KeyC');
     const ok = await until(pg, () => window.__game.cutscenes.playing === 'p1_closet' || window.__game.scenes.current.phase === 'fail', null, WAIT);
     await pg.keyboard.up('KeyW');
-    if (run) await pg.keyboard.up('ShiftLeft');
     const r = await pg.evaluate(() => { const s = window.__game.scenes.current; return { cs: window.__game.cutscenes.playing, phase: s.phase, level: +s.battery.level.toFixed(3), low: s.battery.def.low }; });
     const errs = pg.errors.slice();
     await pg.close();
@@ -4091,9 +4094,11 @@ async function prologueRound5(browser) {
   await frames(page, 2);
   await page.keyboard.down('ShiftLeft');
   await page.keyboard.down('KeyW');
+  await until(page, () => window.__game.player.position.z < -7.4 || window.__game.scenes.current.phase === 'fail', null, WAIT);
+  await page.keyboard.up('ShiftLeft');
+  await page.keyboard.press('KeyC'); // under the rail (round 7)
   const forgive = await until(page, () => window.__game.cutscenes.playing === 'p1_closet' || window.__game.scenes.current.phase === 'fail', null, WAIT);
   await page.keyboard.up('KeyW');
-  await page.keyboard.up('ShiftLeft');
   const fg = await page.evaluate(() => { const s = window.__game.scenes.current; return { cs: window.__game.cutscenes.playing, phase: s.phase, level: +s.battery.level.toFixed(3) }; });
   check('P.1 closet forgives: a set near empty within reach of the closet gutters but never dies; the cutscene plays', forgive && fg.cs === 'p1_closet' && fg.level > 0, JSON.stringify(fg));
   await page.evaluate(() => {
@@ -4133,6 +4138,114 @@ async function prologueRound5(browser) {
 // (ViewArms carry); the closet box reaching z -7.45; the crack lips lit (warm rim, cold lick); P.2's
 // first shot pushing in through dust with the birds and the tap's drip; the two dead sets in one
 // cold shaft and a held insert on them.
+// P.1 / P.2 fix round 7: the opening framed on the mother (a soft look-at while she speaks, which the
+// player's look overrides), the barricade made of furniture, the closet's low rail that needs a crouch,
+// the set low in the frame, the door hinges and the toppled bookcase as marks, the birds as a sound,
+// and P.2's door shot pulled back into the closet with Okoye a silhouette (ART r7 #2, #4, #7; FEEL r7 #4)
+async function prologueRound7(browser) {
+  let page = await newPage(browser, 'prologue-r7-open');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading && window.__game.scenes.current.time > 1.5, null, WAIT);
+  const headAt = () => page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current;
+    const head = s.mother.obj.getObjectByName('head');
+    const v = new s.mother.obj.position.constructor();
+    head.getWorldPosition(v);
+    v.project(g.player.camera);
+    return [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(3)];
+  });
+  const h0 = await headAt();
+  await shot(page, 'p1-open-r7.png');
+  check('P.1 opening (ART r7 #4): the view starts on the mother\'s face (her head in the frame\'s middle, not cropped)', Math.abs(h0[0]) < 0.5 && h0[1] > -0.3 && h0[1] < 0.6 && h0[2] < 1, JSON.stringify(h0));
+  const dress = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    const cm = s.mark('barricade_chair');
+    return { chest: s.assets.includes('model.flat.chest'), mattress: s.assets.includes('model.flat.mattress'), chair: cm.def.model, chairY: cm.pos[1] };
+  });
+  check('P.1 (ART r7 #4): the barricade is furniture (the tallboy and the mattress in the set, a chair upturned on top)', dress.chest && dress.mattress && dress.chair === 'model.prop.chair' && dress.chairY > 1, JSON.stringify(dress));
+  // the look-at: the player looks away; the gaze leaves her alone while she looks, then eases back
+  const away = await page.evaluate(() => { const p = window.__game.player; p.yaw += 0.9; return +p.yaw.toFixed(3); });
+  await frames(page, 4);
+  const held = await page.evaluate(() => +window.__game.player.yaw.toFixed(3));
+  check('P.1 opening: the player\'s look overrides the soft look-at (the yaw she set holds for a moment)', Math.abs(held - away) < 0.05, JSON.stringify({ away, held }));
+  const back = await until(page, () => { const g = window.__game, s = g.scenes.current; const head = s.mother.obj.getObjectByName('head'); const v = new s.mother.obj.position.constructor(); head.getWorldPosition(v); v.project(g.player.camera); return Math.abs(v.x) < 0.6 && v.z < 1; }, null, WAIT);
+  check('P.1 opening: left alone, the look eases back to whoever is speaking', back || (await page.evaluate(() => window.__game.scenes.current.phase !== 'opening')));
+  check('no console errors (prologue round 7, opening)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // the walk: the set in the lower quarter; the rail needs a crouch; the doors on their marks
+  page = await newPage(browser, 'prologue-r7-walk');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await frames(page, 6);
+  const walk = await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current, cam = g.player.camera;
+    s.tv.updateMatrixWorld(true);
+    const box = new s.tv.position.constructor();
+    let top = -2;
+    s.tv.traverse((o) => {
+      if (!o.isMesh || !o.geometry || !o.name.startsWith('emit_screen')) return; // the glass (the case's antenna rises past it)
+      o.geometry.computeBoundingBox();
+      const b = o.geometry.boundingBox;
+      for (let i = 0; i < 8; i++) {
+        box.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(o.matrixWorld).project(cam);
+        if (box.z < 1 && box.x > -1 && box.x < 1) top = Math.max(top, box.y);
+      }
+    });
+    const doors = {};
+    for (const k of Object.keys(s.doors)) { const d = s.doors[k]; doors[k] = { w: +d.width.toFixed(2), deg: d.deg }; }
+    return { top: +top.toFixed(2), range: s.tvLight.distance, doors };
+  });
+  check('P.1 walk (ART r7 #7): the set fills only the lower quarter of the frame (its glass\'s top under NDC -0.42), its light short-reach (<= 2 m)', walk.top < -0.42 && walk.top > -1 && walk.range <= 2, JSON.stringify(walk));
+  check('P.1/P.2: the six door hinges come from scenes.json marks (six doors, leaves 0.5-0.95 m wide)', Object.keys(walk.doors).length === 6 && Object.values(walk.doors).every((d) => d.w > 0.5 && d.w < 0.95), JSON.stringify(walk.doors));
+  // standing, she stops at the rail; the crouch hint is up; crouched she ducks under and the closet starts
+  await page.evaluate(() => { window.__game.hud.hideHint(); window.__game.player.teleport([0, 0, -7.2], 0); });
+  await page.keyboard.down('KeyW');
+  await frames(page, 70);
+  const stand = await page.evaluate(() => ({ z: +window.__game.player.position.z.toFixed(3), cs: window.__game.cutscenes.playing, hint: window.__game.hud.hintShown }));
+  check('P.1 (FEEL r7 #4): standing, the closet\'s low rail stops her short (z > -7.6, no cutscene) and the crouch hint is up', stand.z > -7.6 && stand.cs === null && stand.hint === 'crouch', JSON.stringify(stand));
+  await shot(page, 'p1-rail-r7.png');
+  await page.keyboard.press('KeyC');
+  const inCloset = await until(page, () => window.__game.cutscenes.playing === 'p1_closet', null, WAIT);
+  await page.keyboard.up('KeyW');
+  check('P.1: crouched, she ducks under the rail and the closet cutscene seats her', inCloset);
+  check('no console errors (prologue round 7, walk)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // P.2: the bookcase and the doors from marks, the birds a positioned sound, the door shot pulled back
+  page = await newPage(browser, 'prologue-r7-p2');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p2`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p2' && window.__game.cutscenes.playing === 'p2_morning');
+  const p2 = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    const bm = s.mark('bookcase_toppled');
+    return { bookcase: bm.def.model, birds: !!s.def.sounds?.birds, doors: Object.keys(s.doors).length };
+  });
+  check('P.2: the toppled bookcase is mark bookcase_toppled, the birds scenes.json sounds.birds, six doors', p2.bookcase === 'model.flat.bookcase' && p2.birds && p2.doors === 6, JSON.stringify(p2));
+  await until(page, () => (window.__game.cutscenes.time ?? 0) >= 9.6, null, WAIT);
+  const door = await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current, cam = g.cutscenes.camera;
+    const face = s.mark('okoye_face').pos;
+    const v = new cam.position.constructor(face[0], face[1], face[2]);
+    const d = cam.position.distanceTo(v);
+    v.project(cam);
+    return { camZ: +cam.position.z.toFixed(2), dist: +d.toFixed(2), face: [+v.x.toFixed(2), +v.y.toFixed(2)], tv: s.tv.visible, leaf: +s.doors.closetL.deg.toFixed(1) };
+  });
+  await shot(page, 'p2-door-r7.png');
+  check('P.2 door shot (ART r7 #2): from the back of the closet (>= 0.9 m from Okoye\'s face, in frame), her set and its light out of the shot (a silhouette against the dawn)', door.dist >= 0.9 && Math.abs(door.face[0]) < 0.8 && Math.abs(door.face[1]) < 0.8 && door.tv === false, JSON.stringify(door));
+  await until(page, () => (window.__game.cutscenes.time ?? 0) >= 13, null, WAIT);
+  const setBack = await page.evaluate(() => window.__game.scenes.current.tv.visible);
+  check('P.2: the cut to his single brings her set back', setBack === true);
+  check('no console errors (prologue round 7, P.2)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function prologueRound6(browser) {
   let page = await newPage(browser, 'prologue-r6-open');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
@@ -4190,9 +4303,10 @@ async function prologueRound6(browser) {
     return { pitch: c ? +c.pitch.toFixed(3) : null, yaw: c ? +c.yaw.toFixed(3) : null, ndc: [+v.x.toFixed(2), +v.y.toFixed(2)] };
   });
   check('P.1 closet-now (ART r6 #8): the set carried low and a little right (carry pitch < 0, yaw < 0; its base in the lower half, right of centre)', carry.pitch < 0 && carry.yaw < 0 && carry.ndc[1] < -0.3 && carry.ndc[0] > 0, JSON.stringify(carry));
-  await page.evaluate(() => window.__game.player.teleport([0, 0, -7.5], Math.PI));
+  // round 7: the box starts just behind the closet's low rail (z -7.78), which she ducks under
+  await page.evaluate(() => window.__game.player.teleport([0, 0, -7.85], 180));
   const fired = await until(page, () => window.__game.cutscenes.playing === 'p1_closet', null, WAIT);
-  check('P.1 (FEEL r6 #5): stepping in to z -7.5 starts the closet (box to z -7.45)', fired);
+  check('P.1 (FEEL r6 #5, r7 #4): ducking in past the rail (z -7.85) starts the closet', fired);
   await frames(page, 8);
   await page.evaluate(() => window.__game.cutscenes.skip());
   await until(page, () => window.__game.state === 'playing' && window.__game.objectives.current === 'p1_still' && window.__game.fade.level < 0.05, null, WAIT);
@@ -6907,7 +7021,7 @@ async function uiRound7(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, stayBrightR7, walkToWorkR7, uiRound7 };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -6959,6 +7073,7 @@ async function uiRound7(browser) {
       await prologueRound4(browser);
       await prologueRound5(browser);
       await prologueRound6(browser);
+      await prologueRound7(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await walkToWorkFixes(browser);

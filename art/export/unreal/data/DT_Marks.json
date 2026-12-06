@@ -30,16 +30,16 @@
     "Scene": "p1",
     "Mark": "mother",
     "Location": {
-      "X": -50,
-      "Y": -20,
+      "X": -102,
+      "Y": -50,
       "Z": 0
     },
-    "Yaw": 17,
-    "MeshYaw": -73,
-    "HasFace": false,
+    "Yaw": 21.5493,
+    "MeshYaw": -68.4507,
+    "HasFace": true,
     "FaceLocation": {
-      "X": 0,
-      "Y": 0,
+      "X": 55,
+      "Y": 12,
       "Z": 0
     },
     "Model": "model.mother",
@@ -134,8 +134,8 @@
     "Scene": "p1",
     "Mark": "mother_aside",
     "Location": {
-      "X": -92,
-      "Y": -72,
+      "X": -122,
+      "Y": -88,
       "Z": 0
     },
     "Yaw": 112,
@@ -390,6 +390,188 @@
     "Note": ""
   },
   {
+    "Name": "p1__door_leah",
+    "Scene": "p1",
+    "Mark": "door_leah",
+    "Location": {
+      "X": 460,
+      "Y": 0,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.flat.door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p1__door_parents",
+    "Scene": "p1",
+    "Mark": "door_parents",
+    "Location": {
+      "X": 225,
+      "Y": -50,
+      "Z": 0
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.flat.door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p1__door_bath",
+    "Scene": "p1",
+    "Mark": "door_bath",
+    "Location": {
+      "X": 355,
+      "Y": 50,
+      "Z": 0
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.flat.door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p1__door_front",
+    "Scene": "p1",
+    "Mark": "door_front",
+    "Location": {
+      "X": -200,
+      "Y": 200,
+      "Z": 0
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.flat.front_door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p1__door_closet_l",
+    "Scene": "p1",
+    "Mark": "door_closet_l",
+    "Location": {
+      "X": 760,
+      "Y": -32,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.flat.closet_door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p1__door_closet_r",
+    "Scene": "p1",
+    "Mark": "door_closet_r",
+    "Location": {
+      "X": 760,
+      "Y": 32,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.flat.closet_door_r",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p1__barricade_chair",
+    "Scene": "p1",
+    "Mark": "barricade_chair",
+    "Location": {
+      "X": -202,
+      "Y": 88,
+      "Z": 155
+    },
+    "Yaw": -96,
+    "MeshYaw": 174,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.prop.chair",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
     "Name": "p2__okoye_young",
     "Scene": "p2",
     "Mark": "okoye_young",
@@ -433,6 +615,188 @@
       "Z": 0
     },
     "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p2__bookcase_toppled",
+    "Scene": "p2",
+    "Mark": "bookcase_toppled",
+    "Location": {
+      "X": -220,
+      "Y": 105,
+      "Z": 30
+    },
+    "Yaw": -100.3,
+    "MeshYaw": 169.7,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.flat.bookcase",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p2__door_leah",
+    "Scene": "p2",
+    "Mark": "door_leah",
+    "Location": {
+      "X": 460,
+      "Y": 0,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.flat.door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p2__door_parents",
+    "Scene": "p2",
+    "Mark": "door_parents",
+    "Location": {
+      "X": 225,
+      "Y": -50,
+      "Z": 0
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.flat.door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p2__door_bath",
+    "Scene": "p2",
+    "Mark": "door_bath",
+    "Location": {
+      "X": 355,
+      "Y": 50,
+      "Z": 0
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.flat.door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p2__door_front",
+    "Scene": "p2",
+    "Mark": "door_front",
+    "Location": {
+      "X": -200,
+      "Y": 200,
+      "Z": 0
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.flat.front_door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p2__door_closet_l",
+    "Scene": "p2",
+    "Mark": "door_closet_l",
+    "Location": {
+      "X": 760,
+      "Y": -32,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.flat.closet_door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": ""
+  },
+  {
+    "Name": "p2__door_closet_r",
+    "Scene": "p2",
+    "Mark": "door_closet_r",
+    "Location": {
+      "X": 760,
+      "Y": 32,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.flat.closet_door_r",
     "HasGaze": false,
     "GazeLocation": {
       "X": 0,

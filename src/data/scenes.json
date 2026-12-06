@@ -357,7 +357,7 @@
       "lights": [
         {"id": "table", "type": "point", "color": "#ff9a4c", "intensity": 1.4, "pos": [-1.72, 1.08, 0.38], "range": 2.5, "flicker": "candle", "note": "the dinner table's two candles: a second, smaller pool (the dark between it and the barricade's)"},
         {"id": "crt", "type": "point", "color": "#a4c6e4", "intensity": 1.2, "pos": [-2.3, 0.74, 1.6], "range": 3.0, "flicker": "tv", "note": "the living room's CRT on the west wall"},
-        {"id": "aux", "type": "point", "color": "#ff9a4c", "intensity": 1.7, "pos": [0.45, 0.62, 1.05], "range": 2.4, "flicker": "beats", "note": "moves with the beats: the opening's key, the barricade candle on the coffee table (warm, low, under the father and behind the mother), then the dresser candle on the walk, then his chest set's cold light at the hold"},
+        {"id": "aux", "type": "point", "color": "#ff9a4c", "intensity": 1.7, "pos": [-0.08, 0.62, 0.6], "range": 2.4, "flicker": "beats", "note": "moves with the beats: the opening's key, the barricade candle on the coffee table (warm, low, under the mother's face and in front of the father), then the dresser candle on the walk, then his chest set's cold light at the hold"},
         {"id": "tv", "type": "point", "color": "#a8c8e4", "intensity": 0.55, "pos": [-0.03, 0.09, 0.11], "range": 3.0, "flicker": "tv", "note": "the battery set's glow, in the set's own frame (it rides on the set: on the table, in Leah's hands, in her view)"}
       ],
       "environment": {
@@ -399,7 +399,18 @@
       },
       "tuning": {
         "fadeIn": { "value": 3.2, "unit": "s", "note": "the opening comes out of black" },
-        "openingPitch": { "value": -8, "unit": "deg", "note": "her look as the picture comes up: a little down, on the barricade candle (the frame's key)" },
+        "gazeLift": { "value": 18, "unit": "deg", "note": "the opening's look rests this far below a speaker's face (the face in the frame's upper half, the candle on the table still in the lower frame); the picture comes up on her mother's face" },
+        "gazeRate": { "value": 1.1, "unit": "hz", "note": "the opening's soft look-at: how fast her eyes drift to whoever speaks (1 - exp(-rate dt) a frame)" },
+        "gazeIdle": { "value": 1.6, "unit": "s", "note": "the look-at waits this long after the player last looked or moved: the player always overrides it" },
+        "handsTvKey": { "value": 0.3, "unit": "ratio", "note": "the set's cold light (x its power) while it is in her mother's hands: the barricade candle keys her face, warm from below" },
+        "doorLeahOpen": { "value": 92, "unit": "deg", "note": "Leah's door (mark door_leah) stands open this far" },
+        "doorParentsOpen": { "value": 0, "unit": "deg", "note": "the parents' door (mark door_parents): shut" },
+        "doorBathOpen": { "value": 34, "unit": "deg", "note": "the bathroom door (mark door_bath): ajar" },
+        "doorFrontOpen": { "value": 0, "unit": "deg", "note": "the front door (mark door_front): shut behind the barricade" },
+        "closetLeftOpen": { "value": 82, "unit": "deg", "note": "the closet's left leaf (mark door_closet_l), open for her (and as the closet cutscene starts)" },
+        "closetRightOpen": { "value": 78, "unit": "deg", "note": "the closet's right leaf (mark door_closet_r), open" },
+        "holdParentsOpen": { "value": 40, "unit": "deg", "note": "the hold: the parents' door left ajar behind the father (the way the thing comes)" },
+        "holdBathOpen": { "value": 80, "unit": "deg", "note": "the hold: the bathroom door open (the way the thing goes)" },
         "openingPace": { "value": 0.7, "unit": "ratio", "note": "her pace while the opening has her free in the living room (Input.moveScale): a frightened child's shuffle" },
         "youngWalk": { "value": 1.0, "unit": "mps", "note": "young Leah's walk" },
         "youngRun": { "value": 2.4, "unit": "mps", "note": "young Leah's run (it costs the set's battery runFactor times faster)" },
@@ -408,6 +419,7 @@
         "nudgeGap": { "value": 1.1, "unit": "s", "note": "at most one pyjama rustle per push this often" },
         "kneelMin": { "value": 0.75, "unit": "m", "note": "the closest her mother kneels to her (nearer than the authored gap, she kneels where she is)" },
         "kneelIn": { "value": 1.3, "unit": "s", "note": "her mother steps in and goes down on one knee" },
+        "approachSpeed": { "value": 0.9, "unit": "mps", "note": "from her opening mark (behind the barricade candle, ~2 m off) her mother crosses to Leah at this pace before she kneels" },
         "rise": { "value": 1.6, "unit": "s", "note": "her mother rises after the hand-over" },
         "asideAt": { "value": 1.6, "unit": "s", "note": "after the set leaves her hands her mother steps aside (mark mother_aside)" },
         "asideDur": { "value": 1.8, "unit": "s", "note": "the step aside" },
@@ -451,15 +463,17 @@
         "screamOcclusion": { "value": 0.45, "unit": "ratio", "note": "the scream through the wall (0..1 occlusion): M -8.6 LUFS, ~4 LU over the dialogue" },
         "ledBlinkLow": { "value": 1.2, "unit": "hz", "note": "the battery lamp blinks amber when low" },
         "ledBlinkEmpty": { "value": 2.2, "unit": "hz", "note": "and red near empty" },
-        "holdCarryPitch": { "value": -6, "unit": "deg", "note": "the set in her arms, turned down about her eye: low in the frame (ViewArms carry)" },
-        "holdCarryYaw": { "value": -4, "unit": "deg", "note": "and turned a little right: the set off the frame's centre" }
+        "holdCarryPitch": { "value": -8, "unit": "deg", "note": "the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)" },
+        "holdCarryYaw": { "value": -10, "unit": "deg", "note": "and turned a little right: the set off the frame's centre" },
+        "walkTvRange": { "value": 1.9, "unit": "m", "note": "the walk: the set's light in her arms reaches this far (a pool round her; the hall beyond is left to its candles and the dark; ART r7 #7)" },
+        "walkTvAhead": { "value": 0.5, "unit": "m", "note": "the walk: that light this far ahead of her eye (camera space, low)" }
       },
       "triggers": [
         {
           "id": "p1_closet",
           "shape": "box",
-          "pos": [0, 1, -7.89],
-          "size": [1.1, 2, 0.88],
+          "pos": [0, 1, -8.055],
+          "size": [1.1, 2, 0.55],
           "once": true,
           "if": {
             "all": [{ "flag": "p1_closet_now" }, { "not": { "flag": "p1_tv_dead" } }]
@@ -499,12 +513,8 @@
           "model": "model.father"
         },
         "mother": {
-          "pos": [
-            -0.2,
-            0,
-            0.5
-          ],
-          "yaw": 163,
+          "pos": [-0.5, 0, 1.02],
+          "face": [0.12, -0.55],
           "model": "model.mother"
         },
         "figure": {
@@ -534,11 +544,7 @@
           "model": "model.mother"
         },
         "mother_aside": {
-          "pos": [
-            -0.72,
-            0,
-            0.92
-          ],
+          "pos": [-0.88, 0, 1.22],
           "yaw": 68,
           "model": "model.mother"
         },
@@ -598,7 +604,14 @@
         },
         "tv_rest": {
           "pos": [0, 0.35, -7.82]
-        }
+        },
+        "door_leah": { "pos": [0, 0, -4.6], "yaw": 180, "model": "model.flat.door" },
+        "door_parents": { "pos": [-0.5, 0, -2.25], "yaw": 90, "model": "model.flat.door" },
+        "door_bath": { "pos": [0.5, 0, -3.55], "yaw": -90, "model": "model.flat.door" },
+        "door_front": { "pos": [2.0, 0, 2.0], "yaw": -90, "model": "model.flat.front_door" },
+        "door_closet_l": { "pos": [-0.32, 0, -7.6], "yaw": 0, "model": "model.flat.closet_door" },
+        "door_closet_r": { "pos": [0.32, 0, -7.6], "yaw": 180, "model": "model.flat.closet_door_r" },
+        "barricade_chair": { "pos": [0.88, 1.55, 2.02], "yaw": -84, "model": "model.prop.chair" }
       },
       "beats": {
         "hold_still": [
@@ -672,7 +685,8 @@
       "roomTone": 0.35,
       "reverb": "small",
       "sounds": {
-        "tap": { "sound": "sfx.drip", "pos": [1.05, 0.85, -3.45], "refDistance": 1.2, "volume": 0.3, "note": "the bathroom tap through its open door: a drip on game time (p2.ts, tuning drip*), the first one captioned" }
+        "tap": { "sound": "sfx.drip", "pos": [1.05, 0.85, -3.45], "refDistance": 1.2, "volume": 0.3, "note": "the bathroom tap through its open door: a drip on game time (p2.ts, tuning drip*), the first one captioned" },
+        "birds": { "sound": "amb.p2.birds", "pos": [-2.6, 2.0, -6.1], "refDistance": 3, "volume": 0.022, "loop": true, "note": "the morning birds outside Leah's window (west): up with the picture over tuning birdsIn, cut with the black (p2.black)" }
       },
       "glows": [
         {"id": "hall_door", "color": "#c8d0d4", "opacity": 0.1, "quads": [{"size": [1.0, 0.9], "pos": [-0.05, 0.004, -2.25], "rx": -90}], "note": "the parents' window through their open door: a grey pool in the hall"},
@@ -708,7 +722,6 @@
         "hiss": { "value": 0.03, "unit": "ratio", "note": "her set's hiss, carried over from P.1 (volume)" },
         "okoyeKey": { "value": 2.2, "unit": "ratio", "note": "on Okoye's singles her set is his key from below: its light x this" },
         "lookUpFade": { "value": 1.2, "unit": "s", "note": "young Leah lifts her head to him (crossfade)" },
-        "birds": { "value": 0.022, "unit": "ratio", "note": "the morning birds through the bedroom window (volume)" },
         "birdsIn": { "value": 2.5, "unit": "s", "note": "they come up with the picture over this" },
         "dripFirst": { "value": 1.6, "unit": "s", "note": "from the picture's first light to the bathroom tap's first drip (captioned once)" },
         "dripEvery": { "value": 2.7, "unit": "s", "note": "then a drip about this often" },
@@ -717,7 +730,15 @@
         "moteDrift": { "value": 0.035, "unit": "mps", "note": "their drift (they rise and sink and wander, never fall)" },
         "titleBirds": { "value": 0.016, "unit": "ratio", "note": "the title sequence: the birds far off and thin (volume)" },
         "titleSiren": { "value": 0.014, "unit": "ratio", "note": "and a siren a long way away" },
-        "parentsDoorOpen": { "value": 168, "unit": "deg", "note": "the parents' door, swung open into the hall and back against its wall" }
+        "doorLeahOpen": { "value": 100, "unit": "deg", "note": "Leah's door (mark door_leah) stands open this far" },
+        "doorParentsOpen": { "value": 168, "unit": "deg", "note": "the parents' door (mark door_parents), swung open into the hall and back against its wall: the way the thing went" },
+        "doorBathOpen": { "value": 34, "unit": "deg", "note": "the bathroom door (mark door_bath), ajar: the tap drips behind it" },
+        "doorFrontOpen": { "value": 22, "unit": "deg", "note": "the front door (mark door_front), ajar on the landing: the barricade pushed in" },
+        "closetLeftOpen": { "value": 14, "unit": "deg", "note": "the closet's left leaf (mark door_closet_l) at its crack" },
+        "closetRightOpen": { "value": 0, "unit": "deg", "note": "the closet's right leaf (mark door_closet_r), shut" },
+        "closetCrack": { "value": 15, "unit": "deg", "note": "p2.setup: the left leaf as the picture comes up" },
+        "closetOpen": { "value": 96, "unit": "deg", "note": "p2.door_open: Okoye opens the left leaf this far" },
+        "closetOpenTime": { "value": 1.3, "unit": "s", "note": "over this" }
       },
       "objective": null,
       "fadeIn": 0,
@@ -735,6 +756,13 @@
         "okoye_face": {
           "pos": [-0.3, 1.0, -7.22]
         },
+        "bookcase_toppled": { "pos": [1.05, 0.3, 2.2], "yaw": -79.7, "model": "model.flat.bookcase" },
+        "door_leah": { "pos": [0, 0, -4.6], "yaw": 180, "model": "model.flat.door" },
+        "door_parents": { "pos": [-0.5, 0, -2.25], "yaw": 90, "model": "model.flat.door" },
+        "door_bath": { "pos": [0.5, 0, -3.55], "yaw": -90, "model": "model.flat.door" },
+        "door_front": { "pos": [2.0, 0, 2.0], "yaw": -90, "model": "model.flat.front_door" },
+        "door_closet_l": { "pos": [-0.32, 0, -7.6], "yaw": 0, "model": "model.flat.closet_door" },
+        "door_closet_r": { "pos": [0.32, 0, -7.6], "yaw": 180, "model": "model.flat.closet_door_r" },
         "arch_blanket": {
           "pos": [0, 0, -0.95],
           "yaw": 0
