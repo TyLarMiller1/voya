@@ -40,8 +40,8 @@ const HISS = 0.03;
 /** Young Leah lifts her head to Okoye (crossfade, s). */
 const LOOK_UP_FADE = 1.2;
 /** The title sequence's room (linear volumes, the birds and a far siren, see the module comment). */
-const TITLE_BIRDS = 0.008;
-const TITLE_SIREN = 0.006;
+const TITLE_BIRDS = 0.016;
+const TITLE_SIREN = 0.014;
 /** The parents' door, swung open into the hall and back against its wall (degrees): their grey falls on the dead set. */
 const PARENTS_DOOR_OPEN = 168;
 

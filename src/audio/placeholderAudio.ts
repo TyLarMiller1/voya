@@ -351,7 +351,8 @@ export const SYNTH_LEVELS = {
    * the bolt sliding out of the strike), lockChain (a door chain shaken in its track: links
    * clinking). Their energy sits in 1-6 kHz with a little body under 400 Hz (they lose
    * <= 2 LU through a laptop's 180 Hz high-pass); each is levelled by its loudest 100 ms so
-   * a check plays about as loud as a walking step (M about -21..-23 at the output).
+   * a check plays about as loud as a walking step on her boards (measured in 1.1: bolt M
+   * ~-26, knob rattle and chain ~-24, her walk ~-26; peaks capped at -8 dBFS in the buffer).
    */
   lockRms100: 10 ** (-27 / 20),
 } as const;
@@ -2067,7 +2068,7 @@ function synthLock(sr: number, seed: number, kind: 'bolt' | 'unlock'): Float32Ar
     let s = 0;
     const b = last >= 0 ? hits[last][2] : 1;
     s += modes[0].run(x * 0.04) * 1.4 + modes[1].run(x * 0.04) * (1.2 * b + 0.4) + modes[2].run(x * 0.04) * 0.9 * b + modes[3].run(x * 0.04) * 0.5 * b;
-    s += body.run(x * 0.04) * 0.35;
+    s += body.run(x * 0.04) * 0.035; // an undamped 2-pole at 260 Hz has ~20 dB more gain than the modes: a knock under them, not a thud
     if (last >= 0) s += tick.run(nz) * env(t - hits[last][0], 0.0002, 0.0025) * hits[last][1] * 0.9;
     if (kind === 'unlock' && t >= scrapeAt && t < scrapeAt + 0.12) {
       const u = (t - scrapeAt) / 0.12;
@@ -2075,7 +2076,7 @@ function synthLock(sr: number, seed: number, kind: 'bolt' | 'unlock'): Float32Ar
     }
     out[i] = s;
   }
-  return levelTo(out, sr, 0.1, SYNTH_LEVELS.lockRms100, 10 ** (-10 / 20));
+  return levelTo(out, sr, 0.1, SYNTH_LEVELS.lockRms100, 10 ** (-8 / 20));
 }
 
 /** A door chain shaken in its track: a dozen small link clinks over 0.45 s, thinning out. */

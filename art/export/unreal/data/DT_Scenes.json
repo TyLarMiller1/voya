@@ -89,10 +89,10 @@
     },
     "HasTvBattery": true,
     "TvBattery": {
-      "WalkSeconds": 26,
-      "RunFactor": 2.4,
+      "WalkSeconds": 13,
+      "RunFactor": 4,
       "Start": 1,
-      "Low": 0.3
+      "Low": 0.45
     }
   },
   {

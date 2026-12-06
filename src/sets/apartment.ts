@@ -17,7 +17,10 @@ import { bakePropMesh } from '../core/props';
  * of the time of day (`ApartmentLight`, ApartmentSet.prelight); the pieces a scene moves
  * are separate models: the front door (opens), its two thumb turns and the chain (the
  * lock check), the photo (straightened on the way out), the suit on its hook (taken),
- * the two blankets (the wake-up), the CRT's picture (broadcast cards, OSD, ticker).
+ * the two blankets (the wake-up), the CRT's picture (broadcast cards, OSD, ticker). The moving
+ * pieces carry the same baked light, baked at rest (ApartmentSet.bakeMoving): the door and
+ * its locks by the landing's light under it and the daylight thrown across the room, the
+ * suit by its own standby glow and the charger's LED; no fifth real light.
  *
  * Unreal: one level (`L_Apartment`) with the static meshes at these transforms (metres
  * here, cm there; tools/export-unreal does not carry them: the transforms are this file),

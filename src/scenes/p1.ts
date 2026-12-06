@@ -42,7 +42,7 @@ import { TvBattery } from './flat/tvBattery';
  *     on the crack, a hard cut to black, the hiss carries over the black into P.2.
  *     Mix: the sting is the scene's peak; the flicker that rides it comes in FLICKER_AFTER_STING
  *     s later and lower (FLICKER_STING_VOL), so the two never sum into the safety clipper; the
- *     scream is the loudest thing after it (M about -11..-12, over the dialogue, through the
+ *     scream is the loudest thing after it (M about -12.5, over the dialogue, through the
  *     wall: occluded, SCREAM_VOL).
  * The battery lamp: a small strip on the set's front panel under the dials, with a soft halo
  * so it reads at 320x240 (TV_LED_*): green; amber, blinking at 1.2 Hz, once the battery is
@@ -94,11 +94,18 @@ const MOTHER_KNEEL = new THREE.Vector3(0.04, 0, -0.02);
 /** Seconds she takes to step in and go down on one knee; and to rise after the hand-over. */
 const KNEEL_IN = 1.3;
 const RISE = 1.6;
-/** The flicker under the sting: later and lower, so the two never sum into a clip. */
-const FLICKER_AFTER_STING = 0.16;
-const FLICKER_STING_VOL = 0.35;
-/** The mother's scream (voice bus, from the living room through the hall and Leah's door). */
-const SCREAM_VOL = 3.2;
+/**
+ * The flicker under the sting: it waits out the sting's held hit (SCARE_HOLD 0.45 s) and comes
+ * in low, so the two never sum over the sting's own peak (measured at 0.16 s / 0.35: -3.0 dBFS).
+ */
+const FLICKER_AFTER_STING = 0.5;
+const FLICKER_STING_VOL = 0.3;
+/**
+ * The mother's scream (from the living room through the hall and Leah's door, voice bus):
+ * at 2.8 it measured M -10.8 with peaks of -2.9 dBFS, over the sting's; at 2.6, M -12.6 and
+ * peaks -5.1 dBFS: 5 LU under the sting (M -7.8, peaks -5.4), level with the dialogue (M -12.8).
+ */
+const SCREAM_VOL = 2.6;
 const SCREAM_REF = 6;
 const SCREAM_OCCLUSION = 0.45;
 /** The battery lamp: a strip on the front panel (SM_PortableTV frame: +z front, +y up, m). */
