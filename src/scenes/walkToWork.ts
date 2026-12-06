@@ -9,6 +9,8 @@ import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import { createPS1Material } from '../rendering/ps1Material';
 import { threatDb } from '../audio/threatCurve';
+import { bakeEmitters } from '../rendering/lighting';
+import type { BakeEmitterDef } from '../data/schema';
 
 /**
  * 1.1b Walk to work (script 1.1). Day: overcast, flat grey, wet concrete. Leah
@@ -56,9 +58,19 @@ import { threatDb } from '../audio/threatCurve';
  * each plays once per visit to the scene.
  *
  * The still figure: hidden until Leah reaches the corner (`1_1b.figure_arm`),
- * then it is simply there, across Main Street, facing her corner, the moment
- * she is not looking at its mark. It never moves: no idle, no head turn, no
- * step. The first time she sees it the birds stop (and stay stopped). Its
+ * then it is simply there, across Main Street on the kerb by the lamp a few doors
+ * short of Okoye's (scenes.json 1_1b mark `figure`), the moment she is not looking
+ * at its mark. Every way to the shop's door passes it: about 8.5 m from the south
+ * footway opposite (its far caption), 5-6 m mid-road on the crossing to the door, 4.5 m
+ * on the north kerb; the scaffold, the lamp and the bin leave the north footway past it
+ * a lane she has to choose to take (FEEL r5 #4: it stood 9.4 m off the route, its static
+ * ~40 dB down, and read as one more citizen). Nothing moves while she watches it: no
+ * idle, no breath, no head turn, no step; but whenever she is not looking it has turned
+ * to face her, so every glance back finds it squared to her. Its screens run brighter and
+ * colder than any citizen's (FIG_SCREEN_*; the citizens' screens are dimmed in their
+ * models), and no citizen stands near it (the bus stop's is 14 m west; walkers only
+ * pass), and the north kerb's parked car stands west of the lamp so nothing hides it from
+ * the corner onto Main. The first time she sees it the birds stop (and stay stopped). Its
  * presence (static on the eaters' curve with occlusion, the step dip, the low
  * caption band, the snow, its own glow) is a ThreatPresence. Once she has crossed
  * Main Street (`1_1b.crossed`, scenes.json trigger `1_1b_crossed`) and is not
@@ -84,14 +96,26 @@ import { threatDb } from '../audio/threatCurve';
  * PA far off now and then (never twice the same: interval, rate, offset, place
  * and level vary), bird chirps over the roofs until the figure is seen, the
  * street door shutting behind her at the start (about a heavy step: FEEL r2 #13),
- * the shop door's latch (the door interactable's `sound`). Footsteps on wet concrete;
+ * the shop door's latch (on the storefront cutscene's cut). Footsteps on wet concrete;
  * puddles are water.
  *
+ * Okoye's storefront (ART r5 #5: it used to end the walk on two dark slabs): the kit's
+ * SM_OkoyeRepair has a display window 0.85 m deep (sets and radios on a baize bed and a
+ * shelf, the lit shop painted behind them) and a real door (an oxblood timber leaf, kick
+ * plate, letterbox, brass pull, a glass panel with the OPEN card behind it and the aisle
+ * beyond). This scene lights it: prelight() bakes sets.json main_street `bake.day` (the
+ * shop's lamps behind the glass and their warm spill on the footway) into the block's
+ * vertices, and scenes.json 1_1b light `window` (the fourth light: sky, sun, the lightbox,
+ * the window) is the same light on whatever moves in front of it.
+ *
  * End: the door (`1_1b_okoye_door`, emits `1_1b.enter_shop`) locks input, lets the
- * Okoye line finish if it is being spoken, holds a beat on the latch, then advance()
- * (the next scene in order, autosaved on arrival). The bell is not rung here: it rings
- * once, on the far side of the cut, as the door swings shut behind her in 1.2
- * (okoyeShop.ts enter): one door, one bell (FEEL r2 #14).
+ * Okoye line finish if it is being spoken, then plays cutscene `1_1b_enter`: a held wide
+ * of the storefront from the middle of the road (the lit window, the sign, Leah at the
+ * door: her body, model.leah, her suit's screens off by day), a cut on the latch to the
+ * glass over her shoulder, the fade to black, and its `scene` event to 1.2 (autosaved on
+ * arrival). The bell is not rung here: it rings once, on the far side of the cut, as the
+ * door swings shut behind her in 1.2 (okoyeShop.ts enter): one door, one bell (FEEL r2 #14).
+ * Unreal: a Level Sequence (DT_CutsceneEvents) started by the door's interaction.
  *
  * Unreal: the placement tables are a level layout (SM_ actors on the same
  * transforms, cm, X-forward per tools/export-unreal); cells map to HLOD cells and
@@ -104,7 +128,7 @@ import { threatDb } from '../audio/threatCurve';
 type V3 = [number, number, number];
 
 const THREAT_OWNER = '1_1b.figure';
-/** The still figure: scenes.json 1_1b mark `figure` (north footway, across from the Laundry, facing Leah's corner). */
+/** The still figure: scenes.json 1_1b mark `figure` (the north kerb by the lamp, three doors short of Okoye's). */
 /**
  * A passing citizen's static at 1 m (linear volume): soft, ~8 dB under a threat at that
  * distance. Measured at the output: M -27 at 1.5 m over the street bed (S -31).
@@ -118,6 +142,13 @@ const CITIZEN_VOL = 0.2;
 const FIG_GAIN = 1.3;
 /** Its screen snow at arm's length (the test room's is 0.12: daylight washes it a little). */
 const FIG_SNOW = 0.1;
+/**
+ * Its two screens (liveScreen, a material of the scene's own): brighter and colder than a
+ * citizen's (theirs are dimmed in the model, screenGain extras ~0.5), so in the flat day it
+ * is the one screen on the street that reads lit from across the road.
+ */
+const FIG_SCREEN_GAIN = 1.45;
+const FIG_SCREEN_TINT = '#dce8ff';
 /**
  * Its static is captioned as soon as it is heard (FEEL r4 #5: only "[Static roars]" inside
  * ~3 m was, and the route passes 7-10 m off it): "[Faint static, across the street]"
@@ -139,6 +170,10 @@ const LOCK_OWNER = 'scene:1_1b';
  * which carries ~2 dB more than a replay in the settled street (about M -25 at this volume).
  */
 const DOOR_SHUT_VOL = 0.75;
+/** The storefront shot that hands the walk over to 1.2 (cutscenes.json). */
+const ENTER_CUTSCENE = '1_1b_enter';
+/** Leah's suit by day: worn, switched off (its screens dark glass; 1.4's value). */
+const LEAH_SCREEN = { gain: 0.12, tint: '#7c8284' };
 /** The sequence the Okoye sign spot plays: the door waits for it (enterShop). */
 const OKOYE_LINE = '1_1b_okoye';
 /** The longest the door waits for that line before it goes in anyway (s). */
@@ -351,8 +386,8 @@ const L_HER = 0, L_BX = 1, L_BZ = 2, L_NX = 3, L_NZ = 4, L_TX = 5, L_TZ = 6, L_X
 export default class WalkToWork extends BaseScene {
   readonly assets = [
     ...this.setAssets('main_street'),
-    'model.figure', ...this.citizenModels(),
-    'amb.street.wind', 'amb.street.wires', 'amb.street.traffic', 'amb.street.pa', 'sfx.bird.chirp', 'sfx.door.shut', 'sfx.shop.latch',
+    'model.figure', 'model.leah', ...this.citizenModels(),
+    'amb.street.wind', 'amb.street.wires', 'amb.street.traffic', 'amb.street.pa', 'sfx.bird.chirp', 'sfx.door.shut', 'sfx.shop.latch', 'sfx.cine.tone',
     'sfx.static.citizen', 'sfx.static.suit', 'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.voice.murmur',
   ];
 
@@ -393,6 +428,11 @@ export default class WalkToWork extends BaseScene {
   /** The stander's static level last sent (sent only when it moves). */
   private readonly standerVol = new Float64Array([-1]);
 
+  /** Leah's body for the storefront shot (cutscene actor `leah`). */
+  private leahBody!: THREE.Object3D;
+  /** The block's baked light (sets.json main_street `bake.day`), read once by prelight(). */
+  private bakeList: readonly BakeEmitterDef[] | null = null;
+
   // ambience
   private birdNext = 0;
   private birdBurst = 0;
@@ -416,8 +456,9 @@ export default class WalkToWork extends BaseScene {
   }
 
   async load(ctx: GameContext): Promise<void> {
-    // overcast: the sky and the sun behind it (scenes.json 1_1b lights; the lightbox's spill comes with its row)
-    this.addLights(this.def.lights, { only: ['sky', 'sun'] });
+    // overcast: the sky and the sun behind it, the shop's lamps through its window (scenes.json
+    // 1_1b lights; the lightbox's spill comes with its row)
+    this.addLights(this.def.lights, { only: ['sky', 'sun', 'window'] });
 
     const fogFar = ctx.data.scenes.scenes[this.id]?.environment?.fog?.far ?? 46;
     this.culler = new ViewCuller(MAIN_STREET_ZONES, MAIN_STREET_PORTALS, fogFar);
@@ -466,12 +507,25 @@ export default class WalkToWork extends BaseScene {
     // the still figure: no idle clip, ever; its glow is its own (citizens never light up with it)
     this.figure = this.addModel('model.figure', this.figMark, this.figYaw, { name: 'figure_still' });
     this.figure.visible = false;
+    this.figure.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.liveScreen(m, undefined, FIG_SCREEN_GAIN, FIG_SCREEN_TINT);
+    });
     this.figCol = this.collision.addBox({ min: new THREE.Vector3(0, -60, 0), max: new THREE.Vector3(0, -59, 0), name: 'figure_still' });
     this.threat = new ThreatPresence({ owner: THREAT_OWNER, pos: this.figPos, collision: this.collision, gain: FIG_GAIN, snowMax: FIG_SNOW });
     this.threat.attach(this.figure);
 
     // what a walker keeps clear of: anything Leah could not step onto
     for (const b of this.collision.boxes) if (b.max.y > PY + 0.34 && b.name !== 'puddle') this.solids.push(b);
+
+    // Leah, for the storefront shot: her suit on, switched off by day
+    this.leahBody = this.addModel('model.leah', [0, PY, 0], 180, { name: 'leah_body' });
+    this.leahBody.visible = false;
+    this.leahBody.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.liveScreen(m, undefined, LEAH_SCREEN.gain, LEAH_SCREEN.tint);
+    });
+    this.playIdle(this.leahBody);
 
     // citizens
     for (const c of this.citizens()) this.walkers.push(this.makeWalker(c));
@@ -481,6 +535,12 @@ export default class WalkToWork extends BaseScene {
     this.playIdle(this.stander, undefined, 1.3);
     this.standerPos.set(sp[0], 1.1, sp[2]);
     this.solids.push(this.collision.addBox({ min: new THREE.Vector3(sp[0] - 0.3, sp[1], sp[2] - 0.3), max: new THREE.Vector3(sp[0] + 0.3, sp[1] + 1.85, sp[2] + 0.3), soft: true, name: 'citizen_bus' }));
+  }
+
+  /** The block's baked light (sets.json main_street `bake.day`): Okoye's lamps and their spill; nothing else. */
+  protected prelight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+    out.set(0, 0, 0);
+    return bakeEmitters((this.bakeList ??= this.setBake('main_street', 'day')), x, y, z, nx, ny, nz, out);
   }
 
   /** The walkers' paths (scenes.json 1_1b `paths`). */
@@ -563,6 +623,8 @@ export default class WalkToWork extends BaseScene {
       audio.play('sfx.door.shut', { volume: DOOR_SHUT_VOL, position: _v.set(6.9, 1.6, 0), refDistance: 2 });
     }
     audio.caption('amb.street.wind');
+    this.leahBody.visible = false;
+    ctx.cutscenes.registerActor('leah', this.leahBody);
 
     this.on('custom', ({ event, payload }) => {
       if (event === '1_1b.spot') this.spotEnter(payload as Spot);
@@ -591,12 +653,17 @@ export default class WalkToWork extends BaseScene {
     for (let t = 0; t < OKOYE_LINE_WAIT && ctx.dialogue.currentOn('main') === OKOYE_LINE; t += 0.1) {
       if (!(await this.wait(0.1))) return;
     }
-    // the latch (the interactable's sound); the street goes on without her
-    if (!(await this.wait(0.55))) return;
+    if (!this.alive) return;
     this.exitRequested = ctx.scenes.nextInOrder(this.id) ?? 'end';
-    await this.advance();
+    // the storefront, the latch on the cut to the glass, black: its `scene` event goes to 1.2
+    const done = await ctx.cutscenes.play(ENTER_CUTSCENE);
+    if (!this.alive) return;
+    if (done) {
+      if (!(await this.wait(0.5))) return;
+    } else if (ctx.state === 'playing') await this.advance();
     // a build without the next scene's file keeps her here (SceneManager warns): give her back the street
     if (this.alive) {
+      void ctx.fade.to(0, 0.6);
       ctx.input.unlock(LOCK_OWNER);
       this.ending = false;
     }
@@ -720,7 +787,8 @@ export default class WalkToWork extends BaseScene {
   }
 
   private updateFigure(ctx: GameContext, playing: boolean): void {
-    if (this.figArmed && !this.figShown && !this.figGone && !this.seen(ctx, this.figPos, 1.3)) {
+    const unseen = this.figArmed && !this.figGone && !this.seen(ctx, this.figPos, 1.3);
+    if (unseen && !this.figShown) {
       // simply there, the moment she is not looking
       this.figShown = true;
       this.figCol.min.set(this.figMark[0] - 0.3, PY, this.figMark[2] - 0.3);
@@ -733,11 +801,16 @@ export default class WalkToWork extends BaseScene {
         ctx.audio.caption('sfx.birds.stop');
       }
     }
-    if (this.figShown && this.figSeen && this.crossed && !this.seen(ctx, this.figPos, 1.3)) {
+    if (this.figShown && this.figSeen && this.crossed && unseen) {
       // gone: the footway where it stood is empty when she looks back
       this.figShown = false;
       this.figGone = true;
       this.hideFigureCollider();
+    }
+    if (this.figShown && unseen) {
+      // never seen to move: while she is not looking it has turned to face her
+      const p = ctx.player.position;
+      this.figure.rotation.y = Math.atan2(p.x - this.figMark[0], p.z - this.figMark[2]);
     }
     if (this.figShown) {
       this.threat.update(ctx, this.t);

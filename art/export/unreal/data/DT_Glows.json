@@ -231,16 +231,16 @@
     "Variant": "morning",
     "Quad": 0,
     "Color": "#6f9fdc",
-    "Opacity": 0.16,
+    "Opacity": 0.2,
     "Falloff": "radial",
     "Location": {
       "X": 10,
-      "Y": -200,
+      "Y": -195,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 160,
-      "Y": 140
+      "X": 190,
+      "Y": 170
     },
     "Normal": {
       "X": 0,
@@ -294,17 +294,17 @@
     "Id": "window",
     "Variant": "morning",
     "Quad": 0,
-    "Color": "#a8b4ba",
-    "Opacity": 0.12,
-    "Falloff": "flat",
+    "Color": "#9aa8b0",
+    "Opacity": 0.07,
+    "Falloff": "radial",
     "Location": {
-      "X": 155,
+      "X": 185,
       "Y": -30,
       "Z": 0.8
     },
     "SizeCm": {
-      "X": 150,
-      "Y": 140
+      "X": 200,
+      "Y": 130
     },
     "Normal": {
       "X": 0,
@@ -317,7 +317,615 @@
       "Z": 0
     },
     "Brightness": 1,
-    "Note": "the window's patch of sky on the floor"
+    "Note": "the sky's soft patch on the boards under the window"
+  },
+  {
+    "Name": "apartment__blinds__morning__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 0,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 115.3,
+      "Y": -44.3,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 49,
+      "Y": 19.9
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__1",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 1,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 97.8,
+      "Y": -16.3,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 7,
+      "Y": 54.7
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__2",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 2,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 92.8,
+      "Y": -9.5,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 6.5,
+      "Y": 64.7
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__3",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 3,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 92.8,
+      "Y": 28,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 62.6,
+      "Y": 64.7
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__4",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 4,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": -20.4,
+      "Y": 31.4,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 79,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__5",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 5,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": -10.4,
+      "Y": 33.5,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 72,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__6",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 6,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": -0.4,
+      "Y": 32.1,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 72,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__7",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 7,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 9.6,
+      "Y": 30.7,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 72,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__8",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 8,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 19.5,
+      "Y": 29.3,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 72,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__9",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 9,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 29.5,
+      "Y": 27.9,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 72,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__10",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 10,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 39.5,
+      "Y": 26.5,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 72,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__11",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 11,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 49.5,
+      "Y": 25.1,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 72,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__12",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 12,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 38.7,
+      "Y": -58.4,
+      "Z": 47
+    },
+    "SizeCm": {
+      "X": 14,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.8,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__13",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 13,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 48.7,
+      "Y": -59.8,
+      "Z": 47
+    },
+    "SizeCm": {
+      "X": 14,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.8,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__14",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 14,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 103.5,
+      "Y": -47.9,
+      "Z": 21.2
+    },
+    "SizeCm": {
+      "X": 53.8,
+      "Y": 26.3
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.85,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__15",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 15,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 103.5,
+      "Y": -47.9,
+      "Z": 58.4
+    },
+    "SizeCm": {
+      "X": 53.8,
+      "Y": 3.2
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.8,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__16",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 16,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 103.5,
+      "Y": -47.9,
+      "Z": 50.9
+    },
+    "SizeCm": {
+      "X": 53.8,
+      "Y": 3.9
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.8,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__blinds__morning__17",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "morning",
+    "Quad": 17,
+    "Color": "#bcbcae",
+    "Opacity": 0.2,
+    "Falloff": "flat",
+    "Location": {
+      "X": 103.5,
+      "Y": -47.9,
+      "Z": 43
+    },
+    "SizeCm": {
+      "X": 53.8,
+      "Y": 3.9
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.8,
+    "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
+  },
+  {
+    "Name": "apartment__hood__morning__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "hood",
+    "Variant": "morning",
+    "Quad": 0,
+    "Color": "#ffaa5a",
+    "Opacity": 0.13,
+    "Falloff": "radial",
+    "Location": {
+      "X": 115,
+      "Y": 215,
+      "Z": 1
+    },
+    "SizeCm": {
+      "X": 170,
+      "Y": 200
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the hood light's warm pool on the kitchen boards"
   },
   {
     "Name": "apartment__door__morning__0",

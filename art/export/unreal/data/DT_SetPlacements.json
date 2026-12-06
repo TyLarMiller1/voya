@@ -13580,7 +13580,7 @@
     "Mesh": "SM_Car_Sedan_B",
     "Location": {
       "X": 4955,
-      "Y": 2400,
+      "Y": 1420,
       "Z": 0
     },
     "Rotation": {
@@ -13608,7 +13608,7 @@
     "RowName": "",
     "Tag": "furniture",
     "CullCellCm": 600,
-    "Cell": "4_-9"
+    "Cell": "2_-9"
   },
   {
     "Name": "main_street_212",

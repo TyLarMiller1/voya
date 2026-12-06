@@ -21,12 +21,19 @@ import type { BakeEmitterDef } from '../data/schema';
  *    The anchor is a voice in the room, not beside her: broadcast lines play through the
  *    set's speaker at the screen (DialogueSystem.broadcastSource, AudioSystem tvChain),
  *    5-6 LU under the dialogue anchor.
- *  - No objective while the broadcast plays: it is a progression sequence, so every prompt
- *    waits for it (FEEL r3 #2: "Take your suit" used to be set by the wake-up and then
- *    refused for ~8 s). When the broadcast ends the programme starts round again: the
- *    picture jolts (a tear, the set's light spikes), its drone comes up, and the first
- *    objective appears: "Turn off the TV" (it names what is left; the TV first until the
- *    set has spoken, then the suit, the locks, the door).
+ *  - Control comes back on the wake's glide: its hand-over sets "Take your suit off the
+ *    charger" (cutscenes.json `1_1_wake`), with the broadcast still running in the room
+ *    (FEEL r5 #3: the player used to wait ~11 s past the glide for the first objective).
+ *    The broadcast is not a progression sequence, so no prompt waits for it (FEEL r3 #2:
+ *    a held prompt refused the suit for ~8 s); the photo, the one interactable that would
+ *    cut it (its cutscene stops the main channel), waits for its end. When the broadcast
+ *    ends the programme starts round again: the picture jolts (a tear, the set's light
+ *    spikes), its drone comes up, and the objective names the TV: "Turn off the TV" (it
+ *    names what is left; the TV until the set has spoken, then the suit, the locks, the door).
+ *  - The floorboards creak where they always have (scenes.json `1_1_creak_*`): the sound on
+ *    every crossing (at most every 7-12 s), the caption once per `cooldown` (subtitles.json)
+ *    and never inside a cutscene (the leave cutscene's step is `sfx.apt.floor.creak.step`,
+ *    uncaptioned: the cut carries it).
  *  - The TV cannot be turned off (`1_1.tv`): POWER LOCKED, then MUTE for MUTE_SECONDS.
  *    The first time the whole room drops out with it (every bed and the engine's room tone,
  *    ROOM_DROP), and in that silence the muted set says "Good morning, Leah." over the
@@ -109,7 +116,7 @@ function twist(a: number): number {
 export default class StayBright extends BaseScene {
   readonly assets = [
     ...ApartmentSet.ASSETS,
-    'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.bed', 'sfx.apt.floor.creak', 'sfx.apt.lock.bolt', 'sfx.apt.lock.knob',
+    'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.bed', 'sfx.apt.floor.creak', 'sfx.apt.floor.creak.step', 'sfx.apt.lock.bolt', 'sfx.apt.lock.knob',
     'sfx.apt.lock.chain', 'sfx.apt.lock.unlock', 'sfx.apt.door.open', 'sfx.apt.suit.take', 'sfx.apt.tv.blip', 'sfx.apt.photo.touch',
     'sfx.brush.fabric', 'sfx.voice.murmur', 'sfx.footstep.wood', 'sfx.footstep.concrete', 'amb.apt.tv.hum',
     'model.arms.leah',
@@ -176,8 +183,9 @@ export default class StayBright extends BaseScene {
     super.enter(ctx, spawnId);
     // black until the wake-up opens her eyes (scenes.json fadeIn 0; the cutscene fades)
     ctx.fade.cut(1);
-    // standing up from the couch, eyes still on the set: the wake-up's glide lands here
-    ctx.player.pitch = -0.36;
+    // standing up from the couch, eyes still on the set and the table under it (not the bare
+    // wall above it: ART r5 #2): the wake-up's glide lands here
+    ctx.player.pitch = -0.5;
     const s = this.set;
     this.t = 0;
     this.cardIdx = this.cardT = 0;
@@ -282,7 +290,9 @@ export default class StayBright extends BaseScene {
         if (this.t >= this.creakNext && Array.isArray(payload?.pos)) {
           this.creakNext = this.t + 7 + Math.random() * 5;
           const p = payload.pos as number[];
-          ctx.audio.play('sfx.apt.floor.creak', { volume: 0.32, position: _v.set(p[0], p[1], p[2]), rate: 0.9 + Math.random() * 0.2, refDistance: 1.2 });
+          // the sound every time; its caption at most once per `cooldown` (subtitles.json, FEEL r5 #7)
+          // and never while a cutscene holds the camera
+          ctx.audio.play('sfx.apt.floor.creak', { volume: 0.32, position: _v.set(p[0], p[1], p[2]), rate: 0.9 + Math.random() * 0.2, refDistance: 1.2, noCaption: ctx.cutscenes.isPlaying });
         }
         break;
       case '1_1.leave':
@@ -427,9 +437,9 @@ export default class StayBright extends BaseScene {
     const flick = 0.92 + 0.05 * Math.sin(t * 13.1) + 0.03 * Math.sin(t * 31.7) + (this.cardT < 0.12 ? -0.25 : 0);
     this.tear = Math.max(0, this.tear - dt * (this.scareHeld ? 0 : TEAR_DECAY));
     const calm = ctx.settings.get('reduceFlashing') ? 0.5 : 1;
-    s.tvLight.intensity = 2.6 * (flick + this.tear * 0.5 * calm);
+    s.tvLight.intensity = s.tvBase * (flick + this.tear * 0.5 * calm);
     s.tvMat.emissiveIntensity = 0.92 * (flick + this.tear * 0.3 * calm);
-    s.tvGlow.opacity = 0.16 * (flick + this.tear * 0.4 * calm);
+    s.tvGlow.opacity = s.tvGlowBase * (flick + this.tear * 0.4 * calm);
     ctx.renderer.setStatic('1_1', this.tear * TEAR_STATIC * calm);
 
     // ---- the mute and its scare

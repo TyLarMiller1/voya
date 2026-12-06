@@ -94,6 +94,16 @@ S_SHUTTER = (128, 0, 192, 32)
 S_DARK = (192, 0, 224, 32)
 S_IRON = (224, 0, 256, 32)
 
+# walls (T_ApartmentWalls_D, 256 px: the room's papers and the ceiling's water mark; ART r5 #2:
+# one diamond paper everywhere read as a pattern, not a home). Every 128 px paper cell is
+# 1.3 m square and mirror-safe (its stripes and motifs are symmetric about the cell's middle),
+# so a wall's tiles can be any cell, either way round, and still meet seamlessly.
+W_LIVING = (0, 128, 128, 256)   # the sage-and-cream stripe, sun-faded, a few scuffs
+W_DAMP = (128, 128, 256, 256)   # the same, a damp bloom rising from the skirting, mould, a lifted seam
+W_GHOST = (0, 0, 128, 128)      # the same, the unfaded oblong where a picture hung, its nail, a hand's grime
+W_KITCHEN = (128, 64, 256, 128)  # the kitchen end's older paper (1.3 x 0.65 m): nicotine trellis, grease
+W_CEILSTAIN = (128, 0, 256, 64)  # ceiling plaster (2 x 1 m) with the flat upstairs' water mark
+
 # props
 P_COUCH = (0, 192, 64, 256)
 P_THROW = (64, 192, 128, 256)
@@ -291,6 +301,146 @@ def paint_shell(path):
     p.mottle(S_IRON, 6, 0.15)
     p.posterize(32)
     return p.save(path, 'T_ApartmentShell_D')
+
+
+def paper_base(p, r, fade):
+    """
+    The living room's paper in one 128 px cell, symmetric about the cell's middle (mirror-safe):
+    a faded 70s stripe (sage and nicotine cream), a thin cream pinstripe, a small diamond motif,
+    a seam down the middle, the whole sheet sun-faded by `fade`. Nothing in it depends on the
+    height (a wall is two tiles tall: a gradient would band at 1.3 m).
+    """
+    R = p.reg(r)
+    p.fill(r, '#8c8a6c')
+    x = np.arange(128)
+    xm = np.minimum(x, 127 - x)  # distance from the nearer edge, mirrored
+    # wide sage stripes centred at 15.5 + 32 k (symmetric), the pinstripes between them
+    ph = (x - 15.5) % 32
+    wide = (np.abs(ph - 0) <= 6) | (np.abs(ph - 32) <= 6)
+    pin = np.abs(ph - 16) <= 0.5
+    R[:, wide] = R[:, wide] * 0.2 + p.hex('#7a7e64') * 0.8
+    R[:, pin] = R[:, pin] * 0.4 + p.hex('#9c9476') * 0.6
+    # diamonds on the cream, between the stripes (x = 31.5 + 32 k, staggered rows)
+    for cx in (31, 63, 95):
+        for row, y0 in enumerate(range(6, 128, 16)):
+            cy = y0 + (8 if (cx // 32) % 2 else 0)
+            for d in range(3):
+                for (dx, dy) in ((d, 2 - d), (-d, 2 - d), (d, d - 2), (-d, d - 2)):
+                    for xx in (cx + dx, 127 - (cx + dx)):
+                        if 0 <= xx < 128 and 0 <= cy + dy < 128:
+                            R[cy + dy, xx] = p.hex('#6c6a52')
+    p.mottle(r, 22, 0.1, steps=4)
+    # sun-faded: the whole sheet a little paler and greyer than it was printed
+    R[:] = R * (1 - fade) + p.hex('#a8a48c') * fade
+    # the seam (the roll's join) down the middle, a hair of shadow and a hair of light
+    R[:, 63] *= 0.86
+    R[:, 64] *= 1.04
+    p.grain(r, 0.035)
+
+
+def paint_walls(path):
+    """T_ApartmentWalls_D: the papers of the room and the ceiling's water mark (see W_*)."""
+    p = pk.Paint(256, seed=83, base=(0.5, 0.5, 0.5))
+    # living: the plain paper, two small scuffs (a chair back, a knock) and a fly-spot or two
+    paper_base(p, W_LIVING, 0.12)
+    p.stain(W_LIVING, 40, 34, 6, 3, '#6e6a52', 0.35, 0.85, 0.4)
+    p.stain(W_LIVING, 92, 70, 4, 4, '#76705a', 0.25, 0.9, 0.3)
+    for (x, y) in ((22, 96), (101, 40), (77, 110)):
+        p.reg(W_LIVING)[y, x] = p.hex('#3a382c')
+
+    # damp: the same paper; a bloom rising from the skirting across the cell's right edge
+    # (mirrored on the next tile it meets itself), tide lines, black mould freckling the low
+    # corner, the seam lifted and curling, a run from the sill above
+    paper_base(p, W_DAMP, 0.12)
+    D = p.reg(W_DAMP)
+    p.stain(W_DAMP, 118, 4, 46, 52, '#6e6648', 0.42, 0.7, 0.45, rings=2)
+    p.stain(W_DAMP, 124, 0, 30, 30, '#5c5640', 0.35, 0.75, 0.4, rings=1)
+    m = p.stain_mask(128, 128, 120, 6, 40, 34, 0.5)
+    rng = p.rng
+    for _ in range(140):
+        x, y = int(rng.random() * 70) + 58, int(rng.random() * 40)
+        if m[y, x] and rng.random() < 0.8:
+            D[y, x] = p.hex('#26281e') if rng.random() < 0.6 else p.hex('#3a3c2c')
+    # the lifted seam: a light curl and its shadow, the bottom half of the join
+    for y in range(8, 70):
+        D[y, 63] = p.hex('#b0aa90')
+        D[y, 62] *= 0.62
+    p.runs(W_DAMP, 96, 124, 84, 3, (20, 50), '#6a6450', 0.45, (1, 2))
+    p.grain(W_DAMP, 0.03)
+
+    # ghost: the paper, and where a picture hung for twenty years the paper kept its colour (an
+    # oblong darker, greener, cleaner than the faded wall round it), a dust line along its top,
+    # the nail and the plaster crumb under it; a hand's grime down one side (a light switch once)
+    paper_base(p, W_GHOST, 0.12)
+    G = p.reg(W_GHOST)
+    gx0, gx1, gy0, gy1 = 34, 94, 6, 56
+    keep = G[gy0:gy1, gx0:gx1].copy()
+    # unfaded: the print's own deeper sage, the stripes stronger (its contrast kept, not just darker)
+    lum = keep.mean(axis=2, keepdims=True)
+    paper = (lum + (keep - lum) * 1.45) * 0.86 + p.hex('#58644e') * 0.14
+    G[gy0:gy1, gx0:gx1] = paper
+    G[gy1:gy1 + 1, gx0:gx1] *= 0.66  # the dust ledge along the frame's top
+    G[gy0 - 1:gy0, gx0:gx1] *= 0.86
+    G[gy0:gy1, gx0 - 1] *= 0.82
+    G[gy0:gy1, gx1] *= 0.82
+    # it hung from the picture rail (1.95 m, 64 px up an upper tile): the string's two faint grey lines
+    # from the hook to the frame's corners, and the hook's own mark under the rail
+    nx, ny = (gx0 + gx1) // 2, 62  # 1.92 m: under the rail
+    G[ny, nx] = p.hex('#1a1612')
+    G[ny - 1, nx - 1:nx + 2] = p.hex('#2a2218')
+    p.line(W_GHOST, (nx, ny - 2), (gx0 + 6, gy1), 0.9)
+    p.line(W_GHOST, (nx, ny - 2), (gx1 - 6, gy1), 0.9)
+    # a hand's grime: a soft grey sheen at shoulder height by the cell's edge, densest at its middle
+    m = p.stain_mask(128, 128, 114, 40, 5, 22, 0.5)
+    m2 = p.stain_mask(128, 128, 114, 40, 3, 14, 0.4)
+    G[m] *= 0.9
+    G[m2] *= 0.92
+    p.grain(W_GHOST, 0.02)
+
+    # kitchen: an older paper the last tenant put up and the steam has worked at: nicotine yellow,
+    # a brown diagonal trellis with small rust flowers, grease freckling, a splash band, the seam
+    # (1.3 x 0.65 m: 128 x 64, mirror-safe)
+    K = p.reg(W_KITCHEN)
+    p.fill(W_KITCHEN, '#a08e5c')
+    # a thin diagonal trellis (mirror-safe: the two diagonals swap under x -> 127 - x), a small
+    # four-petal flower in rust at every crossing
+    for y in range(64):
+        for x in range(128):
+            a = (x + y) % 16
+            b = (x - y) % 16
+            if a == 0 or b == 15:
+                K[y, x] = K[y, x] * 0.45 + p.hex('#7a6442') * 0.55
+    for y in range(64):
+        for x in range(128):
+            if (x + y) % 16 == 8 and (x - y) % 16 == 7:
+                for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+                    xx, yy = x + dx, y + dy
+                    if 0 <= xx < 128 and 0 <= yy < 64:
+                        K[yy, xx] = p.hex('#8c5232') if (dx or dy) else p.hex('#c09a5a')
+    p.mottle(W_KITCHEN, 14, 0.12, steps=4)
+    for _ in range(160):
+        x, y = int(p.rng.random() * 128), int(p.rng.random() * 64)
+        K[y, x] *= 0.7 + 0.2 * p.rng.random()
+    p.stain(W_KITCHEN, 30, 22, 9, 6, '#7a6438', 0.28, 0.85, 0.5)
+    p.stain(W_KITCHEN, 98, 44, 6, 8, '#76603a', 0.25, 0.88, 0.5)
+    K[:, 63] *= 0.84
+    K[:, 64] *= 1.05
+    p.grain(W_KITCHEN, 0.04)
+
+    # ceiling: the shell's plaster (S_PLASTER's colour and grain) and a water mark from the flat
+    # upstairs: three tide rings gone brown, a darker heart, a hairline crack through it
+    p.fill(W_CEILSTAIN, '#a49e8e')
+    p.mottle(W_CEILSTAIN, 14, 0.08, steps=4)
+    p.stain(W_CEILSTAIN, 66, 30, 30, 20, '#8c7c5c', 0.38, 0.7, 0.45, rings=3)
+    p.stain(W_CEILSTAIN, 70, 32, 10, 7, '#6e5c40', 0.3, 0.8, 0.4)
+    for i in range(70):
+        x = 30 + i
+        y = int(34 + 5 * math.sin(i * 0.17) - i * 0.12)
+        if 0 <= y < 64:
+            p.reg(W_CEILSTAIN)[y, x] *= 0.7
+    p.grain(W_CEILSTAIN, 0.03)
+    p.posterize(32)
+    return p.save(path, 'T_ApartmentWalls_D')
 
 
 def paint_props(path):
@@ -583,6 +733,27 @@ def panel(m, P, u0, u1, v0, v1, r, tu, tv, cu, cv):
             m.quad([TR(*P(a, c)), TR(*P(b, c)), TR(*P(b, d)), TR(*P(a, d))], r, [(ua, va), (ub, va), (ub, vb), (ua, vb)])
 
 
+def panel_tiles(m, P, u0, u1, v0, v1, pick, tu, tv, cu, cv):
+    """
+    panel() with a cell per tile: pick(ti, tj) -> (atlas rect, mirrored). A mirrored tile reads its
+    cell right to left (the papers are mirror-safe), so two neighbours never show the same marks
+    the same way round.
+    """
+    us = breaks(u0, u1, tu, cu)
+    vs = breaks(v0, v1, tv, cv)
+    for i in range(len(us) - 1):
+        a, b = us[i], us[i + 1]
+        ti = math.floor((a + b) / 2 / tu)
+        ua, ub = a / tu - ti, b / tu - ti
+        for j in range(len(vs) - 1):
+            c, d = vs[j], vs[j + 1]
+            tj = math.floor((c + d) / 2 / tv)
+            va, vb = c / tv - tj, d / tv - tj
+            r, mir = pick(ti, tj)
+            xa, xb = (1 - ua, 1 - ub) if mir else (ua, ub)
+            m.quad([TR(*P(a, c)), TR(*P(b, c)), TR(*P(b, d)), TR(*P(a, d))], r, [(xa, va), (xb, va), (xb, vb), (xa, vb)])
+
+
 def rbox(m, c, size, r, **kw):
     """A box given in the room frame (centre, size x y z)."""
     m.box(TR(*c), (size[0], size[2], size[1]), r, **kw)
@@ -659,33 +830,66 @@ def shell_floor(mat):
     return ob, cols
 
 
-def shell_ceiling(mat):
+CEIL_STAIN = (0.6, 2.6, -1.4, -0.4)  # x0 x1 z0 z1: the water mark's 2 x 1 m tile (between the couch and the kitchen)
+
+
+def shell_ceiling(mat, wmat):
     m = pk.PMesh()
-    panel(m, lambda u, v: (u, H, v), X0, X1, Z0, Z1, S_PLASTER, 1.0, 1.0, 0.5, 0.6)
+    sx0, sx1, sz0, sz1 = CEIL_STAIN
+    for (a0, a1, b0, b1) in ((X0, X1, Z0, sz0), (X0, X1, sz1, Z1), (X0, sx0, sz0, sz1), (sx1, X1, sz0, sz1)):
+        panel(m, lambda u, v: (u, H, v), a0, a1, b0, b1, S_PLASTER, 1.0, 1.0, 0.5, 0.6)
+    w = pk.PMesh()
+    # (u, v) = (x, z) from the tile's corner: v runs south, the cell is 2 x 1 m
+    panel(w, lambda u, v: (sx0 + u, H, sz0 + v), 0, sx1 - sx0, 0, sz1 - sz0, W_CEILSTAIN, sx1 - sx0, sz1 - sz0, 0.5, 0.5)
     # picture rail / cornice: a cove strip round the top of the walls
     for (c, s) in (((0, H - 0.05, Z0 + 0.025), (X1 - X0, 0.1, 0.05)), ((0, H - 0.05, Z1 - 0.025), (X1 - X0, 0.1, 0.05)),
                    ((X0 + 0.025, H - 0.05, 0), (0.05, 0.1, Z1 - Z0)), ((X1 - 0.025, H - 0.05, 0), (0.05, 0.1, Z1 - Z0))):
         rbox(m, c, s, S_TRIM, skip=('+z',))
     ob = m.to_object('SM_Apt_Ceiling', mat)
+    join_into(ob, w.to_object('stain', wmat))
     return ob, []
 
 
-def shell_walls(mat):
+# Which paper each wall tile is (1.3 m tiles counted from the room's origin; tj 0 below 1.3 m):
+# (wall, ti, tj) -> (cell, mirrored); the rest alternate the plain paper's two ways round. The damp
+# rises under the window (its two tiles mirror into one bloom at x 0) and by the bathroom door; the
+# ghost of a picture hangs over the TV and between the two doors; the kitchen end (the east wall) has its
+# own older paper.
+PAPER_TILES = {
+    ('n', -1, 0): (W_DAMP, False), ('n', 0, 0): (W_DAMP, True),
+    ('w', -2, 0): (W_DAMP, True),
+    ('w', 0, 1): (W_GHOST, False),
+    ('s', 0, 1): (W_GHOST, True),
+}
+
+
+def paper_pick(wall):
+    def pick(ti, tj):
+        hit = PAPER_TILES.get((wall, ti, tj))
+        if hit:
+            return hit
+        return W_LIVING, (ti + tj + {'n': 0, 's': 1, 'w': 1, 'e': 0}[wall]) % 2 == 1
+    return pick
+
+
+def shell_walls(mat, wmat):
     m = pk.PMesh()
+    mp = pk.PMesh()  # the papers, on T_ApartmentWalls_D
     TU = 1.3  # metres per wallpaper repeat
     C = 0.5
 
     def north(x0, x1, y0, y1):
-        panel(m, lambda u, v: (u, v, Z0), x0, x1, y0, y1, S_PAPER, TU, TU, 0.325, 0.325)
+        panel_tiles(mp, lambda u, v: (u, v, Z0), x0, x1, y0, y1, paper_pick('n'), TU, TU, 0.325, 0.325)
 
     def south(x0, x1, y0, y1):
-        panel(m, lambda u, v: (-u, v, Z1), -x1, -x0, y0, y1, S_PAPER, TU, TU, 0.325, 0.325)
+        panel_tiles(mp, lambda u, v: (-u, v, Z1), -x1, -x0, y0, y1, paper_pick('s'), TU, TU, 0.325, 0.325)
 
     def west(z0, z1, y0, y1):
-        panel(m, lambda u, v: (X0, v, -u), -z1, -z0, y0, y1, S_PAPER, TU, TU, 0.325, 0.325)
+        panel_tiles(mp, lambda u, v: (X0, v, -u), -z1, -z0, y0, y1, paper_pick('w'), TU, TU, 0.325, 0.325)
 
     def east(z0, z1, y0, y1):
-        panel(m, lambda u, v: (X1, v, u), z0, z1, y0, y1, S_PAPER, TU, TU, 0.325, 0.325)
+        # the kitchen paper: 1.3 x 0.65 m tiles, alternate rows mirrored
+        panel_tiles(mp, lambda u, v: (X1, v, u), z0, z1, y0, y1, lambda ti, tj: (W_KITCHEN, (ti + tj) % 2 == 1), TU, TU / 2, 0.325, 0.325)
 
     top = H
     wx0, wx1, wy0, wy1 = WIN
@@ -729,6 +933,7 @@ def shell_walls(mat):
     panel(m, lambda u, v: (u, v, Z1 + d), dx1, dx1 + 2.6, 0, 2.5, S_PAPER, TU, TU, 0.65, 0.5)
     panel(m, lambda u, v: (u, v, Z1 + d), dx0, dx1, dh, 2.5, S_PAPER, TU, TU, 0.45, 0.45)
     ob = m.to_object('SM_Apt_Walls', mat)
+    join_into(ob, mp.to_object('papers', wmat))
     t = WALL_T
     boxes = [
         (TR(0, top / 2, Z0 - t / 2), (X1 - X0 + 2 * t, t, top)),  # north wall (the window's own UCX closes its opening)
@@ -1338,11 +1543,11 @@ def window(mat, gmat, coll):
     # venetian blind: head rail, slats tilted half open down to 55 % of the height, the cord
     m.box((0, -t / 2 - 0.02, Hh - 0.03), (W - 0.02, 0.05, 0.04), P_BLIND, by_size=False)
     slat_top, slat_bot = Hh - 0.06, Hh * 0.47
-    n = 13
+    n = 9  # nine slats: their gaps throw the sun's bars (sets.json apartment glows `blinds`)
     tilt = Matrix.Rotation(math.radians(38), 3, 'X')
     for k in range(n):
         z = slat_top - k * (slat_top - slat_bot) / (n - 1)
-        bend = Matrix.Rotation(math.radians(14), 3, 'Y') if k == 9 else Matrix.Identity(3)
+        bend = Matrix.Rotation(math.radians(14), 3, 'Y') if k == 6 else Matrix.Identity(3)
         m.box((0, -t / 2 - 0.02, z), (W - 0.04, 0.045, 0.003), P_BLIND, rot=tilt @ bend, by_size=False)
     m.box((0, -t / 2 - 0.02, slat_bot - 0.02), (W - 0.03, 0.05, 0.02), P_BLIND, by_size=False)  # bottom rail
     for x in (-0.45, 0.45):
@@ -1674,10 +1879,12 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     shell_img = paint_shell(os.path.join(ROOT, 'art/textures/T_ApartmentShell_D.png'))
     props_img = paint_props(os.path.join(ROOT, 'art/textures/T_ApartmentProps_D.png'))
+    walls_img = paint_walls(os.path.join(ROOT, 'art/textures/T_ApartmentWalls_D.png'))
     bc_path = os.path.join(ROOT, 'art/textures/T_HalcyonBroadcast_D.png')
     bc_img = bpy.data.images.load(bc_path)
     smat = pk.make_material('M_ApartmentShell', shell_img)
     pmat = pk.make_material('M_ApartmentProps', props_img)
+    wmat = pk.make_material('M_ApartmentWalls', walls_img)
     emat = pk.make_material('M_ApartmentProps_Emit', props_img)
     semat = pk.make_material('M_ApartmentShell_Emit', shell_img)
     bmat = pk.make_material('M_TVBroadcast', bc_img)
@@ -1697,8 +1904,8 @@ def main():
         built.append((ob, emits, cols, socks, ao))
 
     add(shell_floor(smat), 'room')
-    add(shell_walls(smat), 'room')
-    add(shell_ceiling(smat), 'room')
+    add(shell_walls(smat, wmat), 'room')
+    add(shell_ceiling(smat, wmat), 'room')
     add(shell_hallway(smat), 'room')
     add(facade_block(smat), None)
     add(street_block(smat), None)
@@ -1768,7 +1975,7 @@ def main():
     for o in named:
         o.name = f'{base[o]}_{o.parent.name if o.parent else "free"}'  # the .blend keeps one per prop, named after it
     print(f'apartment kit: {total} tris in {len(built)} meshes')
-    for img, rel in ((shell_img, 'T_ApartmentShell_D.png'), (props_img, 'T_ApartmentProps_D.png')):
+    for img, rel in ((shell_img, 'T_ApartmentShell_D.png'), (props_img, 'T_ApartmentProps_D.png'), (walls_img, 'T_ApartmentWalls_D.png')):
         img.filepath = '//../textures/' + rel
     bc_img.filepath = '//../textures/T_HalcyonBroadcast_D.png'
     ph_img.filepath = '//../textures/T_AptPhoto_D.png'

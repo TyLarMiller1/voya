@@ -83,6 +83,7 @@ sfx.apt.fridge,,SW_Sfx_Apt_Fridge,S_Sfx_Apt_Fridge,sfx,SC_SFX,True,False,0,0,sfx
 amb.apt.tv.hum,,SW_Amb_Apt_Tv_Hum,S_Amb_Apt_Tv_Hum,sfx,SC_SFX,True,False,0,0,,synth,tvHum,,-17.8,-18.3,-12.1
 amb.apt.tv.bed,,SW_Amb_Apt_Tv_Bed,S_Amb_Apt_Tv_Bed,sfx,SC_SFX,True,False,0,0,amb.apt.tv.bed,synth,murmur,,0,0,0
 sfx.apt.floor.creak,,SW_Sfx_Apt_Floor_Creak,S_Sfx_Apt_Floor_Creak,sfx,SC_SFX,False,True,0.08,1.5,sfx.apt.floor.creak,synth,creakFloor,,-24,-32.6,-14.1
+sfx.apt.floor.creak.step,,SW_Sfx_Apt_Floor_Creak_Step,S_Sfx_Apt_Floor_Creak_Step,sfx,SC_SFX,False,True,0.08,1.5,,synth,creakFloor,,0,0,0
 sfx.apt.lock.bolt,,SW_Sfx_Apt_Lock_Bolt,S_Sfx_Apt_Lock_Bolt,sfx,SC_SFX,False,True,0.04,1,sfx.apt.lock.bolt,synth,lockBolt,,0,0,0
 sfx.apt.lock.knob,,SW_Sfx_Apt_Lock_Knob,S_Sfx_Apt_Lock_Knob,sfx,SC_SFX,False,True,0.04,1,sfx.apt.lock.knob,synth,doorRattle,,0,0,0
 sfx.apt.lock.chain,,SW_Sfx_Apt_Lock_Chain,S_Sfx_Apt_Lock_Chain,sfx,SC_SFX,False,True,0.04,1,sfx.apt.lock.chain,synth,lockChain,,0,0,0

@@ -13,7 +13,7 @@ p1__figure_to,p1,figure_to,"(X=380,Y=115,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",mode
 p1__hold_backlight,p1,hold_backlight,"(X=210,Y=-125,Z=175)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)"
 p2__okoye_young,p2,okoye_young,"(X=702,Y=-30,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.okoye_young,False,"(X=0,Y=0,Z=0)"
 p2__young_leah,p2,young_leah,"(X=800,Y=0,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",model.leah_young,False,"(X=0,Y=0,Z=0)"
-1_1b__figure,1_1b,figure,"(X=5140,Y=1900,Z=15)",-124,146,False,"(X=0,Y=0,Z=0)",model.figure,False,"(X=0,Y=0,Z=0)"
+1_1b__figure,1_1b,figure,"(X=5095,Y=2700,Z=15)",-112,158,False,"(X=0,Y=0,Z=0)",model.figure,False,"(X=0,Y=0,Z=0)"
 1_1b__citizen_bus,1_1b,citizen_bus,"(X=5245,Y=1300,Z=15)",172,82,False,"(X=0,Y=0,Z=0)",model.citizen.b,False,"(X=0,Y=0,Z=0)"
 1_2__suit_bench,1_2,suit_bench,"(X=296,Y=-130,Z=90)",180,90,False,"(X=0,Y=0,Z=0)",model.prop.suit_unit,False,"(X=0,Y=0,Z=0)"
 1_2__bench_seat,1_2,bench_seat,"(X=220,Y=-145,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)"

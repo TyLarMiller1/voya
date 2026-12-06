@@ -921,6 +921,13 @@
       "vary": { "rate": 0.08, "gain": 1.5 },
       "placeholder": { "kind": "synth", "synth": "creakFloor" }
     },
+    "sfx.apt.floor.creak.step": {
+      "type": "audio",
+      "src": null,
+      "bus": "sfx",
+      "vary": { "rate": 0.08, "gain": 1.5 },
+      "placeholder": { "kind": "synth", "synth": "creakFloor" }
+    },
     "sfx.apt.lock.bolt": {
       "type": "audio",
       "src": null,
