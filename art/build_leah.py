@@ -147,8 +147,8 @@ ROWS = [
     (1.380, 0.004, 0.045, 0.044, 0.046, 2.0),
     (1.440, 0.000, 0.042, 0.042, 0.044, 2.0),
     (1.470, -0.004, 0.044, 0.050, 0.046, 2.0),
-    (1.487, -0.010, 0.046, 0.062, 0.050, 1.5),
-    (1.499, -0.012, 0.051, 0.076, 0.058, 1.5),
+    (1.487, -0.010, 0.046, 0.062, 0.050, 1.7),
+    (1.499, -0.012, 0.051, 0.076, 0.058, 1.7),
     (1.512, -0.012, 0.056, 0.081, 0.066, 1.65),
     (1.524, -0.012, 0.060, 0.083, 0.075, 1.8),
     (1.536, -0.012, 0.0635, 0.084, 0.084, 1.95),
@@ -175,7 +175,8 @@ LEAH_HEAD = pk.Head(chin=pk.L_CHIN, crown=pk.L_CROWN, cy=HCY)  # the kit's refer
 # deeper under the cheekbones and the jaw, so the face keeps its form and colour under the
 # scenes' cool fills
 FACE = dict(skin='#a07962', planes=1.15, bands=0.5, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004,
-            cheek=('#a8604c', 0.2), nose=('#ac624e', 0.28), side_dark=0.5, jaw_shade=0.3)
+            cheek=('#a8604c', 0.2), nose=('#ac624e', 0.28), side_dark=0.5, jaw_shade=0.3,
+            under_jaw=0.12, neck_shade=0.94)  # ART r7 #5: a softer throat (the black ring above the scarf)
 MOUTH_INNER = []  # the mouth slot's inner fold (tucked into the skull for the AO bake, like the lids)
 
 # features: (angle, z, angle sigma, z sigma, radial metres); mirrored left/right
@@ -193,7 +194,7 @@ FEATURES = [
     (0, 1.512, 9, 0.005, 0.002),      # lower lip
     (0, 1.524, 14, 0.003, -0.0015),   # the mouth's line
     (14, 1.524, 5, 0.004, -0.003),    # mouth corners
-    (0, 1.499, 11, 0.007, 0.010),     # chin
+    (0, 1.499, 20, 0.007, 0.009),     # chin: a broad point (ART r7 #5: sigma 11 made a 3 mm wedge, a ridge down the chin in close-ups)
     (100, 1.506, 12, 0.008, 0.006),   # the jaw's angle, behind the cheek
     (62, 1.608, 10, 0.012, -0.003),   # temples
 ]
@@ -302,8 +303,10 @@ def build_head(b):
     k = next(i for i, r in enumerate(ROWS) if abs(r[0] - Z_LIPS) < 1e-6)
     upper = Ring(rings[k].center, rings[k].pts, head_w)
     vl = [hv(r[0]) for r in ROWS]
+    f_skin = b.mark()[1]
     low_ids = b.loft(rings[:k + 1], R_HEAD, v_list=vl[:k + 1], u_list=u_list)
     up_ids = b.loft([upper] + rings[k + 1:], R_HEAD, cap_end=True, cap_point=CROWN, v_list=vl[k:], u_list=u_list, cap_rect=(128, 250, 256, 256))
+    b.keep_smooth(f_skin)  # one smooth skin: no hard edge down the nose and chin (ART r7 #5: the "Don't." chin seam)
     # the mouth: a slot between the split rings across the lips (columns +-26 degrees)
     mcols = [COLS.index(a) for a in (26, 12, 6, 0, -6, -12, -26)]
     MOUTH_INNER[:] = ck.mouth_slot(b, up_ids[0], low_ids[-1], mcols, Vector((0, HCY + 0.01, Z_LIPS)), R_TIE, depth=0.011).values()
@@ -431,18 +434,23 @@ def build_body(b):
             f = 1.0 + 0.06 * math.sin(j * 1.7 + k * 2.3)
             return x * f, y * f
         return m
-    sw = lambda z: (lambda p: {'spine_03': 1 - smooth(1.36, 1.47, z) * 0.6, 'neck_01': smooth(1.36, 1.47, z) * 0.6})
+    sw = lambda z, k=0.6: (lambda p: {'spine_03': 1 - smooth(1.36, 1.47, z) * k, 'neck_01': smooth(1.36, 1.47, z) * k})
+    # (z, centre y, half-width, front, back, neck share at the top); the last two rings are the
+    # wrap's inner lip, rolled over and tucked in against the neck (ART r7 #5: the lip stood
+    # 6-18 mm off the neck and the gap read as a black ring round her throat in close-ups):
+    # 3-4 mm off the skin all round (the neck at 1.471: centre y -0.005, 0.044 / 0.051 / 0.046),
+    # carried mostly by the neck so a bow or a turn never opens it, and no scarf_mod lumps on it
     scarf = [
-        (1.352, 0.104, 0.104, 0.106),
-        (1.375, 0.112, 0.110, 0.112),
-        (1.402, 0.098, 0.097, 0.100),
-        (1.428, 0.090, 0.090, 0.094),
-        (1.452, 0.084, 0.086, 0.088),
-        (1.474, 0.070, 0.076, 0.072),
-        (1.476, 0.056, 0.062, 0.058),
-        (1.420, 0.050, 0.054, 0.052),
+        (1.352, 0.002, 0.104, 0.104, 0.106, 0.6),
+        (1.375, 0.002, 0.112, 0.110, 0.112, 0.6),
+        (1.402, 0.002, 0.098, 0.097, 0.100, 0.6),
+        (1.428, 0.002, 0.090, 0.090, 0.094, 0.6),
+        (1.452, 0.002, 0.084, 0.086, 0.088, 0.6),
+        (1.476, -0.001, 0.068, 0.072, 0.068, 0.7),
+        (1.471, -0.004, 0.048, 0.055, 0.050, 0.9),
+        (1.440, -0.001, 0.046, 0.048, 0.048, 0.9),
     ]
-    b.loft([Ring((0, 0.002, z), prof(12, rx, rf, rb, 2.0, scarf_mod(k)), sw(z)) for k, (z, rx, rf, rb) in enumerate(scarf)],
+    b.loft([Ring((0, cy, z), prof(12, rx, rf, rb, 2.0, scarf_mod(k) if k < 6 else None), sw(z, nk)) for k, (z, cy, rx, rf, rb, nk) in enumerate(scarf)],
            R_SCARF, v_list=[0.0, 0.16, 0.34, 0.5, 0.66, 0.84, 0.9, 1.0])
     # the ends: one down her front (over the coat's left breast), one down her back
     tw = lambda p: {'spine_03': smooth(1.16, 1.30, p.z), 'spine_02': 1 - smooth(1.16, 1.30, p.z)}
@@ -579,7 +587,10 @@ def paint(path):
     for v in (0.16, 0.34, 0.5, 0.66):
         y = int(v * 64)
         P.hline(R_SCARF, y - 1, 0.72, 2)
-    P.rect_mul(R_SCARF, 0, int(0.84 * 64), 64, 64, 0.35)
+    # the wrap's top rolls into shade, the tucked-in lip a deep rust (never black: it is seen
+    # against the neck in every close-up)
+    for y in range(int(0.84 * 64), 64):
+        P.rect_mul(R_SCARF, 0, y, 64, y + 1, 0.85 - 0.4 * (y - int(0.84 * 64)) / (64 - int(0.84 * 64)))
     # tail ends: the fringe at the free end (a ribbon runs v 0 at its top, 1 at its end)
     for x in range(0, 64, 2):
         P.rect_mul(R_SCARF_TAIL, x, 60, x + 1, 64, 0.35)
@@ -797,6 +808,18 @@ def main():
     b = ck.Builder()
     build_body(b)
     body = b.to_object('SK_Leah', sharp_angle=60)
+    # ART r7 #5: her throat between the chin and the scarf slopes out under the jaw (45 degrees,
+    # facing down): every scene's key is above her, so it shaded as a black band round her neck
+    # in close-ups. Its shading normals turn out level (radial in plan) under the chin's row,
+    # so it takes the light a soft throat does; the silhouette is unchanged (head skin only)
+    def throat(co, n, uv):
+        if not (co.z < 1.497 and co.z > 1.40 and uv[0] >= 0.5 and uv[1] >= 0.5):
+            return None
+        out = Vector((co.x, co.y - HCY, 0.0))
+        if out.length < 1e-6:
+            return None
+        return out.normalized() + Vector((0, 0, 0.15)), 0.85 * smooth(1.40, 1.45, co.z) * (1 - smooth(1.488, 1.497, co.z))
+    ck.bend_normals(body.data, throat)
     tex_path = os.path.join(ROOT, 'art/textures/T_Leah_D.png')
     img = paint(tex_path)
     body.data.materials.append(ck.make_material('M_Leah', img))

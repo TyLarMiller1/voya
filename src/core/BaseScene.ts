@@ -77,6 +77,13 @@ export interface GameScene {
   /** The scene's baked (fake) light at a point for a facing (BaseScene: its prelight). Optional. */
   bakedLightAt?(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3;
   /**
+   * What the scene may hand to Leah's first-person arms (ViewArms.attach / holdOnGrab): their
+   * programs are linked for the arms' overlay pass under the load's black (Renderer.warmHeld),
+   * so the grab never compiles. Absent: the whole scene graph is warmed (always safe, a little
+   * more load time); a scene that knows its held props lists their roots to save that.
+   */
+  heldProps?(): readonly THREE.Object3D[];
+  /**
    * End of the scene's lifetime: SceneManager calls it as the scene exits
    * (before any exit hook). BaseScene: `alive` turns false, `signal` aborts,
    * pending `wait()`s resolve false. Not for scene code to call.

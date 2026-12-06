@@ -12,12 +12,15 @@
  *    (art/export/unreal/<dir>/X.fbx <-> public/assets/models/<dir>/X.glb), except that the city
  *    kit's art/export/unreal/props/city/ ships as public/assets/models/city/ (FOLDER_MAP).
  *    Paths, not bare names: SM_StreetLamp exists twice (the apartment's lamp column in props/,
- *    the city kit's in props/city/), two different meshes.
+ *    the city kit's in props/city/), two different meshes;
+ *  - each pair is the same mesh (ENG r7 #7): visible triangles within GEO_TOLERANCE (2 %: n-gons
+ *    triangulate alike, a degenerate face may drop) and UCX_ hull triangles exactly equal, so a GLB
+ *    re-exported alone (or a hand-swapped file) fails CI next to a stale FBX.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { characterErrors, fbxFacts, glbAnimations, propErrors, takeErrors } from './fbx';
+import { characterErrors, fbxFacts, fbxTriangles, glbAnimations, glbTriangles, propErrors, takeErrors } from './fbx';
 
 const ROOT = join(__dirname, '..');
 const FBX_DIR = join(ROOT, 'art/export/unreal');
@@ -41,6 +44,9 @@ const glbPathOf = (fbxKey: string) => {
   return fbxKey;
 };
 const key = (base: string, p: string, ext: string) => relative(base, p).slice(0, -ext.length).split('\\').join('/');
+
+/** Largest relative difference in visible triangles between an FBX and its GLB. */
+const GEO_TOLERANCE = 0.02;
 
 /** Part rigs whose mesh spans less than a whole figure (charkit height_range). */
 const HEIGHT_RANGE: Record<string, [number, number]> = { SK_LeahArms: [0.3, 1.2], SK_LeahYoungArms: [0.3, 1.2] };
@@ -100,6 +106,30 @@ describe('committed Unreal FBX exports', () => {
     }
     expect(bad).toEqual([]);
     expect(chars).toBeGreaterThan(10);
+  });
+
+  it('every FBX carries the same mesh as its GLB: triangles within 2 %, UCX_ hulls exact', () => {
+    const bad: string[] = [];
+    let compared = 0;
+    let hulls = 0;
+    for (const f of fbxs) {
+      const k = glbPathOf(key(FBX_DIR, f, '.fbx'));
+      const glbPath = join(GLB_DIR, k + '.glb');
+      try {
+        statSync(glbPath);
+      } catch {
+        continue; // the pairing test reports it
+      }
+      const a = fbxTriangles(readFileSync(f));
+      const b = glbTriangles(readFileSync(glbPath));
+      compared++;
+      if (b.ucx > 0) hulls++;
+      if (b.mesh === 0 || Math.abs(a.mesh - b.mesh) / b.mesh > GEO_TOLERANCE) bad.push(`${k}: ${a.mesh} triangles in the FBX, ${b.mesh} in the GLB`);
+      if (a.ucx !== b.ucx) bad.push(`${k}: UCX_ hulls of ${a.ucx} triangles in the FBX, ${b.ucx} in the GLB`);
+    }
+    expect(bad).toEqual([]);
+    expect(compared).toBeGreaterThan(100);
+    expect(hulls, 'props with collision hulls compared').toBeGreaterThan(10);
   });
 
   it('the take check catches a take missing on either side, a stray name and a missing idle', () => {

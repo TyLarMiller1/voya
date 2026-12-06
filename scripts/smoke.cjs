@@ -59,6 +59,8 @@
  *      the tuning minigame solved with A/D, the bench suit's burst on the way,
  *      the lock, Peter's text on the phone panel, the dusk cutscene). First-person arms
  *      (fpArms): P.1's set in young Leah's arms, 1.1's lock take, suit and leave cutscene, 1.2's take and phone.
+ *      heldPropsWarm: no shader program compiles after the fade-in through P.1's handover, 1.1's suit
+ *      and 1.2's screen grabs; the dialogue's murmur and ring are loaded at boot.
  * Every check waits on a game-state condition with a generous timeout
  * (SMOKE_WAIT ms, default 45000), never on wall-clock time alone, so a loaded
  * machine only makes it slower. Prints a PASS/FAIL line per check and a
@@ -1973,6 +1975,71 @@ async function fpPropsR5(browser) {
   check('fp props: 1.1 the suit (T_HungSuit_D) held up to her eye: its screen in the frame\'s middle band at the look, the arms rig under 1,000 triangles',
     suitTex === 'T_HungSuit_D' && held && Math.abs(held.x) < 0.3 && held.y > -0.6 && held.y < 0.35 && rigs > 0 && rigs < 1000, JSON.stringify({ suitTex, held, rigs }));
   check('no console errors (fp props, 1.1)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * ENG r7 #1/#2: nothing compiles or synthesises mid-scene on the story's grab beats.
+ *  - the props a scene hands to Leah's arms (P.1's TV at the handover, 1.1's suit, 1.2's screen)
+ *    were linked and drawn for the arms' overlay pass under the load's black (Renderer.warmHeld):
+ *    renderer.info.programs does not grow from the fade-in through the grab and the hold;
+ *  - the dialogue's own sounds (the murmur, the phone's) are made once at boot and kept: P.2,
+ *    which does not list the murmur, has it before its first line.
+ */
+async function heldPropsWarm(browser) {
+  const page = await newPage(browser, 'held-warm');
+  await stubPointerLock(page);
+  const watch = () => page.evaluate(() => {
+    const P = window.__game.renderer.webgl.info.programs;
+    window.__held = { seen: new Set(P.map((p) => p.cacheKey)), added: [] };
+    const f = () => {
+      const h = window.__held;
+      if (!h) return;
+      for (let i = 0; i < P.length; i++) if (!h.seen.has(P[i].cacheKey)) { h.seen.add(P[i].cacheKey); h.added.push(P[i].name); }
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+  const added = () => page.evaluate(() => { const a = window.__held.added.slice(); window.__held = null; return a; });
+  // P.1: the mother hands her the set (startHandover: her arms come up, the set goes into them)
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => { const g = window.__game; return g?.scenes.current?.id === 'p1' && !g.scenes.isLoading && g.fade.level < 0.05; });
+  await watch();
+  await page.evaluate(() => window.__game.scenes.current.startHandover());
+  const held = await until(page, () => window.__game.player.arms.rig === 'young' && window.__game.scenes.current.slot?.parent !== null);
+  await page.evaluate(() => window.__game.scenes.current.tvToView());
+  await frames(page, 90);
+  const p1 = await added();
+  check('held props warm: P.1 the set into her arms compiles no program after the fade-in', held && p1.length === 0, JSON.stringify({ held, p1 }));
+  // 1.1 the suit, 1.2 the screen: the arms' take with the prop handed over at its grab
+  for (const [id, use, take] of [['1_1', '1_1_suit', 'A_LeahArms_TakeSuit'], ['1_2', '1_2_screen', 'A_LeahArms_TakeScreen']]) {
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=${id}`);
+    await until(page, (id) => { const g = window.__game; return g?.scenes.current?.id === id && !g.scenes.isLoading && g.fade.level < 0.05; }, id);
+    await page.evaluate(() => { const g = window.__game; if (g.cutscenes.playing) g.cutscenes.skip({ fade: false }); });
+    await inPlay(page);
+    await watch();
+    const used = await page.evaluate((use) => {
+      const g = window.__game;
+      const def = g.interaction.list.find((d) => d.id === use);
+      if (!def) return false;
+      g.events.emit('interact:use', { id: use });
+      return g.player.arms.use(def, () => g.interaction.apply(g, def));
+    }, use);
+    const played = await until(page, (take) => window.__game.player.arms.playing === take, take);
+    await until(page, (take) => window.__game.player.arms.playing !== take, take);
+    await frames(page, 30);
+    const got = await added();
+    check(`held props warm: ${id} ${use} into her hands compiles no program after the fade-in`, used && played && got.length === 0, JSON.stringify({ used, played, got }));
+  }
+  // P.2: the murmur was made at boot, before the scene (which does not list it) speaks
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p2`);
+  await until(page, () => { const g = window.__game; return g?.scenes.current?.id === 'p2' && !g.scenes.isLoading; });
+  const murmur = await page.evaluate(() => {
+    const g = window.__game;
+    return { loaded: g.assets.isLoaded('sfx.voice.murmur'), listed: (g.scenes.current.assets ?? []).includes('sfx.voice.murmur'), ring: g.assets.isLoaded('sfx.phone.ring') };
+  });
+  check('dialogue sounds: the murmur and the ring are loaded at boot, before a scene that does not list them speaks', murmur.loaded && murmur.ring, JSON.stringify(murmur));
+  check('no console errors (held props warm)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -6236,6 +6303,92 @@ async function characterFacesR5(browser) {
 }
 
 /**
+ * Phase 3 fix round 7, characters (ART r7 #5): close-ups showed the mesh. Every cast head's
+ * skin is one smooth surface: down the face's front midline (nose, lips, chin) no two
+ * coincident vertices with the same UV carry different normals (a hard edge Gouraud-shades
+ * as a seam: Leah's chin on "Don't."). Shot: six heads close up (characters-r7-heads.png).
+ */
+async function characterR7(browser) {
+  const page = await newPage(browser, 'char-r7');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const ids = ['model.leah', 'model.mother', 'model.father', 'model.okoye', 'model.okoye_young', 'model.peter', 'model.dana', 'model.milo', 'model.june', 'model.leah_young'];
+  const res = await page.evaluate(async (ids) => {
+    const g = window.__game;
+    await g.assets.preload(ids);
+    const out = {};
+    for (const id of ids) {
+      const m = g.assets.getModel(id);
+      let body = null;
+      m.traverse((o) => {
+        if (o.isSkinnedMesh && o.name.startsWith('SK_') && (!body || o.geometry.attributes.position.count > body.geometry.attributes.position.count)) body = o;
+      });
+      if (!body) {
+        out[id] = { err: 'no body' };
+        continue;
+      }
+      const P = body.geometry.attributes.position;
+      const N = body.geometry.attributes.normal;
+      const U = body.geometry.attributes.uv;
+      let top = -1e9;
+      for (let i = 0; i < P.count; i++) top = Math.max(top, P.getY(i));
+      // the face's front midline, from under the chin to the brow (in the bind pose: +Z is her front)
+      const lo = top * (1 - 0.135);
+      const hi = top * (1 - 0.055);
+      const pts = [];
+      for (let i = 0; i < P.count; i++) {
+        const y = P.getY(i);
+        // the head's skin only (its atlas region R_HEAD: u >= 0.5, v <= 0.5 in glTF space; the mouth slot and a scarf are mapped elsewhere)
+        if (y < lo || y > hi || Math.abs(P.getX(i)) > 0.0015 || P.getZ(i) < 0.03 || U.getX(i) < 0.5 || U.getY(i) > 0.5) continue;
+        pts.push(i);
+      }
+      let hard = 0;
+      let worst = 0;
+      for (let a = 0; a < pts.length; a++) {
+        for (let b = a + 1; b < pts.length; b++) {
+          const i = pts[a];
+          const j = pts[b];
+          if (Math.abs(P.getX(i) - P.getX(j)) + Math.abs(P.getY(i) - P.getY(j)) + Math.abs(P.getZ(i) - P.getZ(j)) > 1e-5) continue;
+          if (Math.abs(U.getX(i) - U.getX(j)) + Math.abs(U.getY(i) - U.getY(j)) > 1e-4) continue;
+          const d = N.getX(i) * N.getX(j) + N.getY(i) * N.getY(j) + N.getZ(i) * N.getZ(j);
+          const ang = (Math.acos(Math.max(-1, Math.min(1, d))) * 180) / Math.PI;
+          worst = Math.max(worst, ang);
+          if (ang > 12) hard++;
+        }
+      }
+      out[id] = { n: pts.length, hard, worst: Math.round(worst) };
+    }
+    return out;
+  }, ids);
+  const bad = Object.entries(res).filter(([, r]) => r.err || r.n < 4 || r.hard > 0);
+  check("faces: no hard edge down any cast head's midline (nose, lips and chin shade as one surface)", bad.length === 0, JSON.stringify(res));
+  await page.evaluate((ids) => {
+    const g = window.__game;
+    const sc = g.scenes.current.scene;
+    window.__heads = ids.slice(0, 6).map((id, i) => {
+      const m = g.assets.getModel(id);
+      m.position.set(-1.5 + i * 0.6, 0, -1.0);
+      sc.add(m);
+      return m;
+    });
+    const cam = g.player.camera.clone();
+    cam.fov = 26;
+    cam.updateProjectionMatrix();
+    cam.position.set(0, 1.5, 2.6);
+    cam.lookAt(0, 1.42, -1.0);
+    g.activeCamera = cam;
+  }, ids);
+  await frames(page, 6);
+  await shot(page, 'characters-r7-heads.png');
+  await page.evaluate(() => {
+    window.__heads.forEach((m) => m.removeFromParent());
+    window.__game.activeCamera = window.__game.player.camera;
+  });
+  check('no console errors (character r7 run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * Phase 3 fix round 6, characters (ART r6 #2-#4): the first-person arms are lit by the room
  * (ViewArms' light probe from the scene's baked light, the lights that reach the hands, the
  * hands' fill) and not a black cut-out; the lock take's hand is brighter on screen than the
@@ -6473,7 +6626,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, stayBrightR7, walkToWorkR7, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6 };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, stayBrightR7, walkToWorkR7, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -6540,6 +6693,7 @@ async function feelUiRound3(browser) {
       await sceneFeelR3(browser);
       await fpArms(browser);
       await fpPropsR5(browser);
+      await heldPropsWarm(browser);
       await characterKits(browser);
       await characterFacesR5(browser);
       await characterR6(browser);
