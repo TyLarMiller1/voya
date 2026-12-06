@@ -205,7 +205,6 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       s: {
         title: 'S',
         module: 'sMod',
-        next: null,
         objective: 'o',
         fadeIn: 1.2,
         fadeOut: 0.4,

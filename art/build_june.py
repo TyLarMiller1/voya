@@ -15,6 +15,8 @@ Meshes: SK_June (M_June; the suit is part of the body), screen_front, screen_bac
 
 Writes: art/source/SK_June.blend, art/textures/T_June_D.png, art/export/unreal/SK_June.fbx,
 public/assets/models/june.glb, art/previews/SK_June_{front,threequarter,side,back,head_*}.png
+
+Takes: A_June_Idle, A_June_Wave (1.4: a small wave at the window, to no one), A_June_Talk (a talking beat).
 """
 
 import math
@@ -27,6 +29,7 @@ import bpy  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 import charkit as ck  # noqa: E402
 import peoplekit as pk  # noqa: E402
+import actingtakes as at  # noqa: E402
 from charkit import Ring, prof, frame_for, FRONT, UP  # noqa: E402
 from peoplekit import (R_TOP, R_SLEEVE, R_A, R_B, R_STRAP, R_HAIR, R_SKIN, R_PANTS, R_BOOT, R_SOLE, R_CAP, R_SMALL, R_COLLAR, R2, hexa)  # noqa: E402
 
@@ -256,7 +259,9 @@ def main():
               (scr_b, ck.make_material('M_Screen_Back', None, (0, 0, 0, 1), emission=(0.34, 0.36, 0.37, 1)))]
     pose = pk.idle(6.0, A_POSE, arm_in=4.0, breath=2.6, sway=1.6, sway_period=3.0, head_bow=-3.0, nod=1.5, neck=-2.0, head_turn=0.0,
                    elbow=8.0, clav_drop=1.0, blinks=(1.1, 3.4, 5.2), lid_open=HEAD.lid_open, extra=idle_extra, pelvis_shift=0.008)
-    ao, _, actions = pk.finish(NAME, 'june.glb', meshes, HEAD, J, A_POSE, pose, 6.0, height=1.08)
+    ao, _, actions = pk.finish(NAME, 'june.glb', meshes, HEAD, J, A_POSE, pose, 6.0, height=1.08,
+                               takes=[lambda a: at.wave(a, NAME, a_pose=A_POSE, arm_in=4.0),        # the acting takes
+                                      lambda a: at.gesture(a, NAME, pose, seconds=2.0, side='r', size=1.1)])
     pk.previews(NAME, 1.08, FLAGS, HEAD, ao, actions)
     pk.save_blend(NAME, img)
 

@@ -16,7 +16,7 @@ export interface ModelPlaceholder { shape: ModelShape; size?: Vec3Tuple; height?
 export type AudioSynthName =
   | 'scare' | 'phoneRing' | 'phoneClick' | 'lineHiss' | 'cineBed' | 'cineTone' | 'cineDrone' | 'suitStatic' | 'murmur' | 'ringBack' | 'fabric'
   | 'uiMove' | 'uiTick' | 'uiSelect' | 'uiBack' | 'uiInteract' | 'uiObjective' | 'doorRattle'
-  | 'wetStairs' | 'scream';
+  | 'wetStairs' | 'scream' | 'kidsPlay' | 'houseClatter';
 export interface AudioPlaceholder {
   kind: 'tone' | 'noise' | 'silence' | 'synth';
   /** kind "synth": which named generator (duration and the rest are ignored). */
@@ -80,6 +80,13 @@ export interface DialogueLine {
   waitFor?: WaitFor;
   delay?: number;
   duration?: number;
+  /**
+   * The line's level, a linear gain on its voice (or its placeholder murmur), 0..1,
+   * default 1 (the dialogue anchor). For a line the script marks as said quietly, e.g.
+   * June's "to no one in particular, quietly" (0.4). The speech duck is unchanged.
+   * Unreal: DT_Dialogue.Volume, the dialogue wave's volume multiplier.
+   */
+  volume?: number;
   if?: Condition;
   choices?: DialogueChoice[];
 }
@@ -195,6 +202,49 @@ export interface TuningPuzzleDef {
   /** How fast the hold drains outside tolerance (x real time). */
   decay: number;
   dial: TuningDialDef;
+  /** How the scene frames the bench while the puzzle plays (optional: a scene may frame it itself). */
+  bench?: TuningBenchDef;
+}
+
+/** A bench camera key: eye, look-at point (world frame, metres) and vertical fov (degrees). */
+export interface TuningShotDef {
+  pos: Vec3Tuple;
+  lookAt: Vec3Tuple;
+  fov: number;
+}
+
+/**
+ * When a bench cue fires:
+ *  - "start": the player sits down at the bench (the scene starts the bench);
+ *  - "line" / "lineEnd": a dialogue line (`line`) starts / ends;
+ *  - "burst" / "burstEnd": the scripted interruption hits / is over;
+ *  - "lock": the last layer locks.
+ */
+export type TuningCueOn = 'start' | 'line' | 'lineEnd' | 'burst' | 'burstEnd' | 'lock';
+
+/** One cue of the bench direction: after `delay` s, ease the camera to `shot` over `move` s (0 = a cut), drive the dial, emit an event. */
+export interface TuningCueDef {
+  on: TuningCueOn;
+  /** Dialogue line id, for "line" / "lineEnd". */
+  line?: string;
+  /** Seconds after the moment (default 0; game time). */
+  delay?: number;
+  /** Shot name in `shots`. */
+  shot?: string;
+  /** Seconds to ease from the current camera pose to the shot (default 0: a hard cut). */
+  move?: number;
+  /** Default "inOut". */
+  ease?: 'linear' | 'in' | 'out' | 'inOut';
+  /** "start" brings the minigame up (sound, hint, the dial live), "hold" stops the dial (she looks away), "free" gives it back. */
+  dial?: 'start' | 'hold' | 'free';
+  /** A custom event for the scene (e.g. a sound or an actor's beat on the cut). */
+  emit?: string;
+}
+
+/** The bench direction: named shots and the cues that move between them (Unreal: a Sequencer of camera cuts driven by the dialogue events). */
+export interface TuningBenchDef {
+  shots: Record<string, TuningShotDef>;
+  cues: TuningCueDef[];
 }
 
 export interface TuningData {
@@ -338,7 +388,6 @@ export interface TvBatteryDef {
 export interface SceneDef {
   title: string;
   module: string | null;
-  next: string | null;
   environment?: SceneEnvironment;
   suit?: { on: boolean; strength: number };
   spawns?: Record<string, { pos: Vec3Tuple; yaw: number }>;
@@ -586,6 +635,10 @@ export interface UiText {
     phoneMessage: string;
     /** Under the tuning minigame: how to turn the dial ({keys}: the bound left / right keys, or the pad's). */
     tuneHint: string;
+    /** The tuning dial's controls on the keyboard and mouse: {left} {right} are the bound keys. */
+    tuneKeys: string;
+    /** On a pad: {stick} the look stick (by layout), {lt} {rt} the triggers. */
+    tunePad: string;
     /** Cutscene skip hint; {key} is the Interact key or pad button, drawn in a key box. */
     skipHold: string;
     /** Beside the key box under a ringing phone (the Phone key / pad button). */
@@ -594,6 +647,12 @@ export interface UiText {
     phoneCallBack: string;
   };
   /** The boot screen: LOADING, and the card shown when the game can't start (main.ts). */
+  /**
+   * The end screen (MenuSystem.showEnd): its OSD word, the tease line under the logo and
+   * the two fixed buttons. "Thanks for playing the demo" is hud.endThanks; the link buttons'
+   * labels are links.json.
+   */
+  end: { osd: string; tease: string; playAgain: string; mainMenu: string };
   boot: {
     loading: string;
     brand: string;

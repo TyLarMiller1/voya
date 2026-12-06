@@ -150,6 +150,7 @@
     "sfx.1_4.plates": { "text": "[Plates clink]", "seconds": 2, "priority": "info" },
     "sfx.1_4.fridge": { "text": "[The fridge door unsticks]", "seconds": 2, "priority": "info" },
     "sfx.1_4.door": { "text": "[The back door opens]", "seconds": 2, "priority": "info" },
+    "sfx.1_4.front_door": { "text": "[The front door shuts]", "seconds": 2, "priority": "info" },
     "amb.apt.city": { "text": "[Traffic, three floors down]", "seconds": 3, "priority": "ambience", "oncePerScene": true },
     "sfx.apt.fridge": { "text": "[The fridge hums]", "seconds": 2.5, "priority": "ambience", "oncePerScene": true },
     "amb.apt.tv.bed": { "text": "[The broadcast drones on]", "seconds": 3, "priority": "ambience" },

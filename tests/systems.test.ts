@@ -67,7 +67,7 @@ describe('TriggerSystem', () => {
     const ctx = { events, flags, player, scenes, save } as unknown as GameContext;
     const sys = new TriggerSystem();
     sys.init(ctx);
-    sys.onSceneEnter({ id: 'room', def: { title: 'room', module: null, next: null, triggers } } as unknown as GameScene);
+    sys.onSceneEnter({ id: 'room', def: { title: 'room', module: null, triggers } } as unknown as GameScene);
     const log: string[] = [];
     events.on('trigger:enter', ({ id }) => log.push(`enter:${id}`));
     events.on('trigger:exit', ({ id }) => log.push(`exit:${id}`));
@@ -305,7 +305,7 @@ describe('AssetManager', () => {
 describe('BaseScene.dispose', () => {
   it('disposes geometry the scene built, never geometry shared with the asset cache', async () => {
     const am = new AssetManager({ basePath: '', assets: { 'model.crate': { type: 'model', placeholder: { shape: 'box' } } } } as unknown as AssetManifest, '/');
-    const ctx = { data: { scenes: { scenes: { s: { title: 's', module: null, next: null } } } }, assets: am } as unknown as GameContext;
+    const ctx = { data: { scenes: { scenes: { s: { title: 's', module: null } } } }, assets: am } as unknown as GameContext;
     class S extends BaseScene {
       readonly assets = ['model.crate'];
       async load() {}
@@ -324,7 +324,7 @@ describe('BaseScene.dispose', () => {
 
   it('frees a baked copy taken with ownGeometry() and the skeleton (bone texture) of a skinned clone', () => {
     const am = new AssetManager({ basePath: '', assets: { 'model.crate': { type: 'model', placeholder: { shape: 'box' } } } } as unknown as AssetManifest, '/');
-    const ctx = { data: { scenes: { scenes: { s: { title: 's', module: null, next: null } } } }, assets: am } as unknown as GameContext;
+    const ctx = { data: { scenes: { scenes: { s: { title: 's', module: null } } } }, assets: am } as unknown as GameContext;
     class S extends BaseScene {
       async load() {}
       bake(mesh: THREE.Mesh) {
@@ -404,7 +404,7 @@ describe('BaseScene.placeProp (ENG r4 #3): UCX colliders follow position, yaw an
     return root;
   }
   function setup() {
-    const ctx = { data: { scenes: { scenes: { s: { title: 's', module: null, next: null } } } }, assets: { getModel: () => makeProp() } } as unknown as GameContext;
+    const ctx = { data: { scenes: { scenes: { s: { title: 's', module: null } } } }, assets: { getModel: () => makeProp() } } as unknown as GameContext;
     class S extends BaseScene {
       async load() {}
       flush() {

@@ -100,18 +100,27 @@
       ]
     },
     "1_4_opening": {
-      "lockInput": true, "skippable": true, "duration": 11.0, "actors": ["leah"],
+      "lockInput": true, "skippable": true, "duration": 13.2, "actors": ["leah"],
       "events": [
         {"t": 0, "do": "emit", "event": "1_4.opening"},
         {"t": 0, "do": "actor", "id": "leah", "action": "show"},
-        {"t": 0, "do": "camera", "mode": "third", "from": {"pos": [2.72, 1.36, -1.5], "lookAt": [3.36, 1.02, -2.84], "fov": 40}, "to": {"pos": [2.86, 1.3, -1.74], "fov": 36}, "duration": 3.4, "ease": "linear", "name": "stove"},
-        {"t": 0, "do": "fade", "color": "#000000", "duration": 1.4, "to": 0},
-        {"t": 2.8, "do": "sound", "asset": "sfx.1_4.pot", "volume": 0.8},
-        {"t": 3.4, "do": "camera", "mode": "third", "from": {"pos": [2.72, 1.5, -2.62], "lookAt": [-1.6, 0.75, 0.6], "fov": 54}, "to": {"pos": [2.56, 1.46, -2.32], "fov": 52}, "duration": 3.4, "ease": "linear", "name": "room"},
-        {"t": 6.4, "do": "sound", "asset": "sfx.1_4.giggle", "volume": 0.5},
-        {"t": 6.8, "do": "camera", "mode": "third", "from": {"pos": [-0.95, 1.02, 1.15], "lookAt": [2.62, 1.48, 2.5], "fov": 40}, "to": {"fov": 35}, "duration": 2.8, "ease": "inOut", "name": "door"},
-        {"t": 9.6, "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut"},
-        {"t": 9.6, "do": "objective", "id": "1_4_say_hi_june"}
+        {"t": 0.2, "do": "card", "text": "Sunday Dinner", "duration": 1.8, "name": "title"},
+        {"t": 2.2, "do": "camera", "mode": "third", "from": {"pos": [1.85, 1.5, -1.6], "lookAt": [3.35, 1.15, -2.5], "fov": 40}, "to": {"pos": [1.98, 1.47, -1.7], "fov": 36}, "duration": 3.4, "ease": "linear", "name": "stove"},
+        {"t": 2.2, "do": "fade", "color": "#000000", "duration": 1.4, "to": 0},
+        {"t": 3.8, "do": "emit", "event": "1_4.look", "payload": {"who": "dana", "pos": [2.62, 1.55, 2.5]}, "name": "dana_glance"},
+        {"t": 5, "do": "sound", "asset": "sfx.1_4.pot", "volume": 0.8},
+        {"t": 5.2, "do": "emit", "event": "1_4.look", "payload": {"who": "dana"}, "name": "dana_back"},
+        {"t": 5.6, "do": "camera", "mode": "third", "from": {"pos": [2.72, 1.5, -2.62], "lookAt": [-1.6, 0.75, 0.6], "fov": 54}, "to": {"pos": [2.56, 1.46, -2.32], "fov": 52}, "duration": 3.4, "ease": "linear", "name": "room"},
+        {"t": 6.1, "do": "emit", "event": "1_4.look", "payload": {"who": "june", "pos": [2.62, 1.5, 2.5]}, "name": "june_door"},
+        {"t": 6.6, "do": "emit", "event": "1_4.look", "payload": {"who": "milo", "pos": [2.62, 1.5, 2.5]}, "name": "milo_door"},
+        {"t": 8.6, "do": "sound", "asset": "sfx.1_4.giggle", "volume": 0.5},
+        {"t": 9, "do": "emit", "event": "1_4.front_door", "name": "door_swing"},
+        {"t": 9, "do": "emit", "event": "1_4.greet", "name": "greet"},
+        {"t": 9, "do": "camera", "mode": "third", "from": {"pos": [3.25, 1.62, -0.55], "lookAt": [2.75, 1.4, 2.5], "fov": 44}, "to": {"pos": [3.2, 1.6, -0.32], "fov": 40}, "duration": 2.8, "ease": "inOut", "name": "door"},
+        {"t": 10.35, "do": "sound", "asset": "sfx.1_4.front_door", "volume": 0.8, "name": "door_shut"},
+        {"t": 11.8, "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut"},
+        {"t": 11.8, "do": "objective", "id": "1_4_say_hi_june"},
+        {"t": 11.8, "do": "emit", "event": "1_4.settle", "name": "settle"}
       ]
     },
     "1_4_fridge": {
@@ -122,6 +131,14 @@
         {"t": 4.8, "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut"},
         {"t": 4.8, "do": "flag", "key": "1_4_badge_seen", "value": true},
         {"t": 4.8, "do": "objective", "id": "1_4_set_squash"}
+      ]
+    },
+    "1_4_badge": {
+      "lockInput": true, "skippable": true, "duration": 5.0,
+      "events": [
+        {"t": 0, "do": "camera", "mode": "third", "from": {"pos": [2.68, 1.14, -1.36], "lookAt": [3.17, 1.0, -1.43], "fov": 30}, "to": {"pos": [2.9, 1.06, -1.42], "fov": 24}, "duration": 3.2, "ease": "inOut", "name": "badge"},
+        {"t": 3.6, "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut"},
+        {"t": 3.6, "do": "flag", "key": "1_4_badge_seen", "value": true}
       ]
     },
     "1_4_back_step": {
@@ -271,9 +288,9 @@
     "1_2_dusk": {
       "lockInput": true,
       "skippable": true,
-      "duration": 9.0,
+      "duration": 11.6,
       "events": [
-        { "t": 0, "do": "camera", "mode": "third", "from": { "pos": [0.55, 1.4, 0.95], "lookAt": [-0.75, 1.55, 10.0], "fov": 50 }, "to": { "pos": [0.5, 1.4, 1.25], "fov": 48 }, "duration": 9.0, "ease": "linear" },
+        { "t": 0, "do": "camera", "mode": "third", "from": { "pos": [0.55, 1.4, 0.95], "lookAt": [-1.7, 1.5, 10.0], "fov": 50 }, "to": { "pos": [0.5, 1.4, 1.25], "fov": 48 }, "duration": 9.4, "ease": "linear", "name": "window" },
         { "t": 0, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
         { "t": 0, "do": "emit", "event": "1_2.dusk", "payload": { "seconds": 6.5 } },
         { "t": 0, "do": "post", "param": "desaturate", "to": 0.2, "duration": 6 },
@@ -283,10 +300,14 @@
         { "t": 4, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
         { "t": 5, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
         { "t": 6, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
-        { "t": 7, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.8 },
-        { "t": 7, "do": "fade", "color": "#000000", "duration": 1.8, "to": 1 },
+        { "t": 7, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.75 },
+        { "t": 7, "do": "fade", "color": "#000000", "duration": 2.4, "to": 1, "name": "toBlack" },
+        { "t": 7, "do": "emit", "event": "1_2.end", "payload": { "seconds": 2.6 }, "name": "roomOut" },
         { "t": 8, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.6 },
-        { "t": 9.0, "do": "flag", "key": "1_2_done", "value": true }
+        { "t": 9, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.45 },
+        { "t": 10, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.3 },
+        { "t": 11, "do": "sound", "asset": "sfx.shop.clock", "volume": 0.16 },
+        { "t": 11.6, "do": "flag", "key": "1_2_done", "value": true }
       ]
     }
   }

@@ -130,6 +130,17 @@ export class SaveSystem implements System {
     return true;
   }
 
+  /**
+   * The demo has been finished (the end screen): the save is cleared, so the title offers a
+   * new game, never CONTINUE back into the last scene before the end (FEEL r1 #11). Chosen
+   * over a "completed" mark: the demo has one path and nothing to carry into a second run,
+   * and a cleared save is the state every other part of the flow already handles. The full
+   * game (chapter select, NG+) would keep a completed mark here instead.
+   */
+  complete(): void {
+    this.clear();
+  }
+
   clear(): void {
     try {
       localStorage.removeItem(KEY);

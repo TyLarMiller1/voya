@@ -260,8 +260,8 @@
     "Scene": "1_4",
     "Id": "1_4_dana",
     "Location": {
-      "X": 200,
-      "Y": 342,
+      "X": 214,
+      "Y": 347,
       "Z": 135
     },
     "RadiusCm": 45,
@@ -350,6 +350,22 @@
     "Sound": "sfx.1_4.plates",
     "Condition": "{\"all\":[{\"flag\":\"1_4_plates_held\"},{\"not\":{\"flag\":\"1_4_plates_set\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_plates_set\",\"value\":true},{\"do\":\"flag\",\"key\":\"1_4_plates_held\",\"value\":false},{\"do\":\"emit\",\"event\":\"1_4.carry\"}]"
+  },
+  {
+    "Name": "1_4__1_4_badge",
+    "Scene": "1_4",
+    "Id": "1_4_badge",
+    "Location": {
+      "X": 143,
+      "Y": 317,
+      "Z": 100
+    },
+    "RadiusCm": 10,
+    "Prompt": "Look at the badge",
+    "Examine": "",
+    "Sound": "",
+    "Condition": "{\"all\":[{\"not\":{\"flag\":\"1_4_badge_seen\"}},{\"not\":{\"flag\":\"1_4_plates_set\"}}]}",
+    "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_4_badge\"}]"
   },
   {
     "Name": "1_4__1_4_fridge",

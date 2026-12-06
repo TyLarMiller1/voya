@@ -6,15 +6,24 @@ SK_Leah: the player character's body for third-person cutscene shots (asset id m
 A grieving young woman, 1.68 m: a dark wool coat to the knee, a thick rust scarf wound
 twice round her neck with one end hanging down the front and one down the back, dark
 jeans, worn ankle boots, hair tied back in a low ponytail, bare hands, a pale tired face.
-No suit. Seen from behind and three-quarter at 1-4 m, so the back of the head, the
-ponytail, the scarf and the coat's shoulders carry the read.
+Seen from behind and three-quarter at 1-4 m, so the back of the head, the ponytail, the
+scarf and the coat's shoulders carry the read.
+
+Her suit (from 1.1 on, when she takes it off its hook): a plain municipal-grey chest box
+and a smaller back box on worn black webbing over the coat, the scarf's ends tucked under
+the boxes, a cinch strap round the coat; separate meshes so a scene can hide them (`suit`,
+`screen_front`, `screen_back`; Unreal: material slots M_Leah_Suit, M_Screen_Front/Back).
+Her screens run low (`screenGain` 0.3): "You still keeping your screen down low?" (1.4).
+
+Takes: A_Leah_Idle, A_Leah_SitStep (1.4's back step: forearms on her thighs, hands
+together; art/lib/actingtakes.py).
 
 Writes (paths from the repository root):
   art/source/SK_Leah.blend
-  art/textures/T_Leah_D.png
+  art/textures/T_Leah_D.png, art/textures/T_LeahSuit_D.png (the suit's housings and webbing)
   art/export/unreal/SK_Leah.fbx
   public/assets/models/leah.glb
-  art/previews/SK_Leah_{front,threequarter,side,back}.png
+  art/previews/SK_Leah_{front,threequarter,side,back}.png, SK_Leah_SitStep_{front,threequarter,side}.png
 """
 
 import math
@@ -26,6 +35,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib
 import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 import charkit as ck  # noqa: E402
+import peoplekit as pk  # noqa: E402
+import actingtakes as at  # noqa: E402
 from charkit import Ring, prof, frame_for, FRONT, UP  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -791,6 +802,39 @@ def paint_hi(P, path):
 # little and settles and lifts. Feet stay planted.
 # ---------------------------------------------------------------------------
 
+
+# ---------------------------------------------------------------------------
+# the suit: peoplekit's citizen suit (housings, webbing, buckles, cinch) sized to her coat
+# ---------------------------------------------------------------------------
+
+SUIT = dict(
+    zc_f=1.195, f0_f=0.108, wf=0.33, hf=0.245, df=0.118,
+    zc_b=1.255, f0_b=0.100, wb=0.29, hb=0.215, db=0.098,
+    strap_w=0.038,
+    cinch=(1.085, 1.12, 0.146, 0.092, 0.090),
+)
+SUIT_SCREEN_GAIN = 0.3  # her screen "down low"
+
+
+def build_suit(b):
+    S = SUIT
+    top_f, top_b = S['zc_f'] + S['hf'] / 2, S['zc_b'] + S['hb'] / 2
+    # front box top -> up over the coat's shoulder (outside the scarf's wrap) -> back box top
+    S['strap'] = [(0.105, -(S['f0_f'] + 0.04), top_f + 0.004), (0.108, -0.112, top_f + 0.02), (0.114, -0.088, 1.372),
+                  (0.118, -0.050, 1.405), (0.120, 0.000, 1.418), (0.120, 0.050, 1.408), (0.117, 0.088, 1.385),
+                  (0.112, 0.104, top_b + 0.012), (0.108, S['f0_b'] + 0.036, top_b + 0.004)]
+    S['knob'] = True
+    return pk.suit(b, S)
+
+
+def paint_suit(path):
+    P = ck.Painter(256, seed=17)
+    pk.paint_webbing(P, '#2c2b28')
+    Q = pk.to_512(P)
+    pk.paint_housing(Q, '#5e5d57', bezel=1.15, grime=0.5)
+    Q.posterize(64)
+    return Q.save(path, 'T_LeahSuit_D')
+
 A_POSE = 30.0
 ARM_IN = 3.5  # degrees further in than the authored arms: the sleeves touch the coat
 
@@ -867,30 +911,51 @@ def main():
         body.data.vertices[i].co = lid_co[i]
     ck.multiply_vertex_colors(body, lambda co, n: 0.7 + 0.3 * min(1.0, max(0.0, co.z / 0.9)) ** 0.5)
 
+    # the suit over the coat: its own mesh, material and texture
+    bs = ck.Builder()
+    front, back = build_suit(bs)
+    suit = bs.to_object('suit', sharp_angle=55)
+    suit.data.materials.append(ck.make_material('M_Leah_Suit', paint_suit(os.path.join(ROOT, 'art/textures/T_LeahSuit_D.png'))))
+    ck.bake_ao_vertex_colors(suit, others=(body,), samples=32, distance=0.2, strength=0.7, lift=0.2)
+    scr_f = pk.suit_screen('screen_front', front, gain=SUIT_SCREEN_GAIN)
+    scr_b = pk.suit_screen('screen_back', back, gain=SUIT_SCREEN_GAIN)
+    for o, nm in ((scr_f, 'M_Screen_Front'), (scr_b, 'M_Screen_Back')):
+        o.data.materials.append(ck.make_material(nm, None, (0, 0, 0, 1), emission=(0.22, 0.24, 0.25, 1)))
+    meshes = [body, suit, scr_f, scr_b]
+
     lid = head_pt(EYE_A, 1.5868, 0.004)
     bones = [(n, p, tuple(lid) if n == 'eyelid_upper_l' else h, tuple(lid - Vector((0, 0, 0.012))) if n == 'eyelid_upper_l' else t, r) for n, p, h, t, r in BONES]
     # the jaw: from the hinge to just inside the point of the chin (the game drives it: talk())
     jaw = ck.jaw_bone(JAW_HINGE, head_pt(0, 1.499) + Vector((0, 0.008, 0.004)))
     ao = ck.make_armature(ck.mirror_bones([bb for bb in bones if not bb[0].endswith('_r')] + [jaw]))
-    ck.bind([body], ao)
-    ck.rebind_rest(ao, [body], [('upperarm_l', (0, 1, 0), -A_POSE), ('upperarm_r', (0, 1, 0), A_POSE)])
+    ck.bind(meshes, ao)
+    ck.rebind_rest(ao, meshes, [('upperarm_l', (0, 1, 0), -A_POSE), ('upperarm_r', (0, 1, 0), A_POSE)])
     rest_ankles = {sd: ao.data.bones['calf_' + sd].tail_local.copy() for sd in ('l', 'r')}
-    takes = [ck.key_idle(ao, 'A_Leah_Idle', 8.0, 30, idle_pose, step=1, post=lambda a, t: ck.plant_feet(a, rest_ankles), skip=(ck.JAW_BONE,))]
-    # (key any further take here, before the cull, so the cull sees what it shows)
+    idle = ck.key_idle(ao, 'A_Leah_Idle', 8.0, 30, idle_pose, step=1, post=lambda a, t: ck.plant_feet(a, rest_ankles), skip=(ck.JAW_BONE,))
+    # every take is keyed before the cull, so the cull sees what each one shows
+    takes = [idle, at.sit_step(ao, NAME, a_pose=A_POSE, arm_in=ARM_IN, hands='clasp', lid_open=LID_OPEN, blinks=BLINKS)]
     ao.animation_data.action = takes[0]
-    # the faces no pose shows (the scalp under her hair, limb ends inside the coat), then
-    # the hands and feet down to the budget (charkit; peoplekit.finish does the same)
-    ck.cull_hidden_faces([body], ao, takes, keep_groups=('eyelid_upper_l', 'eyelid_upper_r'))
-    ck.decimate_to_budget([body], 2990)
-    print(f'[{NAME}] triangles: {ck.tri_count(body)}')
-    objs = [ao, body]
+    # the faces no pose shows (the scalp under her hair, limb ends inside the coat; the suit
+    # can come off, so it hides nothing), then the hands, feet and limbs down to the budget
+    # (charkit; peoplekit.finish does the same)
+    ck.cull_hidden_faces([body, suit], ao, takes, keep_groups=('eyelid_upper_l', 'eyelid_upper_r'), optional=[suit])
+    ck.decimate_to_budget([body, suit], pk.TRI_BUDGET - ck.tri_count(scr_f) - ck.tri_count(scr_b))
+    print(f'[{NAME}] triangles: body {ck.tri_count(body)}, suit {sum(ck.tri_count(o) for o in meshes[1:])}, '
+          f'total {sum(ck.tri_count(o) for o in meshes)}')
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
-    ck.export_glb(os.path.join(ROOT, 'public/assets/models/leah.glb'), objs)
-    ck.export_fbx_unreal(os.path.join(ROOT, 'art/export/unreal/SK_Leah.fbx'), objs)
+    at.export_takes(NAME, os.path.join(ROOT, 'public/assets/models/leah.glb'), ao, meshes, takes)
     if 'no-previews' not in FLAGS:
         bpy.context.scene.frame_set(0)
         ck.render_turnaround(1.0, 1.68, os.path.join(ROOT, 'art/previews/SK_Leah'), dist=3.3)
+        ao.animation_data.action = takes[1]
+        bpy.context.scene.frame_set(0)
+        ck.render_turnaround(0.3, 1.1, os.path.join(ROOT, 'art/previews/SK_Leah_SitStep'), dist=2.6, views=[('front', 0), ('threequarter', 35), ('side', 90)])
+        ao.animation_data.action = takes[0]
+        bpy.context.scene.frame_set(0)
     img.filepath = '//../textures/T_Leah_D.png'
+    simg = bpy.data.images.get('T_LeahSuit_D')
+    if simg:
+        simg.filepath = '//../textures/T_LeahSuit_D.png'
     ck.save_blend(os.path.join(ROOT, 'art/source/SK_Leah.blend'))
     print(f'[{NAME}] done')
 

@@ -82,7 +82,7 @@ function isPadAction(a: string): a is PadAction {
 /** Segments in a slider bar. */
 const BAR_SEGMENTS = 10;
 
-type CardKind = 'start' | 'pause' | 'settings' | 'controls';
+type CardKind = 'start' | 'pause' | 'settings' | 'controls' | 'end';
 
 /** Title card actions: PRESS START, or CONTINUE / NEW GAME when a save exists. */
 export interface StartOptions {
@@ -92,7 +92,25 @@ export interface StartOptions {
   onNewGame: () => void;
 }
 
+/** The end screen's buttons: links.json entries with a url (others stay hidden), PLAY AGAIN, MAIN MENU. */
+export interface EndOptions {
+  links: Record<string, { label: string; url: string }>;
+  onPlayAgain: () => void;
+  onMainMenu: () => void;
+}
+
+/**
+ * End screen steps (seconds from the card opening; wall time, the game is in state menu):
+ * "Thanks for playing the demo" fades up on black, then the logo under it, then the tease
+ * line and the buttons, which only act from `armed` on (a key still held from play, or one
+ * mashed through the black, never picks for the player). Opacity transitions: REDUCE
+ * FLASHING keeps them.
+ */
+export const END_TIMING = { thanks: 0.15, logo: 3.2, buttons: 4.4, armed: 4.6 } as const;
+
 interface CardOptions {
+  /** Seconds before any action or back is accepted (the end screen's reveal). */
+  armAfter?: number;
   /** A click anywhere on the card picks the default action (title card). */
   clickAnywhere?: boolean;
   /** Gamepad buttons that press the focused item. */
@@ -228,6 +246,50 @@ export class MenuSystem implements System {
       markNoticeSeen();
       this.showNotice();
     }
+  }
+
+  /**
+   * The end screen (spec "End screen"): "Thanks for playing the demo" (ui.json hud.endThanks)
+   * over the DISTORTED LIGHT logo, the tease line under it (end.tease), then the buttons: one
+   * per links.json entry whose url is filled in (opened in a new tab; an empty url keeps its
+   * button hidden), PLAY AGAIN (a new game) and MAIN MENU (the title). It stays until the
+   * player picks one: Esc / B do nothing here. Same grain and scanlines as every card.
+   * Unreal: WBP_EndScreen, its link buttons from DT_Links.
+   */
+  showEnd(opts: EndOptions): void {
+    const ui = this.ui.end;
+    const links = Object.entries(opts.links).filter(([, l]) => l.url && /^(https?:\/\/|mailto:)/.test(l.url));
+    const linkItems = links.map(([id, l]) => `<button type="button" class="link" data-action="link:${esc(id)}">${esc(l.label.toUpperCase())}</button>`).join('');
+    this.open(
+      'end',
+      `${this.osd(`&#x25A0; ${esc(ui.osd)}`)}
+       <div class="center">
+         <div class="thanks es">${esc(this.ui.hud.endThanks)}</div>
+         <div class="es es-logo">${this.logo()}</div>
+         <div class="tease es es-late">${esc(ui.tease)}</div>
+         <div class="items menu es es-late">
+           ${linkItems}
+           <button type="button" data-action="again" data-default>${esc(ui.playAgain)}</button>
+           <button type="button" data-action="menu">${esc(ui.mainMenu)}</button>
+         </div>
+       </div>`,
+      (action) => {
+        if (action.startsWith('link:')) {
+          const l = opts.links[action.slice(5)];
+          if (l?.url) window.open(l.url, '_blank', 'noopener');
+        } else if (action === 'again') opts.onPlayAgain();
+        else if (action === 'menu') opts.onMainMenu();
+      },
+      { armAfter: END_TIMING.armed, padKeys: [PAD_A] },
+    );
+    const screen = this.el.querySelector<HTMLElement>('.screen.end');
+    if (!screen) return;
+    const gen = this.gen;
+    const later = (s: number, f: () => void) => this.noticeTimers.push(window.setTimeout(() => gen === this.gen && f(), s * 1000));
+    later(END_TIMING.thanks, () => screen.classList.add('s1'));
+    later(END_TIMING.logo, () => screen.classList.add('s2'));
+    later(END_TIMING.buttons, () => screen.classList.add('s3'));
+    later(END_TIMING.armed, () => (this.el.querySelector('[data-default]') as HTMLElement | null)?.focus({ preventScroll: true }));
   }
 
   /** True while the photosensitivity notice is on screen. */
@@ -828,15 +890,17 @@ export class MenuSystem implements System {
     const gen = this.gen;
 
     // Every action fires at most once per card; a card that replaces this one bumps gen.
+    // (A link button opens its page and the card stays: it may be pressed again.)
     let done = false;
+    const armedAt = performance.now() + (opts.armAfter ?? 0) * 1000;
     const act = (action: string) => {
-      if (done || gen !== this.gen) return;
-      if (action !== 'reset') done = true;
+      if (done || gen !== this.gen || performance.now() < armedAt) return;
+      if (action !== 'reset' && !action.startsWith('link:')) done = true;
       this.ctx.audio.ui(action === 'back' || action === 'resume' ? 'back' : 'select');
       onAction(action);
     };
     const back = () => {
-      if (done || gen !== this.gen || !opts.onBack) return;
+      if (done || gen !== this.gen || !opts.onBack || performance.now() < armedAt) return;
       done = true;
       this.ctx.audio.ui('back');
       opts.onBack();
@@ -861,7 +925,8 @@ export class MenuSystem implements System {
       });
     if (opts.clickAnywhere) this.el.querySelector('.screen')!.addEventListener('click', () => act(defaultAction));
     const first = (opts.focus && this.el.querySelector(`[data-action="${opts.focus}"]`)) || this.el.querySelector('[data-default]');
-    (first as HTMLElement | null)?.focus({ preventScroll: true });
+    // a card that arms later (the end screen) focuses its default once it is armed
+    if (!opts.armAfter) (first as HTMLElement | null)?.focus({ preventScroll: true });
 
     // running VCR counter on the title card
     const tc = this.el.querySelector('.tc');

@@ -8,6 +8,7 @@ import type {
   ScenesData,
   SubtitleConfig,
   TuningData,
+  TuningBenchDef,
   ScareId,
   PostParam,
   TriggerAction,
@@ -87,18 +88,21 @@ export const KNOWN_KEYS = {
   dialogue: ['version', 'speakers', 'sequences', 'texts'],
   textMessage: ['scene', 'from', 'text'],
   tuning: ['version', 'puzzles'],
-  tuningPuzzle: ['scene', 'layers', 'tolerance', 'window', 'hold', 'decay', 'dial'],
+  tuningPuzzle: ['scene', 'layers', 'tolerance', 'window', 'hold', 'decay', 'dial', 'bench'],
+  tuningBench: ['shots', 'cues'],
+  tuningShot: ['pos', 'lookAt', 'fov'],
+  tuningCue: ['on', 'line', 'delay', 'shot', 'move', 'ease', 'dial', 'emit'],
   tuningLayer: ['frequency', 'phase', 'amplitude', 'noise', 'start'],
   tuningDial: ['min', 'max', 'mouse', 'wheel', 'keys', 'stick', 'triggers', 'detent'],
   speaker: ['name'],
   sequence: ['scene', 'phoneCall', 'lockInput', 'lines'],
   phoneCall: ['caller', 'ring', 'onAnswer', 'onMissed', 'onEnd'],
   phoneRing: ['pattern', 'maxRings', 'pickup', 'callBack', 'volume'],
-  line: ['id', 'type', 'speaker', 'text', 'direction', 'voice', 'sound', 'delivery', 'phone', 'waitFor', 'delay', 'duration', 'if', 'choices'],
+  line: ['id', 'type', 'speaker', 'text', 'direction', 'voice', 'sound', 'delivery', 'phone', 'waitFor', 'delay', 'duration', 'volume', 'if', 'choices'],
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'next', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery'],
+  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery'],
   titleView: ['pos', 'look', 'fov'],
   tvBattery: ['walkSeconds', 'runFactor', 'start', 'low'],
   environment: ['background', 'fog', 'ambient'],
@@ -181,7 +185,8 @@ const UI_STRINGS: Record<string, Record<string, string[]>> = {
     padStick: ['action'],
     padNote: [],
   },
-  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], phoneMessage: [], tuneHint: [], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [], endThanks: [] },
+  hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], phoneMessage: [], tuneHint: [], tuneKeys: ['left', 'right'], tunePad: ['stick', 'lt', 'rt'], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [], endThanks: [] },
+  end: { osd: [], tease: [], playAgain: [], mainMenu: [] },
   boot: { loading: [], brand: [], webglOsd: [], webglTitle: [], webglBody: [], webglHint: [], startOsd: [], startTitle: [], startBody: [], startHint: [] },
 };
 const UI_EXTRA: Record<string, string[]> = { settings: ['rows', 'values'], controls: ['sticks', 'pad', 'buttons'] };
@@ -239,7 +244,7 @@ function editDistance(a: string, b: string): number {
 
 /** Report keys of `obj` that are not in `allowed`. */
 /** tuning.json: the minigame's puzzles (src/minigames/tuning/tuningLogic.ts says what each number does). */
-export function checkTuning(t: TuningData, sceneIds: ReadonlySet<string>, err: (m: string) => void): void {
+export function checkTuning(t: TuningData, sceneIds: ReadonlySet<string>, err: (m: string) => void, lineIds?: ReadonlySet<string>): void {
   unknownKeys(t, KNOWN_KEYS.tuning, 'tuning', err);
   const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
   for (const [id, p] of Object.entries(t.puzzles ?? {})) {
@@ -269,7 +274,47 @@ export function checkTuning(t: TuningData, sceneIds: ReadonlySet<string>, err: (
         if (Math.abs(startF - l.frequency) <= p.tolerance) err(`${w}: "start" is already within tolerance of the target (nothing to tune)`);
       }
     });
+    if (p.bench !== undefined) checkTuningBench(p.bench, where, err, lineIds);
   }
+}
+
+const TUNING_CUE_ON = new Set(['start', 'line', 'lineEnd', 'burst', 'burstEnd', 'lock']);
+const TUNING_CUE_DIAL = new Set(['start', 'hold', 'free']);
+const TUNING_EASE = new Set(['linear', 'in', 'out', 'inOut']);
+
+/** A puzzle's bench direction: shots are camera keys, cues name a known moment, line, shot and dial action. */
+function checkTuningBench(b: TuningBenchDef, where: string, err: (m: string) => void, lineIds?: ReadonlySet<string>): void {
+  const v3 = (v: unknown) => Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === 'number' && Number.isFinite(n));
+  unknownKeys(b, KNOWN_KEYS.tuningBench, `${where} bench`, err);
+  const shots = b?.shots ?? {};
+  for (const [name, sh] of Object.entries(shots)) {
+    const w = `${where} bench shot ${name}`;
+    unknownKeys(sh, KNOWN_KEYS.tuningShot, w, err);
+    if (!v3(sh.pos) || !v3(sh.lookAt)) err(`${w}: "pos" and "lookAt" must be [x, y, z]`);
+    else if (sh.pos.every((n, i) => n === sh.lookAt[i])) err(`${w}: "lookAt" equals "pos" (no direction)`);
+    if (!(typeof sh.fov === 'number' && sh.fov >= 10 && sh.fov <= 90)) err(`${w}: "fov" must be 10..90 degrees`);
+  }
+  if (!Array.isArray(b?.cues)) {
+    err(`${where} bench: "cues" must be a list`);
+    return;
+  }
+  b.cues.forEach((c, i) => {
+    const w = `${where} bench cue ${i}`;
+    unknownKeys(c, KNOWN_KEYS.tuningCue, w, err);
+    if (!TUNING_CUE_ON.has(c.on)) err(`${w}: "on" must be one of ${[...TUNING_CUE_ON].join(', ')}`);
+    const onLine = c.on === 'line' || c.on === 'lineEnd';
+    if (onLine && !c.line) err(`${w}: "${c.on}" needs a "line"`);
+    if (!onLine && c.line !== undefined) err(`${w}: "line" only goes with "line" / "lineEnd"`);
+    if (c.line && lineIds && !lineIds.has(c.line)) err(`${w}: unknown dialogue line "${c.line}"`);
+    if (c.shot !== undefined && !shots[c.shot]) err(`${w}: unknown shot "${c.shot}"`);
+    if (c.delay !== undefined && !(typeof c.delay === 'number' && c.delay >= 0)) err(`${w}: "delay" must be >= 0 seconds`);
+    if (c.move !== undefined && !(typeof c.move === 'number' && c.move >= 0)) err(`${w}: "move" must be >= 0 seconds`);
+    if (c.move !== undefined && c.shot === undefined) err(`${w}: "move" without a "shot"`);
+    if (c.ease !== undefined && !TUNING_EASE.has(c.ease)) err(`${w}: "ease" must be linear, in, out or inOut`);
+    if (c.dial !== undefined && !TUNING_CUE_DIAL.has(c.dial)) err(`${w}: "dial" must be start, hold or free`);
+    if (c.emit !== undefined && !(typeof c.emit === 'string' && c.emit)) err(`${w}: "emit" must be an event name`);
+    if (c.shot === undefined && c.dial === undefined && c.emit === undefined) err(`${w}: does nothing (no shot, dial or emit)`);
+  });
 }
 
 function unknownKeys(obj: unknown, allowed: readonly string[] | undefined, where: string, report: (m: string) => void): void {
@@ -318,7 +363,8 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       err(`assets ${id}: unknown type "${a.type}" (use texture, model, audio or image)`);
       continue;
     }
-    if (a.type !== 'audio' && !a.placeholder) err(`assets ${id}: needs a "placeholder" so the game runs without the file`);
+    // every asset, audio included: a caption-only or procedural sound says so with { "kind": "silence" }
+    if (!a.placeholder) err(`assets ${id}: needs a "placeholder" so the game runs without the file${a.type === 'audio' ? ' (a caption-only or procedural sound: { "kind": "silence" })' : ''}`);
     if (a.src) {
       if (/^(\/|public\/|assets\/)/.test(a.src)) {
         err(`assets ${id}: src "${a.src}" should be relative to public/assets/ (e.g. "audio/voice/x.ogg"), without a leading / or "public/" or "assets/"`);
@@ -378,6 +424,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       if (line.voice && !assetIds.has(line.voice)) err(`${where}: voice "${line.voice}" not in assets.json`);
       else if (line.voice && !assetOfType(line.voice, 'audio')) err(`${where}: voice "${line.voice}" is not an audio asset`);
       if (line.sound && !assetIds.has(line.sound)) err(`${where}: sound "${line.sound}" not in assets.json`);
+      if (line.volume !== undefined && !(typeof line.volume === 'number' && line.volume > 0 && line.volume <= 1)) err(`${where}: "volume" is a linear gain over 0 up to 1 (a quiet line), got ${line.volume}`);
       if (!line.text?.trim()) err(`${where}: empty text`);
       // a "sound" line is a caption for a stage direction, never speech: "[Curfew sirens]" (a spoken
       // line typed as a sound would skip the word-for-word check and the speech duck)
@@ -464,11 +511,6 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       if (!(b.start > 0 && b.start <= 1) || !(b.low >= 0 && b.low < b.start)) err(`scene ${id} tvBattery: need 0 < "start" <= 1 and 0 <= "low" < "start"`);
     }
     (s.lightZones ?? []).forEach((z, i) => unknownKeys(z, KNOWN_KEYS.lightZone, `scene ${id} lightZones[${i}]`, err));
-    if (s.next && !sceneIds.has(s.next)) err(`scene ${id}: next "${s.next}" unknown`);
-    if (s.next && seenOrder.has(id) && seenOrder.has(s.next)) {
-      const i = d.scenes.order.indexOf(id);
-      if (d.scenes.order[i + 1] !== s.next) warn(`scene ${id}: next is "${s.next}" but scenes.order says "${d.scenes.order[i + 1] ?? '(end)'}"`);
-    }
     if (s.module && !sceneModules.includes(s.module)) err(`scene ${id}: uses "module": "${s.module}" but there is no file src/scenes/${s.module}.ts`);
     if (s.module && !s.spawns?.default) warn(`scene ${id}: has no "default" spawn`);
     if (s.objective !== undefined && s.objective !== null && (typeof s.objective !== 'string' || !objIds.has(s.objective)))
@@ -532,7 +574,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
   }
 
   // ---------------------------------------------------------------- tuning
-  if (d.tuning) checkTuning(d.tuning, sceneIds, err);
+  if (d.tuning) checkTuning(d.tuning, sceneIds, err, lineIds);
 
   // ------------------------------------------------------------ objectives
   unknownKeys(d.objectives, KNOWN_KEYS.objectives, 'objectives', err);

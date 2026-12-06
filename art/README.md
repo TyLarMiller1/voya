@@ -7,7 +7,7 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | Asset | Script | Web build | Unreal | Texture |
 | --- | --- | --- | --- | --- |
 | `SK_SuitedFigure` (`model.figure`) | `build_suited_figure.py` | `public/assets/models/suited_figure.glb` | `export/unreal/SK_SuitedFigure.fbx` | `textures/T_SuitedFigure_D.png` |
-| `SK_Leah` (`model.leah`) | `build_leah.py` | `public/assets/models/leah.glb` | `export/unreal/SK_Leah.fbx` | `textures/T_Leah_D.png` |
+| `SK_Leah` (`model.leah`) | `build_leah.py` | `public/assets/models/leah.glb` | `export/unreal/SK_Leah.fbx` | `textures/T_Leah_D.png`, `T_LeahSuit_D.png` |
 | `SK_Okoye` (`model.okoye`) | `build_okoye.py` | `public/assets/models/okoye.glb` | `export/unreal/SK_Okoye.fbx` | `textures/T_Okoye_D.png` |
 | `SK_OkoyeYoung` (`model.okoye_young`) | `build_okoye.py -- young` | `public/assets/models/okoye_young.glb` | `export/unreal/SK_OkoyeYoung.fbx` | `textures/T_OkoyeYoung_D.png` |
 | `SK_Father` (`model.father`) | `build_parents.py -- father` | `public/assets/models/father.glb` | `export/unreal/SK_Father.fbx` | `textures/T_Father_D.png` |
@@ -17,6 +17,9 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | `SK_Dana` (`model.dana`) | `build_dana.py` | `public/assets/models/dana.glb` | `export/unreal/SK_Dana.fbx` | `textures/T_Dana_D.png` |
 | `SK_Milo` (`model.milo`) | `build_milo.py` | `public/assets/models/milo.glb` | `export/unreal/SK_Milo.fbx` | `textures/T_Milo_D.png` |
 | `SK_June` (`model.june`) | `build_june.py` | `public/assets/models/june.glb` | `export/unreal/SK_June.fbx` | `textures/T_June_D.png` |
+| `SK_Citizen_A` (`model.citizen.a`) | `build_citizens.py -- variant=a` | `public/assets/models/citizen_a.glb` | `export/unreal/SK_Citizen_A.fbx` | `textures/T_Citizen_A_D.png` |
+| `SK_Citizen_B` (`model.citizen.b`) | `build_citizens.py -- variant=b` | `public/assets/models/citizen_b.glb` | `export/unreal/SK_Citizen_B.fbx` | `textures/T_Citizen_B_D.png` |
+| `SK_Citizen_C` (`model.citizen.c`) | `build_citizens.py -- variant=c` | `public/assets/models/citizen_c.glb` | `export/unreal/SK_Citizen_C.fbx` | `textures/T_Citizen_C_D.png` |
 | `SM_Shop*`, `SM_Oscilloscope`... (`model.prop.shop_*` etc., Okoye's Repair) | `props/build_okoye_shop.py` | `public/assets/models/props/SM_*.glb` | `export/unreal/props/SM_*.fbx` | `textures/T_OkoyeShop_D.png` |
 
 ## Rebuilding
@@ -28,38 +31,107 @@ Blender 4.2+ (built with 5.3; the `bpy` Python module or `blender --background`)
 <blender python> art/build_leah.py
 <blender python> art/build_leah.py -- no-previews      # skip the turnaround renders
 <blender python> art/build_peter.py                     # and build_dana.py, build_milo.py, build_june.py
+<blender python> art/build_citizens.py                  # all three citizens; `-- variant=b` for one
 <blender python> art/render_previews.py -- blend=art/source/SK_Leah.blend out=/tmp/leah z=1.2 dist=2 res=480x480 views=0,40,90,180
 ```
 
 Each build writes the GLB, the FBX, the texture, `source/SK_<Name>.blend` and
-`previews/SK_<Name>_{front,threequarter,side,back}.png` (320x240, flat studio light: for
-the shape, not the look; judge the look in-game through the PS1 pipeline). It prints
-the triangle count. Then `npm run build` and look at the model in the test room
-(`npm run dev`, `?debug=1`).
+`previews/SK_<Name>_{front,threequarter,side,back}.png` (flat studio light: for the shape,
+not the look; judge the look in-game through the PS1 pipeline). It prints the triangle
+count. Then `npm run build` and look at the model in the test room (`npm run dev`,
+`?debug=1`).
 
-Peter's family (`build_peter.py`, `build_dana.py`, `build_milo.py`, `build_june.py`) is built
-on `lib/peoplekit.py`: Leah's head re-proportioned per person (`Head`: her landmark tables
-remapped between a new chin and crown, width and feature curves, kid marks for big heads),
-the face painter at 2x (`paint_face`), hair shells and flat strand cards, clothes lofts,
-the shared hand and boot, the citizens' suit (housings, `screen_front`/`screen_back`,
-webbing, stickers) and `finish` (AO, rig, A-pose rebind, idle, exports). Their previews are
-512 px (`previews/SK_<Name>_{front,threequarter,side,back,head_front,head_threequarter}.png`).
+**Rebuilds are deterministic:** building again from unchanged scripts leaves `git status`
+clean. charkit pins the FBX exporter's ids and timestamps (`export_fbx_unreal`), writes a
+`.blend` only when its content changed (`charkit.save_blend`: zero `face_sets_color_seed`,
+compressed, compared with the file on disk) and the painters seed their noise. New build
+scripts save through `charkit.save_blend` (people: `peoplekit.save_blend`), never
+`bpy.ops.wm.save_as_mainfile` directly.
+
+**Textures ship at 256 px or less** (the PSX 64-256 px rule): a painter that works at
+512 (`peoplekit.to_512`: the people's faces are painted at twice the body's density)
+writes its full-resolution source to `textures/hires/T_<Name>_D.png` and ships a
+box-filtered 256 px `textures/T_<Name>_D.png` (`Painter.save`, `charkit.SHIP_TEXTURE`);
+the GLB embeds the shipped one. Import the shipped file into Unreal; the hires source is
+kept for a later higher-detail pass.
 
 `lib/charkit.py` is the shared toolkit: lofts of cross-section rings (`Builder.loft`),
 straps swept along paths (`ribbon`), boxes, mirroring with `_l`/`_r` weight swap,
 skeleton helpers, the A-pose rebind, idle keying, AO baking and the numpy texture
 painter, plus both exporters.
 
-### Cast (Phase 3)
+### People kit
 
-`lib/castkit.py` builds the supporting cast on top of charkit (additive; charkit is
-unchanged): Leah's head design as a parametric `HeadSpec` (sculpted loft, split mouth
-rings, ears, lids, `crop`/`short`/`long` hair shells plus ribbon cards), a `BodySpec`
-body (torso, collar, arms, hands with split thumbs, legs, shoes), TV rigs (`crt_box`,
-`screen_mesh`, straps), the skeleton (Mannequin names plus `jaw`, parent `head`, unkeyed
-so the game can drive it, and `eyelid_upper_l/r`), blinks and breathing, the 512 px
-painted atlas (2x face region), Cycles previews (`SK_<Name>_head*.png` close-ups too)
-and a multi-take FBX export (one NLA track per take, read back by `assert_takes`).
+Every person but the suited figure and Leah is built on **one kit, `lib/peoplekit.py`**
+(on top of charkit), so they share one head, one body, one suit and one rig:
+
+- **Head:** Leah's head design re-proportioned per person (`Head`, or `Head.scaled(...)`
+  for the cast's parametric heads): her landmark tables remapped between a new chin and
+  crown, width and feature curves (`cheeks`, `beard`, `moustache`, `upperlip`/`lowerlip`...),
+  kid marks for big heads; `build_head` (split mouth rings, the mouth slot, 4-ring ears,
+  lids) and the hair builders (`hair_shell`, `hair_strand`, `hair_lock`, `hair_style`,
+  `curtain`, `glasses`).
+- **Body:** `BodySpec` (`joints(H)` -> the skeleton's joints `J`, `torso_rows()`) with
+  `body_torso`, `body_arm`, `body_hand` (split thumb), `body_leg`, `body_shoe`,
+  `collar_band`; the older free-form builders (`torso`, `panel`, `arm`, `forearm`, `leg`,
+  `hand`, `boot`) for the family's tailored clothes.
+- **One suit and screen builder:** `suit_crt` builds every CRT housing (bezel, glass
+  recess, knob, switch, tilt; returns a `CRT` with `.front`, `.d`, `.a`, `.up`,
+  `.glass_w/h`), `suit(b, S)` the citizens' suit (front and back units, webbing,
+  buckles, cinch; `suit_spec(B, ...)` sizes `S` to a body), `crt` a homemade rig's set,
+  `suit_screen(name, unit, gain=)` / `screen_mesh` the glass (a 4x3 grid, a white `Col`
+  layer, `screenGain` extra), `sticker` the decals. Mesh names are fixed for the game:
+  `screen_front`, `screen_back`, `suit`, `badge`, `apron`; bones Mannequin plus `jaw` and
+  `eyelid_upper_l/r`.
+- **Painters:** `paint_face` (with `soft_shading` for the cast's softer modelling),
+  `paint_hair_shell` (`style` `strands` / `tufts` / `crop`), `paint_ears_lids`,
+  `paint_housing`, `paint_webbing`, `paint_stickers`, `paint_halcyon_decals` (the
+  Halcyon sticker and printed labels), cloth patterns; `to_512` for the 2x face region.
+- **finish(name, glb, meshes, H, J, a_pose, pose_fn, seconds, takes=..., anim=...)**: bakes
+  AO, rigs to `skeleton(J, H)`, rebinds to the A-pose rest, keys the idle and every take,
+  culls hidden faces, decimates to the budget, writes the GLB and the multi-take FBX
+  (read back by `assert_takes`) and returns `(armature, {mesh: triangles}, [actions])`.
+  Then `previews(name, height, FLAGS, H, ao, actions)` (512 px:
+  `SK_<Name>_{front,threequarter,side,back,head_front,head_threequarter}.png` and
+  `SK_<Name>_<Take>_{front,threequarter,side}.png`) and `save_blend(name, img)`.
+
+`lib/castkit.py` is a deprecated shim over peoplekit (its docstring maps the old names);
+nothing imports it.
+
+**Takes (the API other build scripts use):** every animation is named
+`A_<Anim>_<Take>` (`Anim` is the character's name, or a shared one: the citizens'
+`Citizen`); the idle is always first, `A_<Anim>_Idle`. Add a take to a peoplekit
+character through `finish(..., takes=[...])`, with either
+
+- `pk.Take('Kneel', 6.0, pose_fn, step=2, plant=False)` (keyed by `key_take` from a pose
+  function `t -> (rots, locs[, lid scales])`; `plant` holds the feet where the rest pose
+  has them: off for a sit or a kneel), or
+- a keyer `lambda ao: at.sit_step(ao, NAME, ...)` returning an action already keyed on
+  the armature (`lib/actingtakes.py`: `sit_step` -> `A_<Name>_SitStep`, `stir`, `wave`,
+  `gesture` -> `A_<Name>_Talk`).
+
+Takes must be keyed **before the cull** (finish does this): the cull keeps every face any
+take shows. `build_leah.py` has no finish(): key a new take into its `takes` list, before
+its `cull_hidden_faces` call. Never key a take after export, and never rename a take
+(scenes play them by name: `BaseScene.playIdle(obj, 'A_Father_Brace')`).
+
+**Budget: every character is under 3,000 triangles** (`TRI_BUDGET` 2,990, screens and
+optional parts included). Two steps in `finish` (and in `build_leah.py`) get there
+without touching the silhouette first:
+
+1. `charkit.cull_hidden_faces` deletes the faces no pose can show: for each face, rays
+   (48 directions within 82 degrees of its normal, from its centre and near its corners)
+   in frames of every take plus `CULL_POSES` (arms up/forward, a deep crouch, a head
+   turn); a face that escapes in any pose stays. Optional meshes (a removable suit, the
+   badge, the apron) never hide another mesh's faces; the eyelids are always kept. It
+   takes the scalp under hair shells, limb ends inside sleeves and the trunk, the body
+   under fixed housings, doubled hems. `PK_NO_CULL=1` builds without it;
+   `CK_CULL_DUMP=1` prints the culled faces.
+2. `charkit.decimate_to_budget` then collapses only as far as needed, in order: hands
+   (to 0.5), feet (0.5), forearms and calves (0.6), thighs, upper arms, pelvis (0.7),
+   X-symmetric. Faces, heads, hair, the coat's outline and the suit are never decimated.
+
+`CAST_TALLY=1` prints triangles per built part (budget work).
 
 ```
 <blender python> art/build_okoye.py                # SK_Okoye        A_Okoye_Idle
@@ -67,13 +139,45 @@ and a multi-take FBX export (one NLA track per take, read back by `assert_takes`
 <blender python> art/build_parents.py -- father    # SK_Father       A_Father_Idle, A_Father_Brace
 <blender python> art/build_parents.py -- mother    # SK_Mother       A_Mother_Idle, A_Mother_HoldTV, A_Mother_Kneel
 <blender python> art/build_leah_young.py           # SK_LeahYoung    A_LeahYoung_Idle, A_LeahYoung_HoldTV, A_LeahYoung_Huddle
+<blender python> art/build_peter.py                # SK_Peter        A_Peter_Idle, A_Peter_SitStep, A_Peter_Talk
+<blender python> art/build_dana.py                 # SK_Dana         A_Dana_Idle, A_Dana_Stir, A_Dana_Talk
+<blender python> art/build_june.py                 # SK_June         A_June_Idle, A_June_Wave, A_June_Talk
+<blender python> art/build_milo.py                 # SK_Milo         A_Milo_Idle, A_Milo_Talk
+<blender python> art/build_leah.py                 # SK_Leah         A_Leah_Idle, A_Leah_SitStep
+<blender python> art/build_citizens.py             # SK_Citizen_A/B/C  A_Citizen_Idle, A_Citizen_Walk
 <blender python> art/props/build_cast_props.py     # SM_PortableTV (emit_screen, SOCKET_Light, SOCKET_Grip, UCX)
 ```
 
-Extra takes are loops/holds for cutscenes (`BaseScene.playIdle(obj, 'A_Father_Brace')`);
-their previews are `SK_<Name>_<Take>_*.png`. `CAST_TALLY=1` prints triangles per part.
+Extra takes are loops/holds for cutscenes; their previews are `SK_<Name>_<Take>_*.png`.
 `SM_PortableTV`'s `emit_screen` carries a painted snow frame; a scene that wants live
 static applies the static material to it itself.
+
+### Citizens (`SK_Citizen_A/B/C`)
+
+The crowd: three suited strangers from one script, `build_citizens.py` (variants in
+`VARIANTS`), all sharing one skeleton and one set of takes named `A_Citizen_*` so a scene
+can play any take on any of them:
+
+| Variant | Height | Look |
+| --- | --- | --- |
+| A | 1.74 m | grey overcoat to the knee, flat cap, cropped grey hair, a dark housing |
+| B | 1.63 m | belted olive mac, hair in a bun, an oxblood shoulder bag, a taped-up housing |
+| C | 1.70 m | navy work jacket, jeans, sneakers, a mustard beanie, a worn housing |
+
+All are shorter than the suited figure (1.93 m), so the figure towers over a crowd. Their
+suits are the people kit's (`suit_spec` + `suit`), with the Halcyon sticker and a printed
+label on the housings; their screens run dim (`screenGain` 0.6, `SCREEN_GAIN`), so an
+eater's bright static still reads as the threat. Takes:
+
+- `A_Citizen_Idle` (a standing loop, feet planted).
+- `A_Citizen_Walk`: an **in-place** walk cycle (`WALK_T` 1.1 s, two steps; the root stays
+  at the origin, the legs solved by sagittal two-bone IK so each stance foot stays planted
+  on the ground while the pelvis bobs). Authored for **0.86 m/s** (`WALK_SPEED`; stride
+  `WALK_STRIDE` 0.58 m per step, measured 0.85 m/s of foot travel): the scene moves the
+  actor and plays the clip at `speed / 0.86`.
+
+Unreal: one skeleton for the three meshes (`SK_Citizen_A` imports first, B and C onto its
+skeleton); the walk is in-place, so use it in a Blend Space or with Root Motion off.
 
 ### Static props
 
@@ -230,12 +334,13 @@ LIGHT on a maker's plate. `python3 art/ui/build_logo.py`.
   -Y forward, so Unreal imports the character facing +Y like the Mannequin (see
   docs/UNREAL_HANDOFF.md). `charkit.assert_fbx_unreal` checks every written FBX.
 - **Naming:** `SK_<Name>` skeletal mesh, `T_<Name>_D` colour texture, `M_<Name>`
-  material, `A_<Name>_Idle` idle animation. Mesh names the game relies on:
+  material, `A_<Name>_Idle` idle animation (more takes `A_<Name>_<Take>`; the citizens
+  share `A_Citizen_*`). Mesh names the game relies on:
   `screen_front`, `screen_back` (the suited figure's screens: the runtime puts the
   animated static on them, see `prepareLoadedModel` in `src/assets/placeholderModels.ts`).
-- **Budget:** PS1-era, about 1,500-3,500 triangles per character (figure ~2,960 incl.
-  screens, Leah ~3,430); one atlas and one material per character (the figure adds two
-  screen materials). Silhouettes faceted on purpose: 16 sides round the coat, 8-10 on
+- **Budget:** PS1-era, under 3,000 triangles per character with its screens and optional
+  parts (the people kit's `TRI_BUDGET` 2,990; see "People kit"); one atlas and one material
+  per character (screens and optional parts add their slots). Silhouettes faceted on purpose: 16 sides round the coat, 8-10 on
   limbs; the figure's head 12, Leah's head 16 columns spaced unevenly (dense across the
   face, sparse round the back) on 17 rings placed on the features.
 - **Leah's head (cinematic close-ups at 0.7-1 m):** brow ridge, eye sockets, cheekbones,
@@ -253,12 +358,11 @@ LIGHT on a maker's plate. `python3 art/ui/build_logo.py`.
 - **Textures:** power-of-two PNG, painted procedurally in the script (wool
   noise, fold streaks, seams, stains, grime), posterized, sampled nearest. Baked
   **ambient occlusion lives in vertex colour** (`Col` -> glTF `COLOR_0`, FBX vertex
-  colour; multiply it in the Unreal material). `T_SuitedFigure_D` is 256 px.
-  `T_Leah_D` is **512 px** so her face can carry a close-up: the body is painted at
-  256 px and doubled with nearest sampling (the same texels: the body keeps its 256
-  density), and the head, hair shell, ears and eyelids are painted at twice that density
-  in their regions (`paint_hi`). Still one texture and one material; UVs are in the
-  256-px region layout (normalised), so the half-texel inset is a whole texel at 512.
+  colour; multiply it in the Unreal material). Every shipped character texture is
+  256 px. Leah and the people kit's characters paint a **512 px source** (in
+  `textures/hires/`): the body at 256 px doubled with nearest sampling, the head, hair
+  shell, ears and eyelids at twice that density (`paint_hi`, `paint_face`); the shipped
+  256 px file is its box-filtered copy. UVs are in the 256-px region layout (normalised).
 - **Prelit screen light (figure only):** the custom vertex attribute `_ps1baked`
   (exported to glTF via `export_attributes`) holds the chest screen's cold under-glow
   and the rim light, baked in the authored pose. The web build adds it to the
@@ -288,14 +392,14 @@ LIGHT on a maker's plate. `python3 art/ui/build_logo.py`.
   them: Peter's `suit` (housings and webbing, `M_Peter_Suit`; hide the screens with it) and
   `badge` (the Depot 9 lanyard and clip, `M_Peter_Badge`), Dana's `apron` (`M_Dana_Apron`).
   All share the character's atlas.
-- **Kids' screens** carry the custom property `screenGain` 0.45 (a glTF node extra ->
+- **Dimmed screens** (the kids' 0.45, Leah's 0.3, the citizens' 0.6) carry the custom property `screenGain` (a glTF node extra ->
   `userData.screenGain`): `prepareLoadedModel` dims their static by it and gives a dimmed
   screen no halo or glint. Stickers are painted into the atlas (stars, a dinosaur, a sun,
   hearts) and placed as small octagon decals on the housings.
-- **Budgets (tris):** Leah 3,449; Peter 3,262 body + suit 558 + badge 152 + screens 96;
-  Dana 3,440 + apron 424; Milo 3,284 + screens 96; June 3,546 + screens 96. The kids keep
-  the adults' feature set (split thumb, jaw, lids, stickered suit) and so sit over the
-  ~2,000 aim.
+- **Budgets (tris, totals with screens and optional parts):** see the table under
+  "People kit" budgets in the build logs (`[<Name>] triangles: ...`); every character is
+  under 3,000. The kids keep the adults' feature set (split thumb, jaw, lids, stickered
+  suit).
 - **Leah's hair** is a dark, low-saturation brown (`#362e2b` family) so it stays brown under
   the warm sodium rim and reads dark ash in cold light (it shifted orange before).
 - **Idle:** `A_SuitedFigure_Idle` (12 s loop: a 6 s breath of a fraction of a degree,

@@ -181,6 +181,25 @@ export function softLimit(v: number, lo: number, hi: number, soft: number, delta
   return v < lo ? lo : v > hi ? hi : v;
 }
 
+/**
+ * One frame of look input into `out` (yaw/pitch, radians; pure, allocation-free, unit-tested):
+ * the mouse/stick deltas as Input gives them (`dx`, `dy`: subtracted, so +dy looks down), Invert Y
+ * applied BEFORE the look limit, so the soft band always damps the move actually made. (ENG r1:
+ * the band was handed the un-inverted dy, so with Invert Y it damped moves away from the edge
+ * and let moves into it run to a hard stop: the closet crack became a wall.)
+ */
+export function applyLook(out: { yaw: number; pitch: number }, dx: number, dy: number, invertY: boolean, limit: LookLimit | null): void {
+  const dyS = invertY ? -dy : dy;
+  out.yaw -= dx;
+  out.pitch -= dyS;
+  out.pitch = out.pitch < -1.45 ? -1.45 : out.pitch > 1.45 ? 1.45 : out.pitch;
+  if (limit) {
+    const soft = limit.soft ?? 0.12;
+    out.yaw = limit.yaw + softLimit(wrapAngle(out.yaw - limit.yaw), -limit.yawRange, limit.yawRange, soft, dx);
+    out.pitch = softLimit(out.pitch, limit.pitchMin, limit.pitchMax, soft, dyS);
+  }
+}
+
 /** Fraction of each breath cycle spent inhaling. */
 export const INHALE_FRACTION = 0.42;
 
@@ -252,6 +271,13 @@ export class PlayerController implements System {
    * control rotation (PlayerCameraManager ViewYawMin/Max, ViewPitchMin/Max).
    */
   lookLimit: LookLimit | null = null;
+
+  /**
+   * True: the body is out of play (the end card, a held title shot): no movement, gravity,
+   * look, footsteps, landings or breath; the camera stays where it is. SceneManager clears
+   * it on scene exit. Unreal: DisableInput + the movement component's MOVE_None.
+   */
+  frozen = false;
 
   private world: CollisionWorld | null = null;
   private eye = DEFAULT_TUNING.eyeStand;
@@ -340,17 +366,14 @@ export class PlayerController implements System {
     const input = ctx.input;
     const t = this.tuning;
     const st = this.state;
+    if (this.frozen) {
+      this.freeze(ctx);
+      return;
+    }
 
     // ----- look (raw mouse; stick curve lives in Input) -----
     const look = input.getLook(dt, ctx.settings.get('sensitivity'));
-    this.yaw -= look.dx;
-    this.pitch -= look.dy * (ctx.settings.get('invertY') ? -1 : 1);
-    this.pitch = THREE.MathUtils.clamp(this.pitch, -1.45, 1.45);
-    if (this.lookLimit) {
-      const L = this.lookLimit;
-      this.yaw = L.yaw + softLimit(wrapAngle(this.yaw - L.yaw), -L.yawRange, L.yawRange, L.soft ?? 0.12, look.dx);
-      this.pitch = softLimit(this.pitch, L.pitchMin, L.pitchMax, L.soft ?? 0.12, look.dy);
-    }
+    applyLook(this, look.dx, look.dy, ctx.settings.get('invertY'), this.lookLimit);
 
     // ----- crouch (toggle or hold, per settings); standing is refused (and queued) under a low ceiling -----
     if (ctx.settings.get('crouchMode') === 'hold') {
@@ -681,6 +704,24 @@ export class PlayerController implements System {
       this.staminaEvent.value = st.stamina;
       ctx.events.emit('player:stamina', this.staminaEvent);
     }
+  }
+
+  /** A frozen frame: everything that moves or sounds is at rest (no step, landing or breath can start). */
+  private freeze(ctx: GameContext): void {
+    this.velocity.set(0, 0, 0);
+    this.vy = 0;
+    this.dip = this.dipVel = 0;
+    this.edgeFrames = 0;
+    this.bobAmp = this.runBlend = 0;
+    this.gliding = false;
+    this.phaseRate = 0;
+    const st = this.state;
+    st.moving = st.running = false;
+    st.grounded = true;
+    this.breath.intensity = 0;
+    this.effortDepth = 0;
+    this.breathLock = 0;
+    if (ctx.renderer) ctx.renderer.exertion = 0;
   }
 
   /** 'player:footstep' with the reused payload (lastStep already describes the step). */

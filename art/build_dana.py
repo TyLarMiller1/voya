@@ -16,6 +16,9 @@ apron, its neck strap and waist ties, a tea towel tucked at her right hip. Hide
 
 Writes: art/source/SK_Dana.blend, art/textures/T_Dana_D.png, art/export/unreal/SK_Dana.fbx,
 public/assets/models/dana.glb, art/previews/SK_Dana_{front,threequarter,side,back,head_*}.png
+
+Takes: A_Dana_Idle, A_Dana_Stir (1.4: stirring the pan, the left hand on the worktop), A_Dana_Talk (a talking beat, the
+left hand: the right holds the spoon).
 """
 
 import math
@@ -28,6 +31,7 @@ import bpy  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 import charkit as ck  # noqa: E402
 import peoplekit as pk  # noqa: E402
+import actingtakes as at  # noqa: E402
 from charkit import Ring, prof, frame_for, FRONT, UP  # noqa: E402
 from peoplekit import (R_TOP, R_SLEEVE, R_COLLAR, R_A, R_B, R_STRAP, R_METAL, R_LANYARD, R_HAIR,  # noqa: E402
                        R_HAIR_LOCK, R_SKIN, R_PANTS, R_BOOT, R_SOLE, R_CAP, R_SMALL, R2, hexa)
@@ -338,7 +342,9 @@ def main():
     meshes = [(body, ck.make_material(f'M_{NAME}', img)), (apron, ck.make_material(f'M_{NAME}_Apron', img))]
     pose = pk.idle(10.0, A_POSE, arm_in=2.5, breath=5.0, sway=0.6, head_bow=1.5, nod=0.8, neck=3.5, head_turn=1.0, elbow=7.0,
                    clav_drop=3.0, blinks=(1.2, 4.4, 8.1), lid_open=HEAD.lid_open, pelvis_shift=0.012)
-    ao, _, actions = pk.finish(NAME, 'dana.glb', meshes, HEAD, J, A_POSE, pose, 10.0, height=1.65)
+    ao, _, actions = pk.finish(NAME, 'dana.glb', meshes, HEAD, J, A_POSE, pose, 10.0, height=1.65,
+                               takes=[lambda a: at.stir(a, NAME, a_pose=A_POSE, arm_in=2.5),        # the acting takes
+                                      lambda a: at.gesture(a, NAME, pose, seconds=2.6, side='l', size=0.8)])
     pk.previews(NAME, 1.65, FLAGS, HEAD, ao, actions)
     pk.save_blend(NAME, img)
 

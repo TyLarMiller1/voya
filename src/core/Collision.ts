@@ -102,7 +102,8 @@ export class CollisionWorld {
     this.lastSoft = null;
     for (let iter = 0; iter < 4; iter++) {
       let moved = false;
-      for (const b of this.boxes) {
+      for (let bi = 0; bi < this.boxes.length; bi++) {
+        const b = this.boxes[bi];
         if (b.max.y <= feetY + (b.soft ? SOFT_CLEAR : stepHeight) || b.min.y >= headY) continue;
         const p = this.toLocal(b, pos.x, pos.z, _local);
         const qx = Math.max(b.min.x, Math.min(p.x, b.max.x));
@@ -161,7 +162,8 @@ export class CollisionWorld {
     let bestY = -Infinity;
     let surface: Surface = 'concrete';
     const r = radius * 0.5;
-    for (const b of this.boxes) {
+    for (let bi = 0; bi < this.boxes.length; bi++) {
+      const b = this.boxes[bi];
       const top = b.max.y;
       if (top > feetY + stepHeight || b.soft) continue;
       if (found && top <= bestY) continue;
@@ -180,7 +182,8 @@ export class CollisionWorld {
   /** Lowest ceiling above (x,z) starting at feetY (for "can I stand up?"). */
   ceilingAt(x: number, z: number, feetY: number, radius: number): number {
     let best = Infinity;
-    for (const b of this.boxes) {
+    for (let bi = 0; bi < this.boxes.length; bi++) {
+      const b = this.boxes[bi];
       if (b.min.y <= feetY + 0.05) continue;
       const p = this.toLocal(b, x, z, _local);
       if (p.x < b.min.x - radius || p.x > b.max.x + radius || p.z < b.min.z - radius || p.z > b.max.z + radius) continue;
@@ -196,7 +199,8 @@ export class CollisionWorld {
   raycast(origin: THREE.Vector3, dir: THREE.Vector3, maxDist: number): Readonly<RayHit> | null {
     let bestDist = Infinity;
     let bestBox: BoxCollider | null = null;
-    for (const b of this.boxes) {
+    for (let bi = 0; bi < this.boxes.length; bi++) {
+      const b = this.boxes[bi];
       _box.min.copy(b.min);
       _box.max.copy(b.max);
       if (b.rotY) {

@@ -2102,7 +2102,9 @@ def finish(name, glb, meshes, H, J, a_pose, pose_fn, seconds, extra_mats=None, a
     meshes: [(object, material)] (the first is SK_<name>, the body; screens named
     screen_front / screen_back skip the bake); bake AO into each, rig to skeleton(J, H),
     rebind to the A-pose rest (arms raised a_pose degrees), key the idle `A_<anim>_Idle`
-    (pose_fn over `seconds`, feet planted) and every extra Take, cull the faces no pose can
+    (pose_fn over `seconds`, feet planted) and every extra take (a Take, or a keyer
+    f(armature) -> action such as `lambda ao: actingtakes.stir(ao, name)`; keyed before the
+    cull so their poses count as stress poses), cull the faces no pose can
     show (charkit.cull_hidden_faces: the head under the hair, limb ends inside the trunk,
     the body under a fixed housing), decimate hands, feet and limbs down to `budget`
     triangles if still over (charkit.decimate_to_budget), export the GLB (every take a clip) and the FBX (every
@@ -2139,7 +2141,10 @@ def finish(name, glb, meshes, H, J, a_pose, pose_fn, seconds, extra_mats=None, a
     plant = lambda a, t: ck.plant_feet(a, rest_ankles)  # noqa: E731
     actions = [key_take(ao, f'A_{anim}_Idle', seconds, 30, pose_fn, step=idle_step, post=plant)]
     for tk in takes:
-        actions.append(key_take(ao, f'A_{anim}_{tk.name}', tk.seconds, 30, tk.pose_fn, step=tk.step, post=plant if tk.plant else None))
+        if isinstance(tk, Take):
+            actions.append(key_take(ao, f'A_{anim}_{tk.name}', tk.seconds, 30, tk.pose_fn, step=tk.step, post=plant if tk.plant else None))
+        else:  # a keyer: f(armature) -> its action (art/lib/actingtakes.py: lambda ao: at.stir(ao, NAME, ...))
+            actions.append(tk(ao))
     ao.animation_data.action = actions[0]
     solid = [o for o in obs if not o.name.startswith('screen_')]
     if cull and not os.environ.get('PK_NO_CULL'):  # PK_NO_CULL=1: debug a build without the cull

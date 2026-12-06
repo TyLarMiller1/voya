@@ -121,7 +121,7 @@ function setup() {
     startScene: 'start',
     order: [],
     scenes: Object.fromEntries(
-      ['start', 'good', 'other', 'broken', 'p1', 'slow', 'based'].map((id) => [id, { title: id, module: id === 'p1' ? null : id, next: null }]),
+      ['start', 'good', 'other', 'broken', 'p1', 'slow', 'based'].map((id) => [id, { title: id, module: id === 'p1' ? null : id }]),
     ),
   };
   // 'slow' (scenes.json fades): fades in over 3 s and leaves with a hard cut

@@ -345,6 +345,13 @@ export const SYNTH_LEVELS = {
   wetStairsRms400: 10 ** (-24 / 20),
   /** scream (P.1, the mother's scream, off screen): one held "Lee-ah!" vowel glide; loudest 400 ms -16 dBFS RMS. */
   screamRms400: 10 ** (-16 / 20),
+  /**
+   * kidsPlay (amb.1_4.kids): two children playing; loudest 0.5 s -24 dBFS RMS in the buffer.
+   * 1.4 plays it positioned on the rug at BED.kids (peterHome.ts), the room's loudest layer.
+   */
+  kidsRms500: 10 ** (-24 / 20),
+  /** houseClatter (amb.1_4.clatter): cutlery, a plate, a chair, a cupboard; loudest 0.5 s -26 dBFS RMS. */
+  clatterRms500: 10 ** (-26 / 20),
 } as const;
 
 /** Render a named placeholder (one channel). Deterministic per name (seeded). */
@@ -390,6 +397,10 @@ export function synthNamed(name: AudioSynthName | string, sr: number): Float32Ar
       return synthWetStairs(sr, 0x57a1);
     case 'scream':
       return synthScream(sr, 0x5c4e);
+    case 'kidsPlay':
+      return synthKids(sr, 0x41d5);
+    case 'houseClatter':
+      return synthClatter(sr, 0xc1a7);
     default:
       return null;
   }
@@ -2013,4 +2024,214 @@ function synthScream(sr: number, seed: number): Float32Array<ArrayBuffer> {
     out[i] = (f1.run(src) * 1.0 + f2.run(src) * 0.6 + f3.run(src) * 0.25) * a;
   }
   return levelTo(out, sr, 0.4, SYNTH_LEVELS.screamRms400, 0.9);
+}
+
+/** Seconds of the kids' din loop (amb.1_4.kids) and of the house's clatter loop (amb.1_4.clatter). */
+export const KIDS_SEC = 12;
+export const CLATTER_SEC = 10;
+
+/**
+ * kidsPlay (amb.1_4.kids, 1.4's living room): two children playing on the rug, heard
+ * from across a small loud room: bursts of excited sing-song chatter (f0 260-460 Hz,
+ * leaping between syllables, child formants over an adult's), the odd squeal and run
+ * of breathy laughs, plastic toys knocked together. Deliberately not the placeholder
+ * voice (sfx.voice.murmur, f0 ~200 Hz, even phrases): a kid's timbre and rhythm, so the
+ * din never reads as someone speaking a line. Band-limited 280 Hz-3.8 kHz; a seamless
+ * KIDS_SEC loop (quiet at the seam); its loudest 0.5 s at SYNTH_LEVELS.kidsRms500.
+ * Effects bus: it ducks under speech like the rest of the room.
+ */
+function synthKids(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const N = Math.round(sr * KIDS_SEC);
+  const VOWELS: Array<[number, number, number]> = [
+    [880, 1300, 2900],
+    [340, 2700, 3500],
+    [360, 1050, 2700],
+    [640, 2200, 3000],
+    [700, 1000, 2900],
+    [780, 1450, 2850],
+  ];
+  // kind 0 chatter, 1 a laugh's "ha", 2 a squeal; kid 0 June, 1 Milo
+  type Syl = { a: number; b: number; kind: number; kid: number; v: number; amp: number; f0: number; f1: number };
+  const syl: Syl[] = [];
+  for (let kid = 0; kid < 2; kid++) {
+    let t = 0.3 + kid * 0.9 + r() * 0.4;
+    const base = kid === 0 ? 400 : 290;
+    while (t < KIDS_SEC - 0.7) {
+      const roll = r();
+      if (roll < 0.62) {
+        // a burst of chatter: 3-8 quick syllables, the pitch leaping
+        const k = 3 + Math.floor(r() * 6);
+        for (let j = 0; j < k && t < KIDS_SEC - 0.5; j++) {
+          const d = 0.08 + r() * 0.12;
+          const p = base * (0.85 + r() * 0.4);
+          syl.push({ a: t, b: t + d, kind: 0, kid, v: Math.floor(r() * VOWELS.length), amp: 0.6 + 0.4 * r(), f0: p, f1: p * (0.88 + r() * 0.3) });
+          t += d + 0.015 + r() * 0.04;
+        }
+      } else if (roll < 0.85) {
+        // a laugh: 4-6 breathy "ha"s, falling
+        const k = 4 + Math.floor(r() * 3);
+        let p = base * 1.25;
+        for (let j = 0; j < k && t < KIDS_SEC - 0.5; j++) {
+          syl.push({ a: t, b: t + 0.075, kind: 1, kid, v: 0, amp: 0.75 - j * 0.06, f0: p, f1: p * 0.94 });
+          p *= 0.95;
+          t += 0.125 + r() * 0.02;
+        }
+      } else {
+        // a squeal: one held, rising "eee"
+        const d = 0.22 + r() * 0.2;
+        syl.push({ a: t, b: t + d, kind: 2, kid, v: 1, amp: 0.7, f0: base * 1.5, f1: base * 2.1 });
+        t += d;
+      }
+      t += 0.35 + r() * 1.3;
+    }
+  }
+  const out = new Float32Array(N);
+  const Q = [5, 8, 10];
+  for (let kid = 0; kid < 2; kid++) {
+    const mine = syl.filter((s) => s.kid === kid);
+    const F = [new Biquad('bandpass', sr, 700, Q[0]), new Biquad('bandpass', sr, 1800, Q[1]), new Biquad('bandpass', sr, 3000, Q[2])];
+    const cur = [700, 1800, 3000];
+    const glottis = new Biquad('lowpass', sr, 1600, 0.7);
+    const glide = Math.pow(Math.exp(-1 / (0.02 * sr)), 32);
+    const fs = kid === 0 ? 1.06 : 1;
+    let ph = 0;
+    let si = 0;
+    let vow = VOWELS[0];
+    for (let i = 0; i < N; i++) {
+      const tt = i / sr;
+      while (si < mine.length - 1 && tt > mine[si].b + 0.02) si++;
+      const s = mine[si];
+      let g = 0;
+      let breath = 0.3;
+      let f0 = 300;
+      if (s && tt >= s.a && tt < s.b) {
+        const u = (tt - s.a) / (s.b - s.a);
+        const at = s.kind === 1 ? 0.01 : 0.02;
+        g = s.amp * Math.min(1, (tt - s.a) / at) * (s.b - tt < 0.03 ? (s.b - tt) / 0.03 : 1);
+        if (s.kind === 1) g *= Math.exp(-u * 1.6);
+        breath = s.kind === 1 ? 0.75 : s.kind === 2 ? 0.15 : 0.32;
+        f0 = s.f0 + (s.f1 - s.f0) * u;
+        vow = VOWELS[s.v];
+      }
+      const dt = (f0 * (1 + 0.015 * Math.sin(2 * Math.PI * 5.5 * tt))) / sr;
+      ph += dt;
+      if (ph >= 1) ph -= 1;
+      const src = (glottis.run(2 * ph - 1 - polyBlep(ph, dt)) * (1 - breath) + (r() * 2 - 1) * breath) * g;
+      if ((i & 31) === 0) {
+        for (let k = 0; k < 3; k++) {
+          cur[k] = vow[k] * fs + (cur[k] - vow[k] * fs) * glide;
+          F[k].set(cur[k], Q[k]);
+        }
+      }
+      out[i] += (F[0].run(src) + F[1].run(src) * 0.8 + F[2].run(src) * 0.3) * (kid === 0 ? 1 : 0.85);
+    }
+  }
+  // plastic toys: blocks knocked together, a truck's wheels on the boards, in little runs
+  const toy = [new Resonator(1850, 0.012, sr), new Resonator(2900, 0.008, sr), new Resonator(640, 0.02, sr)];
+  const knocks: Array<[number, number]> = [];
+  let tk = 0.8 + r() * 0.6;
+  while (tk < KIDS_SEC - 0.4) {
+    const k = 1 + Math.floor(r() * 4);
+    for (let j = 0; j < k; j++) {
+      knocks.push([tk, 0.5 + r() * 0.5]);
+      tk += 0.09 + r() * 0.18;
+    }
+    tk += 0.8 + r() * 2.2;
+  }
+  let ki = 0;
+  for (let i = 0; i < N; i++) {
+    let hit = 0;
+    if (ki < knocks.length && i / sr >= knocks[ki][0]) hit = knocks[ki++][1];
+    out[i] += (toy[0].run(hit * 0.04) * 1.2 + toy[1].run(hit * 0.04) * 0.7 + toy[2].run(hit * 0.04) * 0.5) * 0.9;
+  }
+  const band = [new Biquad('highpass', sr, 280, 0.7), new Biquad('highpass', sr, 280, 0.7), new Biquad('lowpass', sr, 3800, 0.7), new Biquad('lowpass', sr, 3800, 0.7)];
+  for (let i = 0; i < N; i++) {
+    let y = out[i];
+    for (const f of band) y = f.run(y);
+    out[i] = y;
+  }
+  // a seamless loop: nothing is scheduled in the last 0.4 s; 30 ms ramps at both ends
+  const ramp = Math.round(0.03 * sr);
+  for (let i = 0; i < ramp; i++) {
+    out[i] *= i / ramp;
+    out[N - 1 - i] *= i / ramp;
+  }
+  return levelTo(out, sr, 0.5, SYNTH_LEVELS.kidsRms500);
+}
+
+/**
+ * houseClatter (amb.1_4.clatter, 1.4's kitchen and table): a family house getting
+ * dinner ready, under everything: cutlery set down and clinking (bright inharmonic
+ * metal), a plate onto the oilcloth, a chair dragged on the boards, a cupboard door,
+ * spaced 0.5-2 s apart at random. A seamless CLATTER_SEC loop; its loudest 0.5 s at
+ * SYNTH_LEVELS.clatterRms500.
+ */
+function synthClatter(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const N = Math.round(sr * CLATTER_SEC);
+  const out = new Float32Array(N);
+  type Ev = { t: number; kind: number; amp: number; f: number };
+  const evs: Ev[] = [];
+  let t = 0.4;
+  while (t < CLATTER_SEC - 0.8) {
+    const roll = r();
+    const kind = roll < 0.5 ? 0 : roll < 0.72 ? 1 : roll < 0.88 ? 2 : 3;
+    evs.push({ t, kind, amp: 0.5 + 0.5 * r(), f: 0.9 + r() * 0.25 });
+    if (kind === 0 && r() < 0.6) evs.push({ t: t + 0.07 + r() * 0.08, kind: 0, amp: 0.4 + 0.3 * r(), f: 0.9 + r() * 0.3 });
+    t += 0.5 + r() * 1.5;
+  }
+  for (const e of evs) {
+    const i0 = Math.round(e.t * sr);
+    if (e.kind === 0) {
+      // cutlery: a fork on a fork, three inharmonic partials ringing ~0.15 s
+      const p0 = new Resonator(2350 * e.f, 0.09, sr);
+      const p1 = new Resonator(3810 * e.f, 0.06, sr);
+      const p2 = new Resonator(5230 * e.f, 0.04, sr);
+      const len = Math.round(0.3 * sr);
+      for (let i = 0; i < len && i0 + i < N; i++) {
+        const x = i < 40 ? (r() * 2 - 1) * (1 - i / 40) : 0;
+        out[i0 + i] += (p0.run(x) * 0.6 + p1.run(x) * 0.4 + p2.run(x) * 0.25) * e.amp * 0.05;
+      }
+    } else if (e.kind === 1) {
+      // a plate set down: a dull china knock and a short ring
+      const knock = new Resonator(420 * e.f, 0.02, sr);
+      const ring = new Resonator(1650 * e.f, 0.07, sr);
+      const len = Math.round(0.25 * sr);
+      for (let i = 0; i < len && i0 + i < N; i++) {
+        const x = i < 60 ? (r() * 2 - 1) * (1 - i / 60) : 0;
+        out[i0 + i] += (knock.run(x) * 0.5 + ring.run(x) * 0.22) * e.amp * 0.06;
+      }
+    } else if (e.kind === 2) {
+      // a chair dragged a little on the boards: stick-slip judder through a woody band
+      const bp = new Biquad('bandpass', sr, 520 * e.f, 3);
+      const body = new Resonator(190, 0.03, sr);
+      const len = Math.round((0.22 + r() * 0.18) * sr);
+      let jud = 0;
+      for (let i = 0; i < len && i0 + i < N; i++) {
+        const u = i / len;
+        jud += (38 + 20 * u) / sr;
+        if (jud >= 1) jud -= 1;
+        const x = (r() * 2 - 1) * (jud < 0.3 ? 1 : 0.25) * Math.sin(Math.PI * u);
+        out[i0 + i] += (bp.run(x) * 0.5 + body.run(x * 0.02) * 0.4) * e.amp;
+      }
+    } else {
+      // a cupboard door: a soft wooden clap
+      const wood = new Resonator(260 * e.f, 0.03, sr);
+      const len = Math.round(0.2 * sr);
+      for (let i = 0; i < len && i0 + i < N; i++) {
+        const x = i < 80 ? (r() * 2 - 1) * (1 - i / 80) : 0;
+        out[i0 + i] += wood.run(x) * e.amp * 0.08;
+      }
+    }
+  }
+  const hp = new Biquad('highpass', sr, 120, 0.7);
+  const lp = new Biquad('lowpass', sr, 7000, 0.7);
+  for (let i = 0; i < N; i++) out[i] = lp.run(hp.run(out[i]));
+  const ramp = Math.round(0.03 * sr);
+  for (let i = 0; i < ramp; i++) {
+    out[i] *= i / ramp;
+    out[N - 1 - i] *= i / ramp;
+  }
+  return levelTo(out, sr, 0.5, SYNTH_LEVELS.clatterRms500);
 }

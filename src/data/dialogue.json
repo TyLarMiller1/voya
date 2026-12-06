@@ -107,7 +107,7 @@
     "1_4_june_tall_man": {
       "scene": "1_4",
       "lines": [
-        { "id": "1_4_060_june", "speaker": "june", "direction": "to no one in particular, quietly; nobody reacts", "text": "The tall man waves at me sometimes.", "duration": 2.6 }
+        { "id": "1_4_060_june", "speaker": "june", "direction": "to no one in particular, quietly; nobody reacts", "text": "The tall man waves at me sometimes.", "duration": 2.6, "volume": 0.4 }
       ]
     },
     "1_4_back_step": {
