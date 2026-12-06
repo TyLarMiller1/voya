@@ -539,6 +539,10 @@ export default class OkoyeShop extends BaseScene {
       ctx.events.on('dialogue:lineEnd', ({ id }) => {
         this.armCues('lineEnd', id);
       }),
+      // the greet cut short before "Mrs. Adeyemi's...": the suit still slides over (never stranded)
+      ctx.events.on('dialogue:sequenceEnd', ({ id }) => {
+        if (id === '1_2_greet' && this.alive && this.slideT < 0 && !ctx.flags.get('1_2_slid')) this.startSlide();
+      }),
       ctx.events.on('interact:use', ({ id }) => {
         if (id === '1_2_screen') this.suit.visible = false;
       }),

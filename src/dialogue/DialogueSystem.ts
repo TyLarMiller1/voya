@@ -227,6 +227,8 @@ export function ringSpec(ring: boolean | PhoneRing | undefined): RingSpec | null
 }
 
 const LOCK_OWNERS: Record<DialogueChannel, string> = { main: 'dialogue:main', phone: 'dialogue:phone' };
+/** Duck owner of the hold between two cutscene lines (see 'Speech ducking'). */
+const GAP_OWNERS: Record<DialogueChannel, string> = { main: 'dialogue:main:gap', phone: 'dialogue:phone:gap' };
 function lockOwner(channel: DialogueChannel): string {
   return LOCK_OWNERS[channel];
 }
@@ -299,7 +301,22 @@ const VOICE_TAIL = 0.25;
  * Speech ducking: held while a spoken line is up, and through a pause
  * shorter than DUCK_GAP_HOLD before the next spoken line of the sequence (a
  * short `delay`), so the room does not swell up between two lines; released
- * at once before a longer pause, a `waitFor` or a "sound" line.
+ * at once before a longer pause, a `waitFor` or a "sound" line. A cutscene
+ * plays its lines one by one (playLine, one run each): when such a line ends
+ * while the state is 'cutscene', the duck is held up to DUCK_GAP_HOLD more
+ * (owner `dialogue:<channel>:gap`) and the next line on the channel takes it
+ * over, so it never releases and re-grabs between two lines of a cut (FEEL
+ * r2 #7); the state leaving 'cutscene', a stop or a scene exit lets it go.
+ *
+ * Progression lines (sequence `"progression": true`): the lines a scene's
+ * progress waits on. While one plays on a channel, `progressionPlaying`
+ * is true (InteractionSystem holds every prompt, so an examine or an
+ * interactable's cutscene cannot cut it), and a play() of a non-progression
+ * sequence on that channel waits for it to end (one waiting play per
+ * channel: a newer one replaces it, which resolves false; stop() drops it).
+ * playLine of a progression sequence's line is a progression run too. A
+ * cutscene still stops 'main' (it owns the frame) and QUIT TO TITLE stops
+ * everything, so scene code that awaits one must advance on `false` too.
  *
  * Not read yet (the schema and the validator know it, nothing plays it):
  * `line.choices` (Phase 5 adds a 'choice' phase that waits like 'wait' does
@@ -311,6 +328,10 @@ export class DialogueSystem implements System {
   private runs: Record<DialogueChannel, Run | null> = { main: null, phone: null };
   /** Game time the AudioContext has existed without running while the game is not paused (see RING_AUDIO_GRACE). */
   private audioStallT = 0;
+  /** Seconds the gap duck is still held after a cutscene line ended, per channel (0: not held). */
+  private gapT: Record<DialogueChannel, number> = { main: 0, phone: 0 };
+  /** A non-progression play waiting for the progression run on its channel to end. */
+  private waiting: Record<DialogueChannel, { id: string; seq: DialogueSequence; resolve: (b: boolean) => void } | null> = { main: null, phone: null };
 
   init(ctx: GameContext): void {
     this.ctx = ctx;
@@ -356,6 +377,11 @@ export class DialogueSystem implements System {
       if (r?.phase === 'line' && r.line) return r.line.id;
     }
     return null;
+  }
+
+  /** True while a progression sequence plays on 'main' (InteractionSystem holds the prompts). */
+  get progressionPlaying(): boolean {
+    return !!this.runs.main?.seq.progression;
   }
 
   /** True while a lockInput sequence plays: Leah can't move, look or examine. */
@@ -421,7 +447,7 @@ export class DialogueSystem implements System {
       // the timeline does the timing: no condition, delay or wait; a phone call's line keeps the phone voice
       const single: DialogueLine = { ...line, if: undefined, delay: undefined, waitFor: undefined };
       if (seq.phoneCall && !single.delivery) single.phone = true;
-      const out: DialogueSequence = { scene: seq.scene, lockInput, lines: [single] };
+      const out: DialogueSequence = { scene: seq.scene, lockInput, progression: seq.progression, lines: [single] };
       this.lineSeqs.set(key, out);
       return out;
     }
@@ -429,8 +455,22 @@ export class DialogueSystem implements System {
   }
 
   private start(id: string, seq: DialogueSequence, channel: DialogueChannel): Promise<boolean> {
+    // a progression line on this channel is never cut by an ordinary play: that play waits for it
+    if (!seq.progression && this.runs[channel]?.seq.progression) {
+      this.waiting[channel]?.resolve(false);
+      return new Promise<boolean>((resolve) => (this.waiting[channel] = { id, seq, resolve }));
+    }
+    return this.begin(id, seq, channel);
+  }
+
+  private begin(id: string, seq: DialogueSequence, channel: DialogueChannel): Promise<boolean> {
     const sequenceId = id;
-    this.stop(channel);
+    // preempt what plays here; the gap duck stays for the new run's first line to take over. A play
+    // waiting for a progression run goes on waiting when another progression run replaces it.
+    const waiting = seq.progression ? this.waiting[channel] : null;
+    this.waiting[channel] = null;
+    this.stopChannel(channel, true);
+    this.waiting[channel] = waiting;
     const gen = ++this.gens[channel];
     let resolve!: (b: boolean) => void;
     const done = new Promise<boolean>((r) => (resolve = r));
@@ -757,19 +797,31 @@ export class DialogueSystem implements System {
 
   /** Stop what plays on `channel`, or on every channel (promises resolve false). Safe to call any time. */
   stop(channel?: DialogueChannel): void {
-    for (const ch of DIALOGUE_CHANNELS) {
-      if (channel && ch !== channel) continue;
-      const run = this.runs[ch];
-      if (!run) continue;
-      this.gens[ch]++;
-      this.finish(run, false);
+    for (const ch of DIALOGUE_CHANNELS) if (!channel || ch === channel) this.stopChannel(ch, false);
+  }
+
+  /** Stop one channel: its run, the play waiting on it, and (unless `keepGap`) the gap duck. */
+  private stopChannel(ch: DialogueChannel, keepGap: boolean): void {
+    const w = this.waiting[ch];
+    if (w) {
+      this.waiting[ch] = null;
+      w.resolve(false);
     }
+    if (!keepGap) this.gapOff(ch);
+    const run = this.runs[ch];
+    if (!run) return;
+    this.gens[ch]++;
+    this.finish(run, false);
   }
 
   update(dt: number): void {
     this.audioStallT = this.audioStopped() ? this.audioStallT + dt : 0;
     for (let c = 0; c < DIALOGUE_CHANNELS.length; c++) {
-      const run = this.runs[DIALOGUE_CHANNELS[c]];
+      const ch = DIALOGUE_CHANNELS[c];
+      // the gap duck between two cutscene lines: held while the cutscene runs, at most DUCK_GAP_HOLD
+      if (this.gapT[ch] > 0 && (this.gapT[ch] <= dt || this.ctx.state !== 'cutscene')) this.gapOff(ch);
+      else if (this.gapT[ch] > 0) this.gapT[ch] -= dt;
+      const run = this.runs[ch];
       if (!run) continue;
       if (run.seq.phoneCall) this.syncPanel(run);
       // A few instant transitions (skipped lines, zero delays) may happen in one frame.
@@ -989,6 +1041,15 @@ export class DialogueSystem implements System {
     if (run.ducking === on) return;
     run.ducking = on;
     this.ctx.audio.duck(lockOwner(run.channel), on);
+    // a new line took the duck over from the gap hold (added first, so the bus never moves)
+    if (on) this.gapOff(run.channel);
+  }
+
+  /** Release the gap duck held after a cutscene line (no-op when none is held). */
+  private gapOff(ch: DialogueChannel): void {
+    if (this.gapT[ch] <= 0) return;
+    this.gapT[ch] = 0;
+    this.ctx.audio.duck(GAP_OWNERS[ch], false);
   }
 
   /** A line's time is up. The speech duck stays on: the next step decides (see 'next'), finish() always releases it. */
@@ -1004,6 +1065,11 @@ export class DialogueSystem implements System {
     if (run.phase === 'done') return;
     const wasLine = run.phase === 'line';
     run.phase = 'done';
+    // a cutscene's line (a one-line run) played through: hold the duck over the gap to its next line
+    if (completed && run.ducking && run.seq.lines.length === 1 && this.ctx.state === 'cutscene' && this.lineSeqs.get(run.id) === run.seq) {
+      this.ctx.audio.duck(GAP_OWNERS[run.channel], true);
+      this.gapT[run.channel] = DUCK_GAP_HOLD;
+    }
     this.setDuck(run, false);
     run.waitOff?.();
     run.waitOff = null;
@@ -1033,5 +1099,11 @@ export class DialogueSystem implements System {
     if (wasLine && run.line) this.ctx.events.emit('dialogue:lineEnd', { id: run.line.id });
     this.ctx.events.emit('dialogue:sequenceEnd', { id: run.id, completed });
     run.resolve(completed);
+    // a play that waited for this progression run starts now (unless something else took the channel)
+    const w = this.waiting[run.channel];
+    if (w && run.seq.progression && !this.runs[run.channel]) {
+      this.waiting[run.channel] = null;
+      void this.begin(w.id, w.seq, run.channel).then(w.resolve);
+    }
   }
 }

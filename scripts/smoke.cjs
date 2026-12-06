@@ -2527,6 +2527,56 @@ async function walkToWorkFixes(browser) {
   await page.close();
 }
 
+/**
+ * ART r2 #1: city windows are glass, never holes to the sky. The clear colour turned
+ * magenta, Leah faces facades broadside (1.1b: her street both sides, Main Street's
+ * shops) and looks out of Okoye's window (1.2); the 15-bit pass (320x240, before the
+ * post shader) must hold no magenta pixel where the facade fills the view.
+ */
+async function cityWindows(browser) {
+  const views = {
+    '1_1b': [
+      // [x, z, yawDeg, pitchDeg]: yaw -90 faces +X (the east fronts), 90 faces -X
+      [2.0, 0.0, -90, 8], [2.0, -11, -90, 8], [2.0, -20, -90, 8], [-2.0, 3.0, 90, 8], [-2.0, -19, 90, 8], [17, -46, 180, -6], [33, -47, 180, 8], [24, -47, 180, 8],
+    ],
+    '1_2': [[0, 0.5, 180, -4]],
+  };
+  for (const scene of Object.keys(views)) {
+    const page = await newPage(browser, `city-windows-${scene}`);
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=${scene}`);
+    await until(page, (s) => window.__game?.scenes.current?.id === s && !window.__game.scenes.isLoading, scene);
+    await frames(page, 10);
+    const res = [];
+    for (const [x, z, yaw, pitch] of views[scene]) {
+      const n = await page.evaluate(async ([x, z, yaw, pitch]) => {
+        const g = window.__game;
+        const s = g.scenes.current;
+        g.cutscenes.stop();
+        g.dialogue.stop();
+        s.scene.background = new (s.scene.fog.color.constructor)(1, 0, 1);
+        const gr = s.collision.groundAt(x, z, 0.5, 1);
+        g.player.teleport([x, gr ? gr.y : 0, z], (yaw * Math.PI) / 180);
+        g.player.yaw = (yaw * Math.PI) / 180;
+        g.player.pitch = (pitch * Math.PI) / 180;
+        await new Promise((r) => { let k = 0; const f = () => (++k >= 4 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        const R = g.renderer;
+        const buf = new Uint8Array(320 * 240 * 4);
+        // the 15-bit pass (RGBA8; the scene target itself is half float): magenta stays magenta
+        R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+        let m = 0;
+        for (let i = 0; i < buf.length; i += 4) if (buf[i] > 180 && buf[i + 1] < 80 && buf[i + 2] > 180) m++;
+        return m;
+      }, [x, z, yaw, pitch]);
+      res.push({ at: [x, z, yaw], magenta: n });
+    }
+    await shot(page, `city-windows-${scene}.png`);
+    // a pane lost is hundreds of pixels; a few single-pixel cracks at mesh seams (art, not windows) are tolerated
+    check(`${scene}: city windows and shop windows are glass, no hole to the clear colour (magenta pixels in the scene pass)`, res.every((r) => r.magenta <= 12), JSON.stringify(res));
+    check(`${scene}: no console errors (city windows)`, page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
+}
+
 // ---------------------------------------------------------------- part 5
 /** The UI at one window size: title, pause, settings, controls (glyphs + swap), captions with lift, NO SIGNAL. */
 async function uiShots(browser, w, h, suffix) {
@@ -2873,7 +2923,7 @@ async function characterKits(browser) {
   // so stopping it also stops every child and frees the port for the next run.
   const root = path.join(__dirname, '..');
   const viteBin = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js');
-  const server = spawn(process.execPath, [viteBin, 'preview', '--port', String(PORT), '--strictPort'], { cwd: root, stdio: 'pipe', detached: process.platform !== 'win32' });
+  const server = spawn(process.execPath, [viteBin, 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { cwd: root, stdio: 'pipe', detached: process.platform !== 'win32' });
   const stopServer = () => {
     try {
       if (process.platform !== 'win32') process.kill(-server.pid, 'SIGTERM');
@@ -2887,7 +2937,7 @@ async function characterKits(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, prologueP1, prologueP2, prologueFixes, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, cutscene };
+    const CHECKS = { cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, prologueP1, prologueP2, prologueFixes, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -2924,6 +2974,7 @@ async function characterKits(browser) {
       await okoyeShop(browser);
       await okoyeBench(browser);
       await characterKits(browser);
+      await cityWindows(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {

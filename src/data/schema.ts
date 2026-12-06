@@ -101,6 +101,16 @@ export interface DialogueSequence {
    */
   phoneCall?: PhoneCall;
   lockInput?: boolean;
+  /**
+   * A line the scene's progress waits on (the next objective, a game round, a
+   * hand-over). While it plays on 'main' nothing interactable can be used (the
+   * prompt is held: an examine or an interactable's cutscene cannot cut it), and
+   * a non-progression play() on that channel waits until it ends instead of
+   * preempting it. A cutscene still stops it (it owns the frame), so scene code
+   * that awaits one advances on `false` too. Unreal: bProgression on the row;
+   * the interaction subsystem refuses uses while one plays.
+   */
+  progression?: boolean;
   lines: DialogueLine[];
 }
 

@@ -50,6 +50,7 @@
     },
     "p1_opening": {
       "scene": "p1",
+      "progression": true,
       "lines": [
         { "id": "p1_010_father", "speaker": "father", "text": "Lights off. Every one of them." },
         { "id": "p1_020_mother", "speaker": "mother", "text": "They're saying on the radio it works. The noise. They don't like the noise.", "delay": 0.9 },
@@ -61,6 +62,7 @@
     },
     "p1_closet_now": {
       "scene": "p1",
+      "progression": true,
       "lines": [
         { "id": "p1_070_father", "speaker": "father", "text": "Closet. Now." }
       ]
@@ -81,6 +83,7 @@
     },
     "1_4_june_star": {
       "scene": "1_4",
+      "progression": true,
       "lines": [
         { "id": "1_4_010_june", "speaker": "june", "text": "Leah! Look! I got a new star." },
         { "id": "1_4_020_leah", "speaker": "leah", "text": "That's a good star. Very sparkly.", "delay": 0.3 }
@@ -88,24 +91,28 @@
     },
     "1_4_milo_straps": {
       "scene": "1_4",
+      "progression": true,
       "lines": [
         { "id": "1_4_030_milo", "speaker": "milo", "text": "Dad says on Unity Night they're giving every kid the light-up straps. For free." }
       ]
     },
     "1_4_dana_free": {
       "scene": "1_4",
+      "progression": true,
       "lines": [
         { "id": "1_4_040_dana", "speaker": "dana", "direction": "from the kitchen", "text": "For free, he says. Nothing's free." }
       ]
     },
     "1_4_peter_free": {
       "scene": "1_4",
+      "progression": true,
       "lines": [
         { "id": "1_4_050_peter", "speaker": "peter", "text": "Halcyon's free! Well. The straps are." }
       ]
     },
     "1_4_june_tall_man": {
       "scene": "1_4",
+      "progression": true,
       "lines": [
         { "id": "1_4_060_june", "speaker": "june", "direction": "to no one in particular, quietly; nobody reacts", "text": "The tall man waves at me sometimes.", "duration": 2.6, "volume": 0.4 }
       ]
@@ -125,6 +132,7 @@
     },
     "1_1_broadcast": {
       "scene": "1_1",
+      "progression": true,
       "lockInput": false,
       "lines": [
         {
@@ -139,6 +147,7 @@
     },
     "1_1_muted": {
       "scene": "1_1",
+      "progression": true,
       "lockInput": false,
       "lines": [
         {
@@ -155,6 +164,7 @@
     },
     "1_2_greet": {
       "scene": "1_2",
+      "progression": true,
       "lines": [
         { "id": "1_2_010_okoye", "speaker": "okoye", "text": "You're late." },
         { "id": "1_2_020_leah", "speaker": "leah", "text": "I'm early for being late.", "delay": 0.4 },
@@ -163,6 +173,7 @@
     },
     "1_2_work": {
       "scene": "1_2",
+      "progression": true,
       "lines": [
         { "id": "1_2_040_leah", "speaker": "leah", "text": "These things are built like toys.", "delay": 0.6 },
         { "id": "1_2_050_leah", "speaker": "leah", "text": "You ever open one up all the way? There's more board in here than a screen needs.", "direction": "working", "delay": 1.6 },

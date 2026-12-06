@@ -153,6 +153,7 @@ export function dialogueTables(dialogue) {
       OnMissed: json(seq.phoneCall?.onMissed ? convertActions(seq.phoneCall.onMissed) : undefined),
       OnEnd: json(seq.phoneCall?.onEnd ? convertActions(seq.phoneCall.onEnd) : undefined),
       LockInput: !!seq.lockInput,
+      Progression: !!seq.progression,
       Lines: seq.lines.map((l) => l.id),
     });
     seq.lines.forEach((l, i) => {
