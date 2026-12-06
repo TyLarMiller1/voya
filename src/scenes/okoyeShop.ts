@@ -100,7 +100,7 @@ type V3 = [number, number, number];
  */
 const SET = 'okoye_shop';
 /** Okoye's own chest and back screens in his shop: on (the window), but turned well down, a little grey. */
-const OKOYE_SCREEN = { gain: 0.4, tint: '#a8aca8' };
+const OKOYE_SCREEN = { gain: 0.65, tint: '#b4b8b4' };
 const SLIDE_SECONDS = 0.85;
 /** Okoye turns toward Leah by at most this much (radians) either way while she is in the shop's front. */
 const OKOYE_TURN = 0.6;

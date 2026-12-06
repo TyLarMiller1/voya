@@ -4843,7 +4843,7 @@ async function okoyeShopRound5(browser) {
   check("1.2 r5: the street bin is a named main_street row (street_bin_okoye), the bell's mark sits on the door's SOCKET_Bell",
     data.bin?.asset === 'model.city.trash_can' && bellOk, JSON.stringify(data));
   check("1.2 r5: the suit unit lies off to Okoye's side (> 0.5 m from him), his own screens turned down, the counter's hull up to its top board",
-    data.apart > 0.5 && data.screens.length > 0 && data.screens.every((g) => g < 0.6) && data.top >= 0.965, JSON.stringify(data));
+    data.apart > 0.5 && data.screens.length > 0 && data.screens.every((g) => g < 0.8) && data.top >= 0.965, JSON.stringify(data));
   // the dusk: straight into the cutscene (the bench is okoyeShop's)
   await page.evaluate(() => { window.__game.dialogue.stop(); window.__game.cutscenes.play('1_2_dusk'); });
   const tintDay = await page.evaluate(() => window.__game.renderer.shadowTint.getHex());
