@@ -1,5 +1,6 @@
 import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
+import type { AudioHandle } from '../audio/AudioSystem';
 
 /**
  * "end": the demo's last screen. The picture is black and silent (no body: the player is
@@ -10,13 +11,29 @@ import type { GameContext } from '../core/Game';
  * MAIN MENU). It stays until the player picks one. Reaching it clears the save
  * (SaveSystem.complete), so the title never offers CONTINUE back into the last scene.
  * Never saved itself (SaveSystem.canSave refuses "end"). Phase 7 builds the real ending
- * (2.7's catch) in front of it and its music (the rock track on the fade-in).
- * Unreal: a tiny level (or the last sequence's end) with WBP_EndScreen, input mode UI only.
+ * (2.7's catch) in front of it.
+ *
+ * Music (spec: "the rock breakdown hits on the fade ... music keeps playing, loops
+ * cleanly"): `music.endRock` (assets.json; a placeholder synth until the track exists) on
+ * the music bus, looping, starts with the end screen, as "Thanks for playing the demo"
+ * steps up: a short attack (END_MUSIC.attack), so it lands as a hit, not a swell. Levelled
+ * to the cutscene bed row: END_MUSIC.volume puts it at I -22 LUFS at the output (BS.1770 at
+ * outputNode, default volumes; measured I -22.0 / M -21.2 / S -21.9, -24.2 I through a 180 Hz
+ * high-pass, peaks -12 dBFS). It plays until the
+ * player picks: PLAY AGAIN or MAIN MENU leave this scene, and exit() fades it out over
+ * END_MUSIC.release while the screen fades (never cut). The black second before it stays
+ * silent (the spec's hard cut).
+ * Unreal: a tiny level (or the last sequence's end) with WBP_EndScreen, input mode UI only;
+ * the music an Audio Component on the Music Sound Class, faded out on the level's end.
  */
 export const END_BLACK = 1.0;
 
+/** The end music: linear gain on the music bus, attack and release seconds. */
+export const END_MUSIC = { volume: 0.54, attack: 0.12, release: 1.6 } as const;
+
 export default class EndCard extends BaseScene {
-  readonly assets: string[] = [];
+  readonly assets: string[] = ['music.endRock'];
+  private music: AudioHandle | null = null;
 
   constructor(ctx: GameContext) {
     super('end', ctx);
@@ -38,9 +55,13 @@ export default class EndCard extends BaseScene {
     // one full second of black and silence (the spec's hard cut), then the screen
     if (!(await this.wait(END_BLACK))) return;
     ctx.game.endScreen();
+    // the breakdown hits as the thanks line steps up; it loops until the player picks
+    this.music = ctx.audio.play('music.endRock', { loop: true, volume: END_MUSIC.volume, fadeIn: END_MUSIC.attack });
   }
 
   exit(ctx: GameContext): void {
+    this.music?.stop(END_MUSIC.release);
+    this.music = null;
     ctx.hud.setCinematic(false);
   }
 }

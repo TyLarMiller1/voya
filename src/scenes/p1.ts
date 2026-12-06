@@ -525,6 +525,7 @@ export default class P1Scene extends FlatScene {
     const ctx = this.ctx;
     this.phase = 'walk';
     ctx.input.unlock('p1:opening');
+    ctx.hud.hint('move'); // once per save: the move / look / run keys or pad glyphs (ui.json hints.move)
     ctx.flags.set('p1_closet_now', true);
     if (ctx.objectives.current !== 'p1_closet') ctx.objectives.set('p1_closet');
     this.battery.reset();
@@ -775,6 +776,7 @@ export default class P1Scene extends FlatScene {
       const moving = v.x * v.x + v.z * v.z > 0.04;
       this.battery.update(dt, moving, p.state.running);
       if (this.battery.dead) void this.fail();
+      else if (this.battery.low) ctx.hud.hint('battery'); // once per save (ui.json hints.battery)
     }
     // the mother steps in to Leah and kneels (KNEEL_IN), the set riding in her hands
     if (this.motherStep) {

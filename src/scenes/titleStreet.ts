@@ -25,6 +25,12 @@ import { setFigureGlow } from '../assets/placeholderModels';
  * bed row: BS.1770 at outputNode under the card, I -35.2 / M -34.8 / S -35.1 LUFS
  * (the same through a 180 Hz high-pass), peaks -25 dBFS.
  *
+ * Composition (titleView, ART r3 #13): a low camera (1.3 m) on the south kerb, tilted up
+ * so the dawn sky carries the logo; the road runs off into the fog left of centre; the
+ * whole lightbox (OKOYE'S REPAI) and the figure in its pool sit in the right third, clear
+ * of the right edge and of the slogan at 4:3 (the view is always letterboxed to 4:3, so
+ * 16:9 windows frame it the same).
+ *
  * Frame: mainStreet.ts (three.js, metres, +Y up, -Z north). Lights: the dawn sky
  * (hemisphere) over the scenes.json ambient, the lamp over the figure, the lightbox: four.
  *

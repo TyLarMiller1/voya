@@ -40,6 +40,8 @@ export class PS1Renderer {
   /** Post uniforms, plus uExertion (see `exertion`), which this class adds to the post shader itself. */
   private uniforms = { ...createPostUniforms(), uExertion: { value: 0 } };
   private sceneInfo = { drawCalls: 0, triangles: 0 };
+  /** warm()'s one-pixel read-back (a GPU sync point). */
+  private warmPixel = new Uint8Array(4);
 
   constructor(private canvas: HTMLCanvasElement) {
     this.webgl = new THREE.WebGLRenderer({
@@ -98,7 +100,7 @@ export class PS1Renderer {
       scene.add(quad);
     };
     pass(ps1Fragment, this.ps1Scene);
-    pass(withExertion(postFragment), this.postScene);
+    pass(withTapeBlack(withExertion(postFragment)), this.postScene);
 
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault(); // lets the browser restore the context
@@ -259,6 +261,59 @@ export class PS1Renderer {
     this.webgl.render(this.postScene, this.postCamera);
   }
 
+  /**
+   * Make a freshly entered scene's first visible frames cheap: SceneManager calls this while
+   * the screen is fully black, before the fade-in starts (ENG/FEEL r3 #4: 260-800 ms frames
+   * landed at fade 0.97-0.3 after every load, all of it GL work: shader programs linked and
+   * textures and buffers uploaded on first draw).
+   *  1. compile(): every material in the graph gets its program for the scene's current lights
+   *     and fog (three traverses all objects, visible or not).
+   *  2. initTexture(): every texture a material or shader uniform holds is uploaded now, so
+   *     a texture first seen when the camera turns (or a hidden prop shown later) costs nothing.
+   *  3. One scene pass into the 320x240 target with frustum culling off: programs are used
+   *     (link status checked), vertex buffers and skeleton textures uploaded. Hidden objects
+   *     stay hidden (their programs and textures are done; a light count that changes later
+   *     still compiles then). The canvas is not touched: the frame on screen stays black.
+   *  4. The PS1 pass and a one-pixel read-back: the GPU work is finished here, not queued
+   *     behind the first fade-in frame (measured: without it the hitch only moved one frame on).
+   * Synchronous and bounded by the scene's own size (budget: < 150 draws, < 50k triangles).
+   * Returns the milliseconds spent (logged by SceneManager in dev).
+   * Unreal: PSO precaching / shader warm-up during the level's loading screen.
+   */
+  warm(scene: THREE.Object3D, camera: THREE.Camera): number {
+    if (this.contextLost) return 0;
+    const t0 = performance.now();
+    const gl = this.webgl;
+    gl.compile(scene, camera);
+    const textures = new Set<THREE.Texture>();
+    const unculled: THREE.Object3D[] = [];
+    scene.traverse((o) => {
+      if (o.frustumCulled) {
+        o.frustumCulled = false;
+        unculled.push(o);
+      }
+      const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+      if (!m) return;
+      if (Array.isArray(m)) for (let i = 0; i < m.length; i++) collectTextures(m[i], textures);
+      else collectTextures(m, textures);
+    });
+    try {
+      for (const t of textures) if (hasImage(t)) gl.initTexture(t);
+      gl.setRenderTarget(this.target);
+      gl.render(scene, camera);
+      // through the PS1 pass, then read one pixel back: a sync point, so the GPU process has
+      // really finished (SwiftShader and ANGLE compile and upload lazily, off the main thread)
+      // before the fade-in's first frame is drawn
+      gl.setRenderTarget(this.ps1Target);
+      gl.render(this.ps1Scene, this.postCamera);
+      gl.readRenderTargetPixels(this.ps1Target, 0, 0, 1, 1, this.warmPixel);
+    } finally {
+      for (let i = 0; i < unculled.length; i++) unculled[i].frustumCulled = true;
+      gl.setRenderTarget(null);
+    }
+    return performance.now() - t0;
+  }
+
   /** Draw calls and triangles of the last scene pass (post pass excluded). */
   get info(): { readonly drawCalls: number; readonly triangles: number } {
     return this.sceneInfo;
@@ -284,6 +339,62 @@ function withExertion(frag: string): string {
       anchor,
       `{ vec2 eq = uv * 2.0 - 1.0; c *= 1.0 - uExertion * mix(0.7, 1.5, clamp(dot(eq, eq) * 0.5, 0.0, 1.0)); }\n  ${anchor}`,
     );
+}
+
+/** Every texture a material holds: its maps, and any texture in a shader material's uniforms. */
+function collectTextures(mat: THREE.Material, out: Set<THREE.Texture>): void {
+  const rec = mat as unknown as Record<string, unknown>;
+  for (const k in rec) {
+    const v = rec[k];
+    if (v && (v as THREE.Texture).isTexture) out.add(v as THREE.Texture);
+  }
+  const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+  if (uniforms)
+    for (const k in uniforms) {
+      const v = uniforms[k]?.value;
+      if (v && (v as THREE.Texture).isTexture) out.add(v as THREE.Texture);
+    }
+}
+
+/** A texture with something to upload (an image still loading, or a render target's texture, is skipped). */
+function hasImage(t: THREE.Texture): boolean {
+  if ((t as THREE.Texture & { isRenderTargetTexture?: boolean }).isRenderTargetTexture) return false;
+  const img = t.image as { width?: number; data?: unknown } | undefined;
+  return !!img && ((img.width ?? 0) > 0 || !!img.data);
+}
+
+/**
+ * Tape black (ART r3 #11): a VHS deck on a CRT never shows digital black. Where the fade
+ * covers the picture (scene changes, the black under a title or chapter card, the end
+ * screen), the post pass now draws the tape's own noise floor instead of RGB 0: about
+ * RGB 9-10 (0.037) with a crawling luma grain (+-0.016 at 24 Hz, like the picture's), the
+ * scanlines still printing, a breath of the tracking band and the head-switching rows at
+ * the bottom. Scaled by the fade level and by how dark the fade colour is (a fade to white
+ * stays white), and by PS1 strength (0 = clean digital, as everywhere else). The HUD's
+ * cards (MenuSystem, Hud.showCard) sit over it with the same DOM grain and scanlines, and
+ * their own opaque blacks use the same level (hud.css --tape-black), so every card in the
+ * game reads as one tape. Applied after the exertion darkening and the fade line; if the
+ * shader's final line ever changes the floor is skipped with a warning.
+ */
+export const TAPE_BLACK = 0.037;
+
+function withTapeBlack(frag: string): string {
+  const anchor = 'c = mix(c, uFadeColor, uFade);';
+  if (!frag.includes(anchor)) {
+    console.warn('[renderer] post shader has no fade line: tape black disabled');
+    return frag;
+  }
+  return frag.replace(
+    anchor,
+    `${anchor}
+  {
+    float tb = uFade * (1.0 - clamp(dot(uFadeColor, LUMA), 0.0, 1.0)) * S;
+    float tn = hash(vec2(floor(uv.x * uRes.x * 0.5) + tf * 5.0, row + tf * 11.0)) - 0.5;
+    float tl = ${TAPE_BLACK.toFixed(3)} + tn * 0.032 + band * 0.035 * (lineRnd + 0.4) + head * 0.05 * lineRnd;
+    tl *= 1.0 - 0.3 * prof;
+    c += vec3(tl * 0.94, tl, tl * 1.08) * tb;
+  }`,
+  );
 }
 
 /** Scene-animated post parameters (see resetPost). */

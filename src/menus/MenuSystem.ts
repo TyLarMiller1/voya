@@ -5,7 +5,7 @@ import type { UiText } from '../data/schema';
 import { SETTING_ROWS, type SettingRow } from './settingRows';
 import { PadPresence } from './padPresence';
 import { HoldRepeat } from './holdRepeat';
-import { fill, keyLabel, padLabel } from '../ui/keyLabel';
+import { controlKeys, fill, keyLabel, padLabel } from '../ui/keyLabel';
 
 export { fill, keyLabel } from '../ui/keyLabel';
 
@@ -108,6 +108,10 @@ export interface EndOptions {
  */
 export const END_TIMING = { thanks: 0.15, logo: 3.2, buttons: 4.4, armed: 4.6 } as const;
 
+/** Seconds the title card's copy takes to step out once play has started (MenuSystem.hide), and the longest it may stay. */
+export const GHOST_OUT = 0.6;
+export const GHOST_MAX = 15;
+
 interface CardOptions {
   /** Seconds before any action or back is accepted (the end screen's reveal). */
   armAfter?: number;
@@ -182,6 +186,9 @@ export class MenuSystem implements System {
   init(ctx: GameContext): void {
     this.ctx = ctx;
     this.el = ctx.hud.layer('menu');
+    // the HUD's one-time hints (Hud.hint) read the flags, the device used last, the bindings
+    // and ui.json: the menus own that same picture of the controls (the strip, the CONTROLS card)
+    ctx.hud.attachHints({ flags: ctx.flags, input: ctx.input, settings: ctx.settings, ui: () => ctx.data.ui });
   }
 
   private get ui(): UiText {
@@ -574,9 +581,66 @@ export class MenuSystem implements System {
   /** Once per frame from Game.tick (any state): polls the gamepad for the open card. */
   frame(): void {
     this.padPoll?.();
+    if (this.ghost) this.ghostFrame();
   }
 
+  /**
+   * Take the open card down. The title card does not vanish under PRESS START / CONTINUE /
+   * NEW GAME: a copy of it stays on screen, inert (no focus, no clicks, not `isOpen`), its
+   * grain still crawling, while the backdrop fades to black and the next scene loads and
+   * warms up, then steps out once that scene is up and play has started (ghostFrame). So
+   * the screen is never a dead black between the title and the first frame of play, and
+   * the words leave on smooth frames, after the load's long ones (FEEL r3 #4).
+   */
   hide(): void {
+    const leaving = this.kind === 'start' && this.isOpen ? (this.el.querySelector('.screen') as HTMLElement | null) : null;
+    const ghost = leaving ? (leaving.cloneNode(true) as HTMLElement) : null;
+    this.close();
+    if (!ghost) return;
+    ghost.querySelector('.notice')?.remove();
+    ghost.classList.add('ghost');
+    ghost.classList.remove('held', 'noticed');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.inert = true;
+    this.el.appendChild(ghost);
+    this.el.classList.add('ghosting');
+    this.ghost = ghost;
+    this.ghostOut = 0;
+    this.ghostSince = performance.now();
+  }
+
+  /** The title card's copy (hide()), and when it started to step out (performance.now(); 0 = not yet). */
+  private ghost: HTMLElement | null = null;
+  private ghostOut = 0;
+  private ghostSince = 0;
+
+  /**
+   * The ghost waits while a scene loads or the title still owns the screen (state menu), then
+   * steps out (hud.css .ghost.out: GHOST_OUT seconds, stepped opacity) and is removed. Wall
+   * time: the game is not playing yet. It never outstays GHOST_MAX, whatever happens.
+   */
+  private ghostFrame(): void {
+    const now = performance.now();
+    if (!this.ghostOut && ((!this.ctx.scenes.isLoading && this.ctx.state !== 'menu') || now - this.ghostSince > GHOST_MAX * 1000)) {
+      this.ghostOut = now;
+      this.ghost!.classList.add('out');
+    }
+    if (this.ghostOut && now - this.ghostOut > GHOST_OUT * 1000 + 100) this.dropGhost();
+  }
+
+  private dropGhost(): void {
+    this.ghost?.remove();
+    this.ghost = null;
+    this.el.classList.remove('ghosting');
+  }
+
+  /** True while the title card's copy is still on screen (tests and tools). */
+  get ghosting(): boolean {
+    return !!this.ghost;
+  }
+
+  private close(): void {
+    this.dropGhost();
     this.capture?.stop();
     this.padCapture?.stop();
     this.el.classList.remove('show');
@@ -803,17 +867,11 @@ export class MenuSystem implements System {
     const s = this.ctx.settings;
     const pad = this.ctx.input.lastDevice === 'gamepad';
     this.stripDevice = pad ? 'gamepad' : 'kbm';
-    const sticks = this.ui.controls.sticks[s.get('padLayout')] ?? this.ui.controls.sticks.standard;
-    const buttons = s.padButtons();
     const items = this.ui.strip.map((c) => {
-      let k: string;
-      const first = c.actions?.[0];
-      // {button}: the button the player has that action on (remappable)
-      if (pad) k = fill(c.pad, { ...sticks, button: first && isPadAction(first) ? padLabel(this.ui.controls, buttons[first]) : '' });
-      else if (c.actions) {
-        const labels = c.actions.map((a) => keyLabel(s.binding(a)));
-        k = labels.every((l) => l.length === 1) ? labels.join('') : labels.join('/');
-      } else k = c.key;
+      // the bound keys, or the pad glyphs ({button}: the button the player has that action on)
+      const labels = controlKeys(c, this.ui.controls, s, pad);
+      // WASD reads as one word; longer key names keep a slash between them
+      const k = labels.every((l) => l.length === 1) ? labels.join('') : labels.join('/');
       return `<span><b>${esc(k)}</b>${esc(c.label)}</span>`;
     });
     return `<div class="controls${pad ? ' pad' : ''}">${items.join('')}</div>`;
@@ -883,7 +941,7 @@ export class MenuSystem implements System {
   private extraPad: ((pressed: (b: number) => boolean) => void) | null = null;
 
   private open(kind: CardKind, html: string, onAction: (action: string) => void, opts: CardOptions = {}): void {
-    this.hide();
+    this.close();
     this.kind = kind;
     const padKeys = opts.padKeys ?? [PAD_A, PAD_START];
     // .controls is the controls strip's class, so the CONTROLS card is .controls-card
