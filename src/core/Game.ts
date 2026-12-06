@@ -527,7 +527,11 @@ export class Game {
       ctx.menus.frame();
 
       const scene = ctx.scenes.current;
-      if (scene && !ctx.renderer.contextLost) ctx.renderer.render(scene.scene, ctx.activeCamera, time);
+      if (scene && !ctx.renderer.contextLost) {
+        // view-dependent work on the camera pose this frame draws (the player and cutscenes have moved it)
+        scene.beforeRender?.(ctx);
+        ctx.renderer.render(scene.scene, ctx.activeCamera, time);
+      }
       this.debug.update(dt, this.loop.fps, this.loop.rawDt);
     } finally {
       // this frame's presses never leak into the next, whatever threw

@@ -62,7 +62,7 @@ const talkCut: CutsceneDef = {
 };
 
 const eye = new THREE.Vector3(0, 1.6, 0);
-const badge: InteractableDef = { id: 'badge', pos: [0, 1.6, -1.2], prompt: 'Examine', examine: 'look_badge', actions: [{ do: 'cutscene', id: 'badge_cut' }] };
+const badge: InteractableDef = { id: 'badge', pos: [0, 1.6, -1.2], radius: 0.1, prompt: 'Examine', examine: 'look_badge', actions: [{ do: 'cutscene', id: 'badge_cut' }] };
 
 function setup() {
   const events = new EventBus<GameEvents>();

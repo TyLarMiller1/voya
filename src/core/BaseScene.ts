@@ -66,6 +66,12 @@ export interface GameScene {
   /** Advance model animations (idle clips) on game time, after update(). */
   updateAnimations?(dt: number): void;
   /**
+   * Last thing before the frame is drawn (every state, paused included), after the player,
+   * the cutscene camera and every system have moved: `ctx.activeCamera` holds the pose
+   * that will be rendered. For view-dependent work (culling, billboards); no game logic.
+   */
+  beforeRender?(ctx: GameContext): void;
+  /**
    * End of the scene's lifetime: SceneManager calls it as the scene exits
    * (before any exit hook). BaseScene: `alive` turns false, `signal` aborts,
    * pending `wait()`s resolve false. Not for scene code to call.
