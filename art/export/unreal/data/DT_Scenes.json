@@ -18,7 +18,7 @@
     "SuitOn": false,
     "SuitStrength": 0,
     "IsStartScene": true,
-    "IsTitleBackdrop": true,
+    "IsTitleBackdrop": false,
     "HasTitleView": true,
     "TitleView": {
       "Location": {
@@ -950,6 +950,54 @@
       },
       "FovH": 0,
       "FovV": 0
+    },
+    "HasTvBattery": false,
+    "TvBattery": {
+      "WalkSeconds": 0,
+      "RunFactor": 0,
+      "Start": 0,
+      "Low": 0
+    }
+  },
+  {
+    "Name": "title_main",
+    "Title": "Main Street, before dawn (title)",
+    "Module": "titleStreet",
+    "Order": -1,
+    "Next": "",
+    "Objective": "",
+    "FadeIn": 2,
+    "FadeOut": 0.6,
+    "HasEnvironment": true,
+    "FogColor": "#2c353e",
+    "FogStartCm": 700,
+    "FogEndCm": 4000,
+    "Background": "#2c353e",
+    "AmbientColor": "#3a4856",
+    "AmbientIntensity": 0.45,
+    "SuitOn": false,
+    "SuitStrength": 0,
+    "IsStartScene": false,
+    "IsTitleBackdrop": true,
+    "HasTitleView": true,
+    "TitleView": {
+      "Location": {
+        "X": 4640,
+        "Y": 3950,
+        "Z": 155
+      },
+      "Rotation": {
+        "Pitch": 3.4528,
+        "Yaw": -76.4296,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 4990,
+        "Y": 2500,
+        "Z": 245
+      },
+      "FovH": 51.774,
+      "FovV": 40
     },
     "HasTvBattery": false,
     "TvBattery": {
