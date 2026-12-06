@@ -1546,38 +1546,12 @@
           "variant": "step",
           "note": "the back step ('Later.'): the set's window light moved up over the yards, an overcast sky"
         },
-        {
-          "id": "step_doorway",
-          "type": "point",
-          "color": "#ffb06a",
-          "intensity": 4.5,
-          "pos": [
-            0.3,
-            1.75,
-            -3.18
-          ],
-          "range": 2.6,
-          "variant": "step",
-          "note": "the back step: the table light moved to the doorway head, just outside: a warm rim on their backs, kept off the kitchen floor behind (ART r5 #6: the lit interior pulled the eye)"
-        },
-        {
-          "id": "step_yard",
-          "type": "point",
-          "color": "#7c868c",
-          "intensity": 6,
-          "pos": [
-            0.4,
-            0.9,
-            -5.6
-          ],
-          "range": 4.5,
-          "variant": "step",
-          "note": "the back step: the kitchen light moved to a low cold fill from the yard"
-        },
+        {"id": "step_doorway", "type": "point", "color": "#ffb06a", "intensity": 3.1, "pos": [0.3, 2.0, -2.66], "range": 3.0, "variant": "step", "note": "the back step: the kitchen light moved under the back door's head, just inside: the house's warm spill out through the doorway onto their backs and the step (inside the wall line, so the brick faces away from it and the open leaf takes it raking, not full on: no blown slab)"},
+        {"id": "step_interior", "type": "point", "color": "#ffb072", "intensity": 5.5, "pos": [1.55, 1.7, 0.35], "range": 4.6, "variant": "step", "note": "the back step: the table shade stays lit inside, a little down: the lit dining room and the kitchen read as the warm house through the doorway behind them"},
         {
           "id": "step_fill",
           "type": "point",
-          "color": "#b8c0c4",
+          "color": "#d6c0a6",
           "intensity": 2.1,
           "pos": [
             0,
@@ -2027,10 +2001,6 @@
             {
               "do": "emit",
               "event": "1_4.fridge_look"
-            },
-            {
-              "do": "objective",
-              "id": "1_4_set_squash"
             }
           ],
           "sound": "sfx.1_4.fridge"
@@ -2338,7 +2308,11 @@
         "bedStreet": {"value": 0.12, "unit": "ratio", "note": "the street through the front window"},
         "bedFridge": {"value": 0.07, "unit": "ratio", "note": "the fridge's hum"},
         "juneRunSpeed": {"value": 1.5, "unit": "mps", "note": "June running across the rug to her spot in the opening wide (staging.ts)"},
-        "miloStandRange": {"value": 2.8, "unit": "m", "note": "Milo gets up from his toys when Leah comes this close (staging.ts)"}
+        "miloStandRange": {"value": 2.8, "unit": "m", "note": "Milo gets up from his toys when Leah comes this close (staging.ts)"},
+        "danaShowFor": {"value": 2.2, "unit": "s", "note": "Dana looks round at the next thing for the table (the plate stack, then the fridge) this long, her free hand up"},
+        "stepFogNear": {"value": 8, "unit": "m", "note": "the back step's fog starts this far from the camera: the lit house through the doorway (5-9 m) stays clear of it"},
+        "stepFogFar": {"value": 30, "unit": "m", "note": "the back step's fog is full here (the yards and the city beyond the fence)"},
+        "stepFillGain": {"value": 0.7, "unit": "ratio", "note": "the family's baked face fill out on the back step (1 indoors): warm skin under the overcast"}
       }
     },
     "1_5": {

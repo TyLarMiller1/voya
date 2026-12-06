@@ -55,43 +55,13 @@
     "DisplaySeconds": 5
   },
   {
-    "Name": "1_4_say_hi_june",
-    "Text": "Say hi to June",
+    "Name": "1_4_play_june",
+    "Text": "Play with June",
     "DisplaySeconds": 5
   },
   {
-    "Name": "1_4_talk_milo",
-    "Text": "Say hi to Milo",
-    "DisplaySeconds": 5
-  },
-  {
-    "Name": "1_4_play_count",
-    "Text": "Play along: turn away and count for June",
-    "DisplaySeconds": 5
-  },
-  {
-    "Name": "1_4_play_seek",
-    "Text": "Find June's star",
-    "DisplaySeconds": 5
-  },
-  {
-    "Name": "1_4_plates",
-    "Text": "Give Dana a hand with the plates",
-    "DisplaySeconds": 5
-  },
-  {
-    "Name": "1_4_set_plates",
-    "Text": "Lay the table",
-    "DisplaySeconds": 5
-  },
-  {
-    "Name": "1_4_squash",
-    "Text": "Fetch the squash from the fridge",
-    "DisplaySeconds": 5
-  },
-  {
-    "Name": "1_4_set_squash",
-    "Text": "Take the squash to the table",
+    "Name": "1_4_help_dana",
+    "Text": "Help Dana set the table",
     "DisplaySeconds": 5
   },
   {

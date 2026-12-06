@@ -2306,8 +2306,8 @@ async function peterHomeRound4(browser) {
     return { take: p.takes.currentName, env: +p.talkEnv.toFixed(2) };
   });
   check('1_4: Milo can be greeted before June, and talks with his talking take and the emphasis', miloFocus && miloLine && /^A_Milo_Talk2?$/.test(acting.take) && acting.env > 0.5, JSON.stringify(acting));
-  const obj = await until(page, () => !window.__game.dialogue.currentOn('main') && window.__game.objectives.current === '1_4_say_hi_june');
-  check('1_4: after Milo the objective asks for June', obj, await page.evaluate(() => window.__game.objectives.current));
+  const obj = await until(page, () => !window.__game.dialogue.currentOn('main') && window.__game.objectives.current === '1_4_say_hi_kids');
+  check('1_4: after Milo the objective stays "Say hi to the kids" (no per-kid objective churn)', obj, await page.evaluate(() => window.__game.objectives.current));
   // June's giggle: captioned once per cooldown however often she giggles
   const giggles = await page.evaluate(() => {
     const g = window.__game;
@@ -2409,17 +2409,17 @@ async function peterHomeRound5(browser) {
   const gaps = [lines[1][1] - lines[0][1], lines[2][1] - lines[1][1]];
   check('1_4: Milo, Dana (from the kitchen) and Peter play as one exchange, in script order, with no walk or press between them',
     chained && order === '1_4_030_milo,1_4_040_dana,1_4_050_peter' && gaps.every((g) => g < 8), JSON.stringify({ lines, heads }));
-  const obj = await until(page, () => !window.__game.dialogue.currentOn('main') && window.__game.objectives.current === '1_4_say_hi_june');
+  const obj = await until(page, () => !window.__game.dialogue.currentOn('main') && window.__game.objectives.current === '1_4_say_hi_kids');
   // June next: the game starts from her hello
   await aim(page, [-1.05, 0, 0.4], [-2.15, 0.85, -0.3]);
   await until(page, () => window.__game.interaction.target?.id === '1_4_june');
   await page.keyboard.down('KeyE');
   await frames(page, 3);
   await page.keyboard.up('KeyE');
-  const game = await until(page, () => window.__game.flags.get('1_4_game') === 1 && window.__game.objectives.current === '1_4_play_count');
-  const words = await page.evaluate(() => window.__game.data.objectives.objectives['1_4_play_seek'].text);
-  check("1_4: after the exchange the objective asks for June, and her hello starts the game; the seek objective reads as Leah's, not a rule",
-    obj && game && !/hiss|screen|when close/i.test(words), words);
+  const game = await until(page, () => window.__game.flags.get('1_4_game') === 1 && window.__game.objectives.current === '1_4_play_june');
+  const words = await page.evaluate(() => ({ obj: window.__game.data.objectives.objectives['1_4_play_june'].text, hint: window.__game.hud.hintShown }));
+  check("1_4: the hellos hold one objective; June's hello starts the game: one objective (Leah's, not a rule) and the count's rule as a one-time hint",
+    obj && game && !/hiss|screen|when close|count/i.test(words.obj) && words.hint === 'june_count', JSON.stringify(words));
   // the badge already examined: the fridge hands the squash over without a second push-in
   const fridge = await page.evaluate(async () => {
     const g = window.__game;
@@ -2437,7 +2437,7 @@ async function peterHomeRound5(browser) {
   await page.keyboard.up('KeyE');
   await frames(page, 30);
   const after = await page.evaluate(() => ({ playing: window.__game.cutscenes.playing, held: window.__game.flags.get('1_4_squash_held'), obj: window.__game.objectives.current }));
-  check('1_4: with the badge already seen, the fridge gives the squash with no second badge push-in', fridgeFocus && !after.playing && after.held === true && after.obj === '1_4_set_squash', JSON.stringify({ fridge, after }));
+  check('1_4: with the badge already seen, the fridge gives the squash with no second badge push-in (and no objective change)', fridgeFocus && !after.playing && after.held === true && after.obj !== '1_4_find_peter', JSON.stringify({ fridge, after }));
   // the back step: the cut points land on line starts and the set-ups differ
   await page.evaluate(() => {
     const g = window.__game;
@@ -2454,6 +2454,123 @@ async function peterHomeRound5(browser) {
     await shot(page, `peter-home-r5-step-${name}.png`, { still: true });
   }
   check('no console errors (1_4 round 5)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.4's back step (ART r8 #1, #5): the house reads warm through the doorway (the interior lit,
+ * the fog pushed back so the hall is not a grey void), the door leaf keyed down (the doorway
+ * light under 3.5) and the brick dressed with grime (the shell's alpha-tested grime batch).
+ */
+async function peterHomeBackStep(browser) {
+  const page = await newPage(browser, 'peter-home-back-step');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.keyboard.press('Backquote');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('1_4_squash_held', false);
+    g.flags.set('1_4_squash_set', true);
+    g.events.emit('custom', { event: '1_4.back_step' });
+  });
+  await until(page, () => window.__game.cutscenes.playing === '1_4_back_step');
+  await frames(page, 10);
+  const rig = await page.evaluate(() => {
+    const sc = window.__game.scenes.current;
+    const s = sc.scene;
+    const L = sc.lights;
+    const c = (l) => ({ hex: l.color.getHexString(), i: +l.intensity.toFixed(2) });
+    let grime = 0;
+    s.traverse((o) => { if (o.isMesh && /Grime/i.test(o.name) && o.visible) grime++; });
+    return { near: s.fog.near, far: s.fog.far, fog: s.fog.color.getHexString(), interior: c(L.table), doorway: c(L.kitchen), grime };
+  });
+  const warm = (hex) => parseInt(hex.slice(0, 2), 16) > parseInt(hex.slice(4, 6), 16) + 40;
+  check('1.4 back step (ART r8 #1): the house stays lit inside (a warm interior light on), the fog pushed back (near >= 8 m) and the doorway key down (<= 3.5)',
+    rig.near >= 8 && rig.interior.i > 2 && warm(rig.interior.hex) && rig.doorway.i <= 3.5 && warm(rig.doorway.hex), JSON.stringify(rig));
+  check('1.4 back step (ART r8 #1): the brick wall carries its grime decals (alpha-tested grime batch drawn)', rig.grime > 0, JSON.stringify(rig));
+  const evs = await page.evaluate(() => window.__game.data.cutscenes.cutscenes['1_4_back_step'].events);
+  for (const name of ['wide', 'two_shot', 'peter_single']) {
+    const t = evs.find((e) => e.name === name).t + 0.9;
+    await until(page, (t) => window.__game.cutscenes.time >= t, t);
+    await shot(page, `peter-home-back-step-${name}.png`, { still: true });
+  }
+  check('no console errors (1_4 back step)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.4's goals (FEEL r8 #2) and the family's per-frame cost (ENG r8 #5): four objectives in the
+ * data (hellos, June's game, the table, Peter), the rules as one-time hints, June's fifth find
+ * sending Leah to the table with Dana showing her the plates; no person's matrices recomputed by
+ * the scene (the renderer's one pass a frame only).
+ */
+async function peterHomeGoals(browser) {
+  const page = await newPage(browser, 'peter-home-goals');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.keyboard.press('Backquote');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const data = await page.evaluate(() => {
+    const g = window.__game;
+    const ids = Object.keys(g.data.objectives.objectives).filter((k) => k.startsWith('1_4_'));
+    const hints = ['june_count', 'june_seek', 'dana_table'].filter((h) => !g.data.ui.hints?.[h]);
+    return { ids, hints };
+  });
+  check('1.4 goals (FEEL r8 #2): four real objectives in the data, the rules as hints', data.ids.length === 4 && data.hints.length === 0, JSON.stringify(data));
+  const table = await page.evaluate(async () => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    let sets = 0;
+    const count = () => { sets++; };
+    const off = g.events.on('objective:set', count);
+    g.flags.set('1_4_game', 5);
+    sc.toTable();
+    const out = { obj: g.objectives.current, hint: g.hud.hintShown, looked: false, released: 0, sets: 0 };
+    const t0 = sc.t;
+    await new Promise((r) => {
+      const f = () => {
+        const look = sc.people.get('dana').look;
+        if (look) out.looked = true;
+        if (out.looked && !look) {
+          out.released = +(sc.t - t0).toFixed(2);
+          r();
+        } else if (sc.t - t0 > 6) r();
+        else requestAnimationFrame(f);
+      };
+      f();
+    });
+    off();
+    out.sets = sets;
+    return out;
+  });
+  check("1.4 goals: June's game done -> one objective (Help Dana set the table), its how-to a hint, Dana turns to show the plates and lets go",
+    table.obj === '1_4_help_dana' && table.hint === 'dana_table' && table.looked && table.released >= 1.5 && table.sets === 1, JSON.stringify(table));
+  // the family's pose: the scene no longer recomputes a person's matrices (only the renderer's pass)
+  const calls = await page.evaluate(async () => {
+    const sc = window.__game.scenes.current;
+    const roots = new Set();
+    sc.people.forEach((p) => roots.add(p.obj));
+    let owner = [...roots][0];
+    while (owner && !Object.prototype.hasOwnProperty.call(owner, 'updateMatrixWorld')) owner = Object.getPrototypeOf(owner);
+    const fn = owner.updateMatrixWorld;
+    let n = 0;
+    let fr = 0;
+    owner.updateMatrixWorld = function (force) {
+      if (roots.has(this)) n++;
+      return fn.call(this, force);
+    };
+    await new Promise((r) => {
+      const f = () => (++fr >= 60 ? r() : requestAnimationFrame(f));
+      requestAnimationFrame(f);
+    });
+    owner.updateMatrixWorld = fn;
+    return { perPersonFrame: +(n / roots.size / fr).toFixed(2), people: roots.size };
+  });
+  check("1.4 family (ENG r8 #5): a person's matrices update once a frame (the renderer's pass), not again in pose or staging", calls.perPersonFrame <= 1.1, JSON.stringify(calls));
+  check('no console errors (1_4 goals)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -2706,7 +2823,7 @@ async function peterHomeRound6(browser) {
     g.flags.set('1_4_game', 5);
     g.flags.set('1_4_plates_set', true);
     g.flags.set('1_4_squash_set', true);
-    g.objectives.set('1_4_set_squash');
+    g.objectives.set('1_4_help_dana');
     const t0 = sc.t;
     g.events.emit('custom', { event: '1_4.carry' });
     const out = { immediate: g.objectives.current, danaLook: false, at: 0 };
@@ -2722,7 +2839,7 @@ async function peterHomeRound6(browser) {
     });
     return out;
   });
-  check('1_4: the laid table holds a beat (Dana looks round at it) before "Go and sit with Peter out back" (>= 2 s)', beat.immediate === '1_4_set_squash' && beat.danaLook && beat.at >= 2, JSON.stringify(beat));
+  check('1_4: the laid table holds a beat (Dana looks round at it) before "Go and sit with Peter out back" (>= 2 s)', beat.immediate === '1_4_help_dana' && beat.danaLook && beat.at >= 2, JSON.stringify(beat));
 
   // the back door: Leah held a moment in the house before the fade; then the back step
   await page.evaluate(() => window.__game.events.emit('custom', { event: '1_4.back_step' }));
@@ -7021,7 +7138,7 @@ async function uiRound7(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7 };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -7059,6 +7176,8 @@ async function uiRound7(browser) {
       await peterHomeRound5(browser);
       await peterHomeRound6(browser);
       await peterHomeRound7(browser);
+      await peterHomeBackStep(browser);
+      await peterHomeGoals(browser);
       await foleyPlaceholders(browser);
       await endCard(browser);
       await engineFixes(browser);

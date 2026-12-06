@@ -272,6 +272,9 @@
       ],
       "text": "Get down. Crawl in.",
       "seconds": 7
-    }
+    },
+    "june_count": { "text": "Turn your back on June and count.", "seconds": 7 },
+    "june_seek": { "text": "Find her star. Her screen hisses louder the closer you get.", "seconds": 7 },
+    "dana_table": { "text": "Plates from the counter. Squash from the fridge.", "seconds": 7 }
   }
 }

@@ -400,17 +400,24 @@ the level script binding each event to its action.
 
 ### 1.4: the objective chain
 
-1.4's objectives move on in data where an event ends them: a non-call sequence's `onEnd` actions
-(dialogue.json; `DT_DialogueSequences.SequenceOnEnd`) run when the sequence ends, played through
-or cut short in play or by a cutscene (never when stopped from the pause card): `1_4_june_star` and
-`1_4_milo_straps` (Milo's line, Dana's retort from the kitchen and Peter's answer: one exchange, in
-script order) emit `1_4.hello`; the latter also sets `1_4_dana_hi` and `1_4_peter_hi`. The hello
-sets whichever kid is left (`1_4_talk_milo`, `1_4_say_hi_june`), and with both greeted starts June's
-game (flag `1_4_game` = 1, objective `1_4_play_count`, the first count and June's giggle). Two steps stay in level script because they count
-or read state, not an event: a found star (`1_4.star_found`: `1_4_game` + 1; the 3rd find sets
-`1_4_play_count`, the 5th `1_4_plates`) and carrying (`1_4.carry`: plates in hand ->
-`1_4_set_plates`; plates set and nothing else carried -> `1_4_squash`). In Unreal: the same
-actions on the dialogue subsystem's sequence-end event, and the two counters in the level blueprint.
+1.4 has four objectives, one per real goal (script.md 1.4: talk to the family, a quick game with
+June, help Dana): `1_4_say_hi_kids` (the opening cutscene), `1_4_play_june`, `1_4_help_dana`,
+`1_4_find_peter`. The steps inside a goal never change the objective (no chime churn): they are
+carried by the people, the interactables' prompts and the sounds, plus a one-time HUD hint where a
+rule is not obvious (ui.json `hints`: `june_count` with the first count, `june_seek` with the first
+star, `dana_table` with the table; Unreal: a UI subsystem's one-shot hint widget keyed by id).
+A non-call sequence's `onEnd` actions (dialogue.json; `DT_DialogueSequences.SequenceOnEnd`) run
+when the sequence ends, played through or cut short in play or by a cutscene (never when stopped
+from the pause card): `1_4_june_star` and `1_4_milo_straps` (Milo's line, Dana's retort from the
+kitchen and Peter's answer: one exchange, in script order) emit `1_4.hello`; the latter also sets
+`1_4_dana_hi` and `1_4_peter_hi`. With both kids greeted the hello starts June's game (flag
+`1_4_game` = 1, objective `1_4_play_june`, the first count and June's giggle). Two steps stay in
+level script because they count or read state, not an event: a found star (`1_4.star_found`:
+`1_4_game` + 1; the 5th ends the game: objective `1_4_help_dana`, Dana looks round at the plate
+stack) and carrying (`1_4.carry`: plates in hand -> Dana's gesture; plates set and nothing else
+carried -> Dana looks round at the fridge; the squash set -> the held beat, then `1_4_find_peter`).
+In Unreal: the same actions on the dialogue subsystem's sequence-end event, and the two counters
+in the level blueprint.
 
 ### 1.1: Stay Bright (the TV that won't turn off)
 

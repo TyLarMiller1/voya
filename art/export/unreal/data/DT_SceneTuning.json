@@ -1672,6 +1672,38 @@
     "Note": "Milo gets up from his toys when Leah comes this close (staging.ts)"
   },
   {
+    "Name": "1_4__danaShowFor",
+    "Scene": "1_4",
+    "Key": "danaShowFor",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "Dana looks round at the next thing for the table (the plate stack, then the fridge) this long, her free hand up"
+  },
+  {
+    "Name": "1_4__stepFogNear",
+    "Scene": "1_4",
+    "Key": "stepFogNear",
+    "Value": 800,
+    "Unit": "cm",
+    "Note": "the back step's fog starts this far from the camera: the lit house through the doorway (5-9 m) stays clear of it"
+  },
+  {
+    "Name": "1_4__stepFogFar",
+    "Scene": "1_4",
+    "Key": "stepFogFar",
+    "Value": 3000,
+    "Unit": "cm",
+    "Note": "the back step's fog is full here (the yards and the city beyond the fence)"
+  },
+  {
+    "Name": "1_4__stepFillGain",
+    "Scene": "1_4",
+    "Key": "stepFillGain",
+    "Value": 0.7,
+    "Unit": "ratio",
+    "Note": "the family's baked face fill out on the back step (1 indoors): warm skin under the overcast"
+  },
+  {
     "Name": "end__black",
     "Scene": "end",
     "Key": "black",
