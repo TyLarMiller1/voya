@@ -41,9 +41,10 @@ an array of rows, `Name` = row name) and the same tables as CSV (structs in Unre
 format). Ids are the row names and stay stable; times are seconds; positions are converted.
 The committed tables are checked against the data by `npm test` (`tests/exportUnreal.test.ts`
 compares every file with `convertAll()`): run `npm run export:unreal` after any change in `src/data`.
-Nothing is dropped silently: every scene key (`KNOWN_KEYS.scene` and its nested objects) and every
-cutscene event key must map to a column in `SCENE_COLUMNS` / `CUTSCENE_EVENT_COLUMNS` (convert.mjs),
-or the export test fails; a new key in the schema needs its column first.
+Nothing is dropped silently: every scene key (`KNOWN_KEYS.scene` and its nested objects, marks,
+paths and beats included), every cutscene event key and every sets.json key must map to a column in
+`SCENE_COLUMNS` / `CUTSCENE_EVENT_COLUMNS` / `SET_COLUMNS` (convert.mjs), or the export test fails;
+a new key in the schema needs its column first.
 Action and event names are shared between tables: a flag is set with `"do": "flag"` both in
 trigger/interactable/phone actions and in cutscene events (one enum in Unreal).
 Create one row struct per table with these fields (types: `FString`, `int32`, `float`,
@@ -53,11 +54,15 @@ conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Locatio
 | Table | Row name | Fields |
 | --- | --- | --- |
 | `DT_Dialogue` | line id (`1_3_010_peter`) | Sequence, Order, Type, Speaker, SpeakerName, Text, Direction, Delivery, Voice (`S_<line id>`), Sound, Delay, Duration, WaitTrigger, WaitEvent, WaitFlag, WaitTimeout, Condition, Choices |
-| `DT_DialogueSequences` | sequence id | Scene, PhoneCaller, PhoneRing, RingPattern (seconds on/off, defaults filled in), MaxRings (0 = rings until answered), Pickup, CallBack, OnAnswer, OnMissed, OnEnd (actions, JSON), LockInput, Progression (the scene's progress waits on it: no interactable is usable while it plays, other plays wait for it), Lines (line ids in order) |
+| `DT_DialogueSequences` | sequence id | Scene, PhoneCaller, PhoneRing, RingPattern (seconds on/off, defaults filled in), MaxRings (0 = rings until answered), Pickup, CallBack, OnAnswer, OnMissed, OnEnd (a call's hang-up actions, JSON), SequenceOnEnd (a non-call sequence's own `onEnd` actions, JSON: run when it ends, played through or cut short in play or by a cutscene, never when stopped from the pause card; 1.4's objective chain), LockInput, Progression (the scene's progress waits on it: no interactable is usable while it plays, other plays wait for it), Lines (line ids in order) |
 | `DT_Captions` | caption id | Text, Seconds, Priority (`threat` > `info` > `ambience`), OncePerScene |
 | `DT_Objectives` | objective id | Text, DisplaySeconds |
 | `DT_Scenes` | scene id | Title, Module (the scene file; in Unreal the level, '' = not built), Order (-1 = not in the demo flow), Next, Objective, FadeIn, FadeOut, HasEnvironment, FogColor, FogStartCm, FogEndCm, Background, AmbientColor, AmbientIntensity (the scene's ambient light), SuitOn, SuitStrength, IsStartScene, IsTitleBackdrop, HasTitleView, TitleView (the title key-art camera: a camera key struct as `From`/`To` below, fov 50 when not authored; HasTitleView false = the default spawn's view) |
 | `DT_Spawns` | `<scene>__<spawn>` | Scene, Spawn, Location (Leah's FEET: the floor point), Yaw, CapsuleLocation (Location + CapsuleHalfHeightCm: a Character's actor location is its capsule centre, so spawn there), CapsuleHalfHeightCm (87.5), CapsuleRadiusCm (30) |
+| `DT_Marks` | `<scene>__<mark>` (`1_4__june`) | Scene, Mark, Location (a character's feet / a prop's pivot), Yaw (the model's turn: UE yaw, from `yaw` or toward `face`), HasFace, FaceLocation (the point it faces, at its own height), Model (the asset id it is for, informative): where the cast and the scene-driven props stand (scenes.json `marks`) |
+| `DT_Paths` | `<scene>__<path>` (`1_1b__citizen_c`) | Scene, Path, Model, Points (array of FVector: a spline's points, walked end to end and back), SpeedCms (cm/s), StartCm (how far along it the walker starts): 1.1b's walkers (scenes.json `paths`) |
+| `DT_Beats` | `<scene>__<timeline>__<beat>` (`p1__hold_still__flicker`) | Scene, Timeline, Order, Beat, Time (s from the timeline's start), Duration (s, 0 = an instant), Note (what the beat does, in words): a scripted timeline whose beats the level script acts out (scenes.json `beats`; P.1's hold-still) |
+| `DT_SetPlacements` | `<set>_<name>` for a named row (`okoye_shop_scope`), else `<set>_<index, 3 digits>` | Set, SetFrame (whose frame the positions are in), Index, Asset, Mesh (`SM_` name from the asset's file), Location (pivot, UE axes, cm), Rotation (yaw only), Scale (UE axes), Collide, Soft (blocks but is never stood on), Surface (footstep material override), EmitSlot (which emissive material instance the `emit_` parts take; '' = none), HasWater / WaterExtent (a puddle's film-thin `water` volume, half size cm), HasMirror / MirrorZCm, Variant (`day` / `night`: placed only in that version of the set; '' = always), RowName, Tag (a group: `street_east`, `far_alleys`...), CullCellCm / Cell (`<ix>_<iz>`: the culling cell of the pivot, three.js frame floor(x / cell), floor(z / cell); main_street only): every static prop of every set (src/data/sets.json) |
 | `DT_LightZones` | `<scene>__<index>` | Scene, Index, Location (centre, the authored height: usually the floor), RadiusCm: the lit areas StealthSystem reads (Leah in one can be seen) |
 | `DT_Triggers` | `<scene>__<trigger>` | Scene, Id, Shape (`box`/`timer`), Location, BoxExtent, After, Once, Condition, Actions, OnExit |
 | `DT_Interactables` | `<scene>__<id>` | Scene, Id, Location, RadiusCm, Prompt, Examine, Sound (the use sound, an asset id; empty = none), Condition, Actions |
@@ -224,13 +229,18 @@ texture). Each facade has a dark backing plane 0.95 m inside its face (web crack
 Unreal, or delete it). Puddles are decals; the demo puts a 12 mm `water` (footstep surface) box
 under each one: in Unreal a Physical Material on a thin trigger/collision volume.
 
-Layout: `src/scenes/blocks/mainStreet.ts` `mainStreetLayout()` is the 1.1b level as a placement table
-(asset, position in metres in the world frame of schema.ts, yaw in degrees about +Y). Convert with
-the same rule as the DataTables (m -> cm, three.js (x, y, z) -> UE (-z, x, y), yaw sign flipped).
+Layout: the 1.1b level is sets.json set `main_street` (one row per piece: asset, position in metres
+in the world frame of schema.ts, yaw in degrees about +Y), exported converted as `DT_SetPlacements`
+(Set `main_street`): spawn one Static Mesh Actor per row (or an ISM per Mesh), at Location / Rotation
+/ Scale. Rows are tagged by part (`street_east`, `street_west`, `main_south`, `main_north`, `lot`,
+`footways`, `roads`, `barriers`, `furniture`) and the far rows that carry both streets on into the
+fog past the walk (`far_street_south`, `far_alleys`, `far_main_west`, `far_main_east`: seen, never
+walked; their own World Partition cells / an HLOD layer in Unreal).
 Okoye's Repair stands at (31, 0.15, -53.5) facing +Z; the 1_2 interior is the same building in
 its own frame (`MAIN_STREET_TO_SHOP`: offset (-31, -0.15, +57.2), no turn), so in Unreal the
 shop interior sublevel sits behind that facade at that transform. walkToWork batches the block in
-6 m cells (`GROUP_CELL`, one draw call per texture per cell) and draws a cell only if `ViewCuller`
+6 m cells (the set's `cullCell`, 6: rows bucketed by the pivot's cell, `DT_SetPlacements.Cell`; one
+draw call per texture per cell) and draws a cell only if `ViewCuller`
 (`blocks/viewCull.ts`) passes it: inside the fog's far distance (scenes.json 1_1b `fog.far`, 40 m;
 people 2.5 m sooner, where they are ~93 % fog colour) and in the eye's own street or seen through
 the junction's mouth (zones and a portal), tested on the camera pose the frame draws
@@ -238,6 +248,111 @@ the junction's mouth (zones and a portal), tested on the camera pose the frame d
 distance volumes) over the two streets, and exponential height fog ending at the same 40 m.
 Faces pressed into a neighbouring building's mass are stripped at load (`stripHidden`, never a
 facade's own window or shop recess): Unreal leaves them to occlusion culling.
+
+## Set layouts, marks, paths and beats
+
+Every static prop placement of every set lives in `src/data/sets.json` (`{ version, sets: { <id>:
+{ frame, cullCell?, placements: [...] } } }`), laid down at runtime by `BaseScene.placeSet(setId,
+opts)` and exported as `DT_SetPlacements`. The sets: `flat` (the childhood flat, P.1 and P.2; rows
+with `variant` `night` only at night), `flat_p1` / `flat_p2` (each scene's own dressing),
+`apartment` (Leah's apartment, 1.1 and Act 1's nights), `peter_home` (1.4), `okoye_shop` (1.2,
+room frame) and `main_street` (1.1b's block, the world frame of schema.ts; also seen from 1.2's
+window and the title). In Unreal: one level (or sublevel) per set, a Static Mesh Actor per row.
+What stays in code (moving or derived pieces, not static placements): doors on hinges, P.1's lit
+candles (their count drives their placement), P.2's toppled bookcase (a non-yaw rotation), the
+apartment's moving pieces (ApartmentSet), the test room's greybox.
+- A row's `emit` names a slot: the scene hands each slot a material (the `emit_` parts take it;
+  with no material for the slot they are not drawn). Unreal: the emissive MI the slot names.
+- `name` gives a row a stable id the scene reads (a socket, a fixture's light position:
+  `okoye_shop` `scope`, `bench_lamp`, `radio`, `clock`, `front_door`; `peter_home` `table`,
+  `pendant_table`, `pendant_kitchen`; `main_street` `okoye_repair`): the DT row is `<set>_<name>`.
+- `water: [hx, hz]` on a puddle row adds the 12 mm `water` footstep volume under it.
+- `placeSet` options: `variant` (`day` / `night`), `filter`, `offset` + `rotY` (move the whole set:
+  `MAIN_STREET_TO_SHOP` puts the block in 1.2's frame), `within` (a pivot box: the part a view can
+  see), `collide: false` (a view through a window: no colliders), `emit`, `each(row, parts)`.
+
+Marks, paths and beats are per scene in scenes.json:
+- `marks: { <name>: { pos, yaw?, face?: [x, z], model? } }`: where a character (feet) or a
+  scene-driven prop (pivot) stands, turned by `yaw` (degrees, the model's own turn as in
+  `addModel`: 0 = as authored, characters face +Z) or toward `face`. `DT_Marks`. Used by 1.1b
+  (`figure`, `citizen_bus`), 1.2 (`okoye`, `figure_day`, `figure_dusk`), 1.4 (`june`, `milo`,
+  `dana`, `peter`, `june_window`, `step_leah`, `step_peter`, `peter_waits`, `star_1`, `star_2`),
+  P.1 (the parents, the figure, the closet beats' marks), P.2 (`okoye_young`, `young_leah`) and
+  the title (`figure`). In Unreal: Target Points (or the actors' placed transforms) by row name.
+- `paths: { <name>: { model?, points: [[x, y, z], ...], speed, start? } }`: a walker's route,
+  walked end to end and back at `speed` m/s from `start` m along it. `DT_Paths`. 1.1b's three
+  citizens. In Unreal: a Spline Component per path, the walker an AI following it.
+- `beats: { <timeline>: [{ t, id, duration?, note? }] }`: a scripted timeline, seconds from its
+  start; the scene acts out each beat id (`note` says what it does). `DT_Beats`. In Unreal: a
+  Level Sequence event track (one key per beat, the event named by the beat id).
+
+### P.1: the hold-still timeline
+
+From the hand-over (Leah in the closet with the TV, move locked as `p1:closet`, look soft-clamped
+to the crack) P.1 runs scenes.json p1 `beats.hold_still` on game time; `p1.ts` `holdBeat()` acts
+each one out: `door_crack` 0.9 s (the closet door eases to its crack over 2.4 s, a soft creak),
+`floorboard` 3.6 s (a creak down the hall, captioned), `screen_bends` 5.8 s (the father's screen
+warps: a warp loop rises over 2.5 s), `figure_crosses` 8.2 s (the figure walks `figure_from` ->
+`figure_to` over 7 s), `father_turns` 14.0 s (over 2.2 s), `flicker` 16.6 s (every TV flickers for
+1.5 s, the warp rising toward the next beat; calm with REDUCE FLASHING), `silence` 17.8 s (every
+screen black and every hiss cut, the room down to air; her own set black for 1.9 s; the father and
+the figure gone), `groan` 19.2 s (one floorboard where he stood), `scream` 20.8 s (through the
+walls, occluded), `black` 27.3 s (hard cut to black, her TV's hiss alone), `to_p2` 28.9 s (the hiss
+handed over, the next scene with no fade). What leads up to it is the opening (the father at the
+barricade, the mother kneeling to hand Leah the set, then stepping aside: P.1 beats 1-2, driven by
+dialogue and the player, not a clock) and the cutscene `p1_closet`, whose emits cue the closet
+(`p1.closet_setup`, `p1.closet_close`, `p1.hold_still`: `DT_CutsceneEvents`). Their few motion
+timings stay constants in `p1.ts` (`ASIDE_AT`/`ASIDE_DUR`, `KNEEL_IN`, `RISE`, `CLOSET_SHUT`,
+`MOTHER_LEAVE_AT`/`MOTHER_LEAVE`): each is the length of one move inside a take (keys in that
+move's Sequence in Unreal), not a beat of its own.
+In Unreal: one Level Sequence with an event track keyed from `DT_Beats` (Timeline `hold_still`),
+the level script binding each event to its action.
+
+### 1.4: the objective chain
+
+1.4's objectives move on in data where an event ends them: a non-call sequence's `onEnd` actions
+(dialogue.json; `DT_DialogueSequences.SequenceOnEnd`) run when the sequence ends, played through
+or cut short in play or by a cutscene (never when stopped from the pause card): `1_4_june_star` ->
+objective `1_4_talk_milo`; `1_4_milo_straps` -> `1_4_see_dana`; `1_4_dana_free` -> `1_4_see_peter`;
+`1_4_peter_free` -> flag `1_4_game` = 1, objective `1_4_play_count`, emit `1_4.game_start` (the
+scene starts the first count and June's giggle). Two steps stay in level script because they count
+or read state, not an event: a found star (`1_4.star_found`: `1_4_game` + 1; the 3rd find sets
+`1_4_play_count`, the 5th `1_4_plates`) and carrying (`1_4.carry`: plates in hand ->
+`1_4_set_plates`; plates set and nothing else carried -> `1_4_squash`). In Unreal: the same
+actions on the dialogue subsystem's sequence-end event, and the two counters in the level blueprint.
+
+## Okoye's shop interior (1.2)
+
+`art/props/build_okoye_shop.py` (one 256 px atlas, `M_OkoyeShop`): the room-space level kit
+`SM_ShopShell`, `SM_ShopWindow`, `SM_ShopFrontDoor` (`SOCKET_Bell`), `SM_ShopBackDoor` (pivot = the
+shop floor's centre: place at the origin of the shop's frame) and the props (base-centre pivots).
+Frame (three.js, metres): interior x -3..3, z -3.5..3.5, ceiling 2.9; the storefront is the +Z wall
+(inner face z 3.5, outer 3.7) with the window x -2.7..0.9 (sill 0.75, head 2.35) and the street
+door x 1.35..2.35 (2.15 high); the closed workshop door is in the back wall, x 1.6..2.5. The
+placements are sets.json `okoye_shop` (`DT_SetPlacements` Set `okoye_shop`), Okoye's and the
+passer-by's marks scenes.json 1_2 `marks`. The shell's faces overlap at every join (0.1 m past the
+floor, ceiling and corners, reveals into the walls), with backing faces inside the front and back
+walls, a closed backing box 5 cm behind floor, ceiling and side walls and a board behind the
+workshop door: the web build's vertex snap can open sub-pixel seams, and they show the shell, not
+the sky. Harmless in Unreal (no vertex snap); keep them or delete the backing faces.
+The street through the window is `main_street` moved into the shop's frame (`MAIN_STREET_TO_SHOP`:
+offset (-31, -0.15, +57.2), no turn), cut to what the window can see (`within` x -16..16,
+z 3.8..26), without colliders, without Okoye's own storefront (the shop's shell is it) and one trash
+can that would stand in the doorway's view. In Unreal: the shop is a sublevel behind Okoye's facade
+in the Main Street level at that transform, so the window looks onto the real street; the dusk
+(1_2_dusk) drives the window light, the street lamps' emissive MI and the sky by a curve.
+
+## Title street (title_main)
+
+The title card's key art: `title_main` (scenes.json `titleBackdrop`, framed by its `titleView`:
+pos (39.5, 1.55, -46.4) looking at (25, 2.45, -49.9), fov 40) is `main_street` cut to what that
+camera sees (`within` x 6..46, z -66..-38), no colliders, three lamps lit (the heads at x 27.6 and
+16 on the north footway, 37 on the south), Okoye's lightbox on, and a suited figure on its mark
+(scenes.json title_main `marks.figure`) in a lamp's pool. Never played (not in `order`): PRESS START
+starts the demo's first scene. Fog 7..40 m, the same block and fog as 1.1b. In Unreal: a small title
+level (or a streaming sublevel of Main Street with only those rows' cells loaded), a CineCamera at
+`titleView` (`DT_Scenes.TitleView`), a Niagara rain sheet, the lightbox's emissive on a flicker
+curve (steady with reduce flashing).
 
 ## Practical lights (fixtures, halos, pools)
 

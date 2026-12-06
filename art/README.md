@@ -259,7 +259,12 @@ tuning trace, `SOCKET_Dial` for `SM_ScopeKnob`), `SM_SuitChestUnit` (Mrs. Adeyem
 pivots, front -Y). Storefront for the street kit (three.js frame): interior x -3..3, z -3.5..3.5,
 ceiling 2.9; front wall inner face z 3.5, outer z 3.7 (0.2 thick); window opening x -2.7..0.9, sill
 0.75, head 2.35; street door x 1.35..2.35 (centre 1.85), 2.15 high; back (workshop) door in the back
-wall x 1.6..2.5, 2.1 high.
+wall x 1.6..2.5, 2.1 high. `SM_ShopShell`'s faces overlap at every join (`OVER` 0.1 m: walls past the floor,
+ceiling and corners, floor and ceiling under/over the walls, reveals into the walls), with backing
+faces inside the front and back walls (`BACKING`, holes `BACK_IN` smaller than the openings), a
+closed backing box `BEHIND` 0.05 m behind floor, ceiling and side walls, and a board behind the
+closed workshop door: the web build's vertex snap can open a seam, and it shows the shell. The
+placements are `src/data/sets.json` set `okoye_shop`.
 
 ```
 <blender python> art/props/build_okoye_shop.py
@@ -308,10 +313,11 @@ at least 5 screen pixels tall): the billboard from the corner of Main, Okoye's 5
   decals `SM_Decal_Hopscotch`, `SM_Decal_Puddle_A`, `_B` (no collision; a scene puts a film-thin
   `water` collider under a puddle).
 Placing: `placeProp('model.city.<snake_name>', [x, y, z], { rotY })`; yaw -90 turns a facade's
-front to -X, 90 to +X, 180 to -Z. The reference block (Leah's street and Main Street) is a placement
-table in `src/scenes/blocks/mainStreet.ts` (`mainStreetLayout()`, laid with `placeCityBlock(scene,
-rows, { offset, rotY, skip, within, collide })`); 1.1b plays in it, 1.2 can see it through Okoye's
-window with `MAIN_STREET_TO_SHOP`.
+front to -X, 90 to +X, 180 to -Z. The reference block (Leah's street and Main Street) is the
+placement table `src/data/sets.json` set `main_street` (laid with `BaseScene.placeSet('main_street',
+{ offset, rotY, filter, within, collide, emit })`; exported as `DT_SetPlacements`); 1.1b plays in it,
+1.2 can see it through Okoye's window with `MAIN_STREET_TO_SHOP` (blocks/mainStreet.ts), the title
+frames part of it.
 
 ```
 <blender python> art/props/build_city_kit.py [-- only=SM_A,SM_B]
