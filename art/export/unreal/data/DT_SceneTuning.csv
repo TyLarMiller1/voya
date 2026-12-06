@@ -202,6 +202,9 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_4__seekRadius,1_4,seekRadius,550,cm,June's screens and hiss rise inside this distance from the star
 1_4__lookPullFor,1_4,lookPullFor,1.1,s,the reveal: how long the view is drawn to June at the window once she is in the cone
 1_4__lookPullRate,1_4,lookPullRate,2.2,ratio,"the reveal: share of the framing error eased per second (an attention pull, never a lock)"
+1_4__countHintAgain,1_4,countHintAgain,8,s,"a count round stuck this long (Leah not turned away from June) brings the count hint back (then after twice as long, ...)"
+1_4__seekHintAgain,1_4,seekHintAgain,22,s,seeking this long without getting warm brings the seek hint back
+1_4__countVoice,1_4,countVoice,0.7,ratio,Leah counting under her breath: the murmur's level per counted number (the dialogue murmur is 2.8)
 1_4__engageJune,1_4,engageJune,250,cm,June turns to Leah within this of her eyes
 1_4__engageMilo,1_4,engageMilo,240,cm,Milo turns to Leah within this
 1_4__engageDana,1_4,engageDana,260,cm,"Dana turns (a third of the way, the pan needs her) within this"

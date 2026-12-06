@@ -1616,12 +1616,12 @@
     "Scene": "1_4",
     "Mark": "star_1",
     "Location": {
-      "X": 253.5,
-      "Y": -262,
-      "Z": 28.5
+      "X": 270,
+      "Y": -209,
+      "Z": 75
     },
-    "Yaw": 180,
-    "MeshYaw": 90,
+    "Yaw": 90,
+    "MeshYaw": 0,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,
@@ -1642,9 +1642,9 @@
     "Scene": "1_4",
     "Mark": "star_2",
     "Location": {
-      "X": -170,
-      "Y": 376,
-      "Z": 57.5
+      "X": -120,
+      "Y": 383.75,
+      "Z": 90
     },
     "Yaw": -90,
     "MeshYaw": 180,

@@ -80,6 +80,7 @@ sfx.1_4.squash,,SW_Sfx_1_4_Squash,S_Sfx_1_4_Squash,sfx,SC_SFX,False,True,0.04,1.
 sfx.1_4.fridge,,SW_Sfx_1_4_Fridge,S_Sfx_1_4_Fridge,sfx,SC_SFX,False,True,0.04,1,sfx.1_4.fridge,synth,fridgeOpen,,-36.6,-45.3,-22.2
 sfx.1_4.door,,SW_Sfx_1_4_Door,S_Sfx_1_4_Door,sfx,SC_SFX,False,True,0.04,1,sfx.1_4.door,synth,doorBack,,-30.6,-39.2,-13.3
 sfx.1_4.front_door,,SW_Sfx_1_4_Front_Door,S_Sfx_1_4_Front_Door,sfx,SC_SFX,False,True,0.04,1,sfx.1_4.front_door,synth,doorFront,,-36.1,-44.9,-18.1
+sfx.1_4.count,,SW_Sfx_1_4_Count,S_Sfx_1_4_Count,voice,SC_Voice,True,False,0,0,sfx.1_4.count,synth,murmur,,0,0,0
 amb.apt.room,,SW_Amb_Apt_Room,S_Amb_Apt_Room,sfx,SC_SFX,True,False,0,0,,synth,roomApt,,-23.1,-23.7,-12.8
 amb.apt.city,,SW_Amb_Apt_City,S_Amb_Apt_City,sfx,SC_SFX,True,False,0,0,amb.apt.city,synth,cityApt,,-17.9,-19.9,-7.9
 sfx.apt.fridge,,SW_Sfx_Apt_Fridge,S_Sfx_Apt_Fridge,sfx,SC_SFX,True,False,0,0,sfx.apt.fridge,synth,fridgeApt,,-14,-14.7,-4.2

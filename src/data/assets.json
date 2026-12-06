@@ -831,6 +831,7 @@
     "sfx.1_4.fridge": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "fridgeOpen" } },
     "sfx.1_4.door": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "doorBack" } },
     "sfx.1_4.front_door": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "doorFront" } },
+    "sfx.1_4.count": { "type": "audio", "bus": "voice", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "murmur" } },
     "model.apt.floor": { "type": "model", "src": "models/props/SM_Apt_Floor.glb", "placeholder": { "shape": "box", "size": [6, 0.02, 4.8], "color": "#6e5440" } },
     "model.apt.walls": { "type": "model", "src": "models/props/SM_Apt_Walls.glb", "placeholder": { "shape": "box", "size": [6, 2.55, 4.8], "color": "#8c8a6c" } },
     "model.apt.ceiling": { "type": "model", "src": "models/props/SM_Apt_Ceiling.glb", "placeholder": { "shape": "box", "size": [6, 0.02, 4.8], "color": "#6a6458" } },

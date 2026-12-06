@@ -12,10 +12,20 @@ import type { Vec3Tuple } from '../../core/types';
  *  - States (flag `1_4_game`): 0 not started, 1 count, 2 seek, 3 count, 4 seek, 5 done. `start()`
  *    (both kids greeted) goes to 1 with a giggle and the game's one objective, "Play with June"
  *    (`1_4_play_june`, held through both rounds: the rounds' steps are carried by June herself,
- *    her giggles, patter and hissing screen, and two one-time HUD hints, ui.json hints
- *    `june_count` with the first count and `june_seek` with the first star; no objective churn).
- *  - Counting (1, 3): the count runs only while Leah's back is to June's spot (the eye's forward
- *    points more than ~95 degrees away from it, within `countRange` m). On its first frame June
+ *    her giggles, patter and hissing screen, and the HUD hints, ui.json hints `june_count` with
+ *    the first count, `june_count_again` as round 2 starts and `june_seek` with the first star;
+ *    no objective churn).
+ *  - Teaching hints come back when the player is stuck: in a count state, after
+ *    `countHintAgain` s without counting (facing June, or anywhere but away from her), the
+ *    round's count hint shows again (then after twice as long, three times, ...); seeking, after
+ *    `seekHintAgain` s without getting warm, `june_seek` again. A hint shown again first clears
+ *    its once-per-save flag (`hint_<id>`, Hud.hint). Unreal: the same timers on the component.
+ *  - Counting (1, 3): the count runs only while Leah's back is to June's spot: her horizontal
+ *    facing (the player's yaw, never the pitch: covering your eyes or looking at the floor is the
+ *    natural way to count) points more than ~95 degrees away from it, within
+ *    `countRange` m on the floor. While it runs Leah counts under her breath: a murmur on the
+ *    voice bus, one soft burst per counted second (host `countVoice`, scene tuning
+ *    `countVoice`), captioned "[Leah counts under her breath]" once a round. On its first frame June
  *    patters off: small steps across the boards to the hiding place (star_1 / star_2), a pause
  *    there, and back to her spot (round 1) or on to the window (round 2). Round 1: a stifled
  *    giggle from the hiding place `countGiggleAt` s in. When the count reaches `countSeconds1/2`
@@ -61,6 +71,8 @@ export interface HideAndSeekHost {
   seekLevel(k: number, dt: number): void;
   /** June's screens back to their rest level, the hiss out. */
   seekRest(): void;
+  /** Leah counting under her breath: 0 silent .. 1 a counted number (a soft murmur burst). */
+  countVoice(level: number): void;
   /** The game is over (both stars found): the scene moves on to the table. */
   done(): void;
 }
@@ -80,7 +92,18 @@ export interface HideAndSeekTuning {
   seekRadius: number;
   lookPullFor: number;
   lookPullRate: number;
+  /** Seconds stuck in a count state (not counting) before the round's count hint shows again. */
+  countHintAgain: number;
+  /** Seconds seeking without getting warm before the seek hint shows again. */
+  seekHintAgain: number;
 }
+
+/** The count's murmur: the share of each counted second Leah's voice is up (one number). */
+const COUNT_WORD = 0.42;
+/** Seeking: "warm" (the screens' nearness, 0..1) that resets the seek hint's clock. */
+const SEEK_WARM = 0.3;
+/** Round 2: seconds after the star is found before "count again" shows (unless Leah is already counting). */
+const ROUND2_HINT_IN = 1.6;
 
 /** June's patter: steps out to the hiding place, a pause there (s), steps on; their spacing (s). */
 const PATTER = { steps: 9, half: 4, pause: 1.3, gap: 0.17, gapJitter: 0.05, first: 0.4 };
@@ -104,6 +127,12 @@ export class HideAndSeek {
   private screenCaptioned = false;
   /** Seconds left of the reveal's attention pull (0: none; -1: done this visit). */
   private pullLeft = 0;
+  /** Seconds stuck in this state (count: not counting; seek: not warm), and how many times its hint came back. */
+  private stuckT = 0;
+  private hintAgain = 0;
+  /** The count murmur's level last sent to the host (sent on change only); captioned this round. */
+  private voice = 0;
+  private countCaptioned = false;
   /** Scene time (s), kept by the scene. */
   t = 0;
 
@@ -128,6 +157,10 @@ export class HideAndSeek {
     this.countGiggled = false;
     this.screenCaptioned = false;
     this.pullLeft = 0;
+    this.stuckT = 0;
+    this.hintAgain = 0;
+    this.countCaptioned = false;
+    this.voice = 0;
     this.ctx.flags.set('1_4_june_away', false);
     this.host.juneTo(this.home.pos, this.home.face);
   }
@@ -139,7 +172,41 @@ export class HideAndSeek {
     this.ctx.hud.hint('june_count');
     this.countT = 0;
     this.countGiggled = false;
+    this.stuckT = 0;
+    this.hintAgain = 0;
+    this.countCaptioned = false;
     this.host.giggle();
+  }
+
+  /** A teaching hint again: its once-per-save flag (Hud.hint's `hint_<id>`) cleared, then shown. */
+  private rehint(id: string): void {
+    this.ctx.flags.set(`hint_${id}`, false);
+    this.ctx.hud.hint(id);
+  }
+
+  /**
+   * The stuck clock: `stuck` this frame (not counting / not warm) adds dt, anything else resets
+   * it; past `after` s (times one more than the hint has come back) with no other hint up and no
+   * story line playing, the hint `id` shows again.
+   */
+  private stuck(dt: number, stuck: boolean, after: number, id: string): void {
+    if (!stuck) {
+      this.stuckT = 0;
+      return;
+    }
+    this.stuckT += dt;
+    if (this.stuckT >= after * (1 + this.hintAgain) && this.ctx.hud.hintShown === null && !this.ctx.dialogue.progressionPlaying) {
+      this.stuckT = 0;
+      this.hintAgain++;
+      this.rehint(id);
+    }
+  }
+
+  /** The count murmur's level, sent to the host on change only. */
+  private setVoice(level: number): void {
+    if (level === this.voice) return;
+    this.voice = level;
+    this.host.countVoice(level);
   }
 
   private get state(): number {
@@ -150,14 +217,18 @@ export class HideAndSeek {
     const ctx = this.ctx;
     const cam = ctx.player.camera;
     cam.getWorldPosition(_eye);
-    cam.getWorldDirection(_fwd);
     if (this.juneAway > 0 && ctx.state === 'playing') this.updateAway(dt);
     const g = this.state;
-    if (g < 1 || g > 4) return;
-    if (g === 1 || g === 3) {
-      if (ctx.state === 'playing') this.updateCount(dt, g);
+    if (g < 1 || g > 4) {
+      this.setVoice(0);
       return;
     }
+    if (g === 1 || g === 3) {
+      if (ctx.state === 'playing') this.updateCount(dt, g);
+      else this.setVoice(0);
+      return;
+    }
+    this.setVoice(0);
     // seeking: June's screen (and its hiss) brighten the closer Leah is to the star
     const s = this.stars[g === 2 ? 0 : 1];
     const dx = s[0] - _eye.x;
@@ -165,6 +236,7 @@ export class HideAndSeek {
     const r = 1 - Math.sqrt(dx * dx + dz * dz) / this.tune.seekRadius;
     const k = r < 0 ? 0 : r > 1 ? 1 : r;
     this.host.seekLevel(k * k, dt);
+    if (ctx.state === 'playing') this.stuck(dt, k < SEEK_WARM, this.tune.seekHintAgain, 'june_seek');
     if (!this.screenCaptioned && k > 0.3) {
       this.screenCaptioned = true;
       ctx.audio.caption('sfx.1_4.june_screen');
@@ -175,8 +247,11 @@ export class HideAndSeek {
     const ctx = this.ctx;
     const home = this.home.pos;
     const round = g === 1 ? 0 : 1;
-    // her back to June's spot (the rug), wherever June has got to
-    _p.set(home[0] - _eye.x, 0.8 - _eye.y, home[2] - _eye.z);
+    // her back to June's spot (the rug), wherever June has got to: on the floor plane only, by
+    // the player's heading (yaw 0 looks down -Z), so looking down or up never stops the count
+    const yaw = ctx.player.yaw;
+    _fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+    _p.set(home[0] - _eye.x, 0, home[2] - _eye.z);
     const d = _p.length();
     const away = _p.dot(_fwd) / (d || 1) < -0.1 && d < this.tune.countRange;
     if (away) {
@@ -185,8 +260,17 @@ export class HideAndSeek {
         this.patterLeft = PATTER.steps;
         this.patterNext = this.t + PATTER.first;
       }
+      if (!this.countCaptioned) {
+        this.countCaptioned = true;
+        ctx.audio.caption('sfx.1_4.count');
+      }
       this.countT += dt;
     }
+    // Leah counting under her breath: a soft murmur for each counted second, nothing while she faces June
+    const need = this.tune.countSeconds[round];
+    this.setVoice(away && this.countT < need && this.countT % 1 < COUNT_WORD ? 1 : 0);
+    // stuck facing June (or anywhere but away from her) past countHintAgain s: the count hint again
+    this.stuck(dt, !away, this.tune.countHintAgain, round === 0 ? 'june_count' : 'june_count_again');
     if (this.patterLeft > 0 && this.t >= this.patterNext) this.patter(round);
     // round 1: a stifled giggle from the hiding place while Leah counts
     if (round === 0 && !this.countGiggled && this.countT >= this.tune.countGiggleAt) {
@@ -215,12 +299,14 @@ export class HideAndSeek {
         this.host.setDin(this.tune.dinHush);
       });
     }
-    const need = this.tune.countSeconds[round];
     const lineDone = round === 0 || (this.tallSaid && this.hushUntil > 0 && this.t > this.hushUntil);
     if (this.countT >= need && lineDone) {
       if (this.hushUntil > 0) this.host.setDin(1);
       this.host.showStar(round);
       ctx.flags.set('1_4_game', g + 1);
+      this.setVoice(0);
+      this.stuckT = 0;
+      this.hintAgain = 0;
       ctx.hud.hint('june_seek');
       this.host.giggle();
     }
@@ -310,7 +396,15 @@ export class HideAndSeek {
     ctx.flags.set('1_4_game', g + 1);
     this.countT = 0;
     this.countGiggled = false;
+    this.countCaptioned = false;
+    this.hintAgain = 0;
     this.host.seekRest();
-    if (g + 1 >= 5) this.host.done();
+    if (g + 1 >= 5) {
+      this.host.done();
+      return;
+    }
+    // round 2: nothing else says "count again": its hint comes up a beat after
+    // June's claps and giggle (the stuck clock wound to ROUND2_HINT_IN s short of countHintAgain)
+    this.stuckT = Math.max(0, this.tune.countHintAgain - ROUND2_HINT_IN);
   }
 }

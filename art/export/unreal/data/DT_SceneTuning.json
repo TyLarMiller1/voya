@@ -1624,6 +1624,30 @@
     "Note": "the reveal: share of the framing error eased per second (an attention pull, never a lock)"
   },
   {
+    "Name": "1_4__countHintAgain",
+    "Scene": "1_4",
+    "Key": "countHintAgain",
+    "Value": 8,
+    "Unit": "s",
+    "Note": "a count round stuck this long (Leah not turned away from June) brings the count hint back (then after twice as long, ...)"
+  },
+  {
+    "Name": "1_4__seekHintAgain",
+    "Scene": "1_4",
+    "Key": "seekHintAgain",
+    "Value": 22,
+    "Unit": "s",
+    "Note": "seeking this long without getting warm brings the seek hint back"
+  },
+  {
+    "Name": "1_4__countVoice",
+    "Scene": "1_4",
+    "Key": "countVoice",
+    "Value": 0.7,
+    "Unit": "ratio",
+    "Note": "Leah counting under her breath: the murmur's level per counted number (the dialogue murmur is 2.8)"
+  },
+  {
     "Name": "1_4__engageJune",
     "Scene": "1_4",
     "Key": "engageJune",

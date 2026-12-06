@@ -2833,6 +2833,220 @@ async function peterHomeGoals(browser) {
 }
 
 /**
+ * 1.4 June's count: the count reads the horizontal heading only (Leah looking at the floor with
+ * her back to June still counts), it is heard (the "[Leah counts under her breath]" caption once,
+ * a murmur for each counted second) and its teaching hints come back when the player is stuck:
+ * facing June past `countHintAgain` s brings `june_count` again; round 2 says "count again"
+ * (`june_count_again`) a beat after the first star is found.
+ */
+async function peterHomeCountByHeading(browser) {
+  const page = await newPage(browser, 'peter-home-count');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.keyboard.press('Backquote');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  // the first count, Leah 1.2 m from June's spot, her back to it, looking down at the boards
+  await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    g.dialogue.stop();
+    sc.game.start();
+    const home = sc.mark('june').pos;
+    g.player.teleport([home[0] + 1.2, 0, home[2]], -90);
+    g.player.pitch = -1.25;
+    window.__voice = 0;
+    const orig = sc.game.host.countVoice;
+    sc.game.host.countVoice = (k) => { if (k > 0) window.__voice++; orig(k); };
+  });
+  const counted = await until(page, () => window.__game.scenes.current.game.countT > 2.2);
+  const count = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    return { countT: +sc.game.countT.toFixed(2), pitch: +g.player.pitch.toFixed(2), voiceOn: window.__voice, shown: document.body.innerText.includes('[Leah counts under her breath]') };
+  });
+  check('1.4 count by heading: looking down at the boards with her back to June, the count runs (horizontal facing only)', counted && count.countT > 2.2 && count.pitch < -1, JSON.stringify(count));
+  check('1.4 count by heading: the count is heard: a murmur for each counted second and the "[Leah counts under her breath]" caption', count.voiceOn >= 2 && count.shown, JSON.stringify(count));
+  // stuck: turned round to face June (not counting); past countHintAgain the count hint comes back
+  await page.evaluate(() => {
+    const g = window.__game;
+    const home = g.scenes.current.mark('june').pos;
+    g.player.teleport([home[0] + 1.2, 0, home[2]], 90);
+    g.player.pitch = 0;
+    g.hud.hideHint();
+    window.__t0 = g.scenes.current.t;
+  });
+  const again = await until(page, () => window.__game.scenes.current.game.hintAgain >= 1 && window.__game.hud.hintShown === 'june_count');
+  const rearm = await page.evaluate(() => ({ after: +(window.__game.scenes.current.t - window.__t0).toFixed(2), want: window.__game.data.scenes.scenes['1_4'].tuning.countHintAgain.value }));
+  check('1.4 count hint re-arms: facing June past countHintAgain s, "Turn your back on June and count." shows again', again && rearm.after >= rearm.want - 0.2 && rearm.after <= rearm.want + 2, JSON.stringify(rearm));
+  // round 2: the first star found; "count again" a beat after, while Leah stands facing June
+  await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    g.hud.hideHint();
+    g.flags.set('1_4_game', 2);
+    sc.game.found();
+    window.__t0 = sc.t;
+  });
+  const r2 = await until(page, () => window.__game.hud.hintShown === 'june_count_again');
+  const r2t = await page.evaluate(() => ({ after: +(window.__game.scenes.current.t - window.__t0).toFixed(2), game: window.__game.flags.get('1_4_game'), text: window.__game.data.ui.hints.june_count_again.text }));
+  check('1.4 round-2 hint: a beat after the first star is found, "Again. Turn your back on June and count." shows', r2 && r2t.game === 3 && r2t.after <= 3.5, JSON.stringify(r2t));
+  await shot(page, 'peter-home-count-again.png');
+  check('no console errors (1_4 count)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.4 June's star and the dining table: the star is a 6-8 cm foil star on a paper card, stuck
+ * 0.8-1 m up (the side of the TV set, then the inner door's leaf), its foil glinting slowly on a
+ * material of its own (a slow sweep; under REDUCE FLASHING only a gentle breath); the tablecloth
+ * lies on a table with no top face 2 mm under it (no two up-facing layers within 6 mm).
+ */
+async function peterHomeStarStickerAndCloth(browser) {
+  const page = await newPage(browser, 'peter-home-star');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.keyboard.press('Backquote');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const stars = [];
+  for (const round of [0, 1]) {
+    stars.push(await page.evaluate((round) => {
+      const g = window.__game;
+      const sc = g.scenes.current;
+      sc.showStar(round);
+      sc.star.updateMatrixWorld(true);
+      let glint = null;
+      sc.star.traverse((o) => { if (o.isMesh && o.name.startsWith('emit_')) glint = o; });
+      const box = { min: [9, 9, 9], max: [-9, -9, -9] };
+      const v = [0, 0, 0];
+      const pos = glint.geometry.attributes.position;
+      const m = glint.matrixWorld.elements;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        v[0] = m[0] * x + m[4] * y + m[8] * z + m[12];
+        v[1] = m[1] * x + m[5] * y + m[9] * z + m[13];
+        v[2] = m[2] * x + m[6] * y + m[10] * z + m[14];
+        for (let k = 0; k < 3; k++) { box.min[k] = Math.min(box.min[k], v[k]); box.max[k] = Math.max(box.max[k], v[k]); }
+      }
+      const size = Math.max(box.max[0] - box.min[0], box.max[2] - box.min[2]);
+      const tall = box.max[1] - box.min[1];
+      return { round, size: +Math.max(size, tall).toFixed(3), centreY: +((box.min[1] + box.max[1]) / 2).toFixed(3), ownMat: glint.material !== sc.skyMat && glint.material === sc.starMat };
+    }, round));
+    await frames(page, 4);
+    await page.evaluate((round) => {
+      const g = window.__game;
+      const sc = g.scenes.current;
+      const s = sc.starSpots[round].pos;
+      const yaw = round === 0 ? 90 : -90;
+      // stand 0.9 m in front of the card, at its height
+      const dx = round === 0 ? 0.9 : -0.9;
+      g.player.teleport([s[0] + dx, 0, s[2]], yaw);
+      g.player.pitch = -0.35;
+    }, round);
+    await frames(page, 20);
+    await shot(page, `peter-home-star-${round + 1}.png`, { still: true });
+  }
+  check('1.4 star sticker: a 6-8 cm foil star, its centre 0.8-1.0 m up, on both spots, on its own material',
+    stars.every((s) => s.size >= 0.06 && s.size <= 0.08 && s.centreY >= 0.8 && s.centreY <= 1.0 && s.ownMat), JSON.stringify(stars));
+  const sample = (calm) => page.evaluate(async (calm) => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    g.settings.set('reduceFlashing', calm);
+    const vals = [];
+    const t0 = sc.glintT;
+    // a little over one glint period (3.4 s) of game time
+    await new Promise((r) => {
+      const f = () => {
+        vals.push(sc.starMat.emissiveIntensity);
+        if (sc.glintT - t0 > 4) r();
+        else requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
+    let step = 0;
+    for (let i = 1; i < vals.length; i++) step = Math.max(step, Math.abs(vals[i] - vals[i - 1]));
+    return { calm, min: +Math.min(...vals).toFixed(2), max: +Math.max(...vals).toFixed(2), step: +step.toFixed(3), n: vals.length };
+  }, calm);
+  const lively = await sample(false);
+  const calm = await sample(true);
+  await page.evaluate(() => window.__game.settings.set('reduceFlashing', false));
+  check('1.4 star glint: the foil catches the light now and then (a slow sweep, never a strobe: < 0.2 a frame)', lively.max - lively.min > 0.4 && lively.step < 0.2, JSON.stringify(lively));
+  check('1.4 star glint: calm under REDUCE FLASHING (a gentle breath, no glint)', calm.max - calm.min < 0.15 && calm.step < 0.02, JSON.stringify(calm));
+  // the tablecloth: no top face under it (up-facing layers of the table within 6 mm of each other)
+  const cloth = await page.evaluate(() => {
+    const g = window.__game;
+    const model = g.assets.getModel('model.peterhome.dining_table');
+    const levels = new Map();
+    model.updateMatrixWorld(true);
+    model.traverse((o) => {
+      if (!o.isMesh || o.name.startsWith('UCX_')) return;
+      const pos = o.geometry.attributes.position;
+      const idx = o.geometry.index;
+      const n = idx ? idx.count : pos.count;
+      for (let i = 0; i < n; i += 3) {
+        const a = idx ? idx.getX(i) : i, b = idx ? idx.getX(i + 1) : i + 1, c = idx ? idx.getX(i + 2) : i + 2;
+        const ya = pos.getY(a), yb = pos.getY(b), yc = pos.getY(c);
+        if (Math.abs(ya - yb) > 1e-4 || Math.abs(ya - yc) > 1e-4 || ya < 0.6) continue;
+        const ux = pos.getX(b) - pos.getX(a), uz = pos.getZ(b) - pos.getZ(a), vx = pos.getX(c) - pos.getX(a), vz = pos.getZ(c) - pos.getZ(a);
+        const area = Math.abs(ux * vz - uz * vx) / 2;
+        const key = ya.toFixed(4);
+        levels.set(key, (levels.get(key) ?? 0) + area);
+      }
+    });
+    // the cloth is the biggest flat level; nothing broad (> 0.1 m^2: the old top was 1.29) within 6 mm of it
+    // (cutlery and the pot stand are small pieces on it)
+    const all = [...levels].map(([y, a]) => [+y, +a.toFixed(3)]);
+    const top = all.reduce((p, q) => (q[1] > p[1] ? q : p), [0, 0]);
+    const close = all.filter(([y, a]) => y !== top[0] && Math.abs(y - top[0]) < 0.006 && a > 0.1);
+    return { top, close, levels: all };
+  });
+  check('1.4 tablecloth: the table has no top face under the cloth (no broad flat layer within 6 mm of it)', cloth.top[1] > 1 && cloth.close.length === 0, JSON.stringify(cloth));
+  check('no console errors (1_4 star)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.4 back step, Peter's single: the standard lamp stands at scenes.json `step_peter_key` (a warm
+ * fill on his shadow-side cheek and jaw) for the shot, then moves on to Leah's key; the scene's
+ * light count never changes (no recompile on the cut).
+ */
+async function peterHomeBackStepFaceFill(browser) {
+  const page = await newPage(browser, 'peter-home-face-fill');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.keyboard.press('Backquote');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const before = await page.evaluate(() => { let n = 0; window.__game.scenes.current.scene.traverse((o) => { if (o.isLight) n++; }); return n; });
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('1_4_squash_held', false);
+    g.flags.set('1_4_squash_set', true);
+    g.events.emit('custom', { event: '1_4.back_step' });
+  });
+  await until(page, () => window.__game.cutscenes.playing === '1_4_back_step');
+  const t = await page.evaluate(() => window.__game.data.cutscenes.cutscenes['1_4_back_step'].events.find((e) => e.name === 'peter_single').t + 0.9);
+  await until(page, (t) => window.__game.cutscenes.time >= t, t);
+  const rig = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    const def = (g.data.scenes.scenes['1_4'].lights ?? []).find((l) => l.id === 'step_peter_key');
+    const lamp = sc.lights.lamp;
+    let n = 0;
+    sc.scene.traverse((o) => { if (o.isLight) n++; });
+    const p = lamp.getWorldPosition(lamp.position.clone());
+    return { def: def && { pos: def.pos, i: def.intensity }, at: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], i: +lamp.intensity.toFixed(2), hex: lamp.color.getHexString(), lights: n };
+  });
+  await shot(page, 'peter-home-back-step-peter-fill.png', { still: true });
+  const near = rig.def && Math.hypot(rig.at[0] - rig.def.pos[0], rig.at[1] - rig.def.pos[1], rig.at[2] - rig.def.pos[2]) < 0.05;
+  check("1.4 back step face fill: in Peter's single the standard lamp stands at step_peter_key (a warm fill on his shadow side), no light added",
+    near && Math.abs(rig.i - rig.def.i) < 0.05 && parseInt(rig.hex.slice(0, 2), 16) > parseInt(rig.hex.slice(4, 6), 16) + 40 && rig.lights === before, JSON.stringify({ ...rig, before }));
+  check('no console errors (1_4 face fill)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * The end screen (FEEL r1 #1, #11; ENG r1 spec gaps): "end" loads frozen (no fall, no landing, no
  * step), "Thanks for playing the demo" over the logo, PLAY AGAIN / MAIN MENU and one button per
  * links.json url (none while every url is empty); it stays until a pick; reaching it clears the
@@ -8304,7 +8518,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -8346,6 +8560,9 @@ const RENAMED_CHECKS = {
       await peterHomeHallAndOpening(browser);
       await peterHomeBackStep(browser);
       await peterHomeGoals(browser);
+      await peterHomeCountByHeading(browser);
+      await peterHomeStarStickerAndCloth(browser);
+      await peterHomeBackStepFaceFill(browser);
       await foleyPlaceholders(browser);
       await endCard(browser);
       await engineFixes(browser);

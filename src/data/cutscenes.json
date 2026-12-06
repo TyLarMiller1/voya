@@ -182,6 +182,7 @@
         {"t": 14.5, "do": "camera", "mode": "third", "from": {"pos": [-0.47, 0.98, -4.35], "lookAt": [0.68, 0.9, -3.55], "fov": 30}, "to": {"pos": [-0.4, 0.97, -4.28], "fov": 26}, "duration": 11.1, "ease": "inOut", "name": "peter_single"},
         {"t": 14.5, "do": "emit", "event": "1_4.face", "payload": {"who": "leah", "expr": "neutral"}, "name": "leah_settle"},
         {"t": 14.5, "do": "emit", "event": "1_4.face", "payload": {"who": "peter", "expr": "smile"}, "name": "peter_tease"},
+        {"t": 14.5, "do": "emit", "event": "1_4.key", "payload": {"light": "step_peter_key"}, "name": "peter_key"},
         {"t": 14.6, "do": "line", "id": "1_4_090_peter"},
         {"t": 18.6, "do": "emit", "event": "1_4.face", "payload": {"who": "peter", "expr": "sad"}, "name": "peter_folks"},
         {"t": 18.7, "do": "line", "id": "1_4_100_peter"},
