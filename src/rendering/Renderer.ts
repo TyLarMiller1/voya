@@ -331,7 +331,7 @@ export class PS1Renderer {
    * warm() for the overlay pass (ViewArms): `models` (fresh clones of the first-person arms
    * the scene lists) are added to the overlay scene `into` for one pass, with the world's
    * fog, so their programs are linked for the overlay's own light set (its fixed ambient /
-   * hemisphere / sun / 4 points / 2 spots) and their textures, vertex buffers and bone
+   * hemisphere / sun / 3 points / 1 spot) and their textures, vertex buffers and bone
    * textures uploaded under black; the first reach after the fade-in costs nothing. Drawn
    * into the 320x240 target with the depth cleared, like render(); a one-pixel read-back
    * syncs it. The models are taken out again (the caller frees their skeletons).
@@ -362,7 +362,11 @@ export class PS1Renderer {
       gl.autoClear = false;
       gl.clearDepth();
       gl.render(into, camera);
-      gl.readRenderTargetPixels(this.target, 0, 0, 1, 1, this.warmPixel);
+      // the sync point reads the RGBA8 PS1 target, like warm(): the scene target may be
+      // half-float, which a Uint8Array read-back refuses (INVALID_OPERATION, no sync at all)
+      gl.setRenderTarget(this.ps1Target);
+      gl.render(this.ps1Scene, this.postCamera);
+      gl.readRenderTargetPixels(this.ps1Target, 0, 0, 1, 1, this.warmPixel);
     } finally {
       gl.autoClear = true;
       for (let i = 0; i < models.length; i++) into.remove(models[i]);

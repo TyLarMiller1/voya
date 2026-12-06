@@ -12,6 +12,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_TUNING } from '../src/player/PlayerController';
 import { KNOWN_KEYS } from '../src/data/validate';
+import audioLevels from '../art/audio/placeholders/list.json';
+import { SOUND_COLUMNS, soundTables } from '../tools/export-unreal/convert.mjs';
 
 describe('export-unreal frame conversion (three.js Y-up m, -Z forward -> UE Z-up cm, X forward, left-handed)', () => {
   it('maps the axes: forward -> +X, right -> +Y, up -> +Z, metres -> cm', () => {
@@ -65,7 +67,7 @@ describe('export-unreal frame conversion (three.js Y-up m, -Z forward -> UE Z-up
 });
 
 describe('export-unreal tables from src/data', () => {
-  const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning, sets, assets });
+  const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning, sets, assets, audioLevels });
 
   it('has one row per dialogue line, caption, objective, trigger and cutscene event, with unique row names', () => {
     const lineCount = Object.values(dialogue.sequences).reduce((n, s) => n + s.lines.length, 0);
@@ -473,6 +475,43 @@ describe('export-unreal yaw: (UE import mapping) composed with (exported yaw) = 
       const fwd: V = [-Math.sin(yaw * D), 0, -Math.cos(yaw * D)];
       const u = asUE(fwd);
       expect(Math.cos((toUEYaw(yaw) - yawOf(u[0], u[1])) * D)).toBeCloseTo(1, 6);
+    }
+  });
+});
+
+describe('DT_Sounds (ENG r4 #6: audio asset metadata reaches Unreal)', () => {
+  const rows = soundTables(assets, subtitles, audioLevels).DT_Sounds as Record<string, unknown>[];
+  const byId = new Map(rows.map((r) => [r.Name as string, r]));
+
+  it('one row per audio asset, with bus, Sound Class, loop, vary and caption', () => {
+    const audio = Object.entries((assets as { assets: Record<string, { type: string }> }).assets).filter(([, a]) => a.type === 'audio');
+    expect(rows.length).toBe(audio.length);
+    const ring = byId.get('sfx.phone.ring');
+    expect(ring).toMatchObject({ Bus: 'sfx', SoundClass: 'SC_SFX', Loop: false, PlaceholderKind: 'synth', PlaceholderSynth: 'phoneRing', Wave: 'SW_Sfx_Phone_Ring', Cue: 'S_Sfx_Phone_Ring' });
+    const looped = rows.filter((r) => r.Loop).length;
+    expect(looped).toBe(audio.filter(([, a]) => (a as { loop?: boolean }).loop).length);
+    const varied = rows.find((r) => r.HasVary);
+    expect(varied && (varied.VaryPitch as number) > 0).toBe(true);
+    // a captioned sound names its DT_Captions row
+    const capId = Object.keys((subtitles as { captions: Record<string, unknown> }).captions)[0];
+    expect(byId.get(capId)?.CaptionId).toBe(capId);
+  });
+
+  it('carries the rendered placeholder levels', () => {
+    const lv = (audioLevels as { sounds: { id: string; lufsM: number }[] }).sounds[0];
+    expect(byId.get(lv.id)?.LufsM).toBe(lv.lufsM);
+  });
+
+  it('SOUND_COLUMNS covers every audio asset key in KNOWN_KEYS, and every column it names exists', () => {
+    const paths = [...KNOWN_KEYS.asset.filter((k) => k !== 'scale'), ...KNOWN_KEYS.assetVary.map((k) => `vary.${k}`), ...KNOWN_KEYS.placeholder.audio.map((k) => `placeholder.${k}`)];
+    for (const path of paths) {
+      const spec = (SOUND_COLUMNS as Record<string, string>)[path];
+      expect(spec, `audio asset key "${path}" has no export column (add it to SOUND_COLUMNS and soundTables)`).toBeDefined();
+      for (const tc of spec.split(' / ')) {
+        const [table, col] = tc.split('.');
+        expect(table).toBe('DT_Sounds');
+        expect(Object.keys(rows[0])).toContain(col);
+      }
     }
   });
 });

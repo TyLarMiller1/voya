@@ -219,6 +219,17 @@ export class Game {
     });
     this.autostart = params.has('autostart');
 
+    // A scene that can't be shown: the dev server and ?debug fall back to the test room
+    // (startScene); a production build never does. An unknown scene goes back to the title, a
+    // chunk that fails to fetch twice (a new deploy under a player mid-session) or a scene that
+    // throws while it is built shows the load-failure card with RELOAD (ui.json hud.loadFail*).
+    ctx.scenes.devFallback = import.meta.env.DEV || this.debug.enabled;
+    ctx.scenes.onMissing = () => void this.toTitle();
+    ctx.scenes.onLoadFailed = () => this.loadFailed();
+    // Vite reports a dynamic import's dependency that failed to preload; the import then
+    // rejects and SceneManager retries it once before the card.
+    window.addEventListener('vite:preloadError', (e) => console.warn('[game] a chunk failed to preload (a new deploy, or the connection dropped):', (e as Event & { payload?: unknown }).payload));
+
     this.pause = new PauseController({
       getState: () => ctx.state,
       setState: (s) => ctx.setState(s),
@@ -337,16 +348,21 @@ export class Game {
     const start = ctx.data.scenes.startScene;
     const jump = params.get('scene');
     let first = jump ?? (this.autostart ? start : this.backdropId());
+    // a production build never opens the test room by accident: a bad ?scene= shows the title
+    let toTitle = false;
     if (!sceneLoader(ctx.data.scenes, first)) {
       const why = ctx.data.scenes.scenes[first] ? 'has no scene file yet' : 'is not in scenes.json';
-      console.warn(`[game] ${jump ? `?scene=${first}` : `"${first}"`} ${why}; starting in "${start}"`);
-      first = start;
+      toTitle = !ctx.scenes.devFallback;
+      if (toTitle) first = this.backdropId();
+      else first = start;
+      console.warn(`[game] ${jump ? `?scene=${jump}` : `"${jump ?? first}"`} ${why}; ${toTitle ? 'showing the title' : `starting in "${start}"`}`);
     }
-    await ctx.scenes.goTo(first, { backdrop: !jump && !this.autostart });
+    await ctx.scenes.goTo(first, { backdrop: toTitle || (!jump && !this.autostart) });
     // The first scene is up: LOADING… gives way to the title card.
     if (this.boot) this.boot.hidden = true;
+    if (ctx.hud.loadFailed) return; // the first scene could not load: its card is up
 
-    if (this.autostart) {
+    if (this.autostart && !toTitle) {
       // Used by automated tests: no click, no pointer lock.
       this.pause.startPlay('playing');
     } else this.showTitle();
@@ -410,6 +426,27 @@ export class Game {
     ctx.save.clear();
     ctx.flags.clear();
     await ctx.scenes.goTo(this.firstSceneId(), { autosave: true });
+  }
+
+  /**
+   * SceneManager.onLoadFailed (production): a scene could not be fetched or built. Play stops
+   * (state menu, mouse free, no pause card, every line and the phone down), the screen stays
+   * black and the load-failure card offers RELOAD (click, Enter / Space on the focused button,
+   * or the pad's A / Start: endOfFrame). The save is the scene's own when the fetch failed on
+   * a player-started entry (SceneManager), so RELOAD then CONTINUE lands where the player was going.
+   */
+  private loadFailed(): void {
+    const ctx = this.ctx;
+    this.flowGen++; // a begin() still loading must not start play
+    ctx.menus.hide();
+    ctx.dialogue.stop();
+    ctx.hud.hidePhone();
+    ctx.hud.clearSubtitles();
+    ctx.hud.setPrompt(null);
+    ctx.hud.setLockHint(false);
+    this.pause.toMenu();
+    if (this.boot) this.boot.hidden = true;
+    ctx.hud.setLoadFailed(true, () => location.reload());
   }
 
   /** GameFlow.endScreen: see GameFlow. */
@@ -530,6 +567,8 @@ export class Game {
 
       // menu cards poll the gamepad here (the loop runs in every state: one rAF chain)
       ctx.menus.frame();
+      // the load-failure card's RELOAD from the pad (A) or the interact key; the button takes clicks, Enter and Space
+      if (ctx.hud.loadFailed && ctx.input.wasPressed('interact')) location.reload();
 
       const scene = ctx.scenes.current;
       if (scene && !ctx.renderer.contextLost) {

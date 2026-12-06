@@ -39,7 +39,15 @@ export const CUTSCENE_EVENT_COLUMNS: Record<string, string>;
 export const FOV_KEEP: number;
 /** FadeOut / FadeIn of a scene event that gives none: the scene's own fade. */
 export const FADE_SCENE_DEFAULT: number;
-export function convertAll(data: { dialogue: unknown; subtitles: unknown; objectives: unknown; scenes: unknown; cutscenes: unknown; tuning?: unknown; sets?: unknown; assets?: unknown }): Record<string, Row[]>;
+export function convertAll(data: { dialogue: unknown; subtitles: unknown; objectives: unknown; scenes: unknown; cutscenes: unknown; tuning?: unknown; sets?: unknown; assets?: unknown; audioLevels?: unknown }): Record<string, Row[]>;
+/** DT_Sounds: every audio asset (bus -> Sound Class, loop, vary, caption, placeholder and its levels). */
+export function soundTables(assets: unknown, subtitles?: unknown, levels?: unknown): Record<string, Row[]>;
+/** Every assets.json audio key -> the DT_Sounds column(s) that carry it. */
+export const SOUND_COLUMNS: Record<string, string>;
+/** Sound Class per bus. */
+export const SOUND_CLASS: Record<string, string>;
+/** An asset id as an Unreal asset name with `prefix` (SW_ / S_). */
+export function soundAssetName(prefix: string, id: string): string;
 export function toCSV(rows: Row[]): string;
 /** Leah's capsule (DT_Spawns CapsuleLocation = feet + half height). */
 export const CAPSULE_RADIUS_CM: number;
