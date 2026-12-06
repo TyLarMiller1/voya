@@ -260,6 +260,12 @@ Source `source/SM_PeterHome.blend`. ~7.8k triangles for the whole kit.
 <blender python> art/props/build_peter_home.py
 ```
 
+`props/build_peter_hall.py` (imported by `build_peter_home.py`, so run it after) builds the hall and entrance dressing on `textures/T_PeterHall_D.png` (256 px): the coat rack with the family's suits, shoe rack, radiator with socks and gloves, phone table and mirror, key rack, calendar, framed photos, wall clock, the kids' drawings, height chart, switches, doormat.
+
+```
+<blender python> art/props/build_peter_hall.py
+```
+
 `props/build_apartment.py` (same toolkit, ~20 s) builds Leah's apartment, the hero set of Act 1
 (1.1 by morning; 1.5-1.8 by night; 2.4/2.5): 35 `SM_Apt_*` meshes (~9.1k tris in all) on two 256 px
 atlases it paints itself (plus `textures/T_ApartmentWalls_D.png`: each wall and room papered differently, damp and mould under the window, a picture's ghost, the kitchen trellis, a ceiling water mark), `textures/T_ApartmentShell_D.png` (boards, wallpaper, plaster, trim, the
