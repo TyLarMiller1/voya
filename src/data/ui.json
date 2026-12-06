@@ -260,7 +260,7 @@
         { "actions": ["forward", "left", "back", "right"], "label": "MOVE", "pad": "{move}" },
         { "key": "MOUSE", "label": "LOOK", "pad": "{look}" }
       ],
-      "seconds": 9
+      "seconds": 6
     },
     "battery": {
       "text": "Stand still to save the battery.",

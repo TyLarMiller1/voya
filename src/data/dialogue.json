@@ -50,7 +50,6 @@
     },
     "p1_opening": {
       "scene": "p1",
-      "progression": true,
       "lines": [
         { "id": "p1_010_father", "speaker": "father", "text": "Lights off. Every one of them." },
         { "id": "p1_020_mother", "speaker": "mother", "text": "They're saying on the radio it works. The noise. They don't like the noise.", "delay": 0.9 },

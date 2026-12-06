@@ -184,6 +184,22 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.p1.crt_knob",
+    "Text": "[She turns the set up. The static swells.]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.p1.barricade",
+    "Text": "[The barricade creaks. It holds.]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.p2.steps",
     "Text": "[Slow footsteps]",
     "Seconds": 2.5,

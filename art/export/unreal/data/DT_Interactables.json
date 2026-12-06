@@ -40,6 +40,46 @@
     "ActionCount": 0
   },
   {
+    "Name": "p1__p1_crt",
+    "Scene": "p1",
+    "Id": "p1_crt",
+    "Mark": "",
+    "Location": {
+      "X": -160,
+      "Y": -253,
+      "Z": 76
+    },
+    "RadiusCm": 26,
+    "Prompt": "Turn it up",
+    "Examine": "",
+    "Sound": "sfx.p1.crt_knob",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"not\":{\"flag\":\"p1_closet_now\"}},{\"not\":{\"flag\":\"p1_crt_up\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"p1_crt_up\",\"value\":true},{\"do\":\"emit\",\"event\":\"p1.crt_up\"}]",
+    "ConditionRow": "p1__p1_crt__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "p1__p1_barricade",
+    "Scene": "p1",
+    "Id": "p1_barricade",
+    "Mark": "",
+    "Location": {
+      "X": -182,
+      "Y": 125,
+      "Z": 105
+    },
+    "RadiusCm": 30,
+    "Prompt": "Push",
+    "Examine": "",
+    "Sound": "sfx.p1.barricade",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"not\":{\"flag\":\"p1_closet_now\"}},{\"not\":{\"flag\":\"p1_barricade_pushed\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"p1_barricade_pushed\",\"value\":true},{\"do\":\"emit\",\"event\":\"p1.barricade\"}]",
+    "ConditionRow": "p1__p1_barricade__Condition__0",
+    "ActionCount": 2
+  },
+  {
     "Name": "1_1__1_1_tv",
     "Scene": "1_1",
     "Id": "1_1_tv",
