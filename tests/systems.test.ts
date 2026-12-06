@@ -481,7 +481,7 @@ describe('BaseScene.placeProp (ENG r4 #3): UCX colliders follow position, yaw an
     expect(parts.colliders).toHaveLength(1);
     const b = parts.colliders[0];
     expect(b.name).toBe('UCX_SM_Crate_00');
-    expect(b.rotY).toBeUndefined();
+    expect(b.rotY ?? 0).toBe(0); // unturned (CollisionWorld stores every box with a numeric rotY)
     expect([b.min.x, b.min.y, b.min.z]).toEqual([expect.closeTo(0.9, 6), expect.closeTo(0, 6), expect.closeTo(1.85, 6)]);
     expect([b.max.x, b.max.y, b.max.z]).toEqual([expect.closeTo(1.3, 6), expect.closeTo(2, 6), expect.closeTo(2.15, 6)]);
     expect(scene.collision.boxes).toContain(b);
