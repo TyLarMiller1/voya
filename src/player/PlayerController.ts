@@ -396,6 +396,8 @@ export class PlayerController implements System {
 
   update(dt: number, ctx: GameContext): void {
     this.ctx = ctx;
+    // colliders the scene moved this frame (a door, a walker) are refiled before she moves
+    this.world?.sync();
     const input = ctx.input;
     const t = this.tuning;
     const st = this.state;

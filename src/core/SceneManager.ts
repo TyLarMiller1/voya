@@ -644,6 +644,8 @@ export class SceneManager {
   update(dt: number): void {
     const cur = this.current;
     if (!cur) return;
+    // the collision broadphase notices colliders moved since last frame (CollisionWorld.sync)
+    cur.collision?.sync?.();
     cur.update(dt, this.ctx);
     // a change requested in update() does not stop the old scene's last pose
     cur.updateAnimations?.(dt);
