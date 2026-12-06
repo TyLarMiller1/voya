@@ -209,8 +209,8 @@ L_ROWS = [  # z, centre y, half-width, front depth, back depth, front squareness
     (1.380, 0.004, 0.045, 0.044, 0.046, 2.0),
     (1.440, 0.000, 0.042, 0.042, 0.044, 2.0),
     (1.470, -0.004, 0.044, 0.050, 0.046, 2.0),
-    (1.487, -0.010, 0.046, 0.062, 0.050, 1.5),
-    (1.499, -0.012, 0.051, 0.076, 0.058, 1.5),
+    (1.487, -0.010, 0.046, 0.062, 0.050, 1.7),
+    (1.499, -0.012, 0.051, 0.076, 0.058, 1.7),
     (1.512, -0.012, 0.056, 0.081, 0.066, 1.65),
     (1.524, -0.012, 0.060, 0.083, 0.075, 1.8),
     (1.536, -0.012, 0.0635, 0.084, 0.084, 1.95),
@@ -245,7 +245,7 @@ L_FEATURES = [
     ('lowerlip', 0, 1.512, 9, 0.005, 0.002),
     ('mouthline', 0, 1.524, 14, 0.003, -0.0015),
     ('corners', 14, 1.524, 5, 0.004, -0.003),
-    ('chin', 0, 1.499, 11, 0.007, 0.010),
+    ('chin', 0, 1.499, 20, 0.007, 0.009),  # a broad point (ART r7 #5: sigma 11 made a 3 mm wedge, a ridge down the chin)
     ('jawangle', 100, 1.506, 12, 0.008, 0.006),
     ('temples', 62, 1.608, 10, 0.012, -0.003),
     ('cheeks', 42, 1.545, 14, 0.010, 0.0),      # a child's round cheeks
@@ -521,8 +521,10 @@ def build_head(b, H, neck_bone='neck_01', head_uv=R_HEAD, cap_uv=R_HEAD_CAP, ear
     k = next(i for i, r in enumerate(H.rows) if abs(r[0] - z_l) < 1e-6)
     upper = Ring(rings[k].center, rings[k].pts, head_w)
     vl = [H.hv(r[0]) for r in H.rows]
+    f_skin = b.mark()[1]
     low = b.loft(rings[:k + 1], head_uv, v_list=vl[:k + 1], u_list=u_list)
     up = b.loft([upper] + rings[k + 1:], head_uv, cap_end=True, cap_point=H.crown_pt, v_list=vl[k:], u_list=u_list, cap_rect=cap_uv)
+    b.keep_smooth(f_skin)  # the skin is one smooth surface: no hard edge down the nose and chin (ART r7 #5)
     # the expression bones take their share of the face (both split rings at the lips get the
     # same corner weight, so the mouth's line moves as one); the slot below stays head/jaw
     for ring in low + up:

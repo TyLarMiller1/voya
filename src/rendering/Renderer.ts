@@ -381,6 +381,85 @@ export class PS1Renderer {
     return performance.now() - t0;
   }
 
+  /**
+   * The other half of the overlay warm-up: every mesh under `roots` (the scene's held props, or
+   * the whole world scene: GameScene.heldProps) drawn once in the overlay pass `into` (its
+   * fixed light set, the world's fog `fog`, the depth cleared, like
+   * render()), so a prop a scene hands to Leah's arms (P.1's TV, 1.1's suit, 1.2's screen:
+   * ViewArms.attach reparents it into the overlay with its own materials) neither links a
+   * program nor builds a pipeline when it reaches her hands (ENG r7 #1: 156-466 ms on those
+   * beats). Hidden objects are covered too (a prop may wait hidden until it is taken). Each mesh is stood in for by a throwaway proxy in `into` sharing its
+   * geometry, material(s), skeleton or instance buffers and its world matrix (the world graph is
+   * never touched), one per material + vertex layout + kind; drawn into the 320x240 target, then
+   * a one-pixel read-back syncs it, like warm(). Only programs that differ from the world's cost
+   * anything (three caches them by key). Returns the milliseconds spent.
+   * Unreal: the first-person primitive permutations in the PSO precache.
+   */
+  warmHeld(roots: readonly THREE.Object3D[], into: THREE.Scene, fog: THREE.Scene['fog'], camera: THREE.Camera): number {
+    if (this.contextLost) return 0;
+    const t0 = performance.now();
+    const gl = this.webgl;
+    const fogWas = into.fog;
+    const proxies: THREE.Object3D[] = [];
+    const seen = new Set<string>();
+    const visit = (o: THREE.Object3D): void => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.material || (o as THREE.BatchedMesh).isBatchedMesh) return;
+      const geo = mesh.geometry;
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      const skinned = (o as THREE.SkinnedMesh).isSkinnedMesh;
+      const inst = o as THREE.InstancedMesh;
+      let key = (skinned ? 's' : inst.isInstancedMesh ? (inst.instanceColor ? 'ic' : 'i') : 'm') + (geo.index ? 'x' : '-');
+      for (const k in geo.attributes) key += ',' + k + geo.attributes[k].itemSize;
+      if (geo.morphAttributes.position || geo.morphAttributes.normal) key += ',morph' + o.uuid;
+      for (let i = 0; i < mats.length; i++) key += '|' + mats[i].uuid;
+      if (seen.has(key)) return;
+      seen.add(key);
+      let p: THREE.Mesh;
+      if (skinned) {
+        const sk = o as THREE.SkinnedMesh;
+        const ps = new THREE.SkinnedMesh(geo, mesh.material);
+        ps.bindMode = sk.bindMode;
+        ps.bind(sk.skeleton, sk.bindMatrix);
+        p = ps;
+      } else if (inst.isInstancedMesh) {
+        const pi = new THREE.InstancedMesh(geo, mesh.material, inst.count);
+        pi.instanceMatrix = inst.instanceMatrix;
+        pi.instanceColor = inst.instanceColor;
+        p = pi;
+      } else p = new THREE.Mesh(geo, mesh.material);
+      if (mesh.morphTargetInfluences) p.morphTargetInfluences = mesh.morphTargetInfluences;
+      p.frustumCulled = false;
+      p.matrixAutoUpdate = false;
+      p.matrix.copy(o.matrixWorld);
+      proxies.push(p);
+    };
+    for (let i = 0; i < roots.length; i++) {
+      roots[i].updateWorldMatrix(true, true);
+      roots[i].traverse(visit);
+    }
+    if (!proxies.length) return 0;
+    into.fog = fog;
+    for (let i = 0; i < proxies.length; i++) into.add(proxies[i]);
+    try {
+      into.updateMatrixWorld(true);
+      gl.compile(into, camera);
+      gl.setRenderTarget(this.target);
+      gl.autoClear = false;
+      gl.clearDepth();
+      gl.render(into, camera);
+      gl.setRenderTarget(this.ps1Target);
+      gl.render(this.ps1Scene, this.postCamera);
+      gl.readRenderTargetPixels(this.ps1Target, 0, 0, 1, 1, this.warmPixel);
+    } finally {
+      gl.autoClear = true;
+      for (let i = 0; i < proxies.length; i++) into.remove(proxies[i]);
+      into.fog = fogWas;
+      gl.setRenderTarget(null);
+    }
+    return performance.now() - t0;
+  }
+
   /** Draw calls and triangles of the last scene pass (post pass excluded). */
   get info(): { readonly drawCalls: number; readonly triangles: number } {
     return this.sceneInfo;

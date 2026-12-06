@@ -437,7 +437,9 @@ export class SceneManager {
    * The first-person arms the scene lists (`model.arms.*` in its `assets`, loaded from a real
    * file) are drawn in the overlay pass (ViewArms), a scene of their own with its own light
    * set: warm them there too (Renderer.warmOverlay), on throwaway clones whose skeletons are
-   * freed right after, so the first reach (P.1's TV, 1.1's locks, 1.2's phone) never hitches.
+   * freed right after, so the first reach (P.1's TV, 1.1's locks, 1.2's phone) never hitches;
+   * then the scene's own graph for the same pass (Renderer.warmHeld), so the props the hands
+   * take (P.1's TV, 1.1's suit, 1.2's screen) don't compile when they reach them.
    */
   private warmArms(scene: GameScene): void {
     const ctx = this.ctx;
@@ -460,6 +462,17 @@ export class SceneManager {
           if (sk.isSkinnedMesh) sk.skeleton?.dispose();
         });
       }
+    }
+    // what the hands will hold (ViewArms.attach moves a prop into the overlay with its
+    // materials): the scene's heldProps(), else its whole graph, drawn once in the overlay's
+    // light set too (Renderer.warmHeld)
+    if (typeof r.warmHeld !== 'function') return;
+    try {
+      const roots = scene.heldProps?.() ?? [scene.scene];
+      const ms = r.warmHeld(roots, arms.overlay, scene.scene.fog, ctx.player.camera);
+      if (import.meta.env?.DEV) console.debug(`[scenes] warmed "${scene.id}" for the arms' overlay in ${ms.toFixed(0)} ms`);
+    } catch (e) {
+      console.error(`[scenes] held-prop warm-up of "${scene.id}" failed:`, e);
     }
   }
 

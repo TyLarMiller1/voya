@@ -8,8 +8,8 @@ import * as THREE from 'three';
  *               desaturate, Bayer 4x4 ordered dither into 15-bit colour. Runs once per
  *               low-res pixel, so the "VRAM" the tape reads holds real 15-bit pixels.
  *  2. VHS tape  (postFragment, 320x240 -> display) slow tape wobble, per-line jitter,
- *               head-switching noise in the bottom rows, a drifting tracking band with
- *               dropouts, horizontal chroma bleed (colour smears right of edges, luma stays
+ *               head-switching noise in the bottom rows, an occasional tracking band
+ *               (a few seconds every minute or so) with dropouts, horizontal chroma bleed (colour smears right of edges, luma stays
  *               sharp), reduced chroma, blotchy chroma noise, luma grain that crawls at 24 Hz
  *  3. CRT       scanlines that bloom shut on bright rows, edge and corner darkening
  *  then        suit static (uStatic: analogue TV snow with tearing and sync roll) and fade.
@@ -122,6 +122,9 @@ float hash(vec2 p) {
 }
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
+// the tracking band's schedule (see main): slot length in seconds, odds of a band in a slot
+const float BAND_SLOT = 19.0;
+const float BAND_ODDS = 0.5;
 // a tape dropout's peak lift in luma (was 0.6: a crisp white line; now ~60 % of that, softened)
 const float dropAmt = 0.36;
 
@@ -152,13 +155,24 @@ void main() {
   float shift = (sin(uTime * 1.3 + rowT * 5.0) * 0.22 + sin(uTime * 0.37 + rowT * 17.0) * 0.14) * dmg;
   shift += (lineRnd - 0.5) * 0.12 * dmg * (1.0 + 4.0 * uTapeDamage);
 
-  // tracking band: a soft region that drifts up the screen, tearing lines sideways
+  // tracking band: an event, not an overlay (ART r7 #9: a 0.3 floor kept it on screen almost
+  // always, across faces in cutscene singles). Time runs in BAND_SLOT s slots; a slot holds one
+  // band with odds BAND_ODDS (more with tape damage), never two slots running (so bands are
+  // usually 40-120 s apart, about 75 s on average, mostly a clean picture), at a random moment
+  // of the slot, for 2.5-5 s: it eases in, tears while it drifts up the screen, eases out.
+  // uTapeDamage still forces it on (a damage beat). REDUCE FLASHING (uCalm) keeps it, softer.
   float bandPos = fract(uTime * 0.045 + 0.3);
   float bd = abs(rowT - bandPos);
   bd = min(bd, 1.0 - bd);
-  // always faintly there; every half minute or so it thickens and tears for a few seconds
-  float bandOn = clamp(0.3 + 0.7 * smoothstep(0.3, 0.8, sin(uTime * 0.21 - 1.9)) + uTapeDamage, 0.0, 1.0);
-  float band = smoothstep(0.045, 0.0, bd) * dmg * bandOn;
+  float bSlot = floor(uTime / BAND_SLOT);
+  float bOdds = BAND_ODDS + 0.5 * uTapeDamage;
+  float bHere = step(hash(vec2(bSlot, 41.0)), bOdds) * (1.0 - step(hash(vec2(bSlot - 1.0, 41.0)), bOdds));
+  float bU = uTime - bSlot * BAND_SLOT;
+  float bAt = 1.0 + hash(vec2(bSlot, 43.0)) * (BAND_SLOT - 7.0);
+  float bDur = 2.5 + 2.5 * hash(vec2(bSlot, 47.0));
+  float bEnv = smoothstep(bAt, bAt + 0.8, bU) * (1.0 - smoothstep(bAt + bDur - 1.2, bAt + bDur, bU));
+  float bandOn = clamp(bHere * bEnv + uTapeDamage, 0.0, 1.0);
+  float band = smoothstep(0.045, 0.0, bd) * dmg * bandOn * (1.0 - 0.5 * uCalm);
   shift += band * (lineRnd - 0.3) * 3.0;
 
   // head-switching noise: the bottom few rows skew right and shimmer
