@@ -305,3 +305,75 @@ export function characterErrors(f: FbxFacts, range: [number, number] = [1, 2.5])
   for (const name of f.models.keys()) if (SUFFIX.test(name)) errors.push(`${name} carries a Blender name-collision suffix`);
   return errors;
 }
+
+/** Triangles of a model's visible meshes and of its UCX_ collision hulls. */
+export interface TriCounts {
+  mesh: number;
+  ucx: number;
+}
+
+/**
+ * Triangles in a binary FBX, split into UCX_ hulls and the rest by the Model each Geometry is
+ * connected to (a geometry shared by two models counts twice, as it is drawn twice). An n-gon
+ * counts n - 2 (Unreal triangulates it on import the way Blender's glTF exporter does).
+ */
+export function fbxTriangles(buf: Buffer): TriCounts {
+  const { nodes } = parseFbx(buf);
+  const root = { children: nodes };
+  const geoTris = new Map<bigint, number>();
+  const modelName = new Map<bigint, string>();
+  for (const e of child(root, 'Objects')?.children ?? []) {
+    if (e.name === 'Geometry') {
+      const pvi = child(e, 'PolygonVertexIndex')?.props[0];
+      if (!pvi || typeof pvi !== 'object') continue;
+      const idx = pvi.values();
+      let n = 0;
+      let tris = 0;
+      for (let i = 0; i < idx.length; i++) {
+        n++;
+        if (idx[i] < 0) {
+          tris += n - 2;
+          n = 0;
+        }
+      }
+      geoTris.set(e.props[0] as bigint, tris);
+    } else if (e.name === 'Model') modelName.set(e.props[0] as bigint, objName(e.props[1]));
+  }
+  const out: TriCounts = { mesh: 0, ucx: 0 };
+  for (const c of child(root, 'Connections')?.children ?? []) {
+    if (c.props[0] !== 'OO') continue;
+    const tris = geoTris.get(c.props[1] as bigint);
+    const model = modelName.get(c.props[2] as bigint);
+    if (tris === undefined || model === undefined) continue;
+    if (/^UCX_/.test(model)) out.ucx += tris;
+    else out.mesh += tris;
+  }
+  return out;
+}
+
+/** Triangles in a binary glTF, per node that draws a mesh (triangle primitives), UCX_ nodes apart. */
+export function glbTriangles(buf: Buffer): TriCounts {
+  if (buf.toString('latin1', 0, 4) !== 'glTF') throw new Error('GLB: bad magic');
+  const len = buf.readUInt32LE(12);
+  const json = JSON.parse(buf.toString('utf8', 20, 20 + len)) as {
+    nodes?: { name?: string; mesh?: number }[];
+    meshes?: { primitives: { indices?: number; mode?: number; attributes: Record<string, number> }[] }[];
+    accessors?: { count: number }[];
+  };
+  const acc = json.accessors ?? [];
+  const meshTris = (mi: number): number => {
+    let t = 0;
+    for (const p of json.meshes?.[mi]?.primitives ?? []) {
+      if ((p.mode ?? 4) !== 4) continue;
+      t += (p.indices !== undefined ? acc[p.indices].count : acc[p.attributes.POSITION].count) / 3;
+    }
+    return t;
+  };
+  const out: TriCounts = { mesh: 0, ucx: 0 };
+  for (const n of json.nodes ?? []) {
+    if (n.mesh === undefined) continue;
+    if (/^UCX_/.test(n.name ?? '')) out.ucx += meshTris(n.mesh);
+    else out.mesh += meshTris(n.mesh);
+  }
+  return out;
+}

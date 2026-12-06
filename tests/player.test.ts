@@ -5,7 +5,7 @@ import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import type { GameContext } from '../src/core/Game';
 import { DEFAULT_SETTINGS, type SettingsData } from '../src/core/Settings';
-import { BREATH_RELEASE, BREATH_RELEASE_SHALLOW, BREATH_TAIL_RELEASE, breathRelease, LAND_MIN_GAP, PlayerController } from '../src/player/PlayerController';
+import { BREATH_RELEASE, BREATH_RELEASE_SHALLOW, BREATH_TAIL_RELEASE, breathRelease, LAND_MIN_GAP, landIntensity, PlayerController } from '../src/player/PlayerController';
 
 /**
  * PlayerController as pure logic: a scripted input (move vector, held and
@@ -360,5 +360,28 @@ describe('PlayerController: per-frame events allocate nothing (ENG 10)', () => {
     expect(seen.some(([, running]) => running)).toBe(true);
     expect(seen[seen.length - 1][2]).toBe(true); // crouched by the end
     expect(seen.every(([s]) => s === 'concrete')).toBe(true);
+  });
+});
+
+describe('landing loudness by fall height (FEEL r7 #2)', () => {
+  const speedFor = (h: number) => Math.sqrt(2 * 9.8 * h);
+  it('a short drop is a firm step, 0.9 m about a heavy step, only a real fall louder than a run', () => {
+    expect(landIntensity(speedFor(0.4))).toBeCloseTo(0.68, 2);
+    // the 1.1b stoop: was 0.6 + 0.22 x 4.2 m/s = 1.52, near the top of the footstep curve
+    const stoop = landIntensity(speedFor(0.9));
+    expect(stoop).toBeCloseTo(0.8, 2);
+    expect(stoop).toBeLessThan(1.05); // under a run step
+    expect(landIntensity(speedFor(2))).toBeCloseTo(1.15, 2);
+    expect(landIntensity(speedFor(10))).toBe(1.6);
+    expect(landIntensity(0)).toBe(0.5);
+  });
+  it('rises with the height and never jumps', () => {
+    let prev = landIntensity(0);
+    for (let h = 0.05; h <= 5; h += 0.05) {
+      const v = landIntensity(speedFor(h));
+      expect(v).toBeGreaterThanOrEqual(prev);
+      expect(v - prev).toBeLessThan(0.05);
+      prev = v;
+    }
   });
 });

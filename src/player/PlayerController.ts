@@ -144,6 +144,36 @@ export function breathRelease(depth: number, intensity = 1): number {
  */
 export const EDGE_CONFIRM_FRAMES = 2;
 export const LAND_MIN_GAP = 0.25;
+/**
+ * A landing's loudness by how far she fell (FEEL r7 #2): [drop in metres, footstep intensity],
+ * linear between points. It was 0.6 + 0.22 x speed, so walking off a 0.9 m stoop (4.2 m/s)
+ * hit 1.52, near the top of STEP_LEVELS with the full thump and a double footfall: -14 dBFS
+ * RMS, 10-13 dB over her walking steps. Now a drop just past the step height is a firm step,
+ * 0.9 m about a heavy step (between a walk and a run step), and only a real fall (2 m and
+ * more) is louder than a run. Still the footstep chain, so the body clipper holds it.
+ */
+export const LAND_INTENSITY: ReadonlyArray<readonly [number, number]> = [
+  [0, 0.5],
+  [0.4, 0.68],
+  [0.9, 0.8],
+  [2, 1.15],
+  [4, 1.6],
+];
+
+/** Footstep intensity of a landing at `speed` m/s (fall height speed^2 / 2g; pure; unit-tested). */
+export function landIntensity(speed: number): number {
+  const h = (speed * speed) / (2 * 9.8);
+  const T = LAND_INTENSITY;
+  if (h <= T[0][0]) return T[0][1];
+  for (let i = 1; i < T.length; i++) {
+    if (h <= T[i][0]) {
+      const k = (h - T[i - 1][0]) / (T[i][0] - T[i - 1][0]);
+      return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * k;
+    }
+  }
+  return T[T.length - 1][1];
+}
+
 /** Seconds between two brushes against soft props (player:brush). */
 const BRUSH_GAP = 0.7;
 
@@ -519,7 +549,7 @@ export class PlayerController implements System {
       this.lastLandAt = this.driftT;
       this.dipVel -= Math.min(1.6, landedSpeed * 0.35);
       this.lastStep.kind = 'land';
-      this.lastStep.intensity = Math.min(1.6, 0.6 + landedSpeed * 0.22);
+      this.lastStep.intensity = landIntensity(landedSpeed) * (st.crouched ? 0.8 : 1);
       this.emitStep(ctx, false);
       if (landedSpeed > 2.5) input.rumble(120, Math.min(1, landedSpeed / 6));
     }

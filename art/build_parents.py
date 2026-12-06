@@ -304,7 +304,9 @@ def paint(path):
         pk.cloth(P, pk.R_SHAFT, '#4e545c', amp=0.1, streaks=0.0)
         P.fill(pk.R_SOLE, '#2a2624')
         P.noise(pk.R_SOLE, 3, 0.1)
-        skin = '#a07c68'
+        # ART r7 #4: her face read flat and cool in P.1's candle key: a warmer, ruddier base
+        # (less blue), so the candle has warmth to find and her cheek falls off into brown, not grey
+        skin = '#a6785f'
     P.fill(pk.R_CAP, '#141210')
     P.fill(pk.R_SKIN, skin)
     P.noise(pk.R_SKIN, 4, 0.06)
@@ -333,12 +335,13 @@ def paint(path):
                    hair=hair, under_eye=('#6a5054', 0.3), age=0.25, stubble=('#3a2c24', 0.45), nose=('#a06454', 0.2), hairline_soft=0.003)
     else:
         pal.update(skin=skin, lip_up='#8a524c', lip_lo='#965e56', iris='#3d2b20', brow='#33221a', brow_lift=1.8,
-                   hair=hair, under_eye=('#6e5258', 0.42), age=0.3, nose=('#a86452', 0.2), blush=('#a46458', 0.1), mouth_down=1.8,
-                   rim=('#8e5a54', 0.5))
-    pal.update(planes=0.9 if FATHER else 0.6, bands=0.4, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004)
+                   hair=hair, under_eye=('#6e5258', 0.42), age=0.3, nose=('#ac5f4c', 0.26), blush=('#a85c4c', 0.16), mouth_down=1.8,
+                   rim=('#8e5a54', 0.5), cheek=('#a65e4a', 0.16))
+    # her planes a little deeper (0.6 read flat): the form holds under a single low candle
+    pal.update(planes=0.9 if FATHER else 0.8, bands=0.4, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004)
     pk.paint_face(Q, HEAD, pal)
     pk.paint_hair_shell(Q, '#30241a' if FATHER else '#3a2819', skin=skin, part=None if FATHER else 12, clumps=8, edge=0.08)
-    pk.paint_ears_lids(Q, '#8e6c5c' if not FATHER else '#86644f', '#806052', '#21140e')
+    pk.paint_ears_lids(Q, '#94664f' if not FATHER else '#86644f', '#806052', '#21140e')
     Q.fill(tuple(2 * v for v in pk.R_HAIRCAP), hair)
     Q.posterize(64)
     return Q.save(path, f'T_{NAME}_D')

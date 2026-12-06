@@ -55,4 +55,36 @@ describe('EyeLids', () => {
     expect(most).toBeGreaterThan(0.95);
     expect(l.scale.y).toBeCloseTo(0.11, 5);
   });
+
+  it('cancelBlink cuts a blink at once; hold with snap lands this frame', () => {
+    const { model, l } = rig();
+    const lids = EyeLids.for(model)!;
+    lids.hold(1);
+    for (let i = 0; i < 10; i++) lids.apply(1 / 60);
+    lids.blink();
+    for (let i = 0; i < 8; i++) {
+      l.scale.y = 0.11;
+      lids.apply(1 / 60);
+    }
+    expect(lids.blinking).toBe(true);
+    expect(l.scale.y).toBeGreaterThan(0.9);
+    lids.cancelBlink();
+    expect(lids.blinking).toBe(false);
+    l.scale.y = 0.11;
+    lids.apply(1 / 60);
+    expect(l.scale.y).toBeCloseTo(0.11, 5);
+
+    // a fresh rig, the take shut (a baked blink), not held: snap opens it this frame
+    const b = rig();
+    const lids2 = EyeLids.for(b.model)!;
+    lids2.blink();
+    for (let i = 0; i < 5; i++) {
+      b.l.scale.y = 1;
+      lids2.apply(1 / 60);
+    }
+    lids2.hold(1, { snap: true });
+    b.l.scale.y = 1;
+    lids2.apply(1 / 60);
+    expect(b.l.scale.y).toBeCloseTo(0.11, 5);
+  });
 });
