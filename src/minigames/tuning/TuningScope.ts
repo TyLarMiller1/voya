@@ -38,7 +38,7 @@ const LAMP_HALF = '#d89838';
  *    lamp (an amber pilot left of the bar) is dim; matched at the cap
  *    (TuningState.listening) the lamp glows, breathing slowly, the bar rests on the
  *    notch and the trace sits still: nothing is wrong with the dial, she is
- *    listening (FEEL r5 #6). The wander's motion shows as interference snow
+ *    listening. The wander's motion shows as interference snow
  *    (`interference(k)`, the minigame feeds it the drift's speed), so a target
  *    sliding off reads as the radio, not as the dial slipping;
  *  - `disturb(k)`: a burst of snow (an interruption: a surge through the set).
@@ -73,7 +73,7 @@ export class TuningScope {
     // the scope's glass is UV-mapped with v = 0 at the top of the tube (glTF), like the canvas rows
     this.texture.flipY = false;
     this.texture.colorSpace = THREE.SRGBColorSpace;
-    // graticule, as etched on a real tube's faceplate (ART r6 #10): a solid border, 6 x 7
+    // graticule, as etched on a real tube's faceplate: a solid border, 6 x 7
     // divisions dotted inside it, the centre axes solid and brighter with five minor ticks per
     // division; drawn once, blitted per redraw
     this.grid = document.createElement('canvas');

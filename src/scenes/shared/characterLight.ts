@@ -7,7 +7,7 @@ import { createPS1Material } from '../../rendering/ps1Material';
  * in the MODEL's frame (+Y up, +Z the way the character faces, +X its left), so it turns
  * with them: a face fill that follows the actor, as a film crew's eye light does, and the
  * one way to keep faces readable under the 4-light rule when a character turns away from
- * the room's real lights to talk to Leah (ART r2 #4/#5).
+ * the room's real lights to talk to Leah.
  *
  * Two terms:
  *  - `fill`: a soft wrap-lit fill from `dir` (the room's bounce: boards, table cloth), full

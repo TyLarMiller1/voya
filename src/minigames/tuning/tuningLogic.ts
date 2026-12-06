@@ -85,7 +85,7 @@ export class TuningState {
 
   /**
    * "Listening": the hold is capped and the player has filled it to the cap on a matched trace
-   * (FEEL r5 #6). Nothing is wrong with the dial: Leah is listening; the scope says so (its
+   * Nothing is wrong with the dial: Leah is listening; the scope says so (its
    * listen lamp lit, the bar resting on the cap's notch) and the lock comes once the cap lifts.
    */
   get listening(): boolean {
@@ -129,7 +129,7 @@ export class TuningState {
   }
 
   /**
-   * Dial units the keys turn this frame (ART r7: a dial driven by 100-400 ms key presses must
+   * Dial units the keys turn this frame (a dial driven by 100-400 ms key presses must
    * settle, never hunt). A press (`pressed`: the frame the key goes down, or the other key takes
    * over) turns the knob one click at once (`dial.tap`); held, the turn starts slow
    * (`dial.keysFine` a second) and eases up to the full `dial.keys` a second over `dial.keysRamp`

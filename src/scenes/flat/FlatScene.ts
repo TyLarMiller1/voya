@@ -170,9 +170,9 @@ export abstract class FlatScene extends BaseScene {
     const hall = x > -0.55 && x < 0.55 && z < -1 && z > -4.6 ? 0.55 : 1;
     const b = (0.45 + 0.55 * hi) * (ny < -0.5 ? 1.1 : ny > 0.5 ? 0.6 : 1) * hall;
     // (night: low enough that past a candle's ~2 m the room falls to blue-black: the display gamma
-    // lifts a linear 0.02 to a mid-dark grey, which read as an evenly lit room: ART r6 #4)
+    // lifts a linear 0.02 to a mid-dark grey, which read as an evenly lit room)
     if (night) out.set(NIGHT_FILL[0] * b, NIGHT_FILL[1] * b, NIGHT_FILL[2] * b);
-    // (dawn: a dead, warm-dark room, so the windows' cold grey reads as light falling into it: ART r6 #5)
+    // (dawn: a dead, warm-dark room, so the windows' cold grey reads as light falling into it)
     else out.set(DAWN_FILL[0] * b, DAWN_FILL[1] * b, DAWN_FILL[2] * b);
     // the candles, the CRT, the street and the moon by night; the windows by dawn (sets.json flat bake)
     bakeEmitters((this.bakeList ??= this.setBake('flat', this.mode)), x, y, z, nx, ny, nz, out);

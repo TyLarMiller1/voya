@@ -25,7 +25,7 @@ import { bakeEmitters, glowQuads } from '../rendering/lighting';
  * its locks by the landing's light under it and the daylight thrown across the room, the
  * suit by its own standby glow and the charger's LED; no fifth real light.
  *
- * Morning light (ART r5 #2: the room used to be one even green-grey under a strong ambient):
+ * Morning light (the room used to be one even green-grey under a strong ambient):
  * the scene's ambient is a starved floor (scenes.json 1_1 environment.ambient 0.2) and the
  * room is lit by what is in it: the low sun through the blind (sets.json light `window`, a
  * spot from outside onto the boards and the couch's end; the glow `blinds` draws its bars on
@@ -120,7 +120,7 @@ export function apartmentBake(ctx: GameContext, mode: ApartmentLight): AptBake {
  *    its colour times its face factor [up, side, down]; `bulb` is its base plus a bare bulb's
  *    wrapped Lambert falloff (the landing behind the door lit by its own bulb only);
  *  - else the room's bounce: more up high (`height`), toward the window's -z wall (`window`),
- *    starved within `corner` m of the walls and low along them (ART r5 #2: the room used to be
+ *    starved within `corner` m of the walls and low along them (the room used to be
  *    one even green-grey; the light is the sources' and the shadow between them the room's),
  *    by the face (`faces`: ceilings catch the bounce, floors less); then the emitters (the
  *    window, the TV, the desk lamp, the hood, the landing under the door, the suit's standby
@@ -177,7 +177,7 @@ export function apartmentLight(bake: AptBake, x: number, y: number, z: number, n
  * TV by night: data) and a little warm lift from the landing's light under the door, so the
  * three locks read as worn metal at 320 x 240. The glint is held to about two to three times
  * the leaf's own light (BRASS_GLINT, a steep lobe: only faces squarely toward the source catch
- * it): brass reflects the room, it never outshines it (ART r4: at 0.8 the plates read as flat
+ * it): brass reflects the room, it never outshines it (at 0.8 the plates read as flat
  * emissive yellow, the brightest thing in the room). BRASS_GLINT and the lobe are the metal's
  * response (a material constant, not a placement). Unreal: a metallic material (M_AptBrass,
  * roughness ~0.45) under the level's lights does this for real.
@@ -319,7 +319,7 @@ export class ApartmentSet {
     this.tvMat.emissiveMap = this.tvTex;
     this.tvMat.emissiveIntensity = day ? 0.92 : 1;
     const bulbMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffcf8a', noSnap: true }));
-    // the glass: by day a pale grey film of sky over the street (ART r7 #8: the window was the room's only daylight cue)
+    // the glass: by day a pale grey film of sky over the street (the window was the room's only daylight cue)
     const glass = this.mat(createPS1Material({ color: '#000000', emissive: day ? '#b8c0c2' : '#1c2830', transparent: true, opacity: day ? 0.3 : 0.35 }));
     glass.emissiveMap = this.ctx.assets.getTexture('tex.tv.halcyon'); // set so placeProp leaves it; cleared below
     const hoodMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffe0b0', noSnap: true }));
@@ -413,7 +413,7 @@ export class ApartmentSet {
   /**
    * POWER LOCKED / MUTE and the crawl, laid on the CRT's glass (facing +X). The two OSD boxes
    * are bands across the picture's whole width (0.4 x 0.15 m of a 0.42 x 0.315 screen, atlas
-   * 128 x 48 each, 17-20 px type) drawn opaque over the card (FEEL r6 #1: the old additive
+   * 128 x 48 each, 17-20 px type) drawn opaque over the card (the old additive
    * 8 px strips were a 2-3 pixel smear at 320 x 240 from where she presses the button; now a
    * capital is ~8 screen pixels tall from the prompt's 1.15 m). Unreal: OSD layers of
    * MI_TVBroadcast (a lerp to the OSD box, its alpha a material parameter).

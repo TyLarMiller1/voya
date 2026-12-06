@@ -2,7 +2,7 @@
  * Story beats this browser has already seen, kept across playthroughs (localStorage, not the
  * save slot): NEW GAME and PLAY AGAIN clear the save and the story flags, but a player who
  * has sat through P.1's opening or P.2's title cards once may skip them the next time
- * (FEEL r4 #6, ENG r4 #8). A first playthrough never offers the skip.
+ * A first playthrough never offers the skip.
  * Ids in use: `p1.opening` (marked when the move is handed over at "Closet. Now."),
  * `p2.title` (marked when the title cards have played to their end).
  * Storage blocked or full: nothing is remembered and nothing breaks (the beat plays as on a

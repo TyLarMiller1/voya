@@ -2,7 +2,7 @@
 export const HITCH_MS = 50;
 
 /**
- * Load hitches the player can see (ENG r6 #7): the worst real frame interval since the
+ * Load hitches the player can see: the worst real frame interval since the
  * current scene's picture came up, i.e. since its fade-in began lifting the black.
  *
  * Which intervals count: the interval that ends at frame K (Loop.rawDt) is spent mostly on

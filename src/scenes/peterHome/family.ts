@@ -40,14 +40,14 @@ import { EyeLids } from '../shared/eyelids';
  *    while the other one is talking (a listener's blinks), never while they speak or hold a
  *    silence on camera (a blink in progress snaps open when their own line starts). Their
  *    close-ups are on their own lines and the silences after them, so a held close-up never
- *    lands on shut eyes (ART r6 #1). Unreal: a Control Rig curve on eyelid_upper_l/r driven by
+ *    lands on shut eyes. Unreal: a Control Rig curve on eyelid_upper_l/r driven by
  *    "someone else is speaking".
  */
 
 /**
  * The family: their models, how far the body turns to Leah, and their takes (base: what they do
  * when nobody talks to them; talk/talk2: the beats played on each of their lines). Staged so the
- * family reads as a family from the front door (ART r2 #5): Dana at the cooker glancing over her
+ * family reads as a family from the front door: Dana at the cooker glancing over her
  * shoulder now and then (`glance`): the pan needs her, so her body turns only a little (`turn`);
  * Milo half-turned from the TV (`gaze`: his mark's gaze point, scenes.json 1_4).
  */
@@ -235,7 +235,7 @@ export function worldQuat(node: THREE.Object3D, out: THREE.Quaternion): THREE.Qu
  * Rotate a bone about a WORLD axis, on top of what the mixer set, by the length of `rot` in
  * radians (a rotation vector: axis times angle). Allocation-free in every V8 tier: no number
  * crosses a call (a double passed to or returned from a call that is not inlined is boxed into a
- * fresh HeapNumber: ENG r4/r6, animatePerson's ~4.6 kB a frame was these and its helpers'). No
+ * fresh HeapNumber: animatePerson's ~4.6 kB a frame was these and its helpers'). No
  * matrix update either: the next turn reads the chain's quaternions (worldQuat).
  */
 export function rotateBoneWorld(bone: THREE.Object3D, rot: THREE.Vector3): void {
@@ -306,7 +306,7 @@ export class Family {
   private make(key: PersonId, leah: boolean, obj: THREE.Object3D, yaw: number, turn: number, seed: number, base: string, talkTake: string, talk2: string): Person {
     // the bones the look turns, as loaded (the model's idle pose): put back before the takes each
     // frame. A take that keys them overwrites it; one that does not (the SitStep takes key no
-    // neck or spine_01) would otherwise let the per-frame turns pile up (ART r2 #4).
+    // neck or spine_01) would otherwise let the per-frame turns pile up.
     const rest: Person['rest'] = [];
     for (const n of ['neck_01', 'head', 'spine_01', 'spine_02']) {
       const b = obj.getObjectByName(n);
@@ -323,7 +323,7 @@ export class Family {
       if (b) lids.push(b);
     }
     // numeric fields start as doubles (-0, not the small integer 0) so V8 keeps them unboxed
-    // in place from the first frame (ENG r4 #10: the per-frame writes boxed fresh numbers)
+    // in place from the first frame (the per-frame writes boxed fresh numbers)
     const D = -0;
     return {
       key, leah, obj, yaw: yaw + D, baseYaw: yaw + D, turn: turn + D, seed: seed + D,
@@ -512,7 +512,7 @@ export class Family {
   }
 
   /**
-   * One person's attention, body turn, emphasis and lids, in small steps (ENG r6 #3). The core
+   * One person's attention, body turn, emphasis and lids, in small steps. The core
    * (aim, turn, pose) runs every frame in cutscenes and in play alike, so V8 has its type
    * feedback before it optimises it; what only happens in first-person play (turning to Leah,
    * Dana's glances, a hello's pointer, a listener's look, the talking emphasis) lives in its own
