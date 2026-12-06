@@ -447,7 +447,7 @@ The walk ends at Okoye's storefront: a lit display window 0.85 m deep in front o
 (a polyline walked end to end and back, standing a while at each end; `SpeedCms`, `StartCm`) and
 `DT_Marks` `1_1b__citizen_bus` / `citizen_stoop` / `citizen_laundry` (standing on their idles: the bus
 stop, and on Leah's own block a neighbour on the stoop across the road and one at the laundry; every
-mark named `citizen_*` is a stander). Her stoop's sides are closed by its railings (`SM_Tenement_A`:
+mark named `citizen_*` is a stander; the block's neighbours are drawn only within `blockStanderFar`, 24 m, `DT_SceneTuning`). Her stoop's sides are closed by its railings (`SM_Tenement_A`:
 handrail, mid rail, balusters, a `UCX_` box per side). The street door's shut is `DT_SoundEmitters`
 `1_1b__door_shut`. A walker plays
 `A_Citizen_Walk` (an in-place cycle authored for 0.86 m/s: play rate = speed / 0.86) while it

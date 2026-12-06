@@ -693,6 +693,11 @@ export default class StayBright extends BaseScene {
     return angle * a * a * (3 - 2 * a);
   }
 
+  /** The arms only ever hold the suit (holdOnGrab on `1_1.suit`): warm just it, not the whole flat. */
+  heldProps(): readonly THREE.Object3D[] {
+    return this.set ? [this.set.suit] : [this.scene];
+  }
+
   exit(ctx: GameContext): void {
     this.tvBed = null;
     this.beds = [];

@@ -403,12 +403,12 @@ def fire_escape(m, x0, x1, levels, ladder_x):
     m.use(KIT)  # noqa: F405
     d = 1.0
     for k, z in enumerate(levels):
-        m.box(V((x0 + x1) / 2, -d / 2, z - 0.03), (x1 - x0, d, 0.06), K_FIREGRATE, seed=k)  # noqa: F405
+        m.box(V((x0 + x1) / 2, -d / 2, z - 0.03), (x1 - x0, d, 0.06), K_FIREGRATE, skip=('+y',), seed=k)  # its back is in the wall  # noqa: F405
         # rail: top rail round three sides, balusters, a mid rail
         for zz in (z + 0.95, z + 0.5):
-            m.tube([V(x0, -0.05, zz), V(x0, -d, zz), V(x1, -d, zz), V(x1, -0.05, zz)], 0.018, 4, K_IRON, caps=False)  # noqa: F405
+            m.tube([V(x0, -0.05, zz), V(x0, -d, zz), V(x1, -d, zz), V(x1, -0.05, zz)], 0.018, 3, K_IRON, caps=False)  # noqa: F405
         # balusters: open-ended square bars (their 2.5 cm ends are never a pixel at 320x240)
-        for xx in np.linspace(x0, x1, 5):
+        for xx in np.linspace(x0, x1, 4):
             m.box(V(xx, -d, z + 0.48), (0.025, 0.025, 0.96), K_IRON, skip=('+z', '-z'), seed=int(xx * 10) + k)  # noqa: F405
         for yy in (-0.5,):
             m.box(V(x0, yy, z + 0.48), (0.025, 0.025, 0.96), K_IRON, skip=('+z', '-z'), seed=k)  # noqa: F405
@@ -416,7 +416,7 @@ def fire_escape(m, x0, x1, levels, ladder_x):
         # brackets under the platform back into the wall
         for xx in (x0 + 0.2, x1 - 0.2):
             p0, p1 = V(xx, -d + 0.1, z - 0.04), V(xx, -0.02, z - 0.75)
-            m.tube([p0, p1], 0.02, 4, K_IRON, caps=False)  # noqa: F405
+            m.tube([p0, p1], 0.02, 3, K_IRON, caps=False)  # noqa: F405
         # stair up to the next platform
         if k + 1 < len(levels):
             z2 = levels[k + 1]
@@ -427,12 +427,12 @@ def fire_escape(m, x0, x1, levels, ladder_x):
             R = Matrix.Rotation(-ang, 3, 'Y')
             m.box((a + b) / 2, (L, 0.6, 0.05), K_FIREGRATE, rot=R, seed=k + 5)  # noqa: F405
             for yy in (-0.25, -0.85):
-                m.tube([V(sx0, yy, z + 0.9), V(sx1, yy, z2 + 0.9)], 0.016, 4, K_IRON, caps=False)  # noqa: F405
+                m.tube([V(sx0, yy, z + 0.9), V(sx1, yy, z2 + 0.9)], 0.016, 3, K_IRON, caps=False)  # noqa: F405
     # drop ladder from the lowest platform, stopped high above the pavement
     z = levels[0]
     for xx in (ladder_x - 0.2, ladder_x + 0.2):
         m.box(V(xx, -d + 0.08, z - 0.75), (0.03, 0.03, 1.5), K_IRON, skip=('+z', '-z'), seed=int(xx * 10))  # noqa: F405
-    for zz in np.arange(z - 1.45, z, 0.3):
+    for zz in np.arange(z - 1.45, z, 0.36):
         m.box(V(ladder_x, -d + 0.08, zz), (0.4, 0.025, 0.025), K_IRON, skip=('+x', '-x'), seed=int(zz * 10))  # noqa: F405
 
 
@@ -465,7 +465,7 @@ def finish(m, name, mats, cols, coll, socks=(), emits=()):
 def stoop_railings(m, cols):
     """
     SM_Tenement_A's stoop railings, both sides: the handrail down the rake from the landing to a
-    newel at the bottom step, a mid rail under it, square balusters every ~0.2 m standing on the
+    newel at the bottom step, a mid rail under it, square balusters every ~0.3 m standing on the
     treads, and a UCX box per side that hugs the railing from the newel to the wall (FEEL r7 #2:
     the rails were a handrail and a newel with no collider, so Leah could walk off the side of
     her own landing, a 0.9 m drop, as 1.1b opened). Closed sides, so the stoop leads only down
@@ -482,17 +482,17 @@ def stoop_railings(m, cols):
 
     for s in (-1, 1):
         x = s * 0.88
-        m.tube([V(x, ry, 0.0), V(x, ry, 0.95), V(x, rake_top, 1.82), V(x, -0.02, 1.82)], 0.022, 5, K_IRON, caps=True)  # noqa: F405
-        m.box(V(x, ry, 0.47), (0.04, 0.04, 0.94), K_IRON, seed=s)  # noqa: F405
+        m.tube([V(x, ry, 0.0), V(x, ry, 0.95), V(x, rake_top, 1.82), V(x, -0.02, 1.82)], 0.022, 4, K_IRON, caps=False)  # noqa: F405
+        m.box(V(x, ry, 0.47), (0.04, 0.04, 0.94), K_IRON, skip=('-z',), seed=s)  # noqa: F405
         # the mid rail, 0.45 under the handrail
-        m.tube([V(x, ry + 0.02, 0.5), V(x, rake_top, 1.37), V(x, -0.02, 1.37)], 0.013, 4, K_IRON, caps=False)  # noqa: F405
+        m.tube([V(x, ry + 0.02, 0.5), V(x, rake_top, 1.37), V(x, -0.02, 1.37)], 0.013, 3, K_IRON, caps=False)  # noqa: F405
         # balusters: under the rake on the treads, then under the landing's level run
-        for k, t in enumerate(np.linspace(0.14, 0.9, 5)):
+        for k, t in enumerate(np.linspace(0.2, 0.8, 3)):
             yy = ry + (rake_top - ry) * t
             top = 0.95 + (1.82 - 0.95) * t
             base = tread_h(yy)
             m.box(V(x, yy, (base + top) / 2), (0.022, 0.022, top - base), K_IRON, skip=('+z', '-z'), seed=k + 3 * s)  # noqa: F405
-        for k, yy in enumerate((-0.28, -0.14)):
+        for k, yy in enumerate((-0.21,)):
             m.box(V(x, yy, (0.9 + 1.82) / 2), (0.022, 0.022, 0.92), K_IRON, skip=('+z', '-z'), seed=k + 9 + 3 * s)  # noqa: F405
         cols.append(((x, (ry - 0.02) / 2, 0.93), (0.07, -0.02 - ry, 1.86)))
 

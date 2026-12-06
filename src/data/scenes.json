@@ -942,6 +942,7 @@
         "walkerWaitMax": { "value": 2.5, "unit": "s", "note": "longest it waits off its line for a clear lane before turning back" },
         "walkerSideStepMax": { "value": 1.8, "unit": "m", "note": "farthest it steps off its line" },
         "walkerSideStepSpeed": { "value": 0.9, "unit": "mps", "note": "its side-step speed" },
+        "blockStanderFar": { "value": 24, "unit": "m", "note": "the neighbours standing on Leah's own block are drawn only this near (view depth): not from Main Street"},
         "walkerStandAtEnd": { "value": 6, "unit": "s", "note": "it stands at an end of its path this long (plus up to 4 s), then walks back unseen" }
       },
       "title": "1.1b Walk to Work",

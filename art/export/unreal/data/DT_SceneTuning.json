@@ -984,6 +984,14 @@
     "Note": "its side-step speed"
   },
   {
+    "Name": "1_1b__blockStanderFar",
+    "Scene": "1_1b",
+    "Key": "blockStanderFar",
+    "Value": 2400,
+    "Unit": "cm",
+    "Note": "the neighbours standing on Leah's own block are drawn only this near (view depth): not from Main Street"
+  },
+  {
     "Name": "1_1b__walkerStandAtEnd",
     "Scene": "1_1b",
     "Key": "walkerStandAtEnd",

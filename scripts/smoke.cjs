@@ -5325,8 +5325,8 @@ async function stayBrightR5(browser) {
   const kitchen = await tone(-0.5, 0.6, -75, -8);
   const tv = await tone(-0.4, -0.1, 90, -12);
   await shot(page, '1_1-tv-end-r5.png');
-  check('1.1 lit by its sources: <= 4 lights, the ambient starved (<= 0.25), the blind\'s bars on the floor, the walls on their own papers, the kitchen end warm and the TV end cold',
-    light.lights <= 4 && light.ambient <= 0.25 && light.blindQuads >= 10 && light.walls && kitchen > 1.05 && tv < kitchen - 0.1, JSON.stringify({ ...light, kitchen, tv }));
+  check('1.1 lit by its sources: <= 4 lights, the ambient a flat overcast fill, never the key (<= 0.36: ART r7 #8 lifted it from 0.2, the morning read as night), the blind\'s bars on the floor, the walls on their own papers, the kitchen end warm and the TV end cold',
+    light.lights <= 4 && light.ambient <= 0.36 && light.blindQuads >= 10 && light.walls && kitchen > 1.05 && tv < kitchen - 0.1, JSON.stringify({ ...light, kitchen, tv }));
   // the floorboard: captioned once, then not again inside its cooldown
   const creaks = await page.evaluate(async () => {
     const g = window.__game, s = g.scenes.current;

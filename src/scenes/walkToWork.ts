@@ -3,6 +3,7 @@ import { BaseScene, cellOf } from '../core/BaseScene';
 import { MAIN_STREET_PORTALS, MAIN_STREET_ZONES, PY, placeMainStreet } from './blocks/mainStreet';
 import { CB_MAXX, CB_MAXY, CB_MAXZ, CB_MINX, CB_MINY, CB_MINZ, CULL_STRIDE, ViewCuller, personRecord } from './blocks/viewCull';
 import { ThreatPresence } from './shared/ThreatPresence';
+import { sideStepOffset } from './blocks/walkerStep';
 import { Takes } from './flat/cast';
 import type { BoxCollider } from '../core/Collision';
 import type { GameContext } from '../core/Game';
@@ -194,6 +195,12 @@ let OKOYE_LINE_WAIT = 8;
  * leaves ~7 % of them (fog near 10, far 40): an unnoticeable step for ~3k triangles each.
  */
 let PEOPLE_FOG_MARGIN = 2.5;
+/**
+ * The neighbours who stand on Leah's own block (every stander after the bus stop's) are drawn only
+ * this near (m, view depth): they are for her street, and from Main Street, 30 m+ off in the fog,
+ * they only cost triangles (the route's budget sweep).
+ */
+let BLOCK_STANDER_FAR = 24;
 /** A memory spot reached at `reach` must be on screen within this NDC margin (ART r6 #13). */
 let NEAR_FRAME = 0.95;
 /** The street's beds (linear volumes): wind, the wires, the traffic that never arrives. */
@@ -217,6 +224,7 @@ function applyTuning(v: (key: string, fallback: number) => number): void {
   FAR_REARM_DB = v('farRearmDb', FAR_REARM_DB);
   OKOYE_LINE_WAIT = v('okoyeLineWait', OKOYE_LINE_WAIT);
   PEOPLE_FOG_MARGIN = v('peopleFogMargin', PEOPLE_FOG_MARGIN);
+  BLOCK_STANDER_FAR = v('blockStanderFar', BLOCK_STANDER_FAR);
   NEAR_FRAME = v('spotNearFrame', NEAR_FRAME);
   BED.wind = v('bedWind', BED.wind);
   BED.wires = v('bedWires', BED.wires);
@@ -623,7 +631,7 @@ export default class WalkToWork extends BaseScene {
     for (let i = 0; i < n; i++) personRecord(this.peopleRec, i * CULL_STRIDE, 0, 0, 0.4, PY, pf);
     for (let i = 0; i < ns; i++) {
       const sp = this.standers[i].obj.position;
-      personRecord(this.peopleRec, (n + i) * CULL_STRIDE, sp.x, sp.z, 0.4, sp.y, pf);
+      personRecord(this.peopleRec, (n + i) * CULL_STRIDE, sp.x, sp.z, 0.4, sp.y, i === 0 ? pf : Math.min(pf, BLOCK_STANDER_FAR));
     }
     personRecord(this.peopleRec, (n + ns) * CULL_STRIDE, this.figMark[0], this.figMark[2], 0.4, PY, pf);
   }
@@ -1133,14 +1141,9 @@ export default class WalkToWork extends BaseScene {
       }
       // side-step easing
       if (w.f[W_OFF] !== w.f[W_OFFTO]) {
-        const d = w.f[W_OFFTO] - w.f[W_OFF];
-        const m = WALK_SIDE_SPEED * dt;
-        const to = Math.abs(d) <= m ? w.f[W_OFFTO] : w.f[W_OFF] + Math.sign(d) * m;
-        // never sideways into her: a lateral move that ends nearer than WALK_NEAR waits
-        const qx = p.x - (bx + nx * to);
-        const qz = p.z - (bz + nz * to);
-        const q2 = qx * qx + qz * qz;
-        if (q2 >= WALK_NEAR * WALK_NEAR || q2 >= rx * rx + rz * rz) {
+        // never sideways into her: a lateral move that ends nearer than WALK_NEAR waits (blocks/walkerStep.ts)
+        const to = sideStepOffset(w.f[W_OFF], w.f[W_OFFTO], WALK_SIDE_SPEED * dt, ahead, lat + w.f[W_OFF], WALK_NEAR);
+        if (to !== w.f[W_OFF]) {
           w.f[W_OFF] = to;
           if (!walking) w.f[W_RATE] = WALK_SIDE_SPEED / WALK_CLIP_SPEED;
           walking = true;

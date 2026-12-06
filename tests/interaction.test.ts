@@ -152,7 +152,7 @@ describe('InteractionSystem prompt and events', () => {
 describe('resolveInteractable (scenes.json `at`: an interactable on a scene mark)', () => {
   const marks = { apt_photo: { pos: [0.6, 1.62, 2.395] as [number, number, number] } };
   it('puts an `at` interactable on its mark plus its offset', () => {
-    const r = resolveInteractable({ id: 'p', at: 'apt_photo', offset: [0, -0.15, 0], radius: 0.3, prompt: 'Look' }, marks);
+    const r = resolveInteractable({ id: 'p', at: 'apt_photo', offset: [0, -0.15, 0], radius: 0.3, prompt: 'Look' } as InteractableDef, marks);
     expect(r.pos?.[0]).toBeCloseTo(0.6);
     expect(r.pos?.[1]).toBeCloseTo(1.47);
     expect(r.pos?.[2]).toBeCloseTo(2.395);
