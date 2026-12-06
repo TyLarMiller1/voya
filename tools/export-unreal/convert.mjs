@@ -309,6 +309,7 @@ export function subtitleTables(subtitles) {
     Seconds: c.seconds,
     Priority: c.priority ?? 'info',
     OncePerScene: !!c.oncePerScene,
+    CooldownSeconds: c.cooldown ?? 0,
   }));
   return { DT_Captions: rows };
 }

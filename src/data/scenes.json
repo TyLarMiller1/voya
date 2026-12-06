@@ -1316,9 +1316,18 @@
           "radius": 0.45,
           "prompt": "Talk",
           "if": {
-            "not": {
-              "flag": "1_4_june_hi"
-            }
+            "all": [
+              {
+                "not": {
+                  "flag": "1_4_june_hi"
+                }
+              },
+              {
+                "not": {
+                  "flag": "1_4_june_away"
+                }
+              }
+            ]
           },
           "actions": [
             {
@@ -1342,16 +1351,9 @@
           "radius": 0.45,
           "prompt": "Talk",
           "if": {
-            "all": [
-              {
-                "flag": "1_4_june_hi"
-              },
-              {
-                "not": {
-                  "flag": "1_4_milo_hi"
-                }
-              }
-            ]
+            "not": {
+              "flag": "1_4_milo_hi"
+            }
           },
           "actions": [
             {
@@ -1413,6 +1415,9 @@
                 "flag": "1_4_dana_hi"
               },
               {
+                "flag": "1_4_june_hi"
+              },
+              {
                 "not": {
                   "flag": "1_4_peter_hi"
                 }
@@ -1430,6 +1435,144 @@
               "sequence": "1_4_peter_free"
             }
           ]
+        },
+        {
+          "id": "1_4_june_ack",
+          "pos": [
+            -2.15,
+            0.85,
+            -0.3
+          ],
+          "radius": 0.45,
+          "prompt": "Talk",
+          "if": {
+            "all": [
+              {
+                "flag": "1_4_june_hi"
+              },
+              {
+                "not": {
+                  "flag": "1_4_june_away"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_4.ack",
+              "payload": {
+                "who": "june"
+              }
+            }
+          ],
+          "sound": "ui.interact"
+        },
+        {
+          "id": "1_4_milo_ack",
+          "pos": [
+            -1.45,
+            1.0,
+            -1.7
+          ],
+          "radius": 0.45,
+          "prompt": "Talk",
+          "if": {
+            "flag": "1_4_milo_hi"
+          },
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_4.ack",
+              "payload": {
+                "who": "milo"
+              }
+            }
+          ],
+          "sound": "ui.interact"
+        },
+        {
+          "id": "1_4_dana_ack",
+          "pos": [
+            3.47,
+            1.35,
+            -2.14
+          ],
+          "radius": 0.45,
+          "prompt": "Talk",
+          "if": {
+            "any": [
+              {
+                "not": {
+                  "flag": "1_4_milo_hi"
+                }
+              },
+              {
+                "flag": "1_4_dana_hi"
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_4.ack",
+              "payload": {
+                "who": "dana"
+              }
+            }
+          ],
+          "sound": "ui.interact"
+        },
+        {
+          "id": "1_4_peter_ack",
+          "pos": [
+            2.5,
+            1.45,
+            1.0
+          ],
+          "radius": 0.45,
+          "prompt": "Talk",
+          "if": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "not": {
+                      "flag": "1_4_dana_hi"
+                    }
+                  },
+                  {
+                    "not": {
+                      "flag": "1_4_june_hi"
+                    }
+                  },
+                  {
+                    "flag": "1_4_peter_hi"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "flag": "1_4_squash_held"
+                }
+              },
+              {
+                "not": {
+                  "flag": "1_4_squash_set"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_4.ack",
+              "payload": {
+                "who": "peter"
+              }
+            }
+          ],
+          "sound": "ui.interact"
         },
         {
           "id": "1_4_star_a",
@@ -1660,7 +1803,7 @@
               "id": "1_4_find_peter"
             }
           ],
-          "sound": "sfx.1_4.plates"
+          "sound": "sfx.1_4.squash"
         },
         {
           "id": "1_4_back_door",

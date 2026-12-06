@@ -25,7 +25,7 @@ export type AudioSynthName =
   | 'clockTick' | 'shopBell' | 'counterBell' | 'slide' | 'setDown' | 'switchClick' | 'dialDetent' | 'tuningLock' | 'suitBurst' | 'phoneBuzz'
   | 'mainsHum' | 'tubeBuzz' | 'rainDistant' | 'sirenDistant' | 'tvHiss' | 'tvHissFlat' | 'screenHiss' | 'radioStatic' | 'radioHiss'
   | 'tuningCarrier' | 'tvWarp' | 'endDrone' | 'windStreet' | 'windHouse' | 'wires' | 'trafficStreet' | 'trafficHouse' | 'trafficShop'
-  | 'cityApt' | 'roomApt' | 'fridgeHum' | 'fridgeApt' | 'shopHum' | 'tvHum' | 'sizzle' | 'simmer' | 'clockTock' | 'suitWarn';
+  | 'cityApt' | 'roomApt' | 'fridgeHum' | 'fridgeApt' | 'shopHum' | 'tvHum' | 'sizzle' | 'simmer' | 'clockTock' | 'suitWarn' | 'bottleDown';
 /**
  * Per-play variation of a one-shot (AudioSystem.play): each play picks a playback rate
  * within 1 +- `rate` (pitch and speed; skipped when the caller passes its own rate) and a
@@ -315,6 +315,8 @@ export interface CaptionDef {
   text: string;
   seconds: number;
   oncePerScene?: boolean;
+  /** Seconds of game time before the same caption shows again (a recurring sound: a child's giggle); the sound itself still plays. */
+  cooldown?: number;
   /** Default "info". */
   priority?: CaptionPriority;
 }

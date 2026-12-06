@@ -1984,6 +1984,108 @@ async function peterHomeStaging(browser) {
 }
 
 /**
+ * 1.4 round 4 (ART r4 #3 #6 #12, FEEL r4 #3 #7 #9): Peter's glint and halo hide with his
+ * screen (and show again with the suit on the back step); everyone has a Talk prompt from the
+ * first frame (Peter, out of turn, answers without words: a look and a nod, no line); Milo can be
+ * greeted before June; a speaker plays a talking take and the emphasis on a line; June's giggle
+ * is captioned once per cooldown; the squash goes down with its own sound; on the back step
+ * Leah's screen runs low and dull beside Peter's, with the captions in the low band.
+ */
+async function peterHomeRound4(browser) {
+  const page = await newPage(browser, 'peter-home-r4');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const glow = () => page.evaluate(() => {
+    const p = window.__game.scenes.current.people.get('peter').obj;
+    const o = {};
+    p.traverse((x) => {
+      if (['glint', 'halo', 'screen_front'].includes(x.name)) o[x.name] = x.visible;
+    });
+    return o;
+  });
+  const home = await glow();
+  check("1_4: Peter's suit is off at home and its glint and halo go with the screen", home.screen_front === false && home.glint === false && home.halo === false, JSON.stringify(home));
+  // Peter, right by the door, has a prompt from the first frame; E: a nod and a look, no line
+  await aim(page, [2.62, 0, 2.5], [2.5, 1.45, 1.0]);
+  const peterFocus = await until(page, () => window.__game.interaction.target?.id === '1_4_peter_ack');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  await frames(page, 10);
+  const ack = await page.evaluate(() => {
+    const g = window.__game;
+    const p = g.scenes.current.people.get('peter');
+    return { acked: p.ackAt > 0, point: p.ackHasPoint, main: g.dialogue.currentOn('main'), phone: g.dialogue.currentOn('phone') };
+  });
+  check('1_4: Peter has a Talk prompt at the door before his turn; E gets a wordless hello pointing Leah on (no line)', peterFocus && ack.acked && ack.point && !ack.main, JSON.stringify(ack));
+  // Milo before June: his own Talk, his line
+  await aim(page, [-0.75, 0, -1.0], [-1.45, 1.0, -1.7]);
+  const miloFocus = await until(page, () => window.__game.interaction.target?.id === '1_4_milo');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  const miloLine = await until(page, () => window.__game.dialogue.currentOn('main') === '1_4_milo_straps');
+  await until(page, () => window.__game.scenes.current.people.get('milo').talkEnv > 0.5);
+  const acting = await page.evaluate(() => {
+    const p = window.__game.scenes.current.people.get('milo');
+    return { take: p.takes.currentName, env: +p.talkEnv.toFixed(2) };
+  });
+  check('1_4: Milo can be greeted before June, and talks with his talking take and the emphasis', miloFocus && miloLine && /^A_Milo_Talk2?$/.test(acting.take) && acting.env > 0.5, JSON.stringify(acting));
+  const obj = await until(page, () => !window.__game.dialogue.currentOn('main') && window.__game.objectives.current === '1_4_say_hi_june');
+  check('1_4: after Milo the objective asks for June', obj, await page.evaluate(() => window.__game.objectives.current));
+  // June's giggle: captioned once per cooldown however often she giggles
+  const giggles = await page.evaluate(() => {
+    const g = window.__game;
+    let n = 0;
+    const show = g.hud.showCaption.bind(g.hud);
+    g.hud.showCaption = (t, s, o) => {
+      if (t === '[June giggles]') n++;
+      return show(t, s, o);
+    };
+    for (let i = 0; i < 4; i++) g.scenes.current.giggle();
+    g.hud.showCaption = show;
+    return n;
+  });
+  check('1_4: "[June giggles]" is captioned once for four giggles in a row (cooldown)', giggles === 1, String(giggles));
+  // the squash: its own sound and caption, not the plates'
+  const squash = await page.evaluate(() => {
+    const g = window.__game;
+    const it = g.data.scenes.scenes['1_4'].interactables.find((i) => i.id === '1_4_table_squash');
+    return { sound: it.sound, caption: g.data.subtitles.captions[it.sound]?.text ?? null, decoded: !!g.assets.getAudio(it.sound) };
+  });
+  check('1_4: the squash goes down with its own sound and caption', squash.sound === 'sfx.1_4.squash' && squash.caption && !/plate/i.test(squash.caption), JSON.stringify(squash));
+  // the back step: Peter's suit on (glint back), Leah's screen low and dull, captions low
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.dialogue.stop();
+    for (const k of ['1_4_june_hi', '1_4_milo_hi', '1_4_dana_hi', '1_4_peter_hi', '1_4_plates_set', '1_4_squash_set']) g.flags.set(k, true);
+    g.flags.set('1_4_game', 5);
+    g.events.emit('custom', { event: '1_4.back_step' });
+  });
+  await until(page, () => window.__game.cutscenes.playing === '1_4_back_step');
+  await frames(page, 10);
+  const step = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    const gains = (root) => {
+      const out = [];
+      root.traverse((o) => {
+        if (o.isMesh && o.name.startsWith('screen_')) out.push(+(o.material.userData.staticGain ?? 1).toFixed(2));
+      });
+      return out;
+    };
+    return { leah: gains(sc.leahBody.obj), peter: gains(sc.people.get('peter').obj), low: g.hud.captionLow };
+  });
+  const stepGlow = await glow();
+  check("1_4 back step: Leah's screens run low (<= 0.15) beside Peter's (>= 0.8), his glint back with his suit, captions in the low band",
+    step.leah.length === 2 && step.leah.every((v) => v <= 0.15) && step.peter.some((v) => v >= 0.8) && stepGlow.glint === true && step.low === true, JSON.stringify({ step, stepGlow }));
+  check('no console errors (1_4 round 4)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * The end screen (FEEL r1 #1, #11; ENG r1 spec gaps): "end" loads frozen (no fall, no landing, no
  * step), "Thanks for playing the demo" over the logo, PLAY AGAIN / MAIN MENU and one button per
  * links.json url (none while every url is empty); it stays until a pick; reaching it clears the
@@ -2965,7 +3067,7 @@ async function sceneFeelR3(browser) {
   });
   await shot(page, 'feel-r3-1_4-first-frame.png');
   check('1.4: the first frame in her eyes keeps Peter aside (right third) with June in view: he no longer blocks "Say hello to June"',
-    frame.peter > 0.4 && Math.abs(frame.june) < 0.8 && frame.objective === '1_4_say_hi_june', JSON.stringify(frame));
+    frame.peter > 0.4 && Math.abs(frame.june) < 0.8 && frame.objective === '1_4_say_hi_kids', JSON.stringify(frame));
   check('no console errors (scene feel r3, 1.4)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -3885,10 +3987,10 @@ async function characterKits(browser) {
   const CAST = {
     'model.figure': { parts: ['screen_front', 'screen_back'], takes: ['A_SuitedFigure_Idle'] },
     'model.leah': { parts: ['suit', 'screen_front', 'screen_back'], takes: ['A_Leah_Idle', 'A_Leah_SitStep'] },
-    'model.peter': { parts: ['suit', 'badge', 'screen_front', 'screen_back'], takes: ['A_Peter_Idle', 'A_Peter_SitStep', 'A_Peter_Talk'] },
-    'model.dana': { parts: ['apron'], takes: ['A_Dana_Idle', 'A_Dana_Stir', 'A_Dana_Talk'] },
-    'model.milo': { parts: ['screen_front', 'screen_back'], takes: ['A_Milo_Idle', 'A_Milo_Talk'] },
-    'model.june': { parts: ['screen_front', 'screen_back'], takes: ['A_June_Idle', 'A_June_Wave', 'A_June_Talk'] },
+    'model.peter': { parts: ['suit', 'badge', 'screen_front', 'screen_back'], takes: ['A_Peter_Idle', 'A_Peter_SitStep', 'A_Peter_Talk', 'A_Peter_Talk2'] },
+    'model.dana': { parts: ['apron'], takes: ['A_Dana_Idle', 'A_Dana_Stir', 'A_Dana_Talk', 'A_Dana_StirTalk'] },
+    'model.milo': { parts: ['screen_front', 'screen_back'], takes: ['A_Milo_Idle', 'A_Milo_Talk', 'A_Milo_Talk2'] },
+    'model.june': { parts: ['screen_front', 'screen_back'], takes: ['A_June_Idle', 'A_June_Wave', 'A_June_Talk', 'A_June_Talk2'] },
     'model.okoye': { parts: ['screen_front', 'screen_back'], takes: ['A_Okoye_Idle'] },
     'model.okoye_young': { parts: ['screen_front'], takes: ['A_OkoyeYoung_Idle', 'A_OkoyeYoung_Kneel'] },
     'model.father': { parts: ['screen_front'], takes: ['A_Father_Idle', 'A_Father_Brace'] },
@@ -4132,7 +4234,7 @@ async function feelUiRound3(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { feelUiRound3, engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3 };
+    const CHECKS = { feelUiRound3, engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -4159,6 +4261,7 @@ async function feelUiRound3(browser) {
       await peterHome(browser);
       await peterHomeActing(browser);
       await peterHomeStaging(browser);
+      await peterHomeRound4(browser);
       await foleyPlaceholders(browser);
       await endCard(browser);
       await engineFixes(browser);

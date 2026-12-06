@@ -171,10 +171,10 @@ without touching the silhouette first:
 <blender python> art/build_leah_young.py           # SK_LeahYoung    A_LeahYoung_Idle, A_LeahYoung_HoldTV, A_LeahYoung_Huddle, A_LeahYoung_HuddleLook
 <blender python> art/build_fp_arms.py -- rig=adult  # SK_LeahArms     A_LeahArms_Idle, _TurnLock, _PullChain, _TouchFrame, _TakeSuit, _PhoneRead, _TakeScreen (sockets SOCKET_Suit, SOCKET_Screen)
 <blender python> art/build_fp_arms.py -- rig=young  # SK_LeahYoungArms A_LeahYoungArms_Idle, A_LeahYoungArms_HoldTV (socket SOCKET_Hold)
-<blender python> art/build_peter.py                # SK_Peter        A_Peter_Idle, A_Peter_SitStep, A_Peter_Talk
-<blender python> art/build_dana.py                 # SK_Dana         A_Dana_Idle, A_Dana_Stir, A_Dana_Talk
-<blender python> art/build_june.py                 # SK_June         A_June_Idle, A_June_Wave, A_June_Talk
-<blender python> art/build_milo.py                 # SK_Milo         A_Milo_Idle, A_Milo_Talk
+<blender python> art/build_peter.py                # SK_Peter        A_Peter_Idle, A_Peter_SitStep, A_Peter_Talk, A_Peter_Talk2
+<blender python> art/build_dana.py                 # SK_Dana         A_Dana_Idle, A_Dana_Stir, A_Dana_Talk, A_Dana_StirTalk
+<blender python> art/build_june.py                 # SK_June         A_June_Idle, A_June_Wave, A_June_Talk, A_June_Talk2
+<blender python> art/build_milo.py                 # SK_Milo         A_Milo_Idle, A_Milo_Talk, A_Milo_Talk2
 <blender python> art/build_leah.py                 # SK_Leah         A_Leah_Idle, A_Leah_SitStep
 <blender python> art/build_citizens.py             # SK_Citizen_A/B/C  A_Citizen_Idle, A_Citizen_Walk
 <blender python> art/props/build_cast_props.py     # SM_PortableTV (emit_screen, SOCKET_Light, SOCKET_Grip, UCX)

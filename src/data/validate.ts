@@ -168,7 +168,7 @@ export const KNOWN_KEYS = {
   } as Record<string, string[]>,
   cameraShot: ['pos', 'lookAt', 'fov'],
   subtitles: ['maxCharsPerLine', 'showSpeakerNames', 'sizes', 'captions'],
-  caption: ['text', 'seconds', 'oncePerScene', 'priority'],
+  caption: ['text', 'seconds', 'oncePerScene', 'cooldown', 'priority'],
   link: ['label', 'url'],
 };
 
@@ -969,6 +969,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     unknownKeys(c, KNOWN_KEYS.caption, `subtitles caption ${id}`, err);
     if (!c.text?.trim()) err(`subtitles caption ${id}: empty text`);
     if (!(c.seconds > 0)) err(`subtitles caption ${id}: "seconds" must be positive`);
+    if (c.cooldown !== undefined && !(typeof c.cooldown === 'number' && c.cooldown > 0)) err(`subtitles caption ${id}: "cooldown" must be a positive number of seconds`);
     if (c.priority !== undefined && !PRIORITIES.has(c.priority)) err(`subtitles caption ${id}: unknown priority "${c.priority}" (use threat, info or ambience)`);
   }
   for (const k of ['s', 'm', 'l'] as const) if (!(d.subtitles.sizes?.[k] > 0)) err(`subtitles: size "${k}" missing or not positive`);

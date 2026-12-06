@@ -141,6 +141,7 @@ function rig({ unlock = true } = {}) {
         captions: {
           'sfx.hiss': { text: '[Static hisses]', seconds: 3, priority: 'threat' },
           'sfx.drip': { text: '[Water drips]', seconds: 2, oncePerScene: true, priority: 'ambience' },
+          'sfx.giggle': { text: '[June giggles]', seconds: 2, cooldown: 20 },
         },
       },
     },
@@ -257,6 +258,24 @@ describe('AudioSystem: captions', () => {
     expect(caps[2]).toEqual(['[Water drips]', { priority: 'threat' }]);
     // a missing file still captions (deaf players are told) and never throws
     expect(() => a.play('missing.sound')).not.toThrow();
+  });
+
+  it('a caption with a cooldown shows again only after that much game time (paused time does not count), and fresh per scene', () => {
+    const { a, events, caps } = rig({ unlock: false }); // no AudioContext: update() only keeps the caption clock
+    const g = { state: 'playing' } as unknown as GameContext;
+    a.caption('sfx.giggle');
+    a.update(12, g);
+    a.caption('sfx.giggle');
+    expect(caps.length).toBe(1);
+    a.update(30, { state: 'paused' } as unknown as GameContext);
+    a.caption('sfx.giggle');
+    expect(caps.length).toBe(1);
+    a.update(9, g);
+    a.caption('sfx.giggle');
+    expect(caps.length).toBe(2);
+    events.emit('scene:enter', { id: 'y' });
+    a.caption('sfx.giggle');
+    expect(caps.length).toBe(3);
   });
 
   it("stop() takes the sound's caption down at once (a skipped cutscene, an answered ring), unless asked not to or another holder still plays", () => {

@@ -28,11 +28,16 @@ import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLi
  *     stirring, glancing back at the door; the kids on the rug turning to it; Peter turns
  *     from the table to greet Leah as the front door swings shut behind her (custom
  *     events `1_4.look` {who, pos}, `1_4.greet`, `1_4.front_door`); glide into her eyes.
- *  2. Talk to June, Milo, Dana, Peter in script order (interactables gated by flags;
- *     each runs its sequence). Each turns to face Leah while she is near, the others
+ *  2. Say hello: June and Milo in either order, then Dana (her line answers Milo's), then
+ *     Peter (his answers hers; once June has had hers): interactables gated by flags, each
+ *     running its sequence; the objective follows whoever is left (`1_4.hello`). Everyone
+ *     has a Talk prompt the whole time: out of turn, or after their line, they answer
+ *     without words (ACK: a look, a nod, a pointer on to the next person). Each turns to
+ *     face Leah while she is near (only their head once their line is done), the others
  *     look round at whoever is speaking, and the speaker talks with a lip flap
- *     (modelAnimation.talk) and a talking beat (their authored A_<Name>_Talk take)
- *     between dialogue:line and lineEnd. Dana never leaves the pan (A_Dana_Stir).
+ *     (registerSpeaker), their talking takes (A_<Name>_Talk / _Talk2, beat after beat
+ *     while the line lasts) and a procedural emphasis (TALK_EMPH). Dana never leaves the
+ *     pan (A_Dana_Stir; A_Dana_StirTalk on her line).
  *  3. Hide-and-seek with June (flag `1_4_game`: 1 count, 2 seek, 3 count, 4 seek, 5
  *     done). Leah turns her back on June to count (small feet patter off and back);
  *     June's star is then stuck somewhere, and June's suit screen and its hiss get
@@ -78,12 +83,45 @@ const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
  * her, so her body turns only a little (`turn`).
  */
 const PEOPLE = {
-  june: { id: 'model.june', turn: 1, seed: 0.0, base: 'A_June_Idle', talk: 'A_June_Talk', gaze: false, glance: false },
-  milo: { id: 'model.milo', turn: 1, seed: 1.7, base: 'A_Milo_Idle', talk: 'A_Milo_Talk', gaze: true, glance: false },
-  dana: { id: 'model.dana', turn: 0.32, seed: 3.1, base: 'A_Dana_Stir', talk: '', gaze: false, glance: true },
-  peter: { id: 'model.peter', turn: 1, seed: 4.6, base: 'A_Peter_Idle', talk: 'A_Peter_Talk', gaze: false, glance: false },
+  june: { id: 'model.june', turn: 1, seed: 0.0, base: 'A_June_Idle', talk: 'A_June_Talk', talk2: 'A_June_Talk2', gaze: false, glance: false, hi: '1_4_june_hi' },
+  milo: { id: 'model.milo', turn: 1, seed: 1.7, base: 'A_Milo_Idle', talk: 'A_Milo_Talk', talk2: 'A_Milo_Talk2', gaze: true, glance: false, hi: '1_4_milo_hi' },
+  // Dana talks without leaving the pan: her talking take is the stir with the free left hand up
+  dana: { id: 'model.dana', turn: 0.32, seed: 3.1, base: 'A_Dana_Stir', talk: 'A_Dana_StirTalk', talk2: '', gaze: false, glance: true, hi: '1_4_dana_hi' },
+  peter: { id: 'model.peter', turn: 1, seed: 4.6, base: 'A_Peter_Idle', talk: 'A_Peter_Talk', talk2: 'A_Peter_Talk2', gaze: false, glance: false, hi: '1_4_peter_hi' },
 } as const;
 type PersonId = keyof typeof PEOPLE;
+
+/**
+ * Talking (ART r4 #12: they stood stiff through their lines). On each line the speaker plays
+ * their talking takes, alternating A_<Name>_Talk and _Talk2 (the other hand, a point made
+ * twice) with a short gap between beats for as long as the line lasts, and over every take a
+ * procedural emphasis: small nods and a head tilt on a slow pseudo-random rhythm and the chest
+ * leaning a little toward the listener, eased in and out with the line (TALK_EMPH, radians).
+ * Dana's stir is circles of one second: her StirTalk starts on a circle's top so the spoon
+ * never jumps. Unreal: the talking takes are montage slots fired on the dialogue line event;
+ * the emphasis is an additive layer in the Anim Blueprint driven by "is speaking".
+ */
+const TALK_GAP = [0.35, 0.8] as const;
+const TALK_EMPH = { nod: 0.07, tilt: 0.045, lean: 0.05, rate: 4 };
+/** The stir's circle (s): A_Dana_Stir and A_Dana_StirTalk run one circle a second (actingtakes.stir_pose). */
+const STIR_CIRCLE = 1;
+
+/**
+ * Out-of-turn hellos (FEEL r4 #3): everyone in the house has a Talk prompt the whole time.
+ * The script's chain (Milo's straps, Dana's "Nothing's free" from the kitchen, Peter's
+ * answer) runs in its order and June can be greeted before or after Milo; anyone pressed out
+ * of turn, or again after their line, answers without words (script.md gives them none):
+ * they look round at Leah, nod, and point her on with a look and, for Peter, his hand toward
+ * whoever she should see first; June giggles and hops; then they go back to what they were
+ * doing (scenes.json 1_4 `1_4_<who>_ack` interactables emit `1_4.ack`). ACK: seconds of the
+ * nod, when the look goes over to the next person and for how long, and the whole beat.
+ */
+const ACK = { nod: 0.6, pointAt: 0.55, pointFor: 1.4, total: 2.4 };
+/**
+ * Someone Leah has already talked to turns their head to her when she comes close but keeps
+ * their body to what they are doing (DONE_TURN of their usual turn): no one stares her down.
+ */
+const DONE_TURN = 0.3;
 
 /**
  * Turning to Leah (ART r2 #5): within ENGAGE_R metres of her eyes (in play) a person looks
@@ -139,6 +177,12 @@ const RIGS: Record<PersonId | 'leah', CharacterLightRig> = {
   peter: { fill: FILL_ADULT, dir: FILL_DIR, wrap: 0.45, body: 0.55, faceFrom: 1.38, faceFull: 1.5 },
   leah: { fill: [0.1, 0.08, 0.06], dir: FILL_DIR, wrap: 0.45, body: 0.35, faceFrom: 1.4, faceFull: 1.52 },
 };
+/**
+ * Leah's suit screen "down low" (script.md 1.4: "You still keeping your screen down low?"): an
+ * eighth of the static's gain in a dull grey, against Peter's at full (his model's own screens).
+ * Unreal: the screen material instance's Gain / Tint parameters on her suit.
+ */
+const LEAH_SCREEN = { gain: 0.12, tint: '#7c8284' };
 /** The fills' gain indoors and out on the back step (the shot's own fill takes over there). */
 const FILL_GAIN = { inside: 1, step: 0.45 };
 /** Head heights for the look-at (standing): kids, adults. */
@@ -185,8 +229,28 @@ interface Person {
   base: string;
   talkTake: string;
   talkSecs: number;
+  /** The second talking take (the other hand, two beats), '' if none; its length. */
+  talkTake2: string;
+  talkSecs2: number;
   /** Scene time the talking beat hands back to the base take (-1: not playing). */
   talkUntil: number;
+  /** Scene time the current talking take started (the base take resumes where it left off). */
+  talkStart: number;
+  /** Beats played this line (alternates Talk / Talk2), and when the next may start (-1: none). */
+  beatN: number;
+  nextBeat: number;
+  /** Dana: a beat is waiting for the top of the stir's circle. */
+  beatPending: boolean;
+  /** Seconds into the base take (kept so a beat starts and hands back in phase). */
+  baseClock: number;
+  /** 0..1 the procedural talking emphasis, eased with the line. */
+  talkEnv: number;
+  /** An out-of-turn hello: scene time it started (-10: none), and whom they point Leah to. */
+  ackAt: number;
+  ackPoint: THREE.Vector3;
+  ackHasPoint: boolean;
+  /** Leah has had their line (their `hi` flag): they no longer turn their body to her. */
+  done: boolean;
   /** Body yaw velocity (rad/s) of the turn spring. */
   yawVel: number;
   /** Seconds they have been turned to Leah (the body follows the head after BODY_LAG). */
@@ -219,22 +283,32 @@ function wrapAngle(a: number): number {
   return a;
 }
 
-/** Rotate a bone by `angle` about a WORLD axis, on top of what the mixer set (allocation-free). */
-function rotateBoneWorld(bone: THREE.Object3D, axisWorld: THREE.Vector3, angle: number): void {
-  if (!angle) return;
+/**
+ * Rotate a bone about a WORLD axis, on top of what the mixer set, by the length of `rot` in
+ * radians (a rotation vector: axis times angle, so a negative angle is the reversed axis).
+ * Allocation-free: the angle travels in the vector, never as a number argument, because a double
+ * passed to a call V8 does not inline is boxed into a fresh HeapNumber on every call (ENG r4:
+ * animatePerson's ~30 B per person per frame was these angles).
+ */
+function rotateBoneWorld(bone: THREE.Object3D, rot: THREE.Vector3): void {
+  const lenSq = rot.lengthSq();
+  if (lenSq < 1e-12) return;
   bone.getWorldQuaternion(_qw);
-  _axis.copy(axisWorld).applyQuaternion(_qw.invert()).normalize();
-  bone.quaternion.multiply(_q.setFromAxisAngle(_axis, angle));
+  _axis.copy(rot).applyQuaternion(_qw.invert());
+  const len = _axis.length();
+  _axis.divideScalar(len);
+  bone.quaternion.multiply(_q.setFromAxisAngle(_axis, len));
   bone.updateMatrixWorld(true);
 }
 
 export default class PeterHome extends BaseScene {
   readonly assets = [
-    ...this.setAssets('peter_home'), 'model.peterhome.door_front', 'model.peterhome.door_back', 'model.peterhome.door_inner',
+    ...this.setAssets('peter_home'), 'model.peterhome.door_front', 'model.peterhome.door_back',
     'model.peterhome.plate_stack', 'model.peterhome.plate', 'model.peterhome.squash_jug', 'model.peterhome.star',
     'model.peter', 'model.dana', 'model.milo', 'model.june', 'model.leah',
     'amb.1_4.kitchen', 'amb.1_4.simmer', 'amb.1_4.kids', 'amb.1_4.clatter', 'amb.1_4.tv', 'amb.1_4.street', 'amb.1_4.fridge_hum', 'amb.1_4.wind',
-    'sfx.1_4.pot', 'sfx.1_4.patter', 'sfx.1_4.clap', 'sfx.1_4.giggle', 'sfx.1_4.june_screen', 'sfx.1_4.plates', 'sfx.1_4.fridge', 'sfx.1_4.door',
+    'sfx.1_4.pot', 'sfx.1_4.patter', 'sfx.1_4.clap', 'sfx.1_4.giggle', 'sfx.1_4.june_screen', 'sfx.1_4.plates', 'sfx.1_4.squash', 'sfx.1_4.fridge', 'sfx.1_4.door',
+    'ui.interact',
     'sfx.siren.distant', 'sfx.voice.murmur', 'sfx.footstep.wood', 'sfx.footstep.concrete',
   ];
 
@@ -354,7 +428,6 @@ export default class PeterHome extends BaseScene {
     this.scene.add(this.frontDoor);
     this.collision.addBox({ min: new THREE.Vector3(2.2, 0, 3.22), max: new THREE.Vector3(3.05, 2.02, 3.3), name: 'door_front' });
     this.dressModel(fd);
-    this.dressModel(this.addModel('model.peterhome.door_inner', [3.86, 0, 1.425], -90, { collide: true }));
     this.backDoor = new THREE.Group();
     this.backDoor.position.set(-0.15, 0, -3.06); // the hinge, on the west jamb
     const bd = ctx.assets.getModel('model.peterhome.door_back');
@@ -446,6 +519,12 @@ export default class PeterHome extends BaseScene {
     // street), her screen down low (the model's screenGain)
     const leah = this.addModel('model.leah', [0, 0, 0], 0);
     this.bakeFill(leah, RIGS.leah);
+    // her screens: live screens of this scene's own, turned right down and dull (LEAH_SCREEN): on
+    // the step Peter's line is about it, so it must read low beside his (FEEL r4 #9)
+    leah.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.liveScreen(m, undefined, LEAH_SCREEN.gain, LEAH_SCREEN.tint);
+    });
     leah.visible = false;
     this.leahBody = this.makePerson('peter', leah, 0, 0, 2.2, 'A_Leah_Idle', '');
     this.registerSpeaker('leah', leah, 2.2);
@@ -470,7 +549,7 @@ export default class PeterHome extends BaseScene {
     // neck or spine_01) would otherwise let the per-frame turns pile up: on the step Peter's
     // nudge folded him in half and the look-at wound the heads round (ART r2 #4, s14_step_*).
     const rest: Person['rest'] = [];
-    for (const n of ['neck_01', 'head', 'spine_01']) {
+    for (const n of ['neck_01', 'head', 'spine_01', 'spine_02']) {
       const b = obj.getObjectByName(n);
       if (b) rest.push({ bone: b, q: b.quaternion.clone() });
     }
@@ -478,19 +557,28 @@ export default class PeterHome extends BaseScene {
     takes.play(base, 0, seed * 1.3);
     const clips = (obj.userData.animations as THREE.AnimationClip[] | undefined) ?? [];
     const talkClip = talkTake ? clips.find((c) => c.name === talkTake) : undefined;
+    // (Leah's stand-in body is made with no talking take: no second one either)
+    const t2: string = PEOPLE[key].talk2;
+    const talkClip2 = t2 && talkTake ? clips.find((c) => c.name === t2) : undefined;
     // the idle look-at point: the mark's `gaze` (scenes.json 1_4 marks: Milo's is the TV)
     const g = PEOPLE[key].gaze ? this.mark(key).def?.gaze : undefined;
+    // numeric fields start as doubles (-0, not the small integer 0) so V8 keeps them unboxed
+    // in place from the first frame (ENG r4 #10: the per-frame writes boxed fresh numbers)
+    const D = -0;
     return {
       key, obj, yaw, baseYaw: yaw, turn, seed,
       head: obj.getObjectByName('head') ?? null,
       neck: obj.getObjectByName('neck_01') ?? null,
       spine: obj.getObjectByName('spine_02') ?? null,
-      headYaw: 0, headPitch: 0, talking: false, look: null, attention: 0, sit: false, baseY: obj.position.y,
+      headYaw: D, headPitch: D, talking: false, look: null, attention: D, sit: false, baseY: obj.position.y + D,
       spine01: obj.getObjectByName('spine_01') ?? null,
-      takes, base, talkTake: talkClip ? talkTake : '', talkSecs: talkClip?.duration ?? 0, talkUntil: -1,
-      yawVel: 0, engageT: 0, engaged: false, turnSign: 1,
+      takes, base, talkTake: talkClip ? talkTake : '', talkSecs: (talkClip?.duration ?? 0) + D, talkUntil: -1.5,
+      talkTake2: talkClip2 ? t2 : '', talkSecs2: (talkClip2?.duration ?? 0) + D,
+      talkStart: D, beatN: 0, nextBeat: -1.5, beatPending: false, baseClock: seed * 1.3 + 0.5 - 0.5, talkEnv: D,
+      ackAt: -10.5, ackPoint: new THREE.Vector3(), ackHasPoint: false, done: false,
+      yawVel: D, engageT: D, engaged: false, turnSign: 1,
       gaze: g ? new THREE.Vector3(g[0], g[1], g[2]) : null,
-      glanceNext: 3 + seed, glanceUntil: -1,
+      glanceNext: 3.5 + seed, glanceUntil: -1.5,
       rest,
     };
   }
@@ -557,12 +645,16 @@ export default class PeterHome extends BaseScene {
     this.screenCaptioned = false;
     this.juneAway = 0;
     this.juneSeenT = this.juneUnseenT = 0;
+    ctx.flags.set('1_4_june_away', false);
     this.juneTo(this.homes.june.pos, this.homes.june.face);
     this.partner = null;
     for (const p of this.peopleList) {
       p.yawVel = p.engageT = 0;
       p.engaged = false;
       p.glanceUntil = -1;
+      p.ackAt = -10;
+      p.nextBeat = -1;
+      p.beatPending = false;
     }
     this.frontAngle = this.frontTarget = 0;
     this.frontDoor.rotation.y = 0;
@@ -640,7 +732,11 @@ export default class PeterHome extends BaseScene {
   /** Line start/end: who is talking (the others look round at them) and the talking beat. The jaw is BaseScene's (registerSpeaker). */
   private onLine(id: string, on: boolean): void {
     const who = this.speakerOf(id);
-    if (!who) return;
+    if (!who) {
+      // Leah's own lines: her body on the back step talks too (the emphasis; she sits, so no take)
+      if (this.leahBody && this.lineSpeakers?.get(id) === 'leah') this.leahBody.talking = on;
+      return;
+    }
     const p = this.people.get(who)!;
     // Dana's line from the back step is off screen (O.S.): nobody in the yard turns to her
     if (id === '1_4_140_dana') return;
@@ -649,15 +745,67 @@ export default class PeterHome extends BaseScene {
     p.talking = on;
     if (on) {
       this.speaker = p;
+      p.beatN = 0;
       this.talkBeat(p);
+    } else {
+      p.nextBeat = -1;
+      p.beatPending = false;
     }
   }
 
-  /** A talking beat: the person's A_<Name>_Talk take, cross-faded in, back to their base take at its end. */
+  /**
+   * A talking beat: the person's talking take (A_<Name>_Talk, then _Talk2, alternating),
+   * cross-faded in, back to their base take at its end, continuing it where it left off. Dana
+   * waits for the top of her stir's circle (updateAnimations) so the spoon never jumps.
+   */
   private talkBeat(p: Person): void {
     if (!p.talkTake || p.sit || p.takes.currentName !== p.base) return;
-    p.takes.play(p.talkTake, 0.3);
-    p.talkUntil = this.t + Math.max(0.5, p.talkSecs - 0.4);
+    if (p.key === 'dana' && p !== this.leahBody) {
+      p.beatPending = true;
+      return;
+    }
+    const second = p.talkTake2 !== '' && p.beatN % 2 === 1;
+    p.takes.play(second ? p.talkTake2 : p.talkTake, 0.3);
+    p.talkStart = this.t;
+    p.talkUntil = this.t + Math.max(0.5, (second ? p.talkSecs2 : p.talkSecs) - 0.4);
+    p.beatN++;
+  }
+
+  /** Dana's beat, on the top of the stir's circle: StirTalk from its start, in phase with the stir. */
+  private startStirTalk(p: Person): void {
+    p.beatPending = false;
+    p.takes.play(p.talkTake, 0.15, 0);
+    p.talkStart = this.t;
+    p.talkUntil = this.t + Math.max(0.5, p.talkSecs - 0.3);
+    p.beatN++;
+  }
+
+  /** The house's chain of hellos: the next person whose line is still to come, for an out-of-turn hello (null: nobody). */
+  private nextToGreet(not: PersonId): Person | null {
+    const f = this.ctx.flags;
+    if (not !== 'june' && !f.get('1_4_june_hi') && this.juneAway === 0) return this.people.get('june')!;
+    if (not !== 'milo' && !f.get('1_4_milo_hi')) return this.people.get('milo')!;
+    if (not !== 'dana' && !f.get('1_4_dana_hi')) return this.people.get('dana')!;
+    if (not !== 'peter' && !f.get('1_4_peter_hi') && f.get('1_4_dana_hi') && f.get('1_4_june_hi')) return this.people.get('peter')!;
+    return null;
+  }
+
+  /** An out-of-turn hello (FEEL r4 #3): a look, a nod, a pointer on to whoever is next; no words. */
+  private acknowledge(who: PersonId): void {
+    const p = this.people.get(who);
+    if (!p || this.t - p.ackAt < ACK.total) return;
+    p.ackAt = this.t;
+    const next = this.nextToGreet(who);
+    p.ackHasPoint = !!next;
+    if (next) p.ackPoint.set(next.obj.position.x, HEAD_H[next.key], next.obj.position.z);
+    if (who === 'june') {
+      this.hopAt = this.t;
+      this.giggle();
+    } else if (who === 'peter' && next) {
+      // his open hand toward them, as the look goes over (the talking take's beat is the gesture)
+      p.beatN = 0;
+      this.talkBeat(p);
+    }
   }
 
   private onEvent(event: string, payload?: unknown): void {
@@ -705,6 +853,22 @@ export default class PeterHome extends BaseScene {
       case '1_4.star_found':
         this.starFound();
         break;
+      case '1_4.hello': {
+        // a hello is over (dialogue.json onEnd of June's, Milo's and Dana's): whoever is still to greet
+        const f = ctx.flags;
+        const june = !!f.get('1_4_june_hi');
+        const milo = !!f.get('1_4_milo_hi');
+        if (!june && !milo) ctx.objectives.set('1_4_say_hi_kids');
+        else if (!milo) ctx.objectives.set('1_4_talk_milo');
+        else if (!f.get('1_4_dana_hi')) ctx.objectives.set(june ? '1_4_see_dana' : '1_4_say_hi_june');
+        else ctx.objectives.set(june ? '1_4_see_peter' : '1_4_say_hi_june');
+        break;
+      }
+      case '1_4.ack': {
+        const who = (payload as { who?: string } | undefined)?.who;
+        if (who && who in PEOPLE) this.acknowledge(who as PersonId);
+        break;
+      }
       case '1_4.carry':
         this.applyFlags();
         if (ctx.flags.get('1_4_plates_held')) ctx.objectives.set('1_4_set_plates');
@@ -800,8 +964,11 @@ export default class PeterHome extends BaseScene {
     ctx.renderer.desaturate = 0.3;
     // the kids stay inside, out of the shot
     for (const k of ['june', 'milo', 'dana'] as PersonId[]) this.people.get(k)!.obj.visible = false;
-    // out on the step the adults wear their suits: Peter's on and lit; Leah has hers on (turned down)
+    // out on the step the adults wear their suits: Peter's on and lit; Leah has hers on (turned down: LEAH_SCREEN)
     this.peterSuit(true);
+    // the two-shots sit the subtitles over both chest screens: drop the band to the bottom of the
+    // view (title-safe), so the screens, Peter's bright and hers low, stay readable (FEEL r4 #9)
+    ctx.hud.setCaptionLow(true);
     // Dana's "I heard that!" comes from the kitchen, off screen: no jaw to move out here
     this.registerSpeaker('dana', this.offstage);
     // the house goes behind the wall: everything inside muffled and down
@@ -909,6 +1076,8 @@ export default class PeterHome extends BaseScene {
         june.takes.play('A_June_Wave', 0.25);
         this.juneAway = 1;
         this.juneSeenT = this.juneUnseenT = 0;
+        // her Talk prompt (on the rug) is down while she is away (scenes.json 1_4 1_4_june / _ack)
+        ctx.flags.set('1_4_june_away', true);
       }
       // ...and, her back turned, June says it to no one; then the house goes quiet
       // (if Leah stands facing the window the whole count, June says it from where she is: she never pops in view)
@@ -974,6 +1143,7 @@ export default class PeterHome extends BaseScene {
       this.juneUnseenT = this.inView(_v, 0.7, 12) ? 0 : this.juneUnseenT + dt;
       if (this.juneUnseenT > 1.0) {
         this.juneAway = 0;
+        this.ctx.flags.set('1_4_june_away', false);
         this.juneTo(this.homes.june.pos, this.homes.june.face);
       }
     }
@@ -1090,12 +1260,30 @@ export default class PeterHome extends BaseScene {
   override updateAnimations(dt: number): void {
     // the look bones back to rest, then the takes (they never key the jaw), then BaseScene's
     // idles and lip flap, then the look turns on top
+    const flags = this.ctx.flags;
     for (let i = 0; i < this.peopleList.length; i++) {
       const p = this.peopleList[i];
+      p.done = !!flags.get(PEOPLE[p.key].hi);
+      const cur = p.takes.currentName;
+      if (cur === p.base) p.baseClock += dt;
       if (p.talkUntil >= 0 && this.t >= p.talkUntil) {
         p.talkUntil = -1;
-        if (!p.sit && p.takes.currentName === p.talkTake) p.takes.play(p.base, 0.4);
+        if (!p.sit && (cur === p.talkTake || cur === p.talkTake2)) {
+          // back to what they were doing, at the time the talking take has got to: a talking take
+          // is its base keyed from t 0 with the hand on top (actingtakes.gesture), so the base
+          // take at that time is the same pose with the hand down: a seamless hand-back
+          p.baseClock = this.t - p.talkStart;
+          p.takes.play(p.base, 0.4, p.baseClock);
+        }
+        // still talking: another beat after a breath (the other hand next)
+        if (p.talking) p.nextBeat = this.t + TALK_GAP[0] + Math.random() * (TALK_GAP[1] - TALK_GAP[0]);
       }
+      if (p.talking && p.nextBeat >= 0 && this.t >= p.nextBeat) {
+        p.nextBeat = -1;
+        this.talkBeat(p);
+      }
+      // Dana's beat starts on the top of a stir circle (StirTalk at 0 is the stir at a whole circle)
+      if (p.beatPending && cur === p.base && (p.baseClock % STIR_CIRCLE) < dt * 1.5) this.startStirTalk(p);
       this.restBones(p);
       p.takes.update(dt);
     }
@@ -1148,10 +1336,12 @@ export default class PeterHome extends BaseScene {
       ty = at ? 0.8 : 0.9;
       tz = at ? pe.z : pos.z - 5;
     }
-    // turned to Leah: talking, her partner in a conversation, or she has come up to them
+    // turned to Leah: talking, her partner in a conversation, an out-of-turn hello, or she has come up to them
     const reach = ENGAGE_R[p.key] + (p.engaged ? ENGAGE_HYST : 0);
     const free = firstPerson && !isLeah && !p.sit && !p.look;
-    p.engaged = free && (p.talking || p === this.partner || leahDist < reach);
+    const ackT = this.t - p.ackAt;
+    const acking = !isLeah && ackT < ACK.total;
+    p.engaged = free && (p.talking || p === this.partner || acking || leahDist < reach);
     p.engageT = p.engaged ? p.engageT + dt : 0;
     const sp = this.speaker;
     const other = !p.engaged && !p.sit && !p.look && sp !== null && sp !== p && sp.talking && sp.obj.visible;
@@ -1183,6 +1373,11 @@ export default class PeterHome extends BaseScene {
       tx = p.look.x;
       ty = p.look.y;
       tz = p.look.z;
+    } else if (acking && p.ackHasPoint && ackT > ACK.pointAt && ackT < ACK.pointAt + ACK.pointFor) {
+      // the hello's pointer: a look over at whoever Leah should see first, then back to her
+      tx = p.ackPoint.x;
+      ty = p.ackPoint.y;
+      tz = p.ackPoint.z;
     }
     const dx = tx - pos.x;
     const dz = tz - pos.z;
@@ -1196,11 +1391,15 @@ export default class PeterHome extends BaseScene {
       // damped spring, so the turn has weight and settles instead of snapping
       let bodyWant = p.baseYaw;
       if ((p.engaged && p.engageT > BODY_LAG) || p.look) {
-        let rel = wrapAngle(toYaw - p.baseYaw);
+        // (an out-of-turn hello's pointer turns the head to the next person; the body stays with Leah)
+        const bodyTo = acking && !p.look ? Math.atan2(_eye.x - pos.x, _eye.z - pos.z) : toYaw;
+        let rel = wrapAngle(bodyTo - p.baseYaw);
         // someone right behind: keep turning the way they started (no flip across the back)
         if (Math.abs(rel) > 2.75) rel = Math.abs(rel) * p.turnSign;
         else p.turnSign = rel >= 0 ? 1 : -1;
-        bodyWant = p.baseYaw + rel * (p.look ? Math.max(p.turn, 0.6) : p.turn);
+        // someone whose line is done only half-turns: their head finds her, their body stays at their task
+        const keep = p.done && !p.talking && p !== this.partner && !acking ? DONE_TURN : 1;
+        bodyWant = p.baseYaw + rel * (p.look ? Math.max(p.turn, 0.6) : p.turn * keep);
       }
       const err = wrapAngle(bodyWant - p.yaw);
       const k = BODY_SPRING.k;
@@ -1224,12 +1423,32 @@ export default class PeterHome extends BaseScene {
     } else if (!p.sit) obj.position.y = p.baseY - dip;
     obj.updateMatrixWorld(true);
     if (p.sit) this.applySit(p);
-    // the turn: 40 % in the neck, the rest in the head; the pitch in the head
-    if (p.neck) rotateBoneWorld(p.neck, _up, p.headYaw * 0.4);
+    // talking: the emphasis eases in with the line and out after it (TALK_EMPH)
+    const envT = p.talking ? 1 : 0;
+    p.talkEnv += Math.sign(envT - p.talkEnv) * Math.min(Math.abs(envT - p.talkEnv), TALK_EMPH.rate * dt);
+    let nod = 0;
+    let tilt = 0;
+    if (p.talkEnv > 0) {
+      const s = p.seed;
+      const e = p.talkEnv * p.talkEnv * (3 - 2 * p.talkEnv);
+      nod = TALK_EMPH.nod * e * (0.6 * Math.sin(this.t * 5.6 + s) + 0.4 * Math.sin(this.t * 10.7 + 2 * s));
+      tilt = TALK_EMPH.tilt * e * Math.sin(this.t * 2.1 + 3 * s);
+      // the chest a little forward, toward whoever they talk to
+      if (p.spine) {
+        const l = TALK_EMPH.lean * e;
+        rotateBoneWorld(p.spine, _v.set(Math.cos(p.yaw) * l, 0, -Math.sin(p.yaw) * l));
+      }
+    }
+    // an out-of-turn hello's nod: down and back up over ACK.nod s
+    if (acking && ackT < ACK.nod) nod -= 0.2 * Math.sin((ackT / ACK.nod) * Math.PI);
+    // the turn: 40 % in the neck, the rest in the head; the pitch (and any nod) in the head
+    if (p.neck) rotateBoneWorld(p.neck, _v.copy(_up).multiplyScalar(p.headYaw * 0.4));
     if (p.head) {
-      rotateBoneWorld(p.head, _up, p.headYaw * 0.6);
-      _v.set(Math.cos(p.yaw + p.headYaw), 0, -Math.sin(p.yaw + p.headYaw));
-      rotateBoneWorld(p.head, _v, -p.headPitch);
+      rotateBoneWorld(p.head, _v.copy(_up).multiplyScalar(p.headYaw * 0.6));
+      const a = p.yaw + p.headYaw;
+      const pitch = -p.headPitch - nod;
+      rotateBoneWorld(p.head, _v.set(Math.cos(a) * pitch, 0, -Math.sin(a) * pitch));
+      if (tilt) rotateBoneWorld(p.head, _v.set(Math.sin(a) * tilt, 0, Math.cos(a) * tilt));
     }
   }
 
@@ -1241,7 +1460,7 @@ export default class PeterHome extends BaseScene {
     if (p !== this.leahBody && n >= 0 && n < 1.4 && p.spine01) {
       // he leans into her shoulder and back: a roll toward Leah's side (his right, facing the yard)
       _v2.set(0, 0, 1).applyQuaternion(obj.getWorldQuaternion(_qw)).normalize();
-      rotateBoneWorld(p.spine01, _v2, -0.22 * Math.sin((n / 1.4) * Math.PI));
+      rotateBoneWorld(p.spine01, _v2.multiplyScalar(-0.22 * Math.sin((n / 1.4) * Math.PI)));
     }
   }
 

@@ -137,7 +137,7 @@
         {"t": 9, "do": "camera", "mode": "third", "from": {"pos": [3.25, 1.62, -0.55], "lookAt": [2.75, 1.4, 2.5], "fov": 44}, "to": {"pos": [3.2, 1.6, -0.32], "fov": 40}, "duration": 2.8, "ease": "inOut", "name": "door"},
         {"t": 10.35, "do": "sound", "asset": "sfx.1_4.front_door", "volume": 0.8, "name": "door_shut"},
         {"t": 11.8, "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut"},
-        {"t": 11.8, "do": "objective", "id": "1_4_say_hi_june"},
+        {"t": 11.8, "do": "objective", "id": "1_4_say_hi_kids"},
         {"t": 11.8, "do": "emit", "event": "1_4.settle", "name": "settle"}
       ]
     },
@@ -169,9 +169,9 @@
         {"t": 2.4, "do": "camera", "mode": "third", "from": {"pos": [-1.55, 0.4, -6.7], "lookAt": [0.32, 0.45, -3.45], "fov": 44}, "to": {"pos": [-1.4, 0.42, -6.25], "fov": 42}, "duration": 5.2, "ease": "linear", "name": "wide"},
         {"t": 2.4, "do": "fade", "color": "#000000", "duration": 1.8, "to": 0},
         {"t": 5.0, "do": "line", "id": "1_4_070_peter"},
-        {"t": 7.8, "do": "camera", "mode": "third", "from": {"pos": [1.85, 0.95, -4.85], "lookAt": [0.1, 0.72, -3.5], "fov": 30}, "to": {"pos": [1.74, 0.94, -4.74], "fov": 28}, "duration": 5.2, "ease": "linear", "name": "profile"},
+        {"t": 7.8, "do": "camera", "mode": "third", "from": {"pos": [1.85, 0.95, -4.85], "lookAt": [0.1, 0.54, -3.5], "fov": 30}, "to": {"pos": [1.74, 0.94, -4.74], "fov": 28}, "duration": 5.2, "ease": "linear", "name": "profile"},
         {"t": 8.3, "do": "line", "id": "1_4_080_leah"},
-        {"t": 13.0, "do": "camera", "mode": "third", "from": {"pos": [-0.8, 0.8, -4.62], "lookAt": [0.62, 0.74, -3.5], "fov": 32}, "to": {"fov": 28}, "duration": 11.0, "ease": "inOut", "name": "peter_ots"},
+        {"t": 13.0, "do": "camera", "mode": "third", "from": {"pos": [-0.8, 0.8, -4.62], "lookAt": [0.62, 0.6, -3.5], "fov": 32}, "to": {"fov": 28}, "duration": 11.0, "ease": "inOut", "name": "peter_ots"},
         {"t": 13.3, "do": "line", "id": "1_4_090_peter"},
         {"t": 17.5, "do": "line", "id": "1_4_100_peter"},
         {"t": 24.0, "do": "camera", "mode": "third", "from": {"pos": [0.8, 0.72, -4.3], "lookAt": [0.04, 0.74, -3.45], "fov": 30}, "to": {"pos": [0.76, 0.72, -4.24], "fov": 28}, "duration": 3.2, "ease": "linear", "name": "leah_close"},

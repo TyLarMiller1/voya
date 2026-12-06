@@ -261,7 +261,8 @@ def main():
                    elbow=8.0, clav_drop=1.0, blinks=(1.1, 3.4, 5.2), lid_open=HEAD.lid_open, extra=idle_extra, pelvis_shift=0.008)
     ao, _, actions = pk.finish(NAME, 'SK_June.glb', meshes, HEAD, J, A_POSE, pose, 6.0, height=1.08,
                                takes=[lambda a: at.wave(a, NAME, a_pose=A_POSE, arm_in=4.0),        # the acting takes
-                                      lambda a: at.gesture(a, NAME, pose, seconds=2.0, side='r', size=1.1)])
+                                      lambda a: at.gesture(a, NAME, pose, seconds=2.0, side='r', size=1.1),
+                                      lambda a: at.gesture(a, NAME, pose, seconds=2.6, side='l', size=1.0, take='Talk2', beats=2, lean=3.0)])
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
     pk.previews(NAME, 1.08, FLAGS, HEAD, ao, actions)
