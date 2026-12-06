@@ -312,6 +312,11 @@ export class AssetManager {
     return p;
   };
 
+  /** Whether a shared GLB texture (absolute URL) is loaded (the next-scene prefetch skips it). */
+  hasSharedTexture(url: string): boolean {
+    return this.sharedLoaded.has(url);
+  }
+
   /** Shared GLB textures in the cache (absolute URLs; tests and tools). */
   get sharedTextureUrls(): string[] {
     return [...this.sharedLoaded.keys()];

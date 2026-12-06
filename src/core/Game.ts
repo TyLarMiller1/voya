@@ -421,6 +421,9 @@ export class Game {
     return s.titleBackdrop && this.ctx.scenes.has(s.titleBackdrop) ? s.titleBackdrop : s.startScene;
   }
 
+  /** The scene the title's CONTINUE (the save's) or PRESS START (the first) would load: SceneManager.idle's prefetch. */
+  private readonly titleNext = (): string | null => this.ctx.save.load()?.scene ?? this.firstSceneId();
+
   /** First scene of the demo: the first of scenes.json "order" that has a file, else startScene. */
   firstSceneId(): string {
     const ctx = this.ctx;
@@ -553,6 +556,8 @@ export class Game {
       } else if (ctx.state === 'menu' && scenes.current && scenes.entry?.backdrop && !scenes.changePending) {
         // the title card's key art keeps a little life (rain, a tube's flicker): the scene only, no player or systems
         scenes.current.updateBackdrop?.(dt, ctx);
+        // the title is quiet time too: fetch ahead what CONTINUE / PRESS START would load
+        scenes.idle(dt, this.titleNext);
       }
     } finally {
       this.endOfFrame(dt, time);

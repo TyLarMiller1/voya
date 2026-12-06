@@ -2161,6 +2161,45 @@ async function noCompileInCutscenes(browser) {
   await page.close();
 }
 
+// ---------------------------------------------------------------- next-scene prefetch
+/**
+ * Next-scene prefetch (SceneManager.idle / assets/prefetch.ts): a few seconds after 1.1's
+ * fade-in, quiet, the next scene in order (1.1b) is fetched ahead (its chunk, its files' bytes,
+ * the GLBs' textures) with nothing added to the asset cache or the GPU; going there, its model
+ * files come from the HTTP cache (revalidated or fresh: a small transfer, not the file again).
+ * On the title, PRESS START's scene is fetched ahead the same way.
+ */
+async function nextScenePrefetch(browser) {
+  const page = await newPage(browser, 'prefetch');
+  await stubPointerLock(page);
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_1' && !g.scenes.isLoading && g.fade.level < 0.05; });
+  await page.evaluate(() => { const g = window.__game; if (g.cutscenes.playing) g.cutscenes.skip({ fade: false }); });
+  await inPlay(page);
+  const before = await page.evaluate(() => {
+    const g = window.__game;
+    return { cache: g.assets.cachedIds.length, textures: g.renderer.webgl.info.memory.textures, geometries: g.renderer.webgl.info.memory.geometries };
+  });
+  const done = await until(page, () => { const p = window.__game.scenes.prefetchState; return !!p && p.scene === '1_1b' && p.idle && p.fetched > 0; }, null, WAIT * 2);
+  const st = await page.evaluate(() => {
+    const g = window.__game;
+    return { ...g.scenes.prefetchState, cache: g.assets.cachedIds.length, textures: g.renderer.webgl.info.memory.textures, geometries: g.renderer.webgl.info.memory.geometries };
+  });
+  check(
+    'next-scene prefetch: quiet in 1.1, 1.1b is fetched ahead (files and bytes), nothing added to the asset cache or the GPU',
+    done && st.fetched >= 5 && st.bytes > 500000 && st.cache === before.cache && st.textures === before.textures && st.geometries === before.geometries,
+    JSON.stringify({ before, st }),
+  );
+  const t0 = await page.evaluate(() => { performance.clearResourceTimings(); performance.setResourceTimingBufferSize(2000); return performance.now(); });
+  await page.evaluate(() => window.__game.scenes.goTo('1_1b'));
+  await until(page, () => { const g = window.__game; return g.scenes.current?.id === '1_1b' && !g.scenes.isLoading; }, null, WAIT * 2);
+  const glbs = await page.evaluate((t0) => performance.getEntriesByType('resource').filter((e) => e.startTime >= t0 && /\.glb$/.test(e.name)).map((e) => ({ name: e.name.split('/').pop(), transfer: e.transferSize, body: e.encodedBodySize })), t0);
+  const cold = glbs.filter((e) => e.body > 0 && e.transfer >= e.body);
+  check('next-scene prefetch: entering 1.1b, its model files come from the HTTP cache (no GLB downloaded again)', glbs.length > 0 && cold.length === 0, JSON.stringify({ n: glbs.length, cold: cold.slice(0, 5), sample: glbs.slice(0, 3) }));
+  check('no console errors (next-scene prefetch)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 // ---------------------------------------------------------------- scene 1.4
 /** Peter's home (1_4): loads, the opening hands over, June's prompt starts her line, the back step ends the scene. */
 async function peterHome(browser) {
@@ -7139,7 +7178,7 @@ async function uiRound7(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, noCompileInCutscenes, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7 };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -7211,6 +7250,7 @@ async function uiRound7(browser) {
       await fpPropsR5(browser);
       await heldPropsWarm(browser);
       await noCompileInCutscenes(browser);
+      await nextScenePrefetch(browser);
       await characterKits(browser);
       await characterFacesR5(browser);
       await characterR6(browser);

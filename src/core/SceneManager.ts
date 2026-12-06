@@ -4,6 +4,7 @@ import type { GameScene } from './BaseScene';
 import { sceneLoader } from '../scenes';
 import { DEFAULT_TUNING } from '../player/PlayerController';
 import { ARMS_RIGS, type ArmsRig } from '../player/ViewArms';
+import { ScenePrefetcher, planPrefetch } from '../assets/prefetch';
 
 /** Seconds of the fade to black before a scene change, and of the fade in after it. */
 export const SCENE_FADE = { out: 0.6, in: 0.8 };
@@ -154,7 +155,72 @@ export class SceneManager {
   /** Seconds between the failed fetch of a scene's chunk and the one retry. */
   static readonly RETRY_DELAY = 0.4;
 
+  /**
+   * Seconds of quiet (the scene up, its fade-in done, no change pending) before the next scene
+   * is fetched ahead (assets/prefetch.ts: its chunk and its files' bytes into the HTTP cache).
+   */
+  static readonly PREFETCH_IDLE = 4;
+  /** Quiet time counted toward PREFETCH_IDLE (game time; reset on every scene change). */
+  private prefetchClock = 0;
+  /** The scene the prefetch was started for from this scene (or the title), so it runs once. */
+  private prefetchedFrom: string | null = null;
+  private prefetcher: ScenePrefetcher | null = null;
+  /** Bound once (idle() is called every frame: no closure per frame). */
+  private readonly nextOfCurrent = (): string | null => (this.current ? this.nextInOrder(this.current.id) : null);
+
   constructor(private ctx: GameContext) {}
+
+  /**
+   * Count quiet time and, once there has been PREFETCH_IDLE of it, prefetch the scene `target()`
+   * names (once per scene entered). update() calls it while playing with the next scene in
+   * order; Game calls it on the title with the scene PRESS START / CONTINUE would load.
+   * Allocation-free until it fires.
+   */
+  idle(dt: number, target: () => string | null = this.nextOfCurrent): void {
+    const cur = this.current;
+    if (!cur || this.changePending || this.prefetchedFrom === cur.id) return;
+    if (!this.ctx.fade || this.ctx.fade.level > 0) {
+      this.prefetchClock = 0;
+      return;
+    }
+    this.prefetchClock += dt;
+    if (this.prefetchClock < SceneManager.PREFETCH_IDLE) return;
+    this.prefetchedFrom = cur.id;
+    const next = target();
+    if (next && next !== cur.id) void this.prefetch(next);
+  }
+
+  /** The prefetch in flight or done (tests, the smoke check): its scene and its counters. */
+  get prefetchState(): { scene: string | null; fetched: number; bytes: number; idle: boolean } | null {
+    const p = this.prefetcher;
+    return p ? { scene: p.scene, fetched: p.fetched, bytes: p.bytes, idle: p.idle } : null;
+  }
+
+  /**
+   * Fetch scene `id` ahead: import its chunk (the browser keeps the module: the real load's
+   * import() resolves at once), build the scene object only to read its `assets` list (a scene's
+   * constructor makes no GPU resource and starts nothing; it is dropped unentered), then the
+   * planned files' bytes (planPrefetch / ScenePrefetcher: one scene at a time, low priority,
+   * nothing decoded or uploaded). Never throws.
+   */
+  async prefetch(id: string): Promise<void> {
+    const ctx = this.ctx;
+    const assets = ctx.assets;
+    const loader = sceneLoader(ctx.data.scenes, id);
+    if (!loader || typeof fetch !== 'function' || !assets?.manifest || this.prefetcher?.scene === id) return;
+    try {
+      const mod = await loader();
+      if (this.loading) return; // a scene is loading now: its own requests go first
+      const probe = new mod.default(ctx);
+      const ids = probe.assets ?? [];
+      const items = planPrefetch(ids, assets.manifest, (src) => assets.url(src), (a) => assets.isLoaded(a));
+      this.prefetcher ??= new ScenePrefetcher((u, init) => fetch(u, init), 2, (u) => assets.hasSharedTexture(u));
+      this.prefetcher.start(id, items);
+      if (import.meta.env?.DEV) console.debug(`[scenes] prefetching "${id}": ${items.length} files`);
+    } catch (e) {
+      console.warn(`[scenes] prefetch of "${id}" failed (the scene loads as usual):`, e);
+    }
+  }
 
   /** True if the id is in scenes.json and has a scene file. */
   has(id: string): boolean {
@@ -292,6 +358,12 @@ export class SceneManager {
 
   private async load(id: string, opts: GoToOptions, allowFallback: boolean): Promise<void> {
     const ctx = this.ctx;
+    // the prefetch: this scene's requests in flight finish (the load wants them), the rest is
+    // the load's own now; another scene's prefetch is dropped (at most one scene ahead)
+    if (this.prefetcher?.scene === id) this.prefetcher.stopQueue();
+    else this.prefetcher?.cancel();
+    this.prefetchClock = 0;
+    this.prefetchedFrom = null;
     const start = ctx.data.scenes.startScene;
     const fallback = async (why: string, failure?: { fetchFailed: boolean; error: unknown }): Promise<void> => {
       if (this.devFallback) {
@@ -575,5 +647,6 @@ export class SceneManager {
     cur.update(dt, this.ctx);
     // a change requested in update() does not stop the old scene's last pose
     cur.updateAnimations?.(dt);
+    this.idle(dt);
   }
 }
