@@ -40,8 +40,11 @@ type V3 = [number, number, number];
 /** Where the figure stands: under Okoye's lightbox, on the north footway, turned to the camera down the street. */
 const FIG: V3 = [30.6, PY, -51.25];
 const FIG_YAW = 58;
-/** What the camera can see (rows of the block whose pivot falls inside): the near half of Main. */
-const VIEW = { minX: 6, maxX: 50, minZ: -66, maxZ: -38 };
+/**
+ * What the camera can see (rows of the block whose pivot falls inside): the near half of Main.
+ * East of x 46 is behind the camera (the block's far rows run on to x 68.5 for 1.1b).
+ */
+const VIEW = { minX: 6, maxX: 46, minZ: -66, maxZ: -38 };
 /** Lamps lit at dawn (their heads): x on the north (z -50.8) and south (z -43.2) footways. */
 const LIT_LAMPS = new Set(['27.6,-50.8', '16,-50.8', '37,-43.2']);
 

@@ -2465,6 +2465,170 @@ async function walkToWorkFixes(browser) {
   await page.close();
 }
 
+/**
+ * 1.1b fix round 2: the world never ends where Leah can see it, the shopfront colliders follow
+ * the recessed glass and doors, the footways keep 1.5 m clear past stoops and the shelter, the
+ * Okoye sign line is reached from either footway, the door does not ring the bell (1.2 rings it
+ * once, past the cut).
+ */
+const WALK_EDGES = [
+  // [label, x, z]: where she stands at the end of each street and at each alley fence
+  ['south-road', 0, 10.7], ['south-east-footway', 4.9, 10.8], ['south-west-footway', -4.9, 10.9],
+  ['west-road', -13.3, -47], ['west-south-footway', -13.3, -42], ['west-north-footway', -13.3, -52],
+  ['east-road', 41.9, -47], ['east-south-footway', 41.9, -42.2], ['east-north-footway', 41.9, -52],
+  ['lot-fence', 0, -52.9], ['alley-north', 6.1, -5.5], ['alley-south', 6.1, -30.75],
+];
+async function walkToWorkEdges(browser) {
+  const page = await newPage(browser, 'walk-to-work-edges');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1b');
+  await inPlay(page);
+  await frames(page, 10);
+  // every horizontal sightline from every edge, every 5 degrees: ground under it all the way
+  // to the fog's far end or to a building (a box over 6 m) that closes it; past a wall taller
+  // than her eye (the ground behind it hidden) a building must close it within the fog
+  const sight = await page.evaluate((edges) => {
+    const g = window.__game, s = g.scenes.current, col = s.collision;
+    const far = g.data.scenes.scenes['1_1b'].environment.fog.far;
+    const inside = (b, x, z) => {
+      let lx = x, lz = z;
+      if (b.rotY) { const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, sn = Math.sin(b.rotY), c = Math.cos(b.rotY), dx = x - cx, dz = z - cz; lx = cx + dx * c - dz * sn; lz = cz + dx * sn + dz * c; }
+      return lx > b.min.x && lx < b.max.x && lz > b.min.z && lz < b.max.z;
+    };
+    const solid = col.boxes.filter((b) => !b.soft && !/citizen|figure|puddle/.test(b.name ?? ''));
+    const fails = [];
+    const ends = []; // [label, x, z, yaw, px, pz]: where a sightline closes on a building (every 15 degrees)
+    let rays = 0, longest = 0;
+    for (const [label, x, z] of edges) {
+      const gr = col.groundAt(x, z, 0.5, 1);
+      if (!gr) { fails.push({ label, why: 'no ground to stand on' }); continue; }
+      const eye = gr.y + 1.6;
+      for (let a = 0; a < 360; a += 5) {
+        rays++;
+        const dx = Math.sin((a * Math.PI) / 180), dz = -Math.cos((a * Math.PI) / 180);
+        let hidden = false, closed = 0, gap = false;
+        for (let t = 0.4; t <= far; t += 0.25) {
+          const px = x + dx * t, pz = z + dz * t;
+          let tall = false;
+          for (const b of solid) {
+            if (!inside(b, px, pz)) continue;
+            if (b.max.y - b.min.y > 6 && b.max.x - b.min.x > 1 && b.max.z - b.min.z > 1) tall = true;
+            // a wall (a hoarding, a fence panel) over her eye hides the ground behind it; a post does not
+            if (b.max.y > eye + 0.2 && Math.max(b.max.x - b.min.x, b.max.z - b.min.z) >= 1) hidden = true;
+          }
+          if (tall) { closed = t; if (a % 15 === 0) ends.push([label, x, z, a, px, pz]); break; }
+          if (!col.groundAt(px, pz, 0.5, 0.2)) {
+            if (!hidden) { fails.push({ label, yaw: a, at: +t.toFixed(2), why: 'ground ends in view' }); closed = -1; break; }
+            gap = true; // behind the wall: only the fog over it would show, unless a building stands there
+          }
+        }
+        if (closed === 0 && gap) fails.push({ label, yaw: a, why: `open over a wall (nothing built behind it within ${far} m)` });
+        if (closed > longest) longest = closed;
+      }
+    }
+    return { rays, fails: fails.slice(0, 12), failCount: fails.length, longest: +longest.toFixed(1), ends };
+  }, WALK_EDGES);
+  check('1_1b edges: from every barrier and alley fence, every sightline has ground under it and closes on a building within the fog', sight.failCount === 0, JSON.stringify({ ...sight, ends: sight.ends.length }));
+  // and the building that closes it is drawn (not culled away: ViewCuller's zones cover it)
+  const drawn = await page.evaluate(async (ends) => {
+    const g = window.__game, s = g.scenes.current;
+    const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+    const culled = [];
+    for (const [label, x, z, a, px, pz] of ends) {
+      const gr = s.collision.groundAt(x, z, 0.5, 1);
+      g.player.teleport([x, gr.y, z], -a);
+      g.player.pitch = 0.1;
+      await fr(2);
+      const hit = s.batches.some((b) => b.mesh.visible && px >= b.minX - 0.5 && px <= b.maxX + 0.5 && pz >= b.minZ - 0.5 && pz <= b.maxZ + 0.5 && b.maxY > 3);
+      if (!hit) culled.push({ label, yaw: a, at: [+px.toFixed(1), +pz.toFixed(1)] });
+    }
+    return { checked: ends.length, culled: culled.slice(0, 10), culledCount: culled.length };
+  }, sight.ends);
+  check('1_1b edges: the building closing each of those sightlines is drawn there (not culled)', drawn.culledCount === 0, JSON.stringify(drawn));
+  // budget at the edges (the far rows only draw there), 8 headings x 2 pitches, the figure shown
+  const budget = await page.evaluate(async (edges) => {
+    const g = window.__game, s = g.scenes.current;
+    s.figShown = true;
+    const speeds = s.walkers.map((w) => w.speed);
+    for (const w of s.walkers) w.speed = 0;
+    const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+    let worst = { tris: 0 }, calls = 0;
+    for (const [label, x, z] of edges) {
+      const gr = s.collision.groundAt(x, z, 0.5, 1);
+      g.player.teleport([x, gr ? gr.y : 0, z], 0);
+      for (let yi = 0; yi < 8; yi++) for (const pitch of [0, 0.35]) {
+        g.player.yaw = (yi * Math.PI) / 4;
+        g.player.pitch = pitch;
+        await fr(2);
+        const i = g.renderer.info;
+        if (i.triangles > worst.tris) worst = { tris: i.triangles, calls: i.drawCalls, label, yaw: yi * 45, pitch };
+        if (i.drawCalls > calls) calls = i.drawCalls;
+      }
+    }
+    s.figShown = false;
+    s.walkers.forEach((w, i) => { w.speed = speeds[i]; });
+    return { worst, calls };
+  }, WALK_EDGES);
+  check('1_1b edges budget: under 42k triangles and 130 draw calls looking out from every edge', budget.worst.tris < 42000 && budget.calls < 130, JSON.stringify(budget));
+  // a screenshot down each street end (the proof the world goes on)
+  for (const [label, x, z, yaw] of [['south-road', 0, 10.7, 180], ['west-road', -13.3, -47, 90], ['east-road', 41.9, -47, -90], ['alley-north', 6.1, -5.5, -90]]) {
+    const y = await page.evaluate(([x, z]) => window.__game.scenes.current.collision.groundAt(x, z, 0.5, 1)?.y ?? 0, [x, z]);
+    await look(page, x, y, z, yaw, 2);
+    await shot(page, `walk-to-work-edge-${label}.png`);
+  }
+  // shopfront colliders: from the footway into the front, how far her centre plane gets
+  const fronts = await page.evaluate(() => {
+    const col = window.__game.scenes.current.collision;
+    const blockedAt = (x, z) => col.boxes.some((b) => {
+      if (b.soft || b.max.y < 0.6 || b.min.y > 1.2) return false;
+      let lx = x, lz = z;
+      if (b.rotY) { const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, sn = Math.sin(b.rotY), c = Math.cos(b.rotY), dx = x - cx, dz = z - cz; lx = cx + dx * c - dz * sn; lz = cz + dx * sn + dz * c; }
+      return lx >= b.min.x && lx <= b.max.x && lz >= b.min.z && lz <= b.max.z;
+    });
+    const probe = (x, z, sx, sz) => { let d = 0; while (d < 2 && !blockedAt(x + sx * d, z + sz * d)) d += 0.01; return +d.toFixed(2); };
+    return {
+      // Okoye's door (x 32.35..33.35, its glass 0.2 behind the building line z -53.5) and window (over its riser, on the line)
+      okoyeDoor: probe(32.85, -53.0, 0, -1), okoyeWindow: probe(30.0, -53.0, 0, -1),
+      // the north pawn's door (x 25.4..26.8, 0.9 back) and her street's pawn door (yaw -90 at x 6.5: z -17.6..-16.2)
+      pawnDoor: probe(26.1, -53.0, 0, -1), pawnDoorEast: probe(6.0, -16.9, 1, 0),
+    };
+  });
+  check('1_1b shopfronts: the colliders follow the recesses (Okoye door 0.7 = 0.5 + its 0.2 reveal, window 0.5 to the riser; the pawn doors 1.4)',
+    Math.abs(fronts.okoyeDoor - 0.7) < 0.03 && Math.abs(fronts.okoyeWindow - 0.5) < 0.03 && Math.abs(fronts.pawnDoor - 1.4) < 0.03 && Math.abs(fronts.pawnDoorEast - 1.4) < 0.03, JSON.stringify(fronts));
+  // footways: the clear width across every footway (box to box, no body margin) never under 1.5 m
+  const ways = await page.evaluate(() => {
+    const col = window.__game.scenes.current.collision;
+    const boxes = col.boxes.filter((b) => b.max.y > 0.47 && !/citizen|figure|puddle/.test(b.name ?? ''));
+    const blocked = (x, z) => boxes.some((b) => {
+      let lx = x, lz = z;
+      if (b.rotY) { const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, sn = Math.sin(b.rotY), c = Math.cos(b.rotY), dx = x - cx, dz = z - cz; lx = cx + dx * c - dz * sn; lz = cz + dx * sn + dz * c; }
+      return lx >= b.min.x && lx <= b.max.x && lz >= b.min.z && lz <= b.max.z;
+    });
+    const clear = (alongX, a, c0, c1) => { let best = 0, run = 0; for (let c = c0; c <= c1 + 1e-6; c += 0.025) { run = blocked(alongX ? a : c, alongX ? c : a) ? 0 : run + 0.025; if (run > best) best = run; } return best; };
+    const worst = {};
+    const scan = (name, alongX, from, to, c0, c1) => { for (let a = from; a <= to; a += 0.1) { const w = clear(alongX, a, c0, c1); if (!worst[name] || w < worst[name].w) worst[name] = { w: +w.toFixed(2), at: +a.toFixed(1) }; } };
+    scan('herEast', false, -39.5, 10.5, 3.5, 6.5);
+    scan('herWest', false, -39.5, 10.5, -6.5, -3.5);
+    scan('mainSouth', true, 7, 41.5, -43.5, -40.5);
+    scan('mainNorth', true, 7, 41.5, -53.5, -50.5);
+    return worst;
+  });
+  check('1_1b footways: at least 1.5 m clear everywhere on the route (stoops, the bus shelter, the scaffold, the furniture)', Object.values(ways).every((v) => v.w >= 1.5), JSON.stringify(ways));
+  // the Okoye sign line: reached from the north footway too (the trigger used to cover the south footway only)
+  await page.evaluate(() => { const g = window.__game; g.dialogue.stop(); g.scenes.current.played.delete('okoye'); });
+  await look(page, 27.0, 0.15, -52.2, -90, 0); // walking east along the north footway, under the scaffold, toward the shop
+  await walkUntil(page, 'KeyW', 2.2);
+  const okoye = await until(page, () => window.__game.dialogue.currentOn('main') === '1_1b_okoye' || window.__game.scenes.current.played?.has('okoye'));
+  // the door: its latch, never the bell (1.2 rings it once as the door shuts behind her)
+  const door = await page.evaluate(() => {
+    const d = window.__game.data.scenes.scenes['1_1b'].interactables.find((i) => i.id === '1_1b_okoye_door');
+    return { sound: d.sound, bellInAssets: window.__game.scenes.current.assets.includes('sfx.shop.bell') };
+  });
+  check('1_1b: the Okoye sign line plays from the north footway; the door sounds its latch, not the bell (one bell, in 1.2)', okoye && door.sound !== 'sfx.shop.bell' && !door.bellInAssets, JSON.stringify({ okoye, door }));
+  check('no console errors (walk to work edges)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 // ---------------------------------------------------------------- part 5
 /** The UI at one window size: title, pause, settings, controls (glyphs + swap), captions with lift, NO SIGNAL. */
 async function uiShots(browser, w, h, suffix) {
@@ -2825,7 +2989,7 @@ async function characterKits(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, cutscene };
+    const CHECKS = { characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -2858,6 +3022,7 @@ async function characterKits(browser) {
       await testSaves(browser);
       await walkToWork(browser);
       await walkToWorkFixes(browser);
+      await walkToWorkEdges(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
       await characterKits(browser);

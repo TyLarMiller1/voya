@@ -19,17 +19,18 @@ import { createPS1Material } from '../rendering/ps1Material';
  * Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 (south)
  * and -53.5..-50.5 (north); the T-junction is at (0, -47). Footway top 0.15.
  * Everything is the city kit (art/props/build_city_kit.py, SM_*), placed with
- * placeProp and batched one draw call per texture per 8 m cell (GROUP_CELL).
+ * placeProp and batched one draw call per texture per 6 m cell (GROUP_CELL). Every
+ * street runs on past its barriers and ends in a building across it (mainStreet.ts
+ * farRows): from anywhere Leah can stand, every sightline closes on the city.
  *
  * Drawing (the 1.1b budget, with room for 1.3's night re-dress of this block): each
  * batch and each person is drawn only if ViewCuller (blocks/viewCull.ts) passes it:
- * within the fog's far distance (scenes.json environment.fog.far) and either in the
- * eye's own street or seen through the junction's mouth (MAIN_STREET_ZONES/PORTALS).
- * Faces pressed into a neighbouring mass are stripped from the batches at load
- * (stripHidden). Peak 39.8k triangles / 110 calls over 3,264 views (route x 8 yaws x 4
- * pitches, the figure shown, the SK_Citizen kit at ~2.9k each), was 58.9k; in that view
- * the five people are ~14.5k of it, the street the rest. The smoke test sweeps
- * it (walkToWorkFixes).
+ * within the fog's far distance in view depth (scenes.json environment.fog.far, 40 m;
+ * people PEOPLE_FOG_MARGIN sooner) and either in the eye's own street or seen through
+ * the junction's mouth (MAIN_STREET_ZONES/PORTALS). It runs from the scene's
+ * onBeforeRender, with the camera the frame is drawn from (after the player has moved
+ * it). Faces pressed into a neighbouring mass are stripped from the batches at load
+ * (stripHidden). The smoke test sweeps the budget (walkToWorkFixes); see BUDGET below.
  *
  * Route: barriers that read as the city's own (jersey barriers and a site
  * hoarding south of her door, crowd barriers and road works west on Main, the
@@ -73,11 +74,15 @@ import { createPS1Material } from '../rendering/ps1Material';
  * Sound: a too-quiet day city. Wind and wires, traffic that never arrives, a
  * PA far off now and then (never twice the same: interval, rate, offset, place
  * and level vary), bird chirps over the roofs until the figure is seen, the
- * street door shutting behind her at the start, the shop bell (the door
- * interactable's `sound`). Footsteps on wet concrete; puddles are water.
+ * street door shutting behind her at the start (about a heavy step: FEEL r2 #13),
+ * the shop door's latch (the door interactable's `sound`). Footsteps on wet concrete;
+ * puddles are water.
  *
- * End: the door (`1_1b_okoye_door`, emits `1_1b.enter_shop`) locks input, holds
- * a beat on the bell, then advance() (the next scene in order, autosaved on arrival).
+ * End: the door (`1_1b_okoye_door`, emits `1_1b.enter_shop`) locks input, lets the
+ * Okoye line finish if it is being spoken, holds a beat on the latch, then advance()
+ * (the next scene in order, autosaved on arrival). The bell is not rung here: it rings
+ * once, on the far side of the cut, as the door swings shut behind her in 1.2
+ * (okoyeShop.ts enter): one door, one bell (FEEL r2 #14).
  *
  * Unreal: the placement tables are a level layout (SM_ actors on the same
  * transforms, cm, X-forward per tools/export-unreal); cells map to HLOD cells and
@@ -109,6 +114,22 @@ const FIG_GAIN = 1.3;
 const FIG_SNOW = 0.1;
 const LOCK_OWNER = 'scene:1_1b';
 /**
+ * The street door shutting behind her at the start: about a heavy step. Measured alone at the
+ * output (BS.1770, the street's beds off, from her stoop): the old 0.32 s thud at 0.5 was
+ * M -41 (lost under the street bed's ~-31: the FEEL r2 #13 figure of -12.6 did not
+ * reproduce); the heavier 0.5 s thud (assets.json) at 2.4 lands about M -24, a walking step
+ * (M -23.8), peaks ~-8 dBFS, as a walking step's.
+ */
+const DOOR_SHUT_VOL = 2.4;
+/** The sequence the Okoye sign spot plays: the door waits for it (enterShop). */
+const OKOYE_LINE = '1_1b_okoye';
+/** The longest the door waits for that line before it goes in anyway (s). */
+const OKOYE_LINE_WAIT = 8;
+/**
+ * Budget (smoke walkToWorkFixes sweeps it: the route and every reachable edge, 8 yaws x 2
+ * pitches, the figure shown, the walkers held): peak under 42k triangles and 130 draw calls.
+ */
+/**
  * People are culled this much (m of view depth) short of the fog's far end, where the fog
  * leaves ~7 % of them (fog near 10, far 40): an unnoticeable step for ~3k triangles each.
  */
@@ -133,7 +154,8 @@ const CITIZENS: CitizenDef[] = [
   // Main, south footway, toward her corner: swings out round the Tenement A stoop
   { model: 'model.citizen.c', path: [[38.3, -41.9], [28.9, -41.9], [21.2, -41.9], [20.0, -42.9], [17.0, -42.9], [15.9, -41.9], [9.2, -41.9]], speed: 0.95, start: 0 },
 ];
-const STANDER = { model: 'model.citizen.b', pos: [14.4, PY, -51.75] as V3, yaw: 8 };
+/** In the bus shelter, between the bench and its end panel, out of the footway's lane. */
+const STANDER = { model: 'model.citizen.b', pos: [13.0, PY, -52.45] as V3, yaw: 8 };
 /** The citizens' models: the SK_Citizen kit (art/build_citizens.py; assets.json, a humanoid placeholder without the file). */
 const CITIZEN_MODELS = ['model.citizen.a', 'model.citizen.b', 'model.citizen.c'];
 
@@ -162,6 +184,9 @@ const _q = new THREE.Quaternion();
 const _ax = new THREE.Vector3(1, 0, 0);
 const _box = new THREE.Box3();
 const _pt = new THREE.Vector3();
+/** The culling camera's eye and forward (onBeforeRender). */
+const _ce = new THREE.Vector3();
+const _cf = new THREE.Vector3();
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smoothstep = (e0: number, e1: number, x: number) => {
@@ -250,7 +275,7 @@ export default class WalkToWork extends BaseScene {
   readonly assets = [
     ...CITY_ASSETS,
     'model.figure', ...CITIZEN_MODELS,
-    'amb.street.wind', 'amb.street.wires', 'amb.street.traffic', 'amb.street.pa', 'sfx.bird.chirp', 'sfx.door.shut', 'sfx.shop.bell',
+    'amb.street.wind', 'amb.street.wires', 'amb.street.traffic', 'amb.street.pa', 'sfx.bird.chirp', 'sfx.door.shut', 'sfx.shop.latch',
     'sfx.static.citizen', 'sfx.static.suit', 'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.voice.murmur',
   ];
 
@@ -319,6 +344,7 @@ export default class WalkToWork extends BaseScene {
 
     const fogFar = ctx.data.scenes.scenes[this.id]?.environment?.fog?.far ?? 46;
     this.culler = new ViewCuller(MAIN_STREET_ZONES, MAIN_STREET_PORTALS, fogFar);
+    this.scene.onBeforeRender = this.cull;
 
     const signMat = createPS1Material({ color: '#000000', emissive: '#ffd2a0', noSnap: true });
     signMat.emissiveIntensity = 0.9;
@@ -449,7 +475,7 @@ export default class WalkToWork extends BaseScene {
     // she has just come out: the street door shuts behind her (only on the walk's own start)
     const entry = ctx.scenes.entry;
     if (!entry?.restored && !entry?.backdrop && (spawnId ?? 'default') === 'default') {
-      audio.play('sfx.door.shut', { volume: 0.5, position: _v.set(6.9, 1.6, 0), refDistance: 2 });
+      audio.play('sfx.door.shut', { volume: DOOR_SHUT_VOL, position: _v.set(6.9, 1.6, 0), refDistance: 2 });
     }
     audio.caption('amb.street.wind');
 
@@ -478,7 +504,11 @@ export default class WalkToWork extends BaseScene {
     if (this.ending) return;
     this.ending = true;
     ctx.input.lock(LOCK_OWNER, { move: true, look: true });
-    // the bell rings (the interactable's sound); the street goes on without her
+    // her line about the sign is never cut by the door: it finishes, then she goes in
+    for (let t = 0; t < OKOYE_LINE_WAIT && ctx.dialogue.currentOn('main') === OKOYE_LINE; t += 0.1) {
+      if (!(await this.wait(0.1))) return;
+    }
+    // the latch (the interactable's sound); the street goes on without her
     if (!(await this.wait(0.55))) return;
     this.exitRequested = ctx.scenes.nextInOrder(this.id) ?? 'end';
     await this.advance();
@@ -500,13 +530,19 @@ export default class WalkToWork extends BaseScene {
     this.updateFigure(ctx, playing);
     this.updateWalkers(dt, ctx);
     this.updateAmbience(ctx);
-    this.cull();
   }
 
-  /** What is drawn this frame: batches and people the eye can see (ViewCuller). */
-  private cull(): void {
+  /**
+   * What is drawn this frame: batches and people the camera can see (ViewCuller). Called
+   * from the scene's onBeforeRender (three.js calls it after the scene's and the camera's
+   * world matrices are updated, before it lists what to draw), so it culls for the pose the
+   * frame is drawn from, after the player has moved, never last frame's (ENG r2 #10).
+   */
+  private readonly cull = (_r: THREE.WebGLRenderer, _s: THREE.Scene, cam: THREE.Camera): void => {
+    cam.getWorldPosition(_ce);
+    cam.getWorldDirection(_cf);
     const c = this.culler;
-    c.setEye(_eye.x, _eye.y, _eye.z, _fwd.x, _fwd.y, _fwd.z);
+    c.setEye(_ce.x, _ce.y, _ce.z, _cf.x, _cf.y, _cf.z);
     for (let i = 0; i < this.batches.length; i++) {
       const b = this.batches[i];
       b.mesh.visible = c.visible(b.minX, b.maxX, b.minZ, b.maxZ, b.home, b.minY, b.maxY);
@@ -519,7 +555,7 @@ export default class WalkToWork extends BaseScene {
     }
     if (this.stander) this.stander.visible = c.visiblePoint(this.standerPos.x, this.standerPos.z, 0.4, PY, pf);
     this.figure.visible = this.figShown && c.visiblePoint(FIG_MARK[0], FIG_MARK[2], 0.4, PY, pf);
-  }
+  };
 
   /** Takes (the citizens' walk/idle) on game time, after update (SceneManager). */
   updateAnimations(dt: number): void {

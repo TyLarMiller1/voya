@@ -183,6 +183,8 @@ CONC_T = 1.6
 # Okoye's storefront, in the 1_2 interior's x (shop x -3..3): window and street door
 WIN_X1, WIN_SILL, WIN_HEAD = 0.9, 0.75, 2.35
 DOOR_X0, DOOR_X1, DOOR_H = 1.35, 2.35, 2.15
+STOOP_A_TREAD, STOOP_A_LANDING = 0.25, 0.2
+STOOP_A_DEPTH = 5 * STOOP_A_TREAD + STOOP_A_LANDING  # 1.45 m: SM_Tenement_A's stoop out from the building line
 BACKING_Y = 0.95  # the dark backing behind each facade (deeper than its deepest recess, the shop doors at 0.9)
 
 
@@ -410,10 +412,13 @@ def tenement_a(mats, coll):
     recess(m, -0.6, 0.6, FL, FL + 2.5, 0.35, K_DOOR)  # noqa: F405
     m.use(KIT)  # noqa: F405
     m.box(V(0, -0.03, FL + 2.62), (1.5, 0.12, 0.24), K_SILL, seed=1)  # noqa: F405
-    stoop(m, 0, 1.9, 5, 0.18, 0.3, 0.5, cols, name)
+    # five risers of 0.18 on 0.25 treads, a 0.45 top step before the 0.35 door reveal:
+    # 1.45 m out from the building line, so a 3 m footway keeps a 1.55 m lane past it
+    stoop(m, 0, 1.9, 5, 0.18, STOOP_A_TREAD, STOOP_A_LANDING, cols, name)
+    ry = -STOOP_A_DEPTH + 0.05
     for s in (-1, 1):
-        m.tube([V(s * 0.88, -1.95, 0.0), V(s * 0.88, -1.95, 0.95), V(s * 0.88, -0.5, 1.82), V(s * 0.88, -0.02, 1.82)], 0.022, 5, K_IRON, caps=True)  # noqa: F405
-        m.box(V(s * 0.88, -1.95, 0.47), (0.04, 0.04, 0.94), K_IRON, seed=s)  # noqa: F405
+        m.tube([V(s * 0.88, ry, 0.0), V(s * 0.88, ry, 0.95), V(s * 0.88, -0.42, 1.82), V(s * 0.88, -0.02, 1.82)], 0.022, 5, K_IRON, caps=True)  # noqa: F405
+        m.box(V(s * 0.88, ry, 0.47), (0.04, 0.04, 0.94), K_IRON, seed=s)  # noqa: F405
     wins = [K_WIN_A, K_WIN_B, K_WIN_D, K_WIN_A, K_WIN_E, K_WIN_C]  # noqa: F405
     k = 0
     for fl in range(4):
@@ -530,10 +535,36 @@ def shopfront(mats, coll, name, sign, variant):
     if variant == 'laundry':
         ac_unit(m, 0.0, G + 3.0 + 0.6)
     side_walls(m, W, D, top, r=wall, t=wt)
-    cols.append(((0, D / 2, top / 2), (W, D, top)))
+    if variant == 'shuttered':
+        # the shutter is on the building line: one mass
+        cols.append(((0, D / 2, top / 2), (W, D, top)))
+    else:
+        # the mass steps back where the front does (ENG r2 #11: a box on the building line
+        # stood proud of the glass and the door): the stall riser and the trims are on the
+        # line, the glass 0.12 back above the riser, the door 0.9 back
+        hd, dy = 2.45, 0.9  # door head, door reveal
+        cols += shop_cols(W, D, top, hd, dy, [(-W / 2, -3.6, 0.0), (1.0, 1.4, 0.0), (2.8, W / 2, 0.0)],
+                          [(-3.6, 1.0, 0.6, 0.12)])
     for s in (-1, 1):
         cols.append(((s * 3.8, -0.08, G / 2), (0.48, 0.16, G)))
     return finish(m, name, mats, cols, coll)
+
+
+def shop_cols(W, D, top, hd, dy, flush, glazed):
+    """
+    UCX boxes for a shopfront whose ground floor is recessed in places (y = depth back from the
+    building line; boxes as (centre, size) in the piece's frame): the upper mass on the line
+    from the door head up; behind the ground floor, the mass from the door's depth `dy`; in
+    front of it, `flush` runs (x0, x1, y) on the line, `glazed` runs (x0, x1, riser top, glass
+    depth): a riser on the line, the glass set back above it; what is left (the door) open to `dy`.
+    """
+    cols = [((0, D / 2, (hd + top) / 2), (W, D, top - hd)), ((0, (dy + D) / 2, hd / 2), (W, D - dy, hd))]
+    for x0, x1, y in flush:
+        cols.append((((x0 + x1) / 2, (y + dy) / 2, hd / 2), (x1 - x0, dy - y, hd)))
+    for x0, x1, rz, gy in glazed:
+        cols.append((((x0 + x1) / 2, dy / 2, rz / 2), (x1 - x0, dy, rz)))
+        cols.append((((x0 + x1) / 2, (gy + dy) / 2, (rz + hd) / 2), (x1 - x0, dy - gy, hd - rz)))
+    return cols
 
 
 def corner_store(mats, coll):
@@ -652,7 +683,9 @@ def okoye_repair(mats, coll):
     downpipe(m, -W / 2 + 0.1, top)
     poster_quad(m, -2.95, 1.6, 0.36, 0.54, G_P_STAY2, y=-0.13, tilt=0.02)  # noqa: F405
     side_walls(m, W, D, top, r=K_RENDER, t=RENDER_T)  # noqa: F405
-    cols.append(((0, D / 2, top / 2), (W, D, top)))
+    # the mass steps back with the front: the window 0.14 back over its riser, the door 0.2
+    cols += shop_cols(W, D, top, DOOR_H, 0.2, [(-W / 2, -2.7, 0.0), (WIN_X1, DOOR_X0, 0.0), (DOOR_X1, W / 2, 0.0)],
+                      [(-2.7, WIN_X1, WIN_SILL, 0.14)])
     for s in (-1, 1):
         cols.append(((s * 2.85, -0.06, G / 2), (0.3, 0.12, G)))
     return finish(m, name, mats, cols, coll, socks=[('SOCKET_Door', ((DOOR_X0 + DOOR_X1) / 2, -0.05, DOOR_H / 2)), ('SOCKET_Sign', (0, -0.6, (sz0 + sz1) / 2))], emits=[emit])
@@ -1027,7 +1060,11 @@ def roadworks(mats, coll):
         m.box(V(cx, cy, 0.55), (ln * 0.5, 0.025, 0.22), {'-y': (S_BARRIER[0], S_BARRIER[1], S_BARRIER[2], S_BARRIER[1] + 16), '+y': (S_BARRIER[0], S_BARRIER[1], S_BARRIER[2], S_BARRIER[1] + 16), '+x': S_GALV, '-x': S_GALV, '+z': S_GALV, '-z': S_GALV}, rot=R, by_size=False, seed=6)  # noqa: F405
     for x, y, lean in ((1.75, -0.9, 0.0), (1.75, 0.8, 0.02), (-1.5, 1.4, 0.0)):
         cone_into(m, x, y, 0.7, lean)
-    cols = [((0, 0, 0.55), (L - 0.2, Dw, 1.1)), ((-1.85, 0, 0.55), (0.3, 1.8, 1.1))]
+    # boxes on what is there (ENG r2 #11): the front boards and the end boards on their
+    # trestles, the trench lip and its plywood, the sand heap, the cones at the open end
+    cols = [((0, -0.95, 0.55), (3.6, 0.5, 1.1)), ((-1.85, 0, 0.55), (0.5, 2.0, 1.1)),
+            ((0, 0, 0.08), (3.2, 1.5, 0.16)), ((0.2, 1.25, 0.21), (2.2, 0.72, 0.42)),
+            ((1.75, -0.9, 0.35), (0.4, 0.4, 0.7)), ((1.75, 0.8, 0.35), (0.4, 0.4, 0.7))]
     return finish(m, name, mats, cols, coll)
 
 

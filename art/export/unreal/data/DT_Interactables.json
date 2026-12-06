@@ -155,7 +155,7 @@
     "RadiusCm": 75,
     "Prompt": "Go in",
     "Examine": "",
-    "Sound": "sfx.shop.bell",
+    "Sound": "sfx.shop.latch",
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.enter_shop\"}]"
   },

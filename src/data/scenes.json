@@ -689,14 +689,14 @@
           "id": "1_1b_spot_okoye",
           "shape": "box",
           "pos": [
-            31.5,
+            31.0,
             1.2,
-            -42.0
+            -47.0
           ],
           "size": [
-            7.0,
+            22.0,
             2.4,
-            3.6
+            13.0
           ],
           "once": false,
           "if": null,
@@ -712,7 +712,7 @@
                   3.3,
                   -53.7
                 ],
-                "reach": 0.0,
+                "reach": 4.5,
                 "cone": 0.9,
                 "halfWidth": 2.5
               }
@@ -783,7 +783,7 @@
           ],
           "radius": 0.75,
           "prompt": "Go in",
-          "sound": "sfx.shop.bell",
+          "sound": "sfx.shop.latch",
           "actions": [
             {
               "do": "emit",
