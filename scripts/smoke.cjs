@@ -2736,7 +2736,7 @@ async function prologueRound2(browser) {
   await page.waitForTimeout(1600);
   await page.keyboard.up('KeyE');
   const still = await page.evaluate(() => window.__game.cutscenes.playing);
-  const later = await until(page, () => document.body.innerText.includes('Eighteen years later.'), null, WAIT);
+  const later = await until(page, () => document.body.innerText.toUpperCase().includes('EIGHTEEN YEARS LATER.'), null, WAIT);
   await shot(page, 'p2-title-after-skip.png');
   check('P.2: a skip lands on the title card and "Eighteen years later." (not skippable: holding Interact does nothing)', title && logo && still === 'p2_title' && later, JSON.stringify({ title, logo, still, later }));
   const next = await until(page, () => window.__game.scenes.current?.id === '1_1', null, WAIT * 2);
