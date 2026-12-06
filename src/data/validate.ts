@@ -20,6 +20,7 @@ import type {
   ControlsHint,
   BindableActionId,
 } from './schema';
+import { AFTER_HANDOVER_EVENTS } from './schema.js';
 import { SETTING_ROWS } from '../menus/settingRows.js';
 
 
@@ -32,11 +33,7 @@ const BINDABLE_ACTIONS = Object.keys(BINDABLE_LIST) as BindableActionId[];
 /** Post parameters a cutscene "post" event may animate (kept equal to PostParam by the compiler). */
 const POST_LIST: Record<PostParam, true> = { desaturate: true, staticAmount: true, tapeDamage: true, grade: true, vignette: true, chromaBleed: true, scanlines: true };
 const POST_PARAMS = new Set(Object.keys(POST_LIST));
-/**
- * Cutscene events that may follow the first-person hand-over (CutsceneSystem
- * gives Leah her input, the HUD and the state back there): state only.
- */
-export const AFTER_HANDOVER_EVENTS: ReadonlySet<string> = new Set(['flag', 'objective', 'emit', 'post', 'music']);
+export { AFTER_HANDOVER_EVENTS };
 
 export interface GameData {
   assets: AssetManifest;

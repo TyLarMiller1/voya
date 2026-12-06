@@ -106,7 +106,7 @@ function tickStatic(): void {
  * by the tube's flicker (tickStatic), and it applies at once (no wait for the next refresh).
  * Never write `emissiveIntensity` of a static material: the refresh overwrites it, so a scene
  * that did saw its level snap back to the base 15 times a second, a photosensitive strobe
- * (ENG r1 #1). Scenes use BaseScene.screenGain (which also honours REDUCE FLASHING) on a
+ * Scenes use BaseScene.screenGain (which also honours REDUCE FLASHING) on a
  * material of their own (BaseScene.liveScreen), never on the asset cache's shared one.
  */
 export function setStaticGain(m: THREE.MeshLambertMaterial, gain: number): void {
@@ -775,7 +775,7 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
  * setFigureGlow(model, k) gives that one model figure materials of its
  * own with their own gain (once; marked `userData.instanceMaterial`, freed by
  * BaseScene.dispose), so a still figure lighting up as Leah nears it never lights the
- * citizens' suits on the same street (ENG r1: the glow was module-global).
+ * citizens' suits on the same street (the glow was module-global).
  * Unreal: a scalar parameter on the figure's dynamic material instance, driven by the
  * same distance curve.
  */
@@ -1461,7 +1461,7 @@ export const HALO_GROW = 1.2;
  * A screen's halo or glint quad. It rides the bone the screen is skinned to (so it follows
  * the idle), not the screen itself, so `visible` would not cascade from the screen: its
  * `visible` is its own flag AND its screen's. Hide the screen (a suit taken off, a part
- * hidden) and its glow goes with it, with no scene code to keep in step (ART r4 #3: Peter
+ * hidden) and its glow goes with it, with no scene code to keep in step (Peter
  * wore the glint over his bare jacket all through 1.4). The screen is found by name
  * (`userData.glowOf`, JSON-safe, so it survives every clone) in the nearest ancestor that
  * holds it, once per instance; clones resolve their own copy. Unreal: the glow is part of

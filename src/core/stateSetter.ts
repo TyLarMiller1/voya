@@ -5,7 +5,7 @@ import type { GameState } from './types';
 /**
  * ctx.setState: change the game state and emit `game:state { from, to }`.
  *
- * Re-entrant changes are queued, never nested (ENG r2 #7). A `game:state`
+ * Re-entrant changes are queued, never nested. A `game:state`
  * handler may correct the state it is told about (CutsceneSystem turns a
  * resume to 'playing' into 'cutscene' while a cutscene holds the screen).
  * Emitted nested, every listener after that handler would hear the

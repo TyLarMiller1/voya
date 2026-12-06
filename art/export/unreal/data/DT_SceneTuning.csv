@@ -69,14 +69,14 @@ p1__silenceAir,p1,silenceAir,0.06,ratio,"the room tone in the scare's silence: a
 p1__screamOcclusion,p1,screamOcclusion,0.45,ratio,"the scream through the wall (0..1 occlusion): M -8.6 LUFS, ~4 LU over the dialogue"
 p1__ledBlinkLow,p1,ledBlinkLow,1.2,Hz,the battery lamp blinks amber when low
 p1__ledBlinkEmpty,p1,ledBlinkEmpty,2.2,Hz,and red near empty
-p1__moveHintDelay,p1,moveHintDelay,1,s,"the WASD MOVE / MOUSE LOOK hint comes this long after the move is first hers, in the calm of the family's first lines (never over the dread or the run to the closet; ART r9 #5)"
+p1__moveHintDelay,p1,moveHintDelay,1,s,"the WASD MOVE / MOUSE LOOK hint comes this long after the move is first hers, in the calm of the family's first lines (never over the dread or the run to the closet)"
 p1__moveHintMoved,p1,moveHintMoved,100,cm,the move hint goes once she has walked this far (and looked round)
 p1__moveHintLooked,p1,moveHintLooked,20,deg,and once the player has turned the look this much
 p1__moveHintStuck,p1,moveHintStuck,10,s,"after ""Closet. Now."": the move hint comes back if she has not walked moveHintMoved in this long (a player who does not know how to move; standing costs no battery)"
 p1__crouchHintZ,p1,crouchHintZ,-670,cm,"the crouch hint shows first once she is this far into her room (world z), standing"
 p1__railZ,p1,railZ,-775,cm,"her rail across the closet's mouth (SM_Flat_ClosetInside: world z), her clothes hanging from it to a hem at ~1 m: standing she stops against them"
 p1__railStuck,p1,railStuck,35,cm,"within this of where the clothes stop her, standing, she is pressed against them"
-p1__railStuckFor,p1,railStuckFor,0.6,s,"pressed against them standing this long, the crouch hint comes back (every time; FEEL r9 #2)"
+p1__railStuckFor,p1,railStuckFor,0.6,s,"pressed against them standing this long, the crouch hint comes back (every time)"
 p1__railTvMin,p1,railTvMin,10,cm,"close to the clothes her set's light comes back to as near as this ahead of her eye, so it falls on them, never behind them"
 p1__crtUp,p1,crtUp,2.2,ratio,"the examine p1_crt: turned up, the living room CRT's hiss x this (its picture and light a little brighter)"
 p1__crtUpGlide,p1,crtUpGlide,0.5,s,the CRT's hiss swells over this

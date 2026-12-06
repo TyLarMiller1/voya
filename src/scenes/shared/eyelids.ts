@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * A character's eyes under scene control (ART r6 #3: Leah's close-up on "Don't." caught her
+ * A character's eyes under scene control (Leah's close-up on "Don't." caught her
  * mid-blink, eyes shut, on the act's key line). Authored humanoids carry an upper lid on its
  * own bone each side (`eyelid_upper_l` / `eyelid_upper_r`, peoplekit.build_head; not on the
  * Mannequin: retargeting ignores them); the takes scale each along its length, 1 = shut,

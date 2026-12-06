@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createGlowMaterial } from '../../assets/placeholderModels';
 
 /**
- * The light on the closet leaves' lips during P.1's hold (ART r6 #7: the leaves framed the crack
+ * The light on the closet leaves' lips during P.1's hold (the leaves framed the crack
  * as two dead blue-black planes). Each leaf (SM_Flat_ClosetDoor / ...R: slab along local x
  * -w/2..w/2, the hinge at -w/2, the free edge at +w/2, 4 cm thick) gets two additive streaks
  * on its inner face, parented to the leaf so they swing with it:

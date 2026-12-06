@@ -23,30 +23,30 @@ import type { ArmsCarry } from '../player/ViewArms';
  *
  * Beats (game time; the numbers are the scene's own pacing, the words are dialogue.json):
  *  1. Opening, out of black (fadeIn 0: the scene fades itself in over tuning fadeIn s). Leah
- *     stands by the hall arch. Candlelight (ART r6 #4): the key is one low candle on the coffee
+ *     stands by the hall arch. Candlelight: the key is one low candle on the coffee
  *     table dragged to the barricade (sets.json flat candles.barricade, the 'aux' light, the
  *     bake barricade_stub), in frame from where she stands: a warm pool on the table, the
  *     barricade and her father's front; her mother stands behind it (mark mother, ~2 m off), so
  *     its light falls on her face from below and her far cheek falls off into blue-black (the
- *     set in her hands kept low, tuning handsTvKey: ART r7 #4); everything past ~2 m falling to blue-black (the flat's
+ *     set in her hands kept low, tuning handsTvKey); everything past ~2 m falling to blue-black (the flat's
  *     night fill, FlatScene NIGHT_FILL); the dinner table's two candles a second, smaller pool;
  *     the parents' sets the only cool light. The father hunches over the barricade against the
  *     front door with an old set belted to his chest, the mother holds the small portable TV.
  *     The picture comes up on her mother's face; while the opening plays a soft look-at turns
  *     Leah's eyes to whoever speaks once the player has left the look alone for tuning gazeIdle
- *     (updateGaze: never against the player's own look or step; ART / FEEL r7); on "Leah,
+ *     (updateGaze: never against the player's own look or step); on "Leah,
  *     baby" the look-at skips that wait for tuning handoverPull s, so her mother's face is in the
- *     frame for the hand-over from any heading (ART r8 #6). The move hint (WASD MOVE / MOUSE
+ *     frame for the hand-over from any heading. The move hint (WASD MOVE / MOUSE
  *     LOOK) comes in the calm a beat after the move is hers (tuning moveHintDelay) and goes once
  *     she has walked ~1 m and looked round, after 6 s, or at once when the dread begins; never
- *     over a scare or the run to the closet (updateMoveHint; ART r9 #5).
- *     Her free time means something (FEEL r9 #9): two things in the room answer her, in the
+ *     over a scare or the run to the closet (updateMoveHint).
+ *     Her free time means something: two things in the room answer her, in the
  *     script's stage directions and with no words of hers (scenes.json p1 interactables, sound
  *     and caption only): the living room's CRT, turned up ("They don't like the noise": its hiss
  *     and picture swell and stay up), and the barricade ("Furniture pushed against the door":
  *     pushed, it creaks and holds, the chair on top judders). p1_opening is not a progression
  *     sequence, so their prompts are not held while the family talks (neither plays a line).
- *     As the picture comes up the move is hers (FEEL r5 #3), at a frightened child's pace
+ *     As the picture comes up the move is hers, at a frightened child's pace
  *     (tuning openingPace), in a living
  *     room closed by what is in it: the blackout curtain nailed across the hall arch ("Lights
  *     off. Every one of them.": SM_Flat_ArchBlanket at mark `arch_blanket`, a soft collider,
@@ -69,7 +69,7 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     at eye height: she stops against them standing and crawls in under the hems; the crouch
  *     hint comes back whenever she stands pressed against them, updateWalkHints). The TV battery (scenes.json tvBattery, see
  *     flat/tvBattery.ts) drains while she moves, never while she stands still; low, the
- *     static falters (screen, its light, the hiss, the battery lamp). Tuned (FEEL r5 #1) so a
+ *     static falters (screen, its light, the hiss, the battery lamp). Tuned so a
  *     careful walk on the shortest route (~7.2 s) ends at ~0.67, far above `low` 0.4, with
  *     ~6 s of looking round before the falter; a straight run (runFactor 5.5) arrives
  *     faltering at ~0.25 and a run with a detour kills it: a real, fair risk (the move hint
@@ -91,7 +91,7 @@ import type { ArmsCarry } from '../player/ViewArms';
  *     crack (PlayerController.lookLimit: she can look away, at the closet wall or her TV). The
  *     emit puts her body on the closet seat facing the crack (yaw pi, pitch 0) before the
  *     cutscene's "first" glide begins, so the glide lands on the composed crack view whatever
- *     the eyes held before (FEEL r8 #1). While the figure crosses, a look left alone is drawn
+ *     the eyes held before. While the figure crosses, a look left alone is drawn
  *     back to the crack (updateCrackPull, tuning crackPull*; ends at the player's first look).
  *     Down the hall her father stands guard over the hall candle; a floorboard; his screen
  *     bends; something tall crosses the living room behind him; he turns to it. The scare
@@ -134,7 +134,7 @@ const YOUNG = {
  */
 const CRACK_LOOK = { yaw: Math.PI, yawRange: 0.62, pitchMin: -0.45, pitchMax: 0.32, soft: 0.14 };
 /**
- * The hold (ART r6 #7, after FEEL r4 #1 / ART r4 #1: the crack must read). Her face is at the
+ * The hold (the crack must read). Her face is at the
  * crack, seated (scenes.json p1 spawn `closet`: her eye 20 cm behind the hinge line, far enough
  * that the leaves' panels, grain and stickers read). The two leaves, not latched, ease back
  * open (tuning crackDeg / crackDegRight): a strip of hall about a quarter of the frame wide
@@ -143,7 +143,7 @@ const CRACK_LOOK = { yaw: Math.PI, yawRange: 0.62, pitchMin: -0.45, pitchMax: 0.
  * and flickering up the leaves' inner faces from the crack outward (the leaves are tessellated
  * so the Gouraud falloff shows), and a thin warm rim of the hall's candlelight catches each
  * crack lip (flat/crackLight.ts: tuning rimWarm, lickCold). Measured in the 320x240 PS1 pass
- * (mean luma, rows 60-180): see scripts/smoke.cjs prologueRound6.
+ * (mean luma, rows 60-180): see scripts/smoke.cjs prologueCandleCarryAndInserts.
  */
 /** The crack's colours: the hall's candlelight on the lips, her set's static licking up the leaves. */
 const RIM_WARM = '#ffae62';
@@ -196,10 +196,10 @@ const KNEEL_LAST_STEP = 0.18;
  * railZ), her clothes hanging from it to a hem at ~1 m, so standing she stops against a curtain
  * of clothes at eye height and the gap under the hems is the way in; pressed against it standing
  * for tuning railStuckFor s (within tuning railStuck of where the clothes stop her), the crouch
- * hint comes back, every time (FEEL r9 #2, ART r9 #4).
+ * hint comes back, every time.
  */
 /**
- * P.1's mix (FEEL r5 #5), BS.1770 at AudioSystem.outputNode, default volumes (headless run, 100 ms
+ * P.1's mix, BS.1770 at AudioSystem.outputNode, default volumes (headless run, 100 ms
  * blocks; L = the mean K-weighted level over the window): the opening's lines sit at L -16.5..-18.4,
  * M -12.7..-14.5. The dread cues stand clear of the room: the stairwell (scenes.json p1
  * sounds.stairwell 2.2, stairwell_near 2.6; +6 dB) L -30.7 / M -26.9 over a silence bed of
@@ -434,7 +434,7 @@ export default class P1Scene extends FlatScene {
   private readonly motherArchAt = this.markV('mother_arch');
   private readonly motherArchYaw = THREE.MathUtils.degToRad(this.mark('mother_arch').yaw);
   /**
-   * The opening's soft look-at (ART / FEEL r7): her eyes drift to whoever speaks (the mother or the
+   * The opening's soft look-at: her eyes drift to whoever speaks (the mother or the
    * father, their head bone), unless the player has looked or moved in the last tuning gazeIdle s.
    * `gazeYaw` / `gazePitch`: the look this wrote last frame (a change since is the player's).
    */
@@ -501,7 +501,7 @@ export default class P1Scene extends FlatScene {
   private dress(): void {
     // the barricade: the bookcase on the front door, the parents' mattress on its end against it,
     // their tallboy hard against the mattress; the coffee table dragged out with the candle on it
-    // (sets.json flat_p1; ART r7 #4: furniture, never boxes)
+    // (sets.json flat_p1; furniture, never boxes)
     this.placeSet('flat_p1');
     // and a kitchen chair upturned on the tallboy, seat down, legs up (mark barricade_chair: its
     // pivot and yaw; flipped over, which a set row's yaw cannot say)
@@ -643,7 +643,7 @@ export default class P1Scene extends FlatScene {
     // in her arms the glass faces her: its light goes out ahead of her, where she looks, so
     // the hall reads and the set's own case never flares in the lower frame
     // short-reach and close (tuning walkTvRange / walkTvAhead): a cold pool round her feet and the
-    // next metre of wall, the hall past it left to its candle pools and the dark (ART r7 #7)
+    // next metre of wall, the hall past it left to its candle pools and the dark
     this.view.add(this.tvLight);
     this.tvLight.position.set(0, -0.12, -this.tune.walkTvAhead);
     this.tvLight.distance = this.tune.walkTvRange;
@@ -654,7 +654,7 @@ export default class P1Scene extends FlatScene {
    * base centre in her grip) through A_LeahYoungArms_HoldTV; without the rig it stays on the camera.
    * Carried low and a little right (ViewArms `carry`, tuning holdCarryPitch / holdCarryYaw: turned
    * about her eye, so the set keeps its look and only moves in the frame): a bottom-of-frame
-   * presence under the room, never a slab across its middle third (ART r6 #8).
+   * presence under the room, never a slab across its middle third.
    */
   private armsHold(raise: number): void {
     const arms = this.ctx.player.arms;
@@ -737,7 +737,7 @@ export default class P1Scene extends FlatScene {
         if (this.phase === 'opening') this.gazeWait = Math.max(this.gazeWait, this.tune.gazeIdle + GAZE_EASE_IN);
         this.handoverPullLeft = this.tune.handoverPull;
       }
-      // the opening's look-at turns to whoever speaks (FEEL r7 #7)
+      // the opening's look-at turns to whoever speaks
       if (this.phase === 'opening') {
         if (e.id.endsWith('_mother')) this.lookAtSpeaker(this.mother.obj);
         else if (e.id.endsWith('_father')) this.lookAtSpeaker(this.father.obj);
@@ -777,8 +777,8 @@ export default class P1Scene extends FlatScene {
     this.tvToMother();
     // held while the picture comes up out of black; then the move is hers
     this.holdHer(true);
-    // the picture comes up on her mother's face, the barricade candle under it (ART / FEEL r7:
-    // the first lines of the game are spoken by people with faces); the look-at follows the voices
+    // the picture comes up on her mother's face, the barricade candle under it
+    // (the first lines of the game are spoken by people with faces); the look-at follows the voices
     this.lookAtSpeaker(this.mother.obj);
     this.aimGaze(1);
     this.gazeWait = 0;
@@ -791,7 +791,7 @@ export default class P1Scene extends FlatScene {
     // her in the living room). The hint saying so (MOVE and LOOK only: running costs the set's
     // battery; ui.json hints.move) comes a beat after the move is hers, in the calm before
     // anything happens, and goes once she has walked about a metre and looked round (or after
-    // its seconds); never over the dread (updateMoveHint; ART r9 #5)
+    // its seconds); never over the dread (updateMoveHint)
     if (!this.motherStep && !this.handover) this.holdHer(false);
     // a progression sequence: cut short, the beat goes on all the same (never stranded)
     await ctx.dialogue.play('p1_opening');
@@ -1101,7 +1101,7 @@ export default class P1Scene extends FlatScene {
     } else if (name === 'p1.closet_close') {
       // A skip applies this emit as end state, at full black (CutsceneSystem: the picture is
       // fully black before the end state lands): the door is already shut and she is already
-      // gone, at once, the same as the played cutscene leaves them (ART r4 #2)
+      // gone, at once, the same as the played cutscene leaves them
       if (ctx.cutscenes.playing === 'p1_closet' && ctx.fade.level >= 0.99) {
         this.closetShut();
         return;
@@ -1155,7 +1155,7 @@ export default class P1Scene extends FlatScene {
     // Her body where the hold is composed, before the cutscene's closing "first" glide starts (this
     // emit fires ahead of it at the same t): the glide lands on the live eye pose, so it lands on
     // the crack, centred between the leaves, whatever the eyes were left on before the cutscene
-    // (FEEL r8 #1: a look pinned at the limit's edge put the crack at the frame's right edge).
+    // (a look pinned at the limit's edge put the crack at the frame's right edge).
     // The seat (closet spawn) and the crouch are kept: no teleport (it would stand her up).
     const sp = this.def.spawns?.closet;
     const p = ctx.player;
@@ -1170,13 +1170,13 @@ export default class P1Scene extends FlatScene {
     this.pullLeft = -1;
     ctx.hud.hideHint();
     // the set stays in her lap where the cutscene left it (in her arms, below the frame): no
-    // first-person hold here, so nothing covers the crack (ART / FEEL r4 #1)
+    // first-person hold here, so nothing covers the crack
     this.ctx.player.arms.hide();
     this.view.visible = false;
     if (this.tv.parent !== this.scene) this.scene.attach(this.tv);
     // shut in, the set's glow stays inside with her: low, just inside the leaves, it licks cold
     // and flickering up their inner faces from the crack outward (the leaves read as painted
-    // panelled doors, grain and stickers, never two dead planes: ART r6 #7), dim enough that the
+    // panelled doors, grain and stickers, never two dead planes), dim enough that the
     // strip of hall stays the brightest thing in the frame; a warm rim of the hall's candlelight
     // on each lip (flat/crackLight.ts)
     this.scene.add(this.tvLight);
@@ -1209,7 +1209,7 @@ export default class P1Scene extends FlatScene {
    * come (the backlight it is seen against, mark hold_backlight), his chest set strong enough to
    * light the walls round him, the warm rim on the crack's lips. Lit on the cut to the closing
    * leaf (p1.closet_close), so the slit already holds the lit hall and his screen when the
-   * glide hands over, never black strips (ART r8 #8); again at the hold (a skip). Idempotent.
+   * glide hands over, never black strips; again at the hold (a skip). Idempotent.
    */
   private hallLights(): void {
     const bl = this.mark('hold_backlight').pos;
@@ -1246,7 +1246,7 @@ export default class P1Scene extends FlatScene {
         this.figure.rotation.set(0, Math.atan2(this.figureTo.x - this.figureFrom.x, this.figureTo.z - this.figureFrom.z), 0);
         this.figure.visible = true;
         this.figureWalk = { t: 0, dur };
-        // and a look left alone is drawn back to the crack while it crosses (FEEL r8 #6)
+        // and a look left alone is drawn back to the crack while it crosses
         this.pullLeft = dur;
         this.pullYaw = ctx.player.yaw;
         this.pullPitch = ctx.player.pitch;
@@ -1308,7 +1308,7 @@ export default class P1Scene extends FlatScene {
 
   /**
    * While the opening holds her (the fade in, her mother kneeling and handing her the set), a
-   * push on the move keys gets an answer (FEEL r4 #6): her weight shifts a couple of centimetres
+   * push on the move keys gets an answer: her weight shifts a couple of centimetres
    * toward it, eased out and back (the view goes with it), and her pyjamas rustle on a fresh push
    * (at most every this.tune.nudgeGap s). The move lock stays until the set is in her arms. Keyboard only (a locked pad stick reads as zero in Input.getMove).
    * Unreal: an input action bound while the opening's move lock is held, driving a small
@@ -1407,7 +1407,7 @@ export default class P1Scene extends FlatScene {
    * lines, unless she has already walked and looked; it goes once she has walked tuning
    * moveHintMoved m and turned the look tuning moveHintLooked degrees (or after its ui.json
    * seconds, 6), and at once when the dread begins (opening(): the long silence outside). Never
-   * over a scare or the run to the closet (ART r9 #5; FEEL r9). Hud.hint shows it once per save.
+   * over a scare or the run to the closet. Hud.hint shows it once per save.
    */
   private updateMoveHint(dt: number, ctx: GameContext): void {
     if (this.free) this.freeT += dt;
@@ -1421,7 +1421,7 @@ export default class P1Scene extends FlatScene {
   }
 
   /**
-   * The walk's teaching hints, re-armed on the stuck condition (FEEL r9 #2: a hint a player
+   * The walk's teaching hints, re-armed on the stuck condition (a hint a player
    * missed must come back when they are stuck in that situation, never just once):
    *  - move: she has not walked tuning moveHintMoved m since "Closet. Now." for moveHintStuck s
    *    (standing still costs nothing: this is a player who does not know how to move);
@@ -1468,7 +1468,7 @@ export default class P1Scene extends FlatScene {
   }
 
   /**
-   * The hold's attention pull while the figure crosses (FEEL r8 #6, after 1.4's lookPullFor): a
+   * The hold's attention pull while the figure crosses (after 1.4's lookPullFor): a
    * look left alone eases back to the crack (CRACK_LOOK.yaw, tuning crackPullPitch) at tuning
    * crackPullRate; the first look of the player's (the pose differs from the one written last
    * frame) ends it for good, so it only ever nudges a player who is not looking. Allocation-free.
@@ -1532,7 +1532,7 @@ export default class P1Scene extends FlatScene {
       if (this.battery.dead) void this.fail();
       else if (this.battery.low) ctx.hud.hint('battery'); // once per save (ui.json hints.battery)
       // hiding is taught where it is needed: at the closet, where the clothes on her rail stop
-      // her standing (SM_Flat_ClosetInside: she ducks under the hems; FEEL r7 #4), and again
+      // her standing (SM_Flat_ClosetInside: she ducks under the hems), and again
       // whenever she stands pressed against them (ui.json hints.crouch: "Get down. Crawl in.")
       if (!this.battery.dead) this.updateWalkHints(dt, ctx);
       // pressed close to the clothes, the set's light comes back toward her so it falls on them,
@@ -1638,7 +1638,7 @@ export default class P1Scene extends FlatScene {
         this.mother.obj.visible = false;
       }
     }
-    // in her mother's hands the set's cold light stays low: the barricade candle keys her face (ART r7 #4)
+    // in her mother's hands the set's cold light stays low: the barricade candle keys her face
     this.tvLight.intensity = this.tvPower * this.tvKey * b * fk * held * (0.85 + 0.6 * (k - 0.82)) * (this.tvInHands ? this.tune.handsTvKey : 1);
     if (this.hiss) this.hiss.setVolume(this.tune.hissHeld * (b > 0.2 ? 0.6 + 0.4 * b : 0.15) * (held > 0 ? 1 : 0), 0.03);
     // the battery lamp (flat/batteryLamp.ts)
@@ -1707,7 +1707,7 @@ export default class P1Scene extends FlatScene {
    * The view model hangs off the player camera, outside this.scene, and the set may sit in it
    * (young Leah's arms): put both back under the scene before BaseScene.dispose traverses it,
    * so their own geometry (the LED, the screen's remapped copy) is freed. It leaked two GPU
-   * geometries per battery-death restart (ENG r1 #3; smoke: gpuMemory reloads P.1).
+   * geometries per battery-death restart (smoke: gpuMemory reloads P.1).
    */
   dispose(): void {
     this.view.removeFromParent();

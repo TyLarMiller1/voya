@@ -49,10 +49,10 @@ import type { BakeEmitterDef } from '../data/schema';
  * `{ id, sequence, pos, reach, cone, halfWidth?, height? }` on entry and `1_1b.spot_exit` on
  * exit; `pos` is the thing's world position, metres, its base for a low thing with `height`):
  * while Leah is inside a zone, its line plays once she comes within `reach` m of `pos`
- * (horizontal; 0 = never) with it in frame (on screen within NEAR_FRAME of the edges: ART r6
- * #13, "that step" was said while the step was out of frame, walked past at reach). A low
- * thing tests its whole height (`height` m up from `pos`: its base or its top in frame; FEEL r7
- * #1: the corner store's step, 0.34 m high, sat ~40 degrees under a level eye line inside the
+ * (horizontal; 0 = never) with it in frame (on screen within NEAR_FRAME of the edges:
+ * "that step" was said while the step was out of frame, walked past at reach). A low
+ * thing tests its whole height (`height` m up from `pos`: its base or its top in frame;
+ * the corner store's step, 0.34 m high, sat ~40 degrees under a level eye line inside the
  * old 1.7 m reach, so a natural walk up the footway never framed it and the line that first
  * names Peter went unsaid; with its top tested and a 3.2 m reach it is framed, ahead and low,
  * as she comes up to it looking where she walks), or
@@ -61,7 +61,7 @@ import type { BakeEmitterDef } from '../data/schema';
  * of a 6 m billboard does not hide the billboard). `frame` (NDC margin) replaces the cone
  * with "on screen", and `minDist` (m) allows the look only from that far off: Okoye's
  * sign is remarked on from across the street with the missing R in frame, never from
- * the step under it (ART r4 #9: `reach` 4.5 used to fire it at the door, sign out of
+ * the step under it (`reach` 4.5 used to fire it at the door, sign out of
  * view). Never forced: walk past without looking and it stays unsaid. One at a time;
  * each plays once per visit to the scene.
  *
@@ -71,7 +71,7 @@ import type { BakeEmitterDef } from '../data/schema';
  * at its mark. Every way to the shop's door passes it: about 8.5 m from the south
  * footway opposite (its far caption), 5-6 m mid-road on the crossing to the door, 4.5 m
  * on the north kerb; the scaffold, the lamp and the bin leave the north footway past it
- * a lane she has to choose to take (FEEL r5 #4: it stood 9.4 m off the route, its static
+ * a lane she has to choose to take (it stood 9.4 m off the route, its static
  * ~40 dB down, and read as one more citizen). Nothing moves while she watches it: no
  * idle, no breath, no head turn, no step; but whenever she is not looking it has turned
  * to face her, so every glance back finds it squared to her. Its screens run brighter and
@@ -103,11 +103,11 @@ import type { BakeEmitterDef } from '../data/schema';
  * Sound: a too-quiet day city. Wind and wires, traffic that never arrives, a
  * PA far off now and then (never twice the same: interval, rate, offset, place
  * and level vary), bird chirps over the roofs until the figure is seen, the
- * street door shutting behind her at the start (about a heavy step: FEEL r2 #13),
+ * street door shutting behind her at the start (about a heavy step),
  * the shop door's latch (on the storefront cutscene's cut). Footsteps on wet concrete;
  * puddles are water.
  *
- * Okoye's storefront (ART r5 #5: it used to end the walk on two dark slabs): the kit's
+ * Okoye's storefront (it used to end the walk on two dark slabs): the kit's
  * SM_OkoyeRepair has a display window 0.85 m deep (sets and radios on a baize bed and a
  * shelf, the lit shop painted behind them) and a real door (an oxblood timber leaf, kick
  * plate, letterbox, brass pull, a glass panel with the OPEN card behind it and the aisle
@@ -122,7 +122,7 @@ import type { BakeEmitterDef } from '../data/schema';
  * door: her body, model.leah, her suit's screens off by day), a cut on the latch to the
  * glass over her shoulder, the fade to black, and its `scene` event to 1.2 (autosaved on
  * arrival). The bell is not rung here: it rings once, on the far side of the cut, as the
- * door swings shut behind her in 1.2 (okoyeShop.ts enter): one door, one bell (FEEL r2 #14).
+ * door swings shut behind her in 1.2 (okoyeShop.ts enter): one door, one bell.
  * Unreal: a Level Sequence (DT_CutsceneEvents) started by the door's interaction.
  *
  * Unreal: the placement tables are a level layout (SM_ actors on the same
@@ -158,7 +158,7 @@ let FIG_SNOW = 0.1;
 const FIG_SCREEN_GAIN = 1.45;
 const FIG_SCREEN_TINT = '#dce8ff';
 /**
- * Its static is captioned as soon as it is heard (FEEL r4 #5: only "[Static roars]" inside
+ * Its static is captioned as soon as it is heard (only "[Static roars]" inside
  * ~3 m was, and the route passes 7-10 m off it): "[Faint static, across the street]"
  * (subtitles.json `sfx.static.suit.far`, threat priority) once the eaters' curve puts it
  * within FAR_CAPTION_DB of its 2 m level (about 9.3 m: M ~-42 LUFS, where it starts to show
@@ -205,7 +205,7 @@ let PEOPLE_FOG_MARGIN = 2.5;
  * they only cost triangles (the route's budget sweep).
  */
 let BLOCK_STANDER_FAR = 24;
-/** A memory spot reached at `reach` must be on screen within this NDC margin (ART r6 #13). */
+/** A memory spot reached at `reach` must be on screen within this NDC margin. */
 let NEAR_FRAME = 0.95;
 /** The street's beds (linear volumes): wind, the wires, the traffic that never arrives. */
 const BED = { wind: 0.2, wires: 0.014, traffic: 0.16 };
@@ -215,7 +215,7 @@ let PA_FIRST_SPREAD = 22;
 let PA_GAP = 40;
 let PA_GAP_SPREAD = 80;
 /**
- * The beds' captions are paced (FEEL r8 #5: seven in the first 45 s, often two at once): each
+ * The beds' captions are paced (seven in the first 45 s, often two at once): each
  * bed is captioned once per scene (subtitles.json oncePerScene, the PA too), the first not
  * before AMB_CAPTION_FIRST s (the street door's own caption has gone by then), each one
  * AMB_CAPTION_GAP s after the last, and never while another sound caption is up. A bed that is
@@ -279,7 +279,7 @@ function applyTuning(v: (key: string, fallback: number) => number): void {
  * 0.28 m round; `start` m along it at the scene's start; `speed` m/s; `model`) and the
  * citizens who stand, each on a mark named `citizen_*`: the bus stop's (`citizen_bus`, in the
  * shelter, between the bench and its end panel, out of the footway's lane) and, on Leah's own
- * block (ART r7 #11: the first street of the game had nobody on it), a neighbour on the top of
+ * block (the first street of the game had nobody on it), a neighbour on the top of
  * the stoop across the road and one at the laundry's door, far side, too still in the grey.
  * They stand on their idle, their screens dimmed in their models, each with a soft static loop.
  */
@@ -291,7 +291,7 @@ interface CitizenDef {
 }
 
 /**
- * Passing room (FEEL r4 #10: walkers brushed past at shoulder distance, 0.97 m centres, and
+ * Passing room (walkers brushed past at shoulder distance, 0.97 m centres, and
  * side-stepped off the kerb). A walker reads Leah from AVOID_AHEAD m out: if its line would
  * pass her nearer than PASS_CLEAR (centres: about a metre of air between shoulders) it eases
  * aside, away from her, while it walks on (slower), to pass at PASS_CLEAR; where the footway
@@ -314,7 +314,7 @@ let BLOCK_PATIENCE_TOWARD = 0.2;
 let LANE_LOOK = 0.7;
 /** Longest it stands off its line for a clear lane before it gives up and turns back (s). */
 let WALK_WAIT_MAX = 2.5;
-/** Seconds it stands, blocked, before it steps aside or turns back (FEEL r1 #2: "about 1.2 s"). */
+/** Seconds it stands, blocked, before it steps aside or turns back ("about 1.2 s"). */
 let BLOCK_PATIENCE = 1.2;
 /** A side-step: at most WALK_OFF_MAX metres off its line, taken at WALK_SIDE_SPEED m/s. */
 let WALK_OFF_MAX = 1.8;
@@ -367,7 +367,7 @@ interface Batch {
 /**
  * One walker. Its per-frame numbers live in a Float64Array `f` (slots W_*), which the per-frame
  * code indexes directly; the accessors of the same names are for setup and tests. On a plain
- * object V8 boxed the doubles written and passed every frame (ENG r4: heap sampling measured
+ * object V8 boxed the doubles written and passed every frame (heap sampling measured
  * 536 KB in 8 s of updateWalkers, ~1.1 KB a frame; now ~90 KB, what is left being the double
  * arguments of Collision.groundAt). dir, mode and steps are small integers. Fields:
  * px/pz/cum/len: path vertices, cumulative lengths, total; s: metres along it; dir: 1 toward
@@ -826,7 +826,7 @@ export default class WalkToWork extends BaseScene {
     this.updateAmbience(ctx);
   }
 
-  /** Cull on the pose this frame draws (after the player and any cutscene camera moved; ENG r2 #10). */
+  /** Cull on the pose this frame draws (after the player and any cutscene camera moved). */
   beforeRender(ctx: GameContext): void {
     const cam = ctx.activeCamera;
     cam.getWorldPosition(_eye);
@@ -838,7 +838,7 @@ export default class WalkToWork extends BaseScene {
   private cull(): void {
     const c = this.culler;
     // the boxes go to the culler as records in typed arrays (an array and an offset), never as
-    // doubles: ENG r6 #3 measured ~19 kB/frame of boxed numbers when each batch passed seven
+    // doubles: heap sampling measured ~19 kB/frame of boxed numbers when each batch passed seven
     c.setEyeFrom(_eye, _fwd);
     const br = this.batchRec;
     for (let i = 0; i < this.batches.length; i++) this.batches[i].mesh.visible = c.boxVisible(br, i * CULL_STRIDE);
@@ -1328,7 +1328,7 @@ export default class WalkToWork extends BaseScene {
     }
     // a PA far off, now and then: words the wind takes before they arrive. Never the same
     // twice: 40-120 s apart, from somewhere else over the roofs each time, its own pitch,
-    // place in the recording, length and level (FEEL r1 #19: it repeated every ~55 s)
+    // place in the recording, length and level (it repeated every ~55 s)
     if (!this.pa && t >= this.paNext) {
       const a = -2.4 + Math.random() * 2.2; // somewhere north-west to north-east, blocks away
       const r = 55 + Math.random() * 25;
@@ -1413,7 +1413,7 @@ function circleHits(b: BoxCollider, x: number, z: number, r: number): boolean {
  * A face is dropped only if the box also holds the point just behind it (the face is
  * inside the mass) and it lies deeper than RECESS_KEEP from every side of the box, or if
  * the point behind it is outside the box (the face is pressed against the box from
- * outside: a party wall). ART r2 #1: every window and shop window rendered as a hole to
+ * outside: a party wall). Every window and shop window rendered as a hole to
  * the sky because the recess backs (0.14 m in) were stripped as "inside the building".
  */
 const HIDDEN_PROBE = 0.1;

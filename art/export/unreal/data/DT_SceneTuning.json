@@ -565,7 +565,7 @@
     "Key": "moveHintDelay",
     "Value": 1,
     "Unit": "s",
-    "Note": "the WASD MOVE / MOUSE LOOK hint comes this long after the move is first hers, in the calm of the family's first lines (never over the dread or the run to the closet; ART r9 #5)"
+    "Note": "the WASD MOVE / MOUSE LOOK hint comes this long after the move is first hers, in the calm of the family's first lines (never over the dread or the run to the closet)"
   },
   {
     "Name": "p1__moveHintMoved",
@@ -621,7 +621,7 @@
     "Key": "railStuckFor",
     "Value": 0.6,
     "Unit": "s",
-    "Note": "pressed against them standing this long, the crouch hint comes back (every time; FEEL r9 #2)"
+    "Note": "pressed against them standing this long, the crouch hint comes back (every time)"
   },
   {
     "Name": "p1__railTvMin",

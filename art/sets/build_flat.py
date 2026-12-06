@@ -249,7 +249,7 @@ def paint_shell(path):
         x, y = int(rng.integers(1, 63)), int(rng.integers(1, 47))
         R[y, x] *= 0.6
     p.stain(S_CLOSET_WALL, 20, 30, 12, 9, '#7a7262', 0.25, 0.92, 0.55)
-    # (ART r9 #4: at the closest view in P.1 it read as an untextured grey plane) worn emulsion:
+    # (at the closest view in P.1 it read as an untextured grey plane) worn emulsion:
     # a broad nicotine-grey bloom, the hardboard's brown where the paint has chipped at the
     # sheet joint and round the pins, a hairline crack wandering down, grubby small-finger
     # smudges and a few pencil scratches; all inside the tile (seamless: nothing crosses its edges)
@@ -2035,7 +2035,7 @@ def closet_door(mat, coll, name, inner_sign, inner_region, hook=False):
 # the leaves at -0.375; Z up): 0.225 m in front of the centre (game z -7.75), 0.72 m long, the
 # handle LOW_RAIL_Z up; her clothes hang face-on from it to a hem at about LOW_RAIL_HEM, across a
 # standing nine-year-old's eye (1.18 m), so the way in is plainly the dark gap under them
-# (ART / FEEL r9: the old handle at 0.98 m sat under the frame where she stopped against it)
+# (the old handle at 0.98 m sat under the frame where she stopped against it)
 LOW_RAIL_Y = -0.225
 LOW_RAIL_Z = 1.47
 LOW_RAIL_X = 0.36
@@ -2057,8 +2057,8 @@ def closet_inside(mat, coll):
     cardigan, the green hoodie, a gingham school dress) with their hems at about LOW_RAIL_HEM,
     her school scarf over one end. A standing nine-year-old (eye 1.18 m, head ~1.33 m) walks
     into a curtain of her own clothes at eye height; crouched (head ~0.93 m) she ducks under
-    the hems: P.1's hiding needs the crouch (FEEL r7 #4), and the gap below is plainly the way
-    in (ART / FEEL r9 #4). Its collider is the band of clothes (hem to handle), so she stops
+    the hems: P.1's hiding needs the crouch, and the gap below is plainly the way
+    in. Its collider is the band of clothes (hem to handle), so she stops
     against what she sees. Her crayon is on the back wall, low, where she sits.
     """
     m = pk.PMesh(atlas=N, density=128)

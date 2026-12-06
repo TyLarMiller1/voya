@@ -15,7 +15,7 @@ import { makePlaceholderBuffer } from '../audio/placeholderAudio';
  * - unknown id        -> magenta box / silence + warning
  * Never throws, so a missing file can never break the game.
  *
- * Release (ENG r2 #7): the cache used to keep every model and texture the demo
+ * Release: the cache used to keep every model and texture the demo
  * ever loaded, so GPU memory grew with the demo, not the scene. On each scene
  * change SceneManager calls release(keep, live) once the new scene is up: every
  * model and texture loaded from a file that the new scene and the title backdrop
@@ -26,7 +26,7 @@ import { makePlaceholderBuffer } from '../audio/placeholderAudio';
  * resources) and audio buffers (not GPU memory) stay. Global textures (the
  * shared TV static, the glow falloff: userData.global) are never disposed.
  *
- * Shared GLB textures (ENG r4 #4): the exporters write every atlas once, as
+ * Shared GLB textures: the exporters write every atlas once, as
  * public/assets/textures/models/T_<Name>_D.png, and the GLBs point at it by a
  * relative glTF `uri` (art/lib/glbkit.py). A GLTFLoader plugin (SharedTextures)
  * resolves each uri to an absolute URL and hands every GLB the same THREE.Texture

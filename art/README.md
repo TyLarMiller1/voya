@@ -539,7 +539,9 @@ scaling (with Blender's metric scene at unit scale 1 this leaves the vertices in
 `charkit.assert_fbx_unreal` reads the file back and fails the build unless it holds UnitScaleFactor
 100, axes Z up / -Y forward, armature scale 1 and a 1-2.5 unit tall figure), forward -Y / up Z, no leaf bones, deform bones only, primary bone axis Y /
 secondary X, smoothing by face, colours sRGB, baked animation of the one action,
-nothing embedded (textures are imported separately from `art/textures/`).
+nothing embedded (textures are imported separately from `art/textures/`; the FBX references each
+atlas by a path relative to the FBX into `art/textures/`, `charkit.fbx_texture_paths`, so it resolves in
+any checkout and its bytes do not depend on where it was exported).
 
 1. Import `art/export/unreal/SK_<Name>.fbx`: Skeletal Mesh on, Import Animations on,
    *Import Uniform Scale* 1.0, *Convert Scene* on, *Force Front XAxis* off,
