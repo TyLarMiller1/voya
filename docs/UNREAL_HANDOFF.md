@@ -53,7 +53,7 @@ conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Locatio
 | Table | Row name | Fields |
 | --- | --- | --- |
 | `DT_Dialogue` | line id (`1_3_010_peter`) | Sequence, Order, Type, Speaker, SpeakerName, Text, Direction, Delivery, Voice (`S_<line id>`), Sound, Delay, Duration, WaitTrigger, WaitEvent, WaitFlag, WaitTimeout, Condition, Choices |
-| `DT_DialogueSequences` | sequence id | Scene, PhoneCaller, PhoneRing, RingPattern (seconds on/off, defaults filled in), MaxRings (0 = rings until answered), Pickup, CallBack, OnAnswer, OnMissed, OnEnd (actions, JSON), LockInput, Lines (line ids in order) |
+| `DT_DialogueSequences` | sequence id | Scene, PhoneCaller, PhoneRing, RingPattern (seconds on/off, defaults filled in), MaxRings (0 = rings until answered), Pickup, CallBack, OnAnswer, OnMissed, OnEnd (actions, JSON), LockInput, Progression (the scene's progress waits on it: no interactable is usable while it plays, other plays wait for it), Lines (line ids in order) |
 | `DT_Captions` | caption id | Text, Seconds, Priority (`threat` > `info` > `ambience`), OncePerScene |
 | `DT_Objectives` | objective id | Text, DisplaySeconds |
 | `DT_Scenes` | scene id | Title, Module (the scene file; in Unreal the level, '' = not built), Order (-1 = not in the demo flow), Next, Objective, FadeIn, FadeOut, HasEnvironment, FogColor, FogStartCm, FogEndCm, Background, AmbientColor, AmbientIntensity (the scene's ambient light), SuitOn, SuitStrength, IsStartScene, IsTitleBackdrop, HasTitleView, TitleView (the title key-art camera: a camera key struct as `From`/`To` below, fov 50 when not authored; HasTitleView false = the default spawn's view) |
@@ -226,8 +226,15 @@ Layout: `src/scenes/blocks/mainStreet.ts` `mainStreetLayout()` is the 1.1b level
 the same rule as the DataTables (m -> cm, three.js (x, y, z) -> UE (-z, x, y), yaw sign flipped).
 Okoye's Repair stands at (31, 0.15, -53.5) facing +Z; the 1_2 interior is the same building in
 its own frame (`MAIN_STREET_TO_SHOP`: offset (-31, -0.15, +57.2), no turn), so in Unreal the
-shop interior sublevel sits behind that facade at that transform. walkToWork's 12 m culling cells map to World Partition / HLOD cells; fog ends at 46 m (exponential height
-fog with the same end distance), so nothing past a cell's 47 m is drawn.
+shop interior sublevel sits behind that facade at that transform. walkToWork batches the block in
+6 m cells (`GROUP_CELL`, one draw call per texture per cell) and draws a cell only if `ViewCuller`
+(`blocks/viewCull.ts`) passes it: inside the fog's far distance (scenes.json 1_1b `fog.far`, 40 m;
+people 2.5 m sooner, where they are ~93 % fog colour) and in the eye's own street or seen through
+the junction's mouth (zones and a portal), tested on the camera pose the frame draws
+(`beforeRender`). In Unreal: World Partition / HLOD cells plus precomputed visibility (or cull
+distance volumes) over the two streets, and exponential height fog ending at the same 40 m.
+Faces pressed into a neighbouring building's mass are stripped at load (`stripHidden`, never a
+facade's own window or shop recess): Unreal leaves them to occlusion culling.
 
 ## Practical lights (fixtures, halos, pools)
 

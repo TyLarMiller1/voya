@@ -453,7 +453,7 @@ async function menusAndSubtitles(browser) {
   const rows = await page.evaluate(() => [...document.querySelectorAll('#menu .opts button')].map((b) => b.innerText.replace(/\s+/g, ' ').trim()));
   check(
     'pause menu opens the settings list (mouse and pad sensitivity, invert Y, pad layout, run, crouch, camera motion, reduce flashing, subtitles, size, PS1, brightness, volume, controls)',
-    ['MOUSE SENSITIVITY', 'PAD SENSITIVITY', 'INVERT Y', 'PAD LAYOUT', 'RUN', 'CROUCH', 'CAMERA MOTION', 'REDUCE FLASHING', 'SUBTITLES', 'SUBTITLE SIZE', 'PS1 EFFECT', 'BRIGHTNESS', 'MASTER VOLUME', 'EFFECTS', 'CONTROLS'].every((l) =>
+    ['MOUSE SENSITIVITY', 'PAD SENSITIVITY', 'MOUSE INVERT Y', 'PAD INVERT Y', 'PAD LAYOUT', 'RUN', 'CROUCH', 'CAMERA MOTION', 'REDUCE FLASHING', 'SUBTITLES', 'SUBTITLE SIZE', 'PS1 EFFECT', 'BRIGHTNESS', 'MASTER VOLUME', 'EFFECTS', 'CONTROLS'].every((l) =>
       rows.some((r) => r.startsWith(l)),
     ),
     rows.join(' | '),
@@ -2296,6 +2296,113 @@ async function prologueFixes(browser) {
   await page.close();
 }
 
+async function prologueRound2(browser) {
+  // P.1's closet shots (Leah's eyes, her mother lit by the set, a held-back mouth), the scare with
+  // no sting, the hiss carried over the black into P.2 with a short authored black, and a P.2 skip
+  // that lands on the (unskippable) title cards.
+  const page = await newPage(browser, 'prologue-r2');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await page.evaluate(() => {
+    const g = window.__game;
+    // every sound P.1 plays from here on, and whether it is a jump-scare play
+    window.__played = [];
+    const play = g.audio.play.bind(g.audio);
+    g.audio.play = (id, o) => {
+      window.__played.push([id, !!(o && o.scare)]);
+      return play(id, o);
+    };
+    g.player.teleport([0, 0, -7.95], 180);
+  });
+  await until(page, () => window.__game.cutscenes.playing === 'p1_closet' && window.__game.cutscenes.time > 1.6);
+  const pov = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    const head = s.mother.obj.getObjectByName('head').getWorldPosition(s.tv.position.clone());
+    head.project(g.cutscenes.camera);
+    return { huddle: s.huddle.obj.visible, tvLight: +s.tvLight.intensity.toFixed(2), face: [+head.x.toFixed(2), +head.y.toFixed(2)], cam: g.activeCamera === g.cutscenes.camera };
+  });
+  await shot(page, 'p1-closet-pov.png');
+  check("P.1 closet: Leah's point of view (her body hidden), her mother's face in frame above the subtitles, lit by the set (key > 1)",
+    pov.cam && !pov.huddle && pov.tvLight > 1 && Math.abs(pov.face[0]) < 0.7 && pov.face[1] > -0.3 && pov.face[1] < 0.9, JSON.stringify(pov));
+  // "I love you so much": the jaw never opens past a third of the full flap
+  const mouth = await page.evaluate(async () => {
+    const g = window.__game;
+    const jaw = g.scenes.current.mother.obj.getObjectByName('jaw');
+    if (!jaw) return { none: true };
+    const rest = jaw.quaternion.clone();
+    let max = 0;
+    while (g.cutscenes.playing === 'p1_closet' && g.cutscenes.time < 6.2) {
+      await new Promise((r) => requestAnimationFrame(r));
+      max = Math.max(max, jaw.quaternion.angleTo(rest));
+    }
+    return { maxDeg: +((max * 180) / Math.PI).toFixed(2) };
+  });
+  await shot(page, 'p1-closet-single.png');
+  check('P.1 closet: the mother says "I love you so much" with a held-back, trembling mouth (jaw < 3 deg; full flap 9)', mouth.none || (mouth.maxDeg > 0 && mouth.maxDeg < 3), JSON.stringify(mouth));
+  // the hold, the scare, the black, P.2
+  await until(page, () => window.__game.scenes.current?.phase === 'hold', null, WAIT);
+  await page.evaluate(() => {
+    const g = window.__game;
+    window.__p1hiss = g.scenes.current.hiss;
+    // authored black: game seconds at full black (load frames excluded), until P.2's picture comes up
+    window.__black = 0;
+    let last = performance.now();
+    const f = () => {
+      const now = performance.now();
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (g.fade.level >= 0.99 && !g.scenes.isLoading && g.state !== 'paused') window.__black += dt;
+      if (!(g.scenes.current?.id === 'p2' && g.fade.level < 0.99)) requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+  const toP2 = await until(page, () => window.__game.scenes.current?.id === 'p2' && window.__game.fade.level < 0.99, null, WAIT * 3);
+  const seam = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    return {
+      sameHiss: !!window.__p1hiss && s.hiss === window.__p1hiss,
+      black: +window.__black.toFixed(2),
+      sting: window.__played.some(([id, scare]) => id === 'sfx.scare.sting' || scare),
+      flicker: window.__played.some(([id]) => id === 'sfx.p1.flicker'),
+      scream: window.__played.some(([id]) => id === 'sfx.p1.scream'),
+    };
+  });
+  check("P.1's scare is the flicker and a cut to silence: no jump-scare sting (the demo's three are 1.3, 1.7, 2.7)", toP2 && !seam.sting && seam.flicker && seam.scream, JSON.stringify(seam));
+  check('P.1 -> P.2: her hiss is one sound across the scene change (never a hole while P.2 loads); the black is authored short (< 6 s)', toP2 && seam.sameHiss && seam.black > 1 && seam.black < 6, JSON.stringify(seam));
+  // P.2: the close-up's set in her arms, against her chest
+  const arms = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    const V = s.tv.position.constructor;
+    const hl = s.leah.obj.getObjectByName('hand_l').getWorldPosition(new V());
+    const tv = s.tv.getWorldPosition(new V());
+    return { parent: s.tv.parent === s.scene, above: +(tv.y - hl.y).toFixed(3) };
+  });
+  check("P.2: her set rides in the scene (not on her spine) against her chest, its base at her hands", arms.parent && arms.above > 0 && arms.above < 0.12, JSON.stringify(arms));
+  // skip the morning: it lands on the title, which cannot be skipped
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  const title = await until(page, () => window.__game.cutscenes.playing === 'p2_title', null, WAIT);
+  const logo = await until(page, () => !!document.querySelector('.card-img[alt="DISTORTED LIGHT"]'), null, WAIT);
+  await page.keyboard.down('KeyE');
+  await page.waitForTimeout(1600);
+  await page.keyboard.up('KeyE');
+  const still = await page.evaluate(() => window.__game.cutscenes.playing);
+  const later = await until(page, () => document.body.innerText.includes('Eighteen years later.'), null, WAIT);
+  await shot(page, 'p2-title-after-skip.png');
+  check('P.2: a skip lands on the title card and "Eighteen years later." (not skippable: holding Interact does nothing)', title && logo && still === 'p2_title' && later, JSON.stringify({ title, logo, still, later }));
+  const next = await until(page, () => window.__game.scenes.current?.id === '1_1', null, WAIT * 2);
+  check('P.2: after the cards, Act 1 (1.1)', next);
+  check('no console errors (prologue round 2)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function okoyeShop(browser) {
   const page = await newPage(browser, '1_2');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
@@ -2536,6 +2643,160 @@ async function walkToWorkFixes(browser) {
   check('1_1b: the billboard line plays from the corner past the sign pole; across Main, the figure goes once she looks away', billboard && gone, JSON.stringify({ billboard, gone }));
   check('no console errors (walk to work fixes)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
+}
+
+/**
+ * Engine round 2 (worker A): the asset cache lets go of a scene's files when the next scene
+ * does not need them, and GPU memory comes back to the same level on a return visit; the
+ * interaction prompt follows a (fake) gamepad and never flips back to the key on its own;
+ * ?debug=0 keeps the overlay shut; the seizure notice gives way to the key art at once.
+ */
+async function engineRound2(browser) {
+  // asset release: p1 -> 1_4 -> p1 -> 1_4 -> p1, GPU textures and geometries by visit
+  {
+    const page = await newPage(browser, 'asset-release');
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+    const at = (id) => until(page, (id) => { const g = window.__game; return g.scenes.current?.id === id && !g.scenes.isLoading; }, id);
+    await at('p1');
+    await frames(page, 6);
+    const mem = () => page.evaluate(() => ({ ...window.__game.renderer.webgl.info.memory, cached: window.__game.assets.cachedIds.length }));
+    const visits = [{ id: 'p1', ...(await mem()) }];
+    for (const id of ['1_4', 'p1', '1_4', 'p1']) {
+      await page.evaluate((id) => window.__game.scenes.goTo(id, {}), id);
+      await at(id);
+      await frames(page, 6);
+      visits.push({ id, ...(await mem()) });
+    }
+    const [p1a, h1, p1b, h2, p1c] = visits;
+    check(
+      "asset release: a scene change frees the last scene's files (P.1 after 1.4 holds no more GPU textures than P.1 at first, and the cache shrinks)",
+      p1b.textures <= p1a.textures + 2 && p1b.cached < h1.cached + p1a.cached,
+      JSON.stringify(visits),
+    );
+    check(
+      'asset release: GPU memory is flat across return visits (P.1 and 1.4 twice each)',
+      p1c.textures === p1b.textures && p1c.geometries === p1b.geometries && h2.textures === h1.textures && h2.geometries === h1.geometries,
+      JSON.stringify(visits),
+    );
+    check('no console errors (asset release)', page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
+  // the interaction prompt with a gamepad: A on the title, play, the prompt shows the pad button;
+  // a key hands it back to the keyboard, the d-pad (a button with no action of its own) takes it again
+  {
+    const page = await newPage(browser, 'pad-prompt');
+    await page.addInitScript(() => {
+      const mk = () => ({ pressed: false, value: 0, touched: false });
+      const pad = { id: 'smoke pad (STANDARD GAMEPAD)', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, mk) };
+      window.__pad = pad;
+      navigator.getGamepads = () => [pad, null, null, null];
+    });
+    await page.goto(`${BASE}?debug=1&scene=test_room`);
+    await onTitle(page);
+    const hold = (i, on) => page.evaluate(([i, on]) => (window.__pad.buttons[i] = { pressed: on, value: on ? 1 : 0, touched: on }), [i, on]);
+    const tap = async (i) => {
+      await hold(i, true);
+      await frames(page, 3);
+      await hold(i, false);
+      await frames(page, 3);
+    };
+    await tap(0);
+    await inPlay(page);
+    await page.evaluate(() => {
+      const g = window.__game;
+      const it = g.data.scenes.scenes.test_room.interactables[0];
+      const [x, y, z] = it.pos;
+      g.player.teleport([x + 1.1, 0, z], 0);
+      const eye = { x: x + 1.1, y: g.player.tuning.eyeStand, z };
+      g.player.yaw = Math.atan2(-(x - eye.x), -(z - eye.z));
+      g.player.pitch = Math.atan2(y - eye.y, Math.hypot(x - eye.x, z - eye.z));
+    });
+    const padKey = await until(page, () => /A/.test(window.__game.hud.prompt?.key ?? ''));
+    const first = await page.evaluate(() => ({ dev: window.__game.input.lastDevice, prompt: window.__game.hud.prompt }));
+    await shot(page, 'pad-prompt.png');
+    await page.keyboard.press('KeyQ'); // a key with no effect in the test room
+    const keyBack = await until(page, () => window.__game.hud.prompt?.key === 'E');
+    await tap(12);
+    const padAgain = await until(page, () => /A/.test(window.__game.hud.prompt?.key ?? ''));
+    check(
+      'the interaction prompt shows the pad button once the gamepad is used, the key after a key press, the pad button again after the d-pad',
+      padKey && keyBack && padAgain,
+      JSON.stringify({ first, padKey, keyBack, padAgain }),
+    );
+    check('no console errors (pad prompt)', page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
+  // ?debug=0 and ?debug=false keep the overlay shut and the debug handle unset
+  for (const v of ['0', 'false']) {
+    const page = await newPage(browser, `debug-${v}`);
+    await page.goto(`${BASE}?debug=${v}&autostart=1`);
+    await page.waitForFunction(() => document.querySelector('#hud #subtitles'), null, { timeout: WAIT });
+    await page.waitForTimeout(1500);
+    const st = await page.evaluate(() => ({ shown: getComputedStyle(document.getElementById('debug')).display !== 'none', text: document.getElementById('debug').innerText, game: !!window.__game }));
+    check(`?debug=${v} leaves the debug overlay off (and no window.__game)`, !st.shown && !st.text && !st.game, JSON.stringify(st));
+    await page.close();
+  }
+  // the seizure notice dismissed: no backdrop fade left by the time the notice has gone
+  {
+    const page = await newPage(browser, 'menus'); // the one label whose tab still sees the notice
+    await page.goto(`${BASE}?debug=1`);
+    await page.waitForFunction(() => window.__game?.menus?.noticeReady, null, { timeout: WAIT });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !window.__game.menus.noticeUp, null, { timeout: WAIT }).catch(() => {});
+    const after = await page.evaluate(() => ({ fade: window.__game.fade.level, state: window.__game.state, screen: window.__game.menus.screen }));
+    check('the seizure notice dissolves straight into the key art: no backdrop fade left once it has gone', after.fade === 0 && after.state === 'menu', JSON.stringify(after));
+    await page.close();
+  }
+}
+
+/**
+ * ART r2 #1: city windows are glass, never holes to the sky. The clear colour turned
+ * magenta, Leah faces facades broadside (1.1b: her street both sides, Main Street's
+ * shops) and looks out of Okoye's window (1.2); the 15-bit pass (320x240, before the
+ * post shader) must hold no magenta pixel where the facade fills the view.
+ */
+async function cityWindows(browser) {
+  const views = {
+    '1_1b': [
+      // [x, z, yawDeg, pitchDeg]: yaw -90 faces +X (the east fronts), 90 faces -X
+      [2.0, 0.0, -90, 8], [2.0, -11, -90, 8], [2.0, -20, -90, 8], [-2.0, 3.0, 90, 8], [-2.0, -19, 90, 8], [17, -46, 180, -6], [33, -47, 180, 8], [24, -47, 180, 8],
+    ],
+    '1_2': [[0, 0.5, 180, -4]],
+  };
+  for (const scene of Object.keys(views)) {
+    const page = await newPage(browser, `city-windows-${scene}`);
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=${scene}`);
+    await until(page, (s) => window.__game?.scenes.current?.id === s && !window.__game.scenes.isLoading, scene);
+    await frames(page, 10);
+    const res = [];
+    for (const [x, z, yaw, pitch] of views[scene]) {
+      const n = await page.evaluate(async ([x, z, yaw, pitch]) => {
+        const g = window.__game;
+        const s = g.scenes.current;
+        g.cutscenes.stop();
+        g.dialogue.stop();
+        s.scene.background = new (s.scene.fog.color.constructor)(1, 0, 1);
+        const gr = s.collision.groundAt(x, z, 0.5, 1);
+        g.player.teleport([x, gr ? gr.y : 0, z], (yaw * Math.PI) / 180);
+        g.player.yaw = (yaw * Math.PI) / 180;
+        g.player.pitch = (pitch * Math.PI) / 180;
+        await new Promise((r) => { let k = 0; const f = () => (++k >= 4 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        const R = g.renderer;
+        const buf = new Uint8Array(320 * 240 * 4);
+        // the 15-bit pass (RGBA8; the scene target itself is half float): magenta stays magenta
+        R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+        let m = 0;
+        for (let i = 0; i < buf.length; i += 4) if (buf[i] > 180 && buf[i + 1] < 80 && buf[i + 2] > 180) m++;
+        return m;
+      }, [x, z, yaw, pitch]);
+      res.push({ at: [x, z, yaw], magenta: n });
+    }
+    await shot(page, `city-windows-${scene}.png`);
+    // a pane lost is hundreds of pixels; a few single-pixel cracks at mesh seams (art, not windows) are tolerated
+    check(`${scene}: city windows and shop windows are glass, no hole to the clear colour (magenta pixels in the scene pass)`, res.every((r) => r.magenta <= 12), JSON.stringify(res));
+    check(`${scene}: no console errors (city windows)`, page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
 }
 
 // ---------------------------------------------------------------- part 5
@@ -2884,7 +3145,7 @@ async function characterKits(browser) {
   // so stopping it also stops every child and frees the port for the next run.
   const root = path.join(__dirname, '..');
   const viteBin = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js');
-  const server = spawn(process.execPath, [viteBin, 'preview', '--port', String(PORT), '--strictPort'], { cwd: root, stdio: 'pipe', detached: process.platform !== 'win32' });
+  const server = spawn(process.execPath, [viteBin, 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { cwd: root, stdio: 'pipe', detached: process.platform !== 'win32' });
   const stopServer = () => {
     try {
       if (process.platform !== 'win32') process.kill(-server.pid, 'SIGTERM');
@@ -2898,7 +3159,7 @@ async function characterKits(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene };
+    const CHECKS = { engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -2929,12 +3190,15 @@ async function characterKits(browser) {
       await stayBright(browser);
       await stayBrightScare(browser);
       await prologueFixes(browser);
+      await prologueRound2(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await walkToWorkFixes(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
       await characterKits(browser);
+      await cityWindows(browser);
+      await engineRound2(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {

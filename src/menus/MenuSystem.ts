@@ -343,6 +343,11 @@ export class MenuSystem implements System {
       // the accepted press is a gesture: audio starts here, so the title card is not silent
       // (the backdrop's beds fade in under it at TITLE_BED_DB; a pad press, not a gesture, arms the next one)
       void this.ctx.audio.unlock();
+      // the notice is opaque: the backdrop's own fade-in (game time, slowed on a slow machine by
+      // the dt clamp) has nothing to show under it. Finish it now, so the notice's reveal dissolves
+      // straight into the key art instead of seconds of black after it (ART r2: ~4 s).
+      const fade = this.ctx.fade;
+      if (fade && fade.level > 0) fade.cut(0);
       n.classList.add('out');
       later(T.textOut + T.black, () => {
         // the words are gone: the black dissolves into the title, whose words appear under it
@@ -492,9 +497,8 @@ export class MenuSystem implements System {
           const f = Math.min(1, Math.max(0, (me.clientX - r.left) / r.width));
           this.setRange(i, o.min + Math.round((f * (o.max - o.min)) / o.step) * o.step);
         } else if (o.kind === 'range') {
-          // keyboard Enter / gamepad A on a slider: step up, wrapping to the minimum
-          const v = this.ctx.settings.get(o.key);
-          this.setRange(i, v >= o.max - 1e-6 ? o.min : v + o.step);
+          // keyboard Enter / gamepad A (or a click on its label) leaves a slider alone: only the
+          // arrows, ◀ ▶ and the bar change it (FEEL r2 #17: Enter nudged a sensitivity by surprise)
         } else this.adjust(i, 1);
       });
     }

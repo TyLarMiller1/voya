@@ -11,9 +11,10 @@ Father (1.80 m): a grey-green crew sweater over a t-shirt, jeans, worn canvas sn
 short dark-brown hair falling forward, a day's stubble. An old 12-inch portable tube
 TV strapped to his chest with two leather trouser belts and duct tape (screen_front:
 the runtime's static), its mains cord hanging cut, the plug taped up.
-Takes: A_Father_Idle (6 s, a held, shallow breath: frightened stillness) and
+Takes: A_Father_Idle (6 s, a held, shallow breath: frightened stillness),
 A_Father_Brace (4 s loop: knees bent, hunched over the set, both hands on its sides,
-his head turned toward the door).
+his head turned toward the door) and A_Father_Strap (4 s loop: braced over the set, head
+down, cinching the right belt with two yanks, then pressing the tape down across its top).
 
 Mother (1.65 m): a long plum knit cardigan over a cream t-shirt, grey lounge trousers,
 felt slippers, Leah's dark-brown hair loose to the shoulders. The portable TV she
@@ -381,6 +382,64 @@ def brace(t):
     return rots, {'pelvis': (0.0, 0.01, -0.022)}, pk.lids(BLINK, t * 1.5)
 
 
+def _pull(t, at, rise=0.22, hold=0.18, fall=0.7):
+    """A yank: up fast (rise), held (hold), let back slowly (fall); 0..1, smooth."""
+    u = t - at
+    if u <= 0 or u >= rise + hold + fall:
+        return 0.0
+    if u < rise:
+        x = u / rise
+        return x * x * (3 - 2 * x)
+    if u < rise + hold:
+        return 1.0
+    x = (u - rise - hold) / fall
+    return 1.0 - x * x * (3 - 2 * x)
+
+
+def strap(t):
+    """
+    P.1, "Leah's FATHER is strapping an old tube TV to his chest with belts and duct tape":
+    braced over the set, head down to it, the left hand holding the set's side flat to his
+    chest, the right hand on the belt end at his right side, cinching it: two hard yanks out and
+    back (elbow out, the shoulder and the head going with it, a grunt of effort in the spine),
+    then a pass of the right palm across the top of the set, pressing the tape down. 4 s loop,
+    starts and ends on the same pose.
+    """
+    br = 0.5 - 0.5 * math.cos(2 * math.pi * t / 2.0)
+    p = max(_pull(t, 0.35), _pull(t, 1.55))
+    # the press: the right palm across the set's top, left to right, 2.6 .. 3.7 s
+    q = 0.0
+    if 2.5 < t < 3.8:
+        q = math.sin(math.pi * (t - 2.5) / 1.3)
+    sw = (t - 2.5) / 1.3 if 2.5 < t < 3.8 else 0.0
+    rots = [
+        ('thigh_l', (1, 0, 0), -14.0), ('thigh_r', (1, 0, 0), -10.0),
+        ('calf_l', (1, 0, 0), 26.0), ('calf_r', (1, 0, 0), 20.0),
+        ('foot_l', (1, 0, 0), -12.0), ('foot_r', (1, 0, 0), -10.0),
+        ('spine_01', (1, 0, 0), 7.0),
+        ('spine_02', (1, 0, 0), 6.0 - 1.0 * br + 2.0 * p),
+        ('spine_03', (1, 0, 0), 6.0 - 0.8 * br + 2.0 * p),
+        ('spine_03', (0, 0, 1), 4.0 * p),                 # the yank pulls him over to his right
+        ('clavicle_l', (0, 0, 1), -8.0), ('clavicle_r', (0, 0, 1), 8.0 + 6.0 * p),
+        ('clavicle_l', (0, 1, 0), -3.0 - 1.2 * br), ('clavicle_r', (0, 1, 0), 3.0 + 1.2 * br + 4.0 * p),
+        # the left hand flat on the set's side, holding it to him
+        ('upperarm_l', (0, 1, 0), A_POSE - 4.0), ('upperarm_l', (1, 0, 0), -30.0 - 3.0 * p),
+        ('lowerarm_l', (1, 0, 0), -62.0), ('lowerarm_l', (0, 0, 1), -16.0),
+        ('hand_l', (0, 0, 1), -30.0),
+        # the right hand on the belt end: yanked out (elbow out, forearm opening), or the press
+        ('upperarm_r', (0, 1, 0), -A_POSE + 4.0 + 26.0 * p - 6.0 * q),
+        ('upperarm_r', (1, 0, 0), -30.0 + 18.0 * p - 26.0 * q),
+        ('lowerarm_r', (1, 0, 0), -62.0 + 26.0 * p - 30.0 * q),
+        ('lowerarm_r', (0, 0, 1), 16.0 - 14.0 * p + 30.0 * q * (1.0 - sw)),
+        ('hand_r', (0, 0, 1), 30.0 - 20.0 * p - 20.0 * q),
+        ('hand_r', (1, 0, 0), 20.0 * q),
+        ('neck_01', (1, 0, 0), 10.0),
+        ('head', (1, 0, 0), 12.0 + 4.0 * p),             # watching his hands
+        ('head', (0, 0, 1), -8.0 * p - 6.0 * q * (sw - 0.5)),
+    ]
+    return rots, {'pelvis': (0.0, 0.01, -0.022 - 0.006 * p)}, pk.lids(BLINK, t * 1.5)
+
+
 def hold_tv(t):
     br = 0.5 - 0.5 * math.cos(2 * math.pi * t / 2.0)
     sw = math.sin(2 * math.pi * t / 4.0)
@@ -456,7 +515,7 @@ def main():
     scr = screens()
     meshes = [(body_ob, ck.make_material(f'M_{NAME}', img))] + pk.screen_pair_materials(scr)
     if FATHER:
-        takes = [pk.Take('Brace', 4.0, brace, plant=False)]
+        takes = [pk.Take('Brace', 4.0, brace, plant=False), pk.Take('Strap', 4.0, strap, plant=False)]
     else:
         takes = [pk.Take('HoldTV', 4.0, hold_tv, plant=False), pk.Take('Kneel', 6.0, kneel, step=2, plant=False),
                  pk.Take('KneelOffer', 6.0, kneel_offer, step=2, plant=False)]

@@ -96,7 +96,7 @@ export const KNOWN_KEYS = {
   tuningLayer: ['frequency', 'phase', 'amplitude', 'noise', 'start'],
   tuningDial: ['min', 'max', 'mouse', 'wheel', 'keys', 'stick', 'triggers', 'detent'],
   speaker: ['name'],
-  sequence: ['scene', 'phoneCall', 'lockInput', 'lines'],
+  sequence: ['scene', 'phoneCall', 'lockInput', 'progression', 'lines'],
   phoneCall: ['caller', 'ring', 'onAnswer', 'onMissed', 'onEnd'],
   phoneRing: ['pattern', 'maxRings', 'pickup', 'callBack', 'volume'],
   line: ['id', 'type', 'speaker', 'text', 'direction', 'voice', 'sound', 'delivery', 'phone', 'waitFor', 'delay', 'duration', 'volume', 'if', 'choices'],
@@ -391,6 +391,9 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     unknownKeys(seq.phoneCall, KNOWN_KEYS.phoneCall, `dialogue ${sid} phoneCall`, err);
     if (!sceneIds.has(seq.scene)) err(`dialogue ${sid}: unknown scene "${seq.scene}"`);
     if (!seq.lines?.length) err(`dialogue ${sid}: has no lines`);
+    if (seq.progression !== undefined && typeof seq.progression !== 'boolean') err(`dialogue ${sid}: "progression" must be true or false`);
+    if (seq.progression && seq.lockInput) err(`dialogue ${sid}: "progression" and "lockInput" together: a locked line already refuses every use; drop "progression"`);
+    if (seq.progression && seq.phoneCall) err(`dialogue ${sid}: "progression" on a phone call: examines play on 'main' and never cut a call; drop "progression"`);
     if (seq.phoneCall) {
       const c = seq.phoneCall.caller;
       const known = speakerIds.has(c) || Object.values(d.dialogue.speakers).some((s) => s.name === c);
