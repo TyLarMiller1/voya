@@ -947,9 +947,9 @@
         {
           "id": "1_4_dana",
           "pos": [
-            3.42,
+            3.47,
             1.35,
-            -2.0
+            -2.14
           ],
           "radius": 0.45,
           "prompt": "Talk",
@@ -1128,6 +1128,36 @@
             }
           ],
           "sound": "sfx.1_4.plates"
+        },
+        {
+          "id": "1_4_badge",
+          "pos": [
+            3.17,
+            1.0,
+            -1.43
+          ],
+          "radius": 0.1,
+          "prompt": "Look at the badge",
+          "if": {
+            "all": [
+              {
+                "not": {
+                  "flag": "1_4_badge_seen"
+                }
+              },
+              {
+                "not": {
+                  "flag": "1_4_plates_set"
+                }
+              }
+            ]
+          },
+          "actions": [
+            {
+              "do": "cutscene",
+              "id": "1_4_badge"
+            }
+          ]
         },
         {
           "id": "1_4_fridge",

@@ -1588,6 +1588,86 @@ async function peterHome(browser) {
 }
 
 /**
+ * 1.4 acting and feel (Phase 3 fix r1, W4): wood underfoot, the badge examinable on its own,
+ * June's tall-man line played quieter (its `volume`), Peter and Leah on the back step in their
+ * authored sit takes and in their suits.
+ */
+async function peterHomeActing(browser) {
+  const page = await newPage(browser, 'peter-home-acting');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  // a few steps across the living room: the boards are wood
+  await page.evaluate(() => {
+    window.__steps = [];
+    window.__game.events.on('player:footstep', (e) => window.__steps.push(e.surface));
+  });
+  await look(page, 1.0, 0, 2.2, 90, 0);
+  await page.keyboard.down('KeyW');
+  const stepped = await until(page, () => window.__steps.length >= 2);
+  await page.keyboard.up('KeyW');
+  const surfaces = await page.evaluate(() => window.__steps.slice());
+  check('1_4: footsteps in the house are on wood', stepped && surfaces.every((s) => s === 'wood'), JSON.stringify(surfaces));
+  // the badge on the fridge: its own prompt, a close look, the clue flag
+  await look(page, 2.4, 0, -1.43, -90, -37);
+  const badgeFocus = await until(page, () => window.__game.interaction.target?.id === '1_4_badge');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  const badgeShot = await until(page, () => window.__game.cutscenes.playing === '1_4_badge');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  const seen = await until(page, () => window.__game.flags.get('1_4_badge_seen') === true && !window.__game.cutscenes.playing);
+  check('1_4: the badge is examinable (prompt, close look, 1_4_badge_seen)', badgeFocus && badgeShot && seen);
+  // June's tall-man line plays at its line volume: its voice (placeholder murmur) 0.4x her other lines'
+  const vols = await page.evaluate(async () => {
+    const g = window.__game;
+    const out = {};
+    const play = g.audio.play.bind(g.audio);
+    let cur = null;
+    g.audio.play = (id, opts) => {
+      if (cur && opts && typeof opts.volume === 'number' && (id === 'sfx.voice.murmur' || id.startsWith('voice.'))) out[cur] = opts.volume;
+      return play(id, opts);
+    };
+    for (const id of ['1_4_010_june', '1_4_060_june']) {
+      cur = id;
+      const p = g.dialogue.playLine(id);
+      await new Promise((r) => setTimeout(r, 300));
+      g.dialogue.stop();
+      await p;
+    }
+    g.audio.play = play;
+    return out;
+  });
+  const ratio = vols['1_4_060_june'] / vols['1_4_010_june'];
+  check("1_4: June's tall-man line plays quieter (its line volume 0.4)", Math.abs(ratio - 0.4) < 0.01, JSON.stringify(vols));
+  // the back step: both sat in their authored takes, both suited
+  await page.evaluate(() => {
+    const g = window.__game;
+    for (const k of ['1_4_june_hi', '1_4_milo_hi', '1_4_dana_hi', '1_4_peter_hi', '1_4_plates_set', '1_4_squash_set']) g.flags.set(k, true);
+    g.flags.set('1_4_game', 5);
+    g.events.emit('custom', { event: '1_4.back_step' });
+  });
+  await until(page, () => window.__game.cutscenes.playing === '1_4_back_step');
+  await frames(page, 10);
+  const sit = await page.evaluate(() => {
+    const sc = window.__game.scenes.current;
+    const peter = sc.people.get('peter');
+    const vis = (root, name) => {
+      let v = null;
+      root.traverse((o) => {
+        if (o.name === name && v === null) v = o.visible;
+      });
+      return v;
+    };
+    return { peter: peter.takes.currentName, leah: sc.leahBody.takes.currentName, peterSuit: vis(peter.obj, 'suit'), peterScreen: vis(peter.obj, 'screen_front'), leahSuit: vis(sc.leahBody.obj, 'suit'), x: +peter.obj.position.x.toFixed(2) };
+  });
+  check('1_4: on the back step Peter and Leah play A_Peter_SitStep / A_Leah_SitStep, both in suits, Peter on his mark (x 0.68)', sit.peter === 'A_Peter_SitStep' && sit.leah === 'A_Leah_SitStep' && sit.peterSuit && sit.peterScreen && sit.leahSuit && sit.x === 0.68, JSON.stringify(sit));
+  check('no console errors (1_4 acting)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * The end screen (FEEL r1 #1, #11; ENG r1 spec gaps): "end" loads frozen (no fall, no landing, no
  * step), "Thanks for playing the demo" over the logo, PLAY AGAIN / MAIN MENU and one button per
  * links.json url (none while every url is empty); it stays until a pick; reaching it clears the
@@ -2265,7 +2345,7 @@ async function noWebGL() {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { gpuMemory, endCard, engineFixes, peterHome, prologueP1, prologueP2, walkToWork, okoyeShop, stayBright, cutscene };
+    const CHECKS = { gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, walkToWork, okoyeShop, stayBright, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -2289,6 +2369,7 @@ async function noWebGL() {
       await gpuMemory(browser);
       await cutscene(browser);
       await peterHome(browser);
+      await peterHomeActing(browser);
       await endCard(browser);
       await engineFixes(browser);
       await stayBright(browser);
