@@ -5,6 +5,16 @@ p1__p1_closet__Condition__1,DT_Triggers,p1__p1_closet,Condition,1,0,flag,p1_clos
 p1__p1_closet__Condition__2,DT_Triggers,p1__p1_closet,Condition,2,0,not,,False,False,True,0
 p1__p1_closet__Condition__3,DT_Triggers,p1__p1_closet,Condition,3,2,flag,p1_tv_dead,False,False,True,0
 p1__p1_hall__Condition__0,DT_Triggers,p1__p1_hall,Condition,0,-1,flag,p1_closet_now,False,False,True,0
+p1__p1_crt__Condition__0,DT_Interactables,p1__p1_crt,Condition,0,-1,all,,False,False,True,0
+p1__p1_crt__Condition__1,DT_Interactables,p1__p1_crt,Condition,1,0,not,,False,False,True,0
+p1__p1_crt__Condition__2,DT_Interactables,p1__p1_crt,Condition,2,1,flag,p1_closet_now,False,False,True,0
+p1__p1_crt__Condition__3,DT_Interactables,p1__p1_crt,Condition,3,0,not,,False,False,True,0
+p1__p1_crt__Condition__4,DT_Interactables,p1__p1_crt,Condition,4,3,flag,p1_crt_up,False,False,True,0
+p1__p1_barricade__Condition__0,DT_Interactables,p1__p1_barricade,Condition,0,-1,all,,False,False,True,0
+p1__p1_barricade__Condition__1,DT_Interactables,p1__p1_barricade,Condition,1,0,not,,False,False,True,0
+p1__p1_barricade__Condition__2,DT_Interactables,p1__p1_barricade,Condition,2,1,flag,p1_closet_now,False,False,True,0
+p1__p1_barricade__Condition__3,DT_Interactables,p1__p1_barricade,Condition,3,0,not,,False,False,True,0
+p1__p1_barricade__Condition__4,DT_Interactables,p1__p1_barricade,Condition,4,3,flag,p1_barricade_pushed,False,False,True,0
 1_1__1_1_tv__Condition__0,DT_Interactables,1_1__1_1_tv,Condition,0,-1,all,,False,False,True,0
 1_1__1_1_tv__Condition__1,DT_Interactables,1_1__1_1_tv,Condition,1,0,not,,False,False,True,0
 1_1__1_1_tv__Condition__2,DT_Interactables,1_1__1_1_tv,Condition,2,1,flag,1_1_tv_muted,False,False,True,0
