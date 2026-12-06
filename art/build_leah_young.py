@@ -232,9 +232,36 @@ def huddle(t):
     return rots, {'pelvis': (0.0, 0.03, -0.47)}, cs.lids(BLINK, t)
 
 
+def huddle_look(t):
+    """
+    P.2, "I kept it on": the same huddle on the closet floor, the set hugged to her, but
+    her head lifted to the man kneeling in the doorway (up and a little to her right),
+    the shoulders still curled round the TV. A shaky breath.
+    """
+    br = 0.5 - 0.5 * math.cos(2 * math.pi * t / 2.0)
+    rk = math.sin(2 * math.pi * t / 6.0)
+    rots = [
+        ('pelvis', (1, 0, 0), -12.0),
+        ('thigh_l', (1, 0, 0), -116.0), ('thigh_r', (1, 0, 0), -112.0),
+        ('thigh_l', (0, 1, 0), 4.0), ('thigh_r', (0, 1, 0), -4.0),
+        ('calf_l', (1, 0, 0), 140.0), ('calf_r', (1, 0, 0), 134.0),
+        ('foot_l', (1, 0, 0), -18.0), ('foot_r', (1, 0, 0), -12.0),
+        ('spine_01', (1, 0, 0), 12.0 + 0.8 * rk),
+        ('spine_02', (1, 0, 0), 6.0 - 1.4 * br),
+        ('spine_03', (1, 0, 0), 2.0 - 1.2 * br),
+    ] + hug_arms(br, 1.4) + [
+        ('neck_01', (1, 0, 0), -6.0),
+        ('head', (1, 0, 0), -16.0 + 1.0 * br),
+        ('head', (0, 0, 1), 12.0),
+        ('head', (0, 1, 0), -5.0),
+    ]
+    return rots, {'pelvis': (0.0, 0.03, -0.47)}, cs.lids(BLINK, t * 1.3)
+
+
 def takes(ao, rest_ankles):
     extra = [cs.key_take(ao, 'A_LeahYoung_HoldTV', 4.0, 30, hold_tv, step=1),
-             cs.key_take(ao, 'A_LeahYoung_Huddle', 6.0, 30, huddle, step=2)]
+             cs.key_take(ao, 'A_LeahYoung_Huddle', 6.0, 30, huddle, step=2),
+             cs.key_take(ao, 'A_LeahYoung_HuddleLook', 6.0, 30, huddle_look, step=2)]
     idle_act = cs.key_take(ao, 'A_LeahYoung_Idle', 6.0, 30, idle, step=1, post=lambda a, t: ck.plant_feet(a, rest_ankles))
     return [idle_act] + extra
 

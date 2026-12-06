@@ -348,10 +348,10 @@
       "fadeIn": 0,
       "fadeOut": 0,
       "tvBattery": {
-        "walkSeconds": 26,
-        "runFactor": 2.4,
+        "walkSeconds": 13,
+        "runFactor": 4,
         "start": 1,
-        "low": 0.3
+        "low": 0.45
       },
       "triggers": [
         {

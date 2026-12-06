@@ -32,7 +32,12 @@ Props (base centre, front -Y = the game's +Z at rotY 0):
   (`emit_screen`, SOCKET_Light), SM_Flat_ChestTV (the father's rig, dropped face down
   with its belts cut: P.2), SM_Flat_Rug, SM_Flat_Curtains, SM_Flat_CoatHooks,
   SM_Flat_Drawings, SM_Flat_KidBed, SM_Flat_KidDesk, SM_Flat_Dresser, SM_Flat_Toys,
-  SM_Flat_ClosetInside
+  SM_Flat_ClosetInside, SM_Flat_KidWall (the wall over Leah's bed: her name in painted
+  letters, her crayon drawings, the shelf of small treasures, the pencil height chart up to
+  nine, glow stars on the ceiling, the socket with the night light pulled out of it and
+  dropped: "Lights off"), SM_Flat_KidFloor (her school bag slumped by the desk, the lunch
+  tin, her shoes kicked off by the bed), SM_Flat_CRTDead (P.2: the living-room set after
+  the night, dark dead glass catching the window, its cord pulled out of the wall)
 
 Each: UCX_<name>_NN collision boxes hugging what is seen, baked AO (and the shells'
 grime) in the Col vertex colour. Writes public/assets/models/sets/flat/<SM>.glb,
@@ -125,6 +130,17 @@ P_BUNNY = (32, 64, 64, 96)
 P_CARD = (64, 64, 96, 96)             # cardboard boxes
 P_TVBACK = (96, 64, 128, 96)
 P_CHEST_FACE = (192, 64, 224, 96)     # the father's set's face (dead)
+P_DEADGLASS = (224, 64, 256, 96)      # a dead tube's glass: near black, the window in it, a crack
+# Leah's room (the bottom band of the atlas)
+P_KIDART = (0, 0, 64, 64)             # four more drawings over her bed, 32 x 32 each
+P_HEIGHT = (64, 0, 72, 64)            # the height chart: a strip of card, pencil marks to nine
+P_SIGN = (72, 16, 136, 32)            # her name in painted wooden letters
+P_BAG = (72, 32, 104, 64)             # the school bag: faded teal canvas, a scuffed reflector
+P_LUNCH = (104, 32, 120, 48)          # the lunch tin: rust red, a cartoon worn off
+P_SHOES = (120, 32, 136, 48)          # little navy canvas shoes, white toe caps gone grey
+P_NIGHT = (104, 48, 120, 64)          # the night light's moon: cream plastic
+P_SOCKET = (120, 48, 136, 64)         # a wall socket plate, yellowed
+P_STARS = (136, 48, 152, 64)          # glow stars: pale green-white plastic
 
 
 def paint_shell(path):
@@ -378,7 +394,7 @@ def paint_props(path):
     R[4:11, 22] = p.hex('#a02010')
     p.fill(P_COAT, '#3a3a40')
     p.grain(P_COAT, 0.1)
-    p.fill(P_YELLOW, '#c09a28')
+    p.fill(P_YELLOW, '#9c8442')         # the kid's raincoat: old mustard, not a primary
     p.grain(P_YELLOW, 0.08)
     p.fill(P_DARK, '#161514')
     p.fill(P_BRASS, '#8a7440')
@@ -408,7 +424,7 @@ def paint_props(path):
     p.mottle(P_CURTAIN, 10, 0.1)
     # toys: primary blocks, a doll's dress, a ball
     R = p.reg(P_TOYS)
-    for k, c in enumerate(('#a02a20', '#2a4a90', '#c0a020', '#2a7a3a')):
+    for k, c in enumerate(('#8a3a2c', '#3a4a66', '#a08a48', '#46603e')):
         R[:, k * 16:(k + 1) * 16] = p.hex(c)
         R[2:14, k * 16 + 6:k * 16 + 10] *= 1.25
     p.fill(P_CHAIRFAB, '#5a4a3a')
@@ -428,8 +444,229 @@ def paint_props(path):
     p.stripes(P_TVBACK, 4, 1, '#121212', 1.0, axis=1)
     p.fill(P_CHEST_FACE, '#2a2a2a')
     p.fill((196, 68, 216, 92), '#0e0f10')
+    paint_kid_room(p)
     p.posterize(40)
     return p.save(path, 'T_FlatProps_D')
+
+
+# a 3 x 5 pixel hand: Leah's name, the height chart's ages
+F3 = {
+    'L': ['100', '100', '100', '100', '111'], 'E': ['111', '100', '110', '100', '111'], 'A': ['010', '101', '111', '101', '101'],
+    'H': ['101', '101', '111', '101', '101'], '5': ['111', '100', '110', '001', '110'], '6': ['011', '100', '111', '101', '111'],
+    '7': ['111', '001', '010', '010', '010'], '8': ['111', '101', '111', '101', '111'], '9': ['111', '101', '111', '001', '110'],
+}
+
+
+def glyph(R, ch, x, y, col, s=1):
+    """Draw a F3 glyph into region array R (rows bottom-up) with its top-left at (x, y) from the region's top-left."""
+    h = R.shape[0]
+    for j, row in enumerate(F3[ch]):
+        for i, b in enumerate(row):
+            if b == '1':
+                yy = h - 1 - (y + j * s)
+                R[max(0, yy - s + 1):yy + 1, x + i * s:x + i * s + s] = col
+
+
+def paint_kid_room(p):
+    """Leah's room: four drawings, the height chart, her name, the bag, the tin, shoes, the night light, stars, dead glass."""
+    rng = p.rng
+    # four crayon drawings on cream: a rainbow over hills; two kids holding hands under a sun;
+    # the dog she never had; and the newest, the one her parents never saw: the house at night,
+    # one window lit, and a tall black scribble standing beside it
+    p.fill(P_KIDART, '#d0c8ac')
+    R = p.reg(P_KIDART)
+
+    def cr(o, pts, col, w=1):
+        c = p.hex(col)
+        for (a, b) in zip(pts[:-1], pts[1:]):
+            n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1]))) + 1
+            for i in range(n):
+                t = i / max(1, n - 1)
+                x = int(round(a[0] + (b[0] - a[0]) * t)) + o[0]
+                y = int(round(a[1] + (b[1] - a[1]) * t)) + o[1]
+                R[y:y + w, x:x + w] = c
+    q = [(0, 32), (32, 32), (0, 0), (32, 0)]
+    # 1 rainbow (muted crayon), green hills
+    o = q[0]
+    for k, col in enumerate(('#9a4a3a', '#a8864a', '#6a8a5a', '#4a5a7a')):
+        rad = 13 - k * 2
+        pts = [(16 + rad * math.cos(a), 10 + rad * math.sin(a)) for a in np.linspace(0, math.pi, 14)]
+        cr(o, pts, col)
+    cr(o, [(1, 6), (8, 9), (15, 6), (23, 9), (31, 5)], '#4a6a3a')
+    # 2 two kids holding hands, a sun with a face
+    o = q[1]
+    for x in (10, 20):
+        cr(o, [(x, 6), (x, 15)], '#3a4a6a')
+        cr(o, [(x - 3, 2), (x, 6), (x + 3, 2)], '#3a4a6a')
+        R[o[1] + 15:o[1] + 19, o[0] + x - 1:o[0] + x + 2] = p.hex('#b88a6a')
+    cr(o, [(7, 11), (23, 11)], '#8a3a2c')
+    R[o[1] + 24:o[1] + 29, o[0] + 23:o[0] + 28] = p.hex('#b89a40')
+    # 3 a dog (brown, four stick legs, a wagging tail), grass
+    o = q[2]
+    cr(o, [(8, 12), (22, 12), (22, 18), (8, 18), (8, 12)], '#6a4a2a')
+    cr(o, [(22, 17), (27, 21), (27, 16), (22, 15)], '#6a4a2a')
+    for x in (9, 12, 18, 21):
+        cr(o, [(x, 12), (x, 7)], '#6a4a2a')
+    cr(o, [(8, 16), (4, 20)], '#6a4a2a')
+    cr(o, [(0, 5), (31, 5)], '#4a6a3a')
+    # 4 the house at night, one window lit, a tall black scribble beside it
+    o = q[3]
+    R[o[1]:o[1] + 32, o[0]:o[0] + 32] = R[o[1]:o[1] + 32, o[0]:o[0] + 32] * 0.4 + p.hex('#2a3044') * 0.6
+    cr(o, [(5, 4), (5, 15), (17, 15), (17, 4), (5, 4)], '#8a7a6a')
+    cr(o, [(4, 15), (11, 21), (18, 15)], '#8a7a6a')
+    R[o[1] + 9:o[1] + 12, o[0] + 8:o[0] + 11] = p.hex('#c8a850')
+    for y in range(3, 27):
+        x = 24 + int(round(math.sin(y * 1.7) * 1.2))
+        R[o[1] + y, o[0] + x - 1:o[0] + x + 2] = p.hex('#121214')
+    R[o[1] + 26:o[1] + 29, o[0] + 23:o[0] + 26] = p.hex('#121214')
+    cr(o, [(24, 20), (20, 12)], '#121214')
+    for k in range(4):
+        R[q[k][1]:q[k][1] + 32, q[k][0]:q[k][0] + 1] *= 0.8
+        R[q[k][1]:q[k][1] + 1, q[k][0]:q[k][0] + 32] *= 0.8
+    p.grain(P_KIDART, 0.05)
+    # the height chart: a card strip with ruler ticks; pencil lines with ages 5..9 (v runs up)
+    p.fill(P_HEIGHT, '#c8bc98')
+    R = p.reg(P_HEIGHT)
+    for y in range(0, 64, 4):
+        R[y, 0:1 if y % 8 else 2] = p.hex('#6a6050')
+    for k, (y, ch) in enumerate(((22, '5'), (29, '6'), (35, '7'), (41, '8'), (46, '9'))):
+        R[y, 2:8] = p.hex('#3a3840')
+        glyph(R, ch, 4, 64 - (y + 6), p.hex('#3a3840'))
+    p.grain(P_HEIGHT, 0.05)
+    # her name, four painted wooden letters (each a different faded colour) on a pine board
+    p.fill(P_SIGN, '#5e4830')
+    p.grain(P_SIGN, 0.08, run=3)
+    R = p.reg(P_SIGN)
+    for k, (ch, col) in enumerate((('L', '#b87a62'), ('E', '#7a92a6'), ('A', '#c4aa62'), ('H', '#7e9e72'))):
+        glyph(R, ch, 6 + k * 14, 3, p.hex(col), s=2)
+    # school bag: faded teal canvas, a darker flap, a grey reflector strip, a key-ring charm
+    p.fill(P_BAG, '#4a6668')
+    p.mottle(P_BAG, 6, 0.1)
+    p.grain(P_BAG, 0.08)
+    R = p.reg(P_BAG)
+    R[18:32, :] *= 0.8
+    R[10:12, 4:28] = p.hex('#8a8c88')
+    R[20:23, 14:18] = p.hex('#a08a50')
+    p.fill(P_LUNCH, '#7a3a2c')
+    p.reg(P_LUNCH)[5:11, 4:12] = p.hex('#a8946a')
+    p.grain(P_LUNCH, 0.1)
+    p.fill(P_SHOES, '#34405a')
+    p.reg(P_SHOES)[0:5, :] = p.hex('#9a9a90')
+    p.grain(P_SHOES, 0.1)
+    p.fill(P_NIGHT, '#c8c0a0')
+    p.reg(P_NIGHT)[3:13, 9:13] = p.hex('#a8a080')
+    p.fill(P_SOCKET, '#b4ac90')
+    R = p.reg(P_SOCKET)
+    R[6:11, 4:6] = R[6:11, 10:12] = p.hex('#2a2620')
+    R[2:4, 7:9] = p.hex('#2a2620')
+    p.fill(P_STARS, '#b0c0a4')
+    # a dead tube's glass: near black with a green cast, the grey window bent across it, a
+    # bright corner where the light catches the curve, and a crack from a knock
+    p.fill(P_DEADGLASS, '#111614')
+    R = p.reg(P_DEADGLASS)
+    yy, xx = np.mgrid[0:32, 0:32]
+    d = np.sqrt((xx - 15.5) ** 2 + (yy - 15.5) ** 2) / 22.0
+    R *= (1.0 + 0.6 * d)[..., None]
+    band = np.abs((xx * 0.8 + yy) - 34) < 3.5
+    R[band] = R[band] * 0.4 + p.hex('#4a5456') * 0.6
+    R[24:28, 5:9] = p.hex('#7a8486')
+    R[26, 4:10] = p.hex('#8a9496')
+    for (a, b) in (((20, 8), (12, 3)), ((20, 8), (27, 2)), ((20, 8), (24, 15))):
+        p.line(P_DEADGLASS, a, b, 1.0, '#5a6466')
+    p.grain(P_DEADGLASS, 0.04)
+
+
+def kid_wall(mat, coll):
+    """
+    The wall over Leah's bed (pivot on the wall at floor level, front -Y; local x runs
+    along the wall, the bed's head at -x): LEAH in painted letters, four drawings taped up
+    (the last one of the house at night), a little shelf of treasures, the height chart
+    with her ages, glow stars on the ceiling over the pillow, and the socket by the head
+    of the bed with the night light pulled out of it and dropped on the floor: lights off.
+    """
+    m = pk.PMesh(atlas=N, density=128)
+    # her name over the bed
+    m.box((-0.05, -0.012, 1.42), (0.5, 0.02, 0.13), P_SIGN, by_size=False, rot=pk.rot_xyz(0, -2, 0))
+    m.box((-0.05, -0.004, 1.5), (0.004, 0.006, 0.06), P_METAL, by_size=False)
+    # four drawings, taped, not quite straight
+    for (x, z, k, a) in ((-0.62, 1.12, 0, 4), (-0.3, 1.05, 1, -3), (0.06, 1.13, 2, 2), (0.36, 1.02, 3, -7)):
+        r = (P_KIDART[0] + (k % 2) * 32, P_KIDART[1] + (1 - k // 2) * 32, P_KIDART[0] + (k % 2) * 32 + 32, P_KIDART[1] + (1 - k // 2) * 32 + 32)
+        m.box((x, -0.002, z), (0.24, 0.002, 0.24), r, rot=pk.rot_xyz(0, a, 0), by_size=False)
+        for dx in (-0.1, 0.1):
+            m.box((x + dx, -0.004, z + 0.11), (0.05, 0.002, 0.02), P_TAPE, by_size=False, rot=pk.rot_xyz(0, a * 3, 0))
+    # a small shelf: books, a jar of shells, a tin robot, a framed photo of the three of them
+    sx = 0.72
+    m.box((sx, -0.08, 1.3), (0.42, 0.16, 0.02), P_WOOD)
+    for dx in (-0.16, 0.16):
+        m.box((sx + dx, -0.02, 1.25), (0.02, 0.04, 0.08), P_BRASS, by_size=False)
+    for k in range(5):
+        m.box((sx - 0.17 + k * 0.024, -0.09, 1.31 + 0.07), (0.02, 0.12, 0.14 - 0.01 * (k % 2)), P_BOOKS, by_size=False)
+    m.box((sx - 0.02, -0.09, 1.31 + 0.06), (0.02, 0.12, 0.12), P_BOOKS, by_size=False, rot=pk.rot_xyz(0, 22, 0))
+    m.cyl((sx + 0.06, -0.08, 1.31), (sx + 0.06, -0.08, 1.4), 0.03, 6, P_GLASS)
+    m.box((sx + 0.15, -0.07, 1.31 + 0.065), (0.09, 0.01, 0.12), P_PHOTO, by_size=False, rot=pk.rot_xyz(-8, 0, -10))
+    # the height chart by the door end, pinned at the top
+    m.quad([Vector((0.965, -0.002, 0.6)), Vector((1.035, -0.002, 0.6)), Vector((1.035, -0.002, 1.5)), Vector((0.965, -0.002, 1.5))], P_HEIGHT)
+    m.box((1.0, -0.004, 1.48), (0.02, 0.003, 0.02), P_BRASS, by_size=False)
+    # glow stars on the ceiling over the pillow (they faced her when she lay there)
+    rng = np.random.default_rng(17)
+    for k in range(14):
+        x = -0.9 + rng.random() * 1.2
+        y = -0.15 - rng.random() * 0.75
+        s = 0.035 + 0.02 * rng.random()
+        a = rng.random() * math.pi
+        pts = [Vector((x + s * math.cos(a + i * 2 * math.pi / 5) * (1 if i % 1 == 0 else 0.5), y + s * math.sin(a + i * 2 * math.pi / 5), H - 0.003)) for i in range(5)]
+        m.quad([pts[0], pts[4], pts[3], pts[2]], P_STARS)
+        m.quad([pts[0], pts[2], pts[1]], P_STARS, [(0, 0), (1, 0), (0.5, 1)])
+    # the socket by the bed's head, the night light pulled out and dropped below it
+    m.box((-0.98, -0.006, 0.3), (0.09, 0.012, 0.09), P_SOCKET, by_size=False)
+    m.box((-0.95, -0.1, 0.025), (0.07, 0.05, 0.05), P_NIGHT, by_size=False, rot=pk.rot_xyz(0, 0, 32))
+    m.cyl((-0.92, -0.12, 0.028), (-0.9, -0.13, 0.03), 0.026, 7, P_NIGHT, r1=0.02)
+    m.box((-0.99, -0.07, 0.012), (0.012, 0.03, 0.02), P_METAL, by_size=False, rot=pk.rot_xyz(0, 0, 32))
+    ob = m.to_object('SM_Flat_KidWall', mat, coll)
+    cols = pk.ucx('SM_Flat_KidWall', [((sx, -0.08, 1.31), (0.42, 0.16, 0.04))], coll)
+    return ob, cols, []
+
+
+def kid_floor(mat, coll):
+    """
+    The floor of a school night (pivot on the floor; parts spread over 1.6 x 1.2 m): the
+    school bag slumped open at (0, 0), its lunch tin beside it, a cardigan dropped half on
+    it; her shoes kicked off at (1.5, 1.0), one on its side.
+    """
+    m = pk.PMesh(atlas=N, density=160)
+
+    # the bag: a lofted slab leaning back, its flap open, a strap looping out
+    def bag(u, v):
+        w = 0.3 * (1 - 0.15 * v)
+        x = (u - 0.5) * w
+        bulge = 0.06 * math.sin(u * math.pi) * (0.6 + 0.4 * math.sin(v * math.pi))
+        return Vector((x, 0.04 + 0.11 * v - bulge, 0.01 + 0.32 * v * (1 - 0.1 * v)))
+    m.grid(bag, 4, 4, P_BAG)
+    m.grid(lambda u, v: bag(1 - u, v) + Vector((0, 0.1 - 0.06 * math.sin(u * math.pi), 0)), 4, 4, P_BAG)
+    m.box((0.0, -0.06, 0.12), (0.26, 0.012, 0.14), P_BAG, rot=pk.rot_xyz(-50, 0, 6))
+    m.tube([(-0.12, 0.08, 0.3), (-0.2, 0.0, 0.05), (-0.28, -0.12, 0.01), (-0.12, -0.18, 0.01)], 0.012, 4, P_BAG, caps=False)
+    # the lunch tin, lid ajar
+    m.box((0.28, -0.1, 0.045), (0.2, 0.13, 0.09), P_LUNCH, rot=pk.rot_z(-18))
+    m.box((0.3, -0.2, 0.06), (0.2, 0.012, 0.13), P_LUNCH, rot=pk.rot_xyz(-60, 0, -18))
+    # a cardigan dropped over the bag's foot
+    m.grid(lambda u, v: Vector((-0.32 + u * 0.42, -0.05 + v * 0.3, 0.02 + 0.05 * math.sin(u * 7 + v * 3) ** 2)), 4, 3, P_CHAIRFAB)
+    # her shoes, kicked off by the bed
+    for (x, y, a, side) in ((1.45, 1.0, 20, 0), (1.62, 0.9, 75, 1)):
+        R = pk.rot_xyz(0 if not side else 0, 90 if side else 0, a)
+        m.box((x, y, 0.03 if not side else 0.04), (0.07, 0.17, 0.06), P_SHOES, rot=R)
+    ob = m.to_object('SM_Flat_KidFloor', mat, coll)
+    cols = pk.ucx('SM_Flat_KidFloor', [((0, 0.05, 0.16), (0.34, 0.24, 0.32))], coll)
+    return ob, cols, []
+
+
+def crt_dead(mat, coll):
+    """
+    P.2: the living-room set after the night: the same cabinet, its glass dead (dark, the
+    window's grey bent across it, a crack), its mains cord pulled out of the wall and lying
+    out across the floor behind it with the plug at the end. The scene tips it on its side.
+    """
+    ob, cols, emits, socks = crt(mat, coll, name='SM_Flat_CRTDead', dead=True)
+    return ob, cols, emits, socks
 
 
 # ---------------------------------------------------------------------------
@@ -933,8 +1170,12 @@ def tv_cabinet(mat, coll):
     return ob, cols, []
 
 
-def crt(mat, coll):
-    """A 20-inch CRT: a woodgrain-effect cabinet, the tube's back tapering, a dark bezel (emit_screen)."""
+def crt(mat, coll, name='SM_Flat_CRT', dead=False):
+    """
+    A 20-inch CRT: a woodgrain-effect cabinet, the tube's back tapering, a dark bezel
+    (emit_screen). `dead`: the glass is part of the mesh, painted dead (P_DEADGLASS), and the
+    mains cord trails out of the back with its plug (crt_dead).
+    """
     m = pk.PMesh(atlas=N, density=200)
     W, Hh, D = 0.52, 0.44, 0.46
     f = -D / 2
@@ -952,13 +1193,28 @@ def crt(mat, coll):
     m.cyl((0, 0.05, Hh + 0.02), (-0.18, 0.12, Hh + 0.4), 0.003, 4, P_METAL)
     m.cyl((0, 0.05, Hh + 0.02), (0.16, 0.02, Hh + 0.42), 0.003, 4, P_METAL)
     m.box((0.06, 0.0, Hh + 0.001), (0.3, 0.24, 0.002), P_PILLOW)
-    ob = m.to_object('SM_Flat_CRT', mat, coll)
-    g = pk.PMesh(atlas=N, density=200)
     sx0, sx1, sz0, sz1 = -0.2, 0.15, 0.08, 0.37
 
     def fn(u, v):
         bul = 0.008 * (1 - (2 * u - 1) ** 2 * 0.7) * (1 - (2 * v - 1) ** 2 * 0.7)
         return Vector((sx0 + (sx1 - sx0) * u, f - 0.006 - bul, sz0 + (sz1 - sz0) * v))
+    if dead:
+        # the dead glass in the mesh itself (front -Y: the grid's winding faces it)
+        # both windings: whichever faces out is drawn, the other is culled
+        m.grid(fn, 6, 4, P_DEADGLASS)
+        m.grid(lambda u, v: fn(1 - u, v), 6, 4, P_DEADGLASS)
+        # the cord: out of the back, along the floor, the plug at its end
+        cord = [(0.08, D / 2, 0.12), (0.1, D / 2 + 0.12, 0.012), (0.3, D / 2 + 0.5, 0.008), (0.18, D / 2 + 0.95, 0.008), (0.32, D / 2 + 1.3, 0.008)]
+        m.tube(cord, 0.0045, 4, P_DARK)
+        m.box((0.33, D / 2 + 1.34, 0.014), (0.035, 0.05, 0.025), P_DARK, rot=pk.rot_z(-20))
+        for dx in (-0.008, 0.008):
+            m.box((0.34 + dx, D / 2 + 1.37, 0.014), (0.004, 0.02, 0.004), P_BRASS, by_size=False, rot=pk.rot_z(-20))
+    ob = m.to_object(name, mat, coll)
+    if dead:
+        socks = []
+        cols = pk.ucx(name, [((0, 0, Hh / 2), (W, D, Hh))], coll)
+        return ob, cols, [], socks
+    g = pk.PMesh(atlas=N, density=200)
     g.grid(fn, 6, 4, P_SNOW)
     glass = g.to_object('emit_screen', mat, coll)
     glass.parent = ob
@@ -966,27 +1222,38 @@ def crt(mat, coll):
         for poly in glass.data.polygons:
             poly.flip()
     socks = [socket('SOCKET_Light', ((sx0 + sx1) / 2, f - 0.12, (sz0 + sz1) / 2), ob, coll)]
-    cols = pk.ucx('SM_Flat_CRT', [((0, 0, Hh / 2), (W, D, Hh))], coll)
+    cols = pk.ucx(name, [((0, 0, Hh / 2), (W, D, Hh))], coll)
     return ob, cols, [glass], socks
 
 
 def chest_tv(mat, coll):
-    """The father's 12-inch set, dropped face down, its two belts cut and splayed, the tape torn."""
+    """
+    The father's 12-inch set after the night: fallen on its back in the hall, the dead glass
+    turned up to the grey light (P_DEADGLASS: dark, the window bent across it, cracked), its
+    two belts cut and splayed on the floor, the tape torn, the cut mains cord trailing.
+    """
     m = pk.PMesh(atlas=N, density=200)
     W, Hh, D = 0.36, 0.3, 0.3
-    # lying on its face: the face is the bottom (z 0), the back up
+    # lying on its back: the face is the top (z D), the tube's back on the floor
     m.box((0, 0, D / 2), (W, Hh, D), P_TVBACK)
-    m.box((0, 0, 0.004), (W - 0.01, Hh - 0.01, 0.008), P_CHEST_FACE, by_size=False)
-    m.box((0.0, 0.0, D + 0.02), (0.18, 0.14, 0.04), P_TVBACK)
+    m.box((0, 0, D - 0.004), (W - 0.01, Hh - 0.01, 0.008), P_CHEST_FACE, by_size=False)
+    gx0, gx1, gy0, gy1 = -0.14, 0.11, -0.11, 0.1
+    def glass(u, v):
+        return Vector((gx0 + (gx1 - gx0) * u, gy0 + (gy1 - gy0) * v, D + 0.002 + 0.006 * (1 - (2 * u - 1) ** 2 * 0.7) * (1 - (2 * v - 1) ** 2 * 0.7)))
+    m.grid(glass, 4, 3, P_DEADGLASS)
+    m.grid(lambda u, v: glass(1 - u, v), 4, 3, P_DEADGLASS)
+    for k, x in enumerate((0.135, 0.135)):
+        m.cyl((x, -0.04 + 0.07 * k, D), (x, -0.04 + 0.07 * k, D + 0.012), 0.012, 6, P_DARK)
     for s in (-1, 1):
-        # belt: over the back, cut, the loose ends lying out on the floor
-        m.box((0, s * 0.06, D + 0.003), (W + 0.02, 0.04, 0.006), P_LEATHER)
+        # belt: round the set's sides, cut, the loose ends lying out on the floor
         m.box((s * (W / 2 + 0.003), s * 0.06, D / 2), (0.006, 0.04, D), P_LEATHER)
         m.box((s * (W / 2 + 0.2), s * 0.09, 0.003), (0.36, 0.04, 0.006), P_LEATHER, rot=pk.rot_z(s * 12))
         m.box((s * (W / 2 + 0.38), s * 0.12, 0.006), (0.03, 0.05, 0.012), P_BRASS, rot=pk.rot_z(s * 12), by_size=False)
-    m.box((0.05, 0, D + 0.006), (0.06, Hh + 0.02, 0.004), P_TAPE)
-    m.box((-0.08, 0.02, D + 0.006), (0.05, 0.2, 0.004), P_TAPE, rot=pk.rot_z(20))
-    m.tube([(0.1, -Hh / 2, 0.1), (0.15, -Hh / 2 - 0.15, 0.01), (0.3, -Hh / 2 - 0.3, 0.01)], 0.005, 4, P_DARK)
+    m.box((W / 2 - 0.02, 0, D + 0.003), (0.05, Hh + 0.02, 0.004), P_TAPE)
+    m.box((-W / 2 + 0.03, 0.04, D - 0.04), (0.004, 0.18, 0.06), P_TAPE)
+    # the cut mains cord, out of the back and across the boards, the cut end frayed
+    m.tube([(0.1, Hh / 2, 0.08), (0.14, Hh / 2 + 0.12, 0.01), (0.34, Hh / 2 + 0.4, 0.008), (0.26, Hh / 2 + 0.7, 0.008)], 0.005, 4, P_DARK)
+    m.box((0.26, Hh / 2 + 0.71, 0.008), (0.012, 0.02, 0.008), P_BRASS, by_size=False)
     ob = m.to_object('SM_Flat_ChestTV', mat, coll)
     cols = pk.ucx('SM_Flat_ChestTV', [((0, 0, D / 2), (W, Hh, D))], coll)
     return ob, cols, []
@@ -1020,7 +1287,7 @@ def curtains(mat, coll):
 
 
 def coat_hooks(mat, coll):
-    """A hook rail on a wall (pivot on the wall at the rail's foot line, 1.7 m up is the rail): two coats, a kid's yellow raincoat, a school bag."""
+    """A hook rail on a wall (pivot on the wall at the rail's foot line, 1.7 m up is the rail): two coats, a kid's mustard raincoat, a bundled scarf."""
     m = pk.PMesh(atlas=N, density=128)
     m.box((0, -0.01, 1.7), (0.9, 0.02, 0.08), P_WOOD)
     for x in (-0.35, -0.12, 0.12, 0.35):
@@ -1035,7 +1302,7 @@ def coat_hooks(mat, coll):
     coat(-0.32, 1.0, 0.5, P_COAT)
     coat(-0.08, 0.95, 0.46, P_CHAIRFAB)
     coat(0.16, 0.62, 0.32, P_YELLOW)
-    m.box((0.36, -0.1, 1.38), (0.24, 0.12, 0.3), P_TOYS)
+    m.box((0.36, -0.1, 1.38), (0.24, 0.12, 0.3), P_CHAIRFAB)   # a scarf and hat, bundled
     m.box((0.36, -0.05, 1.56), (0.03, 0.03, 0.14), P_DARK)
     ob = m.to_object('SM_Flat_CoatHooks', mat, coll)
     cols = pk.ucx('SM_Flat_CoatHooks', [((0, -0.08, 1.2), (0.9, 0.16, 1.0))], coll)
@@ -1217,10 +1484,13 @@ def main():
     ob, cols, emits = shell_bedroom(m_shell, coll)
     built.append((ob, cols, emits, [], 'bedroom'))
     for fn in (bookcase, sofa, armchair, coffee_table, dining_table, dinner, radio, kitchen, fridge, calendar, wall_phone, photos,
-               tv_cabinet, chest_tv, rug, curtains, coat_hooks, drawings, kid_bed, kid_desk, toys, closet_inside):
+               tv_cabinet, chest_tv, rug, curtains, coat_hooks, drawings, kid_bed, kid_desk, toys, closet_inside,
+               kid_wall, kid_floor):
         ob, cols, emits = fn(m_props, coll)
         built.append((ob, cols, emits, [], 'prop'))
     ob, cols, emits, socks = crt(m_props, coll)
+    built.append((ob, cols, emits, socks, 'prop'))
+    ob, cols, emits, socks = crt_dead(m_props, coll)
     built.append((ob, cols, emits, socks, 'prop'))
     ob, cols, emits = dresser(m_props, coll)
     built.append((ob, cols, emits, [c for c in ob.children if c.name.startswith('SOCKET_')], 'prop'))

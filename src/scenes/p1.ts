@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import { createPS1Material } from '../rendering/ps1Material';
+import { createGlowMaterial } from '../assets/placeholderModels';
 import { FlatScene, CANDLES } from './flat/FlatScene';
 import { Takes, findMesh } from './flat/cast';
 import { TvBattery } from './flat/tvBattery';
@@ -15,8 +16,10 @@ import { TvBattery } from './flat/tvBattery';
  *  1. Opening, out of black (fadeIn 0: the scene fades itself in over FADE_IN s). Leah stands
  *     by the hall arch, the move locked (owner `p1:opening`), the look free. The father hunches
  *     over the barricade against the front door with an old set belted to his chest, the
- *     mother holds the small portable TV. p1_opening plays; at the end of "Leah, baby..." the
- *     mother puts the set in Leah's arms (it slides into the first-person hold).
+ *     mother holds the small portable TV. p1_opening plays; on "Leah, baby..." the mother
+ *     steps in and kneels to her daughter's eye line (A_Mother_KneelOffer, the set held out
+ *     in both hands); at the line's end she puts it in Leah's arms (it slides into the
+ *     first-person hold) and rises (A_Mother_Idle).
  *  2. "A long silence outside": the rain and the far siren drop out, the room tone with them;
  *     then the wet steps on the stairwell behind the front door (occluded), every TV in the
  *     flat flickers at once, the father turns: "Closet. Now." Objective p1_closet, flag
@@ -37,6 +40,13 @@ import { TvBattery } from './flat/tvBattery';
  *     static has stopped and he is gone; the hall candle with him. Silence. The mother screams
  *     "Leah!" once, off screen. Then nothing: only Leah's TV hisses in her arms. The view holds
  *     on the crack, a hard cut to black, the hiss carries over the black into P.2.
+ *     Mix: the sting is the scene's peak; the flicker that rides it comes in FLICKER_AFTER_STING
+ *     s later and lower (FLICKER_STING_VOL), so the two never sum into the safety clipper; the
+ *     scream is the loudest thing after it (M about -11..-12, over the dialogue, through the
+ *     wall: occluded, SCREAM_VOL).
+ * The battery lamp: a small strip on the set's front panel under the dials, with a soft halo
+ * so it reads at 320x240 (TV_LED_*): green; amber, blinking at 1.2 Hz, once the battery is
+ * low; red, blinking faster, near empty. REDUCE FLASHING: it pulses smoothly instead.
  * REDUCE FLASHING: the flickers dim and swell instead of strobing; no screen static spike.
  * Unreal: one Level Sequence per cutscene (p1_closet in cutscenes.json); beats 1-2 and 5 are
  * a Sequence driven from the level blueprint with the same timings (the constants below).
@@ -72,13 +82,31 @@ const TV_LIGHT = 0.55;
  * Where the set sits in her arms, camera space (m): low in the frame, hugged to her, the
  * screen turned up to her face (she watches the static: the battery shows in it).
  */
-const HOLD_AT = new THREE.Vector3(0.0, -0.27, -0.42);
+const HOLD_AT = new THREE.Vector3(0.0, -0.2, -0.42);
 const HOLD_TILT = -0.5;
 /** The thing in the hall: out of the parents' doorway, behind the candle, into the bathroom. */
 const FIGURE_FROM = new THREE.Vector3(-0.95, 0, -2.5);
 const FIGURE_TO = new THREE.Vector3(1.15, 0, -3.8);
 /** The father on guard at the end of the hall, his screen toward Leah's door. */
 const FATHER_GUARD = new THREE.Vector3(0.0, 0, -4.2);
+/** The mother's mark when she kneels to Leah (she steps in from her place by the table). */
+const MOTHER_KNEEL = new THREE.Vector3(0.04, 0, -0.02);
+/** Seconds she takes to step in and go down on one knee; and to rise after the hand-over. */
+const KNEEL_IN = 1.3;
+const RISE = 1.6;
+/** The flicker under the sting: later and lower, so the two never sum into a clip. */
+const FLICKER_AFTER_STING = 0.16;
+const FLICKER_STING_VOL = 0.35;
+/** The mother's scream (voice bus, from the living room through the hall and Leah's door). */
+const SCREAM_VOL = 3.2;
+const SCREAM_REF = 6;
+const SCREAM_OCCLUSION = 0.45;
+/** The battery lamp: a strip on the front panel (SM_PortableTV frame: +z front, +y up, m). */
+const TV_LED_AT: [number, number, number] = [0.066, 0.056, 0.0772];
+const TV_LED_SIZE: [number, number] = [0.034, 0.011];
+/** Blink rates (Hz): amber when low, red near empty (both well under 3 Hz). */
+const LED_BLINK_LOW = 1.2;
+const LED_BLINK_EMPTY = 2.2;
 
 type Phase = 'opening' | 'walk' | 'closet' | 'hold' | 'end' | 'fail';
 
@@ -95,6 +123,8 @@ const LED_AMBER = new THREE.Color('#ffb02a');
 const LED_RED = new THREE.Color('#ff2a14');
 const LED_DIM = new THREE.Color('#3a0804');
 const LED_OFF = new THREE.Color('#000000');
+const _hl = new THREE.Vector3();
+const _hr = new THREE.Vector3();
 
 export default class P1Scene extends FlatScene {
   readonly assets = [
@@ -119,6 +149,10 @@ export default class P1Scene extends FlatScene {
   private tvScreen!: THREE.MeshLambertMaterial;
   private tvLight!: THREE.PointLight;
   private tvLed!: THREE.MeshLambertMaterial;
+  private tvLedHalo!: THREE.MeshLambertMaterial;
+  /** The set rides in the mother's hands (placed between them each frame). */
+  private tvInHands = false;
+  private motherStep: { t: number; from: THREE.Vector3; fromYaw: number; toYaw: number } | null = null;
   /** First-person hold: a group following the player camera; `slot` is where the set sits. */
   private view = new THREE.Group();
   private slot = new THREE.Group();
@@ -204,12 +238,18 @@ export default class P1Scene extends FlatScene {
     // the light sits just off the glass, level with the case front (which it only grazes, so the
     // case never flares) and washes what faces the screen: the mother's front, Leah's face, walls
     this.lightOnSet();
-    // the battery lamp: a pinhead on the top by the dials (diegetic indicator; an emit_led slot
-    // on SM_PortableTV in the next art pass)
+    // the battery lamp: a strip on the front panel under the dials, facing her when she holds
+    // the set, and a soft halo round it so it reads at 320x240 (several pixels in the hold).
+    // The diegetic indicator (an emit_led slot on SM_PortableTV in the next art pass).
     this.tvLed = this.own(createPS1Material({ color: '#000000', emissive: '#7cff6a', noSnap: true }));
-    const led = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.005, 0.012), this.tvLed);
-    led.position.set(0.075, 0.166, 0.05);
+    const led = new THREE.Mesh(new THREE.BoxGeometry(TV_LED_SIZE[0], TV_LED_SIZE[1], 0.003), this.tvLed);
+    led.position.set(...TV_LED_AT);
     this.tv.add(led);
+    this.tvLedHalo = this.own(createGlowMaterial('#7cff6a', 0.55, false, 'radial'));
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(TV_LED_SIZE[0] * 2.6, TV_LED_SIZE[1] * 4.2), this.tvLedHalo);
+    halo.position.set(TV_LED_AT[0], TV_LED_AT[1], TV_LED_AT[2] + 0.003);
+    halo.renderOrder = 4;
+    this.tv.add(halo);
     this.tv.traverse((o) => {
       o.frustumCulled = false;
     });
@@ -225,30 +265,38 @@ export default class P1Scene extends FlatScene {
     this.view.visible = false;
   }
 
-  /** The set in the mother's hands (both hands at the waist, A_Mother_HoldTV). */
+  /**
+   * The set in the mother's hands (A_Mother_HoldTV at the waist, A_Mother_KneelOffer held out
+   * to Leah): it rides between her two hands, placed each frame (placeInHands), its screen
+   * turned the way she faces, so a change of take never leaves it hanging off one wrist.
+   */
   private tvToMother(): void {
-    const m = this.mother.obj;
-    m.updateMatrixWorld(true);
-    const hr = m.getObjectByName('hand_r');
-    const hl = m.getObjectByName('hand_l');
-    if (!hr || !hl) {
-      this.scene.add(this.tv);
-      this.tv.position.set(-0.15, 0.9, 0.2);
-      return;
-    }
-    const a = hr.getWorldPosition(new THREE.Vector3());
-    const b = hl.getWorldPosition(new THREE.Vector3());
-    const mid = a.add(b).multiplyScalar(0.5);
     this.scene.add(this.tv);
-    this.tv.position.set(mid.x, mid.y - 0.06, mid.z);
-    this.tv.rotation.set(0, m.rotation.y, 0);
-    // the screen faces Leah: the set is turned to her, as the mother shows it
-    this.tv.updateMatrixWorld(true);
-    hr.attach(this.tv);
+    this.tvInHands = true;
+    this.mother.obj.updateMatrixWorld(true);
+    this.placeInHands();
     this.lightOnSet();
   }
 
+  /** Between the mother's hands (no allocation): the base a little under the grip. */
+  private placeInHands(): void {
+    const m = this.mother.obj;
+    const hr = m.getObjectByName('hand_r');
+    const hl = m.getObjectByName('hand_l');
+    if (!hr || !hl) {
+      this.tv.position.set(m.position.x, 0.9, m.position.z - 0.25);
+      this.tv.rotation.set(0, m.rotation.y, 0);
+      return;
+    }
+    hr.getWorldPosition(_hr);
+    hl.getWorldPosition(_hl);
+    this.tv.position.set((_hr.x + _hl.x) * 0.5, (_hr.y + _hl.y) * 0.5 - 0.06, (_hr.z + _hl.z) * 0.5);
+    // the screen faces Leah: the set is turned to her, as the mother shows it
+    this.tv.rotation.set(0, m.rotation.y, 0);
+  }
+
   private tvToView(): void {
+    this.tvInHands = false;
     this.slot.add(this.tv);
     this.tv.position.set(0, -0.08, 0);
     this.tv.rotation.set(0, 0, 0);
@@ -267,6 +315,7 @@ export default class P1Scene extends FlatScene {
 
   /** The set in the huddled girl's arms (cutscene and P.2's pose). */
   private tvToHuddle(): void {
+    this.tvInHands = false;
     const b = this.huddle.obj;
     b.updateMatrixWorld(true);
     const hr = b.getObjectByName('hand_r');
@@ -290,7 +339,7 @@ export default class P1Scene extends FlatScene {
   enter(ctx: GameContext, spawnId?: string): void {
     Object.assign(ctx.player.tuning, YOUNG);
     super.enter(ctx, spawnId);
-    this.battery = new TvBattery(this.def.tvBattery ?? { walkSeconds: 26, runFactor: 2.4, start: 1, low: 0.3 });
+    this.battery = new TvBattery(this.def.tvBattery ?? { walkSeconds: 13, runFactor: 4, start: 1, low: 0.45 });
     // the player camera carries the first-person hold
     this.scene.add(ctx.player.camera);
     ctx.player.camera.add(this.view);
@@ -307,6 +356,9 @@ export default class P1Scene extends FlatScene {
       ctx.events.on('custom', (e) => this.onCustom(e.event)),
       ctx.events.on('cutscene:start', () => {
         this.view.visible = false;
+      }),
+      ctx.events.on('dialogue:line', (e) => {
+        if (e.id === 'p1_040_mother') this.kneelToHer();
       }),
       ctx.events.on('dialogue:lineEnd', (e) => {
         if (e.id === 'p1_040_mother') this.startHandover();
@@ -395,20 +447,41 @@ export default class P1Scene extends FlatScene {
     this.hiss = this.ctx.audio.play('sfx.p1.tv', { loop: true, volume: HISS_HELD, offset: 1.3, reverb: 0.05 });
   }
 
+  /** "Leah, baby": she steps in to her daughter and goes down on one knee, the set held out. */
+  private kneelToHer(): void {
+    if (this.phase !== 'opening' || this.motherStep) return;
+    const m = this.mother.obj;
+    const p = this.ctx.player.position;
+    const toYaw = Math.atan2(p.x - MOTHER_KNEEL.x, p.z - MOTHER_KNEEL.z);
+    this.motherStep = { t: 0, from: m.position.clone(), fromYaw: m.rotation.y, toYaw };
+    this.mother.takes.play('A_Mother_KneelOffer', KNEEL_IN);
+  }
+
   private startHandover(): void {
     if (this.handover || this.phase !== 'opening') return;
+    this.tvInHands = false;
     this.tv.updateMatrixWorld(true);
     this.handover = { t: 0, from: this.tv.matrixWorld.clone() };
     this.scene.attach(this.tv);
-    this.ctx.audio.play('sfx.p1.handover', { volume: 0.5, position: this.tv.getWorldPosition(new THREE.Vector3()) });
-    this.mother.takes.play('A_Mother_Idle', 0.9);
+    this.ctx.audio.play('sfx.p1.handover', { volume: 0.5, position: this.tv.getWorldPosition(_v) });
     this.startHiss();
+    // her hands stay out a beat after the set has gone, then she gets up
+    void this.wait(0.7).then((ok) => {
+      if (ok && this.phase === 'opening') this.mother.takes.play('A_Mother_Idle', RISE);
+    });
   }
 
-  /** Every screen in the flat stutters at once for `dur` s (sound: sfx.p1.flicker). */
-  private flickerAll(dur: number): void {
+  /**
+   * Every screen in the flat stutters at once for `dur` s (sound: sfx.p1.flicker at
+   * `volume`, `delay` s in: under the sting it comes in late and low, see FLICKER_*).
+   */
+  private flickerAll(dur: number, volume = 0.8, delay = 0): void {
     this.flickerK = dur;
-    this.ctx.audio.play('sfx.p1.flicker', { volume: 0.8 });
+    if (delay <= 0) this.ctx.audio.play('sfx.p1.flicker', { volume });
+    else
+      void this.wait(delay).then((ok) => {
+        if (ok) this.ctx.audio.play('sfx.p1.flicker', { volume });
+      });
   }
 
   private async fail(): Promise<void> {
@@ -503,7 +576,7 @@ export default class P1Scene extends FlatScene {
     if (!(await this.wait(2.6))) return;
     // the scare: every TV at once, the sting, black; his static stops, he is gone
     ctx.audio.play('sfx.scare.sting', { scare: true });
-    this.flickerAll(1.1);
+    this.flickerAll(1.1, FLICKER_STING_VOL, FLICKER_AFTER_STING);
     if (!(await this.wait(0.7))) return;
     this.heldBlack = 0.45;
     this.fatherDead = true;
@@ -518,7 +591,9 @@ export default class P1Scene extends FlatScene {
     this.crtLight.intensity = 0;
     ctx.audio.setRoomTone(0, 0.2);
     if (!(await this.wait(2.6))) return;
-    ctx.audio.play('sfx.p1.scream', { position: _v.set(-0.8, 1.5, -0.2), refDistance: 2.5, volume: 0.9 });
+    // the living room, through the hall and Leah's door: loud, dulled by the walls
+    const scream = ctx.audio.play('sfx.p1.scream', { position: _v.set(-0.8, 1.5, -0.2), refDistance: SCREAM_REF, volume: SCREAM_VOL, occlusion: true });
+    scream.setOcclusion(SCREAM_OCCLUSION, 0);
     if (!(await this.wait(8.5))) return;
     // then nothing: only her TV, hissing in her arms. The screen holds on the crack; cut to black
     this.phase = 'end';
@@ -550,6 +625,20 @@ export default class P1Scene extends FlatScene {
       this.battery.update(dt, moving, p.state.running);
       if (this.battery.dead) void this.fail();
     }
+    // the mother steps in to Leah and kneels (KNEEL_IN), the set riding in her hands
+    if (this.motherStep) {
+      const ms = this.motherStep;
+      ms.t += dt;
+      const u = Math.min(1, ms.t / KNEEL_IN);
+      const e = u * u * (3 - 2 * u);
+      this.mother.obj.position.lerpVectors(ms.from, MOTHER_KNEEL, e);
+      let dy = ms.toYaw - ms.fromYaw;
+      if (dy > Math.PI) dy -= Math.PI * 2;
+      else if (dy < -Math.PI) dy += Math.PI * 2;
+      this.mother.obj.rotation.y = ms.fromYaw + dy * e;
+      if (u >= 1) this.motherStep = null;
+    }
+    if (this.tvInHands) this.placeInHands();
     // the mother stays behind, out of sight, once Leah heads for her room
     if (this.phase === 'walk' && this.mother.obj.visible && p.position.z < -1.4 && !this.inView(this.mother.obj, 1.05)) this.mother.obj.visible = false;
 
@@ -600,13 +689,23 @@ export default class P1Scene extends FlatScene {
     this.tvScreen.userData.staticGain = 1.15 * b * fk * held;
     this.tvLight.intensity = TV_LIGHT * b * fk * held * (0.85 + 0.6 * (k - 0.82));
     if (this.hiss) this.hiss.setVolume(HISS_HELD * (b > 0.2 ? 0.6 + 0.4 * b : 0.15) * (held > 0 ? 1 : 0), 0.03);
-    // the battery lamp: green, amber when low, a slow red blink near empty
+    // the battery lamp: green; amber, blinking, once low; red, blinking faster, near empty.
+    // Calm (reduce flashing): a slow smooth pulse instead of the on/off blink.
     const lvl = this.battery.level;
     const led = this.tvLed;
-    if (lvl <= 0) led.emissive.copy(LED_OFF);
-    else if (lvl < this.battery.def.low * 0.45) led.emissive.copy(Math.floor(t * 2.2) % 2 ? LED_RED : LED_DIM);
-    else if (this.battery.low) led.emissive.copy(LED_AMBER);
-    else led.emissive.copy(LED_GREEN);
+    let on = 1;
+    if (lvl <= 0) {
+      led.emissive.copy(LED_OFF);
+      on = 0;
+    } else if (lvl < this.battery.def.low * 0.45) {
+      on = calm ? 0.55 + 0.45 * Math.sin(t * Math.PI * 2 * 0.6) : Math.floor(t * LED_BLINK_EMPTY * 2) % 2 ? 1 : 0;
+      led.emissive.copy(LED_DIM).lerp(LED_RED, on);
+    } else if (this.battery.low) {
+      on = calm ? 0.7 + 0.3 * Math.sin(t * Math.PI * 2 * 0.5) : Math.floor(t * LED_BLINK_LOW * 2) % 2 ? 1 : 0.12;
+      led.emissive.copy(LED_AMBER).multiplyScalar(on);
+    } else led.emissive.copy(LED_GREEN);
+    this.tvLedHalo.emissive.copy(led.emissive);
+    this.tvLedHalo.opacity = 0.55 * on * held;
 
     if (this.fatherScreen) {
       let g = this.fatherDead ? 0 : fk;

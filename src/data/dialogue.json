@@ -131,6 +131,7 @@
           "id": "1_1_010_halcyon",
           "speaker": "halcyon",
           "delivery": "broadcast",
+          "duration": 16.5,
           "text": "Good morning, citizens. Last night, zero suited citizens were lost in Districts Two through Nine. Zero. That's not luck. That's you, staying bright. In thirty days, we celebrate together. Unity Night. One city, one signal, no more fear."
         },
         { "id": "1_1_020_leah", "speaker": "leah", "direction": "to herself, rubbing her eyes", "delay": 0.9, "text": "No more fear. Sure." }
@@ -145,7 +146,8 @@
           "speaker": "halcyon",
           "delivery": "broadcast",
           "direction": "through the muted set",
-          "duration": 1.6,
+          "phone": true,
+          "duration": 1.8,
           "text": "Good morning, Leah."
         }
       ]
