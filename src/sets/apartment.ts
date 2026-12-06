@@ -3,6 +3,7 @@ import type { BaseScene, PropParts } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
+import { bakePropMesh } from '../core/props';
 
 /**
  * Leah's apartment: the hero set of Act 1 (1.1 by morning; 1.5-1.8 by night; 2.4/2.5).
@@ -16,7 +17,10 @@ import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderM
  * of the time of day (`ApartmentLight`, ApartmentSet.prelight); the pieces a scene moves
  * are separate models: the front door (opens), its two thumb turns and the chain (the
  * lock check), the photo (straightened on the way out), the suit on its hook (taken),
- * the two blankets (the wake-up), the CRT's picture (broadcast cards, OSD, ticker).
+ * the two blankets (the wake-up), the CRT's picture (broadcast cards, OSD, ticker). The moving
+ * pieces carry the same baked light, baked at rest (ApartmentSet.bakeMoving): the door and
+ * its locks by the landing's light under it and the daylight thrown across the room, the
+ * suit by its own standby glow and the charger's LED; no fifth real light.
  *
  * Unreal: one level (`L_Apartment`) with the static meshes at these transforms (metres
  * here, cm there; tools/export-unreal does not carry them: the transforms are this file),
@@ -55,13 +59,7 @@ interface Emitter {
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
-/** Set a model's material colour to a grey level (an unbaked moving piece toned into the room). */
-function tone(obj: THREE.Object3D, k: number): void {
-  obj.traverse((o) => {
-    const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined;
-    if ((o as THREE.Mesh).isMesh && m && !Array.isArray(m) && m.color) m.color.setScalar(k);
-  });
-}
+const _inv = new THREE.Matrix4();
 
 /** Fake light baked into the static pieces, by time of day. */
 const EMITTERS: Record<ApartmentLight, Emitter[]> = {
@@ -76,14 +74,25 @@ const EMITTERS: Record<ApartmentLight, Emitter[]> = {
     { p: [-2.62, 1.12, -2.2], radius: 1.25, col: [1.1, 0.62, 0.26], wrap: 0.2, pow: 1.8 },
     // the hood light over the hob
     { p: [2.55, 1.5, -1.05], radius: 1.3, col: [0.7, 0.5, 0.26], wrap: 0.2, dir: [0, -1, 0], pow: 1.6 },
-    // the landing's bulb leaking under the front door: a thin warm line on the boards
+    // the landing's bulb leaking under the front door: a thin warm line on the boards...
     { p: [1.65, 0.0, 2.43], radius: 0.55, col: [0.55, 0.36, 0.15], wrap: 0, pow: 2 },
+    // ...thrown up the inside of the leaf and onto the locks off the boards it lights
+    { p: [1.65, 0.03, 2.12], radius: 1.75, col: [0.62, 0.42, 0.2], wrap: 0.55, pow: 1.3 },
+    // the daylight that crosses the room lands grey on the south wall, the door and the suit
+    { p: [-0.3, 1.7, -2.5], radius: 7.8, col: [0.17, 0.19, 0.2], wrap: 0.4, dir: [0, 0, 1], pow: 0.9 },
+    // the suit's standby screen: a breath of cold static light on its straps, the wall round it, the door's edge
+    { p: [2.55, 1.41, 2.1], radius: 1.15, col: [0.2, 0.24, 0.24], wrap: 0.35, pow: 1.6 },
+    // the charger's red LED low on the wall: the outlet, the cable, a smear on the boards
+    { p: [2.45, 0.34, 2.32], radius: 0.6, col: [0.5, 0.1, 0.05], wrap: 0.2, pow: 2 },
   ],
   night: [
     { p: [-0.3, 1.5, -2.5], radius: 4.5, col: [0.05, 0.08, 0.1], wrap: 0.6, dir: [0, 0, 1], pow: 1.3 },
     { p: [-2.4, 0.8, -0.1], radius: 3.2, col: [0.22, 0.36, 0.62], wrap: 0.3, dir: [1, 0, 0], pow: 1.3 },
     { p: [-2.62, 1.12, -2.2], radius: 1.6, col: [1.4, 0.8, 0.32], wrap: 0.2, pow: 1.7 },
     { p: [1.65, 0.0, 2.43], radius: 0.6, col: [0.7, 0.45, 0.18], wrap: 0, pow: 2 },
+    { p: [1.65, 0.03, 2.12], radius: 1.75, col: [0.6, 0.38, 0.16], wrap: 0.55, pow: 1.4 },
+    { p: [2.55, 1.41, 2.1], radius: 1.3, col: [0.26, 0.3, 0.3], wrap: 0.35, pow: 1.5 },
+    { p: [2.45, 0.34, 2.32], radius: 0.7, col: [0.6, 0.12, 0.06], wrap: 0.2, pow: 2 },
   ],
 };
 
@@ -270,9 +279,6 @@ export class ApartmentSet {
 
     // ---- the moving pieces
     this.door = this.model('model.apt.front_door', APT.door.hinge as V3, 180, true);
-    // the moving pieces take no baked light: their paint is toned to sit in the room's
-    // (absolute values: the material is the asset cache's, shared by every load)
-    tone(this.door, day ? 0.74 : 0.56);
     this.thumbUpper = this.model('model.apt.lock_thumb', APT.lockUpper as V3, 180);
     this.thumbLower = this.model('model.apt.lock_thumb', APT.lockLower as V3, 180);
     this.door.updateMatrixWorld(true);
@@ -291,11 +297,45 @@ export class ApartmentSet {
     this.blanketLegs = this.model('model.apt.blanket_legs', APT.couch as V3, -90);
     this.blanketRumpled = this.model('model.apt.blanket_rumpled', APT.couch as V3, -90);
     this.blanketRumpled.visible = false;
+    // the moving pieces carry the room's baked light like the static ones (bake at rest)
+    for (const o of [this.door, this.chain, this.photo, this.suit, this.blanketLegs, this.blanketRumpled]) this.bakeMoving(o);
 
     this.buildScreenOverlays();
     this.buildLights();
     this.buildDecals();
     this.buildDust();
+  }
+
+  /**
+   * Bake the room's light (apartmentLight, this time of day) into a moving piece at its
+   * rest pose, the way placeProp bakes the static ones, so the door, its locks, the chain,
+   * the photo and the suit sit in the same light as the wall they hang on (the landing's
+   * light up the door, the suit's standby glow, the charger LED). Each mesh gets a baked
+   * copy of its geometry back in its own space and a set-owned material (the cached
+   * model's material is never touched). `emit_` parts keep theirs. Unreal: these actors
+   * are movable, lit by the level's lights and the Lightmass volume.
+   */
+  private bakeMoving(root: THREE.Object3D): void {
+    root.updateMatrixWorld(true);
+    const light = (x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 =>
+      apartmentLight(this.mode, x, y, z, nx, ny, nz, out);
+    const mats = new Map<THREE.Material, THREE.Material>();
+    root.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || (o as THREE.SkinnedMesh).isSkinnedMesh || o.name.startsWith('emit_') || Array.isArray(mesh.material)) return;
+      const src = mesh.material as THREE.MeshLambertMaterial;
+      const geo = bakePropMesh(mesh, light);
+      geo.applyMatrix4(_inv.copy(mesh.matrixWorld).invert());
+      this.ownGeos.push(geo);
+      mesh.geometry = geo;
+      mesh.userData.shared = true; // freed by dispose() here, not by the scene's traversal
+      let m = mats.get(src);
+      if (!m) {
+        m = this.mat(createPS1Material({ map: src.map, vertexColors: true, baked: true, side: src.side }));
+        mats.set(src, m);
+      }
+      mesh.material = m;
+    });
   }
 
   /** MUTE / POWER LOCKED and the crawl, laid on the CRT's glass (facing +X). */

@@ -352,6 +352,16 @@ export const SYNTH_LEVELS = {
   kidsRms500: 10 ** (-24 / 20),
   /** houseClatter (amb.1_4.clatter): cutlery, a plate, a chair, a cupboard; loudest 0.5 s -26 dBFS RMS. */
   clatterRms500: 10 ** (-26 / 20),
+  /**
+   * The apartment's locks (1.1), metal not drums: lockBolt (a deadbolt tried: the thumb turn
+   * snaps against the bolt that holds), lockUnlock (a lock turned back: the turn's click and
+   * the bolt sliding out of the strike), lockChain (a door chain shaken in its track: links
+   * clinking). Their energy sits in 1-6 kHz with a little body under 400 Hz (they lose
+   * <= 2 LU through a laptop's 180 Hz high-pass); each is levelled by its loudest 100 ms so
+   * a check plays about as loud as a walking step on her boards (measured in 1.1: bolt M
+   * ~-26, knob rattle and chain ~-24, her walk ~-26; peaks capped at -8 dBFS in the buffer).
+   */
+  lockRms100: 10 ** (-27 / 20),
 } as const;
 
 /** Render a named placeholder (one channel). Deterministic per name (seeded). */
@@ -401,6 +411,12 @@ export function synthNamed(name: AudioSynthName | string, sr: number): Float32Ar
       return synthKids(sr, 0x41d5);
     case 'houseClatter':
       return synthClatter(sr, 0xc1a7);
+    case 'lockBolt':
+      return synthLock(sr, 0x10cb, 'bolt');
+    case 'lockUnlock':
+      return synthLock(sr, 0x10cc, 'unlock');
+    case 'lockChain':
+      return synthLockChain(sr, 0x10cd);
     default:
       return null;
   }
@@ -2234,4 +2250,86 @@ function synthClatter(sr: number, seed: number): Float32Array<ArrayBuffer> {
     out[N - 1 - i] *= i / ramp;
   }
   return levelTo(out, sr, 0.5, SYNTH_LEVELS.clatterRms500);
+}
+
+/**
+ * 1.1's locks (SYNTH_LEVELS.lockRms100). A lock is a few metal impacts, each a short
+ * bright transient (band-passed noise, 2-5 kHz) into a cluster of small inharmonic metal
+ * modes (1.4-6.3 kHz, 10-40 ms) over a little body (a 260 Hz door-leaf knock, quiet):
+ *  - 'bolt': the thumb turn tried against a bolt that holds: the turn's click, then the
+ *    bolt knocking in the strike, then the turn springing back (three knocks in 0.25 s);
+ *  - 'unlock': turned back: a click, the bolt sliding out of the strike (a 90 ms metal
+ *    scrape), the stop.
+ */
+function synthLock(sr: number, seed: number, kind: 'bolt' | 'unlock'): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const len = Math.ceil(sr * (kind === 'bolt' ? 0.5 : 0.55));
+  const out = new Float32Array(len);
+  const modes = [new Resonator(1480 + r() * 60, 0.024, sr), new Resonator(2630 + r() * 80, 0.016, sr), new Resonator(3910 + r() * 90, 0.011, sr), new Resonator(6250 + r() * 120, 0.006, sr)];
+  const body = new Resonator(260, 0.03, sr);
+  const tick = new Biquad('bandpass', sr, 3400, 1.2);
+  const scrape = new Biquad('bandpass', sr, 4200, 2.5);
+  // [time, level, brightness 0..1]
+  const hits: Array<[number, number, number]> =
+    kind === 'bolt'
+      ? [[0, 0.7, 1], [0.085 + r() * 0.01, 1, 0.6], [0.24 + r() * 0.02, 0.5, 0.9]]
+      : [[0, 0.6, 1], [0.21 + r() * 0.02, 0.85, 0.5]];
+  const scrapeAt = 0.08;
+  let hi = 0;
+  let last = -1;
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    let x = 0;
+    if (hi < hits.length && t >= hits[hi][0]) {
+      x = hits[hi][1];
+      last = hi;
+      hi++;
+    }
+    const nz = r() * 2 - 1;
+    let s = 0;
+    const b = last >= 0 ? hits[last][2] : 1;
+    s += modes[0].run(x * 0.04) * 1.4 + modes[1].run(x * 0.04) * (1.2 * b + 0.4) + modes[2].run(x * 0.04) * 0.9 * b + modes[3].run(x * 0.04) * 0.5 * b;
+    s += body.run(x * 0.04) * 0.035; // an undamped 2-pole at 260 Hz has ~20 dB more gain than the modes: a knock under them, not a thud
+    if (last >= 0) s += tick.run(nz) * env(t - hits[last][0], 0.0002, 0.0025) * hits[last][1] * 0.9;
+    if (kind === 'unlock' && t >= scrapeAt && t < scrapeAt + 0.12) {
+      const u = (t - scrapeAt) / 0.12;
+      s += scrape.run(nz) * Math.sin(Math.PI * u) * 0.12 * (0.7 + 0.3 * Math.sin(t * 2 * Math.PI * 90));
+    }
+    out[i] = s;
+  }
+  return levelTo(out, sr, 0.1, SYNTH_LEVELS.lockRms100, 10 ** (-8 / 20));
+}
+
+/** A door chain shaken in its track: a dozen small link clinks over 0.45 s, thinning out. */
+function synthLockChain(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const len = Math.ceil(sr * 0.6);
+  const out = new Float32Array(len);
+  const links = [new Resonator(2900, 0.008, sr), new Resonator(4400, 0.006, sr), new Resonator(5800, 0.005, sr), new Resonator(3550, 0.007, sr)];
+  const slide = new Biquad('bandpass', sr, 5000, 1.5);
+  const hits: Array<[number, number, number]> = [];
+  let t0 = 0;
+  for (let k = 0; k < 12; k++) {
+    hits.push([t0, (1 - k / 14) * (0.6 + 0.4 * r()), Math.floor(r() * 4)]);
+    t0 += 0.018 + r() * 0.05;
+  }
+  const kick = new Float32Array(4);
+  let hi = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    const nz = r() * 2 - 1;
+    let s = 0;
+    kick.fill(0);
+    while (hi < hits.length && t >= hits[hi][0]) {
+      const [, lv, which] = hits[hi];
+      kick[which] += lv * 0.06;
+      kick[(which + 1) % 4] += lv * 0.03;
+      hi++;
+    }
+    for (let k = 0; k < 4; k++) s += links[k].run(kick[k]);
+    // the knob sliding in its track under the links
+    s += slide.run(nz) * 0.05 * env(t, 0.03, 0.18);
+    out[i] = s;
+  }
+  return levelTo(out, sr, 0.1, SYNTH_LEVELS.lockRms100 * 0.8, 10 ** (-12 / 20));
 }

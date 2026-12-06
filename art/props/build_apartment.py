@@ -36,7 +36,8 @@ One kit on two atlases, all built from code (propkit), each piece an Unreal stat
     SM_Apt_MailPile, SM_Apt_Bookshelf, SM_Apt_CeilingLight, SM_Apt_Calendar
 
 Atlases: T_ApartmentShell_D (256 px: floor, wallpaper, plaster, trim, the street) and
-T_ApartmentProps_D (256 px: everything in the room). The CRT's screen uses
+T_ApartmentProps_D (256 px: everything in the room; the photo's print is T_AptPhoto_D, 64 x 128,
+rendered from the cast by art/sets/build_apartment_photo.py). The CRT's screen uses
 T_HalcyonBroadcast_D (art/ui/build_halcyon_broadcast.py). Baked AO in the "Col" vertex colour.
 
 Room frame (three.js, the game's): x east, y up, -z north; the room is x -3..3, z -2.4..2.4,
@@ -386,7 +387,7 @@ def paint_props(path):
     Fl[18:28, 10:22] = p.hex('#f0c060')
     Fl[8:12, 4:28] = p.hex('#e8eef0')
     Fl[4:6, 6:26] = p.hex('#e8eef0')
-    # the photo of her parents: a seaside before the suits. A grey-green sea, a sand strip,
+    # (unused since the print became T_AptPhoto_D, kept for the atlas layout) the photo of her parents: a seaside before the suits. A grey-green sea, a sand strip,
     # a man and a woman, a small girl on his shoulders, all faded to the cyan side
     Ph = p.reg(P_PHOTO)
     p.fill(P_PHOTO, '#e4dccb')  # the print's white border
@@ -1523,21 +1524,27 @@ def hung_suit(mat, smat_off, coll):
     return ob, [em], [], socks
 
 
-def photo_frame(mat):
-    """Her parents, by the door: pivot at the nail (top centre), the frame hanging below it, front -Y."""
+def photo_frame(mat, photo_mat):
+    """
+    Her parents, by the door: pivot at the nail (top centre), the frame hanging below it,
+    front -Y. The print is its own material (M_AptPhoto, T_AptPhoto_D: rendered from the
+    cast by art/sets/build_apartment_photo.py), the frame the props atlas.
+    """
     m = pk.PMesh(density=320)
     W, Hh, T = 0.18, 0.24, 0.018
     c = Vector((0, -T / 2 - 0.002, -0.03 - Hh / 2))
     b = 0.022
     for (dx, dz, w, h) in ((0, Hh / 2 - b / 2, W, b), (0, -Hh / 2 + b / 2, W, b), (-W / 2 + b / 2, 0, b, Hh), (W / 2 - b / 2, 0, b, Hh)):
         m.box(c + Vector((dx, 0, dz)), (w, T, h), P_FRAME, by_size=False)
-    # the print in its mount: 4 x 4 cells so it never swims at examine distance
+    # the print in its mount: 4 x 4 cells so it never swims at examine distance (the whole of T_AptPhoto_D)
     pw, ph = W - 2 * b, Hh - 2 * b
-    m.grid(lambda u, v: c + Vector((-pw / 2 + pw * u, -T / 2 + 0.006, -ph / 2 + ph * v)), 4, 4, (130, 114, 158, 158))
+    pr = pk.PMesh(density=320)
+    pr.grid(lambda u, v: c + Vector((-pw / 2 + pw * u, -T / 2 + 0.006, -ph / 2 + ph * v)), 4, 4, (0, 0, 256, 256))
     m.box(c + Vector((0, T / 2 - 0.001, 0)), (W, 0.002, Hh), P_DARK, by_size=False)  # backing board
     m.tube([Vector((-W / 2 + 0.03, -0.004, -0.06)), Vector((0, -0.004, 0.0)), Vector((W / 2 - 0.03, -0.004, -0.06))], 0.0015, 3, P_CABLE, caps=False)  # string
     m.cyl((0, 0.0, 0.0), (0, -0.02, 0.003), 0.003, 4, P_METAL, caps=True)  # nail
     ob = m.to_object('SM_Apt_PhotoFrame', mat)
+    join_into(ob, pr.to_object('print', photo_mat))
     return ob, []
 
 
@@ -1649,6 +1656,8 @@ def main():
     emat = pk.make_material('M_ApartmentProps_Emit', props_img)
     semat = pk.make_material('M_ApartmentShell_Emit', shell_img)
     bmat = pk.make_material('M_TVBroadcast', bc_img)
+    ph_img = bpy.data.images.load(os.path.join(ROOT, 'art/textures/T_AptPhoto_D.png'))
+    phmat = pk.make_material('M_AptPhoto', ph_img)
     coll = bpy.context.scene.collection
 
     # (object, emits, colliders, sockets, ao: 'room' | 'prop' | 'flat' | None)
@@ -1691,7 +1700,7 @@ def main():
     add(bathroom_door(smat, pmat), 'flat')
     add(suit_hook(pmat, emat, coll))
     add(hung_suit(pmat, emat, coll), 'flat')
-    add(photo_frame(pmat), None)
+    add(photo_frame(pmat, phmat), None)
     add(console_table(pmat))
     add(mail_pile(pmat), 'flat')
     add(bookshelf(pmat))
@@ -1737,6 +1746,7 @@ def main():
     for img, rel in ((shell_img, 'T_ApartmentShell_D.png'), (props_img, 'T_ApartmentProps_D.png')):
         img.filepath = '//../textures/' + rel
     bc_img.filepath = '//../textures/T_HalcyonBroadcast_D.png'
+    ph_img.filepath = '//../textures/T_AptPhoto_D.png'
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'art/source/SM_Apartment.blend'), relative_remap=True)
 

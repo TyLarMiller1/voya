@@ -235,6 +235,32 @@ def huddle(t):
     return rots, {'pelvis': (0.0, 0.03, -0.47)}, pk.lids(BLINK, t)
 
 
+def huddle_look(t):
+    """
+    P.2, "I kept it on": the same huddle on the closet floor, the set hugged to her, but
+    her head lifted to the man kneeling in the doorway (up and a little to her right),
+    the shoulders still curled round the TV. A shaky breath.
+    """
+    br = 0.5 - 0.5 * math.cos(2 * math.pi * t / 2.0)
+    rk = math.sin(2 * math.pi * t / 6.0)
+    rots = [
+        ('pelvis', (1, 0, 0), -12.0),
+        ('thigh_l', (1, 0, 0), -116.0), ('thigh_r', (1, 0, 0), -112.0),
+        ('thigh_l', (0, 1, 0), 4.0), ('thigh_r', (0, 1, 0), -4.0),
+        ('calf_l', (1, 0, 0), 140.0), ('calf_r', (1, 0, 0), 134.0),
+        ('foot_l', (1, 0, 0), -18.0), ('foot_r', (1, 0, 0), -12.0),
+        ('spine_01', (1, 0, 0), 12.0 + 0.8 * rk),
+        ('spine_02', (1, 0, 0), 6.0 - 1.4 * br),
+        ('spine_03', (1, 0, 0), 2.0 - 1.2 * br),
+    ] + hug_arms(br, 1.4) + [
+        ('neck_01', (1, 0, 0), -6.0),
+        ('head', (1, 0, 0), -16.0 + 1.0 * br),
+        ('head', (0, 0, 1), 12.0),
+        ('head', (0, 1, 0), -5.0),
+    ]
+    return rots, {'pelvis': (0.0, 0.03, -0.47)}, pk.lids(BLINK, t * 1.3)
+
+
 def main():
     pk.new_scene()
     b = ck.Builder()
@@ -242,7 +268,8 @@ def main():
     body_ob = b.to_object(f'SK_{NAME}', sharp_angle=60)
     img = paint(os.path.join(ROOT, f'art/textures/T_{NAME}_D.png'))
     meshes = [(body_ob, ck.make_material(f'M_{NAME}', img))]
-    takes = [pk.Take('HoldTV', 4.0, hold_tv, plant=False), pk.Take('Huddle', 6.0, huddle, step=2, plant=False)]
+    takes = [pk.Take('HoldTV', 4.0, hold_tv, plant=False), pk.Take('Huddle', 6.0, huddle, step=2, plant=False),
+             pk.Take('HuddleLook', 6.0, huddle_look, step=2, plant=False)]
     ao, _, actions = pk.finish(NAME, 'leah_young.glb', meshes, HEAD, J, A_POSE, idle, 6.0, height=H, takes=takes)
     pk.previews(NAME, H, FLAGS, HEAD, ao, actions)
     pk.save_blend(NAME, img)

@@ -137,8 +137,8 @@ without touching the silhouette first:
 <blender python> art/build_okoye.py                # SK_Okoye        A_Okoye_Idle
 <blender python> art/build_okoye.py -- young       # SK_OkoyeYoung   A_OkoyeYoung_Idle, A_OkoyeYoung_Kneel
 <blender python> art/build_parents.py -- father    # SK_Father       A_Father_Idle, A_Father_Brace
-<blender python> art/build_parents.py -- mother    # SK_Mother       A_Mother_Idle, A_Mother_HoldTV, A_Mother_Kneel
-<blender python> art/build_leah_young.py           # SK_LeahYoung    A_LeahYoung_Idle, A_LeahYoung_HoldTV, A_LeahYoung_Huddle
+<blender python> art/build_parents.py -- mother    # SK_Mother       A_Mother_Idle, A_Mother_HoldTV, A_Mother_Kneel, A_Mother_KneelOffer
+<blender python> art/build_leah_young.py           # SK_LeahYoung    A_LeahYoung_Idle, A_LeahYoung_HoldTV, A_LeahYoung_Huddle, A_LeahYoung_HuddleLook
 <blender python> art/build_peter.py                # SK_Peter        A_Peter_Idle, A_Peter_SitStep, A_Peter_Talk
 <blender python> art/build_dana.py                 # SK_Dana         A_Dana_Idle, A_Dana_Stir, A_Dana_Talk
 <blender python> art/build_june.py                 # SK_June         A_June_Idle, A_June_Wave, A_June_Talk

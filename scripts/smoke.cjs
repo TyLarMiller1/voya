@@ -2097,6 +2097,128 @@ async function okoyeBench(browser) {
   await page.close();
 }
 
+/**
+ * Phase 3 fix round (prologue and 1.1): P.1's battery tuning, the readable held set and its
+ * amber LED (calm with REDUCE FLASHING); P.2's look-up take and the title sequence's room
+ * sound; 1.1's moving pieces baked into the room's light (the cached door material
+ * untouched), the photo's cast-rendered print, metal lock synths.
+ */
+async function prologueFixes(browser) {
+  let page = await newPage(browser, 'p1-fixes');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await frames(page, 6);
+  const led = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    const def = s.battery.def;
+    const green = s.tvLed.emissive.g > s.tvLed.emissive.r;
+    // the lamp on the held set's front sits well inside the frame (the set used to be cut off by the bottom edge)
+    let lamp = null;
+    s.view.traverse((o) => {
+      if (o.material === s.tvLed) lamp = o;
+    });
+    const p = lamp.position.clone();
+    lamp.getWorldPosition(p);
+    p.project(g.player.camera);
+    return { def, green, sy: +p.y.toFixed(3), halo: +s.tvLedHalo.opacity.toFixed(3) };
+  });
+  check('P.1 battery: walkSeconds 13, runFactor 4, low 0.45; the held set sits in view with a green lamp and its glow',
+    led.def.walkSeconds === 13 && led.def.runFactor === 4 && led.def.low === 0.45 && led.green && led.sy > -0.95 && led.halo > 0.2, JSON.stringify(led));
+  const blink = await page.evaluate(async () => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    s.battery.level = 0.3;
+    const sample = async () => {
+      const v = [];
+      for (let i = 0; i < 60; i++) {
+        await new Promise((r) => requestAnimationFrame(r));
+        v.push(s.tvLedHalo.opacity);
+      }
+      return v;
+    };
+    const hard = await sample();
+    const amber = s.tvLed.emissive.r > s.tvLed.emissive.b * 2 || s.tvLed.emissive.r === 0;
+    g.settings.set('reduceFlashing', true);
+    const calm = await sample();
+    g.settings.set('reduceFlashing', false);
+    return { hardMin: Math.min(...hard), hardMax: Math.max(...hard), calmMin: Math.min(...calm), amber };
+  });
+  check('P.1 low battery: the lamp blinks amber; with REDUCE FLASHING it only pulses (never goes dark)',
+    blink.amber && blink.hardMax > 0.3 && blink.hardMin < 0.1 && blink.calmMin > 0.2, JSON.stringify(blink));
+  check('no console errors (P.1 fixes)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  page = await newPage(browser, 'p2-fixes');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p2`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p2' && window.__game.state === 'cutscene');
+  const p2 = await page.evaluate(async () => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    g.events.emit('custom', { event: 'p2.look_up' });
+    g.events.emit('custom', { event: 'p2.title_room' });
+    await new Promise((r) => requestAnimationFrame(r));
+    const out = { take: s.leah.takes.currentName, birds: !!s.titleBirds, siren: !!s.titleSiren };
+    g.events.emit('custom', { event: 'p2.title_end' });
+    out.cleared = !s.titleBirds && !s.titleSiren;
+    return out;
+  });
+  check('P.2: young Leah lifts her head (A_LeahYoung_HuddleLook); the title sequence has its room (far birds, a siren) and lets it go',
+    p2.take === 'A_LeahYoung_HuddleLook' && p2.birds && p2.siren && p2.cleared, JSON.stringify(p2));
+  check('no console errors (P.2 fixes)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  page = await newPage(browser, '1_1-fixes');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_1' && window.__game.cutscenes.playing === '1_1_wake');
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  await frames(page, 4);
+  const apt = await page.evaluate(() => {
+    const g = window.__game;
+    const set = g.scenes.current.set;
+    const baked = (o) => {
+      let n = 0;
+      let ok = 0;
+      o.traverse((m) => {
+        if (!m.isMesh || m.name.startsWith('emit_')) return;
+        n++;
+        if (m.geometry.getAttribute('ps1Baked') && m.material.defines && 'PS1_BAKED' in m.material.defines) ok++;
+      });
+      return n > 0 && n === ok;
+    };
+    // the baked light on the door: lit by the landing's light under it and the window's throw
+    let lit = 0;
+    set.door.traverse((m) => {
+      const a = m.isMesh && m.geometry.getAttribute('ps1Baked');
+      if (a) for (let i = 0; i < a.count; i++) lit = Math.max(lit, a.getX(i));
+    });
+    const cached = g.assets.getModel('model.apt.front_door');
+    let cachedColor = null;
+    cached.traverse((m) => {
+      if (m.isMesh && cachedColor === null) cachedColor = m.material.color.getHex();
+    });
+    const maps = [];
+    set.photo.traverse((m) => {
+      if (m.isMesh && m.material.map) maps.push([m.material.map.image?.width, m.material.map.image?.height]);
+    });
+    return { door: baked(set.door), chain: baked(set.chain), photo: baked(set.photo), suit: baked(set.suit), lit: +lit.toFixed(3), cachedColor, maps };
+  });
+  check("1.1: the door, its locks, the chain, the photo and the suit carry the room's baked light (the cached door material untouched)",
+    apt.door && apt.chain && apt.photo && apt.suit && apt.lit > 0.25 && apt.cachedColor === 0xffffff, JSON.stringify(apt));
+  check("1.1: the parents' photo is the cast-rendered print (T_AptPhoto_D, 64 x 128)", apt.maps.some((s) => s[0] === 64 && s[1] === 128), JSON.stringify(apt.maps));
+  await aim(page, [1.3, 0, 0.9], [1.5, 1.2, 2.4]);
+  await shot(page, '1_1-door-lit.png');
+  check('no console errors (1.1 fixes)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function okoyeShop(browser) {
   const page = await newPage(browser, '1_2');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
@@ -2371,6 +2493,118 @@ async function noWebGL() {
   }
 }
 
+/**
+ * Character kits (art/lib/peoplekit.py, W6): every authored character loads from its GLB (not
+ * the placeholder), stays under 3,000 triangles with its screens and optional parts, keeps the
+ * part names and bones the game relies on and the takes scenes play by name; the three
+ * citizens are shorter than the suited figure, carry dimmed screens and the shared
+ * A_Citizen_Idle / A_Citizen_Walk. A lineup screenshot (characters-lineup.png).
+ */
+async function characterKits(browser) {
+  const page = await newPage(browser, 'characters');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const CAST = {
+    'model.figure': { parts: ['screen_front', 'screen_back'], takes: ['A_SuitedFigure_Idle'] },
+    'model.leah': { parts: ['suit', 'screen_front', 'screen_back'], takes: ['A_Leah_Idle', 'A_Leah_SitStep'] },
+    'model.peter': { parts: ['suit', 'badge', 'screen_front', 'screen_back'], takes: ['A_Peter_Idle', 'A_Peter_SitStep', 'A_Peter_Talk'] },
+    'model.dana': { parts: ['apron'], takes: ['A_Dana_Idle', 'A_Dana_Stir', 'A_Dana_Talk'] },
+    'model.milo': { parts: ['screen_front', 'screen_back'], takes: ['A_Milo_Idle', 'A_Milo_Talk'] },
+    'model.june': { parts: ['screen_front', 'screen_back'], takes: ['A_June_Idle', 'A_June_Wave', 'A_June_Talk'] },
+    'model.okoye': { parts: ['screen_front', 'screen_back'], takes: ['A_Okoye_Idle'] },
+    'model.okoye_young': { parts: ['screen_front'], takes: ['A_OkoyeYoung_Idle', 'A_OkoyeYoung_Kneel'] },
+    'model.father': { parts: ['screen_front'], takes: ['A_Father_Idle', 'A_Father_Brace'] },
+    'model.mother': { parts: [], takes: ['A_Mother_Idle', 'A_Mother_HoldTV', 'A_Mother_Kneel', 'A_Mother_KneelOffer'] },
+    'model.leah_young': { parts: [], takes: ['A_LeahYoung_Idle', 'A_LeahYoung_HoldTV', 'A_LeahYoung_Huddle', 'A_LeahYoung_HuddleLook'] },
+    'model.citizen.a': { parts: ['screen_front', 'screen_back'], takes: ['A_Citizen_Idle', 'A_Citizen_Walk'] },
+    'model.citizen.b': { parts: ['screen_front', 'screen_back'], takes: ['A_Citizen_Idle', 'A_Citizen_Walk'] },
+    'model.citizen.c': { parts: ['screen_front', 'screen_back'], takes: ['A_Citizen_Idle', 'A_Citizen_Walk'] },
+  };
+  const info = await page.evaluate(async (ids) => {
+    const g = window.__game;
+    await g.assets.preload(ids);
+    const out = {};
+    for (const id of ids) {
+      const m = g.assets.getModel(id);
+      let tris = 0;
+      const names = [];
+      const bones = new Set();
+      const gains = [];
+      m.updateMatrixWorld(true);
+      m.traverse((o) => {
+        names.push(o.name);
+        if (o.isBone) bones.add(o.name);
+        if (!o.isMesh) return;
+        const geo = o.geometry;
+        tris += (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
+        if (o.name.startsWith('screen_') && o.userData.screenGain !== undefined) gains.push(o.userData.screenGain);
+      });
+      // world-space height from the bind-pose bounding boxes
+      let ymin = Infinity;
+      let ymax = -Infinity;
+      m.traverse((o) => {
+        if (!o.isMesh) return;
+        o.geometry.computeBoundingBox();
+        const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);
+        ymin = Math.min(ymin, bb.min.y);
+        ymax = Math.max(ymax, bb.max.y);
+      });
+      out[id] = {
+        placeholder: !m.userData.animations,
+        tris,
+        names,
+        jaw: bones.has('jaw'),
+        lids: bones.has('eyelid_upper_l') && bones.has('eyelid_upper_r'),
+        takes: (m.userData.animations ?? []).map((c) => c.name),
+        gains,
+        height: ymax - ymin,
+      };
+    }
+    return out;
+  }, Object.keys(CAST));
+  const bad = [];
+  for (const [id, want] of Object.entries(CAST)) {
+    const got = info[id];
+    const why = [];
+    if (got.placeholder) why.push('placeholder');
+    if (!(got.tris < 3000)) why.push(`${got.tris} tris`);
+    const missing = want.parts.filter((p) => !got.names.includes(p));
+    if (missing.length) why.push(`missing ${missing.join(',')}`);
+    if (id !== 'model.figure' && !got.jaw) why.push('no jaw');
+    const takes = want.takes.filter((t) => !got.takes.includes(t));
+    if (takes.length) why.push(`missing takes ${takes.join(',')}`);
+    if (why.length) bad.push(`${id}: ${why.join('; ')}`);
+  }
+  const tris = Object.fromEntries(Object.entries(info).map(([id, v]) => [id.replace('model.', ''), v.tris]));
+  check('every character GLB loads under 3,000 triangles with its parts, jaw and takes', bad.length === 0, bad.length ? bad.join(' | ') : JSON.stringify(tris));
+  const fig = info['model.figure'].height;
+  const cit = ['a', 'b', 'c'].map((k) => info[`model.citizen.${k}`]);
+  check(
+    'citizens: three variants shorter than the suited figure, dimmed screens (screenGain < 1)',
+    cit.every((c) => c.height < fig - 0.1 && c.gains.length === 2 && c.gains.every((x) => x > 0 && x < 1)) && new Set(cit.map((c) => c.height.toFixed(2))).size === 3,
+    JSON.stringify({ figure: fig.toFixed(2), citizens: cit.map((c) => c.height.toFixed(2)), gains: cit.map((c) => c.gains) }),
+  );
+  // a lineup in front of the camera: the figure, the three citizens, Leah, Peter
+  await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current.scene;
+    const ids = ['model.figure', 'model.citizen.a', 'model.citizen.b', 'model.citizen.c', 'model.leah', 'model.peter'];
+    window.__lineup = ids.map((id, i) => {
+      const m = g.assets.getModel(id);
+      m.position.set(-2.5 + i * 1.0, 0, -4.2);
+      m.rotation.y = 0;
+      sc.add(m);
+      return m;
+    });
+    g.player.teleport([0, 0, 0.6], 0);
+  });
+  await frames(page, 6);
+  await shot(page, 'characters-lineup.png');
+  await page.evaluate(() => window.__lineup.forEach((m) => m.removeFromParent()));
+  check('no console errors (characters run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   // Run vite's own entry with node (no npx wrapper) in its own process group,
@@ -2391,7 +2625,7 @@ async function noWebGL() {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, walkToWork, okoyeShop, okoyeBench, stayBright, cutscene };
+    const CHECKS = { characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, prologueP1, prologueP2, prologueFixes, walkToWork, okoyeShop, okoyeBench, stayBright, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -2419,10 +2653,12 @@ async function noWebGL() {
       await endCard(browser);
       await engineFixes(browser);
       await stayBright(browser);
+      await prologueFixes(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
+      await characterKits(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {

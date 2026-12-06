@@ -2163,10 +2163,30 @@ def finish(name, glb, meshes, H, J, a_pose, pose_fn, seconds, extra_mats=None, a
     return ao, tris, actions
 
 
-def render_previews(out_prefix, height, views=(('front', 0), ('threequarter', 35), ('side', 90), ('back', 180)), res=512, head=None, frame=0):
+def posed_z_range(frame=0):
+    """The (lowest, highest) z of every visible mesh as posed at `frame` (frames a sit or a kneel)."""
+    sc = bpy.context.scene
+    sc.frame_set(frame)
+    dg = bpy.context.evaluated_depsgraph_get()
+    lo, hi = 1e9, -1e9
+    for ob in sc.objects:
+        if ob.type != 'MESH' or ob.hide_render:
+            continue
+        ev = ob.evaluated_get(dg)
+        me = ev.to_mesh()
+        for v in me.vertices:
+            z = (ob.matrix_world @ v.co).z
+            lo, hi = min(lo, z), max(hi, z)
+        ev.to_mesh_clear()
+    return lo, hi
+
+
+def render_previews(out_prefix, height, views=(('front', 0), ('threequarter', 35), ('side', 90), ('back', 180)), res=512, head=None, frame=0,
+                    zrange=None):
     """
     Review renders: orthographic, framed to the figure (it fills ~92 % of the frame
-    height), a key, a fill and a cold rim; plus head close-ups when `head` = (z, size).
+    height; `zrange` (lo, hi) frames that span instead of 0..height), a key, a fill and a
+    cold rim; plus head close-ups when `head` = (z, size).
     """
     sc = bpy.context.scene
     sc.frame_set(frame)
@@ -2196,7 +2216,8 @@ def render_previews(out_prefix, height, views=(('front', 0), ('threequarter', 35
         sc.collection.objects.link(lo)
         lights.append(lo)
     out = []
-    shots = [(n, d, height / 2, height * 1.08) for n, d in views]
+    lo, hi = zrange or (0.0, height)
+    shots = [(n, d, (lo + hi) / 2, (hi - lo) * 1.08) for n, d in views]
     if head:
         shots += [('head_front', 0, head[0], head[1]), ('head_threequarter', 35, head[0], head[1])]
     for name, deg, tz, size in shots:
@@ -2237,7 +2258,8 @@ def previews(name, height, flags, H=None, ao=None, actions=()):
     if ao is not None:
         for act in actions[1:]:
             ao.animation_data.action = act
-            render_previews(f'{prefix}_{act.name.split("_")[-1]}', height, views=(('front', 0), ('threequarter', 35), ('side', 90)))
+            render_previews(f'{prefix}_{act.name.split("_")[-1]}', height, views=(('front', 0), ('threequarter', 35), ('side', 90)),
+                            zrange=posed_z_range(0))
         if actions:
             ao.animation_data.action = actions[0]
     bpy.context.scene.frame_set(0)

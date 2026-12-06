@@ -22,7 +22,8 @@ hand_r by the scene.
 Takes: A_Mother_Idle (6 s), A_Mother_HoldTV (4 s loop: both hands in front at the
 waist holding the small set, elbows in, shoulders up), A_Mother_Kneel (6 s loop: down
 on her left knee, leaning in to close the closet door, the right hand forward at
-door height).
+door height), A_Mother_KneelOffer (6 s loop: the same kneel facing Leah, both hands
+forward at chest height offering her the set; P.1's hand-over).
 
 The jaw is left unkeyed (the game drives it).
 """
@@ -419,6 +420,33 @@ def kneel(t):
     return rots, {'pelvis': (0.0, -0.02, -(B.knee_z + 0.03))}, pk.lids(BLINK, t)
 
 
+def kneel_offer(t):
+    """
+    P.1, "Leah, baby. Hold this against you": down on her left knee in front of her
+    daughter, eye to eye with a nine-year-old, both hands forward at chest height
+    offering the small set (the scene parents SM_PortableTV to hand_r), elbows in, her
+    head tipped a little to one side. A slow held breath; the hands tremble a little.
+    """
+    br = 0.5 - 0.5 * math.cos(2 * math.pi * t / 3.0)
+    tr = math.sin(2 * math.pi * t * 1.5) * 0.4
+    rots = [
+        ('pelvis', (1, 0, 0), 4.0),
+        ('thigh_r', (1, 0, 0), -82.0), ('calf_r', (1, 0, 0), 84.0), ('foot_r', (1, 0, 0), -2.0),
+        ('thigh_l', (1, 0, 0), 8.0), ('calf_l', (1, 0, 0), 88.0), ('foot_l', (1, 0, 0), 40.0), ('ball_l', (1, 0, 0), -45.0),
+        ('spine_01', (1, 0, 0), 6.0), ('spine_02', (1, 0, 0), 5.0 - 0.8 * br), ('spine_03', (1, 0, 0), 4.0 - 0.6 * br),
+        ('clavicle_l', (0, 0, 1), -6.0), ('clavicle_r', (0, 0, 1), 6.0),
+        ('clavicle_l', (0, 1, 0), -2.0 - 1.0 * br), ('clavicle_r', (0, 1, 0), 2.0 + 1.0 * br),
+        ('upperarm_l', (0, 1, 0), A_POSE + ARM_IN - 6.0), ('upperarm_r', (0, 1, 0), -A_POSE - ARM_IN + 6.0),
+        ('upperarm_l', (1, 0, 0), -30.0 + tr), ('upperarm_r', (1, 0, 0), -30.0 + tr),
+        ('lowerarm_l', (1, 0, 0), -78.0), ('lowerarm_r', (1, 0, 0), -78.0),
+        ('lowerarm_l', (0, 0, 1), -40.0), ('lowerarm_r', (0, 0, 1), 40.0),
+        ('hand_l', (0, 0, 1), -18.0), ('hand_r', (0, 0, 1), 18.0),
+        ('neck_01', (1, 0, 0), -2.0),
+        ('head', (1, 0, 0), -6.0 + 0.8 * br), ('head', (0, 1, 0), 6.0),
+    ]
+    return rots, {'pelvis': (0.0, -0.03, -(B.knee_z + 0.03))}, pk.lids(BLINK, t * 0.8)
+
+
 def main():
     pk.new_scene()
     b = ck.Builder()
@@ -430,7 +458,8 @@ def main():
     if FATHER:
         takes = [pk.Take('Brace', 4.0, brace, plant=False)]
     else:
-        takes = [pk.Take('HoldTV', 4.0, hold_tv, plant=False), pk.Take('Kneel', 6.0, kneel, step=2, plant=False)]
+        takes = [pk.Take('HoldTV', 4.0, hold_tv, plant=False), pk.Take('Kneel', 6.0, kneel, step=2, plant=False),
+                 pk.Take('KneelOffer', 6.0, kneel_offer, step=2, plant=False)]
     ao, _, actions = pk.finish(NAME, f'{NAME.lower()}.glb', meshes, HEAD, J, A_POSE, idle, 6.0, height=H, takes=takes)
     pk.previews(NAME, H, FLAGS, HEAD, ao, actions)
     pk.save_blend(NAME, img)
