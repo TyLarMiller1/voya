@@ -35,10 +35,10 @@ export type FoleyLevel = readonly [number, 'M' | 'S', number];
  * street bed; now M ~-23 there, about a heavy step), clockTick +2 dB
  * (the dusk time skip was carried by an inaudible beep), shopHum +1.5 dB and with
  * 300 Hz-1 kHz content (the 1.2 bed vanished on laptop speakers); closetOpen -5.2 dB and
- * frontDoorOpen -4 dB (FEEL r3 #7: P.2's closet door and 1.1's front door landed at M -15.8 /
+ * frontDoorOpen -4 dB (P.2's closet door and 1.1's front door landed at M -15.8 /
  * -17.1 at the output, within 3-4 LU of the dialogue anchor; now about a heavy step, M ~-21,
  * and the cut's own tone carries the accent); clockTick and clockTock (the tock, added r3)
- * soft-limited at -9 dBFS peak in the buffer (FEEL r3 #9: the dusk ticks rode the gameplay
+ * soft-limited at -9 dBFS peak in the buffer (the dusk ticks rode the gameplay
  * ceiling at -5.3 dBFS, every peak the same; now each take's level shows). The gusting/variable
  * beds (winds, traffic, wires, the flat's city and room, the siren) are matched by their
  * integrated loudness in play, measured at the output against the old placeholders: a
@@ -796,7 +796,7 @@ const tvWarp: Render = (sr, r, sec) =>
   });
 
 /**
- * A suit's static bursting on beside her, built as dread, not a jump scare (FEEL r3 #6: it
+ * A suit's static bursting on beside her, built as dread, not a jump scare (it
  * hit +25 dB inside one 100 ms block after the hush): it enters ~8 dB down with a 90 ms
  * attack (no slam), swells to full over BURST_SWELL s while the crackle thickens, holds,
  * then falls away; the suit's 60 Hz rasp under band-limited hiss. Played after suitWarn
@@ -1401,7 +1401,7 @@ const clockTick: Render = (sr, r) => {
  * The other half of the escapement: the tock. The pallet leaves the wheel on the other side,
  * a duller strike lower in the case (its modes ~12 % down, a softer second click, less of the
  * bright tick), so a clock heard for a while goes tick-tock, never the same knock twice
- * (FEEL r3 #9: the dusk time skip ticked one identical sample every second).
+ * (the dusk time skip ticked one identical sample every second).
  */
 const clockTock: Render = (sr, r) => {
   const out = new Float32Array(len(sr, 0.28));

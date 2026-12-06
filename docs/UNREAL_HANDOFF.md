@@ -226,14 +226,25 @@ import them into separate folders, or rename one at the source.
   they are outside the retarget chains. A scene holds them open (or blinks them on cue) with
   `src/scenes/shared/eyelids.ts` (EyeLids: `hold(open)`, `blink()`, applied after the idles):
   an AnimBP layer over the takes' lids driven by a Sequencer float track.
-- **Textures** (`art/textures/T_<Name>_D.png`, 256 px; `T_Leah_D` 512 px, its face painted at 2x): Filter Nearest, No Mipmaps, compression
+- **Textures**: import the shipped atlases in `art/textures/T_<Name>_D.png` (64-256 px; every one,
+  `T_Leah_D` included, is 256 px or less). `art/textures/hires/` holds higher-resolution paint
+  sources (`T_Leah_D` at 512 px, its face painted at 2x), downsampled into the shipped files: keep
+  them for repaints, do not import them. Settings: Filter Nearest, No Mipmaps, compression
   UserInterface2D, sRGB on. Material: BaseColor = texture x vertex colour. The FBX never embeds
-  them. The web GLBs do not embed them either: every exporter ends with `glbkit.finish_glb`
+  them; it references each atlas by a path relative to the FBX into `art/textures`
+  (`../../textures/T_Leah_D.png` from `art/export/unreal/`, `../../../textures/...` from `props/`,
+  `../../../../textures/...` from `props/city/`: `charkit.fbx_texture_paths`), so Unreal's importer finds
+  them from any checkout and the FBX bytes do not depend on where it was built; `npm test`
+  (`tests/fbxExport.test.ts`) fails on an absolute texture path or one that does not resolve to
+  `art/textures`. The web GLBs do not embed them either: every exporter ends with `glbkit.finish_glb`
   (`art/lib/glbkit.py`), which writes each atlas once to `public/assets/textures/models/T_<Name>_D.png`
-  and points the GLB's image at it by a relative `uri`; AssetManager shares one texture per file
-  (one fetch, decode and upload however many props use the atlas: 11.4 MB of embedded copies became
-  1.8 MB of shared files). `npm test` (`tests/glbAssets.test.ts`) fails on an embedded image or a
-  missing file; `python3 art/lib/glbkit.py public/assets/models` fixes a GLB written without it.
+  (byte for byte its `art/textures` source: a GLB carrying another picture under that name fails the
+  export, no hashed fork is ever written) and points the GLB's image at it by a relative `uri`;
+  AssetManager shares one texture per file (one fetch, decode and upload however many props use the
+  atlas: 11.4 MB of embedded copies became 1.8 MB of shared files). `npm test`
+  (`tests/glbAssets.test.ts`) fails on an embedded image, a missing file, a name that is not
+  `T_<Name>_D.png`, a shipped PNG that differs from its source or one no GLB references;
+  `python3 art/lib/glbkit.py public/assets/models` fixes a GLB written without it.
 - **Names:** exported node and mesh names are plain: never a Blender name-collision suffix
   (`SOCKET_Hinge.001`), which Unreal would import as a socket a Blueprint looking up `Hinge` never
   finds. `propkit.plain_names` gives every exported prop its plain names (the flat's four doors are

@@ -64,7 +64,7 @@ export class SaveSystem implements System {
   /**
    * The save, or null if there is none, it is corrupt, or nothing playable is left of it.
    * A save names a scene of scenes.json; whether that scene has a file in this build is
-   * settled by resolveSaveScene (ENG r6 #1): a save outliving a deploy whose scene list
+   * settled by resolveSaveScene: a save outliving a deploy whose scene list
    * differs never drops the player into the title backdrop. See resolveSaveScene.
    */
   load(): SaveData | null {
@@ -140,7 +140,7 @@ export class SaveSystem implements System {
 
   /**
    * The demo has been finished (the end screen): the save is cleared, so the title offers a
-   * new game, never CONTINUE back into the last scene before the end (FEEL r1 #11). Chosen
+   * new game, never CONTINUE back into the last scene before the end. Chosen
    * over a "completed" mark: the demo has one path and nothing to carry into a second run,
    * and a cleared save is the state every other part of the flow already handles. The full
    * game (chapter select, NG+) would keep a completed mark here instead.
@@ -159,7 +159,7 @@ export class SaveSystem implements System {
 }
 
 /**
- * Map a parsed save onto the scenes this build can play (pure; unit-tested; ENG r6 #1).
+ * Map a parsed save onto the scenes this build can play (pure; unit-tested).
  *
  * - The saved scene has a scene file: the save as it is.
  * - It is in scenes.json "order" but has no file in this build (a save from a build with

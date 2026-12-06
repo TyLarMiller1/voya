@@ -7,24 +7,30 @@
  *    and emit_ meshes parented to the mesh, nothing else, no Blender ".001" suffix, metres (0-20);
  *  - SK_ characters: human-sized in metres (the first-person arms 0.3-1.2), armature at scale 1;
  *    their AnimationStacks are exactly the GLB's animations (by name), idle A_<Name>_Idle, every
- *    take A_<Name>_<Take> (ENG r6 #4); a static mesh carries no take in either file;
+ *    take A_<Name>_<Take>; a static mesh carries no take in either file;
  *  - one GLB for each FBX and one FBX for each GLB, at the same relative path
  *    (art/export/unreal/<dir>/X.fbx <-> public/assets/models/<dir>/X.glb), except that the city
  *    kit's art/export/unreal/props/city/ ships as public/assets/models/city/ (FOLDER_MAP).
  *    Paths, not bare names: SM_StreetLamp exists twice (the apartment's lamp column in props/,
  *    the city kit's in props/city/), two different meshes;
- *  - each pair is the same mesh (ENG r7 #7): visible triangles within GEO_TOLERANCE (2 %: n-gons
+ *  - every texture path (Texture FileName/RelativeFilename, Video Path/RelativeFilename) is
+ *    relative to the FBX and resolves to an existing atlas in art/textures
+ *    (charkit.fbx_texture_paths): an absolute path into some checkout, or a bare name expecting a
+ *    PNG beside the FBX, leaves Unreal with untextured materials and makes the bytes depend on
+ *    where the file was exported;
+ *  - each pair is the same mesh: visible triangles within GEO_TOLERANCE (2 %: n-gons
  *    triangulate alike, a degenerate face may drop) and UCX_ hull triangles exactly equal, so a GLB
  *    re-exported alone (or a hand-swapped file) fails CI next to a stale FBX.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { characterErrors, fbxFacts, fbxTriangles, glbAnimations, glbTriangles, propErrors, takeErrors } from './fbx';
+import { characterErrors, fbxFacts, fbxTexturePaths, fbxTriangles, glbAnimations, glbTriangles, propErrors, takeErrors, texturePathErrors } from './fbx';
 
 const ROOT = join(__dirname, '..');
 const FBX_DIR = join(ROOT, 'art/export/unreal');
 const GLB_DIR = join(ROOT, 'public/assets/models');
+const TEXTURES_DIR = join(ROOT, 'art/textures');
 
 function walk(dir: string, ext: string): string[] {
   const out: string[] = [];
@@ -80,6 +86,30 @@ describe('committed Unreal FBX exports', () => {
     expect(bad).toEqual([]);
     expect(props).toBeGreaterThan(0);
     expect(chars).toBeGreaterThan(0);
+  });
+
+  it('every texture path is relative and resolves to an atlas in art/textures', () => {
+    const bad: string[] = [];
+    let refs = 0;
+    for (const f of fbxs) {
+      const r = fbxTexturePaths(readFileSync(f));
+      refs += r.length;
+      const errors = texturePathErrors(r, dirname(f), TEXTURES_DIR, existsSync);
+      if (errors.length) bad.push(`${key(FBX_DIR, f, '.fbx')}: ${[...new Set(errors)].slice(0, 3).join('; ')}`);
+    }
+    expect(bad).toEqual([]);
+    expect(refs, 'texture references checked').toBeGreaterThan(100);
+  });
+
+  it('the texture path check catches an absolute path, a bare name and a missing atlas', () => {
+    const dir = join(FBX_DIR, 'props');
+    const has = (p: string) => p.endsWith('/T_CastProps_D.png');
+    const ok = [{ where: 'Texture t FileName', path: '../../../textures/T_CastProps_D.png' }];
+    expect(texturePathErrors(ok, dir, TEXTURES_DIR, has)).toEqual([]);
+    expect(texturePathErrors([{ where: 'w', path: '/home/x/art/textures/T_CastProps_D.png' }], dir, TEXTURES_DIR, has).join()).toMatch(/absolute/);
+    expect(texturePathErrors([{ where: 'w', path: 'C:\\art\\T_CastProps_D.png' }], dir, TEXTURES_DIR, has).join()).toMatch(/absolute/);
+    expect(texturePathErrors([{ where: 'w', path: 'T_CastProps_D.png' }], dir, TEXTURES_DIR, has).join()).toMatch(/does not point into art\/textures/);
+    expect(texturePathErrors([{ where: 'w', path: '../../../textures/T_Gone_D.png' }], dir, TEXTURES_DIR, has).join()).toMatch(/does not resolve/);
   });
 
   it('pairs every FBX with the GLB at the same path, and every GLB with an FBX', () => {

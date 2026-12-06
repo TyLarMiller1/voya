@@ -142,7 +142,7 @@ export class InteractionSystem implements System {
 
   update(_dt: number, ctx: GameContext): void {
     // a progression line (dialogue.json "progression") is held like a locked one: nothing can be used
-    // while the scene's progress waits on it, so no examine or cutscene can cut it (ENG r2 #1)
+    // while the scene's progress waits on it, so no examine or cutscene can cut it
     // a first-person arms take in progress (ViewArms: the hand on its way to a lock) holds the prompt too
     if (ctx.state !== 'playing' || !ctx.player.controlsCamera || ctx.dialogue.inputLocked || ctx.dialogue.progressionPlaying || ctx.player.arms?.playing) {
       this.target = null;

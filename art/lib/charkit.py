@@ -17,6 +17,7 @@ two axes a and b. For vertical parts a = +X (character's left) and b = -Y
 and runs left, front, right: the UV seam is at the back.
 """
 
+import contextlib
 import math
 import os
 import bpy
@@ -1626,8 +1627,11 @@ def export_fbx_unreal(path, objs, height_range=(1.0, 2.5)):
     forward (UpAxis +Z, FrontAxis +Y, CoordAxis -X), i.e. Blender's frame: the
     character faces -Y, which Unreal's import (Convert Scene on, Force Front
     XAxis off) maps to its +Y, the way the UE5 Mannequin faces. No leaf bones,
-    deform bones only, nothing embedded. assert_fbx_unreal() reads the written
-    file back and fails the build if any of that is not so.
+    deform bones only, nothing embedded: every texture is referenced by a path
+    relative to the FBX into art/textures (fbx_texture_paths), so the file
+    resolves in any checkout and its bytes do not depend on where it was built.
+    assert_fbx_unreal() reads the written file back and fails the build if any
+    of that is not so.
 
     The armature's action is exported as one take named exactly after the action
     (`A_<Name>_Idle`): it is put on an NLA strip of that name for the export (the
@@ -1646,6 +1650,65 @@ def export_fbx_unreal(path, objs, height_range=(1.0, 2.5)):
             st = tr.strips.new(act.name, int(act.frame_range[0]), act)
             st.name = act.name
             tracks.append((ad, tr, act))
+    with fbx_texture_paths(path):
+        _export_fbx_character(path)
+    for ad, tr, act in tracks:
+        ad.nla_tracks.remove(tr)
+        ad.action = act
+    assert_fbx_unreal(path, height_range)
+
+
+TEXTURES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'textures')
+
+
+def fbx_texture_name(img):
+    """The art/textures file an image stands for: its file name (or its name), without `.NNN`."""
+    import re
+
+    raw = img.filepath_raw or img.filepath or ''
+    base = os.path.basename(raw.replace('\\', '/')) if raw else ''
+    if not base:
+        base = re.sub(r'\.\d{3}$', '', img.name)
+    if not base.lower().endswith('.png'):
+        base += '.png'
+    return base
+
+
+@contextlib.contextmanager
+def fbx_texture_paths(fbx_path):
+    """
+    While an FBX export runs, every texture reference it writes (Texture FileName and
+    RelativeFilename, Video Path and RelativeFilename) is the POSIX path from the FBX's folder
+    to the atlas's shipped source in art/textures, e.g. `../../textures/T_Leah_D.png` from
+    art/export/unreal. Blender's own path modes always write an absolute FileName (STRIP: the
+    output folder + the bare name, which resolves nowhere since no PNG sits beside the FBX;
+    RELATIVE/ABSOLUTE: the checkout's absolute path), so the exporter's path function is
+    swapped for this one: the file resolves from any checkout (Unreal's importer, the FBX SDK
+    and ufbx all fall back to RelativeFilename beside the FBX) and the bytes are the same in
+    every checkout. An image with no source in art/textures fails the export.
+    tests/fbxExport.test.ts re-checks every committed FBX (no absolute path, every reference
+    resolves to art/textures).
+    """
+    from io_scene_fbx import export_fbx_bin as fb
+
+    original = fb._gen_vid_path
+    base = os.path.dirname(os.path.abspath(fbx_path))
+
+    def gen_vid_path(img, scene_data):
+        src = os.path.join(TEXTURES_DIR, fbx_texture_name(img))
+        if not os.path.isfile(src):
+            raise RuntimeError(f'[charkit] {os.path.basename(fbx_path)}: image {img.name!r} has no source {os.path.relpath(src, os.path.dirname(TEXTURES_DIR))} (save the atlas to art/textures before export)')
+        rel = os.path.relpath(src, base).replace(os.sep, '/')
+        return rel, rel
+
+    fb._gen_vid_path = gen_vid_path
+    try:
+        yield
+    finally:
+        fb._gen_vid_path = original
+
+
+def _export_fbx_character(path):
     bpy.ops.export_scene.fbx(
         filepath=path,
         use_selection=True,
@@ -1674,13 +1737,9 @@ def export_fbx_unreal(path, objs, height_range=(1.0, 2.5)):
         bake_anim_force_startend_keying=True,
         bake_anim_step=1.0,
         bake_anim_simplify_factor=0.0,
-        path_mode='STRIP',
+        path_mode='STRIP',  # the paths themselves come from fbx_texture_paths
         embed_textures=False,
     )
-    for ad, tr, act in tracks:
-        ad.nla_tracks.remove(tr)
-        ad.action = act
-    assert_fbx_unreal(path, height_range)
 
 
 def fbx_unreal_facts(path):

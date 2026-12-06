@@ -50,7 +50,7 @@ export function wrapLcd(text: string, cols: number): string[] {
 }
 
 /**
- * Leah's phone's screen in 1.2 (the one text message of the demo, made diegetic: ART r4 #5): a
+ * Leah's phone's screen in 1.2 (the one text message of the demo, made diegetic): a
  * CanvasTexture drawn with a 3x5 pixel font on the first-person rig's `phone_screen` (ViewArms.part),
  * nearest-filtered so it reads as LCD pixels through the 320x240 frame, backlit (its own emissive
  * material). Two pages: `notify(from)` (the envelope and the sender: the buzz) and `open(from,

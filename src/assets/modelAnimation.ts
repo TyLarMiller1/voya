@@ -162,7 +162,7 @@ function pauseOf(c: number): number {
 }
 
 /**
- * The jaw following a line's words (FEEL r1 #12: a free-running sine flapped through every
+ * The jaw following a line's words (a free-running sine flapped through every
  * comma and full stop). start() lays the line out once, when it begins: one open-and-shut
  * per syllable (vowel group; a silent final e is not one), the mouth nearly closing between
  * words and staying shut through commas (SPEECH.comma) and sentence ends (SPEECH.stop),
