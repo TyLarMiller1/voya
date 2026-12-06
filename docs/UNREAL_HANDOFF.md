@@ -53,7 +53,7 @@ conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Locatio
 | Table | Row name | Fields |
 | --- | --- | --- |
 | `DT_Dialogue` | line id (`1_3_010_peter`) | Sequence, Order, Type, Speaker, SpeakerName, Text, Direction, Delivery, Voice (`S_<line id>`), Sound, Delay, Duration, WaitTrigger, WaitEvent, WaitFlag, WaitTimeout, Condition, Choices |
-| `DT_DialogueSequences` | sequence id | Scene, PhoneCaller, PhoneRing, RingPattern (seconds on/off, defaults filled in), MaxRings (0 = rings until answered), Pickup, CallBack, OnAnswer, OnMissed, OnEnd (actions, JSON), LockInput, Lines (line ids in order) |
+| `DT_DialogueSequences` | sequence id | Scene, PhoneCaller, PhoneRing, RingPattern (seconds on/off, defaults filled in), MaxRings (0 = rings until answered), Pickup, CallBack, OnAnswer, OnMissed, OnEnd (actions, JSON), LockInput, Progression (the scene's progress waits on it: no interactable is usable while it plays, other plays wait for it), Lines (line ids in order) |
 | `DT_Captions` | caption id | Text, Seconds, Priority (`threat` > `info` > `ambience`), OncePerScene |
 | `DT_Objectives` | objective id | Text, DisplaySeconds |
 | `DT_Scenes` | scene id | Title, Module (the scene file; in Unreal the level, '' = not built), Order (-1 = not in the demo flow), Next, Objective, FadeIn, FadeOut, HasEnvironment, FogColor, FogStartCm, FogEndCm, Background, AmbientColor, AmbientIntensity (the scene's ambient light), SuitOn, SuitStrength, IsStartScene, IsTitleBackdrop, HasTitleView, TitleView (the title key-art camera: a camera key struct as `From`/`To` below, fov 50 when not authored; HasTitleView false = the default spawn's view) |
