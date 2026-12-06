@@ -114,21 +114,21 @@
     "Set": "flat",
     "Id": "barricade",
     "Location": {
-      "X": -100,
-      "Y": 54,
-      "Z": 0
+      "X": -105,
+      "Y": 45,
+      "Z": 42
     },
     "HeightCm": 6,
     "HasPool": true,
     "PoolSizeCm": {
-      "X": 100,
-      "Y": 100
+      "X": 80,
+      "Y": 50
     },
     "PoolLocation": {
       "X": -100,
-      "Y": 54,
-      "Z": 0.4
+      "Y": 20,
+      "Z": 42.3
     },
-    "Note": "the stub on the floor by the barricade: the father works over it"
+    "Note": "the stub on the coffee table dragged to the barricade (sets.json flat_p1): the father works over it; P.1's opening key, in frame from where Leah stands"
   }
 ]

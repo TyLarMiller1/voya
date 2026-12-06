@@ -1,5 +1,5 @@
 Name,Scene,Mark,Location,Yaw,MeshYaw,HasFace,FaceLocation,Model,HasGaze,GazeLocation
-p1__father,p1,father,"(X=-140,Y=42,Z=0)",42,-48,False,"(X=0,Y=0,Z=0)",model.father,False,"(X=0,Y=0,Z=0)"
+p1__father,p1,father,"(X=-156,Y=52,Z=0)",30,-60,False,"(X=0,Y=0,Z=0)",model.father,False,"(X=0,Y=0,Z=0)"
 p1__mother,p1,mother,"(X=-50,Y=-20,Z=0)",17,-73,False,"(X=0,Y=0,Z=0)",model.mother,False,"(X=0,Y=0,Z=0)"
 p1__figure,p1,figure,"(X=-95,Y=-260,Z=0)",90,0,False,"(X=0,Y=0,Z=0)",model.figure,False,"(X=0,Y=0,Z=0)"
 p1__young_leah,p1,young_leah,"(X=800,Y=0,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",model.leah_young,False,"(X=0,Y=0,Z=0)"

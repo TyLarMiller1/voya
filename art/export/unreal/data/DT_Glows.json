@@ -64,6 +64,70 @@
     "Note": "the bedroom window's grey in the closet doorway, on the carpet"
   },
   {
+    "Name": "p2__shaft_floor__0",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "shaft_floor",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#9fb0c4",
+    "Opacity": 0.3,
+    "Falloff": "radial",
+    "Location": {
+      "X": -60,
+      "Y": -2,
+      "Z": 0.5
+    },
+    "SizeCm": {
+      "X": 190,
+      "Y": 130
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the south-east window's shaft where it lands: the two dead sets lie in it (ART r6 #5)"
+  },
+  {
+    "Name": "p2__shaft_air__0",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "shaft_air",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#9fb0c4",
+    "Opacity": 0.05,
+    "Falloff": "streak",
+    "Location": {
+      "X": -175,
+      "Y": 25,
+      "Z": 105
+    },
+    "SizeCm": {
+      "X": 80,
+      "Y": 300
+    },
+    "Normal": {
+      "X": -0.6481,
+      "Y": 0,
+      "Z": -0.7615
+    },
+    "Up": {
+      "X": -0.7615,
+      "Y": 0,
+      "Z": 0.6481
+    },
+    "Brightness": 1,
+    "Note": "the shaft itself in the room's dust, from the window's top to the pool (dust motes drift in it: p2.ts)"
+  },
+  {
     "Name": "flat__window__night__0",
     "OwnerKind": "set",
     "Owner": "flat",

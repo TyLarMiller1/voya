@@ -163,13 +163,13 @@
     "Variant": "",
     "Type": "point",
     "Color": "#ff9a4c",
-    "Intensity": 1.5,
+    "Intensity": 1.4,
     "Location": {
       "X": -38,
       "Y": -172,
       "Z": 108
     },
-    "AttenuationRadiusCm": 460,
+    "AttenuationRadiusCm": 250,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {
@@ -192,7 +192,7 @@
       "Z": 0
     },
     "Flicker": "candle",
-    "Note": "the dinner table's two candles"
+    "Note": "the dinner table's two candles: a second, smaller pool (the dark between it and the barricade's)"
   },
   {
     "Name": "p1__crt",
@@ -208,7 +208,7 @@
       "Y": -230,
       "Z": 74
     },
-    "AttenuationRadiusCm": 420,
+    "AttenuationRadiusCm": 300,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {
@@ -241,13 +241,13 @@
     "Variant": "",
     "Type": "point",
     "Color": "#ff9a4c",
-    "Intensity": 0.9,
+    "Intensity": 1.7,
     "Location": {
-      "X": -92,
-      "Y": 50,
-      "Z": 42
+      "X": -105,
+      "Y": 45,
+      "Z": 62
     },
-    "AttenuationRadiusCm": 260,
+    "AttenuationRadiusCm": 240,
     "Decay": 1.6,
     "HasTarget": false,
     "TargetLocation": {
@@ -270,7 +270,7 @@
       "Z": 0
     },
     "Flicker": "beats",
-    "Note": "moves with the beats: the barricade stub's warm light under the father, then his chest set's cold light at the hold"
+    "Note": "moves with the beats: the opening's key, the barricade candle on the coffee table (warm, low, under the father and behind the mother), then the dresser candle on the walk, then his chest set's cold light at the hold"
   },
   {
     "Name": "p1__tv",
@@ -356,29 +356,29 @@
     "Owner": "p2",
     "Id": "living_window",
     "Variant": "",
-    "Type": "point",
-    "Color": "#b4bcc2",
-    "Intensity": 1.6,
+    "Type": "spot",
+    "Color": "#9fb0c4",
+    "Intensity": 7.5,
     "Location": {
-      "X": -240,
-      "Y": -30,
-      "Z": 170
+      "X": -285,
+      "Y": 55,
+      "Z": 230
     },
-    "AttenuationRadiusCm": 650,
-    "Decay": 1.6,
-    "HasTarget": false,
+    "AttenuationRadiusCm": 550,
+    "Decay": 1.2,
+    "HasTarget": true,
     "TargetLocation": {
-      "X": 0,
-      "Y": 0,
+      "X": -55,
+      "Y": -2,
       "Z": 0
     },
     "Rotation": {
-      "Pitch": 0,
-      "Yaw": 0,
+      "Pitch": -44.1463,
+      "Yaw": -13.919,
       "Roll": 0
     },
-    "OuterConeAngle": 0,
-    "InnerConeAngle": 0,
+    "OuterConeAngle": 26,
+    "InnerConeAngle": 11.7,
     "GroundColor": "",
     "Socket": "",
     "Offset": {
@@ -387,7 +387,7 @@
       "Z": 0
     },
     "Flicker": "",
-    "Note": "the living room's windows (south)"
+    "Note": "a shaft of cold dawn from the south-east window, down on the two dead sets on the boards (ART r6 #5); the room round it stays dead and warm-dark"
   },
   {
     "Name": "p2__hall_door",

@@ -3450,7 +3450,7 @@
     "Payload": ""
   },
   {
-    "Name": "p2_morning_0000_camera",
+    "Name": "p2_morning_bedroom_push",
     "Cutscene": "p2_morning",
     "Time": 0,
     "Do": "camera",
@@ -3466,46 +3466,46 @@
     "Color": "",
     "Value": 0,
     "Duration": 9,
-    "Ease": "linear",
+    "Ease": "out",
     "HasFrom": true,
     "From": {
       "Location": {
-        "X": 495,
-        "Y": 115,
-        "Z": 128
+        "X": 480,
+        "Y": 120,
+        "Z": 130
       },
       "Rotation": {
-        "Pitch": -6.4719,
-        "Yaw": -24.3625,
+        "Pitch": -5.9577,
+        "Yaw": -24.0573,
         "Roll": 0
       },
       "LookAt": {
         "X": 760,
         "Y": -5,
-        "Z": 95
+        "Z": 98
       },
-      "FovH": 56.6228,
-      "FovV": 44
+      "FovH": 59.0168,
+      "FovV": 46
     },
     "HasTo": true,
     "To": {
       "Location": {
-        "X": 510,
-        "Y": 110,
-        "Z": 126
+        "X": 545,
+        "Y": 100,
+        "Z": 120
       },
       "Rotation": {
-        "Pitch": -6.4274,
-        "Yaw": -24.7024,
+        "Pitch": -6.6624,
+        "Yaw": -26.2444,
         "Roll": 0
       },
       "LookAt": {
         "X": 760,
-        "Y": -5,
-        "Z": 95
+        "Y": -6,
+        "Z": 92
       },
-      "FovH": 54.2084,
-      "FovV": 42
+      "FovH": 51.774,
+      "FovV": 40
     },
     "Location": {
       "X": 0,
@@ -4914,7 +4914,7 @@
     "Image": "",
     "Color": "",
     "Value": 0,
-    "Duration": 7.4,
+    "Duration": 3.8,
     "Ease": "inOut",
     "HasFrom": true,
     "From": {
@@ -4939,19 +4939,19 @@
     "HasTo": true,
     "To": {
       "Location": {
-        "X": 550,
-        "Y": 16,
-        "Z": 132
+        "X": 620,
+        "Y": 22,
+        "Z": 136
       },
       "Rotation": {
-        "Pitch": -11.969,
-        "Yaw": -177.4862,
+        "Pitch": -7.2035,
+        "Yaw": -177.9786,
         "Roll": 0
       },
       "LookAt": {
-        "X": 140,
+        "X": -60,
         "Y": -2,
-        "Z": 45
+        "Z": 50
       },
       "FovH": 54.2084,
       "FovV": 42
@@ -4968,9 +4968,147 @@
     "Payload": ""
   },
   {
-    "Name": "p2_morning_3300_fade",
+    "Name": "p2_morning_dead_sets_cut",
     "Cutscene": "p2_morning",
-    "Time": 33,
+    "Time": 29.4,
+    "Do": "sound",
+    "Mode": "",
+    "Id": "",
+    "Asset": "sfx.drip",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0.35,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": ""
+  },
+  {
+    "Name": "p2_morning_dead_sets",
+    "Cutscene": "p2_morning",
+    "Time": 29.4,
+    "Do": "camera",
+    "Mode": "third",
+    "Id": "",
+    "Asset": "",
+    "Action": "",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 4.2,
+    "Ease": "linear",
+    "HasFrom": true,
+    "From": {
+      "Location": {
+        "X": 80,
+        "Y": -12,
+        "Z": 108
+      },
+      "Rotation": {
+        "Pitch": -33.9664,
+        "Yaw": 175.1696,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -62,
+        "Y": 0,
+        "Z": 12
+      },
+      "FovH": 56.6228,
+      "FovV": 44
+    },
+    "HasTo": true,
+    "To": {
+      "Location": {
+        "X": 62,
+        "Y": -10,
+        "Z": 100
+      },
+      "Rotation": {
+        "Pitch": -35.2749,
+        "Yaw": 175.3894,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": -62,
+        "Y": 0,
+        "Z": 12
+      },
+      "FovH": 52.9937,
+      "FovV": 41
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": ""
+  },
+  {
+    "Name": "p2_morning_3360_fade",
+    "Cutscene": "p2_morning",
+    "Time": 33.6,
     "Do": "fade",
     "Mode": "",
     "Id": "",
@@ -5037,9 +5175,9 @@
     "Payload": ""
   },
   {
-    "Name": "p2_morning_3300_emit",
+    "Name": "p2_morning_3360_emit",
     "Cutscene": "p2_morning",
-    "Time": 33,
+    "Time": 33.6,
     "Do": "emit",
     "Mode": "",
     "Id": "",

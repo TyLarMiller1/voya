@@ -45,6 +45,10 @@ export type AptMode = 'night' | 'dawn';
 
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+/** The night's bounce floor (linear rgb before the candles' bake): bruise blue, near black. */
+const NIGHT_FILL: readonly [number, number, number] = [0.006, 0.009, 0.016];
+/** The dawn bounce (linear RGB at full height): warm and low, the windows' grey the only cold. */
+const DAWN_FILL: readonly [number, number, number] = [0.07, 0.06, 0.05];
 
 /** A door on its hinge (SM_Flat_*Door: hinge at local -X, SOCKET_Hinge). */
 export interface Door {
@@ -149,8 +153,11 @@ export abstract class FlatScene extends BaseScene {
     // the two light sources, gets the least: a void you walk into)
     const hall = x > -0.55 && x < 0.55 && z < -1 && z > -4.6 ? 0.55 : 1;
     const b = (0.45 + 0.55 * hi) * (ny < -0.5 ? 1.1 : ny > 0.5 ? 0.6 : 1) * hall;
-    if (night) out.set(0.018 * b, 0.026 * b, 0.04 * b);
-    else out.set(0.1 * b, 0.108 * b, 0.115 * b);
+    // (night: low enough that past a candle's ~2 m the room falls to blue-black: the display gamma
+    // lifts a linear 0.02 to a mid-dark grey, which read as an evenly lit room: ART r6 #4)
+    if (night) out.set(NIGHT_FILL[0] * b, NIGHT_FILL[1] * b, NIGHT_FILL[2] * b);
+    // (dawn: a dead, warm-dark room, so the windows' cold grey reads as light falling into it: ART r6 #5)
+    else out.set(DAWN_FILL[0] * b, DAWN_FILL[1] * b, DAWN_FILL[2] * b);
     // the candles, the CRT, the street and the moon by night; the windows by dawn (sets.json flat bake)
     bakeEmitters((this.bakeList ??= this.setBake('flat', this.mode)), x, y, z, nx, ny, nz, out);
     return out;

@@ -53,6 +53,19 @@ import type { PS1Renderer } from '../rendering/Renderer';
 
 export type ArmsRig = 'leah' | 'young';
 
+/**
+ * A scene's carry for the rig (show's `carry`): the whole rig (hands and what they hold) moved
+ * off its authored view point, camera space (m: +x right, +y up, -z ahead), and turned (radians:
+ * `pitch` + tips the top toward the eye, `yaw` + turns it left). P.1 carries the set low and a
+ * little right, a bottom-of-frame presence (ART r6 #8). Unreal: an additive offset on the arms
+ * component's relative transform.
+ */
+export interface ArmsCarry {
+  offset: readonly [number, number, number];
+  pitch: number;
+  yaw: number;
+}
+
 interface RigDef {
   asset: string;
   idle: string;
@@ -321,8 +334,9 @@ export class ViewArms {
     return this.actions.has(take);
   }
 
-  show(rig: ArmsRig, o: { camera?: THREE.Camera | null; raise?: number } = {}): void {
+  show(rig: ArmsRig, o: { camera?: THREE.Camera | null; raise?: number; carry?: ArmsCarry } = {}): void {
     this.camera = o.camera ?? null;
+    this.carry = o.carry ?? null;
     if (this.rigId !== rig || !this.model) this.load(rig);
     if (!this.shown) {
       this.shown = true;
@@ -793,6 +807,14 @@ export class ViewArms {
     const down = 1 - smooth01(0, 1, this.raise);
     _v.set(-s * 0.007 * a, -footfall * 0.005 * a + breath - down * 0.3, down * 0.06);
     _e.set(this.lagPitch * motion + footfall * 0.01 * a - down * 0.35, this.lagYaw * motion, s * 0.012 * a);
+    const cy = this.carry;
+    if (cy) {
+      _v.x += cy.offset[0];
+      _v.y += cy.offset[1];
+      _v.z += cy.offset[2];
+      _e.x += cy.pitch;
+      _e.y += cy.yaw;
+    }
     _q.setFromEuler(_e);
     // aim at the target: turn the take's contact onto it and lean in by the difference in reach
     if (this.hasTarget && this.def && this.marks.contact) {
@@ -819,6 +841,8 @@ export class ViewArms {
   }
 
   private lastTime = 0;
+  /** show's `carry`: where the rig sits off its view point for this show (null: as authored). */
+  private carry: ArmsCarry | null = null;
   /** 0 = below the frame .. 1 = in place (show's `raise`). */
   private raise = 1;
   private raiseRate = 0;

@@ -135,6 +135,21 @@
     "Note": "through the wall (occluded p1 SCREAM_OCCLUSION 0.45): M -8.6 LUFS, ~4 LU over the dialogue, peak -2.2 dBFS"
   },
   {
+    "Name": "p2__tap",
+    "Scene": "p2",
+    "Id": "tap",
+    "Sound": "sfx.drip",
+    "Location": {
+      "X": 345,
+      "Y": 105,
+      "Z": 85
+    },
+    "Volume": 0.3,
+    "RefDistanceCm": 120,
+    "Loop": false,
+    "Note": "the bathroom tap through its open door: a drip on game time (p2.ts, tuning drip*), the first one captioned"
+  },
+  {
     "Name": "1_1__city",
     "Scene": "1_1",
     "Id": "city",

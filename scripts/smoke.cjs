@@ -3555,8 +3555,11 @@ async function prologueRound4(browser) {
     };
   });
   await shot(page, 'p1-crack-r4.png');
-  check('P.1 hold: her eye at the crack, the set and her arms out of the frame, the backlight on', crack.z > -7.8 && !crack.arms && !crack.view && crack.backlit, JSON.stringify(crack));
-  check('P.1 hold: the crack reads (dark leaves, one bright strip at least 40 px of 320 wide)', crack.leaves < 16 && crack.strip > crack.leaves * 1.8 && crack.wide >= 40, JSON.stringify(crack));
+  // (round 6: her seat moved back to z -7.8 so the leaves frame the strip, ART r6 #7)
+  check('P.1 hold: her eye at the crack, the set and her arms out of the frame, the backlight on', crack.z > -7.86 && !crack.arms && !crack.view && crack.backlit, JSON.stringify(crack));
+  // round 6 (ART r6 #7): the leaves are no longer dead planes (panel relief, grain, lit lips), so
+  // they read as doors (mean luma >= 12) but stay darker than the hall strip between them
+  check('P.1 hold: the crack reads (lit leaves framing a brighter strip of hall)', crack.leaves >= 12 && crack.leaves < 40 && crack.strip > crack.leaves * 1.2, JSON.stringify(crack));
   check('no console errors (prologue round 4, hold)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 
@@ -3758,6 +3761,127 @@ async function prologueRound5(browser) {
  * from data; the 1.1 photo can't cut "Good morning, Leah"; the pointer-lock stub keeps frames
  * coming after a resume from the pause card.
  */
+// Prologue round 6 (ART r6 #4/#5/#7/#8, FEEL r6 #3/#5): P.1's opening keyed by the candle on the
+// coffee table (in frame, the room past it dark, at most 4 lights); the set carried low and right
+// (ViewArms carry); the closet box reaching z -7.45; the crack lips lit (warm rim, cold lick); P.2's
+// first shot pushing in through dust with the birds and the tap's drip; the two dead sets in one
+// cold shaft and a held insert on them.
+async function prologueRound6(browser) {
+  let page = await newPage(browser, 'prologue-r6-open');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.free === true && window.__game.fade.level < 0.05, null, WAIT);
+  await frames(page, 3);
+  const open = await page.evaluate(async () => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    let lights = 0;
+    s.scene.traverse((o) => { if (o.isLight && !o.isAmbientLight && o.visible) lights++; });
+    const cam = g.activeCamera;
+    const c = s.candleDefs.barricade.pos;
+    const v = new cam.position.constructor(c[0], c[1], c[2]).project(cam);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const R = g.renderer;
+    const buf = new Uint8Array(320 * 240 * 4);
+    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    const luma = (x0, y0, x1, y1) => {
+      let sum = 0, n = 0;
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * 320 + x) * 4; sum += 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2]; n++; }
+      return sum / n;
+    };
+    // the candle's pool (around its projected pixel; GL rows run bottom up) against the frame's top corners
+    const px = Math.round((v.x * 0.5 + 0.5) * 320), py = Math.round((v.y * 0.5 + 0.5) * 240);
+    const pool = luma(Math.max(0, px - 24), Math.max(0, py - 18), Math.min(320, px + 24), Math.min(240, py + 10));
+    const corners = (luma(0, 200, 60, 240) + luma(260, 200, 320, 240)) / 2;
+    return { lights, ndc: [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(3)], pool: +pool.toFixed(1), corners: +corners.toFixed(1), tri: s.lightDef('table').intensity };
+  });
+  await shot(page, 'p1-open-r6.png');
+  check('P.1 opening (ART r6 #4): the candle on the coffee table is in frame, at most 4 lights', Math.abs(open.ndc[0]) < 0.85 && Math.abs(open.ndc[1]) < 0.85 && open.ndc[2] < 1 && open.lights <= 4, JSON.stringify(open));
+  check('P.1 opening: the candle is the key (its pool >= 2x the frame\'s top corners, which stay dark: < 40 of 255 in the linear target)', open.pool >= open.corners * 2 && open.corners < 40, JSON.stringify(open));
+  check('no console errors (prologue round 6, opening)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // closet-now: the set carried low and right; the closet box reaches z -7.45 (FEEL r6 #5)
+  page = await newPage(browser, 'prologue-r6-closet');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await frames(page, 6);
+  const carry = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    const c = g.player.arms.carry;
+    const cam = g.player.camera;
+    s.tv.updateMatrixWorld(true);
+    const v = new cam.position.constructor();
+    s.tv.getWorldPosition(v);
+    v.project(cam);
+    return { pitch: c ? +c.pitch.toFixed(3) : null, yaw: c ? +c.yaw.toFixed(3) : null, ndc: [+v.x.toFixed(2), +v.y.toFixed(2)] };
+  });
+  check('P.1 closet-now (ART r6 #8): the set carried low and a little right (carry pitch < 0, yaw < 0; its base in the lower half, right of centre)', carry.pitch < 0 && carry.yaw < 0 && carry.ndc[1] < -0.3 && carry.ndc[0] > 0, JSON.stringify(carry));
+  await page.evaluate(() => window.__game.player.teleport([0, 0, -7.5], Math.PI));
+  const fired = await until(page, () => window.__game.cutscenes.playing === 'p1_closet', null, WAIT);
+  check('P.1 (FEEL r6 #5): stepping in to z -7.5 starts the closet (box to z -7.45)', fired);
+  await frames(page, 8);
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await until(page, () => window.__game.state === 'playing' && window.__game.objectives.current === 'p1_still' && window.__game.fade.level < 0.05, null, WAIT);
+  await until(page, () => window.__game.scenes.current.figureWalk && window.__game.scenes.current.figureWalk.t > 1.0, null, WAIT);
+  const lips = await page.evaluate(() => {
+    const c = window.__game.scenes.current.crack;
+    return { visible: c.meshes.every((m) => m.visible && m.parent), rim: +c.rimMat.opacity.toFixed(3), lick: +c.lickMat.opacity.toFixed(3), n: c.meshes.length };
+  });
+  check('P.1 hold (ART r6 #7): the crack lips lit (4 streaks on the leaves, a warm rim and a cold lick)', lips.n === 4 && lips.visible && lips.rim > 0.05 && lips.lick > 0, JSON.stringify(lips));
+  check('no console errors (prologue round 6, closet)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // P.2: the first shot pushes in through dust, the birds and the tap's drip under it (FEEL r6 #3)
+  page = await newPage(browser, 'prologue-r6-p2');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p2`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p2' && window.__game.cutscenes.playing === 'p2_morning');
+  const camAt = () => page.evaluate(() => { const c = window.__game.cutscenes.camera; return { t: window.__game.cutscenes.time, p: [c.position.x, c.position.y, c.position.z], fov: c.fov }; });
+  await until(page, () => window.__game.cutscenes.time >= 1.2, null, WAIT);
+  const c0 = await camAt();
+  const m0 = await page.evaluate(() => Array.from(window.__game.scenes.current.motes.mesh.geometry.attributes.position.array.slice(0, 3)));
+  await until(page, () => window.__game.cutscenes.time >= 5, null, WAIT);
+  // the tap's first drip was captioned (AudioSystem's once-per-scene caption record)
+  const drip = await page.evaluate(() => window.__game.audio.captionedThisScene.has('sfx.drip'));
+  const c1 = await camAt();
+  const m1 = await page.evaluate(() => Array.from(window.__game.scenes.current.motes.mesh.geometry.attributes.position.array.slice(0, 3)));
+  const s0 = await page.evaluate(() => ({ drips: window.__game.scenes.current.drips, motes: window.__game.scenes.current.motes.n, birds: !!window.__game.scenes.current.birds }));
+  const push = Math.hypot(c1.p[0] - c0.p[0], c1.p[1] - c0.p[1], c1.p[2] - c0.p[2]);
+  const drift = Math.hypot(m1[0] - m0[0], m1[1] - m0[1], m1[2] - m0[2]);
+  check('P.2 first shot (FEEL r6 #3): a push (>= 0.2 m and a narrowing lens inside the first shot), dust drifting, birds, the tap dripping (captioned)',
+    c1.t < 9 && push >= 0.2 && c1.fov < c0.fov && drift > 0.005 && s0.motes >= 20 && s0.birds && s0.drips >= 1 && drip, JSON.stringify({ t: [c0.t, c1.t], push: +push.toFixed(2), fov: [c0.fov, c1.fov], drift: +drift.toFixed(3), drip, ...s0 }));
+  // the held insert on the two dead sets, both in the window's cold shaft (ART r6 #5)
+  await until(page, () => window.__game.cutscenes.time >= 31, null, WAIT * 2);
+  const ins = await page.evaluate(async () => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    const cam = g.cutscenes.camera;
+    const V = cam.position.constructor;
+    let spot = null;
+    s.scene.traverse((o) => { if (o.isSpotLight) spot = o; });
+    const rows = g.data.sets.sets.flat_p2.placements.filter((r) => r.asset === 'model.flat.chest_tv' || r.asset === 'model.flat.crt_dead');
+    const axis = new V().subVectors(spot.target.getWorldPosition(new V()), spot.getWorldPosition(new V())).normalize();
+    const sets = rows.map((r) => {
+      const p = new V(r.pos[0], 0.2, r.pos[2]);
+      const toSet = new V().subVectors(p, spot.getWorldPosition(new V())).normalize();
+      const ndc = p.clone().project(cam);
+      return { asset: r.asset, inCone: Math.acos(Math.min(1, axis.dot(toSet))) < spot.angle, inFrame: Math.abs(ndc.x) < 0.9 && Math.abs(ndc.y) < 0.9 && ndc.z < 1 };
+    });
+    const col = spot.color;
+    return { t: +g.cutscenes.time.toFixed(2), active: g.activeCamera === cam, sets, cold: col.b > col.r, amb: s.scene.children.filter((o) => o.isAmbientLight).map((a) => a.color.r >= a.color.b) };
+  });
+  await shot(page, 'p2-dead-sets-r6.png');
+  check('P.2 insert (ART r6 #5): a held shot on both dead sets, both in one cold shaft against a warm-dark room', ins.active && ins.sets.length === 2 && ins.sets.every((x) => x.inCone && x.inFrame) && ins.cold && ins.amb.every(Boolean), JSON.stringify(ins));
+  check('no console errors (prologue round 6, P.2)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function unrealRound3(browser) {
   let page = await newPage(browser, 'unreal-r3');
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_2`);
@@ -6027,7 +6151,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5 };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -6076,6 +6200,7 @@ async function feelUiRound3(browser) {
       await prologueRound2(browser);
       await prologueRound4(browser);
       await prologueRound5(browser);
+      await prologueRound6(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await walkToWorkFixes(browser);

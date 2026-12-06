@@ -63,7 +63,7 @@
     "p2_morning": {
       "lockInput": true,
       "skippable": true,
-      "duration": 33.4,
+      "duration": 34.0,
       "actors": ["okoye", "leah"],
       "events": [
         { "t": 0, "do": "fade", "color": "#000000", "duration": 0, "to": 1 },
@@ -72,7 +72,7 @@
         { "t": 0, "do": "actor", "id": "okoye", "action": "hide" },
         { "t": 0, "do": "post", "param": "desaturate", "to": 0.55, "duration": 0 },
         { "t": 0, "do": "post", "param": "vignette", "to": 1.25, "duration": 0 },
-        { "t": 0, "do": "camera", "mode": "third", "from": { "pos": [1.15, 1.28, -4.95], "lookAt": [-0.05, 0.95, -7.6], "fov": 44 }, "to": { "pos": [1.1, 1.26, -5.1], "lookAt": [-0.05, 0.95, -7.6], "fov": 42 }, "duration": 9, "ease": "linear" },
+        { "t": 0, "name": "bedroom_push", "do": "camera", "mode": "third", "from": { "pos": [1.2, 1.3, -4.8], "lookAt": [-0.05, 0.98, -7.6], "fov": 46 }, "to": { "pos": [1.0, 1.2, -5.45], "lookAt": [-0.06, 0.92, -7.6], "fov": 40 }, "duration": 9, "ease": "out" },
         { "t": 0.9, "do": "fade", "color": "#000000", "duration": 2.8, "to": 0 },
         { "t": 5.6, "do": "sound", "asset": "sfx.p2.steps", "volume": 0.8 },
         { "t": 6.4, "do": "sound", "asset": "sfx.p2.steps", "volume": 0.85 },
@@ -93,9 +93,11 @@
         { "t": 22.2, "do": "line", "id": "p2_030_okoye" },
         { "t": 25.6, "do": "emit", "event": "p2.look_past" },
         { "t": 25.6, "do": "sound", "asset": "sfx.cine.tone", "volume": 0.6 },
-        { "t": 25.6, "name": "look_past", "do": "camera", "mode": "third", "from": { "pos": [0.3, 1.4, -6.9], "lookAt": [0.0, 0.9, 1.5], "fov": 46 }, "to": { "pos": [0.16, 1.32, -5.5], "lookAt": [-0.02, 0.45, -1.4], "fov": 42 }, "duration": 7.4, "ease": "inOut" },
-        { "t": 33.0, "do": "fade", "color": "#000000", "duration": 0, "to": 1 },
-        { "t": 33.0, "do": "emit", "event": "p2.black" }
+        { "t": 25.6, "name": "look_past", "do": "camera", "mode": "third", "from": { "pos": [0.3, 1.4, -6.9], "lookAt": [0.0, 0.9, 1.5], "fov": 46 }, "to": { "pos": [0.22, 1.36, -6.2], "lookAt": [-0.02, 0.5, 0.6], "fov": 42 }, "duration": 3.8, "ease": "inOut" },
+        { "t": 29.4, "name": "dead_sets_cut", "do": "sound", "asset": "sfx.drip", "volume": 0.35 },
+        { "t": 29.4, "name": "dead_sets", "do": "camera", "mode": "third", "from": { "pos": [-0.12, 1.08, -0.8], "lookAt": [0.0, 0.12, 0.62], "fov": 44 }, "to": { "pos": [-0.1, 1.0, -0.62], "lookAt": [0.0, 0.12, 0.62], "fov": 41 }, "duration": 4.2, "ease": "linear" },
+        { "t": 33.6, "do": "fade", "color": "#000000", "duration": 0, "to": 1 },
+        { "t": 33.6, "do": "emit", "event": "p2.black" }
       ]
     },
     "p2_title": {

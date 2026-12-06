@@ -355,9 +355,9 @@
         "scream": { "sound": "sfx.p1.scream", "pos": [-0.8, 1.5, -0.2], "volume": 3.9, "refDistance": 6, "note": "through the wall (occluded p1 SCREAM_OCCLUSION 0.45): M -8.6 LUFS, ~4 LU over the dialogue, peak -2.2 dBFS" }
       },
       "lights": [
-        {"id": "table", "type": "point", "color": "#ff9a4c", "intensity": 1.5, "pos": [-1.72, 1.08, 0.38], "range": 4.6, "flicker": "candle", "note": "the dinner table's two candles"},
-        {"id": "crt", "type": "point", "color": "#a4c6e4", "intensity": 1.2, "pos": [-2.3, 0.74, 1.6], "range": 4.2, "flicker": "tv", "note": "the living room's CRT on the west wall"},
-        {"id": "aux", "type": "point", "color": "#ff9a4c", "intensity": 0.9, "pos": [0.5, 0.42, 0.92], "range": 2.6, "flicker": "beats", "note": "moves with the beats: the barricade stub's warm light under the father, then his chest set's cold light at the hold"},
+        {"id": "table", "type": "point", "color": "#ff9a4c", "intensity": 1.4, "pos": [-1.72, 1.08, 0.38], "range": 2.5, "flicker": "candle", "note": "the dinner table's two candles: a second, smaller pool (the dark between it and the barricade's)"},
+        {"id": "crt", "type": "point", "color": "#a4c6e4", "intensity": 1.2, "pos": [-2.3, 0.74, 1.6], "range": 3.0, "flicker": "tv", "note": "the living room's CRT on the west wall"},
+        {"id": "aux", "type": "point", "color": "#ff9a4c", "intensity": 1.7, "pos": [0.45, 0.62, 1.05], "range": 2.4, "flicker": "beats", "note": "moves with the beats: the opening's key, the barricade candle on the coffee table (warm, low, under the father and behind the mother), then the dresser candle on the walk, then his chest set's cold light at the hold"},
         {"id": "tv", "type": "point", "color": "#a8c8e4", "intensity": 0.55, "pos": [-0.03, 0.09, 0.11], "range": 3.0, "flicker": "tv", "note": "the battery set's glow, in the set's own frame (it rides on the set: on the table, in Leah's hands, in her view)"}
       ],
       "environment": {
@@ -382,7 +382,7 @@
           "yaw": 180
         },
         "closet": {
-          "pos": [0, 0, -7.7],
+          "pos": [0, 0, -7.8],
           "yaw": 180
         }
       },
@@ -397,12 +397,69 @@
         "holdAt": [0.0, -0.24, -0.42],
         "holdTilt": -0.5
       },
+      "tuning": {
+        "fadeIn": { "value": 3.2, "unit": "s", "note": "the opening comes out of black" },
+        "openingPitch": { "value": -8, "unit": "deg", "note": "her look as the picture comes up: a little down, on the barricade candle (the frame's key)" },
+        "openingPace": { "value": 0.7, "unit": "ratio", "note": "her pace while the opening has her free in the living room (Input.moveScale): a frightened child's shuffle" },
+        "youngWalk": { "value": 1.0, "unit": "mps", "note": "young Leah's walk" },
+        "youngRun": { "value": 2.4, "unit": "mps", "note": "young Leah's run (it costs the set's battery runFactor times faster)" },
+        "youngCrouch": { "value": 0.7, "unit": "mps", "note": "young Leah's crouch" },
+        "nudge": { "value": 0.022, "unit": "m", "note": "held in the opening, a push on the move keys shifts her weight this far toward it (eased out and back)" },
+        "nudgeGap": { "value": 1.1, "unit": "s", "note": "at most one pyjama rustle per push this often" },
+        "kneelMin": { "value": 0.75, "unit": "m", "note": "the closest her mother kneels to her (nearer than the authored gap, she kneels where she is)" },
+        "kneelIn": { "value": 1.3, "unit": "s", "note": "her mother steps in and goes down on one knee" },
+        "rise": { "value": 1.6, "unit": "s", "note": "her mother rises after the hand-over" },
+        "asideAt": { "value": 1.6, "unit": "s", "note": "after the set leaves her hands her mother steps aside (mark mother_aside)" },
+        "asideDur": { "value": 1.8, "unit": "s", "note": "the step aside" },
+        "handoverToHush": { "value": 1.2, "unit": "s", "note": "from the hand-over to the long silence outside (rain and siren drop out)" },
+        "hushToStairwell": { "value": 3.6, "unit": "s", "note": "the silence before the wet steps on the stairwell" },
+        "stairwellToFlicker": { "value": 2.5, "unit": "s", "note": "from the stairwell to every TV flickering at once" },
+        "flicker": { "value": 0.9, "unit": "s", "note": "the stairwell beat's flicker" },
+        "fatherTurn": { "value": 0.8, "unit": "s", "note": "the father turns from the door to her" },
+        "turnToLine": { "value": 0.5, "unit": "s", "note": "his turn to \"Closet. Now.\"" },
+        "lineToWalk": { "value": 0.6, "unit": "s", "note": "the line's start to the walk (objective, checkpoint)" },
+        "archGo": { "value": 0.5, "unit": "s", "note": "after the stairwell starts her mother sets off for the arch curtain" },
+        "archWalk": { "value": 1.5, "unit": "s", "note": "her walk to mark mother_arch" },
+        "archDraw": { "value": 0.9, "unit": "s", "note": "she drags the curtain aside to the jamb" },
+        "archSweep": { "value": 1.2, "unit": "ratio", "note": "the curtain's cloth sweep (sfx.brush.fabric volume)" },
+        "hissHeld": { "value": 0.032, "unit": "ratio", "note": "her own set's hiss in her arms (volume)" },
+        "closetForgive": { "value": 1.0, "unit": "m", "note": "within this of the p1_closet box the set cannot die" },
+        "closetFloor": { "value": 0.04, "unit": "ratio", "note": "the battery floor there (it gutters, never dies)" },
+        "seatedEye": { "value": 0.72, "unit": "m", "note": "her eye sitting on the closet floor" },
+        "tvKey": { "value": 2.8, "unit": "ratio", "note": "the closet cutscene: her set as her mother's key, x its light" },
+        "tvKeyShut": { "value": 0.35, "unit": "ratio", "note": "that key as the leaf closes between them" },
+        "closetShut": { "value": 1.4, "unit": "s", "note": "her mother pulls the closet door to" },
+        "closetShutDeg": { "value": 4, "unit": "deg", "note": "how far it is left open: a finger's width" },
+        "motherLeaveAt": { "value": 1.5, "unit": "s", "note": "the door shut, her mother gets up and goes" },
+        "motherLeave": { "value": 1.8, "unit": "s", "note": "her exit past the crack (marks mother_closet to mother_gone)" },
+        "crackDeg": { "value": 30, "unit": "deg", "note": "the hold: the left leaf eases back open to this" },
+        "crackDegRight": { "value": 16, "unit": "deg", "note": "the hold: the right leaf eases open to this (a strip of hall about a quarter of the frame, ART r6 #7)" },
+        "holdTvKey": { "value": 0.18, "unit": "ratio", "note": "the hold: her set's light (x its power), low just inside the leaves, licking up their inner faces" },
+        "holdTvLightY": { "value": 0.25, "unit": "m", "note": "the hold: that light's height (her lap)" },
+        "holdTvLightZ": { "value": -7.72, "unit": "m", "note": "the hold: that light's z (world: 12 cm inside the leaves' hinge line, z -7.6)" },
+        "holdTvRange": { "value": 1.2, "unit": "m", "note": "the hold: that light's reach" },
+        "holdAmbient": { "value": 0.25, "unit": "ratio", "note": "the hold: the room's ambient x this (the closet near black, the hall keeps its baked light)" },
+        "rimWarm": { "value": 0.26, "unit": "ratio", "note": "the hold: the warm rim of hall candlelight on each crack lip (opacity; 18 % of it after the silence)" },
+        "lickCold": { "value": 0.12, "unit": "ratio", "note": "the hold: her set's static licking up each leaf's inner edge (opacity, x the set's flicker)" },
+        "backlightPower": { "value": 2.1, "unit": "ratio", "note": "the hold: the candle in her parents' room, the light the thing is seen against (the table light moved to mark hold_backlight)" },
+        "backlightRange": { "value": 4.2, "unit": "m", "note": "its reach" },
+        "guardLight": { "value": 1.05, "unit": "ratio", "note": "the hold: his chest set's cold light on the hall walls" },
+        "guardRange": { "value": 3.0, "unit": "m", "note": "its reach" },
+        "warpVol": { "value": 0.25, "unit": "ratio", "note": "the father's screen bend (sfx.p1.warp) once it has bent in" },
+        "warpPeak": { "value": 0.42, "unit": "ratio", "note": "the bend at the flicker" },
+        "silenceAir": { "value": 0.06, "unit": "ratio", "note": "the room tone in the scare's silence: air, never a dropout" },
+        "screamOcclusion": { "value": 0.45, "unit": "ratio", "note": "the scream through the wall (0..1 occlusion): M -8.6 LUFS, ~4 LU over the dialogue" },
+        "ledBlinkLow": { "value": 1.2, "unit": "hz", "note": "the battery lamp blinks amber when low" },
+        "ledBlinkEmpty": { "value": 2.2, "unit": "hz", "note": "and red near empty" },
+        "holdCarryPitch": { "value": -6, "unit": "deg", "note": "the set in her arms, turned down about her eye: low in the frame (ViewArms carry)" },
+        "holdCarryYaw": { "value": -4, "unit": "deg", "note": "and turned a little right: the set off the frame's centre" }
+      },
       "triggers": [
         {
           "id": "p1_closet",
           "shape": "box",
-          "pos": [0, 1, -7.98],
-          "size": [1.1, 2, 0.7],
+          "pos": [0, 1, -7.89],
+          "size": [1.1, 2, 0.88],
           "once": true,
           "if": {
             "all": [{ "flag": "p1_closet_now" }, { "not": { "flag": "p1_tv_dead" } }]
@@ -434,11 +491,11 @@
       "marks": {
         "father": {
           "pos": [
-            0.42,
+            0.52,
             0,
-            1.4
+            1.56
           ],
-          "yaw": 138,
+          "yaw": 150,
           "model": "model.father"
         },
         "mother": {
@@ -614,26 +671,31 @@
       "module": "p2",
       "roomTone": 0.35,
       "reverb": "small",
+      "sounds": {
+        "tap": { "sound": "sfx.drip", "pos": [1.05, 0.85, -3.45], "refDistance": 1.2, "volume": 0.3, "note": "the bathroom tap through its open door: a drip on game time (p2.ts, tuning drip*), the first one captioned" }
+      },
       "glows": [
         {"id": "hall_door", "color": "#c8d0d4", "opacity": 0.1, "quads": [{"size": [1.0, 0.9], "pos": [-0.05, 0.004, -2.25], "rx": -90}], "note": "the parents' window through their open door: a grey pool in the hall"},
-        {"id": "closet_doorway", "color": "#c8d0d4", "opacity": 0.12, "quads": [{"size": [1.6, 1.2], "pos": [-0.9, 0.004, -6.1], "rx": -90}], "note": "the bedroom window's grey in the closet doorway, on the carpet"}
+        {"id": "closet_doorway", "color": "#c8d0d4", "opacity": 0.12, "quads": [{"size": [1.6, 1.2], "pos": [-0.9, 0.004, -6.1], "rx": -90}], "note": "the bedroom window's grey in the closet doorway, on the carpet"},
+        {"id": "shaft_floor", "color": "#9fb0c4", "opacity": 0.3, "quads": [{"size": [1.9, 1.3], "pos": [-0.02, 0.005, 0.6], "rx": -90}], "note": "the south-east window's shaft where it lands: the two dead sets lie in it (ART r6 #5)"},
+        {"id": "shaft_air", "color": "#9fb0c4", "opacity": 0.05, "falloff": "streak", "quads": [{"size": [0.8, 3.0], "pos": [0.25, 1.05, 1.75], "rx": 49.6}], "note": "the shaft itself in the room's dust, from the window's top to the pool (dust motes drift in it: p2.ts)"}
       ],
       "lights": [
         {"id": "closet_window", "type": "point", "color": "#c0c8cc", "intensity": 1.9, "pos": [-1.35, 1.55, -6.6], "range": 5.5, "note": "dawn through the bedroom window (west): keys the closet doorway"},
-        {"id": "living_window", "type": "point", "color": "#b4bcc2", "intensity": 1.6, "pos": [-0.3, 1.7, 2.4], "range": 6.5, "note": "the living room's windows (south)"},
+        {"id": "living_window", "type": "spot", "color": "#9fb0c4", "intensity": 7.5, "pos": [0.55, 2.3, 2.85], "target": [-0.02, 0, 0.55], "angle": 26, "penumbra": 0.55, "decay": 1.2, "range": 5.5, "note": "a shaft of cold dawn from the south-east window, down on the two dead sets on the boards (ART r6 #5); the room round it stays dead and warm-dark"},
         {"id": "hall_door", "type": "point", "color": "#b8c0c6", "intensity": 1.3, "pos": [-0.95, 1.5, -2.25], "range": 3.2, "note": "the parents' window through their open door: a grey pool in the hall"},
         {"id": "tv", "type": "point", "color": "#a8c8e4", "intensity": 0.75, "pos": [0, 0, 0], "socket": "model.prop.portable_tv:Light", "range": 2.6, "flicker": "tv", "note": "the set in young Leah's arms: at its Light socket (the faces' key from below)"}
       ],
       "environment": {
-        "background": "#3a3e40",
+        "background": "#2a2724",
         "fog": {
-          "color": "#3a3e40",
+          "color": "#2a2724",
           "near": 3.0,
           "far": 15.0
         },
         "ambient": {
-          "color": "#8a949a",
-          "intensity": 0.42
+          "color": "#7c6e60",
+          "intensity": 0.3
         }
       },
       "spawns": {
@@ -641,6 +703,21 @@
           "pos": [0, 0, -8.02],
           "yaw": 180
         }
+      },
+      "tuning": {
+        "hiss": { "value": 0.03, "unit": "ratio", "note": "her set's hiss, carried over from P.1 (volume)" },
+        "okoyeKey": { "value": 2.2, "unit": "ratio", "note": "on Okoye's singles her set is his key from below: its light x this" },
+        "lookUpFade": { "value": 1.2, "unit": "s", "note": "young Leah lifts her head to him (crossfade)" },
+        "birds": { "value": 0.022, "unit": "ratio", "note": "the morning birds through the bedroom window (volume)" },
+        "birdsIn": { "value": 2.5, "unit": "s", "note": "they come up with the picture over this" },
+        "dripFirst": { "value": 1.6, "unit": "s", "note": "from the picture's first light to the bathroom tap's first drip (captioned once)" },
+        "dripEvery": { "value": 2.7, "unit": "s", "note": "then a drip about this often" },
+        "dripJitter": { "value": 0.8, "unit": "s", "note": "give or take this (a fixed sequence, never metronomic)" },
+        "motes": { "value": 36, "unit": "count", "note": "dust motes in the light: the bedroom window's beam in the first shot and the shaft on the dead sets" },
+        "moteDrift": { "value": 0.035, "unit": "mps", "note": "their drift (they rise and sink and wander, never fall)" },
+        "titleBirds": { "value": 0.016, "unit": "ratio", "note": "the title sequence: the birds far off and thin (volume)" },
+        "titleSiren": { "value": 0.014, "unit": "ratio", "note": "and a siren a long way away" },
+        "parentsDoorOpen": { "value": 168, "unit": "deg", "note": "the parents' door, swung open into the hall and back against its wall" }
       },
       "objective": null,
       "fadeIn": 0,

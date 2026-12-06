@@ -40,6 +40,550 @@
     "Note": "how long the figure's static takes to settle under (and come back from) a cutscene"
   },
   {
+    "Name": "p1__fadeIn",
+    "Scene": "p1",
+    "Key": "fadeIn",
+    "Value": 3.2,
+    "Unit": "s",
+    "Note": "the opening comes out of black"
+  },
+  {
+    "Name": "p1__openingPitch",
+    "Scene": "p1",
+    "Key": "openingPitch",
+    "Value": -8,
+    "Unit": "deg",
+    "Note": "her look as the picture comes up: a little down, on the barricade candle (the frame's key)"
+  },
+  {
+    "Name": "p1__openingPace",
+    "Scene": "p1",
+    "Key": "openingPace",
+    "Value": 0.7,
+    "Unit": "ratio",
+    "Note": "her pace while the opening has her free in the living room (Input.moveScale): a frightened child's shuffle"
+  },
+  {
+    "Name": "p1__youngWalk",
+    "Scene": "p1",
+    "Key": "youngWalk",
+    "Value": 100,
+    "Unit": "cm/s",
+    "Note": "young Leah's walk"
+  },
+  {
+    "Name": "p1__youngRun",
+    "Scene": "p1",
+    "Key": "youngRun",
+    "Value": 240,
+    "Unit": "cm/s",
+    "Note": "young Leah's run (it costs the set's battery runFactor times faster)"
+  },
+  {
+    "Name": "p1__youngCrouch",
+    "Scene": "p1",
+    "Key": "youngCrouch",
+    "Value": 70,
+    "Unit": "cm/s",
+    "Note": "young Leah's crouch"
+  },
+  {
+    "Name": "p1__nudge",
+    "Scene": "p1",
+    "Key": "nudge",
+    "Value": 2.2,
+    "Unit": "cm",
+    "Note": "held in the opening, a push on the move keys shifts her weight this far toward it (eased out and back)"
+  },
+  {
+    "Name": "p1__nudgeGap",
+    "Scene": "p1",
+    "Key": "nudgeGap",
+    "Value": 1.1,
+    "Unit": "s",
+    "Note": "at most one pyjama rustle per push this often"
+  },
+  {
+    "Name": "p1__kneelMin",
+    "Scene": "p1",
+    "Key": "kneelMin",
+    "Value": 75,
+    "Unit": "cm",
+    "Note": "the closest her mother kneels to her (nearer than the authored gap, she kneels where she is)"
+  },
+  {
+    "Name": "p1__kneelIn",
+    "Scene": "p1",
+    "Key": "kneelIn",
+    "Value": 1.3,
+    "Unit": "s",
+    "Note": "her mother steps in and goes down on one knee"
+  },
+  {
+    "Name": "p1__rise",
+    "Scene": "p1",
+    "Key": "rise",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "her mother rises after the hand-over"
+  },
+  {
+    "Name": "p1__asideAt",
+    "Scene": "p1",
+    "Key": "asideAt",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "after the set leaves her hands her mother steps aside (mark mother_aside)"
+  },
+  {
+    "Name": "p1__asideDur",
+    "Scene": "p1",
+    "Key": "asideDur",
+    "Value": 1.8,
+    "Unit": "s",
+    "Note": "the step aside"
+  },
+  {
+    "Name": "p1__handoverToHush",
+    "Scene": "p1",
+    "Key": "handoverToHush",
+    "Value": 1.2,
+    "Unit": "s",
+    "Note": "from the hand-over to the long silence outside (rain and siren drop out)"
+  },
+  {
+    "Name": "p1__hushToStairwell",
+    "Scene": "p1",
+    "Key": "hushToStairwell",
+    "Value": 3.6,
+    "Unit": "s",
+    "Note": "the silence before the wet steps on the stairwell"
+  },
+  {
+    "Name": "p1__stairwellToFlicker",
+    "Scene": "p1",
+    "Key": "stairwellToFlicker",
+    "Value": 2.5,
+    "Unit": "s",
+    "Note": "from the stairwell to every TV flickering at once"
+  },
+  {
+    "Name": "p1__flicker",
+    "Scene": "p1",
+    "Key": "flicker",
+    "Value": 0.9,
+    "Unit": "s",
+    "Note": "the stairwell beat's flicker"
+  },
+  {
+    "Name": "p1__fatherTurn",
+    "Scene": "p1",
+    "Key": "fatherTurn",
+    "Value": 0.8,
+    "Unit": "s",
+    "Note": "the father turns from the door to her"
+  },
+  {
+    "Name": "p1__turnToLine",
+    "Scene": "p1",
+    "Key": "turnToLine",
+    "Value": 0.5,
+    "Unit": "s",
+    "Note": "his turn to \"Closet. Now.\""
+  },
+  {
+    "Name": "p1__lineToWalk",
+    "Scene": "p1",
+    "Key": "lineToWalk",
+    "Value": 0.6,
+    "Unit": "s",
+    "Note": "the line's start to the walk (objective, checkpoint)"
+  },
+  {
+    "Name": "p1__archGo",
+    "Scene": "p1",
+    "Key": "archGo",
+    "Value": 0.5,
+    "Unit": "s",
+    "Note": "after the stairwell starts her mother sets off for the arch curtain"
+  },
+  {
+    "Name": "p1__archWalk",
+    "Scene": "p1",
+    "Key": "archWalk",
+    "Value": 1.5,
+    "Unit": "s",
+    "Note": "her walk to mark mother_arch"
+  },
+  {
+    "Name": "p1__archDraw",
+    "Scene": "p1",
+    "Key": "archDraw",
+    "Value": 0.9,
+    "Unit": "s",
+    "Note": "she drags the curtain aside to the jamb"
+  },
+  {
+    "Name": "p1__archSweep",
+    "Scene": "p1",
+    "Key": "archSweep",
+    "Value": 1.2,
+    "Unit": "ratio",
+    "Note": "the curtain's cloth sweep (sfx.brush.fabric volume)"
+  },
+  {
+    "Name": "p1__hissHeld",
+    "Scene": "p1",
+    "Key": "hissHeld",
+    "Value": 0.032,
+    "Unit": "ratio",
+    "Note": "her own set's hiss in her arms (volume)"
+  },
+  {
+    "Name": "p1__closetForgive",
+    "Scene": "p1",
+    "Key": "closetForgive",
+    "Value": 100,
+    "Unit": "cm",
+    "Note": "within this of the p1_closet box the set cannot die"
+  },
+  {
+    "Name": "p1__closetFloor",
+    "Scene": "p1",
+    "Key": "closetFloor",
+    "Value": 0.04,
+    "Unit": "ratio",
+    "Note": "the battery floor there (it gutters, never dies)"
+  },
+  {
+    "Name": "p1__seatedEye",
+    "Scene": "p1",
+    "Key": "seatedEye",
+    "Value": 72,
+    "Unit": "cm",
+    "Note": "her eye sitting on the closet floor"
+  },
+  {
+    "Name": "p1__tvKey",
+    "Scene": "p1",
+    "Key": "tvKey",
+    "Value": 2.8,
+    "Unit": "ratio",
+    "Note": "the closet cutscene: her set as her mother's key, x its light"
+  },
+  {
+    "Name": "p1__tvKeyShut",
+    "Scene": "p1",
+    "Key": "tvKeyShut",
+    "Value": 0.35,
+    "Unit": "ratio",
+    "Note": "that key as the leaf closes between them"
+  },
+  {
+    "Name": "p1__closetShut",
+    "Scene": "p1",
+    "Key": "closetShut",
+    "Value": 1.4,
+    "Unit": "s",
+    "Note": "her mother pulls the closet door to"
+  },
+  {
+    "Name": "p1__closetShutDeg",
+    "Scene": "p1",
+    "Key": "closetShutDeg",
+    "Value": 4,
+    "Unit": "deg",
+    "Note": "how far it is left open: a finger's width"
+  },
+  {
+    "Name": "p1__motherLeaveAt",
+    "Scene": "p1",
+    "Key": "motherLeaveAt",
+    "Value": 1.5,
+    "Unit": "s",
+    "Note": "the door shut, her mother gets up and goes"
+  },
+  {
+    "Name": "p1__motherLeave",
+    "Scene": "p1",
+    "Key": "motherLeave",
+    "Value": 1.8,
+    "Unit": "s",
+    "Note": "her exit past the crack (marks mother_closet to mother_gone)"
+  },
+  {
+    "Name": "p1__crackDeg",
+    "Scene": "p1",
+    "Key": "crackDeg",
+    "Value": 30,
+    "Unit": "deg",
+    "Note": "the hold: the left leaf eases back open to this"
+  },
+  {
+    "Name": "p1__crackDegRight",
+    "Scene": "p1",
+    "Key": "crackDegRight",
+    "Value": 16,
+    "Unit": "deg",
+    "Note": "the hold: the right leaf eases open to this (a strip of hall about a quarter of the frame, ART r6 #7)"
+  },
+  {
+    "Name": "p1__holdTvKey",
+    "Scene": "p1",
+    "Key": "holdTvKey",
+    "Value": 0.18,
+    "Unit": "ratio",
+    "Note": "the hold: her set's light (x its power), low just inside the leaves, licking up their inner faces"
+  },
+  {
+    "Name": "p1__holdTvLightY",
+    "Scene": "p1",
+    "Key": "holdTvLightY",
+    "Value": 25,
+    "Unit": "cm",
+    "Note": "the hold: that light's height (her lap)"
+  },
+  {
+    "Name": "p1__holdTvLightZ",
+    "Scene": "p1",
+    "Key": "holdTvLightZ",
+    "Value": -772,
+    "Unit": "cm",
+    "Note": "the hold: that light's z (world: 12 cm inside the leaves' hinge line, z -7.6)"
+  },
+  {
+    "Name": "p1__holdTvRange",
+    "Scene": "p1",
+    "Key": "holdTvRange",
+    "Value": 120,
+    "Unit": "cm",
+    "Note": "the hold: that light's reach"
+  },
+  {
+    "Name": "p1__holdAmbient",
+    "Scene": "p1",
+    "Key": "holdAmbient",
+    "Value": 0.25,
+    "Unit": "ratio",
+    "Note": "the hold: the room's ambient x this (the closet near black, the hall keeps its baked light)"
+  },
+  {
+    "Name": "p1__rimWarm",
+    "Scene": "p1",
+    "Key": "rimWarm",
+    "Value": 0.26,
+    "Unit": "ratio",
+    "Note": "the hold: the warm rim of hall candlelight on each crack lip (opacity; 18 % of it after the silence)"
+  },
+  {
+    "Name": "p1__lickCold",
+    "Scene": "p1",
+    "Key": "lickCold",
+    "Value": 0.12,
+    "Unit": "ratio",
+    "Note": "the hold: her set's static licking up each leaf's inner edge (opacity, x the set's flicker)"
+  },
+  {
+    "Name": "p1__backlightPower",
+    "Scene": "p1",
+    "Key": "backlightPower",
+    "Value": 2.1,
+    "Unit": "ratio",
+    "Note": "the hold: the candle in her parents' room, the light the thing is seen against (the table light moved to mark hold_backlight)"
+  },
+  {
+    "Name": "p1__backlightRange",
+    "Scene": "p1",
+    "Key": "backlightRange",
+    "Value": 420,
+    "Unit": "cm",
+    "Note": "its reach"
+  },
+  {
+    "Name": "p1__guardLight",
+    "Scene": "p1",
+    "Key": "guardLight",
+    "Value": 1.05,
+    "Unit": "ratio",
+    "Note": "the hold: his chest set's cold light on the hall walls"
+  },
+  {
+    "Name": "p1__guardRange",
+    "Scene": "p1",
+    "Key": "guardRange",
+    "Value": 300,
+    "Unit": "cm",
+    "Note": "its reach"
+  },
+  {
+    "Name": "p1__warpVol",
+    "Scene": "p1",
+    "Key": "warpVol",
+    "Value": 0.25,
+    "Unit": "ratio",
+    "Note": "the father's screen bend (sfx.p1.warp) once it has bent in"
+  },
+  {
+    "Name": "p1__warpPeak",
+    "Scene": "p1",
+    "Key": "warpPeak",
+    "Value": 0.42,
+    "Unit": "ratio",
+    "Note": "the bend at the flicker"
+  },
+  {
+    "Name": "p1__silenceAir",
+    "Scene": "p1",
+    "Key": "silenceAir",
+    "Value": 0.06,
+    "Unit": "ratio",
+    "Note": "the room tone in the scare's silence: air, never a dropout"
+  },
+  {
+    "Name": "p1__screamOcclusion",
+    "Scene": "p1",
+    "Key": "screamOcclusion",
+    "Value": 0.45,
+    "Unit": "ratio",
+    "Note": "the scream through the wall (0..1 occlusion): M -8.6 LUFS, ~4 LU over the dialogue"
+  },
+  {
+    "Name": "p1__ledBlinkLow",
+    "Scene": "p1",
+    "Key": "ledBlinkLow",
+    "Value": 1.2,
+    "Unit": "Hz",
+    "Note": "the battery lamp blinks amber when low"
+  },
+  {
+    "Name": "p1__ledBlinkEmpty",
+    "Scene": "p1",
+    "Key": "ledBlinkEmpty",
+    "Value": 2.2,
+    "Unit": "Hz",
+    "Note": "and red near empty"
+  },
+  {
+    "Name": "p1__holdCarryPitch",
+    "Scene": "p1",
+    "Key": "holdCarryPitch",
+    "Value": -6,
+    "Unit": "deg",
+    "Note": "the set in her arms, turned down about her eye: low in the frame (ViewArms carry)"
+  },
+  {
+    "Name": "p1__holdCarryYaw",
+    "Scene": "p1",
+    "Key": "holdCarryYaw",
+    "Value": -4,
+    "Unit": "deg",
+    "Note": "and turned a little right: the set off the frame's centre"
+  },
+  {
+    "Name": "p2__hiss",
+    "Scene": "p2",
+    "Key": "hiss",
+    "Value": 0.03,
+    "Unit": "ratio",
+    "Note": "her set's hiss, carried over from P.1 (volume)"
+  },
+  {
+    "Name": "p2__okoyeKey",
+    "Scene": "p2",
+    "Key": "okoyeKey",
+    "Value": 2.2,
+    "Unit": "ratio",
+    "Note": "on Okoye's singles her set is his key from below: its light x this"
+  },
+  {
+    "Name": "p2__lookUpFade",
+    "Scene": "p2",
+    "Key": "lookUpFade",
+    "Value": 1.2,
+    "Unit": "s",
+    "Note": "young Leah lifts her head to him (crossfade)"
+  },
+  {
+    "Name": "p2__birds",
+    "Scene": "p2",
+    "Key": "birds",
+    "Value": 0.022,
+    "Unit": "ratio",
+    "Note": "the morning birds through the bedroom window (volume)"
+  },
+  {
+    "Name": "p2__birdsIn",
+    "Scene": "p2",
+    "Key": "birdsIn",
+    "Value": 2.5,
+    "Unit": "s",
+    "Note": "they come up with the picture over this"
+  },
+  {
+    "Name": "p2__dripFirst",
+    "Scene": "p2",
+    "Key": "dripFirst",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "from the picture's first light to the bathroom tap's first drip (captioned once)"
+  },
+  {
+    "Name": "p2__dripEvery",
+    "Scene": "p2",
+    "Key": "dripEvery",
+    "Value": 2.7,
+    "Unit": "s",
+    "Note": "then a drip about this often"
+  },
+  {
+    "Name": "p2__dripJitter",
+    "Scene": "p2",
+    "Key": "dripJitter",
+    "Value": 0.8,
+    "Unit": "s",
+    "Note": "give or take this (a fixed sequence, never metronomic)"
+  },
+  {
+    "Name": "p2__motes",
+    "Scene": "p2",
+    "Key": "motes",
+    "Value": 36,
+    "Unit": "count",
+    "Note": "dust motes in the light: the bedroom window's beam in the first shot and the shaft on the dead sets"
+  },
+  {
+    "Name": "p2__moteDrift",
+    "Scene": "p2",
+    "Key": "moteDrift",
+    "Value": 3.5,
+    "Unit": "cm/s",
+    "Note": "their drift (they rise and sink and wander, never fall)"
+  },
+  {
+    "Name": "p2__titleBirds",
+    "Scene": "p2",
+    "Key": "titleBirds",
+    "Value": 0.016,
+    "Unit": "ratio",
+    "Note": "the title sequence: the birds far off and thin (volume)"
+  },
+  {
+    "Name": "p2__titleSiren",
+    "Scene": "p2",
+    "Key": "titleSiren",
+    "Value": 0.014,
+    "Unit": "ratio",
+    "Note": "and a siren a long way away"
+  },
+  {
+    "Name": "p2__parentsDoorOpen",
+    "Scene": "p2",
+    "Key": "parentsDoorOpen",
+    "Value": 168,
+    "Unit": "deg",
+    "Note": "the parents' door, swung open into the hall and back against its wall"
+  },
+  {
     "Name": "1_1__muteSeconds",
     "Scene": "1_1",
     "Key": "muteSeconds",

@@ -291,11 +291,11 @@
       "Y": -172,
       "Z": 100
     },
-    "RadiusCm": 320,
+    "RadiusCm": 230,
     "Color": {
-      "R": 0.55,
-      "G": 0.25,
-      "B": 0.07
+      "R": 0.24,
+      "G": 0.1,
+      "B": 0.03
     },
     "Wrap": 0.35,
     "HasDirection": false,
@@ -304,7 +304,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.5,
+    "Falloff": 1.8,
     "Note": ""
   },
   {
@@ -347,11 +347,11 @@
       "Y": -250,
       "Z": 72
     },
-    "RadiusCm": 360,
+    "RadiusCm": 280,
     "Color": {
-      "R": 0.3,
-      "G": 0.44,
-      "B": 0.62
+      "R": 0.24,
+      "G": 0.36,
+      "B": 0.52
     },
     "Wrap": 0.4,
     "HasDirection": true,
@@ -360,7 +360,7 @@
       "Y": 1,
       "Z": 0
     },
-    "Falloff": 1.3,
+    "Falloff": 1.5,
     "Note": "the CRT on the west wall: a cold wash in front of the screen"
   },
   {
@@ -399,25 +399,25 @@
     "Index": 5,
     "Id": "barricade_stub",
     "Location": {
-      "X": -100,
-      "Y": 54,
-      "Z": 14
+      "X": -105,
+      "Y": 45,
+      "Z": 56
     },
-    "RadiusCm": 160,
+    "RadiusCm": 210,
     "Color": {
-      "R": 1.3,
-      "G": 0.6,
-      "B": 0.16
+      "R": 1.7,
+      "G": 0.74,
+      "B": 0.18
     },
-    "Wrap": 0.3,
+    "Wrap": 0.25,
     "HasDirection": false,
     "Direction": {
       "X": 0,
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.6,
-    "Note": "the stub on the floor by the barricade, under the father: a warm pool on the boards and the sofa's flank"
+    "Falloff": 2,
+    "Note": "the opening's key: the stub on the coffee table dragged to the barricade, under the father; a low warm pool on the table, the boards, the barricade, falling off into the dark by ~2 m"
   },
   {
     "Name": "flat__night__dresser",
@@ -459,11 +459,11 @@
       "Y": 50,
       "Z": 200
     },
-    "RadiusCm": 260,
+    "RadiusCm": 160,
     "Color": {
-      "R": 0.22,
-      "G": 0.13,
-      "B": 0.05
+      "R": 0.14,
+      "G": 0.08,
+      "B": 0.03
     },
     "Wrap": 0.3,
     "HasDirection": false,
@@ -472,7 +472,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.5,
+    "Falloff": 1.8,
     "Note": "sodium street light round the south curtains: a faint warm fan on the ceiling and floor"
   },
   {
@@ -487,11 +487,11 @@
       "Y": -190,
       "Z": 200
     },
-    "RadiusCm": 260,
+    "RadiusCm": 160,
     "Color": {
-      "R": 0.22,
-      "G": 0.13,
-      "B": 0.05
+      "R": 0.14,
+      "G": 0.08,
+      "B": 0.03
     },
     "Wrap": 0.3,
     "HasDirection": false,
@@ -500,7 +500,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.5,
+    "Falloff": 1.8,
     "Note": ""
   },
   {
@@ -571,21 +571,21 @@
       "Y": 50,
       "Z": 150
     },
-    "RadiusCm": 550,
+    "RadiusCm": 440,
     "Color": {
-      "R": 0.42,
-      "G": 0.46,
-      "B": 0.5
+      "R": 0.24,
+      "G": 0.29,
+      "B": 0.36
     },
-    "Wrap": 0.5,
+    "Wrap": 0.4,
     "HasDirection": true,
     "Direction": {
       "X": 1,
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.2,
-    "Note": ""
+    "Falloff": 1.5,
+    "Note": "the living room's windows low and cold: the room round them dead and warm-dark (FlatScene's dawn fill), the light a shaft on the two dead sets (scenes.json p2 living_window, ART r6 #5)"
   },
   {
     "Name": "flat__dawn__window_south_west",
@@ -599,20 +599,20 @@
       "Y": -190,
       "Z": 150
     },
-    "RadiusCm": 550,
+    "RadiusCm": 440,
     "Color": {
-      "R": 0.42,
-      "G": 0.46,
-      "B": 0.5
+      "R": 0.24,
+      "G": 0.29,
+      "B": 0.36
     },
-    "Wrap": 0.5,
+    "Wrap": 0.4,
     "HasDirection": true,
     "Direction": {
       "X": 1,
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.2,
+    "Falloff": 1.5,
     "Note": ""
   },
   {
