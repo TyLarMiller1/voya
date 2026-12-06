@@ -314,6 +314,86 @@ export function subtitleTables(subtitles) {
   return { DT_Captions: rows };
 }
 
+/** Sound Class per assets.json audio bus (docs/UNREAL_HANDOFF.md "Audio"). */
+export const SOUND_CLASS = { music: 'SC_Music', voice: 'SC_Voice', sfx: 'SC_SFX' };
+
+/**
+ * Every assets.json audio key (`<key>`, `vary.<key>`, `placeholder.<key>`) -> the DT_Sounds
+ * column(s) that carry it: a new key needs its column or npm test fails (nothing is dropped).
+ * `scale` is a model's key (never on audio).
+ */
+export const SOUND_COLUMNS = {
+  type: 'DT_Sounds.Name',
+  src: 'DT_Sounds.Src / DT_Sounds.Wave',
+  bus: 'DT_Sounds.Bus / DT_Sounds.SoundClass',
+  loop: 'DT_Sounds.Loop',
+  vary: 'DT_Sounds.HasVary',
+  'vary.rate': 'DT_Sounds.VaryPitch',
+  'vary.gain': 'DT_Sounds.VaryGainDb',
+  placeholder: 'DT_Sounds.PlaceholderKind',
+  'placeholder.kind': 'DT_Sounds.PlaceholderKind',
+  'placeholder.synth': 'DT_Sounds.PlaceholderSynth',
+  'placeholder.wave': 'DT_Sounds.PlaceholderParams',
+  'placeholder.freq': 'DT_Sounds.PlaceholderParams',
+  'placeholder.duration': 'DT_Sounds.PlaceholderParams',
+  'placeholder.decay': 'DT_Sounds.PlaceholderParams',
+  'placeholder.lowpass': 'DT_Sounds.PlaceholderParams',
+  'placeholder.highpass': 'DT_Sounds.PlaceholderParams',
+  'placeholder.freqEnd': 'DT_Sounds.PlaceholderParams',
+  'placeholder.lfoRate': 'DT_Sounds.PlaceholderParams',
+  'placeholder.lfoDepth': 'DT_Sounds.PlaceholderParams',
+};
+
+/** An asset id as an Unreal asset name: `sfx.phone.ring` -> `SW_Sfx_Phone_Ring` (prefix SW_ wave, S_ cue). */
+export function soundAssetName(prefix, id) {
+  return prefix + id.split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('_');
+}
+
+/**
+ * DT_Sounds: every audio asset of assets.json, one row each (row name = the asset id the other
+ * tables reference: DT_SoundEmitters.Sound, DT_Interactables, cutscene events). Wave / Cue: the
+ * Unreal asset names (`SW_` the 48 kHz WAV, `S_` the Sound Cue or MetaSound that plays it; a
+ * real file keeps its file name: voice lines are named after their line id). SoundClass from
+ * the bus. Loop; per-play randomisation as AudioSystem.varyPlay applies it (VaryPitch: rate
+ * +-fraction, VaryGainDb: +-dB; a Sound Cue Modulator). CaptionId: the DT_Captions row shown
+ * while it plays ('' = no caption). The placeholder: its kind / synth and any tone parameters
+ * (PlaceholderParams, JSON), and the rendered placeholder's levels when known
+ * (art/audio/placeholders/list.json: LufsM / LufsS / PeakDb, 0 = not rendered): a recording
+ * that replaces it is levelled to them (CLAUDE.md loudness table).
+ */
+export function soundTables(assets, subtitles, levels) {
+  const captions = subtitles?.captions ?? {};
+  const lv = new Map((levels?.sounds ?? []).map((x) => [x.id, x]));
+  const rows = [];
+  for (const [id, a] of Object.entries(assets?.assets ?? {})) {
+    if (a.type !== 'audio') continue;
+    const ph = a.placeholder ?? { kind: 'silence' };
+    const { kind, synth, ...params } = ph;
+    const file = a.src ? a.src.split('/').pop().replace(/\.[^.]+$/, '') : '';
+    const l = lv.get(id);
+    rows.push({
+      Name: id,
+      Src: a.src ?? '',
+      Wave: file || soundAssetName('SW_', id),
+      Cue: soundAssetName('S_', id),
+      Bus: a.bus ?? 'sfx',
+      SoundClass: SOUND_CLASS[a.bus ?? 'sfx'],
+      Loop: !!a.loop,
+      HasVary: !!a.vary,
+      VaryPitch: a.vary?.rate ?? 0,
+      VaryGainDb: a.vary?.gain ?? 0,
+      CaptionId: captions[id] ? id : '',
+      PlaceholderKind: kind ?? 'silence',
+      PlaceholderSynth: synth ?? '',
+      PlaceholderParams: Object.keys(params).length ? JSON.stringify(params) : '',
+      LufsM: l?.lufsM ?? 0,
+      LufsS: l?.lufsS ?? 0,
+      PeakDb: l?.peakDb ?? 0,
+    });
+  }
+  return { DT_Sounds: rows };
+}
+
 /** DT_Objectives. */
 export function objectiveTables(objectives) {
   return {
@@ -998,6 +1078,7 @@ export function convertAll(data) {
     cutsceneTables(data.cutscenes),
     tuningTables(data.tuning),
     setTables(data.sets, data.assets),
+    data.assets ? soundTables(data.assets, data.subtitles, data.audioLevels) : {},
   ]) {
     for (const [name, rows] of Object.entries(part)) out[name] = out[name] ? [...out[name], ...rows] : rows;
   }

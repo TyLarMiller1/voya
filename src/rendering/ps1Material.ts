@@ -323,7 +323,9 @@ export function convertObjectToPS1(root: THREE.Object3D): void {
     if (!mesh.isMesh) return;
     const convert = (src: THREE.Material): THREE.Material => {
       const s = src as THREE.MeshStandardMaterial;
-      if (s.map) preparePS1Texture(s.map);
+      // a shared GLB atlas (AssetManager SharedTextures) is prepared once, when it loads: a
+      // needsUpdate per model would re-upload it for every prop that uses it
+      if (s.map && !s.map.userData.sharedUri) preparePS1Texture(s.map);
       const m = createPS1Material({
         map: s.map ?? null,
         color: s.color ?? 0xffffff,

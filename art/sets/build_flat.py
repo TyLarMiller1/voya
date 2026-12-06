@@ -1898,6 +1898,7 @@ def grime(ob, kind):
 
 def export_glb(path, objs):
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    pk.plain_names(objs)  # no Blender .001 suffix on a socket or emit part
     for o in bpy.context.view_layer.objects:
         o.select_set(o in objs)
     bpy.ops.export_scene.gltf(
@@ -1906,6 +1907,7 @@ def export_glb(path, objs):
         export_extras=False, export_skins=False, export_animations=False, export_image_format='AUTO',
         export_materials='EXPORT', export_morph=False, export_tangents=False,
     )
+    pk.finish_glb(path)  # atlases shared by URI, names checked (art/lib/glbkit.py)
 
 
 def main():
