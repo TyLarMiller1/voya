@@ -236,6 +236,133 @@ def rot_xyz(x=0.0, y=0.0, z=0.0):
 
 
 # ---------------------------------------------------------------------------
+# soft goods: lofted rings (coats on hangers, shoes, bags, laundry)
+# ---------------------------------------------------------------------------
+
+def _centroid(pts):
+    c = Vector((0, 0, 0))
+    for p in pts:
+        c += p
+    return c / len(pts)
+
+
+def loft_rings(m, rings, r, cap0=None, cap1=None, v_range=(0.0, 1.0)):
+    """
+    Loft closed rings of equal point count (first -> last): u wraps once round the rect,
+    v runs along the rings over v_range. Each quad and cap is wound to face away from its
+    ring's centre, so the rings may run either way. cap0 / cap1: rect for a flat cap on
+    the first / last ring (None = open).
+    """
+    rings = [[Vector(p) for p in ring] for ring in rings]
+    n, L = len(rings[0]), len(rings)
+    cs = [_centroid(ring) for ring in rings]
+    for j in range(L - 1):
+        va = v_range[0] + (v_range[1] - v_range[0]) * j / (L - 1)
+        vb = v_range[0] + (v_range[1] - v_range[0]) * (j + 1) / (L - 1)
+        mid = (cs[j] + cs[j + 1]) / 2
+        for k in range(n):
+            k1 = (k + 1) % n
+            q = [rings[j][k], rings[j][k1], rings[j + 1][k1], rings[j + 1][k]]
+            uv = [(k / n, va), ((k + 1) / n, va), ((k + 1) / n, vb), (k / n, vb)]
+            nrm = (q[1] - q[0]).cross(q[3] - q[0])
+            if nrm.dot(_centroid(q) - mid) < 0:
+                q, uv = q[::-1], uv[::-1]
+            m.quad(q, r, uv)
+    for ring, nb, cr in ((rings[0], cs[1], cap0), (rings[-1], cs[-2], cap1)):
+        if cr is None:
+            continue
+        c = _centroid(ring)
+        pts = list(ring)
+        nrm = (pts[1] - pts[0]).cross(pts[2] - pts[0])
+        if nrm.dot(c - nb) < 0:
+            pts = pts[::-1]
+        uvs = [(0.5 + 0.5 * math.cos(2 * math.pi * k / n), 0.5 + 0.5 * math.sin(2 * math.pi * k / n)) for k in range(len(pts))]
+        ids = [m.vert(p) for p in pts]
+        m.f.append((ids, [m._uv(cr, u, v) for u, v in uvs]))
+
+
+def garment(m, hook, length, width, thick, r, seed=0, yaw=0.0, sleeves=True, flare=0.18, folds=0.5,
+            lining=None, hanger=None, sides=10, sleeve_len=0.62, hood=False, lean=(0.0, 0.0)):
+    """
+    A garment hanging from a hanger (a coat, a dress, a cardigan): `hook` is where the hanger's
+    hook meets the rail; the body hangs below it, its broad side `width` across local Y
+    (turned by `yaw` degrees about Z), `thick` through local X. The rings flare toward the hem
+    and ripple into folds that deepen downward (`folds` 0..1); the shoulders slope from the
+    neck; the hem dips unevenly. Sleeves hang at the sides; the hem and neck are capped
+    (`lining`, default r) so a low eye never sees into the shell. hanger: rect for the wire
+    hanger (None = no hanger: the garment hangs from a hook by its loop). `lean`: (x, y) metres
+    the hem swings off the plumb line (a coat pushed aside).
+    """
+    hook = Vector(hook)
+    R = Matrix.Rotation(math.radians(yaw), 3, 'Z')
+    ex, ey = R @ Vector((1, 0, 0)), R @ Vector((0, 1, 0))
+    ph = dhash(seed, 1.7) * 6.283
+    ph2 = dhash(seed, 4.1) * 6.283
+    z_sh = hook.z - 0.09
+    vs = (1.0, 0.72, 0.45, 0.2, 0.0)
+    rings = []
+    for v in vs:
+        sw = 0.9 + 0.1 * min(1.0, v * 4) + flare * v
+        st = 1.0 + 0.7 * v
+        amp = folds * 0.045 * v ** 0.7
+        zc = z_sh - v * length
+        off = Vector((lean[0] * v * v, lean[1] * v * v, 0))
+        ring = []
+        for k in range(sides):
+            a = 2 * math.pi * k / sides
+            c, s = math.cos(a), math.sin(a)
+            yy = 0.5 * width * sw * c
+            ripple = amp * math.sin(ph + 6.5 * c + 2.3 * v) + amp * 0.5 * math.sin(ph2 + 11.0 * c)
+            xx = 0.5 * thick * st * s + (ripple if s >= 0 else -ripple * 0.7)
+            z = zc
+            if v == 0.0:
+                z -= 0.07 * abs(c) ** 1.5
+            else:
+                z += 0.025 * v * math.sin(3 * a + ph)
+            ring.append(hook + off + ex * xx + ey * yy + Vector((0, 0, z - hook.z)))
+        rings.append(ring)
+    neck = [hook + ex * (0.3 * thick * math.sin(2 * math.pi * k / sides)) + ey * (0.11 * width * math.cos(2 * math.pi * k / sides)) + Vector((0, 0, -0.055))
+            for k in range(sides)]
+    rings.append(neck)
+    loft_rings(m, rings, r, cap0=lining or r, cap1=lining or r)
+    if sleeves:
+        for sgn in (-1, 1):
+            sh = hook + ey * (sgn * 0.47 * width) + Vector((0, 0, -0.13))
+            p1 = sh + ey * (sgn * 0.03) + ex * (0.01) + Vector((0, 0, -0.45 * sleeve_len * length))
+            p2 = sh + ey * (-sgn * 0.02) + ex * (0.02 + 0.01 * math.sin(ph)) + Vector((0, 0, -sleeve_len * length))
+            off = Vector((lean[0] * 0.5, lean[1] * 0.5, 0))
+            m.tube([sh, p1 + off * 0.5, p2 + off], 0.045 * (width / 0.42) ** 0.5, 6, r, caps=True)
+    if hood:
+        hc = hook + ex * (-0.5 * thick) + Vector((0, 0, -0.16))
+        m.box(hc, (0.05, width * 0.42, 0.2), r, rot=R @ Matrix.Rotation(math.radians(-12), 3, 'Y'), by_size=True, seed=seed)
+    if hanger is not None:
+        m.tube([hook + Vector((0, 0, 0.035)), hook + ex * 0.012 + Vector((0, 0, 0.05)), hook + Vector((0, 0, 0.0)), hook + Vector((0, 0, -0.045))], 0.003, 4, hanger, caps=False)
+        m.tube([hook + Vector((0, 0, -0.045)) + ey * (-0.46 * width), hook + Vector((0, 0, -0.045)) + ey * (0.46 * width)], 0.004, 4, hanger, caps=False)
+
+
+def shoe(m, at, yaw, length, width, height, r_upper, r_sole, roll=0.0, pitch=0.0, boot=0.0):
+    """
+    A shoe lofted from heel to toe (pivot under the sole's middle, toe toward local +X before
+    `yaw`): a sole slab under an upper whose cross-sections round over the top and fall to
+    the toe. `boot` adds a shaft that many metres tall. roll / pitch tip it over (a pile).
+    """
+    rot = Matrix.Rotation(math.radians(yaw), 3, 'Z') @ Matrix.Rotation(math.radians(pitch), 3, 'Y') @ Matrix.Rotation(math.radians(roll), 3, 'X')
+    at = Vector(at)
+    prof = ((0.0, 0.82, 1.0), (0.3, 1.0, 0.95), (0.62, 1.0, 0.62), (0.86, 0.9, 0.42), (1.0, 0.55, 0.28))
+    rings = []
+    for t, wk, hk in prof:
+        x = (t - 0.5) * length
+        w, h = width * wk, height * hk
+        sec = ((-0.5 * w, 0.012), (0.5 * w, 0.012), (0.5 * w, 0.62 * h), (0.25 * w, h), (-0.25 * w, h), (-0.5 * w, 0.62 * h))
+        rings.append([at + rot @ Vector((x, yy, zz)) for yy, zz in sec])
+    loft_rings(m, rings, r_upper, cap0=r_upper, cap1=r_upper)
+    m.box(at + rot @ Vector((0, 0, 0.007)), (length * 1.02, width * 1.04, 0.014), r_sole, rot=rot, by_size=True)
+    if boot > 0:
+        sc = at + rot @ Vector((-0.28 * length, 0, height + boot / 2 - 0.02))
+        m.box(sc, (length * 0.42, width * 0.95, boot), r_upper, rot=rot, by_size=True)
+
+
+# ---------------------------------------------------------------------------
 # AO bake into vertex colour
 # ---------------------------------------------------------------------------
 

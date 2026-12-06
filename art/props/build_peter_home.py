@@ -19,7 +19,8 @@ the origin; three.js (x, y, z) = Blender (x, -z, y), see TR):
   SM_PH_Shell          floors, walls, dado rail, skirting, ceiling, window reveals, the
                        back wall's brick outside, door frames
   SM_PH_Kitchen        the counter run, sink, wall cupboards, cooker with pots, splashback
-  SM_PH_Yard           back step, paving, side walls, the fence, bins, washing line, bike
+  SM_PH_Yard           back step, paving, side walls, the fence, bins, washing line (the
+                       family's things in the yard: SM_PH_YardClutter, build_peter_clutter.py)
   SM_PH_City           the grey city over the fence: terraces, towers, a gas holder (no collision)
   SM_PH_KidsCorner     the rug, crayons, blocks, a truck, a doll, drawings taped to the walls
 Props (pivot at the base centre, front -Y in Blender = +Z in three.js):
@@ -1145,9 +1146,7 @@ def kitchen(mat):
     m.cyl(TR(sx, COUNTER_H + 0.24, Z0 + 0.08), TR(sx, COUNTER_H + 0.22, Z0 + 0.24), 0.012, 6, A_CHROME)
     m.cyl(TR(sx - 0.32, COUNTER_H, Z0 + 0.12), TR(sx - 0.32, COUNTER_H + 0.2, Z0 + 0.12), 0.03, 6, A_POT)          # washing-up liquid
     gbox(m, (sx - 0.36, COUNTER_H + 0.015, Z0 + 0.3), (0.09, 0.03, 0.06), A_WASHING)
-    # dishes left on the drainer, a rack, mugs
-    for k in range(4):
-        gbox(m, (sx + 0.34 + k * 0.035, COUNTER_H + 0.1, Z0 + 0.3), (0.012, 0.2, 0.2), A_ENAMEL, seed=k)
+    # mugs (the plate rack on the drainer: SM_PH_DishRack, build_peter_clutter.py)
     for k, x in enumerate((1.12, 1.24, 2.84)):
         m.cyl(TR(x, COUNTER_H, Z0 + 0.15), TR(x, COUNTER_H + 0.1, Z0 + 0.15), 0.042, 7, A_POT if k == 1 else A_ENAMEL)
     # bread bin, a kettle, a radio (the low talk), a tin of tea
@@ -1243,10 +1242,8 @@ def yard(mat):
         sub = [A_WASHING[0] + (k % 4) * 16, A_WASHING[1], A_WASHING[0] + (k % 4) * 16 + 16, A_WASHING[3]]
         m.quad(q, tuple(sub))
         m.quad(q[::-1], tuple(sub))
-    # a kid's bike on its side by the fence, a football, a plastic chair
-    gbox(m, (1.6, yl + 0.06, zf + 0.6), (0.9, 0.04, 0.05), A_POT, rot_y=20)
-    for dx in (-0.3, 0.3):
-        m.cyl(TR(1.6 + dx, yl + 0.02, zf + 0.6 + dx * 0.36), TR(1.6 + dx, yl + 0.06, zf + 0.6 + dx * 0.36), 0.2, 8, A_DARK)
+    # a football (the kid's bike, the pots, the pool and the scooter: SM_PH_YardClutter,
+    # build_peter_clutter.py)
     m.cyl(TR(-0.4, yl, zf + 1.4), TR(-0.4, yl + 0.18, zf + 1.4), 0.1, 6, A_WASHING)
     # a galvanised mop bucket by the wall (was a bare enamel cube: it read as a white box) and two
     # old pots stacked upside down beside it

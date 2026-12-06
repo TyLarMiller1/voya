@@ -657,6 +657,10 @@ export default class P1Scene extends FlatScene {
     ctx.input.lock('p1:closet', { move: true, look: false });
     ctx.player.lookLimit = CRACK_LOOK;
     this.tvToView();
+    // shut in, the set's glow stays inside with her: just off the glass, low, so it climbs the
+    // leaves' inner faces (the stickers, the scuffs, her gown on its hook) and the coats; the
+    // crack is the only warm light
+    this.tvLight.position.set(0, -0.2, -0.26);
     this.tvKey = 1;
     this.tvKeyTo = -1;
     this.slot.position.set(HOLD_AT.x, HOLD_AT.y - 0.06, HOLD_AT.z + 0.04);

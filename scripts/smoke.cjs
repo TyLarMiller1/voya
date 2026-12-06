@@ -1549,6 +1549,75 @@ async function gpuMemory(browser) {
   await page.close();
 }
 
+/**
+ * Set dressing (Phase 3 fix r3, SETS): the shop's clutter, Peter's home's family clutter and the
+ * P.1 closet are real authored models (no placeholder box stands in for any of them), the parts
+ * cabinet blocks Leah (its UCX), and each scene stays under budget looking every way from its
+ * busiest spots.
+ */
+async function setDressing(browser) {
+  const page = await newPage(browser, 'set-dressing');
+  const at = async (scene) => {
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=${scene}`);
+    const ok = await until(page, (id) => window.__game?.scenes.current?.id === id && !window.__game.scenes.isLoading, scene);
+    await page.evaluate(() => {
+      const c = window.__game.cutscenes;
+      if (c.isPlaying) c.skip({ fade: false });
+    });
+    return ok && (await inPlay(page));
+  };
+  const sweep = (spots) =>
+    page.evaluate(async (spots) => {
+      const g = window.__game;
+      const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+      let calls = 0;
+      let tris = 0;
+      for (const p of spots) {
+        for (let yaw = 0; yaw < 360; yaw += 45) {
+          g.player.teleport(p, yaw);
+          g.player.pitch = 0;
+          await fr(3);
+          calls = Math.max(calls, g.renderer.sceneInfo.drawCalls);
+          tris = Math.max(tris, g.renderer.sceneInfo.triangles);
+        }
+      }
+      return { calls, tris };
+    }, spots);
+  const notLoaded = (ids) => page.evaluate((ids) => ids.filter((id) => !window.__game.assets.isLoaded(id)), ids);
+  const SHOP = ['dead_sets_a', 'dead_sets_b', 'parts_cabinet', 'manual_shelf', 'wire_spools', 'solder_station', 'ticket_line', 'ceiling_hang', 'halcyon_poster', 'shop_floor_clutter', 'suit_rack'].map((k) => `model.prop.${k}`);
+  const HOME = ['fridge_stickers', 'sideboard', 'photo_wall', 'chair_laundry', 'pot_rail', 'dish_rack', 'door_clutter', 'rug_toys', 'yard_clutter'].map((k) => `model.peterhome.${k}`);
+  // 1.2: the clutter is loaded and placed; walking north into the parts cabinet stops in front of it
+  if (await at('1_2')) {
+    const missing = await notLoaded(SHOP);
+    const rows = await page.evaluate((ids) => ids.filter((id) => !window.__game.data.sets.sets.okoye_shop.placements.some((p) => p.asset === id)), SHOP);
+    check('1.2 set dressing: every clutter model is a real file and placed', missing.length === 0 && rows.length === 0, JSON.stringify({ missing, rows }));
+    await page.evaluate(() => window.__game.player.teleport([0.85, 0, -2.4], 0));
+    await frames(page, 3);
+    await page.keyboard.down('KeyW');
+    await frames(page, 120);
+    await page.keyboard.up('KeyW');
+    const z = await page.evaluate(() => window.__game.player.position.z);
+    // the cabinet's front is at z -3.08; Leah's radius is 0.3
+    check('1.2: the parts cabinet is solid (Leah stops in front of it)', z > -3.08 + 0.25 && z < -2.5, `z ${z.toFixed(3)}`);
+    const b = await sweep([[1.85, 0, 2.75], [0.6, 0, 1.6], [0, 0, -1.6], [-1.45, 0, -2.2]]);
+    check('1.2 dressed: under budget at every heading (<150 draw calls, <50k triangles)', b.calls < 150 && b.tris < 50000, JSON.stringify(b));
+  } else check('1.2 loads for the set dressing checks', false);
+  // 1.4: the family clutter is loaded, a budget sweep
+  if (await at('1_4')) {
+    const missing = await notLoaded(HOME);
+    check('1.4 set dressing: the family clutter models are real files', missing.length === 0, JSON.stringify(missing));
+    const b = await sweep([[2.62, 0, 2.5], [-1.5, 0, 0.6], [1.6, 0, 1.6], [1.0, 0, -2.6]]);
+    check('1.4 dressed: under budget at every heading (<150 draw calls, <50k triangles)', b.calls < 150 && b.tris < 50000, JSON.stringify(b));
+  } else check('1.4 loads for the set dressing checks', false);
+  // P.1: the closet's dressed leaves and interior
+  if (await at('p1')) {
+    const missing = await notLoaded(['model.flat.closet_door', 'model.flat.closet_door_r', 'model.flat.closet_inside']);
+    check('P.1 closet: the dressed leaves and the closet interior are real files', missing.length === 0, JSON.stringify(missing));
+  } else check('P.1 loads for the closet check', false);
+  check('no console errors (set dressing)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 // ---------------------------------------------------------------- scene 1.4
 /** Peter's home (1_4): loads, the opening hands over, June's prompt starts her line, the back step ends the scene. */
 async function peterHome(browser) {
@@ -3538,7 +3607,7 @@ async function characterKits(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene };
+    const CHECKS = { engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -3581,6 +3650,7 @@ async function characterKits(browser) {
       await characterKits(browser);
       await cityWindows(browser);
       await setLayouts(browser);
+      await setDressing(browser);
       await engineRound2(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');

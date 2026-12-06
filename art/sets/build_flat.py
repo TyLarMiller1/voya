@@ -230,9 +230,20 @@ def paint_shell(path):
         R[10:13, u - 1:u + 1] = p.hex('#4a4850')
     p.reg(S_SKIRT)[0:3] *= 0.6   # floor dirt
     # closet: plain magnolia, the dark at the back
+    # (brushed emulsion over hardboard: the roller's streaks, pin holes, a hairline at a sheet
+    # joint, a grey bloom of fingers and coat shoulders; nothing that repeats as a motif)
     p.fill(S_CLOSET_WALL, '#8c8470')
     p.mottle(S_CLOSET_WALL, 8, 0.06, steps=3)
-    p.grain(S_CLOSET_WALL, 0.04)
+    R = p.reg(S_CLOSET_WALL)
+    for x in range(64):
+        R[:, x] *= 0.95 + 0.07 * (0.5 + 0.5 * math.sin(x * 0.83 + 2.1 * math.sin(x * 0.21))) ** 3
+    R[:, 47:48] *= 0.86
+    R[:, 48:49] *= 1.05
+    for _ in range(7):
+        x, y = int(rng.integers(1, 63)), int(rng.integers(1, 47))
+        R[y, x] *= 0.6
+    p.stain(S_CLOSET_WALL, 20, 30, 12, 9, '#7a7262', 0.25, 0.92, 0.55)
+    p.grain(S_CLOSET_WALL, 0.05)
     p.fill(S_GLASS, '#3a4650')
     p.grain(S_GLASS, 0.05)
     p.fill(S_DARK, '#141312')
@@ -1411,30 +1422,450 @@ def toys(mat, coll):
     return ob, cols, []
 
 
-def closet_inside(mat, coll):
+# ---------------------------------------------------------------------------
+# the closet (P.1's hold-still, P.2's morning): its own 256 px atlas, T_FlatCloset_D
+# ---------------------------------------------------------------------------
+# The hold-still looks out through the crack for a long beat: the insides of the two leaves
+# fill most of the frame, the coats hang at its top corners, her TV sits on the floor in
+# front of her. Everything the eye rests on there is drawn here at two to four times the
+# props' density: the leaves' inner faces (scuffs, stickers, a coat hook), the coats with
+# their folds, the shoes, the toy box, her crayon on the wall.
+C_DOOR_IN_L = (0, 128, 64, 256)       # the left leaf's inner face (u across 0.6 m, v up 2.03 m)
+C_DOOR_IN_R = (64, 128, 128, 256)     # the right leaf's inner face
+C_DOOR_OUT = (128, 128, 192, 256)     # both leaves' bedroom face
+C_EDGE = (192, 128, 200, 256)         # the leaves' edges: the paint worn through to the wood
+C_BRASS = (200, 240, 216, 256)
+C_BOX_IN = (216, 240, 256, 256)       # inside a cardboard box: brown going black
+C_TOYBOX = (200, 192, 256, 240)       # the toy box: TOYS in marker, a sticker, tape
+C_SHOE_A = (200, 176, 228, 192)       # navy school shoes, scuffed white at the toes
+C_SHOE_B = (228, 176, 256, 192)       # red patent party shoes
+C_SHOE_C = (200, 160, 228, 176)       # a trainer gone grey
+C_WELLY = (228, 160, 256, 176)        # a green welly, mud dried on
+C_SOLE = (200, 144, 256, 160)         # rubber soles
+C_SLIPPER = (200, 128, 228, 144)      # a towelling slipper
+C_DARKC = (228, 128, 256, 144)
+C_COAT_RED = (0, 64, 32, 128)         # a duffel coat (u wraps round, v hem -> neck)
+C_CARDI = (32, 64, 64, 128)           # the school cardigan
+C_RAIN = (64, 64, 96, 128)            # the mustard raincoat
+C_PINAFORE = (96, 64, 128, 128)       # a grey check pinafore
+C_DRESS = (128, 64, 160, 128)         # a party dress, faded blue sprigs
+C_HOODIE = (160, 64, 192, 128)        # a green hoodie, its print cracked
+C_GOWN = (192, 64, 224, 128)          # the dressing gown on the door hook
+C_LINING = (224, 64, 256, 96)
+C_HANGER = (224, 96, 240, 112)
+C_RAILM = (240, 96, 256, 112)
+C_BLANKET = (224, 112, 256, 128)      # a folded blanket on the shelf
+C_BLOCKS = (0, 32, 32, 64)            # letter blocks, 16 px a face
+C_TEDDY = (32, 32, 64, 64)            # a worn teddy's fur, one eye
+C_DOLL = (0, 0, 32, 32)               # a doll: face, hair, a pink dress
+C_TOYCAR = (32, 0, 64, 32)            # a red tin car
+C_DRAWING = (64, 0, 128, 64)          # her crayon on the closet wall (0.36 m square)
+C_TALLY = (128, 32, 192, 64)          # pencil tallies by the door: the drills she sat through
+C_SHELFBOX = (128, 0, 192, 32)        # a shoe box with its label, a carton
+C_GAME = (192, 0, 256, 64)            # the board game box's lid, sun-faded
+
+
+def paint_closet(path):
+    p = pk.Paint(N, seed=57, base=(0.5, 0.5, 0.5))
+    rng = p.rng
+
+    def put(r, x, y, col, k=1.0):
+        R = p.reg(r)
+        h, w = R.shape[:2]
+        if 0 <= x < w and 0 <= y < h:
+            R[y, x] = R[y, x] * (1 - k) + p.hex(col) * k
+
+    def blk(r, x0, y0, x1, y1, col, k=1.0):
+        R = p.reg(r)
+        R[max(0, y0):y1, max(0, x0):x1] = R[max(0, y0):y1, max(0, x0):x1] * (1 - k) + p.hex(col) * k
+
+    def stroke(r, pts, col, w=1, k=1.0):
+        for (a, b) in zip(pts[:-1], pts[1:]):
+            n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1]))) + 1
+            for i in range(n):
+                t = i / max(1, n - 1)
+                x = int(round(a[0] + (b[0] - a[0]) * t))
+                y = int(round(a[1] + (b[1] - a[1]) * t))
+                blk(r, x, y, x + w, y + w, col, k)
+
+    # ---- the leaves: cream gloss over pine, the brush going up the stiles; the moulded
+    # panels' bevels; dirt where hands and feet go
+    def leaf(r, base, knob_u, inner):
+        p.fill(r, base)
+        R = p.reg(r)
+        for x in range(64):
+            R[:, x] *= 0.97 + 0.05 * math.sin(x * 1.9 + 0.7 * math.sin(x * 0.37)) ** 2
+        p.mottle(r, 10, 0.05, steps=4)
+        p.grain(r, 0.035, run=1)
+        for (u0, u1) in ((8, 28), (36, 56)):
+            for (v0, v1) in ((13, 57), (68, 115)):
+                blk(r, u0, v0, u1, v0 + 1, '#5a5444', 0.55)       # bevel shadow under the panel
+                blk(r, u1 - 1, v0, u1, v1, '#5a5444', 0.45)
+                blk(r, u0, v1 - 1, u1, v1, '#e0d8bc', 0.35)       # catch light on the top bevel
+                blk(r, u0, v0, u0 + 1, v1, '#e0d8bc', 0.25)
+        # hands round the knob: a grey bloom, finger smears
+        m = p.stain_mask(64, 128, knob_u, 63, 7, 12, rough=0.5)
+        R[m] *= 0.86
+        for k in range(5):
+            x = knob_u + int(rng.integers(-6, 7))
+            y = 60 + int(rng.integers(-8, 9))
+            stroke(r, [(x, y), (x + 1, y - 3)], '#6a6250', 1, 0.4)
+        # the bottom: kicked, a black scuff band, the paint chipped to the wood here and there
+        for k in range(18 if inner else 7):
+            x = int(rng.integers(2, 62))
+            y = int(rng.integers(1, 14 if inner else 9))
+            stroke(r, [(x, y), (x + int(rng.integers(2, 6)), y + int(rng.integers(-1, 2)))], '#1e1c1a', 1, 0.75)
+        blk(r, 0, 0, 64, 2, '#4a4436', 0.6)
+        for k in range(5):
+            x = int(rng.integers(1, 62))
+            y = int(rng.integers(2, 120))
+            blk(r, x, y, x + int(rng.integers(1, 3)), y + 1, '#7a5a3a', 0.85)
+    leaf(C_DOOR_OUT, '#b4aa8c', 56, False)
+    leaf(C_DOOR_IN_L, '#a39a80', 7, True)
+    leaf(C_DOOR_IN_R, '#a39a80', 56, True)
+    # inside the left leaf, at a sitting nine-year-old's height (0.4-1.0 m): stickers she was not
+    # allowed to put anywhere else: gold stars gone ochre, a cat's face half peeled to its white
+    # backing, a rainbow; a pencil heart, an L
+    # (texels here are 0.94 cm across and 1.6 cm up the leaf: the marks are drawn squat so
+    # they land square)
+    L = C_DOOR_IN_L
+    for (x, y) in ((40, 44), (46, 48), (35, 51)):
+        for d in range(-2, 3):
+            put(L, x + d, y, '#c8a030')
+        for d in (-1, 1):
+            put(L, x, y + d, '#c8a030')
+    blk(L, 15, 40, 24, 46, '#c8783a')
+    put(L, 15, 46, '#c8783a')
+    put(L, 23, 46, '#c8783a')
+    put(L, 17, 43, '#1a1414')
+    put(L, 21, 43, '#1a1414')
+    blk(L, 18, 41, 21, 42, '#5a2a1a')
+    blk(L, 20, 40, 24, 42, '#e4e0d4')
+    put(L, 21, 42, '#8a8270')
+    for k, col in enumerate(('#a04a3a', '#b08a3a', '#5a7a4a', '#4a5a7a')):
+        stroke(L, [(38, 22 + k), (42, 25 + k), (48, 26 + k), (54, 25 + k), (58, 22 + k)], col, 1)
+    stroke(L, [(29, 30), (26, 32), (27, 34), (30, 33), (32, 34), (34, 32), (29, 29)], '#4a4a52', 1, 0.7)
+    stroke(L, [(10, 30), (10, 27), (13, 27)], '#4a4a52', 1, 0.6)
+    # inside the right leaf: a green dinosaur, a school rosette, tape where a picture was
+    Rr = C_DOOR_IN_R
+    stroke(Rr, [(22, 40), (26, 41), (32, 41), (36, 40), (38, 42), (40, 44), (38, 43), (34, 42), (34, 44), (32, 42), (26, 42), (24, 44), (22, 42), (22, 40)], '#4a7a3a', 1)
+    put(Rr, 37, 43, '#1a1414')
+    blk(Rr, 12, 30, 18, 34, '#b8902a')
+    blk(Rr, 13, 27, 15, 30, '#8a2a24')
+    blk(Rr, 15, 27, 17, 30, '#2a3a6a')
+    blk(Rr, 42, 58, 48, 61, '#d8d0a8', 0.6)
+    blk(Rr, 52, 66, 58, 69, '#d8d0a8', 0.6)
+    p.fill(C_EDGE, '#8a6a44')
+    p.grain(C_EDGE, 0.12, run=1)
+    R = p.reg(C_EDGE)
+    for y in range(0, 128, 2):
+        if rng.random() < 0.6:
+            R[y:y + int(rng.integers(1, 5)), int(rng.integers(0, 8))] = p.hex('#b4aa8c')
+    p.fill(C_BRASS, '#8a7440')
+    p.grain(C_BRASS, 0.15)
+    p.reg(C_BRASS)[10:14, 4:10] = p.hex('#c4ac68')
+
+    # ---- coats: wool, cotton, nylon. u wraps round (the front is u 0.25), v runs hem -> neck
+    def fabric(r, base, amp=0.08):
+        p.fill(r, base)
+        p.mottle(r, 6, amp, steps=5)
+        p.grain(r, 0.07, run=1)
+        R = p.reg(r)
+        for x in range(32):
+            R[:, x] *= 0.93 + 0.12 * math.sin(x * 1.25 + 0.5) ** 2
+        R[0:2] *= 0.7
+        R[60:64] *= 0.75
+    fabric(C_COAT_RED, '#6a2824')
+    for y in (26, 34, 42, 50):
+        blk(C_COAT_RED, 6, y, 10, y + 2, '#c8b890')
+        put(C_COAT_RED, 5, y + 1, '#2a2018')
+        put(C_COAT_RED, 10, y + 1, '#2a2018')
+    for x0 in (3, 11):
+        blk(C_COAT_RED, x0, 14, x0 + 5, 16, '#4a1a18')
+    fabric(C_CARDI, '#2a3046')
+    p.stripes(C_CARDI, 2, 1, '#222838', 0.5, axis=1)
+    for y in range(18, 60, 7):
+        put(C_CARDI, 8, y, '#8a8a7a')
+    blk(C_CARDI, 11, 50, 14, 54, '#a08a3a')
+    blk(C_CARDI, 0, 0, 32, 4, '#232a3c')
+    fabric(C_RAIN, '#94803e', amp=0.05)
+    for x in (3, 19):
+        stroke(C_RAIN, [(x, 4), (x + 1, 60)], '#b8a460', 1, 0.45)
+    for y in range(16, 58, 9):
+        blk(C_RAIN, 7, y, 9, y + 2, '#3a3428')
+    blk(C_RAIN, 0, 56, 32, 64, '#7a6a34')
+    p.fill(C_PINAFORE, '#5a5a5c')
+    p.stripes(C_PINAFORE, 8, 1, '#3a3a40', 0.8)
+    p.stripes(C_PINAFORE, 8, 1, '#3a3a40', 0.8, axis=1)
+    p.stripes(C_PINAFORE, 8, 1, '#7a3a34', 0.5, offset=4)
+    p.mottle(C_PINAFORE, 6, 0.06)
+    blk(C_PINAFORE, 0, 0, 32, 2, '#3a3a3c')
+    fabric(C_DRESS, '#6a7c94', amp=0.05)
+    for _ in range(26):
+        x, y = int(rng.integers(0, 31)), int(rng.integers(4, 56))
+        put(C_DRESS, x, y, '#c8b8b0')
+        put(C_DRESS, x + 1, y, '#a87878')
+    blk(C_DRESS, 0, 56, 32, 64, '#c8c4b4')
+    blk(C_DRESS, 0, 30, 32, 32, '#4a5a74')
+    fabric(C_HOODIE, '#4a583a')
+    blk(C_HOODIE, 3, 18, 13, 26, '#3e4a30')
+    for a in range(0, 360, 45):
+        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+        stroke(C_HOODIE, [(8 + 3 * ca, 44 + 3 * sa), (8 + 5 * ca, 44 + 5 * sa)], '#a8984a', 1, 0.8)
+    blk(C_HOODIE, 7, 43, 10, 46, '#b0a050')
+    blk(C_HOODIE, 0, 0, 32, 3, '#3c4830')
+    fabric(C_GOWN, '#6e6a62', amp=0.1)                                  # towelling gone grey, a faded stripe
+    p.stripes(C_GOWN, 10, 2, '#7e6a5a', 0.6, axis=1)
+    blk(C_GOWN, 0, 30, 32, 33, '#4e4a44')
+    p.fill(C_LINING, '#3a3230')
+    p.grain(C_LINING, 0.15)
+    p.fill(C_HANGER, '#7a7a74')
+    p.grain(C_HANGER, 0.2)
+    p.fill(C_RAILM, '#8a8a84')
+    p.grain(C_RAILM, 0.1)
+    p.fill(C_BLANKET, '#7a5a4a')
+    p.stripes(C_BLANKET, 6, 1, '#a08a5a', 0.7, axis=1)
+    p.grain(C_BLANKET, 0.12)
+
+    # ---- shoes
+    for r, base, toe in ((C_SHOE_A, '#232a3a', '#8a8a84'), (C_SHOE_B, '#7a1e1a', None), (C_SHOE_C, '#9a9890', '#6a6a64'),
+                         (C_WELLY, '#3a4a30', None), (C_SLIPPER, '#9a7a80', None)):
+        p.fill(r, base)
+        p.mottle(r, 4, 0.08)
+        p.grain(r, 0.1)
+        if toe:
+            blk(r, 22, 0, 28, 16, toe, 0.7)
+    blk(C_SHOE_B, 4, 8, 24, 10, '#c8a0a0', 0.5)
+    blk(C_SHOE_C, 8, 6, 20, 9, '#5a6a8a')
+    blk(C_WELLY, 0, 0, 28, 5, '#5a4a34')
+    p.fill(C_SOLE, '#2a2826')
+    p.grain(C_SOLE, 0.1)
+    p.fill(C_DARKC, '#141312')
+
+    # ---- the toy box and what is in it
+    p.fill(C_TOYBOX, '#8a7250')
+    p.grain(C_TOYBOX, 0.08)
+    p.mottle(C_TOYBOX, 8, 0.08)
+    blk(C_TOYBOX, 0, 20, 56, 26, '#a89a74', 0.8)
+    T3 = {'T': ['111', '010', '010', '010', '010'], 'O': ['111', '101', '101', '101', '111'],
+          'Y': ['101', '101', '010', '010', '010'], 'S': ['111', '100', '111', '001', '111']}
+    x = 6
+    for ch in 'TOYS':
+        for j, row in enumerate(T3[ch]):
+            for i, b in enumerate(row):
+                if b == '1':
+                    blk(C_TOYBOX, x + i * 3, 40 - j * 3, x + i * 3 + 3, 43 - j * 3, '#1a1816', 0.9)
+        x += 12
+    blk(C_TOYBOX, 40, 4, 48, 12, '#c8a030')
+    p.fill(C_BOX_IN, '#2a2018')
+    p.grain(C_BOX_IN, 0.1)
+    for (x0, y0, col) in ((0, 0, '#8a3a2c'), (16, 0, '#3a4a6a'), (0, 16, '#a08a48'), (16, 16, '#46603e')):
+        blk(C_BLOCKS, x0, y0, x0 + 16, y0 + 16, col)
+        blk(C_BLOCKS, x0 + 1, y0 + 1, x0 + 15, y0 + 15, '#c8bc9c')
+        blk(C_BLOCKS, x0 + 2, y0 + 2, x0 + 14, y0 + 14, col)
+    for (x0, y0) in ((5, 4), (21, 4), (5, 20), (21, 20)):
+        blk(C_BLOCKS, x0, y0, x0 + 6, y0 + 8, '#d8ccac')
+    p.grain(C_BLOCKS, 0.06)
+    p.fill(C_TEDDY, '#8a6a46')
+    p.grain(C_TEDDY, 0.25)
+    p.mottle(C_TEDDY, 4, 0.15)
+    blk(C_TEDDY, 10, 18, 13, 21, '#141010')
+    blk(C_TEDDY, 20, 18, 22, 19, '#5a4430')
+    blk(C_TEDDY, 14, 10, 18, 13, '#2a1a12')
+    p.fill(C_DOLL, '#a86a7a')
+    blk(C_DOLL, 0, 16, 32, 32, '#c8a088')
+    blk(C_DOLL, 0, 26, 32, 32, '#6a4a2a')
+    blk(C_DOLL, 9, 20, 11, 22, '#2a3a5a')
+    blk(C_DOLL, 19, 20, 21, 22, '#2a3a5a')
+    blk(C_DOLL, 13, 17, 17, 18, '#a04a4a')
+    p.fill(C_TOYCAR, '#8a2a20')
+    blk(C_TOYCAR, 4, 18, 28, 26, '#6a8a9a')
+    blk(C_TOYCAR, 3, 0, 11, 8, '#1a1816')
+    blk(C_TOYCAR, 21, 0, 29, 8, '#1a1816')
+    p.grain(C_TOYCAR, 0.08)
+
+    # ---- her crayon on the wall, low, where only a sitting child draws: the closet itself, a
+    # girl in it holding a box with the snow lines coming out of it, MUM and DAD outside its
+    # door holding hands, a sun she gave a frown, a heart
+    D = C_DRAWING
+    p.fill(D, '#8c8470')
+    p.mottle(D, 8, 0.06, steps=3)
+    p.grain(D, 0.04)
+    stroke(D, [(6, 6), (6, 50), (34, 50), (34, 6)], '#6a4a3a', 1, 0.9)
+    stroke(D, [(20, 6), (20, 50)], '#6a4a3a', 1, 0.7)
+    stroke(D, [(15, 14), (15, 24)], '#3a4a7a', 1, 0.9)
+    blk(D, 13, 24, 18, 29, '#a07a5a', 0.9)
+    stroke(D, [(12, 13), (15, 16), (18, 13)], '#3a4a7a', 1, 0.9)
+    blk(D, 11, 15, 19, 20, '#2a2a2a', 0.9)
+    for y in (16, 18):
+        stroke(D, [(12, y), (18, y)], '#9aaab4', 1, 0.9)
+    for a in (-30, 0, 30):
+        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+        stroke(D, [(19 + 2 * ca, 17 + 2 * sa), (19 + 7 * ca, 17 + 7 * sa)], '#9aaab4', 1, 0.8)
+    for x, h in ((42, 26), (52, 24)):
+        stroke(D, [(x, 8), (x, h)], '#7a2a2a', 1, 0.9)
+        blk(D, x - 2, h, x + 3, h + 5, '#a07a5a', 0.9)
+        stroke(D, [(x - 3, 4), (x, 8), (x + 3, 4)], '#7a2a2a', 1, 0.9)
+    stroke(D, [(42, 18), (52, 18)], '#7a2a2a', 1, 0.8)
+    blk(D, 50, 50, 58, 58, '#b89a3a', 0.85)
+    stroke(D, [(52, 52), (54, 53), (56, 52)], '#5a3a1a', 1, 0.9)
+    stroke(D, [(44, 40), (41, 43), (42, 46), (44, 45), (46, 46), (47, 43), (44, 40)], '#a03a3a', 1, 0.9)
+    # pencil tallies by the door: five-bar gates, the drills; the newest a little apart
+    Tl = C_TALLY
+    p.fill(Tl, '#8c8470')
+    p.mottle(Tl, 8, 0.06, steps=3)
+    p.grain(Tl, 0.04)
+    for g in range(4):
+        x0 = 4 + g * 14
+        for i in range(4):
+            stroke(Tl, [(x0 + i * 2, 2 + (i % 2)), (x0 + i * 2, 12 + (i % 2))], '#3c3a40', 1, 0.75)
+        stroke(Tl, [(x0 - 1, 3), (x0 + 8, 11)], '#3c3a40', 1, 0.75)
+    for i in range(3):
+        stroke(Tl, [(8 + i * 2, 18), (8 + i * 2, 27)], '#3c3a40', 1, 0.8)
+    # the shelf: a shoe box with its label, a carton
+    p.fill(C_SHELFBOX, '#6a5040')
+    blk(C_SHELFBOX, 4, 8, 28, 22, '#c8c0a8')
+    for y in (11, 14, 17):
+        blk(C_SHELFBOX, 7, y, 24, y + 1, '#4a4a4a', 0.7)
+    blk(C_SHELFBOX, 32, 0, 64, 32, '#8a7454')
+    blk(C_SHELFBOX, 32, 14, 64, 18, '#a89a74', 0.8)
+    p.grain(C_SHELFBOX, 0.08)
+    p.fill(C_GAME, '#7a3a2c')
+    blk(C_GAME, 4, 40, 60, 56, '#b89a3a')
+    for k in range(5):
+        stroke(C_GAME, [(10 + k * 9, 6), (14 + k * 9, 30)], '#3a5a3a', 2, 0.7)
+    stroke(C_GAME, [(8, 30), (20, 20), (30, 28), (44, 14)], '#5a7a3a', 2, 0.8)
+    p.mottle(C_GAME, 10, 0.12)
+    p.grain(C_GAME, 0.06)
+    p.posterize(40)
+    return p.save(path, 'T_FlatCloset_D')
+
+
+def closet_door(mat, coll, name, inner_sign, inner_region, hook=False):
     """
-    What a kid's closet holds (pivot at the closet floor's centre, 1.24 x 0.75 m): the rail of
-    her clothes, shoes, boxes on the shelf. The clothes are shoved to both ends of the rail,
-    bunched, the hangers twisted: she pushed them aside to make room to sit (P.1, P.2: her head
-    sits at x 0, 0.6-0.8 m up, so nothing hangs within 0.27 m of the middle; the cutscene close-ups
-    look straight at her through that gap).
+    A closet leaf, 0.6 x 2.03 m, 4 cm thick, pivot at the base centre, hinge on -X (SOCKET_Hinge),
+    knob at +X. Both faces are mapped flat across the leaf (u across, v up) so the panels, their
+    bevels and the stickers line up with the moulding; `inner_sign` is the face inside the closet
+    (+1: Blender +Y, the left leaf; -1: -Y, the right leaf, which is hung turned round).
+    `hook`: a coat hook on the inner face with her dressing gown on it.
     """
     m = pk.PMesh(atlas=N, density=128)
-    m.cyl((-0.6, 0.0, 1.62), (0.6, 0.0, 1.62), 0.012, 5, P_METAL)
-    xs = [-0.55, -0.48, -0.41, -0.33, 0.33, 0.42, 0.51]
-    for k, x in enumerate(xs):
-        Lh = 0.55 + 0.25 * (k % 3 == 0)
-        r = (P_CLOTH[0] + k * 8, P_CLOTH[1], P_CLOTH[0] + k * 8 + 8, P_CLOTH[3])
-        turn = (-9.0 if x < 0 else 9.0) * (1 + (k % 2))   # bunched hangers twist on the rail
-        m.box((x, 0.0, 1.62 - Lh / 2 - 0.05), (0.04, 0.34, Lh), r, by_size=False, rot=pk.rot_z(turn))
-        m.tube([(x, 0.0, 1.62), (x, 0.0, 1.66)], 0.006, 4, P_METAL, caps=False)
-    for (x, y, w) in ((-0.42, 0.18, 0.3), (0.3, 0.2, 0.36)):
-        m.box((x, y, 1.74 + 0.1), (w, 0.3, 0.2), P_CARD)
-    for (x, y, a) in ((-0.4, 0.15, 10), (-0.3, 0.12, -6), (0.42, 0.2, 80)):
-        m.box((x, y, 0.035), (0.07, 0.16, 0.07), P_DARK, rot=pk.rot_z(a))
-    m.box((0.35, 0.15, 0.15), (0.34, 0.26, 0.3), P_CARD)
+    w, h, t = 0.6, 2.03, 0.04
+
+    def face_uv(x, z, sgn):
+        u = (x + w / 2) / w if sgn < 0 else (w / 2 - x) / w
+        return (u, z / h)
+
+    def flat_quad(x0, x1, z0, z1, y, sgn, reg):
+        pts = [Vector((x0, y, z0)), Vector((x1, y, z0)), Vector((x1, y, z1)), Vector((x0, y, z1))]
+        uvs = [face_uv(q.x, q.z, sgn) for q in pts]
+        if (pts[1] - pts[0]).cross(pts[3] - pts[0]).y * sgn < 0:
+            pts, uvs = pts[::-1], uvs[::-1]
+        m.quad(pts, reg, uvs)
+
+    for sgn in (-1, 1):
+        reg = inner_region if sgn == inner_sign else C_DOOR_OUT
+        flat_quad(-w / 2, w / 2, 0, h, sgn * t / 2, sgn, reg)
+        # the moulded panels, 4 mm proud: their faces mapped with the leaf, their sides its paint
+        for (pz, ph) in ((0.55, 0.7), (1.45, 0.75)):
+            for px in (-w * 0.22, w * 0.22):
+                x0, x1, z0, z1 = px - w * 0.16, px + w * 0.16, pz - ph / 2, pz + ph / 2
+                yb, yf = sgn * t / 2, sgn * (t / 2 + 0.004)
+                flat_quad(x0, x1, z0, z1, yf, sgn, reg)
+                cen = Vector((px, (yb + yf) / 2, pz))
+                for (a, b) in (((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))):
+                    q = [Vector((a[0], yb, a[1])), Vector((b[0], yb, b[1])), Vector((b[0], yf, b[1])), Vector((a[0], yf, a[1]))]
+                    uvs = [face_uv(v.x, v.z, sgn) for v in q]
+                    if (q[1] - q[0]).cross(q[3] - q[0]).dot((q[0] + q[2]) / 2 - cen) < 0:
+                        q, uvs = q[::-1], uvs[::-1]
+                    m.quad(q, reg, uvs)
+        kx = w / 2 - 0.07
+        m.box((kx, sgn * (t / 2 + 0.012), 1.0), (0.05, 0.024, 0.05), C_BRASS, by_size=False)
+        m.box((kx, sgn * (t / 2 + 0.004), 1.0), (0.04, 0.008, 0.16), C_BRASS, by_size=False)
+    m.box((0, 0, h / 2), (w, t, h), C_EDGE, skip=('+y', '-y'), by_size=False)
+    for z in (0.25, 1.78):
+        m.cyl((-w / 2 - 0.004, 0, z - 0.05), (-w / 2 - 0.004, 0, z + 0.05), 0.008, 5, C_BRASS)
+    if hook:
+        s = inner_sign
+        hy = s * (t / 2 + 0.002)
+        m.box((0.0, hy + s * 0.004, 1.52), (0.035, 0.008, 0.07), C_BRASS, by_size=False)
+        m.tube([(0.0, hy + s * 0.006, 1.53), (0.0, hy + s * 0.045, 1.52), (0.0, hy + s * 0.052, 1.56)], 0.005, 4, C_BRASS, caps=False)
+        # the dressing gown by its loop, hanging flat against the leaf
+        pk.garment(m, (0.0, hy + s * 0.045, 1.56), 0.7, 0.3, 0.05, C_GOWN, seed=11, yaw=90.0, flare=0.1, folds=0.6,
+                   lining=C_GOWN, hanger=None, sleeve_len=0.55)
+    ob = m.to_object(name, mat, coll)
+    socket('SOCKET_Hinge', (-w / 2, 0, 0), ob, coll)
+    cols = pk.ucx(name, [((0, 0, h / 2), (w, t, h))], coll)
+    return ob, cols, []
+
+
+def closet_inside(mat, coll):
+    """
+    What a kid's closet holds (pivot at the closet floor's centre, 1.24 x 0.75 m; the leaves at
+    local -Y, the back wall at +Y 0.375): the rail of her coats and dresses, shoved to both ends
+    and bunched, the hangers twisted (she pushed them aside to make room to sit: P.1, P.2 put her
+    head at x 0, 0.6-0.8 m up, so nothing hangs within 0.3 m of the middle; the close-ups look
+    straight at her through that gap); a pile of shoes in the back-left corner, a welly on its
+    side; the toy box at the right, flaps open, a teddy's head and a doll's legs over the rim;
+    on the shelf a shoe box, a board game and a folded blanket; her crayon on the left wall and
+    pencil tallies by the right jamb. The colliders keep the middle 0.6 m clear (radius 0.3).
+    """
+    m = pk.PMesh(atlas=N, density=128)
+    rail = 1.62
+    m.cyl((-0.6, 0.0, rail), (0.6, 0.0, rail), 0.012, 6, C_RAILM)
+    for x in (-0.6, 0.6):
+        m.box((x - 0.012 * (1 if x < 0 else -1), 0.0, rail), (0.024, 0.05, 0.05), C_BRASS, by_size=False)
+    # coats and dresses: (x, region, length, width, thick, sleeves, flare, folds, yaw)
+    hang = [(-0.56, C_COAT_RED, 0.72, 0.38, 0.11, True, 0.14, 0.45, -14), (-0.47, C_RAIN, 0.7, 0.37, 0.09, True, 0.2, 0.55, -8),
+            (-0.39, C_CARDI, 0.5, 0.34, 0.06, True, 0.05, 0.4, -18),
+            (0.37, C_HOODIE, 0.55, 0.36, 0.08, True, 0.08, 0.5, 12), (0.45, C_PINAFORE, 0.62, 0.32, 0.06, False, 0.32, 0.7, 6),
+            (0.54, C_DRESS, 0.76, 0.34, 0.07, False, 0.45, 0.8, 16)]
+    for k, (x, reg, L, W, T, slv, fl, fo, yaw) in enumerate(hang):
+        pk.garment(m, (x, 0.0, rail), L, W, T, reg, seed=k + 3, yaw=yaw, sleeves=slv, flare=fl, folds=fo,
+                   lining=C_LINING, hanger=C_HANGER, sleeve_len=0.55 if reg != C_CARDI else 0.7,
+                   lean=((-0.03 if x < 0 else 0.03), 0.02 * ((k % 3) - 1)))
+    # the shelf's load
+    m.box((-0.42, 0.2, 1.735 + 0.065), (0.32, 0.2, 0.13), C_SHELFBOX, by_size=False, rot=pk.rot_z(4))
+    m.box((-0.42, 0.2, 1.735 + 0.135), (0.33, 0.21, 0.01), C_SHELFBOX, by_size=False, rot=pk.rot_z(4))
+    m.box((0.28, 0.18, 1.735 + 0.025), (0.42, 0.3, 0.05), C_GAME, by_size=True, rot=pk.rot_z(-7))
+    for k in range(3):
+        m.box((0.3, 0.2, 1.735 + 0.065 + 0.03 * k), (0.36 - 0.02 * k, 0.28, 0.03), C_BLANKET, by_size=True, rot=pk.rot_z(-3 + 5 * k), seed=k)
+    # the shoe pile, back left
+    pk.shoe(m, (-0.47, 0.25, 0.0), 80, 0.19, 0.07, 0.065, C_SHOE_A, C_SOLE)
+    pk.shoe(m, (-0.38, 0.27, 0.035), 104, 0.19, 0.07, 0.065, C_SHOE_A, C_SOLE, roll=-75)
+    pk.shoe(m, (-0.5, 0.12, 0.05), 30, 0.18, 0.068, 0.055, C_SHOE_B, C_SOLE, roll=12, pitch=-14)
+    pk.shoe(m, (-0.43, 0.08, 0.0), -20, 0.18, 0.068, 0.055, C_SHOE_B, C_SOLE)
+    pk.shoe(m, (-0.53, 0.3, 0.03), 140, 0.2, 0.075, 0.07, C_SHOE_C, C_SOLE, roll=25)
+    pk.shoe(m, (-0.36, 0.15, 0.04), 0, 0.2, 0.08, 0.075, C_WELLY, C_SOLE, roll=90, boot=0.16)
+    pk.shoe(m, (-0.5, 0.18, 0.1), 66, 0.18, 0.08, 0.05, C_SLIPPER, C_SOLE, roll=-8, pitch=10)
+    # the toy box, right, flaps open, its load over the rim
+    bx, by, bw, bd, bh = 0.44, 0.18, 0.24, 0.3, 0.24
+    for (c, sz) in (((bx, by - bd / 2, bh / 2), (bw, 0.008, bh)), ((bx, by + bd / 2, bh / 2), (bw, 0.008, bh)),
+                    ((bx - bw / 2, by, bh / 2), (0.008, bd, bh)), ((bx + bw / 2, by, bh / 2), (0.008, bd, bh))):
+        m.box(c, sz, C_TOYBOX, by_size=True, seed=int(c[0] * 100 + c[1] * 10))
+    m.quad([Vector((bx - bw / 2 + 0.005, by - bd / 2 + 0.005, 0.18)), Vector((bx + bw / 2 - 0.005, by - bd / 2 + 0.005, 0.18)),
+            Vector((bx + bw / 2 - 0.005, by + bd / 2 - 0.005, 0.18)), Vector((bx - bw / 2 + 0.005, by + bd / 2 - 0.005, 0.18))], C_BOX_IN)
+    m.box((bx - bw / 2 - 0.045, by, bh - 0.03), (0.1, bd * 0.96, 0.006), C_TOYBOX, rot=pk.rot_xyz(0, 50, 0), by_size=True)
+    m.box((bx, by - bd / 2 - 0.05, bh - 0.03), (bw * 0.96, 0.11, 0.006), C_TOYBOX, rot=pk.rot_xyz(-55, 0, 0), by_size=True)
+    m.box((bx - 0.04, by + 0.03, 0.25), (0.11, 0.09, 0.1), C_TEDDY, rot=pk.rot_xyz(-20, 10, 15), by_size=False)
+    for ex in (-0.04, 0.03):
+        m.box((bx - 0.04 + ex, by + 0.05, 0.31), (0.035, 0.02, 0.035), C_TEDDY, rot=pk.rot_xyz(-20, 0, 15), by_size=False)
+    for k, (dx, dy) in enumerate(((0.05, -0.04), (0.07, 0.06), (-0.03, -0.07))):
+        m.box((bx + dx, by + dy, 0.21 + 0.025 * k), (0.05, 0.05, 0.05), C_BLOCKS, rot=pk.rot_xyz(10 * k, 20 * k, 30 * k), by_size=False)
+    for lx in (0.0, 0.025):
+        m.cyl((bx + 0.05 + lx, by - 0.09, 0.2), (bx + 0.06 + lx, by - 0.17, 0.32), 0.012, 5, C_DOLL)
+    m.box((0.2, 0.0, 0.025), (0.12, 0.06, 0.05), C_TOYCAR, rot=pk.rot_z(-35), by_size=False)
+    # her crayon on the left wall; the pencil tallies on the right, by the leaves
+    m.quad([Vector((-0.617, -0.04, 0.18)), Vector((-0.617, 0.32, 0.18)), Vector((-0.617, 0.32, 0.54)), Vector((-0.617, -0.04, 0.54))], C_DRAWING)
+    m.quad([Vector((0.617, -0.36, 0.52)), Vector((0.617, -0.36, 0.61)), Vector((0.617, -0.18, 0.61)), Vector((0.617, -0.18, 0.52))], C_TALLY,
+           [(1, 0), (1, 1), (0, 1), (0, 0)])
     ob = m.to_object('SM_Flat_ClosetInside', mat, coll)
-    cols = pk.ucx('SM_Flat_ClosetInside', [((0.35, 0.15, 0.15), (0.34, 0.26, 0.3))], coll)
+    cols = pk.ucx('SM_Flat_ClosetInside', [
+        ((-0.45, 0.21, 0.09), (0.26, 0.3, 0.18)),        # the shoe pile
+        ((0.44, 0.18, 0.13), (0.26, 0.31, 0.26)),        # the toy box
+        ((-0.47, 0.0, 1.25), (0.3, 0.42, 0.74)),         # the coats bunched left
+        ((0.46, 0.0, 1.22), (0.28, 0.4, 0.8)),           # and right
+    ], coll)
     return ob, cols, []
 
 
@@ -1483,6 +1914,8 @@ def main():
     props_img = paint_props(os.path.join(ROOT, 'art/textures/T_FlatProps_D.png'))
     m_shell = pk.make_material('M_FlatShell', shell_img)
     m_props = pk.make_material('M_FlatProps', props_img)
+    closet_img = paint_closet(os.path.join(ROOT, 'art/textures/T_FlatCloset_D.png'))
+    m_closet = pk.make_material('M_FlatCloset', closet_img)
     coll = bpy.context.scene.collection
     built = []   # (ob, cols, emits, socks, kind)
     for fn, kind in ((shell_living, 'living'), (shell_hall, 'hall')):
@@ -1491,7 +1924,7 @@ def main():
     ob, cols, emits = shell_bedroom(m_shell, coll)
     built.append((ob, cols, emits, [], 'bedroom'))
     for fn in (bookcase, sofa, armchair, coffee_table, dining_table, dinner, radio, kitchen, fridge, calendar, wall_phone, photos,
-               tv_cabinet, chest_tv, rug, curtains, coat_hooks, drawings, kid_bed, kid_desk, toys, closet_inside,
+               tv_cabinet, chest_tv, rug, curtains, coat_hooks, drawings, kid_bed, kid_desk, toys,
                kid_wall, kid_floor):
         ob, cols, emits = fn(m_props, coll)
         built.append((ob, cols, emits, [], 'prop'))
@@ -1501,8 +1934,14 @@ def main():
     built.append((ob, cols, emits, socks, 'prop'))
     ob, cols, emits = dresser(m_props, coll)
     built.append((ob, cols, emits, [c for c in ob.children if c.name.startswith('SOCKET_')], 'prop'))
-    for name, w, h, reg, side, chain in (('SM_Flat_Door', 0.8, 2.03, P_PAINT, 1, False), ('SM_Flat_FrontDoor', 0.9, 2.03, P_FRONT, 1, True), ('SM_Flat_ClosetDoor', 0.6, 2.03, P_PAINT, 1, False)):
+    for name, w, h, reg, side, chain in (('SM_Flat_Door', 0.8, 2.03, P_PAINT, 1, False), ('SM_Flat_FrontDoor', 0.9, 2.03, P_FRONT, 1, True)):
         ob, cols, emits = door(m_props, coll, name, w, h, reg, side, chain)
+        built.append((ob, cols, emits, [c for c in ob.children if c.name.startswith('SOCKET_')], 'prop'))
+    # the closet: its own atlas (T_FlatCloset_D: one more draw call where it is seen)
+    ob, cols, emits = closet_inside(m_closet, coll)
+    built.append((ob, cols, emits, [], 'prop'))
+    for name, sgn, reg, hook in (('SM_Flat_ClosetDoor', 1, C_DOOR_IN_L, True), ('SM_Flat_ClosetDoorR', -1, C_DOOR_IN_R, False)):
+        ob, cols, emits = closet_door(m_closet, coll, name, sgn, reg, hook)
         built.append((ob, cols, emits, [c for c in ob.children if c.name.startswith('SOCKET_')], 'prop'))
 
     shells = [b[0] for b in built if b[4] != 'prop']
@@ -1533,6 +1972,7 @@ def main():
     print(f'flat kit: {len(built)} meshes, {total} tris')
     shell_img.filepath = '//../textures/T_FlatShell_D.png'
     props_img.filepath = '//../textures/T_FlatProps_D.png'
+    closet_img.filepath = '//../textures/T_FlatCloset_D.png'
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'art/source/SM_Flat.blend'), relative_remap=True)
 

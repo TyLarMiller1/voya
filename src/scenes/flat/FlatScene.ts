@@ -155,7 +155,7 @@ export abstract class FlatScene extends BaseScene {
   /** Every kit asset id (for a scene's `assets` list). */
   static readonly KIT = [
     'model.flat.shell_living', 'model.flat.shell_hall', 'model.flat.shell_bedroom', 'model.flat.door', 'model.flat.front_door',
-    'model.flat.closet_door', 'model.flat.bookcase', 'model.flat.sofa', 'model.flat.armchair', 'model.flat.coffee_table',
+    'model.flat.closet_door', 'model.flat.closet_door_r', 'model.flat.bookcase', 'model.flat.sofa', 'model.flat.armchair', 'model.flat.coffee_table',
     'model.flat.dining_table', 'model.flat.dinner', 'model.flat.radio', 'model.flat.kitchen', 'model.flat.fridge', 'model.flat.calendar',
     'model.flat.wall_phone', 'model.flat.photos', 'model.flat.tv_cabinet', 'model.flat.crt', 'model.flat.chest_tv', 'model.flat.rug',
     'model.flat.curtains', 'model.flat.coat_hooks', 'model.flat.drawings', 'model.flat.kid_bed', 'model.flat.kid_desk', 'model.flat.dresser',
@@ -218,7 +218,7 @@ export abstract class FlatScene extends BaseScene {
     this.doors.bath = this.addDoor('model.flat.door', 0.8, [0.5, 0, -3.95], -Math.PI / 2, 1, 34, true);
     this.doors.front = this.addDoor('model.flat.front_door', 0.9, [2.0, 0, 1.55], -Math.PI / 2, -1, night ? 0 : 22, false);
     this.doors.closetL = this.addDoor('model.flat.closet_door', 0.6, [-0.62, 0, -7.6], 0, -1, night ? 82 : 14, false);
-    this.doors.closetR = this.addDoor('model.flat.closet_door', 0.6, [0.62, 0, -7.6], Math.PI, 1, night ? 78 : 0, false);
+    this.doors.closetR = this.addDoor('model.flat.closet_door_r', 0.6, [0.62, 0, -7.6], Math.PI, 1, night ? 78 : 0, false);
 
     // window glow: the light itself in the glass (sodium round the curtains at night, grey at dawn)
     this.windowGlow = this.own(createGlowMaterial(night ? '#ff9a48' : '#c8d2d8', night ? 0.08 : 0.32, false, 'flat'));

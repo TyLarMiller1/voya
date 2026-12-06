@@ -401,6 +401,7 @@ G_P_STAY2 = (128, 0, 160, 48)     # the small Stay Bright sticker / handbill
 G_NOTICE = (160, 0, 192, 48)      # Halcyon notice: CURFEW AT DUSK (bus stop)
 G_BLADE = (192, 0, 256, 32)       # Okoye's blade sign TV . RADIO
 G_DARKSIGN = (112, 0, 128, 16)    # dead sign board
+G_OPENCARD = (192, 32, 256, 64)   # Okoye's OPEN card in the door glass (0.56 x 0.28 m: 114 texels/m)
 
 # T_CityCutout_D (128 px; doubled when used as UVs on the 256 grid: cut())
 C_CHAIN = (0, 64, 64, 128)
@@ -638,10 +639,12 @@ def paint_kit(path):
     for i in range(28):
         p.rect(K_OKOYEDOOR, 6 + i // 3, 58 - i * 2 + 1, 10 + i // 3, 60 - i * 2, '#4a565e', 0.3)
     p.rect(K_OKOYEDOOR, 3, 22, 29, 24, '#6a6a64')
-    p.rect(K_OKOYEDOOR, 5, 33, 27, 43, '#c0b496')
-    p.text(K_OKOYEDOOR, 5, 22, 'OPEN', '#4a2a1a', k=0.95)
-    p.line(K_OKOYEDOOR, (9, 43), (16, 50), 0.8, '#2a2620')
-    p.line(K_OKOYEDOOR, (23, 43), (16, 50), 0.8, '#2a2620')
+    # the OPEN card itself is its own quad on T_CitySigns_D (G_OPENCARD, at the sign's density):
+    # here only its string to the suction hook, and the card's shadow on the glass
+    p.rect(K_OKOYEDOOR, 7, 34, 26, 35, '#0c0e10', 0.6)
+    p.line(K_OKOYEDOOR, (9, 42), (16, 50), 0.8, '#2a2620')
+    p.line(K_OKOYEDOOR, (23, 42), (16, 50), 0.8, '#2a2620')
+    p.rect(K_OKOYEDOOR, 15, 50, 17, 51, '#3e4446')
     p.rect(K_OKOYEDOOR, 26, 26, 28, 32, '#3a3832')
     p.rect(K_OKOYEDOOR, 0, 0, 32, 4, '#4a4a46')
     p.grain(K_OKOYEDOOR, 0.05)
@@ -1204,6 +1207,22 @@ def paint_signs(path):
     p.sign_text(Bl, (64 - p.sign_width('TV', 3)) // 2, 2, 'TV', '#e4cc94', sx=3, sy=2)
     p.sign_text(Bl, (64 - p.sign_width('RADIO')) // 2, 21, 'RADIO', '#e4cc94')
     p.runs(Bl, 1, 63, 1, 4, (1, 3), '#3a3226', 0.4)
+
+    # Okoye's OPEN card: sun-faded board, OPEN in sign-writer's oxblood, COME IN under it in
+    # biro-blue capitals, tape yellowed at two corners, a crease where it was folded into a bag
+    Oc = G_OPENCARD
+    p.fill(Oc, '#cbbf9e')
+    p.mottle(Oc, 8, 0.06, steps=4)
+    p.frame(Oc, 0, 0, 64, 32, '#7a6a4c', 1)
+    p.frame(Oc, 2, 2, 62, 30, '#8a3426', 1)
+    p.sign_text(Oc, (64 - p.sign_width('OPEN', 2)) // 2, 5, 'OPEN', '#7a2418', sx=2, sy=2, shadow='#a49478')
+    p.text(Oc, (64 - text_width('COME IN')) // 2, 21, 'COME IN', '#2c3a5a', k=0.9)
+    p.rect(Oc, 41, 0, 42, 32, '#a89a78', 0.5)
+    p.rect(Oc, 0, 27, 6, 32, '#d8c88a', 0.55)
+    p.rect(Oc, 58, 27, 64, 32, '#d8c88a', 0.55)
+    p.rect(Oc, 30, 29, 34, 31, '#2a2620')
+    p.stain(Oc, 9, 6, 5, 3, '#a8977a', 0.25, 0.9, 0.5)
+    p.grain(Oc, 0.04)
 
     p.posterize(48)
     return p.save(path, 'T_CitySigns_D')

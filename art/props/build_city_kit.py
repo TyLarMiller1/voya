@@ -673,6 +673,11 @@ def okoye_repair(mats, coll):
     m.trect((0, 0, 0), (1, 0, 0), (0, 0, 1), DOOR_X0, DOOR_X1, DOOR_H, WIN_HEAD, K_TRIM, 1.6, 1.6, n=(0, -1, 0))  # noqa: F405
     recess(m, -2.7, WIN_X1, WIN_SILL, WIN_HEAD, 0.14, K_OKOYEWIN, K_TRIM)  # noqa: F405
     recess(m, DOOR_X0, DOOR_X1, 0.0, DOOR_H, 0.2, K_OKOYEDOOR, K_TRIM)  # noqa: F405
+    # the OPEN card hanging inside the glass on its string: its own quad at the signs' density
+    # (G_OPENCARD, 114 texels/m), so it reads as sharp as the fascia from the door step
+    m.use(SIGNS)  # noqa: F405
+    cx = (DOOR_X0 + DOOR_X1) / 2
+    m.qn([V(cx - 0.29, 0.188, 1.11), V(cx + 0.29, 0.188, 1.12), V(cx + 0.29, 0.188, 1.41), V(cx - 0.29, 0.188, 1.40)], G_OPENCARD, (0, -1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])  # noqa: F405
     m.use(KIT)  # noqa: F405
     m.box(V((DOOR_X0 + DOOR_X1) / 2, 0.1, 0.03), (DOOR_X1 - DOOR_X0, 0.2, 0.06), K_STOOP, skip=('-z',), seed=9)  # noqa: F405
     # blade sign on its bracket, at the east end, both faces painted

@@ -958,7 +958,7 @@
       "Z": 1
     },
     "Collide": true,
-    "Soft": false,
+    "Soft": true,
     "Surface": "",
     "EmitSlot": "",
     "HasWater": false,
@@ -3627,6 +3627,396 @@
     "Cell": ""
   },
   {
+    "Name": "peter_home_024",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 24,
+    "Asset": "model.peterhome.fridge_stickers",
+    "Mesh": "SM_PH_FridgeStickers",
+    "Location": {
+      "X": 150,
+      "Y": 349,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_025",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 25,
+    "Asset": "model.peterhome.sideboard",
+    "Mesh": "SM_PH_Sideboard",
+    "Location": {
+      "X": -320,
+      "Y": -35,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_026",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 26,
+    "Asset": "model.peterhome.photo_wall",
+    "Mesh": "SM_PH_PhotoWall",
+    "Location": {
+      "X": -185,
+      "Y": -339.5,
+      "Z": 132
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_027",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 27,
+    "Asset": "model.peterhome.chair_laundry",
+    "Mesh": "SM_PH_ChairLaundry",
+    "Location": {
+      "X": -88,
+      "Y": 105,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 174,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": true,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_028",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 28,
+    "Asset": "model.peterhome.pot_rail",
+    "Mesh": "SM_PH_PotRail",
+    "Location": {
+      "X": 300,
+      "Y": 115,
+      "Z": 147
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_029",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 29,
+    "Asset": "model.peterhome.dish_rack",
+    "Mesh": "SM_PH_DishRack",
+    "Location": {
+      "X": 268,
+      "Y": 245,
+      "Z": 91
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_030",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 30,
+    "Asset": "model.peterhome.door_clutter",
+    "Mesh": "SM_PH_DoorClutter",
+    "Location": {
+      "X": -320,
+      "Y": 165,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": true,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_031",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 31,
+    "Asset": "model.peterhome.rug_toys",
+    "Mesh": "SM_PH_RugToys",
+    "Location": {
+      "X": 95,
+      "Y": -230,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": true,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_032",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 32,
+    "Asset": "model.peterhome.yard_clutter",
+    "Mesh": "SM_PH_YardClutter",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "peter_home_033",
+    "Set": "peter_home",
+    "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
+    "Index": 33,
+    "Asset": "model.city.decal_hopscotch",
+    "Mesh": "SM_Decal_Hopscotch",
+    "Location": {
+      "X": 570,
+      "Y": 60,
+      "Z": -34
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -8,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
     "Name": "okoye_shop_000",
     "Set": "okoye_shop",
     "SetFrame": "Okoye's Repair, inside (1.2), room space: x -3..3, z -3.5..3.5, floor y 0, the storefront's outer face on z 3.7 (south, +Z), the street door x 1.35..2.35. The street outside is 'main_street' moved by MAIN_STREET_TO_SHOP.",
@@ -4519,6 +4909,396 @@
     "MirrorZCm": 0,
     "Variant": "",
     "RowName": "scope",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "okoye_shop_023",
+    "Set": "okoye_shop",
+    "SetFrame": "Okoye's Repair, inside (1.2), room space: x -3..3, z -3.5..3.5, floor y 0, the storefront's outer face on z 3.7 (south, +Z), the street door x 1.35..2.35. The street outside is 'main_street' moved by MAIN_STREET_TO_SHOP.",
+    "Index": 23,
+    "Asset": "model.prop.dead_sets_a",
+    "Mesh": "SM_DeadSetStack_A",
+    "Location": {
+      "X": -315,
+      "Y": 266,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "okoye_shop_024",
+    "Set": "okoye_shop",
+    "SetFrame": "Okoye's Repair, inside (1.2), room space: x -3..3, z -3.5..3.5, floor y 0, the storefront's outer face on z 3.7 (south, +Z), the street door x 1.35..2.35. The street outside is 'main_street' moved by MAIN_STREET_TO_SHOP.",
+    "Index": 24,
+    "Asset": "model.prop.dead_sets_b",
+    "Mesh": "SM_DeadSetStack_B",
+    "Location": {
+      "X": -315,
+      "Y": -200,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 180,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "okoye_shop_025",
+    "Set": "okoye_shop",
+    "SetFrame": "Okoye's Repair, inside (1.2), room space: x -3..3, z -3.5..3.5, floor y 0, the storefront's outer face on z 3.7 (south, +Z), the street door x 1.35..2.35. The street outside is 'main_street' moved by MAIN_STREET_TO_SHOP.",
+    "Index": 25,
+    "Asset": "model.prop.parts_cabinet",
+    "Mesh": "SM_PartsCabinet",
+    "Location": {
+      "X": 329,
+      "Y": 85,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "okoye_shop_026",
+    "Set": "okoye_shop",
+    "SetFrame": "Okoye's Repair, inside (1.2), room space: x -3..3, z -3.5..3.5, floor y 0, the storefront's outer face on z 3.7 (south, +Z), the street door x 1.35..2.35. The street outside is 'main_street' moved by MAIN_STREET_TO_SHOP.",
+    "Index": 26,
+    "Asset": "model.prop.manual_shelf",
+    "Mesh": "SM_ManualShelf",
+    "Location": {
+      "X": 349,
+      "Y": 85,
+      "Z": 140
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "okoye_shop_027",
+    "Set": "okoye_shop",
+    "SetFrame": "Okoye's Repair, inside (1.2), room space: x -3..3, z -3.5..3.5, floor y 0, the storefront's outer face on z 3.7 (south, +Z), the street door x 1.35..2.35. The street outside is 'main_street' moved by MAIN_STREET_TO_SHOP.",
+    "Index": 27,
+    "Asset": "model.prop.wire_spools",
+    "Mesh": "SM_WireSpools",
+    "Location": {
+      "X": 215,
+      "Y": -299,
+      "Z": 130
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "okoye_shop_028",
+    "Set": "okoye_shop",
+    "SetFrame": "Okoye's Repair, inside (1.2), room space: x -3..3, z -3.5..3.5, floor y 0, the storefront's outer face on z 3.7 (south, +Z), the street door x 1.35..2.35. The street outside is 'main_street' moved by MAIN_STREET_TO_SHOP.",
+    "Index": 28,
+    "Asset": "model.prop.solder_station",
+    "Mesh": "SM_SolderStation",
+    "Location": {
+      "X": 298,
+      "Y": -30,
+      "Z": 90
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "okoye_shop_029",
+    "Set": "okoye_shop",
+    "SetFrame": "Okoye's Repair, inside (1.2), room space: x -3..3, z -3.5..3.5, floor y 0, the storefront's outer face on z 3.7 (south, +Z), the street door x 1.35..2.35. The street outside is 'main_street' moved by MAIN_STREET_TO_SHOP.",
+    "Index": 29,
+    "Asset": "model.prop.ticket_line",
+    "Mesh": "SM_TicketLine",
+    "Location": {
+      "X": 150,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "okoye_shop_030",
+    "Set": "okoye_shop",
+    "SetFrame": "Okoye's Repair, inside (1.2), room space: x -3..3, z -3.5..3.5, floor y 0, the storefront's outer face on z 3.7 (south, +Z), the street door x 1.35..2.35. The street outside is 'main_street' moved by MAIN_STREET_TO_SHOP.",
+    "Index": 30,
+    "Asset": "model.prop.ceiling_hang",
+    "Mesh": "SM_CeilingHang",
+    "Location": {
+      "X": 260,
+      "Y": 120,
+      "Z": 290
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "okoye_shop_031",
+    "Set": "okoye_shop",
+    "SetFrame": "Okoye's Repair, inside (1.2), room space: x -3..3, z -3.5..3.5, floor y 0, the storefront's outer face on z 3.7 (south, +Z), the street door x 1.35..2.35. The street outside is 'main_street' moved by MAIN_STREET_TO_SHOP.",
+    "Index": 31,
+    "Asset": "model.prop.halcyon_poster",
+    "Mesh": "SM_HalcyonPoster",
+    "Location": {
+      "X": -80,
+      "Y": 299,
+      "Z": 135
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "okoye_shop_032",
+    "Set": "okoye_shop",
+    "SetFrame": "Okoye's Repair, inside (1.2), room space: x -3..3, z -3.5..3.5, floor y 0, the storefront's outer face on z 3.7 (south, +Z), the street door x 1.35..2.35. The street outside is 'main_street' moved by MAIN_STREET_TO_SHOP.",
+    "Index": 32,
+    "Asset": "model.prop.shop_floor_clutter",
+    "Mesh": "SM_ShopFloorClutter",
+    "Location": {
+      "X": 190,
+      "Y": -255,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
     "Tag": "",
     "CullCellCm": 0,
     "Cell": ""

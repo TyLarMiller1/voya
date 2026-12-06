@@ -27,7 +27,8 @@ UCX_ collision, AO baked into vertex colour:
     SM_ShelfRadios       the same shelving at 1.2 m: radios, valves, a coil of flex
     SM_TVStack           cartons and two sets stacked by the counter's open end
     SM_Workbench         3.0 m bench: scarred top, pegboard of tools, parts drawers,
-                         soldering iron in its stand, multimeter, solder, a tray of parts
+                         multimeter, solder, a tray of parts (the soldering station:
+                         SM_SolderStation in build_shop_clutter.py)
     SM_BenchLamp         an anglepoise clamped to the bench (`emit_bulb`, SOCKET_Light)
     SM_Oscilloscope      a 70s scope (`emit_screen`, UVs 0..1 for the live trace,
                          SOCKET_Light, SOCKET_Dial where SM_ScopeKnob goes)
@@ -36,7 +37,8 @@ UCX_ collision, AO baked into vertex colour:
     SM_SuitChestUnit     Mrs. Adeyemi's suit: the chest screen unit with its cracked glass
                          (`emit_screen`: dark glass in the atlas; the game swaps in the
                          static when it switches itself on), straps, a repair tag
-    SM_SuitRack          a rail of three suits waiting for repair, screens dark, tags
+    (SM_SuitRack, the rail of suits waiting: build_shop_clutter.py; suit_rack() here is
+                         the round-1 version, no longer exported)
     SM_Radio             the bakelite radio murmuring the broadcast (`emit_dial`)
     SM_FramedPhoto       Okoye and a friend in homemade TV rigs, years ago
     SM_Calendar          a garage calendar, days crossed off; SM_WallClock; SM_Stool
@@ -1034,20 +1036,9 @@ def workbench(mat):
         cyl3(m, (x, sy + 0.0125, -D / 2 + 0.14), (x, sy + 0.12, -D / 2 + 0.14), 0.045, 7, R_GLASS)
         cyl3(m, (x, sy + 0.12, -D / 2 + 0.14), (x, sy + 0.14, -D / 2 + 0.14), 0.047, 7, R_RED if k == 1 else R_METAL)
     boxb(m, (0.95, sy + 0.0125, -D / 2 + 0.14), (0.36, 0.22, 0.17), {'+x': R_BAKE, '-x': R_BAKE, '+y': R_BAKE, '-y': R_RADIO, '+z': R_BAKE, '-z': R_BAKE}, rot=-5)
-    # on the bench (clear in the middle for the scope and the suit): soldering station
-    # at the east end, solder, a multimeter, a tray of parts; a magnifier
+    # on the bench (clear in the middle for the scope and the suit): a reel of solder, a multimeter, a tray of parts; a magnifier
+    # (the soldering station itself is SM_SolderStation, build_shop_clutter.py, set at the east end)
     t = Ht
-    sx = 1.1
-    boxb(m, (sx, t, -0.05), (0.16, 0.08, 0.12), R_DARKM)
-    cyl3(m, (sx + 0.02, t + 0.08, -0.05), (sx + 0.02, t + 0.11, -0.05), 0.012, 6, R_RED)
-    path = [TR(sx - 0.18, t + 0.02, 0.05)]
-    for k in range(1, 7):
-        path.append(TR(sx - 0.18 + 0.015 * math.sin(k * 1.4), t + 0.02 + k * 0.016, 0.05 - k * 0.012))
-    m.tube(path, 0.014, 6, R_METAL, caps=False)
-    cyl3(m, (sx - 0.18, t + 0.04, 0.05 + 0.02), (sx - 0.18, t + 0.16, 0.05 - 0.05), 0.008, 5, R_DARKM)
-    cyl3(m, (sx - 0.18, t + 0.16, 0.0), (sx - 0.18, t + 0.21, -0.03), 0.003, 4, R_METAL)
-    boxb(m, (sx - 0.18, t, 0.05), (0.1, 0.012, 0.1), R_DARKM)
-    m.tube([TR(sx - 0.02, t + 0.04, -0.05), TR(sx - 0.1, t + 0.004, 0.08), TR(sx - 0.3, t + 0.004, 0.12), TR(sx - 0.26, t + 0.03, 0.02)], 0.004, 4, R_CABLE, caps=False)
     cyl3(m, (0.65, t, 0.12), (0.65, t + 0.04, 0.12), 0.035, 8, R_METAL)
     cyl3(m, (0.65, t + 0.04, 0.12), (0.65, t + 0.05, 0.12), 0.012, 6, R_DARKM)
     boxb(m, (0.4, t, 0.08), (0.1, 0.035, 0.17), {'+x': R_DARKM, '-x': R_DARKM, '+y': R_KEYS, '-y': R_DARKM, '+z': R_DARKM, '-z': R_DARKM}, rot=12)
@@ -1315,7 +1306,7 @@ def main():
                     ('radio', 1, -0.3, 0.34, 0.2, 0.16, -4, 'tag'), ('radio', 1, 0.25, 0.3, 0.18, 0.15, 6),
                     ('valves', 2, -0.25, 0.36, 0.12, 0.3, -3), ('coil', 2, 0.3, 0.26, 0.06, 0.26, 0),
                     ('tv2', 3, 0.0, 0.42, 0.34, 0.34, 4, 'tag'), ('box', 4, 0.0, 0.7, 0.26, 0.36, -3)]),
-                tv_stack, workbench, bench_lamp, oscilloscope, scope_knob, suit_unit, suit_rack, radio,
+                tv_stack, workbench, bench_lamp, oscilloscope, scope_knob, suit_unit, radio,
                 framed_photo, calendar, wall_clock, stool]
     built = [b(mat) for b in builders]
     for ob, cols, emits, socks in built:
