@@ -98,7 +98,7 @@ export const KNOWN_KEYS = {
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'next', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery'],
+  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery'],
   titleView: ['pos', 'look', 'fov'],
   tvBattery: ['walkSeconds', 'runFactor', 'start', 'low'],
   environment: ['background', 'fog', 'ambient'],
@@ -182,6 +182,7 @@ const UI_STRINGS: Record<string, Record<string, string[]>> = {
     padNote: [],
   },
   hud: { objective: [], lockHint: [], noSignalOsd: [], noSignal: [], noSignalBody: [], noSignalHint: [], faultOsd: [], fault: [], faultBody: [], faultHint: [], phoneIncoming: [], phoneDialing: [], phoneConnected: [], phoneMissed: [], phoneMessage: [], tuneHint: [], skipHold: ['key'], phoneAnswer: [], phoneCallBack: [], endThanks: [] },
+  end: { osd: [], tease: [], playAgain: [], mainMenu: [] },
   boot: { loading: [], brand: [], webglOsd: [], webglTitle: [], webglBody: [], webglHint: [], startOsd: [], startTitle: [], startBody: [], startHint: [] },
 };
 const UI_EXTRA: Record<string, string[]> = { settings: ['rows', 'values'], controls: ['sticks', 'pad', 'buttons'] };
@@ -318,7 +319,8 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       err(`assets ${id}: unknown type "${a.type}" (use texture, model, audio or image)`);
       continue;
     }
-    if (a.type !== 'audio' && !a.placeholder) err(`assets ${id}: needs a "placeholder" so the game runs without the file`);
+    // every asset, audio included: a caption-only or procedural sound says so with { "kind": "silence" }
+    if (!a.placeholder) err(`assets ${id}: needs a "placeholder" so the game runs without the file${a.type === 'audio' ? ' (a caption-only or procedural sound: { "kind": "silence" })' : ''}`);
     if (a.src) {
       if (/^(\/|public\/|assets\/)/.test(a.src)) {
         err(`assets ${id}: src "${a.src}" should be relative to public/assets/ (e.g. "audio/voice/x.ogg"), without a leading / or "public/" or "assets/"`);
@@ -465,11 +467,6 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       if (!(b.start > 0 && b.start <= 1) || !(b.low >= 0 && b.low < b.start)) err(`scene ${id} tvBattery: need 0 < "start" <= 1 and 0 <= "low" < "start"`);
     }
     (s.lightZones ?? []).forEach((z, i) => unknownKeys(z, KNOWN_KEYS.lightZone, `scene ${id} lightZones[${i}]`, err));
-    if (s.next && !sceneIds.has(s.next)) err(`scene ${id}: next "${s.next}" unknown`);
-    if (s.next && seenOrder.has(id) && seenOrder.has(s.next)) {
-      const i = d.scenes.order.indexOf(id);
-      if (d.scenes.order[i + 1] !== s.next) warn(`scene ${id}: next is "${s.next}" but scenes.order says "${d.scenes.order[i + 1] ?? '(end)'}"`);
-    }
     if (s.module && !sceneModules.includes(s.module)) err(`scene ${id}: uses "module": "${s.module}" but there is no file src/scenes/${s.module}.ts`);
     if (s.module && !s.spawns?.default) warn(`scene ${id}: has no "default" spawn`);
     if (s.objective !== undefined && s.objective !== null && (typeof s.objective !== 'string' || !objIds.has(s.objective)))

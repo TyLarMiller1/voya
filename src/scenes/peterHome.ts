@@ -6,7 +6,7 @@ import type { AudioHandle } from '../audio/AudioSystem';
 import type { BoxCollider } from '../core/Collision';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial } from '../assets/placeholderModels';
-import { findIdleClip, lipFlap, talk } from '../assets/modelAnimation';
+import { findIdleClip } from '../assets/modelAnimation';
 import { Takes } from './flat/cast';
 
 /**
@@ -161,7 +161,6 @@ interface Person {
   headYaw: number;
   headPitch: number;
   talking: boolean;
-  talkT: number;
   /** Where they look: Leah (null) or a fixed point. */
   look: THREE.Vector3 | null;
   attention: number;
@@ -216,6 +215,7 @@ export default class PeterHome extends BaseScene {
   private peopleList: Person[] = [];
   private leahBody: Person | null = null;
   private speaker: Person | null = null;
+  private lineSpeakers: Map<string, string> | null = null;
   private lights: Record<keyof typeof LIGHTS, THREE.PointLight> = {} as Record<keyof typeof LIGHTS, THREE.PointLight>;
   private tvMat!: THREE.MeshLambertMaterial;
   private skyMat!: THREE.MeshLambertMaterial;
@@ -349,13 +349,13 @@ export default class PeterHome extends BaseScene {
     this.flushProps();
   }
 
-  /** Doors and hand props: hide collision helpers, light their emit parts. */
+  /** Doors and hand props: light their emit parts. */
   private dressModel(root: THREE.Object3D): void {
     root.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
-      if (m.name.startsWith('UCX_')) m.visible = false;
-      else if (m.name.startsWith('emit_')) {
+      // (UCX_ hulls come hidden from AssetManager: prepareLoadedModel)
+      if (m.name.startsWith('emit_')) {
         const src = m.material as THREE.MeshLambertMaterial;
         if (src.map && !this.skyMat.emissiveMap) this.skyMat.emissiveMap = src.map;
         m.material = this.skyMat;
@@ -378,18 +378,23 @@ export default class PeterHome extends BaseScene {
       const box = this.collision.addBox({ min: new THREE.Vector3(d.pos[0] - r, 0, d.pos[2] - r), max: new THREE.Vector3(d.pos[0] + r, h, d.pos[2] + r), name: `person_${key}` });
       if (key === 'peter') this.peterBox = box;
       if (key === 'june') this.juneBox = box;
+      // lip flap on their lines (BaseScene: the jaw follows the words)
+      this.registerSpeaker(key, obj, d.seed);
     }
     // Peter at home: suit off (it hangs by the door), his badge is on the fridge
     this.peterSuit(false);
-    // June's dimmed screens: the game turns them up; remember where they rest
+    // June's dimmed screens: the game turns them up. Each gets a live screen of this scene's own
+    // (never the asset cache's shared material); its rest level is the gain it was authored at
+    const juneScreens: THREE.Mesh[] = [];
     this.people.get('june')!.obj.traverse((o) => {
       const m = o as THREE.Mesh;
-      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) {
-        const mat = m.material as THREE.MeshLambertMaterial;
-        this.juneScreens.push(mat);
-        this.juneScreenBase.push(mat.emissiveIntensity);
-      }
+      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) juneScreens.push(m);
     });
+    for (const m of juneScreens) {
+      const mat = this.liveScreen(m);
+      this.juneScreens.push(mat);
+      this.juneScreenBase.push(mat.userData.staticGain as number);
+    }
     // Leah's body for the third-person shots: in her coat and suit (she has come in off the
     // street), her screen down low (the model's screenGain)
     const leah = this.addModel('model.leah', [0, 0, 0], 0);
@@ -423,7 +428,7 @@ export default class PeterHome extends BaseScene {
       head: obj.getObjectByName('head') ?? null,
       neck: obj.getObjectByName('neck_01') ?? null,
       spine: obj.getObjectByName('spine_02') ?? null,
-      headYaw: 0, headPitch: 0, talking: false, talkT: 0, look: null, attention: 0, sit: false, baseY: obj.position.y,
+      headYaw: 0, headPitch: 0, talking: false, look: null, attention: 0, sit: false, baseY: obj.position.y,
       free, spine01: obj.getObjectByName('spine_01') ?? null,
       takes, base, talkTake: talkClip ? talkTake : '', talkSecs: talkClip?.duration ?? 0, talkUntil: -1,
     };
@@ -566,24 +571,26 @@ export default class PeterHome extends BaseScene {
     this.jug.rotation.set(0, 0, 0);
   }
 
+  /** Who speaks a line (its `speaker`, else the id's last part), if it is one of the family. */
   private speakerOf(lineId: string): PersonId | null {
-    const seq = this.ctx.data.dialogue.sequences;
-    for (const k in seq) {
-      const l = seq[k].lines.find((x) => x.id === lineId);
-      if (l) return (l.speaker && l.speaker in PEOPLE ? (l.speaker as PersonId) : null);
+    if (!this.lineSpeakers) {
+      this.lineSpeakers = new Map();
+      const seq = this.ctx.data.dialogue.sequences;
+      for (const k in seq) for (const l of seq[k].lines) if (l.type !== 'sound') this.lineSpeakers.set(l.id, l.speaker ?? l.id.slice(l.id.lastIndexOf('_') + 1));
     }
-    return null;
+    const who = this.lineSpeakers.get(lineId);
+    if (!who) return null;
+    return who in PEOPLE ? (who as PersonId) : null;
   }
 
+  /** Line start/end: who is talking (the others look round at them) and the talking beat. The jaw is BaseScene's (registerSpeaker). */
   private onLine(id: string, on: boolean): void {
     const who = this.speakerOf(id);
     if (!who) return;
     const p = this.people.get(who)!;
-    // Dana's line from the back step is off screen (O.S.): her jaw stays still in the kitchen
+    // Dana's line from the back step is off screen (O.S.): nobody in the yard turns to her
     if (id === '1_4_140_dana') return;
     p.talking = on;
-    p.talkT = 0;
-    if (!on) talk(p.obj, 0);
     if (on) {
       this.speaker = p;
       this.talkBeat(p);
@@ -704,7 +711,7 @@ export default class PeterHome extends BaseScene {
       }
       this.giggle();
     })();
-    for (let i = 0; i < this.juneScreens.length; i++) this.juneScreens[i].emissiveIntensity = this.juneScreenBase[i];
+    for (let i = 0; i < this.juneScreens.length; i++) this.screenGain(this.juneScreens[i], this.juneScreenBase[i]);
     this.screenHiss?.setVolume(0, 0.4);
     if (g + 1 === 3) ctx.objectives.set('1_4_play_count');
     else if (g + 1 >= 5) ctx.objectives.set('1_4_plates');
@@ -860,7 +867,7 @@ export default class PeterHome extends BaseScene {
     const dz = s[2] - _eye.z;
     const k = clamp01(1 - Math.sqrt(dx * dx + dz * dz) / 5.5);
     const k2 = k * k;
-    for (let i = 0; i < this.juneScreens.length; i++) this.juneScreens[i].emissiveIntensity = this.juneScreenBase[i] * (0.7 + 2.6 * k2);
+    for (let i = 0; i < this.juneScreens.length; i++) this.screenGain(this.juneScreens[i], this.juneScreenBase[i] * (0.7 + 2.6 * k2), dt);
     this.screenHiss?.setVolume(0.012 + 0.09 * k2, 0.15);
     if (!this.screenCaptioned && k > 0.3) {
       this.screenCaptioned = true;
@@ -1001,10 +1008,6 @@ export default class PeterHome extends BaseScene {
       const h = this.t - this.hopAt;
       obj.position.y = p.baseY + (h >= 0 && h < 0.9 ? Math.abs(Math.sin(h * Math.PI * 3.3)) * 0.05 * (1 - h / 0.9) : 0);
     }
-    if (p.talking) {
-      p.talkT += dt;
-      talk(obj, lipFlap(p.talkT, p.seed));
-    }
   }
 
   /** The sitting pose over the idle (set, not added: nothing accumulates), and Peter's nudge. */
@@ -1027,8 +1030,8 @@ export default class PeterHome extends BaseScene {
     for (const s of this.loops) s.stop(0.4);
     this.loops = [];
     this.kitchenLoop = this.kidsLoop = this.tvLoop = this.screenHiss = this.wind = this.siren = null;
-    for (let i = 0; i < this.juneScreens.length; i++) this.juneScreens[i].emissiveIntensity = this.juneScreenBase[i];
-    for (const p of this.peopleList) talk(p.obj, 0);
+    for (let i = 0; i < this.juneScreens.length; i++) this.screenGain(this.juneScreens[i], this.juneScreenBase[i]);
+    for (const p of this.peopleList) p.talking = false;
   }
 
   dispose(): void {
