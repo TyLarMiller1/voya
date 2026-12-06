@@ -1831,7 +1831,7 @@ async function fpArms(browser) {
     started && during.visible && during.owners.includes('arms') && reach.d >= 0 && reach.d < 0.12 && done, JSON.stringify({ during, reach, done }));
 
   // the suit off its hook
-  await aim(page, [2.35, 0, 1.6], [2.55, 1.4, 2.25]);
+  await aim(page, [2.35, 0, 1.6], [2.55, 1.39, 2.16]);
   await until(page, () => window.__game.interaction.target?.id === '1_1_suit');
   await page.keyboard.down('KeyE');
   await frames(page, 3);
@@ -1882,6 +1882,91 @@ async function fpArms(browser) {
   await shot(page, 'arms-1_2-phoneread.png');
   check('arms: 1.2 the phone comes up into the bench shot (A_LeahArms_PhoneRead on the scene camera)', phone.visible && phone.playing === 'A_LeahArms_PhoneRead', JSON.stringify(phone));
   check('no console errors (arms, 1.2)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * First-person props (ART r5 #3): P.1's set is the modelled SOLARTEC (a recessed, domed CRT,
+ * knobs, grille, handle; its own glass lit by the live static) held low in the frame; 1.1's
+ * suit is her suit (T_HungSuit_D, the people kit's housing and webbing) whose chest unit the
+ * take holds up to her eye (its screen on screen, in the frame's middle band); both rigs
+ * under 1,000 triangles with the sleeves' folds.
+ */
+async function fpPropsR5(browser) {
+  const page = await newPage(browser, 'fp-props');
+  const project = (expr) => page.evaluate((expr) => {
+    // eslint-disable-next-line no-new-func
+    const o = new Function('g', `return ${expr}`)(window.__game);
+    const g = window.__game;
+    if (!o) return null;
+    o.updateWorldMatrix(true, false);
+    // the glass's own centre (a prop mesh's pivot is the prop's, e.g. the suit's hook)
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    const p = o.geometry.boundingBox.getCenter(o.position.clone()).applyMatrix4(o.matrixWorld);
+    p.project(g.activeCamera);
+    return { x: +p.x.toFixed(3), y: +p.y.toFixed(3) };
+  }, expr);
+  // P.1: the held set
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('p1_closet_now', true);
+    return g.scenes.goTo('p1', { spawn: 'closet_now' });
+  });
+  await until(page, () => { const g = window.__game; return g.scenes.current?.id === 'p1' && !g.scenes.isLoading && g.state === 'playing' && g.fade.level < 0.05; });
+  await page.evaluate(() => { window.__game.player.pitch = 0; });
+  await frames(page, 12);
+  const tv = await page.evaluate(() => {
+    const t = window.__game.scenes.current.tv;
+    const names = [];
+    let tris = 0;
+    t.traverse((o) => {
+      names.push(o.name);
+      if (o.isMesh && o.visible && o.name !== '' && !o.name.startsWith('UCX_')) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.getAttribute('position').count) / 3;
+    });
+    const scr = t.getObjectByName('emit_screen');
+    return { names: names.filter((n) => n.startsWith('SOCKET_')), tris, live: !!scr && scr.material === window.__game.scenes.current.tvScreen };
+  });
+  const scr = await project('g.scenes.current.tv.getObjectByName("emit_screen")');
+  check('fp props: P.1 the held set is the modelled portable (its own glass live, grip socket, > 300 tris) and sits low in the frame, level gaze',
+    tv.live && tv.tris > 300 && tv.names.includes('SOCKET_Grip') && scr && scr.y < -0.2 && scr.y > -0.95 && Math.abs(scr.x) < 0.4,
+    JSON.stringify({ tv, scr }));
+  await shot(page, 'fp-props-p1-hold.png');
+  check('no console errors (fp props, P.1)', page.errors.length === 0, page.errors.join('\n'));
+
+  // 1.1: the suit held up to her eye
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1`);
+  await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_1' && g.cutscenes.playing === '1_1_wake'; });
+  await page.evaluate(() => window.__game.cutscenes.skip({ fade: false }));
+  await inPlay(page);
+  const suitTex = await page.evaluate(() => {
+    let tex = '';
+    window.__game.scenes.current.set.suit.traverse((o) => {
+      const m = o.isMesh ? o.material : null;
+      const src = m?.map ? `${m.map.name} ${m.map.source?.data?.src ?? ''} ${m.map.userData?.src ?? ''}` : '';
+      if (/HungSuit/.test(src)) tex = 'T_HungSuit_D';
+      else if (!tex && m?.map) tex = src;
+    });
+    return tex;
+  });
+  await aim(page, [2.35, 0, 1.6], [2.55, 1.39, 2.16]);
+  await until(page, () => window.__game.interaction.target?.id === '1_1_suit');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  await until(page, () => window.__game.player.arms.playing === 'A_LeahArms_TakeSuit');
+  await until(page, () => window.__game.player.arms.t >= 2.0);
+  const held = await project('g.scenes.current.set.suit.getObjectByName("emit_screen")');
+  const rigs = await page.evaluate(() => {
+    let tris = 0;
+    window.__game.player.arms.model?.traverse((o) => { if (o.isMesh && o.name.startsWith('SK_')) tris += o.geometry.index.count / 3; });
+    return tris;
+  });
+  await shot(page, 'fp-props-1_1-suit-look.png');
+  check('fp props: 1.1 the suit (T_HungSuit_D) held up to her eye: its screen in the frame\'s middle band at the look, the arms rig under 1,000 triangles',
+    suitTex === 'T_HungSuit_D' && held && Math.abs(held.x) < 0.3 && held.y > -0.6 && held.y < 0.35 && rigs > 0 && rigs < 1000, JSON.stringify({ suitTex, held, rigs }));
+  check('no console errors (fp props, 1.1)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -4733,7 +4818,7 @@ async function feelUiRound3(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, titleKeyArt, quitToTitle, quitConfirm };
+    const CHECKS = { robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, fpPropsR5, unrealRound3, prologueRound4, titleKeyArt, quitToTitle, quitConfirm };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -4780,6 +4865,7 @@ async function feelUiRound3(browser) {
       await okoyeBench(browser);
       await sceneFeelR3(browser);
       await fpArms(browser);
+      await fpPropsR5(browser);
       await characterKits(browser);
       await characterArtR3(browser);
       await cityWindows(browser);

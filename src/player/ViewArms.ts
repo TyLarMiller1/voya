@@ -71,6 +71,13 @@ interface TakeMarks {
   reach?: number;
   grab?: number;
   release?: number;
+  /**
+   * Seconds: the aim on the target eases out over [aimOut, aimOutEnd] instead of after
+   * `release` (a take that takes a prop and then holds it to the eye, in the eye's own frame:
+   * 1.1's suit). Unreal: Anim Notifies AimOut / AimOutEnd (the motion-warp window's end).
+   */
+  aimOut?: number;
+  aimOutEnd?: number;
   /** Where the take touches its target at `reach`, in the eye frame (x right, forward, up; metres): the build's printout. */
   contact?: Vec3Tuple;
   /** Optional rig meshes the take shows (hidden otherwise). */
@@ -83,7 +90,7 @@ export const TAKE_MARKS: Record<string, TakeMarks> = {
   A_LeahArms_TurnLock: { reach: 0.62, release: 1.4, contact: [-0.041, 0.437, -0.007] },
   A_LeahArms_PullChain: { reach: 0.62, release: 1.5, contact: [-0.024, 0.414, -0.004] },
   A_LeahArms_TouchFrame: { reach: 0.72, release: 1.7, contact: [0.038, 0.457, -0.038] },
-  A_LeahArms_TakeSuit: { reach: 0.78, grab: 0.8, release: 2.15, contact: [0, 0.4, 0.17] },
+  A_LeahArms_TakeSuit: { reach: 0.78, grab: 0.8, aimOut: 1.0, aimOutEnd: 1.7, release: 2.75, contact: [0, 0.4, -0.06] },
   A_LeahArms_PhoneRead: { reach: 0.68, release: 3.6, parts: ['phone', 'phone_screen'] },
   A_LeahArms_TakeScreen: { reach: 0.72, grab: 0.74, release: 2.45, contact: [0, 0.36, -0.13] },
   A_LeahArms_Idle: { loop: true },
@@ -806,12 +813,13 @@ export class ViewArms {
   private raise = 1;
   private raiseRate = 0;
 
-  /** 0..1 how far the take is aimed at its target: in by Reach, held to Release, out by the end. */
+  /** 0..1 how far the take is aimed at its target: in by Reach, held to Release (or AimOut), out by the end (or AimOutEnd). */
   private aimWeight(): number {
     const m = this.marks;
     const reach = m.reach ?? 0.5;
     const rel = m.release ?? this.duration * 0.7;
     if (this.t <= reach) return smooth01(reach * 0.15, reach, this.t);
+    if (m.aimOut !== undefined) return 1 - smooth01(m.aimOut, m.aimOutEnd ?? m.aimOut + 0.5, this.t);
     if (this.t <= rel) return 1;
     return 1 - smooth01(rel, Math.max(rel + 0.05, this.duration - 0.05), this.t);
   }
