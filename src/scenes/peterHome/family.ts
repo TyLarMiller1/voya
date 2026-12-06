@@ -211,18 +211,37 @@ const _v2 = new THREE.Vector3();
 const _axis = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _qw = new THREE.Quaternion();
+const _qw2 = new THREE.Quaternion();
 const _eye = new THREE.Vector3();
+
+/**
+ * The world rotation of `node`: its local rotation and every ancestor's, composed up the chain
+ * (the models are unscaled or uniformly scaled, so this is matrixWorld's rotation). Pure
+ * quaternion maths on the values the mixer and the turns above have just written: no matrix is
+ * updated here (the renderer updates every world matrix once, before drawing), so a person's
+ * head turn no longer recomputes their whole skeleton's matrices several times a frame.
+ */
+export function worldQuat(node: THREE.Object3D, out: THREE.Quaternion): THREE.Quaternion {
+  out.copy(node.quaternion);
+  let n = node.parent;
+  while (n !== null) {
+    out.premultiply(n.quaternion);
+    n = n.parent;
+  }
+  return out;
+}
 
 /**
  * Rotate a bone about a WORLD axis, on top of what the mixer set, by the length of `rot` in
  * radians (a rotation vector: axis times angle). Allocation-free in every V8 tier: no number
  * crosses a call (a double passed to or returned from a call that is not inlined is boxed into a
- * fresh HeapNumber: ENG r4/r6, animatePerson's ~4.6 kB a frame was these and its helpers').
+ * fresh HeapNumber: ENG r4/r6, animatePerson's ~4.6 kB a frame was these and its helpers'). No
+ * matrix update either: the next turn reads the chain's quaternions (worldQuat).
  */
-function rotateBoneWorld(bone: THREE.Object3D, rot: THREE.Vector3): void {
+export function rotateBoneWorld(bone: THREE.Object3D, rot: THREE.Vector3): void {
   const lenSq = rot.x * rot.x + rot.y * rot.y + rot.z * rot.z;
   if (lenSq < 1e-12) return;
-  bone.getWorldQuaternion(_qw);
+  worldQuat(bone, _qw);
   // the world axis in the bone's own frame (a rotation keeps the length: the angle)
   _axis.copy(rot).applyQuaternion(_qw.invert());
   const len = Math.sqrt(lenSq);
@@ -230,7 +249,6 @@ function rotateBoneWorld(bone: THREE.Object3D, rot: THREE.Vector3): void {
   _axis.multiplyScalar(s);
   _q.set(_axis.x, _axis.y, _axis.z, Math.cos(len * 0.5));
   bone.quaternion.multiply(_q);
-  bone.updateMatrixWorld(true);
 }
 
 /** The open scale of a model's upper lids: the smallest scale its `take` keys on eyelid_upper_l (1 if none). */
@@ -613,7 +631,7 @@ export class Family {
   /** Attention eased toward `want`; the body on its damped spring toward its mark's facing or round to Leah. */
   private turn(p: Person): void {
     const dt = this.dt;
-    const k3 = dt * 3 < 1 ? dt * 3 : 1;
+    const k3 = Math.min(dt * 3, 1);
     p.attention += (p.want - p.attention) * k3;
     p.engagedLast = p.engaged;
     if (p.sit) return;
@@ -624,7 +642,7 @@ export class Family {
     let err = p.bodyWant - p.yaw;
     err -= TAU * Math.round(err / TAU);
     let vel = p.yawVel + (SPRING_K * err - SPRING_DAMP * p.yawVel) * dt;
-    vel = vel < -SPRING_MAX_VEL ? -SPRING_MAX_VEL : vel > SPRING_MAX_VEL ? SPRING_MAX_VEL : vel;
+    vel = Math.max(-SPRING_MAX_VEL, Math.min(SPRING_MAX_VEL, vel));
     p.yawVel = vel;
     p.yaw += vel * dt;
     p.obj.rotation.y = p.yaw;
@@ -656,21 +674,22 @@ export class Family {
     const headH = p.sit ? 0.85 : p.baseY + HEAD_H[p.key] - 0.07;
     const pitchRaw = Math.atan2(p.ty - headH, p.dist > 0.3 ? p.dist : 0.3);
     const pitchT = (pitchRaw < -0.5 ? -0.5 : pitchRaw > 0.6 ? 0.6 : pitchRaw) * p.attention;
-    const kh = dt * HEAD_RATE < 1 ? dt * HEAD_RATE : 1;
+    const kh = Math.min(dt * HEAD_RATE, 1);
     p.headYaw += (yawT - p.headYaw) * kh;
     p.headPitch += (pitchT - p.headPitch) * kh;
     // the weight of a turn: they dip a little onto the turning foot; a little hop when June wins a round
     const vAbs = p.yawVel < 0 ? -p.yawVel : p.yawVel;
-    const dip = p.sit ? 0 : 0.012 * (vAbs < 2 ? vAbs / 2 : 1);
+    // (Math.min and 0/1 factors, not a ternary that yields the constant 0 or 1 beside a computed
+    // double: Maglev would box that double into a HeapNumber every frame)
+    const dip = (p.sit ? 0 : 1) * 0.012 * Math.min(vAbs * 0.5, 1);
     const h = this.t - this.hopAt;
-    const hop = p.key === 'june' && !p.leah && h >= 0 && h < 0.9 ? Math.abs(Math.sin(h * Math.PI * 3.3)) * 0.05 * (1 - h / 0.9) : 0;
+    const hopOn = p.key === 'june' && !p.leah && h >= 0 && h < 0.9 ? 1 : 0;
+    const hop = hopOn * Math.abs(Math.sin(h * Math.PI * 3.3)) * 0.05 * Math.max(0, 1 - h / 0.9);
     obj.position.y = p.baseY - dip + hop;
-    obj.updateMatrixWorld(true);
     if (p.sit) this.applySit(p);
     // talking: the emphasis eases in with the line and out after it (TALK_EMPH)
     const envStep = EMPH_RATE * dt;
-    if (p.talking) p.talkEnv = p.talkEnv + envStep < 1 ? p.talkEnv + envStep : 1;
-    else p.talkEnv = p.talkEnv - envStep > 0 ? p.talkEnv - envStep : 0;
+    p.talkEnv = p.talking ? Math.min(p.talkEnv + envStep, 1) : Math.max(p.talkEnv - envStep, 0);
     p.nod = 0;
     p.tilt = 0;
     if (p.talkEnv > 0) this.emphasis(p);
@@ -726,7 +745,7 @@ export class Family {
     const n = this.t - this.nudgeAt;
     if (!p.leah && n >= 0 && n < NUDGE.secs && p.spine01) {
       // he leans into her shoulder and back: a roll toward Leah's side (his right, facing the yard)
-      _v2.set(0, 0, 1).applyQuaternion(obj.getWorldQuaternion(_qw)).normalize();
+      _v2.set(0, 0, 1).applyQuaternion(worldQuat(obj, _qw2));
       rotateBoneWorld(p.spine01, _v2.multiplyScalar(-NUDGE.lean * Math.sin((n / NUDGE.secs) * Math.PI)));
     }
   }
@@ -741,12 +760,12 @@ export class Family {
       p.blinkNext = t + BLINK.every + Math.random() * BLINK.jitter;
     }
     const d = t - p.blinkAt;
-    let k = 0;
+    let k = d * 0; // a double from the start (a Smi 0 here boxes every blend below)
     if (d >= 0 && !p.talking) {
       if (d < BLINK.shut) {
         const u = d / BLINK.shut;
         k = u * u * (3 - 2 * u);
-      } else if (d < BLINK.shut + BLINK.held) k = 1;
+      } else if (d < BLINK.shut + BLINK.held) k = 1 + d * 0;
       else if (d < BLINK.shut + BLINK.held + BLINK.open) {
         const u = (d - BLINK.shut - BLINK.held) / BLINK.open;
         k = 1 - u * u * (3 - 2 * u);
@@ -756,7 +775,6 @@ export class Family {
     const eyes = p.eyes!;
     eyes.hold(1 - k);
     eyes.apply(this.dt);
-    for (let i = 0; i < p.lids.length; i++) p.lids[i].updateMatrixWorld(false);
   }
 
   dispose(): void {

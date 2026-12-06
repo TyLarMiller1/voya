@@ -495,6 +495,11 @@ export const SCENE_COLUMNS = {
   'beats.id': 'DT_Beats.Beat',
   'beats.duration': 'DT_Beats.Duration',
   'beats.note': 'DT_Beats.Note',
+  dust: 'DT_DustVolumes.Id',
+  'dust.centre': 'DT_DustVolumes.Location',
+  'dust.half': 'DT_DustVolumes.BoxExtent',
+  'dust.share': 'DT_DustVolumes.Share',
+  'dust.note': 'DT_DustVolumes.Note',
   roomTone: 'DT_Scenes.RoomTone',
   reverb: 'DT_Scenes.Reverb',
   lights: 'DT_Lights.Id',
@@ -862,6 +867,7 @@ export function sceneTables(scenes) {
   const marks = [];
   const paths = [];
   const beats = [];
+  const dust = [];
   const lights = [];
   const bake = [];
   const sounds = [];
@@ -1007,6 +1013,10 @@ export function sceneTables(scenes) {
     }
     // the scene's design numbers, in Unreal units
     for (const [key, v] of Object.entries(s.tuning ?? {})) tuning.push(sceneTuningRow(id, key, v));
+    // dust in the light (P.2): a Niagara box emitter per volume, its share of the motes
+    for (const [did, d] of Object.entries(s.dust ?? {})) {
+      dust.push({ Name: `${id}__${did}`, Scene: id, Id: did, Location: toUELocation(d.centre), BoxExtent: toUEExtent(d.half.map((h) => h * 2)), Share: d.share, Note: d.note ?? '' });
+    }
     // scripted beat timelines (P.1's hold-still): an event track, one key per beat
     for (const [timeline, list] of Object.entries(s.beats ?? {})) {
       list.forEach((b, i) => {
@@ -1014,7 +1024,7 @@ export function sceneTables(scenes) {
       });
     }
   }
-  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning };
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust };
 }
 
 const ZERO = { X: 0, Y: 0, Z: 0 };

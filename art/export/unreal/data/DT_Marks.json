@@ -1980,12 +1980,12 @@
     "Scene": "title_main",
     "Mark": "figure",
     "Location": {
-      "X": 5120,
-      "Y": 3170,
+      "X": 5060,
+      "Y": 3240,
       "Z": 15
     },
-    "Yaw": 126,
-    "MeshYaw": 36,
+    "Yaw": 118,
+    "MeshYaw": 28,
     "HasFace": false,
     "FaceLocation": {
       "X": 0,

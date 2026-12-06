@@ -1360,26 +1360,6 @@
     "PayloadJson": ""
   },
   {
-    "Name": "1_4__1_4_fridge_seen__Actions__2",
-    "OwnerTable": "DT_Interactables",
-    "Owner": "1_4__1_4_fridge_seen",
-    "List": "Actions",
-    "Index": 2,
-    "Do": "objective",
-    "Id": "1_4_set_squash",
-    "Flag": "",
-    "ValueIsNumber": false,
-    "BoolValue": false,
-    "NumberValue": 0,
-    "Event": "",
-    "Sequence": "",
-    "Asset": "",
-    "Spawn": "",
-    "FadeOut": -1,
-    "FadeIn": -1,
-    "PayloadJson": ""
-  },
-  {
     "Name": "1_4__1_4_table_squash__Actions__0",
     "OwnerTable": "DT_Interactables",
     "Owner": "1_4__1_4_table_squash",
