@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { BaseScene, PlacePropOptions } from '../../core/BaseScene';
+import type { ViewPortal, ViewZone } from './viewCull';
 
 /**
  * Main Street and Leah's street, by day or night: the city kit's reference block
@@ -14,6 +15,13 @@ import type { BaseScene, PlacePropOptions } from '../../core/BaseScene';
  * -53.5..-50.5 (north); the T-junction is at (0, -47). Footway top PY = 0.15, road 0.
  * Okoye's Repair stands on the north footway, pivot (31, PY, -53.5), front facing +Z
  * (south, onto Main Street): its street door is local x 1.35..2.35, world x 32.35..33.35.
+ *
+ * Clearance: every footway keeps a lane of at least 1.8 m that Leah (radius 0.3) can walk
+ * past anything standing in it: street furniture stands on the kerb line (z -43.2 /
+ * -50.8, x 3.8 / -3.72), and nothing is parked or planted in front of a deep stoop
+ * (SM_Tenement_A's reaches 2 m into a 3 m footway; there the lane is the step's front
+ * plus the open kerbside road). The smoke test (walkToWorkLanes) measures it on the live
+ * colliders and walks every lane against the citizens.
  *
  * Unreal: the table is a level layout (an SM_ actor per row: m -> cm, (x, y, z) ->
  * UE (-z, x, y), yaw sign flipped; docs/UNREAL_HANDOFF.md "City kit").
@@ -159,7 +167,9 @@ export function mainStreetLayout(): Place[] {
   add('hydrant', 3.9, PY, -21.2, 0);
   add('tree_bare', 3.95, PY, -28.6, 0);
   add('tree_bare', -3.95, PY, 10.2, 40);
-  add('tree_bare', 20.5, PY, -43.0, 0);
+  // (south footway: kept off the Tenement A stoop at x 17.6-19.5; FEEL r1 #2: with the sedan
+  // beside it the lane past the stoop was 1.39 m and a walker closed it)
+  add('tree_bare', 11.5, PY, -43.1, 0); // (out of Okoye's window view in 1.2)
   add('bin_bags', -5.9, PY, -13.5, 20);
   add('bin_bags', 36.3, PY, -50.95, -10);
   add('trash_can', 29.2, PY, -50.85, 0);
@@ -171,7 +181,7 @@ export function mainStreetLayout(): Place[] {
   add('car_sedan', 2.45, 0, -29.5, -90);
   add('car_covered', -2.45, 0, -5, 90);
   add('car_sedan_b', -2.45, 0, -24, -90);
-  add('car_sedan', 20, 0, -44.45, 180);
+  add('car_sedan', 14.6, 0, -44.45, 180); // by the tree, opposite the bus stop: clear of every stoop
   add('car_covered', -9.5, 0, -44.45, 0);
   add('car_sedan_b', 24, 0, -49.55, 0);
   add('car_sedan', 38.5, 0, -49.55, 180);
@@ -181,6 +191,17 @@ export function mainStreetLayout(): Place[] {
   return P;
 }
 
+
+/**
+ * The block's view zones for ViewCuller (viewCull.ts): her street and Main Street (with
+ * the vacant lot behind the chain-link north of the junction) see each other only through
+ * the junction's mouth, z -40.5, between the corner fronts x -6.5..6.5.
+ */
+export const MAIN_STREET_ZONES: ViewZone[] = [
+  { id: 'street', rects: [{ minX: -6.5, maxX: 6.5, minZ: -40.5, maxZ: 20 }] },
+  { id: 'main', rects: [{ minX: -30, maxX: 50, minZ: -53.5, maxZ: -40.5 }, { minX: -6.5, maxX: 6.5, minZ: -75, maxZ: -53.5 }] },
+];
+export const MAIN_STREET_PORTALS: ViewPortal[] = [{ a: 'street', b: 'main', z: -40.5, x1: -6.5, x2: 6.5 }];
 
 /**
  * Okoye's Repair interior frame (scene 1_2: shop x -3..3, z -3.5..3.5, floor y 0, the

@@ -585,7 +585,7 @@
               "payload": {
                 "id": "stoop",
                 "sequence": "1_1b_stoop",
-                "look": [
+                "pos": [
                   6.1,
                   0.35,
                   -8.2
@@ -627,7 +627,7 @@
               "payload": {
                 "id": "hopscotch",
                 "sequence": "1_1b_hopscotch",
-                "look": [
+                "pos": [
                   5.0,
                   0.16,
                   -25.0
@@ -669,13 +669,14 @@
               "payload": {
                 "id": "billboard",
                 "sequence": "1_1b_billboard",
-                "look": [
+                "pos": [
                   0.0,
-                  6.2,
+                  6.35,
                   -58.0
                 ],
                 "reach": 0.0,
-                "cone": 0.93
+                "cone": 0.93,
+                "halfWidth": 2.9
               }
             }
           ],
@@ -711,13 +712,14 @@
               "payload": {
                 "id": "okoye",
                 "sequence": "1_1b_okoye",
-                "look": [
+                "pos": [
                   31.0,
                   3.35,
                   -53.9
                 ],
                 "reach": 0.0,
-                "cone": 0.9
+                "cone": 0.9,
+                "halfWidth": 2.4
               }
             }
           ],

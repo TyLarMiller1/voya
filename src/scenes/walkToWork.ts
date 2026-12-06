@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { BaseScene } from '../core/BaseScene';
-import { CITY_ASSETS, PUDDLES, PY, mainStreetLayout, type Place } from './blocks/mainStreet';
+import { CITY_ASSETS, MAIN_STREET_PORTALS, MAIN_STREET_ZONES, PUDDLES, PY, mainStreetLayout, type Place } from './blocks/mainStreet';
+import { ViewCuller } from './blocks/viewCull';
+import { ThreatPresence } from './shared/ThreatPresence';
+import { Takes } from './flat/cast';
 import type { BoxCollider } from '../core/Collision';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
-import { threatGain } from '../audio/threatCurve';
 import { createPS1Material } from '../rendering/ps1Material';
-import { setFigureGlow } from '../assets/placeholderModels';
 
 /**
  * 1.1b Walk to work (script 1.1). Day: overcast, flat grey, wet concrete. Leah
@@ -18,62 +19,71 @@ import { setFigureGlow } from '../assets/placeholderModels';
  * Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 (south)
  * and -53.5..-50.5 (north); the T-junction is at (0, -47). Footway top 0.15.
  * Everything is the city kit (art/props/build_city_kit.py, SM_*), placed with
- * placeProp and batched one draw call per texture per 12 m cell (GROUP_CELL);
- * a cell whose footprint is past the fog's end is hidden, and so is a citizen.
+ * placeProp and batched one draw call per texture per 12 m cell (GROUP_CELL).
+ *
+ * Drawing (the 1.1b budget, with room for 1.3's night re-dress of this block): each
+ * batch and each person is drawn only if ViewCuller (blocks/viewCull.ts) passes it:
+ * within the fog's far distance (scenes.json environment.fog.far) and either in the
+ * eye's own street or seen through the junction's mouth (MAIN_STREET_ZONES/PORTALS).
+ * Peak ~33k triangles (was 59k), measured by the smoke test's sweep.
  *
  * Route: barriers that read as the city's own (jersey barriers and a site
  * hoarding south of her door, crowd barriers and road works west on Main, the
  * same east past Okoye's, chain-link across the alleys and the vacant lot)
  * keep the walk linear; every one is a visible mesh with its own UCX collider.
+ * Every footway keeps a lane >= 1.8 m (blocks/mainStreet.ts "Clearance").
  *
  * Memory spots (scenes.json triggers `1_1b_spot_*` emit `1_1b.spot` with
- * `{ id, sequence, look, reach, cone }` on entry and `1_1b.spot_exit` on exit):
- * while Leah is inside a zone, its line plays once she comes within `reach` m
- * of `look` (horizontal; 0 = never) or looks at it (view-cone dot > `cone`, a
- * clear line of sight). Never forced: walk past without looking and it stays
- * unsaid. One at a time; each plays once per visit to the scene.
+ * `{ id, sequence, pos, reach, cone, halfWidth? }` on entry and `1_1b.spot_exit` on
+ * exit; `pos` is the thing's world position, metres): while Leah is inside a zone,
+ * its line plays once she comes within `reach` m of `pos` (horizontal; 0 = never) or
+ * looks at it (view-cone dot > `cone`) with a clear line of sight to its centre or to
+ * either end of it (`halfWidth` m either side, across the view: a thin pole in front
+ * of a 6 m billboard does not hide the billboard). Never forced: walk past without
+ * looking and it stays unsaid. One at a time; each plays once per visit to the scene.
  *
  * The still figure: hidden until Leah reaches the corner (`1_1b.figure_arm`),
  * then it is simply there, across Main Street, facing her corner, the moment
  * she is not looking at its mark. It never moves: no idle, no head turn, no
  * step. The first time she sees it the birds stop (and stay stopped). Its
- * static is the eaters' curve (threatGain) with occlusion, the step dip and
- * the screen's glow as she nears it. Once she is past it and not looking, it
- * is gone; the sidewalk where it stood is empty when she glances back.
+ * presence (static on the eaters' curve with occlusion, the step dip, the low
+ * caption band, the snow, its own glow) is a ThreatPresence. Once she has crossed
+ * Main Street (`1_1b.crossed`, scenes.json trigger `1_1b_crossed`) and is not
+ * looking, it is gone; the footway where it stood is empty when she glances back.
  *
- * Citizens: two walk a footway on a straight line (procedural stiff gait from
- * their rest pose, allocation-free), one walks toward Leah on Main and stops
- * dead, facing her, while she is in its way; one stands at the bus stop on its
- * idle. Each carries a soft static loop (no threat curve) and a soft moving
- * collider. At its path's end a walker stands, then goes back to its start
- * once nobody is looking.
+ * Citizens (CITIZENS, model.citizen.*): three walk a footway path (a polyline,
+ * ping-pong: at an end they stand a while, then walk back), one stands at the bus
+ * stop on its idle. A walker uses its model's walk take if it has one (`*_Walk`),
+ * else a stiff procedural gait from the rest pose. Each carries a soft static loop
+ * (no threat curve) and a soft moving collider. Leah in its way: it stops dead,
+ * facing her; after BLOCK_PATIENCE s it steps aside (to the side away from her, if
+ * that lane is clear of colliders and of her), and if it cannot, or she blocks it
+ * again, it turns back. It never stands its ground: nobody can be trapped.
  *
  * Sound: a too-quiet day city. Wind and wires, traffic that never arrives, a
- * PA far off now and then, bird chirps over the roofs until the figure is seen,
- * the street door shutting behind her at the start, the shop bell (the door
+ * PA far off now and then (never twice the same: interval, rate, offset, place
+ * and level vary), bird chirps over the roofs until the figure is seen, the
+ * street door shutting behind her at the start, the shop bell (the door
  * interactable's `sound`). Footsteps on wet concrete; puddles are water.
  *
  * End: the door (`1_1b_okoye_door`, emits `1_1b.enter_shop`) locks input, holds
  * a beat on the bell, then advance() (the next scene in order, autosaved on arrival).
  *
  * Unreal: the placement tables are a level layout (SM_ actors on the same
- * transforms, cm, X-forward per tools/export-unreal); groups map to level
- * streaming / HLOD cells; the spots are trigger volumes plus a look check in
- * the level blueprint; the walkers are AI with a spline path.
+ * transforms, cm, X-forward per tools/export-unreal); cells map to HLOD cells and
+ * the view zones to precomputed visibility; the spots are trigger volumes plus a
+ * look check (3 traces) in the level blueprint; the walkers are AI on a spline path
+ * with an avoidance task (stop, side-step, turn back); the figure carries
+ * UThreatPresenceComponent (shared/ThreatPresence.ts).
  */
 
 type V3 = [number, number, number];
 
-/** Cells farther than this from Leah (XZ, to their footprint) are hidden: past the fog's far end (scenes.json 46 m). */
-const CULL_DIST = 47;
 const THREAT_OWNER = '1_1b.figure';
-const STATIC_OWNER = '1_1b.figure';
 /** Where the still figure stands (north footway, across from the Laundry). */
 const FIG_MARK: V3 = [19.0, PY, -51.4];
 /** It faces Leah's corner. */
 const FIG_YAW = -56;
-/** Past this x (Leah's), with the figure out of view, it is gone. */
-const FIG_GONE_X = 26.5;
 /**
  * A passing citizen's static at 1 m (linear volume): soft, ~8 dB under a threat at that
  * distance. Measured at the output: M -27 at 1.5 m over the street bed (S -31).
@@ -85,7 +95,49 @@ const CITIZEN_VOL = 0.2;
  * up here to land on the loudness table (threat at 2 m: M -12..-14).
  */
 const FIG_GAIN = 1.3;
+/** Its screen snow at arm's length (the test room's is 0.12: daylight washes it a little). */
+const FIG_SNOW = 0.1;
 const LOCK_OWNER = 'scene:1_1b';
+
+/**
+ * The people of the day street. `path`: footway polyline [x, z] (metres, the block's
+ * frame), kept >= 0.3 m off every collider (their body is 0.28 m round); `start`: metres
+ * along it at the scene's start; `speed` m/s. The bus-stop citizen stands (STANDER).
+ */
+interface CitizenDef {
+  model: string;
+  path: [number, number][];
+  speed: number;
+  start: number;
+}
+const CITIZENS: CitizenDef[] = [
+  // Main, north footway: under the scaffold (between its post rows), past Okoye's door
+  { model: 'model.citizen.a', path: [[41.4, -52.85], [14.9, -52.85]], speed: 1.0, start: 3 },
+  // her street, west footway
+  { model: 'model.citizen.b', path: [[-4.2, -38], [-4.2, 9.0]], speed: 1.05, start: 18 },
+  // Main, south footway, toward her corner: swings out round the Tenement A stoop
+  { model: 'model.citizen.c', path: [[38.3, -41.9], [28.9, -41.9], [21.2, -41.9], [20.0, -42.9], [17.0, -42.9], [15.9, -41.9], [9.2, -41.9]], speed: 0.95, start: 0 },
+];
+const STANDER = { model: 'model.citizen.a', pos: [14.4, PY, -51.75] as V3, yaw: 8 };
+/** The citizens' models: W6's SK_Citizen kit, until then the suited figure's file (assets.json). */
+const CITIZEN_MODELS = ['model.citizen.a', 'model.citizen.b', 'model.citizen.c'];
+
+/** A walker stops when Leah is this far ahead of it (centres, m) and within BLOCK_SIDE of its line. */
+const BLOCK_AHEAD = 1.6;
+const BLOCK_SIDE = 0.75;
+/** Seconds it stands, blocked, before it steps aside or turns back (FEEL r1 #2: "about 1.2 s"). */
+const BLOCK_PATIENCE = 1.2;
+/** A side-step: metres off its line (at most WALK_OFF_MAX), taken at WALK_SIDE_SPEED m/s. */
+const WALK_STEP = 0.95;
+const WALK_OFF_MAX = 1.1;
+const WALK_SIDE_SPEED = 0.8;
+/** Its body (collider half-size) and the room it wants round it (m). */
+const WALK_R = 0.28;
+const WALK_CLEAR = 0.32;
+/** Seconds it stands at an end of its path (plus up to 4 s) before it walks back, unseen. */
+const WALK_STAND = 6;
+/** Turning (rad/s). */
+const WALK_TURN = 4;
 
 const _v = new THREE.Vector3();
 const _eye = new THREE.Vector3();
@@ -94,6 +146,7 @@ const _dir = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _ax = new THREE.Vector3(1, 0, 0);
 const _box = new THREE.Box3();
+const _pt = new THREE.Vector3();
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smoothstep = (e0: number, e1: number, x: number) => {
@@ -104,33 +157,51 @@ const smoothstep = (e0: number, e1: number, x: number) => {
 interface Spot {
   id: string;
   sequence: string;
-  look: V3;
+  pos: V3;
   reach: number;
   cone: number;
+  halfWidth?: number;
 }
 
-interface Group {
-  meshes: THREE.Mesh[];
+/** One draw batch with its box and the view zones it belongs to. */
+interface Batch {
+  mesh: THREE.Mesh;
   minX: number;
   maxX: number;
   minZ: number;
   maxZ: number;
+  home: number;
 }
 
 interface Walker {
   obj: THREE.Object3D;
-  ax: number;
-  az: number;
-  bx: number;
-  bz: number;
+  takes: Takes | null;
+  walkTake: string;
+  idleTake: string;
+  /** Path vertices and cumulative lengths. */
+  px: number[];
+  pz: number[];
+  cum: number[];
   len: number;
+  /** Metres along the path, and the way it walks it (1 toward the last point, -1 back). */
   s: number;
+  dir: number;
   speed: number;
   phase: number;
-  /** 0 walking, 1 standing at the end, 2 stopped for Leah. */
+  /** 0 walking, 1 standing at an end, 2 stopped for Leah. */
   mode: number;
   standT: number;
-  yields: boolean;
+  standFor: number;
+  blockT: number;
+  /** Side-steps taken for this meeting (two and it turns back). */
+  steps: number;
+  /** Lateral offset off the path (m, + = its left), now and wanted. */
+  off: number;
+  offTo: number;
+  yaw: number;
+  x: number;
+  z: number;
+  y: number;
   bones: (THREE.Object3D | null)[];
   rest: THREE.Quaternion[];
   col: BoxCollider;
@@ -149,19 +220,25 @@ const GAIT_STRIDE = 1.35;
 /** Rotation sign about each bone's local X that swings a leg forward (checked on the figure rig). */
 const GAIT_SIGN = -1;
 
+/** Where a walker's path puts it (scratch, read at once). */
+const _pp = { x: 0, z: 0, tx: 0, tz: 0 };
+
 export default class WalkToWork extends BaseScene {
   readonly assets = [
     ...CITY_ASSETS,
-    'model.figure',
+    'model.figure', ...CITIZEN_MODELS,
     'amb.street.wind', 'amb.street.wires', 'amb.street.traffic', 'amb.street.pa', 'sfx.bird.chirp', 'sfx.door.shut', 'sfx.shop.bell',
     'sfx.static.citizen', 'sfx.static.suit', 'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.voice.murmur',
   ];
 
-  private groups: Group[] = [];
+  private batches: Batch[] = [];
+  private culler!: ViewCuller;
   private ownMats: THREE.Material[] = [];
   private offs: (() => void)[] = [];
   private sounds: AudioHandle[] = [];
   private t = 0;
+  /** Solid boxes a walker keeps clear of (not walkable, not puddles), found once after load. */
+  private solids: BoxCollider[] = [];
 
   // memory spots
   private spots: Spot[] = [];
@@ -171,14 +248,13 @@ export default class WalkToWork extends BaseScene {
   private figure!: THREE.Object3D;
   private figPos = new THREE.Vector3(FIG_MARK[0], 1.1, FIG_MARK[2]);
   private figCol!: BoxCollider;
+  private threat!: ThreatPresence;
   private figArmed = false;
   private figShown = false;
   private figSeen = false;
   private figGone = false;
-  private figStatic: AudioHandle | null = null;
-  private snow = 0;
-  private captionLow = false;
-  private nearCaptioned = false;
+  /** She has crossed Main Street (scenes.json trigger 1_1b_crossed): the figure may go. */
+  private crossed = false;
 
   // walkers and the one at the bus stop
   private walkers: Walker[] = [];
@@ -195,6 +271,8 @@ export default class WalkToWork extends BaseScene {
   private paPos = new THREE.Vector3(-48, 18, -78);
   private paNext = 0;
   private paOff = 0;
+  /** Times the PA has started this visit (debug and smoke). */
+  paCount = 0;
   private wind: AudioHandle | null = null;
   private traffic: AudioHandle | null = null;
   private ending = false;
@@ -214,12 +292,15 @@ export default class WalkToWork extends BaseScene {
     sun.target.position.set(0, 0, -20);
     this.scene.add(sun, sun.target);
 
+    const fogFar = ctx.data.scenes.scenes[this.id]?.environment?.fog?.far ?? 46;
+    this.culler = new ViewCuller(MAIN_STREET_ZONES, MAIN_STREET_PORTALS, fogFar + 1);
+
     const signMat = createPS1Material({ color: '#000000', emissive: '#ffd2a0', noSnap: true });
     signMat.emissiveIntensity = 0.9;
     this.ownMats.push(signMat);
 
     const places = mainStreetLayout();
-    // one batch set per block group, so a group past the fog can be hidden whole
+    // one batch set per cell, so the culler can drop what is behind a corner or past the fog
     const bucket = new Map<string, Place[]>();
     for (const p of places) {
       const key = groupOf(p[1], p[3]);
@@ -235,17 +316,13 @@ export default class WalkToWork extends BaseScene {
           if (s) this.addPointLight([s.x, s.y - 0.5, s.z + 1.1], '#ffb06a', 2.2, 7);
         }
       }
-      const meshes = this.flushProps();
-      const g: Group = { meshes, minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
-      for (const m of meshes) {
-        m.geometry.computeBoundingBox();
-        _box.copy(m.geometry.boundingBox!);
-        g.minX = Math.min(g.minX, _box.min.x);
-        g.maxX = Math.max(g.maxX, _box.max.x);
-        g.minZ = Math.min(g.minZ, _box.min.z);
-        g.maxZ = Math.max(g.maxZ, _box.max.z);
+      for (const mesh of this.flushProps()) {
+        mesh.geometry.computeBoundingBox();
+        _box.copy(mesh.geometry.boundingBox!);
+        const b: Batch = { mesh, minX: _box.min.x, maxX: _box.max.x, minZ: _box.min.z, maxZ: _box.max.z, home: 0 };
+        b.home = this.culler.homeMask(b);
+        this.batches.push(b);
       }
-      this.groups.push(g);
     }
 
     // puddles are water underfoot: a film-thin collider exactly under each visible puddle
@@ -253,32 +330,48 @@ export default class WalkToWork extends BaseScene {
       this.collision.addBox({ min: new THREE.Vector3(x - hx, y, z - hz), max: new THREE.Vector3(x + hx, y + 0.012, z + hz), rotY: THREE.MathUtils.degToRad(rot) || undefined, surface: 'water', name: 'puddle' });
     }
 
-    // the still figure: no idle clip, ever
+    // the still figure: no idle clip, ever; its glow is its own (citizens never light up with it)
     this.figure = this.addModel('model.figure', FIG_MARK, FIG_YAW, { name: 'figure_still' });
     this.figure.visible = false;
     this.figCol = this.collision.addBox({ min: new THREE.Vector3(0, -60, 0), max: new THREE.Vector3(0, -59, 0), name: 'figure_still' });
+    this.threat = new ThreatPresence({ owner: THREAT_OWNER, pos: this.figPos, collision: this.collision, gain: FIG_GAIN, snowMax: FIG_SNOW });
+    this.threat.attach(this.figure);
+
+    // what a walker keeps clear of: anything Leah could not step onto
+    for (const b of this.collision.boxes) if (b.max.y > PY + 0.34 && b.name !== 'puddle') this.solids.push(b);
 
     // citizens
-    this.walkers.push(
-      this.makeWalker(44, -52.95, 14.5, -52.95, 1.0, false, 3),
-      this.makeWalker(-4.2, -38, -4.2, 9.4, 1.05, false, 18),
-      this.makeWalker(40, -42.7, 9, -42.7, 0.95, true, 0),
-    );
-    this.stander = this.addModel('model.figure', [14.4, PY, -51.75], 8, { name: 'citizen_bus' });
+    for (const c of CITIZENS) this.walkers.push(this.makeWalker(c));
+    this.stander = this.addModel(STANDER.model, STANDER.pos, STANDER.yaw, { name: 'citizen_bus' });
     this.playIdle(this.stander, undefined, 1.3);
-    this.standerPos.set(14.4, 1.1, -51.75);
-    this.collision.addBox({ min: new THREE.Vector3(14.1, PY, -52.05), max: new THREE.Vector3(14.7, PY + 1.85, -51.45), soft: true, name: 'citizen_bus' });
+    this.standerPos.set(STANDER.pos[0], 1.1, STANDER.pos[2]);
+    this.solids.push(this.collision.addBox({ min: new THREE.Vector3(STANDER.pos[0] - 0.3, PY, STANDER.pos[2] - 0.3), max: new THREE.Vector3(STANDER.pos[0] + 0.3, PY + 1.85, STANDER.pos[2] + 0.3), soft: true, name: 'citizen_bus' }));
   }
 
-  private makeWalker(ax: number, az: number, bx: number, bz: number, speed: number, yields: boolean, startS: number): Walker {
-    const yaw = Math.atan2(bx - ax, bz - az);
-    const obj = this.addModel('model.figure', [ax, PY, az], THREE.MathUtils.radToDeg(yaw), { name: 'citizen' });
+  private makeWalker(c: CitizenDef): Walker {
+    const obj = this.addModel(c.model, [c.path[0][0], PY, c.path[0][1]], 0, { name: 'citizen' });
     const bones = WALK_BONES.map((n) => obj.getObjectByName(n) ?? null);
     const rest = bones.map((b) => (b ? b.quaternion.clone() : new THREE.Quaternion()));
-    const len = Math.hypot(bx - ax, bz - az);
+    const clips = (obj.userData.animations as THREE.AnimationClip[] | undefined) ?? [];
+    const walkTake = clips.find((k) => /_Walk$/.test(k.name))?.name ?? '';
+    const idleTake = clips.find((k) => /_Idle$/.test(k.name))?.name ?? '';
+    const takes = walkTake ? new Takes(obj) : null;
+    const px = c.path.map((p) => p[0]);
+    const pz = c.path.map((p) => p[1]);
+    const cum = [0];
+    for (let i = 1; i < px.length; i++) cum.push(cum[i - 1] + Math.hypot(px[i] - px[i - 1], pz[i] - pz[i - 1]));
+    const len = cum[cum.length - 1];
     const col = this.collision.addBox({ min: new THREE.Vector3(), max: new THREE.Vector3(), soft: true, name: 'citizen' });
-    const w: Walker = { obj, ax, az, bx, bz, len, s: Math.min(startS, len), speed, phase: Math.random(), mode: 0, standT: 0, yields, bones, rest, col, sound: null, pos: new THREE.Vector3() };
+    const w: Walker = {
+      obj, takes, walkTake, idleTake, px, pz, cum, len, s: Math.min(c.start, len), dir: 1, speed: c.speed, phase: Math.random(), mode: 0, standT: 0, standFor: WALK_STAND,
+      blockT: 0, steps: 0, off: 0, offTo: 0, yaw: 0, x: 0, z: 0, y: PY, bones, rest, col, sound: null, pos: new THREE.Vector3(),
+    };
+    this.pathAt(w, w.s);
+    w.x = _pp.x;
+    w.z = _pp.z;
+    w.yaw = Math.atan2(_pp.tx, _pp.tz);
     this.placeWalker(w);
+    if (takes) takes.play(walkTake, 0, Math.random());
     return w;
   }
 
@@ -288,15 +381,12 @@ export default class WalkToWork extends BaseScene {
     this.t = 0;
     this.spots.length = 0;
     this.played.clear();
-    this.figArmed = this.figShown = this.figSeen = this.figGone = false;
+    this.figArmed = this.figShown = this.figSeen = this.figGone = this.crossed = false;
     this.figure.visible = false;
     this.hideFigureCollider();
     this.birdsStopped = false;
-    this.nearCaptioned = false;
     this.ending = false;
     this.trafficCaptioned = false;
-    this.snow = 0;
-    this.captionLow = false;
 
     audio.setReverb('street');
     // the street's air: no room hum outdoors, a breath of it under the wind
@@ -304,8 +394,8 @@ export default class WalkToWork extends BaseScene {
     this.wind = audio.play('amb.street.wind', { loop: true, volume: 0.2, noCaption: true, fadeIn: 2, offset: Math.random() * 8 });
     const wires = audio.play('amb.street.wires', { loop: true, volume: 0.014, noCaption: true, fadeIn: 3, offset: Math.random() * 6 });
     this.traffic = audio.play('amb.street.traffic', { loop: true, volume: 0.16, noCaption: true, fadeIn: 3, offset: Math.random() * 10 });
-    this.figStatic = audio.play('sfx.static.suit', { loop: true, volume: 0, position: this.figPos, refDistance: 1, rolloff: 0, noCaption: true, threat: true, occlusion: true, offset: Math.random() * 6 });
-    this.sounds = [this.wind, wires, this.traffic, this.figStatic];
+    this.threat.start(ctx);
+    this.sounds = [this.wind, wires, this.traffic];
     for (const w of this.walkers) {
       w.sound = audio.play('sfx.static.citizen', { loop: true, volume: 0, position: w.pos, refDistance: 1, rolloff: 0, noCaption: true, offset: Math.random() * 6 });
       this.sounds.push(w.sound);
@@ -313,7 +403,8 @@ export default class WalkToWork extends BaseScene {
     this.standerSound = audio.play('sfx.static.citizen', { loop: true, volume: 0, position: this.standerPos, refDistance: 1, rolloff: 0, noCaption: true, offset: Math.random() * 6 });
     this.sounds.push(this.standerSound);
     this.pa = null;
-    this.paNext = 14 + Math.random() * 8;
+    this.paCount = 0;
+    this.paNext = 18 + Math.random() * 22;
     this.birdNext = 2.5;
     this.birdBurst = 0;
 
@@ -329,6 +420,7 @@ export default class WalkToWork extends BaseScene {
         if (event === '1_1b.spot') this.spotEnter(payload as Spot);
         else if (event === '1_1b.spot_exit') this.spotExit((payload as { id: string }).id);
         else if (event === '1_1b.figure_arm') this.figArmed = true;
+        else if (event === '1_1b.crossed') this.crossed = true;
         else if (event === '1_1b.enter_shop') void this.enterShop(ctx);
       }),
     );
@@ -361,28 +453,38 @@ export default class WalkToWork extends BaseScene {
 
   update(dt: number, ctx: GameContext): void {
     this.t += dt;
-    const p = ctx.player.position;
     const cam = ctx.activeCamera;
     cam.getWorldPosition(_eye);
     cam.getWorldDirection(_fwd);
-
-    // groups past the fog are not drawn
-    for (const g of this.groups) {
-      const dx = p.x < g.minX ? g.minX - p.x : p.x > g.maxX ? p.x - g.maxX : 0;
-      const dz = p.z < g.minZ ? g.minZ - p.z : p.z > g.maxZ ? p.z - g.maxZ : 0;
-      const vis = dx * dx + dz * dz < CULL_DIST * CULL_DIST;
-      for (const m of g.meshes) m.visible = vis;
-    }
-    // citizens past the fog are not drawn either (3k triangles each)
-    for (const w of this.walkers) w.obj.visible = near(p, w.obj.position);
-    if (this.stander) this.stander.visible = near(p, this.stander.position);
-    this.figure.visible = this.figShown && near(p, this.figure.position);
 
     const playing = ctx.state === 'playing';
     if (playing && !this.ending) this.updateSpots(ctx);
     this.updateFigure(ctx, playing);
     this.updateWalkers(dt, ctx);
     this.updateAmbience(ctx);
+    this.cull();
+  }
+
+  /** What is drawn this frame: batches and people the eye can see (ViewCuller). */
+  private cull(): void {
+    const c = this.culler;
+    c.setEye(_eye.x, _eye.z);
+    for (let i = 0; i < this.batches.length; i++) {
+      const b = this.batches[i];
+      b.mesh.visible = c.visible(b.minX, b.maxX, b.minZ, b.maxZ, b.home);
+    }
+    for (let i = 0; i < this.walkers.length; i++) {
+      const w = this.walkers[i];
+      w.obj.visible = c.visiblePoint(w.x, w.z, 0.4);
+    }
+    if (this.stander) this.stander.visible = c.visiblePoint(this.standerPos.x, this.standerPos.z, 0.4);
+    this.figure.visible = this.figShown && c.visiblePoint(FIG_MARK[0], FIG_MARK[2], 0.4);
+  }
+
+  /** Takes (the citizens' walk/idle) on game time, after update (SceneManager). */
+  updateAnimations(dt: number): void {
+    super.updateAnimations(dt);
+    for (let i = 0; i < this.walkers.length; i++) this.walkers[i].takes?.update(dt);
   }
 
   // ---------------------------------------------------------------- memory spots
@@ -392,7 +494,7 @@ export default class WalkToWork extends BaseScene {
     const p = ctx.player.position;
     for (let i = 0; i < this.spots.length; i++) {
       const s = this.spots[i];
-      const [lx, ly, lz] = s.look;
+      const [lx, ly, lz] = s.pos;
       const hx = lx - p.x;
       const hz = lz - p.z;
       let hit = s.reach > 0 && hx * hx + hz * hz < s.reach * s.reach;
@@ -400,7 +502,17 @@ export default class WalkToWork extends BaseScene {
         _dir.set(lx - _eye.x, ly - _eye.y, lz - _eye.z);
         const d = _dir.length();
         _dir.divideScalar(d);
-        hit = _dir.dot(_fwd) > s.cone && this.collision.raycast(_eye, _dir, Math.max(0, d - 0.6)) === null;
+        if (_dir.dot(_fwd) > s.cone) {
+          // its centre, or either end of it across the view
+          hit = this.clearTo(lx, ly, lz);
+          const hw = s.halfWidth ?? 0;
+          if (!hit && hw > 0) {
+            const k = Math.hypot(_dir.x, _dir.z) || 1;
+            const ox = (-_dir.z / k) * hw;
+            const oz = (_dir.x / k) * hw;
+            hit = this.clearTo(lx + ox, ly, lz + oz) || this.clearTo(lx - ox, ly, lz - oz);
+          }
+        }
       }
       if (hit) {
         this.played.add(s.id);
@@ -411,6 +523,14 @@ export default class WalkToWork extends BaseScene {
     }
   }
 
+  /** Nothing solid between the eye and (x, y, z), stopping 0.6 m short (the thing's own collider). */
+  private clearTo(x: number, y: number, z: number): boolean {
+    _pt.set(x - _eye.x, y - _eye.y, z - _eye.z);
+    const d = _pt.length();
+    _pt.divideScalar(d);
+    return this.collision.raycast(_eye, _pt, Math.max(0, d - 0.6)) === null;
+  }
+
   // ---------------------------------------------------------------- the still figure
 
   /** True when `pos` is on screen (NDC within `margin`) and nothing solid is between it and the eye. */
@@ -419,7 +539,7 @@ export default class WalkToWork extends BaseScene {
     if (_v.z > 1 || Math.abs(_v.x) > margin || Math.abs(_v.y) > margin) return false;
     _dir.subVectors(pos, _eye);
     const d = _dir.length();
-    if (d > CULL_DIST) return false;
+    if (d > this.culler.far) return false;
     _dir.divideScalar(d);
     return this.collision.raycast(_eye, _dir, Math.max(0, d - 0.5)) === null;
   }
@@ -430,12 +550,9 @@ export default class WalkToWork extends BaseScene {
   }
 
   private updateFigure(ctx: GameContext, playing: boolean): void {
-    const audio = ctx.audio;
-    const p = ctx.player.position;
     if (this.figArmed && !this.figShown && !this.figGone && !this.seen(ctx, this.figPos, 1.3)) {
       // simply there, the moment she is not looking
       this.figShown = true;
-      this.figure.visible = true;
       this.figCol.min.set(FIG_MARK[0] - 0.3, PY, FIG_MARK[2] - 0.3);
       this.figCol.max.set(FIG_MARK[0] + 0.3, PY + 1.85, FIG_MARK[2] + 0.3);
     }
@@ -443,71 +560,69 @@ export default class WalkToWork extends BaseScene {
       this.figSeen = true;
       if (!this.birdsStopped) {
         this.birdsStopped = true;
-        audio.caption('sfx.birds.stop');
+        ctx.audio.caption('sfx.birds.stop');
       }
     }
-    if (this.figShown && this.figSeen && p.x > FIG_GONE_X && !this.seen(ctx, this.figPos, 1.3)) {
+    if (this.figShown && this.figSeen && this.crossed && !this.seen(ctx, this.figPos, 1.3)) {
       // gone: the footway where it stood is empty when she looks back
       this.figShown = false;
       this.figGone = true;
-      this.figure.visible = false;
       this.hideFigureCollider();
     }
-
-    if (!this.figShown) {
-      this.figStatic?.setVolume(0, 0.3);
-      audio.setThreatDistance(THREAT_OWNER, null);
-      if (this.snow !== 0) {
-        this.snow = 0;
-        ctx.renderer.setStatic(STATIC_OWNER, 0);
-        setFigureGlow(0);
-      }
-      if (this.captionLow) {
-        this.captionLow = false;
-        ctx.hud.setCaptionLow(false);
-      }
-      return;
-    }
-    const dx = p.x - FIG_MARK[0];
-    const dz = p.z - FIG_MARK[2];
-    const d = Math.sqrt(dx * dx + dz * dz);
-    this.figStatic?.setVolume(FIG_GAIN * threatGain(d), 0.1);
-    _dir.subVectors(this.figPos, _eye);
-    const dd = _dir.length();
-    _dir.divideScalar(dd);
-    const blocked = dd < 12 && this.collision.raycast(_eye, _dir, Math.max(0, dd - 0.45)) !== null;
-    this.figStatic?.setOcclusion(blocked ? 1 : 0);
-    audio.setThreatDistance(THREAT_OWNER, d);
-    setFigureGlow(smoothstep(3.2, 1.5, d));
-    if (!this.nearCaptioned && d < 3 && !blocked && playing) {
-      this.nearCaptioned = true;
-      audio.caption('sfx.static.suit.near', 'threat');
-    } else if (this.nearCaptioned && d > 6) this.nearCaptioned = false;
-    const low = this.captionLow ? d < 2.8 : d < 2.2;
-    if (low !== this.captionLow) {
-      this.captionLow = low;
-      ctx.hud.setCaptionLow(low);
-    }
-    const snow = 0.1 * Math.pow(smoothstep(10, 1.2, d), 1.5);
-    if (Math.abs(snow - this.snow) > 0.0005) {
-      this.snow = snow;
-      ctx.renderer.setStatic(STATIC_OWNER, snow);
-    }
+    if (this.figShown) this.threat.update(ctx, this.t);
+    else this.threat.release(ctx);
   }
 
   // ---------------------------------------------------------------- citizens
 
+  /** Path point and unit tangent (along the path's own order) at s metres: into _pp. */
+  private pathAt(w: Walker, s: number): void {
+    const n = w.px.length;
+    let i = 1;
+    while (i < n - 1 && w.cum[i] < s) i++;
+    const seg = w.cum[i] - w.cum[i - 1] || 1;
+    const k = Math.min(1, Math.max(0, (s - w.cum[i - 1]) / seg));
+    const ax = w.px[i - 1];
+    const az = w.pz[i - 1];
+    _pp.tx = (w.px[i] - ax) / seg;
+    _pp.tz = (w.pz[i] - az) / seg;
+    _pp.x = ax + (w.px[i] - ax) * k;
+    _pp.z = az + (w.pz[i] - az) * k;
+  }
+
   private placeWalker(w: Walker): void {
-    const k = w.len > 0 ? w.s / w.len : 0;
-    const x = w.ax + (w.bx - w.ax) * k;
-    const z = w.az + (w.bz - w.az) * k;
-    w.obj.position.set(x, PY, z);
-    w.pos.set(x, 1.1, z);
-    w.col.min.set(x - 0.28, PY, z - 0.28);
-    w.col.max.set(x + 0.28, PY + 1.85, z + 0.28);
+    w.obj.position.set(w.x, w.y, w.z);
+    w.obj.rotation.y = w.yaw;
+    w.pos.set(w.x, w.y + 0.95, w.z);
+    w.col.min.set(w.x - WALK_R, w.y, w.z - WALK_R);
+    w.col.max.set(w.x + WALK_R, w.y + 1.85, w.z + WALK_R);
+  }
+
+  /**
+   * Room for a walker at (x, z): no solid collider (nor another person) within
+   * WALK_CLEAR m, ground within a kerb's height, and not on top of Leah. Allocation-free.
+   */
+  private roomAt(w: Walker, x: number, z: number, p: THREE.Vector3): boolean {
+    const lx = p.x - x;
+    const lz = p.z - z;
+    if (lx * lx + lz * lz < 0.8 * 0.8) return false;
+    const solids = this.solids;
+    for (let i = 0; i < solids.length; i++) if (circleHits(solids[i], x, z, WALK_CLEAR)) return false;
+    for (let i = 0; i < this.walkers.length; i++) {
+      const o = this.walkers[i];
+      if (o !== w && Math.abs(o.x - x) < 0.7 && Math.abs(o.z - z) < 0.7) return false;
+    }
+    if (circleHits(this.figCol, x, z, WALK_CLEAR)) return false;
+    const g = this.collision.groundAt(x, z, w.y, 0.2);
+    return !!g && Math.abs(g.y - w.y) <= 0.16;
   }
 
   private pose(w: Walker, walking: boolean): void {
+    if (w.takes) {
+      const take = walking || !w.idleTake ? w.walkTake : w.idleTake;
+      w.takes.play(take, 0.35);
+      return;
+    }
     const th = w.phase * Math.PI * 2;
     const sw = walking ? Math.sin(th) : 0;
     const a = GAIT_SIGN * GAIT_THIGH * sw;
@@ -526,58 +641,84 @@ export default class WalkToWork extends BaseScene {
       _q.setFromAxisAngle(_ax, angles[i]);
       b.quaternion.copy(w.rest[i]).multiply(_q);
     }
-    w.obj.position.y = PY + (walking ? 0.018 * Math.abs(Math.cos(th)) : 0);
+    w.obj.position.y = w.y + (walking ? 0.018 * Math.abs(Math.cos(th)) : 0);
   }
 
   private updateWalkers(dt: number, ctx: GameContext): void {
     const p = ctx.player.position;
-    for (const w of this.walkers) {
-      const ux = (w.bx - w.ax) / w.len;
-      const uz = (w.bz - w.az) / w.len;
-      if (w.mode !== 1 && w.yields) {
-        // Leah in its way: it stops dead, facing her, until she is out of its path
-        const rx = p.x - w.obj.position.x;
-        const rz = p.z - w.obj.position.z;
-        const ahead = rx * ux + rz * uz;
-        const side = Math.abs(rx * uz - rz * ux);
-        w.mode = ahead > -0.3 && ahead < 3.2 && side < 1.1 ? 2 : 0;
-      }
-      if (w.mode === 0) {
-        const step = w.speed * dt;
-        w.s += step;
+    for (let wi = 0; wi < this.walkers.length; wi++) {
+      const w = this.walkers[wi];
+      this.pathAt(w, w.s);
+      // heading along the way it walks, and its left
+      const tx = _pp.tx * w.dir;
+      const tz = _pp.tz * w.dir;
+      const nx = -tz;
+      const nz = tx;
+      const bx = _pp.x;
+      const bz = _pp.z;
+      // Leah, relative to it
+      const rx = p.x - w.x;
+      const rz = p.z - w.z;
+      const ahead = rx * tx + rz * tz;
+      const lat = rx * nx + rz * nz;
+      const inWay = w.mode !== 1 && ahead > -0.1 && ahead < BLOCK_AHEAD && Math.abs(lat) < BLOCK_SIDE;
+
+      let walking = false;
+      if (w.mode === 1) {
+        // at an end: stand, then walk back once nobody is looking at it
+        w.standT += dt;
+        if (w.standT > w.standFor && !this.seen(ctx, w.pos, 1.3)) {
+          w.dir = -w.dir;
+          w.mode = 0;
+        }
+      } else if (inWay) {
+        if (w.mode !== 2) {
+          w.mode = 2;
+          w.blockT = 0;
+        }
+        w.blockT += dt;
+        if (w.blockT >= BLOCK_PATIENCE) this.giveWay(w, lat, bx, bz, nx, nz, tx, tz, p);
+      } else {
+        if (w.mode === 2) w.mode = 0;
+        // past her (or she has gone): drift back onto its line
+        if (w.offTo !== 0 && (ahead < -0.8 || ahead > 3.5 || Math.abs(lat - w.off) > 2)) w.offTo = 0;
+        if (w.steps && (ahead < -0.8 || ahead > 3.5)) w.steps = 0;
+        const lateral = w.off !== w.offTo;
+        const step = w.speed * dt * (lateral ? 0.55 : 1);
+        w.s += step * w.dir;
         w.phase = (w.phase + step / GAIT_STRIDE) % 1;
-        if (w.s >= w.len) {
-          w.s = w.len;
+        walking = true;
+        if (w.s >= w.len || w.s <= 0) {
+          w.s = w.s >= w.len ? w.len : 0;
           w.mode = 1;
           w.standT = 0;
-        }
-        this.placeWalker(w);
-        this.pose(w, true);
-      } else if (w.mode === 2) {
-        // ease the stride closed while stopped
-        if (w.phase !== 0) {
-          w.phase = 0;
-          this.pose(w, false);
-        }
-      } else {
-        w.standT += dt;
-        if (w.phase !== 0) {
-          w.phase = 0;
-          this.pose(w, false);
-        }
-        // back to its start once nobody is looking, at either end
-        if (w.standT > 8 && !this.seen(ctx, w.pos, 1.3)) {
-          _v.set(w.ax, 1.1, w.az);
-          if (!this.seen(ctx, _v, 1.3) && (p.x - w.ax) ** 2 + (p.z - w.az) ** 2 > 36) {
-            w.s = 0;
-            w.mode = 0;
-            this.placeWalker(w);
-          }
+          w.standFor = WALK_STAND + Math.random() * 4;
         }
       }
+      // side-step easing
+      if (w.off !== w.offTo) {
+        const d = w.offTo - w.off;
+        const m = WALK_SIDE_SPEED * dt;
+        w.off = Math.abs(d) <= m ? w.offTo : w.off + Math.sign(d) * m;
+        walking = true;
+      }
+      // where it is now
+      this.pathAt(w, w.s);
+      w.x = _pp.x + nx * w.off;
+      w.z = _pp.z + nz * w.off;
+      const g = this.collision.groundAt(w.x, w.z, w.y, 0.2);
+      if (g) w.y += (g.y - w.y) * Math.min(1, dt * 10);
+      // facing: where it goes (stopped for her: still toward her, along its line)
+      if (walking) {
+        const vx = tx * (w.mode === 0 ? w.speed : 0) + nx * (w.offTo - w.off !== 0 ? Math.sign(w.offTo - w.off) * WALK_SIDE_SPEED : 0);
+        const vz = tz * (w.mode === 0 ? w.speed : 0) + nz * (w.offTo - w.off !== 0 ? Math.sign(w.offTo - w.off) * WALK_SIDE_SPEED : 0);
+        if (vx * vx + vz * vz > 1e-4) turnToward(w, Math.atan2(vx, vz), dt);
+      }
+      this.placeWalker(w);
+      this.pose(w, walking);
       w.sound?.setPosition(w.pos);
-      const dx = p.x - w.pos.x;
-      const dz = p.z - w.pos.z;
+      const dx = p.x - w.x;
+      const dz = p.z - w.z;
       w.sound?.setVolume(CITIZEN_VOL * smoothstep(8, 1, Math.sqrt(dx * dx + dz * dz)), 0.15);
     }
     if (this.standerSound) {
@@ -585,6 +726,37 @@ export default class WalkToWork extends BaseScene {
       const dz = p.z - this.standerPos.z;
       this.standerSound.setVolume(CITIZEN_VOL * smoothstep(8, 1, Math.sqrt(dx * dx + dz * dz)), 0.15);
     }
+  }
+
+  /**
+   * It has stood for her long enough: a step aside, away from her side if there is room
+   * along that lane (here and 1.2 m on), else the other side; with no room either way, or
+   * after two steps this meeting, it turns back the way it came.
+   */
+  private giveWay(w: Walker, lat: number, bx: number, bz: number, nx: number, nz: number, tx: number, tz: number, p: THREE.Vector3): void {
+    w.blockT = 0;
+    if (w.steps < 2) {
+      const first = lat > 0 ? -1 : 1;
+      for (let k = 0; k < 2; k++) {
+        const sgn = k === 0 ? first : -first;
+        let to = w.off + sgn * WALK_STEP;
+        if (to > WALK_OFF_MAX) to = WALK_OFF_MAX;
+        if (to < -WALK_OFF_MAX) to = -WALK_OFF_MAX;
+        if (Math.abs(to - w.off) < 0.3) continue;
+        const x = bx + nx * to;
+        const z = bz + nz * to;
+        if (this.roomAt(w, x, z, p) && this.roomAt(w, x + tx * 1.2, z + tz * 1.2, p)) {
+          w.offTo = to;
+          w.steps++;
+          w.mode = 0;
+          return;
+        }
+      }
+    }
+    // no way past: it turns back
+    w.dir = -w.dir;
+    w.steps = 0;
+    w.mode = 0;
   }
 
   // ---------------------------------------------------------------- ambience
@@ -605,15 +777,24 @@ export default class WalkToWork extends BaseScene {
       this.birdNext = t + (this.birdBurst > 0 ? 0.11 + Math.random() * 0.16 : 2.5 + Math.random() * 5);
       if (t > 4) audio.caption('sfx.bird.chirp');
     }
-    // a PA far off, now and then: words the wind takes before they arrive
+    // a PA far off, now and then: words the wind takes before they arrive. Never the same
+    // twice: 40-120 s apart, from somewhere else over the roofs each time, its own pitch,
+    // place in the recording, length and level (FEEL r1 #19: it repeated every ~55 s)
     if (!this.pa && t >= this.paNext) {
-      this.pa = audio.play('amb.street.pa', { loop: true, volume: 0.035, position: this.paPos, refDistance: 40, rolloff: 0, fadeIn: 1.8, noCaption: true, offset: Math.random() * 4 });
-      this.paOff = t + 8 + Math.random() * 4;
+      const a = -2.4 + Math.random() * 2.2; // somewhere north-west to north-east, blocks away
+      const r = 55 + Math.random() * 25;
+      this.paPos.set(p.x + Math.sin(a) * r, 14 + Math.random() * 8, p.z - Math.cos(a) * r);
+      this.pa = audio.play('amb.street.pa', {
+        loop: true, volume: 0.028 + Math.random() * 0.014, position: this.paPos, refDistance: 40, rolloff: 0, fadeIn: 1.4 + Math.random() * 1.2,
+        noCaption: true, rate: 0.9 + Math.random() * 0.18, offset: Math.random() * 20,
+      });
+      this.paOff = t + 6 + Math.random() * 7;
+      this.paCount++;
       audio.caption('amb.street.pa');
     } else if (this.pa && t >= this.paOff) {
-      this.pa.stop(2.2);
+      this.pa.stop(1.6 + Math.random() * 1.4);
       this.pa = null;
-      this.paNext = t + 32 + Math.random() * 18;
+      this.paNext = t + 40 + Math.random() * 80;
     }
     if (!this.trafficCaptioned && t > 9) {
       this.trafficCaptioned = true;
@@ -627,15 +808,10 @@ export default class WalkToWork extends BaseScene {
     for (const s of this.sounds) s.stop(0.4);
     this.sounds = [];
     this.pa?.stop(0.4);
-    this.pa = this.figStatic = this.wind = this.traffic = this.standerSound = null;
+    this.pa = this.wind = this.traffic = this.standerSound = null;
     for (const w of this.walkers) w.sound = null;
-    ctx.audio.setThreatDistance(THREAT_OWNER, null);
+    this.threat.stop(ctx, 0.4);
     ctx.audio.setRoomTone(1, 0.5);
-    ctx.renderer.setStatic(STATIC_OWNER, 0);
-    this.snow = 0;
-    setFigureGlow(0);
-    if (this.captionLow) ctx.hud.setCaptionLow(false);
-    this.captionLow = false;
     this.spots.length = 0;
   }
 
@@ -643,23 +819,47 @@ export default class WalkToWork extends BaseScene {
     super.dispose();
     for (const m of this.ownMats) m.dispose();
     this.ownMats = [];
+    this.threat?.dispose();
+    for (const w of this.walkers) w.takes?.dispose();
   }
 }
 
 const _angles = [0, 0, 0, 0, 0, 0];
 
-/** Within CULL_DIST of Leah (XZ). */
-function near(a: THREE.Vector3, b: THREE.Vector3): boolean {
-  const dx = a.x - b.x;
-  const dz = a.z - b.z;
-  return dx * dx + dz * dz < CULL_DIST * CULL_DIST;
+/** Ease a walker's yaw toward `to` (shortest way) at WALK_TURN rad/s. */
+function turnToward(w: Walker, to: number, dt: number): void {
+  let d = to - w.yaw;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  const m = WALK_TURN * dt;
+  w.yaw += Math.abs(d) <= m ? d : Math.sign(d) * m;
 }
 
+/** Does a circle (x, z, r) overlap a collider's XZ footprint (rotated about its centre)? */
+function circleHits(b: BoxCollider, x: number, z: number, r: number): boolean {
+  let lx = x;
+  let lz = z;
+  if (b.rotY) {
+    const cx = (b.min.x + b.max.x) / 2;
+    const cz = (b.min.z + b.max.z) / 2;
+    const s = Math.sin(b.rotY);
+    const c = Math.cos(b.rotY);
+    const dx = x - cx;
+    const dz = z - cz;
+    lx = cx + dx * c - dz * s;
+    lz = cz + dx * s + dz * c;
+  }
+  const qx = lx < b.min.x ? b.min.x : lx > b.max.x ? b.max.x : lx;
+  const qz = lz < b.min.z ? b.min.z : lz > b.max.z ? b.max.z : lz;
+  const ex = lx - qx;
+  const ez = lz - qz;
+  return ex * ex + ez * ez < r * r;
+}
 
 /**
  * Culling cell of a placement (by its pivot): GROUP_CELL m squares. Each cell is its own
- * set of batches (one draw call per texture), so the frustum and the fog distance drop
- * whole cells: what is drawn is what is ahead and near.
+ * set of batches (one draw call per texture), so the frustum, the fog distance and the
+ * view zones drop whole cells: what is drawn is what is ahead and near.
  */
 const GROUP_CELL = 12;
 function groupOf(x: number, z: number): string {

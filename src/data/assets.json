@@ -182,6 +182,46 @@
         "color": "#121416"
       }
     },
+    "model.citizen": {
+      "type": "model",
+      "src": "models/suited_figure.glb",
+      "scale": 1,
+      "placeholder": {
+        "shape": "humanoid",
+        "height": 1.85,
+        "color": "#121416"
+      }
+    },
+    "model.citizen.a": {
+      "type": "model",
+      "src": "models/suited_figure.glb",
+      "scale": 1,
+      "placeholder": {
+        "shape": "humanoid",
+        "height": 1.85,
+        "color": "#121416"
+      }
+    },
+    "model.citizen.b": {
+      "type": "model",
+      "src": "models/suited_figure.glb",
+      "scale": 1,
+      "placeholder": {
+        "shape": "humanoid",
+        "height": 1.85,
+        "color": "#121416"
+      }
+    },
+    "model.citizen.c": {
+      "type": "model",
+      "src": "models/suited_figure.glb",
+      "scale": 1,
+      "placeholder": {
+        "shape": "humanoid",
+        "height": 1.85,
+        "color": "#121416"
+      }
+    },
     "model.leah": {
       "type": "model",
       "src": "models/leah.glb",
