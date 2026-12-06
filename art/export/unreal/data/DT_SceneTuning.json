@@ -1486,5 +1486,21 @@
     "Value": 0.07,
     "Unit": "ratio",
     "Note": "the fridge's hum"
+  },
+  {
+    "Name": "1_4__juneRunSpeed",
+    "Scene": "1_4",
+    "Key": "juneRunSpeed",
+    "Value": 150,
+    "Unit": "cm/s",
+    "Note": "June running across the rug to her spot in the opening wide (staging.ts)"
+  },
+  {
+    "Name": "1_4__miloStandRange",
+    "Scene": "1_4",
+    "Key": "miloStandRange",
+    "Value": 280,
+    "Unit": "cm",
+    "Note": "Milo gets up from his toys when Leah comes this close (staging.ts)"
   }
 ]

@@ -1730,7 +1730,7 @@ async function setDressing(browser) {
     }, spots);
   const notLoaded = (ids) => page.evaluate((ids) => ids.filter((id) => !window.__game.assets.isLoaded(id)), ids);
   const SHOP = ['dead_sets_a', 'dead_sets_b', 'parts_cabinet', 'manual_shelf', 'wire_spools', 'solder_station', 'ticket_line', 'ceiling_hang', 'halcyon_poster', 'shop_floor_clutter', 'suit_rack'].map((k) => `model.prop.${k}`);
-  const HOME = ['fridge_stickers', 'sideboard', 'photo_wall', 'chair_laundry', 'pot_rail', 'dish_rack', 'door_clutter', 'rug_toys', 'yard_clutter'].map((k) => `model.peterhome.${k}`);
+  const HOME = ['fridge_stickers', 'sideboard', 'photo_wall', 'chair_laundry', 'pot_rail', 'dish_rack', 'door_clutter', 'rug_toys', 'yard_clutter', 'coat_rack', 'shoe_rack', 'radiator', 'phone_table', 'hall_mirror', 'calendar', 'hall_photos', 'kids_drawings'].map((k) => `model.peterhome.${k}`);
   // 1.2: the clutter is loaded and placed; walking north into the parts cabinet stops in front of it
   if (await at('1_2')) {
     const missing = await notLoaded(SHOP);
@@ -2508,6 +2508,101 @@ async function endCard(browser) {
   const cont = await page.evaluate(() => !!document.querySelector('#menu .screen.start [data-action="continue"]'));
   check('MAIN MENU after the end: the title offers no CONTINUE', title && !cont, JSON.stringify({ title, cont }));
   check('no console errors (end card)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+// ---------------------------------------------------------------- 1.4 round 7
+/**
+ * 1.4 art round 7: the hall and entrance dressed (ART #1: coats and suits on the rack, a shoe
+ * rack, the radiator with socks, the phone table and mirror, the calendar, photos, the kids'
+ * drawings, a height chart, switches; the wallpaper's wear variants in the shell from the hall
+ * atlas T_PeterHall_D), in budget; the badge insert lit by its own warm key (`1_4.insert_key`:
+ * the standard lamp moved to scenes.json `badge_key`, put back on the hand-over; ART #3); the
+ * opening wide caught mid-action (ART #12): Milo knelt at his toys, June running across the rug
+ * to her spot, both on their marks at the hand-over; Milo gets up as Leah comes over.
+ * Screenshots peter-home-r7-*.png.
+ */
+async function peterHomeRound7(browser) {
+  const page = await newPage(browser, 'peter-home-r7');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.keyboard.press('Backquote');
+  const HALL = ['shoe_rack', 'radiator', 'phone_table', 'hall_mirror', 'key_rack', 'calendar', 'hall_photos', 'hall_clock', 'kids_drawings', 'height_chart', 'switch_plate', 'doormat', 'coat_rack'].map((k) => `model.peterhome.${k}`);
+  const hall = await page.evaluate((ids) => {
+    const g = window.__game;
+    const rows = g.data.sets.sets.peter_home.placements;
+    const names = [];
+    g.scenes.current.scene.traverse((o) => { if (o.name && /PeterHall/.test(o.name)) names.push(o.name); });
+    return { missing: ids.filter((id) => !g.assets.isLoaded(id)), unplaced: ids.filter((id) => !rows.some((p) => p.asset === id)), hallBatches: names.length };
+  }, HALL);
+  check('1.4 hall (ART r7 #1): every hall prop is a real file, placed in sets.json, drawn from the hall atlas', hall.missing.length === 0 && hall.unplaced.length === 0 && hall.hallBatches > 0, JSON.stringify(hall));
+
+  // the opening wide: Milo knelt at his toys (knees on the rug), June on her way across it
+  const kneel = () => page.evaluate(() => {
+    const g = window.__game;
+    const m = g.scenes.current.people.get('milo').obj;
+    let head = null;
+    let calf = null;
+    m.traverse((o) => { if (o.name === 'head' && !head) head = o; if (o.name === 'calf_l' && !calf) calf = o; });
+    return { head: +head.getWorldPosition(head.position.clone()).y.toFixed(2), knee: +calf.getWorldPosition(calf.position.clone()).y.toFixed(2) };
+  });
+  const k0 = await kneel();
+  const juneAt = () => page.evaluate(() => { const p = window.__game.scenes.current.people.get('june').obj.position; return [+p.x.toFixed(2), +p.z.toFixed(2)]; });
+  await until(page, () => window.__game.cutscenes.time >= 5.6);
+  const j0 = await juneAt();
+  await until(page, () => window.__game.cutscenes.time >= 6.4);
+  const j1 = await juneAt();
+  await shot(page, 'peter-home-r7-opening-wide.png', { still: true });
+  const mark = await page.evaluate(() => window.__game.data.scenes.scenes['1_4'].marks.june.pos);
+  const from = await page.evaluate(() => window.__game.data.scenes.scenes['1_4'].marks.june_run_from.pos);
+  const moving = Math.hypot(j1[0] - from[0], j1[1] - from[2]) > 0.3 && Math.hypot(j1[0] - mark[0], j1[1] - mark[2]) > 0.2;
+  check('1.4 opening (ART r7 #12): Milo kneels at his toys (knees on the rug, head low) and June runs across the rug past him to her spot in the wide',
+    k0.knee < 0.12 && k0.head < 0.95 && Math.hypot(j0[0] - from[0], j0[1] - from[2]) < 0.15 && moving, JSON.stringify({ k0, j0, j1, from, mark }));
+  await inPlay(page);
+  const j2 = await juneAt();
+  check('1.4 opening: June on her mark at the hand-over', Math.hypot(j2[0] - mark[0], j2[1] - mark[2]) < 0.02, JSON.stringify({ j2, mark }));
+  // Milo gets up as Leah comes over
+  await page.evaluate(() => window.__game.player.teleport([-0.3, 0, -0.6], 70));
+  await frames(page, 90);
+  const k1 = await kneel();
+  check('1.4: Milo gets up from his toys when Leah comes over (head up, knees off the rug)', k1.head > k0.head + 0.2 && k1.knee > 0.2, JSON.stringify({ k0, k1 }));
+
+  // the badge insert: its own warm key on the fridge door, the lamp back where it was after
+  const lamp = () => page.evaluate(() => { const l = window.__game.scenes.current.lights.lamp; return { pos: l.position.toArray().map((v) => +v.toFixed(2)), color: l.color.getHexString(), intensity: +l.intensity.toFixed(2) }; });
+  const before = await lamp();
+  await page.evaluate(() => { void window.__game.cutscenes.play('1_4_badge'); });
+  await frames(page, 6);
+  const during = await lamp();
+  await frames(page, 40);
+  await shot(page, 'peter-home-r7-badge.png', { still: true });
+  const key = await page.evaluate(() => window.__game.data.scenes.scenes['1_4'].lights.find((l) => l.id === 'badge_key').pos);
+  await inPlay(page);
+  const after = await lamp();
+  check('1.4 badge insert (ART r7 #3): the lamp stands in as the warm key on the fridge door, back to the standard lamp at the hand-over',
+    Math.hypot(during.pos[0] - key[0], during.pos[1] - key[1], during.pos[2] - key[2]) < 0.01 && JSON.stringify(after) === JSON.stringify(before), JSON.stringify({ before, during, after, key }));
+
+  // the hall in budget
+  const b = await page.evaluate(async () => {
+    const g = window.__game;
+    const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+    let calls = 0;
+    let tris = 0;
+    for (const p of [[2.62, 0, 2.5], [3.0, 0, 1.0], [0.6, 0, 2.4], [2.9, 0, 0.2]]) {
+      for (let yaw = 0; yaw < 360; yaw += 45) {
+        g.player.teleport(p, yaw);
+        g.player.pitch = 0;
+        await fr(3);
+        calls = Math.max(calls, g.renderer.sceneInfo.drawCalls);
+        tris = Math.max(tris, g.renderer.sceneInfo.triangles);
+      }
+    }
+    return { calls, tris };
+  });
+  check('1.4 hall dressed: under budget at every heading (<150 draw calls, <50k triangles)', b.calls < 150 && b.tris < 50000, JSON.stringify(b));
+  await page.evaluate(() => { const g = window.__game; g.player.teleport([1.2, 0, 2.55], -80); g.player.pitch = -0.05; });
+  await frames(page, 20);
+  await shot(page, 'peter-home-r7-hall.png', { still: true });
+  check('no console errors (1.4 round 7)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -6626,7 +6721,7 @@ async function feelUiRound3(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, stayBrightR7, walkToWorkR7, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, stayBrightR7, walkToWorkR7 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -6663,6 +6758,7 @@ async function feelUiRound3(browser) {
       await peterHomeRound4(browser);
       await peterHomeRound5(browser);
       await peterHomeRound6(browser);
+      await peterHomeRound7(browser);
       await foleyPlaceholders(browser);
       await endCard(browser);
       await engineFixes(browser);
