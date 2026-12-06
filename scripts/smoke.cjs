@@ -15,6 +15,9 @@
  *      the player); walking into the corridor-end trigger plays dialogue and
  *      the subtitles must appear; sound captions are capped and stay in the
  *      bottom band; HUD screenshots over the bright bulb and the black corridor.
+ *      Then the title's key art (titleKeyArt): Main Street before dawn behind the
+ *      card, framed by titleView, in budget, rain falling in state menu, the
+ *      lightbox dipping (steady with REDUCE FLASHING), the 256x64 logo.
  *   3. Robustness: ?scene=2_7 (no scene file yet) and ?scene=<unknown> fall
  *      back to the test room; dialogue stop() + play() preempts; the debug
  *      overlay stays shut without ?debug; with WebGL disabled the boot screen
@@ -1333,9 +1336,10 @@ async function quitToTitle(browser) {
   await page.waitForFunction(() => window.__game.menus.screen === 'start' && !window.__game.scenes.isLoading, null, { timeout: WAIT }).catch(() => {});
   const t = await page.evaluate(() => {
     const g = window.__game;
-    return { state: g.state, screen: g.menus.screen, scene: g.scenes.current?.id, dialogue: g.dialogue.isPlaying, objective: g.objectives.current, hold: g.audio && true };
+    const bd = g.data.scenes.titleBackdrop;
+    return { state: g.state, screen: g.menus.screen, scene: g.scenes.current?.id, want: bd && g.scenes.has(bd) ? bd : g.data.scenes.startScene, dialogue: g.dialogue.isPlaying, objective: g.objectives.current, hold: g.audio && true };
   });
-  check('QUIT TO TITLE: pause card -> title card (state menu, dialogue stopped, start scene behind)', focus === 'quit' && t.state === 'menu' && t.screen === 'start' && t.scene === 'test_room' && !t.dialogue, JSON.stringify({ focus, ...t }));
+  check('QUIT TO TITLE: pause card -> title card (state menu, dialogue stopped, the title backdrop behind)', focus === 'quit' && t.state === 'menu' && t.screen === 'start' && t.scene === t.want && !t.dialogue, JSON.stringify({ focus, ...t }));
   await onTitle(page); // the title card is up and takes keys
   await page.keyboard.press('Enter');
   await inPlay(page);
@@ -2097,6 +2101,80 @@ async function uiShots(browser, w, h, suffix) {
   await page.close();
 }
 
+/**
+ * The title's key art (scenes.json titleBackdrop "title_main", titleStreet.ts): Main Street
+ * before dawn framed by its titleView, a suited figure standing too still. Behind the card
+ * it keeps a little life (Game runs the backdrop scene's updateBackdrop in state 'menu'): the
+ * rain falls, the lightbox's tube dips now and then, steady with REDUCE FLASHING. Within the
+ * budget, no errors, and the logo is the 256x64 power-of-two logotype.
+ */
+async function titleKeyArt(browser) {
+  const page = await newPage(browser, 'title-art');
+  await page.goto(`${BASE}?debug=1`);
+  await onTitle(page);
+  await page.keyboard.press('Backquote'); // the debug overlay off, for the shot
+  const art = await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    const v = sc?.def.titleView;
+    const logo = document.querySelector('#menu .screen.start img');
+    return {
+      want: g.data.scenes.titleBackdrop,
+      id: sc?.id,
+      backdrop: g.scenes.entry?.backdrop,
+      view: !!v && g.activeCamera !== g.player.camera && g.activeCamera.position.distanceTo({ x: v.pos[0], y: v.pos[1], z: v.pos[2] }) < 1e-6,
+      figure: !!sc?.scene.getObjectByName('figure_title'),
+      calls: g.renderer.info.drawCalls,
+      tris: g.renderer.info.triangles,
+      logo: logo ? [logo.naturalWidth, logo.naturalHeight] : null,
+    };
+  });
+  check(
+    'title key art: the titleBackdrop scene (Main Street) behind the card as a backdrop, framed by its titleView, the suited figure in it',
+    art.want === 'title_main' && art.id === art.want && art.backdrop === true && art.view && art.figure,
+    JSON.stringify(art),
+  );
+  check('title key art within budget (< 150 draw calls, < 50k triangles)', art.calls > 0 && art.calls < 150 && art.tris < 50000, JSON.stringify(art));
+  const pow2 = (n) => n > 0 && (n & (n - 1)) === 0;
+  check('the title logo is a power-of-two logotype (256x64)', !!art.logo && art.logo[0] === 256 && art.logo[1] === 64 && pow2(art.logo[0]) && pow2(art.logo[1]), JSON.stringify(art.logo));
+  // slow life on the card: the rain moves between frames while the state stays 'menu'
+  const rain0 = await page.evaluate(() => window.__game.scenes.current.rain?.[0]?.position.y ?? null);
+  await frames(page, 12);
+  const rain1 = await page.evaluate(() => ({ y: window.__game.scenes.current.rain?.[0]?.position.y ?? null, state: window.__game.state }));
+  check('the title backdrop keeps a little life behind the card (the rain falls in state menu)', rain0 !== null && rain1.y !== rain0 && rain1.state === 'menu', JSON.stringify({ rain0, rain1 }));
+  // the tube's dip: forced due now; with REDUCE FLASHING the lightbox stays steady, without it it dips
+  const glow = (reduce) =>
+    page.evaluate(
+      (reduce) =>
+        new Promise((r) => {
+          const g = window.__game;
+          const sc = g.scenes.current;
+          g.settings.set('reduceFlashing', reduce);
+          sc.dipLeft = 0;
+          sc.dipAt = sc.t;
+          let k = 0;
+          let min = Infinity;
+          let max = -Infinity;
+          const f = () => {
+            const e = sc.signMat.emissiveIntensity;
+            min = Math.min(min, e);
+            max = Math.max(max, e);
+            if (++k >= 20) r({ min, max });
+            else requestAnimationFrame(f);
+          };
+          requestAnimationFrame(f);
+        }),
+      reduce,
+    );
+  const steady = await glow(true);
+  const dips = await glow(false);
+  await page.evaluate(() => window.__game.settings.set('reduceFlashing', false));
+  check('the lightbox dips now and then on the title, and holds steady with REDUCE FLASHING', steady.min === steady.max && dips.min < dips.max, JSON.stringify({ steady, dips }));
+  await shot(page, 'title-key-art.png', { still: true });
+  check('no console errors (title key art)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 async function noWebGL() {
   // A browser with WebGL switched off: the boot screen must say so, not hang on LOADING.
   const browser = await chromium.launch({ args: ['--disable-3d-apis', '--disable-webgl', '--disable-gpu'] });
@@ -2152,6 +2230,7 @@ async function noWebGL() {
     try {
       await testRoomAutostart(browser);
       await menusAndSubtitles(browser);
+      await titleKeyArt(browser);
       await robustness(browser);
       await prologueP1(browser);
       await prologueP2(browser);

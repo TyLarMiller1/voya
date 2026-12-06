@@ -25,6 +25,11 @@ export interface GameScene {
   load(ctx: GameContext): Promise<void>;
   enter(ctx: GameContext, spawnId?: string): void;
   update(dt: number, ctx: GameContext): void;
+  /**
+   * Slow life behind the title card: Game calls it every frame while the state is
+   * 'menu' and this scene was entered as the title backdrop (rain, a flicker). Optional.
+   */
+  updateBackdrop?(dt: number, ctx: GameContext): void;
   exit(ctx: GameContext): void;
   /** Free geometries, materials, textures. */
   dispose(): void;

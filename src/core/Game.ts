@@ -108,7 +108,8 @@ export interface GameContext {
  * Composition root: builds every system, owns the loop and the game state.
  *
  * Frame order (tick): input.poll -> pause check -> [playing/cutscene, scene
- * up and no scene change pending: scene, player, systems] -> scenes.flush
+ * up and no scene change pending: scene, player, systems | menu over the title
+ * backdrop: the scene's updateBackdrop only] -> scenes.flush
  * (a scene change requested this frame starts here, never mid-update) ->
  * [not paused: hud timers, fade] -> audio -> menus.frame (a card's gamepad
  * poll) -> render(activeCamera) -> debug -> input.endFrame. Nothing that tells time advances while paused.
@@ -359,8 +360,8 @@ export class Game {
 
   /**
    * A scene entered as the title backdrop with a titleView: its still camera
-   * frames the shot (nothing updates behind the title card, so the frame holds
-   * still: the figure standing too still under its tube).
+   * frames the shot. Only the scene's own updateBackdrop runs behind the card
+   * (rain, a flicker): the figure stands too still under its tube.
    */
   private showTitleView(): void {
     const ctx = this.ctx;
@@ -472,6 +473,9 @@ export class Game {
         ctx.player.update(dt, ctx);
         const systems = ctx.systems;
         for (let i = 0; i < systems.length && !scenes.changePending; i++) systems[i].update?.(dt, ctx);
+      } else if (ctx.state === 'menu' && scenes.current && scenes.entry?.backdrop && !scenes.changePending) {
+        // the title card's key art keeps a little life (rain, a tube's flicker): the scene only, no player or systems
+        scenes.current.updateBackdrop?.(dt, ctx);
       }
     } finally {
       this.endOfFrame(dt, time);

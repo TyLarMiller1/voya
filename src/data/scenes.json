@@ -1,6 +1,6 @@
 {
   "startScene": "test_room",
-  "titleBackdrop": "test_room",
+  "titleBackdrop": "title_main",
   "order": [
     "p1",
     "p2",
@@ -1301,6 +1301,19 @@
       "module": "endCard",
       "spawns": { "default": { "pos": [0, 0, 0], "yaw": 0 } },
       "next": null
+    },
+    "title_main": {
+      "title": "Main Street, before dawn (title)",
+      "module": "titleStreet",
+      "next": null,
+      "fadeIn": 2.0,
+      "environment": {
+        "background": "#2c353e",
+        "fog": { "color": "#2c353e", "near": 7.0, "far": 40.0 },
+        "ambient": { "color": "#3a4856", "intensity": 0.45 }
+      },
+      "spawns": { "default": { "pos": [39.5, 0.15, -46.4], "yaw": 76 } },
+      "titleView": { "pos": [39.5, 1.55, -46.4], "look": [25.0, 2.45, -49.9], "fov": 40 }
     }
   }
 }
