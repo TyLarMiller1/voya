@@ -248,6 +248,8 @@ export default class TestRoom extends BaseScene {
   /** Game time the last drop landed (the rings are timed from it). */
   private dropLandedAt = -10;
   private figureHead: THREE.Object3D | null = null;
+  /** The figure model (its baked glow is driven per model: setFigureGlow). */
+  private figureModel: THREE.Object3D | null = null;
   private headRest = new THREE.Euler();
   private sounds: AudioHandle[] = [];
   private t = 0;
@@ -800,6 +802,7 @@ export default class TestRoom extends BaseScene {
     const fig = this.addModel('model.figure', [this.figurePos.x, 0, this.figurePos.z], -6, { collide: true, name: 'figure' });
     // the authored model breathes on its idle clip (its head bone is left to the turn below)
     this.playIdle(fig);
+    this.figureModel = fig;
     this.figureHead = fig.getObjectByName('head') ?? null;
     if (this.figureHead) this.headRest.copy(this.figureHead.rotation);
 
@@ -890,8 +893,8 @@ export default class TestRoom extends BaseScene {
     pendant.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
-      if (m.name.startsWith('UCX_')) m.visible = false;
-      else if (m.name.startsWith('emit_')) {
+      // (UCX_ hulls come hidden from AssetManager: prepareLoadedModel)
+      if (m.name.startsWith('emit_')) {
         const src = m.material as THREE.MeshLambertMaterial;
         if (src.map) this.bulbMat.emissiveMap = src.map;
         m.material = this.bulbMat;
@@ -1901,7 +1904,7 @@ export default class TestRoom extends BaseScene {
     this.figureStatic?.setRate(0.92 + 0.2 * near, 0.15);
     this.tvStatic?.setVolume(TV_STATIC * quiet, 0.2);
     // its screen lights its wearer only once Leah is close (the far image stays a cut-out)
-    setFigureGlow(smoothstep(3.2, 1.5, d));
+    if (this.figureModel) setFigureGlow(this.figureModel, smoothstep(3.2, 1.5, d));
     // up close the chest screen fills the lower frame: captions drop to the low band
     const low = this.captionLow ? d < 2.8 : d < 2.2;
     if (low !== this.captionLow) {
@@ -2183,7 +2186,7 @@ export default class TestRoom extends BaseScene {
     this.capQueue.length = 0;
     ctx.renderer.setStatic(STATIC_OWNER, 0);
     this.snow = 0;
-    setFigureGlow(0);
+    if (this.figureModel) setFigureGlow(this.figureModel, 0);
     if (this.captionLow) ctx.hud.setCaptionLow(false);
     this.captionLow = false;
     if (this.calm) setStaticCalm(false);

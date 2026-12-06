@@ -119,9 +119,186 @@ export function talk(obj: THREE.Object3D, amount: number): void {
 }
 
 /**
+ * Speech timing for the lip flap (seconds at a natural pace; SpeechFlap scales them to the
+ * line's time by `minScale`..`maxScale`). A line read faster than this compresses, a line
+ * given more time than it needs is spoken at this pace and the mouth rests after it.
+ */
+export const SPEECH = {
+  /** One syllable (vowel group), open and shut: ~4.8 syllables a second. */
+  syllable: 0.21,
+  /** Between two words: the jaw nearly closes. */
+  wordGap: 0.05,
+  /** A comma, semicolon, colon or dash: shut. */
+  comma: 0.3,
+  /** A full stop, ? ! or an ellipsis: shut, longer. */
+  stop: 0.5,
+  /** Shut before the first syllable (the breath in), and at the end. */
+  leadIn: 0.08,
+  tail: 0.12,
+  minScale: 0.3,
+  maxScale: 1.3,
+} as const;
+
+/** Letters that open the mouth (a vowel group is one syllable). */
+function isVowel(c: number): boolean {
+  // a e i o u y, either case
+  const l = c | 32;
+  return l === 97 || l === 101 || l === 105 || l === 111 || l === 117 || l === 121;
+}
+
+function isWordChar(c: number): boolean {
+  const l = c | 32;
+  return (l >= 97 && l <= 122) || (c >= 48 && c <= 57) || c === 39 || c === 0x2019 || c > 0xbf;
+}
+
+/** Pause after char `c`: 2 = sentence stop, 1 = comma / dash, 0 = none. */
+function pauseOf(c: number): number {
+  if (c === 46 || c === 33 || c === 63 || c === 0x2026) return 2; // . ! ? …
+  if (c === 44 || c === 59 || c === 58 || c === 0x2014 || c === 0x2013) return 1; // , ; : — –
+  return 0;
+}
+
+/**
+ * The jaw following a line's words (FEEL r1 #12: a free-running sine flapped through every
+ * comma and full stop). start() lays the line out once, when it begins: one open-and-shut
+ * per syllable (vowel group; a silent final e is not one), the mouth nearly closing between
+ * words and staying shut through commas (SPEECH.comma) and sentence ends (SPEECH.stop),
+ * scaled to the line's time. sample(t) is allocation-free (a cursor over a typed array that
+ * grows only at start()). The same layout drives real VO until an envelope follower takes
+ * over (Unreal: an Envelope Follower on the voice's audio component, or the VO's own curves).
+ */
+export class SpeechFlap {
+  /** Per syllable: start, end, amplitude, joins (1 = joined to the one before, 2 = to the one after). */
+  private seg = new Float32Array(64 * 4);
+  private n = 0;
+  private cursor = 0;
+  private lastT = 0;
+  /** Seconds into the line when the last syllable shuts. */
+  end = 0;
+
+  /** Lay out `text` over `secs` seconds of line time; `seed` varies the syllables' openings. */
+  start(text: string, secs: number, seed = 0): void {
+    // pass 1: the natural length
+    let syl = 0;
+    let gaps = 0;
+    let commas = 0;
+    let stops = 0;
+    let inWord = false;
+    let groups = 0;
+    let inVowel = false;
+    let lastVowelE = false;
+    let wordLen = 0;
+    const len = text.length;
+    for (let i = 0; i <= len; i++) {
+      const c = i < len ? text.charCodeAt(i) : 32;
+      if (isWordChar(c)) {
+        if (!inWord) {
+          inWord = true;
+          groups = 0;
+          wordLen = 0;
+          inVowel = false;
+        }
+        wordLen++;
+        const v = isVowel(c);
+        if (v && !inVowel) groups++;
+        inVowel = v;
+        lastVowelE = v && (c | 32) === 101;
+        continue;
+      }
+      if (inWord) {
+        inWord = false;
+        syl += wordSyllables(groups, lastVowelE, wordLen);
+        gaps++;
+      }
+      const p = pauseOf(c);
+      if (p === 2) stops++;
+      else if (p === 1) commas++;
+    }
+    const natural = syl * SPEECH.syllable + gaps * SPEECH.wordGap + commas * SPEECH.comma + stops * SPEECH.stop;
+    const avail = Math.max(0.2, secs - SPEECH.leadIn - SPEECH.tail);
+    const k = natural > 0 ? Math.min(SPEECH.maxScale, Math.max(SPEECH.minScale, avail / natural)) : 1;
+    if (this.seg.length < syl * 4) this.seg = new Float32Array(Math.ceil(syl * 1.5) * 4);
+
+    // pass 2: the syllables
+    let t = SPEECH.leadIn;
+    let n = 0;
+    inWord = false;
+    let wStart = 0;
+    for (let i = 0; i <= len; i++) {
+      const c = i < len ? text.charCodeAt(i) : 32;
+      if (isWordChar(c)) {
+        if (!inWord) {
+          inWord = true;
+          wStart = i;
+          groups = 0;
+          wordLen = 0;
+          inVowel = false;
+        }
+        wordLen++;
+        const v = isVowel(c);
+        if (v && !inVowel) groups++;
+        inVowel = v;
+        lastVowelE = v && (c | 32) === 101;
+        continue;
+      }
+      if (inWord) {
+        inWord = false;
+        const ns = wordSyllables(groups, lastVowelE, wordLen);
+        for (let s = 0; s < ns && n < this.seg.length / 4; s++) {
+          const o = n * 4;
+          const d = SPEECH.syllable * k;
+          // opening varies by syllable: stressed ones open wide, short ones barely part
+          const h = Math.sin((wStart + s) * 12.9898 + seed * 78.233) * 43758.5453;
+          this.seg[o] = t;
+          this.seg[o + 1] = t + d;
+          this.seg[o + 2] = 0.5 + 0.5 * (h - Math.floor(h));
+          this.seg[o + 3] = (s > 0 ? 1 : 0) | (s < ns - 1 ? 2 : 0);
+          t += d;
+          n++;
+        }
+        t += SPEECH.wordGap * k;
+      }
+      const p = pauseOf(c);
+      if (p === 2) t += SPEECH.stop * k;
+      else if (p === 1) t += SPEECH.comma * k;
+    }
+    this.n = n;
+    this.end = n ? this.seg[(n - 1) * 4 + 1] : 0;
+    this.cursor = 0;
+    this.lastT = 0;
+  }
+
+  /** Jaw amount (0 shut .. 1 open) `t` seconds into the line. Allocation-free. */
+  sample(t: number): number {
+    const seg = this.seg;
+    if (t < this.lastT) this.cursor = 0;
+    this.lastT = t;
+    while (this.cursor < this.n && t >= seg[this.cursor * 4 + 1]) this.cursor++;
+    if (this.cursor >= this.n) return 0;
+    const o = this.cursor * 4;
+    const s0 = seg[o];
+    if (t < s0) return 0;
+    const u = (t - s0) / (seg[o + 1] - s0);
+    let v = Math.sin(u * Math.PI);
+    // inside a word the jaw only half-closes between syllables
+    const joins = seg[o + 3];
+    if ((joins & 1 && u < 0.5) || (joins & 2 && u >= 0.5)) v = 0.22 + 0.78 * v;
+    return v * seg[o + 2];
+  }
+}
+
+/** Syllables in a word from its vowel groups: a silent final e is not one; at least one. */
+function wordSyllables(groups: number, endsInE: boolean, len: number): number {
+  let s = groups;
+  if (endsInE && groups > 1 && len > 3) s--;
+  return s < 1 ? 1 : s;
+}
+
+/**
  * A speech-like jaw amount for `t` seconds into a line: syllables at ~3-5 Hz that close
  * fully between them, swelling and dropping over phrases; `seed` keeps two speakers out of
- * step. Pure; feed it to talk().
+ * step. Pure; feed it to talk(). It knows nothing of the words: prefer SpeechFlap (through
+ * BaseScene.registerSpeaker), which shuts the mouth on commas and full stops.
  */
 export function lipFlap(t: number, seed = 0): number {
   const syl = Math.sin(t * 25.1 + seed) * 0.62 + Math.sin(t * 15.7 + seed * 1.7) * 0.38;
