@@ -13,6 +13,18 @@ import { makePlaceholderBuffer } from '../audio/placeholderAudio';
  * - src fails to load -> one console warning, then the placeholder
  * - unknown id        -> magenta box / silence + warning
  * Never throws, so a missing file can never break the game.
+ *
+ * Release (ENG r2 #7): the cache used to keep every model and texture the demo
+ * ever loaded, so GPU memory grew with the demo, not the scene. On each scene
+ * change SceneManager calls release(keep, live) once the new scene is up: every
+ * model and texture loaded from a file that the new scene and the title backdrop
+ * do not declare, and that nothing in the new scene still references (a mesh
+ * sharing its geometry, a material using its texture, a baked prop batch using
+ * its atlas), is disposed and dropped; the next scene that lists it loads it
+ * again. Placeholders (procedural, cheap, sometimes sharing module-level
+ * resources) and audio buffers (not GPU memory) stay. Global textures (the
+ * shared TV static, the glow falloff: userData.global) are never disposed.
+ * Unreal: the streaming level's assets unload with it (soft references).
  */
 export class AssetManager {
   private models = new Map<string, THREE.Object3D>();
@@ -258,6 +270,83 @@ export class AssetManager {
   getImage(id: string): string {
     return this.images.get(id) ?? makePlaceholderImage(id);
   }
+
+  /** Ids of the models and textures in the cache (tests and tools). */
+  get cachedIds(): string[] {
+    return [...this.models.keys(), ...this.textures.keys()];
+  }
+
+  /**
+   * Dispose and forget every file-loaded model and texture that is not in `keep` and that
+   * nothing under `live` (the scene now on screen) still uses: no mesh shares its geometry,
+   * no material uses its material or texture. Returns the ids released. A load in flight,
+   * a placeholder and a global texture are never touched. Call it only between scenes,
+   * after the old scene was disposed (its clones share the cache's geometry).
+   */
+  release(keep: ReadonlySet<string>, live: THREE.Object3D | null): string[] {
+    const inUse = collectResources(live);
+    const out: string[] = [];
+    const releasable = (id: string): boolean => {
+      if (keep.has(id) || this.placeholders.has(id) || this.inflight.has(id)) return false;
+      const e = this.manifest.assets[id];
+      return !!e && !!e.src;
+    };
+    for (const [id, root] of this.models) {
+      if (!releasable(id)) continue;
+      const own = collectResources(root);
+      if (intersects(own.geometries, inUse.geometries) || intersects(own.materials, inUse.materials) || intersects(own.textures, inUse.textures)) continue;
+      for (const g of own.geometries) g.dispose();
+      for (const m of own.materials) m.dispose();
+      for (const t of own.textures) t.dispose();
+      for (const s of own.skeletons) s.dispose();
+      this.models.delete(id);
+      out.push(id);
+    }
+    for (const [id, tex] of this.textures) {
+      if (!releasable(id) || inUse.textures.has(tex) || tex.userData.global) continue;
+      tex.dispose();
+      this.textures.delete(id);
+      out.push(id);
+    }
+    return out;
+  }
+}
+
+interface Resources {
+  geometries: Set<THREE.BufferGeometry>;
+  materials: Set<THREE.Material>;
+  textures: Set<THREE.Texture>;
+  skeletons: Set<THREE.Skeleton>;
+}
+
+/** Every geometry, material, texture (material slots and shader uniforms) and skeleton under `root`. */
+function collectResources(root: THREE.Object3D | null): Resources {
+  const r: Resources = { geometries: new Set(), materials: new Set(), textures: new Set(), skeletons: new Set() };
+  if (!root) return r;
+  const addTex = (v: unknown): void => {
+    // a global texture (the shared static, the glow falloff) is on every suited model and
+    // never disposed, so it says nothing about whether a model is still in use
+    if (v && (v as THREE.Texture).isTexture && !(v as THREE.Texture).userData.global) r.textures.add(v as THREE.Texture);
+  };
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (mesh.geometry) r.geometries.add(mesh.geometry);
+    const skinned = o as THREE.SkinnedMesh;
+    if (skinned.isSkinnedMesh && skinned.skeleton) r.skeletons.add(skinned.skeleton);
+    const mats = mesh.material ? (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) : [];
+    for (const m of mats) {
+      r.materials.add(m);
+      for (const k of Object.keys(m)) addTex((m as unknown as Record<string, unknown>)[k]);
+      const u = (m as THREE.ShaderMaterial).uniforms;
+      if (u) for (const k of Object.keys(u)) addTex(u[k]?.value);
+    }
+  });
+  return r;
+}
+
+function intersects<T>(a: Set<T>, b: Set<T>): boolean {
+  for (const x of a) if (b.has(x)) return true;
+  return false;
 }
 
 /**

@@ -106,6 +106,12 @@ interface SceneRequest {
  * every pending ctx.fade.hold (resolves false), so a scene script's async
  * continuation can tell its scene is gone. request() and flush() also drop
  * any change asked for outside play (state not playing / cutscene / paused).
+ *
+ * Asset release: once the new scene has entered (before its shaders compile),
+ * releaseAssets() frees every cached file model/texture the old scene loaded that
+ * the new scene neither declares nor references, nor the title backdrop declares
+ * (AssetManager.release). A return visit loads them again, so GPU memory is flat
+ * across scene changes instead of growing with every scene played.
  */
 export class SceneManager {
   current: GameScene | null = null;
@@ -291,6 +297,7 @@ export class SceneManager {
     try {
       const mod = await loader();
       scene = new mod.default(ctx);
+      this.declared.set(id, scene.assets ?? []);
       if (scene.assets?.length) await ctx.assets.preload([...scene.assets]);
       await scene.load(ctx);
       if (gen !== this.cancelGen) {
@@ -313,6 +320,9 @@ export class SceneManager {
       if (opts.objective !== undefined) ctx.objectives.restore(opts.objective);
       ctx.events.emit('scene:enter', { id });
       if (opts.autosave) ctx.save.write({ scene: id, spawn: opts.spawn });
+      // the old scene's file assets go, unless this scene or the title backdrop lists them or
+      // anything in this scene still uses them (ENG r2 #7: the cache grew with the demo)
+      this.releaseAssets(scene);
       // compile shaders up front to avoid a hitch on first view
       ctx.renderer.webgl.compile(scene.scene, ctx.activeCamera);
       // Fade in only if nobody took the fade over on entry (a scene that starts black, or fades in its own way).
@@ -330,6 +340,28 @@ export class SceneManager {
       this.current = null;
       this.entry = null;
       return fallback(`scene "${id}" failed to load`);
+    }
+  }
+
+  /** Assets each scene declared when it was last built (by scene id): the title backdrop's are kept on release. */
+  private declared = new Map<string, readonly string[]>();
+
+  /**
+   * Free the cached file assets nobody needs now (AssetManager.release): kept are the
+   * entered scene's declared assets, the title backdrop's (QUIT TO TITLE comes back to it
+   * without a reload) and anything the entered scene's graph still references.
+   */
+  private releaseAssets(scene: GameScene): void {
+    const assets = this.ctx.assets;
+    if (typeof assets?.release !== 'function') return; // a stand-in (unit tests)
+    try {
+      const data = this.ctx.data.scenes;
+      const keep = new Set<string>(scene.assets ?? []);
+      for (const id of this.declared.get(data.titleBackdrop ?? data.startScene) ?? []) keep.add(id);
+      const gone = assets.release(keep, scene.scene);
+      if (gone.length && import.meta.env?.DEV) console.debug(`[scenes] released ${gone.length} assets: ${gone.join(', ')}`);
+    } catch (e) {
+      console.error('[scenes] asset release failed:', e);
     }
   }
 
