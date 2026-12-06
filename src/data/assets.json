@@ -174,7 +174,7 @@
     },
     "model.figure": {
       "type": "model",
-      "src": "models/suited_figure.glb",
+      "src": "models/SK_SuitedFigure.glb",
       "scale": 1,
       "placeholder": {
         "shape": "humanoid",
@@ -184,7 +184,7 @@
     },
     "model.citizen": {
       "type": "model",
-      "src": "models/citizen_a.glb",
+      "src": "models/SK_Citizen_A.glb",
       "scale": 1,
       "placeholder": {
         "shape": "humanoid",
@@ -194,7 +194,7 @@
     },
     "model.leah": {
       "type": "model",
-      "src": "models/leah.glb",
+      "src": "models/SK_Leah.glb",
       "scale": 1,
       "placeholder": {
         "shape": "person",
@@ -204,31 +204,43 @@
     },
     "model.leah_young": {
       "type": "model",
-      "src": "models/leah_young.glb",
+      "src": "models/SK_LeahYoung.glb",
       "scale": 1,
       "placeholder": { "shape": "person", "height": 1.32, "color": "#6e6450" }
     },
+    "model.arms.leah": {
+      "type": "model",
+      "src": "models/SK_LeahArms.glb",
+      "scale": 1,
+      "placeholder": { "shape": "box", "size": [0.06, 0.06, 0.06], "color": "#4a4038" }
+    },
+    "model.arms.leah_young": {
+      "type": "model",
+      "src": "models/SK_LeahYoungArms.glb",
+      "scale": 1,
+      "placeholder": { "shape": "box", "size": [0.06, 0.06, 0.06], "color": "#6e6450" }
+    },
     "model.father": {
       "type": "model",
-      "src": "models/father.glb",
+      "src": "models/SK_Father.glb",
       "scale": 1,
       "placeholder": { "shape": "person", "height": 1.79, "color": "#3e443c" }
     },
     "model.mother": {
       "type": "model",
-      "src": "models/mother.glb",
+      "src": "models/SK_Mother.glb",
       "scale": 1,
       "placeholder": { "shape": "person", "height": 1.64, "color": "#4a3c46" }
     },
     "model.okoye": {
       "type": "model",
-      "src": "models/okoye.glb",
+      "src": "models/SK_Okoye.glb",
       "scale": 1,
       "placeholder": { "shape": "person", "height": 1.75, "color": "#4e4a30" }
     },
     "model.okoye_young": {
       "type": "model",
-      "src": "models/okoye_young.glb",
+      "src": "models/SK_OkoyeYoung.glb",
       "scale": 1,
       "placeholder": { "shape": "person", "height": 1.76, "color": "#46442f" }
     },
@@ -239,7 +251,7 @@
     },
     "model.peter": {
       "type": "model",
-      "src": "models/peter.glb",
+      "src": "models/SK_Peter.glb",
       "scale": 1,
       "placeholder": {
         "shape": "person",
@@ -249,7 +261,7 @@
     },
     "model.dana": {
       "type": "model",
-      "src": "models/dana.glb",
+      "src": "models/SK_Dana.glb",
       "scale": 1,
       "placeholder": {
         "shape": "person",
@@ -259,7 +271,7 @@
     },
     "model.milo": {
       "type": "model",
-      "src": "models/milo.glb",
+      "src": "models/SK_Milo.glb",
       "scale": 1,
       "placeholder": {
         "shape": "person",
@@ -269,7 +281,7 @@
     },
     "model.june": {
       "type": "model",
-      "src": "models/june.glb",
+      "src": "models/SK_June.glb",
       "scale": 1,
       "placeholder": {
         "shape": "person",
@@ -279,7 +291,7 @@
     },
     "model.citizen.a": {
       "type": "model",
-      "src": "models/citizen_a.glb",
+      "src": "models/SK_Citizen_A.glb",
       "scale": 1,
       "placeholder": {
         "shape": "humanoid",
@@ -289,7 +301,7 @@
     },
     "model.citizen.b": {
       "type": "model",
-      "src": "models/citizen_b.glb",
+      "src": "models/SK_Citizen_B.glb",
       "scale": 1,
       "placeholder": {
         "shape": "humanoid",
@@ -299,7 +311,7 @@
     },
     "model.citizen.c": {
       "type": "model",
-      "src": "models/citizen_c.glb",
+      "src": "models/SK_Citizen_C.glb",
       "scale": 1,
       "placeholder": {
         "shape": "humanoid",
@@ -436,40 +448,10 @@
         "color": "#5a5c58"
       }
     },
-    "sfx.footstep.concrete": {
-      "type": "audio",
-      "bus": "sfx",
-      "src": null,
-      "placeholder": {
-        "kind": "noise",
-        "duration": 0.09,
-        "lowpass": 900,
-        "decay": 0.05
-      }
-    },
-    "sfx.footstep.water": {
-      "type": "audio",
-      "bus": "sfx",
-      "src": null,
-      "placeholder": {
-        "kind": "noise",
-        "duration": 0.2,
-        "highpass": 1500,
-        "decay": 0.12
-      }
-    },
-    "sfx.footstep.wood": {
-      "type": "audio",
-      "bus": "sfx",
-      "src": null,
-      "placeholder": {
-        "kind": "tone",
-        "wave": "triangle",
-        "freq": 110,
-        "duration": 0.08,
-        "decay": 0.05
-      }
-    },
+    "sfx.footstep.concrete": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "footstepConcrete" } },
+    "sfx.footstep.water": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "footstepWater" } },
+    "sfx.footstep.wood": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "footstepWood" } },
+    "sfx.footstep.tile": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "footstepTile" } },
     "sfx.hum.test": {
       "type": "audio",
       "bus": "sfx",
@@ -1018,6 +1000,7 @@
     "amb.shop.radio": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": {"kind": "synth", "synth": "murmur"} },
     "amb.shop.radio_hiss": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "radioHiss" } },
     "sfx.shop.clock": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.015, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "clockTick" } },
+    "sfx.shop.clock.tock": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.015, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "clockTock" } },
     "sfx.shop.bell": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "shopBell" } },
     "sfx.shop.counter_bell": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.02, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "counterBell" } },
     "sfx.shop.door": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "doorShop" } },
@@ -1030,6 +1013,7 @@
     "sfx.tuning.tick": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.06, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "dialDetent" } },
     "sfx.tuning.lock": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.02, "gain": 0.5 }, "placeholder": { "kind": "synth", "synth": "tuningLock" } },
     "sfx.suit.burst": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "suitBurst" } },
+    "sfx.suit.warn": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "suitWarn" } },
     "sfx.phone.buzz": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.02, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "phoneBuzz" } }
   }
 }

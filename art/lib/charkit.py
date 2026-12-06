@@ -891,7 +891,11 @@ def hand(b, wrist, down, turn_deg, palm, fingers, thumb, w, uv_palm, uv_finger, 
 # so the game drives it freely: src/assets/modelAnimation.ts `talk(obj, amount)` turns it
 # about the character's left-right axis, positive opens, JAW_OPEN_DEG at amount 1.
 JAW_BONE = 'jaw'
-JAW_OPEN_DEG = 9.0
+JAW_OPEN_DEG = 7.0
+# Expression bones (peoplekit heads): the inner brows and the mouth's corners, moved (not
+# turned) by a take to set the face's expression; every take keys their location (rest
+# when it sets none), so a cross-fade between takes blends the expression too.
+FACE_BONES = ('brow_l', 'brow_r', 'lip_corner_l', 'lip_corner_r')
 
 
 def jaw_bone(hinge, chin, parent='head'):
@@ -899,13 +903,14 @@ def jaw_bone(hinge, chin, parent='head'):
     return (JAW_BONE, parent, tuple(hinge), tuple(chin), 0)
 
 
-def jaw_weight(a_deg, z, z_lips, z_chin, z_throat, corner=(4.0, 22.0), side=(40.0, 125.0)):
+def jaw_weight(a_deg, z, z_lips, z_chin, z_throat, corner=(3.0, 14.0), side=(40.0, 125.0)):
     """
     How much of a head-loft vertex at column angle a_deg (0 = the face's centre line)
     and height z the jaw carries: all of the lower lip and chin, fading toward the jaw's
     angle round the sides (`side` degrees) and down the throat (z_throat .. z_chin), and
     pinched to nothing at the mouth's corners on the lips' own row (`corner` degrees), so
-    the mouth opens lens-shaped. Rows above z_lips: 0.
+    the mouth opens lens-shaped and only inside the painted lips (a wider opening showed
+    the slot as a dark dash past the lip's corner in close-ups). Rows above z_lips: 0.
     """
     aa = abs(a_deg)
     if z > z_lips + 1e-6:
@@ -935,7 +940,12 @@ def mouth_slot(b, upper, lower, cols, center, uv_rect, depth=0.012, w_inner=None
     inner = {}
     for j in cols:
         p = b.co[upper[j]]
-        inner[j] = b.vert(p + (C - p).normalized() * depth, w_in)
+        # the inner fold carries half of what its column's lower lip carries (w_inner's
+        # split at the centre): where the lips stay shut (the corners) it stays put, so
+        # the bag never swings out through the cheek beside the mouth
+        kj = b.w[lower[j]].get(JAW_BONE, 0.0) / (sum(b.w[lower[j]].values()) or 1.0)
+        w_j = w_in if w_inner else {'head': 1.0 - 0.5 * kj, JAW_BONE: 0.5 * kj}
+        inner[j] = b.vert(p + (C - p).normalized() * depth, w_j)
     n = len(cols)
     for k in range(n - 1):
         j0, j1 = cols[k], cols[k + 1]
@@ -984,6 +994,19 @@ def weld_normals(me, pairs, skip_faces=()):
             v = me.loops[li].vertex_index
             if v in shared:
                 cn[li] = shared[v]
+    # the mouth slot's own faces (skip_faces) face up and down into the mouth: lit by
+    # their true normals, an overhead room light left the open mouth pitch black, a wide
+    # black crescent in close-ups. They take the lips' welded normal instead, so the
+    # inside of the mouth shades like the lips round it (its painted colour darkens it)
+    for p in me.polygons:
+        if p.index not in skip:
+            continue
+        ns = [shared[v] for v in p.vertices if v in shared]
+        if not ns:
+            continue
+        n = sum(ns, Vector()).normalized()
+        for li in p.loop_indices:
+            cn[li] = n
     me.normals_split_custom_set(cn)
 
 
@@ -1151,7 +1174,7 @@ def key_idle(ao, action_name, seconds, fps, pose_fn, step=2, post=None, skip=())
             if pb.name in skip:
                 continue
             pb.keyframe_insert('rotation_quaternion', frame=f)
-            if pb.name in ('pelvis', 'root'):
+            if pb.name in ('pelvis', 'root') or pb.name in FACE_BONES:
                 pb.keyframe_insert('location', frame=f)
             if pb.name in scales:
                 pb.keyframe_insert('scale', frame=f)
@@ -1162,6 +1185,87 @@ def key_idle(ao, action_name, seconds, fps, pose_fn, step=2, post=None, skip=())
         pb.scale = (1, 1, 1)
     sc.frame_set(0)
     return act
+
+
+HAND_GROUPS = ('hand_l', 'hand_r')
+
+
+def assert_hands_clear(ao, body, screens, actions, samples=8, margin=0.015, behind=0.22, in_front=0.12, min_weight=0.5):
+    """
+    Build-time acting check: in every take (`actions`, `samples` frames each, the ends
+    included) no vertex of the hands (weighted >= min_weight to hand_l / hand_r) may enter
+    a screen's box: the posed glass rectangle grown by `margin` round its edges, from
+    `behind` m back into the housing to `in_front` m out of the glass. A hand in it passes
+    through the CRT, or lies across the glass close enough that every front camera sees
+    it painted over the static (the 1.4 back step's clasped hands). Raises listing every take, frame and hand.
+    Returns {take: closest clearance in metres} for the build log.
+    """
+    import numpy as np
+    sc = bpy.context.scene
+    groups = {body.vertex_groups[n].index: n for n in HAND_GROUPS if n in body.vertex_groups}
+    hand = {}
+    for v in body.data.vertices:
+        for g in v.groups:
+            if g.group in groups and g.weight >= min_weight:
+                hand[v.index] = groups[g.group]
+    if not hand or not screens:
+        return {}
+    idx = np.array(sorted(hand), dtype=np.int64)
+    side = [hand[i] for i in idx]
+    active = ao.animation_data.action
+    fails, report = [], {}
+    for act in actions:
+        ao.animation_data.action = act
+        f0, f1 = (int(round(x)) for x in act.frame_range)
+        frames = sorted({int(round(f0 + (f1 - f0) * k / max(1, samples - 1))) for k in range(samples)})
+        best = 1e9
+        for f in frames:
+            sc.frame_set(f)
+            dg = bpy.context.evaluated_depsgraph_get()
+            ev = body.evaluated_get(dg)
+            me = ev.to_mesh()
+            co = np.empty(len(me.vertices) * 3, np.float64)
+            me.vertices.foreach_get('co', co)
+            ev.to_mesh_clear()
+            co = co.reshape(-1, 3)[idx]
+            co = co @ np.array(body.matrix_world.to_3x3()).T + np.array(body.matrix_world.translation)
+            for scr in screens:
+                se = scr.evaluated_get(dg)
+                sm = se.to_mesh()
+                sv = np.empty(len(sm.vertices) * 3, np.float64)
+                sm.vertices.foreach_get('co', sv)
+                nrm = Vector(sm.polygons[0].normal)
+                se.to_mesh_clear()
+                sv = sv.reshape(-1, 3) @ np.array(scr.matrix_world.to_3x3()).T + np.array(scr.matrix_world.translation)
+                n = np.array(scr.matrix_world.to_3x3() @ nrm)
+                n /= np.linalg.norm(n)
+                c = sv.mean(axis=0)
+                # in-plane axes: the glass's principal directions with the normal taken out
+                q = sv - c
+                q = q - np.outer(q @ n, n)
+                _, _, vt = np.linalg.svd(q, full_matrices=False)
+                ax, ay = vt[0], vt[1]
+                hx, hy = np.abs(q @ ax).max() + margin, np.abs(q @ ay).max() + margin
+                r = co - c
+                px, py, pd = r @ ax, r @ ay, r @ n
+                inside = (np.abs(px) < hx) & (np.abs(py) < hy) & (pd > -behind) & (pd < in_front)
+                # clearance: how far outside the box the nearest hand vertex is (negative = inside)
+                gap = np.maximum.reduce([np.abs(px) - hx, np.abs(py) - hy, -behind - pd, pd - in_front])
+                best = min(best, float(gap.min()))
+                if inside.any():
+                    sides = sorted({side[k] for k in np.nonzero(inside)[0]})
+                    fails.append(f'{act.name} frame {f}: {", ".join(sides)} inside {scr.name} (by {-float(gap.min()) * 1000:.0f} mm)')
+        report[act.name] = best
+    ao.animation_data.action = active
+    sc.frame_set(0)
+    if fails:
+        msg = '[charkit] hands pass through a suit screen:\n  ' + '\n  '.join(fails)
+        if os.environ.get('CK_HANDS_WARN'):  # CK_HANDS_WARN=1: report only (while posing a take)
+            print(msg)
+            return report
+        raise RuntimeError(msg)
+    print('[charkit] hands clear of the screens: ' + ', '.join(f'{k} {v * 1000:.0f} mm' for k, v in report.items()))
+    return report
 
 
 def bone_head_world(ao, bone):
@@ -1221,6 +1325,29 @@ def multiply_vertex_colors(ob, fn):
             f = fn(me.vertices[vi].co, me.vertices[vi].normal)
             c = ca.data[li].color
             ca.data[li].color = (c[0] * f, c[1] * f, c[2] * f, 1.0)
+
+
+def floor_vertex_colors(ob, floor, groups, min_weight=0.5):
+    """
+    Raise the "Col" (AO) of vertices skinned >= min_weight to `groups` to at least `floor`.
+    The head and its hair: hair hanging a few millimetres off the cheek baked a near-black
+    ring round the face and the curtain's inner side, which the PS1 snap drew as a jagged
+    dark outline on every silhouette in close-ups (the hair's own colour and the face's
+    painted shading carry the form there instead).
+    """
+    me = ob.data
+    ca = me.color_attributes['Col']
+    gi = {ob.vertex_groups[n].index for n in groups if n in ob.vertex_groups}
+    hit = set()
+    for v in me.vertices:
+        if sum(g.weight for g in v.groups if g.group in gi) >= min_weight:
+            hit.add(v.index)
+    for p in me.polygons:
+        for li in p.loop_indices:
+            if me.loops[li].vertex_index in hit:
+                c = ca.data[li].color
+                ca.data[li].color = (max(c[0], floor), max(c[1], floor), max(c[2], floor), 1.0)
+    return len(hit)
 
 
 # ---------------------------------------------------------------------------
@@ -1430,7 +1557,7 @@ def export_glb(path, objs):
     )
 
 
-def export_fbx_unreal(path, objs):
+def export_fbx_unreal(path, objs, height_range=(1.0, 2.5)):
     """
     Unreal preset. Units: the file stays in METRES (vertex positions and bone
     translations as authored: Leah's head top is 1.688 in the file) and its
@@ -1494,7 +1621,7 @@ def export_fbx_unreal(path, objs):
     for ad, tr, act in tracks:
         ad.nla_tracks.remove(tr)
         ad.action = act
-    assert_fbx_unreal(path)
+    assert_fbx_unreal(path, height_range)
 
 
 def fbx_unreal_facts(path):
@@ -1621,17 +1748,19 @@ def assert_fbx_unreal_prop(path, mesh):
     return f
 
 
-def assert_fbx_unreal(path):
+def assert_fbx_unreal(path, height_range=(1.0, 2.5)):
     """
     The Unreal FBX contract (art/README.md, docs/UNREAL_HANDOFF.md): metres in
     the file, UnitScaleFactor 100 declared, Z up / -Y forward (fbx_frame_errors,
     shared with props: assert_fbx_unreal_prop), armature at scale 1, a
-    human-sized figure (1-2.5 file units tall). Raises otherwise.
+    human-sized figure (1-2.5 file units tall; `height_range` for a part rig such as
+    the first-person arms, whose mesh spans only the arms). Raises otherwise.
     """
     f = fbx_unreal_facts(path)
     errors = fbx_frame_errors(f)
-    if not (1.0 <= f['height'] <= 2.5):
-        errors.append(f"figure {f['height']:.3f} file units tall (want metres: 1-2.5)")
+    lo, hi = height_range
+    if not (lo <= f['height'] <= hi):
+        errors.append(f"figure {f['height']:.3f} file units tall (want metres: {lo:g}-{hi:g})")
     if f['armatureScale'] is not None and any(abs(x - 1.0) > 1e-4 for x in f['armatureScale']):
         errors.append(f"armature scale {f['armatureScale']} (want 1: the unit scale lives in UnitScaleFactor only)")
     if errors:

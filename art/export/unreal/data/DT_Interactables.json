@@ -12,6 +12,7 @@
     "Prompt": "Examine",
     "Examine": "test_examine_photo",
     "Sound": "",
+    "Arms": "",
     "Condition": "",
     "Actions": "[]"
   },
@@ -28,6 +29,7 @@
     "Prompt": "Locked",
     "Examine": "",
     "Sound": "sfx.door.locked",
+    "Arms": "",
     "Condition": "",
     "Actions": "[]"
   },
@@ -44,6 +46,7 @@
     "Prompt": "Turn off",
     "Examine": "",
     "Sound": "",
+    "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_1_broadcast_over\"},{\"not\":{\"flag\":\"1_1_tv_muted\"}}]}",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.tv\"}]"
   },
@@ -60,6 +63,7 @@
     "Prompt": "Look",
     "Examine": "",
     "Sound": "",
+    "Arms": "",
     "Condition": "",
     "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_1_photo\"}]"
   },
@@ -76,6 +80,7 @@
     "Prompt": "Take your suit",
     "Examine": "",
     "Sound": "sfx.apt.suit.take",
+    "Arms": "A_LeahArms_TakeSuit",
     "Condition": "{\"not\":{\"flag\":\"1_1_suit_taken\"}}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_1_suit_taken\",\"value\":true},{\"do\":\"flag\",\"key\":\"suit_on\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_1.suit\"}]"
   },
@@ -92,6 +97,7 @@
     "Prompt": "Check the deadbolt",
     "Examine": "",
     "Sound": "sfx.apt.lock.bolt",
+    "Arms": "A_LeahArms_TurnLock",
     "Condition": "{\"not\":{\"flag\":\"1_1_locks_done\"}}",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.lock\",\"payload\":{\"lock\":\"upper\"}}]"
   },
@@ -108,6 +114,7 @@
     "Prompt": "Check the lock",
     "Examine": "",
     "Sound": "sfx.apt.lock.knob",
+    "Arms": "A_LeahArms_TurnLock",
     "Condition": "{\"not\":{\"flag\":\"1_1_locks_done\"}}",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.lock\",\"payload\":{\"lock\":\"lower\"}}]"
   },
@@ -124,6 +131,7 @@
     "Prompt": "Check the chain",
     "Examine": "",
     "Sound": "sfx.apt.lock.chain",
+    "Arms": "A_LeahArms_PullChain",
     "Condition": "{\"not\":{\"flag\":\"1_1_locks_done\"}}",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.lock\",\"payload\":{\"lock\":\"chain\"}}]"
   },
@@ -140,6 +148,7 @@
     "Prompt": "Unlock the door",
     "Examine": "",
     "Sound": "",
+    "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_1_suit_taken\"},{\"flag\":\"1_1_locks_done\"},{\"flag\":\"1_1_tv_spoke\"}]}",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.leave\"}]"
   },
@@ -156,6 +165,7 @@
     "Prompt": "Go in",
     "Examine": "",
     "Sound": "sfx.shop.latch",
+    "Arms": "",
     "Condition": "",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_1b.enter_shop\"}]"
   },
@@ -172,6 +182,7 @@
     "Prompt": "Take",
     "Examine": "",
     "Sound": "sfx.shop.set_down",
+    "Arms": "A_LeahArms_TakeScreen",
     "Condition": "{\"all\":[{\"flag\":\"1_2_slid\"},{\"not\":{\"flag\":\"1_2_taken\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_2_taken\",\"value\":true},{\"do\":\"objective\",\"id\":\"1_2_repair\"}]"
   },
@@ -188,6 +199,7 @@
     "Prompt": "Repair",
     "Examine": "",
     "Sound": "sfx.shop.set_down",
+    "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_2_taken\"},{\"not\":{\"flag\":\"1_2_repairing\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_2_repairing\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_2.repair\"}]"
   },
@@ -204,6 +216,7 @@
     "Prompt": "Ring",
     "Examine": "",
     "Sound": "sfx.shop.counter_bell",
+    "Arms": "",
     "Condition": "{\"not\":{\"flag\":\"1_2_repairing\"}}",
     "Actions": "[]"
   },
@@ -220,6 +233,7 @@
     "Prompt": "Open",
     "Examine": "",
     "Sound": "sfx.door.locked",
+    "Arms": "",
     "Condition": "{\"not\":{\"flag\":\"1_2_repairing\"}}",
     "Actions": "[]"
   },
@@ -236,6 +250,7 @@
     "Prompt": "Talk",
     "Examine": "",
     "Sound": "",
+    "Arms": "",
     "Condition": "{\"not\":{\"flag\":\"1_4_june_hi\"}}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_june_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_june_star\"}]"
   },
@@ -252,6 +267,7 @@
     "Prompt": "Talk",
     "Examine": "",
     "Sound": "",
+    "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_june_hi\"},{\"not\":{\"flag\":\"1_4_milo_hi\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_milo_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_milo_straps\"}]"
   },
@@ -268,6 +284,7 @@
     "Prompt": "Talk",
     "Examine": "",
     "Sound": "",
+    "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_milo_hi\"},{\"not\":{\"flag\":\"1_4_dana_hi\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_dana_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_dana_free\"}]"
   },
@@ -276,14 +293,15 @@
     "Scene": "1_4",
     "Id": "1_4_peter",
     "Location": {
-      "X": -125,
-      "Y": 220,
+      "X": -100,
+      "Y": 250,
       "Z": 145
     },
     "RadiusCm": 45,
     "Prompt": "Talk",
     "Examine": "",
     "Sound": "",
+    "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_dana_hi\"},{\"not\":{\"flag\":\"1_4_peter_hi\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_peter_hi\",\"value\":true},{\"do\":\"dialogue\",\"sequence\":\"1_4_peter_free\"}]"
   },
@@ -300,6 +318,7 @@
     "Prompt": "Found it",
     "Examine": "",
     "Sound": "",
+    "Arms": "",
     "Condition": "{\"flag\":\"1_4_game\",\"equals\":2}",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.star_found\"}]"
   },
@@ -316,6 +335,7 @@
     "Prompt": "Found it",
     "Examine": "",
     "Sound": "",
+    "Arms": "",
     "Condition": "{\"flag\":\"1_4_game\",\"equals\":4}",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.star_found\"}]"
   },
@@ -332,6 +352,7 @@
     "Prompt": "Take the plates",
     "Examine": "",
     "Sound": "sfx.1_4.plates",
+    "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_game\",\"equals\":5},{\"not\":{\"flag\":\"1_4_plates_held\"}},{\"not\":{\"flag\":\"1_4_plates_set\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_plates_held\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_4.carry\"}]"
   },
@@ -348,6 +369,7 @@
     "Prompt": "Set the plates",
     "Examine": "",
     "Sound": "sfx.1_4.plates",
+    "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_plates_held\"},{\"not\":{\"flag\":\"1_4_plates_set\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_plates_set\",\"value\":true},{\"do\":\"flag\",\"key\":\"1_4_plates_held\",\"value\":false},{\"do\":\"emit\",\"event\":\"1_4.carry\"}]"
   },
@@ -364,6 +386,7 @@
     "Prompt": "Look at the badge",
     "Examine": "",
     "Sound": "",
+    "Arms": "",
     "Condition": "{\"all\":[{\"not\":{\"flag\":\"1_4_badge_seen\"}},{\"not\":{\"flag\":\"1_4_plates_set\"}}]}",
     "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_4_badge\"}]"
   },
@@ -380,6 +403,7 @@
     "Prompt": "Open the fridge",
     "Examine": "",
     "Sound": "sfx.1_4.fridge",
+    "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_plates_set\"},{\"not\":{\"flag\":\"1_4_squash_held\"}},{\"not\":{\"flag\":\"1_4_squash_set\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":true},{\"do\":\"cutscene\",\"id\":\"1_4_fridge\"}]"
   },
@@ -396,6 +420,7 @@
     "Prompt": "Put the squash down",
     "Examine": "",
     "Sound": "sfx.1_4.plates",
+    "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_squash_held\"},{\"not\":{\"flag\":\"1_4_squash_set\"}}]}",
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_set\",\"value\":true},{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":false},{\"do\":\"emit\",\"event\":\"1_4.carry\"},{\"do\":\"objective\",\"id\":\"1_4_find_peter\"}]"
   },
@@ -412,6 +437,7 @@
     "Prompt": "Step outside",
     "Examine": "",
     "Sound": "sfx.1_4.door",
+    "Arms": "",
     "Condition": "{\"flag\":\"1_4_squash_set\"}",
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.back_step\"}]"
   }

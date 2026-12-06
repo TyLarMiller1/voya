@@ -17,9 +17,15 @@ import { APT, ApartmentSet, apartmentLight, type TvCard } from '../sets/apartmen
  *    fade in from silence and the anchor's voice rises from far off (the voice bus eased up,
  *    WAKE_VOICE), so the scene never jumps out of P.2's quiet title card. Leah's "No more
  *    fear. Sure." dips the picture: she rubs her eyes.
- *  - When the broadcast ends the programme starts round again: the picture jolts (a tear,
- *    the set's light spikes), its drone comes up, and the objective becomes "Turn off the
- *    TV" (it names what is left; the TV first until the set has spoken).
+ *    The anchor is a voice in the room, not beside her: broadcast lines play through the
+ *    set's speaker at the screen (DialogueSystem.broadcastSource, AudioSystem tvChain),
+ *    5-6 LU under the dialogue anchor.
+ *  - No objective while the broadcast plays: it is a progression sequence, so every prompt
+ *    waits for it (FEEL r3 #2: "Take your suit" used to be set by the wake-up and then
+ *    refused for ~8 s). When the broadcast ends the programme starts round again: the
+ *    picture jolts (a tear, the set's light spikes), its drone comes up, and the first
+ *    objective appears: "Turn off the TV" (it names what is left; the TV first until the
+ *    set has spoken, then the suit, the locks, the door).
  *  - The TV cannot be turned off (`1_1.tv`): POWER LOCKED, then MUTE for MUTE_SECONDS.
  *    The first time the whole room drops out with it (every bed and the engine's room tone,
  *    ROOM_DROP), and in that silence the muted set says "Good morning, Leah." over the
@@ -98,9 +104,12 @@ export default class StayBright extends BaseScene {
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.bed', 'sfx.apt.floor.creak', 'sfx.apt.lock.bolt', 'sfx.apt.lock.knob',
     'sfx.apt.lock.chain', 'sfx.apt.lock.unlock', 'sfx.apt.door.open', 'sfx.apt.suit.take', 'sfx.apt.tv.blip', 'sfx.apt.photo.touch',
     'sfx.brush.fabric', 'sfx.voice.murmur', 'sfx.footstep.wood', 'sfx.footstep.concrete', 'amb.apt.tv.hum',
+    'model.arms.leah',
   ];
 
   private set!: ApartmentSet;
+  /** The screen, where the broadcast's voice comes from (DialogueSystem.broadcastSource). */
+  private readonly tvAt = new THREE.Vector3();
   private t = 0;
   private offs: (() => void)[] = [];
   private sounds: AudioHandle[] = [];
@@ -202,6 +211,8 @@ export default class StayBright extends BaseScene {
     this.sounds = [room, city, fridge, hum];
     this.beds = [[room, BED.room], [city, BED.city], [fridge, BED.fridge], [hum, BED.hum]];
     this.tvBed = null;
+    // the anchor speaks from the set (broadcast lines: the TV's speaker, at the screen)
+    ctx.dialogue.broadcastSource = this.tvAt.set(...APT.tvScreen);
     // ambience captions once she is up, one at a time
     this.captionsDue = [[13.5, 'amb.apt.city'], [24, 'sfx.apt.fridge']];
 
@@ -247,7 +258,9 @@ export default class StayBright extends BaseScene {
         this.mute(ctx);
         break;
       case '1_1.suit':
-        this.set.suit.visible = false;
+        // her hands lift it off the hook (ViewArms A_LeahArms_TakeSuit, scenes.json "arms"); without them it just goes
+        if (ctx.player.arms.playing === 'A_LeahArms_TakeSuit') ctx.player.arms.holdOnGrab(this.set.suit, 'SOCKET_Suit', 'hide');
+        else this.set.suit.visible = false;
         this.refreshObjective(ctx);
         break;
       case '1_1.lock':

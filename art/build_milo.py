@@ -17,7 +17,7 @@ Meshes: SK_Milo (M_Milo; the suit's housings, webbing and stickers are part of t
 kids never take theirs off), screen_front, screen_back.
 
 Writes: art/source/SK_Milo.blend, art/textures/T_Milo_D.png, art/export/unreal/SK_Milo.fbx,
-public/assets/models/milo.glb, art/previews/SK_Milo_{front,threequarter,side,back,head_*}.png
+public/assets/models/SK_Milo.glb, art/previews/SK_Milo_{front,threequarter,side,back,head_*}.png
 
 Takes: A_Milo_Idle, A_Milo_Talk (a talking beat that starts and ends on the idle).
 """
@@ -242,7 +242,7 @@ def main():
               (scr_b, ck.make_material('M_Screen_Back', None, (0, 0, 0, 1), emission=(0.34, 0.36, 0.37, 1)))]
     pose = pk.idle(7.0, A_POSE, arm_in=3.0, breath=3.0, sway=1.4, sway_period=3.5, head_bow=-1.5, nod=1.5, neck=-1.0, head_turn=0.0,
                    elbow=6.0, clav_drop=2.0, blinks=(0.9, 3.8, 6.0), lid_open=HEAD.lid_open, extra=idle_extra, pelvis_shift=0.010)
-    ao, _, actions = pk.finish(NAME, 'milo.glb', meshes, HEAD, J, A_POSE, pose, 7.0, height=1.28,
+    ao, _, actions = pk.finish(NAME, 'SK_Milo.glb', meshes, HEAD, J, A_POSE, pose, 7.0, height=1.28,
                                takes=[lambda a: at.gesture(a, NAME, pose, seconds=2.2, side='r', size=1.1)])  # the acting take
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)

@@ -11,7 +11,8 @@ as keyers, so they are keyed before the hidden-face cull and exported with the i
 
     sit_step(ao, ...)    A_<Name>_SitStep   sat on a back step: thighs over the edge,
                                             feet on the step below, forearms on the
-                                            thighs; `hands` 'clasp' (Leah) or 'lean'
+                                            thighs, the hands past the knees (under the
+                                            chest unit); `hands` 'clasp' (Leah) or 'lean'
                                             (Peter: in on his left elbow, toward her)
     stir(ao, ...)        A_<Name>_Stir      at the cooker: the right hand stirs a pan in
                                             slow circles, the left on the worktop's edge,
@@ -92,15 +93,16 @@ def blinker(times, lid_open):
 # sit on a step
 # ---------------------------------------------------------------------------
 
-def sit_step(ao, name, a_pose=30.0, arm_in=3.0, seconds=8.0, seat=0.10, drop=0.18, shin=6.0, splay=7.0,
-             lean=16.0, hands='clasp', lid_open=0.18, blinks=(1.4, 5.2), head_up=-8.0):
+def sit_step(ao, name, a_pose=30.0, arm_in=3.0, seconds=8.0, seat=0.10, drop=0.18, shin=6.0, splay=13.0,
+             lean=7.0, hands="clasp", lid_open=0.18, blinks=(1.4, 5.2), head_up=-8.0):
     """
     Key A_<name>_SitStep. Leg angles are solved from the rig's own bone lengths so the
     feet land flat on the step `drop` m below the tread: hips `seat` m over it, the shins
-    `shin` degrees forward of vertical, the knees `splay` degrees apart. `lean`: the
-    back's forward lean (degrees, spread over the spine); head_up turns the gaze back up
-    to the yard. hands: 'clasp' (forearms on the thighs, hands loosely together between
-    the knees) or 'lean' (leaning in on the left elbow toward the person on the left,
+    `shin` degrees forward of vertical, the knees `splay` degrees apart (wide enough that
+    the chest unit settles between them). `lean`: the back's forward lean (degrees, spread
+    over the spine; kept small, or the deep housing digs into the thighs); head_up turns the gaze back up
+    to the yard. hands: 'clasp' (forearms along the thighs, hands hanging past the
+    knees, fingers touching) or 'lean' (leaning in on the left elbow toward the person on the left,
     the right forearm across the right thigh).
     """
     hip = _bone(ao, 'thigh_l').head_local
@@ -139,24 +141,27 @@ def sit_step(ao, name, a_pose=30.0, arm_in=3.0, seconds=8.0, seat=0.10, drop=0.1
         if clasp:
             # upper arms forward and in, forearms down along the thighs to the hands
             # meeting between the knees; the hands turned palm to palm
+            # the forearms laid along the thighs to the knees, the wrists over the kneecaps and
+            # the hands hanging loose past them, fingers just touching: low under the chest
+            # unit, out in front of the knees, never over its glass (assert_hands_clear)
             rots += [
-                ('upperarm_l', (1, 0, 0), -34.0), ('upperarm_r', (1, 0, 0), -34.0),
-                ('upperarm_l', (0, 1, 0), 10.0), ('upperarm_r', (0, 1, 0), -10.0),
-                ('lowerarm_l', (1, 0, 0), -50.0 - 0.6 * br), ('lowerarm_r', (1, 0, 0), -50.0 - 0.6 * br),
-                ('lowerarm_l', (0, 0, 1), -36.0), ('lowerarm_r', (0, 0, 1), 36.0),
-                ('hand_l', (0, 1, 0), 30.0), ('hand_r', (0, 1, 0), -30.0),
-                ('hand_l', (1, 0, 0), -10.0), ('hand_r', (1, 0, 0), -10.0),
+                ('upperarm_l', (1, 0, 0), -54.0), ('upperarm_r', (1, 0, 0), -54.0),
+                ('upperarm_l', (0, 1, 0), 2.0), ('upperarm_r', (0, 1, 0), -2.0),
+                ('lowerarm_l', (1, 0, 0), -10.0 - 0.6 * br), ('lowerarm_r', (1, 0, 0), -10.0 - 0.6 * br),
+                ('lowerarm_l', (0, 0, 1), -20.0), ('lowerarm_r', (0, 0, 1), 20.0),
+                ('hand_l', (0, 1, 0), 18.0), ('hand_r', (0, 1, 0), -18.0),
+                ('hand_l', (1, 0, 0), 44.0), ('hand_r', (1, 0, 0), 40.0),
             ]
         else:
             # left elbow down on the left knee, the forearm hanging over it, the hand loose;
-            # the right forearm laid across the right thigh
+            # the right forearm along the right thigh, the hand hanging off the knee
             rots += [
-                ('upperarm_l', (1, 0, 0), -30.0), ('upperarm_l', (0, 1, 0), 4.0),
-                ('lowerarm_l', (1, 0, 0), -62.0), ('lowerarm_l', (0, 0, 1), -18.0),
-                ('hand_l', (1, 0, 0), 18.0),
-                ('upperarm_r', (1, 0, 0), -26.0), ('upperarm_r', (0, 1, 0), -12.0),
-                ('lowerarm_r', (1, 0, 0), -44.0 - 0.6 * br), ('lowerarm_r', (0, 0, 1), 42.0),
-                ('hand_r', (0, 1, 0), -20.0),
+                ('upperarm_l', (1, 0, 0), -36.0), ('upperarm_l', (0, 1, 0), 0.0),
+                ('lowerarm_l', (1, 0, 0), -34.0), ('lowerarm_l', (0, 0, 1), -6.0),
+                ('hand_l', (1, 0, 0), 34.0),
+                ('upperarm_r', (1, 0, 0), -38.0), ('upperarm_r', (0, 1, 0), -2.0),
+                ('lowerarm_r', (1, 0, 0), -26.0 - 0.6 * br), ('lowerarm_r', (0, 0, 1), 14.0),
+                ('hand_r', (0, 1, 0), -14.0), ('hand_r', (1, 0, 0), 26.0),
             ]
         rots += [
             ('neck_01', (1, 0, 0), head_up * 0.5 + 0.3 * br),
@@ -244,8 +249,10 @@ def gesture(ao, name, idle_fn, seconds=2.4, side='r', size=1.0):
         u = t / seconds
         e = math.sin(math.pi * min(1.0, u / 0.85)) ** 1.5 if u < 0.85 else 0.0
         rots = list(rots) + [
-            ('upperarm_' + side, (1, 0, 0), -16.0 * e * size), ('upperarm_' + side, (0, 1, 0), 6.0 * sg * e * size),
-            ('lowerarm_' + side, (1, 0, 0), -58.0 * e * size), ('lowerarm_' + side, (0, 0, 1), -sg * 22.0 * e * size),
+            # the elbow out a little and the forearm kept off the body's centre line: the open
+            # hand turns out beside the chest unit, never across its glass (assert_hands_clear)
+            ('upperarm_' + side, (1, 0, 0), -16.0 * e * size), ('upperarm_' + side, (0, 1, 0), -8.0 * sg * e * size),
+            ('lowerarm_' + side, (1, 0, 0), -58.0 * e * size), ('lowerarm_' + side, (0, 0, 1), -sg * 4.0 * e * size),
             ('hand_' + side, (0, 1, 0), sg * 55.0 * e * size), ('hand_' + side, (1, 0, 0), -10.0 * e * size),
             ('spine_03', (0, 0, 1), -sg * 3.0 * e), ('head', (1, 0, 0), -2.0 * e),
         ]

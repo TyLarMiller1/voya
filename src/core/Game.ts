@@ -18,6 +18,7 @@ import { setPS1Strength } from '../rendering/ps1Material';
 import { AssetManager } from '../assets/AssetManager';
 import { setStaticCalm } from '../assets/placeholderModels';
 import { AudioSystem } from '../audio/AudioSystem';
+import { ViewArms } from '../player/ViewArms';
 import { PlayerController } from '../player/PlayerController';
 import { Hud } from '../ui/Hud';
 import { DialogueSystem } from '../dialogue/DialogueSystem';
@@ -193,6 +194,7 @@ export class Game {
       systems: [],
     } as unknown as GameContext;
     ctx.activeCamera = ctx.player.camera;
+    ctx.player.arms = new ViewArms(ctx);
     // key bindings, run mode and pad sensitivity apply from the title screen on (idempotent)
     ctx.input.attachSettings(settings, events);
     ctx.scenes = new SceneManager(ctx);
@@ -501,6 +503,7 @@ export class Game {
       if (live && scenes.current && !scenes.changePending) {
         scenes.update(dt);
         ctx.player.update(dt, ctx);
+        ctx.player.arms.update(dt);
         const systems = ctx.systems;
         for (let i = 0; i < systems.length && !scenes.changePending; i++) systems[i].update?.(dt, ctx);
       } else if (ctx.state === 'menu' && scenes.current && scenes.entry?.backdrop && !scenes.changePending) {
@@ -532,6 +535,7 @@ export class Game {
       if (scene && !ctx.renderer.contextLost) {
         // view-dependent work on the camera pose this frame draws (the player and cutscenes have moved it)
         scene.beforeRender?.(ctx);
+        ctx.player.arms.beforeRender();
         ctx.renderer.render(scene.scene, ctx.activeCamera, time);
       }
       this.debug.update(dt, this.loop.fps, this.loop.rawDt);

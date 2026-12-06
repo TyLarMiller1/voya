@@ -385,6 +385,13 @@
     "OncePerScene": false
   },
   {
+    "Name": "sfx.suit.warn",
+    "Text": "[Static crackles on the bench]",
+    "Seconds": 1.6,
+    "Priority": "info",
+    "OncePerScene": false
+  },
+  {
     "Name": "sfx.suit.burst",
     "Text": "[The suit's screen bursts into static]",
     "Seconds": 2.5,
