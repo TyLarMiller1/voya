@@ -41,6 +41,8 @@ export interface PushResult<T> {
  *   (oldest first) gives way, but never to something less important: a new
  *   ambience caption is dropped rather than push off a threat.
  * - At most MAX_AMBIENCE ambience caption: a new one replaces the old.
+ * - Ambience stands alone: it is refused while an info or threat caption is up, and an info or
+ *   threat caption takes it down (a bed is mood; it never sits beside a sound that happened).
  * - The same caption text already on screen is not shown twice: its time is
  *   extended instead (on game time, so a pause never lets it repeat).
  */
@@ -67,10 +69,18 @@ export class CaptionStack<T> {
         return { entry: same, added: false };
       }
       if (kind === 'ambience') {
+        // ambience stands alone: a bed is mood, never narration beside a sound that
+        // happened: refused while an info or threat caption is up
+        for (let i = 0; i < this.entries.length; i++) {
+          const k = this.entries[i].kind;
+          if (k === 'info' || k === 'threat') return { entry: null, added: false };
+        }
         let amb = 0;
         for (const e of this.entries) if (e.kind === 'ambience') amb++;
         while (amb-- >= MAX_AMBIENCE) this.removeWhere((e) => e.kind === 'ambience');
       }
+      // ...and gives way at once to a sound that happened
+      else this.removeWhere((e) => e.kind === 'ambience');
       const cap = this.lines ? MAX_SFX_WITH_LINE : MAX_SFX_CAPTIONS;
       if (this.sfx >= cap) {
         const victim = this.weakestSfx();

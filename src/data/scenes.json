@@ -463,6 +463,10 @@
         "screamOcclusion": { "value": 0.45, "unit": "ratio", "note": "the scream through the wall (0..1 occlusion): M -8.6 LUFS, ~4 LU over the dialogue" },
         "ledBlinkLow": { "value": 1.2, "unit": "hz", "note": "the battery lamp blinks amber when low" },
         "ledBlinkEmpty": { "value": 2.2, "unit": "hz", "note": "and red near empty" },
+        "moveHintAfter": { "value": 30, "unit": "s", "note": "the WASD MOVE / MOUSE LOOK hint waits for the opening's family talk to end (~27 s), or at the latest this long into the opening (a safety: the talk ends first), and never shows once she has moved and looked (FEEL r8 #7)" },
+        "handoverPull": { "value": 2.4, "unit": "s", "note": "on 'Leah, baby' her eyes are drawn to her mother's face (the soft look-at with no idle wait) for this long, from any heading; a look of the player's takes it back (ART r8 #6)" },
+        "crackPullRate": { "value": 0.9, "unit": "hz", "note": "the hold: while the figure crosses, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it (FEEL r8 #6)" },
+        "crackPullPitch": { "value": 2, "unit": "deg", "note": "the pitch that pull rests at (a hair up: the father's screen and the hall behind him mid-frame)" },
         "holdCarryPitch": { "value": -8, "unit": "deg", "note": "the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)" },
         "holdCarryYaw": { "value": -10, "unit": "deg", "note": "and turned a little right: the set off the frame's centre" },
         "walkTvRange": { "value": 1.9, "unit": "m", "note": "the walk: the set's light in her arms reaches this far (a pool round her; the hall beyond is left to its candles and the dark; ART r7 #7)" },
@@ -616,10 +620,10 @@
       "beats": {
         "hold_still": [
           {
-            "t": 0.9,
+            "t": 0.3,
             "id": "door_crack",
             "duration": 2.4,
-            "note": "The closet door, not latched, eases back to its crack (20 deg over the duration: p1.ts CRACK_DEG); a soft creak at the door (sfx.p1.creak, 0.35, uncaptioned)."
+            "note": "The closet doors, not latched, ease back to their crack as the glide into her eyes begins (tuning crackDeg / crackDegRight over the duration), so the hand-over lands on a widening strip of lit hall with the father in it; a soft creak at the door (sfx.p1.door_crack, uncaptioned)."
           },
           {
             "t": 3.6,
@@ -739,6 +743,10 @@
         "closetCrack": { "value": 15, "unit": "deg", "note": "p2.setup: the left leaf as the picture comes up" },
         "closetOpen": { "value": 96, "unit": "deg", "note": "p2.door_open: Okoye opens the left leaf this far" },
         "closetOpenTime": { "value": 1.3, "unit": "s", "note": "over this" }
+      },
+      "dust": {
+        "bedroom_beam": { "centre": [-0.25, 1.2, -6.55], "half": [0.85, 0.6, 0.5], "share": 0.55, "note": "across the bedroom between the window and the closet: the first shot's push goes through it" },
+        "dead_sets_shaft": { "centre": [0.12, 0.9, 1.1], "half": [0.35, 0.7, 0.75], "share": 0.45, "note": "in the south-east window's cold shaft over the two dead sets (glows shaft_air)" }
       },
       "objective": null,
       "fadeIn": 0,
@@ -1548,38 +1556,12 @@
           "variant": "step",
           "note": "the back step ('Later.'): the set's window light moved up over the yards, an overcast sky"
         },
-        {
-          "id": "step_doorway",
-          "type": "point",
-          "color": "#ffb06a",
-          "intensity": 4.5,
-          "pos": [
-            0.3,
-            1.75,
-            -3.18
-          ],
-          "range": 2.6,
-          "variant": "step",
-          "note": "the back step: the table light moved to the doorway head, just outside: a warm rim on their backs, kept off the kitchen floor behind (ART r5 #6: the lit interior pulled the eye)"
-        },
-        {
-          "id": "step_yard",
-          "type": "point",
-          "color": "#7c868c",
-          "intensity": 6,
-          "pos": [
-            0.4,
-            0.9,
-            -5.6
-          ],
-          "range": 4.5,
-          "variant": "step",
-          "note": "the back step: the kitchen light moved to a low cold fill from the yard"
-        },
+        {"id": "step_doorway", "type": "point", "color": "#ffb06a", "intensity": 3.1, "pos": [0.3, 2.0, -2.66], "range": 3.0, "variant": "step", "note": "the back step: the kitchen light moved under the back door's head, just inside: the house's warm spill out through the doorway onto their backs and the step (inside the wall line, so the brick faces away from it and the open leaf takes it raking, not full on: no blown slab)"},
+        {"id": "step_interior", "type": "point", "color": "#ffb072", "intensity": 5.5, "pos": [1.55, 1.7, 0.35], "range": 4.6, "variant": "step", "note": "the back step: the table shade stays lit inside, a little down: the lit dining room and the kitchen read as the warm house through the doorway behind them"},
         {
           "id": "step_fill",
           "type": "point",
-          "color": "#b8c0c4",
+          "color": "#d6c0a6",
           "intensity": 2.1,
           "pos": [
             0,
@@ -2029,10 +2011,6 @@
             {
               "do": "emit",
               "event": "1_4.fridge_look"
-            },
-            {
-              "do": "objective",
-              "id": "1_4_set_squash"
             }
           ],
           "sound": "sfx.1_4.fridge"
@@ -2340,7 +2318,11 @@
         "bedStreet": {"value": 0.12, "unit": "ratio", "note": "the street through the front window"},
         "bedFridge": {"value": 0.07, "unit": "ratio", "note": "the fridge's hum"},
         "juneRunSpeed": {"value": 1.5, "unit": "mps", "note": "June running across the rug to her spot in the opening wide (staging.ts)"},
-        "miloStandRange": {"value": 2.8, "unit": "m", "note": "Milo gets up from his toys when Leah comes this close (staging.ts)"}
+        "miloStandRange": {"value": 2.8, "unit": "m", "note": "Milo gets up from his toys when Leah comes this close (staging.ts)"},
+        "danaShowFor": {"value": 2.2, "unit": "s", "note": "Dana looks round at the next thing for the table (the plate stack, then the fridge) this long, her free hand up"},
+        "stepFogNear": {"value": 8, "unit": "m", "note": "the back step's fog starts this far from the camera: the lit house through the doorway (5-9 m) stays clear of it"},
+        "stepFogFar": {"value": 30, "unit": "m", "note": "the back step's fog is full here (the yards and the city beyond the fence)"},
+        "stepFillGain": {"value": 0.7, "unit": "ratio", "note": "the family's baked face fill out on the back step (1 indoors): warm skin under the overcast"}
       }
     },
     "1_5": {
@@ -2411,10 +2393,10 @@
         {"id": "lamp", "type": "point", "color": "#ffa24a", "intensity": 5.5, "pos": [27.6, 7.0, -48.95], "socket": "lamp_title:Light", "offset": [0, -0.4, 0], "range": 12, "note": "the street lamp behind the figure: its sodium pool on the road, a rim on the figure's shoulder"}
       ],
       "glows": [
-        {"id": "sign_pool", "color": "#ffb468", "opacity": 0.5, "falloff": "radial", "quads": [{"size": [4.6, 3.2], "pos": [31.4, 0.16, -51.6], "rx": -90}], "note": "the lightbox's warm pool on the wet footway, the figure in it"},
+        {"id": "sign_pool", "color": "#ffb468", "opacity": 0.5, "falloff": "radial", "quads": [{"size": [4.6, 3.2], "pos": [31.9, 0.16, -51.1], "rx": -90}], "note": "the lightbox's warm pool on the wet footway, the figure in it"},
         {"id": "lamp_pool", "color": "#ff9a40", "opacity": 0.34, "falloff": "radial", "quads": [{"size": [6.0, 5.0], "pos": [27.4, 0.012, -48.6], "rx": -90}], "note": "the sodium pool under the lamp, on the road"},
-        {"id": "sign_wet", "color": "#ffc07a", "opacity": 0.42, "falloff": "streak", "quads": [{"size": [0.5, 3.8], "pos": [31.34, 0.165, -51.5], "rx": -90, "ry": 54.3, "c": 0.7}, {"size": [0.42, 3.8], "pos": [32.45, 0.165, -51.37], "rx": -90, "ry": 49.9}, {"size": [0.4, 3.6], "pos": [33.53, 0.165, -51.25], "rx": -90, "ry": 44.5, "c": 0.55}], "note": "the lightbox's letters smeared on the wet footway toward the camera (a reflection, as a PS1 would fake it)"},
-        {"id": "lamp_wet", "color": "#ffa850", "opacity": 0.36, "falloff": "streak", "quads": [{"size": [0.45, 5.5], "pos": [29.9, 0.014, -48.45], "rx": -90, "ry": 77.8}], "note": "the lamp's head reflected down the wet road toward the camera"}
+        {"id": "sign_wet", "color": "#ffc07a", "opacity": 0.42, "falloff": "streak", "quads": [{"size": [0.5, 3.8], "pos": [31.34, 0.165, -51.5], "rx": -90, "ry": 59.8, "c": 0.7}, {"size": [0.42, 3.8], "pos": [32.45, 0.165, -51.37], "rx": -90, "ry": 57.6}, {"size": [0.4, 3.6], "pos": [33.53, 0.165, -51.25], "rx": -90, "ry": 55.1, "c": 0.55}], "note": "the lightbox's letters smeared on the wet footway toward the camera (a reflection, as a PS1 would fake it)"},
+        {"id": "lamp_wet", "color": "#ffa850", "opacity": 0.36, "falloff": "streak", "quads": [{"size": [0.45, 5.5], "pos": [29.9, 0.014, -48.45], "rx": -90, "ry": 74.7}], "note": "the lamp's head reflected down the wet road toward the camera"}
       ],
       "fadeIn": 2.0,
       "environment": {
@@ -2423,11 +2405,11 @@
         "ambient": { "color": "#3e4c5a", "intensity": 0.5 }
       },
       "spawns": { "default": { "pos": [39.5, 0.15, -46.4], "yaw": 76 } },
-      "titleView": { "pos": [38.0, 1.25, -46.7], "look": [24.6, 2.8, -52.6], "fov": 45 },
+      "titleView": { "pos": [42.5, 1.5, -45.0], "look": [24.0, 4.9, -50.6], "fov": 43 },
       "marks": {
         "figure": {
-          "pos": [31.7, 0.15, -51.2],
-          "yaw": 54,
+          "pos": [32.4, 0.15, -50.6],
+          "yaw": 62,
           "model": "model.figure"
         }
       }

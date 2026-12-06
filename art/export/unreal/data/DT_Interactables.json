@@ -537,7 +537,7 @@
     "Sound": "sfx.1_4.fridge",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_4_plates_set\"},{\"not\":{\"flag\":\"1_4_squash_held\"}},{\"not\":{\"flag\":\"1_4_squash_set\"}},{\"flag\":\"1_4_badge_seen\"}]}",
-    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_4.fridge_look\"},{\"do\":\"objective\",\"id\":\"1_4_set_squash\"}]"
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_4_squash_held\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_4.fridge_look\"}]"
   },
   {
     "Name": "1_4__1_4_table_squash",

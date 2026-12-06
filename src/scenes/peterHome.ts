@@ -43,17 +43,23 @@ import { HideAndSeek } from './peterHome/hideAndSeek';
  *     lands her), Peter at the table looking round; Peter turns from the table to greet Leah
  *     as the front door swings shut behind her (custom events `1_4.look` {who, pos},
  *     `1_4.greet`, `1_4.front_door`); glide into her eyes.
+ *  Objectives are the scene's few real goals, each with its chime once (script.md 1.4: "Talk
+ *  to each family member, play a quick game with June, help Dana in the kitchen"): "Say hi to
+ *  the kids", "Play with June", "Help Dana set the table", "Go and sit with Peter out back". The
+ *  steps inside a goal are carried by the people, the prompts and the sounds, with a one-time
+ *  HUD hint where a rule is not obvious (ui.json hints june_count, june_seek, dana_table).
  *  2. Say hello: June and Milo, in either order. Milo's straps line is one exchange with its
  *     answers (`1_4_milo_straps`): Milo, Dana's retort from the kitchen a beat later, Peter's
  *     from the door, back to back as script.md has them; the listeners' heads go to whoever
- *     speaks. The objective follows whoever is left (`1_4.hello`); both kids greeted, June's game
+ *     speaks. "Say hi to the kids" holds until both are greeted (`1_4.hello`); then June's game
  *     starts. Everyone has a Talk prompt the whole time: out of turn, or after their line, they
  *     answer without words (a look, a nod, a pointer on to the next kid: `1_4.ack`).
  *  3. Hide-and-seek with June (hideAndSeek.ts; flag `1_4_game`), the second count carrying
  *     "The tall man waves at me sometimes." and the reveal: June on the chair at the window,
  *     waving at the glass.
- *  4. Help Dana: plates from the counter to the table (Dana hands them over with a gesture of
- *     her free hand; marks `plate_stack`, `place_1`..`_5`), then the squash from the fridge:
+ *  4. Help Dana set the table (`1_4_help_dana`): Dana looks round at the plate stack with her
+ *     free hand up (`danaShows`); plates from the counter to the table (she hands them over with
+ *     a gesture; marks `plate_stack`, `place_1`..`_5`); she looks round at the fridge; the squash:
  *     opening the fridge plays `1_4_fridge`, a push-in on the door: Peter's HALCYON DEPOT 9 badge
  *     (flag `1_4_badge_seen`, a clue for Act 2), unless she has already looked at the badge
  *     (`1_4_fridge_seen`). Meanwhile Peter steps out the back, unseen (`1_4.fridge_look`). The
@@ -126,6 +132,10 @@ const TUNE_DEFAULTS = {
   bedFridge: 0.07,
   juneRunSpeed: 1.5,
   miloStandRange: 2.8,
+  danaShowFor: 2.2,
+  stepFogNear: 8,
+  stepFogFar: 30,
+  stepFillGain: 0.7,
 };
 type TuneKey = keyof typeof TUNE_DEFAULTS;
 
@@ -145,12 +155,18 @@ const BODY_BOX: Record<PersonId, [number, number]> = { june: [0.17, 1.08], milo:
  * single her close-up read grey-white): the same bounce, a touch less on the body.
  */
 const FILL_ADULT = [0.28, 0.21, 0.14] as const;
-const FILL_KID = [0.2, 0.15, 0.1] as const;
 const FILL_DIR = [0.3, 0.45, 1] as const;
+/**
+ * The kids' face key: warmer and stronger than the adults' bounce, from higher and more to one
+ * side with a harder terminator (lower wrap), so a small face at talk distance models (brow,
+ * cheek, the side of the nose) instead of reading flat and doll-like under the dim room.
+ */
+const FILL_KID = [0.38, 0.27, 0.16] as const;
+const KID_DIR = [0.55, 0.6, 1] as const;
 const SCREEN_GLOW = [0.05, 0.065, 0.075] as const;
 const RIGS: Record<PersonId | 'leah', CharacterLightRig> = {
-  june: { fill: FILL_KID, dir: FILL_DIR, wrap: 0.45, body: 0.35, faceFrom: 0.72, faceFull: 0.82, screen: { at: [0, 0.74, 0.12], color: SCREEN_GLOW, reach: 0.45 } },
-  milo: { fill: FILL_KID, dir: FILL_DIR, wrap: 0.45, body: 0.35, faceFrom: 0.9, faceFull: 1.0, screen: { at: [0, 0.86, 0.13], color: SCREEN_GLOW, reach: 0.5 } },
+  june: { fill: FILL_KID, dir: KID_DIR, wrap: 0.3, body: 0.3, faceFrom: 0.72, faceFull: 0.82, screen: { at: [0, 0.74, 0.12], color: SCREEN_GLOW, reach: 0.45 } },
+  milo: { fill: FILL_KID, dir: KID_DIR, wrap: 0.3, body: 0.3, faceFrom: 0.9, faceFull: 1.0, screen: { at: [0, 0.86, 0.13], color: SCREEN_GLOW, reach: 0.5 } },
   dana: { fill: FILL_ADULT, dir: FILL_DIR, wrap: 0.45, body: 0.45, faceFrom: 1.3, faceFull: 1.42 },
   peter: { fill: FILL_ADULT, dir: FILL_DIR, wrap: 0.45, body: 0.55, faceFrom: 1.38, faceFull: 1.5 },
   leah: { fill: [0.27, 0.2, 0.135], dir: FILL_DIR, wrap: 0.5, body: 0.4, faceFrom: 1.4, faceFull: 1.52 },
@@ -161,8 +177,15 @@ const RIGS: Record<PersonId | 'leah', CharacterLightRig> = {
  * Unreal: the screen material instance's Gain / Tint parameters on her suit.
  */
 const LEAH_SCREEN = { gain: 0.12, tint: '#7c8284' };
-/** The fills' gain indoors and out on the back step (the shot's own fill takes over there). */
-const FILL_GAIN = { inside: 1, step: 0.45 };
+/** The fills' gain indoors (out on the back step: tuning `stepFillGain`). */
+const FILL_GAIN_INSIDE = 1;
+/**
+ * The back step's sky and fog colours (the overcast over the yards). The fog's reach is tuning
+ * `stepFogNear` / `stepFogFar`: far enough that the lit house through the doorway behind them
+ * reads warm and clear, not as a grey wash. Unreal: the step shots' exponential height fog.
+ */
+const STEP_SKY = '#8e9497';
+const STEP_FOG = '#8a8e8e';
 
 /** The table's five places (scenes.json 1_4 marks `place_1`..`place_5`, one at each chair). */
 const PLACE_MARKS = ['place_1', 'place_2', 'place_3', 'place_4', 'place_5'] as const;
@@ -189,6 +212,7 @@ interface HingedDoor {
 const _v = new THREE.Vector3();
 const _eye = new THREE.Vector3();
 const _fwd = new THREE.Vector3();
+const _show = new THREE.Vector3();
 
 export default class PeterHome extends BaseScene {
   readonly assets = [
@@ -223,10 +247,13 @@ export default class PeterHome extends BaseScene {
   private readonly stepMarks = { leah: this.xzMark('step_leah'), peter: this.xzMark('step_peter') };
   private readonly starSpots = [this.mark('star_1'), this.mark('star_2')].map((m) => ({ pos: m.pos, rotY: m.yaw }));
   private readonly peterWaits = this.mark('peter_waits');
+  /** Where Dana looks when she shows Leah the next thing (danaShows), and the fridge's front (the squash). */
+  private readonly danaLook = new THREE.Vector3();
+  private readonly fridgeAt = this.interactableAt('1_4_fridge');
   /** The laid table (Dana's look at the end of the chores). */
   private readonly tableTop = new THREE.Vector3(this.mark('squash_jug').pos[0], 0.9, this.mark('squash_jug').pos[2]);
-  /** The people's baked fill gain (FILL_GAIN). */
-  private readonly fillGain = { value: FILL_GAIN.inside };
+  /** The people's baked fill gain (1 indoors, tuning `stepFillGain` on the back step). */
+  private readonly fillGain = { value: FILL_GAIN_INSIDE };
   /** The family's acting (peterHome/family.ts). */
   private readonly family = new Family(this.ctx, {
     engage: { june: this.tune.engageJune, milo: this.tune.engageMilo, dana: this.tune.engageDana, peter: this.tune.engagePeter },
@@ -320,6 +347,7 @@ export default class PeterHome extends BaseScene {
         showStar: (round) => this.showStar(round),
         seekLevel: (k, dt) => this.seekLevel(k, dt),
         seekRest: () => this.seekRest(),
+        done: () => this.toTable(),
       },
       {
         countSeconds: [this.tune.countSeconds1, this.tune.countSeconds2],
@@ -464,6 +492,13 @@ export default class PeterHome extends BaseScene {
     return { pos: m.pos, face: m.def?.face ?? [m.pos[0], m.pos[2] + 1] };
   }
 
+  /** An interactable's position (scenes.json 1_4 `interactables`), as a point (the origin if it is missing). */
+  private interactableAt(id: string): THREE.Vector3 {
+    const it = this.def.interactables?.find((i) => i.id === id);
+    const p = it?.pos;
+    return new THREE.Vector3(p ? p[0] : 0, p ? p[1] : 0, p ? p[2] : 0);
+  }
+
   /** A floor mark as [x, z]. */
   private xzMark(name: string): [number, number] {
     const p = this.mark(name).pos;
@@ -592,7 +627,7 @@ export default class PeterHome extends BaseScene {
     this.leaving = false;
     ctx.flags.set('1_4_leaving', false);
     this.stepKey = null;
-    this.fillGain.value = FILL_GAIN.inside;
+    this.fillGain.value = FILL_GAIN_INSIDE;
     this.din = this.dinTarget = 1;
     this.tableBeatStarted = !!ctx.flags.get('1_4_squash_set');
     this.game.reset();
@@ -782,14 +817,10 @@ export default class PeterHome extends BaseScene {
         break;
       case '1_4.hello': {
         // a hello is over (dialogue.json onEnd of June's star and of Milo's straps, Dana's and
-        // Peter's answers: one exchange): whoever is still to greet, or, both done, June's game
+        // Peter's answers: one exchange). "Say hi to the kids" stays up until both are greeted
+        // (the wordless hellos point Leah on to whoever is left); then June's game
         const f = ctx.flags;
-        const june = !!f.get('1_4_june_hi');
-        const milo = !!f.get('1_4_milo_hi') && !!f.get('1_4_peter_hi');
-        if (!june && !milo) ctx.objectives.set('1_4_say_hi_kids');
-        else if (!milo) ctx.objectives.set('1_4_talk_milo');
-        else if (!june) ctx.objectives.set('1_4_say_hi_june');
-        else if (!f.get('1_4_game')) this.game.start();
+        if (f.get('1_4_june_hi') && f.get('1_4_milo_hi') && f.get('1_4_peter_hi') && !f.get('1_4_game')) this.game.start();
         break;
       }
       case '1_4.ack': {
@@ -798,12 +829,13 @@ export default class PeterHome extends BaseScene {
         break;
       }
       case '1_4.carry':
+        // the table's steps under the one objective (no objective change: the prompts and Dana
+        // carry them): plates in hand, Dana hands them over (her free hand up from the pan, eyes
+        // on Leah); the plates down, she looks round at the fridge (the squash next); the squash
+        // down, the held beat at the laid table
         this.applyFlags();
-        if (ctx.flags.get('1_4_plates_held')) {
-          ctx.objectives.set('1_4_set_plates');
-          // Dana hands them over: her free hand up from the pan (her talking beat), eyes on Leah
-          this.family.gesture(people.get('dana')!);
-        } else if (ctx.flags.get('1_4_plates_set') && !ctx.flags.get('1_4_squash_held') && !ctx.flags.get('1_4_squash_set')) ctx.objectives.set('1_4_squash');
+        if (ctx.flags.get('1_4_plates_held')) this.family.gesture(people.get('dana')!);
+        else if (ctx.flags.get('1_4_plates_set') && !ctx.flags.get('1_4_squash_held') && !ctx.flags.get('1_4_squash_set')) void this.danaShows(this.fridgeAt);
         else if (ctx.flags.get('1_4_squash_set') && !this.tableBeatStarted) void this.tableBeat();
         break;
       case '1_4.fridge_look':
@@ -840,6 +872,28 @@ export default class PeterHome extends BaseScene {
         break;
       }
     }
+  }
+
+  /**
+   * June's game is over: the one objective for the table ("Help Dana set the table",
+   * `1_4_help_dana`) and its one-time hint (ui.json hints `dana_table`); Dana looks round from the
+   * cooker at the plate stack on the counter, her free hand up: the first thing to fetch.
+   */
+  private toTable(): void {
+    this.ctx.objectives.set('1_4_help_dana');
+    this.ctx.hud.hint('dana_table');
+    const stack = this.plateStack.position;
+    void this.danaShows(_show.set(stack.x, stack.y + 0.05, stack.z));
+  }
+
+  /** Dana shows Leah the next thing: a look round at it with a gesture of her free hand, then back to what she was doing. */
+  private async danaShows(at: THREE.Vector3): Promise<void> {
+    const dana = this.family.people.get('dana')!;
+    this.danaLook.copy(at);
+    dana.look = this.danaLook;
+    this.family.gesture(dana);
+    if (!(await this.wait(this.tune.danaShowFor))) return;
+    if (dana.look === this.danaLook) dana.look = null;
   }
 
   /**
@@ -974,22 +1028,24 @@ export default class PeterHome extends BaseScene {
     const ctx = this.ctx;
     this.outside = true;
     this.dinTarget = 1;
-    // light: an overcast sky over the yards, the warm doorway behind them, a low cold fill from the yard
-    // the set's four lights become the step's rig (scenes.json 1_4 lights, variant 'step')
+    // light: an overcast sky over the yards, the house's warm spill out of the doorway behind
+    // them, the house itself still lit inside (it reads through the door as the warm, loud place
+    // they stepped out of); the set's four lights become the step's rig (scenes.json 1_4 lights,
+    // variant 'step')
     const L = this.lights;
     applyLight(L.window, this.lightDef('step_sky'));
-    applyLight(L.table, this.lightDef('step_doorway'));
-    applyLight(L.kitchen, this.lightDef('step_yard'));
-    this.fillGain.value = FILL_GAIN.step;
+    applyLight(L.table, this.lightDef('step_interior'));
+    applyLight(L.kitchen, this.lightDef('step_doorway'));
+    this.fillGain.value = this.tune.stepFillGain;
     applyLight(L.lamp, this.lightDef('step_fill'));
     L.lamp.intensity = 0;
     this.stepKey = null;
     const bg = this.scene.background as THREE.Color;
-    bg.set('#8e9497');
+    bg.set(STEP_SKY);
     const fog = this.scene.fog as THREE.Fog;
-    fog.color.set('#8a9094');
-    fog.near = 4;
-    fog.far = 24;
+    fog.color.set(STEP_FOG);
+    fog.near = this.tune.stepFogNear;
+    fog.far = this.tune.stepFogFar;
     this.setDoor(this.backDoor, THREE.MathUtils.degToRad(this.tune.backDoorOpen));
     ctx.renderer.desaturate = 0.3;
     // the kids stay inside, out of the shot
@@ -1144,8 +1200,13 @@ export default class PeterHome extends BaseScene {
     for (let i = 0; i < this.steam.length; i++) {
       const s = this.steam[i];
       const k = (this.t * 0.32 + s.phase) % 1;
-      s.mesh.position.set(this.potTop.x + Math.sin(k * 5 + s.phase * 9) * 0.05, this.potTop.y + 0.08 + k * 0.6, this.potTop.z + 0.04 + k * 0.08);
-      s.mesh.scale.setScalar(0.6 + k * 0.9);
+      // fields written in place (no doubles passed to set/setScalar: no HeapNumbers per puff)
+      const pos = s.mesh.position;
+      pos.x = this.potTop.x + Math.sin(k * 5 + s.phase * 9) * 0.05;
+      pos.y = this.potTop.y + 0.08 + k * 0.6;
+      pos.z = this.potTop.z + 0.04 + k * 0.08;
+      const sc = s.mesh.scale;
+      sc.x = sc.y = sc.z = 0.6 + k * 0.9;
       s.mesh.quaternion.copy(this.ctx.activeCamera.quaternion);
       s.mesh.visible = !this.outside;
     }

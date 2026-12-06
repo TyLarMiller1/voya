@@ -20,10 +20,14 @@ the origin; three.js (x, y, z) = Blender (x, -z, y), see TR):
   SM_PH_Shell          floors, walls, dado rail, skirting, ceiling (its cells turned and
                        flipped; the leak and the bulbs' browning as decals on atlas B; the
                        wallpaper's wear per tile from T_PeterHall_D: wallpaper_pick),
-                       window reveals, the back wall's brick outside, door frames
+                       window reveals, the back wall's brick outside, door frames; the
+                       walls run WALL_OVER past the ceiling; the brick's weather outside
+                       (rising damp, streaks, soot, algae) as alpha-tested decals on
+                       T_PeterGrime_D (M_PeterGrime, glTF alphaMode MASK)
   SM_PH_Lino           the kitchen's lino, its own piece (placed with surface 'tile')
   SM_PH_Kitchen        the counter run, sink, wall cupboards, cooker with pots, splashback
-  SM_PH_Yard           back step, paving, side walls, the fence, bins, washing line (the
+  SM_PH_Yard           back step, paving, side walls, the neighbours' back walls over them,
+                       the fence, bins, washing line (the
                        family's things in the yard: SM_PH_YardClutter, build_peter_clutter.py)
   SM_PH_City           the grey city over the fence: terraces, towers, a gas holder (no collision)
   SM_PH_KidsCorner     the rug, crayons, blocks, a truck, a doll, drawings taped to the walls
@@ -44,7 +48,8 @@ Props (pivot at the base centre, front -Y in Blender = +Z in three.js):
 
 Writes public/assets/models/props/SM_PH_*.glb, art/export/unreal/props/SM_PH_*.fbx (read back
 by charkit.assert_fbx_unreal_prop), art/textures/T_PeterHome_D.png,
-art/textures/T_PeterHomeProps_D.png, art/source/SM_PeterHome.blend.
+art/textures/T_PeterHomeProps_D.png, art/textures/T_PeterGrime_D.png (RGBA),
+art/source/SM_PeterHome.blend.
 """
 
 import math
@@ -75,6 +80,8 @@ X0, X1 = -3.8, 3.8      # west / east walls (inner faces)
 Z0, Z1 = -3.0, 3.2      # north (back) / south (front) walls (inner faces)
 H = 2.5                 # ceiling
 T = 0.24                # wall thickness
+WALL_OVER = 0.08        # the walls run on past the ceiling: the ceiling's T-junctions with them
+                        # (vertex-snapped apart by a pixel) show wall behind, never the sky
 DADO = 0.9
 KITCHEN_X = 0.4         # lino east of this, north of KITCHEN_Z
 KITCHEN_Z = -1.2
@@ -1010,6 +1017,131 @@ def paint_b(path):
 
 
 # ---------------------------------------------------------------------------
+# atlas G: T_PeterGrime_D (128 px RGBA, alpha-tested: glTF alphaMode MASK) - the back wall's
+# weather, as decals 6 mm proud of the brick outside (the brick tile itself repeats every
+# 0.64 m, so a stain painted into it would repeat too). Every mark is an ordered dither of
+# opaque texels over holes, so the brick's own pattern shows through the gaps and the grime
+# reads as a darkening, the PS1 way (no blending). Pixels x0 y0 x1 y1, y up, 100 px/m.
+# ---------------------------------------------------------------------------
+NG = 128
+G_DAMP = (0, 0, 128, 32)       # rising damp along the wall's foot: wet dark brick, a salt tide line
+G_RUNS = (0, 32, 64, 96)       # streaks hanging from an edge (a sill, a lintel's ends)
+G_SOOT = (64, 32, 128, 64)     # a soot bloom rising from the door head (the kitchen's breath)
+G_GREEN = (64, 64, 128, 128)   # green algae in a damp corner, thickest at the bottom-left
+
+BAYER4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) / 16 + 1 / 32
+
+
+def paint_grime(path):
+    """The yard side's weather (atlas G). Returns the image; alpha is the dithered coverage."""
+    p = pk.Paint(NG, seed=73, base=(0.2, 0.18, 0.15))
+    alpha = np.zeros((NG, NG), np.float32)
+    yy, xx = np.mgrid[0:NG, 0:NG]
+    bayer = BAYER4[yy % 4, xx % 4]
+
+    def cover(r, density, col, mottle=0.0):
+        """Opaque texels where `density` (h x w, 0..1) beats the Bayer threshold, painted `col`."""
+        x0, y0, x1, y1 = r
+        on = density > bayer[y0:y1, x0:x1]
+        c = p.hex(col)
+        R = p.reg(r)
+        shade = 1 + mottle * (p.fbm(x1 - x0, y1 - y0, 5) - 0.5) * 2 if mottle else np.ones((y1 - y0, x1 - x0), np.float32)
+        R[on] = (c[None, :] * shade[on][:, None])
+        alpha[y0:y1, x0:x1][on] = 1.0
+
+    # rising damp: dense and dark at the foot, thinning to a ragged tide line, a pale salt line on it
+    x0, y0, x1, y1 = G_DAMP
+    w, h = x1 - x0, y1 - y0
+    nz = p.fbm(w, 1, 9)[0]
+    tide = 15 + 11 * (nz - 0.5) * 2 + 4 * (p.fbm(w, 1, 3)[0] - 0.5) * 2
+    ys = np.arange(h)[:, None].astype(np.float32)
+    d = np.clip(1.1 - 0.75 * ys / np.maximum(tide[None, :], 1), 0, 1) * (ys < tide[None, :])
+    d *= 0.75 + 0.5 * p.fbm(w, h, 4)
+    cover(G_DAMP, d, '#3a352a', mottle=0.2)
+    salt = (np.abs(ys - tide[None, :]) < 1.0) * 0.55 * (p.fbm(w, h, 3) > 0.42)
+    cover(G_DAMP, salt, '#8c8672')
+
+    # streaks: a thin wet line under the edge, then a few hair-thin runs falling from it, solid
+    # near the top (a stain, not a pattern) and breaking up into the dither as they dry out
+    x0, y0, x1, y1 = G_RUNS
+    w, h = x1 - x0, y1 - y0
+    d = np.zeros((h, w), np.float32)
+    d[h - 2:h, :] = 0.55 * (p.fbm(w, 2, 4) > 0.35)
+    rng = p.rng
+    for _ in range(6):
+        x = int(rng.random() * (w - 2))
+        ln = int(14 + rng.random() * (h - 18))
+        wd = 1 if rng.random() < 0.7 else 2
+        for i in range(ln):
+            y = h - 2 - i
+            if rng.random() < 0.06:
+                x = min(w - wd, max(0, x + (1 if rng.random() < 0.5 else -1)))
+            f = i / ln
+            d[y, x:x + wd] = np.maximum(d[y, x:x + wd], 1.0 if f < 0.45 else 1.0 - (f - 0.45) * 1.6)
+    cover(G_RUNS, d, '#3a3328', mottle=0.15)
+
+    # soot: a bloom rising from the bottom edge, widest at its foot, gone by the top
+    x0, y0, x1, y1 = G_SOOT
+    w, h = x1 - x0, y1 - y0
+    xs = (np.arange(w)[None, :] - w / 2) / (w / 2)
+    ys = np.arange(h)[:, None] / h
+    d = np.clip((1 - ys * 1.25) * (1 - np.abs(xs) ** 2 * (0.6 + ys)), 0, 1) * 0.75
+    d *= 0.6 + 0.8 * p.fbm(w, h, 6)
+    cover(G_SOOT, d, '#2a2722', mottle=0.15)
+
+    # algae: a corner patch, green-black in the crevice, olive at its creeping edge
+    x0, y0, x1, y1 = G_GREEN
+    w, h = x1 - x0, y1 - y0
+    r = np.sqrt((np.arange(w)[None, :] / w) ** 2 + (np.arange(h)[:, None] / h) ** 2 * 1.6)
+    edge = 0.8 + 0.35 * (p.fbm(w, h, 7) - 0.5) * 2
+    d = np.clip(1.05 - r / edge, 0, 1) * 1.1
+    cover(G_GREEN, np.clip(d - 0.15, 0, 1), '#3e4a2e', mottle=0.3)
+    cover(G_GREEN, np.clip(d * 1.4 - 0.75, 0, 1), '#1f2618')
+
+    p.posterize(32)
+    return p.save(path, 'T_PeterGrime_D', alpha=alpha)
+
+
+def grime_decals(mat_g):
+    """
+    The back wall's weather outside (atlas G, 6 mm proud of the brick, facing the yard): rising
+    damp along its foot either side of the step (each 1.28 m run a different cut of the strip),
+    streaks under the kitchen window's sill and down from the door lintel's ends, a soot bloom
+    over the door head, algae in the corners. Joined into SM_PH_Shell as its alpha-tested slot.
+    """
+    m = pk.PMesh(atlas=NG, density=100)
+    zd = Z0 - T - 0.006
+
+    def decal(xa, xb, y0, y1, r, u0=0.0, u1=1.0):
+        """A quad on the wall's outside from x xa (east) to xb (west), y0..y1; u0..u1 of region r."""
+        m.quad([TR(xa, y0, zd), TR(xb, y0, zd), TR(xb, y1, zd), TR(xa, y1, zd)], r, [(u0, 0), (u1, 0), (u1, 1), (u0, 1)])
+
+    # rising damp: the yard is 0.34 below the floor; 0.36 m of it, in runs of up to 1.28 m
+    cuts = (0.0, 0.37, 0.71, 0.18, 0.55)
+    k = 0
+    for (a, b) in ((X1 + T, BACK_DOOR[1]), (BACK_DOOR[0], X0 - T)):
+        x = a
+        while x - b > 0.05:
+            nx = max(b, x - 1.28 * (0.6 + 0.4 * ((k * 7) % 3) / 2))
+            u0 = cuts[k % len(cuts)]
+            span = (x - nx) / 1.28
+            decal(x, nx, -0.345, -0.345 + 0.32 * (1.1 + 0.15 * (k % 2)), G_DAMP, u0 * (1 - span), u0 * (1 - span) + span)
+            x = nx
+            k += 1
+    # streaks under the kitchen window's sill (its bottom at SILL + 0.03) and from the lintels' ends
+    decal(KITCHEN_WIN[1] + 0.04, KITCHEN_WIN[0] - 0.04, SILL + 0.03 - 0.62, SILL + 0.03, G_RUNS)
+    decal(BACK_DOOR[1] + 0.12, BACK_DOOR[1] - 0.0, DOOR_H - 0.5, DOOR_H, G_RUNS, 0.1, 0.32)
+    decal(BACK_DOOR[0] + 0.0, BACK_DOOR[0] - 0.12, DOOR_H - 0.38, DOOR_H, G_RUNS, 0.6, 0.82)
+    decal(KITCHEN_WIN[1] + 0.12, KITCHEN_WIN[1], HEAD - 0.44, HEAD, G_RUNS, 0.4, 0.62)
+    # soot over the door head (above the lintel: DOOR_H + 0.14), under the window's lintel too
+    decal(BACK_DOOR[1] + 0.2, BACK_DOOR[0] - 0.2, DOOR_H + 0.14, DOOR_H + 0.14 + 0.42, G_SOOT)
+    # algae: the corners where the side walls meet the house, at the foot
+    decal(X1 + T, X1 + T - 0.6, -0.345, -0.345 + 0.6, G_GREEN)
+    decal(X0 - T + 0.6, X0 - T, -0.345, -0.345 + 0.6, G_GREEN, 1.0, 0.0)
+    return m.to_object('SM_PH_Shell_Grime', mat_g)
+
+
+# ---------------------------------------------------------------------------
 # geometry helpers
 # ---------------------------------------------------------------------------
 
@@ -1217,7 +1349,7 @@ def wallpaper_pick(wall, cu, cv, hall_mesh):
     return Pick(A_WALLPAPER, flip)
 
 
-def shell(mat, mat_b, mat_h):
+def shell(mat, mat_b, mat_h, mat_g):
     m = pk.PMesh(density=100)
     mh = pk.PMesh(density=100)
     # floors: boards everywhere but the kitchen's lino (SM_PH_Lino, its own piece: tile underfoot)
@@ -1249,32 +1381,43 @@ def shell(mat, mat_b, mat_h):
     # north (back) wall, inner face toward +z; u = x running east, v = height
     ops_n = [(BACK_DOOR[0], BACK_DOOR[1], 0, DOOR_H), (KITCHEN_WIN[0], KITCHEN_WIN[1], SILL + 0.1, HEAD)]
     tiled(m, (0, 0, Z0), (1, 0, 0), (0, 1, 0), [X0, X1, BACK_DOOR[0], BACK_DOOR[1], KITCHEN_WIN[0], KITCHEN_WIN[1], 0.9, KITCHEN_X],
-          [0, DADO, COUNTER_H, 1.5, SILL + 0.1, HEAD, DOOR_H, H], wall_region_fn(lambda u: u > 0.9, 'n'), 0.6, 0.6, opening_skip(ops_n))
+          [0, DADO, COUNTER_H, 1.5, SILL + 0.1, HEAD, DOOR_H, H, H + WALL_OVER], wall_region_fn(lambda u: u > 0.9, 'n'), 0.6, 0.6, opening_skip(ops_n))
     # south (front) wall, inner face toward -z; u runs west (x decreasing): origin at X1
     ops_s = [(X1 - FRONT_DOOR[1], X1 - FRONT_DOOR[0], 0, DOOR_H), (X1 - FRONT_WIN[1], X1 - FRONT_WIN[0], SILL, HEAD)]
     tiled(m, (X1, 0, Z1), (-1, 0, 0), (0, 1, 0), [0, X1 - X0, X1 - FRONT_DOOR[1], X1 - FRONT_DOOR[0], X1 - FRONT_WIN[1], X1 - FRONT_WIN[0]],
-          [0, DADO, SILL, HEAD, DOOR_H, H], wall_region_fn(lambda u: False, 's'), 0.6, 0.6, opening_skip(ops_s))
+          [0, DADO, SILL, HEAD, DOOR_H, H, H + WALL_OVER], wall_region_fn(lambda u: False, 's'), 0.6, 0.6, opening_skip(ops_s))
     # west wall, inner face toward +x; u runs south (z increasing) from Z0
     ops_w = [(LIVING_WIN[0] - Z0, LIVING_WIN[1] - Z0, SILL, HEAD)]
-    tiled(m, (X0, 0, Z0), (0, 0, 1), (0, 1, 0), [0, Z1 - Z0, LIVING_WIN[0] - Z0, LIVING_WIN[1] - Z0], [0, DADO, SILL, HEAD, H],
+    tiled(m, (X0, 0, Z0), (0, 0, 1), (0, 1, 0), [0, Z1 - Z0, LIVING_WIN[0] - Z0, LIVING_WIN[1] - Z0], [0, DADO, SILL, HEAD, H, H + WALL_OVER],
           wall_region_fn(lambda u: False, 'w'), 0.6, 0.6, opening_skip(ops_w))
     # east wall, inner face toward -x; u runs north (z decreasing) from Z1
     ops_e = [(Z1 - INNER_DOOR[1], Z1 - INNER_DOOR[0], 0, DOOR_H)]
     tiled(m, (X1, 0, Z1), (0, 0, -1), (0, 1, 0), [0, Z1 - Z0, Z1 - INNER_DOOR[1], Z1 - INNER_DOOR[0], Z1 - (-2.4)],
-          [0, DADO, COUNTER_H, 1.5, DOOR_H, H], wall_region_fn(lambda u: False, 'e'), 0.6, 0.6, opening_skip(ops_e))
+          [0, DADO, COUNTER_H, 1.5, DOOR_H, H, H + WALL_OVER], wall_region_fn(lambda u: False, 'e'), 0.6, 0.6, opening_skip(ops_e))
     # the kitchen's east wall above the counter: tiles behind the cooker
     # (the cooker covers x 3.15-3.8 on the north wall; tiles there come from the north wall)
 
     # reveals: the wall's thickness round every opening (gloss on door jambs, paint on window reveals)
+    def jamb(corners, lo, hi, r, flip):
+        """A tall reveal face in rows as tall as its region is at 100 px/m (A_GLOSS: 16 px, 0.16 m),
+        so the paint's chips stay chips instead of stretching into 12 cm dashes down a 2 m jamb.
+        `corners(y0, y1)` gives the row's quad (depth along u, height along v)."""
+        x0, y0, x1, y1 = r
+        rh = (y1 - y0) / 100
+        uw = min(1.0, T / ((x1 - x0) / 100))
+        rows = max(1, round((hi - lo) / rh))
+        for k in range(rows):
+            q = corners(lo + (hi - lo) * k / rows, lo + (hi - lo) * (k + 1) / rows)
+            uvs = [(0, 0), (uw, 0), (uw, 1), (0, 1)]
+            if flip:
+                q, uvs = q[::-1], uvs[::-1]
+            m.quad(q, r, uvs)
+
     def reveal_ns(z_in, sgn, a, b, lo, hi, r):
         zo = z_in + sgn * T  # outside face
         # jambs
         for x, nx in ((a, 1), (b, -1)):
-            p0, p1 = (x, lo, z_in), (x, lo, zo)
-            q = [TR(x, lo, z_in), TR(x, lo, zo), TR(x, hi, zo), TR(x, hi, z_in)]
-            if (nx > 0) == (sgn > 0):
-                q = q[::-1]
-            m.quad(q, r)
+            jamb(lambda y0, y1, x=x: [TR(x, y0, z_in), TR(x, y0, zo), TR(x, y1, zo), TR(x, y1, z_in)], lo, hi, r, (nx > 0) == (sgn > 0))
         # head
         q = [TR(a, hi, z_in), TR(a, hi, zo), TR(b, hi, zo), TR(b, hi, z_in)]
         if sgn < 0:
@@ -1294,10 +1437,7 @@ def shell(mat, mat_b, mat_h):
     def reveal_we(x_in, sgn, a, b, lo, hi, r):
         xo = x_in + sgn * T
         for z, nz in ((a, 1), (b, -1)):
-            q = [TR(x_in, lo, z), TR(x_in, hi, z), TR(xo, hi, z), TR(xo, lo, z)]
-            if (nz > 0) != (sgn > 0):
-                q = q[::-1]
-            m.quad(q, r)
+            jamb(lambda y0, y1, z=z: [TR(x_in, y0, z), TR(xo, y0, z), TR(xo, y1, z), TR(x_in, y1, z)], lo, hi, r, (nz > 0) == (sgn > 0))
         q = [TR(x_in, hi, a), TR(x_in, hi, b), TR(xo, hi, b), TR(xo, hi, a)]
         if sgn > 0:
             q = q[::-1]
@@ -1391,7 +1531,7 @@ def shell(mat, mat_b, mat_h):
     for (cx, cz, w, d, r) in ((1.78, -2.42, 0.64, 0.52, B_LEAK), (1.55, 0.35, 0.56, 0.42, B_SCORCH), (2.55, -1.85, 0.5, 0.38, B_SCORCH)):
         pts = [(cx - w / 2, H - 0.003, cz - d / 2), (cx + w / 2, H - 0.003, cz - d / 2), (cx + w / 2, H - 0.003, cz + d / 2), (cx - w / 2, H - 0.003, cz + d / 2)]
         md.quad([TR(*q) for q in pts], r)
-    join(ob, md.to_object('SM_PH_Shell_Decals', mat_b), mh.to_object('SM_PH_Shell_Wear', mat_h))
+    join(ob, md.to_object('SM_PH_Shell_Decals', mat_b), mh.to_object('SM_PH_Shell_Wear', mat_h), grime_decals(mat_g))
     return ob, pk.ucx('SM_PH_Shell', cols)
 
 
@@ -1499,6 +1639,16 @@ def yard(mat):
         du = (0, 0, -1) if sgn > 0 else (0, 0, 1)
         tiled(m, o, du, (0, 1, 0), [0, 4.6], [0, 1.9], lambda u, v: A_BRICK, 0.64, 0.64)
         gbox(m, (x - sgn * 0.12, yl + 1.92, (zs + zf) / 2), (0.28, 0.06, 4.6), A_PAVING)
+    # the neighbours' back walls either side, over the yard walls (a terrace runs on: from the
+    # yard the corner of the house never shows sky past it), each with its kitchen window, dark
+    for xa, sgn in ((X1 + T, 1), (X0 - T, -1)):
+        # 2 cm behind the house's brick and 0.15 m under it, so the joint has brick behind it, not sky
+        o = (xa + 3.0, yl, zs + 0.02) if sgn > 0 else (xa + 0.15, yl, zs + 0.02)
+        tiled(m, o, (-1, 0, 0), (0, 1, 0), [0, 3.15], [0, 2.8 - yl], lambda u, v: A_BRICK, 0.64, 0.64)
+        wx = xa + sgn * 1.7
+        gbox(m, (wx, yl + 0.34 + SILL + 0.55, zs - 0.01), (0.95, 1.1, 0.02), A_DARK, skip=('+z',))
+        gbox(m, (wx, yl + 0.34 + SILL - 0.03, zs - 0.05), (1.05, 0.06, 0.1), A_PAVING, skip=('+z',))
+        gbox(m, (wx, yl + 0.34 + SILL + 1.17, zs - 0.03), (1.15, 0.14, 0.06), A_PAVING, skip=('+z',))
     # the fence across the end: boards on rails, posts, one board split
     tiled(m, (X0 - T, yl, zf), (1, 0, 0), (0, 1, 0), [0, X1 - X0 + 2 * T], [0, 1.85], lambda u, v: A_FENCE, 0.64, 0.92)
     for x in np.linspace(X0 - T + 0.05, X1 + T - 0.05, 5):
@@ -1989,11 +2139,12 @@ def door(mat, emat, coll, name, glazed=False):
         # the upper half is glass in a wired frame: a 2 x 2 pane, a curtain behind it
         m.box((0, -t / 2 - 0.003, 1.55), (0.6, 0.006, 0.66), A_GLOSS)
         e = pk.PMesh(density=100)
-        e.grid(lambda u, v: Vector((-0.27 + 0.54 * u, -t / 2 - 0.007, 1.25 + 0.6 * v)), 2, 2, A_SKY)
+        # (1 cm proud of the frame: at 4 mm the snapped pane z-fought its frame in halves)
+        e.grid(lambda u, v: Vector((-0.27 + 0.54 * u, -t / 2 - 0.012, 1.25 + 0.6 * v)), 2, 2, A_SKY)
         ep = e.to_object('emit_pane', emat, coll)
         emits.append(ep)
-        m.box((0, -t / 2 - 0.009, 1.55), (0.02, 0.004, 0.6), A_GLOSS)
-        m.box((0, -t / 2 - 0.009, 1.55), (0.54, 0.004, 0.02), A_GLOSS)
+        m.box((0, -t / 2 - 0.016, 1.55), (0.02, 0.006, 0.6), A_GLOSS)
+        m.box((0, -t / 2 - 0.016, 1.55), (0.54, 0.006, 0.02), A_GLOSS)
     ob = m.to_object(name, mat, coll)
     for e in emits:
         e.parent = ob
@@ -2070,6 +2221,16 @@ def main():
     mat_a = pk.make_material('M_PeterHome', img_a)
     mat_b = pk.make_material('M_PeterHomeProps', img_b)
     mat_h = pk.make_material('M_PeterHall', img_h)
+    img_g = paint_grime(os.path.join(ROOT, 'art/textures/T_PeterGrime_D.png'))
+    mat_g = pk.make_material('M_PeterGrime', img_g)
+    # alpha clip (glTF alphaMode MASK): the grime's dithered coverage through "greater than 0.5"
+    nt = mat_g.node_tree
+    gtex = [n for n in nt.nodes if n.type == 'TEX_IMAGE'][0]
+    gt = nt.nodes.new('ShaderNodeMath')
+    gt.operation = 'GREATER_THAN'
+    gt.inputs[1].default_value = 0.5
+    nt.links.new(gtex.outputs['Alpha'], gt.inputs[0])
+    nt.links.new(gt.outputs[0], nt.nodes.get('Principled BSDF').inputs['Alpha'])
     emat = pk.make_material('M_PeterHome_Emit', img_a)
     bsdf = emat.node_tree.nodes.get('Principled BSDF')
     tex = [n for n in emat.node_tree.nodes if n.type == 'TEX_IMAGE'][0]
@@ -2077,7 +2238,7 @@ def main():
     bsdf.inputs['Emission Strength'].default_value = 1.0
     coll = bpy.context.scene.collection
 
-    level = [shell(mat_a, mat_b, mat_h), lino(mat_a), kitchen(mat_a), yard(mat_a), city(mat_a), kids_corner(mat_b)]
+    level = [shell(mat_a, mat_b, mat_h, mat_g), lino(mat_a), kitchen(mat_a), yard(mat_a), city(mat_a), kids_corner(mat_b)]
     props2 = [rug(mat_a), fridge(mat_a, mat_b), badge(mat_b), dining_table(mat_a, mat_b), dining_chair(mat_a), sofa(mat_a), armchair(mat_a),
               plate_stack(mat_b), plate(mat_b), squash_jug(mat_b), star_sticker(mat_b)]
     props3 = [tv_cabinet(mat_a, emat, coll), pendant_shade(mat_a, emat, coll), floor_lamp(mat_a, emat, coll), window(mat_a, emat, coll),
@@ -2128,6 +2289,7 @@ def main():
     img_a.filepath = '//../textures/T_PeterHome_D.png'
     img_b.filepath = '//../textures/T_PeterHomeProps_D.png'
     img_h.filepath = '//../textures/T_PeterHall_D.png'
+    img_g.filepath = '//../textures/T_PeterGrime_D.png'
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'art/source/SM_PeterHome.blend'), relative_remap=True)
 

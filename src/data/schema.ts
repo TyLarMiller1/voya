@@ -526,6 +526,12 @@ export interface SceneDef {
    */
   beats?: Record<string, BeatDef[]>;
   /**
+   * Dust turning in the light (P.2's dawn beams: flat/dustMotes.ts), by volume id: a box
+   * (`centre`, `half` extents; world frame, metres) and its `share` of the scene's motes (0..1,
+   * the shares adding up to 1). Exported as DT_DustVolumes (Unreal: one Niagara box emitter per row).
+   */
+  dust?: Record<string, DustVolumeDef>;
+  /**
    * The scene's room tone level 0..1 (AudioSystem.setRoomTone), applied as it enters, before
    * its enter() (which may still override it for a scripted entry). Absent = 1. Every scene
    * exit resets it to 1 (SceneManager.resetSceneState). DT_Scenes RoomTone.
@@ -725,6 +731,14 @@ export interface PathDef {
   points: Vec3Tuple[];
   speed: number;
   start?: number;
+}
+
+/** One dust volume (scenes.json `dust`): a box of drifting motes. */
+export interface DustVolumeDef {
+  centre: Vec3Tuple;
+  half: Vec3Tuple;
+  share: number;
+  note?: string;
 }
 
 /** One beat of a scene timeline (scenes.json `beats`). */

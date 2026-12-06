@@ -10,14 +10,8 @@ test_done,Test complete — head back,5
 p1_closet,Hide in your closet. Keep the TV on.,5
 p1_still,Hold still.,5
 1_4_say_hi_kids,Say hi to the kids,5
-1_4_say_hi_june,Say hi to June,5
-1_4_talk_milo,Say hi to Milo,5
-1_4_play_count,Play along: turn away and count for June,5
-1_4_play_seek,Find June's star,5
-1_4_plates,Give Dana a hand with the plates,5
-1_4_set_plates,Lay the table,5
-1_4_squash,Fetch the squash from the fridge,5
-1_4_set_squash,Take the squash to the table,5
+1_4_play_june,Play with June,5
+1_4_help_dana,Help Dana set the table,5
 1_4_find_peter,Go and sit with Peter out back,5
 1_1_take_suit,Take your suit,5
 1_1_check_locks,Check the locks,5
