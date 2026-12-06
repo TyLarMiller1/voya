@@ -255,6 +255,19 @@
     "battery": {
       "text": "Stand still to save the battery.",
       "seconds": 7
+    },
+    "look": {
+      "keys": [
+        { "key": "MOUSE", "label": "LOOK", "pad": "{look}" }
+      ],
+      "seconds": 6
+    },
+    "crouch": {
+      "keys": [
+        { "actions": ["crouch"], "label": "CROUCH", "pad": "{button}" }
+      ],
+      "text": "Stay low to hide.",
+      "seconds": 7
     }
   }
 }

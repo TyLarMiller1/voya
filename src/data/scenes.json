@@ -375,7 +375,7 @@
           "yaw": 180
         },
         "closet": {
-          "pos": [0, 0, -8.02],
+          "pos": [0, 0, -7.7],
           "yaw": 180
         }
       },
@@ -519,6 +519,9 @@
             -3.8
           ],
           "model": "model.figure"
+        },
+        "hold_backlight": {
+          "pos": [-1.25, 1.75, -2.1]
         }
       },
       "beats": {
@@ -527,7 +530,7 @@
             "t": 0.9,
             "id": "door_crack",
             "duration": 2.4,
-            "note": "The closet door, not latched, eases back to its crack (15 deg over the duration); a soft creak at the door (sfx.p1.creak, 0.35, uncaptioned)."
+            "note": "The closet door, not latched, eases back to its crack (20 deg over the duration: p1.ts CRACK_DEG); a soft creak at the door (sfx.p1.creak, 0.35, uncaptioned)."
           },
           {
             "t": 3.6,

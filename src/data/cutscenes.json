@@ -37,7 +37,7 @@
     "p1_closet": {
       "lockInput": true,
       "skippable": true,
-      "duration": 12.0,
+      "duration": 11.0,
       "actors": ["mother", "leah"],
       "events": [
         { "t": 0, "do": "emit", "event": "p1.closet_setup" },
@@ -51,13 +51,13 @@
         { "t": 3.6, "name": "single", "do": "camera", "mode": "third", "from": { "pos": [0.05, 0.88, -7.7], "lookAt": [-0.2, 0.97, -7.22], "fov": 36 }, "to": { "pos": [0.03, 0.88, -7.66], "lookAt": [-0.2, 0.97, -7.22], "fov": 33 }, "duration": 3.4, "ease": "inOut" },
         { "t": 7.0, "do": "emit", "event": "p1.closet_close" },
         { "t": 7.0, "name": "crack", "do": "camera", "mode": "third", "from": { "pos": [0.12, 0.72, -7.98], "lookAt": [-0.17, 0.98, -7.1], "fov": 42 }, "to": { "pos": [0.11, 0.72, -7.97], "lookAt": [-0.15, 0.96, -7.1], "fov": 40 }, "duration": 2.4, "ease": "out" },
-        { "t": 8.7, "do": "sound", "asset": "sfx.p1.door", "volume": 0.9 },
-        { "t": 9.4, "do": "objective", "id": "p1_still" },
-        { "t": 9.4, "do": "flag", "key": "p1_in_closet", "value": true },
-        { "t": 9.4, "do": "emit", "event": "p1.hold_still" },
-        { "t": 9.4, "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut" },
-        { "t": 9.4, "do": "music", "action": "fade", "duration": 2.5 },
-        { "t": 9.4, "do": "post", "param": "vignette", "to": 1.15, "duration": 2 }
+        { "t": 8.3, "do": "sound", "asset": "sfx.p1.door", "volume": 0.9 },
+        { "t": 8.4, "do": "objective", "id": "p1_still" },
+        { "t": 8.4, "do": "flag", "key": "p1_in_closet", "value": true },
+        { "t": 8.4, "do": "emit", "event": "p1.hold_still" },
+        { "t": 8.4, "do": "camera", "mode": "first", "duration": 1.4, "ease": "inOut" },
+        { "t": 8.4, "do": "music", "action": "fade", "duration": 2.5 },
+        { "t": 8.4, "do": "post", "param": "vignette", "to": 1.15, "duration": 2 }
       ]
     },
     "p2_morning": {
