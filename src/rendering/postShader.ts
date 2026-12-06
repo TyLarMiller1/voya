@@ -155,7 +155,7 @@ void main() {
   float shift = (sin(uTime * 1.3 + rowT * 5.0) * 0.22 + sin(uTime * 0.37 + rowT * 17.0) * 0.14) * dmg;
   shift += (lineRnd - 0.5) * 0.12 * dmg * (1.0 + 4.0 * uTapeDamage);
 
-  // tracking band: an event, not an overlay (ART r7 #9: a 0.3 floor kept it on screen almost
+  // tracking band: an event, not an overlay (a 0.3 floor kept it on screen almost
   // always, across faces in cutscene singles). Time runs in BAND_SLOT s slots; a slot holds one
   // band with odds BAND_ODDS (more with tape damage), never two slots running (so bands are
   // usually 40-120 s apart, about 75 s on average, mostly a clean picture), at a random moment

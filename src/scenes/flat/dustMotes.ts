@@ -3,7 +3,7 @@ import { createGlowMaterial } from '../../assets/placeholderModels';
 
 /**
  * Dust in a beam of light (P.2's dawn: the bedroom window's light across the first shot, the
- * shaft on the two dead sets; FEEL r6 #3, ART r6 #5). Each mote is a pair of tiny crossed glow
+ * shaft on the two dead sets). Each mote is a pair of tiny crossed glow
  * quads (one facing z, one facing x, so it reads from any side) in one merged mesh and one
  * draw call; every frame the positions are rewritten in place (no allocation): a slow wander
  * round its home point (rise and sink, never fall), and a size that swells and shrinks to

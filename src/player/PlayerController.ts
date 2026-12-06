@@ -104,7 +104,7 @@ const damp = (cur: number, target: number, rate: number, dt: number): number => 
 export const BREATH_ATTACK = 2.2;
 export const BREATH_RELEASE = 0.8;
 /**
- * P2 round 2 (FEEL 8): the release depends on how deep the effort went (the
+ * P2 round 2: the release depends on how deep the effort went (the
  * most stamina spent since she was last rested). A run that emptied her keeps
  * BREATH_RELEASE (stamina takes ~6.6 s to come back, the body lags it ~1 s);
  * a shallower one refills in 3-4 s and her breath died with it (stopped at 46 %:
@@ -115,7 +115,7 @@ export const BREATH_RELEASE_SHALLOW = 0.3;
 export const BREATH_DEPTH_SHALLOW = 0.5;
 export const BREATH_DEPTH_FULL = 1;
 /**
- * P2 round 3 (FEEL 8): after an all-out run (depth from BREATH_TAIL_DEPTH up) the
+ * P2 round 3: after an all-out run (depth from BREATH_TAIL_DEPTH up) the
  * release has a second, slow stage: BREATH_RELEASE while she is still gasping, easing
  * to BREATH_TAIL_RELEASE as her breath falls under BREATH_TAIL_FROM. Breath went
  * 0.94 -> 0.22 in 3.6 s and was gone by ~7 s; now about 0.35 at 5 s, 0.1 at ~9 s and
@@ -145,7 +145,7 @@ export function breathRelease(depth: number, intensity = 1): number {
 export const EDGE_CONFIRM_FRAMES = 2;
 export const LAND_MIN_GAP = 0.25;
 /**
- * A landing's loudness by how far she fell (FEEL r7 #2): [drop in metres, footstep intensity],
+ * A landing's loudness by how far she fell: [drop in metres, footstep intensity],
  * linear between points. It was 0.6 + 0.22 x speed, so walking off a 0.9 m stoop (4.2 m/s)
  * hit 1.52, near the top of STEP_LEVELS with the full thump and a double footfall: -14 dBFS
  * RMS, 10-13 dB over her walking steps. Now a drop just past the step height is a firm step,
@@ -215,8 +215,8 @@ export function softLimit(v: number, lo: number, hi: number, soft: number, delta
 /**
  * One frame of look input into `out` (yaw/pitch, radians; pure, allocation-free, unit-tested):
  * the mouse/stick deltas as Input gives them (`dx`, `dy`: subtracted, so +dy looks down), Invert Y
- * applied BEFORE the look limit, so the soft band always damps the move actually made. (ENG r1:
- * the band was handed the un-inverted dy, so with Invert Y it damped moves away from the edge
+ * applied BEFORE the look limit, so the soft band always damps the move actually made
+ * (the band was handed the un-inverted dy, so with Invert Y it damped moves away from the edge
  * and let moves into it run to a hard stop: the closet crack became a wall.)
  */
 export function applyLook(out: { yaw: number; pitch: number }, dx: number, dy: number, invertY: boolean, limit: LookLimit | null): void {

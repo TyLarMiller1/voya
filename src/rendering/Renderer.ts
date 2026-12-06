@@ -276,7 +276,7 @@ export class PS1Renderer {
 
   /**
    * Make a freshly entered scene's first visible frames cheap: SceneManager calls this while
-   * the screen is fully black, before the fade-in starts (ENG/FEEL r3 #4: 260-800 ms frames
+   * the screen is fully black, before the fade-in starts (260-800 ms frames
    * landed at fade 0.97-0.3 after every load, all of it GL work: shader programs linked and
    * textures and buffers uploaded on first draw).
    *  1. compile(): every material in the graph gets its program for the scene's current lights
@@ -292,7 +292,7 @@ export class PS1Renderer {
    *  4. The PS1 pass and a one-pixel read-back: the GPU work is finished here, not queued
    *     behind the first fade-in frame (measured: without it the hitch only moved one frame on).
    *     The "GL Driver Message ... GPU stall due to ReadPixels" lines headless Chrome prints
-   *     (ENG r5 #10) are not this read-back: under SwiftShader the compositor reads every WebGL
+   *     Are not this read-back: under SwiftShader the compositor reads every WebGL
    *     frame back, and a bare page that only clears a canvas prints the same four lines
    *     (Chrome's per-process cap); with this read-back replaced by gl.finish() or by no sync
    *     at all, the game still printed exactly four. A real GPU composites without it.
@@ -415,7 +415,7 @@ export class PS1Renderer {
    * fixed light set, the world's fog `fog`, the depth cleared, like
    * render()), so a prop a scene hands to Leah's arms (P.1's TV, 1.1's suit, 1.2's screen:
    * ViewArms.attach reparents it into the overlay with its own materials) neither links a
-   * program nor builds a pipeline when it reaches her hands (ENG r7 #1: 156-466 ms on those
+   * program nor builds a pipeline when it reaches her hands (156-466 ms on those
    * beats). Hidden objects are covered too (a prop may wait hidden until it is taken). Each mesh is stood in for by a throwaway proxy in `into` sharing its
    * geometry, material(s), skeleton or instance buffers and its world matrix (the world graph is
    * never touched), one per material + vertex layout + kind; drawn into the 320x240 target, then
@@ -585,7 +585,7 @@ function hasImage(t: THREE.Texture): boolean {
 }
 
 /**
- * Tape black (ART r3 #11): a VHS deck on a CRT never shows digital black. Where the fade
+ * Tape black: a VHS deck on a CRT never shows digital black. Where the fade
  * covers the picture (scene changes, the black under a title or chapter card, the end
  * screen), the post pass now draws the tape's own noise floor instead of RGB 0: about
  * RGB 9-10 (0.037) with a crawling luma grain (+-0.016 at 24 Hz, like the picture's), the

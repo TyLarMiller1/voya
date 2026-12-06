@@ -17,7 +17,7 @@
  * Per frame it allocates nothing. The boxes a scene tests every frame are records in one
  * Float64Array (CULL_STRIDE numbers each: minX, maxX, minZ, maxZ, minY, maxY, the home zone
  * mask and the far distance: `CB_*`), passed as the array and an offset (`boxVisible`); the
- * eye is a Float64Array too. ENG r6 #3: passing seven doubles per batch to a call V8 did not
+ * eye is a Float64Array too. Passing seven doubles per batch to a call V8 did not
  * inline boxed every one of them (1.1b's cull: ~19 kB of heap numbers a frame); an array and
  * a small integer are never boxed. `visible()` / `visiblePoint()` keep the plain-number API for
  * setup and tests (they go through a scratch record).

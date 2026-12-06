@@ -397,7 +397,7 @@ export class SceneManager {
       const why = ctx.data.scenes.scenes[id] ? `scene "${id}" has no scene file yet` : `unknown scene "${id}"`;
       // keep playing the current scene if there is one being played; an empty screen, or the
       // title backdrop (CONTINUE / a request from the title flow: Game.begin is about to start
-      // play in it, and the title street is not a place to play: no floor, ENG r6 #1), takes
+      // play in it, and the title street is not a place to play: no floor), takes
       // the fallback (production: onMissing, back to the title)
       if (this.current && !this.entry?.backdrop) {
         console.warn(`[scenes] ${why}; staying in "${this.current.id}"`);
@@ -447,7 +447,7 @@ export class SceneManager {
       ctx.events.emit('scene:enter', { id });
       if (opts.autosave) ctx.save.write({ scene: id, spawn: opts.spawn });
       // the old scene's file assets go, unless this scene or the title backdrop lists them or
-      // anything in this scene still uses them (ENG r2 #7: the cache grew with the demo)
+      // anything in this scene still uses them (the cache grew with the demo)
       this.releaseAssets(scene);
       // warm the GPU while the screen is still black: programs, textures, buffers (Renderer.warm)
       this.warm(scene);

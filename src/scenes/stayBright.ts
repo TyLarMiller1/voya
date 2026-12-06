@@ -22,15 +22,15 @@ import { ApartmentSet, aptAnchor, apartmentBake, apartmentLight, type AptBake, t
  *    5-6 LU under the dialogue anchor.
  *  - Control comes back on the wake's glide, with the broadcast still running in the room.
  *    The first objective ("Take your suit", and its chime) waits for the broadcast to end, after
- *    Leah's "No more fear. Sure." (FEEL r8 #4: it used to land on the glide, under the anchor's
+ *    Leah's "No more fear. Sure." (it used to land on the glide, under the anchor's
  *    line that sets up the world), unless she reaches for the routine first (the suit, a lock):
  *    then it comes with her hand.
- *    The broadcast is not a progression sequence, so no prompt waits for it (FEEL r3 #2:
- *    a held prompt refused the suit for ~8 s); the photo, the one interactable that would
+ *    The broadcast is not a progression sequence, so no prompt waits for it
+ *    (a held prompt refused the suit for ~8 s); the photo, the one interactable that would
  *    cut it (its cutscene stops the main channel), waits for its end. When the broadcast
  *    ends the programme starts round again: the picture jolts (a tear, the set's light
  *    spikes), its drone comes up ("[The TV drones on]" a little later).
- *  - Objectives are the morning's real goals only (FEEL r7 #3: the TV used to be an objective
+ *  - Objectives are the morning's real goals only (the TV used to be an objective
  *    that broke into the lock routine the moment the broadcast ended, then came back prefixed
  *    "It won't go off. ..." on every step: six changes in ~40 s): the suit, the locks, the
  *    second check, the door. The TV is a diegetic beat: its prompt, its OSD and its captions.
@@ -41,7 +41,7 @@ import { ApartmentSet, aptAnchor, apartmentBake, apartmentLight, type AptBake, t
  *  - The TV cannot be turned off (`1_1.tv`, prompt "Try the power", from the moment she is up):
  *    the switch clicks ("[Click. POWER LOCKED]", scenes.json sound `tv_power`) and a big opaque
  *    OSD band fills the bottom of the picture (a padlock and POWER LOCKED, legible at 320x240
- *    from the prompt: FEEL r6 #1). While the broadcast runs that is all (FEEL r7: the set used to
+ *    from the prompt). While the broadcast runs that is all (the set used to
  *    give no answer at all for its 16.5 s): the band holds LOCKED_OSD_SECONDS over the anchor,
  *    who talks on. After the broadcast the press goes on to MUTE (the struck speaker band, "[MUTE.
  *    The TV falls silent]") for MUTE_SECONDS.
@@ -57,8 +57,8 @@ import { ApartmentSet, aptAnchor, apartmentBake, apartmentLight, type AptBake, t
  *    leaves the hook. Locks (`1_1.lock`): each of the three is tried (a twist that holds,
  *    a rattle, the chain jingling); a round is all three and sets `1_1_locks_once`, which
  *    swaps the three for their `1_1_recheck_*` twins ("Check them again"): one press runs
- *    her hands over all three in quick clipped takes under one caption (recheck(), FEEL r6
- *    #4), then `1_1_locks_done`. The objective always names what is left.
+ *    her hands over all three in quick clipped takes under one caption (recheck()),
+ *    then `1_1_locks_done`. The objective always names what is left.
  *  - The door (`1_1.leave`, needs both): `1_1_leave` plays (unlocking, her fingers on the
  *    photo frame, the door opening into black), then the next scene in order.
  *
@@ -81,7 +81,7 @@ let MUTE_AT = 1.1;
 /** A press during the broadcast: POWER LOCKED holds this long over the picture, then goes (s). */
 let LOCKED_OSD_SECONDS = 1.8;
 /**
- * The locks' second round (FEEL r6 #4: six identical presses read as busywork): one press on any
+ * The locks' second round (six identical presses read as busywork): one press on any
  * lock and her hands run over all three on their own, top down from the one she touched, each a
  * quicker take (A_LeahArms_* started RECHECK_FROM s in), RECHECK_STEP s apart, softer and a
  * little higher (RECHECK_VOL, RECHECK_RATE) than the first round's deliberate tries, under one
@@ -101,7 +101,7 @@ let CREAK_SPREAD = 5;
  * The beat of pure silence between the cut's caption ("[The TV falls silent]", subtitles.json
  * `sfx.apt.tv.blip`) going down and the dead set speaking: the scare's line lands only after
  * the caption has gone (scareAt = MUTE_AT + the caption's seconds + this), so the two never
- * share the screen (FEEL r4 #7) and the silence is read before it is broken.
+ * share the screen and the silence is read before it is broken.
  */
 let SCARE_GAP = 0.7;
 /** The room dropping out (s): fast, but a fade, never a click. */
@@ -275,7 +275,7 @@ export default class StayBright extends BaseScene {
     // black until the wake-up opens her eyes (scenes.json fadeIn 0; the cutscene fades)
     ctx.fade.cut(1);
     // standing up from the couch, eyes still on the set and the table under it (not the bare
-    // wall above it: ART r5 #2): the wake-up's glide lands here
+    // wall above it): the wake-up's glide lands here
     ctx.player.pitch = -0.5;
     const s = this.set;
     this.t = 0;
@@ -393,7 +393,7 @@ export default class StayBright extends BaseScene {
         if (this.t >= this.creakNext && Array.isArray(payload?.pos)) {
           this.creakNext = this.t + CREAK_GAP + Math.random() * CREAK_SPREAD;
           const p = payload.pos as number[];
-          // the sound every time; its caption at most once per `cooldown` (subtitles.json, FEEL r5 #7)
+          // the sound every time; its caption at most once per `cooldown` (subtitles.json)
           // and never while a cutscene holds the camera
           ctx.audio.play('sfx.apt.floor.creak', { volume: CREAK_VOL, position: _v.set(p[0], p[1], p[2]), rate: 0.9 + Math.random() * 0.2, refDistance: 1.2, noCaption: ctx.cutscenes.isPlaying });
         }
@@ -515,7 +515,7 @@ export default class StayBright extends BaseScene {
   }
 
   /**
-   * Round two (FEEL r6 #4): one press re-checks all three, from the one she touched, in quick
+   * Round two: one press re-checks all three, from the one she touched, in quick
    * clipped takes (RECHECK_FROM s in, RECHECK_STEP apart), each lock's own sound softer and a
    * little higher, under one caption ("[Bolt, lock, chain. Still locked.]"). The compulsion
    * reads in the rhythm, not in three more chores.
@@ -568,7 +568,7 @@ export default class StayBright extends BaseScene {
 
   /**
    * The objective always names what is left of the morning's routine (the second check wins: it
-   * is a compulsion): the suit, the locks, the door. The TV is never one (FEEL r7 #3).
+   * is a compulsion): the suit, the locks, the door. The TV is never one.
    */
   private refreshObjective(ctx: GameContext): void {
     const suit = !!ctx.flags.get('1_1_suit_taken');

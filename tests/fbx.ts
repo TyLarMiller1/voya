@@ -257,6 +257,55 @@ export function fbxFacts(buf: Buffer): FbxFacts {
   };
 }
 
+/**
+ * Every texture path an FBX writes: each Texture's FileName and RelativeFilename, each Video's
+ * Filename, RelativeFilename and Properties70 Path (empty strings skipped), with where it came from.
+ */
+export function fbxTexturePaths(buf: Buffer): { where: string; path: string }[] {
+  const { nodes } = parseFbx(buf);
+  const out: { where: string; path: string }[] = [];
+  for (const e of child({ children: nodes }, 'Objects')?.children ?? []) {
+    if (e.name !== 'Texture' && e.name !== 'Video') continue;
+    const name = objName(e.props[1]);
+    const add = (field: string, v: FbxProp | undefined): void => {
+      if (typeof v === 'string' && v) out.push({ where: `${e.name} ${name} ${field}`, path: v });
+    };
+    for (const field of ['FileName', 'Filename', 'RelativeFilename']) add(field, child(e, field)?.props[0]);
+    add('Path', props70(e).get('Path')?.[0]);
+  }
+  return out;
+}
+
+/**
+ * charkit.fbx_texture_paths' contract for one FBX at `fbxDir`: every texture path is relative
+ * (no drive, no leading slash, no backslash), and resolves from the FBX's folder to an existing
+ * file directly in `texturesDir` (art/textures). `exists` is injected so the rule is testable.
+ */
+export function texturePathErrors(refs: { where: string; path: string }[], fbxDir: string, texturesDir: string, exists: (p: string) => boolean): string[] {
+  const errors: string[] = [];
+  const norm = (p: string): string => {
+    const parts: string[] = [];
+    for (const seg of p.split('/')) {
+      if (seg === '' || seg === '.') continue;
+      if (seg === '..') parts.pop();
+      else parts.push(seg);
+    }
+    return '/' + parts.join('/');
+  };
+  const dir = texturesDir.split('\\').join('/').replace(/\/+$/, '');
+  for (const r of refs) {
+    if (/^([A-Za-z]:)?[\\/]/.test(r.path) || r.path.includes('\\')) {
+      errors.push(`${r.where}: absolute or non-POSIX texture path ${r.path}`);
+      continue;
+    }
+    const abs = norm(fbxDir.split('\\').join('/') + '/' + r.path);
+    const parent = abs.slice(0, abs.lastIndexOf('/'));
+    if (parent !== norm(dir)) errors.push(`${r.where}: ${r.path} does not point into art/textures`);
+    else if (!exists(abs)) errors.push(`${r.where}: ${r.path} does not resolve (no ${abs.slice(abs.lastIndexOf('/') + 1)} in art/textures)`);
+  }
+  return errors;
+}
+
 /** charkit.fbx_frame_errors: the units and axes every Unreal FBX shares. */
 export function frameErrors(f: FbxFacts): string[] {
   const errors: string[] = [];

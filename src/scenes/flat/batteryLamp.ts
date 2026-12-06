@@ -8,7 +8,7 @@ import { createGlowMaterial } from '../../assets/placeholderModels';
  * soft halo round it so it reads at 320x240 (several pixels in the first-person hold).
  *
  * States (TvBattery's level, flat/tvBattery.ts): green while all is well (muted, so it never
- * outshouts the screens: ART r4 #11); amber, blinking at `blinkLow` Hz, once the battery is
+ * outshouts the screens); amber, blinking at `blinkLow` Hz, once the battery is
  * low; red, blinking at `blinkEmpty` Hz, below 45 % of `low`; off at 0. REDUCE FLASHING: a
  * slow smooth pulse instead of the on/off blink (never dark). `held` 0 (the scare's silence:
  * her own set black for a breath) puts it out with the screen.

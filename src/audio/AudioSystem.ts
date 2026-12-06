@@ -77,7 +77,7 @@ export interface PlayOptions {
   /** End at this AudioContext time with a 15 ms fade (a burst cut to its pattern step); default: plays out. */
   until?: number;
   /**
-   * Can be occluded (W-AUDIO4): the voice gets an occlusion low-pass and gain
+   * Can be occluded: the voice gets an occlusion low-pass and gain
    * that AudioHandle.setOcclusion(k) glides (k = 1: a wall between it and the
    * listener: OCCLUSION_DB and OCCLUSION_LP_HZ). The scene decides what blocks
    * it (a collision raycast from the listener). 3D sounds (`position`) only.
@@ -200,7 +200,7 @@ const ROOM_TONE_GAIN = 1;
  * dB from it (STEP_LEVELS). Round 8: 0.56 -> 0.42 (-2.5 dB; a concrete walk
  * ~-20 dBFS over 5 ms, peaks ~-14): the run's +6 dB had no room under the
  * -8 dBFS gameplay ceiling, so it came out of the walk (and the room bed).
- * P2 round 3 (FEEL 1): everything here then gets GAMEPLAY_MAKEUP_DB (+5) after
+ * P2 round 3: everything here then gets GAMEPLAY_MAKEUP_DB (+5) after
  * the body clipper: a walk ~-15 dBFS over 5 ms (-26 LUFS), a run ~-10 (-19 LUFS).
  */
 const STEP_WALK_GAIN = 0.42;
@@ -220,7 +220,7 @@ const STEP_WALK_GAIN = 0.42;
  * with the low-pass): at -9 they sat only ~2 dB over the room bed, felt as
  * nothing; now ~5 dB over the bed and still ~5.5 dB under a walk. The scuff
  * (0.25) and everything from a walk up are unchanged.
- * Round 8 (FEEL 5), measured at the output over 5 ms vs a concrete walk:
+ * Round 8, measured at the output over 5 ms vs a concrete walk:
  * crouch -10.3 (was -7.2: too close to a walk for stealth), run +5.8 (was
  * +3.1), settle -13.5, landing +1; with the walk 2.5 dB lower, the body
  * clipper's knee/ceiling up 1.5/1.3 dB and the test room's hum -7.4 dB, a
@@ -261,7 +261,7 @@ const STEP_CROUCH_CORNER = 2000;
  * Body thump under running steps: fades in from THUMP_FROM to THUMP_FULL
  * intensity, at THUMP_GAIN x the step. Round 6: 0.3 -> 0.2 (-3.5 dB of
  * 30-150 Hz under a run; still felt, no longer stacking on the crack's peak).
- * W-AUDIO4 (FEEL r4 #10): THUMP_FROM 0.75 -> 0.45, so a walk (~0.62) carries
+ * THUMP_FROM 0.75 -> 0.45, so a walk (~0.62) carries
  * ~20 % of it under the concrete synth's new heel layer: weight, not a click.
  */
 const THUMP_FROM = 0.45;
@@ -341,7 +341,7 @@ export const VOICE_DUCK_DB = -7;
 export const DUCK_ATTACK = 0.08;
 export const DUCK_RELEASE = 0.4;
 /**
- * Round 8 (FEEL 7): threat voices (PlayOptions.threat: a suit's static) duck
+ * Round 8: threat voices (PlayOptions.threat: a suit's static) duck
  * only this much under speech, not VOICE_DUCK_DB, so a figure stays present
  * while someone talks. Done by a make-up gain AFTER the threats' soft clipper
  * (threatPost; threatWet on their reverb sends) that glides with the duck on
@@ -353,7 +353,7 @@ export const DUCK_RELEASE = 0.4;
 export const THREAT_DUCK_DB = -3.5;
 const THREAT_DUCK_MAKEUP = 10 ** ((THREAT_DUCK_DB - VOICE_DUCK_DB) / 20);
 /**
- * Round 8 (FEEL 3): while a threat is near (setThreatDistance), Leah's own
+ * Round 8: while a threat is near (setThreatDistance), Leah's own
  * steps (and wading) lose a little of 2-6 kHz, where the suits' static lives,
  * so her footfalls and their room tails stop masking its rise: a broad
  * peaking dip of STEP_DIP_DB at STEP_DIP_HZ, 0 dB at STEP_DIP_FAR m and
@@ -364,7 +364,7 @@ export const STEP_DIP_DB = -6; // P2 round 2: -5 -> -6, full from 8 m (was 7), g
 export const STEP_DIP_HZ = 3600;
 const STEP_DIP_Q = 0.8;
 /**
- * P2 round 2 (FEEL 3): between her walking steps it is the steps' corridor tail, not
+ * P2 round 2: between her walking steps it is the steps' corridor tail, not
  * the room bed, that buried the static from 9 to 5.5 m. The send's twin of the dip is
  * this many times deeper and broader (Q STEP_DIP_WET_Q: ~1.5-8 kHz), so the tail
  * gives way while the dry footfall keeps its character.
@@ -425,7 +425,7 @@ const REVERB_PREDELAY = 0.012;
 /** Default reverb sends per bus (play() option `reverb` overrides). */
 const BUS_SEND: Record<Bus, number> = { sfx: 0.3, voice: 0.1, music: 0 };
 /**
- * A scare's reverb send (W-AUDIO4): a sixth of the effects bus's. The room's return goes
+ * A scare's reverb send: a sixth of the effects bus's. The room's return goes
  * through the gameplay make-up and ceiling, and at 0.3 it put ~4.5 dB on the sting's
  * peaks (into the safety knee): the hit stays dry and close, its tail still rings in the room.
  */
@@ -440,13 +440,13 @@ const STEP_SEND = REVERB_PRESETS.room.steps;
 const BREATH_SEND = 0.05;
 /**
  * Wading drag: speed through water (m/s) at which the drag is at full level (a
- * wading walk is ~1 m/s). W-AUDIO4 (FEEL r4 #3): 1.6 -> 2.4, so a wading run
+ * wading walk is ~1 m/s). 1.6 -> 2.4, so a wading run
  * no longer sits at full level.
  */
 const WADE_SPEED_FULL = 2.4;
 /**
  * Water steps' level (dB, on top of STEP_LEVELS) at a walk and from a run up
- * (linear in between; W-AUDIO4, FEEL r4 #3). The splash synth is dense
+ * (linear in between). The splash synth is dense
  * (soft-clipped, ~12 dB more energy than a concrete step at the same peak):
  * a water walk measured -15 LUFS against -25 on concrete and a water run
  * -6 LUFS momentary, level with the jump scare. Now a water walk sits ~+2.5 LU
@@ -460,7 +460,7 @@ export function waterStepGain(I: number): number {
   return 10 ** ((WATER_STEP_DB.walk + (WATER_STEP_DB.run - WATER_STEP_DB.walk) * k) / 20);
 }
 /**
- * W-AUDIO4 (FEEL r4 #4): a jump scare (PlayOptions.scare) pulls every threat
+ * A jump scare (PlayOptions.scare) pulls every threat
  * voice (threatIn's path: dry and reverb) down SCARE_DUCK_DB within ~30 ms,
  * holds it SCARE_DUCK_HOLD s and lets it back over ~SCARE_DUCK_RELEASE s, so
  * the sting stands clear of the static it usually fires over (an eater
@@ -470,7 +470,7 @@ export const SCARE_DUCK_DB = -8;
 export const SCARE_DUCK_HOLD = 1.5;
 export const SCARE_DUCK_RELEASE = 1;
 /**
- * W-AUDIO4 (FEEL r4 #5): occlusion of a sound played with PlayOptions.occlusion
+ * Occlusion of a sound played with PlayOptions.occlusion
  * (AudioHandle.setOcclusion(k)): fully blocked (k = 1) it is OCCLUSION_DB lower and
  * low-passed to OCCLUSION_LP_HZ, glided over ~0.3 s. Unreal: Sound Attenuation >
  * Occlusion (Low Pass Filter Frequency 1500, Volume Attenuation 0.5, Interpolation 0.3 s).
@@ -479,7 +479,7 @@ export const OCCLUSION_DB = -6;
 export const OCCLUSION_LP_HZ = 1500;
 const OCCLUSION_GLIDE = 0.3;
 /**
- * W-AUDIO4 (FEEL r4 #6, #7): the title card is not silent. The backdrop scene's
+ * The title card is not silent. The backdrop scene's
  * own beds and the room tone play under it at TITLE_BED_DB (the gameplay
  * make-up is lowered by that much while the state is 'menu'), fading in once
  * the first accepted press on the photosensitivity notice (a gesture) has
@@ -488,7 +488,7 @@ const OCCLUSION_GLIDE = 0.3;
 export const TITLE_BED_DB = -6;
 /** Wet soles: seconds after leaving water that steps still carry a little water. */
 const WET_SOLES_SEC = 6;
-/** Level of the water layer under dry steps, relative to a water step of the same intensity (W-AUDIO4: 0.2 of the old, 7.5 dB hotter water step -> 0.35 of the new). */
+/** Level of the water layer under dry steps, relative to a water step of the same intensity (0.2 of the old, 7.5 dB hotter water step -> 0.35 of the new). */
 const WET_SOLES_GAIN = 0.35;
 /** The long "you can run again" exhale when Leah stops being winded. */
 const RECOVERY_BREATH = { duration: 1.3, intensity: 0.45 };
@@ -940,7 +940,7 @@ export class AudioSystem implements System {
     this.bodyDry.connect(clip.input);
     clip.output.connect(this.busFade.sfx);
     // threats: their own copy of that ceiling, entered at unity (speech never drives them into it),
-    // then the make-up gain that eases the speech duck for them, AFTER the clipper (ENG r2 #2)
+    // then the make-up gain that eases the speech duck for them, AFTER the clipper
     const threatGain = this.duckOwners.size > 0 ? THREAT_DUCK_MAKEUP : 1;
     this.threatIn = mk();
     const threatClip = makeStepClipper(c);
@@ -1255,7 +1255,7 @@ export class AudioSystem implements System {
   // ------------------------------------------------------------------ menu sounds
 
   /**
-   * A menu sound (W-AUDIO4, FEEL r4 #6): 'move' (focus moved), 'tick' (a slider
+   * A menu sound: 'move' (focus moved), 'tick' (a slider
    * step), 'select' (confirm), 'back' (back / resume). Played on a small context
    * of their own at the master x effects volume, never suspended with the game's,
    * so the pause card clicks too; made in the first gesture that asks (call this
@@ -2051,7 +2051,7 @@ export class AudioSystem implements System {
  * Round 8: no cancelAndHoldAtTime here. In Chromium, cancelAndHoldAtTime + linearRamp called every
  * frame (a figure's static following Leah's distance) intermittently re-starts the ramp from near
  * zero: the static's gain sawtoothed between ~10 % and 100 % of its target several times a second,
- * which flattened and dented the threat curve (FEEL 3). Holding the value read on the main thread
+ * which flattened and dented the threat curve. Holding the value read on the main thread
  * (at most one render quantum old) and ramping from it is exact enough and never glitches.
  */
 function ramp(p: AudioParam, to: number, t: number, sec: number): void {

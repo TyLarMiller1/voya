@@ -1,6 +1,6 @@
 /**
  * Whether a gamepad is there at all, for prompts that should speak to it
- * before it has pressed anything (pure; unit-tested). FEEL r2 #7: the
+ * before it has pressed anything (pure; unit-tested). The
  * photosensitivity notice said PRESS ANY KEY with a pad in hand until a
  * button went down.
  *

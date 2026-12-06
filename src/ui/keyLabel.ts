@@ -54,7 +54,7 @@ export function fill(template: string, vars: Record<string, string>): string {
 }
 
 /**
- * Pad glyph families (FEEL r9: an Xbox pad read "B ○ CROUCH", mixing two brands). One
+ * Pad glyph families (an Xbox pad once read "B ○ CROUCH", mixing two brands). One
  * family is shown everywhere at a time: the prompts, the hints, the menus. ui.json
  * controls.buttons is the generic table (standard-mapping letters, which is what an
  * unknown XInput-style pad has printed on it); controls.glyphs.<family> overrides the

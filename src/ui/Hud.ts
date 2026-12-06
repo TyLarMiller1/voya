@@ -33,7 +33,7 @@ export interface PromptOptions {
    * (top-left, title-safe, where the objective line lives during play, which a framed close-up
    * clears: a control hint over a framed shot, e.g. the tuning dial, so it never covers the thing
    * it is about; the key box over its words, so it stays narrow). Either way on the HUD's plate
-   * (FEEL r9 #4: bare words over the scope's cream KESTREL label could not be read).
+   * (bare words over the scope's cream KESTREL label could not be read).
    * Default: 'corner' for ui.json hud.tuneHint, else 'centre'.
    */
   dock?: 'centre' | 'corner';
@@ -53,7 +53,7 @@ export function hudScale(viewW: number, viewH: number): number {
 /**
  * Font pixel (CSS px) of an ambience caption: one step under the subtitle pixel `subPx`,
  * but never under the legible floor AMBIENCE_MIN_PX(scale): 2 CSS px per font pixel from
- * a HUD scale of 2 (640x480) up (a 1-px 5x7 font was barely legible there; FEEL r3), the
+ * a HUD scale of 2 (640x480) up (a 1-px 5x7 font was barely legible there), the
  * subtitle's own size below that. Ambience stays the dimmer, thinner caption by colour and
  * plate, not by being unreadable.
  */
@@ -935,7 +935,7 @@ export class Hud {
    * A text message, read on the phone in Leah's hand (the scene draws it on the phone's own
    * screen). Its legible copy is one plate in the subtitle band, like a line said aloud: an
    * envelope mark and the sender (in the speakers' amber) before the words. It replaces the
-   * old second phone in the corner (FEEL r7 #5: the text showed twice), because the 3D view
+   * old second phone in the corner (the text showed twice), because the 3D view
    * is a fixed 320x240 picture: the in-hand LCD's letters are a few game pixels tall at every
    * window size, so they read as a message arriving, not as reliable copy. The plate is shown
    * whatever the SUBTITLES setting (it is the text on screen, not a voice), stays until
@@ -972,7 +972,7 @@ export class Hud {
   /**
    * A framed close-up owns the frame (1.2's bench shots: the scope, Okoye, the phone in her
    * hand): the objective line and a hint under it step aside, so nothing sits on the framed
-   * subject (FEEL r7 #5: the objective lay over the scope's KESTREL plate). The objective
+   * subject (the objective lay over the scope's KESTREL plate). The objective
    * stays set; it shows again when the framing ends. Control hints dock in its top-left
    * corner (setPrompt dock 'corner') meanwhile. Scenes turn it off as they leave the framing
    * (and on exit).

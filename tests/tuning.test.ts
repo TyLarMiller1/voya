@@ -452,7 +452,7 @@ describe('tuning: data', () => {
     expect(bench.cues.find((c) => c.on === 'burst')?.shot).toBe('suit');
   });
 
-  it('ART r9 #9: the burst is framed: the crackle turns the look into a two-shot (scope left, suit right third), the burst pushes in, no cut', () => {
+  it('the bench burst is framed: the crackle turns the look into a two-shot (scope left, suit right third), the burst pushes in, no cut', () => {
     const bench = readGameData().tuning!.puzzles['1_2_adeyemi'].bench!;
     const sc = readGameData().scenes.scenes['1_2'];
     const warn = bench.cues.find((c) => c.on === 'warn')!;

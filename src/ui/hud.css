@@ -146,7 +146,7 @@ html:not(.pixel-font) #hud {
  * --subbg (Hud, subtitleBackground setting) is the plate opacity.
  */
 /*
- * Plates (FEEL r9 #4, #10): every line of HUD type that can land on a light prop sits on a dark
+ * Plates: every line of HUD type that can land on a light prop sits on a dark
  * plate. --hintbg (the prompt, the dial hint, the one-time hints) never goes under 0.72; sound
  * captions keep their dimmer type but their plate has a floor of 0.88 once any plate is on
  * (--subbg > 0), so a caption over a white wall still clears 4.2:1 (ambience) / 5.4:1 (info)
@@ -285,7 +285,7 @@ html:not(.pixel-font) #hud {
 /*
  * A control hint over a framed close-up (Hud.setPrompt dock 'corner': the tuning dial, PUT AWAY):
  * top-left, title-safe, the objective line's place (a framed shot clears it), the key box over
- * its words so it stays narrow (<= 100 HUD px wide: the bench shots keep x < 112 free, ART/FEEL r9).
+ * its words so it stays narrow (<= 100 HUD px wide: the bench shots keep x < 112 free).
  */
 #prompt .p.dock {
   position: absolute;
@@ -371,7 +371,7 @@ html:not(.pixel-font) #hud {
   display: flex;
   flex-direction: column;
   gap: calc(var(--u) * 4);
-  /* on the prompt's plate (FEEL r9 #4): keys and words read over a light wall */
+  /* on the prompt's plate: keys and words read over a light wall */
   margin-left: calc(var(--u) * 6);
   padding: calc(var(--u) * 3) calc(var(--u) * 4) calc(var(--u) * 2) calc(var(--u) * 3);
   background: rgba(4, 4, 6, var(--hintbg));
@@ -663,8 +663,8 @@ html:not(.pixel-font) #hud {
     radial-gradient(ellipse 92% 86% at 50% 50%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.42) 100%);
 }
 /*
- * The key art's lower right (the figure in its pool, ART r6 #9) is left lit: no shade over it.
- * Behind the logo the shade reaches wide (FEEL r7 #7): the lightbox's letters that sit under
+ * The key art's lower right (the figure in its pool) is left lit: no shade over it.
+ * Behind the logo the shade reaches wide: the lightbox's letters that sit under
  * the wordmark's last letters drop to about half, so the logo is the brightest thing on its
  * card while the rest of the sign, clear of it, keeps its glow.
  */
@@ -697,7 +697,7 @@ html:not(.pixel-font) #hud {
  * End screen (MenuSystem.showEnd): on the black of the end scene, the line "Thanks for playing
  * the demo" lands on the end music's hit (.s1: a two-step cut in, the hit is the transition),
  * then the logo under it (.s2), then the tease and the buttons (.s3), like a tape titler: the
- * cards' stepped opacity (REDUCE FLASHING keeps it; nothing blinks). Hierarchy (ART r7 #6, as
+ * cards' stepped opacity (REDUCE FLASHING keeps it; nothing blinks). Hierarchy (as
  * on the title): the logo (ui.logo, 1 image pixel per HUD pixel; the typographic fallback one
  * font pixel bigger than the title's, 50u, still whole pixels) is the largest element; the
  * thanks line sits above it on ONE line in the base size (10u, under a third of the logo's
@@ -1045,7 +1045,7 @@ html:not(.pixel-font) #hud {
 }
 /*
  * The title's list (PRESS START / SETTINGS, or CONTINUE / NEW GAME / SETTINGS) uses the one
- * selection style every card uses (FEEL r7 #8): the compact list, the chosen item in the bone
+ * selection style every card uses: the compact list, the chosen item in the bone
  * bar between its blinking markers. PRESS START keeps its VCR-boot pulse (the words breathe
  * between two visible levels inside the bar while it is the choice; steady with REDUCE
  * FLASHING), so the title still reads as a boot screen without a second highlight language.
@@ -1123,7 +1123,7 @@ html:not(.pixel-font) #hud {
 
 /* ---- settings: PS1 options list ----
  * A long list of values to scan: the backdrop (the title's lit sign, a paused frame) is pulled
- * almost to black and grey behind it (FEEL r5 #8: the tan sign sat behind the amber values at
+ * almost to black and grey behind it (the tan sign sat behind the amber values at
  * 18 %), unlike the airy start card. Where backdrop-filter is unsupported the shade alone is
  * 94 %. */
 #menu .screen.settings,
@@ -1753,7 +1753,7 @@ html:not(.pixel-font) #hud {
   83% { opacity: 1; }
 }
 /* discrete (visibility) blinks: a hard on/off like a character generator */
-/* PRESS START never goes out (ART r6 #9: the cursor pointed at nothing): it pulses between full and
+/* PRESS START never goes out (the cursor pointed at nothing): it pulses between full and
    ~45 % in stepped levels, like a character generator's dim attribute; REDUCE FLASHING holds it full */
 @keyframes press-start {
   0% { opacity: 1; }

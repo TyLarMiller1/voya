@@ -1155,3 +1155,11 @@ export interface UiText {
   /** Row names on the CONTROLS (rebinding) screen, one per bindable action. */
   actions: Record<BindableActionId, string>;
 }
+
+/**
+ * Cutscene events that may follow the first-person hand-over (CutsceneSystem gives Leah her
+ * input, the HUD and the state back there): state only. Shared by the runtime (CutsceneSystem
+ * fires them at the hand-over) and the validator (which rejects anything else after it); it
+ * lives here, not in validate.ts, so the production bundle never pulls the validator in.
+ */
+export const AFTER_HANDOVER_EVENTS: ReadonlySet<string> = new Set(['flag', 'objective', 'emit', 'post', 'music']);

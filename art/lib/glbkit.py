@@ -7,6 +7,9 @@ through propkit.finish_glb) calls `finish_glb(path)` right after Blender writes 
   - externalize_textures: the embedded PNG atlases move out of the GLB into one shared file
     each, `public/assets/textures/models/<image name>.png` (the image's Blender name, which
     is the T_<Name>_D source name), and the glTF image points at it by a relative `uri`.
+    The picture must be its source art/textures/<name>.png byte for byte (check_source: a
+    stale or different atlas fails the export); the shared file is overwritten with it, so a
+    re-painted atlas keeps its plain name and no stale copy is left behind.
     One atlas used by 28 props was embedded 28 times (11.4 MB of PNGs in the GLBs, 1.76 MB
     unique) and decoded once per GLB; now the browser fetches it once and AssetManager
     shares one texture per URI (SharedTextures plugin). Unreal keeps its own T_*_D.png
@@ -18,7 +21,6 @@ Idempotent: a GLB whose images already have a uri is left as it is.
 Command line (after a rebuild that skipped it, or over the whole tree):
     python3 art/lib/glbkit.py public/assets/models
 """
-import hashlib
 import json
 import os
 import re
@@ -27,6 +29,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TEXTURE_DIR = os.path.join(ROOT, 'public', 'assets', 'textures', 'models')
+SOURCE_DIR = os.path.join(ROOT, 'art', 'textures')
 SUFFIX = re.compile(r'\.\d{3}$')
 
 _GLB_MAGIC = 0x46546C67
@@ -98,8 +101,25 @@ def _compact(doc, binary, drop):
     return bytes(out)
 
 
-def externalize_textures(path, texture_dir=TEXTURE_DIR):
-    """Move every embedded image of the GLB at `path` to texture_dir/<name>.png (shared); returns the files used."""
+def check_source(path, filename, png, source_dir=SOURCE_DIR):
+    """
+    An atlas leaving a GLB must be its art/textures source byte for byte: one name is one
+    picture (the FBX twin references that source; the shipped PNG is tested equal to it). A GLB
+    carrying another picture under a source's name, or a name with no source, fails the export
+    loudly instead of forking the name (`<name>_<hash>.png`) or leaving a stale file behind.
+    """
+    if source_dir is None:
+        return
+    src = os.path.join(source_dir, filename)
+    if not os.path.isfile(src):
+        raise RuntimeError(f'[glbkit] {os.path.basename(path)}: image {filename} has no source in art/textures (save the atlas there before export)')
+    with open(src, 'rb') as fh:
+        if fh.read() != png:
+            raise RuntimeError(f'[glbkit] {os.path.basename(path)}: image {filename} differs from art/textures/{filename} (save the atlas, then export: the GLB must carry the saved file)')
+
+
+def externalize_textures(path, texture_dir=TEXTURE_DIR, source_dir=SOURCE_DIR):
+    """Move every embedded image of the GLB at `path` to texture_dir/<name>.png (shared, equal to its art/textures source); returns the files used."""
     doc, binary = read_glb(path)
     images = doc.get('images', [])
     drop = set()
@@ -115,18 +135,14 @@ def externalize_textures(path, texture_dir=TEXTURE_DIR):
         name = re.sub(r'[^A-Za-z0-9_\-]', '_', im.get('name') or f'image{k}')
         os.makedirs(texture_dir, exist_ok=True)
         dest = os.path.join(texture_dir, name + ext)
+        check_source(path, name + ext, png, source_dir)
+        old = None
         if os.path.exists(dest):
             with open(dest, 'rb') as fh:
                 old = fh.read()
-            if old != png:
-                # one name, two pictures: the first keeps the plain name only if it is the same
-                # picture; a different one is written under its content hash (stable across runs)
-                h = hashlib.sha1(png).hexdigest()[:8]
-                dest = os.path.join(texture_dir, f'{name}_{h}{ext}')
-                if not os.path.exists(dest):
-                    with open(dest, 'wb') as fh:
-                        fh.write(png)
-        else:
+        if old != png:
+            # the shipped file always equals its source: a re-painted atlas replaces it under
+            # the same name (every GLB using it picks the new picture up), never a hashed fork
             with open(dest, 'wb') as fh:
                 fh.write(png)
         drop.add(im['bufferView'])
