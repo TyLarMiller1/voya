@@ -5,6 +5,17 @@ const BUDGET_CALLS = 150;
 const BUDGET_TRIS = 50_000;
 
 /**
+ * Is `?debug` on in this query string? `?debug`, `?debug=1`, `?debug=true` and any other
+ * value turn it on; `?debug=0`, `false`, `off` and `no` (any case) turn it off, like no
+ * `debug` at all (ART r2: `?debug=0` opened the overlay). Pure (tested).
+ */
+export function debugFlag(search: string): boolean {
+  const v = new URLSearchParams(search).get('debug');
+  if (v === null) return false;
+  return !/^(0|false|off|no)$/i.test(v.trim());
+}
+
+/**
  * Developer overlay, on with `?debug=1` (also exposes `window.__game`).
  * Only available with `?debug` or in the dev server: in a normal build the
  * keys below do nothing, so a player can never open it by accident.
@@ -28,7 +39,7 @@ export class Debug {
   private tris = 0;
 
   constructor(private ctx: GameContext) {
-    this.enabled = new URLSearchParams(location.search).has('debug');
+    this.enabled = debugFlag(location.search);
     this.allowed = this.enabled || import.meta.env.DEV;
     this.el = ctx.hud.layer('debug');
     this.el.style.display = 'none';

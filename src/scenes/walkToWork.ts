@@ -26,11 +26,13 @@ import { createPS1Material } from '../rendering/ps1Material';
  * Drawing (the 1.1b budget, with room for 1.3's night re-dress of this block): each
  * batch and each person is drawn only if ViewCuller (blocks/viewCull.ts) passes it:
  * within the fog's far distance in view depth (scenes.json environment.fog.far, 40 m;
- * people PEOPLE_FOG_MARGIN sooner) and either in the eye's own street or seen through
- * the junction's mouth (MAIN_STREET_ZONES/PORTALS). It runs from the scene's
- * onBeforeRender, with the camera the frame is drawn from (after the player has moved
- * it). Faces pressed into a neighbouring mass are stripped from the batches at load
- * (stripHidden). The smoke test sweeps the budget (walkToWorkFixes); see BUDGET below.
+ * people PEOPLE_FOG_MARGIN 2.5 m sooner) and either in the eye's own street or seen
+ * through the junction's mouth (MAIN_STREET_ZONES/PORTALS). It is tested in
+ * beforeRender, on the camera pose the frame draws (after the player and any cutscene
+ * camera moved). Faces pressed into a neighbouring mass are stripped from the batches at
+ * load (stripHidden). The smoke test sweeps the budget (walkToWorkFixes, walkToWorkEdges):
+ * peak 38.3k triangles / 119 calls over 2,712 views (route, every edge and alley, 8 yaws x
+ * 3 pitches, the figure shown, the walkers held), under 42k / 130 (BUDGET below).
  *
  * Route: barriers that read as the city's own (jersey barriers and a site
  * hoarding south of her door, crowd barriers and road works west on Main, the
@@ -184,9 +186,6 @@ const _q = new THREE.Quaternion();
 const _ax = new THREE.Vector3(1, 0, 0);
 const _box = new THREE.Box3();
 const _pt = new THREE.Vector3();
-/** The culling camera's eye and forward (onBeforeRender). */
-const _ce = new THREE.Vector3();
-const _cf = new THREE.Vector3();
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smoothstep = (e0: number, e1: number, x: number) => {
@@ -344,7 +343,6 @@ export default class WalkToWork extends BaseScene {
 
     const fogFar = ctx.data.scenes.scenes[this.id]?.environment?.fog?.far ?? 46;
     this.culler = new ViewCuller(MAIN_STREET_ZONES, MAIN_STREET_PORTALS, fogFar);
-    this.scene.onBeforeRender = this.cull;
 
     const signMat = createPS1Material({ color: '#000000', emissive: '#ffd2a0', noSnap: true });
     signMat.emissiveIntensity = 0.9;
@@ -532,17 +530,18 @@ export default class WalkToWork extends BaseScene {
     this.updateAmbience(ctx);
   }
 
-  /**
-   * What is drawn this frame: batches and people the camera can see (ViewCuller). Called
-   * from the scene's onBeforeRender (three.js calls it after the scene's and the camera's
-   * world matrices are updated, before it lists what to draw), so it culls for the pose the
-   * frame is drawn from, after the player has moved, never last frame's (ENG r2 #10).
-   */
-  private readonly cull = (_r: THREE.WebGLRenderer, _s: THREE.Scene, cam: THREE.Camera): void => {
-    cam.getWorldPosition(_ce);
-    cam.getWorldDirection(_cf);
+  /** Cull on the pose this frame draws (after the player and any cutscene camera moved; ENG r2 #10). */
+  beforeRender(ctx: GameContext): void {
+    const cam = ctx.activeCamera;
+    cam.getWorldPosition(_eye);
+    cam.getWorldDirection(_fwd);
+    this.cull();
+  }
+
+  /** What is drawn this frame: batches and people the eye can see (ViewCuller). */
+  private cull(): void {
     const c = this.culler;
-    c.setEye(_ce.x, _ce.y, _ce.z, _cf.x, _cf.y, _cf.z);
+    c.setEye(_eye.x, _eye.y, _eye.z, _fwd.x, _fwd.y, _fwd.z);
     for (let i = 0; i < this.batches.length; i++) {
       const b = this.batches[i];
       b.mesh.visible = c.visible(b.minX, b.maxX, b.minZ, b.maxZ, b.home, b.minY, b.maxY);
@@ -555,7 +554,7 @@ export default class WalkToWork extends BaseScene {
     }
     if (this.stander) this.stander.visible = c.visiblePoint(this.standerPos.x, this.standerPos.z, 0.4, PY, pf);
     this.figure.visible = this.figShown && c.visiblePoint(FIG_MARK[0], FIG_MARK[2], 0.4, PY, pf);
-  };
+  }
 
   /** Takes (the citizens' walk/idle) on game time, after update (SceneManager). */
   updateAnimations(dt: number): void {
@@ -953,8 +952,18 @@ function circleHits(b: BoxCollider, x: number, z: number, r: number): boolean {
  * walls between neighbours, a side wall against the next front, faces inside overlapping
  * corner blocks): never seen from anywhere Leah can stand. Non-indexed batches (props.ts);
  * returns the input when nothing is dropped. Load time only.
+ *
+ * A face set into a building's OWN front (a window's recess back, a shop's glass behind
+ * its pilasters) lies just inside that building's box too, facing the street: it is kept.
+ * A face is dropped only if the box also holds the point just behind it (the face is
+ * inside the mass) and it lies deeper than RECESS_KEEP from every side of the box, or if
+ * the point behind it is outside the box (the face is pressed against the box from
+ * outside: a party wall). ART r2 #1: every window and shop window rendered as a hole to
+ * the sky because the recess backs (0.14 m in) were stripped as "inside the building".
  */
 const HIDDEN_PROBE = 0.1;
+/** Faces this close inside a building box's side are its facade's recesses (sash windows 0.14 m, shop glass and doorways behind pilasters up to ~1.2 m): never stripped (m). */
+const RECESS_KEEP = 1.5;
 function stripHidden(geo: THREE.BufferGeometry, volumes: BoxCollider[]): THREE.BufferGeometry {
   if (geo.index) return geo;
   const pos = geo.getAttribute('position');
@@ -981,7 +990,9 @@ function stripHidden(geo: THREE.BufferGeometry, volumes: BoxCollider[]): THREE.B
     for (let i = 0; i < volumes.length && !hidden; i++) {
       const b = volumes[i];
       if (qy <= b.min.y || qy >= b.max.y) continue;
-      hidden = insideBox(b, qx, qz);
+      if (!insideBox(b, qx, qz)) continue;
+      // pressed against the box from outside (behind it is outside), or deep inside the mass
+      hidden = !insideBox(b, cx - nx * HIDDEN_PROBE, cz - nz * HIDDEN_PROBE) || depthInBox(b, qx, qz) > RECESS_KEEP;
     }
     if (!hidden) {
       keep[t] = 1;
@@ -1004,6 +1015,21 @@ function stripHidden(geo: THREE.BufferGeometry, volumes: BoxCollider[]): THREE.B
   out.computeBoundingBox();
   out.computeBoundingSphere();
   return out;
+}
+
+/** How far (x, z) lies inside a collider's XZ footprint: the distance to its nearest side (negative outside). */
+function depthInBox(b: BoxCollider, x: number, z: number): number {
+  let lx = x;
+  let lz = z;
+  if (b.rotY) {
+    const cx = (b.min.x + b.max.x) / 2;
+    const cz = (b.min.z + b.max.z) / 2;
+    const s = Math.sin(b.rotY);
+    const c = Math.cos(b.rotY);
+    lx = cx + (x - cx) * c - (z - cz) * s;
+    lz = cz + (x - cx) * s + (z - cz) * c;
+  }
+  return Math.min(lx - b.min.x, b.max.x - lx, lz - b.min.z, b.max.z - lz);
 }
 
 /** Is (x, z) strictly inside a collider's XZ footprint (rotated about its centre)? */

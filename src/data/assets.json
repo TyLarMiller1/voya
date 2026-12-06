@@ -992,8 +992,9 @@
       "src": null,
       "bus": "sfx",
       "loop": true,
-      "placeholder": { "kind": "tone", "wave": "sawtooth", "freq": 50, "duration": 3, "lowpass": 420, "highpass": 45, "lfoRate": 0.67, "lfoDepth": 0.15 }
+      "placeholder": { "kind": "tone", "wave": "sawtooth", "freq": 50, "duration": 3, "lowpass": 900, "highpass": 45, "lfoRate": 0.67, "lfoDepth": 0.15 }
     },
+    "amb.apt.tv.hum": { "type": "audio", "src": null, "bus": "sfx", "loop": true, "placeholder": { "kind": "noise", "duration": 8, "lowpass": 1300, "highpass": 260, "lfoRate": 0.31, "lfoDepth": 0.25 } },
     "amb.apt.tv.bed": { "type": "audio", "src": null, "bus": "sfx", "loop": true, "placeholder": { "kind": "synth", "synth": "murmur" } },
     "sfx.apt.floor.creak": {
       "type": "audio",
