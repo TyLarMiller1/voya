@@ -259,6 +259,19 @@ L_HAIRLINE_A = [0, 12, 26, 42, 62, 88, 118, 150, 180]
 L_HAIRLINE_Z = [1.641, 1.642, 1.637, 1.627, 1.603, 1.588, 1.548, 1.505, 1.493]
 
 
+def rows_with(rows, extra):
+    """L_ROWS with more rows at the Leah heights `extra`, each interpolated between its neighbours."""
+    if not extra:
+        return list(rows)
+    zs = [r[0] for r in rows]
+    out = list(rows)
+    for z in extra:
+        if any(abs(z - r[0]) < 1e-4 for r in out) or abs(z - L_LIPS) < 2e-3 or not (zs[0] < z < zs[-1]):
+            raise ValueError(f'[peoplekit] extra head row {z} clashes with a row, the lips or the ends')
+        out.append(tuple([z] + [_interp(z, zs, [r[k] for r in rows]) for k in range(1, 6)]))
+    return sorted(out, key=lambda r: r[0])
+
+
 class Head:
     """
     A head re-proportioned from Leah's by one remap.
@@ -278,7 +291,7 @@ class Head:
 
     def __init__(self, chin=None, crown=None, cy=-0.012, marks=None, neck_len=1.0, sx=1.0, rx=None, rf=None, rb=None, sq=None,
                  feat=None, nose=1.0, nose_w=1.0, eye=1.0, eye_h=None, ear=1.0, eye_a=26.0, lid_open=0.16, zmap=None,
-                 cy_scale=None, hairline=None):
+                 cy_scale=None, hairline=None, extra_rows=()):
         if zmap is None:
             H = crown - chin
             m = list(marks or L_MARKS)
@@ -303,7 +316,10 @@ class Head:
         self.eye_a = eye_a
         self.lid_open = lid_open
         self.hairline_z = list(hairline or L_HAIRLINE_Z)
-        self.rows = [self._row(r) for r in L_ROWS]
+        # extra_rows: more loops at these Leah-space heights (the rows' values interpolated from
+        # L_ROWS), for a head whose jaw line is seen in profile (ART r6 #2: Okoye's jaw read as a
+        # faceted block with one loop between the neck and the chin). Never at the lips' row.
+        self.rows = [self._row(r) for r in rows_with(L_ROWS, extra_rows)]
         amps = []
         for n, a, z, sa, sz, amp in L_FEATURES:
             k = self.feat.get(n, 0.0) if n in OPTIONAL_FEATURES else amp * self.feat.get(n, 1.0)
@@ -2142,6 +2158,15 @@ def lids(fn, t):
     return {'eyelid_upper_l': (1, k, 1), 'eyelid_upper_r': (1, k, 1)}
 
 
+# The breath every idle and held pose carries (degrees at the top of an in-breath: spine_02,
+# spine_03; the shoulders' rise; the pelvis's lift, metres). ART r6 #4: at 0.7 / 0.6 / 1.2 the
+# breath was under a pixel at 320 x 240 and the cast read as mannequins at the emotional
+# beats; this is a calm breath you can see from across a room.
+BREATH_CHEST = (1.5, 1.2)
+BREATH_SHOULDER = 2.4
+BREATH_LIFT = 0.005
+
+
 def stand_rots(t, a_pose, arm_in=3.0, breath=4.0, loop=8.0, sway=1.0, sway_period=None, br_amp=1.0, neck=5.0, head_bow=2.5, nod=1.2,
                head_turn=-2.0, head_side=0.0, elbow=3.0, clav_drop=4.0, hunch=0.0, pelvis_shift=0.014):
     """
@@ -2157,19 +2182,19 @@ def stand_rots(t, a_pose, arm_in=3.0, breath=4.0, loop=8.0, sway=1.0, sway_perio
     rots = [
         ('pelvis', (0, 1, 0), -1.4 * sw),
         ('spine_01', (0, 1, 0), 0.8 * sw),
-        ('spine_02', (1, 0, 0), -0.7 * br),
+        ('spine_02', (1, 0, 0), -BREATH_CHEST[0] * br),
         ('spine_03', (0, 1, 0), 0.5 * sw),
-        ('spine_03', (1, 0, 0), -0.6 * br + hunch * 0.5),
-        ('clavicle_l', (0, 1, 0), -1.2 * br),
-        ('clavicle_r', (0, 1, 0), 1.2 * br),
+        ('spine_03', (1, 0, 0), -BREATH_CHEST[1] * br + hunch * 0.5),
+        ('clavicle_l', (0, 1, 0), -BREATH_SHOULDER * br),
+        ('clavicle_r', (0, 1, 0), BREATH_SHOULDER * br),
         ('clavicle_l', (0, 0, 1), -clav_drop - hunch),
         ('clavicle_r', (0, 0, 1), clav_drop + hunch),
         ('upperarm_l', (0, 1, 0), a_pose + arm_in + 0.6 * sw),
         ('upperarm_r', (0, 1, 0), -a_pose - arm_in + 0.6 * sw),
         ('upperarm_l', (1, 0, 0), 2.0),
         ('upperarm_r', (1, 0, 0), 2.0),
-        ('lowerarm_l', (1, 0, 0), -elbow - 0.8 * br),
-        ('lowerarm_r', (1, 0, 0), -elbow - 0.8 * br),
+        ('lowerarm_l', (1, 0, 0), -elbow - 1.2 * br),
+        ('lowerarm_r', (1, 0, 0), -elbow - 1.2 * br),
         ('lowerarm_l', (0, 0, 1), 4.0),
         ('lowerarm_r', (0, 0, 1), -4.0),
         ('neck_01', (1, 0, 0), neck + 0.4 * br),
@@ -2177,7 +2202,7 @@ def stand_rots(t, a_pose, arm_in=3.0, breath=4.0, loop=8.0, sway=1.0, sway_perio
         ('head', (1, 0, 0), head_bow + nod * nd),
         ('head', (0, 0, 1), head_turn + 1.0 * sw),
     ]
-    return rots, {'pelvis': (pelvis_shift * sw, 0, 0.003 * br)}
+    return rots, {'pelvis': (pelvis_shift * sw, 0, BREATH_LIFT * br)}
 
 
 def standing_idle(t, a_pose, arm_in, breath=4.0, loop=8.0, sway=1.0, breath_amp=1.0, neck_fwd=5.0, head_fwd=2.5,

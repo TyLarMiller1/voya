@@ -61,7 +61,12 @@ export class SaveSystem implements System {
     return this.load() !== null;
   }
 
-  /** The save, or null if there is none or it is corrupt or for a scene that no longer exists. */
+  /**
+   * The save, or null if there is none, it is corrupt, or nothing playable is left of it.
+   * A save names a scene of scenes.json; whether that scene has a file in this build is
+   * settled by resolveSaveScene (ENG r6 #1): a save outliving a deploy whose scene list
+   * differs never drops the player into the title backdrop. See resolveSaveScene.
+   */
   load(): SaveData | null {
     let raw: unknown;
     try {
@@ -71,7 +76,10 @@ export class SaveSystem implements System {
     } catch {
       return null;
     }
-    return parseSave(raw, (id) => id in this.ctx.data.scenes.scenes);
+    const data = this.ctx.data.scenes;
+    const save = parseSave(raw, (id) => id in data.scenes);
+    if (!save) return null;
+    return resolveSaveScene(save, data.order, (id) => this.ctx.scenes.has(id));
   }
 
   /** True if this scene may be saved (it is part of the demo flow in scenes.json "order"). */
@@ -148,6 +156,34 @@ export class SaveSystem implements System {
       /* ignore */
     }
   }
+}
+
+/**
+ * Map a parsed save onto the scenes this build can play (pure; unit-tested; ENG r6 #1).
+ *
+ * - The saved scene has a scene file: the save as it is.
+ * - It is in scenes.json "order" but has no file in this build (a save from a build with
+ *   more scenes, or a scene pulled back out): CONTINUE goes to the nearest earlier scene
+ *   in "order" that has a file, at its scene start: default spawn, that scene's own
+ *   objective, no checkpoint and no fired triggers (they belong to the missing scene),
+ *   the flags kept (progress the player made stays made). Chosen over hiding CONTINUE:
+ *   the player keeps the furthest point this build can honestly put them at, and a
+ *   scene start is the state every scene is built to enter from.
+ * - Nothing earlier in "order" has a file (or the scene is not in "order" at all, or it is
+ *   the end card, which is never written): null, so the title offers no CONTINUE.
+ * A scene outside "order" that has a file (the test room, saved under `?testsave`) loads as saved.
+ * Unreal: the save game's level name is checked against the packaged maps the same way.
+ */
+export function resolveSaveScene(save: SaveData, order: readonly string[], hasFile: (id: string) => boolean): SaveData | null {
+  if (save.scene === 'end') return null; // never written (canSave): the end card is not a place to continue from
+  if (hasFile(save.scene)) return save;
+  const i = order.indexOf(save.scene);
+  for (let k = i - 1; k >= 0; k--) {
+    const id = order[k];
+    if (id === 'end' || !hasFile(id)) continue;
+    return { v: 2, scene: id, flags: save.flags, savedAt: save.savedAt };
+  }
+  return null;
 }
 
 /**

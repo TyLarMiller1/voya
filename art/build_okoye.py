@@ -53,7 +53,7 @@ H = 1.77 if YOUNG else 1.755
 K = H / 1.68
 
 B = pk.BodySpec(
-    k=K, sw=0.196, neck_r=0.058,
+    k=K, sw=0.196, neck_r=0.058 if YOUNG else 0.064,  # ART r6 #2: an old man's neck is thick, not a stalk
     chest=(1.26 * K, 0.172, 0.118, 0.110), waist=(1.08 * K, 0.152 if YOUNG else 0.158, 0.102, 0.094),
     hip=(0.93 * K, 0.160, 0.096, 0.104), seat=(0.84 * K, 0.160, 0.094, 0.110), crotch=0.78 * K,
     hip_x=0.090, foot_x=0.100, arm_r=0.046, fore_r=0.041, wrist_r=0.031,
@@ -62,13 +62,16 @@ B = pk.BodySpec(
     elbow_z=1.09 * K, wrist_z=0.882 * K,
 )
 
-FEAT_OLD = dict(brow=1.7, glabella=1.6, sockets=1.2, undereye=1.7, cheekbones=1.1, hollows=1.35, chin=1.15, jawangle=1.5,
+FEAT_OLD = dict(brow=1.7, glabella=1.6, sockets=1.2, undereye=1.7, cheekbones=1.1, hollows=1.35, chin=1.15, jawangle=1.15,
                 upperlip=1.8, lowerlip=2.0, nostrils=1.25, bridge=1.0, temples=1.3, mouthline=1.3,
                 beard=0.0024, moustache=0.0016)
 FEAT_YOUNG = dict(FEAT_OLD, hollows=1.05, undereye=1.0, temples=1.0, beard=0.0028, moustache=0.0018)
 HEAD = pk.Head.scaled(
     s=1.07, eye=H - 0.109 - 0.003 - 0.008, y0=-0.004 if YOUNG else -0.016,
-    feat=FEAT_YOUNG if YOUNG else FEAT_OLD, nose=0.8, nose_w=1.45, jaw_w=1.10, cheek_w=1.03, ear=1.0, neck_w=1.25,
+    feat=FEAT_YOUNG if YOUNG else FEAT_OLD, nose=0.8, nose_w=1.45, jaw_w=1.10, cheek_w=1.03, ear=1.0, neck_w=1.25 if YOUNG else 1.5,
+    # ART r6 #2 (the radio cut shows him in profile): three more loops from under the chin round the
+    # jaw's turn, so the jaw line is a curve and not one faceted step from the neck to the chin
+    extra_rows=() if YOUNG else (1.478, 1.493, 1.506, 1.518),
     lid_open=0.24 if YOUNG else 0.30, eye_w=11.0,
     hairline=[1.643, 1.645, 1.643, 1.636, 1.612, 1.592, 1.55, 1.50, 1.488] if YOUNG else [1.650, 1.652, 1.653, 1.648, 1.626, 1.596, 1.552, 1.50, 1.486],
 )
@@ -87,7 +90,9 @@ def body(b):
     hem = B.hip[0] - (0.02 if YOUNG else 0.03)
     pk.body_torso(b, B, J, hem=(hem, 0.05), flare=0.025)
     pk.tally(b, 'torso')
-    pk.collar_band(b, B, h=0.034 if YOUNG else 0.028, out=0.008 if YOUNG else 0.004, open_front=True, uv=swatch(4))
+    # the old man's shirt collar stands up round his neck under the cardigan (ART r6 #2: the head
+    # used to float on a bare stalk of neck over a low band)
+    pk.collar_band(b, B, h=0.034 if YOUNG else 0.05, out=0.008 if YOUNG else 0.012, open_front=True, uv=swatch(4))
     m0 = b.mark()
     pk.tally(b, 'collar')
     pk.body_arm(b, B, J, puff=1.04)
@@ -445,29 +450,43 @@ def paint(path):
         P.vline(E, 1, 0.7)
         P.vline(E, 30, 0.7)
         P.blob(E, 16, 40, 8, 10, 0.75)
-        # suit housing (as the figure's Halcyon box: warm grey plastic, the bezel lighter)
+        # suit housing (ART r6 #2: it read as a cardboard box under the bench lamp: a warm brown
+        # fill with big vertical slats on its flanks): moulded charcoal plastic, cool against the
+        # warm shop, the bell behind graded dark, the flanks with a moulded seam, a grid of small
+        # speaker holes and a pale rating label, the bezel a lighter grey with a catch-light on its
+        # outer chamfer and a dark lip into the recess, a red standby pip: a tube set, not a crate
         S = pk.R_RIG_B
-        P.fill(S, '#45423c')  # dark moulded plastic, the Halcyon grey gone brown with shop dust (not crate cardboard)
-        P.noise(S, 6, 0.07)
-        P.speckle(S, 0.12, 0.25)
+        P.fill(S, '#3b3d3e')
+        P.noise(S, 6, 0.06)
+        P.noise(S, 2, 0.04)
+        P.speckle(S, 0.1, 0.2)
         hv = lambda v: int(v * 32)  # noqa: E731
-        P.rect_mul(S, 0, hv(0.0), 64, hv(0.28), 0.6)
-        P.rect_mul(S, 0, hv(0.65), 64, hv(0.86), 1.2)
-        P.hline(S, hv(0.65), 1.3)
-        P.rect_mul(S, 0, hv(0.86), 64, 32, 0.25)
-        P.rect_set(S, 40, hv(0.70), 46, hv(0.74), '#2a2620')
-        P.rect_set(S, 8, hv(0.72), 9, hv(0.72) + 1, '#7a1a12')
-        for _ in range(8):
-            P.blob(S, P.rng.integers(0, 64), P.rng.integers(hv(0.3), hv(0.86)), P.rng.uniform(1, 2), P.rng.uniform(1, 2), 0.75)
-        # the flanks (u 0.25 / 0.75 round the ring) moulded with vent slots, darker; the tube's
-        # bell behind them shaded down to the back plate, so the deep housing reads in profile
+        reg = P.region(S)
+        for y in range(hv(0.0), hv(0.28)):
+            reg[y] *= 0.45 + 0.35 * (y / hv(0.28))          # the bell, shading down to the back plate
+        P.hline(S, hv(0.28), 1.25)                          # the bell's shoulder catches the light
+        P.hline(S, hv(0.46), 0.7)                           # the mould's parting line round the cabinet
+        P.hline(S, hv(0.46) + 1, 1.15)
         for u0 in (0.25, 0.75):
-            x0 = int(u0 * 64) + 1
-            for kk in range(4):
-                P.rect_mul(S, x0 + 1, hv(0.36) + kk * 2, x0 + 4, hv(0.36) + kk * 2 + 1, 0.7)
-            P.rect_mul(S, int(u0 * 64), hv(0.28), int((u0 + 0.125) * 64), hv(0.65), 0.78)
-        P.rect_mul(S, 0, hv(0.28), 8, hv(0.65), 0.7)
-        P.fill((128, 96, 144, 104), '#3a352c')
+            x0 = int(u0 * 64)
+            P.rect_mul(S, x0, hv(0.28), x0 + 8, hv(0.65), 0.8)   # the flank turned from the lamp
+            for gy in range(hv(0.31), hv(0.44), 2):          # speaker holes, a 3 x 3 grid
+                for gx in range(x0 + 2, x0 + 7, 2):
+                    P.rect_mul(S, gx, gy, gx + 1, gy + 1, 0.45)
+        P.rect_set(S, 22, hv(0.50), 29, hv(0.60), '#9a968a')    # the rating label (front flank)
+        P.hline(S, hv(0.53), 0.7, 1, 23, 28)
+        P.hline(S, hv(0.56), 0.7, 1, 23, 27)
+        P.rect_mul(S, 0, hv(0.65), 64, hv(0.86), 1.45)       # the bezel, lighter plastic
+        P.hline(S, hv(0.65), 1.7)                            # catch-light on the outer chamfer
+        P.hline(S, hv(0.66), 1.3)
+        P.hline(S, hv(0.85), 0.45)                           # the lip into the recess
+        P.rect_mul(S, 0, hv(0.86), 64, 32, 0.22)             # the recess
+        P.rect_set(S, 40, hv(0.70), 46, hv(0.74), '#26282a')  # the maker's badge
+        P.rect_set(S, 41, hv(0.715), 45, hv(0.725), '#8a8c88')
+        P.rect_set(S, 8, hv(0.72), 9, hv(0.72) + 1, '#b0281a')  # standby pip
+        for _ in range(8):
+            P.blob(S, P.rng.integers(0, 64), P.rng.integers(hv(0.3), hv(0.86)), P.rng.uniform(1, 2), P.rng.uniform(1, 2), 0.8)
+        P.fill((128, 96, 144, 104), '#262728')  # the back plate (R_RIG_BACK)
         pk.leather(P, pk.R_BELT, '#4a4836')
     # shared: shoes, soles, skin of the hands, swatches
     pk.leather(P, pk.R_BOOT, '#2e2219' if not YOUNG else '#3a2a1c')
@@ -538,7 +557,7 @@ BLINK = pk.blink_fn((1.9, 5.6), HEAD.lid_open, 8.0)
 
 def idle(t):
     rots, locs = pk.standing_idle(t, A_POSE, ARM_IN, breath=4.4 if not YOUNG else 4.0, sway=0.7 if not YOUNG else 1.0,
-                                  neck_fwd=9.0 if not YOUNG else 4.0, head_fwd=-3.0 if not YOUNG else 1.5, head_turn=-1.5,
+                                  neck_fwd=6.5 if not YOUNG else 4.0, head_fwd=-3.0 if not YOUNG else 1.5, head_turn=-1.5,
                                   hunch=3.0 if not YOUNG else 0.0, elbow=5.0)
     if not YOUNG:
         rots = rots + shop_arms(t)
