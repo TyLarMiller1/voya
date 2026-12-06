@@ -396,7 +396,8 @@ export class Input {
   rumble(ms: number, strong: number, weak = strong * 0.5): void {
     if (this.lastDevice !== 'gamepad') return;
     const pads = navigator.getGamepads?.() ?? [];
-    for (const pad of pads) {
+    for (let pi = 0; pi < pads.length; pi++) {
+      const pad = pads[pi];
       const act = (pad as (Gamepad & { vibrationActuator?: { playEffect?: (t: string, p: object) => Promise<unknown> } }) | null)?.vibrationActuator;
       act?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak })?.catch?.(() => {});
     }
@@ -423,7 +424,8 @@ export class Input {
     // which axes move and which look (padLayout): left stick = axes 0/1, right = 2/3
     const mv = this.moveAxis;
     const lk = this.lookAxis;
-    for (const pad of pads) {
+    for (let pi = 0; pi < pads.length; pi++) {
+      const pad = pads[pi];
       if (!pad || !pad.connected) continue;
       // Non-standard pads: sticks on axes 0-3 and the face buttons are near-universal; use them best-effort.
       const t = this.tmp;

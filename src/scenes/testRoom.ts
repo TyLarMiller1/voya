@@ -883,8 +883,8 @@ export default class TestRoom extends BaseScene {
     pendant.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
-      if (m.name.startsWith('UCX_')) m.visible = false;
-      else if (m.name.startsWith('emit_')) {
+      // (UCX_ hulls come hidden from AssetManager: prepareLoadedModel)
+      if (m.name.startsWith('emit_')) {
         const src = m.material as THREE.MeshLambertMaterial;
         if (src.map) this.bulbMat.emissiveMap = src.map;
         m.material = this.bulbMat;

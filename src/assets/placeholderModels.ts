@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { ModelPlaceholder } from '../data/schema';
-import { createPS1Material } from '../rendering/ps1Material';
+import { createPS1Material, type PS1MaterialOptions } from '../rendering/ps1Material';
 
 /**
  * Low-poly stand-ins, used until real GLB files are listed in assets.json.
@@ -91,11 +91,39 @@ function tickStatic(): void {
   const swing = staticCalm ? 0.06 : 0.25;
   const k = 0.82 + (rand8() / 255) * swing;
   staticK = k;
-  figureGlow.value = (0.55 + 0.45 * (k / 0.95)) * figureNear;
-  for (const m of staticMats) m.emissiveIntensity = k * (m.userData.staticGain as number);
+  // indexed loops: this runs every static refresh (hard rule: no iterator per frame)
+  const glow = figureGlowLevel(k);
+  for (let i = 0; i < glowInstances.length; i++) glowInstances[i].gain.value = glow * glowInstances[i].near;
+  for (let i = 0; i < staticMats.length; i++) staticMats[i].emissiveIntensity = k * (staticMats[i].userData.staticGain as number);
   // glow halos swing harder than the screens, so the spill visibly crawls
   const g = 0.45 + (staticCalm ? 1.2 : 2.2) * (k - 0.82);
-  for (const m of glowMats) m.opacity = (m.userData.glowBase as number) * g;
+  for (let i = 0; i < glowMats.length; i++) glowMats[i].opacity = (glowMats[i].userData.glowBase as number) * g;
+}
+
+/**
+ * Brightness of a static screen material (createStaticMaterial), the one way to change it:
+ * the gain is kept in `userData.staticGain`, which the shared ~15 Hz static refresh multiplies
+ * by the tube's flicker (tickStatic), and it applies at once (no wait for the next refresh).
+ * Never write `emissiveIntensity` of a static material: the refresh overwrites it, so a scene
+ * that did saw its level snap back to the base 15 times a second, a photosensitive strobe
+ * (ENG r1 #1). Scenes use BaseScene.screenGain (which also honours REDUCE FLASHING) on a
+ * material of their own (BaseScene.liveScreen), never on the asset cache's shared one.
+ */
+export function setStaticGain(m: THREE.MeshLambertMaterial, gain: number): void {
+  const g = gain > 0 ? gain : 0;
+  m.userData.staticGain = g;
+  m.emissiveIntensity = staticK * g;
+}
+
+/** The gain a static material shows at (its `userData.staticGain`; 1 for anything else). */
+export function staticGainOf(m: THREE.Material): number {
+  const g = m.userData.staticGain;
+  return typeof g === 'number' ? g : 1;
+}
+
+/** True for a material made by createStaticMaterial. */
+export function isStaticMaterial(m: THREE.Material): m is THREE.MeshLambertMaterial {
+  return typeof m.userData.staticGain === 'number' && Array.isArray(m.userData.staticRect);
 }
 
 let staticK = 0.95;
@@ -320,6 +348,9 @@ export function createStaticMaterial(tint: THREE.ColorRepresentation = '#ffffff'
   m.emissiveMap = staticTexture();
   m.emissiveIntensity = gain;
   m.userData.staticGain = gain;
+  // what BaseScene.liveScreen needs to give a screen a copy of this material
+  m.userData.staticRect = [rect[0], rect[1], rect[2], rect[3]];
+  m.userData.staticTint = '#' + new THREE.Color(tint).getHexString();
   m.onBeforeRender = tickStatic;
   m.defines = { ...(m.defines ?? {}), PS1_CRT: '' };
   const crtRect = { value: new THREE.Vector4(...rect) };
@@ -515,7 +546,7 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   // cloth gets a small woven-noise texture so it is not flat greybox
   // baked: the chest screen's cold under-glow and the tube's rim live in the vertices
   // (ps1Baked), scaled every static refresh so the glow crawls with the picture
-  const cloth = createPS1Material({ color: '#ffffff', vertexColors: true, map: clothTexture(), baked: true, bakeGain: figureGlow });
+  const cloth = figureMaterial({ color: '#ffffff', vertexColors: true, map: clothTexture() });
   // near-black cloth: the coat must stay darker than the wet floor and walls
   // behind it, so the figure cuts out as a silhouette instead of dissolving
   const coat = shade(coatHex, 1.0);
@@ -709,7 +740,7 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   const nuv = neck.getAttribute('uv');
   for (let i = 0; i < nuv.count; i++) nuv.setXY(i, 0.3 + nuv.getX(i) * 0.4, nuv.getY(i) * 0.25); // plain knit, below the crease
   hb.add(neck, stocking, 0, -0.037 * s, -0.008 * s, 0.22);
-  const stockingMat = createPS1Material({ color: '#ffffff', vertexColors: true, map: stockingTexture(), baked: true, bakeGain: figureGlow });
+  const stockingMat = figureMaterial({ color: '#ffffff', vertexColors: true, map: stockingTexture() });
   const headMesh = hb.build(stockingMat, 0.25 * s, 1);
   // the front of the stocking: darker than the rest of the head as it turns toward you,
   // so the light from the tube behind only ever rims the very top
@@ -734,19 +765,91 @@ function buildSuitedFigure(b: Builder, root: THREE.Group, _vmat: THREE.Material,
   bakeFigureLight(headMesh, head.matrix, s, cz, 5, 0.8, true);
 }
 
-/** Runtime scale of the figure's baked light (follows the static's brightness). */
-const figureGlow = { value: 0 };
-let figureNear = 0;
+/**
+ * The suited figures' baked light (screen under-glow, tube rim: the `ps1Baked` attribute)
+ * is scaled per model, never globally. Every figure material is made against the shared
+ * `sharedGlow` (0 unless a scene still uses the deprecated setFigureGlow(k): a figure
+ * nobody drives stays the flat black cut-out of the signature image).
+ * setFigureGlow(model, k) gives that one model figure materials of its
+ * own with their own gain (once; marked `userData.instanceMaterial`, freed by
+ * BaseScene.dispose), so a still figure lighting up as Leah nears it never lights the
+ * citizens' suits on the same street (ENG r1: the glow was module-global).
+ * Unreal: a scalar parameter on the figure's dynamic material instance, driven by the
+ * same distance curve.
+ */
+interface FigureGlow {
+  /** Uniform shared by this model's own figure materials. */
+  gain: { value: number };
+  /** 0..1 as the scene set it (distance); times the static's flicker at each refresh. */
+  near: number;
+}
+/** Every figure that has no glow of its own (the deprecated numeric setFigureGlow drives it). */
+const sharedGlow: FigureGlow = { gain: { value: 0 }, near: 0 };
+let glowInstances: FigureGlow[] = [sharedGlow];
+/** Options each figure material was made with, so a model can be given copies of its own. */
+const figureMatOpts = new WeakMap<THREE.Material, PS1MaterialOptions>();
+/** Model -> its own glow (kept out of userData, which Object3D.clone copies as JSON). */
+const figureGlows = new WeakMap<THREE.Object3D, FigureGlow>();
+
+/** The baked glow at full nearness for the static's flicker `k` (~0.82..1.07). */
+function figureGlowLevel(k: number): number {
+  return 0.55 + 0.45 * (k / 0.95);
+}
+
+/** A figure material: its baked light stays off until setFigureGlow gives its model a gain. */
+function figureMaterial(o: PS1MaterialOptions): THREE.MeshLambertMaterial {
+  const m = createPS1Material({ ...o, baked: true, bakeGain: sharedGlow.gain });
+  figureMatOpts.set(m, o);
+  return m;
+}
 
 /**
- * How much of the suited figure's prelit light (screen under-glow, tube rim) shows:
- * 0 = none, 1 = all. Scenes drive it from the player's distance: from 3 m out the
- * figure stays the flat black cut-out of the signature image, and only up close does
- * the chest screen visibly light its wearer. Shared by every placeholder figure.
+ * How much of this figure's prelit light (screen under-glow, tube rim) shows: 0 = none,
+ * 1 = all. Scenes drive it from the player's distance to that figure (from 3 m out it stays
+ * the flat black cut-out; only up close does the chest screen visibly light its wearer):
+ *   setFigureGlow(this.figure, smoothstep(3.2, 1.5, d));
+ * The first call gives the model figure materials of its own (it allocates then only);
+ * after that it is two field writes. A model without figure materials is unaffected.
+ * @deprecated form `setFigureGlow(k)`: every figure without a glow of its own at once (the
+ * old module-global behaviour: in 1.1b the citizens lit up with the still figure). Pass the model.
  */
-export function setFigureGlow(k: number): void {
-  figureNear = k < 0 ? 0 : k > 1 ? 1 : k;
-  figureGlow.value = (0.55 + 0.45 * (staticK / 0.95)) * figureNear;
+export function setFigureGlow(model: THREE.Object3D, k: number): void;
+/** @deprecated pass the model: setFigureGlow(model, k). */
+export function setFigureGlow(k: number): void;
+export function setFigureGlow(a: THREE.Object3D | number, b?: number): void {
+  if (typeof a === 'number') {
+    sharedGlow.near = a < 0 ? 0 : a > 1 ? 1 : a;
+    sharedGlow.gain.value = figureGlowLevel(staticK) * sharedGlow.near;
+    return;
+  }
+  const model = a;
+  const k = b ?? 0;
+  let inst = figureGlows.get(model);
+  if (!inst) {
+    const own: FigureGlow = { gain: { value: 0 }, near: 0 };
+    inst = own;
+    figureGlows.set(model, own);
+    const swapped = new Map<THREE.Material, THREE.MeshLambertMaterial>();
+    model.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+      const opts = figureMatOpts.get(mesh.material);
+      if (!opts) return;
+      let m = swapped.get(mesh.material);
+      if (!m) {
+        m = createPS1Material({ ...opts, baked: true, bakeGain: own.gain });
+        m.userData.instanceMaterial = true;
+        m.addEventListener('dispose', () => {
+          glowInstances = glowInstances.filter((x) => x !== own);
+        });
+        swapped.set(mesh.material, m);
+      }
+      mesh.material = m;
+    });
+    if (swapped.size) glowInstances.push(own);
+  }
+  inst.near = k < 0 ? 0 : k > 1 ? 1 : k;
+  inst.gain.value = figureGlowLevel(staticK) * inst.near;
 }
 
 /**
@@ -1253,6 +1356,40 @@ export function makeMissingModel(): THREE.Object3D {
 // Authored character models (art/build_*.py -> public/assets/models/*.glb)
 // ---------------------------------------------------------------------------
 
+/**
+ * A `UCX_` collision hull: data (propColliders, Unreal convex collision), never drawn.
+ * (`SOCKET_` empties draw nothing and stay visible: scenes parent lights to them, P.2's set.)
+ */
+export function isCollisionHull(name: string): boolean {
+  return name.startsWith('UCX_');
+}
+
+/**
+ * Move a geometry's UVs (whatever their range) onto `rect` (u0, v0, u1, v1) of the static
+ * texture, keeping their orientation (idempotent: a screen already on a quarter maps onto
+ * the same rect again). BaseScene.liveScreen uses it on a screen's own geometry copy.
+ */
+export function remapUVs(geo: THREE.BufferGeometry, rect: readonly [number, number, number, number]): void {
+  const uv = geo.getAttribute('uv') as THREE.BufferAttribute | undefined;
+  if (!uv) return;
+  let u0 = Infinity;
+  let v0 = Infinity;
+  let u1 = -Infinity;
+  let v1 = -Infinity;
+  for (let i = 0; i < uv.count; i++) {
+    u0 = Math.min(u0, uv.getX(i));
+    u1 = Math.max(u1, uv.getX(i));
+    v0 = Math.min(v0, uv.getY(i));
+    v1 = Math.max(v1, uv.getY(i));
+  }
+  const du = u1 - u0 || 1;
+  const dv = v1 - v0 || 1;
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, rect[0] + ((uv.getX(i) - u0) / du) * (rect[2] - rect[0]), rect[1] + ((uv.getY(i) - v0) / dv) * (rect[3] - rect[1]));
+  }
+  uv.needsUpdate = true;
+}
+
 /** Mesh names in an authored model that show the shared static, and the quarter of it each reads. */
 const SCREEN_MESHES: Record<string, { rect: [number, number, number, number]; gain: number; glint: boolean }> = {
   screen_front: { rect: [0, 0, 0.5, 0.5], gain: 1.0, glint: true },
@@ -1268,14 +1405,19 @@ const SCREEN_MESHES: Record<string, { rect: [number, number, number, number]; ga
  *    gets the faint cold halo and the glass glint of the placeholder figure, parented
  *    to the bone the screen rides (spine_03) so they follow the idle.
  *  - a mesh carrying the `_ps1baked` vertex attribute (the screen's prelit glow and the
- *    rim light, baked in Blender) gets a baked PS1 material scaled by setFigureGlow,
- *    exactly like the placeholder figure's cloth.
+ *    rim light, baked in Blender) gets a baked PS1 material scaled per model by
+ *    setFigureGlow(model, k), exactly like the placeholder figure's cloth.
+ *  - `UCX_*` collision hulls (data for propColliders / Unreal's convex collision) are
+ *    hidden, once, here. Every clone (getModel, addModel, placeProp) inherits it, so no
+ *    scene hides them itself. Colliders do not depend on visibility (propColliders reads
+ *    the hulls' geometry).
  * Anything else stays as convertObjectToPS1 made it.
  */
 export function prepareLoadedModel(root: THREE.Object3D): void {
   root.updateMatrixWorld(true);
   const screens: THREE.Mesh[] = [];
   root.traverse((o) => {
+    if (isCollisionHull(o.name)) o.visible = false;
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
     const geo = mesh.geometry;
@@ -1284,7 +1426,7 @@ export function prepareLoadedModel(root: THREE.Object3D): void {
       geo.setAttribute('ps1Baked', baked);
       geo.deleteAttribute('_ps1baked');
       const src = mesh.material as THREE.MeshLambertMaterial;
-      mesh.material = createPS1Material({ map: src.map, color: src.color, vertexColors: src.vertexColors, baked: true, bakeGain: figureGlow });
+      mesh.material = figureMaterial({ map: src.map, color: src.color, vertexColors: src.vertexColors });
       src.dispose();
     }
     if (SCREEN_MESHES[mesh.name]) screens.push(mesh);

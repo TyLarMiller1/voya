@@ -3,8 +3,7 @@ import type { GameContext } from '../../core/Game';
 import type { AudioHandle } from '../../audio/AudioSystem';
 import type { CollisionWorld } from '../../core/Collision';
 import { threatGain } from '../../audio/threatCurve';
-import { createPS1Material } from '../../rendering/ps1Material';
-import { staticFlicker } from '../../assets/placeholderModels';
+import { setFigureGlow } from '../../assets/placeholderModels';
 
 /**
  * ThreatPresence: everything an eater (a suited figure) does to the player's senses
@@ -29,13 +28,11 @@ import { staticFlicker } from '../../assets/placeholderModels';
  *    * snowScale)`.
  *  - Its own glow: the figure's prelit light (screen under-glow, tube rim: the
  *    `_ps1baked` meshes, or the placeholder's baked cloth) follows smoothstep(glowFrom,
- *    glowTo, d) x the shared static's flicker. `attach(figure)` gives THIS figure its
- *    own gain (its baked materials are re-made with a gain of their own), so a figure
- *    near Leah never lights every other suit in the scene (the citizens in 1.1b).
+ *    glowTo, d) through setFigureGlow(model, k), per model: a figure near Leah never
+ *    lights every other suit in the scene (the citizens in 1.1b).
  *
  * `release(ctx)` (the figure is not there: silent, no dip, no snow, no glow, captions
- * back up) is idempotent; `stop(ctx)` also stops the loop (scene exit); `dispose()`
- * frees the materials made by `attach`.
+ * back up) is idempotent; `stop(ctx)` also stops the loop (scene exit).
  *
  * Unreal: an `UThreatPresenceComponent` on the eater actor. Tick: distance to the
  * player pawn (XZ) -> curve asset for the static's volume (Audio Component, Sound
@@ -106,9 +103,8 @@ export class ThreatPresence {
   private snow = 0;
   private glowK = 0;
   private released = true;
-  /** This figure's own glow gain (the uniform its baked materials read). */
-  private readonly glow = { value: 0 };
-  private ownMats: THREE.Material[] = [];
+  /** The figure model whose glow follows (attach). */
+  private model: THREE.Object3D | null = null;
 
   private readonly collision: CollisionWorld;
 
@@ -123,33 +119,13 @@ export class ThreatPresence {
   }
 
   /**
-   * Give `figure` its own glow: every baked PS1 material on it (one with a bake gain)
-   * is replaced, on this clone only, by a copy that reads this presence's gain. Call
-   * once after the model is placed (load). Clones share geometry, never materials made here.
+   * The figure whose prelit light this presence drives (placeholderModels setFigureGlow,
+   * per model: the first call gives it figure materials of its own, so a figure near Leah
+   * never lights every other suit in the scene). Call once after the model is placed.
    */
   attach(figure: THREE.Object3D): void {
-    const made = new Map<THREE.Material, THREE.Material>();
-    figure.traverse((obj) => {
-      const mesh = obj as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      const swap = (m: THREE.Material): THREE.Material => {
-        if (!m.userData?.ps1BakeGain) return m;
-        let own = made.get(m);
-        if (!own) {
-          const src = m as THREE.MeshLambertMaterial;
-          own = createPS1Material({
-            map: src.map, color: src.color, emissive: src.emissive, vertexColors: src.vertexColors, side: src.side,
-            transparent: src.transparent, opacity: src.opacity, alphaTest: src.alphaTest,
-            noSnap: !!src.defines && 'PS1_NO_SNAP' in src.defines, baked: true, bakeGain: this.glow,
-          });
-          own.name = src.name;
-          made.set(m, own);
-          this.ownMats.push(own);
-        }
-        return own;
-      };
-      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(swap) : swap(mesh.material);
-    });
+    this.model = figure;
+    setFigureGlow(figure, 0);
   }
 
   /** Start the static loop (silent until the first update) and reset every state. Call in enter(). */
@@ -160,7 +136,7 @@ export class ThreatPresence {
     this.lastT = -1;
     this.nearCaptioned = this.captionLow = this.blocked = false;
     this.occ = this.snow = this.glowK = this.base = 0;
-    this.glow.value = 0;
+    if (this.model) setFigureGlow(this.model, 0);
     this.distance = Infinity;
     this.released = true;
     return this.handle;
@@ -205,7 +181,7 @@ export class ThreatPresence {
 
     // its screen lights its wearer only up close (the far image stays a cut-out)
     this.glowK = smoothstep(o.glowFrom, o.glowTo, d);
-    this.glow.value = (0.55 + 0.45 * (staticFlicker() / 0.95)) * this.glowK;
+    if (this.model) setFigureGlow(this.model, this.glowK);
 
     // up close the chest screen fills the lower frame: captions drop to the low band
     const low = this.captionLow ? d < o.lowOut : d < o.lowIn;
@@ -228,7 +204,7 @@ export class ThreatPresence {
     this.distance = Infinity;
     this.blocked = false;
     this.occ = this.base = this.glowK = 0;
-    this.glow.value = 0;
+    if (this.model) setFigureGlow(this.model, 0);
     this.nearCaptioned = false;
     ctx.audio.setThreatDistance(this.owner, null);
     if (this.snow !== 0) {
@@ -249,10 +225,9 @@ export class ThreatPresence {
     this.handle = null;
   }
 
-  /** Free the materials made by attach() (scene dispose). */
+  /** Drop the figure (scene dispose; its glow materials go with the scene's). */
   dispose(): void {
-    for (const m of this.ownMats) m.dispose();
-    this.ownMats = [];
+    this.model = null;
   }
 
   /** True if a collider stands between the listener (the camera in use) and the chest. Allocation-free. */
