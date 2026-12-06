@@ -976,6 +976,44 @@ def halcyon_sun(p, r, cx, cy, rad, col, k=1.0):
     R[m] = R[m] * (1 - k) + c * k
 
 
+# The billboard's poster face: condensed capitals 4 font pixels wide and 7 tall, strokes one
+# font pixel, counters two (the cross-bars and bowls stay open at a stroke a screen pixel wide);
+# punctuation and the space are narrower. Only the letters a Halcyon board uses.
+BILLBOARD_FONT = {
+    'S': ['.###', '#...', '#...', '.##.', '...#', '...#', '###.'],
+    'T': ['####', '.##.', '.##.', '.##.', '.##.', '.##.', '.##.'],
+    'A': ['.##.', '#..#', '#..#', '####', '#..#', '#..#', '#..#'],
+    'Y': ['#..#', '#..#', '#..#', '.##.', '.##.', '.##.', '.##.'],
+    'B': ['###.', '#..#', '#..#', '###.', '#..#', '#..#', '###.'],
+    'R': ['###.', '#..#', '#..#', '###.', '#.#.', '#..#', '#..#'],
+    'I': ['###', '.#.', '.#.', '.#.', '.#.', '.#.', '###'],
+    'G': ['.###', '#...', '#...', '#.##', '#..#', '#..#', '.###'],
+    'H': ['#..#', '#..#', '#..#', '####', '#..#', '#..#', '#..#'],
+    'F': ['####', '#...', '#...', '###.', '#...', '#...', '#...'],
+    'E': ['####', '#...', '#...', '###.', '#...', '#...', '####'],
+    '.': ['..', '..', '..', '..', '..', '##', '##'],
+    ' ': ['..'],
+}
+
+
+def billboard_text(p, r, x, y, s, col, shadow, sx=4, sy=5, gap=1):
+    """Draw `s` in BILLBOARD_FONT, top-left (x, y) from the region's top; each font pixel sx x sy
+    texels, `gap` font pixels between letters, a one-texel drop shadow down-right."""
+    R = p.reg(r)
+    h = R.shape[0]
+    for layer, (dx, dy, c) in enumerate(((1, 1, shadow), (0, 0, col))):
+        ox = x
+        for ch in s:
+            rows = BILLBOARD_FONT[ch]
+            for ry, row in enumerate(rows):
+                for rx, px in enumerate(row):
+                    if px != '#':
+                        continue
+                    top = y + ry * sy + dy
+                    p.rect(r, ox + rx * sx + dx, h - (top + sy), ox + (rx + 1) * sx + dx, h - top, c, 0.6 if layer == 0 else 1.0)
+            ox += (len(rows[0]) + gap) * sx
+
+
 def suit_figure(p, r, x, y, s, body='#2a2e34', screen=True):
     """A suited citizen in print: hood, coat, the boxy chest screen full of snow (x, y = feet, bottom-up)."""
     R = p.reg(r)
@@ -1054,13 +1092,18 @@ def paint_signs(path):
     # navy foot band with the brand
     p.rect(B, 0, 0, 256, 20, '#26344a')
     p.sign_text(B, 256 - p.sign_width('HALCYON', 2) - 10, 128 - 20 + 3, 'HALCYON', '#d4cfbc', sx=2, sy=2)
-    # the slogan: 21 texels tall (three per font pixel), two wide: ~6 px tall from the corner
-    p.sign_text(B, 8, 8, 'STAY BRIGHT.', ST, sx=2, sy=3, shadow='#7c7e78')
-    p.sign_text(B, 8, 36, 'STAY SAFE.', ST, sx=2, sy=3, shadow='#7c7e78')
-    p.sign_text(B, 10, 66, 'ONE CITY. ONE SIGNAL.', '#46526a', bold=False)
-    # the family: big, flat, faceless, their chest screens snowing, under the sun
-    halcyon_sun(p, B, 241, 106, 7, '#c09440', 0.9)
-    for k, (x, sc) in enumerate(((190, 6.2), (213, 7.0), (234, 4.8), (249, 3.4))):
+    # the slogan in the billboard's own poster face (BILLBOARD_FONT: condensed, 4 font pixels
+    # wide, one-pixel strokes and two-pixel counters), each font pixel 4 x 5 texels (0.1 x
+    # 0.125 m). ART r6 #6: at two texels per font pixel the bold sign font sampled to half a
+    # screen pixel from the corner of Main (14-20 m) and "STAY BRIGHT. / STAY SAFE." read
+    # "STIY DRIGHT / STIY SOFF."; now a stroke is ~1 screen pixel and a counter ~2 there, a
+    # letter ~9 px tall, the whole width of the board given to the words.
+    billboard_text(p, B, 6, 5, 'STAY BRIGHT.', ST, '#7c7e78')
+    billboard_text(p, B, 6, 46, 'STAY SAFE.', ST, '#7c7e78')
+    p.sign_text(B, 8, 88, 'ONE CITY. ONE SIGNAL.', '#46526a', bold=False)
+    # the family: flat, faceless, their chest screens snowing, under the sun, beside STAY SAFE.
+    halcyon_sun(p, B, 243, 98, 6, '#c09440', 0.9)
+    for k, (x, sc) in enumerate(((201, 5.6), (220, 5.8), (237, 4.2), (249, 3.0))):
         suit_figure(p, B, x, 20, sc, body=['#20252c', '#1c2128', '#232830', '#262b32'][k])
     # vertical paper seams, the sheets lifting at their edges
     for x in range(32, 256, 32):
@@ -1070,7 +1113,7 @@ def paint_signs(path):
     p.runs(B, 0, 256, 126, 12, (16, 60), '#5a5c5c', 0.28)
     # the tear: a ragged diagonal off the bottom-left corner; under it, the cereal ad
     TW = 120
-    edge = [int(56 + 6 * math.sin(x * 0.23) + 3 * math.sin(x * 0.61) - x * 0.45) for x in range(TW)]
+    edge = [int(40 + 6 * math.sin(x * 0.23) + 3 * math.sin(x * 0.61) - x * 0.45) for x in range(TW)]
     yel = p.hex('#d0a02c')
     for x in range(TW):
         top = max(0, edge[x])

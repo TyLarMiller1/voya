@@ -393,8 +393,24 @@
   },
   {
     "Name": "sfx.apt.tv.blip",
-    "Text": "[The TV falls silent]",
+    "Text": "[MUTE. The TV falls silent]",
     "Seconds": 1.4,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.apt.tv.power",
+    "Text": "[Click. POWER LOCKED]",
+    "Seconds": 1.1,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.apt.locks.recheck",
+    "Text": "[Bolt, lock, chain. Still locked.]",
+    "Seconds": 2.4,
     "Priority": "info",
     "OncePerScene": false,
     "CooldownSeconds": 0

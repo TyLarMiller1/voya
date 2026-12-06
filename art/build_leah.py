@@ -170,7 +170,12 @@ JAW_HINGE = (0.0, HCY + 0.008, 1.556)  # in front of the ears, on the midline
 LEAH_HEAD = pk.Head(chin=pk.L_CHIN, crown=pk.L_CROWN, cy=HCY)  # the kit's reference head is hers (same rows, features, hairline)
 # her face: the kit's default palette (pale, tired, red-rimmed eyes, a nose raw from crying)
 # with the face's planes painted in (peoplekit.face_planes) and a clear catchlight
-FACE = dict(skin='#9c7a66', planes=1.0, bands=0.5, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004)
+# ART r6 #3: warmth in the skin as Peter's has (her close-up on "Don't." read flat grey-white
+# beside his warm single): a warmer base, flush over the cheeks and the nose, the planes' shade
+# deeper under the cheekbones and the jaw, so the face keeps its form and colour under the
+# scenes' cool fills
+FACE = dict(skin='#a07962', planes=1.15, bands=0.5, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004,
+            cheek=('#a8604c', 0.2), nose=('#ac624e', 0.28), side_dark=0.5, jaw_shade=0.3)
 MOUTH_INNER = []  # the mouth slot's inner fold (tucked into the skull for the AO bake, like the lids)
 
 # features: (angle, z, angle sigma, z sigma, radial metres); mirrored left/right
@@ -581,7 +586,7 @@ def paint(path):
 
 
     # skin (the hands; the head is painted at 2x in paint_hi)
-    skin = '#9c7a66'
+    skin = FACE['skin']
     # ponytail hair, the band
     P.fill(R_HAIR, '#362e2b')
     for x in range(16):
@@ -741,11 +746,11 @@ def idle_pose(t):
     rots = [
         ('pelvis', (0, 1, 0), -1.4 * sw),
         ('spine_01', (0, 1, 0), 0.8 * sw),
-        ('spine_02', (1, 0, 0), -0.7 * br),
+        ('spine_02', (1, 0, 0), -pk.BREATH_CHEST[0] * br),
         ('spine_03', (0, 1, 0), 0.5 * sw),
-        ('spine_03', (1, 0, 0), -0.6 * br),
-        ('clavicle_l', (0, 1, 0), -1.2 * br),
-        ('clavicle_r', (0, 1, 0), 1.2 * br),
+        ('spine_03', (1, 0, 0), -pk.BREATH_CHEST[1] * br),
+        ('clavicle_l', (0, 1, 0), -pk.BREATH_SHOULDER * br),
+        ('clavicle_r', (0, 1, 0), pk.BREATH_SHOULDER * br),
         ('clavicle_l', (0, 0, 1), -4.0),
         ('clavicle_r', (0, 0, 1), 4.0),
         # back from the A-pose rest to the arms hanging against the coat (a little
@@ -765,10 +770,10 @@ def idle_pose(t):
         ('head', (0, 0, 1), -2.0 + 1.0 * sw),
     ]
     lid = blink(t)
-    return rots, {'pelvis': (0.014 * sw, 0, 0.003 * br)}, {'eyelid_upper_l': (1, lid, 1), 'eyelid_upper_r': (1, lid, 1)}
+    return rots, {'pelvis': (0.014 * sw, 0, pk.BREATH_LIFT * br)}, {'eyelid_upper_l': (1, lid, 1), 'eyelid_upper_r': (1, lid, 1)}
 
 
-LID_OPEN = 0.16  # heavy lids: the top of the iris stays covered (she has not slept)
+LID_OPEN = 0.11  # tired lids: a sliver of the iris's top covered (ART r6 #3: at 0.16 her eyes read shut at 320 x 240)
 BLINKS = (1.6, 5.3)  # seconds into the 8 s loop: 3.7 s and 4.3 s apart
 
 

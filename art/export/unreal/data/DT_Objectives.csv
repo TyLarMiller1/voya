@@ -24,6 +24,10 @@ p1_still,Hold still.,5
 1_1_check_again,Check them again,5
 1_1_leave,Leave for work,5
 1_1_tv_off,Turn off the TV,5
+1_1_tv_stays_suit,It won't go off. Take your suit off the charger,5
+1_1_tv_stays_locks,It won't go off. Check the locks,5
+1_1_tv_stays_again,It won't go off. Check them again,5
+1_1_tv_stays_leave,It won't go off. Leave for work,5
 1_2_take,Take Mrs. Adeyemi's suit,5
 1_2_repair,Take it to the bench,5
 1_2_tune,Tune the screen: match the trace,5

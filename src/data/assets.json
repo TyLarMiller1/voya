@@ -961,6 +961,8 @@
     },
     "sfx.apt.suit.take": { "type": "audio", "src": null, "bus": "sfx", "vary": { "rate": 0.06, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "fabric" } },
     "sfx.apt.tv.blip": { "type": "audio", "src": null, "bus": "sfx", "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "tvRelay" } },
+    "sfx.apt.tv.power": { "type": "audio", "src": null, "bus": "sfx", "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "switchClick" } },
+    "sfx.apt.locks.recheck": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
     "sfx.apt.photo.touch": {
       "type": "audio",
       "src": null,

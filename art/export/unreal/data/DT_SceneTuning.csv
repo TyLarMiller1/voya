@@ -4,3 +4,59 @@ test_room__rainLevel,test_room,rainLevel,0.04,ratio,"the distant rain loop (volu
 test_room__tvStaticLevel,test_room,tvStaticLevel,0.035,ratio,the TV's static loop (volume): it sets the room's 2-7 kHz floor the figure's static climbs out of
 test_room__cineStaticDb,test_room,cineStaticDb,-9,dB,the figure's static under the score while a cutscene plays
 test_room__cineStaticGlide,test_room,cineStaticGlide,0.8,s,how long the figure's static takes to settle under (and come back from) a cutscene
+1_1__muteSeconds,1_1,muteSeconds,5,s,how long the set stays mute after a press
+1_1__scareMuteSeconds,1_1,scareMuteSeconds,7,s,the first mute runs longer: the room has to come back before the set does
+1_1__muteAt,1_1,muteAt,1.1,s,the OSD turns from POWER LOCKED to MUTE and the sound cuts
+1_1__powerClickVolume,1_1,powerClickVolume,0.35,ratio,"the power switch's click at the set (sfx.apt.tv.power, linear)"
+1_1__scareGap,1_1,scareGap,0.7,s,silence between the MUTE caption going down and the set speaking
+1_1__roomDrop,1_1,roomDrop,0.18,s,"the room dropping out with the first mute (a fade, never a click)"
+1_1__roomBack,1_1,roomBack,2.4,s,the room creeping back after the line
+1_1__roomBackAfter,1_1,roomBackAfter,0.7,s,the beat of silence before it starts
+1_1__doorSwing,1_1,doorSwing,2.2,s,the front door's swing in the leave cutscene
+1_1__doorBeat,1_1,doorBeat,1.4,s,"at the door with everything done, the set mutes itself this long after"
+1_1__wakeVoiceFrom,1_1,wakeVoiceFrom,0.06,ratio,the voice bus at the broadcast's first word on waking (rises over ~6 s)
+1_1__roomFloor,1_1,roomFloor,0.15,ratio,the room tone while the set speaks into the silence
+1_1__bedRoom,1_1,bedRoom,0.1,ratio,room air bed (linear)
+1_1__bedCity,1_1,bedCity,0.17,ratio,the street through the glass (linear)
+1_1__bedFridge,1_1,bedFridge,0.06,ratio,the fridge (linear)
+1_1__bedHum,1_1,bedHum,0.05,ratio,the set's own hiss under the broadcast (linear)
+1_1__bedTv,1_1,bedTv,0.2,ratio,the programme's drone once the broadcast has ended (linear)
+1_1__tear,1_1,tear,0.55,ratio,the picture tear's peak when the set speaks
+1_1__tearDecay,1_1,tearDecay,1.2,ratio,its fall per second
+1_1__tearStatic,1_1,tearStatic,0.22,ratio,screen static at the tear's peak (halved with reduce flashing)
+1_1__recheckFrom,1_1,recheckFrom,0.3,s,round two of the locks: each take starts this far in (quicker)
+1_1__recheckStep,1_1,recheckStep,0.72,s,one lock to the next in round two
+1_1__recheckVolume,1_1,recheckVolume,0.55,ratio,"round two's lock sounds (linear, softer than round one)"
+1_1__recheckRate,1_1,recheckRate,1.12,ratio,"their playback rate (a little higher, hurried)"
+1_1__recheckSettle,1_1,recheckSettle,0.9,s,the beat after the last touch before the objective moves
+1_1__creakVolume,1_1,creakVolume,0.32,ratio,a floorboard creak (linear)
+1_1__creakGap,1_1,creakGap,7,s,shortest gap between two creaks
+1_1__creakSpread,1_1,creakSpread,5,s,plus up to this
+1_1b__citizenVolume,1_1b,citizenVolume,0.2,ratio,"a passing citizen's static at 1 m (linear volume): soft, ~8 dB under a threat there"
+1_1b__figureGain,1_1b,figureGain,1.3,ratio,the still figure's static over the eaters' curve (the street's thin reverb made up)
+1_1b__figureSnow,1_1b,figureSnow,0.1,ratio,its screen snow at arm's length
+1_1b__farCaptionDb,1_1b,farCaptionDb,-30,dB,"[Faint static, across the street] once the curve is within this of its 2 m level (~9.3 m)"
+1_1b__farRearmDb,1_1b,farRearmDb,-40,dB,the far caption re-arms under this (~10.6 m)
+1_1b__doorShutVolume,1_1b,doorShutVolume,0.75,ratio,the street door shutting behind her at the start (M ~-22.7)
+1_1b__okoyeLineWait,1_1b,okoyeLineWait,8,s,longest the shop door waits for her sign line to finish
+1_1b__peopleFogMargin,1_1b,peopleFogMargin,250,cm,people are culled this much view depth short of the fog's far end
+1_1b__spotNearFrame,1_1b,spotNearFrame,0.95,ratio,a memory spot reached at its reach must be on screen within this NDC margin
+1_1b__bedWind,1_1b,bedWind,0.2,ratio,the wind bed (linear volume)
+1_1b__bedWires,1_1b,bedWires,0.014,ratio,the wires singing (linear volume)
+1_1b__bedTraffic,1_1b,bedTraffic,0.16,ratio,traffic that never arrives (linear volume)
+1_1b__paFirst,1_1b,paFirst,18,s,"the first far PA, at least this far into the walk"
+1_1b__paFirstSpread,1_1b,paFirstSpread,22,s,plus up to this
+1_1b__paGap,1_1b,paGap,40,s,then each next one at least this after the last
+1_1b__paGapSpread,1_1b,paGapSpread,80,s,plus up to this
+1_1b__walkerAvoidAhead,1_1b,walkerAvoidAhead,450,cm,a walker reads Leah this far up its line and eases aside
+1_1b__walkerPassClear,1_1b,walkerPassClear,140,cm,the berth it wants passing her (centres: about a metre of air)
+1_1b__walkerPassMin,1_1b,walkerPassMin,110,cm,the least berth it takes; it never side-steps nearer her than this
+1_1b__walkerBlockAhead,1_1b,walkerBlockAhead,200,cm,it stops when she stands this far ahead on its line
+1_1b__walkerBlockAheadToward,1_1b,walkerBlockAheadToward,300,cm,...this far when she walks at it
+1_1b__walkerBlockPatience,1_1b,walkerBlockPatience,1.2,s,"stopped this long, it steps aside or turns back"
+1_1b__walkerBlockPatienceToward,1_1b,walkerBlockPatienceToward,0.2,s,...this soon when she walks at it
+1_1b__walkerLaneLook,1_1b,walkerLaneLook,70,cm,how far ahead a walker off its line checks its lane
+1_1b__walkerWaitMax,1_1b,walkerWaitMax,2.5,s,longest it waits off its line for a clear lane before turning back
+1_1b__walkerSideStepMax,1_1b,walkerSideStepMax,180,cm,farthest it steps off its line
+1_1b__walkerSideStepSpeed,1_1b,walkerSideStepSpeed,90,cm/s,its side-step speed
+1_1b__walkerStandAtEnd,1_1b,walkerStandAtEnd,6,s,"it stands at an end of its path this long (plus up to 4 s), then walks back unseen"
