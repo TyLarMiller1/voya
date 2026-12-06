@@ -3,6 +3,7 @@ import type { Settings } from '../core/Settings';
 import type { CaptionPriority, SubtitleConfig, UiText } from '../data/schema';
 import { loadPixelFont } from './pixelFont';
 import { CaptionStack, type SubEntry, type SubKind } from './captionStack';
+import { controlKeys, type ControlSource } from './keyLabel';
 
 export { MAX_SFX_CAPTIONS } from './captionStack';
 
@@ -12,6 +13,28 @@ export interface CaptionOptions {
   dialogue?: boolean;
   /** Sound-caption priority; default: subtitles.json's for this text, else "info". */
   priority?: CaptionPriority;
+}
+
+/**
+ * What Hud.hint() reads. The HUD has no game context of its own: MenuSystem.init attaches
+ * this (the story flags, the device used last, the bindings and ui.json).
+ */
+export interface HintEnv {
+  flags: { get(key: string): boolean | number | undefined; set(key: string, value: boolean | number): void };
+  input: { readonly lastDevice: 'kbm' | 'gamepad' };
+  settings: ControlSource;
+  ui: () => UiText;
+}
+
+/** Options for setPrompt. */
+export interface PromptOptions {
+  /**
+   * Where the prompt sits: 'centre' (under the reticle, the interaction prompt) or 'corner'
+   * (top-right, title-safe: a control hint over a framed close-up, e.g. the tuning dial,
+   * so it never covers the thing it is about). Default: 'corner' for ui.json hud.tuneHint,
+   * else 'centre'.
+   */
+  dock?: 'centre' | 'corner';
 }
 
 /** Phone panel state: the status word comes from ui.json hud (phoneIncoming / phoneDialing / phoneConnected / phoneMissed / phoneMessage). */
@@ -24,6 +47,23 @@ export type PhoneState = 'incoming' | 'dialing' | 'connected' | 'missed' | 'mess
 export function hudScale(viewW: number, viewH: number): number {
   return Math.max(1, Math.floor(Math.min(viewW / 320, viewH / 240) + 1e-6));
 }
+
+/**
+ * Font pixel (CSS px) of an ambience caption: one step under the subtitle pixel `subPx`,
+ * but never under the legible floor AMBIENCE_MIN_PX(scale): 2 CSS px per font pixel from
+ * a HUD scale of 2 (640x480) up (a 1-px 5x7 font was barely legible there; FEEL r3), the
+ * subtitle's own size below that. Ambience stays the dimmer, thinner caption by colour and
+ * plate, not by being unreadable.
+ */
+export function ambiencePixel(subPx: number, scale: number): number {
+  return Math.max(Math.min(subPx, AMBIENCE_MIN_PX(scale)), subPx - 1, 1);
+}
+
+/** The smallest ambience caption font pixel at a HUD scale: 2 px from scale 2 up, 1 below. */
+export const AMBIENCE_MIN_PX = (scale: number): number => (scale >= 2 ? 2 : 1);
+
+/** Seconds a fresh cutscene card holds the skip hint back (then it sits dimmed under the card). */
+export const CARD_SKIP_HOLD = 1.5;
 
 /** Title-safe margin, as a fraction of the view height (the low caption band never comes closer to the edge). */
 export const TITLE_SAFE = 0.05;
@@ -131,6 +171,17 @@ export class Hud {
   private objText: HTMLElement;
   /** Seconds left for the objective line (game time; < 0 = not showing). */
   private objLeft = -1;
+  /** The one-time hint under the objective line (hint()): element, id shown, seconds left, device drawn for. */
+  private hintEl: HTMLElement;
+  private hintId: string | null = null;
+  private hintLeft = -1;
+  private hintPad = false;
+  private hintEnv: HintEnv | null = null;
+  /** Flag names by hint id (made once: hint() may be called every frame). */
+  private hintFlags = new Map<string, string>();
+  private hintMissing = new Set<string>();
+  /** Seconds the cutscene card has been up (the skip hint waits under a fresh card). */
+  private cardAge = -1;
   private phoneEl: HTMLElement;
   private phoneTime!: HTMLElement;
   private phoneStatus!: HTMLElement;
@@ -214,7 +265,9 @@ export class Hud {
     this.lockHint.hidden = true;
     this.layers.prompt.appendChild(this.lockHint);
 
-    // Objective: label + text, top-left
+    // Objective: label + text, top-left; a one-time hint (hint()) stacks under it in the same column
+    const col = document.createElement('div');
+    col.className = 'ocol';
     this.objEl = document.createElement('div');
     this.objEl.className = 'o';
     this.objLabel = document.createElement('div');
@@ -223,7 +276,11 @@ export class Hud {
     this.objText = document.createElement('div');
     this.objText.className = 'ot';
     this.objEl.appendChild(this.objText);
-    this.layers.objective.appendChild(this.objEl);
+    this.hintEl = document.createElement('div');
+    this.hintEl.className = 'hint';
+    this.hintEl.setAttribute('role', 'note');
+    col.append(this.objEl, this.hintEl);
+    this.layers.objective.appendChild(col);
 
     // Phone (dialogue phoneCall sequences drive it): caller name + call timer, bottom-right.
     // The status ("INCOMING") blinks in the timer row; once connected the row is "● 01:23".
@@ -245,6 +302,12 @@ export class Hud {
     this.cardEl.innerHTML = '<div class="rule"></div><div class="ct"></div><div class="rule"></div>';
     this.cardText = this.cardEl.querySelector('.ct') as HTMLElement;
     this.layers.card.appendChild(this.cardEl);
+    // the menus' grain and scanlines over the card's words (shown with the card: hud.css .card-fx)
+    for (const fx of ['grain', 'scan']) {
+      const d = document.createElement('div');
+      d.className = `fx ${fx} card-fx`;
+      this.layers.card.appendChild(d);
+    }
     this.skipEl = document.createElement('div');
     this.skipEl.className = 'skip';
     this.skipEl.innerHTML = '<div class="sk-row"><span class="sk-pre"></span><span class="key"></span><span class="sk-post"></span></div><div class="sk-track"><div class="sk-bar"></div></div>';
@@ -275,6 +338,7 @@ export class Hud {
   setText(ui: UiText['hud']): void {
     this.objLabel.textContent = ui.objective;
     this.lockHint.textContent = ui.lockHint;
+    this.tuneHintText = ui.tuneHint;
     this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected, missed: ui.phoneMissed, message: ui.phoneMessage };
     this.phoneHintText = { answer: ui.phoneAnswer, callBack: ui.phoneCallBack };
     const [pre, post = ''] = ui.skipHold.split('{key}');
@@ -378,7 +442,7 @@ export class Hud {
     const px = Math.max(1, Math.round(this.scale * k));
     const st = this.layers.subtitles.style;
     st.setProperty('--subu', `${px}px`);
-    st.setProperty('--ambu', `${Math.max(1, px - 1)}px`);
+    st.setProperty('--ambu', `${ambiencePixel(px, this.scale)}px`);
     this.rebalance();
   }
 
@@ -489,6 +553,12 @@ export class Hud {
     this.promptDirty = false;
     const p = this.promptEl;
     if (p.hidden) return;
+    if (p.classList.contains('dock')) {
+      // docked in the corner: nothing to clear
+      if (this.promptLift) p.style.transform = '';
+      this.promptLift = 0;
+      return;
+    }
     const first = this.layers.subtitles.firstElementChild as HTMLElement | null;
     let lift = 0;
     if (first) {
@@ -514,7 +584,20 @@ export class Hud {
     if (this.promptDirty) this.placePrompt();
     if (this.cardLeft >= 0) {
       this.cardLeft -= dt;
-      if (this.cardLeft < 0) this.cardEl.classList.remove('show');
+      if (this.cardAge >= 0) {
+        this.cardAge += dt;
+        if (this.cardAge >= CARD_SKIP_HOLD) {
+          this.cardAge = -1;
+          this.root.classList.remove('card-fresh');
+        }
+      }
+      if (this.cardLeft < 0) this.hideCard();
+    }
+    if (this.hintLeft >= 0) {
+      this.hintLeft -= dt;
+      if (this.hintLeft < 0) this.hideHint();
+      // the keys follow the device used last (a pad press relabels them as pad glyphs)
+      else if (this.hintEnv && (this.hintEnv.input.lastDevice === 'gamepad') !== this.hintPad) this.drawHint();
     }
     if (this.objLeft >= 0) {
       this.objLeft -= dt;
@@ -536,7 +619,7 @@ export class Hud {
    * label of what to press (InteractionSystem passes the bound key, or the
    * pad button when the gamepad was used last); empty hides the key box.
    */
-  setPrompt(text: string | null, key = ''): void {
+  setPrompt(text: string | null, key = '', opts: PromptOptions = {}): void {
     if (!text) {
       this.promptEl.hidden = true;
       return;
@@ -544,9 +627,16 @@ export class Hud {
     this.promptKey.textContent = key;
     this.promptKey.hidden = !key;
     this.promptText.textContent = text;
+    // a control hint for a framed close-up (the tuning dial: ui.json hud.tuneHint) docks in the
+    // top-right corner, where nothing else lives during play, so the scope it names stays clear
+    const dock = opts.dock ?? (text === this.tuneHintText ? 'corner' : 'centre');
+    this.promptEl.classList.toggle('dock', dock === 'corner');
     this.promptEl.hidden = false;
     this.placePrompt();
   }
+
+  /** ui.json hud.tuneHint: the prompt text that docks in the corner by default (setPrompt). */
+  private tuneHintText = '\u0000';
 
   /** The prompt as shown: { key, text }, or null when hidden (tests and tools). */
   get prompt(): { key: string; text: string } | null {
@@ -577,11 +667,16 @@ export class Hud {
     void this.cardEl.offsetWidth;
     this.cardEl.classList.add('show');
     this.cardLeft = seconds;
+    // the card is the brightest thing on screen: the skip hint waits CARD_SKIP_HOLD, then sits dimmed under it
+    this.cardAge = 0;
+    this.root.classList.add('card-on', 'card-fresh');
   }
 
   hideCard(): void {
     this.cardLeft = -1;
+    this.cardAge = -1;
     this.cardEl.classList.remove('show');
+    this.root.classList.remove('card-on', 'card-fresh');
   }
 
   /**
@@ -632,10 +727,83 @@ export class Hud {
     return this.skipEl.classList.contains('show') ? this.skipKey.textContent : null;
   }
 
-  /** Hide the objective line now (a scene change clears the objective). */
+  /** Hide the objective line now (a scene change clears the objective); a hint under it goes too. */
   clearObjective(): void {
     this.objLeft = -1;
     this.objEl.classList.remove('show');
+    this.hideHint();
+  }
+
+  /** Attach what hint() reads (MenuSystem.init does, once). */
+  attachHints(env: HintEnv): void {
+    this.hintEnv = env;
+  }
+
+  /**
+   * A one-time hint (ui.json hints[id]): key boxes with their labels (the bound keys, or the
+   * pad glyphs while the pad is the device used last, relabelled live) and/or a line of text,
+   * under the objective line, top-left, so it never covers a subtitle or the middle of the
+   * view. Shown once per save: it sets the story flag `hint_<id>`, which saves with the game
+   * (NEW GAME clears it; a restart from an earlier checkpoint may teach it again). Stays
+   * `seconds` of game time (frozen while paused), hidden in cutscenes and under menus.
+   * Returns true if it was shown now. Cheap enough to call every frame (no allocation once
+   * the flag is set): a scene can ask for it from update() when its condition holds.
+   * Unreal: a HUD widget fed from DT_Hints, the flag in the save game.
+   */
+  hint(id: string): boolean {
+    const env = this.hintEnv;
+    if (!env) return false;
+    let flag = this.hintFlags.get(id);
+    if (flag === undefined) {
+      flag = `hint_${id}`;
+      this.hintFlags.set(id, flag);
+    }
+    if (env.flags.get(flag)) return false;
+    const def = env.ui().hints?.[id];
+    if (!def) {
+      if (!this.hintMissing.has(id)) console.warn(`[hud] no hint "${id}" in ui.json hints`);
+      this.hintMissing.add(id);
+      return false;
+    }
+    env.flags.set(flag, true);
+    this.hintId = id;
+    this.hintLeft = def.seconds;
+    this.drawHint();
+    this.hintEl.classList.remove('show');
+    void this.hintEl.offsetWidth;
+    this.hintEl.classList.add('show');
+    return true;
+  }
+
+  /** The id of the hint on screen, or null (tests and tools). */
+  get hintShown(): string | null {
+    return this.hintLeft >= 0 ? this.hintId : null;
+  }
+
+  /** Take the hint down now (it steps out like the objective line). */
+  hideHint(): void {
+    this.hintLeft = -1;
+    this.hintEl.classList.remove('show');
+  }
+
+  /** Build the hint's boxes and line for the device used last (on show and on a device change only). */
+  private drawHint(): void {
+    const env = this.hintEnv;
+    const def = env && this.hintId ? env.ui().hints?.[this.hintId] : undefined;
+    if (!env || !def) return;
+    const pad = env.input.lastDevice === 'gamepad';
+    this.hintPad = pad;
+    const ui = env.ui();
+    const rows = (def.keys ?? []).map((k) => {
+      const boxes = controlKeys(k, ui.controls, env.settings, pad)
+        .map((l) => `<span class="key">${escapeHtml(l)}</span>`)
+        .join('');
+      return `<span class="hr"><span class="hk">${boxes}</span><span class="hl">${escapeHtml(k.label)}</span></span>`;
+    });
+    const keys = rows.length ? `<div class="hrow">${rows.join('')}</div>` : '';
+    const text = def.text ? `<div class="ht">${formatLine(def.text)}</div>` : '';
+    this.hintEl.innerHTML = keys + text;
+    this.hintEl.classList.toggle('pad', pad);
   }
 
   showObjective(text: string, seconds: number): void {

@@ -1,3 +1,4 @@
+import type * as THREE from 'three';
 import type { GameContext } from './Game';
 import type { GameScene } from './BaseScene';
 import { sceneLoader } from '../scenes';
@@ -325,8 +326,8 @@ export class SceneManager {
       // the old scene's file assets go, unless this scene or the title backdrop lists them or
       // anything in this scene still uses them (ENG r2 #7: the cache grew with the demo)
       this.releaseAssets(scene);
-      // compile shaders up front to avoid a hitch on first view
-      ctx.renderer.webgl.compile(scene.scene, ctx.activeCamera);
+      // warm the GPU while the screen is still black: programs, textures, buffers (Renderer.warm)
+      this.warm(scene);
       // Fade in only if nobody took the fade over on entry (a scene that starts black, or fades in its own way).
       if (ctx.fade.changes === fadeMark) void ctx.fade.to(0, opts.fadeIn ?? scene.def.fadeIn ?? SCENE_FADE.in);
     } catch (e) {
@@ -342,6 +343,58 @@ export class SceneManager {
       this.current = null;
       this.entry = null;
       return fallback(`scene "${id}" failed to load`);
+    }
+  }
+
+  /**
+   * Pre-compile and upload the entered scene while the picture is fully black (fade level 1:
+   * load() cut it there before exitCurrent), so the fade-in never stalls on GL work. The
+   * scene-change fade-in starts only after this returns; a scene that starts its own fade
+   * in enter() has had no frame yet (this runs in the same task as enter()), and the long
+   * frame that follows is clamped by the Loop to 50 ms of game time, at full black or
+   * within the first 6 % of a fade. Never throws: a failed warm-up only costs the hitch.
+   * Unreal: the level's loading screen holds until PSO precaching and texture streaming
+   * report ready.
+   */
+  private warm(scene: GameScene): void {
+    const r = this.ctx.renderer;
+    if (typeof r?.warm !== 'function') return; // a stand-in renderer (unit tests)
+    try {
+      const ms = r.warm(scene.scene, this.ctx.activeCamera);
+      if (import.meta.env?.DEV) console.debug(`[scenes] warmed "${scene.id}" in ${ms.toFixed(0)} ms`);
+    } catch (e) {
+      console.error(`[scenes] warm-up of "${scene.id}" failed:`, e);
+    }
+    this.warmArms(scene);
+  }
+
+  /**
+   * The first-person arms the scene lists (`model.arms.*` in its `assets`, loaded from a real
+   * file) are drawn in the overlay pass (ViewArms), a scene of their own with its own light
+   * set: warm them there too (Renderer.warmOverlay), on throwaway clones whose skeletons are
+   * freed right after, so the first reach (P.1's TV, 1.1's locks, 1.2's phone) never hitches.
+   */
+  private warmArms(scene: GameScene): void {
+    const ctx = this.ctx;
+    const r = ctx.renderer;
+    const arms = ctx.player?.arms;
+    const assets = ctx.assets;
+    if (typeof r?.warmOverlay !== 'function' || !arms?.overlay || typeof assets?.getModel !== 'function') return;
+    const ids = (scene.assets ?? []).filter((id) => id.startsWith('model.arms.') && assets.isLoaded(id) && !assets.isPlaceholder(id));
+    if (!ids.length) return;
+    const models = ids.map((id) => assets.getModel(id));
+    try {
+      const ms = r.warmOverlay(models, arms.overlay, scene.scene.fog, ctx.player.camera);
+      if (import.meta.env?.DEV) console.debug(`[scenes] warmed the arms (${ids.join(', ')}) in ${ms.toFixed(0)} ms`);
+    } catch (e) {
+      console.error(`[scenes] arms warm-up of "${scene.id}" failed:`, e);
+    } finally {
+      for (let i = 0; i < models.length; i++) {
+        models[i].traverse((o) => {
+          const sk = o as THREE.SkinnedMesh;
+          if (sk.isSkinnedMesh) sk.skeleton?.dispose();
+        });
+      }
     }
   }
 

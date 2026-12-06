@@ -242,5 +242,19 @@
     "tease": "What happened to Leah? Find out in the full game.",
     "playAgain": "PLAY AGAIN",
     "mainMenu": "MAIN MENU"
+  },
+  "hints": {
+    "move": {
+      "keys": [
+        { "actions": ["forward", "left", "back", "right"], "label": "MOVE", "pad": "{move}" },
+        { "key": "MOUSE", "label": "LOOK", "pad": "{look}" },
+        { "actions": ["run"], "label": "RUN", "pad": "{button}" }
+      ],
+      "seconds": 9
+    },
+    "battery": {
+      "text": "Stand still to save the battery.",
+      "seconds": 7
+    }
   }
 }

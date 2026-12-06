@@ -1142,22 +1142,22 @@
     "HasTitleView": true,
     "TitleView": {
       "Location": {
-        "X": 4640,
-        "Y": 3950,
-        "Z": 155
+        "X": 4560,
+        "Y": 4050,
+        "Z": 130
       },
       "Rotation": {
-        "Pitch": 3.4528,
-        "Yaw": -76.4296,
+        "Pitch": 8.2737,
+        "Yaw": -78.5125,
         "Roll": 0
       },
       "LookAt": {
-        "X": 4990,
+        "X": 4875,
         "Y": 2500,
-        "Z": 245
+        "Z": 360
       },
-      "FovH": 51.774,
-      "FovV": 40
+      "FovH": 68.3818,
+      "FovV": 54
     },
     "HasTvBattery": false,
     "TvBattery": {

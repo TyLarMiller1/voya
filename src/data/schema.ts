@@ -817,6 +817,20 @@ export type ControlsHint = ({ label: string; actions: BindableActionId[]; key?: 
 };
 
 /**
+ * A one-time hint (ui.json hints, Hud.hint(id)): a row of key boxes, each with its label
+ * (the strip's format: the bound keys, or the pad glyphs once the pad was used last), and/or
+ * one line of text, under the objective line for `seconds` of game time.
+ */
+export interface UiHint {
+  /** Key boxes with their labels, e.g. WASD MOVE, MOUSE LOOK, SHIFT RUN. */
+  keys?: ControlsHint[];
+  /** A line under the keys (or alone), e.g. the battery rule. */
+  text?: string;
+  /** Seconds on screen (game time: frozen while paused). */
+  seconds: number;
+}
+
+/**
  * Every word the menus and the HUD show (src/data/ui.json). Placeholders in
  * braces are filled in by the code; the validator lists the ones each string may use.
  */
@@ -958,6 +972,8 @@ export interface UiText {
     startHint: string;
   };
   strip: ControlsHint[];
+  /** One-time HUD hints by id (Hud.hint): shown once per save (a story flag `hint_<id>`). */
+  hints: Record<string, UiHint>;
   /** Row names on the CONTROLS (rebinding) screen, one per bindable action. */
   actions: Record<BindableActionId, string>;
 }

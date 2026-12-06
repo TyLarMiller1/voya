@@ -14,6 +14,8 @@ import type {
   PostParam,
   TriggerAction,
   UiText,
+  UiHint,
+  ControlsHint,
   BindableActionId,
 } from './schema';
 import { SETTING_ROWS } from '../menus/settingRows.js';
@@ -998,7 +1000,7 @@ function checkUi(ui: UiText | undefined, err: (m: string) => void): void {
     for (const p of placeholders(v)) if (!allowed.includes(p)) err(`${where}: unknown placeholder {${p}}${allowed.length ? ` (use ${allowed.map((a) => `{${a}}`).join(', ')})` : ' (this text has none)'}`);
   };
   const root = ui as unknown as Record<string, Record<string, unknown>>;
-  unknownKeys(ui, [...Object.keys(UI_STRINGS), 'strip', 'actions'], 'ui', err);
+  unknownKeys(ui, [...Object.keys(UI_STRINGS), 'strip', 'actions', 'hints'], 'ui', err);
   for (const [section, keys] of Object.entries(UI_STRINGS)) {
     const sec = root[section];
     if (!sec || typeof sec !== 'object') {
@@ -1043,19 +1045,32 @@ function checkUi(ui: UiText | undefined, err: (m: string) => void): void {
   // controls strip (pause card) and action names (CONTROLS card)
   const bindable = new Set<string>(BINDABLE_ACTIONS);
   if (!Array.isArray(ui.strip) || !ui.strip.length) err('ui: "strip" must be a non-empty list');
+  const controlsEntry = (c: ControlsHint, where: string) => {
+    unknownKeys(c, ['label', 'actions', 'key', 'pad'], where, err);
+    if (!c.label?.trim()) err(`${where}: empty label`);
+    str(c.pad, `${where}.pad`, ['move', 'look', 'button']);
+    if (c.pad?.includes('{button}') && !(c.actions?.length === 1 && PAD_ACTION_IDS.includes(c.actions[0])))
+      err(`${where}.pad: {button} needs exactly one remappable action (${PAD_ACTION_IDS.join(', ')})`);
+    const hasKey = typeof c.key === 'string' && c.key.trim() !== '';
+    const hasActions = Array.isArray(c.actions) && c.actions.length > 0;
+    if (hasKey === hasActions) err(`${where}: give either "actions" (bindable actions) or "key" (fixed text), not both`);
+    for (const a of c.actions ?? []) if (!bindable.has(a)) err(`${where}: unknown action "${a}" (use ${BINDABLE_ACTIONS.join(', ')})`);
+  };
+  if (Array.isArray(ui.strip)) ui.strip.forEach((c, i) => controlsEntry(c, `ui strip[${i}]`));
+  // one-time HUD hints (Hud.hint): key boxes and/or a line, and how long they stay
+  const hints = (ui.hints ?? {}) as Record<string, UiHint>;
+  if (ui.hints !== undefined && (typeof ui.hints !== 'object' || Array.isArray(ui.hints))) err('ui: "hints" must be an object of hints by id');
   else
-    ui.strip.forEach((c, i) => {
-      const where = `ui strip[${i}]`;
-      unknownKeys(c, ['label', 'actions', 'key', 'pad'], where, err);
-      if (!c.label?.trim()) err(`${where}: empty label`);
-      str(c.pad, `${where}.pad`, ['move', 'look', 'button']);
-      if (c.pad?.includes('{button}') && !(c.actions?.length === 1 && PAD_ACTION_IDS.includes(c.actions[0])))
-        err(`${where}.pad: {button} needs exactly one remappable action (${PAD_ACTION_IDS.join(', ')})`);
-      const hasKey = typeof c.key === 'string' && c.key.trim() !== '';
-      const hasActions = Array.isArray(c.actions) && c.actions.length > 0;
-      if (hasKey === hasActions) err(`${where}: give either "actions" (bindable actions) or "key" (fixed text), not both`);
-      for (const a of c.actions ?? []) if (!bindable.has(a)) err(`${where}: unknown action "${a}" (use ${BINDABLE_ACTIONS.join(', ')})`);
-    });
+    for (const [id, h] of Object.entries(hints)) {
+      const where = `ui hints.${id}`;
+      if (!/^[a-z][a-z0-9_]*$/.test(id)) err(`${where}: ids are lower-case letters, digits and _ (it names the flag hint_${id})`);
+      unknownKeys(h, ['keys', 'text', 'seconds'], where, err);
+      if (!(typeof h.seconds === 'number' && h.seconds > 0 && h.seconds <= 30)) err(`${where}.seconds: seconds on screen, more than 0 and at most 30`);
+      if (h.text !== undefined) str(h.text, `${where}.text`, []);
+      if (h.keys !== undefined && !Array.isArray(h.keys)) err(`${where}.keys: must be a list of controls entries (the strip's format)`);
+      (Array.isArray(h.keys) ? h.keys : []).forEach((c, i) => controlsEntry(c, `${where}.keys[${i}]`));
+      if (!h.text && !(Array.isArray(h.keys) && h.keys.length)) err(`${where}: give "keys", "text" or both`);
+    }
   for (const a of BINDABLE_ACTIONS) if (!ui.actions?.[a]?.trim()) err(`ui actions.${a}: missing name for the CONTROLS screen`);
   for (const a of Object.keys(ui.actions ?? {})) if (!bindable.has(a)) err(`ui actions.${a}: not a bindable action`);
 }

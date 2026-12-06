@@ -3978,6 +3978,135 @@ async function characterKits(browser) {
   await page.close();
 }
 
+/**
+ * Phase 3 fix round 3, engine and UI feel: the title card holds (inert) through the load and
+ * steps out once play starts; P.1's one-time hints (move keys and pad glyphs, the battery
+ * rule), once per save, under the objective; tape black under cards (never RGB 0); the end
+ * music; the tuning hint docked top-right; ambience captions legible at 640x480; the GPU
+ * warm-up runs on every scene entry.
+ */
+async function feelUiRound3(browser) {
+  const page = await newPage(browser, 'feelui');
+  await page.addInitScript(() => sessionStorage.setItem('distortedLight.notice.v1', '1'));
+  // headless Chrome crawls at 2-4 fps under a granted pointer lock (ENG r3): never grant it here
+  await stubPointerLock(page);
+  await page.goto(`${BASE}?debug=1`);
+  await onTitle(page);
+  await page.evaluate(() => {
+    localStorage.removeItem('distortedLight.save.v1');
+    const g = window.__game;
+    window.__warms = 0;
+    const ow = g.renderer.warm.bind(g.renderer);
+    g.renderer.warm = (sc, cam) => { window.__warms++; return ow(sc, cam); };
+    window.__armWarms = [];
+    const oo = g.renderer.warmOverlay.bind(g.renderer);
+    g.renderer.warmOverlay = (m, into, fog, cam) => { window.__armWarms.push(m.length); return oo(m, into, fog, cam); };
+    window.__ghost = { seen: false, whileLoading: false, openAfter: false };
+    const f = () => {
+      if (g.menus.ghosting) {
+        window.__ghost.seen = true;
+        if (g.scenes.isLoading) window.__ghost.whileLoading = true;
+        if (g.menus.screen) window.__ghost.openAfter = true;
+      }
+      if (!window.__ghostDone) requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+  await page.keyboard.press('Enter');
+  const played = await until(page, () => window.__game.scenes.current?.id === 'p1' && window.__game.state !== 'menu' && !window.__game.menus.ghosting);
+  const ghost = await page.evaluate(() => { window.__ghostDone = true; return { ...window.__ghost, warms: window.__warms, armWarms: window.__armWarms }; });
+  check('PRESS START: the title card stays up (inert, not a menu) through the load, then steps out once play starts; the scene and its first-person arms (overlay pass) were warmed in the black', played && ghost.seen && ghost.whileLoading && !ghost.openAfter && ghost.warms >= 1 && ghost.armWarms.length >= 1 && ghost.armWarms[0] >= 1, JSON.stringify(ghost));
+  const move = await until(page, () => window.__game.hud.hintShown === 'move', null, WAIT * 2);
+  await frames(page, 30);
+  const kb = await page.evaluate(() => document.querySelector('#objective .hint')?.innerText.replace(/\s+/g, ' ').trim());
+  await page.evaluate(() => { window.__game.input.lastDevice = 'gamepad'; });
+  await frames(page, 3);
+  const pad = await page.evaluate(() => document.querySelector('#objective .hint')?.innerText.replace(/\s+/g, ' ').trim());
+  await page.evaluate(() => { window.__game.input.lastDevice = 'kbm'; });
+  await frames(page, 3);
+  await shot(page, 'hint-move.png');
+  const place = await page.evaluate(() => {
+    const h = document.querySelector('#objective .hint').getBoundingClientRect();
+    const view = document.querySelector('#hud').getBoundingClientRect();
+    return { bottom: +((h.bottom - view.top) / view.height).toFixed(3), flag: window.__game.flags.get('hint_move'), again: window.__game.hud.hint('move') };
+  });
+  check(
+    'P.1: the move hint shows when the move unlocks, with the bound keys, then pad glyphs on the pad; top-left, out of the subtitle band; once per save',
+    move && /W A S D MOVE/.test(kb) && /MOUSE LOOK/.test(kb) && /SHIFT RUN/.test(kb) && /L STICK MOVE/.test(pad) && /L3 RUN/.test(pad) && place.bottom < 0.45 && place.flag === true && place.again === false,
+    JSON.stringify({ kb, pad, place }),
+  );
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.battery.level = s.battery.def.low - 0.01; });
+  const bat = await until(page, () => window.__game.hud.hintShown === 'battery');
+  const batText = await page.evaluate(() => document.querySelector('#objective .hint')?.innerText.trim());
+  const want = await page.evaluate(() => window.__game.data.ui.hints.battery.text);
+  check('P.1: the battery rule shows the first time the battery runs low', bat && batText === want, batText);
+  check('no console errors (feel/UI round 3, P.1)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // a chapter card over tape black: grain and a noise floor, never RGB 0
+  const cardPage = await newPage(browser, 'feelui-card');
+  await cardPage.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  const card = await until(cardPage, () => window.__game?.hud.card === 'Sunday Dinner');
+  await frames(cardPage, 20);
+  const buf = await cardPage.screenshot({ clip: { x: 20, y: 600, width: 400, height: 300 } });
+  const black = await cardPage.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = 'data:image/png;base64,' + b64;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let s = 0;
+    let s2 = 0;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = (d[i] + d[i + 1] + d[i + 2]) / 3;
+      s += v;
+      s2 += v * v;
+      n++;
+    }
+    const m = s / n;
+    return { mean: +m.toFixed(1), sd: +Math.sqrt(s2 / n - m * m).toFixed(1), skip: getComputedStyle(document.querySelector('#card .skip')).opacity };
+  }, buf.toString('base64'));
+  await shot(cardPage, 'card-tape-black.png');
+  check('a chapter card sits on tape black (mean RGB 6-18 with grain, not digital 0); the skip hint waits under a fresh card', card && black.mean >= 6 && black.mean <= 18 && black.sd >= 2 && Number(black.skip) < 0.5, JSON.stringify(black));
+  await cardPage.close();
+
+  // the end screen: its music plays; the tease at full size
+  const endPage = await newPage(browser, 'feelui-end');
+  await endPage.goto(`${BASE}?debug=1&autostart=1&scene=end`);
+  const end = await until(endPage, () => window.__game?.menus.screen === 'end' && (window.__game.scenes.current?.scopedSounds?.length ?? 0) > 0);
+  const tease = await endPage.evaluate(() => {
+    const t = document.querySelector('#menu .screen.end .tease');
+    const thanks = document.querySelector('#menu .screen.end .thanks');
+    return { tease: parseFloat(getComputedStyle(t).fontSize), thanks: parseFloat(getComputedStyle(thanks).fontSize) };
+  });
+  check('the end screen plays its music (music.endRock) and the tease is as large as the thanks line', end && tease.tease >= tease.thanks, JSON.stringify(tease));
+  await endPage.close();
+
+  // 640x480: ambience captions legible; the tuning hint docks top-right
+  const small = await browser.newPage({ viewport: { width: 640, height: 480 } });
+  await small.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(small);
+  const hud = await small.evaluate(() => {
+    const h = window.__game.hud;
+    h.clearSubtitles();
+    h.showCaption('[Wind in the overhead wires]', 5, { priority: 'ambience' });
+    const amb = document.querySelector('#subtitles .sfx.ambience');
+    h.setPrompt(window.__game.data.ui.hud.tuneHint, 'MOUSE / A D');
+    const p = document.querySelector('#prompt .p').getBoundingClientRect();
+    const v = document.querySelector('#hud').getBoundingClientRect();
+    const r = { amb: amb ? parseFloat(getComputedStyle(amb).fontSize) : 0, top: +((p.top - v.top) / v.height).toFixed(3), right: +((v.right - p.right) / v.width).toFixed(3) };
+    h.setPrompt(null);
+    return r;
+  });
+  check('640x480: an ambience caption is drawn at 2 px per font pixel (20 px), the tuning hint docks in the top-right corner', hud.amb >= 20 && hud.top < 0.12 && hud.right < 0.1, JSON.stringify(hud));
+  await small.close();
+}
+
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   // Run vite's own entry with node (no npx wrapper) in its own process group,
@@ -3998,7 +4127,7 @@ async function characterKits(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3 };
+    const CHECKS = { feelUiRound3, engineRound2, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3 };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -4046,6 +4175,7 @@ async function characterKits(browser) {
       await setLayouts(browser);
       await setDressing(browser);
       await engineRound2(browser);
+      await feelUiRound3(browser);
       await unrealRound3(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
