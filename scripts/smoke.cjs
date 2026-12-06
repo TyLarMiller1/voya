@@ -2591,12 +2591,12 @@ async function characterKits(browser) {
     const ids = ['model.figure', 'model.citizen.a', 'model.citizen.b', 'model.citizen.c', 'model.leah', 'model.peter'];
     window.__lineup = ids.map((id, i) => {
       const m = g.assets.getModel(id);
-      m.position.set(-2.5 + i * 1.0, 0, -4.2);
+      m.position.set(-2.1 + i * 0.84, 0, -2.4);
       m.rotation.y = 0;
       sc.add(m);
       return m;
     });
-    g.player.teleport([0, 0, 0.6], 0);
+    g.player.teleport([0, 0, 1.6], 0);
   });
   await frames(page, 6);
   await shot(page, 'characters-lineup.png');

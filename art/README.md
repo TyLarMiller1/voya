@@ -41,8 +41,12 @@ not the look; judge the look in-game through the PS1 pipeline). It prints the tr
 count. Then `npm run build` and look at the model in the test room (`npm run dev`,
 `?debug=1`).
 
-**Rebuilds are deterministic:** building again from unchanged scripts leaves `git status`
-clean. charkit pins the FBX exporter's ids and timestamps (`export_fbx_unreal`), writes a
+**Rebuilds are deterministic:** building again from unchanged scripts leaves the GLBs,
+FBXs, textures and `.blend` files byte-identical, so `git status` stays clean (the
+`.blend` is saved before the previews render, so it is the same with or without
+`no-previews`). The Cycles previews are review renders whose noise differs run to run:
+rebuild with `no-previews` unless the look changed, and commit previews only then.
+charkit pins the FBX exporter's ids and timestamps (`export_fbx_unreal`), writes a
 `.blend` only when its content changed (`charkit.save_blend`: zero `face_sets_color_seed`,
 compressed, compared with the file on disk) and the painters seed their noise. New build
 scripts save through `charkit.save_blend` (people: `peoplekit.save_blend`), never
@@ -396,10 +400,12 @@ LIGHT on a maker's plate. `python3 art/ui/build_logo.py`.
   `userData.screenGain`): `prepareLoadedModel` dims their static by it and gives a dimmed
   screen no halo or glint. Stickers are painted into the atlas (stars, a dinosaur, a sun,
   hearts) and placed as small octagon decals on the housings.
-- **Budgets (tris, totals with screens and optional parts):** see the table under
-  "People kit" budgets in the build logs (`[<Name>] triangles: ...`); every character is
-  under 3,000. The kids keep the adults' feature set (split thumb, jaw, lids, stickered
-  suit).
+- **Budgets (tris, totals with screens and optional parts; the build logs print them as
+  `[<Name>] triangles: ...`):** SuitedFigure 2,916; Leah 2,992 (body 2,454, suit 490,
+  screens 48); Peter 2,969 (body 2,244, suit 548, badge 129, screens 48); Dana 2,977 (apron
+  416); Milo 2,977; June 2,966; Okoye 2,974; OkoyeYoung 2,969; Father 2,972; Mother 2,720;
+  LeahYoung 2,657; Citizen A 2,981, B 2,951, C 2,969. The kids keep the adults' feature
+  set (split thumb, jaw, lids, stickered suit).
 - **Leah's hair** is a dark, low-saturation brown (`#362e2b` family) so it stays brown under
   the warm sodium rim and reads dark ash in cold light (it shifted orange before).
 - **Idle:** `A_SuitedFigure_Idle` (12 s loop: a 6 s breath of a fraction of a degree,
