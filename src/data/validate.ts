@@ -78,7 +78,8 @@ const PRIORITIES = new Set(['threat', 'info', 'ambience']);
  */
 export const KNOWN_KEYS = {
   manifest: ['version', 'basePath', 'assets'],
-  asset: ['type', 'src', 'bus', 'loop', 'scale', 'placeholder'],
+  asset: ['type', 'src', 'bus', 'loop', 'scale', 'vary', 'placeholder'],
+  assetVary: ['rate', 'gain'],
   placeholder: {
     texture: ['pattern', 'size', 'colors'],
     model: ['shape', 'size', 'height', 'color'],
@@ -359,6 +360,13 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     unknownKeys(a, KNOWN_KEYS.asset, `assets ${id}`, err);
     // placeholder parameters grow with the generators: a stray key is a warning, not a build failure
     if ('placeholder' in a && a.placeholder) unknownKeys(a.placeholder, KNOWN_KEYS.placeholder[a.type], `assets ${id} placeholder`, warn);
+    if ('vary' in a && a.vary !== undefined) {
+      const v = a.vary as Record<string, unknown>;
+      unknownKeys(v, KNOWN_KEYS.assetVary, `assets ${id} vary`, err);
+      if (a.type !== 'audio') err(`assets ${id}: "vary" is for audio assets`);
+      if (v.rate !== undefined && !(typeof v.rate === 'number' && v.rate >= 0 && v.rate <= 0.5)) err(`assets ${id} vary.rate: a fraction 0..0.5 (0.05 = +-5 %)`);
+      if (v.gain !== undefined && !(typeof v.gain === 'number' && v.gain >= 0 && v.gain <= 12)) err(`assets ${id} vary.gain: dB 0..12`);
+    }
     if (!ASSET_TYPES.has(a.type)) {
       err(`assets ${id}: unknown type "${a.type}" (use texture, model, audio or image)`);
       continue;

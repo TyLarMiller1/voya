@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Bus, CaptionPriority, Surface } from '../data/schema';
+import type { AudioVary, Bus, CaptionPriority, Surface } from '../data/schema';
 import type { GameContext } from '../core/Game';
 import type { System } from '../core/types';
 import { INHALE_FRACTION } from '../player/PlayerController';
@@ -170,6 +170,17 @@ export type UiSound = 'move' | 'tick' | 'select' | 'back';
 
 /** Numbered variants a real footstep set may add: sfx.footstep.wood, sfx.footstep.wood.2 ... .8 */
 const MAX_STEP_VARIANTS = 8;
+
+/**
+ * A one-shot's play options with its asset's per-play variation applied (pure):
+ * rate 1 +- vary.rate (unless the caller chose a rate), volume +- vary.gain dB.
+ * One small object per play (a sound event, never per frame).
+ */
+export function varyPlay(o: PlayOptions, v: AudioVary, rand: () => number): PlayOptions {
+  const rate = o.rate ?? (v.rate ? 1 + (rand() * 2 - 1) * v.rate : undefined);
+  const gain = v.gain ? Math.pow(10, ((rand() * 2 - 1) * v.gain) / 20) : 1;
+  return { ...o, rate, volume: (o.volume ?? 1) * gain };
+}
 
 /** Gain of a full brush against a soft prop (sfx.brush.fabric peaks -20 dBFS: ~-17 dBFS at the output, under a walking step). */
 const BRUSH_GAIN = 0.8;
@@ -1292,6 +1303,9 @@ export class AudioSystem implements System {
     const loop = o.loop ?? (entry?.type === 'audio' ? entry.loop : undefined) ?? false;
     // nothing to play (no buffer; a one-shot before the context exists): stop() still takes the caption down
     if (!buf || (!this.ac && !loop)) return remove ? this.captionHandle(id, remove, null) : NULL_HANDLE;
+    // per-play variation of a one-shot (assets.json "vary"): never the same take twice
+    const vary = !loop && entry?.type === 'audio' ? entry.vary : undefined;
+    if (vary) o = varyPlay(o, vary, this.rand);
     const h = this.ac ? this.playBuffer(buf, bus, loop, o) : this.playPending(buf, bus, o);
     return remove ? this.captionHandle(id, remove, h) : h;
   }

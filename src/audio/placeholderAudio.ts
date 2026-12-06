@@ -1,4 +1,8 @@
 import type { AudioPlaceholder, AudioSynthName, Surface } from '../data/schema';
+import { Biquad, Drift, env, levelK, levelSoft, levelTo, loopCrossfade, maxWindowRms, Osc, Resonator, rng } from './dsp';
+import { FOLEY_LEVELS, synthFoley } from './foley';
+
+export { maxWindowRms, rng };
 
 /**
  * Generated stand-in sounds.
@@ -161,98 +165,10 @@ export async function makePlaceholderBuffer(ctx: BaseAudioContext, p: AudioPlace
 // tiny JS DSP kit
 // ---------------------------------------------------------------------------
 
-/** Seeded PRNG (mulberry32): the same seed always gives the same step. */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
-type BiquadKind = 'lowpass' | 'highpass' | 'bandpass';
 
-/** RBJ cookbook biquad, transposed direct form II. Coefficients can be retuned mid-stream. */
-class Biquad {
-  private b0 = 1;
-  private b1 = 0;
-  private b2 = 0;
-  private a1 = 0;
-  private a2 = 0;
-  private z1 = 0;
-  private z2 = 0;
 
-  constructor(
-    private kind: BiquadKind,
-    private sr: number,
-    f: number,
-    q: number,
-  ) {
-    this.set(f, q);
-  }
 
-  set(f: number, q: number): void {
-    const w = (2 * Math.PI * Math.min(f, this.sr * 0.45)) / this.sr;
-    const cw = Math.cos(w);
-    const alpha = Math.sin(w) / (2 * q);
-    const a0 = 1 + alpha;
-    let b0: number, b1: number, b2: number;
-    if (this.kind === 'lowpass') {
-      b0 = (1 - cw) / 2;
-      b1 = 1 - cw;
-      b2 = b0;
-    } else if (this.kind === 'highpass') {
-      b0 = (1 + cw) / 2;
-      b1 = -(1 + cw);
-      b2 = b0;
-    } else {
-      b0 = alpha;
-      b1 = 0;
-      b2 = -alpha;
-    }
-    this.b0 = b0 / a0;
-    this.b1 = b1 / a0;
-    this.b2 = b2 / a0;
-    this.a1 = (-2 * cw) / a0;
-    this.a2 = (1 - alpha) / a0;
-  }
-
-  run(x: number): number {
-    const y = this.b0 * x + this.z1;
-    this.z1 = this.b1 * x - this.a1 * y + this.z2;
-    this.z2 = this.b2 * x - this.a2 * y;
-    return y;
-  }
-}
-
-/** Sine oscillator by complex rotation: two multiply-adds per sample instead of Math.sin. */
-class Osc {
-  private re = 1;
-  private im = 0;
-  private c: number;
-  private s: number;
-  constructor(f: number, sr: number) {
-    this.c = Math.cos((2 * Math.PI * f) / sr);
-    this.s = Math.sin((2 * Math.PI * f) / sr);
-  }
-  next(): number {
-    const out = this.im;
-    const re = this.re * this.c - this.im * this.s;
-    this.im = this.re * this.s + this.im * this.c;
-    this.re = re;
-    return out;
-  }
-}
-
-/** Attack-then-exponential-decay envelope value at time t (s) after onset. */
-function env(t: number, attack: number, tau: number): number {
-  if (t < 0) return 0;
-  if (t < attack) return t / attack;
-  return Math.exp(-(t - attack) / tau);
-}
 
 function normalise(out: Float32Array<ArrayBuffer>, peak: number): Float32Array<ArrayBuffer> {
   let m = 0;
@@ -273,18 +189,6 @@ const vary = (r: () => number, v: number, spread: number): number => v * (1 + (r
 // named placeholders (assets.json: { "kind": "synth", "synth": "<name>" })
 // ---------------------------------------------------------------------------
 
-/** Max RMS over any `win`-second window (pure helper; the scare's level test uses it). */
-export function maxWindowRms(x: Float32Array, sr: number, win = 0.005): number {
-  const w = Math.max(1, Math.round(sr * win));
-  let acc = 0;
-  let best = 0;
-  for (let i = 0; i < x.length; i++) {
-    acc += x[i] * x[i];
-    if (i >= w) acc -= x[i - w] * x[i - w];
-    if (i >= w - 1) best = Math.max(best, acc);
-  }
-  return Math.sqrt(Math.max(0, best) / w);
-}
 
 /**
  * Level targets of the named placeholders, linear, on the rendered buffer
@@ -345,6 +249,8 @@ export const SYNTH_LEVELS = {
   wetStairsRms400: 10 ** (-24 / 20),
   /** scream (P.1, the mother's scream, off screen): one held "Lee-ah!" vowel glide; loudest 400 ms -16 dBFS RMS. */
   screamRms400: 10 ** (-16 / 20),
+  /** The scream's peak in the buffer (-8 dBFS: crest ~8 dB, so it never out-peaks the sting at SCREAM_VOL). */
+  screamPeak: 10 ** (-8 / 20),
   /**
    * kidsPlay (amb.1_4.kids): two children playing; loudest 0.5 s -24 dBFS RMS in the buffer.
    * 1.4 plays it positioned on the rug at BED.kids (peterHome.ts), the room's loudest layer.
@@ -362,6 +268,20 @@ export const SYNTH_LEVELS = {
    * ~-26, knob rattle and chain ~-24, her walk ~-26; peaks capped at -8 dBFS in the buffer).
    */
   lockRms100: 10 ** (-27 / 20),
+  /**
+   * stepWood (sfx.p2.steps, P.2's footsteps nearing the closet): one adult step on her
+   * boards from the footstep synth, K-weighted momentary max -37.1 LUFS in the buffer
+   * (the noise thud it replaced); each play varies (assets.json `vary`).
+   */
+  stepWoodLufs: -37.1,
+  /**
+   * tvProgramme (amb.1_4.tv, the living-room set): a programme's voices (the murmur
+   * synth, its own seed) through a small speaker, an audience's laughter swelling now
+   * and then; loudest 3 s at -16.2 LUFS K-weighted (the filtered noise it replaced).
+   */
+  tvProgrammeLufs: -16.2,
+  /** The foley and ambience synths (foley.ts): [LUFS, 'M' | 'S', peak dBFS] each, on the K-weighted meter. */
+  foley: FOLEY_LEVELS,
 } as const;
 
 /** Render a named placeholder (one channel). Deterministic per name (seeded). */
@@ -417,21 +337,15 @@ export function synthNamed(name: AudioSynthName | string, sr: number): Float32Ar
       return synthLock(sr, 0x10cc, 'unlock');
     case 'lockChain':
       return synthLockChain(sr, 0x10cd);
+    case 'stepWood':
+      return levelK(synthFootstep('wood', sr, 0x57e9), sr, SYNTH_LEVELS.stepWoodLufs, 'M', 10 ** (-14 / 20));
+    case 'tvProgramme':
+      return synthTvProgramme(sr, 0x7e1e);
     default:
-      return null;
+      return synthFoley(name, sr);
   }
 }
 
-/** Scale so that the max RMS over `win` s is `target` (and the peak never passes `ceil`). */
-function levelTo(x: Float32Array<ArrayBuffer>, sr: number, win: number, target: number, ceil = 0.98): Float32Array<ArrayBuffer> {
-  const r = maxWindowRms(x, sr, win);
-  let k = r > 0 ? target / r : 1;
-  let m = 0;
-  for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i]));
-  if (m * k > ceil) k = ceil / m;
-  for (let i = 0; i < x.length; i++) x[i] *= k;
-  return x;
-}
 
 /**
  * The jump scare: a hit, then a tail. A burst of TV static with a dissonant
@@ -518,24 +432,6 @@ function synthScare(sr: number, seed: number): Float32Array<ArrayBuffer> {
   return levelTo(out, sr, 0.4, SYNTH_LEVELS.scareRms400, SYNTH_LEVELS.scarePeak);
 }
 
-/** Two-pole resonator (a decaying sine): an old telephone's bell gongs are a few of these, struck by the clapper. */
-class Resonator {
-  private y1 = 0;
-  private y2 = 0;
-  private a1: number;
-  private a2: number;
-  constructor(f: number, tau: number, sr: number) {
-    const rr = Math.exp(-1 / (tau * sr));
-    this.a1 = 2 * rr * Math.cos((2 * Math.PI * f) / sr);
-    this.a2 = -rr * rr;
-  }
-  run(x: number): number {
-    const y = x + this.a1 * this.y1 + this.a2 * this.y2;
-    this.y2 = this.y1;
-    this.y1 = y;
-    return y;
-  }
-}
 
 /**
  * One phoneRing buffer: a single ring burst (DialogueSystem plays one per even
@@ -760,16 +656,6 @@ function synthCineTone(sr: number, seed: number): Float32Array<ArrayBuffer> {
   return levelTo(out, sr, 0.3, SYNTH_LEVELS.cineToneRms300, 10 ** (-9 / 20));
 }
 
-/** Equal-power crossfade of a render's last `x` samples (past `n`) into its first: a seamless loop of `n` samples. */
-function loopCrossfade(src: Float32Array, n: number, x: number): Float32Array<ArrayBuffer> {
-  const out = new Float32Array(n);
-  out.set(src.subarray(0, n));
-  for (let i = 0; i < x; i++) {
-    const k = (i + 0.5) / x;
-    out[i] = src[i] * Math.sin((k * Math.PI) / 2) + src[n + i] * Math.cos((k * Math.PI) / 2);
-  }
-  return out;
-}
 
 /** Seconds of the suit static loop (sfx.static.suit). */
 export const SUIT_STATIC_SEC = 6;
@@ -929,6 +815,50 @@ function synthMurmur(sr: number, seed: number): Float32Array<ArrayBuffer> {
     out[i] = y;
   }
   return levelTo(out, sr, 0.5, SYNTH_LEVELS.murmurRms500);
+}
+
+/**
+ * tvProgramme (amb.1_4.tv): the living-room set playing to nobody. A programme's
+ * voices (the murmur synth with its own seed, so it never matches a stand-in line)
+ * through a small cabinet speaker (320 Hz-2.6 kHz, a 1.8 kHz cone peak), and twice a
+ * loop an audience laughing (many breathy "ha"s, a 5 Hz pulse through laugh formants)
+ * swelling and dying away. Seamless MURMUR_SEC loop: filters run twice round, events
+ * inside the loop. Level SYNTH_LEVELS.tvProgrammeLufs (loudest 3 s, K-weighted).
+ */
+function synthTvProgramme(sr: number, seed: number): Float32Array<ArrayBuffer> {
+  const r = rng(seed);
+  const voice = synthMurmur(sr, seed ^ 0x55aa);
+  const N = voice.length;
+  const mix = new Float32Array(N);
+  mix.set(voice);
+  for (let k = 0; k < 2; k++) {
+    const at = (k + 0.15 + 0.5 * r()) * (MURMUR_SEC / 2) - 0.2;
+    const dur = 1.4 + r() * 0.8;
+    const a = Math.round(Math.max(0.3, at) * sr);
+    const n = Math.min(N - a - Math.round(0.3 * sr), Math.round(dur * sr));
+    const f1 = new Biquad('bandpass', sr, 700, 2.5);
+    const f2 = new Biquad('bandpass', sr, 1250, 3);
+    const flick = new Drift(r, 11, sr);
+    for (let i = 0; i < n; i++) {
+      const u = i / n;
+      const swell = Math.sin(Math.PI * Math.min(1, u * 1.6)) ** 1.5 * (1 - 0.5 * u);
+      const pulse = 0.55 + 0.45 * Math.sin(2 * Math.PI * 5.1 * (i / sr)) * flick.next();
+      const s = (r() * 2 - 1) * swell * pulse;
+      mix[a + i] += (f1.run(s) + 0.7 * f2.run(s)) * 0.09;
+    }
+  }
+  // the cabinet: two passes so the filters' state at the loop's end matches its start
+  const hp = new Biquad('highpass', sr, 320, 0.7);
+  const lp = new Biquad('lowpass', sr, 2600, 0.7);
+  const cone = new Biquad('bandpass', sr, 1800, 1.5);
+  const out = new Float32Array(N);
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < N; i++) {
+      const v = hp.run(mix[i]);
+      out[i] = lp.run(v + 0.6 * cone.run(v));
+    }
+  }
+  return levelSoft(out, sr, SYNTH_LEVELS.tvProgrammeLufs, 'S', 10 ** (-4 / 20));
 }
 
 /**
@@ -2039,7 +1969,12 @@ function synthScream(sr: number, seed: number): Float32Array<ArrayBuffer> {
     const a = Math.min(1, t / 0.05) * (t > 1.25 ? Math.exp(-(t - 1.25) / 0.12) : 1);
     out[i] = (f1.run(src) * 1.0 + f2.run(src) * 0.6 + f3.run(src) * 0.25) * a;
   }
-  return levelTo(out, sr, 0.4, SYNTH_LEVELS.screamRms400, 0.9);
+  // a scream is a strained, saturated voice: soft-clip its formant peaks so its crest is a
+  // voice's (~9 dB), and cap the peak (FEEL r2 #8: it peaked -3.5 dBFS in play, hotter than the sting)
+  let m = 0;
+  for (let i = 0; i < len; i++) m = Math.max(m, Math.abs(out[i]));
+  for (let i = 0; i < len; i++) out[i] = Math.tanh((out[i] / m) * 2.2);
+  return levelTo(out, sr, 0.4, SYNTH_LEVELS.screamRms400, SYNTH_LEVELS.screamPeak);
 }
 
 /** Seconds of the kids' din loop (amb.1_4.kids) and of the house's clatter loop (amb.1_4.clatter). */

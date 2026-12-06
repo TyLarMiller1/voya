@@ -16,7 +16,22 @@ export interface ModelPlaceholder { shape: ModelShape; size?: Vec3Tuple; height?
 export type AudioSynthName =
   | 'scare' | 'phoneRing' | 'phoneClick' | 'lineHiss' | 'cineBed' | 'cineTone' | 'cineDrone' | 'suitStatic' | 'murmur' | 'ringBack' | 'fabric'
   | 'uiMove' | 'uiTick' | 'uiSelect' | 'uiBack' | 'uiInteract' | 'uiObjective' | 'doorRattle'
-  | 'wetStairs' | 'scream' | 'kidsPlay' | 'houseClatter' | 'lockBolt' | 'lockUnlock' | 'lockChain';
+  | 'wetStairs' | 'scream' | 'kidsPlay' | 'houseClatter' | 'lockBolt' | 'lockUnlock' | 'lockChain' | 'stepWood' | 'tvProgramme'
+  // foley.ts (FOLEY_LEVELS)
+  | 'dropBright' | 'dropSoft' | 'drip' | 'trickle' | 'crackle' | 'birdChirp' | 'birdsMorning'
+  | 'doorStreet' | 'doorCloset' | 'doorBack' | 'doorFront' | 'doorShop' | 'closetOpen' | 'frontDoorOpen' | 'creakBoard' | 'creakFloor'
+  | 'handover' | 'tvOff' | 'tvFlicker' | 'tvRelay' | 'potLid' | 'patter' | 'clap' | 'giggle' | 'plates' | 'fridgeOpen' | 'photoTouch'
+  | 'clockTick' | 'shopBell' | 'counterBell' | 'slide' | 'setDown' | 'switchClick' | 'dialDetent' | 'tuningLock' | 'suitBurst' | 'phoneBuzz'
+  | 'mainsHum' | 'tubeBuzz' | 'rainDistant' | 'sirenDistant' | 'tvHiss' | 'tvHissFlat' | 'screenHiss' | 'radioStatic' | 'radioHiss'
+  | 'tuningCarrier' | 'tvWarp' | 'endDrone' | 'windStreet' | 'windHouse' | 'wires' | 'trafficStreet' | 'trafficHouse' | 'trafficShop'
+  | 'cityApt' | 'roomApt' | 'fridgeHum' | 'fridgeApt' | 'shopHum' | 'sizzle' | 'simmer';
+/**
+ * Per-play variation of a one-shot (AudioSystem.play): each play picks a playback rate
+ * within 1 +- `rate` (pitch and speed; skipped when the caller passes its own rate) and a
+ * level within +- `gain` dB, so a sound heard twice never repeats exactly. Loops ignore it.
+ * Unreal: the Sound Cue's Modulator node (pitch/volume min-max).
+ */
+export interface AudioVary { rate?: number; gain?: number }
 export interface AudioPlaceholder {
   kind: 'tone' | 'noise' | 'silence' | 'synth';
   /** kind "synth": which named generator (duration and the rest are ignored). */
@@ -39,7 +54,7 @@ export interface ImagePlaceholder { text: string }
 export type AssetEntry =
   | { type: 'texture'; src: string | null; placeholder: TexturePlaceholder }
   | { type: 'model'; src: string | null; scale?: number; placeholder: ModelPlaceholder }
-  | { type: 'audio'; src: string | null; bus?: Bus; loop?: boolean; placeholder?: AudioPlaceholder }
+  | { type: 'audio'; src: string | null; bus?: Bus; loop?: boolean; vary?: AudioVary; placeholder?: AudioPlaceholder }
   | { type: 'image'; src: string | null; placeholder: ImagePlaceholder };
 
 export interface AssetManifest {

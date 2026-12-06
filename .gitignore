@@ -6,3 +6,4 @@ test-results
 .claude/worktrees
 *.blend1
 __pycache__/
+art/audio/placeholders/*.wav
