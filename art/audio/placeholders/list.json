@@ -258,10 +258,10 @@
    "synth": "closetOpen",
    "loop": false,
    "seconds": 1.05,
-   "lufsM": -18.9,
-   "lufsS": -27.4,
-   "peakDb": -8.1,
-   "sha1": "ed7a6335bc4f6c7b790c4337c34144e0183e340e"
+   "lufsM": -24.1,
+   "lufsS": -32.6,
+   "peakDb": -12.6,
+   "sha1": "a99a3d4d80db8a8239dd2ea7fbf7316944e1f2c2"
   },
   {
    "id": "amb.p2.birds",
@@ -478,10 +478,10 @@
    "synth": "frontDoorOpen",
    "loop": false,
    "seconds": 1.45,
-   "lufsM": -20.4,
-   "lufsS": -29,
-   "peakDb": -7.6,
-   "sha1": "3d4dad7c15984b516e3f5366246d18cd47b067e7"
+   "lufsM": -24.4,
+   "lufsS": -33,
+   "peakDb": -11.6,
+   "sha1": "705d36bfb25b1176f703ccf008b4ec4711f27df6"
   },
   {
    "id": "sfx.apt.tv.blip",
@@ -540,8 +540,18 @@
    "seconds": 0.28,
    "lufsM": -24.9,
    "lufsS": -33.7,
-   "peakDb": -3.3,
-   "sha1": "0e55720a6a4121260d8d06568df2bc32a98c7e5e"
+   "peakDb": -9.3,
+   "sha1": "8015592106936834ec568e393f3f952f6c11d689"
+  },
+  {
+   "id": "sfx.shop.clock.tock",
+   "synth": "clockTock",
+   "loop": false,
+   "seconds": 0.28,
+   "lufsM": -24.4,
+   "lufsS": -33.2,
+   "peakDb": -9.3,
+   "sha1": "b8f136fb14a67cd01ff3010d5b404e708e3a2d96"
   },
   {
    "id": "sfx.shop.bell",
@@ -657,11 +667,21 @@
    "id": "sfx.suit.burst",
    "synth": "suitBurst",
    "loop": false,
-   "seconds": 1.35,
+   "seconds": 1.6,
    "lufsM": -15,
-   "lufsS": -22.9,
-   "peakDb": -5.5,
-   "sha1": "41b4ca315070897ccddcf92fabfac46987635134"
+   "lufsS": -21.7,
+   "peakDb": -7.7,
+   "sha1": "cec248620101c79d060abd296cdccad218173a1a"
+  },
+  {
+   "id": "sfx.suit.warn",
+   "synth": "suitWarn",
+   "loop": false,
+   "seconds": 1.1,
+   "lufsM": -22,
+   "lufsS": -30.3,
+   "peakDb": -8.3,
+   "sha1": "5d60eba96f3eee7a164efb0d62610b5a5ac2b83f"
   },
   {
    "id": "sfx.phone.buzz",

@@ -436,40 +436,10 @@
         "color": "#5a5c58"
       }
     },
-    "sfx.footstep.concrete": {
-      "type": "audio",
-      "bus": "sfx",
-      "src": null,
-      "placeholder": {
-        "kind": "noise",
-        "duration": 0.09,
-        "lowpass": 900,
-        "decay": 0.05
-      }
-    },
-    "sfx.footstep.water": {
-      "type": "audio",
-      "bus": "sfx",
-      "src": null,
-      "placeholder": {
-        "kind": "noise",
-        "duration": 0.2,
-        "highpass": 1500,
-        "decay": 0.12
-      }
-    },
-    "sfx.footstep.wood": {
-      "type": "audio",
-      "bus": "sfx",
-      "src": null,
-      "placeholder": {
-        "kind": "tone",
-        "wave": "triangle",
-        "freq": 110,
-        "duration": 0.08,
-        "decay": 0.05
-      }
-    },
+    "sfx.footstep.concrete": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "footstepConcrete" } },
+    "sfx.footstep.water": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "footstepWater" } },
+    "sfx.footstep.wood": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "footstepWood" } },
+    "sfx.footstep.tile": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "synth", "synth": "footstepTile" } },
     "sfx.hum.test": {
       "type": "audio",
       "bus": "sfx",
@@ -998,6 +968,7 @@
     "amb.shop.radio": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": {"kind": "synth", "synth": "murmur"} },
     "amb.shop.radio_hiss": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "radioHiss" } },
     "sfx.shop.clock": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.015, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "clockTick" } },
+    "sfx.shop.clock.tock": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.015, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "clockTock" } },
     "sfx.shop.bell": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "shopBell" } },
     "sfx.shop.counter_bell": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.02, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "counterBell" } },
     "sfx.shop.door": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "doorShop" } },
@@ -1010,6 +981,7 @@
     "sfx.tuning.tick": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.06, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "dialDetent" } },
     "sfx.tuning.lock": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.02, "gain": 0.5 }, "placeholder": { "kind": "synth", "synth": "tuningLock" } },
     "sfx.suit.burst": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "suitBurst" } },
+    "sfx.suit.warn": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "suitWarn" } },
     "sfx.phone.buzz": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.02, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "phoneBuzz" } }
   }
 }

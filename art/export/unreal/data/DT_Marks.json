@@ -382,15 +382,15 @@
     "Scene": "1_4",
     "Mark": "peter",
     "Location": {
-      "X": -125,
-      "Y": 220,
+      "X": -100,
+      "Y": 250,
       "Z": 0
     },
-    "Yaw": -160.7505,
+    "Yaw": -151.6992,
     "HasFace": true,
     "FaceLocation": {
-      "X": 190,
-      "Y": 330,
+      "X": 160,
+      "Y": 390,
       "Z": 0
     },
     "Model": "model.peter"
