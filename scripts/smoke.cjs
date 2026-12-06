@@ -3937,8 +3937,10 @@ async function prologueRound4(browser) {
   await until(page, () => window.__game?.scenes.current?.id === 'p1' && window.__game.scenes.current.phase === 'opening' && !window.__game.scenes.isLoading);
   await until(page, () => window.__game.fade.level < 0.3, null, WAIT);
   const first = await page.evaluate(() => ({ offer: window.__game.scenes.current.skipper.offering, chip: window.__game.hud.skipHint }));
-  const look = await until(page, () => window.__game.hud.hintShown === 'move', null, WAIT);
+  // the move hint waits for the family's talk to end (FEEL r8 #7): not up while they speak
+  const quiet = await page.evaluate(() => window.__game.hud.hintShown === null);
   await until(page, () => window.__game.scenes.current.motherStep !== null && !window.__game.input.canMove, null, WAIT * 2);
+  const quietKneel = await page.evaluate(() => window.__game.hud.hintShown === null);
   await page.evaluate(() => {
     const g = window.__game;
     window.__rustle = 0;
@@ -3955,7 +3957,9 @@ async function prologueRound4(browser) {
   await page.keyboard.up('KeyW');
   await frames(page, 90);
   const back = await page.evaluate(() => ({ d: +window.__game.player.position.distanceTo(window.__p0).toFixed(3), rustle: window.__rustle, can: window.__game.input.canMove }));
-  check('P.1 opening (first run): no skip offered, the move hint shows', !first.offer && first.chip === null && look, JSON.stringify(first));
+  const look = await until(page, () => window.__game.hud.hintShown === 'move', null, WAIT * 3);
+  const talk = await page.evaluate(() => window.__game.scenes.current.openingTalkDone);
+  check('P.1 opening (first run): no skip offered; the move hint stays down through the family\'s talk and shows once it has ended', !first.offer && first.chip === null && quiet && quietKneel && look && talk, JSON.stringify({ first, quiet, quietKneel, look, talk }));
   check('P.1 opening: held while her mother kneels to her, a push on W shifts her weight a little (no walk) with a rustle, then settles back', pushed > 0.008 && pushed < 0.03 && back.d < 0.006 && back.rustle >= 1 && !back.can, JSON.stringify({ pushed, back }));
   check('no console errors (prologue round 4, opening)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
@@ -4244,6 +4248,147 @@ async function prologueRound7(browser) {
   check('P.2: the cut to his single brings her set back', setBack === true);
   check('no console errors (prologue round 7, P.2)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
+}
+
+/**
+ * P.1's hold-still framing on the natural route (FEEL r8 #1, #6; ART r8 #8): she walks into the
+ * closet facing into it, crouched, and her eyes stay pointed into it through the cutscene; the
+ * glide back must still land on the crack, centred (yaw pi), with the lit hall and her father in
+ * the slit from the first frame. While the figure crosses, a look left alone is drawn back to the
+ * crack, and the player's own look ends that pull. Also: P.2's dust volumes are data.
+ */
+async function prologueCrackFraming(browser) {
+  const page = await newPage(browser, 'prologue-crack-framing');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  const dust = await page.evaluate(() => Object.entries(window.__game.data.scenes.scenes.p2.dust ?? {}).map(([k, d]) => [k, d.share]));
+  check('P.2: the dust-mote volumes are scenes.json p2 `dust` rows (two beams, shares adding up to 1)', dust.length === 2 && Math.abs(dust.reduce((a, d) => a + d[1], 0) - 1) < 1e-6, JSON.stringify(dust));
+  await page.keyboard.press('Backquote'); // the overlay off: the shots are the picture
+  await page.evaluate(() => {
+    window.__game.flags.set('p1_closet_now', true);
+    return window.__game.scenes.goTo('p1', { spawn: 'closet_now', fadeOut: 0, fadeIn: 0 });
+  });
+  await until(page, () => window.__game.scenes.entry?.spawn === 'closet_now' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  await frames(page, 6);
+  // into the closet facing in (yaw 0 looks down -z, the closet's back wall), crouched under the rail
+  await page.evaluate(() => { window.__game.hud.hideHint(); window.__game.player.teleport([0, 0, -7.0], 0); });
+  await page.keyboard.press('KeyC');
+  await page.keyboard.down('KeyW');
+  const cs = await until(page, () => window.__game.cutscenes.playing === 'p1_closet');
+  // her eyes stay on the closet's back through the cutscene (a stick or a mouse left there)
+  await page.evaluate(() => {
+    const f = () => {
+      const g = window.__game;
+      if (g.cutscenes.playing !== 'p1_closet') return;
+      if (g.cutscenes.time < 8.3) {
+        g.player.yaw = 0;
+        g.player.pitch = -0.1;
+      }
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+  check('P.1 natural route: crouched, walking in starts the closet cutscene', cs);
+  await until(page, () => window.__game.state === 'playing' && window.__game.flags.get('p1_in_closet') === true, null, WAIT * 2);
+  await page.keyboard.up('KeyW');
+  const hold = await page.evaluate(async () => {
+    const g = window.__game, s = g.scenes.current, p = g.player;
+    const f = s.father.obj.position.clone();
+    f.y = 1.1;
+    f.project(p.camera);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const R = g.renderer;
+    const buf = new Uint8Array(320 * 240 * 4);
+    R.webgl.readRenderTargetPixels(R.ps1Target, 0, 0, 320, 240, buf);
+    const col = [];
+    for (let x = 0; x < 320; x++) {
+      let sum = 0;
+      for (let y = 60; y < 180; y++) {
+        const i = (y * 320 + x) * 4;
+        sum += 0.299 * buf[i] + 0.587 * buf[i + 1] + 0.114 * buf[i + 2];
+      }
+      col.push(sum / 120);
+    }
+    const mean = (a, b) => col.slice(a, b).reduce((q, v) => q + v, 0) / (b - a);
+    return {
+      yaw: +p.yaw.toFixed(3), father: [+f.x.toFixed(2), +f.y.toFixed(2)], hint: g.hud.hintShown,
+      leaves: +((mean(10, 90) + mean(230, 310)) / 2).toFixed(1), strip: +mean(130, 190).toFixed(1),
+    };
+  });
+  await shot(page, 'p1-crack-natural.png');
+  check('P.1 natural route (FEEL r8 #1): the hold starts centred on the crack (|yaw - pi| < 0.05, her father in the middle fifth, no hint over it)', Math.abs(hold.yaw - Math.PI) < 0.05 && Math.abs(hold.father[0]) < 0.2 && hold.hint === null, JSON.stringify(hold));
+  check('P.1 natural route (ART r8 #8): from the hand-over the slit holds the lit hall (the middle brighter than the leaves)', hold.strip > hold.leaves * 1.2, JSON.stringify(hold));
+  // the pull: looked away and left alone, the figure's crossing draws the eyes back to the crack
+  await page.evaluate(() => {
+    const p = window.__game.player;
+    p.yaw = Math.PI - 0.55;
+    p.pitch = -0.3;
+  });
+  await until(page, () => window.__game.scenes.current.figure.visible === true, null, WAIT * 2);
+  const y0 = await page.evaluate(() => window.__game.player.yaw);
+  await until(page, () => (window.__game.scenes.current.figureWalk?.t ?? 0) > 3.5, null, WAIT);
+  const y1 = await page.evaluate(() => ({ yaw: +window.__game.player.yaw.toFixed(3), pitch: +window.__game.player.pitch.toFixed(3) }));
+  await shot(page, 'p1-crack-pull.png');
+  check('P.1 hold (FEEL r8 #6): while the figure crosses, a look left alone eases back to the crack', Math.abs(y1.yaw - Math.PI) < Math.abs(y0 - Math.PI) * 0.4 && y1.pitch > -0.2, JSON.stringify({ y0: +y0.toFixed(3), y1 }));
+  await page.evaluate(() => {
+    window.__game.player.yaw = Math.PI + 0.4;
+  });
+  await frames(page, 20);
+  const y2 = await page.evaluate(() => window.__game.player.yaw);
+  check('P.1 hold: the player\'s own look ends the pull (the look they set holds)', Math.abs(y2 - (Math.PI + 0.4)) < 0.02, String(y2));
+  check('no console errors (prologue crack framing)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * P.1's opening (ART r8 #6, FEEL r8 #7): on "Leah, baby" the look is drawn to her mother's face
+ * from any heading the player left it on (two headings here; the round's probe checked six), and
+ * the move hint never sits over the family's talk.
+ */
+async function prologueOpeningGaze(browser) {
+  for (const heading of [120, -60]) {
+    const page = await newPage(browser, `prologue-opening-gaze-${heading}`);
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+    await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading && window.__game.scenes.current.time > 0.5);
+    await page.keyboard.press('Backquote');
+    // the player turns to `heading` (degrees off the opening's start), level, and keeps looking there until "Leah, baby"
+    await page.evaluate((h) => {
+      const g = window.__game;
+      const yaw = g.player.yaw + (h * Math.PI) / 180;
+      window.__hint = [];
+      g.events.on('dialogue:line', (e) => {
+        if (e.id === 'p1_040_mother') window.__leahBaby = g.scenes.current.time;
+      });
+      const f = () => {
+        if (g.scenes.current?.phase !== 'opening') return;
+        if (!window.__leahBaby) {
+          g.player.yaw = yaw;
+          g.player.pitch = 0;
+        }
+        if (g.hud.hintShown === 'move') window.__hint.push(g.dialogue.currentLine);
+        requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    }, heading);
+    await until(page, () => !!window.__leahBaby, null, WAIT * 2);
+    await until(page, () => window.__game.scenes.current.time > window.__leahBaby + 2.6, null, WAIT);
+    const head = await page.evaluate(() => {
+      const g = window.__game, s = g.scenes.current;
+      const v = new s.mother.obj.position.constructor();
+      s.mother.obj.getObjectByName('head').getWorldPosition(v);
+      v.project(g.player.camera);
+      return [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(3)];
+    });
+    await shot(page, `p1-handover-${heading}.png`);
+    check(`P.1 hand-over (ART r8 #6): from heading ${heading} deg the look goes to her mother's face (head in frame: |x| < 0.6, -0.5 < y < 0.75)`, Math.abs(head[0]) < 0.6 && head[1] > -0.5 && head[1] < 0.75 && head[2] < 1, JSON.stringify(head));
+    if (heading === 120) {
+      const talk = await page.evaluate(() => window.__hint.filter((id) => id && id < 'p1_070').length);
+      check('P.1 opening (FEEL r8 #7): the move hint is never up while the family speaks', talk === 0, String(talk));
+    }
+    check(`no console errors (prologue opening gaze ${heading})`, page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
 }
 
 async function prologueRound6(browser) {
@@ -6703,7 +6848,7 @@ async function feelUiRound3(browser) {
   const played = await until(page, () => window.__game.scenes.current?.id === 'p1' && window.__game.state !== 'menu' && !window.__game.menus.ghosting);
   const ghost = await page.evaluate(() => { window.__ghostDone = true; return { ...window.__ghost, warms: window.__warms, armWarms: window.__armWarms }; });
   check('PRESS START: the title card stays up (inert, not a menu) through the load, then steps out once play starts; the scene and its first-person arms (overlay pass) were warmed in the black', played && ghost.seen && ghost.whileLoading && !ghost.openAfter && ghost.warms >= 1 && ghost.armWarms.length >= 1 && ghost.armWarms[0] >= 1, JSON.stringify(ghost));
-  const move = await until(page, () => window.__game.hud.hintShown === 'move', null, WAIT * 2);
+  const move = await until(page, () => window.__game.hud.hintShown === 'move', null, WAIT * 3);
   await frames(page, 30);
   const kb = await page.evaluate(() => document.querySelector('#objective .hint')?.innerText.replace(/\s+/g, ' ').trim());
   await page.evaluate(() => { window.__game.input.lastDevice = 'gamepad'; });
@@ -6718,7 +6863,7 @@ async function feelUiRound3(browser) {
     return { bottom: +((h.bottom - view.top) / view.height).toFixed(3), flag: window.__game.flags.get('hint_move'), again: window.__game.hud.hint('move') };
   });
   check(
-    'P.1: the move hint shows when the move unlocks, with the bound keys, then pad glyphs on the pad; top-left, out of the subtitle band; once per save',
+    'P.1: the move hint shows once the opening\'s talk is done, with the bound keys, then pad glyphs on the pad; top-left, out of the subtitle band; once per save',
     move && /W A S D MOVE/.test(kb) && /MOUSE LOOK/.test(kb) && !/RUN/.test(kb) && /L STICK MOVE/.test(pad) && !/RUN/.test(pad) && place.bottom < 0.45 && place.flag === true && place.again === false,
     JSON.stringify({ kb, pad, place }),
   );
@@ -7021,7 +7166,7 @@ async function uiRound7(browser) {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7 };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, engineRound6, saves, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, characterR6, characterR7, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, peterHomeRound5, peterHomeRound6, peterHomeRound7, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, stayBrightR5, stayBrightR6, walkToWorkR5, walkToWorkR6, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, prologueRound5, titleKeyArt, quitToTitle, quitConfirm, okoyeShopRound5, menusRound5, fpPropsR5, prologueRound6, menusRound6, heldPropsWarm, stayBrightR7, walkToWorkR7, uiRound7, prologueRound7, prologueCrackFraming, prologueOpeningGaze };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -7074,6 +7219,8 @@ async function uiRound7(browser) {
       await prologueRound5(browser);
       await prologueRound6(browser);
       await prologueRound7(browser);
+      await prologueCrackFraming(browser);
+      await prologueOpeningGaze(browser);
       await testSaves(browser);
       await walkToWork(browser);
       await walkToWorkFixes(browser);
