@@ -113,7 +113,17 @@ Every person but the suited figure and Leah is built on **one kit, `lib/peopleki
   corner pinch 3..14 degrees), the slot's inner fold follows its column (the corners never
   swing out through the cheek), its colour is the lips' dark inner red, not black; the AO
   of the head and hair is floored (`charkit.floor_vertex_colors`, 0.66), so hair hanging off
-  the cheek never bakes a black ring round the face.
+  the cheek never bakes a black ring round the face; the face's own skin (its atlas region,
+  UV u, v >= 0.5) is floored higher, `FACE_AO_FLOOR` 0.86 (`floor_vertex_colors(...,
+  uv_min=(0.5, 0.5))`), so a collar, scarf or suit box under the chin never bakes a smear
+  across the jaw. `soften_face_normals(body, H)` bends the face's shading normals toward an
+  ellipsoid round the skull (0.45 on the face, 0.75 under the jaw, never steeper than 12
+  degrees below level): the lower face's true normals face the floor 25-60 degrees and went
+  black under every scene's overhead key. Silhouette unchanged; Unreal imports the custom
+  normals (Import Normals). `build_leah.py` calls both too. `paint_face` palette
+  `warm_shadow` (the form shade goes warm in the shadows, cool-free) and `mottle` (warm/cool
+  blots, ruddy nose, cheeks and ears, an olive cast under the jaw) keep skin from reading
+  waxy grey; stubble follows a beard line, never a band across the cheeks.
 - **Painters:** `paint_face` (with `soft_shading` for the cast's softer modelling),
   `paint_hair_shell` (`style` `strands` / `tufts` / `crop`), `paint_ears_lids`,
   `paint_housing`, `paint_webbing`, `paint_stickers`, `paint_halcyon_decals` (the
@@ -160,7 +170,10 @@ without touching the silhouette first:
    `CK_CULL_DUMP=1` prints the culled faces.
 2. `charkit.decimate_to_budget` then collapses only as far as needed, in order: hands
    (to 0.5), feet (0.5), forearms and calves (0.6), thighs, upper arms, pelvis (0.7),
-   X-symmetric. Faces, heads, hair, the coat's outline and the suit are never decimated.
+   X-symmetric. Faces, heads, hair, the coat's outline and the suit are never decimated;
+   nor is any face weighted >= 0.2 to the collar and shoulder bones (`DECIMATE_PROTECT`:
+   clavicles, neck, spine_03, head), so the collar keeps its silhouette. `finish` fails the
+   build if the total is still over the budget.
 
 `CAST_TALLY=1` prints triangles per built part (budget work).
 
@@ -188,6 +201,10 @@ a scene that wants live static applies the static material to it itself (P.1: `l
 `SM_Apt_HungSuit` is her suit built and painted like SK_Leah's (peoplekit `suit_crt`,
 `paint_housing`, `paint_webbing`, the Halcyon decals); `build_fp_arms.py`'s TakeSuit grips its
 chest unit at the centre the script prints (`HUNG_SUIT_CHEST` there: keep them in step).
+The first-person sleeves are 12-sided rings (`SLEEVE_SIDES`), the forearm in soft folds
+(`FOLDS_ADULT` / `FOLDS_YOUNG`: position, ring scale, amplitude, the fuller side's angle), the coat cuff a rolled
+lip; `paint_folds` paints the crests, troughs, elbow crease and worn elbow along the sleeve's
+V (`sleeve_v`). Each arms model stays under 1,000 triangles (adult 984, young 920).
 
 ### Citizens (`SK_Citizen_A/B/C`)
 

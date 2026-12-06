@@ -177,7 +177,8 @@ def paint(path):
     pal.update(skin=skin, lip_up='#985a50', lip_lo='#a4665c', lip_hi='#b07a70', lip_w=0.9, iris='#3d2b20', iris_r=5.0,
                white='#bcb0a2', brow='#4a3424', brow_w=0.8, brow_k=0.75, brow_lift=1.6, hair=hair, under_eye=('#7a5a60', 0.15),
                blush=('#b46a5c', 0.12), nose=('#b0705c', 0.2), crease=0.85, rim=('#8e5a54', 0.22), mouth_down=2.4)
-    pal.update(planes=0.8, bands=0.4, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004)
+    # warm shadows on the cast's one paint (ART r8 #5): the form's shade falls to red-brown, not grey
+    pal.update(planes=0.8, bands=0.4, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004, warm_shadow=0.8, mottle=0.5)
     pk.paint_face(Q, HEAD, pal)
     pk.paint_hair_shell(Q, '#3a2819', skin=skin, part=12, clumps=9, edge=0.08)
     pk.paint_ears_lids(Q, '#a07a68', '#94705e', '#21140e')

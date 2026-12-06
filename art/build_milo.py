@@ -201,12 +201,17 @@ def paint(path):
 
     Q = pk.to_512(P)
     pk.paint_stickers(Q)
+    # ART r8 #5: his face read flat and doll-like at talk distance. Painted like his mother's last
+    # round: deeper planes whose shadows fall warm (warm_shadow), living skin (mottle), rosy cheeks
+    # and nose; and the features carry at 64-128 px: bigger irises with a clear catch-light, brighter
+    # whites, dark lashes and a defined lid crease, fuller darker brows, a firm mouth line
     pk.paint_face(Q, HEAD, dict(
-        planes=1.0, bands=0.5, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004,
-        skin=SKIN, side_dark=0.38, under_eye=('#7a5a54', 0.10), nose=('#a8624e', 0.12), cheek=('#a8604c', 0.24),
-        lip_up='#8a5248', lip_lo='#94584c', lip_k=0.55, iris='#3a2a1c', iris_ring='#221810', white='#c0b4a6',
-        brow='#2a201a', brow_w=0.75, brow_lift=0.3, rim=('#a07068', 0.15), hair='#2a2220', freckles=0.35,
-        eye_w=HEAD.eye, eye_h=HEAD.eye, sockets=0.14, hollows=0.0, mouth_down=0.0,
+        planes=1.3, bands=0.4, catch='#f2ece2', catch_k=0.95, catch_size=1.9, hairline_fuzz=0.004, warm_shadow=1.0, mottle=0.8,
+        skin=SKIN, side_dark=0.40, under_eye=('#6e4e4c', 0.16), nose=('#b05e4a', 0.18), cheek=('#b85a46', 0.32),
+        lip_up='#8a4e44', lip_lo='#985448', lip_k=0.62, lip_line_k=0.92, iris='#3a2818', iris_ring='#1a120a', iris_r=5.3,
+        white='#cec4b6', lash='#120a06', crease=0.62,
+        brow='#1e1612', brow_w=1.05, brow_k=0.95, brow_lift=0.4, rim=('#a07068', 0.18), hair='#2a2220', freckles=0.35,
+        eye_w=HEAD.eye, eye_h=HEAD.eye, sockets=0.22, hollows=0.0, mouth_down=0.0,
     ), hairline=hairline)
     pk.paint_hair_shell(Q, '#2e2622', sheen=0.3, part=None, skin=SKIN, style='tufts', tone='#2a2220', clumps=7, edge=0.1)
     pk.paint_strands(Q, R_HAIR_LOCK, '#332a26', period=5, amp=0.4)

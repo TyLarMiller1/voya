@@ -223,6 +223,19 @@ def make_rig():
 # mesh (the left arm, mirrored)
 # ---------------------------------------------------------------------------
 
+# the forearm's folds: (fraction of the forearm from the elbow, ring scale, fold amplitude, the
+# fuller side's angle round the arm in radians); the painter shades the same folds into the sleeve
+FOLDS_ADULT = [(0.17, 1.09, 0.12, 2.6), (0.33, 0.95, 0.07, 0.4), (0.52, 1.06, 0.10, 4.2), (0.70, 0.94, 0.07, 1.5)]
+FOLDS_YOUNG = [(0.17, 1.09, 0.11, 2.6), (0.42, 0.96, 0.08, 4.2), (0.70, 0.96, 0.07, 1.5)]
+SLEEVE_SIDES = 12
+
+
+def sleeve_v(t):
+    """The sleeve's v at distance t along the arm from the shoulder (the loft's v_list, shared with the painter)."""
+    ce = SP.L1 + SP.L2 + SP.cuff_end
+    return 1.0 - (t + 0.012) / (ce + 0.012) * 0.94
+
+
 def build_arm(b):
     s = 1
     J = joints(s)
@@ -237,20 +250,24 @@ def build_arm(b):
     # sits on the wrist, each fold a ring a little fuller on one side, the troughs pulled in
     def fa(k, f):
         return (SP.r_fa[0] * f, SP.r_fa[1] * f, SP.r_fa[2] * f)
+    # ART r8 #9: the sleeve read as a few hard boxes with a flat cuff in close shots. Twelve sides
+    # round a true ellipse (was ten round a squared one); the upper arm, out of view in every take
+    # but a glimpse in TakeSuit, gives up its middle ring to pay for them; the coat's cuff rolls
+    # over its edge (a fuller band, a rounded lip, then the turn inside) instead of a cut-off tube
+    FOLDS = FOLDS_YOUNG if SP.sleeve == 'cardigan' else FOLDS_ADULT
     rows = [
         (-0.012, (SP.r_sh[0] * 0.88, SP.r_sh[1] * 0.92, SP.r_sh[2] * 0.92), {'clavicle_l': 0.45, 'upperarm_l': 0.55}),
         (0.045, SP.r_sh, {'upperarm_l': 0.9, 'clavicle_l': 0.1}),
-        (L1 * 0.5, SP.r_up, {'upperarm_l': 1.0}),
         (L1 * 0.86, (SP.r_el[0] * 1.03, SP.r_el[1] * 1.04, SP.r_el[2] * 1.02), {'upperarm_l': 0.85, 'lowerarm_l': 0.15}),
         (L1, SP.r_el, {'upperarm_l': 0.5, 'lowerarm_l': 0.5}),
-        (L1 + L2 * 0.17, fa(0, 1.08), {'lowerarm_l': 0.85, 'upperarm_l': 0.15}),
-        (L1 + L2 * 0.33, fa(1, 0.96), {'lowerarm_l': 1.0}),
-        (L1 + L2 * 0.52, fa(2, 1.05), {'lowerarm_l': 1.0}),
-        (L1 + L2 * 0.70, fa(3, 0.95), {'lowerarm_l': 1.0}),
     ]
+    for k, (f, scale, _amp, _ph) in enumerate(FOLDS):
+        w = {'lowerarm_l': 0.85, 'upperarm_l': 0.15} if k == 0 else {'lowerarm_l': 1.0}
+        rows.append((L1 + L2 * f, fa(k, scale), w))
     # the folds' fuller side turns round the arm from fold to fold (radians), troughs stay round
-    FOLD = {L1 + L2 * 0.17: (0.10, 2.6), L1 + L2 * 0.33: (0.05, 0.4), L1 + L2 * 0.52: (0.08, 4.2), L1 + L2 * 0.70: (0.05, 1.5), L1 * 0.86: (0.06, 3.1)}
-    SIDES = 10
+    FOLD = {L1 + L2 * f: (amp, ph) for f, _s, amp, ph in FOLDS}
+    FOLD[L1 * 0.86] = (0.06, 3.1)
+    SIDES = SLEEVE_SIDES
     if SP.sleeve == 'cardigan':
         # her mother's cardigan: the rib cuff (a band, wider) down over her wrist and the base of her hand
         rows += [
@@ -260,11 +277,12 @@ def build_arm(b):
         ]
     else:
         rows += [
-            (ce, cr, {'lowerarm_l': 1.0}),
+            (ce - 0.012, (cr[0] * 1.03, cr[1] * 1.03, cr[2] * 1.03), {'lowerarm_l': 1.0}),
+            (ce, (cr[0] * 0.95, cr[1] * 0.96, cr[2] * 0.95), {'lowerarm_l': 1.0}),
             (ce - 0.008, (cr[0] * 0.80, cr[1] * 0.82, cr[2] * 0.81), {'lowerarm_l': 1.0}),
         ]
     def ring_pts(t, r):
-        pts = prof(SIDES, r[0], r[1], r[2], 2.2)
+        pts = prof(SIDES, r[0], r[1], r[2], 2.0)
         if t not in FOLD:
             return pts
         amp, ph = FOLD[t]
@@ -274,7 +292,7 @@ def build_arm(b):
             out.append((x * k, y * k))
         return out
     rs = [Ring(S + d * t, ring_pts(t, r), w, a_, b_) for t, r, w in rows]
-    vl = [1.0 - (t - rows[0][0]) / (rows[-2][0] - rows[0][0]) * 0.94 for t, _, _ in rows]
+    vl = [sleeve_v(t) for t, _, _ in rows]
     vl[-1] = vl[-2] + 0.03
     b.loft(rs, R_SLEEVE, v_list=vl)
 
@@ -393,6 +411,43 @@ def build_phone():
 # texture
 # ---------------------------------------------------------------------------
 
+def paint_folds(P):
+    """
+    The sleeve's cloth folds painted on the same rings the mesh bulges at (FOLDS, sleeve_v): each
+    fold's crest catches the light on its fuller side, a soft shadow sits in the trough under it,
+    its edge wavering round the arm; the cloth bunches in a fan of creases inside the elbow and
+    compresses over the cuff. u runs round the arm (0 the back, 0.5 the front), v down it.
+    """
+    reg = P.region(R_SLEEVE)
+    h, w = reg.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    u = (xx + 0.5) / w
+    v = (yy + 0.5) / h
+    L1, L2 = SP.L1, SP.L2
+    folds = FOLDS_YOUNG if SP.sleeve == 'cardigan' else FOLDS_ADULT
+    shade = np.ones((h, w), np.float32)
+    wob = P.value_noise(w, h, 9)
+    for k, (f, _scale, amp, ph) in enumerate(folds):
+        vc = sleeve_v(L1 + L2 * f)
+        uc = ph / (2 * math.pi)
+        side = (0.5 + 0.5 * np.cos(2 * math.pi * (u - uc))) ** 2
+        crest = np.exp(-((v - vc - 0.006 * np.sin(2 * math.pi * (u - uc))) / 0.016) ** 2)
+        shade *= 1 + (0.16 + 0.8 * amp) * crest * side
+        # the trough under it (toward the cuff), a wavering line, deeper on the fuller side
+        f1 = folds[k + 1][0] if k + 1 < len(folds) else f + 0.16
+        vt = sleeve_v(L1 + L2 * (f + f1) / 2) + 0.012 * np.sin(2 * math.pi * (u - uc) + 1.3) + 0.008 * (wob - 0.5)
+        shade *= 1 - (0.16 + 0.6 * amp) * np.exp(-((v - vt) / 0.012) ** 2) * (0.55 + 0.45 * side)
+    # the crook of the elbow (the front of the arm, u ~0.5): a fan of short creases
+    ve = sleeve_v(L1)
+    for k, (du, dv, ang) in enumerate(((-0.10, 0.010, 0.5), (-0.03, -0.004, 0.15), (0.05, 0.006, -0.2), (0.12, -0.008, -0.55))):
+        uu = u - (0.5 + du)
+        line = np.abs((v - ve - dv) - ang * 0.25 * uu) < 0.0055
+        shade *= 1 - 0.16 * line * np.exp(-(uu / 0.06) ** 2)
+    # the back of the elbow worn a shade lighter where it rubs
+    shade *= 1 + 0.06 * np.exp(-((u - 0.0) / 0.12) ** 2 - ((v - ve) / 0.05) ** 2) + 0.06 * np.exp(-((u - 1.0) / 0.12) ** 2 - ((v - ve) / 0.05) ** 2)
+    reg *= shade[..., None]
+
+
 def paint(path):
     P = ck.Painter(256, seed=23 if RIG is ADULT else 29)
     skin = SP.skin
@@ -407,8 +462,8 @@ def paint(path):
         P.vstreaks(R_SLEEVE, 0.12, width=2, taper=False)
         # v runs from the shoulder (top, 1) to the cuff (0.06): the cuff's turn-back band and its edge
         P.rect_mul(R_SLEEVE, 0, 0, 128, 16, 0.86)
-        P.hline(R_SLEEVE, 16, 0.62)
-        P.hline(R_SLEEVE, 17, 1.12)
+        P.hline(R_SLEEVE, 16, 0.78)   # the turn-back's edge: a soft line, not a cut (it read as a box on a tube)
+        P.hline(R_SLEEVE, 17, 1.08)
         for y in range(0, 6):
             P.hline(R_SLEEVE, y, 1.22 - 0.035 * y)
         P.rect_mul(R_SLEEVE, 52, 0, 76, 16, 1.1)   # worn at the front of the cuff
@@ -453,6 +508,8 @@ def paint(path):
             for x in range((y // 6) % 2 * 3 + 1, w_, 6):
                 reg[y, x] = reg[y, x] * 0.4 + pk.hexa('#b8b4a0') * 0.6
         P.hline(R_KNIT, 31, 0.7)
+
+    paint_folds(P)
 
     # skin: the palm/back of the hand (u round the ring: the back is the middle half), knuckles,
     # tendons, the creases at the wrist; colder at the knuckles

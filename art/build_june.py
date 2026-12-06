@@ -219,12 +219,15 @@ def paint(path):
 
     Q = pk.to_512(P)
     pk.paint_stickers(Q)
+    # ART r8 #5 (with Milo): painted planes with warm shadows, rosy living skin, and eyes and brows
+    # with the contrast to read at 64-128 px (bigger irises, a clear catch-light, dark lashes)
     pk.paint_face(Q, HEAD, dict(
-        planes=0.8, bands=0.4, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004,
-        skin=SKIN, side_dark=0.36, under_eye=('#7a5a54', 0.06), nose=('#ac6250', 0.14), cheek=('#b0604c', 0.30),
-        lip_up='#94544a', lip_lo='#9c5a4e', lip_k=0.6, iris='#4a3622', iris_ring='#2a1e12', white='#c4b8aa',
-        brow='#2e241e', brow_w=0.6, brow_lift=0.2, rim=('#a07068', 0.12), hair='#2a2220',
-        eye_w=HEAD.eye, eye_h=HEAD.eye, sockets=0.1, hollows=0.0, mouth_down=-0.6,
+        planes=1.1, bands=0.4, catch='#f2ece2', catch_k=0.95, catch_size=1.9, hairline_fuzz=0.004, warm_shadow=1.0, mottle=0.6,
+        skin=SKIN, side_dark=0.38, under_eye=('#7a5a54', 0.08), nose=('#b26050', 0.18), cheek=('#bc5c4a', 0.36),
+        lip_up='#9a5048', lip_lo='#a4584c', lip_k=0.66, lip_line_k=0.9, iris='#4a3420', iris_ring='#20160c', iris_r=5.3,
+        white='#d0c6b8', lash='#120a06', crease=0.64,
+        brow='#241a14', brow_w=0.85, brow_k=0.95, brow_lift=0.25, rim=('#a07068', 0.14), hair='#2a2220',
+        eye_w=HEAD.eye, eye_h=HEAD.eye, sockets=0.16, hollows=0.0, mouth_down=-0.6,
     ), hairline=hairline)
     pk.paint_hair_shell(Q, '#2c2422', sheen=0.34, part=0, skin=SKIN, tone='#28201e', clumps=8, edge=0.08)
     pk.paint_ears_lids(Q, ear='#7a5642', lid='#7e5a46')
