@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { GameContext } from '../../core/Game';
 import { Takes } from '../flat/cast';
+import { EyeLids } from '../shared/eyelids';
 
 /**
  * 1.4's family acting (June, Milo, Dana, Peter, and Leah's body on the back step): who looks at
@@ -33,9 +34,9 @@ import { Takes } from '../flat/cast';
  *  - Sitting (the back step): the SitStep take sets the pose; Peter looks at Leah while he
  *    talks (and for 3 s after his nudge), out over the yards otherwise; Leah at Peter while he
  *    talks to her. The nudge: Peter's spine_01 rolls toward her and back over 1.4 s.
- *  - Eyelids (`lidHold`, on the step): the scene drives the lids instead of the takes' baked
- *    blinks, so a held close-up never lands on a blink. Open at the take's own open value (read
- *    from its eyelid track); a blink (0.1 s shut, 0.05 held, 0.17 open) every 3.2-5.4 s only
+ *  - Eyelids (`lidHold`, on the step): the scene drives the lids through the shared EyeLids
+ *    (src/scenes/shared/eyelids.ts: `hold(open)` over the takes' baked blinks), so a held
+ *    close-up never lands on a blink. Held at the rest opening (`hold(1)`); a blink (0.1 s shut, 0.05 held, 0.17 open) every 3.2-5.4 s only
  *    while the other one is talking (a listener's blinks), never while they speak or hold a
  *    silence on camera (a blink in progress snaps open when their own line starts). Their
  *    close-ups are on their own lines and the silences after them, so a held close-up never
@@ -178,6 +179,8 @@ export interface Person {
   lids: THREE.Object3D[];
   lidOpen: number;
   lidHold: boolean;
+  /** The shared lid control (null: the model has no lid bones). */
+  eyes: EyeLids | null;
   /** Scene time of the current scene-driven blink (-10: none) and of the next one. */
   blinkAt: number;
   blinkNext: number;
@@ -319,7 +322,7 @@ export class Family {
       gaze: null,
       glanceNext: 3.5 + seed, glanceUntil: -1.5,
       rest,
-      lids, lidOpen: takeLidOpen(obj, base) + D, lidHold: false, blinkAt: -10.5, blinkNext: 2.5 + seed * 0.3,
+      lids, lidOpen: takeLidOpen(obj, base) + D, lidHold: false, eyes: EyeLids.for(obj), blinkAt: -10.5, blinkNext: 2.5 + seed * 0.3,
       glance: !leah && PEOPLE[key].glance,
       tx: D, ty: D, tz: D, dist: D, toYaw: D, want: D, bodyWant: yaw + D,
       acking: false, other: false, glancing: false, engagedLast: false, nod: D, tilt: D,
@@ -415,9 +418,12 @@ export class Family {
     p.look = null;
     p.talkUntil = -1;
     p.takes.play(p.takes.has(take) ? take : p.base, 0);
-    // the SitStep take's own open lids (its blinks are replaced by the scene's)
-    if (p.takes.has(take)) p.lidOpen = takeLidOpen(obj, take);
-    p.lidHold = p.lids.length > 0;
+    // the lids held at their rest opening (the takes' blinks replaced by the scene's)
+    p.lidHold = p.eyes !== null;
+    if (p.eyes) {
+      p.lidOpen = p.eyes.restScale;
+      p.eyes.hold(1);
+    }
     p.blinkAt = -10;
     p.blinkNext = this.t + 1.2 + p.seed * 0.2;
     obj.updateMatrixWorld(true);
@@ -746,11 +752,11 @@ export class Family {
         k = 1 - u * u * (3 - 2 * u);
       }
     }
-    const s = p.lidOpen + (1 - p.lidOpen) * k;
-    for (let i = 0; i < p.lids.length; i++) {
-      p.lids[i].scale.y = s;
-      p.lids[i].updateMatrixWorld(false);
-    }
+    // EyeLids writes the lids: held open (1) less the blink's closure (0 = shut)
+    const eyes = p.eyes!;
+    eyes.hold(1 - k);
+    eyes.apply(this.dt);
+    for (let i = 0; i < p.lids.length; i++) p.lids[i].updateMatrixWorld(false);
   }
 
   dispose(): void {
