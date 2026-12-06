@@ -4571,6 +4571,66 @@ async function characterKits(browser) {
 }
 
 /**
+ * Phase 3 fix round 5, characters: every suit keeps its two screens (Okoye's back included,
+ * near flush so the static reads glancing past him); the kids' chest sets are tipped up toward a
+ * grown-up's eye (the glass's normal rises) and run a dim but visible static (screenGain >= 0.55);
+ * a close-up of the cast's heads under the test room's light for review.
+ */
+async function characterFacesR5(browser) {
+  const page = await newPage(browser, 'charfaces');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const ids = ['model.peter', 'model.okoye', 'model.milo', 'model.june', 'model.leah', 'model.dana'];
+  const info = await page.evaluate(async (ids) => {
+    const g = window.__game;
+    await g.assets.preload(ids);
+    const out = {};
+    for (const id of ids) {
+      const m = g.assets.getModel(id);
+      m.updateMatrixWorld(true);
+      const scr = {};
+      m.traverse((o) => {
+        if (!o.isMesh || !o.name.startsWith('screen_')) return;
+        const n = o.geometry.attributes.normal;
+        let ny = 0;
+        for (let i = 0; i < n.count; i++) ny += n.getY(i);
+        scr[o.name] = { ny: ny / n.count, gain: o.userData.screenGain ?? 1 };
+      });
+      out[id] = scr;
+    }
+    return out;
+  }, ids);
+  const bad = [];
+  for (const id of ['model.peter', 'model.okoye', 'model.milo', 'model.june']) {
+    if (!info[id].screen_front || !info[id].screen_back) bad.push(`${id}: missing a screen`);
+  }
+  for (const id of ['model.milo', 'model.june']) {
+    const f = info[id].screen_front;
+    if (!f || !(f.ny > 0.15) || !(f.gain >= 0.55)) bad.push(`${id}: chest screen ${JSON.stringify(f)}`);
+  }
+  check('suits: every suited cast member has both screens; the kids\' chest screens tip up and run visible static', bad.length === 0, bad.length ? bad.join(' | ') : JSON.stringify(info));
+  await page.evaluate((ids) => {
+    const g = window.__game;
+    const sc = g.scenes.current.scene;
+    window.__heads = ids.map((id, i) => {
+      const m = g.assets.getModel(id);
+      m.position.set(-1.25 + i * 0.5, 0, -1.2);
+      sc.add(m);
+      return m;
+    });
+    const cam = g.player.camera.clone();
+    cam.fov = 40; cam.updateProjectionMatrix();
+    cam.position.set(0, 1.45, 0.9); cam.lookAt(0, 1.3, -1.2);
+    g.activeCamera = cam;
+  }, ids);
+  await frames(page, 6);
+  await shot(page, 'characters-faces.png');
+  await page.evaluate(() => { window.__heads.forEach((m) => m.removeFromParent()); window.__game.activeCamera = window.__game.player.camera; });
+  check('no console errors (character faces run)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * Phase 3 fix round 3, engine and UI feel: the title card holds (inert) through the load and
  * steps out once play starts; P.1's one-time hints (move keys and pad glyphs, the battery
  * rule), once per save, under the objective; tape black under cards (never RGB 0); the end
@@ -4733,7 +4793,7 @@ async function feelUiRound3(browser) {
     await waitForServer(server);
     const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, titleKeyArt, quitToTitle, quitConfirm };
+    const CHECKS = { robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, characterFacesR5, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, titleKeyArt, quitToTitle, quitConfirm };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -4781,6 +4841,7 @@ async function feelUiRound3(browser) {
       await sceneFeelR3(browser);
       await fpArms(browser);
       await characterKits(browser);
+      await characterFacesR5(browser);
       await characterArtR3(browser);
       await cityWindows(browser);
       await setLayouts(browser);

@@ -143,11 +143,13 @@ def build_body(b):
             d = min(abs(j - 8), 16 - abs(j - 8))
             out.append((x, y, dz_front * max(0.0, 1 - d / 3.0)))
         return out
+    # the collar stands off the neck and turns down; its front dips into the open zip so the
+    # throat shows between its points (a neck, not a head sat on a tube)
     b.loft([
-        Ring((0, 0.004, 1.522), collar(0.074, 0.062, 0.064, 0.0), cw),
-        Ring((0, 0.006, 1.566), collar(0.080, 0.064, 0.072, -0.045), cw),
-        Ring((0, 0.008, 1.560), collar(0.094, 0.076, 0.084, -0.045), cw),
-        Ring((0, 0.008, 1.508), collar(0.126, 0.090, 0.098, -0.02), cw),
+        Ring((0, 0.004, 1.520), collar(0.076, 0.064, 0.066, 0.0), cw),
+        Ring((0, 0.008, 1.552), collar(0.084, 0.070, 0.074, -0.052), cw),
+        Ring((0, 0.010, 1.546), collar(0.102, 0.086, 0.088, -0.052), cw),
+        Ring((0, 0.008, 1.500), collar(0.134, 0.098, 0.102, -0.026), cw),
     ], R_COLLAR, v_list=[0.0, 0.5, 0.56, 1.0], smooth=False)
 
     # --- the hoodie: its neckline inside the collar, the hood bunched over the collar
@@ -159,22 +161,26 @@ def build_body(b):
     for k, ang in enumerate((62, 85, 110, 140, 180, 220, 250, 275, 298)):
         t = math.radians(ang)
         back = smooth(70, 180, ang if ang <= 180 else 360 - ang)
-        r = 0.098 + 0.012 * back
-        c = Vector((math.sin(t) * r, -math.cos(t) * r * 0.95 + 0.006, 1.552 - 0.004 * back - 0.012 * back * back))
+        r = 0.104 + 0.014 * back
+        c = Vector((math.sin(t) * r, -math.cos(t) * r * 0.95 + 0.010, 1.538 - 0.004 * back - 0.014 * back * back))
         hood.append((c, 0.017 + 0.019 * back, 0.012 + 0.013 * back))
     rs = []
     for i, (c, ra, rr) in enumerate(hood):
         d = hood[min(i + 1, len(hood) - 1)][0] - hood[max(i - 1, 0)][0]
         a, bb = frame_for(d, UP)
-        rs.append(Ring(c, prof(6, rr, ra, ra * 0.7, 2.0, rot=0.3), hw, a, bb))
+        rs.append(Ring(c, prof(5, rr, ra, ra * 0.7, 2.0, rot=0.3), hw, a, bb))
     b.loft(rs, pk.sub(R_A, 0, 0.4, 1, 1), cap_start=True, cap_end=True, cap_rect=pk.sub(R_A, 0, 0.4, 0.3, 0.6))
     for sx in (1, -1):
-        cord = [(0.022 * sx, -0.066, 1.512), (0.026 * sx, -0.084, 1.47), (0.029 * sx, -0.090, 1.42)]
+        cord = [(0.022 * sx, -0.066, 1.512), (0.029 * sx, -0.090, 1.42)]
         b.ribbon(cord, [(0.1 * sx, -1, 0.1)] * 3, 0.006, 0.004, lambda p: {'spine_03': 1.0}, pk.sub(R_A, 0.9, 0.0, 1.0, 0.25))
 
     pk.build_head(b, HEAD)
     # --- hair: a short shell (receding a touch at the temples, a sideburn) ---
     pk.hair_shell(b, HEAD, hairline, HAIR_TOP, hair_off)
+    # a few short tufts standing off the crop at the front and crown: a broken silhouette, not a helmet
+    for a0, zl, d in ((-20, 1.660, (0.004, -0.010, 0.010)), (14, 1.668, (-0.004, -0.008, 0.012))):
+        c = HEAD.shell_pt(a0, HEAD.Z(zl), 0.006)
+        pk.lock(b, [c, c + Vector(d) * 0.6, c + Vector(d) * 1.2], [0.009, 0.006, 0.003], uv=R_HAIR_LOCK, sides=3, tip=0.004)
 
     # --- left arm (mirrored): jacket sleeve, the hoodie's cuff out past it, a bare hand ---
     m0 = b.mark()
@@ -223,8 +229,8 @@ def build_suit(b):
     # cinch strap round the jacket under the chest box, buckled on his right
     cw = lambda p: {'spine_02': 0.5, 'spine_03': 0.5}
     z0, z1 = 1.165, 1.203
-    o = prof(16, 0.198, 0.128, 0.113, 2.3)
-    i = prof(16, 0.188, 0.120, 0.105, 2.3)
+    o = prof(12, 0.198, 0.128, 0.113, 2.3)
+    i = prof(12, 0.188, 0.120, 0.105, 2.3)
     b.loft([Ring((0, 0, z0), o, cw), Ring((0, 0, z1), o, cw), Ring((0, 0, z1), i, cw), Ring((0, 0, z0), i, cw), Ring((0, 0, z0), o, cw)],
            R_STRAP, v_list=[0.1, 0.9, 1.0, 1.0, 0.0], smooth=False)
     b.box((-0.180, -0.080, 1.184), (0.012, 0.05, 0.05), cw, R_METAL, rot=Matrix.Rotation(math.radians(-38), 3, 'Z'))
@@ -352,6 +358,9 @@ def paint(path):
     P.rect_set(R_SLEEVE, 0, 72, 64, 75, '#55574c')
     P.noise((128, 72, 192, 75), 2, 0.25)
     P.blob(R_SLEEVE, 32, 46, 9, 5, 1.12, soft=0.9)   # elbows rubbed pale
+    for y in (93, 94):   # the shoulder seam where the sleeve is set in, and its stitching
+        P.hline(R_SLEEVE, y, 0.55)
+    P.hline(R_SLEEVE, 91, 0.8)
     P.vline(R_SLEEVE, 0, 0.6)
     # collar: brown cord
     P.fill(R_COLLAR, '#3c3128')
@@ -424,11 +433,12 @@ def paint(path):
 
     Q = pk.to_512(P)
     pk.paint_face(Q, HEAD, dict(
+        planes=1.2, bands=0.5, catch='#ece6dc', catch_k=0.9, catch_size=1.5, hairline_fuzz=0.004,
         skin=SKIN, under_eye=('#5a4250', 0.42), nose=('#a8624e', 0.18), cheek=('#a0624e', 0.16),
         lip_up='#875a50', lip_lo='#8e5e54', lip_k=0.5, iris='#4a3a26', iris_ring='#2a2014', brow='#26201c', brow_w=1.3, brow_lift=0.5,
         stubble=('#5e4a3e', 0.42), smile_lines=0.16, forehead_lines=0.09, hair='#2a2320', rim=('#8a5a52', 0.4), sockets=0.33,
     ), hairline=hairline)
-    pk.paint_hair_shell(Q, '#2c2421', sheen=0.22, part=None, skin=SKIN, style='tufts', tone='#262020')
+    pk.paint_hair_shell(Q, '#2c2421', sheen=0.22, part=None, skin=SKIN, style='tufts', tone='#262020', clumps=6, edge=0.12)
     pk.paint_strands(Q, R_HAIR_LOCK, '#3a302b', period=5, amp=0.35)
     pk.paint_ears_lids(Q, ear='#86644f', lid='#7c5c4e')
     pk.paint_housing(Q, '#5a5244')

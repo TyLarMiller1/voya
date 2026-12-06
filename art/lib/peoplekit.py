@@ -161,8 +161,49 @@ interp = _interp
 # the reference head (Leah's, art/build_leah.py), in "Leah space"
 # ---------------------------------------------------------------------------
 
-COLS = [180, 150, 118, 88, 62, 42, 26, 12, 0, -12, -26, -42, -62, -88, -118, -150]
+# 18 columns round the head: dense across the face (the nose has its own ridge between
+# the +-6 degree columns, so its bridge, sides and tip are modelled planes that hold a
+# silhouette in profile), sparse round the back of the skull
+COLS = [180, 150, 118, 88, 62, 42, 26, 12, 6, 0, -6, -12, -26, -42, -62, -88, -118, -150]
 NCOL = len(COLS)
+COL_ANG = COLS + [-180]
+
+
+def _u_density(a, base=0.35, s=42.0):
+    """The head's u (round the head) as the integral of a texel density over the column angle:
+    the face (|a| < ~45 degrees) gets about three times the back of the skull's density."""
+    return base * a + s * math.sqrt(math.pi) / 2 * math.erf(a / s)
+
+
+# u of each column (and the seam at -180): the UV layout the loft, the hair shell and every
+# painter share (np.interp(u, U_COLS, COL_ANG) is a texel's column angle)
+U_COLS = [(_u_density(180) - _u_density(a)) / (_u_density(180) - _u_density(-180)) for a in COL_ANG]
+# v up the head, by Leah height: the neck (under collars) is squeezed, the face from the
+# chin to the hairline gets 70 % of the region (the shipped texture is 128 px for the whole
+# head; this puts ~90 x 90 texels on the face)
+HEAD_VZ = [1.380, 1.470, 1.499, 1.655, 1.690]
+HEAD_VV = [0.0, 0.08, 0.15, 0.86, 0.94]
+
+
+def head_v(zl):
+    """Leah height -> the head region's v (piecewise linear, extended past the ends)."""
+    return _interp_ext(zl, HEAD_VZ, HEAD_VV)
+
+
+def head_z_np(v):
+    """The head region's v (numpy) -> Leah height (the inverse of head_v)."""
+    v = np.asarray(v, np.float64)
+    z = np.interp(v, HEAD_VV, HEAD_VZ)
+    s0 = (HEAD_VZ[1] - HEAD_VZ[0]) / (HEAD_VV[1] - HEAD_VV[0])
+    s1 = (HEAD_VZ[-1] - HEAD_VZ[-2]) / (HEAD_VV[-1] - HEAD_VV[-2])
+    z = np.where(v < HEAD_VV[0], HEAD_VZ[0] + (v - HEAD_VV[0]) * s0, z)
+    z = np.where(v > HEAD_VV[-1], HEAD_VZ[-1] + (v - HEAD_VV[-1]) * s1, z)
+    return z.astype(np.float32)
+
+
+def col_angle_np(u):
+    """The head region's u (numpy) -> column angle (degrees)."""
+    return np.interp(u, U_COLS, COL_ANG).astype(np.float32)
 L_CY = -0.012
 L_ROWS = [  # z, centre y, half-width, front depth, back depth, front squareness
     (1.380, 0.004, 0.045, 0.044, 0.046, 2.0),
@@ -391,7 +432,8 @@ class Head:
     leah_hairline = hairline
 
     def hv(self, z):
-        return 0.94 * (z - self.v0) / (self.v1 - self.v0)
+        """World z on the head -> its v in the head region (head_v, in Leah space)."""
+        return head_v(self.Zinv(z))
 
     # -- bones --------------------------------------------------------------
     def lid_rows(self):
@@ -445,7 +487,7 @@ def build_head(b, H, neck_bone='neck_01', head_uv=R_HEAD, cap_uv=R_HEAD_CAP, ear
     neck_w = lambda p: {neck_bone: 1.0}  # noqa: E731
     jaw_w = lambda p: {neck_bone: 0.4, 'head': 0.6}  # noqa: E731
     head_w = lambda p: {'head': 1.0}  # noqa: E731
-    u_list = [j / NCOL for j in range(NCOL + 1)]
+    u_list = U_COLS
     z_l, z_c, z_t = H.lips_z, H.chin, H.Z(1.462)
 
     def with_jaw(base, z):
@@ -477,7 +519,7 @@ def build_head(b, H, neck_bone='neck_01', head_uv=R_HEAD, cap_uv=R_HEAD_CAP, ear
                 s0 = sum(w0.values()) or 1.0
                 b.w[vid] = {k: v / s0 * keep for k, v in w0.items()}
                 b.w[vid].update(fw)
-    mcols = [COLS.index(a) for a in (26, 12, 0, -12, -26)]
+    mcols = [COLS.index(a) for a in (26, 12, 6, 0, -6, -12, -26)]
     H.mouth_inner = list(ck.mouth_slot(b, up[0], low[-1], mcols, Vector((0, H.cy + 0.01 * H.vs, z_l)), mouth_uv, depth=0.011 * H.vs).values())
 
     if ears:
@@ -523,7 +565,7 @@ def hair_shell(b, H, hairline, top, off, s_list=(0.0, 0.12, 0.3, 0.55, 0.8, 0.96
     the crown. UV: u round the head (the same columns as the face), v up.
     """
     w = w or (lambda p: {'head': 1.0})
-    u_list = [j / NCOL for j in range(NCOL + 1)]
+    u_list = U_COLS
     hr = []
     for s in s_list:
         pts = []
@@ -1545,6 +1587,7 @@ FACE_DEFAULT = dict(
     brow='#33221a', brow_w=1.0, brow_k=0.9, brow_lift=1.0, brow_z=0.0, eye_w=None, eye_h=None,
     stubble=None, beard=None, freckles=0.0, smile_lines=0.0, forehead_lines=0.0, age=0.0,
     hair='#312a27', hairline_soft=0.003,
+    planes=0.0, bands=0.0, catch='#d6cec4', catch_k=0.8, catch_size=1.0, hairline_fuzz=0.0,
 )
 
 
@@ -1557,6 +1600,51 @@ def soft_shading(shade=1.0, hollow=1.0, fold=1.0):
     return dict(side_dark=0.40 * shade, jaw_shade=0.25 * shade, sockets=0.26 * shade, temples=0.12 * shade, under_jaw=0.18 * shade,
                 hollows=0.16 * shade * hollow, folds=0.10 * fold, neck_shade=0.93, cheek=None, nose=None, rim=('#8e5a54', 0.35),
                 under_eye=('#6e5258', 0.25), lip_line='#2a1714', lip_line_k=0.92)
+
+
+def face_planes(A, Z, k):
+    """
+    The face's planes painted as light, the PSX way (the light lives in the texture, so the
+    head reads in any lighting, a candle or a doorway behind it): a key from above the brow.
+    A: column angle (degrees), Z: Leah height; k: strength. Returns a multiplier map.
+    Lit planes: the forehead, the brow ridge, the bridge and tip of the nose, the cheekbones,
+    the chin. Shadowed: under the brow into the socket, beside the bridge, the nose's sides
+    and its underside, the plane under the cheekbone, the jaw's side and its edge, under the
+    lower lip, the temples, in front of the ear, the neck under the jaw.
+    """
+    aa = np.abs(A)
+
+    def g1(x, x0, sx):
+        return np.exp(-((x - x0) / sx) ** 2)
+    m = np.ones_like(A, dtype=np.float32)
+    lit = [
+        (g1(aa, 0, 34) * np.clip((Z - 1.597) / 0.006, 0, 1) * np.clip((1.642 - Z) / 0.012, 0, 1), 0.12),  # forehead
+        (gauss(aa, 20, 13, Z, 1.5968, 0.0017), 0.14),          # brow ridge
+        (g1(aa, 0, 3.2) * np.clip((Z - 1.551) / 0.004, 0, 1) * np.clip((1.592 - Z) / 0.006, 0, 1), 0.18),  # bridge
+        (gauss(aa, 0, 4.5, Z, 1.5545, 0.0026), 0.18),          # tip of the nose
+        (gauss(aa, 46, 11, Z, 1.5615, 0.0045), 0.16),          # cheekbones
+        (gauss(aa, 0, 9, Z, 1.5045, 0.0030), 0.14),            # the chin's point
+        (gauss(aa, 0, 7, Z, 1.5195, 0.0018), 0.08),            # the lower lip's fullness
+    ]
+    dark = [
+        (gauss(aa, 23, 12, Z, 1.5888, 0.0030), 0.34),          # under the brow, into the socket
+        (gauss(aa, 13, 4.5, Z, 1.5800, 0.0060), 0.26),         # the socket beside the bridge
+        (gauss(aa, 33, 7, Z, 1.5790, 0.0045), 0.16),           # the outer orbit
+        (gauss(aa, 8.5, 2.8, Z, 1.5610, 0.0085), 0.26),        # the nose's sides
+        (gauss(aa, 0, 9, Z, 1.5435, 0.0017), 0.26),            # under the nose
+        (gauss(aa, 50, 17, Z, 1.5320, 0.0080), 0.20),          # the plane under the cheekbone
+        (((aa > 62) & (aa < 118)) * np.clip((1.530 - Z) / 0.012, 0, 1) * (Z > 1.494), 0.20),  # the jaw's side
+        (g1(Z, 1.4985, 0.0022) * ((aa > 16) & (aa < 120)), 0.26),  # the jaw's edge
+        (gauss(aa, 0, 8, Z, 1.5142, 0.0014), 0.26),            # under the lower lip
+        (gauss(aa, 64, 10, Z, 1.6120, 0.0120), 0.16),          # temples
+        (gauss(aa, 84, 6, Z, 1.5720, 0.0140), 0.18),           # in front of the ear
+        (np.clip((1.496 - Z) / 0.010, 0, 1) * (aa < 120), 0.34),  # the neck under the jaw
+    ]
+    for mask, amt in lit:
+        m *= 1 + amt * k * mask
+    for mask, amt in dark:
+        m *= 1 - amt * k * mask
+    return m
 
 
 def paint_face(Q, H, pal, hairline=None, seed=3):
@@ -1579,11 +1667,8 @@ def paint_face(Q, H, pal, hairline=None, seed=3):
     yy, xx = np.mgrid[0:Hh, 0:W].astype(np.float32)
     u = (xx + 0.5) / W
     v = (yy + 0.5) / Hh
-    col_idx = np.arange(NCOL + 1, dtype=np.float32)
-    col_ang = np.array(COLS + [-180], np.float32)
-    A = np.interp(u * NCOL, col_idx, col_ang)
-    Zc = H.v0 + v / 0.94 * (H.v1 - H.v0)
-    Z = H.Zinv_np(Zc)  # Leah's heights from here on
+    A = col_angle_np(u)
+    Z = head_z_np(v)  # Leah's heights from here on
     aa = np.abs(A)
     reg[:] = hexa(p['skin'])
     nz = Q.value_noise(W, Hh, 10)
@@ -1607,6 +1692,16 @@ def paint_face(Q, H, pal, hairline=None, seed=3):
     form *= 1 - 0.14 * gauss(aa, 0, 9, Z, 1.5152, 0.0016)
     form *= 1 - 0.05 * gauss(aa, 0, 3, Z, 1.5395, 0.0020)
     form *= 1 + 0.05 * gauss(aa, 0, 7, Z, 1.502, 0.004)
+    if p['planes']:
+        form *= face_planes(A, Z, p['planes'])
+    if p['bands']:
+        # hand-painted value steps: the form quantised to ~7 % steps through an ordered
+        # dither (a painter's flat planes, not an airbrushed gradient)
+        st = 0.07
+        bay = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) + 0.5) / 16
+        dth = np.tile(bay, (Hh // 4 + 1, W // 4 + 1))[:Hh, :W]
+        fq = (np.floor(form / st + dth) * st).astype(np.float32)
+        form = form * (1 - p['bands']) + fq * p['bands']
     reg *= form[..., None]
     if p['under_eye']:
         mix(reg, gauss(aa, 24, 9, Z, 1.5735, 0.0024), p['under_eye'][0], p['under_eye'][1])
@@ -1686,8 +1781,9 @@ def paint_face(Q, H, pal, hairline=None, seed=3):
         mix(reg, inside & (ir < 1) & (ir > 0.6), p['iris_ring'], 0.7)
         mix(reg, inside & (ir < 0.22), '#100b09')
         mix(reg, inside & (Z > zt - 0.0012 * eh), '#1e140f', 0.55)
-        cl = gauss(A, s * (H.eye_a - 1.6 * ew), 0.9 * ew, Z, L_EYE + 0.0013 * eh, 0.0005 * eh)
-        mix(reg, inside & (cl > 0.5), '#d6cec4', 0.8)
+        cs = p['catch_size']
+        cl = gauss(A, s * (H.eye_a - 1.6 * ew), 0.9 * ew * cs, Z, L_EYE + 0.0013 * eh, 0.0005 * eh * cs)
+        mix(reg, inside & (cl > 0.5), p['catch'], p['catch_k'])
         lash = (np.abs(da) < 1.12) & (Z >= zt) & (Z < zt + 0.0012 + 0.0004 * np.clip(-inner + 0.3, 0, 1))
         mix(reg, lash, p['lash'], 0.95)
         lidm = (np.abs(da) < 1.05) & (Z >= zt) & (Z < 1.5878 + 0.0008 * (eh - 1))
@@ -1704,13 +1800,20 @@ def paint_face(Q, H, pal, hairline=None, seed=3):
         mix(reg, brow * (0.85 + 0.15 * nz2), p['brow'], p['brow_k'])
     hlf = hairline or H.hairline
     hl_c = np.array([hlf(a) for a in COLS] + [hlf(-180)], np.float32)
-    hl = H.Zinv_np(np.interp(u * NCOL, col_idx, hl_c))
+    hl = H.Zinv_np(np.interp(u, U_COLS, hl_c))
     soft = p['hairline_soft']
     mix(reg, np.clip((Z - (hl - soft)) / soft, 0, 1) * 0.7 + (Z > hl) * 0.3, p['hair'])
+    if p['hairline_fuzz']:
+        # fine hairs below the shell's edge: broken, uneven, thinning out (no hard helmet line)
+        fz = p['hairline_fuzz']
+        grain = (Q.rng.random((Hh, W)) < 0.5).astype(np.float32)
+        band = np.clip(1 - (hl - Z) / fz, 0, 1) * (Z <= hl)
+        mix(reg, band * band * grain * (0.6 + 0.4 * nz2), p['hair'], 0.75)
     mix(reg, v > 0.94, p['hair'])
 
 
-def paint_hair_shell(Q, base, sheen=0.32, part=None, skin='#9c7a66', style='strands', dark='#1c1817', tone=None, grey=0.0):
+def paint_hair_shell(Q, base, sheen=0.32, part=None, skin='#9c7a66', style='strands', dark='#1c1817', tone=None, grey=0.0, clumps=0.0,
+                     edge=0.0):
     """
     The hair shell's region: style 'strands' (strands running back from the hairline, a
     sheen), 'tufts' (short cropped tufts) or 'crop' (tight curls, a fine grain, the scalp
@@ -1721,8 +1824,7 @@ def paint_hair_shell(Q, base, sheen=0.32, part=None, skin='#9c7a66', style='stra
     yy, xx = np.mgrid[0:Hh, 0:W].astype(np.float32)
     u = (xx + 0.5) / W
     S = (yy + 0.5) / Hh / 0.88
-    col_idx = np.arange(NCOL + 1, dtype=np.float32)
-    A = np.interp(u * NCOL, col_idx, np.array(COLS + [-180], np.float32))
+    A = col_angle_np(u)
     aa = np.abs(A)
     reg[:] = hexa(base)
     sn = Q.value_noise(W, Hh, 2)
@@ -1748,6 +1850,31 @@ def paint_hair_shell(Q, base, sheen=0.32, part=None, skin='#9c7a66', style='stra
             mix(reg, (np.abs(A - part) < 1.4) & (S > 0.03) & (S < 0.6), '#6e5c54', 0.6)
             mix(reg, (np.abs(np.abs(A - part) - 2.2) < 0.9) & (S > 0.03) & (S < 0.6), dark, 0.5)
         mix(reg, np.clip(1 - S / 0.07, 0, 1) * (0.35 + 0.3 * streak), skin, 0.55)
+    if clumps and style != 'crop':
+        # clumps: the hair parts into locks `clumps` texels wide running back from the
+        # hairline, dark partings between them, each lock's crest a little lighter
+        cw = float(clumps)
+        wav = (sn - 0.5) * cw * 1.8 + np.sin(yy * 0.09 + xx * 0.04) * cw * 0.3
+        ph = (xx + wav) / cw
+        f = ph - np.floor(ph)
+        gap = np.clip(1 - np.minimum(f, 1 - f) / 0.17, 0, 1)
+        crest = np.sin(np.pi * f) ** 2
+        reg *= (1 - 0.45 * gap ** 1.5 + 0.16 * crest * np.clip(S / 0.2, 0, 1))[..., None]
+    if style == 'crop':
+        # tight coils: a cellular grain of curls with dark pits between, patchier grey over
+        # the ears and the back, darker on the crown (salt and pepper, never a flat cap)
+        pits = Q.value_noise(W, Hh, 0.7)
+        coil = (Q.rng.random((Hh, W)) < 0.35).astype(np.float32)
+        reg *= (0.78 + 0.34 * pits - 0.16 * coil)[..., None]
+        if grey:
+            side = np.clip((aa - 50) / 50, 0, 1) * (S < 0.6)
+            mix(reg, side * (Q.rng.random((Hh, W)) < 0.5), '#a29c94', 0.45)
+            mix(reg, np.clip((S - 0.55) / 0.3, 0, 1) * (aa < 60), dark, 0.35)
+    if edge:
+        # a broken hairline: the shell's lowest band thins into the skin in uneven tufts
+        tuft = Q.value_noise(W, Hh, 2.5)
+        thin = np.clip(1 - S / edge, 0, 1) * (0.5 + 0.5 * tuft)
+        mix(reg, thin * (Q.rng.random((Hh, W)) < 0.6), skin, 0.7)
     Q.fill(R2(R_HAIRCAP), tone or base)
     Q.region(R2(R_HAIRCAP))[:] *= 0.85
 
@@ -1818,7 +1945,7 @@ def paint_stickers(Q):
     # star (top left: v 0.5..1 -> rows n..2n are the top in Blender's bottom-up rows)
     a2 = np.abs(np.mod(ang - np.pi / 2 + np.pi / 5, 2 * np.pi / 5) - np.pi / 5) / (np.pi / 5)
     star = rr < 5.5 + 8.0 * (1 - a2) ** 1.6
-    t = tile(0, 1, star, '#d6a630')
+    t = tile(0, 1, star, '#f2c034')
     t[(rr < 4) & star] *= 1.12
     # dinosaur (top right): body, tail, head, legs, spikes
     dino = ((dx / 8.5) ** 2 + ((dy + 1) / 5.0) ** 2 < 1)
@@ -1827,20 +1954,20 @@ def paint_stickers(Q):
     dino |= (dx < -6) & (dx > -14) & (np.abs(dy + 1 - (dx + 6) * 0.35) < 2.2 + (dx + 14) * 0.15)
     dino |= ((np.abs(dx + 4) < 1.6) | (np.abs(dx - 3) < 1.6)) & (dy < -4) & (dy > -10)
     spikes = (dy > 3) & (dy < 6.5) & (np.abs(dx) < 7) & (np.mod(dx + 20, 3.5) < 1.6) & (dy < 4.5 + 2 - np.abs(np.mod(dx + 20, 3.5) - 0.8) * 2)
-    t = tile(1, 1, dino | spikes, '#5d9448')
-    t[spikes & ~dino] = hexa('#c96a2e')
+    t = tile(1, 1, dino | spikes, '#5ec24a')
+    t[spikes & ~dino] = hexa('#f07a2a')
     t[(np.abs(dx - 8.5) < 0.8) & (np.abs(dy - 6.5) < 0.8)] = hexa('#141210')
     # sun (bottom left): a disc and rays
     sun = rr < 6.5
     rays = (rr < 13) & (rr > 8) & (np.abs(np.mod(ang, 2 * np.pi / 8) - np.pi / 8) < 0.16)
-    t = tile(0, 0, sun | rays, '#e0a032')
-    t[sun] = hexa('#e6b23a')
+    t = tile(0, 0, sun | rays, '#f6b030')
+    t[sun] = hexa('#ffd040')
     t[(np.abs(dy - 1.5) < 0.8) & (np.abs(np.abs(dx) - 2.3) < 0.8)] = hexa('#3a2a14')
     t[(np.abs(rr - 3.2) < 0.6) & (dy < -0.5)] = hexa('#3a2a14')
     # heart (bottom right)
     hx, hy = dx / 9.5, (dy - 1.5) / 9.5
     heart = (hx ** 2 + hy ** 2 - 1) ** 3 - hx ** 2 * hy ** 3 < 0
-    t = tile(1, 0, heart, '#c85a78')
+    t = tile(1, 0, heart, '#f0528a')
     # wear: scuffed and a little grubby (they have been on for weeks)
     reg *= (1 - 0.12 * Q.value_noise(reg.shape[1], reg.shape[0], 3))[..., None]
     m = Q.rng.random(reg.shape[:2]) < 0.04
