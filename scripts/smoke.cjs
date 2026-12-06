@@ -72,7 +72,13 @@
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { chromium, firefox } = require('playwright');
+/**
+ * SMOKE_BROWSER=firefox: launch Playwright's Firefox and run only the parts written for every
+ * browser (browserBasics; SMOKE_ONLY still picks among CHECKS). Unset or "chromium": the full run
+ * in headless Chrome, unchanged.
+ */
+const SMOKE_BROWSER = (process.env.SMOKE_BROWSER || 'chromium').toLowerCase();
 
 const PORT = Number(process.env.PORT) || 4173;
 const BASE = `http://localhost:${PORT}/`;
@@ -3794,6 +3800,138 @@ async function walkToWorkEdges(browser) {
 }
 
 /**
+ * The parts that must work in every target browser (ENG r5 #4: the spec names Chrome, Firefox and
+ * Edge), written to run in Firefox too (no CDP, no Chromium flags): `SMOKE_BROWSER=firefox npm run
+ * smoke` runs only this (the CI job "firefox-smoke"). Boot to play with WebGL up and the data valid,
+ * the 320x240 target, W walks, the title card and PRESS START, Esc pauses and resumes, the audio
+ * context running after the gesture, one real scene (1.2) loaded and drawn, no console errors.
+ */
+async function browserBasics(browser) {
+  const tag = SMOKE_BROWSER;
+  const page = await newPage(browser, `basics-${tag}`);
+  await stubPointerLock(page);
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  const booted = await inPlay(page);
+  const info = booted
+    ? await page.evaluate(() => {
+        const g = window.__game;
+        const gl = g.renderer.webgl.getContext();
+        return { problems: g.validate().length, size: g.renderer.internalSize, webgl2: typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext, ua: navigator.userAgent };
+      })
+    : { boot: await page.evaluate(() => document.getElementById('boot')?.innerText ?? '') };
+  check(`[${tag}] boots into the test room: WebGL up, data valid, 320x240 target`, booted && info.problems === 0 && info.size.w === 320 && info.size.h === 240, JSON.stringify(info));
+  if (booted) {
+    const z0 = await page.evaluate(() => window.__game.player.position.z);
+    await walkUntil(page, 'KeyW', 0.4);
+    const z1 = await page.evaluate(() => window.__game.player.position.z);
+    check(`[${tag}] W walks the player forward`, z1 < z0 - 0.3, `z ${z0} -> ${z1}`);
+    await page.keyboard.press('Escape');
+    const paused = await until(page, () => window.__game.state === 'paused' && !!document.querySelector('#menu.show .screen.pause'));
+    await page.keyboard.press('Escape');
+    const resumed = await until(page, () => window.__game.state === 'playing' && !document.querySelector('#menu.show'));
+    check(`[${tag}] Esc pauses (the pause card) and Esc resumes`, paused && resumed, JSON.stringify({ paused, resumed }));
+    await page.evaluate(() => window.__game.scenes.goTo('1_2'));
+    const scene = await until(page, () => { const g = window.__game; return g.scenes.current?.id === '1_2' && !g.scenes.isLoading && g.fade.level < 0.05; });
+    await frames(page, 10);
+    const drawn = await page.evaluate(() => ({ draws: window.__game.renderer.info.drawCalls, tris: window.__game.renderer.info.triangles }));
+    check(`[${tag}] a real scene loads and draws (1.2 Okoye's Repair)`, scene && drawn.draws > 5 && drawn.draws < 150, JSON.stringify(drawn));
+    await shot(page, `${tag}-okoye-shop.png`);
+  }
+  check(`[${tag}] no console errors (boot, walk, pause, scene load)`, page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+
+  // the title card and PRESS START (a real key: the audio gesture)
+  const title = await newPage(browser, `title-${tag}`);
+  await stubPointerLock(title);
+  await title.goto(`${BASE}?debug=1`);
+  const onCard = await until(title, () => window.__game?.state === 'menu' && !!document.querySelector('#menu.show .screen.start'));
+  if (onCard) await onTitle(title);
+  await shot(title, `${tag}-title.png`, { still: true });
+  await title.keyboard.press('Enter');
+  const started = await inPlay(title);
+  const audio = await title.evaluate(() => window.__game?.audio?.ctx?.state ?? 'none');
+  check(`[${tag}] the title card shows, PRESS START plays, the audio context runs`, onCard && started && audio === 'running', JSON.stringify({ onCard, started, audio }));
+  check(`[${tag}] no console errors (title)`, title.errors.length === 0, title.errors.join('\n'));
+  await title.close();
+}
+
+/**
+ * The no-per-frame-allocation rule, measured (ENG r5 #8): V8's sampling heap profiler (CDP
+ * HeapProfiler.startSampling, garbage included) over 180 frames of steady play (W held, the
+ * debug overlay toggled off) in three scenes. Every sampled byte is bucketed by the script frame
+ * that allocated it: `game` (the game's chunks), `three` (the three chunk: uniform uploads) and
+ * `engine` (no script frame). Budgets per frame, generous: ALLOC_TOTAL_KB everything,
+ * ALLOC_GAME_KB the game's own code. The profiler cannot tell an object from a boxed double
+ * (every sample reports ~1 kB): a double passed across a call that is not inlined is boxed, and
+ * that is most of the game's share (1.1b's cull passes seven numbers per batch to
+ * ViewCuller.visible). Round 5 measured, kB per frame (total / game): test_room 47-51 / 17-18,
+ * 1_2 22-24 / 10, 1_1b 43 / 31 (about 2x under budget). A failure names the top game functions.
+ */
+const ALLOC_TOTAL_KB = Number(process.env.ALLOC_TOTAL_KB) || 128;
+const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 64;
+const ALLOC_FRAMES = 180;
+async function allocationRate(browser) {
+  const rows = [];
+  for (const scene of ['test_room', '1_2', '1_1b']) {
+    const page = await newPage(browser, `alloc-${scene}`);
+    await page.setViewportSize({ width: 640, height: 480 });
+    await page.goto(`${BASE}?debug=1&autostart=1&scene=${scene}`);
+    const ok = await inPlay(page);
+    // the overlay rebuilds its text every frame: off (Backquote), so only the game is measured
+    await page.keyboard.press('Backquote');
+    await frames(page, 30);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('HeapProfiler.enable');
+    await cdp.send('HeapProfiler.collectGarbage');
+    await page.keyboard.down('KeyW');
+    await frames(page, 10);
+    await cdp.send('HeapProfiler.startSampling', { samplingInterval: 1024, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
+    const n = await page.evaluate(
+      (want) =>
+        new Promise((r) => {
+          let k = 0;
+          const f = () => (++k >= want ? r(k) : requestAnimationFrame(f));
+          requestAnimationFrame(f);
+        }),
+      ALLOC_FRAMES,
+    );
+    const { profile } = await cdp.send('HeapProfiler.stopSampling');
+    await page.keyboard.up('KeyW');
+    await cdp.detach();
+    // the innermost script frame owns a node's bytes (a three call made from game code is three's);
+    // selfSize is V8's own estimate of the bytes allocated there (samples scaled by their odds)
+    const bucket = { game: 0, three: 0, engine: 0 };
+    const gameFns = {};
+    const walk = (node, owner) => {
+      const url = node.callFrame.url || '';
+      const fn = node.callFrame.functionName || '(anonymous)';
+      let own = owner;
+      if (/\/three-[^/]*\.js/.test(url)) own = { kind: 'three' };
+      else if (/\/assets\/[^/]*\.js/.test(url)) own = { kind: 'game', fn: `${fn} (${url.split('/').pop().replace(/-[\w-]{8}\.js$/, '')})` };
+      if (node.selfSize) {
+        const k = own ? own.kind : 'engine';
+        bucket[k] += node.selfSize;
+        if (k === 'game') gameFns[own.fn] = (gameFns[own.fn] || 0) + node.selfSize;
+      }
+      for (const c of node.children) walk(c, own);
+    };
+    walk(profile.head, null);
+    const kb = (b) => +(b / 1024 / n).toFixed(1);
+    const top = Object.entries(gameFns)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([f, b]) => `${f} ${kb(b)} kB`);
+    const row = { scene, ok, frames: n, totalKB: kb(bucket.game + bucket.three + bucket.engine), gameKB: kb(bucket.game), threeKB: kb(bucket.three), engineKB: kb(bucket.engine), topGame: top };
+    rows.push(row);
+    console.log(`        alloc ${scene}: ${JSON.stringify(row)}`);
+    check(`steady play in ${scene} allocates under ${ALLOC_TOTAL_KB} kB per frame in all and under ${ALLOC_GAME_KB} kB in the game's own code (V8 heap sampling, ${ALLOC_FRAMES} frames walking)`, ok && row.totalKB < ALLOC_TOTAL_KB && row.gameKB < ALLOC_GAME_KB, JSON.stringify(row));
+    check(`no console errors (allocation rate, ${scene})`, page.errors.length === 0, page.errors.join('\n'));
+    await page.close();
+  }
+  return rows;
+}
+
+/**
  * Engine round 2 (worker A): the asset cache lets go of a scene's files when the next scene
  * does not need them, and GPU memory comes back to the same level on a return visit; the
  * interaction prompt follows a (fake) gamepad and never flips back to the key on its own;
@@ -4731,9 +4869,14 @@ async function feelUiRound3(browser) {
   process.on('exit', stopServer);
   try {
     await waitForServer(server);
-    const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+    if (SMOKE_BROWSER !== 'chromium' && SMOKE_BROWSER !== 'firefox') throw new Error(`SMOKE_BROWSER "${SMOKE_BROWSER}": chromium or firefox`);
+    const browser =
+      SMOKE_BROWSER === 'firefox'
+        ? // headless Firefox: WebGL on its software rasteriser (forced on: headless may block the GPU)
+          await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
+        : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, titleKeyArt, quitToTitle, quitConfirm };
+    const CHECKS = { browserBasics, allocationRate, robustness, feelUiRound3, engineRound2, engineRound4, cityWindows, characterKits, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeRound4, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueRound2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkR4, stayBrightR4, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelR3, fpArms, unrealRound3, prologueRound4, titleKeyArt, quitToTitle, quitConfirm };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -4742,7 +4885,12 @@ async function feelUiRound3(browser) {
         }
         throw Object.assign(new Error('only'), { only: true });
       }
+      if (SMOKE_BROWSER === 'firefox') {
+        await browserBasics(browser);
+        throw Object.assign(new Error('only'), { only: true });
+      }
       await testRoomAutostart(browser);
+      await browserBasics(browser);
       await menusAndSubtitles(browser);
       await titleKeyArt(browser);
       await robustness(browser);
@@ -4787,6 +4935,7 @@ async function feelUiRound3(browser) {
       await setDressing(browser);
       await engineRound2(browser);
       await engineRound4(browser);
+      await allocationRate(browser);
       await feelUiRound3(browser);
       await unrealRound3(browser);
       await uiShots(browser, 1280, 960, '');

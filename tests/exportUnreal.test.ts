@@ -11,7 +11,8 @@ import assets from '../src/data/assets.json';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_TUNING } from '../src/player/PlayerController';
-import { KNOWN_KEYS } from '../src/data/validate';
+import { KNOWN_KEYS, SCENE_TUNING_UNITS as VALIDATE_TUNING_UNITS } from '../src/data/validate';
+import { SCENE_TUNING_UNITS } from '../tools/export-unreal/convert.mjs';
 import audioLevels from '../art/audio/placeholders/list.json';
 import { SOUND_COLUMNS, soundTables } from '../tools/export-unreal/convert.mjs';
 
@@ -232,6 +233,7 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         bake: [{ id: 'pool', pos: [1, 1, -2], radius: 2, color: [1.2, 0.5, 0.1], wrap: 0.3, dir: [1, 0, 0], pow: 1.5, note: 'n' }],
         sounds: { rain: { sound: 'amb.rain', pos: [0, 2, -3], volume: 0.3, refDistance: 2, loop: true, note: 'n' } },
         glows: [{ id: 'pool', color: '#c8d0d4', opacity: 0.1, falloff: 'flat', variant: 'dawn', quads: [{ size: [1, 0.9], pos: [-0.05, 0.004, -2.25], rx: -90, ry: 0, c: 0.8 }], note: 'n' }],
+        tuning: { countSeconds: { value: 10, unit: 's', note: 'n' }, engageRadius: { value: 2.2, unit: 'm' }, patience: 3 },
       },
     },
   };
@@ -259,6 +261,7 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       bake: k.bakeEmitter,
       sounds: k.sound,
       glows: k.glow,
+      tuning: k.sceneTuning,
       'glows.quads': k.glowQuad,
     };
     const out: string[] = [...k.scene];
@@ -276,6 +279,15 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         expect(Object.keys(tables[table][0]), `column ${tc} for "${path}"`).toContain(col);
       }
     }
+  });
+
+  it('scene tuning arrives as DT_SceneTuning rows in Unreal units (m -> cm), one unit table on both sides', () => {
+    expect(tables.DT_SceneTuning).toEqual([
+      { Name: 's__countSeconds', Scene: 's', Key: 'countSeconds', Value: 10, Unit: 's', Note: 'n' },
+      { Name: 's__engageRadius', Scene: 's', Key: 'engageRadius', Value: 220, Unit: 'cm', Note: '' },
+      { Name: 's__patience', Scene: 's', Key: 'patience', Value: 3, Unit: '', Note: '' },
+    ]);
+    expect(Object.keys(SCENE_TUNING_UNITS).sort()).toEqual([...VALIDATE_TUNING_UNITS].sort());
   });
 
   it('lights, baked fill, sound emitters and the room audio arrive in the UE frame', () => {

@@ -1,0 +1,268 @@
+/**
+ * A small binary FBX 7.x reader for the tests (no Blender, no dependency): enough to read back
+ * what charkit.fbx_unreal_facts reads inside Blender, so `npm test` re-checks every committed
+ * FBX under art/export/unreal against the Unreal contract (tests/fbxExport.test.ts) even when
+ * nobody ran Blender (a hand-edited or stale export fails CI).
+ *
+ * Format: a 27-byte header ("Kaydara FBX Binary  \0\x1a\0", uint32 version), then a tree of
+ * records: endOffset, propertyCount, propertyListLength (uint32 each before 7.5, uint64 from
+ * 7500), a name length byte and the name, the properties, then nested records closed by a
+ * null record. Property type codes: Y C I F D L (scalars), S R (string, raw), f d l i b c
+ * (arrays: count, encoding 0 = raw / 1 = zlib, byte length). Arrays are decoded on demand.
+ */
+import { inflateSync } from 'node:zlib';
+
+export type FbxProp = number | bigint | string | FbxArray;
+export interface FbxArray {
+  readonly type: string;
+  readonly count: number;
+  /** Decodes the array (numbers; 64-bit integers as Number). */
+  values(): number[];
+}
+export interface FbxNode {
+  readonly name: string;
+  readonly props: FbxProp[];
+  readonly children: FbxNode[];
+}
+
+const HEADER = 'Kaydara FBX Binary  \u0000';
+
+function arrayProp(buf: Buffer, at: number, type: string): { prop: FbxArray; next: number } {
+  const count = buf.readUInt32LE(at);
+  const encoding = buf.readUInt32LE(at + 4);
+  const len = buf.readUInt32LE(at + 8);
+  const raw = buf.subarray(at + 12, at + 12 + len);
+  const prop: FbxArray = {
+    type,
+    count,
+    values() {
+      const data = encoding === 1 ? inflateSync(raw) : raw;
+      const out = new Array<number>(count);
+      for (let i = 0; i < count; i++) {
+        if (type === 'd') out[i] = data.readDoubleLE(i * 8);
+        else if (type === 'f') out[i] = data.readFloatLE(i * 4);
+        else if (type === 'i') out[i] = data.readInt32LE(i * 4);
+        else if (type === 'l') out[i] = Number(data.readBigInt64LE(i * 8));
+        else out[i] = data[i];
+      }
+      return out;
+    },
+  };
+  return { prop, next: at + 12 + len };
+}
+
+function readProps(buf: Buffer, at: number, n: number): FbxProp[] {
+  const props: FbxProp[] = [];
+  let p = at;
+  for (let i = 0; i < n; i++) {
+    const t = String.fromCharCode(buf[p++]);
+    switch (t) {
+      case 'Y': props.push(buf.readInt16LE(p)); p += 2; break;
+      case 'C': props.push(buf[p]); p += 1; break;
+      case 'I': props.push(buf.readInt32LE(p)); p += 4; break;
+      case 'F': props.push(buf.readFloatLE(p)); p += 4; break;
+      case 'D': props.push(buf.readDoubleLE(p)); p += 8; break;
+      case 'L': props.push(buf.readBigInt64LE(p)); p += 8; break;
+      case 'S':
+      case 'R': {
+        const len = buf.readUInt32LE(p);
+        p += 4;
+        props.push(t === 'S' ? buf.toString('latin1', p, p + len) : '');
+        p += len;
+        break;
+      }
+      case 'f': case 'd': case 'l': case 'i': case 'b': case 'c': {
+        const a = arrayProp(buf, p, t);
+        props.push(a.prop);
+        p = a.next;
+        break;
+      }
+      default:
+        throw new Error(`FBX: unknown property type '${t}' at byte ${p - 1}`);
+    }
+  }
+  return props;
+}
+
+function readNodes(buf: Buffer, start: number, end: number, wide: boolean): FbxNode[] {
+  const nodes: FbxNode[] = [];
+  let off = start;
+  const head = wide ? 25 : 13;
+  while (off + head <= end) {
+    const endOff = wide ? Number(buf.readBigUInt64LE(off)) : buf.readUInt32LE(off);
+    const nProps = wide ? Number(buf.readBigUInt64LE(off + 8)) : buf.readUInt32LE(off + 4);
+    const propLen = wide ? Number(buf.readBigUInt64LE(off + 16)) : buf.readUInt32LE(off + 8);
+    const nameLen = buf[off + head - 1];
+    if (endOff === 0) break; // null record: end of this list
+    const nameAt = off + head;
+    const name = buf.toString('latin1', nameAt, nameAt + nameLen);
+    const propsAt = nameAt + nameLen;
+    const props = readProps(buf, propsAt, nProps);
+    const childAt = propsAt + propLen;
+    const children = childAt < endOff ? readNodes(buf, childAt, endOff, wide) : [];
+    nodes.push({ name, props, children });
+    off = endOff;
+  }
+  return nodes;
+}
+
+/** Parses a binary FBX file's bytes into its top-level records. Throws on an ASCII FBX. */
+export function parseFbx(buf: Buffer): { version: number; nodes: FbxNode[] } {
+  if (buf.toString('latin1', 0, HEADER.length) !== HEADER) throw new Error('FBX: not a binary FBX (ASCII FBX is not exported)');
+  const version = buf.readUInt32LE(23);
+  return { version, nodes: readNodes(buf, 27, buf.length, version >= 7500) };
+}
+
+export const child = (n: { children: FbxNode[] } | undefined, name: string): FbxNode | undefined =>
+  n?.children.find((c) => c.name === name);
+
+/** A record's Properties70 as name -> values (the P record's props after the 4 type strings). */
+export function props70(n: FbxNode | undefined): Map<string, FbxProp[]> {
+  const out = new Map<string, FbxProp[]>();
+  const p70 = child(n, 'Properties70');
+  for (const p of p70?.children ?? []) out.set(String(p.props[0]), p.props.slice(4));
+  return out;
+}
+
+/** An FBX object name ("Name\0\x01Class"): the part before the separator. */
+const objName = (p: FbxProp): string => String(p).split('\u0000')[0];
+
+export interface FbxModel {
+  readonly type: string;
+  /** The parent Model's name, null at the scene root. */
+  readonly parent: string | null;
+}
+
+/** What charkit.fbx_unreal_facts reports, read without Blender. */
+export interface FbxFacts {
+  version: number;
+  unitScaleFactor: number | null;
+  upAxis: [number | null, number | null];
+  frontAxis: [number | null, number | null];
+  coordAxis: [number | null, number | null];
+  /** Vertex Z range over every geometry, file units. */
+  height: number;
+  /** The largest axis-aligned size of any one geometry, file units. */
+  extent: number;
+  /** The "Armature" node's Lcl Scaling, null without one. */
+  armatureScale: number[] | null;
+  models: Map<string, FbxModel>;
+  geometries: string[];
+}
+
+export function fbxFacts(buf: Buffer): FbxFacts {
+  const { version, nodes } = parseFbx(buf);
+  const root = { children: nodes };
+  const gs = props70(child(root, 'GlobalSettings'));
+  const one = (k: string): number | null => {
+    const v = gs.get(k);
+    return v && v.length ? Number(v[0]) : null;
+  };
+  let zmin = Infinity;
+  let zmax = -Infinity;
+  let extent = 0;
+  let armatureScale: number[] | null = null;
+  const geometries: string[] = [];
+  const byId = new Map<bigint, { name: string; type: string }>();
+  for (const e of child(root, 'Objects')?.children ?? []) {
+    if (e.name === 'Geometry') {
+      geometries.push(objName(e.props[1]));
+      const v = child(e, 'Vertices')?.props[0];
+      if (v && typeof v === 'object') {
+        const xs = v.values();
+        for (let axis = 0; axis < 3; axis++) {
+          let lo = Infinity;
+          let hi = -Infinity;
+          for (let i = axis; i < xs.length; i += 3) {
+            if (xs[i] < lo) lo = xs[i];
+            if (xs[i] > hi) hi = xs[i];
+          }
+          if (hi >= lo) {
+            extent = Math.max(extent, hi - lo);
+            if (axis === 2) {
+              zmin = Math.min(zmin, lo);
+              zmax = Math.max(zmax, hi);
+            }
+          }
+        }
+      }
+    } else if (e.name === 'Model') {
+      const name = objName(e.props[1]);
+      byId.set(e.props[0] as bigint, { name, type: String(e.props[2]) });
+      if (name === 'Armature') {
+        const s = props70(e).get('Lcl Scaling');
+        armatureScale = s ? s.map(Number) : [1, 1, 1];
+      }
+    }
+  }
+  const parents = new Map<bigint, string | null>();
+  for (const c of child(root, 'Connections')?.children ?? []) {
+    if (c.props[0] !== 'OO') continue;
+    const id = c.props[1] as bigint;
+    if (!byId.has(id)) continue;
+    parents.set(id, byId.get(c.props[2] as bigint)?.name ?? null);
+  }
+  const models = new Map<string, FbxModel>();
+  for (const [id, m] of byId) models.set(m.name, { type: m.type, parent: parents.get(id) ?? null });
+  return {
+    version,
+    unitScaleFactor: one('UnitScaleFactor'),
+    upAxis: [one('UpAxis'), one('UpAxisSign')],
+    frontAxis: [one('FrontAxis'), one('FrontAxisSign')],
+    coordAxis: [one('CoordAxis'), one('CoordAxisSign')],
+    height: zmax >= zmin ? zmax - zmin : 0,
+    extent,
+    armatureScale,
+    models,
+    geometries,
+  };
+}
+
+/** charkit.fbx_frame_errors: the units and axes every Unreal FBX shares. */
+export function frameErrors(f: FbxFacts): string[] {
+  const errors: string[] = [];
+  if (f.unitScaleFactor === null || Math.abs(f.unitScaleFactor - 100) > 1e-6)
+    errors.push(`UnitScaleFactor ${f.unitScaleFactor} (want 100: metres in the file, Unreal scales to cm)`);
+  const eq = (a: [number | null, number | null], b: [number, number]) => a[0] === b[0] && a[1] === b[1];
+  if (!eq(f.upAxis, [2, 1]) || !eq(f.frontAxis, [1, 1]) || !eq(f.coordAxis, [0, -1]))
+    errors.push(`axes up ${f.upAxis} front ${f.frontAxis} coord ${f.coordAxis} (want Z up / -Y forward: 2,1 / 1,1 / 0,-1)`);
+  return errors;
+}
+
+const SUFFIX = /\.\d{3}$/;
+const SOCKET = /^SOCKET_[A-Za-z][A-Za-z0-9]*$/;
+const EMIT = /^emit_[a-z][a-z0-9_]*$/;
+
+/** charkit.assert_fbx_unreal_prop: the static mesh contract (mesh = SM_<Name>, the file's name). */
+export function propErrors(f: FbxFacts, mesh: string): string[] {
+  const errors = frameErrors(f);
+  if (!(f.extent > 0 && f.extent <= 20)) errors.push(`largest part ${f.extent.toFixed(3)} file units (want metres: 0-20)`);
+  const top = f.models.get(mesh);
+  if (!top || top.type !== 'Mesh' || top.parent !== null) errors.push(`no root Mesh named ${mesh}`);
+  const ucx = new RegExp(`^UCX_${mesh.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}_\\d\\d$`);
+  for (const name of [...f.models.keys(), ...f.geometries])
+    if (SUFFIX.test(name)) errors.push(`${name} carries a Blender name-collision suffix`);
+  for (const [name, m] of f.models) {
+    if (name === mesh) continue;
+    if (name.startsWith('UCX_')) {
+      if (!ucx.test(name)) errors.push(`collision ${name} is not named UCX_${mesh}_NN`);
+      if (m.type !== 'Mesh' || m.parent !== null) errors.push(`collision ${name}: ${m.type} under ${m.parent} (want a Mesh at the root)`);
+    } else if (name.startsWith('SOCKET_')) {
+      if (m.type !== 'Null' || m.parent !== mesh) errors.push(`socket ${name}: ${m.type} under ${m.parent} (want an empty under ${mesh})`);
+      if (!SOCKET.test(name)) errors.push(`socket ${name} is not named SOCKET_<Name>`);
+    } else if (name.startsWith('emit_')) {
+      if (m.type !== 'Mesh' || m.parent !== mesh) errors.push(`emissive part ${name}: ${m.type} under ${m.parent} (want a Mesh under ${mesh})`);
+      if (!EMIT.test(name)) errors.push(`emissive part ${name} is not named emit_<part>`);
+    } else errors.push(`unexpected node ${name} (${m.type}): a prop holds only ${mesh}, UCX_, SOCKET_ and emit_ nodes`);
+  }
+  return errors;
+}
+
+/** charkit.assert_fbx_unreal: a character (1-2.5 file units tall unless `range` says otherwise). */
+export function characterErrors(f: FbxFacts, range: [number, number] = [1, 2.5]): string[] {
+  const errors = frameErrors(f);
+  if (!(f.height >= range[0] && f.height <= range[1])) errors.push(`figure ${f.height.toFixed(3)} file units tall (want ${range[0]}-${range[1]})`);
+  if (f.armatureScale && f.armatureScale.some((x) => Math.abs(x - 1) > 1e-4)) errors.push(`armature scale ${f.armatureScale} (want 1)`);
+  for (const name of f.models.keys()) if (SUFFIX.test(name)) errors.push(`${name} carries a Blender name-collision suffix`);
+  return errors;
+}

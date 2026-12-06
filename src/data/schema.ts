@@ -523,6 +523,29 @@ export interface SceneDef {
   sounds?: Record<string, SoundEmitterDef>;
   /** Glow decals of the scene's own (GlowDef; a set's are its `glows`). */
   glows?: GlowDef[];
+  /**
+   * The scene's design numbers (count lengths, radii, patience, mix levels) by a stable
+   * camelCase key: a bare number, or `{ value, unit?, note? }` (SceneTuningDef). Scene code
+   * reads them with `BaseScene.tuningValue(key, fallback)`, once (enter()/load() or a field), never
+   * per frame. Exported as DT_SceneTuning (`<scene>__<key>`: Value in Unreal units, Unit, Note).
+   * Pure animation-feel constants stay in code.
+   */
+  tuning?: Record<string, number | SceneTuningDef>;
+}
+
+/**
+ * The unit of a scene tuning value. The runtime reads every value as written (metres,
+ * seconds, ...); the Unreal export converts `m` to cm and `mps` to cm/s, and passes the rest
+ * through: `s` seconds, `db` decibels, `deg` degrees, `hz` hertz, `ratio` a plain factor or
+ * fraction, `count` a whole number.
+ */
+export type SceneTuningUnit = 'm' | 'mps' | 's' | 'db' | 'deg' | 'hz' | 'ratio' | 'count';
+
+/** One scenes.json `tuning` value with its unit and a designer's note. */
+export interface SceneTuningDef {
+  value: number;
+  unit?: SceneTuningUnit;
+  note?: string;
 }
 
 /** AudioSystem reverb presets (REVERB_PRESETS keys). */

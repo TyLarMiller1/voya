@@ -76,6 +76,7 @@ conditions/actions/payloads verbatim, with any `pos`/`yaw` converted to `Locatio
 | `DT_Marks` | `<scene>__<mark>` (`1_4__june`) | Scene, Mark, Location (a character's feet / a prop's pivot), Yaw (the direction the model faces, `180 - rotY`: a Character actor's yaw, its mesh component at the usual -90), MeshYaw (`90 - rotY`: the yaw of a SkeletalMeshActor / StaticMeshActor showing the mesh directly), both from `yaw` or toward `face`; HasFace, FaceLocation (the point it faces, at its own height), Model (the asset id it is for, informative), HasGaze / GazeLocation (where someone at the mark looks when idle: a Look At target; 1.4's Milo at the TV): where the cast and the scene-driven props stand (scenes.json `marks`) |
 | `DT_Paths` | `<scene>__<path>` (`1_1b__citizen_c`) | Scene, Path, Model, Points (array of FVector: a spline's points, walked end to end and back), SpeedCms (cm/s), StartCm (how far along it the walker starts): 1.1b's walkers (scenes.json `paths`) |
 | `DT_Beats` | `<scene>__<timeline>__<beat>` (`p1__hold_still__flicker`) | Scene, Timeline, Order, Beat, Time (s from the timeline's start), Duration (s, 0 = an instant), Note (what the beat does, in words): a scripted timeline whose beats the level script acts out (scenes.json `beats`; P.1's hold-still) |
+| `DT_SceneTuning` | `<scene>__<key>` | Scene, Key (camelCase), Value (in Unreal units: a `m` value x 100 = cm, `mps` x 100 = cm/s, everything else as authored), Unit (`cm`, `cm/s`, `s`, `dB`, `deg`, `Hz`, `ratio`, `count`; '' = a bare number), Note: a scene's design numbers (scenes.json `tuning`, read by `BaseScene.tuningValue`): count lengths, radii, patience, bed levels |
 | `DT_SetPlacements` | `<set>_<name>` for a named row (`okoye_shop_scope`), else `<set>_<index, 3 digits>` | Set, SetFrame (whose frame the positions are in), Index, Asset, Mesh (`SM_` name from the asset's file), Location (pivot, UE axes, cm), Rotation (yaw only: `90 - rotY`, the mesh rests facing UE +Y), Scale (the mesh's own axes: X = x, Y = z, Z = y), Collide, Soft (blocks but is never stood on), Surface (footstep material override), EmitSlot (which emissive material instance the `emit_` parts take; '' = none), HasWater / WaterExtent (a puddle's film-thin `water` volume, half size cm, in the actor's local frame: X = the authored first value, Y = the second), HasMirror / MirrorZCm, Variant (`day` / `night`: placed only in that version of the set; '' = always), RowName, Tag (a group: `street_east`, `far_alleys`...), CullCellCm / Cell (`<ix>_<iz>`: the culling cell of the pivot, three.js frame floor(x / cell), floor(z / cell); main_street only): every static prop of every set (src/data/sets.json) |
 | `DT_LightZones` | `<scene>__<index>` | Scene, Index, Location (centre, the authored height: usually the floor), RadiusCm: the lit areas StealthSystem reads (Leah in one can be seen) |
 | `DT_Lights` | `<owner>__<id>`, `<owner>__<id>__<variant>` for a light of one variant (`apartment__lamp__night`) | OwnerKind (`scene` / `set`), Owner, Id, Variant (a set's time of day; '' = always), Type (`point` / `spot` / `directional` / `hemisphere`), Color, Intensity (the three.js value at rest: calibrate once against the demo), Location, AttenuationRadiusCm (three.js `distance`; 0 = unlimited), Decay (1.6 when absent), HasTarget / TargetLocation / Rotation (a spot's or a directional light's aim as a rotator), OuterConeAngle / InnerConeAngle (degrees; inner = outer x (1 - penumbra)), GroundColor (a hemisphere's), Socket (`<set row or asset>:<Socket>`: the light stands at that socket of the placed prop plus Offset; Location is the authored fallback), Offset, Flicker (what animates it in code: `candle`, `tv`, `beats`...: a curve or Blueprint in Unreal), Note: every real light (scenes.json / sets.json `lights`) |
@@ -115,6 +116,8 @@ Payloads (JSON): a `pos` 3-vector becomes `Location` and an `offset` 3-vector be
 | InteractionSystem (`interaction/`) | Line trace from the camera + an interface on interactables (`DT_Interactables`) | View cone dot > 0.97, within 2 m, nothing solid between (trace stops `radius` short); prompt shows the bound key/button. |
 | CutsceneSystem (`cutscenes/`) | Level Sequencer (map in the module comment) | Camera "third" = CineCamera keys (`From` at t, `To` at t + duration, ease as the curve); "first" = blend back to the player camera over `duration`, and at the hand-over every remaining state event (flag, objective, emit, post, music) fires before the HUD returns; skip = fade to black, jump to the end state on a fully black frame, fade in from the next; input lock owned by the cutscene. Scene `emit` events become Sequencer event tracks (e.g. `test_room.cine_mark` puts Leah on her mark, `test_room.cine_rim` turns on the shot's rim light; its payload `{ offset, reach, power, color, follow, tube }` is a per-shot light key, i.e. a point-light track in the Sequence: `Offset` (exported in UE axes and cm) is horizontal from Leah's position (X, Y relative to her) with an absolute height (Z is the light's height above the floor, not above her), attenuation radius = `reach` (metres as authored: x 100 for cm), intensity = `power`, light colour, `follow` 0..1 = how much of the corridor tube's flicker the light follows (0 = steady, 1 = flickers with the tube), `tube` 0..1 = how much of the real fluorescent batten's light stays on for the shot (a multiplier on its intensity, 1 when absent: the 6.3 s shot dims it to 0.35); `test_room.cine_rim_off` fades the rim out over 1.2 s and puts the batten back to 1 at once). |
 | Tuning minigame (`minigames/tuning/`) | A bench actor with a render-target (or material-parameter) scope screen, a widgetless input context, `DT_Tuning` | The dial (0..1) sets the live wave's frequency (`min + v (max - min)`); match 1 within `Tolerance`, 0 at `Window`; held `Hold` s in tolerance locks a layer, the hold drains at `Decay` x time outside; layers in order, each from its `Start`. Mouse x / wheel / A-D / right stick x / triggers turn it (Dial rates), a click per `detent`. Static falls as (1 - match)^2, the hum rises with the match, "[The hum steadies]" on a lock. A scene may freeze the dial and knock it off (1.2: the bench suit's burst). |
+| ThreatPresence (`scenes/shared/ThreatPresence.ts`) | `UThreatPresenceComponent` on every eater actor (one per figure; every number a UPROPERTY) | What an eater does to the senses by being near, per frame from the XZ distance to the pawn: its static (`sfx.static.suit`, Sound Class `Threat`, attenuation off) on the curve `threatGain(d)` (`audio/threatCurve.ts`: silent past ~13 m, surfacing at 8-7 m, 3.15 dB/m from 6.2 to 2 m, still rising inside 2 m) as a Curve asset, trimmed -9 dB under a cutscene; occlusion by a line trace to the chest socket (low-pass, -6 dB); Leah's steps dipped around 3.6 kHz (a Submix effect parameter from the distance); "[Static roars]" once inside 3 m in clear view (re-armed past 6 m) and the caption band low inside `lowIn`; screen snow `StaticAmount` = snowMax x smoothstep(10, 1.2, d)^1.5 (a post-process blend weight per owner); the figure's own prelit glow `FigureGlow` = smoothstep(3.2, 1.5, d) on that figure's MID only. Releasing it (the figure gone) silences and clears all of it at once. Used by the test room's figure and 1.1b's still figure. |
+| Scene tuning (`BaseScene.tuningValue`, scenes.json `tuning`) | `DT_SceneTuning`, read by the level Blueprint / the scene's actors on BeginPlay | A scene's design numbers by key (count lengths, radii, patience, mix levels), metres in the data (Value converted to cm for `m` / `mps` units). Scene code reads each once, with a fallback that warns when the row is missing. |
 | Stealth / chase (stubs) | AI Perception + Behavior Tree (Phase 4+) | |
 | MenuSystem, Hud (`menus/`, `ui/`) | UMG; copy from `ui.json` (export it as a String Table) | Every card shares the grain and scanlines (render the UI before the post pass or add the grain in UMG). |
 | Settings | GameUserSettings subclass | Ranges/enums sanitised on load; `reduceFlashing` honoured by anything that flickers. |
@@ -189,6 +192,15 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
 | Jump scare | M >= +6 LU over any gameplay row (~-5.5), peaks <= -4.5 dBFS | `Scare` |
 
 ## Assets
+
+Every committed FBX is re-checked by `npm test` without Blender (`tests/fbxExport.test.ts`, a binary
+FBX reader in `tests/fbx.ts`): GlobalSettings UnitScaleFactor 100, UpAxis 2/+1, FrontAxis 1/+1,
+CoordAxis 0/-1; a static mesh's node tree (`SM_<Name>` at the root, `UCX_<SM_Name>_NN` hulls at the
+root, `SOCKET_` empties and `emit_` meshes under the mesh, nothing else, no `.001` suffix, parts
+0-20 file units); a character's height in metres and armature at scale 1; one `.glb` for every
+`.fbx` at the same relative path (`props/city/` ships as `models/city/`). Two different meshes are
+named `SM_StreetLamp` (the apartment's lamp column in `props/`, the city kit's in `props/city/`):
+import them into separate folders, or rename one at the source.
 
 - **Characters** (`art/build_*.py` -> `art/export/unreal/SK_<Name>.fbx`): FBX 7.4, geometry in
   metres with `UnitScaleFactor` 100 declared (Unreal converts to cm on import; asserted by
@@ -390,6 +402,107 @@ or read state, not an event: a found star (`1_4.star_found`: `1_4_game` + 1; the
 `1_4_play_count`, the 5th `1_4_plates`) and carrying (`1_4.carry`: plates in hand ->
 `1_4_set_plates`; plates set and nothing else carried -> `1_4_squash`). In Unreal: the same
 actions on the dialogue subsystem's sequence-end event, and the two counters in the level blueprint.
+
+### 1.1: Stay Bright (the TV that won't turn off)
+
+`src/scenes/stayBright.ts`, set `apartment` (day), scenes.json `1_1`. The scene enters black and
+the timer trigger plays `1_1_wake` (eyes opening on the couch, the blanket, sitting up, the glide
+into her eyes). The broadcast (`1_1_broadcast`, a progression sequence: no prompt is usable until
+it ends) plays through the set's speaker (`delivery: broadcast`), its voice rising out of sleep
+over ~6 s (`WAKE_VOICE` legs); the CRT cycles its cards on the line events (ident, the count, the
+anchor, Unity Night). At its end the programme jolts round again and the first objective appears.
+The objectives always name what is left: the TV, the suit (`1_1_suit`: flags `1_1_suit_taken`,
+`suit_on`), the locks (`1_1.lock`: three locks a round, two rounds with `1_1_check_again` between,
+then `1_1_locks_done`), the door. The TV (`1_1.tv`) cannot be turned off: POWER LOCKED, then MUTE
+for 5 s (7 s the first time); the first mute drops the whole room out (every bed and the room
+tone, 0.18 s), and after a 0.7 s beat of silence the dead set says "Good morning, Leah." over the
+anchor's card (`1_1_muted`: a quiet scare, not one of the three jump scares); the room creeps back
+over 2.4 s. A player who never tries the set meets it at the door: with the suit and locks done,
+standing in `1_1_door_near`, the set mutes itself behind her and speaks; the door's prompt waits
+for flag `1_1_tv_spoke`. The door (`1_1.leave`) plays `1_1_leave` (the locks, her fingers on the
+photo frame, the door opening into black; first-person arms takes as Sequencer animation tracks),
+then the next scene. In Unreal: Level Sequences `1_1_wake` / `1_1_photo` / `1_1_leave`; BP_AptTV
+(the card cycle on the dialogue line events, the mute, the scare's room-tone Sound Class Mix to
+0.15 and back); the lock rounds and the objective choice in the level Blueprint, flags as
+GameplayTags.
+
+### 1.1b: the walkers and the still figure
+
+`src/scenes/walkToWork.ts` on the `main_street` set. Citizens: `DT_Paths` `1_1b__citizen_a/b/c`
+(a polyline walked end to end and back, standing a while at each end; `SpeedCms`, `StartCm`) and
+`DT_Marks` `1_1b__citizen_bus` (one standing at the bus stop on its idle). A walker plays
+`A_Citizen_Walk` (an in-place cycle authored for 0.86 m/s: play rate = speed / 0.86) while it
+moves and `A_Citizen_Idle` while it stands, cross-faded; each carries a soft static loop (~8 dB
+under a threat at 1 m, no threat curve) and a soft moving collider. Avoidance, so nobody can be
+trapped: it reads Leah from 4.5 m ahead and eases aside to pass at 1.4 m between centres, never off
+the footway; if she stands in its way it stops facing her, after its patience steps aside (away
+from her, if that lane is clear) or turns back, never sidles to within 1.1 m of her, and drifts back
+onto its line once past. In Unreal: AI on a spline (`DT_Paths` Points) with an avoidance task (stop,
+side-step, turn back) and those distances as Blackboard / task properties. The figure (`DT_Marks`
+`1_1b__figure`): hidden until Leah reaches the corner (trigger `1_1b_main_corner` emits `1_1b.figure_arm`), then simply
+there across Main Street, facing her corner, the first frame she is not looking at its mark; it
+never moves (no idle, no head turn). The first sight of it stops the birds for good. It carries a
+`UThreatPresenceComponent`; once she has crossed Main Street (`1_1b_crossed`) and is not looking,
+it is gone. "Not looking" is the same view-cone test the memory spots use (a dot product against
+the camera forward plus a line trace). Culling: rows are bucketed into 6 m cells (`DT_SetPlacements`
+Cell) and drawn only within the fog (40 m; people 2.5 m sooner) and in the eye's street or seen
+through the junction's mouth: HLOD cells and precomputed visibility in Unreal.
+
+## End card
+
+The `end` scene (`src/scenes/endCard.ts`) is the demo's last screen and is never saved. One second
+of black and silence with the body frozen (no steps, breath or landing), then `game.endScreen()`:
+`SaveSystem.complete()` clears the save (the title then offers NEW GAME, never CONTINUE back into
+the last scene), the pause controller goes to menu, and the end screen (`MenuSystem.showEnd`) fades
+up: "Thanks for playing the demo" (ui.json `hud.endThanks`) as the headline above the logo, the tease
+(`end.tease`) small under it, one button per links.json entry that has a url (opened in a new tab;
+empty = hidden), PLAY AGAIN and MAIN MENU. Its music (`music.endRock`, music bus, looping, I -22
+LUFS) starts with the headline on a short attack and fades over 1.6 s when the player picks. In
+Unreal: a small level (or the last Sequence's end) with WBP_EndScreen, input mode UI only, the save
+slot deleted on BeginPlay, the music an Audio Component on `SC_Music` faded out on EndPlay.
+
+## Load-failure card
+
+Production builds never fall back to another scene. A scene whose chunk fails to fetch twice
+(`SceneManager.loadModule` retries once after `RETRY_DELAY`) or that throws while it is built calls
+`onLoadFailed`: play stops (state menu, mouse free, no pause card, dialogue and phone down, HUD
+cleared), the screen is cut to black and the load-failure card comes up in NO SIGNAL's look
+(ui.json `hud.loadFailOsd` "NO TAPE", `loadFail` "TAPE WON'T LOAD", `loadFailBody`, a RELOAD button
+`loadFailReload`; click, Enter / Space, the pad's A / Start or the interact key reload the page).
+When the fetch failed on a player-started entry, the save is first written for the scene it was
+going to, so RELOAD then CONTINUE lands there. An unknown scene id goes back to the title instead.
+(The dev server and `?debug` fall back to `startScene` with a warning.) In Unreal: a failed level
+stream, a missing pak chunk or a failed async load shows the same widget (WBP_LoadFailed) with a
+retry that reopens the level from the save; the copy comes from the same String Table.
+
+## DT_Sounds: placeholders to recordings
+
+`DT_Sounds` has one row per assets.json audio asset, named by the asset id every other table uses
+(`DT_SoundEmitters.Sound`, `DT_Interactables.Sound`, cutscene `sound` / `music` events). To build
+the audio in Unreal: create `SW_<Name>` (the wave) and `S_<Name>` (a Sound Cue or MetaSound) per
+row from `Wave` / `Cue`; set the Sound Class from `SoundClass` (`SC_Music`, `SC_Voice`, `SC_SFX`);
+looping from `Loop`; a Modulator node from `VaryPitch` / `VaryGainDb` (one-shots only); attach the
+caption from `CaptionId` (a `DT_Captions` row). Until a recording exists, `npm run
+audio:placeholders` renders the procedural stand-in (`PlaceholderKind` / `PlaceholderSynth` /
+`PlaceholderParams`) to `art/audio/placeholders/<asset id>.wav`, 48 kHz, to import as a temporary
+wave. A recording that replaces a placeholder is levelled to the row's `LufsM` / `LufsS` (K-weighted,
+the placeholder's measured loudness) with a peak no higher than `PeakDb`, so every mix level in the
+scenes keeps its meaning; voice lines keep their line id as the file name (`SW_<line id>`).
+`SOUND_COLUMNS` (convert.mjs) maps every assets.json audio key to a column: a new key fails
+`npm test` until it has one.
+
+## Caption cooldown and once-per-scene
+
+`DT_Captions` carries two repeat rules (subtitles.json `captions`), applied by `AudioSystem.caption`
+every time a sound would show its caption: `OncePerScene` (shown the first time in a scene visit,
+never again until the scene is re-entered) and `CooldownSeconds` (after showing, the same caption
+is not shown again for that many seconds of GAME time: paused time does not count, so a pause never
+uses a cooldown up; 0 = no cooldown; e.g. `sfx.1_4.giggle` "[June giggles]" every 20 s at most, though
+the giggle itself plays every time). Both are cleared on scene entry. Independently the HUD never
+stacks the same text twice: a caption already up is extended, on game time. In Unreal: the caption
+subsystem keeps a per-caption last-shown game time (`UWorld::GetTimeSeconds`, which stops while
+paused) and a set cleared on level load; the subtitle widget extends a duplicate instead of adding
+a line.
 
 ## Okoye's shop interior (1.2)
 
