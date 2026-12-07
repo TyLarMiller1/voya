@@ -162,6 +162,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_1b__walkerSideStepSpeed,1_1b,walkerSideStepSpeed,90,cm/s,its side-step speed
 1_1b__blockStanderFar,1_1b,blockStanderFar,2400,cm,the neighbours standing on Leah's own block are drawn only this near (view depth): not from Main Street
 1_1b__walkerStandAtEnd,1_1b,walkerStandAtEnd,6,s,"it stands at an end of its path this long (plus up to 4 s), then walks back unseen"
+1_2__okoyeKeyRadioOff,1_2,okoyeKeyRadioOff,0.45,ratio,Okoye's face key (characterLights.okoye) once he clicks the radio off: the bench shots carry their own face light
 1_2__slideSeconds,1_2,slideSeconds,0.85,s,the suit screen sliding across the counter to Leah
 1_2__okoyeTurnDeg,1_2,okoyeTurnDeg,34.4,deg,Okoye turns toward Leah by at most this either way while she is in the shop's front
 1_2__okoyeWindowYawDeg,1_2,okoyeWindowYawDeg,-54.4,deg,his look out of the window on his quiet line (yaw; he faces the window at 0)

@@ -13,7 +13,8 @@ import { MAIN_STREET_TO_SHOP } from './blocks/mainStreet';
 import { BURST_SWELL, WARN_SEC } from '../audio/foley';
 import { PhoneScreen } from './shop/phoneScreen';
 import { keyLabel, padGlyphGeneration, padLabel } from '../ui/keyLabel';
-import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLight';
+import { bakeCharacterLight } from './shared/characterLight';
+import { castMember, characterRig } from './shared/castData';
 import { FaceExpressions, faceAssetIds, type FaceExpression } from './shared/faceExpressions';
 
 /**
@@ -126,13 +127,12 @@ const OKOYE_SCREEN = { gain: 0.65, tint: '#b4b8b4' };
  * scope and the radio dial outshining it: the warm spill of the radio playing on the
  * counter at his left hand (sets.json okoye_shop row `radio`), baked into his own copy of the
  * model (shared/characterLight, model frame: +Z the way he faces, +X his left), so it turns with
- * him as an eye light would. It reads at 4 m from the door without lifting the room. When he
- * clicks the radio off (1.2's bench beat) its share drops to OKOYE_KEY_RADIO_OFF: the bench shots
- * carry their own face light. Unreal: a small warm point light on the radio's socket, lighting
+ * him as an eye light would. The rig is data: scenes.json 1_2 `characterLights.okoye`
+ * (DT_CharacterLights), named by his cast row (`cast.okoye`, DT_Cast). When he clicks the radio
+ * off (1.2's bench beat) its share drops to tuning `okoyeKeyRadioOff`: the bench shots carry
+ * their own face light. Unreal: a small warm point light on the radio's socket, lighting
  * channel 2 (characters only), dimmed by the same event.
  */
-const OKOYE_KEY: CharacterLightRig = { fill: [0.5, 0.33, 0.16], dir: [0.7, 0.1, 1], wrap: 0.6, body: 0.3, faceFrom: 1.42, faceFull: 1.54 };
-const OKOYE_KEY_RADIO_OFF = 0.45;
 
 /** The puzzle (tuning.json): its rules and its bench direction (shots, cues). */
 const PUZZLE = '1_2_adeyemi';
@@ -142,6 +142,8 @@ const PUZZLE = '1_2_adeyemi';
  * through tuningValue (`this.tune`); these are the fallbacks (a missing row warns once).
  */
 export const OKOYE_TUNE = {
+  /** Okoye's face key's share once he has clicked the radio off (ratio of full). */
+  okoyeKeyRadioOff: 0.45,
   /** The suit screen sliding across the counter (s). */
   slideSeconds: 0.85,
   /** Okoye turns toward Leah by at most this much either way while she is in the shop's front (deg). */
@@ -329,13 +331,20 @@ export default class OkoyeShop extends BaseScene {
   /** While true, prelight() bakes the street's daylight (the street's placements), else the shop's. */
   private bakingStreet = false;
 
+  /** A named row of the shop's set (sets.json okoye_shop): its position. A missing row is a data error, not a fallback. */
+  private shopRow(name: string): V3 {
+    const p = this.setEntry(SET, name);
+    if (!p) throw new Error(`[1_2] sets.json okoye_shop has no row named "${name}"`);
+    return p.pos;
+  }
+
   // actors and moving parts
   private okoye!: THREE.Object3D;
   /** His face (texture-swap expressions on his baked head material; null without variants). */
   private okoyeFace: FaceExpressions | null = null;
   private okoyeYaw = 0;
   private okoyeTurnRate = 1.2;
-  /** Okoye's baked face key (OKOYE_KEY): its gain, full while the radio plays. */
+  /** Okoye's baked face key (characterLights.okoye): its gain, full while the radio plays. */
   private readonly okoyeKey = { value: 1 };
   private glanceUntil = -1;
   private suit!: THREE.Group;
@@ -347,10 +356,11 @@ export default class OkoyeShop extends BaseScene {
   /** The shop bell on its spring over the street door (scenes.json 1_2 mark `shop_bell`: SM_ShopFrontDoor's SOCKET_Bell in the room). */
   private readonly bellPos = new THREE.Vector3(...this.mark('shop_bell').pos);
   /** The named rows of the set the scene drives (sets.json okoye_shop) and the marks (scenes.json 1_2). */
-  private readonly lampAt: V3 = this.setEntry(SET, 'bench_lamp')?.pos ?? [-2.38, 0.9, -3.2];
-  private readonly scopeAt: V3 = this.setEntry(SET, 'scope')?.pos ?? [-1.72, 0.9, -3.05];
-  private readonly radioAt: V3 = this.setEntry(SET, 'radio')?.pos ?? [0.78, 0.95, 0.17];
-  private readonly clockAt: V3 = this.setEntry(SET, 'clock')?.pos ?? [0.95, 2.3, -3.48];
+  // (required rows: no literal copy to fall back on; tests/sceneDataRefs.test.ts keeps them in sets.json)
+  private readonly lampAt: V3 = this.shopRow('bench_lamp');
+  private readonly scopeAt: V3 = this.shopRow('scope');
+  private readonly radioAt: V3 = this.shopRow('radio');
+  private readonly clockAt: V3 = this.shopRow('clock');
   private readonly okoyeMark = this.mark('okoye');
   private readonly figureDay = this.mark('figure_day');
   private readonly figureDusk = this.mark('figure_dusk');
@@ -428,9 +438,9 @@ export default class OkoyeShop extends BaseScene {
     this.buildLights();
     this.buildStreet();
     this.buildSet();
-    this.okoye = this.addModel('model.okoye', this.okoyeMark.pos, this.okoyeMark.yaw, { collide: true, name: 'okoye' });
+    this.okoye = this.addModel(castMember(this.def, this.id, 'okoye').model, this.okoyeMark.pos, this.okoyeMark.yaw, { collide: true, name: 'okoye' });
     this.playIdle(this.okoye);
-    bakeCharacterLight(this.okoye, OKOYE_KEY, (m, g) => this.ownGeometry(m, g), (m) => this.own(m), this.okoyeKey);
+    bakeCharacterLight(this.okoye, characterRig(this.def, this.id, castMember(this.def, this.id, 'okoye').light ?? 'okoye'), (m, g) => this.ownGeometry(m, g), (m) => this.own(m), this.okoyeKey);
     this.okoyeFace = FaceExpressions.for(this.okoye, this.ctx.assets, { inPlace: true });
     // his own suit's screens, worn low indoors (OKOYE_SCREEN): his face is the subject of the greeting, and
     // his chest screen must not read as the unit he slides over (the unit lies off to his side,
@@ -817,7 +827,7 @@ export default class OkoyeShop extends BaseScene {
     this.radioHissH?.stop(0.08);
     this.radioH = this.radioHissH = null;
     this.radioMat.emissive.set('#000000');
-    this.okoyeKey.value = OKOYE_KEY_RADIO_OFF;
+    this.okoyeKey.value = this.tune.okoyeKeyRadioOff;
     // the cut lands on him already half-turned from the radio toward the window (the turn finishes in shot)
     if (glance) this.okoyeYaw = this.okoyeWindowYaw + 0.25;
     this.okoyeTurnRate = 2.2;

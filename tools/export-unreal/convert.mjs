@@ -500,6 +500,27 @@ export const SCENE_COLUMNS = {
   'dust.half': 'DT_DustVolumes.BoxExtent',
   'dust.share': 'DT_DustVolumes.Share',
   'dust.note': 'DT_DustVolumes.Note',
+  cast: 'DT_Cast.Id',
+  'cast.model': 'DT_Cast.Model',
+  'cast.turn': 'DT_Cast.Turn',
+  'cast.seed': 'DT_Cast.Seed',
+  'cast.takes': 'DT_Cast.BaseTake / DT_Cast.TalkTake / DT_Cast.Talk2Take',
+  'cast.gaze': 'DT_Cast.Gaze',
+  'cast.glance': 'DT_Cast.Glance',
+  'cast.hello': 'DT_Cast.HelloFlag',
+  'cast.head': 'DT_Cast.HeadHeightCm',
+  'cast.body': 'DT_Cast.BodyRadiusCm / DT_Cast.BodyHeightCm',
+  'cast.light': 'DT_Cast.Light',
+  'cast.note': 'DT_Cast.Note',
+  characterLights: 'DT_CharacterLights.Id',
+  'characterLights.fill': 'DT_CharacterLights.Fill',
+  'characterLights.dir': 'DT_CharacterLights.Direction',
+  'characterLights.wrap': 'DT_CharacterLights.Wrap',
+  'characterLights.body': 'DT_CharacterLights.Body',
+  'characterLights.faceFrom': 'DT_CharacterLights.FaceFromCm',
+  'characterLights.faceFull': 'DT_CharacterLights.FaceFullCm',
+  'characterLights.screen': 'DT_CharacterLights.HasScreen / DT_CharacterLights.ScreenLocation / DT_CharacterLights.ScreenColor / DT_CharacterLights.ScreenReachCm',
+  'characterLights.note': 'DT_CharacterLights.Note',
   roomTone: 'DT_Scenes.RoomTone',
   reverb: 'DT_Scenes.Reverb',
   lights: 'DT_Lights.Id',
@@ -1018,6 +1039,8 @@ export function sceneTables(scenes) {
   const paths = [];
   const beats = [];
   const dust = [];
+  const cast = [];
+  const charLights = [];
   const lights = [];
   const bake = [];
   const sounds = [];
@@ -1167,6 +1190,28 @@ export function sceneTables(scenes) {
     for (const [did, d] of Object.entries(s.dust ?? {})) {
       dust.push({ Name: `${id}__${did}`, Scene: id, Id: did, Location: toUELocation(d.centre), BoxExtent: toUEExtent(d.half.map((h) => h * 2)), Share: d.share, Note: d.note ?? '' });
     }
+    // the cast: one actor per person (model, takes, turn share, head height, body capsule, fill rig)
+    for (const [cid, c] of Object.entries(s.cast ?? {})) {
+      cast.push({
+        Name: `${id}__${cid}`, Scene: id, Id: cid, Model: c.model, Turn: c.turn ?? 1, Seed: c.seed ?? 0,
+        BaseTake: c.takes?.base ?? '', TalkTake: c.takes?.talk ?? '', Talk2Take: c.takes?.talk2 ?? '',
+        Gaze: !!c.gaze, Glance: !!c.glance, HelloFlag: c.hello ?? '',
+        HeadHeightCm: toCm(c.head ?? 0), BodyRadiusCm: toCm(c.body?.[0] ?? 0), BodyHeightCm: toCm(c.body?.[1] ?? 0),
+        Light: c.light ?? '', Note: c.note ?? '',
+      });
+    }
+    // character fill rigs, model frame -> the imported mesh's UE frame (+Z ahead -> UE +Y, +X left -> UE +X, +Y up -> UE +Z: mesh local = (x, z, y))
+    for (const [rid, r] of Object.entries(s.characterLights ?? {})) {
+      const meshDir = (v) => ({ X: r4(v[0]), Y: r4(v[2]), Z: r4(v[1]) });
+      const meshLoc = (v) => ({ X: toCm(v[0]), Y: toCm(v[2]), Z: toCm(v[1]) });
+      const col = (c) => ({ R: r4(c[0]), G: r4(c[1]), B: r4(c[2]), A: 1 });
+      charLights.push({
+        Name: `${id}__${rid}`, Scene: id, Id: rid, Fill: col(r.fill), Direction: meshDir(r.dir), Wrap: r.wrap, Body: r.body,
+        FaceFromCm: toCm(r.faceFrom), FaceFullCm: toCm(r.faceFull),
+        HasScreen: !!r.screen, ScreenLocation: r.screen ? meshLoc(r.screen.at) : { X: 0, Y: 0, Z: 0 }, ScreenColor: col(r.screen?.color ?? [0, 0, 0]), ScreenReachCm: toCm(r.screen?.reach ?? 0),
+        Note: r.note ?? '',
+      });
+    }
     // scripted beat timelines (P.1's hold-still): an event track, one key per beat
     for (const [timeline, list] of Object.entries(s.beats ?? {})) {
       list.forEach((b, i) => {
@@ -1174,7 +1219,7 @@ export function sceneTables(scenes) {
       });
     }
   }
-  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust };
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust, DT_Cast: cast, DT_CharacterLights: charLights };
 }
 
 const ZERO = { X: 0, Y: 0, Z: 0 };

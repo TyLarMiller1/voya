@@ -1475,6 +1475,12 @@
           "if": { "not": { "flag": "1_2_repairing" } }
         }
       ],
+      "cast": {
+        "okoye": { "model": "model.okoye", "light": "okoye", "note": "behind his counter (mark okoye); his screens on, turned well down" }
+      },
+      "characterLights": {
+        "okoye": { "fill": [0.5, 0.33, 0.16], "dir": [0.7, 0.1, 1], "wrap": 0.6, "body": 0.3, "faceFrom": 1.42, "faceFull": 1.54, "note": "the warm spill of the radio on the counter at his left hand (sets.json okoye_shop row radio); tuning okoyeKeyRadioOff when he clicks it off" }
+      },
       "marks": {
         "suit_bench": { "pos": [-1.3, 0.9, -2.96], "model": "model.prop.suit_unit" },
         "bench_seat": { "pos": [-1.45, 0, -2.2] },
@@ -1510,6 +1516,7 @@
         "shop_bell": { "pos": [1.716, 2.128, 3.314] }
       },
       "tuning": {
+        "okoyeKeyRadioOff": { "value": 0.45, "unit": "ratio", "note": "Okoye's face key (characterLights.okoye) once he clicks the radio off: the bench shots carry their own face light" },
         "slideSeconds": { "value": 0.85, "unit": "s", "note": "the suit screen sliding across the counter to Leah" },
         "okoyeTurnDeg": { "value": 34.4, "unit": "deg", "note": "Okoye turns toward Leah by at most this either way while she is in the shop's front" },
         "okoyeWindowYawDeg": { "value": -54.4, "unit": "deg", "note": "his look out of the window on his quiet line (yaw; he faces the window at 0)" },
@@ -2083,6 +2090,19 @@
           "sound": "sfx.1_4.door"
         }
       ],
+      "cast": {
+        "june": { "model": "model.june", "turn": 1, "seed": 0.0, "takes": { "base": "A_June_Idle", "talk": "A_June_Talk", "talk2": "A_June_Talk2" }, "hello": "1_4_june_hi", "head": 0.92, "body": [0.17, 1.08], "light": "june", "note": "Peter's daughter, on the rug: plays hide-and-seek (peterHome/hideAndSeek.ts)" },
+        "milo": { "model": "model.milo", "turn": 1, "seed": 1.7, "takes": { "base": "A_Milo_Idle", "talk": "A_Milo_Talk", "talk2": "A_Milo_Talk2" }, "gaze": true, "hello": "1_4_milo_hi", "head": 1.12, "body": [0.19, 1.28], "light": "milo", "note": "Peter's son, half-turned from the TV (watches his mark's gaze point)" },
+        "dana": { "model": "model.dana", "turn": 0.32, "seed": 3.1, "takes": { "base": "A_Dana_Stir", "talk": "A_Dana_StirTalk", "talk2": "" }, "glance": true, "hello": "1_4_dana_hi", "head": 1.52, "body": [0.23, 1.7], "light": "dana", "note": "at the cooker: the pan needs her, so her body turns only a little; glances over her shoulder" },
+        "peter": { "model": "model.peter", "turn": 1, "seed": 4.6, "takes": { "base": "A_Peter_Idle", "talk": "A_Peter_Talk", "talk2": "A_Peter_Talk2" }, "hello": "1_4_peter_hi", "head": 1.62, "body": [0.23, 1.7], "light": "peter" }
+      },
+      "characterLights": {
+        "june": { "fill": [0.38, 0.27, 0.16], "dir": [0.55, 0.6, 1], "wrap": 0.3, "body": 0.3, "faceFrom": 0.72, "faceFull": 0.82, "screen": { "at": [0, 0.74, 0.12], "color": [0.05, 0.065, 0.075], "reach": 0.45 }, "note": "the kids' face key: warmer, higher, harder terminator than the adults' bounce, so a small face models; the dimmed chest screen's cool glow under the chin" },
+        "milo": { "fill": [0.38, 0.27, 0.16], "dir": [0.55, 0.6, 1], "wrap": 0.3, "body": 0.3, "faceFrom": 0.9, "faceFull": 1.0, "screen": { "at": [0, 0.86, 0.13], "color": [0.05, 0.065, 0.075], "reach": 0.5 } },
+        "dana": { "fill": [0.28, 0.21, 0.14], "dir": [0.3, 0.45, 1], "wrap": 0.45, "body": 0.45, "faceFrom": 1.3, "faceFull": 1.42, "note": "the warm bounce of the boards and the table cloth, from in front and a little above" },
+        "peter": { "fill": [0.28, 0.21, 0.14], "dir": [0.3, 0.45, 1], "wrap": 0.45, "body": 0.55, "faceFrom": 1.38, "faceFull": 1.5 },
+        "leah": { "fill": [0.27, 0.2, 0.135], "dir": [0.3, 0.45, 1], "wrap": 0.5, "body": 0.4, "faceFrom": 1.4, "faceFull": 1.52, "note": "Leah's body on the back step: as warm as Peter's, a touch less on the body" }
+      },
       "marks": {
         "june": {
           "pos": [

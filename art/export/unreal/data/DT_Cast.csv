@@ -1,0 +1,6 @@
+Name,Scene,Id,Model,Turn,Seed,BaseTake,TalkTake,Talk2Take,Gaze,Glance,HelloFlag,HeadHeightCm,BodyRadiusCm,BodyHeightCm,Light,Note
+1_2__okoye,1_2,okoye,model.okoye,1,0,,,,False,False,,0,0,0,okoye,"behind his counter (mark okoye); his screens on, turned well down"
+1_4__june,1_4,june,model.june,1,0,A_June_Idle,A_June_Talk,A_June_Talk2,False,False,1_4_june_hi,92,17,108,june,"Peter's daughter, on the rug: plays hide-and-seek (peterHome/hideAndSeek.ts)"
+1_4__milo,1_4,milo,model.milo,1,1.7,A_Milo_Idle,A_Milo_Talk,A_Milo_Talk2,True,False,1_4_milo_hi,112,19,128,milo,"Peter's son, half-turned from the TV (watches his mark's gaze point)"
+1_4__dana,1_4,dana,model.dana,0.32,3.1,A_Dana_Stir,A_Dana_StirTalk,,False,True,1_4_dana_hi,152,23,170,dana,"at the cooker: the pan needs her, so her body turns only a little; glances over her shoulder"
+1_4__peter,1_4,peter,model.peter,1,4.6,A_Peter_Idle,A_Peter_Talk,A_Peter_Talk2,False,False,1_4_peter_hi,162,23,170,peter,

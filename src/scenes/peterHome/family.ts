@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import type { GameContext } from '../../core/Game';
 import { Takes } from '../flat/cast';
 import { EyeLids } from '../shared/eyelids';
+import { castMember } from '../shared/castData';
+import type { SceneDef } from '../../data/schema';
 
 /**
  * 1.4's family acting (June, Milo, Dana, Peter, and Leah's body on the back step): who looks at
@@ -45,24 +47,55 @@ import { EyeLids } from '../shared/eyelids';
  */
 
 /**
- * The family: their models, how far the body turns to Leah, and their takes (base: what they do
- * when nobody talks to them; talk/talk2: the beats played on each of their lines). Staged so the
- * family reads as a family from the front door: Dana at the cooker glancing over her
- * shoulder now and then (`glance`): the pan needs her, so her body turns only a little (`turn`);
- * Milo half-turned from the TV (`gaze`: his mark's gaze point, scenes.json 1_4).
+ * The family, by id (the cast the scene code knows). What each one is lives in scenes.json 1_4
+ * `cast` (DT_Cast): their model, how far the body turns to Leah (`turn`), their takes (base: what
+ * they do when nobody talks to them; talk/talk2: the beats played on each of their lines), their
+ * look-at head height and body box, and the greeting flag. Staged so the family reads as a family
+ * from the front door: Dana at the cooker glancing over her shoulder now and then (`glance`): the
+ * pan needs her, so her body turns only a little; Milo half-turned from the TV (`gaze`: his
+ * mark's gaze point, scenes.json 1_4).
  */
-export const PEOPLE = {
-  june: { id: 'model.june', turn: 1, seed: 0.0, base: 'A_June_Idle', talk: 'A_June_Talk', talk2: 'A_June_Talk2', gaze: false, glance: false, hi: '1_4_june_hi' },
-  milo: { id: 'model.milo', turn: 1, seed: 1.7, base: 'A_Milo_Idle', talk: 'A_Milo_Talk', talk2: 'A_Milo_Talk2', gaze: true, glance: false, hi: '1_4_milo_hi' },
-  // Dana talks without leaving the pan: her talking take is the stir with the free left hand up
-  dana: { id: 'model.dana', turn: 0.32, seed: 3.1, base: 'A_Dana_Stir', talk: 'A_Dana_StirTalk', talk2: '', gaze: false, glance: true, hi: '1_4_dana_hi' },
-  peter: { id: 'model.peter', turn: 1, seed: 4.6, base: 'A_Peter_Idle', talk: 'A_Peter_Talk', talk2: 'A_Peter_Talk2', gaze: false, glance: false, hi: '1_4_peter_hi' },
-} as const;
-export type PersonId = keyof typeof PEOPLE;
-export const PERSON_IDS = Object.keys(PEOPLE) as PersonId[];
+export const PERSON_IDS = ['june', 'milo', 'dana', 'peter'] as const;
+export type PersonId = (typeof PERSON_IDS)[number];
 
-/** Head heights for the look-at (standing on the floor): kids, adults. */
-export const HEAD_H: Record<PersonId, number> = { june: 0.92, milo: 1.12, dana: 1.52, peter: 1.62 };
+/** Is a speaker / interactable id one of the family? */
+export function isPerson(id: string): id is PersonId {
+  return (PERSON_IDS as readonly string[]).includes(id);
+}
+
+/** One member of the family as the acting reads it (scenes.json 1_4 `cast`, defaults filled in). */
+export interface PersonDef {
+  model: string;
+  turn: number;
+  seed: number;
+  base: string;
+  talk: string;
+  talk2: string;
+  gaze: boolean;
+  glance: boolean;
+  /** The flag set once Leah has greeted them. */
+  hi: string;
+  /** Head height above their feet (m), for the look-at. */
+  head: number;
+  /** Body collider: half width, height (m). */
+  body: readonly [number, number];
+  /** Their fill rig id (scenes.json 1_4 `characterLights`). */
+  light: string;
+}
+
+/** The family's defs from the scene's cast (castMember: a missing one fails the load). */
+export function readFamily(def: SceneDef, sceneId: string): Record<PersonId, PersonDef> {
+  const out = {} as Record<PersonId, PersonDef>;
+  for (const id of PERSON_IDS) {
+    const c = castMember(def, sceneId, id);
+    out[id] = {
+      model: c.model, turn: c.turn ?? 1, seed: c.seed ?? 0,
+      base: c.takes?.base ?? '', talk: c.takes?.talk ?? '', talk2: c.takes?.talk2 ?? '',
+      gaze: !!c.gaze, glance: !!c.glance, hi: c.hello ?? '', head: c.head ?? 1.6, body: c.body ?? [0.23, 1.7], light: c.light ?? id,
+    };
+  }
+  return out;
+}
 
 /** Seconds of breath between two talking beats (a random length in this range). */
 const TALK_GAP = [0.35, 0.8] as const;
@@ -112,6 +145,9 @@ export interface FamilyTuning {
 
 export interface Person {
   key: PersonId;
+  /** Head height above the feet (m, cast `head`) and the greeting flag (cast `hello`; '' for Leah's body). */
+  headH: number;
+  hi: string;
   /** Leah's own body (the back step), not one of the family. */
   leah: boolean;
   obj: THREE.Object3D;
@@ -184,7 +220,7 @@ export interface Person {
   /** Scene time of the current scene-driven blink (-10: none) and of the next one. */
   blinkAt: number;
   blinkNext: number;
-  /** Dana: glances over her shoulder (PEOPLE `glance`). */
+  /** Dana: glances over her shoulder (cast `glance`). */
   glance: boolean;
   // ---- this frame's working values (fields, so no number crosses a call)
   /** The look target, its horizontal distance and bearing. */
@@ -284,11 +320,13 @@ export class Family {
   constructor(
     private readonly ctx: GameContext,
     private readonly tune: FamilyTuning,
+    /** Who they are (scenes.json 1_4 `cast`, readFamily). */
+    private readonly cast: Readonly<Record<PersonId, PersonDef>>,
   ) {}
 
   /** A member of the family on their model; `gaze` the point they watch when idle (or null). */
   add(key: PersonId, obj: THREE.Object3D, yaw: number, gaze: readonly number[] | undefined): Person {
-    const d = PEOPLE[key];
+    const d = this.cast[key];
     const p = this.make(key, false, obj, yaw, d.turn, d.seed, d.base, d.talk, d.talk2);
     p.gaze = d.gaze && gaze ? new THREE.Vector3(gaze[0], gaze[1], gaze[2]) : null;
     this.people.set(key, p);
@@ -326,7 +364,7 @@ export class Family {
     // in place from the first frame (the per-frame writes boxed fresh numbers)
     const D = -0;
     return {
-      key, leah, obj, yaw: yaw + D, baseYaw: yaw + D, turn: turn + D, seed: seed + D,
+      key, headH: this.cast[key].head + D, hi: leah ? '' : this.cast[key].hi, leah, obj, yaw: yaw + D, baseYaw: yaw + D, turn: turn + D, seed: seed + D,
       head: obj.getObjectByName('head') ?? null,
       neck: obj.getObjectByName('neck_01') ?? null,
       spine: obj.getObjectByName('spine_02') ?? null,
@@ -341,7 +379,7 @@ export class Family {
       glanceNext: 3.5 + seed, glanceUntil: -1.5,
       rest,
       lids, lidOpen: takeLidOpen(obj, base) + D, lidHold: false, eyes: EyeLids.for(obj), blinkAt: -10.5, blinkNext: 2.5 + seed * 0.3,
-      glance: !leah && PEOPLE[key].glance,
+      glance: !leah && this.cast[key].glance,
       tx: D, ty: D, tz: D, dist: D, toYaw: D, want: D, bodyWant: yaw + D,
       acking: false, other: false, glancing: false, engagedLast: false, nod: D, tilt: D,
     };
@@ -420,7 +458,7 @@ export class Family {
     if (this.t - p.ackAt < ACK.total) return false;
     p.ackAt = this.t;
     p.ackHasPoint = !!next;
-    if (next) p.ackPoint.set(next.obj.position.x, next.baseY + HEAD_H[next.key], next.obj.position.z);
+    if (next) p.ackPoint.set(next.obj.position.x, next.baseY + next.headH, next.obj.position.z);
     return true;
   }
 
@@ -455,7 +493,7 @@ export class Family {
     const t = this.t;
     for (let i = 0; i < this.list.length; i++) {
       const p = this.list[i];
-      p.done = !!flags.get(PEOPLE[p.key].hi);
+      p.done = p.hi !== '' && !!flags.get(p.hi);
       const cur = p.takes.currentName;
       if (cur === p.base) p.baseClock += dt;
       if (p.talkUntil >= 0 && t >= p.talkUntil) {
@@ -599,7 +637,7 @@ export class Family {
     const s = sp.obj.position;
     if ((s.x - pos.x) * (s.x - pos.x) + (s.z - pos.z) * (s.z - pos.z) < 30) {
       p.tx = s.x;
-      p.ty = sp.baseY + HEAD_H[sp.key];
+      p.ty = sp.baseY + sp.headH;
       p.tz = s.z;
     }
   }
@@ -671,7 +709,7 @@ export class Family {
     let headRel = p.toYaw - p.yaw;
     headRel -= TAU * Math.round(headRel / TAU);
     const yawT = (headRel < -HEAD_REACH ? -HEAD_REACH : headRel > HEAD_REACH ? HEAD_REACH : headRel) * p.attention;
-    const headH = p.sit ? 0.85 : p.baseY + HEAD_H[p.key] - 0.07;
+    const headH = p.sit ? 0.85 : p.baseY + p.headH - 0.07;
     const pitchRaw = Math.atan2(p.ty - headH, p.dist > 0.3 ? p.dist : 0.3);
     const pitchT = (pitchRaw < -0.5 ? -0.5 : pitchRaw > 0.6 ? 0.6 : pitchRaw) * p.attention;
     const kh = Math.min(dt * HEAD_RATE, 1);

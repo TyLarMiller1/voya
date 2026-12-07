@@ -1,0 +1,206 @@
+[
+  {
+    "Name": "1_2__okoye",
+    "Scene": "1_2",
+    "Id": "okoye",
+    "Fill": {
+      "R": 0.5,
+      "G": 0.33,
+      "B": 0.16,
+      "A": 1
+    },
+    "Direction": {
+      "X": 0.7,
+      "Y": 1,
+      "Z": 0.1
+    },
+    "Wrap": 0.6,
+    "Body": 0.3,
+    "FaceFromCm": 142,
+    "FaceFullCm": 154,
+    "HasScreen": false,
+    "ScreenLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "ScreenColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 1
+    },
+    "ScreenReachCm": 0,
+    "Note": "the warm spill of the radio on the counter at his left hand (sets.json okoye_shop row radio); tuning okoyeKeyRadioOff when he clicks it off"
+  },
+  {
+    "Name": "1_4__june",
+    "Scene": "1_4",
+    "Id": "june",
+    "Fill": {
+      "R": 0.38,
+      "G": 0.27,
+      "B": 0.16,
+      "A": 1
+    },
+    "Direction": {
+      "X": 0.55,
+      "Y": 1,
+      "Z": 0.6
+    },
+    "Wrap": 0.3,
+    "Body": 0.3,
+    "FaceFromCm": 72,
+    "FaceFullCm": 82,
+    "HasScreen": true,
+    "ScreenLocation": {
+      "X": 0,
+      "Y": 12,
+      "Z": 74
+    },
+    "ScreenColor": {
+      "R": 0.05,
+      "G": 0.065,
+      "B": 0.075,
+      "A": 1
+    },
+    "ScreenReachCm": 45,
+    "Note": "the kids' face key: warmer, higher, harder terminator than the adults' bounce, so a small face models; the dimmed chest screen's cool glow under the chin"
+  },
+  {
+    "Name": "1_4__milo",
+    "Scene": "1_4",
+    "Id": "milo",
+    "Fill": {
+      "R": 0.38,
+      "G": 0.27,
+      "B": 0.16,
+      "A": 1
+    },
+    "Direction": {
+      "X": 0.55,
+      "Y": 1,
+      "Z": 0.6
+    },
+    "Wrap": 0.3,
+    "Body": 0.3,
+    "FaceFromCm": 90,
+    "FaceFullCm": 100,
+    "HasScreen": true,
+    "ScreenLocation": {
+      "X": 0,
+      "Y": 13,
+      "Z": 86
+    },
+    "ScreenColor": {
+      "R": 0.05,
+      "G": 0.065,
+      "B": 0.075,
+      "A": 1
+    },
+    "ScreenReachCm": 50,
+    "Note": ""
+  },
+  {
+    "Name": "1_4__dana",
+    "Scene": "1_4",
+    "Id": "dana",
+    "Fill": {
+      "R": 0.28,
+      "G": 0.21,
+      "B": 0.14,
+      "A": 1
+    },
+    "Direction": {
+      "X": 0.3,
+      "Y": 1,
+      "Z": 0.45
+    },
+    "Wrap": 0.45,
+    "Body": 0.45,
+    "FaceFromCm": 130,
+    "FaceFullCm": 142,
+    "HasScreen": false,
+    "ScreenLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "ScreenColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 1
+    },
+    "ScreenReachCm": 0,
+    "Note": "the warm bounce of the boards and the table cloth, from in front and a little above"
+  },
+  {
+    "Name": "1_4__peter",
+    "Scene": "1_4",
+    "Id": "peter",
+    "Fill": {
+      "R": 0.28,
+      "G": 0.21,
+      "B": 0.14,
+      "A": 1
+    },
+    "Direction": {
+      "X": 0.3,
+      "Y": 1,
+      "Z": 0.45
+    },
+    "Wrap": 0.45,
+    "Body": 0.55,
+    "FaceFromCm": 138,
+    "FaceFullCm": 150,
+    "HasScreen": false,
+    "ScreenLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "ScreenColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 1
+    },
+    "ScreenReachCm": 0,
+    "Note": ""
+  },
+  {
+    "Name": "1_4__leah",
+    "Scene": "1_4",
+    "Id": "leah",
+    "Fill": {
+      "R": 0.27,
+      "G": 0.2,
+      "B": 0.135,
+      "A": 1
+    },
+    "Direction": {
+      "X": 0.3,
+      "Y": 1,
+      "Z": 0.45
+    },
+    "Wrap": 0.5,
+    "Body": 0.4,
+    "FaceFromCm": 140,
+    "FaceFullCm": 152,
+    "HasScreen": false,
+    "ScreenLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "ScreenColor": {
+      "R": 0,
+      "G": 0,
+      "B": 0,
+      "A": 1
+    },
+    "ScreenReachCm": 0,
+    "Note": "Leah's body on the back step: as warm as Peter's, a touch less on the body"
+  }
+]

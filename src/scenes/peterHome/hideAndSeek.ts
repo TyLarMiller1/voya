@@ -47,6 +47,10 @@ import type { Vec3Tuple } from '../../core/types';
  *  - Seeking (2, 4): June's suit screens brighten and their hiss rises with Leah's nearness to
  *    the star (0 at `seekRadius` m, squared), captioned once. `found()`: three claps and a
  *    giggle, the screens back to rest, the next count or the end of the game (5: `host.done()`).
+ *  - Round 2 is armed, never automatic: after `found()` nothing counts until "count again"
+ *    (`june_count_again`) has shown, 1.6 s after the claps, and Leah has faced June since the
+ *    star (or 1.5 s after the hint); only then does turning her back count, so the tall-man line
+ *    always follows its instruction. Unreal: an `Armed` bool on the component.
  */
 
 /** What the game needs from the scene. */
@@ -102,8 +106,10 @@ export interface HideAndSeekTuning {
 const COUNT_WORD = 0.42;
 /** Seeking: "warm" (the screens' nearness, 0..1) that resets the seek hint's clock. */
 const SEEK_WARM = 0.3;
-/** Round 2: seconds after the star is found before "count again" shows (unless Leah is already counting). */
+/** Round 2: seconds after the star is found (the claps and giggle) before "count again" shows. */
 const ROUND2_HINT_IN = 1.6;
+/** Round 2: seconds after "count again" shows before a count can start if Leah has not faced June since the star. */
+const ROUND2_ARM_AFTER = 1.5;
 
 /** June's patter: steps out to the hiding place, a pause there (s), steps on; their spacing (s). */
 const PATTER = { steps: 9, half: 4, pause: 1.3, gap: 0.17, gapJitter: 0.05, first: 0.4 };
@@ -133,6 +139,16 @@ export class HideAndSeek {
   /** The count murmur's level last sent to the host (sent on change only); captioned this round. */
   private voice = 0;
   private countCaptioned = false;
+  /**
+   * Round 2's arming (the count must never start on its own: Leah has just picked star 1 up and
+   * is usually facing away from June already). -1 armed (round 1, or round 2 once armed); else
+   * seconds since the star was found. "Count again" shows at ROUND2_HINT_IN s; the count is armed
+   * once the hint is up and Leah has faced June since the star, or ROUND2_ARM_AFTER s after the
+   * hint whatever she faces. Nothing of round 2 (count, patter, tall man) runs before that.
+   */
+  armT = -1;
+  private hintAt = -1;
+  private facedJune = false;
   /** Scene time (s), kept by the scene. */
   t = 0;
 
@@ -161,6 +177,9 @@ export class HideAndSeek {
     this.hintAgain = 0;
     this.countCaptioned = false;
     this.voice = 0;
+    this.armT = -1;
+    this.hintAt = -1;
+    this.facedJune = false;
     this.ctx.flags.set('1_4_june_away', false);
     this.host.juneTo(this.home.pos, this.home.face);
   }
@@ -254,6 +273,10 @@ export class HideAndSeek {
     _p.set(home[0] - _eye.x, 0, home[2] - _eye.z);
     const d = _p.length();
     const away = _p.dot(_fwd) / (d || 1) < -0.1 && d < this.tune.countRange;
+    if (this.armT >= 0 && !this.arm(dt, away)) {
+      this.setVoice(0);
+      return;
+    }
     if (away) {
       if (this.countT === 0) {
         // she's off: small feet across the boards to the hiding place and back
@@ -310,6 +333,28 @@ export class HideAndSeek {
       ctx.hud.hint('june_seek');
       this.host.giggle();
     }
+  }
+
+  /**
+   * Round 2 before its count may start: "count again" a beat after the claps, then armed once Leah
+   * has faced June (and turns her back again) or ROUND2_ARM_AFTER s after the hint. True once armed.
+   */
+  private arm(dt: number, away: boolean): boolean {
+    this.armT += dt;
+    if (!away) this.facedJune = true;
+    if (this.hintAt < 0) {
+      if (this.armT < ROUND2_HINT_IN) return false;
+      this.rehint('june_count_again');
+      this.hintAt = this.armT;
+      this.stuckT = 0;
+      return false;
+    }
+    if (this.facedJune || this.armT - this.hintAt >= ROUND2_ARM_AFTER) {
+      this.armT = -1;
+      this.stuckT = 0;
+      return true;
+    }
+    return false;
   }
 
   /** One of June's steps, out to the hiding place, then back to her spot (round 1) or on to the window (round 2). */
@@ -403,8 +448,11 @@ export class HideAndSeek {
       this.host.done();
       return;
     }
-    // round 2: nothing else says "count again": its hint comes up a beat after
-    // June's claps and giggle (the stuck clock wound to ROUND2_HINT_IN s short of countHintAgain)
-    this.stuckT = Math.max(0, this.tune.countHintAgain - ROUND2_HINT_IN);
+    // round 2: armed only after "count again" has shown (a beat after June's claps and giggle)
+    // and Leah has faced June or a beat has passed (arm()): the count never runs on its own
+    this.stuckT = 0;
+    this.armT = 0;
+    this.hintAt = -1;
+    this.facedJune = false;
   }
 }

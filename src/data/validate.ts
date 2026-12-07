@@ -109,7 +109,7 @@ export const KNOWN_KEYS = {
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust'],
+  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust', 'cast', 'characterLights'],
   sceneTuning: ['value', 'unit', 'note'],
   light: ['id', 'type', 'color', 'intensity', 'pos', 'range', 'decay', 'target', 'angle', 'penumbra', 'ground', 'socket', 'offset', 'flicker', 'variant', 'note'],
   bakeEmitter: ['id', 'pos', 'radius', 'color', 'wrap', 'dir', 'pow', 'note'],
@@ -118,6 +118,10 @@ export const KNOWN_KEYS = {
   path: ['model', 'points', 'speed', 'start'],
   beat: ['t', 'id', 'duration', 'note'],
   dustVolume: ['centre', 'half', 'share', 'note'],
+  castMember: ['model', 'turn', 'seed', 'takes', 'gaze', 'glance', 'hello', 'head', 'body', 'light', 'note'],
+  castTakes: ['base', 'talk', 'talk2'],
+  characterLight: ['fill', 'dir', 'wrap', 'body', 'faceFrom', 'faceFull', 'screen', 'note'],
+  characterLightScreen: ['at', 'color', 'reach'],
   sets: ['version', 'sets'],
   set: ['frame', 'cullCell', 'lights', 'bake', 'bakeModel', 'cull', 'frames', 'glows', 'candles', 'placements'],
   bakeModel: ['room', 'corner', 'bounce', 'bounceColor', 'height', 'window', 'faces', 'glint', 'volumes', 'note'],
@@ -608,6 +612,47 @@ function checkSceneTuning(id: string, s: ScenesData['scenes'][string], err: (m: 
   }
 }
 
+/** A scene's cast (models, takes, turn, head, body, fill rig) and its characters' fill rigs. */
+function checkCast(id: string, s: ScenesData['scenes'][string], d: GameData, err: (m: string) => void): void {
+  const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  const vec = (v: unknown): boolean => Array.isArray(v) && v.length === 3 && v.every(num);
+  const rigs = s.characterLights ?? {};
+  for (const [name, r] of Object.entries(rigs)) {
+    const w = `scene ${id} characterLights ${name}`;
+    unknownKeys(r, KNOWN_KEYS.characterLight, w, err);
+    if (!SLOT.test(name)) err(`${w}: rig ids are letters, digits and _`);
+    if (!vec(r.fill) || !r.fill.every((x) => x >= 0 && x <= 2)) err(`${w}: "fill" must be linear RGB [r, g, b] in 0..2`);
+    if (!vec(r.dir) || r.dir.every((x) => x === 0)) err(`${w}: "dir" must be a non-zero direction [x, y, z] (model frame)`);
+    if (!(num(r.wrap) && r.wrap >= 0 && r.wrap <= 1)) err(`${w}: "wrap" must be 0..1`);
+    if (!(num(r.body) && r.body >= 0 && r.body <= 1)) err(`${w}: "body" must be 0..1`);
+    if (!(num(r.faceFrom) && num(r.faceFull) && r.faceFrom >= 0 && r.faceFull > r.faceFrom)) err(`${w}: "faceFrom" / "faceFull" must be heights (m) with faceFull above faceFrom`);
+    if (r.screen !== undefined) {
+      unknownKeys(r.screen, KNOWN_KEYS.characterLightScreen, `${w} screen`, err);
+      if (!vec(r.screen.at) || !vec(r.screen.color) || !(num(r.screen.reach) && r.screen.reach > 0)) err(`${w} screen: needs "at" [x, y, z], "color" [r, g, b] and "reach" (m) > 0`);
+    }
+  }
+  for (const [name, c] of Object.entries(s.cast ?? {})) {
+    const w = `scene ${id} cast ${name}`;
+    unknownKeys(c, KNOWN_KEYS.castMember, w, err);
+    if (!SLOT.test(name)) err(`${w}: cast ids are letters, digits and _`);
+    modelRef(c.model, d.assets, w, err);
+    if (c.turn !== undefined && !(num(c.turn) && c.turn >= 0 && c.turn <= 1)) err(`${w}: "turn" must be 0..1`);
+    if (c.seed !== undefined && !num(c.seed)) err(`${w}: "seed" must be a number`);
+    if (c.head !== undefined && !(num(c.head) && c.head > 0 && c.head < 2.5)) err(`${w}: "head" must be a height in metres`);
+    if (c.body !== undefined && !(Array.isArray(c.body) && c.body.length === 2 && c.body.every((x) => num(x) && x > 0))) err(`${w}: "body" must be [half width, height] in metres`);
+    if (c.light !== undefined && !(c.light in rigs)) err(`${w}: "light" "${c.light}" is not in this scene's characterLights`);
+    if (c.hello !== undefined && !(typeof c.hello === 'string' && /^[A-Za-z0-9_]+$/.test(c.hello))) err(`${w}: "hello" must be a flag name`);
+    if (c.takes !== undefined) {
+      unknownKeys(c.takes, KNOWN_KEYS.castTakes, `${w} takes`, err);
+      for (const k of ['base', 'talk', 'talk2'] as const) {
+        const v = c.takes[k];
+        if (v !== undefined && !(typeof v === 'string' && (v === '' || /^A_[A-Za-z0-9]+_[A-Za-z0-9]+$/.test(v)))) err(`${w} takes: "${k}" must be a take name A_<Name>_<Take>`);
+      }
+      if (typeof c.takes.base !== 'string' || !c.takes.base) err(`${w} takes: "base" is required`);
+    }
+  }
+}
+
 /** A scene's marks, walker paths and beat timelines. */
 function checkLayout(id: string, s: ScenesData['scenes'][string], d: GameData, err: (m: string) => void): void {
   checkSceneTuning(id, s, err);
@@ -640,6 +685,7 @@ function checkLayout(id: string, s: ScenesData['scenes'][string], d: GameData, e
     if (!vec(d.half) || !d.half.every((x) => x > 0)) err(`${w}: half must be three positive half extents (metres)`);
     if (typeof d.share !== 'number' || !(d.share > 0 && d.share <= 1)) err(`${w}: share must be a number in (0, 1]`);
   }
+  checkCast(id, s, d, err);
   for (const [name, list] of Object.entries(s.beats ?? {})) {
     const w = `scene ${id} beats ${name}`;
     if (!SLOT.test(name)) err(`${w}: timeline names are letters, digits and _`);

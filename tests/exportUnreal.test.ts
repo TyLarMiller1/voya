@@ -231,6 +231,8 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         paths: { w: { model: 'model.citizen.a', points: [[0, 0.15, 0], [0, 0.15, -10]], speed: 1.2, start: 3 } },
         beats: { tl: [{ t: 0.5, id: 'a', duration: 2, note: 'n' }, { t: 3, id: 'b' }] },
         dust: { beam: { centre: [1, 1.2, -2], half: [0.5, 0.6, 0.25], share: 1, note: 'n' } },
+        cast: { ann: { model: 'model.figure', turn: 0.5, seed: 2, takes: { base: 'A_Ann_Idle', talk: 'A_Ann_Talk', talk2: 'A_Ann_Talk2' }, gaze: true, glance: true, hello: 's_ann_hi', head: 1.5, body: [0.2, 1.7] as [number, number], light: 'ann', note: 'n' } },
+        characterLights: { ann: { fill: [0.3, 0.2, 0.1] as [number, number, number], dir: [0.5, 0.25, 1] as [number, number, number], wrap: 0.4, body: 0.3, faceFrom: 1.3, faceFull: 1.4, screen: { at: [0, 0.8, 0.12] as [number, number, number], color: [0.05, 0.06, 0.07] as [number, number, number], reach: 0.5 }, note: 'n' } },
         roomTone: 0.4,
         reverb: 'small',
         lights: [{ id: 'lamp', type: 'spot', color: '#ffb36a', intensity: 3, pos: [0, 2, 0], range: 2.6, decay: 1.6, target: [0, 0, -1], angle: 40, penumbra: 0.5, ground: '#000000', socket: 'desk:Light', offset: [0, -0.1, 0], flicker: 'candle', variant: 'night', note: 'n' }],
@@ -262,6 +264,8 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       paths: k.path,
       beats: k.beat,
       dust: k.dustVolume,
+      cast: k.castMember,
+      characterLights: k.characterLight,
       lights: k.light,
       bake: k.bakeEmitter,
       sounds: k.sound,
@@ -324,6 +328,12 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
     // a titleView without fov gets the runtime's 50 degrees
     const noFov = convertAll({ ...empty, scenes: { ...full, scenes: { s: { ...full.scenes.s, titleView: { pos: [0, 1, 0], look: [1, 1, 0] } } } } });
     expect((noFov.DT_Scenes[0].TitleView as { FovV: number }).FovV).toBe(TITLE_VIEW_DEFAULT_FOV);
+  });
+
+  it('the cast arrives as DT_Cast rows and the fill rigs as DT_CharacterLights in the mesh frame (cm)', () => {
+    expect(tables.DT_Cast).toEqual([{ Name: 's__ann', Scene: 's', Id: 'ann', Model: 'model.figure', Turn: 0.5, Seed: 2, BaseTake: 'A_Ann_Idle', TalkTake: 'A_Ann_Talk', Talk2Take: 'A_Ann_Talk2', Gaze: true, Glance: true, HelloFlag: 's_ann_hi', HeadHeightCm: 150, BodyRadiusCm: 20, BodyHeightCm: 170, Light: 'ann', Note: 'n' }]);
+    // model frame (+X left, +Y up, +Z ahead) -> the mesh's UE frame (x, z, y): ahead is UE +Y
+    expect(tables.DT_CharacterLights).toEqual([{ Name: 's__ann', Scene: 's', Id: 'ann', Fill: { R: 0.3, G: 0.2, B: 0.1, A: 1 }, Direction: { X: 0.5, Y: 1, Z: 0.25 }, Wrap: 0.4, Body: 0.3, FaceFromCm: 130, FaceFullCm: 140, HasScreen: true, ScreenLocation: { X: 0, Y: 12, Z: 80 }, ScreenColor: { R: 0.05, G: 0.06, B: 0.07, A: 1 }, ScreenReachCm: 50, Note: 'n' }]);
   });
 
   it('dust volumes arrive as DT_DustVolumes boxes in the UE frame (centre -> Location, half -> BoxExtent, cm)', () => {

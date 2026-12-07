@@ -1304,6 +1304,14 @@
     "Note": "it stands at an end of its path this long (plus up to 4 s), then walks back unseen"
   },
   {
+    "Name": "1_2__okoyeKeyRadioOff",
+    "Scene": "1_2",
+    "Key": "okoyeKeyRadioOff",
+    "Value": 0.45,
+    "Unit": "ratio",
+    "Note": "Okoye's face key (characterLights.okoye) once he clicks the radio off: the bench shots carry their own face light"
+  },
+  {
     "Name": "1_2__slideSeconds",
     "Scene": "1_2",
     "Key": "slideSeconds",

@@ -9,7 +9,8 @@ import { applyLight, bakeEmitters } from '../rendering/lighting';
 import type { LightDef } from '../data/schema';
 import { createGlowMaterial } from '../assets/placeholderModels';
 import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLight';
-import { Family, PEOPLE, PERSON_IDS, type Person, type PersonId } from './peterHome/family';
+import { Family, PERSON_IDS, isPerson, readFamily, type Person, type PersonId } from './peterHome/family';
+import { characterRig } from './shared/castData';
 import { KidStaging } from './peterHome/staging';
 import { HideAndSeek } from './peterHome/hideAndSeek';
 import { FaceExpressions, faceAssetIds, isFaceExpression } from './shared/faceExpressions';
@@ -148,34 +149,16 @@ type TuneKey = keyof typeof TUNE_DEFAULTS;
 const INSIDE: readonly PersonId[] = ['june', 'milo', 'dana'];
 /** A camera-relative offset of zero (a light def without one). */
 const ZERO3: Readonly<V3> = [0, 0, 0];
-/** The person's body box (half width, height): kids, adults. */
-const BODY_BOX: Record<PersonId, [number, number]> = { june: [0.17, 1.08], milo: [0.19, 1.28], dana: [0.23, 1.7], peter: [0.23, 1.7] };
-
 /**
  * Each person's own fill (shared/characterLight: baked in their vertices, turning with them),
- * so a face turned from the room's real lights to Leah still reads: the warm
- * bounce of the boards and the table cloth from in front and a little above, full on the
- * face, a third of it on the body; on the kids, their dimmed chest screens' cool glow up
- * under the chin. Leah's (the back step) is as warm as Peter's (beside his warm
- * single her close-up read grey-white): the same bounce, a touch less on the body.
+ * so a face turned from the room's real lights to Leah still reads: scenes.json 1_4
+ * `characterLights` (DT_CharacterLights), one rig per person plus `leah` (her body on the back
+ * step), named by their cast row's `light`. The adults get the warm bounce of the boards and the
+ * table cloth from in front and a little above; the kids a warmer, higher key with a harder
+ * terminator (a small face at talk distance models instead of reading flat) and their dimmed
+ * chest screens' cool glow under the chin. Their body boxes and look-at heights are the cast
+ * rows' `body` and `head` (DT_Cast).
  */
-const FILL_ADULT = [0.28, 0.21, 0.14] as const;
-const FILL_DIR = [0.3, 0.45, 1] as const;
-/**
- * The kids' face key: warmer and stronger than the adults' bounce, from higher and more to one
- * side with a harder terminator (lower wrap), so a small face at talk distance models (brow,
- * cheek, the side of the nose) instead of reading flat and doll-like under the dim room.
- */
-const FILL_KID = [0.38, 0.27, 0.16] as const;
-const KID_DIR = [0.55, 0.6, 1] as const;
-const SCREEN_GLOW = [0.05, 0.065, 0.075] as const;
-const RIGS: Record<PersonId | 'leah', CharacterLightRig> = {
-  june: { fill: FILL_KID, dir: KID_DIR, wrap: 0.3, body: 0.3, faceFrom: 0.72, faceFull: 0.82, screen: { at: [0, 0.74, 0.12], color: SCREEN_GLOW, reach: 0.45 } },
-  milo: { fill: FILL_KID, dir: KID_DIR, wrap: 0.3, body: 0.3, faceFrom: 0.9, faceFull: 1.0, screen: { at: [0, 0.86, 0.13], color: SCREEN_GLOW, reach: 0.5 } },
-  dana: { fill: FILL_ADULT, dir: FILL_DIR, wrap: 0.45, body: 0.45, faceFrom: 1.3, faceFull: 1.42 },
-  peter: { fill: FILL_ADULT, dir: FILL_DIR, wrap: 0.45, body: 0.55, faceFrom: 1.38, faceFull: 1.5 },
-  leah: { fill: [0.27, 0.2, 0.135], dir: FILL_DIR, wrap: 0.5, body: 0.4, faceFrom: 1.4, faceFull: 1.52 },
-};
 /**
  * Leah's suit screen "down low" (script.md 1.4: "You still keeping your screen down low?"): an
  * eighth of the static's gain in a dull grey, against Peter's at full (his model's own screens).
@@ -235,7 +218,7 @@ export default class PeterHome extends BaseScene {
   readonly assets = [
     ...this.setAssets('peter_home'), 'model.peterhome.door_front', 'model.peterhome.door_back',
     'model.peterhome.plate_stack', 'model.peterhome.plate', 'model.peterhome.squash_jug', 'model.peterhome.star',
-    'model.peter', 'model.dana', 'model.milo', 'model.june', 'model.leah',
+    ...PERSON_IDS.map((id) => this.def.cast?.[id]?.model ?? 'model.peter'), 'model.leah',
     'amb.1_4.kitchen', 'amb.1_4.simmer', 'amb.1_4.kids', 'amb.1_4.clatter', 'amb.1_4.tv', 'amb.1_4.street', 'amb.1_4.fridge_hum', 'amb.1_4.wind',
     'sfx.1_4.pot', 'sfx.1_4.patter', 'sfx.1_4.clap', 'sfx.1_4.giggle', 'sfx.1_4.june_screen', 'sfx.1_4.plates', 'sfx.1_4.squash', 'sfx.1_4.fridge', 'sfx.1_4.door', 'sfx.1_4.count',
     'ui.interact',
@@ -276,12 +259,14 @@ export default class PeterHome extends BaseScene {
   /** The people's baked fill gain (1 indoors, tuning `stepFillGain` on the back step). */
   private readonly fillGain = { value: FILL_GAIN_INSIDE };
   /** The family's acting (peterHome/family.ts). */
+  /** Who the family are (scenes.json 1_4 `cast`, DT_Cast). */
+  private readonly cast = readFamily(this.def, this.id);
   private readonly family = new Family(this.ctx, {
     engage: { june: this.tune.engageJune, milo: this.tune.engageMilo, dana: this.tune.engageDana, peter: this.tune.engagePeter },
     engageHyst: this.tune.engageHyst,
     partnerLeave: this.tune.partnerLeave,
     glance: { every: this.tune.glanceEvery, jitter: this.tune.glanceJitter, hold: this.tune.glanceHold, range: this.tune.glanceRange },
-  });
+  }, this.cast);
   /** The kids caught mid-action: Milo knelt at his toys, June's run in the opening (peterHome/staging.ts). */
   private readonly staging = new KidStaging();
   /** Where June starts the opening, by the living-room window (scenes.json 1_4 mark `june_run_from`). */
@@ -553,21 +538,21 @@ export default class PeterHome extends BaseScene {
   private buildPeople(): void {
     const family = this.family;
     for (const key of PERSON_IDS) {
-      const d = PEOPLE[key];
+      const d = this.cast[key];
       const home = this.homes[key];
-      const obj = this.addModel(d.id, home.pos, 0);
+      const obj = this.addModel(d.model, home.pos, 0);
       const yaw = Math.atan2(home.face[0] - home.pos[0], home.face[1] - home.pos[2]);
       obj.rotation.y = yaw;
       family.add(key, obj, yaw, this.mark(key).def?.gaze);
       // a person is solid: a box round their feet and body, matching the model
-      const [r, h] = BODY_BOX[key];
+      const [r, h] = d.body;
       const box = this.collision.addBox({ min: new THREE.Vector3(home.pos[0] - r, home.pos[1], home.pos[2] - r), max: new THREE.Vector3(home.pos[0] + r, home.pos[1] + h, home.pos[2] + r), name: `person_${key}` });
       if (key === 'peter') this.peterBox = box;
       if (key === 'june') this.juneBox = box;
       // lip flap on their lines (BaseScene: the jaw follows the words)
       this.registerSpeaker(key, obj, d.seed);
       // their own fill, baked (before Peter's suit goes on its hook, so it is lit too on the step)
-      this.bakeFill(obj, RIGS[key]);
+      this.bakeFill(obj, characterRig(this.def, this.id, d.light));
     }
     this.staging.add(family.people.get('june')!);
     this.staging.add(family.people.get('milo')!);
@@ -588,7 +573,7 @@ export default class PeterHome extends BaseScene {
     // Leah's body for the third-person shots: in her coat and suit (she has come in off the
     // street), her screen down low (the model's screenGain)
     const leah = this.addModel('model.leah', [0, 0, 0], 0);
-    this.bakeFill(leah, RIGS.leah);
+    this.bakeFill(leah, characterRig(this.def, this.id, 'leah'));
     // her screens: live screens of this scene's own, turned right down and dull (LEAH_SCREEN): on
     // the step Peter's line is about it, so it must read low beside his
     leah.traverse((o) => {
@@ -728,7 +713,7 @@ export default class PeterHome extends BaseScene {
     // the conversation partner: whoever's Talk prompt she used, until that talk is over
     this.on('interact:use', ({ id }) => {
       const who = id.startsWith('1_4_') ? id.slice(4) : '';
-      if (who in PEOPLE) this.family.partner = this.family.people.get(who as PersonId) ?? null;
+      if (isPerson(who)) this.family.partner = this.family.people.get(who) ?? null;
     });
     this.on('dialogue:sequenceEnd', () => {
       this.family.partner = null;
@@ -774,7 +759,7 @@ export default class PeterHome extends BaseScene {
       if (this.family.leahBody) this.family.setTalking(this.family.leahBody, on);
       return;
     }
-    if (!who || !(who in PEOPLE)) return;
+    if (!who || !isPerson(who)) return;
     // Dana's line from the back step is off screen (O.S.): nobody in the yard turns to her
     if (id === '1_4_140_dana') return;
     // June's tall-man line is said to no one, and nobody reacts: no one looks round
@@ -878,7 +863,7 @@ export default class PeterHome extends BaseScene {
       }
       case '1_4.ack': {
         const who = (payload as { who?: string } | undefined)?.who;
-        if (who && who in PEOPLE) this.acknowledge(who as PersonId);
+        if (who && isPerson(who)) this.acknowledge(who);
         break;
       }
       case '1_4.carry':
@@ -1208,7 +1193,7 @@ export default class PeterHome extends BaseScene {
     june.look = null;
     if (june.takes.currentName !== june.base) june.takes.play(june.base, 0);
     if (this.juneBox) {
-      const [r, h] = BODY_BOX.june;
+      const [r, h] = this.cast.june.body;
       this.juneBox.min.set(at[0] - r, at[1], at[2] - r);
       this.juneBox.max.set(at[0] + r, at[1] + h, at[2] + r);
     }
