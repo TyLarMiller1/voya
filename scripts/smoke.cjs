@@ -2897,6 +2897,72 @@ async function peterHomeCountByHeading(browser) {
 }
 
 /**
+ * 1.4 round 2 and the carrying: after the first star is found, with Leah already facing away
+ * from June, the second count never starts before the "Again..." hint is up (the round arms
+ * itself a beat after the hint, or once she faces June); the plates and then the squash jug
+ * ride in her first-person hands (A_LeahArms_GripPlates / GripJug, on SOCKET_Plates /
+ * SOCKET_Jug), and set down they leave her hands and the arms go.
+ */
+async function peterHomeRound2AndCarry(browser) {
+  const page = await newPage(browser, 'peter-home-round2-carry');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_4`);
+  await until(page, () => window.__game?.scenes.current?.id === '1_4' && window.__game.cutscenes.playing === '1_4_opening');
+  await page.keyboard.press('Backquote');
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  await page.evaluate(() => {
+    const g = window.__game;
+    const sc = g.scenes.current;
+    g.dialogue.stop();
+    g.hud.hideHint();
+    const home = sc.mark('june').pos;
+    g.player.teleport([home[0] + 1.2, 0, home[2]], -90);
+    g.flags.set('1_4_game', 2);
+    sc.game.found();
+    window.__r2 = { countBeforeHint: 0, hintAt: -1, t0: sc.t };
+    const poll = () => {
+      const r = window.__r2;
+      if (r.hintAt < 0) {
+        if (g.hud.hintShown === 'june_count_again') r.hintAt = sc.t - r.t0;
+        else r.countBeforeHint = Math.max(r.countBeforeHint, sc.game.countT);
+        requestAnimationFrame(poll);
+      }
+    };
+    requestAnimationFrame(poll);
+  });
+  const hinted = await until(page, () => window.__r2.hintAt >= 0);
+  const counted = await until(page, () => window.__game.scenes.current.game.countT > 0.5);
+  const r2 = await page.evaluate(() => ({ ...window.__r2, countT: +window.__game.scenes.current.game.countT.toFixed(2) }));
+  check('1.4 round 2: facing away when the first star is found, the count waits for the "Again..." hint', hinted && r2.countBeforeHint === 0, JSON.stringify(r2));
+  check('1.4 round 2: after the hint the second count runs', counted, JSON.stringify(r2));
+
+  // the carrying
+  const held = async (flags) => {
+    await page.evaluate((flags) => {
+      const g = window.__game;
+      for (const [k, v] of Object.entries(flags)) g.flags.set(k, v);
+    }, flags);
+    await frames(page, 20);
+    return page.evaluate(() => {
+      const g = window.__game;
+      const sc = g.scenes.current;
+      return { rig: g.player.arms.rig, plates: sc.plateStack.parent?.name ?? null, jug: sc.jug.parent?.name ?? null, jugVisible: sc.jug.visible };
+    });
+  };
+  await page.evaluate(() => window.__game.dialogue.stop());
+  const plates = await held({ '1_4_plates_held': true });
+  check('1.4 carry: the plate stack is in her hands (arms rig shown, on SOCKET_Plates)', plates.rig === 'leah' && plates.plates === 'SOCKET_Plates', JSON.stringify(plates));
+  await shot(page, 'peter-home-carry-plates.png');
+  const jug = await held({ '1_4_plates_held': false, '1_4_plates_set': true, '1_4_squash_held': true });
+  check('1.4 carry: the squash jug is in her right hand (on SOCKET_Jug); the plates are out of her hands', jug.rig === 'leah' && jug.jug === 'SOCKET_Jug' && jug.plates !== 'SOCKET_Plates', JSON.stringify(jug));
+  await shot(page, 'peter-home-carry-jug.png');
+  const down = await held({ '1_4_squash_held': false, '1_4_squash_set': true });
+  check('1.4 carry: the jug set down leaves her hands (on the table, shown) and the arms go', down.rig === null && down.jug !== 'SOCKET_Jug' && down.jugVisible, JSON.stringify(down));
+  check('no console errors (1_4 round 2 and carry)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * 1.4 June's star and the dining table: the star is a 6-8 cm foil star on a paper card, stuck
  * 0.8-1 m up (the side of the TV set, then the inner door's leaf), its foil glinting slowly on a
  * material of its own (a slow sweep; under REDUCE FLASHING only a gentle breath); the tablecloth
@@ -9196,7 +9262,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -9239,6 +9305,7 @@ const RENAMED_CHECKS = {
       await peterHomeBackStep(browser);
       await peterHomeGoals(browser);
       await peterHomeCountByHeading(browser);
+      await peterHomeRound2AndCarry(browser);
       await peterHomeStarStickerAndCloth(browser);
       await peterHomeBackStepFaceFill(browser);
       await foleyPlaceholders(browser);

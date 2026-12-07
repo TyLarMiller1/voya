@@ -1167,17 +1167,17 @@ def adult_takes():
     # plate shows), the fingers under the rims and the thumbs over the top plate; GripJug, the
     # squash jug in her right hand by its handle (SOCKET_Jug: the jug's base centre, its handle
     # (+Y) to her right), carried low right, the left arm down. Both 2 s loops with a breath.
-    p_hold = Frame((0, 0.44, -0.36), (0, -1, 0), (0, -0.3, 1))
-    p_hold2 = Frame((0, 0.443, -0.357), (0, -1, 0), (0, -0.3, 1))
+    p_hold = Frame((0, 0.48, -0.26), (0, -1, 0), (0, -0.35, 1))
+    p_hold2 = Frame((0, 0.483, -0.257), (0, -1, 0), (0, -0.35, 1))
     p_r = H((0.15, 0.035, 0.03), (-0.45, -0.15, -0.9), (0.85, -0.45, 0.2), pole=(1, -0.5, -0.6), curl=(0.65, 0.75, 0.85, 0.9), thumb=(0.9, 1.1, 0.4))
     p_l = p_r.mirrored()
     takes.append(Take('GripPlates', 2.0, obj=[(0.0, p_hold), (1.0, p_hold2), (2.0, p_hold)],
                       r=[(0.0, ('obj', p_r)), (2.0, ('obj', p_r))], l=[(0.0, ('obj', p_l)), (2.0, ('obj', p_l))],
                       clav=[(0, (5, 3)), (2.0, (5, 3))], breath=0.003, breath_hz=0.5, loop=True, socket=('SOCKET_Plates', 0.0)))
-    j_hold = Frame((0.16, 0.42, -0.38), (-1, 0, 0), (0, 0, 1))
-    j_hold2 = Frame((0.16, 0.423, -0.377), (-1, 0, 0), (0, 0, 1))
+    j_hold = Frame((0.17, 0.48, -0.32), (-1, 0, 0), (0, 0, 1))
+    j_hold2 = Frame((0.17, 0.483, -0.317), (-1, 0, 0), (0, 0, 1))
     # the obj frame is (side, up, front): side here points back at her eye, -front to her right (the handle)
-    j_r = H((0.06, 0.12, -0.115), (-1, -0.1, 0.05), (0, 0.1, -1), pole=(1, -0.6, -0.4), curl=(1.0, 1.05, 1.1, 1.1), thumb=(0.6, 0.8, 0.4))
+    j_r = H((0.06, 0.17, -0.075), (-1, -0.1, 0.05), (0, 0.1, -1), pole=(1, -0.6, -0.4), curl=(1.0, 1.05, 1.1, 1.1), thumb=(0.6, 0.8, 0.4))
     takes.append(Take('GripJug', 2.0, obj=[(0.0, j_hold), (1.0, j_hold2), (2.0, j_hold)],
                       r=[(0.0, ('obj', j_r)), (2.0, ('obj', j_r))], l=[(0.0, DOWN_L), (2.0, DOWN_L)],
                       clav=[(0, (4, 2)), (2.0, (4, 2))], breath=0.003, breath_hz=0.5, loop=True, socket=('SOCKET_Jug', 0.0)))

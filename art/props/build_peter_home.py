@@ -966,8 +966,8 @@ def paint_b(path):
         R[y] = p.hex('#7a3a10') * (1 - min(k, 1)) + p.hex('#d48a34') * min(k, 1)
     R[22:32] = p.hex('#6c7a76')
     for x in range(0, 32, 4):
-        R[:, x] *= 0.8
-        R[:, x + 1] *= 0.92
+        R[:, x] *= 0.93
+        R[:, x + 1] *= 0.97
     R[21:23] = p.hex('#f2b866')
     R[23] = p.hex('#a07038')
     R[:, 4:6] = R[:, 4:6] * 0.45 + p.hex('#ffe6b0') * 0.55
@@ -2136,7 +2136,7 @@ def window(mat, emat, coll):
     # across the room and crawled under the vertex snap; a 16 cm board with its end returns
     # reads solid at 320 x 240), its bead along the foot
     m.box((0, -0.11, h + 0.25), (w + 0.66, 0.07, 0.16), A_WOOD)
-    m.box((0, -0.115, h + 0.17), (w + 0.68, 0.08, 0.02), A_WOOD)
+    m.box((0, -0.15, h + 0.17), (w + 0.70, 0.03, 0.02), A_WOOD)
     ob = m.to_object('SM_PH_Window', mat, coll)
     e = pk.PMesh(density=100)
     e.grid(lambda u, v: Vector((-w / 2 + t + (w - 2 * t) * u, yb + 0.02, t + (h - 2 * t) * v)), 2, 2, A_SKY)
