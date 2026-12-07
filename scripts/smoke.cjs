@@ -8915,20 +8915,20 @@ async function prologueHeldSetAndSilence(browser) {
     a.model.updateMatrixWorld(true);
     cam.updateMatrixWorld(true);
     const v = cam.position.clone();
-    const out = { rig: true };
-    for (const n of ['hand_l', 'hand_r']) {
-      const b = a.model.getObjectByName(n);
-      if (!b) {
-        out[n] = null;
-        continue;
-      }
-      b.getWorldPosition(v).project(cam);
-      out[n] = [+v.x.toFixed(2), +v.y.toFixed(2)];
-    }
+    // the highest point of each hand on screen (its fingers wrap the set's lower corners; the wrist
+    // may sit under the frame's edge): NDC, y up
+    const out = { rig: true, l: null, r: null };
+    a.model.traverse((o) => {
+      const m = /^(hand|thumb|index|middle|ring|pinky)(_0\d)?_([lr])$/.exec(o.name);
+      if (!o.isBone || !m) return;
+      o.getWorldPosition(v).project(cam);
+      const k = m[3];
+      if (!out[k] || v.y > out[k][1]) out[k] = [+v.x.toFixed(2), +v.y.toFixed(2)];
+    });
     return out;
   });
-  const inFrame = (p) => !!p && Math.abs(p[0]) < 1 && Math.abs(p[1]) < 1;
-  check('P.1: carrying the set, both hands are in the frame (under its corners)', hands.rig && inFrame(hands.hand_l) && inFrame(hands.hand_r), JSON.stringify(hands));
+  const inFrame = (p) => !!p && Math.abs(p[0]) < 1 && p[1] > -0.98 && p[1] < 1;
+  check('P.1: carrying the set, both hands are in the frame (under its corners)', hands.rig && inFrame(hands.l) && inFrame(hands.r), JSON.stringify(hands));
   await shot(page, 'p1-held-set.png');
   await page.evaluate(() => window.__game.scenes.current.holdBeat({ t: 0, id: 'silence', duration: 1.5 }, undefined));
   const capUp = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /Silence\./.test(e.textContent)), null, 5000);
@@ -9000,18 +9000,11 @@ async function walkToWorkSpawnAndHopscotch(browser) {
   await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
   await until(page, () => {
     const g = window.__game;
-    return g?.scenes.current?.id === '1_1b' && g.state === 'playing' && g.fade.level < 0.05;
+    return g?.scenes.current?.id === '1_1b' && g.state === 'playing' && g.fade.level < 0.05 && g.input.canMove && !g.cutscenes.playing;
   }, null, WAIT * 2);
-  const pos = () => page.evaluate(() => {
-    const p = window.__game.player.position;
-    return [p.x, p.z];
-  });
-  const p0 = await pos();
-  await page.keyboard.down('KeyW');
-  await page.waitForTimeout(2000);
-  await page.keyboard.up('KeyW');
-  const p1 = await pos();
-  const moved = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+  await frames(page, 5);
+  // (a slow software renderer walks slowly: hold W until she has gone 1.5 m, blocked = never)
+  const moved = await walkUntil(page, 'KeyW', 1.5, 20000);
   check('1.1b: from the spawn, W walks down the street (not into the railing)', moved > 1.5, moved.toFixed(2));
   const data = await page.evaluate(() => {
     const rows = window.__game.data.sets.sets.main_street.placements;

@@ -990,7 +990,7 @@ export default class P1Scene extends FlatScene {
     this.holdHer(true);
     const m = this.mother.obj;
     const p = this.ctx.player.position;
-    const sp = this.spawnPos('default');
+    const sp = this.spawnPos();
     const gap = Math.hypot(this.motherKneel.x - sp[0], this.motherKneel.z - sp[2]);
     let dx = m.position.x - p.x;
     let dz = m.position.z - p.z;
@@ -1373,17 +1373,6 @@ export default class P1Scene extends FlatScene {
     const pp = ctx.player.position;
     pp.x = this.nudgeBase.x + this.nudge.x;
     pp.z = this.nudgeBase.z + this.nudge.z;
-  }
-
-  /**
-   * A spawn's feet position (scenes.json p1 `spawns`, DT_Spawns): the one source (no literal copy
-   * here, ENG r10 #5); a missing row warns and stands in the opening's own mark (young_leah).
-   */
-  private spawnPos(id: string): readonly number[] {
-    const sp = this.def.spawns?.[id];
-    if (sp) return sp.pos;
-    console.warn(`p1: spawn "${id}" missing in scenes.json; using mark young_leah`);
-    return this.huddleMark.pos;
   }
 
   /** A parent's held glance at Leah's face (flat/glance.ts), in the opening only. */
