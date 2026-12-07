@@ -98,9 +98,9 @@
     "Pane": "emit_glass",
     "FigureMark": "apt_slam_figure",
     "FigureLocation": {
-      "X": 266,
+      "X": 286,
       "Y": -30,
-      "Z": 12
+      "Z": -12
     },
     "HasGlass": false,
     "GlassMark": "",

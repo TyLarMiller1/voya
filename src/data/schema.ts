@@ -485,13 +485,18 @@ export interface WindowSlamScare extends ScareBase {
   shudder?: number;
   sound?: string;
   volume?: number;
+  /** How far (m) the figure leans into the glass over the hit (0: a figure whose own take presses it there). */
+  lean?: number;
 }
 
 /**
- * A figure appears in a registered reflective surface, standing `behind` m behind Leah,
+ * A figure appears in a registered reflective surface, `behind` m behind Leah,
  * only while she looks at it (within `cone` degrees and `range` m, after `delay` s of
  * looking); turned away, it is gone (and the scare is over). At most `hold` s.
- * `jump`: the sting as it appears.
+ * `jump`: the sting as it appears. `aim`: where its head lands in the glass as she sees it
+ * when it appears, [x, y] in fractions of the glass's half-width (+ her right) and
+ * half-height (+ up) from its centre (over her shoulder, not hidden behind her own head);
+ * it then keeps that place behind her as she moves.
  */
 export interface ReflectionScare extends ScareBase {
   kind: 'reflection';
@@ -501,6 +506,7 @@ export interface ReflectionScare extends ScareBase {
   hold?: number;
   cone?: number;
   range?: number;
+  aim?: [number, number];
 }
 
 /**

@@ -84,6 +84,11 @@ export class ReflectionSlot {
   private readonly reset: THREE.Mesh;
   private readonly geo: THREE.PlaneGeometry;
   private readonly mats: THREE.ShaderMaterial[];
+  /** The glass's size (m). */
+  readonly width: number;
+  readonly height: number;
+  /** The figure's head (its middle) above its feet (m): from its bounds at registration. */
+  readonly headHeight: number;
   /** The figure's own scale at registration (the reflection mirrors its x). */
   private readonly baseScale = new THREE.Vector3();
 
@@ -92,6 +97,12 @@ export class ReflectionSlot {
     this.center.copy(t.glass.center);
     this.normal.copy(t.glass.normal).normalize();
     this.baseScale.copy(t.figure.scale);
+    this.width = t.glass.width;
+    this.height = t.glass.height;
+    t.figure.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(t.figure);
+    // the crown less half a head; a figure without bounds (a placeholder) stands 1.8 m
+    this.headHeight = box.isEmpty() ? 1.68 : Math.max(0.5, box.max.y - t.figure.position.y - 0.12);
     this.geo = new THREE.PlaneGeometry(t.glass.width, t.glass.height);
     // stencil and depth utility passes: they draw no colour at all (not surface materials)
     const maskMat = new THREE.ShaderMaterial({ vertexShader: NEAR_VERT, fragmentShader: NO_FRAG, colorWrite: false, depthWrite: false, depthTest: true });

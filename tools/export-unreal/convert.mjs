@@ -1649,14 +1649,16 @@ export const SCARE_COLUMNS = {
   after: 'DT_Scares.After',
   minSteps: 'DT_Scares.MinSteps',
   maxSeconds: 'DT_Scares.MaxSeconds',
+  lean: 'DT_Scares.LeanCm',
+  aim: 'DT_Scares.Aim',
 };
 
 /** src/scares/scareLogic.ts SCARE_DEFAULTS (tests/exportUnreal.test.ts checks they match). */
 export const SCARE_DEFAULTS = {
   staticCutout: { seconds: 2.6, back: 1.4, bedDb: -18 },
   flicker: { pattern: 'mmamammmaamamaaaaamzmaaaaaaaammm', rate: 12, sound: 'sfx.scare.arc', volume: 0.9, end: 'on' },
-  windowSlam: { hold: 1.4, shudder: 0.014, sound: 'sfx.scare.slam', volume: 0.6 },
-  reflection: { behind: 1.1, delay: 0, hold: 6, cone: 24, range: 4.5 },
+  windowSlam: { hold: 1.4, shudder: 0.014, sound: 'sfx.scare.slam', volume: 0.6, lean: 0.03 },
+  reflection: { behind: 1.1, delay: 0, hold: 6, cone: 24, range: 4.5, aim: [0.3, 0.35] },
   footstepsStop: { distance: 4.5, lag: 0.14, after: 1, minSteps: 6, maxSeconds: 40, sound: 'sfx.scare.step', volume: 0.9 },
 };
 
@@ -1692,6 +1694,8 @@ export function scareTables(scares) {
       After: p.after ?? 0,
       MinSteps: p.minSteps ?? 0,
       MaxSeconds: p.maxSeconds ?? 0,
+      LeanCm: toCm(p.lean ?? 0),
+      Aim: { X: p.aim?.[0] ?? 0, Y: p.aim?.[1] ?? 0 },
       Note: s.note ?? '',
     });
   }

@@ -198,8 +198,8 @@ export const KNOWN_KEYS = {
   scare: {
     staticCutout: ['kind', 'scene', 'jump', 'once', 'note', 'seconds', 'back', 'bedDb'],
     flicker: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'pattern', 'rate', 'sound', 'volume', 'end'],
-    windowSlam: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'hold', 'shudder', 'sound', 'volume'],
-    reflection: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'behind', 'delay', 'hold', 'cone', 'range'],
+    windowSlam: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'hold', 'shudder', 'sound', 'volume', 'lean'],
+    reflection: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'behind', 'delay', 'hold', 'cone', 'range', 'aim'],
     footstepsStop: ['kind', 'scene', 'jump', 'once', 'note', 'path', 'distance', 'lag', 'after', 'minSteps', 'maxSeconds', 'sound', 'volume'],
   } as Record<string, string[]>,
 };
@@ -1325,6 +1325,7 @@ export function checkScares(sc: ScaresData, d: GameData, err: (m: string) => voi
         if (!num(s.hold, 0.1, 10)) err(`${w}: "hold" must be 0.1..10 seconds`);
         if (!num(s.shudder, 0, 0.2)) err(`${w}: "shudder" must be 0..0.2 m`);
         if (!num(s.volume, 0, 4)) err(`${w}: "volume" must be 0..4`);
+        if (!num(s.lean, 0, 0.2)) err(`${w}: "lean" must be 0..0.2 m`);
         sound('sound', s.sound);
         break;
       case 'reflection':
@@ -1334,6 +1335,7 @@ export function checkScares(sc: ScaresData, d: GameData, err: (m: string) => voi
         if (!num(s.hold, 0.2, 30)) err(`${w}: "hold" must be 0.2..30 seconds`);
         if (!num(s.cone, 2, 60)) err(`${w}: "cone" must be 2..60 degrees`);
         if (!num(s.range, 0.5, 30)) err(`${w}: "range" must be 0.5..30 m`);
+        if (s.aim !== undefined && !(Array.isArray(s.aim) && s.aim.length === 2 && s.aim.every((v) => typeof v === 'number' && v >= -1 && v <= 1))) err(`${w}: "aim" must be [x, y], each -1..1 (fractions of the glass's half-width and half-height)`);
         break;
       case 'footstepsStop':
         if (typeof s.path !== 'string' || !s.path) err(`${w}: needs a "path" (a scenes.json path of its scene, or a registered target)`);

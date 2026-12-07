@@ -678,6 +678,121 @@ def idle_pose(t):
 
 
 # ---------------------------------------------------------------------------
+# A_SuitedFigure_SlamHit (1.7, Jump 2: scares.json 1_7_window_slam): it hits her window from
+# outside and stays pressed to the glass. One shot, SLAM_SECONDS long (the scare hides it at its
+# `hold`, 1.4 s, before the end). The figure faces -Y; the glass is a vertical plane in front of
+# it at SLAM_CONTACT m from its axis (measured and printed at build time: palms, face and the
+# chest box all within a few cm of it at the hold).
+#   0.00-0.10  anticipation: three frames still coming in (upper body 11 cm back, arms low);
+#   0.10       the hit: palms flat either side of the head, forearms up the glass, the head
+#              and the chest box on it;
+#   0.10-0.40  follow-through: the weight carries on 2 cm into the glass (the head bumps), then
+#              settles back;
+#   0.40-end   the press: the palms slide a few cm down the glass, the head rolls into its
+#              listening cock, a shallow breath through the body.
+# ---------------------------------------------------------------------------
+
+SLAM_SECONDS = 1.6
+SLAM_HIT = 0.10
+#: the glass plane's distance in front of the figure's axis at the hold (m, its -Y); the scene
+#: puts apt_slam_figure this far behind the pane (scenes.json 1_7 marks)
+SLAM_CONTACT = 0.35
+
+
+def _ease(u):
+    u = min(1.0, max(0.0, u))
+    return u * u * (3 - 2 * u)
+
+
+def slam_pose(t):
+    if t < SLAM_HIT:
+        u = t / SLAM_HIT
+        k = u * u  # accelerating into the glass
+        over = 0.0
+    else:
+        k = 1.0
+        # follow-through: past the contact and back, rung down by 0.4 s
+        s = t - SLAM_HIT
+        over = math.exp(-s / 0.09) * math.sin(min(math.pi, s / 0.3 * math.pi)) if s < 0.3 else 0.0
+    press = _ease((t - 0.4) / 1.1)  # the slow press of the hold
+    br = 0.5 - 0.5 * math.cos(2 * math.pi * max(0.0, t - 0.4) / 2.2)
+    lean = 3.0 + 9.0 * k + 1.6 * over + 0.5 * press + 0.3 * br  # degrees of the upper body into the glass
+    raise_ = 70.0 + 36.0 * k - 1.5 * press  # upper arms: forward and up from hanging
+    rots = [
+        ('spine_01', (1, 0, 0), lean * 0.45),
+        ('spine_02', (1, 0, 0), lean * 0.3),
+        ('spine_03', (1, 0, 0), lean * 0.25 - 0.4 * br),
+        ('clavicle_l', (0, 1, 0), -6.0 * k),
+        ('clavicle_r', (0, 1, 0), 6.0 * k),
+        # back from the A-pose rest to hanging, then up and forward, splayed off the chest box
+        ('upperarm_l', (0, 1, 0), A_POSE),
+        ('upperarm_r', (0, 1, 0), -A_POSE),
+        ('upperarm_l', (1, 0, 0), -raise_),
+        ('upperarm_r', (1, 0, 0), -raise_),
+        ('upperarm_l', (0, 0, 1), 15.0 + 17.0 * k),
+        ('upperarm_r', (0, 0, 1), -(15.0 + 17.0 * k)),
+        # forearms bent up the glass, palms turned flat to it
+        ('lowerarm_l', (1, 0, 0), -(112.0 - 44.0 * k)),
+        ('lowerarm_r', (1, 0, 0), -(112.0 - 44.0 * k)),
+        ('hand_l', (0, 0, 1), 90.0),
+        ('hand_r', (0, 0, 1), -90.0),
+        ('hand_l', (1, 0, 0), 14.0 * k),
+        ('hand_r', (1, 0, 0), 14.0 * k),
+        # the head into the glass: down and forward, then the listening cock rolls in
+        ('neck_01', (1, 0, 0), 4.0 + 18.0 * k + 3.0 * over),
+        ('neck_01', (0, 1, 0), -9.0 * press),
+        ('head', (1, 0, 0), 8.0 * k),
+        ('head', (0, 0, 1), -3.0 * press),
+    ]
+    return rots, {}
+
+
+def key_once(ao, name, seconds, fps, pose_fn):
+    """
+    charkit.key_idle for a one-shot take: key_idle closes a loop (its last frame is the pose at
+    t = 0); here the last frame is the pose at `seconds`. key_idle calls pose_fn once per keyed
+    frame in order, so the wrapper hands it each frame's own time.
+    """
+    times = [f / fps for f in range(0, int(round(seconds * fps)) + 1)]
+    it = iter(times)
+    return ck.key_idle(ao, name, seconds, fps, lambda _t: pose_fn(next(it)), step=1, skip=())
+
+
+def report_slam_contact(ao, body, scr):
+    """Build log: how far in front of the axis (-Y) the palms, the face and the chest box are at the hit and the hold."""
+    act = bpy.data.actions['A_SuitedFigure_SlamHit']
+    ao.animation_data.action = act
+    sc = bpy.context.scene
+    groups = {n: body.vertex_groups[n].index for n in ('hand_l', 'hand_r', 'head')}
+    out = []
+    for t in (0.0, SLAM_HIT, 0.2, 0.6, 1.4):
+        sc.frame_set(int(round(t * 30)))
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = body.evaluated_get(dg)
+        me = ev.to_mesh()
+        mw = body.matrix_world
+        reach = {}
+        for v in me.vertices:
+            src = body.data.vertices[v.index]
+            for g in src.groups:
+                for n, gi in groups.items():
+                    if g.group == gi and g.weight >= 0.5:
+                        w = mw @ v.co
+                        reach[n] = max(reach.get(n, -9), -w.y)
+                        reach[n + '_z'] = max(reach.get(n + '_z', -9), w.z)
+        ev.to_mesh_clear()
+        es = scr.evaluated_get(dg)
+        ms = es.to_mesh()
+        reach['screen'] = max(-(scr.matrix_world @ v.co).y for v in ms.vertices)
+        es.to_mesh_clear()
+        out.append((t, {k: round(v, 3) for k, v in reach.items()}))
+    sc.frame_set(0)
+    for t, r in out:
+        print(f'[{NAME}] SlamHit t={t:.2f}: in front of the axis (m) {r}')
+    return out
+
+
+# ---------------------------------------------------------------------------
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -709,7 +824,11 @@ def main():
     ck.bind([body, scr_f, scr_b], ao)
     # authored with the arms hanging: make the rest pose an A-pose like the Mannequin
     ck.rebind_rest(ao, [body, scr_f, scr_b], [('upperarm_l', (0, 1, 0), -A_POSE), ('upperarm_r', (0, 1, 0), A_POSE)])
-    ck.key_idle(ao, 'A_SuitedFigure_Idle', 12.0, 30, idle_pose, step=3, skip=('head',))
+    idle = ck.key_idle(ao, 'A_SuitedFigure_Idle', 12.0, 30, idle_pose, step=3, skip=('head',))
+    slam = key_once(ao, 'A_SuitedFigure_SlamHit', SLAM_SECONDS, 30, slam_pose)
+    report_slam_contact(ao, body, scr_f)
+    ao.animation_data.action = idle
+    bpy.context.scene.frame_start, bpy.context.scene.frame_end = 0, int(round(12.0 * 30))
 
     tris = ck.tri_count(body) + ck.tri_count(scr_f) + ck.tri_count(scr_b)
     print(f'[{NAME}] triangles: body {ck.tri_count(body)}, screens {ck.tri_count(scr_f) + ck.tri_count(scr_b)}, total {tris}')
@@ -717,7 +836,8 @@ def main():
     objs = [ao, body, scr_f, scr_b]
     os.makedirs(os.path.join(ROOT, 'art/source'), exist_ok=True)
     ck.export_glb(os.path.join(ROOT, 'public/assets/models/SK_SuitedFigure.glb'), objs)
-    ck.export_fbx_unreal(os.path.join(ROOT, 'art/export/unreal/SK_SuitedFigure.fbx'), objs)
+    takes = pk.export_fbx_takes(os.path.join(ROOT, 'art/export/unreal/SK_SuitedFigure.fbx'), objs, ao, [idle, slam])
+    print(f'[{NAME}] FBX takes: {takes}')
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     img.filepath = '//../textures/T_SuitedFigure_D.png'
     ck.save_blend(os.path.join(ROOT, 'art/source/SK_SuitedFigure.blend'))

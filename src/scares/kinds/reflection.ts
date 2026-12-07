@@ -8,6 +8,10 @@ const _eye = new THREE.Vector3();
 const _fwd = new THREE.Vector3();
 const _feet = new THREE.Vector3();
 const _face = new THREE.Vector3();
+const _right = new THREE.Vector3();
+const _t = new THREE.Vector3();
+const _d = new THREE.Vector3();
+const _up = new THREE.Vector3(0, 1, 0);
 
 /** Waiting for her to look at the glass at all: given up (the scare is spent unseen) after this long. */
 const WAIT_MAX = 30;
@@ -16,9 +20,10 @@ const CONE_HYSTERESIS = 8;
 
 /**
  * reflection: a figure appears in a registered pane of glass, standing `behind` m behind Leah,
- * facing her back, but only in the glass. It shows once she has looked at the glass (within
- * `cone` degrees, `range` m, from its front) for `delay` s; it follows her as a reflection would
- * while she keeps looking; the moment she turns away (past the cone) it is gone and the scare is
+ * facing her back, but only in the glass. Its head lands where `aim` puts it in the glass as she
+ * sees it (default over her right shoulder, upper half: never hidden behind her own reflection).
+ * It shows once she has looked at the glass (within `cone` degrees, `range` m, from its front)
+ * for `delay` s; it follows her as a reflection would while she keeps looking; the moment she turns away (past the cone) it is gone and the scare is
  * over: she turns, and nothing is there. At most `hold` s in view (then it is gone under a
  * flicker of her suit). While it shows her suit reacts as to a real eater at that distance
  * (ctx.suit.setThreat), so the static band tears and its hum climbs. `jump`: the sting as it
@@ -33,6 +38,12 @@ export function reflection(env: ScareEnv<ReflectionScare>, slot: ReflectionSlot)
   const hold = def.hold ?? D.hold;
   const cone = def.cone ?? D.cone;
   const range = def.range ?? D.range;
+  const aimX = def.aim?.[0] ?? D.aim[0];
+  const aimY = def.aim?.[1] ?? D.aim[1];
+  // where it stands relative to her (her frame: back along her facing, to her right, up), fixed when it appears
+  let back = behind;
+  let side = 0;
+  let rise = 0;
   const owner = `scare:${env.id}`;
   let t = 0;
   let lookT = 0;
@@ -42,6 +53,41 @@ export function reflection(env: ScareEnv<ReflectionScare>, slot: ReflectionSlot)
   const hide = (): void => {
     slot.shown = false;
     ctx.suit.setThreat(owner, null);
+  };
+  /** Her horizontal facing and right (from _fwd). */
+  const frame = (): void => {
+    _face.set(_fwd.x, 0, _fwd.z);
+    if (_face.lengthSq() < 1e-6) _face.set(0, 0, -1);
+    _face.normalize();
+    _right.set(-_face.z, 0, _face.x);
+  };
+  /**
+   * The moment it appears: put its head where `aim` says on the glass as she sees it. The ray from
+   * her eye to that point, reflected off the glass, runs back past her; its head stands on that
+   * ray `behind` m further from the glass than she is, its feet headHeight under it. Kept as an
+   * offset in her frame, so it then follows her as a reflection would.
+   */
+  const place = (): void => {
+    frame();
+    const n = slot.normal;
+    // the glass's right as she sees it (her right, in the glass's plane) and its up
+    _d.copy(_right).addScaledVector(n, -_right.dot(n));
+    if (_d.lengthSq() < 1e-6) _d.set(1, 0, 0);
+    _d.normalize();
+    _t.copy(slot.center).addScaledVector(_d, (aimX * slot.width) / 2).addScaledVector(_up, (aimY * slot.height) / 2);
+    _d.subVectors(_t, _eye);
+    const a = _d.length();
+    _d.divideScalar(a);
+    // reflected: back toward her side of the glass
+    _d.addScaledVector(n, -2 * _d.dot(n));
+    _feet.copy(_t).addScaledVector(_d, a + behind);
+    _feet.y -= slot.headHeight;
+    const p = ctx.player.position;
+    const rx = _feet.x - p.x;
+    const rz = _feet.z - p.z;
+    back = -(rx * _face.x + rz * _face.z);
+    side = rx * _right.x + rz * _right.z;
+    rise = _feet.y - p.y;
   };
   return {
     update(dt) {
@@ -56,6 +102,7 @@ export function reflection(env: ScareEnv<ReflectionScare>, slot: ReflectionSlot)
         lookT = looking ? lookT + dt : 0;
         if (lookT >= delay && looking) {
           shownAt = t;
+          place();
           slot.shown = true;
           env.sting();
         } else if (t > WAIT_MAX) {
@@ -70,14 +117,15 @@ export function reflection(env: ScareEnv<ReflectionScare>, slot: ReflectionSlot)
           over = true;
           return true;
         }
-        // where it would stand: behind her, on her floor, facing her back
-        _face.set(_fwd.x, 0, _fwd.z);
-        if (_face.lengthSq() < 1e-6) _face.set(0, 0, -1);
-        _face.normalize();
+        // where it stands: its place behind her (fixed when it appeared), turned to her
+        frame();
         const p = ctx.player.position;
-        _feet.set(p.x - _face.x * behind, p.y, p.z - _face.z * behind);
-        slot.pose(_feet, _face);
-        ctx.suit.setThreat(owner, behind);
+        _feet.set(p.x - _face.x * back + _right.x * side, p.y + rise, p.z - _face.z * back + _right.z * side);
+        _d.set(p.x - _feet.x, 0, p.z - _feet.z);
+        if (_d.lengthSq() < 1e-6) _d.copy(_face);
+        _d.normalize();
+        slot.pose(_feet, _d);
+        ctx.suit.setThreat(owner, Math.hypot(back, side));
       }
       return false;
     },

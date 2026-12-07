@@ -2011,6 +2011,34 @@ export class AudioSystem implements System {
     }
   }
 
+  /**
+   * Scripted body foley for a scene's staging of Leah (1.7's fall back from the window), on her own
+   * dry body chain like her steps and breath (stepDip -> bodyDry and its clipper), so it sits with
+   * them in the mix: `stumble` a heavy, scuffed step back; `fall` her weight hitting the floor (both
+   * feet and the heel thump, doubled, low and dark); `gasp` one sharp intake of breath. Unreal: a
+   * MetaSound on the player's body component, fired from the Sequencer.
+   */
+  bodyFoley(kind: 'stumble' | 'fall' | 'gasp', surface: Surface = 'wood'): void {
+    if (!this.ac) return;
+    const t = this.c.currentTime + 0.005;
+    if (kind === 'gasp') {
+      this.breathe(this.ctx_, 'in', 0.34, 1, t);
+      return;
+    }
+    const buf = this.stepBuffer(surface);
+    const fall = kind === 'fall';
+    const g = STEP_WALK_GAIN * stepLevel(fall ? 1.3 : 0.95);
+    if (buf) {
+      this.stepVoice(buf, t, g, fall ? 0.8 : 0.93, fall ? 1800 : 3200, fall ? 0 : -0.05);
+      this.stepVoice(buf, t + (fall ? 0.07 : 0.11), g * (fall ? 0.85 : 0.45), fall ? 0.74 : 1.02, fall ? 1400 : 2400, fall ? 0 : 0.05);
+    }
+    const th = this.thumps[Math.floor(this.rand() * this.thumps.length)];
+    if (th) {
+      this.stepVoice(th, t + 0.002, g * THUMP_GAIN * (fall ? 2.2 : 0.9), fall ? 0.8 : 0.95, 0, 0);
+      if (fall) this.stepVoice(th, t + 0.075, g * THUMP_GAIN * 1.5, 0.72, 0, 0);
+    }
+  }
+
   /** One footstep layer: buffer -> low-pass (`lowpass` Hz; 0 = none) -> gain -> pan -> effects bus + footstep reverb send. */
   private stepVoice(b: AudioBuffer, when: number, g: number, r: number, lowpass: number, pan: number): void {
     const c = this.c;

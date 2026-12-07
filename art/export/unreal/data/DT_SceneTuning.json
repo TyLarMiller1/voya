@@ -1800,6 +1800,22 @@
     "Note": "the empty street held before she turns back"
   },
   {
+    "Name": "1_3__glassLean",
+    "Scene": "1_3",
+    "Key": "glassLean",
+    "Value": 55,
+    "Unit": "cm",
+    "Note": "Jump 1: as her eyes come up from the lock she leans in until her eye is this far from the door's glass (never back): the pane fills the view, the figure over her shoulder reads"
+  },
+  {
+    "Name": "1_3__doorHushDb",
+    "Scene": "1_3",
+    "Key": "doorHushDb",
+    "Value": -11,
+    "Unit": "dB",
+    "Note": "Jump 1: the street's beds (rain, wind, tubes, sirens' rest) cut this far for the door beat, from her suit's drop to the whip-round: the silence before the scare, felt (her breath and body stay)"
+  },
+  {
     "Name": "1_3__blackHold",
     "Scene": "1_3",
     "Key": "blackHold",
@@ -2669,7 +2685,7 @@
     "Key": "peepAutoBlink",
     "Value": 8,
     "Unit": "s",
-    "Note": "she blinks on her own this long into the look-through"
+    "Note": "she blinks on her own this long after the thing was first in the lens (peepSeenDot), never before she has seen it"
   },
   {
     "Name": "1_7__peepFoundHold",
@@ -2776,14 +2792,6 @@
     "Note": "held that long"
   },
   {
-    "Name": "1_7__slamToBlack",
-    "Scene": "1_7",
-    "Key": "slamToBlack",
-    "Value": 2.4,
-    "Unit": "s",
-    "Note": "after the slam: she falls back, the picture goes"
-  },
-  {
     "Name": "1_7__windowNudge",
     "Scene": "1_7",
     "Key": "windowNudge",
@@ -2870,6 +2878,110 @@
     "Value": 3.438,
     "Unit": "deg",
     "Note": "Jump 2: her head snaps back from the glass by this much as the figure hits"
+  },
+  {
+    "Name": "1_7__peepEndYaw",
+    "Scene": "1_7",
+    "Key": "peepEndYaw",
+    "Value": 40,
+    "Unit": "deg",
+    "Note": "the eye at the peephole favours the landing's east end (the stairs' way) by this much: the lens opens turned toward it and her look ranges round it, so the thing at the end is in the fisheye, not on its rim"
+  },
+  {
+    "Name": "1_7__slamLean",
+    "Scene": "1_7",
+    "Key": "slamLean",
+    "Value": 0.45,
+    "Unit": "s",
+    "Note": "Jump 2: her lean in to the glass (to apt_slam_lean) before the hit"
+  },
+  {
+    "Name": "1_7__peepSeenDot",
+    "Scene": "1_7",
+    "Key": "peepSeenDot",
+    "Value": 0.6,
+    "Unit": "ratio",
+    "Note": "the peephole: the thing counts as in the lens once her look is within this dot of it (~53 deg); peepAutoBlink counts from then, never before"
+  },
+  {
+    "Name": "1_7__slamHeadLean",
+    "Scene": "1_7",
+    "Key": "slamHeadLean",
+    "Value": 12,
+    "Unit": "cm",
+    "Note": "Jump 2: her head on over the radiator past her feet as she leans in (her eye ~0.45 m from the glass)"
+  },
+  {
+    "Name": "1_7__slamFallAfter",
+    "Scene": "1_7",
+    "Key": "slamFallAfter",
+    "Value": 0.22,
+    "Unit": "s",
+    "Note": "Jump 2: how long it is on the glass in front of her face before she reels back (the knock rung down)"
+  },
+  {
+    "Name": "1_7__slamFallTime",
+    "Scene": "1_7",
+    "Key": "slamFallTime",
+    "Value": 0.4,
+    "Unit": "s",
+    "Note": "Jump 2: she reels back off the glass over this long (her fall lands at 1.6x it, with the thud)"
+  },
+  {
+    "Name": "1_7__slamRecoilBack",
+    "Scene": "1_7",
+    "Key": "slamRecoilBack",
+    "Value": 45,
+    "Unit": "cm",
+    "Note": "Jump 2: how far back from the glass she reels"
+  },
+  {
+    "Name": "1_7__slamRecoilPitch",
+    "Scene": "1_7",
+    "Key": "slamRecoilPitch",
+    "Value": 10,
+    "Unit": "deg",
+    "Note": "Jump 2: her head thrown up by at least this much as she goes down (more if that is what it takes to keep the window in view from the floor)"
+  },
+  {
+    "Name": "1_7__slamRecoilRoll",
+    "Scene": "1_7",
+    "Key": "slamRecoilRoll",
+    "Value": 5,
+    "Unit": "deg",
+    "Note": "Jump 2: the roll of her head as she falls"
+  },
+  {
+    "Name": "1_7__slamFallDrop",
+    "Scene": "1_7",
+    "Key": "slamFallDrop",
+    "Value": 75,
+    "Unit": "cm",
+    "Note": "Jump 2: how far her eye drops as her legs go (onto the floor, looking up at the window)"
+  },
+  {
+    "Name": "1_7__slamFallHold",
+    "Scene": "1_7",
+    "Key": "slamFallHold",
+    "Value": 0.8,
+    "Unit": "s",
+    "Note": "Jump 2: held low on the floor under the empty window before the cut"
+  },
+  {
+    "Name": "1_7__slamCutBlow",
+    "Scene": "1_7",
+    "Key": "slamCutBlow",
+    "Value": 0.45,
+    "Unit": "ratio",
+    "Note": "Jump 2: the last blow on the glass the picture cuts to black on (sfx.scare.slam's volume)"
+  },
+  {
+    "Name": "1_7__slamJolt",
+    "Scene": "1_7",
+    "Key": "slamJolt",
+    "Value": 1.25,
+    "Unit": "deg",
+    "Note": "Jump 2: the hit's jolt through her view at its first peak (~4 px at 320x240), rung down in ~0.3 s; half under REDUCE FLASHING"
   },
   {
     "Name": "1_8__eyeSeated",

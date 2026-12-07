@@ -9216,7 +9216,11 @@ async function curfewWalk(browser) {
     // the glass figure is up for under a second: watch it on the game's own frames while the scare runs
     g.events.on('scare:start', () => {
       const tick = () => {
-        if (g.scenes.current?.scene.getObjectByName('figure')?.visible) window.__smokeFigSeen = true;
+        if (g.scenes.current?.scene.getObjectByName('figure')?.visible) {
+          window.__smokeFigSeen = true;
+          // the street's beds cut for the door beat while it is in the glass
+          window.__smokeBedCut = Math.min(window.__smokeBedCut ?? 1, g.audio.bedCut);
+        }
         if (g.scares.isRunning()) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -9300,6 +9304,8 @@ async function curfewWalk(browser) {
   const out = await until(page, () => window.__game.scenes.current?.id !== '1_3' || window.__game.scenes.current.exitRequested !== null, null, WAIT * 2);
   const jump = events.find((e) => e.type === 'scare' && e.id === '1_3_door_reflection');
   check('1.3: at her door the figure appears in the glass (the reflection jump scare), gone when she turns, then the walk ends', prompt && glass && turned && out && !!jump && jump.jump, JSON.stringify({ prompt, glass, turned, out, jump }));
+  const hush = await page.evaluate(() => ({ cut: window.__smokeBedCut ?? 1, after: window.__game.audio.bedCut }));
+  check('1.3 door beat: the street beds are cut 10-12 dB while the figure is in the glass (doorHushDb), back after the turn', hush.cut < 0.32 && hush.cut > 0.25 && hush.after > 0.99, JSON.stringify(hush));
   check('no console errors (1.3)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -9353,6 +9359,19 @@ async function longNight(browser) {
   const eye = await until(page, () => { const g = window.__game; const s = g.scenes.current; return s.peep.isActive && g.activeCamera === s.peep.camera && s.hallFigure.visible && g.fade.level < 0.05; });
   await stop();
   await shot(page, 'long-night-peephole.png');
+  // where the thing sits in the lens as it opens: 35-55 % of the fisheye's radius (in it, not on
+  // its rim), the bulb dropping into dark beats there, the auto-blink clock running only since it was seen
+  const lens = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    const V = s.hallFigure.position.constructor;
+    const eye = s.peep.lens.getWorldPosition(new V());
+    const dir = s.peep.lookDir(new V());
+    const to = s.hallFigure.position.clone().setY(s.hallFigure.position.y + 1.3).sub(eye).normalize();
+    return { r: +(Math.acos(Math.min(1, dir.dot(to))) * 180 / Math.PI / 74).toFixed(2), deep: s.bulb.deep, seen: s.peepSeenT >= 0, blinked: s.peepBlinked };
+  });
+  let dark = false;
+  for (let i = 0; i < 40 && !dark; i++) { dark = await page.evaluate(() => window.__game.scenes.current.bulb.level < 0.2); if (!dark) await frames(page, 3); }
+  check('1.7 peephole framing: the thing at 35-55 % of the lens radius, the landing bulb dropping into dark beats, the auto-blink counting only once it was seen', lens.r >= 0.35 && lens.r <= 0.55 && lens.deep && lens.seen && dark, JSON.stringify({ ...lens, dark }));
   await page.keyboard.press('KeyE');
   const gone = await until(page, () => !window.__game.scenes.current.hallFigure.visible);
   const back = await until(page, () => { const g = window.__game; return g.scenes.current.stage === 'waiting' && g.activeCamera === g.player.camera && g.objectives.current === '1_7_wait'; });
@@ -9380,13 +9399,20 @@ async function longNight(browser) {
   await until(page, () => window.__game.scenes.current.dawnK >= 1);
   await stop();
   await shot(page, 'long-night-dawn.png');
-  await look(page, -0.3, 0, -1.6, 0, 0);
+  // at the sill (inside the 1_7_window box: z -2.3..-1.65)
+  await look(page, -0.3, 0, -1.8, 0, 0);
   const slam = await until(page, () => window.__game.scenes.current.stage === 'slam');
   const jump = await until(page, () => window.__game.scares.played('1_7_window_slam'));
   await frames(page, 2);
   await shot(page, 'long-night-slam.png');
+  // the follow-through: her eye scripted (controlsCamera off), back off the glass and down onto
+  // the floor, then a hard cut to black (no long fade) before 1.8
+  const fell = await until(page, () => { const g = window.__game; const s = g.scenes.current; return s.fallT > 0.9 && !g.player.controlsCamera && g.player.camera.position.y < 1.1; });
+  const fall = await page.evaluate(() => { const g = window.__game; return { eye: +g.player.camera.position.y.toFixed(2), z: +g.player.camera.position.z.toFixed(2), roll: +g.player.camera.rotation.z.toFixed(3), fade: g.fade.level }; });
+  const cut = await until(page, () => window.__game.fade.level >= 1);
   const on = await until(page, () => window.__game.scenes.current?.id === '1_8', null, WAIT * 2);
   check('1.7 dawn, then at the sill the window slam (Jump 2, 1_7_window_slam) and on to 1.8', dawn && slam && jump && on);
+  check('1.7 slam follow-through: she reels back from the glass and goes down (eye low, rolled), held, then a hard cut to black', fell && fall.eye < 1.1 && fall.z > -1.75 && Math.abs(fall.roll) > 0.04 && fall.fade < 0.05 && cut, JSON.stringify(fall));
   check('1.7 under budget at every stop (< 150 calls, < 50k triangles drawn)', peak.calls < 150 && peak.tris < 50000, JSON.stringify(peak));
   check('no console errors (1.7)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
