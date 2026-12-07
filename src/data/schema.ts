@@ -1108,6 +1108,8 @@ export interface UiText {
     phoneDialing: string;
     phoneConnected: string;
     phoneMissed: string;
+    /** A call Leah made that rang out (Hud.showPhone 'noAnswer'; 1.7's redials). */
+    phoneNoAnswer?: string;
     /** The end scene's card (src/scenes/endCard.ts). */
     endThanks: string;
     /** The new-message word: the in-hand phone's notify page (okoyeShop) and the message plate's spoken label (Hud.showMessage). */

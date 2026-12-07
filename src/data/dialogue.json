@@ -193,6 +193,36 @@
       "lines": [
         { "id": "1_1b_040_leah", "speaker": "leah", "text": "Eighteen years, and he still hasn't fixed that R." }
       ]
+    },
+    "1_7_redial": {
+      "scene": "1_7",
+      "lines": [
+        { "id": "1_7_010_leah", "speaker": "leah", "direction": "on redial", "text": "Come on, come on, come on.", "duration": 2.6, "volume": 0.7 }
+      ]
+    },
+    "1_7_signal": {
+      "scene": "1_7",
+      "lines": [
+        { "id": "1_7_020_leah", "speaker": "leah", "direction": "to herself, after the ring-out", "text": "It was the signal. It was just the signal. You're in a dead spot. You're home already. You're asleep.", "duration": 8.2, "volume": 0.8 }
+      ]
+    },
+    "1_7_knock": {
+      "scene": "1_7",
+      "lines": [
+        { "id": "1_7_030_leah", "speaker": "leah", "direction": "whispering", "text": "Peter?", "duration": 1.8, "volume": 0.4 }
+      ]
+    },
+    "1_8_dana_call": {
+      "scene": "1_8",
+      "phoneCall": {
+        "caller": "dana",
+        "onEnd": [{ "do": "emit", "event": "1_8.call_end" }]
+      },
+      "lines": [
+        { "id": "1_8_010_dana", "speaker": "dana", "text": "Leah. Is he with you? Tell me he's with you.", "duration": 4.2 },
+        { "id": "1_8_020_leah", "speaker": "leah", "direction": "long pause", "text": "No.", "delay": 4.6, "duration": 1.6, "volume": 0.55 },
+        { "id": "1_8_030_dana", "speaker": "dana", "text": "He didn't come home. He always comes home. His suit was on, Leah. His suit was on.", "delay": 1.1, "duration": 7.6 }
+      ]
     }
   },
   "texts": {
