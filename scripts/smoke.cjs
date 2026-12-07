@@ -3858,7 +3858,7 @@ async function stayBrightMarksAndDaylight(browser) {
     return { worst, bad, pieces, missingSounds: sounds, atCount, src: g.dialogue.broadcastSource?.toArray?.() ?? null, screen: d.marks.apt_tv_screen.pos };
   });
   check('1.1 the apartment\'s anchors are scenes.json marks: every interactable on one (`at` + offset), the door, locks, chain, photo and suit placed on theirs, the broadcast from the screen\'s, the positioned sounds in `sounds`',
-    anchors.atCount >= 10 && anchors.bad.length === 0 && Object.values(anchors.pieces).every((v) => v < 0.001) && anchors.missingSounds.length === 0 &&
+    anchors.atCount >= 8 && /* the three lock rechecks are one (1_1_recheck) */ anchors.bad.length === 0 && Object.values(anchors.pieces).every((v) => v < 0.001) && anchors.missingSounds.length === 0 &&
       anchors.src && Math.hypot(anchors.src[0] - anchors.screen[0], anchors.src[2] - anchors.screen[2]) < 1e-6, JSON.stringify(anchors));
 
   // the TV during the broadcast: a press answers, the anchor talks on, nothing in the objective moves
@@ -5044,7 +5044,7 @@ async function prologueOpeningFraming(browser) {
     for (const k of Object.keys(s.doors)) { const d = s.doors[k]; doors[k] = { w: +d.width.toFixed(2), deg: d.deg }; }
     return { top: +top.toFixed(2), range: s.tvLight.distance, doors };
   });
-  check('P.1 walk (ART r7 #7): the set fills only the lower quarter of the frame (its glass\'s top under NDC -0.42), its light short-reach (<= 2 m)', walk.top < -0.42 && walk.top > -1 && walk.range <= 2, JSON.stringify(walk));
+  check('P.1 walk (ART r7 #7): the set fills only the lower quarter of the frame (its glass\'s top under NDC -0.34: raised a little so her hands show), its light short-reach (<= 2 m)', walk.top < -0.34 && walk.top > -1 && walk.range <= 2, JSON.stringify(walk));
   check('P.1/P.2: the six door hinges come from scenes.json marks (six doors, leaves 0.5-0.95 m wide)', Object.keys(walk.doors).length === 6 && Object.values(walk.doors).every((d) => d.w > 0.5 && d.w < 0.95), JSON.stringify(walk.doors));
   // standing, she stops at the rail; the crouch hint is up; crouched she ducks under and the closet starts
   await page.evaluate(() => { window.__game.hud.hideHint(); window.__game.player.teleport([0, 0, -7.2], 0); });
