@@ -3,7 +3,7 @@ import { BaseScene } from '../../core/BaseScene';
 import type { GameContext } from '../../core/Game';
 import type { AudioHandle } from '../../audio/AudioSystem';
 import { ApartmentSet, apartmentBake, apartmentLight, type AptBake, type TvCard } from '../../sets/apartment';
-import { createGlowMaterial } from '../../assets/placeholderModels';
+import { createGlowMaterial, staticMasterLevel } from '../../assets/placeholderModels';
 import { glowDef, glowQuads } from '../../rendering/lighting';
 import { KETTLE_CLICK_AT } from '../../audio/nightFoley';
 import { TablePhone } from './tablePhone';
@@ -430,7 +430,8 @@ export abstract class NightApartmentScene extends BaseScene {
     }
     this.tickerU = (this.tickerU + dt * 0.03) % 1;
     s.tickerTex.offset.x = this.tickerU;
-    const flick = 0.92 + 0.05 * Math.sin(t * 11.3) + 0.03 * Math.sin(t * 29.1) + (this.cardT < 0.1 && !calm ? -0.2 : 0);
+    // x the static master: a scare's static cut-out (1.6's line drop) kills the set's picture and its light with it
+    const flick = (0.92 + 0.05 * Math.sin(t * 11.3) + 0.03 * Math.sin(t * 29.1) + (this.cardT < 0.1 && !calm ? -0.2 : 0)) * staticMasterLevel();
     s.tvLight.intensity = s.tvBase * flick;
     s.tvMat.emissiveIntensity = 0.9 * flick;
     s.tvGlow.opacity = s.tvGlowBase * flick;

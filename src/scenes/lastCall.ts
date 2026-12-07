@@ -1,6 +1,7 @@
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import { NightApartmentScene } from './apartmentNight/NightApartment';
+import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { FreezeRamp } from './apartmentNight/freezeRamp';
 import type { NightStep } from './apartmentNight/routine';
 
@@ -33,7 +34,9 @@ import type { NightStep } from './apartmentNight/routine';
  *    sections ATTACK_MARKS: the four sound lines' durations match them) out of the phone's
  *    loudspeaker at `attackVolume`; the walking steps and the static stop under it.
  *  - 160, "[The line drops]": the open line's hiss cuts (DialogueSystem.dropLine), the room
- *    falls to almost nothing (`bedsDrop`).
+ *    falls to almost nothing (`bedsDrop`) and every static in it dies with him: the scare
+ *    library's static cut-out (scares.json `1_6_drop`: the suit's standby screen, the set's
+ *    picture and its light, the beds a further -8 dB) held through "Peta?", then creeping back.
  *  - 170 / 180: "Peta?" ... "Peter?" into the dead line (Leah's voice, in the room).
  *  - 190: three soft beeps (`sfx.phone.ended`), CALL ENDED on the phone's LCD.
  * Then `holdAfter` s of the room with her standing there, a slow fade (`fadeOutEnd`), and the
@@ -45,7 +48,7 @@ import type { NightStep } from './apartmentNight/routine';
  * scales, then DisableInput); the narrowing is a post-process blend (vignette, saturation).
  */
 export default class LastCall extends NightApartmentScene {
-  readonly assets = [...NightApartmentScene.NIGHT_ASSETS, 'sfx.line.static', 'sfx.line.attack', 'sfx.phone.ended'];
+  readonly assets = [...NightApartmentScene.NIGHT_ASSETS, ...SCARE_ASSETS, 'sfx.line.static', 'sfx.line.attack', 'sfx.phone.ended'];
   protected readonly sleeps = false;
 
   private freeze = new FreezeRamp({ moveSeconds: 5, lookSeconds: 12, lookFloor: 0.12 });
@@ -154,6 +157,7 @@ export default class LastCall extends NightApartmentScene {
         this.lineStatic?.stop(0.05);
         this.lineStatic = null;
         this.bedsTo(this.lt.bedsDrop, 0.8);
+        void ctx.scares.play('1_6_drop');
         break;
       case '1_6_190_sound':
         this.playAtPhone('sfx.phone.ended', this.lt.beepsVolume);

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { GameContext } from '../core/Game';
 import { NightApartmentScene } from './apartmentNight/NightApartment';
+import { SCARE_ASSETS } from '../scares/ScareSystem';
 
 /**
  * 1.5 "The Two A.M. Call": Leah's night routine while Peter walks home from his shift on
@@ -22,39 +23,25 @@ import { NightApartmentScene } from './apartmentNight/NightApartment';
  * answers instead: the suit on its charger by the door hisses a little higher
  * (`suitRate`, `suitGain`), the fridge's compressor cuts out (`fridgeStop` s after she sees
  * it) and the room is quieter for it. Peter, who does not know, says goodnight.
- * When the call ends the figure is gone: if she is watching, the street lamp stutters
- * (`stutter`, a single slow dip with REDUCE FLASHING) and in its dark frame the pavement is
- * empty; if she is not, it has simply gone when she looks again. Then "Get some sleep": the
+ * When the call ends the figure is gone: if she is watching, the street lamp stutters (the scare
+ * library's flicker, scares.json `1_5_lamp` on target `1_5_lamp`: the lamp's emissive and its
+ * light pool; no jump, no sting) and in its first dark step the pavement is empty (with REDUCE
+ * FLASHING the flicker is eased and never goes dark: the figure goes at its dimmest, `CALM_DARK`);
+ * if she is not watching, it has simply gone when she looks again. Then "Get some sleep": the
  * couch (`1_5_sleep`), a slow fade, the next scene.
  *
  * Unreal: BP_SuitedFigure on the DT_Marks `1_5__figure` row (its head bone posed up by
  * `figureHeadUp` deg, no idle), spawned from the level Blueprint on the routine's
  * locks/pour event when the street is off-screen (WasRecentlyRendered false), destroyed
- * on the call's end inside the lamp's stutter timeline (MI_StreetLamp emissive scalar).
+ * on the call's end at the first dark key of the DT_Scares `1_5_lamp` flicker curve
+ * (MI_StreetLamp emissive scalar).
  */
 
-/** The lamp's stutter as [seconds, level] keys from the call's end (a failing sodium tube: two dips, then dark, then back). */
-const STUTTER: readonly (readonly [number, number])[] = [[0, 1], [0.08, 0.25], [0.16, 0.95], [0.34, 0.9], [0.4, 0.08], [0.48, 0.6], [0.55, 0.02], [0.95, 0.02], [1.6, 1]];
-/** With REDUCE FLASHING: one slow dip, never a flash. */
-const STUTTER_CALM: readonly (readonly [number, number])[] = [[0, 1], [0.6, 0.06], [1.1, 0.06], [2.1, 1]];
-/** The keyframe at which the figure is removed (the darkest frame). */
-const GONE_AT = 0.55;
-const GONE_AT_CALM = 0.85;
-
-function keyed(keys: readonly (readonly [number, number])[], t: number): number {
-  if (t <= keys[0][0]) return keys[0][1];
-  for (let i = 1; i < keys.length; i++) {
-    if (t <= keys[i][0]) {
-      const [t0, v0] = keys[i - 1];
-      const [t1, v1] = keys[i];
-      return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0);
-    }
-  }
-  return keys[keys.length - 1][1];
-}
+/** The darkest the lamp gets in REDUCE FLASHING's eased flicker (scareLogic calmLevel's floor, 0.4) plus a margin. */
+const CALM_DARK = 0.42;
 
 export default class TwoAmCall extends NightApartmentScene {
-  readonly assets = [...NightApartmentScene.NIGHT_ASSETS, 'model.figure'];
+  readonly assets = [...NightApartmentScene.NIGHT_ASSETS, ...SCARE_ASSETS, 'model.figure'];
   protected readonly sleeps = true;
 
   private figure!: THREE.Object3D;
@@ -62,7 +49,7 @@ export default class TwoAmCall extends NightApartmentScene {
   private shown = false;
   private gone = false;
   private seenT = -1;
-  private stutterT = -1;
+  private stuttering = false;
   private fridgeStopped = false;
   private suitBase = 0.45;
   private ft = { headUp: 28, neckUp: 12, suitRate: 1.07, suitGain: 0.62, fridgeStop: 2.2 };
@@ -96,7 +83,8 @@ export default class TwoAmCall extends NightApartmentScene {
 
   protected override enterNight(ctx: GameContext): void {
     this.shown = this.gone = false;
-    this.seenT = this.stutterT = -1;
+    this.seenT = -1;
+    this.stuttering = false;
     this.fridgeStopped = false;
     this.figure.visible = false;
     this.suitBase = 0.45;
@@ -104,7 +92,12 @@ export default class TwoAmCall extends NightApartmentScene {
     this.poolMat.opacity = this.poolBase;
     // the window's look is at the figure's face (it is the thing to see)
     this.windowTarget.copy(this.figHead);
-    void ctx;
+    // the lamp the scare library stutters when the call ends (scares.json 1_5_lamp)
+    ctx.scares.target('1_5_lamp', {
+      materials: [this.set.streetLampMat],
+      at: this.figHead,
+      onLevel: (k) => this.lampLevel(k, ctx),
+    });
   }
 
   /** The window counts only once there is something out there to see. */
@@ -127,8 +120,24 @@ export default class TwoAmCall extends NightApartmentScene {
       this.figure.visible = false;
       return;
     }
-    if (this.streetInView()) this.stutterT = 0;
-    else this.vanish(ctx);
+    if (!this.streetInView()) {
+      this.vanish(ctx);
+      return;
+    }
+    this.stuttering = true;
+    void ctx.scares.play('1_5_lamp').then(() => {
+      if (!this.alive) return;
+      this.stuttering = false;
+      // refused or cut short before its dark step: it still goes
+      if (!this.gone) this.vanish(ctx);
+    });
+  }
+
+  /** The flicker's level each frame: the light pool follows the lamp; the first dark step takes the figure. */
+  private lampLevel(k: number, ctx: GameContext): void {
+    this.poolMat.opacity = this.poolBase * Math.min(1, k);
+    if (this.gone) return;
+    if (k < 0.1 || (ctx.settings.get('reduceFlashing') && k <= CALM_DARK)) this.vanish(ctx);
   }
 
   private vanish(ctx: GameContext): void {
@@ -156,21 +165,8 @@ export default class TwoAmCall extends NightApartmentScene {
     } else if (this.gone && this.seenT >= 0) {
       this.screenGain(this.set.suitScreen, this.suitBase, dt);
     }
-    // ---- the lamp stutters and the pavement is empty
-    if (this.stutterT >= 0) {
-      const calm = !!ctx.settings.get('reduceFlashing');
-      const was = this.stutterT;
-      this.stutterT += dt;
-      const keys = calm ? STUTTER_CALM : STUTTER;
-      const k = keyed(keys, this.stutterT);
-      this.set.streetLampMat.emissiveIntensity = k;
-      this.poolMat.opacity = this.poolBase * k;
-      const at = calm ? GONE_AT_CALM : GONE_AT;
-      if (was < at && this.stutterT >= at) this.vanish(ctx);
-      if (this.stutterT >= keys[keys.length - 1][0]) this.stutterT = -1;
-    }
     // the fridge starts again a while after it has gone
-    if (this.fridgeStopped && this.gone && this.stutterT < 0 && this.seenT >= 0) {
+    if (this.fridgeStopped && this.gone && !this.stuttering && this.seenT >= 0) {
       this.seenT = -1;
       this.fridgeTo(1, 4);
     }
