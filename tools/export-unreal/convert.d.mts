@@ -77,3 +77,4 @@ export const SCARE_COLUMNS: Record<string, string>;
 export const SCARE_DEFAULTS: Record<string, Record<string, unknown>>;
 /** DT_Scares (one row per scares.json instance). */
 export function scareTables(scares: unknown): Record<string, Row[]>;
+export function toUEModelLocal(v: Vec3 | readonly number[], scale?: number): UEVector;

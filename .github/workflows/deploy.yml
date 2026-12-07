@@ -60,6 +60,8 @@ jobs:
   # real scene). Non-blocking for now: continue-on-error, and deploy needs only `test`, so a
   # Firefox failure shows as a failed job on the run without stopping the deploy. Make it
   # blocking (drop continue-on-error, add it to deploy's needs) once it has been green for a while.
+  # Round 10 check (gh api .../actions/runs): no recorded runs to judge by, so it stays non-blocking
+  # until a green run is on record. Model exports have their own workflow (art.yml).
   # Edge is Chromium: the test job's run covers its engine; a manual Edge pass is on the release checklist.
   firefox-smoke:
     timeout-minutes: 30

@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import { PerspectiveCamera } from 'three';
+import { Bench } from './Bench';
 import { EventBus } from './EventBus';
 import type { GameEvents } from './events';
 import { Input } from './Input';
@@ -233,7 +234,8 @@ export class Game {
       onFault: () => hud.setFault(true),
       onRecover: () => hud.setFault(false),
     });
-    this.autostart = params.has('autostart');
+    // ?bench (src/core/Bench.ts) runs like ?autostart: no title card, pointer lock or pause on a hidden tab
+    this.autostart = params.has('autostart') || params.has('bench');
 
     // A scene that can't be shown: the dev server and ?debug fall back to the test room
     // (startScene); a production build never does. An unknown scene goes back to the title, a
@@ -395,6 +397,8 @@ export class Game {
     if (this.autostart && !toTitle) {
       // Used by automated tests: no click, no pointer lock.
       this.pause.startPlay('playing');
+      // ?bench: the performance pass over every built scene (docs/perf-log.md)
+      if (params.has('bench')) ctx.systems.push(new Bench(ctx));
     } else this.showTitle();
   }
 
