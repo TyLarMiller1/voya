@@ -4,6 +4,11 @@ import { NightApartmentScene } from './apartmentNight/NightApartment';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { FreezeRamp } from './apartmentNight/freezeRamp';
 import type { NightStep } from './apartmentNight/routine';
+import { ATTACK_MARKS } from '../audio/nightFoley';
+import { SPEAKER_REF_DISTANCE, SPEAKER_ROLLOFF } from '../dialogue/DialogueSystem';
+import * as THREE from 'three';
+
+const _ear = new THREE.Vector3();
 
 /**
  * 1.6 "The Last Call": several nights later, the same routine, the same call, until the call
@@ -57,12 +62,17 @@ export default class LastCall extends NightApartmentScene {
   private bendT = -1;
   private bendStep = 0;
   private lineStatic: AudioHandle | null = null;
+  /** The attack's take (its scream and burst are lifted over the rest: burst). */
+  private attack: AudioHandle | null = null;
+  /** From "It's still there" on: she is frozen where she stands, the window's hint is done. */
+  private froze = false;
   private baseVignette = 0;
   private baseDesat = 0;
   private ended = false;
   private lt = {
     lineStatic: 0.07, lineStepsSilence: 1.35, bedsSilence: 0.6, bedsFreeze: 0.35, bedsDrop: 0.12, bendDepth: 0.16,
     freezeVignette: 1.5, freezeDesaturate: 0.35, attackVolume: 1.1, beepsVolume: 0.8, holdAfter: 4, fadeOutEnd: 3.5,
+    burstLiftDb: 1, burstMaxDb: 10, burstDistanceScale: 1.8,
   };
 
   constructor(ctx: GameContext) {
@@ -84,6 +94,9 @@ export default class LastCall extends NightApartmentScene {
     l.beepsVolume = v('beepsVolume', l.beepsVolume);
     l.holdAfter = v('holdAfter', l.holdAfter);
     l.fadeOutEnd = v('fadeOutEnd', l.fadeOutEnd);
+    l.burstLiftDb = v('burstLiftDb', l.burstLiftDb);
+    l.burstMaxDb = v('burstMaxDb', l.burstMaxDb);
+    l.burstDistanceScale = v('burstDistanceScale', l.burstDistanceScale);
     this.freeze = new FreezeRamp({
       moveSeconds: v('freezeMove', 5),
       lookSeconds: v('freezeLook', 12),
@@ -98,6 +111,8 @@ export default class LastCall extends NightApartmentScene {
     this.ended = false;
     this.bendT = -1;
     this.lineStatic = null;
+    this.attack = null;
+    this.froze = false;
     this.baseVignette = ctx.renderer.vignette;
     this.baseDesat = ctx.renderer.desaturate;
   }
@@ -141,12 +156,14 @@ export default class LastCall extends NightApartmentScene {
         this.lineStatic?.setVolume(this.lt.lineStatic * 1.4, 2);
         break;
       case '1_6_120_peter':
+        this.froze = true;
         this.freeze.start();
         this.bedsTo(this.lt.bedsFreeze, 8);
         break;
       case '1_6_130_sound':
         // the attack: one take, out of the phone; the walking line stops under it
-        this.playAtPhone('sfx.line.attack', this.lt.attackVolume);
+        this.attack = this.playAtPhone('sfx.line.attack', this.lt.attackVolume);
+        void this.burst();
         this.steps?.setVolume(0, 0.5);
         this.lineStatic?.setVolume(0, 0.8);
         this.bendT = -1;
@@ -164,6 +181,37 @@ export default class LastCall extends NightApartmentScene {
         break;
     }
   }
+
+  /** The window's hint is not re-armed once she has frozen (the call's end, the hush after the drop). */
+  protected override windowHintHeld(): boolean {
+    return this.froze || this.routine.callOver;
+  }
+
+  /**
+   * The scream that turns into the static (the take's ATTACK_MARKS scream .. drop) is the loudest
+   * thing in 1.6: lifted over the rest of the take after the loudspeaker's clip (so it crackles
+   * like an overdriven phone, not just turned up before it), by as much as her distance from the
+   * phone has taken off it (the speaker's rolloff, counted `burstDistanceScale` times for the air
+   * and room: from the window it is as loud as beside the table) plus `burstLiftDb`, at most `burstMaxDb`; back down as the line breaks up. Game time
+   * (a pause holds it with the take).
+   */
+  private async burst(): Promise<void> {
+    const h = this.attack;
+    if (!h || !(await this.wait(ATTACK_MARKS.scream - 0.05))) return;
+    if (this.attack !== h) return;
+    this.ctx.activeCamera.getWorldPosition(_ear);
+    const d = _ear.distanceTo(this.phone.speaker);
+    const ref = SPEAKER_REF_DISTANCE;
+    const lost = d > ref ? -20 * Math.log10(ref / (ref + SPEAKER_ROLLOFF * (d - ref))) : 0;
+    const db = Math.min(this.lt.burstMaxDb, Math.max(0, lost * this.lt.burstDistanceScale + this.lt.burstLiftDb));
+    this.burstDb = db;
+    h.setVolume(this.lt.attackVolume * Math.pow(10, db / 20), 0.12);
+    if (!(await this.wait(ATTACK_MARKS.drop - ATTACK_MARKS.scream))) return;
+    if (this.attack === h) h.setVolume(this.lt.attackVolume, 0.05);
+  }
+
+  /** The burst's lift over the take (dB, debug and smoke). */
+  burstDb = 0;
 
   protected override onCallEnded(_ctx: GameContext): void {
     void this.end();

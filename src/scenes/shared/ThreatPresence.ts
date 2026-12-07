@@ -106,6 +106,8 @@ export class ThreatPresence {
   private released = true;
   /** The figure model whose glow follows (attach). */
   private model: THREE.Object3D | null = null;
+  /** Where the loop was last placed (NaN: not yet): it follows `pos` when the scene moves the figure. */
+  private readonly placed = new THREE.Vector3(Number.NaN, 0, 0);
 
   private readonly collision: CollisionWorld;
 
@@ -140,6 +142,7 @@ export class ThreatPresence {
     if (this.model) setFigureGlow(this.model, 0);
     this.distance = Infinity;
     this.released = true;
+    this.placed.set(this.pos.x, this.pos.y, this.pos.z);
     return this.handle;
   }
 
@@ -164,6 +167,13 @@ export class ThreatPresence {
     this.cineMix += (cineTo - this.cineMix) * step;
     this.base = o.gain * threatGain(d) * this.cineMix;
     this.handle?.setVolume(this.base * volume, 0.1);
+    // the loop sits on the chest screen: a figure the scene has moved (1.3's alley -> next street)
+    // takes its sound with it (else it plays from where it stood at start(): the wrong side and,
+    // through the air absorption, low-passed by that distance)
+    if (this.placed.distanceToSquared(this.pos) > 1e-4 || Number.isNaN(this.placed.x)) {
+      this.placed.copy(this.pos);
+      this.handle?.setPosition(this.pos);
+    }
 
     // a wall between the listener and the chest screen
     this.blocked = d < o.occlusionRange && this.rayBlocked(ctx);

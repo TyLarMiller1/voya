@@ -1848,6 +1848,38 @@
     "Note": "black after the door shuts behind her, before Sunday"
   },
   {
+    "Name": "1_3__callRingAgain",
+    "Scene": "1_3",
+    "Key": "callRingAgain",
+    "Value": 15,
+    "Unit": "s",
+    "Note": "Peter's call rang out unanswered (MISSED, objective 'Call Peter back'): he rings again this long after, until she answers or calls back, so his call is never lost on the walk"
+  },
+  {
+    "Name": "1_3__bedDuckDb",
+    "Scene": "1_3",
+    "Key": "bedDuckDb",
+    "Value": -9,
+    "Unit": "dB",
+    "Note": "the street's beds (rain, wind, tubes, sirens) at their lowest as the figure comes within bedDuckTo: its static rises out of the street instead of being masked by it"
+  },
+  {
+    "Name": "1_3__bedDuckFrom",
+    "Scene": "1_3",
+    "Key": "bedDuckFrom",
+    "Value": 800,
+    "Unit": "cm",
+    "Note": "the beds start down when the figure is this close"
+  },
+  {
+    "Name": "1_3__bedDuckTo",
+    "Scene": "1_3",
+    "Key": "bedDuckTo",
+    "Value": 200,
+    "Unit": "cm",
+    "Note": "and are all the way down by this distance"
+  },
+  {
     "Name": "1_4__countSeconds1",
     "Scene": "1_4",
     "Key": "countSeconds1",
@@ -2357,7 +2389,15 @@
     "Key": "lineStepsWaitVolume",
     "Value": 0.55,
     "Unit": "ratio",
-    "Note": "his steps and breath on the speaker while the call waits for her at the window (1_5_090 waitFor): the line stays alive"
+    "Note": "his steps and breath on the speaker while the call waits for her: on the kettle (1_5_030 waitFor) and at the window (1_5_090 waitFor): the line stays alive"
+  },
+  {
+    "Name": "1_5__sleepObjectiveAfter",
+    "Scene": "1_5",
+    "Key": "sleepObjectiveAfter",
+    "Value": 3.5,
+    "Unit": "s",
+    "Note": "after the call, the street held empty this long (the lamp's stutter, the figure gone) before 'Get some sleep' comes up, quietly"
   },
   {
     "Name": "1_5__fridgeStop",
@@ -2590,6 +2630,38 @@
     "Value": 1.1,
     "Unit": "ratio",
     "Note": "the attack's take out of the phone (linear)"
+  },
+  {
+    "Name": "1_6__burstLiftDb",
+    "Scene": "1_6",
+    "Key": "burstLiftDb",
+    "Value": 1,
+    "Unit": "dB",
+    "Note": "the scream turning into the static (the take's scream..drop marks), after the loudspeaker's clip: lifted by what her distance from the phone has taken off it plus this, so it is the loudest moment of 1.6 wherever she froze (over the impact, over her 'Peta?')"
+  },
+  {
+    "Name": "1_6__burstMaxDb",
+    "Scene": "1_6",
+    "Key": "burstMaxDb",
+    "Value": 10,
+    "Unit": "dB",
+    "Note": "the most that lift may be"
+  },
+  {
+    "Name": "1_6__burstDistanceScale",
+    "Scene": "1_6",
+    "Key": "burstDistanceScale",
+    "Value": 1.8,
+    "Unit": "ratio",
+    "Note": "the distance loss counted this many times over: the air and the room take more off the scream's highs than the rolloff alone (measured from the window: x1 left it 6 dB under the couch)"
+  },
+  {
+    "Name": "1_6__lineStepsWaitVolume",
+    "Scene": "1_6",
+    "Key": "lineStepsWaitVolume",
+    "Value": 0.55,
+    "Unit": "ratio",
+    "Note": "his steps and breath on the speaker while the call waits on the kettle (1_6_030 waitFor): the line stays alive, as 1.5's"
   },
   {
     "Name": "1_6__beepsVolume",
@@ -3022,6 +3094,78 @@
     "Value": 0.45,
     "Unit": "ratio",
     "Note": "Jump 2: the last blow on the glass the picture cuts to black on (sfx.scare.slam's volume)"
+  },
+  {
+    "Name": "1_7__slamCutHold",
+    "Scene": "1_7",
+    "Key": "slamCutHold",
+    "Value": 1.6,
+    "Unit": "s",
+    "Note": "Jump 2: black after the last blow before 1.8"
+  },
+  {
+    "Name": "1_7__knockLength",
+    "Scene": "1_7",
+    "Key": "knockLength",
+    "Value": 2.1,
+    "Unit": "s",
+    "Note": "the three knocks' length (sfx.apt.knock, ~0.95 s apart): knockToLine counts from their end"
+  },
+  {
+    "Name": "1_7__redialLineAt",
+    "Scene": "1_7",
+    "Key": "redialLineAt",
+    "Value": 2.4,
+    "Unit": "s",
+    "Note": "'Come on, come on, come on.' this long into a redial (a ring and a half of ring-back)"
+  },
+  {
+    "Name": "1_7__windowHintAfter",
+    "Scene": "1_7",
+    "Key": "windowHintAfter",
+    "Value": 20,
+    "Unit": "s",
+    "Note": "dawn: 'Look outside' up this long without her looking out: the hint (ui.json hints dawn_window)"
+  },
+  {
+    "Name": "1_7__slamFallbackAfter",
+    "Scene": "1_7",
+    "Key": "slamFallbackAfter",
+    "Value": 45,
+    "Unit": "s",
+    "Note": "dawn: standing in the window's bay this long into 'Look outside' without looking out, the glass draws her in (the slam's lean turns her to it): Jump 2 always comes"
+  },
+  {
+    "Name": "1_7__slamGiveUpAfter",
+    "Scene": "1_7",
+    "Key": "slamGiveUpAfter",
+    "Value": 120,
+    "Unit": "s",
+    "Note": "dawn: anywhere in the room this long into 'Look outside', she is drawn to the window and Jump 2 plays: the night always ends"
+  },
+  {
+    "Name": "1_7__slamLeanSpeed",
+    "Scene": "1_7",
+    "Key": "slamLeanSpeed",
+    "Value": 130,
+    "Unit": "cm/s",
+    "Note": "Jump 2: the lean in never covers ground faster than this (from the back of the bay, or a fallback from across the room)"
+  },
+  {
+    "Name": "1_7__slamMullionClear",
+    "Scene": "1_7",
+    "Key": "slamMullionClear",
+    "Value": 20,
+    "Unit": "cm",
+    "Note": "Jump 2: her eye (and the figure with it) at least this far either side of the sash's centre bar, so the bar falls beside the chest screen, not across it"
+  },
+  {
+    "Name": "1_7__slamTurnRate",
+    "Scene": "1_7",
+    "Key": "slamTurnRate",
+    "Value": 150,
+    "Unit": "deg",
+    "Note": "Jump 2: degrees a second the lean in turns her to the pane at most (a fallback when she faced away)"
   },
   {
     "Name": "1_7__slamJolt",

@@ -21,6 +21,7 @@ p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morni
 1_2__street,1_2,street,amb.shop.street,"(X=-420,Y=-90,Z=140)",1,300,True,the street through the window glass (occluded; OKOYE_MIX.street)
 1_2__door,1_2,door,sfx.shop.door,"(X=-350,Y=185,Z=100)",1,200,False,the shop door closing behind her as she comes in (OKOYE_MIX.door)
 1_3__okoye_door,1_3,okoye_door,sfx.shop.door,"(X=5370,Y=3285,Z=140)",0.7,200,False,Okoye's door shutting behind her as the walk opens
+1_3__door_open,1_3,door_open,sfx.1_3.door_open,"(X=0,Y=685,Z=200)",0.8,200,False,"Jump 1's end: her street door opening as she comes round to it (its latch side, the stoop)"
 1_3__okoye_tube,1_3,okoye_tube,sfx.buzz.tube,"(X=5320,Y=3100,Z=330)",0.03,200,True,the lightbox's tube buzzing over the step
 1_3__alley_bulb,1_3,alley_bulb,sfx.buzz.tube,"(X=1430,Y=6610,Z=310)",0.02,150,True,the alley's caged bulb: a thinner buzz at the end of the alley
 1_3__gutter_lamp,1_3,gutter_lamp,sfx.buzz.tube,"(X=-2635,Y=2600,Z=690)",0.03,300,True,"the guttering lamp's head on Cutler (sets.json curfew_route lamp_cutler_26s): its choke buzzing, dropping out with the light and catching again (curfewWalk.ts updateGutter)"

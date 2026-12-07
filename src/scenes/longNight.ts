@@ -165,6 +165,11 @@ export default class LongNight extends BaseScene {
   private paneX1 = 0;
   private windowLookT = 0;
   private windowNudgeT = 0;
+  /** Seconds the dawn's "Look outside" has been up (the hint, then the fallbacks: the scene always ends). */
+  private dawnObjT = -1;
+  private windowHinted = false;
+  /** The lean in's length this time (s): `slamLean`, longer when she comes from further off or turned away. */
+  private leanDur = 0.45;
   private bleedOn = false;
   /** The scare library's flicker level on the landing bulb (1 when none runs). */
   private scareK = 1;
@@ -213,6 +218,8 @@ export default class LongNight extends BaseScene {
     t('peepEndYaw', 40); t('peepSeenDot', 0.6); t('slamLean', 0.45); t('slamHeadLean', 0.02); t('slamJolt', 1.25);
     t('slamFallAfter', 0.22); t('slamFallTime', 0.4); t('slamRecoilBack', 0.45); t('slamRecoilPitch', 10); t('slamRecoilRoll', 5);
     t('slamFallDrop', 0.75); t('slamFallHold', 0.8); t('slamCutBlow', 0.45);
+    t('knockLength', 2.1); t('redialLineAt', 2.4); t('slamCutHold', 1.6);
+    t('windowHintAfter', 20); t('slamFallbackAfter', 45); t('slamGiveUpAfter', 120); t('slamLeanSpeed', 1.3); t('slamTurnRate', 150); t('slamMullionClear', 0.2);
     t('suitGlassNight', 0.7); t('suitGlassDawn', 1.8);
 
     this.set = new ApartmentSet(this, ctx, 'night');
@@ -316,6 +323,8 @@ export default class LongNight extends BaseScene {
     this.applyDawn(0);
     this.nearWindow = false;
     this.windowLookT = this.windowNudgeT = 0;
+    this.dawnObjT = -1;
+    this.windowHinted = false;
     this.bleedOn = false;
     this.set.setCard('ident');
     this.set.door.rotation.y = this.set.doorYaw;
@@ -433,6 +442,9 @@ export default class LongNight extends BaseScene {
 
   private async call(ctx: GameContext): Promise<void> {
     this.lastCallT = this.t;
+    // the REDIAL / CALL DANA hint has done its job: CALLING is on the panel now
+    const h = ctx.hud.hintShown;
+    if (h === 'phone_redial' || h === 'phone_dana') ctx.hud.hideHint();
     if (this.signalSaid && !this.danaCalled) {
       // the one call to Dana: no answer either
       this.danaCalled = true;
@@ -466,7 +478,7 @@ export default class LongNight extends BaseScene {
 
   /** "Come on, come on, come on." once the ring-back is going (a ring and a half in). */
   private async redialLine(ctx: GameContext): Promise<void> {
-    if (!(await this.wait(2.4))) return;
+    if (!(await this.wait(this.n.redialLineAt))) return;
     if (this.dialer.state !== 'ringback') return;
     void ctx.dialogue.playLine('1_7_010_leah');
   }
@@ -530,8 +542,8 @@ export default class LongNight extends BaseScene {
     this.dialer.stop();
     ctx.dialogue.stop('main');
     this.playSound('knock');
-    const len = 2.1; // the three knocks (sfx.apt.knock: ~0.95 s apart)
-    if (!(await this.wait(len + this.n.knockToLine))) return;
+    // the three knocks (sfx.apt.knock: ~0.95 s apart), then a beat
+    if (!(await this.wait(this.n.knockLength + this.n.knockToLine))) return;
     const said = await ctx.dialogue.play('1_7_knock');
     if (!this.alive) return;
     void said;
@@ -687,6 +699,7 @@ export default class LongNight extends BaseScene {
     void ctx.fade.to(0, this.n.dawnRamp * 0.6);
     if (!(await this.wait(this.n.dawnRamp * 0.5))) return;
     ctx.objectives.set('1_7_window');
+    this.dawnObjT = 0;
   }
 
   /**
@@ -726,20 +739,31 @@ export default class LongNight extends BaseScene {
     // she leans in to look out between the slats: her feet to apt_slam_lean's depth (never back),
     // her head on over the radiator `slamHeadLean` m more, square to the glass, her look settling
     // between where its face and its screen will be
+    // (a fallback brings her from wherever she stands: her x into the pane's span, a longer lean)
     const fm = this.mark('apt_slam_figure');
     const fig = this.slamFigure;
-    fig.position.set(Math.min(this.paneX1, Math.max(this.paneX0, p.position.x)), fm.pos[1], fm.pos[2]);
+    let x = Math.min(this.paneX1, Math.max(this.paneX0, p.position.x));
+    // never square behind the sash's centre bar (the pane's middle, the figure mark's x): from her
+    // eye it would cut the chest screen, its face, in two. She takes the side she is on.
+    const mid = fm.pos[0];
+    const clear = this.n.slamMullionClear;
+    if (Math.abs(x - mid) < clear) x = Math.min(this.paneX1, Math.max(this.paneX0, x < mid - 1e-3 ? mid - clear : mid + clear));
+    fig.position.set(x, fm.pos[1], fm.pos[2]);
     fig.updateMatrixWorld(true);
     const leanZ = Math.min(p.position.z, this.mark('apt_slam_lean').pos[2]);
+    p.position.x = x;
     p.position.z = leanZ;
-    this.camB.set(this.camA.x, this.camA.y - 0.04, Math.min(this.camA.z, leanZ) - this.n.slamHeadLean);
+    this.camB.set(x, this.camA.y - 0.04, Math.min(this.camA.z, leanZ) - this.n.slamHeadLean);
     const yaw = Math.round(this.angA.y / (Math.PI * 2)) * Math.PI * 2; // facing -Z (the window)
     const pitch = Math.atan2(fm.pos[1] + SLAM_AIM_Y - this.camB.y, this.camB.z - (fm.pos[2] + SLAM_CONTACT));
     this.angB.set(pitch, yaw, 0);
     p.yaw = yaw;
     p.pitch = pitch;
+    const far = Math.hypot(this.camB.x - this.camA.x, this.camB.z - this.camA.z);
+    const turn = THREE.MathUtils.radToDeg(Math.abs(this.angA.y - yaw));
+    this.leanDur = Math.max(this.n.slamLean, far / Math.max(0.1, this.n.slamLeanSpeed), turn / Math.max(1, this.n.slamTurnRate));
     this.leanT = 0;
-    if (!(await this.wait(this.n.slamLean))) return;
+    if (!(await this.wait(this.leanDur))) return;
     // Jump 2 (scares.json 1_7_window_slam): the figure hits the pane (its take from the top), the
     // shudder, the slam, the sting; the hit knocks through her view
     if (this.slamTake) {
@@ -774,7 +798,7 @@ export default class LongNight extends BaseScene {
     ctx.fade.cut(1);
     for (const b of this.beds) b.h.setVolume(0, 0.12);
     this.birds?.setVolume(0, 0.12);
-    if (!(await this.wait(1.6))) return;
+    if (!(await this.wait(this.n.slamCutHold))) return;
     void this.advance({ fadeOut: 0 });
   }
 
@@ -797,7 +821,7 @@ export default class LongNight extends BaseScene {
     this.dialer.screen.setClock(this.clock.minutes);
 
     // the phone: redial Peter (or Dana once) until the knock
-    const canCall = (this.stage === 'calls' || this.stage === 'escalation') && !wasBusy && !this.dialer.busy && !ctx.dialogue.currentOn('main') && ctx.fade.level < 0.5;
+    const canCall = (this.stage === 'calls' || this.stage === 'escalation') && !wasBusy && !this.dialer.busy && !ctx.dialogue.currentOn('main') && ctx.fade.level < 0.9;
     if (canCall && ctx.input.wasPressed('phone')) void this.call(ctx);
     if (canCall && this.t - this.lastCallT > this.n.callNudge && this.t > 6) {
       this.lastCallT = this.t;
@@ -876,8 +900,18 @@ export default class LongNight extends BaseScene {
       _w.copy(this.slamLook).sub(ctx.player.camera.getWorldPosition(_w2)).normalize();
       const facing = _v.dot(_w) > this.n.slamLookDot;
       this.windowLookT = this.nearWindow && facing && this.dawnK >= 1 ? this.windowLookT + dt : 0;
+      if (this.dawnObjT >= 0) this.dawnObjT += dt;
+      // she looks out (anywhere in the window's bay, facing the pane); if she lingers, a hint, then
+      // the glass draws her in (in the bay: `slamFallbackAfter`; anywhere: `slamGiveUpAfter`), so
+      // Jump 2 always comes and the night always ends
+      const ready = this.dawnObjT >= 0 && ctx.state === 'playing';
       if (this.windowLookT > this.n.slamLookHold) void this.slam(ctx);
-      else if (this.t - this.windowNudgeT > this.n.windowNudge) {
+      else if (ready && ((this.nearWindow && this.dawnObjT > this.n.slamFallbackAfter) || this.dawnObjT > this.n.slamGiveUpAfter)) void this.slam(ctx);
+      else if (ready && !this.windowHinted && this.dawnObjT > this.n.windowHintAfter) {
+        this.windowHinted = true;
+        this.windowNudgeT = this.t;
+        ctx.hud.hint('dawn_window', { again: true });
+      } else if (this.t - this.windowNudgeT > this.n.windowNudge) {
         this.windowNudgeT = this.t;
         ctx.objectives.show();
       }
@@ -896,7 +930,7 @@ export default class LongNight extends BaseScene {
     let ax = this.angB.x, ay = this.angB.y, az = this.angB.z;
     if (this.leanT >= 0) {
       this.leanT += dt;
-      const u = Math.min(1, this.leanT / Math.max(0.05, this.n.slamLean));
+      const u = Math.min(1, this.leanT / Math.max(0.05, this.leanDur));
       const k = u * u * (3 - 2 * u);
       px = this.camA.x + (this.camB.x - this.camA.x) * k;
       py = this.camA.y + (this.camB.y - this.camA.y) * k;

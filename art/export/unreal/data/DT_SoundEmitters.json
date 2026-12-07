@@ -330,6 +330,21 @@
     "Note": "Okoye's door shutting behind her as the walk opens"
   },
   {
+    "Name": "1_3__door_open",
+    "Scene": "1_3",
+    "Id": "door_open",
+    "Sound": "sfx.1_3.door_open",
+    "Location": {
+      "X": 0,
+      "Y": 685,
+      "Z": 200
+    },
+    "Volume": 0.8,
+    "RefDistanceCm": 200,
+    "Loop": false,
+    "Note": "Jump 1's end: her street door opening as she comes round to it (its latch side, the stoop)"
+  },
+  {
     "Name": "1_3__okoye_tube",
     "Scene": "1_3",
     "Id": "okoye_tube",

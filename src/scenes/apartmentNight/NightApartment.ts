@@ -73,6 +73,7 @@ export interface NightTune {
   leanFov: number;
   leanDot: number;
   leanRate: number;
+  stepsWait: number;
 }
 
 const _v = new THREE.Vector3();
@@ -104,7 +105,7 @@ export abstract class NightApartmentScene extends BaseScene {
   protected routine: RoutineState = newRoutine();
   /** Whether the routine ends on the couch (1.5) or the call's end is the scene's (1.6). */
   protected abstract readonly sleeps: boolean;
-  protected tune: NightTune = { ringDelay: 2.2, windowDot: 0.965, windowHintAfter: 25, kettleSteamFrom: 6, stepsVolume: 0.32, bedRoom: 0.08, steamKettle: 1, steamMug: 0.45, leanFov: 52, leanDot: 0.93, leanRate: 1.1 };
+  protected tune: NightTune = { ringDelay: 2.2, windowDot: 0.965, windowHintAfter: 25, kettleSteamFrom: 6, stepsVolume: 0.32, bedRoom: 0.08, steamKettle: 1, steamMug: 0.45, leanFov: 52, leanDot: 0.93, leanRate: 1.1, stepsWait: 0.55 };
   protected t = 0;
   /** The scene's flags and events, named once (`<id>_kettle_on`, `<id>.kettle` ...). */
   protected readonly f: Record<'answered' | 'kettleOn' | 'boiled' | 'poured' | 'locksDone' | 'windowSeen' | 'callOver', string>;
@@ -139,6 +140,11 @@ export abstract class NightApartmentScene extends BaseScene {
   private tickerU = 0;
   private stepObjT = 0;
   private lastStep: NightStep | null = null;
+  /** The call's line that waits on the kettle (waitFor `<id>_kettle_on`) and the line before it (dialogue.json `<id>_call`). */
+  private kettleWaitLine: string | null = null;
+  private kettleBeforeLine: string | null = null;
+  /** His walk is up on the line while the call waits on the kettle. */
+  private waitingOnKettle = false;
   /** The sodium pool under the street lamp (scenes.json glow `lamp_pool`): the subclass dims it with the lamp. */
   protected poolMat!: THREE.MeshLambertMaterial;
   protected poolBase = 0;
@@ -170,6 +176,7 @@ export abstract class NightApartmentScene extends BaseScene {
     t.leanFov = v('windowLeanFov', t.leanFov);
     t.leanDot = v('windowLeanDot', t.leanDot);
     t.leanRate = v('windowLeanRate', t.leanRate);
+    t.stepsWait = v('lineStepsWaitVolume', t.stepsWait);
     for (let i = 0; i < NIGHT_CARDS.length; i++) this.cardHold[i] = v(NIGHT_CARDS[i][1], NIGHT_CARDS[i][2]);
     this.loadTuning();
     this.set = new ApartmentSet(this, ctx, 'night');
@@ -250,6 +257,12 @@ export abstract class NightApartmentScene extends BaseScene {
     if (lc?.light) bakeCharacterLight(this.leahBody, this.characterLight(lc.light), (m, g) => this.ownGeometry(m, g), (m) => this.own(m));
     const wt = this.mark('street_look');
     this.windowTarget.set(...wt.pos);
+    const lines = this.ctx.data.dialogue.sequences[`${this.id}_call`]?.lines ?? [];
+    for (let i = 1; i < lines.length; i++) {
+      if (lines[i].waitFor?.flag !== this.f.kettleOn) continue;
+      this.kettleWaitLine = lines[i].id;
+      this.kettleBeforeLine = lines[i - 1].id;
+    }
   }
 
   enter(ctx: GameContext, spawnId?: string): void {
@@ -306,6 +319,7 @@ export abstract class NightApartmentScene extends BaseScene {
       [hum, this.soundAt('tv_hum').volume ?? 1], [tv, this.soundAt('tv_bed').volume ?? 1], [this.suitHiss, this.soundAt('suit').volume ?? 1],
     ];
     this.steps = null;
+    this.waitingOnKettle = false;
 
     this.on('custom', ({ event, payload }) => this.onCustom(ctx, event, payload as Record<string, unknown> | undefined));
     this.on('cutscene:end', ({ id }) => {
@@ -322,8 +336,28 @@ export abstract class NightApartmentScene extends BaseScene {
         this.refreshObjective(ctx);
       }
     });
-    this.on('dialogue:line', ({ id }) => this.onCallLine(ctx, id));
+    this.on('dialogue:line', ({ id }) => {
+      this.kettleLineWait(id);
+      this.onCallLine(ctx, id);
+    });
     this.enterNight(ctx);
+  }
+
+  /**
+   * The call holds on the kettle (its line's waitFor) until she has put it on: meanwhile his steps
+   * and his breath come up on the speaker (`lineStepsWaitVolume`), as they do while 1.5 waits on
+   * the window, so the line is never dead air.
+   */
+  private kettleLineWait(id: string): void {
+    const on = id === this.kettleBeforeLine && !this.routine.kettleOn;
+    if (!on && !(this.waitingOnKettle && id === this.kettleWaitLine)) return;
+    this.waitingOnKettle = on;
+    this.steps?.setVolume(on ? this.tune.stepsWait : this.tune.stepsVolume, on ? 2.5 : 1.2);
+  }
+
+  /** The window's hint is not re-armed (1.6: once the call has broken and she freezes there is nothing to teach). */
+  protected windowHintHeld(): boolean {
+    return false;
   }
 
   /** The subclass's entry (after the room is up). */
@@ -401,12 +435,12 @@ export abstract class NightApartmentScene extends BaseScene {
   }
 
   /** The objective names the routine's next step (routine.ts); the subclass may override it (1.6's break). */
-  protected refreshObjective(ctx: GameContext): void {
+  protected refreshObjective(ctx: GameContext, quiet = false): void {
     const step = this.objectiveOverride() ?? nextStep(this.routine, this.sleeps);
     this.lastStep = step;
     this.stepObjT = 0;
     const id = step ? `${this.id}_${step}` : null;
-    if (id && ctx.objectives.current !== id) ctx.objectives.set(id);
+    if (id && ctx.objectives.current !== id) ctx.objectives.set(id, { quiet });
     else if (!id && ctx.objectives.current) ctx.objectives.clear();
   }
 
@@ -525,7 +559,7 @@ export abstract class NightApartmentScene extends BaseScene {
     ctx.player.fovTarget = lean ? this.tune.leanFov : null;
     ctx.player.fovRate = this.tune.leanRate;
     // stuck on the window: the hint again
-    if (this.lastStep === 'window' && !r.windowSeen) {
+    if (this.lastStep === 'window' && !r.windowSeen && !this.windowHintHeld()) {
       this.stepObjT += dt;
       if (this.stepObjT >= this.tune.windowHintAfter) {
         this.stepObjT = 0;

@@ -19,7 +19,8 @@ export interface GameEvents {
   /** completed is false when the sequence was stopped or preempted by another play(). */
   'dialogue:sequenceEnd': { id: string; completed: boolean };
   'dialogue:choice': { line: string; choice: string };
-  'objective:set': { id: string };
+  /** `quiet`: set without the objective cue (a scene keeping a held beat clean of UI sound). */
+  'objective:set': { id: string; quiet?: boolean };
   'flag:set': { key: string; value: boolean | number };
   'cutscene:start': { id: string };
   /** completed: reached its end (played through or skipped); false when stopped. */
