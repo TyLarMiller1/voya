@@ -6,7 +6,7 @@ import type { GameContext } from '../core/Game';
 import type { Surface } from '../core/types';
 import type { AudioHandle } from '../audio/AudioSystem';
 import { ThreatPresence } from './shared/ThreatPresence';
-import { createPS1Material } from '../rendering/ps1Material';
+import { clonePS1, createPS1Material } from '../rendering/ps1Material';
 import { bakeEmitters } from '../rendering/lighting';
 import type { BakeEmitterDef } from '../data/schema';
 import { createGlowMaterial, setStaticCalm, staticFlicker } from '../assets/placeholderModels';
@@ -854,7 +854,7 @@ export default class TestRoom extends BaseScene {
         m.material = this.bulbMat;
       } else {
         // dark green enamel outside; the white enamel inside catches a little of the bulb
-        const lm = this.ownMat((m.material as THREE.MeshLambertMaterial).clone());
+        const lm = this.ownMat(clonePS1(m.material as THREE.MeshLambertMaterial));
         lm.emissive.set('#140b04');
         lm.side = THREE.DoubleSide;
         m.material = lm;
