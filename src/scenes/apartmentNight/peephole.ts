@@ -170,9 +170,12 @@ export class Peephole {
 
   /**
    * The eye to the door: the frame becomes the viewer (`ctx.activeCamera`), the player's look is held
-   * in the viewer's cone (player.lookLimit about her heading now) and turns the lens.
+   * in the viewer's cone and turns the lens. `favour` (radians, + toward world +X when the door
+   * faces +Z): an eye pressed to a door viewer off its axis sees down one end of the corridor; the
+   * lens opens turned that much and the cone (LOOK_YAW, widened by half of it) is centred half-way,
+   * so she can still look straight out.
    */
-  open(ctx: GameContext): void {
+  open(ctx: GameContext, favour = 0): void {
     this.active = true;
     this.rig.visible = true;
     this.blinkT = -1;
@@ -182,7 +185,14 @@ export class Peephole {
     this.yaw0 = p.yaw;
     this.pitch0 = p.pitch;
     p.pitch = 0;
-    p.lookLimit = { yaw: p.yaw, yawRange: THREE.MathUtils.degToRad(LOOK_YAW), pitchMin: -THREE.MathUtils.degToRad(LOOK_PITCH), pitchMax: THREE.MathUtils.degToRad(LOOK_PITCH), soft: 0.12 };
+    p.yaw = this.yaw0 + favour;
+    p.lookLimit = {
+      yaw: this.yaw0 + favour / 2,
+      yawRange: THREE.MathUtils.degToRad(LOOK_YAW) + Math.abs(favour) / 2,
+      pitchMin: -THREE.MathUtils.degToRad(LOOK_PITCH),
+      pitchMax: THREE.MathUtils.degToRad(LOOK_PITCH),
+      soft: 0.12,
+    };
     this.aim(ctx);
   }
 

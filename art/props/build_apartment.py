@@ -745,12 +745,18 @@ def paint_props(path):
 # ---------------------------------------------------------------------------
 
 def breaks(a, b, tile, cell):
-    """Cut points of [a, b]: every multiple of cell (cell divides tile, so tile edges are cuts too)."""
+    """
+    Cut points of [a, b]: every multiple of cell and every tile edge. A cell that does not divide
+    the tile (the landing's 0.5 m rows on 1.3 m paper) would otherwise straddle a tile edge and
+    map past the atlas rect into its neighbours (ART p4r1 #5: a black and teal band of the street's
+    shutters round the landing at 1.3-1.5 m, through the peephole).
+    """
     s = {round(a, 6), round(b, 6)}
-    k = math.floor(a / cell) + 1
-    while k * cell < b - 1e-6:
-        s.add(round(k * cell, 6))
-        k += 1
+    for step in (cell, tile):
+        k = math.floor(a / step) + 1
+        while k * step < b - 1e-6:
+            s.add(round(k * step, 6))
+            k += 1
     return sorted(s)
 
 

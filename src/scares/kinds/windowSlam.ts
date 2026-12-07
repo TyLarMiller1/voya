@@ -13,7 +13,8 @@ const _n = new THREE.Vector3();
  * pane shudders along its normal (`shudder` m, ~17 Hz, gone in ~0.6 s) with a rattle; the slam
  * (`sound`, at the pane, captioned) and, when `jump`, the sting; Leah's suit flickers and a burst
  * of snow tears the picture (renderer static share `scare`). The figure leans into the glass for
- * `hold` s, then is gone between two frames, under a second flicker. Over when the pane is still.
+ * `hold` s (`lean` m into it; 0 for a figure whose own take presses it to the glass, 1.7's
+ * A_SuitedFigure_SlamHit), then is gone between two frames, under a second flicker. Over when the pane is still.
  * A pane on a solid wall registers its `opening`: the figure is masked to it (ReflectionSlot).
  * Unreal: a Level Sequence on the window actor (pane transform track, figure visibility track,
  * the slam and sting on its audio track, the post-process static as a float track).
@@ -26,6 +27,7 @@ export function windowSlam(env: ScareEnv<WindowSlamScare>, slot?: ReflectionSlot
   const fig = target.figure;
   const hold = def.hold ?? D.hold;
   const shudder = def.shudder ?? D.shudder;
+  const leanIn = def.lean ?? D.lean;
   const rest = pane.position.clone();
   const figRest = fig.position.clone();
   // the pane's normal in its parent's space (its local z)
@@ -65,7 +67,7 @@ export function windowSlam(env: ScareEnv<WindowSlamScare>, slot?: ReflectionSlot
       touch(pane);
       // the figure leans its weight into the glass, then is gone
       if (!gone) {
-        const lean = Math.min(1, t / 0.12) * 0.03 + 0.008 * Math.sin(t * 1.7);
+        const lean = leanIn * (Math.min(1, t / 0.12) + 0.27 * Math.sin(t * 1.7));
         fig.position.copy(figRest).addScaledVector(toward, lean);
         touch(fig);
         if (t >= hold) {

@@ -9,7 +9,7 @@ import { ThreatPresence } from './shared/ThreatPresence';
 import { clonePS1, createPS1Material } from '../rendering/ps1Material';
 import { bakeEmitters } from '../rendering/lighting';
 import type { BakeEmitterDef } from '../data/schema';
-import { createGlowMaterial, setStaticCalm, staticFlicker } from '../assets/placeholderModels';
+import { createGlowMaterial, setFigureGlow, setStaticCalm, staticFlicker } from '../assets/placeholderModels';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
 import { SUIT_ASSETS } from '../suit/SuitOverlay';
 
@@ -251,6 +251,8 @@ export default class TestRoom extends BaseScene {
   private doorFanMat!: THREE.MeshLambertMaterial;
   private doorLeakMat!: THREE.MeshLambertMaterial;
   private doorGlassMat!: THREE.MeshLambertMaterial;
+  /** 0..1: the door's wired glass gone from lamp-lit to a dark mirror (while test_reflection runs). */
+  private glassMirror = 0;
   private readonly doorFan = 0.3;
   private readonly doorLeak = 0.75;
   private readonly doorGlass = 0.5;
@@ -778,6 +780,9 @@ export default class TestRoom extends BaseScene {
     this.slamFigure.visible = false;
     this.glassFigure = this.addModel('model.figure', [0, 0, 0], 0, { name: 'glass_figure' });
     this.glassFigure.visible = false;
+    // the one in the glass is lit by its own chest screen (cold), never a black cut-out against
+    // the lamp: a reflection of something in the room, not someone standing outside
+    setFigureGlow(this.glassFigure, 0.6);
 
     // Leah's body, for the cutscene's third-person shots only (an actor: hidden in play)
     this.leah = this.addModel('model.leah', [0, 0, 0], 0);
@@ -2105,7 +2110,11 @@ export default class TestRoom extends BaseScene {
     const shade = ds >= 0 && ds < 1 ? Math.sin(ds * Math.PI) * (calm ? 0.35 : 0.65) : 0;
     this.doorLeakMat.opacity = this.doorLeak * (1 - shade);
     this.doorFanMat.opacity = this.doorFan * (1 - shade);
-    this.doorGlassMat.emissiveIntensity = this.doorGlass * (1 - 0.6 * shade);
+    // while the reflection demo runs the lamp's light dies out of the glass (a slow dim, never a
+    // flash), so the pane turns into a dark mirror: what shows in it is behind her, in the room
+    const mirrorTo = ctx.scares.isRunning('test_reflection') ? 1 : 0;
+    this.glassMirror += Math.max(-dt / 0.6, Math.min(dt / 0.6, mirrorTo - this.glassMirror));
+    this.doorGlassMat.emissiveIntensity = this.doorGlass * (1 - 0.6 * shade) * (1 - 0.88 * this.glassMirror);
 
     // 4. red lamp: slow emergency pulse; fuse-box LED blinks
     const pulse = 0.72 + 0.28 * Math.sin(t * 2.4);

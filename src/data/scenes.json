@@ -2319,6 +2319,16 @@
           "unit": "s",
           "note": "the empty street held before she turns back"
         },
+        "glassLean": {
+          "value": 0.55,
+          "unit": "m",
+          "note": "Jump 1: as her eyes come up from the lock she leans in until her eye is this far from the door's glass (never back): the pane fills the view, the figure over her shoulder reads"
+        },
+        "doorHushDb": {
+          "value": -11,
+          "unit": "db",
+          "note": "Jump 1: the street's beds (rain, wind, tubes, sirens' rest) cut this far for the door beat, from her suit's drop to the whip-round: the silence before the scare, felt (her breath and body stay)"
+        },
         "blackHold": {
           "value": 1.8,
           "unit": "s",
@@ -3362,10 +3372,10 @@
           "note": "the door's peephole (the lens on the leaf's inside face, 1.55 m up): the interactable and the fisheye's eye sit here"
         },
         "apt_hall_figure": {
-          "pos": [4.75, 0, 3.3],
+          "pos": [4.25, 0, 3.5],
           "face": [1.65, 3.25],
           "model": "model.figure",
-          "note": "the thing at the end of the landing, just past the bulb's reach, facing her door (seen only through the peephole; gone after the blink)"
+          "note": "the thing at the end of the landing, just past the bulb's reach, facing her door (seen only through the peephole; gone after the blink). With the eye's lean toward the landing's east end (tuning peepEndYaw) it sits ~29 deg off the lens's axis, ~40 % of the fisheye's radius, not squeezed on its rim"
         },
         "apt_charger": {
           "pos": [2.45, 0.34, 2.33],
@@ -3377,10 +3387,14 @@
           "note": "the decoder box's LED clock on the TV cabinet's shelf (faces +X): the time of night"
         },
         "apt_slam_figure": {
-          "pos": [-0.3, 0.12, -2.66],
+          "pos": [-0.3, -0.12, -2.86],
           "face": [-0.3, 0],
           "model": "model.figure",
-          "note": "Jump 2: the figure hits the glass from outside, its chest at the pane (8 m above the street: nothing could stand there)"
+          "note": "Jump 2: the figure hits the glass from outside (8 m above the street: nothing could stand there). Its take A_SuitedFigure_SlamHit presses its palms, face and chest box 0.35 m in front of its feet (art/build_suited_figure.py SLAM_CONTACT), so this mark is 0.35 m behind the pane's outer face (z -2.505) and low enough that the face lands at her eye. x follows her along the sill (longNight.ts, clamped inside the pane)"
+        },
+        "apt_slam_lean": {
+          "pos": [-0.3, 0, -1.95],
+          "note": "Jump 2: where her feet go as she leans in to look out between the slats, the beat before the hit (her eye ~0.55 m from the glass, the radiator's front at her shins); only z is used, she keeps her x"
         }
       },
       "sounds": {
@@ -3642,8 +3656,8 @@
         {
           "id": "1_7_window",
           "shape": "box",
-          "pos": [-0.3, 0.9, -1.75],
-          "size": [1.7, 1.8, 1.1],
+          "pos": [-0.3, 0.9, -1.975],
+          "size": [1.7, 1.8, 0.65],
           "once": false,
           "actions": [
             {
@@ -3755,7 +3769,7 @@
         "peepAutoBlink": {
           "value": 8,
           "unit": "s",
-          "note": "she blinks on her own this long into the look-through"
+          "note": "she blinks on her own this long after the thing was first in the lens (peepSeenDot), never before she has seen it"
         },
         "peepFoundHold": {
           "value": 1.3,
@@ -3822,11 +3836,6 @@
           "unit": "s",
           "note": "held that long"
         },
-        "slamToBlack": {
-          "value": 2.4,
-          "unit": "s",
-          "note": "after the slam: she falls back, the picture goes"
-        },
         "windowNudge": {
           "value": 30,
           "unit": "s",
@@ -3836,6 +3845,66 @@
           "value": 0.07,
           "unit": "ratio",
           "note": "room air at night (linear)"
+        },
+        "peepEndYaw": {
+          "value": 40,
+          "unit": "deg",
+          "note": "the eye at the peephole favours the landing's east end (the stairs' way) by this much: the lens opens turned toward it and her look ranges round it, so the thing at the end is in the fisheye, not on its rim"
+        },
+        "slamLean": {
+          "value": 0.45,
+          "unit": "s",
+          "note": "Jump 2: her lean in to the glass (to apt_slam_lean) before the hit"
+        },
+        "peepSeenDot": {
+          "value": 0.6,
+          "unit": "ratio",
+          "note": "the peephole: the thing counts as in the lens once her look is within this dot of it (~53 deg); peepAutoBlink counts from then, never before"
+        },
+        "slamHeadLean": {
+          "value": 0.12,
+          "unit": "m",
+          "note": "Jump 2: her head on over the radiator past her feet as she leans in (her eye ~0.45 m from the glass)"
+        },
+        "slamRecoil": {
+          "value": 0.4,
+          "unit": "s",
+          "note": "Jump 2: she reels back off the glass over this long (her fall lands at 1.6x it, with the thud)"
+        },
+        "slamRecoilBack": {
+          "value": 0.45,
+          "unit": "m",
+          "note": "Jump 2: how far back from the glass she reels"
+        },
+        "slamRecoilPitch": {
+          "value": 10,
+          "unit": "deg",
+          "note": "Jump 2: her head thrown up by at least this much as she goes down (more if that is what it takes to keep the window in view from the floor)"
+        },
+        "slamRecoilRoll": {
+          "value": 5,
+          "unit": "deg",
+          "note": "Jump 2: the roll of her head as she falls"
+        },
+        "slamFallDrop": {
+          "value": 0.75,
+          "unit": "m",
+          "note": "Jump 2: how far her eye drops as her legs go (onto the floor, looking up at the window)"
+        },
+        "slamFallHold": {
+          "value": 0.8,
+          "unit": "s",
+          "note": "Jump 2: held low on the floor under the empty window before the cut"
+        },
+        "slamCutBlow": {
+          "value": 0.45,
+          "unit": "ratio",
+          "note": "Jump 2: the last blow on the glass the picture cuts to black on (sfx.scare.slam's volume)"
+        },
+        "slamJolt": {
+          "value": 1.25,
+          "unit": "deg",
+          "note": "Jump 2: the hit's jolt through her view at its first peak (~4 px at 320x240), rung down in ~0.3 s; half under REDUCE FLASHING"
         }
       }
     },
