@@ -510,6 +510,8 @@ html:not(.pixel-font) #hud {
   color: #8fae6f;
 }
 #phone .ph.ended .ph-clock {
+  /* LOST and the frozen clock stand apart: "LOST 01:00", never "LOST01:00" */
+  margin-left: calc(var(--u) * 4);
   animation: hud-blink 1s steps(1) infinite;
 }
 #phone .ph.ended .ph-sig i {
