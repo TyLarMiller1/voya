@@ -7,6 +7,14 @@
  * it, so scene code needs no `?? [x, y, z]` copy of a row (ENG r10 #5: the fallback copies were
  * a second source of truth).
  *
+ * Beyond the BaseScene readers it follows the wrappers and loops Phase 4's scenes read through: a
+ * scene's own tuning reader (`this.tv('k', 1)`, `this.tune(...)`, a local `t('k', 1)` / `v('k', 1)`),
+ * `[key, fallback]` tuning tables (`const TUNING: [string, number][]`, `for (const [k, f] of [...])`),
+ * `this.playSound('id')` and literal lists fed to playSound / soundAt, `scareTargetDef('name')`, and
+ * the ids a scene names in other files: dialogue line ids (`'1_6_040_sound'`), sequences
+ * (`dialogue.play('id')`), scares (`scares.play('id')`, also through a file constant) and
+ * objectives (`objectives.set('id')`).
+ *
  * Also: the cast table and character fill rigs (scenes.json `cast`, `characterLights`):
  * validation and the BaseScene readers.
  */
@@ -42,6 +50,11 @@ describe('scene code reads only data rows that exist', () => {
     tuning: (n: string) => scenes.some((s) => !!s.tuning && Object.prototype.hasOwnProperty.call(s.tuning, n)),
     characterLight: (n: string) => scenes.some((s) => !!s.characterLights?.[n]),
     cast: (n: string) => scenes.some((s) => !!s.cast?.[n]),
+    scareTarget: (n: string) => scenes.some((s) => !!s.scareTargets?.[n]),
+    sequence: (n: string) => !!d.dialogue.sequences[n],
+    line: (n: string) => Object.values(d.dialogue.sequences).some((q) => q.lines.some((l) => l.id === n)),
+    scare: (n: string) => !!d.scares?.scares[n],
+    objective: (n: string) => !!d.objectives.objectives[n],
   };
   const CALLS: [RegExp, keyof typeof has][] = [
     [/\bthis\.mark\(\s*'([A-Za-z0-9_]+)'/g, 'mark'],
@@ -52,10 +65,52 @@ describe('scene code reads only data rows that exist', () => {
     [/\bthis\.tuningValue\(\s*'([A-Za-z0-9_]+)'/g, 'tuning'],
     [/\bthis\.characterLight\(\s*'([A-Za-z0-9_]+)'/g, 'characterLight'],
     [/\bthis\.castMember\(\s*'([A-Za-z0-9_]+)'/g, 'cast'],
+    // a scene's own tuning wrappers: this.tv / this.tune, a local t / v, always with a numeric fallback
+    [/(?:\bthis\.(?:tv|tune)|(?<![.\w])[tv])\(\s*'([A-Za-z0-9_]+)'\s*,\s*-?[0-9.]/g, 'tuning'],
+    [/\bthis\.playSound\(\s*'([A-Za-z0-9_]+)'/g, 'sound'],
+    [/\bthis\.scareTargetDef\(\s*'([A-Za-z0-9_]+)'/g, 'scareTarget'],
+    [/\bdialogue\.play\(\s*'([A-Za-z0-9_]+)'/g, 'sequence'],
+    // dialogue line ids (`<scene>_<nnn>_<speaker>`) anywhere: case labels, playLine, onCallLine checks
+    [/'((?:p\d|\d_\d+b?)_\d{3}_[a-z]+)'/g, 'line'],
+    [/\bscares\.(?:play|played|isRunning|stop)\(\s*'([A-Za-z0-9_]+)'/g, 'scare'],
+    [/\bobjectives\.set\(\s*'([A-Za-z0-9_]+)'/g, 'objective'],
   ];
+  /** The `[key, fallback]` rows of a tuning table: `[string, number][] = [...]` or `for (const [k, f] of [...])`. */
+  function tuningTables(src: string): string[] {
+    const out: string[] = [];
+    for (const m of src.matchAll(/(?:\[string, number\]\[\]\s*=\s*|for \(const \[\w+, \w+\] of )\[/g)) {
+      let depth = 0;
+      let end = m.index! + m[0].length - 1;
+      for (let i = end; i < src.length; i++) {
+        if (src[i] === '[') depth++;
+        else if (src[i] === ']' && --depth === 0) {
+          end = i;
+          break;
+        }
+      }
+      for (const t of src.slice(m.index!, end).matchAll(/\[\s*'([A-Za-z0-9_]+)'\s*,\s*-?[0-9.]+\s*\]/g)) out.push(t[1]);
+    }
+    return out;
+  }
+  /** Literal lists a loop feeds to playSound / soundAt: `for (const id of ['a', 'b']) this.playSound(id ...`. */
+  function soundLists(src: string): string[] {
+    const out: string[] = [];
+    for (const m of src.matchAll(/for \(const (\w+) of \[([^\]]*)\]\)[^;]*?this\.(?:playSound|soundAt)\(\s*\1\b/g)) {
+      for (const t of m[2].matchAll(/'([A-Za-z0-9_]+)'/g)) out.push(t[1]);
+    }
+    return out;
+  }
+  /** Scare ids through a file constant: `const DOOR_SCARE = '…'` used as `scares.play(DOOR_SCARE)`. */
+  function scareConsts(src: string): string[] {
+    const consts = new Map<string, string>();
+    for (const m of src.matchAll(/\bconst ([A-Z_][A-Z0-9_]*)\s*=\s*'([A-Za-z0-9_]+)'/g)) consts.set(m[1], m[2]);
+    const out: string[] = [];
+    for (const m of src.matchAll(/\bscares\.(?:play|played|isRunning|stop)\(\s*([A-Z_][A-Z0-9_]*)\b/g)) if (consts.has(m[1])) out.push(consts.get(m[1])!);
+    return out;
+  }
   const sources = [...files(join(ROOT, 'src', 'scenes')), ...files(join(ROOT, 'src', 'sets'))].map((p) => ({ p: p.slice(ROOT.length + 1), src: readFileSync(p, 'utf8') }));
 
-  it('every mark, spawn, light, sound, tuning key, fill rig and cast id a scene names by a literal exists', () => {
+  it('every mark, spawn, light, sound, tuning key, fill rig, cast id, scare target, line, sequence, scare and objective a scene names by a literal exists', () => {
     const missing: string[] = [];
     let n = 0;
     for (const { p, src } of sources) {
@@ -65,9 +120,39 @@ describe('scene code reads only data rows that exist', () => {
           if (!has[kind](m[1])) missing.push(`${p}: ${kind} "${m[1]}"`);
         }
       }
+      for (const [names, kind] of [[tuningTables(src), 'tuning'], [soundLists(src), 'sound'], [scareConsts(src), 'scare']] as const) {
+        for (const name of names) {
+          n++;
+          if (!has[kind](name)) missing.push(`${p}: ${kind} "${name}"`);
+        }
+      }
     }
     expect(n).toBeGreaterThan(50);
     expect(missing).toEqual([]);
+  });
+
+  it('the wrappers are seen: a renamed row behind tv / playSound / a tuning table / a line id / a scare constant fails', () => {
+    // each probe is one shape the scan must catch, with a name no data row has
+    const probes: [string, keyof typeof has][] = [
+      [`const x = this.tv('noSuchKey', 2);`, 'tuning'],
+      [`const T: [string, number][] = [['noSuchKey', 1], ['alsoMissing', 0.5]];`, 'tuning'],
+      [`for (const [k, f] of [['noSuchKey', 1]] as const) this.tv(k, f);`, 'tuning'],
+      [`this.playSound('no_such_sound');`, 'sound'],
+      [`for (const id of ['no_such_sound']) this.playSound(id, {});`, 'sound'],
+      [`case '1_6_990_nobody':`, 'line'],
+      [`const S = 'no_such_scare'; void ctx.scares.play(S);`, 'scare'],
+      [`ctx.objectives.set('no_such_objective');`, 'objective'],
+      [`this.scareTargetDef('no_such_target');`, 'scareTarget'],
+    ];
+    for (const [src, kind] of probes) {
+      const names: string[] = [];
+      for (const [re, k] of CALLS) if (k === kind) for (const m of src.matchAll(re)) names.push(m[1]);
+      if (kind === 'tuning') names.push(...tuningTables(src));
+      if (kind === 'sound') names.push(...soundLists(src));
+      if (kind === 'scare') names.push(...scareConsts(src));
+      expect(names.length, src).toBeGreaterThan(0);
+      expect(names.every((nm) => !has[kind](nm)), src).toBe(true);
+    }
   });
 
   it('every set row a scene names (setEntry / setPos, a literal or a file constant) exists in that set', () => {

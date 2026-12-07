@@ -3406,6 +3406,58 @@
     "Note": "Jump 2: the figure hits the glass from outside, its chest at the pane (8 m above the street: nothing could stand there)"
   },
   {
+    "Name": "1_7__apt_slam_look",
+    "Scene": "1_7",
+    "Mark": "apt_slam_look",
+    "Location": {
+      "X": 250,
+      "Y": -30,
+      "Z": 145
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Jump 2: the point on the window's pane she has to look at from the sill (where the body hits; the slam sound plays there too, sounds.window_slam)"
+  },
+  {
+    "Name": "1_7__apt_landing_bulb",
+    "Scene": "1_7",
+    "Mark": "apt_landing_bulb",
+    "Location": {
+      "X": -325,
+      "Y": 160,
+      "Z": 250
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the landing's bare bulb over her door (sets.json apartment_landing row landing_bulb, its pivot)"
+  },
+  {
     "Name": "1_8__apt_door",
     "Scene": "1_8",
     "Mark": "apt_door",

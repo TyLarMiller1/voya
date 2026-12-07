@@ -217,7 +217,8 @@ export class ScareSystem implements System {
     }
   }
 
-  onSceneEnter(scene: GameScene): void {
+  /** Before the scene's enter(): its scares are in scope there (a scene may play or check one in enter()). */
+  prepareScene(scene: GameScene): void {
     this.sceneId = scene.id;
     this.playedVisit.clear();
   }

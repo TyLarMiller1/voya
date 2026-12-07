@@ -21,6 +21,10 @@ export class ObjectiveSystem implements System {
     this.ctx = ctx;
   }
 
+  /**
+   * After the scene's enter() by design: the scene's scenes.json objective overwrites one set in
+   * enter() (a scene that wants another objective at its start sets it after a wait, or in data).
+   */
   onSceneEnter(scene: GameScene): void {
     if (scene.def.objective) this.set(scene.def.objective);
   }

@@ -329,10 +329,14 @@ export class Game {
     renderer.onContextLost = () => {
       console.warn('[game] WebGL context lost: paused behind NO SIGNAL until the browser restores it');
       this.pause.onContextLost();
+      // the frames across the loss never count as visible hitches (FrameStats)
+      ctx.frameStats.interrupt();
     };
     renderer.onContextRestored = () => {
       console.warn('[game] WebGL context restored: carrying on');
       this.pause.onContextRestored();
+      // nor does the first frame back, which re-uploads every resource (like a scene's first fade-in frame)
+      ctx.frameStats.interrupt();
     };
 
     // A refused pointer lock (Chrome refuses a re-lock within ~1 s of Esc, and
@@ -611,6 +615,8 @@ export class Game {
 
       const scene = ctx.scenes.current;
       if (scene && !ctx.renderer.contextLost) {
+        // the frame's draw count starts here: a scene's extra passes in beforeRender count with the scene's own
+        ctx.renderer.beginFrame();
         // view-dependent work on the camera pose this frame draws (the player and cutscenes have moved it)
         scene.beforeRender?.(ctx);
         ctx.player.arms.beforeRender();

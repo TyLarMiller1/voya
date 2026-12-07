@@ -207,6 +207,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_3__sirenRise,1_3,sirenRise,5,s,the curfew sirens swell up out of the street's quiet
 1_3__suitAfterSirens,1_3,suitAfterSirens,2.8,s,the sirens' start to her suit switching itself on
 1_3__callAfterSuit,1_3,callAfterSuit,4.5,s,the suit coming on to Peter's call ringing
+1_3__callResumeAfter,1_3,callResumeAfter,2.5,s,a checkpoint restore that cut Peter's call short: he rings again this long after the entry and the call picks up at the line she was hearing
 1_3__windowsOutFrom,1_3,windowsOutFrom,2,s,"after the sirens start, the first lit window goes dark"
 1_3__windowsOutTo,1_3,windowsOutTo,26,s,and the last of the curfew windows
 1_3__nightDim,1_3,nightDim,0.5,ratio,fog and sky at the end of the route against the dusk at Okoye's step
@@ -276,6 +277,10 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_5__bedRoom,1_5,bedRoom,0.08,ratio,room air bed (linear)
 1_5__steamKettle,1_5,steamKettle,1,ratio,the kettle's steam at the boil
 1_5__steamMug,1_5,steamMug,0.45,ratio,the tea's steam
+1_5__tvCardIdent,1_5,tvCardIdent,7.5,s,"the set that will not turn off: the channel ident card's hold, the first card of its night cycle"
+1_5__tvCardUnity,1_5,tvCardUnity,6.2,s,the Unity Night card's hold
+1_5__tvCardIdentAgain,1_5,tvCardIdentAgain,5.4,s,"the ident again, shorter (the cycle never repeats evenly)"
+1_5__tvCardCount,1_5,tvCardCount,6.8,s,"the countdown card's hold, then back to the ident"
 1_5__figureHeadUp,1_5,figureHeadUp,28,deg,the figure's head bent back toward her window
 1_5__figureNeckUp,1_5,figureNeckUp,12,deg,and its neck
 1_5__suitRate,1_5,suitRate,1.07,ratio,the suit's standby hiss rises this much (playback rate) once she has seen it
@@ -289,6 +294,10 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_6__bedRoom,1_6,bedRoom,0.08,ratio,room air bed (linear)
 1_6__steamKettle,1_6,steamKettle,1,ratio,the kettle's steam at the boil
 1_6__steamMug,1_6,steamMug,0.45,ratio,the tea's steam
+1_6__tvCardIdent,1_6,tvCardIdent,7.5,s,"the set that will not turn off: the channel ident card's hold, the first card of its night cycle"
+1_6__tvCardUnity,1_6,tvCardUnity,6.2,s,the Unity Night card's hold
+1_6__tvCardIdentAgain,1_6,tvCardIdentAgain,5.4,s,"the ident again, shorter (the cycle never repeats evenly)"
+1_6__tvCardCount,1_6,tvCardCount,6.8,s,"the countdown card's hold, then back to the ident"
 1_6__lineStatic,1_6,lineStatic,0.07,ratio,"his suit's static on the line from the silence on (linear, through the phone's loudspeaker)"
 1_6__lineStepsSilence,1_6,lineStepsSilence,1.35,ratio,his footsteps rise by this in the silence
 1_6__bedsSilence,1_6,bedsSilence,0.6,ratio,the room's beds fall to this in the silence (over 6 s)
@@ -333,6 +342,13 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_7__slamToBlack,1_7,slamToBlack,2.4,s,"after the slam: she falls back, the picture goes"
 1_7__windowNudge,1_7,windowNudge,30,s,re-show the window objective's hint after this long
 1_7__bedRoom,1_7,bedRoom,0.07,ratio,room air at night (linear)
+1_7__timeCutBeds,1_7,timeCutBeds,0.35,ratio,a time cut: the room's beds sink to this share of their levels as the picture goes to black
+1_7__timeCutBedsFade,1_7,timeCutBedsFade,2,s,over this long
+1_7__timeCutFade,1_7,timeCutFade,2.2,s,the fade to black into a time cut
+1_7__unpluggedBeds,1_7,unpluggedBeds,0.6,ratio,"after the suit dies: the room's beds at this share, quieter than they have been all night"
+1_7__unpluggedBedsFade,1_7,unpluggedBedsFade,0.6,s,over this long
+1_7__couchPitch,1_7,couchPitch,-4.584,deg,"after the first time cut, her eyes on the room from by the couch, a little down"
+1_7__slamRecoil,1_7,slamRecoil,3.438,deg,Jump 2: her head snaps back from the glass by this much as the figure hits
 1_8__eyeSeated,1_8,eyeSeated,82,cm,her eye height sitting on the floor against the couch
 1_8__openFade,1_8,openFade,4.5,s,the grey coming up from black
 1_8__ringAfter,1_8,ringAfter,4,s,from the picture to the first ring

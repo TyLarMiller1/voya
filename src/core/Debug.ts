@@ -54,7 +54,7 @@ export class Debug {
     if (!this.allowed) return;
     const ctx = this.ctx;
     const inp = ctx.input;
-    // PS1Renderer captures the scene pass alone (it resets the counters each frame).
+    // the frame's scene passes summed (Renderer.beginFrame resets the counters; a mirror or lens pass counts)
     const info = ctx.renderer.info;
     this.calls = info.drawCalls;
     this.tris = info.triangles;
