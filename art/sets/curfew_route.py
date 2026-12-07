@@ -343,6 +343,10 @@ r('tenement_b', (-6.5, PY, 15.5), 90, 'her_street', scale=[0.8333, 1, 1])
 # the site gate in the hoarding across her footway at the jersey barriers: left open tonight
 r('hoarding', (6.2, PY, 10.45), 90, 'her_street', name='site_gate')
 r('street_lamp', (-3.72, PY, 15.5), 90, 'her_street', emit='lamp', name='lamp_her_south')
+# the glazed light in her street door (SM_DoorGlass_Street), over SM_Tenement_A's painted door: 1.5 cm proud of
+# the recess back (local z -0.35), its bead's foot 1.35 m up the door (the door's foot is the stoop top, 0.9);
+# its glass is the `glass` emit slot (1.3: the street behind her in it, and the figure)
+r('door_glass_street', (6.845, PY + 0.9 + 1.35, 0), -90, 'her_street', emit='glass', name='leah_door_glass')
 
 # ---------------------------------------------------------------- names for the scene
 
@@ -404,11 +408,82 @@ bake.append({'id': 'okoye_spill', 'pos': [31.0, 1.3, -53.3], 'radius': 4.2, 'col
 # her stoop's lamp over the door
 bake.append({'id': 'stoop', 'pos': [6.0, 3.9, 0.0], 'radius': 4.0, 'color': [0.9, 0.62, 0.3], 'wrap': 0.3, 'pow': 1.6, 'note': "the bulb over her building's door: the stoop, the railings, the reveal"})
 # the alley's bulb over a side door (the figure stands under it)
-bake.append({'id': 'alley_bulb', 'pos': [64.0, 3.0, -16.6], 'radius': 5.0, 'color': [0.55, 0.62, 0.5], 'wrap': 0.3, 'pow': 1.5, 'note': "a caged bulb over a side door at the alley's end: a cold green-white pool on the wall the figure faces"})
+bake.append({'id': 'alley_bulb', 'pos': [66.0, 3.1, -14.3], 'radius': 5.0, 'color': [0.55, 0.62, 0.5], 'wrap': 0.3, 'pow': 1.5, 'note': "a caged bulb over a side door at the alley's end: a cold green-white pool on the wall the figure faces"})
 # the checkpoint's work lamp (the road-works trailer)
 bake.append({'id': 'checkpoint', 'pos': [16.0, 2.4, -47.0], 'radius': 7.0, 'color': [0.95, 0.5, 0.18], 'wrap': 0.3, 'pow': 1.5, 'note': "the road-works trailer's amber lamp at the checkpoint"})
 # the billboard's tubes over the lot
 bake.append({'id': 'billboard', 'pos': [15.5, 7.0, 39.4], 'radius': 9.0, 'color': [0.35, 0.42, 0.5], 'wrap': 0.3, 'dir': [0, 0, -1], 'pow': 1.4, 'note': "Halcyon's billboard lit over the lot: a cold wash on the fence and the footway"})
+
+# ---------------------------------------------------------------- glow decals (night)
+
+# Light on the wet street and in the windows: scenes merge each glow into one additive decal mesh
+# (one draw call), so a glow here is a list of quads. Variant "night".
+glows = []
+
+
+def turn(x0, z0, rot, lx, lz):
+    a = math.radians(rot)
+    return x0 + lx * math.cos(a) + lz * math.sin(a), z0 - lx * math.sin(a) + lz * math.cos(a)
+
+
+pools, sheen = [], []
+for p in rows:
+    if p['asset'] != C + 'street_lamp':
+        continue
+    x, y, z = p['pos']
+    rot = p.get('rotY', 0)
+    hx, hz = turn(x, z, rot, 0.0, 1.85)
+    # the pool on the road under the head (road level), and its spill back over the footway (footway top)
+    pools.append({'size': [6.4, 6.4], 'pos': [round(hx, 3), 0.012, round(hz, 3)], 'rx': -90, 'c': round(0.8 + 0.2 * rng.random(), 2)})
+    fx, fz = turn(x, z, rot, 0.0, -1.2)
+    sheen.append({'size': [5.6, 2.6], 'pos': [round(fx, 3), 0.163, round(fz, 3)], 'rx': -90, 'ry': rot, 'c': round(0.75 + 0.25 * rng.random(), 2)})
+glows.append({'id': 'lamp_pools', 'color': '#ff9a40', 'opacity': 0.3, 'falloff': 'radial', 'variant': 'night', 'quads': pools,
+              'note': 'the sodium pool on the wet road under every lamp head'})
+glows.append({'id': 'lamp_footway', 'color': '#ff9c48', 'opacity': 0.2, 'falloff': 'radial', 'variant': 'night', 'quads': sheen,
+              'note': "each lamp's spill back over its footway, kerb to wall"})
+
+# Lit windows: SM_Tenement_A / _B and the shopfronts' upper floors (window centres in the facade's frame:
+# x along the front, y up from the pivot; the glass 0.14 m behind the front). Seeded: about one in four lit
+# warm, one in twelve TV-blue; a third of the warm ones are switched off as the curfew sirens start.
+WINDOWS = {
+    'tenement_a': [(x, 0.9 + 3 * fl + 0.75 + 0.875, 1.0, 1.75) for fl in range(4) for x in (-2.6, 0.0, 2.6) if not (fl == 0 and x == 0.0)],
+    'tenement_b': [(1.2, 1.0 + 0.85, 1.1, 1.7)] + [(x, 0.3 + 3 * fl + 0.8 + 0.85, 1.0, 1.7) for fl in range(1, 4) for x in (-1.6, 1.4)],
+}
+for k in ('shopfront_pawn', 'shopfront_laundry', 'shopfront_shuttered'):
+    WINDOWS[k] = [(x, 3.9 + 0.35 + 3 * fl + 0.7 + 0.85, 1.0, 1.7) for fl in range(2) for x in (-2.6, 0.0, 2.6)]
+warm, tv, out = [], [], []
+wrng = random.Random(1313)
+for p in rows:
+    kind = p['asset'][len(C):]
+    if kind not in WINDOWS or p.get('name') == 'leah_building':
+        continue
+    x0, y0, z0 = p['pos']
+    rot = p.get('rotY', 0)
+    sx = p.get('scale', [1, 1, 1])[0]
+    for (lx, ly, w, h) in WINDOWS[kind]:
+        r_ = wrng.random()
+        if r_ > 0.34:
+            continue
+        wx, wz = turn(x0, z0, rot, lx * sx, -0.12)
+        q = {'size': [round(w * sx * 0.92, 3), round(h * 0.94, 3)], 'pos': [round(wx, 3), round(y0 + ly, 3), round(wz, 3)], 'ry': rot, 'c': round(0.55 + 0.45 * wrng.random(), 2)}
+        if r_ < 0.06:
+            tv.append(q)
+        elif r_ < 0.15:
+            out.append(q)
+        else:
+            warm.append(q)
+glows.append({'id': 'windows_warm', 'color': '#ffb060', 'opacity': 0.26, 'falloff': 'flat', 'variant': 'night', 'quads': warm,
+              'note': 'lamplit rooms behind curtains, upstairs along the route'})
+glows.append({'id': 'windows_tv', 'color': '#7fa6ff', 'opacity': 0.2, 'falloff': 'flat', 'variant': 'night', 'quads': tv,
+              'note': "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"})
+glows.append({'id': 'windows_curfew', 'color': '#ffb060', 'opacity': 0.26, 'falloff': 'flat', 'variant': 'night', 'quads': out,
+              'note': 'rooms lit until the curfew sirens: the scene puts them out as the wail starts'})
+glows.append({'id': 'stoop_pool', 'color': '#ffae60', 'opacity': 0.34, 'falloff': 'radial', 'variant': 'night',
+              'quads': [{'size': [3.6, 3.0], 'pos': [4.9, 0.163, 0.0], 'rx': -90, 'ry': 90}], 'note': "the bulb over her door, on the footway at the foot of her stoop"})
+glows.append({'id': 'alley_pool', 'color': '#bfe0c4', 'opacity': 0.26, 'falloff': 'radial', 'variant': 'night',
+              'quads': [{'size': [3.4, 3.0], 'pos': [65.2, 0.163, -15.0], 'rx': -90}], 'note': "the alley's caged bulb on the slabs where the figure stands"})
+glows.append({'id': 'billboard_wash', 'color': '#a8c0d8', 'opacity': 0.12, 'falloff': 'radial', 'variant': 'night',
+              'quads': [{'size': [12.0, 6.0], 'pos': [15.5, 0.163, 36.5], 'rx': -90}], 'note': "Halcyon's billboard tubes on the lot's slabs"})
 
 # ---------------------------------------------------------------- write
 
@@ -417,13 +492,14 @@ set_def = {
     'cullCell': 6,
     'cull': cull,
     'bake': {'night': bake},
+    'glows': glows,
     'placements': rows,
 }
 
 
 def dumps_set(s):
     out = ['    "curfew_route": {']
-    keys = ['frame', 'cullCell', 'cull', 'bake', 'placements']
+    keys = ['frame', 'cullCell', 'cull', 'bake', 'glows', 'placements']
     for i, k in enumerate(keys):
         comma = ',' if i < len(keys) - 1 else ''
         if k == 'cull':
@@ -441,6 +517,10 @@ def dumps_set(s):
             out.append(',\n'.join('          ' + json.dumps(b) for b in s['bake']['night']))
             out.append('        ]')
             out.append('      }' + comma)
+        elif k == 'glows':
+            out.append('      "glows": [')
+            out.append(',\n'.join('        ' + json.dumps(g) for g in s['glows']))
+            out.append('      ]' + comma)
         elif k == 'placements':
             out.append('      "placements": [')
             out.append(',\n'.join('        ' + json.dumps(p) for p in s['placements']))
@@ -461,4 +541,4 @@ text = text[: tail.start()] + ',\n' + dumps_set(set_def) + text[tail.start():]
 json.loads(text)
 with open(SETS, 'w') as f:
     f.write(text)
-print(f'curfew_route: {len(rows)} rows ({len(copied)} from main_street), {len(bake)} bake emitters')
+print(f'curfew_route: {len(rows)} rows ({len(copied)} from main_street), {len(bake)} bake emitters, glows ' + ', '.join(f"{g['id']} {len(g['quads'])}" for g in glows))

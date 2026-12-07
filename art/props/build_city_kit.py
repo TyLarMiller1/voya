@@ -35,7 +35,8 @@ Pieces (SM_<Name>; metres, Z up, the front faces -Y):
             SM_Car_Sedan, SM_Car_Sedan_B (flat front tyre, sunk), SM_Car_Covered,
             SM_Fence_ChainLink (3 m site panel on concrete feet), SM_Barrier_Jersey,
             SM_Barrier_Crowd, SM_RoadWorks, SM_Cone, SM_Scaffold_Bay, SM_Hoarding, SM_Hydrant,
-            SM_TrashCan, SM_BinBags, SM_Newsbox, SM_Tree_Bare, SM_StreetSign_Main
+            SM_TrashCan, SM_BinBags, SM_Newsbox, SM_Tree_Bare, SM_StreetSign_Main,
+            SM_DoorGlass_Street (the glazed light in Leah's street door: emit_glass, SOCKET_Glass)
   decals    SM_Decal_Hopscotch, SM_Decal_Puddle_A, SM_Decal_Puddle_B (flat, 1.2 cm proud)
 
 Every solid piece carries UCX_<name>_NN boxes that hug what is seen; baked AO in the Col
@@ -1652,6 +1653,33 @@ def bus_burned(mats, coll):
 
 # ---------------------------------------------------------------------------
 
+def door_glass(mats, coll):
+    """
+    SM_DoorGlass_Street: the glazed light in a tenement street door, the one Leah unlocks at the
+    end of 1.3 (set over SM_Tenement_A's painted door, 1.5 cm proud of its recess back, above
+    the lock rail). A timber bead round a 0.64 x 0.7 m light; the glass itself is the emit_glass
+    part (dark sash glass from the atlas), so a scene can give it a material of its own: 1.3
+    puts the street behind her in it, and once the figure (Jump 1, the reflection scare).
+    Pivot: the bottom of the bead, centred (base centre). SOCKET_Glass: the glass's centre, on
+    its face. No collider: it sits inside the door recess's own (SM_Tenement_A).
+    """
+    name = 'SM_DoorGlass_Street'
+    W, H, B, Dp = 0.64, 0.7, 0.05, 0.03
+    m = KMesh(density=48)
+    m.use(KIT)  # noqa: F405
+    # the bead: four battens, mitred square, proud of the glass
+    m.box(V(0, -Dp / 2, B / 2), (W + 2 * B, Dp, B), K_TRIM, seed=1)  # noqa: F405
+    m.box(V(0, -Dp / 2, H + 1.5 * B), (W + 2 * B, Dp, B), K_TRIM, seed=2)  # noqa: F405
+    m.box(V(-W / 2 - B / 2, -Dp / 2, B + H / 2), (B, Dp, H), K_TRIM, seed=3)  # noqa: F405
+    m.box(V(W / 2 + B / 2, -Dp / 2, B + H / 2), (B, Dp, H), K_TRIM, seed=4)  # noqa: F405
+    e = KMesh(density=48)
+    e.use(KIT)  # noqa: F405
+    z0, z1 = B, B + H
+    e.qn([V(-W / 2, -0.008, z0), V(W / 2, -0.008, z0), V(W / 2, -0.008, z1), V(-W / 2, -0.008, z1)], K_WIN_A, (0, -1, 0))  # noqa: F405
+    emit = e.to_object('emit_glass', mats, coll)
+    return finish(m, name, mats, [], coll, socks=[('SOCKET_Glass', (0, -0.008, B + H / 2))], emits=[emit])
+
+
 def materials(imgs):
     mats = {}
     for slot, (mn, img) in enumerate(zip(MAT_NAMES, imgs)):  # noqa: F405
@@ -1708,6 +1736,7 @@ BUILDERS = [
     lambda M, C: decal(M, C, 'SM_Decal_Puddle_A', C_PUDDLE_A, 2.6, 1.3),  # noqa: F405
     lambda M, C: decal(M, C, 'SM_Decal_Puddle_B', C_PUDDLE_B, 2.2, 1.1),  # noqa: F405
     lambda M, C: bus_burned(M, C),
+    lambda M, C: door_glass(M, C),
 ]
 
 # AO bake settings by piece: (distance, strength, lift)
