@@ -70,6 +70,10 @@ export interface NightTune {
 const _v = new THREE.Vector3();
 const _fwd = new THREE.Vector3();
 const _cam = new THREE.Vector3();
+const _ray = new THREE.Ray();
+const _glass = new THREE.Box3();
+/** Slack round the glazing for the window look (m): the frame and the sash bars do not hide the street. */
+const GLASS_SLACK = 0.08;
 
 /** A thumb turn tried: a twist that holds and springs back (a = seconds since the try); as 1.1. */
 function twist(a: number): number {
@@ -391,14 +395,25 @@ export abstract class NightApartmentScene extends BaseScene {
     for (let i = 0; i < this.beds.length; i++) this.beds[i][0].setVolume(this.beds[i][1] * k, s);
   }
 
-  /** Whether she stands at the window looking at `target` (inside the window box, the view within windowDot of it). */
+  /**
+   * Whether she stands in the window bay looking at `target`: inside the bay's box (`<id>_window`, the
+   * whole bay from wall to wall of the recess), the view within windowDot of it, and the line from her
+   * eye to it passing through the glazing (ApartmentSet.windowGlass, a few cm of slack), so from the
+   * side of the bay it counts only where the street can really be seen.
+   */
   protected lookingAt(target: THREE.Vector3, dot = this.tune.windowDot): boolean {
     if (!this.ctx.triggers.isInside(`${this.id}_window`)) return false;
     const cam = this.ctx.activeCamera;
     cam.getWorldPosition(_cam);
     cam.getWorldDirection(_fwd);
     _v.copy(target).sub(_cam).normalize();
-    return _fwd.dot(_v) >= dot;
+    if (_fwd.dot(_v) < dot) return false;
+    const glass = this.set.windowGlass;
+    if (glass.isEmpty()) return true;
+    _ray.origin.copy(_cam);
+    _ray.direction.copy(_v);
+    _glass.copy(glass).expandByScalar(GLASS_SLACK);
+    return _ray.intersectsBox(_glass);
   }
 
   /** Whether the street could be in view at all (her view within ~50 deg of the window): the subclass places things only unseen. */

@@ -202,6 +202,23 @@ describe('DialogueSystem', () => {
     expect(hiss.stop).toHaveBeenCalled(); // the line closes with the call
   });
 
+  it('dropLine: the open line dies and the panel stops counting (ended, clock frozen); no-op while it rings', async () => {
+    const { d, ctx, played, run } = setup(PHONE_SOUNDS);
+    const pressed = presses(ctx);
+    void d.play('ringing');
+    await loaded();
+    run(0.1);
+    d.dropLine(); // still ringing: nothing to drop
+    expect(ctx.hud.showPhone).toHaveBeenLastCalledWith('PETER', 'incoming');
+    pressed.add('phone');
+    run(1 / 60);
+    pressed.clear();
+    const hiss = played.find((p) => p.id === LINE_SOUND)!;
+    d.dropLine();
+    expect(hiss.stop).toHaveBeenCalled();
+    expect(ctx.hud.showPhone).toHaveBeenLastCalledWith('PETER', 'ended');
+  });
+
   it('unanswered: rings out after maxRings (MISSED, onMissed), Phone calls back (CALLING, ring-back in the earpiece), then onAnswer and the lines', async () => {
     const { d, ctx, lines, played, run, actions, removed } = setup(PHONE_SOUNDS);
     const pressed = presses(ctx);

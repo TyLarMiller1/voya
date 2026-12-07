@@ -47,9 +47,11 @@ export interface PromptOptions {
 
 /**
  * Phone panel state: the status word comes from ui.json hud (phoneIncoming / phoneDialing / phoneConnected / phoneMissed /
- * phoneNoAnswer). 'noAnswer': a call Leah made rang out (1.7's redials); drawn like 'missed' (the word held still).
+ * phoneNoAnswer / phoneEnded). 'noAnswer': a call Leah made rang out (1.7's redials); drawn like 'missed' (the word held
+ * still). 'ended': the far end dropped mid-call (1.6, DialogueSystem.dropLine): the clock stops where the line died and
+ * blinks beside the status word, the signal bars go dark; it stays until the scene takes the panel down.
  */
-export type PhoneState = 'incoming' | 'dialing' | 'connected' | 'missed' | 'noAnswer';
+export type PhoneState = 'incoming' | 'dialing' | 'connected' | 'missed' | 'noAnswer' | 'ended';
 
 /**
  * Integer HUD scale for a 4:3 view: CSS pixels per HUD pixel, so every
@@ -204,7 +206,7 @@ export class Hud {
   private phoneShown = -1;
   private phoneState: PhoneState | null = null;
   /** Status words by phone state, from ui.json hud. */
-  private phoneWords: Record<PhoneState, string> = { incoming: 'INCOMING', dialing: 'CALLING', connected: 'CONNECTED', missed: 'MISSED', noAnswer: 'NO ANSWER' };
+  private phoneWords: Record<PhoneState, string> = { incoming: 'INCOMING', dialing: 'CALLING', connected: 'CONNECTED', missed: 'MISSED', noAnswer: 'NO ANSWER', ended: 'LOST' };
   /** ui.json hud.phoneMessage: how a text message is announced to a screen reader (showMessage). */
   private messageWord = 'MESSAGE';
   /** The text message's plate in the subtitle band (showMessage), its remover and its words; null when none. */
@@ -396,7 +398,7 @@ export class Hud {
     this.objLabel.textContent = ui.objective;
     this.lockHint.textContent = ui.lockHint;
     this.tuneHintText = ui.tuneHint;
-    this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected, missed: ui.phoneMissed, noAnswer: ui.phoneNoAnswer ?? 'NO ANSWER' };
+    this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected, missed: ui.phoneMissed, noAnswer: ui.phoneNoAnswer ?? 'NO ANSWER', ended: ui.phoneEnded ?? 'LOST' };
     this.messageWord = ui.phoneMessage;
     this.phoneHintText = { answer: ui.phoneAnswer, callBack: ui.phoneCallBack };
     const [pre, post = ''] = ui.skipHold.split('{key}');
@@ -931,16 +933,21 @@ export class Hud {
   showPhone(caller: string, state: PhoneState = 'connected', secondsIn = 0): void {
     (this.phoneEl.querySelector('.ph-name') as HTMLElement).textContent = caller;
     const connected = state === 'connected';
+    const ended = state === 'ended';
     const word = this.phoneWords[state] ?? state;
     this.phoneStatus.textContent = connected ? '\u25CF' : word;
     this.phoneEl.setAttribute('aria-label', `${caller}, ${word.toLowerCase()}`);
     this.phoneEl.classList.toggle('connected', connected);
     this.phoneEl.classList.toggle('ringing', state === 'incoming');
     this.phoneEl.classList.toggle('missed', state === 'missed' || state === 'noAnswer');
+    this.phoneEl.classList.toggle('ended', ended);
     this.phoneEl.dataset.state = state;
-    // the call clock exists only while connected (MISSED / INCOMING / CALLING show no 00:00)
-    this.phoneTime.hidden = !connected;
-    if (this.phoneState !== state || this.phoneSecs < 0) this.phoneSecs = Math.max(0, secondsIn);
+    // the call clock exists only while connected, and frozen once the line has died (MISSED / INCOMING / CALLING show no 00:00)
+    this.phoneTime.hidden = !connected && !ended;
+    // a dropped line keeps the time it died at; any other change of state starts the count again
+    if (ended) {
+      if (this.phoneSecs < 0) this.phoneSecs = Math.max(0, secondsIn);
+    } else if (this.phoneState !== state || this.phoneSecs < 0) this.phoneSecs = Math.max(0, secondsIn);
     this.phoneState = state;
     if (this.quietAmbience) this.dropAmbience();
     this.phoneShown = -1;
@@ -1043,7 +1050,7 @@ export class Hud {
   hidePhone(): void {
     this.phoneSecs = -1;
     this.phoneState = null;
-    this.phoneEl.classList.remove('show', 'ringing', 'connected', 'missed', 'held');
+    this.phoneEl.classList.remove('show', 'ringing', 'connected', 'missed', 'ended', 'held');
     this.phoneHeld = false;
     this.hideMessage();
     this.setPhoneHint(null);

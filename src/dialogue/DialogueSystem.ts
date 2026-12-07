@@ -878,14 +878,18 @@ export class DialogueSystem implements System {
   /**
    * The far end has dropped (1.6): the open line's hiss under the connected call cuts to
    * digital silence (`fade` s), while the call's remaining lines (Leah calling into the dead
-   * line) play on. No-op without a connected call. Unreal: the dialogue subsystem's
-   * DropLine(), stopping the line-noise Audio Component.
+   * line) play on. The panel stops counting: state 'ended' (ui.json hud.phoneEnded), the clock
+   * frozen at the second the line died, until the call's end takes the panel down. No-op without
+   * a connected call. Unreal: the dialogue subsystem's DropLine(), stopping the line-noise Audio
+   * Component and setting the phone widget's Ended state.
    */
   dropLine(fade = 0.04): void {
     const run = this.runs.phone;
-    if (!run?.hiss) return;
-    run.hiss.stop(fade);
+    if (!run?.seq.phoneCall) return;
+    if (run.phase === 'ring' || run.phase === 'missed' || run.phase === 'dialing' || run.phase === 'loading') return;
+    run.hiss?.stop(fade);
     run.hiss = null;
+    this.ctx.hud.showPhone(this.callerName(run.seq), 'ended');
   }
 
   /** True while a call that rang out waits on the MISSED panel for Phone to call back. */
