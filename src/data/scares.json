@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "scares": {
+    "test_cutout": { "kind": "staticCutout", "scene": "test_room", "once": "visit", "seconds": 2.6, "back": 1.4, "bedDb": -18, "note": "test room: walk past the figure into the corridor: every static source dies for 2.6 s" },
+    "test_flicker": { "kind": "flicker", "scene": "test_room", "once": "visit", "target": "test_bulb", "note": "test room: step under the bulb: it stutters and arcs" },
+    "test_slam": { "kind": "windowSlam", "scene": "test_room", "once": "visit", "jump": true, "target": "test_window", "note": "test room: walk up to the barred window: a figure slams into it (the demo's jump scares are 1.3, 1.7, 2.7)" },
+    "test_reflection": { "kind": "reflection", "scene": "test_room", "once": "visit", "jump": true, "target": "test_door_glass", "note": "test room: look into the locked door's wired glass: someone stands behind you" },
+    "test_steps": { "kind": "footstepsStop", "scene": "test_room", "once": "visit", "path": "test_stalker", "note": "test room: walk the east wall: steps follow and stop when you stop" },
+    "1_7_landing_flicker": { "kind": "flicker", "scene": "1_7", "target": "1_7_landing_bulb", "end": "on", "note": "1.7: the landing bulb outside her door starts to go (seen as its line of light under the door, heard behind it); the scene's own stutter carries on after it" },
+    "1_7_hush": { "kind": "staticCutout", "scene": "1_7", "seconds": 4.2, "back": 2, "bedDb": -24, "note": "1.7: the silence before the knock: every static source dies, the knocks land in it" },
+    "1_7_window_slam": { "kind": "windowSlam", "scene": "1_7", "jump": true, "target": "1_7_window", "note": "1.7, Jump 2 of the demo's three: dawn just up, at the sill, something slams against the glass inches from her face" }
+  }
+}

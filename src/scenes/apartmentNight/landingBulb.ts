@@ -17,11 +17,12 @@ import { stepNoise } from './screenBleed';
  * The scene drives `level` into what shows it each frame (no allocation): the bulb's emissive, the
  * under-door glow's opacity, the buzz's volume, and while the eye is at the peephole, the baked
  * landing (the prop batches' colour: the room behind the lens is out of its view, so tinting the
- * batches tints only the landing). `steady()` holds it lit.
+ * batches tints only the landing). `flicker(false)` holds it lit.
  *
+ * The scare library's flicker (scares.json `1_7_landing_flicker`, target `1_7_landing_bulb`, registered
+ * with `onLevel`) is multiplied in while it runs: its burst and arc start the stutter.
  * Unreal: BP_LandingBulb (a point light + the bulb's emissive, a flicker curve as a float track or
- * a "Flicker" Light Function); the scare library's `flicker` kind drives it when SYS's scare data
- * names this target (ctx.scares.target('1_7_landing_bulb', ...)).
+ * a "Flicker" Light Function).
  */
 
 const WINDOW = 0.9;
@@ -67,9 +68,10 @@ export class LandingBulb {
     return this.flickering;
   }
 
-  update(dt: number, calm: boolean): void {
+  /** `extra`: another flicker multiplied in (the scare library's, ctx.scares onLevel; 1 = none). */
+  update(dt: number, calm: boolean, extra = 1): void {
     this.t += dt;
-    this.level = this.flickering ? flickerLevel(this.t, 3, calm) : 1;
+    this.level = (this.flickering ? flickerLevel(this.t, 3, calm) : 1) * extra;
     this.bulb.emissiveIntensity = this.bulbBase * this.level;
     if (this.doorGlow) this.doorGlow.opacity = this.glowBase * (0.15 + 0.85 * this.level);
   }

@@ -72,7 +72,6 @@ sfx.apt.suit.static,[Static fills the room],3,threat,False,0
 sfx.apt.suit.dead,[The static dies],2.2,info,False,0
 sfx.apt.landing.buzz,[The hallway light buzzes],2.5,ambience,True,0
 sfx.apt.neighbours,[Static through the walls],3,threat,True,0
-sfx.apt.window.slam,[Something slams against the glass],2.5,threat,False,0
 amb.apt.dawn.birds,[Birds. First light],3,ambience,True,0
 amb.apt.night.sirens,"[Sirens, far off]",3,ambience,True,0
 sfx.phone.buzz,[Leah's phone buzzes],2,info,False,0
@@ -83,3 +82,10 @@ sfx.bird.chirp,[Birds on the rooftops],2.5,ambience,True,0
 sfx.birds.stop,[The birds stop],3,threat,True,0
 sfx.door.shut,[The street door shuts behind her],2.5,info,False,0
 sfx.static.citizen,[A passing suit hisses],2.5,ambience,True,0
+sfx.suit.on,[Her suit's screen hisses on],2.5,info,False,0
+sfx.suit.off,[Her suit's screen dies],2,info,False,0
+sfx.scare.cutout,[The static cuts out. Silence],2.5,threat,False,0
+sfx.scare.arc,[The light buzzes and stutters],2.5,info,False,0
+sfx.scare.slam,[Something slams into the window],2.5,threat,False,0
+sfx.scare.steps,[Footsteps behind],3,threat,False,0
+sfx.scare.steps.stop,[The footsteps stop],2.5,threat,False,0

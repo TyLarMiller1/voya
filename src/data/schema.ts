@@ -25,7 +25,8 @@ export type AudioSynthName =
   | 'clockTick' | 'shopBell' | 'counterBell' | 'slide' | 'setDown' | 'switchClick' | 'dialDetent' | 'tuningLock' | 'suitBurst' | 'phoneBuzz'
   | 'mainsHum' | 'tubeBuzz' | 'rainDistant' | 'sirenDistant' | 'tvHiss' | 'tvHissFlat' | 'screenHiss' | 'radioStatic' | 'radioHiss'
   | 'tuningCarrier' | 'tvWarp' | 'endDrone' | 'windStreet' | 'windHouse' | 'wires' | 'trafficStreet' | 'trafficHouse' | 'trafficShop'
-  | 'cityApt' | 'roomApt' | 'fridgeHum' | 'fridgeApt' | 'shopHum' | 'tvHum' | 'sizzle' | 'simmer' | 'clockTock' | 'suitWarn' | 'bottleDown' | 'knockSlow' | 'plugYank';
+  | 'cityApt' | 'roomApt' | 'fridgeHum' | 'fridgeApt' | 'shopHum' | 'tvHum' | 'sizzle' | 'simmer' | 'clockTock' | 'suitWarn' | 'bottleDown'
+  | 'suitHum' | 'suitOn' | 'glassSlam' | 'stalkerStep' | 'arcBuzz' | 'knockSlow' | 'plugYank';
 /**
  * Per-play variation of a one-shot (AudioSystem.play): each play picks a playback rate
  * within 1 +- `rate` (pitch and speed; skipped when the caller passes its own rate) and a
@@ -373,18 +374,138 @@ export type TriggerAction =
    */
   | { do: 'checkpoint'; id?: string; spawn?: string }
   /**
-   * One event from the scare library (spec Phase 4: static cut-out to
-   * silence, flicker, window slam, reflection, footsteps that stop).
-   * Ids: ScareId below. Phase 4 implements them (scare:play event).
+   * Play one authored scare of the library (src/data/scares.json: `id` names the
+   * instance, its `kind` says what it does). Each plays once per save
+   * (ScareSystem): a trigger that fires again, or a checkpoint restore past it,
+   * never replays it. Emits `scare:play`.
    */
-  | { do: 'scare'; id: ScareId; payload?: unknown };
+  | { do: 'scare'; id: ScareId; payload?: unknown }
+  /** Leah's suit screen on or off (ctx.suit.switchOn / switchOff). `auto`: it switched on by itself (1.3). */
+  | { do: 'suit'; on: boolean; auto?: boolean };
 
 /**
- * The reusable scare library (spec, Phase 4): static cut-out to silence,
- * screen flicker, window slam, reflection appearance, footsteps that stop
- * when Leah stops. Adding one: extend this union and SCARE_IDS in validate.ts.
+ * The reusable scare library's kinds (spec, Phase 4): static cut-out to silence,
+ * a light's flicker, window slam, reflection appearance, footsteps that stop
+ * when Leah stops. Adding one: extend this union, SCARE_KIND_LIST in validate.ts and
+ * a runner in src/scares/kinds/.
  */
-export type ScareId = 'staticCutout' | 'flicker' | 'windowSlam' | 'reflection' | 'footstepsStop';
+export type ScareKind = 'staticCutout' | 'flicker' | 'windowSlam' | 'reflection' | 'footstepsStop';
+/** An authored scare instance: a key of scares.json `scares`. */
+export type ScareId = string;
+
+/**
+ * Leah's suit screen in a scene (scenes.json `suit`; SuitOverlay). Strength 0..1 is how
+ * much of it she sees and hears at rest (the band of static at the bottom of her view,
+ * its hum); `on` starts it on at entry; `flicker` is how many random flickers a minute
+ * it averages (seeded, never in the first seconds; 0 = none); `toggle` lets Q (pad X)
+ * switch it (Act 2 only: Act 1 never sets it).
+ */
+export interface SuitProfile {
+  on?: boolean;
+  strength: number;
+  flicker?: number;
+  toggle?: boolean;
+}
+
+/**
+ * scares.json: the scare library's authored instances, keyed by id (the trigger's
+ * `{ "do": "scare", "id" }` and `ctx.scares.play(id)` name one). Positions are world
+ * metres in the scene's frame; times seconds; levels linear gains unless named Db.
+ * What each kind acts on is registered by the scene: `ctx.scares.target(name, ...)`.
+ */
+export interface ScaresData {
+  version: number;
+  scares: Record<ScareId, ScareDef>;
+}
+
+interface ScareBase {
+  /** The scene it belongs to (it plays only there). */
+  scene: string;
+  /** A jump scare: the sting (`sfx.scare.sting`, `{ scare: true }` audio) on its hit. The demo has exactly three. */
+  jump?: boolean;
+  /** "save" (default): once per save, remembered in the flags as `scare.<id>`; "visit": once per scene visit (the test room's demos). */
+  once?: 'save' | 'visit';
+  note?: string;
+}
+
+/**
+ * Every static source cuts to digital silence for `seconds`: Leah's suit (overlay and
+ * hum), every threat's static, every screen's picture, the post static; the rest of the
+ * effects bus drops `bedDb`. Then it all comes back over `back` s.
+ */
+export interface StaticCutoutScare extends ScareBase {
+  kind: 'staticCutout';
+  seconds?: number;
+  back?: number;
+  bedDb?: number;
+}
+
+/**
+ * A registered light flickers in an authored pattern: `pattern` letters a (dark) .. m
+ * (normal) .. z (double), one per step at `rate` Hz (the classic light-style string),
+ * its fixture's emissive with it, a buzz (`sound`, at the target) following the level.
+ * `end`: "on" back to normal after, "off" left dead.
+ */
+export interface FlickerScare extends ScareBase {
+  kind: 'flicker';
+  target: string;
+  pattern?: string;
+  rate?: number;
+  sound?: string;
+  volume?: number;
+  end?: 'on' | 'off';
+}
+
+/**
+ * Something hits a registered window pane from outside: the figure (the target's
+ * `figure`, posed at its mark by the scene) is suddenly there, the glass shudders
+ * (`shudder` m), a thump (`sound`) and, when `jump`, the sting; it stays `hold` s, then is gone.
+ */
+export interface WindowSlamScare extends ScareBase {
+  kind: 'windowSlam';
+  target: string;
+  hold?: number;
+  shudder?: number;
+  sound?: string;
+  volume?: number;
+}
+
+/**
+ * A figure appears in a registered reflective surface, standing `behind` m behind Leah,
+ * only while she looks at it (within `cone` degrees and `range` m, after `delay` s of
+ * looking); turned away, it is gone (and the scare is over). At most `hold` s.
+ * `jump`: the sting as it appears.
+ */
+export interface ReflectionScare extends ScareBase {
+  kind: 'reflection';
+  target: string;
+  behind?: number;
+  delay?: number;
+  hold?: number;
+  cone?: number;
+  range?: number;
+}
+
+/**
+ * Footsteps behind Leah on a path (`path`: a scenes.json `paths` entry of the scene,
+ * or a registered target's points), `distance` m behind her along it, keeping time
+ * with her steps (`lag` s after each); when she stops they take `after` more steps
+ * and stop. Over once she has stopped (after `minSteps` of theirs) or after `maxSeconds`.
+ */
+export interface FootstepsStopScare extends ScareBase {
+  kind: 'footstepsStop';
+  path: string;
+  distance?: number;
+  lag?: number;
+  after?: number;
+  minSteps?: number;
+  maxSeconds?: number;
+  sound?: string;
+  volume?: number;
+}
+
+export type ScareDef = StaticCutoutScare | FlickerScare | WindowSlamScare | ReflectionScare | FootstepsStopScare;
+
 
 interface TriggerBase {
   id: string;
@@ -490,7 +611,11 @@ export interface SceneDef {
   title: string;
   module: string | null;
   environment?: SceneEnvironment;
-  suit?: { on: boolean; strength: number };
+  /**
+   * Leah's own suit screen (SuitOverlay, `ctx.suit`) in this scene; absent = off. See SuitProfile.
+   * Exported as DT_Scenes SuitOn / SuitStrength / SuitFlicker / SuitToggle.
+   */
+  suit?: SuitProfile;
   spawns?: Record<string, { pos: Vec3Tuple; yaw: number }>;
   /**
    * Objective set on entry. The previous scene's objective never carries
@@ -984,7 +1109,9 @@ type CutsceneEventBody =
   /** Emits the `custom` event, as a trigger's "emit" action does. */
   | { t: number; do: 'emit'; event: string; payload?: unknown }
   /** Change scene (auto-save point). Must be the last event: nothing after it runs. */
-  | { t: number; do: 'scene'; id: string; spawn?: string; fadeOut?: number; fadeIn?: number };
+  | { t: number; do: 'scene'; id: string; spawn?: string; fadeOut?: number; fadeIn?: number }
+  /** Leah's suit screen on or off (ctx.suit), as the trigger action "suit". */
+  | { t: number; do: 'suit'; on: boolean; auto?: boolean };
 
 /** Post parameters a cutscene may animate (see the "post" event). */
 export type PostParam = 'desaturate' | 'staticAmount' | 'tapeDamage' | 'grade' | 'vignette' | 'chromaBleed' | 'scanlines';
@@ -1219,4 +1346,4 @@ export interface UiText {
  * fires them at the hand-over) and the validator (which rejects anything else after it); it
  * lives here, not in validate.ts, so the production bundle never pulls the validator in.
  */
-export const AFTER_HANDOVER_EVENTS: ReadonlySet<string> = new Set(['flag', 'objective', 'emit', 'post', 'music']);
+export const AFTER_HANDOVER_EVENTS: ReadonlySet<string> = new Set(['flag', 'objective', 'emit', 'post', 'music', 'suit']);

@@ -11,7 +11,8 @@ import { NightClock } from './apartmentNight/nightClock';
 import { Peephole } from './apartmentNight/peephole';
 import { ScreenBleed, staticBreath } from './apartmentNight/screenBleed';
 import { LandingBulb } from './apartmentNight/landingBulb';
-import { playScare, scareTarget } from './apartmentNight/scares';
+import { SCARE_ASSETS } from '../scares/ScareSystem';
+import { SUIT_ASSETS } from '../suit/SuitOverlay';
 
 /**
  * 1.7 The Long Night: Leah's apartment from 3:14 AM to dawn, after the call that broke. No fail
@@ -71,7 +72,7 @@ export default class LongNight extends BaseScene {
     'model.fixture.pendant', 'model.figure', 'model.arms.leah',
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.hum', 'amb.apt.night.sirens', 'sfx.apt.landing.buzz',
     'sfx.apt.knock', 'sfx.apt.neighbours', 'sfx.apt.suit.wake', 'sfx.apt.suit.burst', 'sfx.apt.suit.static', 'sfx.apt.suit.dead',
-    'sfx.apt.plug.yank', 'amb.apt.dawn.birds', 'sfx.apt.window.slam', 'sfx.scare.sting',
+    'sfx.apt.plug.yank', 'amb.apt.dawn.birds', ...SCARE_ASSETS, ...SUIT_ASSETS,
     'sfx.phone.ringback', 'sfx.phone.pickup', 'sfx.voice.murmur', 'sfx.footstep.wood',
   ];
 
@@ -116,8 +117,9 @@ export default class LongNight extends BaseScene {
   private nearWindow = false;
   private windowLookT = 0;
   private windowNudgeT = 0;
-  private slamT = -1;
   private bleedOn = false;
+  /** The scare library's flicker level on the landing bulb (1 when none runs). */
+  private scareK = 1;
 
   // ---- sound
   private beds: { h: AudioHandle; vol: number }[] = [];
@@ -153,7 +155,7 @@ export default class LongNight extends BaseScene {
     t('peepAutoBlink', 8); t('peepFoundHold', 1.3); t('peepFoundDot', 0.975); t('peepAfterBlink', 1.8);
     t('dozeAfter', 35); t('timeCutBlack', 3.2); t('suitAfter', 9); t('suitWarnToBurst', 1.3); t('suitPostStatic', 0.22);
     t('suitDieAfter', 3); t('dawnAfter', 6); t('dawnRamp', 7); t('slamLookDot', 0.8); t('slamLookHold', 0.7);
-    t('slamFigureSeconds', 0.42); t('slamToBlack', 2.4); t('windowNudge', 30); t('bedRoom', 0.07);
+    t('slamToBlack', 2.4); t('windowNudge', 30); t('bedRoom', 0.07);
 
     this.set = new ApartmentSet(this, ctx, 'night');
     this.set.build();
@@ -239,7 +241,7 @@ export default class LongNight extends BaseScene {
     this.beatIdx = 0;
     this.peterCalls = 0;
     this.danaCalled = this.signalSaid = false;
-    this.suitT = this.dawnK = this.slamT = -1;
+    this.suitT = this.dawnK = -1;
     this.nearWindow = false;
     this.windowLookT = this.windowNudgeT = 0;
     this.bleedOn = false;
@@ -258,10 +260,14 @@ export default class LongNight extends BaseScene {
       if ((o as THREE.Mesh).isMesh && o.name.startsWith('batch:') && m && !Array.isArray(m)) this.batches.push({ mat: m, base: m.color.clone() });
     });
 
-    // what the scare library acts on, when it is in the build (scares.ts)
-    scareTarget(ctx, '1_7_landing_bulb', this.bulbMat);
-    scareTarget(ctx, '1_7_window', this.scene.getObjectByName('emit_glass') ?? null);
-    scareTarget(ctx, '1_7_slam_figure', this.slamFigure);
+    // what the scare library acts on (scares.json 1_7_*): the landing bulb (the scene animates it:
+    // the library's level is multiplied in), the window's pane and the figure posed outside it
+    this.scareK = 1;
+    const bp = this.setEntry('apartment_landing', 'landing_bulb')?.pos ?? [1.6, 2.5, 3.25];
+    ctx.scares.target('1_7_landing_bulb', { onLevel: (k: number) => (this.scareK = k), at: new THREE.Vector3(bp[0], bp[1] - 0.3, bp[2]) });
+    const pane = this.scene.getObjectByName('emit_glass');
+    const sp = this.soundAt('window_slam').pos;
+    if (pane) ctx.scares.target('1_7_window', { pane, figure: this.slamFigure, at: new THREE.Vector3(sp[0], sp[1], sp[2]) });
 
     // the room's sound at night: its air, the empty street, the fridge, the set's hiss, sirens far
     // off, the landing bulb's buzz behind the door; all from silence as her eyes come up
@@ -384,10 +390,9 @@ export default class LongNight extends BaseScene {
   private beat(ctx: GameContext, id: string, duration: number): void {
     switch (id) {
       case 'flicker':
-        void playScare(ctx, '1_7_landing_flicker', () => {
-          this.bulb.flicker(true);
-          return true;
-        });
+        // the library's burst (its arc in the fitting), then the bulb's own stutter goes on
+        void ctx.scares.play('1_7_landing_flicker');
+        this.bulb.flicker(true);
         this.buzz?.setVolume(this.buzzVol * 2.2, 1.5);
         this.caption('sfx.apt.landing.buzz');
         break;
@@ -403,10 +408,9 @@ export default class LongNight extends BaseScene {
         }
         break;
       case 'hush':
-        void playScare(ctx, '1_7_hush', () => {
-          this.hush(ctx);
-          return true;
-        });
+        // every static source in the game dies (staticCutout), and the scene's own beds with it
+        void ctx.scares.play('1_7_hush');
+        this.hush(ctx);
         break;
       case 'knock':
         void this.knock(ctx);
@@ -591,8 +595,13 @@ export default class LongNight extends BaseScene {
   private async slam(ctx: GameContext): Promise<void> {
     this.stage = 'slam';
     ctx.objectives.clear();
-    await playScare(ctx, '1_7_window_slam', () => this.slamLocal(ctx));
+    ctx.input.lock('1_7:slam', { move: true, look: true });
+    // her head snaps back a little from the glass
+    ctx.player.pitch += 0.06;
+    // Jump 2 (scares.json 1_7_window_slam): the figure on the pane, the shudder, the slam, the sting
+    const played = await ctx.scares.play('1_7_window_slam');
     if (!this.alive) return;
+    if (!played) this.slamFigure.visible = false;
     // she falls back from the glass; the picture goes
     ctx.input.lock('1_7:slam', { move: true, look: true });
     await ctx.fade.to(1, this.n.slamToBlack);
@@ -601,21 +610,6 @@ export default class LongNight extends BaseScene {
     this.birds?.setVolume(0, 0.8);
     if (!(await this.wait(1))) return;
     void this.advance({ fadeOut: 0 });
-  }
-
-  /** Jump 2 staged by the scene: the figure on the pane, the hit, the sting, the picture torn. */
-  private async slamLocal(ctx: GameContext): Promise<boolean> {
-    this.slamFigure.visible = true;
-    this.playSound('window_slam');
-    ctx.audio.play('sfx.scare.sting', { scare: true });
-    this.slamT = 0;
-    ctx.input.lock('1_7:slam', { move: true, look: true });
-    // her head snaps back a little from the glass
-    ctx.player.pitch += 0.06;
-    return this.wait(this.n.slamFigureSeconds).then((ok) => {
-      this.slamFigure.visible = false;
-      return ok;
-    });
   }
 
   // =====================================================================
@@ -657,7 +651,7 @@ export default class LongNight extends BaseScene {
     }
 
     // the landing bulb, its buzz and (at the peephole) the landing's light
-    this.bulb.update(dt, calm);
+    this.bulb.update(dt, calm, this.scareK);
     if (this.buzz && this.bulb.isFlickering && this.stage !== 'knock') this.buzz.setRate(0.97 + 0.06 * this.bulb.level, 0.03);
     if (this.tinted) {
       const k = 0.25 + 0.75 * this.bulb.level;
@@ -715,11 +709,6 @@ export default class LongNight extends BaseScene {
         this.windowNudgeT = this.t;
         ctx.objectives.show();
       }
-    }
-    if (this.slamT >= 0) {
-      this.slamT += dt;
-      const s = Math.max(0, 1 - this.slamT / 1.2);
-      ctx.renderer.setStatic('1_7_slam', (calm ? 0.25 : 0.7) * s * s);
     }
   }
 

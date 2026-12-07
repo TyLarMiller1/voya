@@ -12,7 +12,9 @@ import type {
   SetDef,
   BakeModelDef,
   TuningBenchDef,
-  ScareId,
+  ScareKind,
+  ScaresData,
+  ScareDef,
   PostParam,
   TriggerAction,
   UiText,
@@ -24,9 +26,11 @@ import { AFTER_HANDOVER_EVENTS } from './schema.js';
 import { SETTING_ROWS } from '../menus/settingRows.js';
 
 
-/** Every scare in the library; the Record type makes the compiler insist the list matches ScareId. */
-const SCARE_LIST: Record<ScareId, true> = { staticCutout: true, flicker: true, windowSlam: true, reflection: true, footstepsStop: true };
-export const SCARE_IDS = Object.keys(SCARE_LIST) as ScareId[];
+/** Every kind in the scare library; the Record type makes the compiler insist the list matches ScareKind. */
+const SCARE_KIND_LIST: Record<ScareKind, true> = { staticCutout: true, flicker: true, windowSlam: true, reflection: true, footstepsStop: true };
+export const SCARE_KINDS = Object.keys(SCARE_KIND_LIST) as ScareKind[];
+/** The demo's jump scares (spec: 1.3's reflection, 1.7's window slam, 2.7): scares.json `jump` in scenes of `order`. */
+export const MAX_JUMP_SCARES = 3;
 /** Every rebindable action (the same trick: the compiler keeps it equal to BindableActionId). */
 const BINDABLE_LIST: Record<BindableActionId, true> = { forward: true, back: true, left: true, right: true, run: true, crouch: true, interact: true, phone: true, suit: true, objective: true };
 const BINDABLE_ACTIONS = Object.keys(BINDABLE_LIST) as BindableActionId[];
@@ -48,6 +52,8 @@ export interface GameData {
   tuning?: TuningData;
   /** Level layouts (src/data/sets.json); optional so older fixtures still validate. */
   sets?: SetsData;
+  /** The scare library's authored instances (src/data/scares.json); optional so older fixtures still validate. */
+  scares?: ScaresData;
 }
 
 export interface ValidationReport {
@@ -57,10 +63,9 @@ export interface ValidationReport {
   warnings: string[];
 }
 
-const ACTIONS = new Set(['emit', 'flag', 'objective', 'dialogue', 'cutscene', 'sound', 'scene', 'checkpoint', 'scare']);
-const SCARES = new Set<string>(SCARE_IDS);
+const ACTIONS = new Set(['emit', 'flag', 'objective', 'dialogue', 'cutscene', 'sound', 'scene', 'checkpoint', 'scare', 'suit']);
 const TRIGGER_SHAPES = new Set(['box', 'timer']);
-const CUTSCENE_EVENTS = new Set(['camera', 'line', 'sequence', 'sound', 'music', 'post', 'fade', 'card', 'actor', 'flag', 'objective', 'emit', 'scene']);
+const CUTSCENE_EVENTS = new Set(['camera', 'line', 'sequence', 'sound', 'music', 'post', 'fade', 'card', 'actor', 'flag', 'objective', 'emit', 'scene', 'suit']);
 const LINE_TYPES = new Set(['line', 'sound', 'text', 'card']);
 const ASSET_TYPES = new Set(['texture', 'model', 'audio', 'image']);
 const EXTENSIONS: Record<string, RegExp> = {
@@ -143,7 +148,7 @@ export const KNOWN_KEYS = {
   environment: ['background', 'fog', 'ambient'],
   fog: ['color', 'near', 'far'],
   ambient: ['color', 'intensity'],
-  suit: ['on', 'strength'],
+  suit: ['on', 'strength', 'flicker', 'toggle'],
   spawn: ['pos', 'yaw'],
   lightZone: ['pos', 'radius'],
   trigger: {
@@ -161,6 +166,7 @@ export const KNOWN_KEYS = {
     scene: ['id', 'spawn', 'fadeOut', 'fadeIn'],
     checkpoint: ['id', 'spawn'],
     scare: ['id', 'payload'],
+    suit: ['on', 'auto'],
   } as Record<string, string[]>,
   objectives: ['displaySeconds', 'objectives'],
   objective: ['text'],
@@ -180,11 +186,20 @@ export const KNOWN_KEYS = {
     objective: ['id'],
     emit: ['event', 'payload'],
     scene: ['id', 'spawn', 'fadeOut', 'fadeIn'],
+    suit: ['on', 'auto'],
   } as Record<string, string[]>,
   cameraShot: ['pos', 'lookAt', 'fov'],
   subtitles: ['maxCharsPerLine', 'showSpeakerNames', 'sizes', 'captions'],
   caption: ['text', 'seconds', 'oncePerScene', 'cooldown', 'priority'],
   link: ['label', 'url'],
+  scaresFile: ['version', 'scares'],
+  scare: {
+    staticCutout: ['kind', 'scene', 'jump', 'once', 'note', 'seconds', 'back', 'bedDb'],
+    flicker: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'pattern', 'rate', 'sound', 'volume', 'end'],
+    windowSlam: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'hold', 'shudder', 'sound', 'volume'],
+    reflection: ['kind', 'scene', 'jump', 'once', 'note', 'target', 'behind', 'delay', 'hold', 'cone', 'range'],
+    footstepsStop: ['kind', 'scene', 'jump', 'once', 'note', 'path', 'distance', 'lag', 'after', 'minSteps', 'maxSeconds', 'sound', 'volume'],
+  } as Record<string, string[]>,
 };
 
 /**
@@ -882,7 +897,13 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
         checkFade(a.fadeIn, `${where} action "scene" fadeIn`, err);
       }
       if (a.do === 'flag' && !a.key) err(`${where}: flag without a "key"`);
-      if (a.do === 'scare' && !SCARES.has(a.id)) err(`${where}: unknown scare "${a.id}" (use ${SCARE_IDS.join(', ')})`);
+      if (a.do === 'scare') {
+        const sc = d.scares?.scares[a.id];
+        if (!sc) err(`${where}: unknown scare "${a.id}" (an id of scares.json${d.scares ? `: ${Object.keys(d.scares.scares).join(', ') || 'none'}` : ''})`);
+        else if (sceneId && sc.scene !== sceneId) err(`${where}: scare "${a.id}" belongs to scene ${sc.scene}, not ${sceneId}`);
+      }
+      if (a.do === 'suit' && typeof a.on !== 'boolean') err(`${where}: "suit" needs "on": true or false`);
+      if (a.do === 'suit' && a.auto !== undefined && typeof a.auto !== 'boolean') err(`${where}: "suit" "auto" must be true or false`);
     });
   };
 
@@ -908,6 +929,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       unknownKeys(s.environment.ambient, KNOWN_KEYS.ambient, `scene ${id} environment.ambient`, err);
     }
     unknownKeys(s.suit, KNOWN_KEYS.suit, `scene ${id} suit`, err);
+    if (s.suit !== undefined) checkSuit(s.suit, `scene ${id} suit`, err);
     // the pause card shows the title to the player (ART r9 #11): the chapter's name, never a build id
     if (typeof s.title !== 'string' || !s.title.trim()) err(`scene ${id}: "title" must be a non-empty string`);
     else if (/^\s*(?:P\.\d|\d+\.\d+[a-z]?)\b/i.test(s.title)) err(`scene ${id}: "title" "${s.title}" starts with a build id: the pause card shows it, use the player-facing name only`);
@@ -1029,6 +1051,9 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
   // ------------------------------------------------------------------ sets
   if (d.sets) checkSets(d.sets, d.assets, err);
 
+  // ---------------------------------------------------------------- scares
+  if (d.scares) checkScares(d.scares, d, err);
+
   // ------------------------------------------------------------ objectives
   unknownKeys(d.objectives, KNOWN_KEYS.objectives, 'objectives', err);
   for (const [id, o] of Object.entries(d.objectives.objectives)) {
@@ -1124,6 +1149,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
       if (e.do === 'flag' && !e.key) err(`${where}: flag without a "key"`);
       if (e.do === 'objective' && !objIds.has(e.id)) err(`cutscene ${cid}: unknown objective "${e.id}"`);
       if (e.do === 'emit' && !e.event) err(`${where}: emit without an "event"`);
+      if (e.do === 'suit' && typeof e.on !== 'boolean') err(`${where}: "suit" needs "on": true or false`);
       if (e.do === 'music' && !['play', 'stop', 'fade'].includes(e.action)) err(`${where}: unknown music action "${e.action}" (use play, stop, fade)`);
       if (e.do === 'music' && e.action === 'play' && !e.asset) err(`${where}: music "play" needs an "asset"`);
       if (!(e.t >= 0)) err(`${where}: time must be 0 or more`);
@@ -1181,6 +1207,94 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
 }
 
 /** ui.json: every string present and non-empty, no unknown keys, only the {placeholders} each string may use. */
+/** scenes.json `suit` (SuitProfile): strength 0..1, flicker a rate per minute 0..60, on / toggle booleans. */
+export function checkSuit(su: unknown, where: string, err: (m: string) => void): void {
+  if (typeof su !== 'object' || su === null) return err(`${where}: must be { strength, on?, flicker?, toggle? }`);
+  const s = su as Record<string, unknown>;
+  if (!(typeof s.strength === 'number' && s.strength >= 0 && s.strength <= 1)) err(`${where}: "strength" must be 0..1`);
+  if (s.on !== undefined && typeof s.on !== 'boolean') err(`${where}: "on" must be true or false`);
+  if (s.toggle !== undefined && typeof s.toggle !== 'boolean') err(`${where}: "toggle" must be true or false`);
+  if (s.flicker !== undefined && !(typeof s.flicker === 'number' && s.flicker >= 0 && s.flicker <= 60)) err(`${where}: "flicker" is flickers a minute, 0..60`);
+}
+
+/** Light-style flicker patterns: letters a (dark) .. m (normal) .. z (double). */
+const FLICKER_PATTERN = /^[a-z]+$/;
+
+/**
+ * scares.json: every instance has a known kind and scene, only its kind's keys, sane numbers,
+ * audio assets for its sounds, a scenes.json path of its scene for footsteps, and the demo
+ * holds at most MAX_JUMP_SCARES jump scares in the scenes of `order` (the test room's
+ * demonstrations are outside it).
+ */
+export function checkScares(sc: ScaresData, d: GameData, err: (m: string) => void): void {
+  unknownKeys(sc, KNOWN_KEYS.scaresFile, 'scares', err);
+  if (typeof sc.scares !== 'object' || sc.scares === null) return err('scares: "scares" must be an object of id -> scare');
+  const order = new Set(d.scenes.order);
+  const jumps: string[] = [];
+  const num = (v: unknown, lo: number, hi: number) => v === undefined || (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi);
+  for (const [id, s] of Object.entries(sc.scares) as [string, ScareDef][]) {
+    const w = `scare ${id}`;
+    if (!/^[a-z0-9][a-z0-9_]*$/i.test(id)) err(`${w}: ids are letters, digits and _`);
+    if (!(SCARE_KINDS as string[]).includes(s.kind)) {
+      err(`${w}: unknown kind "${s.kind}"${suggest(String(s.kind), SCARE_KINDS).replace('known keys', 'kinds')}`);
+      continue;
+    }
+    unknownKeys(s, KNOWN_KEYS.scare[s.kind], w, err);
+    const scene = d.scenes.scenes[s.scene];
+    if (!scene) err(`${w}: unknown scene "${s.scene}"`);
+    if (s.jump !== undefined && typeof s.jump !== 'boolean') err(`${w}: "jump" must be true or false`);
+    if (s.once !== undefined && s.once !== 'save' && s.once !== 'visit') err(`${w}: "once" must be "save" or "visit"`);
+    if (s.jump && order.has(s.scene)) jumps.push(id);
+    const sound = (k: 'sound', v: unknown) => {
+      if (v !== undefined && (typeof v !== 'string' || d.assets.assets[v]?.type !== 'audio')) err(`${w}: "${k}" must be an audio asset id`);
+    };
+    const target = (v: unknown) => {
+      if (typeof v !== 'string' || !v.trim()) err(`${w}: needs a "target" (the name the scene registers with ctx.scares.target)`);
+    };
+    switch (s.kind) {
+      case 'staticCutout':
+        if (!num(s.seconds, 0.2, 20)) err(`${w}: "seconds" must be 0.2..20`);
+        if (!num(s.back, 0, 10)) err(`${w}: "back" must be 0..10 seconds`);
+        if (!num(s.bedDb, -96, 0)) err(`${w}: "bedDb" must be -96..0 dB`);
+        break;
+      case 'flicker':
+        target(s.target);
+        if (s.pattern !== undefined && !(typeof s.pattern === 'string' && FLICKER_PATTERN.test(s.pattern))) err(`${w}: "pattern" must be letters a..z (a dark, m normal, z double)`);
+        if (!num(s.rate, 1, 60)) err(`${w}: "rate" must be 1..60 steps a second`);
+        if (!num(s.volume, 0, 4)) err(`${w}: "volume" must be 0..4`);
+        if (s.end !== undefined && s.end !== 'on' && s.end !== 'off') err(`${w}: "end" must be "on" or "off"`);
+        sound('sound', s.sound);
+        break;
+      case 'windowSlam':
+        target(s.target);
+        if (!num(s.hold, 0.1, 10)) err(`${w}: "hold" must be 0.1..10 seconds`);
+        if (!num(s.shudder, 0, 0.2)) err(`${w}: "shudder" must be 0..0.2 m`);
+        if (!num(s.volume, 0, 4)) err(`${w}: "volume" must be 0..4`);
+        sound('sound', s.sound);
+        break;
+      case 'reflection':
+        target(s.target);
+        if (!num(s.behind, 0.3, 6)) err(`${w}: "behind" must be 0.3..6 m`);
+        if (!num(s.delay, 0, 10)) err(`${w}: "delay" must be 0..10 seconds`);
+        if (!num(s.hold, 0.2, 30)) err(`${w}: "hold" must be 0.2..30 seconds`);
+        if (!num(s.cone, 2, 60)) err(`${w}: "cone" must be 2..60 degrees`);
+        if (!num(s.range, 0.5, 30)) err(`${w}: "range" must be 0.5..30 m`);
+        break;
+      case 'footstepsStop':
+        if (typeof s.path !== 'string' || !s.path) err(`${w}: needs a "path" (a scenes.json path of its scene, or a registered target)`);
+        if (!num(s.distance, 0.5, 30)) err(`${w}: "distance" must be 0.5..30 m`);
+        if (!num(s.lag, 0, 1)) err(`${w}: "lag" must be 0..1 s`);
+        if (s.after !== undefined && !(Number.isInteger(s.after) && s.after >= 0 && s.after <= 6)) err(`${w}: "after" must be a whole number 0..6`);
+        if (s.minSteps !== undefined && !(Number.isInteger(s.minSteps) && s.minSteps >= 0 && s.minSteps <= 100)) err(`${w}: "minSteps" must be a whole number 0..100`);
+        if (!num(s.maxSeconds, 1, 300)) err(`${w}: "maxSeconds" must be 1..300`);
+        if (!num(s.volume, 0, 4)) err(`${w}: "volume" must be 0..4`);
+        sound('sound', s.sound);
+        break;
+    }
+  }
+  if (jumps.length > MAX_JUMP_SCARES) err(`scares: the demo has ${jumps.length} jump scares (${jumps.join(', ')}); it has exactly ${MAX_JUMP_SCARES} (1.3, 1.7, 2.7): make the rest dread (no "jump")`);
+}
+
 function checkUi(ui: UiText | undefined, err: (m: string) => void): void {
   if (!ui || typeof ui !== 'object') {
     err('ui: missing');

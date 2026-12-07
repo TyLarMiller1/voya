@@ -633,7 +633,7 @@
     "Name": "1_7__window_slam",
     "Scene": "1_7",
     "Id": "window_slam",
-    "Sound": "sfx.apt.window.slam",
+    "Sound": "sfx.scare.slam",
     "Location": {
       "X": 250,
       "Y": -30,
@@ -642,7 +642,7 @@
     "Volume": 1,
     "RefDistanceCm": 120,
     "Loop": false,
-    "Note": "Jump 2: the body hitting the pane (with the sting)"
+    "Note": "Jump 2: where the body hits the pane (the scare library plays it: scares.json 1_7_window_slam)"
   },
   {
     "Name": "1_8__city",

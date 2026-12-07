@@ -144,9 +144,13 @@ export class TriggerSystem implements System {
           ctx.save.write({ scene: this.sceneId, spawn: a.spawn, checkpoint: a.id });
           break;
         case 'scare':
-          // PHASE 4: the scare library listens to scare:play. Until then, log it.
-          if (!ctx.events.count('scare:play')) console.info(`[scare] (stub) ${a.id}`);
+          // the scare library (ctx.scares, src/scares/ScareSystem) listens: plays scares.json instance `id` once per save
           ctx.events.emit('scare:play', { id: a.id, payload: a.payload });
+          break;
+        case 'suit':
+          // Leah's suit screen on or off (ctx.suit; `auto`: switched for her, a stuttering start)
+          if (a.on) ctx.suit.switchOn({ auto: a.auto });
+          else ctx.suit.switchOff();
           break;
         default:
           console.warn(`[triggers] unknown action "${(a as { do: string }).do}"`);

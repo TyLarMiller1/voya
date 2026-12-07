@@ -63,10 +63,7 @@
           "intensity": 0.2
         }
       },
-      "suit": {
-        "on": false,
-        "strength": 0
-      },
+      "suit": { "on": false, "strength": 0.6, "flicker": 4, "toggle": true },
       "spawns": {
         "default": {
           "pos": [
@@ -285,8 +282,84 @@
               "spawn": "corridor"
             }
           ]
+        },
+        {
+          "id": "test_scare_flicker",
+          "shape": "box",
+          "pos": [0.3, 1.3, -0.45],
+          "size": [1.4, 2.6, 1.4],
+          "once": true,
+          "if": null,
+          "actions": [
+            {
+              "do": "scare",
+              "id": "test_flicker"
+            }
+          ]
+        },
+        {
+          "id": "test_scare_cutout",
+          "shape": "box",
+          "pos": [0, 1.3, -12.6],
+          "size": [2.2, 2.6, 0.8],
+          "once": true,
+          "if": null,
+          "actions": [
+            {
+              "do": "scare",
+              "id": "test_cutout"
+            }
+          ]
+        },
+        {
+          "id": "test_scare_slam",
+          "shape": "box",
+          "pos": [-3.8, 1.3, 3.0],
+          "size": [1.8, 2.6, 2.0],
+          "once": true,
+          "if": null,
+          "actions": [
+            {
+              "do": "scare",
+              "id": "test_slam"
+            }
+          ]
+        },
+        {
+          "id": "test_scare_reflection",
+          "shape": "box",
+          "pos": [3.9, 1.3, 1.5],
+          "size": [2.0, 2.6, 2.0],
+          "once": true,
+          "if": null,
+          "actions": [
+            {
+              "do": "scare",
+              "id": "test_reflection"
+            }
+          ]
+        },
+        {
+          "id": "test_scare_steps",
+          "shape": "box",
+          "pos": [2.2, 1.3, 3.35],
+          "size": [1.4, 2.6, 1.1],
+          "once": true,
+          "if": null,
+          "actions": [
+            {
+              "do": "scare",
+              "id": "test_steps"
+            }
+          ]
         }
       ],
+      "paths": {
+        "test_stalker": {
+          "points": [[4.3, 0, 3.2], [-1.6, 0, 3.2], [-1.6, 0, 0.4], [1.2, 0, -1.4]],
+          "speed": 1.2
+        }
+      },
       "interactables": [
         {
           "id": "test_photo",
@@ -2559,13 +2632,7 @@
           "loop": true,
           "note": "the first birds on the roofs opposite at dawn"
         },
-        "window_slam": {
-          "sound": "sfx.apt.window.slam",
-          "pos": [-0.3, 1.45, -2.5],
-          "volume": 1,
-          "refDistance": 1.2,
-          "note": "Jump 2: the body hitting the pane (with the sting)"
-        }
+        "window_slam": {"sound": "sfx.scare.slam", "pos": [-0.3, 1.45, -2.5], "volume": 1, "refDistance": 1.2, "note": "Jump 2: where the body hits the pane (the scare library plays it: scares.json 1_7_window_slam)"}
       },
       "glows": [
         {
@@ -2894,11 +2961,6 @@
           "value": 0.7,
           "unit": "s",
           "note": "held that long"
-        },
-        "slamFigureSeconds": {
-          "value": 0.42,
-          "unit": "s",
-          "note": "the figure on the glass"
         },
         "slamToBlack": {
           "value": 2.4,

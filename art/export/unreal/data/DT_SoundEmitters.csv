@@ -41,7 +41,7 @@ p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morni
 1_7__suit_burst,1_7,suit_burst,sfx.apt.suit.burst,"(X=-230,Y=255,Z=145)",0.9,140,False,the screen coming on by itself
 1_7__suit_dead,1_7,suit_dead,sfx.apt.suit.dead,"(X=-230,Y=255,Z=145)",0.8,140,False,three seconds after the plug: it dies
 1_7__dawn_birds,1_7,dawn_birds,amb.apt.dawn.birds,"(X=600,Y=-30,Z=250)",0.12,300,True,the first birds on the roofs opposite at dawn
-1_7__window_slam,1_7,window_slam,sfx.apt.window.slam,"(X=250,Y=-30,Z=145)",1,120,False,Jump 2: the body hitting the pane (with the sting)
+1_7__window_slam,1_7,window_slam,sfx.scare.slam,"(X=250,Y=-30,Z=145)",1,120,False,Jump 2: where the body hits the pane (the scare library plays it: scares.json 1_7_window_slam)
 1_8__city,1_8,city,amb.apt.city,"(X=260,Y=-30,Z=140)",0.08,220,True,the street at dawn: nearly nothing
 1_8__fridge,1_8,fridge,sfx.apt.fridge,"(X=208,Y=239,Z=90)",0.06,100,True,"the fridge's compressor (its front, 0.3 m in from the fridge's pivot)"
 1_8__tv_hum,1_8,tv_hum,amb.apt.tv.hum,"(X=10,Y=-252.6,Z=78.2)",0.05,120,True,"the set's own hiss under the broadcast, at its screen (mark apt_tv_screen)"

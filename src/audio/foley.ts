@@ -112,6 +112,12 @@ export const FOLEY_LEVELS = {
   clockTock: [-24.4, 'M', -9],
   suitWarn: [-22, 'M', -8],
   bottleDown: [-25.5, 'M', -11],
+  // Phase 4: Leah's suit screen and the scare library (levels set against the CLAUDE.md loudness table in play)
+  suitHum: [-21, 'S', -8],
+  suitOn: [-21, 'M', -8],
+  glassSlam: [-13, 'M', -3],
+  stalkerStep: [-22, 'M', -7],
+  arcBuzz: [-17, 'S', -5],
   knockSlow: [-21, 'M', -6],
   plugYank: [-27, 'M', -9],
 } as const satisfies Record<string, FoleyLevel>;
@@ -147,6 +153,8 @@ export const FOLEY_LOOP_SEC: Partial<Record<FoleyName, number>> = {
   sizzle: 7.7,
   simmer: 9.3,
   birdsMorning: 19.1,
+  suitHum: 6.3,
+  arcBuzz: 6.55,
 };
 
 const SEEDS: Record<FoleyName, number> = Object.fromEntries((Object.keys(FOLEY_LEVELS) as FoleyName[]).map((n, i) => [n, 0xf01e0 + i * 7919])) as Record<FoleyName, number>;
@@ -1564,6 +1572,176 @@ const plugYank: Render = (sr, r) => {
 // the renders by name
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Phase 4: Leah's suit screen and the scare library
+// ---------------------------------------------------------------------------
+
+/**
+ * Leah's own suit screen (SuitOverlay): a cheap CRT strapped to her chest, heard from
+ * inside the coat. Mostly LOW, so an eater's static (1.5-7 kHz) still climbs out over it:
+ * the 60 Hz transformer buzz (a soft-clipped core and its harmonics up to ~900 Hz, beating
+ * a little as the mains drift), the line transformer's faint chatter, and only a trace of
+ * the screen's hiss and a crackle now and then above 2 kHz. SuitOverlay raises its rate
+ * (pitch) and level as an eater nears.
+ */
+const suitHum: Render = (sr, r, sec) =>
+  seamless(sr, sec, LOOP_X, (out) => {
+    const wob = new Drift(r, 0.4, sr);
+    const lvl = new Drift(r, 0.9, sr);
+    const hp = new Biquad('highpass', sr, 2200, 0.7);
+    const lp = new Biquad('lowpass', sr, 5200, 0.7);
+    let ph = 0;
+    let ph2 = 0;
+    for (let i = 0; i < out.length; i++) {
+      const w = wob.next();
+      ph += (60 * (1 + 0.004 * (w - 0.5))) / sr;
+      ph2 += (120.3 + 0.6 * (w - 0.5)) / sr;
+      const core = softClip(sn(ph) * 1.6 + 0.25 * sn(3 * ph), 2.4);
+      const buzz = sn(ph2) * 0.35 + sn(2 * ph2 + 0.13) * 0.18 + sn(4 * ph2 + 0.41) * 0.08;
+      const hiss = lp.run(hp.run(r() * 2 - 1)) * 0.05;
+      out[i] = core * 0.5 + buzz * (0.6 + 0.4 * lvl.next()) + hiss;
+    }
+    // a crackle every second or so: dust on the glass discharging
+    let t = rr(r, 0.2, 0.8);
+    const dur = out.length / sr;
+    while (t < dur - 0.05) {
+      const a = Math.round(t * sr);
+      const g = rr(r, 0.06, 0.22);
+      const w = rr(r, 3, 9);
+      for (let i = 0; i < w * 5 && a + i < out.length; i++) out[a + i] += g * (r() * 2 - 1) * Math.exp(-i / w);
+      t += rr(r, 0.35, 1.6);
+    }
+    chain(out, new Biquad('highpass', sr, 45, 0.7), new Biquad('lowpass', sr, 6500, 0.7));
+  });
+
+/**
+ * Her suit's screen powering on (SuitOverlay.switchOn): the switch's click, the degauss
+ * coil's thoom with its 60 Hz wobble, the flyback whine climbing as the tube charges,
+ * and the static swelling in behind it. ~1.3 s, about a heavy step.
+ */
+const suitOn: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 1.3));
+  const exc = new Float32Array(out.length);
+  addTick(exc, sr, r, 0.004, 0.0002, 1);
+  ring(out, exc, new ModeBank([[2300, 0.008, 0.7], [3700, 0.006, 0.5], [900, 0.012, 0.3]], sr), 0.6);
+  const hp = new Biquad('highpass', sr, 1600, 0.7);
+  let ph = 0;
+  let pw = 0;
+  for (let i = 0; i < out.length; i++) {
+    const t = i / sr;
+    // degauss: a 60 Hz swell under a slower wobble, gone in ~0.6 s
+    ph += (60 + 8 * Math.sin(TWO_PI * 3 * t)) / sr;
+    const dg = t > 0.03 ? Math.min(1, (t - 0.03) / 0.05) * Math.exp(-(t - 0.03) / 0.22) : 0;
+    // flyback whine: rises from ~3 kHz toward ~7.6 kHz as the tube charges, faint
+    pw += (3000 + 4600 * (1 - Math.exp(-t / 0.18))) / sr;
+    const wh = t > 0.06 ? 0.035 * Math.min(1, (t - 0.06) / 0.1) * Math.exp(-(t - 0.06) / 0.5) : 0;
+    // the static fades in behind
+    const st = t > 0.18 ? Math.min(1, (t - 0.18) / 0.45) * (t > 0.85 ? Math.exp(-(t - 0.85) / 0.14) : 1) : 0;
+    out[i] += softClip(sn(ph) * 2.2, 1.5) * 0.7 * dg + sn(pw) * wh + hp.run(r() * 2 - 1) * 0.18 * st;
+  }
+  chain(out, new Biquad('highpass', sr, 40, 0.7), new Biquad('lowpass', sr, 8000, 0.7));
+  return fadeEnds(out, sr, 0.0005, 0.12) as Float32Array<ArrayBuffer>;
+};
+
+/**
+ * windowSlam: a body thrown flat against a window from outside. The hit is a heavy, soft
+ * contact (hands and chest: a long pulse into the low body modes of a wall and frame, the
+ * thud you feel), the pane's own modes ringing over it, the glass rattling in its putty a
+ * moment after (a few dry ticks), and the faint squeal of skin dragging on the glass.
+ */
+const glassSlam: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 1.5));
+  const body = new Float32Array(out.length);
+  addPulse(body, sr, 0.004, 0.011, 2.2);
+  addPulse(body, sr, 0.022, 0.008, 1.1); // the second hand a moment after the first
+  // the wall and frame take it as a dull, damped mass: many low modes, none of them ringing
+  ring(out, body, new ModeBank([[58, 0.045, 0.7], [83, 0.04, 0.8], [117, 0.032, 0.7], [161, 0.026, 0.55], [224, 0.02, 0.4], [305, 0.015, 0.3]], sr), 1);
+  // the soft weight of a body (low-passed noise under the modes)
+  const lp = new Biquad('lowpass', sr, 220, 0.7);
+  for (let i = 0; i < out.length; i++) {
+    const tt = i / sr;
+    const e = (tt > 0.004 ? Math.exp(-(tt - 0.004) / 0.05) : 0) + (tt > 0.022 ? 0.5 * Math.exp(-(tt - 0.022) / 0.04) : 0);
+    out[i] += lp.run(r() * 2 - 1) * 0.9 * e;
+  }
+  const pane = new Float32Array(out.length);
+  addPulse(pane, sr, 0.004, 0.004, 1);
+  addPulse(pane, sr, 0.022, 0.003, 0.6);
+  ring(out, pane, new ModeBank([[410, 0.16, 0.5], [960, 0.12, 0.45], [1730, 0.08, 0.4], [2870, 0.05, 0.3], [4120, 0.03, 0.2]], sr), 0.5);
+  // the pane rattles in the frame: dry ticks thinning out
+  const rat = new Float32Array(out.length);
+  let t = 0.05;
+  for (let k = 0; k < 9; k++) {
+    addTick(rat, sr, r, t, 0.0003, 0.7 * Math.exp(-k / 3));
+    t += rr(r, 0.018, 0.05) * (1 + k * 0.25);
+  }
+  ring(out, rat, new ModeBank([[1450, 0.01, 0.6], [2600, 0.008, 0.5], [3900, 0.006, 0.3]], sr), 0.5);
+  // skin squealing down the glass
+  let ph = 0;
+  for (let i = 0; i < out.length; i++) {
+    const tt = i / sr;
+    if (tt < 0.35 || tt > 1.25) continue;
+    const u = (tt - 0.35) / 0.9;
+    const e = Math.sin(Math.PI * u) ** 2 * (0.6 + 0.4 * (r() * 2 - 1)) * 0.025;
+    ph += (900 - 260 * u + 40 * Math.sin(TWO_PI * 23 * tt)) / sr;
+    out[i] += e * (sn(ph) + 0.4 * sn(2.01 * ph));
+  }
+  chain(out, new Biquad('highpass', sr, 35, 0.7), new Biquad('lowpass', sr, 7000, 0.7));
+  return fadeEnds(out, sr, 0.0003, 0.2) as Float32Array<ArrayBuffer>;
+};
+
+/**
+ * footstepsStop: someone else's step on wet concrete behind her: a hard leather heel
+ * (a short heavy pulse into low ground modes, a grit burst), then the sole slapping down
+ * ~70 ms later, softer. Heavier and slower-sounding than Leah's own steps, so it is
+ * never mistaken for an echo of hers.
+ */
+const stalkerStep: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 0.5));
+  const exc = new Float32Array(out.length);
+  addPulse(exc, sr, 0.003, 0.0016, 1.6);
+  addPulse(exc, sr, 0.072, 0.0035, 0.7);
+  ring(out, exc, new ModeBank([[118, 0.03, 1], [190, 0.022, 0.6], [320, 0.012, 0.35], [760, 0.006, 0.2]], sr), 1);
+  const bp = new Biquad('bandpass', sr, 2600, 0.8);
+  for (let i = 0; i < out.length; i++) {
+    const t = i / sr;
+    const grit = (t > 0.003 ? Math.exp(-(t - 0.003) / 0.012) : 0) + (t > 0.072 ? 0.6 * Math.exp(-(t - 0.072) / 0.02) : 0);
+    out[i] += bp.run(r() * 2 - 1) * 0.35 * grit;
+  }
+  chain(out, new Biquad('highpass', sr, 60, 0.7), new Biquad('lowpass', sr, 6000, 0.7));
+  return fadeEnds(out, sr, 0.0003, 0.08) as Float32Array<ArrayBuffer>;
+};
+
+/**
+ * flicker: a failing contact arcing in a fitting (the flickering light's buzz, its level
+ * following the flicker): a harsh 100/120 Hz buzz that comes and goes in irregular bursts,
+ * with the arc's crackle riding it.
+ */
+const arcBuzz: Render = (sr, r, sec) =>
+  seamless(sr, sec, LOOP_X, (out) => {
+    const gate = new Drift(r, 3.5, sr);
+    const lvl = new Drift(r, 0.7, sr);
+    const hp = new Biquad('highpass', sr, 1800, 0.7);
+    let ph = 0;
+    for (let i = 0; i < out.length; i++) {
+      ph += 120 / sr;
+      if (ph >= 1) ph -= 1;
+      const g = gate.next();
+      const on = g > 0.35 ? Math.min(1, (g - 0.35) * 4) : 0;
+      const buzz = softClip((2 * ph - 1) * 2 + 0.6 * sn(2 * ph), 2) * 0.4;
+      out[i] = (buzz * on + hp.run(r() * 2 - 1) * 0.12 * on * on) * (0.6 + 0.4 * lvl.next());
+    }
+    let t = rr(r, 0.05, 0.2);
+    const dur = out.length / sr;
+    while (t < dur - 0.05) {
+      const a = Math.round(t * sr);
+      const g = rr(r, 0.2, 0.8);
+      const w = rr(r, 2, 6);
+      for (let i = 0; i < w * 5 && a + i < out.length; i++) out[a + i] += g * (r() * 2 - 1) * Math.exp(-i / w);
+      t += rr(r, 0.04, 0.5);
+    }
+    chain(out, new Biquad('highpass', sr, 80, 0.7), new Biquad('lowpass', sr, 6000, 0.7));
+  });
+
 const RENDER: Record<FoleyName, Render> = {
   dropBright: (sr, r) => drop(sr, r, rr(r, 1150, 1350), 0.012, 5000),
   dropSoft: (sr, r) => drop(sr, r, rr(r, 700, 850), 0.018, 2600),
@@ -1631,6 +1809,11 @@ const RENDER: Record<FoleyName, Render> = {
   tvHum,
   sizzle,
   simmer,
+  suitHum,
+  suitOn,
+  glassSlam,
+  stalkerStep,
+  arcBuzz,
   knockSlow,
   plugYank,
 };

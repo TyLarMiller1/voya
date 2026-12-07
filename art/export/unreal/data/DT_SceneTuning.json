@@ -2072,14 +2072,6 @@
     "Note": "held that long"
   },
   {
-    "Name": "1_7__slamFigureSeconds",
-    "Scene": "1_7",
-    "Key": "slamFigureSeconds",
-    "Value": 0.42,
-    "Unit": "s",
-    "Note": "the figure on the glass"
-  },
-  {
     "Name": "1_7__slamToBlack",
     "Scene": "1_7",
     "Key": "slamToBlack",

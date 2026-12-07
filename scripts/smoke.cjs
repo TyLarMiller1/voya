@@ -8955,6 +8955,128 @@ async function sceneTriangleBudget(browser) {
 }
 
 /**
+ * 1.7 The Long Night, end to end (scene state is moved on where the night only waits): opens
+ * black and comes up at 3:14 with "Call Peter back"; Phone redials and the call rings out
+ * (CALLING on the phone's LCD, then NO ANSWER), her line, then "Call Dana"; the escalation (the
+ * landing bulb, scare 1_7_landing_flicker; the walls' glow), the hush (1_7_hush, staticCutout),
+ * the knock, "Peter?", then "Look through the peephole"; Interact at the door puts the eye to the
+ * fisheye view of the landing with the thing at its end, a blink (Interact) and it is gone, back
+ * to the room ("Wait for morning"); the time cut rolls the decoder's clock on to 4:52; her suit
+ * comes on by itself and the plug kills it ~3 s later; dawn; at the sill the window slam (Jump 2,
+ * 1_7_window_slam, flagged played) and the demo moves on to 1.8. Under budget at every stop.
+ */
+async function longNight(browser) {
+  const page = await newPage(browser, 'long-night');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_7`);
+  const opened = await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_7' && g.state === 'playing' && g.fade.level > 0.9; });
+  const up = await until(page, () => window.__game.fade.level < 0.05);
+  const peak = { calls: 0, tris: 0 };
+  const stop = async () => {
+    const b = await page.evaluate(() => ({ calls: window.__game.renderer.sceneInfo.drawCalls, tris: window.__game.renderer.sceneInfo.triangles }));
+    peak.calls = Math.max(peak.calls, b.calls);
+    peak.tris = Math.max(peak.tris, b.tris);
+  };
+  const start = await page.evaluate(() => ({ obj: window.__game.objectives.current, clock: window.__game.scenes.current.clock.minutes }));
+  check('1.7 opens black, then comes up at 3:14 with "Call Peter back"', opened && up && start.obj === '1_7_call_peter' && Math.floor(start.clock) === 194, JSON.stringify(start));
+  await stop();
+  await page.keyboard.press('KeyF');
+  const ringing = await until(page, () => window.__game.scenes.current.dialer.state === 'ringback');
+  const lcd = await page.evaluate(() => window.__game.scenes.current.dialer.screen.current);
+  await stop();
+  await shot(page, 'long-night-calling.png');
+  const rangOut = await until(page, () => window.__game.scenes.current.dialer.state === 'noAnswer');
+  const dana = await until(page, () => window.__game.objectives.current === '1_7_call_dana' && !window.__game.dialogue.currentOn('main'), null, WAIT * 2);
+  check('1.7 Phone redials Peter: CALLING with the ring-back, it rings out (NO ANSWER), her line, then "Call Dana"', ringing && lcd === 'calling' && rangOut && dana, `lcd ${lcd}`);
+  // on to the escalation's beats (its clock waits while calls and lines play)
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.startEscalation(); s.beatT = 15.5; });
+  const bleed = await until(page, () => window.__game.scenes.current.bleed.level > 0.05);
+  await stop();
+  await page.evaluate(() => { window.__game.scenes.current.beatT = 39.95; });
+  const knocked = await until(page, () => window.__game.flags.get('1_7_knocked') === true && window.__game.objectives.current === '1_7_peephole', null, WAIT * 2);
+  const scares = await page.evaluate(() => ({ flicker: window.__game.scares.played('1_7_landing_flicker'), hush: window.__game.scares.played('1_7_hush'), bulb: window.__game.scenes.current.bulb.isFlickering }));
+  check('1.7 escalation: the bulb flickers (1_7_landing_flicker), the walls glow, the hush (1_7_hush), three knocks, "Peter?", then the peephole',
+    bleed && knocked && scares.flicker && scares.hush && scares.bulb, JSON.stringify(scares));
+  // the peephole
+  await look(page, 1.65, 0, 1.85, 180, -3);
+  const focused = await until(page, () => window.__game.interaction.target?.id === '1_7_peephole');
+  await page.keyboard.press('KeyE');
+  const eye = await until(page, () => { const g = window.__game; const s = g.scenes.current; return s.peep.isActive && g.activeCamera === s.peep.camera && s.hallFigure.visible && g.fade.level < 0.05; });
+  await stop();
+  await shot(page, 'long-night-peephole.png');
+  await page.keyboard.press('KeyE');
+  const gone = await until(page, () => !window.__game.scenes.current.hallFigure.visible);
+  const back = await until(page, () => { const g = window.__game; return g.scenes.current.stage === 'waiting' && g.activeCamera === g.player.camera && g.objectives.current === '1_7_wait'; });
+  check('1.7 the peephole: Interact at the door, the fisheye view with the thing at the end of the landing; a blink and it is gone; back to "Wait for morning"', focused && eye && gone && back);
+  // the night moves on: the time cut, then the suit
+  const before = await page.evaluate(() => window.__game.scenes.current.clock.minutes);
+  await page.evaluate(() => { window.__game.scenes.current.peepEndT = -1000; });
+  const suit = await until(page, () => window.__game.flags.get('1_7_suit_on') === true && window.__game.objectives.current === '1_7_cord', null, WAIT * 2);
+  const after = await page.evaluate(() => window.__game.scenes.current.clock.minutes);
+  await look(page, 1.8, 0, 1.3, 145, -14);
+  await frames(page, 6);
+  await stop();
+  await shot(page, 'long-night-suit.png');
+  check('1.7 a time cut rolls the clock on to 4:52, then her suit switches itself on ("Pull the plug")', suit && Math.floor(after) >= 292 && before < after, JSON.stringify({ before, after }));
+  await look(page, 2.1, 0, 1.55, -156, -55);
+  const plugFocus = await until(page, () => window.__game.interaction.target?.id === '1_7_plug');
+  await page.keyboard.press('KeyE');
+  const unplugged = await until(page, () => window.__game.scenes.current.stage === 'unplugged');
+  const t0 = await page.evaluate(() => window.__game.scenes.current.t);
+  const died = await until(page, () => window.__game.scenes.current.suitT < 0);
+  const t1 = await page.evaluate(() => window.__game.scenes.current.t);
+  check('1.7 the plug (Interact at the charger): the static keeps playing ~3 s, then dies', plugFocus && unplugged && died && t1 - t0 > 2.6 && t1 - t0 < 3.6, `after ${(t1 - t0).toFixed(2)} s`);
+  const dawn = await until(page, () => window.__game.scenes.current.stage === 'dawn' && window.__game.objectives.current === '1_7_window', null, WAIT * 2);
+  await look(page, 0.6, 0, 0.8, 20, 0);
+  await until(page, () => window.__game.scenes.current.dawnK >= 1);
+  await stop();
+  await shot(page, 'long-night-dawn.png');
+  await look(page, -0.3, 0, -1.6, 0, 0);
+  const slam = await until(page, () => window.__game.scenes.current.stage === 'slam');
+  const jump = await until(page, () => window.__game.scares.played('1_7_window_slam'));
+  await frames(page, 2);
+  await shot(page, 'long-night-slam.png');
+  const on = await until(page, () => window.__game.scenes.current?.id === '1_8', null, WAIT * 2);
+  check('1.7 dawn, then at the sill the window slam (Jump 2, 1_7_window_slam) and on to 1.8', dawn && slam && jump && on);
+  check('1.7 under budget at every stop (< 150 calls, < 50k triangles drawn)', peak.calls < 150 && peak.tris < 50000, JSON.stringify(peak));
+  check('no console errors (1.7)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.8 Morning: dawn, Leah on the floor against the couch (eye low, she cannot walk), the phone in
+ * her hand rings DANA (INCOMING on its LCD), Phone answers and the call plays (1_8_dana_call),
+ * then her look goes to the photo by the door, a cut to black, and the demo moves on to the end
+ * card (2.1 is not built). No errors, under budget.
+ */
+async function morningAfter(browser) {
+  const page = await newPage(browser, 'morning-after');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_8`);
+  const opened = await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_8' && g.state === 'playing'; });
+  const ring = await until(page, () => window.__game.scenes.current.dialer.state === 'incoming');
+  const seated = await page.evaluate(() => {
+    const g = window.__game;
+    return { eye: g.player.camera.getWorldPosition(g.player.camera.position.clone()).y, x: g.player.position.x, z: g.player.position.z, lcd: g.scenes.current.dialer.screen.current, calls: g.renderer.sceneInfo.drawCalls, tris: g.renderer.sceneInfo.triangles };
+  });
+  await page.keyboard.down('KeyW');
+  await frames(page, 20);
+  await page.keyboard.up('KeyW');
+  const moved = await page.evaluate(([x, z]) => Math.hypot(window.__game.player.position.x - x, window.__game.player.position.z - z), [seated.x, seated.z]);
+  await shot(page, 'morning-after-ring.png');
+  check('1.8 dawn on the floor against the couch (eye low, she does not get up), the phone rings DANA', opened && ring && seated.eye < 1 && moved < 0.05 && seated.lcd === 'incoming' && seated.calls < 150 && seated.tris < 50000, JSON.stringify({ ...seated, moved }));
+  await page.keyboard.press('KeyF');
+  const call = await until(page, () => window.__game.dialogue.currentOn('phone') === '1_8_dana_call');
+  const done = await until(page, () => window.__game.scenes.current.callDone === true, null, WAIT * 2);
+  check("1.8 Phone answers: Dana's call plays (1_8_dana_call)", call && done);
+  const photo = await until(page, () => window.__game.scenes.current.turn.u >= 1);
+  await shot(page, 'morning-after-photo.png');
+  const black = await until(page, () => window.__game.fade.level > 0.99);
+  const end = await until(page, () => window.__game.scenes.current?.id === 'end', null, WAIT * 2);
+  check('1.8 her look goes to the photo by the door, cut to black, then the end of the demo', photo && black && end);
+  check('no console errors (1.8)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * `?bench` (src/core/Bench.ts; docs/perf-log.md): the performance pass starts on its own, turns a
  * full circle in each built scene and ends with a row per scene (fps, 1 % low, worst frame,
  * hitches, calls, triangles) on screen and in window.__bench. No title card, no errors.
@@ -9034,7 +9156,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, longNight, morningAfter };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -9155,6 +9277,8 @@ const RENAMED_CHECKS = {
       await sceneDataStaging(browser);
       await ps1Materials(browser);
       await sceneTriangleBudget(browser);
+      await longNight(browser);
+      await morningAfter(browser);
       await benchRoute(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');

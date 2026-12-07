@@ -1008,7 +1008,6 @@
     "sfx.apt.suit.dead": { "type": "audio", "src": null, "bus": "sfx", "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "tvOff" } },
     "sfx.apt.landing.buzz": { "type": "audio", "src": null, "bus": "sfx", "loop": true, "placeholder": { "kind": "synth", "synth": "tubeBuzz" } },
     "sfx.apt.neighbours": { "type": "audio", "src": null, "bus": "sfx", "loop": true, "placeholder": { "kind": "synth", "synth": "suitStatic" } },
-    "sfx.apt.window.slam": { "type": "audio", "src": null, "bus": "sfx", "vary": { "rate": 0.03, "gain": 0.5 }, "placeholder": { "kind": "synth", "synth": "doorShop" } },
     "amb.apt.dawn.birds": { "type": "audio", "src": null, "bus": "sfx", "loop": true, "placeholder": { "kind": "synth", "synth": "birdsMorning" } },
     "amb.apt.night.sirens": { "type": "audio", "src": null, "bus": "sfx", "loop": true, "placeholder": { "kind": "synth", "synth": "sirenDistant" } },
     "sfx.apt.photo.touch": {
@@ -1075,6 +1074,16 @@
     "sfx.tuning.lock": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.02, "gain": 0.5 }, "placeholder": { "kind": "synth", "synth": "tuningLock" } },
     "sfx.suit.burst": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "suitBurst" } },
     "sfx.suit.warn": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "suitWarn" } },
-    "sfx.phone.buzz": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.02, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "phoneBuzz" } }
+    "sfx.phone.buzz": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.02, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "phoneBuzz" } },
+    "sfx.suit.hum": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "suitHum" } },
+    "sfx.suit.on": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "suitOn" } },
+    "sfx.suit.off": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "tvOff" } },
+    "sfx.suit.flicker": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.06, "gain": 2 }, "placeholder": { "kind": "synth", "synth": "crackle" } },
+    "sfx.scare.slam": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.03, "gain": 0.5 }, "placeholder": { "kind": "synth", "synth": "glassSlam" } },
+    "sfx.scare.step": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.05, "gain": 1.5 }, "placeholder": { "kind": "synth", "synth": "stalkerStep" } },
+    "sfx.scare.arc": { "type": "audio", "bus": "sfx", "loop": true, "src": null, "placeholder": { "kind": "synth", "synth": "arcBuzz" } },
+    "sfx.scare.cutout": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
+    "sfx.scare.steps": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
+    "sfx.scare.steps.stop": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } }
   }
 }
