@@ -43,6 +43,9 @@ const CALM_DARK = 0.42;
 /** The apartment's night glows the street lamp makes (sets.json apartment): they stutter with it. */
 const LAMP_GLOWS = ['street_halo', 'street_wet'] as const;
 
+/** The street figure's screen tint (the same cold static as the city's figures). */
+const FIG_SCREEN_TINT = '#dce8ff';
+
 export default class TwoAmCall extends NightApartmentScene {
   readonly assets = [...NightApartmentScene.NIGHT_ASSETS, ...SCARE_ASSETS, 'model.figure'];
   protected readonly sleeps = true;
@@ -55,7 +58,7 @@ export default class TwoAmCall extends NightApartmentScene {
   private stuttering = false;
   private fridgeStopped = false;
   private suitBase = 0.45;
-  private ft = { headUp: 28, neckUp: 12, suitRate: 1.07, suitGain: 0.62, fridgeStop: 2.2 };
+  private ft = { headUp: 28, neckUp: 12, suitRate: 1.07, suitGain: 0.62, fridgeStop: 2.2, screenGain: 1.5 };
 
   constructor(ctx: GameContext) {
     super('1_5', ctx);
@@ -68,6 +71,7 @@ export default class TwoAmCall extends NightApartmentScene {
     this.ft.suitRate = v('suitRate', this.ft.suitRate);
     this.ft.suitGain = v('suitGain', this.ft.suitGain);
     this.ft.fridgeStop = v('fridgeStop', this.ft.fridgeStop);
+    this.ft.screenGain = v('figureScreenGain', this.ft.screenGain);
   }
 
   protected override buildExtra(): void {
@@ -84,6 +88,11 @@ export default class TwoAmCall extends NightApartmentScene {
     // face, its chest screen's cold under-glow on its chin and hands (scenes.json 1_5
     // characterLights `figure_lamp`), so from three floors up it reads as a face looking up
     bakeCharacterLight(this.figure, this.characterLight('figure_lamp'), (o, g) => this.ownGeometry(o, g), (mat) => this.own(mat));
+    // its screens bright on a copy of their own: the lit box is what reads from three floors up
+    this.figure.traverse((o) => {
+      const s = o as THREE.Mesh;
+      if (s.isMesh && (s.name === 'screen_front' || s.name === 'screen_back')) this.liveScreen(s, undefined, this.ft.screenGain, FIG_SCREEN_TINT);
+    });
     this.figure.visible = false;
     this.figHead.set(m.pos[0], m.pos[1] + 1.55, m.pos[2]);
   }

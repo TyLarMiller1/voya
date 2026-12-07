@@ -131,8 +131,10 @@ export default class LongNight extends BaseScene {
   private sirens: AudioHandle | null = null;
 
   // ---- light
-  private night = { bg: new THREE.Color(), fog: new THREE.Color(), amb: new THREE.Color(), ambI: 0, win: new THREE.Color(), winI: 0 };
-  private dawn = { bg: new THREE.Color(), fog: new THREE.Color(), amb: new THREE.Color(), ambI: 0, win: new THREE.Color(), winI: 0, fogNear: 8, fogFar: 42 };
+  private night = { bg: new THREE.Color(), fog: new THREE.Color(), amb: new THREE.Color(), ambI: 0, win: new THREE.Color(), winI: 0, lampI: 0, hoodI: 0, glass: new THREE.Color(), glassOp: 0 };
+  private dawn = { bg: new THREE.Color(), fog: new THREE.Color(), amb: new THREE.Color(), ambI: 0, win: new THREE.Color(), winI: 0, fogNear: 8, fogFar: 42, glass: new THREE.Color(), glassOp: 0 };
+  /** The grade's desaturation as the scene entered (the dawn adds `dawnDesaturate` to it). */
+  private desat0 = 0;
   private ambient: THREE.AmbientLight | null = null;
 
   constructor(ctx: GameContext) {
@@ -155,10 +157,11 @@ export default class LongNight extends BaseScene {
     t('peepAutoBlink', 8); t('peepFoundHold', 1.3); t('peepFoundDot', 0.975); t('peepAfterBlink', 1.8);
     t('dozeAfter', 35); t('timeCutBlack', 3.2); t('suitAfter', 9); t('suitWarnToBurst', 1.3); t('suitPostStatic', 0.22);
     t('suitDieAfter', 3); t('dawnAfter', 6); t('dawnRamp', 7); t('slamLookDot', 0.8); t('slamLookHold', 0.7);
-    t('slamToBlack', 2.4); t('windowNudge', 30); t('bedRoom', 0.07);
+    t('slamToBlack', 2.4); t('windowNudge', 30); t('bedRoom', 0.07); t('dawnDesaturate', 0.25); t('dawnLamp', 0.2);
 
     this.set = new ApartmentSet(this, ctx, 'night');
     this.set.build();
+    this.set.addGlows('dawn', ['blinds', 'window']);
     // the landing's bulb (sets.json apartment_landing): its emissive is the flicker's
     this.bulbMat = this.own(createPS1Material({ color: '#000000', emissive: '#ffcf8a', noSnap: true }) as THREE.MeshLambertMaterial);
     this.placeSet('apartment_landing', { emit: { bulb: this.bulbMat } });
@@ -213,6 +216,12 @@ export default class LongNight extends BaseScene {
     }
     n.win.copy(this.set.windowLight.color);
     n.winI = this.set.windowLight.intensity;
+    n.lampI = this.set.lampLight?.intensity ?? 0;
+    n.hoodI = this.set.hoodLight?.intensity ?? 0;
+    n.glass.copy(this.set.glassMat.emissive);
+    n.glassOp = this.set.glassMat.opacity;
+    d.glass.set(ApartmentSet.GLASS.dawn.emissive);
+    d.glassOp = ApartmentSet.GLASS.dawn.opacity;
     const de = this.ctx.data.scenes.scenes['1_8']?.environment ?? env;
     if (de) {
       d.bg.set(de.background);
@@ -242,6 +251,8 @@ export default class LongNight extends BaseScene {
     this.peterCalls = 0;
     this.danaCalled = this.signalSaid = false;
     this.suitT = this.dawnK = -1;
+    this.desat0 = ctx.renderer.desaturate;
+    this.applyDawn(0);
     this.nearWindow = false;
     this.windowLookT = this.windowNudgeT = 0;
     this.bleedOn = false;
@@ -729,6 +740,22 @@ export default class LongNight extends BaseScene {
     this.set.windowLight.color.copy(n.win).lerp(d.win, k);
     this.set.windowLight.intensity = THREE.MathUtils.lerp(n.winI, d.winI, k);
     this.clock.glow = 1 - 0.4 * k;
+    // the glass greys over (the overcast in the wet pane), the lamps left on shrink to sallow
+    // spots, the street lamp and the lit windows opposite go out, the slats' cold bars come up
+    // on the boards, and the colour drains out of the picture
+    const set = this.set;
+    set.glassMat.emissive.copy(n.glass).lerp(d.glass, k);
+    set.glassMat.opacity = THREE.MathUtils.lerp(n.glassOp, d.glassOp, k);
+    const lamp = THREE.MathUtils.lerp(1, this.n.dawnLamp, k);
+    if (set.lampLight) set.lampLight.intensity = n.lampI * lamp;
+    if (set.hoodLight) set.hoodLight.intensity = n.hoodI * lamp;
+    set.streetLampMat.emissiveIntensity = 1 - 0.85 * k;
+    for (let i = 0; i < DAWN_GLOWS.length; i++) {
+      const g = set.glows.get(DAWN_GLOWS[i][0]);
+      const to = DAWN_GLOWS[i][2];
+      if (g) g.mat.opacity = g.base * (to < 0 ? lamp : THREE.MathUtils.lerp(DAWN_GLOWS[i][1], to, k));
+    }
+    this.ctx.renderer.desaturate = Math.min(1, this.desat0 + this.n.dawnDesaturate * k);
   }
 
   beforeRender(ctx: GameContext): void {
@@ -754,3 +781,12 @@ export default class LongNight extends BaseScene {
 }
 
 const _w2 = new THREE.Vector3();
+/**
+ * The decal glows the dawn eases: ApartmentSet.glows id, its level by night and at full dawn (of
+ * its rest opacity; a dawn level of -1 follows the lamps' `dawnLamp`). The `dawn:` ones are 1.8's
+ * slat bars and sky patch, built dark at load (ApartmentSet.addGlows).
+ */
+const DAWN_GLOWS: readonly (readonly [string, number, number])[] = [
+  ['lamp', 1, -1], ['hood', 1, -1], ['street_halo', 1, 0], ['street_wet', 1, 0], ['street_windows', 1, 0.25], ['street_tv', 1, 0],
+  ['window', 1, 0], ['pane_breath', 1, 0.4], ['dawn:blinds', 0, 1], ['dawn:window', 0, 1],
+];

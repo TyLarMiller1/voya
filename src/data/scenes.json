@@ -3164,7 +3164,8 @@
             "figureNeckUp": {"value": 12, "unit": "deg", "note": "and its neck"},
             "suitRate": {"value": 1.07, "unit": "ratio", "note": "the suit's standby hiss rises this much (playback rate) once she has seen it"},
             "suitGain": {"value": 0.62, "unit": "ratio", "note": "the suit's chest static brightens to this (0.45 at rest)"},
-            "fridgeStop": {"value": 2.2, "unit": "s", "note": "after she sees it the fridge's compressor cuts out: the room goes quieter"}
+            "fridgeStop": {"value": 2.2, "unit": "s", "note": "after she sees it the fridge's compressor cuts out: the room goes quieter"},
+            "figureScreenGain": {"value": 1.5, "unit": "ratio", "note": "the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"}
         },
         "title": "The Two A.M. Call",
         "module": "twoAmCall",
@@ -3215,7 +3216,7 @@
             "apt_kettle": {"pos": [2.85, 1.0, -0.9], "note": "the kettle baked into the kitchenette (SM_Apt_Kitchenette): its switch, its boil and its steam"},
             "apt_kettle_led": {"pos": [2.769, 0.935, -0.9], "yaw": -90, "note": "the kettle's power LED on the base's room side (on while it heats)"},
             "street_look": {"pos": [1.0, -7.4, -15.3], "note": "the window's look target: the sodium pool under the street lamp on the far pavement"},
-            "figure": {"pos": [0.95, -7.85, -15.35], "face": [-0.3, -2.5], "model": "model.figure", "note": "the suited figure in the lamp's pool, three floors down, face up at her window (shown unseen in the call's second half, gone when it ends)"}
+            "figure": {"pos": [1.05, -8, -14.35], "face": [-0.3, -2.5], "model": "model.figure", "note": "the suited figure off the kerb at the near edge of the lamp's pool, three floors down, face up at her window (shown unseen in the call's second half, gone when it ends); a step nearer than the far pavement and its screen bright (figureScreenGain) so from the sill it is 12+ px tall and reads (FEEL p4r1 #2)"}
         },
         "objective": null,
         "fadeIn": 0,
@@ -3882,6 +3883,16 @@
           "value": 0.07,
           "unit": "ratio",
           "note": "room air at night (linear)"
+        },
+        "dawnDesaturate": {
+          "value": 0.25,
+          "unit": "ratio",
+          "note": "the dawn's grade: this much of the colour drained out as the grey comes up (renderer.desaturate, added to the scene's own; 1.8 starts there)"
+        },
+        "dawnLamp": {
+          "value": 0.2,
+          "unit": "ratio",
+          "note": "the desk lamp and the hood light at dawn, of their night (their lights and pools): small and sallow under the grey (ART p4r1 #3)"
         }
       }
     },
@@ -3891,15 +3902,15 @@
       "roomTone": 1,
       "reverb": "small",
       "environment": {
-        "background": "#646a72",
+        "background": "#7a8088",
         "fog": {
-          "color": "#5c626a",
+          "color": "#6c727a",
           "near": 8.0,
           "far": 42.0
         },
         "ambient": {
-          "color": "#727a84",
-          "intensity": 0.24
+          "color": "#7a828c",
+          "intensity": 0.28
         }
       },
       "spawns": {
@@ -4036,9 +4047,9 @@
           "note": "her look moving to the photo by the door"
         },
         "photoHold": {
-          "value": 4,
+          "value": 2.6,
           "unit": "s",
-          "note": "held on the photo"
+          "note": "held on the photo once the look is there (the push still settling), then the cut (ART p4r1 #7: about 2 s)"
         },
         "blackHold": {
           "value": 2.5,
@@ -4049,6 +4060,21 @@
           "value": 0.06,
           "unit": "ratio",
           "note": "room air at dawn (linear)"
+        },
+        "dawnDesaturate": {
+          "value": 0.25,
+          "unit": "ratio",
+          "note": "the dawn's grade: this much of the colour drained out (renderer.desaturate, added to the scene's own)"
+        },
+        "photoFov": {
+          "value": 50,
+          "unit": "deg",
+          "note": "the slow push in on her parents' photo as her look reaches it (from the player's 65)"
+        },
+        "photoPushRate": {
+          "value": 1.2,
+          "unit": "hz",
+          "note": "how fast the push eases in (damping rate: most of it over the turn)"
         }
       }
     },

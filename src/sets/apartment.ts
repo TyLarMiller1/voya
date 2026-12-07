@@ -4,7 +4,7 @@ import type { GameContext } from '../core/Game';
 import { createPS1Material } from '../rendering/ps1Material';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
 import { bakePropMesh } from '../core/props';
-import type { BakeEmitterDef, BakeModelDef } from '../data/schema';
+import type { BakeEmitterDef, BakeModelDef, GlowDef } from '../data/schema';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bakeEmitters, glowMaterialFor, glowQuadGeometry, glowQuads } from '../rendering/lighting';
 
@@ -267,6 +267,14 @@ export class ApartmentSet {
    */
   streetLampMat!: THREE.MeshLambertMaterial;
   suitScreen!: THREE.MeshLambertMaterial;
+  /** The window's glass (a film over the street; 1.7 eases it from night to dawn: GLASS). */
+  glassMat!: THREE.MeshLambertMaterial;
+  /** The glass by time of day: its emissive film and opacity. */
+  static readonly GLASS: Record<ApartmentLight, { emissive: string; opacity: number }> = {
+    morning: { emissive: '#a4acae', opacity: 0.13 },
+    night: { emissive: '#1c2830', opacity: 0.35 },
+    dawn: { emissive: '#7a8088', opacity: 0.4 },
+  };
   readonly sockets = new Map<string, THREE.Vector3>();
   private ownMats: THREE.Material[] = [];
   private ownTex: THREE.Texture[] = [];
@@ -332,7 +340,10 @@ export class ApartmentSet {
     const bulbMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffcf8a', noSnap: true }));
     // the glass: by day a thin grey film (13 %) over the street, so the tenement opposite reads through it with
     // its brick, sashes and shops (at 30 % it washed the view into a pale card)
-    const glass = this.mat(createPS1Material({ color: '#000000', emissive: day ? '#a4acae' : '#1c2830', transparent: true, opacity: day ? 0.13 : 0.35 }));
+    // at dawn a cold grey film (the overcast sky in the wet glass, ~#7a8088 where it is thickest), by night a dark one
+    const g = ApartmentSet.GLASS[this.mode];
+    const glass = this.mat(createPS1Material({ color: '#000000', emissive: g.emissive, transparent: true, opacity: g.opacity }));
+    this.glassMat = glass as THREE.MeshLambertMaterial;
     glass.emissiveMap = this.ctx.assets.getTexture('tex.tv.halcyon'); // set so placeProp leaves it; cleared below
     const hoodMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffe0b0', noSnap: true }));
     const ledMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ff5030', noSnap: true }));
@@ -500,27 +511,48 @@ export class ApartmentSet {
     for (let i = 0; i < glows.length; i++) {
       const g = glows[i];
       if (g.variant !== undefined && g.variant !== this.mode) continue;
-      const m = this.mat(glowMaterialFor(g, (id) => this.ctx.assets.getTexture(id)));
-      const geos: THREE.BufferGeometry[] = [];
-      for (const q of glowQuads(g)) geos.push(glowQuadGeometry(g, q));
-      if (!geos.length) continue;
-      const geo = geos.length === 1 ? geos[0] : mergeGeometries(geos, false)!;
-      if (geo !== geos[0]) for (const pg of geos) pg.dispose();
-      this.ownGeos.push(geo);
-      m.vertexColors = true;
-      const mesh = new THREE.Mesh(geo, m);
-      mesh.name = `glow:${g.id}`;
-      mesh.renderOrder = 1;
-      mesh.matrixAutoUpdate = false;
-      mesh.updateMatrix();
-      this.host.scene.add(mesh);
-      this.glows.set(g.id, { mat: m, base: g.opacity });
-      if (g.id === 'tv') {
+      const m = this.buildGlow(g, g.id);
+      if (m && g.id === 'tv') {
         this.tvGlow = m;
         this.tvGlowBase = g.opacity;
       }
     }
     this.tvGlow ??= this.mat(createGlowMaterial('#000000', 0, false));
+  }
+
+  /**
+   * Another time of day's glows by id, built dark (opacity 0) under `<variant>:<id>` in `glows`,
+   * for a scene that eases into that light (1.7: the dawn's slat bars and the sky's patch under
+   * the window come up with the grey). Load time only.
+   */
+  addGlows(variant: ApartmentLight, ids: readonly string[]): void {
+    const glows = this.ctx.data.sets?.sets.apartment?.glows ?? [];
+    for (let i = 0; i < glows.length; i++) {
+      const g = glows[i];
+      if (g.variant !== variant || !ids.includes(g.id)) continue;
+      const m = this.buildGlow(g, `${variant}:${g.id}`);
+      if (m) m.opacity = 0;
+    }
+  }
+
+  /** One glow def as a merged additive decal mesh in the scene, kept in `glows` under `key`. */
+  private buildGlow(g: GlowDef, key: string): THREE.MeshLambertMaterial | null {
+    const geos: THREE.BufferGeometry[] = [];
+    for (const q of glowQuads(g)) geos.push(glowQuadGeometry(g, q));
+    if (!geos.length) return null;
+    const m = this.mat(glowMaterialFor(g, (id) => this.ctx.assets.getTexture(id)));
+    const geo = geos.length === 1 ? geos[0] : mergeGeometries(geos, false)!;
+    if (geo !== geos[0]) for (const pg of geos) pg.dispose();
+    this.ownGeos.push(geo);
+    m.vertexColors = true;
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.name = `glow:${key}`;
+    mesh.renderOrder = 1;
+    mesh.matrixAutoUpdate = false;
+    mesh.updateMatrix();
+    this.host.scene.add(mesh);
+    this.glows.set(key, { mat: m, base: g.opacity });
+    return m;
   }
 
   /** Dust turning in the window light: tiny crossed quads, moved in place each frame, seen only inside the shaft. */

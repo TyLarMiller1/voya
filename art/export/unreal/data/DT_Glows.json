@@ -2503,7 +2503,7 @@
     "Variant": "dawn",
     "Quad": 0,
     "Color": "#8e9aa6",
-    "Opacity": 0.08,
+    "Opacity": 0.16,
     "Falloff": "radial",
     "Location": {
       "X": 185,
@@ -2511,8 +2511,8 @@
       "Z": 0.8
     },
     "SizeCm": {
-      "X": 200,
-      "Y": 130
+      "X": 220,
+      "Y": 150
     },
     "Normal": {
       "X": 0,
@@ -2541,8 +2541,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 0,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 115.3,
@@ -2580,8 +2580,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 1,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 97.8,
@@ -2619,8 +2619,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 2,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 92.8,
@@ -2658,8 +2658,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 3,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 92.8,
@@ -2697,8 +2697,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 4,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": -20.4,
@@ -2736,8 +2736,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 5,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": -10.4,
@@ -2775,8 +2775,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 6,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": -0.4,
@@ -2814,8 +2814,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 7,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 9.6,
@@ -2853,8 +2853,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 8,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 19.5,
@@ -2892,8 +2892,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 9,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 29.5,
@@ -2931,8 +2931,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 10,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 39.5,
@@ -2970,8 +2970,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 11,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 49.5,
@@ -3009,8 +3009,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 12,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 38.7,
@@ -3048,8 +3048,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 13,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 48.7,
@@ -3087,8 +3087,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 14,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 103.5,
@@ -3126,8 +3126,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 15,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 103.5,
@@ -3165,8 +3165,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 16,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 103.5,
@@ -3204,8 +3204,8 @@
     "Id": "blinds",
     "Variant": "dawn",
     "Quad": 17,
-    "Color": "#9aa6b2",
-    "Opacity": 0.1,
+    "Color": "#a8b2bc",
+    "Opacity": 0.3,
     "Falloff": "flat",
     "Location": {
       "X": 103.5,
@@ -3283,7 +3283,7 @@
     "Variant": "dawn",
     "Quad": 0,
     "Color": "#ffb060",
-    "Opacity": 0.22,
+    "Opacity": 0.06,
     "Falloff": "radial",
     "Location": {
       "X": 215,

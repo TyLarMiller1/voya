@@ -2280,6 +2280,14 @@
     "Note": "after she sees it the fridge's compressor cuts out: the room goes quieter"
   },
   {
+    "Name": "1_5__figureScreenGain",
+    "Scene": "1_5",
+    "Key": "figureScreenGain",
+    "Value": 1.5,
+    "Unit": "ratio",
+    "Note": "the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"
+  },
+  {
     "Name": "1_6__ringDelay",
     "Scene": "1_6",
     "Key": "ringDelay",
@@ -2720,6 +2728,22 @@
     "Note": "room air at night (linear)"
   },
   {
+    "Name": "1_7__dawnDesaturate",
+    "Scene": "1_7",
+    "Key": "dawnDesaturate",
+    "Value": 0.25,
+    "Unit": "ratio",
+    "Note": "the dawn's grade: this much of the colour drained out as the grey comes up (renderer.desaturate, added to the scene's own; 1.8 starts there)"
+  },
+  {
+    "Name": "1_7__dawnLamp",
+    "Scene": "1_7",
+    "Key": "dawnLamp",
+    "Value": 0.2,
+    "Unit": "ratio",
+    "Note": "the desk lamp and the hood light at dawn, of their night (their lights and pools): small and sallow under the grey (ART p4r1 #3)"
+  },
+  {
     "Name": "1_8__eyeSeated",
     "Scene": "1_8",
     "Key": "eyeSeated",
@@ -2779,9 +2803,9 @@
     "Name": "1_8__photoHold",
     "Scene": "1_8",
     "Key": "photoHold",
-    "Value": 4,
+    "Value": 2.6,
     "Unit": "s",
-    "Note": "held on the photo"
+    "Note": "held on the photo once the look is there (the push still settling), then the cut (ART p4r1 #7: about 2 s)"
   },
   {
     "Name": "1_8__blackHold",
@@ -2798,6 +2822,30 @@
     "Value": 0.06,
     "Unit": "ratio",
     "Note": "room air at dawn (linear)"
+  },
+  {
+    "Name": "1_8__dawnDesaturate",
+    "Scene": "1_8",
+    "Key": "dawnDesaturate",
+    "Value": 0.25,
+    "Unit": "ratio",
+    "Note": "the dawn's grade: this much of the colour drained out (renderer.desaturate, added to the scene's own)"
+  },
+  {
+    "Name": "1_8__photoFov",
+    "Scene": "1_8",
+    "Key": "photoFov",
+    "Value": 50,
+    "Unit": "deg",
+    "Note": "the slow push in on her parents' photo as her look reaches it (from the player's 65)"
+  },
+  {
+    "Name": "1_8__photoPushRate",
+    "Scene": "1_8",
+    "Key": "photoPushRate",
+    "Value": 1.2,
+    "Unit": "Hz",
+    "Note": "how fast the push eases in (damping rate: most of it over the turn)"
   },
   {
     "Name": "end__black",

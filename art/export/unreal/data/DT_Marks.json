@@ -2708,17 +2708,17 @@
     "Scene": "1_5",
     "Mark": "figure",
     "Location": {
-      "X": 1535,
-      "Y": 95,
-      "Z": -785
+      "X": 1435,
+      "Y": 105,
+      "Z": -800
     },
-    "Yaw": -174.444,
-    "MeshYaw": 95.556,
+    "Yaw": -173.5007,
+    "MeshYaw": 96.4993,
     "HasFace": true,
     "FaceLocation": {
       "X": 250,
       "Y": -30,
-      "Z": -785
+      "Z": -800
     },
     "Model": "model.figure",
     "HasGaze": false,
@@ -2727,7 +2727,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "the suited figure in the lamp's pool, three floors down, face up at her window (shown unseen in the call's second half, gone when it ends)"
+    "Note": "the suited figure off the kerb at the near edge of the lamp's pool, three floors down, face up at her window (shown unseen in the call's second half, gone when it ends); a step nearer than the far pavement and its screen bright (figureScreenGain) so from the sill it is 12+ px tall and reads (FEEL p4r1 #2)"
   },
   {
     "Name": "1_6__apt_door",
