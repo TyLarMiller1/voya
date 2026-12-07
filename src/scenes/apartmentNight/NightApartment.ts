@@ -21,8 +21,9 @@ import { checkLock, locksDone, newRoutine, nextStep, NIGHT_LOCKS, type NightLock
  *    copy of the `apt_*` marks (scenes.json), the night bake as its prelight. The TV is left on
  *    (it cannot be turned off: 1.1), cycling the night idents with the sound almost all the way
  *    down (scenes.json sound `tv_bed`); its cold light flickers on the ceiling.
- *  - The opening (`<id>_open`, cutscenes.json): a title card over black, a held wide shot of
- *    the dark room from the kitchen end, the glide into her eyes. On its end (or skip) the
+ *  - The opening (`<id>_open`, cutscenes.json): a title card over black, the street seen through
+ *    the window (sill, glazing bar, the lamp's head and halo, the lit windows opposite), Leah
+ *    on the couch in the TV's light from the kitchen end, the glide into her eyes. On its end (or skip) the
  *    phone on the coffee table rings (`ringDelay` s later): Peter, walking home. The ring, the
  *    answer (F / Y), the call clock are DialogueSystem's (dialogue.json `<id>_call`,
  *    `phoneCall.speaker`): the call is on speaker, heard from the phone where it lies
@@ -39,7 +40,9 @@ import { checkLock, locksDone, newRoutine, nextStep, NIGHT_LOCKS, type NightLock
  *    `windowDot` of the scene's `windowTarget()`; flag `<id>_window_seen`). The call waits
  *    on these flags (dialogue.json `waitFor`), so Peter's narration walks with her round the
  *    flat. The window's hint ("Look down at the street.", ui.json hints `night_window`)
- *    re-arms when she has had the window objective `windowHintAfter` s without looking.
+ *    re-arms when she has had the window objective `windowHintAfter` s without looking. At the
+ *    glass, looking down within `windowLeanDot` of it, she leans in: the view eases to
+ *    `windowLeanFov` (player.fovTarget, `windowLeanRate`) and back when she looks away.
  *  - The room's sound: air, the street through the glass, the fridge, the set's hiss and its
  *    murmur, the suit hissing on its charger by the door (scenes.json `sounds`,
  *    DT_SoundEmitters). `bedsTo(k, s)` takes the room's beds down together (1.6's break).
@@ -65,6 +68,9 @@ export interface NightTune {
   bedRoom: number;
   steamKettle: number;
   steamMug: number;
+  leanFov: number;
+  leanDot: number;
+  leanRate: number;
 }
 
 const _v = new THREE.Vector3();
@@ -92,7 +98,7 @@ export abstract class NightApartmentScene extends BaseScene {
   protected routine: RoutineState = newRoutine();
   /** Whether the routine ends on the couch (1.5) or the call's end is the scene's (1.6). */
   protected abstract readonly sleeps: boolean;
-  protected tune: NightTune = { ringDelay: 2.2, windowDot: 0.965, windowHintAfter: 25, kettleSteamFrom: 6, stepsVolume: 0.32, bedRoom: 0.08, steamKettle: 1, steamMug: 0.45 };
+  protected tune: NightTune = { ringDelay: 2.2, windowDot: 0.965, windowHintAfter: 25, kettleSteamFrom: 6, stepsVolume: 0.32, bedRoom: 0.08, steamKettle: 1, steamMug: 0.45, leanFov: 52, leanDot: 0.93, leanRate: 1.1 };
   protected t = 0;
   /** The scene's flags and events, named once (`<id>_kettle_on`, `<id>.kettle` ...). */
   protected readonly f: Record<'answered' | 'kettleOn' | 'boiled' | 'poured' | 'locksDone' | 'windowSeen' | 'callOver', string>;
@@ -151,6 +157,9 @@ export abstract class NightApartmentScene extends BaseScene {
     t.bedRoom = v('bedRoom', t.bedRoom);
     t.steamKettle = v('steamKettle', t.steamKettle);
     t.steamMug = v('steamMug', t.steamMug);
+    t.leanFov = v('windowLeanFov', t.leanFov);
+    t.leanDot = v('windowLeanDot', t.leanDot);
+    t.leanRate = v('windowLeanRate', t.leanRate);
     this.loadTuning();
     this.set = new ApartmentSet(this, ctx, 'night');
     this.set.build();
@@ -479,6 +488,11 @@ export abstract class NightApartmentScene extends BaseScene {
       this.refreshObjective(ctx);
       this.onRoutine(ctx, 'window');
     }
+    // at the glass, looking down at the street: she leans in (a slow lens push), so what stands
+    // under the lamp three floors down reads; back to her own eyes when she looks away
+    const lean = !ctx.cutscenes.isPlaying && this.lookingAt(this.windowTarget, this.tune.leanDot);
+    ctx.player.fovTarget = lean ? this.tune.leanFov : null;
+    ctx.player.fovRate = this.tune.leanRate;
     // stuck on the window: the hint again
     if (this.lastStep === 'window' && !r.windowSeen) {
       this.stepObjT += dt;

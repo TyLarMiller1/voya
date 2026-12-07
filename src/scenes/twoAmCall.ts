@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { GameContext } from '../core/Game';
 import { NightApartmentScene } from './apartmentNight/NightApartment';
 import { SCARE_ASSETS } from '../scares/ScareSystem';
+import { bakeCharacterLight } from './shared/characterLight';
 
 /**
  * 1.5 "The Two A.M. Call": Leah's night routine while Peter walks home from his shift on
@@ -39,6 +40,8 @@ import { SCARE_ASSETS } from '../scares/ScareSystem';
 
 /** The darkest the lamp gets in REDUCE FLASHING's eased flicker (scareLogic calmLevel's floor, 0.4) plus a margin. */
 const CALM_DARK = 0.42;
+/** The apartment's night glows the street lamp makes (sets.json apartment): they stutter with it. */
+const LAMP_GLOWS = ['street_halo', 'street_wet'] as const;
 
 export default class TwoAmCall extends NightApartmentScene {
   readonly assets = [...NightApartmentScene.NIGHT_ASSETS, ...SCARE_ASSETS, 'model.figure'];
@@ -77,6 +80,10 @@ export default class TwoAmCall extends NightApartmentScene {
     };
     bend('neck_01', this.ft.neckUp);
     bend('head', this.ft.headUp);
+    // lit, not a cut-out: the sodium lamp straight overhead on its shoulders and its upturned
+    // face, its chest screen's cold under-glow on its chin and hands (scenes.json 1_5
+    // characterLights `figure_lamp`), so from three floors up it reads as a face looking up
+    bakeCharacterLight(this.figure, this.characterLight('figure_lamp'), (o, g) => this.ownGeometry(o, g), (mat) => this.own(mat));
     this.figure.visible = false;
     this.figHead.set(m.pos[0], m.pos[1] + 1.55, m.pos[2]);
   }
@@ -90,6 +97,10 @@ export default class TwoAmCall extends NightApartmentScene {
     this.suitBase = 0.45;
     this.set.streetLampMat.emissiveIntensity = 1;
     this.poolMat.opacity = this.poolBase;
+    for (const id of LAMP_GLOWS) {
+      const g = this.set.glows.get(id);
+      if (g) g.mat.opacity = g.base;
+    }
     // the window's look is at the figure's face (it is the thing to see)
     this.windowTarget.copy(this.figHead);
     // the lamp the scare library stutters when the call ends (scares.json 1_5_lamp)
@@ -133,9 +144,14 @@ export default class TwoAmCall extends NightApartmentScene {
     });
   }
 
-  /** The flicker's level each frame: the light pool follows the lamp; the first dark step takes the figure. */
+  /** The flicker's level each frame: the light pool, the lantern's halo and its streak on the wet road follow the lamp; the first dark step takes the figure. */
   private lampLevel(k: number, ctx: GameContext): void {
-    this.poolMat.opacity = this.poolBase * Math.min(1, k);
+    const l = Math.min(1, k);
+    this.poolMat.opacity = this.poolBase * l;
+    for (const id of LAMP_GLOWS) {
+      const g = this.set.glows.get(id);
+      if (g) g.mat.opacity = g.base * l;
+    }
     if (this.gone) return;
     if (k < 0.1 || (ctx.settings.get('reduceFlashing') && k <= CALM_DARK)) this.vanish(ctx);
   }

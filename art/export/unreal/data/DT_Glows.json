@@ -2067,6 +2067,396 @@
     "Note": ""
   },
   {
+    "Name": "apartment__street_halo__night__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "street_halo",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ffb060",
+    "Opacity": 0.8,
+    "Falloff": "halo",
+    "Location": {
+      "X": 1530,
+      "Y": 150,
+      "Z": -205
+    },
+    "SizeCm": {
+      "X": 260,
+      "Y": 260
+    },
+    "Normal": {
+      "X": -0.9659,
+      "Y": 0,
+      "Z": 0.2588
+    },
+    "Up": {
+      "X": 0.2588,
+      "Y": 0,
+      "Z": 0.9659
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the sodium lantern's halo in the wet air (the lamp's head as she sees it from three floors up: tilted to face her window); 1.5's flicker dims it with the lamp"
+  },
+  {
+    "Name": "apartment__street_wet__night__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "street_wet",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ffa850",
+    "Opacity": 0.1,
+    "Falloff": "streak",
+    "Location": {
+      "X": 1230,
+      "Y": 145,
+      "Z": -799
+    },
+    "SizeCm": {
+      "X": 32,
+      "Y": 460
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the lamp's reflection drawn out toward her across the wet asphalt (a weak one off the parked car's wet roof), the street's specular"
+  },
+  {
+    "Name": "apartment__street_wet__night__1",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "street_wet",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#ffa850",
+    "Opacity": 0.1,
+    "Falloff": "streak",
+    "Location": {
+      "X": 1090,
+      "Y": 185,
+      "Z": -799
+    },
+    "SizeCm": {
+      "X": 20,
+      "Y": 160
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.55,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the lamp's reflection drawn out toward her across the wet asphalt (a weak one off the parked car's wet roof), the street's specular"
+  },
+  {
+    "Name": "apartment__street_wet__night__2",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "street_wet",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#ffa850",
+    "Opacity": 0.1,
+    "Falloff": "streak",
+    "Location": {
+      "X": 1190,
+      "Y": 550,
+      "Z": -799
+    },
+    "SizeCm": {
+      "X": 16,
+      "Y": 140
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.4,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the lamp's reflection drawn out toward her across the wet asphalt (a weak one off the parked car's wet roof), the street's specular"
+  },
+  {
+    "Name": "apartment__street_windows__night__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "street_windows",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ffe8d0",
+    "Opacity": 0.5,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 1753,
+      "Y": -450,
+      "Z": -325
+    },
+    "SizeCm": {
+      "X": 110,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.95,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "a few rooms still lit in the tenement opposite at two in the morning (window-states atlas cells: a blind half down, someone's back to the glass, a bare bulb, curtains)"
+  },
+  {
+    "Name": "apartment__street_windows__night__1",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "street_windows",
+    "Variant": "night",
+    "Quad": 1,
+    "Color": "#ffe8d0",
+    "Opacity": 0.5,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 1753,
+      "Y": 150,
+      "Z": -5
+    },
+    "SizeCm": {
+      "X": 110,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.8,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
+    "Note": "a few rooms still lit in the tenement opposite at two in the morning (window-states atlas cells: a blind half down, someone's back to the glass, a bare bulb, curtains)"
+  },
+  {
+    "Name": "apartment__street_windows__night__2",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "street_windows",
+    "Variant": "night",
+    "Quad": 2,
+    "Color": "#ffe8d0",
+    "Opacity": 0.5,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 1753,
+      "Y": 750,
+      "Z": -325
+    },
+    "SizeCm": {
+      "X": 110,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.7,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "a few rooms still lit in the tenement opposite at two in the morning (window-states atlas cells: a blind half down, someone's back to the glass, a bare bulb, curtains)"
+  },
+  {
+    "Name": "apartment__street_windows__night__3",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "street_windows",
+    "Variant": "night",
+    "Quad": 3,
+    "Color": "#ffe8d0",
+    "Opacity": 0.5,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 1753,
+      "Y": -1050,
+      "Z": -391.5
+    },
+    "SizeCm": {
+      "X": 110,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.75,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "a few rooms still lit in the tenement opposite at two in the morning (window-states atlas cells: a blind half down, someone's back to the glass, a bare bulb, curtains)"
+  },
+  {
+    "Name": "apartment__street_tv__night__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "street_tv",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
+    "Location": {
+      "X": 1753,
+      "Y": -750,
+      "Z": -5
+    },
+    "SizeCm": {
+      "X": 110,
+      "Y": 160
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.9,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on across the street: Halcyon's night idents in someone else's dark room"
+  },
+  {
+    "Name": "apartment__pane_breath__night__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "pane_breath",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#8ea2b0",
+    "Opacity": 0.07,
+    "Falloff": "radial",
+    "Location": {
+      "X": 243,
+      "Y": -30,
+      "Z": 95
+    },
+    "SizeCm": {
+      "X": 130,
+      "Y": 50
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "condensation low on the inside of the lower pane: the cold glass breathing grey where the room meets the night"
+  },
+  {
     "Name": "apartment__tv__dawn__0",
     "OwnerKind": "set",
     "Owner": "apartment",

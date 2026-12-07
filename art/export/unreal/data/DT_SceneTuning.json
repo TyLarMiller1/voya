@@ -2216,6 +2216,30 @@
     "Note": "the tea's steam"
   },
   {
+    "Name": "1_5__windowLeanFov",
+    "Scene": "1_5",
+    "Key": "windowLeanFov",
+    "Value": 52,
+    "Unit": "deg",
+    "Note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+  },
+  {
+    "Name": "1_5__windowLeanDot",
+    "Scene": "1_5",
+    "Key": "windowLeanDot",
+    "Value": 0.93,
+    "Unit": "ratio",
+    "Note": "the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
+  },
+  {
+    "Name": "1_5__windowLeanRate",
+    "Scene": "1_5",
+    "Key": "windowLeanRate",
+    "Value": 1.1,
+    "Unit": "ratio",
+    "Note": "how fast the lean eases in and out (exponential, per second)"
+  },
+  {
     "Name": "1_5__figureHeadUp",
     "Scene": "1_5",
     "Key": "figureHeadUp",
@@ -2318,6 +2342,30 @@
     "Value": 0.45,
     "Unit": "ratio",
     "Note": "the tea's steam"
+  },
+  {
+    "Name": "1_6__windowLeanFov",
+    "Scene": "1_6",
+    "Key": "windowLeanFov",
+    "Value": 52,
+    "Unit": "deg",
+    "Note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+  },
+  {
+    "Name": "1_6__windowLeanDot",
+    "Scene": "1_6",
+    "Key": "windowLeanDot",
+    "Value": 0.93,
+    "Unit": "ratio",
+    "Note": "the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
+  },
+  {
+    "Name": "1_6__windowLeanRate",
+    "Scene": "1_6",
+    "Key": "windowLeanRate",
+    "Value": 1.1,
+    "Unit": "ratio",
+    "Note": "how fast the lean eases in and out (exponential, per second)"
   },
   {
     "Name": "1_6__lineStatic",

@@ -120,10 +120,50 @@
     "Note": "the landing behind the south wall: its own bare bulb only (the room's light stops at the door's stop)"
   },
   {
-    "Name": "apartment__night__street",
+    "Name": "apartment__night__street_lamp",
     "Set": "apartment",
     "Variant": "night",
     "Index": 0,
+    "Id": "street_lamp",
+    "Min": {
+      "X": 550,
+      "Y": -3000,
+      "Z": -900
+    },
+    "Max": {
+      "X": 2400,
+      "Y": 3000,
+      "Z": 2000
+    },
+    "Mode": "bulb",
+    "Color": {
+      "R": 1.15,
+      "G": 0.7,
+      "B": 0.3
+    },
+    "FaceUp": 1,
+    "FaceSide": 1,
+    "FaceDown": 1,
+    "Base": {
+      "R": 0.07,
+      "G": 0.075,
+      "B": 0.08
+    },
+    "BulbLocation": {
+      "X": 1535,
+      "Y": 150,
+      "Z": -220
+    },
+    "RadiusCm": 950,
+    "Wrap": 0.35,
+    "Falloff": 1.7,
+    "Note": "the far side of the street by night: the sodium lamp over the far pavement (its pool, the parked car, the bins, the shutters under it), fading into the street's dark grey before the near kerb under her window, where the flat street volume takes over"
+  },
+  {
+    "Name": "apartment__night__street",
+    "Set": "apartment",
+    "Variant": "night",
+    "Index": 1,
     "Id": "street",
     "Min": {
       "X": 262,
@@ -163,7 +203,7 @@
     "Name": "apartment__night__below",
     "Set": "apartment",
     "Variant": "night",
-    "Index": 1,
+    "Index": 2,
     "Id": "below",
     "Min": {
       "X": -100000,
@@ -203,7 +243,7 @@
     "Name": "apartment__night__landing",
     "Set": "apartment",
     "Variant": "night",
-    "Index": 2,
+    "Index": 3,
     "Id": "landing",
     "Min": {
       "X": -100000,

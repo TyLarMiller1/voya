@@ -630,6 +630,8 @@ export class SceneManager {
     ctx.activeCamera = p.camera;
     p.controlsCamera = true;
     p.lookLimit = null;
+    p.fovTarget = null;
+    p.fovRate = 4;
     p.frozen = false;
     // assign, don't replace: code holding the object keeps seeing the live one
     Object.assign(p.tuning, DEFAULT_TUNING);

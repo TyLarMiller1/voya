@@ -190,5 +190,37 @@
     },
     "ScreenReachCm": 0,
     "Note": "Leah's body on the back step: as warm as Peter's, a touch less on the body"
+  },
+  {
+    "Name": "1_5__figure_lamp",
+    "Scene": "1_5",
+    "Rig": "figure_lamp",
+    "Fill": {
+      "R": 0.62,
+      "G": 0.38,
+      "B": 0.14
+    },
+    "Direction": {
+      "X": 0.15,
+      "Y": 0.55,
+      "Z": 1
+    },
+    "Wrap": 0.25,
+    "Body": 0.5,
+    "FaceFromCm": 130,
+    "FaceFullCm": 150,
+    "HasScreen": true,
+    "ScreenLocation": {
+      "X": 0,
+      "Y": 18,
+      "Z": 125
+    },
+    "ScreenColor": {
+      "R": 0.13,
+      "G": 0.17,
+      "B": 0.19
+    },
+    "ScreenReachCm": 75,
+    "Note": "the figure under the street lamp: the sodium head straight above it on its shoulders and its face (tipped up at her window, so the key leans to the front), the chest screen's cold glow under its chin and on its hands; from three floors up it is a face looking up, not a cut-out"
   }
 ]

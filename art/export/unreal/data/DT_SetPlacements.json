@@ -1989,10 +1989,322 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_011",
+    "Name": "apartment_street_car",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
     "Index": 11,
+    "Asset": "model.city.car_sedan_b",
+    "Mesh": "SM_Car_Sedan_B",
+    "Location": {
+      "X": 1400,
+      "Y": 560,
+      "Z": -800
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "street_car",
+    "Tag": "street",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "apartment_012",
+    "Set": "apartment",
+    "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
+    "Index": 12,
+    "Asset": "model.city.car_sedan",
+    "Mesh": "SM_Car_Sedan",
+    "Location": {
+      "X": 1395,
+      "Y": -680,
+      "Z": -800
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "street",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "apartment_013",
+    "Set": "apartment",
+    "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
+    "Index": 13,
+    "Asset": "model.city.trash_can",
+    "Mesh": "SM_TrashCan",
+    "Location": {
+      "X": 1695,
+      "Y": -135,
+      "Z": -785
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "street",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "apartment_014",
+    "Set": "apartment",
+    "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
+    "Index": 14,
+    "Asset": "model.city.bin_bags",
+    "Mesh": "SM_BinBags",
+    "Location": {
+      "X": 1700,
+      "Y": -225,
+      "Z": -785
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 70,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "street",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "apartment_015",
+    "Set": "apartment",
+    "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
+    "Index": 15,
+    "Asset": "model.city.bin_bags",
+    "Mesh": "SM_BinBags",
+    "Location": {
+      "X": 1695,
+      "Y": 840,
+      "Z": -785
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 150,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "street",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "apartment_016",
+    "Set": "apartment",
+    "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
+    "Index": 16,
+    "Asset": "model.city.hydrant",
+    "Mesh": "SM_Hydrant",
+    "Location": {
+      "X": 1545,
+      "Y": 310,
+      "Z": -785
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "street",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "apartment_017",
+    "Set": "apartment",
+    "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
+    "Index": 17,
+    "Asset": "model.city.decal_puddle_a",
+    "Mesh": "SM_Decal_Puddle_A",
+    "Location": {
+      "X": 1260,
+      "Y": 190,
+      "Z": -800
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 82,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "street",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "apartment_018",
+    "Set": "apartment",
+    "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
+    "Index": 18,
+    "Asset": "model.city.decal_puddle_b",
+    "Mesh": "SM_Decal_Puddle_B",
+    "Location": {
+      "X": 960,
+      "Y": -120,
+      "Z": -800
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 110,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "street",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
+    "Name": "apartment_019",
+    "Set": "apartment",
+    "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
+    "Index": 19,
     "Asset": "model.apt.rug",
     "Mesh": "SM_Apt_Rug",
     "Location": {
@@ -2028,10 +2340,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_012",
+    "Name": "apartment_020",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 12,
+    "Index": 20,
     "Asset": "model.apt.couch",
     "Mesh": "SM_Apt_Couch",
     "Location": {
@@ -2067,10 +2379,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_013",
+    "Name": "apartment_021",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 13,
+    "Index": 21,
     "Asset": "model.apt.coffee_table",
     "Mesh": "SM_Apt_CoffeeTable",
     "Location": {
@@ -2106,10 +2418,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_014",
+    "Name": "apartment_022",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 14,
+    "Index": 22,
     "Asset": "model.apt.table_clutter",
     "Mesh": "SM_Apt_TableClutter",
     "Location": {
@@ -2145,10 +2457,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_015",
+    "Name": "apartment_023",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 15,
+    "Index": 23,
     "Asset": "model.apt.tv_cabinet",
     "Mesh": "SM_Apt_TVCabinet",
     "Location": {
@@ -2184,10 +2496,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_016",
+    "Name": "apartment_024",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 16,
+    "Index": 24,
     "Asset": "model.apt.crt",
     "Mesh": "SM_Apt_CRT",
     "Location": {
@@ -2223,10 +2535,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_017",
+    "Name": "apartment_025",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 17,
+    "Index": 25,
     "Asset": "model.apt.bookshelf",
     "Mesh": "SM_Apt_Bookshelf",
     "Location": {
@@ -2262,10 +2574,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_018",
+    "Name": "apartment_026",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 18,
+    "Index": 26,
     "Asset": "model.apt.workbench",
     "Mesh": "SM_Apt_Workbench",
     "Location": {
@@ -2301,10 +2613,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_019",
+    "Name": "apartment_027",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 19,
+    "Index": 27,
     "Asset": "model.apt.desk_lamp",
     "Mesh": "SM_Apt_DeskLamp",
     "Location": {
@@ -2340,10 +2652,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_020",
+    "Name": "apartment_028",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 20,
+    "Index": 28,
     "Asset": "model.apt.stool",
     "Mesh": "SM_Apt_Stool",
     "Location": {
@@ -2379,10 +2691,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_021",
+    "Name": "apartment_029",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 21,
+    "Index": 29,
     "Asset": "model.apt.window",
     "Mesh": "SM_Apt_Window",
     "Location": {
@@ -2418,10 +2730,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_022",
+    "Name": "apartment_030",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 22,
+    "Index": 30,
     "Asset": "model.apt.radiator",
     "Mesh": "SM_Apt_Radiator",
     "Location": {
@@ -2457,10 +2769,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_023",
+    "Name": "apartment_031",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 23,
+    "Index": 31,
     "Asset": "model.apt.kitchenette",
     "Mesh": "SM_Apt_Kitchenette",
     "Location": {
@@ -2496,10 +2808,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_024",
+    "Name": "apartment_032",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 24,
+    "Index": 32,
     "Asset": "model.apt.fridge",
     "Mesh": "SM_Apt_Fridge",
     "Location": {
@@ -2535,10 +2847,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_025",
+    "Name": "apartment_033",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 25,
+    "Index": 33,
     "Asset": "model.apt.calendar",
     "Mesh": "SM_Apt_Calendar",
     "Location": {
@@ -2574,10 +2886,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_026",
+    "Name": "apartment_034",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 26,
+    "Index": 34,
     "Asset": "model.apt.door_frame",
     "Mesh": "SM_Apt_DoorFrame",
     "Location": {
@@ -2613,10 +2925,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_027",
+    "Name": "apartment_035",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 27,
+    "Index": 35,
     "Asset": "model.apt.door_frame",
     "Mesh": "SM_Apt_DoorFrame",
     "Location": {
@@ -2652,10 +2964,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_028",
+    "Name": "apartment_036",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 28,
+    "Index": 36,
     "Asset": "model.apt.bathroom_door",
     "Mesh": "SM_Apt_BathroomDoor",
     "Location": {
@@ -2691,10 +3003,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_029",
+    "Name": "apartment_037",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 29,
+    "Index": 37,
     "Asset": "model.apt.suit_hook",
     "Mesh": "SM_Apt_SuitHook",
     "Location": {
@@ -2730,10 +3042,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_030",
+    "Name": "apartment_038",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 30,
+    "Index": 38,
     "Asset": "model.apt.console_table",
     "Mesh": "SM_Apt_ConsoleTable",
     "Location": {
@@ -2769,10 +3081,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_031",
+    "Name": "apartment_039",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 31,
+    "Index": 39,
     "Asset": "model.apt.mail_pile",
     "Mesh": "SM_Apt_MailPile",
     "Location": {
@@ -2808,10 +3120,10 @@
     "Cell": ""
   },
   {
-    "Name": "apartment_032",
+    "Name": "apartment_040",
     "Set": "apartment",
     "SetFrame": "Leah's apartment (1.1, 1.5-1.8, 2.4/2.5), room space: x -3..3, z -2.5..2.5, floor y 0, the window wall north (-Z), the street 8 m below. Morning and night share every row (only the light differs).",
-    "Index": 32,
+    "Index": 40,
     "Asset": "model.apt.ceiling_light",
     "Mesh": "SM_Apt_CeilingLight",
     "Location": {

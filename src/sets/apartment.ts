@@ -252,6 +252,8 @@ export class ApartmentSet {
   tvGlow!: THREE.MeshLambertMaterial;
   /** The TV pool's opacity at rest (its glow's `opacity`): the scene's flicker scales it. */
   tvGlowBase = 0;
+  /** Every decal glow of this time of day by id with its rest opacity (a scene dims the street lamp's halo with the lamp). */
+  readonly glows = new Map<string, { mat: THREE.MeshLambertMaterial; base: number }>();
   windowLight!: THREE.PointLight;
   tvLight!: THREE.PointLight;
   /** The TV light's intensity at rest (sets.json apartment `lights` tv): the scene's flicker scales it. */
@@ -294,6 +296,9 @@ export class ApartmentSet {
     'model.apt.lock_thumb', 'model.apt.door_chain', 'model.apt.door_frame', 'model.apt.bathroom_door', 'model.apt.suit_hook',
     'model.apt.hung_suit', 'model.apt.photo', 'model.apt.console_table', 'model.apt.mail_pile', 'model.apt.bookshelf',
     'model.apt.ceiling_light', 'model.apt.calendar', 'model.fixture.streetlamp', 'tex.tv.halcyon', 'tex.window.states',
+    // the street three floors down (sets.json apartment rows tagged street)
+    'model.city.car_sedan', 'model.city.car_sedan_b', 'model.city.trash_can', 'model.city.bin_bags', 'model.city.hydrant',
+    'model.city.decal_puddle_a', 'model.city.decal_puddle_b',
   ];
 
   private mat<T extends THREE.Material>(m: T): T {
@@ -509,6 +514,7 @@ export class ApartmentSet {
       mesh.matrixAutoUpdate = false;
       mesh.updateMatrix();
       this.host.scene.add(mesh);
+      this.glows.set(g.id, { mat: m, base: g.opacity });
       if (g.id === 'tv') {
         this.tvGlow = m;
         this.tvGlowBase = g.opacity;

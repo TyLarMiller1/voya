@@ -3145,6 +3145,21 @@
             "bedRoom": {"value": 0.08, "unit": "ratio", "note": "room air bed (linear)"},
             "steamKettle": {"value": 1, "unit": "ratio", "note": "the kettle's steam at the boil"},
             "steamMug": {"value": 0.45, "unit": "ratio", "note": "the tea's steam"},
+            "windowLeanFov": {
+              "value": 52,
+              "unit": "deg",
+              "note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+            },
+            "windowLeanDot": {
+              "value": 0.93,
+              "unit": "ratio",
+              "note": "the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
+            },
+            "windowLeanRate": {
+              "value": 1.1,
+              "unit": "ratio",
+              "note": "how fast the lean eases in and out (exponential, per second)"
+            },
             "figureHeadUp": {"value": 28, "unit": "deg", "note": "the figure's head bent back toward her window"},
             "figureNeckUp": {"value": 12, "unit": "deg", "note": "and its neck"},
             "suitRate": {"value": 1.07, "unit": "ratio", "note": "the suit's standby hiss rises this much (playback rate) once she has seen it"},
@@ -3169,6 +3184,22 @@
             {"id": "lamp_pool", "color": "#ffa04a", "opacity": 0.26, "quads": [{"size": [4.6, 3.6], "pos": [1.3, -7.835, -15.7], "rx": -90}], "note": "the street lamp's sodium pool on the far pavement (the figure stands in it in 1.5)"}
         ],
         "suit": {"on": false, "strength": 0},
+        "characterLights": {
+          "figure_lamp": {
+            "fill": [0.62, 0.38, 0.14],
+            "dir": [0.15, 1, 0.55],
+            "wrap": 0.25,
+            "body": 0.5,
+            "faceFrom": 1.3,
+            "faceFull": 1.5,
+            "screen": {
+              "at": [0, 1.25, 0.18],
+              "color": [0.13, 0.17, 0.19],
+              "reach": 0.75
+            },
+            "note": "the figure under the street lamp: the sodium head straight above it on its shoulders and its face (tipped up at her window, so the key leans to the front), the chest screen's cold glow under its chin and on its hands; from three floors up it is a face looking up, not a cut-out"
+          }
+        },
         "spawns": {"default": {"pos": [-1.25, 0, 1.25], "yaw": 35}},
         "marks": {
             "apt_door": {"pos": [2.09, 0, 2.44], "yaw": 180, "model": "model.apt.front_door", "note": "the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"},
@@ -3213,6 +3244,21 @@
             "bedRoom": {"value": 0.08, "unit": "ratio", "note": "room air bed (linear)"},
             "steamKettle": {"value": 1, "unit": "ratio", "note": "the kettle's steam at the boil"},
             "steamMug": {"value": 0.45, "unit": "ratio", "note": "the tea's steam"},
+            "windowLeanFov": {
+              "value": 52,
+              "unit": "deg",
+              "note": "at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+            },
+            "windowLeanDot": {
+              "value": 0.93,
+              "unit": "ratio",
+              "note": "the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
+            },
+            "windowLeanRate": {
+              "value": 1.1,
+              "unit": "ratio",
+              "note": "how fast the lean eases in and out (exponential, per second)"
+            },
             "lineStatic": {"value": 0.07, "unit": "ratio", "note": "his suit's static on the line from the silence on (linear, through the phone's loudspeaker)"},
             "lineStepsSilence": {"value": 1.35, "unit": "ratio", "note": "his footsteps rise by this in the silence"},
             "bedsSilence": {"value": 0.6, "unit": "ratio", "note": "the room's beds fall to this in the silence (over 6 s)"},

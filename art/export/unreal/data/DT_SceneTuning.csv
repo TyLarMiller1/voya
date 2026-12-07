@@ -276,6 +276,9 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_5__bedRoom,1_5,bedRoom,0.08,ratio,room air bed (linear)
 1_5__steamKettle,1_5,steamKettle,1,ratio,the kettle's steam at the boil
 1_5__steamMug,1_5,steamMug,0.45,ratio,the tea's steam
+1_5__windowLeanFov,1_5,windowLeanFov,52,deg,"at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+1_5__windowLeanDot,1_5,windowLeanDot,0.93,ratio,"the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
+1_5__windowLeanRate,1_5,windowLeanRate,1.1,ratio,"how fast the lean eases in and out (exponential, per second)"
 1_5__figureHeadUp,1_5,figureHeadUp,28,deg,the figure's head bent back toward her window
 1_5__figureNeckUp,1_5,figureNeckUp,12,deg,and its neck
 1_5__suitRate,1_5,suitRate,1.07,ratio,the suit's standby hiss rises this much (playback rate) once she has seen it
@@ -289,6 +292,9 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_6__bedRoom,1_6,bedRoom,0.08,ratio,room air bed (linear)
 1_6__steamKettle,1_6,steamKettle,1,ratio,the kettle's steam at the boil
 1_6__steamMug,1_6,steamMug,0.45,ratio,the tea's steam
+1_6__windowLeanFov,1_6,windowLeanFov,52,deg,"at the window looking down at the street she leans in: the view eases to this vertical FOV (65 her own), so the pavement under the lamp reads"
+1_6__windowLeanDot,1_6,windowLeanDot,0.93,ratio,"the lean starts when her view is within this dot of the street target (about 22 deg), inside the window box"
+1_6__windowLeanRate,1_6,windowLeanRate,1.1,ratio,"how fast the lean eases in and out (exponential, per second)"
 1_6__lineStatic,1_6,lineStatic,0.07,ratio,"his suit's static on the line from the silence on (linear, through the phone's loudspeaker)"
 1_6__lineStepsSilence,1_6,lineStepsSilence,1.35,ratio,his footsteps rise by this in the silence
 1_6__bedsSilence,1_6,bedsSilence,0.6,ratio,the room's beds fall to this in the silence (over 6 s)
