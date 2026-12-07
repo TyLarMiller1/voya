@@ -1026,6 +1026,25 @@
     "PeakDb": -8.3
   },
   {
+    "Name": "sfx.p1.silence",
+    "Src": "",
+    "Wave": "SW_Sfx_P1_Silence",
+    "Cue": "S_Sfx_P1_Silence",
+    "Bus": "sfx",
+    "SoundClass": "SC_SFX",
+    "Loop": false,
+    "HasVary": false,
+    "VaryPitch": 0,
+    "VaryGainDb": 0,
+    "CaptionId": "sfx.p1.silence",
+    "PlaceholderKind": "silence",
+    "PlaceholderSynth": "",
+    "PlaceholderParams": "",
+    "LufsM": 0,
+    "LufsS": 0,
+    "PeakDb": 0
+  },
+  {
     "Name": "sfx.p1.warp",
     "Src": "",
     "Wave": "SW_Sfx_P1_Warp",

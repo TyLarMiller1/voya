@@ -478,8 +478,17 @@
         "handoverPull": { "value": 2.4, "unit": "s", "note": "on 'Leah, baby' her eyes are drawn to her mother's face (the soft look-at with no idle wait) for this long, from any heading; a look of the player's takes it back (ART r8 #6)" },
         "crackPullRate": { "value": 0.9, "unit": "hz", "note": "the hold: while the figure crosses, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it (FEEL r8 #6)" },
         "crackPullPitch": { "value": 2, "unit": "deg", "note": "the pitch that pull rests at (a hair up: the father's screen and the hall behind him mid-frame)" },
-        "holdCarryPitch": { "value": -8, "unit": "deg", "note": "the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)" },
-        "holdCarryYaw": { "value": -10, "unit": "deg", "note": "and turned a little right: the set off the frame's centre" },
+        "fillR": { "value": 0.006, "unit": "ratio", "note": "the night's bounce floor in the flat (linear red at full height, before the candles' bake; FlatScene.prelight): bruise blue, near black, so past a candle's ~2 m the room falls to blue-black" },
+        "fillG": { "value": 0.009, "unit": "ratio", "note": "its green" },
+        "fillB": { "value": 0.016, "unit": "ratio", "note": "its blue" },
+        "glanceIn": { "value": 0.45, "unit": "s", "note": "the opening: a parent turns their head to Leah when she turns the CRT up (her mother) or pushes the barricade (her father): turning in (flat/glance.ts; FEEL r10 #8)" },
+        "glanceHold": { "value": 1.8, "unit": "s", "note": "the glance held on her" },
+        "glanceOut": { "value": 0.9, "unit": "s", "note": "and back to what they were doing" },
+        "glanceMaxYaw": { "value": 60, "unit": "deg", "note": "the most the head (and a third of it the neck) turns off the body" },
+        "holdCarryPitch": { "value": -10, "unit": "deg", "note": "the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)" },
+        "holdCarryYaw": { "value": -8, "unit": "deg", "note": "and turned a little right: the set off the frame's centre" },
+        "holdCarryUp": { "value": 0.025, "unit": "m", "note": "the whole carry (arms and set) raised: her hands under the set's bottom corners and her sleeves in the frame (ART r10 #1)" },
+        "holdCarryAhead": { "value": 0.07, "unit": "m", "note": "and held out ahead of her: the set a little smaller in the frame, the arms reaching for it" },
         "walkTvRange": { "value": 1.9, "unit": "m", "note": "the walk: the set's light in her arms reaches this far (a pool round her; the hall beyond is left to its candles and the dark; ART r7 #7)" },
         "walkTvAhead": { "value": 0.5, "unit": "m", "note": "the walk: that light this far ahead of her eye (camera space, low)" }
       },
@@ -673,7 +682,7 @@
             "t": 17.8,
             "id": "silence",
             "duration": 1.9,
-            "note": "Cut to silence: every screen black, every hiss gone (the father's, the CRT's, the warp), the room tone down to air (0.06), her own set black for the duration; he and the figure are gone, the hall candle snuffed."
+            "note": "Cut to silence: every screen black, every hiss gone (the father's, the CRT's, the warp), the room tone down to air (0.06), her own set black for the duration; he and the figure are gone, the hall candle snuffed. The flicker's stutter is cut with its caption, and the silence has its own (sfx.p1.silence, a caption-only asset, threat: \"[His static cuts out. Silence.]\")."
           },
           {
             "t": 19.2,
@@ -709,9 +718,10 @@
       },
       "glows": [
         {"id": "hall_door", "color": "#c8d0d4", "opacity": 0.1, "quads": [{"size": [1.0, 0.9], "pos": [-0.05, 0.004, -2.25], "rx": -90}], "note": "the parents' window through their open door: a grey pool in the hall"},
-        {"id": "closet_doorway", "color": "#c8d0d4", "opacity": 0.12, "quads": [{"size": [1.6, 1.2], "pos": [-0.9, 0.004, -6.1], "rx": -90}], "note": "the bedroom window's grey in the closet doorway, on the carpet"},
-        {"id": "shaft_floor", "color": "#9fb0c4", "opacity": 0.3, "quads": [{"size": [1.9, 1.3], "pos": [-0.02, 0.005, 0.6], "rx": -90}], "note": "the south-east window's shaft where it lands: the two dead sets lie in it (ART r6 #5)"},
-        {"id": "shaft_air", "color": "#9fb0c4", "opacity": 0.05, "falloff": "streak", "quads": [{"size": [0.8, 3.0], "pos": [0.25, 1.05, 1.75], "rx": 49.6}], "note": "the shaft itself in the room's dust, from the window's top to the pool (dust motes drift in it: p2.ts)"}
+        {"id": "closet_doorway", "color": "#c8d0d4", "opacity": 0.12, "quads": [{"size": [1.6, 1.2], "pos": [-0.9, 0.004, -6.1], "rx": -90}], "note": "the bedroom window's grey in the closet doorway, on the carpet (up with the dawn over the first shot: p2.ts setDawn)"},
+        {"id": "closet_rake", "color": "#cfd2d0", "opacity": 0.16, "falloff": "streak", "quads": [{"size": [0.55, 1.5], "pos": [0.36, 1.05, -7.555], "ry": 0}, {"size": [0.5, 1.1], "pos": [0.95, 1.15, -7.62], "ry": 0, "c": 0.7}], "note": "the west window's low dawn raking across the closet's right leaf and the wall beside it (the left leaf stands at its crack); 30 % of it at first light, all of it once the dawn is up (tuning dawnRise; ART r10 #4)"},
+        {"id": "shaft_floor", "color": "#a4b4c6", "opacity": 0.42, "falloff": "streak", "quads": [{"size": [0.44, 0.96], "pos": [-0.344, 0.005, 0.402], "rx": -90, "ry": 13.9, "c": 1.0}, {"size": [0.44, 0.96], "pos": [0.142, 0.005, 0.282], "rx": -90, "ry": 13.9, "c": 1.0}, {"size": [0.44, 1.4], "pos": [-0.043, 0.005, 1.616], "rx": -90, "ry": 13.9, "c": 0.62}, {"size": [0.44, 1.4], "pos": [0.442, 0.005, 1.496], "rx": -90, "ry": 13.9, "c": 0.62}], "note": "the south-east window's shaft where it lands: the window's four panes laid long across the boards along the beam (window to the sets), the mullion and the transom as soft dark gaps, brightest where it falls on the two dead sets and fainter toward the window (streak falloff: soft edges; ART r10 #3: a radial pool read as an unmotivated white ellipse)"},
+        {"id": "shaft_air", "color": "#9fb0c4", "opacity": 0.05, "falloff": "streak", "quads": [{"size": [0.95, 3.0], "pos": [0.25, 1.05, 1.75], "rx": 49.6, "ry": 13.9}], "note": "the shaft itself in the room's dust, from the window's top to the pool (dust motes drift in it: p2.ts)"}
       ],
       "lights": [
         {"id": "closet_window", "type": "point", "color": "#c0c8cc", "intensity": 1.9, "pos": [-1.35, 1.55, -6.6], "range": 5.5, "note": "dawn through the bedroom window (west): keys the closet doorway"},
@@ -757,6 +767,12 @@
         "closetRightOpen": { "value": 0, "unit": "deg", "note": "the closet's right leaf (mark door_closet_r), shut" },
         "closetCrack": { "value": 15, "unit": "deg", "note": "p2.setup: the left leaf as the picture comes up" },
         "closetOpen": { "value": 96, "unit": "deg", "note": "p2.door_open: Okoye opens the left leaf this far" },
+        "fillR": { "value": 0.07, "unit": "ratio", "note": "the dawn's bounce floor in the flat (linear red at full height, before the windows' bake; FlatScene.prelight): a dead, warm-dark room, so the windows' cold grey reads as light falling into it" },
+        "fillG": { "value": 0.06, "unit": "ratio", "note": "its green" },
+        "fillB": { "value": 0.05, "unit": "ratio", "note": "its blue" },
+        "dawnRise": { "value": 10, "unit": "s", "note": "the dawn arriving over the first shot: the bedroom window's key and its rake on the closet doors come up over this (ART r10 #4)" },
+        "dawnFrom": { "value": 0.4, "unit": "ratio", "note": "the window key's power at first light (x its light's intensity), cold" },
+        "dawnTo": { "value": 1.2, "unit": "ratio", "note": "and once up, a little warmer (p2.ts DAWN_WARM)" },
         "closetOpenTime": { "value": 1.3, "unit": "s", "note": "over this" }
       },
       "dust": {
@@ -921,7 +937,7 @@
           "id": "1_1_lock_upper",
           "at": "apt_lock_upper",
           "offset": [0, 0, -0.043],
-          "radius": 0.05,
+          "radius": 0.07,
           "prompt": "Check the deadbolt",
           "arms": "A_LeahArms_TurnLock",
           "sound": "sfx.apt.lock.bolt",
@@ -932,7 +948,7 @@
           "id": "1_1_lock_lower",
           "at": "apt_lock_lower",
           "offset": [0, -0.03, -0.077],
-          "radius": 0.05,
+          "radius": 0.07,
           "prompt": "Check the lock",
           "arms": "A_LeahArms_TurnLock",
           "sound": "sfx.apt.lock.knob",
@@ -943,16 +959,14 @@
           "id": "1_1_chain",
           "at": "apt_chain",
           "offset": [0.12, 0, -0.026],
-          "radius": 0.05,
+          "radius": 0.07,
           "prompt": "Check the chain",
           "arms": "A_LeahArms_PullChain",
           "sound": "sfx.apt.lock.chain",
           "if": { "not": { "flag": "1_1_locks_once" } },
           "actions": [{ "do": "emit", "event": "1_1.lock", "payload": { "lock": "chain" } }]
         },
-        { "id": "1_1_recheck_upper", "at": "apt_lock_upper", "offset": [0, 0, -0.043], "radius": 0.05, "prompt": "Check them again", "if": { "all": [{ "flag": "1_1_locks_once" }, { "not": { "flag": "1_1_locks_done" } }] }, "actions": [{ "do": "emit", "event": "1_1.recheck", "payload": { "lock": "upper" } }] },
-        { "id": "1_1_recheck_lower", "at": "apt_lock_lower", "offset": [0, -0.03, -0.077], "radius": 0.05, "prompt": "Check them again", "if": { "all": [{ "flag": "1_1_locks_once" }, { "not": { "flag": "1_1_locks_done" } }] }, "actions": [{ "do": "emit", "event": "1_1.recheck", "payload": { "lock": "lower" } }] },
-        { "id": "1_1_recheck_chain", "at": "apt_chain", "offset": [0.12, 0, -0.026], "radius": 0.05, "prompt": "Check them again", "if": { "all": [{ "flag": "1_1_locks_once" }, { "not": { "flag": "1_1_locks_done" } }] }, "actions": [{ "do": "emit", "event": "1_1.recheck", "payload": { "lock": "chain" } }] },
+        {"id": "1_1_recheck", "at": "apt_lock_upper", "offset": [-0.03, -0.12, -0.06], "radius": 0.26, "prompt": "Check them again", "if": {"all": [{"flag": "1_1_locks_once"}, {"not": {"flag": "1_1_locks_done"}}]}, "actions": [{"do": "emit", "event": "1_1.recheck"}]},
         {
           "id": "1_1_door",
           "at": "apt_door",
@@ -1036,7 +1050,7 @@
             0.69,
             0.0
           ],
-          "yaw": 62
+          "yaw": 32
         },
         "main": {
           "pos": [

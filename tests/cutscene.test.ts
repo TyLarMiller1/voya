@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { CutsceneSystem, SKIP_FADE_IN, SKIP_FADE_OUT, SKIP_HOLD, ease, sortedEvents } from '../src/cutscenes/CutsceneSystem';
+import { CutsceneSystem, SKIP_FADE_IN, SKIP_FADE_OUT, SKIP_HINT_SECONDS, SKIP_HOLD, ease, sortedEvents } from '../src/cutscenes/CutsceneSystem';
 import { EventBus } from '../src/core/EventBus';
 import type { GameEvents } from '../src/core/events';
 import { Flags } from '../src/core/Flags';
@@ -442,6 +442,23 @@ describe('CutsceneSystem', () => {
     void sys.play('m');
     sys.stop();
     expect(music.stop).toHaveBeenCalledWith(0.5);
+  });
+
+  it('the skip hint waits for the first picture: never over the black lead-in, then up for SKIP_HINT_SECONDS (FEEL r10 #6)', () => {
+    const { sys, ctx, step } = setup();
+    const fade = ctx.fade as unknown as { level: number };
+    const hint = ctx.hud.setSkipHint as ReturnType<typeof vi.fn>;
+    fade.level = 1;
+    sys.play('a');
+    step(0.5);
+    expect(hint).not.toHaveBeenCalled(); // still black: no UI on the lead-in
+    fade.level = 0.4;
+    step(0.1);
+    expect(hint).toHaveBeenLastCalledWith('E', 0);
+    step(SKIP_HINT_SECONDS - 0.3);
+    expect(hint).toHaveBeenLastCalledWith('E', 0); // counted from the picture, not from t = 0
+    step(0.4);
+    expect(hint).toHaveBeenLastCalledWith(null, 0);
   });
 
   it('not skippable: holding does nothing', () => {

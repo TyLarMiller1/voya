@@ -58,7 +58,7 @@ import { ApartmentSet, aptAnchor, apartmentBake, apartmentLight, type AptBake, t
  *  - Suit (`1_1_suit`): the interactable sets `1_1_suit_taken` / `suit_on`; the suit
  *    leaves the hook. Locks (`1_1.lock`): each of the three is tried (a twist that holds,
  *    a rattle, the chain jingling); a round is all three and sets `1_1_locks_once`, which
- *    swaps the three for their `1_1_recheck_*` twins ("Check them again"): one press runs
+ *    swaps the three for one `1_1_recheck` over all of them ("Check them again", from the lock nearest her look): one press runs
  *    her hands over all three in quick clipped takes under one caption (recheck()),
  *    then `1_1_locks_done`. The objective always names what is left.
  *  - The door (`1_1.leave`, needs both): `1_1_leave` plays (unlocking, her fingers on the
@@ -156,6 +156,8 @@ const LOCK_USE: Record<Lock, { id: string; take: string; sound: string }> = {
 };
 
 const _v = new THREE.Vector3();
+const _fwd = new THREE.Vector3();
+const _to = new THREE.Vector3();
 /**
  * "Good morning, Leah." is a quiet scare: it unsettles through the processing (the muted
  * set's voice comes through the phone-band filter at the broadcast's level, dialogue.json
@@ -165,6 +167,17 @@ const _v = new THREE.Vector3();
 let TEAR = 0.55;
 let TEAR_DECAY = 1.2;
 let TEAR_STATIC = 0.22;
+/**
+ * The picture changes for the line (ART r10 #5): the set cuts to a held close-up of the anchor,
+ * squared to the lens (the anchor card cropped round the face: STARE_CROP of the card, centred on
+ * STARE_AT, atlas pixels of T_HalcyonBroadcast_D), the ticker frozen, and the frame drops into
+ * place with a vertical-hold roll over STARE_ROLL s (no roll with REDUCE FLASHING). Back to the
+ * card loop when the line ends. Rendering constants (where the face is in the art).
+ * Unreal: MI_TVBroadcast's card UV scale/offset and a vertical-hold scalar on a Sequencer track.
+ */
+const STARE_CROP = 0.32;
+const STARE_AT: readonly [number, number] = [192, 134];
+const STARE_ROLL = 0.45;
 
 /** Read scenes.json 1_1 `tuning` into the module's design numbers (once, at load). */
 function applyTuning(v: (key: string, fallback: number) => number): void {
@@ -225,6 +238,8 @@ export default class StayBright extends BaseScene {
   private broadcasting = false;
   private tear = 0;
   private tickerU = 0;
+  /** Seconds into the line's held close-up (< 0: the card loop). */
+  private stareT = -1;
   // the TV mute
   private muteT = -1;
   private muteLen = MUTE_SECONDS;
@@ -295,6 +310,7 @@ export default class StayBright extends BaseScene {
     this.doorT = 0;
     this.scared = !!ctx.flags.get('1_1_tv_spoke');
     this.scareHeld = false;
+    this.stareT = -1;
     this.rechecking = false;
     this.lockedT = -1;
     ctx.flags.set('1_1_tv_osd', false);
@@ -389,7 +405,9 @@ export default class StayBright extends BaseScene {
         this.tryLock(ctx, payload?.lock as Lock);
         break;
       case '1_1.recheck':
-        void this.recheck(ctx, payload?.lock as Lock);
+        // one target over all three (scenes.json 1_1_recheck, FEEL r10 #4: three 5 cm targets made
+        // the prompt jitter): the run starts from the lock nearest her look
+        void this.recheck(ctx, (payload?.lock as Lock | undefined) ?? this.lockInView(ctx));
         break;
       case '1_1.creak':
         if (this.t >= this.creakNext && Array.isArray(payload?.pos)) {
@@ -510,10 +528,30 @@ export default class StayBright extends BaseScene {
     }
     this.tried.clear();
     this.rounds++;
-    // round one done: the three locks hand over to their 1_1_recheck_* twins (scenes.json)
+    // round one done: the three locks hand over to the one 1_1_recheck (scenes.json)
     ctx.flags.set('1_1_locks_once', true);
     if (this.rounds >= 2) ctx.flags.set('1_1_locks_done', true);
     this.refreshObjective(ctx);
+  }
+
+  /** The lock whose hand target sits nearest the centre of her view (the first a re-check turns). */
+  private lockInView(ctx: GameContext): Lock {
+    const cam = ctx.player.camera;
+    cam.getWorldPosition(_v);
+    cam.getWorldDirection(_fwd);
+    let best: Lock = 'upper';
+    let bestDot = -2;
+    for (let i = 0; i < LOCKS.length; i++) {
+      const def = ctx.interaction.items.get(LOCK_USE[LOCKS[i]].id);
+      if (!def) continue;
+      _to.set(def.pos[0] - _v.x, def.pos[1] - _v.y, def.pos[2] - _v.z).normalize();
+      const d = _to.dot(_fwd);
+      if (d > bestDot) {
+        bestDot = d;
+        best = LOCKS[i];
+      }
+    }
+    return best;
   }
 
   /**
@@ -605,8 +643,25 @@ export default class StayBright extends BaseScene {
       }
       s.setCard(CARD_CYCLE[this.cardIdx][0]);
     }
-    this.tickerU = (this.tickerU + dt * 0.045) % 1;
+    // the held frame while the muted set speaks: the ticker stops, the picture is the anchor's face
+    if (!this.scareHeld) this.tickerU = (this.tickerU + dt * 0.045) % 1;
     s.tickerTex.offset.x = this.tickerU;
+    if (this.stareT >= 0) {
+      if (this.scareHeld) {
+        this.stareT += dt;
+        const tex = s.tvTex;
+        const cw = 128 * STARE_CROP;
+        const ch = 96 * STARE_CROP;
+        tex.repeat.set(STARE_CROP, STARE_CROP);
+        // the vertical hold: the frame rolls down into place (a frame and a bit), then holds
+        const u = ctx.settings.get('reduceFlashing') ? 1 : Math.min(1, this.stareT / STARE_ROLL);
+        const roll = (1 - u) * (1 - u) * ch * 1.3;
+        tex.offset.set((STARE_AT[0] - cw / 2) / 256, (STARE_AT[1] - ch / 2 - roll) / 256);
+      } else {
+        this.stareT = -1;
+        s.tvTex.repeat.set(1, 1);
+      }
+    }
     // the set's light breathes with the picture; a tear spikes it
     const flick = 0.92 + 0.05 * Math.sin(t * 13.1) + 0.03 * Math.sin(t * 31.7) + (this.cardT < 0.12 ? -0.25 : 0);
     this.tear = Math.max(0, this.tear - dt * (this.scareHeld ? 0 : TEAR_DECAY));
@@ -629,13 +684,15 @@ export default class StayBright extends BaseScene {
       const was = this.muteT;
       const m = (this.muteT += dt);
       s.osdPower.visible = m < MUTE_AT;
-      s.osdMute.visible = m >= MUTE_AT;
+      // the held close-up has no OSD over it: the set is speaking, whatever its MUTE says
+      s.osdMute.visible = m >= MUTE_AT && this.stareT < 0;
       if (was < MUTE_AT && m >= MUTE_AT) this.cut(ctx);
       if (!this.scared && m >= this.scareAt) {
         this.scared = true;
         this.cardOverride = 'anchor';
         this.tear = TEAR;
         this.scareHeld = true;
+        this.stareT = 0;
         void ctx.dialogue.playLine('1_1_030_halcyon').then(() => {
           if (!this.alive) return;
           this.scareHeld = false;

@@ -77,6 +77,16 @@ const TV_IN_ARMS = { dy: 0.065, dz: -0.08, tilt: -0.22 };
 const TV_LIGHT_OUT = { out: 0.2, up: 0.05 };
 const _dir = new THREE.Vector3();
 const _to = new THREE.Vector3();
+/**
+ * The dawn arriving over the first shot (ART r10 #4): the bedroom window's key (scenes.json p2
+ * light closet_window, west) starts low and cold and comes up and a little warmer over tuning
+ * dawnRise s (dawnFrom to dawnTo of its power), raking across the closet doors (glow
+ * closet_rake) and the carpet before them (closet_doorway), so "the sun's up" is seen before
+ * it is said. DAWN_WARM is where its colour ends (a rendering constant: the light's own colour
+ * in scenes.json is the cold start). Unreal: a Sequencer track on the light's intensity and
+ * colour, and on the decals' opacity.
+ */
+const DAWN_WARM = new THREE.Color('#d6cdbd');
 
 export default class P2Scene extends FlatScene {
   readonly assets = [
@@ -111,7 +121,17 @@ export default class P2Scene extends FlatScene {
     closetCrack: this.tuningValue('closetCrack', 15),
     closetOpen: this.tuningValue('closetOpen', 96),
     closetOpenTime: this.tuningValue('closetOpenTime', 1.3),
+    dawnRise: this.tuningValue('dawnRise', 10),
+    dawnFrom: this.tuningValue('dawnFrom', 0.4),
+    dawnTo: this.tuningValue('dawnTo', 1.2),
   };
+  /** The bedroom window's key and the glows it lays (the dawn over the first shot). */
+  private dawnLight: THREE.Light | null = null;
+  private dawnPower = 0;
+  private readonly dawnCold = new THREE.Color();
+  private dawnGlows: { mat: THREE.MeshLambertMaterial; base: number }[] = [];
+  /** Seconds into the dawn's rise (< 0: not rising). */
+  private dawnT = -1;
   /** Seconds to the next drip (< 0: not dripping); drips so far. */
   private dripIn = -1;
   private drips = 0;
@@ -161,14 +181,22 @@ export default class P2Scene extends FlatScene {
     for (const id of Object.keys(this.candleDefs)) if (id !== 'barricade') this.candle(id, false);
     // dawn light: the bedroom window (west) keys the closet doorway; the living room's from the
     // south; the parents' room's window through their open door lays a grey pool in the hall
-    this.addLights(this.def.lights, { only: ['closet_window', 'living_window', 'hall_door'] });
+    const lights = this.addLights(this.def.lights, { only: ['closet_window', 'living_window', 'hall_door'] });
+    this.dawnLight = lights.get('closet_window') ?? null;
+    if (this.dawnLight) {
+      this.dawnPower = this.dawnLight.intensity;
+      this.dawnCold.copy(this.dawnLight.color);
+    }
     // and the window's grey falls in the closet doorway, a faint pool on the bedroom carpet
     // (scenes.json p2 glows)
     // and the south-east window's cold shaft on the dead sets: its pool on the boards, the beam
     // itself in the dust (shaft_floor / shaft_air)
-    for (const id of ['hall_door', 'closet_doorway', 'shaft_floor', 'shaft_air']) {
+    // and the dawn's rake across the closet doors (closet_rake), up with the light
+    for (const id of ['hall_door', 'closet_doorway', 'closet_rake', 'shaft_floor', 'shaft_air']) {
       const g = glowDef(this.def.glows, id);
-      this.decals(this.own(createGlowMaterial(g.color, g.opacity, false, g.falloff ?? 'radial')), glowQuads(g));
+      const mat = this.own(createGlowMaterial(g.color, g.opacity, false, g.falloff ?? 'radial'));
+      this.decals(mat, glowQuads(g));
+      if (id === 'closet_doorway' || id === 'closet_rake') this.dawnGlows.push({ mat, base: g.opacity });
     }
     // dust turning in the light: across the bedroom between the window and the closet (the first
     // shot's push goes through it) and in the shaft over the dead sets (scenes.json p2 `dust`,
@@ -276,6 +304,8 @@ export default class P2Scene extends FlatScene {
       this.swingDoor(this.doors.closetL, this.tune.closetCrack, 0);
       this.dripIn = this.tune.dripFirst;
       this.drips = 0;
+      this.dawnT = 0;
+      this.setDawn(0);
     } else if (name === 'p2.door_open') {
       this.swingDoor(this.doors.closetL, this.tune.closetOpen, this.tune.closetOpenTime);
     } else if (name === 'p2.look_up') {
@@ -302,6 +332,12 @@ export default class P2Scene extends FlatScene {
     this.updateSet(dt, ctx);
     if (this.skipper.update(dt) && ctx.cutscenes.playing === 'p2_title') ctx.cutscenes.skip();
     this.motes?.update(dt);
+    if (this.dawnT >= 0) {
+      this.dawnT += dt;
+      const u = Math.min(1, this.dawnT / this.tune.dawnRise);
+      this.setDawn(u * u * (3 - 2 * u));
+      if (u >= 1) this.dawnT = -1;
+    }
     // the bathroom tap, on game time (frozen with the pause); the first drip is captioned
     if (this.dripIn >= 0 && (this.dripIn -= dt) < 0) {
       this.playSound('tap', { noCaption: this.drips > 0, rate: 0.9 + 0.04 * (this.drips % 5) });
@@ -319,6 +355,19 @@ export default class P2Scene extends FlatScene {
     this.tv.visible = !doorShot;
     this.key += ((on ? this.tune.okoyeKey : 1) - this.key) * Math.min(1, dt * 4);
     this.tvLight.intensity = doorShot ? 0 : this.tvPower * this.key * (0.85 + 0.6 * (this.flicker() - 0.82));
+  }
+
+  /** The dawn at `k` (0 first light .. 1 up): the window key's power and warmth, the rake's opacity. */
+  private setDawn(k: number): void {
+    const l = this.dawnLight;
+    if (l) {
+      l.intensity = this.dawnPower * (this.tune.dawnFrom + (this.tune.dawnTo - this.tune.dawnFrom) * k);
+      l.color.copy(this.dawnCold).lerp(DAWN_WARM, k * 0.6);
+    }
+    for (let i = 0; i < this.dawnGlows.length; i++) {
+      const g = this.dawnGlows[i];
+      g.mat.opacity = g.base * (0.3 + 0.7 * k);
+    }
   }
 
   /** The cutscene camera is looking at Okoye's face (within ~35 degrees of it). */

@@ -115,6 +115,11 @@
       "seconds": 2.5,
       "priority": "threat"
     },
+    "sfx.p1.silence": {
+      "text": "[His static cuts out. Silence.]",
+      "seconds": 3.5,
+      "priority": "threat"
+    },
     "sfx.p1.warp": {
       "text": "[The static bends, low and wrong]",
       "seconds": 3,

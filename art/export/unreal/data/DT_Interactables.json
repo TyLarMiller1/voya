@@ -149,7 +149,7 @@
       "Y": 130,
       "Z": 142
     },
-    "RadiusCm": 5,
+    "RadiusCm": 7,
     "Prompt": "Check the deadbolt",
     "Examine": "",
     "Sound": "sfx.apt.lock.bolt",
@@ -169,7 +169,7 @@
       "Y": 130,
       "Z": 102
     },
-    "RadiusCm": 5,
+    "RadiusCm": 7,
     "Prompt": "Check the lock",
     "Examine": "",
     "Sound": "sfx.apt.lock.knob",
@@ -189,7 +189,7 @@
       "Y": 126,
       "Z": 162
     },
-    "RadiusCm": 5,
+    "RadiusCm": 7,
     "Prompt": "Check the chain",
     "Examine": "",
     "Sound": "sfx.apt.lock.chain",
@@ -200,63 +200,23 @@
     "ActionCount": 1
   },
   {
-    "Name": "1_1__1_1_recheck_upper",
+    "Name": "1_1__1_1_recheck",
     "Scene": "1_1",
-    "Id": "1_1_recheck_upper",
+    "Id": "1_1_recheck",
     "Mark": "apt_lock_upper",
     "Location": {
-      "X": -235,
-      "Y": 130,
-      "Z": 142
+      "X": -233.3,
+      "Y": 127,
+      "Z": 130
     },
-    "RadiusCm": 5,
+    "RadiusCm": 26,
     "Prompt": "Check them again",
     "Examine": "",
     "Sound": "",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_1_locks_once\"},{\"not\":{\"flag\":\"1_1_locks_done\"}}]}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.recheck\",\"payload\":{\"lock\":\"upper\"}}]",
-    "ConditionRow": "1_1__1_1_recheck_upper__Condition__0",
-    "ActionCount": 1
-  },
-  {
-    "Name": "1_1__1_1_recheck_lower",
-    "Scene": "1_1",
-    "Id": "1_1_recheck_lower",
-    "Mark": "apt_lock_lower",
-    "Location": {
-      "X": -232,
-      "Y": 130,
-      "Z": 102
-    },
-    "RadiusCm": 5,
-    "Prompt": "Check them again",
-    "Examine": "",
-    "Sound": "",
-    "Arms": "",
-    "Condition": "{\"all\":[{\"flag\":\"1_1_locks_once\"},{\"not\":{\"flag\":\"1_1_locks_done\"}}]}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.recheck\",\"payload\":{\"lock\":\"lower\"}}]",
-    "ConditionRow": "1_1__1_1_recheck_lower__Condition__0",
-    "ActionCount": 1
-  },
-  {
-    "Name": "1_1__1_1_recheck_chain",
-    "Scene": "1_1",
-    "Id": "1_1_recheck_chain",
-    "Mark": "apt_chain",
-    "Location": {
-      "X": -235,
-      "Y": 126,
-      "Z": 162
-    },
-    "RadiusCm": 5,
-    "Prompt": "Check them again",
-    "Examine": "",
-    "Sound": "",
-    "Arms": "",
-    "Condition": "{\"all\":[{\"flag\":\"1_1_locks_once\"},{\"not\":{\"flag\":\"1_1_locks_done\"}}]}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.recheck\",\"payload\":{\"lock\":\"chain\"}}]",
-    "ConditionRow": "1_1__1_1_recheck_chain__Condition__0",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.recheck\"}]",
+    "ConditionRow": "1_1__1_1_recheck__Condition__0",
     "ActionCount": 1
   },
   {

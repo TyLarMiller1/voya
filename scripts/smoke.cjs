@@ -3648,13 +3648,13 @@ async function stayBright(browser) {
     out.afterSuit = g.objectives.current;
     for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
     out.afterRound1 = g.objectives.current;
-    // round two (FEEL r6 #4): the three are now their 1_1_recheck_* twins; one press re-checks all
+    // round two (FEEL r6 #4, r10 #4): the three are now one 1_1_recheck over all of them; one press re-checks all
     const it = g.scenes.current.def.interactables;
     const avail = (id) => g.flags.test(it.find((i) => i.id === id).if ?? true);
     out.firstGone = !avail('1_1_lock_upper') && !avail('1_1_chain');
-    out.twins = avail('1_1_recheck_upper') && avail('1_1_recheck_lower') && avail('1_1_recheck_chain');
-    use('1_1_recheck_lower');
-    out.twinsGone = !avail('1_1_recheck_upper') && !avail('1_1_recheck_chain');
+    out.twins = avail('1_1_recheck') && it.filter((i) => /^1_1_recheck/.test(i.id)).length === 1;
+    use('1_1_recheck');
+    out.twinsGone = !avail('1_1_recheck');
     return out;
   });
   const settled = await until(page, () => window.__game.scenes.current.rounds === 2);
@@ -3739,7 +3739,7 @@ async function stayBrightScare(browser) {
     const use = (id) => g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === id).actions);
     use('1_1_suit');
     for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
-    use('1_1_recheck_upper');
+    use('1_1_recheck');
     return g.flags.test(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').if);
   });
   await until(page, () => window.__game.scenes.current.rounds === 2);
@@ -3849,7 +3849,7 @@ async function stayBrightMarksAndDaylight(browser) {
     const use = (id) => g.triggers.run(g.interaction.items.get(id).actions);
     use('1_1_suit');
     for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
-    use('1_1_recheck_upper');
+    use('1_1_recheck');
   });
   await until(page, () => window.__game.scenes.current.rounds === 2);
   const objs = await page.evaluate(() => {
@@ -4189,7 +4189,7 @@ async function stayBrightTvAndLockRecheck(browser) {
     const t0 = s.t;
     const caps = new Set();
     const takes = new Set();
-    g.triggers.run(s.def.interactables.find((i) => i.id === '1_1_recheck_chain').actions);
+    g.triggers.run(s.def.interactables.find((i) => i.id === '1_1_recheck').actions);
     const doneFlag = g.flags.get('1_1_locks_done') === true;
     await new Promise((r) => {
       const f = () => {
