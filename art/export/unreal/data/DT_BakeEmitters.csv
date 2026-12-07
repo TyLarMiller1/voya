@@ -60,32 +60,31 @@ peter_home__default__tv,set,peter_home,default,7,tv,"(X=235,Y=-247,Z=82)",240,"(
 main_street__day__okoye_window,set,main_street,day,0,okoye_window,"(X=5366,Y=3010,Z=195)",260,"(R=1.3,G=0.84,B=0.45)",1,True,"(X=1,Y=0,Z=0)",0.9,"Okoye's lamps inside the display window: the baize, the sets, the pegboard and the painted shop behind them glow warm against the grey street (ART r5 #5: the window used to be a dark slab); only what is behind the glass (dir: north of the building line)"
 main_street__day__okoye_door,set,main_street,day,1,okoye_door,"(X=5370,Y=3285,Z=175)",150,"(R=1,G=0.66,B=0.34)",1,True,"(X=1,Y=0,Z=0)",0.9,"the same light behind the door's glass: the vestibule, the bell and the aisle"
 main_street__day__okoye_spill,set,main_street,day,2,okoye_spill,"(X=5330,Y=3100,Z=130)",340,"(R=0.32,G=0.22,B=0.12)",0.35,True,"(X=-1,Y=0,Z=0)",1.5,"the shop's light out through the glass: a warm pool on the footway, the step and the reveals in front of the window and the door"
-curfew_route__night__pool_lamp_4_8,set,curfew_route,night,0,pool_lamp_4_8,"(X=-800,Y=195,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_4_6,set,curfew_route,night,1,pool_lamp_4_6,"(X=600,Y=195,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_4_20,set,curfew_route,night,2,pool_lamp_4_20,"(X=2000,Y=195,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_4_34,set,curfew_route,night,3,pool_lamp_4_34,"(X=3400,Y=195,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_m4_1,set,curfew_route,night,4,pool_lamp_m4_1,"(X=-100,Y=-187,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_m4_13,set,curfew_route,night,5,pool_lamp_m4_13,"(X=1300,Y=-187,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_m4_27,set,curfew_route,night,6,pool_lamp_m4_27,"(X=2700,Y=-187,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_9_43,set,curfew_route,night,7,pool_lamp_9_43,"(X=4505,Y=900,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_23_43,set,curfew_route,night,8,pool_lamp_23_43,"(X=4505,Y=2300,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_37_43,set,curfew_route,night,9,pool_lamp_37_43,"(X=4505,Y=3700,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_16_51,set,curfew_route,night,10,pool_lamp_16_51,"(X=4895,Y=1600,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_title,set,curfew_route,night,11,pool_lamp_title,"(X=4895,Y=2760,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_62_51,set,curfew_route,night,12,pool_lamp_62_51,"(X=4895,Y=6200,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_harlow_33,set,curfew_route,night,13,pool_lamp_harlow_33,"(X=3300,Y=5295,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_harlow_20w,set,curfew_route,night,14,pool_lamp_harlow_20w,"(X=2000,Y=4913,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_harlow_6,set,curfew_route,night,15,pool_lamp_harlow_6,"(X=600,Y=5295,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_harlow_8w,set,curfew_route,night,16,pool_lamp_harlow_8w,"(X=-800,Y=4913,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_cutler_40,set,curfew_route,night,17,pool_lamp_cutler_40,"(X=-2265,Y=4000,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_cutler_26s,set,curfew_route,night,18,pool_lamp_cutler_26s,"(X=-2635,Y=2600,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_cutler_12,set,curfew_route,night,19,pool_lamp_cutler_12,"(X=-2265,Y=1200,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_cutler_m10s,set,curfew_route,night,20,pool_lamp_cutler_m10s,"(X=-2635,Y=-1000,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_cutler_60s,set,curfew_route,night,21,pool_lamp_cutler_60s,"(X=-2635,Y=6000,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__pool_lamp_her_south,set,curfew_route,night,22,pool_lamp_her_south,"(X=-1550,Y=-187,Z=520)",950,"(R=1.05,G=0.56,B=0.2)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
-curfew_route__night__okoye_window,set,curfew_route,night,23,okoye_window,"(X=5366,Y=3010,Z=195)",260,"(R=1.1,G=0.7,B=0.36)",1,True,"(X=1,Y=0,Z=0)",0.9,Okoye's lamps behind the display glass
-curfew_route__night__okoye_spill,set,curfew_route,night,24,okoye_spill,"(X=5330,Y=3100,Z=130)",420,"(R=0.5,G=0.33,B=0.16)",0.35,True,"(X=-1,Y=0,Z=0)",1.4,the shop's light out on the step and the footway
-curfew_route__night__stoop,set,curfew_route,night,25,stoop,"(X=0,Y=600,Z=390)",400,"(R=0.9,G=0.62,B=0.3)",0.3,False,"(X=0,Y=0,Z=0)",1.6,"the bulb over her building's door: the stoop, the railings, the reveal"
-curfew_route__night__alley_bulb,set,curfew_route,night,26,alley_bulb,"(X=1430,Y=6600,Z=310)",500,"(R=0.55,G=0.62,B=0.5)",0.3,False,"(X=0,Y=0,Z=0)",1.5,a caged bulb over a side door at the alley's end: a cold green-white pool on the wall the figure faces
-curfew_route__night__checkpoint,set,curfew_route,night,27,checkpoint,"(X=4700,Y=1600,Z=240)",700,"(R=0.95,G=0.5,B=0.18)",0.3,False,"(X=0,Y=0,Z=0)",1.5,the road-works trailer's amber lamp at the checkpoint
-curfew_route__night__billboard,set,curfew_route,night,28,billboard,"(X=-3940,Y=1550,Z=700)",900,"(R=0.35,G=0.42,B=0.5)",0.3,True,"(X=1,Y=0,Z=0)",1.4,Halcyon's billboard lit over the lot: a cold wash on the fence and the footway
+curfew_route__night__pool_lamp_4_8,set,curfew_route,night,0,pool_lamp_4_8,"(X=-800,Y=195,Z=520)",932,"(R=0.881,G=0.47,B=0.168)",0.25,False,"(X=0,Y=0,Z=0)",1.99,
+curfew_route__night__pool_lamp_4_6,set,curfew_route,night,1,pool_lamp_4_6,"(X=600,Y=195,Z=520)",948,"(R=0.865,G=0.461,B=0.165)",0.25,False,"(X=0,Y=0,Z=0)",1.67,
+curfew_route__night__pool_lamp_4_20,set,curfew_route,night,2,pool_lamp_4_20,"(X=2000,Y=195,Z=520)",1061,"(R=1.041,G=0.555,B=0.198)",0.25,False,"(X=0,Y=0,Z=0)",1.67,
+curfew_route__night__pool_lamp_4_34,set,curfew_route,night,3,pool_lamp_4_34,"(X=3400,Y=195,Z=520)",1031,"(R=0.952,G=0.508,B=0.181)",0.25,False,"(X=0,Y=0,Z=0)",1.53,
+curfew_route__night__pool_lamp_m4_1,set,curfew_route,night,4,pool_lamp_m4_1,"(X=-100,Y=-187,Z=520)",970,"(R=0.896,G=0.478,B=0.171)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
+curfew_route__night__pool_lamp_m4_13,set,curfew_route,night,5,pool_lamp_m4_13,"(X=1300,Y=-187,Z=520)",1067,"(R=1.02,G=0.544,B=0.194)",0.25,False,"(X=0,Y=0,Z=0)",1.58,
+curfew_route__night__pool_lamp_m4_27,set,curfew_route,night,6,pool_lamp_m4_27,"(X=2700,Y=-187,Z=520)",916,"(R=0.915,G=0.488,B=0.174)",0.25,False,"(X=0,Y=0,Z=0)",1.53,
+curfew_route__night__pool_lamp_9_43,set,curfew_route,night,7,pool_lamp_9_43,"(X=4505,Y=900,Z=520)",873,"(R=0.839,G=0.448,B=0.16)",0.25,False,"(X=0,Y=0,Z=0)",1.99,
+curfew_route__night__pool_lamp_23_43,set,curfew_route,night,8,pool_lamp_23_43,"(X=4505,Y=2300,Z=520)",929,"(R=0.982,G=0.524,B=0.187)",0.25,False,"(X=0,Y=0,Z=0)",1.67,
+curfew_route__night__pool_lamp_37_43,set,curfew_route,night,9,pool_lamp_37_43,"(X=4505,Y=3700,Z=520)",874,"(R=0.835,G=0.445,B=0.159)",0.25,False,"(X=0,Y=0,Z=0)",1.52,
+curfew_route__night__pool_lamp_16_51,set,curfew_route,night,10,pool_lamp_16_51,"(X=4895,Y=1600,Z=520)",1034,"(R=0.985,G=0.525,B=0.188)",0.25,False,"(X=0,Y=0,Z=0)",1.96,
+curfew_route__night__pool_lamp_title,set,curfew_route,night,11,pool_lamp_title,"(X=4895,Y=2760,Z=520)",838,"(R=1.113,G=0.594,B=0.212)",0.25,False,"(X=0,Y=0,Z=0)",1.96,
+curfew_route__night__pool_lamp_62_51,set,curfew_route,night,12,pool_lamp_62_51,"(X=4895,Y=6200,Z=520)",863,"(R=0.923,G=0.492,B=0.176)",0.25,False,"(X=0,Y=0,Z=0)",1.79,
+curfew_route__night__pool_lamp_harlow_33,set,curfew_route,night,13,pool_lamp_harlow_33,"(X=3300,Y=5295,Z=520)",1041,"(R=0.966,G=0.515,B=0.184)",0.25,False,"(X=0,Y=0,Z=0)",1.7,
+curfew_route__night__pool_lamp_harlow_20w,set,curfew_route,night,14,pool_lamp_harlow_20w,"(X=2000,Y=4913,Z=520)",862,"(R=1.039,G=0.554,B=0.198)",0.25,False,"(X=0,Y=0,Z=0)",1.65,
+curfew_route__night__pool_lamp_harlow_8w,set,curfew_route,night,15,pool_lamp_harlow_8w,"(X=-800,Y=4913,Z=520)",885,"(R=1.119,G=0.597,B=0.213)",0.25,False,"(X=0,Y=0,Z=0)",1.88,
+curfew_route__night__pool_lamp_cutler_40,set,curfew_route,night,16,pool_lamp_cutler_40,"(X=-2265,Y=4000,Z=520)",836,"(R=0.988,G=0.527,B=0.188)",0.25,False,"(X=0,Y=0,Z=0)",1.86,
+curfew_route__night__pool_lamp_cutler_26s,set,curfew_route,night,17,pool_lamp_cutler_26s,"(X=-2635,Y=2600,Z=520)",1048,"(R=0.525,G=0.28,B=0.1)",0.25,False,"(X=0,Y=0,Z=0)",1.63,
+curfew_route__night__pool_lamp_cutler_12,set,curfew_route,night,18,pool_lamp_cutler_12,"(X=-2265,Y=1200,Z=520)",906,"(R=1.059,G=0.565,B=0.202)",0.25,False,"(X=0,Y=0,Z=0)",1.91,
+curfew_route__night__pool_lamp_cutler_m10s,set,curfew_route,night,19,pool_lamp_cutler_m10s,"(X=-2635,Y=-1000,Z=520)",980,"(R=1.021,G=0.544,B=0.194)",0.25,False,"(X=0,Y=0,Z=0)",1.95,
+curfew_route__night__pool_lamp_cutler_60s,set,curfew_route,night,20,pool_lamp_cutler_60s,"(X=-2635,Y=6000,Z=520)",826,"(R=0.88,G=0.469,B=0.168)",0.25,False,"(X=0,Y=0,Z=0)",1.54,
+curfew_route__night__pool_lamp_her_south,set,curfew_route,night,21,pool_lamp_her_south,"(X=-1550,Y=-187,Z=520)",1066,"(R=1.021,G=0.545,B=0.195)",0.25,False,"(X=0,Y=0,Z=0)",1.78,
+curfew_route__night__okoye_window,set,curfew_route,night,22,okoye_window,"(X=5366,Y=3010,Z=195)",260,"(R=1.1,G=0.7,B=0.36)",1,True,"(X=1,Y=0,Z=0)",0.9,Okoye's lamps behind the display glass
+curfew_route__night__okoye_spill,set,curfew_route,night,23,okoye_spill,"(X=5330,Y=3100,Z=130)",420,"(R=0.5,G=0.33,B=0.16)",0.35,True,"(X=-1,Y=0,Z=0)",1.4,the shop's light out on the step and the footway
+curfew_route__night__stoop,set,curfew_route,night,24,stoop,"(X=0,Y=600,Z=390)",400,"(R=0.9,G=0.62,B=0.3)",0.3,False,"(X=0,Y=0,Z=0)",1.6,"the bulb over her building's door: the stoop, the railings, the reveal"
+curfew_route__night__alley_bulb,set,curfew_route,night,25,alley_bulb,"(X=1430,Y=6600,Z=310)",500,"(R=0.55,G=0.62,B=0.5)",0.3,False,"(X=0,Y=0,Z=0)",1.5,a caged bulb over a side door at the alley's end: a cold green-white pool on the wall the figure faces
+curfew_route__night__checkpoint,set,curfew_route,night,26,checkpoint,"(X=4700,Y=1600,Z=240)",700,"(R=0.95,G=0.5,B=0.18)",0.3,False,"(X=0,Y=0,Z=0)",1.5,the road-works trailer's amber lamp at the checkpoint
+curfew_route__night__billboard,set,curfew_route,night,27,billboard,"(X=-3940,Y=1550,Z=700)",900,"(R=0.35,G=0.42,B=0.5)",0.3,True,"(X=1,Y=0,Z=0)",1.4,Halcyon's billboard lit over the lot: a cold wash on the fence and the footway

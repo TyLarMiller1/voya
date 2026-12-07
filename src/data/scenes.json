@@ -1799,6 +1799,18 @@
           "loop": true,
           "note": "the alley's caged bulb: a thinner buzz at the end of the alley"
         },
+        "gutter_lamp": {
+          "sound": "sfx.buzz.tube",
+          "pos": [
+            26.0,
+            6.9,
+            26.35
+          ],
+          "volume": 0.03,
+          "refDistance": 3,
+          "loop": true,
+          "note": "the guttering lamp's head on Cutler (sets.json curfew_route lamp_cutler_26s): its choke buzzing, dropping out with the light and catching again (curfewWalk.ts updateGutter)"
+        },
         "checkpoint_works": {
           "sound": "sfx.buzz.tube",
           "pos": [
@@ -2345,6 +2357,21 @@
           "value": -11,
           "unit": "db",
           "note": "Jump 1: the street's beds (rain, wind, tubes, sirens' rest) cut this far for the door beat, from her suit's drop to the whip-round: the silence before the scare, felt (her breath and body stay)"
+        },
+        "glassRim": {
+          "value": 24,
+          "unit": "ratio",
+          "note": "Jump 1: the street's sodium on the figure in the door glass: Okoye's lightbox light (far behind her by then) is borrowed, moved high on the street side of the figure's hood, its reach cut to glassRimReach and eased to this intensity while the figure shows (curfewWalk.ts updateRim), so the hood and shoulder catch an edge and the head reads as a shape; given back after"
+        },
+        "glassRimReach": {
+          "value": 2.2,
+          "unit": "m",
+          "note": "the borrowed rim light's range at the door: the figure's hood inside it, Leah's reflection outside it"
+        },
+        "glassLevel": {
+          "value": 0.8,
+          "unit": "ratio",
+          "note": "the door glass's reflection level (its gaze ease on top: dark while she looks down at the lock, full as her eyes reach the pane): night glass, faint, so the eater's screen is the one bright thing in it"
         },
         "blackHold": {
           "value": 1.8,

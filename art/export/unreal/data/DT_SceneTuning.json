@@ -1816,6 +1816,30 @@
     "Note": "Jump 1: the street's beds (rain, wind, tubes, sirens' rest) cut this far for the door beat, from her suit's drop to the whip-round: the silence before the scare, felt (her breath and body stay)"
   },
   {
+    "Name": "1_3__glassRim",
+    "Scene": "1_3",
+    "Key": "glassRim",
+    "Value": 24,
+    "Unit": "ratio",
+    "Note": "Jump 1: the street's sodium on the figure in the door glass: Okoye's lightbox light (far behind her by then) is borrowed, moved high on the street side of the figure's hood, its reach cut to glassRimReach and eased to this intensity while the figure shows (curfewWalk.ts updateRim), so the hood and shoulder catch an edge and the head reads as a shape; given back after"
+  },
+  {
+    "Name": "1_3__glassRimReach",
+    "Scene": "1_3",
+    "Key": "glassRimReach",
+    "Value": 220,
+    "Unit": "cm",
+    "Note": "the borrowed rim light's range at the door: the figure's hood inside it, Leah's reflection outside it"
+  },
+  {
+    "Name": "1_3__glassLevel",
+    "Scene": "1_3",
+    "Key": "glassLevel",
+    "Value": 0.8,
+    "Unit": "ratio",
+    "Note": "the door glass's reflection level (its gaze ease on top: dark while she looks down at the lock, full as her eyes reach the pane): night glass, faint, so the eater's screen is the one bright thing in it"
+  },
+  {
     "Name": "1_3__blackHold",
     "Scene": "1_3",
     "Key": "blackHold",
