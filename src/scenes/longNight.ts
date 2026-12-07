@@ -761,7 +761,7 @@ export default class LongNight extends BaseScene {
     if (!(await this.wait(this.n.slamFallHold))) return;
     if (!(await played) && this.alive) this.slamFigure.visible = false;
     if (!this.alive) return;
-    this.playSound('sfx.scare.slam', { position: _w.copy(win), volume: this.n.slamCutBlow });
+    this.playSound('window_slam', { position: _w.copy(win), volume: this.n.slamCutBlow });
     ctx.fade.cut(1);
     for (const b of this.beds) b.h.setVolume(0, 0.12);
     this.birds?.setVolume(0, 0.12);

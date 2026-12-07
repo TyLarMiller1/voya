@@ -129,6 +129,9 @@ async function newPage(browser, label) {
     // a GL call the driver refused is reported as a warning ("WebGL: INVALID_OPERATION: readPixels: ...",
     // "GL_INVALID_..."): count it as an error, every check's "no console errors" catches it (ENG r4 #3)
     else if (/WebGL: INVALID_|GL_INVALID_/.test(m.text())) errors.push(m.text());
+    // scene code naming a data row that does not exist (BaseScene.soundAt / mark / lightDef ... warn once and
+    // fall back to a silent or dark stand-in): an error, so a renamed row never ships as a silent cue (ART p4r2 #1)
+    else if (m.type() === 'warning' && /^\[scenes\] scene "[^"]*" has no /.test(m.text())) errors.push(m.text());
     if (m.type() === 'warning' && m.text().startsWith('[data] warning')) warnings.push(m.text());
   });
   page.on('pageerror', (e) => errors.push(String(e)));
