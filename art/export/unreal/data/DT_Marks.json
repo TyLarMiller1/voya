@@ -3386,7 +3386,7 @@
     "Location": {
       "X": 286,
       "Y": -30,
-      "Z": -12
+      "Z": -43
     },
     "Yaw": 180,
     "MeshYaw": 90,
@@ -3394,7 +3394,7 @@
     "FaceLocation": {
       "X": 0,
       "Y": -30,
-      "Z": -12
+      "Z": -43
     },
     "Model": "model.figure",
     "HasGaze": false,
@@ -3403,14 +3403,14 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "Jump 2: the figure hits the glass from outside (8 m above the street: nothing could stand there). Its take A_SuitedFigure_SlamHit presses its palms, face and chest box 0.35 m in front of its feet (art/build_suited_figure.py SLAM_CONTACT), so this mark is 0.35 m behind the pane's outer face (z -2.505) and low enough that the face lands at her eye. x follows her along the sill (longNight.ts, clamped inside the pane)"
+    "Note": "Jump 2: the figure hits the glass from outside (8 m above the street: nothing could stand there). Its take A_SuitedFigure_SlamHit presses its palms, face and chest box 0.35 m in front of its feet (art/build_suited_figure.py SLAM_CONTACT), so this mark is 0.35 m behind the pane's outer face (z -2.505), and low enough (ART p4r2 #8) that its hood lands in the lower sash under the blind's bottom rail and the meeting rail, its splayed gloves either side of it at the rails, the chest box's static just over the sill: the whole body reads at the hit, not a head hidden behind a slat. x follows her along the sill (longNight.ts, clamped inside the pane)"
   },
   {
     "Name": "1_7__apt_slam_lean",
     "Scene": "1_7",
     "Mark": "apt_slam_lean",
     "Location": {
-      "X": 195,
+      "X": 178,
       "Y": -30,
       "Z": 0
     },
@@ -3429,7 +3429,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "Jump 2: where her feet go as she leans in to look out between the slats, the beat before the hit (her eye ~0.55 m from the glass, the radiator's front at her shins); only z is used, she keeps her x"
+    "Note": "Jump 2: where her feet go as she leans in to look out between the slats, the beat before the hit (her eye ~0.7 m from the glass, the radiator's front at her shins: close enough to fill the view, far enough that the hood, both splayed hands and the chest box are all in it); only z is used, she keeps her x"
   },
   {
     "Name": "1_7__apt_slam_look",

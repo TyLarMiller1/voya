@@ -362,6 +362,16 @@ function staticTexture(): THREE.DataTexture {
  * picture (the mains beating against the field rate), the whole tube surges brighter
  * for a moment now and then, and one bright pixel rings the glass where it meets the
  * bezel. `uCrtRect` is the screen's sub-rectangle of the shared static texture.
+ *
+ * Under the picture, whatever its gain, the tube's own glass (ART p4r2 #11: a dead screen read as
+ * a flat black hole in the texture): dead grey-green phosphor glass, a little lighter where the
+ * bulge faces the room and darker into the corners, a soft sheen high on the left where the
+ * glass catches the room's brightest light, and a few specks of dust in chunky cells (24 x 18
+ * across the screen, so they hold at 320 x 240). It is lit by nothing: it stands for the room
+ * reflected in the glass, `uCrtGlass` (per material, setScreenGlass; DEAD_GLASS by default), so a
+ * scene raises it with the light in the room (1.7's dawn). On a live screen it only lifts the
+ * snow's blacks a hair and lays the sheen over it. Unreal: M_Screen's dead-glass layer (an
+ * emissive add under the static, scalar parameter GlassLevel).
  */
 const CRT_FRAG = /* glsl */ `
 #include <emissivemap_fragment>
@@ -376,6 +386,12 @@ const CRT_FRAG = /* glsl */ `
   vec2 px = max(fwidth(cq), vec2(1e-4));
   vec2 e = (1.0 - abs(cq)) / px;
   if (min(e.x, e.y) < 1.0) totalEmissiveRadiance += vec3(0.13, 0.15, 0.16) * uCrtSurge;
+  vec2 gc = floor((cq * 0.5 + 0.5) * vec2(24.0, 18.0));
+  float dust = step(0.94, fract(sin(dot(gc, vec2(12.9898, 78.233))) * 43758.5453));
+  vec2 sq = (cq - vec2(-0.42, -0.5)) * vec2(1.0, 1.7);
+  float sheen = exp(-dot(sq, sq) / 0.09);
+  float bulge = 0.45 + 0.55 * (1.0 - min(1.0, r2));
+  totalEmissiveRadiance += uCrtGlass * (bulge * vec3(0.52, 0.64, 0.58) + sheen * vec3(1.5, 1.6, 1.6) + dust * vec3(0.36, 0.36, 0.33));
 }
 #endif
 `;
@@ -402,6 +418,19 @@ function tickSurge(now: number): void {
   } else crtSurge.value = 1;
 }
 
+/** A static screen's dead glass at level 1 (setScreenGlass): the room's light in the tube's glass. */
+const DEAD_GLASS = new THREE.Color(0.06, 0.066, 0.064);
+
+/**
+ * How much of the room's light a static screen's glass shows (the dead-glass layer under the
+ * picture, CRT_FRAG): 1 = DEAD_GLASS, 0 = none. A scene's own material only (BaseScene.liveScreen
+ * copies); allocation-free, so it may be eased per frame.
+ */
+export function setScreenGlass(m: THREE.MeshLambertMaterial, level: number): void {
+  const u = m.userData.crtGlass as { value: THREE.Color } | undefined;
+  if (u) u.value.copy(DEAD_GLASS).multiplyScalar(level > 0 ? level : 0);
+}
+
 /**
  * Emissive material showing the shared TV static. gain scales its brightness; `rect`
  * (u0, v0, u1, v1) is the part of the static texture the screen shows, for the CRT pass.
@@ -417,6 +446,8 @@ export function createStaticMaterial(tint: THREE.ColorRepresentation = '#ffffff'
   m.onBeforeRender = tickStatic;
   m.defines = { ...(m.defines ?? {}), PS1_CRT: '' };
   const crtRect = { value: new THREE.Vector4(...rect) };
+  const crtGlass = { value: new THREE.Color(DEAD_GLASS) };
+  m.userData.crtGlass = crtGlass;
   const base = m.onBeforeCompile;
   m.onBeforeCompile = (shader, renderer) => {
     base.call(m, shader, renderer);
@@ -428,8 +459,9 @@ export function createStaticMaterial(tint: THREE.ColorRepresentation = '#ffffff'
     shader.uniforms.uCrtTime = crtTime;
     shader.uniforms.uCrtSurge = crtSurge;
     shader.uniforms.uCrtHum = crtHum;
+    shader.uniforms.uCrtGlass = crtGlass;
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec4 uCrtRect;\nuniform float uCrtTime;\nuniform float uCrtSurge;\nuniform float uCrtHum;')
+      .replace('#include <common>', '#include <common>\nuniform vec4 uCrtRect;\nuniform float uCrtTime;\nuniform float uCrtSurge;\nuniform float uCrtHum;\nuniform vec3 uCrtGlass;')
       .replace('#include <emissivemap_fragment>', CRT_FRAG);
   };
   staticMats.push(m);

@@ -363,7 +363,9 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_7__peepEndYaw,1_7,peepEndYaw,40,deg,"the eye at the peephole favours the landing's east end (the stairs' way) by this much: the lens opens turned toward it and her look ranges round it, so the thing at the end is in the fisheye, not on its rim"
 1_7__slamLean,1_7,slamLean,0.45,s,Jump 2: her lean in to the glass (to apt_slam_lean) before the hit
 1_7__peepSeenDot,1_7,peepSeenDot,0.6,ratio,"the peephole: the thing counts as in the lens once her look is within this dot of it (~53 deg); peepAutoBlink counts from then, never before"
-1_7__slamHeadLean,1_7,slamHeadLean,12,cm,Jump 2: her head on over the radiator past her feet as she leans in (her eye ~0.45 m from the glass)
+1_7__suitGlassNight,1_7,suitGlassNight,0.7,ratio,"the hung suit's screen glass (its dead-glass layer, setScreenGlass) at night: the room barely in it; once it is unplugged and dead it is dark glass, not a hole"
+1_7__suitGlassDawn,1_7,suitGlassDawn,1.8,ratio,"and at dawn: the window's grey caught in the dead tube's curve, a sheen and its dust"
+1_7__slamHeadLean,1_7,slamHeadLean,2,cm,Jump 2: her head on over the radiator past her feet as she leans in (her eye ~0.7 m from the glass with apt_slam_lean)
 1_7__slamFallAfter,1_7,slamFallAfter,0.22,s,Jump 2: how long it is on the glass in front of her face before she reels back (the knock rung down)
 1_7__slamFallTime,1_7,slamFallTime,0.4,s,"Jump 2: she reels back off the glass over this long (her fall lands at 1.6x it, with the thud)"
 1_7__slamRecoilBack,1_7,slamRecoilBack,45,cm,Jump 2: how far back from the glass she reels

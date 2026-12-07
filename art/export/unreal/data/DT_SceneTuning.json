@@ -2912,12 +2912,28 @@
     "Note": "the peephole: the thing counts as in the lens once her look is within this dot of it (~53 deg); peepAutoBlink counts from then, never before"
   },
   {
+    "Name": "1_7__suitGlassNight",
+    "Scene": "1_7",
+    "Key": "suitGlassNight",
+    "Value": 0.7,
+    "Unit": "ratio",
+    "Note": "the hung suit's screen glass (its dead-glass layer, setScreenGlass) at night: the room barely in it; once it is unplugged and dead it is dark glass, not a hole"
+  },
+  {
+    "Name": "1_7__suitGlassDawn",
+    "Scene": "1_7",
+    "Key": "suitGlassDawn",
+    "Value": 1.8,
+    "Unit": "ratio",
+    "Note": "and at dawn: the window's grey caught in the dead tube's curve, a sheen and its dust"
+  },
+  {
     "Name": "1_7__slamHeadLean",
     "Scene": "1_7",
     "Key": "slamHeadLean",
-    "Value": 12,
+    "Value": 2,
     "Unit": "cm",
-    "Note": "Jump 2: her head on over the radiator past her feet as she leans in (her eye ~0.45 m from the glass)"
+    "Note": "Jump 2: her head on over the radiator past her feet as she leans in (her eye ~0.7 m from the glass with apt_slam_lean)"
   },
   {
     "Name": "1_7__slamFallAfter",
