@@ -77,7 +77,10 @@ export class Debug {
     const k = (s: string) => `<span class="k">${s}</span>`;
     const flag = (v: number, warn: number, bad: number, text: string) =>
       v >= bad ? `<span class="bad">${text}</span>` : v >= warn ? `<span class="warn">${text}</span>` : text;
-    const moves = [st.crouched && 'crouch', st.running && 'run'].filter(Boolean).join(' ');
+    // the body's floor and gait only while Leah walks: on the end card, a title backdrop or a
+    // frozen beat the last surface stood on would read as live (ENG r10: a stale "floor tile")
+    const body = ctx.state === 'playing' && !ctx.player.frozen;
+    const moves = body ? [st.crouched && 'crouch', st.running && 'run'].filter(Boolean).join(' ') : '';
 
     this.el.innerHTML =
       `${k('fps')}   ${flag(-fps, -55, -30, String(fps))}  ${k('worst')} ${(this.worstDt * 1000).toFixed(1)}ms\n` +
@@ -85,7 +88,7 @@ export class Debug {
       `${k('calls')} ${flag(this.calls, BUDGET_CALLS, BUDGET_CALLS * 2, String(this.calls))}  ${k('tris')} ${flag(this.tris, BUDGET_TRIS, BUDGET_TRIS * 2, this.tris >= 1000 ? (this.tris / 1000).toFixed(1) + 'k' : String(this.tris))}\n` +
       `${k('scene')} ${ctx.scenes.current?.id ?? '-'}  ${k('state')} ${ctx.state}\n` +
       `${k('pos')}   ${p.x.toFixed(1)} ${p.y.toFixed(2)} ${p.z.toFixed(1)}  ${k('hdg')} ${yaw.toFixed(0)}°\n` +
-      `${k('floor')} ${st.surface}${moves ? '  ' + moves : ''}\n` +
+      `${k('floor')} ${body ? st.surface : '-'}${moves ? '  ' + moves : ''}\n` +
       `${k('stam')}  ${flag(st.winded ? 1 : 0, 1, 2, `${Math.round(st.stamina * 100)}%${st.winded ? ' winded' : ''}`)}\n` +
       `${k('ps1')}   ${ctx.settings.get('ps1Strength').toFixed(2)}\n` +
       k('` hide  [ ] ps1 strength');
