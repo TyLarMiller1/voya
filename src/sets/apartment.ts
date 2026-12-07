@@ -52,7 +52,7 @@ import { bakeEmitters, glowQuads } from '../rendering/lighting';
  */
 
 export type V3 = [number, number, number];
-export type ApartmentLight = 'morning' | 'night';
+export type ApartmentLight = 'morning' | 'night' | 'dawn';
 
 /**
  * The moving pieces' anchors: scene marks (scenes.json `marks`, DT_Marks), room frame, metres.

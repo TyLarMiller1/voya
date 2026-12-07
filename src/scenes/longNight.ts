@@ -1,0 +1,767 @@
+import * as THREE from 'three';
+import { BaseScene } from '../core/BaseScene';
+import type { GameContext } from '../core/Game';
+import type { AudioHandle } from '../audio/AudioSystem';
+import type { GlowDef, LightDef } from '../data/schema';
+import { ApartmentSet, apartmentBake, apartmentLight, type AptBake } from '../sets/apartment';
+import { createPS1Material } from '../rendering/ps1Material';
+import { isStaticMaterial, setFigureGlow } from '../assets/placeholderModels';
+import { PhoneDialer } from './apartmentNight/phoneDialer';
+import { NightClock } from './apartmentNight/nightClock';
+import { Peephole } from './apartmentNight/peephole';
+import { ScreenBleed, staticBreath } from './apartmentNight/screenBleed';
+import { LandingBulb } from './apartmentNight/landingBulb';
+import { playScare, scareTarget } from './apartmentNight/scares';
+
+/**
+ * 1.7 The Long Night: Leah's apartment from 3:14 AM to dawn, after the call that broke. No fail
+ * state: dread that climbs until the sun is up, then Jump 2 (script.md 1.7, scare map).
+ *
+ * The night, in the order it is played (all its numbers are scenes.json 1_7 `tuning`, its timeline
+ * `beats.escalation`, its places `marks` and `sounds`, its lines dialogue.json 1_7_*):
+ *  1. Calls. She stands where 1.6 left her, by the window, phone in hand. Phone (F / Y) redials
+ *     Peter: it rings out every time (PhoneDialer: CALLING, the ring-back in the earpiece band,
+ *     NO ANSWER; "Come on, come on, come on." on the ring-back). After the first ring-out she
+ *     talks herself down ("It was the signal...") and the next call is Dana (no answer either);
+ *     after that every press is Peter again. The objective follows (Call Peter back / Call Dana).
+ *  2. Escalation (`beats.escalation`, its clock running only while no call or line is up, so a
+ *     beat never lands on a ring-back): the landing bulb starts to flicker (its line of light under
+ *     the door stutters, its buzz behind the door; scare `1_7_landing_flicker`, kind flicker);
+ *     the neighbours' suit screens glow through the walls one by one (ScreenBleed: scenes.json
+ *     glows bleed_*, their occluded static); then every static source cuts to silence
+ *     (`1_7_hush`, staticCutout: "silence before scares"), and in it three slow knocks.
+ *     "Peter?" whispered. It starts by itself `escalateAfter` s in if she never calls.
+ *  3. The peephole (interactable on mark apt_peephole): the eye to the door is a real fisheye look
+ *     through the lens (Peephole: the landing drawn from the door into a small target, bent onto a
+ *     disc). The landing in its flickering light, and at the far end, just past the bulb's reach,
+ *     the thing (model.figure at apt_hall_figure, its screen a dull glow). She blinks (Interact,
+ *     or by herself once she has held it in the middle of the lens, or after `peepAutoBlink`), and
+ *     when the lids open it is gone. She steps back.
+ *  4. Wait for morning ("Sit down" on the couch, or the night moves on by itself after
+ *     `dozeAfter`): a time cut (black, the decoder's LED clock rolling from 3-something to 4:52).
+ *  5. Her suit on its hook flicks on by itself (a warning crackle, then the burst): its static
+ *     fills the room (the loop at the hook, the picture's static, its screen bright, the light it
+ *     throws on the boards and the wall). Pull the plug (interactable at the charger, mark
+ *     apt_charger; the charger's LED goes out): it keeps playing for `suitDieAfter` s, then dies.
+ *  6. Silence; a second time cut to 6:07 and the first grey of dawn (the window light, the sky,
+ *     the fog and the ambient easing to 1.8's dawn, sets.json apartment light window `dawn`; birds).
+ *     Relief. Look outside: at the sill, facing the glass, something slams against it inches from
+ *     her face (`1_7_window_slam`, windowSlam, the demo's Jump 2: the figure at apt_slam_figure,
+ *     the hit, the sting). She falls back, the picture goes, and the demo moves on to 1.8.
+ *
+ * Light: the apartment's night (ApartmentSet 'night'): the lamp left on, the set that will not turn
+ * off (its light flickered here), the hood light, the street lamp below; four real lights, the
+ * rest baked. The bulb, the bleed and the suit's spill are decals and emissives, never a fifth
+ * light, and no light is ever hidden (intensities only).
+ *
+ * Unreal: L_Apartment with a night lighting scenario; the escalation is a Level Sequence's event
+ * track (DT_Beats), the calls a BP on the player's phone (PhoneDialer), the peephole a
+ * SceneCapture2D (Peephole), the scares DT_Scares rows, the time cuts Sequencer fades driving the
+ * clock's TimeOfNight parameter.
+ */
+
+type Stage = 'calls' | 'escalation' | 'knock' | 'knocked' | 'peephole' | 'waiting' | 'cut' | 'suit' | 'unplugged' | 'dawn' | 'slam';
+
+const _v = new THREE.Vector3();
+const _w = new THREE.Vector3();
+
+export default class LongNight extends BaseScene {
+  readonly assets = [
+    ...ApartmentSet.ASSETS,
+    'model.fixture.pendant', 'model.figure', 'model.arms.leah',
+    'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.hum', 'amb.apt.night.sirens', 'sfx.apt.landing.buzz',
+    'sfx.apt.knock', 'sfx.apt.neighbours', 'sfx.apt.suit.wake', 'sfx.apt.suit.burst', 'sfx.apt.suit.static', 'sfx.apt.suit.dead',
+    'sfx.apt.plug.yank', 'amb.apt.dawn.birds', 'sfx.apt.window.slam', 'sfx.scare.sting',
+    'sfx.phone.ringback', 'sfx.phone.pickup', 'sfx.voice.murmur', 'sfx.footstep.wood',
+  ];
+
+  private set!: ApartmentSet;
+  private aptBake: AptBake | null = null;
+  private dialer!: PhoneDialer;
+  private clock!: NightClock;
+  private peep!: Peephole;
+  private bleed!: ScreenBleed;
+  private spill!: ScreenBleed;
+  private bulb!: LandingBulb;
+  private bulbMat!: THREE.MeshLambertMaterial;
+  private hallFigure!: THREE.Object3D;
+  private slamFigure!: THREE.Object3D;
+  /** The suit's chest screen on the hook (its standby static: ApartmentSet's material). */
+  private suitScreen: THREE.MeshLambertMaterial | null = null;
+  private suitScreenBase = 0.45;
+  /** The charger's LED on the hook (emit_led): goes out with the plug. */
+  private led: THREE.Object3D | null = null;
+  /** The prop batches (the landing's light while the eye is at the peephole), with their own colours. */
+  private batches: { mat: THREE.MeshLambertMaterial; base: THREE.Color }[] = [];
+  private tinted = false;
+
+  // ---- tuning (scenes.json 1_7 tuning, read in load)
+  private n: Record<string, number> = {};
+
+  // ---- state
+  private stage: Stage = 'calls';
+  private t = 0;
+  private peterCalls = 0;
+  private danaCalled = false;
+  private signalSaid = false;
+  private lastCallT = 0;
+  private beatT = 0;
+  private beatIdx = 0;
+  private peepT = 0;
+  private peepFoundT = 0;
+  private peepBlinked = false;
+  private peepEndT = 0;
+  private suitT = -1;
+  private dawnK = -1;
+  private nearWindow = false;
+  private windowLookT = 0;
+  private windowNudgeT = 0;
+  private slamT = -1;
+  private bleedOn = false;
+
+  // ---- sound
+  private beds: { h: AudioHandle; vol: number }[] = [];
+  private buzz: AudioHandle | null = null;
+  private buzzVol = 0;
+  private bleedSounds: AudioHandle[] = [];
+  private suitStatic: AudioHandle | null = null;
+  private birds: AudioHandle | null = null;
+  private sirens: AudioHandle | null = null;
+
+  // ---- light
+  private night = { bg: new THREE.Color(), fog: new THREE.Color(), amb: new THREE.Color(), ambI: 0, win: new THREE.Color(), winI: 0 };
+  private dawn = { bg: new THREE.Color(), fog: new THREE.Color(), amb: new THREE.Color(), ambI: 0, win: new THREE.Color(), winI: 0, fogNear: 8, fogFar: 42 };
+  private ambient: THREE.AmbientLight | null = null;
+
+  constructor(ctx: GameContext) {
+    super('1_7', ctx);
+  }
+
+  protected override prelight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+    return apartmentLight((this.aptBake ??= apartmentBake(this.ctx, 'night')), x, y, z, nx, ny, nz, out);
+  }
+
+  private tune(key: string, fallback: number): number {
+    return (this.n[key] = this.tuningValue(key, fallback));
+  }
+
+  async load(ctx: GameContext): Promise<void> {
+    const t = (k: string, f: number): number => this.tune(k, f);
+    t('clockStart', 11640); t('clockDoze', 17520); t('clockDawn', 22020); t('clockRate', 0.1);
+    t('peterRings', 4); t('danaRings', 5); t('redialLineEvery', 1); t('escalateAfter', 70); t('callNudge', 30);
+    t('bleedStagger', 4.5); t('bleedStatic', 0.06); t('knockToLine', 1.6);
+    t('peepAutoBlink', 8); t('peepFoundHold', 1.3); t('peepFoundDot', 0.975); t('peepAfterBlink', 1.8);
+    t('dozeAfter', 35); t('timeCutBlack', 3.2); t('suitAfter', 9); t('suitWarnToBurst', 1.3); t('suitPostStatic', 0.22);
+    t('suitDieAfter', 3); t('dawnAfter', 6); t('dawnRamp', 7); t('slamLookDot', 0.8); t('slamLookHold', 0.7);
+    t('slamFigureSeconds', 0.42); t('slamToBlack', 2.4); t('windowNudge', 30); t('bedRoom', 0.07);
+
+    this.set = new ApartmentSet(this, ctx, 'night');
+    this.set.build();
+    // the landing's bulb (sets.json apartment_landing): its emissive is the flicker's
+    this.bulbMat = this.own(createPS1Material({ color: '#000000', emissive: '#ffcf8a', noSnap: true }) as THREE.MeshLambertMaterial);
+    this.placeSet('apartment_landing', { emit: { bulb: this.bulbMat } });
+    this.flushProps();
+
+    // the time of night on the decoder box under the set
+    const cm = this.mark('apt_decoder_clock');
+    this.clock = new NightClock(this.n.clockStart / 60, cm.pos);
+    this.clock.rate = this.n.clockRate;
+    this.scene.add(this.clock.mesh);
+
+    // the peephole's eye and lens
+    const pm = this.mark('apt_peephole');
+    this.peep = new Peephole(this.scene, [pm.pos[0], pm.pos[1], pm.pos[2] + 0.1], ctx.renderer.target.texture.type);
+
+    // what glows through the walls, and the suit's spill (scenes.json glows)
+    const glows = this.def.glows ?? [];
+    const pick = (ids: string[]): GlowDef[] => ids.map((id) => glows.find((g) => g.id === id)).filter((g): g is GlowDef => !!g);
+    this.bleed = new ScreenBleed(this.scene, pick(['bleed_east', 'bleed_south', 'bleed_west']), this.n.bleedStagger);
+    this.spill = new ScreenBleed(this.scene, pick(['suit_spill']), 0);
+
+    // the thing at the end of the landing, and the thing at the glass
+    const hf = this.mark('apt_hall_figure');
+    this.hallFigure = this.addModel('model.figure', hf.pos, hf.yaw);
+    this.hallFigure.visible = false;
+    const sf = this.mark('apt_slam_figure');
+    this.slamFigure = this.addModel('model.figure', sf.pos, sf.yaw);
+    this.slamFigure.visible = false;
+
+    this.dialer = new PhoneDialer(ctx);
+
+    // the suit's screen and the charger's LED
+    this.set.suit.traverse((o) => {
+      const m = (o as THREE.Mesh).material;
+      if ((o as THREE.Mesh).isMesh && o.name.startsWith('emit_screen') && m && !Array.isArray(m) && isStaticMaterial(m)) this.suitScreen = m;
+    });
+    this.led = this.scene.getObjectByName('emit_led') ?? null;
+    for (const c of this.scene.children) if ((c as THREE.AmbientLight).isAmbientLight) this.ambient = c as THREE.AmbientLight;
+    this.readLight();
+  }
+
+  /** Night (as built) and dawn (1.8's environment, sets.json apartment window `dawn`) for the ramp. */
+  private readLight(): void {
+    const env = this.def.environment;
+    const n = this.night;
+    const d = this.dawn;
+    if (env) {
+      n.bg.set(env.background);
+      n.fog.set(env.fog.color);
+      n.amb.set(env.ambient.color);
+      n.ambI = env.ambient.intensity;
+    }
+    n.win.copy(this.set.windowLight.color);
+    n.winI = this.set.windowLight.intensity;
+    const de = this.ctx.data.scenes.scenes['1_8']?.environment ?? env;
+    if (de) {
+      d.bg.set(de.background);
+      d.fog.set(de.fog.color);
+      d.amb.set(de.ambient.color);
+      d.ambI = de.ambient.intensity;
+      d.fogNear = de.fog.near;
+      d.fogFar = de.fog.far;
+    }
+    const wl = (this.setLights('apartment') ?? []).find((l: LightDef) => l.id === 'window' && l.variant === 'dawn');
+    d.win.set(wl?.color ?? '#94a0ac');
+    d.winI = wl?.intensity ?? n.winI;
+  }
+
+  /** The phone's screen goes on the rig's phone_screen during play: warmed with the arms. */
+  armsMaterials(): readonly { part: string; material: THREE.Material }[] {
+    return [{ part: 'phone_screen', material: this.dialer.screen.material }];
+  }
+
+  enter(ctx: GameContext, spawnId?: string): void {
+    super.enter(ctx, spawnId);
+    ctx.fade.cut(1);
+    for (const f of ['1_7_knocked', '1_7_peeping', '1_7_peeped', '1_7_dozed', '1_7_suit_on', '1_7_unplugged']) ctx.flags.set(f, false);
+    this.stage = 'calls';
+    this.t = this.lastCallT = this.beatT = 0;
+    this.beatIdx = 0;
+    this.peterCalls = 0;
+    this.danaCalled = this.signalSaid = false;
+    this.suitT = this.dawnK = this.slamT = -1;
+    this.nearWindow = false;
+    this.windowLookT = this.windowNudgeT = 0;
+    this.bleedOn = false;
+    this.set.setCard('ident');
+    this.set.door.rotation.y = this.set.doorYaw;
+    if (this.led) this.led.visible = true;
+    this.hallFigure.visible = this.slamFigure.visible = false;
+    this.playIdle(this.hallFigure);
+    setFigureGlow(this.hallFigure, 0.12);
+    setFigureGlow(this.slamFigure, 0.55);
+    this.bulb = new LandingBulb(this.bulbMat, this.doorGlow());
+    this.clock.minutes = this.n.clockStart / 60;
+    this.batches = [];
+    this.scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined;
+      if ((o as THREE.Mesh).isMesh && o.name.startsWith('batch:') && m && !Array.isArray(m)) this.batches.push({ mat: m, base: m.color.clone() });
+    });
+
+    // what the scare library acts on, when it is in the build (scares.ts)
+    scareTarget(ctx, '1_7_landing_bulb', this.bulbMat);
+    scareTarget(ctx, '1_7_window', this.scene.getObjectByName('emit_glass') ?? null);
+    scareTarget(ctx, '1_7_slam_figure', this.slamFigure);
+
+    // the room's sound at night: its air, the empty street, the fridge, the set's hiss, sirens far
+    // off, the landing bulb's buzz behind the door; all from silence as her eyes come up
+    const audio = ctx.audio;
+    audio.setRoomTone(0, 0);
+    audio.setRoomTone(1, 3);
+    const room = this.loop('amb.apt.room', { volume: this.n.bedRoom, noCaption: true, fadeIn: 3 }, 0.4);
+    const city = this.playSound('city', { noCaption: true, fadeIn: 4 });
+    const fridge = this.playSound('fridge', { noCaption: true, offset: Math.random() * 2, fadeIn: 4 });
+    const hum = this.playSound('tv_hum', { noCaption: true, fadeIn: 2.5 });
+    this.sirens = this.playSound('sirens', { fadeIn: 6 });
+    this.beds = [
+      { h: room, vol: this.n.bedRoom },
+      { h: city, vol: this.soundAt('city').volume ?? 1 },
+      { h: fridge, vol: this.soundAt('fridge').volume ?? 1 },
+      { h: hum, vol: this.soundAt('tv_hum').volume ?? 1 },
+      { h: this.sirens, vol: this.soundAt('sirens').volume ?? 1 },
+    ];
+    this.buzzVol = this.soundAt('landing_buzz').volume ?? 0.05;
+    this.buzz = this.playSound('landing_buzz', { noCaption: true, occlusion: true, fadeIn: 3 });
+    this.buzz.setOcclusion(1, 0);
+    this.bleedSounds = [];
+    this.suitStatic = this.birds = null;
+
+    this.on('custom', ({ event, payload }) => this.onCustom(ctx, event, payload as Record<string, unknown> | undefined));
+    void this.opening(ctx);
+  }
+
+  /** The apartment's line of landing light under the front door (its night glow `door`). */
+  private doorGlow(): THREE.Material | null {
+    const o = this.scene.getObjectByName('glow:door') as THREE.Mesh | undefined;
+    const m = o?.material;
+    return m && !Array.isArray(m) ? m : null;
+  }
+
+  private async opening(ctx: GameContext): Promise<void> {
+    if (!(await this.wait(1.2))) return;
+    void ctx.fade.to(0, 3);
+    if (!(await this.wait(3))) return;
+    this.lastCallT = this.t;
+    ctx.hud.hint('phone_redial');
+  }
+
+  private onCustom(ctx: GameContext, event: string, payload: Record<string, unknown> | undefined): void {
+    switch (event) {
+      case '1_7.peephole':
+        if (this.stage === 'knocked') void this.peephole(ctx);
+        break;
+      case '1_7.sit':
+        if (this.stage === 'waiting') void this.doze(ctx);
+        break;
+      case '1_7.plug':
+        if (this.stage === 'suit') void this.unplug(ctx);
+        break;
+      case '1_7.window':
+        this.nearWindow = !!payload?.near;
+        break;
+    }
+  }
+
+  // =====================================================================
+  // 1. calls
+  // =====================================================================
+
+  private speakerName(id: string): string {
+    return this.ctx.data.dialogue.speakers[id]?.name ?? id;
+  }
+
+  private async call(ctx: GameContext): Promise<void> {
+    this.lastCallT = this.t;
+    if (this.signalSaid && !this.danaCalled) {
+      // the one call to Dana: no answer either
+      this.danaCalled = true;
+      const r = await this.dialer.dial(this.speakerName('dana'), { rings: this.n.danaRings });
+      if (!this.alive || r !== 'noAnswer') return;
+      if (this.stage === 'calls' || this.stage === 'escalation') ctx.objectives.set('1_7_call_peter');
+      this.lastCallT = this.t;
+      if (this.stage === 'calls') this.startEscalation();
+      return;
+    }
+    this.peterCalls++;
+    const every = Math.max(1, Math.round(this.n.redialLineEvery));
+    const say = this.peterCalls === 1 || (this.peterCalls - 1) % every === 0;
+    const dial = this.dialer.dial(this.speakerName('peter'), { rings: this.n.peterRings });
+    if (say) void this.redialLine(ctx);
+    const r = await dial;
+    if (!this.alive || r !== 'noAnswer') return;
+    this.lastCallT = this.t;
+    if (!this.signalSaid) {
+      // she talks herself down, then tries Dana
+      this.signalSaid = true;
+      const done = await ctx.dialogue.play('1_7_signal');
+      if (!this.alive || !done) return;
+      if (this.stage === 'calls' || this.stage === 'escalation') {
+        ctx.objectives.set('1_7_call_dana');
+        ctx.hud.hint('phone_dana');
+      }
+      this.lastCallT = this.t;
+    }
+  }
+
+  /** "Come on, come on, come on." once the ring-back is going (a ring and a half in). */
+  private async redialLine(ctx: GameContext): Promise<void> {
+    if (!(await this.wait(2.4))) return;
+    if (this.dialer.state !== 'ringback') return;
+    void ctx.dialogue.playLine('1_7_010_leah');
+  }
+
+  private startEscalation(): void {
+    if (this.stage !== 'calls') return;
+    this.stage = 'escalation';
+    this.beatT = 0;
+    this.beatIdx = 0;
+  }
+
+  // =====================================================================
+  // 2. escalation (beats.escalation)
+  // =====================================================================
+
+  private beat(ctx: GameContext, id: string, duration: number): void {
+    switch (id) {
+      case 'flicker':
+        void playScare(ctx, '1_7_landing_flicker', () => {
+          this.bulb.flicker(true);
+          return true;
+        });
+        this.buzz?.setVolume(this.buzzVol * 2.2, 1.5);
+        this.caption('sfx.apt.landing.buzz');
+        break;
+      case 'bleed':
+        this.bleedOn = true;
+        this.bleed.to(1, duration || 16);
+        for (let i = 0; i < 3; i++) {
+          const name = ['bleed_east', 'bleed_south', 'bleed_west'][i];
+          const h = this.playSound(name, { occlusion: true, volume: 0, noCaption: i > 0 });
+          h.setOcclusion(1, 0);
+          this.bleedSounds.push(h);
+          void this.wait(i * this.n.bleedStagger).then((ok) => ok && h.setVolume(this.soundAt(name).volume ?? 0.05, 3));
+        }
+        break;
+      case 'hush':
+        void playScare(ctx, '1_7_hush', () => {
+          this.hush(ctx);
+          return true;
+        });
+        break;
+      case 'knock':
+        void this.knock(ctx);
+        break;
+    }
+  }
+
+  /** Every static source to silence at once (and the room with it): the silence before the knock. */
+  private hush(ctx: GameContext): void {
+    this.bleedOn = false;
+    this.bleed.cut();
+    for (const h of this.bleedSounds) h.stop(0.05);
+    this.bleedSounds = [];
+    for (const b of this.beds) b.h.setVolume(0, 0.12);
+    this.buzz?.setVolume(0, 0.12);
+    ctx.audio.setRoomTone(0, 0.2);
+    ctx.renderer.setStatic('1_7_bleed', 0);
+  }
+
+  private async knock(ctx: GameContext): Promise<void> {
+    this.stage = 'knock';
+    this.dialer.stop();
+    ctx.dialogue.stop('main');
+    this.playSound('knock');
+    const len = 2.1; // the three knocks (sfx.apt.knock: ~0.95 s apart)
+    if (!(await this.wait(len + this.n.knockToLine))) return;
+    const said = await ctx.dialogue.play('1_7_knock');
+    if (!this.alive) return;
+    void said;
+    ctx.flags.set('1_7_knocked', true);
+    ctx.objectives.set('1_7_peephole');
+    this.stage = 'knocked';
+    // the room creeps back (no static): air, the set's hiss, the bulb's buzz behind the door
+    ctx.audio.setRoomTone(1, 4);
+    for (const b of this.beds) b.h.setVolume(b.vol * 0.8, 5);
+    this.buzz?.setVolume(this.buzzVol * 2.2, 3);
+  }
+
+  // =====================================================================
+  // 3. the peephole
+  // =====================================================================
+
+  private async peephole(ctx: GameContext): Promise<void> {
+    this.stage = 'peephole';
+    ctx.flags.set('1_7_peeping', true);
+    ctx.input.lock('1_7:peephole', { move: true });
+    await ctx.fade.to(1, 0.22);
+    if (!this.alive) return;
+    this.peep.onShut = () => {
+      // the lids meet: when they open, the end of the landing is empty
+      this.hallFigure.visible = false;
+    };
+    this.peep.open(ctx);
+    this.hallFigure.visible = true;
+    this.peepT = this.peepFoundT = 0;
+    this.peepBlinked = false;
+    this.tint(true);
+    ctx.renderer.vignette = Math.max(ctx.renderer.vignette, 0.55);
+    ctx.renderer.chromaBleed = Math.max(ctx.renderer.chromaBleed, 0.35);
+    void ctx.fade.to(0, 0.3);
+    if (!(await this.wait(1.2))) return;
+    if (!this.peepBlinked) ctx.hud.hint('peephole_blink', { again: true });
+  }
+
+  private blink(): void {
+    if (this.peepBlinked) return;
+    this.peepBlinked = true;
+    this.peep.blink();
+    void this.peepEnd(this.ctx);
+  }
+
+  private async peepEnd(ctx: GameContext): Promise<void> {
+    if (!(await this.wait(0.5 + this.n.peepAfterBlink))) return;
+    await ctx.fade.to(1, 0.25);
+    if (!this.alive) return;
+    this.peep.close(ctx);
+    this.tint(false);
+    ctx.renderer.vignette = 0;
+    ctx.renderer.chromaBleed = 0;
+    ctx.input.unlock('1_7:peephole');
+    ctx.flags.set('1_7_peeping', false);
+    ctx.flags.set('1_7_peeped', true);
+    ctx.objectives.set('1_7_wait');
+    this.stage = 'waiting';
+    this.peepEndT = this.t;
+    void ctx.fade.to(0, 0.45);
+  }
+
+  /** The prop batches dimmed with the landing bulb while the eye is at the door (the lens sees only the landing). */
+  private tint(on: boolean): void {
+    this.tinted = on;
+    if (!on) for (const b of this.batches) b.mat.color.copy(b.base);
+  }
+
+  // =====================================================================
+  // 4. the night moves on
+  // =====================================================================
+
+  private async doze(ctx: GameContext): Promise<void> {
+    if (this.stage !== 'waiting') return;
+    this.stage = 'cut';
+    ctx.flags.set('1_7_dozed', true);
+    ctx.objectives.clear();
+    await this.timeCut(ctx, this.n.clockDoze / 60);
+    if (!this.alive) return;
+    // later: the bulb has given up flickering, the room is still; she is up by the couch
+    this.bulb.flicker(false);
+    this.buzz?.setVolume(this.buzzVol, 1);
+    const sp = this.def.spawns?.couch;
+    if (sp) ctx.player.teleport(sp.pos, sp.yaw);
+    ctx.player.pitch = -0.08;
+    void ctx.fade.to(0, 2.6);
+    if (!(await this.wait(this.n.suitAfter))) return;
+    void this.suitWakes(ctx);
+  }
+
+  /** Black, the LED clock rolling on to `minutes`, the room's sound held low. */
+  private async timeCut(ctx: GameContext, minutes: number): Promise<boolean> {
+    for (const b of this.beds) b.h.setVolume(b.vol * 0.35, 2);
+    await ctx.fade.to(1, 2.2);
+    if (!this.alive) return false;
+    this.clock.runTo(minutes, this.n.timeCutBlack);
+    this.clock.glow = 1;
+    if (!(await this.wait(this.n.timeCutBlack + 0.4))) return false;
+    for (const b of this.beds) b.h.setVolume(b.vol, 3);
+    return true;
+  }
+
+  // =====================================================================
+  // 5. her suit
+  // =====================================================================
+
+  private async suitWakes(ctx: GameContext): Promise<void> {
+    this.stage = 'suit';
+    this.playSound('suit_wake');
+    if (this.suitScreen) this.screenGain(this.suitScreen, this.suitScreenBase * 2.5);
+    if (!(await this.wait(this.n.suitWarnToBurst))) return;
+    this.playSound('suit_burst');
+    this.suitStatic = this.playSound('suit_static', { fadeIn: 0.12 });
+    this.suitT = 0;
+    this.spill.to(1, 0.25);
+    ctx.flags.set('1_7_suit_on', true);
+    ctx.objectives.set('1_7_cord');
+  }
+
+  private async unplug(ctx: GameContext): Promise<void> {
+    this.stage = 'unplugged';
+    ctx.flags.set('1_7_unplugged', true);
+    if (this.led) this.led.visible = false;
+    ctx.objectives.clear();
+    // it keeps playing: three more seconds of it, unplugged
+    if (!(await this.wait(this.n.suitDieAfter))) return;
+    this.playSound('suit_dead');
+    this.suitStatic?.stop(0.03);
+    this.suitStatic = null;
+    this.suitT = -1;
+    this.spill.cut();
+    if (this.suitScreen) this.screenGain(this.suitScreen, 0);
+    ctx.renderer.setStatic('1_7_suit', 0);
+    // and the room is quieter than it has been all night
+    for (const b of this.beds) b.h.setVolume(b.vol * 0.6, 0.6);
+    if (!(await this.wait(this.n.dawnAfter))) return;
+    void this.toDawn(ctx);
+  }
+
+  // =====================================================================
+  // 6. dawn, and the glass
+  // =====================================================================
+
+  private async toDawn(ctx: GameContext): Promise<void> {
+    if (!(await this.timeCut(ctx, this.n.clockDawn / 60))) return;
+    this.sirens?.setVolume(0, 2);
+    this.birds = this.playSound('dawn_birds', { fadeIn: 5 });
+    this.dawnK = 0;
+    this.stage = 'dawn';
+    this.windowNudgeT = this.t;
+    void ctx.fade.to(0, this.n.dawnRamp * 0.6);
+    if (!(await this.wait(this.n.dawnRamp * 0.5))) return;
+    ctx.objectives.set('1_7_window');
+  }
+
+  private async slam(ctx: GameContext): Promise<void> {
+    this.stage = 'slam';
+    ctx.objectives.clear();
+    await playScare(ctx, '1_7_window_slam', () => this.slamLocal(ctx));
+    if (!this.alive) return;
+    // she falls back from the glass; the picture goes
+    ctx.input.lock('1_7:slam', { move: true, look: true });
+    await ctx.fade.to(1, this.n.slamToBlack);
+    if (!this.alive) return;
+    for (const b of this.beds) b.h.setVolume(0, 0.8);
+    this.birds?.setVolume(0, 0.8);
+    if (!(await this.wait(1))) return;
+    void this.advance({ fadeOut: 0 });
+  }
+
+  /** Jump 2 staged by the scene: the figure on the pane, the hit, the sting, the picture torn. */
+  private async slamLocal(ctx: GameContext): Promise<boolean> {
+    this.slamFigure.visible = true;
+    this.playSound('window_slam');
+    ctx.audio.play('sfx.scare.sting', { scare: true });
+    this.slamT = 0;
+    ctx.input.lock('1_7:slam', { move: true, look: true });
+    // her head snaps back a little from the glass
+    ctx.player.pitch += 0.06;
+    return this.wait(this.n.slamFigureSeconds).then((ok) => {
+      this.slamFigure.visible = false;
+      return ok;
+    });
+  }
+
+  // =====================================================================
+  // per frame
+  // =====================================================================
+
+  private caption(id: string): void {
+    const c = this.ctx.data.subtitles.captions[id];
+    if (c) this.ctx.hud.showCaption(c.text, c.seconds ?? 2.5, { priority: c.priority });
+  }
+
+  update(dt: number, ctx: GameContext): void {
+    this.t += dt;
+    const calm = !!ctx.settings.get('reduceFlashing');
+    const wasBusy = this.dialer.busy;
+    this.dialer.update(dt);
+    this.clock.calm = calm;
+    this.clock.update(dt);
+    this.dialer.screen.setClock(this.clock.minutes);
+
+    // the phone: redial Peter (or Dana once) until the knock
+    const canCall = (this.stage === 'calls' || this.stage === 'escalation') && !wasBusy && !this.dialer.busy && !ctx.dialogue.currentOn('main') && ctx.fade.level < 0.5;
+    if (canCall && ctx.input.wasPressed('phone')) void this.call(ctx);
+    if (canCall && this.t - this.lastCallT > this.n.callNudge && this.t > 6) {
+      this.lastCallT = this.t;
+      ctx.hud.hint(this.signalSaid && !this.danaCalled ? 'phone_dana' : 'phone_redial', { again: true });
+    }
+    if (this.stage === 'calls' && this.t > this.n.escalateAfter && !this.dialer.busy && !ctx.dialogue.currentOn('main')) this.startEscalation();
+
+    // the escalation's clock runs only while nothing else is up
+    if (this.stage === 'escalation' && !this.dialer.busy && !ctx.dialogue.currentOn('main')) {
+      this.beatT += dt;
+      const beats = this.def.beats?.escalation ?? [];
+      while (this.beatIdx < beats.length && beats[this.beatIdx].t <= this.beatT) {
+        const b = beats[this.beatIdx++];
+        this.beat(ctx, b.id, b.duration ?? 0);
+        if (this.stage !== 'escalation') break;
+      }
+    }
+
+    // the landing bulb, its buzz and (at the peephole) the landing's light
+    this.bulb.update(dt, calm);
+    if (this.buzz && this.bulb.isFlickering && this.stage !== 'knock') this.buzz.setRate(0.97 + 0.06 * this.bulb.level, 0.03);
+    if (this.tinted) {
+      const k = 0.25 + 0.75 * this.bulb.level;
+      for (let i = 0; i < this.batches.length; i++) this.batches[i].mat.color.copy(this.batches[i].base).multiplyScalar(k);
+    }
+
+    // the walls
+    this.bleed.update(dt, calm);
+    if (this.bleedOn) ctx.renderer.setStatic('1_7_bleed', this.n.bleedStatic * this.bleed.level);
+
+    // the set that will not turn off: its light breathes with the picture
+    const tvK = staticBreath(this.t * 0.5, 11, calm);
+    this.set.tvLight.intensity = this.set.tvBase * (0.82 + 0.18 * tvK);
+    this.set.tvGlow.opacity = this.set.tvGlowBase * (0.82 + 0.18 * tvK);
+
+    // the peephole
+    if (this.peep.isActive) {
+      this.peep.update(dt, ctx);
+      this.peepT += dt;
+      if (!this.peepBlinked) {
+        this.peep.lookDir(_v);
+        _w.copy(this.hallFigure.position).setY(this.peep.lens.position.y).sub(this.peep.lens.position).normalize();
+        if (_v.dot(_w) > this.n.peepFoundDot) this.peepFoundT += dt;
+        if (ctx.input.wasPressed('interact') || this.peepFoundT > this.n.peepFoundHold || this.peepT > this.n.peepAutoBlink) this.blink();
+      }
+    }
+
+    // waiting for morning: the night moves on by itself
+    if (this.stage === 'waiting' && this.t - this.peepEndT > this.n.dozeAfter) void this.doze(ctx);
+
+    // her suit playing on its hook
+    this.spill.update(dt, calm);
+    if (this.suitT >= 0) {
+      this.suitT += dt;
+      const k = staticBreath(this.t, 21, calm);
+      if (this.suitScreen) this.screenGain(this.suitScreen, this.suitScreenBase * (3 + 1.5 * k), dt);
+      ctx.renderer.setStatic('1_7_suit', this.n.suitPostStatic * (calm ? 0.5 : 1) * (0.7 + 0.3 * k));
+    }
+
+    // dawn coming up
+    if (this.dawnK >= 0 && this.dawnK < 1) {
+      this.dawnK = Math.min(1, this.dawnK + dt / Math.max(0.1, this.n.dawnRamp));
+      this.applyDawn(this.dawnK * this.dawnK * (3 - 2 * this.dawnK));
+    }
+
+    // at the glass
+    if (this.stage === 'dawn') {
+      ctx.player.camera.getWorldDirection(_v);
+      const win = this.soundAt('window_slam').pos;
+      _w.set(win[0], win[1], win[2]).sub(ctx.player.camera.getWorldPosition(_w2)).normalize();
+      const facing = _v.dot(_w) > this.n.slamLookDot;
+      this.windowLookT = this.nearWindow && facing && this.dawnK >= 1 ? this.windowLookT + dt : 0;
+      if (this.windowLookT > this.n.slamLookHold) void this.slam(ctx);
+      else if (this.t - this.windowNudgeT > this.n.windowNudge) {
+        this.windowNudgeT = this.t;
+        ctx.objectives.show();
+      }
+    }
+    if (this.slamT >= 0) {
+      this.slamT += dt;
+      const s = Math.max(0, 1 - this.slamT / 1.2);
+      ctx.renderer.setStatic('1_7_slam', (calm ? 0.25 : 0.7) * s * s);
+    }
+  }
+
+  private applyDawn(k: number): void {
+    const n = this.night;
+    const d = this.dawn;
+    const bg = this.scene.background as THREE.Color | null;
+    if (bg && bg.isColor) bg.copy(n.bg).lerp(d.bg, k);
+    const fog = this.scene.fog as THREE.Fog | null;
+    if (fog) {
+      fog.color.copy(n.fog).lerp(d.fog, k);
+      fog.far = THREE.MathUtils.lerp(this.def.environment?.fog.far ?? 34, d.fogFar, k);
+    }
+    if (this.ambient) {
+      this.ambient.color.copy(n.amb).lerp(d.amb, k);
+      this.ambient.intensity = THREE.MathUtils.lerp(n.ambI, d.ambI, k);
+    }
+    this.set.windowLight.color.copy(n.win).lerp(d.win, k);
+    this.set.windowLight.intensity = THREE.MathUtils.lerp(n.winI, d.winI, k);
+    this.clock.glow = 1 - 0.4 * k;
+  }
+
+  beforeRender(ctx: GameContext): void {
+    this.peep.render(ctx, this.scene);
+  }
+
+  exit(ctx: GameContext): void {
+    this.dialer.stop();
+    this.peep.close(ctx);
+    this.tint(false);
+    ctx.hud.hidePhone();
+  }
+
+  dispose(): void {
+    this.set?.dispose();
+    this.dialer?.dispose();
+    this.clock?.dispose();
+    this.peep?.dispose();
+    this.bleed?.dispose();
+    this.spill?.dispose();
+    super.dispose();
+  }
+}
+
+const _w2 = new THREE.Vector3();

@@ -410,5 +410,83 @@
     "Lines": [
       "1_1b_040_leah"
     ]
+  },
+  {
+    "Name": "1_7_redial",
+    "Scene": "1_7",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "1_7_010_leah"
+    ]
+  },
+  {
+    "Name": "1_7_signal",
+    "Scene": "1_7",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "1_7_020_leah"
+    ]
+  },
+  {
+    "Name": "1_7_knock",
+    "Scene": "1_7",
+    "PhoneCaller": "",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "1_7_030_leah"
+    ]
+  },
+  {
+    "Name": "1_8_dana_call",
+    "Scene": "1_8",
+    "PhoneCaller": "dana",
+    "PhoneRing": false,
+    "RingPattern": [],
+    "MaxRings": 0,
+    "Pickup": 0,
+    "CallBack": 0,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "[{\"do\":\"emit\",\"event\":\"1_8.call_end\"}]",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "1_8_010_dana",
+      "1_8_020_leah",
+      "1_8_030_dana"
+    ]
   }
 ]

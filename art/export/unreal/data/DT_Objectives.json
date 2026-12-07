@@ -90,6 +90,36 @@
     "DisplaySeconds": 5
   },
   {
+    "Name": "1_7_call_peter",
+    "Text": "Call Peter back",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_7_call_dana",
+    "Text": "Call Dana",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_7_peephole",
+    "Text": "Look through the peephole",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_7_wait",
+    "Text": "Wait for morning",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_7_cord",
+    "Text": "Pull the plug",
+    "DisplaySeconds": 5
+  },
+  {
+    "Name": "1_7_window",
+    "Text": "Look outside",
+    "DisplaySeconds": 5
+  },
+  {
     "Name": "1_2_take",
     "Text": "Take Mrs. Adeyemi's suit",
     "DisplaySeconds": 5

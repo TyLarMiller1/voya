@@ -32,7 +32,7 @@ export function staticBreath(t: number, seed: number, calm: boolean): number {
 }
 
 interface Source {
-  mesh: THREE.Mesh;
+  meshes: THREE.Mesh[];
   mat: THREE.MeshLambertMaterial;
   base: number;
   delay: number;
@@ -49,24 +49,28 @@ export class ScreenBleed {
   private readonly sources: Source[] = [];
   private readonly geos: THREE.BufferGeometry[] = [];
 
-  /** Build the glows `defs` (one mesh each) into `scene`; `stagger` s between one source and the next. */
+  /** Build the glows `defs` (one material each, a mesh per quad) into `scene`; `stagger` s between one source and the next. */
   constructor(scene: THREE.Scene, defs: readonly GlowDef[], stagger: number) {
     for (let i = 0; i < defs.length; i++) {
       const g = defs[i];
       const quads = glowQuads(g);
       if (!quads.length) continue;
-      const q = quads[0];
-      const geo = new THREE.PlaneGeometry(q.w, q.h);
-      this.geos.push(geo);
-      const mat = createGlowMaterial(g.color, 0, false, g.falloff ?? 'radial', q.w / q.h);
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(q.pos[0], q.pos[1], q.pos[2]);
-      mesh.rotation.set(q.rx ?? 0, q.ry ?? 0, 0, 'YXZ');
-      mesh.name = `bleed:${g.id}`;
-      mesh.renderOrder = 1;
-      mesh.visible = false;
-      scene.add(mesh);
-      this.sources.push({ mesh, mat, base: g.opacity, delay: i * stagger, seed: i + 1 });
+      const q0 = quads[0];
+      const mat = createGlowMaterial(g.color, 0, false, g.falloff ?? 'radial', q0.w / q0.h);
+      const meshes: THREE.Mesh[] = [];
+      for (const q of quads) {
+        const geo = new THREE.PlaneGeometry(q.w, q.h);
+        this.geos.push(geo);
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(q.pos[0], q.pos[1], q.pos[2]);
+        mesh.rotation.set(q.rx ?? 0, q.ry ?? 0, 0, 'YXZ');
+        mesh.name = `bleed:${g.id}`;
+        mesh.renderOrder = 1;
+        mesh.visible = false;
+        scene.add(mesh);
+        meshes.push(mesh);
+      }
+      this.sources.push({ meshes, mat, base: g.opacity, delay: i * stagger, seed: i + 1 });
     }
   }
 
@@ -81,8 +85,9 @@ export class ScreenBleed {
   cut(): void {
     this.target = this.levelNow = 0;
     for (let i = 0; i < this.sources.length; i++) {
-      this.sources[i].mat.opacity = 0;
-      this.sources[i].mesh.visible = false;
+      const src = this.sources[i];
+      src.mat.opacity = 0;
+      for (let k = 0; k < src.meshes.length; k++) src.meshes[k].visible = false;
     }
   }
 
@@ -102,14 +107,15 @@ export class ScreenBleed {
       const own = rising ? Math.min(this.levelNow, Math.max(0, (this.t - s.delay) * this.rate)) : this.levelNow;
       const o = s.base * own * staticBreath(this.t, s.seed, calm);
       s.mat.opacity = o;
-      s.mesh.visible = o > 0.002;
+      const on = o > 0.002;
+      for (let k = 0; k < s.meshes.length; k++) s.meshes[k].visible = on;
     }
   }
 
   /** The materials and geometries (the scene's: freed with it). */
   dispose(): void {
     for (const s of this.sources) {
-      s.mesh.removeFromParent();
+      for (const m of s.meshes) m.removeFromParent();
       s.mat.dispose();
     }
     for (const g of this.geos) g.dispose();

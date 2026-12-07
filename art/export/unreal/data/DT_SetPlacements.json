@@ -2847,6 +2847,45 @@
     "Cell": ""
   },
   {
+    "Name": "apartment_landing_landing_bulb",
+    "Set": "apartment_landing",
+    "SetFrame": "The landing outside Leah's front door (1.7), the apartment's room space (the hallway shell SM_Apt_Hallway runs x -1.5..5.5, z 2.55..3.95, ceiling 2.5): the fittings the night adds to it: the landing's bare bulb on its flex over her door, the one that flickers (its baked light is apartment bakeModel volume 'landing').",
+    "Index": 0,
+    "Asset": "model.fixture.pendant",
+    "Mesh": "SM_PendantBulb",
+    "Location": {
+      "X": -325,
+      "Y": 160,
+      "Z": 250
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "bulb",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "landing_bulb",
+    "Tag": "",
+    "CullCellCm": 0,
+    "Cell": ""
+  },
+  {
     "Name": "peter_home_000",
     "Set": "peter_home",
     "SetFrame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",

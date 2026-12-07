@@ -520,6 +520,94 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.apt.knock",
+    "Text": "[Three slow knocks at the door]",
+    "Seconds": 4,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.apt.plug.yank",
+    "Text": "[She yanks the plug out of the wall]",
+    "Seconds": 2.2,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.apt.suit.wake",
+    "Text": "[Her suit crackles on its hook]",
+    "Seconds": 2,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.apt.suit.burst",
+    "Text": "[Her suit switches itself on]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.apt.suit.static",
+    "Text": "[Static fills the room]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.apt.suit.dead",
+    "Text": "[The static dies]",
+    "Seconds": 2.2,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.apt.landing.buzz",
+    "Text": "[The hallway light buzzes]",
+    "Seconds": 2.5,
+    "Priority": "ambience",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.apt.neighbours",
+    "Text": "[Static through the walls]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.apt.window.slam",
+    "Text": "[Something slams against the glass]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "amb.apt.dawn.birds",
+    "Text": "[Birds. First light]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "amb.apt.night.sirens",
+    "Text": "[Sirens, far off]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.phone.buzz",
     "Text": "[Leah's phone buzzes]",
     "Seconds": 2,

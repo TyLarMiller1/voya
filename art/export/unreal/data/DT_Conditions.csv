@@ -118,3 +118,17 @@ p1__p1_barricade__Condition__4,DT_Interactables,p1__p1_barricade,Condition,4,3,f
 1_4__1_4_back_door__Condition__1,DT_Interactables,1_4__1_4_back_door,Condition,1,0,flag,1_4_squash_set,False,False,True,0
 1_4__1_4_back_door__Condition__2,DT_Interactables,1_4__1_4_back_door,Condition,2,0,not,,False,False,True,0
 1_4__1_4_back_door__Condition__3,DT_Interactables,1_4__1_4_back_door,Condition,3,2,flag,1_4_leaving,False,False,True,0
+1_7__1_7_peephole__Condition__0,DT_Interactables,1_7__1_7_peephole,Condition,0,-1,all,,False,False,True,0
+1_7__1_7_peephole__Condition__1,DT_Interactables,1_7__1_7_peephole,Condition,1,0,flag,1_7_knocked,False,False,True,0
+1_7__1_7_peephole__Condition__2,DT_Interactables,1_7__1_7_peephole,Condition,2,0,not,,False,False,True,0
+1_7__1_7_peephole__Condition__3,DT_Interactables,1_7__1_7_peephole,Condition,3,2,flag,1_7_peeped,False,False,True,0
+1_7__1_7_peephole__Condition__4,DT_Interactables,1_7__1_7_peephole,Condition,4,0,not,,False,False,True,0
+1_7__1_7_peephole__Condition__5,DT_Interactables,1_7__1_7_peephole,Condition,5,4,flag,1_7_peeping,False,False,True,0
+1_7__1_7_sit__Condition__0,DT_Interactables,1_7__1_7_sit,Condition,0,-1,all,,False,False,True,0
+1_7__1_7_sit__Condition__1,DT_Interactables,1_7__1_7_sit,Condition,1,0,flag,1_7_peeped,False,False,True,0
+1_7__1_7_sit__Condition__2,DT_Interactables,1_7__1_7_sit,Condition,2,0,not,,False,False,True,0
+1_7__1_7_sit__Condition__3,DT_Interactables,1_7__1_7_sit,Condition,3,2,flag,1_7_dozed,False,False,True,0
+1_7__1_7_plug__Condition__0,DT_Interactables,1_7__1_7_plug,Condition,0,-1,all,,False,False,True,0
+1_7__1_7_plug__Condition__1,DT_Interactables,1_7__1_7_plug,Condition,1,0,flag,1_7_suit_on,False,False,True,0
+1_7__1_7_plug__Condition__2,DT_Interactables,1_7__1_7_plug,Condition,2,0,not,,False,False,True,0
+1_7__1_7_plug__Condition__3,DT_Interactables,1_7__1_7_plug,Condition,3,2,flag,1_7_unplugged,False,False,True,0

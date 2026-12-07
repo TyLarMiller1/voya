@@ -82,5 +82,47 @@
     },
     "GlintNote": "the brass catches the TV's glow",
     "Note": "blue-black bounce, flat across the room (no daylight gradient)"
+  },
+  {
+    "Name": "apartment__dawn",
+    "Set": "apartment",
+    "Variant": "dawn",
+    "RoomMin": {
+      "X": -240,
+      "Y": -300,
+      "Z": 0
+    },
+    "RoomMax": {
+      "X": 240,
+      "Y": 300,
+      "Z": 260
+    },
+    "CornerCm": 90,
+    "Bounce": 0.62,
+    "BounceColor": {
+      "R": 0.054,
+      "G": 0.058,
+      "B": 0.064
+    },
+    "HeightBase": 0.45,
+    "HeightGain": 0.55,
+    "WindowBase": 0.45,
+    "WindowGain": 0.55,
+    "FaceUp": 0.6,
+    "FaceSide": 1,
+    "FaceDown": 1.15,
+    "HasGlint": true,
+    "GlintLocation": {
+      "X": 250,
+      "Y": -30,
+      "Z": 160
+    },
+    "GlintColor": {
+      "R": 0.5,
+      "G": 0.54,
+      "B": 0.6
+    },
+    "GlintNote": "the brass catches the grey of the window",
+    "Note": "dawn (1.8): the grey bounce, more toward the window, starved in the corners; the lamp and the set still on from the night"
   }
 ]

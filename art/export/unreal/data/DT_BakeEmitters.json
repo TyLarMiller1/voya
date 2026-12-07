@@ -1120,6 +1120,230 @@
     "Note": ""
   },
   {
+    "Name": "apartment__dawn__window",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "dawn",
+    "Index": 0,
+    "Id": "window",
+    "Location": {
+      "X": 250,
+      "Y": -30,
+      "Z": 150
+    },
+    "RadiusCm": 460,
+    "Color": {
+      "R": 0.16,
+      "G": 0.17,
+      "B": 0.19
+    },
+    "Wrap": 0.55,
+    "HasDirection": true,
+    "Direction": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "dawn through the window: a cold grey on what faces it, falling off across the room"
+  },
+  {
+    "Name": "apartment__dawn__sill",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "dawn",
+    "Index": 1,
+    "Id": "sill",
+    "Location": {
+      "X": 190,
+      "Y": -30,
+      "Z": 30
+    },
+    "RadiusCm": 160,
+    "Color": {
+      "R": 0.1,
+      "G": 0.108,
+      "B": 0.118
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.6,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__dawn__tv",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "dawn",
+    "Index": 2,
+    "Id": "tv",
+    "Location": {
+      "X": 10,
+      "Y": -240,
+      "Z": 80
+    },
+    "RadiusCm": 280,
+    "Color": {
+      "R": 0.12,
+      "G": 0.2,
+      "B": 0.4
+    },
+    "Wrap": 0.3,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Falloff": 1.4,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__dawn__desk_lamp",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "dawn",
+    "Index": 3,
+    "Id": "desk_lamp",
+    "Location": {
+      "X": 220,
+      "Y": -262,
+      "Z": 112
+    },
+    "RadiusCm": 130,
+    "Color": {
+      "R": 1.1,
+      "G": 0.62,
+      "B": 0.26
+    },
+    "Wrap": 0.2,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.8,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__dawn__hood",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "dawn",
+    "Index": 4,
+    "Id": "hood",
+    "Location": {
+      "X": 105,
+      "Y": 255,
+      "Z": 150
+    },
+    "RadiusCm": 220,
+    "Color": {
+      "R": 0.55,
+      "G": 0.36,
+      "B": 0.16
+    },
+    "Wrap": 0.3,
+    "HasDirection": true,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": -1
+    },
+    "Falloff": 1.5,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__dawn__landing_line",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "dawn",
+    "Index": 5,
+    "Id": "landing_line",
+    "Location": {
+      "X": -243,
+      "Y": 165,
+      "Z": 0
+    },
+    "RadiusCm": 60,
+    "Color": {
+      "R": 0.6,
+      "G": 0.39,
+      "B": 0.16
+    },
+    "Wrap": 0,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 2,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__dawn__landing_throw",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "dawn",
+    "Index": 6,
+    "Id": "landing_throw",
+    "Location": {
+      "X": -212,
+      "Y": 165,
+      "Z": 3
+    },
+    "RadiusCm": 170,
+    "Color": {
+      "R": 0.5,
+      "G": 0.32,
+      "B": 0.14
+    },
+    "Wrap": 0.55,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.4,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__dawn__daylight_cross",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "dawn",
+    "Index": 7,
+    "Id": "daylight_cross",
+    "Location": {
+      "X": 250,
+      "Y": -30,
+      "Z": 170
+    },
+    "RadiusCm": 700,
+    "Color": {
+      "R": 0.065,
+      "G": 0.07,
+      "B": 0.078
+    },
+    "Wrap": 0.4,
+    "HasDirection": true,
+    "Direction": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.1,
+    "Note": "the grey reaching the south wall: the door, the photo and the dead suit read, barely"
+  },
+  {
     "Name": "peter_home__default__window_living",
     "OwnerKind": "set",
     "Owner": "peter_home",

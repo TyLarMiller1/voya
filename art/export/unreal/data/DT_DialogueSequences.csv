@@ -19,3 +19,7 @@ p2_lines,p2,,False,(),0,0,0,,,,,False,False,"(""p2_010_okoye"",""p2_020_younglea
 1_1b_hopscotch,1_1b,,False,(),0,0,0,,,,,False,False,"(""1_1b_020_leah"")"
 1_1b_billboard,1_1b,,False,(),0,0,0,,,,,False,False,"(""1_1b_030_leah"")"
 1_1b_okoye,1_1b,,False,(),0,0,0,,,,,False,False,"(""1_1b_040_leah"")"
+1_7_redial,1_7,,False,(),0,0,0,,,,,False,False,"(""1_7_010_leah"")"
+1_7_signal,1_7,,False,(),0,0,0,,,,,False,False,"(""1_7_020_leah"")"
+1_7_knock,1_7,,False,(),0,0,0,,,,,False,False,"(""1_7_030_leah"")"
+1_8_dana_call,1_8,dana,False,(),0,0,0,,,"[{""do"":""emit"",""event"":""1_8.call_end""}]",,False,False,"(""1_8_010_dana"",""1_8_020_leah"",""1_8_030_dana"")"

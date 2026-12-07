@@ -221,6 +221,12 @@
         {"asset": "model.apt.ceiling_light", "pos": [0.2, 2.55, 0], "collide": false}
       ]
     },
+    "apartment_landing": {
+      "frame": "The landing outside Leah's front door (1.7), the apartment's room space (the hallway shell SM_Apt_Hallway runs x -1.5..5.5, z 2.55..3.95, ceiling 2.5): the fittings the night adds to it: the landing's bare bulb on its flex over her door, the one that flickers (its baked light is apartment bakeModel volume 'landing').",
+      "placements": [
+        {"asset": "model.fixture.pendant", "pos": [1.6, 2.5, 3.25], "emit": "bulb", "name": "landing_bulb"}
+      ]
+    },
     "peter_home": {
       "frame": "Peter's home (1.4), room space: the living room west (x < 0), dining and kitchen east, the yard and the back step north (z < -3), the front door south-east (z 3.26); floor y 0.",
       "lights": [

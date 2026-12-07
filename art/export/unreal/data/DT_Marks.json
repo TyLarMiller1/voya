@@ -1976,6 +1976,578 @@
     "Note": ""
   },
   {
+    "Name": "1_7__apt_door",
+    "Scene": "1_7",
+    "Mark": "apt_door",
+    "Location": {
+      "X": -244,
+      "Y": 209,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.front_door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"
+  },
+  {
+    "Name": "1_7__apt_lock_upper",
+    "Scene": "1_7",
+    "Mark": "apt_lock_upper",
+    "Location": {
+      "X": -239.3,
+      "Y": 130,
+      "Z": 142
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.lock_thumb",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the deadbolt's thumb turn on the leaf"
+  },
+  {
+    "Name": "1_7__apt_lock_lower",
+    "Scene": "1_7",
+    "Mark": "apt_lock_lower",
+    "Location": {
+      "X": -239.7,
+      "Y": 130,
+      "Z": 105
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.lock_thumb",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the knob lock's thumb turn"
+  },
+  {
+    "Name": "1_7__apt_chain",
+    "Scene": "1_7",
+    "Mark": "apt_chain",
+    "Location": {
+      "X": -237.6,
+      "Y": 114,
+      "Z": 162
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.door_chain",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the chain's anchor on the frame (the kit's chain runs +X: placed mirrored)"
+  },
+  {
+    "Name": "1_7__apt_photo",
+    "Scene": "1_7",
+    "Mark": "apt_photo",
+    "Location": {
+      "X": -239.5,
+      "Y": 60,
+      "Z": 162
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.photo",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the parents' photo on its nail (crooked until she straightens it)"
+  },
+  {
+    "Name": "1_7__apt_tv_screen",
+    "Scene": "1_7",
+    "Mark": "apt_tv_screen",
+    "Location": {
+      "X": 10,
+      "Y": -252.6,
+      "Z": 78.2
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the CRT's glass (faces +X): the broadcast speaks from here; its OSD sits on it"
+  },
+  {
+    "Name": "1_7__apt_couch",
+    "Scene": "1_7",
+    "Mark": "apt_couch",
+    "Location": {
+      "X": 10,
+      "Y": -65,
+      "Z": 0
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.blanket_legs",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the blankets on the couch (the wake-up throws one off)"
+  },
+  {
+    "Name": "1_7__apt_suit",
+    "Scene": "1_7",
+    "Mark": "apt_suit",
+    "Location": {
+      "X": -232,
+      "Y": 255,
+      "Z": 179
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.hung_suit",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the suit's hanger on its hook by the door, on the charger"
+  },
+  {
+    "Name": "1_7__apt_peephole",
+    "Scene": "1_7",
+    "Mark": "apt_peephole",
+    "Location": {
+      "X": -240,
+      "Y": 165,
+      "Z": 155
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the door's peephole (the lens on the leaf's inside face, 1.55 m up): the interactable and the fisheye's eye sit here"
+  },
+  {
+    "Name": "1_7__apt_hall_figure",
+    "Scene": "1_7",
+    "Mark": "apt_hall_figure",
+    "Location": {
+      "X": -330,
+      "Y": 475,
+      "Z": 0
+    },
+    "Yaw": -89.076,
+    "MeshYaw": -179.076,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -325,
+      "Y": 165,
+      "Z": 0
+    },
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the thing at the end of the landing, just past the bulb's reach, facing her door (seen only through the peephole; gone after the blink)"
+  },
+  {
+    "Name": "1_7__apt_charger",
+    "Scene": "1_7",
+    "Mark": "apt_charger",
+    "Location": {
+      "X": -233,
+      "Y": 245,
+      "Z": 34
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the suit's charger plug at the hook's base (its LED is the hook's emit_led): 'Pull the plug'"
+  },
+  {
+    "Name": "1_7__apt_decoder_clock",
+    "Scene": "1_7",
+    "Mark": "apt_decoder_clock",
+    "Location": {
+      "X": 43,
+      "Y": -265.5,
+      "Z": 32
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the decoder box's LED clock on the TV cabinet's shelf (faces +X): the time of night"
+  },
+  {
+    "Name": "1_7__apt_slam_figure",
+    "Scene": "1_7",
+    "Mark": "apt_slam_figure",
+    "Location": {
+      "X": 266,
+      "Y": -30,
+      "Z": 12
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 0,
+      "Y": -30,
+      "Z": 12
+    },
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Jump 2: the figure hits the glass from outside, its chest at the pane (8 m above the street: nothing could stand there)"
+  },
+  {
+    "Name": "1_8__apt_door",
+    "Scene": "1_8",
+    "Mark": "apt_door",
+    "Location": {
+      "X": -244,
+      "Y": 209,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.front_door",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"
+  },
+  {
+    "Name": "1_8__apt_lock_upper",
+    "Scene": "1_8",
+    "Mark": "apt_lock_upper",
+    "Location": {
+      "X": -239.3,
+      "Y": 130,
+      "Z": 142
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.lock_thumb",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the deadbolt's thumb turn on the leaf"
+  },
+  {
+    "Name": "1_8__apt_lock_lower",
+    "Scene": "1_8",
+    "Mark": "apt_lock_lower",
+    "Location": {
+      "X": -239.7,
+      "Y": 130,
+      "Z": 105
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.lock_thumb",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the knob lock's thumb turn"
+  },
+  {
+    "Name": "1_8__apt_chain",
+    "Scene": "1_8",
+    "Mark": "apt_chain",
+    "Location": {
+      "X": -237.6,
+      "Y": 114,
+      "Z": 162
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.door_chain",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the chain's anchor on the frame (the kit's chain runs +X: placed mirrored)"
+  },
+  {
+    "Name": "1_8__apt_photo",
+    "Scene": "1_8",
+    "Mark": "apt_photo",
+    "Location": {
+      "X": -239.5,
+      "Y": 60,
+      "Z": 162
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.photo",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the parents' photo on its nail (crooked until she straightens it)"
+  },
+  {
+    "Name": "1_8__apt_tv_screen",
+    "Scene": "1_8",
+    "Mark": "apt_tv_screen",
+    "Location": {
+      "X": 10,
+      "Y": -252.6,
+      "Z": 78.2
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the CRT's glass (faces +X): the broadcast speaks from here; its OSD sits on it"
+  },
+  {
+    "Name": "1_8__apt_couch",
+    "Scene": "1_8",
+    "Mark": "apt_couch",
+    "Location": {
+      "X": 10,
+      "Y": -65,
+      "Z": 0
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.blanket_legs",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the blankets on the couch (the wake-up throws one off)"
+  },
+  {
+    "Name": "1_8__apt_suit",
+    "Scene": "1_8",
+    "Mark": "apt_suit",
+    "Location": {
+      "X": -232,
+      "Y": 255,
+      "Z": 179
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "model.apt.hung_suit",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the suit's hanger on its hook by the door, on the charger"
+  },
+  {
+    "Name": "1_8__apt_floor_seat",
+    "Scene": "1_8",
+    "Mark": "apt_floor_seat",
+    "Location": {
+      "X": 12,
+      "Y": 14,
+      "Z": 0
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "where Leah sits on the floor, her back to the couch, facing the kitchen; the photo by the door is to her right"
+  },
+  {
     "Name": "title_main__figure",
     "Scene": "title_main",
     "Mark": "figure",

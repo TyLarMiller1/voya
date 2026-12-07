@@ -10,3 +10,7 @@ p1__hold_still__groan,p1,hold_still,7,groan,19.2,0,"In the silence one floorboar
 p1__hold_still__scream,p1,hold_still,8,scream,20.8,0,"The mother screams through the wall (sfx.p1.scream, volume 3.9, ref 6 m, occluded 0.45): the loudest thing in the scene, ~4 LU over the dialogue, never a sting."
 p1__hold_still__black,p1,hold_still,9,black,27.3,0,Hard cut to black; only her TV hisses in her arms.
 p1__hold_still__to_p2,p1,hold_still,10,to_p2,28.9,0,The hiss is handed over to P.2 (it plays on over the load) and the scene advances with no fade.
+1_7__escalation__flicker,1_7,escalation,0,flicker,0,0,"the landing bulb starts to flicker: under the door, its buzz behind it"
+1_7__escalation__bleed,1_7,escalation,1,bleed,15,16,"the neighbours' suit screens come up through the walls, one by one"
+1_7__escalation__hush,1_7,escalation,2,hush,40,2.6,every static source cuts to silence (the silence before)
+1_7__escalation__knock,1_7,escalation,3,knock,42.6,0,three slow knocks; 'Peter?' after them

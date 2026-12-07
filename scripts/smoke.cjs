@@ -5757,8 +5757,8 @@ async function setLayouts(browser) {
     return out;
   }));
   check(
-    'sets as data: seven sets in sets.json, 1.1b batched per 6 m cell, the figure, Okoye and the 1.4 family on their scenes.json marks',
-    !!walk && walk.sets === 'apartment,flat,flat_p1,flat_p2,main_street,okoye_shop,peter_home' && walk.cullCell === 6 && walk.batches >= walk.cells && walk.cells > 30 &&
+    'sets as data: the seven base sets in sets.json (scenes may add their own), 1.1b batched per 6 m cell, the figure, Okoye and the 1.4 family on their scenes.json marks',
+    !!walk && ['apartment', 'flat', 'flat_p1', 'flat_p2', 'main_street', 'okoye_shop', 'peter_home'].every((k) => walk.sets.split(',').includes(k)) && walk.cullCell === 6 && walk.batches >= walk.cells && walk.cells > 30 &&
       walk.figure < 0.01 && walk.yaw < 0.01 && walk.paths === 3 && !!shop && shop.okoye < 0.01 &&
       !!home && Object.values(home).every((d) => d >= 0 && d < 0.01),
     JSON.stringify({ walk, shop, home }),

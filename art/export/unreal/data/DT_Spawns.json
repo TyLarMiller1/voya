@@ -252,6 +252,60 @@
     "CapsuleRadiusCm": 30
   },
   {
+    "Name": "1_7__default",
+    "Scene": "1_7",
+    "Spawn": "default",
+    "Location": {
+      "X": 130,
+      "Y": -30,
+      "Z": 0
+    },
+    "Yaw": 0,
+    "CapsuleLocation": {
+      "X": 130,
+      "Y": -30,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_7__couch",
+    "Scene": "1_7",
+    "Spawn": "couch",
+    "Location": {
+      "X": -40,
+      "Y": -145,
+      "Z": 0
+    },
+    "Yaw": 70,
+    "CapsuleLocation": {
+      "X": -40,
+      "Y": -145,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_8__default",
+    "Scene": "1_8",
+    "Spawn": "default",
+    "Location": {
+      "X": 12,
+      "Y": 14,
+      "Z": 0
+    },
+    "Yaw": 90,
+    "CapsuleLocation": {
+      "X": 12,
+      "Y": 14,
+      "Z": 87.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
     "Name": "end__default",
     "Scene": "end",
     "Spawn": "default",

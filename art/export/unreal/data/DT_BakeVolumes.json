@@ -238,5 +238,125 @@
     "Wrap": 0.4,
     "Falloff": 1.5,
     "Note": ""
+  },
+  {
+    "Name": "apartment__dawn__street",
+    "Set": "apartment",
+    "Variant": "dawn",
+    "Index": 0,
+    "Id": "street",
+    "Min": {
+      "X": 262,
+      "Y": -100000,
+      "Z": -100000
+    },
+    "Max": {
+      "X": 100000,
+      "Y": 100000,
+      "Z": 100000
+    },
+    "Mode": "flat",
+    "Color": {
+      "R": 0.25,
+      "G": 0.27,
+      "B": 0.3
+    },
+    "FaceUp": 1.05,
+    "FaceSide": 0.82,
+    "FaceDown": 0.45,
+    "Base": {
+      "R": 0,
+      "G": 0,
+      "B": 0
+    },
+    "BulbLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "RadiusCm": 0,
+    "Wrap": 0,
+    "Falloff": 0,
+    "Note": "outside the window at dawn: the street and the tenement opposite in the first grey"
+  },
+  {
+    "Name": "apartment__dawn__below",
+    "Set": "apartment",
+    "Variant": "dawn",
+    "Index": 1,
+    "Id": "below",
+    "Min": {
+      "X": -100000,
+      "Y": -100000,
+      "Z": -100000
+    },
+    "Max": {
+      "X": 100000,
+      "Y": 100000,
+      "Z": -40
+    },
+    "Mode": "flat",
+    "Color": {
+      "R": 0.25,
+      "G": 0.27,
+      "B": 0.3
+    },
+    "FaceUp": 1.05,
+    "FaceSide": 0.82,
+    "FaceDown": 0.45,
+    "Base": {
+      "R": 0,
+      "G": 0,
+      "B": 0
+    },
+    "BulbLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "RadiusCm": 0,
+    "Wrap": 0,
+    "Falloff": 0,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__dawn__landing",
+    "Set": "apartment",
+    "Variant": "dawn",
+    "Index": 2,
+    "Id": "landing",
+    "Min": {
+      "X": -100000,
+      "Y": -100000,
+      "Z": -100000
+    },
+    "Max": {
+      "X": -250,
+      "Y": 100000,
+      "Z": 100000
+    },
+    "Mode": "bulb",
+    "Color": {
+      "R": 0.85,
+      "G": 0.58,
+      "B": 0.25
+    },
+    "FaceUp": 1,
+    "FaceSide": 1,
+    "FaceDown": 1,
+    "Base": {
+      "R": 0.05,
+      "G": 0.045,
+      "B": 0.035
+    },
+    "BulbLocation": {
+      "X": -325,
+      "Y": 160,
+      "Z": 230
+    },
+    "RadiusCm": 420,
+    "Wrap": 0.4,
+    "Falloff": 1.5,
+    "Note": ""
   }
 ]

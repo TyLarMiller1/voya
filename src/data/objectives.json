@@ -19,6 +19,12 @@
     "1_1_check_locks": { "text": "Check the locks" },
     "1_1_check_again": { "text": "Check them again" },
     "1_1_leave": { "text": "Leave for work" },
+    "1_7_call_peter": { "text": "Call Peter back" },
+    "1_7_call_dana": { "text": "Call Dana" },
+    "1_7_peephole": { "text": "Look through the peephole" },
+    "1_7_wait": { "text": "Wait for morning" },
+    "1_7_cord": { "text": "Pull the plug" },
+    "1_7_window": { "text": "Look outside" },
     "1_2_take": { "text": "Take Mrs. Adeyemi's suit" },
     "1_2_repair": { "text": "Take it to the bench" },
     "1_2_tune": { "text": "Tune the screen: match the trace" }

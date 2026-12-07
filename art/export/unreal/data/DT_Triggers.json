@@ -574,5 +574,29 @@
     "ConditionRow": "1_2__1_2_take__Condition__0",
     "ActionCount": 1,
     "OnExitCount": 0
+  },
+  {
+    "Name": "1_7__1_7_window",
+    "Scene": "1_7",
+    "Id": "1_7_window",
+    "Shape": "box",
+    "Location": {
+      "X": 175,
+      "Y": -30,
+      "Z": 90
+    },
+    "BoxExtent": {
+      "X": 55,
+      "Y": 85,
+      "Z": 90
+    },
+    "After": 0,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.window\",\"payload\":{\"near\":true}}]",
+    "OnExit": "[{\"do\":\"emit\",\"event\":\"1_7.window\",\"payload\":{\"near\":false}}]",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 1
   }
 ]
