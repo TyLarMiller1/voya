@@ -35,6 +35,8 @@ import { staticBreath } from './apartmentNight/screenBleed';
  */
 
 const _v = new THREE.Vector3();
+/** The photo's centre below its pivot (the nail): SM_Apt_PhotoFrame hangs 0.03 m under it, 0.24 m tall. */
+const PHOTO_CENTRE_DROP = 0.15;
 
 export default class MorningAfter extends BaseScene {
   readonly assets = [
@@ -64,7 +66,7 @@ export default class MorningAfter extends BaseScene {
   }
 
   async load(ctx: GameContext): Promise<void> {
-    for (const [k, f] of [['eyeSeated', 0.82], ['openFade', 4.5], ['ringAfter', 4], ['rings', 3], ['lookYawRange', 70], ['afterCall', 2.2], ['photoTurn', 3.4], ['photoHold', 4], ['blackHold', 2.5], ['bedRoom', 0.06], ['dawnDesaturate', 0.25], ['photoFov', 50], ['photoPushRate', 1.2]] as const) {
+    for (const [k, f] of [['eyeSeated', 0.82], ['openFade', 4.5], ['ringAfter', 4], ['rings', 3], ['lookYawRange', 70], ['afterCall', 2.2], ['photoTurn', 3.4], ['photoHold', 4], ['blackHold', 2.5], ['bedRoom', 0.06], ['dawnDesaturate', 0.25], ['photoFov', 22], ['photoPushRate', 0.7], ['photoDrift', 0.18]] as const) {
       this.n[k] = this.tuningValue(k, f);
     }
     this.set = new ApartmentSet(this, ctx, 'dawn');
@@ -134,7 +136,7 @@ export default class MorningAfter extends BaseScene {
     const eye = ctx.player.camera.getWorldPosition(_v);
     const p = aptAnchor(this, 'photo').pos;
     const dx = p[0] - eye.x;
-    const dy = p[1] - 0.06 - eye.y;
+    const dy = p[1] - PHOTO_CENTRE_DROP - eye.y;
     const dz = p[2] - eye.z;
     this.turn.y0 = ctx.player.yaw;
     this.turn.p0 = ctx.player.pitch;
@@ -165,12 +167,14 @@ export default class MorningAfter extends BaseScene {
     this.set.tvLight.intensity = this.set.tvBase * (0.85 + 0.15 * k);
     this.set.tvGlow.opacity = this.set.tvGlowBase * (0.85 + 0.15 * k);
     this.set.updateDust(this.t);
-    if (this.turn.u >= 0 && this.turn.u < 1) {
+    if (this.turn.u >= 0) {
       this.turn.u = Math.min(1, this.turn.u + dt / Math.max(0.1, this.n.photoTurn));
       const u = this.turn.u;
       const e = u * u * (3 - 2 * u);
-      ctx.player.yaw = THREE.MathUtils.lerp(this.turn.y0, this.turn.y1, e);
-      ctx.player.pitch = THREE.MathUtils.lerp(this.turn.p0, this.turn.p1, e);
+      // a hand-held drift that grows in as the look arrives: two slow sines, never a loop the eye catches
+      const d = THREE.MathUtils.degToRad(this.n.photoDrift) * e;
+      ctx.player.yaw = THREE.MathUtils.lerp(this.turn.y0, this.turn.y1, e) + d * Math.sin(this.t * 0.53 + 1.1);
+      ctx.player.pitch = THREE.MathUtils.lerp(this.turn.p0, this.turn.p1, e) + d * 0.7 * Math.sin(this.t * 0.37);
     }
   }
 

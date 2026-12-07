@@ -18,7 +18,7 @@ import { stepNoise } from './screenBleed';
  * so through the lens the landing and the thing at its end go lit, unlit, lit.
  *
  * The scene drives `level` into what shows it each frame (no allocation): the bulb's emissive, the
- * under-door glow's opacity, the buzz's volume, and while the eye is at the peephole, the baked
+ * under-door glows' opacity (the line in the gap and its fan on the boards), the buzz's volume, and while the eye is at the peephole, the baked
  * landing (the prop batches' colour: the room behind the lens is out of its view, so tinting the
  * batches tints only the landing). `flicker(false)` holds it lit.
  *
@@ -67,17 +67,17 @@ export class LandingBulb {
   private flickering = false;
   private t = 0;
   /** Base levels of what it drives. */
-  private readonly glowBase: number;
+  private readonly glowBase: number[];
   private readonly bulbBase: number;
 
   constructor(
     /** The bulb's emit material (the scene's, handed to the set row's `bulb` slot). */
     private readonly bulb: THREE.MeshLambertMaterial,
-    /** The apartment's under-door glow (sets.json apartment glow `door`), if found. */
-    private readonly doorGlow: THREE.Material | null,
+    /** The apartment's under-door glows (sets.json apartment glows `door`, the line, and `door_spill`, its fan). */
+    private readonly doorGlows: readonly THREE.Material[],
   ) {
     this.bulbBase = bulb.emissiveIntensity;
-    this.glowBase = doorGlow ? doorGlow.opacity : 0;
+    this.glowBase = doorGlows.map((m) => m.opacity);
   }
 
   /** Start (or stop) the stutter. */
@@ -94,6 +94,6 @@ export class LandingBulb {
     this.t += dt;
     this.level = (this.flickering ? flickerLevel(this.t, 3, calm) * (this.deep ? deepBeat(this.t, 5, calm) : 1) : 1) * extra;
     this.bulb.emissiveIntensity = this.bulbBase * this.level;
-    if (this.doorGlow) this.doorGlow.opacity = this.glowBase * (0.15 + 0.85 * this.level);
+    for (let i = 0; i < this.doorGlows.length; i++) this.doorGlows[i].opacity = this.glowBase[i] * (0.08 + 0.92 * this.level);
   }
 }

@@ -16066,42 +16066,42 @@
     "HasFrom": true,
     "From": {
       "Location": {
-        "X": 160,
-        "Y": -240,
-        "Z": 172
+        "X": -225,
+        "Y": 10,
+        "Z": 135
       },
       "Rotation": {
-        "Pitch": -11.651,
-        "Yaw": 150.8657,
+        "Pitch": 0,
+        "Yaw": -44.1186,
         "Roll": 0
       },
       "LookAt": {
-        "X": -145,
-        "Y": -70,
-        "Z": 100
+        "X": -60,
+        "Y": -150,
+        "Z": 135
       },
-      "FovH": 70.6692,
-      "FovV": 56
+      "FovH": 56.6228,
+      "FovV": 44
     },
     "HasTo": true,
     "To": {
       "Location": {
-        "X": 142,
-        "Y": -230,
-        "Z": 170
+        "X": -215,
+        "Y": 0,
+        "Z": 136
       },
       "Rotation": {
-        "Pitch": -12.0262,
-        "Yaw": 150.8607,
+        "Pitch": -0.2656,
+        "Yaw": -44.0608,
         "Roll": 0
       },
       "LookAt": {
-        "X": -145,
-        "Y": -70,
-        "Z": 100
+        "X": -60,
+        "Y": -150,
+        "Z": 135
       },
-      "FovH": 67.23,
-      "FovV": 53
+      "FovH": 54.2084,
+      "FovV": 42
     },
     "Location": {
       "X": 0,
@@ -16330,7 +16330,7 @@
     "Auto": false
   },
   {
-    "Name": "1_6_open_street",
+    "Name": "1_6_open_couch",
     "Cutscene": "1_6_open",
     "Time": 0,
     "Do": "camera",
@@ -16350,42 +16350,42 @@
     "HasFrom": true,
     "From": {
       "Location": {
-        "X": 145,
-        "Y": -20,
-        "Z": 155
+        "X": -90,
+        "Y": -225,
+        "Z": 100
       },
       "Rotation": {
-        "Pitch": -28.5453,
-        "Yaw": 3.718,
+        "Pitch": -6.0826,
+        "Yaw": 48.2397,
         "Roll": 0
       },
       "LookAt": {
-        "X": 1530,
-        "Y": 70,
-        "Z": -600
+        "X": 35,
+        "Y": -85,
+        "Z": 80
       },
-      "FovH": 63.742,
-      "FovV": 50
+      "FovH": 59.0168,
+      "FovV": 46
     },
     "HasTo": true,
     "To": {
       "Location": {
-        "X": 160,
-        "Y": -18,
-        "Z": 154
+        "X": -76,
+        "Y": -212,
+        "Z": 98
       },
       "Rotation": {
-        "Pitch": -28.777,
-        "Yaw": 3.6753,
+        "Pitch": -6.0913,
+        "Yaw": 48.846,
         "Roll": 0
       },
       "LookAt": {
-        "X": 1530,
-        "Y": 70,
-        "Z": -600
+        "X": 35,
+        "Y": -85,
+        "Z": 80
       },
-      "FovH": 59.0168,
-      "FovV": 46
+      "FovH": 54.2084,
+      "FovV": 42
     },
     "Location": {
       "X": 0,
@@ -16685,7 +16685,78 @@
     "Auto": false
   },
   {
-    "Name": "1_6_open_room",
+    "Name": "1_6_open_leave_couch",
+    "Cutscene": "1_6_open",
+    "Time": 6.2,
+    "Do": "actor",
+    "Mode": "",
+    "Id": "leah",
+    "Asset": "",
+    "Action": "hide",
+    "Param": "",
+    "Key": "",
+    "Event": "",
+    "Text": "",
+    "Image": "",
+    "Color": "",
+    "Value": 0,
+    "Duration": 0,
+    "Ease": "",
+    "HasFrom": false,
+    "From": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "HasTo": false,
+    "To": {
+      "Location": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "Rotation": {
+        "Pitch": 0,
+        "Yaw": 0,
+        "Roll": 0
+      },
+      "LookAt": {
+        "X": 0,
+        "Y": 0,
+        "Z": 0
+      },
+      "FovH": 0,
+      "FovV": 0
+    },
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Pose": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "Payload": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "1_6_open_street",
     "Cutscene": "1_6_open",
     "Time": 6.2,
     "Do": "camera",
@@ -16705,42 +16776,42 @@
     "HasFrom": true,
     "From": {
       "Location": {
-        "X": 160,
-        "Y": -240,
-        "Z": 172
+        "X": 225,
+        "Y": -55,
+        "Z": 135
       },
       "Rotation": {
-        "Pitch": -11.651,
-        "Yaw": 150.8657,
+        "Pitch": -35.6773,
+        "Yaw": 8.2559,
         "Roll": 0
       },
       "LookAt": {
-        "X": -145,
-        "Y": -70,
-        "Z": 100
+        "X": 1500,
+        "Y": 130,
+        "Z": -790
       },
-      "FovH": 70.6692,
-      "FovV": 56
+      "FovH": 51.774,
+      "FovV": 40
     },
     "HasTo": true,
     "To": {
       "Location": {
-        "X": 142,
-        "Y": -230,
-        "Z": 170
+        "X": 230,
+        "Y": -50,
+        "Z": 137
       },
       "Rotation": {
-        "Pitch": -12.0262,
-        "Yaw": 150.8607,
+        "Pitch": -35.8556,
+        "Yaw": 8.0669,
         "Roll": 0
       },
       "LookAt": {
-        "X": -145,
-        "Y": -70,
-        "Z": 100
+        "X": 1500,
+        "Y": 130,
+        "Z": -790
       },
-      "FovH": 67.23,
-      "FovV": 53
+      "FovH": 46.8471,
+      "FovV": 36
     },
     "Location": {
       "X": 0,

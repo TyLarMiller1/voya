@@ -662,11 +662,12 @@ def _hexa(h):
     return np.array([int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)], np.float32)
 
 
-def paint_hi(P, path):
+def paint_hi(P, path, tex_name='T_Leah_D', expressions='Leah'):
     """
     The 512 px atlas: the body as painted above at 256 px, doubled (nearest: the same
     texels), and the head, hair, ears and eyelids painted at twice that density into
-    their regions. One texture, one material.
+    their regions. One texture, one material. `tex_name` / `expressions` (None: none): the home
+    outfit (build_leah_home.py) paints its own atlas over the same head and keeps her expressions.
     """
     import numpy as np
     Q = ck.Painter(512, seed=23)
@@ -706,8 +707,9 @@ def paint_hi(P, path):
     lr[: max(2, lr.shape[0] // 4)] = _hexa('#21140e')
     lr[lr.shape[0] // 4: lr.shape[0] // 2] *= 0.85
     Q.posterize(64)
-    img = Q.save(path, 'T_Leah_D')
-    pk.save_expressions(Q, 'Leah', path)   # T_Leah_{Sad,Smile,Fear}_D (faceExpressions.ts)
+    img = Q.save(path, tex_name)
+    if expressions:
+        pk.save_expressions(Q, expressions, path)   # T_Leah_{Sad,Smile,Fear}_D (faceExpressions.ts)
     return img
 
 
@@ -899,4 +901,6 @@ def main():
     print(f'[{NAME}] done')
 
 
-main()
+# build_leah_home.py imports this file for her head, hands, legs and rig: build only when run
+if __name__ == '__main__':
+    main()

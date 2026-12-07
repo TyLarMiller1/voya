@@ -201,7 +201,7 @@ export function glowTexture(): THREE.DataTexture {
 }
 
 /** How a glow decal falls off across its quad (`atlas`: the quad shows its cell of an atlas texture). */
-export type GlowFalloff = 'radial' | 'flat' | 'streak' | 'halo' | 'capsule' | 'atlas';
+export type GlowFalloff = 'radial' | 'flat' | 'streak' | 'halo' | 'capsule' | 'panel' | 'atlas';
 
 /**
  * Additive light in fog: a glow fades toward black with distance, never toward the fog
@@ -251,6 +251,16 @@ const GLOW_FRAG = /* glsl */ `
   #elif PS1_GLOW == 2
   // streak: bright along its length, falling off across it and toward both ends
   gf = clamp(1.0 - abs(gq.x), 0.0, 1.0) * clamp(1.4 - 1.4 * abs(gq.y), 0.0, 1.0);
+  #elif PS1_GLOW == 6
+  // panel: a screen's light through plaster or a blind: a soft-cornered rectangle (a superellipse
+  // core, its edge eased over the middle fifth of the quad) on a faint round skirt that is gone
+  // before the quad's edge, so the shape reads as a lit oblong, never as a cut-out card
+  vec2 ga = abs(gq);
+  vec2 g4 = ga * ga * ga * ga;
+  float gr = sqrt(sqrt(g4.x * g4.x + g4.y * g4.y));
+  float gk = 1.0 - smoothstep(0.4, 0.66, gr);
+  float gsk = clamp(1.0 - length(gq) / 0.98, 0.0, 1.0);
+  gf = min(1.0, 0.82 * gk + 0.3 * gsk * gsk);
   #else
   // halo (3): round; capsule (4): a round-ended bar along the quad's y, PS1_GLOW_ASPECT = h / w.
   // A tight core over a long soft skirt that is gone by 80 % of the half-width, so the quad's
@@ -291,7 +301,7 @@ const GLOW_FRAG = /* glsl */ `
 /**
  * Additive, unlit light spill (a halo around a screen, a pool on the floor): a smooth
  * falloff (radial pool, flat sliver, streak, round `halo` or `capsule` of `aspect` = h / w
- * for a strip light) quantised to eight levels (halos: sixteen, perceptual) with the
+ * for a strip light, `panel`: a screen's soft oblong through a wall) quantised to eight levels (halos: sixteen, perceptual) with the
  * post pass's 4x4 Bayer dither between them, tinted by `color`. If `flicker`, its
  * opacity follows the shared static so it crawls in time with the screens.
  */
@@ -318,7 +328,7 @@ export function createGlowMaterial(
   const kind = falloff === 'atlas' && !opts.atlas ? 'flat' : falloff;
   m.defines = {
     ...(m.defines ?? {}),
-    PS1_GLOW: { radial: 0, flat: 1, streak: 2, halo: 3, capsule: 4, atlas: 5 }[kind],
+    PS1_GLOW: { radial: 0, flat: 1, streak: 2, halo: 3, capsule: 4, atlas: 5, panel: 6 }[kind],
     PS1_GLOW_FOG_FLOOR: Math.min(1, Math.max(0, opts.fogFloor ?? 0)).toFixed(3),
   };
   if (falloff === 'capsule') m.defines.PS1_GLOW_ASPECT = Math.max(1, aspect).toFixed(3);

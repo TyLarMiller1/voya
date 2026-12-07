@@ -202,6 +202,12 @@
         "color": "#2b2622"
       }
     },
+    "model.leah.home": {
+      "type": "model",
+      "src": "models/SK_LeahHome.glb",
+      "scale": 1,
+      "placeholder": { "shape": "person", "height": 1.68, "color": "#8a7f6a" }
+    },
     "model.leah_young": {
       "type": "model",
       "src": "models/SK_LeahYoung.glb",

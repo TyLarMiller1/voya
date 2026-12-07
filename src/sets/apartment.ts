@@ -220,6 +220,11 @@ export const TV_CARDS = { ident: [0, 0], count: [128, 0], unity: [0, 96], anchor
 export type TvCard = keyof typeof TV_CARDS;
 
 const DUST = 44;
+/** A mote fades out this close to the eye (m: from here to 0.5 m nearer). */
+const DUST_NEAR_FADE = 0.9;
+/** A mote's half size per metre of distance: at the player's 65 degree view, about 1.5 px of 240 across at most. */
+const DUST_MAX_HALF = 0.0035;
+const _dustEye = new THREE.Vector3();
 
 /** 1 inside `inner`, easing to 0 at `outer` (smoothstep, no allocation). */
 function shaft(d: number, inner: number, outer: number): number {
@@ -305,7 +310,7 @@ export class ApartmentSet {
     'model.apt.kitchenette', 'model.apt.fridge', 'model.apt.window', 'model.apt.radiator', 'model.apt.front_door',
     'model.apt.lock_thumb', 'model.apt.door_chain', 'model.apt.door_frame', 'model.apt.bathroom_door', 'model.apt.suit_hook',
     'model.apt.hung_suit', 'model.apt.photo', 'model.apt.console_table', 'model.apt.mail_pile', 'model.apt.bookshelf',
-    'model.apt.ceiling_light', 'model.apt.calendar', 'model.fixture.streetlamp', 'tex.tv.halcyon', 'tex.window.states',
+    'model.apt.ceiling_light', 'model.apt.calendar', 'model.peterhome.floor_lamp', 'model.fixture.streetlamp', 'tex.tv.halcyon', 'tex.window.states',
     // the street three floors down (sets.json apartment rows tagged street)
     'model.city.car_sedan', 'model.city.car_sedan_b', 'model.city.trash_can', 'model.city.bin_bags', 'model.city.hydrant',
     'model.city.decal_puddle_a', 'model.city.decal_puddle_b',
@@ -349,8 +354,10 @@ export class ApartmentSet {
     glass.emissiveMap = this.ctx.assets.getTexture('tex.tv.halcyon'); // set so placeProp leaves it; cleared below
     const hoodMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ffe0b0', noSnap: true }));
     const ledMat = this.mat(createPS1Material({ color: '#000000', emissive: '#ff5030', noSnap: true }));
+    // the floor lamp's shade: off by day (the parchment's own dull colour), lit at night, still on at dawn
+    const shadeMat = this.mat(createPS1Material({ color: '#000000', emissive: day ? '#3c342a' : this.mode === 'dawn' ? '#a08050' : '#d8a468', noSnap: true }));
     this.host.placeSet('apartment', {
-      emit: { lamp: lampMat, tv: this.tvMat, bulb: bulbMat, glass, hood: hoodMat, led: ledMat },
+      emit: { lamp: lampMat, tv: this.tvMat, bulb: bulbMat, glass, hood: hoodMat, led: ledMat, shade: shadeMat },
       each: (p, parts) => {
         for (const [k, v] of parts.sockets) this.sockets.set(`${p.asset}:${k}`, v);
         if (p.asset === 'model.apt.window') for (const g of parts.emits) this.windowGlass.expandByObject(g);
@@ -558,8 +565,13 @@ export class ApartmentSet {
     return m;
   }
 
-  /** Dust turning in the window light: tiny crossed quads, moved in place each frame, seen only inside the shaft. */
+  /**
+   * Dust turning in the window light: tiny crossed quads, moved in place each frame, seen only inside the shaft.
+   * Only by day and at dawn: at night there is no shaft of sky to hold them (a mote lit by nothing read as a
+   * pale square over the street: ART p4r2 #4), so the night set has none.
+   */
   private buildDust(): void {
+    if (this.mode === 'night') return;
     const pos = new Float32Array(DUST * 8 * 3);
     const idx: number[] = [];
     for (let i = 0; i < DUST; i++) {
@@ -587,9 +599,15 @@ export class ApartmentSet {
     this.updateDust(0);
   }
 
-  /** Per frame: drift the motes through the shaft of window light (no allocations). */
+  /**
+   * Per frame: drift the motes through the shaft of window light (no allocations). Seen from the eye in use
+   * (ctx.activeCamera), a mote fades out inside `DUST_NEAR_FADE` m and never draws bigger than `DUST_MAX_HALF` per metre (about 1.5
+   * px of the 320 x 240 picture), so none passes the lens as a pale square.
+   */
   updateDust(t: number): void {
+    if (!this.dust) return;
     const p = this.dustPos;
+    const eye = this.ctx.activeCamera.getWorldPosition(_dustEye);
     for (let i = 0; i < DUST; i++) {
       const a = this.dustSeed[i * 4];
       const b = this.dustSeed[i * 4 + 1];
@@ -605,7 +623,11 @@ export class ApartmentSet {
       // a mote that drifts out of it shrinks away, so none reads as a speck on the dark wall
       const zc = -2.3 + (1.5 - y) * 0.5;
       const lit = shaft(Math.abs(x + 0.3), 0.55, 0.75) * shaft(Math.abs(z - zc), 0.35, 0.6) * shaft(Math.abs(y - 1.2), 0.75, 1.0);
-      const s = sz * lit;
+      const dx = x - eye.x;
+      const dy = y - eye.y;
+      const dz = z - eye.z;
+      const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      const s = Math.min(sz * lit, DUST_MAX_HALF * dist) * shaft(DUST_NEAR_FADE - dist, 0, 0.5);
       const o = i * 24;
       // quad 1 (in x-y) and quad 2 (in z-y)
       p[o] = x - s; p[o + 1] = y + s; p[o + 2] = z;

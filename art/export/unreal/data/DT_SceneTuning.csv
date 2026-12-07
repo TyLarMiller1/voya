@@ -384,8 +384,9 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_8__blackHold,1_8,blackHold,2.5,s,"black after the cut, before the demo moves on"
 1_8__bedRoom,1_8,bedRoom,0.06,ratio,room air at dawn (linear)
 1_8__dawnDesaturate,1_8,dawnDesaturate,0.25,ratio,"the dawn's grade: this much of the colour drained out (renderer.desaturate, added to the scene's own)"
-1_8__photoFov,1_8,photoFov,50,deg,the slow push in on her parents' photo as her look reaches it (from the player's 65)
-1_8__photoPushRate,1_8,photoPushRate,1.2,Hz,how fast the push eases in (damping rate: most of it over the turn)
+1_8__photoFov,1_8,photoFov,22,deg,"the slow push in on her parents' photo as her look reaches it (from the player's 65): the frame ends on the photo, centred, about a fifth of the picture (ART p4r2 #3: at 50 it was 3 %)"
+1_8__photoPushRate,1_8,photoPushRate,0.7,Hz,"how fast the push eases in (damping rate: under way through the turn, still settling in the hold)"
+1_8__photoDrift,1_8,photoDrift,0.18,deg,the hold's hand-held drift: her look breathing this far around the photo (two slow incommensurate sines)
 end__black,end,black,1.15,s,"black before the end screen (the spec's hard cut): after the hush, a full second of true silence (every bus and the reverb return at 0, no room tone)"
 end__hush,end,hush,0.12,s,"how fast the last scene's tails (reverb, breath, a ringing one-shot) are taken to silence as the black starts"
 end__musicVolume,end,musicVolume,0.3,ratio,"music.endRock on the music bus: 5 dB under the cutscene bed row it used to sit at, so it does not arrive 15 dB over the back step"
