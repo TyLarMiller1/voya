@@ -31,6 +31,8 @@ import { StealthSystem } from '../stealth/StealthSystem';
 import { ChaseSystem } from '../chase/ChaseSystem';
 import { MenuSystem } from '../menus/MenuSystem';
 import { SaveSystem } from '../save/SaveSystem';
+import { SuitOverlay } from '../suit/SuitOverlay';
+import { ScareSystem } from '../scares/ScareSystem';
 import type { GameData } from '../data/validate';
 import { sceneLoader, sceneModuleNames } from '../scenes';
 
@@ -44,6 +46,7 @@ import linksJson from '../data/links.json';
 import uiJson from '../data/ui.json';
 import tuningJson from '../data/tuning.json';
 import setsJson from '../data/sets.json';
+import scaresJson from '../data/scares.json';
 import type { LinksData } from '../data/schema';
 
 /**
@@ -101,6 +104,10 @@ export interface GameContext {
   cutscenes: CutsceneSystem;
   stealth: StealthSystem;
   chase: ChaseSystem;
+  /** The scare library (src/scares/ScareSystem): scares.json instances, `ctx.scares.play(id)`, `target(name, t)`. */
+  scares: ScareSystem;
+  /** Leah's distortion suit seen from inside (src/suit/SuitOverlay): the static band, its hum, switchOn/Off. */
+  suit: SuitOverlay;
   menus: MenuSystem;
   save: SaveSystem;
   /** The one screen fade, on game time (see Fade): `await ctx.fade.to(1, 0.6)`. */
@@ -163,6 +170,7 @@ export class Game {
       ui: uiJson,
       tuning: tuningJson,
       sets: setsJson,
+      scares: scaresJson,
     } as unknown as GameContext['data'];
 
     const renderer = new PS1Renderer(canvas);
@@ -191,6 +199,8 @@ export class Game {
       cutscenes: new CutsceneSystem(),
       stealth: new StealthSystem(),
       chase: new ChaseSystem(),
+      scares: new ScareSystem(),
+      suit: new SuitOverlay(),
       menus: new MenuSystem(),
       save: new SaveSystem(),
       // starts black: the first scene fades in
@@ -203,7 +213,7 @@ export class Game {
     // key bindings, run mode and pad sensitivity apply from the title screen on (idempotent)
     ctx.input.attachSettings(settings, events);
     ctx.scenes = new SceneManager(ctx);
-    ctx.systems = [ctx.triggers, ctx.interaction, ctx.dialogue, ctx.objectives, ctx.cutscenes, ctx.stealth, ctx.chase, ctx.menus, ctx.save];
+    ctx.systems = [ctx.triggers, ctx.interaction, ctx.dialogue, ctx.objectives, ctx.cutscenes, ctx.stealth, ctx.chase, ctx.scares, ctx.suit, ctx.menus, ctx.save];
     // a game:state handler's own setState is queued until every listener has heard this one
     ctx.setState = makeStateSetter(ctx, events);
     // the data validator is loaded only under DEV or ?debug (start()): the production bundle

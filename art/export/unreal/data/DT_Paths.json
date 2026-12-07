@@ -1,5 +1,35 @@
 [
   {
+    "Name": "test_room__test_stalker",
+    "Scene": "test_room",
+    "Path": "test_stalker",
+    "Model": "",
+    "Points": [
+      {
+        "X": -320,
+        "Y": 430,
+        "Z": 0
+      },
+      {
+        "X": -320,
+        "Y": -160,
+        "Z": 0
+      },
+      {
+        "X": -40,
+        "Y": -160,
+        "Z": 0
+      },
+      {
+        "X": 140,
+        "Y": 120,
+        "Z": 0
+      }
+    ],
+    "SpeedCms": 120,
+    "StartCm": 0
+  },
+  {
     "Name": "1_1b__citizen_a",
     "Scene": "1_1b",
     "Path": "citizen_a",

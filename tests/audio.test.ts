@@ -391,7 +391,7 @@ describe('AudioSystem: gameplay headroom routing (round 6)', () => {
 
   it('a threat voice has its own copy of the body soft ceiling (threatIn -> clipper -> threatPost -> effects bus); a scare goes around the gameplay ceiling; others use their bus', () => {
     const { a } = rig();
-    const n = a as unknown as Routes & { threatIn: FakeNode; threatPost: FakeNode; threatScare: FakeNode; threatWet: FakeNode; threatScareWet: FakeNode };
+    const n = a as unknown as Routes & { threatIn: FakeNode; threatPost: FakeNode; threatScare: FakeNode; threatWet: FakeNode; threatScareWet: FakeNode; threatCut: FakeNode; threatCutWet: FakeNode; sfxBed: FakeNode };
     a.play('sfx.hiss', { threat: true, noCaption: true });
     expect(voiceGain().outs).toContain(n.threatIn);
     expect(n.threatIn.outs).not.toContain(n.bodyDry);
@@ -399,10 +399,12 @@ describe('AudioSystem: gameplay headroom routing (round 6)', () => {
     const ws = (n.threatIn.outs[0] as FakeNode).outs[0] as FakeNode & { curve?: Float32Array };
     expect(ws.curve).toBeInstanceOf(Float32Array);
     expect((ws.outs[0] as FakeNode).outs).toContain(n.threatPost);
-    // then the scare duck (W-AUDIO4), then the effects bus
+    // then the scare duck (W-AUDIO4), the static cut-out (staticCutout scare), then the effects bus
     expect(n.threatPost.outs).toContain(n.threatScare);
-    expect(n.threatScare.outs).toContain(n.busFade.sfx);
+    expect(n.threatScare.outs).toContain(n.threatCut);
+    expect(n.threatCut.outs).toContain(n.busFade.sfx);
     expect(n.threatWet.outs).toContain(n.threatScareWet);
+    expect(n.threatScareWet.outs).toContain(n.threatCutWet);
     a.play('sfx.boom', { scare: true, noCaption: true });
     expect(voiceGain().outs).toContain(n.scareVol);
     expect(n.scareVol.outs).toContain(n.master);
@@ -416,8 +418,10 @@ describe('AudioSystem: gameplay headroom routing (round 6)', () => {
       expect(ev[1][2] - ev[0][2]).toBeCloseTo(SCARE_DUCK_HOLD, 3);
     }
     expect(SCARE_DUCK_DB).toBeLessThanOrEqual(-6);
+    // any other effects sound goes through the bed cut (staticCutout's room drop), then the bus
     a.play('sfx.drip', { noCaption: true });
-    expect(voiceGain().outs).toContain(n.busFade.sfx);
+    expect(voiceGain().outs).toContain(n.sfxBed);
+    expect(n.sfxBed.outs).toContain(n.busFade.sfx);
   });
 });
 

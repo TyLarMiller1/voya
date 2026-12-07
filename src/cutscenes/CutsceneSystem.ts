@@ -558,6 +558,11 @@ export class CutsceneSystem implements System {
       case 'emit':
         ctx.events.emit('custom', { event: e.event, payload: e.payload });
         break;
+      case 'suit':
+        // Leah's suit screen on/off (ctx.suit); a state event: a skip still applies it
+        if (e.on) ctx.suit.switchOn({ auto: e.auto });
+        else ctx.suit.switchOff();
+        break;
       case 'scene': {
         // The last event (the validator rejects any after it). The shot and the lock hold
         // through the fade-out; the scene change puts the camera and input back.

@@ -14,6 +14,11 @@ import * as THREE from 'three';
  *  3. CRT       scanlines that bloom shut on bright rows, edge and corner darkening
  *  then        suit static (uStatic: analogue TV snow with tearing and sync roll) and fade.
  *
+ * Leah's own suit screen (SuitOverlay, `uSuit*`) is drawn in stage 1, into the 320x240
+ * "VRAM" picture itself: the top edge of the boxy CRT strapped to her chest, seen at the
+ * bottom of her view (suitBand below), so it is dithered to 15 bits and goes through the
+ * tape and the tube like everything else she sees. Off (uSuit 0) it costs one branch.
+ *
  * Everything except brightness, desaturate, static and fade scales with uStrength:
  * 0 = clean nearest-neighbour 320x240, 1 = full effect. Both passes share one uniforms
  * object. Display cost: 4 nearest taps of already-quantised pixels and a few hashes.
@@ -46,6 +51,21 @@ export function createPostUniforms() {
     uGrade: { value: 1 },
     /** 1 with REDUCE FLASHING (a player setting, Game writes it): no one-frame tape dropouts. */
     uCalm: { value: 0 },
+    // ---- Leah's suit screen (SuitOverlay writes these through PS1Renderer.setSuit) ----
+    /** How far the chest screen is in view, 0 (off: nothing drawn) .. 1. */
+    uSuit: { value: 0 },
+    /** The tube's power: 0 dead black glass .. 1 a full picture (the power-on line opens to it). */
+    uSuitPower: { value: 0 },
+    /** Brightness of its static (strength x drop x cut-out), 0..1.5. */
+    uSuitLevel: { value: 0 },
+    /** Nearness of an eater (or a forced shift), 0..1: faster roll, tearing, static creeping up the edges. */
+    uSuitThreat: { value: 0 },
+    /** Camera pitch: -1 looking up .. 0 level .. +1 looking down (the box rises into view). */
+    uSuitLook: { value: 0 },
+    /** A flicker's jolt, 0..1 (brightness, vertical hold slip). */
+    uSuitFlick: { value: 0 },
+    /** The suit's own clock (s, game time: frozen while paused). */
+    uSuitTime: { value: 0 },
   };
 }
 
@@ -66,7 +86,91 @@ uniform float uBrightness;
 uniform float uDesaturate;
 uniform vec3 uShadowTint;
 uniform float uGrade;
+uniform float uCalm;
+uniform float uSuit;
+uniform float uSuitPower;
+uniform float uSuitLevel;
+uniform float uSuitThreat;
+uniform float uSuitLook;
+uniform float uSuitFlick;
+uniform float uSuitTime;
 varying vec2 vUv;
+
+float shash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+// Leah's suit screen: the top of the boxy CRT strapped to her chest, at the bottom of her
+// view. In low-res pixels (cell: x 0..319, y 0 = bottom). Its casing is a dark plastic box
+// whose top edge bows a little (the glass's curvature, seen from just above) with rounded
+// corners; inside a 3-4 px bezel the glass shows 15 Hz static in chunky cells, a dark sync
+// bar rolling up it, a faint sheen across the curved glass; it spills a cold flicker of light
+// up onto the bottom of the world. Looking down raises it into view and widens it (closer to
+// the eye); looking up drops it out. An eater near (uSuitThreat) rolls it faster, tears its
+// lines and lets static creep up the edges of her view. Display-referred colour (stage 1).
+vec3 suitBand(vec3 c, vec2 cell) {
+  float H = uRes.y;
+  float u = (cell.x + 0.5) / uRes.x * 2.0 - 1.0;
+  float look = clamp(uSuitLook, -1.0, 1.0);
+  float down = max(look, 0.0);
+  float hw = 0.80 + 0.17 * down;                       // half-width of the box, in u
+  float au = abs(u);
+  float slip = uSuitFlick * (shash(vec2(floor(uSuitTime * 30.0), 5.0)) - 0.3) * 3.0;   // vertical hold slip
+  float top0 = (H * (0.072 + 0.26 * down - 0.11 * max(-look, 0.0)) + slip) * uSuit;
+  float rc = 0.14;                                     // corner radius, in u
+  float k = max(0.0, (au - (hw - rc)) / rc);
+  float drop = H * 0.05 * (1.0 - sqrt(max(0.0, 1.0 - k * k)));
+  float top = top0 + H * 0.012 * (1.0 - (u / hw) * (u / hw)) - drop;
+  float inBox = step(au, hw) * step(cell.y, top);
+  float lev = uSuitLevel * uSuitPower;
+  // light from the glass up onto the world just above the box (cold, flickering with the static)
+  float spillN = 0.75 + 0.5 * shash(vec2(floor(uSuitTime * 15.0), 3.0));
+  float above = max(cell.y - top, 0.0);
+  float spill = (1.0 - inBox) * step(au, hw + 0.08) * exp(-above / (10.0 + 10.0 * down)) * (1.0 - 0.6 * au * au);
+  c += vec3(0.55, 0.66, 0.78) * spill * lev * spillN * 0.075 * (1.0 + 0.6 * uSuitThreat);
+  // static creeping up the edges of her view as an eater nears (never at rest)
+  float th = uSuitThreat * uSuit;
+  if (th > 0.01) {
+    float edge = smoothstep(0.86, 1.0, au) * (1.0 - smoothstep(0.0, H * (0.12 + 0.55 * th), above + (1.0 - inBox) * 0.0));
+    float en = shash(vec2(floor(cell.x * 0.5) + floor(uSuitTime * 15.0) * 17.0, cell.y + floor(uSuitTime * 15.0) * 29.0));
+    c = mix(c, vec3(en * en) * vec3(0.85, 0.9, 0.95), edge * th * 0.45 * (1.0 - inBox) * lev);
+  }
+  if (inBox < 0.5) return c;
+  // the casing: dark scuffed plastic; its rim catches a little light; lit from the glass inside
+  float bz = 3.5 + 1.5 * down;                         // bezel thickness, px
+  float bzu = bz * 2.0 / uRes.x;
+  float edgeDist = min(top - cell.y, (hw - au) * uRes.x * 0.5);
+  vec3 casing = vec3(0.052, 0.050, 0.047) * (0.85 + 0.3 * shash(floor(cell * 0.5)));
+  casing += vec3(0.10, 0.10, 0.09) * step(edgeDist, 1.0);          // the rim
+  casing += vec3(0.30, 0.36, 0.42) * lev * 0.12 * smoothstep(bz, 1.0, edgeDist) * spillN;
+  if (edgeDist < bz) return casing;
+  // the glass: glass-local y 0 at the frame bottom .. 1 at the bezel
+  float gy = clamp(cell.y / max(top - bz, 1.0), 0.0, 1.0);
+  float gx = u / max(hw - bzu, 0.05);
+  float tf = floor(uSuitTime * 15.0);                  // 15 Hz, like every screen in the game
+  // tearing: rows slide sideways as something nears
+  float tear = uSuitThreat * (shash(vec2(cell.y, tf)) - 0.5) * 10.0;
+  float sx = floor((cell.x + tear) * 0.5);             // cells streaked two pixels along the line
+  float n = shash(vec2(sx + tf * 13.0, cell.y + tf * 7.0));
+  float v = n * n;
+  v = mix(v, 0.3, 0.35 * uCalm);
+  // a dark sync bar rolls up the glass (faster with a threat), faint hum bars
+  float roll = fract(cell.y / 46.0 - uSuitTime * (0.45 + 1.6 * uSuitThreat));
+  v *= 1.0 - 0.6 * smoothstep(0.16, 0.0, abs(roll - 0.5));
+  v *= 0.9 + 0.1 * sin(cell.y * 0.21 + uSuitTime * 2.3);
+  // power: the picture opens from a bright line across the middle of the glass
+  float half_ = abs(gy - 0.55);
+  float open = smoothstep(uSuitPower * 0.6 + 0.01, uSuitPower * 0.6 - 0.02, half_);
+  float line = (1.0 - uSuitPower) * smoothstep(0.035, 0.0, abs(half_ - uSuitPower * 0.6)) * step(0.02, uSuitPower);
+  // curved glass: darker toward its edges; a faint sheen across it
+  float vig = 1.0 - 0.45 * pow(abs(gx), 4.0) - 0.25 * (1.0 - gy) * (1.0 - gy);
+  float sheen = smoothstep(0.06, 0.0, abs(gx * 0.35 + gy * 0.9 - 0.62)) * 0.05;
+  vec3 glass = vec3(0.022, 0.026, 0.03);
+  vec3 snow = vec3(v) * vec3(0.86, 0.93, 1.0) * 0.78 * uSuitLevel * (1.0 + 0.9 * uSuitFlick) * open;
+  return glass + snow * vig + vec3(0.6, 0.7, 0.8) * line * uSuitLevel + vec3(sheen);
+}
 
 float bayer4(vec2 px) {
   vec2 p = mod(px, 4.0);
@@ -91,6 +195,7 @@ void main() {
   c = mix(c, vec3(l), 0.12 * uGrade);
   c += uShadowTint * uGrade * (1.0 - smoothstep(0.0, 0.3, l)) * smoothstep(0.0, 0.03, l);
   c = mix(c, vec3(dot(c, LUMA)), uDesaturate);
+  if (uSuit > 0.0) c = suitBand(c, cell);
   // 15-bit: 5 bits per channel. The dither offset spans one 5-bit step, like the PS1 GPU.
   float b = mix(0.5, bayer4(cell), uStrength);
   gl_FragColor = vec4(floor(clamp(c, 0.0, 1.0) * 31.0 + b) / 31.0, 1.0);

@@ -17,7 +17,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_room__test_corridor_end__Actions__1",
@@ -37,7 +39,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_room__test_water__Actions__0",
@@ -57,7 +61,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_room__test_room_silence__Actions__0",
@@ -77,7 +83,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_room__test_room_corridor__Actions__0",
@@ -97,7 +105,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_room__test_room_corridor__OnExit__0",
@@ -117,7 +127,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_room__test_room_static_caption__Actions__0",
@@ -137,7 +149,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_room__test_corridor_mouth__Actions__0",
@@ -157,7 +171,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_room__test_call_rings__Actions__0",
@@ -177,7 +193,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_room__test_call_rings__Actions__1",
@@ -197,7 +215,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_room__test_checkpoint_corridor__Actions__0",
@@ -217,7 +237,119 @@
     "Spawn": "corridor",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "test_room__test_scare_flicker__Actions__0",
+    "OwnerTable": "DT_Triggers",
+    "Owner": "test_room__test_scare_flicker",
+    "List": "Actions",
+    "Index": 0,
+    "Do": "scare",
+    "Id": "test_flicker",
+    "Flag": "",
+    "ValueIsNumber": false,
+    "BoolValue": false,
+    "NumberValue": 0,
+    "Event": "",
+    "Sequence": "",
+    "Asset": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "test_room__test_scare_cutout__Actions__0",
+    "OwnerTable": "DT_Triggers",
+    "Owner": "test_room__test_scare_cutout",
+    "List": "Actions",
+    "Index": 0,
+    "Do": "scare",
+    "Id": "test_cutout",
+    "Flag": "",
+    "ValueIsNumber": false,
+    "BoolValue": false,
+    "NumberValue": 0,
+    "Event": "",
+    "Sequence": "",
+    "Asset": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "test_room__test_scare_slam__Actions__0",
+    "OwnerTable": "DT_Triggers",
+    "Owner": "test_room__test_scare_slam",
+    "List": "Actions",
+    "Index": 0,
+    "Do": "scare",
+    "Id": "test_slam",
+    "Flag": "",
+    "ValueIsNumber": false,
+    "BoolValue": false,
+    "NumberValue": 0,
+    "Event": "",
+    "Sequence": "",
+    "Asset": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "test_room__test_scare_reflection__Actions__0",
+    "OwnerTable": "DT_Triggers",
+    "Owner": "test_room__test_scare_reflection",
+    "List": "Actions",
+    "Index": 0,
+    "Do": "scare",
+    "Id": "test_reflection",
+    "Flag": "",
+    "ValueIsNumber": false,
+    "BoolValue": false,
+    "NumberValue": 0,
+    "Event": "",
+    "Sequence": "",
+    "Asset": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
+  },
+  {
+    "Name": "test_room__test_scare_steps__Actions__0",
+    "OwnerTable": "DT_Triggers",
+    "Owner": "test_room__test_scare_steps",
+    "List": "Actions",
+    "Index": 0,
+    "Do": "scare",
+    "Id": "test_steps",
+    "Flag": "",
+    "ValueIsNumber": false,
+    "BoolValue": false,
+    "NumberValue": 0,
+    "Event": "",
+    "Sequence": "",
+    "Asset": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1__p1_closet__Actions__0",
@@ -237,7 +369,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1__p1_hall__Actions__0",
@@ -257,7 +391,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1__p1_crt__Actions__0",
@@ -277,7 +413,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1__p1_crt__Actions__1",
@@ -297,7 +435,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1__p1_barricade__Actions__0",
@@ -317,7 +457,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1__p1_barricade__Actions__1",
@@ -337,7 +479,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_wake__Actions__0",
@@ -357,7 +501,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_broadcast__Actions__0",
@@ -377,7 +523,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_creak_couch__Actions__0",
@@ -397,7 +545,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"Location\":{\"X\":-115,\"Y\":-130,\"Z\":2}}"
+    "PayloadJson": "{\"Location\":{\"X\":-115,\"Y\":-130,\"Z\":2}}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_creak_door__Actions__0",
@@ -417,7 +567,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"Location\":{\"X\":-155,\"Y\":100,\"Z\":2}}"
+    "PayloadJson": "{\"Location\":{\"X\":-155,\"Y\":100,\"Z\":2}}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_creak_window__Actions__0",
@@ -437,7 +589,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"Location\":{\"X\":175,\"Y\":-20,\"Z\":2}}"
+    "PayloadJson": "{\"Location\":{\"X\":175,\"Y\":-20,\"Z\":2}}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_door_near__Actions__0",
@@ -457,7 +611,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_tv__Actions__0",
@@ -477,7 +633,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_photo__Actions__0",
@@ -497,7 +655,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_suit__Actions__0",
@@ -517,7 +677,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_suit__Actions__1",
@@ -537,7 +699,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_suit__Actions__2",
@@ -557,7 +721,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_lock_upper__Actions__0",
@@ -577,7 +743,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"lock\":\"upper\"}"
+    "PayloadJson": "{\"lock\":\"upper\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_lock_lower__Actions__0",
@@ -597,7 +765,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"lock\":\"lower\"}"
+    "PayloadJson": "{\"lock\":\"lower\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_chain__Actions__0",
@@ -617,7 +787,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"lock\":\"chain\"}"
+    "PayloadJson": "{\"lock\":\"chain\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_recheck_upper__Actions__0",
@@ -637,7 +809,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"lock\":\"upper\"}"
+    "PayloadJson": "{\"lock\":\"upper\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_recheck_lower__Actions__0",
@@ -657,7 +831,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"lock\":\"lower\"}"
+    "PayloadJson": "{\"lock\":\"lower\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_recheck_chain__Actions__0",
@@ -677,7 +853,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"lock\":\"chain\"}"
+    "PayloadJson": "{\"lock\":\"chain\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1__1_1_door__Actions__0",
@@ -697,7 +875,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b__1_1b_spot_stoop__Actions__0",
@@ -717,7 +897,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"id\":\"stoop\",\"sequence\":\"1_1b_stoop\",\"Location\":{\"X\":820,\"Y\":610,\"Z\":15},\"height\":0.34,\"reach\":3.2,\"cone\":0.9,\"halfWidth\":0.5}"
+    "PayloadJson": "{\"id\":\"stoop\",\"sequence\":\"1_1b_stoop\",\"Location\":{\"X\":820,\"Y\":610,\"Z\":15},\"height\":0.34,\"reach\":3.2,\"cone\":0.9,\"halfWidth\":0.5}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b__1_1b_spot_stoop__OnExit__0",
@@ -737,7 +919,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"id\":\"stoop\"}"
+    "PayloadJson": "{\"id\":\"stoop\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b__1_1b_spot_hopscotch__Actions__0",
@@ -757,7 +941,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"id\":\"hopscotch\",\"sequence\":\"1_1b_hopscotch\",\"Location\":{\"X\":2500,\"Y\":500,\"Z\":16},\"reach\":1.3,\"cone\":0.86}"
+    "PayloadJson": "{\"id\":\"hopscotch\",\"sequence\":\"1_1b_hopscotch\",\"Location\":{\"X\":2500,\"Y\":500,\"Z\":16},\"reach\":1.3,\"cone\":0.86}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b__1_1b_spot_hopscotch__OnExit__0",
@@ -777,7 +963,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"id\":\"hopscotch\"}"
+    "PayloadJson": "{\"id\":\"hopscotch\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b__1_1b_spot_billboard__Actions__0",
@@ -797,7 +985,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"id\":\"billboard\",\"sequence\":\"1_1b_billboard\",\"Location\":{\"X\":5800,\"Y\":0,\"Z\":635},\"reach\":0,\"cone\":0.93,\"halfWidth\":2.9}"
+    "PayloadJson": "{\"id\":\"billboard\",\"sequence\":\"1_1b_billboard\",\"Location\":{\"X\":5800,\"Y\":0,\"Z\":635},\"reach\":0,\"cone\":0.93,\"halfWidth\":2.9}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b__1_1b_spot_billboard__OnExit__0",
@@ -817,7 +1007,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"id\":\"billboard\"}"
+    "PayloadJson": "{\"id\":\"billboard\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b__1_1b_spot_okoye__Actions__0",
@@ -837,7 +1029,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"id\":\"okoye\",\"sequence\":\"1_1b_okoye\",\"Location\":{\"X\":5370,\"Y\":3100,\"Z\":330},\"reach\":0,\"cone\":0.9,\"frame\":0.8,\"minDist\":4,\"halfWidth\":2.5}"
+    "PayloadJson": "{\"id\":\"okoye\",\"sequence\":\"1_1b_okoye\",\"Location\":{\"X\":5370,\"Y\":3100,\"Z\":330},\"reach\":0,\"cone\":0.9,\"frame\":0.8,\"minDist\":4,\"halfWidth\":2.5}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b__1_1b_spot_okoye__OnExit__0",
@@ -857,7 +1051,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"id\":\"okoye\"}"
+    "PayloadJson": "{\"id\":\"okoye\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b__1_1b_main_corner__Actions__0",
@@ -877,7 +1073,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b__1_1b_crossed__Actions__0",
@@ -897,7 +1095,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b__1_1b_okoye_door__Actions__0",
@@ -917,7 +1117,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2__1_2_greet__Actions__0",
@@ -937,7 +1139,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2__1_2_take__Actions__0",
@@ -957,7 +1161,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2__1_2_screen__Actions__0",
@@ -977,7 +1183,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2__1_2_screen__Actions__1",
@@ -997,7 +1205,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2__1_2_bench__Actions__0",
@@ -1017,7 +1227,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2__1_2_bench__Actions__1",
@@ -1037,7 +1249,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_june__Actions__0",
@@ -1057,7 +1271,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_june__Actions__1",
@@ -1077,7 +1293,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_milo__Actions__0",
@@ -1097,7 +1315,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_milo__Actions__1",
@@ -1117,7 +1337,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_june_ack__Actions__0",
@@ -1137,7 +1359,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"who\":\"june\"}"
+    "PayloadJson": "{\"who\":\"june\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_milo_ack__Actions__0",
@@ -1157,7 +1381,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"who\":\"milo\"}"
+    "PayloadJson": "{\"who\":\"milo\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_dana_ack__Actions__0",
@@ -1177,7 +1403,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"who\":\"dana\"}"
+    "PayloadJson": "{\"who\":\"dana\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_peter_ack__Actions__0",
@@ -1197,7 +1425,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": "{\"who\":\"peter\"}"
+    "PayloadJson": "{\"who\":\"peter\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_star_a__Actions__0",
@@ -1217,7 +1447,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_star_b__Actions__0",
@@ -1237,7 +1469,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_plates__Actions__0",
@@ -1257,7 +1491,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_plates__Actions__1",
@@ -1277,7 +1513,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_table_plates__Actions__0",
@@ -1297,7 +1535,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_table_plates__Actions__1",
@@ -1317,7 +1557,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_table_plates__Actions__2",
@@ -1337,7 +1579,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_badge__Actions__0",
@@ -1357,7 +1601,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_fridge__Actions__0",
@@ -1377,7 +1623,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_fridge__Actions__1",
@@ -1397,7 +1645,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_fridge_seen__Actions__0",
@@ -1417,7 +1667,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_fridge_seen__Actions__1",
@@ -1437,7 +1689,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_table_squash__Actions__0",
@@ -1457,7 +1711,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_table_squash__Actions__1",
@@ -1477,7 +1733,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_table_squash__Actions__2",
@@ -1497,7 +1755,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4__1_4_back_door__Actions__0",
@@ -1517,7 +1777,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_call__OnAnswer__0",
@@ -1537,7 +1799,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_call__OnMissed__0",
@@ -1557,7 +1821,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_call__OnEnd__0",
@@ -1577,7 +1843,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_june_star__SequenceOnEnd__0",
@@ -1597,7 +1865,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_milo_straps__SequenceOnEnd__0",
@@ -1617,7 +1887,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_milo_straps__SequenceOnEnd__1",
@@ -1637,7 +1909,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_milo_straps__SequenceOnEnd__2",
@@ -1657,6 +1931,8 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "PayloadJson": ""
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
   }
 ]
