@@ -1469,7 +1469,7 @@
     "WaitTrigger": "",
     "WaitEvent": "",
     "WaitFlag": "1_5_window_seen",
-    "WaitTimeout": 150,
+    "WaitTimeout": 40,
     "Condition": "",
     "Choices": ""
   },
@@ -1772,7 +1772,7 @@
     "Voice": "S_1_6_130_sound",
     "Sound": "",
     "Delay": 0,
-    "Duration": 2.3,
+    "Duration": 4.6,
     "Volume": 1,
     "WaitTrigger": "",
     "WaitEvent": "",

@@ -786,10 +786,10 @@
     "Mark": "apt_couch",
     "Location": {
       "X": 10,
-      "Y": -65,
-      "Z": 45
+      "Y": -55,
+      "Z": 70
     },
-    "RadiusCm": 50,
+    "RadiusCm": 75,
     "Prompt": "Lie down",
     "Examine": "",
     "Sound": "",
@@ -926,10 +926,10 @@
     "Mark": "apt_couch",
     "Location": {
       "X": 10,
-      "Y": -65,
-      "Z": 45
+      "Y": -55,
+      "Z": 70
     },
-    "RadiusCm": 50,
+    "RadiusCm": 75,
     "Prompt": "Sit down",
     "Examine": "",
     "Sound": "",

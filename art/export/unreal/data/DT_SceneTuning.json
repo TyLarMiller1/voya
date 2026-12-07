@@ -2312,6 +2312,14 @@
     "Note": "the suit's chest static brightens to this (0.45 at rest)"
   },
   {
+    "Name": "1_5__lineStepsWaitVolume",
+    "Scene": "1_5",
+    "Key": "lineStepsWaitVolume",
+    "Value": 0.55,
+    "Unit": "ratio",
+    "Note": "his steps and breath on the speaker while the call waits for her at the window (1_5_090 waitFor): the line stays alive"
+  },
+  {
     "Name": "1_5__fridgeStop",
     "Scene": "1_5",
     "Key": "fridgeStop",

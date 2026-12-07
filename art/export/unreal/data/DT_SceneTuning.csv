@@ -288,6 +288,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_5__figureNeckUp,1_5,figureNeckUp,12,deg,and its neck
 1_5__suitRate,1_5,suitRate,1.07,ratio,the suit's standby hiss rises this much (playback rate) once she has seen it
 1_5__suitGain,1_5,suitGain,0.62,ratio,the suit's chest static brightens to this (0.45 at rest)
+1_5__lineStepsWaitVolume,1_5,lineStepsWaitVolume,0.55,ratio,his steps and breath on the speaker while the call waits for her at the window (1_5_090 waitFor): the line stays alive
 1_5__fridgeStop,1_5,fridgeStop,2.2,s,after she sees it the fridge's compressor cuts out: the room goes quieter
 1_5__figureScreenGain,1_5,figureScreenGain,1.5,ratio,"the figure's chest and back static, its own bright copy: a lit box in the lamp's pool that reads from three floors up (FEEL p4r1 #2)"
 1_6__ringDelay,1_6,ringDelay,2.2,s,"the opening's glide lands, then this long before the phone rings on the table"

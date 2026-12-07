@@ -35,6 +35,13 @@ export const SUIT = {
   viewRate: 5,
   /** Camera pitch (rad) at which the box is fully raised (looking down) or gone (looking up). */
   lookPitch: 0.9,
+  /**
+   * First light: after a switch-on (not an instant restore) the picture comes up bright, at least
+   * firstLightLevel, and eases down to the scene's strength over firstLight s (its cold spill on
+   * the ground with it), so the suit is a presence the player notices without a caption.
+   */
+  firstLight: 2.6,
+  firstLightLevel: 0.8,
 } as const;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -159,6 +166,19 @@ export function powerOnCurve(t: number, auto: boolean): number {
 /** Total time of a switch-on (s). */
 export function powerOnLength(auto: boolean): number {
   return SUIT.powerOn + (auto ? SUIT.autoStutter : 0);
+}
+
+/**
+ * The first-light boost at `t` s after the picture has opened (0 before, 1 at its brightest): held
+ * a beat, then eased out (smoothstep) over SUIT.firstLight. The picture's strength is
+ * strength + (max(firstLightLevel, strength) - strength) * firstLightBoost(t).
+ */
+export function firstLightBoost(t: number): number {
+  if (t < 0) return 1;
+  const u = t / SUIT.firstLight;
+  if (u >= 1) return 0;
+  const k = clamp01((u - 0.15) / 0.85);
+  return 1 - k * k * (3 - 2 * k);
 }
 
 /** forceShift's envelope at `u` (0..1 of its length): eases in, holds, eases out. */

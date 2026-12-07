@@ -1386,12 +1386,12 @@
       "Y": 3285,
       "Z": 15
     },
-    "Yaw": 138.9132,
-    "MeshYaw": 48.9132,
+    "Yaw": 120.0184,
+    "MeshYaw": 30.0184,
     "HasFace": true,
     "FaceLocation": {
-      "X": 4400,
-      "Y": 4000,
+      "X": 4570,
+      "Y": 4410,
       "Z": 15
     },
     "Model": "",
@@ -1401,7 +1401,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "Okoye's step: 1.3 opens here (the chase ends here)"
+    "Note": "Okoye's step: 1.3 opens here (the chase ends here); she faces east along Main, the scaffold corner ahead (spawn default yaw -120)"
   },
   {
     "Name": "1_3__route_main_corner",

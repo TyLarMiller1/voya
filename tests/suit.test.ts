@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SuitOverlay } from '../src/suit/SuitOverlay';
 import type { GameContext } from '../src/core/Game';
 import type { GameScene } from '../src/core/BaseScene';
-import { FlickerClock, SUIT, SuitRandom, flickerShape, humThreatGain, powerOnCurve, powerOnLength, seedOf, shiftShape, suitLook, suitThreat } from '../src/suit/suitLogic';
+import { FlickerClock, SUIT, SuitRandom, firstLightBoost, flickerShape, humThreatGain, powerOnCurve, powerOnLength, seedOf, shiftShape, suitLook, suitThreat } from '../src/suit/suitLogic';
 import { threatDb } from '../src/audio/threatCurve';
 import { checkData } from '../src/data/validate';
 import { readGameData, sceneModuleFiles } from '../vite.config';
@@ -150,5 +150,33 @@ describe('SuitOverlay: a scene row before enter(), and an instant switch-on for 
     expect(s.powerNow).toBe(0);
     expect(played).toEqual(['sfx.suit.on']);
     expect(power).toEqual([{ on: true, auto: true }]);
+  });
+
+  it('first light: a switch-on comes up at firstLightLevel and settles to the strength; an instant one does not', () => {
+    expect(firstLightBoost(-0.1)).toBe(1);
+    expect(firstLightBoost(0)).toBe(1);
+    expect(firstLightBoost(SUIT.firstLight * 0.5)).toBeGreaterThan(0);
+    expect(firstLightBoost(SUIT.firstLight * 0.5)).toBeLessThan(1);
+    expect(firstLightBoost(SUIT.firstLight)).toBe(0);
+    const run = (instant: boolean) => {
+      const { s } = overlay();
+      const cam = {};
+      const ctx = { state: 'playing', settings: { get: () => false }, activeCamera: cam, player: { camera: cam, pitch: 0 }, input: { wasPressed: () => false }, audio: { play: () => null }, renderer: { setSuit: () => {} } } as unknown as GameContext;
+      s.prepareScene(scene({ on: false, strength: 0.35 }));
+      s.switchOn({ instant });
+      const at: number[] = [];
+      for (let f = 0; f < 60 * 5; f++) {
+        s.update(1 / 60, ctx);
+        if (f === Math.round(60 * (powerOnLength(false) + 0.2))) at.push(s.level);
+        if (f === 60 * 5 - 1) at.push(s.level);
+      }
+      return at;
+    };
+    const [bright, rest] = run(false);
+    expect(bright).toBeGreaterThan(SUIT.firstLightLevel * 0.8);
+    expect(rest).toBeCloseTo(0.35 * 0.85, 3);
+    const [i0, i1] = run(true);
+    expect(i0).toBeCloseTo(0.35 * 0.85, 3);
+    expect(i1).toBeCloseTo(0.35 * 0.85, 3);
   });
 });

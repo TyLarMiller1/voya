@@ -6,6 +6,7 @@ import {
   FlickerClock,
   SUIT,
   SuitRandom,
+  firstLightBoost,
   flickerShape,
   humThreatGain,
   powerOnCurve,
@@ -46,7 +47,9 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
  * API:
  *  - `switchOn({ auto, instant })` / `switchOff()` / `isOn`: power (the tube opens from a line; `auto`:
  *    it switched itself on, two false starts first; `sfx.suit.on` / `sfx.suit.off`, captioned;
- *    `instant`: already on, for a restore: full power, silent, uncaptioned).
+ *    `instant`: already on, for a restore: full power, silent, uncaptioned). After a real switch-on
+ *    the picture's "first light": up at SUIT.firstLightLevel (or the strength, if higher) and eased
+ *    down to the strength over SUIT.firstLight s, its cold spill on the ground with it (firstLightBoost).
  *    Trigger action / cutscene event `{ "do": "suit", "on": true, "auto": true }`.
  *  - `setStrength(x, seconds?)`: 0..1 over `seconds` (linear).
  *  - `setThreat(owner, d | null)`: the distance of an eater; the nearest of all owners counts
@@ -104,6 +107,8 @@ export class SuitOverlay implements System {
   private dropBackAt = -1;
   private shiftAt = -1;
   private shiftLen = 0;
+  /** Scene time of the last real switch-on (first light runs from it; -1 none). */
+  private firstAt = -1;
   private cutK = 1;
   private hum: AudioHandle | null = null;
   /** Live values, for scenes and the debug overlay. */
@@ -161,7 +166,7 @@ export class SuitOverlay implements System {
     this.power = this.on ? 1 : 0;
     this.powerAt = -1;
     this.view = 0;
-    this.flickAt = this.dropUntil = this.dropBackAt = this.shiftAt = -1;
+    this.flickAt = this.dropUntil = this.dropBackAt = this.shiftAt = this.firstAt = -1;
     this.cutK = 1;
     this.hum = null;
     this.levelNow = this.flickNow = 0;
@@ -199,6 +204,7 @@ export class SuitOverlay implements System {
     this.powerAuto = !!o.auto;
     this.powerFrom = this.power;
     this.powerAt = this.t;
+    this.firstAt = this.t;
     this.ctx.audio.play(SUIT_AUDIO.on, { volume: 0.9, reverb: 0 });
     this.ctx.events.emit('suit:power', { on: true, auto: this.powerAuto });
   }
@@ -327,7 +333,14 @@ export class SuitOverlay implements System {
     const step = SUIT.viewRate * dt;
     this.view += viewTo > this.view ? Math.min(step, viewTo - this.view) : -Math.min(step, this.view - viewTo);
 
-    const level = this.strength * dropK * this.cutK * flickMul * (0.85 + 0.35 * this.threatK);
+    // first light: the picture comes up bright after a switch-on and settles to the scene's strength
+    let shownStrength = this.strength;
+    if (this.firstAt >= 0) {
+      const b = this.on ? firstLightBoost(t - this.firstAt - powerOnLength(this.powerAuto)) : 0;
+      if (b <= 0 && t - this.firstAt > powerOnLength(this.powerAuto)) this.firstAt = -1;
+      shownStrength += (Math.max(SUIT.firstLightLevel, this.strength) - this.strength) * b;
+    }
+    const level = shownStrength * dropK * this.cutK * flickMul * (0.85 + 0.35 * this.threatK);
     this.levelNow = level * this.power;
     this.flickNow = jolt;
     const shown = this.view * (this.power > 0 || this.on ? 1 : 0);

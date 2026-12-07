@@ -30466,13 +30466,13 @@
     "Asset": "model.city.bin_bags",
     "Mesh": "SM_BinBags",
     "Location": {
-      "X": 2560,
-      "Y": 4700,
+      "X": 2370,
+      "Y": 4470,
       "Z": 15
     },
     "Rotation": {
       "Pitch": 0,
-      "Yaw": 60,
+      "Yaw": 15,
       "Roll": 0
     },
     "Scale": {
@@ -30495,7 +30495,7 @@
     "RowName": "",
     "Tag": "scaffold",
     "CullCellCm": 600,
-    "Cell": "7_-5"
+    "Cell": "7_-4"
   },
   {
     "Name": "curfew_route_lamp_harlow_33",
