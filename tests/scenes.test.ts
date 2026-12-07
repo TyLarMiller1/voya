@@ -531,7 +531,7 @@ describe('scene change from a trigger (review repro: exit door overlapping a dia
     ];
     const sceneA = { id: 'start', scene: {}, def: { triggers: defs }, enter() {}, update() {}, exit() {}, dispose() {} };
     sm.current = sceneA as unknown as typeof sm.current;
-    triggers.onSceneEnter(sceneA as never);
+    triggers.prepareScene(sceneA as never);
     const fired: string[] = [];
     events.on('trigger:enter', (p) => fired.push(`${p.id}@${sm.current?.id ?? 'null'}`));
 

@@ -79,7 +79,7 @@ const SLAM_CONTACT = 0.35;
 const SLAM_AIM_Y = 1.4;
 /** Margin (m) the figure keeps inside the pane's sides as it follows her along the sill. */
 const SLAM_PANE_MARGIN = 0.3;
-/** Where in `slamRecoil` her fall lands (the thud): she goes back first, then down. */
+/** Where in `slamFallTime` her fall lands (the thud): she goes back first, then down. */
 const SLAM_FALL_LAND = 1.6;
 
 /** The hit's knock through her view, `t` s after it: 1 at its first crest, ~14 Hz, rung down by ~0.35 s. */
@@ -87,10 +87,10 @@ function slamKnock(t: number): number {
   return Math.exp(-t / 0.09) * Math.sin(t * 2 * Math.PI * 14) * 1.2;
 }
 
-/** Her head snapping back from the glass on the hit (radians of pitch, eased over 0.2 s). */
-function slamRecoil(t: number): number {
+/** Her head snapping back from the glass on the hit, eased over 0.2 s, to `amp` radians (1_7 tuning slamRecoil). */
+function slamRecoil(t: number, amp: number): number {
   const u = Math.min(1, t / 0.2);
-  return 0.06 * u * (2 - u);
+  return amp * u * (2 - u);
 }
 
 export default class LongNight extends BaseScene {
@@ -168,6 +168,8 @@ export default class LongNight extends BaseScene {
   private bleedOn = false;
   /** The scare library's flicker level on the landing bulb (1 when none runs). */
   private scareK = 1;
+  /** Where on the pane she must look for the slam (scareTargets 1_7_window `at`). */
+  private readonly slamLook = new THREE.Vector3();
 
   // ---- sound
   private beds: { h: AudioHandle; vol: number }[] = [];
@@ -204,8 +206,10 @@ export default class LongNight extends BaseScene {
     t('dozeAfter', 35); t('timeCutBlack', 3.2); t('suitAfter', 9); t('suitWarnToBurst', 1.3); t('suitPostStatic', 0.22);
     t('suitDieAfter', 3); t('dawnAfter', 6); t('dawnRamp', 7); t('slamLookDot', 0.8); t('slamLookHold', 0.7);
     t('windowNudge', 30); t('bedRoom', 0.07);
+    t('timeCutBeds', 0.35); t('timeCutBedsFade', 2); t('timeCutFade', 2.2); t('unpluggedBeds', 0.6); t('unpluggedBedsFade', 0.6);
+    t('couchPitch', -4.584); t('slamRecoil', 3.438);
     t('peepEndYaw', 40); t('peepSeenDot', 0.6); t('slamLean', 0.45); t('slamHeadLean', 0.12); t('slamJolt', 1.25);
-    t('slamRecoil', 0.4); t('slamRecoilBack', 0.45); t('slamRecoilPitch', 10); t('slamRecoilRoll', 5);
+    t('slamFallTime', 0.4); t('slamRecoilBack', 0.45); t('slamRecoilPitch', 10); t('slamRecoilRoll', 5);
     t('slamFallDrop', 0.75); t('slamFallHold', 0.8); t('slamCutBlow', 0.45);
 
     this.set = new ApartmentSet(this, ctx, 'night');
@@ -322,11 +326,13 @@ export default class LongNight extends BaseScene {
     // what the scare library acts on (scares.json 1_7_*): the landing bulb (the scene animates it:
     // the library's level is multiplied in), the window's pane and the figure posed outside it
     this.scareK = 1;
-    const bp = this.setEntry('apartment_landing', 'landing_bulb')?.pos ?? [1.6, 2.5, 3.25];
-    ctx.scares.target('1_7_landing_bulb', { onLevel: (k: number) => (this.scareK = k), at: new THREE.Vector3(bp[0], bp[1] - 0.3, bp[2]) });
-    const pane = this.scene.getObjectByName('emit_glass');
-    const sp = this.soundAt('window_slam').pos;
-    if (pane) ctx.scares.target('1_7_window', { pane, figure: this.slamFigure, at: new THREE.Vector3(sp[0], sp[1], sp[2]) });
+    // (their shapes are scenes.json 1_7 scareTargets: the fitting's point, the pane's mesh, the look point)
+    const bulb = this.scareTargetDef('1_7_landing_bulb');
+    ctx.scares.target('1_7_landing_bulb', { onLevel: (k: number) => (this.scareK = k), at: bulb.at ?? undefined });
+    const win = this.scareTargetDef('1_7_window');
+    const pane = win.pane ? this.scene.getObjectByName(win.pane) : undefined;
+    if (win.at) this.slamLook.copy(win.at);
+    if (pane) ctx.scares.target('1_7_window', { pane, figure: this.slamFigure, at: win.at ?? undefined });
     // the pane's width, for the figure to follow her along the sill (its glass is world-space geometry)
     const fx = this.mark('apt_slam_figure').pos[0];
     this.paneX0 = this.paneX1 = fx;
@@ -592,7 +598,7 @@ export default class LongNight extends BaseScene {
     this.buzz?.setVolume(this.buzzVol, 1);
     const sp = this.def.spawns?.couch;
     if (sp) ctx.player.teleport(sp.pos, sp.yaw);
-    ctx.player.pitch = -0.08;
+    ctx.player.pitch = THREE.MathUtils.degToRad(this.n.couchPitch);
     void ctx.fade.to(0, 2.6);
     if (!(await this.wait(this.n.suitAfter))) return;
     void this.suitWakes(ctx);
@@ -600,8 +606,8 @@ export default class LongNight extends BaseScene {
 
   /** Black, the LED clock rolling on to `minutes`, the room's sound held low. */
   private async timeCut(ctx: GameContext, minutes: number): Promise<boolean> {
-    for (const b of this.beds) b.h.setVolume(b.vol * 0.35, 2);
-    await ctx.fade.to(1, 2.2);
+    for (const b of this.beds) b.h.setVolume(b.vol * this.n.timeCutBeds, this.n.timeCutBedsFade);
+    await ctx.fade.to(1, this.n.timeCutFade);
     if (!this.alive) return false;
     this.clock.runTo(minutes, this.n.timeCutBlack);
     this.clock.glow = 1;
@@ -642,7 +648,7 @@ export default class LongNight extends BaseScene {
     if (this.suitScreen) this.screenGain(this.suitScreen, 0);
     ctx.renderer.setStatic('1_7_suit', 0);
     // and the room is quieter than it has been all night
-    for (const b of this.beds) b.h.setVolume(b.vol * 0.6, 0.6);
+    for (const b of this.beds) b.h.setVolume(b.vol * this.n.unpluggedBeds, this.n.unpluggedBedsFade);
     if (!(await this.wait(this.n.dawnAfter))) return;
     void this.toDawn(ctx);
   }
@@ -724,15 +730,15 @@ export default class LongNight extends BaseScene {
     this.joltT = 0;
     ctx.audio.bodyFoley('gasp');
     const played = ctx.scares.play('1_7_window_slam');
-    // she reels back and goes down: `slamRecoil` s back off the glass (`slamRecoilBack` m, her
+    // she reels back and goes down: `slamFallTime` s back off the glass (`slamRecoilBack` m, her
     // head up `slamRecoilPitch`, rolled `slamRecoilRoll`), her legs going under her (`slamFallDrop`
     // m lower, landing a beat later), looking up at the window
     if (!(await this.wait(0.12))) return;
     const back = this.n.slamRecoilBack;
     this.camC.set(this.camB.x + 0.06, this.camB.y - this.n.slamFallDrop, this.camB.z + back);
-    const win = this.soundAt('window_slam').pos;
+    const win = this.slamLook;
     this.angC.set(
-      Math.max(this.angB.x + THREE.MathUtils.degToRad(this.n.slamRecoilPitch), Math.atan2(win[1] - this.camC.y, this.camC.z - win[2])),
+      Math.max(this.angB.x + THREE.MathUtils.degToRad(this.n.slamRecoilPitch), Math.atan2(win.y - this.camC.y, this.camC.z - win.z)),
       this.angB.y - 0.05,
       THREE.MathUtils.degToRad(this.n.slamRecoilRoll),
     );
@@ -740,11 +746,11 @@ export default class LongNight extends BaseScene {
     this.fallThud = false;
     ctx.audio.bodyFoley('stumble');
     // on the floor: the window empty above her, held; then a last blow on the glass and a hard cut
-    if (!(await this.wait(this.n.slamRecoil * SLAM_FALL_LAND))) return;
+    if (!(await this.wait(this.n.slamFallTime * SLAM_FALL_LAND))) return;
     if (!(await this.wait(this.n.slamFallHold))) return;
     if (!(await played) && this.alive) this.slamFigure.visible = false;
     if (!this.alive) return;
-    this.playSound('sfx.scare.slam', { position: _w.set(win[0], win[1], win[2]), volume: this.n.slamCutBlow });
+    this.playSound('sfx.scare.slam', { position: _w.copy(win), volume: this.n.slamCutBlow });
     ctx.fade.cut(1);
     for (const b of this.beds) b.h.setVolume(0, 0.12);
     this.birds?.setVolume(0, 0.12);
@@ -846,8 +852,7 @@ export default class LongNight extends BaseScene {
     // at the glass
     if (this.stage === 'dawn') {
       ctx.player.camera.getWorldDirection(_v);
-      const win = this.soundAt('window_slam').pos;
-      _w.set(win[0], win[1], win[2]).sub(ctx.player.camera.getWorldPosition(_w2)).normalize();
+      _w.copy(this.slamLook).sub(ctx.player.camera.getWorldPosition(_w2)).normalize();
       const facing = _v.dot(_w) > this.n.slamLookDot;
       this.windowLookT = this.nearWindow && facing && this.dawnK >= 1 ? this.windowLookT + dt : 0;
       if (this.windowLookT > this.n.slamLookHold) void this.slam(ctx);
@@ -860,7 +865,7 @@ export default class LongNight extends BaseScene {
 
   /**
    * Jump 2's scripted eye (controlsCamera is off): the lean (camA -> camB, smoothstep over
-   * `slamLean`), the fall (camB -> camC: back and up fast, ease-out over `slamRecoil`; down
+   * `slamLean`), the fall (camB -> camC: back and up fast, ease-out over `slamFallTime`; down
    * slower, landing at SLAM_FALL_LAND of it with the thud), plus the hit's knock (~14 Hz, gone by
    * ~0.35 s; half under REDUCE FLASHING) and her head snapping back off the glass.
    */
@@ -880,7 +885,7 @@ export default class LongNight extends BaseScene {
       az = this.angA.z + (this.angB.z - this.angA.z) * k;
     } else if (this.fallT >= 0) {
       this.fallT += dt;
-      const dur = Math.max(0.1, this.n.slamRecoil);
+      const dur = Math.max(0.1, this.n.slamFallTime);
       // back and up: fast, eased out
       const ub = Math.min(1, this.fallT / dur);
       const kb = 1 - (1 - ub) * (1 - ub) * (1 - ub);
@@ -901,7 +906,7 @@ export default class LongNight extends BaseScene {
     if (this.joltT >= 0) {
       this.joltT += dt;
       const amp = THREE.MathUtils.degToRad(this.n.slamJolt) * (ctx.settings.get('reduceFlashing') ? 0.5 : 1);
-      ax += amp * slamKnock(this.joltT) + slamRecoil(this.joltT);
+      ax += amp * slamKnock(this.joltT) + slamRecoil(this.joltT, THREE.MathUtils.degToRad(this.n.slamRecoil));
       ay += 0.6 * amp * slamKnock(this.joltT + 0.03);
       if (this.joltT > 0.6) this.joltT = -1;
     }

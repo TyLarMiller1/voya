@@ -1619,7 +1619,7 @@ export default class TestRoom extends BaseScene {
    */
   private cineRimOn = false;
   private cineRim = 0;
-  private readonly windowHome = new THREE.Vector3(...(this.lightDef('window').pos ?? [-3.8, 2.1, 3.3]));
+  private readonly windowHome = new THREE.Vector3(...(this.lightDef('window').pos ?? [0, 0, 0])); // no copy of the row: an absent light warns (lightDef)
   private readonly windowColor = new THREE.Color(this.lightDef('window').color);
   private readonly windowReach = this.lightDef('window').range ?? 7;
   private readonly rimColor = new THREE.Color(RIM_COLOR);

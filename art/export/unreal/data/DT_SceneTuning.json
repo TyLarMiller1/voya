@@ -1664,6 +1664,14 @@
     "Note": "the suit coming on to Peter's call ringing"
   },
   {
+    "Name": "1_3__callResumeAfter",
+    "Scene": "1_3",
+    "Key": "callResumeAfter",
+    "Value": 2.5,
+    "Unit": "s",
+    "Note": "a checkpoint restore that cut Peter's call short: he rings again this long after the entry and the call picks up at the line she was hearing"
+  },
+  {
     "Name": "1_3__windowsOutFrom",
     "Scene": "1_3",
     "Key": "windowsOutFrom",
@@ -1790,6 +1798,22 @@
     "Value": 2.4,
     "Unit": "s",
     "Note": "the empty street held before she turns back"
+  },
+  {
+    "Name": "1_3__glassLean",
+    "Scene": "1_3",
+    "Key": "glassLean",
+    "Value": 55,
+    "Unit": "cm",
+    "Note": "Jump 1: as her eyes come up from the lock she leans in until her eye is this far from the door's glass (never back): the pane fills the view, the figure over her shoulder reads"
+  },
+  {
+    "Name": "1_3__doorHushDb",
+    "Scene": "1_3",
+    "Key": "doorHushDb",
+    "Value": -11,
+    "Unit": "dB",
+    "Note": "Jump 1: the street's beds (rain, wind, tubes, sirens' rest) cut this far for the door beat, from her suit's drop to the whip-round: the silence before the scare, felt (her breath and body stay)"
   },
   {
     "Name": "1_3__blackHold",
@@ -2216,6 +2240,38 @@
     "Note": "the tea's steam"
   },
   {
+    "Name": "1_5__tvCardIdent",
+    "Scene": "1_5",
+    "Key": "tvCardIdent",
+    "Value": 7.5,
+    "Unit": "s",
+    "Note": "the set that will not turn off: the channel ident card's hold, the first card of its night cycle"
+  },
+  {
+    "Name": "1_5__tvCardUnity",
+    "Scene": "1_5",
+    "Key": "tvCardUnity",
+    "Value": 6.2,
+    "Unit": "s",
+    "Note": "the Unity Night card's hold"
+  },
+  {
+    "Name": "1_5__tvCardIdentAgain",
+    "Scene": "1_5",
+    "Key": "tvCardIdentAgain",
+    "Value": 5.4,
+    "Unit": "s",
+    "Note": "the ident again, shorter (the cycle never repeats evenly)"
+  },
+  {
+    "Name": "1_5__tvCardCount",
+    "Scene": "1_5",
+    "Key": "tvCardCount",
+    "Value": 6.8,
+    "Unit": "s",
+    "Note": "the countdown card's hold, then back to the ident"
+  },
+  {
     "Name": "1_5__figureHeadUp",
     "Scene": "1_5",
     "Key": "figureHeadUp",
@@ -2318,6 +2374,38 @@
     "Value": 0.45,
     "Unit": "ratio",
     "Note": "the tea's steam"
+  },
+  {
+    "Name": "1_6__tvCardIdent",
+    "Scene": "1_6",
+    "Key": "tvCardIdent",
+    "Value": 7.5,
+    "Unit": "s",
+    "Note": "the set that will not turn off: the channel ident card's hold, the first card of its night cycle"
+  },
+  {
+    "Name": "1_6__tvCardUnity",
+    "Scene": "1_6",
+    "Key": "tvCardUnity",
+    "Value": 6.2,
+    "Unit": "s",
+    "Note": "the Unity Night card's hold"
+  },
+  {
+    "Name": "1_6__tvCardIdentAgain",
+    "Scene": "1_6",
+    "Key": "tvCardIdentAgain",
+    "Value": 5.4,
+    "Unit": "s",
+    "Note": "the ident again, shorter (the cycle never repeats evenly)"
+  },
+  {
+    "Name": "1_6__tvCardCount",
+    "Scene": "1_6",
+    "Key": "tvCardCount",
+    "Value": 6.8,
+    "Unit": "s",
+    "Note": "the countdown card's hold, then back to the ident"
   },
   {
     "Name": "1_6__lineStatic",
@@ -2541,7 +2629,7 @@
     "Key": "peepAutoBlink",
     "Value": 8,
     "Unit": "s",
-    "Note": "she blinks on her own this long into the look-through"
+    "Note": "she blinks on her own this long after the thing was first in the lens (peepSeenDot), never before she has seen it"
   },
   {
     "Name": "1_7__peepFoundHold",
@@ -2648,14 +2736,6 @@
     "Note": "held that long"
   },
   {
-    "Name": "1_7__slamToBlack",
-    "Scene": "1_7",
-    "Key": "slamToBlack",
-    "Value": 2.4,
-    "Unit": "s",
-    "Note": "after the slam: she falls back, the picture goes"
-  },
-  {
     "Name": "1_7__windowNudge",
     "Scene": "1_7",
     "Key": "windowNudge",
@@ -2670,6 +2750,158 @@
     "Value": 0.07,
     "Unit": "ratio",
     "Note": "room air at night (linear)"
+  },
+  {
+    "Name": "1_7__timeCutBeds",
+    "Scene": "1_7",
+    "Key": "timeCutBeds",
+    "Value": 0.35,
+    "Unit": "ratio",
+    "Note": "a time cut: the room's beds sink to this share of their levels as the picture goes to black"
+  },
+  {
+    "Name": "1_7__timeCutBedsFade",
+    "Scene": "1_7",
+    "Key": "timeCutBedsFade",
+    "Value": 2,
+    "Unit": "s",
+    "Note": "over this long"
+  },
+  {
+    "Name": "1_7__timeCutFade",
+    "Scene": "1_7",
+    "Key": "timeCutFade",
+    "Value": 2.2,
+    "Unit": "s",
+    "Note": "the fade to black into a time cut"
+  },
+  {
+    "Name": "1_7__unpluggedBeds",
+    "Scene": "1_7",
+    "Key": "unpluggedBeds",
+    "Value": 0.6,
+    "Unit": "ratio",
+    "Note": "after the suit dies: the room's beds at this share, quieter than they have been all night"
+  },
+  {
+    "Name": "1_7__unpluggedBedsFade",
+    "Scene": "1_7",
+    "Key": "unpluggedBedsFade",
+    "Value": 0.6,
+    "Unit": "s",
+    "Note": "over this long"
+  },
+  {
+    "Name": "1_7__couchPitch",
+    "Scene": "1_7",
+    "Key": "couchPitch",
+    "Value": -4.584,
+    "Unit": "deg",
+    "Note": "after the first time cut, her eyes on the room from by the couch, a little down"
+  },
+  {
+    "Name": "1_7__slamRecoil",
+    "Scene": "1_7",
+    "Key": "slamRecoil",
+    "Value": 3.438,
+    "Unit": "deg",
+    "Note": "Jump 2: her head snaps back from the glass by this much as the figure hits"
+  },
+  {
+    "Name": "1_7__peepEndYaw",
+    "Scene": "1_7",
+    "Key": "peepEndYaw",
+    "Value": 40,
+    "Unit": "deg",
+    "Note": "the eye at the peephole favours the landing's east end (the stairs' way) by this much: the lens opens turned toward it and her look ranges round it, so the thing at the end is in the fisheye, not on its rim"
+  },
+  {
+    "Name": "1_7__slamLean",
+    "Scene": "1_7",
+    "Key": "slamLean",
+    "Value": 0.45,
+    "Unit": "s",
+    "Note": "Jump 2: her lean in to the glass (to apt_slam_lean) before the hit"
+  },
+  {
+    "Name": "1_7__peepSeenDot",
+    "Scene": "1_7",
+    "Key": "peepSeenDot",
+    "Value": 0.6,
+    "Unit": "ratio",
+    "Note": "the peephole: the thing counts as in the lens once her look is within this dot of it (~53 deg); peepAutoBlink counts from then, never before"
+  },
+  {
+    "Name": "1_7__slamHeadLean",
+    "Scene": "1_7",
+    "Key": "slamHeadLean",
+    "Value": 12,
+    "Unit": "cm",
+    "Note": "Jump 2: her head on over the radiator past her feet as she leans in (her eye ~0.45 m from the glass)"
+  },
+  {
+    "Name": "1_7__slamFallTime",
+    "Scene": "1_7",
+    "Key": "slamFallTime",
+    "Value": 0.4,
+    "Unit": "s",
+    "Note": "Jump 2: she reels back off the glass over this long (her fall lands at 1.6x it, with the thud)"
+  },
+  {
+    "Name": "1_7__slamRecoilBack",
+    "Scene": "1_7",
+    "Key": "slamRecoilBack",
+    "Value": 45,
+    "Unit": "cm",
+    "Note": "Jump 2: how far back from the glass she reels"
+  },
+  {
+    "Name": "1_7__slamRecoilPitch",
+    "Scene": "1_7",
+    "Key": "slamRecoilPitch",
+    "Value": 10,
+    "Unit": "deg",
+    "Note": "Jump 2: her head thrown up by at least this much as she goes down (more if that is what it takes to keep the window in view from the floor)"
+  },
+  {
+    "Name": "1_7__slamRecoilRoll",
+    "Scene": "1_7",
+    "Key": "slamRecoilRoll",
+    "Value": 5,
+    "Unit": "deg",
+    "Note": "Jump 2: the roll of her head as she falls"
+  },
+  {
+    "Name": "1_7__slamFallDrop",
+    "Scene": "1_7",
+    "Key": "slamFallDrop",
+    "Value": 75,
+    "Unit": "cm",
+    "Note": "Jump 2: how far her eye drops as her legs go (onto the floor, looking up at the window)"
+  },
+  {
+    "Name": "1_7__slamFallHold",
+    "Scene": "1_7",
+    "Key": "slamFallHold",
+    "Value": 0.8,
+    "Unit": "s",
+    "Note": "Jump 2: held low on the floor under the empty window before the cut"
+  },
+  {
+    "Name": "1_7__slamCutBlow",
+    "Scene": "1_7",
+    "Key": "slamCutBlow",
+    "Value": 0.45,
+    "Unit": "ratio",
+    "Note": "Jump 2: the last blow on the glass the picture cuts to black on (sfx.scare.slam's volume)"
+  },
+  {
+    "Name": "1_7__slamJolt",
+    "Scene": "1_7",
+    "Key": "slamJolt",
+    "Value": 1.25,
+    "Unit": "deg",
+    "Note": "Jump 2: the hit's jolt through her view at its first peak (~4 px at 320x240), rung down in ~0.3 s; half under REDUCE FLASHING"
   },
   {
     "Name": "1_8__eyeSeated",

@@ -3306,12 +3306,12 @@
     "Scene": "1_7",
     "Mark": "apt_hall_figure",
     "Location": {
-      "X": -330,
-      "Y": 475,
+      "X": -350,
+      "Y": 425,
       "Z": 0
     },
-    "Yaw": -89.076,
-    "MeshYaw": -179.076,
+    "Yaw": -84.5077,
+    "MeshYaw": -174.5077,
     "HasFace": true,
     "FaceLocation": {
       "X": -325,
@@ -3325,7 +3325,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "the thing at the end of the landing, just past the bulb's reach, facing her door (seen only through the peephole; gone after the blink)"
+    "Note": "the thing at the end of the landing, just past the bulb's reach, facing her door (seen only through the peephole; gone after the blink). With the eye's lean toward the landing's east end (tuning peepEndYaw) it sits ~29 deg off the lens's axis, ~40 % of the fisheye's radius, not squeezed on its rim"
   },
   {
     "Name": "1_7__apt_charger",
@@ -3384,9 +3384,9 @@
     "Scene": "1_7",
     "Mark": "apt_slam_figure",
     "Location": {
-      "X": 266,
+      "X": 286,
       "Y": -30,
-      "Z": 12
+      "Z": -12
     },
     "Yaw": 180,
     "MeshYaw": 90,
@@ -3394,7 +3394,7 @@
     "FaceLocation": {
       "X": 0,
       "Y": -30,
-      "Z": 12
+      "Z": -12
     },
     "Model": "model.figure",
     "HasGaze": false,
@@ -3403,7 +3403,85 @@
       "Y": 0,
       "Z": 0
     },
-    "Note": "Jump 2: the figure hits the glass from outside, its chest at the pane (8 m above the street: nothing could stand there)"
+    "Note": "Jump 2: the figure hits the glass from outside (8 m above the street: nothing could stand there). Its take A_SuitedFigure_SlamHit presses its palms, face and chest box 0.35 m in front of its feet (art/build_suited_figure.py SLAM_CONTACT), so this mark is 0.35 m behind the pane's outer face (z -2.505) and low enough that the face lands at her eye. x follows her along the sill (longNight.ts, clamped inside the pane)"
+  },
+  {
+    "Name": "1_7__apt_slam_lean",
+    "Scene": "1_7",
+    "Mark": "apt_slam_lean",
+    "Location": {
+      "X": 195,
+      "Y": -30,
+      "Z": 0
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Jump 2: where her feet go as she leans in to look out between the slats, the beat before the hit (her eye ~0.55 m from the glass, the radiator's front at her shins); only z is used, she keeps her x"
+  },
+  {
+    "Name": "1_7__apt_slam_look",
+    "Scene": "1_7",
+    "Mark": "apt_slam_look",
+    "Location": {
+      "X": 250,
+      "Y": -30,
+      "Z": 145
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Jump 2: the point on the window's pane she has to look at from the sill (where the body hits; the slam sound plays there too, sounds.window_slam)"
+  },
+  {
+    "Name": "1_7__apt_landing_bulb",
+    "Scene": "1_7",
+    "Mark": "apt_landing_bulb",
+    "Location": {
+      "X": -325,
+      "Y": 160,
+      "Z": 250
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the landing's bare bulb over her door (sets.json apartment_landing row landing_bulb, its pivot)"
   },
   {
     "Name": "1_8__apt_door",

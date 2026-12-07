@@ -6270,7 +6270,7 @@ const ALLOC_GAME_KB = Number(process.env.ALLOC_GAME_KB) || 16;
 const ALLOC_FRAMES = 180;
 async function allocationRate(browser) {
   const rows = [];
-  for (const scene of ['test_room', '1_2', '1_1b', '1_4', 'p1']) {
+  for (const scene of ['test_room', '1_2', '1_1b', '1_4', 'p1', '1_3', '1_7']) {
     const page = await newPage(browser, `alloc-${scene}`);
     await page.setViewportSize({ width: 640, height: 480 });
     await page.goto(`${BASE}?debug=1&autostart=1&scene=${scene}`);
@@ -9779,6 +9779,149 @@ async function nightLastCall(browser) {
   await page.close();
 }
 
+/**
+ * Night scenes restored from a save (Phase 4 ENG #1, #4): 1.3's Cutler checkpoint crossed in the
+ * middle of Peter's call, then CONTINUE'd (SaveSystem.restore): her suit is already on at full power
+ * (no power-on sound, no false starts: SuitOverlay applies the scene's row before enter(), and the
+ * scene's switchOn({ instant }) stands), what she saw comes back from the save, and Peter rings again
+ * and the call picks up at the line she was hearing, then runs to its end (`1_3_call_done`). Then
+ * 1.5-1.8 each CONTINUE'd from a save at their start: they come up, their suit row holds (off), no
+ * error.
+ */
+async function nightCheckpointRestores(browser) {
+  const page = await newPage(browser, 'night-restores');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_3`);
+  const loaded = await inPlay(page, WAIT * 2);
+  check('night restores: 1.3 loads', loaded && (await page.evaluate(() => window.__game.scenes.current?.id === '1_3')));
+  await page.evaluate(() => {
+    const g = window.__game;
+    window.__suitEv = [];
+    window.__sounds = [];
+    window.__saves = [];
+    g.events.on('suit:power', (e) => window.__suitEv.push({ on: e.on, auto: e.auto }));
+    g.events.on('save:written', (e) => window.__saves.push({ scene: e.scene, checkpoint: e.checkpoint }));
+    const a = g.audio;
+    const play = a.play.bind(a);
+    a.play = (id, o) => {
+      window.__sounds.push(id);
+      return play(id, o);
+    };
+  });
+  // the sirens, the suit, Peter's call: answered, a few lines in
+  await aim(page, [51, 0.15, -41], [51, 1.6, -30]);
+  const ringing = await until(page, () => window.__game.dialogue.currentOn('phone') === '1_3_call' && window.__game.dialogue.ringing, null, WAIT * 2);
+  await page.keyboard.press('KeyF');
+  const midCall = await until(page, () => ['1_3_030_peter', '1_3_040_leah'].includes(window.__game.dialogue.currentLine), null, WAIT * 2);
+  // she has seen the alley figure (the alley trigger marks it), then crosses Cutler mid-call: the checkpoint saves
+  await page.evaluate(() => window.__game.flags.set('1_3_saw_figure', true));
+  await aim(page, [51, 0.15, 23], [30, 1.6, 23]);
+  const saved = await until(page, () => window.__saves.some((s) => s.checkpoint === '1_3_cutler'), null, WAIT);
+  const save = await page.evaluate(() => {
+    const g = window.__game;
+    const raw = JSON.parse(localStorage.getItem('distortedLight.save.v1') || 'null');
+    return { raw, line: g.flags.get('1_3_call_line'), done: g.flags.get('1_3_call_done') === true };
+  });
+  check("night restores: 1.3's Cutler checkpoint saves mid-call (the line she was hearing, the call not done)", ringing && midCall && saved && !!save.raw && save.raw.spawn === 'cutler' && typeof save.raw.flags['1_3_call_line'] === 'number' && !save.done, JSON.stringify(save));
+
+  // CONTINUE: restore the checkpoint (in play, through scenes.request)
+  const enters0 = await page.evaluate(() => {
+    const g = window.__game;
+    window.__enters = 0;
+    g.events.on('scene:enter', () => window.__enters++);
+    window.__suitEv.length = 0;
+    window.__sounds.length = 0;
+    void g.save.restore();
+    return true;
+  });
+  const back = enters0 && (await until(page, () => window.__enters > 0 && window.__game.scenes.current?.id === '1_3' && !window.__game.scenes.isLoading, null, WAIT * 2));
+  await frames(page, 2);
+  const at = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    return { spawn: g.scenes.entry?.spawn, restored: g.scenes.entry?.restored, isOn: g.suit.isOn, power: g.suit.powerNow, ev: window.__suitEv.slice(), onSound: window.__sounds.includes('sfx.suit.on'), saw: g.flags.get('1_3_saw_figure'), sceneSuit: s.suitOn };
+  });
+  check('night restores: 1.3 entered at Cutler from the checkpoint has her suit already on at full power (no power-on sound, not auto)', back && at.spawn === 'cutler' && at.restored && at.isOn && at.power === 1 && !at.onSound && at.ev.every((e) => !e.auto) && at.sceneSuit, JSON.stringify(at));
+  await inPlay(page, WAIT * 2);
+  await frames(page, 30);
+  const later = await page.evaluate(() => ({ isOn: window.__game.suit.isOn, power: window.__game.suit.powerNow, level: window.__game.suit.level }));
+  check('night restores: the suit stays on after the fade-in (the systems did not reset it after enter)', later.isOn && later.power === 1 && later.level > 0, JSON.stringify(later));
+  check('night restores: what she saw comes back from the save (1_3_saw_figure)', at.saw === true, JSON.stringify(at));
+  // Peter rings again; the call picks up at the line she was hearing and runs to its end
+  const want = await page.evaluate((i) => window.__game.data.dialogue.sequences['1_3_call'].lines[i].id, save.line ?? 0);
+  const rings = await until(page, () => window.__game.dialogue.currentOn('phone') === '1_3_call' && window.__game.dialogue.ringing, null, WAIT * 2);
+  await page.keyboard.press('KeyF');
+  const first = await until(page, (w) => window.__game.dialogue.currentLine !== null, want, WAIT);
+  const firstLine = await page.evaluate(() => window.__game.dialogue.currentLine);
+  check("night restores: Peter rings again after the restore and the call resumes at the saved line", rings && first && firstLine === want, JSON.stringify({ rings, firstLine, want }));
+  const done = await until(page, () => window.__game.flags.get('1_3_call_done') === true, null, WAIT * 4);
+  check('night restores: the resumed call plays to its end (1_3_call_done)', done);
+  check('no console errors (night restores, 1.3)', page.errors.length === 0, page.errors.join('\n'));
+
+  // 1.5-1.8 CONTINUE'd from a save at their start
+  for (const id of ['1_5', '1_6', '1_7', '1_8']) {
+    const ok = await page.evaluate((id) => {
+      const g = window.__game;
+      window.__enters = 0;
+      void g.save.restore({ v: 2, scene: id, objective: null, flags: {}, savedAt: Date.now() });
+      return true;
+    }, id);
+    const up = ok && (await until(page, (id) => { const g = window.__game; return window.__enters > 0 && g.scenes.current?.id === id && !g.scenes.isLoading && (g.state === 'playing' || g.state === 'cutscene'); }, id, WAIT * 3));
+    await frames(page, 20);
+    const r = await page.evaluate((id) => {
+      const g = window.__game;
+      const def = g.data.scenes.scenes[id].suit;
+      return { restored: g.scenes.entry?.restored, isOn: g.suit.isOn, want: !!def?.on, power: g.suit.powerNow, strength: g.suit.strengthNow, wantStrength: def?.strength ?? 0 };
+    }, id);
+    check(`night restores: ${id} comes up from a save at its start with its scenes.json suit row (on ${r.want})`, up && r.restored && r.isOn === r.want && r.power === (r.want ? 1 : 0) && r.strength === r.wantStrength, JSON.stringify(r));
+  }
+  check('no console errors (night restores, 1.5-1.8)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.3's door mirror and the frame's budget (Phase 4 ENG #3): every scene pass of a frame counts
+ * (Renderer.beginFrame / countPass: `info.passes`). At her stoop facing the door the mirror pass
+ * draws and the frame (both passes) stays under 150 calls and 50k triangles; facing away it is not
+ * drawn at all (the glass is out of the eye's frustum) and the frame is one pass.
+ */
+async function curfewDoorMirror(browser) {
+  const page = await newPage(browser, 'door-mirror');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_3`);
+  const ok = await inPlay(page, WAIT * 2);
+  const g0 = await page.evaluate(() => window.__game.scenes.current.mark('door_glass').pos);
+  const views = [
+    ['stoop spawn', null],
+    ['facing the glass', [[g0[0] - 1.2, 1.05, g0[2]], g0]],
+    ['facing away', [[g0[0] - 1.2, 1.05, g0[2]], [g0[0] - 8, 1.6, g0[2]]]],
+  ];
+  const rows = [];
+  for (const [name, v] of views) {
+    if (v) await aim(page, v[0], v[1]);
+    else {
+      await page.evaluate(() => {
+        const g = window.__game;
+        const sp = g.data.scenes.scenes['1_3'].spawns.stoop;
+        g.player.teleport(sp.pos, sp.yaw);
+        g.player.pitch = 0;
+      });
+    }
+    await frames(page, 8);
+    const r = await page.evaluate(() => {
+      const g = window.__game;
+      const i = g.renderer.info;
+      return { calls: i.drawCalls, tris: i.triangles, passes: i.passes, mirror: g.scenes.current.mirror?.drawn ?? null, mirrorCalls: g.scenes.current.mirror?.drawCalls ?? 0 };
+    });
+    rows.push({ name, ...r });
+  }
+  console.log(`        door mirror: ${JSON.stringify(rows)}`);
+  const [spawn, toward, away] = rows;
+  check('1.3 door mirror: facing the glass the mirror pass draws and counts in the frame (2 passes), under 150 calls and 50k triangles', ok && toward.mirror === true && toward.passes === 2 && toward.calls < 150 && toward.tris < 50000 && spawn.calls < 150 && spawn.tris < 50000, JSON.stringify(rows));
+  check('1.3 door mirror: facing away the mirror is not drawn (frustum gate) and the frame is one pass', away.mirror === false && away.passes === 1, JSON.stringify(rows));
+  await shot(page, 'curfew-door-mirror.png');
+  check('no console errors (1.3 door mirror)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 const RENAMED_CHECKS = {
   fpPropsR5: 'firstPersonHeldProps',
   peterHomeRound4: 'peterHomeGreetings',
@@ -9839,7 +9982,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -9924,6 +10067,8 @@ const RENAMED_CHECKS = {
       await nightLastCall(browser);
       await okoyeShop(browser);
       await curfewWalk(browser);
+      await nightCheckpointRestores(browser);
+      await curfewDoorMirror(browser);
       await okoyeBench(browser);
       await okoyeShopDusk(browser);
       await menuBackdropAndPlayTime(browser);

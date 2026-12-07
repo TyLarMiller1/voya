@@ -44,8 +44,9 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
  * and level rising with the nearest eater.
  *
  * API:
- *  - `switchOn({ auto })` / `switchOff()` / `isOn`: power (the tube opens from a line; `auto`:
- *    it switched itself on, two false starts first; `sfx.suit.on` / `sfx.suit.off`, captioned).
+ *  - `switchOn({ auto, instant })` / `switchOff()` / `isOn`: power (the tube opens from a line; `auto`:
+ *    it switched itself on, two false starts first; `sfx.suit.on` / `sfx.suit.off`, captioned;
+ *    `instant`: already on, for a restore: full power, silent, uncaptioned).
  *    Trigger action / cutscene event `{ "do": "suit", "on": true, "auto": true }`.
  *  - `setStrength(x, seconds?)`: 0..1 over `seconds` (linear).
  *  - `setThreat(owner, d | null)`: the distance of an eater; the nearest of all owners counts
@@ -60,7 +61,8 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
  *    for no reason (the lie the suit tells).
  *  - `setCut(k)`: the scare library's static cut-out (ScareSystem): picture and hum x k.
  * Q (pad X) toggles it only in a scene whose `suit.toggle` is true (Act 2). Every scene starts
- * from its scenes.json `suit` (absent: off, strength 0); scene exit turns it off silently.
+ * from its scenes.json `suit` (absent: off, strength 0), applied in `prepareScene` before the scene's
+ * enter() (so a restore's switchOn there stands); scene exit turns it off silently.
  *
  * Unreal: a USuitScreenComponent on the player pawn: a post-process material (the band, its
  * parameters = PS1Renderer.setSuit's), an Audio Component for the hum (Sound Class SFX, no
@@ -145,7 +147,8 @@ export class SuitOverlay implements System {
     return this.toggleable;
   }
 
-  onSceneEnter(scene: GameScene): void {
+  /** The scene's suit row, before its enter() (a restore's `switchOn({ instant })` there then stands). */
+  prepareScene(scene: GameScene): void {
     const def = scene.def.suit;
     this.t = 0;
     this.threats.clear();
@@ -177,14 +180,25 @@ export class SuitOverlay implements System {
 
   // ---------------------------------------------------------------- API
 
-  switchOn(o: { auto?: boolean } = {}): void {
+  /**
+   * Power on. `auto`: it switched itself on (two false starts). `instant`: already on (a checkpoint
+   * restore or CONTINUE): full power at once, no power-on sound or caption, no false starts.
+   */
+  switchOn(o: { auto?: boolean; instant?: boolean } = {}): void {
     if (this.on) return;
     this.on = true;
-    this.powerAuto = !!o.auto;
+    if (this.strengthTo <= 0) this.strength = this.strengthTo = this.strengthFrom = 1;
     this.powerOff = false;
+    if (o.instant) {
+      this.powerAuto = false;
+      this.powerAt = -1;
+      this.power = 1;
+      this.ctx.events.emit('suit:power', { on: true, auto: false });
+      return;
+    }
+    this.powerAuto = !!o.auto;
     this.powerFrom = this.power;
     this.powerAt = this.t;
-    if (this.strengthTo <= 0) this.strength = this.strengthTo = this.strengthFrom = 1;
     this.ctx.audio.play(SUIT_AUDIO.on, { volume: 0.9, reverb: 0 });
     this.ctx.events.emit('suit:power', { on: true, auto: this.powerAuto });
   }

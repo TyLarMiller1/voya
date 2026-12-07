@@ -39,7 +39,9 @@ export class PS1Renderer {
   private postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   /** Post uniforms, plus uExertion (see `exertion`), which this class adds to the post shader itself. */
   private uniforms = { ...createPostUniforms(), uExertion: { value: 0 } };
-  private sceneInfo = { drawCalls: 0, triangles: 0 };
+  private sceneInfo = { drawCalls: 0, triangles: 0, passes: 1 };
+  /** Extra scene passes counted since beginFrame. */
+  private framePasses = 0;
   /** warm()'s one-pixel read-back (a GPU sync point). */
   private warmPixel = new Uint8Array(4);
   /**
@@ -58,8 +60,10 @@ export class PS1Renderer {
     });
     this.webgl.setPixelRatio(1);
     this.webgl.autoClear = true;
-    // info is reset by hand once per frame and captured after the scene pass, so the
-    // debug overlay reports the scene and not the single post-pass triangle.
+    // info is reset by hand once per frame (beginFrame, before any of the frame's passes) and
+    // captured after the scene pass, so the debug overlay, ?bench and the smoke budgets report
+    // every scene pass of the frame (a scene's extra passes in beforeRender: a mirror, the
+    // peephole's lens) and not the post pass's single triangles.
     this.webgl.info.autoReset = false;
     this.webgl.shadowMap.enabled = false;
     // Scene renders in linear space into the target; the post pass encodes for display.
@@ -286,11 +290,25 @@ export class PS1Renderer {
     this.onResize?.(this.viewRect);
   }
 
+  /**
+   * Start a frame's count (Game calls it before the scene's beforeRender): every pass drawn from
+   * here to the end of render() (a planar mirror, a scene capture, the scene, the arms) sums into
+   * `info`, the frame's total that the budget (< 150 calls, < 50k triangles) is held to.
+   */
+  beginFrame(): void {
+    this.webgl.info.reset();
+    this.framePasses = 0;
+  }
+
+  /** A scene's extra pass drawn this frame (beforeRender: a mirror, a capture), counted in `info.passes`. */
+  countPass(): void {
+    this.framePasses++;
+  }
+
   render(scene: THREE.Scene, camera: THREE.Camera, timeSec: number): void {
     if (this.contextLost) return;
     this.uniforms.uTime.value = timeSec;
     const info = this.webgl.info;
-    info.reset();
     this.webgl.setRenderTarget(this.target);
     this.webgl.render(scene, camera);
     const ov = this.overlay;
@@ -302,6 +320,7 @@ export class PS1Renderer {
     }
     this.sceneInfo.drawCalls = info.render.calls;
     this.sceneInfo.triangles = info.render.triangles;
+    this.sceneInfo.passes = 1 + this.framePasses;
     this.webgl.setRenderTarget(this.ps1Target);
     this.webgl.render(this.ps1Scene, this.postCamera);
     this.webgl.setRenderTarget(null);
@@ -522,8 +541,12 @@ export class PS1Renderer {
     return performance.now() - t0;
   }
 
-  /** Draw calls and triangles of the last scene pass (post pass excluded). */
-  get info(): { readonly drawCalls: number; readonly triangles: number } {
+  /**
+   * Draw calls and triangles of the last frame's scene passes, summed (the main pass, the arms
+   * overlay and any extra pass a scene drew in beforeRender since beginFrame; post pass excluded),
+   * and how many scene passes that was.
+   */
+  get info(): { readonly drawCalls: number; readonly triangles: number; readonly passes: number } {
     return this.sceneInfo;
   }
 }

@@ -41,7 +41,8 @@ export class TriggerSystem implements System {
     this.ctx = ctx;
   }
 
-  onSceneEnter(scene: GameScene): void {
+  /** Before the scene's enter(): isInside / hasFired / firedIds answer for this scene there (a restore reads them). */
+  prepareScene(scene: GameScene): void {
     this.sceneId = scene.id;
     this.sceneTime = 0;
     // restored from a checkpoint: what had fired then stays fired

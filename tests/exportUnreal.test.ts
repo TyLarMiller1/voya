@@ -234,6 +234,7 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         paths: { w: { model: 'model.citizen.a', points: [[0, 0.15, 0], [0, 0.15, -10]], speed: 1.2, start: 3 } },
         beats: { tl: [{ t: 0.5, id: 'a', duration: 2, note: 'n' }, { t: 3, id: 'b' }] },
         dust: { beam: { centre: [1, 1.2, -2], half: [0.5, 0.6, 0.25], share: 1, note: 'n' } },
+        scareTargets: { glassy: { at: 'm', offset: [0, 1.2, 0], pane: 'emit_glass', figure: 'm', glass: { at: 'm', normal: [-1, 0, 0], width: 0.64, height: 0.7, inset: 0.01 }, note: 'n' } },
         characterLights: { kid: { fill: [0.38, 0.27, 0.16], dir: [0.55, 0.6, 1], wrap: 0.3, body: 0.3, faceFrom: 0.72, faceFull: 0.82, screen: { at: [0, 0.74, 0.12], color: [0.05, 0.065, 0.075], reach: 0.45 }, note: 'n' } },
         cast: { june: { model: 'model.june', mark: 'm', light: 'kid', takes: { base: 'A_June_Idle', talk2: '' }, flag: '1_4_june_hi', body: [0.17, 1.08], headHeight: 0.92, turn: 0.5, seed: 1.7, traits: ['gaze'], screen: { gain: 0.12, tint: '#7c8284' }, note: 'n' } },
         roomTone: 0.4,
@@ -267,6 +268,8 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       paths: k.path,
       beats: k.beat,
       dust: k.dustVolume,
+      scareTargets: k.scareTarget,
+      'scareTargets.glass': k.scareGlass,
       characterLights: k.characterLight,
       cast: k.castMember,
       lights: k.light,
@@ -357,6 +360,18 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
     const yaw = (MESH_REST_YAW * Math.PI) / 180;
     const rot = (v: { X: number; Y: number; Z: number }) => ({ X: Math.round(v.X * Math.cos(yaw) - v.Y * Math.sin(yaw)), Y: Math.round(v.X * Math.sin(yaw) + v.Y * Math.cos(yaw)), Z: v.Z });
     for (const v of [[1, 0, 0], [0, 0, 1], [0, 1, 0]] as Vec3[]) expect(rot(toUEModelLocal(v))).toEqual(toUEDirection(v));
+  });
+
+  it('scare targets arrive as DT_ScareTargets rows: marks resolved to UE locations, the glass rectangle in cm', () => {
+    // mark m at [1, 0, -2]; at + offset [0, 1.2, 0] -> [1, 1.2, -2] -> UE (X = -z, Y = x, Z = y) cm
+    expect(tables.DT_ScareTargets).toEqual([
+      {
+        Name: 's__glassy', Scene: 's', Target: 'glassy', Mark: 'm', HasLocation: true, Location: { X: 200, Y: 100, Z: 120 }, Offset: { X: 0, Y: 0, Z: 120 },
+        Pane: 'emit_glass', FigureMark: 'm', FigureLocation: { X: 200, Y: 100, Z: 0 },
+        // glass centre: the mark nudged 0.01 m along -x -> [0.99, 0, -2]; normal -x -> UE -Y
+        HasGlass: true, GlassMark: 'm', GlassCenter: { X: 200, Y: 99, Z: 0 }, GlassNormal: { X: 0, Y: -1, Z: 0 }, GlassWidthCm: 64, GlassHeightCm: 70, GlassInsetCm: 1, Note: 'n',
+      },
+    ]);
   });
 
   it('dust volumes arrive as DT_DustVolumes boxes in the UE frame (centre -> Location, half -> BoxExtent, cm)', () => {

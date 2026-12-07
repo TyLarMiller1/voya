@@ -2223,6 +2223,13 @@
           ]
         }
       ],
+      "scareTargets": {
+        "1_3_door_glass": {
+          "glass": { "at": "door_glass", "normal": [-1, 0, 0], "width": 0.64, "height": 0.7, "inset": 0.004 },
+          "figure": "figure_reflection",
+          "note": "Jump 1 (scares.json 1_3_door_reflection): her street door's glass (SM_DoorGlass_Street emit_glass, 0.64 x 0.7 m, facing the street), its centre a hair in front of the planar reflection so the mask never fights it; the figure is posed at figure_reflection before the scare mirrors it behind her"
+        }
+      },
       "tuning": {
         "sirenRise": {
           "value": 5.0,
@@ -2238,6 +2245,11 @@
           "value": 4.5,
           "unit": "s",
           "note": "the suit coming on to Peter's call ringing"
+        },
+        "callResumeAfter": {
+          "value": 2.5,
+          "unit": "s",
+          "note": "a checkpoint restore that cut Peter's call short: he rings again this long after the entry and the call picks up at the line she was hearing"
         },
         "windowsOutFrom": {
           "value": 2.0,
@@ -3155,6 +3167,10 @@
             "bedRoom": {"value": 0.08, "unit": "ratio", "note": "room air bed (linear)"},
             "steamKettle": {"value": 1, "unit": "ratio", "note": "the kettle's steam at the boil"},
             "steamMug": {"value": 0.45, "unit": "ratio", "note": "the tea's steam"},
+            "tvCardIdent": {"value": 7.5, "unit": "s", "note": "the set that will not turn off: the channel ident card's hold, the first card of its night cycle"},
+            "tvCardUnity": {"value": 6.2, "unit": "s", "note": "the Unity Night card's hold"},
+            "tvCardIdentAgain": {"value": 5.4, "unit": "s", "note": "the ident again, shorter (the cycle never repeats evenly)"},
+            "tvCardCount": {"value": 6.8, "unit": "s", "note": "the countdown card's hold, then back to the ident"},
             "figureHeadUp": {"value": 28, "unit": "deg", "note": "the figure's head bent back toward her window"},
             "figureNeckUp": {"value": 12, "unit": "deg", "note": "and its neck"},
             "suitRate": {"value": 1.07, "unit": "ratio", "note": "the suit's standby hiss rises this much (playback rate) once she has seen it"},
@@ -3223,6 +3239,10 @@
             "bedRoom": {"value": 0.08, "unit": "ratio", "note": "room air bed (linear)"},
             "steamKettle": {"value": 1, "unit": "ratio", "note": "the kettle's steam at the boil"},
             "steamMug": {"value": 0.45, "unit": "ratio", "note": "the tea's steam"},
+            "tvCardIdent": {"value": 7.5, "unit": "s", "note": "the set that will not turn off: the channel ident card's hold, the first card of its night cycle"},
+            "tvCardUnity": {"value": 6.2, "unit": "s", "note": "the Unity Night card's hold"},
+            "tvCardIdentAgain": {"value": 5.4, "unit": "s", "note": "the ident again, shorter (the cycle never repeats evenly)"},
+            "tvCardCount": {"value": 6.8, "unit": "s", "note": "the countdown card's hold, then back to the ident"},
             "lineStatic": {"value": 0.07, "unit": "ratio", "note": "his suit's static on the line from the silence on (linear, through the phone's loudspeaker)"},
             "lineStepsSilence": {"value": 1.35, "unit": "ratio", "note": "his footsteps rise by this in the silence"},
             "bedsSilence": {"value": 0.6, "unit": "ratio", "note": "the room's beds fall to this in the silence (over 6 s)"},
@@ -3395,6 +3415,14 @@
         "apt_slam_lean": {
           "pos": [-0.3, 0, -1.95],
           "note": "Jump 2: where her feet go as she leans in to look out between the slats, the beat before the hit (her eye ~0.55 m from the glass, the radiator's front at her shins); only z is used, she keeps her x"
+        },
+        "apt_slam_look": {
+          "pos": [-0.3, 1.45, -2.5],
+          "note": "Jump 2: the point on the window's pane she has to look at from the sill (where the body hits; the slam sound plays there too, sounds.window_slam)"
+        },
+        "apt_landing_bulb": {
+          "pos": [1.6, 2.5, 3.25],
+          "note": "the landing's bare bulb over her door (sets.json apartment_landing row landing_bulb, its pivot)"
         }
       },
       "sounds": {
@@ -3705,6 +3733,19 @@
           }
         ]
       },
+      "scareTargets": {
+        "1_7_landing_bulb": {
+          "at": "apt_landing_bulb",
+          "offset": [0, -0.3, 0],
+          "note": "the landing bulb's flicker (scares.json 1_7_landing_flicker): its arc buzzes at the fitting, under the pivot; the scene animates the bulb itself and multiplies in the library's level"
+        },
+        "1_7_window": {
+          "pane": "emit_glass",
+          "figure": "apt_slam_figure",
+          "at": "apt_slam_look",
+          "note": "Jump 2 (scares.json 1_7_window_slam): the window's pane shudders, the figure posed outside it, the slam at the point she looks at"
+        }
+      },
       "tuning": {
         "clockStart": {
           "value": 11640,
@@ -3846,6 +3887,41 @@
           "unit": "ratio",
           "note": "room air at night (linear)"
         },
+        "timeCutBeds": {
+          "value": 0.35,
+          "unit": "ratio",
+          "note": "a time cut: the room's beds sink to this share of their levels as the picture goes to black"
+        },
+        "timeCutBedsFade": {
+          "value": 2.0,
+          "unit": "s",
+          "note": "over this long"
+        },
+        "timeCutFade": {
+          "value": 2.2,
+          "unit": "s",
+          "note": "the fade to black into a time cut"
+        },
+        "unpluggedBeds": {
+          "value": 0.6,
+          "unit": "ratio",
+          "note": "after the suit dies: the room's beds at this share, quieter than they have been all night"
+        },
+        "unpluggedBedsFade": {
+          "value": 0.6,
+          "unit": "s",
+          "note": "over this long"
+        },
+        "couchPitch": {
+          "value": -4.584,
+          "unit": "deg",
+          "note": "after the first time cut, her eyes on the room from by the couch, a little down"
+        },
+        "slamRecoil": {
+          "value": 3.438,
+          "unit": "deg",
+          "note": "Jump 2: her head snaps back from the glass by this much as the figure hits"
+        },
         "peepEndYaw": {
           "value": 40,
           "unit": "deg",
@@ -3866,7 +3942,7 @@
           "unit": "m",
           "note": "Jump 2: her head on over the radiator past her feet as she leans in (her eye ~0.45 m from the glass)"
         },
-        "slamRecoil": {
+        "slamFallTime": {
           "value": 0.4,
           "unit": "s",
           "note": "Jump 2: she reels back off the glass over this long (her fall lands at 1.6x it, with the thud)"

@@ -207,6 +207,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_3__sirenRise,1_3,sirenRise,5,s,the curfew sirens swell up out of the street's quiet
 1_3__suitAfterSirens,1_3,suitAfterSirens,2.8,s,the sirens' start to her suit switching itself on
 1_3__callAfterSuit,1_3,callAfterSuit,4.5,s,the suit coming on to Peter's call ringing
+1_3__callResumeAfter,1_3,callResumeAfter,2.5,s,a checkpoint restore that cut Peter's call short: he rings again this long after the entry and the call picks up at the line she was hearing
 1_3__windowsOutFrom,1_3,windowsOutFrom,2,s,"after the sirens start, the first lit window goes dark"
 1_3__windowsOutTo,1_3,windowsOutTo,26,s,and the last of the curfew windows
 1_3__nightDim,1_3,nightDim,0.5,ratio,fog and sky at the end of the route against the dusk at Okoye's step
@@ -223,6 +224,8 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_3__glassHold,1_3,glassHold,0.75,s,how long the figure is in the glass before she whips round
 1_3__turnSeconds,1_3,turnSeconds,0.34,s,her turn to face the street
 1_3__emptyHold,1_3,emptyHold,2.4,s,the empty street held before she turns back
+1_3__glassLean,1_3,glassLean,55,cm,"Jump 1: as her eyes come up from the lock she leans in until her eye is this far from the door's glass (never back): the pane fills the view, the figure over her shoulder reads"
+1_3__doorHushDb,1_3,doorHushDb,-11,dB,"Jump 1: the street's beds (rain, wind, tubes, sirens' rest) cut this far for the door beat, from her suit's drop to the whip-round: the silence before the scare, felt (her breath and body stay)"
 1_3__blackHold,1_3,blackHold,1.8,s,"black after the door shuts behind her, before Sunday"
 1_4__countSeconds1,1_4,countSeconds1,5,s,"round 1: seconds Leah counts with her back to June's spot (June patters off, hides the star, patters back)"
 1_4__countSeconds2,1_4,countSeconds2,7.4,s,round 2: the count that carries the tall-man line (the star waits for its hush as well)
@@ -276,6 +279,10 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_5__bedRoom,1_5,bedRoom,0.08,ratio,room air bed (linear)
 1_5__steamKettle,1_5,steamKettle,1,ratio,the kettle's steam at the boil
 1_5__steamMug,1_5,steamMug,0.45,ratio,the tea's steam
+1_5__tvCardIdent,1_5,tvCardIdent,7.5,s,"the set that will not turn off: the channel ident card's hold, the first card of its night cycle"
+1_5__tvCardUnity,1_5,tvCardUnity,6.2,s,the Unity Night card's hold
+1_5__tvCardIdentAgain,1_5,tvCardIdentAgain,5.4,s,"the ident again, shorter (the cycle never repeats evenly)"
+1_5__tvCardCount,1_5,tvCardCount,6.8,s,"the countdown card's hold, then back to the ident"
 1_5__figureHeadUp,1_5,figureHeadUp,28,deg,the figure's head bent back toward her window
 1_5__figureNeckUp,1_5,figureNeckUp,12,deg,and its neck
 1_5__suitRate,1_5,suitRate,1.07,ratio,the suit's standby hiss rises this much (playback rate) once she has seen it
@@ -289,6 +296,10 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_6__bedRoom,1_6,bedRoom,0.08,ratio,room air bed (linear)
 1_6__steamKettle,1_6,steamKettle,1,ratio,the kettle's steam at the boil
 1_6__steamMug,1_6,steamMug,0.45,ratio,the tea's steam
+1_6__tvCardIdent,1_6,tvCardIdent,7.5,s,"the set that will not turn off: the channel ident card's hold, the first card of its night cycle"
+1_6__tvCardUnity,1_6,tvCardUnity,6.2,s,the Unity Night card's hold
+1_6__tvCardIdentAgain,1_6,tvCardIdentAgain,5.4,s,"the ident again, shorter (the cycle never repeats evenly)"
+1_6__tvCardCount,1_6,tvCardCount,6.8,s,"the countdown card's hold, then back to the ident"
 1_6__lineStatic,1_6,lineStatic,0.07,ratio,"his suit's static on the line from the silence on (linear, through the phone's loudspeaker)"
 1_6__lineStepsSilence,1_6,lineStepsSilence,1.35,ratio,his footsteps rise by this in the silence
 1_6__bedsSilence,1_6,bedsSilence,0.6,ratio,the room's beds fall to this in the silence (over 6 s)
@@ -316,7 +327,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_7__bleedStagger,1_7,bleedStagger,4.5,s,between one neighbour's screen and the next
 1_7__bleedStatic,1_7,bleedStatic,0.06,ratio,"the picture's static while the walls glow (renderer, owner 1_7_bleed)"
 1_7__knockToLine,1_7,knockToLine,1.6,s,from the last knock to 'Peter?'
-1_7__peepAutoBlink,1_7,peepAutoBlink,8,s,she blinks on her own this long into the look-through
+1_7__peepAutoBlink,1_7,peepAutoBlink,8,s,"she blinks on her own this long after the thing was first in the lens (peepSeenDot), never before she has seen it"
 1_7__peepFoundHold,1_7,peepFoundHold,1.3,s,looking at the thing this long makes her blink
 1_7__peepFoundDot,1_7,peepFoundDot,0.975,ratio,how centred on the thing counts as looking at it (view dot)
 1_7__peepAfterBlink,1_7,peepAfterBlink,1.8,s,the empty landing held before she steps back
@@ -330,9 +341,27 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_7__dawnRamp,1_7,dawnRamp,7,s,the grey coming up after the second cut
 1_7__slamLookDot,1_7,slamLookDot,0.8,ratio,facing the window this squarely (view dot) at the sill arms the slam
 1_7__slamLookHold,1_7,slamLookHold,0.7,s,held that long
-1_7__slamToBlack,1_7,slamToBlack,2.4,s,"after the slam: she falls back, the picture goes"
 1_7__windowNudge,1_7,windowNudge,30,s,re-show the window objective's hint after this long
 1_7__bedRoom,1_7,bedRoom,0.07,ratio,room air at night (linear)
+1_7__timeCutBeds,1_7,timeCutBeds,0.35,ratio,a time cut: the room's beds sink to this share of their levels as the picture goes to black
+1_7__timeCutBedsFade,1_7,timeCutBedsFade,2,s,over this long
+1_7__timeCutFade,1_7,timeCutFade,2.2,s,the fade to black into a time cut
+1_7__unpluggedBeds,1_7,unpluggedBeds,0.6,ratio,"after the suit dies: the room's beds at this share, quieter than they have been all night"
+1_7__unpluggedBedsFade,1_7,unpluggedBedsFade,0.6,s,over this long
+1_7__couchPitch,1_7,couchPitch,-4.584,deg,"after the first time cut, her eyes on the room from by the couch, a little down"
+1_7__slamRecoil,1_7,slamRecoil,3.438,deg,Jump 2: her head snaps back from the glass by this much as the figure hits
+1_7__peepEndYaw,1_7,peepEndYaw,40,deg,"the eye at the peephole favours the landing's east end (the stairs' way) by this much: the lens opens turned toward it and her look ranges round it, so the thing at the end is in the fisheye, not on its rim"
+1_7__slamLean,1_7,slamLean,0.45,s,Jump 2: her lean in to the glass (to apt_slam_lean) before the hit
+1_7__peepSeenDot,1_7,peepSeenDot,0.6,ratio,"the peephole: the thing counts as in the lens once her look is within this dot of it (~53 deg); peepAutoBlink counts from then, never before"
+1_7__slamHeadLean,1_7,slamHeadLean,12,cm,Jump 2: her head on over the radiator past her feet as she leans in (her eye ~0.45 m from the glass)
+1_7__slamFallTime,1_7,slamFallTime,0.4,s,"Jump 2: she reels back off the glass over this long (her fall lands at 1.6x it, with the thud)"
+1_7__slamRecoilBack,1_7,slamRecoilBack,45,cm,Jump 2: how far back from the glass she reels
+1_7__slamRecoilPitch,1_7,slamRecoilPitch,10,deg,Jump 2: her head thrown up by at least this much as she goes down (more if that is what it takes to keep the window in view from the floor)
+1_7__slamRecoilRoll,1_7,slamRecoilRoll,5,deg,Jump 2: the roll of her head as she falls
+1_7__slamFallDrop,1_7,slamFallDrop,75,cm,"Jump 2: how far her eye drops as her legs go (onto the floor, looking up at the window)"
+1_7__slamFallHold,1_7,slamFallHold,0.8,s,Jump 2: held low on the floor under the empty window before the cut
+1_7__slamCutBlow,1_7,slamCutBlow,0.45,ratio,Jump 2: the last blow on the glass the picture cuts to black on (sfx.scare.slam's volume)
+1_7__slamJolt,1_7,slamJolt,1.25,deg,"Jump 2: the hit's jolt through her view at its first peak (~4 px at 320x240), rung down in ~0.3 s; half under REDUCE FLASHING"
 1_8__eyeSeated,1_8,eyeSeated,82,cm,her eye height sitting on the floor against the couch
 1_8__openFade,1_8,openFade,4.5,s,the grey coming up from black
 1_8__ringAfter,1_8,ringAfter,4,s,from the picture to the first ring
