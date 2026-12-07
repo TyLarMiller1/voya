@@ -864,15 +864,43 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.1,
-    "Note": "the overcast filling the room as far as the south wall: grey, flat, enough to read the door, the locks and the suit"
+    "Falloff": 1.45,
+    "Note": "the overcast filling the room as far as the south wall: grey, enough to read the door, the locks and the suit, falling off faster so the corners stay starved (ART r10 #10: the morning read flat)"
+  },
+  {
+    "Name": "apartment__morning__window_key",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Variant": "morning",
+    "Index": 8,
+    "Id": "window_key",
+    "Location": {
+      "X": 145,
+      "Y": -35,
+      "Z": 95
+    },
+    "RadiusCm": 230,
+    "Color": {
+      "R": 0.3,
+      "G": 0.29,
+      "B": 0.26
+    },
+    "Wrap": 0.15,
+    "HasDirection": true,
+    "Direction": {
+      "X": -0.9438,
+      "Y": 0,
+      "Z": -0.3304
+    },
+    "Falloff": 1.9,
+    "Note": "the window's soft key: the boards under the sun's bars, the couch's back and arm that face the window, so the middle of the room is the one lit thing in it (ART r10 #10)"
   },
   {
     "Name": "apartment__morning__suit_screen",
     "OwnerKind": "set",
     "Owner": "apartment",
     "Variant": "morning",
-    "Index": 8,
+    "Index": 9,
     "Id": "suit_screen",
     "Location": {
       "X": -210,
@@ -900,7 +928,7 @@
     "OwnerKind": "set",
     "Owner": "apartment",
     "Variant": "morning",
-    "Index": 9,
+    "Index": 10,
     "Id": "charger_led",
     "Location": {
       "X": -232,

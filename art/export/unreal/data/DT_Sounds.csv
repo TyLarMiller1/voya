@@ -53,6 +53,7 @@ sfx.p1.scream,,SW_Sfx_P1_Scream,S_Sfx_P1_Scream,voice,SC_Voice,False,False,0,0,s
 sfx.p1.tv,,SW_Sfx_P1_Tv,S_Sfx_P1_Tv,sfx,SC_SFX,True,False,0,0,sfx.p1.tv,synth,tvHissFlat,,-8,-8.2,-3.7
 sfx.p1.tv.dead,,SW_Sfx_P1_Tv_Dead,S_Sfx_P1_Tv_Dead,sfx,SC_SFX,False,True,0.03,1,sfx.p1.tv.dead,synth,tvOff,,-22.1,-30.9,-7.6
 sfx.p1.flicker,,SW_Sfx_P1_Flicker,S_Sfx_P1_Flicker,sfx,SC_SFX,False,True,0.04,1,sfx.p1.flicker,synth,tvFlicker,,-18.8,-26.1,-8.3
+sfx.p1.silence,,SW_Sfx_P1_Silence,S_Sfx_P1_Silence,sfx,SC_SFX,False,False,0,0,sfx.p1.silence,silence,,,0,0,0
 sfx.p1.warp,,SW_Sfx_P1_Warp,S_Sfx_P1_Warp,sfx,SC_SFX,True,False,0,0,sfx.p1.warp,synth,tvWarp,,-16.4,-17.5,-6.8
 sfx.p1.creak,,SW_Sfx_P1_Creak,S_Sfx_P1_Creak,sfx,SC_SFX,False,True,0.07,1.5,sfx.p1.creak,synth,creakBoard,,-19.8,-27.4,-8.7
 sfx.p1.door,,SW_Sfx_P1_Door,S_Sfx_P1_Door,sfx,SC_SFX,False,True,0.04,1,,synth,doorCloset,,-34.8,-43.6,-15.4

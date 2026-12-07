@@ -84,8 +84,17 @@ p1__barricadeShake,p1,barricadeShake,0.5,s,the examine p1_barricade: the upturne
 p1__handoverPull,p1,handoverPull,2.4,s,"on 'Leah, baby' her eyes are drawn to her mother's face (the soft look-at with no idle wait) for this long, from any heading; a look of the player's takes it back (ART r8 #6)"
 p1__crackPullRate,p1,crackPullRate,0.9,Hz,"the hold: while the figure crosses, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it (FEEL r8 #6)"
 p1__crackPullPitch,p1,crackPullPitch,2,deg,the pitch that pull rests at (a hair up: the father's screen and the hall behind him mid-frame)
-p1__holdCarryPitch,p1,holdCarryPitch,-8,deg,"the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)"
-p1__holdCarryYaw,p1,holdCarryYaw,-10,deg,and turned a little right: the set off the frame's centre
+p1__fillR,p1,fillR,0.006,ratio,"the night's bounce floor in the flat (linear red at full height, before the candles' bake; FlatScene.prelight): bruise blue, near black, so past a candle's ~2 m the room falls to blue-black"
+p1__fillG,p1,fillG,0.009,ratio,its green
+p1__fillB,p1,fillB,0.016,ratio,its blue
+p1__glanceIn,p1,glanceIn,0.45,s,the opening: a parent turns their head to Leah when she turns the CRT up (her mother) or pushes the barricade (her father): turning in (flat/glance.ts; FEEL r10 #8)
+p1__glanceHold,p1,glanceHold,1.8,s,the glance held on her
+p1__glanceOut,p1,glanceOut,0.9,s,and back to what they were doing
+p1__glanceMaxYaw,p1,glanceMaxYaw,60,deg,the most the head (and a third of it the neck) turns off the body
+p1__holdCarryPitch,p1,holdCarryPitch,-10,deg,"the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)"
+p1__holdCarryYaw,p1,holdCarryYaw,-8,deg,and turned a little right: the set off the frame's centre
+p1__holdCarryUp,p1,holdCarryUp,2.5,cm,the whole carry (arms and set) raised: her hands under the set's bottom corners and her sleeves in the frame (ART r10 #1)
+p1__holdCarryAhead,p1,holdCarryAhead,7,cm,"and held out ahead of her: the set a little smaller in the frame, the arms reaching for it"
 p1__walkTvRange,p1,walkTvRange,190,cm,the walk: the set's light in her arms reaches this far (a pool round her; the hall beyond is left to its candles and the dark; ART r7 #7)
 p1__walkTvAhead,p1,walkTvAhead,50,cm,"the walk: that light this far ahead of her eye (camera space, low)"
 p2__hiss,p2,hiss,0.03,ratio,"her set's hiss, carried over from P.1 (volume)"
@@ -107,6 +116,12 @@ p2__closetLeftOpen,p2,closetLeftOpen,14,deg,the closet's left leaf (mark door_cl
 p2__closetRightOpen,p2,closetRightOpen,0,deg,"the closet's right leaf (mark door_closet_r), shut"
 p2__closetCrack,p2,closetCrack,15,deg,p2.setup: the left leaf as the picture comes up
 p2__closetOpen,p2,closetOpen,96,deg,p2.door_open: Okoye opens the left leaf this far
+p2__fillR,p2,fillR,0.07,ratio,"the dawn's bounce floor in the flat (linear red at full height, before the windows' bake; FlatScene.prelight): a dead, warm-dark room, so the windows' cold grey reads as light falling into it"
+p2__fillG,p2,fillG,0.06,ratio,its green
+p2__fillB,p2,fillB,0.05,ratio,its blue
+p2__dawnRise,p2,dawnRise,10,s,the dawn arriving over the first shot: the bedroom window's key and its rake on the closet doors come up over this (ART r10 #4)
+p2__dawnFrom,p2,dawnFrom,0.4,ratio,"the window key's power at first light (x its light's intensity), cold"
+p2__dawnTo,p2,dawnTo,1.2,ratio,"and once up, a little warmer (p2.ts DAWN_WARM)"
 p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_1__muteSeconds,1_1,muteSeconds,5,s,how long the set stays mute after a press
 1_1__scareMuteSeconds,1_1,scareMuteSeconds,7,s,the first mute runs longer: the room has to come back before the set does

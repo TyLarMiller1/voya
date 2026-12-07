@@ -20,6 +20,7 @@ sfx.p1.scream,"[Her mother screams: ""Leah!""]",3,threat,False,0
 sfx.p1.tv,[The little TV hisses],2.5,ambience,True,0
 sfx.p1.tv.dead,[The TV dies],2.5,info,False,0
 sfx.p1.flicker,[Every TV stutters at once],2.5,threat,False,0
+sfx.p1.silence,[His static cuts out. Silence.],3.5,threat,False,0
 sfx.p1.warp,"[The static bends, low and wrong]",3,threat,True,0
 sfx.p1.creak,[The floor creaks],2,threat,True,0
 sfx.p1.crt_knob,[She turns the set up. The static swells.],2.5,info,False,0

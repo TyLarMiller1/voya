@@ -61,7 +61,71 @@
       "Z": 0
     },
     "Brightness": 1,
-    "Note": "the bedroom window's grey in the closet doorway, on the carpet"
+    "Note": "the bedroom window's grey in the closet doorway, on the carpet (up with the dawn over the first shot: p2.ts setDawn)"
+  },
+  {
+    "Name": "p2__closet_rake__0",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "closet_rake",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#cfd2d0",
+    "Opacity": 0.16,
+    "Falloff": "streak",
+    "Location": {
+      "X": 755.5,
+      "Y": 36,
+      "Z": 105
+    },
+    "SizeCm": {
+      "X": 55,
+      "Y": 150
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Note": "the west window's low dawn raking across the closet's right leaf and the wall beside it (the left leaf stands at its crack); 30 % of it at first light, all of it once the dawn is up (tuning dawnRise; ART r10 #4)"
+  },
+  {
+    "Name": "p2__closet_rake__1",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "closet_rake",
+    "Variant": "",
+    "Quad": 1,
+    "Color": "#cfd2d0",
+    "Opacity": 0.16,
+    "Falloff": "streak",
+    "Location": {
+      "X": 762,
+      "Y": 95,
+      "Z": 115
+    },
+    "SizeCm": {
+      "X": 50,
+      "Y": 110
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.7,
+    "Note": "the west window's low dawn raking across the closet's right leaf and the wall beside it (the left leaf stands at its crack); 30 % of it at first light, all of it once the dawn is up (tuning dawnRise; ART r10 #4)"
   },
   {
     "Name": "p2__shaft_floor__0",
@@ -70,17 +134,17 @@
     "Id": "shaft_floor",
     "Variant": "",
     "Quad": 0,
-    "Color": "#9fb0c4",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Color": "#a4b4c6",
+    "Opacity": 0.42,
+    "Falloff": "streak",
     "Location": {
-      "X": -60,
-      "Y": -2,
+      "X": -40.2,
+      "Y": -34.4,
       "Z": 0.5
     },
     "SizeCm": {
-      "X": 190,
-      "Y": 130
+      "X": 44,
+      "Y": 96
     },
     "Normal": {
       "X": 0,
@@ -88,12 +152,108 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0.9707,
+      "Y": -0.2402,
       "Z": 0
     },
     "Brightness": 1,
-    "Note": "the south-east window's shaft where it lands: the two dead sets lie in it (ART r6 #5)"
+    "Note": "the south-east window's shaft where it lands: the window's four panes laid long across the boards along the beam (window to the sets), the mullion and the transom as soft dark gaps, brightest where it falls on the two dead sets and fainter toward the window (streak falloff: soft edges; ART r10 #3: a radial pool read as an unmotivated white ellipse)"
+  },
+  {
+    "Name": "p2__shaft_floor__1",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "shaft_floor",
+    "Variant": "",
+    "Quad": 1,
+    "Color": "#a4b4c6",
+    "Opacity": 0.42,
+    "Falloff": "streak",
+    "Location": {
+      "X": -28.2,
+      "Y": 14.2,
+      "Z": 0.5
+    },
+    "SizeCm": {
+      "X": 44,
+      "Y": 96
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0.9707,
+      "Y": -0.2402,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the south-east window's shaft where it lands: the window's four panes laid long across the boards along the beam (window to the sets), the mullion and the transom as soft dark gaps, brightest where it falls on the two dead sets and fainter toward the window (streak falloff: soft edges; ART r10 #3: a radial pool read as an unmotivated white ellipse)"
+  },
+  {
+    "Name": "p2__shaft_floor__2",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "shaft_floor",
+    "Variant": "",
+    "Quad": 2,
+    "Color": "#a4b4c6",
+    "Opacity": 0.42,
+    "Falloff": "streak",
+    "Location": {
+      "X": -161.6,
+      "Y": -4.3,
+      "Z": 0.5
+    },
+    "SizeCm": {
+      "X": 44,
+      "Y": 140
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0.9707,
+      "Y": -0.2402,
+      "Z": 0
+    },
+    "Brightness": 0.62,
+    "Note": "the south-east window's shaft where it lands: the window's four panes laid long across the boards along the beam (window to the sets), the mullion and the transom as soft dark gaps, brightest where it falls on the two dead sets and fainter toward the window (streak falloff: soft edges; ART r10 #3: a radial pool read as an unmotivated white ellipse)"
+  },
+  {
+    "Name": "p2__shaft_floor__3",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "shaft_floor",
+    "Variant": "",
+    "Quad": 3,
+    "Color": "#a4b4c6",
+    "Opacity": 0.42,
+    "Falloff": "streak",
+    "Location": {
+      "X": -149.6,
+      "Y": 44.2,
+      "Z": 0.5
+    },
+    "SizeCm": {
+      "X": 44,
+      "Y": 140
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0.9707,
+      "Y": -0.2402,
+      "Z": 0
+    },
+    "Brightness": 0.62,
+    "Note": "the south-east window's shaft where it lands: the window's four panes laid long across the boards along the beam (window to the sets), the mullion and the transom as soft dark gaps, brightest where it falls on the two dead sets and fainter toward the window (streak falloff: soft edges; ART r10 #3: a radial pool read as an unmotivated white ellipse)"
   },
   {
     "Name": "p2__shaft_air__0",
@@ -111,17 +271,17 @@
       "Z": 105
     },
     "SizeCm": {
-      "X": 80,
+      "X": 95,
       "Y": 300
     },
     "Normal": {
-      "X": -0.6481,
-      "Y": 0,
+      "X": -0.6291,
+      "Y": 0.1557,
       "Z": -0.7615
     },
     "Up": {
-      "X": -0.7615,
-      "Y": 0,
+      "X": -0.7392,
+      "Y": 0.1829,
       "Z": 0.6481
     },
     "Brightness": 1,

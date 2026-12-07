@@ -3648,13 +3648,13 @@ async function stayBright(browser) {
     out.afterSuit = g.objectives.current;
     for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
     out.afterRound1 = g.objectives.current;
-    // round two (FEEL r6 #4): the three are now their 1_1_recheck_* twins; one press re-checks all
+    // round two (FEEL r6 #4, r10 #4): the three are now one 1_1_recheck over all of them; one press re-checks all
     const it = g.scenes.current.def.interactables;
     const avail = (id) => g.flags.test(it.find((i) => i.id === id).if ?? true);
     out.firstGone = !avail('1_1_lock_upper') && !avail('1_1_chain');
-    out.twins = avail('1_1_recheck_upper') && avail('1_1_recheck_lower') && avail('1_1_recheck_chain');
-    use('1_1_recheck_lower');
-    out.twinsGone = !avail('1_1_recheck_upper') && !avail('1_1_recheck_chain');
+    out.twins = avail('1_1_recheck') && it.filter((i) => /^1_1_recheck/.test(i.id)).length === 1;
+    use('1_1_recheck');
+    out.twinsGone = !avail('1_1_recheck');
     return out;
   });
   const settled = await until(page, () => window.__game.scenes.current.rounds === 2);
@@ -3739,7 +3739,7 @@ async function stayBrightScare(browser) {
     const use = (id) => g.triggers.run(g.scenes.current.def.interactables.find((i) => i.id === id).actions);
     use('1_1_suit');
     for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
-    use('1_1_recheck_upper');
+    use('1_1_recheck');
     return g.flags.test(g.scenes.current.def.interactables.find((i) => i.id === '1_1_door').if);
   });
   await until(page, () => window.__game.scenes.current.rounds === 2);
@@ -3849,7 +3849,7 @@ async function stayBrightMarksAndDaylight(browser) {
     const use = (id) => g.triggers.run(g.interaction.items.get(id).actions);
     use('1_1_suit');
     for (const id of ['1_1_lock_upper', '1_1_lock_lower', '1_1_chain']) use(id);
-    use('1_1_recheck_upper');
+    use('1_1_recheck');
   });
   await until(page, () => window.__game.scenes.current.rounds === 2);
   const objs = await page.evaluate(() => {
@@ -4189,7 +4189,7 @@ async function stayBrightTvAndLockRecheck(browser) {
     const t0 = s.t;
     const caps = new Set();
     const takes = new Set();
-    g.triggers.run(s.def.interactables.find((i) => i.id === '1_1_recheck_chain').actions);
+    g.triggers.run(s.def.interactables.find((i) => i.id === '1_1_recheck').actions);
     const doneFlag = g.flags.get('1_1_locks_done') === true;
     await new Promise((r) => {
       const f = () => {
@@ -8856,6 +8856,168 @@ async function promptClearAndHintAgain(browser) {
   await page.close();
 }
 
+async function cutsceneSkipHintAfterBlack(browser) {
+  // the "HOLD E TO SKIP" hint never shows over pure black: P.2 opens on a black that fades up, and
+  // the hint's first seconds start with the first picture (fade under SKIP_HINT_VISIBLE_FADE) or a card
+  const page = await newPage(browser, 'skip-hint-black');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p2`);
+  await until(page, () => window.__game?.cutscenes.playing === 'p2_morning');
+  const seen = await page.evaluate(
+    () =>
+      new Promise((res) => {
+        const g = window.__game;
+        let overBlack = 0, shown = 0, n = 0, firstAt = -1;
+        const f = () => {
+          const hint = g.hud.skipHint;
+          if (hint && g.fade.level >= 0.95 && g.hud.card == null) overBlack++;
+          if (hint) {
+            shown++;
+            if (firstAt < 0) firstAt = g.cutscenes.run?.t ?? -1;
+          }
+          if (++n < 240 && g.cutscenes.playing === 'p2_morning') requestAnimationFrame(f);
+          else res({ overBlack, shown, firstAt, frames: n });
+        };
+        requestAnimationFrame(f);
+      }),
+  );
+  check('cutscene skip hint: never up while the picture is pure black (P.2 opening)', seen.overBlack === 0, JSON.stringify(seen));
+  check('cutscene skip hint: it shows once the picture is up', seen.shown > 0 && seen.firstAt > 0, JSON.stringify(seen));
+  check('no console errors (skip hint over black)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+async function prologueHeldSetAndSilence(browser) {
+  // P.1: the parents glance at her in the opening; carrying the set, both hands sit inside the frame
+  // (under its corners); the silence beat has its own caption
+  const page = await newPage(browser, 'p1-held-silence');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p1`);
+  await until(page, () => window.__game?.scenes.current?.id === 'p1' && !window.__game.scenes.isLoading);
+  await inPlay(page);
+  const glance = await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current;
+    g.triggers.run(s.def.interactables.find((i) => i.id === 'p1_barricade').actions);
+    return { phase: s.phase, father: !!s.fatherGlance?.active, mother: !!s.motherGlance };
+  });
+  check('P.1: the father glances at her when she examines the barricade in the opening', glance.father && glance.mother, JSON.stringify(glance));
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('p1_closet_now', true);
+    g.scenes.goTo('p1', { spawn: 'closet_now' });
+  });
+  await until(page, () => {
+    const g = window.__game;
+    return g.scenes.current?.id === 'p1' && g.state === 'playing' && g.fade.level < 0.05 && g.scenes.entry?.spawn === 'closet_now';
+  });
+  await frames(page, 10);
+  const hands = await page.evaluate(() => {
+    const g = window.__game, a = g.player.arms, cam = g.player.camera;
+    if (!a.model) return { rig: false };
+    a.model.updateMatrixWorld(true);
+    cam.updateMatrixWorld(true);
+    const v = cam.position.clone();
+    // the highest point of each hand on screen (its fingers wrap the set's lower corners; the wrist
+    // may sit under the frame's edge): NDC, y up
+    const out = { rig: true, l: null, r: null };
+    a.model.traverse((o) => {
+      const m = /^(hand|thumb|index|middle|ring|pinky)(_0\d)?_([lr])$/.exec(o.name);
+      if (!o.isBone || !m) return;
+      o.getWorldPosition(v).project(cam);
+      const k = m[3];
+      if (!out[k] || v.y > out[k][1]) out[k] = [+v.x.toFixed(2), +v.y.toFixed(2)];
+    });
+    return out;
+  });
+  const inFrame = (p) => !!p && Math.abs(p[0]) < 1 && p[1] > -0.98 && p[1] < 1;
+  check('P.1: carrying the set, both hands are in the frame (under its corners)', hands.rig && inFrame(hands.l) && inFrame(hands.r), JSON.stringify(hands));
+  await shot(page, 'p1-held-set.png');
+  await page.evaluate(() => window.__game.scenes.current.holdBeat({ t: 0, id: 'silence', duration: 1.5 }, undefined));
+  const capUp = await until(page, () => [...document.querySelectorAll('#subtitles .sfx')].some((e) => /Silence\./.test(e.textContent)), null, 5000);
+  check('P.1: the silence beat has its own caption ([His static cuts out. Silence.])', capUp);
+  check('no console errors (P.1 held set / silence)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+async function prologueDawnRise(browser) {
+  // P.2: the dawn rises through the first shot (the closet window's light brightens and warms)
+  const page = await newPage(browser, 'p2-dawn');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=p2`);
+  await until(page, () => window.__game?.cutscenes.playing === 'p2_morning');
+  await until(page, () => window.__game.scenes.current.dawnT >= 0);
+  const read = () => page.evaluate(() => {
+    const l = window.__game.scenes.current.dawnLight;
+    return l ? { I: l.intensity, warm: l.color.r - l.color.b } : null;
+  });
+  const a = await read();
+  await until(page, () => window.__game.scenes.current.dawnT >= 8);
+  const b = await read();
+  check('P.2: the dawn rises (the window light brightens) over the first shot', !!a && !!b && b.I > a.I * 1.5, JSON.stringify({ a, b }));
+  check('P.2: the dawn warms as it rises', !!a && !!b && b.warm > a.warm, JSON.stringify({ a, b }));
+  check('no console errors (P.2 dawn)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+async function stayBrightStareAndOneRecheck(browser) {
+  // 1.1: one recheck interactable on the locks; "Good morning, Leah" crops the set to the anchor's face
+  const page = await newPage(browser, '1_1-stare');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=test_room`);
+  await inPlay(page);
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('1_1_awake', true);
+    g.scenes.goTo('1_1', { spawn: 'door' });
+  });
+  await until(page, () => {
+    const g = window.__game;
+    return g.scenes.current?.id === '1_1' && g.state === 'playing' && g.fade.level < 0.05;
+  });
+  const ids = await page.evaluate(() => window.__game.scenes.current.def.interactables.map((i) => i.id).filter((id) => id.startsWith('1_1_recheck')));
+  check('1.1: one lock recheck interactable (no twins handing the prompt back and forth)', ids.length === 1 && ids[0] === '1_1_recheck', JSON.stringify(ids));
+  await page.evaluate(() => {
+    const g = window.__game, s = g.scenes.current;
+    g.player.teleport([-1.55, 0, -0.1], 90);
+    g.player.pitch = -0.62;
+    s.broadcasting = false;
+    s.mute(g, true);
+  });
+  const stared = await until(page, () => window.__game.scenes.current.stareT > 0.6);
+  const st = await page.evaluate(() => {
+    const s = window.__game.scenes.current;
+    return { repeat: s.set.tvTex.repeat.x, mute: s.set.osdMute.visible };
+  });
+  check('1.1: "Good morning, Leah" holds the set on the anchor\'s face (cropped, no MUTE over it)', stared && st.repeat < 0.5 && !st.mute, JSON.stringify(st));
+  await shot(page, '1_1-stare.png');
+  const back = await until(page, () => window.__game.scenes.current.stareT < 0);
+  const rep = await page.evaluate(() => window.__game.scenes.current.set.tvTex.repeat.x);
+  check('1.1: after the line the set is back on the full cards', back && rep === 1, String(rep));
+  check('no console errors (1.1 stare)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+async function walkToWorkSpawnAndHopscotch(browser) {
+  // 1.1b: the spawn looks down the street (W walks freely), the hopscotch is half under a puddle,
+  // and the block carries two laundry fronts, not five
+  const page = await newPage(browser, '1_1b-spawn');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_1b`);
+  await until(page, () => {
+    const g = window.__game;
+    return g?.scenes.current?.id === '1_1b' && g.state === 'playing' && g.fade.level < 0.05 && g.input.canMove && !g.cutscenes.playing;
+  }, null, WAIT * 2);
+  await frames(page, 5);
+  // (a slow software renderer walks slowly: hold W until she has gone 1.5 m, blocked = never)
+  const moved = await walkUntil(page, 'KeyW', 1.5, 20000);
+  check('1.1b: from the spawn, W walks down the street (not into the railing)', moved > 1.5, moved.toFixed(2));
+  const data = await page.evaluate(() => {
+    const rows = window.__game.data.sets.sets.main_street.placements;
+    return {
+      laundries: rows.filter((r) => /shopfront_laundry/.test(r.asset)).length,
+      puddle: rows.some((r) => /decal_puddle/.test(r.asset) && Math.hypot(r.pos[0] - 5.12, r.pos[2] + 25.45) < 0.3),
+    };
+  });
+  check('1.1b: a puddle washes over the hopscotch; two laundry fronts on the block', data.puddle && data.laundries === 2, JSON.stringify(data));
+  check('no console errors (1.1b spawn / hopscotch)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 /**
  * Every material in every built scene's graph (and the first-person arms' overlay scene) carries
  * the PS1 patch (CLAUDE.md: materials only via createPS1Material / convertObjectToPS1 / clonePS1).
@@ -9156,7 +9318,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, longNight, morningAfter };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -9246,6 +9408,11 @@ const RENAMED_CHECKS = {
       await hudPlates(browser);
       await okoyeBurstFramed(browser);
       await promptClearAndHintAgain(browser);
+      await cutsceneSkipHintAfterBlack(browser);
+      await prologueHeldSetAndSilence(browser);
+      await prologueDawnRise(browser);
+      await stayBrightStareAndOneRecheck(browser);
+      await walkToWorkSpawnAndHopscotch(browser);
       await sceneFeelBroadcastAndDusk(browser);
       await fpArms(browser);
       await firstPersonHeldProps(browser);

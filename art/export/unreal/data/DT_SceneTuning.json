@@ -680,10 +680,66 @@
     "Note": "the pitch that pull rests at (a hair up: the father's screen and the hall behind him mid-frame)"
   },
   {
+    "Name": "p1__fillR",
+    "Scene": "p1",
+    "Key": "fillR",
+    "Value": 0.006,
+    "Unit": "ratio",
+    "Note": "the night's bounce floor in the flat (linear red at full height, before the candles' bake; FlatScene.prelight): bruise blue, near black, so past a candle's ~2 m the room falls to blue-black"
+  },
+  {
+    "Name": "p1__fillG",
+    "Scene": "p1",
+    "Key": "fillG",
+    "Value": 0.009,
+    "Unit": "ratio",
+    "Note": "its green"
+  },
+  {
+    "Name": "p1__fillB",
+    "Scene": "p1",
+    "Key": "fillB",
+    "Value": 0.016,
+    "Unit": "ratio",
+    "Note": "its blue"
+  },
+  {
+    "Name": "p1__glanceIn",
+    "Scene": "p1",
+    "Key": "glanceIn",
+    "Value": 0.45,
+    "Unit": "s",
+    "Note": "the opening: a parent turns their head to Leah when she turns the CRT up (her mother) or pushes the barricade (her father): turning in (flat/glance.ts; FEEL r10 #8)"
+  },
+  {
+    "Name": "p1__glanceHold",
+    "Scene": "p1",
+    "Key": "glanceHold",
+    "Value": 1.8,
+    "Unit": "s",
+    "Note": "the glance held on her"
+  },
+  {
+    "Name": "p1__glanceOut",
+    "Scene": "p1",
+    "Key": "glanceOut",
+    "Value": 0.9,
+    "Unit": "s",
+    "Note": "and back to what they were doing"
+  },
+  {
+    "Name": "p1__glanceMaxYaw",
+    "Scene": "p1",
+    "Key": "glanceMaxYaw",
+    "Value": 60,
+    "Unit": "deg",
+    "Note": "the most the head (and a third of it the neck) turns off the body"
+  },
+  {
     "Name": "p1__holdCarryPitch",
     "Scene": "p1",
     "Key": "holdCarryPitch",
-    "Value": -8,
+    "Value": -10,
     "Unit": "deg",
     "Note": "the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)"
   },
@@ -691,9 +747,25 @@
     "Name": "p1__holdCarryYaw",
     "Scene": "p1",
     "Key": "holdCarryYaw",
-    "Value": -10,
+    "Value": -8,
     "Unit": "deg",
     "Note": "and turned a little right: the set off the frame's centre"
+  },
+  {
+    "Name": "p1__holdCarryUp",
+    "Scene": "p1",
+    "Key": "holdCarryUp",
+    "Value": 2.5,
+    "Unit": "cm",
+    "Note": "the whole carry (arms and set) raised: her hands under the set's bottom corners and her sleeves in the frame (ART r10 #1)"
+  },
+  {
+    "Name": "p1__holdCarryAhead",
+    "Scene": "p1",
+    "Key": "holdCarryAhead",
+    "Value": 7,
+    "Unit": "cm",
+    "Note": "and held out ahead of her: the set a little smaller in the frame, the arms reaching for it"
   },
   {
     "Name": "p1__walkTvRange",
@@ -862,6 +934,54 @@
     "Value": 96,
     "Unit": "deg",
     "Note": "p2.door_open: Okoye opens the left leaf this far"
+  },
+  {
+    "Name": "p2__fillR",
+    "Scene": "p2",
+    "Key": "fillR",
+    "Value": 0.07,
+    "Unit": "ratio",
+    "Note": "the dawn's bounce floor in the flat (linear red at full height, before the windows' bake; FlatScene.prelight): a dead, warm-dark room, so the windows' cold grey reads as light falling into it"
+  },
+  {
+    "Name": "p2__fillG",
+    "Scene": "p2",
+    "Key": "fillG",
+    "Value": 0.06,
+    "Unit": "ratio",
+    "Note": "its green"
+  },
+  {
+    "Name": "p2__fillB",
+    "Scene": "p2",
+    "Key": "fillB",
+    "Value": 0.05,
+    "Unit": "ratio",
+    "Note": "its blue"
+  },
+  {
+    "Name": "p2__dawnRise",
+    "Scene": "p2",
+    "Key": "dawnRise",
+    "Value": 10,
+    "Unit": "s",
+    "Note": "the dawn arriving over the first shot: the bedroom window's key and its rake on the closet doors come up over this (ART r10 #4)"
+  },
+  {
+    "Name": "p2__dawnFrom",
+    "Scene": "p2",
+    "Key": "dawnFrom",
+    "Value": 0.4,
+    "Unit": "ratio",
+    "Note": "the window key's power at first light (x its light's intensity), cold"
+  },
+  {
+    "Name": "p2__dawnTo",
+    "Scene": "p2",
+    "Key": "dawnTo",
+    "Value": 1.2,
+    "Unit": "ratio",
+    "Note": "and once up, a little warmer (p2.ts DAWN_WARM)"
   },
   {
     "Name": "p2__closetOpenTime",

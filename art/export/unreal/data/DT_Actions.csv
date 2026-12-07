@@ -35,9 +35,7 @@ p1__p1_barricade__Actions__1,DT_Interactables,p1__p1_barricade,Actions,1,emit,,,
 1_1__1_1_lock_upper__Actions__0,DT_Interactables,1_1__1_1_lock_upper,Actions,0,emit,,,False,False,0,1_1.lock,,,,-1,-1,"{""lock"":""upper""}",False,False
 1_1__1_1_lock_lower__Actions__0,DT_Interactables,1_1__1_1_lock_lower,Actions,0,emit,,,False,False,0,1_1.lock,,,,-1,-1,"{""lock"":""lower""}",False,False
 1_1__1_1_chain__Actions__0,DT_Interactables,1_1__1_1_chain,Actions,0,emit,,,False,False,0,1_1.lock,,,,-1,-1,"{""lock"":""chain""}",False,False
-1_1__1_1_recheck_upper__Actions__0,DT_Interactables,1_1__1_1_recheck_upper,Actions,0,emit,,,False,False,0,1_1.recheck,,,,-1,-1,"{""lock"":""upper""}",False,False
-1_1__1_1_recheck_lower__Actions__0,DT_Interactables,1_1__1_1_recheck_lower,Actions,0,emit,,,False,False,0,1_1.recheck,,,,-1,-1,"{""lock"":""lower""}",False,False
-1_1__1_1_recheck_chain__Actions__0,DT_Interactables,1_1__1_1_recheck_chain,Actions,0,emit,,,False,False,0,1_1.recheck,,,,-1,-1,"{""lock"":""chain""}",False,False
+1_1__1_1_recheck__Actions__0,DT_Interactables,1_1__1_1_recheck,Actions,0,emit,,,False,False,0,1_1.recheck,,,,-1,-1,,False,False
 1_1__1_1_door__Actions__0,DT_Interactables,1_1__1_1_door,Actions,0,emit,,,False,False,0,1_1.leave,,,,-1,-1,,False,False
 1_1b__1_1b_spot_stoop__Actions__0,DT_Triggers,1_1b__1_1b_spot_stoop,Actions,0,emit,,,False,False,0,1_1b.spot,,,,-1,-1,"{""id"":""stoop"",""sequence"":""1_1b_stoop"",""Location"":{""X"":820,""Y"":610,""Z"":15},""height"":0.34,""reach"":3.2,""cone"":0.9,""halfWidth"":0.5}",False,False
 1_1b__1_1b_spot_stoop__OnExit__0,DT_Triggers,1_1b__1_1b_spot_stoop,OnExit,0,emit,,,False,False,0,1_1b.spot_exit,,,,-1,-1,"{""id"":""stoop""}",False,False

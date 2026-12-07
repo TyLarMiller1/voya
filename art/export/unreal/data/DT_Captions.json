@@ -168,6 +168,14 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.p1.silence",
+    "Text": "[His static cuts out. Silence.]",
+    "Seconds": 3.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.p1.warp",
     "Text": "[The static bends, low and wrong]",
     "Seconds": 3,
