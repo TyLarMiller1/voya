@@ -73,6 +73,8 @@ export class PS1Renderer {
       minFilter: THREE.NearestFilter,
       magFilter: THREE.NearestFilter,
       depthBuffer: true,
+      // the scare library's reflections mask a figure to a pane of glass with the stencil (src/scares/reflectionSlot.ts)
+      stencilBuffer: true,
       generateMipmaps: false,
       samples: 0,
       type: halfFloatOK ? THREE.HalfFloatType : THREE.UnsignedByteType,
@@ -150,7 +152,16 @@ export class PS1Renderer {
    * leaves static behind in the next one.
    */
   setStatic(owner: string, amount: number): void {
-    this.uniforms.uStatic.value = this.staticShares.set(owner, amount);
+    this.uniforms.uStatic.value = this.staticShares.set(owner, amount) * this.staticCutK;
+  }
+  private staticCutK = 1;
+  /**
+   * Every share of screen static at once x `k` (1 normal, 0 none): the scare library's static
+   * cut-out. Shares keep their values; resetPost puts it back to 1.
+   */
+  setStaticCut(k: number): void {
+    this.staticCutK = k < 0 ? 0 : k > 1 ? 1 : k;
+    this.uniforms.uStatic.value = this.staticShares.total * this.staticCutK;
   }
   /** One owner's share (0 if it has none). */
   staticShare(owner: string): number {
@@ -161,6 +172,27 @@ export class PS1Renderer {
     this.staticShares.clear();
     this.uniforms.uStatic.value = 0;
   }
+  /**
+   * Leah's suit screen at the bottom of her view (SuitOverlay drives it every frame; postShader
+   * suitBand draws it into the 320x240 picture): `view` how far the box is in view (0 = off,
+   * nothing drawn), `power` the tube's power-on 0..1, `level` the static's brightness, `threat`
+   * an eater's nearness 0..1, `look` the camera pitch -1 up .. +1 down, `flick` a flicker's
+   * jolt 0..1, `time` the suit's clock (s, game time). Cleared by resetPost (scene exit).
+   */
+  setSuit(view: number, power: number, level: number, threat: number, look: number, flick: number, time: number): void {
+    const u = this.uniforms;
+    u.uSuit.value = view;
+    u.uSuitPower.value = power;
+    u.uSuitLevel.value = level;
+    u.uSuitThreat.value = threat;
+    u.uSuitLook.value = look;
+    u.uSuitFlick.value = flick;
+    u.uSuitTime.value = time;
+  }
+  /** How far the suit screen is in view now (0 = off; see setSuit). */
+  get suitView(): number { return this.uniforms.uSuit.value; }
+  /** The suit screen's static brightness now (see setSuit). */
+  get suitLevel(): number { return this.uniforms.uSuitLevel.value * this.uniforms.uSuitPower.value; }
   get desaturate(): number { return this.uniforms.uDesaturate.value; }
   set desaturate(v: number) { this.uniforms.uDesaturate.value = v; }
   get fade(): number { return this.uniforms.uFade.value; }
@@ -233,6 +265,8 @@ export class PS1Renderer {
     this.shadowTint.setHex(d.shadowTint);
     this.affineAmount = d.affineAmount;
     this.exertion = 0;
+    this.setSuit(0, 0, 0, 0, 0, 0, 0);
+    this.setStaticCut(1);
   }
 
   resize(): void {

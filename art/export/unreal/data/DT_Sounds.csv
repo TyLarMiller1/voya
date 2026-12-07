@@ -57,8 +57,8 @@ sfx.p1.warp,,SW_Sfx_P1_Warp,S_Sfx_P1_Warp,sfx,SC_SFX,True,False,0,0,sfx.p1.warp,
 sfx.p1.creak,,SW_Sfx_P1_Creak,S_Sfx_P1_Creak,sfx,SC_SFX,False,True,0.07,1.5,sfx.p1.creak,synth,creakBoard,,-19.8,-27.4,-8.7
 sfx.p1.door,,SW_Sfx_P1_Door,S_Sfx_P1_Door,sfx,SC_SFX,False,True,0.04,1,,synth,doorCloset,,-34.8,-43.6,-15.4
 sfx.p1.handover,,SW_Sfx_P1_Handover,S_Sfx_P1_Handover,sfx,SC_SFX,False,True,0.05,1,,synth,handover,,-28.9,-37.7,-10
-sfx.p1.crt_knob,,SW_Sfx_P1_Crt_Knob,S_Sfx_P1_Crt_Knob,sfx,SC_SFX,False,True,0.05,1,sfx.p1.crt_knob,synth,dialDetent,,0,0,0
-sfx.p1.barricade,,SW_Sfx_P1_Barricade,S_Sfx_P1_Barricade,sfx,SC_SFX,False,True,0.06,1,sfx.p1.barricade,synth,creakBoard,,0,0,0
+sfx.p1.crt_knob,,SW_Sfx_P1_Crt_Knob,S_Sfx_P1_Crt_Knob,sfx,SC_SFX,False,True,0.05,1,sfx.p1.crt_knob,synth,dialDetent,,-24,-32.8,-3.4
+sfx.p1.barricade,,SW_Sfx_P1_Barricade,S_Sfx_P1_Barricade,sfx,SC_SFX,False,True,0.06,1,sfx.p1.barricade,synth,creakBoard,,-19.8,-27.4,-8.7
 sfx.p2.steps,,SW_Sfx_P2_Steps,S_Sfx_P2_Steps,sfx,SC_SFX,False,True,0.06,1.5,sfx.p2.steps,synth,stepWood,,-37.1,-45.9,-19.3
 sfx.p2.door,,SW_Sfx_P2_Door,S_Sfx_P2_Door,sfx,SC_SFX,False,True,0.04,1,sfx.p2.door,synth,closetOpen,,-24.1,-32.6,-12.6
 amb.p2.birds,,SW_Amb_P2_Birds,S_Amb_P2_Birds,sfx,SC_SFX,True,False,0,0,amb.p2.birds,synth,birdsMorning,,-9.5,-15,-4.7
@@ -76,7 +76,7 @@ sfx.1_4.clap,,SW_Sfx_1_4_Clap,S_Sfx_1_4_Clap,sfx,SC_SFX,False,True,0.06,1.5,sfx.
 sfx.1_4.giggle,,SW_Sfx_1_4_Giggle,S_Sfx_1_4_Giggle,sfx,SC_SFX,False,True,0.06,1.5,sfx.1_4.giggle,synth,giggle,,-22,-28.6,-13.7
 sfx.1_4.june_screen,,SW_Sfx_1_4_June_Screen,S_Sfx_1_4_June_Screen,sfx,SC_SFX,True,False,0,0,sfx.1_4.june_screen,synth,screenHiss,,-7.9,-8.1,-3.6
 sfx.1_4.plates,,SW_Sfx_1_4_Plates,S_Sfx_1_4_Plates,sfx,SC_SFX,False,True,0.05,1.5,sfx.1_4.plates,synth,plates,,-21.7,-30.4,-10.9
-sfx.1_4.squash,,SW_Sfx_1_4_Squash,S_Sfx_1_4_Squash,sfx,SC_SFX,False,True,0.04,1.2,sfx.1_4.squash,synth,bottleDown,,0,0,0
+sfx.1_4.squash,,SW_Sfx_1_4_Squash,S_Sfx_1_4_Squash,sfx,SC_SFX,False,True,0.04,1.2,sfx.1_4.squash,synth,bottleDown,,-25.5,-34.3,-11.2
 sfx.1_4.fridge,,SW_Sfx_1_4_Fridge,S_Sfx_1_4_Fridge,sfx,SC_SFX,False,True,0.04,1,sfx.1_4.fridge,synth,fridgeOpen,,-36.6,-45.3,-22.2
 sfx.1_4.door,,SW_Sfx_1_4_Door,S_Sfx_1_4_Door,sfx,SC_SFX,False,True,0.04,1,sfx.1_4.door,synth,doorBack,,-30.6,-39.2,-13.3
 sfx.1_4.front_door,,SW_Sfx_1_4_Front_Door,S_Sfx_1_4_Front_Door,sfx,SC_SFX,False,True,0.04,1,sfx.1_4.front_door,synth,doorFront,,-36.1,-44.9,-18.1
@@ -87,7 +87,7 @@ sfx.apt.fridge,,SW_Sfx_Apt_Fridge,S_Sfx_Apt_Fridge,sfx,SC_SFX,True,False,0,0,sfx
 amb.apt.tv.hum,,SW_Amb_Apt_Tv_Hum,S_Amb_Apt_Tv_Hum,sfx,SC_SFX,True,False,0,0,,synth,tvHum,,-17.8,-18.3,-12.1
 amb.apt.tv.bed,,SW_Amb_Apt_Tv_Bed,S_Amb_Apt_Tv_Bed,sfx,SC_SFX,True,False,0,0,amb.apt.tv.bed,synth,murmur,,0,0,0
 sfx.apt.floor.creak,,SW_Sfx_Apt_Floor_Creak,S_Sfx_Apt_Floor_Creak,sfx,SC_SFX,False,True,0.08,1.5,sfx.apt.floor.creak,synth,creakFloor,,-24,-32.6,-14.1
-sfx.apt.floor.creak.step,,SW_Sfx_Apt_Floor_Creak_Step,S_Sfx_Apt_Floor_Creak_Step,sfx,SC_SFX,False,True,0.08,1.5,,synth,creakFloor,,0,0,0
+sfx.apt.floor.creak.step,,SW_Sfx_Apt_Floor_Creak_Step,S_Sfx_Apt_Floor_Creak_Step,sfx,SC_SFX,False,True,0.08,1.5,,synth,creakFloor,,-24,-32.6,-14.1
 sfx.apt.lock.bolt,,SW_Sfx_Apt_Lock_Bolt,S_Sfx_Apt_Lock_Bolt,sfx,SC_SFX,False,True,0.04,1,sfx.apt.lock.bolt,synth,lockBolt,,0,0,0
 sfx.apt.lock.knob,,SW_Sfx_Apt_Lock_Knob,S_Sfx_Apt_Lock_Knob,sfx,SC_SFX,False,True,0.04,1,sfx.apt.lock.knob,synth,doorRattle,,0,0,0
 sfx.apt.lock.chain,,SW_Sfx_Apt_Lock_Chain,S_Sfx_Apt_Lock_Chain,sfx,SC_SFX,False,True,0.04,1,sfx.apt.lock.chain,synth,lockChain,,0,0,0
@@ -95,7 +95,7 @@ sfx.apt.lock.unlock,,SW_Sfx_Apt_Lock_Unlock,S_Sfx_Apt_Lock_Unlock,sfx,SC_SFX,Fal
 sfx.apt.door.open,,SW_Sfx_Apt_Door_Open,S_Sfx_Apt_Door_Open,sfx,SC_SFX,False,True,0.04,1,sfx.apt.door.open,synth,frontDoorOpen,,-24.4,-33,-11.6
 sfx.apt.suit.take,,SW_Sfx_Apt_Suit_Take,S_Sfx_Apt_Suit_Take,sfx,SC_SFX,False,True,0.06,1.5,sfx.apt.suit.take,synth,fabric,,0,0,0
 sfx.apt.tv.blip,,SW_Sfx_Apt_Tv_Blip,S_Sfx_Apt_Tv_Blip,sfx,SC_SFX,False,True,0.03,1,sfx.apt.tv.blip,synth,tvRelay,,-27.8,-36.6,-11.1
-sfx.apt.tv.power,,SW_Sfx_Apt_Tv_Power,S_Sfx_Apt_Tv_Power,sfx,SC_SFX,False,True,0.04,1,sfx.apt.tv.power,synth,switchClick,,0,0,0
+sfx.apt.tv.power,,SW_Sfx_Apt_Tv_Power,S_Sfx_Apt_Tv_Power,sfx,SC_SFX,False,True,0.04,1,sfx.apt.tv.power,synth,switchClick,,-30.1,-38.9,-12.6
 sfx.apt.locks.recheck,,SW_Sfx_Apt_Locks_Recheck,S_Sfx_Apt_Locks_Recheck,sfx,SC_SFX,False,False,0,0,sfx.apt.locks.recheck,silence,,,0,0,0
 sfx.1_3.sirens,,SW_Sfx_1_3_Sirens,S_Sfx_1_3_Sirens,sfx,SC_SFX,False,False,0,0,sfx.1_3.sirens,silence,,,0,0,0
 sfx.1_3.suit_on,,SW_Sfx_1_3_Suit_On,S_Sfx_1_3_Suit_On,sfx,SC_SFX,False,False,0,0,sfx.1_3.suit_on,silence,,,0,0,0
@@ -125,3 +125,13 @@ sfx.tuning.lock,,SW_Sfx_Tuning_Lock,S_Sfx_Tuning_Lock,sfx,SC_SFX,False,True,0.02
 sfx.suit.burst,,SW_Sfx_Suit_Burst,S_Sfx_Suit_Burst,sfx,SC_SFX,False,True,0.03,1,sfx.suit.burst,synth,suitBurst,,-15,-21.7,-7.7
 sfx.suit.warn,,SW_Sfx_Suit_Warn,S_Sfx_Suit_Warn,sfx,SC_SFX,False,True,0.03,1,sfx.suit.warn,synth,suitWarn,,-22,-30.3,-8.3
 sfx.phone.buzz,,SW_Sfx_Phone_Buzz,S_Sfx_Phone_Buzz,sfx,SC_SFX,False,True,0.02,1,sfx.phone.buzz,synth,phoneBuzz,,-16.2,-22,-12.5
+sfx.suit.hum,,SW_Sfx_Suit_Hum,S_Sfx_Suit_Hum,sfx,SC_SFX,True,False,0,0,,synth,suitHum,,-20.2,-21,-13.8
+sfx.suit.on,,SW_Sfx_Suit_On,S_Sfx_Suit_On,sfx,SC_SFX,False,True,0.03,1,sfx.suit.on,synth,suitOn,,-21,-28.1,-11
+sfx.suit.off,,SW_Sfx_Suit_Off,S_Sfx_Suit_Off,sfx,SC_SFX,False,True,0.03,1,sfx.suit.off,synth,tvOff,,-22.1,-30.9,-7.6
+sfx.suit.flicker,,SW_Sfx_Suit_Flicker,S_Sfx_Suit_Flicker,sfx,SC_SFX,False,True,0.06,2,,synth,crackle,,-19.4,-28.1,-4.7
+sfx.scare.slam,,SW_Sfx_Scare_Slam,S_Sfx_Scare_Slam,sfx,SC_SFX,False,True,0.03,0.5,sfx.scare.slam,synth,glassSlam,,-13,-21.8,-3.4
+sfx.scare.step,,SW_Sfx_Scare_Step,S_Sfx_Scare_Step,sfx,SC_SFX,False,True,0.05,1.5,,synth,stalkerStep,,-22,-30.8,-7.5
+sfx.scare.arc,,SW_Sfx_Scare_Arc,S_Sfx_Scare_Arc,sfx,SC_SFX,True,False,0,0,sfx.scare.arc,synth,arcBuzz,,-14.1,-17,-5.8
+sfx.scare.cutout,,SW_Sfx_Scare_Cutout,S_Sfx_Scare_Cutout,sfx,SC_SFX,False,False,0,0,sfx.scare.cutout,silence,,,0,0,0
+sfx.scare.steps,,SW_Sfx_Scare_Steps,S_Sfx_Scare_Steps,sfx,SC_SFX,False,False,0,0,sfx.scare.steps,silence,,,0,0,0
+sfx.scare.steps.stop,,SW_Sfx_Scare_Steps_Stop,S_Sfx_Scare_Steps_Stop,sfx,SC_SFX,False,False,0,0,sfx.scare.steps.stop,silence,,,0,0,0
