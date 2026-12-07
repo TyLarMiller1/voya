@@ -678,5 +678,225 @@
     "Actions": "[{\"do\":\"emit\",\"event\":\"1_4.back_step\"}]",
     "ConditionRow": "1_4__1_4_back_door__Condition__0",
     "ActionCount": 1
+  },
+  {
+    "Name": "1_5__1_5_kettle",
+    "Scene": "1_5",
+    "Id": "1_5_kettle",
+    "Mark": "apt_kettle",
+    "Location": {
+      "X": 90,
+      "Y": 285,
+      "Z": 100
+    },
+    "RadiusCm": 12,
+    "Prompt": "Switch the kettle on",
+    "Examine": "",
+    "Sound": "sfx.apt.kettle.on",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_5_answered\"},{\"not\":{\"flag\":\"1_5_kettle_on\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_5_kettle_on\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_5.kettle\"}]",
+    "ConditionRow": "1_5__1_5_kettle__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "1_5__1_5_pour",
+    "Scene": "1_5",
+    "Id": "1_5_pour",
+    "Mark": "apt_mug",
+    "Location": {
+      "X": 92,
+      "Y": 258,
+      "Z": 96
+    },
+    "RadiusCm": 9,
+    "Prompt": "Pour the tea",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_5_boiled\"},{\"not\":{\"flag\":\"1_5_poured\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_5_poured\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_5.pour\"}]",
+    "ConditionRow": "1_5__1_5_pour__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "1_5__1_5_lock_upper",
+    "Scene": "1_5",
+    "Id": "1_5_lock_upper",
+    "Mark": "apt_lock_upper",
+    "Location": {
+      "X": -235,
+      "Y": 130,
+      "Z": 142
+    },
+    "RadiusCm": 5,
+    "Prompt": "Check the deadbolt",
+    "Examine": "",
+    "Sound": "sfx.apt.lock.bolt",
+    "Arms": "A_LeahArms_TurnLock",
+    "Condition": "{\"all\":[{\"flag\":\"1_5_answered\"},{\"not\":{\"flag\":\"1_5_lock_upper\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_5_lock_upper\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_5.lock\",\"payload\":{\"lock\":\"upper\"}}]",
+    "ConditionRow": "1_5__1_5_lock_upper__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "1_5__1_5_lock_lower",
+    "Scene": "1_5",
+    "Id": "1_5_lock_lower",
+    "Mark": "apt_lock_lower",
+    "Location": {
+      "X": -232,
+      "Y": 130,
+      "Z": 102
+    },
+    "RadiusCm": 5,
+    "Prompt": "Check the lock",
+    "Examine": "",
+    "Sound": "sfx.apt.lock.knob",
+    "Arms": "A_LeahArms_TurnLock",
+    "Condition": "{\"all\":[{\"flag\":\"1_5_answered\"},{\"not\":{\"flag\":\"1_5_lock_lower\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_5_lock_lower\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_5.lock\",\"payload\":{\"lock\":\"lower\"}}]",
+    "ConditionRow": "1_5__1_5_lock_lower__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "1_5__1_5_lock_chain",
+    "Scene": "1_5",
+    "Id": "1_5_lock_chain",
+    "Mark": "apt_chain",
+    "Location": {
+      "X": -235,
+      "Y": 126,
+      "Z": 162
+    },
+    "RadiusCm": 5,
+    "Prompt": "Check the chain",
+    "Examine": "",
+    "Sound": "sfx.apt.lock.chain",
+    "Arms": "A_LeahArms_PullChain",
+    "Condition": "{\"all\":[{\"flag\":\"1_5_answered\"},{\"not\":{\"flag\":\"1_5_lock_chain\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_5_lock_chain\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_5.lock\",\"payload\":{\"lock\":\"chain\"}}]",
+    "ConditionRow": "1_5__1_5_lock_chain__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "1_5__1_5_sleep",
+    "Scene": "1_5",
+    "Id": "1_5_sleep",
+    "Mark": "apt_couch",
+    "Location": {
+      "X": 10,
+      "Y": -65,
+      "Z": 45
+    },
+    "RadiusCm": 50,
+    "Prompt": "Lie down",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"flag\":\"1_5_call_over\"}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_5.sleep\"}]",
+    "ConditionRow": "1_5__1_5_sleep__Condition__0",
+    "ActionCount": 1
+  },
+  {
+    "Name": "1_6__1_6_kettle",
+    "Scene": "1_6",
+    "Id": "1_6_kettle",
+    "Mark": "apt_kettle",
+    "Location": {
+      "X": 90,
+      "Y": 285,
+      "Z": 100
+    },
+    "RadiusCm": 12,
+    "Prompt": "Switch the kettle on",
+    "Examine": "",
+    "Sound": "sfx.apt.kettle.on",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_6_answered\"},{\"not\":{\"flag\":\"1_6_kettle_on\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_6_kettle_on\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_6.kettle\"}]",
+    "ConditionRow": "1_6__1_6_kettle__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "1_6__1_6_pour",
+    "Scene": "1_6",
+    "Id": "1_6_pour",
+    "Mark": "apt_mug",
+    "Location": {
+      "X": 92,
+      "Y": 258,
+      "Z": 96
+    },
+    "RadiusCm": 9,
+    "Prompt": "Pour the tea",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_6_boiled\"},{\"not\":{\"flag\":\"1_6_poured\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_6_poured\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_6.pour\"}]",
+    "ConditionRow": "1_6__1_6_pour__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "1_6__1_6_lock_upper",
+    "Scene": "1_6",
+    "Id": "1_6_lock_upper",
+    "Mark": "apt_lock_upper",
+    "Location": {
+      "X": -235,
+      "Y": 130,
+      "Z": 142
+    },
+    "RadiusCm": 5,
+    "Prompt": "Check the deadbolt",
+    "Examine": "",
+    "Sound": "sfx.apt.lock.bolt",
+    "Arms": "A_LeahArms_TurnLock",
+    "Condition": "{\"all\":[{\"flag\":\"1_6_answered\"},{\"not\":{\"flag\":\"1_6_lock_upper\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_6_lock_upper\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_6.lock\",\"payload\":{\"lock\":\"upper\"}}]",
+    "ConditionRow": "1_6__1_6_lock_upper__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "1_6__1_6_lock_lower",
+    "Scene": "1_6",
+    "Id": "1_6_lock_lower",
+    "Mark": "apt_lock_lower",
+    "Location": {
+      "X": -232,
+      "Y": 130,
+      "Z": 102
+    },
+    "RadiusCm": 5,
+    "Prompt": "Check the lock",
+    "Examine": "",
+    "Sound": "sfx.apt.lock.knob",
+    "Arms": "A_LeahArms_TurnLock",
+    "Condition": "{\"all\":[{\"flag\":\"1_6_answered\"},{\"not\":{\"flag\":\"1_6_lock_lower\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_6_lock_lower\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_6.lock\",\"payload\":{\"lock\":\"lower\"}}]",
+    "ConditionRow": "1_6__1_6_lock_lower__Condition__0",
+    "ActionCount": 2
+  },
+  {
+    "Name": "1_6__1_6_lock_chain",
+    "Scene": "1_6",
+    "Id": "1_6_lock_chain",
+    "Mark": "apt_chain",
+    "Location": {
+      "X": -235,
+      "Y": 126,
+      "Z": 162
+    },
+    "RadiusCm": 5,
+    "Prompt": "Check the chain",
+    "Examine": "",
+    "Sound": "sfx.apt.lock.chain",
+    "Arms": "A_LeahArms_PullChain",
+    "Condition": "{\"all\":[{\"flag\":\"1_6_answered\"},{\"not\":{\"flag\":\"1_6_lock_chain\"}}]}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_6_lock_chain\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_6.lock\",\"payload\":{\"lock\":\"chain\"}}]",
+    "ConditionRow": "1_6__1_6_lock_chain__Condition__0",
+    "ActionCount": 2
   }
 ]

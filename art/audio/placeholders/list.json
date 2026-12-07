@@ -244,6 +244,26 @@
    "sha1": "0f5f25e2f5e0a1115f86183cb51b6103f07a97b2"
   },
   {
+   "id": "sfx.p1.crt_knob",
+   "synth": "dialDetent",
+   "loop": false,
+   "seconds": 0.06,
+   "lufsM": -24,
+   "lufsS": -32.8,
+   "peakDb": -3.4,
+   "sha1": "248046ef77629b3b4577569e2a9200c1d7c5b87a"
+  },
+  {
+   "id": "sfx.p1.barricade",
+   "synth": "creakBoard",
+   "loop": false,
+   "seconds": 0.8,
+   "lufsM": -19.8,
+   "lufsS": -27.4,
+   "peakDb": -8.7,
+   "sha1": "b2779fab94c51dfa9d7b905cf7b2e2ceaf082751"
+  },
+  {
    "id": "sfx.p2.steps",
    "synth": "stepWood",
    "loop": false,
@@ -394,6 +414,16 @@
    "sha1": "b56faf7fc2a18b95d1be97b0570c470f0bf48903"
   },
   {
+   "id": "sfx.1_4.squash",
+   "synth": "bottleDown",
+   "loop": false,
+   "seconds": 0.7,
+   "lufsM": -25.5,
+   "lufsS": -34.3,
+   "peakDb": -11.2,
+   "sha1": "06234a2693d5c109536fc248073573fec887be9a"
+  },
+  {
    "id": "sfx.1_4.fridge",
    "synth": "fridgeOpen",
    "loop": false,
@@ -474,6 +504,16 @@
    "sha1": "65dc8d3e1a6343c1ae3bf705e5a7571618f005c9"
   },
   {
+   "id": "sfx.apt.floor.creak.step",
+   "synth": "creakFloor",
+   "loop": false,
+   "seconds": 0.6,
+   "lufsM": -24,
+   "lufsS": -32.6,
+   "peakDb": -14.1,
+   "sha1": "65dc8d3e1a6343c1ae3bf705e5a7571618f005c9"
+  },
+  {
    "id": "sfx.apt.door.open",
    "synth": "frontDoorOpen",
    "loop": false,
@@ -494,6 +534,16 @@
    "sha1": "80f636277ca721164f2cb6a6484aa776be63fa36"
   },
   {
+   "id": "sfx.apt.tv.power",
+   "synth": "switchClick",
+   "loop": false,
+   "seconds": 0.14,
+   "lufsM": -30.1,
+   "lufsS": -38.9,
+   "peakDb": -12.6,
+   "sha1": "86f8835f2e38e56f21904d80a809620067bf0213"
+  },
+  {
    "id": "sfx.apt.photo.touch",
    "synth": "photoTouch",
    "loop": false,
@@ -502,6 +552,76 @@
    "lufsS": -39.5,
    "peakDb": -14.6,
    "sha1": "a48777b1d1b5a333355bdca5eb37284dc4b9a60f"
+  },
+  {
+   "id": "sfx.apt.kettle.on",
+   "synth": "switchClick",
+   "loop": false,
+   "seconds": 0.14,
+   "lufsM": -30.1,
+   "lufsS": -38.9,
+   "peakDb": -12.6,
+   "sha1": "86f8835f2e38e56f21904d80a809620067bf0213"
+  },
+  {
+   "id": "sfx.apt.kettle.boil",
+   "synth": "kettleBoil",
+   "loop": false,
+   "seconds": 16.5,
+   "lufsM": -16.1,
+   "lufsS": -17,
+   "peakDb": -8.2,
+   "sha1": "34dbae47f70e0cf460478a9bc8cab23bab1bf2a8"
+  },
+  {
+   "id": "sfx.apt.tea.pour",
+   "synth": "teaPour",
+   "loop": false,
+   "seconds": 3.4,
+   "lufsM": -21,
+   "lufsS": -22.7,
+   "peakDb": -9.7,
+   "sha1": "89a88eaaf070994e555e9638fb64d5c0c6c1c08f"
+  },
+  {
+   "id": "amb.apt.suit.standby",
+   "synth": "screenHiss",
+   "loop": true,
+   "seconds": 6.9,
+   "lufsM": -7.9,
+   "lufsS": -8.1,
+   "peakDb": -3.6,
+   "sha1": "36819074073cf5acfff5eae30a638ab74cc0cf7e"
+  },
+  {
+   "id": "amb.line.steps",
+   "synth": "lineSteps",
+   "loop": true,
+   "seconds": 9.3,
+   "lufsM": -17.2,
+   "lufsS": -19,
+   "peakDb": -6.5,
+   "sha1": "d31d3adccac0b6e8492f87275ee0c3e14dcf7ce2"
+  },
+  {
+   "id": "sfx.line.attack",
+   "synth": "lineAttack",
+   "loop": false,
+   "seconds": 6.4,
+   "lufsM": -8.5,
+   "lufsS": -10.5,
+   "peakDb": -2.7,
+   "sha1": "8b872ca1cfe488320dc7ea8ebb3ca1dab1042797"
+  },
+  {
+   "id": "sfx.phone.ended",
+   "synth": "callEnded",
+   "loop": false,
+   "seconds": 0.87,
+   "lufsM": -21,
+   "lufsS": -27,
+   "peakDb": -19.3,
+   "sha1": "344a62d616d5db9851b160878edd846cfd62de63"
   },
   {
    "id": "amb.shop.hum",

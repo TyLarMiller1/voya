@@ -128,6 +128,70 @@
     "Note": "the shaft itself in the room's dust, from the window's top to the pool (dust motes drift in it: p2.ts)"
   },
   {
+    "Name": "1_5__lamp_pool__0",
+    "OwnerKind": "scene",
+    "Owner": "1_5",
+    "Id": "lamp_pool",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#ffa04a",
+    "Opacity": 0.26,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1570,
+      "Y": 130,
+      "Z": -783.5
+    },
+    "SizeCm": {
+      "X": 460,
+      "Y": 360
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the street lamp's sodium pool on the far pavement (the figure stands in it in 1.5)"
+  },
+  {
+    "Name": "1_6__lamp_pool__0",
+    "OwnerKind": "scene",
+    "Owner": "1_6",
+    "Id": "lamp_pool",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#ffa04a",
+    "Opacity": 0.26,
+    "Falloff": "radial",
+    "Location": {
+      "X": 1570,
+      "Y": 130,
+      "Z": -783.5
+    },
+    "SizeCm": {
+      "X": 460,
+      "Y": 360
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the street lamp's sodium pool on the far pavement (the figure stands in it in 1.5)"
+  },
+  {
     "Name": "title_main__sign_pool__0",
     "OwnerKind": "scene",
     "Owner": "title_main",

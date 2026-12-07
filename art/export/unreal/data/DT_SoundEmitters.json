@@ -418,5 +418,215 @@
     "RefDistanceCm": 80,
     "Loop": true,
     "Note": "the fridge's hum"
+  },
+  {
+    "Name": "1_5__city",
+    "Scene": "1_5",
+    "Id": "city",
+    "Sound": "amb.apt.city",
+    "Location": {
+      "X": 260,
+      "Y": -30,
+      "Z": 140
+    },
+    "Volume": 0.12,
+    "RefDistanceCm": 220,
+    "Loop": true,
+    "Note": "the street three floors down at two in the morning, through the window glass"
+  },
+  {
+    "Name": "1_5__fridge",
+    "Scene": "1_5",
+    "Id": "fridge",
+    "Sound": "sfx.apt.fridge",
+    "Location": {
+      "X": 208,
+      "Y": 239,
+      "Z": 90
+    },
+    "Volume": 0.06,
+    "RefDistanceCm": 100,
+    "Loop": true,
+    "Note": "the fridge's compressor"
+  },
+  {
+    "Name": "1_5__tv_hum",
+    "Scene": "1_5",
+    "Id": "tv_hum",
+    "Sound": "amb.apt.tv.hum",
+    "Location": {
+      "X": 10,
+      "Y": -252.6,
+      "Z": 78.2
+    },
+    "Volume": 0.045,
+    "RefDistanceCm": 120,
+    "Loop": true,
+    "Note": "the set's hiss (mark apt_tv_screen)"
+  },
+  {
+    "Name": "1_5__tv_bed",
+    "Scene": "1_5",
+    "Id": "tv_bed",
+    "Sound": "amb.apt.tv.bed",
+    "Location": {
+      "X": 10,
+      "Y": -252.6,
+      "Z": 78.2
+    },
+    "Volume": 0.05,
+    "RefDistanceCm": 140,
+    "Loop": true,
+    "Note": "the night programme with the sound almost all the way down"
+  },
+  {
+    "Name": "1_5__suit",
+    "Scene": "1_5",
+    "Id": "suit",
+    "Sound": "amb.apt.suit.standby",
+    "Location": {
+      "X": -224,
+      "Y": 255,
+      "Z": 145
+    },
+    "Volume": 0.035,
+    "RefDistanceCm": 70,
+    "Loop": true,
+    "Note": "the suit's chest screen hissing on its charger by the door"
+  },
+  {
+    "Name": "1_5__kettle",
+    "Scene": "1_5",
+    "Id": "kettle",
+    "Sound": "sfx.apt.kettle.boil",
+    "Location": {
+      "X": 90,
+      "Y": 285,
+      "Z": 100
+    },
+    "Volume": 0.55,
+    "RefDistanceCm": 110,
+    "Loop": false,
+    "Note": "the kettle from the switch to the click (mark apt_kettle)"
+  },
+  {
+    "Name": "1_5__pour",
+    "Scene": "1_5",
+    "Id": "pour",
+    "Sound": "sfx.apt.tea.pour",
+    "Location": {
+      "X": 92,
+      "Y": 258,
+      "Z": 98
+    },
+    "Volume": 0.6,
+    "RefDistanceCm": 100,
+    "Loop": false,
+    "Note": "the tea poured into the mug (mark apt_mug)"
+  },
+  {
+    "Name": "1_6__city",
+    "Scene": "1_6",
+    "Id": "city",
+    "Sound": "amb.apt.city",
+    "Location": {
+      "X": 260,
+      "Y": -30,
+      "Z": 140
+    },
+    "Volume": 0.12,
+    "RefDistanceCm": 220,
+    "Loop": true,
+    "Note": "the street three floors down at two in the morning, through the window glass"
+  },
+  {
+    "Name": "1_6__fridge",
+    "Scene": "1_6",
+    "Id": "fridge",
+    "Sound": "sfx.apt.fridge",
+    "Location": {
+      "X": 208,
+      "Y": 239,
+      "Z": 90
+    },
+    "Volume": 0.06,
+    "RefDistanceCm": 100,
+    "Loop": true,
+    "Note": "the fridge's compressor"
+  },
+  {
+    "Name": "1_6__tv_hum",
+    "Scene": "1_6",
+    "Id": "tv_hum",
+    "Sound": "amb.apt.tv.hum",
+    "Location": {
+      "X": 10,
+      "Y": -252.6,
+      "Z": 78.2
+    },
+    "Volume": 0.045,
+    "RefDistanceCm": 120,
+    "Loop": true,
+    "Note": "the set's hiss (mark apt_tv_screen)"
+  },
+  {
+    "Name": "1_6__tv_bed",
+    "Scene": "1_6",
+    "Id": "tv_bed",
+    "Sound": "amb.apt.tv.bed",
+    "Location": {
+      "X": 10,
+      "Y": -252.6,
+      "Z": 78.2
+    },
+    "Volume": 0.05,
+    "RefDistanceCm": 140,
+    "Loop": true,
+    "Note": "the night programme with the sound almost all the way down"
+  },
+  {
+    "Name": "1_6__suit",
+    "Scene": "1_6",
+    "Id": "suit",
+    "Sound": "amb.apt.suit.standby",
+    "Location": {
+      "X": -224,
+      "Y": 255,
+      "Z": 145
+    },
+    "Volume": 0.035,
+    "RefDistanceCm": 70,
+    "Loop": true,
+    "Note": "the suit's chest screen hissing on its charger by the door"
+  },
+  {
+    "Name": "1_6__kettle",
+    "Scene": "1_6",
+    "Id": "kettle",
+    "Sound": "sfx.apt.kettle.boil",
+    "Location": {
+      "X": 90,
+      "Y": 285,
+      "Z": 100
+    },
+    "Volume": 0.55,
+    "RefDistanceCm": 110,
+    "Loop": false,
+    "Note": "the kettle from the switch to the click (mark apt_kettle)"
+  },
+  {
+    "Name": "1_6__pour",
+    "Scene": "1_6",
+    "Id": "pour",
+    "Sound": "sfx.apt.tea.pour",
+    "Location": {
+      "X": 92,
+      "Y": 258,
+      "Z": 98
+    },
+    "Volume": 0.6,
+    "RefDistanceCm": 100,
+    "Loop": false,
+    "Note": "the tea poured into the mug (mark apt_mug)"
   }
 ]

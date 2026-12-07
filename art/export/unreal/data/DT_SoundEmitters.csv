@@ -27,3 +27,17 @@ p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morni
 1_4__tv,1_4,tv,amb.1_4.tv,"(X=250,Y=-247,Z=80)",1,150,True,the family's TV (Milo watches it)
 1_4__street,1_4,street,amb.1_4.street,"(X=-350,Y=-205,Z=140)",1,300,True,the street through the front window
 1_4__fridge,1_4,fridge,amb.1_4.fridge_hum,"(X=150,Y=340,Z=40)",1,80,True,the fridge's hum
+1_5__city,1_5,city,amb.apt.city,"(X=260,Y=-30,Z=140)",0.12,220,True,"the street three floors down at two in the morning, through the window glass"
+1_5__fridge,1_5,fridge,sfx.apt.fridge,"(X=208,Y=239,Z=90)",0.06,100,True,the fridge's compressor
+1_5__tv_hum,1_5,tv_hum,amb.apt.tv.hum,"(X=10,Y=-252.6,Z=78.2)",0.045,120,True,the set's hiss (mark apt_tv_screen)
+1_5__tv_bed,1_5,tv_bed,amb.apt.tv.bed,"(X=10,Y=-252.6,Z=78.2)",0.05,140,True,the night programme with the sound almost all the way down
+1_5__suit,1_5,suit,amb.apt.suit.standby,"(X=-224,Y=255,Z=145)",0.035,70,True,the suit's chest screen hissing on its charger by the door
+1_5__kettle,1_5,kettle,sfx.apt.kettle.boil,"(X=90,Y=285,Z=100)",0.55,110,False,the kettle from the switch to the click (mark apt_kettle)
+1_5__pour,1_5,pour,sfx.apt.tea.pour,"(X=92,Y=258,Z=98)",0.6,100,False,the tea poured into the mug (mark apt_mug)
+1_6__city,1_6,city,amb.apt.city,"(X=260,Y=-30,Z=140)",0.12,220,True,"the street three floors down at two in the morning, through the window glass"
+1_6__fridge,1_6,fridge,sfx.apt.fridge,"(X=208,Y=239,Z=90)",0.06,100,True,the fridge's compressor
+1_6__tv_hum,1_6,tv_hum,amb.apt.tv.hum,"(X=10,Y=-252.6,Z=78.2)",0.045,120,True,the set's hiss (mark apt_tv_screen)
+1_6__tv_bed,1_6,tv_bed,amb.apt.tv.bed,"(X=10,Y=-252.6,Z=78.2)",0.05,140,True,the night programme with the sound almost all the way down
+1_6__suit,1_6,suit,amb.apt.suit.standby,"(X=-224,Y=255,Z=145)",0.035,70,True,the suit's chest screen hissing on its charger by the door
+1_6__kettle,1_6,kettle,sfx.apt.kettle.boil,"(X=90,Y=285,Z=100)",0.55,110,False,the kettle from the switch to the click (mark apt_kettle)
+1_6__pour,1_6,pour,sfx.apt.tea.pour,"(X=92,Y=258,Z=98)",0.6,100,False,the tea poured into the mug (mark apt_mug)

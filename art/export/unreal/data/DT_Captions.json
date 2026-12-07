@@ -448,6 +448,38 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.apt.kettle.on",
+    "Text": "[Click. The kettle starts to heat]",
+    "Seconds": 1.8,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.apt.kettle.boil",
+    "Text": "[The kettle boils. Click.]",
+    "Seconds": 2.2,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.apt.tea.pour",
+    "Text": "[Tea pours into the mug]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "amb.apt.suit.standby",
+    "Text": "[The suit hisses on its charger]",
+    "Seconds": 2.5,
+    "Priority": "ambience",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "amb.shop.radio",
     "Text": "[A radio murmurs a Halcyon broadcast]",
     "Seconds": 3,

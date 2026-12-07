@@ -574,5 +574,101 @@
     "ConditionRow": "1_2__1_2_take__Condition__0",
     "ActionCount": 1,
     "OnExitCount": 0
+  },
+  {
+    "Name": "1_5__1_5_open",
+    "Scene": "1_5",
+    "Id": "1_5_open",
+    "Shape": "timer",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BoxExtent": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_5_open\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "1_5__1_5_window",
+    "Scene": "1_5",
+    "Id": "1_5_window",
+    "Shape": "box",
+    "Location": {
+      "X": 178,
+      "Y": -30,
+      "Z": 90
+    },
+    "BoxExtent": {
+      "X": 50,
+      "Y": 95,
+      "Z": 90
+    },
+    "After": 0,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_5.at_window\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "1_6__1_6_open",
+    "Scene": "1_6",
+    "Id": "1_6_open",
+    "Shape": "timer",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BoxExtent": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_6_open\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "1_6__1_6_window",
+    "Scene": "1_6",
+    "Id": "1_6_window",
+    "Shape": "box",
+    "Location": {
+      "X": 178,
+      "Y": -30,
+      "Z": 90
+    },
+    "BoxExtent": {
+      "X": 50,
+      "Y": 95,
+      "Z": 90
+    },
+    "After": 0,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_6.at_window\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   }
 ]

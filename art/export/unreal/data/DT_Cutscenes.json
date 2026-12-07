@@ -104,5 +104,23 @@
     "LockInput": true,
     "Skippable": true,
     "Actors": []
+  },
+  {
+    "Name": "1_5_open",
+    "Duration": 11.4,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": [
+      "leah"
+    ]
+  },
+  {
+    "Name": "1_6_open",
+    "Duration": 11.4,
+    "LockInput": true,
+    "Skippable": true,
+    "Actors": [
+      "leah"
+    ]
   }
 ]

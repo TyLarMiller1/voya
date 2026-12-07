@@ -55,6 +55,10 @@ sfx.apt.suit.take,[Suit straps buckle],1.8,info,False,0
 sfx.apt.tv.blip,[MUTE. The TV falls silent],1.4,info,False,0
 sfx.apt.tv.power,[Click. POWER LOCKED],1.1,info,False,0
 sfx.apt.locks.recheck,"[Bolt, lock, chain. Still locked.]",2.4,info,False,0
+sfx.apt.kettle.on,[Click. The kettle starts to heat],1.8,info,False,0
+sfx.apt.kettle.boil,[The kettle boils. Click.],2.2,info,False,0
+sfx.apt.tea.pour,[Tea pours into the mug],2,info,False,0
+amb.apt.suit.standby,[The suit hisses on its charger],2.5,ambience,True,0
 amb.shop.radio,[A radio murmurs a Halcyon broadcast],3,ambience,False,0
 sfx.shop.bell,[The shop bell jangles],2,info,False,0
 sfx.shop.counter_bell,[Ding],1.5,info,False,0
