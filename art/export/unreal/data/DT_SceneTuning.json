@@ -1683,15 +1683,15 @@
     "Name": "1_3__nightDim",
     "Scene": "1_3",
     "Key": "nightDim",
-    "Value": 0.5,
+    "Value": 0.36,
     "Unit": "ratio",
-    "Note": "fog and sky at the end of the route against the dusk at Okoye's step"
+    "Note": "fog and sky at the end of the route against the dusk at Okoye's step (the walk opens in a lilac-grey blue hour and ends in the old night)"
   },
   {
     "Name": "1_3__skyNight",
     "Scene": "1_3",
     "Key": "skyNight",
-    "Value": 0.45,
+    "Value": 0.34,
     "Unit": "ratio",
     "Note": "the sky light at night against dusk"
   },

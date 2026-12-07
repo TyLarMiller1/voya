@@ -209,8 +209,8 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_3__callAfterSuit,1_3,callAfterSuit,4.5,s,the suit coming on to Peter's call ringing
 1_3__windowsOutFrom,1_3,windowsOutFrom,2,s,"after the sirens start, the first lit window goes dark"
 1_3__windowsOutTo,1_3,windowsOutTo,26,s,and the last of the curfew windows
-1_3__nightDim,1_3,nightDim,0.5,ratio,fog and sky at the end of the route against the dusk at Okoye's step
-1_3__skyNight,1_3,skyNight,0.45,ratio,the sky light at night against dusk
+1_3__nightDim,1_3,nightDim,0.36,ratio,fog and sky at the end of the route against the dusk at Okoye's step (the walk opens in a lilac-grey blue hour and ends in the old night)
+1_3__skyNight,1_3,skyNight,0.34,ratio,the sky light at night against dusk
 1_3__seenRange,1_3,seenRange,2600,cm,the alley figure counts as seen within this distance
 1_3__seenHold,1_3,seenHold,0.45,s,held in view this long before Leah has seen it (and says so on the call)
 1_3__figurePitch,1_3,figurePitch,0.93,ratio,the eater's static runs this far under the suits' pitch: slightly off-key

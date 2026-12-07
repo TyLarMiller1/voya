@@ -1023,9 +1023,19 @@ export interface GlowDef {
   id: string;
   color: string;
   opacity: number;
-  falloff?: 'radial' | 'flat' | 'streak' | 'halo' | 'capsule';
+  /** `atlas`: each quad shows its `cell` of the texture `atlas` (an asset id), laid out `grid` [cols, rows]. */
+  falloff?: 'radial' | 'flat' | 'streak' | 'halo' | 'capsule' | 'atlas';
   variant?: string;
-  quads: { size: [number, number]; pos: Vec3Tuple; rx?: number; ry?: number; c?: number }[];
+  /** With falloff `atlas`: the texture asset id (a grid of cells, e.g. tex.window.states). */
+  atlas?: string;
+  /** With falloff `atlas`: the atlas's cells across and down. */
+  grid?: [number, number];
+  /**
+   * The share of the glow left at full fog (0..1, default 0): every glow fades toward black in
+   * fog (never toward the fog colour, which an additive blend would add); distant lit windows keep a little.
+   */
+  fogFloor?: number;
+  quads: { size: [number, number]; pos: Vec3Tuple; rx?: number; ry?: number; c?: number; cell?: number }[];
   note?: string;
 }
 

@@ -847,8 +847,8 @@
     "Variant": "",
     "Type": "hemisphere",
     "Color": "#3c5068",
-    "Intensity": 0.7,
-    "IntensityUE": 0.7,
+    "Intensity": 0.92,
+    "IntensityUE": 0.92,
     "IntensityUnits": "Lux",
     "CalibrationDistanceCm": 0,
     "Location": {

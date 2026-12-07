@@ -1655,9 +1655,9 @@
       "fadeIn": 2.4,
       "fadeOut": 1.2,
       "environment": {
-        "background": "#232e3c",
+        "background": "#4a5062",
         "fog": {
-          "color": "#232e3c",
+          "color": "#384050",
           "near": 7.0,
           "far": 32.0
         },
@@ -1711,7 +1711,7 @@
           "id": "sky",
           "type": "hemisphere",
           "color": "#3c5068",
-          "intensity": 0.7,
+          "intensity": 0.92,
           "ground": "#15110d",
           "flicker": "nightfall",
           "note": "the blue hour going to night over the walk (the scene eases it down with her progress along the route)"
@@ -2250,12 +2250,12 @@
           "note": "and the last of the curfew windows"
         },
         "nightDim": {
-          "value": 0.5,
+          "value": 0.36,
           "unit": "ratio",
-          "note": "fog and sky at the end of the route against the dusk at Okoye's step"
+          "note": "fog and sky at the end of the route against the dusk at Okoye's step (the walk opens in a lilac-grey blue hour and ends in the old night)"
         },
         "skyNight": {
-          "value": 0.45,
+          "value": 0.34,
           "unit": "ratio",
           "note": "the sky light at night against dusk"
         },

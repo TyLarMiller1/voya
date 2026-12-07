@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { BakeEmitterDef, GlowDef, LightDef } from '../data/schema';
+import { createGlowMaterial } from '../assets/placeholderModels';
 
 /**
  * Scene lighting from data: the real lights (scenes.json / sets.json `lights`) and the baked
@@ -138,6 +139,8 @@ export interface GlowQuad {
   rx?: number;
   ry?: number;
   c?: number;
+  /** Atlas glows: the quad's cell of the atlas (row-major from the top left). */
+  cell?: number;
 }
 
 
@@ -158,5 +161,56 @@ export function glowDef(list: readonly GlowDef[] | undefined, id: string, varian
 
 /** A glow's quads with their turns in radians (GlowDef rx / ry are degrees). Load time only. */
 export function glowQuads(def: GlowDef): GlowQuad[] {
-  return def.quads.map((q) => ({ w: q.size[0], h: q.size[1], pos: q.pos, rx: q.rx === undefined ? undefined : q.rx * DEG, ry: q.ry === undefined ? undefined : q.ry * DEG, c: q.c }));
+  return def.quads.map((q) => ({ w: q.size[0], h: q.size[1], pos: q.pos, rx: q.rx === undefined ? undefined : q.rx * DEG, ry: q.ry === undefined ? undefined : q.ry * DEG, c: q.c, cell: q.cell }));
+}
+
+/**
+ * An atlas glow's quad (GlowDef `falloff: "atlas"`, `grid: [cols, rows]`): point a PlaneGeometry's
+ * UVs at cell `cell` of the atlas (row-major from the top left; a loaded texture's v runs up).
+ * Load time only.
+ */
+export function glowCellUV(geo: THREE.BufferGeometry, cell: number, grid: readonly [number, number]): void {
+  const [cols, rows] = grid;
+  const n = Math.max(0, Math.floor(cell)) % (cols * rows);
+  const cx = n % cols;
+  const cy = Math.floor(n / cols);
+  const uv = geo.getAttribute('uv') as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, (cx + uv.getX(i)) / cols, 1 - (cy + 1 - uv.getY(i)) / rows);
+  }
+  uv.needsUpdate = true;
+}
+
+const _gm4 = new THREE.Matrix4();
+const _geul = new THREE.Euler();
+const warnedAtlas = new Set<string>();
+
+/**
+ * The additive material of a glow (createGlowMaterial with the def's colour, opacity, falloff
+ * and fog floor; an atlas glow's texture through `texture`, an assets.json id). Load time only.
+ */
+export function glowMaterialFor(def: GlowDef, texture?: (id: string) => THREE.Texture): THREE.MeshLambertMaterial {
+  let atlas: THREE.Texture | undefined;
+  if (def.falloff === 'atlas') {
+    atlas = def.atlas && texture ? texture(def.atlas) : undefined;
+    if (!atlas && !warnedAtlas.has(def.id)) {
+      warnedAtlas.add(def.id);
+      console.warn(`[lighting] glow "${def.id}": atlas "${def.atlas}" not given; drawn flat`);
+    }
+  }
+  return createGlowMaterial(def.color, def.opacity, false, def.falloff ?? 'radial', 1, { atlas, fogFloor: def.fogFloor });
+}
+
+/**
+ * One glow quad as world-placed geometry for a merged decal mesh: turned (rx, then ry), moved
+ * to its centre, its brightness `c` in a vertex colour, an atlas glow's UVs on its cell.
+ * Load time only.
+ */
+export function glowQuadGeometry(def: GlowDef, q: GlowQuad): THREE.PlaneGeometry {
+  const pg = new THREE.PlaneGeometry(q.w, q.h);
+  if (def.falloff === 'atlas' && def.grid) glowCellUV(pg, q.cell ?? 0, def.grid);
+  pg.applyMatrix4(_gm4.makeRotationFromEuler(_geul.set(q.rx ?? 0, q.ry ?? 0, 0, 'YXZ')));
+  pg.translate(q.pos[0], q.pos[1], q.pos[2]);
+  pg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pg.getAttribute('position').count * 3).fill(q.c ?? 1), 3));
+  return pg;
 }

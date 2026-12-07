@@ -381,7 +381,7 @@ export default class CurfewWalk extends BaseScene {
     }
 
     // night light on the wet street and in the windows (sets.json curfew_route glows, variant night)
-    this.glows = buildGlowMeshes(this.scene, set?.glows ?? [], 'night', (m) => this.own(m), (m, geo) => this.ownGeometry(m, geo));
+    this.glows = buildGlowMeshes(this.scene, set?.glows ?? [], 'night', (m) => this.own(m), (m, geo) => this.ownGeometry(m, geo), (id) => ctx.assets.getTexture(id));
     this.rain = new Rain(this.tv('rainOpacity', 0.2));
     this.own(this.rain.material);
     this.ownGeometry(this.rain.mesh, this.rain.geometry);

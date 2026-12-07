@@ -29,6 +29,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the parents' window through their open door: a grey pool in the hall"
   },
   {
@@ -61,6 +68,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the bedroom window's grey in the closet doorway, on the carpet (up with the dawn over the first shot: p2.ts setDawn)"
   },
   {
@@ -93,6 +107,13 @@
       "Z": 1
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the west window's low dawn raking across the closet's right leaf and the wall beside it (the left leaf stands at its crack); 30 % of it at first light, all of it once the dawn is up (tuning dawnRise; ART r10 #4)"
   },
   {
@@ -125,6 +146,13 @@
       "Z": 1
     },
     "Brightness": 0.7,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the west window's low dawn raking across the closet's right leaf and the wall beside it (the left leaf stands at its crack); 30 % of it at first light, all of it once the dawn is up (tuning dawnRise; ART r10 #4)"
   },
   {
@@ -157,6 +185,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the south-east window's shaft where it lands: the window's four panes laid long across the boards along the beam (window to the sets), the mullion and the transom as soft dark gaps, brightest where it falls on the two dead sets and fainter toward the window (streak falloff: soft edges; ART r10 #3: a radial pool read as an unmotivated white ellipse)"
   },
   {
@@ -189,6 +224,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the south-east window's shaft where it lands: the window's four panes laid long across the boards along the beam (window to the sets), the mullion and the transom as soft dark gaps, brightest where it falls on the two dead sets and fainter toward the window (streak falloff: soft edges; ART r10 #3: a radial pool read as an unmotivated white ellipse)"
   },
   {
@@ -221,6 +263,13 @@
       "Z": 0
     },
     "Brightness": 0.62,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the south-east window's shaft where it lands: the window's four panes laid long across the boards along the beam (window to the sets), the mullion and the transom as soft dark gaps, brightest where it falls on the two dead sets and fainter toward the window (streak falloff: soft edges; ART r10 #3: a radial pool read as an unmotivated white ellipse)"
   },
   {
@@ -253,6 +302,13 @@
       "Z": 0
     },
     "Brightness": 0.62,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the south-east window's shaft where it lands: the window's four panes laid long across the boards along the beam (window to the sets), the mullion and the transom as soft dark gaps, brightest where it falls on the two dead sets and fainter toward the window (streak falloff: soft edges; ART r10 #3: a radial pool read as an unmotivated white ellipse)"
   },
   {
@@ -285,6 +341,13 @@
       "Z": 0.6481
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the shaft itself in the room's dust, from the window's top to the pool (dust motes drift in it: p2.ts)"
   },
   {
@@ -317,6 +380,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the street lamp's sodium pool on the far pavement (the figure stands in it in 1.5)"
   },
   {
@@ -349,6 +419,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the street lamp's sodium pool on the far pavement (the figure stands in it in 1.5)"
   },
   {
@@ -381,6 +458,13 @@
       "Z": 1
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "a neighbour's chest screen through the east wall: cold static light on the plaster at chest height, as if someone stood just behind it facing in"
   },
   {
@@ -413,6 +497,13 @@
       "Z": 1
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "through the landing wall, between the bathroom door and the console table"
   },
   {
@@ -445,6 +536,13 @@
       "Z": 1
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "over the TV, between the cabinet and the bookshelf: the last to come"
   },
   {
@@ -477,6 +575,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "her suit's static thrown on the boards and the east wall by the hook while it plays"
   },
   {
@@ -509,6 +614,13 @@
       "Z": 1
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "her suit's static thrown on the boards and the east wall by the hook while it plays"
   },
   {
@@ -541,6 +653,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the lightbox's warm pool on the wet footway, the figure in it"
   },
   {
@@ -573,6 +692,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool under the lamp, on the road"
   },
   {
@@ -605,6 +731,13 @@
       "Z": 0
     },
     "Brightness": 0.7,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the lightbox's letters smeared on the wet footway toward the camera (a reflection, as a PS1 would fake it)"
   },
   {
@@ -637,6 +770,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the lightbox's letters smeared on the wet footway toward the camera (a reflection, as a PS1 would fake it)"
   },
   {
@@ -669,6 +809,13 @@
       "Z": 0
     },
     "Brightness": 0.55,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the lightbox's letters smeared on the wet footway toward the camera (a reflection, as a PS1 would fake it)"
   },
   {
@@ -701,6 +848,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the lamp's head reflected down the wet road toward the camera"
   },
   {
@@ -733,6 +887,13 @@
       "Z": 1
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "sodium in the glass: a sliver where the curtains do not meet, and the gap above the rail"
   },
   {
@@ -765,6 +926,13 @@
       "Z": 1
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "sodium in the glass: a sliver where the curtains do not meet, and the gap above the rail"
   },
   {
@@ -797,6 +965,13 @@
       "Z": 1
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "grey day in the glass: the living room's two windows and Leah's"
   },
   {
@@ -829,6 +1004,13 @@
       "Z": 1
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "grey day in the glass: the living room's two windows and Leah's"
   },
   {
@@ -861,6 +1043,13 @@
       "Z": 1
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "grey day in the glass: the living room's two windows and Leah's"
   },
   {
@@ -893,6 +1082,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the TV's pool on the rug and boards (stayBright flickers it)"
   },
   {
@@ -925,6 +1121,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": ""
   },
   {
@@ -957,6 +1160,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sky's soft patch on the boards under the window"
   },
   {
@@ -989,6 +1199,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1021,6 +1238,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1053,6 +1277,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1085,6 +1316,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1117,6 +1355,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1149,6 +1394,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1181,6 +1433,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1213,6 +1472,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1245,6 +1511,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1277,6 +1550,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1309,6 +1589,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1341,6 +1628,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1373,6 +1667,13 @@
       "Z": 0
     },
     "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1405,6 +1706,13 @@
       "Z": 0
     },
     "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1437,6 +1745,13 @@
       "Z": 1
     },
     "Brightness": 0.85,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1469,6 +1784,13 @@
       "Z": 1
     },
     "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1501,6 +1823,13 @@
       "Z": 1
     },
     "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1533,6 +1862,13 @@
       "Z": 1
     },
     "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the low sun through the blind (generated from the window, its nine slats and the couch: sun 38 deg up, 8 deg east of south-going): the open lower sash a solid patch on the boards, the slats' gaps hard bars on the floor east of the couch, on its seat and up the north arm's end; cut where the couch stands between them and the sun"
   },
   {
@@ -1565,6 +1901,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the hood light's warm pool on the kitchen boards"
   },
   {
@@ -1597,6 +1940,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the landing's light under the front door"
   },
   {
@@ -1629,6 +1979,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": ""
   },
   {
@@ -1661,6 +2018,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the desk lamp's pool on the bench top"
   },
   {
@@ -1693,6 +2057,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": ""
   },
   {
@@ -1725,6 +2096,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": ""
   },
   {
@@ -1757,6 +2135,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the grey sky's patch under the window"
   },
   {
@@ -1789,6 +2174,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -1821,6 +2213,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -1853,6 +2252,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -1885,6 +2291,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -1917,6 +2330,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -1949,6 +2369,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -1981,6 +2408,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -2013,6 +2447,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -2045,6 +2486,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -2077,6 +2525,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -2109,6 +2564,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -2141,6 +2603,13 @@
       "Z": 0
     },
     "Brightness": 0.9,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -2173,6 +2642,13 @@
       "Z": 0
     },
     "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -2205,6 +2681,13 @@
       "Z": 0
     },
     "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -2237,6 +2720,13 @@
       "Z": 1
     },
     "Brightness": 0.85,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -2269,6 +2759,13 @@
       "Z": 1
     },
     "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -2301,6 +2798,13 @@
       "Z": 1
     },
     "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -2333,6 +2837,13 @@
       "Z": 1
     },
     "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
   },
   {
@@ -2365,6 +2876,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": ""
   },
   {
@@ -2397,6 +2915,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": ""
   },
   {
@@ -2429,6 +2954,13 @@
       "Z": 0
     },
     "Brightness": 0.87,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2461,6 +2993,13 @@
       "Z": 0
     },
     "Brightness": 0.92,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2493,6 +3032,13 @@
       "Z": 0
     },
     "Brightness": 0.98,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2525,6 +3071,13 @@
       "Z": 0
     },
     "Brightness": 0.98,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2557,6 +3110,13 @@
       "Z": 0
     },
     "Brightness": 0.95,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2589,6 +3149,13 @@
       "Z": 0
     },
     "Brightness": 0.98,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2621,6 +3188,13 @@
       "Z": 0
     },
     "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2653,6 +3227,13 @@
       "Z": 0
     },
     "Brightness": 0.95,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2685,6 +3266,13 @@
       "Z": 0
     },
     "Brightness": 0.92,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2717,6 +3305,13 @@
       "Z": 0
     },
     "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2749,6 +3344,13 @@
       "Z": 0
     },
     "Brightness": 0.85,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2781,6 +3383,13 @@
       "Z": 0
     },
     "Brightness": 0.88,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2813,6 +3422,13 @@
       "Z": 0
     },
     "Brightness": 0.81,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2845,6 +3461,13 @@
       "Z": 0
     },
     "Brightness": 0.97,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2877,6 +3500,13 @@
       "Z": 0
     },
     "Brightness": 0.91,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2909,6 +3539,13 @@
       "Z": 0
     },
     "Brightness": 0.87,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2941,6 +3578,13 @@
       "Z": 0
     },
     "Brightness": 0.81,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -2973,6 +3617,13 @@
       "Z": 0
     },
     "Brightness": 0.93,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -3005,6 +3656,13 @@
       "Z": 0
     },
     "Brightness": 0.86,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -3037,6 +3695,13 @@
       "Z": 0
     },
     "Brightness": 0.86,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -3069,6 +3734,13 @@
       "Z": 0
     },
     "Brightness": 0.91,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -3101,6 +3773,13 @@
       "Z": 0
     },
     "Brightness": 0.97,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -3133,6 +3812,13 @@
       "Z": 0
     },
     "Brightness": 0.86,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the sodium pool on the wet road under every lamp head"
   },
   {
@@ -3165,6 +3851,13 @@
       "Z": 0
     },
     "Brightness": 0.97,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3197,6 +3890,13 @@
       "Z": 0
     },
     "Brightness": 0.94,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3229,6 +3929,13 @@
       "Z": 0
     },
     "Brightness": 0.78,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3261,6 +3968,13 @@
       "Z": 0
     },
     "Brightness": 0.98,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3293,6 +4007,13 @@
       "Z": 0
     },
     "Brightness": 0.96,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3325,6 +4046,13 @@
       "Z": 0
     },
     "Brightness": 0.81,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3357,6 +4085,13 @@
       "Z": 0
     },
     "Brightness": 0.84,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3389,6 +4124,13 @@
       "Z": 0
     },
     "Brightness": 0.85,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3421,6 +4163,13 @@
       "Z": 0
     },
     "Brightness": 0.82,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3453,6 +4202,13 @@
       "Z": 0
     },
     "Brightness": 0.82,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3485,6 +4241,13 @@
       "Z": 0
     },
     "Brightness": 0.99,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3517,6 +4280,13 @@
       "Z": 0
     },
     "Brightness": 0.77,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3549,6 +4319,13 @@
       "Z": 0
     },
     "Brightness": 0.91,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3581,6 +4358,13 @@
       "Z": 0
     },
     "Brightness": 0.99,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3613,6 +4397,13 @@
       "Z": 0
     },
     "Brightness": 0.79,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3645,6 +4436,13 @@
       "Z": 0
     },
     "Brightness": 0.83,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3677,6 +4475,13 @@
       "Z": 0
     },
     "Brightness": 0.77,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3709,6 +4514,13 @@
       "Z": 0
     },
     "Brightness": 0.85,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3741,6 +4553,13 @@
       "Z": 0
     },
     "Brightness": 0.99,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3773,6 +4592,13 @@
       "Z": 0
     },
     "Brightness": 0.83,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3805,6 +4631,13 @@
       "Z": 0
     },
     "Brightness": 0.84,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3837,6 +4670,13 @@
       "Z": 0
     },
     "Brightness": 0.78,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3869,6 +4709,13 @@
       "Z": 0
     },
     "Brightness": 0.92,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
@@ -3878,9 +4725,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 0,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1660,
       "Y": 662,
@@ -3900,8 +4747,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.98,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.93,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__1",
@@ -3910,9 +4764,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 1,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -540,
       "Y": 662,
@@ -3932,8 +4786,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.71,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.67,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 5,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__2",
@@ -3942,9 +4803,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 2,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -540,
       "Y": 662,
@@ -3964,8 +4825,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.62,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.71,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__3",
@@ -3974,9 +4842,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 3,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 1640,
       "Y": 662,
@@ -3996,8 +4864,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.69,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.84,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__4",
@@ -4006,9 +4881,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 4,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 2160,
       "Y": 662,
@@ -4028,8 +4903,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.97,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.95,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__5",
@@ -4038,9 +4920,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 5,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 2460,
       "Y": 662,
@@ -4060,8 +4942,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.95,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.68,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__6",
@@ -4070,9 +4959,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 6,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -860,
       "Y": -662,
@@ -4092,8 +4981,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.8,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.98,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__7",
@@ -4102,9 +4998,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 7,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -560,
       "Y": -662,
@@ -4124,8 +5020,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.98,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 1.15,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__8",
@@ -4134,9 +5037,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 8,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -560,
       "Y": -662,
@@ -4156,8 +5059,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.61,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.78,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__9",
@@ -4166,9 +5076,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 9,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 540,
       "Y": -662,
@@ -4188,8 +5098,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.82,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.85,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__10",
@@ -4198,9 +5115,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 10,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 540,
       "Y": -662,
@@ -4220,8 +5137,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.74,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.68,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__11",
@@ -4230,9 +5154,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 11,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 1100,
       "Y": -662,
@@ -4253,7 +5177,14 @@
       "Z": 1
     },
     "Brightness": 0.56,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 5,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__12",
@@ -4262,9 +5193,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 12,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 2160,
       "Y": -662,
@@ -4284,8 +5215,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.72,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.86,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__13",
@@ -4294,9 +5232,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 13,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 2440,
       "Y": -662,
@@ -4316,8 +5254,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.73,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.51,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__14",
@@ -4326,9 +5271,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 14,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 2440,
       "Y": -662,
@@ -4348,8 +5293,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.8,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.9,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 5,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__15",
@@ -4358,9 +5310,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 15,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 3560,
       "Y": -662,
@@ -4380,8 +5332,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.94,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.76,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__16",
@@ -4390,9 +5349,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 16,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 1310,
@@ -4412,8 +5371,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.55,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.65,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__17",
@@ -4422,9 +5388,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 17,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 1050,
@@ -4444,8 +5410,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.86,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 1.05,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__18",
@@ -4454,9 +5427,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 18,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 790,
@@ -4476,8 +5449,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.74,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.88,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__19",
@@ -4486,9 +5466,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 19,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 1590,
@@ -4508,8 +5488,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.64,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.77,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__20",
@@ -4518,9 +5505,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 20,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 2110,
@@ -4540,8 +5527,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.58,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.51,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__21",
@@ -4550,9 +5544,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 21,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 1850,
@@ -4572,8 +5566,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.71,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.92,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__22",
@@ -4582,9 +5583,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 22,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 1590,
@@ -4604,8 +5605,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.8,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.75,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__23",
@@ -4614,9 +5622,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 23,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 2710,
@@ -4636,8 +5644,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.73,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.57,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__24",
@@ -4646,9 +5661,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 24,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 2410,
@@ -4668,8 +5683,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.7,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.64,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__25",
@@ -4678,9 +5700,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 25,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 2410,
@@ -4700,8 +5722,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.68,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.75,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 5,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__26",
@@ -4710,9 +5739,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 26,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 3510,
@@ -4732,8 +5761,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.59,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.65,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__27",
@@ -4742,9 +5778,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 27,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 3250,
@@ -4764,8 +5800,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.81,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.59,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__28",
@@ -4774,9 +5817,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 28,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 4050,
@@ -4796,8 +5839,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.72,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.7,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__29",
@@ -4806,9 +5856,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 29,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 2400,
@@ -4828,8 +5878,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.92,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 1.04,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__30",
@@ -4838,9 +5895,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 30,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 4060,
@@ -4860,8 +5917,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.78,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.61,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__31",
@@ -4870,9 +5934,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 31,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 4640,
@@ -4892,8 +5956,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.96,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 1.08,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__32",
@@ -4902,9 +5973,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 32,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 4640,
@@ -4924,8 +5995,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.67,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.49,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__33",
@@ -4934,9 +6012,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 33,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 710,
       "Y": 1462,
@@ -4956,8 +6034,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.73,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.52,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__34",
@@ -4966,9 +6051,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 34,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 410,
       "Y": 1462,
@@ -4988,8 +6073,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.61,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.51,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__35",
@@ -4998,9 +6090,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 35,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 4940,
@@ -5020,8 +6112,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.71,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.59,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__36",
@@ -5030,9 +6129,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 36,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 5200,
@@ -5052,8 +6151,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.73,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.56,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__37",
@@ -5062,9 +6168,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 37,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 5200,
@@ -5084,8 +6190,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.79,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.82,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__38",
@@ -5094,9 +6207,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 38,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 5740,
@@ -5116,8 +6229,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.64,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.62,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__39",
@@ -5126,9 +6246,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 39,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 6040,
@@ -5148,8 +6268,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.69,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.62,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__40",
@@ -5158,9 +6285,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 40,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 6040,
@@ -5180,8 +6307,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.75,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.82,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__41",
@@ -5190,9 +6324,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 41,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 5740,
@@ -5212,8 +6346,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.94,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 1.1,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__42",
@@ -5222,9 +6363,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 42,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 4910,
       "Y": 6862,
@@ -5244,8 +6385,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.56,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.58,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__43",
@@ -5254,9 +6402,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 43,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 1360,
       "Y": 6662,
@@ -5276,8 +6424,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.65,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.62,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__44",
@@ -5286,9 +6441,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 44,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 2690,
       "Y": 4438,
@@ -5308,8 +6463,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.81,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.93,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__45",
@@ -5318,9 +6480,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 45,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 2150,
       "Y": 4438,
@@ -5340,8 +6502,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.83,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.82,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__46",
@@ -5350,9 +6519,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 46,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 1570,
       "Y": 4438,
@@ -5372,8 +6541,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.93,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 1.17,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__47",
@@ -5382,9 +6558,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 47,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 1590,
       "Y": 4438,
@@ -5404,8 +6580,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.57,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.47,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__48",
@@ -5414,9 +6597,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 48,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 490,
       "Y": 4438,
@@ -5436,8 +6619,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.81,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.59,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__49",
@@ -5446,9 +6636,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 49,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 1010,
       "Y": 4438,
@@ -5468,8 +6658,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.73,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.93,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__50",
@@ -5478,9 +6675,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 50,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1625,
       "Y": 4438,
@@ -5500,8 +6697,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.65,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.46,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__51",
@@ -5510,9 +6714,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 51,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 3910,
       "Y": 5762,
@@ -5532,8 +6736,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.56,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.73,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__52",
@@ -5542,9 +6753,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 52,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 2830,
       "Y": 5762,
@@ -5564,8 +6775,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.85,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.91,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__53",
@@ -5574,9 +6792,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 53,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 3110,
       "Y": 5762,
@@ -5596,8 +6814,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.95,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.8,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__54",
@@ -5606,9 +6831,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 54,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 2175,
       "Y": 5762,
@@ -5628,8 +6853,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.76,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.9,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__55",
@@ -5638,9 +6870,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 55,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 1160,
       "Y": 5762,
@@ -5660,8 +6892,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.7,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.78,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__56",
@@ -5670,9 +6909,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 56,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 640,
       "Y": 5762,
@@ -5692,8 +6931,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.99,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 1.19,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__57",
@@ -5702,9 +6948,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 57,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -160,
       "Y": 5762,
@@ -5724,8 +6970,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.59,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.62,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__58",
@@ -5734,9 +6987,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 58,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -160,
       "Y": 5762,
@@ -5756,8 +7009,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.82,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.87,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__59",
@@ -5766,9 +7026,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 59,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -440,
       "Y": 5762,
@@ -5788,8 +7048,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.85,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.87,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__60",
@@ -5798,9 +7065,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 60,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -700,
       "Y": 5762,
@@ -5820,8 +7087,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.88,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.68,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__61",
@@ -5830,9 +7104,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 61,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1263.3,
       "Y": 5762,
@@ -5852,8 +7126,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.58,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.45,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__62",
@@ -5862,9 +7143,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 62,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1613.3,
       "Y": 5762,
@@ -5884,8 +7165,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.62,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.72,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__63",
@@ -5894,9 +7182,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 63,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1788,
       "Y": 1690,
@@ -5916,8 +7204,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.97,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.94,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__64",
@@ -5926,9 +7221,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 64,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1788,
       "Y": 1690,
@@ -5948,8 +7243,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.95,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.71,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 5,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__65",
@@ -5958,9 +7260,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 65,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1788,
       "Y": 2290,
@@ -5980,8 +7282,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.84,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.64,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__66",
@@ -5990,9 +7299,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 66,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1788,
       "Y": 3090,
@@ -6012,8 +7321,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.66,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.52,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__67",
@@ -6022,9 +7338,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 67,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1788,
       "Y": -2210,
@@ -6044,8 +7360,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.98,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 1.27,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__68",
@@ -6054,9 +7377,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 68,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1788,
       "Y": -1950,
@@ -6076,8 +7399,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.81,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.9,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__69",
@@ -6086,9 +7416,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 69,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": -1490,
@@ -6108,8 +7438,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.6,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.59,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__70",
@@ -6118,9 +7455,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 70,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": -1790,
@@ -6140,8 +7477,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.95,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.79,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__71",
@@ -6150,9 +7494,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 71,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": -1790,
@@ -6172,8 +7516,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 1,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.84,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 5,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__72",
@@ -6182,9 +7533,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 72,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": -690,
@@ -6204,8 +7555,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.85,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.95,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__73",
@@ -6214,9 +7572,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 73,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": -150,
@@ -6236,8 +7594,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.91,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 1.13,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__74",
@@ -6246,9 +7611,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 74,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 110,
@@ -6269,7 +7634,14 @@
       "Z": 1
     },
     "Brightness": 0.64,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__75",
@@ -6278,9 +7650,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 75,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": -410,
@@ -6300,8 +7672,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.98,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 1.15,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__76",
@@ -6310,9 +7689,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 76,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": -150,
@@ -6332,8 +7711,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.67,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.63,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__77",
@@ -6342,9 +7728,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 77,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 396.7,
@@ -6364,8 +7750,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.79,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.99,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__78",
@@ -6374,9 +7767,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 78,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 396.7,
@@ -6396,8 +7789,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.75,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.84,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__79",
@@ -6406,9 +7806,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 79,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 2760,
@@ -6428,8 +7828,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.89,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.91,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__80",
@@ -6438,9 +7845,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 80,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 3300,
@@ -6460,8 +7867,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.71,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.77,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__81",
@@ -6470,9 +7884,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 81,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 3300,
@@ -6492,8 +7906,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.88,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.77,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__82",
@@ -6502,9 +7923,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 82,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 3840,
@@ -6524,8 +7945,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.87,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.9,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__83",
@@ -6534,9 +7962,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 83,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 4100,
@@ -6556,8 +7984,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.79,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.88,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__84",
@@ -6566,9 +8001,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 84,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 3840,
@@ -6588,8 +8023,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.92,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.86,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__85",
@@ -6598,9 +8040,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 85,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 4360,
@@ -6620,8 +8062,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.95,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.81,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__86",
@@ -6630,9 +8079,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 86,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 3840,
@@ -6652,8 +8101,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.67,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.82,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__87",
@@ -6662,9 +8118,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 87,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 4960,
@@ -6684,8 +8140,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.83,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.67,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__88",
@@ -6694,9 +8157,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 88,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 4660,
@@ -6716,8 +8179,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.65,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.67,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__89",
@@ -6726,9 +8196,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 89,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 5760,
@@ -6748,8 +8218,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.87,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.98,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__90",
@@ -6758,9 +8235,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 90,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 5500,
@@ -6780,8 +8257,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.84,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.95,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__91",
@@ -6790,9 +8274,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 91,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 6100,
@@ -6812,8 +8296,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.63,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.62,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__92",
@@ -6822,9 +8313,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 92,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -2270,
       "Y": 6662,
@@ -6844,8 +8335,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.88,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.89,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__93",
@@ -6854,9 +8352,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 93,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -2290,
       "Y": 6662,
@@ -6876,8 +8374,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.71,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.68,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__94",
@@ -6886,9 +8391,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 94,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1990,
       "Y": 6662,
@@ -6908,8 +8413,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.98,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.83,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__95",
@@ -6918,9 +8430,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 95,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -2290,
       "Y": 6662,
@@ -6940,8 +8452,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.59,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.69,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 5,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__96",
@@ -6950,9 +8469,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 96,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -2850,
       "Y": -1962,
@@ -6972,8 +8491,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.63,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.54,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__97",
@@ -6982,9 +8508,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 97,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -4112,
       "Y": 1560,
@@ -7004,8 +8530,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.68,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.69,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__98",
@@ -7014,9 +8547,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 98,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -4112,
       "Y": 2460,
@@ -7036,8 +8569,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.73,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.57,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 5,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__99",
@@ -7046,9 +8586,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 99,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -4112,
       "Y": 2160,
@@ -7068,8 +8608,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.97,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.94,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__100",
@@ -7078,9 +8625,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 100,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1450,
       "Y": -662,
@@ -7100,8 +8647,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.65,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.5,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_warm__night__101",
@@ -7110,9 +8664,9 @@
     "Id": "windows_warm",
     "Variant": "night",
     "Quad": 101,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1683.3,
       "Y": -662,
@@ -7132,8 +8686,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.79,
-    "Note": "lamplit rooms behind curtains, upstairs along the route"
+    "Brightness": 0.74,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
   {
     "Name": "curfew_route__windows_tv__night__0",
@@ -7142,9 +8703,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 0,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": -860,
       "Y": -662,
@@ -7165,7 +8726,14 @@
       "Z": 1
     },
     "Brightness": 0.72,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__1",
@@ -7174,9 +8742,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 1,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": -40,
       "Y": -662,
@@ -7196,8 +8764,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.94,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 1.12,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__2",
@@ -7206,9 +8781,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 2,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 3560,
       "Y": -662,
@@ -7228,8 +8803,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.77,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.94,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__3",
@@ -7238,9 +8820,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 3,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 1310,
@@ -7260,8 +8842,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.61,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.5,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__4",
@@ -7270,9 +8859,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 4,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 1590,
@@ -7292,8 +8881,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.96,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 1,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__5",
@@ -7302,9 +8898,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 5,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 3250,
@@ -7324,8 +8920,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.75,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.88,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__6",
@@ -7334,9 +8937,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 6,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 4310,
@@ -7356,8 +8959,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.61,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.49,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__7",
@@ -7366,9 +8976,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 7,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 4050,
@@ -7388,8 +8998,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.83,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.89,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__8",
@@ -7398,9 +9015,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 8,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 4038,
       "Y": 3790,
@@ -7420,8 +9037,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.71,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.66,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__9",
@@ -7430,9 +9054,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 9,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 1260,
@@ -7452,8 +9076,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.95,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.8,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__10",
@@ -7462,9 +9093,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 10,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 1820,
@@ -7484,8 +9115,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.7,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.9,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__11",
@@ -7494,9 +9132,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 11,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 3800,
@@ -7516,8 +9154,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.6,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.76,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__12",
@@ -7526,9 +9171,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 12,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 4340,
@@ -7548,8 +9193,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.81,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.77,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__13",
@@ -7558,9 +9210,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 13,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 6020,
@@ -7580,8 +9232,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.98,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 1.27,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__14",
@@ -7590,9 +9249,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 14,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 6040,
@@ -7612,8 +9271,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.67,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.61,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__15",
@@ -7622,9 +9288,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 15,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 1660,
       "Y": 6662,
@@ -7644,8 +9310,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.59,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.7,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__16",
@@ -7654,9 +9327,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 16,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 2990,
       "Y": 4438,
@@ -7676,8 +9349,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.62,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.73,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__17",
@@ -7686,9 +9366,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 17,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": -650,
       "Y": 4438,
@@ -7708,8 +9388,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.75,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.71,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__18",
@@ -7718,9 +9405,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 18,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": -390,
       "Y": 4438,
@@ -7740,8 +9427,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.69,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.71,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__19",
@@ -7750,9 +9444,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 19,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 3650,
       "Y": 5762,
@@ -7772,8 +9466,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.61,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.64,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__20",
@@ -7782,9 +9483,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 20,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 3110,
       "Y": 5762,
@@ -7804,8 +9505,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.9,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.76,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__21",
@@ -7814,9 +9522,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 21,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 2175,
       "Y": 5762,
@@ -7836,8 +9544,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.69,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.71,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__22",
@@ -7846,9 +9561,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 22,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": 2175,
       "Y": 5762,
@@ -7868,8 +9583,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.62,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.72,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__23",
@@ -7878,9 +9600,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 23,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": -160,
       "Y": 5762,
@@ -7900,8 +9622,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.72,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.79,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__24",
@@ -7910,9 +9639,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 24,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": -950,
@@ -7932,8 +9661,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.88,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.87,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__25",
@@ -7942,9 +9678,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 25,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 415,
@@ -7964,8 +9700,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.64,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.83,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__26",
@@ -7974,9 +9717,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 26,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 671.7,
@@ -7996,8 +9739,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.7,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.89,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__27",
@@ -8006,9 +9756,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 27,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 2480,
@@ -8028,8 +9778,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.78,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.94,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__28",
@@ -8038,9 +9795,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 28,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 3840,
@@ -8060,8 +9817,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.8,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.97,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__29",
@@ -8070,9 +9834,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 29,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": -1990,
       "Y": 6662,
@@ -8092,8 +9856,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.71,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.55,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_tv__night__30",
@@ -8102,9 +9873,9 @@
     "Id": "windows_tv",
     "Variant": "night",
     "Quad": 30,
-    "Color": "#7fa6ff",
-    "Opacity": 0.2,
-    "Falloff": "flat",
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
     "Location": {
       "X": -4112,
       "Y": 2460,
@@ -8124,8 +9895,15 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.71,
-    "Note": "a set left on in an upstairs room: the cold blue that flickers (Halcyon's late broadcast)"
+    "Brightness": 0.57,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
     "Name": "curfew_route__windows_curfew__night__0",
@@ -8134,9 +9912,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 0,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 3390,
       "Y": 662,
@@ -8156,7 +9934,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.75,
+    "Brightness": 0.87,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8166,9 +9951,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 1,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 540,
       "Y": -662,
@@ -8188,7 +9973,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.98,
+    "Brightness": 0.95,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8198,9 +9990,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 2,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 240,
       "Y": -662,
@@ -8220,7 +10012,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.7,
+    "Brightness": 0.79,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8230,9 +10029,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 3,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 2740,
       "Y": -662,
@@ -8252,7 +10051,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.61,
+    "Brightness": 0.5,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8262,9 +10068,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 4,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 3560,
       "Y": -662,
@@ -8284,7 +10090,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.73,
+    "Brightness": 0.92,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8294,9 +10107,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 5,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 1840,
@@ -8316,7 +10129,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.97,
+    "Brightness": 1.09,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8326,9 +10146,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 6,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 1540,
@@ -8348,7 +10168,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.97,
+    "Brightness": 0.76,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8358,9 +10185,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 7,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 2140,
@@ -8380,7 +10207,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.75,
+    "Brightness": 0.9,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8390,9 +10224,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 8,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 4060,
@@ -8412,7 +10246,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.79,
+    "Brightness": 0.89,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8422,9 +10263,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 9,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5362,
       "Y": 4340,
@@ -8444,7 +10285,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.97,
+    "Brightness": 0.72,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8454,9 +10302,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 10,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 410,
       "Y": 1462,
@@ -8476,7 +10324,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.88,
+    "Brightness": 0.89,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8486,9 +10341,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 11,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 3235,
       "Y": 1462,
@@ -8508,7 +10363,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.58,
+    "Brightness": 0.54,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8518,9 +10380,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 12,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5210,
       "Y": 6862,
@@ -8540,7 +10402,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.97,
+    "Brightness": 0.74,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8550,9 +10419,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 13,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 5210,
       "Y": 6862,
@@ -8573,6 +10442,13 @@
       "Z": 1
     },
     "Brightness": 0.6,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 4,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8582,9 +10458,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 14,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 1360,
       "Y": 6662,
@@ -8604,7 +10480,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.64,
+    "Brightness": 0.46,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8614,9 +10497,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 15,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 2970,
       "Y": 4438,
@@ -8636,7 +10519,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.58,
+    "Brightness": 0.65,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8646,9 +10536,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 16,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 1010,
       "Y": 4438,
@@ -8668,7 +10558,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.76,
+    "Brightness": 0.66,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8678,9 +10575,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 17,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 750,
       "Y": 4438,
@@ -8700,7 +10597,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.6,
+    "Brightness": 0.49,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8710,9 +10614,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 18,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": 170,
       "Y": 4438,
@@ -8732,7 +10636,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.87,
+    "Brightness": 1,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8742,9 +10653,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 19,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -960,
       "Y": 5762,
@@ -8764,7 +10675,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.93,
+    "Brightness": 1.1,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8774,9 +10692,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 20,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1788,
       "Y": 2550,
@@ -8796,7 +10714,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.94,
+    "Brightness": 0.81,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8806,9 +10731,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 21,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1788,
       "Y": 3370,
@@ -8828,7 +10753,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.71,
+    "Brightness": 0.9,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8838,9 +10770,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 22,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1788,
       "Y": -1950,
@@ -8860,7 +10792,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.91,
+    "Brightness": 1.01,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8870,9 +10809,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 23,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 110,
@@ -8892,7 +10831,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.76,
+    "Brightness": 0.82,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 0,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8902,9 +10848,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 24,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 671.7,
@@ -8924,7 +10870,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.6,
+    "Brightness": 0.44,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8934,9 +10887,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 25,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3112,
       "Y": 2460,
@@ -8956,7 +10909,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.75,
+    "Brightness": 0.88,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8966,9 +10926,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 26,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -2310,
       "Y": -1962,
@@ -8988,7 +10948,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.57,
+    "Brightness": 0.53,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -8998,9 +10965,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 27,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -3110,
       "Y": -1962,
@@ -9020,7 +10987,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.96,
+    "Brightness": 1.17,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 7,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -9030,9 +11004,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 28,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -4112,
       "Y": 1260,
@@ -9052,7 +11026,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.62,
+    "Brightness": 0.54,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 2,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -9062,9 +11043,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 29,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -4112,
       "Y": 2160,
@@ -9084,7 +11065,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.69,
+    "Brightness": 0.9,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -9094,9 +11082,9 @@
     "Id": "windows_curfew",
     "Variant": "night",
     "Quad": 30,
-    "Color": "#ffb060",
-    "Opacity": 0.26,
-    "Falloff": "flat",
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
     "Location": {
       "X": -1683.3,
       "Y": -662,
@@ -9116,7 +11104,14 @@
       "Y": 0,
       "Z": 1
     },
-    "Brightness": 0.7,
+    "Brightness": 0.89,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
     "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
   },
   {
@@ -9149,6 +11144,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the bulb over her door, on the footway at the foot of her stoop"
   },
   {
@@ -9181,6 +11183,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "the alley's caged bulb on the slabs where the figure stands"
   },
   {
@@ -9213,6 +11222,13 @@
       "Z": 0
     },
     "Brightness": 1,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
     "Note": "Halcyon's billboard tubes on the lot's slabs"
   }
 ]

@@ -688,10 +688,15 @@ export abstract class BaseScene implements GameScene {
     return p;
   }
 
-  /** Every model the given sets place (unique), for a scene's `assets`. */
+  /** Every model the given sets place and every atlas their glows draw (unique), for a scene's `assets`. */
   protected setAssets(...setIds: string[]): string[] {
     const out = new Set<string>();
-    for (const id of setIds) for (const p of this.ctx.data.sets?.sets[id]?.placements ?? []) out.add(p.asset);
+    for (const id of setIds) {
+      const set = this.ctx.data.sets?.sets[id];
+      for (const p of set?.placements ?? []) out.add(p.asset);
+      // an atlas glow's texture (the lit windows' states) is the set's too
+      for (const g of set?.glows ?? []) if (g.atlas) out.add(g.atlas);
+    }
     return [...out];
   }
 

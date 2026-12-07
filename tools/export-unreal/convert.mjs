@@ -589,6 +589,10 @@ function glowColumns(prefix) {
     opacity: 'DT_Glows.Opacity',
     falloff: 'DT_Glows.Falloff',
     variant: 'DT_Glows.Variant',
+    atlas: 'DT_Glows.Atlas',
+    grid: 'DT_Glows.AtlasGrid',
+    fogFloor: 'DT_Glows.FogFloor',
+    'quads.cell': 'DT_Glows.AtlasCell',
     quads: 'DT_Glows.Quad',
     'quads.size': 'DT_Glows.SizeCm',
     'quads.pos': 'DT_Glows.Location',
@@ -628,6 +632,10 @@ export function glowRows(ownerKind, owner, list) {
         Normal: toUEDirection(normal),
         Up: toUEDirection(up),
         Brightness: q.c ?? 1,
+        Atlas: g.atlas ?? '',
+        AtlasGrid: { X: g.grid?.[0] ?? 0, Y: g.grid?.[1] ?? 0 },
+        AtlasCell: q.cell ?? -1,
+        FogFloor: g.fogFloor ?? 0,
         Note: g.note ?? '',
       });
     });

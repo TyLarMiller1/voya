@@ -138,8 +138,8 @@ export const KNOWN_KEYS = {
   cullRect: ['minX', 'maxX', 'minZ', 'maxZ'],
   cullPortal: ['a', 'b', 'z', 'x1', 'x2', 'note'],
   setFrame: ['offset', 'rotY', 'note'],
-  glow: ['id', 'color', 'opacity', 'falloff', 'variant', 'quads', 'note'],
-  glowQuad: ['size', 'pos', 'rx', 'ry', 'c'],
+  glow: ['id', 'color', 'opacity', 'falloff', 'variant', 'atlas', 'grid', 'fogFloor', 'quads', 'note'],
+  glowQuad: ['size', 'pos', 'rx', 'ry', 'c', 'cell'],
   candle: ['pos', 'h', 'pool', 'note'],
   candlePool: ['size', 'pos'],
   setPlacement: ['asset', 'pos', 'rotY', 'scale', 'collide', 'soft', 'surface', 'emit', 'water', 'mirrorY', 'variant', 'name', 'tag'],
@@ -417,7 +417,7 @@ export function checkSets(sets: SetsData, assets: AssetManifest, err: (m: string
     if (typeof set.frame !== 'string' || !set.frame.trim()) err(`${where}: needs a "frame" (its origin and axes, in words)`);
     if (set.cullCell !== undefined && !(finite(set.cullCell) && set.cullCell > 0)) err(`${where}: "cullCell" must be metres > 0`);
     checkLights(set.lights, where, err);
-    if (set.glows !== undefined) checkGlows(set.glows, `${where} glows`, err);
+    if (set.glows !== undefined) checkGlows(set.glows, `${where} glows`, err, assets);
     for (const [cid, c] of Object.entries(set.candles ?? {})) {
       const w = `${where} candle ${cid}`;
       unknownKeys(c, KNOWN_KEYS.candle, w, err);
@@ -562,10 +562,10 @@ export function checkLights(list: unknown, where: string, err: (m: string) => vo
 
 /** Baked fill emitters (scenes.json `bake`, sets.json `bake.<variant>`). */
 const size2 = (v: unknown): boolean => Array.isArray(v) && v.length === 2 && v.every((n) => finite(n) && n > 0);
-const GLOW_FALLOFFS = ['radial', 'flat', 'streak', 'halo', 'capsule'];
+const GLOW_FALLOFFS = ['radial', 'flat', 'streak', 'halo', 'capsule', 'atlas'];
 
 /** Glow decals (GlowDef): ids unique per id + variant, a colour, opacity 0..1, quads with a size and a place. */
-export function checkGlows(list: unknown, where: string, err: (m: string) => void): void {
+export function checkGlows(list: unknown, where: string, err: (m: string) => void, assets?: AssetManifest): void {
   if (!Array.isArray(list)) return err(`${where}: must be a list of glows`);
   const seen = new Set<string>();
   list.forEach((g: Record<string, unknown>, i) => {
@@ -578,6 +578,14 @@ export function checkGlows(list: unknown, where: string, err: (m: string) => voi
     if (typeof g.color !== 'string' || !HEX.test(g.color)) err(`${w}: "color" must be #rrggbb`);
     if (!(finite(g.opacity) && (g.opacity as number) >= 0 && (g.opacity as number) <= 1)) err(`${w}: "opacity" must be 0..1`);
     if (g.falloff !== undefined && !GLOW_FALLOFFS.includes(g.falloff as string)) err(`${w}: unknown falloff "${g.falloff}"${suggest(String(g.falloff), GLOW_FALLOFFS).replace('known keys', 'use')}`);
+    const atlas = g.falloff === 'atlas';
+    const grid = g.grid as number[] | undefined;
+    const gridOk = Array.isArray(grid) && grid.length === 2 && grid.every((n) => Number.isInteger(n) && n > 0);
+    if (atlas && (typeof g.atlas !== 'string' || !g.atlas)) err(`${w}: falloff "atlas" needs an "atlas" texture asset id`);
+    else if (atlas && assets && assets.assets[g.atlas as string]?.type !== 'texture') err(`${w}: "atlas" must be a texture asset id ("${g.atlas}" is not one)`);
+    if (atlas && !gridOk) err(`${w}: falloff "atlas" needs "grid": [cols, rows] (whole numbers > 0)`);
+    if (!atlas && (g.atlas !== undefined || g.grid !== undefined)) err(`${w}: "atlas" / "grid" belong to falloff "atlas"`);
+    if (g.fogFloor !== undefined && !(finite(g.fogFloor) && (g.fogFloor as number) >= 0 && (g.fogFloor as number) <= 1)) err(`${w}: "fogFloor" must be 0..1`);
     if (!Array.isArray(g.quads) || !g.quads.length) return err(`${w}: needs a list of "quads"`);
     (g.quads as Record<string, unknown>[]).forEach((q, j) => {
       const wq = `${w} quads[${j}]`;
@@ -585,6 +593,10 @@ export function checkGlows(list: unknown, where: string, err: (m: string) => voi
       if (!size2(q.size)) err(`${wq}: "size" must be [w, h] metres > 0`);
       if (!vec3(q.pos)) err(`${wq}: "pos" must be [x, y, z] metres`);
       for (const k of ['rx', 'ry', 'c'] as const) if (q[k] !== undefined && !finite(q[k])) err(`${wq}: "${k}" must be a number`);
+      if (q.cell !== undefined) {
+        if (!atlas) err(`${wq}: "cell" belongs to falloff "atlas"`);
+        else if (!(Number.isInteger(q.cell) && (q.cell as number) >= 0 && (!gridOk || (q.cell as number) < grid![0] * grid![1]))) err(`${wq}: "cell" must be a whole number inside the grid`);
+      }
     });
   });
 }
@@ -959,7 +971,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     (s.lightZones ?? []).forEach((z, i) => unknownKeys(z, KNOWN_KEYS.lightZone, `scene ${id} lightZones[${i}]`, err));
     checkLayout(id, s, d, err);
     checkLights(s.lights, `scene ${id}`, err);
-    if (s.glows !== undefined) checkGlows(s.glows, `scene ${id} glows`, err);
+    if (s.glows !== undefined) checkGlows(s.glows, `scene ${id} glows`, err, d.assets);
     if (s.bake !== undefined) checkBake(s.bake, `scene ${id} bake`, err);
     if (s.roomTone !== undefined && !(finite(s.roomTone) && s.roomTone >= 0 && s.roomTone <= 1)) err(`scene ${id}: "roomTone" must be 0..1`);
     if (s.reverb !== undefined && !(REVERB_NAMES as readonly string[]).includes(s.reverb)) err(`scene ${id}: unknown reverb "${s.reverb}"${suggest(String(s.reverb), [...REVERB_NAMES]).replace('known keys', 'use')}`);

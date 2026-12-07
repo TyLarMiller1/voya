@@ -6,7 +6,7 @@ import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderM
 import { bakePropMesh } from '../core/props';
 import type { BakeEmitterDef, BakeModelDef } from '../data/schema';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { bakeEmitters, glowQuads } from '../rendering/lighting';
+import { bakeEmitters, glowMaterialFor, glowQuadGeometry, glowQuads } from '../rendering/lighting';
 
 /**
  * Leah's apartment: the hero set of Act 1 (1.1 by morning; 1.5-1.8 by night; 2.4/2.5).
@@ -88,8 +88,6 @@ const warnedMarks = new Set<string>();
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 const _inv = new THREE.Matrix4();
-const _m4 = new THREE.Matrix4();
-const _eul = new THREE.Euler();
 
 /**
  * The apartment's baked light for a time of day, all data (sets.json apartment `bakeModel.<mode>`,
@@ -295,7 +293,7 @@ export class ApartmentSet {
     'model.apt.kitchenette', 'model.apt.fridge', 'model.apt.window', 'model.apt.radiator', 'model.apt.front_door',
     'model.apt.lock_thumb', 'model.apt.door_chain', 'model.apt.door_frame', 'model.apt.bathroom_door', 'model.apt.suit_hook',
     'model.apt.hung_suit', 'model.apt.photo', 'model.apt.console_table', 'model.apt.mail_pile', 'model.apt.bookshelf',
-    'model.apt.ceiling_light', 'model.apt.calendar', 'model.fixture.streetlamp', 'tex.tv.halcyon',
+    'model.apt.ceiling_light', 'model.apt.calendar', 'model.fixture.streetlamp', 'tex.tv.halcyon', 'tex.window.states',
   ];
 
   private mat<T extends THREE.Material>(m: T): T {
@@ -497,15 +495,9 @@ export class ApartmentSet {
     for (let i = 0; i < glows.length; i++) {
       const g = glows[i];
       if (g.variant !== undefined && g.variant !== this.mode) continue;
-      const m = this.mat(createGlowMaterial(g.color, g.opacity, false, g.falloff ?? 'radial'));
+      const m = this.mat(glowMaterialFor(g, (id) => this.ctx.assets.getTexture(id)));
       const geos: THREE.BufferGeometry[] = [];
-      for (const q of glowQuads(g)) {
-        const pg = new THREE.PlaneGeometry(q.w, q.h);
-        pg.applyMatrix4(_m4.makeRotationFromEuler(_eul.set(q.rx ?? 0, q.ry ?? 0, 0, 'YXZ')));
-        pg.translate(q.pos[0], q.pos[1], q.pos[2]);
-        pg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pg.getAttribute('position').count * 3).fill(q.c ?? 1), 3));
-        geos.push(pg);
-      }
+      for (const q of glowQuads(g)) geos.push(glowQuadGeometry(g, q));
       if (!geos.length) continue;
       const geo = geos.length === 1 ? geos[0] : mergeGeometries(geos, false)!;
       if (geo !== geos[0]) for (const pg of geos) pg.dispose();
