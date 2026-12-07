@@ -12,6 +12,7 @@
     "check": "npm run build && npm test && npm run smoke",
     "test": "vitest run",
     "export:unreal": "node tools/export-unreal/index.mjs",
+    "art:sources": "node tools/art-sources/index.mjs",
     "audio:placeholders": "node scripts/render-placeholders.mjs"
   },
   "dependencies": {

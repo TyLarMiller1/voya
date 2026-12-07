@@ -8856,6 +8856,104 @@ async function promptClearAndHintAgain(browser) {
   await page.close();
 }
 
+/**
+ * Every material in every built scene's graph (and the first-person arms' overlay scene) carries
+ * the PS1 patch (CLAUDE.md: materials only via createPS1Material / convertObjectToPS1 / clonePS1).
+ * three's Material.clone() drops onBeforeCompile and customProgramCacheKey, so a plain clone
+ * renders as stock Lambert: testRoom.ts's pendant shade did (ENG r10 #3). A material counts as
+ * PS1 when its program cache key is the patch's ('ps1-gouraud').
+ */
+async function ps1Materials(browser) {
+  const page = await newPage(browser, 'ps1-materials');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const ids = await page.evaluate(() => {
+    const g = window.__game;
+    return ['test_room', ...g.data.scenes.order.filter((id) => id !== 'end' && g.scenes.has(id))];
+  });
+  const bad = {};
+  for (const id of ids) {
+    if (id !== 'test_room') {
+      await page.evaluate((id) => window.__game.scenes.goTo(id, {}), id);
+      await until(page, (id) => { const g = window.__game; return g.scenes.current?.id === id && !g.scenes.isLoading && g.fade.level < 0.5; }, id);
+    }
+    await frames(page, 4);
+    const found = await page.evaluate(() => {
+      const g = window.__game;
+      const out = new Set();
+      const roots = [g.scenes.current.scene, g.renderer.overlay?.scene].filter(Boolean);
+      for (const r of roots)
+        r.traverse((o) => {
+          if (!o.material) return;
+          for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+            const key = typeof m.customProgramCacheKey === 'function' ? m.customProgramCacheKey() : '';
+            if (key !== 'ps1-gouraud') out.add(`${m.type}:${o.name || o.parent?.name || '?'}`);
+          }
+        });
+      return [...out];
+    });
+    if (found.length) bad[id] = found;
+  }
+  check(`every material in ${ids.length} scenes carries the PS1 patch (no stock clone)`, Object.keys(bad).length === 0, JSON.stringify(bad));
+  check('no console errors (PS1 materials)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * The triangle budget as CLAUDE.md states it (ENG r10 #9): what a frame DRAWS is the rule, under
+ * 50k triangles (the scene pass) in every direction from the spawn (8 headings, level and 20°
+ * down); the scene graph may hold more (1.1b's street carries ~60k, its ViewCuller drawing at most
+ * ~33k), up to GRAPH_TRIS_MAX, which bounds GPU memory and warm-up. Every built scene in order.
+ */
+const DRAWN_TRIS_MAX = 50000;
+const GRAPH_TRIS_MAX = 100000;
+async function sceneTriangleBudget(browser) {
+  const page = await newPage(browser, 'triangle-budget');
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const ids = await page.evaluate(() => {
+    const g = window.__game;
+    return ['test_room', ...g.data.scenes.order.filter((id) => id !== 'end' && g.scenes.has(id))];
+  });
+  const rows = {};
+  for (const id of ids) {
+    if (id !== 'test_room') {
+      await page.evaluate((id) => window.__game.scenes.goTo(id, {}), id);
+      await until(page, (id) => { const g = window.__game; return g.scenes.current?.id === id && !g.scenes.isLoading && g.fade.level < 0.5; }, id);
+    }
+    const graph = await page.evaluate(() => {
+      let n = 0;
+      window.__game.scenes.current.scene.traverse((o) => {
+        const geo = o.isMesh && o.geometry;
+        if (!geo) return;
+        const per = geo.index ? geo.index.count / 3 : (geo.attributes.position?.count ?? 0) / 3;
+        n += per * (o.isInstancedMesh ? o.count : 1);
+      });
+      return Math.round(n);
+    });
+    let drawn = 0;
+    let calls = 0;
+    for (let yi = 0; yi < 8; yi++) {
+      for (const pitch of [0, -0.35]) {
+        await page.evaluate(([yaw, pitch]) => {
+          const p = window.__game.player;
+          p.yaw = yaw;
+          p.pitch = pitch;
+        }, [(yi * Math.PI) / 4, pitch]);
+        await frames(page, 2);
+        const i = await page.evaluate(() => ({ tris: window.__game.renderer.sceneInfo?.triangles ?? window.__game.renderer.info.triangles, calls: window.__game.renderer.info.drawCalls }));
+        drawn = Math.max(drawn, i.tris);
+        calls = Math.max(calls, i.calls);
+      }
+    }
+    rows[id] = { graph, drawn, calls };
+  }
+  const over = Object.entries(rows).filter(([, r]) => r.drawn >= DRAWN_TRIS_MAX || r.graph >= GRAPH_TRIS_MAX || r.calls >= 150);
+  check(`triangle budget: every scene draws < ${DRAWN_TRIS_MAX / 1000}k triangles and < 150 calls from its spawn, its graph < ${GRAPH_TRIS_MAX / 1000}k`, over.length === 0, JSON.stringify(rows));
+  check('no console errors (triangle budget)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 const RENAMED_CHECKS = {
   fpPropsR5: 'firstPersonHeldProps',
   peterHomeRound4: 'peterHomeGreetings',
@@ -8916,7 +9014,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -9035,6 +9133,8 @@ const RENAMED_CHECKS = {
       await testRoomViewGated(browser);
       await titleLoadAndHints(browser);
       await sceneDataStaging(browser);
+      await ps1Materials(browser);
+      await sceneTriangleBudget(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');
     } finally {

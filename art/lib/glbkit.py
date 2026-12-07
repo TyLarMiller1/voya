@@ -14,6 +14,9 @@ through propkit.finish_glb) calls `finish_glb(path)` right after Blender writes 
     unique) and decoded once per GLB; now the browser fetches it once and AssetManager
     shares one texture per URI (SharedTextures plugin). Unreal keeps its own T_*_D.png
     sources under art/textures (the FBX never embeds them).
+  - sourcestamp.stamp: when the build script exits, the GLB, its FBX twin, its textures and
+    the hashes of the script and every kit it imports are recorded in art/export/sources.json
+    (tests/artSources.test.ts fails when a source changes without a re-export).
   - assert_plain_names: no node or mesh name ends in a Blender name-collision suffix
     (`.001`); the web code and Unreal look sockets and emit parts up by their plain names.
 
@@ -170,9 +173,15 @@ def assert_plain_names(path):
 
 
 def finish_glb(path):
-    """The exporters' last step: shared external textures, then the name check."""
+    """The exporters' last step: shared external textures, the name check, then the source stamp."""
     externalize_textures(path)
     assert_plain_names(path)
+    # at exit the build script's hash (and its kits') goes into art/export/sources.json with
+    # the GLB's, its FBX twin's and its textures' (sourcestamp.py; tests/artSources.test.ts)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import sourcestamp
+
+    sourcestamp.stamp(path)
 
 
 if __name__ == '__main__':
