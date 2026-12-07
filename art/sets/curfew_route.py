@@ -349,6 +349,10 @@ r('trash_can', (21.4, PY, 32.2), 0, 'lot')
 r('decal_puddle_b', (16.0, PY, 34.0), 0, 'lot', collide=False)
 for x in (11.0, 17.0, 23.0):
     r('tenement_b', (x, PY, 41.0), 180, 'lot')
+# the backs either side of the lot's, closing the metre between the Cutler fronts' rears (z 40)
+# and this row (z 41): from the footway the slot showed the sky as a pale post (ART p4r2 #12)
+r('tenement_b', (5.0, PY, 41.0), 180, 'lot')
+r('tenement_b', (29.0, PY, 41.0), 180, 'lot')
 
 # furniture
 for x, side in ((40.0, -1), (26.0, +1), (12.0, -1), (-10.0, +1), (60.0, +1)):
@@ -401,6 +405,18 @@ for p in rows:
         assert p['name'] not in seen, p['name']
         seen.add(p['name'])
 
+# not every lamp works (ART p4r2 #12: 25 identical pools in a row): one on Harlow long dead, its
+# lens dark and no pool under it, so the street has a stretch of dark between two pools to walk
+# into; one on Cutler guttering (its lens and pool its own, the scene stutters them: curfewWalk.ts)
+LAMP_DEAD = 'lamp_harlow_6'
+LAMP_GUTTER = 'lamp_cutler_26s'
+for p in rows:
+    if p.get('name') == LAMP_DEAD:
+        p['emit'] = 'lamp_dead'
+    elif p.get('name') == LAMP_GUTTER:
+        p['emit'] = 'lamp_gutter'
+assert sum(p.get('emit') in ('lamp_dead', 'lamp_gutter') for p in rows) == 2
+
 # ---------------------------------------------------------------- cull zones and portals
 
 cull = {
@@ -420,11 +436,14 @@ cull = {
 
 # ---------------------------------------------------------------- baked night light
 
-# every street lamp: a sodium pool (wide, low) and its head's glow on the walls near it
+# every working street lamp: a sodium pool (wide, low) and its head's glow on the walls near it,
+# each lamp its own strength and reach (an old lens, a new one, a filthy one); the guttering lamp's
+# at half, none for the dead one
 LAMP_POOL = [1.05, 0.56, 0.2]
 bake = []
+brng = random.Random(2612)
 for p in rows:
-    if p['asset'] != C + 'street_lamp':
+    if p['asset'] != C + 'street_lamp' or p.get('emit') == 'lamp_dead':
         continue
     x, y, z = p['pos']
     rot = p.get('rotY', 0)
@@ -433,7 +452,9 @@ for p in rows:
     lx, lz = 0.0, 1.85
     wx = x + lx * math.cos(a) + lz * math.sin(a)
     wz = z - lx * math.sin(a) + lz * math.cos(a)
-    bake.append({'id': f"pool_{p['name']}", 'pos': [round(wx, 3), 5.2, round(wz, 3)], 'radius': 9.5, 'color': LAMP_POOL, 'wrap': 0.25, 'pow': 1.7})
+    k = 0.5 if p.get('emit') == 'lamp_gutter' else 0.78 + 0.34 * brng.random()
+    bake.append({'id': f"pool_{p['name']}", 'pos': [round(wx, 3), 5.2, round(wz, 3)], 'radius': round(8.2 + 2.6 * brng.random(), 2),
+                 'color': [round(c * k, 3) for c in LAMP_POOL], 'wrap': 0.25, 'pow': round(1.5 + 0.5 * brng.random(), 2)})
 # Okoye's lightbox and window, still lit as she leaves
 bake.append({'id': 'okoye_window', 'pos': [30.1, 1.95, -53.66], 'radius': 2.6, 'color': [1.1, 0.7, 0.36], 'wrap': 1.0, 'dir': [0, 0, -1], 'pow': 0.9, 'note': "Okoye's lamps behind the display glass"})
 bake.append({'id': 'okoye_spill', 'pos': [31.0, 1.3, -53.3], 'radius': 4.2, 'color': [0.5, 0.33, 0.16], 'wrap': 0.35, 'dir': [0, 0, 1], 'pow': 1.4, 'note': "the shop's light out on the step and the footway"})
@@ -458,21 +479,42 @@ def turn(x0, z0, rot, lx, lz):
     return x0 + lx * math.cos(a) + lz * math.sin(a), z0 - lx * math.sin(a) + lz * math.cos(a)
 
 
-pools, sheen = [], []
+pools, sheen, gutter, gutter_spill = [], [], [], []
+# the pools' shapes (art/ui/build_lamp_pools.py, T_LampPools_D: 4 x 2 cells; 6 is the failing
+# lamp's): drawn so that no two neighbours along a street share one, each turned along its road
+# (its +u toward the kerb under the head), sized and levelled its own way
+prng = random.Random(2613)
+POOL_CELLS = [0, 1, 2, 3, 4, 5, 7]
+last = -1
 for p in rows:
-    if p['asset'] != C + 'street_lamp':
+    if p['asset'] != C + 'street_lamp' or p.get('emit') == 'lamp_dead':
         continue
     x, y, z = p['pos']
     rot = p.get('rotY', 0)
     hx, hz = turn(x, z, rot, 0.0, 1.85)
     # the pool on the road under the head (road level), and its spill back over the footway (footway top)
-    pools.append({'size': [6.4, 6.4], 'pos': [round(hx, 3), 0.012, round(hz, 3)], 'rx': -90, 'c': round(0.8 + 0.2 * rng.random(), 2)})
+    cell = 6 if p.get('emit') == 'lamp_gutter' else prng.choice([c for c in POOL_CELLS if c != last])
+    last = cell
+    w = 6.2 + 1.8 * prng.random()
+    q = {'size': [round(w, 2), round(w * (0.85 + 0.3 * prng.random()), 2)], 'pos': [round(hx, 3), 0.012, round(hz, 3)], 'rx': -90,
+         'ry': round(rot - 90 + (prng.random() - 0.5) * 24, 1), 'c': round(0.7 + 0.45 * prng.random(), 2), 'cell': cell}
     fx, fz = turn(x, z, rot, 0.0, -1.2)
-    sheen.append({'size': [5.6, 2.6], 'pos': [round(fx, 3), 0.163, round(fz, 3)], 'rx': -90, 'ry': rot, 'c': round(0.75 + 0.25 * rng.random(), 2)})
-glows.append({'id': 'lamp_pools', 'color': '#ff9a40', 'opacity': 0.3, 'falloff': 'radial', 'variant': 'night', 'quads': pools,
-              'note': 'the sodium pool on the wet road under every lamp head'})
+    f = {'size': [round(4.8 + 1.6 * prng.random(), 2), 2.6], 'pos': [round(fx, 3), 0.163, round(fz, 3)], 'rx': -90, 'ry': rot, 'c': round(0.6 + 0.35 * prng.random(), 2)}
+    if p.get('emit') == 'lamp_gutter':
+        q['c'], f['c'] = 1.0, 0.8
+        gutter.append(q)
+        gutter_spill.append(f)
+    else:
+        pools.append(q)
+        sheen.append(f)
+glows.append({'id': 'lamp_pools', 'color': '#ff9a40', 'opacity': 0.34, 'falloff': 'atlas', 'atlas': 'tex.lamp.pools', 'grid': [4, 2], 'variant': 'night', 'quads': pools,
+              'note': "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"})
 glows.append({'id': 'lamp_footway', 'color': '#ff9c48', 'opacity': 0.2, 'falloff': 'radial', 'variant': 'night', 'quads': sheen,
               'note': "each lamp's spill back over its footway, kerb to wall"})
+glows.append({'id': 'lamp_gutter', 'color': '#ff9a40', 'opacity': 0.3, 'falloff': 'atlas', 'atlas': 'tex.lamp.pools', 'grid': [4, 2], 'variant': 'night', 'quads': gutter,
+              'note': "the guttering lamp's pool on Cutler (its failing cell): the scene stutters it with the lens"})
+glows.append({'id': 'lamp_gutter_spill', 'color': '#ff9c48', 'opacity': 0.18, 'falloff': 'radial', 'variant': 'night', 'quads': gutter_spill,
+              'note': "the guttering lamp's spill over its footway, stuttered with it"})
 
 # Lit windows: SM_Tenement_A / _B and the shopfronts' upper floors (window centres in the facade's frame:
 # x along the front, y up from the pivot; the glass 0.14 m behind the front). Seeded: about one in four lit

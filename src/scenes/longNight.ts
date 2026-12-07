@@ -5,7 +5,7 @@ import type { AudioHandle } from '../audio/AudioSystem';
 import type { GlowDef, LightDef } from '../data/schema';
 import { ApartmentSet, apartmentBake, apartmentLight, type AptBake } from '../sets/apartment';
 import { createPS1Material } from '../rendering/ps1Material';
-import { isStaticMaterial, setFigureGlow } from '../assets/placeholderModels';
+import { isStaticMaterial, setFigureGlow, setScreenGlass } from '../assets/placeholderModels';
 import type { IdleAnimator } from '../assets/modelAnimation';
 import { PhoneDialer } from './apartmentNight/phoneDialer';
 import { NightClock } from './apartmentNight/nightClock';
@@ -76,7 +76,7 @@ const SLAM_TAKE = 'A_SuitedFigure_SlamHit';
 /** In that take, how far in front of its feet its palms, face and chest box press (m; SLAM_CONTACT there). */
 const SLAM_CONTACT = 0.35;
 /** The height on the figure (above its feet, m) her look settles on as she leans in: between its face and its screen. */
-const SLAM_AIM_Y = 1.4;
+const SLAM_AIM_Y = 1.6;
 /** Margin (m) the figure keeps inside the pane's sides as it follows her along the sill. */
 const SLAM_PANE_MARGIN = 0.3;
 /** Where in `slamFallTime` her fall lands (the thud): she goes back first, then down. */
@@ -215,11 +215,12 @@ export default class LongNight extends BaseScene {
     t('windowNudge', 30); t('bedRoom', 0.07); t('dawnDesaturate', 0.25); t('dawnLamp', 0.2);
     t('timeCutBeds', 0.35); t('timeCutBedsFade', 2); t('timeCutFade', 2.2); t('unpluggedBeds', 0.6); t('unpluggedBedsFade', 0.6);
     t('couchPitch', -4.584); t('slamRecoil', 3.438);
-    t('peepEndYaw', 40); t('peepSeenDot', 0.6); t('slamLean', 0.45); t('slamHeadLean', 0.12); t('slamJolt', 1.25);
+    t('peepEndYaw', 40); t('peepSeenDot', 0.6); t('slamLean', 0.45); t('slamHeadLean', 0.02); t('slamJolt', 1.25);
     t('slamFallAfter', 0.22); t('slamFallTime', 0.4); t('slamRecoilBack', 0.45); t('slamRecoilPitch', 10); t('slamRecoilRoll', 5);
     t('slamFallDrop', 0.75); t('slamFallHold', 0.8); t('slamCutBlow', 0.45);
     t('knockLength', 2.1); t('redialLineAt', 2.4); t('slamCutHold', 1.6);
     t('windowHintAfter', 20); t('slamFallbackAfter', 45); t('slamGiveUpAfter', 120); t('slamLeanSpeed', 1.3); t('slamTurnRate', 150); t('slamMullionClear', 0.2);
+    t('suitGlassNight', 0.7); t('suitGlassDawn', 1.8);
 
     this.set = new ApartmentSet(this, ctx, 'night');
     this.set.build();
@@ -967,6 +968,9 @@ export default class LongNight extends BaseScene {
   private applyDawn(k: number): void {
     const n = this.night;
     const d = this.dawn;
+    // the suit's dead glass by the door catches the room's light: barely there at night, the
+    // window's grey in it at dawn (ART p4r2 #11: unplugged, it read as a black hole)
+    if (this.suitScreen) setScreenGlass(this.suitScreen, this.n.suitGlassNight + (this.n.suitGlassDawn - this.n.suitGlassNight) * k);
     const bg = this.scene.background as THREE.Color | null;
     if (bg && bg.isColor) bg.copy(n.bg).lerp(d.bg, k);
     const fog = this.scene.fog as THREE.Fog | null;

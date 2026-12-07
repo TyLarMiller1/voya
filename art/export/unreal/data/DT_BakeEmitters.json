@@ -1803,11 +1803,11 @@
       "Y": 195,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 932,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 0.881,
+      "G": 0.47,
+      "B": 0.168
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -1816,7 +1816,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.99,
     "Note": ""
   },
   {
@@ -1831,11 +1831,11 @@
       "Y": 195,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 948,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 0.865,
+      "G": 0.461,
+      "B": 0.165
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -1844,7 +1844,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.67,
     "Note": ""
   },
   {
@@ -1859,11 +1859,11 @@
       "Y": 195,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 1061,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 1.041,
+      "G": 0.555,
+      "B": 0.198
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -1872,7 +1872,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.67,
     "Note": ""
   },
   {
@@ -1887,11 +1887,11 @@
       "Y": 195,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 1031,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 0.952,
+      "G": 0.508,
+      "B": 0.181
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -1900,7 +1900,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.53,
     "Note": ""
   },
   {
@@ -1915,11 +1915,11 @@
       "Y": -187,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 970,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 0.896,
+      "G": 0.478,
+      "B": 0.171
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -1943,11 +1943,11 @@
       "Y": -187,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 1067,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 1.02,
+      "G": 0.544,
+      "B": 0.194
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -1956,7 +1956,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.58,
     "Note": ""
   },
   {
@@ -1971,11 +1971,11 @@
       "Y": -187,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 916,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 0.915,
+      "G": 0.488,
+      "B": 0.174
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -1984,7 +1984,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.53,
     "Note": ""
   },
   {
@@ -1999,11 +1999,11 @@
       "Y": 900,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 873,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 0.839,
+      "G": 0.448,
+      "B": 0.16
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2012,7 +2012,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.99,
     "Note": ""
   },
   {
@@ -2027,11 +2027,11 @@
       "Y": 2300,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 929,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 0.982,
+      "G": 0.524,
+      "B": 0.187
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2040,7 +2040,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.67,
     "Note": ""
   },
   {
@@ -2055,11 +2055,11 @@
       "Y": 3700,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 874,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 0.835,
+      "G": 0.445,
+      "B": 0.159
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2068,7 +2068,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.52,
     "Note": ""
   },
   {
@@ -2083,11 +2083,11 @@
       "Y": 1600,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 1034,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 0.985,
+      "G": 0.525,
+      "B": 0.188
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2096,7 +2096,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.96,
     "Note": ""
   },
   {
@@ -2111,11 +2111,11 @@
       "Y": 2760,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 838,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 1.113,
+      "G": 0.594,
+      "B": 0.212
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2124,7 +2124,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.96,
     "Note": ""
   },
   {
@@ -2139,11 +2139,11 @@
       "Y": 6200,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 863,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 0.923,
+      "G": 0.492,
+      "B": 0.176
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2152,7 +2152,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.79,
     "Note": ""
   },
   {
@@ -2167,11 +2167,11 @@
       "Y": 5295,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 1041,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 0.966,
+      "G": 0.515,
+      "B": 0.184
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2195,11 +2195,11 @@
       "Y": 4913,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 862,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 1.039,
+      "G": 0.554,
+      "B": 0.198
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2208,35 +2208,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
-    "Note": ""
-  },
-  {
-    "Name": "curfew_route__night__pool_lamp_harlow_6",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Variant": "night",
-    "Index": 15,
-    "Id": "pool_lamp_harlow_6",
-    "Location": {
-      "X": 600,
-      "Y": 5295,
-      "Z": 520
-    },
-    "RadiusCm": 950,
-    "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
-    },
-    "Wrap": 0.25,
-    "HasDirection": false,
-    "Direction": {
-      "X": 0,
-      "Y": 0,
-      "Z": 0
-    },
-    "Falloff": 1.7,
+    "Falloff": 1.65,
     "Note": ""
   },
   {
@@ -2244,18 +2216,18 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 16,
+    "Index": 15,
     "Id": "pool_lamp_harlow_8w",
     "Location": {
       "X": -800,
       "Y": 4913,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 885,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 1.119,
+      "G": 0.597,
+      "B": 0.213
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2264,7 +2236,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.88,
     "Note": ""
   },
   {
@@ -2272,18 +2244,18 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 17,
+    "Index": 16,
     "Id": "pool_lamp_cutler_40",
     "Location": {
       "X": -2265,
       "Y": 4000,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 836,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 0.988,
+      "G": 0.527,
+      "B": 0.188
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2292,7 +2264,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.86,
     "Note": ""
   },
   {
@@ -2300,18 +2272,18 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 18,
+    "Index": 17,
     "Id": "pool_lamp_cutler_26s",
     "Location": {
       "X": -2635,
       "Y": 2600,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 1048,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 0.525,
+      "G": 0.28,
+      "B": 0.1
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2320,7 +2292,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.63,
     "Note": ""
   },
   {
@@ -2328,18 +2300,18 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 19,
+    "Index": 18,
     "Id": "pool_lamp_cutler_12",
     "Location": {
       "X": -2265,
       "Y": 1200,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 906,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 1.059,
+      "G": 0.565,
+      "B": 0.202
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2348,7 +2320,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.91,
     "Note": ""
   },
   {
@@ -2356,18 +2328,18 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 20,
+    "Index": 19,
     "Id": "pool_lamp_cutler_m10s",
     "Location": {
       "X": -2635,
       "Y": -1000,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 980,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 1.021,
+      "G": 0.544,
+      "B": 0.194
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2376,7 +2348,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.95,
     "Note": ""
   },
   {
@@ -2384,18 +2356,18 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 21,
+    "Index": 20,
     "Id": "pool_lamp_cutler_60s",
     "Location": {
       "X": -2635,
       "Y": 6000,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 826,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 0.88,
+      "G": 0.469,
+      "B": 0.168
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2404,7 +2376,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.54,
     "Note": ""
   },
   {
@@ -2412,18 +2384,18 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 22,
+    "Index": 21,
     "Id": "pool_lamp_her_south",
     "Location": {
       "X": -1550,
       "Y": -187,
       "Z": 520
     },
-    "RadiusCm": 950,
+    "RadiusCm": 1066,
     "Color": {
-      "R": 1.05,
-      "G": 0.56,
-      "B": 0.2
+      "R": 1.021,
+      "G": 0.545,
+      "B": 0.195
     },
     "Wrap": 0.25,
     "HasDirection": false,
@@ -2432,7 +2404,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Falloff": 1.7,
+    "Falloff": 1.78,
     "Note": ""
   },
   {
@@ -2440,7 +2412,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 23,
+    "Index": 22,
     "Id": "okoye_window",
     "Location": {
       "X": 5366,
@@ -2468,7 +2440,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 24,
+    "Index": 23,
     "Id": "okoye_spill",
     "Location": {
       "X": 5330,
@@ -2496,7 +2468,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 25,
+    "Index": 24,
     "Id": "stoop",
     "Location": {
       "X": 0,
@@ -2524,7 +2496,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 26,
+    "Index": 25,
     "Id": "alley_bulb",
     "Location": {
       "X": 1430,
@@ -2552,7 +2524,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 27,
+    "Index": 26,
     "Id": "checkpoint",
     "Location": {
       "X": 4700,
@@ -2580,7 +2552,7 @@
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Variant": "night",
-    "Index": 28,
+    "Index": 27,
     "Id": "billboard",
     "Location": {
       "X": -3940,

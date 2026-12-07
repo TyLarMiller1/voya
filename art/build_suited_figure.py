@@ -60,6 +60,40 @@ R_SCREEN = (0, 0, 256, 256)
 # skeleton (UE Mannequin names), authored pose
 # ---------------------------------------------------------------------------
 
+# the left glove as authored (hanging relaxed): the palm faces the thigh but is turned ~55 degrees
+# toward the back, so from the front it shows the back of the hand and the knuckle line. HA points
+# out of the back of the hand, HB across the knuckles (-HB is the index side). build_body lofts the
+# glove from these; the finger bones run along the same curves.
+HAND_TURN = math.radians(55)
+HA = Vector((math.cos(HAND_TURN), -math.sin(HAND_TURN), 0))   # out of the back of the hand: outward and a little forward
+HB = Vector((math.sin(HAND_TURN), math.cos(HAND_TURN), 0))    # across the knuckles: -HB is the index side (in and forward)
+WRIST = Vector((0.276, -0.030, 0.900))
+#: (UE Mannequin name, offset across the knuckles, length, radius, curl) index to pinky
+FINGERS = (('index', -0.027, 0.062, 0.0112, 0.42), ('middle', -0.009, 0.068, 0.0115, 0.46),
+           ('ring', 0.009, 0.064, 0.0112, 0.50), ('pinky', 0.026, 0.052, 0.0102, 0.55))
+#: the thumb: from the heel of the palm on the front side, lying forward and down
+THUMB0 = WRIST - UP * 0.032 - HB * 0.036 - HA * 0.006
+THUMB = (THUMB0, THUMB0 + Vector((-0.004, -0.014, -0.030)), THUMB0 + Vector((-0.008, -0.018, -0.060)), THUMB0 + Vector((-0.012, -0.016, -0.080)))
+
+
+def finger_point(off, ln, curl, t):
+    """A point along a finger at t (0 the knuckle, 1 the tip): it hangs down and curls in toward the palm side (-HA)."""
+    base = WRIST - UP * 0.104 + HB * off
+    a = curl * t * t
+    return base - UP * ln * t * math.cos(a) - HA * ln * t * math.sin(a) * 0.9 - HB * (0.003 * t if off < 0 else -0.002 * t)
+
+
+# two bones a finger (the knuckle to the middle joint, then on to the tip) and two for the thumb,
+# named as on the UE5 Mannequin (index_01_l ...): the slam take opens the gloved hand flat on the
+# glass, fingers splayed; the idle leaves them as authored, curled
+FINGER_BONES = []
+for _n, _off, _ln, _r, _curl in FINGERS:
+    _p0, _p1, _p2 = (finger_point(_off, _ln, _curl, t) for t in (0.0, 0.5, 1.0))
+    FINGER_BONES.append((f'{_n}_01_l', 'hand_l', tuple(_p0), tuple(_p1), 0))
+    FINGER_BONES.append((f'{_n}_02_l', f'{_n}_01_l', tuple(_p1), tuple(_p2), 0))
+FINGER_BONES.append(('thumb_01_l', 'hand_l', tuple(THUMB[0]), tuple(THUMB[2]), 0))
+FINGER_BONES.append(('thumb_02_l', 'thumb_01_l', tuple(THUMB[2]), tuple(THUMB[3]), 0))
+
 BONES = ck.mirror_bones([
     ('root', None, (0, 0, 0), (0, -0.15, 0), 0),
     ('pelvis', 'root', (0, 0, 0.98), (0, 0, 1.08), 0),
@@ -76,7 +110,7 @@ BONES = ck.mirror_bones([
     ('calf_l', 'thigh_l', (0.095, -0.005, 0.52), (0.10, 0.012, 0.095), 0),
     ('foot_l', 'calf_l', (0.10, 0.012, 0.095), (0.105, -0.10, 0.025), 0),
     ('ball_l', 'foot_l', (0.105, -0.10, 0.025), (0.108, -0.17, 0.025), 0),
-])
+] + FINGER_BONES)
 
 
 smooth, sided, wsum = ck.smooth, ck.sided, ck.wsum
@@ -231,16 +265,12 @@ def build_body(b):
         a, bb = frame_for(d, FRONT)
         rs.append(Ring(c, prof(8, ra, rf, rb, 2.2), w, a, bb))
     b.loft(rs, R_SLEEVE, v_range=(1.0, 0.04))
-    # gloved hand, hanging relaxed: the palm faces the thigh but is turned ~55 degrees
-    # toward the back, so from the front it shows the back of the hand and the knuckle
-    # line, not an edge. A palm block, four fingers slightly apart and curled in, the
-    # index a little forward, and a thumb lying along the front. Leather: the joints
-    # catch light, the gaps between fingers stay dark.
+    # gloved hand, hanging relaxed (HAND_TURN, HA, HB above): a palm block, four fingers
+    # slightly apart and curled in, the index a little forward, and a thumb lying along the
+    # front. Leather: the joints catch light, the gaps between fingers stay dark. Each finger
+    # rides its two bones (the knuckle shared with the hand), the thumb its own two.
     hw = {'hand_l': 1.0}
-    turn = math.radians(55)
-    HA = Vector((math.cos(turn), -math.sin(turn), 0))    # out of the back of the hand: outward and a little forward
-    HB = Vector((math.sin(turn), math.cos(turn), 0))     # across the knuckles: -HB is the index side (in and forward)
-    wc = Vector((0.276, -0.030, 0.900))
+    wc = WRIST
     palm = [
         (0.000, 0.016, 0.026),
         (0.040, 0.020, 0.040),
@@ -251,32 +281,28 @@ def build_body(b):
     for dz, ta, tb in palm:
         pr.append(Ring(wc - UP * dz, [(x * ta / 0.02, y * tb / 0.04) for x, y in prof(8, 0.02, 0.04, 0.04, 2.6)], hw, HA, HB))
     b.loft(pr, R_GLOVE, cap_end=True, v_range=(1.0, 0.45))
-    # fingers from the knuckle line: (offset across the knuckles, length, radius, curl)
-    for k, (off, ln, r, curl) in enumerate(((-0.027, 0.062, 0.0112, 0.42), (-0.009, 0.068, 0.0115, 0.46), (0.009, 0.064, 0.0112, 0.50), (0.026, 0.052, 0.0102, 0.55))):
-        base = wc - UP * 0.104 + HB * off
-        pts = []
+    # fingers from the knuckle line
+    for k, (fname, off, ln, r, curl) in enumerate(FINGERS):
         n = 3
-        for i in range(n + 1):
-            t = i / n
-            a = curl * t * t
-            # the finger hangs down and curls in toward the palm side (-HA)
-            pts.append(base - UP * ln * t * math.cos(a) - HA * ln * t * math.sin(a) * 0.9 - HB * (0.003 * t if off < 0 else -0.002 * t))
+        pts = [finger_point(off, ln, curl, i / n) for i in range(n + 1)]
+        b1, b2 = f'{fname}_01_l', f'{fname}_02_l'
+        ws = ({'hand_l': 0.5, b1: 0.5}, {b1: 1.0}, {b1: 0.35, b2: 0.65}, {b2: 1.0})
         fr = []
         for i, c in enumerate(pts):
             d = pts[min(i + 1, n)] - pts[max(i - 1, 0)]
             aa, bb = frame_for(d, HB)
             rr = r * (1.0 - 0.18 * i / n)
-            fr.append(Ring(c, prof(4, rr, rr * 1.05, rr, 2.0, rot=math.pi / 4), hw, aa, bb))
+            fr.append(Ring(c, prof(4, rr, rr * 1.05, rr, 2.0, rot=math.pi / 4), ws[i], aa, bb))
         b.loft(fr, (64 + k * 6, 128, 68 + k * 6, 146), cap_end=True)
     # the thumb: from the heel of the palm on the front side, lying forward and down
-    tb0 = wc - UP * 0.032 - HB * 0.036 - HA * 0.006
-    thumb = [tb0, tb0 + Vector((-0.004, -0.014, -0.030)), tb0 + Vector((-0.008, -0.018, -0.060)), tb0 + Vector((-0.012, -0.016, -0.080))]
+    thumb = THUMB
+    tws = ({'hand_l': 0.5, 'thumb_01_l': 0.5}, {'thumb_01_l': 1.0}, {'thumb_01_l': 0.4, 'thumb_02_l': 0.6}, {'thumb_02_l': 1.0})
     tr = []
     for i, c in enumerate(thumb):
         d = thumb[min(i + 1, 3)] - thumb[max(i - 1, 0)]
         a, bb = frame_for(d, FRONT)
         r = (0.0135, 0.012, 0.0105, 0.009)[i]
-        tr.append(Ring(c, prof(5, r, r, r, 2.0), hw, a, bb))
+        tr.append(Ring(c, prof(5, r, r, r, 2.0), tws[i], a, bb))
     b.loft(tr, (64, 128, 72, 140), cap_end=True)
 
     # --- left leg and boot (mirrored): trousers with a knee and a calf's mass behind,
@@ -747,15 +773,70 @@ def slam_pose(t):
     return rots, {}
 
 
-def key_once(ao, name, seconds, fps, pose_fn):
+def _contact(t):
+    """0 coming in, 1 from the hit on (slam_pose's k)."""
+    if t >= SLAM_HIT:
+        return 1.0
+    u = t / SLAM_HIT
+    return u * u
+
+
+def _turn_to(ao, bone, target, k):
+    """Turn a posed bone about its head so its head-to-tail runs toward `target` (armature space), by k of the way."""
+    bpy.context.view_layer.update()
+    pb = ao.pose.bones[bone]
+    d = (pb.tail - pb.head).normalized()
+    t = target.normalized()
+    axis = d.cross(t)
+    if axis.length < 1e-6:
+        return
+    ang = math.degrees(math.acos(max(-1.0, min(1.0, d.dot(t))))) * k
+    ck.pose_rotate(ao, bone, tuple(axis.normalized()), ang)
+
+
+#: how far each finger fans out from the hand's line on the glass (radians across the knuckles), index to pinky
+SLAM_SPLAY = {'index': -0.26, 'middle': -0.08, 'ring': 0.09, 'pinky': 0.27}
+
+
+def slam_hands(ao, t):
+    """
+    After slam_pose: the gloved hands open flat on the glass as they hit. Every finger
+    straightens from its authored curl along the hand's line (wrist to knuckles) and fans out
+    across the knuckle line (SLAM_SPLAY), the thumb swings out square from the index: palms
+    pressed to the pane, fingers spread, the way a hand lands on glass to stop a body. Measured
+    on the posed bones, so it holds whatever the arm does; the anticipation frames show them
+    still half curled, opening into the hit (the press's slow slide keeps them open).
+    """
+    k = _contact(t)
+    for side in ('l', 'r'):
+        bpy.context.view_layer.update()
+        hand = ao.pose.bones[f'hand_{side}']
+        along = (hand.tail - hand.head).normalized()
+        kn = ao.pose.bones[f'pinky_01_{side}'].head - ao.pose.bones[f'index_01_{side}'].head
+        kn.normalize()
+        for name, _o, _l, _r, _c in FINGERS:
+            target = along + kn * math.tan(SLAM_SPLAY[name])
+            _turn_to(ao, f'{name}_01_{side}', target, k)
+            _turn_to(ao, f'{name}_02_{side}', target, k)
+        thumb = along * 0.45 - kn * 0.9
+        _turn_to(ao, f'thumb_01_{side}', thumb, k)
+        _turn_to(ao, f'thumb_02_{side}', thumb + along * 0.25, k)
+
+
+def key_once(ao, name, seconds, fps, pose_fn, post=None):
     """
     charkit.key_idle for a one-shot take: key_idle closes a loop (its last frame is the pose at
     t = 0); here the last frame is the pose at `seconds`. key_idle calls pose_fn once per keyed
-    frame in order, so the wrapper hands it each frame's own time.
+    frame in order, so the wrapper hands it each frame's own time (and `post`, if given, the same).
     """
     times = [f / fps for f in range(0, int(round(seconds * fps)) + 1)]
     it = iter(times)
-    return ck.key_idle(ao, name, seconds, fps, lambda _t: pose_fn(next(it)), step=1, skip=())
+    cur = [0.0]
+
+    def pose(_t):
+        cur[0] = next(it)
+        return pose_fn(cur[0])
+    return ck.key_idle(ao, name, seconds, fps, pose, step=1, skip=(), post=(lambda a, _t: post(a, cur[0])) if post else None)
 
 
 def report_slam_contact(ao, body, scr):
@@ -825,7 +906,7 @@ def main():
     # authored with the arms hanging: make the rest pose an A-pose like the Mannequin
     ck.rebind_rest(ao, [body, scr_f, scr_b], [('upperarm_l', (0, 1, 0), -A_POSE), ('upperarm_r', (0, 1, 0), A_POSE)])
     idle = ck.key_idle(ao, 'A_SuitedFigure_Idle', 12.0, 30, idle_pose, step=3, skip=('head',))
-    slam = key_once(ao, 'A_SuitedFigure_SlamHit', SLAM_SECONDS, 30, slam_pose)
+    slam = key_once(ao, 'A_SuitedFigure_SlamHit', SLAM_SECONDS, 30, slam_pose, post=slam_hands)
     report_slam_contact(ao, body, scr_f)
     ao.animation_data.action = idle
     bpy.context.scene.frame_start, bpy.context.scene.frame_end = 0, int(round(12.0 * 30))

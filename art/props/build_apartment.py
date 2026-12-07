@@ -84,7 +84,13 @@ def TR(x, y, z):
 S_FLOOR = (0, 128, 128, 256)
 S_PAPER = (128, 128, 256, 256)
 S_PLASTER = (0, 64, 64, 128)
-S_TILE = (64, 64, 128, 128)
+# the street's bills (ART p4r2 #6: one painted poster on every shutter read as seven identical
+# posters in a perfect row): the free 64 px cell holds three 32 px bills and the leak strip
+S_BILL_HALCYON = (64, 64, 96, 96)    # Halcyon's suit ad: a faceless family in their suits, the logo band
+S_BILL_TORN = (96, 64, 128, 96)      # the same ad, half torn away, the shutter and the paste under it
+S_BILL_CURFEW = (64, 96, 96, 128)    # the council's curfew notice: cream paper, a red band, the rules
+S_BILL_SCRAPS = (96, 96, 112, 128)   # a bill gone: paste scraps, a blue corner, staples (16 x 32)
+S_LEAK = (112, 96, 128, 128)         # 1 x 2 m of the facade's brick with the drainpipe's leak down it
 S_TRIM = (128, 96, 192, 128)
 S_DOOR = (192, 96, 256, 128)
 S_BRICK = (0, 0, 64, 64)
@@ -248,6 +254,96 @@ def tide_stain(p, r, cx, cy, rx, ry, col, k, rim, rough, rings=0):
         R[m2] = R[m2] * (1 - k * 0.3) + c * k * 0.3
 
 
+def paint_bills(p):
+    """
+    The street's bills, pasted on the shop shutters opposite (facade_block places them): each a
+    32 px sheet for about 0.8 x 1 m, so a texel is 2.5-3 cm and reads as a print at 320 x 240.
+    The Halcyon ad is the only saturated colour on the street (the blue the suits are sold in);
+    the curfew notice is the city's own paper. Weather on all of them: paste wrinkles, damp
+    from the bottom edge, sun-bleached tops.
+    """
+    def halcyon(r):
+        R = p.reg(r)
+        p.fill(r, '#4a8cba')
+        R[24:32, :] = p.hex('#2a4e70')              # the top band, the tagline in pale strokes
+        for x0, x1 in ((3, 12), (14, 21), (23, 28)):
+            R[27:29, x0:x1] = p.hex('#c8d8e0')
+        # three faceless figures in suits, the middle one taller: heads, shoulders, the box glowing
+        for cx, top, w in ((8, 20, 5), (16, 22, 6), (24, 19, 5)):
+            R[top - 2:top + 1, cx - 1:cx + 1] = p.hex('#d8c8b0')        # head
+            R[6:top - 2, cx - w // 2:cx + (w + 1) // 2] = p.hex('#24303a')  # body
+            R[top - 9:top - 4, cx - 2:cx + 2] = p.hex('#b8c4c8')        # the screen, static white
+            R[top - 8:top - 5:2, cx - 2:cx + 2] *= 0.7
+        R[0:6, :] = p.hex('#e2b048')                 # the logo band, the name in dark strokes
+        for x0, x1 in ((4, 7), (8, 10), (11, 14), (15, 17), (18, 21), (22, 24), (25, 28)):
+            R[2:4, x0:x1] = p.hex('#3a2a18')
+        p.mottle(r, 6, 0.08, steps=4)
+        R[24:32, :] = R[24:32, :] * 0.8 + 0.2 * p.hex('#a8b8c0')   # the top bleached
+        p.line(r, (0, 14), (31, 17), 0.75)           # paste wrinkles
+        p.line(r, (5, 30), (12, 9), 0.85)
+        R[0:3, :] *= 0.82                            # damp wicking up from the bottom edge
+        p.stain(r, 22, 2, 9, 3, '#3a3830', 0.4, 0.8, 0.5)
+
+    halcyon(S_BILL_HALCYON)
+    halcyon(S_BILL_TORN)
+    # torn: the right and lower part ripped away in a ragged diagonal, the shutter's slats under it
+    # with the paste's dried white skin; one flap left curling at the tear
+    T = p.reg(S_BILL_TORN)
+    yy, xx = np.mgrid[0:32, 0:32]
+    edge = 9 + 0.62 * xx + 3.2 * np.sin(xx * 1.7) + 2.0 * np.cos(xx * 0.6 + 1.3)
+    gone = yy < edge - 6
+    under = np.ones((32, 32, 3), np.float32) * p.hex('#5a5e60')
+    under[1::3] *= 0.7                               # the shutter's slats
+    paste = p.noise(32, 32, 3, seed=611) > 0.55
+    under[paste] = under[paste] * 0.5 + p.hex('#b8b4a4') * 0.5
+    T[gone] = under[gone]
+    rim = gone & ~np.roll(gone, -1, 0)
+    T[rim] = p.hex('#d8d4c4')                        # the torn paper's white core at the edge
+    T[gone & (xx > 26) & (yy > 17)] = p.hex('#a8b0a8')  # a curled flap's back
+    # the curfew notice: cream stock, a red band, the crest, rules in rows of type, a stamp
+    C = p.reg(S_BILL_CURFEW)
+    p.fill(S_BILL_CURFEW, '#c4bea6')
+    C[25:31, 1:31] = p.hex('#8e2a22')
+    C[27:29, 4:28] = p.hex('#e0d0b8')
+    C[20:23, 14:18] = p.hex('#2a2620')               # crest
+    for i, y in enumerate(range(17, 3, -2)):
+        w = (24, 20, 26, 22, 18, 25, 12)[i]
+        C[y, 3:3 + w] = p.hex('#3a3630')
+    p.stain(S_BILL_CURFEW, 24, 6, 4, 3, '#7a3028', 0.45, 0.7, 0.2)  # the stamp
+    p.mottle(S_BILL_CURFEW, 6, 0.07, steps=4)
+    p.stain(S_BILL_CURFEW, 8, 2, 10, 5, '#7a7058', 0.35, 0.85, 0.5)  # damp up from the bottom
+    p.line(S_BILL_CURFEW, (31, 31), (22, 31), 0.6)
+    p.line(S_BILL_CURFEW, (31, 31), (31, 23), 0.6)
+    # scraps: the bill torn down, paste and paper rags on the slats, a blue corner, two staples
+    S = p.reg(S_BILL_SCRAPS)
+    p.fill(S_BILL_SCRAPS, '#5a5e60')
+    S[1::3] *= 0.7
+    sk = p.noise(16, 32, 2.5, seed=907) > 0.5
+    S[sk] = S[sk] * 0.35 + p.hex('#b4b0a0') * 0.65
+    S[25:31, 0:5] = p.hex('#4a8cba')
+    S[25:27, 0:5] = p.hex('#2a4e70')
+    for x, y in ((12, 29), (3, 4)):
+        S[y, x:x + 2] = p.hex('#9a9c98')
+    # the leak: the facade's brick with the courses where wall() puts them (x -3.125, z 5.2 / 13.2:
+    # u 30 px, v 32 px into S_BRICK), the drainpipe's joint leaking down it: a dark wet tongue
+    # under the joint, rust in its middle, green-black algae at its edges, gone by the bottom
+    B = p.reg(S_BRICK)
+    L = p.reg(S_LEAK)
+    for y in range(32):
+        for x in range(16):
+            L[y, x] = B[(y + 32) % 64, (x + 30) % 64]
+    yy, xx = np.mgrid[0:32, 0:16].astype(np.float32)
+    wob = 1.4 * np.sin(yy * 0.45) + 0.8 * np.sin(yy * 1.3 + 2.0)
+    half = 1.0 + 5.0 * (yy / 31.0) ** 1.4
+    d = np.abs(xx - 8 - wob) / half
+    wet = (d < 1.0) & (p.noise(16, 32, 2.0, seed=433) > 0.28 * (1 - yy / 31.0))
+    L[wet] *= 0.48
+    core = wet & (d < 0.35)
+    L[core] = L[core] * 0.7 + p.hex('#5a3a22') * 0.3
+    alg = wet & ~np.roll(wet, 1, 1) | wet & ~np.roll(wet, -1, 1)
+    L[alg] = L[alg] * 0.6 + p.hex('#1e2a1e') * 0.4
+
+
 def paint_shell(path):
     p = pk.Paint(256, seed=41, base=(0.5, 0.5, 0.5))
 
@@ -311,18 +407,6 @@ def paint_shell(path):
     p.mottle(S_PLASTER, 14, 0.08, steps=4)
     p.grain(S_PLASTER, 0.03)
     crack(p, S_PLASTER, (10, 26), 0.3, 34, seed=1907, core=0.74, branches=0, stain=0.96)
-
-    # kitchen tiles: 4 x 4 of off-white 16 px tiles, grout grey, two cracked, a grease cloud
-    T = p.reg(S_TILE)
-    p.fill(S_TILE, '#b4b2a2')
-    for i in range(0, 64, 16):
-        T[i, :] = p.hex('#6a6658')
-        T[:, i] = p.hex('#6a6658')
-        T[i + 1, :] *= 0.9
-    p.mottle(S_TILE, 8, 0.05)
-    p.line(S_TILE, (20, 40), (30, 47), 0.5)
-    p.line(S_TILE, (50, 10), (45, 2), 0.5)
-    p.stain(S_TILE, 44, 20, 16, 12, '#8a7a50', 0.25, 0.9, 0.4)
 
     # painted trim (skirting, architraves, frames): gloss cream gone yellow, chipped dark
     p.fill(S_TRIM, '#aca084')
@@ -393,8 +477,8 @@ def paint_shell(path):
     p.fill(S_SHUTTER, '#5a5e60')
     p.stripes(S_SHUTTER, 3, 1, '#3a3e40', 0.8, axis=1)
     p.mottle(S_SHUTTER, 8, 0.1)
-    p.reg(S_SHUTTER)[8:22, 14:40] = p.hex('#58a6d8')  # a pasted Halcyon poster: the only blue on the street
-    p.reg(S_SHUTTER)[16:19, 20:34] = p.hex('#f0c060')
+    p.stain(S_SHUTTER, 40, 4, 22, 5, '#2e2a26', 0.35, 0.85, 0.5)  # road spray along the bottom
+    paint_bills(p)
     p.fill(S_DARK, '#1a1816')
     p.fill(S_IRON, '#2c2e2e')
     p.mottle(S_IRON, 6, 0.15)
@@ -1279,9 +1363,31 @@ def facade_block(mat):
     bays = [-7.5, -4.5, -1.5, 1.5, 4.5, 7.5]
     # ground floor: shop fronts with shutters between brick piers
     wall(-W / 2, W / 2, FH, top)
+
+    def bill(x, z, w, h, r, tilt=0.0, uv=None):
+        # a bill pasted on a shutter, centre (x, z), tilted `tilt` degrees, 1.5 cm proud
+        c, sn = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+        pts = [Vector((x + c * u - sn * v, -0.035, z + sn * u + c * v)) for u, v in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))]
+        m.quad(pts, r, uv)
+
+    # every shop its own (ART p4r2 #6): one let go with its shutter half up on a dark front, the
+    # Halcyon ad pasted twice at different heights and a tilt, once torn, once torn down to
+    # scraps, and the council's curfew notice over it all
     for k in range(len(bays)):
         x = bays[k]
-        m.quad([Vector((x - 1.3, -0.02, 0.2)), Vector((x + 1.3, -0.02, 0.2)), Vector((x + 1.3, -0.02, 2.9)), Vector((x - 1.3, -0.02, 2.9))], S_SHUTTER)
+        z0 = 1.55 if k == 1 else 0.2
+        m.quad([Vector((x - 1.3, -0.02, z0)), Vector((x + 1.3, -0.02, z0)), Vector((x + 1.3, -0.02, 2.9)), Vector((x - 1.3, -0.02, 2.9))], S_SHUTTER,
+               [(0, z0 / 2.9), (1, z0 / 2.9), (1, 1), (0, 1)])
+    x = bays[1]
+    m.quad([Vector((x - 1.3, -0.015, 0.2)), Vector((x + 1.3, -0.015, 0.2)), Vector((x + 1.3, -0.015, 1.55)), Vector((x - 1.3, -0.015, 1.55))], S_DARK)
+    m.box((x, -0.06, 1.52), (2.6, 0.08, 0.07), S_IRON, by_size=False)  # the shutter's bottom bar
+    bill(bays[0] - 0.35, 1.45, 0.78, 1.0, S_BILL_HALCYON, 2.5)
+    bill(bays[2] + 0.3, 1.05, 0.8, 1.0, S_BILL_TORN, -3.0)
+    bill(bays[3] - 0.55, 1.9, 0.55, 0.74, S_BILL_CURFEW, 1.0)
+    bill(bays[3] + 0.4, 1.25, 0.78, 1.0, S_BILL_HALCYON, -1.5, [(1, 0), (0, 0), (0, 1), (1, 1)])
+    bill(bays[4] + 0.1, 1.5, 0.4, 0.95, S_BILL_SCRAPS, 4.0)
+    bill(bays[5] + 0.2, 1.7, 0.78, 1.0, S_BILL_HALCYON, -0.5)
+    bill(bays[5] - 0.75, 0.95, 0.55, 0.74, S_BILL_CURFEW, -6.0)
     for x in [-9.0, -6.0, -3.0, 0.0, 3.0, 6.0, 9.0]:
         a, b = max(-W / 2, x - 0.2), min(W / 2, x + 0.2)
         m.box(((a + b) / 2, -0.05, FH / 2), (b - a, 0.1, FH), S_BRICK, by_size=False)
@@ -1291,15 +1397,23 @@ def facade_block(mat):
     for f in range(1, floors):
         z = f * FH + 0.7
         for k, x in enumerate(bays):
-            m.quad([Vector((x - 0.6, 0.0, z)), Vector((x + 0.6, 0.0, z)), Vector((x + 0.6, 0.0, z + 1.7)), Vector((x - 0.6, 0.0, z + 1.7))], S_FWIN)
+            # one flat long dead: the sash gone, the room behind it black (never lit in the glows)
+            win = S_DARK if (f, k) == (3, 2) else S_FWIN
+            m.quad([Vector((x - 0.6, 0.0, z)), Vector((x + 0.6, 0.0, z)), Vector((x + 0.6, 0.0, z + 1.7)), Vector((x - 0.6, 0.0, z + 1.7))], win)
             m.box((x, -0.06, z - 0.03), (1.4, 0.12, 0.08), S_CONC, by_size=False)
             if (f, k) == (2, 4):
                 m.box((x, -0.03, z + 0.85), (1.1, 0.03, 1.5), S_TRIM, by_size=False)  # boarded
     # cornice and parapet
     m.box((0, -0.18, top - 0.3), (W, 0.36, 0.25), S_CONC)
     m.box((0, -0.05, top + 0.2), (W, 0.1, 0.5), S_BRICK)
-    # drainpipe
+    # drainpipe, its joints, and the leak down the brick under two of them (S_LEAK: the brick's own
+    # courses, so the strip meets the wall without a seam)
     m.cyl((-3.0 + 0.35, -0.08, 0.2), (-3.0 + 0.35, -0.08, top - 0.3), 0.05, 5, S_IRON, caps=False)
+    for zj in (FH + 0.1, 7.2, 10.4, 15.2):
+        m.cyl((-2.65, -0.08, zj - 0.05), (-2.65, -0.08, zj + 0.05), 0.065, 5, S_IRON)
+    for za in (5.2, 13.2):
+        m.quad([Vector((-3.125, -0.005, za)), Vector((-2.125, -0.005, za)), Vector((-2.125, -0.005, za + 2.0)), Vector((-3.125, -0.005, za + 2.0))], S_LEAK,
+               [(0, 0), (1, 0), (1, 1), (0, 1)])
     ob = m.to_object('SM_Apt_FacadeBlock', mat)
     cols = pk.ucx('SM_Apt_FacadeBlock', [((0, 0.25, top / 2), (W, 0.5, top))])
     return ob, cols
@@ -1642,6 +1756,27 @@ def carton(m, c, rot, open_=False):
         m.box(c + Vector((0, 0, h + 0.01)), (0.004, 0.06, 0.02), P_METAL, rot=R, by_size=False)  # the wire handle
 
 
+def kettle(m, c):
+    """
+    Leah's jug kettle, its base at c (ART p4r2 #9: a plain can read as a tin): a cream plastic jug
+    gone yellow, tapered, on its dark power base with the switch light at the front (the room side,
+    -y: the scene's apt_kettle_led mark sits on it), a hinged lid with a knob, the spout toward the
+    room (1.5's steam rises from it) and the handle's loop at the back.
+    """
+    c = Vector(c)
+    m.cyl(c, c + Vector((0, 0, 0.04)), 0.082, 8, P_DARK, phase=math.pi / 8)            # the power base
+    m.box(c + Vector((0, -0.074, 0.022)), (0.03, 0.012, 0.016), P_DARK, by_size=False)  # its switch
+    b0 = c + Vector((0, 0, 0.04))
+    m.cyl(b0, b0 + Vector((0, 0, 0.15)), 0.074, 8, P_CREAM, r1=0.058, phase=math.pi / 8)  # the jug
+    lid = b0 + Vector((0, 0.008, 0.15))
+    m.cyl(lid, lid + Vector((0, 0, 0.014)), 0.052, 8, P_DARK, phase=math.pi / 8)       # the lid
+    m.cyl(lid + Vector((0, 0, 0.014)), lid + Vector((0, 0, 0.032)), 0.014, 5, P_DARK)  # its knob
+    # spout: a tapering lip out of the shoulder toward the room, tipped up
+    m.cyl(b0 + Vector((0, -0.045, 0.115)), b0 + Vector((0, -0.098, 0.152)), 0.026, 5, P_CREAM, r1=0.012)
+    # handle: a loop off the back, top and bottom stubs and the grip
+    m.tube([b0 + Vector((0, 0.05, 0.145)), b0 + Vector((0, 0.11, 0.14)), b0 + Vector((0, 0.115, 0.04)), b0 + Vector((0, 0.06, 0.025))], 0.013, 5, P_DARK)
+
+
 def mug(m, c, r_mug, rot=0.0, upside=False):
     c = Vector(c)
     h = 0.095
@@ -1881,23 +2016,24 @@ def kitchenette(mat, emat, coll):
         m.box((-0.15 + k * 0.05, 0.02, Ht + 0.06), (0.006, 0.28, 0.1), P_METAL, by_size=False)
     mug(m, (-0.02, -0.06, Ht + 0.02), (48, 128, 64, 160), rot=0.4, upside=True)
     # a kettle, a takeaway bag folded over, a jar of instant coffee
-    m.cyl((0.15, 0.15, Ht), (0.15, 0.15, Ht + 0.18), 0.075, 8, P_METAL, r1=0.06)
-    m.box((0.15, 0.08, Ht + 0.12), (0.02, 0.06, 0.02), P_DARK, by_size=False)
+    kettle(m, (0.15, 0.15, Ht))
     m.box((0.68, 0.16, Ht + 0.12), (0.14, 0.09, 0.24), P_CARTON, rot=pk.rot_z(-10), by_size=False)
     m.cyl((-0.65, 0.18, Ht), (-0.65, 0.18, Ht + 0.12), 0.04, 6, P_GLASS)
-    # splashback: twelve tiles by four (12.5 x 13 cm) up to 1.42 m, a quad per tile on one of the
-    # P_TILES variants: grease and a scorch over the hob (x 0.2..0.7), a heat crack above it, a crack
-    # and one tile gone by the sink, a tide under the tap; the rest clean, chipped now and then,
-    # mirrored at random so no two neighbours repeat. Its 1 cm edges on the laminate.
+    # splashback: fifteen tiles by five (10 x 10.4 cm, the 4-inch square of a 1970s kitchen; ART
+    # p4r2 #9: 12.5 cm read oversized against the worktop) up to 1.42 m, a quad per tile on one of
+    # the P_TILES variants: grease and a scorch over the hob (x 0.2..0.7), a heat crack above it, a
+    # crack and one tile gone by the sink, a tide under the tap; the rest clean, chipped now and
+    # then, mirrored at random so no two neighbours repeat. Its 1 cm edges on the laminate.
     m.box((0, D / 2 - 0.005, Ht + 0.26), (W, 0.01, 0.52), P_LAMINATE, skip=('+y', '-y'))
-    special = {(9, 0): 7, (10, 0): 7, (8, 0): 3, (11, 0): 3, (9, 1): 3, (10, 1): 3, (8, 1): 4, (11, 1): 4,
-               (9, 2): 4, (10, 2): 4, (10, 3): 2, (1, 2): 5, (4, 1): 2, (3, 0): 6, (2, 0): 6}
+    special = {(11, 0): 7, (12, 0): 7, (10, 0): 3, (13, 0): 3, (11, 1): 3, (12, 1): 7, (10, 1): 4, (13, 1): 4,
+               (14, 0): 4, (11, 2): 4, (12, 2): 3, (13, 2): 4, (12, 3): 4, (12, 4): 2, (2, 2): 5, (5, 1): 2,
+               (3, 0): 6, (4, 0): 6, (4, 1): 6, (7, 3): 2}
     ty = D / 2 - 0.01
-    for i in range(12):
-        x0 = -hw + i * W / 12
-        x1 = x0 + W / 12
-        for j in range(4):
-            z0, z1 = Ht + j * 0.13, Ht + (j + 1) * 0.13
+    for i in range(15):
+        x0 = -hw + i * W / 15
+        x1 = x0 + W / 15
+        for j in range(5):
+            z0, z1 = Ht + j * 0.104, Ht + (j + 1) * 0.104
             hsh = (i * 7 + j * 13 + i * j * 5) % 11
             k = special.get((i, j), 1 if hsh == 3 else 0)
             mir = (hsh % 2 == 1) and k in (0, 1, 6)

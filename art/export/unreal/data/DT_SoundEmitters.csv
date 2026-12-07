@@ -24,6 +24,7 @@ p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morni
 1_3__door_open,1_3,door_open,sfx.1_3.door_open,"(X=0,Y=685,Z=200)",0.8,200,False,"Jump 1's end: her street door opening as she comes round to it (its latch side, the stoop)"
 1_3__okoye_tube,1_3,okoye_tube,sfx.buzz.tube,"(X=5320,Y=3100,Z=330)",0.03,200,True,the lightbox's tube buzzing over the step
 1_3__alley_bulb,1_3,alley_bulb,sfx.buzz.tube,"(X=1430,Y=6610,Z=310)",0.02,150,True,the alley's caged bulb: a thinner buzz at the end of the alley
+1_3__gutter_lamp,1_3,gutter_lamp,sfx.buzz.tube,"(X=-2635,Y=2600,Z=690)",0.03,300,True,"the guttering lamp's head on Cutler (sets.json curfew_route lamp_cutler_26s): its choke buzzing, dropping out with the light and catching again (curfewWalk.ts updateGutter)"
 1_3__checkpoint_works,1_3,checkpoint_works,sfx.buzz.tube,"(X=4700,Y=1600,Z=240)",0.018,200,True,the checkpoint's work lamp on the road-works trailer
 1_3__siren_west,1_3,siren_west,sfx.siren.distant,"(X=2000,Y=-6000,Z=2500)",0.34,4000,True,"the curfew sirens: the nearest, west over the roofs (rolloff off, a direction only)"
 1_3__siren_north,1_3,siren_north,sfx.siren.distant,"(X=14000,Y=4000,Z=3000)",0.22,6000,True,"a second siren further north, out of phase"

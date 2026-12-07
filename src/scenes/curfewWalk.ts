@@ -6,7 +6,7 @@ import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
 import type { BoxCollider } from '../core/Collision';
 import type { BakeEmitterDef, CullZoneDef, SetPlacement } from '../data/schema';
-import { createPS1Material } from '../rendering/ps1Material';
+import { clonePS1, createPS1Material } from '../rendering/ps1Material';
 import { setFigureGlow } from '../assets/placeholderModels';
 import { bakeEmitters } from '../rendering/lighting';
 import { CULL_STRIDE, ViewCuller, personRecord } from './blocks/viewCull';
@@ -83,8 +83,14 @@ import { SUIT_ASSETS } from '../suit/SuitOverlay';
  * baked into the batches' vertices, plus `glows` lamp_pools / lamp_footway on the wet road and
  * footway), lit windows (windows_warm, windows_tv flickering, windows_curfew going dark), the
  * lamp lenses (merged into one mesh), a drizzle round the eye (nightDressing.ts Rain).
- * Four lights: the sky, Okoye's lightbox (socket okoye_repair:Sign), the alley's bulb (the figure's
- * rim), her stoop's bulb.
+ * Four lights: the sky, Okoye's lightbox (socket okoye_repair:Sign; borrowed at the door as the
+ * rim on the figure in the glass, tuning glassRim / glassRimReach), the alley's bulb (the figure's
+ * rim), her stoop's bulb. Not every lamp works: lamp_harlow_6 is dead (emit `lamp_dead`: a dark
+ * lens, no pool, no bake), so Harlow has a dark stretch; lamp_cutler_26s gutters (emit
+ * `lamp_gutter`, glows lamp_gutter / lamp_gutter_spill, sound gutter_lamp) on GUTTER_PATTERN.
+ * Each pool is its cell of the pools atlas (tex.lamp.pools, art/ui/build_lamp_pools.py).
+ * The door glass's level follows her gaze (GLASS_GAZE_*, tuning glassLevel); her reflection is
+ * tinted cold and dark (LEAH_REFLECT_TINT) and her screen in it dead (LEAH_SCREEN_GLASS).
  *
  * DRAWING: like 1.1b. One batch set per 6 m cell of pivots (the set's cullCell), culled by
  * ViewCuller on the drawn camera pose (beforeRender) with the set's zones and portals (main,
@@ -124,9 +130,42 @@ const FIG_GLASS_GLOW = 0.6;
 const LEAH_SCREEN_OFF = 0.1;
 const LEAH_SCREEN_ON = 0.9;
 const LEAH_SCREEN_TINT = '#c8d4e0';
+/** ... and once the suit drops at the door: a dead grey square, so the only static in the glass is its. */
+const LEAH_SCREEN_GLASS = 0.03;
+/**
+ * Her reflection is night glass's: faint and cold (ART p4r2 #7: a pale mask of a face, her screen
+ * as bright as the eater's). Her body's materials (the scene's own copies) are multiplied by this.
+ */
+const LEAH_REFLECT_TINT = new THREE.Color(0.48, 0.53, 0.64);
+/**
+ * The door glass's level with her gaze: looking down at the lock the pane is a dark smear at the
+ * top of the view (the reflection there was her, stretched up the glass), coming up to full as her
+ * eyes reach it. Pitch (rad) at which it starts to rise and is full, and its floor.
+ */
+const GLASS_GAZE_LOW = -0.34;
+const GLASS_GAZE_FULL = -0.2;
+const GLASS_GAZE_MIN = 0.2;
+/** The rim on the figure in the glass (posed mirrored, behind the pane): where the light sits from its feet (m: along the glass normal, negative = further in behind it; up; across) and its ease (1/s). */
+const RIM_OUT = 0.25;
+const RIM_UP = 2.35;
+const RIM_SIDE = 0.8;
+const RIM_RATE = 9;
+const RIM_COLOR = '#e0a46a';
 /** Lamp lens and lightbox glow. */
 const LENS_GLOW = 1.0;
 const SIGN_GLOW = 0.9;
+/**
+ * The guttering lamp on Cutler (sets.json emit `lamp_gutter`, its pool glows `lamp_gutter` /
+ * `lamp_gutter_spill`, sound `gutter_lamp`): a failing sodium lamp as a light-style pattern
+ * (`a` dark .. `m` normal), GUTTER_RATE letters a second: long steady stretches, a dip, a cough,
+ * once a cycle a second dead and a slow strike back. REDUCE FLASHING: eased at GUTTER_CALM_RATE
+ * a second and kept within GUTTER_CALM_MIN..1 (no hard flash). Unreal: a Light Function / a
+ * material curve on MI_LampLens and MI_LampPool, the buzz's volume on the same curve.
+ */
+const GUTTER_PATTERN = 'mmmmmmmmmmmmmmkmmmmmmmmmmmmmmmmmmmmmmhmmjmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmdaaaaaaaaabcefhjklmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmgmmmmmmm';
+const GUTTER_RATE = 10;
+const GUTTER_CALM_RATE = 1.2;
+const GUTTER_CALM_MIN = 0.45;
 /** People's cull distance margin under the fog's far end (m). */
 const PEOPLE_FOG_MARGIN = 2.5;
 
@@ -182,6 +221,23 @@ export default class CurfewWalk extends BaseScene {
   private ambientBase = 0;
   private signMat!: THREE.MeshLambertMaterial;
   private lensMat!: THREE.MeshLambertMaterial;
+  private gutterMat!: THREE.MeshLambertMaterial;
+  private gutterLevel = 1;
+  private gutterSoundLevel = 1;
+  private gutterSound: AudioHandle | null = null;
+  private gutterVolume = 0;
+  private glassRim: THREE.PointLight | null = null;
+  private rimLevel = 0;
+  private rimOn = false;
+  private rimPeak = 0;
+  private rimReach = 0;
+  /** The borrowed light's own place, strength, reach and colour (given back after the beat). */
+  private rimHome = new THREE.Vector3();
+  private rimHomeI = 0;
+  private rimHomeD = 0;
+  private rimHomeC = new THREE.Color();
+  private rimBorrowed = false;
+  private glassLevel = 1;
   /** Progress along the route path (0 Okoye's step .. 1 her door), never going back. */
   progress = 0;
   private routeX = new Float64Array(0);
@@ -317,6 +373,9 @@ export default class CurfewWalk extends BaseScene {
     this.duckDb = this.tv('bedDuckDb', -9);
     this.duckFrom = this.tv('bedDuckFrom', 8);
     this.duckTo = this.tv('bedDuckTo', 2);
+    this.glassLevel = this.tv('glassLevel', 0.8);
+    this.rimPeak = this.tv('glassRim', 24);
+    this.rimReach = this.tv('glassRimReach', 2.2);
     this.callLines = (ctx.data.dialogue.sequences[CALL_ID]?.lines ?? []).map((l) => l.id);
     const lights = this.addLights(this.def.lights, { only: ['sky', 'alley', 'stoop'] });
     this.sky = (lights.get('sky') as THREE.HemisphereLight) ?? null;
@@ -336,10 +395,20 @@ export default class CurfewWalk extends BaseScene {
     this.signMat.emissiveIntensity = SIGN_GLOW;
     this.lensMat = this.own(createPS1Material({ color: '#000000', emissive: '#ffb25a', noSnap: true }));
     this.lensMat.emissiveIntensity = LENS_GLOW;
+    this.gutterMat = this.own(createPS1Material({ color: '#000000', emissive: '#ffb25a', noSnap: true }));
+    this.gutterMat.emissiveIntensity = LENS_GLOW;
+    // a dead lamp's lens: grimy glass, nothing behind it
+    const deadLensMat = this.own(createPS1Material({ color: '#2c2a26', noSnap: true }));
     this.mirror = new DoorReflection(ctx.renderer.internalSize.w, ctx.renderer.internalSize.h);
     const glassMat = this.own(this.mirror.material);
     const signLight = (this.def.lights ?? []).filter((l) => l.id === 'sign');
-    const emit = (p: SetPlacement) => (p.emit === 'sign' ? this.signMat : p.emit === 'lamp' ? this.lensMat : p.emit === 'glass' ? glassMat : undefined);
+    const emit = (p: SetPlacement) =>
+      p.emit === 'sign' ? this.signMat
+        : p.emit === 'lamp' ? this.lensMat
+          : p.emit === 'lamp_gutter' ? this.gutterMat
+            : p.emit === 'lamp_dead' ? deadLensMat
+              : p.emit === 'glass' ? glassMat
+                : undefined;
 
     // the route, one batch set per culling cell of pivots
     const rows = this.setPlacements('curfew_route');
@@ -365,7 +434,9 @@ export default class CurfewWalk extends BaseScene {
             const sep = def.socket ? def.socket.indexOf(':') : -1;
             if (sep < 0 || def.socket!.slice(0, sep) !== p.name) continue;
             const s = parts.sockets.get(def.socket!.slice(sep + 1));
-            this.addLights([def], { socket: () => s });
+            const got = this.addLights([def], { socket: () => s });
+            // the lightbox's light doubles as the rim in the door glass (updateRim): four lights
+            this.glassRim = (got.get('sign') as THREE.PointLight | undefined) ?? this.glassRim;
           }
         },
       });
@@ -468,7 +539,19 @@ export default class CurfewWalk extends BaseScene {
     this.leahBody.visible = false;
     this.leahBody.traverse((o) => {
       const m = o as THREE.Mesh;
-      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.leahScreens.push(this.liveScreen(m, undefined, LEAH_SCREEN_OFF, LEAH_SCREEN_TINT));
+      if (!m.isMesh) return;
+      if (m.name === 'screen_front' || m.name === 'screen_back') {
+        this.leahScreens.push(this.liveScreen(m, undefined, LEAH_SCREEN_OFF, LEAH_SCREEN_TINT));
+        return;
+      }
+      // night glass: her reflection faint and cold (the scene's own copies, never the cache's)
+      const tint = (src: THREE.Material) => {
+        const c = this.own(clonePS1(src as THREE.MeshLambertMaterial));
+        c.color.multiply(LEAH_REFLECT_TINT);
+        if (c.emissive) c.emissive.multiply(LEAH_REFLECT_TINT);
+        return c;
+      };
+      m.material = Array.isArray(m.material) ? m.material.map(tint) : tint(m.material);
     });
     this.playIdle(this.leahBody);
     this.mirror?.extras.push(this.leahBody);
@@ -542,6 +625,9 @@ export default class CurfewWalk extends BaseScene {
     this.trafficVol = this.tv('trafficVolume', 0.07);
     this.traffic = this.loop('amb.street.traffic', { volume: this.trafficVol, noCaption: true, fadeIn: 3, offset: Math.random() * 10 }, 0.6);
     for (const id of ['okoye_tube', 'alley_bulb', 'checkpoint_works']) this.beds.push({ h: this.playSound(id, { noCaption: true, offset: Math.random() * 4 }, 0.6), vol: this.soundAt(id).volume ?? 1 });
+    this.gutterVolume = this.soundAt('gutter_lamp').volume ?? 0;
+    this.gutterSound = this.playSound('gutter_lamp', { noCaption: true, offset: Math.random() * 4 }, 0.6);
+    this.gutterLevel = this.gutterSoundLevel = 1;
     this.threat.start(ctx);
 
     const entry = ctx.scenes.entry;
@@ -695,7 +781,7 @@ export default class CurfewWalk extends BaseScene {
     ctx.suit.drop(this.tv('glassBeat', 1.4) * 0.55 + 0.15);
     // her own screen in the glass goes dark with it and stays low: the only static in the glass
     // is then the one over her shoulder
-    for (const m of this.leahScreens) this.screenGain(m, LEAH_SCREEN_OFF);
+    for (const m of this.leahScreens) this.screenGain(m, LEAH_SCREEN_GLASS);
     for (const s of this.sirens) s.h?.setVolume(s.vol * 0.35, 0.5);
     this.traffic?.setVolume(0, 0.3);
     // and the street with it: rain, wind, the tubes, the sirens' rest `doorHushDb` down (the bed
@@ -709,8 +795,10 @@ export default class CurfewWalk extends BaseScene {
     void ctx.scares.play(DOOR_SCARE).then((ran) => {
       if (ran) this.glassShown = true;
     });
-    // lit by its own chest screen, cold, not by the stoop's warm bulb alone
+    // lit by its own chest screen, cold, not by the stoop's warm bulb alone; the street's sodium
+    // catching its hood and shoulder (the borrowed lightbox light, updateRim), so the head reads as a shape
     setFigureGlow(this.figure, FIG_GLASS_GLOW);
+    this.rimOn = true;
     this.glassShown = this.figure.visible || this.glassShown;
     if (!(await this.wait(this.tv('glassHold', 0.75)))) return;
     this.glassShown ||= ctx.scares.played(DOOR_SCARE);
@@ -720,6 +808,7 @@ export default class CurfewWalk extends BaseScene {
     ctx.scares.stop(DOOR_SCARE);
     this.figure.visible = false;
     setFigureGlow(this.figure, 0);
+    this.rimOn = false;
     this.turn(ctx, ctx.player.yaw + Math.PI, this.tv('turnSeconds', 0.34));
     for (const s of this.sirens) s.h?.setVolume(s.vol, 1.2);
     ctx.audio.setBedCut(1, 1.2);
@@ -805,7 +894,44 @@ export default class CurfewWalk extends BaseScene {
 
     this.updateFigure(dt, ctx, playing);
     this.updateNight(dt, ctx);
+    this.updateRim(dt);
     this.rain.update(dt, _eye.x, _eye.y, _eye.z);
+  }
+
+  /**
+   * The rim on the figure in the door glass: Okoye's lightbox light (far behind her by the door,
+   * so no fifth light) is borrowed while the figure shows: moved by its hood, its reach cut to
+   * rimReach, eased up to rimPeak in the stoop's sodium; eased out and given back after.
+   * Plain fields, no allocation; the light count never changes (no recompile).
+   */
+  private updateRim(dt: number): void {
+    const rim = this.glassRim;
+    if (!rim) return;
+    const on = this.rimOn && this.figure.visible;
+    if (on && !this.rimBorrowed) {
+      this.rimBorrowed = true;
+      this.rimHome.copy(rim.position);
+      this.rimHomeI = rim.intensity;
+      this.rimHomeD = rim.distance;
+      this.rimHomeC.copy(rim.color);
+      this.rimLevel = 0;
+      rim.distance = this.rimReach;
+      rim.color.set(RIM_COLOR);
+    }
+    if (!this.rimBorrowed) return;
+    const target = on ? this.rimPeak : 0;
+    this.rimLevel += (target - this.rimLevel) * Math.min(1, dt * RIM_RATE);
+    if (!on && this.rimLevel < 1e-2) {
+      this.rimBorrowed = false;
+      rim.position.copy(this.rimHome);
+      rim.intensity = this.rimHomeI;
+      rim.distance = this.rimHomeD;
+      rim.color.copy(this.rimHomeC);
+      return;
+    }
+    rim.intensity = this.rimLevel;
+    const f = this.figure.position;
+    rim.position.set(f.x + this.doorNormal.x * RIM_OUT, f.y + RIM_UP, f.z + this.doorNormal.z * RIM_OUT + RIM_SIDE);
   }
 
   /** Dusk to night with her progress; the curfew windows; the TV windows' cold flicker. */
@@ -855,10 +981,36 @@ export default class CurfewWalk extends BaseScene {
       flushGlow(win);
     }
     const tv = this.glows.get('windows_tv');
+    const calm = ctx.settings.get('reduceFlashing');
     if (tv) {
-      const calm = ctx.settings.get('reduceFlashing');
       const f = calm ? 1 : 0.8 + 0.12 * Math.sin(this.t * 2.3) + 0.08 * Math.sin(this.t * 7.1 + 1.3);
       tv.mat.opacity = tv.base * f;
+    }
+    this.updateGutter(dt, calm);
+  }
+
+  /** The guttering lamp: its lens, pool, spill and buzz on one light-style curve. Allocation-free. */
+  private updateGutter(dt: number, calm: boolean): void {
+    const i = Math.floor(this.t * GUTTER_RATE) % GUTTER_PATTERN.length;
+    let k = (GUTTER_PATTERN.charCodeAt(i) - 97) / 12;
+    if (calm) {
+      k = k < GUTTER_CALM_MIN ? GUTTER_CALM_MIN : k > 1 ? 1 : k;
+      const step = GUTTER_CALM_RATE * dt;
+      const d = k - this.gutterLevel;
+      this.gutterLevel += d > step ? step : d < -step ? -step : d;
+    } else {
+      this.gutterLevel = k;
+    }
+    const l = this.gutterLevel;
+    this.gutterMat.emissiveIntensity = LENS_GLOW * l;
+    const pool = this.glows.get('lamp_gutter');
+    if (pool) pool.mat.opacity = pool.base * l;
+    const spill = this.glows.get('lamp_gutter_spill');
+    if (spill) spill.mat.opacity = spill.base * l;
+    // the buzz drops with the light and catches again with it (a ramp only when it moved)
+    if (this.gutterSound && Math.abs(l - this.gutterSoundLevel) > 0.08) {
+      this.gutterSoundLevel = l;
+      this.gutterSound.setVolume(this.gutterVolume * (0.15 + 0.85 * l), 0.05);
     }
   }
 
@@ -995,6 +1147,10 @@ export default class CurfewWalk extends BaseScene {
     const cam = ctx.activeCamera;
     // the reflection first (it culls for the virtual eye), then the frame's own cull
     if (this.mirror) {
+      // the glass comes up with her eyes (GLASS_GAZE_*): only through her own eyes
+      const pitch = cam === ctx.player.camera ? ctx.player.pitch : 0;
+      const g = THREE.MathUtils.smoothstep(pitch, GLASS_GAZE_LOW, GLASS_GAZE_FULL);
+      this.mirror.material.emissiveIntensity = this.glassLevel * (GLASS_GAZE_MIN + (1 - GLASS_GAZE_MIN) * g);
       const p = ctx.player.position;
       this.leahBody.position.set(p.x, p.y, p.z);
       this.leahBody.rotation.y = ctx.player.yaw + Math.PI;
@@ -1046,6 +1202,6 @@ const TUNING: [string, number][] = [
   ['sirenRise', 5], ['suitAfterSirens', 2.8], ['callAfterSuit', 4.5], ['callResumeAfter', 2.5],
   ['windowsOutFrom', 2], ['windowsOutTo', 26], ['nightDim', 0.5], ['skyNight', 0.45], ['seenRange', 26], ['seenHold', 0.45],
   ['figurePitch', 0.93], ['figureGain', 1.15], ['rainOpacity', 0.2], ['rainVolume', 0.15], ['windVolume', 0.08],
-  ['trafficVolume', 0.07], ['glassBeat', 1.4], ['glassHold', 0.75], ['turnSeconds', 0.34], ['emptyHold', 2.4], ['blackHold', 1.8], ['glassLean', 0.55], ['doorHushDb', -11],
+  ['trafficVolume', 0.07], ['glassBeat', 1.4], ['glassHold', 0.75], ['turnSeconds', 0.34], ['emptyHold', 2.4], ['blackHold', 1.8], ['glassLean', 0.55], ['doorHushDb', -11], ['glassLevel', 0.8], ['glassRim', 24], ['glassRimReach', 2.2],
   ['callRingAgain', 15], ['bedDuckDb', -9], ['bedDuckFrom', 8], ['bedDuckTo', 2],
 ];
