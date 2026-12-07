@@ -2840,6 +2840,14 @@
     "Note": "Jump 2: her head on over the radiator past her feet as she leans in (her eye ~0.45 m from the glass)"
   },
   {
+    "Name": "1_7__slamFallAfter",
+    "Scene": "1_7",
+    "Key": "slamFallAfter",
+    "Value": 0.22,
+    "Unit": "s",
+    "Note": "Jump 2: how long it is on the glass in front of her face before she reels back (the knock rung down)"
+  },
+  {
     "Name": "1_7__slamFallTime",
     "Scene": "1_7",
     "Key": "slamFallTime",

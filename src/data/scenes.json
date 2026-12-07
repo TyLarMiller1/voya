@@ -3942,6 +3942,11 @@
           "unit": "m",
           "note": "Jump 2: her head on over the radiator past her feet as she leans in (her eye ~0.45 m from the glass)"
         },
+        "slamFallAfter": {
+          "value": 0.22,
+          "unit": "s",
+          "note": "Jump 2: how long it is on the glass in front of her face before she reels back (the knock rung down)"
+        },
         "slamFallTime": {
           "value": 0.4,
           "unit": "s",

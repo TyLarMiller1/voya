@@ -209,7 +209,7 @@ export default class LongNight extends BaseScene {
     t('timeCutBeds', 0.35); t('timeCutBedsFade', 2); t('timeCutFade', 2.2); t('unpluggedBeds', 0.6); t('unpluggedBedsFade', 0.6);
     t('couchPitch', -4.584); t('slamRecoil', 3.438);
     t('peepEndYaw', 40); t('peepSeenDot', 0.6); t('slamLean', 0.45); t('slamHeadLean', 0.12); t('slamJolt', 1.25);
-    t('slamFallTime', 0.4); t('slamRecoilBack', 0.45); t('slamRecoilPitch', 10); t('slamRecoilRoll', 5);
+    t('slamFallAfter', 0.22); t('slamFallTime', 0.4); t('slamRecoilBack', 0.45); t('slamRecoilPitch', 10); t('slamRecoilRoll', 5);
     t('slamFallDrop', 0.75); t('slamFallHold', 0.8); t('slamCutBlow', 0.45);
 
     this.set = new ApartmentSet(this, ctx, 'night');
@@ -733,7 +733,7 @@ export default class LongNight extends BaseScene {
     // she reels back and goes down: `slamFallTime` s back off the glass (`slamRecoilBack` m, her
     // head up `slamRecoilPitch`, rolled `slamRecoilRoll`), her legs going under her (`slamFallDrop`
     // m lower, landing a beat later), looking up at the window
-    if (!(await this.wait(0.12))) return;
+    if (!(await this.wait(this.n.slamFallAfter))) return;
     const back = this.n.slamRecoilBack;
     this.camC.set(this.camB.x + 0.06, this.camB.y - this.n.slamFallDrop, this.camB.z + back);
     const win = this.slamLook;
@@ -819,7 +819,8 @@ export default class LongNight extends BaseScene {
       this.peepT += dt;
       if (!this.peepBlinked) {
         this.peep.lookDir(_v);
-        _w.copy(this.hallFigure.position).setY(this.peep.lens.position.y).sub(this.peep.lens.position).normalize();
+        this.peep.lens.getWorldPosition(_w2);
+        _w.copy(this.hallFigure.position).setY(this.hallFigure.position.y + 1.3).sub(_w2).normalize();
         const dot = _v.dot(_w);
         if (dot > this.n.peepFoundDot) this.peepFoundT += dt;
         if (this.peepSeenT >= 0) this.peepSeenT += dt;

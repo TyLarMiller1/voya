@@ -2114,7 +2114,7 @@ export default class TestRoom extends BaseScene {
     // flash), so the pane turns into a dark mirror: what shows in it is behind her, in the room
     const mirrorTo = ctx.scares.isRunning('test_reflection') ? 1 : 0;
     this.glassMirror += Math.max(-dt / 0.6, Math.min(dt / 0.6, mirrorTo - this.glassMirror));
-    this.doorGlassMat.emissiveIntensity = this.doorGlass * (1 - 0.6 * shade) * (1 - 0.88 * this.glassMirror);
+    this.doorGlassMat.emissiveIntensity = this.doorGlass * (1 - 0.6 * shade) * (1 - 0.97 * this.glassMirror);
 
     // 4. red lamp: slow emergency pulse; fuse-box LED blinks
     const pulse = 0.72 + 0.28 * Math.sin(t * 2.4);
