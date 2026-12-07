@@ -55,7 +55,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": "room"
+    "Reverb": "room",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "p1",
@@ -113,7 +114,8 @@
       "HoldPitch": -28.6479
     },
     "RoomTone": 0.7,
-    "Reverb": "small"
+    "Reverb": "small",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "p2",
@@ -171,7 +173,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 0.35,
-    "Reverb": "small"
+    "Reverb": "small",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "1_1",
@@ -229,7 +232,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": "small"
+    "Reverb": "small",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "1_1b",
@@ -287,7 +291,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 0.35,
-    "Reverb": "street"
+    "Reverb": "street",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "1_2",
@@ -345,7 +350,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": "small"
+    "Reverb": "small",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "1_3",
@@ -403,7 +409,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 0.25,
-    "Reverb": "street"
+    "Reverb": "street",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "1_4",
@@ -461,7 +468,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": "small"
+    "Reverb": "small",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "1_5",
@@ -519,7 +527,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": "small"
+    "Reverb": "small",
+    "ArmsRig": "SK_LeahArms_Home"
   },
   {
     "Name": "1_6",
@@ -577,7 +586,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": "small"
+    "Reverb": "small",
+    "ArmsRig": "SK_LeahArms_Home"
   },
   {
     "Name": "1_7",
@@ -635,7 +645,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": "small"
+    "Reverb": "small",
+    "ArmsRig": "SK_LeahArms_Home"
   },
   {
     "Name": "1_8",
@@ -693,7 +704,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": "small"
+    "Reverb": "small",
+    "ArmsRig": "SK_LeahArms_Home"
   },
   {
     "Name": "2_1",
@@ -751,7 +763,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": ""
+    "Reverb": "",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "2_2",
@@ -809,7 +822,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": ""
+    "Reverb": "",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "2_3",
@@ -867,7 +881,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": ""
+    "Reverb": "",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "2_4",
@@ -925,7 +940,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": ""
+    "Reverb": "",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "2_5",
@@ -983,7 +999,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": ""
+    "Reverb": "",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "2_6",
@@ -1041,7 +1058,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": ""
+    "Reverb": "",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "2_7",
@@ -1099,7 +1117,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 1,
-    "Reverb": ""
+    "Reverb": "",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "end",
@@ -1157,7 +1176,8 @@
       "HoldPitch": 0
     },
     "RoomTone": 0,
-    "Reverb": ""
+    "Reverb": "",
+    "ArmsRig": "SK_LeahArms"
   },
   {
     "Name": "title_main",
@@ -1215,6 +1235,7 @@
       "HoldPitch": 0
     },
     "RoomTone": 0.3,
-    "Reverb": "street"
+    "Reverb": "street",
+    "ArmsRig": "SK_LeahArms"
   }
 ]

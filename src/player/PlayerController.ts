@@ -3,12 +3,16 @@ import type { GameContext } from '../core/Game';
 import type { CollisionWorld } from '../core/Collision';
 import type { Surface, System, Vec3Tuple } from '../core/types';
 import type { ViewArms } from './ViewArms';
+import { FallNet, FALL_NET_FADE_IN, FALL_NET_FADE_OUT } from './fallNet';
 
 /**
  * Every number that shapes how Leah moves. Scenes may adjust it, e.g.
  * young Leah in P.1: `Object.assign(ctx.player.tuning, { walk: 1.2, eyeStand: 1.15 })`.
  * (Assign fields rather than replacing the object, so new fields keep defaults.)
  */
+/** The fall net's console warning has been given this session. */
+let fallWarned = false;
+
 export const DEFAULT_TUNING = {
   // ---- speeds, m/s. A real adult walk is ~1.4; Leah is tired and wary. ----
   walk: 1.25,
@@ -365,6 +369,10 @@ export class PlayerController implements System {
   private readonly brushEvent = { intensity: 0 };
   /** A soft collider pushed her last frame (player:brush fires on a new contact). */
   private brushing = false;
+  /** The fall safety net (fallNet.ts): the last solid ground she stood on. */
+  readonly fallNet = new FallNet();
+  /** Seconds left of the net's fade out before she is put back (< 0: not catching her). */
+  private catchT = -1;
 
   /**
    * Gait phase, radians: a footfall every PI (bob low point), mid-stride at
@@ -400,6 +408,8 @@ export class PlayerController implements System {
     this.lastEmittedStamina = -1; // re-announce on the next update
     this.edgeFrames = 0;
     this.resting = true;
+    this.fallNet.reset(pos[0], pos[1], pos[2]);
+    this.catchT = -1;
     this.syncCamera(0);
   }
 
@@ -412,6 +422,15 @@ export class PlayerController implements System {
     const st = this.state;
     if (this.frozen) {
       this.freeze(ctx);
+      return;
+    }
+    if (this.catchT >= 0) {
+      // the net has her: held where she is under the fade, then put back on her last ground
+      this.velocity.set(0, 0, 0);
+      this.vy = 0;
+      this.catchT -= dt;
+      if (this.catchT < 0) this.putBack(ctx);
+      this.syncCamera(dt);
       return;
     }
 
@@ -537,6 +556,7 @@ export class PlayerController implements System {
         }
         this.vy = 0;
         st.surface = g.surface;
+        this.fallNet.noteGround(this.position.x, this.position.y, this.position.z);
       } else {
         // airborne: gravity, then land
         this.vy -= 9.8 * h;
@@ -547,11 +567,15 @@ export class PlayerController implements System {
           this.position.y = floor;
           this.vy = 0;
           st.grounded = true;
-          if (g) st.surface = g.surface;
+          if (g) {
+            st.surface = g.surface;
+            this.fallNet.noteGround(this.position.x, this.position.y, this.position.z);
+          }
         } else st.grounded = false;
       }
     }
     if (!this.world) st.grounded = true;
+    else if (this.fallNet.caught(this.position.y)) this.catchFall(ctx);
 
     // ----- landing: spring dip, a double footfall, a thump on the pad -----
     let stepSounded = false;
@@ -748,6 +772,37 @@ export class PlayerController implements System {
       this.staminaEvent.value = st.stamina;
       ctx.events.emit('player:stamina', this.staminaEvent);
     }
+  }
+
+  /**
+   * The fall safety net caught her (fallNet.ts): she is more than FALL_NET_DROP under the last
+   * solid ground. Fade to black, hold her, then putBack. Warns once a session: a hole in a
+   * scene's floor is a bug (smoke `walkableFloodFill` should have found it).
+   */
+  private catchFall(ctx: GameContext): void {
+    if (!fallWarned) {
+      fallWarned = true;
+      console.warn(
+        `[player] fell out of the world at (${this.position.x.toFixed(2)}, ${this.position.z.toFixed(2)}) in scene ${ctx.scenes?.current?.id ?? '?'}: put back on her last ground`,
+      );
+    }
+    this.catchT = FALL_NET_FADE_OUT;
+    this.velocity.set(0, 0, 0);
+    this.vy = 0;
+    ctx.fade?.to(1, FALL_NET_FADE_OUT);
+  }
+
+  /** Under the black: on her last solid ground again, at rest, then the fade in. */
+  private putBack(ctx: GameContext): void {
+    const n = this.fallNet;
+    this.position.set(n.targetX, n.targetY, n.targetZ);
+    n.reset(n.targetX, n.targetY, n.targetZ);
+    this.velocity.set(0, 0, 0);
+    this.vy = 0;
+    this.dip = this.dipVel = this.stepOffset = 0;
+    this.edgeFrames = 0;
+    this.state.grounded = true;
+    ctx.fade?.to(0, FALL_NET_FADE_IN);
   }
 
   /** A frozen frame: everything that moves or sounds is at rest (no step, landing or breath can start). */

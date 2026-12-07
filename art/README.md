@@ -15,6 +15,7 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 | `SK_LeahHome` (`model.leah.home`, Leah at home: jumper, jeans, slippers) | `build_leah_home.py` | `public/assets/models/SK_LeahHome.glb` | `export/unreal/SK_LeahHome.fbx` | `textures/T_LeahHome_D.png` |
 | `SK_LeahYoung` (`model.leah_young`) | `build_leah_young.py` | `public/assets/models/SK_LeahYoung.glb` | `export/unreal/SK_LeahYoung.fbx` | `textures/T_LeahYoung_D.png` |
 | `SK_LeahArms` (`model.arms.leah`, first-person arms) | `build_fp_arms.py -- rig=adult` | `public/assets/models/SK_LeahArms.glb` | `export/unreal/SK_LeahArms.fbx` | `textures/T_LeahArms_D.png` |
+| `SK_LeahArms_Home` (`model.arms.leah_home`, her arms at home in 1.5-1.8: the oatmeal jumper's sleeve and rib cuff; takes A_LeahArms_*) | `build_fp_arms.py -- rig=home` | `public/assets/models/SK_LeahArms_Home.glb` | `export/unreal/SK_LeahArms_Home.fbx` | `textures/T_LeahArms_Home_D.png` |
 | `SK_LeahYoungArms` (`model.arms.leah_young`, first-person arms) | `build_fp_arms.py -- rig=young` | `public/assets/models/SK_LeahYoungArms.glb` | `export/unreal/SK_LeahYoungArms.fbx` | `textures/T_LeahYoungArms_D.png` |
 | `SK_Peter` (`model.peter`) | `build_peter.py` | `public/assets/models/SK_Peter.glb` | `export/unreal/SK_Peter.fbx` | `textures/T_Peter_D.png` |
 | `SK_Dana` (`model.dana`) | `build_dana.py` | `public/assets/models/SK_Dana.glb` | `export/unreal/SK_Dana.fbx` | `textures/T_Dana_D.png` |
@@ -209,6 +210,7 @@ without touching the silhouette first:
 <blender python> art/build_leah_home.py            # SK_LeahHome     A_LeahHome_Idle, A_LeahHome_HoldSelf, A_LeahHome_SitCouch (1.5/1.6 openings; reuses build_leah.py's head and texture painter)
 <blender python> art/build_leah_young.py           # SK_LeahYoung    A_LeahYoung_Idle, A_LeahYoung_HoldTV, A_LeahYoung_Huddle, A_LeahYoung_HuddleLook
 <blender python> art/build_fp_arms.py -- rig=adult  # SK_LeahArms     A_LeahArms_Idle, _TurnLock, _PullChain, _TouchFrame, _TakeSuit, _PhoneRead, _TakeScreen, _GripPhone, _GripSuit, _GripCarry, _GripPlates, _GripJug (sockets SOCKET_Suit, SOCKET_Screen, SOCKET_Plates, SOCKET_Jug)
+<blender python> art/build_fp_arms.py -- rig=home   # SK_LeahArms_Home: SK_LeahArms' takes (A_LeahArms_*, same names: one montage set) in her jumper's sleeves
 <blender python> art/build_fp_arms.py -- rig=young  # SK_LeahYoungArms A_LeahYoungArms_Idle, A_LeahYoungArms_HoldTV (socket SOCKET_Hold)
 <blender python> art/build_peter.py                # SK_Peter        A_Peter_Idle, A_Peter_SitStep, A_Peter_Talk, A_Peter_Talk2
 <blender python> art/build_dana.py                 # SK_Dana         A_Dana_Idle, A_Dana_Stir, A_Dana_Talk, A_Dana_StirTalk

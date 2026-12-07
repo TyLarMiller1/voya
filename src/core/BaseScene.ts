@@ -91,6 +91,13 @@ export interface GameScene {
    */
   armsMaterials?(): readonly { readonly part: string; readonly material: THREE.Material }[];
   /**
+   * Render targets the scene draws extra passes into (1.3's door mirror, 1.7's peephole lens):
+   * SceneManager allocates them on the GPU in the load's warm-up (Renderer.warmTargets), so the
+   * first frame that draws into one (the door beat, the eye at the peephole) uploads no texture.
+   * Create them in load()/enter(). Optional.
+   */
+  renderTargets?(): readonly THREE.WebGLRenderTarget[];
+  /**
    * End of the scene's lifetime: SceneManager calls it as the scene exits
    * (before any exit hook). BaseScene: `alive` turns false, `signal` aborts,
    * pending `wait()`s resolve false. Not for scene code to call.

@@ -2162,6 +2162,30 @@ async function noCompileInCutscenes(browser) {
   const step = await until(page, () => window.__game.state === 'cutscene', null, WAIT);
   await until(page, () => window.__game.scenes.current?.id !== '1_4' || window.__game.scenes.isLoading || window.__game.fade.level > 0.95, null, WAIT * 3);
   report('1.4 back step', step, await result());
+
+  // 1.3 the door beat: the door mirror's target (SceneManager.warm: scene.renderTargets()) is made
+  // under the load's black, so facing the glass and the reflection scare upload nothing
+  ok = await open('1_3');
+  await skipToPlay();
+  await watch();
+  await aim(page, [6.05, 1.05, 0], [6.83, 2.05, 0]);
+  const doorPrompt = await until(page, () => window.__game.interaction.target?.id === '1_3_door', null, WAIT);
+  await page.keyboard.press('KeyE');
+  const mirrored = await until(page, () => window.__game.scenes.current?.mirror?.drawn === true, null, WAIT);
+  const doorDone = await until(page, () => { const g = window.__game; return g.scares.played('1_3_door_reflection') && !g.scares.isRunning('1_3_door_reflection'); }, null, WAIT * 2);
+  report('1.3 door beat (the mirror, the reflection)', ok && doorPrompt && mirrored && doorDone, await result(), { doorPrompt, mirrored, doorDone });
+
+  // 1.7 the peephole: its lens target likewise; the knock, then the eye to the door
+  ok = await open('1_7');
+  await watch();
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.startEscalation(); s.beatT = 39.95; });
+  const knock = await until(page, () => window.__game.flags.get('1_7_knocked') === true && window.__game.objectives.current === '1_7_peephole', null, WAIT * 2);
+  await look(page, 1.65, 0, 1.85, 180, -3);
+  const peepPrompt = await until(page, () => window.__game.interaction.target?.id === '1_7_peephole', null, WAIT);
+  await page.keyboard.press('KeyE');
+  const eye = await until(page, () => { const g = window.__game; const s = g.scenes.current; return s.peep.isActive && g.activeCamera === s.peep.camera && g.fade.level < 0.05; }, null, WAIT);
+  await frames(page, 30);
+  report('1.7 peephole (the lens pass)', ok && knock && peepPrompt && eye, await result(), { knock, peepPrompt, eye });
   check('no console errors (no compile in cutscenes)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
@@ -9198,6 +9222,111 @@ async function sceneTriangleBudget(browser) {
   await page.close();
 }
 
+// ---------------------------------------------------------------- walkable floor
+/**
+ * Every built scene's walkable area has a floor (FEEL p4r2 #1: shop doorways with no floor and an
+ * open street end dropped Leah out of 1.3 and 1.1b). From her position after the load and each of
+ * the scene's spawns, a 0.25 m flood fill with the player's own collision rules
+ * (CollisionWorld.resolveCircle with her radius, height and step, then groundAt): a cell is
+ * reachable if the circle is not pushed out of it; every reachable cell must have ground no more
+ * than 1 m under the cell she came from. Then the fall safety net (src/player/fallNet.ts) in the
+ * test room: carried over the void past the walls she falls, is caught under the fade and put
+ * back on her last ground, with one console warning a session.
+ */
+async function walkableFloodFill(browser) {
+  const page = await newPage(browser, 'flood-fill');
+  const warned = [];
+  page.on('console', (m) => { if (m.type() === 'warning' && m.text().startsWith('[player] fell out of the world')) warned.push(m.text()); });
+  await page.goto(`${BASE}?debug=1&autostart=1`);
+  await inPlay(page);
+  const ids = await page.evaluate(() => {
+    const g = window.__game;
+    return ['test_room', ...g.data.scenes.order.filter((id) => id !== 'end' && g.scenes.has(id))];
+  });
+  const rows = {};
+  for (const id of ids) {
+    if (id !== 'test_room') {
+      await page.evaluate((id) => window.__game.scenes.goTo(id, {}), id);
+      await until(page, (id) => { const g = window.__game; return g.scenes.current?.id === id && !g.scenes.isLoading && !!g.player.world; }, id, WAIT * 2);
+    }
+    rows[id] = await page.evaluate(() => {
+      const g = window.__game;
+      const w = g.player.world;
+      const t = g.player.tuning;
+      const V = g.player.position.constructor;
+      const def = g.data.scenes.scenes[g.scenes.current.id];
+      const step = 0.25;
+      const height = t.eyeStand + 0.15;
+      const seeds = [[g.player.position.x, g.player.position.y, g.player.position.z]];
+      for (const sp of Object.values(def.spawns ?? {})) if (Array.isArray(sp.pos)) seeds.push(sp.pos);
+      const seen = new Set();
+      const holes = [];
+      const p = new V();
+      let cells = 0;
+      for (const [sx, sy, sz] of seeds) {
+        const g0 = w.groundAt(sx, sz, sy + t.stepHeight, t.stepHeight, t.radius);
+        if (!g0) { holes.push([+sx.toFixed(2), +sz.toFixed(2), 'spawn']); continue; }
+        const ox = Math.round(sx / step), oz = Math.round(sz / step);
+        const k0 = ox + ',' + oz;
+        if (seen.has(k0)) continue;
+        seen.add(k0);
+        const q = [[ox, oz, g0.y]];
+        for (let qi = 0; qi < q.length && qi < 400000; qi++) {
+          const [i, j, y] = q[qi];
+          cells++;
+          for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const ni = i + di, nj = j + dj, k = ni + ',' + nj;
+            if (seen.has(k)) continue;
+            const x = ni * step, z = nj * step;
+            p.set(x, y, z);
+            w.resolveCircle(p, t.radius, y, y + height, t.stepHeight);
+            if (Math.hypot(p.x - x, p.z - z) > 0.02) continue; // blocked: she cannot stand here from that side
+            seen.add(k);
+            const gr = w.groundAt(x, z, y, t.stepHeight, t.radius);
+            if (!gr || gr.y < y - 1.0) { holes.push([+x.toFixed(2), +z.toFixed(2), gr ? +gr.y.toFixed(2) : null]); continue; }
+            q.push([ni, nj, gr.y]);
+          }
+        }
+      }
+      // clusters for the report
+      const cl = [];
+      for (const h of holes) {
+        const c = cl.find((c) => Math.hypot(c[0] - h[0], c[1] - h[1]) < 1.5);
+        if (c) c[2]++;
+        else cl.push([h[0], h[1], 1]);
+      }
+      return { seeds: seeds.length, cells, holes: holes.length, at: cl.slice(0, 12) };
+    });
+  }
+  const bad = Object.entries(rows).filter(([, r]) => r.holes > 0);
+  check(`walkable floor: every reachable 0.25 m cell of every built scene (${ids.length}) has ground under it (no doorway, recess or street end to fall out of)`,
+    bad.length === 0 && ids.length > 10, JSON.stringify(bad.length ? Object.fromEntries(bad) : rows));
+  const r13 = rows['1_3'];
+  check('walkable floor: 1.3\'s flood fill covers the whole route (Main, Harlow, Cutler, her street)', !!r13 && r13.cells > 20000, JSON.stringify(r13));
+
+  // the fall safety net, in the test room: off the edge of the world, then back on her last ground
+  await page.evaluate(() => window.__game.scenes.goTo('test_room', {}));
+  await inPlay(page, WAIT * 2);
+  await page.keyboard.down('KeyW');
+  await frames(page, 40);
+  await page.keyboard.up('KeyW');
+  await frames(page, 10);
+  const before = await page.evaluate(() => { const p = window.__game.player; return [p.position.x, p.position.y, p.position.z]; });
+  await page.evaluate(() => { const p = window.__game.player; p.position.x += 400; p.position.z += 400; });
+  const black = await until(page, () => window.__game.fade.level > 0.9, null, WAIT);
+  const back = await until(page, ([x, z]) => { const g = window.__game; const p = g.player.position; return Math.hypot(p.x - x, p.z - z) < 2 && g.player.state.grounded && g.fade.level < 0.05; }, before, WAIT);
+  const after = await page.evaluate(() => { const g = window.__game; const p = g.player.position; return { pos: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], ground: g.player.world.groundAt(p.x, p.z, p.y + 0.3, 0.35, 0.3)?.y ?? null }; });
+  await shot(page, 'fall-net-back.png');
+  // a second fall is caught too, and warns no more
+  await page.evaluate(() => { const p = window.__game.player; p.position.x -= 400; });
+  const again = (await until(page, () => window.__game.fade.level > 0.9, null, WAIT)) && (await until(page, () => window.__game.fade.level < 0.05 && window.__game.player.state.grounded, null, WAIT));
+  await frames(page, 5);
+  check('fall safety net: off the world she is caught under a fade and put back on her last solid ground (within 2 m of where she left it), one warning a session',
+    black && back && again && after.ground !== null && Math.abs(after.ground - after.pos[1]) < 0.05 && warned.length === 1, JSON.stringify({ before, black, back, again, after, warned }));
+  check('no console errors (walkable floor)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
 /**
  * 1.3 Curfew Walk (src/scenes/curfewWalk.ts): the route's landmarks in view from their marks
  * (scaffolding, burned bus, chain-link), the budget along the route, the sirens starting at the
@@ -10129,7 +10258,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewRouteWalk, phonePanelStates };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewRouteWalk, phonePanelStates, walkableFloodFill };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -10217,6 +10346,7 @@ const RENAMED_CHECKS = {
       await nightCheckpointRestores(browser);
       await curfewDoorMirror(browser);
       await curfewRouteWalk(browser);
+      await walkableFloodFill(browser);
       await phonePanelStates(browser);
       await okoyeBench(browser);
       await okoyeShopDusk(browser);

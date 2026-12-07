@@ -3163,6 +3163,7 @@
       }
     },
     "1_5": {
+        "armsRig": "home",
         "tuning": {
             "ringDelay": {"value": 2.2, "unit": "s", "note": "the opening's glide lands, then this long before the phone rings on the table"},
             "windowDot": {"value": 0.965, "unit": "ratio", "note": "the window counts when her view is within this dot of the street target (about 15 deg)"},
@@ -3270,6 +3271,7 @@
         "lightZones": [{"pos": [-2.2, 0, -0.1], "radius": 1.4}, {"pos": [-0.3, 0, -1.6], "radius": 1.6}, {"pos": [-2.4, 0, -1.9], "radius": 0.9}]
     },
     "1_6": {
+        "armsRig": "home",
         "tuning": {
             "ringDelay": {"value": 2.2, "unit": "s", "note": "the opening's glide lands, then this long before the phone rings on the table"},
             "windowDot": {"value": 0.965, "unit": "ratio", "note": "the window counts when her view is within this dot of the street target (about 15 deg)"},
@@ -3368,6 +3370,7 @@
         "lightZones": [{"pos": [-2.2, 0, -0.1], "radius": 1.4}, {"pos": [-0.3, 0, -1.6], "radius": 1.6}, {"pos": [-2.4, 0, -1.9], "radius": 0.9}]
     },
     "1_7": {
+      "armsRig": "home",
       "title": "The Long Night",
       "module": "longNight",
       "roomTone": 1,
@@ -4058,6 +4061,7 @@
       }
     },
     "1_8": {
+      "armsRig": "home",
       "title": "Morning",
       "module": "morningAfter",
       "roomTone": 1,

@@ -92,7 +92,7 @@ export abstract class NightApartmentScene extends BaseScene {
   /** Assets every night scene uses; a subclass adds its own. */
   static readonly NIGHT_ASSETS = [
     ...ApartmentSet.ASSETS,
-    'model.apt.phone', 'model.apt.tea_mug', 'model.arms.leah', 'model.leah.home',
+    'model.apt.phone', 'model.apt.tea_mug', 'model.arms.leah_home', 'model.leah.home',
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.hum', 'amb.apt.tv.bed', 'amb.apt.suit.standby',
     'sfx.apt.lock.bolt', 'sfx.apt.lock.knob', 'sfx.apt.lock.chain', 'sfx.apt.kettle.on', 'sfx.apt.kettle.boil', 'sfx.apt.tea.pour',
     'sfx.phone.ring', 'sfx.phone.ringback', 'sfx.phone.pickup', 'amb.phone.line', 'amb.line.steps', 'sfx.voice.murmur',

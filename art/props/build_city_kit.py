@@ -191,6 +191,8 @@ WIN_X1, WIN_SILL, WIN_HEAD = 0.9, 0.75, 2.35
 DOOR_X0, DOOR_X1, DOOR_H = 1.35, 2.35, 2.15
 STOOP_A_TREAD, STOOP_A_LANDING = 0.25, 0.2
 STOOP_A_DEPTH = 5 * STOOP_A_TREAD + STOOP_A_LANDING  # 1.45 m: SM_Tenement_A's stoop out from the building line
+# a shopfront's door threshold (centre, size; the door recess x 1.4..2.8, 0.9 deep): top 2 cm over the footway
+SHOP_SILL = ((2.1, 0.45, -0.065), (1.4, 0.9, 0.17))
 BACKING_Y = 0.95  # the dark backing behind each facade (deeper than its deepest recess, the shop doors at 0.9)
 
 
@@ -641,6 +643,11 @@ def shopfront(mats, coll, name, sign, variant):
         glass = K_SHOPWIN if variant == 'pawn' else K_SHOPWIN2  # noqa: F405
         recess(m, -3.6, 1.0, 0.6, fz0 - 0.3, 0.12, glass, K_TRIM)  # noqa: F405
         recess(m, 1.4, 2.8, 0.0, 2.45, 0.9, K_SHOPDOOR, K_TRIM)  # noqa: F405
+        # the door's threshold: a worn stone step across the recess floor, 2 cm proud of the
+        # footway, back to the locked door (FEEL p4r2 #1: the recess had no floor and she fell
+        # through it). Its UCX is the floor she stands on in the doorway (SHOP_SILL below).
+        m.use(KIT)  # noqa: F405
+        m.box(V(*SHOP_SILL[0]), SHOP_SILL[1], {'-y': K_STOOP, '+z': K_STOOP, '+x': K_CONCRETE, '-x': K_CONCRETE, '+y': K_CONCRETE, '-z': K_CONCRETE}, skip=('+y', '-z', '+x', '-x'), seed=11)  # noqa: F405
         poster_quad(m, -3.0, 1.7, 0.42, 0.63, G_NOTICE, y=-0.012)  # noqa: F405
     shop_upper(f, m, W, G, 2, [K_WIN_A, K_WIN_C, K_WIN_B, K_WIN_A, K_WIN_D, K_WIN_A] if variant != 'laundry' else [K_WIN_B, K_WIN_A, K_WIN_A, K_WIN_E, K_WIN_C, K_WIN_A], (-2.6, 0.0, 2.6))  # noqa: F405
     f.build()
@@ -660,6 +667,7 @@ def shopfront(mats, coll, name, sign, variant):
         hd, dy = 2.45, 0.9  # door head, door reveal
         cols += shop_cols(W, D, top, hd, dy, [(-W / 2, -3.6, 0.0), (1.0, 1.4, 0.0), (2.8, W / 2, 0.0)],
                           [(-3.6, 1.0, 0.6, 0.12)])
+        cols.append(SHOP_SILL)  # the doorway's floor: the door itself is the mass from dy
     for s in (-1, 1):
         cols.append(((s * 3.8, -0.08, G / 2), (0.48, 0.16, G)))
     return finish(m, name, mats, cols, coll)

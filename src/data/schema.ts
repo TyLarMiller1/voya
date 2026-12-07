@@ -711,6 +711,12 @@ export interface SceneDef {
    * exit resets it to 1 (SceneManager.resetSceneState). DT_Scenes RoomTone.
    */
   roomTone?: number;
+  /**
+   * Which adult first-person arms the scene wears (ViewArms.wear, set before enter()): `leah` (her
+   * coat sleeves, the default) or `home` (SK_LeahArms_Home: her oatmeal jumper, at home in 1.5-1.8).
+   * The scene lists the matching `model.arms.*` in its assets. DT_Scenes ArmsRig.
+   */
+  armsRig?: 'leah' | 'home';
   /** The scene's reverb space (AudioSystem REVERB_PRESETS), applied likewise. Absent = the default room. DT_Scenes Reverb. */
   reverb?: ReverbName;
   /**

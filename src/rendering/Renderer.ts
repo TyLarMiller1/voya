@@ -395,6 +395,18 @@ export class PS1Renderer {
   }
 
   /**
+   * Allocate a scene's own render targets (an extra pass: 1.3's door mirror, 1.7's peephole lens)
+   * under the load's black: their colour texture and depth buffer are made on the GPU now
+   * (WebGLRenderer.initRenderTarget), not on the first frame that draws into them. Unreal: a
+   * SceneCapture's render target created with the level, not on first capture.
+   */
+  warmTargets(targets: readonly THREE.WebGLRenderTarget[]): void {
+    if (this.contextLost) return;
+    const gl = this.webgl;
+    for (let i = 0; i < targets.length; i++) gl.initRenderTarget(targets[i]);
+  }
+
+  /**
    * Upload textures a scene made after its load (a CanvasTexture built when a beat starts,
    * a texture swapped onto a material later) before they are first drawn. Scenes that build
    * such textures call it once they exist (BaseScene.warmTextures); it is a no-op for

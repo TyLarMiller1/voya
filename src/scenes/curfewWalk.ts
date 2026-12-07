@@ -944,6 +944,11 @@ export default class CurfewWalk extends BaseScene {
     if (!this.glassMode) this.figure.visible = this.figAt !== 0 && c.pointVisible(this.peopleRec, (this.figAt - 1) * CULL_STRIDE);
   }
 
+  /** The door mirror's target: allocated in the load's warm-up, not on the door beat's first frame. */
+  renderTargets(): readonly THREE.WebGLRenderTarget[] {
+    return this.mirror ? [this.mirror.target] : [];
+  }
+
   exit(ctx: GameContext): void {
     this.threat.stop(ctx, 0.4);
     ctx.input.unlock(LOCK_OWNER);

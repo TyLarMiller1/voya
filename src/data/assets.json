@@ -220,6 +220,12 @@
       "scale": 1,
       "placeholder": { "shape": "box", "size": [0.06, 0.06, 0.06], "color": "#4a4038" }
     },
+    "model.arms.leah_home": {
+      "type": "model",
+      "src": "models/SK_LeahArms_Home.glb",
+      "scale": 1,
+      "placeholder": { "shape": "box", "size": [0.06, 0.06, 0.06], "color": "#8a7f6a" }
+    },
     "model.arms.leah_young": {
       "type": "model",
       "src": "models/SK_LeahYoungArms.glb",

@@ -550,6 +550,7 @@ export const SCENE_COLUMNS = {
   'scareTargets.glass.height': 'DT_ScareTargets.GlassHeightCm',
   'scareTargets.glass.inset': 'DT_ScareTargets.GlassInsetCm / DT_ScareTargets.GlassCenter',
   roomTone: 'DT_Scenes.RoomTone',
+  armsRig: 'DT_Scenes.ArmsRig',
   reverb: 'DT_Scenes.Reverb',
   lights: 'DT_Lights.Id',
   ...lightColumns('lights'),
@@ -1188,6 +1189,8 @@ export function sceneTables(scenes) {
       // the room's audio: room tone level 0..1 (1 = the default bed) and the reverb space (Unreal: an Audio Volume's reverb effect)
       RoomTone: s.roomTone ?? 1,
       Reverb: s.reverb ?? '',
+      // the adult first-person arms mesh (SK_LeahArms, or SK_LeahArms_Home at home)
+      ArmsRig: s.armsRig === 'home' ? 'SK_LeahArms_Home' : 'SK_LeahArms',
     });
     for (const [sp, v] of Object.entries(s.spawns ?? {})) {
       const feet = toUELocation(v.pos);

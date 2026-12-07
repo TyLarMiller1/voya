@@ -114,7 +114,7 @@ export const KNOWN_KEYS = {
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust', 'characterLights', 'cast', 'scareTargets'],
+  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'armsRig', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust', 'characterLights', 'cast', 'scareTargets'],
   sceneTuning: ['value', 'unit', 'note'],
   light: ['id', 'type', 'color', 'intensity', 'pos', 'range', 'decay', 'target', 'angle', 'penumbra', 'ground', 'socket', 'offset', 'flicker', 'variant', 'note'],
   bakeEmitter: ['id', 'pos', 'radius', 'color', 'wrap', 'dir', 'pow', 'note'],
@@ -1009,6 +1009,7 @@ export function checkData(d: GameData, sceneModules: string[]): ValidationReport
     checkLights(s.lights, `scene ${id}`, err);
     if (s.glows !== undefined) checkGlows(s.glows, `scene ${id} glows`, err, d.assets);
     if (s.bake !== undefined) checkBake(s.bake, `scene ${id} bake`, err);
+    if (s.armsRig !== undefined && s.armsRig !== 'leah' && s.armsRig !== 'home') err(`scene ${id}: "armsRig" must be "leah" or "home"`);
     if (s.roomTone !== undefined && !(finite(s.roomTone) && s.roomTone >= 0 && s.roomTone <= 1)) err(`scene ${id}: "roomTone" must be 0..1`);
     if (s.reverb !== undefined && !(REVERB_NAMES as readonly string[]).includes(s.reverb)) err(`scene ${id}: unknown reverb "${s.reverb}"${suggest(String(s.reverb), [...REVERB_NAMES]).replace('known keys', 'use')}`);
     for (const [sid, so] of Object.entries(s.sounds ?? {})) {

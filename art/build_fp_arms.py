@@ -2,7 +2,7 @@
 SK_LeahArms / SK_LeahYoungArms: Leah's first-person arms (asset ids model.arms.leah,
 model.arms.leah_young), the hands the player sees in her own view.
 
-    <blender python> art/build_fp_arms.py -- [rig=adult|young] [no-previews]
+    <blender python> art/build_fp_arms.py -- [rig=adult|home|young] [no-previews]
 
 Two rigs, one script, built only from the shoulders down (a first-person arms mesh, as
 UE5's SK_Mannequin_Arms): sleeves, cuffs and hands, low poly (under 1,400 triangles a rig: the
@@ -17,6 +17,9 @@ Mannequin's arms.
   bare hands (cold knuckles, short nails). Optional parts, hidden unless a take shows
   them: `phone` + `phone_screen` (her candybar phone, held in the right hand to read a
   text; the runtime lights the screen).
+- SK_LeahArms_Home (rig=home): the same arms, takes and phone at home in 1.5-1.8, in SK_LeahHome's
+  oatmeal rib-knit jumper (no coat): a closer sleeve, the snug rib cuff at the wrist. A variant
+  of SK_LeahArms: its takes keep SK_LeahArms' names (A_LeahArms_*, one montage set in Unreal).
 - SK_LeahYoungArms (nine, 1.32 m): her mother's oversized oatmeal cardigan, its sleeves
   down over her wrists (SK_LeahYoung's cardigan), the faded blue flannel pyjama cuff
   showing inside it, a child's hands.
@@ -114,8 +117,18 @@ ADULT = RigSpec(
     # sleeve rings: (along from the shoulder, half width, front, back, weights)
     sleeve='coat', cuff_end=-0.022, cuff_r=(0.046, 0.048, 0.047),
     r_sh=(0.050, 0.053, 0.054), r_up=(0.048, 0.050, 0.051), r_el=(0.043, 0.046, 0.046), r_fa=(0.041, 0.043, 0.042),
-    knit=(-0.055, 0.004, 0.030), skin='#a07962', parts=True, cam_back=0.04,
+    knit=(-0.055, 0.004, 0.030), skin='#a07962', parts=True, cam_back=0.04, adult=True, anim='LeahArms',
 )
+# Leah at home (1.5-1.8: SK_LeahHome): the same arms and takes in her long oatmeal rib-knit
+# jumper, no coat. A variant on SK_LeahArms' skeleton: its takes are SK_LeahArms' (A_LeahArms_*,
+# one set of montages in Unreal), only the sleeve differs: closer than the coat's (SK_LeahHome's
+# sleeve rings), the knit's 2x2 rib, the snug rib cuff at the wrist (the same oatmeal as her jumper)
+HOME = RigSpec(**{**ADULT.__dict__, **dict(
+    name='LeahArms_Home', glb='SK_LeahArms_Home.glb',
+    sleeve='jumper', cuff_end=-0.006, cuff_r=(0.036, 0.038, 0.037),
+    r_sh=(0.044, 0.047, 0.048), r_up=(0.043, 0.045, 0.046), r_el=(0.039, 0.041, 0.042), r_fa=(0.035, 0.037, 0.036),
+    knit=(-0.050, -0.002, 0.029),
+)})
 YOUNG = RigSpec(
     name='LeahYoungArms', glb='SK_LeahYoungArms.glb', H=1.32,
     # SK_LeahYoung's joints (peoplekit BodySpec in build_leah_young.py), her eye height in P.1 (eyeStand 1.18)
@@ -124,10 +137,10 @@ YOUNG = RigSpec(
     # her mother's cardigan: wide, the cuff down over the base of her hand
     sleeve='cardigan', cuff_end=0.016, cuff_r=(0.040, 0.042, 0.042),
     r_sh=(0.043, 0.046, 0.047), r_up=(0.043, 0.045, 0.046), r_el=(0.040, 0.042, 0.043), r_fa=(0.038, 0.040, 0.040),
-    knit=(-0.040, 0.026, 0.024), skin='#a8846e', parts=False, cam_back=0.06,
+    knit=(-0.040, 0.026, 0.024), skin='#a8846e', parts=False, cam_back=0.06, adult=False, anim='LeahYoungArms',
 )
 
-RIG = YOUNG if KV.get('rig') == 'young' else ADULT
+RIG = {'young': YOUNG, 'home': HOME}.get(KV.get('rig'), ADULT)
 SP = RIG
 NAME = SP.name
 A = math.radians(A_POSE)
@@ -276,7 +289,14 @@ def build_arm(b):
     FOLD = {L1 + L2 * f: (amp, ph) for f, _s, amp, ph in FOLDS}
     FOLD[L1 * 0.86] = (0.06, 3.1)
     SIDES = SLEEVE_SIDES
-    if SP.sleeve == 'cardigan':
+    if SP.sleeve == 'jumper':
+        # her jumper's rib cuff: a snug band at the wrist, its lip turned in (no roll: knit, not wool cloth)
+        rows += [
+            (ce - 0.046, (cr[0] * 0.95, cr[1] * 0.95, cr[2] * 0.95), {'lowerarm_l': 1.0}),
+            (ce, (cr[0] * 0.98, cr[1] * 0.98, cr[2] * 0.98), {'lowerarm_l': 0.8, 'hand_l': 0.2}),
+            (ce - 0.006, (cr[0] * 0.80, cr[1] * 0.80, cr[2] * 0.80), {'lowerarm_l': 0.8, 'hand_l': 0.2}),
+        ]
+    elif SP.sleeve == 'cardigan':
         # her mother's cardigan: the rib cuff (a band, wider) down over her wrist and the base of her hand
         rows += [
             (ce - 0.050, (cr[0] * 0.97, cr[1] * 0.97, cr[2] * 0.97), {'lowerarm_l': 1.0}),
@@ -518,7 +538,7 @@ def paint_hands(P, skin):
     from the palm side (0, 1) through the index side (0.25) to the back (0.5); v from the wrist
     (or the finger's base) to the tip.
     """
-    adult = RIG is ADULT
+    adult = SP.adult
     base = pk.hexa(skin) * 0.95
     palm_c = pk.hexa('#b48d74' if adult else '#b8937a')
     cold = pk.hexa('#a86a60')
@@ -623,7 +643,7 @@ def paint_hands(P, skin):
 
 
 def paint(path):
-    P = ck.Painter(256, seed=23 if RIG is ADULT else 29)
+    P = ck.Painter(256, seed=23 if SP.adult else 29)
     skin = SP.skin
     if SP.sleeve == 'coat':
         # SK_Leah's coat sleeve: charcoal-brown wool, pilled, the cuff worn pale at its edge. A shade
@@ -655,6 +675,33 @@ def paint(path):
         P.noise(R_KNIT, 4, 0.1)
         P.hline(R_KNIT, 31, 0.7)
         P.hline(R_KNIT, 30, 0.85)
+    elif SP.sleeve == 'jumper':
+        # SK_LeahHome's jumper sleeve (build_leah_home.py: OATMEAL, a 2x2 rib along the arm): the
+        # knit pale where it bunches at the elbow, pilled, the rib cuff at the wrist (v 0.06-0.2)
+        # tighter and darker with handling, a pulled thread over the forearm
+        pk.cloth(P, R_SLEEVE, '#8a7f6a', amp=0.07, streaks=0.0, cell=6)
+        for x in range(128):
+            k = x % 4
+            P.vline(R_SLEEVE, x, 0.88 if k == 0 else (1.07 if k == 1 else 1.0), 1, 22, 128)
+        for x in range(128):
+            P.vline(R_SLEEVE, x, 0.72 if x % 2 == 0 else 1.18, 1, 0, 22)
+        P.rect_mul(R_SLEEVE, 0, 0, 128, 22, 0.9)
+        P.hline(R_SLEEVE, 22, 0.72)
+        P.hline(R_SLEEVE, 23, 1.06)
+        for y in (64, 67, 70):
+            P.hline(R_SLEEVE, y, 0.84, 1, 12, 116)   # the elbow's bunched knit
+        P.blob(R_SLEEVE, 64, 68, 30, 6, 1.08, soft=0.9)
+        P.blob(R_SLEEVE, 60, 10, 24, 7, 0.86, soft=0.9)  # the cuff grubby where she pulls it over her hands
+        P.vline(R_SLEEVE, 41, 1.25, 1, 30, 46)            # a pulled thread
+        P.speckle(R_SLEEVE, 0.25, 0.12)
+        for _ in range(18):
+            P.blob(R_SLEEVE, P.rng.integers(0, 128), P.rng.integers(24, 128), P.rng.uniform(0.8, 2.0), P.rng.uniform(0.8, 2.0), P.rng.uniform(0.88, 1.1))
+        # the cuff's inside turn: the same rib in its own shade
+        P.fill(R_KNIT, '#7a705c')
+        for x in range(64):
+            P.vline(R_KNIT, x, 0.76 if x % 2 == 0 else 1.1)
+        P.noise(R_KNIT, 4, 0.08)
+        P.hline(R_KNIT, 31, 0.7)
     else:
         # SK_LeahYoung's cardigan: oatmeal knit, too big for her, the rib cuff
         P.fill(R_SLEEVE, '#7a6e58')
@@ -941,7 +988,7 @@ def key_take(ao, take):
     sc.render.fps = FPS
     frames = int(round(take.seconds * FPS))
     CUR[0] = take.name
-    act = bpy.data.actions.new(f'A_{NAME}_{take.name}')
+    act = bpy.data.actions.new(f'A_{SP.anim}_{take.name}')
     act.use_fake_user = True
     ao.animation_data_create()
     ao.animation_data.action = act
@@ -981,7 +1028,7 @@ def H(pos, f, n, pole=(0.7, -0.3, -1.0), curl=(0.3, 0.35, 0.4, 0.45), thumb=(0.2
     return Hand(pos, f, n, pole, curl, thumb, spread)
 
 
-if RIG is ADULT:
+if SP.adult:
     # the right arm hanging at her side, the hand relaxed (out of view)
     DOWN = H((0.21, 0.03, -0.685), (0.05, 0.12, -1), (1, 0.1, 0.05), pole=(0.3, -1, 0.1), curl=(0.25, 0.32, 0.4, 0.45), thumb=(0.25, 0.15, 0.2))
 else:
@@ -1394,7 +1441,7 @@ def main():
     ao = make_rig()
     ck.bind(meshes, ao)
     calibrate_curl(ao)
-    takes = adult_takes() if RIG is ADULT else young_takes()
+    takes = adult_takes() if SP.adult else young_takes()
     if os.environ.get('ARMS_EXPERIMENT'):
         # scratch takes for grip tuning (never committed builds): each a one-frame hold of a grip
         g = takes[1].r[2][1]

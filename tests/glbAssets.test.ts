@@ -85,7 +85,7 @@ describe('web GLB exports', () => {
     const shipped = readdirSync(dir).filter((n) => !statSync(join(dir, n)).isDirectory());
     for (const n of shipped) {
       const p = join(dir, n);
-      if (!/^T_[A-Za-z0-9]+(?:_[A-Z])?_D\.png$/.test(n) || /_[0-9a-f]{8}\./.test(n)) bad.push(`${n}: not named T_<Name>_D.png`);
+      if (!/^T_[A-Za-z0-9]+(?:_[A-Z][a-z]*)?_D\.png$/.test(n) || /_[0-9a-f]{8}\./.test(n)) bad.push(`${n}: not named T_<Name>_D.png`);
       const src = join(ROOT, 'art/textures', n);
       if (!existsSync(src)) bad.push(`${n}: no source art/textures/${n}`);
       else if (!readFileSync(src).equals(readFileSync(p))) bad.push(`${n}: differs from art/textures/${n} (re-export the GLBs that use it)`);

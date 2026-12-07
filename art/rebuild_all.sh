@@ -31,6 +31,7 @@ run art/build_parents.py -- father no-previews
 run art/build_parents.py -- mother no-previews
 run art/build_leah_young.py -- no-previews
 run art/build_fp_arms.py -- rig=adult no-previews
+run art/build_fp_arms.py -- rig=home no-previews
 run art/build_fp_arms.py -- rig=young no-previews
 for f in art/props/build_*.py; do run "$f"; done
 run art/sets/build_flat.py

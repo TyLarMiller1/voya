@@ -96,7 +96,7 @@ function slamRecoil(t: number, amp: number): number {
 export default class LongNight extends BaseScene {
   readonly assets = [
     ...ApartmentSet.ASSETS,
-    'model.fixture.pendant', 'model.figure', 'model.arms.leah',
+    'model.fixture.pendant', 'model.figure', 'model.arms.leah_home',
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.hum', 'amb.apt.night.sirens', 'sfx.apt.landing.buzz',
     'sfx.apt.knock', 'sfx.apt.neighbours', 'sfx.apt.suit.wake', 'sfx.apt.suit.burst', 'sfx.apt.suit.static', 'sfx.apt.suit.dead',
     'sfx.apt.plug.yank', 'amb.apt.dawn.birds', ...SCARE_ASSETS, ...SUIT_ASSETS,
@@ -289,6 +289,11 @@ export default class LongNight extends BaseScene {
     const wl = (this.setLights('apartment') ?? []).find((l: LightDef) => l.id === 'window' && l.variant === 'dawn');
     d.win.set(wl?.color ?? '#94a0ac');
     d.winI = wl?.intensity ?? n.winI;
+  }
+
+  /** The peephole's lens target: allocated in the load's warm-up, not when the eye goes to the door. */
+  renderTargets(): readonly THREE.WebGLRenderTarget[] {
+    return this.peep ? [this.peep.target] : [];
   }
 
   /** The phone's screen goes on the rig's phone_screen during play: warmed with the arms. */

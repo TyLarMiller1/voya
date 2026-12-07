@@ -443,6 +443,8 @@ export class SceneManager {
       ctx.audio?.enterSceneAudio(scene.def);
       // systems take the scene's row (its suit, its triggers, its scare scope) before enter(), so a
       // restore that sets their state in enter() (the suit already on at a checkpoint) is not reset after it
+      // the adult arms the scene wears (scenes.json armsRig): before enter() and the warm-up
+      ctx.player?.arms?.wear?.(scene.def?.armsRig);
       for (const s of ctx.systems) s.prepareScene?.(scene, ctx);
       scene.enter(ctx, spawn);
       for (const s of ctx.systems) s.onSceneEnter?.(scene, ctx);
@@ -507,6 +509,15 @@ export class SceneManager {
       console.error(`[scenes] warm-up of "${scene.id}" failed:`, e);
     }
     this.warmArms(scene);
+    // the scene's own render targets (an extra pass: a mirror, a lens): allocated now, never on the beat
+    const targets = scene.renderTargets?.() ?? [];
+    if (targets.length && typeof r.warmTargets === 'function') {
+      try {
+        r.warmTargets(targets);
+      } catch (e) {
+        console.error(`[scenes] render-target warm-up of "${scene.id}" failed:`, e);
+      }
+    }
   }
 
   /**

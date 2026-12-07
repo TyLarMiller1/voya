@@ -51,7 +51,15 @@ import type { PS1Renderer } from '../rendering/Renderer';
  * use montage.
  */
 
-export type ArmsRig = 'leah' | 'young';
+/**
+ * The rigs: `leah` (SK_LeahArms: her coat sleeves), `home` (SK_LeahArms_Home: the same arms and
+ * takes in her oatmeal jumper, at home in 1.5-1.8), `young` (SK_LeahYoungArms, P.1). Scene code asks
+ * for `leah` (the adult arms); the scene's scenes.json `armsRig` (`wear`, set by SceneManager before
+ * enter()) says which adult rig that is. Unreal: the arms component's skeletal mesh swapped per level
+ * (both adult meshes share SK_LeahArms' skeleton and montages).
+ */
+export type ArmsRig = 'leah' | 'home' | 'young';
+export type AdultArms = 'leah' | 'home';
 
 /**
  * A scene's carry for the rig (show's `carry`): the whole rig (hands and what they hold) moved
@@ -77,6 +85,7 @@ interface RigDef {
 
 export const ARMS_RIGS: Record<ArmsRig, RigDef> = {
   leah: { asset: 'model.arms.leah', idle: 'A_LeahArms_Idle', view: [0, 1.58, 0.04], camBack: 0.04 },
+  home: { asset: 'model.arms.leah_home', idle: 'A_LeahArms_Idle', view: [0, 1.58, 0.04], camBack: 0.04 },
   young: { asset: 'model.arms.leah_young', idle: 'A_LeahYoungArms_Idle', view: [0, 1.17, 0.005], camBack: 0.06 },
 };
 
@@ -205,6 +214,18 @@ export class ViewArms {
   private readonly pass: { scene: THREE.Scene; camera: THREE.Camera } = { scene: this.overlay, camera: new THREE.Camera() };
   private readonly anchor = new THREE.Group();
   private rigId: ArmsRig | null = null;
+  /** The adult rig a request for `leah` means in this scene (scenes.json `armsRig`; SceneManager.wear before enter()). */
+  private adult: AdultArms = 'leah';
+
+  /** The scene's adult rig (scenes.json `armsRig`, default `leah`): what show('leah') and the takes use. */
+  wear(rig: AdultArms | undefined): void {
+    this.adult = rig === 'home' ? 'home' : 'leah';
+  }
+
+  /** The adult rig worn now. */
+  get adultRig(): AdultArms {
+    return this.adult;
+  }
   private def: RigDef | null = null;
   private model: THREE.Object3D | null = null;
   private mixer: THREE.AnimationMixer | null = null;
@@ -309,10 +330,11 @@ export class ViewArms {
   private onPlayEvent(p: ArmsPlayEvent | undefined): void {
     if (!p || typeof p.take !== 'string' || this.ctx.fade.level >= 1) return;
     const inCut = this.ctx.state === 'cutscene';
-    if (this.shown && this.rigId !== 'leah') return;
-    if (this.rigId !== 'leah' || !this.model) this.load('leah');
+    const adult = this.adult;
+    if (this.shown && this.rigId !== adult) return;
+    if (this.rigId !== adult || !this.model) this.load(adult);
     if (!this.actions.has(p.take)) return;
-    this.show('leah', { camera: inCut ? this.ctx.cutscenes.camera : null });
+    this.show(adult, { camera: inCut ? this.ctx.cutscenes.camera : null });
     void this.play(p.take, {
       target: Array.isArray(p.pos) && p.pos.length === 3 ? (p.pos as Vec3Tuple) : undefined,
       from: typeof p.from === 'number' ? p.from : 0,
@@ -342,6 +364,7 @@ export class ViewArms {
   }
 
   show(rig: ArmsRig, o: { camera?: THREE.Camera | null; raise?: number; carry?: ArmsCarry } = {}): void {
+    if (rig === 'leah') rig = this.adult;
     this.camera = o.camera ?? null;
     this.carry = o.carry ?? null;
     if (this.rigId !== rig || !this.model) this.load(rig);
@@ -362,6 +385,7 @@ export class ViewArms {
    * A rig already shown or loaded is left as it is. Returns the rig's root, or null (no rig file).
    */
   prepare(rig: ArmsRig): THREE.Object3D | null {
+    if (rig === 'leah') rig = this.adult;
     if (this.rigId !== rig || !this.model) {
       if (this.shown) return this.model;
       this.load(rig);
@@ -468,8 +492,9 @@ export class ViewArms {
   ready(take: string): boolean {
     if (this.current || this.aligning) return false;
     // the adult arms come in for the take (hidden by default); the child's rig in view keeps its hold
-    if (this.shown && this.rigId !== 'leah') return false;
-    if (this.rigId !== 'leah' || !this.model) this.load('leah');
+    const adult = this.adult;
+    if (this.shown && this.rigId !== adult) return false;
+    if (this.rigId !== adult || !this.model) this.load(adult);
     return this.actions.has(take);
   }
 

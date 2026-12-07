@@ -55,7 +55,7 @@ const key = (base: string, p: string, ext: string) => relative(base, p).slice(0,
 const GEO_TOLERANCE = 0.02;
 
 /** Part rigs whose mesh spans less than a whole figure (charkit height_range). */
-const HEIGHT_RANGE: Record<string, [number, number]> = { SK_LeahArms: [0.3, 1.2], SK_LeahYoungArms: [0.3, 1.2] };
+const HEIGHT_RANGE: Record<string, [number, number]> = { SK_LeahArms: [0.3, 1.2], SK_LeahYoungArms: [0.3, 1.2], SK_LeahArms_Home: [0.3, 1.2] };
 
 describe('committed Unreal FBX exports', () => {
   it('there are exports to check', () => {

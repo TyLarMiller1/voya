@@ -84,8 +84,9 @@ def keep_main(p):
         if tag == 'barriers' and x > 40 and a not in ('barrier_jersey', 'fence_chain_link'):
             return False
         if tag == 'far_main_east':
-            if z > -47 and a not in ('pavement_4', 'pavement_4_drain'):
-                return False  # its south side (fronts, the lamp, the car, the cone, the bags) where Harlow opens
+            if z > -47 and a not in ('pavement_4', 'pavement_4_drain') and not (x > 66 and a == 'shopfront_shuttered' and p.get('rotY') == -90):
+                return False  # its south side (fronts, the lamp, the car, the cone, the bags) where Harlow opens;
+                # the shuttered shop across the road's end stays: past the barriers at x 59 the street ends at it
             if a == 'cone':
                 return False
         if a in ('pavement_4', 'pavement_4_drain') and -44 < z < -40 and 43 < x < 58:
@@ -236,6 +237,17 @@ r('kerb_corner', (56, 0, -42), -90, 'main_corner')
 r('road_junction', (51, 0, -47), 0, 'main_corner')
 r('road_4', (55.0, 0, -47), 0, 'main_corner', scale=[0.25, 1, 1])
 r('pavement_4', (58.0, 0, -42), 180, 'main_corner', scale=[0.25, 1, 1])
+
+# Main closed east of Harlow too (FEEL p4r2 #1: the road ran on into the fog past the last front
+# and she walked off its end): the checkpoint's twin across Main at x 59, facing west, the
+# street beyond it running on into the fog behind the barriers
+r('hoarding', (60.2, 0, -45.9), -90, 'main_east_closed', name='main_east_hoarding')
+for i, z in enumerate((-49.35, -47.05, -44.75)):
+    r('barrier_crowd', (59.0, 0, z), -90, 'main_east_closed', name=f'main_east_barrier_{i}')
+r('fence_chain_link', (59.0, PY, -42.0), -90, 'main_east_closed', name='main_east_south')
+r('fence_chain_link', (59.0, PY, -51.95), -90, 'main_east_closed', name='main_east_north')
+r('cone', (58.1, 0, -48.2), 0, 'main_east_closed')
+r('cone', (58.3, 0, -45.6), 0, 'main_east_closed')
 
 # ---------------------------------------------------------------- 2. Harlow Street
 

@@ -165,7 +165,8 @@ export function glbAnimations(buf: Buffer): string[] {
  * A character's takes against the Unreal contract (charkit finish(): takes named A_<Name>_<Take>,
  * the idle exactly A_<Name>_Idle) and against its GLB: the same set of names, so a take added to
  * the web build and missing from the Unreal export (or the reverse) fails CI. `name` is the file's
- * SK_ name; a variant suffix (SK_Citizen_A) shares the base's takes (A_Citizen_*).
+ * SK_ name; a variant suffix (SK_Citizen_A, or a word: SK_LeahArms_Home) shares the base's takes
+ * (A_Citizen_*, A_LeahArms_*).
  */
 export function takeErrors(f: FbxFacts, glbTakes: readonly string[], name: string): string[] {
   const errors: string[] = [];
@@ -175,7 +176,7 @@ export function takeErrors(f: FbxFacts, glbTakes: readonly string[], name: strin
   for (const t of glb) if (!fbx.has(t)) errors.push(`take ${t} is in the GLB but not the FBX`);
   for (const t of fbx) if (!glb.has(t)) errors.push(`take ${t} is in the FBX but not the GLB`);
   const stem = name.replace(/^SK_/, '');
-  const base = stem.replace(/_[A-Z]$/, '');
+  const base = stem.replace(/_[A-Z][a-z]*$/, '');
   const idle = [`A_${stem}_Idle`, `A_${base}_Idle`].find((t) => fbx.has(t));
   if (!idle) errors.push(`no idle take A_${stem}_Idle`);
   else {

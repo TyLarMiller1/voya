@@ -41,7 +41,7 @@ const PHOTO_CENTRE_DROP = 0.15;
 export default class MorningAfter extends BaseScene {
   readonly assets = [
     ...ApartmentSet.ASSETS,
-    'model.arms.leah',
+    'model.arms.leah_home',
     'amb.apt.room', 'amb.apt.city', 'sfx.apt.fridge', 'amb.apt.tv.hum', 'amb.apt.dawn.birds',
     'sfx.phone.ring', 'sfx.phone.pickup', 'amb.phone.line', 'sfx.voice.murmur',
   ];
