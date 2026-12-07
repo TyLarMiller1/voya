@@ -1378,6 +1378,396 @@
     "Note": ""
   },
   {
+    "Name": "1_3__route_start",
+    "Scene": "1_3",
+    "Mark": "route_start",
+    "Location": {
+      "X": 5220,
+      "Y": 3285,
+      "Z": 15
+    },
+    "Yaw": 138.9132,
+    "MeshYaw": 48.9132,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 4400,
+      "Y": 4000,
+      "Z": 15
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Okoye's step: 1.3 opens here (the chase ends here)"
+  },
+  {
+    "Name": "1_3__route_main_corner",
+    "Scene": "1_3",
+    "Mark": "route_main_corner",
+    "Location": {
+      "X": 4200,
+      "Y": 4600,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Main and Harlow: the scaffolding starts on the corner"
+  },
+  {
+    "Name": "1_3__route_scaffold_n",
+    "Scene": "1_3",
+    "Mark": "route_scaffold_n",
+    "Location": {
+      "X": 4150,
+      "Y": 4640,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the scaffold run's north end (sets.json curfew_route scaffold_0)"
+  },
+  {
+    "Name": "1_3__route_scaffold_s",
+    "Scene": "1_3",
+    "Mark": "route_scaffold_s",
+    "Location": {
+      "X": 2760,
+      "Y": 4640,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "its south end (scaffold_5): the chase finds it collapsed across Harlow"
+  },
+  {
+    "Name": "1_3__route_alley",
+    "Scene": "1_3",
+    "Mark": "route_alley",
+    "Location": {
+      "X": 1500,
+      "Y": 5600,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the alley's mouth on Harlow (east side)"
+  },
+  {
+    "Name": "1_3__route_harlow_cutler",
+    "Scene": "1_3",
+    "Mark": "route_harlow_cutler",
+    "Location": {
+      "X": -1950,
+      "Y": 4600,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Harlow and Cutler: the turn west"
+  },
+  {
+    "Name": "1_3__route_bus",
+    "Scene": "1_3",
+    "Mark": "route_bus",
+    "Location": {
+      "X": -1960,
+      "Y": 3000,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the footway beside the burned-out bus (sets.json bus_burned): the chase's police barricade closes it"
+  },
+  {
+    "Name": "1_3__route_fence",
+    "Scene": "1_3",
+    "Mark": "route_fence",
+    "Location": {
+      "X": -2960,
+      "Y": 1550,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the vacant lot's chain-link (lot_fence_*), across Cutler: background tonight, the way through in the chase"
+  },
+  {
+    "Name": "1_3__route_her_corner",
+    "Scene": "1_3",
+    "Mark": "route_her_corner",
+    "Location": {
+      "X": -1950,
+      "Y": 500,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "her street's corner on Cutler"
+  },
+  {
+    "Name": "1_3__route_gate",
+    "Scene": "1_3",
+    "Mark": "route_gate",
+    "Location": {
+      "X": -1160,
+      "Y": 500,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "MeshYaw": 90,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the open site gate at the jersey barriers (sets.json site_gate), under the scaffold bay"
+  },
+  {
+    "Name": "1_3__route_door",
+    "Scene": "1_3",
+    "Mark": "route_door",
+    "Location": {
+      "X": 0,
+      "Y": 605,
+      "Z": 105
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the top of her stoop at her building's door: 1.3 ends here"
+  },
+  {
+    "Name": "1_3__figure_alley",
+    "Scene": "1_3",
+    "Mark": "figure_alley",
+    "Location": {
+      "X": 1535,
+      "Y": 6555,
+      "Z": 15
+    },
+    "Yaw": 90,
+    "MeshYaw": 0,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 1535,
+      "Y": 6700,
+      "Z": 15
+    },
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the still figure at the end of the alley on Harlow, facing the wall, under the caged bulb"
+  },
+  {
+    "Name": "1_3__figure_next",
+    "Scene": "1_3",
+    "Mark": "figure_next",
+    "Location": {
+      "X": -1842,
+      "Y": 1340,
+      "Z": 15
+    },
+    "Yaw": 0,
+    "MeshYaw": -90,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": -1600,
+      "Y": 1340,
+      "Z": 15
+    },
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the next street: closer, on Cutler's north footway facing the blank side wall of her street's corner block, an arm's length off her lane"
+  },
+  {
+    "Name": "1_3__figure_reflection",
+    "Scene": "1_3",
+    "Mark": "figure_reflection",
+    "Location": {
+      "X": -60,
+      "Y": 475,
+      "Z": 15
+    },
+    "Yaw": 71.0754,
+    "MeshYaw": -18.9246,
+    "HasFace": true,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 650,
+      "Z": 15
+    },
+    "Model": "model.figure",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "Jump 1: where the figure stands in the door's glass, at the foot of her stoop right over her shoulder (drawn only in the reflection: nothing there when she turns)"
+  },
+  {
+    "Name": "1_3__door_glass",
+    "Scene": "1_3",
+    "Mark": "door_glass",
+    "Location": {
+      "X": 0,
+      "Y": 683,
+      "Z": 255
+    },
+    "Yaw": -90,
+    "MeshYaw": 180,
+    "HasFace": false,
+    "FaceLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Model": "",
+    "HasGaze": false,
+    "GazeLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Note": "the glass in her street door (sets.json curfew_route leah_door_glass, its SOCKET_Glass), facing the street (west)"
+  },
+  {
     "Name": "1_4__june",
     "Scene": "1_4",
     "Mark": "june",

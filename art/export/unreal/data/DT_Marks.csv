@@ -52,6 +52,21 @@ p2__young_leah,p2,young_leah,"(X=800,Y=0,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",mode
 1_2__figure_day,1_2,figure_day,"(X=-1440,Y=-240,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.figure,False,"(X=0,Y=0,Z=0)",
 1_2__figure_dusk,1_2,figure_dusk,"(X=-1395,Y=-740,Z=0)",27.3133,-62.6867,True,"(X=-330,Y=-190,Z=0)",model.figure,False,"(X=0,Y=0,Z=0)",
 1_2__shop_bell,1_2,shop_bell,"(X=-331.4,Y=171.6,Z=212.8)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",
+1_3__route_start,1_3,route_start,"(X=5220,Y=3285,Z=15)",138.9132,48.9132,True,"(X=4400,Y=4000,Z=15)",,False,"(X=0,Y=0,Z=0)",Okoye's step: 1.3 opens here (the chase ends here)
+1_3__route_main_corner,1_3,route_main_corner,"(X=4200,Y=4600,Z=15)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",Main and Harlow: the scaffolding starts on the corner
+1_3__route_scaffold_n,1_3,route_scaffold_n,"(X=4150,Y=4640,Z=15)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the scaffold run's north end (sets.json curfew_route scaffold_0)
+1_3__route_scaffold_s,1_3,route_scaffold_s,"(X=2760,Y=4640,Z=15)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",its south end (scaffold_5): the chase finds it collapsed across Harlow
+1_3__route_alley,1_3,route_alley,"(X=1500,Y=5600,Z=15)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the alley's mouth on Harlow (east side)
+1_3__route_harlow_cutler,1_3,route_harlow_cutler,"(X=-1950,Y=4600,Z=15)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",Harlow and Cutler: the turn west
+1_3__route_bus,1_3,route_bus,"(X=-1960,Y=3000,Z=15)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the footway beside the burned-out bus (sets.json bus_burned): the chase's police barricade closes it
+1_3__route_fence,1_3,route_fence,"(X=-2960,Y=1550,Z=15)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","the vacant lot's chain-link (lot_fence_*), across Cutler: background tonight, the way through in the chase"
+1_3__route_her_corner,1_3,route_her_corner,"(X=-1950,Y=500,Z=15)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",her street's corner on Cutler
+1_3__route_gate,1_3,route_gate,"(X=-1160,Y=500,Z=15)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","the open site gate at the jersey barriers (sets.json site_gate), under the scaffold bay"
+1_3__route_door,1_3,route_door,"(X=0,Y=605,Z=105)",-90,180,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the top of her stoop at her building's door: 1.3 ends here
+1_3__figure_alley,1_3,figure_alley,"(X=1535,Y=6555,Z=15)",90,0,True,"(X=1535,Y=6700,Z=15)",model.figure,False,"(X=0,Y=0,Z=0)","the still figure at the end of the alley on Harlow, facing the wall, under the caged bulb"
+1_3__figure_next,1_3,figure_next,"(X=-1842,Y=1340,Z=15)",0,-90,True,"(X=-1600,Y=1340,Z=15)",model.figure,False,"(X=0,Y=0,Z=0)","the next street: closer, on Cutler's north footway facing the blank side wall of her street's corner block, an arm's length off her lane"
+1_3__figure_reflection,1_3,figure_reflection,"(X=-60,Y=475,Z=15)",71.0754,-18.9246,True,"(X=0,Y=650,Z=15)",model.figure,False,"(X=0,Y=0,Z=0)","Jump 1: where the figure stands in the door's glass, at the foot of her stoop right over her shoulder (drawn only in the reflection: nothing there when she turns)"
+1_3__door_glass,1_3,door_glass,"(X=0,Y=683,Z=255)",-90,180,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","the glass in her street door (sets.json curfew_route leah_door_glass, its SOCKET_Glass), facing the street (west)"
 1_4__june,1_4,june,"(X=30,Y=-215,Z=0)",120.413,30.413,True,"(X=-250,Y=262,Z=0)",model.june,False,"(X=0,Y=0,Z=0)",
 1_4__milo,1_4,milo,"(X=170,Y=-145,Z=0)",29.8865,-60.1135,True,"(X=257,Y=-95,Z=0)",model.milo,True,"(X=250,Y=-247,Z=82)",
 1_4__dana,1_4,dana,"(X=214,Y=347,Z=0)",0,-90,True,"(X=300,Y=347,Z=0)",model.dana,False,"(X=0,Y=0,Z=0)",

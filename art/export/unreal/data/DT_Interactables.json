@@ -380,6 +380,26 @@
     "ActionCount": 0
   },
   {
+    "Name": "1_3__1_3_door",
+    "Scene": "1_3",
+    "Id": "1_3_door",
+    "Mark": "door_glass",
+    "Location": {
+      "X": 0,
+      "Y": 683,
+      "Z": 205
+    },
+    "RadiusCm": 60,
+    "Prompt": "Unlock the door",
+    "Examine": "",
+    "Sound": "sfx.1_3.keys",
+    "Arms": "A_LeahArms_TurnLock",
+    "Condition": "{\"not\":{\"flag\":\"1_3_door\"}}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"1_3_door\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_3.door\"}]",
+    "ConditionRow": "1_3__1_3_door__Condition__0",
+    "ActionCount": 2
+  },
+  {
     "Name": "1_4__1_4_june",
     "Scene": "1_4",
     "Id": "1_4_june",

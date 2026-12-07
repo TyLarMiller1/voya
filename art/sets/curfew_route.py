@@ -321,9 +321,9 @@ for x in (11.0, 17.0, 23.0):
 # furniture
 for x, side in ((40.0, -1), (26.0, +1), (12.0, -1), (-10.0, +1), (60.0, +1)):
     if side < 0:
-        r('street_lamp', (x, PY, 20.8), 0, 'cutler', emit='lamp', name=f'lamp_cutler_{int(x)}')
+        r('street_lamp', (x, PY, 20.8), 0, 'cutler', emit='lamp', name=f'lamp_cutler_{int(x)}'.replace('-', 'm') + f'')
     else:
-        r('street_lamp', (x, PY, 28.2), 180, 'cutler', emit='lamp', name=f'lamp_cutler_{int(x)}s')
+        r('street_lamp', (x, PY, 28.2), 180, 'cutler', emit='lamp', name=f'lamp_cutler_{int(x)}'.replace('-', 'm') + f's')
 r('car_sedan', (44.0, 0, 26.55), 180, 'cutler')
 r('car_sedan_b', (8.5, 0, 26.55), 180, 'cutler')
 r('car_covered', (-12.0, 0, 22.45), 0, 'cutler')
@@ -344,9 +344,9 @@ r('tenement_b', (-6.5, PY, 15.5), 90, 'her_street', scale=[0.8333, 1, 1])
 r('hoarding', (6.2, PY, 10.45), 90, 'her_street', name='site_gate')
 r('street_lamp', (-3.72, PY, 15.5), 90, 'her_street', emit='lamp', name='lamp_her_south')
 # the glazed light in her street door (SM_DoorGlass_Street), over SM_Tenement_A's painted door: 1.5 cm proud of
-# the recess back (local z -0.35), its bead's foot 1.35 m up the door (the door's foot is the stoop top, 0.9);
+# the recess back (local z -0.35), its bead's foot 1.1 m up the door (the door's foot is the stoop top, 0.9);
 # its glass is the `glass` emit slot (1.3: the street behind her in it, and the figure)
-r('door_glass_street', (6.845, PY + 0.9 + 1.35, 0), -90, 'her_street', emit='glass', name='leah_door_glass')
+r('door_glass_street', (6.845, PY + 0.9 + 1.1, 0), -90, 'her_street', emit='glass', name='leah_door_glass')
 
 # ---------------------------------------------------------------- names for the scene
 
@@ -361,7 +361,7 @@ for p in rows:
 seen = set()
 for p in rows:
     if p['asset'] == C + 'street_lamp' and 'name' not in p:
-        n = f"lamp_{int(round(p['pos'][0]))}_{int(round(abs(p['pos'][2])))}"
+        n = f"lamp_{int(round(p['pos'][0]))}".replace('-', 'm') + f"_{int(round(abs(p['pos'][2])))}"
         while n in seen:
             n += 'b'
         p['name'] = n

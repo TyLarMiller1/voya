@@ -97,6 +97,13 @@ sfx.apt.suit.take,,SW_Sfx_Apt_Suit_Take,S_Sfx_Apt_Suit_Take,sfx,SC_SFX,False,Tru
 sfx.apt.tv.blip,,SW_Sfx_Apt_Tv_Blip,S_Sfx_Apt_Tv_Blip,sfx,SC_SFX,False,True,0.03,1,sfx.apt.tv.blip,synth,tvRelay,,-27.8,-36.6,-11.1
 sfx.apt.tv.power,,SW_Sfx_Apt_Tv_Power,S_Sfx_Apt_Tv_Power,sfx,SC_SFX,False,True,0.04,1,sfx.apt.tv.power,synth,switchClick,,0,0,0
 sfx.apt.locks.recheck,,SW_Sfx_Apt_Locks_Recheck,S_Sfx_Apt_Locks_Recheck,sfx,SC_SFX,False,False,0,0,sfx.apt.locks.recheck,silence,,,0,0,0
+sfx.1_3.sirens,,SW_Sfx_1_3_Sirens,S_Sfx_1_3_Sirens,sfx,SC_SFX,False,False,0,0,sfx.1_3.sirens,silence,,,0,0,0
+sfx.1_3.suit_on,,SW_Sfx_1_3_Suit_On,S_Sfx_1_3_Suit_On,sfx,SC_SFX,False,False,0,0,sfx.1_3.suit_on,silence,,,0,0,0
+sfx.1_3.windows,,SW_Sfx_1_3_Windows,S_Sfx_1_3_Windows,sfx,SC_SFX,False,False,0,0,sfx.1_3.windows,silence,,,0,0,0
+sfx.1_3.keys,,SW_Sfx_1_3_Keys,S_Sfx_1_3_Keys,sfx,SC_SFX,False,True,0.04,1,sfx.1_3.keys,synth,lockUnlock,,0,0,0
+sfx.1_3.door_open,,SW_Sfx_1_3_Door_Open,S_Sfx_1_3_Door_Open,sfx,SC_SFX,False,True,0.04,1,sfx.1_3.door_open,synth,frontDoorOpen,,0,0,0
+sfx.1_3.alley_static,,SW_Sfx_1_3_Alley_Static,S_Sfx_1_3_Alley_Static,sfx,SC_SFX,False,False,0,0,sfx.1_3.alley_static,silence,,,0,0,0
+sfx.1_3.nothing,,SW_Sfx_1_3_Nothing,S_Sfx_1_3_Nothing,sfx,SC_SFX,False,False,0,0,sfx.1_3.nothing,silence,,,0,0,0
 sfx.apt.photo.touch,,SW_Sfx_Apt_Photo_Touch,S_Sfx_Apt_Photo_Touch,sfx,SC_SFX,False,True,0.05,1.5,,synth,photoTouch,,-30.7,-39.5,-14.6
 amb.shop.hum,,SW_Amb_Shop_Hum,S_Amb_Shop_Hum,sfx,SC_SFX,True,False,0,0,,synth,shopHum,,-14.7,-15.2,-4.5
 amb.shop.street,,SW_Amb_Shop_Street,S_Amb_Shop_Street,sfx,SC_SFX,True,False,0,0,,synth,trafficShop,,-18.1,-20.2,-9

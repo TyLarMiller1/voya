@@ -1426,5 +1426,873 @@
     },
     "Falloff": 1.5,
     "Note": "the shop's light out through the glass: a warm pool on the footway, the step and the reveals in front of the window and the door"
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_4_8",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 0,
+    "Id": "pool_lamp_4_8",
+    "Location": {
+      "X": -800,
+      "Y": 195,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_4_6",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 1,
+    "Id": "pool_lamp_4_6",
+    "Location": {
+      "X": 600,
+      "Y": 195,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_4_20",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 2,
+    "Id": "pool_lamp_4_20",
+    "Location": {
+      "X": 2000,
+      "Y": 195,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_4_34",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 3,
+    "Id": "pool_lamp_4_34",
+    "Location": {
+      "X": 3400,
+      "Y": 195,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_m4_1",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 4,
+    "Id": "pool_lamp_m4_1",
+    "Location": {
+      "X": -100,
+      "Y": -187,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_m4_13",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 5,
+    "Id": "pool_lamp_m4_13",
+    "Location": {
+      "X": 1300,
+      "Y": -187,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_m4_27",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 6,
+    "Id": "pool_lamp_m4_27",
+    "Location": {
+      "X": 2700,
+      "Y": -187,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_m10_43",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 7,
+    "Id": "pool_lamp_m10_43",
+    "Location": {
+      "X": 4505,
+      "Y": -1000,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_9_43",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 8,
+    "Id": "pool_lamp_9_43",
+    "Location": {
+      "X": 4505,
+      "Y": 900,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_23_43",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 9,
+    "Id": "pool_lamp_23_43",
+    "Location": {
+      "X": 4505,
+      "Y": 2300,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_37_43",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 10,
+    "Id": "pool_lamp_37_43",
+    "Location": {
+      "X": 4505,
+      "Y": 3700,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_m12_51",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 11,
+    "Id": "pool_lamp_m12_51",
+    "Location": {
+      "X": 4895,
+      "Y": -1200,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_16_51",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 12,
+    "Id": "pool_lamp_16_51",
+    "Location": {
+      "X": 4895,
+      "Y": 1600,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_title",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 13,
+    "Id": "pool_lamp_title",
+    "Location": {
+      "X": 4895,
+      "Y": 2760,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_62_51",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 14,
+    "Id": "pool_lamp_62_51",
+    "Location": {
+      "X": 4895,
+      "Y": 6200,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_harlow_33",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 15,
+    "Id": "pool_lamp_harlow_33",
+    "Location": {
+      "X": 3300,
+      "Y": 5295,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_harlow_20w",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 16,
+    "Id": "pool_lamp_harlow_20w",
+    "Location": {
+      "X": 2000,
+      "Y": 4913,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_harlow_6",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 17,
+    "Id": "pool_lamp_harlow_6",
+    "Location": {
+      "X": 600,
+      "Y": 5295,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_harlow_8w",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 18,
+    "Id": "pool_lamp_harlow_8w",
+    "Location": {
+      "X": -800,
+      "Y": 4913,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_cutler_40",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 19,
+    "Id": "pool_lamp_cutler_40",
+    "Location": {
+      "X": -2265,
+      "Y": 4000,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_cutler_26s",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 20,
+    "Id": "pool_lamp_cutler_26s",
+    "Location": {
+      "X": -2635,
+      "Y": 2600,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_cutler_12",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 21,
+    "Id": "pool_lamp_cutler_12",
+    "Location": {
+      "X": -2265,
+      "Y": 1200,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_cutler_m10s",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 22,
+    "Id": "pool_lamp_cutler_m10s",
+    "Location": {
+      "X": -2635,
+      "Y": -1000,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_cutler_60s",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 23,
+    "Id": "pool_lamp_cutler_60s",
+    "Location": {
+      "X": -2635,
+      "Y": 6000,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__pool_lamp_her_south",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 24,
+    "Id": "pool_lamp_her_south",
+    "Location": {
+      "X": -1550,
+      "Y": -187,
+      "Z": 520
+    },
+    "RadiusCm": 950,
+    "Color": {
+      "R": 1.05,
+      "G": 0.56,
+      "B": 0.2
+    },
+    "Wrap": 0.25,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.7,
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__night__okoye_window",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 25,
+    "Id": "okoye_window",
+    "Location": {
+      "X": 5366,
+      "Y": 3010,
+      "Z": 195
+    },
+    "RadiusCm": 260,
+    "Color": {
+      "R": 1.1,
+      "G": 0.7,
+      "B": 0.36
+    },
+    "Wrap": 1,
+    "HasDirection": true,
+    "Direction": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 0.9,
+    "Note": "Okoye's lamps behind the display glass"
+  },
+  {
+    "Name": "curfew_route__night__okoye_spill",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 26,
+    "Id": "okoye_spill",
+    "Location": {
+      "X": 5330,
+      "Y": 3100,
+      "Z": 130
+    },
+    "RadiusCm": 420,
+    "Color": {
+      "R": 0.5,
+      "G": 0.33,
+      "B": 0.16
+    },
+    "Wrap": 0.35,
+    "HasDirection": true,
+    "Direction": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.4,
+    "Note": "the shop's light out on the step and the footway"
+  },
+  {
+    "Name": "curfew_route__night__stoop",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 27,
+    "Id": "stoop",
+    "Location": {
+      "X": 0,
+      "Y": 600,
+      "Z": 390
+    },
+    "RadiusCm": 400,
+    "Color": {
+      "R": 0.9,
+      "G": 0.62,
+      "B": 0.3
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.6,
+    "Note": "the bulb over her building's door: the stoop, the railings, the reveal"
+  },
+  {
+    "Name": "curfew_route__night__alley_bulb",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 28,
+    "Id": "alley_bulb",
+    "Location": {
+      "X": 1430,
+      "Y": 6600,
+      "Z": 310
+    },
+    "RadiusCm": 500,
+    "Color": {
+      "R": 0.55,
+      "G": 0.62,
+      "B": 0.5
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "a caged bulb over a side door at the alley's end: a cold green-white pool on the wall the figure faces"
+  },
+  {
+    "Name": "curfew_route__night__checkpoint",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 29,
+    "Id": "checkpoint",
+    "Location": {
+      "X": 4700,
+      "Y": 1600,
+      "Z": 240
+    },
+    "RadiusCm": 700,
+    "Color": {
+      "R": 0.95,
+      "G": 0.5,
+      "B": 0.18
+    },
+    "Wrap": 0.3,
+    "HasDirection": false,
+    "Direction": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.5,
+    "Note": "the road-works trailer's amber lamp at the checkpoint"
+  },
+  {
+    "Name": "curfew_route__night__billboard",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Variant": "night",
+    "Index": 30,
+    "Id": "billboard",
+    "Location": {
+      "X": -3940,
+      "Y": 1550,
+      "Z": 700
+    },
+    "RadiusCm": 900,
+    "Color": {
+      "R": 0.35,
+      "G": 0.42,
+      "B": 0.5
+    },
+    "Wrap": 0.3,
+    "HasDirection": true,
+    "Direction": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Falloff": 1.4,
+    "Note": "Halcyon's billboard lit over the lot: a cold wash on the fence and the footway"
   }
 ]

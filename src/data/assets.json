@@ -1006,7 +1006,8 @@
     "sfx.1_3.windows": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
     "sfx.1_3.keys": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "lockUnlock" } },
     "sfx.1_3.door_open": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "frontDoorOpen" } },
-    "sfx.1_3.nothing": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
+    "sfx.1_3.alley_static": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
+    "sfx.1_3.nothing":{ "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
     "sfx.apt.photo.touch": {
       "type": "audio",
       "src": null,

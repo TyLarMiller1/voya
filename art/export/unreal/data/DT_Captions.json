@@ -440,6 +440,62 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.1_3.sirens",
+    "Text": "[Curfew sirens wail across the city]",
+    "Seconds": 3.5,
+    "Priority": "info",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_3.suit_on",
+    "Text": "[Her suit switches itself on]",
+    "Seconds": 3,
+    "Priority": "info",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_3.windows",
+    "Text": "[Windows go dark along the street]",
+    "Seconds": 3,
+    "Priority": "ambience",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_3.keys",
+    "Text": "[Her key turns in the lock]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_3.door_open",
+    "Text": "[The street door opens]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_3.alley_static",
+    "Text": "[Static down the alley, a little off-key]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.1_3.nothing",
+    "Text": "[Nothing. Only the sirens]",
+    "Seconds": 3,
+    "Priority": "info",
+    "OncePerScene": true,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.apt.locks.recheck",
     "Text": "[Bolt, lock, chain. Still locked.]",
     "Seconds": 2.4,

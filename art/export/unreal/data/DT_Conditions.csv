@@ -61,6 +61,8 @@ p1__p1_barricade__Condition__4,DT_Interactables,p1__p1_barricade,Condition,4,3,f
 1_2__1_2_bell__Condition__1,DT_Interactables,1_2__1_2_bell,Condition,1,0,flag,1_2_repairing,False,False,True,0
 1_2__1_2_back_door__Condition__0,DT_Interactables,1_2__1_2_back_door,Condition,0,-1,not,,False,False,True,0
 1_2__1_2_back_door__Condition__1,DT_Interactables,1_2__1_2_back_door,Condition,1,0,flag,1_2_repairing,False,False,True,0
+1_3__1_3_door__Condition__0,DT_Interactables,1_3__1_3_door,Condition,0,-1,not,,False,False,True,0
+1_3__1_3_door__Condition__1,DT_Interactables,1_3__1_3_door,Condition,1,0,flag,1_3_door,False,False,True,0
 1_4__1_4_june__Condition__0,DT_Interactables,1_4__1_4_june,Condition,0,-1,all,,False,False,True,0
 1_4__1_4_june__Condition__1,DT_Interactables,1_4__1_4_june,Condition,1,0,not,,False,False,True,0
 1_4__1_4_june__Condition__2,DT_Interactables,1_4__1_4_june,Condition,2,1,flag,1_4_june_hi,False,False,True,0

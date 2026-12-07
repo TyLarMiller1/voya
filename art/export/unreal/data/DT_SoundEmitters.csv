@@ -20,6 +20,13 @@ p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morni
 1_2__hum,1_2,hum,amb.shop.hum,"(X=160,Y=-50,Z=160)",1,300,True,"the shop's fluorescent hum, from the batten (OKOYE_MIX.hum)"
 1_2__street,1_2,street,amb.shop.street,"(X=-420,Y=-90,Z=140)",1,300,True,the street through the window glass (occluded; OKOYE_MIX.street)
 1_2__door,1_2,door,sfx.shop.door,"(X=-350,Y=185,Z=100)",1,200,False,the shop door closing behind her as she comes in (OKOYE_MIX.door)
+1_3__okoye_door,1_3,okoye_door,sfx.shop.door,"(X=5370,Y=3285,Z=140)",0.7,200,False,Okoye's door shutting behind her as the walk opens
+1_3__okoye_tube,1_3,okoye_tube,sfx.buzz.tube,"(X=5320,Y=3100,Z=330)",0.03,200,True,the lightbox's tube buzzing over the step
+1_3__alley_bulb,1_3,alley_bulb,sfx.buzz.tube,"(X=1430,Y=6610,Z=310)",0.02,150,True,the alley's caged bulb: a thinner buzz at the end of the alley
+1_3__checkpoint_works,1_3,checkpoint_works,sfx.buzz.tube,"(X=4700,Y=1600,Z=240)",0.018,200,True,the checkpoint's work lamp on the road-works trailer
+1_3__siren_west,1_3,siren_west,sfx.siren.distant,"(X=2000,Y=-6000,Z=2500)",0.34,4000,True,"the curfew sirens: the nearest, west over the roofs (rolloff off, a direction only)"
+1_3__siren_north,1_3,siren_north,sfx.siren.distant,"(X=14000,Y=4000,Z=3000)",0.22,6000,True,"a second siren further north, out of phase"
+1_3__siren_south,1_3,siren_south,sfx.siren.distant,"(X=-12000,Y=9000,Z=3000)",0.15,8000,True,"the third, far south-east: the city's whole grid going off"
 1_4__kitchen,1_4,kitchen,amb.1_4.kitchen,"(X=275,Y=330,Z=100)",1,160,True,Dana's kitchen: pans and the extractor (occluded; level peterHome BED.kitchen)
 1_4__simmer,1_4,simmer,amb.1_4.simmer,"(X=280,Y=334,Z=100)",1,120,True,the stew pot on the cooker
 1_4__kids,1_4,kids,amb.1_4.kids,"(X=60,Y=-210,Z=80)",1,220,True,June and Milo playing in the living room

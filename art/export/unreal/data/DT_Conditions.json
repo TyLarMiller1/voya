@@ -868,6 +868,34 @@
     "EqualsNumber": 0
   },
   {
+    "Name": "1_3__1_3_door__Condition__0",
+    "OwnerTable": "DT_Interactables",
+    "Owner": "1_3__1_3_door",
+    "Field": "Condition",
+    "Index": 0,
+    "Parent": -1,
+    "Op": "not",
+    "Flag": "",
+    "HasEquals": false,
+    "EqualsIsNumber": false,
+    "EqualsBool": true,
+    "EqualsNumber": 0
+  },
+  {
+    "Name": "1_3__1_3_door__Condition__1",
+    "OwnerTable": "DT_Interactables",
+    "Owner": "1_3__1_3_door",
+    "Field": "Condition",
+    "Index": 1,
+    "Parent": 0,
+    "Op": "flag",
+    "Flag": "1_3_door",
+    "HasEquals": false,
+    "EqualsIsNumber": false,
+    "EqualsBool": true,
+    "EqualsNumber": 0
+  },
+  {
     "Name": "1_4__1_4_june__Condition__0",
     "OwnerTable": "DT_Interactables",
     "Owner": "1_4__1_4_june",

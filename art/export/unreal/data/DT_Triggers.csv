@@ -23,3 +23,10 @@ p1__p1_hall,p1,p1_hall,box,"(X=240,Y=0,Z=100)","(X=120,Y=50,Z=100)",0,True,"{""f
 1_1b__1_1b_crossed,1_1b,1_1b_crossed,box,"(X=4980,Y=3200,Z=150)","(X=370,Y=800,Z=150)",0,True,,"[{""do"":""emit"",""event"":""1_1b.crossed""}]",,,1,0
 1_2__1_2_greet,1_2,1_2_greet,timer,"(X=0,Y=0,Z=0)","(X=0,Y=0,Z=0)",2.2,False,,"[{""do"":""dialogue"",""sequence"":""1_2_greet""}]",,,1,0
 1_2__1_2_take,1_2,1_2_take,timer,"(X=0,Y=0,Z=0)","(X=0,Y=0,Z=0)",0.1,False,"{""flag"":""1_2_slid""}","[{""do"":""objective"",""id"":""1_2_take""}]",,1_2__1_2_take__Condition__0,1,0
+1_3__1_3_sirens,1_3,1_3_sirens,box,"(X=4100,Y=5100,Z=150)","(X=400,Y=800,Z=150)",0,True,,"[{""do"":""emit"",""event"":""1_3.sirens""}]",,,1,0
+1_3__1_3_sirens_late,1_3,1_3_sirens_late,timer,"(X=0,Y=0,Z=0)","(X=0,Y=0,Z=0)",50,False,,"[{""do"":""emit"",""event"":""1_3.sirens""}]",,,1,0
+1_3__1_3_figure_arm,1_3,1_3_figure_arm,box,"(X=2600,Y=5100,Z=150)","(X=400,Y=700,Z=150)",0,True,,"[{""do"":""emit"",""event"":""1_3.figure_arm""}]",,,1,0
+1_3__1_3_alley_passed,1_3,1_3_alley_passed,box,"(X=600,Y=5100,Z=150)","(X=200,Y=700,Z=150)",0,True,,"[{""do"":""emit"",""event"":""1_3.alley_passed""}]",,,1,0
+1_3__1_3_cutler,1_3,1_3_cutler,box,"(X=-2300,Y=5100,Z=150)","(X=500,Y=800,Z=150)",0,True,,"[{""do"":""emit"",""event"":""1_3.cutler""},{""do"":""checkpoint"",""id"":""1_3_cutler"",""spawn"":""cutler""}]",,,2,0
+1_3__1_3_next_passed,1_3,1_3_next_passed,box,"(X=-2300,Y=800,Z=150)","(X=600,Y=300,Z=150)",0,True,,"[{""do"":""emit"",""event"":""1_3.next_passed""}]",,,1,0
+1_3__1_3_her_street,1_3,1_3_her_street,box,"(X=-1400,Y=0,Z=150)","(X=300,Y=650,Z=150)",0,True,,"[{""do"":""emit"",""event"":""1_3.her_street""}]",,,1,0

@@ -1860,25 +1860,25 @@
         },
         "figure_reflection": {
           "pos": [
-            4.15,
+            4.75,
             0.15,
-            0.35
+            0.6
           ],
           "face": [
             6.5,
             0.0
           ],
           "model": "model.figure",
-          "note": "Jump 1: where the figure stands in the door's glass, at the foot of her stoop right behind her (nothing there when she turns)"
+          "note": "Jump 1: where the figure stands in the door's glass, at the foot of her stoop right over her shoulder (drawn only in the reflection: nothing there when she turns)"
         },
         "door_glass": {
           "pos": [
             6.83,
-            2.62,
+            2.55,
             0.0
           ],
           "yaw": -90,
-          "note": "the glass in her street door's upper half (centre), facing the street (west)"
+          "note": "the glass in her street door (sets.json curfew_route leah_door_glass, its SOCKET_Glass), facing the street (west)"
         }
       },
       "paths": {
@@ -2094,7 +2094,18 @@
           "radius": 0.6,
           "prompt": "Unlock the door",
           "arms": "A_LeahArms_TurnLock",
+          "sound": "sfx.1_3.keys",
+          "if": {
+            "not": {
+              "flag": "1_3_door"
+            }
+          },
           "actions": [
+            {
+              "do": "flag",
+              "key": "1_3_door",
+              "value": true
+            },
             {
               "do": "emit",
               "event": "1_3.door"
@@ -2102,7 +2113,118 @@
           ]
         }
       ],
-      "tuning": {}
+      "tuning": {
+        "sirenRise": {
+          "value": 5.0,
+          "unit": "s",
+          "note": "the curfew sirens swell up out of the street's quiet"
+        },
+        "suitAfterSirens": {
+          "value": 2.8,
+          "unit": "s",
+          "note": "the sirens' start to her suit switching itself on"
+        },
+        "callAfterSuit": {
+          "value": 4.5,
+          "unit": "s",
+          "note": "the suit coming on to Peter's call ringing"
+        },
+        "suitBurst": {
+          "value": 0.5,
+          "unit": "ratio",
+          "note": "stand-in switch-on (no suit system): the screen's static at its peak"
+        },
+        "suitIdle": {
+          "value": 0.03,
+          "unit": "ratio",
+          "note": "stand-in: the static left on the picture once the suit is on"
+        },
+        "windowsOutFrom": {
+          "value": 2.0,
+          "unit": "s",
+          "note": "after the sirens start, the first lit window goes dark"
+        },
+        "windowsOutTo": {
+          "value": 26.0,
+          "unit": "s",
+          "note": "and the last of the curfew windows"
+        },
+        "nightDim": {
+          "value": 0.5,
+          "unit": "ratio",
+          "note": "fog and sky at the end of the route against the dusk at Okoye's step"
+        },
+        "skyNight": {
+          "value": 0.45,
+          "unit": "ratio",
+          "note": "the sky light at night against dusk"
+        },
+        "seenRange": {
+          "value": 26.0,
+          "unit": "m",
+          "note": "the alley figure counts as seen within this distance"
+        },
+        "seenHold": {
+          "value": 0.45,
+          "unit": "s",
+          "note": "held in view this long before Leah has seen it (and says so on the call)"
+        },
+        "figurePitch": {
+          "value": 0.93,
+          "unit": "ratio",
+          "note": "the eater's static runs this far under the suits' pitch: slightly off-key"
+        },
+        "figureGain": {
+          "value": 1.15,
+          "unit": "ratio",
+          "note": "make-up over the threat curve in the street's reverb"
+        },
+        "rainOpacity": {
+          "value": 0.2,
+          "unit": "ratio",
+          "note": "the drizzle's streaks"
+        },
+        "rainVolume": {
+          "value": 0.15,
+          "unit": "ratio",
+          "note": "the rain bed"
+        },
+        "windVolume": {
+          "value": 0.08,
+          "unit": "ratio",
+          "note": "the wind bed"
+        },
+        "trafficVolume": {
+          "value": 0.07,
+          "unit": "ratio",
+          "note": "far traffic, gone once the sirens start (curfew)"
+        },
+        "glassBeat": {
+          "value": 1.4,
+          "unit": "s",
+          "note": "key in the lock to the figure in the glass (the drop to silence before it)"
+        },
+        "glassHold": {
+          "value": 0.75,
+          "unit": "s",
+          "note": "how long the figure is in the glass before she whips round"
+        },
+        "turnSeconds": {
+          "value": 0.34,
+          "unit": "s",
+          "note": "her turn to face the street"
+        },
+        "emptyHold": {
+          "value": 2.4,
+          "unit": "s",
+          "note": "the empty street held before she turns back"
+        },
+        "blackHold": {
+          "value": 1.8,
+          "unit": "s",
+          "note": "black after the door shuts behind her, before Sunday"
+        }
+      }
     },
     "1_4": {
       "title": "Sunday Dinner",

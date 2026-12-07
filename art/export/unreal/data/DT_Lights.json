@@ -840,6 +840,174 @@
     "Note": "the lamp across the road whose pool the figure stands in at dusk: off by day, comes on as dusk falls (this is its lit power)"
   },
   {
+    "Name": "1_3__sky",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "sky",
+    "Variant": "",
+    "Type": "hemisphere",
+    "Color": "#3c5068",
+    "Intensity": 0.7,
+    "IntensityUE": 0.7,
+    "IntensityUnits": "Lux",
+    "CalibrationDistanceCm": 0,
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "AttenuationRadiusCm": 0,
+    "Decay": 0,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "#15110d",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "nightfall",
+    "Note": "the blue hour going to night over the walk (the scene eases it down with her progress along the route)"
+  },
+  {
+    "Name": "1_3__sign",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "sign",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffb06a",
+    "Intensity": 2,
+    "IntensityUE": 3.3011,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 350,
+    "Location": {
+      "X": 5290,
+      "Y": 3100,
+      "Z": 329.5
+    },
+    "AttenuationRadiusCm": 700,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "okoye_repair:Sign",
+    "Offset": {
+      "X": -110,
+      "Y": 0,
+      "Z": -50
+    },
+    "Flicker": "",
+    "Note": "Okoye's lightbox, still on: the warm pool she steps out into"
+  },
+  {
+    "Name": "1_3__alley",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "alley",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#c4e2c8",
+    "Intensity": 2.6,
+    "IntensityUE": 4.1661,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 325,
+    "Location": {
+      "X": 1430,
+      "Y": 6610,
+      "Z": 310
+    },
+    "AttenuationRadiusCm": 650,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "alleyBulb",
+    "Note": "the caged bulb over a side door at the end of the alley on Harlow: a cold pool on the wall the figure faces, a rim on its shoulders"
+  },
+  {
+    "Name": "1_3__stoop",
+    "OwnerKind": "scene",
+    "Owner": "1_3",
+    "Id": "stoop",
+    "Variant": "",
+    "Type": "point",
+    "Color": "#ffb66a",
+    "Intensity": 2.2,
+    "IntensityUE": 3.4141,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 300,
+    "Location": {
+      "X": 0,
+      "Y": 590,
+      "Z": 385
+    },
+    "AttenuationRadiusCm": 600,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the bulb over her building's door: the stoop, the door, Leah's reflection and whatever stands behind her"
+  },
+  {
     "Name": "1_4__step_sky__step",
     "OwnerKind": "scene",
     "Owner": "1_4",

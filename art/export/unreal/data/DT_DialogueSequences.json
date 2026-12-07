@@ -410,5 +410,39 @@
     "Lines": [
       "1_1b_040_leah"
     ]
+  },
+  {
+    "Name": "1_3_call",
+    "Scene": "1_3",
+    "PhoneCaller": "peter",
+    "PhoneRing": true,
+    "RingPattern": [
+      0.4,
+      0.2,
+      0.4,
+      2
+    ],
+    "MaxRings": 6,
+    "Pickup": 0.45,
+    "CallBack": 2.6,
+    "OnAnswer": "",
+    "OnMissed": "",
+    "OnEnd": "[{\"do\":\"flag\",\"key\":\"1_3_call_done\",\"value\":true}]",
+    "SequenceOnEnd": "",
+    "LockInput": false,
+    "Progression": false,
+    "Lines": [
+      "1_3_010_peter",
+      "1_3_020_leah",
+      "1_3_030_peter",
+      "1_3_040_leah",
+      "1_3_050_peter",
+      "1_3_060_leah",
+      "1_3_070_peter",
+      "1_3_080_leah",
+      "1_3_090_peter",
+      "1_3_100_leah",
+      "1_3_110_peter"
+    ]
   }
 ]

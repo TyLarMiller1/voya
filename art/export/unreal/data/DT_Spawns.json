@@ -234,6 +234,78 @@
     "CapsuleRadiusCm": 30
   },
   {
+    "Name": "1_3__default",
+    "Scene": "1_3",
+    "Spawn": "default",
+    "Location": {
+      "X": 5220,
+      "Y": 3285,
+      "Z": 15
+    },
+    "Yaw": 135,
+    "CapsuleLocation": {
+      "X": 5220,
+      "Y": 3285,
+      "Z": 102.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_3__harlow",
+    "Scene": "1_3",
+    "Spawn": "harlow",
+    "Location": {
+      "X": 2400,
+      "Y": 4620,
+      "Z": 15
+    },
+    "Yaw": 180,
+    "CapsuleLocation": {
+      "X": 2400,
+      "Y": 4620,
+      "Z": 102.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_3__cutler",
+    "Scene": "1_3",
+    "Spawn": "cutler",
+    "Location": {
+      "X": -1980,
+      "Y": 4700,
+      "Z": 15
+    },
+    "Yaw": -90,
+    "CapsuleLocation": {
+      "X": -1980,
+      "Y": 4700,
+      "Z": 102.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
+    "Name": "1_3__stoop",
+    "Scene": "1_3",
+    "Spawn": "stoop",
+    "Location": {
+      "X": -300,
+      "Y": 460,
+      "Z": 15
+    },
+    "Yaw": 60,
+    "CapsuleLocation": {
+      "X": -300,
+      "Y": 460,
+      "Z": 102.5
+    },
+    "CapsuleHalfHeightCm": 87.5,
+    "CapsuleRadiusCm": 30
+  },
+  {
     "Name": "1_4__default",
     "Scene": "1_4",
     "Spawn": "default",

@@ -4,3 +4,12 @@ main_street__street__1,main_street,street,1,"(X=400,Y=650)","(X=700,Y=1450)",
 main_street__street__2,main_street,street,2,"(X=2900,Y=650)","(X=3250,Y=1450)",
 main_street__main__0,main_street,main,0,"(X=4050,Y=-4450)","(X=5450,Y=6850)","Main Street end building to end building (1 m behind its north building line: Okoye's display and door are set back into the shop), and the vacant lot behind the chain-link north of the junction"
 main_street__main__1,main_street,main,1,"(X=5350,Y=-650)","(X=7500,Y=650)",
+curfew_route__main__0,curfew_route,main,0,"(X=4050,Y=-1250)","(X=5450,Y=7200)","Main Street from past the junction (behind the checkpoint) to the east end, 1 m behind its north building line, and the vacant lot north of the junction"
+curfew_route__main__1,curfew_route,main,1,"(X=5350,Y=-650)","(X=7500,Y=650)",
+curfew_route__harlow__0,curfew_route,harlow,0,"(X=-1800,Y=4450)","(X=4050,Y=5750)","Harlow Street from Main to Cutler, and the alley off its east side to the back that closes it"
+curfew_route__harlow__1,curfew_route,harlow,1,"(X=1300,Y=5750)","(X=1700,Y=6800)",
+curfew_route__cutler__0,curfew_route,cutler,0,"(X=-3100,Y=-1950)","(X=-1800,Y=6650)","Cutler Street end to end, and the vacant lot behind the chain-link"
+curfew_route__cutler__1,curfew_route,cutler,1,"(X=-4100,Y=800)","(X=-3100,Y=2300)",
+curfew_route__her__0,curfew_route,her,0,"(X=-1800,Y=-650)","(X=4050,Y=650)","her street from Main's junction (closed) to Cutler, and the two alleys off its east side"
+curfew_route__her__1,curfew_route,her,1,"(X=400,Y=650)","(X=700,Y=1450)",
+curfew_route__her__2,curfew_route,her,2,"(X=2900,Y=650)","(X=3250,Y=1450)",

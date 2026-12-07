@@ -574,5 +574,173 @@
     "ConditionRow": "1_2__1_2_take__Condition__0",
     "ActionCount": 1,
     "OnExitCount": 0
+  },
+  {
+    "Name": "1_3__1_3_sirens",
+    "Scene": "1_3",
+    "Id": "1_3_sirens",
+    "Shape": "box",
+    "Location": {
+      "X": 4100,
+      "Y": 5100,
+      "Z": 150
+    },
+    "BoxExtent": {
+      "X": 400,
+      "Y": 800,
+      "Z": 150
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_3.sirens\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "1_3__1_3_sirens_late",
+    "Scene": "1_3",
+    "Id": "1_3_sirens_late",
+    "Shape": "timer",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BoxExtent": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "After": 50,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_3.sirens\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "1_3__1_3_figure_arm",
+    "Scene": "1_3",
+    "Id": "1_3_figure_arm",
+    "Shape": "box",
+    "Location": {
+      "X": 2600,
+      "Y": 5100,
+      "Z": 150
+    },
+    "BoxExtent": {
+      "X": 400,
+      "Y": 700,
+      "Z": 150
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_3.figure_arm\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "1_3__1_3_alley_passed",
+    "Scene": "1_3",
+    "Id": "1_3_alley_passed",
+    "Shape": "box",
+    "Location": {
+      "X": 600,
+      "Y": 5100,
+      "Z": 150
+    },
+    "BoxExtent": {
+      "X": 200,
+      "Y": 700,
+      "Z": 150
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_3.alley_passed\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "1_3__1_3_cutler",
+    "Scene": "1_3",
+    "Id": "1_3_cutler",
+    "Shape": "box",
+    "Location": {
+      "X": -2300,
+      "Y": 5100,
+      "Z": 150
+    },
+    "BoxExtent": {
+      "X": 500,
+      "Y": 800,
+      "Z": 150
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_3.cutler\"},{\"do\":\"checkpoint\",\"id\":\"1_3_cutler\",\"spawn\":\"cutler\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 2,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "1_3__1_3_next_passed",
+    "Scene": "1_3",
+    "Id": "1_3_next_passed",
+    "Shape": "box",
+    "Location": {
+      "X": -2300,
+      "Y": 800,
+      "Z": 150
+    },
+    "BoxExtent": {
+      "X": 600,
+      "Y": 300,
+      "Z": 150
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_3.next_passed\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "1_3__1_3_her_street",
+    "Scene": "1_3",
+    "Id": "1_3_her_street",
+    "Shape": "box",
+    "Location": {
+      "X": -1400,
+      "Y": 0,
+      "Z": 150
+    },
+    "BoxExtent": {
+      "X": 300,
+      "Y": 650,
+      "Z": 150
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_3.her_street\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
   }
 ]

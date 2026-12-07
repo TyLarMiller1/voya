@@ -73,5 +73,140 @@
       "Y": 650
     },
     "Note": ""
+  },
+  {
+    "Name": "curfew_route__main__0",
+    "Set": "curfew_route",
+    "Zone": "main",
+    "Index": 0,
+    "Min": {
+      "X": 4050,
+      "Y": -1250
+    },
+    "Max": {
+      "X": 5450,
+      "Y": 7200
+    },
+    "Note": "Main Street from past the junction (behind the checkpoint) to the east end, 1 m behind its north building line, and the vacant lot north of the junction"
+  },
+  {
+    "Name": "curfew_route__main__1",
+    "Set": "curfew_route",
+    "Zone": "main",
+    "Index": 1,
+    "Min": {
+      "X": 5350,
+      "Y": -650
+    },
+    "Max": {
+      "X": 7500,
+      "Y": 650
+    },
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__harlow__0",
+    "Set": "curfew_route",
+    "Zone": "harlow",
+    "Index": 0,
+    "Min": {
+      "X": -1800,
+      "Y": 4450
+    },
+    "Max": {
+      "X": 4050,
+      "Y": 5750
+    },
+    "Note": "Harlow Street from Main to Cutler, and the alley off its east side to the back that closes it"
+  },
+  {
+    "Name": "curfew_route__harlow__1",
+    "Set": "curfew_route",
+    "Zone": "harlow",
+    "Index": 1,
+    "Min": {
+      "X": 1300,
+      "Y": 5750
+    },
+    "Max": {
+      "X": 1700,
+      "Y": 6800
+    },
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__cutler__0",
+    "Set": "curfew_route",
+    "Zone": "cutler",
+    "Index": 0,
+    "Min": {
+      "X": -3100,
+      "Y": -1950
+    },
+    "Max": {
+      "X": -1800,
+      "Y": 6650
+    },
+    "Note": "Cutler Street end to end, and the vacant lot behind the chain-link"
+  },
+  {
+    "Name": "curfew_route__cutler__1",
+    "Set": "curfew_route",
+    "Zone": "cutler",
+    "Index": 1,
+    "Min": {
+      "X": -4100,
+      "Y": 800
+    },
+    "Max": {
+      "X": -3100,
+      "Y": 2300
+    },
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__her__0",
+    "Set": "curfew_route",
+    "Zone": "her",
+    "Index": 0,
+    "Min": {
+      "X": -1800,
+      "Y": -650
+    },
+    "Max": {
+      "X": 4050,
+      "Y": 650
+    },
+    "Note": "her street from Main's junction (closed) to Cutler, and the two alleys off its east side"
+  },
+  {
+    "Name": "curfew_route__her__1",
+    "Set": "curfew_route",
+    "Zone": "her",
+    "Index": 1,
+    "Min": {
+      "X": 400,
+      "Y": 650
+    },
+    "Max": {
+      "X": 700,
+      "Y": 1450
+    },
+    "Note": ""
+  },
+  {
+    "Name": "curfew_route__her__2",
+    "Set": "curfew_route",
+    "Zone": "her",
+    "Index": 2,
+    "Min": {
+      "X": 2900,
+      "Y": 650
+    },
+    "Max": {
+      "X": 3250,
+      "Y": 1450
+    },
+    "Note": ""
   }
 ]

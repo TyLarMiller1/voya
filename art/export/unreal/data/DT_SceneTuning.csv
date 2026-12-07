@@ -188,6 +188,28 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_2__mixBurst,1_2,mixBurst,0.58,ratio,"linear volume: the burst's hiss (M ~-18 LUFS, 12 LU under the sting)"
 1_2__mixBurstBody,1_2,mixBurstBody,0.25,ratio,linear volume: the eaters' suit static under the burst
 1_2__mixBuzz,1_2,mixBuzz,0.4,ratio,linear volume: the phone's buzz
+1_3__sirenRise,1_3,sirenRise,5,s,the curfew sirens swell up out of the street's quiet
+1_3__suitAfterSirens,1_3,suitAfterSirens,2.8,s,the sirens' start to her suit switching itself on
+1_3__callAfterSuit,1_3,callAfterSuit,4.5,s,the suit coming on to Peter's call ringing
+1_3__suitBurst,1_3,suitBurst,0.5,ratio,stand-in switch-on (no suit system): the screen's static at its peak
+1_3__suitIdle,1_3,suitIdle,0.03,ratio,stand-in: the static left on the picture once the suit is on
+1_3__windowsOutFrom,1_3,windowsOutFrom,2,s,"after the sirens start, the first lit window goes dark"
+1_3__windowsOutTo,1_3,windowsOutTo,26,s,and the last of the curfew windows
+1_3__nightDim,1_3,nightDim,0.5,ratio,fog and sky at the end of the route against the dusk at Okoye's step
+1_3__skyNight,1_3,skyNight,0.45,ratio,the sky light at night against dusk
+1_3__seenRange,1_3,seenRange,2600,cm,the alley figure counts as seen within this distance
+1_3__seenHold,1_3,seenHold,0.45,s,held in view this long before Leah has seen it (and says so on the call)
+1_3__figurePitch,1_3,figurePitch,0.93,ratio,the eater's static runs this far under the suits' pitch: slightly off-key
+1_3__figureGain,1_3,figureGain,1.15,ratio,make-up over the threat curve in the street's reverb
+1_3__rainOpacity,1_3,rainOpacity,0.2,ratio,the drizzle's streaks
+1_3__rainVolume,1_3,rainVolume,0.15,ratio,the rain bed
+1_3__windVolume,1_3,windVolume,0.08,ratio,the wind bed
+1_3__trafficVolume,1_3,trafficVolume,0.07,ratio,"far traffic, gone once the sirens start (curfew)"
+1_3__glassBeat,1_3,glassBeat,1.4,s,key in the lock to the figure in the glass (the drop to silence before it)
+1_3__glassHold,1_3,glassHold,0.75,s,how long the figure is in the glass before she whips round
+1_3__turnSeconds,1_3,turnSeconds,0.34,s,her turn to face the street
+1_3__emptyHold,1_3,emptyHold,2.4,s,the empty street held before she turns back
+1_3__blackHold,1_3,blackHold,1.8,s,"black after the door shuts behind her, before Sunday"
 1_4__countSeconds1,1_4,countSeconds1,5,s,"round 1: seconds Leah counts with her back to June's spot (June patters off, hides the star, patters back)"
 1_4__countSeconds2,1_4,countSeconds2,7.4,s,round 2: the count that carries the tall-man line (the star waits for its hush as well)
 1_4__countRange,1_4,countRange,700,cm,the count runs only within this of June's spot

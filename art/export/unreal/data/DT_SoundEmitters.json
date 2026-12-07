@@ -315,6 +315,111 @@
     "Note": "the shop door closing behind her as she comes in (OKOYE_MIX.door)"
   },
   {
+    "Name": "1_3__okoye_door",
+    "Scene": "1_3",
+    "Id": "okoye_door",
+    "Sound": "sfx.shop.door",
+    "Location": {
+      "X": 5370,
+      "Y": 3285,
+      "Z": 140
+    },
+    "Volume": 0.7,
+    "RefDistanceCm": 200,
+    "Loop": false,
+    "Note": "Okoye's door shutting behind her as the walk opens"
+  },
+  {
+    "Name": "1_3__okoye_tube",
+    "Scene": "1_3",
+    "Id": "okoye_tube",
+    "Sound": "sfx.buzz.tube",
+    "Location": {
+      "X": 5320,
+      "Y": 3100,
+      "Z": 330
+    },
+    "Volume": 0.03,
+    "RefDistanceCm": 200,
+    "Loop": true,
+    "Note": "the lightbox's tube buzzing over the step"
+  },
+  {
+    "Name": "1_3__alley_bulb",
+    "Scene": "1_3",
+    "Id": "alley_bulb",
+    "Sound": "sfx.buzz.tube",
+    "Location": {
+      "X": 1430,
+      "Y": 6610,
+      "Z": 310
+    },
+    "Volume": 0.02,
+    "RefDistanceCm": 150,
+    "Loop": true,
+    "Note": "the alley's caged bulb: a thinner buzz at the end of the alley"
+  },
+  {
+    "Name": "1_3__checkpoint_works",
+    "Scene": "1_3",
+    "Id": "checkpoint_works",
+    "Sound": "sfx.buzz.tube",
+    "Location": {
+      "X": 4700,
+      "Y": 1600,
+      "Z": 240
+    },
+    "Volume": 0.018,
+    "RefDistanceCm": 200,
+    "Loop": true,
+    "Note": "the checkpoint's work lamp on the road-works trailer"
+  },
+  {
+    "Name": "1_3__siren_west",
+    "Scene": "1_3",
+    "Id": "siren_west",
+    "Sound": "sfx.siren.distant",
+    "Location": {
+      "X": 2000,
+      "Y": -6000,
+      "Z": 2500
+    },
+    "Volume": 0.34,
+    "RefDistanceCm": 4000,
+    "Loop": true,
+    "Note": "the curfew sirens: the nearest, west over the roofs (rolloff off, a direction only)"
+  },
+  {
+    "Name": "1_3__siren_north",
+    "Scene": "1_3",
+    "Id": "siren_north",
+    "Sound": "sfx.siren.distant",
+    "Location": {
+      "X": 14000,
+      "Y": 4000,
+      "Z": 3000
+    },
+    "Volume": 0.22,
+    "RefDistanceCm": 6000,
+    "Loop": true,
+    "Note": "a second siren further north, out of phase"
+  },
+  {
+    "Name": "1_3__siren_south",
+    "Scene": "1_3",
+    "Id": "siren_south",
+    "Sound": "sfx.siren.distant",
+    "Location": {
+      "X": -12000,
+      "Y": 9000,
+      "Z": 3000
+    },
+    "Volume": 0.15,
+    "RefDistanceCm": 8000,
+    "Loop": true,
+    "Note": "the third, far south-east: the city's whole grid going off"
+  },
+  {
     "Name": "1_4__kitchen",
     "Scene": "1_4",
     "Id": "kitchen",

@@ -1512,6 +1512,182 @@
     "Note": "linear volume: the phone's buzz"
   },
   {
+    "Name": "1_3__sirenRise",
+    "Scene": "1_3",
+    "Key": "sirenRise",
+    "Value": 5,
+    "Unit": "s",
+    "Note": "the curfew sirens swell up out of the street's quiet"
+  },
+  {
+    "Name": "1_3__suitAfterSirens",
+    "Scene": "1_3",
+    "Key": "suitAfterSirens",
+    "Value": 2.8,
+    "Unit": "s",
+    "Note": "the sirens' start to her suit switching itself on"
+  },
+  {
+    "Name": "1_3__callAfterSuit",
+    "Scene": "1_3",
+    "Key": "callAfterSuit",
+    "Value": 4.5,
+    "Unit": "s",
+    "Note": "the suit coming on to Peter's call ringing"
+  },
+  {
+    "Name": "1_3__suitBurst",
+    "Scene": "1_3",
+    "Key": "suitBurst",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "stand-in switch-on (no suit system): the screen's static at its peak"
+  },
+  {
+    "Name": "1_3__suitIdle",
+    "Scene": "1_3",
+    "Key": "suitIdle",
+    "Value": 0.03,
+    "Unit": "ratio",
+    "Note": "stand-in: the static left on the picture once the suit is on"
+  },
+  {
+    "Name": "1_3__windowsOutFrom",
+    "Scene": "1_3",
+    "Key": "windowsOutFrom",
+    "Value": 2,
+    "Unit": "s",
+    "Note": "after the sirens start, the first lit window goes dark"
+  },
+  {
+    "Name": "1_3__windowsOutTo",
+    "Scene": "1_3",
+    "Key": "windowsOutTo",
+    "Value": 26,
+    "Unit": "s",
+    "Note": "and the last of the curfew windows"
+  },
+  {
+    "Name": "1_3__nightDim",
+    "Scene": "1_3",
+    "Key": "nightDim",
+    "Value": 0.5,
+    "Unit": "ratio",
+    "Note": "fog and sky at the end of the route against the dusk at Okoye's step"
+  },
+  {
+    "Name": "1_3__skyNight",
+    "Scene": "1_3",
+    "Key": "skyNight",
+    "Value": 0.45,
+    "Unit": "ratio",
+    "Note": "the sky light at night against dusk"
+  },
+  {
+    "Name": "1_3__seenRange",
+    "Scene": "1_3",
+    "Key": "seenRange",
+    "Value": 2600,
+    "Unit": "cm",
+    "Note": "the alley figure counts as seen within this distance"
+  },
+  {
+    "Name": "1_3__seenHold",
+    "Scene": "1_3",
+    "Key": "seenHold",
+    "Value": 0.45,
+    "Unit": "s",
+    "Note": "held in view this long before Leah has seen it (and says so on the call)"
+  },
+  {
+    "Name": "1_3__figurePitch",
+    "Scene": "1_3",
+    "Key": "figurePitch",
+    "Value": 0.93,
+    "Unit": "ratio",
+    "Note": "the eater's static runs this far under the suits' pitch: slightly off-key"
+  },
+  {
+    "Name": "1_3__figureGain",
+    "Scene": "1_3",
+    "Key": "figureGain",
+    "Value": 1.15,
+    "Unit": "ratio",
+    "Note": "make-up over the threat curve in the street's reverb"
+  },
+  {
+    "Name": "1_3__rainOpacity",
+    "Scene": "1_3",
+    "Key": "rainOpacity",
+    "Value": 0.2,
+    "Unit": "ratio",
+    "Note": "the drizzle's streaks"
+  },
+  {
+    "Name": "1_3__rainVolume",
+    "Scene": "1_3",
+    "Key": "rainVolume",
+    "Value": 0.15,
+    "Unit": "ratio",
+    "Note": "the rain bed"
+  },
+  {
+    "Name": "1_3__windVolume",
+    "Scene": "1_3",
+    "Key": "windVolume",
+    "Value": 0.08,
+    "Unit": "ratio",
+    "Note": "the wind bed"
+  },
+  {
+    "Name": "1_3__trafficVolume",
+    "Scene": "1_3",
+    "Key": "trafficVolume",
+    "Value": 0.07,
+    "Unit": "ratio",
+    "Note": "far traffic, gone once the sirens start (curfew)"
+  },
+  {
+    "Name": "1_3__glassBeat",
+    "Scene": "1_3",
+    "Key": "glassBeat",
+    "Value": 1.4,
+    "Unit": "s",
+    "Note": "key in the lock to the figure in the glass (the drop to silence before it)"
+  },
+  {
+    "Name": "1_3__glassHold",
+    "Scene": "1_3",
+    "Key": "glassHold",
+    "Value": 0.75,
+    "Unit": "s",
+    "Note": "how long the figure is in the glass before she whips round"
+  },
+  {
+    "Name": "1_3__turnSeconds",
+    "Scene": "1_3",
+    "Key": "turnSeconds",
+    "Value": 0.34,
+    "Unit": "s",
+    "Note": "her turn to face the street"
+  },
+  {
+    "Name": "1_3__emptyHold",
+    "Scene": "1_3",
+    "Key": "emptyHold",
+    "Value": 2.4,
+    "Unit": "s",
+    "Note": "the empty street held before she turns back"
+  },
+  {
+    "Name": "1_3__blackHold",
+    "Scene": "1_3",
+    "Key": "blackHold",
+    "Value": 1.8,
+    "Unit": "s",
+    "Note": "black after the door shuts behind her, before Sunday"
+  },
+  {
     "Name": "1_4__countSeconds1",
     "Scene": "1_4",
     "Key": "countSeconds1",

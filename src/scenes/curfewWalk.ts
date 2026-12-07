@@ -1,0 +1,817 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { BaseScene, cellOf } from '../core/BaseScene';
+import type { PropParts } from '../core/BaseScene';
+import type { GameContext } from '../core/Game';
+import type { AudioHandle } from '../audio/AudioSystem';
+import type { BoxCollider } from '../core/Collision';
+import type { BakeEmitterDef, SetPlacement } from '../data/schema';
+import { createPS1Material } from '../rendering/ps1Material';
+import { bakeEmitters } from '../rendering/lighting';
+import { CULL_STRIDE, ViewCuller, personRecord } from './blocks/viewCull';
+import type { ViewPortal, ViewZone } from './blocks/viewCull';
+import { buildingVolumes, stripHidden } from './blocks/stripHidden';
+import { ThreatPresence } from './shared/ThreatPresence';
+import { Rain, buildGlowMeshes, flushGlow, setGlowQuad } from './curfew/nightDressing';
+import type { GlowMesh } from './curfew/nightDressing';
+import { DoorReflection } from './curfew/doorGlass';
+import { SuitLink } from './curfew/suitLink';
+
+/**
+ * 1.3 Curfew Walk (script 1.3). Dusk into night: Leah walks home from Okoye's the long way
+ * round one city block, because Halcyon has closed Main Street west of the shop and her own
+ * street north of the corner store with curfew checkpoints (crowd barriers, a road-works
+ * trailer, a site hoarding: visible, solid things, every one its own UCX collider).
+ *
+ * THE ROUTE (data: sets.json `curfew_route`, written by art/sets/curfew_route.py; scenes.json
+ * 1_3 marks `route_*` and path `route`). The Act 2 chase (2.7) runs this exact route backwards
+ * and re-dresses its named landmarks; it reads the same marks:
+ *   route_start         Okoye's step on Main Street (32.85, -52.2)
+ *   route_main_corner   Main and Harlow: the SCAFFOLDING (rows scaffold_0..5) runs south from here
+ *   route_scaffold_n/s  the scaffold run's two ends on Harlow's west footway (the chase collapses it)
+ *   route_alley         the alley's mouth on Harlow's east side (the still figure at its end)
+ *   route_harlow_cutler Harlow and Cutler: the turn west
+ *   route_bus           the BURNED-OUT BUS against Cutler's north kerb (row bus_burned)
+ *   route_fence         the vacant lot's CHAIN-LINK across Cutler's south footway (lot_fence_0..4)
+ *   route_her_corner    her street's corner on Cutler
+ *   route_gate          the open site gate in the hoarding (row site_gate) under the scaffold bay
+ *   route_door          the top of her stoop at her street door (row leah_building): 1.3 ends here
+ * Frame: the city kit's world frame (blocks/mainStreet.ts: metres, +Y up, -Z north, footway top
+ * 0.15, road 0); the route shares main_street's frame, so Okoye's, her building and her street
+ * north of Cutler stand exactly where 1.1b and 1.2 put them.
+ *
+ * BEATS (scenes.json 1_3 triggers emit `1_3.*`; the numbers are 1_3 `tuning`):
+ *  - The walk opens on the step at dusk, Okoye's door shutting behind her, his lightbox still on.
+ *    The street is empty for curfew: no walkers, far traffic, rain on the wet road.
+ *  - Sirens (`1_3.sirens`, the Main/Harlow corner, or 50 s in): three curfew sirens over the
+ *    roofs, out of phase, rise out of the quiet (sirenRise), positioned far (no Doppler: they
+ *    never move), "[Curfew sirens wail across the city]". The traffic goes; lit windows go dark
+ *    one by one along the street (sets.json glow `windows_curfew`).
+ *  - The suit switches on by itself (suitAfterSirens later): ctx.suit.switchOn({ auto: true }),
+ *    the overlay's first appearance; "[Her suit switches itself on]". Without a suit system the
+ *    scene plays a stand-in (a static burst on the picture settling to a faint edge).
+ *  - Peter calls (callAfterSuit later; dialogue `1_3_call`, the script's lines word for word).
+ *    The line "There's a guy just standing in the alley on Harlow." waits for flag
+ *    `1_3_saw_figure`.
+ *  - The alley figure (mark figure_alley): at the end of the alley off Harlow, under a caged bulb,
+ *    facing the wall; appears (once `1_3.figure_arm`) only while she is not looking. It never
+ *    moves, never turns, whatever she does. Its static is the eaters' (ThreatPresence: curve,
+ *    occlusion, step dip, snow, its own glow) but slightly off-key (figurePitch), and feeds the
+ *    suit (`setThreat`). Seen = on screen (NDC within SEEN_FRAME), nothing solid between, within
+ *    seenRange m, held seenHold s: then flag `1_3_saw_figure` (the call goes on) and "[Static
+ *    down the alley, a little off-key]". Walking past without looking: `1_3.alley_passed` sets
+ *    the flag anyway, so the call never stalls.
+ *  - The next street (`1_3.cutler`, a checkpoint save): the alley figure is gone when she is not
+ *    looking; the figure is closer on the next street (mark figure_next: Cutler's north footway,
+ *    an arm's length off her lane, facing a blank side wall). She walks past it. "She doesn't
+ *    look back. The player can": once she is past it (`1_3.next_passed`), whenever she is not
+ *    looking it has turned to face her. In her street (`1_3.her_street`) it is gone, unseen.
+ *  - The door (interactable `1_3_door` on mark door_glass: the arms' turn-key take, her keys):
+ *    Jump 1, the reflection. The glass in her door (SM_DoorGlass_Street) reflects the street
+ *    behind her (curfew/doorGlass.ts: a planar reflection, her own dark shape in it). The suit's
+ *    static drops to silence (glassBeat), then the figure is in the glass right behind her
+ *    shoulder: the sting (scares.json `1_3_door_reflection`, jump: through ctx.scares; without
+ *    it the scene plays the sting itself). glassHold later she whips round (turnSeconds): the
+ *    street is empty, only the sirens (emptyHold). She turns back, the door opens, black, the
+ *    door shuts behind her, blackHold of silence, and advance() to 1.4, which opens on black
+ *    with its own title card ("Sunday Dinner"): night to Sunday is a cut through black.
+ *
+ * LOOK: dusk at Okoye's to full night at her door (fog, sky and ambient eased by her progress
+ * along the route path: nightDim, skyNight), sodium pools under every lamp (sets.json `bake.night`
+ * baked into the batches' vertices, plus `glows` lamp_pools / lamp_footway on the wet road and
+ * footway), lit windows (windows_warm, windows_tv flickering, windows_curfew going dark), the
+ * lamp lenses (merged into one mesh), a drizzle round the eye (nightDressing.ts Rain).
+ * Four lights: the sky, Okoye's lightbox (socket okoye_repair:Sign), the alley's bulb (the figure's
+ * rim), her stoop's bulb.
+ *
+ * DRAWING: like 1.1b. One batch set per 6 m cell of pivots (the set's cullCell), culled by
+ * ViewCuller on the drawn camera pose (beforeRender) with the set's zones and portals (main,
+ * harlow + its alley, cutler + the lot, her street; mouths at z -40.5 and z 18) and the fog's far
+ * end; faces pressed into a neighbour's mass stripped at load (blocks/stripHidden.ts).
+ *
+ * Unreal: the route is a level (DT_SetPlacements set curfew_route, DT_Marks route_*, DT_Paths
+ * route); triggers are volumes; the beats a level blueprint; the figures carry
+ * UThreatPresenceComponent; the door glass a planar reflection with the figure visible to the
+ * capture only (curfew/doorGlass.ts); the night grade a post-process volume blend by progress.
+ */
+
+const THREAT_OWNER = '1_3.figure';
+const SUIT_STAND_IN = '1_3.suit';
+const LOCK_OWNER = 'scene:1_3';
+/** Seen: the figure's chest within this much of the view's centre (NDC). */
+const SEEN_FRAME = 0.8;
+/** The alley figure's screens: colder and brighter than any citizen's (as 1.1b's figure). */
+const FIG_SCREEN_GAIN = 1.45;
+const FIG_SCREEN_TINT = '#dce8ff';
+/** Leah's own screens in the glass (her suit: dim until it switches on). */
+const LEAH_SCREEN_OFF = 0.1;
+const LEAH_SCREEN_ON = 0.9;
+const LEAH_SCREEN_TINT = '#c8d4e0';
+/** Lamp lens and lightbox glow. */
+const LENS_GLOW = 1.0;
+const SIGN_GLOW = 0.9;
+/** People's cull distance margin under the fog's far end (m). */
+const PEOPLE_FOG_MARGIN = 2.5;
+
+type Phase = 'walk' | 'door' | 'out';
+
+interface Batch {
+  mesh: THREE.Mesh;
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  minY: number;
+  maxY: number;
+}
+
+const _box = new THREE.Box3();
+const _eye = new THREE.Vector3();
+const _fwd = new THREE.Vector3();
+const _v = new THREE.Vector3();
+const _dir = new THREE.Vector3();
+const _fogDusk = new THREE.Color();
+const _fogNight = new THREE.Color();
+const _bgDusk = new THREE.Color();
+
+export default class CurfewWalk extends BaseScene {
+  readonly assets = [
+    ...this.setAssets('curfew_route'),
+    'model.figure', 'model.leah',
+    'amb.rain.distant', 'amb.street.wind', 'amb.street.traffic', 'sfx.siren.distant', 'sfx.buzz.tube', 'sfx.shop.door',
+    'sfx.static.suit', 'sfx.suit.warn', 'sfx.scare.sting', 'sfx.door.shut', 'sfx.1_3.keys', 'sfx.1_3.door_open',
+    'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.voice.murmur', 'sfx.phone.ring', 'sfx.phone.pickup', 'amb.phone.line',
+  ];
+
+  // drawing
+  private batches: Batch[] = [];
+  private batchRec = new Float64Array(0);
+  private peopleRec = new Float64Array(0);
+  private culler!: ViewCuller;
+  /** Triangles dropped by stripHidden at load (debug, smoke). */
+  stripped = 0;
+  private bakeList: readonly BakeEmitterDef[] | null = null;
+
+  // light and weather
+  private glows = new Map<string, GlowMesh>();
+  private rain!: Rain;
+  private sky: THREE.HemisphereLight | null = null;
+  private skyBase = 0;
+  private ambient: THREE.AmbientLight | null = null;
+  private ambientBase = 0;
+  private signMat!: THREE.MeshLambertMaterial;
+  private lensMat!: THREE.MeshLambertMaterial;
+  /** Progress along the route path (0 Okoye's step .. 1 her door), never going back. */
+  progress = 0;
+  private routeX = new Float64Array(0);
+  private routeZ = new Float64Array(0);
+  private routeCum = new Float64Array(0);
+  /** Curfew windows: when each goes dark (s after the sirens), and how many have. */
+  private winOut = new Float64Array(0);
+  private winDone = 0;
+
+  // the reflection in her door
+  private mirror: DoorReflection | null = null;
+  private leahBody!: THREE.Object3D;
+  private leahScreens: THREE.MeshLambertMaterial[] = [];
+
+  // the still figure (one eater: the alley, then the next street)
+  private figAlley!: THREE.Object3D;
+  private figNext!: THREE.Object3D;
+  private figGlass!: THREE.Object3D;
+  private figCol!: BoxCollider;
+  private readonly figPos = new THREE.Vector3();
+  private threat!: ThreatPresence;
+  /** Which figure stands: 0 none, 1 the alley, 2 the next street. */
+  figAt = 0;
+  private alleyArmed = false;
+  private alleyGone = false;
+  private nextArmed = false;
+  private nextPassed = false;
+  private nextGone = false;
+  private seenT = 0;
+  /** She has seen the alley figure (debug, smoke). */
+  sawFigure = false;
+
+  // beats
+  private t = 0;
+  private phase: Phase = 'walk';
+  /** Scene time the sirens started (-1 = not yet). */
+  sirensAt = -1;
+  private suitOnAt = -1;
+  private callAt = -1;
+  /** The suit has switched itself on (debug, smoke). */
+  suitOn = false;
+  /** Peter's call has been started (debug, smoke). */
+  callStarted = false;
+  private sirens: { h: AudioHandle | null; vol: number }[] = [];
+  private traffic: AudioHandle | null = null;
+  private trafficVol = 0;
+  private standIn = 0;
+  private standInT = -1;
+  /** The door beat's look (yaw, s): a scripted turn. */
+  private turnFrom = 0;
+  private turnTo = 0;
+  private turnT = -1;
+  private turnDur = 0.3;
+  /** The scene the door asked for (debug, smoke). */
+  exitRequested: string | null = null;
+  /** The figure was in the glass (debug, smoke). */
+  glassShown = false;
+
+  private readonly link: SuitLink;
+  private readonly tune: Record<string, number> = {};
+
+  constructor(ctx: GameContext) {
+    super('1_3', ctx);
+    this.link = new SuitLink(ctx);
+  }
+
+  private tv(key: string, fallback: number): number {
+    return (this.tune[key] ??= this.tuningValue(key, fallback));
+  }
+
+  async load(ctx: GameContext): Promise<void> {
+    for (const [k, f] of TUNING) this.tv(k, f);
+    const lights = this.addLights(this.def.lights, { only: ['sky', 'alley', 'stoop'] });
+    this.sky = (lights.get('sky') as THREE.HemisphereLight) ?? null;
+    this.skyBase = this.sky?.intensity ?? 0;
+    this.scene.traverse((o) => {
+      if ((o as THREE.AmbientLight).isAmbientLight) this.ambient = o as THREE.AmbientLight;
+    });
+    this.ambientBase = this.ambient?.intensity ?? 0;
+
+    const set = ctx.data.sets?.sets.curfew_route;
+    const fogFar = this.def.environment?.fog?.far ?? 32;
+    const zones: ViewZone[] = (set?.cull?.zones ?? []).map((z) => ({ id: z.id, rects: z.rects.map((r) => ({ minX: r.minX, maxX: r.maxX, minZ: r.minZ, maxZ: r.maxZ })) }));
+    const portals: ViewPortal[] = (set?.cull?.portals ?? []).map((p) => ({ a: p.a, b: p.b, z: p.z, x1: p.x1, x2: p.x2 }));
+    this.culler = new ViewCuller(zones, portals, fogFar);
+
+    this.signMat = this.own(createPS1Material({ color: '#000000', emissive: '#ffd2a0', noSnap: true }));
+    this.signMat.emissiveIntensity = SIGN_GLOW;
+    this.lensMat = this.own(createPS1Material({ color: '#000000', emissive: '#ffb25a', noSnap: true }));
+    this.lensMat.emissiveIntensity = LENS_GLOW;
+    this.mirror = new DoorReflection(ctx.renderer.internalSize.w, ctx.renderer.internalSize.h);
+    const glassMat = this.own(this.mirror.material);
+    const signLight = (this.def.lights ?? []).filter((l) => l.id === 'sign');
+    const emit = (p: SetPlacement) => (p.emit === 'sign' ? this.signMat : p.emit === 'lamp' ? this.lensMat : p.emit === 'glass' ? glassMat : undefined);
+
+    // the route, one batch set per culling cell of pivots
+    const rows = this.setPlacements('curfew_route');
+    const cell = set?.cullCell ?? 6;
+    const cells = new Map<string, Set<number>>();
+    for (let i = 0; i < rows.length; i++) {
+      const key = cellOf(rows[i].pos[0], rows[i].pos[2], cell);
+      let list = cells.get(key);
+      if (!list) cells.set(key, (list = new Set()));
+      list.add(i);
+    }
+    const lenses: THREE.Mesh[] = [];
+    let glass: PropParts | null = null;
+    for (const list of cells.values()) {
+      this.placeSet('curfew_route', {
+        filter: (_p, i) => list.has(i),
+        emit,
+        each: (p, parts) => {
+          if (p.emit === 'lamp') lenses.push(...parts.emits);
+          if (p.name === 'leah_door_glass') glass = parts;
+          if (!p.name) return;
+          for (const def of signLight) {
+            const sep = def.socket ? def.socket.indexOf(':') : -1;
+            if (sep < 0 || def.socket!.slice(0, sep) !== p.name) continue;
+            const s = parts.sockets.get(def.socket!.slice(sep + 1));
+            this.addLights([def], { socket: () => s });
+          }
+        },
+      });
+      for (const mesh of this.flushProps()) {
+        mesh.geometry.computeBoundingBox();
+        _box.copy(mesh.geometry.boundingBox!);
+        this.batches.push({ mesh, minX: _box.min.x, maxX: _box.max.x, minZ: _box.min.z, maxZ: _box.max.z, minY: _box.min.y, maxY: _box.max.y });
+      }
+    }
+    // faces nobody can see go (party walls, sides pressed into a neighbour)
+    const volumes = buildingVolumes(this.collision.boxes);
+    for (const b of this.batches) {
+      const before = b.mesh.geometry.getAttribute('position').count / 3;
+      const geo = stripHidden(b.mesh.geometry, volumes);
+      if (geo !== b.mesh.geometry) {
+        b.mesh.geometry.dispose();
+        b.mesh.geometry = geo;
+      }
+      this.stripped += before - geo.getAttribute('position').count / 3;
+    }
+    this.batchRec = new Float64Array(this.batches.length * CULL_STRIDE);
+    for (let i = 0; i < this.batches.length; i++) {
+      const b = this.batches[i];
+      this.culler.writeRecord(this.batchRec, i * CULL_STRIDE, b, b.minY, b.maxY);
+    }
+
+    // the lamp lenses: one mesh (25 lamps, one draw call)
+    if (lenses.length) {
+      const geos = lenses.map((m) => m.geometry);
+      const merged = mergeGeometries(geos, false);
+      if (merged) {
+        for (const m of lenses) {
+          this.scene.remove(m);
+          m.geometry.dispose();
+        }
+        const lens = new THREE.Mesh(merged, this.lensMat);
+        this.ownGeometry(lens, merged);
+        lens.name = 'lamp_lenses';
+        lens.matrixAutoUpdate = false;
+        this.scene.add(lens);
+      }
+    }
+
+    // the door's glass: the planar reflection
+    const g = glass as PropParts | null;
+    const gm = g?.emits[0];
+    if (gm && this.mirror) {
+      const centre = g!.sockets.get('Glass') ?? new THREE.Vector3(...this.mark('door_glass').pos);
+      this.mirror.attach(gm, centre, new THREE.Vector3(-1, 0, 0));
+    }
+
+    // night light on the wet street and in the windows (sets.json curfew_route glows, variant night)
+    this.glows = buildGlowMeshes(this.scene, set?.glows ?? [], 'night', (m) => this.own(m), (m, geo) => this.ownGeometry(m, geo));
+    this.rain = new Rain(this.tv('rainOpacity', 0.2));
+    this.own(this.rain.material);
+    this.ownGeometry(this.rain.mesh, this.rain.geometry);
+    this.scene.add(this.rain.mesh);
+
+    // the route path: her progress along it eases dusk into night
+    const pts = this.def.paths?.route?.points ?? [];
+    this.routeX = Float64Array.from(pts.map((p) => p[0]));
+    this.routeZ = Float64Array.from(pts.map((p) => p[2]));
+    this.routeCum = new Float64Array(pts.length);
+    for (let i = 1; i < pts.length; i++) this.routeCum[i] = this.routeCum[i - 1] + Math.hypot(this.routeX[i] - this.routeX[i - 1], this.routeZ[i] - this.routeZ[i - 1]);
+
+    // the figures: no idle, ever; one presence (the alley's, then the next street's)
+    const fa = this.mark('figure_alley');
+    const fn = this.mark('figure_next');
+    const fr = this.mark('figure_reflection');
+    this.figAlley = this.addModel('model.figure', fa.pos, fa.yaw, { name: 'figure_alley' });
+    this.figNext = this.addModel('model.figure', fn.pos, fn.yaw, { name: 'figure_next' });
+    this.figGlass = this.addModel('model.figure', fr.pos, fr.yaw, { name: 'figure_glass' });
+    for (const f of [this.figAlley, this.figNext, this.figGlass]) {
+      f.visible = false;
+      f.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.liveScreen(m, undefined, FIG_SCREEN_GAIN, FIG_SCREEN_TINT);
+      });
+    }
+    this.figCol = this.collision.addBox({ min: new THREE.Vector3(0, -60, 0), max: new THREE.Vector3(0, -59, 0), name: 'figure_still' });
+    this.threat = new ThreatPresence({
+      owner: THREAT_OWNER, pos: this.figPos, collision: this.collision, gain: this.tv('figureGain', 1.15),
+      pitch: { base: this.tv('figurePitch', 0.93), rise: 0.03 },
+    });
+
+    // Leah, for her own reflection (drawn in the glass only)
+    this.leahBody = this.addModel('model.leah', [0, 0.15, 0], 0, { name: 'leah_body' });
+    this.leahBody.visible = false;
+    this.leahBody.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.leahScreens.push(this.liveScreen(m, undefined, LEAH_SCREEN_OFF, LEAH_SCREEN_TINT));
+    });
+    this.playIdle(this.leahBody);
+    if (this.mirror) {
+      this.mirror.extras.push(this.leahBody);
+      this.mirror.setFigure(this.figGlass);
+    }
+
+    // people's cull records: the two street figures on their marks
+    this.peopleRec = new Float64Array(2 * CULL_STRIDE);
+    const pf = this.culler.far - PEOPLE_FOG_MARGIN;
+    personRecord(this.peopleRec, 0, fa.pos[0], fa.pos[2], 0.4, fa.pos[1], pf);
+    personRecord(this.peopleRec, CULL_STRIDE, fn.pos[0], fn.pos[2], 0.4, fn.pos[1], pf);
+  }
+
+  /** The route's baked night light (sets.json curfew_route `bake.night`): lamp pools, Okoye's window, the stoop, the alley's bulb. */
+  protected prelight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+    out.set(0, 0, 0);
+    return bakeEmitters((this.bakeList ??= this.setBake('curfew_route', 'night')), x, y, z, nx, ny, nz, out);
+  }
+
+  enter(ctx: GameContext, spawnId?: string): void {
+    super.enter(ctx, spawnId);
+    this.t = 0;
+    this.phase = 'walk';
+    this.progress = 0;
+    this.sirensAt = this.suitOnAt = this.callAt = -1;
+    this.suitOn = this.callStarted = this.glassShown = false;
+    this.sirens = [];
+    this.standIn = 0;
+    this.standInT = -1;
+    this.turnT = -1;
+    this.exitRequested = null;
+    this.figAt = 0;
+    this.alleyArmed = this.alleyGone = this.nextArmed = this.nextPassed = this.nextGone = this.sawFigure = false;
+    this.seenT = 0;
+    this.winDone = 0;
+    this.figAlley.visible = this.figNext.visible = false;
+    this.hideFigureCollider();
+    if (this.mirror) this.mirror.figure = false;
+    for (const m of this.leahScreens) this.screenGain(m, LEAH_SCREEN_OFF);
+    _fogDusk.set(this.def.environment?.fog.color ?? '#232e3c');
+    _bgDusk.set(this.def.environment?.background ?? '#232e3c');
+    _fogNight.copy(_fogDusk).multiplyScalar(this.tv('nightDim', 0.5));
+    _fogNight.b = Math.min(1, _fogNight.b * 1.12);
+
+    // the curfew windows go dark at random times after the sirens (seeded, sorted)
+    const win = this.glows.get('windows_curfew');
+    const n = win ? win.level.length : 0;
+    this.winOut = new Float64Array(n);
+    const a = this.tv('windowsOutFrom', 2);
+    const b = this.tv('windowsOutTo', 26);
+    let s = 1313;
+    for (let i = 0; i < n; i++) {
+      s = (s * 16807) % 2147483647;
+      this.winOut[i] = a + (b - a) * Math.pow((s % 10000) / 10000, 0.8);
+      if (win) setGlowQuad(win, i, 1);
+    }
+    this.winOut.sort();
+
+    // the beds: drizzle, a breath of wind, traffic far off (gone at curfew)
+    this.loop('amb.rain.distant', { volume: this.tv('rainVolume', 0.15), noCaption: true, fadeIn: 2.5, offset: Math.random() * 8 }, 0.6);
+    this.loop('amb.street.wind', { volume: this.tv('windVolume', 0.08), noCaption: true, fadeIn: 3, offset: Math.random() * 6 }, 0.6);
+    this.trafficVol = this.tv('trafficVolume', 0.07);
+    this.traffic = this.loop('amb.street.traffic', { volume: this.trafficVol, noCaption: true, fadeIn: 3, offset: Math.random() * 10 }, 0.6);
+    for (const id of ['okoye_tube', 'alley_bulb', 'checkpoint_works']) this.playSound(id, { noCaption: true, offset: Math.random() * 4 }, 0.6);
+    this.threat.start(ctx);
+
+    const entry = ctx.scenes.entry;
+    const spawn = spawnId ?? 'default';
+    if (!entry?.restored && !entry?.backdrop && spawn === 'default') this.playSound('okoye_door');
+    // a checkpoint on Cutler: curfew has begun, the suit is on, the alley is behind her
+    if (spawn === 'cutler' || spawn === 'stoop') {
+      this.startSirens(ctx, true);
+      this.switchSuitOn(ctx, true);
+      this.alleyArmed = this.alleyGone = true;
+      this.sawFigure = true;
+      ctx.flags.set('1_3_saw_figure', true);
+      this.nextArmed = spawn === 'cutler';
+      this.nextGone = spawn === 'stoop';
+      for (let i = 0; i < this.winOut.length; i++) this.winOut[i] = 0;
+    }
+
+    this.on('custom', ({ event }) => {
+      if (event === '1_3.sirens') this.startSirens(ctx, false);
+      else if (event === '1_3.figure_arm') this.alleyArmed = true;
+      else if (event === '1_3.alley_passed') this.markSeen(ctx, false);
+      else if (event === '1_3.cutler') this.nextArmed = true;
+      else if (event === '1_3.next_passed') this.nextPassed = true;
+      else if (event === '1_3.her_street') this.nextPassed = true;
+      else if (event === '1_3.door') void this.doorBeat(ctx);
+    });
+  }
+
+  // ---------------------------------------------------------------- beats
+
+  private startSirens(ctx: GameContext, quiet: boolean): void {
+    if (this.sirensAt >= 0) return;
+    this.sirensAt = this.t;
+    const rise = quiet ? 1 : this.tv('sirenRise', 5);
+    for (const id of ['siren_west', 'siren_north', 'siren_south']) {
+      const def = this.soundAt(id);
+      this.sirens.push({ h: this.playSound(id, { noCaption: true, fadeIn: rise, offset: Math.random() * 9 }, 1.2), vol: def.volume ?? 0.2 });
+    }
+    if (!quiet) {
+      ctx.audio.caption('sfx.1_3.sirens');
+      this.suitOnAt = this.t + this.tv('suitAfterSirens', 2.8);
+    }
+    // curfew: the traffic goes
+    this.traffic?.setVolume(0, quiet ? 0.5 : 6);
+  }
+
+  /** Her suit switches itself on: the overlay's first appearance (or the stand-in burst). */
+  private switchSuitOn(ctx: GameContext, quiet: boolean): void {
+    if (this.suitOn) return;
+    this.suitOn = true;
+    for (const m of this.leahScreens) this.screenGain(m, LEAH_SCREEN_ON);
+    if (this.link.hasSuit) this.link.switchOn(true);
+    else if (!quiet) {
+      // stand-in: the screen's static floods the picture and settles to a faint edge
+      this.standInT = 0;
+      ctx.audio.play('sfx.suit.warn', { volume: 0.9, noCaption: true });
+    } else this.setStandIn(ctx, this.tv('suitIdle', 0.03));
+    if (!quiet) {
+      ctx.audio.caption('sfx.1_3.suit_on');
+      this.callAt = this.t + this.tv('callAfterSuit', 4.5);
+    }
+  }
+
+  private setStandIn(ctx: GameContext, v: number): void {
+    if (Math.abs(v - this.standIn) < 0.0005) return;
+    this.standIn = v;
+    ctx.renderer.setStatic(SUIT_STAND_IN, v);
+  }
+
+  /** The stand-in switch-on: up in 0.12 s, a ragged hold, down to the idle edge over 1.4 s. */
+  private updateStandIn(dt: number, ctx: GameContext): void {
+    if (this.standInT < 0) return;
+    this.standInT += dt;
+    const k = this.standInT;
+    const peak = this.tv('suitBurst', 0.5);
+    const idle = this.tv('suitIdle', 0.03);
+    const calm = ctx.settings.get('reduceFlashing');
+    let v: number;
+    if (k < 0.12) v = peak * (calm ? 0.5 : 1) * (k / 0.12);
+    else if (k < 0.5) v = peak * (calm ? 0.5 : 0.8 + 0.2 * Math.sin(k * 61));
+    else if (k < 1.9) v = idle + (peak * (calm ? 0.5 : 1) - idle) * (1 - (k - 0.5) / 1.4) ** 2;
+    else {
+      v = idle;
+      this.standInT = -1;
+    }
+    this.setStandIn(ctx, v);
+  }
+
+  private markSeen(ctx: GameContext, looked: boolean): void {
+    if (this.sawFigure) return;
+    this.sawFigure = true;
+    ctx.flags.set('1_3_saw_figure', true);
+    if (looked) ctx.audio.caption('sfx.1_3.alley_static');
+  }
+
+  /**
+   * Jump 1 at her door. The interactable's arms take has turned her to the lock and played the
+   * key; the rest is this beat (input locked, game time: pause freezes it).
+   */
+  private async doorBeat(ctx: GameContext): Promise<void> {
+    if (this.phase !== 'walk') return;
+    this.phase = 'door';
+    ctx.input.lock(LOCK_OWNER, { move: true, look: true });
+    ctx.player.lookLimit = null;
+    // the key; the suit drops to silence (the silence before the scare); the sirens dip
+    if (!(await this.wait(this.tv('glassBeat', 1.4) * 0.45))) return;
+    this.link.drop(this.tv('glassBeat', 1.4) * 0.55 + this.tv('glassHold', 0.75) + 0.2);
+    this.setStandIn(ctx, 0);
+    for (const s of this.sirens) s.h?.setVolume(s.vol * 0.35, 0.5);
+    this.traffic?.setVolume(0, 0.3);
+    if (!(await this.wait(this.tv('glassBeat', 1.4) * 0.55))) return;
+
+    // the figure is in the glass, right behind her
+    this.glassShown = true;
+    if (this.mirror) this.mirror.figure = true;
+    const viaLibrary = this.link.hasScares;
+    if (viaLibrary) {
+      this.link.target('1_3_door_glass', this.mirror);
+      void this.link.play('1_3_door_reflection');
+    } else {
+      ctx.audio.play('sfx.scare.sting', { scare: true, noCaption: true });
+      ctx.renderer.setStatic(SUIT_STAND_IN, ctx.settings.get('reduceFlashing') ? 0.12 : 0.3);
+    }
+    if (!(await this.wait(this.tv('glassHold', 0.75)))) return;
+
+    // she whips round: nothing
+    this.turn(ctx, ctx.player.yaw + Math.PI, this.tv('turnSeconds', 0.34));
+    if (this.mirror) this.mirror.figure = false;
+    if (!viaLibrary) this.setStandIn(ctx, this.suitOn ? this.tv('suitIdle', 0.03) : 0);
+    else ctx.renderer.setStatic(SUIT_STAND_IN, 0);
+    for (const s of this.sirens) s.h?.setVolume(s.vol, 1.2);
+    if (!(await this.wait(this.tv('turnSeconds', 0.34) + 0.5))) return;
+    ctx.audio.caption('sfx.1_3.nothing');
+    if (!(await this.wait(this.tv('emptyHold', 2.4)))) return;
+
+    // back to the door, slower; in; black; the door shuts behind her
+    this.turn(ctx, ctx.player.yaw - Math.PI, 1.1);
+    if (!(await this.wait(1.2))) return;
+    ctx.audio.play('sfx.1_3.door_open', { volume: 0.8, position: _v.set(6.85, 2.0, 0), refDistance: 2 });
+    await ctx.fade.to(1, 0.9);
+    if (!this.alive) return;
+    this.phase = 'out';
+    ctx.audio.play('sfx.door.shut', { volume: 0.55 });
+    for (const s of this.sirens) s.h?.setVolume(0, 1.4);
+    this.link.switchOff();
+    if (!(await this.wait(this.tv('blackHold', 1.8)))) return;
+    this.exitRequested = ctx.scenes.nextInOrder(this.id) ?? 'end';
+    await this.advance({ fadeOut: 0 });
+    if (this.alive) {
+      // a build without the next scene keeps her here: give her back the stoop
+      void ctx.fade.to(0, 0.6);
+      ctx.input.unlock(LOCK_OWNER);
+    }
+  }
+
+  private turn(ctx: GameContext, to: number, seconds: number): void {
+    this.turnFrom = ctx.player.yaw;
+    this.turnTo = to;
+    this.turnDur = Math.max(0.05, seconds);
+    this.turnT = 0;
+  }
+
+  // ---------------------------------------------------------------- frame
+
+  update(dt: number, ctx: GameContext): void {
+    this.t += dt;
+    const cam = ctx.activeCamera;
+    cam.getWorldPosition(_eye);
+    cam.getWorldDirection(_fwd);
+    const playing = ctx.state === 'playing';
+
+    if (this.suitOnAt >= 0 && this.t >= this.suitOnAt) {
+      this.suitOnAt = -1;
+      this.switchSuitOn(ctx, false);
+    }
+    if (this.callAt >= 0 && this.t >= this.callAt && playing && this.phase === 'walk') {
+      this.callAt = -1;
+      this.callStarted = true;
+      void ctx.dialogue.play('1_3_call');
+    }
+    this.updateStandIn(dt, ctx);
+    if (this.turnT >= 0) {
+      this.turnT += dt;
+      const k = Math.min(1, this.turnT / this.turnDur);
+      const e = k * k * (3 - 2 * k);
+      ctx.player.yaw = this.turnFrom + (this.turnTo - this.turnFrom) * e;
+      if (k >= 1) this.turnT = -1;
+    }
+
+    this.updateFigure(dt, ctx, playing);
+    this.updateNight(dt, ctx);
+    this.rain.update(dt, _eye.x, _eye.y, _eye.z);
+  }
+
+  /** Dusk to night with her progress; the curfew windows; the TV windows' cold flicker. */
+  private updateNight(dt: number, ctx: GameContext): void {
+    const p = ctx.player.position;
+    const n = this.routeX.length;
+    if (n > 1) {
+      let best = Infinity;
+      let along = 0;
+      for (let i = 1; i < n; i++) {
+        const ax = this.routeX[i - 1];
+        const az = this.routeZ[i - 1];
+        const sx = this.routeX[i] - ax;
+        const sz = this.routeZ[i] - az;
+        const l2 = sx * sx + sz * sz || 1;
+        let u = ((p.x - ax) * sx + (p.z - az) * sz) / l2;
+        u = u < 0 ? 0 : u > 1 ? 1 : u;
+        const dx = ax + sx * u - p.x;
+        const dz = az + sz * u - p.z;
+        const d2 = dx * dx + dz * dz;
+        if (d2 < best) {
+          best = d2;
+          along = this.routeCum[i - 1] + Math.sqrt(l2) * u;
+        }
+      }
+      const k = along / this.routeCum[n - 1];
+      if (k > this.progress) this.progress = Math.min(1, this.progress + Math.min(k - this.progress, dt * 0.05));
+    }
+    const k = this.progress;
+    const fog = this.scene.fog as THREE.Fog | null;
+    if (fog) fog.color.lerpColors(_fogDusk, _fogNight, k);
+    const bg = this.scene.background as THREE.Color | null;
+    if (bg && bg.isColor) bg.lerpColors(_bgDusk, _fogNight, k);
+    if (this.sky) this.sky.intensity = this.skyBase * (1 - (1 - this.tv('skyNight', 0.45)) * k);
+    if (this.ambient) this.ambient.intensity = this.ambientBase * (1 - 0.3 * k);
+
+    // windows put out as the curfew takes hold
+    const win = this.glows.get('windows_curfew');
+    if (win && this.sirensAt >= 0) {
+      const since = this.t - this.sirensAt;
+      while (this.winDone < this.winOut.length && this.winOut[this.winDone] <= since) {
+        setGlowQuad(win, this.winDone, 0);
+        this.winDone++;
+        if (this.winDone === 3) ctx.audio.caption('sfx.1_3.windows');
+      }
+      flushGlow(win);
+    }
+    const tv = this.glows.get('windows_tv');
+    if (tv) {
+      const calm = ctx.settings.get('reduceFlashing');
+      const f = calm ? 1 : 0.8 + 0.12 * Math.sin(this.t * 2.3) + 0.08 * Math.sin(this.t * 7.1 + 1.3);
+      tv.mat.opacity = tv.base * f;
+    }
+  }
+
+  // ---------------------------------------------------------------- the still figure
+
+  private hideFigureCollider(): void {
+    this.figCol.min.set(0, -60, 0);
+    this.figCol.max.set(0, -59, 0);
+  }
+
+  private showFigure(ctx: GameContext, which: 1 | 2): void {
+    const obj = which === 1 ? this.figAlley : this.figNext;
+    const m = obj.position;
+    this.figAt = which;
+    this.figPos.set(m.x, m.y + 1.15, m.z);
+    this.figCol.min.set(m.x - 0.3, m.y, m.z - 0.3);
+    this.figCol.max.set(m.x + 0.3, m.y + 1.85, m.z + 0.3);
+    this.threat.attach(obj);
+    void ctx;
+  }
+
+  private hideFigure(ctx: GameContext): void {
+    this.figAt = 0;
+    this.hideFigureCollider();
+    this.threat.release(ctx);
+    this.link.setThreat(THREAT_OWNER, null);
+  }
+
+  /** On screen within `margin` (NDC), within `range` m, nothing solid between. Allocation-free. */
+  private seen(ctx: GameContext, pos: THREE.Vector3, margin: number, range: number): boolean {
+    _v.copy(pos).project(ctx.activeCamera);
+    if (_v.z > 1 || Math.abs(_v.x) > margin || Math.abs(_v.y) > margin) return false;
+    _dir.subVectors(pos, _eye);
+    const d = _dir.length();
+    if (d > range) return false;
+    _dir.divideScalar(d);
+    return this.collision.raycast(_eye, _dir, Math.max(0, d - 0.5)) === null;
+  }
+
+  private updateFigure(dt: number, ctx: GameContext, playing: boolean): void {
+    const far = this.culler.far;
+    // the alley: there once armed and she is not looking; gone (unseen) once she is on Cutler
+    if (this.figAt === 0 && this.alleyArmed && !this.alleyGone && !this.nextArmed) {
+      _v.set(this.figAlley.position.x, this.figAlley.position.y + 1.15, this.figAlley.position.z);
+      if (!this.seen(ctx, _v, 1.3, far)) this.showFigure(ctx, 1);
+    }
+    if (this.figAt === 1) {
+      const inView = playing && this.seen(ctx, this.figPos, SEEN_FRAME, this.tv('seenRange', 26));
+      this.seenT = inView ? this.seenT + dt : Math.max(0, this.seenT - dt * 0.5);
+      if (!this.sawFigure && this.seenT >= this.tv('seenHold', 0.45)) this.markSeen(ctx, true);
+      if (this.nextArmed && !this.seen(ctx, this.figPos, 1.3, far)) {
+        this.alleyGone = true;
+        this.hideFigure(ctx);
+      }
+    }
+    // the next street: closer
+    if (this.figAt === 0 && this.nextArmed && !this.nextGone && this.alleyGone) {
+      _v.set(this.figNext.position.x, this.figNext.position.y + 1.15, this.figNext.position.z);
+      if (!this.seen(ctx, _v, 1.3, far)) this.showFigure(ctx, 2);
+    }
+    if (this.figAt === 2 && this.nextPassed) {
+      const unseen = !this.seen(ctx, this.figPos, 1.3, far);
+      const p = ctx.player.position;
+      // in her street, unseen: gone
+      if (unseen && p.z < 17 && p.x < 7) {
+        this.nextGone = true;
+        this.hideFigure(ctx);
+      } else if (unseen) {
+        // she doesn't look back; the player can: whenever she is not looking it faces her
+        this.figNext.rotation.y = Math.atan2(p.x - this.figNext.position.x, p.z - this.figNext.position.z);
+      }
+    }
+    if (this.figAt !== 0) {
+      this.threat.update(ctx, this.t);
+      this.link.setThreat(THREAT_OWNER, this.threat.distance);
+    } else this.threat.release(ctx);
+  }
+
+  // ---------------------------------------------------------------- drawing
+
+  /** Cull (and the door glass's reflection) on the pose this frame draws. */
+  beforeRender(ctx: GameContext): void {
+    const cam = ctx.activeCamera;
+    // the reflection first (it culls for the virtual eye), then the frame's own cull
+    if (this.mirror) {
+      const p = ctx.player.position;
+      this.leahBody.position.set(p.x, p.y, p.z);
+      this.leahBody.rotation.y = ctx.player.yaw + Math.PI;
+      this.leahBody.updateMatrixWorld(true);
+      this.mirror.render(ctx.renderer.webgl, this.scene, cam, this.cullFor);
+    }
+    cam.getWorldPosition(_eye);
+    cam.getWorldDirection(_fwd);
+    this.cull();
+  }
+
+  private cullFor = (cam: THREE.Camera): void => {
+    cam.getWorldPosition(_eye);
+    cam.getWorldDirection(_fwd);
+    this.cull();
+  };
+
+  private cull(): void {
+    const c = this.culler;
+    c.setEyeFrom(_eye, _fwd);
+    const br = this.batchRec;
+    for (let i = 0; i < this.batches.length; i++) this.batches[i].mesh.visible = c.boxVisible(br, i * CULL_STRIDE);
+    this.figAlley.visible = this.figAt === 1 && c.pointVisible(this.peopleRec, 0);
+    this.figNext.visible = this.figAt === 2 && c.pointVisible(this.peopleRec, CULL_STRIDE);
+  }
+
+  exit(ctx: GameContext): void {
+    this.threat.stop(ctx, 0.4);
+    this.link.setThreat(THREAT_OWNER, null);
+    ctx.input.unlock(LOCK_OWNER);
+    this.sirens = [];
+    this.traffic = null;
+  }
+
+  dispose(): void {
+    super.dispose();
+    this.threat?.dispose();
+    this.mirror?.dispose();
+    this.mirror = null;
+  }
+}
+
+/** The tuning keys read once at load (scenes.json 1_3 `tuning`) and their fallbacks. */
+const TUNING: [string, number][] = [
+  ['sirenRise', 5], ['suitAfterSirens', 2.8], ['callAfterSuit', 4.5], ['suitBurst', 0.5], ['suitIdle', 0.03],
+  ['windowsOutFrom', 2], ['windowsOutTo', 26], ['nightDim', 0.5], ['skyNight', 0.45], ['seenRange', 26], ['seenHold', 0.45],
+  ['figurePitch', 0.93], ['figureGain', 1.15], ['rainOpacity', 0.2], ['rainVolume', 0.15], ['windVolume', 0.08],
+  ['trafficVolume', 0.07], ['glassBeat', 1.4], ['glassHold', 0.75], ['turnSeconds', 0.34], ['emptyHold', 2.4], ['blackHold', 1.8],
+];
