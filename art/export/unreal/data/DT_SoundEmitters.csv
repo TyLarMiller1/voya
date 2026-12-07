@@ -41,3 +41,22 @@ p2__birds,p2,birds,amb.p2.birds,"(X=610,Y=-260,Z=200)",0.022,300,True,"the morni
 1_6__suit,1_6,suit,amb.apt.suit.standby,"(X=-224,Y=255,Z=145)",0.035,70,True,the suit's chest screen hissing on its charger by the door
 1_6__kettle,1_6,kettle,sfx.apt.kettle.boil,"(X=90,Y=285,Z=100)",0.55,110,False,the kettle from the switch to the click (mark apt_kettle)
 1_6__pour,1_6,pour,sfx.apt.tea.pour,"(X=92,Y=258,Z=98)",0.6,100,False,the tea poured into the mug (mark apt_mug)
+1_7__city,1_7,city,amb.apt.city,"(X=260,Y=-30,Z=140)",0.09,220,True,the street at night through the glass: emptier than by day
+1_7__fridge,1_7,fridge,sfx.apt.fridge,"(X=208,Y=239,Z=90)",0.06,100,True,"the fridge's compressor (its front, 0.3 m in from the fridge's pivot)"
+1_7__tv_hum,1_7,tv_hum,amb.apt.tv.hum,"(X=10,Y=-252.6,Z=78.2)",0.05,120,True,"the set's hiss: it will not turn off, all night"
+1_7__sirens,1_7,sirens,amb.apt.night.sirens,"(X=3000,Y=-600,Z=400)",0.05,600,True,"curfew sirens far across the city, through the glass"
+1_7__landing_buzz,1_7,landing_buzz,sfx.apt.landing.buzz,"(X=-325,Y=160,Z=220)",0.05,120,True,the landing bulb's buzz behind the door (the flicker beat raises it)
+1_7__knock,1_7,knock,sfx.apt.knock,"(X=-252,Y=165,Z=125)",1,150,False,three slow knocks on the door's landing face
+1_7__bleed_east,1_7,bleed_east,sfx.apt.neighbours,"(X=-120,Y=330,Z=130)",0.05,150,True,the neighbour's suit static through the east wall (occluded)
+1_7__bleed_south,1_7,bleed_south,sfx.apt.neighbours,"(X=-275,Y=-80,Z=130)",0.045,150,True,through the landing wall
+1_7__bleed_west,1_7,bleed_west,sfx.apt.neighbours,"(X=-70,Y=-330,Z=150)",0.04,150,True,through the wall over the TV
+1_7__suit_static,1_7,suit_static,sfx.apt.suit.static,"(X=-230,Y=255,Z=145)",0.5,160,True,"her own suit on its hook, switched on by itself: static fills the room"
+1_7__suit_wake,1_7,suit_wake,sfx.apt.suit.wake,"(X=-230,Y=255,Z=145)",0.8,140,False,the crackle a beat before it comes on (warned dread)
+1_7__suit_burst,1_7,suit_burst,sfx.apt.suit.burst,"(X=-230,Y=255,Z=145)",0.9,140,False,the screen coming on by itself
+1_7__suit_dead,1_7,suit_dead,sfx.apt.suit.dead,"(X=-230,Y=255,Z=145)",0.8,140,False,three seconds after the plug: it dies
+1_7__dawn_birds,1_7,dawn_birds,amb.apt.dawn.birds,"(X=600,Y=-30,Z=250)",0.12,300,True,the first birds on the roofs opposite at dawn
+1_7__window_slam,1_7,window_slam,sfx.scare.slam,"(X=250,Y=-30,Z=145)",1,120,False,Jump 2: where the body hits the pane (the scare library plays it: scares.json 1_7_window_slam)
+1_8__city,1_8,city,amb.apt.city,"(X=260,Y=-30,Z=140)",0.08,220,True,the street at dawn: nearly nothing
+1_8__fridge,1_8,fridge,sfx.apt.fridge,"(X=208,Y=239,Z=90)",0.06,100,True,"the fridge's compressor (its front, 0.3 m in from the fridge's pivot)"
+1_8__tv_hum,1_8,tv_hum,amb.apt.tv.hum,"(X=10,Y=-252.6,Z=78.2)",0.05,120,True,"the set's own hiss under the broadcast, at its screen (mark apt_tv_screen)"
+1_8__dawn_birds,1_8,dawn_birds,amb.apt.dawn.birds,"(X=600,Y=-30,Z=250)",0.14,300,True,birds on the roofs opposite

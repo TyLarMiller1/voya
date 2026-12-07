@@ -204,6 +204,7 @@
     "phoneDialing": "CALLING",
     "phoneConnected": "CONNECTED",
     "phoneMissed": "MISSED",
+    "phoneNoAnswer": "NO ANSWER",
     "phoneMessage": "MESSAGE",
     "phoneLower": "PUT AWAY",
     "tuneHint": "MATCH THE TRACE",
@@ -317,6 +318,24 @@
     "june_count_again": { "text": "Again. Turn your back on June and count.", "seconds": 7 },
     "june_seek": { "text": "Find her star. Her screen hisses louder the closer you get.", "seconds": 7 },
     "dana_table": { "text": "Plates from the counter. Squash from the fridge.", "seconds": 7 },
-    "night_window": { "text": "Look down at the street.", "seconds": 6 }
+    "night_window": { "text": "Look down at the street.", "seconds": 6 },
+    "phone_redial": {
+      "keys": [
+        { "actions": ["phone"], "label": "REDIAL", "pad": "{button}" }
+      ],
+      "seconds": 7
+    },
+    "phone_dana": {
+      "keys": [
+        { "actions": ["phone"], "label": "CALL DANA", "pad": "{button}" }
+      ],
+      "seconds": 7
+    },
+    "peephole_blink": {
+      "keys": [
+        { "actions": ["interact"], "label": "BLINK", "pad": "{button}" }
+      ],
+      "seconds": 6
+    }
   }
 }

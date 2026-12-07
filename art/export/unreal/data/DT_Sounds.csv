@@ -53,6 +53,7 @@ sfx.p1.scream,,SW_Sfx_P1_Scream,S_Sfx_P1_Scream,voice,SC_Voice,False,False,0,0,s
 sfx.p1.tv,,SW_Sfx_P1_Tv,S_Sfx_P1_Tv,sfx,SC_SFX,True,False,0,0,sfx.p1.tv,synth,tvHissFlat,,-8,-8.2,-3.7
 sfx.p1.tv.dead,,SW_Sfx_P1_Tv_Dead,S_Sfx_P1_Tv_Dead,sfx,SC_SFX,False,True,0.03,1,sfx.p1.tv.dead,synth,tvOff,,-22.1,-30.9,-7.6
 sfx.p1.flicker,,SW_Sfx_P1_Flicker,S_Sfx_P1_Flicker,sfx,SC_SFX,False,True,0.04,1,sfx.p1.flicker,synth,tvFlicker,,-18.8,-26.1,-8.3
+sfx.p1.silence,,SW_Sfx_P1_Silence,S_Sfx_P1_Silence,sfx,SC_SFX,False,False,0,0,sfx.p1.silence,silence,,,0,0,0
 sfx.p1.warp,,SW_Sfx_P1_Warp,S_Sfx_P1_Warp,sfx,SC_SFX,True,False,0,0,sfx.p1.warp,synth,tvWarp,,-16.4,-17.5,-6.8
 sfx.p1.creak,,SW_Sfx_P1_Creak,S_Sfx_P1_Creak,sfx,SC_SFX,False,True,0.07,1.5,sfx.p1.creak,synth,creakBoard,,-19.8,-27.4,-8.7
 sfx.p1.door,,SW_Sfx_P1_Door,S_Sfx_P1_Door,sfx,SC_SFX,False,True,0.04,1,,synth,doorCloset,,-34.8,-43.6,-15.4
@@ -97,6 +98,16 @@ sfx.apt.suit.take,,SW_Sfx_Apt_Suit_Take,S_Sfx_Apt_Suit_Take,sfx,SC_SFX,False,Tru
 sfx.apt.tv.blip,,SW_Sfx_Apt_Tv_Blip,S_Sfx_Apt_Tv_Blip,sfx,SC_SFX,False,True,0.03,1,sfx.apt.tv.blip,synth,tvRelay,,-27.8,-36.6,-11.1
 sfx.apt.tv.power,,SW_Sfx_Apt_Tv_Power,S_Sfx_Apt_Tv_Power,sfx,SC_SFX,False,True,0.04,1,sfx.apt.tv.power,synth,switchClick,,-30.1,-38.9,-12.6
 sfx.apt.locks.recheck,,SW_Sfx_Apt_Locks_Recheck,S_Sfx_Apt_Locks_Recheck,sfx,SC_SFX,False,False,0,0,sfx.apt.locks.recheck,silence,,,0,0,0
+sfx.apt.knock,,SW_Sfx_Apt_Knock,S_Sfx_Apt_Knock,sfx,SC_SFX,False,True,0.02,0.5,sfx.apt.knock,synth,knockSlow,,0,0,0
+sfx.apt.plug.yank,,SW_Sfx_Apt_Plug_Yank,S_Sfx_Apt_Plug_Yank,sfx,SC_SFX,False,True,0.04,1,sfx.apt.plug.yank,synth,plugYank,,0,0,0
+sfx.apt.suit.wake,,SW_Sfx_Apt_Suit_Wake,S_Sfx_Apt_Suit_Wake,sfx,SC_SFX,False,True,0.03,1,sfx.apt.suit.wake,synth,suitWarn,,0,0,0
+sfx.apt.suit.burst,,SW_Sfx_Apt_Suit_Burst,S_Sfx_Apt_Suit_Burst,sfx,SC_SFX,False,True,0.03,1,sfx.apt.suit.burst,synth,suitBurst,,0,0,0
+sfx.apt.suit.static,,SW_Sfx_Apt_Suit_Static,S_Sfx_Apt_Suit_Static,sfx,SC_SFX,True,False,0,0,sfx.apt.suit.static,synth,suitStatic,,0,0,0
+sfx.apt.suit.dead,,SW_Sfx_Apt_Suit_Dead,S_Sfx_Apt_Suit_Dead,sfx,SC_SFX,False,True,0.03,1,sfx.apt.suit.dead,synth,tvOff,,0,0,0
+sfx.apt.landing.buzz,,SW_Sfx_Apt_Landing_Buzz,S_Sfx_Apt_Landing_Buzz,sfx,SC_SFX,True,False,0,0,sfx.apt.landing.buzz,synth,tubeBuzz,,0,0,0
+sfx.apt.neighbours,,SW_Sfx_Apt_Neighbours,S_Sfx_Apt_Neighbours,sfx,SC_SFX,True,False,0,0,sfx.apt.neighbours,synth,suitStatic,,0,0,0
+amb.apt.dawn.birds,,SW_Amb_Apt_Dawn_Birds,S_Amb_Apt_Dawn_Birds,sfx,SC_SFX,True,False,0,0,amb.apt.dawn.birds,synth,birdsMorning,,0,0,0
+amb.apt.night.sirens,,SW_Amb_Apt_Night_Sirens,S_Amb_Apt_Night_Sirens,sfx,SC_SFX,True,False,0,0,amb.apt.night.sirens,synth,sirenDistant,,0,0,0
 sfx.apt.photo.touch,,SW_Sfx_Apt_Photo_Touch,S_Sfx_Apt_Photo_Touch,sfx,SC_SFX,False,True,0.05,1.5,,synth,photoTouch,,-30.7,-39.5,-14.6
 sfx.apt.kettle.on,,SW_Sfx_Apt_Kettle_On,S_Sfx_Apt_Kettle_On,sfx,SC_SFX,False,True,0.04,1,sfx.apt.kettle.on,synth,switchClick,,-30.1,-38.9,-12.6
 sfx.apt.kettle.boil,,SW_Sfx_Apt_Kettle_Boil,S_Sfx_Apt_Kettle_Boil,sfx,SC_SFX,False,False,0,0,sfx.apt.kettle.boil,synth,kettleBoil,,-16.1,-17,-8.2

@@ -102,4 +102,26 @@ p2__young_leah,p2,young_leah,"(X=800,Y=0,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",mode
 1_6__apt_kettle,1_6,apt_kettle,"(X=90,Y=285,Z=100)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","the kettle baked into the kitchenette (SM_Apt_Kitchenette): its switch, its boil and its steam"
 1_6__apt_kettle_led,1_6,apt_kettle_led,"(X=90,Y=276.9,Z=93.5)",-90,180,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the kettle's power LED on the base's room side (on while it heats)
 1_6__street_look,1_6,street_look,"(X=1530,Y=100,Z=-740)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the window's look target: the sodium pool under the street lamp on the far pavement
+1_7__apt_door,1_7,apt_door,"(X=-244,Y=209,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.front_door,False,"(X=0,Y=0,Z=0)","the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"
+1_7__apt_lock_upper,1_7,apt_lock_upper,"(X=-239.3,Y=130,Z=142)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.lock_thumb,False,"(X=0,Y=0,Z=0)",the deadbolt's thumb turn on the leaf
+1_7__apt_lock_lower,1_7,apt_lock_lower,"(X=-239.7,Y=130,Z=105)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.lock_thumb,False,"(X=0,Y=0,Z=0)",the knob lock's thumb turn
+1_7__apt_chain,1_7,apt_chain,"(X=-237.6,Y=114,Z=162)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.door_chain,False,"(X=0,Y=0,Z=0)",the chain's anchor on the frame (the kit's chain runs +X: placed mirrored)
+1_7__apt_photo,1_7,apt_photo,"(X=-239.5,Y=60,Z=162)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.photo,False,"(X=0,Y=0,Z=0)",the parents' photo on its nail (crooked until she straightens it)
+1_7__apt_tv_screen,1_7,apt_tv_screen,"(X=10,Y=-252.6,Z=78.2)",90,0,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the CRT's glass (faces +X): the broadcast speaks from here; its OSD sits on it
+1_7__apt_couch,1_7,apt_couch,"(X=10,Y=-65,Z=0)",-90,180,False,"(X=0,Y=0,Z=0)",model.apt.blanket_legs,False,"(X=0,Y=0,Z=0)",the blankets on the couch (the wake-up throws one off)
+1_7__apt_suit,1_7,apt_suit,"(X=-232,Y=255,Z=179)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.hung_suit,False,"(X=0,Y=0,Z=0)","the suit's hanger on its hook by the door, on the charger"
+1_7__apt_peephole,1_7,apt_peephole,"(X=-240,Y=165,Z=155)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","the door's peephole (the lens on the leaf's inside face, 1.55 m up): the interactable and the fisheye's eye sit here"
+1_7__apt_hall_figure,1_7,apt_hall_figure,"(X=-330,Y=475,Z=0)",-89.076,-179.076,True,"(X=-325,Y=165,Z=0)",model.figure,False,"(X=0,Y=0,Z=0)","the thing at the end of the landing, just past the bulb's reach, facing her door (seen only through the peephole; gone after the blink)"
+1_7__apt_charger,1_7,apt_charger,"(X=-233,Y=245,Z=34)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the suit's charger plug at the hook's base (its LED is the hook's emit_led): 'Pull the plug'
+1_7__apt_decoder_clock,1_7,apt_decoder_clock,"(X=43,Y=-265.5,Z=32)",90,0,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the decoder box's LED clock on the TV cabinet's shelf (faces +X): the time of night
+1_7__apt_slam_figure,1_7,apt_slam_figure,"(X=266,Y=-30,Z=12)",180,90,True,"(X=0,Y=-30,Z=12)",model.figure,False,"(X=0,Y=0,Z=0)","Jump 2: the figure hits the glass from outside, its chest at the pane (8 m above the street: nothing could stand there)"
+1_8__apt_door,1_8,apt_door,"(X=-244,Y=209,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.front_door,False,"(X=0,Y=0,Z=0)","the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"
+1_8__apt_lock_upper,1_8,apt_lock_upper,"(X=-239.3,Y=130,Z=142)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.lock_thumb,False,"(X=0,Y=0,Z=0)",the deadbolt's thumb turn on the leaf
+1_8__apt_lock_lower,1_8,apt_lock_lower,"(X=-239.7,Y=130,Z=105)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.lock_thumb,False,"(X=0,Y=0,Z=0)",the knob lock's thumb turn
+1_8__apt_chain,1_8,apt_chain,"(X=-237.6,Y=114,Z=162)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.door_chain,False,"(X=0,Y=0,Z=0)",the chain's anchor on the frame (the kit's chain runs +X: placed mirrored)
+1_8__apt_photo,1_8,apt_photo,"(X=-239.5,Y=60,Z=162)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.photo,False,"(X=0,Y=0,Z=0)",the parents' photo on its nail (crooked until she straightens it)
+1_8__apt_tv_screen,1_8,apt_tv_screen,"(X=10,Y=-252.6,Z=78.2)",90,0,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the CRT's glass (faces +X): the broadcast speaks from here; its OSD sits on it
+1_8__apt_couch,1_8,apt_couch,"(X=10,Y=-65,Z=0)",-90,180,False,"(X=0,Y=0,Z=0)",model.apt.blanket_legs,False,"(X=0,Y=0,Z=0)",the blankets on the couch (the wake-up throws one off)
+1_8__apt_suit,1_8,apt_suit,"(X=-232,Y=255,Z=179)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.hung_suit,False,"(X=0,Y=0,Z=0)","the suit's hanger on its hook by the door, on the charger"
+1_8__apt_floor_seat,1_8,apt_floor_seat,"(X=12,Y=14,Z=0)",-90,180,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","where Leah sits on the floor, her back to the couch, facing the kitchen; the photo by the door is to her right"
 title_main__figure,title_main,figure,"(X=5060,Y=3240,Z=15)",118,28,False,"(X=0,Y=0,Z=0)",model.figure,False,"(X=0,Y=0,Z=0)",

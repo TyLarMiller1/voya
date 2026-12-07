@@ -149,7 +149,7 @@
       "Y": 130,
       "Z": 142
     },
-    "RadiusCm": 5,
+    "RadiusCm": 7,
     "Prompt": "Check the deadbolt",
     "Examine": "",
     "Sound": "sfx.apt.lock.bolt",
@@ -169,7 +169,7 @@
       "Y": 130,
       "Z": 102
     },
-    "RadiusCm": 5,
+    "RadiusCm": 7,
     "Prompt": "Check the lock",
     "Examine": "",
     "Sound": "sfx.apt.lock.knob",
@@ -189,7 +189,7 @@
       "Y": 126,
       "Z": 162
     },
-    "RadiusCm": 5,
+    "RadiusCm": 7,
     "Prompt": "Check the chain",
     "Examine": "",
     "Sound": "sfx.apt.lock.chain",
@@ -200,63 +200,23 @@
     "ActionCount": 1
   },
   {
-    "Name": "1_1__1_1_recheck_upper",
+    "Name": "1_1__1_1_recheck",
     "Scene": "1_1",
-    "Id": "1_1_recheck_upper",
+    "Id": "1_1_recheck",
     "Mark": "apt_lock_upper",
     "Location": {
-      "X": -235,
-      "Y": 130,
-      "Z": 142
+      "X": -233.3,
+      "Y": 127,
+      "Z": 130
     },
-    "RadiusCm": 5,
+    "RadiusCm": 26,
     "Prompt": "Check them again",
     "Examine": "",
     "Sound": "",
     "Arms": "",
     "Condition": "{\"all\":[{\"flag\":\"1_1_locks_once\"},{\"not\":{\"flag\":\"1_1_locks_done\"}}]}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.recheck\",\"payload\":{\"lock\":\"upper\"}}]",
-    "ConditionRow": "1_1__1_1_recheck_upper__Condition__0",
-    "ActionCount": 1
-  },
-  {
-    "Name": "1_1__1_1_recheck_lower",
-    "Scene": "1_1",
-    "Id": "1_1_recheck_lower",
-    "Mark": "apt_lock_lower",
-    "Location": {
-      "X": -232,
-      "Y": 130,
-      "Z": 102
-    },
-    "RadiusCm": 5,
-    "Prompt": "Check them again",
-    "Examine": "",
-    "Sound": "",
-    "Arms": "",
-    "Condition": "{\"all\":[{\"flag\":\"1_1_locks_once\"},{\"not\":{\"flag\":\"1_1_locks_done\"}}]}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.recheck\",\"payload\":{\"lock\":\"lower\"}}]",
-    "ConditionRow": "1_1__1_1_recheck_lower__Condition__0",
-    "ActionCount": 1
-  },
-  {
-    "Name": "1_1__1_1_recheck_chain",
-    "Scene": "1_1",
-    "Id": "1_1_recheck_chain",
-    "Mark": "apt_chain",
-    "Location": {
-      "X": -235,
-      "Y": 126,
-      "Z": 162
-    },
-    "RadiusCm": 5,
-    "Prompt": "Check them again",
-    "Examine": "",
-    "Sound": "",
-    "Arms": "",
-    "Condition": "{\"all\":[{\"flag\":\"1_1_locks_once\"},{\"not\":{\"flag\":\"1_1_locks_done\"}}]}",
-    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.recheck\",\"payload\":{\"lock\":\"chain\"}}]",
-    "ConditionRow": "1_1__1_1_recheck_chain__Condition__0",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_1.recheck\"}]",
+    "ConditionRow": "1_1__1_1_recheck__Condition__0",
     "ActionCount": 1
   },
   {
@@ -898,5 +858,65 @@
     "Actions": "[{\"do\":\"flag\",\"key\":\"1_6_lock_chain\",\"value\":true},{\"do\":\"emit\",\"event\":\"1_6.lock\",\"payload\":{\"lock\":\"chain\"}}]",
     "ConditionRow": "1_6__1_6_lock_chain__Condition__0",
     "ActionCount": 2
+  },
+  {
+    "Name": "1_7__1_7_peephole",
+    "Scene": "1_7",
+    "Id": "1_7_peephole",
+    "Mark": "apt_peephole",
+    "Location": {
+      "X": -240,
+      "Y": 165,
+      "Z": 155
+    },
+    "RadiusCm": 12,
+    "Prompt": "Look through the peephole",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_7_knocked\"},{\"not\":{\"flag\":\"1_7_peeped\"}},{\"not\":{\"flag\":\"1_7_peeping\"}}]}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.peephole\"}]",
+    "ConditionRow": "1_7__1_7_peephole__Condition__0",
+    "ActionCount": 1
+  },
+  {
+    "Name": "1_7__1_7_sit",
+    "Scene": "1_7",
+    "Id": "1_7_sit",
+    "Mark": "apt_couch",
+    "Location": {
+      "X": 10,
+      "Y": -65,
+      "Z": 45
+    },
+    "RadiusCm": 50,
+    "Prompt": "Sit down",
+    "Examine": "",
+    "Sound": "",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_7_peeped\"},{\"not\":{\"flag\":\"1_7_dozed\"}}]}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.sit\"}]",
+    "ConditionRow": "1_7__1_7_sit__Condition__0",
+    "ActionCount": 1
+  },
+  {
+    "Name": "1_7__1_7_plug",
+    "Scene": "1_7",
+    "Id": "1_7_plug",
+    "Mark": "apt_charger",
+    "Location": {
+      "X": -233,
+      "Y": 245,
+      "Z": 34
+    },
+    "RadiusCm": 14,
+    "Prompt": "Pull the plug",
+    "Examine": "",
+    "Sound": "sfx.apt.plug.yank",
+    "Arms": "",
+    "Condition": "{\"all\":[{\"flag\":\"1_7_suit_on\"},{\"not\":{\"flag\":\"1_7_unplugged\"}}]}",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.plug\"}]",
+    "ConditionRow": "1_7__1_7_plug__Condition__0",
+    "ActionCount": 1
   }
 ]

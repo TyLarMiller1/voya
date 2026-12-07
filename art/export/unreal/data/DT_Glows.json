@@ -61,7 +61,71 @@
       "Z": 0
     },
     "Brightness": 1,
-    "Note": "the bedroom window's grey in the closet doorway, on the carpet"
+    "Note": "the bedroom window's grey in the closet doorway, on the carpet (up with the dawn over the first shot: p2.ts setDawn)"
+  },
+  {
+    "Name": "p2__closet_rake__0",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "closet_rake",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#cfd2d0",
+    "Opacity": 0.16,
+    "Falloff": "streak",
+    "Location": {
+      "X": 755.5,
+      "Y": 36,
+      "Z": 105
+    },
+    "SizeCm": {
+      "X": 55,
+      "Y": 150
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Note": "the west window's low dawn raking across the closet's right leaf and the wall beside it (the left leaf stands at its crack); 30 % of it at first light, all of it once the dawn is up (tuning dawnRise; ART r10 #4)"
+  },
+  {
+    "Name": "p2__closet_rake__1",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "closet_rake",
+    "Variant": "",
+    "Quad": 1,
+    "Color": "#cfd2d0",
+    "Opacity": 0.16,
+    "Falloff": "streak",
+    "Location": {
+      "X": 762,
+      "Y": 95,
+      "Z": 115
+    },
+    "SizeCm": {
+      "X": 50,
+      "Y": 110
+    },
+    "Normal": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.7,
+    "Note": "the west window's low dawn raking across the closet's right leaf and the wall beside it (the left leaf stands at its crack); 30 % of it at first light, all of it once the dawn is up (tuning dawnRise; ART r10 #4)"
   },
   {
     "Name": "p2__shaft_floor__0",
@@ -70,17 +134,17 @@
     "Id": "shaft_floor",
     "Variant": "",
     "Quad": 0,
-    "Color": "#9fb0c4",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Color": "#a4b4c6",
+    "Opacity": 0.42,
+    "Falloff": "streak",
     "Location": {
-      "X": -60,
-      "Y": -2,
+      "X": -40.2,
+      "Y": -34.4,
       "Z": 0.5
     },
     "SizeCm": {
-      "X": 190,
-      "Y": 130
+      "X": 44,
+      "Y": 96
     },
     "Normal": {
       "X": 0,
@@ -88,12 +152,108 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0.9707,
+      "Y": -0.2402,
       "Z": 0
     },
     "Brightness": 1,
-    "Note": "the south-east window's shaft where it lands: the two dead sets lie in it (ART r6 #5)"
+    "Note": "the south-east window's shaft where it lands: the window's four panes laid long across the boards along the beam (window to the sets), the mullion and the transom as soft dark gaps, brightest where it falls on the two dead sets and fainter toward the window (streak falloff: soft edges; ART r10 #3: a radial pool read as an unmotivated white ellipse)"
+  },
+  {
+    "Name": "p2__shaft_floor__1",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "shaft_floor",
+    "Variant": "",
+    "Quad": 1,
+    "Color": "#a4b4c6",
+    "Opacity": 0.42,
+    "Falloff": "streak",
+    "Location": {
+      "X": -28.2,
+      "Y": 14.2,
+      "Z": 0.5
+    },
+    "SizeCm": {
+      "X": 44,
+      "Y": 96
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0.9707,
+      "Y": -0.2402,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the south-east window's shaft where it lands: the window's four panes laid long across the boards along the beam (window to the sets), the mullion and the transom as soft dark gaps, brightest where it falls on the two dead sets and fainter toward the window (streak falloff: soft edges; ART r10 #3: a radial pool read as an unmotivated white ellipse)"
+  },
+  {
+    "Name": "p2__shaft_floor__2",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "shaft_floor",
+    "Variant": "",
+    "Quad": 2,
+    "Color": "#a4b4c6",
+    "Opacity": 0.42,
+    "Falloff": "streak",
+    "Location": {
+      "X": -161.6,
+      "Y": -4.3,
+      "Z": 0.5
+    },
+    "SizeCm": {
+      "X": 44,
+      "Y": 140
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0.9707,
+      "Y": -0.2402,
+      "Z": 0
+    },
+    "Brightness": 0.62,
+    "Note": "the south-east window's shaft where it lands: the window's four panes laid long across the boards along the beam (window to the sets), the mullion and the transom as soft dark gaps, brightest where it falls on the two dead sets and fainter toward the window (streak falloff: soft edges; ART r10 #3: a radial pool read as an unmotivated white ellipse)"
+  },
+  {
+    "Name": "p2__shaft_floor__3",
+    "OwnerKind": "scene",
+    "Owner": "p2",
+    "Id": "shaft_floor",
+    "Variant": "",
+    "Quad": 3,
+    "Color": "#a4b4c6",
+    "Opacity": 0.42,
+    "Falloff": "streak",
+    "Location": {
+      "X": -149.6,
+      "Y": 44.2,
+      "Z": 0.5
+    },
+    "SizeCm": {
+      "X": 44,
+      "Y": 140
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0.9707,
+      "Y": -0.2402,
+      "Z": 0
+    },
+    "Brightness": 0.62,
+    "Note": "the south-east window's shaft where it lands: the window's four panes laid long across the boards along the beam (window to the sets), the mullion and the transom as soft dark gaps, brightest where it falls on the two dead sets and fainter toward the window (streak falloff: soft edges; ART r10 #3: a radial pool read as an unmotivated white ellipse)"
   },
   {
     "Name": "p2__shaft_air__0",
@@ -111,17 +271,17 @@
       "Z": 105
     },
     "SizeCm": {
-      "X": 80,
+      "X": 95,
       "Y": 300
     },
     "Normal": {
-      "X": -0.6481,
-      "Y": 0,
+      "X": -0.6291,
+      "Y": 0.1557,
       "Z": -0.7615
     },
     "Up": {
-      "X": -0.7615,
-      "Y": 0,
+      "X": -0.7392,
+      "Y": 0.1829,
       "Z": 0.6481
     },
     "Brightness": 1,
@@ -190,6 +350,166 @@
     },
     "Brightness": 1,
     "Note": "the street lamp's sodium pool on the far pavement (the figure stands in it in 1.5)"
+  },
+  {
+    "Name": "1_7__bleed_east__0",
+    "OwnerKind": "scene",
+    "Owner": "1_7",
+    "Id": "bleed_east",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#a8c4d8",
+    "Opacity": 0.2,
+    "Falloff": "radial",
+    "Location": {
+      "X": -120,
+      "Y": 297.5,
+      "Z": 130
+    },
+    "SizeCm": {
+      "X": 90,
+      "Y": 105
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Note": "a neighbour's chest screen through the east wall: cold static light on the plaster at chest height, as if someone stood just behind it facing in"
+  },
+  {
+    "Name": "1_7__bleed_south__0",
+    "OwnerKind": "scene",
+    "Owner": "1_7",
+    "Id": "bleed_south",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#9cb8cc",
+    "Opacity": 0.17,
+    "Falloff": "radial",
+    "Location": {
+      "X": -238.5,
+      "Y": -80,
+      "Z": 130
+    },
+    "SizeCm": {
+      "X": 85,
+      "Y": 100
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Note": "through the landing wall, between the bathroom door and the console table"
+  },
+  {
+    "Name": "1_7__bleed_west__0",
+    "OwnerKind": "scene",
+    "Owner": "1_7",
+    "Id": "bleed_west",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#b0c6d4",
+    "Opacity": 0.14,
+    "Falloff": "radial",
+    "Location": {
+      "X": -68,
+      "Y": -298.5,
+      "Z": 150
+    },
+    "SizeCm": {
+      "X": 80,
+      "Y": 95
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Note": "over the TV, between the cabinet and the bookshelf: the last to come"
+  },
+  {
+    "Name": "1_7__suit_spill__0",
+    "OwnerKind": "scene",
+    "Owner": "1_7",
+    "Id": "suit_spill",
+    "Variant": "",
+    "Quad": 0,
+    "Color": "#b4c8d0",
+    "Opacity": 0.3,
+    "Falloff": "radial",
+    "Location": {
+      "X": -175,
+      "Y": 255,
+      "Z": 0.8
+    },
+    "SizeCm": {
+      "X": 160,
+      "Y": 140
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "her suit's static thrown on the boards and the east wall by the hook while it plays"
+  },
+  {
+    "Name": "1_7__suit_spill__1",
+    "OwnerKind": "scene",
+    "Owner": "1_7",
+    "Id": "suit_spill",
+    "Variant": "",
+    "Quad": 1,
+    "Color": "#b4c8d0",
+    "Opacity": 0.3,
+    "Falloff": "radial",
+    "Location": {
+      "X": -190,
+      "Y": 297.5,
+      "Z": 120
+    },
+    "SizeCm": {
+      "X": 120,
+      "Y": 130
+    },
+    "Normal": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 1,
+    "Note": "her suit's static thrown on the boards and the east wall by the hook while it plays"
   },
   {
     "Name": "title_main__sign_pool__0",
@@ -1352,6 +1672,710 @@
     "Quad": 0,
     "Color": "#ffb060",
     "Opacity": 0.28,
+    "Falloff": "radial",
+    "Location": {
+      "X": 215,
+      "Y": -255,
+      "Z": 77.2
+    },
+    "SizeCm": {
+      "X": 70,
+      "Y": 50
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__tv__dawn__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "tv",
+    "Variant": "dawn",
+    "Quad": 0,
+    "Color": "#6f9fdc",
+    "Opacity": 0.15,
+    "Falloff": "radial",
+    "Location": {
+      "X": 10,
+      "Y": -195,
+      "Z": 1.2
+    },
+    "SizeCm": {
+      "X": 190,
+      "Y": 170
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__window__dawn__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "window",
+    "Variant": "dawn",
+    "Quad": 0,
+    "Color": "#8e9aa6",
+    "Opacity": 0.08,
+    "Falloff": "radial",
+    "Location": {
+      "X": 185,
+      "Y": -30,
+      "Z": 0.8
+    },
+    "SizeCm": {
+      "X": 200,
+      "Y": 130
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "the grey sky's patch under the window"
+  },
+  {
+    "Name": "apartment__blinds__dawn__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 0,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 115.3,
+      "Y": -44.3,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 49,
+      "Y": 19.9
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__1",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 1,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 97.8,
+      "Y": -16.3,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 7,
+      "Y": 54.7
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__2",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 2,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 92.8,
+      "Y": -9.5,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 6.5,
+      "Y": 64.7
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__3",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 3,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 92.8,
+      "Y": 28,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 62.6,
+      "Y": 64.7
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__4",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 4,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": -20.4,
+      "Y": 31.4,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 79,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__5",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 5,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": -10.4,
+      "Y": 33.5,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 72,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__6",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 6,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": -0.4,
+      "Y": 32.1,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 72,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__7",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 7,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 9.6,
+      "Y": 30.7,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 72,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__8",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 8,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 19.5,
+      "Y": 29.3,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 72,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__9",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 9,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 29.5,
+      "Y": 27.9,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 72,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__10",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 10,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 39.5,
+      "Y": 26.5,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 72,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__11",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 11,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 49.5,
+      "Y": 25.1,
+      "Z": 0.4
+    },
+    "SizeCm": {
+      "X": 72,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.9,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__12",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 12,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 38.7,
+      "Y": -58.4,
+      "Z": 47
+    },
+    "SizeCm": {
+      "X": 14,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.8,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__13",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 13,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 48.7,
+      "Y": -59.8,
+      "Z": 47
+    },
+    "SizeCm": {
+      "X": 14,
+      "Y": 5
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.8,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__14",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 14,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 103.5,
+      "Y": -47.9,
+      "Z": 21.2
+    },
+    "SizeCm": {
+      "X": 53.8,
+      "Y": 26.3
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.85,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__15",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 15,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 103.5,
+      "Y": -47.9,
+      "Z": 58.4
+    },
+    "SizeCm": {
+      "X": 53.8,
+      "Y": 3.2
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.8,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__16",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 16,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 103.5,
+      "Y": -47.9,
+      "Z": 50.9
+    },
+    "SizeCm": {
+      "X": 53.8,
+      "Y": 3.9
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.8,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__blinds__dawn__17",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "blinds",
+    "Variant": "dawn",
+    "Quad": 17,
+    "Color": "#9aa6b2",
+    "Opacity": 0.1,
+    "Falloff": "flat",
+    "Location": {
+      "X": 103.5,
+      "Y": -47.9,
+      "Z": 43
+    },
+    "SizeCm": {
+      "X": 53.8,
+      "Y": 3.9
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.8,
+    "Note": "dawn: the blind's bars on the boards, soft and cold (the same slats as the morning's sun, the sky's grey through them)"
+  },
+  {
+    "Name": "apartment__door__dawn__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "door",
+    "Variant": "dawn",
+    "Quad": 0,
+    "Color": "#d89850",
+    "Opacity": 0.08,
+    "Falloff": "radial",
+    "Location": {
+      "X": -237,
+      "Y": 165,
+      "Z": 0.6
+    },
+    "SizeCm": {
+      "X": 80,
+      "Y": 12
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Note": ""
+  },
+  {
+    "Name": "apartment__lamp__dawn__0",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "lamp",
+    "Variant": "dawn",
+    "Quad": 0,
+    "Color": "#ffb060",
+    "Opacity": 0.22,
     "Falloff": "radial",
     "Location": {
       "X": 215,

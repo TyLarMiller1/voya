@@ -26,7 +26,7 @@ export type AudioSynthName =
   | 'mainsHum' | 'tubeBuzz' | 'rainDistant' | 'sirenDistant' | 'tvHiss' | 'tvHissFlat' | 'screenHiss' | 'radioStatic' | 'radioHiss'
   | 'tuningCarrier' | 'tvWarp' | 'endDrone' | 'windStreet' | 'windHouse' | 'wires' | 'trafficStreet' | 'trafficHouse' | 'trafficShop'
   | 'cityApt' | 'roomApt' | 'fridgeHum' | 'fridgeApt' | 'shopHum' | 'tvHum' | 'sizzle' | 'simmer' | 'clockTock' | 'suitWarn' | 'bottleDown'
-  | 'suitHum' | 'suitOn' | 'glassSlam' | 'stalkerStep' | 'arcBuzz'
+  | 'suitHum' | 'suitOn' | 'glassSlam' | 'stalkerStep' | 'arcBuzz' | 'knockSlow' | 'plugYank'
   // nightFoley.ts (NIGHT_LEVELS: 1.5 / 1.6)
   | 'kettleBoil' | 'teaPour' | 'lineSteps' | 'lineAttack' | 'callEnded';
 /**
@@ -1307,6 +1307,8 @@ export interface UiText {
     phoneDialing: string;
     phoneConnected: string;
     phoneMissed: string;
+    /** A call Leah made that rang out (Hud.showPhone 'noAnswer'; 1.7's redials). */
+    phoneNoAnswer?: string;
     /** The end scene's card (src/scenes/endCard.ts). */
     endThanks: string;
     /** The new-message word: the in-hand phone's notify page (okoyeShop) and the message plate's spoken label (Hud.showMessage). */
