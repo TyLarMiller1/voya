@@ -784,6 +784,16 @@
    "sha1": "219994f3c70dbb0f915a28a91b8b5abc4dca7297"
   },
   {
+   "id": "sfx.fuse.switch",
+   "synth": "switchClick",
+   "loop": false,
+   "seconds": 0.14,
+   "lufsM": -30.1,
+   "lufsS": -38.9,
+   "peakDb": -12.6,
+   "sha1": "86f8835f2e38e56f21904d80a809620067bf0213"
+  },
+  {
    "id": "sfx.scare.slam",
    "synth": "glassSlam",
    "loop": false,

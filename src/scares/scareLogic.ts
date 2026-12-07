@@ -9,10 +9,10 @@ import * as THREE from 'three';
 export const SCARE_DEFAULTS = {
   staticCutout: { seconds: 2.6, back: 1.4, bedDb: -18 },
   // a failing contact: a stutter, two short deaths, a surge, a long death and back
-  flicker: { pattern: 'mmamammmaamamaaaaamzmaaaaaaaammm', rate: 12, sound: 'sfx.scare.arc', volume: 0.5, end: 'on' as 'on' | 'off' },
-  windowSlam: { hold: 1.4, shudder: 0.014, sound: 'sfx.scare.slam', volume: 1 },
+  flicker: { pattern: 'mmamammmaamamaaaaamzmaaaaaaaammm', rate: 12, sound: 'sfx.scare.arc', volume: 0.9, end: 'on' as 'on' | 'off' },
+  windowSlam: { hold: 1.4, shudder: 0.014, sound: 'sfx.scare.slam', volume: 0.6 },
   reflection: { behind: 1.1, delay: 0, hold: 6, cone: 24, range: 4.5 },
-  footstepsStop: { distance: 4.5, lag: 0.14, after: 1, minSteps: 6, maxSeconds: 40, sound: 'sfx.scare.step', volume: 0.55 },
+  footstepsStop: { distance: 4.5, lag: 0.14, after: 1, minSteps: 6, maxSeconds: 40, sound: 'sfx.scare.step', volume: 0.9 },
 } as const;
 
 /** Every scare kind: how long its static cut-out holds the picture dark, at `t` s: 0 dead .. 1 back. */

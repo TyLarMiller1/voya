@@ -289,7 +289,7 @@
           "pos": [0.3, 1.3, -0.45],
           "size": [1.4, 2.6, 1.4],
           "once": true,
-          "if": null,
+          "if": { "flag": "test_scares" },
           "actions": [
             {
               "do": "scare",
@@ -303,7 +303,7 @@
           "pos": [0, 1.3, -12.6],
           "size": [2.2, 2.6, 0.8],
           "once": true,
-          "if": null,
+          "if": { "flag": "test_scares" },
           "actions": [
             {
               "do": "scare",
@@ -317,7 +317,7 @@
           "pos": [-3.8, 1.3, 3.0],
           "size": [1.8, 2.6, 2.0],
           "once": true,
-          "if": null,
+          "if": { "flag": "test_scares" },
           "actions": [
             {
               "do": "scare",
@@ -331,7 +331,7 @@
           "pos": [3.9, 1.3, 1.5],
           "size": [2.0, 2.6, 2.0],
           "once": true,
-          "if": null,
+          "if": { "flag": "test_scares" },
           "actions": [
             {
               "do": "scare",
@@ -345,7 +345,7 @@
           "pos": [2.2, 1.3, 3.35],
           "size": [1.4, 2.6, 1.1],
           "once": true,
-          "if": null,
+          "if": { "flag": "test_scares" },
           "actions": [
             {
               "do": "scare",
@@ -382,6 +382,21 @@
           "radius": 0.6,
           "prompt": "Locked",
           "sound": "sfx.door.locked"
+        },
+        {
+          "id": "test_fuse",
+          "pos": [-4.88, 1.05, 2.4],
+          "radius": 0.35,
+          "prompt": "Throw the switch",
+          "sound": "sfx.fuse.switch",
+          "if": { "not": { "flag": "test_scares" } },
+          "actions": [
+            {
+              "do": "flag",
+              "key": "test_scares",
+              "value": true
+            }
+          ]
         }
       ],
       "lightZones": [

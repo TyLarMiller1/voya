@@ -352,6 +352,28 @@
     "Auto": false
   },
   {
+    "Name": "test_room__test_fuse__Actions__0",
+    "OwnerTable": "DT_Interactables",
+    "Owner": "test_room__test_fuse",
+    "List": "Actions",
+    "Index": 0,
+    "Do": "flag",
+    "Id": "",
+    "Flag": "test_scares",
+    "ValueIsNumber": false,
+    "BoolValue": true,
+    "NumberValue": 0,
+    "Event": "",
+    "Sequence": "",
+    "Asset": "",
+    "Spawn": "",
+    "FadeOut": -1,
+    "FadeIn": -1,
+    "PayloadJson": "",
+    "On": false,
+    "Auto": false
+  },
+  {
     "Name": "p1__p1_closet__Actions__0",
     "OwnerTable": "DT_Triggers",
     "Owner": "p1__p1_closet",

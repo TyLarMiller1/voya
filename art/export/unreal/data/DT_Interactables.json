@@ -40,6 +40,26 @@
     "ActionCount": 0
   },
   {
+    "Name": "test_room__test_fuse",
+    "Scene": "test_room",
+    "Id": "test_fuse",
+    "Mark": "",
+    "Location": {
+      "X": -240,
+      "Y": -488,
+      "Z": 105
+    },
+    "RadiusCm": 35,
+    "Prompt": "Throw the switch",
+    "Examine": "",
+    "Sound": "sfx.fuse.switch",
+    "Arms": "",
+    "Condition": "{\"not\":{\"flag\":\"test_scares\"}}",
+    "Actions": "[{\"do\":\"flag\",\"key\":\"test_scares\",\"value\":true}]",
+    "ConditionRow": "test_room__test_fuse__Condition__0",
+    "ActionCount": 1
+  },
+  {
     "Name": "p1__p1_crt",
     "Scene": "p1",
     "Id": "p1_crt",

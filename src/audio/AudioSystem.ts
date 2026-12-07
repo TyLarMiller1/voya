@@ -757,6 +757,8 @@ export class AudioSystem implements System {
   /** Every other effects-bus sound (beds, foley; not Leah's body, threats or scares), dry and wet: setBedCut. */
   private sfxBed!: GainNode;
   private sfxBedWet!: GainNode;
+  /** The room's tail, cut with the bed (setBedCut): the cut-out's dead air has no reverb left hanging in it. */
+  private reverbCut!: GainNode;
   private bedCutLevel = 1;
   /** Menu sounds' own context (made in a gesture): not suspended with the game's, so a paused game's menus still click. */
   private uiCtx: AudioContext | null = null;
@@ -891,6 +893,9 @@ export class AudioSystem implements System {
     this.reverbIn.delayTime.value = REVERB_PREDELAY;
     this.reverbReturn = mk();
     this.reverbReturn.gain.value = this.reverbNow.wet;
+    this.reverbCut = mk();
+    this.reverbCut.gain.value = this.bedCutLevel;
+    this.reverbCut.connect(this.reverbReturn);
     // effects + reverb return -> gameplay ceiling -> master (voice and music go straight to the master)
     const ceiling = makeStepClipper(c, GAMEPLAY_KNEE_DB, GAMEPLAY_CEIL_DB);
     ceiling.output.connect(this.master);
@@ -1720,7 +1725,8 @@ export class AudioSystem implements System {
   /**
    * The effects bus's other sounds (scene beds, foley, one-shots; not Leah's steps, breath and
    * body, not the threats and not the scares) at `level` (1 normal .. 0), over `fadeSec`: the
-   * static cut-out's dead air, in which only her own steps and breath are left. Music and voice
+   * static cut-out's dead air, in which only her own steps and breath are left, dry (the room's
+   * reverb return is cut with it). Music and voice
    * are untouched. Scene exit puts it back to 1.
    */
   setBedCut(level: number, fadeSec = 0): void {
@@ -1730,6 +1736,8 @@ export class AudioSystem implements System {
     const t = this.c.currentTime;
     ramp(this.sfxBed.gain, v, t, Math.max(0.005, fadeSec));
     ramp(this.sfxBedWet.gain, v, t, Math.max(0.005, fadeSec));
+    // the room's tail too (every send, hers included): the silence is dead air, not a decay
+    ramp(this.reverbCut.gain, v, t, Math.max(0.005, fadeSec));
   }
 
   /** The bed cut level now (setBedCut). */
@@ -1842,7 +1850,7 @@ export class AudioSystem implements System {
       conv.buffer = makeReverbIR(this.c, { rt60: roundRt60(rt60), early });
       const gain = this.c.createGain();
       gain.gain.value = 0;
-      conv.connect(gain).connect(this.reverbReturn);
+      conv.connect(gain).connect(this.reverbCut);
       room = { conv, gain, connected: false, idleAt: Infinity };
       this.rooms.set(key, room);
       this.roomList.push(room);

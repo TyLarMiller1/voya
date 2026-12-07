@@ -76,6 +76,7 @@ sfx.suit.on,[Her suit's screen hisses on],2.5,info,False,0
 sfx.suit.off,[Her suit's screen dies],2,info,False,0
 sfx.scare.cutout,[The static cuts out. Silence],2.5,threat,False,0
 sfx.scare.arc,[The light buzzes and stutters],2.5,info,False,0
+sfx.fuse.switch,[A switch clunks over],2,info,False,0
 sfx.scare.slam,[Something slams into the window],2.5,threat,False,0
 sfx.scare.steps,[Footsteps behind],3,threat,False,0
 sfx.scare.steps.stop,[The footsteps stop],2.5,threat,False,0

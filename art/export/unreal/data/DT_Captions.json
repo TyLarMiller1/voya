@@ -616,6 +616,14 @@
     "CooldownSeconds": 0
   },
   {
+    "Name": "sfx.fuse.switch",
+    "Text": "[A switch clunks over]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
     "Name": "sfx.scare.slam",
     "Text": "[Something slams into the window]",
     "Seconds": 2.5,
