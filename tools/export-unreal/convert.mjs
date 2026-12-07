@@ -1572,10 +1572,10 @@ export const SCARE_COLUMNS = {
 /** src/scares/scareLogic.ts SCARE_DEFAULTS (tests/exportUnreal.test.ts checks they match). */
 export const SCARE_DEFAULTS = {
   staticCutout: { seconds: 2.6, back: 1.4, bedDb: -18 },
-  flicker: { pattern: 'mmamammmaamamaaaaamzmaaaaaaaammm', rate: 12, sound: 'sfx.scare.arc', volume: 0.5, end: 'on' },
-  windowSlam: { hold: 1.4, shudder: 0.014, sound: 'sfx.scare.slam', volume: 1 },
+  flicker: { pattern: 'mmamammmaamamaaaaamzmaaaaaaaammm', rate: 12, sound: 'sfx.scare.arc', volume: 0.9, end: 'on' },
+  windowSlam: { hold: 1.4, shudder: 0.014, sound: 'sfx.scare.slam', volume: 0.6 },
   reflection: { behind: 1.1, delay: 0, hold: 6, cone: 24, range: 4.5 },
-  footstepsStop: { distance: 4.5, lag: 0.14, after: 1, minSteps: 6, maxSeconds: 40, sound: 'sfx.scare.step', volume: 0.55 },
+  footstepsStop: { distance: 4.5, lag: 0.14, after: 1, minSteps: 6, maxSeconds: 40, sound: 'sfx.scare.step', volume: 0.9 },
 };
 
 /** DT_Scares: one row per scares.json instance (every kind's columns; the ones a kind does not use are 0 / ""). */

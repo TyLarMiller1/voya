@@ -222,6 +222,7 @@
     "sfx.suit.off": {"text": "[Her suit's screen dies]", "seconds": 2, "priority": "info"},
     "sfx.scare.cutout": {"text": "[The static cuts out. Silence]", "seconds": 2.5, "priority": "threat"},
     "sfx.scare.arc": {"text": "[The light buzzes and stutters]", "seconds": 2.5, "priority": "info"},
+    "sfx.fuse.switch": {"text": "[A switch clunks over]", "seconds": 2, "priority": "info"},
     "sfx.scare.slam": {"text": "[Something slams into the window]", "seconds": 2.5, "priority": "threat"},
     "sfx.scare.steps": {"text": "[Footsteps behind]", "seconds": 3, "priority": "threat"},
     "sfx.scare.steps.stop": {"text": "[The footsteps stop]", "seconds": 2.5, "priority": "threat"}

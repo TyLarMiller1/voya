@@ -1895,9 +1895,9 @@
     "PlaceholderKind": "synth",
     "PlaceholderSynth": "knockSlow",
     "PlaceholderParams": "",
-    "LufsM": 0,
-    "LufsS": 0,
-    "PeakDb": 0
+    "LufsM": -21,
+    "LufsS": -25.4,
+    "PeakDb": -7.2
   },
   {
     "Name": "sfx.apt.plug.yank",
@@ -1914,9 +1914,9 @@
     "PlaceholderKind": "synth",
     "PlaceholderSynth": "plugYank",
     "PlaceholderParams": "",
-    "LufsM": 0,
-    "LufsS": 0,
-    "PeakDb": 0
+    "LufsM": -27,
+    "LufsS": -35.8,
+    "PeakDb": -12.5
   },
   {
     "Name": "sfx.apt.suit.wake",
@@ -1933,9 +1933,9 @@
     "PlaceholderKind": "synth",
     "PlaceholderSynth": "suitWarn",
     "PlaceholderParams": "",
-    "LufsM": 0,
-    "LufsS": 0,
-    "PeakDb": 0
+    "LufsM": -22,
+    "LufsS": -30.3,
+    "PeakDb": -8.3
   },
   {
     "Name": "sfx.apt.suit.burst",
@@ -1952,9 +1952,9 @@
     "PlaceholderKind": "synth",
     "PlaceholderSynth": "suitBurst",
     "PlaceholderParams": "",
-    "LufsM": 0,
-    "LufsS": 0,
-    "PeakDb": 0
+    "LufsM": -15,
+    "LufsS": -21.7,
+    "PeakDb": -7.7
   },
   {
     "Name": "sfx.apt.suit.static",
@@ -1990,9 +1990,9 @@
     "PlaceholderKind": "synth",
     "PlaceholderSynth": "tvOff",
     "PlaceholderParams": "",
-    "LufsM": 0,
-    "LufsS": 0,
-    "PeakDb": 0
+    "LufsM": -22.1,
+    "LufsS": -30.9,
+    "PeakDb": -7.6
   },
   {
     "Name": "sfx.apt.landing.buzz",
@@ -2009,9 +2009,9 @@
     "PlaceholderKind": "synth",
     "PlaceholderSynth": "tubeBuzz",
     "PlaceholderParams": "",
-    "LufsM": 0,
-    "LufsS": 0,
-    "PeakDb": 0
+    "LufsM": -15.6,
+    "LufsS": -16.1,
+    "PeakDb": -12
   },
   {
     "Name": "sfx.apt.neighbours",
@@ -2047,9 +2047,9 @@
     "PlaceholderKind": "synth",
     "PlaceholderSynth": "birdsMorning",
     "PlaceholderParams": "",
-    "LufsM": 0,
-    "LufsS": 0,
-    "PeakDb": 0
+    "LufsM": -9.5,
+    "LufsS": -15,
+    "PeakDb": -4.7
   },
   {
     "Name": "amb.apt.night.sirens",
@@ -2066,9 +2066,9 @@
     "PlaceholderKind": "synth",
     "PlaceholderSynth": "sirenDistant",
     "PlaceholderParams": "",
-    "LufsM": 0,
-    "LufsS": 0,
-    "PeakDb": 0
+    "LufsM": -6.8,
+    "LufsS": -9.2,
+    "PeakDb": -5.5
   },
   {
     "Name": "sfx.apt.photo.touch",
@@ -2696,6 +2696,25 @@
     "LufsM": -19.4,
     "LufsS": -28.1,
     "PeakDb": -4.7
+  },
+  {
+    "Name": "sfx.fuse.switch",
+    "Src": "",
+    "Wave": "SW_Sfx_Fuse_Switch",
+    "Cue": "S_Sfx_Fuse_Switch",
+    "Bus": "sfx",
+    "SoundClass": "SC_SFX",
+    "Loop": false,
+    "HasVary": true,
+    "VaryPitch": 0.04,
+    "VaryGainDb": 1,
+    "CaptionId": "sfx.fuse.switch",
+    "PlaceholderKind": "synth",
+    "PlaceholderSynth": "switchClick",
+    "PlaceholderParams": "",
+    "LufsM": -30.1,
+    "LufsS": -38.9,
+    "PeakDb": -12.6
   },
   {
     "Name": "sfx.scare.slam",

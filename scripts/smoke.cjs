@@ -9114,6 +9114,8 @@ async function ps1Materials(browser) {
         r.traverse((o) => {
           if (!o.material) return;
           for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+            // a utility pass that draws no colour (the scare library's stencil mask / depth reset) is not a surface
+            if (m.colorWrite === false) continue;
             const key = typeof m.customProgramCacheKey === 'function' ? m.customProgramCacheKey() : '';
             if (key !== 'ps1-gouraud') out.add(`${m.type}:${o.name || o.parent?.name || '?'}`);
           }
@@ -9325,6 +9327,72 @@ async function benchRoute(browser) {
 }
 
 /**
+ * Leah's suit seen from inside (ctx.suit, src/suit): in the test room (scenes.json suit.toggle) Q
+ * switches it on: the band slides into view with a caption, its level and hum follow the figure's
+ * distance (ThreatPresence), a flicker's jolt is a third under REDUCE FLASHING, a cutscene camera
+ * takes the box out of view, and Q switches it off again.
+ */
+async function suitOverlay(browser) {
+  const page = await newPage(browser, 'suit');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=test_room`);
+  const ok = await inPlay(page);
+  const off = ok ? await page.evaluate(() => ({ on: window.__game.suit.isOn, view: window.__game.renderer.suitView, toggle: window.__game.suit.canToggle })) : null;
+  if (ok) await page.keyboard.press('KeyQ');
+  const up = ok && (await until(page, () => window.__game.suit.isOn && window.__game.renderer.suitView > 0.99 && window.__game.suit.powerNow >= 1));
+  const on = ok
+    ? await page.evaluate(() => ({ level: window.__game.suit.level, caption: window.__game.hud.captionsShown.some((c) => c.text === "[Her suit's screen hisses on]") }))
+    : null;
+  check('suit: off on entry; Q (suit.toggle) switches it on: the band slides into view, captioned', !!off && !off.on && off.view === 0 && off.toggle && up && on.level > 0.2 && on.caption, JSON.stringify({ off, up, on }));
+  if (ok) await shot(page, 'suit-on.png');
+  // the nearest eater pulls it: 2 m from the figure vs the spawn
+  const threat = ok
+    ? await page.evaluate(async () => {
+        const g = window.__game;
+        const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        const far = g.suit.threat;
+        g.player.teleport([0.42, 0, -5.6], 0);
+        await fr(6);
+        const near = g.suit.threat;
+        const shader = g.renderer.suitLevel;
+        g.player.teleport([0, 0, 3], 0);
+        await fr(6);
+        return { far, near, shader, back: g.suit.threat };
+      })
+    : null;
+  check('suit: its threat follows the figure (2 m: strong; back at the spawn: low) and reaches the shader', !!threat && threat.near > 0.6 && threat.far < 0.4 && threat.back < 0.4 && threat.shader > 0, JSON.stringify(threat));
+  // REDUCE FLASHING: a flicker's jolt is at most a third
+  const calm = ok
+    ? await page.evaluate(async () => {
+        const g = window.__game;
+        const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        // several flickers, every frame sampled (a slow software frame can step over one's crest)
+        const peak = async () => {
+          let m = 0;
+          for (let k = 0; k < 6; k++) {
+            g.suit.flicker();
+            for (let i = 0; i < 30; i++) {
+              await fr(1);
+              m = Math.max(m, g.suit.jolt);
+            }
+          }
+          return m;
+        };
+        const loud = await peak();
+        g.settings.set('reduceFlashing', true);
+        const quiet = await peak();
+        g.settings.set('reduceFlashing', false);
+        return { loud, quiet };
+      })
+    : null;
+  check('suit: a flicker tears the band; REDUCE FLASHING keeps its jolt to a third', !!calm && calm.loud > 0.4 && calm.quiet <= 0.31 && calm.quiet > 0, JSON.stringify(calm));
+  if (ok) await page.keyboard.press('KeyQ');
+  const down = ok && (await until(page, () => !window.__game.suit.isOn && window.__game.renderer.suitView === 0));
+  check('suit: Q again switches it off (band gone)', down);
+  check('no console errors (suit overlay)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * 1.5 "The Two A.M. Call" (src/scenes/twoAmCall.ts, apartmentNight/): the opening plays and
  * skips into play within budget; the phone rings on the coffee table and the call is on
  * speaker (DialogueSystem.speakerSource at the phone); F answers and the routine's objectives
@@ -9403,6 +9471,135 @@ async function nightTwoAmCall(browser) {
   const ended = await until(page, (id) => window.__requested === id, expected);
   check(`1_5: the couch ends the night toward "${expected}"`, ended);
   check('no console errors (1_5)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * The scare library (ctx.scares, src/scares): every kind, played by its test-room volume
+ * (scenes.json test_scare_*, armed by the fuse box's switch: flag test_scares).
+ */
+async function scareLibrary(browser) {
+  const page = await newPage(browser, 'scares');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=test_room`);
+  const ok = await inPlay(page);
+  const caps = () => page.evaluate(() => window.__game.hud.captionsShown.map((c) => c.text));
+  // unarmed: a volume does nothing; the fuse switch arms them
+  const armed = ok
+    ? await page.evaluate(async () => {
+        const g = window.__game;
+        const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        window.__scareLog = [];
+        g.events.on('scare:start', (e) => window.__scareLog.push(['start', e.id, e.jump]));
+        g.events.on('scare:end', (e) => window.__scareLog.push(['end', e.id, e.completed]));
+        g.player.teleport([0.3, 0, -0.45], 0);
+        await fr(6);
+        const before = g.scares.isRunning();
+        // at the basin, facing the fuse box on the west wall (outside the window's volume)
+        g.player.teleport([-4.0, 0, 1.6], 132);
+        g.player.pitch = -0.43;
+        await fr(3);
+        return { before };
+      })
+    : null;
+  const focused = ok && (await until(page, () => window.__game.interaction.target?.id === 'test_fuse'));
+  if (focused) await page.keyboard.press('KeyE');
+  if (ok) await until(page, () => window.__game.flags.get('test_scares') === true);
+  if (armed) {
+    armed.focused = focused;
+    armed.flag = await page.evaluate(() => window.__game.flags.get('test_scares') === true);
+    armed.caption = (await caps()).includes('[A switch clunks over]');
+  }
+  check('scares: the test-room volumes are armed by the fuse switch (none plays before)', !!armed && !armed.before && armed.focused && armed.flag && armed.caption, JSON.stringify(armed));
+
+  // flicker: under the bulb
+  if (ok) await page.evaluate(() => window.__game.player.teleport([0.3, 0, -0.45], 0));
+  const fl = ok
+    ? await page.evaluate(async () => {
+        const g = window.__game;
+        const sc = g.scenes.current;
+        const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        await fr(2);
+        const running = g.scares.isRunning('test_flicker');
+        let dark = 1, surge = 0;
+        for (let i = 0; i < 400 && g.scares.isRunning('test_flicker'); i++) {
+          await fr(1);
+          dark = Math.min(dark, sc.bulb.intensity / sc.bulbPower);
+          surge = Math.max(surge, g.scares.levelOf('test_bulb'));
+        }
+        return { running, dark, surge, after: g.scares.levelOf('test_bulb'), done: !g.scares.isRunning('test_flicker') };
+      })
+    : null;
+  check('scare flicker: the bulb dies and surges through its pattern, then is back to normal', !!fl && fl.running && fl.dark < 0.1 && fl.after === 1 && fl.done, JSON.stringify(fl));
+
+  // windowSlam: at the basin under the window, looking up at it
+  if (ok) await page.evaluate(() => { const g = window.__game; g.player.teleport([-3.8, 0, 2.6], 180); g.player.pitch = 0.45; });
+  const slamUp = ok && (await until(page, () => window.__game.scares.isRunning('test_slam') && window.__game.scenes.current.slamFigure.visible));
+  const slam = ok
+    ? await page.evaluate(() => {
+        const sc = window.__game.scenes.current;
+        return { pane: sc.windowPane.position.z, sting: window.__scareLog.some((e) => e[1] === 'test_slam' && e[2] === true) };
+      })
+    : null;
+  if (slamUp) await shot(page, 'scare-window-slam.png');
+  const slamCap = ok && (await caps()).includes('[Something slams into the window]');
+  const slamGone = ok && (await until(page, () => !window.__game.scares.isRunning('test_slam')));
+  const slamEnd = ok ? await page.evaluate(() => ({ fig: window.__game.scenes.current.slamFigure.visible, z: window.__game.scenes.current.windowPane.position.z })) : null;
+  check('scare windowSlam: the figure is at the glass, the pane shudders, captioned, a jump (sting); then gone and the pane at rest', slamUp && slam.sting && slamCap && slamGone && !slamEnd.fig && Math.abs(slamEnd.z - 3.995) < 1e-6, JSON.stringify({ slamUp, slam, slamCap, slamEnd }));
+
+  // reflection: at the locked door, looking into its wired glass; then turning away
+  if (ok) await page.evaluate(() => window.__game.player.teleport([3.4, 0, 1.5], -90));
+  const reflUp = ok && (await until(page, () => window.__game.scenes.current.glassFigure.visible));
+  const refl = ok
+    ? await page.evaluate(() => {
+        const g = window.__game;
+        const f = g.scenes.current.glassFigure;
+        return { x: f.position.x, mirrored: f.scale.x < 0, threat: g.suit.threat };
+      })
+    : null;
+  if (reflUp) await shot(page, 'scare-reflection.png');
+  if (ok) await page.evaluate(() => window.__game.player.teleport([3.4, 0, 1.5], 90));
+  const reflGone = ok && (await until(page, () => !window.__game.scenes.current.glassFigure.visible && !window.__game.scares.isRunning('test_reflection')));
+  check('scare reflection: a figure behind her shows only in the glass (mirrored beyond it) while she looks; turning away it is gone', reflUp && refl.x > 4.93 + 0.5 && refl.mirrored && reflGone, JSON.stringify({ reflUp, refl, reflGone }));
+
+  // footstepsStop: walk west along the south wall, then stop
+  if (ok) await page.evaluate(() => window.__game.player.teleport([2.8, 0, 3.3], 90));
+  const stepsOn = ok && (await until(page, () => window.__game.scares.isRunning('test_steps')));
+  let stepsCap = false;
+  if (stepsOn) {
+    await page.keyboard.down('KeyW');
+    // its first step is captioned while she walks (the caption may have run out by the time she stops)
+    stepsCap = await until(page, () => window.__game.hud.captionsShown.some((c) => c.text === '[Footsteps behind]') || window.__game.player.position.x < -1.2);
+    stepsCap = stepsCap && (await page.evaluate(() => window.__game.hud.captionsShown.some((c) => c.text === '[Footsteps behind]')));
+    await until(page, () => window.__game.player.position.x < -1.2);
+    await page.keyboard.up('KeyW');
+  }
+  const stepsDone = ok && (await until(page, () => window.__scareLog.some((e) => e[0] === 'end' && e[1] === 'test_steps')));
+  const stepsStop = ok && (await caps()).includes('[The footsteps stop]');
+  const stepsEnd = ok ? await page.evaluate(() => window.__scareLog.find((e) => e[0] === 'end' && e[1] === 'test_steps')) : null;
+  check('scare footstepsStop: steps follow her on the path ("[Footsteps behind]") and stop a beat after she stops ("[The footsteps stop]")', stepsOn && stepsCap && stepsDone && stepsStop && stepsEnd && stepsEnd[2] === true, JSON.stringify({ stepsOn, stepsCap, stepsDone, stepsStop, stepsEnd }));
+
+  // staticCutout: past the figure in the corridor; every static source dies, then comes back
+  if (ok) await page.evaluate(() => { const g = window.__game; g.suit.switchOn(); g.player.teleport([0, 0, -12.6], 0); });
+  const cutUp = ok && (await until(page, () => window.__game.scares.isRunning('test_cutout')));
+  const cut = ok ? await page.evaluate(() => ({ threat: window.__game.audio.staticCut, suit: window.__game.suit.level })) : null;
+  const cutCap = ok && (await caps()).includes('[The static cuts out. Silence]');
+  const cutBack = ok && (await until(page, () => !window.__game.scares.isRunning('test_cutout') && window.__game.audio.staticCut === 1));
+  check('scare staticCutout: the eaters, her suit and the screens cut to silence (captioned), then come back', cutUp && cut.threat === 0 && cut.suit === 0 && cutCap && cutBack, JSON.stringify({ cutUp, cut, cutCap, cutBack }));
+
+  // once per visit (test demos): walking back into a volume plays nothing
+  const again = ok
+    ? await page.evaluate(async () => {
+        const g = window.__game;
+        const fr = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+        g.player.teleport([0, 0, -10.5], 0);
+        await fr(4);
+        g.player.teleport([0, 0, -12.6], 0);
+        await fr(4);
+        return { running: g.scares.isRunning(), played: g.scares.played('test_cutout'), starts: window.__scareLog.filter((e) => e[0] === 'start').length };
+      })
+    : null;
+  check('scares: each plays once (a volume walked into again does nothing); five kinds started', !!again && !again.running && again.played && again.starts === 5, JSON.stringify(again));
+  check('no console errors (scare library)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -9522,7 +9719,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -9539,6 +9736,8 @@ const RENAMED_CHECKS = {
       }
       await testRoomAutostart(browser);
       await browserBasics(browser);
+      await suitOverlay(browser);
+      await scareLibrary(browser);
       await menusAndSubtitles(browser);
       await titleKeyArt(browser);
       await robustness(browser);

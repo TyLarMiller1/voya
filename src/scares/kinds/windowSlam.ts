@@ -49,7 +49,7 @@ export function windowSlam(env: ScareEnv<WindowSlamScare>, slot?: ReflectionSlot
   };
 
   show(true);
-  ctx.audio.play(def.sound ?? D.sound, { position: _at.clone(), refDistance: 2, volume: def.volume ?? D.volume });
+  const slam = ctx.audio.play(def.sound ?? D.sound, { position: _at.clone(), refDistance: 2, volume: def.volume ?? D.volume });
   env.sting();
   ctx.suit.flicker();
   let t = 0;
@@ -84,6 +84,8 @@ export function windowSlam(env: ScareEnv<WindowSlamScare>, slot?: ReflectionSlot
     stop() {
       if (done) return;
       done = true;
+      // cut short (a scene exit, ctx.scares.stop): the slam and its caption go with it
+      if (!gone) slam?.stop({ fade: 0.08 });
       pane.position.copy(rest);
       touch(pane);
       show(false);

@@ -544,6 +544,86 @@
    "sha1": "86f8835f2e38e56f21904d80a809620067bf0213"
   },
   {
+   "id": "sfx.apt.knock",
+   "synth": "knockSlow",
+   "loop": false,
+   "seconds": 2.6,
+   "lufsM": -21,
+   "lufsS": -25.4,
+   "peakDb": -7.2,
+   "sha1": "0b09c80fe2facf1c72b104c00c78ad4f7fe2d5c9"
+  },
+  {
+   "id": "sfx.apt.plug.yank",
+   "synth": "plugYank",
+   "loop": false,
+   "seconds": 0.5,
+   "lufsM": -27,
+   "lufsS": -35.8,
+   "peakDb": -12.5,
+   "sha1": "652c0b54c29b3981fe932501384b6e79a82e3237"
+  },
+  {
+   "id": "sfx.apt.suit.wake",
+   "synth": "suitWarn",
+   "loop": false,
+   "seconds": 1.1,
+   "lufsM": -22,
+   "lufsS": -30.3,
+   "peakDb": -8.3,
+   "sha1": "5d60eba96f3eee7a164efb0d62610b5a5ac2b83f"
+  },
+  {
+   "id": "sfx.apt.suit.burst",
+   "synth": "suitBurst",
+   "loop": false,
+   "seconds": 1.6,
+   "lufsM": -15,
+   "lufsS": -21.7,
+   "peakDb": -7.7,
+   "sha1": "cec248620101c79d060abd296cdccad218173a1a"
+  },
+  {
+   "id": "sfx.apt.suit.dead",
+   "synth": "tvOff",
+   "loop": false,
+   "seconds": 0.55,
+   "lufsM": -22.1,
+   "lufsS": -30.9,
+   "peakDb": -7.6,
+   "sha1": "712a25920bdbeb7d7692de1c0db8fdf1b3cc4767"
+  },
+  {
+   "id": "sfx.apt.landing.buzz",
+   "synth": "tubeBuzz",
+   "loop": true,
+   "seconds": 6.7,
+   "lufsM": -15.6,
+   "lufsS": -16.1,
+   "peakDb": -12,
+   "sha1": "289cea61590ddf61d533075a87cecc13c23972ab"
+  },
+  {
+   "id": "amb.apt.dawn.birds",
+   "synth": "birdsMorning",
+   "loop": true,
+   "seconds": 19.1,
+   "lufsM": -9.5,
+   "lufsS": -15,
+   "peakDb": -4.7,
+   "sha1": "7aa74cf027a14e3d2942e67bc3ca11e1273ebd97"
+  },
+  {
+   "id": "amb.apt.night.sirens",
+   "synth": "sirenDistant",
+   "loop": true,
+   "seconds": 9.4,
+   "lufsM": -6.8,
+   "lufsS": -9.2,
+   "peakDb": -5.5,
+   "sha1": "c7d2c300ee9645f56ce8457babb8d418548cbf4b"
+  },
+  {
    "id": "sfx.apt.photo.touch",
    "synth": "photoTouch",
    "loop": false,
@@ -852,6 +932,16 @@
    "lufsS": -28.1,
    "peakDb": -4.7,
    "sha1": "219994f3c70dbb0f915a28a91b8b5abc4dca7297"
+  },
+  {
+   "id": "sfx.fuse.switch",
+   "synth": "switchClick",
+   "loop": false,
+   "seconds": 0.14,
+   "lufsM": -30.1,
+   "lufsS": -38.9,
+   "peakDb": -12.6,
+   "sha1": "86f8835f2e38e56f21904d80a809620067bf0213"
   },
   {
    "id": "sfx.scare.slam",
