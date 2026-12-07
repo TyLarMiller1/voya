@@ -927,6 +927,7 @@
     "model.fixture.streetlamp": { "type": "model", "src": "models/props/SM_StreetLamp.glb", "placeholder": { "shape": "box", "size": [0.3, 6, 0.3], "color": "#7c7a72" } },
     "tex.tv.halcyon": { "type": "texture", "src": "textures/T_HalcyonBroadcast_D.png", "placeholder": { "pattern": "solid", "size": 16, "colors": ["#5aa0d4"] } },
     "tex.window.states": { "type": "texture", "src": "textures/T_WindowStates_D.png", "placeholder": { "pattern": "solid", "size": 16, "colors": ["#c89058"] } },
+    "tex.lamp.pools": { "type": "texture", "src": "textures/T_LampPools_D.png", "placeholder": { "pattern": "solid", "size": 16, "colors": ["#3a2a1a"] } },
     "tex.face.leah.sad": { "type": "texture", "src": "textures/faces/T_Leah_Sad_D.png", "placeholder": { "pattern": "solid", "size": 16, "colors": ["#a07962"] } },
     "tex.face.leah.smile": { "type": "texture", "src": "textures/faces/T_Leah_Smile_D.png", "placeholder": { "pattern": "solid", "size": 16, "colors": ["#a07962"] } },
     "tex.face.leah.fear": { "type": "texture", "src": "textures/faces/T_Leah_Fear_D.png", "placeholder": { "pattern": "solid", "size": 16, "colors": ["#a07962"] } },

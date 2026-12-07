@@ -3634,16 +3634,16 @@
     "Variant": "night",
     "Quad": 0,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": -800,
       "Y": 195,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 690,
+      "Y": 655
     },
     "Normal": {
       "X": 0,
@@ -3651,19 +3651,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": -0.9816,
+      "Y": 0.1908,
       "Z": 0
     },
-    "Brightness": 0.87,
-    "Atlas": "",
+    "Brightness": 0.95,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 2,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__1",
@@ -3673,16 +3673,16 @@
     "Variant": "night",
     "Quad": 1,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": 600,
       "Y": 195,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 763,
+      "Y": 754
     },
     "Normal": {
       "X": 0,
@@ -3690,19 +3690,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": -0.9854,
+      "Y": -0.1702,
       "Z": 0
     },
-    "Brightness": 0.92,
-    "Atlas": "",
+    "Brightness": 1.08,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 5,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__2",
@@ -3712,16 +3712,16 @@
     "Variant": "night",
     "Quad": 2,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": 2000,
       "Y": 195,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 703,
+      "Y": 746
     },
     "Normal": {
       "X": 0,
@@ -3729,19 +3729,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": -0.9917,
+      "Y": 0.1288,
       "Z": 0
     },
-    "Brightness": 0.98,
-    "Atlas": "",
+    "Brightness": 1.01,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 7,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__3",
@@ -3751,16 +3751,16 @@
     "Variant": "night",
     "Quad": 3,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": 3400,
       "Y": 195,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 663,
+      "Y": 702
     },
     "Normal": {
       "X": 0,
@@ -3768,19 +3768,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": -0.9942,
+      "Y": -0.108,
       "Z": 0
     },
-    "Brightness": 0.98,
-    "Atlas": "",
+    "Brightness": 0.79,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 0,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__4",
@@ -3790,16 +3790,16 @@
     "Variant": "night",
     "Quad": 4,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": -100,
       "Y": -187,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 756,
+      "Y": 652
     },
     "Normal": {
       "X": 0,
@@ -3807,19 +3807,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0.9895,
+      "Y": 0.1444,
       "Z": 0
     },
-    "Brightness": 0.95,
-    "Atlas": "",
+    "Brightness": 1.08,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 7,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__5",
@@ -3829,16 +3829,16 @@
     "Variant": "night",
     "Quad": 5,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": 1300,
       "Y": -187,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 730,
+      "Y": 791
     },
     "Normal": {
       "X": 0,
@@ -3846,19 +3846,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0.9921,
+      "Y": -0.1253,
       "Z": 0
     },
     "Brightness": 0.98,
-    "Atlas": "",
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 1,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__6",
@@ -3868,16 +3868,16 @@
     "Variant": "night",
     "Quad": 6,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": 2700,
       "Y": -187,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 628,
+      "Y": 606
     },
     "Normal": {
       "X": 0,
@@ -3885,19 +3885,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0.9973,
+      "Y": -0.0732,
       "Z": 0
     },
-    "Brightness": 0.8,
-    "Atlas": "",
+    "Brightness": 0.87,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 2,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__7",
@@ -3907,16 +3907,16 @@
     "Variant": "night",
     "Quad": 7,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": 4505,
       "Y": 900,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 658,
+      "Y": 709
     },
     "Normal": {
       "X": 0,
@@ -3924,19 +3924,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0.0976,
+      "Y": -0.9952,
       "Z": 0
     },
-    "Brightness": 0.95,
-    "Atlas": "",
+    "Brightness": 0.96,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 5,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__8",
@@ -3946,16 +3946,16 @@
     "Variant": "night",
     "Quad": 8,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": 4505,
       "Y": 2300,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 744,
+      "Y": 653
     },
     "Normal": {
       "X": 0,
@@ -3963,19 +3963,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": -0.1444,
+      "Y": -0.9895,
       "Z": 0
     },
-    "Brightness": 0.92,
-    "Atlas": "",
+    "Brightness": 1.03,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 1,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__9",
@@ -3985,16 +3985,16 @@
     "Variant": "night",
     "Quad": 9,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": 4505,
       "Y": 3700,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 661,
+      "Y": 594
     },
     "Normal": {
       "X": 0,
@@ -4002,19 +4002,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0.0157,
+      "Y": -0.9999,
       "Z": 0
     },
-    "Brightness": 0.8,
-    "Atlas": "",
+    "Brightness": 0.97,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 5,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__10",
@@ -4024,16 +4024,16 @@
     "Variant": "night",
     "Quad": 10,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": 4895,
       "Y": 1600,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 695,
+      "Y": 738
     },
     "Normal": {
       "X": 0,
@@ -4041,19 +4041,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": -0.0366,
+      "Y": 0.9993,
       "Z": 0
     },
-    "Brightness": 0.85,
-    "Atlas": "",
+    "Brightness": 1.11,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 4,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__11",
@@ -4063,16 +4063,16 @@
     "Variant": "night",
     "Quad": 11,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": 4895,
       "Y": 2760,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 676,
+      "Y": 660
     },
     "Normal": {
       "X": 0,
@@ -4080,19 +4080,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0.0332,
+      "Y": 0.9995,
       "Z": 0
     },
-    "Brightness": 0.88,
-    "Atlas": "",
+    "Brightness": 1.09,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 3,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__12",
@@ -4102,16 +4102,16 @@
     "Variant": "night",
     "Quad": 12,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": 4895,
       "Y": 6200,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 656,
+      "Y": 685
     },
     "Normal": {
       "X": 0,
@@ -4119,19 +4119,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0.108,
+      "Y": 0.9942,
       "Z": 0
     },
-    "Brightness": 0.81,
-    "Atlas": "",
+    "Brightness": 0.97,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 4,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__13",
@@ -4141,16 +4141,16 @@
     "Variant": "night",
     "Quad": 13,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": 3300,
       "Y": 5295,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 698,
+      "Y": 604
     },
     "Normal": {
       "X": 0,
@@ -4158,19 +4158,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": -0.9943,
+      "Y": 0.1063,
       "Z": 0
     },
-    "Brightness": 0.97,
-    "Atlas": "",
+    "Brightness": 1.04,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 7,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__14",
@@ -4180,16 +4180,16 @@
     "Variant": "night",
     "Quad": 14,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": 2000,
       "Y": 4913,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 658,
+      "Y": 672
     },
     "Normal": {
       "X": 0,
@@ -4197,19 +4197,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0.9994,
+      "Y": 0.0349,
       "Z": 0
     },
-    "Brightness": 0.91,
-    "Atlas": "",
+    "Brightness": 1.14,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 3,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__15",
@@ -4219,16 +4219,16 @@
     "Variant": "night",
     "Quad": 15,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
-      "X": 600,
-      "Y": 5295,
+      "X": -800,
+      "Y": 4913,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 690,
+      "Y": 675
     },
     "Normal": {
       "X": 0,
@@ -4236,19 +4236,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0.9848,
+      "Y": 0.1736,
       "Z": 0
     },
-    "Brightness": 0.87,
-    "Atlas": "",
+    "Brightness": 0.89,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 2,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__16",
@@ -4258,16 +4258,16 @@
     "Variant": "night",
     "Quad": 16,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
-      "X": -800,
-      "Y": 4913,
+      "X": -2265,
+      "Y": 4000,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 781,
+      "Y": 786
     },
     "Normal": {
       "X": 0,
@@ -4275,19 +4275,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0.1633,
+      "Y": 0.9866,
       "Z": 0
     },
-    "Brightness": 0.81,
-    "Atlas": "",
+    "Brightness": 0.94,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 1,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__17",
@@ -4297,16 +4297,16 @@
     "Variant": "night",
     "Quad": 17,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": -2265,
-      "Y": 4000,
+      "Y": 1200,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 631,
+      "Y": 651
     },
     "Normal": {
       "X": 0,
@@ -4314,19 +4314,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0.1115,
+      "Y": 0.9938,
       "Z": 0
     },
-    "Brightness": 0.93,
-    "Atlas": "",
+    "Brightness": 0.97,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 1,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__18",
@@ -4336,16 +4336,16 @@
     "Variant": "night",
     "Quad": 18,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": -2635,
-      "Y": 2600,
+      "Y": -1000,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 721,
+      "Y": 644
     },
     "Normal": {
       "X": 0,
@@ -4353,19 +4353,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": -0.1788,
+      "Y": -0.9839,
       "Z": 0
     },
-    "Brightness": 0.86,
-    "Atlas": "",
+    "Brightness": 0.95,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 3,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__19",
@@ -4375,16 +4375,16 @@
     "Variant": "night",
     "Quad": 19,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
-      "X": -2265,
-      "Y": 1200,
+      "X": -2635,
+      "Y": 6000,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 762,
+      "Y": 823
     },
     "Normal": {
       "X": 0,
@@ -4392,19 +4392,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": -0.0209,
+      "Y": -0.9998,
       "Z": 0
     },
-    "Brightness": 0.86,
-    "Atlas": "",
+    "Brightness": 0.88,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 7,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_pools__night__20",
@@ -4414,94 +4414,16 @@
     "Variant": "night",
     "Quad": 20,
     "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
-    "Location": {
-      "X": -2635,
-      "Y": -1000,
-      "Z": 1.2
-    },
-    "SizeCm": {
-      "X": 640,
-      "Y": 640
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Up": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Brightness": 0.91,
-    "Atlas": "",
-    "AtlasGrid": {
-      "X": 0,
-      "Y": 0
-    },
-    "AtlasCell": -1,
-    "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
-  },
-  {
-    "Name": "curfew_route__lamp_pools__night__21",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "lamp_pools",
-    "Variant": "night",
-    "Quad": 21,
-    "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
-    "Location": {
-      "X": -2635,
-      "Y": 6000,
-      "Z": 1.2
-    },
-    "SizeCm": {
-      "X": 640,
-      "Y": 640
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Up": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Brightness": 0.97,
-    "Atlas": "",
-    "AtlasGrid": {
-      "X": 0,
-      "Y": 0
-    },
-    "AtlasCell": -1,
-    "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
-  },
-  {
-    "Name": "curfew_route__lamp_pools__night__22",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "lamp_pools",
-    "Variant": "night",
-    "Quad": 22,
-    "Color": "#ff9a40",
-    "Opacity": 0.3,
-    "Falloff": "radial",
+    "Opacity": 0.34,
+    "Falloff": "atlas",
     "Location": {
       "X": -1550,
       "Y": -187,
       "Z": 1.2
     },
     "SizeCm": {
-      "X": 640,
-      "Y": 640
+      "X": 777,
+      "Y": 756
     },
     "Normal": {
       "X": 0,
@@ -4509,19 +4431,19 @@
       "Z": 1
     },
     "Up": {
-      "X": 1,
-      "Y": 0,
+      "X": 0.9934,
+      "Y": 0.1149,
       "Z": 0
     },
-    "Brightness": 0.86,
-    "Atlas": "",
+    "Brightness": 1,
+    "Atlas": "tex.lamp.pools",
     "AtlasGrid": {
-      "X": 0,
-      "Y": 0
+      "X": 4,
+      "Y": 2
     },
-    "AtlasCell": -1,
+    "AtlasCell": 3,
     "FogFloor": 0,
-    "Note": "the sodium pool on the wet road under every lamp head"
+    "Note": "the sodium pool on the wet road under every working lamp, each its cell of the pools atlas (puddles bright, the dry crown dull, an arm's or a sign's shadow across one)"
   },
   {
     "Name": "curfew_route__lamp_footway__night__0",
@@ -4539,7 +4461,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 537,
       "Y": 260
     },
     "Normal": {
@@ -4552,7 +4474,7 @@
       "Y": 1,
       "Z": 0
     },
-    "Brightness": 0.97,
+    "Brightness": 0.76,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -4578,7 +4500,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 580,
       "Y": 260
     },
     "Normal": {
@@ -4617,7 +4539,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 634,
       "Y": 260
     },
     "Normal": {
@@ -4630,7 +4552,7 @@
       "Y": 1,
       "Z": 0
     },
-    "Brightness": 0.78,
+    "Brightness": 0.88,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -4656,7 +4578,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 536,
       "Y": 260
     },
     "Normal": {
@@ -4669,7 +4591,7 @@
       "Y": 1,
       "Z": 0
     },
-    "Brightness": 0.98,
+    "Brightness": 0.67,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -4695,7 +4617,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 545,
       "Y": 260
     },
     "Normal": {
@@ -4708,7 +4630,7 @@
       "Y": -1,
       "Z": 0
     },
-    "Brightness": 0.96,
+    "Brightness": 0.85,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -4734,7 +4656,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 635,
       "Y": 260
     },
     "Normal": {
@@ -4747,7 +4669,7 @@
       "Y": -1,
       "Z": 0
     },
-    "Brightness": 0.81,
+    "Brightness": 0.82,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -4773,7 +4695,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 498,
       "Y": 260
     },
     "Normal": {
@@ -4786,7 +4708,7 @@
       "Y": -1,
       "Z": 0
     },
-    "Brightness": 0.84,
+    "Brightness": 0.72,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -4812,7 +4734,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 614,
       "Y": 260
     },
     "Normal": {
@@ -4825,7 +4747,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Brightness": 0.85,
+    "Brightness": 0.89,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -4851,7 +4773,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 563,
       "Y": 260
     },
     "Normal": {
@@ -4864,7 +4786,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Brightness": 0.82,
+    "Brightness": 0.93,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -4890,7 +4812,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 600,
       "Y": 260
     },
     "Normal": {
@@ -4903,7 +4825,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Brightness": 0.82,
+    "Brightness": 0.84,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -4929,7 +4851,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 486,
       "Y": 260
     },
     "Normal": {
@@ -4942,7 +4864,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Brightness": 0.99,
+    "Brightness": 0.93,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -4968,7 +4890,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 536,
       "Y": 260
     },
     "Normal": {
@@ -4981,7 +4903,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Brightness": 0.77,
+    "Brightness": 0.79,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -5007,7 +4929,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 488,
       "Y": 260
     },
     "Normal": {
@@ -5020,7 +4942,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Brightness": 0.91,
+    "Brightness": 0.87,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -5046,7 +4968,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 567,
       "Y": 260
     },
     "Normal": {
@@ -5059,7 +4981,7 @@
       "Y": 1,
       "Z": 0
     },
-    "Brightness": 0.99,
+    "Brightness": 0.68,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -5085,7 +5007,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 575,
       "Y": 260
     },
     "Normal": {
@@ -5098,7 +5020,7 @@
       "Y": -1,
       "Z": 0
     },
-    "Brightness": 0.79,
+    "Brightness": 0.76,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -5119,12 +5041,12 @@
     "Opacity": 0.2,
     "Falloff": "radial",
     "Location": {
-      "X": 600,
-      "Y": 5600,
+      "X": -800,
+      "Y": 4608,
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 529,
       "Y": 260
     },
     "Normal": {
@@ -5134,10 +5056,10 @@
     },
     "Up": {
       "X": 0,
-      "Y": 1,
+      "Y": -1,
       "Z": 0
     },
-    "Brightness": 0.83,
+    "Brightness": 0.6,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -5158,12 +5080,12 @@
     "Opacity": 0.2,
     "Falloff": "radial",
     "Location": {
-      "X": -800,
-      "Y": 4608,
+      "X": -1960,
+      "Y": 4000,
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 627,
       "Y": 260
     },
     "Normal": {
@@ -5172,11 +5094,11 @@
       "Z": 1
     },
     "Up": {
-      "X": 0,
-      "Y": -1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
-    "Brightness": 0.77,
+    "Brightness": 0.84,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -5198,11 +5120,11 @@
     "Falloff": "radial",
     "Location": {
       "X": -1960,
-      "Y": 4000,
+      "Y": 1200,
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 541,
       "Y": 260
     },
     "Normal": {
@@ -5215,7 +5137,7 @@
       "Y": 0,
       "Z": 0
     },
-    "Brightness": 0.85,
+    "Brightness": 0.94,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -5237,128 +5159,11 @@
     "Falloff": "radial",
     "Location": {
       "X": -2940,
-      "Y": 2600,
-      "Z": 16.3
-    },
-    "SizeCm": {
-      "X": 560,
-      "Y": 260
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Up": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Brightness": 0.99,
-    "Atlas": "",
-    "AtlasGrid": {
-      "X": 0,
-      "Y": 0
-    },
-    "AtlasCell": -1,
-    "FogFloor": 0,
-    "Note": "each lamp's spill back over its footway, kerb to wall"
-  },
-  {
-    "Name": "curfew_route__lamp_footway__night__19",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "lamp_footway",
-    "Variant": "night",
-    "Quad": 19,
-    "Color": "#ff9c48",
-    "Opacity": 0.2,
-    "Falloff": "radial",
-    "Location": {
-      "X": -1960,
-      "Y": 1200,
-      "Z": 16.3
-    },
-    "SizeCm": {
-      "X": 560,
-      "Y": 260
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Up": {
-      "X": 1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Brightness": 0.83,
-    "Atlas": "",
-    "AtlasGrid": {
-      "X": 0,
-      "Y": 0
-    },
-    "AtlasCell": -1,
-    "FogFloor": 0,
-    "Note": "each lamp's spill back over its footway, kerb to wall"
-  },
-  {
-    "Name": "curfew_route__lamp_footway__night__20",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "lamp_footway",
-    "Variant": "night",
-    "Quad": 20,
-    "Color": "#ff9c48",
-    "Opacity": 0.2,
-    "Falloff": "radial",
-    "Location": {
-      "X": -2940,
       "Y": -1000,
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
-      "Y": 260
-    },
-    "Normal": {
-      "X": 0,
-      "Y": 0,
-      "Z": 1
-    },
-    "Up": {
-      "X": -1,
-      "Y": 0,
-      "Z": 0
-    },
-    "Brightness": 0.84,
-    "Atlas": "",
-    "AtlasGrid": {
-      "X": 0,
-      "Y": 0
-    },
-    "AtlasCell": -1,
-    "FogFloor": 0,
-    "Note": "each lamp's spill back over its footway, kerb to wall"
-  },
-  {
-    "Name": "curfew_route__lamp_footway__night__21",
-    "OwnerKind": "set",
-    "Owner": "curfew_route",
-    "Id": "lamp_footway",
-    "Variant": "night",
-    "Quad": 21,
-    "Color": "#ff9c48",
-    "Opacity": 0.2,
-    "Falloff": "radial",
-    "Location": {
-      "X": -2940,
-      "Y": 6000,
-      "Z": 16.3
-    },
-    "SizeCm": {
-      "X": 560,
+      "X": 633,
       "Y": 260
     },
     "Normal": {
@@ -5382,12 +5187,51 @@
     "Note": "each lamp's spill back over its footway, kerb to wall"
   },
   {
-    "Name": "curfew_route__lamp_footway__night__22",
+    "Name": "curfew_route__lamp_footway__night__19",
     "OwnerKind": "set",
     "Owner": "curfew_route",
     "Id": "lamp_footway",
     "Variant": "night",
-    "Quad": 22,
+    "Quad": 19,
+    "Color": "#ff9c48",
+    "Opacity": 0.2,
+    "Falloff": "radial",
+    "Location": {
+      "X": -2940,
+      "Y": 6000,
+      "Z": 16.3
+    },
+    "SizeCm": {
+      "X": 504,
+      "Y": 260
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.82,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "each lamp's spill back over its footway, kerb to wall"
+  },
+  {
+    "Name": "curfew_route__lamp_footway__night__20",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "lamp_footway",
+    "Variant": "night",
+    "Quad": 20,
     "Color": "#ff9c48",
     "Opacity": 0.2,
     "Falloff": "radial",
@@ -5397,7 +5241,7 @@
       "Z": 16.3
     },
     "SizeCm": {
-      "X": 560,
+      "X": 489,
       "Y": 260
     },
     "Normal": {
@@ -5410,7 +5254,7 @@
       "Y": -1,
       "Z": 0
     },
-    "Brightness": 0.92,
+    "Brightness": 0.64,
     "Atlas": "",
     "AtlasGrid": {
       "X": 0,
@@ -5419,6 +5263,84 @@
     "AtlasCell": -1,
     "FogFloor": 0,
     "Note": "each lamp's spill back over its footway, kerb to wall"
+  },
+  {
+    "Name": "curfew_route__lamp_gutter__night__0",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "lamp_gutter",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ff9a40",
+    "Opacity": 0.3,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -2635,
+      "Y": 2600,
+      "Z": 1.2
+    },
+    "SizeCm": {
+      "X": 752,
+      "Y": 653
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": 0,
+      "Y": -1,
+      "Z": 0
+    },
+    "Brightness": 1,
+    "Atlas": "tex.lamp.pools",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0,
+    "Note": "the guttering lamp's pool on Cutler (its failing cell): the scene stutters it with the lens"
+  },
+  {
+    "Name": "curfew_route__lamp_gutter_spill__night__0",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "lamp_gutter_spill",
+    "Variant": "night",
+    "Quad": 0,
+    "Color": "#ff9c48",
+    "Opacity": 0.18,
+    "Falloff": "radial",
+    "Location": {
+      "X": -2940,
+      "Y": 2600,
+      "Z": 16.3
+    },
+    "SizeCm": {
+      "X": 633,
+      "Y": 260
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Up": {
+      "X": -1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Brightness": 0.8,
+    "Atlas": "",
+    "AtlasGrid": {
+      "X": 0,
+      "Y": 0
+    },
+    "AtlasCell": -1,
+    "FogFloor": 0,
+    "Note": "the guttering lamp's spill over its footway, stuttered with it"
   },
   {
     "Name": "curfew_route__windows_warm__night__0",
@@ -9409,17 +9331,17 @@
     "Opacity": 0.52,
     "Falloff": "atlas",
     "Location": {
-      "X": -1433.3,
-      "Y": -662,
+      "X": -4112,
+      "Y": 360,
       "Z": 510
     },
     "SizeCm": {
-      "X": 76.7,
+      "X": 92,
       "Y": 159.8
     },
     "Normal": {
-      "X": 0,
-      "Y": 1,
+      "X": 1,
+      "Y": 0,
       "Z": 0
     },
     "Up": {
@@ -9434,6 +9356,123 @@
       "Y": 2
     },
     "AtlasCell": 0,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
+  },
+  {
+    "Name": "curfew_route__windows_warm__night__103",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_warm",
+    "Variant": "night",
+    "Quad": 103,
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -4112,
+      "Y": 3060,
+      "Z": 810
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 159.8
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.66,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 5,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
+  },
+  {
+    "Name": "curfew_route__windows_warm__night__104",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_warm",
+    "Variant": "night",
+    "Quad": 104,
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -4112,
+      "Y": 2760,
+      "Z": 1110
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 159.8
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.97,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 3,
+    "FogFloor": 0.35,
+    "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
+  },
+  {
+    "Name": "curfew_route__windows_warm__night__105",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_warm",
+    "Variant": "night",
+    "Quad": 105,
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -1450,
+      "Y": -662,
+      "Z": 200
+    },
+    "SizeCm": {
+      "X": 84.3,
+      "Y": 159.8
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.67,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
     "FogFloor": 0.35,
     "Note": "lit rooms upstairs along the route, each its cell of the window-states atlas (curtains, a blind, a back, a bare bulb, lace, slats, one in ten dark and cracked); in fog they fade toward black, keeping fogFloor"
   },
@@ -10647,6 +10686,45 @@
     "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
   },
   {
+    "Name": "curfew_route__windows_tv__night__31",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_tv",
+    "Variant": "night",
+    "Quad": 31,
+    "Color": "#c4d4ff",
+    "Opacity": 0.42,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -4112,
+      "Y": 2760,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 92,
+      "Y": 159.8
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.88,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 6,
+    "FogFloor": 0.35,
+    "Note": "a set left on in an upstairs room (atlas cell 6): the cold blue that flickers (Halcyon's late broadcast)"
+  },
+  {
     "Name": "curfew_route__windows_curfew__night__0",
     "OwnerKind": "set",
     "Owner": "curfew_route",
@@ -11846,6 +11924,84 @@
       "Z": 1
     },
     "Brightness": 0.89,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 1,
+    "FogFloor": 0.35,
+    "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
+  },
+  {
+    "Name": "curfew_route__windows_curfew__night__31",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_curfew",
+    "Variant": "night",
+    "Quad": 31,
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -4112,
+      "Y": 2780,
+      "Z": 200
+    },
+    "SizeCm": {
+      "X": 101.2,
+      "Y": 159.8
+    },
+    "Normal": {
+      "X": 1,
+      "Y": 0,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.7,
+    "Atlas": "tex.window.states",
+    "AtlasGrid": {
+      "X": 4,
+      "Y": 2
+    },
+    "AtlasCell": 5,
+    "FogFloor": 0.35,
+    "Note": "rooms lit until the curfew sirens: the scene puts them out as the wail starts"
+  },
+  {
+    "Name": "curfew_route__windows_curfew__night__32",
+    "OwnerKind": "set",
+    "Owner": "curfew_route",
+    "Id": "windows_curfew",
+    "Variant": "night",
+    "Quad": 32,
+    "Color": "#ffe8d0",
+    "Opacity": 0.52,
+    "Falloff": "atlas",
+    "Location": {
+      "X": -1433.3,
+      "Y": -662,
+      "Z": 510
+    },
+    "SizeCm": {
+      "X": 76.7,
+      "Y": 159.8
+    },
+    "Normal": {
+      "X": 0,
+      "Y": 1,
+      "Z": 0
+    },
+    "Up": {
+      "X": 0,
+      "Y": 0,
+      "Z": 1
+    },
+    "Brightness": 0.52,
     "Atlas": "tex.window.states",
     "AtlasGrid": {
       "X": 4,

@@ -360,6 +360,21 @@
     "Note": "the alley's caged bulb: a thinner buzz at the end of the alley"
   },
   {
+    "Name": "1_3__gutter_lamp",
+    "Scene": "1_3",
+    "Id": "gutter_lamp",
+    "Sound": "sfx.buzz.tube",
+    "Location": {
+      "X": -2635,
+      "Y": 2600,
+      "Z": 690
+    },
+    "Volume": 0.03,
+    "RefDistanceCm": 300,
+    "Loop": true,
+    "Note": "the guttering lamp's head on Cutler (sets.json curfew_route lamp_cutler_26s): its choke buzzing, dropping out with the light and catching again (curfewWalk.ts updateGutter)"
+  },
+  {
     "Name": "1_3__checkpoint_works",
     "Scene": "1_3",
     "Id": "checkpoint_works",
