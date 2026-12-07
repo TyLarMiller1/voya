@@ -534,6 +534,20 @@ export interface SceneDef {
    */
   dust?: Record<string, DustVolumeDef>;
   /**
+   * Per-character fill rigs (shared/characterLight.ts bakeCharacterLight), by rig name: the
+   * light a face carries with it so it reads against the room. Model frame (+Y up, +Z the way
+   * the character faces, +X their left), metres. Read with `BaseScene.characterLight(name)`.
+   * Exported as DT_CharacterLights (Unreal: a small point light on the character's lighting
+   * channel 2, or the face material's fill parameters).
+   */
+  characterLights?: Record<string, CharacterLightDef>;
+  /**
+   * The scene's cast table (who is in it and how they are played), by character id: the model,
+   * the mark they stand on, their fill rig, their takes by slot, and the numbers the scene's
+   * acting code reads. Read with `BaseScene.castMember(id)`. Exported as DT_Cast.
+   */
+  cast?: Record<string, CastMemberDef>;
+  /**
    * The scene's room tone level 0..1 (AudioSystem.setRoomTone), applied as it enters, before
    * its enter() (which may still override it for a scripted entry). Absent = 1. Every scene
    * exit resets it to 1 (SceneManager.resetSceneState). DT_Scenes RoomTone.
@@ -733,6 +747,47 @@ export interface PathDef {
   points: Vec3Tuple[];
   speed: number;
   start?: number;
+}
+
+/**
+ * A character fill rig (scenes.json `characterLights`): model frame, metres (+Y up, +Z facing,
+ * +X the character's left). `fill` is linear RGB as a fraction of albedo on the face, from
+ * `dir` (toward the light), Lambert `wrap` 0..1, `body` the share below the face, which starts
+ * at height `faceFrom` and is full by `faceFull`. `screen`: a chest screen's under-glow.
+ */
+export interface CharacterLightDef {
+  fill: Vec3Tuple;
+  dir: Vec3Tuple;
+  wrap: number;
+  body: number;
+  faceFrom: number;
+  faceFull: number;
+  screen?: { at: Vec3Tuple; color: Vec3Tuple; reach: number };
+  note?: string;
+}
+
+/**
+ * One member of a scene's cast (scenes.json `cast`). `model`: an asset id; `mark`: a mark of
+ * the scene they stand on; `light`: a `characterLights` rig; `takes`: animation take names by
+ * the slot the scene plays them in (`base`, `talk`...; `A_<Name>_<Take>`); `flag`: the flag
+ * their beat sets (1.4: greeted); `body`: [half width, height] of their body box (m);
+ * `headHeight`: the look-at height (m); `turn`: how much of a turn toward Leah the body takes
+ * (0..1); `seed`: their idle's phase; `traits`: acting switches the scene's code knows (e.g.
+ * `gaze`, `glance`); `screen`: their suit screen's static gain (0..1) and tint.
+ */
+export interface CastMemberDef {
+  model: string;
+  mark?: string;
+  light?: string;
+  takes?: Record<string, string>;
+  flag?: string;
+  body?: [number, number];
+  headHeight?: number;
+  turn?: number;
+  seed?: number;
+  traits?: string[];
+  screen?: { gain: number; tint?: string };
+  note?: string;
 }
 
 /** One dust volume (scenes.json `dust`): a box of drifting motes. */

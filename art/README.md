@@ -27,6 +27,15 @@ edit a `.blend` by hand, the script no longer reproduces it: port the change bac
 
 ## Rebuilding
 
+**Every export is stamped.** `glbkit.finish_glb` (the last step of every exporter) has
+`lib/sourcestamp.py` record the outputs in `export/sources.json` when the script exits: the GLB,
+its FBX twin and its textures with the hashes of the script and of every local module it imports.
+`npm test` fails when a source changed without a re-export, or an export changed without its
+script (`npm run art:sources` lists what to re-run). `art/rebuild_all.sh` rebuilds everything
+(`BLENDER_PY=<python with bpy>`; ~4 minutes) and checks the tree, as CI's `Art exports rebuild`
+workflow does. A run that fails does not stamp. `node tools/art-sources/index.mjs --stamp <script>`
+restamps by hand: only right after re-running that script in a Blender that did not record.
+
 Blender 4.2+ (built with 5.3; the `bpy` Python module or `blender --background`):
 
 ```

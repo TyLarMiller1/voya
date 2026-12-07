@@ -3,7 +3,7 @@ import type { GameContext } from './Game';
 import type { GoToOptions } from './SceneManager';
 import { CollisionWorld } from './Collision';
 import type { Surface, Vec3Tuple } from './types';
-import type { BakeEmitterDef, LightDef, MarkDef, SceneDef, SetPlacement, SoundEmitterDef } from '../data/schema';
+import type { BakeEmitterDef, CastMemberDef, CharacterLightDef, LightDef, MarkDef, SceneDef, SetPlacement, SoundEmitterDef } from '../data/schema';
 import { createLight, lightTarget } from '../rendering/lighting';
 import { createPS1Material } from '../rendering/ps1Material';
 import { IdleAnimator, SpeechFlap, findIdleClip, talk } from '../assets/modelAnimation';
@@ -767,6 +767,55 @@ export abstract class BaseScene implements GameScene {
   }
 
   /**
+   * Where a set's named row stands (sets.json, the set's frame): `setEntry(setId, name).pos`
+   * without a literal fallback in scene code. Unknown: one warning and the origin, like mark();
+   * tests/sceneDataRefs.test.ts fails the build on a name no set has, so a renamed or moved row
+   * can never fall back silently to a stale copy of its old place.
+   */
+  protected setPos(setId: string, name: string): Vec3Tuple {
+    return this.setEntry(setId, name)?.pos ?? ORIGIN;
+  }
+
+  /** A spawn of this scene (scenes.json `spawns`): Leah's feet. Unknown: one warning, the origin. */
+  protected spawnPos(name = 'default'): Vec3Tuple {
+    const s = this.def.spawns?.[name];
+    if (!s) {
+      warnOnce(`spawn:${this.id}:${name}`, `[scenes] scene "${this.id}" has no spawn "${name}"`);
+      return ORIGIN;
+    }
+    return s.pos;
+  }
+
+  /**
+   * A character fill rig of this scene (scenes.json `characterLights`, model frame: the shape
+   * shared/characterLight.ts bakeCharacterLight takes). Unknown: one warning and a rig that adds
+   * nothing (fill 0). Unreal: DT_CharacterLights.
+   */
+  protected characterLight(name: string): CharacterLightDef {
+    const r = this.def.characterLights?.[name];
+    if (!r) {
+      warnOnce(`characterLight:${this.id}:${name}`, `[scenes] scene "${this.id}" has no characterLights "${name}"`);
+      return NO_CHARACTER_LIGHT;
+    }
+    return r;
+  }
+
+  /**
+   * A member of this scene's cast (scenes.json `cast`): model, mark, fill rig, takes by slot and
+   * the acting numbers. Unknown: one warning and undefined. Unreal: DT_Cast.
+   */
+  protected castMember(id: string): CastMemberDef | undefined {
+    const c = this.def.cast?.[id];
+    if (!c) warnOnce(`cast:${this.id}:${id}`, `[scenes] scene "${this.id}" has no cast member "${id}"`);
+    return c;
+  }
+
+  /** This scene's cast ids, in the order scenes.json lists them. */
+  protected castIds(): string[] {
+    return Object.keys(this.def.cast ?? {});
+  }
+
+  /**
    * A design number of this scene (scenes.json `tuning[key]`: a bare number or `{ value }`),
    * in the units it is written in (metres, seconds, dB...; the Unreal export converts). Absent:
    * one warning and `fallback`, so a scene keeps working while a key moves into data, and the
@@ -845,6 +894,9 @@ export interface PlaceSetOptions {
 }
 
 /** A mark's yaw in degrees (addModel rotYDeg: 0 = as authored, characters facing +Z): its `yaw`, or turned to `face`. */
+const ORIGIN: Vec3Tuple = [0, 0, 0];
+const NO_CHARACTER_LIGHT: CharacterLightDef = { fill: [0, 0, 0], dir: [0, 0, 1], wrap: 0, body: 0, faceFrom: 0, faceFull: 1 };
+
 export function markYaw(m: MarkDef): number {
   if (m.face) return THREE.MathUtils.radToDeg(Math.atan2(m.face[0] - m.pos[0], m.face[1] - m.pos[2]));
   return m.yaw ?? 0;

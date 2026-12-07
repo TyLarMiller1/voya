@@ -71,3 +71,4 @@ export function actionTables(scenes: unknown, dialogue: unknown): Record<string,
 export const LIGHT_REF_DISTANCE_M: number;
 export const UE_EXPOSURE_EV100: number;
 export function lightIntensityUE(l: { type: string; intensity: number; decay?: number; range?: number }): { value: number; units: 'Candelas' | 'Lux'; refCm: number };
+export function toUEModelLocal(v: Vec3 | readonly number[], scale?: number): UEVector;

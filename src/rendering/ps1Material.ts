@@ -259,6 +259,29 @@ export function patchPS1<T extends THREE.Material>(m: T): T {
   return m;
 }
 
+/** True when `m` carries the PS1 patch (createPS1Material, convertObjectToPS1, clonePS1). */
+export function isPS1Material(m: THREE.Material): boolean {
+  return PATCHED.has(m);
+}
+
+/**
+ * The only way to copy a PS1 material. three's `Material.clone()` copies neither
+ * `onBeforeCompile` nor `customProgramCacheKey` nor `defines`, so a plain clone renders as
+ * stock Lambert (no vertex snap, no affine warp, per-pixel light) and loses PS1_NO_SNAP /
+ * PS1_BAKED. This clones, puts the defines back, keeps the prelit gain shared with the
+ * source (a { value } that flickers both, as createPS1Material's `bakeGain` is meant to)
+ * and patches the copy. A material that was not PS1 to begin with is patched too: the
+ * copy is always a PS1 material (tests/ps1patch.test.ts; smoke `ps1Materials` walks every
+ * scene graph for a material that is not).
+ */
+export function clonePS1<T extends THREE.Material>(src: T): T {
+  const m = src.clone() as T;
+  const defs = (src as unknown as { defines?: Record<string, unknown> }).defines;
+  if (defs) (m as unknown as { defines?: Record<string, unknown> }).defines = { ...defs };
+  if (src.userData.ps1BakeGain) m.userData.ps1BakeGain = src.userData.ps1BakeGain;
+  return patchPS1(m);
+}
+
 export interface PS1MaterialOptions {
   map?: THREE.Texture | null;
   color?: THREE.ColorRepresentation;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { patchPS1 } from '../../rendering/ps1Material';
+import { clonePS1 } from '../../rendering/ps1Material';
 
 /**
  * Face expressions, the PS1 way: a texture swap on the head. The people kit paints every
@@ -133,7 +133,7 @@ export class FaceExpressions {
         if (own) {
           copy = src;
         } else {
-          copy = patchPS1(src.clone());
+          copy = clonePS1(src);
           copy.userData.instanceMaterial = true;
           copy.userData.faceMaterial = true;
           faceBases.set(copy, base);
