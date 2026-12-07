@@ -268,6 +268,8 @@ def hair_z(a, s):
 
 
 def hair_off(a, s):
+    if s == 0.0:
+        return -pk.HAIR_SKIRT  # the lowest ring skirted into the scalp (peoplekit.hair_shell, ART r10 #2)
     off = _interp(s, [0.0, 0.12, 0.3, 0.55, 0.8, 1.0], [0.0006, 0.0035, 0.0065, 0.0075, 0.007, 0.006])
     if abs(a) > 110:
         off *= 1.0 - 0.4 * (1.0 - smooth(0.3, 0.6, s))  # pulled tight down the back into the tie
@@ -694,15 +696,9 @@ def paint_hi(P, path):
     Q.noise(r, 3, 0.15)
     pr[: pr.shape[0] // 5] *= 1.15
     Q.fill(R2(R_TIE), '#181314')
-    # ears: skin a little pinker, the bowl in shadow, the rim catching light
-    r = R2(R_EAR)
-    Q.fill(r, '#8e6c5c')
-    Q.noise(r, 5, 0.05)
-    er = Q.region(r)
-    Hh, Ww = er.shape[:2]
-    er[int(Hh * 0.2):int(Hh * 0.85), int(Ww * 0.17):int(Ww * 0.33)] *= np.array([0.62, 0.55, 0.55], np.float32)
-    er[:, int(Ww * 0.33):int(Ww * 0.5)] *= 1.07
-    er[:, int(Ww * 0.66):] *= 0.75
+    # ears: the face's own skin beside them, a little warmer, the bowl in shadow, the rim
+    # catching light (peoplekit.ear_tone: ART r10 #2, a flat lighter fill read as a card)
+    pk.paint_ear(Q, pk.ear_tone(Q, '#8e6c5c'), R2(R_EAR))
     # eyelids: the lid's skin, the lash line along its edge
     r = R2(R_LID)
     Q.fill(r, '#806052')

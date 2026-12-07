@@ -7322,7 +7322,7 @@ async function characterKits(browser) {
     'model.okoye': { parts: ['screen_front', 'screen_back'], takes: ['A_Okoye_Idle'] },
     'model.okoye_young': { parts: ['screen_front'], takes: ['A_OkoyeYoung_Idle', 'A_OkoyeYoung_Kneel'] },
     'model.father': { parts: ['screen_front'], takes: ['A_Father_Idle', 'A_Father_Brace'] },
-    'model.mother': { parts: [], takes: ['A_Mother_Idle', 'A_Mother_HoldTV', 'A_Mother_Kneel', 'A_Mother_KneelOffer'] },
+    'model.mother': { parts: [], takes: ['A_Mother_Idle', 'A_Mother_HoldTV', 'A_Mother_Kneel', 'A_Mother_KneelOffer', 'A_Mother_Dread'] },
     'model.leah_young': { parts: [], takes: ['A_LeahYoung_Idle', 'A_LeahYoung_HoldTV', 'A_LeahYoung_Huddle', 'A_LeahYoung_HuddleLook'] },
     'model.citizen.a': { parts: ['screen_front', 'screen_back'], takes: ['A_Citizen_Idle', 'A_Citizen_Walk'] },
     'model.citizen.b': { parts: ['screen_front', 'screen_back'], takes: ['A_Citizen_Idle', 'A_Citizen_Walk'] },

@@ -77,10 +77,10 @@ else:
     HEAD = pk.Head.scaled(s=0.99, eye=H - 0.101 - 0.005 - 0.010, y0=-0.008,
                        feat=dict(hollows=1.2, undereye=1.4),
                        nose=1.0, ear=0.95, neck_w=1.06, lid_open=0.22)
-    HAIR = dict(style='long', thick=1.2, part=12, span=104, length=1.405, card_w=0.012,
-                # two locks framing the face from the parting, clear of the eyes
-                cards=[[(30, 1.636, 0.006), (50, 1.618, 0.010), (66, 1.590, 0.013), (76, 1.550, 0.015), (80, 1.505, 0.017)],
-                       [(-28, 1.637, 0.006), (-48, 1.620, 0.010), (-64, 1.592, 0.013), (-74, 1.552, 0.015), (-78, 1.508, 0.017)]])
+    # ART r10 #2: the hair falls past the cheeks in front of the ears (span 90: the curtain's
+    # own thick front edge frames the face); the two 12 mm lock cards that used to do it read
+    # as black cracks down the cheek under the candle, and are gone
+    HAIR = dict(style='long', thick=1.2, part=12, span=90, length=1.405)
 
 J = B.joints(HEAD)
 A_POSE = 30.0
@@ -344,7 +344,6 @@ def paint(path):
     pk.paint_face(Q, HEAD, pal)
     pk.paint_hair_shell(Q, '#30241a' if FATHER else '#3a2819', skin=skin, part=None if FATHER else 12, clumps=8, edge=0.08)
     pk.paint_ears_lids(Q, '#94664f' if not FATHER else '#86644f', '#806052', '#21140e')
-    Q.fill(tuple(2 * v for v in pk.R_HAIRCAP), hair)
     Q.posterize(64)
     img = Q.save(path, f'T_{NAME}_D')
     if NAME == 'Mother':
@@ -470,6 +469,41 @@ def hold_tv(t):
     return rots, {'pelvis': (0.004 * sw, 0, 0.002 * br)}, pk.lids(BLINK, t * 1.5)
 
 
+def dread(t):
+    """
+    P.1's stairwell beat (ART r10 #3): a held breath. The right hand comes up to her mouth,
+    the weight leans onto the leading (left) foot toward the door, the head is turned to the
+    barricade and stays there; the breath is caught (short, shallow, held for the middle of
+    the loop, then let out in a tremble) and she does not blink while she listens.
+    Loops on 6 s: the hold is 1.4-4.2 s, the release 4.2-5.0 s.
+    """
+    hold = pk.smooth(0.6, 1.4, t) * (1.0 - pk.smooth(4.2, 5.0, t))
+    br = (0.5 - 0.5 * math.cos(2 * math.pi * t / 1.5)) * (1.0 - 0.85 * hold)
+    trem = math.sin(2 * math.pi * t * 7.0) * 0.35 * pk.smooth(3.8, 4.4, t) * (1.0 - pk.smooth(4.8, 5.6, t))
+    lean = 0.75 + 0.25 * hold
+    rots = [
+        ('pelvis', (0, 1, 0), 2.2 * lean),
+        ('pelvis', (0, 0, 1), 6.0 * lean),                 # hips turned toward the door
+        ('spine_01', (0, 1, 0), -1.2 * lean),
+        ('spine_02', (1, 0, 0), -1.2 * br + 1.5 * hold),   # the breath caught high in the chest
+        ('spine_03', (1, 0, 0), -0.9 * br + 2.5),
+        ('spine_03', (0, 0, 1), 5.0 * lean),
+        ('clavicle_l', (0, 1, 0), -2.0 * br - 2.0 * hold), ('clavicle_r', (0, 1, 0), 2.0 * br + 3.0 * hold),
+        # left arm hangs close, the fingers curled
+        ('upperarm_l', (0, 1, 0), A_POSE + ARM_IN - 1.0), ('upperarm_l', (1, 0, 0), -6.0),
+        ('lowerarm_l', (1, 0, 0), -22.0 - 4.0 * hold), ('hand_l', (0, 0, 1), -10.0),
+        # right hand to the mouth, the knuckles at the lips
+        ('upperarm_r', (0, 1, 0), -A_POSE - ARM_IN - 4.0), ('upperarm_r', (1, 0, 0), -55.0 - 3.0 * hold),
+        ('upperarm_r', (0, 0, 1), 32.0),
+        ('lowerarm_r', (1, 0, 0), -112.0 - 3.0 * hold + trem), ('lowerarm_r', (0, 0, 1), 42.0),
+        ('hand_r', (1, 0, 0), 18.0), ('hand_r', (0, 0, 1), 12.0),
+        ('neck_01', (1, 0, 0), 3.0), ('neck_01', (0, 0, 1), 10.0 * lean),
+        ('head', (0, 0, 1), 22.0 * lean + 0.6 * trem),     # turned to the barricade
+        ('head', (1, 0, 0), -2.0 - 1.5 * hold),             # lifted, listening
+    ]
+    return rots, {'pelvis': (0.018 * lean, -0.006 * lean, 0.002 * br - 0.004 * hold)}, pk.lids(lambda _t: HEAD.lid_open * 0.8, t)  # eyes wide, no blink
+
+
 def kneel(t):
     br = 0.5 - 0.5 * math.cos(2 * math.pi * t / 3.0)
     drift = math.sin(2 * math.pi * t / 6.0)
@@ -531,7 +565,8 @@ def main():
         takes = [pk.Take('Brace', 4.0, ex(brace, 'frightened'), plant=False), pk.Take('Strap', 4.0, ex(strap, 'frightened', 0.8), plant=False)]
     else:
         takes = [pk.Take('HoldTV', 4.0, ex(hold_tv, 'frightened'), plant=False), pk.Take('Kneel', 6.0, ex(kneel, 'grief'), step=2, plant=False),
-                 pk.Take('KneelOffer', 6.0, ex(kneel_offer, 'grief'), step=2, plant=False)]
+                 pk.Take('KneelOffer', 6.0, ex(kneel_offer, 'grief'), step=2, plant=False),
+                 pk.Take('Dread', 6.0, ex(dread, 'frightened'), plant=False)]
     ao, _, actions = pk.finish(NAME, f'SK_{NAME}.glb', meshes, HEAD, J, A_POSE, ex(idle, 'frightened', 0.8), 6.0, height=H, takes=takes)
     # the .blend before the previews: it never carries the preview studio, so a no-previews rebuild writes the same file
     pk.save_blend(NAME, img)
