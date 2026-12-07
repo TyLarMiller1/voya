@@ -6790,8 +6790,8 @@
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
     "Index": 17,
-    "Asset": "model.city.shopfront_laundry",
-    "Mesh": "SM_Shopfront_Laundry",
+    "Asset": "model.city.shopfront_shuttered",
+    "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
       "X": 4050,
       "Y": 1050,
@@ -7219,8 +7219,8 @@
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
     "Index": 28,
-    "Asset": "model.city.shopfront_laundry",
-    "Mesh": "SM_Shopfront_Laundry",
+    "Asset": "model.city.shopfront_shuttered",
+    "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
       "X": 5350,
       "Y": 3800,
@@ -14473,6 +14473,45 @@
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
     "Index": 214,
+    "Asset": "model.city.decal_puddle_b",
+    "Mesh": "SM_Decal_Puddle_B",
+    "Location": {
+      "X": 2545,
+      "Y": 512,
+      "Z": 15.6
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 16,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": false,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": true,
+    "WaterExtent": {
+      "X": 90,
+      "Y": 40
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "furniture",
+    "CullCellCm": 600,
+    "Cell": "0_-5"
+  },
+  {
+    "Name": "main_street_215",
+    "Set": "main_street",
+    "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
+    "Index": 215,
     "Asset": "model.city.decal_puddle_a",
     "Mesh": "SM_Decal_Puddle_A",
     "Location": {
@@ -14508,10 +14547,10 @@
     "Cell": "0_-4"
   },
   {
-    "Name": "main_street_215",
+    "Name": "main_street_216",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 215,
+    "Index": 216,
     "Asset": "model.city.decal_puddle_b",
     "Mesh": "SM_Decal_Puddle_B",
     "Location": {
@@ -14547,10 +14586,10 @@
     "Cell": "0_-3"
   },
   {
-    "Name": "main_street_216",
+    "Name": "main_street_217",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 216,
+    "Index": 217,
     "Asset": "model.city.decal_puddle_a",
     "Mesh": "SM_Decal_Puddle_A",
     "Location": {
@@ -14586,10 +14625,10 @@
     "Cell": "-1_-6"
   },
   {
-    "Name": "main_street_217",
+    "Name": "main_street_218",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 217,
+    "Index": 218,
     "Asset": "model.city.decal_puddle_a",
     "Mesh": "SM_Decal_Puddle_A",
     "Location": {
@@ -14625,10 +14664,10 @@
     "Cell": "1_-8"
   },
   {
-    "Name": "main_street_218",
+    "Name": "main_street_219",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 218,
+    "Index": 219,
     "Asset": "model.city.decal_puddle_b",
     "Mesh": "SM_Decal_Puddle_B",
     "Location": {
@@ -14664,10 +14703,10 @@
     "Cell": "5_-8"
   },
   {
-    "Name": "main_street_219",
+    "Name": "main_street_220",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 219,
+    "Index": 220,
     "Asset": "model.city.decal_puddle_b",
     "Mesh": "SM_Decal_Puddle_B",
     "Location": {
@@ -14703,10 +14742,10 @@
     "Cell": "0_0"
   },
   {
-    "Name": "main_street_220",
+    "Name": "main_street_221",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 220,
+    "Index": 221,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -14742,10 +14781,10 @@
     "Cell": "1_3"
   },
   {
-    "Name": "main_street_221",
+    "Name": "main_street_222",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 221,
+    "Index": 222,
     "Asset": "model.city.shopfront_pawn",
     "Mesh": "SM_Shopfront_Pawn",
     "Location": {
@@ -14781,10 +14820,10 @@
     "Cell": "-2_2"
   },
   {
-    "Name": "main_street_222",
+    "Name": "main_street_223",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 222,
+    "Index": 223,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -14820,10 +14859,10 @@
     "Cell": "-2_4"
   },
   {
-    "Name": "main_street_223",
+    "Name": "main_street_224",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 223,
+    "Index": 224,
     "Asset": "model.city.shopfront_shuttered",
     "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
@@ -14859,10 +14898,10 @@
     "Cell": "-1_4"
   },
   {
-    "Name": "main_street_224",
+    "Name": "main_street_225",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 224,
+    "Index": 225,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -14898,10 +14937,10 @@
     "Cell": "0_4"
   },
   {
-    "Name": "main_street_225",
+    "Name": "main_street_226",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 225,
+    "Index": 226,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -14937,10 +14976,10 @@
     "Cell": "0_2"
   },
   {
-    "Name": "main_street_226",
+    "Name": "main_street_227",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 226,
+    "Index": 227,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -14976,10 +15015,10 @@
     "Cell": "-1_2"
   },
   {
-    "Name": "main_street_227",
+    "Name": "main_street_228",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 227,
+    "Index": 228,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -15015,10 +15054,10 @@
     "Cell": "0_3"
   },
   {
-    "Name": "main_street_228",
+    "Name": "main_street_229",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 228,
+    "Index": 229,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -15054,10 +15093,10 @@
     "Cell": "-1_3"
   },
   {
-    "Name": "main_street_229",
+    "Name": "main_street_230",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 229,
+    "Index": 230,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -15093,10 +15132,10 @@
     "Cell": "0_4"
   },
   {
-    "Name": "main_street_230",
+    "Name": "main_street_231",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 230,
+    "Index": 231,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -15132,10 +15171,10 @@
     "Cell": "-1_4"
   },
   {
-    "Name": "main_street_231",
+    "Name": "main_street_232",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 231,
+    "Index": 232,
     "Asset": "model.city.road_4",
     "Mesh": "SM_Road_4",
     "Location": {
@@ -15171,10 +15210,10 @@
     "Cell": "0_3"
   },
   {
-    "Name": "main_street_232",
+    "Name": "main_street_233",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 232,
+    "Index": 233,
     "Asset": "model.city.road_4",
     "Mesh": "SM_Road_4",
     "Location": {
@@ -15210,10 +15249,10 @@
     "Cell": "0_3"
   },
   {
-    "Name": "main_street_233",
+    "Name": "main_street_234",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 233,
+    "Index": 234,
     "Asset": "model.city.car_covered",
     "Mesh": "SM_Car_Covered",
     "Location": {
@@ -15249,10 +15288,10 @@
     "Cell": "-1_3"
   },
   {
-    "Name": "main_street_234",
+    "Name": "main_street_235",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 234,
+    "Index": 235,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -15288,10 +15327,10 @@
     "Cell": "0_3"
   },
   {
-    "Name": "main_street_235",
+    "Name": "main_street_236",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 235,
+    "Index": 236,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -15327,10 +15366,10 @@
     "Cell": "-1_2"
   },
   {
-    "Name": "main_street_236",
+    "Name": "main_street_237",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 236,
+    "Index": 237,
     "Asset": "model.city.bin_bags",
     "Mesh": "SM_BinBags",
     "Location": {
@@ -15366,10 +15405,10 @@
     "Cell": "-1_3"
   },
   {
-    "Name": "main_street_237",
+    "Name": "main_street_238",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 237,
+    "Index": 238,
     "Asset": "model.city.bin_bags",
     "Mesh": "SM_BinBags",
     "Location": {
@@ -15405,10 +15444,10 @@
     "Cell": "0_3"
   },
   {
-    "Name": "main_street_238",
+    "Name": "main_street_239",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 238,
+    "Index": 239,
     "Asset": "model.city.cone",
     "Mesh": "SM_Cone",
     "Location": {
@@ -15444,10 +15483,10 @@
     "Cell": "-1_3"
   },
   {
-    "Name": "main_street_239",
+    "Name": "main_street_240",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 239,
+    "Index": 240,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -15483,10 +15522,10 @@
     "Cell": "2_-1"
   },
   {
-    "Name": "main_street_240",
+    "Name": "main_street_241",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 240,
+    "Index": 241,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -15522,10 +15561,10 @@
     "Cell": "2_-6"
   },
   {
-    "Name": "main_street_241",
+    "Name": "main_street_242",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 241,
+    "Index": 242,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -15561,10 +15600,10 @@
     "Cell": "2_-1"
   },
   {
-    "Name": "main_street_242",
+    "Name": "main_street_243",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 242,
+    "Index": 243,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -15600,10 +15639,10 @@
     "Cell": "2_-6"
   },
   {
-    "Name": "main_street_243",
+    "Name": "main_street_244",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 243,
+    "Index": 244,
     "Asset": "model.city.shopfront_shuttered",
     "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
@@ -15639,10 +15678,10 @@
     "Cell": "-4_-9"
   },
   {
-    "Name": "main_street_244",
+    "Name": "main_street_245",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 244,
+    "Index": 245,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -15678,10 +15717,10 @@
     "Cell": "-6_-9"
   },
   {
-    "Name": "main_street_245",
+    "Name": "main_street_246",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 245,
+    "Index": 246,
     "Asset": "model.city.shopfront_pawn",
     "Mesh": "SM_Shopfront_Pawn",
     "Location": {
@@ -15717,10 +15756,10 @@
     "Cell": "-7_-9"
   },
   {
-    "Name": "main_street_246",
+    "Name": "main_street_247",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 246,
+    "Index": 247,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -15756,10 +15795,10 @@
     "Cell": "-8_-9"
   },
   {
-    "Name": "main_street_247",
+    "Name": "main_street_248",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 247,
+    "Index": 248,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -15795,10 +15834,10 @@
     "Cell": "-6_-7"
   },
   {
-    "Name": "main_street_248",
+    "Name": "main_street_249",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 248,
+    "Index": 249,
     "Asset": "model.city.shopfront_laundry",
     "Mesh": "SM_Shopfront_Laundry",
     "Location": {
@@ -15834,10 +15873,10 @@
     "Cell": "-7_-7"
   },
   {
-    "Name": "main_street_249",
+    "Name": "main_street_250",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 249,
+    "Index": 250,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -15873,10 +15912,10 @@
     "Cell": "-8_-7"
   },
   {
-    "Name": "main_street_250",
+    "Name": "main_street_251",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 250,
+    "Index": 251,
     "Asset": "model.city.shopfront_shuttered",
     "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
@@ -15912,10 +15951,10 @@
     "Cell": "-8_-9"
   },
   {
-    "Name": "main_street_251",
+    "Name": "main_street_252",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 251,
+    "Index": 252,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -15951,10 +15990,10 @@
     "Cell": "-8_-8"
   },
   {
-    "Name": "main_street_252",
+    "Name": "main_street_253",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 252,
+    "Index": 253,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -15990,10 +16029,10 @@
     "Cell": "-5_-7"
   },
   {
-    "Name": "main_street_253",
+    "Name": "main_street_254",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 253,
+    "Index": 254,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -16029,10 +16068,10 @@
     "Cell": "-5_-7"
   },
   {
-    "Name": "main_street_254",
+    "Name": "main_street_255",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 254,
+    "Index": 255,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -16068,45 +16107,6 @@
     "Cell": "-6_-7"
   },
   {
-    "Name": "main_street_255",
-    "Set": "main_street",
-    "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 255,
-    "Asset": "model.city.pavement_4",
-    "Mesh": "SM_Pavement_4",
-    "Location": {
-      "X": 4200,
-      "Y": -3650,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": -90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "far_main_west",
-    "CullCellCm": 600,
-    "Cell": "-7_-7"
-  },
-  {
     "Name": "main_street_256",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
@@ -16115,7 +16115,7 @@
     "Mesh": "SM_Pavement_4",
     "Location": {
       "X": 4200,
-      "Y": -4050,
+      "Y": -3650,
       "Z": 0
     },
     "Rotation": {
@@ -16154,6 +16154,45 @@
     "Mesh": "SM_Pavement_4",
     "Location": {
       "X": 4200,
+      "Y": -4050,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "far_main_west",
+    "CullCellCm": 600,
+    "Cell": "-7_-7"
+  },
+  {
+    "Name": "main_street_258",
+    "Set": "main_street",
+    "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
+    "Index": 258,
+    "Asset": "model.city.pavement_4",
+    "Mesh": "SM_Pavement_4",
+    "Location": {
+      "X": 4200,
       "Y": -4450,
       "Z": 0
     },
@@ -16185,10 +16224,10 @@
     "Cell": "-8_-7"
   },
   {
-    "Name": "main_street_258",
+    "Name": "main_street_259",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 258,
+    "Index": 259,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -16224,10 +16263,10 @@
     "Cell": "-4_-9"
   },
   {
-    "Name": "main_street_259",
+    "Name": "main_street_260",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 259,
+    "Index": 260,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -16263,10 +16302,10 @@
     "Cell": "-5_-9"
   },
   {
-    "Name": "main_street_260",
+    "Name": "main_street_261",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 260,
+    "Index": 261,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -16302,10 +16341,10 @@
     "Cell": "-5_-9"
   },
   {
-    "Name": "main_street_261",
+    "Name": "main_street_262",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 261,
+    "Index": 262,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -16341,45 +16380,6 @@
     "Cell": "-6_-9"
   },
   {
-    "Name": "main_street_262",
-    "Set": "main_street",
-    "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 262,
-    "Asset": "model.city.pavement_4",
-    "Mesh": "SM_Pavement_4",
-    "Location": {
-      "X": 5200,
-      "Y": -3800,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "far_main_west",
-    "CullCellCm": 600,
-    "Cell": "-7_-9"
-  },
-  {
     "Name": "main_street_263",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
@@ -16388,7 +16388,7 @@
     "Mesh": "SM_Pavement_4",
     "Location": {
       "X": 5200,
-      "Y": -4200,
+      "Y": -3800,
       "Z": 0
     },
     "Rotation": {
@@ -16427,6 +16427,45 @@
     "Mesh": "SM_Pavement_4",
     "Location": {
       "X": 5200,
+      "Y": -4200,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "far_main_west",
+    "CullCellCm": 600,
+    "Cell": "-7_-9"
+  },
+  {
+    "Name": "main_street_265",
+    "Set": "main_street",
+    "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
+    "Index": 265,
+    "Asset": "model.city.pavement_4",
+    "Mesh": "SM_Pavement_4",
+    "Location": {
+      "X": 5200,
       "Y": -4600,
       "Z": 0
     },
@@ -16458,45 +16497,6 @@
     "Cell": "-8_-9"
   },
   {
-    "Name": "main_street_265",
-    "Set": "main_street",
-    "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 265,
-    "Asset": "model.city.road_4",
-    "Mesh": "SM_Road_4",
-    "Location": {
-      "X": 4700,
-      "Y": -2550,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "far_main_west",
-    "CullCellCm": 600,
-    "Cell": "-5_-8"
-  },
-  {
     "Name": "main_street_266",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
@@ -16505,7 +16505,7 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": 4700,
-      "Y": -2950,
+      "Y": -2550,
       "Z": 0
     },
     "Rotation": {
@@ -16544,6 +16544,45 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": 4700,
+      "Y": -2950,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "far_main_west",
+    "CullCellCm": 600,
+    "Cell": "-5_-8"
+  },
+  {
+    "Name": "main_street_268",
+    "Set": "main_street",
+    "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
+    "Index": 268,
+    "Asset": "model.city.road_4",
+    "Mesh": "SM_Road_4",
+    "Location": {
+      "X": 4700,
       "Y": -3350,
       "Z": 0
     },
@@ -16575,54 +16614,15 @@
     "Cell": "-6_-8"
   },
   {
-    "Name": "main_street_268",
+    "Name": "main_street_269",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 268,
+    "Index": 269,
     "Asset": "model.city.road_4_manhole",
     "Mesh": "SM_Road_4_Manhole",
     "Location": {
       "X": 4700,
       "Y": -3750,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "far_main_west",
-    "CullCellCm": 600,
-    "Cell": "-7_-8"
-  },
-  {
-    "Name": "main_street_269",
-    "Set": "main_street",
-    "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 269,
-    "Asset": "model.city.road_4",
-    "Mesh": "SM_Road_4",
-    "Location": {
-      "X": 4700,
-      "Y": -4150,
       "Z": 0
     },
     "Rotation": {
@@ -16661,6 +16661,45 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": 4700,
+      "Y": -4150,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "far_main_west",
+    "CullCellCm": 600,
+    "Cell": "-7_-8"
+  },
+  {
+    "Name": "main_street_271",
+    "Set": "main_street",
+    "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
+    "Index": 271,
+    "Asset": "model.city.road_4",
+    "Mesh": "SM_Road_4",
+    "Location": {
+      "X": 4700,
       "Y": -4550,
       "Z": 0
     },
@@ -16692,10 +16731,10 @@
     "Cell": "-8_-8"
   },
   {
-    "Name": "main_street_271",
+    "Name": "main_street_272",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 271,
+    "Index": 272,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -16731,10 +16770,10 @@
     "Cell": "-5_-8"
   },
   {
-    "Name": "main_street_272",
+    "Name": "main_street_273",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 272,
+    "Index": 273,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -16770,10 +16809,10 @@
     "Cell": "-7_-9"
   },
   {
-    "Name": "main_street_273",
+    "Name": "main_street_274",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 273,
+    "Index": 274,
     "Asset": "model.city.car_sedan_b",
     "Mesh": "SM_Car_Sedan_B",
     "Location": {
@@ -16809,10 +16848,10 @@
     "Cell": "-5_-9"
   },
   {
-    "Name": "main_street_274",
+    "Name": "main_street_275",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 274,
+    "Index": 275,
     "Asset": "model.city.car_covered",
     "Mesh": "SM_Car_Covered",
     "Location": {
@@ -16848,10 +16887,10 @@
     "Cell": "-7_-8"
   },
   {
-    "Name": "main_street_275",
+    "Name": "main_street_276",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 275,
+    "Index": 276,
     "Asset": "model.city.bin_bags",
     "Mesh": "SM_BinBags",
     "Location": {
@@ -16887,10 +16926,10 @@
     "Cell": "-8_-9"
   },
   {
-    "Name": "main_street_276",
+    "Name": "main_street_277",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 276,
+    "Index": 277,
     "Asset": "model.city.trash_can",
     "Mesh": "SM_TrashCan",
     "Location": {
@@ -16926,10 +16965,10 @@
     "Cell": "-7_-7"
   },
   {
-    "Name": "main_street_277",
+    "Name": "main_street_278",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 277,
+    "Index": 278,
     "Asset": "model.city.shopfront_shuttered",
     "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
@@ -16965,10 +17004,10 @@
     "Cell": "8_-9"
   },
   {
-    "Name": "main_street_278",
+    "Name": "main_street_279",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 278,
+    "Index": 279,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -17004,10 +17043,10 @@
     "Cell": "9_-9"
   },
   {
-    "Name": "main_street_279",
+    "Name": "main_street_280",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 279,
+    "Index": 280,
     "Asset": "model.city.shopfront_pawn",
     "Mesh": "SM_Shopfront_Pawn",
     "Location": {
@@ -17043,10 +17082,10 @@
     "Cell": "11_-9"
   },
   {
-    "Name": "main_street_280",
+    "Name": "main_street_281",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 280,
+    "Index": 281,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -17082,12 +17121,12 @@
     "Cell": "7_-7"
   },
   {
-    "Name": "main_street_281",
+    "Name": "main_street_282",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 281,
-    "Asset": "model.city.shopfront_laundry",
-    "Mesh": "SM_Shopfront_Laundry",
+    "Index": 282,
+    "Asset": "model.city.shopfront_shuttered",
+    "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
       "X": 4050,
       "Y": 5450,
@@ -17121,10 +17160,10 @@
     "Cell": "9_-7"
   },
   {
-    "Name": "main_street_282",
+    "Name": "main_street_283",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 282,
+    "Index": 283,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -17160,10 +17199,10 @@
     "Cell": "10_-7"
   },
   {
-    "Name": "main_street_283",
+    "Name": "main_street_284",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 283,
+    "Index": 284,
     "Asset": "model.city.shopfront_shuttered",
     "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
@@ -17199,10 +17238,10 @@
     "Cell": "11_-7"
   },
   {
-    "Name": "main_street_284",
+    "Name": "main_street_285",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 284,
+    "Index": 285,
     "Asset": "model.city.tenement_b",
     "Mesh": "SM_Tenement_B",
     "Location": {
@@ -17238,10 +17277,10 @@
     "Cell": "11_-9"
   },
   {
-    "Name": "main_street_285",
+    "Name": "main_street_286",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 285,
+    "Index": 286,
     "Asset": "model.city.shopfront_shuttered",
     "Mesh": "SM_Shopfront_Shuttered",
     "Location": {
@@ -17277,10 +17316,10 @@
     "Cell": "11_-8"
   },
   {
-    "Name": "main_street_286",
+    "Name": "main_street_287",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 286,
+    "Index": 287,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -17316,10 +17355,10 @@
     "Cell": "8_-7"
   },
   {
-    "Name": "main_street_287",
+    "Name": "main_street_288",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 287,
+    "Index": 288,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -17355,10 +17394,10 @@
     "Cell": "8_-7"
   },
   {
-    "Name": "main_street_288",
+    "Name": "main_street_289",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 288,
+    "Index": 289,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -17394,45 +17433,6 @@
     "Cell": "9_-7"
   },
   {
-    "Name": "main_street_289",
-    "Set": "main_street",
-    "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 289,
-    "Asset": "model.city.pavement_4",
-    "Mesh": "SM_Pavement_4",
-    "Location": {
-      "X": 4200,
-      "Y": 6050,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": -90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "far_main_east",
-    "CullCellCm": 600,
-    "Cell": "10_-7"
-  },
-  {
     "Name": "main_street_290",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
@@ -17441,7 +17441,7 @@
     "Mesh": "SM_Pavement_4",
     "Location": {
       "X": 4200,
-      "Y": 6450,
+      "Y": 6050,
       "Z": 0
     },
     "Rotation": {
@@ -17480,6 +17480,45 @@
     "Mesh": "SM_Pavement_4",
     "Location": {
       "X": 4200,
+      "Y": 6450,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": -90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "far_main_east",
+    "CullCellCm": 600,
+    "Cell": "10_-7"
+  },
+  {
+    "Name": "main_street_292",
+    "Set": "main_street",
+    "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
+    "Index": 292,
+    "Asset": "model.city.pavement_4",
+    "Mesh": "SM_Pavement_4",
+    "Location": {
+      "X": 4200,
       "Y": 6850,
       "Z": 0
     },
@@ -17511,10 +17550,10 @@
     "Cell": "11_-7"
   },
   {
-    "Name": "main_street_292",
+    "Name": "main_street_293",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 292,
+    "Index": 293,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -17550,10 +17589,10 @@
     "Cell": "8_-9"
   },
   {
-    "Name": "main_street_293",
+    "Name": "main_street_294",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 293,
+    "Index": 294,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -17589,10 +17628,10 @@
     "Cell": "9_-9"
   },
   {
-    "Name": "main_street_294",
+    "Name": "main_street_295",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 294,
+    "Index": 295,
     "Asset": "model.city.pavement_4_drain",
     "Mesh": "SM_Pavement_4_Drain",
     "Location": {
@@ -17628,10 +17667,10 @@
     "Cell": "9_-9"
   },
   {
-    "Name": "main_street_295",
+    "Name": "main_street_296",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 295,
+    "Index": 296,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -17667,10 +17706,10 @@
     "Cell": "10_-9"
   },
   {
-    "Name": "main_street_296",
+    "Name": "main_street_297",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 296,
+    "Index": 297,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -17706,10 +17745,10 @@
     "Cell": "11_-9"
   },
   {
-    "Name": "main_street_297",
+    "Name": "main_street_298",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 297,
+    "Index": 298,
     "Asset": "model.city.pavement_4",
     "Mesh": "SM_Pavement_4",
     "Location": {
@@ -17745,10 +17784,10 @@
     "Cell": "11_-9"
   },
   {
-    "Name": "main_street_298",
+    "Name": "main_street_299",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 298,
+    "Index": 299,
     "Asset": "model.city.road_4",
     "Mesh": "SM_Road_4",
     "Location": {
@@ -17784,10 +17823,10 @@
     "Cell": "8_-8"
   },
   {
-    "Name": "main_street_299",
+    "Name": "main_street_300",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 299,
+    "Index": 300,
     "Asset": "model.city.road_4",
     "Mesh": "SM_Road_4",
     "Location": {
@@ -17823,10 +17862,10 @@
     "Cell": "8_-8"
   },
   {
-    "Name": "main_street_300",
+    "Name": "main_street_301",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 300,
+    "Index": 301,
     "Asset": "model.city.road_4_manhole",
     "Mesh": "SM_Road_4_Manhole",
     "Location": {
@@ -17862,45 +17901,6 @@
     "Cell": "9_-8"
   },
   {
-    "Name": "main_street_301",
-    "Set": "main_street",
-    "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 301,
-    "Asset": "model.city.road_4",
-    "Mesh": "SM_Road_4",
-    "Location": {
-      "X": 4700,
-      "Y": 6150,
-      "Z": 0
-    },
-    "Rotation": {
-      "Pitch": 0,
-      "Yaw": 90,
-      "Roll": 0
-    },
-    "Scale": {
-      "X": 1,
-      "Y": 1,
-      "Z": 1
-    },
-    "Collide": true,
-    "Soft": false,
-    "Surface": "",
-    "EmitSlot": "",
-    "HasWater": false,
-    "WaterExtent": {
-      "X": 0,
-      "Y": 0
-    },
-    "HasMirror": false,
-    "MirrorZCm": 0,
-    "Variant": "",
-    "RowName": "",
-    "Tag": "far_main_east",
-    "CullCellCm": 600,
-    "Cell": "10_-8"
-  },
-  {
     "Name": "main_street_302",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
@@ -17909,7 +17909,7 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": 4700,
-      "Y": 6550,
+      "Y": 6150,
       "Z": 0
     },
     "Rotation": {
@@ -17948,6 +17948,45 @@
     "Mesh": "SM_Road_4",
     "Location": {
       "X": 4700,
+      "Y": 6550,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0
+    },
+    "Scale": {
+      "X": 1,
+      "Y": 1,
+      "Z": 1
+    },
+    "Collide": true,
+    "Soft": false,
+    "Surface": "",
+    "EmitSlot": "",
+    "HasWater": false,
+    "WaterExtent": {
+      "X": 0,
+      "Y": 0
+    },
+    "HasMirror": false,
+    "MirrorZCm": 0,
+    "Variant": "",
+    "RowName": "",
+    "Tag": "far_main_east",
+    "CullCellCm": 600,
+    "Cell": "10_-8"
+  },
+  {
+    "Name": "main_street_304",
+    "Set": "main_street",
+    "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
+    "Index": 304,
+    "Asset": "model.city.road_4",
+    "Mesh": "SM_Road_4",
+    "Location": {
+      "X": 4700,
       "Y": 6950,
       "Z": 0
     },
@@ -17979,10 +18018,10 @@
     "Cell": "11_-8"
   },
   {
-    "Name": "main_street_304",
+    "Name": "main_street_305",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 304,
+    "Index": 305,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -18018,10 +18057,10 @@
     "Cell": "8_-8"
   },
   {
-    "Name": "main_street_305",
+    "Name": "main_street_306",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 305,
+    "Index": 306,
     "Asset": "model.city.street_lamp",
     "Mesh": "SM_StreetLamp",
     "Location": {
@@ -18057,10 +18096,10 @@
     "Cell": "10_-9"
   },
   {
-    "Name": "main_street_306",
+    "Name": "main_street_307",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 306,
+    "Index": 307,
     "Asset": "model.city.car_sedan",
     "Mesh": "SM_Car_Sedan",
     "Location": {
@@ -18096,10 +18135,10 @@
     "Cell": "8_-8"
   },
   {
-    "Name": "main_street_307",
+    "Name": "main_street_308",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 307,
+    "Index": 308,
     "Asset": "model.city.car_sedan_b",
     "Mesh": "SM_Car_Sedan_B",
     "Location": {
@@ -18135,10 +18174,10 @@
     "Cell": "9_-9"
   },
   {
-    "Name": "main_street_308",
+    "Name": "main_street_309",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 308,
+    "Index": 309,
     "Asset": "model.city.cone",
     "Mesh": "SM_Cone",
     "Location": {
@@ -18174,10 +18213,10 @@
     "Cell": "7_-8"
   },
   {
-    "Name": "main_street_309",
+    "Name": "main_street_310",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 309,
+    "Index": 310,
     "Asset": "model.city.bin_bags",
     "Mesh": "SM_BinBags",
     "Location": {
@@ -18213,10 +18252,10 @@
     "Cell": "11_-7"
   },
   {
-    "Name": "main_street_310",
+    "Name": "main_street_311",
     "Set": "main_street",
     "SetFrame": "Main Street and Leah's street (1.1b; through 1.2's window; behind the title card): her street runs north-south, road x -3.5..3.5, footways x 3.5..6.5 (east, her door at z 0) and -6.5..-3.5; Main Street runs east-west, road z -50.5..-43.5, footways z -43.5..-40.5 and -53.5..-50.5; the T-junction at (0, -47). Footway top y 0.15, road 0. Tags name the block's sections; far_* rows are the streets past the barriers.",
-    "Index": 310,
+    "Index": 311,
     "Asset": "model.city.trash_can",
     "Mesh": "SM_TrashCan",
     "Location": {

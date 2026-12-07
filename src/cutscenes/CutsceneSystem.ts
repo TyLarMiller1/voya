@@ -9,8 +9,14 @@ import { AFTER_HANDOVER_EVENTS } from '../data/schema';
 
 /** Seconds Interact (or the pad's interact button) must be held to skip a skippable cutscene. */
 export const SKIP_HOLD = 1;
-/** Seconds the skip hint shows at the start of a skippable cutscene (it comes back while the key is held). */
+/** Seconds the skip hint shows once a skippable cutscene's first picture is up (it comes back while the key is held). */
 export const SKIP_HINT_SECONDS = 3;
+/**
+ * The skip hint waits for the first picture: the fade below this level or a
+ * title card up. A film-cut opening never shows a UI element over its black
+ * lead-in; the hint's SKIP_HINT_SECONDS count from there.
+ */
+export const SKIP_HINT_VISIBLE_FADE = 0.85;
 /** Seconds the hint lingers after the key is let go before the hold completes. */
 const SKIP_HINT_LINGER = 1.2;
 /** Input lock owner prefix: `cutscene:<id>`. */
@@ -164,8 +170,9 @@ interface Run {
  *   value stays until the scene exits), fade (ctx.fade), card (Hud title
  *   card), actor (show / hide / move / pose), flag, objective, emit (the
  *   `custom` event, like a trigger's), scene (request, last event).
- * - Skip hint: shown for the first SKIP_HINT_SECONDS and while Interact is
- *   held (Hud.setSkipHint: ui.json hud.skipHold, the bound key or pad button).
+ * - Skip hint: shown for SKIP_HINT_SECONDS from the run's first picture
+ *   (fade under SKIP_HINT_VISIBLE_FADE or a card up: never over the black
+ *   lead-in) and while Interact is held (Hud.setSkipHint: ui.json hud.skipHold, the bound key or pad button).
  * - `skippable`: holding Interact for SKIP_HOLD s skips, until the hand-over.
  *   A skip never cuts: the run's lines, sequences and sounds stop at once
  *   (their captions with them), the picture fades to black over
@@ -265,6 +272,8 @@ export class CutsceneSystem implements System {
   /** padGlyphGeneration() the skip hint's key was labelled at. */
   private hintGen = 0;
   private hintStep = -1;
+  /** Run time the first picture (or card) of the run showed at (< 0: still black). */
+  private hintFrom = -1;
 
   init(ctx: GameContext): void {
     this.ctx = ctx;
@@ -348,6 +357,7 @@ export class CutsceneSystem implements System {
     this.returning = false;
     this.actorTime = 0;
     this.skipArmed = false;
+    this.hintFrom = -1;
     this.holdT = 0;
     this.hintLinger = 0;
     for (const a of def.actors ?? []) if (!this.actors.has(a)) this.warnOnce(`actor:${a}`, `[cutscenes] ${id}: actor "${a}" is not registered by this scene`);
@@ -557,6 +567,11 @@ export class CutsceneSystem implements System {
         break;
       case 'emit':
         ctx.events.emit('custom', { event: e.event, payload: e.payload });
+        break;
+      case 'suit':
+        // Leah's suit screen on/off (ctx.suit); a state event: a skip still applies it
+        if (e.on) ctx.suit.switchOn({ auto: e.auto });
+        else ctx.suit.switchOff();
         break;
       case 'scene': {
         // The last event (the validator rejects any after it). The shot and the lock hold
@@ -879,7 +894,9 @@ export class CutsceneSystem implements System {
       return true;
     }
     const run = this.run!;
-    this.setHint(run.t < SKIP_HINT_SECONDS || this.holdT > 0 || this.hintLinger > 0, this.holdT / SKIP_HOLD);
+    if (this.hintFrom < 0 && ((ctx.fade?.level ?? 0) < SKIP_HINT_VISIBLE_FADE || (ctx.hud.card ?? null) !== null)) this.hintFrom = run.t;
+    const early = this.hintFrom >= 0 && run.t - this.hintFrom < SKIP_HINT_SECONDS;
+    this.setHint(early || this.holdT > 0 || this.hintLinger > 0, this.holdT / SKIP_HOLD);
     return false;
   }
 

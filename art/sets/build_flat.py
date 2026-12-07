@@ -1303,8 +1303,9 @@ def crt(mat, coll, name='SM_Flat_CRT', dead=False):
 def chest_tv(mat, coll):
     """
     The father's 12-inch set after the night: fallen on its back in the hall, the dead glass
-    turned up to the grey light (P_DEADGLASS: dark, the window bent across it, cracked), its
-    two belts cut and splayed on the floor, the tape torn, the cut mains cord trailing.
+    turned up to the grey light (P_DEADGLASS: dark, the window bent across it, cracked), one belt
+    still round it with its buckle undone on the face, the other cut across the bezel, their loose
+    ends splayed on the floor, the duct tape torn, the cut mains cord trailing.
     """
     m = pk.PMesh(atlas=N, density=200)
     W, Hh, D = 0.36, 0.3, 0.3
@@ -1323,8 +1324,26 @@ def chest_tv(mat, coll):
         m.box((s * (W / 2 + 0.003), s * 0.06, D / 2), (0.006, 0.04, D), P_LEATHER)
         m.box((s * (W / 2 + 0.2), s * 0.09, 0.003), (0.36, 0.04, 0.006), P_LEATHER, rot=pk.rot_z(s * 12))
         m.box((s * (W / 2 + 0.38), s * 0.12, 0.006), (0.03, 0.05, 0.012), P_BRASS, rot=pk.rot_z(s * 12), by_size=False)
+    # the upper belt still round it: across the face's top bezel over the glass's edge and down
+    # both sides, slack, its buckle (brass, the frame catching the light) undone on the face with
+    # the tongue out, so the set reads as worn on a body (ART r10 #3)
+    by = gy1 + 0.024
+    m.box((0, by, D + 0.004), (W + 0.012, 0.034, 0.006), P_LEATHER)
+    for s in (-1, 1):
+        m.box((s * (W / 2 + 0.006), by, D / 2 + 0.02), (0.006, 0.034, D - 0.04), P_LEATHER)
+    m.box((0.075, by, D + 0.009), (0.046, 0.05, 0.006), P_BRASS, by_size=False)
+    m.box((0.075, by, D + 0.012), (0.03, 0.03, 0.004), P_LEATHER, by_size=False)
+    m.box((0.14, by + 0.012, D + 0.008), (0.08, 0.03, 0.005), P_LEATHER, rot=pk.rot_z(-16))
+    # the lower belt cut across the face's bottom bezel: the cut end lifts off the case
+    m.box((-0.07, gy0 - 0.026, D + 0.004), (0.24, 0.034, 0.006), P_LEATHER)
+    m.box((0.075, gy0 - 0.03, D + 0.018), (0.07, 0.034, 0.005), P_LEATHER, rot=pk.rot_xyz(y=-24))
+    # the duct tape that held it to him, torn: a strip down the right edge over the face, a cross
+    # over the top-left corner, a torn tongue hanging off the left side
     m.box((W / 2 - 0.02, 0, D + 0.003), (0.05, Hh + 0.02, 0.004), P_TAPE)
     m.box((-W / 2 + 0.03, 0.04, D - 0.04), (0.004, 0.18, 0.06), P_TAPE)
+    m.box((-W / 2 + 0.045, Hh / 2 - 0.045, D + 0.006), (0.13, 0.04, 0.003), P_TAPE, rot=pk.rot_z(42))
+    m.box((-W / 2 + 0.045, Hh / 2 - 0.045, D + 0.008), (0.1, 0.036, 0.003), P_TAPE, rot=pk.rot_z(-48))
+    m.box((-W / 2 - 0.01, -0.07, D - 0.05), (0.004, 0.05, 0.1), P_TAPE, rot=pk.rot_xyz(y=18))
     # the cut mains cord, out of the back and across the boards, the cut end frayed
     m.tube([(0.1, Hh / 2, 0.08), (0.14, Hh / 2 + 0.12, 0.01), (0.34, Hh / 2 + 0.4, 0.008), (0.26, Hh / 2 + 0.7, 0.008)], 0.005, 4, P_DARK)
     m.box((0.26, Hh / 2 + 0.71, 0.008), (0.012, 0.02, 0.008), P_BRASS, by_size=False)

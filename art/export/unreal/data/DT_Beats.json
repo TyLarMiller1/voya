@@ -67,7 +67,7 @@
     "Beat": "silence",
     "Time": 17.8,
     "Duration": 1.9,
-    "Note": "Cut to silence: every screen black, every hiss gone (the father's, the CRT's, the warp), the room tone down to air (0.06), her own set black for the duration; he and the figure are gone, the hall candle snuffed."
+    "Note": "Cut to silence: every screen black, every hiss gone (the father's, the CRT's, the warp), the room tone down to air (0.06), her own set black for the duration; he and the figure are gone, the hall candle snuffed. The flicker's stutter is cut with its caption, and the silence has its own (sfx.p1.silence, a caption-only asset, threat: \"[His static cuts out. Silence.]\")."
   },
   {
     "Name": "p1__hold_still__groan",
