@@ -1088,7 +1088,7 @@
         {"asset": "model.city.scaffold_bay", "pos": [45.2, 0.15, -28.9], "rotY": 90, "name": "scaffold_5", "tag": "scaffold"},
         {"asset": "model.city.hoarding", "pos": [44.58, 0.15, -26.4], "rotY": 180, "collide": true, "tag": "scaffold"},
         {"asset": "model.city.cone", "pos": [47.25, 0, -27.4], "tag": "scaffold"},
-        {"asset": "model.city.bin_bags", "pos": [47.0, 0.15, -25.6], "rotY": 30, "tag": "scaffold"},
+        {"asset": "model.city.bin_bags", "pos": [44.7, 0.15, -23.7], "rotY": 75, "tag": "scaffold"},
         {"asset": "model.city.street_lamp", "pos": [54.8, 0.15, -33.0], "rotY": -90, "emit": "lamp", "name": "lamp_harlow_33", "tag": "harlow"},
         {"asset": "model.city.street_lamp", "pos": [47.28, 0.15, -20.0], "rotY": 90, "emit": "lamp", "name": "lamp_harlow_20w", "tag": "harlow"},
         {"asset": "model.city.street_lamp", "pos": [54.8, 0.15, -6.0], "rotY": -90, "emit": "lamp", "name": "lamp_harlow_6", "tag": "harlow"},

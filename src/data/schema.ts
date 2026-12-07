@@ -1357,6 +1357,8 @@ export interface UiText {
     phoneMissed: string;
     /** A call Leah made that rang out (Hud.showPhone 'noAnswer'; 1.7's redials). */
     phoneNoAnswer?: string;
+    /** The far end dropped mid-call (Hud.showPhone 'ended'; 1.6): beside the frozen clock, at most 3 letters wide of room. */
+    phoneEnded?: string;
     /** The end scene's card (src/scenes/endCard.ts). */
     endThanks: string;
     /** The new-message word: the in-hand phone's notify page (okoyeShop) and the message plate's spoken label (Hud.showMessage). */

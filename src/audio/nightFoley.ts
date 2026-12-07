@@ -12,10 +12,10 @@ import { addPulse, addTick, Biquad, Drift, fadeEnds, levelSoft, ModeBank, type M
  *  - teaPour: the kettle poured into her mug (a stream whose air-column pitch rises as the mug
  *    fills), set down, a spoon's two clinks;
  *  - lineSteps: Peter walking, as his phone's mic hears it from his chest (heel and sole on wet
- *    pavement, his coat, the street's air), a seamless loop (LINE_STEPS_SEC) played through
+ *    pavement, his coat, his breath now and then, the street's air), a seamless loop (LINE_STEPS_SEC) played through
  *    the speakerphone under the call;
  *  - lineAttack: 1.6's end of the call, one designed take (the emotional peak of Act 1): his
- *    steps quicken into a run (the line's steps fall away under it), a heavy impact and the
+ *    steps quicken into a run over ~4.5 s, his breath coming in (the line's steps fall away under it), a heavy impact and the
  *    phone hitting the ground, a scuffle, something like a scream that turns into a burst of
  *    static so loud it could be one, the line breaking up and dropping to digital silence.
  *    Its sections are ATTACK_MARKS (the dialogue's sound lines, dialogue.json 1_6_call, are
@@ -55,8 +55,8 @@ export const LINE_STEP_RATE = 1.8;
  * (`impact`), the scuffle, something like a scream (`scream`) swallowed by the static
  * (`burst`), the line breaking up (`drop`) and dead (`dead`); ATTACK_SEC its whole length.
  */
-export const ATTACK_MARKS = { run: 0, impact: 2.3, scream: 3.7, burst: 4.4, drop: 5.55, dead: 5.85 } as const;
-export const ATTACK_SEC = 6.4;
+export const ATTACK_MARKS = { run: 0, impact: 4.6, scream: 6.0, burst: 6.7, drop: 7.85, dead: 8.15 } as const;
+export const ATTACK_SEC = 8.7;
 /** The three beeps: each on for BEEP_ON s, BEEP_GAP s apart (onset to onset). */
 export const BEEP_ON = 0.15;
 export const BEEP_GAP = 0.32;
@@ -231,6 +231,19 @@ const lineSteps: Render = (sr, r) =>
       foot ^= 1;
     }
     for (let i = 0; i < N; i++) out[i] += bank.run(exc[i]);
+    // his breath at the mic now and then (a cold night, a long walk): two slow exhales in the loop
+    const br = new Biquad('bandpass', sr, 1050, 0.9);
+    const brLow = new Biquad('bandpass', sr, 420, 1.2);
+    for (const [at, len, amp] of [[2.35, 0.75, 0.09], [6.9, 0.6, 0.07]] as const) {
+      const a0 = Math.round(at * sr);
+      const nb = Math.round(len * sr);
+      for (let i = 0; i < nb && a0 + i < N; i++) {
+        const v = i / nb;
+        const env = Math.sin(Math.PI * Math.pow(v, 0.35)) * amp * (0.85 + 0.3 * r());
+        const n = r() * 2 - 1;
+        out[a0 + i] += br.run(n) * env + brLow.run(n) * env * 0.6;
+      }
+    }
     // wind on the mic and the street's air
     const lp = new OnePole(260, sr);
     const gust = new Drift(r, 0.4, sr);
@@ -259,16 +272,37 @@ const lineAttack: Render = (sr, r) => {
   const steps = new Float32Array(N);
   const stepsExc = new Float32Array(N);
   const stepBank = new ModeBank(PAVEMENT, sr);
-  // quickening steps: the interval shrinks from a walk's 0.55 s to a sprint's 0.27 s
+  // quickening steps over ~4.5 s: a walk's 0.55 s interval held a beat (he hears it), then hurrying,
+  // then running flat out (0.27 s) into the blow
   let t = 0.08;
   let k = 0;
   while (t < M.impact - 0.12) {
-    const u = clamp01(t / (M.impact - 0.2));
+    const u = smooth(0.6, M.impact - 0.2, t);
     step(steps, sr, r, t, 1 + 0.9 * u, stepBank, stepsExc);
-    t += (0.55 - 0.28 * u * u) * rr(r, 0.96, 1.04);
+    t += (0.55 - 0.28 * u) * rr(r, 0.96, 1.04);
     k++;
   }
   void k;
+  // his breath coming in over the run: short hard breaths at the mic, quicker and louder as he runs
+  const br = new Biquad('bandpass', sr, 1150, 1.1);
+  const brLow = new Biquad('bandpass', sr, 480, 1.4);
+  let bt = 1.2;
+  let inhale = true;
+  while (bt < M.impact - 0.1) {
+    const u = smooth(1.0, M.impact - 0.3, bt);
+    const blen = (inhale ? 0.22 : 0.3) * (1 - 0.35 * u);
+    const amp = (0.05 + 0.2 * u) * (inhale ? 0.8 : 1);
+    const a0 = Math.round(bt * sr);
+    const nb = Math.round(blen * sr);
+    for (let i = 0; i < nb && a0 + i < N; i++) {
+      const v = i / nb;
+      const env = Math.sin(Math.PI * Math.pow(v, inhale ? 0.7 : 0.4)) * amp;
+      const n = r() * 2 - 1;
+      out[a0 + i] += (br.run(n) * 1.3 + brLow.run(n) * 0.9) * env;
+    }
+    bt += blen + (inhale ? 0.05 : 0.12) * (1.6 - u) * rr(r, 0.9, 1.1);
+    inhale = !inhale;
+  }
   // the run sits a long way under the blow: it is the blow that has to land
   for (let i = 0; i < N; i++) out[i] += (steps[i] + stepBank.run(stepsExc[i])) * (0.16 + 0.16 * clamp01(i / sr / M.impact));
   // the impact: a deep blow (70 -> 40 Hz), the crack of it, the phone ripped off and hitting the pavement

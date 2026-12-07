@@ -269,7 +269,9 @@ for i, z in enumerate((-41.9, -39.3, -36.7, -34.1, -31.5, -28.9)):
     r('scaffold_bay', (HX - 6.5 + 0.7, PY, z), 90, 'scaffold', name=f'scaffold_{i}')
 r('hoarding', (HX - 6.5 + 0.08, PY, -26.4), 180, 'scaffold', collide=True)
 r('cone', (HX - 3.75, 0, -27.4), 0, 'scaffold')
-r('bin_bags', (HX - 4.0, PY, -25.6), 30, 'scaffold')
+# the bags sit against the shopfront past the hoarding's brace, off the footway's line: the scaffold's
+# south mouth keeps >= 1.0 m clear between the brace and the kerb (the route, and the 2.7 chase, run it)
+r('bin_bags', (HX - 6.3, PY, -23.7), 75, 'scaffold')
 
 # furniture: lamps alternate sides, cars parked, the stuff of a street
 for z, side in ((-33.0, +1), (-20.0, -1), (-6.0, +1), (8.0, -1)):

@@ -118,7 +118,8 @@ vec3 suitBand(vec3 c, vec2 cell) {
   float hw = 0.80 + 0.17 * down;                       // half-width of the box, in u
   float au = abs(u);
   float slip = uSuitFlick * (shash(vec2(floor(uSuitTime * 30.0), 5.0)) - 0.3) * 3.0;   // vertical hold slip
-  float top0 = (H * (0.072 + 0.26 * down - 0.11 * max(-look, 0.0)) + slip) * uSuit;
+  // at level pitch the glass shows ~20 px under the bezel: enough for the sync bar and the sheen to read
+  float top0 = (H * (0.094 + 0.24 * down - 0.12 * max(-look, 0.0)) + slip) * uSuit;
   float rc = 0.14;                                     // corner radius, in u
   float k = max(0.0, (au - (hw - rc)) / rc);
   float drop = H * 0.05 * (1.0 - sqrt(max(0.0, 1.0 - k * k)));
@@ -130,7 +131,7 @@ vec3 suitBand(vec3 c, vec2 cell) {
   float spillN = mix(0.75 + 0.5 * shash(vec2(floor(uSuitTime * 15.0), 3.0)), 1.0, 0.75 * uCalm);
   float above = max(cell.y - top, 0.0);
   float spill = (1.0 - inBox) * step(au, hw + 0.08) * exp(-above / (10.0 + 10.0 * down)) * (1.0 - 0.6 * au * au);
-  c += vec3(0.55, 0.66, 0.78) * spill * lev * spillN * 0.075 * (1.0 + 0.6 * uSuitThreat);
+  c += vec3(0.55, 0.66, 0.78) * spill * lev * spillN * 0.09 * (1.0 + 0.6 * uSuitThreat);
   // static creeping up the edges of her view as an eater nears (never at rest)
   float th = uSuitThreat * uSuit;
   if (th > 0.01) {
@@ -158,7 +159,7 @@ vec3 suitBand(vec3 c, vec2 cell) {
   float v = n * n;
   v = mix(v, 0.3, 0.35 * uCalm);
   // a dark sync bar rolls up the glass (faster with a threat), faint hum bars
-  float roll = fract(cell.y / 46.0 - uSuitTime * (0.45 + 1.6 * uSuitThreat));
+  float roll = fract(cell.y / 38.0 - uSuitTime * (0.45 + 1.6 * uSuitThreat));
   v *= 1.0 - 0.6 * smoothstep(0.16, 0.0, abs(roll - 0.5));
   v *= 0.9 + 0.1 * sin(cell.y * 0.21 + uSuitTime * 2.3);
   // power: the picture opens from a bright line across the middle of the glass
@@ -167,9 +168,9 @@ vec3 suitBand(vec3 c, vec2 cell) {
   float line = (1.0 - uSuitPower) * smoothstep(0.035, 0.0, abs(half_ - uSuitPower * 0.6)) * step(0.02, uSuitPower);
   // curved glass: darker toward its edges; a faint sheen across it
   float vig = 1.0 - 0.45 * pow(abs(gx), 4.0) - 0.25 * (1.0 - gy) * (1.0 - gy);
-  float sheen = smoothstep(0.06, 0.0, abs(gx * 0.35 + gy * 0.9 - 0.62)) * 0.05;
+  float sheen = smoothstep(0.07, 0.0, abs(gx * 0.35 + gy * 0.9 - 0.62)) * 0.06;
   vec3 glass = vec3(0.022, 0.026, 0.03);
-  vec3 snow = vec3(v) * vec3(0.86, 0.93, 1.0) * 0.78 * uSuitLevel * (1.0 + 0.9 * uSuitFlick) * open;
+  vec3 snow = vec3(v) * vec3(0.86, 0.93, 1.0) * 0.94 * uSuitLevel * (1.0 + 0.9 * uSuitFlick) * open;
   return glass + snow * vig + vec3(0.6, 0.7, 0.8) * line * uSuitLevel + vec3(sheen);
 }
 

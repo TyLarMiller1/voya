@@ -52,7 +52,7 @@ p2__young_leah,p2,young_leah,"(X=800,Y=0,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",mode
 1_2__figure_day,1_2,figure_day,"(X=-1440,Y=-240,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.figure,False,"(X=0,Y=0,Z=0)",
 1_2__figure_dusk,1_2,figure_dusk,"(X=-1395,Y=-740,Z=0)",27.3133,-62.6867,True,"(X=-330,Y=-190,Z=0)",model.figure,False,"(X=0,Y=0,Z=0)",
 1_2__shop_bell,1_2,shop_bell,"(X=-331.4,Y=171.6,Z=212.8)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",
-1_3__route_start,1_3,route_start,"(X=5220,Y=3285,Z=15)",138.9132,48.9132,True,"(X=4400,Y=4000,Z=15)",,False,"(X=0,Y=0,Z=0)",Okoye's step: 1.3 opens here (the chase ends here)
+1_3__route_start,1_3,route_start,"(X=5220,Y=3285,Z=15)",120.0184,30.0184,True,"(X=4570,Y=4410,Z=15)",,False,"(X=0,Y=0,Z=0)","Okoye's step: 1.3 opens here (the chase ends here); she faces east along Main, the scaffold corner ahead (spawn default yaw -120)"
 1_3__route_main_corner,1_3,route_main_corner,"(X=4200,Y=4600,Z=15)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",Main and Harlow: the scaffolding starts on the corner
 1_3__route_scaffold_n,1_3,route_scaffold_n,"(X=4150,Y=4640,Z=15)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the scaffold run's north end (sets.json curfew_route scaffold_0)
 1_3__route_scaffold_s,1_3,route_scaffold_s,"(X=2760,Y=4640,Z=15)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",its south end (scaffold_5): the chase finds it collapsed across Harlow

@@ -501,9 +501,19 @@ html:not(.pixel-font) #hud {
   color: #6f8f5b;
 }
 /* while ringing (or any status but connected) the status replaces the clock */
-#phone .ph:not(.connected) .ph-clock,
+#phone .ph:not(.connected):not(.ended) .ph-clock,
 #phone .ph-clock[hidden] {
   display: none;
+}
+/* the far end dropped (1.6): the clock stops at the second the line died and blinks slowly, the bars go dark */
+#phone .ph.ended .ph-status {
+  color: #8fae6f;
+}
+#phone .ph.ended .ph-clock {
+  animation: hud-blink 1s steps(1) infinite;
+}
+#phone .ph.ended .ph-sig i {
+  opacity: 0.25;
 }
 /* a cutscene owns the frame: the panel waits off screen, the call goes on (Hud.setPhoneHeld) */
 #phone .ph.held {
@@ -1805,7 +1815,8 @@ html:not(.pixel-font) #hud {
 #hud.reduce-flashing #prompt .lockhint,
 #hud.reduce-flashing #objective .o,
 #hud.reduce-flashing #phone .ph,
-#hud.reduce-flashing #phone .ph-status {
+#hud.reduce-flashing #phone .ph-status,
+#hud.reduce-flashing #phone .ph-clock {
   animation: none !important;
 }
 #hud.reduce-flashing #menu .fx.grain,

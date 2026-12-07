@@ -9311,6 +9311,123 @@ async function curfewWalk(browser) {
 }
 
 /**
+ * 1.3's route walked end to end with the first-person controller (no teleport after the start):
+ * W held, the heading steered at each point of scenes.json 1_3 `paths.route` in turn, from Okoye's
+ * step to the top of her stoop. Fails on a wedge (no headway for 40 frames: a snag between
+ * colliders such as the scaffold's south mouth on Harlow or the stoop's side), naming where. The
+ * 2.7 chase reuses this route. The walk speed is doubled for the run (the controller and its
+ * collision are unchanged) so the ~230 m route fits the smoke's time.
+ */
+async function curfewRouteWalk(browser) {
+  const page = await newPage(browser, '1_3-route');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_3`);
+  const loaded = await inPlay(page, WAIT * 2);
+  const route = await page.evaluate(() => window.__game.data.scenes.scenes['1_3'].paths.route.points);
+  await page.evaluate((s) => window.__game.player.teleport(s, 0), route[0]);
+  await frames(page, 5);
+  await page.keyboard.down('KeyW');
+  const res = await page.evaluate(async (pts) => {
+    const g = window.__game;
+    const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+    g.player.tuning.walk *= 2;
+    const legs = [];
+    for (let i = 1; i < pts.length; i++) {
+      const t = pts[i];
+      let still = 0;
+      let lx = Infinity;
+      let lz = Infinity;
+      for (let k = 0; ; k++) {
+        const p = g.player.position;
+        const dx = t[0] - p.x;
+        const dz = t[2] - p.z;
+        if (Math.hypot(dx, dz) < 0.4) break;
+        // the door beat at the stoop's top takes the controls: she got there
+        if (i === pts.length - 1 && !g.input.canMove) break;
+        if (k > 6000) return { ok: false, why: 'timeout', leg: i, at: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], legs };
+        if (g.input.canLook) g.player.yaw = Math.atan2(-dx, -dz);
+        await frame();
+        if (g.state !== 'playing' && g.state !== 'cutscene') continue;
+        const m = Math.hypot(p.x - lx, p.z - lz);
+        lx = p.x;
+        lz = p.z;
+        still = m < 0.003 && g.input.canMove ? still + 1 : 0;
+        if (still > 40) return { ok: false, why: 'wedged', leg: i, at: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)], legs };
+      }
+      legs.push(i);
+    }
+    const p = g.player.position;
+    return { ok: true, legs, end: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)] };
+  }, route);
+  await page.keyboard.up('KeyW');
+  await shot(page, 'curfew-route-end.png');
+  check("1.3: the whole route walks through with the controller, Okoye's step to her stoop (no wedge at the scaffold mouth or the stoop)", loaded && res.ok && res.end[1] > 0.8, JSON.stringify(res));
+  check('no console errors (1.3 route walk)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * The phone panel's states in the night scenes: 1.8's ringing DANA (PhoneDialer.incoming) labels
+ * its ANSWER hint with the device in use (the Phone key, then the pad's Y once a pad button is
+ * pressed) and takes the hint down when the call connects; a dropped line (DialogueSystem.dropLine,
+ * 1.6's "[The line drops]") reads LOST with the call clock stopped.
+ */
+async function phonePanelStates(browser) {
+  const page = await newPage(browser, 'phone-panel');
+  await page.addInitScript(() => {
+    const mk = () => ({ pressed: false, value: 0, touched: false });
+    const pad = { id: 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)', index: 0, connected: true, mapping: 'standard', timestamp: 1, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, mk) };
+    window.__pad = pad;
+    navigator.getGamepads = () => [pad, null, null, null];
+  });
+  const tap = async (i) => {
+    await page.evaluate((i) => {
+      window.__pad.buttons[i] = { pressed: true, value: 1, touched: true };
+      window.__pad.timestamp++;
+    }, i);
+    await frames(page, 3);
+    await page.evaluate((i) => {
+      window.__pad.buttons[i] = { pressed: false, value: 0, touched: false };
+      window.__pad.timestamp++;
+    }, i);
+    await frames(page, 3);
+  };
+  const panel = () =>
+    page.evaluate(() => {
+      const el = document.querySelector('#phone .ph');
+      const h = el?.querySelector('.ph-hint');
+      const c = el?.querySelector('.ph-clock');
+      return { state: el?.dataset.state ?? null, hint: h && !h.hidden ? (h.querySelector('.key')?.textContent ?? '') : null, status: el?.querySelector('.ph-status')?.textContent ?? '', clock: c?.textContent ?? '', clockShown: !!c && getComputedStyle(c).display !== 'none' };
+    });
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_8`);
+  await until(page, () => {
+    const g = window.__game;
+    return g?.scenes.current?.id === '1_8' && g.state === 'playing';
+  });
+  await page.keyboard.press('KeyX'); // a key: the keyboard is the device in use
+  const ring = await until(page, () => window.__game.scenes.current.dialer.state === 'incoming');
+  await frames(page, 3);
+  const kb = await panel();
+  await tap(0); // A (not the Phone button): the pad is the device now
+  await frames(page, 3);
+  const pad = await panel();
+  await tap(3); // Y answers
+  const call = await until(page, () => window.__game.dialogue.currentOn('phone') === '1_8_dana_call');
+  await frames(page, 10);
+  const connected = await panel();
+  check('1.8: the ANSWER hint follows the device (key, then pad glyph) and goes when the call connects', ring && call && kb.state === 'incoming' && kb.hint === 'F' && pad.hint === 'Y' && connected.state === 'connected' && connected.hint === null, JSON.stringify({ kb, pad, connected }));
+  // a dropped line: the panel stops counting
+  await page.evaluate(() => window.__game.dialogue.dropLine());
+  await frames(page, 3);
+  const dropped = await panel();
+  await frames(page, 90);
+  const later = await panel();
+  check('a dropped line reads LOST with the call clock frozen (DialogueSystem.dropLine)', dropped.state === 'ended' && dropped.status === 'LOST' && dropped.clockShown && later.clock === dropped.clock && later.state === 'ended', JSON.stringify({ dropped, later }));
+  await shot(page, 'phone-panel-lost.png');
+  check('no console errors (phone panel)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * 1.7 The Long Night, end to end (scene state is moved on where the night only waits): opens
  * black and comes up at 3:14 with "Call Peter back"; Phone redials and the call rings out
  * (CALLING on the phone's LCD, then NO ANSWER), her line, then "Call Dana"; the escalation (the
@@ -10008,7 +10125,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall, suitOverlay, scareLibrary, curfewWalk, nightCheckpointRestores, curfewDoorMirror, curfewRouteWalk, phonePanelStates };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -10095,6 +10212,8 @@ const RENAMED_CHECKS = {
       await curfewWalk(browser);
       await nightCheckpointRestores(browser);
       await curfewDoorMirror(browser);
+      await curfewRouteWalk(browser);
+      await phonePanelStates(browser);
       await okoyeBench(browser);
       await okoyeShopDusk(browser);
       await menuBackdropAndPlayTime(browser);

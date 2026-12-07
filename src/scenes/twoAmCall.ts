@@ -58,7 +58,9 @@ export default class TwoAmCall extends NightApartmentScene {
   private stuttering = false;
   private fridgeStopped = false;
   private suitBase = 0.45;
-  private ft = { headUp: 28, neckUp: 12, suitRate: 1.07, suitGain: 0.62, fridgeStop: 2.2, screenGain: 1.5 };
+  private ft = { headUp: 28, neckUp: 12, suitRate: 1.07, suitGain: 0.62, fridgeStop: 2.2, screenGain: 1.5, stepsWait: 0.55 };
+  /** The call is waiting on the window (after 1_5_080, before she has looked): his walk comes up on the line. */
+  private waitingOnWindow = false;
 
   constructor(ctx: GameContext) {
     super('1_5', ctx);
@@ -72,6 +74,23 @@ export default class TwoAmCall extends NightApartmentScene {
     this.ft.suitGain = v('suitGain', this.ft.suitGain);
     this.ft.fridgeStop = v('fridgeStop', this.ft.fridgeStop);
     this.ft.screenGain = v('figureScreenGain', this.ft.screenGain);
+    this.ft.stepsWait = v('lineStepsWaitVolume', this.ft.stepsWait);
+  }
+
+  /**
+   * The call holds before "I'm at the door" until she has looked down at the street (dialogue.json
+   * 1_5_090 waitFor, 40 s at most): meanwhile his steps and his breath come up on the speaker
+   * (`lineStepsWaitVolume`), so the line stays alive and he is still out there walking.
+   */
+  protected override onCallLine(_ctx: GameContext, id: string): void {
+    if (id === '1_5_080_leah' && !this.routine.windowSeen) this.lineWait(true);
+    else if (id === '1_5_090_peter') this.lineWait(false);
+  }
+
+  private lineWait(on: boolean): void {
+    if (this.waitingOnWindow === on) return;
+    this.waitingOnWindow = on;
+    this.steps?.setVolume(on ? this.ft.stepsWait : this.tune.stepsVolume, on ? 2.5 : 1.2);
   }
 
   protected override buildExtra(): void {
@@ -99,6 +118,7 @@ export default class TwoAmCall extends NightApartmentScene {
 
   protected override enterNight(ctx: GameContext): void {
     this.shown = this.gone = false;
+    this.waitingOnWindow = false;
     this.seenT = -1;
     this.stuttering = false;
     this.fridgeStopped = false;
@@ -128,6 +148,7 @@ export default class TwoAmCall extends NightApartmentScene {
   protected override onRoutine(ctx: GameContext, what: string): void {
     if (what === 'window') {
       this.seenT = 0;
+      this.lineWait(false);
       // the suit by the door answers it: its hiss a little higher, its screen a little brighter
       this.suitHiss?.setRate(this.ft.suitRate, 3);
       void ctx;

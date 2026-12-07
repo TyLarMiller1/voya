@@ -2,7 +2,7 @@ import type { GameContext } from '../../core/Game';
 import type { AudioHandle } from '../../audio/AudioSystem';
 import { RING_SOUND, RINGBACK_SOUND, PICKUP_SOUND, DEFAULT_RING_PATTERN } from '../../dialogue/DialogueSystem';
 import { CallScreen } from './callScreen';
-import { keyLabel, padLabel } from '../../ui/keyLabel';
+import { keyLabel, padLabel, padGlyphGeneration } from '../../ui/keyLabel';
 
 /**
  * Leah's own phone through the long night (1.7) and at dawn (1.8): the calls that are not
@@ -83,6 +83,9 @@ export class PhoneDialer {
   /** The phone take's clock while it is up (-1: not in hand). */
   private handT = -1;
   private handUp = false;
+  /** The device and pad-glyph generation the ANSWER hint was labelled for (null: no hint up). */
+  private hintDevice: 'kbm' | 'gamepad' | null = null;
+  private hintGen = -1;
 
   constructor(private readonly ctx: GameContext) {
     const hud = ctx.data.ui.hud;
@@ -123,7 +126,7 @@ export class PhoneDialer {
     this.phase = 'incoming';
     this.t = 0;
     this.ctx.hud.showPhone(name, 'incoming');
-    this.ctx.hud.setPhoneHint(this.phoneKey());
+    this.showHint();
     this.screen.show('incoming', name);
     const cap = this.ctx.data.subtitles.captions[RING_SOUND];
     this.caption = cap ? this.ctx.hud.showCaption(cap.text, 3600, { priority: cap.priority }) : null;
@@ -156,6 +159,7 @@ export class PhoneDialer {
     this.burst = null;
     this.caption?.();
     this.caption = null;
+    this.hintDevice = null;
     this.ctx.hud.setPhoneHint(null);
     this.ctx.hud.hidePhone();
   }
@@ -196,6 +200,13 @@ export class PhoneDialer {
       this.handUp = false;
       this.screen.detach();
     });
+  }
+
+  /** The ANSWER hint with the Phone key of the device in use (remembered, so a device change relabels it). */
+  private showHint(): void {
+    this.hintDevice = this.ctx.input.lastDevice === 'gamepad' ? 'gamepad' : 'kbm';
+    this.hintGen = padGlyphGeneration();
+    this.ctx.hud.setPhoneHint(this.phoneKey());
   }
 
   private phoneKey(): string {
@@ -253,6 +264,8 @@ export class PhoneDialer {
         }
         return;
       case 'incoming': {
+        // the player picked up the pad (or put it down), or the glyph family changed: relabel the hint
+        if (this.hintDevice !== null && ((ctx.input.lastDevice === 'gamepad' ? 'gamepad' : 'kbm') !== this.hintDevice || this.hintGen !== padGlyphGeneration())) this.showHint();
         const answer = ctx.input.wasPressed('phone');
         const rang = !answer && this.stepRing(dt, false) && ++this.rings >= this.spec.rings;
         if (!answer && !rang) return;
