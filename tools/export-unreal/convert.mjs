@@ -209,6 +209,9 @@ export function dialogueTables(dialogue) {
       MaxRings: seq.phoneCall?.ring ? (ringObj(seq.phoneCall.ring).maxRings ?? 0) : 0,
       Pickup: seq.phoneCall?.ring ? (ringObj(seq.phoneCall.ring).pickup ?? 0.5) : 0,
       CallBack: seq.phoneCall?.ring ? (ringObj(seq.phoneCall.ring).callBack ?? 2.4) : 0,
+      // speakerphone (1.5 / 1.6): the call heard from the phone lying in the room; HangUp false = the far end dropped
+      Speaker: !!seq.phoneCall?.speaker,
+      HangUp: seq.phoneCall ? seq.phoneCall.hangUp !== false : false,
       OnAnswer: json(seq.phoneCall?.onAnswer ? convertActions(seq.phoneCall.onAnswer) : undefined),
       OnMissed: json(seq.phoneCall?.onMissed ? convertActions(seq.phoneCall.onMissed) : undefined),
       OnEnd: json(seq.phoneCall?.onEnd ? convertActions(seq.phoneCall.onEnd) : undefined),
@@ -1588,10 +1591,10 @@ export const SCARE_COLUMNS = {
 /** src/scares/scareLogic.ts SCARE_DEFAULTS (tests/exportUnreal.test.ts checks they match). */
 export const SCARE_DEFAULTS = {
   staticCutout: { seconds: 2.6, back: 1.4, bedDb: -18 },
-  flicker: { pattern: 'mmamammmaamamaaaaamzmaaaaaaaammm', rate: 12, sound: 'sfx.scare.arc', volume: 0.5, end: 'on' },
-  windowSlam: { hold: 1.4, shudder: 0.014, sound: 'sfx.scare.slam', volume: 1 },
+  flicker: { pattern: 'mmamammmaamamaaaaamzmaaaaaaaammm', rate: 12, sound: 'sfx.scare.arc', volume: 0.9, end: 'on' },
+  windowSlam: { hold: 1.4, shudder: 0.014, sound: 'sfx.scare.slam', volume: 0.6 },
   reflection: { behind: 1.1, delay: 0, hold: 6, cone: 24, range: 4.5 },
-  footstepsStop: { distance: 4.5, lag: 0.14, after: 1, minSteps: 6, maxSeconds: 40, sound: 'sfx.scare.step', volume: 0.55 },
+  footstepsStop: { distance: 4.5, lag: 0.14, after: 1, minSteps: 6, maxSeconds: 40, sound: 'sfx.scare.step', volume: 0.9 },
 };
 
 /** DT_Scares: one row per scares.json instance (every kind's columns; the ones a kind does not use are 0 / ""). */

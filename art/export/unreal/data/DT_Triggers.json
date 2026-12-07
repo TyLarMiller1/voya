@@ -208,10 +208,10 @@
     },
     "After": 0,
     "Once": true,
-    "Condition": "",
+    "Condition": "{\"flag\":\"test_scares\"}",
     "Actions": "[{\"do\":\"scare\",\"id\":\"test_flicker\"}]",
     "OnExit": "",
-    "ConditionRow": "",
+    "ConditionRow": "test_room__test_scare_flicker__Condition__0",
     "ActionCount": 1,
     "OnExitCount": 0
   },
@@ -232,10 +232,10 @@
     },
     "After": 0,
     "Once": true,
-    "Condition": "",
+    "Condition": "{\"flag\":\"test_scares\"}",
     "Actions": "[{\"do\":\"scare\",\"id\":\"test_cutout\"}]",
     "OnExit": "",
-    "ConditionRow": "",
+    "ConditionRow": "test_room__test_scare_cutout__Condition__0",
     "ActionCount": 1,
     "OnExitCount": 0
   },
@@ -256,10 +256,10 @@
     },
     "After": 0,
     "Once": true,
-    "Condition": "",
+    "Condition": "{\"flag\":\"test_scares\"}",
     "Actions": "[{\"do\":\"scare\",\"id\":\"test_slam\"}]",
     "OnExit": "",
-    "ConditionRow": "",
+    "ConditionRow": "test_room__test_scare_slam__Condition__0",
     "ActionCount": 1,
     "OnExitCount": 0
   },
@@ -280,10 +280,10 @@
     },
     "After": 0,
     "Once": true,
-    "Condition": "",
+    "Condition": "{\"flag\":\"test_scares\"}",
     "Actions": "[{\"do\":\"scare\",\"id\":\"test_reflection\"}]",
     "OnExit": "",
-    "ConditionRow": "",
+    "ConditionRow": "test_room__test_scare_reflection__Condition__0",
     "ActionCount": 1,
     "OnExitCount": 0
   },
@@ -304,10 +304,10 @@
     },
     "After": 0,
     "Once": true,
-    "Condition": "",
+    "Condition": "{\"flag\":\"test_scares\"}",
     "Actions": "[{\"do\":\"scare\",\"id\":\"test_steps\"}]",
     "OnExit": "",
-    "ConditionRow": "",
+    "ConditionRow": "test_room__test_scare_steps__Condition__0",
     "ActionCount": 1,
     "OnExitCount": 0
   },
@@ -862,5 +862,125 @@
     "ConditionRow": "",
     "ActionCount": 1,
     "OnExitCount": 0
+  },
+  {
+    "Name": "1_5__1_5_open",
+    "Scene": "1_5",
+    "Id": "1_5_open",
+    "Shape": "timer",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BoxExtent": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_5_open\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "1_5__1_5_window",
+    "Scene": "1_5",
+    "Id": "1_5_window",
+    "Shape": "box",
+    "Location": {
+      "X": 178,
+      "Y": -30,
+      "Z": 90
+    },
+    "BoxExtent": {
+      "X": 50,
+      "Y": 95,
+      "Z": 90
+    },
+    "After": 0,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_5.at_window\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "1_6__1_6_open",
+    "Scene": "1_6",
+    "Id": "1_6_open",
+    "Shape": "timer",
+    "Location": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "BoxExtent": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"cutscene\",\"id\":\"1_6_open\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "1_6__1_6_window",
+    "Scene": "1_6",
+    "Id": "1_6_window",
+    "Shape": "box",
+    "Location": {
+      "X": 178,
+      "Y": -30,
+      "Z": 90
+    },
+    "BoxExtent": {
+      "X": 50,
+      "Y": 95,
+      "Z": 90
+    },
+    "After": 0,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_6.at_window\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "1_7__1_7_window",
+    "Scene": "1_7",
+    "Id": "1_7_window",
+    "Shape": "box",
+    "Location": {
+      "X": 175,
+      "Y": -30,
+      "Z": 90
+    },
+    "BoxExtent": {
+      "X": 55,
+      "Y": 85,
+      "Z": 90
+    },
+    "After": 0,
+    "Once": false,
+    "Condition": "",
+    "Actions": "[{\"do\":\"emit\",\"event\":\"1_7.window\",\"payload\":{\"near\":true}}]",
+    "OnExit": "[{\"do\":\"emit\",\"event\":\"1_7.window\",\"payload\":{\"near\":false}}]",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 1
   }
 ]

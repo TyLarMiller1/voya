@@ -114,6 +114,9 @@ export const TAKE_MARKS: Record<string, TakeMarks> = {
   A_LeahArms_GripPhone: { loop: true, parts: ['phone', 'phone_screen'] },
   A_LeahArms_GripSuit: { loop: true },
   A_LeahArms_GripCarry: { loop: true },
+  /** 1.4's table chores: the plate stack in both hands (SOCKET_Plates), the squash jug by its handle (SOCKET_Jug). */
+  A_LeahArms_GripPlates: { loop: true },
+  A_LeahArms_GripJug: { loop: true },
 };
 
 /** Optional parts of the rigs: hidden unless the playing take lists them. */

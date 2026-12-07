@@ -52,7 +52,7 @@ import { bakeEmitters, glowQuads } from '../rendering/lighting';
  */
 
 export type V3 = [number, number, number];
-export type ApartmentLight = 'morning' | 'night';
+export type ApartmentLight = 'morning' | 'night' | 'dawn';
 
 /**
  * The moving pieces' anchors: scene marks (scenes.json `marks`, DT_Marks), room frame, metres.
@@ -260,6 +260,13 @@ export class ApartmentSet {
   tvBase = 1;
   lampLight!: THREE.SpotLight;
   hoodLight!: THREE.PointLight;
+  /**
+   * Night pieces a scene drives (1.5 / 1.6): the street lamp's sodium lantern (the `lamp` emit
+   * slot, sets.json apartment streetlamp row; its emissiveIntensity is the scene's to dip, 1 at
+   * rest) and the hung suit's standby screen (a static material: BaseScene.screenGain only).
+   */
+  streetLampMat!: THREE.MeshLambertMaterial;
+  suitScreen!: THREE.MeshLambertMaterial;
   readonly sockets = new Map<string, THREE.Vector3>();
   private ownMats: THREE.Material[] = [];
   private ownTex: THREE.Texture[] = [];
@@ -310,6 +317,7 @@ export class ApartmentSet {
     // (glass a grey film over the street, blinds half down), the kitchen end, the south wall
     // (doors, the hook, the mail). The scene's materials go to the rows' emit slots.
     const lampMat = this.mat(createPS1Material({ color: '#000000', emissive: day ? '#4a4038' : '#ffb460' }));
+    this.streetLampMat = lampMat as THREE.MeshLambertMaterial;
     // the CRT's screen: the broadcast atlas, its own copy of the texture (the card is its offset)
     this.tvTex = this.ctx.assets.getTexture('tex.tv.halcyon').clone();
     this.tvTex.flipY = false;
@@ -354,6 +362,7 @@ export class ApartmentSet {
     this.suit = at('suit', 'model.apt.hung_suit');
     // on its charger the suit's chest screen idles: faint static in the dark by the door
     const standby = this.mat(createStaticMaterial('#b8c4bc', day ? 0.3 : 0.45));
+    this.suitScreen = standby;
     this.suit.traverse((o) => {
       if ((o as THREE.Mesh).isMesh && o.name.startsWith('emit_screen')) (o as THREE.Mesh).material = standby;
     });

@@ -84,8 +84,17 @@ p1__barricadeShake,p1,barricadeShake,0.5,s,the examine p1_barricade: the upturne
 p1__handoverPull,p1,handoverPull,2.4,s,"on 'Leah, baby' her eyes are drawn to her mother's face (the soft look-at with no idle wait) for this long, from any heading; a look of the player's takes it back (ART r8 #6)"
 p1__crackPullRate,p1,crackPullRate,0.9,Hz,"the hold: while the figure crosses, a look left alone eases back to the crack at this rate (1 - exp(-rate dt) a frame); any look of the player's ends it (FEEL r8 #6)"
 p1__crackPullPitch,p1,crackPullPitch,2,deg,the pitch that pull rests at (a hair up: the father's screen and the hall behind him mid-frame)
-p1__holdCarryPitch,p1,holdCarryPitch,-8,deg,"the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)"
-p1__holdCarryYaw,p1,holdCarryYaw,-10,deg,and turned a little right: the set off the frame's centre
+p1__fillR,p1,fillR,0.006,ratio,"the night's bounce floor in the flat (linear red at full height, before the candles' bake; FlatScene.prelight): bruise blue, near black, so past a candle's ~2 m the room falls to blue-black"
+p1__fillG,p1,fillG,0.009,ratio,its green
+p1__fillB,p1,fillB,0.016,ratio,its blue
+p1__glanceIn,p1,glanceIn,0.45,s,the opening: a parent turns their head to Leah when she turns the CRT up (her mother) or pushes the barricade (her father): turning in (flat/glance.ts; FEEL r10 #8)
+p1__glanceHold,p1,glanceHold,1.8,s,the glance held on her
+p1__glanceOut,p1,glanceOut,0.9,s,and back to what they were doing
+p1__glanceMaxYaw,p1,glanceMaxYaw,60,deg,the most the head (and a third of it the neck) turns off the body
+p1__holdCarryPitch,p1,holdCarryPitch,-10,deg,"the set in her arms, turned down about her eye: its glass in the lower quarter of the frame, the battery lamp still in view (ViewArms carry; ART r7 #7)"
+p1__holdCarryYaw,p1,holdCarryYaw,-8,deg,and turned a little right: the set off the frame's centre
+p1__holdCarryUp,p1,holdCarryUp,2.5,cm,the whole carry (arms and set) raised: her hands under the set's bottom corners and her sleeves in the frame (ART r10 #1)
+p1__holdCarryAhead,p1,holdCarryAhead,7,cm,"and held out ahead of her: the set a little smaller in the frame, the arms reaching for it"
 p1__walkTvRange,p1,walkTvRange,190,cm,the walk: the set's light in her arms reaches this far (a pool round her; the hall beyond is left to its candles and the dark; ART r7 #7)
 p1__walkTvAhead,p1,walkTvAhead,50,cm,"the walk: that light this far ahead of her eye (camera space, low)"
 p2__hiss,p2,hiss,0.03,ratio,"her set's hiss, carried over from P.1 (volume)"
@@ -107,6 +116,12 @@ p2__closetLeftOpen,p2,closetLeftOpen,14,deg,the closet's left leaf (mark door_cl
 p2__closetRightOpen,p2,closetRightOpen,0,deg,"the closet's right leaf (mark door_closet_r), shut"
 p2__closetCrack,p2,closetCrack,15,deg,p2.setup: the left leaf as the picture comes up
 p2__closetOpen,p2,closetOpen,96,deg,p2.door_open: Okoye opens the left leaf this far
+p2__fillR,p2,fillR,0.07,ratio,"the dawn's bounce floor in the flat (linear red at full height, before the windows' bake; FlatScene.prelight): a dead, warm-dark room, so the windows' cold grey reads as light falling into it"
+p2__fillG,p2,fillG,0.06,ratio,its green
+p2__fillB,p2,fillB,0.05,ratio,its blue
+p2__dawnRise,p2,dawnRise,10,s,the dawn arriving over the first shot: the bedroom window's key and its rake on the closet doors come up over this (ART r10 #4)
+p2__dawnFrom,p2,dawnFrom,0.4,ratio,"the window key's power at first light (x its light's intensity), cold"
+p2__dawnTo,p2,dawnTo,1.2,ratio,"and once up, a little warmer (p2.ts DAWN_WARM)"
 p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_1__muteSeconds,1_1,muteSeconds,5,s,how long the set stays mute after a press
 1_1__scareMuteSeconds,1_1,scareMuteSeconds,7,s,the first mute runs longer: the room has to come back before the set does
@@ -162,6 +177,7 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_1b__walkerSideStepSpeed,1_1b,walkerSideStepSpeed,90,cm/s,its side-step speed
 1_1b__blockStanderFar,1_1b,blockStanderFar,2400,cm,the neighbours standing on Leah's own block are drawn only this near (view depth): not from Main Street
 1_1b__walkerStandAtEnd,1_1b,walkerStandAtEnd,6,s,"it stands at an end of its path this long (plus up to 4 s), then walks back unseen"
+1_2__okoyeKeyRadioOff,1_2,okoyeKeyRadioOff,0.45,ratio,Okoye's face key (characterLights.okoye) once he clicks the radio off: the bench shots carry their own face light
 1_2__slideSeconds,1_2,slideSeconds,0.85,s,the suit screen sliding across the counter to Leah
 1_2__okoyeTurnDeg,1_2,okoyeTurnDeg,34.4,deg,Okoye turns toward Leah by at most this either way while she is in the shop's front
 1_2__okoyeWindowYawDeg,1_2,okoyeWindowYawDeg,-54.4,deg,his look out of the window on his quiet line (yaw; he faces the window at 0)
@@ -252,6 +268,81 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_4__stepFogNear,1_4,stepFogNear,800,cm,the back step's fog starts this far from the camera: the lit house through the doorway (5-9 m) stays clear of it
 1_4__stepFogFar,1_4,stepFogFar,3000,cm,the back step's fog is full here (the yards and the city beyond the fence)
 1_4__stepFillGain,1_4,stepFillGain,0.7,ratio,the family's baked face fill out on the back step (1 indoors): warm skin under the overcast
+1_5__ringDelay,1_5,ringDelay,2.2,s,"the opening's glide lands, then this long before the phone rings on the table"
+1_5__windowDot,1_5,windowDot,0.965,ratio,the window counts when her view is within this dot of the street target (about 15 deg)
+1_5__windowHintAfter,1_5,windowHintAfter,25,s,"with the window objective up this long, 'Look down at the street.' shows again"
+1_5__kettleSteamFrom,1_5,kettleSteamFrom,6,s,"the kettle starts to steam this far into the boil (full at the click, KETTLE_CLICK_AT 14.6 s)"
+1_5__lineStepsVolume,1_5,lineStepsVolume,0.32,ratio,"his footsteps on the line, out of the phone's loudspeaker (linear)"
+1_5__bedRoom,1_5,bedRoom,0.08,ratio,room air bed (linear)
+1_5__steamKettle,1_5,steamKettle,1,ratio,the kettle's steam at the boil
+1_5__steamMug,1_5,steamMug,0.45,ratio,the tea's steam
+1_5__figureHeadUp,1_5,figureHeadUp,28,deg,the figure's head bent back toward her window
+1_5__figureNeckUp,1_5,figureNeckUp,12,deg,and its neck
+1_5__suitRate,1_5,suitRate,1.07,ratio,the suit's standby hiss rises this much (playback rate) once she has seen it
+1_5__suitGain,1_5,suitGain,0.62,ratio,the suit's chest static brightens to this (0.45 at rest)
+1_5__fridgeStop,1_5,fridgeStop,2.2,s,after she sees it the fridge's compressor cuts out: the room goes quieter
+1_6__ringDelay,1_6,ringDelay,2.2,s,"the opening's glide lands, then this long before the phone rings on the table"
+1_6__windowDot,1_6,windowDot,0.965,ratio,the window counts when her view is within this dot of the street target (about 15 deg)
+1_6__windowHintAfter,1_6,windowHintAfter,25,s,"with the window objective up this long, 'Look down at the street.' shows again"
+1_6__kettleSteamFrom,1_6,kettleSteamFrom,6,s,"the kettle starts to steam this far into the boil (full at the click, KETTLE_CLICK_AT 14.6 s)"
+1_6__lineStepsVolume,1_6,lineStepsVolume,0.32,ratio,"his footsteps on the line, out of the phone's loudspeaker (linear)"
+1_6__bedRoom,1_6,bedRoom,0.08,ratio,room air bed (linear)
+1_6__steamKettle,1_6,steamKettle,1,ratio,the kettle's steam at the boil
+1_6__steamMug,1_6,steamMug,0.45,ratio,the tea's steam
+1_6__lineStatic,1_6,lineStatic,0.07,ratio,"his suit's static on the line from the silence on (linear, through the phone's loudspeaker)"
+1_6__lineStepsSilence,1_6,lineStepsSilence,1.35,ratio,his footsteps rise by this in the silence
+1_6__bedsSilence,1_6,bedsSilence,0.6,ratio,the room's beds fall to this in the silence (over 6 s)
+1_6__bedsFreeze,1_6,bedsFreeze,0.35,ratio,and to this as she freezes (over 8 s)
+1_6__bedsDrop,1_6,bedsDrop,0.12,ratio,and to this when the line drops
+1_6__bendDepth,1_6,bendDepth,0.16,ratio,'it's bending': the static's playback rate wanders by this much
+1_6__freezeMove,1_6,freezeMove,5,s,the walk eases to nothing over this (from 'It's still there')
+1_6__freezeLook,1_6,freezeLook,12,s,the look slows over this ...
+1_6__freezeLookFloor,1_6,freezeLookFloor,0.12,ratio,... to this much of itself; then the input locks
+1_6__freezeVignette,1_6,freezeVignette,1.5,ratio,the picture narrows to this vignette as she freezes
+1_6__freezeDesaturate,1_6,freezeDesaturate,0.35,ratio,and greys to this
+1_6__attackVolume,1_6,attackVolume,1.1,ratio,the attack's take out of the phone (linear)
+1_6__beepsVolume,1_6,beepsVolume,0.8,ratio,the three beeps (linear)
+1_6__holdAfter,1_6,holdAfter,4,s,she stands there this long after the beeps
+1_6__fadeOutEnd,1_6,fadeOutEnd,3.5,s,then the picture goes to black over this
+1_7__clockStart,1_7,clockStart,11640,s,"the decoder clock when the scene opens (3:14 AM, seconds after midnight)"
+1_7__clockDoze,1_7,clockDoze,17520,s,after the first time cut (4:52 AM)
+1_7__clockDawn,1_7,clockDawn,22020,s,after the second (6:07 AM)
+1_7__clockRate,1_7,clockRate,0.1,ratio,night minutes per game second between the cuts
+1_7__peterRings,1_7,peterRings,4,count,rings before Peter's number rings out
+1_7__danaRings,1_7,danaRings,5,count,rings before Dana's does
+1_7__redialLineEvery,1_7,redialLineEvery,1,count,"'Come on, come on, come on.' on every Nth redial after the first (1 = every one)"
+1_7__escalateAfter,1_7,escalateAfter,70,s,the escalation starts this long after the scene opens even if she never calls
+1_7__callNudge,1_7,callNudge,30,s,re-show the call hint after this long without a call
+1_7__bleedStagger,1_7,bleedStagger,4.5,s,between one neighbour's screen and the next
+1_7__bleedStatic,1_7,bleedStatic,0.06,ratio,"the picture's static while the walls glow (renderer, owner 1_7_bleed)"
+1_7__knockToLine,1_7,knockToLine,1.6,s,from the last knock to 'Peter?'
+1_7__peepAutoBlink,1_7,peepAutoBlink,8,s,she blinks on her own this long into the look-through
+1_7__peepFoundHold,1_7,peepFoundHold,1.3,s,looking at the thing this long makes her blink
+1_7__peepFoundDot,1_7,peepFoundDot,0.975,ratio,how centred on the thing counts as looking at it (view dot)
+1_7__peepAfterBlink,1_7,peepAfterBlink,1.8,s,the empty landing held before she steps back
+1_7__dozeAfter,1_7,dozeAfter,35,s,the night moves on by itself this long after the peephole
+1_7__timeCutBlack,1_7,timeCutBlack,3.2,s,black held at a time cut while the clock rolls
+1_7__suitAfter,1_7,suitAfter,9,s,"after the first time cut, her suit wakes"
+1_7__suitWarnToBurst,1_7,suitWarnToBurst,1.3,s,the crackle's warning before the screen comes on
+1_7__suitPostStatic,1_7,suitPostStatic,0.22,ratio,the picture's static while the suit plays (halved with REDUCE FLASHING)
+1_7__suitDieAfter,1_7,suitDieAfter,3,s,it keeps playing this long after the plug is out
+1_7__dawnAfter,1_7,dawnAfter,6,s,the silence after it dies before the night turns
+1_7__dawnRamp,1_7,dawnRamp,7,s,the grey coming up after the second cut
+1_7__slamLookDot,1_7,slamLookDot,0.8,ratio,facing the window this squarely (view dot) at the sill arms the slam
+1_7__slamLookHold,1_7,slamLookHold,0.7,s,held that long
+1_7__slamToBlack,1_7,slamToBlack,2.4,s,"after the slam: she falls back, the picture goes"
+1_7__windowNudge,1_7,windowNudge,30,s,re-show the window objective's hint after this long
+1_7__bedRoom,1_7,bedRoom,0.07,ratio,room air at night (linear)
+1_8__eyeSeated,1_8,eyeSeated,82,cm,her eye height sitting on the floor against the couch
+1_8__openFade,1_8,openFade,4.5,s,the grey coming up from black
+1_8__ringAfter,1_8,ringAfter,4,s,from the picture to the first ring
+1_8__rings,1_8,rings,3,count,rings before she answers on her own (Phone answers sooner)
+1_8__lookYawRange,1_8,lookYawRange,70,deg,how far she can turn her head either side while she sits
+1_8__afterCall,1_8,afterCall,2.2,s,the silence after Dana hangs up
+1_8__photoTurn,1_8,photoTurn,3.4,s,her look moving to the photo by the door
+1_8__photoHold,1_8,photoHold,4,s,held on the photo
+1_8__blackHold,1_8,blackHold,2.5,s,"black after the cut, before the demo moves on"
+1_8__bedRoom,1_8,bedRoom,0.06,ratio,room air at dawn (linear)
 end__black,end,black,1.15,s,"black before the end screen (the spec's hard cut): after the hush, a full second of true silence (every bus and the reverb return at 0, no room tone)"
 end__hush,end,hush,0.12,s,"how fast the last scene's tails (reverb, breath, a ringing one-shot) are taken to silence as the black starts"
 end__musicVolume,end,musicVolume,0.3,ratio,"music.endRock on the music bus: 5 dB under the cutscene bed row it used to sit at, so it does not arrive 15 dB over the back step"

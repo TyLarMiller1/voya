@@ -40,7 +40,7 @@ function reference(mode: ApartmentLight, emitters: readonly BakeEmitterDef[], x:
   return out;
 }
 const GLINT = { morning: { p: [-0.3, 1.6, -2.5], col: [0.95, 0.74, 0.4] }, night: { p: [-2.4, 0.9, -0.1], col: [0.34, 0.4, 0.5] } };
-function referenceBrass(mode: ApartmentLight, emitters: readonly BakeEmitterDef[], x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
+function referenceBrass(mode: Exclude<ApartmentLight, 'dawn'>, emitters: readonly BakeEmitterDef[], x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
   reference(mode, emitters, x, y, z, nx, ny, nz, out);
   const g = GLINT[mode];
   const dx = g.p[0] - x;

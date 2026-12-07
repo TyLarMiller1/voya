@@ -20,6 +20,7 @@ sfx.p1.scream,"[Her mother screams: ""Leah!""]",3,threat,False,0
 sfx.p1.tv,[The little TV hisses],2.5,ambience,True,0
 sfx.p1.tv.dead,[The TV dies],2.5,info,False,0
 sfx.p1.flicker,[Every TV stutters at once],2.5,threat,False,0
+sfx.p1.silence,[His static cuts out. Silence.],3.5,threat,False,0
 sfx.p1.warp,"[The static bends, low and wrong]",3,threat,True,0
 sfx.p1.creak,[The floor creaks],2,threat,True,0
 sfx.p1.crt_knob,[She turns the set up. The static swells.],2.5,info,False,0
@@ -61,6 +62,10 @@ sfx.1_3.door_open,[The street door opens],2,info,False,0
 sfx.1_3.alley_static,"[Static down the alley, a little off-key]",3,threat,True,0
 sfx.1_3.nothing,[Nothing. Only the sirens],3,info,True,0
 sfx.apt.locks.recheck,"[Bolt, lock, chain. Still locked.]",2.4,info,False,0
+sfx.apt.kettle.on,[Click. The kettle starts to heat],1.8,info,False,0
+sfx.apt.kettle.boil,[The kettle boils. Click.],2.2,info,False,0
+sfx.apt.tea.pour,[Tea pours into the mug],2,info,False,0
+amb.apt.suit.standby,[The suit hisses on its charger],2.5,ambience,True,0
 amb.shop.radio,[A radio murmurs a Halcyon broadcast],3,ambience,False,0
 sfx.shop.bell,[The shop bell jangles],2,info,False,0
 sfx.shop.counter_bell,[Ding],1.5,info,False,0
@@ -70,6 +75,16 @@ sfx.tuning.static,[Static hisses from the scope],2.5,info,False,0
 sfx.tuning.lock,[The hum steadies],2.5,info,False,0
 sfx.suit.warn,[Static crackles on the bench],1.6,info,False,0
 sfx.suit.burst,[The suit's screen bursts into static],2.5,threat,False,0
+sfx.apt.knock,[Three slow knocks at the door],4,threat,False,0
+sfx.apt.plug.yank,[She yanks the plug out of the wall],2.2,info,False,0
+sfx.apt.suit.wake,[Her suit crackles on its hook],2,threat,False,0
+sfx.apt.suit.burst,[Her suit switches itself on],2.5,threat,False,0
+sfx.apt.suit.static,[Static fills the room],3,threat,False,0
+sfx.apt.suit.dead,[The static dies],2.2,info,False,0
+sfx.apt.landing.buzz,[The hallway light buzzes],2.5,ambience,True,0
+sfx.apt.neighbours,[Static through the walls],3,threat,True,0
+amb.apt.dawn.birds,[Birds. First light],3,ambience,True,0
+amb.apt.night.sirens,"[Sirens, far off]",3,ambience,True,0
 sfx.phone.buzz,[Leah's phone buzzes],2,info,False,0
 amb.street.wind,[Wind in the overhead wires],3,ambience,True,0
 amb.street.traffic,"[Traffic, far off]",3,ambience,True,0
@@ -82,6 +97,7 @@ sfx.suit.on,[Her suit's screen hisses on],2.5,info,False,0
 sfx.suit.off,[Her suit's screen dies],2,info,False,0
 sfx.scare.cutout,[The static cuts out. Silence],2.5,threat,False,0
 sfx.scare.arc,[The light buzzes and stutters],2.5,info,False,0
+sfx.fuse.switch,[A switch clunks over],2,info,False,0
 sfx.scare.slam,[Something slams into the window],2.5,threat,False,0
 sfx.scare.steps,[Footsteps behind],3,threat,False,0
 sfx.scare.steps.stop,[The footsteps stop],2.5,threat,False,0

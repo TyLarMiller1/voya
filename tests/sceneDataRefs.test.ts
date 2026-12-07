@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import { checkData, type GameData } from '../src/data/validate';
 import { readGameData, sceneModuleFiles } from '../vite.config';
 import { BaseScene } from '../src/core/BaseScene';
+import { PERSON_IDS } from '../src/scenes/peterHome/family';
 
 const fresh = (): GameData => structuredClone(readGameData());
 const ROOT = join(__dirname, '..');
@@ -149,5 +150,23 @@ describe('cast table and character fill rigs (scenes.json cast, characterLights)
     } finally {
       warn.mockRestore();
     }
+  });
+
+  it("1.4's family (PERSON_IDS) and 1.2's Okoye are cast rows on a mark, with a fill rig, a head height and a body box", () => {
+    const data = readGameData() as GameData;
+    for (const [sceneId, ids] of [['1_4', PERSON_IDS], ['1_2', ['okoye']]] as const) {
+      const s = data.scenes.scenes[sceneId];
+      for (const id of ids) {
+        const c = s.cast?.[id];
+        expect(c, `${sceneId} cast ${id}`).toBeDefined();
+        expect(s.marks?.[c!.mark ?? ''], `${sceneId} cast ${id} mark`).toBeDefined();
+        expect(s.characterLights?.[c!.light ?? id], `${sceneId} characterLights ${id}`).toBeDefined();
+        if (sceneId === '1_4') {
+          expect(c!.headHeight, `${id} headHeight`).toBeGreaterThan(0);
+          expect(c!.body?.length, `${id} body`).toBe(2);
+        }
+      }
+    }
+    expect(data.scenes.scenes['1_4'].characterLights?.leah, "1.4's rig for Leah's body").toBeDefined();
   });
 });

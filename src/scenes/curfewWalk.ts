@@ -230,6 +230,9 @@ export default class CurfewWalk extends BaseScene {
   private turnTo = 0;
   private turnT = -1;
   private turnDur = 0.3;
+  /** Pitch tween with the turn (NaN: the pitch is left alone). */
+  private pitchFrom = 0;
+  private pitchTo = Number.NaN;
   /** The scene the door asked for (debug, smoke). */
   exitRequested: string | null = null;
   /** The figure was in the glass (debug, smoke). */
@@ -568,8 +571,20 @@ export default class CurfewWalk extends BaseScene {
     this.unparkGlassOverride();
     this.glassMode = true;
     ctx.player.lookLimit = null;
-    // the key; the suit drops to silence (the silence before the scare); the sirens dip
-    if (!(await this.wait(this.tv('glassBeat', 1.4) * 0.45))) return;
+    // the key; her eyes come up from the lock to the glass; the suit drops to silence (the
+    // silence before the scare); the sirens dip
+    if (!(await this.wait(this.tv('glassBeat', 1.4) * 0.3))) return;
+    {
+      ctx.player.camera.getWorldPosition(_eye);
+      const gc = this.mirror?.glassCentre ?? _v.set(...this.mark('door_glass').pos);
+      const dx = gc.x - _eye.x;
+      const dz = gc.z - _eye.z;
+      let yaw = Math.atan2(-dx, -dz);
+      const cur = ctx.player.yaw;
+      yaw += Math.round((cur - yaw) / (Math.PI * 2)) * Math.PI * 2;
+      this.turn(ctx, yaw, this.tv('glassBeat', 1.4) * 0.35, Math.atan2(gc.y - _eye.y, Math.hypot(dx, dz)));
+    }
+    if (!(await this.wait(this.tv('glassBeat', 1.4) * 0.15))) return;
     ctx.suit.drop(this.tv('glassBeat', 1.4) * 0.55 + 0.15);
     for (const s of this.sirens) s.h?.setVolume(s.vol * 0.35, 0.5);
     this.traffic?.setVolume(0, 0.3);
@@ -612,9 +627,11 @@ export default class CurfewWalk extends BaseScene {
     }
   }
 
-  private turn(ctx: GameContext, to: number, seconds: number): void {
+  private turn(ctx: GameContext, to: number, seconds: number, pitch = Number.NaN): void {
     this.turnFrom = ctx.player.yaw;
     this.turnTo = to;
+    this.pitchFrom = ctx.player.pitch;
+    this.pitchTo = pitch;
     this.turnDur = Math.max(0.05, seconds);
     this.turnT = 0;
   }
@@ -642,6 +659,7 @@ export default class CurfewWalk extends BaseScene {
       const k = Math.min(1, this.turnT / this.turnDur);
       const e = k * k * (3 - 2 * k);
       ctx.player.yaw = this.turnFrom + (this.turnTo - this.turnFrom) * e;
+      if (!Number.isNaN(this.pitchTo)) ctx.player.pitch = this.pitchFrom + (this.pitchTo - this.pitchFrom) * e;
       if (k >= 1) this.turnT = -1;
     }
 

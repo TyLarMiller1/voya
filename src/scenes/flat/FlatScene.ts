@@ -45,9 +45,13 @@ export type AptMode = 'night' | 'dawn';
 
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
-/** The night's bounce floor (linear rgb before the candles' bake): bruise blue, near black. */
+/**
+ * The bounce floor (linear RGB at full height, before the set's bake emitters) is data: scenes.json
+ * `tuning` fillR / fillG / fillB of the scene (DT_SceneTuning; ENG r10 #5). These are the values they
+ * replaced, the fallbacks: the night's bruise blue, near black (P.1); the dawn's warm and low, the
+ * windows' grey the only cold (P.2).
+ */
 const NIGHT_FILL: readonly [number, number, number] = [0.006, 0.009, 0.016];
-/** The dawn bounce (linear RGB at full height): warm and low, the windows' grey the only cold. */
 const DAWN_FILL: readonly [number, number, number] = [0.07, 0.06, 0.05];
 
 /** A door on its hinge (SM_Flat_*Door: hinge at local -X, SOCKET_Hinge). */
@@ -148,7 +152,12 @@ export abstract class FlatScene extends BaseScene {
     readonly mode: AptMode,
   ) {
     super(id, ctx);
+    const f = mode === 'night' ? NIGHT_FILL : DAWN_FILL;
+    this.fill = [this.tuningValue('fillR', f[0]), this.tuningValue('fillG', f[1]), this.tuningValue('fillB', f[2])];
   }
+
+  /** The bounce floor (scenes.json tuning fillR / fillG / fillB), read once. */
+  private readonly fill: readonly [number, number, number];
 
   /** Every kit asset id (for a scene's `assets` list). */
   static readonly KIT = [
@@ -164,16 +173,14 @@ export abstract class FlatScene extends BaseScene {
 
   protected prelight(x: number, y: number, z: number, nx: number, ny: number, nz: number, out: THREE.Vector3): THREE.Vector3 {
     const hi = clamp01(y / 2.45);
-    const night = this.mode === 'night';
     // a faint bounce so no wall is a dead field: cold at night, grey at dawn (the hall, between
     // the two light sources, gets the least: a void you walk into)
     const hall = x > -0.55 && x < 0.55 && z < -1 && z > -4.6 ? 0.55 : 1;
     const b = (0.45 + 0.55 * hi) * (ny < -0.5 ? 1.1 : ny > 0.5 ? 0.6 : 1) * hall;
     // (night: low enough that past a candle's ~2 m the room falls to blue-black: the display gamma
     // lifts a linear 0.02 to a mid-dark grey, which read as an evenly lit room)
-    if (night) out.set(NIGHT_FILL[0] * b, NIGHT_FILL[1] * b, NIGHT_FILL[2] * b);
     // (dawn: a dead, warm-dark room, so the windows' cold grey reads as light falling into it)
-    else out.set(DAWN_FILL[0] * b, DAWN_FILL[1] * b, DAWN_FILL[2] * b);
+    out.set(this.fill[0] * b, this.fill[1] * b, this.fill[2] * b);
     // the candles, the CRT, the street and the moon by night; the windows by dawn (sets.json flat bake)
     bakeEmitters((this.bakeList ??= this.setBake('flat', this.mode)), x, y, z, nx, ny, nz, out);
     return out;

@@ -182,7 +182,6 @@ def paint(path):
     pk.paint_face(Q, HEAD, pal)
     pk.paint_hair_shell(Q, '#3a2819', skin=skin, part=12, clumps=9, edge=0.08)
     pk.paint_ears_lids(Q, '#a07a68', '#94705e', '#21140e')
-    Q.fill(tuple(2 * v for v in pk.R_HAIRCAP), hair)
     Q.posterize(64)
     return Q.save(path, f'T_{NAME}_D')
 

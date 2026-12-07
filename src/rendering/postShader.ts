@@ -126,7 +126,8 @@ vec3 suitBand(vec3 c, vec2 cell) {
   float inBox = step(au, hw) * step(cell.y, top);
   float lev = uSuitLevel * uSuitPower;
   // light from the glass up onto the world just above the box (cold, flickering with the static)
-  float spillN = 0.75 + 0.5 * shash(vec2(floor(uSuitTime * 15.0), 3.0));
+  // the spill breathes with the 15 Hz picture; REDUCE FLASHING (uCalm) keeps it nearly steady
+  float spillN = mix(0.75 + 0.5 * shash(vec2(floor(uSuitTime * 15.0), 3.0)), 1.0, 0.75 * uCalm);
   float above = max(cell.y - top, 0.0);
   float spill = (1.0 - inBox) * step(au, hw + 0.08) * exp(-above / (10.0 + 10.0 * down)) * (1.0 - 0.6 * au * au);
   c += vec3(0.55, 0.66, 0.78) * spill * lev * spillN * 0.075 * (1.0 + 0.6 * uSuitThreat);

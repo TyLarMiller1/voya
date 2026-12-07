@@ -8,8 +8,8 @@ import { threatDb } from '../audio/threatCurve';
  * the post-process material's parameters and the hum's Sound Cue modulation.
  */
 export const SUIT = {
-  /** The hum's volume at strength 1, no threat (linear; levelled against the loudness table: S ~-34 LUFS). */
-  humVolume: 0.24,
+  /** The hum's volume at strength 1, no threat (linear; levelled against the loudness table: ~6 LU under the test room's bed at strength 0.6). */
+  humVolume: 0.2,
   /** Extra hum (dB) with an eater at full threat (~1 m). */
   humThreatDb: 7,
   /** Pitch (playback rate) rise of the hum at full threat: x1.08. */

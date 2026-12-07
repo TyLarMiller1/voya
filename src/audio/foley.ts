@@ -118,6 +118,8 @@ export const FOLEY_LEVELS = {
   glassSlam: [-13, 'M', -3],
   stalkerStep: [-22, 'M', -7],
   arcBuzz: [-17, 'S', -5],
+  knockSlow: [-21, 'M', -6],
+  plugYank: [-27, 'M', -9],
 } as const satisfies Record<string, FoleyLevel>;
 
 export type FoleyName = keyof typeof FOLEY_LEVELS;
@@ -1521,6 +1523,51 @@ const endDrone: Render = (sr, r, sec) =>
     chain(out, new Biquad('highpass', sr, 70, 0.7), new Biquad('lowpass', sr, 3000, 0.7));
   });
 
+/**
+ * 1.7: three slow knocks on her front door from the landing side, heard from inside: a knuckle's
+ * soft pulse (a fist's side, not a rap) into the door panel and the frame, the latch ticking in its
+ * keep with each one; ~0.95 s apart, the third a little heavier and later (someone in no hurry).
+ */
+const knockSlow: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 2.6));
+  const N = out.length;
+  const times = [0.02, 0.02 + rr(r, 0.92, 0.98), 0.02 + rr(r, 1.9, 1.98)];
+  const force = [0.85, 0.8, 1];
+  for (let k = 0; k < 3; k++) {
+    const at = times[k];
+    const exc = new Float32Array(N);
+    addPulse(exc, sr, at, 0.0035, force[k]);
+    addPulse(exc, sr, at + rr(r, 0.012, 0.02), 0.002, force[k] * 0.2);
+    ring(out, exc, new ModeBank(WOOD_DOOR, sr, rr(r, 0.88, 0.94)), 1.3);
+    // the frame and the wall: a low thud through the boards
+    ring(out, exc, new ModeBank([[62, 0.1, 1], [96, 0.06, 0.5]], sr), 0.14);
+    const latch = new Float32Array(N);
+    addTick(latch, sr, r, at + rr(r, 0.004, 0.009), 0.0003, 0.3 * force[k]);
+    ring(out, latch, new ModeBank(LATCH, sr, rr(r, 0.95, 1.05)), 4);
+  }
+  chain(out, new Biquad('highpass', sr, 45, 0.7), new Biquad('lowpass', sr, 3800, 0.7));
+  return fadeEnds(out, sr, 0.0005, 0.2) as Float32Array<ArrayBuffer>;
+};
+
+/**
+ * 1.7: the suit's charger plug yanked out of the wall: the prongs dragging out of the socket's
+ * springs (a short metal scrape), the snap as they clear, the plug's body knocking the skirting
+ * and the cable's slap on the boards.
+ */
+const plugYank: Render = (sr, r) => {
+  const out = new Float32Array(len(sr, 0.5));
+  addCreak(out, sr, r, { at: 0, dur: 0.07, rate: (u) => 900 + 1400 * u, press: (u) => Math.sin(Math.PI * u) * 0.8, jitter: 0.6, modes: [[2400, 0.006, 1], [3900, 0.004, 0.6], [5600, 0.003, 0.3]], grain: 0.3 }, 0.5);
+  const snap = new Float32Array(out.length);
+  addTick(snap, sr, r, 0.075, 0.0002, 1);
+  ring(out, snap, new ModeBank([[1800, 0.012, 1], [3300, 0.008, 0.5]], sr), 6);
+  const knock = new Float32Array(out.length);
+  addPulse(knock, sr, 0.16, 0.002, 0.6);
+  addPulse(knock, sr, 0.27, 0.004, 0.35);
+  ring(out, knock, new ModeBank([[310, 0.03, 1], [720, 0.02, 0.5], [1500, 0.01, 0.3]], sr), 1);
+  chain(out, new Biquad('highpass', sr, 90, 0.7), new Biquad('lowpass', sr, 7000, 0.7));
+  return fadeEnds(out, sr, 0.0003, 0.08) as Float32Array<ArrayBuffer>;
+};
+
 // ---------------------------------------------------------------------------
 // the renders by name
 // ---------------------------------------------------------------------------
@@ -1767,5 +1814,7 @@ const RENDER: Record<FoleyName, Render> = {
   glassSlam,
   stalkerStep,
   arcBuzz,
+  knockSlow,
+  plugYank,
 };
 

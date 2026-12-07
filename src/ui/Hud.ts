@@ -45,8 +45,11 @@ export interface PromptOptions {
   dock?: 'centre' | 'corner';
 }
 
-/** Phone panel state: the status word comes from ui.json hud (phoneIncoming / phoneDialing / phoneConnected / phoneMissed). */
-export type PhoneState = 'incoming' | 'dialing' | 'connected' | 'missed';
+/**
+ * Phone panel state: the status word comes from ui.json hud (phoneIncoming / phoneDialing / phoneConnected / phoneMissed /
+ * phoneNoAnswer). 'noAnswer': a call Leah made rang out (1.7's redials); drawn like 'missed' (the word held still).
+ */
+export type PhoneState = 'incoming' | 'dialing' | 'connected' | 'missed' | 'noAnswer';
 
 /**
  * Integer HUD scale for a 4:3 view: CSS pixels per HUD pixel, so every
@@ -201,7 +204,7 @@ export class Hud {
   private phoneShown = -1;
   private phoneState: PhoneState | null = null;
   /** Status words by phone state, from ui.json hud. */
-  private phoneWords: Record<PhoneState, string> = { incoming: 'INCOMING', dialing: 'CALLING', connected: 'CONNECTED', missed: 'MISSED' };
+  private phoneWords: Record<PhoneState, string> = { incoming: 'INCOMING', dialing: 'CALLING', connected: 'CONNECTED', missed: 'MISSED', noAnswer: 'NO ANSWER' };
   /** ui.json hud.phoneMessage: how a text message is announced to a screen reader (showMessage). */
   private messageWord = 'MESSAGE';
   /** The text message's plate in the subtitle band (showMessage), its remover and its words; null when none. */
@@ -393,7 +396,7 @@ export class Hud {
     this.objLabel.textContent = ui.objective;
     this.lockHint.textContent = ui.lockHint;
     this.tuneHintText = ui.tuneHint;
-    this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected, missed: ui.phoneMissed };
+    this.phoneWords = { incoming: ui.phoneIncoming, dialing: ui.phoneDialing, connected: ui.phoneConnected, missed: ui.phoneMissed, noAnswer: ui.phoneNoAnswer ?? 'NO ANSWER' };
     this.messageWord = ui.phoneMessage;
     this.phoneHintText = { answer: ui.phoneAnswer, callBack: ui.phoneCallBack };
     const [pre, post = ''] = ui.skipHold.split('{key}');
@@ -933,7 +936,7 @@ export class Hud {
     this.phoneEl.setAttribute('aria-label', `${caller}, ${word.toLowerCase()}`);
     this.phoneEl.classList.toggle('connected', connected);
     this.phoneEl.classList.toggle('ringing', state === 'incoming');
-    this.phoneEl.classList.toggle('missed', state === 'missed');
+    this.phoneEl.classList.toggle('missed', state === 'missed' || state === 'noAnswer');
     this.phoneEl.dataset.state = state;
     // the call clock exists only while connected (MISSED / INCOMING / CALLING show no 00:00)
     this.phoneTime.hidden = !connected;

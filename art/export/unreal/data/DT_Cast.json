@@ -1,1 +1,122 @@
-[]
+[
+  {
+    "Name": "1_2__okoye",
+    "Scene": "1_2",
+    "Character": "okoye",
+    "Model": "model.okoye",
+    "Mark": "okoye",
+    "Light": "okoye",
+    "Takes": [],
+    "Flag": "",
+    "BodyHalfWidthCm": 0,
+    "BodyHeightCm": 0,
+    "HeadHeightCm": 0,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": "behind his counter (mark okoye); his screens on, turned well down"
+  },
+  {
+    "Name": "1_4__june",
+    "Scene": "1_4",
+    "Character": "june",
+    "Model": "model.june",
+    "Mark": "june",
+    "Light": "june",
+    "Takes": [
+      "base=A_June_Idle",
+      "talk=A_June_Talk",
+      "talk2=A_June_Talk2"
+    ],
+    "Flag": "1_4_june_hi",
+    "BodyHalfWidthCm": 17,
+    "BodyHeightCm": 108,
+    "HeadHeightCm": 92,
+    "Turn": 1,
+    "Seed": 0,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": "Peter's daughter, on the rug: plays hide-and-seek (peterHome/hideAndSeek.ts)"
+  },
+  {
+    "Name": "1_4__milo",
+    "Scene": "1_4",
+    "Character": "milo",
+    "Model": "model.milo",
+    "Mark": "milo",
+    "Light": "milo",
+    "Takes": [
+      "base=A_Milo_Idle",
+      "talk=A_Milo_Talk",
+      "talk2=A_Milo_Talk2"
+    ],
+    "Flag": "1_4_milo_hi",
+    "BodyHalfWidthCm": 19,
+    "BodyHeightCm": 128,
+    "HeadHeightCm": 112,
+    "Turn": 1,
+    "Seed": 1.7,
+    "Traits": [
+      "gaze"
+    ],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": "Peter's son, half-turned from the TV (watches his mark's gaze point)"
+  },
+  {
+    "Name": "1_4__dana",
+    "Scene": "1_4",
+    "Character": "dana",
+    "Model": "model.dana",
+    "Mark": "dana",
+    "Light": "dana",
+    "Takes": [
+      "base=A_Dana_Stir",
+      "talk=A_Dana_StirTalk",
+      "talk2="
+    ],
+    "Flag": "1_4_dana_hi",
+    "BodyHalfWidthCm": 23,
+    "BodyHeightCm": 170,
+    "HeadHeightCm": 152,
+    "Turn": 0.32,
+    "Seed": 3.1,
+    "Traits": [
+      "glance"
+    ],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": "at the cooker: the pan needs her, so her body turns only a little; glances over her shoulder"
+  },
+  {
+    "Name": "1_4__peter",
+    "Scene": "1_4",
+    "Character": "peter",
+    "Model": "model.peter",
+    "Mark": "peter",
+    "Light": "peter",
+    "Takes": [
+      "base=A_Peter_Idle",
+      "talk=A_Peter_Talk",
+      "talk2=A_Peter_Talk2"
+    ],
+    "Flag": "1_4_peter_hi",
+    "BodyHalfWidthCm": 23,
+    "BodyHeightCm": 170,
+    "HeadHeightCm": 162,
+    "Turn": 1,
+    "Seed": 4.6,
+    "Traits": [],
+    "HasScreen": false,
+    "ScreenGain": 1,
+    "ScreenTint": "#ffffff",
+    "Note": ""
+  }
+]

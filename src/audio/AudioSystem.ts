@@ -29,6 +29,15 @@ export interface PlayOptions {
    * Ignored with `phone` (the earpiece is its own chain).
    */
   tv?: boolean;
+  /**
+   * Heard through a phone's own loudspeaker lying in the room (a speakerphone call:
+   * DialogueSystem plays the far end of a `phoneCall.speaker` call this way, and a scene
+   * plays what the line carries, e.g. 1.6's footsteps and scuffle): handsetChain
+   * (HANDSET_BAND ~420 Hz-4 kHz, the tiny driver's peak, its plastic case's buzz, a
+   * hard-ish clip when driven) applied to the source before its volume and 3D position, so
+   * the clip follows the signal, never the distance. Ignored with `phone` or `tv`.
+   */
+  handset?: boolean;
   /** Skip the caption from subtitles.json. */
   noCaption?: boolean;
   /** Fade in over this many seconds. */
@@ -632,7 +641,7 @@ interface Voice {
 /**
  * WebAudio graph:
  *
- *   source -> (TV set chain) -> (air lowpass -> HRTF panner) -> (phone chain) -> voice gain
+ *   source -> (TV set or handset chain) -> (air lowpass -> HRTF panner) -> (phone chain) -> voice gain
  *          -> bus fade (ducks, stopBus) -> bus volume (settings) -> master
  *          -> stereo | mono downmix (setMono) -> pause -> limiter (compressor)
  *          -> safety clipper (SAFETY_CEIL_DB, the brickwall) -> out
@@ -757,6 +766,8 @@ export class AudioSystem implements System {
   /** Every other effects-bus sound (beds, foley; not Leah's body, threats or scares), dry and wet: setBedCut. */
   private sfxBed!: GainNode;
   private sfxBedWet!: GainNode;
+  /** The room's tail, cut with the bed (setBedCut): the cut-out's dead air has no reverb left hanging in it. */
+  private reverbCut!: GainNode;
   private bedCutLevel = 1;
   /** Menu sounds' own context (made in a gesture): not suspended with the game's, so a paused game's menus still click. */
   private uiCtx: AudioContext | null = null;
@@ -891,6 +902,9 @@ export class AudioSystem implements System {
     this.reverbIn.delayTime.value = REVERB_PREDELAY;
     this.reverbReturn = mk();
     this.reverbReturn.gain.value = this.reverbNow.wet;
+    this.reverbCut = mk();
+    this.reverbCut.gain.value = this.bedCutLevel;
+    this.reverbCut.connect(this.reverbReturn);
     // effects + reverb return -> gameplay ceiling -> master (voice and music go straight to the master)
     const ceiling = makeStepClipper(c, GAMEPLAY_KNEE_DB, GAMEPLAY_CEIL_DB);
     ceiling.output.connect(this.master);
@@ -1444,6 +1458,7 @@ export class AudioSystem implements System {
     let node: AudioNode = src;
     // a TV / radio set's speaker colours the signal at its source, before distance and panning
     if (o.tv && !o.phone) node = this.tvChain(node);
+    else if (o.handset && !o.phone) node = this.handsetChain(node);
     let panner: PannerNode | null = null;
     let air: BiquadFilterNode | null = null;
     let occ: BiquadFilterNode | null = null;
@@ -1629,6 +1644,43 @@ export class AudioSystem implements System {
     return makeup;
   }
 
+  /**
+   * A phone's loudspeaker lying in the room (PlayOptions.handset: a speakerphone call): a
+   * 15 mm driver in a candybar's plastic, smaller and harder than the earpiece's chain.
+   * Two high-passes at HANDSET_BAND.low (nothing under it), a low-pass at HANDSET_BAND.high,
+   * the driver's peak (+6 dB at 2.3 kHz), the case's buzz (+3 dB at 950 Hz), then
+   * HANDSET_CURVE: transparent for speech at the line's level, squaring off the peaks of a loud
+   * signal (1.6's impact and burst through it crackle like a real phone speaker overdriven),
+   * and HANDSET_MAKEUP. Unreal: a Sound Class "Diegetic_Phone" with a submix chain
+   * (band-pass, EQ, waveshaper), the phone actor's Audio Component attenuated by distance.
+   */
+  private handsetChain(input: AudioNode): AudioNode {
+    const c = this.c;
+    const biquad = (type: BiquadFilterType, f: number, q: number, gain = 0): BiquadFilterNode => {
+      const b = c.createBiquadFilter();
+      b.type = type;
+      b.frequency.value = f;
+      b.Q.value = q;
+      b.gain.value = gain;
+      return b;
+    };
+    const shaper = c.createWaveShaper();
+    shaper.curve = HANDSET_CURVE;
+    shaper.oversample = '2x';
+    const makeup = c.createGain();
+    makeup.gain.value = HANDSET_MAKEUP;
+    let n: AudioNode = input;
+    for (const b of [
+      biquad('highpass', HANDSET_BAND.low, 0.7),
+      biquad('highpass', HANDSET_BAND.low, 1.0),
+      biquad('lowpass', HANDSET_BAND.high, 0.9),
+      biquad('peaking', 2300, 1.4, 6),
+      biquad('peaking', 950, 2, 3),
+    ]) n = n.connect(b);
+    n.connect(shaper).connect(makeup);
+    return makeup;
+  }
+
   // ------------------------------------------------------------------ buses
 
   /**
@@ -1720,7 +1772,8 @@ export class AudioSystem implements System {
   /**
    * The effects bus's other sounds (scene beds, foley, one-shots; not Leah's steps, breath and
    * body, not the threats and not the scares) at `level` (1 normal .. 0), over `fadeSec`: the
-   * static cut-out's dead air, in which only her own steps and breath are left. Music and voice
+   * static cut-out's dead air, in which only her own steps and breath are left, dry (the room's
+   * reverb return is cut with it). Music and voice
    * are untouched. Scene exit puts it back to 1.
    */
   setBedCut(level: number, fadeSec = 0): void {
@@ -1730,6 +1783,8 @@ export class AudioSystem implements System {
     const t = this.c.currentTime;
     ramp(this.sfxBed.gain, v, t, Math.max(0.005, fadeSec));
     ramp(this.sfxBedWet.gain, v, t, Math.max(0.005, fadeSec));
+    // the room's tail too (every send, hers included): the silence is dead air, not a decay
+    ramp(this.reverbCut.gain, v, t, Math.max(0.005, fadeSec));
   }
 
   /** The bed cut level now (setBedCut). */
@@ -1842,7 +1897,7 @@ export class AudioSystem implements System {
       conv.buffer = makeReverbIR(this.c, { rt60: roundRt60(rt60), early });
       const gain = this.c.createGain();
       gain.gain.value = 0;
-      conv.connect(gain).connect(this.reverbReturn);
+      conv.connect(gain).connect(this.reverbCut);
       room = { conv, gain, connected: false, idleAt: Infinity };
       this.rooms.set(key, room);
       this.roomList.push(room);
@@ -2166,6 +2221,28 @@ const TV_CURVE = (() => {
   for (let i = 0; i < n; i++) {
     const x = (i / (n - 1)) * 2 - 1;
     c[i] = Math.tanh(x * TV_DRIVE) / Math.tanh(TV_DRIVE);
+  }
+  return c;
+})();
+
+/** A phone's loudspeaker lying in the room (handsetChain): what a 15 mm driver gives back (Hz). */
+export const HANDSET_BAND = { low: 420, high: 4000 } as const;
+/**
+ * The loudspeaker's clip (handsetChain): linear up to HANDSET_KNEE (a voice at the line's level
+ * passes untouched), then rounding hard into HANDSET_CEIL: a loud signal (1.6's impact, the
+ * burst) squares off and crackles as a cheap phone speaker does. Unity make-up.
+ */
+const HANDSET_KNEE = 0.3;
+const HANDSET_CEIL = 0.46;
+const HANDSET_MAKEUP = 1;
+const HANDSET_CURVE = (() => {
+  const n = 2048;
+  const c = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1;
+    const a = Math.abs(x);
+    const y = a <= HANDSET_KNEE ? a : HANDSET_KNEE + (HANDSET_CEIL - HANDSET_KNEE) * Math.tanh((a - HANDSET_KNEE) / (HANDSET_CEIL - HANDSET_KNEE));
+    c[i] = x < 0 ? -y : y;
   }
   return c;
 })();

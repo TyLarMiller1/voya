@@ -1764,6 +1764,174 @@
     "Note": "the hood light by night"
   },
   {
+    "Name": "apartment__window__dawn",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "window",
+    "Variant": "dawn",
+    "Type": "spot",
+    "Color": "#94a0ac",
+    "Intensity": 34,
+    "IntensityUE": 62.0532,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 450,
+    "Location": {
+      "X": 419,
+      "Y": -70.5,
+      "Z": 313
+    },
+    "AttenuationRadiusCm": 900,
+    "Decay": 1.6,
+    "HasTarget": true,
+    "TargetLocation": {
+      "X": 60,
+      "Y": -20,
+      "Z": 30
+    },
+    "Rotation": {
+      "Pitch": -37.9761,
+      "Yaw": 171.9928,
+      "Roll": 0
+    },
+    "OuterConeAngle": 26,
+    "InnerConeAngle": 2.6,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "dawn (1.7's last minutes, 1.8): no sun yet, the sky's flat grey through the blinds, soft-edged; the same cone as the morning's, cooler and a third of it"
+  },
+  {
+    "Name": "apartment__tv__dawn",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "tv",
+    "Variant": "dawn",
+    "Type": "point",
+    "Color": "#7aa4ec",
+    "Intensity": 2.2,
+    "IntensityUE": 2.655,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 160,
+    "Location": {
+      "X": 10,
+      "Y": -225,
+      "Z": 85
+    },
+    "AttenuationRadiusCm": 320,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "tv",
+    "Note": "the set that will not turn off, still on at dawn: a cold accent under the grey"
+  },
+  {
+    "Name": "apartment__lamp__dawn",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "lamp",
+    "Variant": "dawn",
+    "Type": "spot",
+    "Color": "#ffb36a",
+    "Intensity": 3.6,
+    "IntensityUE": 3.9983,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 130,
+    "Location": {
+      "X": 215.733,
+      "Y": -238.333,
+      "Z": 99.133
+    },
+    "AttenuationRadiusCm": 260,
+    "Decay": 1.6,
+    "HasTarget": true,
+    "TargetLocation": {
+      "X": 205.733,
+      "Y": -218.333,
+      "Z": 76
+    },
+    "Rotation": {
+      "Pitch": -45.9726,
+      "Yaw": 116.5651,
+      "Roll": 0
+    },
+    "OuterConeAngle": 51.5662,
+    "InnerConeAngle": 20.6265,
+    "GroundColor": "",
+    "Socket": "model.apt.desk_lamp:Light",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Flicker": "",
+    "Note": "the desk lamp left on all night, sallow against the dawn"
+  },
+  {
+    "Name": "apartment__hood__dawn",
+    "OwnerKind": "set",
+    "Owner": "apartment",
+    "Id": "hood",
+    "Variant": "dawn",
+    "Type": "point",
+    "Color": "#ffd29a",
+    "Intensity": 1.2,
+    "IntensityUE": 1.2466,
+    "IntensityUnits": "Candelas",
+    "CalibrationDistanceCm": 110,
+    "Location": {
+      "X": 105,
+      "Y": 255,
+      "Z": 155
+    },
+    "AttenuationRadiusCm": 220,
+    "Decay": 1.6,
+    "HasTarget": false,
+    "TargetLocation": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Rotation": {
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 0
+    },
+    "OuterConeAngle": 0,
+    "InnerConeAngle": 0,
+    "GroundColor": "",
+    "Socket": "model.apt.kitchenette:Light",
+    "Offset": {
+      "X": 0,
+      "Y": 0,
+      "Z": -5
+    },
+    "Flicker": "",
+    "Note": "the hood light, still on"
+  },
+  {
     "Name": "peter_home__window",
     "OwnerKind": "set",
     "Owner": "peter_home",

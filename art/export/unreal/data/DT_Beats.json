@@ -67,7 +67,7 @@
     "Beat": "silence",
     "Time": 17.8,
     "Duration": 1.9,
-    "Note": "Cut to silence: every screen black, every hiss gone (the father's, the CRT's, the warp), the room tone down to air (0.06), her own set black for the duration; he and the figure are gone, the hall candle snuffed."
+    "Note": "Cut to silence: every screen black, every hiss gone (the father's, the CRT's, the warp), the room tone down to air (0.06), her own set black for the duration; he and the figure are gone, the hall candle snuffed. The flicker's stutter is cut with its caption, and the silence has its own (sfx.p1.silence, a caption-only asset, threat: \"[His static cuts out. Silence.]\")."
   },
   {
     "Name": "p1__hold_still__groan",
@@ -108,5 +108,45 @@
     "Time": 28.9,
     "Duration": 0,
     "Note": "The hiss is handed over to P.2 (it plays on over the load) and the scene advances with no fade."
+  },
+  {
+    "Name": "1_7__escalation__flicker",
+    "Scene": "1_7",
+    "Timeline": "escalation",
+    "Order": 0,
+    "Beat": "flicker",
+    "Time": 0,
+    "Duration": 0,
+    "Note": "the landing bulb starts to flicker: under the door, its buzz behind it"
+  },
+  {
+    "Name": "1_7__escalation__bleed",
+    "Scene": "1_7",
+    "Timeline": "escalation",
+    "Order": 1,
+    "Beat": "bleed",
+    "Time": 15,
+    "Duration": 16,
+    "Note": "the neighbours' suit screens come up through the walls, one by one"
+  },
+  {
+    "Name": "1_7__escalation__hush",
+    "Scene": "1_7",
+    "Timeline": "escalation",
+    "Order": 2,
+    "Beat": "hush",
+    "Time": 40,
+    "Duration": 2.6,
+    "Note": "every static source cuts to silence (the silence before)"
+  },
+  {
+    "Name": "1_7__escalation__knock",
+    "Scene": "1_7",
+    "Timeline": "escalation",
+    "Order": 3,
+    "Beat": "knock",
+    "Time": 42.6,
+    "Duration": 0,
+    "Note": "three slow knocks; 'Peter?' after them"
   }
 ]

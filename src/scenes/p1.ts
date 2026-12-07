@@ -11,6 +11,7 @@ import { CrackLight } from './flat/crackLight';
 import { handOver } from './flat/bridge';
 import { HoldToSkip } from './flat/holdSkip';
 import { hasSeen, markSeen } from './flat/seen';
+import { Glance } from './flat/glance';
 import type { BeatDef } from '../data/schema';
 import type { Action } from '../core/Input';
 import type { BoxCollider } from '../core/Collision';
@@ -232,7 +233,7 @@ export default class P1Scene extends FlatScene {
     ...FlatScene.KIT, ...this.setAssets('flat', 'flat_p1'),
     'model.prop.chair', 'model.prop.chair_cardigan', 'model.father', 'model.mother', 'model.leah_young', 'model.figure',
     'model.prop.portable_tv', 'model.arms.leah_young', 'model.flat.arch_blanket',
-    'sfx.p1.stairwell', 'sfx.p1.scream', 'sfx.p1.tv', 'sfx.p1.tv.dead', 'sfx.p1.flicker', 'sfx.p1.warp', 'sfx.p1.creak',
+    'sfx.p1.stairwell', 'sfx.p1.scream', 'sfx.p1.tv', 'sfx.p1.tv.dead', 'sfx.p1.flicker', 'sfx.p1.warp', 'sfx.p1.creak', 'sfx.p1.silence',
     'sfx.p1.door', 'sfx.p1.handover', 'sfx.brush.fabric', 'amb.rain.distant', 'sfx.siren.distant', 'amb.cine.bed', 'sfx.cine.tone',
   ];
 
@@ -324,6 +325,8 @@ export default class P1Scene extends FlatScene {
     ledBlinkEmpty: this.tuningValue('ledBlinkEmpty', 2.2),
     holdCarryPitch: this.tuningValue('holdCarryPitch', -6),
     holdCarryYaw: this.tuningValue('holdCarryYaw', -4),
+    holdCarryUp: this.tuningValue('holdCarryUp', 0),
+    holdCarryAhead: this.tuningValue('holdCarryAhead', 0),
     moveHintDelay: this.tuningValue('moveHintDelay', 1.0),
     moveHintMoved: this.tuningValue('moveHintMoved', 1.0),
     moveHintLooked: this.tuningValue('moveHintLooked', 20),
@@ -339,10 +342,19 @@ export default class P1Scene extends FlatScene {
     handoverPull: this.tuningValue('handoverPull', 2.4),
     crackPullRate: this.tuningValue('crackPullRate', 0.9),
     crackPullPitch: this.tuningValue('crackPullPitch', 2),
+    glanceIn: this.tuningValue('glanceIn', 0.45),
+    glanceHold: this.tuningValue('glanceHold', 1.8),
+    glanceOut: this.tuningValue('glanceOut', 0.9),
+    glanceMaxYaw: this.tuningValue('glanceMaxYaw', 60),
   };
-  /** The set's carry in her arms (ViewArms `carry`): turned about her eye, low and a little right. */
+  /**
+   * The set's carry in her arms (ViewArms `carry`): turned about her eye, low and a little right,
+   * and held out ahead and up a little (tuning holdCarryAhead / holdCarryUp) so her hands under its
+   * bottom corners and her sleeves are in the frame: a child hugging a set, never a floating box
+   * (ART r10 #1; smoke prologueHeldArms checks the hands project into the view).
+   */
   private readonly carry: ArmsCarry = {
-    offset: [0, 0, 0],
+    offset: [0, this.tune.holdCarryUp, -this.tune.holdCarryAhead],
     pitch: THREE.MathUtils.degToRad(this.tune.holdCarryPitch),
     yaw: THREE.MathUtils.degToRad(this.tune.holdCarryYaw),
   };
@@ -394,6 +406,15 @@ export default class P1Scene extends FlatScene {
   private rain: AudioHandle | null = null;
   private siren: AudioHandle | null = null;
   private warp: AudioHandle | null = null;
+  /** The last flicker's stutter (its caption goes down with it when the silence cuts it). */
+  private flickerSfx: AudioHandle | null = null;
+  /**
+   * The parents' held glances (flat/glance.ts): the opening answers what she does in her free
+   * time with no words: the CRT turned up, her mother's head comes round to her; the barricade
+   * pushed, her father looks up from his belts at her (tuning glance*).
+   */
+  private fatherGlance: Glance | null = null;
+  private motherGlance: Glance | null = null;
   /** 0..1 how hard every screen flickers now (the stairwell beat and the scare). */
   private flickerK = 0;
   /** The screens' bend on the father's set (hold still), 0..1. */
@@ -527,6 +548,9 @@ export default class P1Scene extends FlatScene {
     const ctx = this.ctx;
     this.father = this.addCast('model.father', this.fatherMark.pos, this.fatherMark.yaw, this.hasTake('model.father', 'A_Father_Strap') ? 'A_Father_Strap' : 'A_Father_Brace', 'father', 1);
     this.mother = this.addCast('model.mother', this.motherMark.pos, this.motherMark.yaw, 'A_Mother_HoldTV', 'mother', 2);
+    const glance = { in: this.tune.glanceIn, hold: this.tune.glanceHold, out: this.tune.glanceOut, maxYaw: THREE.MathUtils.degToRad(this.tune.glanceMaxYaw) };
+    this.fatherGlance = new Glance(this.father.obj, glance);
+    this.motherGlance = new Glance(this.mother.obj, glance);
     // her body blocks Leah in the opening (soft: a brush is cloth, never a step), placed each frame
     this.motherBody = this.collision.addBox({ min: new THREE.Vector3(), max: new THREE.Vector3(), soft: true, name: 'mother' });
     this.fatherBody = this.collision.addBox({ min: new THREE.Vector3(), max: new THREE.Vector3(), soft: true, name: 'father' });
@@ -902,7 +926,7 @@ export default class P1Scene extends FlatScene {
   private async resume(): Promise<void> {
     const ctx = this.ctx;
     this.tvToView();
-    const lp = this.def.spawns?.closet_now?.pos ?? [0.12, 0, -0.55];
+    const lp = this.spawnPos('closet_now');
     this.father.obj.rotation.y = Math.atan2(lp[0] - this.fatherMark.pos[0], lp[2] - this.fatherMark.pos[2]);
     this.father.takes.play('A_Father_Idle', 0);
     this.mother.obj.visible = false;
@@ -966,7 +990,7 @@ export default class P1Scene extends FlatScene {
     this.holdHer(true);
     const m = this.mother.obj;
     const p = this.ctx.player.position;
-    const sp = this.def.spawns?.default?.pos ?? [0.12, 0, -0.55];
+    const sp = this.spawnPos();
     const gap = Math.hypot(this.motherKneel.x - sp[0], this.motherKneel.z - sp[2]);
     let dx = m.position.x - p.x;
     let dz = m.position.z - p.z;
@@ -1031,6 +1055,9 @@ export default class P1Scene extends FlatScene {
       then: () => {
         if (this.phase !== 'opening' && this.phase !== 'walk') return;
         this.drawArch(this.arch, 1, this.tune.archDraw);
+        // then she holds there, listening: a hand to her mouth, her weight toward the door, her
+        // head turned to the barricade (A_Mother_Dread, ART r10 #3: she stood rigid on this beat)
+        this.mother.takes.play('A_Mother_Dread', this.tune.archDraw);
         this.ctx.audio.play('sfx.brush.fabric', { volume: this.tune.archSweep, position: _v.set(this.arch.pivot.position.x + 0.3, 1.2, this.arch.pivot.position.z) });
       },
     };
@@ -1039,7 +1066,7 @@ export default class P1Scene extends FlatScene {
   /** Every screen in the flat stutters at once for `dur` s (sound: sfx.p1.flicker at `volume`). */
   private flickerAll(dur: number, volume = 0.8): void {
     this.flickerK = dur;
-    this.ctx.audio.play('sfx.p1.flicker', { volume });
+    this.flickerSfx = this.ctx.audio.play('sfx.p1.flicker', { volume });
   }
 
   /**
@@ -1124,9 +1151,13 @@ export default class P1Scene extends FlatScene {
       // noise": its hiss and picture swell (tuning crtUp, over crtUpGlide s) and stay up
       this.crtBoost = this.tune.crtUp;
       this.crtHiss?.setVolume((this.def.sounds?.crt_hiss?.volume ?? 0.03) * this.tune.crtUp, this.tune.crtUpGlide);
+      // and her mother's eyes go to her for a beat (never while she kneels to her or hands the set over)
+      if (!this.handover && this.mother.takes.currentName !== 'A_Mother_KneelOffer') this.glanceAtHer(this.motherGlance);
     } else if (name === 'p1.barricade') {
-      // the examine p1_barricade: she pushes the barricade; it creaks and holds, the chair on top judders
+      // the examine p1_barricade: she pushes the barricade; it creaks and holds, the chair on top judders,
+      // and her father looks up from his belts at her
       this.chairShake = this.tune.barricadeShake;
+      this.glanceAtHer(this.fatherGlance);
     } else if (name === 'p1.hall') {
       // she has gone on ahead of her mother: the mother is next seen at the closet
       if (!this.inView(this.mother.obj, 1.0)) this.mother.obj.visible = false;
@@ -1269,6 +1300,11 @@ export default class P1Scene extends FlatScene {
         this.figure.visible = false;
         this.snuff('hall');
         this.warp?.stop(0.02);
+        // the stutter is cut with everything else (its caption with it), and the silence has its
+        // own: a deaf player sees the moment his protection dies, not a second stutter (FEEL r10 #3)
+        this.flickerSfx?.stop(0.02);
+        this.flickerSfx = null;
+        ctx.audio.caption('sfx.p1.silence');
         this.fatherHiss?.stop(0.02);
         this.crtHiss?.stop(0.02);
         this.auxLight.intensity = 0;
@@ -1340,6 +1376,21 @@ export default class P1Scene extends FlatScene {
     const pp = ctx.player.position;
     pp.x = this.nudgeBase.x + this.nudge.x;
     pp.z = this.nudgeBase.z + this.nudge.z;
+  }
+
+  /** A parent's held glance at Leah's face (flat/glance.ts), in the opening only. */
+  private glanceAtHer(g: Glance | null): void {
+    if (!g || this.phase !== 'opening') return;
+    const cam = this.ctx.player.camera;
+    cam.getWorldPosition(_v);
+    g.start(_v.x, _v.y, _v.z);
+  }
+
+  updateAnimations(dt: number): void {
+    super.updateAnimations(dt);
+    // over the takes: a parent's glance turns the posed head
+    this.fatherGlance?.apply(dt);
+    this.motherGlance?.apply(dt);
   }
 
   /** The opening's look-at turns to `obj` (a cast member: its head bone, else its body at 1.55 m). */

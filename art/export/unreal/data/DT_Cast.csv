@@ -1,1 +1,6 @@
-Name
+Name,Scene,Character,Model,Mark,Light,Takes,Flag,BodyHalfWidthCm,BodyHeightCm,HeadHeightCm,Turn,Seed,Traits,HasScreen,ScreenGain,ScreenTint,Note
+1_2__okoye,1_2,okoye,model.okoye,okoye,okoye,(),,0,0,0,1,0,(),False,1,#ffffff,"behind his counter (mark okoye); his screens on, turned well down"
+1_4__june,1_4,june,model.june,june,june,"(""base=A_June_Idle"",""talk=A_June_Talk"",""talk2=A_June_Talk2"")",1_4_june_hi,17,108,92,1,0,(),False,1,#ffffff,"Peter's daughter, on the rug: plays hide-and-seek (peterHome/hideAndSeek.ts)"
+1_4__milo,1_4,milo,model.milo,milo,milo,"(""base=A_Milo_Idle"",""talk=A_Milo_Talk"",""talk2=A_Milo_Talk2"")",1_4_milo_hi,19,128,112,1,1.7,"(""gaze"")",False,1,#ffffff,"Peter's son, half-turned from the TV (watches his mark's gaze point)"
+1_4__dana,1_4,dana,model.dana,dana,dana,"(""base=A_Dana_Stir"",""talk=A_Dana_StirTalk"",""talk2="")",1_4_dana_hi,23,170,152,0.32,3.1,"(""glance"")",False,1,#ffffff,"at the cooker: the pan needs her, so her body turns only a little; glances over her shoulder"
+1_4__peter,1_4,peter,model.peter,peter,peter,"(""base=A_Peter_Idle"",""talk=A_Peter_Talk"",""talk2=A_Peter_Talk2"")",1_4_peter_hi,23,170,162,1,4.6,(),False,1,#ffffff,

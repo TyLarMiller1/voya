@@ -576,6 +576,12 @@ def build_head(b, H, neck_bone='neck_01', head_uv=R_HEAD, cap_uv=R_HEAD_CAP, ear
 # hair
 # ---------------------------------------------------------------------------
 
+# metres a crop shell keeps clear of the skull above its hairline ring (hair_style 'crop')
+CROP_MIN = 0.0034
+# metres the hair shell's lowest ring sits under the skin (hair_shell)
+HAIR_SKIRT = 0.0015
+
+
 def hair_shell(b, H, hairline, top, off, s_list=(0.0, 0.12, 0.3, 0.55, 0.8, 0.96), uv=R_HAIRSHELL, cap_uv=R_HAIRCAP, crown_lift=0.0055, w=None):
     """
     A hair shell from `hairline(a)` (world z per column angle) up to `top`, offset
@@ -589,7 +595,10 @@ def hair_shell(b, H, hairline, top, off, s_list=(0.0, 0.12, 0.3, 0.55, 0.8, 0.96
         pts = []
         for a in COLS:
             h = hairline(a)
-            p = H.shell_pt(a, h + (top - h) * s, off(a, s))
+            # the lowest ring is skirted SKIRT into the scalp (ART r10 #2): the shell grows out of
+            # the skin along the hairline, so the vertex snap can never open a crack under its lip
+            o = -HAIR_SKIRT * H.sx if s == s_list[0] else off(a, s)
+            p = H.shell_pt(a, h + (top - h) * s, o)
             pts.append((p.x, -p.y, p.z))
         hr.append(Ring((0, 0, 0), pts, w))
     return b.loft(hr, uv, cap_end=True, cap_point=H.crown_pt + Vector((0, 0, crown_lift)), v_list=[s * 0.88 for s in s_list], u_list=u_list, cap_rect=cap_uv)
@@ -662,6 +671,11 @@ def hair_style(b, H, hair):
             o = _interp(s, [0.0, 0.15, 0.5, 1.0], [0.0012, 0.0032, 0.0042, 0.0040]) * thick
             if 70 < abs(a) < 130:
                 o *= 0.8
+            if s > 0.0:
+                # ART r10 #2: a thin crop (old Okoye, 0.62) let the skull's loft rows between the
+                # shell's rings poke through at the back of the head (dark scalp diamonds); the
+                # shell keeps CROP_MIN clear of the skull above its hairline ring
+                o = max(o, CROP_MIN * smooth(0.0, 0.15, s))
             return o * H.sx
         o = _interp(s, [0.0, 0.12, 0.3, 0.55, 0.8, 1.0], [0.0006, 0.0035, 0.0065, 0.0075, 0.007, 0.006]) * thick
         if style == 'short' and 70 < abs(a) < 130:
@@ -674,7 +688,7 @@ def hair_style(b, H, hair):
             o += (0.0012 if (COLS.index(a) % 2) else -0.0008) * hair.get('locks', 1.0)
         return o * H.sx
 
-    hair_shell(b, H, H.hairline, top, off, s_list=S, crown_lift=(0.0035 + 0.002 * thick) * H.vs)
+    hair_shell(b, H, H.hairline, top, off, s_list=S, crown_lift=max(0.0035 + 0.002 * thick, 0.0035 + CROP_MIN if style == 'crop' else 0.0) * H.vs)
     head_w = {'head': 1.0}
     for pts in hair.get('cards', []):
         path = [tuple(H.pt(a, H.Z(z), o * H.sx)) for a, z, o in pts]
@@ -682,6 +696,10 @@ def hair_style(b, H, hair):
         b.ribbon(path, nrm, hair.get('card_w', 0.0055) * H.sx, 0.0012, lambda p: head_w, R_HAIR_LOCK, smooth=True)
     if style == 'long':
         curtain(b, H, hair)
+
+
+# metres the curtain's inner surface sits inside the head down to the jaw (curtain)
+CURTAIN_HUG = 0.002
 
 
 def curtain(b, H, hair):
@@ -715,6 +733,11 @@ def curtain(b, H, hair):
             widen = 0.0 if zz >= 1.50 else (1.50 - zz) * 0.18
             ro = r0 + (out + widen + 0.002 * math.sin(k * 1.7 + li)) * H.sx
             ri = ro - (0.007 + 0.004 * li / len(levels)) * H.sx
+            if zz >= 1.50:
+                # ART r10 #2: down the head the inner surface lies on (a little inside) the skull,
+                # so there is no air gap between the hair and the cheek or the side of the head to
+                # see the room through (a black crack in a close-up); below the jaw it hangs free
+                ri = min(ri, r0 - CURTAIN_HUG * H.sx)
             zw = H.Z(zz)
             pts.append(Vector((dirn.x * ro, H.cy + dirn.y * ro, zw)))
             inner.append(Vector((dirn.x * ri, H.cy + dirn.y * ri, zw)))
@@ -1803,9 +1826,23 @@ def paint_face(Q, H, pal, hairline=None, seed=3, expr=None):
         moust = (aa < 19) & (Z > 1.5322) & (Z < 1.5435)
         cheek = (aa < 72) & (aa > 18) & (Z < 1.538 - 0.0004 * (aa - 18)) & (Z > 1.50)
         bmask = (jaw_side | chin_jaw | moust | cheek).astype(np.float32)
-        bmask[(aa < 13.5) & (Z > 1.516) & (Z < 1.5325)] = 0.0
+        # ART r10 #9: the mouth clear of the beard with room round it (the lips, their corners
+        # and a little skin), the beard thinning toward it, so the lips and the lip flap read
+        mouth = (aa < 16.5) & (Z > 1.5145) & (Z < 1.5330)
+        bmask[mouth] = 0.0
+        near = np.clip(1 - np.sqrt((aa / 24.0) ** 2 + ((Z - 1.524) / 0.016) ** 2), 0, 1)
+        bmask *= 1 - 0.45 * near
+        # clumps: strokes running down the jaw, dark partings between them (hair, not a felt pad)
         grain = Q.value_noise(W, Hh, 1.3)
-        mix(reg, bmask * (0.55 + 0.45 * grain), col, k)
+        ph = (xx * 0.55 + (Q.value_noise(W, Hh, 4) - 0.5) * 3.0)
+        f = ph - np.floor(ph)
+        part_gap = np.clip(1 - np.minimum(f, 1 - f) / 0.22, 0, 1)
+        mix(reg, bmask * (0.5 + 0.5 * grain) * (1 - 0.55 * part_gap), col, k)
+        # under the moustache's edge and the lower lip's: the shadow they cast, and the mouth
+        # line between the lips dark (a cavity), so the mouth is a shape in the beard
+        mix(reg, (aa < 15) & (np.abs(Z - 1.5318) < 0.0010), '#2a1a14', 0.55)
+        mix(reg, (aa < 13) & (np.abs(Z - 1.5155) < 0.0010), '#2a1a14', 0.4)
+        mix(reg, (aa < 11.5) & (np.abs(Z - 1.5240) < 0.0007), '#120806', 0.85)
     if p['stubble']:
         col, k = p['stubble']
         # a day's growth follows the beard line, never a band across the face (ART r8 #5: a
@@ -2050,8 +2087,16 @@ def paint_hair_shell(Q, base, sheen=0.32, part=None, skin='#9c7a66', style='stra
         tuft = Q.value_noise(W, Hh, 2.5)
         thin = np.clip(1 - S / edge, 0, 1) * (0.5 + 0.5 * tuft)
         mix(reg, thin * (Q.rng.random((Hh, W)) < 0.6), skin, 0.7)
-    Q.fill(R2(R_HAIRCAP), tone or base)
-    Q.region(R2(R_HAIRCAP))[:] *= 0.85
+    # the crown cap (a fan of triangles over the top: R_HAIRCAP, the shell region's top strip)
+    # carries the shell's own texture from just under it, a shade darker toward the crown: a
+    # flat fill read as dark diamonds on the back of a cropped grey head (ART r10 #2)
+    cap = Q.region(R2(R_HAIRCAP))
+    ch = cap.shape[0]
+    y1 = Hh - ch - 2
+    src = reg[max(0, y1 - ch):y1].copy()
+    cap[:] = src[::-1] * 0.93
+    if tone:
+        mix(cap, np.ones(cap.shape[:2], np.float32), tone, 0.35)
 
 
 def paint_strands(Q, r, base, period=7, amp=0.5, lighter_tips=True):
@@ -2065,15 +2110,49 @@ def paint_strands(Q, r, base, period=7, amp=0.5, lighter_tips=True):
         pr[: pr.shape[0] // 5] *= 1.12
 
 
-def paint_ears_lids(Q, ear='#8e6c5c', lid='#806052', lash='#21140e', mouth='#5a2e29'):
-    r = R2(R_EAR)
-    Q.fill(r, ear)
-    Q.noise(r, 5, 0.05)
-    er = Q.region(r)
-    Hh, Ww = er.shape[:2]
-    er[int(Hh * 0.2):int(Hh * 0.85), int(Ww * 0.17):int(Ww * 0.33)] *= np.array([0.62, 0.55, 0.55], np.float32)
-    er[:, int(Ww * 0.33):int(Ww * 0.5)] *= 1.07
-    er[:, int(Ww * 0.66):] *= 0.75
+EAR_MATCH = 0.85
+EAR_WARM = (1.03, 0.95, 0.93)
+
+
+def ear_tone(Q, fallback, k=EAR_MATCH):
+    """
+    The ear's skin from the painted face beside it (ART r10 #2: an ear filled with its own
+    flat colour read as a pale card stuck on the head): the median of the face region's texels
+    in front of the ear (column angles 64-84 degrees either side, Leah heights 1.552-1.586,
+    which paint_face shaded with the side of the head), a touch warmer (an ear is thinner,
+    redder skin), blended `k` of the way from `fallback`. Call after paint_face.
+    """
+    reg = Q.region(R2(R_HEAD))
+    Hh, W = reg.shape[:2]
+    u = (np.arange(W, dtype=np.float32) + 0.5) / W
+    v = (np.arange(Hh, dtype=np.float32) + 0.5) / Hh
+    A = np.abs(col_angle_np(u))
+    Z = head_z_np(v)
+    m = ((Z >= 1.552) & (Z <= 1.586))[:, None] & ((A >= 64) & (A <= 84))[None, :]
+    if not m.any():
+        return hexa(fallback)
+    med = np.median(reg[m], axis=0) * np.array(EAR_WARM, np.float32)
+    return hexa(fallback) * (1 - k) + med * k
+
+
+def paint_ear(Q, base, r=None):
+    """The ear region (R_EAR, or `r` at 512 px) from a base colour (an array or a hex): the bowl
+    (concha) in shadow, the rim catching light, the back of the ear darker; low contrast, so the
+    ear reads as the same skin as the face (shaded by the face's own lights), not a card."""
+    r = r or R2(R_EAR)
+    reg = Q.region(r)
+    reg[:] = hexa(base) if isinstance(base, str) else base
+    Q.noise(r, 5, 0.04)
+    Hh, Ww = reg.shape[:2]
+    reg[int(Hh * 0.2):int(Hh * 0.85), int(Ww * 0.17):int(Ww * 0.33)] *= np.array([0.74, 0.68, 0.68], np.float32)
+    reg[:, int(Ww * 0.33):int(Ww * 0.5)] *= 1.04
+    reg[:, int(Ww * 0.66):] *= 0.82
+
+
+def paint_ears_lids(Q, ear='#8e6c5c', lid='#806052', lash='#21140e', mouth='#5a2e29', match=True):
+    """Ears (matched to the painted face beside them unless `match` is False: ear_tone), the
+    upper lids with their lash line, and the mouth slot. Call after paint_face."""
+    paint_ear(Q, ear_tone(Q, ear) if match else hexa(ear))
     r = R2(R_LID)
     Q.fill(r, lid)
     lr = Q.region(r)

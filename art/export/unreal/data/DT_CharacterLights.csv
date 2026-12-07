@@ -1,1 +1,7 @@
-Name
+Name,Scene,Rig,Fill,Direction,Wrap,Body,FaceFromCm,FaceFullCm,HasScreen,ScreenLocation,ScreenColor,ScreenReachCm,Note
+1_2__okoye,1_2,okoye,"(R=0.5,G=0.33,B=0.16)","(X=0.7,Y=1,Z=0.1)",0.6,0.3,142,154,False,"(X=0,Y=0,Z=0)","(R=0,G=0,B=0)",0,the warm spill of the radio on the counter at his left hand (sets.json okoye_shop row radio); tuning okoyeKeyRadioOff when he clicks it off
+1_4__june,1_4,june,"(R=0.38,G=0.27,B=0.16)","(X=0.55,Y=1,Z=0.6)",0.3,0.3,72,82,True,"(X=0,Y=12,Z=74)","(R=0.05,G=0.065,B=0.075)",45,"the kids' face key: warmer, higher, harder terminator than the adults' bounce, so a small face models; the dimmed chest screen's cool glow under the chin"
+1_4__milo,1_4,milo,"(R=0.38,G=0.27,B=0.16)","(X=0.55,Y=1,Z=0.6)",0.3,0.3,90,100,True,"(X=0,Y=13,Z=86)","(R=0.05,G=0.065,B=0.075)",50,
+1_4__dana,1_4,dana,"(R=0.28,G=0.21,B=0.14)","(X=0.3,Y=1,Z=0.45)",0.45,0.45,130,142,False,"(X=0,Y=0,Z=0)","(R=0,G=0,B=0)",0,"the warm bounce of the boards and the table cloth, from in front and a little above"
+1_4__peter,1_4,peter,"(R=0.28,G=0.21,B=0.14)","(X=0.3,Y=1,Z=0.45)",0.45,0.55,138,150,False,"(X=0,Y=0,Z=0)","(R=0,G=0,B=0)",0,
+1_4__leah,1_4,leah,"(R=0.27,G=0.2,B=0.135)","(X=0.3,Y=1,Z=0.45)",0.5,0.4,140,152,False,"(X=0,Y=0,Z=0)","(R=0,G=0,B=0)",0,"Leah's body on the back step: as warm as Peter's, a touch less on the body"

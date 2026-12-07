@@ -1207,9 +1207,120 @@ def scope_knob(mat):
 
 
 SUIT_W, SUIT_H, SUIT_D = 0.34, 0.27, 0.12
+CRACK_N = 64
 
 
-def suit_unit(mat):
+def paint_crack(path):
+    """
+    The cracked screen of Mrs. Adeyemi's unit on its own 64 px texture (T_SuitCrack_D,
+    M_SuitCrack; ART r10 #6: the atlas's 32 px cell drawn with straight lines read as a vector
+    icon). Pixel-made, no smoothing: the dead tube's dark glass with a faint frozen static and a
+    sheen across it; a spider-web crack from an impact by the chipped top-right corner (the
+    drop down the stairs): crooked rays of uneven weight, each a light edge with its shadow, two
+    broken rings between them, and chipped shards round a black pit at the impact. Rows are y up.
+    """
+    n = CRACK_N
+    P = pk.Paint(n, seed=91)
+    rng = np.random.default_rng(1207)
+    img = np.zeros((n, n, 3), np.float32)
+    base = np.array([0.075, 0.105, 0.098], np.float32)
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    img[:] = base
+    # the frozen static: grey grain, every other row a little darker (the tube's lines)
+    img += (rng.uniform(-0.035, 0.035, (n, n)) + rng.uniform(-0.015, 0.015, (n, 1)))[..., None]
+    img[1::2] *= 0.88
+    # the glass's sheen: a soft diagonal band from the top left, the bulge catching the room
+    d = (xx - (n - yy)) / n
+    img += (0.11 * np.exp(-((d + 0.35) / 0.12) ** 2))[..., None] * np.array([0.9, 1.0, 1.0], np.float32)
+    # a vignette into the bezel
+    r = np.hypot((xx - n / 2) / (n / 2), (yy - n / 2) / (n / 2))
+    img *= (1.0 - 0.35 * np.clip(r - 0.6, 0, 1))[..., None]
+
+    LIGHT = np.array([0.62, 0.68, 0.66], np.float32)
+    DARK = np.array([0.02, 0.025, 0.025], np.float32)
+
+    def put(x, y, col, k=1.0):
+        xi, yi = int(round(x)), int(round(y))
+        if 0 <= xi < n and 0 <= yi < n:
+            img[yi, xi] = img[yi, xi] * (1 - k) + col * k
+
+    def crack(x0, y0, x1, y1, w0, w1, bright=1.0):
+        steps = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+        for i in range(steps + 1):
+            t = i / max(1, steps)
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            w = w0 + (w1 - w0) * t
+            put(x + 1, y - 1, DARK, 0.8)                      # its shadow, down-right
+            put(x, y, LIGHT, 0.85 * bright)
+            if w > 1.4:
+                put(x + (1 if (i % 3) else 0), y + (0 if (i % 3) else 1), LIGHT, 0.6 * bright)
+
+    cx, cy = 43.0, 41.0
+    rays = []
+    angles = np.sort(rng.uniform(0, 2 * np.pi, 9))
+    for k, a in enumerate(angles):
+        length = rng.uniform(16, 46) if k % 3 else rng.uniform(34, 58)
+        pts = [(cx, cy)]
+        x, y, ang = cx, cy, a
+        seg = 0
+        while seg < length:
+            step = rng.uniform(3, 7)
+            ang += rng.uniform(-0.35, 0.35)
+            x, y = x + np.cos(ang) * step, y + np.sin(ang) * step
+            pts.append((x, y))
+            seg += step
+        rays.append(pts)
+        w0 = 2.2 if k % 2 == 0 else 1.6
+        for i in range(len(pts) - 1):
+            t0, t1 = i / (len(pts) - 1), (i + 1) / (len(pts) - 1)
+            crack(*pts[i], *pts[i + 1], w0 * (1 - t0) + 1.0 * t0, w0 * (1 - t1) + 1.0 * t1, 1.0 - 0.35 * t1)
+        # a hairline branch off the longer rays
+        if len(pts) > 4 and rng.random() < 0.7:
+            bx, by = pts[len(pts) // 2]
+            ba = a + rng.choice((-1, 1)) * rng.uniform(0.5, 0.9)
+            crack(bx, by, bx + np.cos(ba) * rng.uniform(5, 10), by + np.sin(ba) * rng.uniform(5, 10), 1.0, 1.0, 0.6)
+
+    def at(pts, rad):
+        """The point of a ray at distance `rad` from the impact (or its end)."""
+        for p in pts:
+            if np.hypot(p[0] - cx, p[1] - cy) >= rad:
+                return p
+        return None
+
+    # the broken rings: a segment between neighbouring rays at each radius, most of them
+    for rad, keep in ((7.0, 0.9), (15.0, 0.7), (25.0, 0.45)):
+        for i in range(len(rays)):
+            if rng.random() > keep:
+                continue
+            p, q = at(rays[i], rad), at(rays[(i + 1) % len(rays)], rad)
+            if p is not None and q is not None and np.hypot(p[0] - q[0], p[1] - q[1]) < 24:
+                crack(p[0], p[1], q[0], q[1], 1.0, 1.0, 0.8)
+
+    # chipped shards between the rays inside the first ring: some lifted (catching light), some
+    # sunk (dark), and the black pit of the impact with a bright lip
+    for i in range(len(rays)):
+        p, q = at(rays[i], 7.0), at(rays[(i + 1) % len(rays)], 7.0)
+        if p is None or q is None:
+            continue
+        tone = 1.45 if i % 3 == 0 else (0.45 if i % 3 == 1 else 1.0)
+        for u in np.linspace(0.15, 0.85, 6):
+            for v in np.linspace(0.2, 0.8, 4):
+                x = cx + (p[0] - cx) * v + (q[0] - p[0]) * u * v
+                y = cy + (p[1] - cy) * v + (q[1] - p[1]) * u * v
+                xi, yi = int(round(x)), int(round(y))
+                if 0 <= xi < n and 0 <= yi < n:
+                    img[yi, xi] = np.clip(img[yi, xi] * tone + (0.03 if tone > 1 else 0.0), 0, 1)
+    for dx in range(-2, 3):
+        for dy in range(-2, 3):
+            if dx * dx + dy * dy <= 4:
+                put(cx + dx, cy + dy, DARK, 0.95)
+    for dx, dy in ((-2, 2), (-1, 3), (1, 3), (3, 1), (-3, 0)):
+        put(cx + dx, cy + dy, LIGHT, 0.7)
+    P.img = np.clip(img, 0, 1)
+    return P.save(path, 'T_SuitCrack_D')
+
+
+def suit_unit(mat, crack_mat=None):
     """Mrs. Adeyemi's chest unit: the Halcyon screen box, dropped down the stairs. Pivot: bottom centre, screen to +Z."""
     m = mesh()
     W, Hh, D = SUIT_W, SUIT_H, SUIT_D
@@ -1225,10 +1336,12 @@ def suit_unit(mat):
     # the repair tag tied to the right loop: ADEYEMI
     m.quad([TR(W / 2 - 0.04, Hh - 0.0, fz + 0.02), TR(W / 2 + 0.02, Hh - 0.02, fz + 0.02), TR(W / 2 + 0.03, Hh - 0.1, fz + 0.022), TR(W / 2 - 0.03, Hh - 0.08, fz + 0.022)], R_TAG)
     ob = m.to_object('SM_SuitChestUnit', mat)
-    g = mesh()
+    # the screen on its own 64 px texture (paint_crack), the whole of it across the glass
+    g = mesh() if crack_mat is None else pk.PMesh(atlas=CRACK_N, density=64)
     x0, x1, y0, y1 = -W / 2 + 0.04, W / 2 - 0.04, 0.04, Hh - 0.04
-    g.grid(lambda u, v: TR(x0 + (x1 - x0) * u, y0 + (y1 - y0) * v, fz + 0.002 + 0.004 * (1 - (2 * u - 1) ** 2) * (1 - (2 * v - 1) ** 2)), 4, 3, R_SCRCRACK)
-    scr = g.to_object('emit_screen', mat)
+    g.grid(lambda u, v: TR(x0 + (x1 - x0) * u, y0 + (y1 - y0) * v, fz + 0.002 + 0.004 * (1 - (2 * u - 1) ** 2) * (1 - (2 * v - 1) ** 2)), 4, 3,
+           R_SCRCRACK if crack_mat is None else (0, 0, CRACK_N, CRACK_N))
+    scr = g.to_object('emit_screen', mat if crack_mat is None else crack_mat)
     scr.parent = ob
     me = scr.data
     if me.polygons[0].normal.y > 0:
@@ -1361,6 +1474,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     img = paint(os.path.join(ROOT, 'art/textures/T_OkoyeShop_D.png'))
     mat = pk.make_material('M_OkoyeShop', img)
+    crack_mat = pk.make_material('M_SuitCrack', paint_crack(os.path.join(ROOT, 'art/textures/T_SuitCrack_D.png')))
     builders = [shell, shop_window, front_door, back_door, counter,
                 lambda mt: shelving(mt, 'SM_ShelfTVs', 1.8, [
                     ('tv1', 0, -0.45, 0.62, 0.5, 0.42, 0, 'tag'), ('box', 0, 0.38, 0.5, 0.36, 0.38, 3),
@@ -1373,7 +1487,7 @@ def main():
                     ('radio', 1, -0.3, 0.34, 0.2, 0.16, -4, 'tag'), ('radio', 1, 0.25, 0.3, 0.18, 0.15, 6),
                     ('valves', 2, -0.25, 0.36, 0.12, 0.3, -3), ('coil', 2, 0.3, 0.26, 0.06, 0.26, 0),
                     ('tv2', 3, 0.0, 0.42, 0.34, 0.34, 4, 'tag'), ('box', 4, 0.0, 0.7, 0.26, 0.36, -3)]),
-                tv_stack, workbench, bench_lamp, suit_unit, radio,
+                tv_stack, workbench, bench_lamp, lambda mt: suit_unit(mt, crack_mat), radio,
                 framed_photo, calendar, wall_clock, stool]
     built = [b(mat) for b in builders]
     for ob, cols, emits, socks in built:
