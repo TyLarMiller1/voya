@@ -2,12 +2,11 @@
   {
     "Name": "1_2__okoye",
     "Scene": "1_2",
-    "Id": "okoye",
+    "Rig": "okoye",
     "Fill": {
       "R": 0.5,
       "G": 0.33,
-      "B": 0.16,
-      "A": 1
+      "B": 0.16
     },
     "Direction": {
       "X": 0.7,
@@ -27,8 +26,7 @@
     "ScreenColor": {
       "R": 0,
       "G": 0,
-      "B": 0,
-      "A": 1
+      "B": 0
     },
     "ScreenReachCm": 0,
     "Note": "the warm spill of the radio on the counter at his left hand (sets.json okoye_shop row radio); tuning okoyeKeyRadioOff when he clicks it off"
@@ -36,12 +34,11 @@
   {
     "Name": "1_4__june",
     "Scene": "1_4",
-    "Id": "june",
+    "Rig": "june",
     "Fill": {
       "R": 0.38,
       "G": 0.27,
-      "B": 0.16,
-      "A": 1
+      "B": 0.16
     },
     "Direction": {
       "X": 0.55,
@@ -61,8 +58,7 @@
     "ScreenColor": {
       "R": 0.05,
       "G": 0.065,
-      "B": 0.075,
-      "A": 1
+      "B": 0.075
     },
     "ScreenReachCm": 45,
     "Note": "the kids' face key: warmer, higher, harder terminator than the adults' bounce, so a small face models; the dimmed chest screen's cool glow under the chin"
@@ -70,12 +66,11 @@
   {
     "Name": "1_4__milo",
     "Scene": "1_4",
-    "Id": "milo",
+    "Rig": "milo",
     "Fill": {
       "R": 0.38,
       "G": 0.27,
-      "B": 0.16,
-      "A": 1
+      "B": 0.16
     },
     "Direction": {
       "X": 0.55,
@@ -95,8 +90,7 @@
     "ScreenColor": {
       "R": 0.05,
       "G": 0.065,
-      "B": 0.075,
-      "A": 1
+      "B": 0.075
     },
     "ScreenReachCm": 50,
     "Note": ""
@@ -104,12 +98,11 @@
   {
     "Name": "1_4__dana",
     "Scene": "1_4",
-    "Id": "dana",
+    "Rig": "dana",
     "Fill": {
       "R": 0.28,
       "G": 0.21,
-      "B": 0.14,
-      "A": 1
+      "B": 0.14
     },
     "Direction": {
       "X": 0.3,
@@ -129,8 +122,7 @@
     "ScreenColor": {
       "R": 0,
       "G": 0,
-      "B": 0,
-      "A": 1
+      "B": 0
     },
     "ScreenReachCm": 0,
     "Note": "the warm bounce of the boards and the table cloth, from in front and a little above"
@@ -138,12 +130,11 @@
   {
     "Name": "1_4__peter",
     "Scene": "1_4",
-    "Id": "peter",
+    "Rig": "peter",
     "Fill": {
       "R": 0.28,
       "G": 0.21,
-      "B": 0.14,
-      "A": 1
+      "B": 0.14
     },
     "Direction": {
       "X": 0.3,
@@ -163,8 +154,7 @@
     "ScreenColor": {
       "R": 0,
       "G": 0,
-      "B": 0,
-      "A": 1
+      "B": 0
     },
     "ScreenReachCm": 0,
     "Note": ""
@@ -172,12 +162,11 @@
   {
     "Name": "1_4__leah",
     "Scene": "1_4",
-    "Id": "leah",
+    "Rig": "leah",
     "Fill": {
       "R": 0.27,
       "G": 0.2,
-      "B": 0.135,
-      "A": 1
+      "B": 0.135
     },
     "Direction": {
       "X": 0.3,
@@ -197,8 +186,7 @@
     "ScreenColor": {
       "R": 0,
       "G": 0,
-      "B": 0,
-      "A": 1
+      "B": 0
     },
     "ScreenReachCm": 0,
     "Note": "Leah's body on the back step: as warm as Peter's, a touch less on the body"

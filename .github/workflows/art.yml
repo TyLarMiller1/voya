@@ -1,0 +1,52 @@
+name: Art exports rebuild
+
+# Rebuilds every model from its Blender script (art/rebuild_all.sh, headless: the bpy module
+# from PyPI, no Blender install) and fails if any GLB, FBX, shared texture or the export manifest
+# art/export/sources.json comes out different from the committed one. The exports are
+# deterministic, so a difference means a source was edited without a re-export, or an export
+# was committed from something other than the scripts (a hand-edited .blend). `npm test`
+# (tests/artSources.test.ts) already catches a stale source by its hash without Blender; this
+# job proves the bytes. It runs when art or exported models change, weekly, and by hand; it is
+# not part of the deploy gate (deploy.yml).
+on:
+  push:
+    branches: [main]
+    paths: ['art/**', 'public/assets/models/**', 'public/assets/textures/models/**', 'tools/art-sources/**', '.github/workflows/art.yml']
+  pull_request:
+    paths: ['art/**', 'public/assets/models/**', 'public/assets/textures/models/**', 'tools/art-sources/**', '.github/workflows/art.yml']
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: art-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # the Blender the committed exports were made with (art/README.md): bpy 5.3.0 on Python 3.13
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install the bpy module
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install bpy==5.3.0 numpy zstandard
+      - name: Rebuild every model and check the manifest
+        run: BLENDER_PY=python art/rebuild_all.sh
+      - name: The rebuilt files are the committed ones
+        run: |
+          git checkout -- art/source
+          git status --porcelain -- art public
+          test -z "$(git status --porcelain -- art public)"

@@ -42,6 +42,16 @@ export function toUEDirection(d) {
   return { X: r4(-d[2]), Y: r4(d[0]), Z: r4(d[1]) };
 }
 
+/**
+ * A character's model frame (three.js: +Y up, +Z the way they face, +X their left) -> the
+ * imported skeletal mesh's local frame in Unreal (faces +Y like the UE5 Mannequin, Z up, so
+ * their left is +X): X = x, Y = z, Z = y. `scale` 100 for a position in metres (-> cm), 1 for
+ * a direction. Matches the world conversion through the mesh's rest yaw (MESH_REST_YAW 90).
+ */
+export function toUEModelLocal(v, scale = 1) {
+  return { X: r4(v[0] * scale), Y: r4(v[2] * scale), Z: r4(v[1] * scale) };
+}
+
 /** A three.js box size (metres, full size) -> an Unreal box extent (cm, half size). */
 export function toUEExtent(size) {
   return { X: r4(Math.abs(size[2]) * CM * 0.5), Y: r4(Math.abs(size[0]) * CM * 0.5), Z: r4(Math.abs(size[1]) * CM * 0.5) };
@@ -495,24 +505,7 @@ export const SCENE_COLUMNS = {
   'beats.id': 'DT_Beats.Beat',
   'beats.duration': 'DT_Beats.Duration',
   'beats.note': 'DT_Beats.Note',
-  dust: 'DT_DustVolumes.Id',
-  'dust.centre': 'DT_DustVolumes.Location',
-  'dust.half': 'DT_DustVolumes.BoxExtent',
-  'dust.share': 'DT_DustVolumes.Share',
-  'dust.note': 'DT_DustVolumes.Note',
-  cast: 'DT_Cast.Id',
-  'cast.model': 'DT_Cast.Model',
-  'cast.turn': 'DT_Cast.Turn',
-  'cast.seed': 'DT_Cast.Seed',
-  'cast.takes': 'DT_Cast.BaseTake / DT_Cast.TalkTake / DT_Cast.Talk2Take',
-  'cast.gaze': 'DT_Cast.Gaze',
-  'cast.glance': 'DT_Cast.Glance',
-  'cast.hello': 'DT_Cast.HelloFlag',
-  'cast.head': 'DT_Cast.HeadHeightCm',
-  'cast.body': 'DT_Cast.BodyRadiusCm / DT_Cast.BodyHeightCm',
-  'cast.light': 'DT_Cast.Light',
-  'cast.note': 'DT_Cast.Note',
-  characterLights: 'DT_CharacterLights.Id',
+  characterLights: 'DT_CharacterLights.Rig',
   'characterLights.fill': 'DT_CharacterLights.Fill',
   'characterLights.dir': 'DT_CharacterLights.Direction',
   'characterLights.wrap': 'DT_CharacterLights.Wrap',
@@ -521,6 +514,24 @@ export const SCENE_COLUMNS = {
   'characterLights.faceFull': 'DT_CharacterLights.FaceFullCm',
   'characterLights.screen': 'DT_CharacterLights.HasScreen / DT_CharacterLights.ScreenLocation / DT_CharacterLights.ScreenColor / DT_CharacterLights.ScreenReachCm',
   'characterLights.note': 'DT_CharacterLights.Note',
+  cast: 'DT_Cast.Character',
+  'cast.model': 'DT_Cast.Model',
+  'cast.mark': 'DT_Cast.Mark',
+  'cast.light': 'DT_Cast.Light',
+  'cast.takes': 'DT_Cast.Takes',
+  'cast.flag': 'DT_Cast.Flag',
+  'cast.body': 'DT_Cast.BodyHalfWidthCm / DT_Cast.BodyHeightCm',
+  'cast.headHeight': 'DT_Cast.HeadHeightCm',
+  'cast.turn': 'DT_Cast.Turn',
+  'cast.seed': 'DT_Cast.Seed',
+  'cast.traits': 'DT_Cast.Traits',
+  'cast.screen': 'DT_Cast.HasScreen / DT_Cast.ScreenGain / DT_Cast.ScreenTint',
+  'cast.note': 'DT_Cast.Note',
+  dust: 'DT_DustVolumes.Id',
+  'dust.centre': 'DT_DustVolumes.Location',
+  'dust.half': 'DT_DustVolumes.BoxExtent',
+  'dust.share': 'DT_DustVolumes.Share',
+  'dust.note': 'DT_DustVolumes.Note',
   roomTone: 'DT_Scenes.RoomTone',
   reverb: 'DT_Scenes.Reverb',
   lights: 'DT_Lights.Id',
@@ -1039,8 +1050,8 @@ export function sceneTables(scenes) {
   const paths = [];
   const beats = [];
   const dust = [];
+  const characterLights = [];
   const cast = [];
-  const charLights = [];
   const lights = [];
   const bake = [];
   const sounds = [];
@@ -1190,26 +1201,47 @@ export function sceneTables(scenes) {
     for (const [did, d] of Object.entries(s.dust ?? {})) {
       dust.push({ Name: `${id}__${did}`, Scene: id, Id: did, Location: toUELocation(d.centre), BoxExtent: toUEExtent(d.half.map((h) => h * 2)), Share: d.share, Note: d.note ?? '' });
     }
-    // the cast: one actor per person (model, takes, turn share, head height, body capsule, fill rig)
-    for (const [cid, c] of Object.entries(s.cast ?? {})) {
-      cast.push({
-        Name: `${id}__${cid}`, Scene: id, Id: cid, Model: c.model, Turn: c.turn ?? 1, Seed: c.seed ?? 0,
-        BaseTake: c.takes?.base ?? '', TalkTake: c.takes?.talk ?? '', Talk2Take: c.takes?.talk2 ?? '',
-        Gaze: !!c.gaze, Glance: !!c.glance, HelloFlag: c.hello ?? '',
-        HeadHeightCm: toCm(c.head ?? 0), BodyRadiusCm: toCm(c.body?.[0] ?? 0), BodyHeightCm: toCm(c.body?.[1] ?? 0),
-        Light: c.light ?? '', Note: c.note ?? '',
+    // per-character fill rigs (shared/characterLight.ts), in the skeletal mesh's local frame
+    for (const [rig, r] of Object.entries(s.characterLights ?? {})) {
+      characterLights.push({
+        Name: `${id}__${rig}`,
+        Scene: id,
+        Rig: rig,
+        Fill: { R: r4(r.fill[0]), G: r4(r.fill[1]), B: r4(r.fill[2]) },
+        Direction: toUEModelLocal(r.dir),
+        Wrap: r.wrap,
+        Body: r.body,
+        FaceFromCm: toCm(r.faceFrom),
+        FaceFullCm: toCm(r.faceFull),
+        HasScreen: !!r.screen,
+        ScreenLocation: r.screen ? toUEModelLocal(r.screen.at, CM) : ZERO,
+        ScreenColor: r.screen ? { R: r4(r.screen.color[0]), G: r4(r.screen.color[1]), B: r4(r.screen.color[2]) } : { R: 0, G: 0, B: 0 },
+        ScreenReachCm: r.screen ? toCm(r.screen.reach) : 0,
+        Note: r.note ?? '',
       });
     }
-    // character fill rigs, model frame -> the imported mesh's UE frame (+Z ahead -> UE +Y, +X left -> UE +X, +Y up -> UE +Z: mesh local = (x, z, y))
-    for (const [rid, r] of Object.entries(s.characterLights ?? {})) {
-      const meshDir = (v) => ({ X: r4(v[0]), Y: r4(v[2]), Z: r4(v[1]) });
-      const meshLoc = (v) => ({ X: toCm(v[0]), Y: toCm(v[2]), Z: toCm(v[1]) });
-      const col = (c) => ({ R: r4(c[0]), G: r4(c[1]), B: r4(c[2]), A: 1 });
-      charLights.push({
-        Name: `${id}__${rid}`, Scene: id, Id: rid, Fill: col(r.fill), Direction: meshDir(r.dir), Wrap: r.wrap, Body: r.body,
-        FaceFromCm: toCm(r.faceFrom), FaceFullCm: toCm(r.faceFull),
-        HasScreen: !!r.screen, ScreenLocation: r.screen ? meshLoc(r.screen.at) : { X: 0, Y: 0, Z: 0 }, ScreenColor: col(r.screen?.color ?? [0, 0, 0]), ScreenReachCm: toCm(r.screen?.reach ?? 0),
-        Note: r.note ?? '',
+    // the cast table: who plays in the scene and how (the scene's acting code reads the numbers)
+    for (const [who, c] of Object.entries(s.cast ?? {})) {
+      cast.push({
+        Name: `${id}__${who}`,
+        Scene: id,
+        Character: who,
+        Model: c.model,
+        Mark: c.mark ?? '',
+        Light: c.light ?? '',
+        // slot=take pairs (Unreal: a TMap<FName, UAnimSequence*> filled by name)
+        Takes: Object.entries(c.takes ?? {}).map(([slot, take]) => `${slot}=${take}`),
+        Flag: c.flag ?? '',
+        BodyHalfWidthCm: c.body ? toCm(c.body[0]) : 0,
+        BodyHeightCm: c.body ? toCm(c.body[1]) : 0,
+        HeadHeightCm: c.headHeight !== undefined ? toCm(c.headHeight) : 0,
+        Turn: c.turn ?? 1,
+        Seed: c.seed ?? 0,
+        Traits: c.traits ?? [],
+        HasScreen: !!c.screen,
+        ScreenGain: c.screen?.gain ?? 1,
+        ScreenTint: c.screen?.tint ?? '#ffffff',
+        Note: c.note ?? '',
       });
     }
     // scripted beat timelines (P.1's hold-still): an event track, one key per beat
@@ -1219,7 +1251,7 @@ export function sceneTables(scenes) {
       });
     }
   }
-  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust, DT_Cast: cast, DT_CharacterLights: charLights };
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust, DT_CharacterLights: characterLights, DT_Cast: cast };
 }
 
 const ZERO = { X: 0, Y: 0, Z: 0 };

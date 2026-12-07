@@ -109,7 +109,7 @@ export const KNOWN_KEYS = {
   waitFor: ['trigger', 'event', 'flag', 'timeout'],
   choice: ['id', 'text', 'setFlags', 'goto'],
   scenes: ['startScene', 'titleBackdrop', 'order', 'scenes'],
-  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust', 'cast', 'characterLights'],
+  scene: ['title', 'module', 'environment', 'suit', 'spawns', 'objective', 'fadeIn', 'fadeOut', 'triggers', 'interactables', 'lightZones', 'titleView', 'tvBattery', 'marks', 'paths', 'beats', 'roomTone', 'reverb', 'lights', 'bake', 'sounds', 'glows', 'tuning', 'dust', 'characterLights', 'cast'],
   sceneTuning: ['value', 'unit', 'note'],
   light: ['id', 'type', 'color', 'intensity', 'pos', 'range', 'decay', 'target', 'angle', 'penumbra', 'ground', 'socket', 'offset', 'flicker', 'variant', 'note'],
   bakeEmitter: ['id', 'pos', 'radius', 'color', 'wrap', 'dir', 'pow', 'note'],
@@ -118,10 +118,10 @@ export const KNOWN_KEYS = {
   path: ['model', 'points', 'speed', 'start'],
   beat: ['t', 'id', 'duration', 'note'],
   dustVolume: ['centre', 'half', 'share', 'note'],
-  castMember: ['model', 'turn', 'seed', 'takes', 'gaze', 'glance', 'hello', 'head', 'body', 'light', 'note'],
-  castTakes: ['base', 'talk', 'talk2'],
   characterLight: ['fill', 'dir', 'wrap', 'body', 'faceFrom', 'faceFull', 'screen', 'note'],
   characterLightScreen: ['at', 'color', 'reach'],
+  castMember: ['model', 'mark', 'light', 'takes', 'flag', 'body', 'headHeight', 'turn', 'seed', 'traits', 'screen', 'note'],
+  castScreen: ['gain', 'tint'],
   sets: ['version', 'sets'],
   set: ['frame', 'cullCell', 'lights', 'bake', 'bakeModel', 'cull', 'frames', 'glows', 'candles', 'placements'],
   bakeModel: ['room', 'corner', 'bounce', 'bounceColor', 'height', 'window', 'faces', 'glint', 'volumes', 'note'],
@@ -612,44 +612,54 @@ function checkSceneTuning(id: string, s: ScenesData['scenes'][string], err: (m: 
   }
 }
 
-/** A scene's cast (models, takes, turn, head, body, fill rig) and its characters' fill rigs. */
+/** A scene's character fill rigs (`characterLights`) and cast table (`cast`). */
 function checkCast(id: string, s: ScenesData['scenes'][string], d: GameData, err: (m: string) => void): void {
-  const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-  const vec = (v: unknown): boolean => Array.isArray(v) && v.length === 3 && v.every(num);
-  const rigs = s.characterLights ?? {};
-  for (const [name, r] of Object.entries(rigs)) {
-    const w = `scene ${id} characterLights ${name}`;
+  const vec = (v: unknown): boolean => Array.isArray(v) && v.length === 3 && v.every(finite);
+  const unit = (v: unknown): boolean => finite(v) && (v as number) >= 0 && (v as number) <= 1;
+  for (const [name, r] of Object.entries(s.characterLights ?? {})) {
+    const w = `scene ${id} characterLight ${name}`;
     unknownKeys(r, KNOWN_KEYS.characterLight, w, err);
-    if (!SLOT.test(name)) err(`${w}: rig ids are letters, digits and _`);
-    if (!vec(r.fill) || !r.fill.every((x) => x >= 0 && x <= 2)) err(`${w}: "fill" must be linear RGB [r, g, b] in 0..2`);
-    if (!vec(r.dir) || r.dir.every((x) => x === 0)) err(`${w}: "dir" must be a non-zero direction [x, y, z] (model frame)`);
-    if (!(num(r.wrap) && r.wrap >= 0 && r.wrap <= 1)) err(`${w}: "wrap" must be 0..1`);
-    if (!(num(r.body) && r.body >= 0 && r.body <= 1)) err(`${w}: "body" must be 0..1`);
-    if (!(num(r.faceFrom) && num(r.faceFull) && r.faceFrom >= 0 && r.faceFull > r.faceFrom)) err(`${w}: "faceFrom" / "faceFull" must be heights (m) with faceFull above faceFrom`);
+    if (!SLOT.test(name)) err(`${w}: rig names are letters, digits and _`);
+    if (!vec(r.fill) || !r.fill.every((x) => x >= 0)) err(`${w}: "fill" must be linear [r, g, b] >= 0`);
+    if (!vec(r.dir) || r.dir.every((x) => x === 0)) err(`${w}: "dir" must be a non-zero [x, y, z] (model frame)`);
+    if (!unit(r.wrap)) err(`${w}: "wrap" must be 0..1`);
+    if (!unit(r.body)) err(`${w}: "body" must be 0..1`);
+    if (!(finite(r.faceFrom) && finite(r.faceFull) && r.faceFrom >= 0 && r.faceFull > r.faceFrom)) err(`${w}: "faceFrom" < "faceFull" (model-space heights, m)`);
     if (r.screen !== undefined) {
       unknownKeys(r.screen, KNOWN_KEYS.characterLightScreen, `${w} screen`, err);
-      if (!vec(r.screen.at) || !vec(r.screen.color) || !(num(r.screen.reach) && r.screen.reach > 0)) err(`${w} screen: needs "at" [x, y, z], "color" [r, g, b] and "reach" (m) > 0`);
+      if (!vec(r.screen.at)) err(`${w} screen: "at" must be [x, y, z] (model frame, m)`);
+      if (!vec(r.screen.color) || !r.screen.color.every((x) => x >= 0)) err(`${w} screen: "color" must be linear [r, g, b] >= 0`);
+      if (!(finite(r.screen.reach) && r.screen.reach > 0)) err(`${w} screen: "reach" must be metres > 0`);
     }
+    if (r.note !== undefined && typeof r.note !== 'string') err(`${w}: "note" must be text`);
   }
   for (const [name, c] of Object.entries(s.cast ?? {})) {
     const w = `scene ${id} cast ${name}`;
     unknownKeys(c, KNOWN_KEYS.castMember, w, err);
     if (!SLOT.test(name)) err(`${w}: cast ids are letters, digits and _`);
-    modelRef(c.model, d.assets, w, err);
-    if (c.turn !== undefined && !(num(c.turn) && c.turn >= 0 && c.turn <= 1)) err(`${w}: "turn" must be 0..1`);
-    if (c.seed !== undefined && !num(c.seed)) err(`${w}: "seed" must be a number`);
-    if (c.head !== undefined && !(num(c.head) && c.head > 0 && c.head < 2.5)) err(`${w}: "head" must be a height in metres`);
-    if (c.body !== undefined && !(Array.isArray(c.body) && c.body.length === 2 && c.body.every((x) => num(x) && x > 0))) err(`${w}: "body" must be [half width, height] in metres`);
-    if (c.light !== undefined && !(c.light in rigs)) err(`${w}: "light" "${c.light}" is not in this scene's characterLights`);
-    if (c.hello !== undefined && !(typeof c.hello === 'string' && /^[A-Za-z0-9_]+$/.test(c.hello))) err(`${w}: "hello" must be a flag name`);
+    if (typeof c.model !== 'string') err(`${w}: "model" must be a model asset id`);
+    else modelRef(c.model, d.assets, w, err);
+    if (c.mark !== undefined && !s.marks?.[c.mark]) err(`${w}: no mark "${c.mark}" in this scene`);
+    if (c.light !== undefined && !s.characterLights?.[c.light]) err(`${w}: no characterLights rig "${c.light}" in this scene`);
     if (c.takes !== undefined) {
-      unknownKeys(c.takes, KNOWN_KEYS.castTakes, `${w} takes`, err);
-      for (const k of ['base', 'talk', 'talk2'] as const) {
-        const v = c.takes[k];
-        if (v !== undefined && !(typeof v === 'string' && (v === '' || /^A_[A-Za-z0-9]+_[A-Za-z0-9]+$/.test(v)))) err(`${w} takes: "${k}" must be a take name A_<Name>_<Take>`);
+      if (!c.takes || typeof c.takes !== 'object' || Array.isArray(c.takes)) err(`${w}: "takes" must be { slot: take name }`);
+      else for (const [slot, t] of Object.entries(c.takes)) {
+        if (!SLOT.test(slot)) err(`${w} takes: slot "${slot}" must be a name`);
+        if (typeof t !== 'string' || !(t === '' || /^A_[A-Za-z0-9]+_[A-Za-z0-9]+$/.test(t))) err(`${w} takes.${slot}: "${String(t)}" must be a take name A_<Name>_<Take> (or "" for none)`);
       }
-      if (typeof c.takes.base !== 'string' || !c.takes.base) err(`${w} takes: "base" is required`);
     }
+    if (c.flag !== undefined && !(typeof c.flag === 'string' && c.flag.length > 0)) err(`${w}: "flag" must be a flag name`);
+    if (c.body !== undefined && !(Array.isArray(c.body) && c.body.length === 2 && c.body.every((x) => finite(x) && x > 0))) err(`${w}: "body" must be [half width, height] (m > 0)`);
+    if (c.headHeight !== undefined && !(finite(c.headHeight) && c.headHeight > 0)) err(`${w}: "headHeight" must be metres > 0`);
+    if (c.turn !== undefined && !unit(c.turn)) err(`${w}: "turn" must be 0..1`);
+    if (c.seed !== undefined && !finite(c.seed)) err(`${w}: "seed" must be a number`);
+    if (c.traits !== undefined && !(Array.isArray(c.traits) && c.traits.every((t) => typeof t === 'string' && SLOT.test(t)))) err(`${w}: "traits" must be a list of names`);
+    if (c.screen !== undefined) {
+      unknownKeys(c.screen, KNOWN_KEYS.castScreen, `${w} screen`, err);
+      if (!unit(c.screen.gain)) err(`${w} screen: "gain" must be 0..1`);
+      if (c.screen.tint !== undefined && !(typeof c.screen.tint === 'string' && /^#[0-9a-fA-F]{6}$/.test(c.screen.tint))) err(`${w} screen: "tint" must be #rrggbb`);
+    }
+    if (c.note !== undefined && typeof c.note !== 'string') err(`${w}: "note" must be text`);
   }
 }
 

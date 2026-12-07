@@ -957,11 +957,26 @@ def paint_b(path):
     R[(d > 12) & (d < 14)] = p.hex('#3a5a8a')
     R[(d > 7) & (d < 8)] = p.hex('#a8a494')
     r = B_JUG
-    p.fill(r, '#c87a2a')
+    # the squash jug (ART r10 #5: it read as a flat orange tube): orange squash deepening to
+    # the base, pressed vertical ribs, the bright meniscus, the empty glass above it tinted
+    # grey-green with a sticky tide line, two highlight streaks and a dark foot
     R = p.reg(r)
-    R[24:32] = p.hex('#9aa8a4')
-    R[:, 4:6] = R[:, 4:6] * 0.5 + p.hex('#ffe0a0') * 0.5
-    R[22:24] = p.hex('#e8a04a')
+    for y in range(32):
+        k = y / 21.0
+        R[y] = p.hex('#7a3a10') * (1 - min(k, 1)) + p.hex('#d48a34') * min(k, 1)
+    R[22:32] = p.hex('#6c7a76')
+    for x in range(0, 32, 4):
+        R[:, x] *= 0.8
+        R[:, x + 1] *= 0.92
+    R[21:23] = p.hex('#f2b866')
+    R[23] = p.hex('#a07038')
+    R[:, 4:6] = R[:, 4:6] * 0.45 + p.hex('#ffe6b0') * 0.55
+    R[:, 19] = R[:, 19] * 0.7 + p.hex('#f0d8a8') * 0.3
+    R[22:32, 4:6] = R[22:32, 4:6] * 0.4 + p.hex('#e8f0ec') * 0.6
+    R[31] = p.hex('#3c4644')
+    R[0:2] = R[0:2] * 0.55
+    rng = np.random.default_rng(1404)
+    R[:] *= (1.0 + rng.uniform(-0.06, 0.06, R.shape[:2]))[..., None]
 
     # toys: alphabet blocks, a red truck, a rag doll, crayons, magnets
     r = B_BLOCKS
@@ -2098,7 +2113,7 @@ def floor_lamp(mat, emat, coll):
 
 def window(mat, emat, coll):
     """A sash window to fit a 1.1 x 1.2 m opening (scaled to the opening), frame flush with the
-    inner wall face; net curtain, drawn-back curtains on a pole. Pivot at the sill's centre on the
+    inner wall face; net curtain, drawn-back curtains under a pelmet. Pivot at the sill's centre on the
     wall's inner face; the room is toward -Y (Blender)."""
     m = pk.PMesh(density=150)
     w, h = 1.1, 1.2
@@ -2117,7 +2132,11 @@ def window(mat, emat, coll):
         for k in range(3):
             x = sx * (w / 2 + 0.06 + k * 0.06)
             m.box((x, -0.06 - 0.02 * (k % 2), h / 2 + 0.05), (0.07, 0.05, h + 0.32), A_CURTAIN, seed=k + (3 if sx > 0 else 0))
-    m.cyl(Vector((-w / 2 - 0.3, -0.06, h + 0.25)), Vector((w / 2 + 0.3, -0.06, h + 0.25)), 0.014, 6, A_WOOD)
+    # a pelmet board over the curtains' heads (ART r10 #7: the 14 mm pole was under a pixel from
+    # across the room and crawled under the vertex snap; a 16 cm board with its end returns
+    # reads solid at 320 x 240), its bead along the foot
+    m.box((0, -0.11, h + 0.25), (w + 0.66, 0.07, 0.16), A_WOOD)
+    m.box((0, -0.115, h + 0.17), (w + 0.68, 0.08, 0.02), A_WOOD)
     ob = m.to_object('SM_PH_Window', mat, coll)
     e = pk.PMesh(density=100)
     e.grid(lambda u, v: Vector((-w / 2 + t + (w - 2 * t) * u, yb + 0.02, t + (h - 2 * t) * v)), 2, 2, A_SKY)
@@ -2178,7 +2197,9 @@ def plate(mat_b):
 
 def squash_jug(mat_b):
     m = pk.PMesh(density=300)
-    lathe(m, [(0.045, 0.22), (0.06, 0.2), (0.065, 0.12), (0.06, 0.02), (0.055, 0.0)], 8, B_JUG, cap_bottom=True, cap_top=True)
+    # ART r10 #5: 12 sides (an 8-sided jug read as a crayon box in the hand), the profile with a
+    # lip and a pressed shoulder; B_JUG paints the squash, the meniscus and the empty glass
+    lathe(m, [(0.047, 0.222), (0.05, 0.215), (0.06, 0.2), (0.066, 0.16), (0.066, 0.06), (0.062, 0.02), (0.055, 0.0)], 12, B_JUG, cap_bottom=True, cap_top=True)
     m.tube([Vector((0, 0.06, 0.18)), Vector((0, 0.1, 0.16)), Vector((0, 0.1, 0.06)), Vector((0, 0.062, 0.04))], 0.008, 4, B_GLASS, caps=False)
     ob = m.to_object('SM_PH_SquashJug', mat_b)
     return ob, []

@@ -78,8 +78,8 @@ conditions and actions are also typed rows in `DT_Conditions` / `DT_Actions`, wh
 | `DT_Paths` | `<scene>__<path>` (`1_1b__citizen_c`) | Scene, Path, Model, Points (array of FVector: a spline's points, walked end to end and back), SpeedCms (cm/s), StartCm (how far along it the walker starts): 1.1b's walkers (scenes.json `paths`) |
 | `DT_Beats` | `<scene>__<timeline>__<beat>` (`p1__hold_still__flicker`) | Scene, Timeline, Order, Beat, Time (s from the timeline's start), Duration (s, 0 = an instant), Note (what the beat does, in words): a scripted timeline whose beats the level script acts out (scenes.json `beats`; P.1's hold-still) |
 | `DT_DustVolumes` | `<scene>__<id>` (`p2__bedroom_beam`) | Scene, Id, Location (the box centre, cm, UE frame), BoxExtent (half extents, cm, UE axes), Share (its share of the scene's motes, 0..1), Note: dust turning in a beam of light (scenes.json `dust`; flat/dustMotes.ts). In Unreal: one Niagara GPU sprite emitter per row, spawning in the box (curl-noise drift, sprite size over a sine, M_DustMote additive), its spawn count = Share x the scene's tuning `motes` |
-| `DT_Cast` | `<scene>__<id>` (`1_4__june`) | Scene, Id, Model, Turn (share of the body's turn to Leah, 0..1), Seed (idle/blink phase), BaseTake / TalkTake / Talk2Take (`A_<Name>_<Take>`), Gaze (watches its mark's GazeLocation), Glance (looks over the shoulder now and then), HelloFlag, HeadHeightCm (look-at height above the feet), BodyRadiusCm / BodyHeightCm (the body capsule), Light (its `DT_CharacterLights` row id), Note: a scene's cast (scenes.json `cast`; 1.4's family, 1.2's Okoye; read by scene code through shared/castData.ts, a missing member fails the load). In Unreal: the actors the level spawns on their `DT_Marks` rows, their AnimBP's idle/talk slots |
-| `DT_CharacterLights` | `<scene>__<id>` (`1_4__june`) | Scene, Id, Fill (linear RGB fraction of albedo), Direction (toward the light, in the imported mesh's frame: X its left, Y ahead, Z up), Wrap, Body (share below the face), FaceFromCm / FaceFullCm (heights above the feet where the face weighting starts / is full), HasScreen / ScreenLocation (mesh frame, cm) / ScreenColor / ScreenReachCm (a chest screen's under-glow), Note: a character's own fill that turns with them (scenes.json `characterLights`; shared/characterLight.ts bakes it into vertex light). In Unreal: a soft point light on the head socket at Direction, lighting channel 2 (characters only), and a small rect light on the screen socket |
+| `DT_CharacterLights` | `<scene>__<rig>` (`1_4__june`) | Scene, Rig, Fill (linear RGB, a fraction of albedo on the face), Direction (toward the light, in the skeletal mesh's local frame: X = the character's left, Y = forward, Z = up; `toUEModelLocal`), Wrap (0..1), Body (the share below the face), FaceFromCm / FaceFullCm (mesh-space heights where the face weighting starts / is full), HasScreen / ScreenLocation (cm, mesh frame) / ScreenColor / ScreenReachCm (a chest screen's under-glow), Note: a character's own fill rig (scenes.json `characterLights`; shared/characterLight.ts bakes it into the character's vertices so it turns with them). In Unreal: a small point light attached to the mesh at Direction x ~0.5 m on lighting channel 2 (characters only), or the face material's fill parameters; the screen glow a second, short-range light at ScreenLocation |
+| `DT_Cast` | `<scene>__<character>` (`1_4__june`) | Scene, Character, Model (asset id; its `SK_` mesh from assets.json), Mark (the DT_Marks row they stand on), Light (the DT_CharacterLights rig), Takes (`slot=A_<Name>_<Take>` pairs: which take plays as `base`, `talk`...; an empty take = none), Flag (the flag their beat sets), BodyHalfWidthCm / BodyHeightCm (their body's blocking box), HeadHeightCm (the look-at height), Turn (0..1, how much of a turn toward Leah the body takes; the head does the rest), Seed (the idle's phase), Traits (acting switches the scene's code knows: `gaze`, `glance`), HasScreen / ScreenGain / ScreenTint (their suit screen's static), Note: a scene's cast table (scenes.json `cast`). In Unreal: one row per Character Blueprint spawned at its Mark, its AnimBP reading Takes by slot |
 | `DT_SceneTuning` | `<scene>__<key>` (`1_4__countSeconds`) | Scene, Key (camelCase, stable), Value (in Unreal units: a `m` value x 100 = cm, `mps` x 100 = cm/s, everything else as authored), Unit (`cm`, `cm/s`, `s`, `dB`, `deg`, `Hz`, `ratio`, `count`; '' = a bare number), Note (the designer's note: what the number does): a scene's gameplay design numbers (scenes.json `tuning`), one row per key that is in the data. The table fills as the scenes move their constants into data (round 6 moved the built scenes' timings, distances, patience and levels; see the Scene tuning row below for how they are read and what stays in code). A key a scene reads that has no row yet is still the TypeScript fallback in that scene file and warns once in the browser console (`has no tuning "<key>"`): an empty or short table is visible, never silent |
 | `DT_SetPlacements` | `<set>_<name>` for a named row (`okoye_shop_scope`), else `<set>_<index, 3 digits>` | Set, SetFrame (whose frame the positions are in), Index, Asset, Mesh (`SM_` name from the asset's file), Location (pivot, UE axes, cm), Rotation (yaw only: `90 - rotY`, the mesh rests facing UE +Y), Scale (the mesh's own axes: X = x, Y = z, Z = y), Collide, Soft (blocks but is never stood on), Surface (footstep material override), EmitSlot (which emissive material instance the `emit_` parts take; '' = none), HasWater / WaterExtent (a puddle's film-thin `water` volume, half size cm, in the actor's local frame: X = the authored first value, Y = the second), HasMirror / MirrorZCm, Variant (`day` / `night`: placed only in that version of the set; '' = always), RowName, Tag (a group: `street_east`, `far_alleys`...), CullCellCm / Cell (`<ix>_<iz>`: the culling cell of the pivot, three.js frame floor(x / cell), floor(z / cell); main_street only): every static prop of every set (src/data/sets.json) |
 | `DT_LightZones` | `<scene>__<index>` | Scene, Index, Location (centre, the authored height: usually the floor), RadiusCm: the lit areas StealthSystem reads (Leah in one can be seen) |
@@ -208,6 +208,21 @@ Loudness targets (BS.1770 LUFS at the output, default volumes; the before/after 
 
 ## Assets
 
+**Exports are bound to their sources.** Every exporter ends in `glbkit.finish_glb`, which has
+`art/lib/sourcestamp.py` record, when the build script exits, the GLB, its FBX twin and its shared
+textures, with the sha256 of the build script and of every local kit module it imports
+(`charkit`, `peoplekit`, `propkit`, `citykit_atlas`...), in the committed manifest
+`art/export/sources.json` (one line per model). `npm test` (`tests/artSources.test.ts`, without
+Blender) recomputes it and fails when a script or kit changed after the export ("re-run
+art/build_leah.py"), when a GLB/FBX/texture is not the bytes its script wrote (hand-edited, or
+exported from a changed `.blend`), or when a committed model has no entry; `npm run art:sources`
+prints the same list. The `Art exports rebuild` workflow (`.github/workflows/art.yml`) rebuilds every
+model headless (`art/rebuild_all.sh`, the `bpy` 5.3.0 module from PyPI) and fails unless every file
+comes out byte for byte the committed one. So the FBX in `art/export/unreal/` is always what the
+scripts make today: rebuild from the scripts, never from a `.blend` edited by hand (the `.blend`
+files are saved for inspection; Blender's save is not byte-stable, so they are not hashed).
+
+
 Every committed FBX is re-checked by `npm test` without Blender (`tests/fbxExport.test.ts`, a binary
 FBX reader in `tests/fbx.ts`): GlobalSettings UnitScaleFactor 100, UpAxis 2/+1, FrontAxis 1/+1,
 CoordAxis 0/-1; a static mesh's node tree (`SM_<Name>` at the root, `UCX_<SM_Name>_NN` hulls at the
@@ -228,6 +243,29 @@ import them into separate folders, or rename one at the source.
   they are outside the retarget chains. A scene holds them open (or blinks them on cue) with
   `src/scenes/shared/eyelids.ts` (EyeLids: `hold(open)`, `blink()`, applied after the idles):
   an AnimBP layer over the takes' lids driven by a Sequencer float track.
+- **Skeleton and retargeting (no finger or IK bones, by design).** The characters carry the UE4-style
+  Mannequin body chain (`root, pelvis, spine_01..03, neck_01, head, clavicle/upperarm/lowerarm/hand,
+  thigh/calf/foot/ball`) plus `jaw` and Leah's `eyelid_upper_l/r`. They have no finger chains (the
+  hands are modelled as four curled fingers and a thumb skinned to `hand_*`: at 320x240 a hand is a
+  few pixels, and the first-person arms are their own rig, `SK_LeahArms`, with modelled finger
+  poses per grip take) and no `ik_foot_*` / `ik_hand_*` bones. Adding them was weighed and left out:
+  every take and both export formats would change for bones nothing animates, and UE5 does not need
+  them to retarget. The path in Unreal:
+  1. Import `SK_<Name>.fbx` (settings above). Create an **IK Rig** on it with the chains
+     Spine `spine_01`-`spine_03`, Neck `neck_01`-`head`, LeftArm `clavicle_l`-`hand_l`, RightArm
+     `clavicle_r`-`hand_r`, LeftLeg `thigh_l`-`ball_l`, RightLeg `thigh_r`-`ball_r`, retarget root
+     `pelvis`; add Full Body IK goals on `hand_l/r` and `foot_l/r` if the game needs IK.
+  2. Create an **IK Retargeter** from the UE5 Mannequin's IK Rig (`IK_Mannequin`) to it. Manny has
+     `spine_01`-`spine_05` and `neck_01`-`neck_02`: the chains map by name (Spine, Neck), not bone to
+     bone. Leave Manny's finger chains (`index_*`...`thumb_*`) unmapped: they retarget to nothing
+     and the hand keeps its modelled pose. Both rest poses are A-poses (ours ~30-34 degrees, Manny's
+     ~45): run *Auto Align* in the retarget pose.
+  3. Foot and hand IK for the final game: add **virtual bones** in the Skeleton editor
+     (`VB ik_foot_l` from `root` to `foot_l`, and so on) or generate the `ik_*` bones with the
+     Mannequin's *IK Bone* setup; Control Rig / the AnimBP's leg IK reads those. The web build's
+     takes keep their own bones only, so nothing here breaks when the IK bones are added in Unreal.
+  4. `jaw` and `eyelid_upper_*` are outside every chain: drive them from the takes (lip flap,
+     blinks) or a facial pose asset; retargeting leaves them alone.
 - **Textures**: import the shipped atlases in `art/textures/T_<Name>_D.png` (64-256 px; every one,
   `T_Leah_D` included, is 256 px or less). `art/textures/hires/` holds higher-resolution paint
   sources (`T_Leah_D` at 512 px, its face painted at 2x), downsampled into the shipped files: keep

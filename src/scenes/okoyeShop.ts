@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { BaseScene } from '../core/BaseScene';
 import type { GameContext } from '../core/Game';
 import type { AudioHandle } from '../audio/AudioSystem';
-import type { TuningBenchDef, TuningCueDef, TuningCueOn } from '../data/schema';
+import type { CastMemberDef, TuningBenchDef, TuningCueDef, TuningCueOn } from '../data/schema';
 import { createPS1Material } from '../rendering/ps1Material';
 import { applyLight } from '../rendering/lighting';
 import { createGlowMaterial, createStaticMaterial } from '../assets/placeholderModels';
@@ -14,7 +14,6 @@ import { BURST_SWELL, WARN_SEC } from '../audio/foley';
 import { PhoneScreen } from './shop/phoneScreen';
 import { keyLabel, padGlyphGeneration, padLabel } from '../ui/keyLabel';
 import { bakeCharacterLight } from './shared/characterLight';
-import { castMember, characterRig } from './shared/castData';
 import { FaceExpressions, faceAssetIds, type FaceExpression } from './shared/faceExpressions';
 
 /**
@@ -331,14 +330,11 @@ export default class OkoyeShop extends BaseScene {
   /** While true, prelight() bakes the street's daylight (the street's placements), else the shop's. */
   private bakingStreet = false;
 
-  /** A named row of the shop's set (sets.json okoye_shop): its position. A missing row is a data error, not a fallback. */
-  private shopRow(name: string): V3 {
-    const p = this.setEntry(SET, name);
-    if (!p) throw new Error(`[1_2] sets.json okoye_shop has no row named "${name}"`);
-    return p.pos;
-  }
-
   // actors and moving parts
+  /** Okoye's cast row (scenes.json 1_2 cast.okoye: model, mark, fill rig; DT_Cast). */
+  private get okoyeCast(): CastMemberDef {
+    return this.castMember('okoye') ?? { model: 'model.okoye' };
+  }
   private okoye!: THREE.Object3D;
   /** His face (texture-swap expressions on his baked head material; null without variants). */
   private okoyeFace: FaceExpressions | null = null;
@@ -357,11 +353,11 @@ export default class OkoyeShop extends BaseScene {
   private readonly bellPos = new THREE.Vector3(...this.mark('shop_bell').pos);
   /** The named rows of the set the scene drives (sets.json okoye_shop) and the marks (scenes.json 1_2). */
   // (required rows: no literal copy to fall back on; tests/sceneDataRefs.test.ts keeps them in sets.json)
-  private readonly lampAt: V3 = this.shopRow('bench_lamp');
-  private readonly scopeAt: V3 = this.shopRow('scope');
-  private readonly radioAt: V3 = this.shopRow('radio');
-  private readonly clockAt: V3 = this.shopRow('clock');
-  private readonly okoyeMark = this.mark('okoye');
+  private readonly lampAt: V3 = this.setPos(SET, 'bench_lamp');
+  private readonly scopeAt: V3 = this.setPos(SET, 'scope');
+  private readonly radioAt: V3 = this.setPos(SET, 'radio');
+  private readonly clockAt: V3 = this.setPos(SET, 'clock');
+  private readonly okoyeMark = this.mark(this.okoyeCast.mark ?? 'okoye');
   private readonly figureDay = this.mark('figure_day');
   private readonly figureDusk = this.mark('figure_dusk');
   private readonly SUIT_BENCH: V3 = this.mark('suit_bench').pos;
@@ -438,9 +434,9 @@ export default class OkoyeShop extends BaseScene {
     this.buildLights();
     this.buildStreet();
     this.buildSet();
-    this.okoye = this.addModel(castMember(this.def, this.id, 'okoye').model, this.okoyeMark.pos, this.okoyeMark.yaw, { collide: true, name: 'okoye' });
+    this.okoye = this.addModel(this.okoyeCast.model, this.okoyeMark.pos, this.okoyeMark.yaw, { collide: true, name: 'okoye' });
     this.playIdle(this.okoye);
-    bakeCharacterLight(this.okoye, characterRig(this.def, this.id, castMember(this.def, this.id, 'okoye').light ?? 'okoye'), (m, g) => this.ownGeometry(m, g), (m) => this.own(m), this.okoyeKey);
+    bakeCharacterLight(this.okoye, this.characterLight(this.okoyeCast.light ?? 'okoye'), (m, g) => this.ownGeometry(m, g), (m) => this.own(m), this.okoyeKey);
     this.okoyeFace = FaceExpressions.for(this.okoye, this.ctx.assets, { inPlace: true });
     // his own suit's screens, worn low indoors (OKOYE_SCREEN): his face is the subject of the greeting, and
     // his chest screen must not read as the unit he slides over (the unit lies off to his side,

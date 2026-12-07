@@ -1031,6 +1031,9 @@ export default class P1Scene extends FlatScene {
       then: () => {
         if (this.phase !== 'opening' && this.phase !== 'walk') return;
         this.drawArch(this.arch, 1, this.tune.archDraw);
+        // then she holds there, listening: a hand to her mouth, her weight toward the door, her
+        // head turned to the barricade (A_Mother_Dread, ART r10 #3: she stood rigid on this beat)
+        this.mother.takes.play('A_Mother_Dread', this.tune.archDraw);
         this.ctx.audio.play('sfx.brush.fabric', { volume: this.tune.archSweep, position: _v.set(this.arch.pivot.position.x + 0.3, 1.2, this.arch.pivot.position.z) });
       },
     };

@@ -10,7 +10,6 @@ import type { LightDef } from '../data/schema';
 import { createGlowMaterial } from '../assets/placeholderModels';
 import { bakeCharacterLight, type CharacterLightRig } from './shared/characterLight';
 import { Family, PERSON_IDS, isPerson, readFamily, type Person, type PersonId } from './peterHome/family';
-import { characterRig } from './shared/castData';
 import { KidStaging } from './peterHome/staging';
 import { HideAndSeek } from './peterHome/hideAndSeek';
 import { FaceExpressions, faceAssetIds, isFaceExpression } from './shared/faceExpressions';
@@ -214,10 +213,13 @@ const _eye = new THREE.Vector3();
 const _fwd = new THREE.Vector3();
 const _show = new THREE.Vector3();
 
+/** Seconds the arms take to come up into the frame with the plates or the jug. */
+const HELD_RAISE = 0.35;
+
 export default class PeterHome extends BaseScene {
   readonly assets = [
     ...this.setAssets('peter_home'), 'model.peterhome.door_front', 'model.peterhome.door_back',
-    'model.peterhome.plate_stack', 'model.peterhome.plate', 'model.peterhome.squash_jug', 'model.peterhome.star',
+    'model.peterhome.plate_stack', 'model.peterhome.plate', 'model.peterhome.squash_jug', 'model.peterhome.star', 'model.arms.leah',
     ...PERSON_IDS.map((id) => this.def.cast?.[id]?.model ?? 'model.peter'), 'model.leah',
     'amb.1_4.kitchen', 'amb.1_4.simmer', 'amb.1_4.kids', 'amb.1_4.clatter', 'amb.1_4.tv', 'amb.1_4.street', 'amb.1_4.fridge_hum', 'amb.1_4.wind',
     'sfx.1_4.pot', 'sfx.1_4.patter', 'sfx.1_4.clap', 'sfx.1_4.giggle', 'sfx.1_4.june_screen', 'sfx.1_4.plates', 'sfx.1_4.squash', 'sfx.1_4.fridge', 'sfx.1_4.door', 'sfx.1_4.count',
@@ -307,6 +309,9 @@ export default class PeterHome extends BaseScene {
   private plateStack!: THREE.Object3D;
   private plates: THREE.Object3D[] = [];
   private jug!: THREE.Object3D;
+  /** What is in Leah's hands now (updateHeld), and whether the arms rig holds it (else it rides the camera). */
+  private heldNow: THREE.Object3D | null = null;
+  private heldByArms = false;
   private star!: THREE.Object3D;
   /** The star's foil (its own material: the glint must not touch the window sky's). */
   private starMat!: THREE.MeshLambertMaterial;
@@ -552,7 +557,7 @@ export default class PeterHome extends BaseScene {
       // lip flap on their lines (BaseScene: the jaw follows the words)
       this.registerSpeaker(key, obj, d.seed);
       // their own fill, baked (before Peter's suit goes on its hook, so it is lit too on the step)
-      this.bakeFill(obj, characterRig(this.def, this.id, d.light));
+      this.bakeFill(obj, this.characterLight(d.light));
     }
     this.staging.add(family.people.get('june')!);
     this.staging.add(family.people.get('milo')!);
@@ -573,7 +578,7 @@ export default class PeterHome extends BaseScene {
     // Leah's body for the third-person shots: in her coat and suit (she has come in off the
     // street), her screen down low (the model's screenGain)
     const leah = this.addModel('model.leah', [0, 0, 0], 0);
-    this.bakeFill(leah, characterRig(this.def, this.id, 'leah'));
+    this.bakeFill(leah, this.characterLight('leah'));
     // her screens: live screens of this scene's own, turned right down and dull (LEAH_SCREEN): on
     // the step Peter's line is about it, so it must read low beside his
     leah.traverse((o) => {
@@ -1199,13 +1204,35 @@ export default class PeterHome extends BaseScene {
     }
   }
 
-  /** What Leah carries: held low in front of her eyes (the plates, the jug). */
+  /**
+   * What Leah carries, in her hands (ART r10 #5): the plate stack in both (A_LeahArms_GripPlates,
+   * on SOCKET_Plates), the jug by its handle (A_LeahArms_GripJug, SOCKET_Jug); the rig hides
+   * itself in third-person shots and on scene exit. Set down (the flag moves on): out of her
+   * hands, the arms down, the props where the flags put them (applyFlags). Without the rig's
+   * file (a placeholder has no sockets) the prop rides the camera low in front of her eyes.
+   */
   private updateHeld(ctx: GameContext): void {
     const f = ctx.flags;
     const plates = !!f.get('1_4_plates_held');
-    const jug = !!f.get('1_4_squash_held');
+    const jug = !plates && !!f.get('1_4_squash_held');
     const obj = plates ? this.plateStack : jug ? this.jug : null;
-    if (!obj) return;
+    if (obj !== this.heldNow) {
+      const arms = ctx.player.arms;
+      if (this.heldNow && this.heldByArms) {
+        arms.detach(this.heldNow);
+        arms.hide();
+        this.applyFlags();
+      }
+      this.heldNow = obj;
+      this.heldByArms = false;
+      if (obj) {
+        arms.show('leah', { raise: HELD_RAISE });
+        void arms.play(plates ? 'A_LeahArms_GripPlates' : 'A_LeahArms_GripJug');
+        this.heldByArms = arms.attach(obj, plates ? 'SOCKET_Plates' : 'SOCKET_Jug', { blend: 0, release: 'keep' });
+        if (!this.heldByArms) arms.hide();
+      }
+    }
+    if (!obj || this.heldByArms) return;
     const show = ctx.state === 'playing' && ctx.activeCamera === ctx.player.camera;
     obj.visible = show;
     if (!show) return;
@@ -1328,7 +1355,14 @@ export default class PeterHome extends BaseScene {
     this.kitchenLoop = this.kidsLoop = this.clatterLoop = this.tvLoop = this.screenHiss = this.wind = this.siren = null;
     for (let i = 0; i < this.juneScreens.length; i++) this.screenGain(this.juneScreens[i], this.juneScreenBase[i]);
     this.family.reset();
+    this.heldNow = null;
+    this.heldByArms = false;
     ctx.input.unlock('1_4:door');
+  }
+
+  /** The props handed into the arms (the warm-up draws them in the overlay pass). */
+  heldProps(): readonly THREE.Object3D[] {
+    return this.jug ? [this.plateStack, this.jug] : [];
   }
 
   dispose(): void {

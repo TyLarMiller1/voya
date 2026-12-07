@@ -2,8 +2,7 @@ import * as THREE from 'three';
 import type { GameContext } from '../../core/Game';
 import { Takes } from '../flat/cast';
 import { EyeLids } from '../shared/eyelids';
-import { castMember } from '../shared/castData';
-import type { SceneDef } from '../../data/schema';
+import type { CastMemberDef, SceneDef } from '../../data/schema';
 
 /**
  * 1.4's family acting (June, Milo, Dana, Peter, and Leah's body on the back step): who looks at
@@ -51,8 +50,8 @@ import type { SceneDef } from '../../data/schema';
  * `cast` (DT_Cast): their model, how far the body turns to Leah (`turn`), their takes (base: what
  * they do when nobody talks to them; talk/talk2: the beats played on each of their lines), their
  * look-at head height and body box, and the greeting flag. Staged so the family reads as a family
- * from the front door: Dana at the cooker glancing over her shoulder now and then (`glance`): the
- * pan needs her, so her body turns only a little; Milo half-turned from the TV (`gaze`: his
+ * from the front door: Dana at the cooker glancing over her shoulder now and then (trait `glance`): the
+ * pan needs her, so her body turns only a little; Milo half-turned from the TV (trait `gaze`: his
  * mark's gaze point, scenes.json 1_4).
  */
 export const PERSON_IDS = ['june', 'milo', 'dana', 'peter'] as const;
@@ -83,15 +82,16 @@ export interface PersonDef {
   light: string;
 }
 
-/** The family's defs from the scene's cast (castMember: a missing one fails the load). */
+/** The family's defs from the scene's cast (a missing one fails the load: tests/sceneDataRefs keeps them in the data). */
 export function readFamily(def: SceneDef, sceneId: string): Record<PersonId, PersonDef> {
   const out = {} as Record<PersonId, PersonDef>;
   for (const id of PERSON_IDS) {
-    const c = castMember(def, sceneId, id);
+    const c: CastMemberDef | undefined = def.cast?.[id];
+    if (!c) throw new Error(`[scenes] scene "${sceneId}" has no cast member "${id}" (scenes.json cast)`);
     out[id] = {
       model: c.model, turn: c.turn ?? 1, seed: c.seed ?? 0,
       base: c.takes?.base ?? '', talk: c.takes?.talk ?? '', talk2: c.takes?.talk2 ?? '',
-      gaze: !!c.gaze, glance: !!c.glance, hi: c.hello ?? '', head: c.head ?? 1.6, body: c.body ?? [0.23, 1.7], light: c.light ?? id,
+      gaze: !!c.traits?.includes('gaze'), glance: !!c.traits?.includes('glance'), hi: c.flag ?? '', head: c.headHeight ?? 1.6, body: c.body ?? [0.23, 1.7], light: c.light ?? id,
     };
   }
   return out;
@@ -220,7 +220,7 @@ export interface Person {
   /** Scene time of the current scene-driven blink (-10: none) and of the next one. */
   blinkAt: number;
   blinkNext: number;
-  /** Dana: glances over her shoulder (cast `glance`). */
+  /** Dana: glances over her shoulder (cast traits `glance`). */
   glance: boolean;
   // ---- this frame's working values (fields, so no number crosses a call)
   /** The look target, its horizontal distance and bearing. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LIGHT_REF_DISTANCE_M, UE_EXPOSURE_EV100, lightIntensityUE, ACTION_COLUMNS, CONDITION_COLUMNS, ACTION_FADE_DEFAULT, actionTables, CAPSULE_HALF_HEIGHT_CM, CAPSULE_RADIUS_CM, CUTSCENE_EVENT_COLUMNS, SCENE_COLUMNS, TITLE_VIEW_DEFAULT_FOV, FADE_SCENE_DEFAULT, FOV_KEEP, convertAll, cutsceneTables, lookRotation, toCSV, toUEExtent, toUELocation, toUEYaw, toUEMeshYaw, toUEFacingYaw, MESH_REST_YAW, vfovToHfov, convertPayload, setTables, SET_COLUMNS, type Vec3 } from '../tools/export-unreal/convert.mjs';
+import { LIGHT_REF_DISTANCE_M, UE_EXPOSURE_EV100, lightIntensityUE, ACTION_COLUMNS, CONDITION_COLUMNS, ACTION_FADE_DEFAULT, actionTables, CAPSULE_HALF_HEIGHT_CM, CAPSULE_RADIUS_CM, CUTSCENE_EVENT_COLUMNS, SCENE_COLUMNS, TITLE_VIEW_DEFAULT_FOV, FADE_SCENE_DEFAULT, FOV_KEEP, convertAll, cutsceneTables, lookRotation, toCSV, toUEExtent, toUELocation, toUEYaw, toUEMeshYaw, toUEFacingYaw, MESH_REST_YAW, toUEModelLocal, toUEDirection, vfovToHfov, convertPayload, setTables, SET_COLUMNS, type Vec3 } from '../tools/export-unreal/convert.mjs';
 import dialogue from '../src/data/dialogue.json';
 import subtitles from '../src/data/subtitles.json';
 import objectives from '../src/data/objectives.json';
@@ -231,8 +231,8 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
         paths: { w: { model: 'model.citizen.a', points: [[0, 0.15, 0], [0, 0.15, -10]], speed: 1.2, start: 3 } },
         beats: { tl: [{ t: 0.5, id: 'a', duration: 2, note: 'n' }, { t: 3, id: 'b' }] },
         dust: { beam: { centre: [1, 1.2, -2], half: [0.5, 0.6, 0.25], share: 1, note: 'n' } },
-        cast: { ann: { model: 'model.figure', turn: 0.5, seed: 2, takes: { base: 'A_Ann_Idle', talk: 'A_Ann_Talk', talk2: 'A_Ann_Talk2' }, gaze: true, glance: true, hello: 's_ann_hi', head: 1.5, body: [0.2, 1.7] as [number, number], light: 'ann', note: 'n' } },
-        characterLights: { ann: { fill: [0.3, 0.2, 0.1] as [number, number, number], dir: [0.5, 0.25, 1] as [number, number, number], wrap: 0.4, body: 0.3, faceFrom: 1.3, faceFull: 1.4, screen: { at: [0, 0.8, 0.12] as [number, number, number], color: [0.05, 0.06, 0.07] as [number, number, number], reach: 0.5 }, note: 'n' } },
+        characterLights: { kid: { fill: [0.38, 0.27, 0.16], dir: [0.55, 0.6, 1], wrap: 0.3, body: 0.3, faceFrom: 0.72, faceFull: 0.82, screen: { at: [0, 0.74, 0.12], color: [0.05, 0.065, 0.075], reach: 0.45 }, note: 'n' } },
+        cast: { june: { model: 'model.june', mark: 'm', light: 'kid', takes: { base: 'A_June_Idle', talk2: '' }, flag: '1_4_june_hi', body: [0.17, 1.08], headHeight: 0.92, turn: 0.5, seed: 1.7, traits: ['gaze'], screen: { gain: 0.12, tint: '#7c8284' }, note: 'n' } },
         roomTone: 0.4,
         reverb: 'small',
         lights: [{ id: 'lamp', type: 'spot', color: '#ffb36a', intensity: 3, pos: [0, 2, 0], range: 2.6, decay: 1.6, target: [0, 0, -1], angle: 40, penumbra: 0.5, ground: '#000000', socket: 'desk:Light', offset: [0, -0.1, 0], flicker: 'candle', variant: 'night', note: 'n' }],
@@ -264,8 +264,8 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
       paths: k.path,
       beats: k.beat,
       dust: k.dustVolume,
-      cast: k.castMember,
       characterLights: k.characterLight,
+      cast: k.castMember,
       lights: k.light,
       bake: k.bakeEmitter,
       sounds: k.sound,
@@ -330,10 +330,30 @@ describe('export-unreal scenes (ENG r4 #1): every scene key reaches a column', (
     expect((noFov.DT_Scenes[0].TitleView as { FovV: number }).FovV).toBe(TITLE_VIEW_DEFAULT_FOV);
   });
 
-  it('the cast arrives as DT_Cast rows and the fill rigs as DT_CharacterLights in the mesh frame (cm)', () => {
-    expect(tables.DT_Cast).toEqual([{ Name: 's__ann', Scene: 's', Id: 'ann', Model: 'model.figure', Turn: 0.5, Seed: 2, BaseTake: 'A_Ann_Idle', TalkTake: 'A_Ann_Talk', Talk2Take: 'A_Ann_Talk2', Gaze: true, Glance: true, HelloFlag: 's_ann_hi', HeadHeightCm: 150, BodyRadiusCm: 20, BodyHeightCm: 170, Light: 'ann', Note: 'n' }]);
-    // model frame (+X left, +Y up, +Z ahead) -> the mesh's UE frame (x, z, y): ahead is UE +Y
-    expect(tables.DT_CharacterLights).toEqual([{ Name: 's__ann', Scene: 's', Id: 'ann', Fill: { R: 0.3, G: 0.2, B: 0.1, A: 1 }, Direction: { X: 0.5, Y: 1, Z: 0.25 }, Wrap: 0.4, Body: 0.3, FaceFromCm: 130, FaceFullCm: 140, HasScreen: true, ScreenLocation: { X: 0, Y: 12, Z: 80 }, ScreenColor: { R: 0.05, G: 0.06, B: 0.07, A: 1 }, ScreenReachCm: 50, Note: 'n' }]);
+  it('character fill rigs arrive as DT_CharacterLights in the skeletal mesh frame (x left, z forward -> X, Y; cm)', () => {
+    expect(tables.DT_CharacterLights).toEqual([
+      {
+        Name: 's__kid', Scene: 's', Rig: 'kid', Fill: { R: 0.38, G: 0.27, B: 0.16 }, Direction: { X: 0.55, Y: 1, Z: 0.6 }, Wrap: 0.3, Body: 0.3, FaceFromCm: 72, FaceFullCm: 82,
+        HasScreen: true, ScreenLocation: { X: 0, Y: 12, Z: 74 }, ScreenColor: { R: 0.05, G: 0.065, B: 0.075 }, ScreenReachCm: 45, Note: 'n',
+      },
+    ]);
+  });
+
+  it('the cast table arrives as DT_Cast (takes as slot=take, heights in cm)', () => {
+    expect(tables.DT_Cast).toEqual([
+      {
+        Name: 's__june', Scene: 's', Character: 'june', Model: 'model.june', Mark: 'm', Light: 'kid', Takes: ['base=A_June_Idle', 'talk2='], Flag: '1_4_june_hi',
+        BodyHalfWidthCm: 17, BodyHeightCm: 108, HeadHeightCm: 92, Turn: 0.5, Seed: 1.7, Traits: ['gaze'], HasScreen: true, ScreenGain: 0.12, ScreenTint: '#7c8284', Note: 'n',
+      },
+    ]);
+  });
+
+  it('a model-frame vector matches the world conversion through the mesh rest yaw', () => {
+    // a character at rotY 0 faces three +Z; its left is three +X. In UE the actor turns
+    // MESH_REST_YAW (90): mesh-local +Y (forward) lands on world -X... = three +Z, local +X on world +Y = three +X
+    const yaw = (MESH_REST_YAW * Math.PI) / 180;
+    const rot = (v: { X: number; Y: number; Z: number }) => ({ X: Math.round(v.X * Math.cos(yaw) - v.Y * Math.sin(yaw)), Y: Math.round(v.X * Math.sin(yaw) + v.Y * Math.cos(yaw)), Z: v.Z });
+    for (const v of [[1, 0, 0], [0, 0, 1], [0, 1, 0]] as Vec3[]) expect(rot(toUEModelLocal(v))).toEqual(toUEDirection(v));
   });
 
   it('dust volumes arrive as DT_DustVolumes boxes in the UE frame (centre -> Location, half -> BoxExtent, cm)', () => {

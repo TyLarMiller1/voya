@@ -688,7 +688,7 @@ def hair_style(b, H, hair):
             o += (0.0012 if (COLS.index(a) % 2) else -0.0008) * hair.get('locks', 1.0)
         return o * H.sx
 
-    hair_shell(b, H, H.hairline, top, off, s_list=S, crown_lift=(0.0035 + 0.002 * thick) * H.vs)
+    hair_shell(b, H, H.hairline, top, off, s_list=S, crown_lift=max(0.0035 + 0.002 * thick, 0.0035 + CROP_MIN if style == 'crop' else 0.0) * H.vs)
     head_w = {'head': 1.0}
     for pts in hair.get('cards', []):
         path = [tuple(H.pt(a, H.Z(z), o * H.sx)) for a, z, o in pts]
