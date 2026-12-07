@@ -1,0 +1,464 @@
+"""
+curfew_route: the set of scene 1.3 (Curfew Walk) and of the Act 2 chase (2.7), written into
+src/data/sets.json (set `curfew_route`) by this script. The rows are data; this script only
+lays them out (tiling the footways and roads, fitting facades to a frontage) so they stay
+consistent. Run it after editing, then `npm run export:unreal`:
+
+    python3 art/sets/curfew_route.py
+
+Frame: the world frame of the city kit's reference block (sets.json `main_street`, see
+src/scenes/blocks/mainStreet.ts): metres, +Y up, -Z north, footway top 0.15, road 0. The
+curfew route is the long way round one city block from Okoye's Repair to Leah's door, because
+Main Street's junction with her street is closed at curfew (a Halcyon checkpoint across Main
+at x 19.5, crowd barriers and a road-works trailer):
+
+  1. Main Street (east-west, road z -50.5..-43.5): Okoye's step (x 32.85), east along the south
+     footway, under the SCAFFOLDING at the corner (the first chase landmark), to
+  2. Harlow Street (north-south, road x 47.5..54.5, z -43.5..21): south, the scaffold run down
+     its west footway, the ALLEY on its east side (x 57.5..66, z -17..-13) where the still figure
+     stands facing the wall, to
+  3. Cutler Street (east-west, road z 21..28): west, past the BURNED-OUT BUS against the north
+     kerb (x 30) and the vacant lot behind the CHAIN-LINK FENCE on the south side (x 8..23), to
+  4. her street (north-south, road x -3.5..3.5): north through the site gate in the hoarding
+     at the jersey barriers (z 11.6) and under the scaffold bay, to her stoop (x 6.5, z 0).
+
+Rows copied from `main_street` keep their place (her street north of Cutler, Main Street from
+the checkpoint east); new rows extend the block east and south. The three landmarks are named
+rows (`scaffold_*`, `bus_burned`, `lot_fence_*`) so the chase can re-dress them (collapse the
+scaffold across Harlow, barricade the bus, open the fence) by filter + extra rows.
+
+Cull zones (ViewCuller): main, harlow (+ its alley), cutler (+ the lot), her street; portals at
+the three mouths (z = -40.5 Harlow/Main, z = 18 Harlow/Cutler and her street/Cutler).
+"""
+
+import json
+import math
+import os
+import random
+import re
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+SETS = os.path.join(ROOT, 'src', 'data', 'sets.json')
+PY = 0.15
+C = 'model.city.'
+rows = []
+
+
+def r(asset, pos, rotY=0, tag=None, **kw):
+    row = {'asset': C + asset, 'pos': [round(v, 4) for v in pos]}
+    if rotY:
+        row['rotY'] = rotY
+    for k in ('scale', 'collide', 'soft', 'surface', 'emit', 'water', 'mirrorY', 'variant', 'name'):
+        if k in kw and kw[k] is not None:
+            row[k] = kw[k]
+    if tag:
+        row['tag'] = tag
+    rows.append(row)
+    return row
+
+
+# ---------------------------------------------------------------- copied rows (main_street)
+
+with open(SETS) as f:
+    sets_text = f.read()
+data = json.loads(sets_text)
+main = data['sets']['main_street']['placements']
+
+
+def keep_main(p):
+    """main_street rows the curfew route shares: all of 1.1b's block but its far west and far south, Main's east end reopened."""
+    x, _, z = p['pos']
+    a = p['asset'][len(C):]
+    tag = p.get('tag', '')
+    if tag in ('far_main_west', 'far_street_south'):
+        return False
+    if x < -12.5:
+        return False  # Main west of the junction: past the fog from anywhere she can stand
+    if a == 'hoarding' and abs(z - 11.6) < 0.1:
+        return False  # her street's site gate: open at night (below)
+    if z <= -38:
+        # the east end: 1.1b's barriers at x 42.6 stay across the road and the north footway; the
+        # south footway's hoarding and scaffold go (Harlow opens there)
+        if tag == 'barriers' and x > 40 and a not in ('barrier_jersey', 'fence_chain_link'):
+            return False
+        if tag == 'far_main_east':
+            if z > -47 and a not in ('pavement_4', 'pavement_4_drain'):
+                return False  # its south side (fronts, the lamp, the car, the cone, the bags) where Harlow opens
+            if a == 'cone':
+                return False
+        if a in ('pavement_4', 'pavement_4_drain') and -44 < z < -40 and 43 < x < 58:
+            return False  # the south footway where Harlow's mouth and corners go
+        if a in ('road_4', 'road_4_manhole') and 47 < x < 56:
+            return False  # Harlow's junction
+    return True
+
+
+copied = [dict(p) for p in main if keep_main(p)]
+for p in copied:
+    rows.append(p)
+
+# ---------------------------------------------------------------- helpers
+
+rng = random.Random(1303)
+
+
+def footway_ns(x, z0, z1, side, tag, drain_every=3):
+    """Footway tiles along a north-south kerb: `side` +1 east footway (kerb west, rot -90), -1 west (rot 90)."""
+    rot = -90 if side > 0 else 90
+    n = int((z1 - z0) // 4)
+    z = z0
+    for i in range(n):
+        r('pavement_4_drain' if i % drain_every == drain_every - 1 else 'pavement_4', (x, 0, z + 2), rot, tag)
+        z += 4
+    rest = z1 - z
+    if rest > 0.05:
+        r('pavement_4', (x, 0, z + rest / 2), rot, tag, scale=[round(rest / 4, 4), 1, 1])
+
+
+def footway_ew(z, x0, x1, side, tag, drain_every=3):
+    """Footway tiles along an east-west kerb: `side` +1 south footway (kerb north, rot 180), -1 north (rot 0)."""
+    rot = 180 if side > 0 else 0
+    n = int((x1 - x0) // 4)
+    x = x0
+    for i in range(n):
+        r('pavement_4_drain' if i % drain_every == 1 else 'pavement_4', (x + 2, 0, z), rot, tag)
+        x += 4
+    rest = x1 - x
+    if rest > 0.05:
+        r('pavement_4', (x + rest / 2, 0, z), rot, tag, scale=[round(rest / 4, 4), 1, 1])
+
+
+def road_ns(x, z0, z1, tag, manhole=None):
+    n = int((z1 - z0) // 4)
+    z = z0
+    for i in range(n):
+        r('road_4_manhole' if manhole is not None and i == manhole else 'road_4', (x, 0, z + 2), 90, tag)
+        z += 4
+    rest = z1 - z
+    if rest > 0.05:
+        r('road_4', (x, 0, z + rest / 2), 90, tag, scale=[round(rest / 4, 4), 1, 1])
+
+
+def road_ew(z, x0, x1, tag, manhole=None):
+    n = int((x1 - x0) // 4)
+    x = x0
+    for i in range(n):
+        r('road_4_manhole' if manhole is not None and i == manhole else 'road_4', (x + 2, 0, z), 0, tag)
+        x += 4
+    rest = x1 - x
+    if rest > 0.05:
+        r('road_4', (x + rest / 2, 0, z), 0, tag, scale=[round(rest / 4, 4), 1, 1])
+
+
+WIDTH = {'tenement_a': 8, 'tenement_b': 6, 'shopfront_pawn': 8, 'shopfront_laundry': 8, 'shopfront_shuttered': 8, 'corner_store': 8}
+
+
+def frontage(line, a0, a1, axis, rot, seq, tag, y=PY):
+    """Facades along a building line from a0 to a1 (a0 < a1) on `axis` ('x' or 'z'); the last is stretched to fit (0.8..1.3)."""
+    a = a0
+    out = []
+    for i, name in enumerate(seq):
+        w = WIDTH[name]
+        left = a1 - a
+        if left <= 0.01:
+            break
+        last = i == len(seq) - 1 or left < w + 0.8 * 6
+        sx = 1.0
+        if last:
+            sx = left / w
+            w = left
+        c = a + w / 2
+        pos = (line, y, c) if axis == 'z' else (c, y, line)
+        out.append(r(name, pos, rot, tag, scale=[round(sx, 4), 1, 1] if abs(sx - 1) > 1e-3 else None))
+        a += w
+        if last:
+            break
+    assert abs(a - a1) < 0.02, (tag, a, a1)
+    for o in out:
+        assert 'scale' not in o or 0.79 < o['scale'][0] < 1.31, (tag, o)
+    return out
+
+
+# ---------------------------------------------------------------- 1. Main Street at curfew
+
+# the checkpoint west of Okoye's: Main closed at curfew, the way home the short way barred
+for i, z in enumerate((-49.35, -47.05, -44.75)):
+    r('barrier_crowd', (19.5, 0, z), 90, 'checkpoint', name=f'checkpoint_barrier_{i}')
+r('road_works', (16.0, 0, -47.0), 90, 'checkpoint', name='checkpoint_works')
+r('hoarding', (19.5, PY, -42.05), 90, 'checkpoint', name='checkpoint_south')
+r('fence_chain_link', (19.5, PY, -51.95), 90, 'checkpoint', name='checkpoint_north')
+r('cone', (20.6, 0, -49.8), 0, 'checkpoint')
+r('cone', (20.7, 0, -44.2), 0, 'checkpoint')
+r('cone', (21.4, 0, -47.6), 0, 'checkpoint')
+
+# her street closed north of the corner store: the same checkpoint's other side
+for i, x in enumerate((-2.3, 0.0, 2.3)):
+    r('barrier_crowd', (x, 0, -12.6), 0, 'checkpoint', name=f'checkpoint_street_{i}')
+r('hoarding', (5.05, PY, -12.6), 0, 'checkpoint', name='checkpoint_street_east')
+r('fence_chain_link', (-5.0, PY, -12.6), 0, 'checkpoint', name='checkpoint_street_west')
+r('cone', (1.3, 0, -11.7), 0, 'checkpoint')
+r('cone', (-1.9, 0, -11.6), 0, 'checkpoint')
+
+# the corner with Harlow: the south footway on to the kerb corner, the junction
+footway_ew(-42, 42.5, 44.5, +1, 'main_corner')
+r('kerb_corner', (46, 0, -42), 180, 'main_corner')
+r('kerb_corner', (56, 0, -42), -90, 'main_corner')
+r('road_junction', (51, 0, -47), 0, 'main_corner')
+r('road_4', (55.0, 0, -47), 0, 'main_corner', scale=[0.25, 1, 1])
+r('pavement_4', (58.0, 0, -42), 180, 'main_corner', scale=[0.25, 1, 1])
+
+# ---------------------------------------------------------------- 2. Harlow Street
+
+HX = 51.0
+road_ns(HX, -43.5, 21.0, 'harlow', manhole=7)
+footway_ns(HX - 5, -40.5, 18.0, -1, 'harlow')
+# east footway: broken by the alley's mouth (z -17..-13)
+footway_ns(HX + 5, -40.5, -17.0, +1, 'harlow')
+footway_ns(HX + 5, -13.0, 18.0, +1, 'harlow')
+r('pavement_4', (HX + 5, 0, -15.0), -90, 'harlow')  # across the alley's mouth
+# the alley: a slab of footway back to the wall that closes it
+r('pavement_4', (59.5, 0, -15.0), 180, 'harlow_alley', scale=[1, 1, 1.3333])
+r('pavement_4', (63.5, 0, -15.0), 180, 'harlow_alley', scale=[1, 1, 1.3333])
+r('pavement_4', (66.0, 0, -15.0), 180, 'harlow_alley', scale=[0.25, 1, 1.3333])
+r('tenement_b', (66.5, PY, -15.0), -90, 'harlow_alley', name='alley_back')
+r('bin_bags', (60.6, PY, -16.3), 20, 'harlow_alley')
+r('trash_can', (62.2, PY, -16.4), 0, 'harlow_alley')
+r('bin_bags', (64.8, PY, -13.6), -60, 'harlow_alley')
+r('decal_puddle_b', (61.4, PY, -14.6), 75, 'harlow_alley', collide=False, water=[1, 0.45])
+
+# west side: the corner tenement's side wall (Main's row), then fronts to Cutler's corner
+frontage(HX - 6.5, -31.5, 18.0, 'z', 90, ['tenement_b', 'shopfront_shuttered', 'tenement_b', 'tenement_a', 'tenement_b', 'shopfront_pawn', 'tenement_b'], 'harlow_west')
+# east side: the corner block on Main, fronts to the alley, past it to Cutler
+frontage(HX + 6.5, -40.5, -17.0, 'z', -90, ['shopfront_shuttered', 'tenement_b', 'tenement_a', 'tenement_b'], 'harlow_east')
+frontage(HX + 6.5, -13.0, 18.0, 'z', -90, ['shopfront_laundry', 'tenement_a', 'shopfront_shuttered', 'tenement_b'], 'harlow_east')
+
+# THE SCAFFOLDING: a run of bays down the west footway from the corner, a tunnel she walks
+# through (posts and boards; the street side netted at the top lift). Chase: it collapses
+# across Harlow.
+for i, z in enumerate((-41.9, -39.3, -36.7, -34.1, -31.5, -28.9)):
+    r('scaffold_bay', (HX - 6.5 + 0.7, PY, z), 90, 'scaffold', name=f'scaffold_{i}')
+r('hoarding', (HX - 6.5 + 0.08, PY, -26.4), 180, 'scaffold', collide=True)
+r('cone', (HX - 3.75, 0, -27.4), 0, 'scaffold')
+r('bin_bags', (HX - 4.0, PY, -25.6), 30, 'scaffold')
+
+# furniture: lamps alternate sides, cars parked, the stuff of a street
+for z, side in ((-33.0, +1), (-20.0, -1), (-6.0, +1), (8.0, -1)):
+    if side > 0:
+        r('street_lamp', (HX + 3.8, PY, z), -90, 'harlow', emit='lamp', name=f'lamp_harlow_{int(abs(z))}')
+    else:
+        r('street_lamp', (HX - 3.72, PY, z), 90, 'harlow', emit='lamp', name=f'lamp_harlow_{int(abs(z))}w')
+r('car_sedan_b', (HX + 2.45, 0, -27.0), 90, 'harlow')
+r('car_covered', (HX - 2.45, 0, -12.0), -90, 'harlow')
+r('car_sedan', (HX + 2.45, 0, 2.0), 90, 'harlow')
+r('car_sedan_b', (HX - 2.45, 0, 11.5), -90, 'harlow')
+r('trash_can', (HX - 3.95, PY, -16.8), 0, 'harlow')
+r('hydrant', (HX + 3.9, PY, -8.0), 0, 'harlow')
+r('newsbox', (HX - 3.9, PY, -2.5), 90, 'harlow')
+r('tree_bare', (HX + 3.95, PY, 6.5), 110, 'harlow')
+r('bin_bags', (HX + 5.9, PY, -21.5), -15, 'harlow')
+r('bin_bags', (HX - 5.8, PY, 4.0), 40, 'harlow')
+r('decal_puddle_a', (HX - 1.6, 0, -18.5), 0, 'harlow', collide=False, water=[1.2, 0.55])
+r('decal_puddle_b', (HX - 5.2, PY, -9.4), 90, 'harlow', collide=False, water=[1, 0.45])
+r('decal_puddle_a', (HX + 1.2, 0, 9.0), 90, 'harlow', collide=False, water=[1.2, 0.55])
+
+# ---------------------------------------------------------------- 3. Cutler Street
+
+CZ = 24.5
+r('road_junction', (HX, 0, CZ), 0, 'cutler')
+r('road_junction', (0, 0, CZ), 0, 'cutler')
+road_ew(CZ, 3.5, 47.5, 'cutler', manhole=5)
+road_ew(CZ, 54.5, 66.5, 'cutler')
+road_ew(CZ, -19.5, -3.5, 'cutler')
+# north footway (z 18..21): her street's corners, Harlow's corners
+r('kerb_corner', (5, 0, 19.5), 0, 'cutler')
+r('kerb_corner', (-5, 0, 19.5), 90, 'cutler')
+r('kerb_corner', (HX - 5, 0, 19.5), 90, 'cutler')
+r('kerb_corner', (HX + 5, 0, 19.5), 0, 'cutler')
+footway_ew(19.5, 6.5, 44.5, -1, 'cutler')
+footway_ew(19.5, 57.5, 66.5, -1, 'cutler')
+footway_ew(19.5, -19.5, -6.5, -1, 'cutler')
+# south footway (z 28..31), one run end to end
+footway_ew(29.5, -19.5, 66.5, +1, 'cutler')
+# north side: between her street's corner block (x 6.5..15.5) and Harlow's (35.5..44.5)
+frontage(18.0, 15.5, 35.5, 'x', 0, ['tenement_b', 'shopfront_shuttered', 'tenement_b'], 'cutler_north')
+frontage(18.0, -23.5, -15.5, 'x', 0, ['shopfront_shuttered'], 'cutler_north')
+# south side: fronts, the vacant lot behind the fence (x 8..23), fronts on to the east end
+frontage(31.0, -19.5, 8.0, 'x', 180, ['tenement_b', 'shopfront_laundry', 'tenement_a', 'tenement_b'], 'cutler_south')
+frontage(31.0, 23.0, 66.5, 'x', 180, ['tenement_b', 'shopfront_pawn', 'tenement_a', 'tenement_b', 'shopfront_shuttered', 'tenement_b'], 'cutler_south')
+# the ends: across Cutler east past Harlow, and west past her street
+r('tenement_b', (66.5, 0, 21.5), -90, 'cutler_far')
+r('shopfront_shuttered', (66.5, 0, 28.5), -90, 'cutler_far')
+r('barrier_jersey', (62.0, 0, 22.5), 90, 'cutler_far')
+r('barrier_jersey', (62.0, 0, 24.5), 90, 'cutler_far')
+r('barrier_jersey', (62.0, 0, 26.5), 90, 'cutler_far')
+r('tenement_b', (-19.5, 0, 21.5), 90, 'cutler_far')
+r('shopfront_shuttered', (-19.5, 0, 28.5), 90, 'cutler_far')
+
+# THE BURNED-OUT BUS: against the north kerb, nose west, its doors to the footway she walks.
+# Chase: a police barricade closes the footway beside it.
+r('bus_burned', (30.0, 0, 22.45), 180, 'bus', name='bus_burned')
+r('cone', (36.2, 0, 21.6), 0, 'bus')
+r('cone', (23.6, 0, 22.0), 0, 'bus')
+r('decal_puddle_a', (27.5, 0, 26.0), 10, 'bus', collide=False, water=[1.2, 0.55])
+
+# THE CHAIN-LINK FENCE: the vacant lot's front on the south footway's back edge (background
+# tonight; the way through in the chase)
+for i in range(5):
+    r('fence_chain_link', (9.5 + 3 * i, PY, 31.0), 0, 'lot_fence', name=f'lot_fence_{i}')
+# the lot: cracked slab, rubbish, a covered car, Halcyon's billboard over it, the backs beyond
+for ix, x in enumerate((10.0, 14.0, 18.0, 22.0)):
+    for iz, z in enumerate((32.5, 35.5, 38.5)):
+        r('pavement_4_drain' if (ix + iz) % 4 == 2 else 'pavement_4', (x, 0, z), 180, 'lot')
+r('billboard_halcyon', (15.5, PY, 40.6), 180, 'lot', name='lot_billboard')
+r('car_covered', (19.6, PY, 35.2), 30, 'lot')
+r('bin_bags', (11.2, PY, 33.4), 60, 'lot')
+r('bin_bags', (13.0, PY, 38.8), -20, 'lot')
+r('trash_can', (21.4, PY, 32.2), 0, 'lot')
+r('decal_puddle_b', (16.0, PY, 34.0), 0, 'lot', collide=False)
+for x in (11.0, 17.0, 23.0):
+    r('tenement_b', (x, PY, 41.0), 180, 'lot')
+
+# furniture
+for x, side in ((40.0, -1), (26.0, +1), (12.0, -1), (-10.0, +1), (60.0, +1)):
+    if side < 0:
+        r('street_lamp', (x, PY, 20.8), 0, 'cutler', emit='lamp', name=f'lamp_cutler_{int(x)}')
+    else:
+        r('street_lamp', (x, PY, 28.2), 180, 'cutler', emit='lamp', name=f'lamp_cutler_{int(x)}s')
+r('car_sedan', (44.0, 0, 26.55), 180, 'cutler')
+r('car_sedan_b', (8.5, 0, 26.55), 180, 'cutler')
+r('car_covered', (-12.0, 0, 22.45), 0, 'cutler')
+r('trash_can', (17.8, PY, 18.7), 0, 'cutler')
+r('bin_bags', (21.0, PY, 18.6), 160, 'cutler')
+r('hydrant', (34.0, PY, 20.7), 0, 'cutler')
+r('tree_bare', (2.5 + 3.5, PY, 28.4), 20, 'cutler')
+r('decal_puddle_b', (40.0, PY, 19.4), 0, 'cutler', collide=False, water=[1, 0.45])
+r('decal_puddle_a', (14.0, 0, 22.2), 80, 'cutler', collide=False, water=[1.2, 0.55])
+
+# ---------------------------------------------------------------- 4. her street, Cutler to her door
+
+r('road_4', (0, 0, 18.75), 90, 'her_street', scale=[1.125, 1, 1])
+r('pavement_4', (5, 0, 16.75), -90, 'her_street', scale=[0.625, 1, 1])
+r('pavement_4', (-5, 0, 16.75), 90, 'her_street', scale=[0.625, 1, 1])
+r('tenement_b', (-6.5, PY, 15.5), 90, 'her_street', scale=[0.8333, 1, 1])
+# the site gate in the hoarding across her footway at the jersey barriers: left open tonight
+r('hoarding', (6.2, PY, 10.45), 90, 'her_street', name='site_gate')
+r('street_lamp', (-3.72, PY, 15.5), 90, 'her_street', emit='lamp', name='lamp_her_south')
+
+# ---------------------------------------------------------------- names for the scene
+
+# Leah's building (her stoop, her door): the copied row at (6.5, 0.15, 0)
+for p in rows:
+    if p['asset'] == C + 'tenement_a' and p['pos'] == [6.5, 0.15, 0]:
+        p['name'] = 'leah_building'
+    if p['asset'] == C + 'okoye_repair':
+        p['name'] = 'okoye_repair'
+
+# lamp rows copied from main_street get names too (the scene lights a few of them)
+seen = set()
+for p in rows:
+    if p['asset'] == C + 'street_lamp' and 'name' not in p:
+        n = f"lamp_{int(round(p['pos'][0]))}_{int(round(abs(p['pos'][2])))}"
+        while n in seen:
+            n += 'b'
+        p['name'] = n
+    if 'name' in p:
+        assert p['name'] not in seen, p['name']
+        seen.add(p['name'])
+
+# ---------------------------------------------------------------- cull zones and portals
+
+cull = {
+    'zones': [
+        {'id': 'main', 'rects': [{'minX': -12.5, 'maxX': 72, 'minZ': -54.5, 'maxZ': -40.5}, {'minX': -6.5, 'maxX': 6.5, 'minZ': -75, 'maxZ': -53.5}], 'note': "Main Street from past the junction (behind the checkpoint) to the east end, 1 m behind its north building line, and the vacant lot north of the junction"},
+        {'id': 'harlow', 'rects': [{'minX': 44.5, 'maxX': 57.5, 'minZ': -40.5, 'maxZ': 18}, {'minX': 57.5, 'maxX': 68, 'minZ': -17, 'maxZ': -13}], 'note': 'Harlow Street from Main to Cutler, and the alley off its east side to the back that closes it'},
+        {'id': 'cutler', 'rects': [{'minX': -19.5, 'maxX': 66.5, 'minZ': 18, 'maxZ': 31}, {'minX': 8, 'maxX': 23, 'minZ': 31, 'maxZ': 41}], 'note': 'Cutler Street end to end, and the vacant lot behind the chain-link'},
+        {'id': 'her', 'rects': [{'minX': -6.5, 'maxX': 6.5, 'minZ': -40.5, 'maxZ': 18}, {'minX': 6.5, 'maxX': 14.5, 'minZ': -7, 'maxZ': -4}, {'minX': 6.5, 'maxX': 14.5, 'minZ': -32.5, 'maxZ': -29}], 'note': "her street from Main's junction (closed) to Cutler, and the two alleys off its east side"},
+    ],
+    'portals': [
+        {'a': 'harlow', 'b': 'main', 'z': -40.5, 'x1': 44.5, 'x2': 57.5, 'note': "Harlow's mouth on Main"},
+        {'a': 'harlow', 'b': 'cutler', 'z': 18, 'x1': 44.5, 'x2': 57.5, 'note': "Harlow's mouth on Cutler"},
+        {'a': 'her', 'b': 'cutler', 'z': 18, 'x1': -6.5, 'x2': 6.5, 'note': "her street's mouth on Cutler"},
+        {'a': 'her', 'b': 'main', 'z': -40.5, 'x1': -6.5, 'x2': 6.5, 'note': "her street's mouth on Main (behind the checkpoint)"},
+    ],
+}
+
+# ---------------------------------------------------------------- baked night light
+
+# every street lamp: a sodium pool (wide, low) and its head's glow on the walls near it
+LAMP_POOL = [1.05, 0.56, 0.2]
+bake = []
+for p in rows:
+    if p['asset'] != C + 'street_lamp':
+        continue
+    x, y, z = p['pos']
+    rot = p.get('rotY', 0)
+    # SOCKET_Light (0, -1.85, 6.85) Blender -> three (0, 6.85, 1.85) local, turned by rotY
+    a = math.radians(rot)
+    lx, lz = 0.0, 1.85
+    wx = x + lx * math.cos(a) + lz * math.sin(a)
+    wz = z - lx * math.sin(a) + lz * math.cos(a)
+    bake.append({'id': f"pool_{p['name']}", 'pos': [round(wx, 3), 5.2, round(wz, 3)], 'radius': 9.5, 'color': LAMP_POOL, 'wrap': 0.25, 'pow': 1.7})
+# Okoye's lightbox and window, still lit as she leaves
+bake.append({'id': 'okoye_window', 'pos': [30.1, 1.95, -53.66], 'radius': 2.6, 'color': [1.1, 0.7, 0.36], 'wrap': 1.0, 'dir': [0, 0, -1], 'pow': 0.9, 'note': "Okoye's lamps behind the display glass"})
+bake.append({'id': 'okoye_spill', 'pos': [31.0, 1.3, -53.3], 'radius': 4.2, 'color': [0.5, 0.33, 0.16], 'wrap': 0.35, 'dir': [0, 0, 1], 'pow': 1.4, 'note': "the shop's light out on the step and the footway"})
+# her stoop's lamp over the door
+bake.append({'id': 'stoop', 'pos': [6.0, 3.9, 0.0], 'radius': 4.0, 'color': [0.9, 0.62, 0.3], 'wrap': 0.3, 'pow': 1.6, 'note': "the bulb over her building's door: the stoop, the railings, the reveal"})
+# the alley's bulb over a side door (the figure stands under it)
+bake.append({'id': 'alley_bulb', 'pos': [64.0, 3.0, -16.6], 'radius': 5.0, 'color': [0.55, 0.62, 0.5], 'wrap': 0.3, 'pow': 1.5, 'note': "a caged bulb over a side door at the alley's end: a cold green-white pool on the wall the figure faces"})
+# the checkpoint's work lamp (the road-works trailer)
+bake.append({'id': 'checkpoint', 'pos': [16.0, 2.4, -47.0], 'radius': 7.0, 'color': [0.95, 0.5, 0.18], 'wrap': 0.3, 'pow': 1.5, 'note': "the road-works trailer's amber lamp at the checkpoint"})
+# the billboard's tubes over the lot
+bake.append({'id': 'billboard', 'pos': [15.5, 7.0, 39.4], 'radius': 9.0, 'color': [0.35, 0.42, 0.5], 'wrap': 0.3, 'dir': [0, 0, -1], 'pow': 1.4, 'note': "Halcyon's billboard lit over the lot: a cold wash on the fence and the footway"})
+
+# ---------------------------------------------------------------- write
+
+set_def = {
+    'frame': "Scene 1.3's curfew route (and the 2.7 chase): main_street's world frame (metres, +Y up, -Z north, footway top 0.15, road 0). Main Street from the curfew checkpoint at x 19.5 east past Okoye's to Harlow Street (road x 47.5..54.5), Harlow south to Cutler Street (road z 21..28), Cutler west to her street (road x -3.5..3.5), her street north to her stoop (x 6.5, z 0). Written by art/sets/curfew_route.py; rows copied from main_street keep their place. Named landmarks: scaffold_*, bus_burned, lot_fence_*, site_gate, leah_building.",
+    'cullCell': 6,
+    'cull': cull,
+    'bake': {'night': bake},
+    'placements': rows,
+}
+
+
+def dumps_set(s):
+    out = ['    "curfew_route": {']
+    keys = ['frame', 'cullCell', 'cull', 'bake', 'placements']
+    for i, k in enumerate(keys):
+        comma = ',' if i < len(keys) - 1 else ''
+        if k == 'cull':
+            out.append('      "cull": {')
+            out.append('        "zones": [')
+            out.append(',\n'.join('          ' + json.dumps(z) for z in s['cull']['zones']))
+            out.append('        ],')
+            out.append('        "portals": [')
+            out.append(',\n'.join('          ' + json.dumps(p) for p in s['cull']['portals']))
+            out.append('        ]')
+            out.append('      }' + comma)
+        elif k == 'bake':
+            out.append('      "bake": {')
+            out.append('        "night": [')
+            out.append(',\n'.join('          ' + json.dumps(b) for b in s['bake']['night']))
+            out.append('        ]')
+            out.append('      }' + comma)
+        elif k == 'placements':
+            out.append('      "placements": [')
+            out.append(',\n'.join('        ' + json.dumps(p) for p in s['placements']))
+            out.append('      ]')
+        else:
+            out.append(f'      {json.dumps(k)}: {json.dumps(s[k])}{comma}')
+    out.append('    }')
+    return '\n'.join(out)
+
+
+text = sets_text
+m = re.search(r',\n    "curfew_route": \{.*?\n    \}(?=\n  \}\n\}\s*$)', text, re.S)
+if m:
+    text = text[: m.start()] + text[m.end():]
+tail = re.search(r'\n  \}\n\}\s*$', text)
+assert tail, 'sets.json: unexpected tail'
+text = text[: tail.start()] + ',\n' + dumps_set(set_def) + text[tail.start():]
+json.loads(text)
+with open(SETS, 'w') as f:
+    f.write(text)
+print(f'curfew_route: {len(rows)} rows ({len(copied)} from main_street), {len(bake)} bake emitters')

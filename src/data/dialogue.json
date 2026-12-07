@@ -193,6 +193,27 @@
       "lines": [
         { "id": "1_1b_040_leah", "speaker": "leah", "text": "Eighteen years, and he still hasn't fixed that R." }
       ]
+    },
+    "1_3_call": {
+      "scene": "1_3",
+      "phoneCall": {
+        "caller": "peter",
+        "ring": { "pattern": [0.4, 0.2, 0.4, 2.0], "maxRings": 6, "pickup": 0.45, "callBack": 2.6 },
+        "onEnd": [{ "do": "flag", "key": "1_3_call_done", "value": true }]
+      },
+      "lines": [
+        { "id": "1_3_010_peter", "speaker": "peter", "text": "Lee Lee! Tell me you're inside." },
+        { "id": "1_3_020_leah", "speaker": "leah", "text": "Four blocks. Sirens just started.", "delay": 0.35 },
+        { "id": "1_3_030_peter", "speaker": "peter", "text": "Four blocks. Okay. You got your suit up?", "delay": 0.3 },
+        { "id": "1_3_040_leah", "speaker": "leah", "text": "It's on.", "delay": 0.4 },
+        { "id": "1_3_050_peter", "speaker": "peter", "text": "On on, or Leah on?", "delay": 0.25 },
+        { "id": "1_3_060_leah", "speaker": "leah", "text": "It's on, Peta.", "delay": 0.6 },
+        { "id": "1_3_070_peter", "speaker": "peter", "text": "That means it's on like two percent. I'm heading into work. Big night. They got us charging the new kids' models for Unity Night. Little ones with lights on the straps. Milo's gonna lose his mind.", "direction": "laughing", "delay": 0.2 },
+        { "id": "1_3_080_leah", "speaker": "leah", "text": "There's a guy just standing in the alley on Harlow.", "waitFor": { "flag": "1_3_saw_figure" }, "delay": 0.5 },
+        { "id": "1_3_090_peter", "speaker": "peter", "text": "Suited?", "delay": 0.45 },
+        { "id": "1_3_100_leah", "speaker": "leah", "text": "Yeah.", "delay": 0.5 },
+        { "id": "1_3_110_peter", "speaker": "peter", "text": "Then he's fine. Probably just tired. Keep walking, Lee Lee.", "delay": 0.6 }
+      ]
     }
   },
   "texts": {

@@ -1540,7 +1540,569 @@
     },
     "1_3": {
       "title": "Curfew Walk",
-      "module": null
+      "module": "curfewWalk",
+      "roomTone": 0.25,
+      "reverb": "street",
+      "fadeIn": 2.4,
+      "fadeOut": 1.2,
+      "environment": {
+        "background": "#232e3c",
+        "fog": {
+          "color": "#232e3c",
+          "near": 7.0,
+          "far": 32.0
+        },
+        "ambient": {
+          "color": "#33414f",
+          "intensity": 0.42
+        }
+      },
+      "suit": {
+        "on": false,
+        "strength": 0.35
+      },
+      "spawns": {
+        "default": {
+          "pos": [
+            32.85,
+            0.15,
+            -52.2
+          ],
+          "yaw": -135
+        },
+        "harlow": {
+          "pos": [
+            46.2,
+            0.15,
+            -24.0
+          ],
+          "yaw": 180
+        },
+        "cutler": {
+          "pos": [
+            47.0,
+            0.15,
+            19.8
+          ],
+          "yaw": 90
+        },
+        "stoop": {
+          "pos": [
+            4.6,
+            0.15,
+            3.0
+          ],
+          "yaw": -60
+        }
+      },
+      "objective": "1_3_get_home",
+      "lights": [
+        {
+          "id": "sky",
+          "type": "hemisphere",
+          "color": "#3c5068",
+          "intensity": 0.7,
+          "ground": "#15110d",
+          "flicker": "nightfall",
+          "note": "the blue hour going to night over the walk (the scene eases it down with her progress along the route)"
+        },
+        {
+          "id": "sign",
+          "type": "point",
+          "color": "#ffb06a",
+          "intensity": 2.0,
+          "pos": [
+            31,
+            3.295,
+            -52.9
+          ],
+          "socket": "okoye_repair:Sign",
+          "offset": [
+            0,
+            -0.5,
+            1.1
+          ],
+          "range": 7,
+          "note": "Okoye's lightbox, still on: the warm pool she steps out into"
+        },
+        {
+          "id": "alley",
+          "type": "point",
+          "color": "#c4e2c8",
+          "intensity": 2.6,
+          "pos": [
+            66.1,
+            3.1,
+            -14.3
+          ],
+          "range": 6.5,
+          "flicker": "alleyBulb",
+          "note": "the caged bulb over a side door at the end of the alley on Harlow: a cold pool on the wall the figure faces, a rim on its shoulders"
+        },
+        {
+          "id": "stoop",
+          "type": "point",
+          "color": "#ffb66a",
+          "intensity": 2.2,
+          "pos": [
+            5.9,
+            3.85,
+            0.0
+          ],
+          "range": 6.0,
+          "note": "the bulb over her building's door: the stoop, the door, Leah's reflection and whatever stands behind her"
+        }
+      ],
+      "sounds": {
+        "okoye_door": {
+          "sound": "sfx.shop.door",
+          "pos": [
+            32.85,
+            1.4,
+            -53.7
+          ],
+          "volume": 0.7,
+          "refDistance": 2,
+          "note": "Okoye's door shutting behind her as the walk opens"
+        },
+        "okoye_tube": {
+          "sound": "sfx.buzz.tube",
+          "pos": [
+            31,
+            3.3,
+            -53.2
+          ],
+          "volume": 0.03,
+          "refDistance": 2,
+          "loop": true,
+          "note": "the lightbox's tube buzzing over the step"
+        },
+        "alley_bulb": {
+          "sound": "sfx.buzz.tube",
+          "pos": [
+            66.1,
+            3.1,
+            -14.3
+          ],
+          "volume": 0.02,
+          "refDistance": 1.5,
+          "loop": true,
+          "note": "the alley's caged bulb: a thinner buzz at the end of the alley"
+        },
+        "checkpoint_works": {
+          "sound": "sfx.buzz.tube",
+          "pos": [
+            16.0,
+            2.4,
+            -47.0
+          ],
+          "volume": 0.018,
+          "refDistance": 2,
+          "loop": true,
+          "note": "the checkpoint's work lamp on the road-works trailer"
+        },
+        "siren_west": {
+          "sound": "sfx.siren.distant",
+          "pos": [
+            -60,
+            25,
+            -20
+          ],
+          "volume": 0.34,
+          "refDistance": 40,
+          "loop": true,
+          "note": "the curfew sirens: the nearest, west over the roofs (rolloff off, a direction only)"
+        },
+        "siren_north": {
+          "sound": "sfx.siren.distant",
+          "pos": [
+            40,
+            30,
+            -140
+          ],
+          "volume": 0.22,
+          "refDistance": 60,
+          "loop": true,
+          "note": "a second siren further north, out of phase"
+        },
+        "siren_south": {
+          "sound": "sfx.siren.distant",
+          "pos": [
+            90,
+            30,
+            120
+          ],
+          "volume": 0.15,
+          "refDistance": 80,
+          "loop": true,
+          "note": "the third, far south-east: the city's whole grid going off"
+        }
+      },
+      "marks": {
+        "route_start": {
+          "pos": [
+            32.85,
+            0.15,
+            -52.2
+          ],
+          "face": [
+            40.0,
+            -44.0
+          ],
+          "note": "Okoye's step: 1.3 opens here (the chase ends here)"
+        },
+        "route_main_corner": {
+          "pos": [
+            46.0,
+            0.15,
+            -42.0
+          ],
+          "note": "Main and Harlow: the scaffolding starts on the corner"
+        },
+        "route_scaffold_n": {
+          "pos": [
+            46.4,
+            0.15,
+            -41.5
+          ],
+          "note": "the scaffold run's north end (sets.json curfew_route scaffold_0)"
+        },
+        "route_scaffold_s": {
+          "pos": [
+            46.4,
+            0.15,
+            -27.6
+          ],
+          "note": "its south end (scaffold_5): the chase finds it collapsed across Harlow"
+        },
+        "route_alley": {
+          "pos": [
+            56.0,
+            0.15,
+            -15.0
+          ],
+          "note": "the alley's mouth on Harlow (east side)"
+        },
+        "route_harlow_cutler": {
+          "pos": [
+            46.0,
+            0.15,
+            19.5
+          ],
+          "note": "Harlow and Cutler: the turn west"
+        },
+        "route_bus": {
+          "pos": [
+            30.0,
+            0.15,
+            19.6
+          ],
+          "note": "the footway beside the burned-out bus (sets.json bus_burned): the chase's police barricade closes it"
+        },
+        "route_fence": {
+          "pos": [
+            15.5,
+            0.15,
+            29.6
+          ],
+          "note": "the vacant lot's chain-link (lot_fence_*), across Cutler: background tonight, the way through in the chase"
+        },
+        "route_her_corner": {
+          "pos": [
+            5.0,
+            0.15,
+            19.5
+          ],
+          "note": "her street's corner on Cutler"
+        },
+        "route_gate": {
+          "pos": [
+            5.0,
+            0.15,
+            11.6
+          ],
+          "note": "the open site gate at the jersey barriers (sets.json site_gate), under the scaffold bay"
+        },
+        "route_door": {
+          "pos": [
+            6.05,
+            1.05,
+            0.0
+          ],
+          "yaw": -90,
+          "note": "the top of her stoop at her building's door: 1.3 ends here"
+        },
+        "figure_alley": {
+          "pos": [
+            65.55,
+            0.15,
+            -15.35
+          ],
+          "face": [
+            67.0,
+            -15.35
+          ],
+          "model": "model.figure",
+          "note": "the still figure at the end of the alley on Harlow, facing the wall, under the caged bulb"
+        },
+        "figure_next": {
+          "pos": [
+            13.4,
+            0.15,
+            18.42
+          ],
+          "face": [
+            13.4,
+            16.0
+          ],
+          "model": "model.figure",
+          "note": "the next street: closer, on Cutler's north footway facing the blank side wall of her street's corner block, an arm's length off her lane"
+        },
+        "figure_reflection": {
+          "pos": [
+            4.15,
+            0.15,
+            0.35
+          ],
+          "face": [
+            6.5,
+            0.0
+          ],
+          "model": "model.figure",
+          "note": "Jump 1: where the figure stands in the door's glass, at the foot of her stoop right behind her (nothing there when she turns)"
+        },
+        "door_glass": {
+          "pos": [
+            6.83,
+            2.62,
+            0.0
+          ],
+          "yaw": -90,
+          "note": "the glass in her street door's upper half (centre), facing the street (west)"
+        }
+      },
+      "paths": {
+        "route": {
+          "points": [
+            [
+              32.85,
+              0.15,
+              -52.2
+            ],
+            [
+              33.5,
+              0.15,
+              -42.0
+            ],
+            [
+              46.0,
+              0.15,
+              -42.0
+            ],
+            [
+              46.2,
+              0.15,
+              -27.6
+            ],
+            [
+              46.0,
+              0.15,
+              19.5
+            ],
+            [
+              30.0,
+              0.15,
+              19.6
+            ],
+            [
+              5.0,
+              0.15,
+              19.5
+            ],
+            [
+              5.0,
+              0.15,
+              11.6
+            ],
+            [
+              4.6,
+              0.15,
+              3.0
+            ],
+            [
+              6.05,
+              1.05,
+              0.0
+            ]
+          ],
+          "speed": 1.25
+        }
+      },
+      "triggers": [
+        {
+          "id": "1_3_sirens",
+          "shape": "box",
+          "pos": [
+            51.0,
+            1.5,
+            -41.0
+          ],
+          "size": [
+            16.0,
+            3.0,
+            8.0
+          ],
+          "once": true,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_3.sirens"
+            }
+          ]
+        },
+        {
+          "id": "1_3_sirens_late",
+          "shape": "timer",
+          "after": 50,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_3.sirens"
+            }
+          ]
+        },
+        {
+          "id": "1_3_figure_arm",
+          "shape": "box",
+          "pos": [
+            51.0,
+            1.5,
+            -26.0
+          ],
+          "size": [
+            14.0,
+            3.0,
+            8.0
+          ],
+          "once": true,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_3.figure_arm"
+            }
+          ]
+        },
+        {
+          "id": "1_3_alley_passed",
+          "shape": "box",
+          "pos": [
+            51.0,
+            1.5,
+            -6.0
+          ],
+          "size": [
+            14.0,
+            3.0,
+            4.0
+          ],
+          "once": true,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_3.alley_passed"
+            }
+          ]
+        },
+        {
+          "id": "1_3_cutler",
+          "shape": "box",
+          "pos": [
+            51.0,
+            1.5,
+            23.0
+          ],
+          "size": [
+            16.0,
+            3.0,
+            10.0
+          ],
+          "once": true,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_3.cutler"
+            },
+            {
+              "do": "checkpoint",
+              "id": "1_3_cutler",
+              "spawn": "cutler"
+            }
+          ]
+        },
+        {
+          "id": "1_3_next_passed",
+          "shape": "box",
+          "pos": [
+            8.0,
+            1.5,
+            23.0
+          ],
+          "size": [
+            6.0,
+            3.0,
+            12.0
+          ],
+          "once": true,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_3.next_passed"
+            }
+          ]
+        },
+        {
+          "id": "1_3_her_street",
+          "shape": "box",
+          "pos": [
+            0.0,
+            1.5,
+            14.0
+          ],
+          "size": [
+            13.0,
+            3.0,
+            6.0
+          ],
+          "once": true,
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_3.her_street"
+            }
+          ]
+        }
+      ],
+      "interactables": [
+        {
+          "id": "1_3_door",
+          "at": "door_glass",
+          "offset": [
+            0.0,
+            -0.5,
+            0.0
+          ],
+          "radius": 0.6,
+          "prompt": "Unlock the door",
+          "arms": "A_LeahArms_TurnLock",
+          "actions": [
+            {
+              "do": "emit",
+              "event": "1_3.door"
+            }
+          ]
+        }
+      ],
+      "tuning": {}
     },
     "1_4": {
       "title": "Sunday Dinner",
