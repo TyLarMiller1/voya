@@ -20,6 +20,7 @@ import { setFigureGlow } from '../../assets/placeholderModels';
  *    to the chest screen, stopping `occlusionStop` m short (its own collider); a hit
  *    glides the loop to AudioSystem's OCCLUSION_DB / low-pass (`blocked`, `occ`).
  *  - Leah's steps: `audio.setThreatDistance(owner, d)` (the step dip).
+ *  - Her suit: `ctx.suit.setThreat(owner, d)` (its band tears and its hum climbs with the nearest eater).
  *  - Captions: "[Static roars]" (`sfx.static.suit.near`, threat priority) once inside
  *    `nearAt` m in clear view in play, re-armed past `nearRearm` m (`onNear` overrides
  *    how it is shown); the caption band drops low (`hud.setCaptionLow`) inside
@@ -177,6 +178,7 @@ export class ThreatPresence {
     } else if (this.nearCaptioned && d > o.nearRearm) this.nearCaptioned = false;
 
     audio.setThreatDistance(this.owner, d);
+    ctx.suit.setThreat(this.owner, d);
     if (o.pitch) this.handle?.setRate(o.pitch.base + o.pitch.rise * Math.pow(smoothstep(12, 1.2, d), 1.6), 0.15);
 
     // its screen lights its wearer only up close (the far image stays a cut-out)
@@ -207,6 +209,7 @@ export class ThreatPresence {
     if (this.model) setFigureGlow(this.model, 0);
     this.nearCaptioned = false;
     ctx.audio.setThreatDistance(this.owner, null);
+    ctx.suit.setThreat(this.owner, null);
     if (this.snow !== 0) {
       this.snow = 0;
       ctx.renderer.setStatic(this.owner, 0);

@@ -15,6 +15,9 @@ import { KNOWN_KEYS, SCENE_TUNING_UNITS as VALIDATE_TUNING_UNITS } from '../src/
 import { SCENE_TUNING_UNITS } from '../tools/export-unreal/convert.mjs';
 import audioLevels from '../art/audio/placeholders/list.json';
 import { SOUND_COLUMNS, soundTables } from '../tools/export-unreal/convert.mjs';
+import { SCARE_COLUMNS, SCARE_DEFAULTS as EXPORT_SCARE_DEFAULTS, scareTables } from '../tools/export-unreal/convert.mjs';
+import scares from '../src/data/scares.json';
+import { SCARE_DEFAULTS } from '../src/scares/scareLogic';
 
 describe('export-unreal frame conversion (three.js Y-up m, -Z forward -> UE Z-up cm, X forward, left-handed)', () => {
   it('maps the axes: forward -> +X, right -> +Y, up -> +Z, metres -> cm', () => {
@@ -68,7 +71,7 @@ describe('export-unreal frame conversion (three.js Y-up m, -Z forward -> UE Z-up
 });
 
 describe('export-unreal tables from src/data', () => {
-  const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning, sets, assets, audioLevels });
+  const t = convertAll({ dialogue, subtitles, objectives, scenes, cutscenes, tuning, sets, assets, audioLevels, scares });
 
   it('has one row per dialogue line, caption, objective, trigger and cutscene event, with unique row names', () => {
     const lineCount = Object.values(dialogue.sequences).reduce((n, s) => n + s.lines.length, 0);
@@ -733,5 +736,28 @@ describe('export-unreal light calibration (DT_Lights IntensityUE)', () => {
     expect(lightIntensityUE({ type: 'directional', intensity: 0.8 })).toEqual({ value: 0.8, units: 'Lux', refCm: 0 });
     expect(lightIntensityUE({ type: 'hemisphere', intensity: 0.3 })).toEqual({ value: 0.3, units: 'Lux', refCm: 0 });
     expect(1 / (1.2 * Math.pow(2, UE_EXPOSURE_EV100))).toBeCloseTo(1, 2);
+  });
+});
+
+describe('export-unreal scares (DT_Scares)', () => {
+  const all = scareTables(scares);
+  it('SCARE_COLUMNS covers every scares.json key of every kind, and every column it names exists', () => {
+    const keys = new Set(Object.values(KNOWN_KEYS.scare).flat());
+    const row = all.DT_Scares[0];
+    for (const k of keys) {
+      const spec = (SCARE_COLUMNS as Record<string, string>)[k];
+      expect(spec, `scare key "${k}" has no DT_Scares column (add it to SCARE_COLUMNS and scareTables)`).toBeDefined();
+      expect(Object.keys(row)).toContain(spec.split('.')[1]);
+    }
+  });
+  it("the export's defaults are the library's (a parameter left out is written as what the game plays)", () => {
+    expect(EXPORT_SCARE_DEFAULTS).toEqual(JSON.parse(JSON.stringify(SCARE_DEFAULTS)));
+  });
+  it('one row per instance, distances in cm, defaults filled in', () => {
+    expect(all.DT_Scares.length).toBe(Object.keys(scares.scares).length);
+    const steps = scareTables({ scares: { s: { kind: 'footstepsStop', scene: 'x', path: 'p', distance: 3 } } }).DT_Scares[0];
+    expect(steps).toMatchObject({ Name: 's', Kind: 'footstepsStop', Path: 'p', DistanceCm: 300, Lag: SCARE_DEFAULTS.footstepsStop.lag, Once: 'save', Jump: false });
+    const slam = scareTables({ scares: { w: { kind: 'windowSlam', scene: 'x', target: 'win', jump: true } } }).DT_Scares[0];
+    expect(slam).toMatchObject({ Target: 'win', Jump: true, ShudderCm: 1.4, Hold: SCARE_DEFAULTS.windowSlam.hold });
   });
 });

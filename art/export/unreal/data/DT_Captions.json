@@ -590,5 +590,61 @@
     "Priority": "ambience",
     "OncePerScene": true,
     "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.suit.on",
+    "Text": "[Her suit's screen hisses on]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.suit.off",
+    "Text": "[Her suit's screen dies]",
+    "Seconds": 2,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.scare.cutout",
+    "Text": "[The static cuts out. Silence]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.scare.arc",
+    "Text": "[The light buzzes and stutters]",
+    "Seconds": 2.5,
+    "Priority": "info",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.scare.slam",
+    "Text": "[Something slams into the window]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.scare.steps",
+    "Text": "[Footsteps behind]",
+    "Seconds": 3,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
+  },
+  {
+    "Name": "sfx.scare.steps.stop",
+    "Text": "[The footsteps stop]",
+    "Seconds": 2.5,
+    "Priority": "threat",
+    "OncePerScene": false,
+    "CooldownSeconds": 0
   }
 ]
