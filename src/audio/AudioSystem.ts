@@ -759,6 +759,14 @@ export class AudioSystem implements System {
   /** The scare duck on the threats (SCARE_DUCK_DB), after threatPost / threatWet. */
   private threatScare!: GainNode;
   private threatScareWet!: GainNode;
+  /** Every threat's static, dry and wet, cut to silence (setStaticCut: the scare library's static cut-out). */
+  private threatCut!: GainNode;
+  private threatCutWet!: GainNode;
+  private staticCutLevel = 1;
+  /** Every other effects-bus sound (beds, foley; not Leah's body, threats or scares), dry and wet: setBedCut. */
+  private sfxBed!: GainNode;
+  private sfxBedWet!: GainNode;
+  private bedCutLevel = 1;
   /** Menu sounds' own context (made in a gesture): not suspended with the game's, so a paused game's menus still click. */
   private uiCtx: AudioContext | null = null;
   private uiOut: GainNode | null = null;
@@ -932,6 +940,14 @@ export class AudioSystem implements System {
       this.busVol[b].connect(b === 'sfx' ? this.gameplayIn : this.master);
       this.wetVol[b].connect(this.reverbIn);
     }
+    // the effects bus's beds and foley pass the bed cut (setBedCut) on their way in; Leah's body,
+    // the threats and the scares go round it
+    this.sfxBed = mk();
+    this.sfxBed.gain.value = this.bedCutLevel;
+    this.sfxBed.connect(this.busFade.sfx);
+    this.sfxBedWet = mk();
+    this.sfxBedWet.gain.value = this.bedCutLevel;
+    this.sfxBedWet.connect(this.wetFade.sfx);
     this.stepSend = mk();
     this.stepSend.gain.value = this.stepSendLevel;
     this.stepSend.connect(this.wetFade.sfx);
@@ -959,10 +975,15 @@ export class AudioSystem implements System {
     // then the scare duck (SCARE_DUCK_DB under a jump scare), dry and wet
     this.threatScare = mk();
     this.threatScareWet = mk();
-    threatClip.output.connect(this.threatPost).connect(this.threatScare).connect(this.busFade.sfx);
+    // then the static cut-out (setStaticCut), dry and wet
+    this.threatCut = mk();
+    this.threatCut.gain.value = this.staticCutLevel;
+    this.threatCutWet = mk();
+    this.threatCutWet.gain.value = this.staticCutLevel;
+    threatClip.output.connect(this.threatPost).connect(this.threatScare).connect(this.threatCut).connect(this.busFade.sfx);
     this.threatWet = mk();
     this.threatWet.gain.value = threatGain;
-    this.threatWet.connect(this.threatScareWet).connect(this.wetFade.sfx);
+    this.threatWet.connect(this.threatScareWet).connect(this.threatCutWet).connect(this.wetFade.sfx);
     // steps and wading: the threat dip, dry and send
     const dip = (q: number, scale: number): BiquadFilterNode => {
       const f = c.createBiquadFilter();
@@ -1042,8 +1063,10 @@ export class AudioSystem implements System {
       for (const b of BUSES) if (this.busLevel[b] !== 1) this.fadeBus(b, 1, 0.3);
       // a duck never outlives its scene (DialogueSystem releases its own on exit too)
       for (const owner of [...this.duckOwners]) this.duck(owner, false);
-      // threats belong to their scene too
+      // threats belong to their scene too, and a static cut-out never outlives it
       this.threatDist.clear();
+      if (this.staticCutLevel !== 1) this.setStaticCut(1, 0.05);
+      if (this.bedCutLevel !== 1) this.setBedCut(1, 0.05);
       this.applyStepDip();
     });
     // Optional real files: load them if the manifest lists them (missing ids are fine).
@@ -1469,14 +1492,14 @@ export class AudioSystem implements System {
     if (o.scare && !dest) {
       gain.connect(this.scareVol);
       this.scareDuck(t0);
-    } else gain.connect(dest ?? (threat ? this.threatIn : this.busFade[bus]));
+    } else gain.connect(dest ?? (threat ? this.threatIn : bus === 'sfx' ? this.sfxBed : this.busFade[bus]));
     // reverb send (post voice gain, so fades and stop() take the send with them; the tail rings on)
     const sendLevel = dest ? 0 : (o.reverb ?? (o.phone ? 0 : o.scare ? SCARE_SEND : BUS_SEND[bus]));
     let send: GainNode | null = null;
     if (sendLevel > 0) {
       send = c.createGain();
       send.gain.value = sendLevel;
-      gain.connect(send).connect(threat ? this.threatWet : this.wetFade[bus]);
+      gain.connect(send).connect(threat ? this.threatWet : bus === 'sfx' && !o.scare ? this.sfxBedWet : this.wetFade[bus]);
     }
 
     const voice: Voice = { bus, src, send, gain, panner, air, stopped: false, sceneLoop: loop && !o.persist };
@@ -1724,6 +1747,46 @@ export class AudioSystem implements System {
     if (d === null || !(d < Infinity)) this.threatDist.delete(owner);
     else this.threatDist.set(owner, Math.max(0, d));
     this.applyStepDip();
+  }
+
+  /**
+   * Every threat's static (sounds played with `threat: true`: the eaters' suits), dry and
+   * its room send, at `level` (1 normal, 0 digital silence), reached over `fadeSec` (0 = a
+   * hard cut, 5 ms against a click). The scare library's static cut-out holds it at 0;
+   * scene exit puts it back to 1. Works before the context exists (applied when it is made).
+   */
+  setStaticCut(level: number, fadeSec = 0): void {
+    const v = level < 0 ? 0 : level > 1 ? 1 : level;
+    this.staticCutLevel = v;
+    if (!this.ac) return;
+    const t = this.c.currentTime;
+    ramp(this.threatCut.gain, v, t, Math.max(0.005, fadeSec));
+    ramp(this.threatCutWet.gain, v, t, Math.max(0.005, fadeSec));
+  }
+
+  /**
+   * The effects bus's other sounds (scene beds, foley, one-shots; not Leah's steps, breath and
+   * body, not the threats and not the scares) at `level` (1 normal .. 0), over `fadeSec`: the
+   * static cut-out's dead air, in which only her own steps and breath are left. Music and voice
+   * are untouched. Scene exit puts it back to 1.
+   */
+  setBedCut(level: number, fadeSec = 0): void {
+    const v = level < 0 ? 0 : level > 1 ? 1 : level;
+    this.bedCutLevel = v;
+    if (!this.ac) return;
+    const t = this.c.currentTime;
+    ramp(this.sfxBed.gain, v, t, Math.max(0.005, fadeSec));
+    ramp(this.sfxBedWet.gain, v, t, Math.max(0.005, fadeSec));
+  }
+
+  /** The bed cut level now (setBedCut). */
+  get bedCut(): number {
+    return this.bedCutLevel;
+  }
+
+  /** The threats' static cut level now (setStaticCut). */
+  get staticCut(): number {
+    return this.staticCutLevel;
   }
 
   /** The step dip in force now (dB, <= 0). */

@@ -1,0 +1,110 @@
+import { describe, expect, it } from 'vitest';
+import { FlickerClock, SUIT, SuitRandom, flickerShape, humThreatGain, powerOnCurve, powerOnLength, seedOf, shiftShape, suitLook, suitThreat } from '../src/suit/suitLogic';
+import { threatDb } from '../src/audio/threatCurve';
+import { checkData } from '../src/data/validate';
+import { readGameData, sceneModuleFiles } from '../vite.config';
+import { ps1Fragment } from '../src/rendering/postShader';
+
+/** Leah's suit overlay (src/suit): its pure rules. */
+describe('suit overlay logic', () => {
+  it('threat follows the eaters own loudness curve: 0 far away, rising monotonically to 1 at 1 m', () => {
+    expect(suitThreat(Infinity)).toBe(0);
+    expect(suitThreat(20)).toBe(0);
+    expect(suitThreat(1)).toBeCloseTo(1, 6);
+    let last = 0;
+    for (let d = 12; d >= 1; d -= 0.25) {
+      const k = suitThreat(d);
+      expect(k).toBeGreaterThanOrEqual(last - 1e-9);
+      last = k;
+    }
+    // where the static surfaces (8 m) the suit already feels it; at 4 m it is well up
+    expect(suitThreat(8)).toBeGreaterThan(0);
+    expect(suitThreat(4)).toBeGreaterThan(0.5);
+    expect(threatDb(4)).toBeLessThan(threatDb(2));
+  });
+
+  it('the hum rises humThreatDb at full threat, nothing with none', () => {
+    expect(humThreatGain(0)).toBe(1);
+    expect(20 * Math.log10(humThreatGain(1))).toBeCloseTo(SUIT.humThreatDb, 6);
+  });
+
+  it('the box rises when she looks down and sinks when she looks up', () => {
+    expect(suitLook(0)).toBeCloseTo(0, 9);
+    expect(suitLook(-SUIT.lookPitch)).toBe(1);
+    expect(suitLook(SUIT.lookPitch * 2)).toBe(-1);
+  });
+
+  it('random flickers are seeded by the scene, never in the grace period, never closer than the minimum gap', () => {
+    const times = (seed: number, perMin: number) => {
+      const c = new FlickerClock(new SuitRandom(seed));
+      c.reset(0, perMin);
+      const out: number[] = [];
+      for (let t = 0; t < 600; t += 1 / 60) if (c.due(t)) out.push(t);
+      return out;
+    };
+    const a = times(seedOf('1_3'), 6);
+    expect(a).toEqual(times(seedOf('1_3'), 6));
+    expect(a).not.toEqual(times(seedOf('2_1'), 6));
+    expect(a[0]).toBeGreaterThanOrEqual(SUIT.flickerGrace);
+    for (let i = 1; i < a.length; i++) expect(a[i] - a[i - 1]).toBeGreaterThanOrEqual(SUIT.flickerMinGap - 1 / 60);
+    // about the asked rate (6 a minute over 10 minutes: 60, within a wide margin)
+    expect(a.length).toBeGreaterThan(35);
+    expect(a.length).toBeLessThan(90);
+    expect(times(1, 0)).toEqual([]);
+  });
+
+  it('a flicker stutters and dies; REDUCE FLASHING keeps a third of the jolt and no deep drop-out', () => {
+    const out = new Float32Array(1);
+    let maxJ = 0, minL = 1, maxJc = 0, minLc = 1;
+    for (let u = 0; u <= 1; u += 0.001) {
+      maxJ = Math.max(maxJ, flickerShape(u, 3, false, out));
+      minL = Math.min(minL, out[0]);
+      maxJc = Math.max(maxJc, flickerShape(u, 3, true, out));
+      minLc = Math.min(minLc, out[0]);
+    }
+    expect(maxJ).toBeGreaterThan(0.8);
+    expect(minL).toBeLessThan(0.3);
+    expect(maxJc).toBeLessThanOrEqual(SUIT.calmJolt + 1e-6);
+    expect(minLc).toBeGreaterThanOrEqual(1 - SUIT.calmDrop - 1e-6);
+    expect(flickerShape(1, 3, false, out)).toBe(0);
+    expect(out[0]).toBe(1);
+  });
+
+  it('power on opens from a line; an auto switch-on stutters first', () => {
+    expect(powerOnCurve(0, false)).toBe(0);
+    expect(powerOnCurve(SUIT.powerOn, false)).toBeCloseTo(1, 6);
+    expect(powerOnCurve(0.1, true)).toBe(0);
+    expect(powerOnCurve(0.22, true)).toBeGreaterThan(0.3);
+    expect(powerOnCurve(0.4, true)).toBeLessThan(0.05);
+    expect(powerOnLength(true)).toBeCloseTo(SUIT.powerOn + SUIT.autoStutter, 6);
+    expect(powerOnCurve(powerOnLength(true), true)).toBeCloseTo(1, 6);
+  });
+
+  it('forceShift eases in and out', () => {
+    expect(shiftShape(0)).toBe(0);
+    expect(shiftShape(0.5)).toBe(1);
+    expect(shiftShape(1)).toBe(0);
+  });
+});
+
+describe('suit data', () => {
+  it('scenes.json suit: strength 0..1, flicker 0..60 a minute, booleans; the "suit" action and cutscene event need "on"', () => {
+    const d = structuredClone(readGameData());
+    d.scenes.scenes.test_room.suit = { strength: 2, flicker: 99, toggle: 'yes' as never, colour: 1 } as never;
+    d.scenes.scenes.test_room.triggers!.push({ id: 'suitBad', shape: 'timer', after: 1, actions: [{ do: 'suit' } as never] });
+    const text = checkData(d, sceneModuleFiles()).errors.join('\n');
+    expect(text).toMatch(/suit.*strength/);
+    expect(text).toMatch(/suit.*flicker/);
+    expect(text).toMatch(/suit.*toggle/);
+    expect(text).toMatch(/colour/);
+    expect(text).toMatch(/"suit" needs "on"/);
+  });
+
+  it('the overlay is drawn in the PS1 stage (dithered with the world), only when on', () => {
+    const src = ps1Fragment;
+    expect(src).toMatch(/uniform float uSuit;/);
+    expect(src).toMatch(/if \(uSuit > 0\.0\) c = suitBand\(c, cell\);/);
+    // before the dither: the band is part of the 320x240 picture
+    expect(src.indexOf('suitBand(c, cell)')).toBeLessThan(src.lastIndexOf('dither'));
+  });
+});

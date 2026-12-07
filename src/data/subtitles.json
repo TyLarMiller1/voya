@@ -202,6 +202,13 @@
     "sfx.bird.chirp": {"text": "[Birds on the rooftops]", "seconds": 2.5, "oncePerScene": true, "priority": "ambience"},
     "sfx.birds.stop": {"text": "[The birds stop]", "seconds": 3, "oncePerScene": true, "priority": "threat"},
     "sfx.door.shut": {"text": "[The street door shuts behind her]", "seconds": 2.5, "priority": "info"},
-    "sfx.static.citizen": {"text": "[A passing suit hisses]", "seconds": 2.5, "oncePerScene": true, "priority": "ambience"}
+    "sfx.static.citizen": {"text": "[A passing suit hisses]", "seconds": 2.5, "oncePerScene": true, "priority": "ambience"},
+    "sfx.suit.on": {"text": "[Her suit's screen hisses on]", "seconds": 2.5, "priority": "info"},
+    "sfx.suit.off": {"text": "[Her suit's screen dies]", "seconds": 2, "priority": "info"},
+    "sfx.scare.cutout": {"text": "[The static cuts out. Silence]", "seconds": 2.5, "priority": "threat"},
+    "sfx.scare.arc": {"text": "[The light buzzes and stutters]", "seconds": 2.5, "priority": "info"},
+    "sfx.scare.slam": {"text": "[Something slams into the window]", "seconds": 2.5, "priority": "threat"},
+    "sfx.scare.steps": {"text": "[Footsteps behind]", "seconds": 3, "priority": "threat"},
+    "sfx.scare.steps.stop": {"text": "[The footsteps stop]", "seconds": 2.5, "priority": "threat"}
   }
 }

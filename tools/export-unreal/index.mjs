@@ -28,6 +28,7 @@ const data = {
   tuning: read('tuning'),
   sets: read('sets'),
   assets: read('assets'),
+  scares: read('scares'),
   // the rendered placeholders' levels (npm run audio:placeholders), for DT_Sounds
   audioLevels: JSON.parse(readFileSync(join(root, 'art', 'audio', 'placeholders', 'list.json'), 'utf8')),
 };

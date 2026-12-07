@@ -192,6 +192,126 @@
     "OnExitCount": 0
   },
   {
+    "Name": "test_room__test_scare_flicker",
+    "Scene": "test_room",
+    "Id": "test_scare_flicker",
+    "Shape": "box",
+    "Location": {
+      "X": 45,
+      "Y": 30,
+      "Z": 130
+    },
+    "BoxExtent": {
+      "X": 70,
+      "Y": 70,
+      "Z": 130
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"scare\",\"id\":\"test_flicker\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "test_room__test_scare_cutout",
+    "Scene": "test_room",
+    "Id": "test_scare_cutout",
+    "Shape": "box",
+    "Location": {
+      "X": 1260,
+      "Y": 0,
+      "Z": 130
+    },
+    "BoxExtent": {
+      "X": 40,
+      "Y": 110,
+      "Z": 130
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"scare\",\"id\":\"test_cutout\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "test_room__test_scare_slam",
+    "Scene": "test_room",
+    "Id": "test_scare_slam",
+    "Shape": "box",
+    "Location": {
+      "X": -300,
+      "Y": -380,
+      "Z": 130
+    },
+    "BoxExtent": {
+      "X": 100,
+      "Y": 90,
+      "Z": 130
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"scare\",\"id\":\"test_slam\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "test_room__test_scare_reflection",
+    "Scene": "test_room",
+    "Id": "test_scare_reflection",
+    "Shape": "box",
+    "Location": {
+      "X": -150,
+      "Y": 390,
+      "Z": 130
+    },
+    "BoxExtent": {
+      "X": 100,
+      "Y": 100,
+      "Z": 130
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"scare\",\"id\":\"test_reflection\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
+    "Name": "test_room__test_scare_steps",
+    "Scene": "test_room",
+    "Id": "test_scare_steps",
+    "Shape": "box",
+    "Location": {
+      "X": -335,
+      "Y": 220,
+      "Z": 130
+    },
+    "BoxExtent": {
+      "X": 55,
+      "Y": 70,
+      "Z": 130
+    },
+    "After": 0,
+    "Once": true,
+    "Condition": "",
+    "Actions": "[{\"do\":\"scare\",\"id\":\"test_steps\"}]",
+    "OnExit": "",
+    "ConditionRow": "",
+    "ActionCount": 1,
+    "OnExitCount": 0
+  },
+  {
     "Name": "p1__p1_closet",
     "Scene": "p1",
     "Id": "p1_closet",

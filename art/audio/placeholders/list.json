@@ -812,6 +812,76 @@
    "lufsS": -22,
    "peakDb": -12.5,
    "sha1": "6cffc55c4167e6282d269542fc7d76056dd6023f"
+  },
+  {
+   "id": "sfx.suit.hum",
+   "synth": "suitHum",
+   "loop": true,
+   "seconds": 6.3,
+   "lufsM": -20.2,
+   "lufsS": -21,
+   "peakDb": -13.8,
+   "sha1": "6761b34c0d306458c1161069f25278419c10f9a8"
+  },
+  {
+   "id": "sfx.suit.on",
+   "synth": "suitOn",
+   "loop": false,
+   "seconds": 1.3,
+   "lufsM": -21,
+   "lufsS": -28.1,
+   "peakDb": -11,
+   "sha1": "1e059f5c1ff0950d55d2e14c26c06681e9562b00"
+  },
+  {
+   "id": "sfx.suit.off",
+   "synth": "tvOff",
+   "loop": false,
+   "seconds": 0.55,
+   "lufsM": -22.1,
+   "lufsS": -30.9,
+   "peakDb": -7.6,
+   "sha1": "712a25920bdbeb7d7692de1c0db8fdf1b3cc4767"
+  },
+  {
+   "id": "sfx.suit.flicker",
+   "synth": "crackle",
+   "loop": false,
+   "seconds": 0.5,
+   "lufsM": -19.4,
+   "lufsS": -28.1,
+   "peakDb": -4.7,
+   "sha1": "219994f3c70dbb0f915a28a91b8b5abc4dca7297"
+  },
+  {
+   "id": "sfx.scare.slam",
+   "synth": "glassSlam",
+   "loop": false,
+   "seconds": 1.5,
+   "lufsM": -13,
+   "lufsS": -21.8,
+   "peakDb": -3.4,
+   "sha1": "bf9326e08e38885d2f705943f6c5b9e41e4db27b"
+  },
+  {
+   "id": "sfx.scare.step",
+   "synth": "stalkerStep",
+   "loop": false,
+   "seconds": 0.5,
+   "lufsM": -22,
+   "lufsS": -30.8,
+   "peakDb": -7.5,
+   "sha1": "d84b677b5b3b296c265f01276fdf6928ef3d5ee0"
+  },
+  {
+   "id": "sfx.scare.arc",
+   "synth": "arcBuzz",
+   "loop": true,
+   "seconds": 6.55,
+   "lufsM": -14.1,
+   "lufsS": -17,
+   "peakDb": -5.8,
+   "sha1": "d4a8d19cf8855229c1015ce61d0cee073221de3c"
   }
  ]
 }

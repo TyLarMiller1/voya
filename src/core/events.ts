@@ -1,5 +1,5 @@
 import type { GameState, Surface } from './types';
-import type { ScareId } from '../data/schema';
+import type { ScareId, ScareKind } from '../data/schema';
 import type { SettingsData } from './Settings';
 
 /** The single list of event names and payloads. */
@@ -30,8 +30,14 @@ export interface GameEvents {
   'stealth:spotted': Record<string, never>;
   'chase:caught': Record<string, never>;
   'save:written': { scene: string; checkpoint: string | null };
-  /** A scene trigger asked for a scare from the library (Phase 4 plays it). */
+  /** A trigger (or a cutscene emit) asked for a scare from the library: ScareSystem plays it (once). */
   'scare:play': { id: ScareId; payload?: unknown };
+  /** A scare of the library started (ScareSystem). */
+  'scare:start': { id: ScareId; kind: ScareKind; jump: boolean };
+  /** A scare ended: `completed` false when it was stopped (scene exit, QUIT TO TITLE). */
+  'scare:end': { id: ScareId; kind: ScareKind; completed: boolean };
+  /** Leah's suit screen switched on or off (SuitOverlay); `auto`: by itself. */
+  'suit:power': { on: boolean; auto: boolean };
   /** The game paused (menu up, tab hidden, GL context lost) or resumed. */
   'game:paused': { paused: boolean; reason: 'menu' | 'hidden' | 'context' };
   /** Free-form events fired from JSON ("do": "emit"). */

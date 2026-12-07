@@ -66,7 +66,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"Location\":{\"X\":430,\"Y\":-25,\"Z\":0},\"Yaw\":0}"
+    "Payload": "{\"Location\":{\"X\":430,\"Y\":-25,\"Z\":0},\"Yaw\":0}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0000_actor",
@@ -135,7 +137,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0000_camera",
@@ -204,7 +208,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0000_music",
@@ -273,7 +279,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0000_sound",
@@ -342,7 +350,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0000_post",
@@ -411,7 +421,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0000_post_2",
@@ -480,7 +492,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0390_sound",
@@ -549,7 +563,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0450_emit",
@@ -618,7 +634,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"Offset\":{\"X\":-50,\"Y\":30,\"Z\":235},\"reach\":1.7,\"power\":5.5,\"color\":\"#ffb478\",\"follow\":0}"
+    "Payload": "{\"Offset\":{\"X\":-50,\"Y\":30,\"Z\":235},\"reach\":1.7,\"power\":5.5,\"color\":\"#ffb478\",\"follow\":0}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0450_camera",
@@ -687,7 +705,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0450_sound",
@@ -756,7 +776,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0570_sound",
@@ -825,7 +847,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0630_emit",
@@ -894,7 +918,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"Offset\":{\"X\":50,\"Y\":0,\"Z\":180},\"reach\":0.85,\"power\":1.6,\"color\":\"#a8d8cc\",\"follow\":1,\"tube\":0.35}"
+    "Payload": "{\"Offset\":{\"X\":50,\"Y\":0,\"Z\":180},\"reach\":0.85,\"power\":1.6,\"color\":\"#a8d8cc\",\"follow\":1,\"tube\":0.35}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0630_camera",
@@ -963,7 +989,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0660_line",
@@ -1032,7 +1060,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0860_sound",
@@ -1101,7 +1131,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0920_emit",
@@ -1170,7 +1202,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0920_camera",
@@ -1239,7 +1273,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_0920_sound",
@@ -1308,7 +1344,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_1040_flag",
@@ -1377,7 +1415,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_1040_objective",
@@ -1446,7 +1486,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_1060_camera",
@@ -1515,7 +1557,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_1060_sound",
@@ -1584,7 +1628,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_1060_music",
@@ -1653,7 +1699,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_1060_post",
@@ -1722,7 +1770,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "test_corridor_1060_post_2",
@@ -1791,7 +1841,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0000_emit",
@@ -1860,7 +1912,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0000_actor",
@@ -1929,7 +1983,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0000_actor_2",
@@ -1998,7 +2054,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_pov",
@@ -2067,7 +2125,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0000_music",
@@ -2136,7 +2196,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0000_post",
@@ -2205,7 +2267,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0050_line",
@@ -2274,7 +2338,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0300_sound",
@@ -2343,7 +2409,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_single",
@@ -2412,7 +2480,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0700_emit",
@@ -2481,7 +2551,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_crack",
@@ -2550,7 +2622,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0830_sound",
@@ -2619,7 +2693,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0840_objective",
@@ -2688,7 +2764,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0840_flag",
@@ -2757,7 +2835,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0840_emit",
@@ -2826,7 +2906,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0840_camera",
@@ -2895,7 +2977,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0840_music",
@@ -2964,7 +3048,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p1_closet_0840_post",
@@ -3033,7 +3119,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0000_fade",
@@ -3102,7 +3190,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0000_emit",
@@ -3171,7 +3261,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0000_actor",
@@ -3240,7 +3332,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0000_actor_2",
@@ -3309,7 +3403,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0000_post",
@@ -3378,7 +3474,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0000_post_2",
@@ -3447,7 +3545,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_bedroom_push",
@@ -3516,7 +3616,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0090_fade",
@@ -3585,7 +3687,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0560_sound",
@@ -3654,7 +3758,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0640_sound",
@@ -3723,7 +3829,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0720_sound",
@@ -3792,7 +3900,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0720_emit",
@@ -3861,7 +3971,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0900_actor",
@@ -3930,7 +4042,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0900_actor_2",
@@ -3999,7 +4113,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0900_sound",
@@ -4068,7 +4184,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_0900_emit",
@@ -4137,7 +4255,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_okoye_in",
@@ -4206,7 +4326,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_1240_emit",
@@ -4275,7 +4397,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_1260_actor",
@@ -4344,7 +4468,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_okoye_single",
@@ -4413,7 +4539,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_1300_line",
@@ -4482,7 +4610,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_leah_up",
@@ -4551,7 +4681,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_1760_line",
@@ -4620,7 +4752,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_okoye_close",
@@ -4689,7 +4823,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_2220_line",
@@ -4758,7 +4894,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_2560_emit",
@@ -4827,7 +4965,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_2560_sound",
@@ -4896,7 +5036,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_look_past",
@@ -4965,7 +5107,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_dead_sets_cut",
@@ -5034,7 +5178,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_dead_sets",
@@ -5103,7 +5249,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_3360_fade",
@@ -5172,7 +5320,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_morning_3360_emit",
@@ -5241,7 +5391,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_title_0000_fade",
@@ -5310,7 +5462,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_title_black",
@@ -5379,7 +5533,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_title_title_bed",
@@ -5448,7 +5604,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_title_title_hit",
@@ -5517,7 +5675,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_title_0060_emit",
@@ -5586,7 +5746,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_title_0100_card",
@@ -5655,7 +5817,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_title_0600_card",
@@ -5724,7 +5888,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_title_0960_card",
@@ -5793,7 +5959,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_title_1420_card",
@@ -5862,7 +6030,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_title_1540_emit",
@@ -5931,7 +6101,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "p2_title_title_bed_out",
@@ -6000,7 +6172,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_0000_emit",
@@ -6069,7 +6243,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_0000_actor",
@@ -6138,7 +6314,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_title",
@@ -6207,7 +6385,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_stove",
@@ -6276,7 +6456,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_0220_fade",
@@ -6345,7 +6527,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_dana_glance",
@@ -6414,7 +6598,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"who\":\"dana\",\"Location\":{\"X\":-250,\"Y\":262,\"Z\":155}}"
+    "Payload": "{\"who\":\"dana\",\"Location\":{\"X\":-250,\"Y\":262,\"Z\":155}}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_0500_sound",
@@ -6483,7 +6669,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_dana_back",
@@ -6552,7 +6740,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"who\":\"dana\"}"
+    "Payload": "{\"who\":\"dana\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_room",
@@ -6621,7 +6811,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_june_run",
@@ -6690,7 +6882,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_milo_door",
@@ -6759,7 +6953,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"who\":\"milo\",\"Location\":{\"X\":-250,\"Y\":262,\"Z\":150}}"
+    "Payload": "{\"who\":\"milo\",\"Location\":{\"X\":-250,\"Y\":262,\"Z\":150}}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_peter_door",
@@ -6828,7 +7024,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"who\":\"peter\",\"Location\":{\"X\":-250,\"Y\":262,\"Z\":155}}"
+    "Payload": "{\"who\":\"peter\",\"Location\":{\"X\":-250,\"Y\":262,\"Z\":155}}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_0860_sound",
@@ -6897,7 +7095,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_door_swing",
@@ -6966,7 +7166,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_greet",
@@ -7035,7 +7237,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_door",
@@ -7104,7 +7308,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_door_shut",
@@ -7173,7 +7379,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_1180_camera",
@@ -7242,7 +7450,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_1180_objective",
@@ -7311,7 +7521,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_opening_settle",
@@ -7380,7 +7592,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_fridge_0000_emit",
@@ -7449,7 +7663,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_fridge_key_on",
@@ -7518,7 +7734,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"light\":\"badge_key\"}"
+    "Payload": "{\"light\":\"badge_key\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_fridge_badge",
@@ -7587,7 +7805,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_fridge_0480_camera",
@@ -7656,7 +7876,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_fridge_0480_flag",
@@ -7725,7 +7947,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_fridge_key_off",
@@ -7794,7 +8018,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_badge_key_on",
@@ -7863,7 +8089,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"light\":\"badge_key\"}"
+    "Payload": "{\"light\":\"badge_key\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_badge_badge",
@@ -7932,7 +8160,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_badge_0360_camera",
@@ -8001,7 +8231,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_badge_0360_flag",
@@ -8070,7 +8302,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_badge_key_off",
@@ -8139,7 +8373,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_0000_emit",
@@ -8208,7 +8444,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_0000_actor",
@@ -8277,7 +8515,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_0000_actor_2",
@@ -8346,7 +8586,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_0030_card",
@@ -8415,7 +8657,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_wide",
@@ -8484,7 +8728,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_0240_fade",
@@ -8553,7 +8799,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_two_shot",
@@ -8622,7 +8870,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_0680_line",
@@ -8691,7 +8941,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_leah_ots",
@@ -8760,7 +9012,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_leah_uneasy",
@@ -8829,7 +9083,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"who\":\"leah\",\"expr\":\"fear\"}"
+    "Payload": "{\"who\":\"leah\",\"expr\":\"fear\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_1010_line",
@@ -8898,7 +9154,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_peter_single",
@@ -8967,7 +9225,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_leah_settle",
@@ -9036,7 +9296,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"who\":\"leah\",\"expr\":\"neutral\"}"
+    "Payload": "{\"who\":\"leah\",\"expr\":\"neutral\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_peter_tease",
@@ -9105,7 +9367,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"who\":\"peter\",\"expr\":\"smile\"}"
+    "Payload": "{\"who\":\"peter\",\"expr\":\"smile\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_peter_key",
@@ -9174,7 +9438,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"light\":\"step_peter_key\"}"
+    "Payload": "{\"light\":\"step_peter_key\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_1460_line",
@@ -9243,7 +9509,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_peter_folks",
@@ -9312,7 +9580,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"who\":\"peter\",\"expr\":\"sad\"}"
+    "Payload": "{\"who\":\"peter\",\"expr\":\"sad\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_1870_line",
@@ -9381,7 +9651,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_leah_close",
@@ -9450,7 +9722,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_leah_key",
@@ -9519,7 +9793,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"light\":\"step_leah_key\"}"
+    "Payload": "{\"light\":\"step_leah_key\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_leah_hurt",
@@ -9588,7 +9864,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"who\":\"leah\",\"expr\":\"sad\"}"
+    "Payload": "{\"who\":\"leah\",\"expr\":\"sad\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_2580_line",
@@ -9657,7 +9935,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_leah_key_off",
@@ -9726,7 +10006,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{}"
+    "Payload": "{}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_two_shot_nudge",
@@ -9795,7 +10077,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_2880_line",
@@ -9864,7 +10148,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_3020_emit",
@@ -9933,7 +10219,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_peter_nudge",
@@ -10002,7 +10290,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"who\":\"peter\",\"expr\":\"smile\"}"
+    "Payload": "{\"who\":\"peter\",\"expr\":\"smile\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_3040_line",
@@ -10071,7 +10361,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_leah_smile",
@@ -10140,7 +10432,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"who\":\"leah\",\"expr\":\"smile\"}"
+    "Payload": "{\"who\":\"leah\",\"expr\":\"smile\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_3790_emit",
@@ -10209,7 +10503,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_pull_out",
@@ -10278,7 +10574,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_3800_line",
@@ -10347,7 +10645,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_4_back_step_4200_fade",
@@ -10416,7 +10716,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0000_fade",
@@ -10485,7 +10787,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_lying",
@@ -10554,7 +10858,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0000_post",
@@ -10623,7 +10929,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0000_post_2",
@@ -10692,7 +11000,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0000_post_3",
@@ -10761,7 +11071,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0090_fade",
@@ -10830,7 +11142,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0120_post",
@@ -10899,7 +11213,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0120_post_2",
@@ -10968,7 +11284,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0120_post_3",
@@ -11037,7 +11355,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0240_fade",
@@ -11106,7 +11426,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0275_fade",
@@ -11175,7 +11497,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0395_fade",
@@ -11244,7 +11568,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0420_fade",
@@ -11313,7 +11639,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_turn_to_tv",
@@ -11382,7 +11710,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0665_fade",
@@ -11451,7 +11781,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_sit_up",
@@ -11520,7 +11852,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0675_sound",
@@ -11589,7 +11923,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0680_emit",
@@ -11658,7 +11994,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_0690_fade",
@@ -11727,7 +12065,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_wake_stand",
@@ -11796,7 +12136,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_photo_look_closer",
@@ -11865,7 +12207,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_photo_back",
@@ -11934,7 +12278,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_to_locks",
@@ -12003,7 +12349,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_arms_upper",
@@ -12072,7 +12420,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"take\":\"A_LeahArms_TurnLock\",\"Location\":{\"X\":-235,\"Y\":130,\"Z\":142},\"from\":0.07,\"fade\":0.25}"
+    "Payload": "{\"take\":\"A_LeahArms_TurnLock\",\"Location\":{\"X\":-235,\"Y\":130,\"Z\":142},\"from\":0.07,\"fade\":0.25}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_0090_emit",
@@ -12141,7 +12491,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"lock\":\"upper\"}"
+    "Payload": "{\"lock\":\"upper\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_0090_sound",
@@ -12210,7 +12562,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_arms_lower",
@@ -12279,7 +12633,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"take\":\"A_LeahArms_TurnLock\",\"Location\":{\"X\":-232,\"Y\":130,\"Z\":102},\"from\":0.17,\"fade\":0.3}"
+    "Payload": "{\"take\":\"A_LeahArms_TurnLock\",\"Location\":{\"X\":-232,\"Y\":130,\"Z\":102},\"from\":0.17,\"fade\":0.3}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_0150_emit",
@@ -12348,7 +12704,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"lock\":\"lower\"}"
+    "Payload": "{\"lock\":\"lower\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_0150_sound",
@@ -12417,7 +12775,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_arms_chain",
@@ -12486,7 +12846,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"take\":\"A_LeahArms_PullChain\",\"Location\":{\"X\":-235,\"Y\":126,\"Z\":162},\"from\":0.17,\"fade\":0.3}"
+    "Payload": "{\"take\":\"A_LeahArms_PullChain\",\"Location\":{\"X\":-235,\"Y\":126,\"Z\":162},\"from\":0.17,\"fade\":0.3}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_0210_emit",
@@ -12555,7 +12917,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"lock\":\"chain\"}"
+    "Payload": "{\"lock\":\"chain\"}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_0210_sound",
@@ -12624,7 +12988,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_to_photo",
@@ -12693,7 +13059,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_arms_photo",
@@ -12762,7 +13130,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"take\":\"A_LeahArms_TouchFrame\",\"Location\":{\"X\":-239,\"Y\":60,\"Z\":147},\"fade\":0.3}"
+    "Payload": "{\"take\":\"A_LeahArms_TouchFrame\",\"Location\":{\"X\":-239,\"Y\":60,\"Z\":147},\"fade\":0.3}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_0400_emit",
@@ -12831,7 +13201,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_0400_sound",
@@ -12900,7 +13272,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_to_door",
@@ -12969,7 +13343,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_arms_door",
@@ -13038,7 +13414,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"take\":\"A_LeahArms_TurnLock\",\"Location\":{\"X\":-233,\"Y\":132,\"Z\":100},\"fade\":0.3}"
+    "Payload": "{\"take\":\"A_LeahArms_TurnLock\",\"Location\":{\"X\":-233,\"Y\":132,\"Z\":100},\"fade\":0.3}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_door_open",
@@ -13107,7 +13485,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_door_sound",
@@ -13176,7 +13556,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_step_back",
@@ -13245,7 +13627,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_step_creak",
@@ -13314,7 +13698,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1_leave_out",
@@ -13383,7 +13769,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b_enter_at_door",
@@ -13452,7 +13840,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b_enter_storefront",
@@ -13521,7 +13911,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b_enter_into_cut",
@@ -13590,7 +13982,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b_enter_glass",
@@ -13659,7 +14053,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b_enter_latch",
@@ -13728,7 +14124,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b_enter_out",
@@ -13797,7 +14195,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_1b_enter_to_shop",
@@ -13866,7 +14266,9 @@
     "Spawn": "",
     "FadeOut": 0,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_window",
@@ -13935,7 +14337,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_0000_sound",
@@ -14004,7 +14408,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_0000_emit",
@@ -14073,7 +14479,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"seconds\":5}"
+    "Payload": "{\"seconds\":5}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_0100_sound",
@@ -14142,7 +14550,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_0200_sound",
@@ -14211,7 +14621,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_0300_sound",
@@ -14280,7 +14692,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_0400_sound",
@@ -14349,7 +14763,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_0500_sound",
@@ -14418,7 +14834,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_toneIn",
@@ -14487,7 +14905,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_figure",
@@ -14556,7 +14976,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_0600_sound",
@@ -14625,7 +15047,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_0700_sound",
@@ -14694,7 +15118,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_0800_sound",
@@ -14763,7 +15189,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_toBlack",
@@ -14832,7 +15260,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_roomOut",
@@ -14901,7 +15331,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": "{\"seconds\":1.6}"
+    "Payload": "{\"seconds\":1.6}",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_0900_sound",
@@ -14970,7 +15402,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_lastTick",
@@ -15039,7 +15473,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_2_dusk_1050_flag",
@@ -15108,7 +15544,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_5_open_0000_fade",
@@ -15177,7 +15615,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_5_open_0000_actor",
@@ -15246,7 +15686,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_5_open_street",
@@ -15315,7 +15757,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_5_open_title",
@@ -15384,7 +15828,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_5_open_card_hit",
@@ -15453,7 +15899,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_5_open_fade_in",
@@ -15522,7 +15970,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_5_open_cut_tone",
@@ -15591,7 +16041,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_5_open_room",
@@ -15660,7 +16112,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_5_open_eyes",
@@ -15729,7 +16183,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_6_open_0000_fade",
@@ -15798,7 +16254,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_6_open_0000_actor",
@@ -15867,7 +16325,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_6_open_street",
@@ -15936,7 +16396,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_6_open_later",
@@ -16005,7 +16467,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_6_open_card_hit",
@@ -16074,7 +16538,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_6_open_fade_in",
@@ -16143,7 +16609,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_6_open_cut_tone",
@@ -16212,7 +16680,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_6_open_room",
@@ -16281,7 +16751,9 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   },
   {
     "Name": "1_6_open_eyes",
@@ -16350,6 +16822,8 @@
     "Spawn": "",
     "FadeOut": -1,
     "FadeIn": -1,
-    "Payload": ""
+    "Payload": "",
+    "On": false,
+    "Auto": false
   }
 ]

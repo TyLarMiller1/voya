@@ -126,3 +126,13 @@ sfx.tuning.lock,,SW_Sfx_Tuning_Lock,S_Sfx_Tuning_Lock,sfx,SC_SFX,False,True,0.02
 sfx.suit.burst,,SW_Sfx_Suit_Burst,S_Sfx_Suit_Burst,sfx,SC_SFX,False,True,0.03,1,sfx.suit.burst,synth,suitBurst,,-15,-21.7,-7.7
 sfx.suit.warn,,SW_Sfx_Suit_Warn,S_Sfx_Suit_Warn,sfx,SC_SFX,False,True,0.03,1,sfx.suit.warn,synth,suitWarn,,-22,-30.3,-8.3
 sfx.phone.buzz,,SW_Sfx_Phone_Buzz,S_Sfx_Phone_Buzz,sfx,SC_SFX,False,True,0.02,1,sfx.phone.buzz,synth,phoneBuzz,,-16.2,-22,-12.5
+sfx.suit.hum,,SW_Sfx_Suit_Hum,S_Sfx_Suit_Hum,sfx,SC_SFX,True,False,0,0,,synth,suitHum,,-20.2,-21,-13.8
+sfx.suit.on,,SW_Sfx_Suit_On,S_Sfx_Suit_On,sfx,SC_SFX,False,True,0.03,1,sfx.suit.on,synth,suitOn,,-21,-28.1,-11
+sfx.suit.off,,SW_Sfx_Suit_Off,S_Sfx_Suit_Off,sfx,SC_SFX,False,True,0.03,1,sfx.suit.off,synth,tvOff,,-22.1,-30.9,-7.6
+sfx.suit.flicker,,SW_Sfx_Suit_Flicker,S_Sfx_Suit_Flicker,sfx,SC_SFX,False,True,0.06,2,,synth,crackle,,-19.4,-28.1,-4.7
+sfx.scare.slam,,SW_Sfx_Scare_Slam,S_Sfx_Scare_Slam,sfx,SC_SFX,False,True,0.03,0.5,sfx.scare.slam,synth,glassSlam,,-13,-21.8,-3.4
+sfx.scare.step,,SW_Sfx_Scare_Step,S_Sfx_Scare_Step,sfx,SC_SFX,False,True,0.05,1.5,,synth,stalkerStep,,-22,-30.8,-7.5
+sfx.scare.arc,,SW_Sfx_Scare_Arc,S_Sfx_Scare_Arc,sfx,SC_SFX,True,False,0,0,sfx.scare.arc,synth,arcBuzz,,-14.1,-17,-5.8
+sfx.scare.cutout,,SW_Sfx_Scare_Cutout,S_Sfx_Scare_Cutout,sfx,SC_SFX,False,False,0,0,sfx.scare.cutout,silence,,,0,0,0
+sfx.scare.steps,,SW_Sfx_Scare_Steps,S_Sfx_Scare_Steps,sfx,SC_SFX,False,False,0,0,sfx.scare.steps,silence,,,0,0,0
+sfx.scare.steps.stop,,SW_Sfx_Scare_Steps_Stop,S_Sfx_Scare_Steps_Stop,sfx,SC_SFX,False,False,0,0,sfx.scare.steps.stop,silence,,,0,0,0
