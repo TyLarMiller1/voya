@@ -15,7 +15,8 @@ import { ThreatPresence } from './shared/ThreatPresence';
 import { Rain, buildGlowMeshes, flushGlow, setGlowQuad } from './curfew/nightDressing';
 import type { GlowMesh } from './curfew/nightDressing';
 import { DoorReflection } from './curfew/doorGlass';
-import { SuitLink } from './curfew/suitLink';
+import { SCARE_ASSETS } from '../scares/ScareSystem';
+import { SUIT_ASSETS } from '../suit/SuitOverlay';
 
 /**
  * 1.3 Curfew Walk (script 1.3). Dusk into night: Leah walks home from Okoye's the long way
@@ -48,8 +49,8 @@ import { SuitLink } from './curfew/suitLink';
  *    never move), "[Curfew sirens wail across the city]". The traffic goes; lit windows go dark
  *    one by one along the street (sets.json glow `windows_curfew`).
  *  - The suit switches on by itself (suitAfterSirens later): ctx.suit.switchOn({ auto: true }),
- *    the overlay's first appearance; "[Her suit switches itself on]". Without a suit system the
- *    scene plays a stand-in (a static burst on the picture settling to a faint edge).
+ *    the overlay's first appearance (SuitOverlay: two false starts, the tube opening, its hum,
+ *    captioned). ThreatPresence feeds it the figure's distance (setThreat).
  *  - Peter calls (callAfterSuit later; dialogue `1_3_call`, the script's lines word for word).
  *    The line "There's a guy just standing in the alley on Harlow." waits for flag
  *    `1_3_saw_figure`.
@@ -70,8 +71,8 @@ import { SuitLink } from './curfew/suitLink';
  *    Jump 1, the reflection. The glass in her door (SM_DoorGlass_Street) reflects the street
  *    behind her (curfew/doorGlass.ts: a planar reflection, her own dark shape in it). The suit's
  *    static drops to silence (glassBeat), then the figure is in the glass right behind her
- *    shoulder: the sting (scares.json `1_3_door_reflection`, jump: through ctx.scares; without
- *    it the scene plays the sting itself). glassHold later she whips round (turnSeconds): the
+ *    shoulder: the sting (scares.json `1_3_door_reflection`, kind reflection, jump: ctx.scares
+ *    masks the figure onto the glass, target `1_3_door_glass`). glassHold later she whips round (turnSeconds): the
  *    street is empty, only the sirens (emptyHold). She turns back, the door opens, black, the
  *    door shuts behind her, blackHold of silence, and advance() to 1.4, which opens on black
  *    with its own title card ("Sunday Dinner"): night to Sunday is a cut through black.
@@ -96,7 +97,12 @@ import { SuitLink } from './curfew/suitLink';
  */
 
 const THREAT_OWNER = '1_3.figure';
-const SUIT_STAND_IN = '1_3.suit';
+/** Jump 1 (scares.json): the reflection in her door, and the target it acts on. */
+const DOOR_SCARE = '1_3_door_reflection';
+const DOOR_TARGET = '1_3_door_glass';
+/** The glass's size (SM_DoorGlass_Street: 0.64 x 0.7 m). */
+const GLASS_W = 0.64;
+const GLASS_H = 0.7;
 const LOCK_OWNER = 'scene:1_3';
 /** Seen: the figure's chest within this much of the view's centre (NDC). */
 const SEEN_FRAME = 0.8;
@@ -133,14 +139,17 @@ const _dir = new THREE.Vector3();
 const _fogDusk = new THREE.Color();
 const _fogNight = new THREE.Color();
 const _bgDusk = new THREE.Color();
+/** Her door faces the street (west). */
+const DOOR_NORMAL = new THREE.Vector3(-1, 0, 0);
 
 export default class CurfewWalk extends BaseScene {
   readonly assets = [
     ...this.setAssets('curfew_route'),
     'model.figure', 'model.leah',
     'amb.rain.distant', 'amb.street.wind', 'amb.street.traffic', 'sfx.siren.distant', 'sfx.buzz.tube', 'sfx.shop.door',
-    'sfx.static.suit', 'sfx.suit.warn', 'sfx.scare.sting', 'sfx.door.shut', 'sfx.1_3.keys', 'sfx.1_3.door_open',
+    'sfx.static.suit', 'sfx.door.shut', 'sfx.1_3.keys', 'sfx.1_3.door_open',
     'sfx.footstep.concrete', 'sfx.footstep.water', 'sfx.voice.murmur', 'sfx.phone.ring', 'sfx.phone.pickup', 'amb.phone.line',
+    ...SUIT_ASSETS, ...SCARE_ASSETS,
   ];
 
   // drawing
@@ -207,8 +216,6 @@ export default class CurfewWalk extends BaseScene {
   private sirens: { h: AudioHandle | null; vol: number }[] = [];
   private traffic: AudioHandle | null = null;
   private trafficVol = 0;
-  private standIn = 0;
-  private standInT = -1;
   /** The door beat's look (yaw, s): a scripted turn. */
   private turnFrom = 0;
   private turnTo = 0;
@@ -219,12 +226,10 @@ export default class CurfewWalk extends BaseScene {
   /** The figure was in the glass (debug, smoke). */
   glassShown = false;
 
-  private readonly link: SuitLink;
   private readonly tune: Record<string, number> = {};
 
   constructor(ctx: GameContext) {
     super('1_3', ctx);
-    this.link = new SuitLink(ctx);
   }
 
   private tv(key: string, fallback: number): number {
@@ -329,7 +334,7 @@ export default class CurfewWalk extends BaseScene {
     const gm = g?.emits[0];
     if (gm && this.mirror) {
       const centre = g!.sockets.get('Glass') ?? new THREE.Vector3(...this.mark('door_glass').pos);
-      this.mirror.attach(gm, centre, new THREE.Vector3(-1, 0, 0));
+      this.mirror.attach(gm, centre, DOOR_NORMAL);
     }
 
     // night light on the wet street and in the windows (sets.json curfew_route glows, variant night)
@@ -352,6 +357,7 @@ export default class CurfewWalk extends BaseScene {
     const fr = this.mark('figure_reflection');
     this.figAlley = this.addModel('model.figure', fa.pos, fa.yaw, { name: 'figure_alley' });
     this.figNext = this.addModel('model.figure', fn.pos, fn.yaw, { name: 'figure_next' });
+    // the figure in her door's glass (the scare library poses it, masked to the glass)
     this.figGlass = this.addModel('model.figure', fr.pos, fr.yaw, { name: 'figure_glass' });
     for (const f of [this.figAlley, this.figNext, this.figGlass]) {
       f.visible = false;
@@ -374,10 +380,7 @@ export default class CurfewWalk extends BaseScene {
       if (m.isMesh && (m.name === 'screen_front' || m.name === 'screen_back')) this.leahScreens.push(this.liveScreen(m, undefined, LEAH_SCREEN_OFF, LEAH_SCREEN_TINT));
     });
     this.playIdle(this.leahBody);
-    if (this.mirror) {
-      this.mirror.extras.push(this.leahBody);
-      this.mirror.setFigure(this.figGlass);
-    }
+    this.mirror?.extras.push(this.leahBody);
 
     // people's cull records: the two street figures on their marks
     this.peopleRec = new Float64Array(2 * CULL_STRIDE);
@@ -400,8 +403,6 @@ export default class CurfewWalk extends BaseScene {
     this.sirensAt = this.suitOnAt = this.callAt = -1;
     this.suitOn = this.callStarted = this.glassShown = false;
     this.sirens = [];
-    this.standIn = 0;
-    this.standInT = -1;
     this.turnT = -1;
     this.exitRequested = null;
     this.figAt = 0;
@@ -410,7 +411,13 @@ export default class CurfewWalk extends BaseScene {
     this.winDone = 0;
     this.figAlley.visible = this.figNext.visible = false;
     this.hideFigureCollider();
-    if (this.mirror) this.mirror.figure = false;
+    this.figGlass.visible = false;
+    // Jump 1's glass for the scare library: its centre a hair in front of the reflection (the mask quad never fights it)
+    const gc = this.mirror?.glassCentre ?? new THREE.Vector3(...this.mark('door_glass').pos);
+    ctx.scares.target(DOOR_TARGET, {
+      glass: { center: gc.clone().addScaledVector(DOOR_NORMAL, 0.004), normal: DOOR_NORMAL.clone(), width: GLASS_W, height: GLASS_H },
+      figure: this.figGlass,
+    });
     for (const m of this.leahScreens) this.screenGain(m, LEAH_SCREEN_OFF);
     _fogDusk.set(this.def.environment?.fog.color ?? '#232e3c');
     _bgDusk.set(this.def.environment?.background ?? '#232e3c');
@@ -483,46 +490,15 @@ export default class CurfewWalk extends BaseScene {
     this.traffic?.setVolume(0, quiet ? 0.5 : 6);
   }
 
-  /** Her suit switches itself on: the overlay's first appearance (or the stand-in burst). */
+  /** Her suit switches itself on: the overlay's first appearance. */
   private switchSuitOn(ctx: GameContext, quiet: boolean): void {
     if (this.suitOn) return;
     this.suitOn = true;
     for (const m of this.leahScreens) this.screenGain(m, LEAH_SCREEN_ON);
-    if (this.link.hasSuit) this.link.switchOn(true);
-    else if (!quiet) {
-      // stand-in: the screen's static floods the picture and settles to a faint edge
-      this.standInT = 0;
-      ctx.audio.play('sfx.suit.warn', { volume: 0.9, noCaption: true });
-    } else this.setStandIn(ctx, this.tv('suitIdle', 0.03));
-    if (!quiet) {
-      ctx.audio.caption('sfx.1_3.suit_on');
-      this.callAt = this.t + this.tv('callAfterSuit', 4.5);
-    }
-  }
-
-  private setStandIn(ctx: GameContext, v: number): void {
-    if (Math.abs(v - this.standIn) < 0.0005) return;
-    this.standIn = v;
-    ctx.renderer.setStatic(SUIT_STAND_IN, v);
-  }
-
-  /** The stand-in switch-on: up in 0.12 s, a ragged hold, down to the idle edge over 1.4 s. */
-  private updateStandIn(dt: number, ctx: GameContext): void {
-    if (this.standInT < 0) return;
-    this.standInT += dt;
-    const k = this.standInT;
-    const peak = this.tv('suitBurst', 0.5);
-    const idle = this.tv('suitIdle', 0.03);
-    const calm = ctx.settings.get('reduceFlashing');
-    let v: number;
-    if (k < 0.12) v = peak * (calm ? 0.5 : 1) * (k / 0.12);
-    else if (k < 0.5) v = peak * (calm ? 0.5 : 0.8 + 0.2 * Math.sin(k * 61));
-    else if (k < 1.9) v = idle + (peak * (calm ? 0.5 : 1) - idle) * (1 - (k - 0.5) / 1.4) ** 2;
-    else {
-      v = idle;
-      this.standInT = -1;
-    }
-    this.setStandIn(ctx, v);
+    // the overlay's first appearance: it switches itself on (two false starts, the tube opening,
+    // its hum; SuitOverlay captions it); a checkpoint on Cutler finds it already on
+    ctx.suit.switchOn({ auto: !quiet });
+    if (!quiet) this.callAt = this.t + this.tv('callAfterSuit', 4.5);
   }
 
   private markSeen(ctx: GameContext, looked: boolean): void {
@@ -543,30 +519,23 @@ export default class CurfewWalk extends BaseScene {
     ctx.player.lookLimit = null;
     // the key; the suit drops to silence (the silence before the scare); the sirens dip
     if (!(await this.wait(this.tv('glassBeat', 1.4) * 0.45))) return;
-    this.link.drop(this.tv('glassBeat', 1.4) * 0.55 + this.tv('glassHold', 0.75) + 0.2);
-    this.setStandIn(ctx, 0);
+    ctx.suit.drop(this.tv('glassBeat', 1.4) * 0.55 + 0.15);
     for (const s of this.sirens) s.h?.setVolume(s.vol * 0.35, 0.5);
     this.traffic?.setVolume(0, 0.3);
     if (!(await this.wait(this.tv('glassBeat', 1.4) * 0.55))) return;
 
     // the figure is in the glass, right behind her
-    this.glassShown = true;
-    if (this.mirror) this.mirror.figure = true;
-    const viaLibrary = this.link.hasScares;
-    if (viaLibrary) {
-      this.link.target('1_3_door_glass', this.mirror);
-      void this.link.play('1_3_door_reflection');
-    } else {
-      ctx.audio.play('sfx.scare.sting', { scare: true, noCaption: true });
-      ctx.renderer.setStatic(SUIT_STAND_IN, ctx.settings.get('reduceFlashing') ? 0.12 : 0.3);
-    }
+    // (scares.json 1_3_door_reflection: kind reflection, jump: the sting as it shows; it shows while
+    // she looks at the glass and is gone the moment she turns away)
+    void ctx.scares.play(DOOR_SCARE).then((ran) => {
+      if (ran) this.glassShown = true;
+    });
+    this.glassShown = this.figGlass.visible || this.glassShown;
     if (!(await this.wait(this.tv('glassHold', 0.75)))) return;
+    this.glassShown ||= ctx.scares.played(DOOR_SCARE);
 
     // she whips round: nothing
     this.turn(ctx, ctx.player.yaw + Math.PI, this.tv('turnSeconds', 0.34));
-    if (this.mirror) this.mirror.figure = false;
-    if (!viaLibrary) this.setStandIn(ctx, this.suitOn ? this.tv('suitIdle', 0.03) : 0);
-    else ctx.renderer.setStatic(SUIT_STAND_IN, 0);
     for (const s of this.sirens) s.h?.setVolume(s.vol, 1.2);
     if (!(await this.wait(this.tv('turnSeconds', 0.34) + 0.5))) return;
     ctx.audio.caption('sfx.1_3.nothing');
@@ -581,7 +550,7 @@ export default class CurfewWalk extends BaseScene {
     this.phase = 'out';
     ctx.audio.play('sfx.door.shut', { volume: 0.55 });
     for (const s of this.sirens) s.h?.setVolume(0, 1.4);
-    this.link.switchOff();
+    ctx.suit.switchOff();
     if (!(await this.wait(this.tv('blackHold', 1.8)))) return;
     this.exitRequested = ctx.scenes.nextInOrder(this.id) ?? 'end';
     await this.advance({ fadeOut: 0 });
@@ -617,7 +586,6 @@ export default class CurfewWalk extends BaseScene {
       this.callStarted = true;
       void ctx.dialogue.play('1_3_call');
     }
-    this.updateStandIn(dt, ctx);
     if (this.turnT >= 0) {
       this.turnT += dt;
       const k = Math.min(1, this.turnT / this.turnDur);
@@ -706,7 +674,6 @@ export default class CurfewWalk extends BaseScene {
     this.figAt = 0;
     this.hideFigureCollider();
     this.threat.release(ctx);
-    this.link.setThreat(THREAT_OWNER, null);
   }
 
   /** On screen within `margin` (NDC), within `range` m, nothing solid between. Allocation-free. */
@@ -755,7 +722,6 @@ export default class CurfewWalk extends BaseScene {
     }
     if (this.figAt !== 0) {
       this.threat.update(ctx, this.t);
-      this.link.setThreat(THREAT_OWNER, this.threat.distance);
     } else this.threat.release(ctx);
   }
 
@@ -794,7 +760,6 @@ export default class CurfewWalk extends BaseScene {
 
   exit(ctx: GameContext): void {
     this.threat.stop(ctx, 0.4);
-    this.link.setThreat(THREAT_OWNER, null);
     ctx.input.unlock(LOCK_OWNER);
     this.sirens = [];
     this.traffic = null;
@@ -810,7 +775,7 @@ export default class CurfewWalk extends BaseScene {
 
 /** The tuning keys read once at load (scenes.json 1_3 `tuning`) and their fallbacks. */
 const TUNING: [string, number][] = [
-  ['sirenRise', 5], ['suitAfterSirens', 2.8], ['callAfterSuit', 4.5], ['suitBurst', 0.5], ['suitIdle', 0.03],
+  ['sirenRise', 5], ['suitAfterSirens', 2.8], ['callAfterSuit', 4.5],
   ['windowsOutFrom', 2], ['windowsOutTo', 26], ['nightDim', 0.5], ['skyNight', 0.45], ['seenRange', 26], ['seenHold', 0.45],
   ['figurePitch', 0.93], ['figureGain', 1.15], ['rainOpacity', 0.2], ['rainVolume', 0.15], ['windVolume', 0.08],
   ['trafficVolume', 0.07], ['glassBeat', 1.4], ['glassHold', 0.75], ['turnSeconds', 0.34], ['emptyHold', 2.4], ['blackHold', 1.8],

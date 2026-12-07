@@ -8955,6 +8955,104 @@ async function sceneTriangleBudget(browser) {
 }
 
 /**
+ * 1.3 Curfew Walk (src/scenes/curfewWalk.ts): the route's landmarks in view from their marks
+ * (scaffolding, burned bus, chain-link), the budget along the route, the sirens starting at the
+ * Harlow corner, the suit switching itself on, Peter's call ringing and answered with F, Leah's
+ * alley line waiting until she has looked at the figure (then playing), the figure never moving
+ * while watched, the figure closer on Cutler, and the door: the reflection scare (a jump, the
+ * glass figure shown), the empty street when she turns, and the cut to 1.4.
+ */
+async function curfewWalk(browser) {
+  const page = await newPage(browser, '1_3');
+  const events = [];
+  await page.exposeFunction('__smokeEvent', (e) => events.push(e));
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_3`);
+  const loaded = await inPlay(page, WAIT * 2);
+  check('1.3: the curfew walk loads and fades in at Okoye\'s step', loaded && (await page.evaluate(() => window.__game.scenes.current?.id === '1_3')));
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.events.on('scare:start', (e) => window.__smokeEvent({ type: 'scare', id: e.id, jump: e.jump }));
+    g.events.on('suit:power', (e) => window.__smokeEvent({ type: 'suit', on: e.on, auto: e.auto }));
+  });
+
+  // the landmarks: named rows of sets.json curfew_route, on screen from the route's marks, nothing solid between
+  const marks = await page.evaluate(() => Object.keys(window.__game.data.scenes.scenes['1_3'].marks).filter((k) => k.startsWith('route_')));
+  check('1.3: the route is data: route_* marks for the chase (start, scaffold, alley, bus, fence, gate, door)', ['route_start', 'route_scaffold_n', 'route_alley', 'route_bus', 'route_fence', 'route_gate', 'route_door'].every((m) => marks.includes(m)), marks.join(','));
+  const views = [
+    ['scaffold_2', [46.5, 0.15, -44.5], [45.2, 2.5, -36]],
+    ['bus_burned', [40, 0.15, 19.8], [30, 1.6, 22.45]],
+    ['lot_fence_2', [22, 0.15, 25.5], [15.5, 1.2, 31]],
+  ];
+  const seen = [];
+  const budget = [];
+  for (const [row, at, look] of views) {
+    await aim(page, at, look);
+    await frames(page, 6);
+    const r = await page.evaluate(([row, look]) => {
+      const g = window.__game;
+      const p = g.data.sets.sets.curfew_route.placements.find((q) => q.name === row);
+      const cam = g.activeCamera;
+      const v = cam.position.clone();
+      cam.getWorldPosition(v);
+      const t = { x: look[0], y: look[1], z: look[2] };
+      const d = Math.hypot(t.x - v.x, t.y - v.y, t.z - v.z);
+      const dir = { x: (t.x - v.x) / d, y: (t.y - v.y) / d, z: (t.z - v.z) / d };
+      const hit = g.scenes.current.collision.raycast(v, Object.assign(v.clone(), dir), d - 1.2);
+      return { row: !!p, clear: hit === null, calls: g.renderer.info.drawCalls, tris: g.renderer.info.triangles, d: +d.toFixed(1) };
+    }, [row, look]);
+    seen.push({ row, ...r });
+    budget.push(r.calls < 150 && r.tris < 50000);
+    await shot(page, `curfew-${row}.png`);
+  }
+  check('1.3: the scaffolding, the burned-out bus and the chain-link are named rows in clear view from the route', seen.every((s) => s.row && s.clear), JSON.stringify(seen));
+  check('1.3: under 150 draw calls and 50k triangles at the landmarks', budget.every(Boolean), JSON.stringify(seen));
+
+  // sirens at the Harlow corner, then the suit switches itself on, then Peter's call rings
+  await aim(page, [51, 0.15, -41], [51, 1.6, -30]);
+  const sirens = await until(page, () => window.__game.scenes.current.sirensAt >= 0, null, WAIT);
+  const suitOn = await until(page, () => window.__game.suit.isOn, null, WAIT * 2);
+  check('1.3: the curfew sirens start at the Harlow corner and the suit switches itself on (auto)', sirens && suitOn && events.some((e) => e.type === 'suit' && e.on), JSON.stringify(events));
+  const ringing = await until(page, () => window.__game.dialogue.currentOn('phone') === '1_3_call' && window.__game.dialogue.ringing, null, WAIT * 2);
+  await page.keyboard.press('KeyF');
+  const answered = await until(page, () => window.__game.dialogue.currentLine === '1_3_010_peter', null, WAIT);
+  check("1.3: Peter's call rings after the suit comes on and F answers it", ringing && answered);
+  // she has not looked down the alley: the call holds before her alley line
+  await aim(page, [46.5, 0.15, -30], [46.5, 1.6, -45]);
+  const held = await until(page, () => window.__game.dialogue.currentOn('phone') === '1_3_call' && window.__game.dialogue.currentLine === null && window.__game.flags.get('1_3_saw_figure') !== true && window.__game.scenes.current.figAt === 1, null, WAIT * 4);
+  const before = await page.evaluate(() => window.__game.dialogue.currentLine);
+  // look at the figure: the line plays; the figure has not moved
+  const fig0 = await page.evaluate(() => { const f = window.__game.scenes.current.scene.getObjectByName('figure_alley'); return [f.position.x, f.position.z, f.rotation.y]; });
+  await aim(page, [53, 0.15, -15.2], [65.55, 1.3, -15.35]);
+  const saw = await until(page, () => window.__game.flags.get('1_3_saw_figure') === true, null, WAIT);
+  const line = await until(page, () => window.__game.dialogue.currentLine === '1_3_080_leah', null, WAIT * 2);
+  await shot(page, 'curfew-alley.png');
+  const fig1 = await page.evaluate(() => { const f = window.__game.scenes.current.scene.getObjectByName('figure_alley'); return [f.position.x, f.position.z, f.rotation.y, f.visible]; });
+  check("1.3: Leah's alley line waits for the call to reach it and for her to see the figure, then plays", held && before === null && saw && line, JSON.stringify({ held, before, saw, line }));
+  check('1.3: the alley figure stands still while watched (same place and facing)', fig1[3] && fig0[0] === fig1[0] && fig0[1] === fig1[1] && fig0[2] === fig1[2], JSON.stringify({ fig0, fig1 }));
+
+  // Cutler: the alley figure is gone; the figure is on the next street, closer
+  await aim(page, [46.5, 0.15, 23], [30, 1.6, 23]);
+  const next = await until(page, () => window.__game.scenes.current.figAt === 2, null, WAIT);
+  await aim(page, [20, 0.15, 19.6], [13.4, 1.3, 18.4]);
+  await frames(page, 6);
+  await shot(page, 'curfew-next.png');
+  check('1.3: on Cutler the figure stands on the next street, nearer her lane', next);
+
+  // the door: the key, the glass, the figure in it (a jump), the empty street, then 1.4
+  await aim(page, [6.05, 1.05, 0], [6.83, 2.05, 0]);
+  const prompt = await until(page, () => window.__game.interaction.target?.id === '1_3_door', null, WAIT);
+  await page.keyboard.press('KeyE');
+  const glass = await until(page, () => window.__game.scenes.current.scene.getObjectByName('figure_glass')?.visible === true, null, WAIT);
+  await shot(page, 'curfew-door-glass.png');
+  const turned = await until(page, () => window.__game.scenes.current.scene.getObjectByName('figure_glass')?.visible === false && window.__game.scares.played('1_3_door_reflection'), null, WAIT);
+  const out = await until(page, () => window.__game.scenes.current?.id !== '1_3' || window.__game.scenes.current.exitRequested !== null, null, WAIT * 2);
+  const jump = events.find((e) => e.type === 'scare' && e.id === '1_3_door_reflection');
+  check('1.3: at her door the figure appears in the glass (the reflection jump scare), gone when she turns, then the walk ends', prompt && glass && turned && out && !!jump && jump.jump, JSON.stringify({ prompt, glass, turned, out, jump }));
+  check('no console errors (1.3)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * `?bench` (src/core/Bench.ts; docs/perf-log.md): the performance pass starts on its own, turns a
  * full circle in each built scene and ends with a row per scene (fps, 1 % low, worst frame,
  * hitches, calls, triangles) on screen and in window.__bench. No title card, no errors.
@@ -9034,7 +9132,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, curfewWalk };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -9113,6 +9211,7 @@ const RENAMED_CHECKS = {
       await walkToWorkEnterShotClean(browser);
       await apartmentDressingForm(browser);
       await okoyeShop(browser);
+      await curfewWalk(browser);
       await okoyeBench(browser);
       await okoyeShopDusk(browser);
       await menuBackdropAndPlayTime(browser);

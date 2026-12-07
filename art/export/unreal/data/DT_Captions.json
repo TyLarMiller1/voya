@@ -448,14 +448,6 @@
     "CooldownSeconds": 0
   },
   {
-    "Name": "sfx.1_3.suit_on",
-    "Text": "[Her suit switches itself on]",
-    "Seconds": 3,
-    "Priority": "info",
-    "OncePerScene": true,
-    "CooldownSeconds": 0
-  },
-  {
     "Name": "sfx.1_3.windows",
     "Text": "[Windows go dark along the street]",
     "Seconds": 3,

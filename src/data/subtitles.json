@@ -182,7 +182,6 @@
     "sfx.apt.tv.blip": { "text": "[MUTE. The TV falls silent]", "seconds": 1.4 },
     "sfx.apt.tv.power": { "text": "[Click. POWER LOCKED]", "seconds": 1.1, "priority": "info" },
     "sfx.1_3.sirens": { "text": "[Curfew sirens wail across the city]", "seconds": 3.5, "oncePerScene": true, "priority": "info" },
-    "sfx.1_3.suit_on": { "text": "[Her suit switches itself on]", "seconds": 3, "oncePerScene": true, "priority": "info" },
     "sfx.1_3.windows": { "text": "[Windows go dark along the street]", "seconds": 3, "oncePerScene": true, "priority": "ambience" },
     "sfx.1_3.keys": { "text": "[Her key turns in the lock]", "seconds": 2, "priority": "info" },
     "sfx.1_3.door_open": { "text": "[The street door opens]", "seconds": 2, "priority": "info" },

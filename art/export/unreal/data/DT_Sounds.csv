@@ -98,7 +98,6 @@ sfx.apt.tv.blip,,SW_Sfx_Apt_Tv_Blip,S_Sfx_Apt_Tv_Blip,sfx,SC_SFX,False,True,0.03
 sfx.apt.tv.power,,SW_Sfx_Apt_Tv_Power,S_Sfx_Apt_Tv_Power,sfx,SC_SFX,False,True,0.04,1,sfx.apt.tv.power,synth,switchClick,,-30.1,-38.9,-12.6
 sfx.apt.locks.recheck,,SW_Sfx_Apt_Locks_Recheck,S_Sfx_Apt_Locks_Recheck,sfx,SC_SFX,False,False,0,0,sfx.apt.locks.recheck,silence,,,0,0,0
 sfx.1_3.sirens,,SW_Sfx_1_3_Sirens,S_Sfx_1_3_Sirens,sfx,SC_SFX,False,False,0,0,sfx.1_3.sirens,silence,,,0,0,0
-sfx.1_3.suit_on,,SW_Sfx_1_3_Suit_On,S_Sfx_1_3_Suit_On,sfx,SC_SFX,False,False,0,0,sfx.1_3.suit_on,silence,,,0,0,0
 sfx.1_3.windows,,SW_Sfx_1_3_Windows,S_Sfx_1_3_Windows,sfx,SC_SFX,False,False,0,0,sfx.1_3.windows,silence,,,0,0,0
 sfx.1_3.keys,,SW_Sfx_1_3_Keys,S_Sfx_1_3_Keys,sfx,SC_SFX,False,True,0.04,1,sfx.1_3.keys,synth,lockUnlock,,0,0,0
 sfx.1_3.door_open,,SW_Sfx_1_3_Door_Open,S_Sfx_1_3_Door_Open,sfx,SC_SFX,False,True,0.04,1,sfx.1_3.door_open,synth,frontDoorOpen,,0,0,0

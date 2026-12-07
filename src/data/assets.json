@@ -1002,7 +1002,6 @@
     "sfx.apt.tv.power": { "type": "audio", "src": null, "bus": "sfx", "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "switchClick" } },
     "sfx.apt.locks.recheck": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
     "sfx.1_3.sirens": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
-    "sfx.1_3.suit_on": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
     "sfx.1_3.windows": { "type": "audio", "bus": "sfx", "src": null, "placeholder": { "kind": "silence" } },
     "sfx.1_3.keys": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "lockUnlock" } },
     "sfx.1_3.door_open": { "type": "audio", "bus": "sfx", "src": null, "vary": { "rate": 0.04, "gain": 1 }, "placeholder": { "kind": "synth", "synth": "frontDoorOpen" } },

@@ -1632,7 +1632,8 @@
       },
       "suit": {
         "on": false,
-        "strength": 0.35
+        "strength": 0.35,
+        "flicker": 0.8
       },
       "spawns": {
         "default": {
@@ -2201,16 +2202,6 @@
           "value": 4.5,
           "unit": "s",
           "note": "the suit coming on to Peter's call ringing"
-        },
-        "suitBurst": {
-          "value": 0.5,
-          "unit": "ratio",
-          "note": "stand-in switch-on (no suit system): the screen's static at its peak"
-        },
-        "suitIdle": {
-          "value": 0.03,
-          "unit": "ratio",
-          "note": "stand-in: the static left on the picture once the suit is on"
         },
         "windowsOutFrom": {
           "value": 2.0,

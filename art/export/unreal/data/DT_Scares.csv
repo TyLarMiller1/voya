@@ -4,3 +4,4 @@ test_flicker,flicker,test_room,False,visit,test_bulb,,0,0,0,mmamammmaamamaaaaamz
 test_slam,windowSlam,test_room,True,visit,test_window,,0,0,0,,0,sfx.scare.slam,1,False,1.4,1.4,0,0,0,0,0,0,0,0,0,"test room: walk up to the barred window: a figure slams into it (the demo's jump scares are 1.3, 1.7, 2.7)"
 test_reflection,reflection,test_room,True,visit,test_door_glass,,0,0,0,,0,,0,False,6,0,110,0,24,450,0,0,0,0,0,test room: look into the locked door's wired glass: someone stands behind you
 test_steps,footstepsStop,test_room,False,visit,,test_stalker,0,0,0,,0,sfx.scare.step,0.55,False,0,0,0,0,0,0,450,0.14,1,6,40,test room: walk the east wall: steps follow and stop when you stop
+1_3_door_reflection,reflection,1_3,True,save,1_3_door_glass,,0,0,0,,0,,0,False,3,0,105,0.1,30,300,0,0,0,0,0,"Jump 1: at her street door, the key in the lock, the figure is in the glass right behind her; she turns and the street is empty (curfewWalk.ts doorBeat turns her after its glassHold)"

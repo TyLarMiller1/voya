@@ -1536,22 +1536,6 @@
     "Note": "the suit coming on to Peter's call ringing"
   },
   {
-    "Name": "1_3__suitBurst",
-    "Scene": "1_3",
-    "Key": "suitBurst",
-    "Value": 0.5,
-    "Unit": "ratio",
-    "Note": "stand-in switch-on (no suit system): the screen's static at its peak"
-  },
-  {
-    "Name": "1_3__suitIdle",
-    "Scene": "1_3",
-    "Key": "suitIdle",
-    "Value": 0.03,
-    "Unit": "ratio",
-    "Note": "stand-in: the static left on the picture once the suit is on"
-  },
-  {
     "Name": "1_3__windowsOutFrom",
     "Scene": "1_3",
     "Key": "windowsOutFrom",

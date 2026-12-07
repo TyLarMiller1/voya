@@ -14,16 +14,16 @@ import { createPS1Material } from '../../rendering/ps1Material';
  *
  * Only what the scene hands in as `extras` is drawn in the mirror pass alone: Leah's own body
  * (she is never drawn in first person; in the glass she is a dark shape with her suit's static
- * on her chest) and, for Jump 1, the figure standing right behind her (`figure` true): it is
- * in the glass, never in the street; when she turns there is nothing.
+ * on her chest). Jump 1's figure is not drawn here: the scare library (reflection kind,
+ * src/scares/reflectionSlot.ts) masks it onto this same glass with the stencil, over this
+ * picture, at the mirror image of where it stands behind her.
  *
  * Cost: one extra scene pass, only while the glass is within REFLECT_NEAR m and in view (her
  * stoop), with the scene's culler run from the virtual eye and a 20 m far plane: a few dozen
  * draw calls, measured in `drawCalls`.
  *
  * Unreal: a Planar Reflection actor on the door glass (or a SceneCapture2D on a render target
- * shown by the glass material), the figure an actor set "Visible in Scene Capture Only"
- * (bHiddenInGame + ShowOnlyActors on the capture).
+ * shown by the glass material); Leah's body "Visible in Scene Capture Only".
  */
 
 /** Drawn within this distance of the glass (m), when it is in view. */
@@ -48,13 +48,10 @@ export class DoorReflection {
   readonly material: THREE.MeshLambertMaterial;
   /** Objects drawn only in the mirror pass (her body, the figure). */
   readonly extras: THREE.Object3D[] = [];
-  /** Jump 1: the figure (the last of `extras` given as `figureObj`) is in the glass. */
-  figure = false;
   /** Draw calls of the last mirror pass (debug, smoke). */
   drawCalls = 0;
   /** Was the reflection drawn this frame. */
   drawn = false;
-  private figureObj: THREE.Object3D | null = null;
   private glass: THREE.Mesh | null = null;
   /** The glass's world vertices (read once), and its uv buffer written per frame. */
   private verts = new Float32Array(0);
@@ -94,9 +91,9 @@ export class DoorReflection {
     uv.setUsage(THREE.DynamicDrawUsage);
   }
 
-  setFigure(obj: THREE.Object3D): void {
-    this.figureObj = obj;
-    obj.visible = false;
+  /** The glass's centre (world, on its face). */
+  get glassCentre(): THREE.Vector3 {
+    return this.centre;
   }
 
   /**
@@ -152,11 +149,10 @@ export class DoorReflection {
     e[14] = _clip.w;
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
 
-    // the pass: her body (and the figure) in, the glass itself out
+    // the pass: her body in, the glass itself out
     cull(cam);
     glass.visible = false;
     for (let i = 0; i < this.extras.length; i++) this.extras[i].visible = true;
-    if (this.figureObj) this.figureObj.visible = this.figure;
     const prev = webgl.getRenderTarget();
     const info = webgl.info.render;
     const calls0 = info.calls;
@@ -166,7 +162,6 @@ export class DoorReflection {
     webgl.setRenderTarget(prev);
     this.drawCalls = info.calls - calls0;
     for (let i = 0; i < this.extras.length; i++) this.extras[i].visible = false;
-    if (this.figureObj) this.figureObj.visible = false;
     glass.visible = true;
     this.drawn = true;
     return true;

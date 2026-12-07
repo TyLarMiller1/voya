@@ -1881,25 +1881,6 @@
     "PeakDb": 0
   },
   {
-    "Name": "sfx.1_3.suit_on",
-    "Src": "",
-    "Wave": "SW_Sfx_1_3_Suit_On",
-    "Cue": "S_Sfx_1_3_Suit_On",
-    "Bus": "sfx",
-    "SoundClass": "SC_SFX",
-    "Loop": false,
-    "HasVary": false,
-    "VaryPitch": 0,
-    "VaryGainDb": 0,
-    "CaptionId": "sfx.1_3.suit_on",
-    "PlaceholderKind": "silence",
-    "PlaceholderSynth": "",
-    "PlaceholderParams": "",
-    "LufsM": 0,
-    "LufsS": 0,
-    "PeakDb": 0
-  },
-  {
     "Name": "sfx.1_3.windows",
     "Src": "",
     "Wave": "SW_Sfx_1_3_Windows",

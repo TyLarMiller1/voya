@@ -55,7 +55,6 @@ sfx.apt.suit.take,[Suit straps buckle],1.8,info,False,0
 sfx.apt.tv.blip,[MUTE. The TV falls silent],1.4,info,False,0
 sfx.apt.tv.power,[Click. POWER LOCKED],1.1,info,False,0
 sfx.1_3.sirens,[Curfew sirens wail across the city],3.5,info,True,0
-sfx.1_3.suit_on,[Her suit switches itself on],3,info,True,0
 sfx.1_3.windows,[Windows go dark along the street],3,ambience,True,0
 sfx.1_3.keys,[Her key turns in the lock],2,info,False,0
 sfx.1_3.door_open,[The street door opens],2,info,False,0

@@ -365,7 +365,7 @@
     "AmbientIntensity": 0.42,
     "SuitOn": false,
     "SuitStrength": 0.35,
-    "SuitFlicker": 0,
+    "SuitFlicker": 0.8,
     "SuitToggle": false,
     "IsStartScene": false,
     "IsTitleBackdrop": false,
