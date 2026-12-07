@@ -149,6 +149,103 @@ P_LEDR = (96, 0, 112, 16)
 P_SCREENOFF = (112, 0, 144, 32)
 P_SKIN = (96, 16, 112, 32)
 P_COAT = (144, 0, 208, 32)  # the rain mac on the hook (64 x 32: u round the coat, v down it)
+# the splashback's glazed tiles, one 16 px tile a cell (14 px of glaze, a texel of grout each side,
+# so two cells side by side make a 2 px joint; ART p4r1: a stretched laminate read as rubble):
+# P_TILES[k] for the eight variants below (kitchenette() picks one per tile)
+P_TILES = (
+    (208, 0, 224, 16),    # 0 clean
+    (224, 0, 240, 16),    # 1 clean, a chipped corner
+    (240, 0, 256, 16),    # 2 cracked across
+    (208, 16, 224, 32),   # 3 grease, heavy (over the hob)
+    (224, 16, 240, 32),   # 4 grease, light, spatter
+    (240, 16, 256, 32),   # 5 missing: the adhesive's comb lines, a shard left in the corner
+    (160, 112, 176, 128),  # 6 clean, a dried water tide from the tap
+    (176, 112, 192, 128),  # 7 grease, scorched (behind the back burner)
+)
+
+
+def crack(p, r, start, heading, length, seed, core=0.42, branches=1, stain=0.9):
+    """
+    A plaster crack that holds at 320 x 240 (ART p4r1 #10: one-texel strokes broke into crawling
+    dark crumbs under nearest filtering and the dither): a wandering core two texels wide, dark
+    brown-grey, a one-texel lighter lip along its lower/right side (the broken edge catching the
+    light), and a dirty halo two texels out where damp and dust have worked into it. A branch or two
+    leave it, two texels wide too but shorter and paler. Its own rng (seed): the atlas's is untouched.
+    """
+    R = p.reg(r)
+    h, w = R.shape[:2]
+    rng = np.random.default_rng(seed)
+    coremask = np.zeros((h, w), bool)
+    branchmask = np.zeros((h, w), bool)
+
+    def walk(x, y, base, n, mask):
+        # jagged, not wavy: straight runs of 2-5 texels, each turned off a slowly drifting course
+        pts = []
+        ang, left = base, 0
+        for _ in range(int(n * 2)):
+            if left <= 0:
+                base += (rng.random() - 0.5) * 0.35
+                ang = base + (rng.random() - 0.5) * 1.5
+                left = 4 + int(rng.random() * 7)
+            left -= 1
+            x += math.cos(ang) * 0.5
+            y += math.sin(ang) * 0.5
+            pts.append((x, y, ang))
+            xi, yi = int(math.floor(x)), int(math.floor(y))
+            # two texels across the stroke: the neighbour perpendicular to its run
+            if abs(math.cos(ang)) >= abs(math.sin(ang)):
+                cells = ((xi, yi), (xi, yi + 1))
+            else:
+                cells = ((xi, yi), (xi + 1, yi))
+            for cx, cy in cells:
+                if 0 <= cx < w and 0 <= cy < h:
+                    mask[cy, cx] = True
+        return pts
+
+    pts = walk(start[0], start[1], heading, length, coremask)
+    for b in range(branches):
+        x, y, ang = pts[int(len(pts) * (0.3 + 0.45 * rng.random()))]
+        walk(x, y, ang + (0.7 if b % 2 == 0 else -0.7) * (0.8 + 0.4 * rng.random()), length * (0.25 + 0.15 * rng.random()), branchmask)
+    branchmask &= ~coremask
+    allc = coremask | branchmask
+    # the halo: two texels out, broken up so it never draws a clean outline
+    halo = allc.copy()
+    for _ in range(2):
+        halo = halo | np.roll(halo, 1, 0) | np.roll(halo, -1, 0) | np.roll(halo, 1, 1) | np.roll(halo, -1, 1)
+    halo &= ~allc
+    halo &= rng.random((h, w)) < 0.7
+    R[halo] = R[halo] * stain + p.hex('#5a4c38') * (1 - stain) * 0.6
+    # the lip: below and right of the core, where the broken edge faces the room's light
+    lip = (np.roll(allc, -1, 0) | np.roll(allc, 1, 1)) & ~allc
+    R[lip] = R[lip] * 0.8 + p.hex('#c4bca6') * 0.2
+    dark = p.hex('#2a241c')
+    R[coremask] = R[coremask] * core + dark * (1 - core) * 0.5
+    R[branchmask] = R[branchmask] * (core + 0.2) + dark * (0.8 - core) * 0.5
+
+
+def tide_stain(p, r, cx, cy, rx, ry, col, k, rim, rough, rings=0):
+    """
+    Paint.stain with tide lines two texels wide (the stain's edge and its rings grown by one texel
+    inward), so the rings hold as lines at 320 x 240 instead of breaking into a dotted trail. The
+    rim is paler to match: two texels at 0.8 read about as dark as one at 0.7 did.
+    """
+    R = p.reg(r)
+    h, w = R.shape[:2]
+    c = p.hex(col)
+
+    def edge2(m):
+        inner = m & np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)
+        inner2 = inner & np.roll(inner, 1, 0) & np.roll(inner, -1, 0) & np.roll(inner, 1, 1) & np.roll(inner, -1, 1)
+        return m & ~inner2
+
+    m = p.stain_mask(w, h, cx, cy, rx, ry, rough)
+    R[m] = R[m] * (1 - k) + c * k
+    R[edge2(m)] *= rim
+    for i in range(rings):
+        sc = 0.75 - i * 0.22
+        m2 = p.stain_mask(w, h, cx + (p.rng.random() - 0.5) * rx * 0.3, cy + (p.rng.random() - 0.5) * ry * 0.3, rx * sc, ry * sc, rough)
+        R[edge2(m2)] *= 0.55 + rim * 0.45
+        R[m2] = R[m2] * (1 - k * 0.3) + c * k * 0.3
 
 
 def paint_shell(path):
@@ -208,15 +305,12 @@ def paint_shell(path):
             P[y, 64 + w] = p.hex('#5c5848')
     p.grain(S_PAPER, 0.04)
 
-    # ceiling plaster: cream gone grey, a hairline crack
+    # ceiling plaster: cream gone grey, a faint settlement crack (two texels wide: see crack(); faint,
+    # as this cell repeats across the ceiling: the water mark's crack is the one that is seen)
     p.fill(S_PLASTER, '#a49e8e')
     p.mottle(S_PLASTER, 14, 0.08, steps=4)
-    for i in range(50):
-        x = 10 + i
-        y = int(30 + 8 * math.sin(i * 0.2) + i * 0.3)
-        if 0 <= y < 64:
-            p.reg(S_PLASTER)[y, x % 64] *= 0.72
     p.grain(S_PLASTER, 0.03)
+    crack(p, S_PLASTER, (10, 26), 0.3, 34, seed=1907, core=0.74, branches=0, stain=0.96)
 
     # kitchen tiles: 4 x 4 of off-white 16 px tiles, grout grey, two cracked, a grease cloud
     T = p.reg(S_TILE)
@@ -350,8 +444,9 @@ def paint_walls(path):
     paper_base(p, W_LIVING, 0.12)
     p.stain(W_LIVING, 40, 34, 6, 3, '#6e6a52', 0.35, 0.85, 0.4)
     p.stain(W_LIVING, 92, 70, 4, 4, '#76705a', 0.25, 0.9, 0.3)
-    for (x, y) in ((22, 96), (101, 40), (77, 110)):
-        p.reg(W_LIVING)[y, x] = p.hex('#3a382c')
+    for (x, y) in ((22, 96), (101, 40), (77, 110)):  # fly spots: two texels, never a lone dark pixel
+        Lv = p.reg(W_LIVING)[y:y + 2, x:x + 2]
+        Lv[:] = Lv * 0.55 + p.hex('#3a382c') * 0.45
 
     # damp: the same paper; a bloom rising from the skirting across the cell's right edge
     # (mirrored on the next tile it meets itself), tide lines, black mould freckling the low
@@ -362,10 +457,13 @@ def paint_walls(path):
     p.stain(W_DAMP, 124, 0, 30, 30, '#5c5640', 0.35, 0.75, 0.4, rings=1)
     m = p.stain_mask(128, 128, 120, 6, 40, 34, 0.5)
     rng = p.rng
+    # (each freckle a 2 x 2 clump: single dark texels crawled as crumbs at 320 x 240, ART p4r1 #10)
     for _ in range(140):
         x, y = int(rng.random() * 70) + 58, int(rng.random() * 40)
         if m[y, x] and rng.random() < 0.8:
-            D[y, x] = p.hex('#26281e') if rng.random() < 0.6 else p.hex('#3a3c2c')
+            c = p.hex('#26281e') if rng.random() < 0.6 else p.hex('#3a3c2c')
+            Dm = D[y:y + 2, x:x + 2]
+            Dm[:] = Dm * 0.35 + c * 0.65
     # the lifted seam: a light curl and its shadow, the bottom half of the join
     for y in range(8, 70):
         D[y, 63] = p.hex('#b0aa90')
@@ -436,14 +534,12 @@ def paint_walls(path):
     # upstairs: three tide rings gone brown, a darker heart, a hairline crack through it
     p.fill(W_CEILSTAIN, '#a49e8e')
     p.mottle(W_CEILSTAIN, 14, 0.08, steps=4)
-    p.stain(W_CEILSTAIN, 66, 30, 30, 20, '#8c7c5c', 0.38, 0.7, 0.45, rings=3)
-    p.stain(W_CEILSTAIN, 70, 32, 10, 7, '#6e5c40', 0.3, 0.8, 0.4)
-    for i in range(70):
-        x = 30 + i
-        y = int(34 + 5 * math.sin(i * 0.17) - i * 0.12)
-        if 0 <= y < 64:
-            p.reg(W_CEILSTAIN)[y, x] *= 0.7
+    tide_stain(p, W_CEILSTAIN, 66, 30, 30, 20, '#8c7c5c', 0.38, 0.8, 0.45, rings=3)
+    tide_stain(p, W_CEILSTAIN, 70, 32, 10, 7, '#6e5c40', 0.3, 0.86, 0.4)
     p.grain(W_CEILSTAIN, 0.03)
+    # the crack the water found: through the mark's heart, out both ways (two texels wide, a lip, a halo)
+    crack(p, W_CEILSTAIN, (66, 32), 2.95, 36, seed=2311, core=0.5, branches=1)
+    crack(p, W_CEILSTAIN, (68, 33), -0.15, 34, seed=2312, core=0.5, branches=1)
     p.posterize(32)
     return p.save(path, 'T_ApartmentWalls_D')
 
@@ -736,8 +832,88 @@ def paint_props(path):
     p.grain(P_COAT, 0.06)
     p.fill(P_SCREENOFF, '#232a2e')
     p.reg(P_SCREENOFF)[18:24, 4:14] = p.hex('#3a464c')
+    paint_tiles(p)
     p.posterize(32)
     return p.save(path, 'T_ApartmentProps_D')
+
+
+def paint_tiles(p):
+    """
+    The splashback's eight tiles (P_TILES): 1970s glazed squares gone nicotine cream, a cushion
+    edge (lit above and left, shaded below and right), grout gone grey-brown; the variants carry
+    the room's history: a chip, a crack, grease and its spatter over the hob, a burn behind the
+    back ring, the tide line from the tap, one tile gone and its adhesive left. Every mark is at
+    least two texels (the tile is ~1:1 on screen from the room). Own rng: the atlas's is untouched.
+    """
+    rng = np.random.default_rng(613)
+    glaze = p.hex('#aea88e')
+    grout = p.hex('#6c6758')
+    for k, r in enumerate(P_TILES):
+        T = p.reg(r)
+        tone = 0.94 + 0.1 * rng.random()
+        T[:] = glaze * tone
+        # glaze: a faint mottle in the firing, a soft sheen across the upper left
+        nz = p.fbm(16, 16, 5.0)
+        T *= (1 + 0.06 * (nz - 0.5) * 2)[:, :, None]
+        T[9:14, 2:7] = T[9:14, 2:7] * 0.85 + p.hex('#d6d2c0') * 0.15
+        # the cushion edge: a lit rim along the top, a shaded one along the bottom, the sides alike
+        # (so a tile mirrored left to right keeps the hood's light from above)
+        T[14, 1:15] = T[14, 1:15] * 0.7 + p.hex('#d8d4c2') * 0.3
+        T[1, 1:15] *= 0.8
+        T[1:14, 1] *= 0.9
+        T[1:14, 14] *= 0.9
+        # grout: one texel each side (two between tiles), dirtier toward the bottom of the tile
+        g = grout * (0.9 + 0.2 * rng.random())
+        T[0, :] = g * 0.85
+        T[15, :] = g
+        T[:, 0] = g * 0.92
+        T[:, 15] = g * 0.92
+        if k == 1:  # a chipped corner, the biscuit showing pinkish-grey
+            for (y, x0, x1) in ((14, 11, 15), (13, 12, 15), (12, 13, 15)):
+                T[y, x0:x1] = p.hex('#8c7c6c')
+            T[11, 13:15] = p.hex('#6a5c4e')
+        elif k == 2:  # cracked corner to edge: a two-texel dark line, its lip, grime in it
+            for i in range(13):
+                x, y = 2 + i, 13 - int(i * 0.8 + (1 if 4 < i < 9 else 0))
+                T[y, x:x + 2] = T[y, x:x + 2] * 0.5 + p.hex('#3a3226') * 0.3
+                if y - 1 >= 1:
+                    T[y - 1, x] = T[y - 1, x] * 0.8 + p.hex('#e0dccc') * 0.2
+        elif k in (3, 4, 7):  # grease: an amber film, heavier low, a run or two, spatter
+            film = {3: 0.62, 4: 0.32, 7: 0.66}[k]
+            ys = np.arange(16, dtype=np.float32)[:, None]
+            f = film * (1.0 - ys / 22.0) * (0.8 + 0.4 * p.fbm(16, 16, 4.0))
+            T[:] = T * (1 - f[:, :, None]) + p.hex('#7a5626') * f[:, :, None]
+            for _ in range(3 if k != 4 else 5):
+                x, y = 1 + int(rng.random() * 13), 2 + int(rng.random() * 12)
+                T[y:y + 2, x:x + 2] = T[y:y + 2, x:x + 2] * 0.62 + p.hex('#6a4820') * 0.38
+            if k in (3, 7):
+                x = 4 + int(rng.random() * 8)
+                T[3:10, x:x + 2] = T[3:10, x:x + 2] * 0.7 + p.hex('#6a4a20') * 0.3
+                T[2:4, x:x + 2] *= 0.75
+            if k == 7:  # the scorch from a pan pushed back too far
+                m = p.stain_mask(16, 16, 8, 3, 6, 4, 0.4, 3)
+                T[m] = T[m] * 0.55 + p.hex('#2e2418') * 0.45
+            T[0, :] *= 0.8
+            T[:, 0] *= 0.85  # the grout round it browned too
+            T[:, 15] *= 0.85
+            T[15, :] *= 0.9
+        elif k == 5:  # missing: grey adhesive in combed ridges, the grout's broken edge, a shard
+            T[1:15, 1:15] = p.hex('#6c685c')
+            for y in range(2, 15, 3):
+                T[y, 1:15] = p.hex('#4e4a40')
+            T[1:15, 1] *= 0.6
+            T[14, 1:15] *= 0.6
+            T[1:5, 10:15] = glaze * 0.9  # the shard still stuck at the bottom right
+            T[5, 11:15] = p.hex('#4a4438')
+            T[2:5, 10] = p.hex('#4a4438')
+            T[2, 11:15] = T[2, 11:15] * 0.8
+            T[0, 3:9] = p.hex('#3c382e')  # the grout chipped out with it
+            T[15, 5:12] = p.hex('#3c382e')
+        elif k == 6:  # limescale from the tap's splash: a dull grey-white film low on the tile, no outline
+            m = p.stain_mask(16, 16, 8, 3, 7, 4, 0.35, 3)
+            T[m] = T[m] * 0.8 + p.hex('#a8a494') * 0.2
+            T[1:3, 1:15] *= 0.9
+        p.grain(r, 0.03)
 
 
 # ---------------------------------------------------------------------------
@@ -1703,8 +1879,24 @@ def kitchenette(mat, emat, coll):
     m.box((0.15, 0.08, Ht + 0.12), (0.02, 0.06, 0.02), P_DARK, by_size=False)
     m.box((0.68, 0.16, Ht + 0.12), (0.14, 0.09, 0.24), P_CARTON, rot=pk.rot_z(-10), by_size=False)
     m.cyl((-0.65, 0.18, Ht), (-0.65, 0.18, Ht + 0.12), 0.04, 6, P_GLASS)
-    # splashback tiles (the shell's tile is on the other atlas: painted cream panel here, tiles via S_ on walls)
-    m.box((0, D / 2 - 0.005, Ht + 0.28), (W, 0.01, 0.52), P_LAMINATE, skip=('+y',))
+    # splashback: twelve tiles by four (12.5 x 13 cm) up to 1.42 m, a quad per tile on one of the
+    # P_TILES variants: grease and a scorch over the hob (x 0.2..0.7), a heat crack above it, a crack
+    # and one tile gone by the sink, a tide under the tap; the rest clean, chipped now and then,
+    # mirrored at random so no two neighbours repeat. Its 1 cm edges on the laminate.
+    m.box((0, D / 2 - 0.005, Ht + 0.26), (W, 0.01, 0.52), P_LAMINATE, skip=('+y', '-y'))
+    special = {(9, 0): 7, (10, 0): 7, (8, 0): 3, (11, 0): 3, (9, 1): 3, (10, 1): 3, (8, 1): 4, (11, 1): 4,
+               (9, 2): 4, (10, 2): 4, (10, 3): 2, (1, 2): 5, (4, 1): 2, (3, 0): 6, (2, 0): 6}
+    ty = D / 2 - 0.01
+    for i in range(12):
+        x0 = -hw + i * W / 12
+        x1 = x0 + W / 12
+        for j in range(4):
+            z0, z1 = Ht + j * 0.13, Ht + (j + 1) * 0.13
+            hsh = (i * 7 + j * 13 + i * j * 5) % 11
+            k = special.get((i, j), 1 if hsh == 3 else 0)
+            mir = (hsh % 2 == 1) and k in (0, 1, 6)
+            uv = [(1, 0), (0, 0), (0, 1), (1, 1)] if mir else [(0, 0), (1, 0), (1, 1), (0, 1)]
+            m.quad([Vector((x0, ty, z0)), Vector((x1, ty, z0)), Vector((x1, ty, z1)), Vector((x0, ty, z1))], P_TILES[k], uv)
     # wall cupboards
     m.box((-0.25, D / 2 - 0.17, 1.8), (1.0, 0.32, 0.66), P_CREAM)
     for x in (-0.5, 0.0):
