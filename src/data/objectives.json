@@ -19,8 +19,23 @@
     "1_1_check_locks": { "text": "Check the locks" },
     "1_1_check_again": { "text": "Check them again" },
     "1_1_leave": { "text": "Leave for work" },
+    "1_7_call_peter": { "text": "Call Peter back" },
+    "1_7_call_dana": { "text": "Call Dana" },
+    "1_7_peephole": { "text": "Look through the peephole" },
+    "1_7_wait": { "text": "Wait for morning" },
+    "1_7_cord": { "text": "Pull the plug" },
+    "1_7_window": { "text": "Look outside" },
     "1_2_take": { "text": "Take Mrs. Adeyemi's suit" },
     "1_2_repair": { "text": "Take it to the bench" },
-    "1_2_tune": { "text": "Tune the screen: match the trace" }
+    "1_2_tune": { "text": "Tune the screen: match the trace" },
+    "1_5_tea": { "text": "Put the kettle on" },
+    "1_5_locks": { "text": "Check the locks" },
+    "1_5_pour": { "text": "Pour the tea" },
+    "1_5_window": { "text": "Look out of the window" },
+    "1_6_tea": { "text": "Put the kettle on" },
+    "1_6_locks": { "text": "Check the locks" },
+    "1_6_pour": { "text": "Pour the tea" },
+    "1_6_window": { "text": "Look out of the window" },
+    "1_5_sleep": { "text": "Get some sleep" }
   }
 }

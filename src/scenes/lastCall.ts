@@ -1,0 +1,208 @@
+import type { GameContext } from '../core/Game';
+import type { AudioHandle } from '../audio/AudioSystem';
+import { NightApartmentScene } from './apartmentNight/NightApartment';
+import { SCARE_ASSETS } from '../scares/ScareSystem';
+import { FreezeRamp } from './apartmentNight/freezeRamp';
+import type { NightStep } from './apartmentNight/routine';
+
+/**
+ * 1.6 "The Last Call": several nights later, the same routine, the same call, until the call
+ * changes. Script.md 1.6: "Starts identical to 1.5. Same route, same narration. Players
+ * should feel safe. Then the call changes, and the player's controls slowly lock as Leah
+ * freezes by the window." The emotional peak of Act 1 is sound only: nothing is shown.
+ *
+ * The room, the routine and the call's plumbing are NightApartmentScene's
+ * (src/scenes/apartmentNight/NightApartment.ts). The opening (cutscenes.json `1_6_open`) is
+ * 1.5's shot under a different card ("Several nights later."). The call (dialogue.json
+ * `1_6_call`, on speaker, `hangUp: false`), beat by beat (the line ids drive this scene,
+ * onCallLine):
+ *  - 010-030: the same narration (030 waits on the kettle, as 1.5's does).
+ *  - 040, "[Silence on the line ...]": his suit's static comes up on the line
+ *    (`sfx.line.static` through the phone's loudspeaker, `lineStatic`), his footsteps a little
+ *    louder in the quiet (`lineStepsSilence`), the room's beds start down (`bedsSilence`).
+ *  - 080 on ("somebody's behind me"): the objective drops the routine for the window
+ *    (`1_6_window`); Peter's 120 waits for her there (`1_6_window_seen`, timeout in data).
+ *  - 100 ("it's bending"): the static on the line bends, its rate wandering (`bendDepth`).
+ *  - 120 ("It's still there. Lee Lee, it's still..."): she freezes. FreezeRamp
+ *    (apartmentNight/freezeRamp.ts) takes the walk away over `freezeMove` s and slows the look
+ *    to `freezeLookFloor` over `freezeLook` s, both eased, never a snap; once both have
+ *    arrived the input is locked outright (owner `1_6:freeze`) for the rest of the scene.
+ *    The picture narrows with her (vignette to `freezeVignette`, desaturate to
+ *    `freezeDesaturate`, over the same look ramp). The room's beds go further down
+ *    (`bedsFreeze`).
+ *  - 130-160: the attack, one designed take (`sfx.line.attack`, nightFoley.ts lineAttack, its
+ *    sections ATTACK_MARKS: the four sound lines' durations match them) out of the phone's
+ *    loudspeaker at `attackVolume`; the walking steps and the static stop under it.
+ *  - 160, "[The line drops]": the open line's hiss cuts (DialogueSystem.dropLine), the room
+ *    falls to almost nothing (`bedsDrop`) and every static in it dies with him: the scare
+ *    library's static cut-out (scares.json `1_6_drop`: the suit's standby screen, the set's
+ *    picture and its light, the beds a further -8 dB) held through "Peta?", then creeping back.
+ *  - 170 / 180: "Peta?" ... "Peter?" into the dead line (Leah's voice, in the room).
+ *  - 190: three soft beeps (`sfx.phone.ended`), CALL ENDED on the phone's LCD.
+ * Then `holdAfter` s of the room with her standing there, a slow fade (`fadeOutEnd`), and the
+ * next scene. No jump scare (the demo's three are 1.3, 1.7 and 2.7).
+ *
+ * Unreal: the call is a DT_DialogueSequences row; its line events drive a level Blueprint
+ * timeline (the line static's volume and pitch, the bed levels as Submix sends); the freeze is
+ * a timeline on the player controller (FreezeRamp's curves on the movement and look input
+ * scales, then DisableInput); the narrowing is a post-process blend (vignette, saturation).
+ */
+export default class LastCall extends NightApartmentScene {
+  readonly assets = [...NightApartmentScene.NIGHT_ASSETS, ...SCARE_ASSETS, 'sfx.line.static', 'sfx.line.attack', 'sfx.phone.ended'];
+  protected readonly sleeps = false;
+
+  private freeze = new FreezeRamp({ moveSeconds: 5, lookSeconds: 12, lookFloor: 0.12 });
+  private frozenLocked = false;
+  private broken = false;
+  private bendT = -1;
+  private bendStep = 0;
+  private lineStatic: AudioHandle | null = null;
+  private baseVignette = 0;
+  private baseDesat = 0;
+  private ended = false;
+  private lt = {
+    lineStatic: 0.07, lineStepsSilence: 1.35, bedsSilence: 0.6, bedsFreeze: 0.35, bedsDrop: 0.12, bendDepth: 0.16,
+    freezeVignette: 1.5, freezeDesaturate: 0.35, attackVolume: 1.1, beepsVolume: 0.8, holdAfter: 4, fadeOutEnd: 3.5,
+  };
+
+  constructor(ctx: GameContext) {
+    super('1_6', ctx);
+  }
+
+  protected override loadTuning(): void {
+    const v = (k: string, fb: number): number => this.tuningValue(k, fb);
+    const l = this.lt;
+    l.lineStatic = v('lineStatic', l.lineStatic);
+    l.lineStepsSilence = v('lineStepsSilence', l.lineStepsSilence);
+    l.bedsSilence = v('bedsSilence', l.bedsSilence);
+    l.bedsFreeze = v('bedsFreeze', l.bedsFreeze);
+    l.bedsDrop = v('bedsDrop', l.bedsDrop);
+    l.bendDepth = v('bendDepth', l.bendDepth);
+    l.freezeVignette = v('freezeVignette', l.freezeVignette);
+    l.freezeDesaturate = v('freezeDesaturate', l.freezeDesaturate);
+    l.attackVolume = v('attackVolume', l.attackVolume);
+    l.beepsVolume = v('beepsVolume', l.beepsVolume);
+    l.holdAfter = v('holdAfter', l.holdAfter);
+    l.fadeOutEnd = v('fadeOutEnd', l.fadeOutEnd);
+    this.freeze = new FreezeRamp({
+      moveSeconds: v('freezeMove', 5),
+      lookSeconds: v('freezeLook', 12),
+      lookFloor: v('freezeLookFloor', 0.12),
+    });
+  }
+
+  protected override enterNight(ctx: GameContext): void {
+    this.freeze.reset();
+    this.frozenLocked = false;
+    this.broken = false;
+    this.ended = false;
+    this.bendT = -1;
+    this.lineStatic = null;
+    this.baseVignette = ctx.renderer.vignette;
+    this.baseDesat = ctx.renderer.desaturate;
+  }
+
+  /** From "somebody's behind me" the routine is over: the window, then nothing. */
+  protected override objectiveOverride(): NightStep | null {
+    if (!this.broken) return null;
+    return this.routine.windowSeen ? null : 'window';
+  }
+
+  /** The routine still decides the objective until the break; after it, nothing but the window. */
+  protected override refreshObjective(ctx: GameContext): void {
+    if (this.broken && this.routine.windowSeen) {
+      if (ctx.objectives.current) ctx.objectives.clear();
+      return;
+    }
+    super.refreshObjective(ctx);
+  }
+
+  private playAtPhone(id: string, volume: number, loop = false): AudioHandle {
+    const h = this.ctx.audio.play(id, { handset: true, position: this.phone.speaker, refDistance: 1.6, rolloff: 0.55, reverb: 0.2, volume, loop, noCaption: true });
+    return this.track(h, 0.3);
+  }
+
+  protected override onCallLine(ctx: GameContext, id: string): void {
+    switch (id) {
+      case '1_6_040_sound':
+        // silence on the line: just his suit's static and his footsteps
+        this.lineStatic = this.playAtPhone('sfx.line.static', 0.001, true);
+        this.lineStatic.setVolume(this.lt.lineStatic, 2.5);
+        this.steps?.setVolume(this.tune.stepsVolume * this.lt.lineStepsSilence, 2);
+        this.bedsTo(this.lt.bedsSilence, 6);
+        break;
+      case '1_6_080_peter':
+        this.broken = true;
+        this.refreshObjective(ctx);
+        break;
+      case '1_6_100_peter':
+        this.bendT = 0;
+        this.bendStep = 0;
+        this.lineStatic?.setVolume(this.lt.lineStatic * 1.4, 2);
+        break;
+      case '1_6_120_peter':
+        this.freeze.start();
+        this.bedsTo(this.lt.bedsFreeze, 8);
+        break;
+      case '1_6_130_sound':
+        // the attack: one take, out of the phone; the walking line stops under it
+        this.playAtPhone('sfx.line.attack', this.lt.attackVolume);
+        this.steps?.setVolume(0, 0.5);
+        this.lineStatic?.setVolume(0, 0.8);
+        this.bendT = -1;
+        break;
+      case '1_6_160_sound':
+        // the line drops: the open line's hiss cuts, the room is almost gone
+        ctx.dialogue.dropLine();
+        this.lineStatic?.stop(0.05);
+        this.lineStatic = null;
+        this.bedsTo(this.lt.bedsDrop, 0.8);
+        void ctx.scares.play('1_6_drop');
+        break;
+      case '1_6_190_sound':
+        this.playAtPhone('sfx.phone.ended', this.lt.beepsVolume);
+        break;
+    }
+  }
+
+  protected override onCallEnded(_ctx: GameContext): void {
+    void this.end();
+  }
+
+  private async end(): Promise<void> {
+    if (this.ended) return;
+    this.ended = true;
+    if (!(await this.wait(this.lt.holdAfter))) return;
+    if (!(await this.ctx.fade.to(1, this.lt.fadeOutEnd)) || !this.alive) return;
+    this.bedsTo(0, 1);
+    if (!(await this.wait(1.2))) return;
+    this.advance({ fadeOut: 0 });
+  }
+
+  protected override updateNight(dt: number, ctx: GameContext): void {
+    // ---- the static on the line bends (its rate wandering, retargeted every quarter second)
+    if (this.bendT >= 0 && this.lineStatic) {
+      this.bendT += dt;
+      const step = Math.floor(this.bendT * 4);
+      if (step !== this.bendStep) {
+        this.bendStep = step;
+        const depth = this.lt.bendDepth * Math.min(1, this.bendT / 3);
+        this.lineStatic.setRate(1 + depth * Math.sin(this.bendT * 1.7) + depth * 0.4 * Math.sin(this.bendT * 5.3), 0.25);
+      }
+    }
+    // ---- she freezes: the walk goes, the look slows, then nothing is left to give
+    if (this.freeze.active) {
+      this.freeze.update(dt);
+      const inp = ctx.input;
+      inp.moveScale = this.freeze.move;
+      inp.lookScale = this.freeze.look;
+      const k = 1 - (this.freeze.look - this.freeze.opts.lookFloor) / (1 - this.freeze.opts.lookFloor);
+      ctx.renderer.vignette = this.baseVignette + (this.lt.freezeVignette - this.baseVignette) * k;
+      ctx.renderer.desaturate = this.baseDesat + (this.lt.freezeDesaturate - this.baseDesat) * k;
+      if (this.freeze.done && !this.frozenLocked) {
+        this.frozenLocked = true;
+        inp.lock('1_6:freeze', { move: true, look: true });
+      }
+    }
+  }
+}

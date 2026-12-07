@@ -40,6 +40,14 @@ apartment__night__landing_line,set,apartment,night,3,landing_line,"(X=-243,Y=165
 apartment__night__landing_throw,set,apartment,night,4,landing_throw,"(X=-212,Y=165,Z=3)",175,"(R=0.6,G=0.38,B=0.16)",0.55,False,"(X=0,Y=0,Z=0)",1.4,
 apartment__night__suit_screen,set,apartment,night,5,suit_screen,"(X=-210,Y=255,Z=141)",130,"(R=0.26,G=0.3,B=0.3)",0.35,False,"(X=0,Y=0,Z=0)",1.5,
 apartment__night__charger_led,set,apartment,night,6,charger_led,"(X=-232,Y=245,Z=34)",70,"(R=0.6,G=0.12,B=0.06)",0.2,False,"(X=0,Y=0,Z=0)",2,
+apartment__dawn__window,set,apartment,dawn,0,window,"(X=250,Y=-30,Z=150)",460,"(R=0.16,G=0.17,B=0.19)",0.55,True,"(X=-1,Y=0,Z=0)",1.5,"dawn through the window: a cold grey on what faces it, falling off across the room"
+apartment__dawn__sill,set,apartment,dawn,1,sill,"(X=190,Y=-30,Z=30)",160,"(R=0.1,G=0.108,B=0.118)",0.3,False,"(X=0,Y=0,Z=0)",1.6,
+apartment__dawn__tv,set,apartment,dawn,2,tv,"(X=10,Y=-240,Z=80)",280,"(R=0.12,G=0.2,B=0.4)",0.3,True,"(X=0,Y=1,Z=0)",1.4,
+apartment__dawn__desk_lamp,set,apartment,dawn,3,desk_lamp,"(X=220,Y=-262,Z=112)",130,"(R=1.1,G=0.62,B=0.26)",0.2,False,"(X=0,Y=0,Z=0)",1.8,
+apartment__dawn__hood,set,apartment,dawn,4,hood,"(X=105,Y=255,Z=150)",220,"(R=0.55,G=0.36,B=0.16)",0.3,True,"(X=0,Y=0,Z=-1)",1.5,
+apartment__dawn__landing_line,set,apartment,dawn,5,landing_line,"(X=-243,Y=165,Z=0)",60,"(R=0.6,G=0.39,B=0.16)",0,False,"(X=0,Y=0,Z=0)",2,
+apartment__dawn__landing_throw,set,apartment,dawn,6,landing_throw,"(X=-212,Y=165,Z=3)",170,"(R=0.5,G=0.32,B=0.14)",0.55,False,"(X=0,Y=0,Z=0)",1.4,
+apartment__dawn__daylight_cross,set,apartment,dawn,7,daylight_cross,"(X=250,Y=-30,Z=170)",700,"(R=0.065,G=0.07,B=0.078)",0.4,True,"(X=-1,Y=0,Z=0)",1.1,"the grey reaching the south wall: the door, the photo and the dead suit read, barely"
 peter_home__default__window_living,set,peter_home,default,0,window_living,"(X=40,Y=-355,Z=150)",520,"(R=0.3,G=0.34,B=0.38)",0.35,True,"(X=0,Y=1,Z=0)",1.4,daylight through the living-room window (west): a cool grey wash over the sofa side
 peter_home__default__window_kitchen,set,peter_home,default,1,window_kitchen,"(X=285,Y=200,Z=155)",360,"(R=0.28,G=0.31,B=0.34)",0.3,True,"(X=-1,Y=0,Z=0)",1.4,through the kitchen window over the sink (north)
 peter_home__default__window_front,set,peter_home,default,2,window_front,"(X=-305,Y=-205,Z=145)",340,"(R=0.2,G=0.22,B=0.25)",0.3,True,"(X=1,Y=0,Z=0)",1.5,"the front window's net curtain (south): dimmer, the street side"

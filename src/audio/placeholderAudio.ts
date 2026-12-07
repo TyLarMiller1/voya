@@ -1,6 +1,7 @@
 import type { AudioPlaceholder, AudioSynthName, Surface } from '../data/schema';
 import { Biquad, Drift, env, levelK, levelSoft, levelTo, loopCrossfade, maxWindowRms, Osc, Resonator, rng } from './dsp';
 import { FOLEY_LEVELS, synthFoley } from './foley';
+import { NIGHT_LEVELS, synthNight } from './nightFoley';
 
 export { maxWindowRms, rng };
 
@@ -282,6 +283,8 @@ export const SYNTH_LEVELS = {
   tvProgrammeLufs: -16.2,
   /** The foley and ambience synths (foley.ts): [LUFS, 'M' | 'S', peak dBFS] each, on the K-weighted meter. */
   foley: FOLEY_LEVELS,
+  /** The apartment's night sounds (nightFoley.ts, 1.5 / 1.6), the same way. */
+  night: NIGHT_LEVELS,
 } as const;
 
 /** Render a named placeholder (one channel). Deterministic per name (seeded). */
@@ -353,7 +356,7 @@ export function synthNamed(name: AudioSynthName | string, sr: number): Float32Ar
     case 'footstepTile':
       return synthFootstep('tile', sr, 1);
     default:
-      return synthFoley(name, sr);
+      return synthFoley(name, sr) ?? synthNight(name, sr);
   }
 }
 

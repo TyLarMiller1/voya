@@ -5823,8 +5823,8 @@ async function setLayouts(browser) {
     return out;
   }));
   check(
-    'sets as data: seven sets in sets.json, 1.1b batched per 6 m cell, the figure, Okoye and the 1.4 family on their scenes.json marks',
-    !!walk && walk.sets === 'apartment,flat,flat_p1,flat_p2,main_street,okoye_shop,peter_home' && walk.cullCell === 6 && walk.batches >= walk.cells && walk.cells > 30 &&
+    'sets as data: the seven base sets in sets.json (scenes may add their own), 1.1b batched per 6 m cell, the figure, Okoye and the 1.4 family on their scenes.json marks',
+    !!walk && ['apartment', 'flat', 'flat_p1', 'flat_p2', 'main_street', 'okoye_shop', 'peter_home'].every((k) => walk.sets.split(',').includes(k)) && walk.cullCell === 6 && walk.batches >= walk.cells && walk.cells > 30 &&
       walk.figure < 0.01 && walk.yaw < 0.01 && walk.paths === 3 && !!shop && shop.okoye < 0.01 &&
       !!home && Object.values(home).every((d) => d >= 0 && d < 0.01),
     JSON.stringify({ walk, shop, home }),
@@ -9183,6 +9183,128 @@ async function sceneTriangleBudget(browser) {
 }
 
 /**
+ * 1.7 The Long Night, end to end (scene state is moved on where the night only waits): opens
+ * black and comes up at 3:14 with "Call Peter back"; Phone redials and the call rings out
+ * (CALLING on the phone's LCD, then NO ANSWER), her line, then "Call Dana"; the escalation (the
+ * landing bulb, scare 1_7_landing_flicker; the walls' glow), the hush (1_7_hush, staticCutout),
+ * the knock, "Peter?", then "Look through the peephole"; Interact at the door puts the eye to the
+ * fisheye view of the landing with the thing at its end, a blink (Interact) and it is gone, back
+ * to the room ("Wait for morning"); the time cut rolls the decoder's clock on to 4:52; her suit
+ * comes on by itself and the plug kills it ~3 s later; dawn; at the sill the window slam (Jump 2,
+ * 1_7_window_slam, flagged played) and the demo moves on to 1.8. Under budget at every stop.
+ */
+async function longNight(browser) {
+  const page = await newPage(browser, 'long-night');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_7`);
+  const opened = await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_7' && g.state === 'playing' && g.fade.level > 0.9; });
+  const up = await until(page, () => window.__game.fade.level < 0.05);
+  const peak = { calls: 0, tris: 0 };
+  const stop = async () => {
+    const b = await page.evaluate(() => ({ calls: window.__game.renderer.sceneInfo.drawCalls, tris: window.__game.renderer.sceneInfo.triangles }));
+    peak.calls = Math.max(peak.calls, b.calls);
+    peak.tris = Math.max(peak.tris, b.tris);
+  };
+  const start = await page.evaluate(() => ({ obj: window.__game.objectives.current, clock: window.__game.scenes.current.clock.minutes }));
+  check('1.7 opens black, then comes up at 3:14 with "Call Peter back"', opened && up && start.obj === '1_7_call_peter' && Math.floor(start.clock) === 194, JSON.stringify(start));
+  await stop();
+  await page.keyboard.press('KeyF');
+  const ringing = await until(page, () => window.__game.scenes.current.dialer.state === 'ringback');
+  const lcd = await page.evaluate(() => window.__game.scenes.current.dialer.screen.current);
+  await stop();
+  await shot(page, 'long-night-calling.png');
+  const rangOut = await until(page, () => window.__game.scenes.current.dialer.state === 'noAnswer');
+  const dana = await until(page, () => window.__game.objectives.current === '1_7_call_dana' && !window.__game.dialogue.currentOn('main'), null, WAIT * 2);
+  check('1.7 Phone redials Peter: CALLING with the ring-back, it rings out (NO ANSWER), her line, then "Call Dana"', ringing && lcd === 'calling' && rangOut && dana, `lcd ${lcd}`);
+  // on to the escalation's beats (its clock waits while calls and lines play)
+  await page.evaluate(() => { const s = window.__game.scenes.current; s.startEscalation(); s.beatT = 15.5; });
+  const bleed = await until(page, () => window.__game.scenes.current.bleed.level > 0.05);
+  await stop();
+  await page.evaluate(() => { window.__game.scenes.current.beatT = 39.95; });
+  const knocked = await until(page, () => window.__game.flags.get('1_7_knocked') === true && window.__game.objectives.current === '1_7_peephole', null, WAIT * 2);
+  const scares = await page.evaluate(() => ({ flicker: window.__game.scares.played('1_7_landing_flicker'), hush: window.__game.scares.played('1_7_hush'), bulb: window.__game.scenes.current.bulb.isFlickering }));
+  check('1.7 escalation: the bulb flickers (1_7_landing_flicker), the walls glow, the hush (1_7_hush), three knocks, "Peter?", then the peephole',
+    bleed && knocked && scares.flicker && scares.hush && scares.bulb, JSON.stringify(scares));
+  // the peephole
+  await look(page, 1.65, 0, 1.85, 180, -3);
+  const focused = await until(page, () => window.__game.interaction.target?.id === '1_7_peephole');
+  await page.keyboard.press('KeyE');
+  const eye = await until(page, () => { const g = window.__game; const s = g.scenes.current; return s.peep.isActive && g.activeCamera === s.peep.camera && s.hallFigure.visible && g.fade.level < 0.05; });
+  await stop();
+  await shot(page, 'long-night-peephole.png');
+  await page.keyboard.press('KeyE');
+  const gone = await until(page, () => !window.__game.scenes.current.hallFigure.visible);
+  const back = await until(page, () => { const g = window.__game; return g.scenes.current.stage === 'waiting' && g.activeCamera === g.player.camera && g.objectives.current === '1_7_wait'; });
+  check('1.7 the peephole: Interact at the door, the fisheye view with the thing at the end of the landing; a blink and it is gone; back to "Wait for morning"', focused && eye && gone && back);
+  // the night moves on: the time cut, then the suit
+  const before = await page.evaluate(() => window.__game.scenes.current.clock.minutes);
+  await page.evaluate(() => { window.__game.scenes.current.peepEndT = -1000; });
+  const suit = await until(page, () => window.__game.flags.get('1_7_suit_on') === true && window.__game.objectives.current === '1_7_cord', null, WAIT * 2);
+  const after = await page.evaluate(() => window.__game.scenes.current.clock.minutes);
+  await look(page, 1.8, 0, 1.3, 145, -14);
+  await frames(page, 6);
+  await stop();
+  await shot(page, 'long-night-suit.png');
+  check('1.7 a time cut rolls the clock on to 4:52, then her suit switches itself on ("Pull the plug")', suit && Math.floor(after) >= 292 && before < after, JSON.stringify({ before, after }));
+  await look(page, 2.1, 0, 1.55, -156, -55);
+  const plugFocus = await until(page, () => window.__game.interaction.target?.id === '1_7_plug');
+  await page.keyboard.press('KeyE');
+  const unplugged = await until(page, () => window.__game.scenes.current.stage === 'unplugged');
+  const t0 = await page.evaluate(() => window.__game.scenes.current.t);
+  const died = await until(page, () => window.__game.scenes.current.suitT < 0);
+  const t1 = await page.evaluate(() => window.__game.scenes.current.t);
+  check('1.7 the plug (Interact at the charger): the static keeps playing ~3 s, then dies', plugFocus && unplugged && died && t1 - t0 > 2.6 && t1 - t0 < 3.6, `after ${(t1 - t0).toFixed(2)} s`);
+  const dawn = await until(page, () => window.__game.scenes.current.stage === 'dawn' && window.__game.objectives.current === '1_7_window', null, WAIT * 2);
+  await look(page, 0.6, 0, 0.8, 20, 0);
+  await until(page, () => window.__game.scenes.current.dawnK >= 1);
+  await stop();
+  await shot(page, 'long-night-dawn.png');
+  await look(page, -0.3, 0, -1.6, 0, 0);
+  const slam = await until(page, () => window.__game.scenes.current.stage === 'slam');
+  const jump = await until(page, () => window.__game.scares.played('1_7_window_slam'));
+  await frames(page, 2);
+  await shot(page, 'long-night-slam.png');
+  const on = await until(page, () => window.__game.scenes.current?.id === '1_8', null, WAIT * 2);
+  check('1.7 dawn, then at the sill the window slam (Jump 2, 1_7_window_slam) and on to 1.8', dawn && slam && jump && on);
+  check('1.7 under budget at every stop (< 150 calls, < 50k triangles drawn)', peak.calls < 150 && peak.tris < 50000, JSON.stringify(peak));
+  check('no console errors (1.7)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.8 Morning: dawn, Leah on the floor against the couch (eye low, she cannot walk), the phone in
+ * her hand rings DANA (INCOMING on its LCD), Phone answers and the call plays (1_8_dana_call),
+ * then her look goes to the photo by the door, a cut to black, and the demo moves on to the end
+ * card (2.1 is not built). No errors, under budget.
+ */
+async function morningAfter(browser) {
+  const page = await newPage(browser, 'morning-after');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_8`);
+  const opened = await until(page, () => { const g = window.__game; return g?.scenes.current?.id === '1_8' && g.state === 'playing'; });
+  const ring = await until(page, () => window.__game.scenes.current.dialer.state === 'incoming');
+  const seated = await page.evaluate(() => {
+    const g = window.__game;
+    return { eye: g.player.camera.getWorldPosition(g.player.camera.position.clone()).y, x: g.player.position.x, z: g.player.position.z, lcd: g.scenes.current.dialer.screen.current, calls: g.renderer.sceneInfo.drawCalls, tris: g.renderer.sceneInfo.triangles };
+  });
+  await page.keyboard.down('KeyW');
+  await frames(page, 20);
+  await page.keyboard.up('KeyW');
+  const moved = await page.evaluate(([x, z]) => Math.hypot(window.__game.player.position.x - x, window.__game.player.position.z - z), [seated.x, seated.z]);
+  await shot(page, 'morning-after-ring.png');
+  check('1.8 dawn on the floor against the couch (eye low, she does not get up), the phone rings DANA', opened && ring && seated.eye < 1 && moved < 0.05 && seated.lcd === 'incoming' && seated.calls < 150 && seated.tris < 50000, JSON.stringify({ ...seated, moved }));
+  await page.keyboard.press('KeyF');
+  const call = await until(page, () => window.__game.dialogue.currentOn('phone') === '1_8_dana_call');
+  const done = await until(page, () => window.__game.scenes.current.callDone === true, null, WAIT * 2);
+  check("1.8 Phone answers: Dana's call plays (1_8_dana_call)", call && done);
+  const photo = await until(page, () => window.__game.scenes.current.turn.u >= 1);
+  await shot(page, 'morning-after-photo.png');
+  const black = await until(page, () => window.__game.fade.level > 0.99);
+  const end = await until(page, () => window.__game.scenes.current?.id === 'end', null, WAIT * 2);
+  check('1.8 her look goes to the photo by the door, cut to black, then the end of the demo', photo && black && end);
+  check('no console errors (1.8)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
  * `?bench` (src/core/Bench.ts; docs/perf-log.md): the performance pass starts on its own, turns a
  * full circle in each built scene and ends with a row per scene (fps, 1 % low, worst frame,
  * hitches, calls, triangles) on screen and in window.__bench. No title card, no errors.
@@ -9199,6 +9321,144 @@ async function benchRoute(browser) {
   check('?bench measures every built scene (frames, fps, 1% low, calls, tris) and prints its table', done && ok && /bench: done/.test(res.panel) && /\| scene \| frames \|/.test(res.panel), JSON.stringify(res.rows));
   await shot(page, 'bench.png');
   check('no console errors (?bench)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.5 "The Two A.M. Call" (src/scenes/twoAmCall.ts, apartmentNight/): the opening plays and
+ * skips into play within budget; the phone rings on the coffee table and the call is on
+ * speaker (DialogueSystem.speakerSource at the phone); F answers and the routine's objectives
+ * follow it (tea, locks, pour, window); the figure is put under the lamp only while the street
+ * is out of view; looking down at it from the window sets the flag Peter's goodnight waits on;
+ * when the call ends the figure is gone and the couch ends the scene toward the next one.
+ */
+async function nightTwoAmCall(browser) {
+  const page = await newPage(browser, 'night-1-5');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_5`);
+  const opened = await until(page, () => window.__game?.scenes.current?.id === '1_5' && window.__game.cutscenes.playing === '1_5_open');
+  check('1_5 loads and plays its opening (card, the street, the room)', opened);
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  const played = await inPlay(page);
+  await frames(page, 10);
+  const budget = await page.evaluate(() => ({ ...window.__game.renderer.sceneInfo }));
+  check('1_5 skips into play within budget (<150 draw calls, <50k triangles)', played && budget.drawCalls < 150 && budget.triangles < 50000, JSON.stringify(budget));
+  const rang = await until(page, () => window.__game.dialogue.ringing, null, WAIT * 2);
+  const spk = await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.dialogue.speakerSource;
+    const m = g.scenes.current.def.marks.apt_phone.pos;
+    return s ? Math.hypot(s.x - m[0], s.y - m[1], s.z - m[2]) : -1;
+  });
+  check('1_5: the phone rings where it lies, the call on speaker from it', rang && spk >= 0 && spk < 0.1, `ringing ${rang}, speaker ${spk.toFixed?.(3)} m from apt_phone`);
+  await shot(page, 'night-1-5-ring.png');
+  await page.keyboard.press('KeyF');
+  const answered = await until(page, () => window.__game.flags.get('1_5_answered') && window.__game.objectives.current === '1_5_tea');
+  check('1_5: F answers, the routine starts (Put the kettle on)', answered);
+  await aim(page, [2.05, 0, -0.95], [2.85, 1.0, -0.9]);
+  const kfocus = await until(page, () => window.__game.interaction.target?.id === '1_5_kettle');
+  await page.keyboard.down('KeyE');
+  await frames(page, 3);
+  await page.keyboard.up('KeyE');
+  const kettle = await until(page, () => window.__game.flags.get('1_5_kettle_on') && window.__game.objectives.current === '1_5_locks');
+  check('1_5: the kettle is in focus and E switches it on (objective: the locks)', kfocus && kettle);
+  // the locks from the door (the street is out of view there: the figure may be put out)
+  await aim(page, [1.25, 0, 1.75], [1.3, 1.3, 2.4]);
+  await page.evaluate(() => {
+    const g = window.__game;
+    for (const lock of ['upper', 'lower', 'chain']) {
+      g.flags.set(`1_5_lock_${lock}`, true);
+      g.events.emit('custom', { event: '1_5.lock', payload: { lock } });
+    }
+  });
+  const shown = await until(page, () => window.__game.flags.get('1_5_locks_done') && window.__game.scenes.current.figure.visible);
+  check('1_5: the locks done, the figure is put under the lamp while the street is out of view', shown);
+  // the tea (the boil's click by hand: game time is slow under load)
+  await page.evaluate(() => {
+    const g = window.__game;
+    const s = g.scenes.current;
+    s.routine.boiled = true;
+    g.flags.set('1_5_boiled', true);
+    g.flags.set('1_5_poured', true);
+    g.events.emit('custom', { event: '1_5.pour' });
+  });
+  const toWindow = await until(page, () => window.__game.objectives.current === '1_5_window');
+  check('1_5: the tea poured, the objective is the window', toWindow);
+  await aim(page, [-0.25, 0, -1.75], [0.95, -6.3, -15.35]);
+  const seen = await until(page, () => window.__game.flags.get('1_5_window_seen'));
+  await shot(page, 'night-1-5-window.png');
+  check('1_5: looking down at the figure from the window counts (1_5_window_seen)', seen);
+  const over = await until(page, () => window.__game.flags.get('1_5_call_over'), null, WAIT * 3);
+  const gone = await until(page, () => !window.__game.scenes.current.figure.visible && window.__game.objectives.current === '1_5_sleep', null, WAIT);
+  check("1_5: Peter's goodnight ends the call; the figure is gone; 'Get some sleep'", over && gone);
+  await page.evaluate(() => {
+    const g = window.__game;
+    const req = g.scenes.request.bind(g.scenes);
+    g.scenes.request = (id, opts) => {
+      window.__requested = id;
+      return req(id, opts);
+    };
+    g.events.emit('custom', { event: '1_5.sleep' });
+  });
+  const expected = await page.evaluate(() => window.__game.scenes.nextInOrder('1_5') ?? 'end');
+  const ended = await until(page, (id) => window.__requested === id, expected);
+  check(`1_5: the couch ends the night toward "${expected}"`, ended);
+  check('no console errors (1_5)', page.errors.length === 0, page.errors.join('\n'));
+  await page.close();
+}
+
+/**
+ * 1.6 "The Last Call" (src/scenes/lastCall.ts): the opening ("Several nights later."), the
+ * same call on speaker until the silence on the line (his suit's static comes up out of the
+ * phone); from "somebody's behind me" the objective is the window; at the window Peter's last
+ * line starts the freeze: moveScale and lookScale ease down (never a snap), then the input is
+ * locked (`1_6:freeze`); the call is dropped (no hang-up), and the scene ends toward the next.
+ */
+async function nightLastCall(browser) {
+  const page = await newPage(browser, 'night-1-6');
+  await page.goto(`${BASE}?debug=1&autostart=1&scene=1_6`);
+  const opened = await until(page, () => window.__game?.scenes.current?.id === '1_6' && window.__game.cutscenes.playing === '1_6_open');
+  check('1_6 loads and plays its opening ("Several nights later.")', opened);
+  await page.evaluate(() => window.__game.cutscenes.skip());
+  await inPlay(page);
+  const rang = await until(page, () => window.__game.dialogue.ringing, null, WAIT * 2);
+  await page.keyboard.press('KeyF');
+  const answered = await until(page, () => window.__game.flags.get('1_6_answered'));
+  check('1_6: the phone rings on the table and F answers it', rang && answered);
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.flags.set('1_6_kettle_on', true);
+    g.events.emit('custom', { event: '1_6.kettle' });
+  });
+  const silence = await until(page, () => window.__game.dialogue.currentLine === '1_6_040_sound', null, WAIT * 3);
+  await frames(page, 10);
+  const staticUp = await page.evaluate(() => !!window.__game.scenes.current.lineStatic);
+  check("1_6: the silence on the line, his suit's static out of the phone", silence && staticUp);
+  const broke = await until(page, () => window.__game.objectives.current === '1_6_window', null, WAIT * 3);
+  check("1_6: from 'somebody's behind me' the objective is the window", broke);
+  await aim(page, [-0.25, 0, -1.75], [1.0, -7.4, -15.3]);
+  const seen = await until(page, () => window.__game.flags.get('1_6_window_seen'));
+  const last = await until(page, () => window.__game.dialogue.currentLine === '1_6_120_peter', null, WAIT * 3);
+  await frames(page, 20);
+  const a = await page.evaluate(() => ({ m: window.__game.input.moveScale, l: window.__game.input.lookScale }));
+  await frames(page, 30);
+  const b = await page.evaluate(() => ({ m: window.__game.input.moveScale, l: window.__game.input.lookScale }));
+  check('1_6: at the window his last line starts the freeze (move and look scales easing down)', seen && last && a.m < 1 && b.m <= a.m && b.l <= a.l && b.l > 0, JSON.stringify({ a, b }));
+  await shot(page, 'night-1-6-freeze.png');
+  const over = await until(page, () => window.__game.flags.get('1_6_call_over'), null, WAIT * 3);
+  const locked = await until(page, () => window.__game.input.lockOwners.includes('1_6:freeze'), null, WAIT * 2);
+  check('1_6: the call drops and ends; once frozen the input is locked (1_6:freeze)', over && locked);
+  await page.evaluate(() => {
+    const g = window.__game;
+    const req = g.scenes.request.bind(g.scenes);
+    g.scenes.request = (id, opts) => {
+      window.__requested = id;
+      return req(id, opts);
+    };
+  });
+  const expected = await page.evaluate(() => window.__game.scenes.nextInOrder('1_6') ?? 'end');
+  const ended = await until(page, (id) => window.__requested === id, expected, WAIT * 2);
+  check(`1_6: the hold and the fade end the scene toward "${expected}"`, ended);
+  check('no console errors (1_6)', page.errors.length === 0, page.errors.join('\n'));
   await page.close();
 }
 
@@ -9262,7 +9522,7 @@ const RENAMED_CHECKS = {
           await firefox.launch({ firefoxUserPrefs: { 'webgl.force-enabled': true, 'media.autoplay.default': 0 } })
         : await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',').map((s) => s.trim()) : null;
-    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch };
+    const CHECKS = { browserBasics, allocationRate, testRoomViewGated, robustness, staleSaveAndFrameStats, saves, titleLoadAndHints, assetReleaseAndPadPrompt, chunkFailureAndSharedTextures, cityWindows, characterKits, characterSuitScreens, characterLightAndBreath, characterSmoothFaces, gpuMemory, endCard, engineFixes, peterHome, peterHomeActing, peterHomeStaging, peterHomeGreetings, peterHomeExchangeAndDoors, peterHomeTuningAndBackStepKey, peterHomeHallAndOpening, peterHomeBackStep, peterHomeGoals, setLayouts, setDressing, foleyPlaceholders, prologueP1, prologueP2, prologueFixes, prologueClosetToP2, walkToWork, walkToWorkFixes, walkToWorkEdges, walkToWorkSignLineAndWalkers, stayBrightWindowAndLeave, stayBrightSourceLighting, stayBrightTvAndLockRecheck, walkToWorkStillFigure, walkToWorkLookedAtLines, okoyeShop, okoyeBench, stayBright, stayBrightScare, cutscene, sceneFeelBroadcastAndDusk, fpArms, sceneDataStaging, prologueCrackAndSkip, prologueOpeningRoom, titleKeyArt, quitToTitle, quitConfirm, okoyeShopDusk, menuBackdropAndPlayTime, firstPersonHeldProps, prologueCandleCarryAndInserts, menuClockAndPauseObjective, heldPropsWarm, noCompileInCutscenes, nextScenePrefetch, stayBrightMarksAndDaylight, walkToWorkStoop, titleNoticeBenchAndEnd, prologueOpeningFraming, prologueCrackFraming, prologueOpeningGaze, pillarboxSurround, okoyeFaceKey, castFaceShading, apartmentDoorSeams, stayBrightObjectiveAfterBroadcast, streetCaptionsPaced, streetThreatCaptionsDrop, captionsClearOnSceneChange, validatorDebugOnly, closetRailVisible, controlsHintTiming, openingExamines, firstPersonHands, faceExpressions, peterHomeCountByHeading, peterHomeRound2AndCarry, peterHomeStarStickerAndCloth, peterHomeBackStepFaceFill, spawnLookAround, stayBrightNoPromptBeforeControl, interactFocusHysteresis, walkToWorkEnterShotClean, apartmentDressingForm, padGlyphFamilies, hudPlates, okoyeBurstFramed, promptClearAndHintAgain, ps1Materials, sceneTriangleBudget, benchRoute, cutsceneSkipHintAfterBlack, prologueHeldSetAndSilence, prologueDawnRise, stayBrightStareAndOneRecheck, walkToWorkSpawnAndHopscotch, longNight, morningAfter, nightTwoAmCall, nightLastCall };
     try {
       if (ONLY) {
         for (const name of ONLY) {
@@ -9341,6 +9601,8 @@ const RENAMED_CHECKS = {
       await interactFocusHysteresis(browser);
       await walkToWorkEnterShotClean(browser);
       await apartmentDressingForm(browser);
+      await nightTwoAmCall(browser);
+      await nightLastCall(browser);
       await okoyeShop(browser);
       await okoyeBench(browser);
       await okoyeShopDusk(browser);
@@ -9389,6 +9651,8 @@ const RENAMED_CHECKS = {
       await sceneDataStaging(browser);
       await ps1Materials(browser);
       await sceneTriangleBudget(browser);
+      await longNight(browser);
+      await morningAfter(browser);
       await benchRoute(browser);
       await uiShots(browser, 1280, 960, '');
       await uiShots(browser, 1920, 1080, '-1080p');

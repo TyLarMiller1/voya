@@ -248,6 +248,81 @@ p2__closetOpenTime,p2,closetOpenTime,1.3,s,over this
 1_4__stepFogNear,1_4,stepFogNear,800,cm,the back step's fog starts this far from the camera: the lit house through the doorway (5-9 m) stays clear of it
 1_4__stepFogFar,1_4,stepFogFar,3000,cm,the back step's fog is full here (the yards and the city beyond the fence)
 1_4__stepFillGain,1_4,stepFillGain,0.7,ratio,the family's baked face fill out on the back step (1 indoors): warm skin under the overcast
+1_5__ringDelay,1_5,ringDelay,2.2,s,"the opening's glide lands, then this long before the phone rings on the table"
+1_5__windowDot,1_5,windowDot,0.965,ratio,the window counts when her view is within this dot of the street target (about 15 deg)
+1_5__windowHintAfter,1_5,windowHintAfter,25,s,"with the window objective up this long, 'Look down at the street.' shows again"
+1_5__kettleSteamFrom,1_5,kettleSteamFrom,6,s,"the kettle starts to steam this far into the boil (full at the click, KETTLE_CLICK_AT 14.6 s)"
+1_5__lineStepsVolume,1_5,lineStepsVolume,0.32,ratio,"his footsteps on the line, out of the phone's loudspeaker (linear)"
+1_5__bedRoom,1_5,bedRoom,0.08,ratio,room air bed (linear)
+1_5__steamKettle,1_5,steamKettle,1,ratio,the kettle's steam at the boil
+1_5__steamMug,1_5,steamMug,0.45,ratio,the tea's steam
+1_5__figureHeadUp,1_5,figureHeadUp,28,deg,the figure's head bent back toward her window
+1_5__figureNeckUp,1_5,figureNeckUp,12,deg,and its neck
+1_5__suitRate,1_5,suitRate,1.07,ratio,the suit's standby hiss rises this much (playback rate) once she has seen it
+1_5__suitGain,1_5,suitGain,0.62,ratio,the suit's chest static brightens to this (0.45 at rest)
+1_5__fridgeStop,1_5,fridgeStop,2.2,s,after she sees it the fridge's compressor cuts out: the room goes quieter
+1_6__ringDelay,1_6,ringDelay,2.2,s,"the opening's glide lands, then this long before the phone rings on the table"
+1_6__windowDot,1_6,windowDot,0.965,ratio,the window counts when her view is within this dot of the street target (about 15 deg)
+1_6__windowHintAfter,1_6,windowHintAfter,25,s,"with the window objective up this long, 'Look down at the street.' shows again"
+1_6__kettleSteamFrom,1_6,kettleSteamFrom,6,s,"the kettle starts to steam this far into the boil (full at the click, KETTLE_CLICK_AT 14.6 s)"
+1_6__lineStepsVolume,1_6,lineStepsVolume,0.32,ratio,"his footsteps on the line, out of the phone's loudspeaker (linear)"
+1_6__bedRoom,1_6,bedRoom,0.08,ratio,room air bed (linear)
+1_6__steamKettle,1_6,steamKettle,1,ratio,the kettle's steam at the boil
+1_6__steamMug,1_6,steamMug,0.45,ratio,the tea's steam
+1_6__lineStatic,1_6,lineStatic,0.07,ratio,"his suit's static on the line from the silence on (linear, through the phone's loudspeaker)"
+1_6__lineStepsSilence,1_6,lineStepsSilence,1.35,ratio,his footsteps rise by this in the silence
+1_6__bedsSilence,1_6,bedsSilence,0.6,ratio,the room's beds fall to this in the silence (over 6 s)
+1_6__bedsFreeze,1_6,bedsFreeze,0.35,ratio,and to this as she freezes (over 8 s)
+1_6__bedsDrop,1_6,bedsDrop,0.12,ratio,and to this when the line drops
+1_6__bendDepth,1_6,bendDepth,0.16,ratio,'it's bending': the static's playback rate wanders by this much
+1_6__freezeMove,1_6,freezeMove,5,s,the walk eases to nothing over this (from 'It's still there')
+1_6__freezeLook,1_6,freezeLook,12,s,the look slows over this ...
+1_6__freezeLookFloor,1_6,freezeLookFloor,0.12,ratio,... to this much of itself; then the input locks
+1_6__freezeVignette,1_6,freezeVignette,1.5,ratio,the picture narrows to this vignette as she freezes
+1_6__freezeDesaturate,1_6,freezeDesaturate,0.35,ratio,and greys to this
+1_6__attackVolume,1_6,attackVolume,1.1,ratio,the attack's take out of the phone (linear)
+1_6__beepsVolume,1_6,beepsVolume,0.8,ratio,the three beeps (linear)
+1_6__holdAfter,1_6,holdAfter,4,s,she stands there this long after the beeps
+1_6__fadeOutEnd,1_6,fadeOutEnd,3.5,s,then the picture goes to black over this
+1_7__clockStart,1_7,clockStart,11640,s,"the decoder clock when the scene opens (3:14 AM, seconds after midnight)"
+1_7__clockDoze,1_7,clockDoze,17520,s,after the first time cut (4:52 AM)
+1_7__clockDawn,1_7,clockDawn,22020,s,after the second (6:07 AM)
+1_7__clockRate,1_7,clockRate,0.1,ratio,night minutes per game second between the cuts
+1_7__peterRings,1_7,peterRings,4,count,rings before Peter's number rings out
+1_7__danaRings,1_7,danaRings,5,count,rings before Dana's does
+1_7__redialLineEvery,1_7,redialLineEvery,1,count,"'Come on, come on, come on.' on every Nth redial after the first (1 = every one)"
+1_7__escalateAfter,1_7,escalateAfter,70,s,the escalation starts this long after the scene opens even if she never calls
+1_7__callNudge,1_7,callNudge,30,s,re-show the call hint after this long without a call
+1_7__bleedStagger,1_7,bleedStagger,4.5,s,between one neighbour's screen and the next
+1_7__bleedStatic,1_7,bleedStatic,0.06,ratio,"the picture's static while the walls glow (renderer, owner 1_7_bleed)"
+1_7__knockToLine,1_7,knockToLine,1.6,s,from the last knock to 'Peter?'
+1_7__peepAutoBlink,1_7,peepAutoBlink,8,s,she blinks on her own this long into the look-through
+1_7__peepFoundHold,1_7,peepFoundHold,1.3,s,looking at the thing this long makes her blink
+1_7__peepFoundDot,1_7,peepFoundDot,0.975,ratio,how centred on the thing counts as looking at it (view dot)
+1_7__peepAfterBlink,1_7,peepAfterBlink,1.8,s,the empty landing held before she steps back
+1_7__dozeAfter,1_7,dozeAfter,35,s,the night moves on by itself this long after the peephole
+1_7__timeCutBlack,1_7,timeCutBlack,3.2,s,black held at a time cut while the clock rolls
+1_7__suitAfter,1_7,suitAfter,9,s,"after the first time cut, her suit wakes"
+1_7__suitWarnToBurst,1_7,suitWarnToBurst,1.3,s,the crackle's warning before the screen comes on
+1_7__suitPostStatic,1_7,suitPostStatic,0.22,ratio,the picture's static while the suit plays (halved with REDUCE FLASHING)
+1_7__suitDieAfter,1_7,suitDieAfter,3,s,it keeps playing this long after the plug is out
+1_7__dawnAfter,1_7,dawnAfter,6,s,the silence after it dies before the night turns
+1_7__dawnRamp,1_7,dawnRamp,7,s,the grey coming up after the second cut
+1_7__slamLookDot,1_7,slamLookDot,0.8,ratio,facing the window this squarely (view dot) at the sill arms the slam
+1_7__slamLookHold,1_7,slamLookHold,0.7,s,held that long
+1_7__slamToBlack,1_7,slamToBlack,2.4,s,"after the slam: she falls back, the picture goes"
+1_7__windowNudge,1_7,windowNudge,30,s,re-show the window objective's hint after this long
+1_7__bedRoom,1_7,bedRoom,0.07,ratio,room air at night (linear)
+1_8__eyeSeated,1_8,eyeSeated,82,cm,her eye height sitting on the floor against the couch
+1_8__openFade,1_8,openFade,4.5,s,the grey coming up from black
+1_8__ringAfter,1_8,ringAfter,4,s,from the picture to the first ring
+1_8__rings,1_8,rings,3,count,rings before she answers on her own (Phone answers sooner)
+1_8__lookYawRange,1_8,lookYawRange,70,deg,how far she can turn her head either side while she sits
+1_8__afterCall,1_8,afterCall,2.2,s,the silence after Dana hangs up
+1_8__photoTurn,1_8,photoTurn,3.4,s,her look moving to the photo by the door
+1_8__photoHold,1_8,photoHold,4,s,held on the photo
+1_8__blackHold,1_8,blackHold,2.5,s,"black after the cut, before the demo moves on"
+1_8__bedRoom,1_8,bedRoom,0.06,ratio,room air at dawn (linear)
 end__black,end,black,1.15,s,"black before the end screen (the spec's hard cut): after the hush, a full second of true silence (every bus and the reverb return at 0, no room tone)"
 end__hush,end,hush,0.12,s,"how fast the last scene's tails (reverb, breath, a ringing one-shot) are taken to silence as the black starts"
 end__musicVolume,end,musicVolume,0.3,ratio,"music.endRock on the music bus: 5 dB under the cutscene bed row it used to sit at, so it does not arrive 15 dB over the back step"

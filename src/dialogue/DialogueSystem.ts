@@ -205,6 +205,25 @@ export const DIALOGUE_ANCHOR_LUFS = -17;
 export const BROADCAST_VOLUME = 0.27;
 export const BROADCAST_REF_DISTANCE = 2;
 export const BROADCAST_SEND = 0.32;
+/**
+ * A speakerphone call (`phoneCall.speaker`, 1.5 / 1.6): the phone lies in the room at
+ * `speakerSource` and the caller's voice comes out of its loudspeaker (AudioSystem
+ * handsetChain), 3D at the phone with SPEAKER_REF_DISTANCE and a gentle SPEAKER_ROLLOFF (a
+ * small room: he stays intelligible from the window, a few dB down), a room send of
+ * SPEAKER_SEND (the speaker excites the room; the earpiece does not). SPEAKER_VOLUME levels
+ * the far voice a little under the anchor from the couch (1.6 m: measured at the output, a
+ * placeholder line I -17.6 / M -14.9, Leah's own lines -15.6..-18), the open line at
+ * SPEAKER_LINE_VOLUME. Leah's own lines are spoken in the room,
+ * dry and 2D, as any live line. Unreal: the phone actor's Audio Component (attenuation
+ * Inverse, falloff as here), Sound Class "Diegetic_Phone".
+ */
+export const SPEAKER_VOLUME = 0.6;
+export const SPEAKER_REF_DISTANCE = 1.6;
+export const SPEAKER_ROLLOFF = 0.55;
+export const SPEAKER_SEND = 0.22;
+const SPEAKER_LINE_VOLUME = 0.11;
+/** The speakerphone's ring in the room: the phone's own ringer at the phone, a little room on it. */
+const SPEAKER_RING_REF = 1.4;
 /** Default ring: a double ring (0.4 on, 0.2 off, 0.4 on, 2 s quiet), as a UK / European handset rings. */
 export const DEFAULT_RING_PATTERN: readonly number[] = [0.4, 0.2, 0.4, 2.0];
 /** Seconds from the pickup click to the first line (the line opening: a breath before the voice). */
@@ -318,6 +337,13 @@ const VOICE_TAIL = 0.25;
  * screen (Hud.setPhoneHeld), the call's state and clock kept. The ring
  * pattern runs on the audio clock (stepRing).
  *
+ * Speakerphone (`phoneCall.speaker`, 1.5 and 1.6): the phone lies in the room at
+ * `speakerSource` (the scene sets it). It rings there (3D), the pickup is her key at
+ * the phone, the open line and the caller's lines come out of its loudspeaker
+ * (AudioSystem handsetChain at the phone, SPEAKER_*), Leah's lines are spoken in the
+ * room (live, no phone filter). `phoneCall.hangUp: false`: the far end drops the
+ * line, so no handset sound when the last line has played (onEnd still runs).
+ *
  * Speech ducking: held while a spoken line is up, and through a pause
  * shorter than DUCK_GAP_HOLD before the next spoken line of the sequence (a
  * short `delay`), so the room does not swell up between two lines; released
@@ -360,6 +386,12 @@ export class DialogueSystem implements System {
    * still through the set's speaker chain).
    */
   broadcastSource: Vector3 | null = null;
+  /**
+   * Where a speakerphone call (`phoneCall.speaker`) is heard from: the phone lying in the room,
+   * world metres. Set by the scene in enter() (keep your own vector), null on scene exit (a
+   * speaker call then plays in the earpiece, as any call).
+   */
+  speakerSource: Vector3 | null = null;
   /** Game time the AudioContext has existed without running while the game is not paused (see RING_AUDIO_GRACE). */
   private audioStallT = 0;
   /** Seconds the gap duck is still held after a cutscene line ended, per channel (0: not held). */
@@ -768,12 +800,18 @@ export class DialogueSystem implements System {
         const at = now !== null ? now + Math.max(0, run.t) : undefined;
         // drop bursts already over (keep the array at the one ringing + the one scheduled)
         if (run.bursts.length >= 2) run.bursts.shift()!.stop(0.02);
+        // a speakerphone rings where it lies (and its ring-back comes out of its loudspeaker)
+        const spk = this.speakerOf(run.seq);
         run.bursts.push(
           this.ctx.audio.play(ringBack ? RINGBACK_SOUND : RING_SOUND, {
             volume: vol,
             noCaption: true,
-            phone: earpiece,
+            phone: earpiece && !spk,
+            handset: earpiece && !!spk,
             bus: earpiece ? 'voice' : undefined,
+            position: spk ?? undefined,
+            refDistance: spk ? SPEAKER_RING_REF : undefined,
+            rolloff: spk ? SPEAKER_ROLLOFF : undefined,
             at,
             until: now !== null ? now + run.t + len : undefined,
           }),
@@ -801,8 +839,16 @@ export class DialogueSystem implements System {
     const ctx = this.ctx;
     const call = run.seq.phoneCall!;
     ctx.hud.showPhone(this.callerName(run.seq), 'connected');
-    if (pickedUp && ctx.assets.has(PICKUP_SOUND)) ctx.audio.play(PICKUP_SOUND, { noCaption: true, phone: earpiece, bus: earpiece ? 'voice' : undefined });
-    if (!run.hiss && ctx.assets.has(LINE_SOUND)) run.hiss = ctx.audio.play(LINE_SOUND, { bus: 'voice', phone: true, loop: true, volume: LINE_VOLUME, fadeIn: 0.15, noCaption: true });
+    const spk = this.speakerOf(run.seq);
+    if (spk) {
+      // on speaker: her thumb on the key at the phone, the open line out of its loudspeaker
+      if (pickedUp && ctx.assets.has(PICKUP_SOUND)) ctx.audio.play(PICKUP_SOUND, { noCaption: true, position: spk, refDistance: SPEAKER_RING_REF, volume: HANGUP_VOLUME });
+      if (!run.hiss && ctx.assets.has(LINE_SOUND))
+        run.hiss = ctx.audio.play(LINE_SOUND, { bus: 'voice', handset: true, position: spk, refDistance: SPEAKER_REF_DISTANCE, rolloff: SPEAKER_ROLLOFF, reverb: SPEAKER_SEND, loop: true, volume: SPEAKER_LINE_VOLUME, fadeIn: 0.15, noCaption: true });
+    } else {
+      if (pickedUp && ctx.assets.has(PICKUP_SOUND)) ctx.audio.play(PICKUP_SOUND, { noCaption: true, phone: earpiece, bus: earpiece ? 'voice' : undefined });
+      if (!run.hiss && ctx.assets.has(LINE_SOUND)) run.hiss = ctx.audio.play(LINE_SOUND, { bus: 'voice', phone: true, loop: true, volume: LINE_VOLUME, fadeIn: 0.15, noCaption: true });
+    }
     if (call.onAnswer?.length) ctx.triggers?.run?.(call.onAnswer);
     if (!this.live(run)) return; // an action replaced this call
     if (pickedUp && run.spec && run.spec.pickup > 0) {
@@ -827,6 +873,19 @@ export class DialogueSystem implements System {
   /** True while an incoming call rings, waiting for the player to answer (Phone: F / Y). Also while the ring is held by a cutscene. */
   get ringing(): boolean {
     return this.runs.phone?.phase === 'ring';
+  }
+
+  /**
+   * The far end has dropped (1.6): the open line's hiss under the connected call cuts to
+   * digital silence (`fade` s), while the call's remaining lines (Leah calling into the dead
+   * line) play on. No-op without a connected call. Unreal: the dialogue subsystem's
+   * DropLine(), stopping the line-noise Audio Component.
+   */
+  dropLine(fade = 0.04): void {
+    const run = this.runs.phone;
+    if (!run?.hiss) return;
+    run.hiss.stop(fade);
+    run.hiss = null;
   }
 
   /** True while a call that rang out waits on the MISSED panel for Phone to call back. */
@@ -880,6 +939,12 @@ export class DialogueSystem implements System {
   onSceneExit(): void {
     this.stop();
     this.broadcastSource = null;
+    this.speakerSource = null;
+  }
+
+  /** The phone's position when `seq` is a speakerphone call and the scene has placed the phone, else null (the earpiece). */
+  private speakerOf(seq: DialogueSequence): Vector3 | null {
+    return seq.phoneCall?.speaker ? this.speakerSource : null;
   }
 
   // ---------------------------------------------------------------- internals
@@ -1045,12 +1110,19 @@ export class DialogueSystem implements System {
     const voiceId = DialogueSystem.voiceId(line);
     // a line the script marks as said quietly carries its own level (DialogueLine.volume)
     const lineVol = line.volume ?? 1;
-    const phone = line.delivery === 'phone' || !!line.phone || !!seq.phoneCall;
+    // a speakerphone call: the caller's lines come out of the phone lying in the room, Leah's are spoken in it
+    const spk = this.speakerOf(seq);
+    const far = !!spk && line.speaker === seq.phoneCall!.caller;
+    const phone = !spk && (line.delivery === 'phone' || !!line.phone || !!seq.phoneCall);
     // a broadcast: the set's speaker, at the set, under the anchor, with the room's send (BROADCAST_VOLUME)
-    const tv = line.delivery === 'broadcast' && !phone;
+    const tv = line.delivery === 'broadcast' && !phone && !spk;
     const src = tv ? this.broadcastSource : null;
-    const where = tv ? { tv: true, position: src ?? undefined, refDistance: BROADCAST_REF_DISTANCE, reverb: BROADCAST_SEND } : null;
-    const tvVol = tv ? BROADCAST_VOLUME : 1;
+    const where = tv
+      ? { tv: true, position: src ?? undefined, refDistance: BROADCAST_REF_DISTANCE, reverb: BROADCAST_SEND }
+      : far
+        ? { handset: true, position: spk!, refDistance: SPEAKER_REF_DISTANCE, rolloff: SPEAKER_ROLLOFF, reverb: SPEAKER_SEND }
+        : null;
+    const tvVol = tv ? BROADCAST_VOLUME : far ? SPEAKER_VOLUME : 1;
     // a placeholder (silence until the file arrives) has no meaningful length: keep the reading-time formula
     if (ctx.assets.has(voiceId) && ctx.assets.getAudio(voiceId) && !ctx.assets.isPlaceholder(voiceId)) {
       const h = ctx.audio.play(voiceId, { bus: 'voice', phone, noCaption: true, volume: lineVol * tvVol, ...where });
@@ -1139,8 +1211,10 @@ export class DialogueSystem implements System {
     if (call) {
       this.ctx.hud.hidePhone();
       if (completed) {
-        // Leah hangs up: the handset goes down, then onEnd (e.g. the call's objective is done)
-        if (this.ctx.assets.has(PICKUP_SOUND)) this.ctx.audio.play(PICKUP_SOUND, { noCaption: true, volume: HANGUP_VOLUME });
+        // Leah hangs up: the handset goes down (on speaker: the key at the phone; none when the far end dropped), then onEnd
+        const spk = this.speakerOf(run.seq);
+        if (call.hangUp !== false && this.ctx.assets.has(PICKUP_SOUND))
+          this.ctx.audio.play(PICKUP_SOUND, { noCaption: true, volume: HANGUP_VOLUME * (spk ? 0.7 : 1), position: spk ?? undefined, refDistance: spk ? SPEAKER_RING_REF : undefined });
         if (call.onEnd?.length) this.ctx.triggers?.run?.(call.onEnd);
       }
     }
