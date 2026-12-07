@@ -676,6 +676,16 @@ export interface SceneDef {
    */
   dust?: Record<string, DustVolumeDef>;
   /**
+   * The shapes the scare library acts on in this scene, by target name (scares.json `target`): the
+   * glass a reflection shows in (centre on a mark, its outward normal, its size), the pane a slam
+   * hits (a mesh name in the scene's graph), the mark the posed figure stands on, the point its
+   * sound plays from / she must look at (`at`, a mark, plus `offset`). World frame, metres. The
+   * scene registers each with `ctx.scares.target` from this row (`BaseScene.scareTargetDef`),
+   * adding only the live objects (the figure model, a light, a callback). Exported as
+   * DT_ScareTargets (Unreal: the scare component's target actor and its glass / pane properties).
+   */
+  scareTargets?: Record<string, ScareTargetDef>;
+  /**
    * Per-character fill rigs (shared/characterLight.ts bakeCharacterLight), by rig name: the
    * light a face carries with it so it reads against the room. Model frame (+Y up, +Z the way
    * the character faces, +X their left), metres. Read with `BaseScene.characterLight(name)`.
@@ -936,6 +946,21 @@ export interface CastMemberDef {
   seed?: number;
   traits?: string[];
   screen?: { gain: number; tint?: string };
+  note?: string;
+}
+
+/** One scare target's shape (scenes.json `scareTargets`). Marks are the scene's own `marks`. */
+export interface ScareTargetDef {
+  /** A point: where the target's sound plays, or where she must look (a mark of the scene). */
+  at?: string;
+  /** Added to `at` (metres, world). */
+  offset?: Vec3Tuple;
+  /** windowSlam: the pane that shudders (a mesh name in the scene's graph). */
+  pane?: string;
+  /** windowSlam / reflection: the mark the figure is posed on (feet, yaw). */
+  figure?: string;
+  /** reflection: the glass (centre on mark `at`, nudged `inset` m along `normal` toward the viewer). */
+  glass?: { at: string; normal: Vec3Tuple; width: number; height: number; inset?: number };
   note?: string;
 }
 

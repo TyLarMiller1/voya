@@ -9,6 +9,13 @@ export type GameState = 'boot' | 'menu' | 'playing' | 'paused' | 'cutscene' | 'e
 export interface System {
   init?(ctx: GameContext): void | Promise<void>;
   update?(dt: number, ctx: GameContext): void;
+  /**
+   * The scene's own starting state (its scenes.json row), applied BEFORE the scene's enter(), so
+   * whatever enter() then sets (a checkpoint restore switching the suit on, a scare target) wins.
+   * SceneManager calls it after enterSceneAudio, before scene.enter.
+   */
+  prepareScene?(scene: GameScene, ctx: GameContext): void;
+  /** After the scene's enter(): only work that must follow it (it may overwrite what enter() set). */
   onSceneEnter?(scene: GameScene, ctx: GameContext): void;
   onSceneExit?(scene: GameScene, ctx: GameContext): void;
 }

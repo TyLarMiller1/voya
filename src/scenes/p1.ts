@@ -379,9 +379,9 @@ export default class P1Scene extends FlatScene {
   private readonly tvPower = this.lightDef('tv').intensity;
   /** The set's own reach (scenes.json p1 lights.tv range), restored when it leaves her arms. */
   private readonly tvRange = this.lightDef('tv').range ?? 3;
-  /** The set in her arms, camera space (scenes.json p1 tvBattery.holdAt / holdTilt). */
-  private readonly HOLD_AT = new THREE.Vector3(...(this.def.tvBattery?.holdAt ?? [0, -0.2, -0.42]));
-  private readonly HOLD_TILT = this.def.tvBattery?.holdTilt ?? -0.5;
+  /** The set in her arms, camera space (scenes.json p1 tvBattery.holdAt / holdTilt; no literal copy of the row here). */
+  private readonly HOLD_AT = new THREE.Vector3(...(this.def.tvBattery?.holdAt ?? [0, 0, 0]));
+  private readonly HOLD_TILT = this.def.tvBattery?.holdTilt ?? 0;
   /** The battery lamp on the set (flat/batteryLamp.ts). */
   private lamp!: BatteryLamp;
   /** The light on the closet leaves' lips at the hold (flat/crackLight.ts). */

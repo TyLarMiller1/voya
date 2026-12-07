@@ -537,6 +537,18 @@ export const SCENE_COLUMNS = {
   'dust.half': 'DT_DustVolumes.BoxExtent',
   'dust.share': 'DT_DustVolumes.Share',
   'dust.note': 'DT_DustVolumes.Note',
+  scareTargets: 'DT_ScareTargets.Target',
+  'scareTargets.at': 'DT_ScareTargets.Mark / DT_ScareTargets.Location / DT_ScareTargets.HasLocation',
+  'scareTargets.offset': 'DT_ScareTargets.Offset / DT_ScareTargets.Location',
+  'scareTargets.pane': 'DT_ScareTargets.Pane',
+  'scareTargets.figure': 'DT_ScareTargets.FigureMark / DT_ScareTargets.FigureLocation',
+  'scareTargets.glass': 'DT_ScareTargets.HasGlass',
+  'scareTargets.note': 'DT_ScareTargets.Note',
+  'scareTargets.glass.at': 'DT_ScareTargets.GlassMark / DT_ScareTargets.GlassCenter',
+  'scareTargets.glass.normal': 'DT_ScareTargets.GlassNormal / DT_ScareTargets.GlassCenter',
+  'scareTargets.glass.width': 'DT_ScareTargets.GlassWidthCm',
+  'scareTargets.glass.height': 'DT_ScareTargets.GlassHeightCm',
+  'scareTargets.glass.inset': 'DT_ScareTargets.GlassInsetCm / DT_ScareTargets.GlassCenter',
   roomTone: 'DT_Scenes.RoomTone',
   reverb: 'DT_Scenes.Reverb',
   lights: 'DT_Lights.Id',
@@ -1072,6 +1084,44 @@ export function sceneTuningRow(scene, key, v) {
  *  - DT_LightZones (`<scene>__<index>`): StealthSystem's lit areas, a circle
  *    around Location (UE cm; the authored y, usually the floor) of RadiusCm.
  */
+/**
+ * DT_ScareTargets (`<scene>__<target>`): the shape a scare acts on (scenes.json scareTargets).
+ * Location = mark `at` + Offset (UE cm; HasLocation false without `at`), Pane the mesh/actor name
+ * that shudders, FigureMark/FigureLocation where the posed figure stands, and the glass rectangle
+ * (HasGlass; GlassCenter = its mark nudged GlassInsetCm along GlassNormal toward the viewer;
+ * GlassNormal a UE direction; GlassWidthCm / GlassHeightCm). Unreal: the scare component's target
+ * actor (a glass plane for a reflection's SceneCapture mask, the pane actor for a slam).
+ */
+export function scareTargetRow(scene, id, t, marks) {
+  const at = (name) => marks[name]?.pos ?? [0, 0, 0];
+  const off = t.offset ?? [0, 0, 0];
+  const p = t.at ? at(t.at) : [0, 0, 0];
+  const g = t.glass;
+  const n = g ? g.normal : [0, 0, 1];
+  const len = Math.hypot(n[0], n[1], n[2]) || 1;
+  const gc = g ? at(g.at).map((v, i) => v + (n[i] / len) * (g.inset ?? 0)) : [0, 0, 0];
+  return {
+    Name: `${scene}__${id}`,
+    Scene: scene,
+    Target: id,
+    Mark: t.at ?? '',
+    HasLocation: !!t.at,
+    Location: toUELocation(t.at ? [p[0] + off[0], p[1] + off[1], p[2] + off[2]] : [0, 0, 0]),
+    Offset: toUELocation(off),
+    Pane: t.pane ?? '',
+    FigureMark: t.figure ?? '',
+    FigureLocation: toUELocation(t.figure ? at(t.figure) : [0, 0, 0]),
+    HasGlass: !!g,
+    GlassMark: g?.at ?? '',
+    GlassCenter: toUELocation(gc),
+    GlassNormal: toUEDirection(g ? n.map((v) => v / len) : [0, 0, 0]),
+    GlassWidthCm: g ? toCm(g.width) : 0,
+    GlassHeightCm: g ? toCm(g.height) : 0,
+    GlassInsetCm: g ? toCm(g.inset ?? 0) : 0,
+    Note: t.note ?? '',
+  };
+}
+
 export function sceneTables(scenes) {
   const sceneRows = [];
   const spawns = [];
@@ -1082,6 +1132,7 @@ export function sceneTables(scenes) {
   const paths = [];
   const beats = [];
   const dust = [];
+  const scareTargets = [];
   const characterLights = [];
   const cast = [];
   const lights = [];
@@ -1236,6 +1287,10 @@ export function sceneTables(scenes) {
     for (const [did, d] of Object.entries(s.dust ?? {})) {
       dust.push({ Name: `${id}__${did}`, Scene: id, Id: did, Location: toUELocation(d.centre), BoxExtent: toUEExtent(d.half.map((h) => h * 2)), Share: d.share, Note: d.note ?? '' });
     }
+    // what the scare library acts on (scenes.json scareTargets): marks resolved to world points, in the UE frame
+    for (const [tid, t] of Object.entries(s.scareTargets ?? {})) {
+      scareTargets.push(scareTargetRow(id, tid, t, s.marks ?? {}));
+    }
     // per-character fill rigs (shared/characterLight.ts), in the skeletal mesh's local frame
     for (const [rig, r] of Object.entries(s.characterLights ?? {})) {
       characterLights.push({
@@ -1286,7 +1341,7 @@ export function sceneTables(scenes) {
       });
     }
   }
-  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust, DT_CharacterLights: characterLights, DT_Cast: cast };
+  return { DT_Scenes: sceneRows, DT_Spawns: spawns, DT_Triggers: triggers, DT_Interactables: interactables, DT_LightZones: lightZones, DT_Marks: marks, DT_Paths: paths, DT_Beats: beats, DT_Lights: lights, DT_BakeEmitters: bake, DT_SoundEmitters: sounds, DT_Glows: glows, DT_SceneTuning: tuning, DT_DustVolumes: dust, DT_ScareTargets: scareTargets, DT_CharacterLights: characterLights, DT_Cast: cast };
 }
 
 const ZERO = { X: 0, Y: 0, Z: 0 };

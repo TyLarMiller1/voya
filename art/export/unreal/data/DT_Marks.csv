@@ -130,6 +130,8 @@ p2__young_leah,p2,young_leah,"(X=800,Y=0,Z=0)",180,90,False,"(X=0,Y=0,Z=0)",mode
 1_7__apt_charger,1_7,apt_charger,"(X=-233,Y=245,Z=34)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the suit's charger plug at the hook's base (its LED is the hook's emit_led): 'Pull the plug'
 1_7__apt_decoder_clock,1_7,apt_decoder_clock,"(X=43,Y=-265.5,Z=32)",90,0,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)",the decoder box's LED clock on the TV cabinet's shelf (faces +X): the time of night
 1_7__apt_slam_figure,1_7,apt_slam_figure,"(X=266,Y=-30,Z=12)",180,90,True,"(X=0,Y=-30,Z=12)",model.figure,False,"(X=0,Y=0,Z=0)","Jump 2: the figure hits the glass from outside, its chest at the pane (8 m above the street: nothing could stand there)"
+1_7__apt_slam_look,1_7,apt_slam_look,"(X=250,Y=-30,Z=145)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","Jump 2: the point on the window's pane she has to look at from the sill (where the body hits; the slam sound plays there too, sounds.window_slam)"
+1_7__apt_landing_bulb,1_7,apt_landing_bulb,"(X=-325,Y=160,Z=250)",180,90,False,"(X=0,Y=0,Z=0)",,False,"(X=0,Y=0,Z=0)","the landing's bare bulb over her door (sets.json apartment_landing row landing_bulb, its pivot)"
 1_8__apt_door,1_8,apt_door,"(X=-244,Y=209,Z=0)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.front_door,False,"(X=0,Y=0,Z=0)","the front door's hinge (the leaf's base, hinge edge); ApartmentSet swings it"
 1_8__apt_lock_upper,1_8,apt_lock_upper,"(X=-239.3,Y=130,Z=142)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.lock_thumb,False,"(X=0,Y=0,Z=0)",the deadbolt's thumb turn on the leaf
 1_8__apt_lock_lower,1_8,apt_lock_lower,"(X=-239.7,Y=130,Z=105)",0,-90,False,"(X=0,Y=0,Z=0)",model.apt.lock_thumb,False,"(X=0,Y=0,Z=0)",the knob lock's thumb turn

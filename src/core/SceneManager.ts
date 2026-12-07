@@ -441,6 +441,9 @@ export class SceneManager {
       };
       // the scene's room (scenes.json roomTone / reverb) before its enter(), which may override it
       ctx.audio?.enterSceneAudio(scene.def);
+      // systems take the scene's row (its suit, its triggers, its scare scope) before enter(), so a
+      // restore that sets their state in enter() (the suit already on at a checkpoint) is not reset after it
+      for (const s of ctx.systems) s.prepareScene?.(scene, ctx);
       scene.enter(ctx, spawn);
       for (const s of ctx.systems) s.onSceneEnter?.(scene, ctx);
       if (opts.objective !== undefined) ctx.objectives.restore(opts.objective);

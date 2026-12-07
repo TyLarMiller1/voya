@@ -260,6 +260,8 @@ export class Peephole {
     r.render(scene, this.lens);
     r.setRenderTarget(prev);
     this.rig.visible = wasVisible;
+    // the lens pass counts in the frame's budget (the viewer's own pass draws only the disc)
+    ctx.renderer.countPass();
   }
 
   dispose(): void {

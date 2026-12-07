@@ -120,6 +120,8 @@ export default class LongNight extends BaseScene {
   private bleedOn = false;
   /** The scare library's flicker level on the landing bulb (1 when none runs). */
   private scareK = 1;
+  /** Where on the pane she must look for the slam (scareTargets 1_7_window `at`). */
+  private readonly slamLook = new THREE.Vector3();
 
   // ---- sound
   private beds: { h: AudioHandle; vol: number }[] = [];
@@ -158,6 +160,8 @@ export default class LongNight extends BaseScene {
     t('dozeAfter', 35); t('timeCutBlack', 3.2); t('suitAfter', 9); t('suitWarnToBurst', 1.3); t('suitPostStatic', 0.22);
     t('suitDieAfter', 3); t('dawnAfter', 6); t('dawnRamp', 7); t('slamLookDot', 0.8); t('slamLookHold', 0.7);
     t('slamToBlack', 2.4); t('windowNudge', 30); t('bedRoom', 0.07); t('dawnDesaturate', 0.25); t('dawnLamp', 0.2);
+    t('timeCutBeds', 0.35); t('timeCutBedsFade', 2); t('timeCutFade', 2.2); t('unpluggedBeds', 0.6); t('unpluggedBedsFade', 0.6);
+    t('couchPitch', -4.584); t('slamRecoil', 3.438);
 
     this.set = new ApartmentSet(this, ctx, 'night');
     this.set.build();
@@ -274,11 +278,13 @@ export default class LongNight extends BaseScene {
     // what the scare library acts on (scares.json 1_7_*): the landing bulb (the scene animates it:
     // the library's level is multiplied in), the window's pane and the figure posed outside it
     this.scareK = 1;
-    const bp = this.setEntry('apartment_landing', 'landing_bulb')?.pos ?? [1.6, 2.5, 3.25];
-    ctx.scares.target('1_7_landing_bulb', { onLevel: (k: number) => (this.scareK = k), at: new THREE.Vector3(bp[0], bp[1] - 0.3, bp[2]) });
-    const pane = this.scene.getObjectByName('emit_glass');
-    const sp = this.soundAt('window_slam').pos;
-    if (pane) ctx.scares.target('1_7_window', { pane, figure: this.slamFigure, at: new THREE.Vector3(sp[0], sp[1], sp[2]) });
+    // (their shapes are scenes.json 1_7 scareTargets: the fitting's point, the pane's mesh, the look point)
+    const bulb = this.scareTargetDef('1_7_landing_bulb');
+    ctx.scares.target('1_7_landing_bulb', { onLevel: (k: number) => (this.scareK = k), at: bulb.at ?? undefined });
+    const win = this.scareTargetDef('1_7_window');
+    const pane = win.pane ? this.scene.getObjectByName(win.pane) : undefined;
+    if (win.at) this.slamLook.copy(win.at);
+    if (pane) ctx.scares.target('1_7_window', { pane, figure: this.slamFigure, at: win.at ?? undefined });
 
     // the room's sound at night: its air, the empty street, the fridge, the set's hiss, sirens far
     // off, the landing bulb's buzz behind the door; all from silence as her eyes come up
@@ -532,7 +538,7 @@ export default class LongNight extends BaseScene {
     this.buzz?.setVolume(this.buzzVol, 1);
     const sp = this.def.spawns?.couch;
     if (sp) ctx.player.teleport(sp.pos, sp.yaw);
-    ctx.player.pitch = -0.08;
+    ctx.player.pitch = THREE.MathUtils.degToRad(this.n.couchPitch);
     void ctx.fade.to(0, 2.6);
     if (!(await this.wait(this.n.suitAfter))) return;
     void this.suitWakes(ctx);
@@ -540,8 +546,8 @@ export default class LongNight extends BaseScene {
 
   /** Black, the LED clock rolling on to `minutes`, the room's sound held low. */
   private async timeCut(ctx: GameContext, minutes: number): Promise<boolean> {
-    for (const b of this.beds) b.h.setVolume(b.vol * 0.35, 2);
-    await ctx.fade.to(1, 2.2);
+    for (const b of this.beds) b.h.setVolume(b.vol * this.n.timeCutBeds, this.n.timeCutBedsFade);
+    await ctx.fade.to(1, this.n.timeCutFade);
     if (!this.alive) return false;
     this.clock.runTo(minutes, this.n.timeCutBlack);
     this.clock.glow = 1;
@@ -582,7 +588,7 @@ export default class LongNight extends BaseScene {
     if (this.suitScreen) this.screenGain(this.suitScreen, 0);
     ctx.renderer.setStatic('1_7_suit', 0);
     // and the room is quieter than it has been all night
-    for (const b of this.beds) b.h.setVolume(b.vol * 0.6, 0.6);
+    for (const b of this.beds) b.h.setVolume(b.vol * this.n.unpluggedBeds, this.n.unpluggedBedsFade);
     if (!(await this.wait(this.n.dawnAfter))) return;
     void this.toDawn(ctx);
   }
@@ -608,7 +614,7 @@ export default class LongNight extends BaseScene {
     ctx.objectives.clear();
     ctx.input.lock('1_7:slam', { move: true, look: true });
     // her head snaps back a little from the glass
-    ctx.player.pitch += 0.06;
+    ctx.player.pitch += THREE.MathUtils.degToRad(this.n.slamRecoil);
     // Jump 2 (scares.json 1_7_window_slam): the figure on the pane, the shudder, the slam, the sting
     const played = await ctx.scares.play('1_7_window_slam');
     if (!this.alive) return;
@@ -711,8 +717,7 @@ export default class LongNight extends BaseScene {
     // at the glass
     if (this.stage === 'dawn') {
       ctx.player.camera.getWorldDirection(_v);
-      const win = this.soundAt('window_slam').pos;
-      _w.set(win[0], win[1], win[2]).sub(ctx.player.camera.getWorldPosition(_w2)).normalize();
+      _w.copy(this.slamLook).sub(ctx.player.camera.getWorldPosition(_w2)).normalize();
       const facing = _v.dot(_w) > this.n.slamLookDot;
       this.windowLookT = this.nearWindow && facing && this.dawnK >= 1 ? this.windowLookT + dt : 0;
       if (this.windowLookT > this.n.slamLookHold) void this.slam(ctx);

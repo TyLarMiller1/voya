@@ -57,7 +57,8 @@ import { checkLock, locksDone, newRoutine, nextStep, NIGHT_LOCKS, type NightLock
  */
 
 /** The TV's night idents (seconds per card): the programme loops all night with the sound down. */
-const NIGHT_CARDS: readonly [TvCard, number][] = [['ident', 7.5], ['unity', 6.2], ['ident', 5.4], ['count', 6.8]];
+/** The set's night cycle: its cards in order, each held for its scenes.json tuning key (the fallback beside it). */
+const NIGHT_CARDS: readonly [TvCard, string, number][] = [['ident', 'tvCardIdent', 7.5], ['unity', 'tvCardUnity', 6.2], ['ident', 'tvCardIdentAgain', 5.4], ['count', 'tvCardCount', 6.8]];
 
 export interface NightTune {
   ringDelay: number;
@@ -125,6 +126,8 @@ export abstract class NightApartmentScene extends BaseScene {
   private boilT = -1;
   private lockAnim: Record<NightLock, number> = { upper: -1, lower: -1, chain: -1 };
   private cardIdx = 0;
+  /** Each night card's hold (s, scenes.json tuning tvCard*). */
+  private readonly cardHold = new Float64Array(NIGHT_CARDS.length);
   private cardT = 0;
   private tickerU = 0;
   private stepObjT = 0;
@@ -160,6 +163,7 @@ export abstract class NightApartmentScene extends BaseScene {
     t.leanFov = v('windowLeanFov', t.leanFov);
     t.leanDot = v('windowLeanDot', t.leanDot);
     t.leanRate = v('windowLeanRate', t.leanRate);
+    for (let i = 0; i < NIGHT_CARDS.length; i++) this.cardHold[i] = v(NIGHT_CARDS[i][1], NIGHT_CARDS[i][2]);
     this.loadTuning();
     this.set = new ApartmentSet(this, ctx, 'night');
     this.set.build();
@@ -432,7 +436,7 @@ export abstract class NightApartmentScene extends BaseScene {
     s.updateDust(t);
     // ---- the set: the night idents, its cold light breathing with the picture
     this.cardT += dt;
-    if (this.cardT >= NIGHT_CARDS[this.cardIdx][1]) {
+    if (this.cardT >= this.cardHold[this.cardIdx]) {
       this.cardT = 0;
       this.cardIdx = (this.cardIdx + 1) % NIGHT_CARDS.length;
       s.setCard(NIGHT_CARDS[this.cardIdx][0]);

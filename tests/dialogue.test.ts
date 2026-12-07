@@ -161,6 +161,27 @@ function presses(ctx: GameContext): Set<string> {
 }
 
 describe('DialogueSystem', () => {
+  it('fromLine starts a sequence at that line (a restore resuming a call); an unknown line warns and plays from the start', async () => {
+    const { d, lines, run } = setup();
+    const done = d.play('call', { fromLine: 't_110_peter' });
+    await loaded();
+    run(3);
+    await expect(done).resolves.toBe(true);
+    expect(lines).toEqual(['t_110_peter']);
+    lines.length = 0;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const again = d.play('call', { fromLine: 't_999_nobody' });
+      await loaded();
+      run(5);
+      await expect(again).resolves.toBe(true);
+      expect(lines).toEqual(['t_100_peter', 't_110_peter']);
+      expect(warn).toHaveBeenCalledTimes(1);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('a ringing call rings a double ring (two bursts, then quiet) until Phone answers; pickup click, line hiss, a beat, then the line', async () => {
     const { d, ctx, lines, played, run, shown, removed } = setup(PHONE_SOUNDS);
     const pressed = presses(ctx);
